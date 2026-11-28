@@ -2,7 +2,7 @@
 import copy
 import io
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs
@@ -178,9 +178,10 @@ def test_plan_orders_never_fetched_largest_first_then_oldest_and_skips_recent():
     reads = Mock(side_effect=lambda cid: states[cid] if cid in states else (_ for _ in ()).throw(OSError("offline")))
     attractions = [{"contentId": cid} for cid in ("fresh", "stale", "small", "broken", "large", "oldest", "uningested")]
     with patch.object(osm.place_client,"market_state",reads):
-        queue, planned = osm.plan(attractions, now)
+        queue, planned, fetched_at = osm.plan(attractions, now)
     assert queue == ["large", "small", "oldest", "stale", "broken"]
     assert planned == {"ingested": 5, "due": 5, "neverFetched": 2, "skippedRecent": 1, "unreadable": 1}
+    assert fetched_at == {"stale": datetime(2026, 9, 1), "oldest": datetime(2026, 8, 1)}
     assert reads.call_count == len(attractions)
 
 
@@ -203,6 +204,48 @@ def test_recently_fetched_markets_are_skipped_so_each_run_continues():
          patch.object(osm.place_client,"_request") as writes:
         assert osm.run(fetch=fetch,sleep=Mock(),now=now)["skippedRecent"] == 1
     writes.assert_not_called()
+
+
+class Clock:
+    """Advances only when a fetch runs, so each batch takes a chosen share of the budget."""
+    def __init__(self, per_call):
+        self.t, self.per_call = 0.0, per_call
+    def __call__(self):
+        return self.t
+    def fetch(self, center, radius):
+        self.t += self.per_call
+        return response()
+
+
+def test_run_stops_before_a_batch_that_would_pass_the_budget_and_ends_normally(capsys):
+    count = osm.MARKET_BATCH_SIZE
+    clock = Clock(.45 * osm.RUN_BUDGET_SECONDS / count)  # one batch = 45% of the budget
+    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*3)]), \
+         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state(int(cid))), \
+         patch.object(osm.place_client,"_request") as writes:
+        summary = osm.run(fetch=clock.fetch,sleep=Mock(),clock=clock)
+    # 0.45 + 0.45 fits, a third batch would end at 1.35 budgets: two batches, then a normal end.
+    assert summary["batches"] == 2 and summary["markets"] == count*2 and writes.call_count == count*4
+    assert summary["stoppedForBudget"] is True and summary["remaining"] == count
+    assert '"stoppedForBudget": true, "remaining": 50' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("age_days,fails", [(osm.BACKLOG_LIMIT_DAYS + 4, True), (osm.BACKLOG_LIMIT_DAYS - 16, False)])
+def test_run_stopped_by_the_budget_fails_only_when_it_leaves_a_market_past_the_backlog_limit(age_days, fails, capsys):
+    count = osm.MARKET_BATCH_SIZE
+    now = datetime(2026, 11, 29)
+    old = {"osmFetchedAt": (now - timedelta(days=age_days)).isoformat()}
+    clock = Clock(.6 * osm.RUN_BUDGET_SECONDS / count)  # a second batch would pass the budget
+    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*2)]), \
+         patch.object(osm.place_client,"market_state",side_effect=lambda cid:{**state(int(cid)), **old}), \
+         patch.object(osm.place_client,"_request") as writes:
+        if fails:
+            with pytest.raises(ValueError,match=f"50 markets left unrefreshed for over {osm.BACKLOG_LIMIT_DAYS} days"):
+                osm.run(fetch=clock.fetch,sleep=Mock(),now=now,clock=clock)
+        else:
+            assert osm.run(fetch=clock.fetch,sleep=Mock(),now=now,clock=clock)["remaining"] == count
+    assert writes.call_count == count*2  # the finished batch is written either way
+    assert '"stoppedForBudget": true' in capsys.readouterr().out
 
 
 def test_failed_overpass_call_is_retried_once_at_batch_end_before_the_gate(capsys):
@@ -287,7 +330,8 @@ def test_summary_aggregates_batches_and_paces_across_boundary(capsys):
          patch.object(osm.place_client,"_request") as writes:
         summary = osm.run(fetch=fetch,sleep=sleep)
     assert summary == {"markets":count*2-1,"failedMarkets":1,"calls":count*2,
-                       "failedCalls":1,"errors":["0: OSError"],"batches":2,"skippedRecent":0}
+                       "failedCalls":1,"errors":["0: OSError"],"batches":2,"skippedRecent":0,
+                       "stoppedForBudget":False,"remaining":0}
     assert writes.call_count == (count*2-1)*2
     interval = ((osm.REQUEST_INTERVAL_SECONDS,),)
     assert sleep.call_args_list == ([interval]*(count-1) + [((osm.BATCH_RETRY_WAIT_SECONDS,),)] +
