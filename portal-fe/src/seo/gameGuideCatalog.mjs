@@ -4,6 +4,9 @@
  */
 const entry = (source, ko, en) => ({ source, ko, en });
 export const catalogGuides = {
+  'last-lift': entry('last-lift/index.html;last-lift/main.mjs;last-lift/sim.mjs',
+    ['침수 전에 구리와 금을 운송하고 승강기를 출발시켜 지상 수령액 850을 달성하세요.', '방향 버튼이나 1–4로 벨트 방향을 고르고 칸을 클릭·탭하세요. 방향키와 Enter로도 설치할 수 있습니다. Space는 승강기 출발, X는 철거, P/Esc는 일시정지입니다.', '아래 운송로는 곧 잠깁니다. 위쪽 우회로와 금의 오른쪽 출구를 연결하고, 첫 출발과 수령액 350에서 장비의 이점과 대가를 살펴 고르세요.'],
+    ['Route copper and gold before the mine floods, then dispatch the lift to reach 850 delivered to the surface. The game interface is in Korean.', 'Select a belt direction with the buttons or 1–4, then click or tap a cell. Arrows and Enter also build. Space dispatches the lift, X removes belts and P/Esc pauses.', 'The lower route will flood. Prepare an upper detour and connect the gold source to its right. At the first dispatch and 350 delivered, compare the benefits and costs of your equipment offers.']),
   'duel-defense': entry('duel-defense/index.html',
     ['성문을 지키며 15단계를 버티고 상대보다 많은 성문 체력을 남기세요.', '수비 카드를 골라 빈 칸에 클릭하거나 드래그합니다. 공격 탭의 +/−로 출진 부대를 편성합니다.', '수비와 공격이 같은 군량을 씁니다. 전투가 시작되기 전에 편성을 마치세요.'],
     ['Defend your gate through 15 waves and finish with more gate health than your opponent.', 'Select a defense card, then click or drag onto an empty cell. Use +/− in the Attack tab to buy troops.', 'Defense and attack share one food balance. Finish your formation before battle begins.']),

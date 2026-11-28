@@ -1,6 +1,6 @@
 /** Public catalog routes only; kept in parity with the catalog fixture and source-backed guides.
  * Slugs alone let optional performance collection avoid downloading the full bilingual guides. */
-export const PUBLIC_GAME_SLUGS = new Set(`duel-defense marine-command epoch-of-nations gwiyahaeng landslide arena
+export const PUBLIC_GAME_SLUGS = new Set(`last-lift duel-defense marine-command epoch-of-nations gwiyahaeng landslide arena
 circle-trace seven-seconds zombie-lane zombie-march infinity-step last-one
 nine-bells archer-outbreak random-card-defense infinity-tower random-tower-defense bee-guard
 card-flip marble-race ladder-draw pixel-logic hoop-order sum-trail
