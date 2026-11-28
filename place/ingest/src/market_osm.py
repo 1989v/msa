@@ -17,6 +17,10 @@ REQUEST_INTERVAL_SECONDS = 2
 MARKET_BATCH_SIZE = 50
 BATCH_RETRY_WAIT_SECONDS = 60
 OSM_REFRESH_DAYS = 28
+# Below the CronJob's activeDeadlineSeconds (four hours): the budget is the normal end of a long
+# run, the deadline only catches a hung one.
+RUN_BUDGET_SECONDS = 3 * 3600 + 30 * 60
+BACKLOG_LIMIT_DAYS = 2 * OSM_REFRESH_DAYS
 NEAREST_BOUNDARY_MAX_M = 100
 DERIVED_MARGIN_M = 20
 BUFFER_ARC_STEP_DEGREES = .5  # Chord error below 0.2mm at the 20m buffer radius.
@@ -223,13 +227,15 @@ def plan(attractions, now):
     """Read each market once to order the run; the state is read again when the market is processed.
 
     Never-fetched markets go first, the largest first, then the oldest fetch. A run that cannot
-    reach every market before the Job deadline (about 120 markets in four hours) therefore still
-    covers the markets people visit, and no market waits behind ones refreshed recently — in
-    attraction order the first ~480 markets kept rotating and the rest were never reached.
+    reach every market within RUN_BUDGET_SECONDS therefore still covers the markets people visit,
+    and no market waits behind ones refreshed recently — in attraction order the first ~480
+    markets kept rotating and the rest were never reached.
     Markets fetched within OSM_REFRESH_DAYS are left out. A market whose read failed stays at
     the end so its batch reads it again and counts the failure there.
+    Also returns the last fetch time of each previously fetched market in the queue.
     """
     never, stale, unreadable = [], [], []
+    fetched_at = {}
     ingested = skipped = 0
     for index, attraction in enumerate(attractions):
         content_id = str(attraction["contentId"])
@@ -242,30 +248,37 @@ def plan(attractions, now):
                 skipped += 1
             elif state.get("osmFetchedAt"):
                 stale.append((state["osmFetchedAt"], index, content_id))
+                fetched_at[content_id] = datetime.fromisoformat(state["osmFetchedAt"])
             else:
                 never.append((-len(state.get("stores", [])), index, content_id))
         except Exception:
             unreadable.append(content_id)
     queue = [cid for *_, cid in sorted(never)] + [cid for *_, cid in sorted(stale)] + unreadable
     return queue, {"ingested": ingested, "due": len(queue), "neverFetched": len(never),
-                   "skippedRecent": skipped, "unreadable": len(unreadable)}
+                   "skippedRecent": skipped, "unreadable": len(unreadable)}, fetched_at
 
 
-def run(fetch=None, sleep=None, now=None):
+def run(fetch=None, sleep=None, now=None, clock=None):
     """Read, gate and write fifty markets at a time, in the order plan() gives.
 
-    The public Overpass server can take ~40s a call, so one run may not reach every market
-    before the Job deadline. Markets fetched within OSM_REFRESH_DAYS are skipped, which makes
-    each run continue with what the last one did not reach. A market whose Overpass call failed
-    is called once more at the end of its batch, before the batch's failure gate.
+    The public Overpass server can take ~40s a call, so one run may not reach every market.
+    No batch starts once the longest batch so far would carry the run past RUN_BUDGET_SECONDS;
+    the run then ends normally. Markets fetched within OSM_REFRESH_DAYS are skipped, which makes
+    each run continue with what the last one did not reach. A run that leaves a market unrefreshed
+    for over BACKLOG_LIMIT_DAYS fails, so a backlog that never drains is not reported as success.
+    A market whose Overpass call failed is called once more at the end of its batch, before the
+    batch's failure gate.
     """
-    fetch, sleep = fetch or fetch_overpass, sleep or time.sleep
+    fetch, sleep, clock = fetch or fetch_overpass, sleep or time.sleep, clock or time.monotonic
     now = now or datetime.now()
-    queue, planned = plan(place_client.fetch_market_attractions(), now)
+    started = clock()
+    queue, planned, fetched_at = plan(place_client.fetch_market_attractions(), now)
     print(f"[market-osm] plan {json.dumps(planned)}", flush=True)
     summary = {"markets": 0, "failedMarkets": 0, "calls": 0, "failedCalls": 0, "errors": [],
-               "batches": 0, "skippedRecent": planned["skippedRecent"]}
+               "batches": 0, "skippedRecent": planned["skippedRecent"], "stoppedForBudget": False, "remaining": 0}
     total_calls = 0
+    longest_batch = 0.0
+    overdue = []
 
     def call(center, radius):
         nonlocal total_calls
@@ -278,6 +291,13 @@ def run(fetch=None, sleep=None, now=None):
         return payload
 
     for start in range(0, len(queue), MARKET_BATCH_SIZE):
+        batch_started = clock()
+        if longest_batch and batch_started - started + longest_batch > RUN_BUDGET_SECONDS:
+            remaining = queue[start:]
+            summary["stoppedForBudget"], summary["remaining"] = True, len(remaining)
+            overdue = [cid for cid in remaining
+                       if cid in fetched_at and now - fetched_at[cid] > timedelta(days=BACKLOG_LIMIT_DAYS)]
+            break
         prepared, failures, retries = [], {}, []
         markets = calls = 0
         for content_id in queue[start:start + MARKET_BATCH_SIZE]:
@@ -325,7 +345,10 @@ def run(fetch=None, sleep=None, now=None):
             summary[key] += batch[key]
         summary["errors"].extend(errors)
         summary["batches"] += 1
+        longest_batch = max(longest_batch, clock() - batch_started)
     if not planned["ingested"]:
         check_failures(0, 0, 0, 0)
     print(f"[market-osm] {json.dumps(summary)}", flush=True)
+    if overdue:
+        raise ValueError(f"{len(overdue)} markets left unrefreshed for over {BACKLOG_LIMIT_DAYS} days")
     return summary
