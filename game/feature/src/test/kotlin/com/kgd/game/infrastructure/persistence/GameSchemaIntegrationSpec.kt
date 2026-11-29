@@ -1,5 +1,6 @@
 package com.kgd.game.infrastructure.persistence
 
+import com.kgd.game.infrastructure.persistence.catalog.adapter.GameRepositoryAdapter
 import com.kgd.game.infrastructure.persistence.catalog.repository.GamePlatformReleaseJpaRepository
 import com.kgd.game.infrastructure.persistence.catalog.entity.GamePlatformReleaseJpaEntity
 import com.kgd.game.domain.catalog.model.PlatformReleaseStatus
@@ -181,6 +182,48 @@ class GameSchemaIntegrationSpec(
             }
     }
 
+
+    Given("Sheath Watch standalone public beta catalog (V122)") {
+        Then("registers the approved action game with ordinary public discovery and no SDK leaderboard")
+            .config(enabledIf = { dockerAvailable }) {
+                val sheath = requireNotNull(gameRepository.findBySlug("sheath-watch"))
+                sheath.title shouldBe "이게 왜 칼집에서 나와?"
+                sheath.titleEn shouldBe "Sheath Watch"
+                sheath.status shouldBe GameStatus.PUBLISHED
+                // Public detail and play resolve through GameQueryService.findVisibleGame/isPlayable.
+                sheath.toDomain().isPlayable() shouldBe true
+                sheath.genre shouldBe Genre.ACTION
+                sheath.orientation shouldBe Orientation.BOTH
+                sheath.loadType shouldBe LoadType.IFRAME
+                sheath.entryUrl shouldBe "/games/sheath-watch/index.html"
+                sheath.supportsMobile shouldBe true
+                sheath.sdkIntegrated shouldBe false
+                sheath.scoreBoards.isEmpty() shouldBe true
+                sheath.tags shouldBe listOf("singleplayer", "beta")
+                val descriptionEn = requireNotNull(sheath.descriptionEn)
+                listOf("420", "장마다", "일반 라운드 두 번", "보스 연전", "강화 공방", "특수 효과 강화", "6초").forEach {
+                    (it in sheath.description) shouldBe true
+                }
+                listOf("once per chapter", "two regular rounds", "Boss Rush", "12% base chance", "six-second-cooldown").forEach {
+                    (it in descriptionEn) shouldBe true
+                }
+                GameRepositoryAdapter(gameRepository, queryRepository, tagMapRepository)
+                    .search(null, null, GameSort.NEW, PageRequest.of(0, 200))
+                    .content.map { it.slug } shouldContain "sheath-watch"
+                gameDataSource.connection.use { conn ->
+                    conn.prepareStatement("SELECT COUNT(*) FROM game_stats WHERE game_id = ?").use { statement ->
+                        statement.setLong(1, requireNotNull(sheath.id))
+                        statement.executeQuery().use { rs -> rs.next(); rs.getInt(1) shouldBe 1 }
+                    }
+                    conn.prepareStatement("SELECT tag_slug FROM game_tag_map WHERE game_id = ? ORDER BY tag_slug").use { statement ->
+                        statement.setLong(1, requireNotNull(sheath.id))
+                        statement.executeQuery().use { rs ->
+                            generateSequence { if (rs.next()) rs.getString(1) else null }.toList() shouldBe listOf("beta")
+                        }
+                    }
+                }
+            }
+    }
 
     Given("game 전용 Flyway 가 적용된 game_db") {
         When("마이그레이션이 끝나면") {
