@@ -9,13 +9,14 @@ import CafeResultCard from './CafeResultCard';
 
 const CafeNearbyMap = lazy(() => import('./CafeNearbyMap'));
 
-export default function CafeNearby({ filters, drinkName, close, initialSelection, quickRanking, selectionReady = true }: { filters: CafeFilters; drinkName?: string; close: () => void; initialSelection?: Record<string, string>; quickRanking?: string; selectionReady?: boolean }) {
+export default function CafeNearby({ filters, drinkName, close, initialSelection, quickRanking, selectionReady = true, embedded = false }: { filters: CafeFilters; drinkName?: string; close: () => void; initialSelection?: Record<string, string>; quickRanking?: string; selectionReady?: boolean; embedded?: boolean }) {
   const [chosenName, setChosenName] = useState('');
   const [drinkQuery, setDrinkQuery] = useState('');
   const [suggestion, setSuggestion] = useState('');
   const [composing, setComposing] = useState(false);
-  const needsDrink = !quickRanking && !drinkName && !filters.group && !filters.q;
+  const needsDrink = !embedded && !quickRanking && !drinkName && !filters.group && !filters.q;
   const activeDrinkName = drinkName ?? (chosenName || undefined);
+  const hasQuery = !!(filters.group || filters.q || activeDrinkName || filters.brand?.length || filters.temperature || filters.caffeine || filters.caffeineStatus?.length || filters.maxSugar !== undefined || filters.maxCaffeine !== undefined || filters.maxKcal !== undefined || filters.sizeLabel);
   useEffect(() => { if (composing) return; const timer = setTimeout(() => setSuggestion(drinkQuery.trim()), 250); return () => clearTimeout(timer); }, [drinkQuery, composing]);
   const names = useQuery({ queryKey: ['cafe', 'names', suggestion], queryFn: () => fetchCafeDrinkNames(suggestion), enabled: needsDrink && !composing, staleTime: 300000 });
   const [position, setPosition] = useState<CafeLocation | null>(null);
@@ -25,10 +26,11 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
   const [radiusKm, setRadius] = useState(1);
   const [chosenSort, setSort] = useState('distance');
   const sort = quickRanking ? quickRanking === 'sugarPer100ml' ? 'sugar' : quickRanking : chosenSort;
-  const [direction, setDirection] = useState<'asc' | 'desc'>('asc');
+  const [chosenDirection, setDirection] = useState<'asc' | 'desc'>('asc');
+  const direction = embedded ? filters.direction ?? 'asc' : chosenDirection;
   const [page, setPage] = useState(0);
   const quickMode = !!quickRanking;
-  const context = [quickRanking, activeDrinkName, filters.caffeine, filters.temperature, ...(filters.brand ?? [])].join('|');
+  const context = JSON.stringify({ quickRanking, activeDrinkName, filters });
   const [previousContext, setPreviousContext] = useState(context);
   if (quickMode && previousContext !== context) { setPreviousContext(context); setPage(0); }
   const [storeBrands, setStoreBrands] = useState<string[]>([]);
@@ -36,13 +38,16 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
   const [preferencesReady, setPreferencesReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    if (position) void nearbyFingerprint(position).then(key => { if (cancelled) return; setFingerprint(key); setStoreBrands(key ? readNearbyBrands(key) : []); if (!quickMode) setSort('distance'); setDirection('asc'); setPage(0); setPreferencesReady(true); });
+    if (position) void nearbyFingerprint(position).then(key => { if (cancelled) return; setFingerprint(embedded ? null : key); setStoreBrands(!embedded && key ? readNearbyBrands(key) : []); if (!quickMode) setSort('distance'); setDirection('asc'); setPage(0); setPreferencesReady(true); });
     return () => { cancelled = true; };
-  }, [position, quickMode]);
+  }, [position, quickMode, embedded]);
   const chooseBrands = (brands: string[]) => { setStoreBrands(brands); setPage(0); if (!quickMode) setSort('distance'); setDirection('asc'); if (fingerprint) saveNearbyBrands(fingerprint, brands); };
   const [selected, setSelected] = useState<Record<string, string>>(initialSelection ?? {});
   const [quickSelections, setQuickSelections] = useState<Record<string, Record<string, string>>>({});
-  const quickSelectionKey = [activeDrinkName, filters.caffeine, filters.temperature, ...(filters.brand ?? [])].join('|');
+  const [selectionBase, setSelectionBase] = useState(initialSelection);
+  // A shared variant control is authoritative, including reselecting its current default.
+  if (embedded && selectionBase !== initialSelection) { setSelectionBase(initialSelection); setQuickSelections({}); }
+  const quickSelectionKey = JSON.stringify({ activeDrinkName, q: filters.q, group: filters.group, brand: filters.brand, temperature: filters.temperature, caffeine: filters.caffeine, caffeineStatus: filters.caffeineStatus, maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel });
   const requestSelection = useMemo(() => quickRanking ? { ...initialSelection, ...quickSelections[quickSelectionKey] } : selected, [quickRanking, initialSelection, quickSelections, quickSelectionKey, selected]);
   const [changingLocation, setChangingLocation] = useState(true);
   const [showMap, setShowMap] = useState(false);
@@ -80,42 +85,45 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     return () => window.removeEventListener('pagehide', discard);
   }, []);
   useEffect(() => {
-    if (!position || !preferencesReady || !selectionReady || (!filters.group && !filters.q && !activeDrinkName)) return;
+    if (!position || !preferencesReady || !selectionReady || !hasQuery) return;
     const abort = new AbortController();
     requestAbort.current = abort;
     void Promise.resolve().then(() => { if (!abort.signal.aborted) { setPending(true); setError(false); setResult(null); } });
     void searchCafeNearby({ location: position, radiusKm, group: Array.isArray(filters.group) ? undefined : filters.group, groups: Array.isArray(filters.group) ? filters.group : undefined, q: filters.q, drinkName: activeDrinkName,
       brands: filters.brand ?? [], temperature: filters.temperature, caffeineStatus: filters.caffeineStatus ?? [], caffeine: filters.caffeine,
-      maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel, basis: filters.basis ?? 'serving', sort, direction, storeBrands,
+      maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel, basis: filters.basis ?? 'serving', sort, direction, storeBrands: embedded ? [] : storeBrands,
       selectedDrinkKeys: Object.values(requestSelection), page, size: 20,
     }, abort.signal).then(data => { if (!abort.signal.aborted) { setResult(data); setCompletedRequest(requestIdentity); } }).catch(() => { if (!abort.signal.aborted) { setError(true); setCompletedRequest(requestIdentity); } }).finally(() => { if (!abort.signal.aborted) setPending(false); });
     return () => abort.abort();
-  }, [position, preferencesReady, radiusKm, filters, activeDrinkName, sort, direction, storeBrands, requestSelection, page, selectionReady, requestIdentity]);
+  }, [position, preferencesReady, radiusKm, filters, activeDrinkName, sort, direction, storeBrands, requestSelection, page, selectionReady, requestIdentity, hasQuery, embedded]);
   const selectedArea = position?.kind === 'AREA' ? districts.data?.find(area => area.code === position.areaCode) : undefined;
   const sortLabel = sort === 'distance' ? '가까운 순' : `${metricNames[sort as 'sugar' | 'caffeine' | 'kcal']} ${direction === 'asc' ? '낮은 순' : '높은 순'}`;
-  const hasDrink = !!(filters.group || filters.q || activeDrinkName);
-  return <section className="cafe-nearby-panel" aria-labelledby="cafe-nearby-title">
-    <header><button type="button" onClick={() => { clearPosition(); close(); }}>전국 음료 비교로 돌아가기</button><p>{activeDrinkName ?? (Array.isArray(filters.group) ? filters.group.join(' · ') : filters.group) ?? filters.q ?? '음료 선택'} · 반경 {radiusKm === 0.5 ? '500m' : `${radiusKm}km`}</p></header>
+  return <section className={embedded ? "cafe-nearby-inline" : "cafe-nearby-panel"} aria-label={embedded ? "주변 검색 결과" : undefined} aria-labelledby={embedded ? undefined : "cafe-nearby-title"}>
+    {!embedded && <header><button type="button" onClick={() => { clearPosition(); close(); }}>전국 음료 비교로 돌아가기</button><p>{activeDrinkName ?? (Array.isArray(filters.group) ? filters.group.join(' · ') : filters.group) ?? filters.q ?? '음료 선택'} · 반경 {radiusKm === 0.5 ? '500m' : `${radiusKm}km`}</p></header>}
     {needsDrink && <section aria-label="주변에서 찾을 음료"><label htmlFor="cafe-nearby-drink">주변에서 찾을 음료</label><input id="cafe-nearby-drink" type="search" placeholder="음료 이름 검색" value={drinkQuery} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} onChange={event => setDrinkQuery(event.target.value)} />{activeDrinkName && <p>선택한 음료: {activeDrinkName}</p>}<div className="cafe-variant-picker" role="group" aria-label="주변 검색 음료 선택">{names.data?.map(name => <button type="button" key={name.drinkName} aria-pressed={chosenName === name.drinkName} onClick={() => { setChosenName(name.drinkName); setSelected({}); setPage(0); }}>{name.drinkName} · {name.brandCount}개 브랜드</button>)}</div>{names.isError && <p role="alert">음료 이름을 불러오지 못했습니다. <button onClick={() => void names.refetch()}>다시 시도</button></p>}</section>}
-    {changingLocation && <section className="cafe-nearby-location" aria-label="검색 위치 선택"><button type="button" onClick={locate} disabled={locating}>{locating ? '위치 확인 중…' : '현재 위치 사용'}</button>{locating && <button type="button" onClick={clearPosition}>위치 요청 취소</button>}
+    {embedded && locating && <p role="status">위치 확인 중…</p>}
+    {changingLocation && <details open={!embedded || !!message} className="cafe-location-options"><summary>위치 다시 지정 · 지역 선택</summary><section className="cafe-nearby-location" aria-label="검색 위치 선택"><button type="button" onClick={locate} disabled={locating}>{locating ? '위치 확인 중…' : '현재 위치 사용'}</button>{locating && <button type="button" onClick={clearPosition}>위치 요청 취소</button>}
       <fieldset><legend>지역 선택 · 선택 지역 중심 기준</legend>
         <details className="cafe-choice"><summary>시도: {provinces.data?.find(area => area.code === province)?.name ?? '시도 선택'}</summary>{provinces.data?.map(area => <button type="button" key={area.code} aria-pressed={province === area.code} onClick={() => { clearPosition(); setProvince(area.code); }}>{area.name}</button>)}</details>
         <details className="cafe-choice"><summary>시군구: {selectedArea?.name ?? '시군구 선택'}</summary>{districts.data?.map(area => <button type="button" key={area.code} aria-pressed={position?.kind === 'AREA' && position.areaCode === area.code} onClick={() => { clearPosition(); setPage(0); setPreferencesReady(false); setPosition({ kind: 'AREA', areaCode: area.code }); setChangingLocation(false); }}>{area.name}</button>)}</details>
         {(provinces.isError || districts.isError) && <p role="alert">지역 정보를 불러오지 못했습니다.</p>}{provinces.data?.length === 0 && <p>검증된 지역 중심점이 아직 없습니다. 현재 위치를 이용하거나 전국 음료를 비교해 주세요.</p>}
       </fieldset>
-    </section>}
+    </section></details>}
     {message && <p role="status">{message} <button onClick={close}>선택 메뉴 전국 비교</button></p>}
-    <div className="cafe-nearby-sheet"><h2 id="cafe-nearby-title">{result ? `매장 ${result.totalStores ?? '상한 도달'}곳 · 브랜드 ${result.matchedBrands}개` : '주변 카페에서 음료 찾기'}{result && <small> · {result.locationKind === 'AREA' ? `${result.areaLabel} 중심` : '현재 위치 기준'}</small>}</h2>
+    <div className={embedded ? undefined : "cafe-nearby-sheet"}>{!embedded && <h2 id="cafe-nearby-title">{result ? `매장 ${result.totalStores ?? '상한 도달'}곳 · 브랜드 ${result.matchedBrands}개` : '주변 카페에서 음료 찾기'}{result && <small> · {result.locationKind === 'AREA' ? `${result.areaLabel} 중심` : '현재 위치 기준'}</small>}</h2>}
+    {embedded && result && <p role="status">매장 {result.totalStores ?? '상한 도달'}곳 · 브랜드 {result.matchedBrands}개 · {result.locationKind === 'AREA' ? `${result.areaLabel} 중심` : '현재 위치 기준'}</p>}
+    <details open={!embedded} className="cafe-nearby-options"><summary>주변 검색 옵션 · 반경 · 지도 · 위치 변경</summary>
     {position && <div className="cafe-nearby-controls" role="group" aria-label="주변 검색 조건">
       <div className="cafe-radius" role="group" aria-label="반경">{[0.5, 1, 3].map(radius => <button type="button" key={radius} aria-pressed={radiusKm === radius} onClick={() => { setRadius(radius); setPage(0); }}>{radius === 0.5 ? '500m' : `${radius}km`}</button>)}</div>
       {!quickMode && <details className="cafe-choice"><summary>정렬: {sortLabel}</summary><button type="button" aria-pressed={sort === 'distance'} onClick={() => { setSort('distance'); setDirection('asc'); setPage(0); }}>가까운 순</button>{(['sugar', 'caffeine', 'kcal'] as const).flatMap(metric => (['asc', 'desc'] as const).map(order => <button type="button" key={metric + order} aria-pressed={sort === metric && direction === order} onClick={() => { setSort(metric); setDirection(order); setPage(0); }}>{metricNames[metric]} {order === 'asc' ? '낮은 순' : '높은 순'}</button>))}</details>}
       {result && <button type="button" aria-pressed={showMap} onClick={() => setShowMap(value => !value)}>{showMap ? '지도 닫기' : '지도 보기'}</button>}
       <button type="button" onClick={() => setChangingLocation(value => !value)}>위치 변경</button>
     </div>}
-    {result && <details open={!quickMode} className="cafe-quick-brands"><summary>브랜드별 보기</summary><div className="cafe-brand-tabs" role="group" aria-label="주변 카페 브랜드"><button type="button" aria-pressed={!storeBrands.length} onClick={() => chooseBrands([])}>전체 보기</button>{[...new Set([...(result.brandCounts ?? result.items.map(store => ({ brandSlug: store.brandSlug, brandName: store.brandName, count: 1 }))).map(brand => brand.brandSlug), ...storeBrands])].map(slug => { const brand = result.brandCounts?.find(brand => brand.brandSlug === slug); const store = result.items.find(store => store.brandSlug === slug); return <button type="button" key={slug} aria-pressed={storeBrands.includes(slug)} onClick={() => chooseBrands(storeBrands.includes(slug) ? storeBrands.filter(value => value !== slug) : [...storeBrands, slug])}>{brand?.brandName ?? store?.brandName ?? slug} {brand?.count ?? result.items.filter(store => store.brandSlug === slug).length}</button>; })}</div></details>}
+    {!embedded && result && <details open={!quickMode} className="cafe-quick-brands"><summary>브랜드별 보기</summary><div className="cafe-brand-tabs" role="group" aria-label="주변 카페 브랜드"><button type="button" aria-pressed={!storeBrands.length} onClick={() => chooseBrands([])}>전체 보기</button>{[...new Set([...(result.brandCounts ?? result.items.map(store => ({ brandSlug: store.brandSlug, brandName: store.brandName, count: 1 }))).map(brand => brand.brandSlug), ...storeBrands])].map(slug => { const brand = result.brandCounts?.find(brand => brand.brandSlug === slug); const store = result.items.find(store => store.brandSlug === slug); return <button type="button" key={slug} aria-pressed={storeBrands.includes(slug)} onClick={() => chooseBrands(storeBrands.includes(slug) ? storeBrands.filter(value => value !== slug) : [...storeBrands, slug])}>{brand?.brandName ?? store?.brandName ?? slug} {brand?.count ?? result.items.filter(store => store.brandSlug === slug).length}</button>; })}</div></details>}
+    </details>
     {result && showMap && <Suspense fallback={<p>지도 불러오는 중…</p>}><CafeNearbyMap stores={result.items} basis={result.basis} /></Suspense>}
     {result && storeBrands.length > 0 && !result.items.length && <p role="status">선택한 브랜드의 매장이 없습니다. <button type="button" onClick={() => chooseBrands([])}>전체 보기</button></p>}
-    {!hasDrink ? <p>위에서 음료를 고르고 현재 위치 또는 지역을 선택해 주세요.</p> : <>
+    {!hasQuery ? <p>{embedded ? '메뉴 또는 검색 조건을 선택해 주세요.' : '위에서 음료를 고르고 현재 위치 또는 지역을 선택해 주세요.'}</p> : <>
       {pending && <p role="status">주변 매장 검색 중…</p>}{currentResult && error && <p role="alert">주변 정보를 조회하지 못했습니다. <button onClick={close}>선택 메뉴 전국 비교</button> <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button></p>}
       {result && <>
       {result.coverage.status !== 'SUPPORTED' && <p role="status">{({ STALE: '45일 넘게 지난 자료입니다.', LIMITED: '후보 상한에 도달해 일부 결과만 표시합니다.', UNSUPPORTED: '지원하지 않는 지역입니다.' } as Record<string,string>)[result.coverage.status]}</p>}

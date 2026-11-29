@@ -32,6 +32,39 @@ class CafeNearbyServiceTest : BehaviorSpec({
     }
     Given("validated complete local projection") {
         val service = CafeNearbyService(port, drinks, true)
+        Then("nutrition-only requests preserve the exact criterion and select an eligible recipe") {
+            listOf(
+                CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN),
+                CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxCaffeine = BigDecimal("200")),
+                CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxKcal = BigDecimal("200")),
+            ).forEach { request ->
+                val result = service.search(request)
+                result.items.single().selectedDrink?.drinkKey shouldBe row.drinkKey
+                result.items.single().selectionRequired shouldBe false
+                verify { drinks.search(match { it.q == null && it.selectedGroups.isEmpty() && it.maxSugar == request.maxSugar && it.maxCaffeine == request.maxCaffeine && it.maxKcal == request.maxKcal }) }
+            }
+        }
+        Then("filter-only temperature is a strict DB and eligibility constraint without named-menu fallback") {
+            service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN, temperature = "HOT")).items shouldBe emptyList()
+            verify { drinks.search(match { it.temperature == "HOT" && it.maxSugar == BigDecimal.TEN }) }
+            val hot = row.copy(drinkKey = "hot-match", temperature = "HOT")
+            every { drinks.search(any()) } returns CafeDrinkPage(listOf(row, hot), 2, 0, 200)
+            service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN, temperature = "HOT")).items.single().selectedDrink?.drinkKey shouldBe "hot-match"
+        }
+        Then("broad criteria scan once and return one deterministic representative per branch") {
+            val catalogue = (0 until 600).map { index -> row.copy(drinkKey = "v%04d".format(index), menuName = "메뉴$index", drinkName = "메뉴$index", sugarG = BigDecimal(index % 7)) }
+            every { drinks.search(any()) } answers {
+                val query = firstArg<CafeDrinkQuery>()
+                CafeDrinkPage(catalogue.drop(query.page * query.size).take(query.size), catalogue.size.toLong(), query.page, query.size)
+            }
+            every { port.candidates(any(), any(), any(), any(), any()) } returns (0 until 50).map { store.copy(storeKey = "branch-$it") }
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN, sort = "sugar", size = 50))
+            result.items.size shouldBe 50
+            result.items.all { it.selectedDrink?.drinkKey == "v0000" && it.variants.size == 1 && !it.selectionRequired } shouldBe true
+            verify(exactly = 3) { drinks.search(any()) }
+            verify(exactly = 0) { drinks.find(any()) }
+            verify(exactly = 0) { drinks.variants(any()) }
+        }
         Then("explicit representative keys support every configured brand beyond the original nine") {
             val allBrands = CafeNearbyService.BRANDS.map { slug -> row.copy(brandSlug = slug, drinkKey = "key-$slug") }
             every { drinks.variants("라떼") } returns allBrands

@@ -50,8 +50,10 @@ class CafeNearbyService(
     override fun search(request: CafeNearbyRequest): CafeNearbyResult {
         if (!capability().nearbyEnabled) throw CafeNearbyUnavailable()
         val r = request
-        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank())) throw CafeNearbyInvalid()
-        val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
+        val filterOnly = r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank()
+        val hasCriteria = r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
+        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria)) throw CafeNearbyInvalid()
+        val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = if (filterOnly) r.temperature else null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
         val location = r.location
         val area = if (location.kind == "AREA") {
             if (location.lat != null || location.lng != null || location.areaCode == null) throw CafeNearbyInvalid()
@@ -73,7 +75,7 @@ class CafeNearbyService(
         else { var page = 0; do { val found = drinks.search(query.copy(page = page, size = 200)); variants += found.content; page++ } while (page * 200 < found.totalElements) }
         val eligible = variants.filter { d ->
             (r.brands.isEmpty() || d.brandSlug in r.brands) && (query.selectedGroups.isEmpty() || d.drinkGroup in query.selectedGroups) &&
-            (r.temperature == null || d.drinkKey in r.selectedDrinkKeys || d.temperature == r.temperature || variants.none { it.brandSlug == d.brandSlug && it.drinkName == d.drinkName && it.temperature == r.temperature }) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
+            (r.temperature == null || d.temperature == r.temperature || (!filterOnly && (d.drinkKey in r.selectedDrinkKeys || variants.none { it.brandSlug == d.brandSlug && it.drinkName == d.drinkName && it.temperature == r.temperature }))) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
             (r.sizeLabel == null || d.sizeLabel == r.sizeLabel) &&
             (r.maxKcal == null || d.kcal?.let { it <= r.maxKcal } == true) &&
             (r.maxSugar == null || d.sugarG?.let { it <= r.maxSugar } == true) &&
@@ -88,19 +90,27 @@ class CafeNearbyService(
             (r.brands.isEmpty() || s.brandSlug in r.brands) && eligible[s.brandSlug].isNullOrEmpty() &&
                 CafeGeo.distanceM(lat, lng, s.latitude, s.longitude) <= r.radiusKm * 1000
         }
+        fun drinkMetric(d: CafeDrinkResponse): Pair<BigDecimal, BigDecimal>? {
+            val value = when (r.sort) { "caffeine" -> if (d.caffeineStatus == CaffeineStatus.UNDISCLOSED) null else d.caffeineMg; "kcal" -> d.kcal; else -> d.sugarG } ?: return null
+            return value to if (r.basis == "100ml") d.cupVolumeMl?.takeIf { it.signum() > 0 } ?: return null else BigDecimal.ONE
+        }
+        // Broad criteria use one deterministic, eligible recipe per brand, computed once for all branches.
+        // Keep the payload bounded: other recipes are explored through the common search controls.
+        val defaults = if (filterOnly) eligible.mapValues { (_, options) -> options.minWithOrNull { a, b ->
+            val l = drinkMetric(a); val v = drinkMetric(b)
+            val order = when { l == null && v == null -> 0; l == null -> 1; v == null -> -1; else -> (l.first * v.second).compareTo(v.first * l.second) * if (r.direction == "desc") -1 else 1 }
+            order.takeIf { it != 0 } ?: a.drinkKey.compareTo(b.drinkKey)
+        } } else emptyMap()
         val rows = candidateRows.take(5000).mapNotNull { s ->
             val options = eligible[s.brandSlug] ?: return@mapNotNull null
             val distance = CafeGeo.distanceM(lat, lng, s.latitude, s.longitude)
             if (distance > r.radiusKm * 1000) return@mapNotNull null
             val explicit = selected.find { it.brandSlug == s.brandSlug }
-            val drink = explicit ?: options.singleOrNull()
-            CafeNearbyItem(s.storeKey, s.brandSlug!!, s.brandName ?: s.storeName, s.storeName, s.branchName, s.address, s.latitude, s.longitude, distance.toLong(), s.mappingStatus, drink, options.sortedBy { it.drinkKey }, drink == null, explicit == null && drink != null, meta.sourceAsOf)
+            val drink = explicit ?: if (filterOnly) defaults[s.brandSlug] else options.singleOrNull()
+            CafeNearbyItem(s.storeKey, s.brandSlug!!, s.brandName ?: s.storeName, s.storeName, s.branchName, s.address, s.latitude, s.longitude, distance.toLong(), s.mappingStatus, drink, if (filterOnly) listOfNotNull(drink) else options.sortedBy { it.drinkKey }, drink == null, explicit == null && drink != null, meta.sourceAsOf)
         }
-        fun metric(item: CafeNearbyItem): Pair<BigDecimal, BigDecimal>? {
-            val d = item.selectedDrink ?: return null
-            val value = when (r.sort) { "caffeine" -> if (d.caffeineStatus == CaffeineStatus.UNDISCLOSED) null else d.caffeineMg; "kcal" -> d.kcal; else -> d.sugarG } ?: return null
-            return value to if (r.basis == "100ml") d.cupVolumeMl?.takeIf { it.signum() > 0 } ?: return null else BigDecimal.ONE
-        }
+        fun metric(item: CafeNearbyItem): Pair<BigDecimal, BigDecimal>? = item.selectedDrink?.let(::drinkMetric)
+
         val filtered = rows.filter { r.storeBrands.isEmpty() || it.brandSlug in r.storeBrands }
         val sorted = filtered.sortedWith { a, b ->
             val comparison = if (r.sort == "distance") a.distanceM.compareTo(b.distanceM) else {

@@ -147,7 +147,7 @@ python3 -m tests.test_cafe_load
 ## 카페 주변 비교 (ADR-0113, P2)
 
 - ranking 소유 SOHO 전국 카페/베이커리 배치 → V5 전용 3테이블. place DB/요청 API 재사용 없음.
-- `POST /api/v1/ranking/cafe/nearby-search`는 위치 본문만 받는다. 0.5/1/3km, 기본1km.
+- `POST /api/v1/ranking/cafe/nearby-search`는 위치 본문만 받는다. 메뉴명 없이 영양 상한·카페인·온도·사이즈·브랜드 조건만으로도 조회하며 완전 무조건 요청은 거부한다. 조건 전용 조회는 브랜드별 정렬 기준에 맞는 대표 한 음료를 한 번 계산해 지점과 연결하고 각 지점에는 그 한 변형만 반환한다. 0.5/1/3km, 기본1km.
   `GET /api/v1/ranking/cafe/capability`, `/areas?parent=`로 서버 공개 상태와 실제 지원 지역을 확인한다.
 - `POST /internal/ranking/cafe/stores/bulk`는 완전 스냅샷 1회 트랜잭션이다. 빈/부분/급변 입력 거부,
   동일 version 재시도 멱등, 2회 완전 누락 뒤 비활성화. 원천 기준일 null은 수집일로 덮지 않는다.

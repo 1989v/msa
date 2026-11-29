@@ -171,3 +171,31 @@ it.each([false, true])('shows shared artwork cards, with map and alternate optio
  fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
  expect(await screen.findByLabelText('매장 위치 지도')).toBeInTheDocument();
 });
+
+it('embedded results ignore saved legacy store-brand restrictions', async () => {
+ const saved = vi.spyOn(preferences, 'readNearbyBrands').mockReturnValue(['starbucks']);
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><CafeNearby embedded filters={{ maxSugar: 10 }} quickRanking="sugar" close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
+ await waitFor(() => expect(getPosition).toHaveBeenCalledTimes(1));
+ await act(async () => getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }));
+ await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ maxSugar: 10, storeBrands: [] }), expect.any(AbortSignal)));
+ expect(saved).not.toHaveBeenCalled();
+});
+
+it('lets a shared variant control override a nearby row choice without requesting location again', async () => {
+ const recipe = (key: string, size: string) => ({ drinkKey: key, menuName: '라떼', temperature: 'ICE', sizeLabel: size, sugarG: 10, caffeineMg: 100, kcal: 150, caffeineStatus: 'DISCLOSED', cupVolumeMl: 400, volumeSource: 'ROW', checkedAt: '2026-11-29' }) as NonNullable<CafeNearbyResult['items'][number]['selectedDrink']>;
+ const regular = recipe('regular', 'R'); const large = recipe('large', 'L');
+ vi.mocked(api.searchCafeNearby).mockImplementation(async body => ({ ...empty, items: [{ storeKey: 's', brandSlug: 'starbucks', brandName: '스타벅스', storeName: '스타벅스', branchName: '강남점', address: '서울', latitude: 37.5, longitude: 127, distanceM: 100, mappingStatus: 'CONFIRMED', selectedDrink: (body as { selectedDrinkKeys: string[] }).selectedDrinkKeys.includes('large') ? large : regular, variants: [regular, large], selectionRequired: false, autoSelected: false, sourceAsOf: null, menuAvailability: 'UNVERIFIED' }] }));
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ const filters = { group: '라떼' };
+ const ui = (selection: Record<string, string>) => <QueryClientProvider client={client}><CafeNearby embedded filters={filters} quickRanking="sugar" initialSelection={selection} close={vi.fn()} /></QueryClientProvider>;
+ const view = render(ui({ starbucks: 'regular' }), { wrapper: MemoryRouter });
+ await waitFor(() => expect(getPosition).toHaveBeenCalledTimes(1));
+ await act(async () => getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }));
+ fireEvent.click(await screen.findByText('다른 옵션 1개'));
+ fireEvent.click(screen.getByRole('button', { name: '라떼 · ICE · L' }));
+ await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ selectedDrinkKeys: ['large'] }), expect.any(AbortSignal)));
+ view.rerender(ui({ starbucks: 'regular' }));
+ await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ selectedDrinkKeys: ['regular'] }), expect.any(AbortSignal)));
+ expect(getPosition).toHaveBeenCalledTimes(1);
+});
