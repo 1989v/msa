@@ -31,7 +31,7 @@ TourAPI(KorService2/EngService2)
 | `attraction-attrs` | 무장애 여행(목록 1콜 + 상세 하루 ≤ 899) · 웰니스관광(월요일, 국·영 2콜) → 관광지에 붙는 별도 표. 한도 초과면 그 API 만 멈추고 받은 몫 반영 | `place-ingest-attraction-attrs` 매일 KST 02:40 |
 | `visitors` | 지역 방문자(관광공사 빅데이터) — 기초·광역 열흘 창(D-37~D-28, 공개 지연 30일) 하루 2콜 → `region_visitor_daily` + 허브 캐시 덮기. `--from=YYYY-MM` 이면 그 달부터 백필 1회(달마다 4콜) | `place-ingest-visitors` 매일 KST 02:30 |
 | `weather-short` | 기상청 단기예보 — 시군구 대표점 → 고유 격자 243 마다 최근 발표(05·17시) 1콜 → `weather_short_forecast` + 그 격자를 쓰는 시군구 날씨 캐시 덮기. 회차 시작에 격자·중기 구역 매핑을 다시 보낸다 | `place-ingest-weather-short` 매일 KST 05:25 · 17:25 |
-| `weather-mid` | 기상청 중기예보 06시 발표 — 육상 권역 10 + 기온 regId 163 → `weather_mid_forecast` + 날씨 캐시 덮기 | `place-ingest-weather-mid` 매일 KST 06:25 |
+| `weather-mid` | 기상청 중기예보 18시 발표 — 육상 권역 10 + 기온 regId 163 → `weather_mid_forecast` + 날씨 캐시 덮기 | `place-ingest-weather-mid` 매일 KST 18:25 |
 | `related` | 연관 관광지(한국관광공사 빅데이터, 월) — 전달 `baseYm` 을 시군구마다 1콜, 출발은 자기 시군구 · 대상은 대상 시군구 국문 관광지에 이름 매칭(`name_match`) → `attraction_related` 시군구 단위 교체. 받은 달이면 0콜, 공개 전이면 1콜로 끝나 다음 날 다시 묻는다. `--base-ym=YYYYMM` 이면 그 달 1회 | `place-ingest-related` 매월 KST 12~28일 02:20 |
 | `congestion` | 관광지 집중률(한국관광공사 빅데이터) 앞 30일 — 시군구 269 마다 1콜, 이름+시군구로 국문 관광지에 매칭(`name_match`, 연관 관광지와 공용) → `attraction_congestion` 시군구 단위 교체. 0건 시군구 목록을 로그에 남긴다 | `place-ingest-congestion` 매일 KST 02:00 |
 | `air` | 에어코리아 실시간 측정 — `sidoName=전국` 1콜에 측정소 672 → `air_measurement` 측정소마다 원문 한 행(측정 시각이 같거나 새로울 때만 덮기) + 그 측정소를 쓰는 시군구 대기 캐시 덮기. 시간 초과는 2번까지 다시 부른다 | `place-ingest-air` 매시 40분 |

@@ -15,7 +15,7 @@ K8s CronJob 이 본 모듈을 --job 으로 분기해 호출한다:
     python -m src.main --job=visitors              # 지역 방문자 열흘 창 (기초·광역 하루 2콜)
     python -m src.main --job=visitors --from=2025-09   # 지역 방문자 백필 1회 (달마다 4콜)
     python -m src.main --job=weather-short         # 단기예보 최근 발표(05·17시) — 고유 격자마다 1콜 (회차당 243)
-    python -m src.main --job=weather-mid           # 중기예보 06시 발표 — 육상 10 + 기온 regId (하루 약 173콜)
+    python -m src.main --job=weather-mid           # 중기예보 18시 발표 — 육상 10 + 기온 regId (하루 약 173콜)
     python -m src.main --job=congestion            # 관광지 집중률 앞 30일 — 시군구마다 1콜 (하루 269콜)
     python -m src.main --job=related               # 연관 관광지 전달 — 받은 달이면 0콜, 공개 전이면 1콜, 받는 날 269콜
     python -m src.main --job=related --base-ym=202608   # 그 달을 1회 받는다
@@ -131,7 +131,7 @@ def _job_visitors(from_month: str | None, key: str | None = None, today=None) ->
 
 
 def _job_weather(kind: str, key: str | None = None, now=None) -> int:
-    """날씨 — 단기(회차마다 최근 발표) 또는 중기(06시 발표). 한도 초과로 멈춘 것은 실패가 아니다."""
+    """날씨 — 단기(회차마다 최근 발표) 또는 중기(18시 발표). 한도 초과로 멈춘 것은 실패가 아니다."""
     key = key or _api_key()
     now = now or datetime.now(sync_tour.KST).replace(tzinfo=None)
     summary = weather.run_short(key, now) if kind == "short" else weather.run_mid(key, now)

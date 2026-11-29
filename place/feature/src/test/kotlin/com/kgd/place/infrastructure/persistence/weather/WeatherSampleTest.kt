@@ -49,24 +49,43 @@ class WeatherSampleTest : BehaviorSpec({
         }
     }
 
-    given("17시 발표 1,052행 + 06시 중기") {
+    fun mid(name: String, kind: MidKind, tmFc: LocalDateTime): MidForecast {
+        val item = fixture.get(name).get(0)
+        return MidForecast(item.get("regId").asText(), kind, tmFc, WeatherRepositoryAdapter.midFields(json.writeValueAsString(item)))
+    }
+    fun midInt(name: String, key: String): Int = fixture.get(name).get(0).get(key).asInt()
+    fun midText(name: String, key: String): String = fixture.get(name).get(0).get(key).asText()
+
+    given("17시 발표 1,052행 + 같은 날 18시 중기") {
         val forecast = ShortForecast(60, 127, LocalDateTime.of(2026, 10, 2, 17, 0), WeatherRepositoryAdapter.shortItems(rawOf("shortForecast1700")))
-        val land = MidForecast("11B00000", MidKind.LAND, LocalDateTime.of(2026, 10, 2, 6, 0), WeatherRepositoryAdapter.midFields(json.writeValueAsString(fixture.get("midLand").get(0))))
-        val ta = MidForecast("11B10101", MidKind.TA, LocalDateTime.of(2026, 10, 2, 6, 0), WeatherRepositoryAdapter.midFields(json.writeValueAsString(fixture.get("midTa").get(0))))
-        val days = WeatherOutlook.days(forecast, land, ta)
-        then("오늘 ~ 10일 뒤 열하루가 빈 날 없이 이어진다 — 글피까지 단기, 그다음 중기") {
+        val at18 = LocalDateTime.of(2026, 10, 2, 18, 0)
+        val days = WeatherOutlook.days(forecast, mid("midLand1800", MidKind.LAND, at18), mid("midTa1800", MidKind.TA, at18))
+        then("오늘 ~ 10일 뒤 열하루가 빈 날 없이 이어진다 — +4일까지 단기, 그다음 중기") {
             forecast.items.size shouldBe 1052
             days.map { it.date } shouldBe (0L..10L).map { LocalDate.of(2026, 10, 2).plusDays(it) }
-            days.map { it.source } shouldBe List(4) { WeatherSource.SHORT } + List(7) { WeatherSource.MID }
+            days.map { it.source } shouldBe List(5) { WeatherSource.SHORT } + List(6) { WeatherSource.MID }
             // 17시 발표의 오늘은 18시부터라 오전·최저·최고가 없다 — 0 으로 채우지 않는다
             days[0].am shouldBe null
             days[0].min shouldBe null
         }
-        then("중기 값은 원천 키 그대로다 — 4일 뒤 오전 「구름많음」 20% · 최저 10 · 최고 22, 10일 뒤는 하루 하나") {
-            days[4].am shouldBe HalfDay("구름많음", 20)
-            (days[4].min to days[4].max) shouldBe (10 to 22)
-            days[10].allDay shouldBe HalfDay("구름많음", 20)
-            (days[10].min to days[10].max) shouldBe (15 to 24)
+        then("+4일의 최저·최고는 17시 발표의 TMN·TMX 행 값이다") {
+            (days[4].min to days[4].max) shouldBe (value("shortForecast1700", "TMN", "20261006") to value("shortForecast1700", "TMX", "20261006"))
+        }
+        then("중기 값은 원천 키 그대로다 — 5일 뒤는 오전/오후, 10일 뒤는 하루 하나") {
+            days[5].am shouldBe HalfDay(midText("midLand1800", "wf5Am"), midInt("midLand1800", "rnSt5Am"))
+            (days[5].min to days[5].max) shouldBe (midInt("midTa1800", "taMin5") to midInt("midTa1800", "taMax5"))
+            days[10].allDay shouldBe HalfDay(midText("midLand1800", "wf10"), midInt("midLand1800", "rnSt10"))
+            (days[10].min to days[10].max) shouldBe (midInt("midTa1800", "taMin10") to midInt("midTa1800", "taMax10"))
+        }
+    }
+
+    given("05시 발표 907행 + 전날 18시 중기") {
+        val forecast = ShortForecast(60, 127, LocalDateTime.of(2026, 10, 2, 5, 0), WeatherRepositoryAdapter.shortItems(rawOf("shortForecast0500")))
+        val at18 = LocalDateTime.of(2026, 10, 1, 18, 0)
+        val days = WeatherOutlook.days(forecast, mid("midLand1800", MidKind.LAND, at18), mid("midTa1800", MidKind.TA, at18))
+        then("오늘 ~ 9일 뒤가 빈 날 없이 이어진다 — 글피까지 단기, 그다음 중기") {
+            days.map { it.date } shouldBe (0L..9L).map { LocalDate.of(2026, 10, 2).plusDays(it) }
+            days.map { it.source } shouldBe List(4) { WeatherSource.SHORT } + List(6) { WeatherSource.MID }
         }
     }
 })

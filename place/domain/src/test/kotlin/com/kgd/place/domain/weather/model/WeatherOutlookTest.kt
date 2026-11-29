@@ -77,6 +77,44 @@ class WeatherOutlookTest : BehaviorSpec({
         }
     }
 
+    given("17시 발표의 +4일") {
+        val full = ShortForecast(
+            60, 127, LocalDateTime.of(2026, 10, 2, 17, 0),
+            listOf(
+                item("SKY", 4, 9, "1"), item("PTY", 4, 9, "0"), item("POP", 4, 9, "10"),
+                item("TMN", 4, 6, "9.0"), item("TMX", 4, 15, "20.0"),
+                item("SKY", 5, 0, "3"), item("PTY", 5, 0, "0"), item("POP", 5, 0, "20"),
+            ),
+        )
+        then("최저·최고가 다 있으면 하루로 쓰고, +5일의 자정 한 시각은 뺀다") {
+            WeatherOutlook.shortDays(full).map { it.date.toString() to (it.min to it.max) } shouldBe
+                listOf("2026-10-06" to (9 to 20))
+        }
+        then("최저·최고 중 하나라도 없으면 +4일도 뺀다") {
+            WeatherOutlook.shortDays(full.copy(items = full.items.filter { it.category != "TMX" })) shouldBe emptyList()
+        }
+    }
+
+    given("18시 중기 발표본 — 5일 뒤부터 준다") {
+        val tmFc = LocalDateTime.of(2026, 10, 2, 18, 0)
+        val land = MidForecast(
+            "11B00000", MidKind.LAND, tmFc,
+            (5..7).flatMap { n -> listOf("wf${n}Am" to "맑음", "wf${n}Pm" to "맑음", "rnSt${n}Am" to "10", "rnSt${n}Pm" to "10") }.toMap() +
+                (8..10).flatMap { n -> listOf("wf$n" to "구름많음", "rnSt$n" to "20") }.toMap(),
+        )
+        val short = ShortForecast(
+            60, 127, LocalDateTime.of(2026, 10, 2, 17, 0),
+            (0..4).map { item("SKY", it, 21, "1") } + listOf(item("TMN", 4, 6, "9.0"), item("TMX", 4, 15, "20.0")),
+        )
+        then("4일 뒤 키가 없으면 그 날을 만들지 않는다") {
+            WeatherOutlook.midDays(land, null).map { it.date.dayOfMonth } shouldBe (7..12).toList()
+        }
+        then("같은 날 17시 단기의 +4일이 그 앞을 메워 오늘 ~ 10일 뒤가 빈 날 없이 이어진다") {
+            WeatherOutlook.days(short, land, null).map { it.date.dayOfMonth to it.source } shouldBe
+                (2..6).map { it to WeatherSource.SHORT } + (7..12).map { it to WeatherSource.MID }
+        }
+    }
+
     given("신선도를 잴 때") {
         val now = LocalDateTime.of(2026, 10, 3, 5, 0)
         then("단기는 발표 24시간까지만, 중기는 30시간까지만, 지난 날짜는 늘 뺀다") {

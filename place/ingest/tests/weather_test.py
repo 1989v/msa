@@ -42,11 +42,11 @@ def test_short_base_is_the_latest_0500_or_1700_already_published(now, base):
 
 
 @pytest.mark.parametrize("now, tm_fc", [
-    ("2026-10-02 06:25", "2026-10-02 06:00"),
-    ("2026-10-02 06:05", "2026-10-01 06:00"),   # 06시 발표가 API 에 실리기 전 — 어제 06시
-    ("2026-10-02 19:00", "2026-10-02 06:00"),   # 18시 발표는 4일 뒤 값이 없어 쓰지 않는다
+    ("2026-10-02 18:25", "2026-10-02 18:00"),
+    ("2026-10-02 18:05", "2026-10-01 18:00"),   # 18시 발표가 API 에 실리기 전 — 어제 18시
+    ("2026-10-03 06:25", "2026-10-02 18:00"),   # 아침에는 어제 18시 발표 — 06시 발표는 없다
 ])
-def test_mid_uses_the_0600_issue(now, tm_fc):
+def test_mid_uses_the_1800_issue(now, tm_fc):
     assert weather.mid_tm_fc(datetime.fromisoformat(now)) == datetime.fromisoformat(tm_fc)
 
 
@@ -131,11 +131,11 @@ def test_one_mid_run_asks_10_land_regions_and_each_used_temperature_region(monke
                + [(200, ok_body([{**ta_item, "regId": r}])) for r in tas])
     client, fake = _client(replies, api=weather.MID_API, budget=weather.MID_BUDGET)
 
-    summary = weather.run_mid("K", datetime(2026, 10, 2, 6, 25), client=client, areas=AREAS)
+    summary = weather.run_mid("K", datetime(2026, 10, 2, 18, 25), client=client, areas=AREAS)
 
     assert len(fake.sent) == summary["calls"] == 10 + 163 <= weather.MID_BUDGET
     assert sum("getMidLandFcst" in u for u in fake.sent) == 10
-    assert {_query(u)["tmFc"] for u in fake.sent} == {"202610020600"}
+    assert {_query(u)["tmFc"] for u in fake.sent} == {"202610021800"}
     assert [(r["kind"], r["regId"]) for r in pushed] == [("LAND", r) for r in lands] + [("TA", r) for r in tas]
     # 원문 그대로 — 육상 23키 · 기온 43키
     assert json.loads(pushed[0]["itemRaw"]) == {**land_item, "regId": lands[0]}

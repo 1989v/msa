@@ -82,7 +82,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 연관 관광지 | 관광공사 빅데이터 `TarRlteTarService1` `areaBasedList1` (시군구별, 월 `baseYm`) | 필요 (〃) | 이용허락범위 제한 없음 | `place/ingest --job=related` (매월 KST 3~28일 02:20 — 받은 달이면 0콜, 공개 전이면 1콜, 받는 날 시군구마다 1콜 = 269콜) |
 | 캠핑장 | 한국관광공사 고캠핑 `GoCamping` `basedList` (data.go.kr 15101933) | 필요 (`TOUR_API_KEY` 재사용) | 이용허락범위 제한 없음 | `place/ingest --job=gocamping` (매주 수 KST 02:50, 전량 1콜 `numOfRows=4000` · 약 3,100곳 · 7MB) |
 | 단기예보(날씨) | 기상청 `VilageFcstInfoService_2.0` (15084084) `getVilageFcst` | 필요 (`TOUR_API_KEY` 재사용 — 같은 data.go.kr 계정 키) | **공공누리 제1유형(출처표시)** | `place/ingest --job=weather-short` (매일 KST 05:25 · 17:25, 회차당 고유 격자 243콜 · 하루 486) |
-| 중기예보(날씨) | 기상청 `MidFcstInfoService` (15059468) `getMidLandFcst` · `getMidTa` | 필요 (〃) | **공공누리 제1유형(출처표시)** | `place/ingest --job=weather-mid` (매일 KST 06:25, 육상 10 + 기온 163 = 하루 173콜) |
+| 중기예보(날씨) | 기상청 `MidFcstInfoService` (15059468) `getMidLandFcst` · `getMidTa` | 필요 (〃) | **공공누리 제1유형(출처표시)** | `place/ingest --job=weather-mid` (매일 KST 18:25, 육상 10 + 기온 163 = 하루 173콜) |
 | 중기 구역코드표 | 기상청 「중기예보 조회서비스 오픈API활용가이드」(241128) 육상 권역 표 + 첨부 「중기기온예보구역코드」(2025.12) | 불필요(포털 참고문서) | 공공누리 제1유형 | `place/ingest/src/weather_grid.py` 상수(남한 도시 176 + 육상 10) |
 | 대기 실시간 측정 | 한국환경공단 에어코리아 `ArpltnInforInqireSvc` (15073861) `getCtprvnRltmMesureDnsty` `sidoName=전국` `ver=1.0` | 필요 (`TOUR_API_KEY` 재사용 — 같은 data.go.kr 계정 키) | **공공누리 제3유형(출처표시 · 변경금지)** | `place/ingest --job=air` (매시 40분, 전국 1콜 = 하루 24콜 · 시간 초과 재시도 포함 상한 72, 한도 500) |
 | 대기 측정소 좌표 | 한국환경공단 에어코리아 `MsrstnInfoInqireSvc` (15073877) `getMsrstnList` (addr 생략 = 전국) | 필요 (〃) | **공공누리 제3유형으로 취급** (포털 표기 미확인 — 같은 기관 대기오염정보 기준) | `place/ingest --job=air-stations` (매주 월 KST 01:50, 1콜 · 재시도 포함 상한 3) |

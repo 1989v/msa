@@ -1,5 +1,5 @@
 {
-  "_meta": {"note": "날씨 픽스처. administrativeRegions = 운영 place_db.administrative_regions 285행(2026-10-02 20:30 KST, 좌표는 그 시군구 관광지 좌표 평균). kmaGridTable = 기상청 「단기예보 조회서비스 오픈API활용가이드_격자_위경도(2607).xlsx」 의 1·2단계 행 [행정구역코드, 이름, 위도, 경도, 격자X, 격자Y] (3단계 읍면동 3,564행은 뺐다). shortForecast0500·shortForecast1700 = 운영 키로 2026-10-02 20:40 KST 에 받은 getVilageFcst nx=60 ny=127 base_date=20261002 응답 행 원문 전부 (0500 은 numOfRows=1000 으로 907행 전량, 1700 은 numOfRows=1500 으로 1,052행 전량 — numOfRows=1000 이면 1,000행만 온다). midLand·midTa = sample-phase2-apis.json 의 getMidLandFcst 11B00000 · getMidTa 11B10101 tmFc=202610020600 응답 원문. 인증키·요청 URL 은 싣지 않았다.", "shortTotal0500": 907, "shortTotal1700": 1052, "measuredAt": "2026-10-02T20:40+09:00"},
+  "_meta": {"note": "날씨 픽스처. administrativeRegions = 운영 place_db.administrative_regions 285행(2026-10-02 20:30 KST, 좌표는 그 시군구 관광지 좌표 평균). kmaGridTable = 기상청 「단기예보 조회서비스 오픈API활용가이드_격자_위경도(2607).xlsx」 의 1·2단계 행 [행정구역코드, 이름, 위도, 경도, 격자X, 격자Y] (3단계 읍면동 3,564행은 뺐다). shortForecast0500·shortForecast1700 = 운영 키로 2026-10-02 20:40 KST 에 받은 getVilageFcst nx=60 ny=127 base_date=20261002 응답 행 원문 전부 (0500 은 numOfRows=1000 으로 907행 전량, 1700 은 numOfRows=1500 으로 1,052행 전량 — numOfRows=1000 이면 1,000행만 온다). midLand·midTa = sample-phase2-apis.json 의 getMidLandFcst 11B00000 · getMidTa 11B10101 tmFc=202610020600 응답 원문. midLand1800·midTa1800 = 운영 키로 2026-11-29 06:50 KST 에 받은 같은 두 구역의 tmFc=202611281800 응답 원문 — 기상청이 2026-11-26 부터 중기예보를 18시에만 발표하고(06시 tmFc 는 NO_DATA), 18시 발표는 5일 뒤부터라 4일 뒤 키가 없다. 인증키·요청 URL 은 싣지 않았다.", "shortTotal0500": 907, "shortTotal1700": 1052, "measuredAt": "2026-10-02T20:40+09:00"},
   "administrativeRegions": [
     {"code": "11", "parentCode": null, "level": "SIDO", "name": "서울특별시", "latitude": 37.526106, "longitude": 126.986937},
     {"code": "11110", "parentCode": "11", "level": "SIGUNGU", "name": "종로구", "latitude": 37.578185, "longitude": 126.985372},
@@ -2531,5 +2531,11 @@
   ],
   "midTa": [
     {"regId": "11B10101", "taMin4": 10, "taMin4Low": 1, "taMin4High": 1, "taMax4": 22, "taMax4Low": 0, "taMax4High": 1, "taMin5": 11, "taMin5Low": 1, "taMin5High": 1, "taMax5": 23, "taMax5Low": 0, "taMax5High": 1, "taMin6": 10, "taMin6Low": 1, "taMin6High": 1, "taMax6": 24, "taMax6Low": 1, "taMax6High": 1, "taMin7": 11, "taMin7Low": 1, "taMin7High": 1, "taMax7": 26, "taMax7Low": 1, "taMax7High": 1, "taMin8": 13, "taMin8Low": 0, "taMin8High": 2, "taMax8": 25, "taMax8Low": 0, "taMax8High": 1, "taMin9": 14, "taMin9Low": 0, "taMin9High": 2, "taMax9": 25, "taMax9Low": 0, "taMax9High": 2, "taMin10": 15, "taMin10Low": 0, "taMin10High": 2, "taMax10": 24, "taMax10Low": 0, "taMax10High": 2}
+  ],
+  "midLand1800": [
+    {"regId": "11B00000", "rnSt5Am": 30, "rnSt5Pm": 10, "rnSt6Am": 30, "rnSt6Pm": 30, "rnSt7Am": 30, "rnSt7Pm": 30, "rnSt8": 30, "rnSt9": 60, "rnSt10": 30, "wf5Am": "흐림", "wf5Pm": "맑음", "wf6Am": "흐림", "wf6Pm": "흐림", "wf7Am": "흐림", "wf7Pm": "흐림", "wf8": "흐림", "wf9": "흐리고 비", "wf10": "흐림"}
+  ],
+  "midTa1800": [
+    {"regId": "11B10101", "taMin5": 8, "taMin5Low": 5, "taMin5High": 9, "taMax5": 14, "taMax5Low": 13, "taMax5High": 16, "taMin6": 7, "taMin6Low": 4, "taMin6High": 10, "taMax6": 14, "taMax6Low": 13, "taMax6High": 15, "taMin7": 6, "taMin7Low": 3, "taMin7High": 9, "taMax7": 12, "taMax7Low": 10, "taMax7High": 15, "taMin8": 5, "taMin8Low": 0, "taMin8High": 8, "taMax8": 12, "taMax8Low": 0, "taMax8High": 14, "taMin9": 5, "taMin9Low": 0, "taMin9High": 7, "taMax9": 11, "taMax9Low": 0, "taMax9High": 13, "taMin10": 3, "taMin10Low": 0, "taMin10High": 6, "taMax10": 9, "taMax10Low": 0, "taMax10High": 11}
   ]
 }

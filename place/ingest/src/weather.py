@@ -6,8 +6,8 @@
 - 단기 `getVilageFcst`: 발표 05시·17시(02·05·…·23시 중 예보 기간이 가장 긴 둘)에 고유 격자마다 1콜. 2026-10-02 실측으로
   05시 발표는 907행(오늘 06시 ~ 글피), 17시 발표는 1,052행이다 — 설계의 쪽 크기 1,000 이면 17시 발표가 두 쪽이 되므로
   쪽 크기를 1,500 으로 둔다(1,500 으로 한 콜에 1,052행 전부가 온다). 원천 행(범주별 한 행)을 고치지 않고 격자마다 통째로 보낸다.
-- 중기 `getMidLandFcst`(육상 권역 10) · `getMidTa`(기온 regId, 시군구가 쓰는 것만): 06시 발표 하루 1번. 06시 발표만
-  4일 뒤부터 준다(18시 발표는 5일 뒤부터 — 활용가이드 2024-11-28 개정). 원천 항목 하나를 통째로 보낸다.
+- 중기 `getMidLandFcst`(육상 권역 10) · `getMidTa`(기온 regId, 시군구가 쓰는 것만): 18시 발표 하루 1번(06시 tmFc 는
+  `NO_DATA`). 18시 발표는 5일 뒤부터 준다 — 4일 뒤는 17시 단기 발표가 덮는다. 원천 항목 하나를 통째로 보낸다.
 
 새 발표본이 옛 발표본을 바꾼다(place 가 발표 시각이 같거나 새로울 때만 덮는다). 한 단위가 실패해도 다음 단위는 받고,
 실패한 단위의 이전 발표본은 그대로 둔다. 한도 초과(429 · resultCode=22)면 그 API 를 그날 멈추고 받은 몫만 보낸다.
@@ -34,8 +34,8 @@ SHORT_PAGE_ROWS = 1500
 SHORT_BUDGET = 270
 #: 한 회차 상한 = 육상 10 + 기온 regId(2026-10-02 매핑 163) + 여유. 하루 1회.
 MID_BUDGET = 200
-#: 중기 발표 시각 — 06시 발표만 4일 뒤 값을 준다.
-MID_BASE_HOUR = 6
+#: 중기 발표 시각 — 기상청은 중기예보를 18시에만 발표한다.
+MID_BASE_HOUR = 18
 #: place 로 한 번에 보내는 격자 수 — 격자 하나가 약 1,000행(JSON 약 110KB)이다.
 PUSH_GRIDS = 10
 
@@ -58,7 +58,7 @@ def short_base(now: datetime) -> datetime:
 
 
 def mid_tm_fc(now: datetime) -> datetime:
-    """`now` 에 받을 수 있는 가장 최근 06시 중기 발표."""
+    """`now` 에 받을 수 있는 가장 최근 18시 중기 발표."""
     ready = now - PUBLISH_DELAY
     base = ready.replace(hour=MID_BASE_HOUR, minute=0, second=0, microsecond=0)
     return base if base <= ready else base - timedelta(days=1)

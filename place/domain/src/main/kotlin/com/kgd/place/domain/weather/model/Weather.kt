@@ -56,12 +56,18 @@ data class DailyWeather(
 )
 
 /**
- * 시군구 날씨 「오늘 ~ 10일」 — 단기(발표일 ~ 글피)와 중기(06시 발표 4~10일 뒤)를 날짜로 잇는다.
+ * 시군구 날씨 「오늘 ~ 10일」 — 단기(발표일 ~ 글피, 17시 발표는 +4일까지)와 중기(18시 발표 5~10일 뒤)를 날짜로 잇는다.
  * 같은 날짜는 단기가 이긴다(시간 단위라 더 자세하다).
  */
 object WeatherOutlook {
-    /** 단기는 발표일부터 글피(+3일)까지 쓴다. 그 뒤 날의 몇 시간(17시 발표는 +4일 낮까지)은 하루가 안 차서 그리지 않는다. */
+    /** 단기는 발표일부터 글피(+3일)까지 쓴다. */
     const val SHORT_LAST_DAY = 3L
+    /**
+     * +4일은 최저(TMN)·최고(TMX)가 다 있을 때만 쓴다 — 17시 발표는 그날을 3시간 간격으로 다 주고, 05시 발표는 자정 한 시각뿐이다.
+     * 17시 발표의 +4일이 18시 중기의 첫날(+5일) 앞을 메운다.
+     */
+    const val SHORT_EXTRA_DAY = 4L
+    /** 중기 키를 찾는 범위의 첫날 — 발표가 주지 않는 날(18시 발표의 4일 뒤)은 키가 없어 건너뛴다. */
     const val MID_FIRST_DAY = 4
     const val MID_LAST_DAY = 10
     /** 중기 육상은 7일 뒤까지 오전/오후, 그 뒤는 하루 하나다. */
@@ -70,7 +76,7 @@ object WeatherOutlook {
     /** 단기예보는 발표 24시간이 지나면 그리지 않는다(설계 §4). */
     val SHORT_FRESH: Duration = Duration.ofHours(24)
 
-    /** 중기는 하루 한 번(06시) 발표라 24시간 + 수집 지연 여유. */
+    /** 중기는 하루 한 번(18시) 발표라 24시간 + 수집 지연 여유. */
     val MID_FRESH: Duration = Duration.ofHours(30)
 
     private val PRECIPITATION = mapOf(1 to "비", 2 to "비/눈", 3 to "눈", 4 to "소나기")
@@ -90,7 +96,13 @@ object WeatherOutlook {
         val first = forecast.baseAt.toLocalDate()
         return forecast.items
             .groupBy { it.fcstDate }
-            .filterKeys { ChronoUnit.DAYS.between(first, it) in 0..SHORT_LAST_DAY }
+            .filter { (date, items) ->
+                when (ChronoUnit.DAYS.between(first, date)) {
+                    in 0..SHORT_LAST_DAY -> true
+                    SHORT_EXTRA_DAY -> items.any { it.category == "TMN" } && items.any { it.category == "TMX" }
+                    else -> false
+                }
+            }
             .toSortedMap()
             .map { (date, items) ->
                 DailyWeather(
