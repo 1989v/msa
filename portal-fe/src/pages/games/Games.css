@@ -2067,3 +2067,9 @@
 .game-platform-link:focus-visible { outline: var(--ko-focus-ring); outline-offset: 3px; }
 .game-platform-links p { margin-top: var(--ko-space-2); font-size: 0.75rem; color: var(--ko-text-muted); }
 @media (max-width: 640px) { .game-platform-link { flex: 1; } }
+
+/* Sheath Watch keeps shell controls reachable over its viewport arena. */
+.game-stage.is-sheath-watch .game-stage-chip {
+  min-width: 44px;
+  min-height: 44px;
+}

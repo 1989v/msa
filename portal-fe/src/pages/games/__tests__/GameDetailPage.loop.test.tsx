@@ -179,3 +179,34 @@ it('external edition click leaves the web session idle; web Play keeps entry URL
   expect(view.container.querySelector('iframe')).toHaveAttribute('src', DETAIL.entryUrl);
   expect(fetchGameDetail).toHaveBeenCalledTimes(1);
 });
+
+
+describe('Sheath Watch viewport launch', () => {
+  it.each(['denied', 'unsupported'])('keeps the larger stage and close control when fullscreen is %s', async (mode) => {
+    vi.mocked(fetchGameDetail).mockResolvedValue({ ...DETAIL, slug: 'sheath-watch', orientation: 'BOTH', startFullscreen: true, entryUrl: '/games/sheath-watch/index.html' } as never);
+    vi.mocked(fetchSimilarGames).mockResolvedValue([] as never);
+    vi.mocked(fetchLeaderboard).mockResolvedValue([] as never);
+    vi.mocked(startGameSession).mockResolvedValue({ sessionKey: 'sheath-test' } as never);
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const previous = HTMLElement.prototype.requestFullscreen;
+    const request = vi.fn().mockRejectedValue(Error('denied'));
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, writable: true, value: mode === 'denied' ? request : undefined });
+    try {
+      const view = render(<MemoryRouter initialEntries={['/games/sheath-watch']}><Routes><Route path="/games/:slug" element={<GameDetailPage />} /></Routes></MemoryRouter>);
+      fireEvent.click(await uiScreen.findByText(/플레이$/));
+      const close = await uiScreen.findByLabelText('게임 닫기');
+      expect(close.closest('.game-stage')?.classList.contains('is-immersive')).toBe(true);
+      await uiScreen.findByText(mode === 'denied' ? /전체화면 요청이 거부/ : /전체화면을 지원하지/);
+      if (mode === 'denied') expect(request).toHaveBeenCalledTimes(1);
+      expect(document.body.style.overflow).toBe('hidden');
+      fireEvent.click(close);
+      await waitFor(() => expect(uiScreen.queryByLabelText('게임 닫기')).toBeNull());
+      expect(document.body.style.overflow).not.toBe('hidden');
+      view.unmount();
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, writable: true, value: previous });
+      vi.unstubAllGlobals();
+      vi.clearAllMocks();
+    }
+  });
+});

@@ -55,14 +55,12 @@ it('keeps the existing title-only display contract and English fallback', () => 
   expect(displayTitle({ title: '원래 이름', titleEn: 'Original' }, 'ko')).toBe('원래 이름');
 });
 
-it('describes the free 2D sheath slash loop, branching upgrades and staged weapon pool', () => {
+it('describes the 32-weapon collection, permanent growth and boss countermove loop', () => {
   expect(catalog.find(item => item.slug === 'sheath-watch')!.genre).toBe('ACTION');
   const ko = gamePlayGuide('sheath-watch', 'ko')!.map(line => line.text).join(' ');
   const en = gamePlayGuide('sheath-watch', 'en')!.map(line => line.text).join(' ');
-  for (const mechanic of ['자유롭게 베세요', '손가락', '동전', '강화 공방', '뿅망치·말린 생선·녹슨 검', '6장 광선검', '장마다 한 번', '420', '손을 떼고', '연습', '일반 두 라운드', '전용 보스', '1-3 보스', '보스 연전', '공격 예고', '특수 효과 강화', '12% → 20% → 30%', '6초 대기', '되긋기']) expect(ko).toContain(mechanic);
-  for (const mechanic of ['freely slash', 'press Space/J', 'coins', 'branching', 'Chapter one', 'chapters two through six', '420 world units', 'release and press again', 'once per chapter', 'two regular rounds', 'Boss Rush', 'attack warnings', 'six-second cooldown', '12% base chance', 'Special upgrades']) expect(en).toContain(mechanic);
-  expect(ko).not.toContain('세 갈래');
-  expect(en).not.toContain('three lanes');
-  expect(ko).not.toMatch(/초 충전|안쪽 주머니/);
-  expect(en).not.toMatch(/recharge|pocket skill/);
+  for (const mechanic of ['32종', '숙련 동전', '특수 효과 동전', '브라우저', '이번 판 동전', '가드', '약점', '새로 베어야', '박자 룬', '봉인 해제', '진짜 착지', '420', '보스 연전', '12% → 20% → 30%', '6초 대기', '되긋기']) expect(ko).toContain(mechanic);
+  for (const mechanic of ['32 weapons', 'mastery coins', 'effect coins', 'this browser', 'run coins', 'Guarded', 'weak spot', 'fresh slash', 'beat runes', 'left-to-right seals', 'real landing', '420 world units', 'Boss Rush', 'six-second cooldown']) expect(en).toContain(mechanic);
+  expect(ko).not.toContain('이번 판에만 남습니다');
+  expect(en).not.toContain('resetting each run');
 });
