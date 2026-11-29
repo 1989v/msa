@@ -7,6 +7,7 @@ const GUIDE_UPDATED_AT = {
   // The complete catalog gained bilingual instructions/detail titles on this date.
   ...Object.fromEntries(Object.keys(catalogGuides).map(slug => [slug, '2026-10-15'])),
   'last-lift': '2026-11-29',
+  'sheath-watch': '2026-11-29',
   'marble-race': '2026-10-15',
   'block-burst': '2026-10-15',
   'mine-pioneer': '2026-10-15',
