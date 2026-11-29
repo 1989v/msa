@@ -183,7 +183,7 @@ class GameSchemaIntegrationSpec(
     }
 
 
-    Given("Sheath Watch standalone public beta catalog (V122)") {
+    Given("Sheath Watch collection and boss catalog (V122 + V123)") {
         Then("registers the approved action game with ordinary public discovery and no SDK leaderboard")
             .config(enabledIf = { dockerAvailable }) {
                 val sheath = requireNotNull(gameRepository.findBySlug("sheath-watch"))
@@ -197,14 +197,15 @@ class GameSchemaIntegrationSpec(
                 sheath.loadType shouldBe LoadType.IFRAME
                 sheath.entryUrl shouldBe "/games/sheath-watch/index.html"
                 sheath.supportsMobile shouldBe true
+                sheath.startFullscreen shouldBe true
                 sheath.sdkIntegrated shouldBe false
                 sheath.scoreBoards.isEmpty() shouldBe true
                 sheath.tags shouldBe listOf("singleplayer", "beta")
                 val descriptionEn = requireNotNull(sheath.descriptionEn)
-                listOf("420", "장마다", "일반 라운드 두 번", "보스 연전", "강화 공방", "특수 효과 강화", "6초").forEach {
+                listOf("32종", "숙련 동전", "특수 효과 동전", "약점", "가드", "브라우저", "420", "장마다", "일반 라운드 두 번", "보스 연전", "강화 공방", "특수 효과 강화", "6초").forEach {
                     (it in sheath.description) shouldBe true
                 }
-                listOf("once per chapter", "two regular rounds", "Boss Rush", "12% base chance", "six-second-cooldown").forEach {
+                listOf("32 weapons", "mastery coins", "effect coins", "weak spot", "fresh slash", "this browser", "once per chapter", "two regular rounds", "Boss Rush", "six-second cooldown").forEach {
                     (it in descriptionEn) shouldBe true
                 }
                 GameRepositoryAdapter(gameRepository, queryRepository, tagMapRepository)
