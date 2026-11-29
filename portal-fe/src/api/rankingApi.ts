@@ -137,17 +137,22 @@ export const fetchCafeComparison = async (name: string, filters: CafeFilters): P
   return (await api.get<ApiResponse<CafeBrandVariants[]>>('/api/v1/ranking/cafe/drink-names/compare', { params })).data.data;
 };
 
-export interface CafeNearbyCapability { nearbyEnabled: boolean; reason: string; sourceAsOf: string | null; fetchedAt: string | null }
+export interface CafeStoreSupplementSource {
+  sourceId: string; label: string; url: string; sourceAsOf: string; fetchedAt: string;
+  eligibleRecords: number; sourceRecords: number; districts: number; state: 'CURRENT' | 'EXPIRED' | 'PREVIOUS_VALID';
+}
+export interface CafeNearbyCapability { nearbyEnabled: boolean; reason: string; sourceAsOf: string | null; fetchedAt: string | null; supplementSources?: CafeStoreSupplementSource[] }
 export interface CafeArea { code: string; name: string; level: 'PROVINCE' | 'DISTRICT'; parentCode: string | null; centerSource: string; sourceAsOf: string | null }
 export interface CafeStore {
   storeKey: string; brandSlug: string; brandName: string; storeName: string; branchName: string | null; displayName?: string;
   address: string; latitude: number; longitude: number; distanceM: number; mappingStatus: string;
   selectedDrink: CafeDrink | null; variants: CafeDrink[]; selectionRequired: boolean; autoSelected: boolean;
-  sourceAsOf: string | null; menuAvailability: 'UNVERIFIED';
+  sourceAsOf: string | null; menuAvailability: 'UNVERIFIED'; supplementSource?: CafeStoreSupplementSource | null; sourceRecordKey?: string | null;
 }
 export interface CafeNearbyBranch {
   storeKey: string; brandSlug: string; brandName: string; displayName: string;
   address: string; latitude: number; longitude: number; distanceM: number;
+  supplementSource?: CafeStoreSupplementSource | null; sourceRecordKey?: string | null;
 }
 export interface CafeNearbyBrandGroup {
   brandSlug: string; brandName: string; selectedDrink: CafeDrink | null;
@@ -158,7 +163,7 @@ export interface CafeNearbyResult {
   coverage: { status: string; reason: string; brands: string[] }; storeSource: string;
   storeSourceAsOf: string | null; storeFetchedAt: string; projectionAsOf: string; mappingRuleVersion: string;
   brandGroups?: CafeNearbyBrandGroup[]; mapStores?: CafeNearbyBranch[]; comparisonDrinks?: CafeDrink[];
-  brandCounts?: CafeBrandFacet[];
+  brandCounts?: CafeBrandFacet[]; supplementSources?: CafeStoreSupplementSource[];
   nearbyStoresWithoutNutrition?: number; totalStores: number | null; matchedBrands: number; page: number; size: number; hasNext: boolean; items: CafeStore[];
 }
 export type CafeLocation = { kind: 'CURRENT'; lat: number; lng: number } | { kind: 'AREA'; areaCode: string };

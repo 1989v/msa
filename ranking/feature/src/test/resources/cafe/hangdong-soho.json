@@ -1,0 +1,122 @@
+[
+  {
+    "storeKey": "MA010120220813906112",
+    "brandSlug": "theventi",
+    "brandName": "더벤티",
+    "displayName": "더벤티 구로항동점",
+    "address": "서울특별시 구로구 서해안로 2108",
+    "latitude": 37.4806132868426,
+    "longitude": 126.824010257755,
+    "distanceM": 68
+  },
+  {
+    "storeKey": "MA0101202505A0021060",
+    "brandSlug": "compose",
+    "brandName": "컴포즈커피",
+    "displayName": "컴포즈커피 구로항동점",
+    "address": "서울특별시 구로구 서해안로 2096",
+    "latitude": 37.4797646698068,
+    "longitude": 126.822892964111,
+    "distanceM": 101
+  },
+  {
+    "storeKey": "MA0101202509A0004204",
+    "brandSlug": "twosome",
+    "brandName": "투썸플레이스",
+    "displayName": "투썸플레이스 구로항동점",
+    "address": "서울특별시 구로구 서해안로 2096",
+    "latitude": 37.4797646698068,
+    "longitude": 126.822892964111,
+    "distanceM": 101
+  },
+  {
+    "storeKey": "MA0101202512A0022836",
+    "brandSlug": "parisbaguette",
+    "brandName": "파리바게뜨",
+    "displayName": "파리바게뜨 구로항동점",
+    "address": "서울특별시 구로구 항동로3길 4",
+    "latitude": 37.4809924319991,
+    "longitude": 126.824495530094,
+    "distanceM": 118
+  },
+  {
+    "storeKey": "MA0101202308A0092422",
+    "brandSlug": "mega",
+    "brandName": "메가MGC커피",
+    "displayName": "메가MGC커피 구로항동점",
+    "address": "서울특별시 구로구 서해안로 2124",
+    "latitude": 37.4816514721312,
+    "longitude": 126.82537587087,
+    "distanceM": 220
+  },
+  {
+    "storeKey": "MA010120220813700538",
+    "brandSlug": "coffeebay",
+    "brandName": "커피베이",
+    "displayName": "커피베이 구로항동점",
+    "address": "서울특별시 구로구 항동로 42",
+    "latitude": 37.4779299535663,
+    "longitude": 126.825135807161,
+    "distanceM": 251
+  },
+  {
+    "storeKey": "MA010120220812711141",
+    "brandSlug": "mammothexpress",
+    "brandName": "매머드익스프레스",
+    "displayName": "매머드익스프레스 구로SKV1점",
+    "address": "서울특별시 구로구 부광로 88",
+    "latitude": 37.4772326174633,
+    "longitude": 126.816839183281,
+    "distanceM": 702
+  },
+  {
+    "storeKey": "MA0101202504A0070622",
+    "brandSlug": "theventi",
+    "brandName": "더벤티",
+    "displayName": "더벤티 항동SKV1점",
+    "address": "서울특별시 구로구 부광로 88",
+    "latitude": 37.4771785045835,
+    "longitude": 126.816805398827,
+    "distanceM": 708
+  },
+  {
+    "storeKey": "MA0101202505A0087789",
+    "brandSlug": "compose",
+    "brandName": "컴포즈커피",
+    "displayName": "컴포즈커피 부천건주병원점",
+    "address": "경기도 부천시 소사구 경인로536번길 42",
+    "latitude": 37.4841061750275,
+    "longitude": 126.816110092172,
+    "distanceM": 832
+  },
+  {
+    "storeKey": "MA0101202406A0283095",
+    "brandSlug": "ediya",
+    "brandName": "이디야",
+    "displayName": "이디야 성공회대점",
+    "address": "서울특별시 구로구 연동로 312",
+    "latitude": 37.4877317591561,
+    "longitude": 126.824355386832,
+    "distanceM": 860
+  },
+  {
+    "storeKey": "MA0101202502A0069249",
+    "brandSlug": "mega",
+    "brandName": "메가MGC커피",
+    "displayName": "메가MGC커피 부천건주병원점",
+    "address": "경기도 부천시 소사구 경인로536번길 34",
+    "latitude": 37.4841953765294,
+    "longitude": 126.815533238771,
+    "distanceM": 880
+  },
+  {
+    "storeKey": "MA010120220812381068",
+    "brandSlug": "twosome",
+    "brandName": "투썸플레이스",
+    "displayName": "투썸플레이스 부천괴안점",
+    "address": "경기도 부천시 소사구 경인로536번길 27",
+    "latitude": 37.4847360317753,
+    "longitude": 126.815565829428,
+    "distanceM": 911
+  }
+]

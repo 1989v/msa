@@ -94,3 +94,30 @@ Use `--areas <reviewed-manifest.json>` to replace the reference; do not use stor
 Only district codes present in the current SOHO snapshot are exposed. Published-source row precision,
 independent store coverage and operational privacy/load checks are mandatory release evidence.
 The monthly CronJob remains suspended; `ranking.cafe.nearby-verified` remains false by default.
+
+## 서울 카페 인허가 보충자료 — 로컬 수동 갱신
+
+전국 SOHO projection을 **대체하지 않는** 읽기 전용 보충자료다. 공식 [서울 휴게음식점 인허가 OA-23059](https://data.seoul.go.kr/dataList/OA-23059/S/1/datasetView.do)의 전체 CSV에서 정상영업·알려진 브랜드·유효 서울 좌표만 추린다. 휴게음식점 등록 범위이므로 서울 모든 카페/제과점의 전량이나 실시간 영업을 보장하지 않는다. 음식점별 원문·전화·개인정보를 이미지에 넣지 않는다.
+
+2026-11-29 자료: 원문 149,015행/69,606,839바이트, SHA256 `6e3812adeedd3e53197537246b9e7c3d56662a6a87fc244bdc0718847850b2c6`. 반복 관리번호 323행은 최신 수정/갱신 버전을 우선하며 같은 버전 충돌과 핵심 필드 CP949 손상 4행은 제외한다. 유효 적격 3,973건/25개 구/21브랜드, gzip 143,104바이트, 디코딩 842,207바이트. 좌표는 **새 X좌표/Y좌표 EPSG:5179(GRS80)** → EPSG:4326이다. 구 `좌표정보(X/Y)`는 사용하지 않는다. 우지커피 구로항동점 허가 `3160000-104-2026-00105` 골든 좌표는 `37.4812699,126.8247170`이다.
+
+갱신은 월 1회 또는 누락 신고 시 운영자가 로컬에서 수행한다. 상시 프로세스/스케줄/추가 파드/DB 변경/외부 유료 서비스가 없다. 앱 이미지에는 pyproj를 넣지 않는다. 공식 사이트 최신 CSV를 내려받고 페이지의 기준일·전체 행 수와 파일 크기/SHA256을 독립 확인한 뒤 아래 값을 **새 자료 값으로** 바꾼다. 다운로드 POST는 `https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do`, body `infId=OA-23059&srvType=S&serviceKind=1`이다.
+
+```bash
+python3 -m venv /tmp/cafe-license-tools
+/tmp/cafe-license-tools/bin/pip install pyproj==3.8.0
+cd ranking/ingest
+/tmp/cafe-license-tools/bin/python -m src.seoul_cafe_supplement \
+  --csv /path/to/OA-23059.csv \
+  --output ../feature/src/main/resources/ranking/cafe/seoul-licenses.jsonl.gz \
+  --expected-rows 149015 --expected-bytes 69606839 \
+  --expected-sha256 6e3812adeedd3e53197537246b9e7c3d56662a6a87fc244bdc0718847850b2c6 \
+  --source-as-of 2026-11-29 --fetched-at 2026-11-29T11:12:00Z
+/tmp/cafe-license-tools/bin/python -m unittest tests.test_seoul_cafe_supplement tests.test_cafe_stores tests.test_cafe_load
+```
+
+수집 실패/해시·행수 불일치/25개 구 미완성/90일 초과 원천/이전 기준일/30% 초과 감소/50% 초과 증가 시 기존 파일은 보존한다. 크기 상한은 12,000건, gzip 2MiB, 디코딩 8MiB다. 파일 교체는 fsync 후 atomic rename이며 이전 검증본은 `.previous.gz`로 유지된다. 새 artifact와 검증 결과를 리뷰하고 일반 서비스 배포 경로로만 반영한다. raw CSV 전체 업로드나 전국 SOHO 재적재를 하지 않는다.
+
+서버는 UTF8 바이트와 primitive 공간 인덱스(0.01도 셀)만 보관하고 검색 셀에 해당하는 DTO만 만든다. 현재 retained primitive payload는 **937,563바이트/459셀**이며 셀 맵·헤더의 작은 오버헤드는 별도다. JVM GC 전후 3개 독립 인덱스 retained heap 측정은 인덱스당 **1,008,832바이트**였다(환경별 변동; 회귀 예산 8MiB). 요청마다 서울 전체 행을 JSON 파싱하지 않는다. 시작 시 손상/상한 초과 파일은 이전 검증본, 없으면 SOHO로 안전하게 폴백한다. **원천 기준일 90일 초과 시 보충 후보를 제외하고 EXPIRED 상태를 표시**한다(이전 검증본에도 동일). 전국 SOHO 후보/기존 상태 정책은 유지된다.
+
+중복은 SOHO를 우선한다. 브랜드+정규화 지점명+동일 도로/건물·100m 이내, 또는 지점명이 없는 동일 브랜드+건물·25m 이내에서만 합친다. 서로 다른 호/층/동은 합치지 않고, 같은 건물에 여러 허가 호가 있으면 호 미상 SOHO와의 약한 매칭을 하지 않는다. 다른 브랜드/명시적 다른 지점/먼 지점은 유지한다. 항동 실제 1km 검증 fixture는 SOHO 12곳(부천 포함) + 서울 허가 9곳에서 6곳을 중복 제거하여 **15곳/9브랜드**, 추가는 우지커피 구로항동점·메가 구로항동중점·메가 항동지식산업센터점이다. 행/지도/API의 보충 출처·기준일·허가번호로 확인할 수 있다.

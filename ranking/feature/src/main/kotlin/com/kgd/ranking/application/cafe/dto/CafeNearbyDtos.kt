@@ -28,6 +28,8 @@ data class CafeStoreRecord(
     val branchName: String?, val address: String, val latitude: Double, val longitude: Double,
     val areaCode: String?, val mappingStatus: String, val raw: Map<String, Any?>,
     val missingRounds: Int = 0,
+    val supplementSource: CafeStoreSupplementSource? = null,
+    val sourceRecordKey: String? = null,
 )
 data class CafeArea(
     val code: String, val name: String, val level: String, val parentCode: String?,
@@ -41,7 +43,12 @@ data class CafeStoreSnapshot(
     val sourceTotal: Int, val receivedTotal: Int,
 )
 data class CafeSnapshotMeta(val version: String, val sourceAsOf: LocalDate?, val fetchedAt: Instant, val projectionAsOf: Instant, val mappingRuleVersion: String)
-data class CafeNearbyCapability(val nearbyEnabled: Boolean, val reason: String, val sourceAsOf: LocalDate?, val fetchedAt: Instant?)
+data class CafeStoreSupplementSource(
+    val sourceId: String, val label: String, val url: String, val sourceAsOf: LocalDate,
+    val fetchedAt: Instant, val eligibleRecords: Int, val sourceRecords: Int, val districts: Int,
+    val state: String = "CURRENT",
+)
+data class CafeNearbyCapability(val nearbyEnabled: Boolean, val reason: String, val sourceAsOf: LocalDate?, val fetchedAt: Instant?, val supplementSources: List<CafeStoreSupplementSource> = emptyList())
 data class CafeCoverage(val status: String, val reason: String, val brands: List<String>)
 data class CafeNearbyItem(
     val storeKey: String, val brandSlug: String, val brandName: String, val storeName: String,
@@ -49,6 +56,7 @@ data class CafeNearbyItem(
     val distanceM: Long, val mappingStatus: String, val selectedDrink: CafeDrinkResponse?,
     val variants: List<CafeDrinkResponse>, val selectionRequired: Boolean, val autoSelected: Boolean,
     val sourceAsOf: LocalDate?, val menuAvailability: String = "UNVERIFIED",
+    val supplementSource: CafeStoreSupplementSource? = null, val sourceRecordKey: String? = null,
 ) {
     /** Query-only presentation; the source trade and branch names remain unchanged. */
     val displayName: String get() {
@@ -103,6 +111,7 @@ data class CafeNearbyItem(
 data class CafeNearbyBranch(
     val storeKey: String, val brandSlug: String, val brandName: String, val displayName: String,
     val address: String, val latitude: Double, val longitude: Double, val distanceM: Long,
+    val supplementSource: CafeStoreSupplementSource? = null, val sourceRecordKey: String? = null,
 )
 data class CafeNearbyBrandGroup(
     val brandSlug: String, val brandName: String, val selectedDrink: CafeDrinkResponse?,
@@ -118,4 +127,5 @@ data class CafeNearbyResult(
     val brandGroups: List<CafeNearbyBrandGroup> = emptyList(),
     val mapStores: List<CafeNearbyBranch> = emptyList(),
     val comparisonDrinks: List<CafeDrinkResponse> = emptyList(),
+    val supplementSources: List<CafeStoreSupplementSource> = emptyList(),
 )

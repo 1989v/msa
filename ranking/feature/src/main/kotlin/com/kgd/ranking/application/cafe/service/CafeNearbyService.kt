@@ -3,6 +3,7 @@ package com.kgd.ranking.application.cafe.service
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
 import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
+import com.kgd.ranking.application.cafe.port.CafeStoreSupplementPort
 import com.kgd.ranking.application.cafe.usecase.*
 import com.kgd.ranking.domain.cafe.model.CafeGeo
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
@@ -10,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
-import java.text.Normalizer
 import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -19,6 +19,7 @@ import java.time.temporal.ChronoUnit
 class CafeNearbyService(
     private val stores: CafeStoreRepositoryPort, private val drinks: CafeDrinkRepositoryPort,
     @Value("\${ranking.cafe.nearby-verified:false}") private val verified: Boolean = false,
+    private val supplement: CafeStoreSupplementPort = CafeStoreSupplementPort.EMPTY,
 ) : GetCafeNearbyUseCase, SyncCafeStoresUseCase {
     private val clock = Clock.systemUTC()
     private fun age(meta: CafeSnapshotMeta) = ChronoUnit.DAYS.between(meta.sourceAsOf ?: meta.fetchedAt.atZone(clock.zone).toLocalDate(), LocalDate.now(clock))
@@ -27,7 +28,7 @@ class CafeNearbyService(
         val meta = stores.metadata()
         val regionsReady = stores.areas(null).isNotEmpty()
         val enabled = verified && regionsReady && meta != null && age(meta) <= 90
-        return CafeNearbyCapability(enabled, when { meta == null -> "SOURCE_NOT_READY"; !verified -> "VALIDATION_PENDING"; !regionsReady -> "AREAS_NOT_READY"; age(meta) > 90 -> "EXPIRED"; age(meta) > 45 -> "STALE"; else -> "READY" }, meta?.sourceAsOf, meta?.fetchedAt)
+        return CafeNearbyCapability(enabled, when { meta == null -> "SOURCE_NOT_READY"; !verified -> "VALIDATION_PENDING"; !regionsReady -> "AREAS_NOT_READY"; age(meta) > 90 -> "EXPIRED"; age(meta) > 45 -> "STALE"; else -> "READY" }, meta?.sourceAsOf, meta?.fetchedAt, listOfNotNull(supplement.source()))
     }
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun areas(parent: String?) = if (capability().nearbyEnabled) stores.areas(parent) else emptyList()
@@ -85,21 +86,10 @@ class CafeNearbyService(
         }.distinctBy { it.drinkKey }.groupBy { it.brandSlug }
         if (selected.any { d -> eligible[d.brandSlug]?.none { it.drinkKey == d.drinkKey } != false }) throw CafeNearbyInvalid()
         val latDelta = CafeGeo.latitudeDelta(r.radiusKm); val lngDelta = CafeGeo.longitudeDelta(r.radiusKm, lat)
-        val candidateRows = if (lat in 33.0..39.0 && lng in 124.0..132.0) stores.candidates(lat - latDelta, lat + latDelta, lng - lngDelta, lng + lngDelta, 5001) else emptyList()
+        val candidateRows = if (lat in 33.0..39.0 && lng in 124.0..132.0) (stores.candidates(lat - latDelta, lat + latDelta, lng - lngDelta, lng + lngDelta, 5001) + supplement.candidates(lat - latDelta, lat + latDelta, lng - lngDelta, lng + lngDelta, 5001)) else emptyList()
         val limited = candidateRows.size > 5000
-        fun item(s: CafeStoreRecord, drink: CafeDrinkResponse? = null, options: List<CafeDrinkResponse> = emptyList(), autoSelected: Boolean = false) = CafeNearbyItem(s.storeKey, s.brandSlug!!, s.brandName ?: s.storeName, s.storeName, s.branchName, s.address, s.latitude, s.longitude, CafeGeo.distanceM(lat, lng, s.latitude, s.longitude).toLong(), s.mappingStatus, drink, options, drink == null, autoSelected, meta.sourceAsOf)
-        fun normalized(value: String) = Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
-        // Cross-source duplicate keys are not separate physical branches. Names alone never merge distant stores.
-        val buckets = mutableMapOf<Pair<String?, String>, MutableList<CafeStoreRecord>>()
-        val uniqueStores = candidateRows.take(5000).filter { CafeGeo.distanceM(lat, lng, it.latitude, it.longitude) <= r.radiusKm * 1000 }.sortedBy { it.storeKey }.filter { store ->
-            val bucket = buckets.getOrPut(store.brandSlug to normalized(item(store).displayName)) { mutableListOf() }
-            val duplicate = bucket.any { prior ->
-                val separation = CafeGeo.distanceM(prior.latitude, prior.longitude, store.latitude, store.longitude)
-                separation <= 3 || (separation <= 25 && normalized(prior.address).isNotEmpty() && normalized(prior.address) == normalized(store.address))
-            }
-            if (!duplicate) bucket += store
-            !duplicate
-        }
+        fun item(s: CafeStoreRecord, drink: CafeDrinkResponse? = null, options: List<CafeDrinkResponse> = emptyList(), autoSelected: Boolean = false) = CafeNearbyItem(s.storeKey, s.brandSlug!!, s.brandName ?: s.storeName, s.storeName, s.branchName, s.address, s.latitude, s.longitude, CafeGeo.distanceM(lat, lng, s.latitude, s.longitude).toLong(), s.mappingStatus, drink, options, drink == null, autoSelected, s.supplementSource?.sourceAsOf ?: meta.sourceAsOf, supplementSource = s.supplementSource, sourceRecordKey = s.sourceRecordKey)
+        val uniqueStores = CafeStoreIdentity.deduplicate(candidateRows.take(5000).filter { CafeGeo.distanceM(lat, lng, it.latitude, it.longitude) <= r.radiusKm * 1000 }) { item(it).displayName }
         val withoutNutrition = uniqueStores.count { s ->
             (r.brands.isEmpty() || s.brandSlug in r.brands) && eligible[s.brandSlug].isNullOrEmpty() &&
                 CafeGeo.distanceM(lat, lng, s.latitude, s.longitude) <= r.radiusKm * 1000
@@ -133,14 +123,14 @@ class CafeNearbyService(
             }
             comparison.takeIf { it != 0 } ?: a.distanceM.compareTo(b.distanceM).takeIf { it != 0 } ?: a.storeKey.compareTo(b.storeKey)
         }
-        fun branch(store: CafeNearbyItem) = CafeNearbyBranch(store.storeKey, store.brandSlug, store.brandName, store.displayName, store.address, store.latitude, store.longitude, store.distanceM)
+        fun branch(store: CafeNearbyItem) = CafeNearbyBranch(store.storeKey, store.brandSlug, store.brandName, store.displayName, store.address, store.latitude, store.longitude, store.distanceM, store.supplementSource, store.sourceRecordKey)
         // Group the complete filtered radius before paging, so a busy brand cannot hide another brand.
         val groups = sorted.groupBy { it.brandSlug }.map { (slug, branches) ->
             val first = branches.first()
             CafeNearbyBrandGroup(slug, first.brandName, first.selectedDrink, first.variants, branches.sortedWith(compareBy({ it.distanceM }, { it.storeKey })).map(::branch))
         }
         val status = when { limited -> "LIMITED"; lat !in 33.0..39.0 || lng !in 124.0..132.0 -> "UNSUPPORTED"; age(meta) > 45 -> "STALE"; else -> "SUPPORTED" }
-        return CafeNearbyResult(r.basis, r.sort, r.radiusKm, location.kind, area?.name, CafeCoverage(status, if (meta.sourceAsOf == null) "SOURCE_DATE_UNKNOWN; fetched-date age used" else "Nationwide source; mapped brands only", eligible.keys.sorted()), "소상공인시장진흥공단 상가정보", meta.sourceAsOf, meta.fetchedAt, meta.projectionAsOf, meta.mappingRuleVersion, if (limited) null else filtered.size, filtered.map { it.brandSlug }.distinct().size, r.page, r.size, (r.page + 1) * r.size < (if (r.groupByBrand) groups.size else filtered.size), if (r.groupByBrand) emptyList() else sorted.drop(r.page * r.size).take(r.size), nearbyStoresWithoutNutrition = withoutNutrition, brandCounts = rows.groupBy { it.brandSlug }.map { (slug, stores) -> CafeSearchBrandCount(slug, stores.first().brandName, stores.size) }.sortedBy { it.brandSlug }, brandGroups = if (r.groupByBrand) groups.drop(r.page * r.size).take(r.size) else emptyList(), mapStores = if (r.groupByBrand) sorted.map(::branch) else emptyList(), comparisonDrinks = if (r.groupByBrand) groups.mapNotNull { it.selectedDrink } else emptyList())
+        return CafeNearbyResult(r.basis, r.sort, r.radiusKm, location.kind, area?.name, CafeCoverage(status, if (meta.sourceAsOf == null) "SOURCE_DATE_UNKNOWN; fetched-date age used" else "Nationwide source; mapped brands only", eligible.keys.sorted()), "소상공인시장진흥공단 상가정보", meta.sourceAsOf, meta.fetchedAt, meta.projectionAsOf, meta.mappingRuleVersion, if (limited) null else filtered.size, filtered.map { it.brandSlug }.distinct().size, r.page, r.size, (r.page + 1) * r.size < (if (r.groupByBrand) groups.size else filtered.size), if (r.groupByBrand) emptyList() else sorted.drop(r.page * r.size).take(r.size), nearbyStoresWithoutNutrition = withoutNutrition, brandCounts = rows.groupBy { it.brandSlug }.map { (slug, stores) -> CafeSearchBrandCount(slug, stores.first().brandName, stores.size) }.sortedBy { it.brandSlug }, brandGroups = if (r.groupByBrand) groups.drop(r.page * r.size).take(r.size) else emptyList(), mapStores = if (r.groupByBrand) sorted.map(::branch) else emptyList(), comparisonDrinks = if (r.groupByBrand) groups.mapNotNull { it.selectedDrink } else emptyList(), supplementSources = listOfNotNull(supplement.source()))
     }
     companion object { val BRANDS = setOf("starbucks", "mega", "compose", "paik", "ediya", "twosome", "theventi", "dunkin", "parisbaguette", "gongcha", "paulbassett", "hollys", "pascucci", "uzi", "mammoth", "mammothexpress", "coffeebean", "dalkomm", "coffeebanhada", "yogerpresso", "coffeebay") }
 }
