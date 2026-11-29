@@ -273,16 +273,37 @@
 .cafe-quick-filters { border-block: 1px solid var(--cafe-line); padding-block: var(--ko-space-2); }
 .cafe-quick-filters > div { margin-block: var(--ko-space-2); }
 .cafe-quick-rows { list-style: none; margin: 0; padding: 0; }
-.cafe-quick-rows > li { padding-block: var(--ko-space-4); border-bottom: 1px solid var(--cafe-line); }
-.cafe-quick-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--ko-space-3); }
-.cafe-quick-row p, .cafe-quick-row small { overflow-wrap: anywhere; }
-.cafe-quick-value { display: grid; justify-items: end; text-align: right; }
-.cafe-quick-value strong { font-size: var(--ko-text-2xl, 24px); }
-.cafe-quick-rows details { margin-top: var(--ko-space-2); color: var(--cafe-muted); }
-.cafe-quick-rows details a { text-decoration: underline; }
 .cafe-quick-search { display: grid; gap: var(--ko-space-2); }
 .cafe-quick-search input { min-height: 44px; min-width: 0; width: 100%; padding: var(--ko-space-2); color: var(--cafe-text); background: var(--cafe-surface); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); }
-.cafe-quick-store .cafe-store-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
-.cafe-quick-store h3, .cafe-quick-store p, .cafe-quick-store button { overflow-wrap: anywhere; }
-.cafe-quick-store .cafe-store-sugar { max-inline-size: 7rem; overflow-wrap: anywhere; }
-.cafe-quick-store .cafe-store-sugar { background: var(--cafe-soft); color: var(--cafe-text); }
+
+/* Shared recipe cards: menu art, brand identity and the active comparison metric. */
+.cafe-ranking-card { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: var(--ko-space-3); align-items: start; }
+.cafe-ranking-card .cafe-card-art { position: relative; width: 100%; align-self: center; }
+.cafe-ranking-card .cafe-card-art .cafe-cup { height: 116px; object-fit: contain; }
+.cafe-ranking-number { position: absolute; inset-block-start: 0; inset-inline-start: 0; min-width: var(--ko-space-6); padding-inline: var(--ko-space-1); background: var(--cafe-cta); color: var(--cafe-on-cta); border-radius: var(--kh-radius); text-align: center; font-size: 12px; font-weight: 700; }
+.cafe-ranking-card .cafe-card-heading h3 { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.cafe-ranking-card .cafe-card-heading a { display: inline-flex; align-items: center; min-height: 44px; }
+.cafe-ranking-primary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ko-space-2); padding: var(--ko-space-2) var(--ko-space-3); border-radius: var(--kh-radius); }
+.cafe-ranking-primary--sugar { background: var(--cafe-sugar-bg); color: var(--cafe-sugar-text); }
+.cafe-ranking-primary--caffeine { background: var(--cafe-caffeine-bg); color: var(--cafe-caffeine-text); }
+.cafe-ranking-primary--kcal { background: var(--cafe-kcal-bg); color: var(--cafe-kcal-text); }
+.cafe-ranking-primary > span { font-size: 12px; }
+.cafe-ranking-primary > span small { display: block; }
+.cafe-ranking-primary > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ko-space-1); }
+.cafe-ranking-primary strong { font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.cafe-ranking-primary small { font-size: 12px; }
+.cafe-ranking-context, .cafe-ranking-details { grid-column: 1 / -1; min-width: 0; }
+.cafe-ranking-context { display: grid; gap: var(--ko-space-2); border-top: 1px solid var(--cafe-line); padding-top: var(--ko-space-3); }
+.cafe-ranking-branch h4 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.cafe-ranking-branch p { font-size: 12px; color: var(--cafe-muted); }
+.cafe-ranking-details { border-top: 1px solid var(--cafe-line); padding-top: var(--ko-space-1); color: var(--cafe-muted); font-size: 12px; }
+.cafe-ranking-details a { text-decoration: underline; }
+.cafe-ranking-nutrition { display: grid; gap: var(--ko-space-2); margin-block: var(--ko-space-2); }
+.cafe-ranking-nutrition > div { display: flex; justify-content: space-between; gap: var(--ko-space-3); }
+.cafe-ranking-nutrition dd { margin: 0; text-align: right; }
+.cafe-quick-rows > li { padding: 0; border: 0; margin-block: var(--ko-space-3); }
+.cafe-nearby-list > .cafe-store-card-row { padding: 0; border: 0; border-radius: 0; background: none; }
+@media (max-width: 380px) {
+  .cafe-ranking-card { grid-template-columns: 56px minmax(0, 1fr); gap: var(--ko-space-2); }
+  .cafe-ranking-card .cafe-card-art .cafe-cup { height: 104px; }
+}

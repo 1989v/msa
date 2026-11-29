@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CafeNearby from '../CafeNearby';
 import * as api from '../../../api/rankingApi';
@@ -12,7 +13,7 @@ const getPosition = vi.fn();
 const empty: CafeNearbyResult = { basis: 'serving', sort: 'distance', radiusKm: 1, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: false, items: [] };
 function setup() {
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- return render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼' }} close={vi.fn()} /></QueryClientProvider>);
+ return render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
 }
 beforeEach(() => {
  localStorage.clear();
@@ -104,7 +105,7 @@ it('distinguishes a physical store with missing nutrition from an empty radius',
 
 it('retains calorie and exact-size filters in a memory-only nearby request', async () => {
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>);
+ render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
  fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ maxKcal: 200, sizeLabel: 'Tall', sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
@@ -149,12 +150,22 @@ it('ignores a late location hash after the user switches to an area', async () =
  expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' } }), expect.any(AbortSignal));
 });
 
-it('shows the store list first, keeps the map behind a toggle and folds alternative options', async () => {
+it.each([false, true])('shows shared artwork cards, with map and alternate options folded (quick=%s)', async quick => {
  const drink = (key: string, menuName: string) => ({ drinkKey: key, menuName, temperature: 'ICE', sizeLabel: 'R', sugarG: 10, caffeineMg: 100, kcal: 150, caffeineStatus: 'DISCLOSED', cupVolumeMl: 414, volumeSource: 'ROW', checkedAt: '2026-10-20' }) as unknown as NonNullable<CafeNearbyResult['items'][number]['selectedDrink']>;
  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 1, matchedBrands: 1, items: [{ storeKey: 's', brandSlug: 'starbucks', brandName: '스타벅스', storeName: '스타벅스', branchName: '강남점', displayName: '스타벅스 강남점', address: '서울', latitude: 37.5, longitude: 127, distanceM: 100, mappingStatus: 'CONFIRMED', selectedDrink: drink('a', '카페 라떼'), variants: [drink('a', '카페 라떼'), drink('b', '아이스 카페 라떼')], selectionRequired: false, autoSelected: true, sourceAsOf: null, menuAvailability: 'UNVERIFIED' }] });
- setup(); fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼' }} quickRanking={quick ? 'caffeine' : undefined} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
+ if (!quick) fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
+ await waitFor(() => expect(getPosition).toHaveBeenCalled());
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.51, longitude: 127.01, accuracy: 10 } }); });
- await screen.findByRole('list', { name: '주변 매장' });
+ const list = await screen.findByRole('list', { name: '주변 매장' });
+ expect(list.querySelector('.cafe-result-card .cafe-drink-image')).not.toBeNull();
+ expect(list.querySelector('.cafe-brand-badge')).not.toBeNull();
+ expect(screen.getByLabelText(quick ? '카페인 100mg' : '당류 10g')).toBeInTheDocument();
+ expect(screen.getByRole('heading', { name: '스타벅스 강남점' })).toBeInTheDocument();
+ expect(screen.getByRole('link', { name: '길찾기 ↗' })).toBeInTheDocument();
+ expect(screen.getByText('매장 주소').closest('details')).not.toHaveAttribute('open');
+ expect(screen.getByText('상세 영양정보 · 출처').closest('details')).not.toHaveAttribute('open');
  expect(screen.queryByLabelText('매장 위치 지도')).not.toBeInTheDocument();
  expect(screen.getByText('다른 옵션 1개').closest('details')).not.toHaveAttribute('open');
  fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));

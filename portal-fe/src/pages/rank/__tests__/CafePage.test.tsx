@@ -489,6 +489,9 @@ describe('quick comparison entry', () => {
     fireEvent.click(screen.getByRole('button', { name: '바닐라라떼' }));
     const rows = await screen.findByRole('list', { name: '빠른 음료 순위' });
     expect(within(rows).getByText(/400g\(≈400ml 추정\)/)).toBeInTheDocument();
+    expect(rows.querySelector('.cafe-result-card .cafe-drink-image')).not.toBeNull();
+    expect(rows.querySelector('.cafe-brand-badge')).not.toBeNull();
+    expect(within(rows).getByRole('link', { name: '바닐라라떼' })).toHaveAttribute('href', '/cafe/drinks/key?basis=serving');
   });
 
 });
