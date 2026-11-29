@@ -427,3 +427,68 @@ it('marks a gram-based cup volume as an estimate in the row label', async () => 
   setup('/cafe/search?q=라떼'); await screen.findByRole('table');
   expect(screen.getByText('ICE · S · ≈360ml · 디카페인')).toBeInTheDocument();
 });
+
+describe('quick comparison entry', () => {
+  it('ranks a menu immediately and applies separate zero/decaf server filters with pagination reset', async () => {
+    const geo = vi.fn(); Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: geo } });
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    fireEvent.click(screen.getByRole('button', { name: '바닐라라떼' }));
+    await screen.findByRole('list', { name: '빠른 음료 순위' });
+    expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ drinkName: '바닐라라떼', grouped: false, page: 0, sort: 'sugar' }));
+    fireEvent.click(screen.getByRole('button', { name: '100ml당 당류' }));
+    await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ basis: '100ml', sort: 'sugar' })));
+    fireEvent.click(screen.getByText('추가 조건 · 온도 · 카페인 · 브랜드'));
+    fireEvent.click(screen.getByRole('button', { name: '공식 0mg' }));
+    await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ caffeine: 'zero', page: 0 })));
+    fireEvent.click(screen.getByRole('button', { name: '디카페인' }));
+    await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ caffeine: 'decaf' })));
+    expect(geo).not.toHaveBeenCalled();
+  });
+  it('keeps the opt-in position while changing menu and ranking; fallback preserves menu', async () => {
+    const geo = vi.fn(success => success({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }));
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: geo } });
+    vi.mocked(api.fetchCafeComparison).mockImplementation(async name => [{ brandSlug: 'a', brandName: '브랜드', representative: fixture({ drinkName: name, drinkKey: name }), variants: [fixture({ drinkName: name, drinkKey: name })] }]);
+    vi.mocked(api.searchCafeNearby).mockResolvedValue({ basis: 'serving', sort: 'sugar', radiusKm: 1, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: true, items: [] });
+    setup('/cafe', { nearbyEnabled: true });
+    expect(geo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '내 주변' }));
+    await waitFor(() => expect(geo).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: '바닐라라떼' }));
+    await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ drinkName: '바닐라라떼', sort: 'sugar', selectedDrinkKeys: ['바닐라라떼'] }), expect.any(AbortSignal)));
+    fireEvent.click(within(await screen.findByRole('navigation', { name: '주변 매장 페이지' })).getByRole('button', { name: '다음' }));
+    await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal)));
+    fireEvent.click(screen.getByRole('button', { name: '아메리카노' }));
+    await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ drinkName: '아메리카노', page: 0, selectedDrinkKeys: ['아메리카노'] }), expect.any(AbortSignal)));
+    fireEvent.click(within(screen.getByRole('group', { name: '빠른 정렬' })).getByRole('button', { name: '카페인 낮은 순' }));
+    await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'caffeine', location: { kind: 'CURRENT', lat: 37.5, lng: 127 } }), expect.any(AbortSignal)));
+    expect(geo).toHaveBeenCalledTimes(1);
+    fireEvent.click(await screen.findByRole('button', { name: '선택 메뉴 전국 비교' }));
+    await screen.findByRole('list', { name: '빠른 음료 순위' });
+    expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ drinkName: '아메리카노', sort: 'caffeine' }));
+  });
+  it('preserves the selected menu after a denied location request and nationwide fallback', async () => {
+    const geo = vi.fn((_success, failure) => failure({ code: 1 }));
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: geo } });
+    setup('/cafe', { nearbyEnabled: true });
+    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    fireEvent.click(screen.getByRole('button', { name: '바닐라라떼' }));
+    await screen.findByRole('list', { name: '빠른 음료 순위' });
+    fireEvent.click(screen.getByRole('button', { name: '내 주변' }));
+    await screen.findByText(/위치 권한이 거부되었습니다/);
+    fireEvent.click(screen.getByRole('button', { name: '선택 메뉴 전국 비교' }));
+    await screen.findByRole('list', { name: '빠른 음료 순위' });
+    expect(screen.getByRole('button', { name: '바닐라라떼' })).toHaveAttribute('aria-pressed', 'true');
+    expect(geo).toHaveBeenCalledTimes(1);
+  });
+
+  it('labels weight-based cup volume as an estimate in quick rows', async () => {
+    vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ volumeSource: 'WEIGHT_ESTIMATE', servingBasis: '제공량(g) 400', cupVolumeMl: 400 })], totalElements: 1, page: 0, size: 20 });
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    fireEvent.click(screen.getByRole('button', { name: '바닐라라떼' }));
+    const rows = await screen.findByRole('list', { name: '빠른 음료 순위' });
+    expect(within(rows).getByText(/400g\(≈400ml 추정\)/)).toBeInTheDocument();
+  });
+
+});

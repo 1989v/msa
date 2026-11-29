@@ -50,7 +50,7 @@ class CafeNearbyService(
     override fun search(request: CafeNearbyRequest): CafeNearbyResult {
         if (!capability().nearbyEnabled) throw CafeNearbyUnavailable()
         val r = request
-        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > 9 || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank())) throw CafeNearbyInvalid()
+        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank())) throw CafeNearbyInvalid()
         val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
         val location = r.location
         val area = if (location.kind == "AREA") {

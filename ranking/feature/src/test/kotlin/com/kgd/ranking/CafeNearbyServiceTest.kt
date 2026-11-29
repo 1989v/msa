@@ -32,6 +32,13 @@ class CafeNearbyServiceTest : BehaviorSpec({
     }
     Given("validated complete local projection") {
         val service = CafeNearbyService(port, drinks, true)
+        Then("explicit representative keys support every configured brand beyond the original nine") {
+            val allBrands = CafeNearbyService.BRANDS.map { slug -> row.copy(brandSlug = slug, drinkKey = "key-$slug") }
+            every { drinks.variants("라떼") } returns allBrands
+            allBrands.forEach { drink -> every { drinks.find(drink.drinkKey) } returns drink }
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", selectedDrinkKeys = allBrands.map { it.drinkKey }))
+            result.items.single().selectedDrink?.drinkKey shouldBe "key-starbucks"
+        }
         Then("location is redacted, result includes only public store coordinates and one variant is explicit auto selection") {
             val location = CafeLocation("CURRENT", 37.5, 127.0)
             location.toString() shouldBe "CafeLocation(redacted)"

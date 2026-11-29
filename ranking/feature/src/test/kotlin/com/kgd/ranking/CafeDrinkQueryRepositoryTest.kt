@@ -1,6 +1,7 @@
 package com.kgd.ranking
 
 import com.kgd.ranking.application.cafe.dto.CafeDrinkQuery
+import com.kgd.ranking.application.cafe.dto.CafeDrinkResponse
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
 import com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity
 import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository
@@ -35,6 +36,16 @@ class CafeDrinkQueryRepositoryTest : BehaviorSpec({
     }
     afterSpec { em.close(); factory.close() }
     Given("공개·0·디카페인·미공개 네 음료") {
+        Then("exact normalized drink name filtering keeps server count and pagination aligned") {
+            val target = CafeDrinkResponse.of(cafeItem("a", "일반 라떼").toDomain()).drinkName!!
+            val query = CafeDrinkQuery(drinkName = target, size = 1)
+            val expected = repository.variants(target)
+            val first = repository.search(query, PageRequest.of(0, 1))
+            first.totalElements shouldBe expected.size.toLong()
+            first.content.all { it.drinkName == target } shouldBe true
+            repository.search(query.copy(drinkName = "없는 메뉴"), PageRequest.of(0, 1)).totalElements shouldBe 0L
+            repository.search(query.copy(page = 1), PageRequest.of(1, 1)).content.all { it.drinkName == target } shouldBe true
+        }
         Then("칼로리 상한과 원문 사이즈를 DB에서 적용하며 총계와 사이즈 facet은 페이지에 제한되지 않는다") {
             val query = CafeDrinkQuery(maxKcal = BigDecimal("200"), sizeLabel = "Tall", size = 1)
             val result = repository.search(query, PageRequest.of(0, 1))

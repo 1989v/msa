@@ -96,6 +96,7 @@ export interface CafeDrinkPage { content: CafeDrink[]; totalElements: number; pa
 export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string }
 export interface CafeGroup { group: string; count: number }
 export interface CafeFilters {
+  drinkName?: string;
   grouped?: boolean;
   category?: string; // UI category slug; API queries use the expanded group/caffeine fields.
   q?: string; brand?: string[]; group?: string | string[]; temperature?: string;

@@ -165,10 +165,12 @@ data class CafeDrinkQuery(
     val maxKcal: BigDecimal? = null,
     val sizeLabel: String? = null,
     val groups: List<String> = emptyList(),
+    val drinkName: String? = null,
 ) {
     val selectedGroups: List<String> get() = (groups + listOfNotNull(group)).distinct()
 
     init {
+        require(drinkName == null || drinkName.length <= 255) { "Drink name too long" }
         require(direction in setOf("asc", "desc")) { "Unknown direction" }
         require(page >= 0 && size in 1..200) { "page >= 0, size 1..200" }
         require(sort in setOf("sugar", "caffeine", "kcal", "sugarPer100ml")) { "Unknown sort" }

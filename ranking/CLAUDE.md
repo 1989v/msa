@@ -96,6 +96,8 @@ Querydsl 조회 저장소·JPA Adapter 구조다. 원천 25필드는 개별 컬�
 `cup_volume_ml`·`volume_source`는 원천 ml 우선 → 빽다방 컵용량 원문 → 투썸 공식 사이즈표 순으로 도메인에서 파생해 적재한다. 원천 `volume_ml`은 덮지 않으며 컵용량이 양수일 때 당류·카페인·열량 100ml당 값을 산출한다. g을 ml로 환산하지 않는다.
 V3는 원천 ml가 있는 기존 행만 보강하며, 사이즈표·원문 파생 및 농도 정렬 갱신은 브랜드별 bulk 재적재로 수행한다.
 
+`GET /api/v1/ranking/cafe/drinks?drinkName=`는 정규화된 음료명 exact 필터를 적용한 뒤 DB 정렬·count·페이지를 수행한다. 기존 `q` 부분검색과 `grouped` 동작은 유지한다. `/cafe` 빠른 비교는 같은 메뉴의 전체 변형을 수치순으로 보여주며, 주변 비교는 기존 이름 비교 API의 기본 변형을 선택키로 연결한다. 선택키 한도는 지원 브랜드 수를 따른다.
+
 유일키는 `(brand_slug, menu_name, temperature, size_label, caffeine_status)`다.
 온도·사이즈 null은 DB에서 빈 문자열로 정규화한다. 이디야 70쌍은 이름이 같아도 일반/디카페인의
 영양이 달라 `caffeine_status`로 서로 다른 판을 보존한다. 동기화는 요청 브랜드만 삭제·재적재하며

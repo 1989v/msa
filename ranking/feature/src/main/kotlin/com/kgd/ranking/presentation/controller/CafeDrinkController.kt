@@ -31,9 +31,10 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
         @RequestParam(required = false) maxKcal: BigDecimal?,
         @RequestParam(required = false) sizeLabel: String?,
         @RequestParam(defaultValue = "false") grouped: Boolean = false,
+        @RequestParam(required = false) drinkName: String? = null,
     ): ApiResponse<CafeDrinkPage> {
         val query = try {
-            CafeDrinkQuery(q, brand.orEmpty(), group?.singleOrNull(), temperature, maxSugar, maxCaffeine, caffeine, sort, page, size, basis, caffeineStatus.orEmpty(), direction, maxKcal, sizeLabel, groups = group.orEmpty())
+            CafeDrinkQuery(q, brand.orEmpty(), group?.singleOrNull(), temperature, maxSugar, maxCaffeine, caffeine, sort, page, size, basis, caffeineStatus.orEmpty(), direction, maxKcal, sizeLabel, groups = group.orEmpty(), drinkName = drinkName)
         } catch (_: IllegalArgumentException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cafe filters")
         }

@@ -12,6 +12,7 @@ import { CAFE_INDEX_MIN_BRANDS, cafeMeta } from '../../seo/copy.mjs';
 import { cafeMetric, cafeMetricValue, metricNames, metricUnits, volumeLabel, volumeExplanation, weightEstimateNote, type CafeMetric } from './cafeView';
 import { readCafeFilters, writeCafeFilters } from './cafeUrl';
 import CafeNearby from './CafeNearby';
+import CafeQuickCompare from './CafeQuickCompare';
 import { CafeSources } from './CafeSources';
 import { CafeCup, CafeBrandBadge, CafeIcon, CafeConditionIcon } from './CafeArt';
 import CafePopover from './CafePopover';
@@ -72,6 +73,7 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   const searchPage = pathname === '/cafe/search';
   const landing = !drinkKey && !drinkName && !filterPage && !conditionResults && !searchPage && !location.search;
   const isList = !landing && !drinkKey && !drinkName && !filterPage;
+  const [quickActive, setQuickActive] = useState(false);
   const [nearbyOpen, setNearbyOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState(filters.q ?? '');
@@ -141,6 +143,8 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   return <main className={`cafe-page ${landing ? 'cafe-landing' : ''} ${drinkName ? 'cafe-drink-page' : ''} ${conditionResults ? 'cafe-condition-results' : ''} ${searchPage ? 'cafe-search-page' : ''}`}>
     {nearbyOpen ? <CafeNearby filters={drinkKey ? { ...filters, basis: detailBasis } : filters} drinkName={drinkName ?? (drinkKey ? detail.data?.drinkName ?? detail.data?.menuName : undefined)} initialSelection={drinkKey && detail.data ? { [detail.data.brandSlug]: drinkKey } : drinkName ? Object.fromEntries(rows.map(row => [row.brandSlug, row.drinkKey])) : selected} close={() => setNearbyOpen(false)} /> : searchOpen ? suggestions : filterPage ? <CafeFilter filters={filters} /> : landing ? <>
       <header className="cafe-home-header"><span className="cafe-title-icon"><CafeIcon kind="cup" /></span><div><h1>카페 음료 비교</h1><p>내게 맞는 음료를 쉽게 찾아보세요!</p></div><AppInstallMenu /><ThemeToggle /></header>
+      <CafeQuickCompare nearbyEnabled={canNearby} onActive={setQuickActive} />
+      {!quickActive && <>
       <button className="cafe-search-launch" aria-label="음료 이름 검색" onClick={openSearch}><CafeIcon kind="search" />마시고 싶은 음료를 검색해보세요</button>
       <CafeCategoryChips />
       <section className="cafe-banner"><h2>당류, 카페인, 칼로리<br />한눈에 비교해 보세요!</h2><CafeCup name="고구마라떼" eager /></section>
@@ -149,6 +153,7 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
       <section><div className="cafe-section-heading"><h2>조건별로 찾아보기</h2><Link to="/cafe/filter">전체 조건 ›</Link></div><div className="cafe-quick">{[{ name: '당류 낮은 음료', caption: '≤10g', patch: { maxSugar: 10 }, icon: <CafeConditionIcon kind="sugar" />, tone: 'green' }, { name: '저카페인 음료', caption: '≤50mg', patch: { maxCaffeine: 50 }, icon: <CafeConditionIcon kind="caffeine" />, tone: 'cream' }, { name: '저칼로리 음료', caption: '≤200kcal', patch: { maxKcal: 200 }, icon: <CafeConditionIcon kind="kcal" />, tone: 'pink' }].map(tile => <button className={`cafe-quick-${tile.tone}`} key={tile.name} onClick={() => goResults(tile.patch)}><span aria-hidden="true">{tile.icon}</span><strong>{tile.name}</strong><small>({tile.caption})</small></button>)}</div></section>
       {groups.isError && <p role="alert">유형을 불러오지 못했습니다. <button onClick={() => void groups.refetch()}>다시 시도</button></p>}
       <details className="cafe-source-card"><summary>공식 영양정보 · 출처 안내</summary><p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p><p className="cafe-note">{trademarkNote}</p>{brands.data?.map(brand => <p key={brand.brandSlug}>{brand.brandName} · <time>{brand.checkedAt}</time> · {brand.sourceUrls[0] && <><a href={`${new URL(brand.sourceUrls[0]).origin}/`} target="_blank" rel="noopener noreferrer">공식 사이트 ↗</a> · </>}메뉴 {new Set(brand.sourceUrls).size}개 페이지에서 확인</p>)}{brands.isError && <button onClick={() => void brands.refetch()}>출처 다시 시도</button>}</details>
+      </>}
     </> : drinkName ? <>
       {toolbar('메뉴 비교', '/cafe', true)}
       <section className="cafe-comparison-hero"><div className="cafe-hero-art"><CafeCup name={drinkName} group={rows[0]?.drinkGroup} eager /></div><div><h2>{comparisonTitle}<br />카페별 비교</h2><p>같은 메뉴도 카페마다<br />영양정보가 달라요!</p></div></section>
