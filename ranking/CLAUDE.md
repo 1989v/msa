@@ -149,6 +149,9 @@ python3 -m tests.test_cafe_load
 - ranking 소유 SOHO 전국 카페/베이커리 배치 → V5 전용 3테이블. place DB/요청 API 재사용 없음.
 - `POST /api/v1/ranking/cafe/nearby-search`는 위치 본문만 받는다. 메뉴명 없이 영양 상한·카페인·온도·사이즈·브랜드 조건만으로도 조회하며 완전 무조건 요청은 거부한다. 조건 전용 조회는 브랜드별 정렬 기준에 맞는 대표 한 음료를 한 번 계산해 지점과 연결하고 각 지점에는 그 한 변형만 반환한다. 0.5/1/3km, 기본1km.
   `GET /api/v1/ranking/cafe/capability`, `/areas?parent=`로 서버 공개 상태와 실제 지원 지역을 확인한다.
+- `nearby-search`의 `groupByBrand=true`는 전체 반경의 브랜드를 묶은 뒤 브랜드 단위로 페이지 처리한다. `brandGroups`는 페이지의 브랜드별 레시피와 경량 지점 목록, `mapStores`는 페이지와 무관한 전체 고유 지점, `comparisonDrinks`는 전체 브랜드의 최저 표시 기준이다. 기본 false의 기존 `items` 지점 페이지 계약은 유지한다.
+- 집계·페이지·지도 전에 정확한 반경을 적용하고 물리 지점 중복을 제거한다. 같은 브랜드·정규화 표시명에서 좌표 3m 이내, 또는 같은 정규화 주소와 25m 이내만 합친다. 다른 브랜드·지점명·먼 좌표는 유지한다. 기존 후보 5,000건 상한은 `LIMITED`로 명시한다.
+- 카페 지도는 기본 표시하며 Google SDK/키가 없거나 실패해도 공개 매장 좌표 위치도를 즉시 제공한다. 도로 지도와 구분해 표시하고 사용자 좌표는 지도에 전달하지 않는다. 빌드 키 배선은 `VITE_GOOGLE_MAPS_KEY`(portal-fe Dockerfile / images.yml)다.
 - `POST /internal/ranking/cafe/stores/bulk`는 완전 스냅샷 1회 트랜잭션이다. 빈/부분/급변 입력 거부,
   동일 version 재시도 멱등, 2회 완전 누락 뒤 비활성화. 원천 기준일 null은 수집일로 덮지 않는다.
 - 공개 스위치 `ranking.cafe.nearby-verified` 기본 false. 검증 표본·포함률·운영 로그·부하 증거 뒤 설정한다.

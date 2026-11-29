@@ -315,3 +315,16 @@
 .cafe-nearby-inline fieldset { min-width: 0; padding: var(--ko-space-3); border: 1px solid var(--cafe-line); }
 .cafe-nearby-inline .cafe-nearby-location { display: grid; gap: var(--ko-space-2); }
 .cafe-discovery { margin-block: var(--ko-space-4); }
+.cafe-map-panel { margin-block: var(--ko-space-3); }
+.cafe-coordinate-frame { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; background: var(--cafe-soft); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); }
+.cafe-coordinate-map { display: block; width: 100%; height: 100%; }
+.cafe-coordinate-map circle { fill: var(--cafe-cta); }
+.cafe-coordinate-map text { fill: var(--cafe-on-cta); font-size: 10px; font-family: inherit; }
+.cafe-coordinate-map .cafe-coordinate-north { fill: var(--cafe-muted); font-size: 12px; }
+.cafe-coordinate-frame .cafe-nearby-map { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; border-radius: 0; }
+.cafe-coordinate-frame .cafe-nearby-map--ready { opacity: 1; pointer-events: auto; }
+.cafe-compact-secondary > [role='cell'] { width: 100%; padding-inline: var(--ko-space-3); font-size: 12px; }
+.cafe-brand-branches ol { margin: 0; padding: 0; list-style: none; }
+.cafe-brand-branches li { padding-block: var(--ko-space-3); border-top: 1px solid var(--cafe-line); }
+.cafe-brand-branches p { color: var(--cafe-muted); overflow-wrap: anywhere; }
+.cafe-brand-branches strong { overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import * as api from '../../../api/rankingApi';
 import * as preferences from '../cafeNearbyPreferences';
 import type { CafeNearbyResult } from '../../../api/rankingApi';
 
-vi.mock('../CafeNearbyMap', () => ({ default: () => <div aria-label="매장 위치 지도" /> }));
+vi.mock('../CafeNearbyMap', () => ({ default: ({ stores }: { stores: unknown[] }) => <div aria-label="매장 위치 지도" data-pin-count={stores.length} /> }));
 vi.mock('../../../api/rankingApi', () => ({ fetchCafeAreas: vi.fn(), fetchCafeDrinkNames: vi.fn(), searchCafeNearby: vi.fn() }));
 const getPosition = vi.fn();
 const empty: CafeNearbyResult = { basis: 'serving', sort: 'distance', radiusKm: 1, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: false, items: [] };
@@ -158,18 +158,18 @@ it.each([false, true])('shows shared artwork cards, with map and alternate optio
  if (!quick) fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
  await waitFor(() => expect(getPosition).toHaveBeenCalled());
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.51, longitude: 127.01, accuracy: 10 } }); });
- const list = await screen.findByRole('list', { name: '주변 매장' });
- expect(list.querySelector('.cafe-result-card .cafe-drink-image')).not.toBeNull();
+ const list = await screen.findByRole('table');
+ expect(within(list).getAllByRole('columnheader')).toHaveLength(4);
  expect(list.querySelector('.cafe-brand-badge')).not.toBeNull();
- expect(screen.getByLabelText(quick ? '카페인 100mg' : '당류 10g')).toBeInTheDocument();
- expect(screen.getByRole('heading', { name: '스타벅스 강남점' })).toBeInTheDocument();
+ expect(list.querySelectorAll('.cafe-compact-metric')).toHaveLength(3);
+ fireEvent.click(screen.getByText(/주변 지점 1곳/));
+ expect(screen.getByText('스타벅스 강남점')).toBeInTheDocument();
  expect(screen.getByRole('link', { name: '길찾기 ↗' })).toBeInTheDocument();
- expect(screen.getByText('매장 주소').closest('details')).not.toHaveAttribute('open');
  expect(screen.getByText('상세 영양정보 · 출처').closest('details')).not.toHaveAttribute('open');
- expect(screen.queryByLabelText('매장 위치 지도')).not.toBeInTheDocument();
- expect(screen.getByText('다른 옵션 1개').closest('details')).not.toHaveAttribute('open');
- fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
  expect(await screen.findByLabelText('매장 위치 지도')).toBeInTheDocument();
+ expect(screen.getByText('다른 옵션 1개').closest('details')).not.toHaveAttribute('open');
+ fireEvent.click(screen.getByRole('button', { name: '지도 닫기' }));
+ expect(screen.queryByLabelText('매장 위치 지도')).not.toBeInTheDocument();
 });
 
 it('embedded results ignore saved legacy store-brand restrictions', async () => {
@@ -198,4 +198,25 @@ it('lets a shared variant control override a nearby row choice without requestin
  view.rerender(ui({ starbucks: 'regular' }));
  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ selectedDrinkKeys: ['regular'] }), expect.any(AbortSignal)));
  expect(getPosition).toHaveBeenCalledTimes(1);
+});
+
+it('compares each brand once and maps the complete radius across brand pages', async () => {
+ const recipes = Array.from({ length: 21 }, (_, index) => ({ drinkKey: `recipe-${index}`, brandSlug: `brand-${index}`, brandName: `브랜드 ${index}`, menuName: '카페라떼', drinkName: '카페라떼', temperature: 'ICE', sizeLabel: 'R', sugarG: index === 20 ? 0 : index + 10, caffeineMg: index === 20 ? 0 : index + 100, kcal: index === 20 ? 0 : index + 150, caffeineStatus: 'DISCLOSED', cupVolumeMl: 400, volumeSource: 'ROW' }) as NonNullable<CafeNearbyResult['items'][number]['selectedDrink']>);
+ const groups = recipes.map((recipe, index) => ({ brandSlug: recipe.brandSlug, brandName: recipe.brandName, selectedDrink: recipe, variants: [recipe], branches: Array.from({ length: index === 0 ? 2 : 1 }, (_, branch) => ({ storeKey: `store-${index}-${branch}`, brandSlug: recipe.brandSlug, brandName: recipe.brandName, displayName: `브랜드 ${index} 지점 ${branch}`, address: '서울', latitude: 37.5 + index * 0.0001, longitude: 127 + branch * 0.0001, distanceM: index * 10 + branch + 1 })) }));
+ const points = groups.flatMap(group => group.branches);
+ vi.mocked(api.searchCafeNearby).mockImplementation(async body => { const page = (body as { page: number }).page; return { ...empty, totalStores: 22, matchedBrands: 21, page, hasNext: page === 0, brandGroups: groups.slice(page * 20, (page + 1) * 20), mapStores: points, comparisonDrinks: recipes }; });
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><CafeNearby embedded filters={{}} drinkName="카페라떼" quickRanking="sugar" close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
+ await waitFor(() => expect(getPosition).toHaveBeenCalledTimes(1));
+ await act(async () => getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }));
+ const table = await screen.findByRole('table');
+ expect(within(table).getAllByRole('rowgroup')).toHaveLength(20);
+ expect(within(table).queryByLabelText('당류 최저')).not.toBeInTheDocument();
+ expect(await screen.findByLabelText('매장 위치 지도')).toHaveAttribute('data-pin-count', '22');
+ expect(screen.getByText(/현재 20브랜드 \/ 전체 21브랜드/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: '다음' }));
+ await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('rowgroup')).toHaveLength(1));
+ expect(within(screen.getByRole('table')).getByLabelText('당류 최저')).toBeInTheDocument();
+ expect(screen.getByLabelText('매장 위치 지도')).toHaveAttribute('data-pin-count', '22');
+ expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ groupByBrand: true, page: 1 }), expect.any(AbortSignal));
 });

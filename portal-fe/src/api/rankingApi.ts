@@ -145,10 +145,19 @@ export interface CafeStore {
   selectedDrink: CafeDrink | null; variants: CafeDrink[]; selectionRequired: boolean; autoSelected: boolean;
   sourceAsOf: string | null; menuAvailability: 'UNVERIFIED';
 }
+export interface CafeNearbyBranch {
+  storeKey: string; brandSlug: string; brandName: string; displayName: string;
+  address: string; latitude: number; longitude: number; distanceM: number;
+}
+export interface CafeNearbyBrandGroup {
+  brandSlug: string; brandName: string; selectedDrink: CafeDrink | null;
+  variants: CafeDrink[]; branches: CafeNearbyBranch[];
+}
 export interface CafeNearbyResult {
   basis: 'serving' | '100ml'; sort: string; radiusKm: number; locationKind: string; areaLabel: string | null;
   coverage: { status: string; reason: string; brands: string[] }; storeSource: string;
   storeSourceAsOf: string | null; storeFetchedAt: string; projectionAsOf: string; mappingRuleVersion: string;
+  brandGroups?: CafeNearbyBrandGroup[]; mapStores?: CafeNearbyBranch[]; comparisonDrinks?: CafeDrink[];
   brandCounts?: CafeBrandFacet[];
   nearbyStoresWithoutNutrition?: number; totalStores: number | null; matchedBrands: number; page: number; size: number; hasNext: boolean; items: CafeStore[];
 }

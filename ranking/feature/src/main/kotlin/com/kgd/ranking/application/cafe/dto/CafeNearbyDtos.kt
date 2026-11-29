@@ -20,6 +20,7 @@ class CafeNearbyRequest(
     val maxKcal: BigDecimal? = null, val sizeLabel: String? = null,
     val groups: List<String> = emptyList(),
     val storeBrands: List<String> = emptyList(),
+    val groupByBrand: Boolean = false,
 ) { override fun toString() = "CafeNearbyRequest(redacted)" }
 
 data class CafeStoreRecord(
@@ -57,11 +58,13 @@ data class CafeNearbyItem(
         val alias = aliases.firstOrNull { raw.startsWith(it, ignoreCase = true) }
             ?: return listOf(raw, branch).filter { it.isNotEmpty() }.distinct().joinToString(" · ")
         val remainder = raw.substring(alias.length).trim()
+        val compactRemainder = remainder.replace(Regex("\\s+"), "")
+        val compactBranch = branch.replace(Regex("\\s+"), "")
         val local = when {
             branch.isEmpty() -> remainder
-            remainder.isEmpty() || remainder == branch -> branch
-            remainder.endsWith(branch) -> remainder
-            branch.endsWith(remainder) -> branch
+            remainder.isEmpty() || compactRemainder == compactBranch -> branch
+            compactRemainder.endsWith(compactBranch) -> remainder
+            compactBranch.endsWith(compactRemainder) -> branch
             // Conflicting complete branches cannot safely be concatenated.
             remainder.endsWith("점") && branch.endsWith("점") -> return "$raw · $branch"
             remainder.endsWith("점") -> branch + remainder
@@ -96,6 +99,15 @@ data class CafeNearbyItem(
         )
     }
 }
+/** Public branch projection, intentionally without recipe/source payload repeated for every pin. */
+data class CafeNearbyBranch(
+    val storeKey: String, val brandSlug: String, val brandName: String, val displayName: String,
+    val address: String, val latitude: Double, val longitude: Double, val distanceM: Long,
+)
+data class CafeNearbyBrandGroup(
+    val brandSlug: String, val brandName: String, val selectedDrink: CafeDrinkResponse?,
+    val variants: List<CafeDrinkResponse>, val branches: List<CafeNearbyBranch>,
+)
 data class CafeNearbyResult(
     val basis: String, val sort: String, val radiusKm: Double, val locationKind: String, val areaLabel: String?,
     val coverage: CafeCoverage, val storeSource: String, val storeSourceAsOf: LocalDate?, val storeFetchedAt: Instant,
@@ -103,4 +115,7 @@ data class CafeNearbyResult(
     val page: Int, val size: Int, val hasNext: Boolean, val items: List<CafeNearbyItem>,
     val nearbyStoresWithoutNutrition: Int = 0,
     val brandCounts: List<CafeSearchBrandCount> = emptyList(),
+    val brandGroups: List<CafeNearbyBrandGroup> = emptyList(),
+    val mapStores: List<CafeNearbyBranch> = emptyList(),
+    val comparisonDrinks: List<CafeDrinkResponse> = emptyList(),
 )

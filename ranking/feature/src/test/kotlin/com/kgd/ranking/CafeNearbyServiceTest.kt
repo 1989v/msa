@@ -5,6 +5,7 @@ import com.kgd.ranking.application.cafe.port.*
 import com.kgd.ranking.application.cafe.service.CafeNearbyService
 import com.kgd.ranking.application.cafe.usecase.*
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
+import com.kgd.ranking.domain.cafe.model.CafeGeo
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.assertions.throwables.shouldThrow
@@ -32,6 +33,45 @@ class CafeNearbyServiceTest : BehaviorSpec({
     }
     Given("validated complete local projection") {
         val service = CafeNearbyService(port, drinks, true)
+        Then("grouped pages cover every matched brand while map and totals cover every unique branch") {
+            val slugs = CafeNearbyService.BRANDS.toList()
+            val recipes = slugs.mapIndexed { index, slug -> row.copy(brandSlug = slug, brandName = slug, drinkKey = "recipe-$slug", sugarG = BigDecimal(index)) }
+            every { drinks.variants("라떼") } returns recipes
+            val branches = slugs.flatMapIndexed { index, slug -> (0 until if (index == 0) 30 else 1).map { branch -> store.copy(storeKey = "$slug-$branch", brandSlug = slug, brandName = slug, storeName = slug, branchName = "지점$branch", latitude = 37.5001 + index * 0.00001 + branch * 0.00001) } }
+            every { port.candidates(any(), any(), any(), any(), any()) } returns branches
+            val first = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", sort = "sugar", groupByBrand = true, size = 1))
+            first.totalStores shouldBe branches.size
+            first.matchedBrands shouldBe slugs.size
+            first.brandGroups.size shouldBe 1
+            first.brandGroups.single().branches.size shouldBe 30
+            first.mapStores.size shouldBe branches.size
+            first.comparisonDrinks.size shouldBe slugs.size
+            first.hasNext shouldBe true
+            first.items shouldBe emptyList()
+            val next = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", sort = "sugar", groupByBrand = true, size = 1, page = 1))
+            next.brandGroups.single().brandSlug shouldBe slugs[1]
+            next.mapStores shouldBe first.mapStores
+        }
+        Then("cross-key physical duplicates collapse without merging distinct or distant branches") {
+            val paris = row.copy(brandSlug = "parisbaguette", brandName = "파리바게뜨", drinkKey = "paris")
+            every { drinks.variants("라떼") } returns listOf(row, paris)
+            val original = store.copy(storeKey = "paris-original", brandSlug = "parisbaguette", brandName = "파리바게뜨", storeName = "파리바게뜨 구로항동점", branchName = "구로항동점")
+            val duplicate = original.copy(storeKey = "paris-alias", storeName = "파리바게뜨구로 항동점", address = "서울  강남구", latitude = original.latitude + 0.00001)
+            val distinctBranch = original.copy(storeKey = "paris-other", branchName = "항동역점", storeName = "파리바게뜨 항동역점")
+            val distant = original.copy(storeKey = "paris-distant", latitude = original.latitude + 0.003)
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(original, duplicate, distinctBranch, distant, store)
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", groupByBrand = true))
+            result.totalStores shouldBe 4
+            result.mapStores.size shouldBe 4
+            result.brandGroups.single { it.brandSlug == "parisbaguette" }.branches.size shouldBe 3
+            result.matchedBrands shouldBe 2
+        }
+        Then("an outside-radius alias never suppresses an inside-radius physical branch") {
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(store.copy(storeKey = "a-outside", latitude = 37.5 + CafeGeo.latitudeDelta(0.501)), store.copy(storeKey = "z-inside", latitude = 37.5 + CafeGeo.latitudeDelta(0.499)))
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", radiusKm = 0.5, groupByBrand = true))
+            result.totalStores shouldBe 1
+            result.mapStores.single().storeKey shouldBe "z-inside"
+        }
         Then("nutrition-only requests preserve the exact criterion and select an eligible recipe") {
             listOf(
                 CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN),
@@ -57,7 +97,7 @@ class CafeNearbyServiceTest : BehaviorSpec({
                 val query = firstArg<CafeDrinkQuery>()
                 CafeDrinkPage(catalogue.drop(query.page * query.size).take(query.size), catalogue.size.toLong(), query.page, query.size)
             }
-            every { port.candidates(any(), any(), any(), any(), any()) } returns (0 until 50).map { store.copy(storeKey = "branch-$it") }
+            every { port.candidates(any(), any(), any(), any(), any()) } returns (0 until 50).map { store.copy(storeKey = "branch-$it", branchName = "지점$it") }
             val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), maxSugar = BigDecimal.TEN, sort = "sugar", size = 50))
             result.items.size shouldBe 50
             result.items.all { it.selectedDrink?.drinkKey == "v0000" && it.variants.size == 1 && !it.selectionRequired } shouldBe true

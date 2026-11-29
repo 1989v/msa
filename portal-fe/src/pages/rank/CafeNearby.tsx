@@ -1,15 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCafeAreas, fetchCafeDrinkNames, searchCafeNearby } from '../../api/rankingApi';
-import type { CafeFilters, CafeLocation, CafeNearbyResult } from '../../api/rankingApi';
+import type { CafeFilters, CafeLocation, CafeNearbyResult, CafeNearbyBrandGroup } from '../../api/rankingApi';
 import { googleMapsDirectionsUrl } from '../place/googleMaps';
 import { nearbyFingerprint, readNearbyBrands, saveNearbyBrands } from './cafeNearbyPreferences';
 import { metricNames } from './cafeView';
-import CafeResultCard from './CafeResultCard';
+import CafeCompactRows from './CafeCompactRows';
+import { CafeSources } from './CafeSources';
 
 const CafeNearbyMap = lazy(() => import('./CafeNearbyMap'));
 
-export default function CafeNearby({ filters, drinkName, close, initialSelection, quickRanking, selectionReady = true, embedded = false }: { filters: CafeFilters; drinkName?: string; close: () => void; initialSelection?: Record<string, string>; quickRanking?: string; selectionReady?: boolean; embedded?: boolean }) {
+export default function CafeNearby({ filters, drinkName, close, initialSelection, quickRanking, selectionReady = true, embedded = false, onSelectionChange, onOpenDrink }: { filters: CafeFilters; drinkName?: string; close: () => void; initialSelection?: Record<string, string>; quickRanking?: string; selectionReady?: boolean; embedded?: boolean; onSelectionChange?: (brandSlug: string, drinkKey: string) => void; onOpenDrink?: () => void }) {
   const [chosenName, setChosenName] = useState('');
   const [drinkQuery, setDrinkQuery] = useState('');
   const [suggestion, setSuggestion] = useState('');
@@ -50,7 +51,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
   const quickSelectionKey = JSON.stringify({ activeDrinkName, q: filters.q, group: filters.group, brand: filters.brand, temperature: filters.temperature, caffeine: filters.caffeine, caffeineStatus: filters.caffeineStatus, maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel });
   const requestSelection = useMemo(() => quickRanking ? { ...initialSelection, ...quickSelections[quickSelectionKey] } : selected, [quickRanking, initialSelection, quickSelections, quickSelectionKey, selected]);
   const [changingLocation, setChangingLocation] = useState(true);
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(true);
   const [resultState, setResult] = useState<CafeNearbyResult | null>(null);
   const [completedRequest, setCompletedRequest] = useState('');
   const [pending, setPending] = useState(false);
@@ -92,10 +93,16 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     void searchCafeNearby({ location: position, radiusKm, group: Array.isArray(filters.group) ? undefined : filters.group, groups: Array.isArray(filters.group) ? filters.group : undefined, q: filters.q, drinkName: activeDrinkName,
       brands: filters.brand ?? [], temperature: filters.temperature, caffeineStatus: filters.caffeineStatus ?? [], caffeine: filters.caffeine,
       maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel, basis: filters.basis ?? 'serving', sort, direction, storeBrands: embedded ? [] : storeBrands,
-      selectedDrinkKeys: Object.values(requestSelection), page, size: 20,
+      selectedDrinkKeys: Object.values(requestSelection), page, size: 20, groupByBrand: true,
     }, abort.signal).then(data => { if (!abort.signal.aborted) { setResult(data); setCompletedRequest(requestIdentity); } }).catch(() => { if (!abort.signal.aborted) { setError(true); setCompletedRequest(requestIdentity); } }).finally(() => { if (!abort.signal.aborted) setPending(false); });
     return () => abort.abort();
   }, [position, preferencesReady, radiusKm, filters, activeDrinkName, sort, direction, storeBrands, requestSelection, page, selectionReady, requestIdentity, hasQuery, embedded]);
+  const groups: CafeNearbyBrandGroup[] = result?.brandGroups ?? Object.values((result?.items ?? []).reduce<Record<string, CafeNearbyBrandGroup>>((all, store) => {
+    const group = all[store.brandSlug] ??= { brandSlug: store.brandSlug, brandName: store.brandName, selectedDrink: store.selectedDrink, variants: store.variants, branches: [] };
+    group.branches.push({ storeKey: store.storeKey, brandSlug: store.brandSlug, brandName: store.brandName, displayName: store.displayName ?? [store.storeName, store.branchName].filter(Boolean).join(' '), address: store.address, latitude: store.latitude, longitude: store.longitude, distanceM: store.distanceM });
+    return all;
+  }, {}));
+  const mapStores = result?.mapStores ?? groups.flatMap(group => group.branches);
   const selectedArea = position?.kind === 'AREA' ? districts.data?.find(area => area.code === position.areaCode) : undefined;
   const sortLabel = sort === 'distance' ? '가까운 순' : `${metricNames[sort as 'sugar' | 'caffeine' | 'kcal']} ${direction === 'asc' ? '낮은 순' : '높은 순'}`;
   return <section className={embedded ? "cafe-nearby-inline" : "cafe-nearby-panel"} aria-label={embedded ? "주변 검색 결과" : undefined} aria-labelledby={embedded ? undefined : "cafe-nearby-title"}>
@@ -121,23 +128,24 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     </div>}
     {!embedded && result && <details open={!quickMode} className="cafe-quick-brands"><summary>브랜드별 보기</summary><div className="cafe-brand-tabs" role="group" aria-label="주변 카페 브랜드"><button type="button" aria-pressed={!storeBrands.length} onClick={() => chooseBrands([])}>전체 보기</button>{[...new Set([...(result.brandCounts ?? result.items.map(store => ({ brandSlug: store.brandSlug, brandName: store.brandName, count: 1 }))).map(brand => brand.brandSlug), ...storeBrands])].map(slug => { const brand = result.brandCounts?.find(brand => brand.brandSlug === slug); const store = result.items.find(store => store.brandSlug === slug); return <button type="button" key={slug} aria-pressed={storeBrands.includes(slug)} onClick={() => chooseBrands(storeBrands.includes(slug) ? storeBrands.filter(value => value !== slug) : [...storeBrands, slug])}>{brand?.brandName ?? store?.brandName ?? slug} {brand?.count ?? result.items.filter(store => store.brandSlug === slug).length}</button>; })}</div></details>}
     </details>
-    {result && showMap && <Suspense fallback={<p>지도 불러오는 중…</p>}><CafeNearbyMap stores={result.items} basis={result.basis} /></Suspense>}
-    {result && storeBrands.length > 0 && !result.items.length && <p role="status">선택한 브랜드의 매장이 없습니다. <button type="button" onClick={() => chooseBrands([])}>전체 보기</button></p>}
+    {result && showMap && <Suspense fallback={<p>지도 불러오는 중…</p>}><CafeNearbyMap stores={mapStores} limited={result.coverage.status === 'LIMITED'} /></Suspense>}
+    {result && storeBrands.length > 0 && !groups.length && <p role="status">선택한 브랜드의 매장이 없습니다. <button type="button" onClick={() => chooseBrands([])}>전체 보기</button></p>}
     {!hasQuery ? <p>{embedded ? '메뉴 또는 검색 조건을 선택해 주세요.' : '위에서 음료를 고르고 현재 위치 또는 지역을 선택해 주세요.'}</p> : <>
       {pending && <p role="status">주변 매장 검색 중…</p>}{currentResult && error && <p role="alert">주변 정보를 조회하지 못했습니다. <button onClick={close}>선택 메뉴 전국 비교</button> <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button></p>}
       {result && <>
       {result.coverage.status !== 'SUPPORTED' && <p role="status">{({ STALE: '45일 넘게 지난 자료입니다.', LIMITED: '후보 상한에 도달해 일부 결과만 표시합니다.', UNSUPPORTED: '지원하지 않는 지역입니다.' } as Record<string,string>)[result.coverage.status]}</p>}
       {(result.nearbyStoresWithoutNutrition ?? 0) > 0 && <p role="status">매장은 있으나 비교할 영양 자료가 없습니다 ({result.nearbyStoresWithoutNutrition}개). 음료명·유형 조건을 바꾸거나 전국 음료 비교를 이용해 주세요.</p>}
-      {!result.items.length && !result.nearbyStoresWithoutNutrition && <p>현재 조건에 맞는 매장이 없습니다. 반경이나 음료 조건을 바꿔 보세요. <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button><button onClick={close}>선택 메뉴 전국 비교</button></p>}
-      <ol className="cafe-nearby-list" aria-label="주변 매장">{result.items.map((store, index) => { const displayName = store.displayName ?? [store.storeName, store.branchName].filter((value, index, values) => value && values.indexOf(value) === index).join(' · '); const picker = <div className="cafe-variant-picker" role="group" aria-label={store.selectionRequired ? '음료 선택 필요' : '비교 음료'}>{store.variants.map(drink => <button type="button" key={drink.drinkKey} aria-pressed={store.selectedDrink?.drinkKey === drink.drinkKey} onClick={() => { if (quickRanking) setQuickSelections(value => ({ ...value, [quickSelectionKey]: { ...value[quickSelectionKey], [store.brandSlug]: drink.drinkKey } })); else setSelected(value => ({ ...value, [store.brandSlug]: drink.drinkKey })); setPage(0); }}>{drink.menuName} · {drink.temperature ?? '온도 미표시'} · {drink.sizeLabel ?? '사이즈 미표시'}</button>)}</div>; return <li key={store.storeKey} className="cafe-store-card-row">
-        <CafeResultCard drink={store.selectedDrink} brandSlug={store.brandSlug} brandName={store.brandName} metric={sort === 'caffeine' || sort === 'kcal' ? sort : 'sugar'} basis={result.basis} rank={quickMode ? page * 20 + index + 1 : undefined} fallbackMenuName={activeDrinkName ?? store.variants[0]?.menuName}>
-          <div className="cafe-ranking-branch"><h4>{displayName}</h4><p>직선 {store.distanceM >= 1000 ? `${(store.distanceM / 1000).toFixed(1)}km` : `${store.distanceM}m`} · <span>매장 판매 미확인</span></p></div>
-          <div className="cafe-store-links"><a href={`https://map.naver.com/p/search/${encodeURIComponent(displayName)}`} target="_blank" rel="noopener noreferrer">네이버 메뉴·가격 ↗</a><a href={googleMapsDirectionsUrl({ title: displayName, latitude: store.latitude, longitude: store.longitude })} target="_blank" rel="noopener noreferrer">길찾기 ↗</a></div>
-          {(store.selectionRequired || !store.selectedDrink) && picker}
-          <div className="cafe-store-more">{store.selectedDrink && !store.selectionRequired && store.variants.length > 1 && <details className="cafe-store-options"><summary>다른 옵션 {store.variants.length - 1}개</summary>{picker}</details>}<details><summary>매장 주소</summary><p>{store.address || '주소 미제공'}</p></details></div>
-        </CafeResultCard>
-      </li>; })}</ol>
-      <nav className="cafe-pagination" aria-label="주변 매장 페이지"><button disabled={page === 0} onClick={() => setPage(value => value-1)}>이전</button><span>{page+1}페이지</span><button disabled={!result.hasNext} onClick={() => setPage(value => value+1)}>다음</button></nav>
+      {!groups.length && !result.nearbyStoresWithoutNutrition && <p>현재 조건에 맞는 매장이 없습니다. 반경이나 음료 조건을 바꿔 보세요. <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button><button onClick={close}>선택 메뉴 전국 비교</button></p>}
+      <p className="cafe-note">현재 {groups.length}브랜드 / 전체 {result.matchedBrands}브랜드 · 영양정보는 브랜드당 한 번 표시합니다.</p>
+      <CafeCompactRows onOpen={onOpenDrink} rows={groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} entries={groups.map(group => ({ brandSlug: group.brandSlug, brandName: group.brandName, drink: group.selectedDrink }))} minimumRows={result.comparisonDrinks ?? groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} basis={result.basis} renderDetails={entry => {
+        const group = groups.find(group => group.brandSlug === entry.brandSlug)!;
+        const picker = <div className="cafe-variant-picker" role="group" aria-label={group.selectedDrink ? '비교 음료' : '음료 선택 필요'}>{group.variants.map(drink => <button type="button" key={drink.drinkKey} aria-pressed={group.selectedDrink?.drinkKey === drink.drinkKey} onClick={() => { onSelectionChange?.(group.brandSlug, drink.drinkKey); if (quickRanking) setQuickSelections(value => ({ ...value, [quickSelectionKey]: { ...value[quickSelectionKey], [group.brandSlug]: drink.drinkKey } })); else setSelected(value => ({ ...value, [group.brandSlug]: drink.drinkKey })); setPage(0); }}>{drink.menuName} · {drink.temperature ?? '온도 미표시'} · {drink.sizeLabel ?? '사이즈 미표시'}</button>)}</div>;
+        return <>
+          <details className="cafe-brand-branches"><summary>주변 지점 {group.branches.length}곳 · 가장 가까운 곳 {group.branches[0]?.distanceM ?? '—'}m</summary><ol aria-label={`${group.brandName} 주변 지점`}>{group.branches.map(branch => <li key={branch.storeKey}><strong>{branch.displayName}</strong><p>직선 {branch.distanceM >= 1000 ? `${(branch.distanceM / 1000).toFixed(1)}km` : `${branch.distanceM}m`} · {branch.address}</p><div className="cafe-store-links"><a href={`https://map.naver.com/p/search/${encodeURIComponent(branch.displayName)}`} target="_blank" rel="noopener noreferrer">네이버 메뉴·가격 ↗</a><a href={googleMapsDirectionsUrl({ title: branch.displayName, latitude: branch.latitude, longitude: branch.longitude })} target="_blank" rel="noopener noreferrer">길찾기 ↗</a></div></li>)}</ol></details>
+          {!group.selectedDrink ? picker : <div className="cafe-store-more">{group.variants.length > 1 && <details><summary>다른 옵션 {group.variants.length - 1}개</summary>{picker}</details>}<details><summary>상세 영양정보 · 출처</summary><CafeSources drink={group.selectedDrink} /></details></div>}
+        </>;
+      }} />
+      <nav className="cafe-pagination" aria-label="주변 매장 페이지"><button disabled={page === 0} onClick={() => setPage(value => value-1)}>이전</button><span>{page+1}페이지 · 브랜드 기준</span><button disabled={!result.hasNext} onClick={() => setPage(value => value+1)}>다음</button></nav>
       <p className="cafe-note">수치는 브랜드 기본 레시피이며 매장 메뉴 판매 미확인 상태입니다. 매장까지 직선거리이고, 위치는 저장하지 않습니다. 수치 정렬에서 미확정·음료 선택 필요는 마지막입니다.</p>
       <p className="cafe-note">매장 자료 기준일 {result.storeSourceAsOf ?? '미제공'} · 수집일 {result.storeFetchedAt.slice(0,10)} · 전국 전량을 보장하지 않습니다. <a href="https://www.data.go.kr/data/15012005/openapi.do" target="_blank" rel="noopener noreferrer">매장 출처: {result.storeSource} ↗</a></p>
       {result.locationKind === 'AREA' && selectedArea && <p className="cafe-note"><a href={selectedArea.centerSource} target="_blank" rel="noopener noreferrer">중심점 출처: 기상청 단기예보 지역대표 위경도</a> · 기준일 {selectedArea.sourceAsOf ?? '미제공'} · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer">공공누리 출처표시</a></p>}
