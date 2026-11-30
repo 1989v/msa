@@ -183,7 +183,7 @@ class GameSchemaIntegrationSpec(
     }
 
 
-    Given("Sheath Watch collection and boss catalog (V122 + V123)") {
+    Given("Sheath Watch collection and raid catalog (V122–V124)") {
         Then("registers the approved action game with ordinary public discovery and no SDK leaderboard")
             .config(enabledIf = { dockerAvailable }) {
                 val sheath = requireNotNull(gameRepository.findBySlug("sheath-watch"))
@@ -202,10 +202,10 @@ class GameSchemaIntegrationSpec(
                 sheath.scoreBoards.isEmpty() shouldBe true
                 sheath.tags shouldBe listOf("singleplayer", "beta")
                 val descriptionEn = requireNotNull(sheath.descriptionEn)
-                listOf("32종", "숙련 동전", "특수 효과 동전", "약점", "가드", "브라우저", "420", "장마다", "일반 라운드 두 번", "보스 연전", "강화 공방", "특수 효과 강화", "6초").forEach {
+                listOf("32종", "숙련 동전", "특수 효과 동전", "약점", "가드", "브라우저", "420", "장마다", "일반 라운드 두 번", "보스 연전", "강화 공방", "특수 효과 강화", "6초", "16–33마리", "가로·세로 방패", "대각선 착지", "두 박자 룬", "번호 순서 봉인과 매듭", "분노 패턴").forEach {
                     (it in sheath.description) shouldBe true
                 }
-                listOf("32 weapons", "mastery coins", "effect coins", "weak spot", "fresh slash", "this browser", "once per chapter", "two regular rounds", "Boss Rush", "six-second cooldown").forEach {
+                listOf("32 weapons", "mastery coins", "effect coins", "weak spot", "fresh slash", "this browser", "once per chapter", "two regular rounds", "Boss Rush", "six-second cooldown", "16–33 creatures", "directional shields", "diagonal landings", "two rune beats", "numbered seals and knots", "mixed chain").forEach {
                     (it in descriptionEn) shouldBe true
                 }
                 GameRepositoryAdapter(gameRepository, queryRepository, tagMapRepository)
