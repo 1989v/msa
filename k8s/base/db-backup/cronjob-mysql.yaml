@@ -47,6 +47,20 @@ spec:
               command: ["/bin/bash", "-eo", "pipefail", "-c"]
               args:
                 - |
+                  # 새 파드는 NetworkPolicy 허용 목록에 IP 가 오르기 전까지 MySQL 연결을 거부당한다
+                  # (수 초~수십 초). 그 창에서 덤프를 시작하면 몇 초 만에 실패하므로 연결부터 기다린다.
+                  # ping 은 인증과 무관하게 서버가 답하면 성공이라 연결 여부만 본다.
+                  waited=0
+                  until mysqladmin --host=mysql-headless --user=root --connect-timeout=3 ping >/dev/null 2>&1; do
+                    if [ "$waited" -ge 120 ]; then
+                      echo "MySQL 연결 안 됨 — ${waited}초 기다림" >&2
+                      exit 1
+                    fi
+                    sleep 3
+                    waited=$((waited + 3))
+                  done
+                  echo "mysql reachable after ${waited}s"
+
                   target=/backup/mysql-$(date -u +%Y%m%dT%H%M%SZ).sql.gz
 
                   mysqldump --host=mysql-headless --user=root \
