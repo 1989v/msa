@@ -153,3 +153,8 @@
     height: auto; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
 }
+@media (min-width: 1024px) {
+  /* The explicit, labelled clear button is the single desktop clear action. */
+  .cafe-search--inline-scope input[type='search']::-webkit-search-cancel-button,
+  .cafe-search--inline-scope input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+}

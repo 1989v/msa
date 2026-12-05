@@ -407,7 +407,9 @@ export default function CafeQuickCompare({
     detailReturn = { context, choices };
   };
   const chips =
-    searchFocused && text.trim() ? (names.data ?? []).slice(0, 3) : [];
+    searchFocused && !ime && text.trim() && nameQuery === text.trim()
+      ? (names.data ?? []).slice(0, 3)
+      : [];
   const advancedControls = (
     <>
       <details className="cafe-advanced">

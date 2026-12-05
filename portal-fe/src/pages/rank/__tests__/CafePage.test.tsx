@@ -669,3 +669,26 @@ it('offers a desktop home heading and official updates from the masthead', async
     expect(await screen.findByRole('dialog', { name: '공식 영양정보 · 업데이트' })).toBeVisible();
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('removes stale autocomplete immediately before a changed query can be tapped', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  vi.mocked(api.fetchCafeDrinkNames).mockImplementation(async q => [{ drinkName: q, brandCount: 16, rowCount: 16 }]);
+  try {
+    const router = setup('/cafe?q=연유라떼');
+    const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+    fireEvent.focus(input);
+    const oldSuggestion = await screen.findByRole('button', { name: '연유라떼' });
+    fireEvent.change(input, { target: { value: '녹차' } });
+    // This assertion is synchronous: the previous result must disappear before the debounce.
+    expect(screen.queryByRole('navigation', { name: '음료명 자동완성' })).not.toBeInTheDocument();
+    fireEvent.click(oldSuggestion);
+    expect(new URLSearchParams(router.state.location.search).get('drinkName')).toBeNull();
+    const currentSuggestion = await screen.findByRole('button', { name: '녹차' });
+    fireEvent.click(currentSuggestion);
+    await waitFor(() => {
+      const query = new URLSearchParams(router.state.location.search);
+      expect(query.get('q')).toBe('녹차');
+      expect(query.get('drinkName')).toBe('녹차');
+    });
+  } finally { vi.unstubAllGlobals(); }
+});
