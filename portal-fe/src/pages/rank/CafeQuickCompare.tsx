@@ -65,7 +65,7 @@ export default function CafeQuickCompare({ nearbyEnabled, onNearbyOpen }: { near
   const ranking = basis === '100ml' ? `${sort}Per100ml` : sort;
   const allRows = useMemo(() => candidates.map(brand => brand.variants.find(drink => drink.drinkKey === selection[brand.brandSlug]) ?? brand.representative).sort((a, b) => {
     const matchOrder = {EXACT:0,SIMILAR:1,RELATED:2};
-    const tier = (a.matchType ? matchOrder[a.matchType] : 0) - (b.matchType ? matchOrder[b.matchType] : 0);
+    const tier = (a.matchType ? matchOrder[a.matchType] : 3) - (b.matchType ? matchOrder[b.matchType] : 3);
     if (tier) return tier;
     const left = cafeMetricValue(a, sort, basis); const right = cafeMetricValue(b, sort, basis);
     const order = left === null ? right === null ? 0 : 1 : right === null ? -1 : (left - right) * (filters.direction === 'desc' ? -1 : 1);

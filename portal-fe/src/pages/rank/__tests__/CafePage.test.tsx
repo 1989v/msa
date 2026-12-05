@@ -458,3 +458,18 @@ it('displays actual source menu spelling while retaining canonical search contex
   const table = await screen.findByRole('table');
   expect(within(table).getByRole('link',{name:/제주 말차 라떼/})).toBeInTheDocument();
 });
+
+
+it('ranks unclassified literal matches after semantic tiers while retaining nutrient order within them', async () => {
+  const rows = [
+    fixture({drinkKey:'unknown-high',brandSlug:'unknown-high',matchType:null,sugarG:9}),
+    fixture({drinkKey:'unknown-low',brandSlug:'unknown-low',matchType:null,sugarG:0}),
+    fixture({drinkKey:'related',brandSlug:'related',matchType:'RELATED',sugarG:20}),
+    fixture({drinkKey:'similar',brandSlug:'similar',matchType:'SIMILAR',sugarG:30}),
+    fixture({drinkKey:'exact',brandSlug:'exact',matchType:'EXACT',sugarG:40}),
+  ];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({content:rows,totalElements:5,page:0,size:20});
+  setup('/cafe?q=라떼&includeRelated=true');
+  const table = await screen.findByRole('table');
+  expect(within(table).getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual(['exact','similar','related','unknown-low','unknown-high'].map(key=>`/cafe/drinks/${key}?basis=serving`));
+});
