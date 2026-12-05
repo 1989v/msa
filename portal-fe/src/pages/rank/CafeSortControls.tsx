@@ -1,62 +1,171 @@
-import type { CafeFilters } from '../../api/rankingApi';
-import { metricNames } from './cafeView';
-
-const nutrientOptions = (['sugar', 'caffeine', 'kcal'] as const).flatMap(metric =>
-  (['asc', 'desc'] as const).map(direction => ({
+import { useState } from "react";
+import { CheckCircle2, Circle, ChevronDown } from "lucide-react";
+import type { CafeFilters } from "../../api/rankingApi";
+import { metricNames } from "./cafeView";
+import CafeSheet from "./CafeSheet";
+const nutrients = (["asc", "desc"] as const).flatMap((direction) =>
+  (["sugar", "caffeine", "kcal"] as const).map((metric) => ({
     value: `${metric}:${direction}`,
-    label: `${metricNames[metric]} ${direction === 'asc' ? '낮은' : '높은'} 순`,
+    label: `${metricNames[metric]} ${direction === "asc" ? "낮은" : "높은"} 순`,
   })),
 );
-
-/** URL-backed lexicographic order; distance is available only in nearby scope. */
-export default function CafeSortControls({ filters, nearby, onChange }: {
+export default function CafeSortControls({
+  filters,
+  nearby,
+  onChange,
+}: {
   filters: CafeFilters;
   nearby: boolean;
   onChange: (patch: Partial<CafeFilters>) => void;
 }) {
-  const priorities = (filters.priorities ?? []).filter(value => nearby || !value.startsWith('distance:'));
-  const defaultSort = filters.sort === 'sugarPer100ml' ? 'sugar' : filters.sort;
-  const defaultPriority = defaultSort ? `${defaultSort}:${filters.direction ?? 'asc'}` : nearby ? 'distance:asc' : '';
-  const selected = priorities.length ? priorities : defaultPriority ? [defaultPriority] : [];
-  const options = nearby ? [{ value: 'distance:asc', label: '가까운 매장 순' }, ...nutrientOptions] : nutrientOptions;
-
+  const [open, setOpen] = useState(false);
+  const priorities = (filters.priorities ?? []).filter(
+    (value) => nearby || !value.startsWith("distance:"),
+  );
+  const metric = filters.sort === "sugarPer100ml" ? "sugar" : filters.sort;
+  const selected = priorities.length
+    ? priorities
+    : metric
+      ? [`${metric}:${filters.direction ?? "asc"}`]
+      : [];
+  const first = selected[0] ?? (nearby ? "distance:asc" : "relevance");
+  const options = [
+    ...(nearby
+      ? [{ value: "distance:asc", label: "가까운 순" }]
+      : [{ value: "relevance", label: "검색 관련도 순" }]),
+    ...nutrients,
+  ];
   function apply(values: string[]) {
-    const compact = values.filter(Boolean);
-    const unique = compact.filter((value, index) => compact.findIndex(item => item.split(':')[0] === value.split(':')[0]) === index);
-    const [metric, direction] = unique[0]?.split(':') ?? [];
+    const compact = values.filter((value) => value && value !== "relevance");
+    const unique = compact.filter(
+      (value, index) =>
+        compact.findIndex(
+          (item) => item.split(":")[0] === value.split(":")[0],
+        ) === index,
+    );
+    const [metric, direction] = unique[0]?.split(":") ?? [];
     onChange({
       priorities: unique,
-      nearbySort: metric === 'distance' ? 'distance' : undefined,
-      sort: metric && metric !== 'distance' ? metric as CafeFilters['sort'] : undefined,
-      direction: direction === 'desc' ? 'desc' : 'asc',
+      nearbySort: metric === "distance" ? "distance" : undefined,
+      sort:
+        metric && metric !== "distance"
+          ? (metric as CafeFilters["sort"])
+          : undefined,
+      direction: direction === "desc" ? "desc" : "asc",
     });
   }
-  function chooseFirst(value: string) {
-    if (value === 'relevance') { apply([]); return; }
-    const priority = value === 'distance' ? 'distance:asc' : value;
-    apply([priority, ...selected.filter(item => item.split(':')[0] !== priority.split(':')[0])]);
+  function choose(value: string) {
+    apply(
+      value === "relevance"
+        ? []
+        : [
+            value,
+            ...selected.filter(
+              (item) => item.split(":")[0] !== value.split(":")[0],
+            ),
+          ],
+    );
+    setOpen(false);
   }
-  function choosePriority(index: number, value: string) {
-    const next = [...selected];
-    if (value) next[Math.min(index, next.length)] = value;
-    else next.splice(index, 1);
-    apply(next);
-  }
-  const first = selected[0] === 'distance:asc' ? 'distance' : selected[0] ?? 'relevance';
-  return <>
-    <label>정렬<select aria-label="정렬" value={first} onChange={event => chooseFirst(event.target.value)}>
-      {!nearby && <option value="relevance">검색 관련도 순</option>}
-      {nearby && <option value="distance">가까운 매장 순</option>}
-      {nutrientOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-    </select></label>
-    <details className="cafe-priority-controls"><summary>정렬 우선순위</summary>
-      <p className="cafe-note">우선순위 1부터 비교하고 같은 수치일 때 다음 조건을 적용합니다. 미공개는 각 조건에서 마지막입니다. 모든 조건이 같으면 {nearby ? '거리·브랜드·지점' : '브랜드·레시피'} 순입니다.</p>
-      {Array.from({ length: nearby ? 4 : 3 }, (_, index) => <label key={index}>
-        우선순위 {index + 1}<select aria-label={`정렬 우선순위 ${index + 1}`} value={selected[index] ?? ''} onChange={event => choosePriority(index, event.target.value)}>
-          <option value="">조건 없음</option>
-          {options.map(option => <option key={option.value} value={option.value} disabled={selected.some((value, position) => position !== index && value.split(':')[0] === option.value.split(':')[0])}>{option.label}</option>)}
-        </select>
-      </label>)}
-    </details>
-  </>;
+  return (
+    <>
+      <button
+        className="cafe-sort-trigger"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        정렬:{" "}
+        {options.find((option) => option.value === first)?.label ??
+          "검색 관련도 순"}
+        <ChevronDown size={16} />
+      </button>
+      {open && (
+        <CafeSheet title="정렬 옵션" close={() => setOpen(false)}>
+          <div
+            className="cafe-sort-options"
+            role="radiogroup"
+            aria-label="정렬"
+          >
+            {options.map((option, index) => (
+              <button
+                role="radio"
+                aria-checked={first === option.value}
+                key={option.value}
+                tabIndex={first === option.value ? 0 : -1}
+                onClick={() => choose(option.value)}
+                onKeyDown={(event) => {
+                  if (
+                    ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
+                  ) {
+                    event.preventDefault();
+                    const next =
+                      event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? options.length - 1
+                          : (index +
+                              (event.key === "ArrowDown" ? 1 : -1) +
+                              options.length) %
+                            options.length;
+                    const nextValue = options[next].value;
+                    apply(nextValue === "relevance" ? [] : [nextValue, ...selected.filter(value => value.split(":")[0] !== nextValue.split(":")[0])]);
+                    const radios = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+                    radios?.[next]?.focus();
+                  }
+                }}
+              >
+                {first === option.value ? (
+                  <CheckCircle2 size={20} />
+                ) : (
+                  <Circle size={20} />
+                )}
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+          <details className="cafe-sort-priorities">
+            <summary>정렬 우선순위</summary>
+            <p className="cafe-note">
+              같은 수치라면 다음 우선순위를 비교합니다. 미공개 수치는
+              마지막입니다.
+            </p>
+            {Array.from({ length: nearby ? 4 : 3 }, (_, index) => (
+              <label key={index}>
+                우선순위 {index + 1}
+                <select
+                  aria-label={`정렬 우선순위 ${index + 1}`}
+                  value={selected[index] ?? ""}
+                  onChange={(event) => {
+                    const next = [...selected];
+                    if (event.target.value)
+                      next[Math.min(index, next.length)] = event.target.value;
+                    else next.splice(index, 1);
+                    apply(next);
+                  }}
+                >
+                  <option value="">조건 없음</option>
+                  {options
+                    .filter((option) => option.value !== "relevance")
+                    .map((option) => (
+                      <option
+                        key={option.value}
+                        value={option.value}
+                        disabled={selected.some(
+                          (value, position) =>
+                            position !== index &&
+                            value.split(":")[0] === option.value.split(":")[0],
+                        )}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ))}
+            <button onClick={() => apply([])}>우선순위 초기화</button>
+          </details>
+        </CafeSheet>
+      )}
+    </>
+  );
 }

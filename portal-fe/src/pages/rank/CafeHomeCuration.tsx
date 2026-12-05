@@ -1,15 +1,78 @@
-import type { CafeFilters, CafeShortcutEntry } from '../../api/rankingApi';
-import { CafeCup, CafeConditionIcon } from './CafeArt';
-import { cafeCategories, selectCafeCategory } from './cafeCategories';
+import type { CafeFilters, CafeShortcutEntry } from "../../api/rankingApi";
+import { CafeCup, CafeConditionIcon } from "./CafeArt";
+import { cafeCategories, selectCafeCategory } from "./cafeCategories";
 
-const artwork: Record<string,string> = { coffee:'아메리카노','coffee-latte':'카페라떼','non-coffee':'고구마라떼',tea:'녹차',ade:'레몬에이드',blended:'딸기스무디',juice:'오렌지주스',decaf:'디카페인 아메리카노',etc:'우유' };
-export default function CafeHomeCuration({ filter }: { entries:CafeShortcutEntry[]; observed:boolean; choose:(query:string)=>void; filter:(filters:CafeFilters)=>void }) {
-  return <div className="cafe-home-curation" aria-label="음료 둘러보기">
-    <section aria-label="낮은 영양 조건"><div className="cafe-curation-conditions">{([
-      {name:'당류 낮은 음료',caption:'10g 이하',patch:{maxSugar:10},icon:'sugar'},
-      {name:'카페인 낮은 음료',caption:'50mg 이하',patch:{maxCaffeine:50},icon:'caffeine'},
-      {name:'칼로리 낮은 음료',caption:'200kcal 이하',patch:{maxKcal:200},icon:'kcal'},
-    ] as const).map(item=><button key={item.name} onClick={()=>filter(item.patch)}><CafeConditionIcon kind={item.icon}/><span><strong>{item.name.split(' ')[0]}<span>낮은 음료</span></strong><small>{item.caption}</small></span></button>)}</div></section>
-    <details className="cafe-browse-more"><summary>음료 종류로 둘러보기</summary><nav className="cafe-curation-types" aria-label="음료 유형">{cafeCategories.map(category=><button key={category.slug} onClick={()=>filter(selectCafeCategory({},category.slug))}><CafeCup name={artwork[category.slug]} /><strong>{category.label}</strong></button>)}</nav></details>
-  </div>;
+const artwork: Record<string, string> = {
+  coffee: "아메리카노",
+  "coffee-latte": "카페라떼",
+  "non-coffee": "고구마라떼",
+  tea: "녹차",
+  ade: "레몬에이드",
+  blended: "딸기스무디",
+  juice: "오렌지주스",
+  decaf: "디카페인 아메리카노",
+  etc: "우유",
+};
+export default function CafeHomeCuration({
+  filter,
+}: {
+  entries: CafeShortcutEntry[];
+  observed: boolean;
+  choose: (query: string) => void;
+  filter: (filters: CafeFilters) => void;
+}) {
+  return (
+    <div className="cafe-home-curation" aria-label="음료 둘러보기">
+      <section aria-label="낮은 영양 조건">
+        <div className="cafe-curation-conditions">
+          {(
+            [
+              {
+                name: "당류 낮은 음료",
+                caption: "10g 이하",
+                patch: { maxSugar: 10 },
+                icon: "sugar",
+              },
+              {
+                name: "카페인 낮은 음료",
+                caption: "50mg 이하",
+                patch: { maxCaffeine: 50 },
+                icon: "caffeine",
+              },
+              {
+                name: "칼로리 낮은 음료",
+                caption: "200kcal 이하",
+                patch: { maxKcal: 200 },
+                icon: "kcal",
+              },
+            ] as const
+          ).map((item) => (
+            <button key={item.name} onClick={() => filter(item.patch)}>
+              <CafeConditionIcon kind={item.icon} />
+              <span>
+                <strong>
+                  {item.name.split(" ")[0]}
+                  <span>낮은 음료</span>
+                </strong>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <details className="cafe-browse-more">
+        <summary>음료 종류로 둘러보기</summary>
+        <nav className="cafe-curation-types" aria-label="음료 유형">
+          {cafeCategories.map((category) => (
+            <button
+              key={category.slug}
+              onClick={() => filter(selectCafeCategory({}, category.slug))}
+            >
+              <CafeCup name={artwork[category.slug]} />
+              <strong>{category.label}</strong>
+            </button>
+          ))}
+        </nav>
+      </details>
+    </div>
+  );
 }

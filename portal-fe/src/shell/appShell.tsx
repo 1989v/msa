@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Compass, Gamepad2, Heart, Home, LayoutGrid, Layers, MapPin, Search } from 'lucide-react';
+import { Compass, Gamepad2, Heart, Home, LayoutGrid, Layers, MapPin, Search , User } from 'lucide-react';
 
 /**
  * 모바일 앱 셸 — 호스트별 하단 탭 구성 (kh-motion-app-shell spec §4).
@@ -160,13 +160,15 @@ export function shellTabsFor(hostname: string, pathname: string, search = ''): S
   if (sub === 'game') return GAME_TABS;
   if (sub === 'blog') return BLOG_TABS;
   if (pathname === '/cafe' || pathname.startsWith('/cafe/')) {
+    const cafeQuery = new URLSearchParams(search);
+    if(pathname !== '/cafe' || ['nearby','saved','my'].includes(cafeQuery.get('view')??'') || [...cafeQuery.keys()].some(key=>!['view','page','size','basis','direction','match','includeRelated'].includes(key))) return null;
     const cafeDestination = (view:string) => { const query=new URLSearchParams(search);if(pathname.startsWith('/cafe/drink/'))query.set('q',decodeURIComponent(pathname.slice('/cafe/drink/'.length)));query.set('view',view);return `/cafe?${query}`; };
     return [
     {key:'cafe-home',label:'홈',icon:Home,to:'/cafe?view=home',isActive:()=>pathname==='/cafe'&&(!search||new URLSearchParams(search).get('view')==='home')},
     {key:'cafe-compare',label:'음료 비교',icon:Search,to:cafeDestination('compare'),isActive:()=>pathname!=='/cafe'||!!search&&!new URLSearchParams(search).has('view')||new URLSearchParams(search).get('view')==='compare'},
     {key:'cafe-nearby',label:'내 주변',icon:MapPin,to:cafeDestination('nearby'),isActive:()=>new URLSearchParams(search).get('view')==='nearby'},
     {key:'cafe-saved',label:'찜',icon:Heart,to:cafeDestination('saved'),isActive:()=>new URLSearchParams(search).get('view')==='saved'},
-    EXPLORER_TAB,
+    {key:'cafe-my',label:'마이',icon:User,to:cafeDestination('my'),isActive:()=>new URLSearchParams(search).get('view')==='my'},
   ];
   }
   return APEX_TABS;

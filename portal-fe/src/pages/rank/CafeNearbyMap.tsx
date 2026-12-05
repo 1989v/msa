@@ -4,7 +4,7 @@ import { loadGoogleMaps } from '../place/googleMaps';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
-export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect, onRecenter }: { stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void; onRecenter?: () => void }) {
+export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect, onRecenter, showContext = true }: { showContext?: boolean; stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void; onRecenter?: () => void }) {
   const selectedKey = useRef(selectedStoreKey);
   const choose = useRef(onSelect);
   useEffect(() => { choose.current = onSelect; }, [onSelect]);
@@ -112,9 +112,9 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
       <div className={`cafe-nearby-map ${ready && !failed ? 'cafe-nearby-map--ready' : ''}`} ref={host} aria-hidden={!ready || failed} />
     </div>
     {(!ready || failed) && <p className="cafe-map-fallback-label">좌표 위치도 · 실제 도로 지도가 아닙니다.</p>}
-    <details className="cafe-map-context"><summary>지도 안내 · 자료 출처</summary><p>번호를 선택하면 해당 지점 카드로 이동합니다.</p>
+    {showContext && <details className="cafe-map-context"><summary>지도 안내 · 자료 출처</summary><p>번호를 선택하면 해당 지점 카드로 이동합니다.</p>
     {[...new Map(stores.filter(store => store.supplementSource).map(store => [store.supplementSource!.sourceId, store.supplementSource!])).values()].map(source => <p key={source.sourceId} className="cafe-note"><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a> · 서울 보충 좌표 · 기준일 {source.sourceAsOf}{source.state !== 'CURRENT' && ' · 이전 확인자료 (갱신 지연)'}</p>)}
     <p className="cafe-note">{limited ? '후보 상한 내' : '반경 안 조건에 맞는'} 고유 지점 {stores.length}곳 · 브랜드 {new Set(stores.map(store => store.brandSlug)).size}개 · 페이지와 관계없이 표시합니다.</p>
-    </details>
+    </details>}
   </section>;
 }

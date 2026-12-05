@@ -171,7 +171,7 @@ export interface CafeNearbyResult {
   brandCounts?: CafeBrandFacet[]; supplementSources?: CafeStoreSupplementSource[];
   nearbyStoresWithoutNutrition?: number; totalStores: number | null; matchedBrands: number; page: number; size: number; hasNext: boolean; items: CafeStore[];
 }
-export type CafeLocation = { kind: 'CURRENT'; lat: number; lng: number } | { kind: 'AREA'; areaCode: string };
+export type CafeLocation = { kind: 'CURRENT' | 'MANUAL'; lat: number; lng: number } | { kind: 'AREA'; areaCode: string };
 export const fetchCafeNearbyCapability = async (): Promise<CafeNearbyCapability> =>
   (await api.get<ApiResponse<CafeNearbyCapability>>('/api/v1/ranking/cafe/capability')).data.data;
 export const fetchCafeAreas = async (parent?: string): Promise<CafeArea[]> =>
