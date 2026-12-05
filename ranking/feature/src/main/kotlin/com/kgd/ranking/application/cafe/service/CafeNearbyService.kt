@@ -5,6 +5,7 @@ import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
 import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
 import com.kgd.ranking.application.cafe.port.CafeStoreSupplementPort
 import com.kgd.ranking.application.cafe.usecase.*
+import com.kgd.ranking.domain.cafe.model.VolumeSource
 import com.kgd.ranking.domain.cafe.model.CafeGeo
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
 import org.springframework.beans.factory.annotation.Value
@@ -55,6 +56,11 @@ class CafeNearbyService(
         val filterOnly = r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank()
         val hasCriteria = r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
         if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria)) throw CafeNearbyInvalid()
+        val priorityPattern = Regex("((sugar|caffeine|kcal):(asc|desc)|distance:asc)")
+        if (r.priorities.size > 4 || r.priorities.any { !it.matches(priorityPattern) } ||
+            r.priorities.map { it.substringBefore(":") }.distinct().size != r.priorities.size
+        ) throw CafeNearbyInvalid()
+        val priorities = r.priorities.ifEmpty { listOf("${r.sort}:${if (r.sort == "distance") "asc" else r.direction}") }
         val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = if (filterOnly) r.temperature else null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups, match = r.match, includeRelated = r.includeRelated) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
         val location = r.location
         val area = if (location.kind == "AREA") {
@@ -77,7 +83,7 @@ class CafeNearbyService(
         else { var page = 0; do { val found = drinks.search(query.copy(page = page, size = 200, drinkName = r.drinkName)); variants += found.content; page++ } while (page * 200 < found.totalElements) }
         val eligible = variants.filter { d ->
             (r.brands.isEmpty() || d.brandSlug in r.brands) && (query.selectedGroups.isEmpty() || d.drinkGroup in query.selectedGroups) &&
-            (r.temperature == null || d.temperature == r.temperature || (!filterOnly && (d.drinkKey in r.selectedDrinkKeys || variants.none { it.brandSlug == d.brandSlug && it.drinkName == d.drinkName && it.temperature == r.temperature }))) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
+            (r.temperature == null || d.temperature == r.temperature) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
             (r.sizeLabel == null || d.sizeLabel == r.sizeLabel) &&
             (r.maxKcal == null || d.kcal?.let { it <= r.maxKcal } == true) &&
             (r.maxSugar == null || d.sugarG?.let { it <= r.maxSugar } == true) &&
@@ -94,16 +100,32 @@ class CafeNearbyService(
             (r.brands.isEmpty() || s.brandSlug in r.brands) && eligible[s.brandSlug].isNullOrEmpty() &&
                 CafeGeo.distanceM(lat, lng, s.latitude, s.longitude) <= r.radiusKm * 1000
         }
-        fun drinkMetric(d: CafeDrinkResponse): Pair<BigDecimal, BigDecimal>? {
-            val value = when (r.sort) { "caffeine" -> if (d.caffeineStatus == CaffeineStatus.UNDISCLOSED) null else d.caffeineMg; "kcal" -> d.kcal; else -> d.sugarG } ?: return null
-            return value to if (r.basis == "100ml") d.cupVolumeMl?.takeIf { it.signum() > 0 } ?: return null else BigDecimal.ONE
+        fun drinkMetric(d: CafeDrinkResponse, metric: String): Pair<BigDecimal, BigDecimal>? {
+            val value = when (metric) { "caffeine" -> if (d.caffeineStatus == CaffeineStatus.UNDISCLOSED) null else d.caffeineMg; "kcal" -> d.kcal; else -> d.sugarG } ?: return null
+            return value to if (r.basis == "100ml") {
+                if (d.volumeSource !in setOf(VolumeSource.ROW, VolumeSource.ADMIN_VERIFIED)) return null
+                d.cupVolumeMl?.takeIf { it.signum() > 0 } ?: return null
+            } else BigDecimal.ONE
         }
+        fun compareNutrient(a: CafeDrinkResponse?, b: CafeDrinkResponse?, priority: String): Int {
+            val metric = priority.substringBefore(":")
+            val left = a?.let { drinkMetric(it, metric) }
+            val right = b?.let { drinkMetric(it, metric) }
+            return when {
+                left == null && right == null -> 0
+                left == null -> 1
+                right == null -> -1
+                else -> (left.first * right.second).compareTo(right.first * left.second) *
+                    if (priority.endsWith(":desc")) -1 else 1
+            }
+        }
+        val nutrientPriorities = priorities.filterNot { it.startsWith("distance:") }
+        fun compareDrinks(a: CafeDrinkResponse?, b: CafeDrinkResponse?): Int =
+            nutrientPriorities.firstNotNullOfOrNull { priority -> compareNutrient(a, b, priority).takeIf { it != 0 } } ?: 0
         // Broad criteria use one deterministic, eligible recipe per brand, computed once for all branches.
         // Keep the payload bounded: other recipes are explored through the common search controls.
         val defaults = if (filterOnly) eligible.mapValues { (_, options) -> options.minWithOrNull { a, b ->
-            val l = drinkMetric(a); val v = drinkMetric(b)
-            val order = when { l == null && v == null -> 0; l == null -> 1; v == null -> -1; else -> (l.first * v.second).compareTo(v.first * l.second) * if (r.direction == "desc") -1 else 1 }
-            order.takeIf { it != 0 } ?: a.drinkKey.compareTo(b.drinkKey)
+            compareDrinks(a, b).takeIf { it != 0 } ?: a.drinkKey.compareTo(b.drinkKey)
         } } else emptyMap()
         val rows = uniqueStores.mapNotNull { s ->
             val options = eligible[s.brandSlug] ?: return@mapNotNull null
@@ -113,17 +135,14 @@ class CafeNearbyService(
             val drink = explicit ?: if (filterOnly) defaults[s.brandSlug] else options.singleOrNull()
             item(s, drink, if (filterOnly) listOfNotNull(drink) else options.sortedWith(compareBy({ it.matchType?.ordinal ?: 3 }, { it.drinkKey })), explicit == null && drink != null)
         }
-        fun metric(item: CafeNearbyItem): Pair<BigDecimal, BigDecimal>? = item.selectedDrink?.let(::drinkMetric)
-
         val filtered = rows.filter { r.storeBrands.isEmpty() || it.brandSlug in r.storeBrands }
         val sorted = filtered.sortedWith { a, b ->
-            val comparison = if (r.sort == "distance") a.distanceM.compareTo(b.distanceM) else {
-                val l = metric(a); val v = metric(b)
-                when { l == null && v == null -> 0; l == null -> 1; v == null -> -1; else -> (l.first * v.second).compareTo(v.first * l.second) * if (r.direction == "desc") -1 else 1 }
-            }
-            val tierA = a.selectedDrink?.matchType?.ordinal ?: a.variants.mapNotNull { it.matchType?.ordinal }.minOrNull() ?: 3
-            val tierB = b.selectedDrink?.matchType?.ordinal ?: b.variants.mapNotNull { it.matchType?.ordinal }.minOrNull() ?: 3
-            tierA.compareTo(tierB).takeIf { it != 0 } ?: comparison.takeIf { it != 0 } ?: a.distanceM.compareTo(b.distanceM).takeIf { it != 0 } ?: a.storeKey.compareTo(b.storeKey)
+            val comparison = priorities.firstNotNullOfOrNull { priority ->
+                val order = if (priority == "distance:asc") a.distanceM.compareTo(b.distanceM)
+                    else compareNutrient(a.selectedDrink, b.selectedDrink, priority)
+                order.takeIf { it != 0 }
+            } ?: 0
+            comparison.takeIf { it != 0 } ?: a.distanceM.compareTo(b.distanceM).takeIf { it != 0 } ?: a.brandSlug.compareTo(b.brandSlug).takeIf { it != 0 } ?: a.storeKey.compareTo(b.storeKey)
         }
         fun branch(store: CafeNearbyItem) = CafeNearbyBranch(store.storeKey, store.brandSlug, store.brandName, store.displayName, store.address, store.latitude, store.longitude, store.distanceM, store.supplementSource, store.sourceRecordKey)
         // Group the complete filtered radius before paging, so a busy brand cannot hide another brand.

@@ -39,6 +39,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
         }
         val groups = rows.filter {
             (query.brands.isEmpty() || it.brandSlug in query.brands) &&
+                (query.temperature == null || it.temperature == query.temperature) &&
                 (query.caffeineStatus.isEmpty() || it.caffeineStatus in query.caffeineStatus) &&
                 (query.caffeine == null || when (query.caffeine) { "none" -> it.caffeineStatus.name in setOf("ZERO", "DECAF"); "zero" -> it.caffeineStatus.name == "ZERO"; "positive" -> it.caffeineStatus.name != "UNDISCLOSED" && it.caffeineMg?.signum() == 1; else -> it.caffeineStatus.name == "DECAF" }) &&
                 (query.selectedGroups.isEmpty() || it.drinkGroup in query.selectedGroups) &&
@@ -59,12 +60,12 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
         val all = mutableListOf<CafeDrinkResponse>()
         var page = 0
         do {
-            val found = repository.search(query.copy(page = page, size = 200, temperature = null, brands = emptyList(), caffeine = if (query.caffeine == "decaf") null else query.caffeine))
+            val found = repository.search(query.copy(page = page, size = 200, brands = emptyList(), caffeine = if (query.caffeine == "decaf") null else query.caffeine))
             all += found.content
             page++
         } while (page * 200 < found.totalElements)
         val order = metricOrder(query)
-        val eligible = if (query.caffeine == "decaf") all.filter { it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF } else all
+        val eligible = all.filter { (query.temperature == null || it.temperature == query.temperature) && (query.caffeine != "decaf" || it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF) }
         val excluded = all.map { it.brandSlug }.toSet() - eligible.map { it.brandSlug }.toSet()
         // A broad query (e.g. 라떼) should compare the same drink across cafes, so prefer names most cafes share.
         val coverage = eligible.groupBy { it.drinkName.ifBlank { it.menuName } }.mapValues { (_, rows) -> rows.map { it.brandSlug }.toSet().size }

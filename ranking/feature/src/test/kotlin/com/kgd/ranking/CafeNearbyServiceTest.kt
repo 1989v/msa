@@ -33,6 +33,23 @@ class CafeNearbyServiceTest : BehaviorSpec({
     }
     Given("validated complete local projection") {
         val service = CafeNearbyService(port, drinks, true)
+        Then("explicit priorities sort exact and similar recipes globally before brand paging") {
+            val exact = row.copy(drinkKey = "exact", sugarG = BigDecimal.TEN, caffeineMg = BigDecimal.TEN, matchType = com.kgd.ranking.domain.cafe.model.CafeMatchType.EXACT)
+            val similar = row.copy(brandSlug = "mega", brandName = "메가", drinkKey = "similar", sugarG = BigDecimal.ZERO, caffeineMg = BigDecimal.TEN, matchType = com.kgd.ranking.domain.cafe.model.CafeMatchType.SIMILAR)
+            val tied = row.copy(brandSlug = "ediya", drinkKey = "tied", sugarG = BigDecimal.TEN, caffeineMg = BigDecimal.ZERO)
+            val unknown = row.copy(brandSlug = "paik", drinkKey = "unknown", sugarG = null)
+            every { drinks.variants("라떼") } returns listOf(exact, similar, tied, unknown)
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(exact, similar, tied, unknown).mapIndexed { index, recipe -> store.copy(storeKey = recipe.drinkKey, brandSlug = recipe.brandSlug, latitude = 37.5001 + index * 0.0001) }
+            val request = { page: Int -> CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", sort = "sugar", priorities = listOf("sugar:asc", "caffeine:asc"), groupByBrand = true, size = 1, page = page) }
+            service.search(request(0)).brandGroups.single().selectedDrink!!.drinkKey shouldBe "similar"
+            service.search(request(1)).brandGroups.single().selectedDrink!!.drinkKey shouldBe "tied"
+            service.search(request(3)).brandGroups.single().selectedDrink!!.drinkKey shouldBe "unknown"
+            val nearest = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", sort = "distance", groupByBrand = true))
+            nearest.brandGroups.first().selectedDrink!!.drinkKey shouldBe "exact"
+            val sugarThenDistance = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", sort = "sugar", priorities = listOf("sugar:asc", "distance:asc", "caffeine:asc"), groupByBrand = true))
+            sugarThenDistance.brandGroups.map { it.selectedDrink!!.drinkKey } shouldBe listOf("similar", "exact", "tied", "unknown")
+            shouldThrow<CafeNearbyInvalid> { service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", priorities = listOf("sugar:asc", "sugar:desc"))) }
+        }
         Then("grouped pages cover every matched brand while map and totals cover every unique branch") {
             val slugs = CafeNearbyService.BRANDS.toList()
             val recipes = slugs.mapIndexed { index, slug -> row.copy(brandSlug = slug, brandName = slug, drinkKey = "recipe-$slug", sugarG = BigDecimal(index)) }
@@ -169,11 +186,12 @@ class CafeNearbyServiceTest : BehaviorSpec({
             filtered.brandCounts.associate { it.brandSlug to it.count } shouldBe mapOf("starbucks" to 1, "mega" to 2)
             service.search(CafeNearbyRequest(location, group = "라떼", storeBrands = listOf("ediya"))).items shouldBe emptyList()
         }
-        Then("HOT-only comparison representative remains valid for an ICE nearby preference") {
+        Then("explicit temperature excludes an incompatible selected recipe while unfiltered selection remains valid") {
             val hot = row.copy(temperature = "HOT", drinkKey = "hot-only")
             every { drinks.variants("라떼") } returns listOf(hot, hot.copy(drinkKey = "decaf-ice", temperature = "ICE", caffeineStatus = CaffeineStatus.DECAF))
             every { drinks.find("hot-only") } returns hot
-            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", temperature = "ICE", selectedDrinkKeys = listOf("hot-only")))
+            shouldThrow<CafeNearbyInvalid> { service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", temperature = "ICE", selectedDrinkKeys = listOf("hot-only"))) }
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼", selectedDrinkKeys = listOf("hot-only")))
             result.items.single().selectedDrink!!.drinkKey shouldBe "hot-only"
         }
         Then("empty group, invalid coordinates, radius and paging fail generically before repository candidate queries") {

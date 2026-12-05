@@ -7,7 +7,7 @@ describe('cafe comparison URL state', () => {
     expect(readCafeFilters(writeCafeFilters(filters))).toEqual(filters);
   });
   it('bounds malformed page, size and numeric filters', () => {
-    expect(readCafeFilters(new URLSearchParams('page=-1&size=999&maxSugar=NaN&sort=bad'))).toMatchObject({ page: 0, size: 200, maxSugar: undefined, sort: 'sugar' });
+    expect(readCafeFilters(new URLSearchParams('page=-1&size=999&maxSugar=NaN&sort=bad'))).toMatchObject({ page: 0, size: 200, maxSugar: undefined, sort: undefined });
   });
 });
 
@@ -75,4 +75,10 @@ it('preserves the literal alias and opt-in related match through history URLs', 
   expect(filters).toMatchObject({ q: '녹차', match: 'related', includeRelated: true });
   expect(readCafeFilters(writeCafeFilters(filters))).toEqual(filters);
   expect(readCafeFilters(new URLSearchParams('match=garbage')).match).toBe('all');
+});
+
+it('retains lexicographic priorities in URL order and drops invalid or duplicate metrics', () => {
+  const filters = readCafeFilters(new URLSearchParams('priorities=kcal:desc&priorities=sugar:asc&priorities=sugar:desc&priorities=distance:asc'));
+  expect(filters.priorities).toEqual(['kcal:desc', 'sugar:desc', 'distance:asc']);
+  expect(readCafeFilters(writeCafeFilters(filters)).priorities).toEqual(filters.priorities);
 });

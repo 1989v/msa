@@ -426,3 +426,27 @@
 .kh-tabbar--cafe .kh-tabbar-item.is-active { color: var(--cafe-cta); }
 .kh-tabbar--cafe .kh-tabbar-item::before { background: var(--cafe-cta); }
 .kh-tabbar--cafe .kh-tabbar-item:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: -3px; }
+
+.cafe-comparison-summary { margin-block: 16px; padding: 14px; border: 1px solid var(--cafe-line); border-radius: 14px; background: var(--cafe-surface); }
+.cafe-comparison-summary h3 { margin: 0 0 8px; font-size: 16px; }
+.cafe-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cafe-summary-metric { padding: 10px 6px; border-radius: 10px; min-width: 0; overflow-wrap: anywhere; }
+.cafe-summary-metric h4 { font-size: 12px; margin: 0 0 6px; }
+.cafe-summary-metric strong { display: block; font-size: 19px; }
+.cafe-summary-metric strong small { display: inline; font-size: 11px; }
+.cafe-summary-metric p { font-size: 12px; margin: 8px 0; line-height: 1.5; }
+.cafe-summary-metric > small, .cafe-summary-max > small { display: block; font-size: 11px; margin-top: 6px; }
+.cafe-summary-max { margin-top: 12px; border-top: 1px solid currentColor; padding-top: 10px; }
+.cafe-summary-toggle { min-height: 44px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.cafe-summary-toggle input { width: 18px; height: 18px; accent-color: var(--cafe-cta); }
+.cafe-page .cafe-summary-metric.cafe-metric-cell--sugar { background: var(--cafe-sugar-bg); color: var(--cafe-sugar-text); }
+.cafe-page .cafe-summary-metric.cafe-metric-cell--caffeine { background: var(--cafe-caffeine-bg); color: var(--cafe-caffeine-text); }
+.cafe-page .cafe-summary-metric.cafe-metric-cell--kcal { background: var(--cafe-kcal-bg); color: var(--cafe-kcal-text); }
+.cafe-tradeoff { margin-block: 12px; font-size: 13px; line-height: 1.6; }
+.cafe-tradeoff summary, .cafe-priority-controls summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.cafe-priority-controls label { display: flex; gap: 8px; align-items: center; }
+
+.cafe-compact-min { display: inline-block; border-radius: 4px; padding: 2px 5px; }
+.cafe-metric-cell--sugar .cafe-compact-min { background: var(--cafe-sugar-bg); color: var(--cafe-sugar-text); }
+.cafe-metric-cell--caffeine .cafe-compact-min { background: var(--cafe-caffeine-bg); color: var(--cafe-caffeine-text); }
+.cafe-metric-cell--kcal .cafe-compact-min { background: var(--cafe-kcal-bg); color: var(--cafe-kcal-text); }

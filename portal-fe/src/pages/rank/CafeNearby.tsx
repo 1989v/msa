@@ -30,7 +30,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
   const [province, setProvince] = useState('');
   const [radiusKm, setRadius] = useState(0.5);
   const [chosenSort, setSort] = useState('distance');
-  const sort = quickRanking ? quickRanking === 'sugarPer100ml' ? 'sugar' : quickRanking : chosenSort;
+  const sort = quickRanking ? quickRanking.replace(/Per100ml$/, '') : chosenSort;
   const [chosenDirection, setDirection] = useState<'asc' | 'desc'>('asc');
   const direction = embedded ? filters.direction ?? 'asc' : chosenDirection;
   const [page, setPage] = useState(0);
@@ -95,7 +95,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     void Promise.resolve().then(() => { if (!abort.signal.aborted) { setPending(true); setError(false); setResult(null); } });
     void searchCafeNearby({ location: position, radiusKm, group: Array.isArray(filters.group) ? undefined : filters.group, groups: Array.isArray(filters.group) ? filters.group : undefined, q: filters.q, drinkName: activeDrinkName,
       brands: filters.brand ?? [], temperature: filters.temperature, caffeineStatus: filters.caffeineStatus ?? [], caffeine: filters.caffeine,
-      match: filters.match, includeRelated: filters.includeRelated, maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel, basis: filters.basis ?? 'serving', sort, direction, storeBrands: embedded ? [] : storeBrands,
+      match: filters.match, includeRelated: filters.includeRelated, maxSugar: filters.maxSugar, maxCaffeine: filters.maxCaffeine, maxKcal: filters.maxKcal, sizeLabel: filters.sizeLabel, basis: filters.basis ?? 'serving', sort, direction, priorities: filters.priorities ?? [], storeBrands: embedded ? [] : storeBrands,
       selectedDrinkKeys: Object.values(requestSelection), page, size: 20, groupByBrand: true,
     }, abort.signal).then(data => { if (!abort.signal.aborted) { setResult(data); setCompletedRequest(requestIdentity); } }).catch(() => { if (!abort.signal.aborted) { setError(true); setCompletedRequest(requestIdentity); } }).finally(() => { if (!abort.signal.aborted) setPending(false); });
     return () => abort.abort();
@@ -149,10 +149,10 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
       {pending && <p role="status">주변 매장 검색 중…</p>}{currentResult && error && <p role="alert">주변 정보를 조회하지 못했습니다. <button onClick={close}>선택 메뉴 전국 비교</button> <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button></p>}
       {result && <>
       {result.coverage.status !== 'SUPPORTED' && <p role="status">{({ STALE: '45일 넘게 지난 자료입니다.', LIMITED: '후보 상한에 도달해 일부 결과만 표시합니다.', UNSUPPORTED: '지원하지 않는 지역입니다.' } as Record<string,string>)[result.coverage.status]}</p>}
-      {(result.nearbyStoresWithoutNutrition ?? 0) > 0 && <p role="status">매장은 있으나 비교할 영양 자료가 없습니다 ({result.nearbyStoresWithoutNutrition}개). 음료명·유형 조건을 바꾸거나 전국 음료 비교를 이용해 주세요.</p>}
+      {(result.nearbyStoresWithoutNutrition ?? 0) > 0 && <p role="status">{groups.length ? `이외 주변 매장 ${result.nearbyStoresWithoutNutrition}곳은 현재 조건의 비교 자료가 없습니다.` : `매장은 있으나 비교할 영양 자료가 없습니다 (${result.nearbyStoresWithoutNutrition}개). 음료명·유형 조건을 바꾸거나 전국 음료 비교를 이용해 주세요.`}</p>}
       {!groups.length && !result.nearbyStoresWithoutNutrition && <p>현재 조건에 맞는 매장이 없습니다. 반경이나 음료 조건을 바꿔 보세요. <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button><button onClick={close}>선택 메뉴 전국 비교</button></p>}
       <p className="cafe-note">현재 {groups.length}브랜드 / 전체 {result.matchedBrands}브랜드 · 영양정보는 브랜드당 한 번 표시합니다.</p>
-      <CafeCompactRows onOpen={onOpenDrink} rows={groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} entries={groups.map(group => ({ brandSlug: group.brandSlug, brandName: group.brandName, drink: group.selectedDrink }))} minimumRows={result.comparisonDrinks ?? groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} basis={result.basis} renderDetails={entry => {
+      <CafeCompactRows scope={`${result.comparisonDrinks ? "브랜드당 선택 메뉴 1개 · 전체 페이지" : "현재 페이지에서 불러온 레시피만 비교"} · 반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`}${result.coverage.status === "LIMITED" ? " · 수집 후보 상한 내" : ""}`} total={new Set((result.comparisonDrinks ?? groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])).map(drink => drink.drinkKey)).size} onOpen={onOpenDrink} rows={groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} entries={groups.map(group => ({ brandSlug: group.brandSlug, brandName: group.brandName, drink: group.selectedDrink }))} minimumRows={result.comparisonDrinks ?? groups.flatMap(group => group.selectedDrink ? [group.selectedDrink] : [])} basis={result.basis} renderDetails={entry => {
         const group = groups.find(group => group.brandSlug === entry.brandSlug)!;
         const picker = <div className="cafe-variant-picker" role="group" aria-label={group.selectedDrink ? '비교 음료' : '음료 선택 필요'}>{group.variants.map(drink => <button type="button" key={drink.drinkKey} aria-pressed={group.selectedDrink?.drinkKey === drink.drinkKey} onClick={() => { onSelectionChange?.(group.brandSlug, drink.drinkKey); if (quickRanking) setQuickSelections(value => ({ ...value, [quickSelectionKey]: { ...value[quickSelectionKey], [group.brandSlug]: drink.drinkKey } })); else setSelected(value => ({ ...value, [group.brandSlug]: drink.drinkKey })); setPage(0); }}>{drink.menuName} · {drink.temperature ?? '온도 미표시'} · {drink.sizeLabel ?? '사이즈 미표시'}</button>)}</div>;
         return <>

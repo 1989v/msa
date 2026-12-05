@@ -24,9 +24,7 @@ export const formatCafeNumber = (value: number): string => value > 0 && value < 
 export function cafeMetric(drink: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): { amount: string; unit?: string; status?: string } {
   if (metric === 'caffeine' && drink.caffeineStatus === 'UNDISCLOSED') return { amount: '미공개' };
   if (basis === '100ml' && !verifiedCafeVolume(drink)) return { amount: '산출 불가', status: metric === 'caffeine' && drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined };
-  const value = basis === '100ml'
-    ? { sugar: drink.sugarPer100ml, caffeine: drink.caffeinePer100ml, kcal: drink.kcalPer100ml }[metric]
-    : { sugar: drink.sugarG, caffeine: drink.caffeineMg, kcal: drink.kcal }[metric];
+  const value = cafeMetricValue(drink, metric, basis);
   return {
     amount: value == null || !Number.isFinite(value) ? (metric === 'caffeine' ? '미확정' : '미공개') : formatCafeNumber(value),
     unit: value == null || !Number.isFinite(value) ? undefined : metricUnits[metric],

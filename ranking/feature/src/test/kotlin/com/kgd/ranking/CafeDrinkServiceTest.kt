@@ -101,6 +101,13 @@ class CafeDrinkServiceTest : BehaviorSpec({
         every { port.search(any()) } answers { val q = firstArg<CafeDrinkQuery>(); CafeDrinkPage(rows.drop(q.page * q.size).take(q.size), rows.size.toLong(), q.page, q.size) }
         every { port.variants("라떼") } returns rows
         val service = CafeDrinkService(port)
+        Then("explicit HOT is a strict grouped scope with no ICE or unknown fallback") {
+            val result = service.grouped(CafeDrinkQuery(temperature = "HOT"))
+            result.brandGroups!!.flatMap { it.menus }.flatMap { it.variants }.map { it.temperature }.toSet() shouldBe setOf("HOT")
+            result.content.map { it.drinkKey }.toSet() shouldBe setOf("hot-small", "b-hot")
+            service.compare("라떼", CafeDrinkQuery(temperature = "HOT")).flatMap { it.variants }.map { it.temperature }.toSet() shouldBe setOf("HOT")
+            verify { port.search(match { it.temperature == "HOT" }) }
+        }
         Then("brand paging keeps all variants together and compare shares ICE/smallest/ordinary defaults with fallback") {
             val first = service.grouped(CafeDrinkQuery(size = 1))
             first.totalElements shouldBe 2

@@ -1,12 +1,80 @@
-import type { CafeDrink } from '../../api/rankingApi';
+import type { CafeDrink, CafeDrinkPage, CafeFilters } from '../../api/rankingApi';
 import { cafeMetricValue, type CafeMetric } from './cafeView';
 
 export const cafeResultPositions = new Map<string, { scroll: number; focus: string }>();
-
-/** Tied minima use original numeric values over the entire comparison, not a page slice. */
+export const comparisonMetrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
+export type CafePriority = { metric: CafeMetric; direction: 'asc' | 'desc' };
+export function cafePriorities(filters: CafeFilters): CafePriority[] {
+  return (filters.priorities?.length ? filters.priorities : [`${filters.sort === 'sugarPer100ml' ? 'sugar' : filters.sort ?? 'sugar'}:${filters.direction ?? 'asc'}`]).filter(value => !value.startsWith('distance:')).map(value => {
+    const [metric, direction] = value.split(':'); return { metric: metric as CafeMetric, direction: direction === 'desc' ? 'desc' : 'asc' };
+  });
+}
+// Decimal cross-products avoid floating division making mathematically equal ratios unequal.
+function decimal(value: number): [bigint, bigint] {
+  const [mantissa, exponent = '0'] = value.toString().toLowerCase().split('e');
+  const digits = mantissa.replace('.', '');
+  const scale = (mantissa.split('.')[1]?.length ?? 0) - Number(exponent);
+  return scale >= 0 ? [BigInt(digits), 10n ** BigInt(scale)] : [BigInt(digits) * 10n ** BigInt(-scale), 1n];
+}
+export function compareCafeMetric(a: CafeDrink, b: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): number {
+  const left = cafeMetricValue(a, metric, basis), right = cafeMetricValue(b, metric, basis);
+  if (left === null || right === null) return left === null ? right === null ? 0 : 1 : -1;
+  const raw = (row: CafeDrink) => ({ sugar: row.sugarG, caffeine: row.caffeineMg, kcal: row.kcal })[metric]!;
+  const [an, ad] = decimal(raw(a)), [bn, bd] = decimal(raw(b));
+  const [av, avd] = decimal(basis === '100ml' ? a.cupVolumeMl! : 1), [bv, bvd] = decimal(basis === '100ml' ? b.cupVolumeMl! : 1);
+  const l = an * avd * bd * bv, r = bn * bvd * ad * av;
+  return l < r ? -1 : l > r ? 1 : 0;
+}
+export function compareCafeRows(a: CafeDrink, b: CafeDrink, basis: 'serving' | '100ml', priorities: CafePriority[]): number {
+  for (const { metric, direction } of priorities) {
+    const l = cafeMetricValue(a, metric, basis), r = cafeMetricValue(b, metric, basis);
+    const order = l === null ? r === null ? 0 : 1 : r === null ? -1 : compareCafeMetric(a, b, metric, basis) * (direction === 'desc' ? -1 : 1);
+    if (order) return order;
+  }
+  return a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey);
+}
+/** Raw numeric extrema and all ties, once over the deduplicated selected recipe scope. */
+export function cafeComparison(rows: CafeDrink[], basis: 'serving' | '100ml') {
+  const unique = [...new Map(rows.map(row => [row.drinkKey, row])).values()];
+  const metrics = Object.fromEntries(comparisonMetrics.map(metric => {
+    const known = unique.map(row => ({ row, value: cafeMetricValue(row, metric, basis) })).filter((item): item is { row: CafeDrink; value: number } => item.value !== null);
+    known.sort((a,b) => compareCafeMetric(a.row,b.row,metric,basis));
+    const min = known[0]?.value ?? null, max = known.at(-1)?.value ?? null;
+    return [metric, { known: known.length, min, max, minima: known.filter(item => compareCafeMetric(item.row, known[0].row, metric, basis) === 0).map(item => item.row), maxima: known.filter(item => compareCafeMetric(item.row, known.at(-1)!.row, metric, basis) === 0).map(item => item.row) }];
+  })) as Record<CafeMetric, { known: number; min: number | null; max: number | null; minima: CafeDrink[]; maxima: CafeDrink[] }>;
+  return { rows: unique, metrics };
+}
 export function cafeMinimumRows(rows: CafeDrink[], metric: CafeMetric, basis: 'serving' | '100ml'): CafeDrink[] {
-  const values = rows.map(row => cafeMetricValue(row, metric, basis)).filter((value): value is number => value != null);
-  if (!values.length) return [];
-  const min = Math.min(...values);
-  return rows.filter(row => cafeMetricValue(row, metric, basis) === min).sort((a, b) => a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey));
+  return cafeComparison(rows, basis).metrics[metric].minima.sort((a,b) => a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey));
+}
+/** Non-dominated fronts: lower is preferred for every selected nutrient, without weights. */
+export function cafeTradeoffGroups(rows: CafeDrink[], basis: 'serving' | '100ml', metrics: CafeMetric[]) {
+  const unique = cafeComparison(rows, basis).rows;
+  const complete = unique.filter(row => metrics.every(metric => cafeMetricValue(row, metric, basis) !== null));
+  const groups: CafeDrink[][] = [];
+  let remaining = complete;
+  while (remaining.length) {
+    const front = remaining.filter(row => !remaining.some(other => {
+      const orders = metrics.map(metric => compareCafeMetric(other, row, metric, basis));
+      return orders.every(order => order <= 0) && orders.some(order => order < 0);
+    }));
+    groups.push(front); const keys = new Set(front.map(row => row.drinkKey)); remaining = remaining.filter(row => !keys.has(row.drinkKey));
+  }
+  return { groups, incomplete: unique.filter(row => !complete.includes(row)) };
+}
+
+/** Grouped APIs count brands. Older ungrouped responses remain explicitly partial. */
+export async function loadCafeCatalogue(filters: CafeFilters, load: (filters: CafeFilters) => Promise<CafeDrinkPage>): Promise<CafeDrinkPage> {
+  const first = await load(filters);
+  if (!first.brandGroups || first.totalElements <= first.brandGroups.length) return first;
+  const groups = [...first.brandGroups];
+  const content = [...first.content];
+  const pageSize = filters.size ?? 200;
+  for (let page = 1; page * pageSize < first.totalElements; page++) {
+    const next = await load({ ...filters, page });
+    if (!next.brandGroups) break;
+    groups.push(...next.brandGroups);
+    content.push(...next.content);
+  }
+  return { ...first, brandGroups: groups, content };
 }

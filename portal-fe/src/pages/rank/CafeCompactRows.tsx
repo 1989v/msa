@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { CafeDrink } from '../../api/rankingApi';
 import { CafeSources } from './CafeSources';
 import { useCafeFavorites } from './cafeFavorites';
 import { CafeBrandBadge } from './CafeArt';
-import { cafeMinimumRows, cafeResultPositions } from './cafeComparison';
+import { cafeComparison, comparisonMetrics, cafeTradeoffGroups, cafeResultPositions } from './cafeComparison';
+import CafeComparisonSummary from './CafeComparisonSummary';
 import { cafeMetric, volumeLabel, metricNames, type CafeMetric } from './cafeView';
 
 const metrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
@@ -12,20 +13,29 @@ export interface CafeCompactEntry { brandSlug: string; brandName: string; drink:
 const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink), drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ');
 
 /** The named comparison and nearby comparison share this exact table presentation. */
-export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, renderDetails, onOpen }: { rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
+export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '브랜드당 선택 메뉴 1개 · 전체 페이지', total, renderDetails, onOpen }: { rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
   const location = useLocation();
+  const [showMax, setMax] = useState(() => { try { return sessionStorage.getItem('cafe:show-max') === 'true'; } catch { return false; } });
+  const setShowMax = (value: boolean) => { setMax(value); try { sessionStorage.setItem('cafe:show-max', String(value)); } catch { /* Optional display preference; no coordinates. */ } };
+  const [tradeoff, setTradeoff] = useState(false);
+  const comparison = useMemo(() => cafeComparison(minimumRows, basis), [minimumRows, basis]);
+  const extrema = useMemo(() => Object.fromEntries(comparisonMetrics.map(metric => [metric, { min: new Set(comparison.metrics[metric].minima.map(row => row.drinkKey)), max: new Set(comparison.metrics[metric].maxima.map(row => row.drinkKey)) }])), [comparison]);
+  const fronts = useMemo(() => tradeoff ? cafeTradeoffGroups(comparison.rows, basis, metrics) : null, [tradeoff, comparison, basis]);
   const favorites = useCafeFavorites();
   const [sources, setSources] = useState<Record<string,boolean>>({});
   const returnTo = identity ?? location.pathname + location.search;
   const brands = entries ?? rows.map(drink => ({ brandSlug: drink.brandSlug, brandName: drink.brandName, drink }));
-  return <div className="cafe-compact-table" role="table" aria-label={`카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
+  return <>
+    <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} />
+    <details className="cafe-tradeoff" onToggle={event => setTradeoff(event.currentTarget.open)}><summary>세 영양소 함께 비교</summary><p className="cafe-note">세 수치가 모두 확인된 레시피에서 모두 낮거나 같고 하나 이상 더 낮은 다른 레시피가 없는 공동 후보를 묶습니다. 그룹 안에서는 우열을 정하지 않으며 수치가 같은 레시피도 함께 표시합니다. 점수와 종합 우승은 없습니다.</p>{fronts?.groups.map((group,index)=><p key={index}><strong>공동 후보 그룹 {index+1}</strong> · {group.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>)}{!!fronts?.incomplete.length && <p>자료 부족 · 그룹 제외: {fronts.incomplete.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>}{fronts && !fronts.groups.length && <p>세 수치가 모두 확인된 레시피가 없습니다.</p>}</details>
+    <div className="cafe-compact-table" role="table" aria-label={`카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
     {brands.map(entry => { const drink = entry.drink; const details = renderDetails?.(entry); return <div role="rowgroup" className="cafe-compact-brand" key={entry.brandSlug}>
       <div role="row" className="cafe-compact-row">
         <span role="rowheader" className="cafe-compact-identity">{drink ? <Link className="cafe-compact-name" id={`drink-${drink.drinkKey}`} to={`/cafe/drinks/${drink.drinkKey}?basis=${basis}`} state={{ returnTo }} onClick={() => { onOpen?.(); cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `drink-${drink.drinkKey}` }); }}><CafeBrandBadge slug={drink?.brandSlug ?? entry.brandSlug} name={entry.brandName} /><span><strong>{entry.brandName}</strong><span>{drink.menuName}</span><small>{variantLabel(drink)}</small>{drink.matchType && <small>{drink.matchType==='EXACT'?'정확히 일치':drink.matchType==='SIMILAR'?'유사':'연관'}</small>}</span></Link> : <span className="cafe-compact-name"><CafeBrandBadge slug={entry.brandSlug} name={entry.brandName} /><span><strong>{entry.brandName}</strong><span>음료 선택 필요</span></span></span>}</span>
-        {metrics.map(metric => { const value = drink ? cafeMetric(drink, metric, basis) : null; return <span role="cell" key={metric} className={`cafe-compact-metric cafe-metric-cell--${metric}`}><span className="cafe-metric-label">{metricNames[metric]}</span><span className="cafe-metric" aria-label={`${metricNames[metric]} ${value?.amount ?? '선택 필요'}${value?.unit ?? ''}${basis === '100ml' ? ' / 100ml' : ''} ${value?.status ?? ''}`}><b>{value?.amount ?? '선택 필요'}</b>{value?.unit && <small>{value.unit}</small>}{value?.status && <small className="cafe-caffeine-state">{value.status}</small>}</span>{drink && cafeMinimumRows(minimumRows, metric, basis).some(row => row.drinkKey === drink.drinkKey) && <span className="cafe-compact-min" role="img" aria-label={`${metricNames[metric]} 최저`}>최저</span>}</span>; })}
+        {metrics.map(metric => { const value = drink ? cafeMetric(drink, metric, basis) : null; return <span role="cell" key={metric} className={`cafe-compact-metric cafe-metric-cell--${metric}`}><span className="cafe-metric-label">{metricNames[metric]}</span><span className="cafe-metric" aria-label={`${metricNames[metric]} ${value?.amount ?? '선택 필요'}${value?.unit ?? ''}${basis === '100ml' ? ' / 100ml' : ''} ${value?.status ?? ''}`}><b>{value?.amount ?? '선택 필요'}</b>{value?.unit && <small>{value.unit}</small>}{value?.status && <small className="cafe-caffeine-state">{value.status}</small>}</span>{drink && extrema[metric].min.has(drink.drinkKey) && <span className="cafe-compact-min" role="img" aria-label={`${metricNames[metric]} 최저`}>최저</span>}{drink && showMax && extrema[metric].max.has(drink.drinkKey) && <span className="cafe-compact-min" role="img" aria-label={`${metricNames[metric]} 최고`}>최고</span>}</span>; })}
       </div>
       {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><button type="button" aria-pressed={favorites.saved.includes(drink.drinkKey)} aria-label={`${entry.brandName} ${drink.menuName} 찜${favorites.saved.includes(drink.drinkKey)?' 해제':''}`} onClick={()=>favorites.toggle(drink.drinkKey)}>{favorites.saved.includes(drink.drinkKey)?'★ 찜한 음료':'☆ 찜'}</button><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <CafeSources drink={drink} />}</details></div></div>}
       {details && <div role="row" className="cafe-compact-secondary"><div role="cell" aria-colspan={4}>{details}</div></div>}
     </div>; })}
-  </div>;
+  </div></>;
 }

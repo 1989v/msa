@@ -8,11 +8,14 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
   };
   const sort = params.get('sort');
   const category = cafeCategory(params.get('category'));
+  const priorities = [...new Map(params.getAll('priorities').filter(value => /^((sugar|caffeine|kcal):(asc|desc)|distance:asc)$/.test(value)).map(value => [value.split(':')[0], value])).values()].slice(0,4);
+  const [firstMetric, firstDirection] = priorities[0]?.split(':') ?? [];
   return {
-    nearbySort: params.get('nearbySort') === 'distance' ? 'distance' : undefined,
+    priorities,
+    nearbySort: firstMetric === 'distance' || !firstMetric && params.get('nearbySort') === 'distance' ? 'distance' : undefined,
     match: ['exact', 'similar', 'related'].includes(params.get('match') ?? '') ? params.get('match') as CafeFilters['match'] : 'all',
     includeRelated: params.get('includeRelated') === 'true',
-    direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
+    direction: (firstDirection ?? params.get('direction')) === 'desc' ? 'desc' : 'asc',
     drinkName: params.get('drinkName')?.slice(0,120) || undefined,
     q: params.get('q')?.slice(0, 120) || undefined,
     brand: params.getAll('brand').filter(value => /^[a-z0-9-]+$/.test(value)),
@@ -23,7 +26,7 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
     caffeine: ['none', 'zero', 'decaf', 'positive'].includes(params.get('caffeine') ?? '') ? params.get('caffeine') as CafeFilters['caffeine'] : undefined,
     caffeineStatus: params.getAll('caffeineStatus').filter((value): value is CaffeineStatus => ['ZERO', 'DECAF', 'DISCLOSED', 'UNDISCLOSED'].includes(value)),
     basis: params.get('basis') === '100ml' || sort === 'sugarPer100ml' ? '100ml' : 'serving',
-    sort: ['sugar', 'caffeine', 'kcal', 'sugarPer100ml'].includes(sort ?? '') ? sort as CafeFilters['sort'] : 'sugar',
+    sort: firstMetric && firstMetric !== 'distance' ? firstMetric as CafeFilters['sort'] : ['sugar', 'caffeine', 'kcal', 'sugarPer100ml'].includes(sort ?? '') ? sort as CafeFilters['sort'] : undefined,
     ...(category ? { category: category.slug, group: undefined, ...category.filters } : {}),
     page: Math.floor(number('page', 10000) ?? 0), size: Math.max(1, Math.floor(number('size', 200) ?? 20)),
   };

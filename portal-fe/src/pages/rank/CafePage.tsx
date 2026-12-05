@@ -16,7 +16,8 @@ import CafeSaved from './CafeSaved';
 import CafeQuickCompare from './CafeQuickCompare';
 import CafeNearbyToggle from './CafeNearbyToggle';
 import CompactRows from './CafeCompactRows';
-import { cafeMinimumRows, cafeResultPositions as positions } from './cafeComparison';
+import CafeSortControls from './CafeSortControls';
+import { compareCafeRows, cafePriorities, cafeResultPositions as positions } from './cafeComparison';
 export { cafeMinimumRows } from './cafeComparison';
 import { CafeSources } from './CafeSources';
 import { CafeCup, CafeIcon } from './CafeArt';
@@ -80,7 +81,7 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   // Compare returns all same-name variants; detail choices never depend on one paginated search.
   const detailVariants = useQuery({ queryKey: ['cafe', 'variants', detail.data?.drinkName], queryFn: () => fetchCafeComparison(detail.data!.drinkName!, {}), enabled: !!drinkKey && !!detail.data?.drinkName, retry: false });
   const basis = filters.basis ?? 'serving';
-  const rows = (comparison.data ?? []).map(brand => brand.variants.find(variant => variant.drinkKey === selected[brand.brandSlug]) ?? brand.representative);
+  const rows = (comparison.data ?? []).map(brand => brand.variants.find(variant => variant.drinkKey === selected[brand.brandSlug]) ?? brand.representative).sort((a,b) => compareCafeRows(a,b,basis,cafePriorities(filters)));
   const comparisonTitle = rows[0]?.drinkName || rows[0]?.menuName || drinkName || '';
   const update = (patch: Partial<CafeFilters>) => setParams(writeCafeFilters({ ...filters, ...patch, page: 0 }));
   const openSearch = () => navigate('/cafe');
@@ -103,7 +104,7 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
     return {};
   }, [drinkKey, detail.data, drinkName, comparison.data, selected]);
   const nearbySource = drinkKey ? detail : comparison;
-  const nearbyResults = canNearby ? <>{nearbySource.isPending && <p role="status">비교 자료를 불러오는 중…</p>}{nearbySource.isError && <p role="alert">비교 자료를 불러오지 못했습니다. <button onClick={() => void nearbySource.refetch()}>다시 시도</button></p>}<CafeNearby embedded selectionError={nearbySource.isError} onSelectionChange={(brandSlug, key) => { setSelected(previous => ({ ...previous, [brandSlug]: key })); }} filters={drinkKey ? { ...filters, basis: detailBasis } : filters} drinkName={drinkName ?? (drinkKey ? detail.data?.drinkName ?? detail.data?.menuName : undefined)} initialSelection={nearbySelection} quickRanking={filters.sort ?? 'sugar'} selectionReady={nearbySource.isSuccess} close={() => setNearbyOpen(false)} /></> : <p role="status">주변 매장 정보를 준비하고 있습니다. <button onClick={() => setNearbyOpen(false)}>전체 음료 비교</button></p>;
+  const nearbyResults = canNearby ? <>{nearbySource.isPending && <p role="status">비교 자료를 불러오는 중…</p>}{nearbySource.isError && <p role="alert">비교 자료를 불러오지 못했습니다. <button onClick={() => void nearbySource.refetch()}>다시 시도</button></p>}<CafeNearby embedded selectionError={nearbySource.isError} onSelectionChange={(brandSlug, key) => { setSelected(previous => ({ ...previous, [brandSlug]: key })); }} filters={drinkKey ? { ...filters, basis: detailBasis, brand: detail.data ? [detail.data.brandSlug] : filters.brand } : filters} drinkName={drinkName ?? (drinkKey ? detail.data?.drinkName ?? detail.data?.menuName : undefined)} initialSelection={nearbySelection} quickRanking={filters.sort ?? 'sugar'} selectionReady={nearbySource.isSuccess} close={() => setNearbyOpen(false)} /></> : <p role="status">주변 매장 정보를 준비하고 있습니다. <button onClick={() => setNearbyOpen(false)}>전체 음료 비교</button></p>;
   const toolbar = (title: string, back = '/cafe', sharing = false) => <header className="cafe-toolbar"><Link to={back} className="cafe-icon-button" aria-label="뒤로"><CafeIcon kind="back" /></Link><h1>{title}</h1>{sharing && <button className="cafe-icon-button" aria-label="공유" onClick={() => void share()}><CafeIcon kind="share" /></button>}</header>;
   if (searchPage || conditionResults) return <Navigate replace to={`/cafe${location.search}`} />;
   return <main ref={root} className={`cafe-page ${canonical ? 'cafe-landing' : ''} ${drinkName ? 'cafe-drink-page' : ''} ${conditionResults ? 'cafe-condition-results' : ''} ${searchPage ? 'cafe-search-page' : ''}`}>
@@ -117,13 +118,14 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
       <BrandChips counts={(filters.brand?.length ? comparisonFacets.data : comparison.data)?.map(brand => ({ brandSlug: brand.brandSlug, brandName: brand.brandName, count: 1 })) ?? []} selected={filters.brand ?? []} onChange={brand => update({ brand })} state={comparison.isPending ? '…' : comparison.isError ? '조회 실패' : undefined} />
       <div className="cafe-controls"><div className="cafe-radius" role="group" aria-label="비교 온도">{['ICE', 'HOT'].map(temperature => <button key={temperature} aria-pressed={(filters.temperature ?? 'ICE') === temperature} onClick={() => { setSelected({}); update({ temperature }); }}>{temperature}</button>)}</div><button className="cafe-decaf-toggle" aria-pressed={filters.caffeine === 'decaf'} onClick={() => { setSelected({}); update({ caffeine: filters.caffeine === 'decaf' ? undefined : 'decaf', caffeineStatus: [], category: undefined }); }}>디카페인</button></div>
       <Basis value={basis} onChange={value => update({ basis: value })} />
+      <div className="cafe-controls"><CafeSortControls filters={filters} nearby={false} onChange={update} /></div>
       {comparison.data && <div className="cafe-comparison-size"><span>사이즈 기준:</span><CafePopover label={Object.keys(selected).length ? '선택한 사이즈' : '기본 사이즈'}>{close => <><button onClick={() => { setSelected({}); close(); }}>기본 사이즈로 초기화</button>{comparison.data?.map(brand => <section key={brand.brandSlug} aria-label={`${brand.brandName} 사이즈`}><h3>{brand.brandName}</h3>{brand.variants.map(variant => <button key={variant.drinkKey} aria-pressed={(selected[brand.brandSlug] ?? brand.representative.drinkKey) === variant.drinkKey} onClick={() => { setSelected(previous => ({ ...previous, [brand.brandSlug]: variant.drinkKey })); close(); }}>{variantLabel(variant)}</button>)}</section>)}</>}</CafePopover></div>}
       {nearby}
       {nearbyOpen ? nearbyResults : <>
       {excludedComparisonBrands > 0 && <p className="cafe-note">디카페인 없는 카페 {excludedComparisonBrands}곳 제외</p>}
       {comparison.isPending ? <p role="status">음료 비교 자료 불러오는 중…</p> : comparison.isError ? <p role="alert">음료를 불러오지 못했습니다. <button onClick={() => void comparison.refetch()}>다시 시도</button></p> : !rows.length ? <p>조건에 맞는 음료가 없습니다.</p> : <>
         <CompactRows rows={rows} basis={basis} identity={identity} />
-        <section className="cafe-recommendation"><span aria-hidden="true">✓</span><div><h2>이런 분께 추천해요!</h2>{metrics.map(metric => { const best = cafeMinimumRows(rows, metric, basis); return best.length ? <p key={metric}>{metricNames[metric]}를 줄이고 싶다면 {best.map(row => row.brandName).join(', ')} {comparisonTitle}{best.length > 1 ? '가 공동으로 가장 낮아요.' : '가 가장 낮아요.'}</p> : <p key={metric}>{metricNames[metric]}는 공개 수치가 없어 추천할 수 없어요.</p>; })}</div></section>
+
         <p className="cafe-note">선택한 {basis === 'serving' ? '1회 제공량' : '100ml'} 기준 비교입니다. 브랜드별 제공량과 레시피가 다릅니다. 수치가 같은 브랜드를 모두 안내하며 미공개 값은 비교하지 않습니다.</p>
       </>}
       </>}

@@ -20,7 +20,7 @@ export default function CafeSaved() {
     {!saved.length ? <p>비교 카드의 ☆ 찜을 눌러 음료를 모아보세요.</p> : <>
       {results.some(result=>result.isPending) && <p role="status">찜한 음료를 불러오는 중…</p>}
       {results.map((result,index)=>result.isError && <div key={visible[index]} role="alert"><p>{visible[index]} 음료를 불러오지 못했습니다. 삭제되었거나 일시적으로 조회할 수 없습니다.</p><button aria-label={`${visible[index]} 다시 시도`} onClick={()=>void result.refetch()}>다시 시도</button><button aria-label={`${visible[index]} 찜 해제`} onClick={()=>toggle(visible[index])}>이 기기에서 찜 해제</button></div>)}
-      <CafeCompactRows rows={drinks} basis="serving" entries={drinks.map((drink:CafeDrink)=>({brandSlug:drink.drinkKey,brandName:drink.brandName,drink}))} />
+      <CafeCompactRows scope="찜한 음료 · 현재 페이지에서 불러온 레시피만 비교" total={drinks.length} rows={drinks} basis="serving" entries={drinks.map((drink:CafeDrink)=>({brandSlug:drink.drinkKey,brandName:drink.brandName,drink}))} />
       <nav className="cafe-pagination" aria-label="찜한 음료 페이지"><button disabled={page===0} onClick={()=>setPage(page-1)}>이전</button><span>{page+1} / {pages} 페이지</span><button disabled={page+1===pages} onClick={()=>setPage(page+1)}>다음</button></nav>
     </>}
   </section>;
