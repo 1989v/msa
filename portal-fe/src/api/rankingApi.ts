@@ -122,8 +122,8 @@ export const fetchCafeBrands = async (): Promise<CafeBrand[]> =>
 export const fetchCafeGroups = async (): Promise<CafeGroup[]> =>
   (await api.get<ApiResponse<CafeGroup[]>>('/api/v1/ranking/cafe/groups')).data.data;
 
-export const fetchCafeDrink = async (drinkKey: string): Promise<CafeDrink> =>
-  (await api.get<ApiResponse<CafeDrink>>(`/api/v1/ranking/cafe/drinks/${encodeURIComponent(drinkKey)}`)).data.data;
+export const fetchCafeDrink = async (drinkKey: string, signal?: AbortSignal): Promise<CafeDrink> =>
+  (await api.get<ApiResponse<CafeDrink>>(`/api/v1/ranking/cafe/drinks/${encodeURIComponent(drinkKey)}`, { signal })).data.data;
 
 export interface CafeSearchBrand { brandSlug: string; brandName: string; menus: CafeBrandVariants[] }
 export interface CafeBrandFacet { brandSlug: string; brandName: string; count: number }

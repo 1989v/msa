@@ -1,8 +1,8 @@
 /* Cafe is a local surface. Tokens do not change the shared portal navigation. */
 .cafe-page, .kh-tabbar--cafe {
-  --cafe-bg: #fbfaf7; --cafe-surface: #ffffff; --cafe-soft: #f4f3ef;
-  --cafe-text: #192326; --cafe-muted: #606569; --cafe-line: #e7e5df;
-  --cafe-cta: #123f46; --cafe-on-cta: #ffffff; --cafe-active: #d9eee3; --cafe-active-text: #174d3b;
+  --cafe-bg: #F7F8F6; --cafe-surface: #ffffff; --cafe-soft: #f4f3ef;
+  --cafe-text: #202A28; --cafe-muted: #606569; --cafe-line: #E8EBE8;
+  --cafe-cta: #244D46; --cafe-on-cta: #ffffff; --cafe-active: #d9eee3; --cafe-active-text: #174d3b;
   --cafe-sugar-bg: #fceced; --cafe-sugar-text: #a51c39;
   --cafe-caffeine-bg: #eaf4ec; --cafe-caffeine-text: #1e5934;
   --cafe-kcal-bg: #fcf2e2; --cafe-kcal-text: #864619;
