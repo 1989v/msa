@@ -330,3 +330,13 @@
 .cafe-brand-branches strong { overflow-wrap: anywhere; }
 .cafe-branch-source { font-size: 12px; color: var(--cafe-muted); }
 .cafe-branch-source a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+
+/* The primary search and scope choice stay together on narrow screens. */
+.cafe-search-scope { display: flex; align-items: center; gap: var(--ko-space-2); }
+.cafe-search-scope .cafe-search { flex: 1; min-width: 0; }
+.cafe-search-scope .cafe-nearby-toggle { flex: none; white-space: nowrap; }
+.cafe-search-scope input { min-width: 0; width: 100%; }
+
+.cafe-brand-branches h3 { margin-block: var(--ko-space-2); font-size: 14px; }
+.cafe-matching-menu { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); font-size: 14px; }
+.cafe-matching-menu select { max-width: 100%; min-height: 44px; color: var(--cafe-text); background: var(--cafe-soft); border: 1px solid var(--cafe-line); border-radius: 8px; padding-inline: var(--ko-space-2); }

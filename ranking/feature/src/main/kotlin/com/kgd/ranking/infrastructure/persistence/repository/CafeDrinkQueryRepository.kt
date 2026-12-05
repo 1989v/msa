@@ -3,6 +3,7 @@ package com.kgd.ranking.infrastructure.persistence.repository
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
 import com.kgd.ranking.domain.cafe.model.CafeDrinkKey
+import com.kgd.ranking.domain.cafe.model.CafeSearchNames
 import com.querydsl.core.types.dsl.Expressions
 import com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity
 import com.querydsl.core.BooleanBuilder
@@ -19,10 +20,15 @@ import java.time.LocalDate
 class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val queryFactory: JPAQueryFactory) {
     private val drink = PathBuilder(CafeEffectiveDrinkJpaEntity::class.java, "drink")
 
+    // SQL expression is shared by predicates and GROUP BY, before any autocomplete limit.
+    private val canonicalName = CafeSearchNames.aliases.fold(drink.getString("drinkName").lower() as com.querydsl.core.types.dsl.StringExpression) { name, (alias, canonical) ->
+        Expressions.stringTemplate("replace({0}, '$alias', '$canonical')", name)
+    }
+
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {
         val where = BooleanBuilder()
-        query.drinkName?.let { where.and(drink.getString("drinkName").eq(com.kgd.ranking.domain.cafe.model.DrinkNames.normalize(it))) }
-        query.q?.takeIf { it.isNotBlank() }?.let { where.and(drink.getString("menuName").containsIgnoreCase(it).or(drink.getString("displayName").containsIgnoreCase(it)).or(drink.getString("drinkName").containsIgnoreCase(com.kgd.ranking.domain.cafe.model.DrinkNames.normalize(it)))) }
+        query.drinkName?.let { where.and(canonicalName.eq(CafeSearchNames.canonical(it))) }
+        query.q?.takeIf { it.isNotBlank() }?.let { where.and(drink.getString("menuName").containsIgnoreCase(it).or(drink.getString("displayName").containsIgnoreCase(it)).or(canonicalName.contains(CafeSearchNames.canonical(it)))) }
         if (query.brands.isNotEmpty()) where.and(drink.getString("brandSlug").`in`(query.brands))
         if (query.selectedGroups.isNotEmpty()) where.and(drink.getString("drinkGroup").`in`(query.selectedGroups))
         query.temperature?.let { where.and(drink.getString("temperature").eq(it)) }
@@ -80,16 +86,16 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
     }
 
     fun names(q: String): List<CafeDrinkNameCount> {
-        val name = drink.getString("drinkName")
+        val name = canonicalName
         val brands = drink.getString("brandSlug").countDistinct()
         return queryFactory.select(name, brands, drink.count()).from(drink)
-            .where(name.containsIgnoreCase(com.kgd.ranking.domain.cafe.model.DrinkNames.normalize(q))).groupBy(name)
+            .where(name.contains(CafeSearchNames.canonical(q))).groupBy(name)
             .orderBy(brands.desc(), drink.count().desc(), name.asc()).limit(20).fetch()
             .map { CafeDrinkNameCount(it.get(name)!!, it.get(brands)!!.toInt(), it.get(drink.count())!!) }
     }
 
     fun variants(name: String): List<CafeDrinkResponse> = queryFactory.selectFrom(drink)
-        .where(drink.getString("drinkName").eq(com.kgd.ranking.domain.cafe.model.DrinkNames.normalize(name))).fetch().map { CafeDrinkResponse.of(it.toDomain()) }
+        .where(canonicalName.eq(CafeSearchNames.canonical(name))).fetch().map { CafeDrinkResponse.of(it.toDomain()) }
 
     fun groups(): List<CafeGroupCount> {
         val group = drink.getString("drinkGroup")

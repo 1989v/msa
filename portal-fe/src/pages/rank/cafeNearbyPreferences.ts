@@ -25,3 +25,8 @@ export function saveNearbyBrands(fingerprint: string, brands: string[]): void {
   memory = { fingerprint, brands };
   try { localStorage.setItem(nearbyBrandsKey, JSON.stringify(memory)); failedWrite = false; } catch { failedWrite = true; }
 }
+
+const scopeKey = 'cafe-nearby-opt-in-v1';
+/** Remember only the user's scope choice, never location or permission state. */
+export function readNearbyOptIn(): boolean { try { return localStorage.getItem(scopeKey) === 'true'; } catch { return false; } }
+export function saveNearbyOptIn(value: boolean): void { try { localStorage.setItem(scopeKey, String(value)); } catch { /* Optional preference. */ } }

@@ -125,7 +125,7 @@ class CafeNearbyServiceTest : BehaviorSpec({
             result.items.single().autoSelected shouldBe true
             result.items.single().latitude shouldBe store.latitude
             result.totalStores shouldBe 1
-            result.radiusKm shouldBe 1.0
+            result.radiusKm shouldBe 0.5
             result.items.single().menuAvailability shouldBe "UNVERIFIED"
         }
         Then("multiple source groups survive nearby search and exact-name eligibility") {

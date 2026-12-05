@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { fetchCafeComparison, fetchCafeDrinkNames } from '../../api/rankingApi';
-import type { CafeFilters } from '../../api/rankingApi';
+import { fetchCafeDrinks, fetchCafeDrinkNames } from '../../api/rankingApi';
+import type { CafeDrink, CafeFilters } from '../../api/rankingApi';
 import CafeNearby from './CafeNearby';
 import CafeCompactRows from './CafeCompactRows';
 import CafeNearbyToggle from './CafeNearbyToggle';
+import { readNearbyOptIn, saveNearbyOptIn } from './cafeNearbyPreferences';
+import { readCafeFilters, writeCafeFilters } from './cafeUrl';
 import { cafeMetricValue } from './cafeView';
+import CafePopover from './CafePopover';
+import CafeCategoryChips from './CafeCategoryChips';
+import { cafeResultPositions } from './cafeComparison';
 
 const rankingOptions = [
   { key: 'sugar', label: '당류 낮은 순', metric: 'sugar', basis: 'serving' },
@@ -13,70 +19,101 @@ const rankingOptions = [
   { key: 'kcal', label: '열량 낮은 순', metric: 'kcal', basis: 'serving' },
   { key: 'sugarPer100ml', label: '100ml당 당류', metric: 'sugar', basis: '100ml' },
 ] as const;
+// Private coordinates never enter URLs, persistent storage, or this detail-return state.
+let detailReturn: { context: string; choices: Record<string, string> } | undefined;
 
-type QuickSnapshot = { scope: 'all' | 'nearby'; menu: string; menuSearch: string; ranking: typeof rankingOptions[number]['key']; temperature: string; caffeine?: CafeFilters['caffeine']; brand: string[]; page: number; selectedDrinks: Record<string, Record<string, string>> };
-// A detail round trip restores only search choices; private coordinates are never cached here.
-let detailReturn: QuickSnapshot | undefined;
-
-/** The quick entry is local state: coordinates never enter shareable URLs. Legacy routes remain available. */
+/** One URL-backed catalogue search; nearby replaces only the result presentation. */
 export default function CafeQuickCompare({ nearbyEnabled, onNearbyOpen }: { nearbyEnabled: boolean; onNearbyOpen?: () => void }) {
-  const [restored] = useState(() => detailReturn);
-  useEffect(() => { if (detailReturn === restored) detailReturn = undefined; }, [restored]);
-  const [scope, setScope] = useState<'nearby' | 'all'>(restored?.scope ?? 'all');
-  const [menu, setMenu] = useState(restored?.menu ?? '');
-  const [selectedDrinks, setSelectedDrinks] = useState<Record<string, Record<string, string>>>(restored?.selectedDrinks ?? {});
-  const [menuSearch, setMenuSearch] = useState(restored?.menuSearch ?? '');
-  const [nameQuery, setNameQuery] = useState(restored?.menuSearch ?? '');
-  const [composing, setComposing] = useState(false);
-  useEffect(() => { if (composing) return; const timer = setTimeout(() => setNameQuery(menuSearch.trim()), 250); return () => clearTimeout(timer); }, [menuSearch, composing]);
-  const [ranking, setRanking] = useState<typeof rankingOptions[number]['key']>(restored?.ranking ?? 'sugar');
-  const [temperature, setTemperature] = useState(restored?.temperature ?? '');
-  const [caffeine, setCaffeine] = useState<CafeFilters['caffeine']>(restored?.caffeine);
-  const [brand, setBrand] = useState<string[]>(restored?.brand ?? []);
-  const [page, setPage] = useState(restored?.page ?? 0);
-  const option = rankingOptions.find(item => item.key === ranking)!;
-  const filters = useMemo<CafeFilters>(() => ({ q: menu, sort: option.metric, basis: option.basis, temperature: temperature || undefined, caffeine, brand, page, size: 20, grouped: true }), [menu, option, temperature, caffeine, brand, page]);
-  const names = useQuery({ queryKey: ['cafe', 'names', nameQuery], queryFn: () => fetchCafeDrinkNames(nameQuery), staleTime: 300000, enabled: !composing });
-  const comparisonFilters = useMemo<CafeFilters>(() => ({ temperature: temperature || undefined, caffeine }), [temperature, caffeine]);
-  const comparison = useQuery({ queryKey: ['cafe', 'quick-comparison', menu, comparisonFilters], queryFn: () => fetchCafeComparison(menu, comparisonFilters), enabled: !!menu, staleTime: 300000 });
-  // Exact-name representatives follow the existing comparison policy; all variants remain selectable nearby.
-  const selection = useMemo(() => Object.fromEntries((comparison.data ?? []).filter(item => !brand.length || brand.includes(item.brandSlug)).map(item => [item.brandSlug, (item.variants.find(drink => drink.drinkKey === selectedDrinks[menu]?.[item.brandSlug]) ?? item.representative).drinkKey])), [comparison.data, brand, selectedDrinks, menu]);
-  const nearbyFilters = useMemo(() => ({ ...filters, q: undefined }), [filters]);
-  const allRows = useMemo(() => (comparison.data ?? []).filter(item => !brand.length || brand.includes(item.brandSlug)).map(item => item.variants.find(drink => drink.drinkKey === selection[item.brandSlug]) ?? item.representative).sort((a, b) => {
-    const left = cafeMetricValue(a, option.metric, option.basis); const right = cafeMetricValue(b, option.metric, option.basis);
-    const order = left === null ? right === null ? 0 : 1 : right === null ? -1 : left - right;
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const identity = location.pathname + location.search;
+  const filters = useMemo(() => readCafeFilters(params), [params]);
+  const [scope, setScope] = useState(readNearbyOptIn);
+  const [requestedLocation, setRequestedLocation] = useState(false);
+  const [text, setText] = useState(filters.q ?? '');
+  const [nameQuery, setNameQuery] = useState(filters.q ?? '');
+  const composing = useRef(false);
+  const [ime, setIme] = useState(false);
+  const context = JSON.stringify({ ...filters, page: 0, sort: undefined, basis: undefined, direction: undefined });
+  const [choiceState, setChoices] = useState(() => detailReturn?.context === context ? detailReturn : { context, choices: {} as Record<string, string> });
+  const choices = useMemo(() => choiceState.context === context ? choiceState.choices : {}, [choiceState, context]);
+  const update = (patch: Partial<CafeFilters>, replace = false) => setParams(writeCafeFilters({ ...filters, ...patch, page: 0 }), { replace });
+  const latest = useRef({ filters, setParams }); latest.current = { filters, setParams };
+  // URL changes from chips/back navigation restore the input. Ordinary typing stays uninterrupted.
+  useEffect(() => { setText(filters.q ?? ''); }, [filters.q]);
+  useEffect(() => {
+    if (ime) return;
+    const timer = setTimeout(() => {
+      const q = text.trim(); setNameQuery(q);
+      if (q !== (latest.current.filters.q ?? '')) latest.current.setParams(writeCafeFilters({ ...latest.current.filters, q: q || undefined, page: 0 }), { replace: true });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [text, ime]);
+  const names = useQuery({ queryKey: ['cafe', 'names', nameQuery], queryFn: () => fetchCafeDrinkNames(nameQuery), staleTime: 300000, enabled: !ime });
+  const hasCriteria = !!(filters.q || filters.group || filters.brand?.length || filters.temperature || filters.caffeine || filters.caffeineStatus?.length || filters.maxSugar !== undefined || filters.maxCaffeine !== undefined || filters.maxKcal !== undefined || filters.sizeLabel);
+  // Complete brand groups are needed before applying local serving choices and global sorting/paging.
+  const catalogueFilters = useMemo(() => ({ ...filters, page: 0, size: 200, grouped: true }), [filters]);
+  const catalogue = useQuery({ queryKey: ['cafe', 'canonical-search', catalogueFilters], queryFn: () => fetchCafeDrinks(catalogueFilters), enabled: hasCriteria, staleTime: 300000 });
+  const candidates = useMemo(() => catalogue.data?.brandGroups?.map(brand => ({ brandSlug: brand.brandSlug, brandName: brand.brandName, variants: brand.menus.flatMap(menu => menu.variants), menus: brand.menus, representative: brand.menus[0]?.representative })).filter((brand): brand is typeof brand & { representative: CafeDrink } => !!brand.representative)
+    ?? catalogue.data?.content.map(drink => ({ brandSlug: drink.brandSlug, brandName: drink.brandName, variants: [drink], menus: [{ representative: drink, variants: [drink] }], representative: drink })) ?? [], [catalogue.data]);
+  const selection = useMemo(() => Object.fromEntries(candidates.map(brand => [brand.brandSlug, (brand.variants.find(drink => drink.drinkKey === choices[brand.brandSlug]) ?? brand.representative).drinkKey])), [candidates, choices]);
+  const sort = filters.sort === 'sugarPer100ml' ? 'sugar' : filters.sort ?? 'sugar';
+  const basis = filters.basis ?? 'serving';
+  const ranking = basis === '100ml' && sort === 'sugar' ? 'sugarPer100ml' : sort;
+  const allRows = useMemo(() => candidates.map(brand => brand.variants.find(drink => drink.drinkKey === selection[brand.brandSlug]) ?? brand.representative).sort((a, b) => {
+    const left = cafeMetricValue(a, sort, basis); const right = cafeMetricValue(b, sort, basis);
+    const order = left === null ? right === null ? 0 : 1 : right === null ? -1 : (left - right) * (filters.direction === 'desc' ? -1 : 1);
     return order || a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey);
-  }), [comparison.data, brand, selection, option]);
-  const pageRows = allRows.slice(page * 20, (page + 1) * 20);
-
-  const rememberDetailReturn = () => { detailReturn = { scope, menu, menuSearch, ranking, temperature, caffeine, brand, page, selectedDrinks }; };
-  const chooseScope = (value: 'nearby' | 'all') => { setScope(value); setPage(0); if (value === 'nearby') onNearbyOpen?.(); };
-  const change = (action: () => void) => { action(); setPage(0); };
-  return <section className="cafe-quick-compare" aria-label="빠른 음료 비교">
-    <CafeNearbyToggle checked={scope === 'nearby'} onChange={checked => chooseScope(checked ? 'nearby' : 'all')} />
-    <div className="cafe-quick-chips" role="group" aria-label="빠른 정렬">{rankingOptions.map(item => <button key={item.key} aria-pressed={ranking === item.key} onClick={() => change(() => setRanking(item.key))}>{item.label}</button>)}</div>
-    <>
-      <label className="cafe-quick-search">메뉴 찾기<input type="search" value={menuSearch} placeholder="다른 메뉴 이름" onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} onChange={event => setMenuSearch(event.target.value)} /></label>
-      <nav className="cafe-quick-chips" aria-label="비교할 메뉴">{[...new Set([...(menuSearch ? [] : ['아메리카노', '카페라떼', '바닐라라떼']), ...(names.data ?? []).map(name => name.drinkName)])].slice(0, menuSearch ? 20 : 5).map(name => <button key={name} aria-pressed={menu === name} onClick={() => change(() => setMenu(name))}>{name}</button>)}</nav>
-      {names.isError && <p role="alert">메뉴를 불러오지 못했습니다. <button onClick={() => void names.refetch()}>다시 시도</button></p>}
-      <details className="cafe-quick-filters"><summary>추가 조건 · 온도 · 카페인 · 브랜드</summary>
-        <div className="cafe-quick-chips" role="group" aria-label="빠른 온도">{['', 'ICE', 'HOT'].map(value => <button key={value} aria-pressed={temperature === value} onClick={() => change(() => setTemperature(value))}>{value || '전체 온도'}</button>)}</div>
-        <div className="cafe-quick-chips" role="group" aria-label="빠른 카페인 조건">{([{ value: undefined, label: '전체 카페인' }, { value: 'zero', label: '공식 0mg' }, { value: 'decaf', label: '디카페인' }] as const).map(item => <button key={item.label} aria-pressed={caffeine === item.value} onClick={() => change(() => setCaffeine(item.value))}>{item.label}</button>)}</div>
-        <p className="cafe-note">디카페인에는 카페인이 남을 수 있습니다.</p>
-        <div className="cafe-quick-chips" role="group" aria-label="빠른 브랜드 보기"><button aria-pressed={!brand.length} onClick={() => change(() => setBrand([]))}>전체 브랜드</button>{comparison.data?.map(item => <button key={item.brandSlug} aria-pressed={brand.includes(item.brandSlug)} onClick={() => change(() => setBrand(brand.includes(item.brandSlug) ? [] : [item.brandSlug]))}>{item.brandName}</button>)}</div>
-      </details>
-      {menu && <><h2>{menu} · {option.label}</h2><p className="cafe-note">{option.basis === '100ml' ? '100ml당 농도' : '공식 1회 제공량'} 기준 · 기본 레시피 · 매장 판매 미확인</p></>}
-      {scope === 'nearby' ? !nearbyEnabled ? <p role="status">주변 매장 정보를 준비하고 있습니다. <button onClick={() => chooseScope('all')}>{menu || '음료'} 전체에서 비교</button></p> : <>
-        {menu && comparison.isPending && <p role="status">비교 음료를 불러오는 중…</p>}
-        {comparison.isError && <p role="alert">비교 음료를 불러오지 못했습니다. <button onClick={() => void comparison.refetch()}>다시 시도</button><button onClick={() => chooseScope('all')}>선택 메뉴 전국 비교</button></p>}
-        <CafeNearby embedded onOpenDrink={rememberDetailReturn} onSelectionChange={(brandSlug, key) => setSelectedDrinks(previous => ({ ...previous, [menu]: { ...previous[menu], [brandSlug]: key } }))} filters={nearbyFilters} drinkName={menu || undefined} initialSelection={selection} quickRanking={ranking} selectionReady={!!menu && comparison.isSuccess} close={() => chooseScope('all')} />
-      </> : !menu ? <p role="status">비교할 메뉴를 선택해 주세요.</p> : <>
-        {comparison.isPending ? <p role="status">음료를 불러오는 중…</p> : comparison.isError ? <p role="alert">음료를 불러오지 못했습니다. <button onClick={() => void comparison.refetch()}>다시 시도</button></p> : !allRows.length ? <p role="status">조건에 맞는 음료가 없습니다. <button onClick={() => change(() => { setCaffeine(undefined); setTemperature(''); setBrand([]); })}>추가 조건 초기화</button><button onClick={() => void comparison.refetch()}>다시 시도</button></p> : <>
-          <p role="status">현재 {pageRows.length}브랜드 / 전체 {allRows.length}브랜드</p>
-          <CafeCompactRows onOpen={rememberDetailReturn} rows={pageRows} minimumRows={allRows} basis={option.basis} />
-          <nav className="cafe-pagination" aria-label="빠른 비교 페이지"><button disabled={!page} onClick={() => setPage(value => value - 1)}>이전</button><span>{page + 1} 페이지</span><button disabled={(page + 1) * 20 >= allRows.length} onClick={() => setPage(value => value + 1)}>다음</button></nav>
-        </>}
-      </>}
-    </>
+  }), [candidates, selection, sort, basis, filters.direction]);
+  const page = filters.page ?? 0;
+  const size = filters.size ?? 20;
+  const pageRows = allRows.slice(page * size, (page + 1) * size);
+  const nearbyFilters = useMemo(() => ({ ...filters, page: 0 }), [filters]);
+  useEffect(() => {
+    if (!catalogue.isSuccess || scope) return;
+    const saved = cafeResultPositions.get(identity); if (!saved) return;
+    const frame = requestAnimationFrame(() => { document.getElementById(saved.focus)?.focus({ preventScroll: true }); window.scrollTo(0, saved.scroll); });
+    return () => cancelAnimationFrame(frame);
+  }, [catalogue.isSuccess, scope, identity]);
+  const choose = (q: string) => { setText(q); setNameQuery(q); update({ q }); };
+  const chooseScope = (checked: boolean) => { setScope(checked); saveNearbyOptIn(checked); if (checked) { setRequestedLocation(true); onNearbyOpen?.(); } };
+  const remember = () => { detailReturn = { context, choices }; };
+  const chips = (names.data?.length ? names.data.map(name => name.drinkName) : !text ? ['아메리카노', '카페라떼', '바닐라라떼'] : []).slice(0, 3);
+  return <section className="cafe-quick-compare" aria-label="음료 검색">
+    <div className="cafe-search-scope">
+      <form role="search" className="cafe-search" onSubmit={event => { event.preventDefault(); if (!composing.current) choose(text.trim()); }}>
+        <label className="cafe-sr-only" htmlFor="cafe-canonical-search">메뉴 검색</label><input id="cafe-canonical-search" type="search" value={text} placeholder="음료 검색 · 말차, 녹차, 라떼…" onChange={event => setText(event.target.value)} onCompositionStart={() => { composing.current = true; setIme(true); }} onCompositionEnd={() => { composing.current = false; setIme(false); }} onKeyDown={event => { if (event.key === 'Enter' && (event.nativeEvent.isComposing || composing.current)) event.preventDefault(); }} /><button type="submit">검색</button>
+      </form>
+      <CafeNearbyToggle checked={scope} onChange={chooseScope} />
+    </div>
+    <p className="cafe-note">{scope ? '가까운 카페를 지도에서 비교해 보세요. 기본 반경은 500m이며 위치는 저장하지 않습니다.' : '내 주변을 켜면 500m 안의 카페와 지도에서 비교할 수 있어요.'}</p>
+    <nav className="cafe-quick-chips" aria-label="음료명 자동완성">{chips.map(name => <button key={name} aria-pressed={filters.q === name} onClick={() => choose(name)}>{name}</button>)}</nav>
+    {names.isError && <p role="alert">메뉴를 불러오지 못했습니다. <button onClick={() => void names.refetch()}>다시 시도</button></p>}
+    <div className="cafe-quick-chips" role="group" aria-label="빠른 정렬">{rankingOptions.map(item => <button key={item.key} aria-pressed={ranking === item.key && filters.direction !== 'desc'} onClick={() => update({ sort: item.metric, basis: item.basis, direction: 'asc' })}>{item.label}</button>)}</div>
+    <details className="cafe-quick-filters"><summary>추가 조건 · 온도 · 카페인 · 브랜드</summary>
+      <CafeCategoryChips path="/cafe" filters={filters} />
+      <CafePopover label="정렬">{close => <>{rankingOptions.slice(0,3).flatMap(item => (['asc','desc'] as const).map(direction => <button key={item.key+direction} aria-pressed={sort === item.metric && filters.direction === direction} onClick={() => { update({ sort: item.metric, direction }); close(); }}>{item.label.replace('낮은 순', direction === 'asc' ? '낮은 순' : '높은 순')}</button>))}</>}</CafePopover>
+      <div className="cafe-quick-chips" role="group" aria-label="빠른 온도">{['', 'ICE', 'HOT'].map(value => <button key={value} aria-pressed={(filters.temperature ?? '') === value} onClick={() => update({ temperature: value || undefined })}>{value || '전체 온도'}</button>)}</div>
+      <div className="cafe-quick-chips" role="group" aria-label="빠른 카페인 조건">{([{ value: undefined, label: '전체 카페인' }, { value: 'zero', label: '공식 0mg' }, { value: 'decaf', label: '디카페인' }] as const).map(item => <button key={item.label} aria-pressed={filters.caffeine === item.value} onClick={() => update({ caffeine: item.value, caffeineStatus: [], category: undefined })}>{item.label}</button>)}</div>
+      <p className="cafe-note">디카페인에는 카페인이 남을 수 있습니다.</p>
+      <CafePopover label={filters.sizeLabel ?? '사이즈'}>{close => <>{['', ...(catalogue.data?.sizeLabels ?? [])].map(value => <button key={value} aria-pressed={(filters.sizeLabel ?? '') === value} onClick={() => { update({ sizeLabel: value || undefined }); close(); }}>{value || '전체 사이즈'}</button>)}</>}</CafePopover>
+      <div className="cafe-quick-chips" role="group" aria-label="빠른 브랜드 보기"><button aria-pressed={!filters.brand?.length} onClick={() => update({ brand: [] })}>전체 브랜드</button>{catalogue.data?.brandCounts?.map(item => <button key={item.brandSlug} aria-pressed={filters.brand?.includes(item.brandSlug)} onClick={() => update({ brand: filters.brand?.includes(item.brandSlug) ? filters.brand.filter(slug => slug !== item.brandSlug) : [...(filters.brand ?? []), item.brandSlug] })}>{item.brandName}</button>)}</div>
+      <Link to={`/cafe/filter?${writeCafeFilters(filters)}`}>영양 수치 등 전체 조건</Link>
+      <div className="cafe-condition-chips" aria-label="적용된 조건">{([{ key:'maxSugar', label:'당류', unit:'g' },{ key:'maxCaffeine',label:'카페인',unit:'mg' },{ key:'maxKcal',label:'칼로리',unit:'kcal' }] as const).map(chip => filters[chip.key] !== undefined && <button key={chip.key} onClick={() => update({ [chip.key]:undefined })}>{chip.label} ≤ {filters[chip.key]}{chip.unit}<span aria-label="조건 삭제">×</span></button>)}</div>
+    </details>
+    {filters.q && <h2>{filters.q} · 카페별 비교</h2>}
+    <p className="cafe-note">{basis === '100ml' ? '100ml당 농도' : '공식 1회 제공량'} 기준 · 기본 레시피 · 매장 판매 미확인</p>
+    {scope ? <>
+      {hasCriteria && catalogue.isPending && <p role="status">비교 자료를 불러오는 중…</p>}
+      {hasCriteria && catalogue.isError && <p role="alert">비교 자료를 불러오지 못했습니다. <button onClick={() => void catalogue.refetch()}>비교 자료 다시 시도</button></p>}
+      {!nearbyEnabled && <p role="status">주변 매장 정보를 준비하고 있습니다. <button onClick={() => chooseScope(false)}>선택 메뉴 전국 비교</button></p>}
+      <CafeNearby embedded selectionError={catalogue.isError} autoLocate={requestedLocation && nearbyEnabled} onOpenDrink={remember} onSelectionChange={(brandSlug, key) => setChoices({ context, choices: { ...choices, [brandSlug]: key } })} filters={nearbyFilters} initialSelection={selection} quickRanking={ranking} selectionReady={nearbyEnabled && hasCriteria && catalogue.isSuccess} close={() => chooseScope(false)} />
+    </> : !hasCriteria ? <p role="status">음료를 입력하거나 추천 메뉴를 선택해 주세요.</p> : catalogue.isPending ? <p role="status">음료를 불러오는 중…</p> : catalogue.isError ? <p role="alert">음료를 불러오지 못했습니다. <button onClick={() => void catalogue.refetch()}>다시 시도</button></p> : !allRows.length ? <p role="status">조건에 맞는 음료가 없습니다. <button onClick={() => setParams(writeCafeFilters({ q: filters.q }))}>추가 조건 초기화</button><button onClick={() => void catalogue.refetch()}>다시 시도</button></p> : <>
+      <p role="status">현재 {pageRows.length}브랜드 / 전체 {allRows.length}브랜드</p><CafeCompactRows onOpen={remember} rows={pageRows} minimumRows={allRows} basis={basis} renderDetails={entry => {
+        const brand = candidates.find(item => item.brandSlug === entry.brandSlug)!;
+        return brand.menus.length > 1 ? <label className="cafe-matching-menu">이 카페의 일치 메뉴<select aria-label={`${entry.brandName} 일치 메뉴`} value={brand.menus.find(menu => menu.variants?.some(drink => drink.drinkKey === selection[entry.brandSlug]))?.representative.drinkKey ?? brand.representative.drinkKey} onChange={event => { setChoices({ context, choices: { ...choices, [entry.brandSlug]: event.target.value } }); update({ page:0 }); }}>{brand.menus.map(menu => <option key={menu.representative.drinkKey} value={menu.representative.drinkKey}>{menu.representative.drinkName || menu.representative.menuName}</option>)}</select></label> : null;
+      }} />
+      <nav className="cafe-pagination" aria-label="빠른 비교 페이지"><button disabled={!page} onClick={() => setParams(writeCafeFilters({ ...filters, page: page - 1 }))}>이전</button><span>{page + 1} 페이지</span><button disabled={(page + 1) * size >= allRows.length} onClick={() => setParams(writeCafeFilters({ ...filters, page: page + 1 }))}>다음</button></nav>
+    </>}
   </section>;
 }

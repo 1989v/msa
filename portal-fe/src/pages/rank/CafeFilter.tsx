@@ -33,6 +33,6 @@ export default function CafeFilter({ filters }: { filters: CafeFilters }) {
       <label className="cafe-check"><input type="checkbox" checked={draft.caffeine === 'decaf'} onChange={event => setDraft(previous => ({ ...previous, caffeine: event.target.checked ? 'decaf' : undefined, caffeineStatus: [] }))} />디카페인 음료만 보기</label>
       <p className="cafe-note">디카페인은 0mg와 다릅니다. 미공개 수치는 상한 검색에서 제외됩니다. 조건은 1회 제공량 기준입니다.</p>
     </section>
-    <div className="cafe-filter-dock"><button className="cafe-primary-button" disabled={!current || count.isFetching || !count.data || count.isError} onClick={() => navigate(`/cafe/results?${writeCafeFilters(draft)}`)}>조건에 맞는 음료 찾기 {count.isError ? '(조회 실패)' : !current || count.isFetching ? '(확인 중…)' : `(${count.data?.totalElements ?? 0}개)`}</button>{count.isError && <p role="alert">개수를 불러오지 못했습니다. <button onClick={() => void count.refetch()}>다시 시도</button></p>}</div>
+    <div className="cafe-filter-dock"><button className="cafe-primary-button" disabled={!current || count.isFetching || !count.data || count.isError} onClick={() => navigate(`/cafe?${writeCafeFilters(draft)}`)}>조건에 맞는 음료 찾기 {count.isError ? '(조회 실패)' : !current || count.isFetching ? '(확인 중…)' : `(${count.data?.totalElements ?? 0}개)`}</button>{count.isError && <p role="alert">개수를 불러오지 못했습니다. <button onClick={() => void count.refetch()}>다시 시도</button></p>}</div>
   </section>;
 }

@@ -4,7 +4,7 @@ import { loadGoogleMaps } from '../place/googleMaps';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
-export default function CafeNearbyMap({ stores, limited = false }: { stores: CafeNearbyBranch[]; limited?: boolean }) {
+export default function CafeNearbyMap({ stores, limited = false, status }: { stores: CafeNearbyBranch[]; limited?: boolean; status?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [readyKey, setReady] = useState('');
   const [failedKey, setFailed] = useState('');
@@ -45,6 +45,7 @@ export default function CafeNearbyMap({ stores, limited = false }: { stores: Caf
     return () => { cancelled = true; cleanup(); if (authWindow.gm_authFailure === authFailure) authWindow.gm_authFailure = previousAuthFailure; };
   }, [stores, signature]);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">
+    {status && <p role="status">{status}</p>}
     <div className="cafe-coordinate-frame">
       {(!ready || failed) && <svg viewBox="0 0 360 240" role="img" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="img" aria-label={`${index + 1}. ${store.displayName} · 위도 ${store.latitude}, 경도 ${store.longitude}`}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}
       <div className={`cafe-nearby-map ${ready && !failed ? 'cafe-nearby-map--ready' : ''}`} ref={host} aria-hidden={!ready || failed} />

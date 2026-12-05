@@ -77,7 +77,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
             brands.map { CafeSearchBrandCount(it.brandSlug, it.brandName, it.menus.size) }, excluded.size)
     }
 
-    private fun compactName(name: String) = name.replace(Regex("\\s+"), "").lowercase()
+    private fun compactName(name: String) = com.kgd.ranking.domain.cafe.model.CafeSearchNames.canonical(name)
 
     private fun menuMatchRank(row: CafeDrinkResponse, query: String?): Int {
         val name = row.drinkName.ifBlank { row.menuName }

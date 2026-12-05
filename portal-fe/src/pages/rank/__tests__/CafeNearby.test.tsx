@@ -10,7 +10,7 @@ import type { CafeNearbyResult } from '../../../api/rankingApi';
 vi.mock('../CafeNearbyMap', () => ({ default: ({ stores }: { stores: unknown[] }) => <div aria-label="매장 위치 지도" data-pin-count={stores.length} /> }));
 vi.mock('../../../api/rankingApi', () => ({ fetchCafeAreas: vi.fn(), fetchCafeDrinkNames: vi.fn(), searchCafeNearby: vi.fn() }));
 const getPosition = vi.fn();
-const empty: CafeNearbyResult = { basis: 'serving', sort: 'distance', radiusKm: 1, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: false, items: [] };
+const empty: CafeNearbyResult = { basis: 'serving', sort: 'distance', radiusKm: 0.5, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: false, items: [] };
 function setup() {
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
  return render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
@@ -42,7 +42,7 @@ describe('one-shot memory-only location', () => {
   fireEvent.click(await screen.findByRole('button', { name: '서울특별시' }));
   fireEvent.click(screen.getByText('시군구: 시군구 선택'));
   fireEvent.click(await screen.findByRole('button', { name: '강남구' }));
-  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' }, radiusKm: 1 }), expect.any(AbortSignal)));
+  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' }, radiusKm: 0.5 }), expect.any(AbortSignal)));
   expect(await screen.findByRole('link', { name: '중심점 출처: 기상청 단기예보 지역대표 위경도' })).toHaveAttribute('href', 'https://www.data.go.kr');
   fireEvent.click(screen.getByRole('button', { name: '500m' }));
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 0.5 }), expect.any(AbortSignal)));
@@ -150,7 +150,7 @@ it('ignores a late location hash after the user switches to an area', async () =
  expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' } }), expect.any(AbortSignal));
 });
 
-it.each([false, true])('shows shared artwork cards, with map and alternate options folded (quick=%s)', async quick => {
+it.each([false, true])('shows shared rows and visible branches/map, with advanced recipe options folded (quick=%s)', async quick => {
  const drink = (key: string, menuName: string) => ({ drinkKey: key, menuName, temperature: 'ICE', sizeLabel: 'R', sugarG: 10, caffeineMg: 100, kcal: 150, caffeineStatus: 'DISCLOSED', cupVolumeMl: 414, volumeSource: 'ROW', checkedAt: '2026-10-20' }) as unknown as NonNullable<CafeNearbyResult['items'][number]['selectedDrink']>;
  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 1, matchedBrands: 1, items: [{ storeKey: 's', brandSlug: 'starbucks', brandName: '스타벅스', storeName: '스타벅스', branchName: '강남점', displayName: '스타벅스 강남점', address: '서울', latitude: 37.5, longitude: 127, distanceM: 100, mappingStatus: 'CONFIRMED', selectedDrink: drink('a', '카페 라떼'), variants: [drink('a', '카페 라떼'), drink('b', '아이스 카페 라떼')], selectionRequired: false, autoSelected: true, sourceAsOf: null, menuAvailability: 'UNVERIFIED' }] });
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -168,8 +168,7 @@ it.each([false, true])('shows shared artwork cards, with map and alternate optio
  expect(screen.getByText('상세 영양정보 · 출처').closest('details')).not.toHaveAttribute('open');
  expect(await screen.findByLabelText('매장 위치 지도')).toBeInTheDocument();
  expect(screen.getByText('다른 옵션 1개').closest('details')).not.toHaveAttribute('open');
- fireEvent.click(screen.getByRole('button', { name: '지도 닫기' }));
- expect(screen.queryByLabelText('매장 위치 지도')).not.toBeInTheDocument();
+ expect(screen.queryByRole('button', { name: /지도 (닫기|보기)/ })).toBeNull();
 });
 
 it('embedded results ignore saved legacy store-brand restrictions', async () => {

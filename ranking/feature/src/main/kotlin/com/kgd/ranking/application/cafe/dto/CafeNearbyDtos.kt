@@ -10,7 +10,7 @@ class CafeLocation(val kind: String, val lat: Double? = null, val lng: Double? =
     override fun toString() = "CafeLocation(redacted)"
 }
 class CafeNearbyRequest(
-    val location: CafeLocation, val radiusKm: Double = 1.0,
+    val location: CafeLocation, val radiusKm: Double = 0.5,
     val group: String? = null, val q: String? = null, val brands: List<String> = emptyList(),
     val temperature: String? = null, val caffeineStatus: List<CaffeineStatus> = emptyList(),
     val maxSugar: BigDecimal? = null, val maxCaffeine: BigDecimal? = null,
