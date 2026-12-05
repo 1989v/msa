@@ -55,7 +55,10 @@ class CafeNearbyService(
         val r = request
         val filterOnly = r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank()
         val hasCriteria = r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
-        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria)) throw CafeNearbyInvalid()
+        if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria && !r.browseStores)) throw CafeNearbyInvalid()
+        // Explicit distance-only discovery never scans or invents a default drink.
+        if (r.browseStores && (!filterOnly || hasCriteria || r.selectedDrinkKeys.isNotEmpty() ||
+                r.sort != "distance" || r.priorities.any { it != "distance:asc" })) throw CafeNearbyInvalid()
         val priorityPattern = Regex("((sugar|caffeine|kcal):(asc|desc)|distance:asc)")
         if (r.priorities.size > 4 || r.priorities.any { !it.matches(priorityPattern) } ||
             r.priorities.map { it.substringBefore(":") }.distinct().size != r.priorities.size
@@ -70,7 +73,7 @@ class CafeNearbyService(
         val lat: Double; val lng: Double
         if (area != null) { lat = area.latitude ?: throw CafeNearbyInvalid(); lng = area.longitude ?: throw CafeNearbyInvalid() }
         else {
-            if (location.kind != "CURRENT" || location.areaCode != null) throw CafeNearbyInvalid()
+            if (location.kind !in setOf("CURRENT", "MANUAL") || location.areaCode != null) throw CafeNearbyInvalid()
             lat = location.lat ?: throw CafeNearbyInvalid(); lng = location.lng ?: throw CafeNearbyInvalid()
             if (!lat.isFinite() || !lng.isFinite() || lat !in -90.0..90.0 || lng !in -180.0..180.0) throw CafeNearbyInvalid()
         }
@@ -79,7 +82,8 @@ class CafeNearbyService(
         if (selected.distinctBy { it.brandSlug }.size != selected.size) throw CafeNearbyInvalid()
         // Read every candidate variant before sorting/paging. No first-page approximation.
         val variants = mutableListOf<CafeDrinkResponse>()
-        if (r.drinkName != null && r.q.isNullOrBlank() && r.match == "all" && !r.includeRelated) variants += drinks.variants(r.drinkName)
+        if (r.browseStores) Unit
+        else if (r.drinkName != null && r.q.isNullOrBlank() && r.match == "all" && !r.includeRelated) variants += drinks.variants(r.drinkName)
         else { var page = 0; do { val found = drinks.search(query.copy(page = page, size = 200, drinkName = r.drinkName)); variants += found.content; page++ } while (page * 200 < found.totalElements) }
         val eligible = variants.filter { d ->
             (r.brands.isEmpty() || d.brandSlug in r.brands) && (query.selectedGroups.isEmpty() || d.drinkGroup in query.selectedGroups) &&
@@ -95,8 +99,8 @@ class CafeNearbyService(
         val candidateRows = if (lat in 33.0..39.0 && lng in 124.0..132.0) (stores.candidates(lat - latDelta, lat + latDelta, lng - lngDelta, lng + lngDelta, 5001) + supplement.candidates(lat - latDelta, lat + latDelta, lng - lngDelta, lng + lngDelta, 5001)) else emptyList()
         val limited = candidateRows.size > 5000
         fun item(s: CafeStoreRecord, drink: CafeDrinkResponse? = null, options: List<CafeDrinkResponse> = emptyList(), autoSelected: Boolean = false) = CafeNearbyItem(s.storeKey, s.brandSlug!!, s.brandName ?: s.storeName, s.storeName, s.branchName, s.address, s.latitude, s.longitude, CafeGeo.distanceM(lat, lng, s.latitude, s.longitude).toLong(), s.mappingStatus, drink, options, drink == null, autoSelected, s.supplementSource?.sourceAsOf ?: meta.sourceAsOf, supplementSource = s.supplementSource, sourceRecordKey = s.sourceRecordKey)
-        val uniqueStores = CafeStoreIdentity.deduplicate(candidateRows.take(5000).filter { CafeGeo.distanceM(lat, lng, it.latitude, it.longitude) <= r.radiusKm * 1000 }) { item(it).displayName }
-        val withoutNutrition = uniqueStores.count { s ->
+        val uniqueStores = CafeStoreIdentity.deduplicate(candidateRows.take(5000).filter { (!r.browseStores || (it.mappingStatus == "CONFIRMED" && it.brandSlug in BRANDS)) && CafeGeo.distanceM(lat, lng, it.latitude, it.longitude) <= r.radiusKm * 1000 }) { item(it).displayName }
+        val withoutNutrition = if (r.browseStores) 0 else uniqueStores.count { s ->
             (r.brands.isEmpty() || s.brandSlug in r.brands) && eligible[s.brandSlug].isNullOrEmpty() &&
                 CafeGeo.distanceM(lat, lng, s.latitude, s.longitude) <= r.radiusKm * 1000
         }
@@ -128,6 +132,7 @@ class CafeNearbyService(
             compareDrinks(a, b).takeIf { it != 0 } ?: a.drinkKey.compareTo(b.drinkKey)
         } } else emptyMap()
         val rows = uniqueStores.mapNotNull { s ->
+            if (r.browseStores) return@mapNotNull item(s)
             val options = eligible[s.brandSlug] ?: return@mapNotNull null
             val distance = CafeGeo.distanceM(lat, lng, s.latitude, s.longitude)
             if (distance > r.radiusKm * 1000) return@mapNotNull null
@@ -151,7 +156,7 @@ class CafeNearbyService(
             CafeNearbyBrandGroup(slug, first.brandName, first.selectedDrink, first.variants, branches.sortedWith(compareBy({ it.distanceM }, { it.storeKey })).map(::branch))
         }
         val status = when { limited -> "LIMITED"; lat !in 33.0..39.0 || lng !in 124.0..132.0 -> "UNSUPPORTED"; age(meta) > 45 -> "STALE"; else -> "SUPPORTED" }
-        return CafeNearbyResult(r.basis, r.sort, r.radiusKm, location.kind, area?.name, CafeCoverage(status, if (meta.sourceAsOf == null) "SOURCE_DATE_UNKNOWN; fetched-date age used" else "Nationwide source; mapped brands only", eligible.keys.sorted()), "소상공인시장진흥공단 상가정보", meta.sourceAsOf, meta.fetchedAt, meta.projectionAsOf, meta.mappingRuleVersion, if (limited) null else filtered.size, filtered.map { it.brandSlug }.distinct().size, r.page, r.size, (r.page + 1) * r.size < (if (r.groupByBrand) groups.size else filtered.size), if (r.groupByBrand) emptyList() else sorted.drop(r.page * r.size).take(r.size), nearbyStoresWithoutNutrition = withoutNutrition, brandCounts = rows.groupBy { it.brandSlug }.map { (slug, stores) -> CafeSearchBrandCount(slug, stores.first().brandName, stores.size) }.sortedBy { it.brandSlug }, brandGroups = if (r.groupByBrand) groups.drop(r.page * r.size).take(r.size) else emptyList(), mapStores = if (r.groupByBrand) sorted.map(::branch) else emptyList(), comparisonDrinks = if (r.groupByBrand) groups.mapNotNull { it.selectedDrink } else emptyList(), supplementSources = listOfNotNull(supplement.source()))
+        return CafeNearbyResult(r.basis, r.sort, r.radiusKm, location.kind, area?.name, CafeCoverage(status, if (meta.sourceAsOf == null) "SOURCE_DATE_UNKNOWN; fetched-date age used" else "Nationwide source; mapped brands only", (if (r.browseStores) filtered.map { it.brandSlug }.distinct() else eligible.keys).sorted()), "소상공인시장진흥공단 상가정보", meta.sourceAsOf, meta.fetchedAt, meta.projectionAsOf, meta.mappingRuleVersion, if (limited) null else filtered.size, filtered.map { it.brandSlug }.distinct().size, r.page, r.size, (r.page + 1) * r.size < (if (r.groupByBrand) groups.size else filtered.size), if (r.groupByBrand) emptyList() else sorted.drop(r.page * r.size).take(r.size), nearbyStoresWithoutNutrition = withoutNutrition, brandCounts = rows.groupBy { it.brandSlug }.map { (slug, stores) -> CafeSearchBrandCount(slug, stores.first().brandName, stores.size) }.sortedBy { it.brandSlug }, brandGroups = if (r.groupByBrand) groups.drop(r.page * r.size).take(r.size) else emptyList(), mapStores = if (r.groupByBrand) sorted.map(::branch) else emptyList(), comparisonDrinks = if (r.groupByBrand) groups.mapNotNull { it.selectedDrink } else emptyList(), supplementSources = listOfNotNull(supplement.source()))
     }
     companion object { val BRANDS = setOf("starbucks", "mega", "compose", "paik", "ediya", "twosome", "theventi", "dunkin", "parisbaguette", "gongcha", "paulbassett", "hollys", "pascucci", "uzi", "mammoth", "mammothexpress", "coffeebean", "dalkomm", "coffeebanhada", "yogerpresso", "coffeebay") }
 }

@@ -12,6 +12,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.mockk.*
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.math.BigDecimal
 
 class CafeNearbyServiceTest : BehaviorSpec({
@@ -19,7 +20,7 @@ class CafeNearbyServiceTest : BehaviorSpec({
     val drinks = mockk<CafeDrinkRepositoryPort>()
     val province = CafeArea("1100000000", "서울", "PROVINCE", null, 37.5, 127.0, "https://www.data.go.kr/reference")
     val area = province.copy(code = "1168000000", name = "강남구", level = "DISTRICT", parentCode = province.code)
-    val meta = CafeSnapshotMeta("v1", LocalDate.now(), Instant.now(), Instant.now(), "v1")
+    val meta = CafeSnapshotMeta("v1", LocalDate.now(ZoneOffset.UTC), Instant.now(), Instant.now(), "v1")
     val store = CafeStoreRecord("public-store", "starbucks", "스타벅스", "스타벅스", "강남점", "서울 강남구", 37.5001, 127.0001, area.code, "CONFIRMED", mapOf("unknown" to "raw"))
     val row = CafeDrinkResponse.of(cafeItem("starbucks", "라떼").toDomain())
     beforeTest {
@@ -33,6 +34,45 @@ class CafeNearbyServiceTest : BehaviorSpec({
     }
     Given("validated complete local projection") {
         val service = CafeNearbyService(port, drinks, true)
+        Then("explicit distance-only store discovery needs no drink lookup or invented nutrition") {
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(
+                store, store.copy(storeKey = "far", latitude = 37.502),
+                store.copy(storeKey = "unsupported", brandSlug = "unknown"),
+                store.copy(storeKey = "review", mappingStatus = "REVIEW"),
+            )
+            val result = service.search(CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), browseStores = true, groupByBrand = true))
+            result.locationKind shouldBe "MANUAL"
+            result.brandGroups.size shouldBe 1
+            result.brandGroups.single().selectedDrink shouldBe null
+            result.brandGroups.single().variants shouldBe emptyList()
+            result.mapStores.map { it.storeKey } shouldBe listOf("public-store", "far")
+            result.comparisonDrinks shouldBe emptyList()
+            result.nearbyStoresWithoutNutrition shouldBe 0
+            verify { drinks wasNot Called }
+            listOf(
+                CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0)),
+                CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), browseStores = true, sort = "sugar"),
+                CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), browseStores = true, maxSugar = BigDecimal.TEN),
+                CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), browseStores = true, drinkName = "라떼"),
+            ).forEach { request -> shouldThrow<CafeNearbyInvalid> { service.search(request) } }
+        }
+        Then("manual search centers preserve source kind and the current-coordinate validation contract") {
+            val current = service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), drinkName = "라떼"))
+            val manual = service.search(CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), drinkName = "라떼"))
+            manual.locationKind shouldBe "MANUAL"
+            current.locationKind shouldBe "CURRENT"
+            manual.items.map { it.storeKey to it.distanceM } shouldBe current.items.map { it.storeKey to it.distanceM }
+            listOf(
+                CafeLocation("MANUAL", null, 127.0), CafeLocation("MANUAL", 37.5, null),
+                CafeLocation("MANUAL", Double.NaN, 127.0), CafeLocation("MANUAL", 37.5, Double.POSITIVE_INFINITY),
+                CafeLocation("MANUAL", 91.0, 127.0), CafeLocation("MANUAL", 37.5, 181.0),
+                CafeLocation("MANUAL", 37.5, 127.0, area.code), CafeLocation("UNKNOWN", 37.5, 127.0),
+            ).forEach { location ->
+                shouldThrow<CafeNearbyInvalid> { service.search(CafeNearbyRequest(location, drinkName = "라떼")) }
+                location.toString() shouldBe "CafeLocation(redacted)"
+            }
+            service.search(CafeNearbyRequest(CafeLocation("AREA", areaCode = area.code), drinkName = "라떼")).locationKind shouldBe "AREA"
+        }
         Then("explicit priorities sort exact and similar recipes globally before brand paging") {
             val exact = row.copy(drinkKey = "exact", sugarG = BigDecimal.TEN, caffeineMg = BigDecimal.TEN, matchType = com.kgd.ranking.domain.cafe.model.CafeMatchType.EXACT)
             val similar = row.copy(brandSlug = "mega", brandName = "메가", drinkKey = "similar", sugarG = BigDecimal.ZERO, caffeineMg = BigDecimal.TEN, matchType = com.kgd.ranking.domain.cafe.model.CafeMatchType.SIMILAR)
@@ -211,10 +251,10 @@ class CafeNearbyServiceTest : BehaviorSpec({
             result.items shouldBe emptyList()
         }
         Then("45-day stale and 90-day expiry gates preserve null source date") {
-            every { port.metadata() } returns meta.copy(sourceAsOf = LocalDate.now().minusDays(46))
+            every { port.metadata() } returns meta.copy(sourceAsOf = LocalDate.now(ZoneOffset.UTC).minusDays(46))
             service.capability().reason shouldBe "STALE"
             service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), group = "라떼")).coverage.status shouldBe "STALE"
-            every { port.metadata() } returns meta.copy(sourceAsOf = LocalDate.now().minusDays(91))
+            every { port.metadata() } returns meta.copy(sourceAsOf = LocalDate.now(ZoneOffset.UTC).minusDays(91))
             service.capability().nearbyEnabled shouldBe false
             shouldThrow<CafeNearbyUnavailable> { service.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), group = "라떼")) }
             every { port.metadata() } returns meta.copy(sourceAsOf = null)

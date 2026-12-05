@@ -1,0 +1,34 @@
+{
+  "sourcePage": "https://www.data.go.kr/data/15084084/openapi.do",
+  "download": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000007732424&fileDetailSn=1",
+  "release": "2026-10-19",
+  "verifiedOn": "2026-12-06",
+  "workbook": "기상청41_단기예보 조회서비스_오픈API활용가이드_격자_위경도(2610).xlsx",
+  "workbookSha256": "76c1bdae7b5299c81e0582b42d1507775183603072f141ce8d96e6054851b391",
+  "archiveSha256": "9dfd7dc2d422318154d3484fb00142afa3c5271fc14d079adf997043a14b86ba",
+  "coordinateMeaning": "KMA published representative longitude N / latitude O decimal fields, not grid X/Y inverse conversion, not a geometric centroid or guaranteed current administrative office. Verified overrides use current official office map points. None are detected device locations.",
+  "codePolicy": "Preserve KMA 10-digit administrative-area identifiers as opaque picker IDs. 읍면동 rows represent the administrative locality list, not exhaustive legal-dong names or legal-dong codes. Never send neighborhood IDs as SOHO signguCd / backend AREA code; use MANUAL coordinates.",
+  "coverage": { "places": 3821, "districts": 256, "neighborhoods": 3565, "provinces": 16 },
+  "coverageNotes": "All valid-coordinate domestic district and 읍면동 rows in this release. The release includes 전남광주통합특별시; familiar 전남/광주 aliases match those rows. Sejong 읍면동 have an empty district field. Not an address geocoder; newly reorganized, legal-only or unpublished localities may not match.",
+  "excluded": { "invalidZeroCoordinates": ["5019000000", "5019099000"], "provinceOnlyRows": 16 },
+  "schema": { "provinces": "string[]", "districts": "[provinceIndex, districtName][]", "places": "[code, districtIndex, neighborhoodNameOrEmpty, latitude, longitude][]" },
+  "resource": "public/data/cafe-localities-20261019.json",
+  "resourceSha256": "b53b40f6d8635dd0e2af0e20267131f23e65269a27301d8b30d01ce54cdda718",
+  "reproduce": "python3 portal-fe/scripts/generate-cafe-localities.py /path/to/official-download-or.xlsx",
+  "overrides": [
+    {
+      "code": "1153080000",
+      "name": "서울특별시 구로구 항동",
+      "source": "https://www.guro.go.kr/www/dongGuidance.do?key=2077&dong=D3160252&si1=23",
+      "verifiedOn": "2026-12-06",
+      "address": "서울특별시 구로구 연동로 191-19",
+      "meaning": "Current 항동주민센터 office map point published in the official page mapopenbylnla call; useful explicit neighborhood search center, not geometric centroid.",
+      "latitude": 37.47912423084833,
+      "longitude": 126.82241115261101,
+      "supersededKmaLatitude": 37.482174,
+      "supersededKmaLongitude": 126.8107155,
+      "supersededKmaLocationUpdate": "20200106",
+      "reason": "KMA historical representative point is about 1km west of the current administrative office and miscenters a 500m cafe search. Override is offline and applies only to this verified locality."
+    }
+  ]
+}
