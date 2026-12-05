@@ -5,9 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CafeNearby from '../CafeNearby';
 import * as api from '../../../api/rankingApi';
 import * as preferences from '../cafeNearbyPreferences';
-import type { CafeNearbyResult } from '../../../api/rankingApi';
+import type { CafeNearbyResult, CafeNearbyBranch } from '../../../api/rankingApi';
 
-vi.mock('../CafeNearbyMap', () => ({ default: ({ stores }: { stores: unknown[] }) => <div aria-label="매장 위치 지도" data-pin-count={stores.length} /> }));
+vi.mock('../CafeNearbyMap', () => ({ default: ({ stores, onSelect }: { stores: CafeNearbyBranch[]; onSelect?: (store: CafeNearbyBranch) => void }) => <div aria-label="매장 위치 지도" data-pin-count={stores.length}>{stores.map((store, i) => <button key={store.storeKey} onClick={() => onSelect?.(store)}>{i + 1}. {store.displayName} 카드 보기</button>)}</div> }));
 vi.mock('../../../api/rankingApi', () => ({ fetchCafeAreas: vi.fn(), fetchCafeDrinkNames: vi.fn(), searchCafeNearby: vi.fn() }));
 const getPosition = vi.fn();
 const empty: CafeNearbyResult = { basis: 'serving', sort: 'distance', radiusKm: 0.5, locationKind: 'CURRENT', areaLabel: null, coverage: { status: 'SUPPORTED', reason: '', brands: [] }, storeSource: '상가정보', storeSourceAsOf: null, storeFetchedAt: '2026-10-21', projectionAsOf: '2026-10-21', mappingRuleVersion: 'v1', totalStores: 0, matchedBrands: 0, page: 0, size: 20, hasNext: false, items: [] };
@@ -38,20 +38,16 @@ describe('one-shot memory-only location', () => {
   setup(); fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
   await act(async () => { getPosition.mock.calls[0][1]({ code: 1 }); });
   expect(await screen.findByText(/위치 권한이 거부되었습니다/)).toBeInTheDocument();
-  fireEvent.click(screen.getByText('시도: 시도 선택'));
-  fireEvent.click(await screen.findByRole('button', { name: '서울특별시' }));
-  fireEvent.click(screen.getByText('시군구: 시군구 선택'));
-  fireEvent.click(await screen.findByRole('button', { name: '강남구' }));
+  await screen.findByRole('option', { name: '서울특별시' }); fireEvent.change(screen.getByLabelText('시도'), { target: { value: '1100000000' } });
+  await screen.findByRole('option', { name: '강남구' }); fireEvent.change(screen.getByLabelText('시군구'), { target: { value: '1168000000' } });
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' }, radiusKm: 0.5 }), expect.any(AbortSignal)));
   expect(await screen.findByRole('link', { name: '중심점 출처: 기상청 단기예보 지역대표 위경도' })).toHaveAttribute('href', 'https://www.data.go.kr');
   fireEvent.click(screen.getByRole('button', { name: '500m' }));
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 0.5 }), expect.any(AbortSignal)));
   fireEvent.click(screen.getByRole('button', { name: '위치 변경' }));
-  fireEvent.click(screen.getByText('시도: 서울특별시'));
-  fireEvent.click(screen.getByRole('button', { name: '제주특별자치도' }));
-  fireEvent.click(screen.getByText('시군구: 시군구 선택'));
-  await screen.findByRole('button', { name: '제주시' });
-  expect(screen.queryByRole('button', { name: '강남구' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('시도'), { target: { value: '5000000000' } });
+  await screen.findByRole('option', { name: '제주시' });
+  expect(screen.queryByRole('option', { name: '강남구' })).not.toBeInTheDocument();
  });
  it('submits position only to the body, aborts on exit, and does not save position in web storage', async () => {
   const local = vi.spyOn(Storage.prototype, 'setItem');
@@ -83,10 +79,9 @@ it('clears a pending request when province changes and ignores the late response
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
  await screen.findByText('주변 매장 검색 중…');
  fireEvent.click(screen.getByRole('button', { name: '위치 변경' }));
- fireEvent.click(screen.getByText('시도: 시도 선택'));
- await screen.findByRole('button', { name: '서울특별시' });
+ await screen.findByRole('option', { name: '서울특별시' });
  const signal = vi.mocked(api.searchCafeNearby).mock.calls[0][1];
- fireEvent.click(screen.getByRole('button', { name: '서울특별시' }));
+ fireEvent.change(screen.getByLabelText('시도'), { target: { value: '1100000000' } });
  expect(signal.aborted).toBe(true);
  expect(screen.queryByText('주변 매장 검색 중…')).not.toBeInTheDocument();
  resolve(empty); await Promise.resolve();
@@ -105,20 +100,18 @@ it('distinguishes a physical store with missing nutrition from an empty radius',
 
 it('retains calorie and exact-size filters in a memory-only nearby request', async () => {
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
+ render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', q: '카페라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
  fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
- await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ maxKcal: 200, sizeLabel: 'Tall', sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
+ await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ q: '카페라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
 });
 
 it('multi-selects whole-result brand facets, preserves brands on radius change and clears to closest', async () => {
  const facets = [{ brandSlug: 'mega', brandName: '메가커피', count: 3 }, { brandSlug: 'ediya', brandName: '이디야', count: 2 }];
  vi.mocked(api.searchCafeNearby).mockImplementation(async body => ({ ...empty, brandCounts: facets, totalStores: (body as { storeBrands: string[] }).storeBrands.length ? 0 : 5 }));
  setup();
- fireEvent.click(screen.getByText('시도: 시도 선택'));
- fireEvent.click(await screen.findByRole('button', { name: '서울특별시' }));
- fireEvent.click(screen.getByText('시군구: 시군구 선택'));
- fireEvent.click(await screen.findByRole('button', { name: '강남구' }));
+ await screen.findByRole('option', { name: '서울특별시' }); fireEvent.change(screen.getByLabelText('시도'), { target: { value: '1100000000' } });
+ await screen.findByRole('option', { name: '강남구' }); fireEvent.change(screen.getByLabelText('시군구'), { target: { value: '1168000000' } });
  fireEvent.click(await screen.findByRole('button', { name: '메가커피 3' }));
  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ storeBrands: ['mega'], sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
  expect(await screen.findByText(/선택한 브랜드의 매장이 없습니다/)).toBeInTheDocument();
@@ -140,10 +133,8 @@ it('ignores a late location hash after the user switches to an area', async () =
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
  expect(fingerprint).toHaveBeenCalled(); expect(api.searchCafeNearby).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button', { name: '위치 변경' }));
- fireEvent.click(screen.getByText('시도: 시도 선택'));
- fireEvent.click(await screen.findByRole('button', { name: '서울특별시' }));
- fireEvent.click(screen.getByText('시군구: 시군구 선택'));
- fireEvent.click(await screen.findByRole('button', { name: '강남구' }));
+ await screen.findByRole('option', { name: '서울특별시' }); fireEvent.change(screen.getByLabelText('시도'), { target: { value: '1100000000' } });
+ await screen.findByRole('option', { name: '강남구' }); fireEvent.change(screen.getByLabelText('시군구'), { target: { value: '1168000000' } });
  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' } }), expect.any(AbortSignal)));
  await act(async () => { finish('current:late'); });
  expect(api.searchCafeNearby).toHaveBeenCalledTimes(1);
@@ -159,7 +150,7 @@ it.each([false, true])('shows shared rows and visible branches/map, with advance
  await waitFor(() => expect(getPosition).toHaveBeenCalled());
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.51, longitude: 127.01, accuracy: 10 } }); });
  const list = await screen.findByRole('table');
- expect(within(list).getAllByRole('columnheader')).toHaveLength(4);
+ expect(within(list).getAllByRole('cell', { name: /당류|카페인|칼로리/ })).toHaveLength(3);
  expect(list.querySelector('.cafe-brand-badge')).not.toBeNull();
  expect(list.querySelectorAll('.cafe-compact-metric')).toHaveLength(3);
  fireEvent.click(screen.getByText(/주변 지점 1곳/));
@@ -218,4 +209,25 @@ it('compares each brand once and maps the complete radius across brand pages', a
  expect(within(screen.getByRole('table')).getByLabelText('당류 최저')).toBeInTheDocument();
  expect(screen.getByLabelText('매장 위치 지도')).toHaveAttribute('data-pin-count', '22');
  expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ groupByBrand: true, page: 1 }), expect.any(AbortSignal));
+});
+
+it('pairs all numbered branches with cards across brand pages and restores focus', async () => {
+ const branch = (storeKey: string, brandSlug: string, displayName: string): CafeNearbyBranch => ({ storeKey, brandSlug, brandName: brandSlug, displayName, address: '서울', latitude: 37.5, longitude: 127, distanceM: 100 });
+ const all = [branch('a1', 'a', 'A 첫 지점'), branch('a2', 'a', 'A 둘째 지점'), branch('b1', 'b', 'B 첫 지점')];
+ vi.mocked(api.searchCafeNearby).mockImplementation(async body => {
+  const page = (body as { page: number }).page;
+  return { ...empty, size: 1, page, matchedBrands: 2, totalStores: 3, hasNext: page === 0, mapStores: all, brandGroups: [{ brandSlug: page ? 'b' : 'a', brandName: page ? 'b' : 'a', selectedDrink: null, variants: [], branches: page ? [all[2]] : all.slice(0, 2) }] };
+ });
+ setup(); fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
+ await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.51234567, longitude: 127.01234567, accuracy: 10 } }); });
+ await screen.findByRole('button', { name: /1 A 첫 지점 지도에서 보기/ });
+ expect(screen.getByRole('button', { name: /2 A 둘째 지점 지도에서 보기/ })).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: '3. B 첫 지점 카드 보기' }));
+ const cardButton = await screen.findByRole('button', { name: /3 B 첫 지점 지도에서 보기/ });
+ await waitFor(() => expect(cardButton).toHaveFocus());
+ expect(cardButton).toHaveAttribute('aria-pressed', 'true');
+ expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal));
+ fireEvent.click(cardButton);
+ expect(document.querySelector('.cafe-nearby-map-pair')).toHaveFocus();
+ expect(screen.getByText('검색 반경', { exact: false })).toHaveTextContent('500m');
 });

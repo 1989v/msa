@@ -1,0 +1,25 @@
+.cafe-nearby-inline, .cafe-nearby-panel, .cafe-nearby-sheet { min-width: 0; max-width: 100%; }
+.cafe-nearby-radius-status { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); align-items: baseline; color: var(--cafe-muted); font-size: 14px; }
+.cafe-nearby-radius-status strong { color: var(--cafe-text); }
+.cafe-nearby-map-pair { min-width: 0; scroll-margin-block: var(--ko-space-6); }
+.cafe-map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ko-space-2); margin-block-end: var(--ko-space-2); color: var(--cafe-muted); font-size: 13px; }
+.cafe-map-toolbar button { min-height: 44px; border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); padding-inline: var(--ko-space-3); }
+.cafe-map-selection { color: var(--cafe-text); font-weight: 600; }
+.cafe-map-pin { cursor: pointer; outline: none; }
+.cafe-coordinate-map .cafe-map-pin:focus circle, .cafe-coordinate-map .cafe-map-pin--selected circle { stroke: var(--cafe-text); stroke-width: 3; fill: var(--cafe-active-text); }
+.cafe-branch-map-button { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ko-space-2); width: 100%; min-height: 44px; text-align: left; color: var(--cafe-text); }
+.cafe-branch-map-button > span:last-child { margin-inline-start: auto; font-size: 12px; color: var(--cafe-muted); }
+.cafe-branch-number { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--cafe-cta); color: var(--cafe-on-cta); font-size: 13px; font-weight: 600; }
+.cafe-brand-branches li { min-width: 0; overflow-wrap: anywhere; border-radius: var(--kh-radius); padding: var(--ko-space-2); }
+.cafe-brand-branches li.cafe-branch--selected { background: var(--cafe-active); outline: 2px solid var(--cafe-active-text); outline-offset: 2px; }
+.cafe-brand-branches ol { padding-inline-start: 0; list-style: none; }
+.cafe-nearby-sheet .cafe-compact-brand { min-width: 0; }
+.cafe-nearby-map-pair:focus-visible, .cafe-branch-map-button:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 3px; }
+@media (min-width: 768px) { .cafe-nearby-map-pair .cafe-coordinate-frame { aspect-ratio: 5 / 2; max-height: 420px; } }
+
+.cafe-location-selects { display: flex; flex-wrap: wrap; gap: var(--ko-space-3); align-items: end; }
+.cafe-location-selects > p { flex-basis: 100%; }
+.cafe-location-selects label { display: grid; gap: var(--ko-space-1); flex: 1 1 140px; min-width: 0; color: var(--cafe-muted); font-size: 13px; }
+.cafe-location-selects select { width: 100%; min-height: 44px; border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); color: var(--cafe-text); padding: var(--ko-space-2); }
+
+.cafe-coordinate-map .cafe-map-hit-area { fill: transparent; }

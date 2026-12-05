@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CafeNearbyMap from '../CafeNearbyMap';
 import { loadGoogleMaps } from '../../place/googleMaps';
 import type { CafeNearbyBranch } from '../../../api/rankingApi';
+vi.mock('@googlemaps/markerclusterer', () => ({ MarkerClusterer: class { clearMarkers() {} } }));
 vi.mock('../../place/googleMaps', () => ({ loadGoogleMaps: vi.fn() }));
 const branches: CafeNearbyBranch[] = [
   { storeKey: 'a', brandSlug: 'starbucks', brandName: '스타벅스', displayName: '스타벅스 항동점', address: '서울', latitude: 37.48, longitude: 126.824, distanceM: 100 },
@@ -10,10 +11,24 @@ const branches: CafeNearbyBranch[] = [
 ];
 beforeEach(() => { vi.mocked(loadGoogleMaps).mockReset(); });
 describe('visible nearby coordinate map', () => {
+  it('pairs keyboard and pointer fallback pins with stable store keys', async () => {
+    vi.mocked(loadGoogleMaps).mockRejectedValue(new Error('offline'));
+    const select = vi.fn();
+    const view = render(<CafeNearbyMap stores={branches} onSelect={select} selectedStoreKey="b" />);
+    const pin = screen.getByRole('button', { name: '2. 파리바게뜨 구로항동점 카드 보기' });
+    expect(pin).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(pin, { key: 'Enter' });
+    expect(select).toHaveBeenCalledWith(branches[1]);
+    fireEvent.click(screen.getByRole('button', { name: '1. 스타벅스 항동점 카드 보기' }));
+    expect(select).toHaveBeenLastCalledWith(branches[0]);
+    fireEvent.click(screen.getByRole('button', { name: '매장 전체 다시 보기' }));
+    await waitFor(() => expect(loadGoogleMaps).toHaveBeenCalledTimes(2));
+    expect(view.container.textContent).not.toContain('37.51234567');
+  });
   it('shows public branch pins immediately while the street-map SDK is unavailable', async () => {
     vi.mocked(loadGoogleMaps).mockRejectedValue(new Error('VITE_GOOGLE_MAPS_KEY not set'));
     const view = render(<CafeNearbyMap stores={branches} />);
-    expect(screen.getByRole('img', { name: '매장 좌표 위치도' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: '매장 좌표 위치도' })).toBeInTheDocument();
     expect(view.container.querySelectorAll('circle')).toHaveLength(2);
     expect(screen.getByText(/고유 지점 2곳 · 브랜드 2개/)).toBeInTheDocument();
     await screen.findByText(/도로지도 연결 없이 공개 매장 좌표/);
@@ -36,6 +51,24 @@ describe('visible nearby coordinate map', () => {
     view.rerender(<CafeNearbyMap stores={[branches[1]]} />);
     expect(view.container.querySelectorAll('circle')).toHaveLength(1);
     expect(screen.getByText(/고유 지점 1곳 · 브랜드 1개/)).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /스타벅스 항동점/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /스타벅스 항동점/ })).not.toBeInTheDocument();
+    await screen.findByText(/도로지도 연결 없이/);
   });
+});
+
+it('connects SDK marker clicks and selected cards using only public store positions', async () => {
+ const clicks: (() => void)[] = [];
+ const panTo = vi.fn(); const fitBounds = vi.fn(); const setOpacity = vi.fn();
+ class MapMock { getZoom = () => 15; setZoom = vi.fn(); panTo = panTo; fitBounds = fitBounds; unbindAll = vi.fn(); }
+ class MarkerMock { setMap = vi.fn(); setZIndex = vi.fn(); setOpacity = setOpacity; addListener(_name: string, handler: () => void) { clicks.push(handler); } }
+ class BoundsMock { extend = vi.fn(); }
+ const sdk = { Map: MapMock, Marker: MarkerMock, LatLngBounds: BoundsMock, event: { addListenerOnce: (_map: unknown, _event: string, handler: () => void) => handler(), clearInstanceListeners: vi.fn() } };
+ vi.mocked(loadGoogleMaps).mockResolvedValue(sdk as never);
+ const select = vi.fn();
+ const view = render(<CafeNearbyMap stores={branches} onSelect={select} />);
+ await waitFor(() => expect(clicks).toHaveLength(2));
+ clicks[1](); expect(select).toHaveBeenCalledWith(branches[1]);
+ view.rerender(<CafeNearbyMap stores={branches} selectedStoreKey="b" onSelect={select} />);
+ expect(panTo).toHaveBeenCalledWith({ lat: branches[1].latitude, lng: branches[1].longitude });
+ expect(fitBounds).toHaveBeenCalled();
 });
