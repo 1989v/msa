@@ -76,7 +76,9 @@ export const fetchGasAreas = async (): Promise<RankingScope[]> => {
 
 
 export type CaffeineStatus = 'DISCLOSED' | 'ZERO' | 'DECAF' | 'UNDISCLOSED';
+export type CafeMatchType = 'EXACT' | 'SIMILAR' | 'RELATED';
 export interface CafeDrink {
+  matchType?: CafeMatchType | null; conceptId?: string | null;
   drinkKey: string;
   drinkName?: string;
   brandSlug: string; brandName: string; menuName: string; menuNameEn: string | null;
@@ -96,18 +98,20 @@ export interface CafeDrinkPage { content: CafeDrink[]; totalElements: number; pa
 export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string }
 export interface CafeGroup { group: string; count: number }
 export interface CafeFilters {
+  match?: 'all' | 'exact' | 'similar' | 'related'; includeRelated?: boolean;
   drinkName?: string;
+  nearbySort?: 'distance';
   grouped?: boolean;
   category?: string; // UI category slug; API queries use the expanded group/caffeine fields.
   q?: string; brand?: string[]; group?: string | string[]; temperature?: string;
-  maxSugar?: number; maxCaffeine?: number; maxKcal?: number; sizeLabel?: string; caffeine?: 'none' | 'zero' | 'decaf'; caffeineStatus?: CaffeineStatus[]; basis?: 'serving' | '100ml';
+  maxSugar?: number; maxCaffeine?: number; maxKcal?: number; sizeLabel?: string; caffeine?: 'none' | 'zero' | 'decaf' | 'positive'; caffeineStatus?: CaffeineStatus[]; basis?: 'serving' | '100ml';
   direction?: 'asc' | 'desc';
   sort?: 'sugar' | 'caffeine' | 'kcal' | 'sugarPer100ml'; page?: number; size?: number;
 }
 export const fetchCafeDrinks = async (filters: CafeFilters): Promise<CafeDrinkPage> => {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
-    if (key === 'category') return;
+    if (key === 'category' || key === 'nearbySort') return;
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
     else if (value !== undefined && value !== '') params.set(key, String(value));
   });
@@ -123,14 +127,14 @@ export const fetchCafeDrink = async (drinkKey: string): Promise<CafeDrink> =>
 
 export interface CafeSearchBrand { brandSlug: string; brandName: string; menus: CafeBrandVariants[] }
 export interface CafeBrandFacet { brandSlug: string; brandName: string; count: number }
-export interface CafeDrinkName { drinkName: string; brandCount: number; rowCount: number }
+export interface CafeDrinkName { matchType?: CafeMatchType | null; conceptId?: string | null; drinkName: string; brandCount: number; rowCount: number }
 export interface CafeBrandVariants { brandSlug: string; brandName: string; representative: CafeDrink; variants: CafeDrink[] }
 export const fetchCafeDrinkNames = async (q: string): Promise<CafeDrinkName[]> =>
   (await api.get<ApiResponse<CafeDrinkName[]>>('/api/v1/ranking/cafe/drink-names', { params: { q } })).data.data;
 export const fetchCafeComparison = async (name: string, filters: CafeFilters): Promise<CafeBrandVariants[]> => {
   const params = new URLSearchParams({ name });
   Object.entries(filters).forEach(([key, value]) => {
-    if (key === 'category') return;
+    if (key === 'category' || key === 'nearbySort') return;
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
     else if (value !== undefined) params.set(key, String(value));
   });

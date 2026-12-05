@@ -146,7 +146,7 @@ const GAME_PLAY_PATH = /^\/(en\/)?games\/(?!genre\/)[^/]+\/?$/;
  */
 const PLACE_DETAIL_PATH = /^\/(en\/)?attractions\/[^/]+\/?$/;
 
-export function shellTabsFor(hostname: string, pathname: string): ShellTab[] | null {
+export function shellTabsFor(hostname: string, pathname: string, search = ''): ShellTab[] | null {
   if (GAME_PLAY_PATH.test(pathname)) return null;
   // 로그인·OAuth 콜백 — 일회성 중단 화면이라 탭바가 목적을 흐린다 (게임 플레이와 같은
   // 몰입 판정). 나가는 길은 LoginShell 의 로고·푸터 서비스 탐색이 이미 제공한다.
@@ -159,5 +159,11 @@ export function shellTabsFor(hostname: string, pathname: string): ShellTab[] | n
   if (sub === 'place') return PLACE_DETAIL_PATH.test(pathname) ? null : PLACE_TABS;
   if (sub === 'game') return GAME_TABS;
   if (sub === 'blog') return BLOG_TABS;
+  if (pathname === '/cafe' || pathname.startsWith('/cafe/')) return [
+    {key:'cafe',label:'음료 찾기',icon:Compass,to:'/cafe',isActive:()=>!new URLSearchParams(search).has('view')},
+    {key:'cafe-saved',label:'찜한 음료',icon:Heart,to:'/cafe?view=saved',isActive:()=>new URLSearchParams(search).get('view')==='saved'},
+    {key:'portal',label:'포털',icon:Home,to:'/',isActive:()=>false},
+    EXPLORER_TAB,
+  ];
   return APEX_TABS;
 }

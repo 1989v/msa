@@ -1,5 +1,5 @@
 /* Cafe is a local surface. Tokens do not change the shared portal navigation. */
-.cafe-page {
+.cafe-page, .kh-tabbar--cafe {
   --cafe-bg: #fbfaf7; --cafe-surface: #ffffff; --cafe-soft: #f4f3ef;
   --cafe-text: #192326; --cafe-muted: #606569; --cafe-line: #e7e5df;
   --cafe-cta: #123f46; --cafe-on-cta: #ffffff; --cafe-active: #d9eee3; --cafe-active-text: #174d3b;
@@ -12,9 +12,11 @@
   --cafe-icon-sugar-top: #8dcc65; --cafe-icon-sugar-front: #59a441; --cafe-icon-sugar-side: #32823c; --cafe-icon-flame-outer: #ff7047; --cafe-icon-flame-inner: #d94332;
   --cafe-brand-green: #176447; --cafe-brand-blue: #2451a0; --cafe-brand-yellow: #ffe16c; --cafe-brand-purple: #71378f; --cafe-brand-brown: #69472f; --cafe-brand-teal: #275e64; --cafe-brand-on-dark: #ffffff; --cafe-brand-on-yellow: #3a3012;
   --ko-surface-0: var(--cafe-bg); --ko-surface-1: var(--cafe-surface); --ko-surface-2: var(--cafe-soft); --ko-text-primary: var(--cafe-text); --ko-text-secondary: var(--cafe-muted); --ko-border-subtle: var(--cafe-line); --ko-border-default: var(--cafe-line); --ko-accent-primary: var(--cafe-cta); --ko-accent-text: var(--cafe-active-text);
+}
+.cafe-page {
   box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 20px 20px calc(var(--kh-shell-bottom, 0px) + 32px); min-height: 80dvh; background: var(--cafe-bg); color: var(--cafe-text); font-variant-numeric: tabular-nums; line-height: 1.5;
 }
-:root[data-theme='dark'] .cafe-page {
+:root[data-theme='dark'] .cafe-page, :root[data-theme='dark'] .kh-tabbar--cafe {
   --cafe-bg: #182125; --cafe-surface: #202d32; --cafe-soft: #2b383d; --cafe-text: #f3f4ed; --cafe-muted: #bdc8c9; --cafe-line: #425257;
   --cafe-cta: #b5ddd8; --cafe-on-cta: #133b40; --cafe-active: #25483e; --cafe-active-text: #d5f4df;
   --cafe-sugar-bg: #442c36; --cafe-sugar-text: #ffbed0; --cafe-caffeine-bg: #253e31; --cafe-caffeine-text: #b7e4c1; --cafe-kcal-bg: #42362a; --cafe-kcal-text: #f6d3a7;
@@ -368,3 +370,59 @@
 
 .cafe-curation-menus { grid-template-columns: repeat(3,minmax(0,1fr)); }
 @media (max-width: 480px) { .cafe-curation-types { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* Recipe identity and all three nutrients remain readable at every width. */
+.cafe-match-controls { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
+.cafe-match-controls button { font-size: 0.875rem; }
+.cafe-advanced { grid-column: 1 / -1; border-block: 1px solid var(--cafe-line); }
+.cafe-advanced > summary { display: flex; align-items: center; font-size: 1rem; }
+.cafe-advanced-controls { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); padding-block: var(--ko-space-3); }
+.cafe-compact-table { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--ko-space-3); }
+.cafe-compact-head { position: static; grid-column: 1 / -1; grid-template-columns: 1fr; }
+.cafe-compact-head > span:not(:first-child) { display: none; }
+.cafe-compact-head small { font-size: 0.875rem; }
+.cafe-compact-brand { min-width: 0; padding: var(--ko-space-4); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); }
+.cafe-compact-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--ko-space-3); padding: 0; }
+.cafe-compact-identity { grid-column: 1 / -1; }
+.cafe-compact-name { gap: var(--ko-space-3); }
+.cafe-compact-name .cafe-brand-badge { flex: none; width: 44px; height: 44px; font-size: 0.875rem; }
+.cafe-compact-name strong, .cafe-compact-name > span:last-child > span { display: block; font-size: 1rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.cafe-compact-name small { display: block; font-size: 0.875rem; line-height: 1.5; }
+.cafe-compact-metric { display: flex; align-items: start; flex-direction: column; padding: var(--ko-space-2); min-width: 0; border-radius: var(--kh-radius); }
+.cafe-metric-label { font-size: 0.875rem; }
+.cafe-compact-metric .cafe-metric { flex-wrap: wrap; text-align: start; }
+.cafe-compact-metric .cafe-metric b { font-size: 1.25rem; overflow-wrap: anywhere; }
+.cafe-compact-metric .cafe-metric small { font-size: 0.875rem; }
+.cafe-compact-actions > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--ko-space-2); margin-top: var(--ko-space-3); }
+.cafe-compact-actions details { flex: 1; min-width: 0; font-size: 0.875rem; text-align: end; }
+.cafe-compact-actions summary { display: flex; justify-content: end; align-items: center; }
+.cafe-saved { display: grid; gap: var(--ko-space-4); }
+@media (min-width: 768px) {
+  .cafe-page { max-width: 1280px; padding-inline: var(--ko-space-8); }
+  .cafe-quick-compare { gap: var(--ko-space-6); }
+  .cafe-search-scope, .cafe-quick-chips, .cafe-shortcut-rail { max-width: 48rem; }
+  .cafe-essential-controls { grid-template-columns: repeat(3,minmax(0,12rem)); }
+  .cafe-compact-table { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cafe-home-curation { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cafe-home-curation > :first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) { .cafe-compact-table { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.cafe-quick-compare { gap: var(--ko-space-3); }
+.cafe-home-curation { margin-block: var(--ko-space-3); }
+.cafe-home-filters > summary { display: flex; align-items: center; font-size: 1rem; }
+.cafe-home-filters[open] > summary { margin-bottom: var(--ko-space-2); }
+.cafe-page .cafe-metric-cell--sugar, .cafe-page .cafe-metric-cell--caffeine, .cafe-page .cafe-metric-cell--kcal { background: transparent; color: var(--cafe-text); }
+.cafe-compact-metric + .cafe-compact-metric { border-inline-start: 1px solid var(--cafe-line); }
+.cafe-compact-metric .cafe-metric > small { display: inline; }
+.cafe-compact-min { position: static; width: auto; height: auto; clip-path: none; background: transparent; color: var(--cafe-active-text); font-size: 0.75rem; }
+
+.cafe-compact-brand, .cafe-result-card { border-radius: 1rem; }
+.cafe-compact-metric { justify-content: flex-start; }
+.cafe-compact-metric::after { content: ''; min-height: 1.125rem; }
+.cafe-compact-metric:has(.cafe-compact-min)::after { display: none; }
+.cafe-title-icon { color: var(--cafe-cta); }
+.kh-tabbar--cafe { background: var(--cafe-bg); border-color: var(--cafe-line); }
+.kh-tabbar--cafe .kh-tabbar-item { color: var(--cafe-muted); font-size: 0.75rem; }
+.kh-tabbar--cafe .kh-tabbar-item.is-active { color: var(--cafe-cta); }
+.kh-tabbar--cafe .kh-tabbar-item::before { background: var(--cafe-cta); }
+.kh-tabbar--cafe .kh-tabbar-item:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: -3px; }

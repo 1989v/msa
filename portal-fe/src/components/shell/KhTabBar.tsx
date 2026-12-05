@@ -21,9 +21,9 @@ import {
  * 'tab' 으로 돌려 스택 전환 애니메이션을 비껴간다.
  */
 export default function KhTabBar() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [openSheet, setOpenSheet] = useState<'genres' | 'explorer' | null>(null);
-  const tabs = shellTabsFor(window.location.hostname, pathname);
+  const tabs = shellTabsFor(window.location.hostname, pathname, search);
   const active = tabs !== null;
 
   // 탭바가 있을 때만 본문 하단 여백을 연다 (kh-shell.css 의 data-tabbar 규칙)
@@ -44,7 +44,7 @@ export default function KhTabBar() {
 
   return (
     <>
-      <nav className="kh-tabbar" aria-label={lang === 'en' ? 'Primary' : '주 메뉴'}>
+      <nav className={`kh-tabbar${pathname === '/cafe' || pathname.startsWith('/cafe/') ? ' kh-tabbar--cafe' : ''}`} aria-label={lang === 'en' ? 'Primary' : '주 메뉴'}>
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.isActive(pathname);

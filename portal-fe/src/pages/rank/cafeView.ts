@@ -8,11 +8,11 @@ export const caffeineLabel = (drink: Pick<CafeDrink, 'caffeineMg' | 'caffeineSta
 };
 
 export const volumeExplanation = '공식 브랜드 사이즈표 기준 컵 용량입니다. 실제 음료량은 다를 수 있습니다.';
-export const weightEstimateNote = '중량(g)만 공개된 음료는 1g≈1ml로 추정해 100ml당 값 앞에 ≈를 붙입니다.';
-export const volumeLabel = (drink: Pick<CafeDrink, 'sizeLabel' | 'cupVolumeMl' | 'servingBasis'> & Partial<Pick<CafeDrink, 'volumeSource'>>): string => {
+export const weightEstimateNote = '중량(g)은 용량(ml)으로 환산하지 않습니다. 공식 용량이 없는 음료의 100ml당 값은 산출하지 않습니다.';
+export const verifiedCafeVolume = (drink: Pick<CafeDrink, 'cupVolumeMl'> & Partial<Pick<CafeDrink, 'volumeSource' | 'volumeMl'>>) => ((drink.volumeSource === undefined && drink.volumeMl === drink.cupVolumeMl) || drink.volumeSource === 'ROW' || drink.volumeSource === 'ADMIN_VERIFIED') && drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0;
+export const volumeLabel = (drink: Pick<CafeDrink, 'sizeLabel' | 'cupVolumeMl' | 'servingBasis'> & Partial<Pick<CafeDrink, 'volumeSource' | 'volumeMl'>>): string => {
   const weight = drink.servingBasis?.match(/제공량\s*\(g\)\s*(\d+(?:\.\d+)?)/i)?.[1] ?? drink.servingBasis?.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*g(?:$|[^a-z])/i)?.[1];
-  const amount = drink.volumeSource === 'WEIGHT_ESTIMATE' && weight ? `${weight}g(≈${drink.cupVolumeMl}ml 추정)`
-    : drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0 ? `${drink.cupVolumeMl}ml` : weight ? `${weight}g` : '용량 미표시';
+  const amount = verifiedCafeVolume(drink) ? `${drink.cupVolumeMl}ml` : weight ? `${weight}g` : '용량 미표시';
   return drink.sizeLabel ? `${drink.sizeLabel} · ${amount}` : amount;
 };
 
@@ -23,13 +23,12 @@ export const metricUnits = { sugar: 'g', caffeine: 'mg', kcal: 'kcal' };
 export const formatCafeNumber = (value: number): string => value > 0 && value < 0.05 ? '<0.1' : Number(value.toFixed(1)).toString();
 export function cafeMetric(drink: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): { amount: string; unit?: string; status?: string } {
   if (metric === 'caffeine' && drink.caffeineStatus === 'UNDISCLOSED') return { amount: '미공개' };
-  if (basis === '100ml' && !(drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0)) return { amount: '산출 불가', status: metric === 'caffeine' && drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined };
+  if (basis === '100ml' && !verifiedCafeVolume(drink)) return { amount: '산출 불가', status: metric === 'caffeine' && drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined };
   const value = basis === '100ml'
     ? { sugar: drink.sugarPer100ml, caffeine: drink.caffeinePer100ml, kcal: drink.kcalPer100ml }[metric]
     : { sugar: drink.sugarG, caffeine: drink.caffeineMg, kcal: drink.kcal }[metric];
-  const estimated = basis === '100ml' && drink.volumeSource === 'WEIGHT_ESTIMATE';
   return {
-    amount: value == null || !Number.isFinite(value) ? (metric === 'caffeine' ? '미확정' : '미공개') : `${estimated ? '≈' : ''}${formatCafeNumber(value)}`,
+    amount: value == null || !Number.isFinite(value) ? (metric === 'caffeine' ? '미확정' : '미공개') : formatCafeNumber(value),
     unit: value == null || !Number.isFinite(value) ? undefined : metricUnits[metric],
     status: metric === 'caffeine' ? (drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined) : undefined,
   };
@@ -41,6 +40,6 @@ export function cafeMetricValue(drink: CafeDrink, metric: CafeMetric, basis: 'se
   const value = { sugar: drink.sugarG, caffeine: drink.caffeineMg, kcal: drink.kcal }[metric];
   if (value == null || !Number.isFinite(value)) return null;
   if (basis === 'serving') return value;
-  return drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0
-    ? value * 100 / drink.cupVolumeMl : null;
+  return verifiedCafeVolume(drink)
+    ? value * 100 / drink.cupVolumeMl! : null;
 }

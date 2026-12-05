@@ -69,3 +69,10 @@ it('shares multiple selected brands and decaf without losing query, basis or tem
   expect(readCafeFilters(params)).toMatchObject({ q: '바닐라 라떼', brand: ['a', 'b'], caffeine: 'decaf', basis: '100ml', temperature: 'HOT' });
   expect(writeCafeFilters({ ...filters, brand: [] }).has('brand')).toBe(false);
 });
+
+it('preserves the literal alias and opt-in related match through history URLs', () => {
+  const filters = readCafeFilters(new URLSearchParams('q=녹차&match=related&includeRelated=true'));
+  expect(filters).toMatchObject({ q: '녹차', match: 'related', includeRelated: true });
+  expect(readCafeFilters(writeCafeFilters(filters))).toEqual(filters);
+  expect(readCafeFilters(new URLSearchParams('match=garbage')).match).toBe('all');
+});

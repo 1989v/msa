@@ -23,7 +23,7 @@ describe('shared café recipe card', () => {
     expect(view.container.querySelector('.cafe-brand-badge img')).toHaveAttribute('src', '/cafe/brands/starbucks.png');
     expect(screen.getByLabelText('순위 2')).toHaveTextContent('2');
     expect(screen.getByLabelText('카페인 5mg')).toHaveTextContent('디카페인');
-    expect(screen.getByText(/400g\(≈400ml 추정\)/)).toBeInTheDocument();
+    expect(screen.getByText(/400g/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '디카페인 라떼' })).toHaveAttribute('href', '/cafe/drinks/decaf-latte?basis=serving');
     const details = screen.getByText('상세 영양정보 · 출처').closest('details')!;
     expect(details).not.toHaveAttribute('open');

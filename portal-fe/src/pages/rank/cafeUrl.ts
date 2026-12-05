@@ -9,14 +9,18 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
   const sort = params.get('sort');
   const category = cafeCategory(params.get('category'));
   return {
+    nearbySort: params.get('nearbySort') === 'distance' ? 'distance' : undefined,
+    match: ['exact', 'similar', 'related'].includes(params.get('match') ?? '') ? params.get('match') as CafeFilters['match'] : 'all',
+    includeRelated: params.get('includeRelated') === 'true',
     direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
+    drinkName: params.get('drinkName')?.slice(0,120) || undefined,
     q: params.get('q')?.slice(0, 120) || undefined,
     brand: params.getAll('brand').filter(value => /^[a-z0-9-]+$/.test(value)),
     group: params.getAll('group').filter(Boolean).length > 1 ? params.getAll('group').filter(Boolean) : params.get('group') || undefined,
     temperature: ['HOT', 'ICE'].includes(params.get('temperature') ?? '') ? params.get('temperature')! : undefined,
     maxSugar: number('maxSugar', 1000), maxCaffeine: number('maxCaffeine', 10000), maxKcal: number('maxKcal', 10000),
     sizeLabel: params.get('sizeLabel')?.slice(0, 120) || undefined,
-    caffeine: ['none', 'zero', 'decaf'].includes(params.get('caffeine') ?? '') ? params.get('caffeine') as CafeFilters['caffeine'] : undefined,
+    caffeine: ['none', 'zero', 'decaf', 'positive'].includes(params.get('caffeine') ?? '') ? params.get('caffeine') as CafeFilters['caffeine'] : undefined,
     caffeineStatus: params.getAll('caffeineStatus').filter((value): value is CaffeineStatus => ['ZERO', 'DECAF', 'DISCLOSED', 'UNDISCLOSED'].includes(value)),
     basis: params.get('basis') === '100ml' || sort === 'sugarPer100ml' ? '100ml' : 'serving',
     sort: ['sugar', 'caffeine', 'kcal', 'sugarPer100ml'].includes(sort ?? '') ? sort as CafeFilters['sort'] : 'sugar',

@@ -12,6 +12,7 @@ import { CAFE_INDEX_MIN_BRANDS, cafeMeta } from '../../seo/copy.mjs';
 import { cafeMetric, metricNames, volumeLabel, volumeExplanation, type CafeMetric } from './cafeView';
 import { readCafeFilters, writeCafeFilters } from './cafeUrl';
 import CafeNearby from './CafeNearby';
+import CafeSaved from './CafeSaved';
 import CafeQuickCompare from './CafeQuickCompare';
 import CafeNearbyToggle from './CafeNearbyToggle';
 import CompactRows from './CafeCompactRows';
@@ -26,7 +27,7 @@ import './CafePage.css';
 
 const metrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
 const trademarkNote = '카페 상호와 로고는 각 권리자의 상표이며, 이 서비스는 해당 브랜드와 제휴 관계가 없습니다.';
-const variantLabel = (drink: CafeDrink) => [drink.temperature, drink.sizeLabel?.replace(/\([^)]*\)/g, '').trim(), drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0 ? `${drink.volumeSource === 'WEIGHT_ESTIMATE' ? '≈' : ''}${drink.cupVolumeMl}ml` : undefined, drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ') || '기본 · 용량 미표시';
+const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink), drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ');
 function Metric({ drink, metric, basis = 'serving' }: { drink: CafeDrink; metric: CafeMetric; basis?: 'serving' | '100ml' }) {
   const value = cafeMetric(drink, metric, basis);
   return <span className="cafe-metric" aria-label={`${metricNames[metric]} ${value.amount}${value.unit ?? ''}${basis === '100ml' ? ' / 100ml' : ''} ${value.status ?? ''}`}><b>{value.amount}</b>{value.unit && <small>{value.unit}</small>}{value.status && <small className="cafe-caffeine-state">{value.status}</small>}</span>;
@@ -108,7 +109,7 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   return <main ref={root} className={`cafe-page ${canonical ? 'cafe-landing' : ''} ${drinkName ? 'cafe-drink-page' : ''} ${conditionResults ? 'cafe-condition-results' : ''} ${searchPage ? 'cafe-search-page' : ''}`}>
     {filterPage ? <CafeFilter filters={filters} /> : canonical ? <>
       <header className="cafe-home-header"><span className="cafe-title-icon"><CafeIcon kind="cup" /></span><div><h1>카페 음료 비교</h1><p>내게 맞는 음료를 쉽게 찾아보세요!</p></div><AppInstallMenu /><ThemeToggle /></header>
-      <CafeQuickCompare nearbyEnabled={canNearby} onNearbyOpen={onNearbyOpen} />
+      {params.get('view')==='saved'?<CafeSaved />:<CafeQuickCompare nearbyEnabled={canNearby} onNearbyOpen={onNearbyOpen} />}
       <details className="cafe-source-card"><summary>공식 영양정보 · 출처 안내</summary><p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p><p className="cafe-note">{trademarkNote}</p>{brands.data?.map(brand => <p key={brand.brandSlug}>{brand.brandName} · <time>{brand.checkedAt}</time> · {brand.sourceUrls[0] && <><a href={`${new URL(brand.sourceUrls[0]).origin}/`} target="_blank" rel="noopener noreferrer">공식 사이트 ↗</a> · </>}메뉴 {new Set(brand.sourceUrls).size}개 페이지에서 확인</p>)}{brands.isError && <button onClick={() => void brands.refetch()}>출처 다시 시도</button>}</details>
     </> : drinkName ? <>
       {toolbar('메뉴 비교', '/cafe', true)}
@@ -148,6 +149,6 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
       </>}
     </section> : null}
     {shareMessage && <p role="status" className="cafe-share-message">{shareMessage}</p>}
-    {!filterPage && <Footer />}
+    {!filterPage && <><Footer /></>}
   </main>;
 }

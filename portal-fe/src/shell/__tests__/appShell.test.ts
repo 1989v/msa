@@ -55,3 +55,9 @@ describe('shellTabsFor — 호스트별 탭', () => {
     expect(shellTabsFor('game.1989v.com', '/games/genre/puzzle')).not.toBeNull();
   });
 });
+
+it('uses café navigation only inside café while retaining portal and services', () => {
+  expect(shellTabsFor('1989v.com','/cafe')?.map(tab=>tab.key)).toEqual(['cafe','cafe-saved','portal','services']);
+  const tabs = shellTabsFor('1989v.com','/cafe','?view=saved')!;
+  expect(tabs.filter(tab=>tab.isActive('/cafe')).map(tab=>tab.key)).toEqual(['cafe-saved']);
+});

@@ -15,7 +15,7 @@ describe('카페인 상태 구분', () => {
 
 describe('컵 용량 표기', () => {
   it('사이즈와 ml를 함께 보여준다', () => {
-    expect(volumeLabel({ sizeLabel: 'R', cupVolumeMl: 414, servingBasis: null })).toBe('R · 414ml');
+    expect(volumeLabel({ sizeLabel: 'R', cupVolumeMl: 414, volumeSource:'ROW', servingBasis: null })).toBe('R · 414ml');
   });
   it('g은 무게로 남기고 미표시 용량은 구별한다', () => {
     expect(volumeLabel({ sizeLabel: null, cupVolumeMl: null, servingBasis: '1회 제공량(g) 310' })).toBe('310g');
@@ -41,13 +41,22 @@ it('never leaks nonfinite or missing values through metadata labels', () => {
 });
 
 describe('중량 기준 추정 용량', () => {
-  it('g만 공개된 음료는 100ml당 값 앞에 ≈를 붙이고 용량 출처를 밝힌다', async () => {
+  it('g만 공개된 음료는 ml로 환산하거나 100ml 비교에 사용하지 않는다', async () => {
     const { cafeMetric } = await import('../cafeView');
     const drink = { sugarG: 31, caffeineMg: 156, kcal: 15, sugarPer100ml: 10, caffeinePer100ml: 50.3226, kcalPer100ml: 4.8387, cupVolumeMl: 310, volumeSource: 'WEIGHT_ESTIMATE', caffeineStatus: 'DISCLOSED', servingBasis: '1회 제공량(g) 310', sizeLabel: 'S' } as unknown as Parameters<typeof cafeMetric>[0];
-    expect(cafeMetric(drink, 'sugar', '100ml').amount).toBe('≈10');
-    expect(cafeMetric(drink, 'caffeine', '100ml').amount).toBe('≈50.3');
+    expect(cafeMetric(drink, 'sugar', '100ml').amount).toBe('산출 불가');
+    expect(cafeMetric(drink, 'caffeine', '100ml').amount).toBe('산출 불가');
     expect(cafeMetric(drink, 'sugar', 'serving').amount).toBe('31');
     expect(cafeMetric({ ...drink, volumeSource: 'ROW' }, 'sugar', '100ml').amount).toBe('10');
-    expect(volumeLabel(drink)).toBe('S · 310g(≈310ml 추정)');
+    expect(volumeLabel(drink)).toBe('S · 310g');
   });
+});
+
+it('requires source evidence for cached volume and never accepts brand size estimates for 100ml values', async () => {
+  const { cafeMetricValue } = await import('../cafeView');
+  const row = {cupVolumeMl:400,volumeMl:null,volumeSource:undefined,sugarG:8} as unknown as Parameters<typeof cafeMetricValue>[0];
+  expect(cafeMetricValue(row,'sugar','100ml')).toBeNull();
+  expect(cafeMetricValue({...row,volumeMl:400},'sugar','100ml')).toBe(2);
+  expect(cafeMetricValue({...row,volumeSource:'BRAND_SIZE_TABLE'},'sugar','100ml')).toBeNull();
+  expect(cafeMetricValue({...row,volumeSource:'ADMIN_VERIFIED'},'sugar','100ml')).toBe(2);
 });
