@@ -135,7 +135,8 @@ class RankingAdminAcceptanceTest : BehaviorSpec({
             service.correct(key(a), patch(key(a), mapOf("volumeMl" to FieldChange("SET", "500"))), 27)
             query.find(key(a))!!.volumeSource shouldBe VolumeSource.ADMIN_VERIFIED
             service.correct(key(a), patch(key(a), mapOf("volumeMl" to FieldChange("RESET"))), 27)
-            query.find(key(a))!!.cupVolumeMl!!.compareTo(BigDecimal("414")) shouldBe 0
+            query.find(key(a))!!.cupVolumeMl shouldBe null
+            query.find(key(a))!!.volumeSource shouldBe VolumeSource.BRAND_SIZE_TABLE
             JsonMapper.builder().findAndAddModules().build().writeValueAsString(sourceRepo.findAll().single().toDomain()) shouldBe sourceHash
             shouldThrow<IllegalArgumentException> { service.correct(key(a), patch(key(a), mapOf("sugarG" to FieldChange("SET", "-1"))), 27) }
             shouldThrow<IllegalArgumentException> { service.correct(key(a), patch(key(a), mapOf("brandSlug" to FieldChange("SET", "x"))), 27) }
@@ -145,7 +146,8 @@ class RankingAdminAcceptanceTest : BehaviorSpec({
             val a = cafeItem("a", "메뉴", CaffeineStatus.UNDISCLOSED).copy(volumeMl = null, servingBasis = "300g")
             load(a)
             val stored = query.find(key(a))!!
-            stored.cupVolumeMl!!.compareTo(java.math.BigDecimal("300")) shouldBe 0
+            stored.cupVolumeMl shouldBe null
+            stored.sugarPer100ml shouldBe null
             stored.volumeSource shouldBe VolumeSource.WEIGHT_ESTIMATE
             stored.volumeMl shouldBe null
             shouldThrow<IllegalArgumentException> { service.correct(key(a), patch(key(a), mapOf("caffeineMg" to FieldChange("SET", "0"))), 27) }

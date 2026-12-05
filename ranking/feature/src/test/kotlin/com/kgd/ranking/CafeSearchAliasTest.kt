@@ -34,11 +34,11 @@ class CafeSearchAliasTest : BehaviorSpec({
         Then("groups aliases and distinct brands in SQL before autocomplete limit") {
             listOf("말차","녹차","matcha","green tea").forEach { q ->
                 val names=repository.names(q)
-                names.size shouldBe 20
-                val canonical=names.single { it.drinkName=="녹차라떼" }
-                canonical.brandCount shouldBe 3
-                canonical.rowCount shouldBe 3
-                names.any { it.drinkName.contains("말차") } shouldBe false
+                names.size shouldBe 3
+                val literal=names.single { it.drinkName=="녹차라떼" }
+                literal.brandCount shouldBe 1
+                literal.rowCount shouldBe 1
+                names.any { it.drinkName.contains("말차") } shouldBe true
             }
         }
         Then("search and exact comparison include every recipe while keeping original names") {

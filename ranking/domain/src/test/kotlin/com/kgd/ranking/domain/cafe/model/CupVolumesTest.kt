@@ -29,11 +29,13 @@ class CupVolumesTest : BehaviorSpec({
             source.cupVolumeMl shouldBe source.volumeMl
             source.volumeSource shouldBe VolumeSource.ROW
         }
-        Then("파생 컵 용량으로 세 영양 농도를 계산한다") {
+        Then("기존 저장용 농도는 유지하고 검증된 제공량을 따로 판별한다") {
             val ice = drink.copy(sizeLabel = "R", temperature = "ICE")
+            ice.verifiedVolumeMl shouldBe null
             ice.sugarPer100ml shouldBe BigDecimal("10.0000")
             ice.caffeinePer100ml shouldBe BigDecimal("20.0000")
             ice.kcalPer100ml shouldBe BigDecimal("50.0000")
+            ice.copy(volumeMl = BigDecimal("414")).sugarPer100ml shouldBe BigDecimal("10.0000")
             ice.volumeMl shouldBe null
             drink.copy(sizeLabel = "R").sugarPer100ml shouldBe null
         }
@@ -55,6 +57,7 @@ class CupVolumesTest : BehaviorSpec({
                 estimated.cupVolumeMl shouldBe ml.toBigDecimal()
                 estimated.volumeSource shouldBe VolumeSource.WEIGHT_ESTIMATE
                 estimated.volumeMl shouldBe null
+                estimated.verifiedVolumeMl shouldBe null
             }
             drink.copy(brandSlug = "parisbaguette", servingBasis = "총 내용량: 제품 뒷면참조g").volumeSource shouldBe VolumeSource.NONE
             drink.copy(brandSlug = "dunkin", servingBasis = "카페인 120mg").volumeSource shouldBe VolumeSource.NONE

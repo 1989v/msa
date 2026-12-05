@@ -1,11 +1,55 @@
 package com.kgd.ranking.domain.cafe.model
 
-/** Search equivalence only: stored recipe names and stable detail keys remain unchanged. */
+/** Literal search identity only. Recipe equivalence lives in the curated dictionary, never replacement. */
 object CafeSearchNames {
-    val aliases = listOf(
-        "greentea" to "녹차", "matcha" to "녹차", "말차" to "녹차",
-        "americano" to "아메리카노", "cafelatte" to "카페라떼", "cafélatte" to "카페라떼",
-        "vanilla" to "바닐라", "latte" to "라떼",
+    fun canonical(value: String): String = DrinkNames.normalize(value).lowercase()
+}
+
+enum class CafeMatchType { EXACT, SIMILAR, RELATED }
+data class CafeConceptAssignment(val drinkKey: String, val matchType: CafeMatchType)
+data class CafeSearchConcept(val id: String, val label: String, val aliases: List<String>,
+    val relatedAliases: List<String> = emptyList(), val assignments: List<CafeConceptAssignment> = emptyList(), val queryAliases: List<String> = emptyList())
+data class CafeSearchDictionary(val revision: Long = 0, val concepts: List<CafeSearchConcept> = CafeSearchSeeds.concepts, val excludedDrinkKeys: List<String> = emptyList())
+
+/** Bounded deliberate recipes. An ingredient substring never assigns an arbitrary menu to a recipe. */
+object CafeSearchSeeds {
+    val concepts = listOf(
+        CafeSearchConcept("americano", "아메리카노", listOf("아메리카노", "americano")),
+        CafeSearchConcept("cafe-latte", "카페라떼", listOf("카페라떼", "cafelatte", "cafélatte")),
+        CafeSearchConcept("green-tea-latte", "말차·녹차라떼", listOf("녹차라떼", "말차라떼", "그린티라떼", "제주말차라떼", "제주첫물말차라떼", "제주그린티라떼", "Green Tea Latte", "Matcha Latte"), listOf("말차크림라떼", "리얼말차콜드브루", "제주말차라떼프라페", "말차초코라떼", "우지딥말차베리라떼"), queryAliases = listOf("녹차", "말차", "그린티", "green tea", "matcha")),
+        CafeSearchConcept("condensed-milk-latte", "연유·돌체라떼", listOf("연유라떼", "돌체라떼", "카페돌체라떼", "스타벅스돌체라떼", "연유카페라떼"), listOf("연유콜드브루", "돌체콜드브루")),
+        CafeSearchConcept("vanilla-latte", "바닐라라떼", listOf("바닐라라떼", "바닐라빈라떼", "바닐라빈카페라떼", "Vanilla Latte"), listOf("바닐라크림라떼")),
+        CafeSearchConcept("cafe-mocha", "카페모카", listOf("카페모카", "모카라떼", "Cafe Mocha", "Café Mocha"), listOf("화이트초콜릿모카")),
+        CafeSearchConcept("black-sesame-latte", "흑임자·검은깨라떼", listOf("흑임자라떼", "검은깨라떼"), listOf("흑임자크림라떼", "흑임자카페라떼")),
     )
-    fun canonical(value: String): String = aliases.fold(DrinkNames.normalize(value).lowercase()) { name, (alias, canonical) -> name.replace(alias, canonical) }
+}
+
+object CafeSemanticSearch {
+    fun concept(query: String, dictionary: CafeSearchDictionary): CafeSearchConcept? {
+        val normalized = CafeSearchNames.canonical(query)
+        return dictionary.concepts.firstOrNull { c ->
+            (c.aliases + c.relatedAliases + c.queryAliases + c.label).any { CafeSearchNames.canonical(it) == normalized }
+        } ?: dictionary.concepts.filter { c -> normalized.isNotEmpty() &&
+            (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(normalized) }
+        }.singleOrNull()
+    }
+    fun classify(query: String, name: String, key: String, dictionary: CafeSearchDictionary): CafeMatchType? {
+        if (CafeSearchNames.canonical(query) == CafeSearchNames.canonical(name)) return CafeMatchType.EXACT
+        val concept = concept(query, dictionary) ?: return null
+        if (key in dictionary.excludedDrinkKeys) return null
+        dictionary.concepts.firstOrNull { c -> c.assignments.any { it.drinkKey == key } }?.let { owner ->
+            return if (owner.id == concept.id) owner.assignments.first { it.drinkKey == key }.matchType else null
+        }
+        val normalized = CafeSearchNames.canonical(name)
+        return when {
+            concept.aliases.any { CafeSearchNames.canonical(it) == normalized } -> CafeMatchType.SIMILAR
+            concept.relatedAliases.any { CafeSearchNames.canonical(it) == normalized } -> CafeMatchType.RELATED
+            else -> null
+        }
+    }
+    fun assignedConcept(name: String, key: String, dictionary: CafeSearchDictionary): CafeSearchConcept? {
+        if (key in dictionary.excludedDrinkKeys) return null
+        return dictionary.concepts.firstOrNull { c -> c.assignments.any { it.drinkKey == key } }
+            ?: dictionary.concepts.firstOrNull { c -> (c.aliases + c.relatedAliases).any { CafeSearchNames.canonical(it) == CafeSearchNames.canonical(name) } }
+    }
 }

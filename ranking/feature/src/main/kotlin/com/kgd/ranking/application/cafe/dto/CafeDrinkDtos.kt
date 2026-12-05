@@ -98,12 +98,14 @@ data class CafeDrinkResponse(
     val officialSourceUrl: String? = null,
     val officialCheckedAt: LocalDate? = null,
     val correctionEvidence: Map<String, CafeCorrectionEvidence> = emptyMap(),
+    val matchType: CafeMatchType? = null,
+    val conceptId: String? = null,
 ) {
     companion object {
         fun of(drink: CafeDrink) = CafeDrinkResponse(
             brandSlug = drink.brandSlug,
             brandName = drink.brandName,
-            menuName = drink.displayName ?: drink.menuName,
+            menuName = drink.menuName,
             menuNameEn = drink.menuNameEn,
             sourceCategory = drink.sourceCategory,
             temperature = drink.temperature,
@@ -127,11 +129,11 @@ data class CafeDrinkResponse(
             checkedAt = drink.checkedAt,
             notes = drink.notes,
             drinkGroup = drink.drinkGroup,
-            sugarPer100ml = drink.sugarPer100ml,
-            caffeinePer100ml = drink.caffeinePer100ml,
-            cupVolumeMl = drink.cupVolumeMl,
+            sugarPer100ml = drink.sugarPer100ml.takeIf { drink.verifiedVolumeMl != null },
+            caffeinePer100ml = drink.caffeinePer100ml.takeIf { drink.verifiedVolumeMl != null },
+            cupVolumeMl = drink.verifiedVolumeMl,
             volumeSource = drink.volumeSource,
-            kcalPer100ml = drink.kcalPer100ml,
+            kcalPer100ml = drink.kcalPer100ml.takeIf { drink.verifiedVolumeMl != null },
             drinkKey = CafeDrinkKey.of(drink),
             drinkName = drink.drinkName,
             displayName = drink.displayName,
@@ -166,16 +168,19 @@ data class CafeDrinkQuery(
     val sizeLabel: String? = null,
     val groups: List<String> = emptyList(),
     val drinkName: String? = null,
+    val match: String = "all",
+    val includeRelated: Boolean = false,
 ) {
     val selectedGroups: List<String> get() = (groups + listOfNotNull(group)).distinct()
 
     init {
+        require(match in setOf("all", "exact", "similar", "related"))
         require(drinkName == null || drinkName.length <= 255) { "Drink name too long" }
         require(direction in setOf("asc", "desc")) { "Unknown direction" }
         require(page >= 0 && size in 1..200) { "page >= 0, size 1..200" }
         require(sort in setOf("sugar", "caffeine", "kcal", "sugarPer100ml")) { "Unknown sort" }
         require(basis in setOf("serving", "100ml")) { "Unknown basis" }
-        require(caffeine == null || caffeine in setOf("none", "zero", "decaf")) { "Unknown caffeine filter" }
+        require(caffeine == null || caffeine in setOf("none", "zero", "decaf", "positive")) { "Unknown caffeine filter" }
         require(caffeine == null || caffeineStatus.isEmpty()) { "Use caffeine or caffeineStatus, not both" }
         require(maxSugar == null || maxSugar.signum() >= 0)
         require(maxCaffeine == null || maxCaffeine.signum() >= 0)
@@ -184,7 +189,7 @@ data class CafeDrinkQuery(
     }
 }
 
-data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long)
+data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long, val matchType: CafeMatchType? = null, val conceptId: String? = null)
 data class CafeDrinkBrandVariants(val brandSlug: String, val brandName: String, val representative: CafeDrinkResponse, val variants: List<CafeDrinkResponse>)
 
 data class CafeSearchBrand(val brandSlug: String, val brandName: String, val menus: List<CafeDrinkBrandVariants>)

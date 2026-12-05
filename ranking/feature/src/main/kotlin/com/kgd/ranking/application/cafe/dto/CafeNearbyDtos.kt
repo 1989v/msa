@@ -21,6 +21,8 @@ class CafeNearbyRequest(
     val groups: List<String> = emptyList(),
     val storeBrands: List<String> = emptyList(),
     val groupByBrand: Boolean = false,
+    val match: String = "all",
+    val includeRelated: Boolean = false,
 ) { override fun toString() = "CafeNearbyRequest(redacted)" }
 
 data class CafeStoreRecord(

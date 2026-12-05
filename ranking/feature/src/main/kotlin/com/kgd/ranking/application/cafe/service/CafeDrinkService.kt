@@ -32,10 +32,15 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     override fun names(q: String) = repository.names(q.take(120))
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun compare(name: String, query: CafeDrinkQuery): List<CafeDrinkBrandVariants> {
-        val groups = repository.variants(name).filter {
+        val rows = if (query.match == "all" && !query.includeRelated) repository.variants(name) else {
+            val all = mutableListOf<CafeDrinkResponse>(); var page = 0
+            do { val found = repository.search(query.copy(q = null, drinkName = name, page = page++, size = 200)); all += found.content } while (page * 200 < found.totalElements)
+            all
+        }
+        val groups = rows.filter {
             (query.brands.isEmpty() || it.brandSlug in query.brands) &&
                 (query.caffeineStatus.isEmpty() || it.caffeineStatus in query.caffeineStatus) &&
-                (query.caffeine == null || when (query.caffeine) { "none" -> it.caffeineStatus.name in setOf("ZERO", "DECAF"); "zero" -> it.caffeineStatus.name == "ZERO"; else -> it.caffeineStatus.name == "DECAF" }) &&
+                (query.caffeine == null || when (query.caffeine) { "none" -> it.caffeineStatus.name in setOf("ZERO", "DECAF"); "zero" -> it.caffeineStatus.name == "ZERO"; "positive" -> it.caffeineStatus.name != "UNDISCLOSED" && it.caffeineMg?.signum() == 1; else -> it.caffeineStatus.name == "DECAF" }) &&
                 (query.selectedGroups.isEmpty() || it.drinkGroup in query.selectedGroups) &&
                 (query.sizeLabel == null || it.sizeLabel == query.sizeLabel) &&
                 (query.maxKcal == null || it.kcal?.let { value -> value <= query.maxKcal } == true) &&
@@ -46,7 +51,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
             CafeDrinkBrandVariants(brand, variants.first().brandName, variants.first(), variants)
         }
         val order = metricOrder(query)
-        return groups.sortedWith { a, b -> order.compare(a.representative, b.representative) }
+        return groups.sortedWith { a, b -> compareValues(a.representative.matchType?.ordinal ?: 3, b.representative.matchType?.ordinal ?: 3).takeIf { it != 0 } ?: order.compare(a.representative, b.representative) }
     }
     /** Group the entire matching catalogue before sorting/paging; pages count brands. */
     @Transactional("rankingTransactionManager", readOnly = true)
@@ -69,7 +74,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
                 CafeDrinkBrandVariants(slug, sorted.first().brandName, sorted.first(), sorted)
             }.sortedWith(compareBy({ menuMatchRank(it.representative, query.q) }, { -(coverage[it.representative.drinkName.ifBlank { it.representative.menuName }] ?: 0) }, { compactName(it.representative.drinkName.ifBlank { it.representative.menuName }).length }, { it.representative.drinkName }, { it.representative.drinkKey }))
             CafeSearchBrand(slug, menus.first().brandName, menus)
-        }.sortedWith { a, b -> order.compare(a.menus.first().representative, b.menus.first().representative) }
+        }.sortedWith { a, b -> compareValues(a.menus.first().representative.matchType?.ordinal ?: 3, b.menus.first().representative.matchType?.ordinal ?: 3).takeIf { it != 0 } ?: order.compare(a.menus.first().representative, b.menus.first().representative) }
         val matching = brands.filter { query.brands.isEmpty() || it.brandSlug in query.brands }
         val slice = matching.drop(query.page * query.size).take(query.size)
         return CafeDrinkPage(slice.map { it.menus.first().representative }, matching.size.toLong(), query.page, query.size,
@@ -83,6 +88,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
         val name = row.drinkName.ifBlank { row.menuName }
         val q = query?.trim()?.takeIf { it.isNotEmpty() } ?: return 3
         return when {
+            row.matchType != null -> row.matchType.ordinal
             name.equals(q, ignoreCase = true) -> 0
             compactName(name) == compactName(q) -> 1
             compactName(name).startsWith(compactName(q)) -> 2
@@ -95,6 +101,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
         rows.sortedWith(representativeOrder(query.temperature))
 
     private fun representativeOrder(temperature: String?) = compareBy<CafeDrinkResponse>(
+        { it.matchType?.ordinal ?: 3 },
         { if (it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF) 1 else 0 },
         { if (it.temperature == (temperature ?: "ICE")) 0 else if (it.temperature in setOf("ICE", "HOT")) 1 else 2 },
         { it.cupVolumeMl?.takeIf { volume -> volume.signum() > 0 } ?: java.math.BigDecimal.valueOf(Long.MAX_VALUE) },

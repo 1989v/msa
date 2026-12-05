@@ -30,11 +30,11 @@ class CafeDrinkDtoRoundTripTest : BehaviorSpec({
             val response = CafeDrinkResponse.of(entity.toDomain())
             entity.cupVolumeMl shouldBe BigDecimal("414")
             entity.volumeSource shouldBe VolumeSource.BRAND_SIZE_TABLE
-            response.cupVolumeMl shouldBe entity.cupVolumeMl
+            response.cupVolumeMl shouldBe null
             response.volumeSource shouldBe entity.volumeSource
-            response.kcalPer100ml shouldBe entity.kcalPer100ml
-            response.sugarPer100ml shouldBe entity.sugarPer100ml
-            response.caffeinePer100ml shouldBe entity.caffeinePer100ml
+            response.kcalPer100ml shouldBe null
+            response.sugarPer100ml shouldBe null
+            response.caffeinePer100ml shouldBe null
             response.volumeMl shouldBe null
         }
         Then("nullable 식별값은 DB의 빈문자열과 왕복하고 raw의 대시와 원문을 보존한다") {
