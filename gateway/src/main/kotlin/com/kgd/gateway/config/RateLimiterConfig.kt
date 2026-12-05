@@ -43,6 +43,10 @@ class RateLimiterConfig {
         )
     }
 
+    /** Cafe anonymous counts: existing transport-IP token bucket only, short Redis TTL, no identity ledger. */
+    @Bean
+    fun cafeShortcutRateLimiter(): RedisRateLimiter = RedisRateLimiter(1, 5, 1)
+
     /**
      * Redis Token Bucket Rate Limiter.
      * replenishRate: 100 tokens/sec
@@ -52,6 +56,7 @@ class RateLimiterConfig {
      * Flash Sale 시 환경변수로 조절 가능 (재시작 필요).
      */
     @Bean
+    @Primary
     fun redisRateLimiter(): RedisRateLimiter =
         RedisRateLimiter(100, 200, 1)
 }

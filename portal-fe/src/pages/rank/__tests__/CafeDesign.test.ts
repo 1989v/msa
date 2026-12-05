@@ -27,3 +27,10 @@ describe('cafe token guardrails', () => {
     expect(css).toContain('var(--cafe-range-progress)');
   });
 });
+
+it('keeps the inline scope on the left, focus-safe mobile input, and a single scroll/snap shortcut row', () => {
+  expect(css).toMatch(/\.cafe-search--inline-scope input\s*\{[^}]*font-size:\s*16px/);
+  expect(css).toMatch(/\.cafe-shortcut-rail\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;[^}]*scroll-snap-type:\s*x proximity/);
+  expect(css).toMatch(/\.cafe-search--inline-scope \.cafe-nearby-toggle\s*\{[^}]*min-height:\s*48px/);
+  expect(css).toMatch(/\.cafe-page\s*\{[^}]*touch-action:\s*pan-x pan-y/);
+});

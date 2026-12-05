@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { fetchCafeComparison, fetchCafeDrinkNames, fetchCafeBrands, fetchCafeDrink, fetchCafeGroups, fetchCafeNearbyCapability } from '../../api/rankingApi';
+import { fetchCafeComparison, fetchCafeDrinkNames, fetchCafeBrands, fetchCafeDrink, fetchCafeNearbyCapability } from '../../api/rankingApi';
 import type { CafeDrink, CafeFilters } from '../../api/rankingApi';
 import ThemeToggle from '../../components/ThemeToggle';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
@@ -18,10 +18,10 @@ import CompactRows from './CafeCompactRows';
 import { cafeMinimumRows, cafeResultPositions as positions } from './cafeComparison';
 export { cafeMinimumRows } from './cafeComparison';
 import { CafeSources } from './CafeSources';
-import { CafeCup, CafeIcon, CafeConditionIcon } from './CafeArt';
+import { CafeCup, CafeIcon } from './CafeArt';
 import CafePopover from './CafePopover';
 import CafeFilter from './CafeFilter';
-import CafeCategoryChips from './CafeCategoryChips';
+import { useCafeViewport } from './useCafeViewport';
 import './CafePage.css';
 
 const metrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
@@ -49,6 +49,8 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => readCafeFilters(params), [params]);
   const pathname = location.pathname.replace(/\/+$/, '');
+  const root = useRef<HTMLElement>(null);
+  useCafeViewport(root, pathname);
   const filterPage = pathname === '/cafe/filter';
   const conditionResults = pathname === '/cafe/results';
   const searchPage = pathname === '/cafe/search';
@@ -69,7 +71,6 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   const capability = useQuery({ queryKey: ['cafe', 'capability'], queryFn: fetchCafeNearbyCapability, retry: false, staleTime: 60000 });
   const canNearby = nearbyEnabled ?? capability.data?.nearbyEnabled ?? false;
   const brands = useQuery({ queryKey: ['cafe', 'brands'], queryFn: fetchCafeBrands, staleTime: 300000 });
-  const groups = useQuery({ queryKey: ['cafe', 'groups'], queryFn: fetchCafeGroups, staleTime: 300000 });
   const detail = useQuery({ queryKey: ['cafe', 'drink', drinkKey], queryFn: () => fetchCafeDrink(drinkKey!), enabled: !!drinkKey, retry: false });
   const comparison = useQuery({ queryKey: ['cafe', 'comparison', drinkName, filters], queryFn: () => fetchCafeComparison(drinkName!, filters), enabled: !!drinkName, retry: false });
   const comparisonFacets = useQuery({ queryKey: ['cafe', 'comparison-facets', drinkName, { ...filters, brand: [] }], queryFn: () => fetchCafeComparison(drinkName!, { ...filters, brand: [] }), enabled: !!drinkName && !!filters.brand?.length, retry: false });
@@ -77,13 +78,10 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   const excludedComparisonBrands = filters.caffeine === 'decaf' ? comparisonAvailability.data?.filter(brand => !brand.variants.some(variant => variant.caffeineStatus === 'DECAF')).length ?? 0 : 0;
   // Compare returns all same-name variants; detail choices never depend on one paginated search.
   const detailVariants = useQuery({ queryKey: ['cafe', 'variants', detail.data?.drinkName], queryFn: () => fetchCafeComparison(detail.data!.drinkName!, {}), enabled: !!drinkKey && !!detail.data?.drinkName, retry: false });
-  const popularNames = useQuery({ queryKey: ['cafe', 'names', ''], queryFn: () => fetchCafeDrinkNames(''), enabled: canonical, staleTime: 300000 });
   const basis = filters.basis ?? 'serving';
   const rows = (comparison.data ?? []).map(brand => brand.variants.find(variant => variant.drinkKey === selected[brand.brandSlug]) ?? brand.representative);
   const comparisonTitle = rows[0]?.drinkName || rows[0]?.menuName || drinkName || '';
-  const popular = [...(popularNames.data ?? [])].sort((a, b) => b.brandCount - a.brandCount || b.rowCount - a.rowCount || a.drinkName.localeCompare(b.drinkName)).slice(0, 4);
   const update = (patch: Partial<CafeFilters>) => setParams(writeCafeFilters({ ...filters, ...patch, page: 0 }));
-  const goResults = (patch: CafeFilters) => navigate(`/cafe?${writeCafeFilters(patch)}`);
   const openSearch = () => navigate('/cafe');
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo;
   useEffect(() => {
@@ -107,18 +105,11 @@ export default function CafePage({ nearbyEnabled, onNearbyOpen }: { nearbyEnable
   const nearbyResults = canNearby ? <>{nearbySource.isPending && <p role="status">비교 자료를 불러오는 중…</p>}{nearbySource.isError && <p role="alert">비교 자료를 불러오지 못했습니다. <button onClick={() => void nearbySource.refetch()}>다시 시도</button></p>}<CafeNearby embedded selectionError={nearbySource.isError} onSelectionChange={(brandSlug, key) => { setSelected(previous => ({ ...previous, [brandSlug]: key })); }} filters={drinkKey ? { ...filters, basis: detailBasis } : filters} drinkName={drinkName ?? (drinkKey ? detail.data?.drinkName ?? detail.data?.menuName : undefined)} initialSelection={nearbySelection} quickRanking={filters.sort ?? 'sugar'} selectionReady={nearbySource.isSuccess} close={() => setNearbyOpen(false)} /></> : <p role="status">주변 매장 정보를 준비하고 있습니다. <button onClick={() => setNearbyOpen(false)}>전체 음료 비교</button></p>;
   const toolbar = (title: string, back = '/cafe', sharing = false) => <header className="cafe-toolbar"><Link to={back} className="cafe-icon-button" aria-label="뒤로"><CafeIcon kind="back" /></Link><h1>{title}</h1>{sharing && <button className="cafe-icon-button" aria-label="공유" onClick={() => void share()}><CafeIcon kind="share" /></button>}</header>;
   if (searchPage || conditionResults) return <Navigate replace to={`/cafe${location.search}`} />;
-  return <main className={`cafe-page ${canonical ? 'cafe-landing' : ''} ${drinkName ? 'cafe-drink-page' : ''} ${conditionResults ? 'cafe-condition-results' : ''} ${searchPage ? 'cafe-search-page' : ''}`}>
+  return <main ref={root} className={`cafe-page ${canonical ? 'cafe-landing' : ''} ${drinkName ? 'cafe-drink-page' : ''} ${conditionResults ? 'cafe-condition-results' : ''} ${searchPage ? 'cafe-search-page' : ''}`}>
     {filterPage ? <CafeFilter filters={filters} /> : canonical ? <>
       <header className="cafe-home-header"><span className="cafe-title-icon"><CafeIcon kind="cup" /></span><div><h1>카페 음료 비교</h1><p>내게 맞는 음료를 쉽게 찾아보세요!</p></div><AppInstallMenu /><ThemeToggle /></header>
       <CafeQuickCompare nearbyEnabled={canNearby} onNearbyOpen={onNearbyOpen} />
-      <details className="cafe-discovery"><summary>더 둘러보기 · 유형 · 인기 메뉴 · 조건</summary>
-      <CafeCategoryChips />
-      <section className="cafe-banner"><h2>당류, 카페인, 칼로리<br />한눈에 비교해 보세요!</h2><CafeCup name="고구마라떼" eager /></section>
-      <section className="cafe-popular"><div className="cafe-section-heading"><h2>인기 검색 음료</h2><Link to="/cafe/search">더보기 ›</Link></div><nav aria-label="많이 찾는 음료">{popular.map(name => <Link key={name.drinkName} to={`/cafe/drink/${encodeURIComponent(name.drinkName)}`}><span className="cafe-popular-art"><CafeCup name={name.drinkName} /></span><strong>{name.drinkName}</strong><small>{name.brandCount}개 브랜드</small></Link>)}</nav>{popularNames.isPending && <p role="status">인기 음료를 불러오는 중…</p>}{popularNames.isError && <p role="alert">인기 음료를 불러오지 못했습니다. <button onClick={() => void popularNames.refetch()}>다시 시도</button></p>}</section>
-      <section><div className="cafe-section-heading"><h2>조건별로 찾아보기</h2><Link to="/cafe/filter">전체 조건 ›</Link></div><div className="cafe-quick">{[{ name: '당류 낮은 음료', caption: '≤10g', patch: { maxSugar: 10 }, icon: <CafeConditionIcon kind="sugar" />, tone: 'green' }, { name: '저카페인 음료', caption: '≤50mg', patch: { maxCaffeine: 50 }, icon: <CafeConditionIcon kind="caffeine" />, tone: 'cream' }, { name: '저칼로리 음료', caption: '≤200kcal', patch: { maxKcal: 200 }, icon: <CafeConditionIcon kind="kcal" />, tone: 'pink' }].map(tile => <button className={`cafe-quick-${tile.tone}`} key={tile.name} onClick={() => goResults(tile.patch)}><span aria-hidden="true">{tile.icon}</span><strong>{tile.name}</strong><small>({tile.caption})</small></button>)}</div></section>
-      {groups.isError && <p role="alert">유형을 불러오지 못했습니다. <button onClick={() => void groups.refetch()}>다시 시도</button></p>}
       <details className="cafe-source-card"><summary>공식 영양정보 · 출처 안내</summary><p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p><p className="cafe-note">{trademarkNote}</p>{brands.data?.map(brand => <p key={brand.brandSlug}>{brand.brandName} · <time>{brand.checkedAt}</time> · {brand.sourceUrls[0] && <><a href={`${new URL(brand.sourceUrls[0]).origin}/`} target="_blank" rel="noopener noreferrer">공식 사이트 ↗</a> · </>}메뉴 {new Set(brand.sourceUrls).size}개 페이지에서 확인</p>)}{brands.isError && <button onClick={() => void brands.refetch()}>출처 다시 시도</button>}</details>
-      </details>
     </> : drinkName ? <>
       {toolbar('메뉴 비교', '/cafe', true)}
       <section className="cafe-comparison-hero"><div className="cafe-hero-art"><CafeCup name={drinkName} group={rows[0]?.drinkGroup} eager /></div><div><h2>{comparisonTitle}<br />카페별 비교</h2><p>같은 메뉴도 카페마다<br />영양정보가 달라요!</p></div></section>

@@ -18,6 +18,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.data.redis)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.kotlin.logging)
     // ADR-0093 ②b — 전용 스키마(ranking_db). ScopedFlywayMigrator 가 돌린다.

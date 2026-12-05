@@ -184,3 +184,11 @@ export async function searchCafeNearby(body: object, signal: AbortSignal): Promi
     return envelope.data;
   } catch { throw new Error('주변 검색을 완료하지 못했습니다'); }
 }
+
+export interface CafeShortcutEntry { key: string; label: string; query: string; aliases: string[]; searchCount: number | null; shortcutCount: number | null }
+export interface CafeShortcutRanking { source: 'SHARED_DAILY' | 'COLD_START' | 'UNAVAILABLE'; asOf: string; entries: CafeShortcutEntry[] }
+export const fetchCafeShortcuts = async (): Promise<CafeShortcutRanking> =>
+  (await api.get<ApiResponse<CafeShortcutRanking>>('/api/v1/ranking/cafe/shortcuts')).data.data;
+export const recordCafeShortcut = async (term: string, action: 'SEARCH' | 'SHORTCUT'): Promise<void> => {
+  await api.post('/api/v1/ranking/cafe/shortcut-use', { term, action });
+};

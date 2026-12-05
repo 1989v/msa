@@ -1,3 +1,4 @@
+<!-- source: portal-fe/src/pages/rank/CafeQuickCompare.tsx, portal-fe/src/pages/rank/CafeNearby.tsx, ranking/domain/src/main/kotlin/com/kgd/ranking/domain/cafe/model/CafeSearchNames.kt, ranking/feature/src/main/kotlin/com/kgd/ranking/application/cafe/service/CafeShortcutService.kt -->
 # Cafe canonical search
 
 Approved implementation: one inline search at `/cafe`, accessible nearby scope switch beside the input, persistent map during nearby states, 500m default, curated shared search aliases. First visit promotes nearby without requesting location. Only the opt-in scope bit is remembered; a restored nearby choice requires an explicit current-location action. Coordinates stay in component memory and never enter URL/storage/map props.
@@ -15,3 +16,9 @@ Verified locally:
 - `npm test -- --run src/pages/rank/__tests__/Cafe*.test.* src/pages/rank/__tests__/cafe*.test.*` — 12 files passed, 121 tests passed.
 - `npm run build` — includes `tsc -b`, Vite and static route/SEO generation; successful.
 - `git diff --check` — clean. Independent review cleared catalogue retry, focus/scroll restoration and matched-menu discoverability findings.
+
+## Follow-up UX: inline field and observed daily shortcuts
+
+See ADR-0116. New work reuses existing Redis for a fixed-size anonymous accepted-search/menu-selection aggregate, without the identifier-bearing general analytics pipeline. The home now has an inside-left switch, horizontal representative shortcut rail, open 4-type/3-menu/3-condition image curation, direct essential controls and one in-field clear. Active queries omit home rail/curation and explicit selections focus/scroll current results. Cafe-only best-effort browser zoom restrictions restore the prior viewport outside cafe. Unified routes, aliases, maps, 500m defaults, serving choices and back/focus restoration remain.
+
+Follow-up verified: ranking cafe suite 78 tests, gateway ShortLinkRouteSpec 11 tests, frontend cafe/viewport suites 129 tests in 14 files. Actual local Redis probes verified the atomic aggregate and Spring Gateway Lua limiter; no production counters were written. `npm run build` includes the portal project-reference typecheck and static artifacts. Review cleared admission, aliases, compact curation and explicit result focus.

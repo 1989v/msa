@@ -45,6 +45,18 @@ class ShortLinkRouteSpec(
 
     val routes = routeLocator.routes.collectList().block().orEmpty().associateBy { it.id }
 
+    Given("cafe anonymous shortcut counter writes") {
+        Then("dedicated throttled POST precedes the broad public route and uses only the existing IP resolver") {
+            routes.getValue("cafe-shortcut-write").uri.host shouldBe "content"
+            routes.keys.toList().indexOf("cafe-shortcut-write").let { it < routes.keys.toList().indexOf("ranking-public") } shouldBe true
+            RecordingIpKeyResolver.seen.clear()
+            client.post().uri("/api/v1/ranking/cafe/shortcut-use").header("X-User-Id","spoofed")
+                .header("Content-Type","application/json").bodyValue("{\"term\":\"latte\",\"action\":\"SEARCH\"}")
+                .exchange().expectBody().returnResult()
+            RecordingIpKeyResolver.seen shouldContainAll listOf("/api/v1/ranking/cafe/shortcut-use")
+        }
+    }
+
     Given("단축 주소 라우트") {
         Then("이력서는 atlas, 관광지·게임·글은 content 로 간다") {
             routes.getValue("short-link-resume").uri.host shouldBe "atlas"

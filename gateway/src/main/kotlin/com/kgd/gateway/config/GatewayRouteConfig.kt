@@ -17,9 +17,10 @@ class GatewayRouteConfig(
     private val userKeyResolver: KeyResolver,
     // 타입이 같은 후보 중 @Primary(userKeyResolver)가 이름보다 먼저 이기므로 한정자로 고정한다.
     @Qualifier("ipKeyResolver") private val ipKeyResolver: KeyResolver,
-    private val redisRateLimiter: RedisRateLimiter,
+    @Qualifier("redisRateLimiter") private val redisRateLimiter: RedisRateLimiter,
     @Qualifier("adsClientIpKeyResolver") private val adsClientIpKeyResolver: KeyResolver,
     private val adsHostAllowlist: AdsHostAllowlist,
+    @Qualifier("cafeShortcutRateLimiter") private val cafeShortcutRateLimiter: RedisRateLimiter,
 ) {
     private companion object {
         // ADR-0059: game:feature 가 code-dictionary:app 에 폴드되어 같은 포트를 공유
@@ -707,6 +708,15 @@ class GatewayRouteConfig(
             .route("ranking-admin") { r ->
                 r.path("/api/v1/admin/ranking/**")
                     .filters { f -> f.filter(authFilter.apply(adminConfig())).stripPrefix(0) }
+                    .uri(CONTENT_URI)
+            }
+            .route("cafe-shortcut-write") { r ->
+                r.method(HttpMethod.POST).and().path("/api/v1/ranking/cafe/shortcut-use")
+                    .filters { f -> f.requestRateLimiter { config ->
+                        config.setRateLimiter(cafeShortcutRateLimiter)
+                        config.setKeyResolver(ipKeyResolver)
+                        config.setDenyEmptyKey(false)
+                    }.stripPrefix(0) }
                     .uri(CONTENT_URI)
             }
             .route("ranking-public") { r ->
