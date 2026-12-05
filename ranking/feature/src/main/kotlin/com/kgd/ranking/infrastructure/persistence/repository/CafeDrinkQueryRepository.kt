@@ -34,11 +34,13 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val literal = canonicalName.eq(CafeSearchNames.canonical(q))
         if (type == CafeMatchType.EXACT) return literal
         val concept = CafeSemanticSearch.concept(q, dictionary) ?: return literal.and(literal.not())
-        val names = if (type == CafeMatchType.RELATED) concept.relatedAliases else concept.aliases
+        val relatedQuery = CafeSemanticSearch.isRelatedQuery(q, concept)
+        val names = if (relatedQuery) { if (type == CafeMatchType.RELATED) concept.aliases + concept.relatedAliases else emptyList() }
+            else if (type == CafeMatchType.RELATED) concept.relatedAliases else concept.aliases
         var predicate = canonicalName.`in`(names.map(CafeSearchNames::canonical))
         // An explicit assignment overrides the seeded name classification for that stable row.
         dictionary.concepts.forEach { owner -> owner.assignments.forEach { assignment -> keyPredicate(assignment.drinkKey)?.let { key ->
-            predicate = if (owner.id == concept.id && assignment.matchType == type) predicate.or(key) else predicate.and(key.not())
+            predicate = if (owner.id == concept.id && (if (relatedQuery) type == CafeMatchType.RELATED else assignment.matchType == type)) predicate.or(key) else predicate.and(key.not())
         } } }
         dictionary.excludedDrinkKeys.forEach { key -> keyPredicate(key)?.let { predicate = predicate.and(it.not()) } }
         return predicate.and(literal.not())

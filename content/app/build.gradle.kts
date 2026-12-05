@@ -17,6 +17,7 @@ dependencies {
     // 메인 클래스(@SpringBootApplication) 컴파일 + bootJar 구성용 최소 의존
     implementation(libs.spring.boot.starter.web)
 
+    testImplementation(project(":ranking:domain")) // Real MySQL café query contract fixtures
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.data.jpa) // dual-DS 테스트가 DataSource 타입 참조
     testImplementation(libs.kotest.extensions.spring)

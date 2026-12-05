@@ -29,18 +29,27 @@ object CafeSemanticSearch {
         val normalized = CafeSearchNames.canonical(query)
         return dictionary.concepts.firstOrNull { c ->
             (c.aliases + c.relatedAliases + c.queryAliases + c.label).any { CafeSearchNames.canonical(it) == normalized }
-        } ?: dictionary.concepts.filter { c -> normalized.isNotEmpty() &&
-            (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(normalized) }
-        }.singleOrNull()
+        } ?: dictionary.concepts.filter { c -> c.assignments.any { CafeDrinkKey.fields(it.drinkKey)?.getOrNull(1)?.let(CafeSearchNames::canonical) == normalized } }.singleOrNull()
+    }
+    fun isRelatedQuery(query: String, concept: CafeSearchConcept): Boolean {
+        val normalized = CafeSearchNames.canonical(query)
+        return concept.relatedAliases.any { CafeSearchNames.canonical(it) == normalized } || concept.assignments.any {
+            it.matchType == CafeMatchType.RELATED && CafeDrinkKey.fields(it.drinkKey)?.getOrNull(1)?.let(CafeSearchNames::canonical) == normalized
+        }
     }
     fun classify(query: String, name: String, key: String, dictionary: CafeSearchDictionary): CafeMatchType? {
         if (CafeSearchNames.canonical(query) == CafeSearchNames.canonical(name)) return CafeMatchType.EXACT
         val concept = concept(query, dictionary) ?: return null
         if (key in dictionary.excludedDrinkKeys) return null
         dictionary.concepts.firstOrNull { c -> c.assignments.any { it.drinkKey == key } }?.let { owner ->
-            return if (owner.id == concept.id) owner.assignments.first { it.drinkKey == key }.matchType else null
+            return if (owner.id == concept.id) {
+                if (isRelatedQuery(query, concept)) CafeMatchType.RELATED
+                else owner.assignments.first { it.drinkKey == key }.matchType
+            } else null
         }
         val normalized = CafeSearchNames.canonical(name)
+        val relatedQuery = isRelatedQuery(query, concept)
+        if (relatedQuery && (concept.aliases + concept.relatedAliases).any { CafeSearchNames.canonical(it) == normalized }) return CafeMatchType.RELATED
         return when {
             concept.aliases.any { CafeSearchNames.canonical(it) == normalized } -> CafeMatchType.SIMILAR
             concept.relatedAliases.any { CafeSearchNames.canonical(it) == normalized } -> CafeMatchType.RELATED

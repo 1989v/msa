@@ -45,6 +45,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
         cafeItem("cream", "말차크림라떼"),
         cafeItem("fruit", "말차망고치즈라떼"),
         cafeItem("new", "브랜드 특별 음료"),
+        cafeItem("juice", "제주감귤주스"),
+        cafeItem("cream-other", "딸기크림라떼"),
         cafeItem("beans", "바닐라빈카페라떼"),
         cafeItem("milk", "연유카페라떼"),
         cafeItem("mocha", "카페 모카"),
@@ -82,6 +84,15 @@ class CafeSemanticSearchTest : BehaviorSpec({
             search("녹차라떼", "similar").content.map { it.brandSlug } shouldBe listOf("b", "c")
             repository.search(CafeDrinkQuery(q = "녹차", drinkName = "말차라떼", match = "similar"), PageRequest.of(0, 20)).totalElements shouldBe 3
         }
+        Then("related actual recipes never promote the base recipe to similar, and broad partials preserve literal hits") {
+            search("말차크림라떼").content.map { it.brandSlug } shouldBe listOf("cream")
+            search("말차크림라떼", "similar").totalElements shouldBe 0
+            search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("a", "b", "c")
+            repository.names("말차크림라떼").map { it.drinkName } shouldBe listOf("말차크림라떼")
+            search("제주").content.any { it.brandSlug == "juice" && it.matchType == null } shouldBe true
+            search("크림").content.any { it.brandSlug == "cream-other" && it.matchType == null } shouldBe true
+            repository.search(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼"), PageRequest.of(0, 20)).content.map { it.brandSlug }.toSet() shouldBe setOf("a", "b", "c")
+        }
         Then("approved recipe-specific synonyms work without arbitrary ingredient replacements") {
             listOf("바닐라라떼" to "beans", "돌체라떼" to "milk", "cafe mocha" to "mocha", "검은깨라떼" to "sesame").forEach { (q, brand) -> search(q).content.single().brandSlug shouldBe brand }
             repository.names("바닐라").any { it.drinkName == "바닐라빈카페라떼" } shouldBe true
@@ -95,6 +106,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
             val key = CafeDrinkKey.of(fixtures.single { it.brandSlug == "new" }.toDomain())
             dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(assignments = listOf(CafeConceptAssignment(key, CafeMatchType.RELATED))) else it })
             search("녹차라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("cream", "new")
+            search("브랜드특별음료").content.map { it.brandSlug } shouldBe listOf("new")
+            search("브랜드특별음료", "related").content.any { it.brandSlug == "a" } shouldBe true
             dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(assignments = listOf(CafeConceptAssignment(key, CafeMatchType.SIMILAR))) else it }, excludedDrinkKeys = listOf(CafeDrinkKey.of(fixtures.first { it.brandSlug == "b" }.toDomain())))
             search("녹차라떼").content.map { it.brandSlug }.toSet() shouldBe setOf("a", "c", "new")
             repository.names("녹차라떼").any { it.drinkName == "브랜드특별음료" && it.matchType == CafeMatchType.SIMILAR } shouldBe true

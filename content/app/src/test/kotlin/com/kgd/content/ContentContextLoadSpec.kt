@@ -1,5 +1,8 @@
 package com.kgd.content
 
+import com.kgd.ranking.application.cafe.dto.*
+import com.kgd.ranking.application.cafe.port.*
+import com.kgd.ranking.application.cafe.service.CafeNearbyService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.extensions.spring.SpringExtension
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -230,6 +233,69 @@ class ContentContextLoadSpec(
 
             ledgerRows() shouldBe 1L
             clickCount(placeDs, "attraction_short_link_stat", "attraction_id", attractionId) shouldBe 2L
+        }
+
+        Then("cafe semantic autocomplete, flat/grouped comparisons and nearby use real MySQL 8 SQL") {
+            val ingestion = ctx.getBean(com.kgd.ranking.application.admin.usecase.CafeAdminIngestUseCase::class.java)
+            val query = ctx.getBean(com.kgd.ranking.application.cafe.usecase.GetCafeDrinksUseCase::class.java)
+            val concepts = ctx.getBean(com.kgd.ranking.application.cafe.service.CafeSearchConceptService::class.java)
+            val today = java.time.LocalDate.now()
+            fun row(brand: String, name: String, sugar: String, ml: String? = "400", basis: String? = null) = com.kgd.ranking.application.cafe.dto.CafeDrinkUpsertItem(
+                brandSlug = brand, brandName = brand, menuName = name, temperature = "ICE", sizeLabel = "R",
+                sugarG = sugar.toBigDecimal(), caffeineMg = java.math.BigDecimal("20"), kcal = java.math.BigDecimal("100"),
+                volumeMl = ml?.toBigDecimal(), servingBasis = basis,
+                caffeineStatus = com.kgd.ranking.domain.cafe.model.CaffeineStatus.DISCLOSED,
+                rawNutrition = emptyMap(), sourceUrl = "https://official.example/menu", checkedAt = today,
+            )
+            val rows = listOf(row("starbucks", "녹차라떼", "20"), row("mega", "말차라떼", "1"),
+                row("compose", "제주말차라떼", "2"), row("paik", "녹차", "0"),
+                row("ediya", "말차크림라떼", "1"), row("dunkin", "제주감귤주스", "10"),
+                row("twosome", "검증볼륨메뉴", "1", null), row("gongcha", "검증볼륨메뉴", "2", null, "100g"),
+                row("uzi", "검증볼륨메뉴", "20"), row("hollys", "새 메뉴", "5"))
+            ingestion.sync(com.kgd.ranking.application.cafe.dto.CafeDrinkBulkRequest(rows))
+            query.names("").isNotEmpty().shouldBeTrue()
+            query.names("녹차라떼").first().drinkName shouldBe "녹차라떼"
+            query.names("제주").any { it.drinkName == "제주감귤주스" }.shouldBeTrue()
+            fun search(q: String, match: String = "all", basis: String = "serving", page: Int = 0, size: Int = 200, direction: String = "asc") =
+                query.execute(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = q, match = match, basis = basis, page = page, size = size, direction = direction))
+            search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
+            search("녹차라떼", page = 1, size = 1).content.single().brandSlug shouldBe "mega"
+            search("말차크림라떼").content.map { it.brandSlug } shouldBe listOf("ediya")
+            search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            val grouped = query.grouped(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼"))
+            grouped.brandGroups!!.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
+            query.compare("말차라떼", com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼", match = "exact")).single().brandSlug shouldBe "starbucks"
+            listOf("asc", "desc").forEach { direction ->
+                val measured = search("검증볼륨메뉴", basis = "100ml", size = 1, direction = direction)
+                measured.totalElements shouldBe 3
+                measured.content.single().brandSlug shouldBe "uzi"
+                val unknown = search("검증볼륨메뉴", basis = "100ml", page = 1, size = 1, direction = direction).content.single()
+                unknown.cupVolumeMl shouldBe null
+                unknown.sugarPer100ml shouldBe null
+            }
+            // Store coordinates are an in-memory fixture; every menu candidate still runs against MySQL.
+            val storeFixture = object : CafeStoreRepositoryPort {
+                override fun metadata() = CafeSnapshotMeta("mysql-test", today, java.time.Instant.now(), java.time.Instant.now(), "test")
+                override fun areas(parent: String?) = listOf(CafeArea("1100000000", "서울", "PROVINCE", null, 37.5, 127.0, "https://official.example/area"))
+                override fun area(code: String): CafeArea? = null
+                override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) =
+                    listOf("starbucks", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
+                override fun replace(snapshot: CafeStoreSnapshot): Int = error("read-only fixture")
+            }
+            val nearby = CafeNearbyService(storeFixture, ctx.getBean(CafeDrinkRepositoryPort::class.java), true)
+            val local = nearby.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), q = "녹차라떼", drinkName = "말차라떼", groupByBrand = true))
+            local.brandGroups.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            val relatedLocal = nearby.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), q = "말차크림라떼", groupByBrand = true))
+            relatedLocal.brandGroups.map { it.brandSlug } shouldBe listOf("ediya")
+
+            // Persist one real stable-key association and prove SQL aggregation includes it immediately.
+            val key = com.kgd.ranking.domain.cafe.model.CafeDrinkKey.of(rows.last().toDomain())
+            val dictionary = concepts.dictionary()
+            concepts.replace(dictionary.copy(concepts = dictionary.concepts.map { concept ->
+                if (concept.id == "green-tea-latte") concept.copy(assignments = listOf(com.kgd.ranking.domain.cafe.model.CafeConceptAssignment(key, com.kgd.ranking.domain.cafe.model.CafeMatchType.SIMILAR))) else concept
+            }), 1)
+            query.names("녹차라떼").any { it.drinkName == "새메뉴" }.shouldBeTrue()
+            search("녹차라떼").totalElements shouldBe 4
         }
 
         Then("game 평점 집계가 실제로 반영된다 — 두 리포지토리 쓰기가 한 트랜잭션이어야 한다") {

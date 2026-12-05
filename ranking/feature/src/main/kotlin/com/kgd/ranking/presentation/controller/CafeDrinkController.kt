@@ -49,7 +49,7 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
     @GetMapping("/drink-names")
     fun names(@RequestParam(defaultValue = "") q: String): ApiResponse<List<CafeDrinkNameCount>> = ApiResponse.success(getCafeDrinks.names(q))
     @GetMapping("/drink-names/compare")
-    fun compare(@RequestParam name: String, @RequestParam(defaultValue = "sugar") sort: String,
+    fun compare(@RequestParam name: String, @RequestParam(required = false) q: String? = null, @RequestParam(defaultValue = "sugar") sort: String,
         @RequestParam(defaultValue = "serving") basis: String, @RequestParam(defaultValue = "asc") direction: String,
         @RequestParam(required = false) brand: List<String>?, @RequestParam(required = false) temperature: String?,
         @RequestParam(required = false) caffeineStatus: List<CaffeineStatus>?,
@@ -58,7 +58,7 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
         @RequestParam(required = false) maxKcal: BigDecimal? = null, @RequestParam(required = false) sizeLabel: String? = null,
         @RequestParam(defaultValue = "all") match: String = "all", @RequestParam(defaultValue = "false") includeRelated: Boolean = false,
     ): ApiResponse<List<CafeDrinkBrandVariants>> = try {
-        ApiResponse.success(getCafeDrinks.compare(name, CafeDrinkQuery(sort = sort, basis = basis, direction = direction,
+        ApiResponse.success(getCafeDrinks.compare(name, CafeDrinkQuery(q = q, sort = sort, basis = basis, direction = direction,
             brands = brand.orEmpty(), temperature = temperature, caffeineStatus = caffeineStatus.orEmpty(), maxSugar = maxSugar, maxCaffeine = maxCaffeine, caffeine = caffeine, groups = group.orEmpty(), maxKcal = maxKcal, sizeLabel = sizeLabel, match = match, includeRelated = includeRelated)))
     } catch (_: IllegalArgumentException) { throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cafe filters") }
     @GetMapping("/groups")
