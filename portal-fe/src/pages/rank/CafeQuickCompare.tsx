@@ -19,8 +19,15 @@ import {
   loadCafeCatalogue,
 } from "./cafeComparison";
 import CafePopover from "./CafePopover";
+import CafeSheet from "./CafeSheet";
 import CafeSortControls from "./CafeSortControls";
-import { ArrowLeft, MapPin, ChevronRight, Heart } from "lucide-react";
+import {
+  ArrowLeft,
+  MapPin,
+  ChevronRight,
+  ChevronDown,
+  Heart,
+} from "lucide-react";
 import CafeHomeCuration from "./CafeHomeCuration";
 import {
   cafeShortcutFallback,
@@ -43,6 +50,7 @@ export default function CafeQuickCompare({
   onNearbyOpen?: () => void;
 }) {
   const [params, setParams] = useSearchParams();
+  const [comparisonFiltersOpen, setComparisonFiltersOpen] = useState(false);
   const location = useLocation();
   const identity = location.pathname + location.search;
   const filters = useMemo(() => readCafeFilters(params), [params]);
@@ -478,15 +486,54 @@ export default function CafeQuickCompare({
     </>
   );
   const comparisonControls = (
-    <div className="cafe-essential-controls" aria-label="음료 비교 조건">
-      <CafePopover
-        label={
-          filters.brand?.length ? `브랜드 ${filters.brand.length}` : "전체"
-        }
-      >
-        {(close) => (
-          <>
-            <h3>비교 조건</h3>
+    <>
+      <div className="cafe-essential-controls" aria-label="음료 비교 조건">
+        <button
+          className="cafe-comparison-filter-trigger"
+          aria-label={`비교 조건: ${filters.brand?.length ? `브랜드 ${filters.brand.length}` : "전체"}`}
+          aria-haspopup="dialog"
+          aria-expanded={comparisonFiltersOpen}
+          onClick={() => setComparisonFiltersOpen(true)}
+        >
+          <span>
+            {filters.brand?.length ? `브랜드 ${filters.brand.length}` : "전체"}
+          </span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        <label className="cafe-control-select">
+          <span className="cafe-sr-only">온도</span>
+          <select
+            aria-label="온도"
+            value={filters.temperature ?? ""}
+            onChange={(event) =>
+              update({ temperature: event.target.value || undefined })
+            }
+          >
+            <option value="">ICE/HOT</option>
+            <option value="ICE">ICE</option>
+            <option value="HOT">HOT</option>
+          </select>
+        </label>
+        <label className="cafe-control-select">
+          <span className="cafe-sr-only">영양정보 기준</span>
+          <select
+            aria-label="영양정보 기준"
+            value={basis}
+            onChange={(event) =>
+              update({ basis: event.target.value as "serving" | "100ml" })
+            }
+          >
+            <option value="serving">1회 제공량</option>
+            <option value="100ml">100ml</option>
+          </select>
+        </label>
+      </div>
+      {comparisonFiltersOpen && (
+        <CafeSheet
+          title="비교 조건"
+          close={() => setComparisonFiltersOpen(false)}
+        >
+          <div className="cafe-comparison-filter-sheet">
             <div className="cafe-quick-chips">
               <button
                 aria-pressed={!filters.brand?.length}
@@ -542,7 +589,7 @@ export default function CafeQuickCompare({
                   match: filters.match === "related" ? "all" : "related",
                   includeRelated: filters.match !== "related",
                 });
-                close();
+                setComparisonFiltersOpen(false);
               }}
             >
               연관 메뉴 별도로 보기
@@ -550,37 +597,10 @@ export default function CafeQuickCompare({
             <Link to={`/cafe/filter?${writeCafeFilters(filters)}`}>
               영양 수치 조건 ›
             </Link>
-          </>
-        )}
-      </CafePopover>
-      <label className="cafe-control-select">
-        <span className="cafe-sr-only">온도</span>
-        <select
-          aria-label="온도"
-          value={filters.temperature ?? ""}
-          onChange={(event) =>
-            update({ temperature: event.target.value || undefined })
-          }
-        >
-          <option value="">ICE/HOT</option>
-          <option value="ICE">ICE</option>
-          <option value="HOT">HOT</option>
-        </select>
-      </label>
-      <label className="cafe-control-select">
-        <span className="cafe-sr-only">영양정보 기준</span>
-        <select
-          aria-label="영양정보 기준"
-          value={basis}
-          onChange={(event) =>
-            update({ basis: event.target.value as "serving" | "100ml" })
-          }
-        >
-          <option value="serving">1회 제공량</option>
-          <option value="100ml">100ml</option>
-        </select>
-      </label>
-    </div>
+          </div>
+        </CafeSheet>
+      )}
+    </>
   );
   return (
     <section

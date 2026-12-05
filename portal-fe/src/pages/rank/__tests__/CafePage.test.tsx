@@ -89,7 +89,10 @@ function setup(path = "/cafe", props: Parameters<typeof CafePage>[0] = {}) {
   function LocationProbe() {
     const location = useLocation();
     const navigate = useNavigate();
-    useEffect(() => { router.state.location=location;router.navigate=navigate; },[location,navigate]);
+    useEffect(() => {
+      router.state.location = location;
+      router.navigate = navigate;
+    }, [location, navigate]);
     return null;
   }
   const client = new QueryClient({
@@ -542,7 +545,9 @@ describe("preserved comparison contracts", () => {
     fireEvent.compositionStart(input);
     fireEvent.change(input, { target: { value: "ㅁ" } });
     fireEvent.submit(input.closest("form")!);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
     expect(api.fetchCafeDrinks).not.toHaveBeenCalled();
     expect(api.recordCafeShortcut).not.toHaveBeenCalled();
     fireEvent.compositionEnd(input);
@@ -550,4 +555,92 @@ describe("preserved comparison contracts", () => {
     fireEvent.submit(input.closest("form")!);
     await screen.findByRole("heading", { name: "말차 비교" });
   });
+});
+
+describe("viewport-safe comparison filters", () => {
+  it.each([320, 390, 1280])(
+    "uses one viewport dialog at %ipx and preserves filters after dismissal",
+    async (width) => {
+      const originalWidth = window.innerWidth;
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: width,
+      });
+      try {
+        vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+          content: [fixture()],
+          totalElements: 1,
+          page: 0,
+          size: 20,
+          brandCounts: [{ brandSlug: "a", brandName: "브랜드", count: 1 }],
+        });
+        const router = setup("/cafe?q=라떼&temperature=ICE&basis=100ml");
+        await screen.findByRole("table");
+        const trigger = screen.getByRole("button", { name: "비교 조건: 전체" });
+        trigger.focus();
+        fireEvent.click(trigger);
+        const dialog = screen.getByRole("dialog", { name: "비교 조건" });
+        expect(trigger).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getAllByRole("dialog")).toHaveLength(1);
+        expect(dialog.closest(".cafe-essential-controls")).toBeNull();
+        expect(dialog.parentElement).toHaveClass("cafe-sheet-backdrop");
+        expect(document.querySelector(".cafe-popover-panel")).toBeNull();
+        expect(
+          within(dialog).getAllByRole("combobox", { name: "카페인 조건" }),
+        ).toHaveLength(1);
+        fireEvent.click(
+          await within(dialog).findByRole("button", { name: "브랜드" }),
+        );
+        fireEvent.change(
+          within(dialog).getByRole("combobox", { name: "카페인 조건" }),
+          { target: { value: "decaf" } },
+        );
+        await waitFor(() =>
+          expect(
+            new URLSearchParams(router.state.location.search).get("caffeine"),
+          ).toBe("decaf"),
+        );
+        expect(
+          within(dialog).getByRole("link", { name: "영양 수치 조건 ›" }),
+        ).toHaveAttribute("href", expect.stringContaining("caffeine=decaf"));
+        const first = within(dialog).getByRole("button", { name: "닫기" });
+        const last = within(dialog).getByRole("link", {
+          name: "영양 수치 조건 ›",
+        });
+        last.focus();
+        fireEvent.keyDown(dialog, { key: "Tab" });
+        expect(first).toHaveFocus();
+        fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+        expect(last).toHaveFocus();
+        fireEvent.keyDown(dialog, { key: "Escape" });
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute("aria-expanded", "false");
+        fireEvent.click(trigger);
+        const reopened = screen.getByRole("dialog", { name: "비교 조건" });
+        expect(
+          within(reopened).getByRole("combobox", { name: "카페인 조건" }),
+        ).toHaveValue("decaf");
+        expect(
+          within(reopened).getByRole("button", { name: "브랜드" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        fireEvent.click(
+          within(reopened).getByRole("button", {
+            name: "연관 메뉴 별도로 보기",
+          }),
+        );
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        const query = new URLSearchParams(router.state.location.search);
+        expect(query.get("match")).toBe("related");
+        expect(query.get("includeRelated")).toBe("true");
+        expect(query.get("temperature")).toBe("ICE");
+        expect(query.get("basis")).toBe("100ml");
+      } finally {
+        Object.defineProperty(window, "innerWidth", {
+          configurable: true,
+          value: originalWidth,
+        });
+      }
+    },
+  );
 });
