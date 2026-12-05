@@ -140,3 +140,16 @@
   .cafe-quick-compare--results > .cafe-condition-chips { grid-row: 6; }
   .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-current-results { grid-row: 3 / 9; }
 }
+@media (min-width: 1024px) {
+  /* The input yields space to its action instead of shrinking the Korean label. */
+  .cafe-page .cafe-search--inline-scope input { flex: 1 1 0; width: 0; min-width: 0; }
+  .cafe-page .cafe-search--inline-scope > button { flex: 0 0 auto; width: max-content; min-width: 2.75rem; white-space: nowrap; }
+  .cafe-page .cafe-search--inline-scope > button[type='submit'] { height: auto; min-height: 2.75rem; overflow: visible; }
+  /* Wrap whole labels into a new row; split a token only when it exceeds the rail. */
+  .cafe-page .cafe-shortcut-rail > button,
+  .cafe-page .cafe-suggestions .cafe-quick-chips > button,
+  .cafe-page .cafe-comparison-filter-sheet .cafe-quick-chips > button {
+    flex: 0 0 auto; width: max-content; max-width: 100%; min-width: 2.75rem;
+    height: auto; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+  }
+}
