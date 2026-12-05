@@ -90,6 +90,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
             search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("a", "b", "c")
             repository.names("말차크림라떼").map { it.drinkName } shouldBe listOf("말차크림라떼")
             search("제주").content.any { it.brandSlug == "juice" && it.matchType == null } shouldBe true
+            search("제주").content.map { it.brandSlug }.toSet() shouldBe setOf("juice", "c")
+            repository.names("제주").any { it.drinkName == "녹차라떼" } shouldBe true
             search("크림").content.any { it.brandSlug == "cream-other" && it.matchType == null } shouldBe true
             repository.search(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼"), PageRequest.of(0, 20)).content.map { it.brandSlug }.toSet() shouldBe setOf("a", "b", "c")
         }
@@ -101,6 +103,13 @@ class CafeSemanticSearchTest : BehaviorSpec({
                 names.isNotEmpty() shouldBe true
                 repository.search(CafeDrinkQuery(q = typed, drinkName = selected), PageRequest.of(0, 20)).totalElements shouldBe 1
             }
+        }
+        Then("one brand key reclassification cannot change ordinary alias identity for other brands") {
+            val key = CafeDrinkKey.of(fixtures.single { it.brandSlug == "b" }.toDomain())
+            dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(assignments = listOf(CafeConceptAssignment(key, CafeMatchType.RELATED))) else it })
+            search("말차라떼", "similar").content.map { it.brandSlug }.toSet() shouldBe setOf("a", "c")
+            search("말차라떼").content.first().brandSlug shouldBe "b"
+            search("말차라떼").content.first().matchType shouldBe CafeMatchType.EXACT
         }
         Then("manual stable keys reclassify, exclude, and participate in autocomplete immediately") {
             val key = CafeDrinkKey.of(fixtures.single { it.brandSlug == "new" }.toDomain())

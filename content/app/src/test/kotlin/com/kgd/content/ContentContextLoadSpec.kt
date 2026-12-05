@@ -260,6 +260,8 @@ class ContentContextLoadSpec(
                 query.execute(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = q, match = match, basis = basis, page = page, size = size, direction = direction))
             search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
             search("녹차라떼", page = 1, size = 1).content.single().brandSlug shouldBe "mega"
+            search("제주").content.map { it.brandSlug }.toSet() shouldBe setOf("compose", "dunkin")
+            query.execute(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼")).content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
             search("말차크림라떼").content.map { it.brandSlug } shouldBe listOf("ediya")
             search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
             val grouped = query.grouped(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼"))

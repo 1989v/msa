@@ -60,10 +60,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
                 if (!exactName && CafeSemanticSearch.concept(q, dictionary) == null) {
                     result = result.or(canonicalName.contains(CafeSearchNames.canonical(q)))
                         .or(drink.getString("menuName").containsIgnoreCase(q)).or(drink.getString("displayName").containsIgnoreCase(q))
-                    if (q.isNotBlank()) dictionary.concepts.filter { c -> (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(q)) } }.forEach { c ->
-                        result = result.or(tierPredicate(c.aliases.first(), CafeMatchType.EXACT, dictionary))
-                            .or(tierPredicate(c.aliases.first(), CafeMatchType.SIMILAR, dictionary))
-                    }
+
                 }
                 result
             }
@@ -78,7 +75,15 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
 
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {
         val where = BooleanBuilder()
-        val dictionary = dictionary()
+        val storedDictionary = dictionary()
+        val selectedConcept = query.drinkName?.let { CafeSemanticSearch.concept(it, storedDictionary) }
+        val typed = query.q?.takeIf { it.isNotBlank() }
+        // Selecting a proposed family is deliberate. Retain the typed identity for EXACT ranking,
+        // while scoping semantic expansion to that selected family only, without persisting an alias.
+        val dictionary = if (typed != null && selectedConcept != null && CafeSemanticSearch.concept(typed, storedDictionary) == null &&
+            (selectedConcept.aliases + selectedConcept.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(typed)) })
+            storedDictionary.copy(concepts = storedDictionary.concepts.map { if (it.id == selectedConcept.id) it.copy(queryAliases = it.queryAliases + typed) else it })
+        else storedDictionary
         val term = query.q?.takeIf { it.isNotBlank() } ?: query.drinkName
         query.drinkName?.let { where.and(searchPredicate(it, true, if (query.q.isNullOrBlank()) query.match else "all", query.includeRelated || query.match == "related", dictionary)) }
         query.q?.takeIf { it.isNotBlank() }?.let { where.and(searchPredicate(it, false, query.match, query.includeRelated, dictionary)) }
@@ -146,7 +151,12 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
     fun names(q: String): List<CafeDrinkNameCount> {
         val dictionary = dictionary()
         val concept = CafeSemanticSearch.concept(q, dictionary)
-        val predicate = searchPredicate(q, false, "all", false, dictionary)
+        var predicate = searchPredicate(q, false, "all", false, dictionary)
+        // Partial text may propose a bounded family; only an explicit selection expands search results.
+        if (concept == null && q.isNotBlank()) dictionary.concepts.filter { c -> (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(q)) } }.forEach { c ->
+            predicate = predicate.or(tierPredicate(c.aliases.first(), CafeMatchType.EXACT, dictionary))
+                .or(tierPredicate(c.aliases.first(), CafeMatchType.SIMILAR, dictionary))
+        }
         val name = canonicalName
         val brands = drink.getString("brandSlug").countDistinct()
         val count = drink.count()
