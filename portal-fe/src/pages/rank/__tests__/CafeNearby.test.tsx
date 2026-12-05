@@ -157,7 +157,7 @@ it.each([false, true])('shows shared rows and visible branches/map, with advance
  expect(within(list).getAllByText(/^출처 · /)).toHaveLength(1);
  expect(within(list).queryByText('상세 영양정보 · 출처')).not.toBeInTheDocument();
  fireEvent.click(screen.getByText(/주변 지점 1곳/));
- expect(screen.getByText('스타벅스 강남점')).toBeInTheDocument();
+ expect(within(screen.getByRole('list',{name:'주변 매장 목록'})).getByText('스타벅스 강남점')).toBeInTheDocument();
  expect(screen.getByRole('link', { name: '길찾기 ↗' })).toBeInTheDocument();
  expect(within(list).getByText(/^출처 · /).closest('details')).not.toHaveAttribute('open');
  expect(await screen.findByLabelText('매장 위치 지도')).toBeInTheDocument();
@@ -233,5 +233,17 @@ it('pairs all numbered branches with cards across brand pages and restores focus
  fireEvent.click(cardButton);
  expect(document.querySelector('.cafe-nearby-map-pair')).toHaveFocus();
  expect(screen.getByText('검색 반경', { exact: false })).toHaveTextContent('500m');
- expect(document.querySelector('.cafe-nearby-layout > .cafe-nearby-map-pair + .cafe-nearby-results')).not.toBeNull();
+ expect(document.querySelector('.cafe-nearby-panel > .cafe-nearby-map-pair')).not.toBeNull();
+});
+
+it('numbers distance pins and preview rows globally without changing brand paging order', async () => {
+ const branch=(storeKey:string,brandSlug:string,distanceM:number):CafeNearbyBranch=>({storeKey,brandSlug,brandName:brandSlug,displayName:storeKey,address:'서울',latitude:37.5,longitude:127,distanceM});
+ const far=branch('A 먼 지점','a',450),near=branch('B 가까운 지점','b',100);
+ vi.mocked(api.searchCafeNearby).mockResolvedValue({...empty,matchedBrands:2,totalStores:2,mapStores:[far,near],brandGroups:[{brandSlug:'a',brandName:'a',selectedDrink:null,variants:[],branches:[far]},{brandSlug:'b',brandName:'b',selectedDrink:null,variants:[],branches:[near]}]});
+ setup();fireEvent.click(screen.getByRole('button',{name:'현재 위치 사용'}));
+ await act(async()=>getPosition.mock.calls[0][0]({coords:{latitude:37.5,longitude:127,accuracy:10}}));
+ const list=screen.getByRole('list',{name:'주변 매장 목록'});
+ await waitFor(()=>expect(within(list).getAllByRole('button')[0]).toHaveTextContent('B 가까운 지점'));
+ expect(screen.getByRole('button',{name:'1. B 가까운 지점 카드 보기'})).toBeInTheDocument();
+ expect(within(list).getAllByRole('button')[0]).toHaveTextContent('100m');
 });

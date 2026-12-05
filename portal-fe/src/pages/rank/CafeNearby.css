@@ -32,3 +32,30 @@
   .cafe-nearby-results .cafe-compact-table { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1440px) { .cafe-nearby-results .cafe-compact-table { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.cafe-nearby-heading { display:flex; justify-content:space-between; gap:.5rem; align-items:center; }
+.cafe-nearby-heading h2 { font-size:1.125rem; }
+.cafe-nearby-heading > span { font-size:.75rem; color:var(--cafe-muted); }
+.cafe-map-list-jump { display:flex; border-bottom:1px solid var(--cafe-line); }
+.cafe-map-list-jump button { flex:1; border:0; border-radius:0; background:transparent; }
+.cafe-map-list-jump button:first-child { color:var(--cafe-active-text); border-bottom:3px solid currentColor; font-weight:700; }
+.cafe-nearby-quick-sort { display:flex; gap:.35rem; overflow-x:auto; }
+.cafe-nearby-quick-sort button { flex:0 0 auto; font-size:.7rem; padding-inline:.55rem; border-radius:999px; }
+.cafe-nearby-branch-list { list-style:none; padding:0; margin:0; scroll-margin-top:5rem; }
+.cafe-nearby-branch-list li { border-bottom:1px solid var(--cafe-line); }
+.cafe-nearby-branch-list button { display:flex; align-items:center; gap:.65rem; text-align:left; width:100%; padding:.85rem .2rem; background:transparent; border:0; }
+.cafe-nearby-branch-list button[aria-pressed='true'] { background:var(--cafe-active); }
+.cafe-nearby-branch-list .cafe-brand-badge { width:2.75rem; height:2.75rem; flex:none; }
+.cafe-nearby-branch-list button > span:nth-last-child(2) { flex:1; min-width:0; }
+.cafe-nearby-branch-list strong { display:block; font-size:1rem; line-height:1.4; }
+.cafe-nearby-branch-list small { display:block; font-size:.75rem; line-height:1.5; color:var(--cafe-muted); }
+.cafe-nearby-branch-list .cafe-branch-number { flex-basis:1.4rem; height:1.4rem; border-radius:.3rem; }
+.cafe-nearby-inline > .cafe-nearby-map-pair .cafe-coordinate-frame { aspect-ratio: 1.65; max-height:25rem; }
+.cafe-nearby-inline > .cafe-nearby-map-pair .cafe-map-panel { margin-block:.25rem; }
+@media (min-width:768px) { .cafe-nearby-inline > .cafe-nearby-map-pair .cafe-coordinate-frame { aspect-ratio:2.5; } }
+.cafe-page .cafe-map-recenter { position:absolute; z-index:1; inset-inline-end:.75rem; inset-block-end:.75rem; width:2.75rem; height:2.75rem; border-radius:50%; border:1px solid var(--cafe-line); background:var(--cafe-surface); color:var(--cafe-text); font-size:1.5rem; }
+.cafe-map-fallback-label { position:absolute; margin:0; padding:.2rem .5rem; border-radius:.4rem; background:var(--cafe-surface); color:var(--cafe-muted); font-size:.6rem; inset-inline-start:.5rem; bottom:3.25rem; pointer-events:none; }
+.cafe-map-panel { position:relative; }
+.cafe-map-context { font-size:.7rem; color:var(--cafe-muted); }
+.cafe-map-context summary { display:flex; align-items:center; }
+.cafe-map-context .cafe-note { margin-block:.25rem !important; }

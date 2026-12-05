@@ -87,11 +87,11 @@ it('opens nearby only when enabled and sends exact detail variant after explicit
   const getPosition = vi.fn(); Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: getPosition } });
   vi.mocked(api.searchCafeNearby).mockRejectedValue(new Error('unavailable'));
   setup('/cafe/drinks/key', { nearbyEnabled: true }); await screen.findByRole('heading', { name: '바닐라라떼' });
-  fireEvent.click(screen.getByRole('button', { name: '100ml당 기준' })); fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
+  fireEvent.click(screen.getByText('100ml당 영양정보 · 비교 기준')); fireEvent.click(screen.getByRole('button', { name: '100ml당 기준' })); fireEvent.click(screen.getByRole('button', { name: '주변 매장에서 보기' }));
   await waitFor(() => expect(getPosition).toHaveBeenCalledTimes(1));
   await act(async () => getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }));
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ selectedDrinkKeys: ['key'], drinkName: '바닐라라떼', basis: '100ml' }), expect.any(AbortSignal)));
-  fireEvent.click(screen.getByRole('switch', { name: '내 주변' })); expect(screen.getByRole('heading', { name: '바닐라라떼' })).toBeInTheDocument(); expect(window.location.href).not.toContain('37.5');
+  fireEvent.click(screen.getByRole('button', { name: '주변 매장에서 보기' })); expect(screen.getByRole('heading', { name: '바닐라라떼' })).toBeInTheDocument(); expect(window.location.href).not.toContain('37.5');
 });
 it('keeps zero caffeine numeric without the official-zero helper', async () => {
   vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ caffeineStatus: 'ZERO', caffeineMg: 0 }));
@@ -115,7 +115,7 @@ describe('v3 comparison and detail', () => {
     expect(within(table).getAllByLabelText('칼로리 최저')).toHaveLength(3);
     expect(within(table).getAllByRole('button',{name:/찜/})).toHaveLength(3);
     expect(screen.getByRole('region',{name:'선택 레시피 영양 요약'})).toHaveTextContent('공동 최저 2개');
-    expect(screen.getByRole('region',{name:'선택 레시피 영양 요약'})).toHaveTextContent('가브랜드 · 바닐라라떼 외 1개');
+    expect(screen.getByRole('region',{name:'선택 레시피 영양 요약'})).toHaveTextContent('가브랜드 외 1개');
     expect(within(table).getByText('미공개')).toBeInTheDocument();
     expect(api.fetchCafeComparison).toHaveBeenCalledWith('바닐라라떼', expect.objectContaining({ basis: 'serving', direction: 'asc' }));
   });
@@ -128,7 +128,7 @@ describe('v3 comparison and detail', () => {
     fireEvent.click(screen.getByRole('button', { name: '기본 사이즈' })); fireEvent.click(screen.getByRole('button', { name: /ICE · L · 500ml/ }));
     fireEvent.click(screen.getByRole('button', { name: '100ml당 기준' }));
     await waitFor(() => expect(screen.getByRole('link', { name: /브랜드.*ICE · L · 500ml/ })).toHaveAttribute('href', '/cafe/drinks/large?basis=100ml'));
-    expect(within(screen.getByRole('region',{name:'선택 레시피 영양 요약'})).getByText('나브랜드 · 바닐라라떼')).toBeInTheDocument();
+    expect(within(screen.getByRole('region',{name:'선택 레시피 영양 요약'})).getByTitle('나브랜드 · 바닐라라떼')).toBeInTheDocument();
   });
   it('excludes unknown and nonfinite values from deterministic recommendation minima', () => {
     const a = fixture({ sugarG: 0, caffeineMg: 0, caffeineStatus: 'ZERO' });
@@ -149,7 +149,7 @@ describe('v3 comparison and detail', () => {
     fireEvent.click(screen.getByRole('tab', { name: '제품 설명' })); expect(screen.getByRole('tabpanel')).toHaveTextContent('기본 레시피');
     fireEvent.click(screen.getByRole('tab', { name: '사이즈별 정보' }));
     expect(within(screen.getByRole('tabpanel')).getAllByRole('link')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'ICE · R · 414ml · 디카페인' }));
+    fireEvent.click(screen.getByRole('button', { name: '다른 사이즈 · 디카페인' }));
     expect(screen.queryByRole('button', { name: /wrong/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'HOT · L · 414ml · 디카페인' }));
     await waitFor(() => expect(api.fetchCafeDrink).toHaveBeenCalledWith('large'));
@@ -188,7 +188,8 @@ describe('one canonical inline cafe search', () => {
     expect(screen.getAllByRole('searchbox')).toHaveLength(1);
     expect(toggle).toHaveAttribute('aria-checked','false');
     expect(getPosition).not.toHaveBeenCalled();
-    expect(screen.getByRole('navigation',{name:'추천 메뉴 둘러보기'})).toBeInTheDocument();
+    expect(screen.getByRole('navigation',{name:'빠른 메뉴'})).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:/당류 낮은 음료/})).toBeInTheDocument();
   });
   it.each(['/cafe/search?q=녹차라떼&maxSugar=10&temperature=ICE&sort=caffeine&direction=desc&basis=100ml', '/cafe/results?maxSugar=10&maxCaffeine=50&maxKcal=200'])('canonicalizes %s while preserving all criteria and the same header', async path => {
     const router=setup(path,{nearbyEnabled:true});
@@ -196,15 +197,15 @@ describe('one canonical inline cafe search', () => {
     expect(router.state.location.pathname).toBe('/cafe');
     const original=new URLSearchParams(path.split('?')[1]);
     for (const [key,value] of original) expect(new URLSearchParams(router.state.location.search).get(key)).toBe(value);
-    expect(screen.getByRole('heading',{name:'카페 음료 비교'})).toBeInTheDocument();
+    expect(screen.getByRole('heading',{level:1,name:/비교|내 주변 카페/})).toBeInTheDocument();
     expect(screen.getAllByRole('searchbox')).toHaveLength(1);
     fireEvent.click(screen.getByRole('switch',{name:'내 주변'})); await locate();
     await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ radiusKm:0.5, maxSugar:10 }),expect.any(AbortSignal)));
-    expect(screen.getByRole('heading',{name:'카페 음료 비교'})).toBeInTheDocument();
+    expect(screen.getByRole('heading',{level:1,name:/비교|내 주변 카페/})).toBeInTheDocument();
   });
   it('typed search, Enter and server-grouped autocomplete all update results inline', async () => {
     vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{drinkName:'녹차라떼',brandCount:3,rowCount:9},{drinkName:'녹차',brandCount:2,rowCount:4},{drinkName:'녹차프라페',brandCount:1,rowCount:1},{drinkName:'녹차케이크',brandCount:1,rowCount:1}]);
-    const router=setup(); const input=screen.getByRole('searchbox',{name:'메뉴 검색'});
+    const router=setup(); const input=screen.getByRole('searchbox',{name:'메뉴 검색'}); fireEvent.focus(input);
     fireEvent.change(input,{target:{value:'matcha'}});
     await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenCalledWith(expect.objectContaining({q:'matcha',grouped:true,size:200})));
     expect(router.state.location.pathname).toBe('/cafe');
@@ -229,7 +230,7 @@ describe('one canonical inline cafe search', () => {
     fireEvent.change(screen.getByRole('combobox',{name:'카페인 조건'}),{target:{value:'zero'}});
     await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({q:'바닐라라떼',caffeine:'zero'})));
     fireEvent.change(screen.getByRole('combobox',{name:'카페인 조건'}),{target:{value:'decaf'}});
-    fireEvent.click(screen.getByRole('button',{name:'100ml'}));
+    fireEvent.change(screen.getByRole('combobox',{name:'영양정보 기준'}),{target:{value:'100ml'}});
     await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({caffeine:'decaf',basis:'100ml'})));
   });
   it('keeps the map mounted during loading, menu/metric changes, empty/error states and requests location once', async () => {
@@ -345,7 +346,7 @@ it('sorts selected nearby servings globally before national pagination and reset
   const router=setup('/cafe?q=라떼',{nearbyEnabled:true});await screen.findByRole('table');
   fireEvent.click(screen.getByRole('switch',{name:'내 주변'}));await waitFor(()=>expect(getPosition).toHaveBeenCalledTimes(1));
   await act(async()=>getPosition.mock.calls[0][0]({coords:{latitude:37.48,longitude:126.824,accuracy:10}}));
-  expect(await screen.findByText('실제 공개지점')).toBeVisible();
+  expect(await within(screen.getByRole('list',{name:'주변 매장 목록'})).findByText('실제 공개지점')).toBeVisible();
   expect(screen.getByText(/직선 25m/)).toBeVisible();
   fireEvent.click(screen.getByText('다른 옵션 1개'));fireEvent.click(screen.getByRole('button',{name:/바닐라라떼 · ICE · L/}));
   await waitFor(()=>expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({selectedDrinkKeys:expect.arrayContaining(['large'])}),expect.any(AbortSignal)));
@@ -391,7 +392,7 @@ it('uses shared daily menu order in one swipe row, opens image curation, and rec
   const home=screen.getByLabelText('음료 둘러보기');expect(home.closest('details')).toBeNull();
   expect(home.querySelectorAll('.cafe-cup').length).toBeGreaterThan(4);
   expect(api.recordCafeShortcut).not.toHaveBeenCalled();
-  fireEvent.click(within(screen.getByRole('navigation',{name:'추천 메뉴 둘러보기'})).getByRole('button',{name:'말차·녹차'}));
+  fireEvent.click(within(screen.getByRole('navigation',{name:'빠른 메뉴'})).getByRole('button',{name:'말차·녹차'}));
   await waitFor(()=>expect(api.recordCafeShortcut).toHaveBeenCalledWith('green-tea','SHORTCUT'));
   expect(screen.queryByLabelText('음료 둘러보기')).toBeNull();expect(screen.queryByRole('navigation',{name:'빠른 메뉴'})).toBeNull();
   await waitFor(()=>expect(screen.getByRole('region',{name:'검색 결과'})).toHaveFocus());
@@ -435,6 +436,7 @@ it('keeps exact matches ahead of lower-nutrient similar matches and preserves ty
   vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{drinkName:'말차라떼',brandCount:2,rowCount:2,matchType:'SIMILAR'}]);
   const router = setup('/cafe?q=녹차');
   const table = await screen.findByRole('table');
+  fireEvent.focus(screen.getByRole('searchbox',{name:'메뉴 검색'}));
   expect(within(table).getAllByRole('link')[0]).toHaveAttribute('href','/cafe/drinks/exact?basis=serving');
   fireEvent.click(within(screen.getByRole('navigation',{name:'음료명 자동완성'})).getByRole('button'));
   expect(new URLSearchParams(router.state.location.search).get('q')).toBe('녹차');
@@ -489,7 +491,7 @@ it('shares full-scope extrema with off-page ties and preserves optional maxima a
   fireEvent.click(within(screen.getByRole('navigation',{name:'빠른 비교 페이지'})).getByRole('button',{name:'다음'}));
   await waitFor(()=>expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href','/cafe/drinks/b?basis=serving'));
   expect(within(screen.getByRole('table')).getByLabelText('당류 최저')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'100ml'}));
+  fireEvent.change(screen.getByRole('combobox',{name:'영양정보 기준'}),{target:{value:'100ml'}});
   table=await screen.findByRole('table');
   expect(screen.getByRole('checkbox',{name:'최고 수치도 보기'})).toBeChecked();
   expect(screen.getByRole('heading',{name:'당류 최고'})).toBeVisible();
@@ -505,4 +507,15 @@ it('applies user metric priorities across exact and similar matches globally bef
   fireEvent.click(screen.getByText('정렬 우선순위'));
   fireEvent.change(screen.getByRole('combobox',{name:'정렬 우선순위 2'}),{target:{value:'caffeine:desc'}});
   expect(new URLSearchParams(router.state.location.search).getAll('priorities')).toEqual(['sugar:asc','caffeine:desc']);
+});
+
+it('does not invent extrema on a direct detail and limits the temperature rail to its caffeine family', async () => {
+ const standard=fixture({drinkKey:'standard',temperature:'HOT',caffeineStatus:'DISCLOSED',menuName:'따뜻한 바닐라라떼'});
+ const decafHot=fixture({drinkKey:'decaf-hot',temperature:'HOT',menuName:'따뜻한 바닐라라떼'});
+ vi.mocked(api.fetchCafeComparison).mockResolvedValue([{brandSlug:'a',brandName:'브랜드',representative:fixture(),variants:[fixture(),standard,decafHot]}]);
+ setup('/cafe/drinks/key');await screen.findByRole('heading',{name:'바닐라라떼'});
+ await waitFor(()=>expect(within(screen.getByRole('group',{name:'온도·사이즈 선택'})).getAllByRole('button')).toHaveLength(2));
+ expect(screen.queryByLabelText('돌아갈 비교 결과 기준')).toBeNull();
+ fireEvent.click(within(screen.getByRole('group',{name:'온도·사이즈 선택'})).getByRole('button',{name:/HOT/}));
+ await waitFor(()=>expect(api.fetchCafeDrink).toHaveBeenCalledWith('decaf-hot'));
 });

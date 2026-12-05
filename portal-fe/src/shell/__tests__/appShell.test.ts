@@ -57,7 +57,18 @@ describe('shellTabsFor — 호스트별 탭', () => {
 });
 
 it('uses café navigation only inside café while retaining portal and services', () => {
-  expect(shellTabsFor('1989v.com','/cafe')?.map(tab=>tab.key)).toEqual(['cafe','cafe-saved','portal','services']);
+  expect(shellTabsFor('1989v.com','/cafe')?.map(tab=>tab.key)).toEqual(['cafe-home','cafe-compare','cafe-nearby','cafe-saved','services']);
   const tabs = shellTabsFor('1989v.com','/cafe','?view=saved')!;
   expect(tabs.filter(tab=>tab.isActive('/cafe')).map(tab=>tab.key)).toEqual(['cafe-saved']);
 });
+
+ it('preserves cafe search criteria while moving between compare and nearby', () => {
+  const tabs=shellTabsFor('1989v.com','/cafe','?q=연유라떼&temperature=ICE&basis=100ml&view=nearby')!;
+  expect(tabs.filter(tab=>tab.isActive('/cafe')).map(tab=>tab.key)).toEqual(['cafe-nearby']);
+  for(const key of ['cafe-compare','cafe-nearby']) {
+    const tab=tabs.find(tab=>tab.key===key)!;const query=new URL(tab.to!,'https://example.test').searchParams;
+    expect(query.get('q')).toBe('연유라떼');expect(query.get('temperature')).toBe('ICE');expect(query.get('basis')).toBe('100ml');
+    expect(query.get('view')).toBe(key==='cafe-nearby'?'nearby':'compare');
+  }
+  expect(tabs.find(tab=>tab.key==='cafe-home')?.to).toBe('/cafe?view=home');
+ });

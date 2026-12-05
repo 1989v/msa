@@ -31,7 +31,7 @@ describe('visible nearby coordinate map', () => {
     expect(screen.getByRole('group', { name: '매장 좌표 위치도' })).toBeInTheDocument();
     expect(view.container.querySelectorAll('circle')).toHaveLength(2);
     expect(screen.getByText(/고유 지점 2곳 · 브랜드 2개/)).toBeInTheDocument();
-    await screen.findByText(/도로지도 연결 없이 공개 매장 좌표/);
+    await screen.findByText(/좌표 위치도 · 실제 도로 지도가 아닙니다/);
     expect(view.container.querySelectorAll('circle')).toHaveLength(2);
     expect(screen.getByText(/실제 도로 지도가 아닙니다/)).toBeInTheDocument();
     expect(loadGoogleMaps).toHaveBeenCalledWith();
@@ -42,7 +42,7 @@ describe('visible nearby coordinate map', () => {
     render(<CafeNearbyMap stores={[{ ...branches[0], supplementSource: source, sourceRecordKey: 'license-1' }]} />);
     expect(screen.getByRole('link', { name: /서울특별시 휴게음식점 인허가/ })).toHaveAttribute('href', source.url);
     expect(screen.getByText(/서울 보충 좌표 · 기준일 2026-11-29/)).toBeInTheDocument();
-    await screen.findByText(/도로지도 연결 없이/);
+    await screen.findByText(/좌표 위치도 · 실제 도로 지도가 아닙니다/);
   });
   it('keeps all off-page locations and replaces coordinates when results change', async () => {
     vi.mocked(loadGoogleMaps).mockRejectedValue(new Error('offline'));
@@ -52,7 +52,7 @@ describe('visible nearby coordinate map', () => {
     expect(view.container.querySelectorAll('circle')).toHaveLength(1);
     expect(screen.getByText(/고유 지점 1곳 · 브랜드 1개/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /스타벅스 항동점/ })).not.toBeInTheDocument();
-    await screen.findByText(/도로지도 연결 없이/);
+    await screen.findByText(/좌표 위치도 · 실제 도로 지도가 아닙니다/);
   });
 });
 

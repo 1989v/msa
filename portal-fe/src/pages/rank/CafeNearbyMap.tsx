@@ -105,14 +105,16 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
   const selectedStore = stores.find(store => store.storeKey === selectedStoreKey);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">
     {status && <p role="status">{status}</p>}
-    <div className="cafe-map-toolbar"><span>번호를 선택하면 해당 지점 카드로 이동합니다.</span><button type="button" disabled={!stores.length} onClick={() => { resetMap.current(); onRecenter?.(); }}>매장 전체 다시 보기</button></div>
+
     {selectedStore && <p role="status" className="cafe-map-selection">선택: {stores.indexOf(selectedStore) + 1}. {selectedStore.displayName}</p>}
-    <div className="cafe-coordinate-frame">
+    <div className="cafe-coordinate-frame"><button className="cafe-map-recenter" type="button" aria-label="매장 전체 다시 보기" disabled={!stores.length} onClick={() => { resetMap.current(); onRecenter?.(); }}>◎</button>
       {(!ready || failed) && <svg viewBox="0 0 360 240" role="group" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="button" tabIndex={0} aria-pressed={selectedStoreKey === store.storeKey} aria-label={`${index + 1}. ${store.displayName} 카드 보기`} onClick={() => choose.current?.(store)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose.current?.(store); } }} className={selectedStoreKey === store.storeKey ? "cafe-map-pin cafe-map-pin--selected" : "cafe-map-pin"}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><rect className="cafe-map-hit-area" x={x - 30} y={y - 30} width="60" height="60" /><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}
       <div className={`cafe-nearby-map ${ready && !failed ? 'cafe-nearby-map--ready' : ''}`} ref={host} aria-hidden={!ready || failed} />
     </div>
-    {(!ready || failed) && <p className="cafe-note">좌표 위치도 · 실제 도로 지도가 아닙니다.{failed ? ' 도로지도 연결 없이 공개 매장 좌표를 표시합니다.' : ''}</p>}
+    {(!ready || failed) && <p className="cafe-map-fallback-label">좌표 위치도 · 실제 도로 지도가 아닙니다.</p>}
+    <details className="cafe-map-context"><summary>지도 안내 · 자료 출처</summary><p>번호를 선택하면 해당 지점 카드로 이동합니다.</p>
     {[...new Map(stores.filter(store => store.supplementSource).map(store => [store.supplementSource!.sourceId, store.supplementSource!])).values()].map(source => <p key={source.sourceId} className="cafe-note"><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a> · 서울 보충 좌표 · 기준일 {source.sourceAsOf}{source.state !== 'CURRENT' && ' · 이전 확인자료 (갱신 지연)'}</p>)}
     <p className="cafe-note">{limited ? '후보 상한 내' : '반경 안 조건에 맞는'} 고유 지점 {stores.length}곳 · 브랜드 {new Set(stores.map(store => store.brandSlug)).size}개 · 페이지와 관계없이 표시합니다.</p>
+    </details>
   </section>;
 }
