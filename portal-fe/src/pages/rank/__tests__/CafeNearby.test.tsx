@@ -41,6 +41,7 @@ describe('one-shot memory-only location', () => {
   await screen.findByRole('option', { name: '서울특별시' }); fireEvent.change(screen.getByLabelText('시도'), { target: { value: '1100000000' } });
   await screen.findByRole('option', { name: '강남구' }); fireEvent.change(screen.getByLabelText('시군구'), { target: { value: '1168000000' } });
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ location: { kind: 'AREA', areaCode: '1168000000' }, radiusKm: 0.5 }), expect.any(AbortSignal)));
+  expect(screen.queryByText(/위치 권한이 거부되었습니다/)).not.toBeInTheDocument();
   expect(await screen.findByRole('link', { name: '중심점 출처: 기상청 단기예보 지역대표 위경도' })).toHaveAttribute('href', 'https://www.data.go.kr');
   fireEvent.click(screen.getByRole('button', { name: '500m' }));
   await waitFor(() => expect(api.searchCafeNearby).toHaveBeenLastCalledWith(expect.objectContaining({ radiusKm: 0.5 }), expect.any(AbortSignal)));
@@ -100,10 +101,10 @@ it('distinguishes a physical store with missing nutrition from an empty radius',
 
 it('retains calorie and exact-size filters in a memory-only nearby request', async () => {
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', q: '카페라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
+ render(<QueryClientProvider client={client}><CafeNearby filters={{ group: '라떼', q: '라떼', drinkName: '바닐라라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'kcal', direction: 'desc' }} close={vi.fn()} /></QueryClientProvider>, { wrapper: MemoryRouter });
  fireEvent.click(screen.getByRole('button', { name: '현재 위치 사용' }));
  await act(async () => { getPosition.mock.calls[0][0]({ coords: { latitude: 37.5, longitude: 127, accuracy: 10 } }); });
- await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ q: '카페라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
+ await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ q: '라떼', drinkName: '바닐라라떼', match: 'similar', includeRelated: true, maxKcal: 200, sizeLabel: 'Tall', sort: 'distance', direction: 'asc' }), expect.any(AbortSignal)));
 });
 
 it('multi-selects whole-result brand facets, preserves brands on radius change and clears to closest', async () => {
@@ -153,10 +154,12 @@ it.each([false, true])('shows shared rows and visible branches/map, with advance
  expect(within(list).getAllByRole('cell', { name: /당류|카페인|칼로리/ })).toHaveLength(3);
  expect(list.querySelector('.cafe-brand-badge')).not.toBeNull();
  expect(list.querySelectorAll('.cafe-compact-metric')).toHaveLength(3);
+ expect(within(list).getAllByText(/^출처 · /)).toHaveLength(1);
+ expect(within(list).queryByText('상세 영양정보 · 출처')).not.toBeInTheDocument();
  fireEvent.click(screen.getByText(/주변 지점 1곳/));
  expect(screen.getByText('스타벅스 강남점')).toBeInTheDocument();
  expect(screen.getByRole('link', { name: '길찾기 ↗' })).toBeInTheDocument();
- expect(screen.getByText('상세 영양정보 · 출처').closest('details')).not.toHaveAttribute('open');
+ expect(within(list).getByText(/^출처 · /).closest('details')).not.toHaveAttribute('open');
  expect(await screen.findByLabelText('매장 위치 지도')).toBeInTheDocument();
  expect(screen.getByText('다른 옵션 1개').closest('details')).not.toHaveAttribute('open');
  expect(screen.queryByRole('button', { name: /지도 (닫기|보기)/ })).toBeNull();
@@ -230,4 +233,5 @@ it('pairs all numbered branches with cards across brand pages and restores focus
  fireEvent.click(cardButton);
  expect(document.querySelector('.cafe-nearby-map-pair')).toHaveFocus();
  expect(screen.getByText('검색 반경', { exact: false })).toHaveTextContent('500m');
+ expect(document.querySelector('.cafe-nearby-layout > .cafe-nearby-map-pair + .cafe-nearby-results')).not.toBeNull();
 });

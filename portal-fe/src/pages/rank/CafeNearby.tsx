@@ -6,7 +6,6 @@ import { googleMapsDirectionsUrl } from '../place/googleMaps';
 import { nearbyFingerprint, readNearbyBrands, saveNearbyBrands } from './cafeNearbyPreferences';
 import { metricNames } from './cafeView';
 import CafeCompactRows from './CafeCompactRows';
-import { CafeSources } from './CafeSources';
 import './CafeNearby.css';
 
 const CafeNearbyMap = lazy(() => import('./CafeNearbyMap'));
@@ -20,8 +19,8 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
   const [drinkQuery, setDrinkQuery] = useState('');
   const [suggestion, setSuggestion] = useState('');
   const [composing, setComposing] = useState(false);
-  const needsDrink = !embedded && !quickRanking && !drinkName && !filters.group && !filters.q;
-  const activeDrinkName = drinkName ?? (chosenName || undefined);
+  const needsDrink = !embedded && !quickRanking && !drinkName && !filters.drinkName && !filters.group && !filters.q;
+  const activeDrinkName = drinkName ?? filters.drinkName ?? (chosenName || undefined);
   const hasQuery = !!(filters.group || filters.q || activeDrinkName || filters.brand?.length || filters.temperature || filters.caffeine || filters.caffeineStatus?.length || filters.maxSugar !== undefined || filters.maxCaffeine !== undefined || filters.maxKcal !== undefined || filters.sizeLabel);
   useEffect(() => { if (composing) return; const timer = setTimeout(() => setSuggestion(drinkQuery.trim()), 250); return () => clearTimeout(timer); }, [drinkQuery, composing]);
   const names = useQuery({ queryKey: ['cafe', 'names', suggestion], queryFn: () => fetchCafeDrinkNames(suggestion), enabled: needsDrink && !composing, staleTime: 300000 });
@@ -129,7 +128,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     {(changingLocation || !position) && <section className="cafe-nearby-location cafe-location-selects" aria-label="검색 위치 선택">
       <p className="cafe-note">지역 선택 · 선택 지역 중심 기준</p>
       <label>시도<select value={province} onChange={event => { clearPosition(); setProvince(event.target.value); }}><option value="">시도 선택</option>{provinces.data?.map(area => <option key={area.code} value={area.code}>{area.name}</option>)}</select></label>
-      <label>시군구<select disabled={!province || districts.isFetching} value={position?.kind === 'AREA' ? position.areaCode : ''} onChange={event => { const code = event.target.value; if (!code) { clearPosition(); return; } clearPosition(); setPage(0); setPreferencesReady(false); setPosition({ kind: 'AREA', areaCode: code }); setChangingLocation(false); }}><option value="">시군구 선택</option>{districts.data?.map(area => <option key={area.code} value={area.code}>{area.name}</option>)}</select></label>
+      <label>시군구<select disabled={!province || districts.isFetching} value={position?.kind === 'AREA' ? position.areaCode : ''} onChange={event => { const code = event.target.value; if (!code) { clearPosition(); return; } clearPosition(); setPage(0); setPreferencesReady(false); setPosition({ kind: 'AREA', areaCode: code }); setMessage(''); setChangingLocation(false); }}><option value="">시군구 선택</option>{districts.data?.map(area => <option key={area.code} value={area.code}>{area.name}</option>)}</select></label>
       {(provinces.isError || districts.isError) && <p role="alert">지역 정보를 불러오지 못했습니다.</p>}{provinces.data?.length === 0 && <p>검증된 지역 중심점이 아직 없습니다. 현재 위치를 이용하거나 전국 음료를 비교해 주세요.</p>}
     </section>}
     {message && <p role="status">{message} <button onClick={close}>선택 메뉴 전국 비교</button></p>}
@@ -144,7 +143,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
     </div>}
     {!embedded && result && <details open={!quickMode} className="cafe-quick-brands"><summary>브랜드별 보기</summary><div className="cafe-brand-tabs" role="group" aria-label="주변 카페 브랜드"><button type="button" aria-pressed={!storeBrands.length} onClick={() => chooseBrands([])}>전체 보기</button>{[...new Set([...(result.brandCounts ?? result.items.map(store => ({ brandSlug: store.brandSlug, brandName: store.brandName, count: 1 }))).map(brand => brand.brandSlug), ...storeBrands])].map(slug => { const brand = result.brandCounts?.find(brand => brand.brandSlug === slug); const store = result.items.find(store => store.brandSlug === slug); return <button type="button" key={slug} aria-pressed={storeBrands.includes(slug)} onClick={() => chooseBrands(storeBrands.includes(slug) ? storeBrands.filter(value => value !== slug) : [...storeBrands, slug])}>{brand?.brandName ?? store?.brandName ?? slug} {brand?.count ?? result.items.filter(store => store.brandSlug === slug).length}</button>; })}</div></details>}
     </div>
-    <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1}><Suspense fallback={<section className="cafe-map-panel" aria-label="매장 위치 지도" aria-busy="true"><p role="status">지도 불러오는 중…</p></section>}><CafeNearbyMap stores={mapStores} selectedStoreKey={selectedStoreKey} onSelect={selectPin} limited={result?.coverage.status === 'LIMITED'} status={locating ? '위치 확인 중…' : !position ? '현재 위치를 사용하거나 지역을 선택하면 주변 매장이 표시됩니다.' : !hasQuery ? '메뉴를 검색하면 지도에 매장이 표시됩니다.' : selectionError ? '비교 자료를 불러오지 못했습니다. 다시 시도해 주세요.' : !selectionReady || pending || !currentResult ? '주변 매장을 찾는 중…' : error ? '매장을 불러오지 못했습니다. 다시 시도해 주세요.' : !mapStores.length ? '조건에 맞는 주변 매장이 없습니다.' : undefined} /></Suspense></div>
+    <div className="cafe-nearby-layout"><div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1}><Suspense fallback={<section className="cafe-map-panel" aria-label="매장 위치 지도" aria-busy="true"><p role="status">지도 불러오는 중…</p></section>}><CafeNearbyMap stores={mapStores} selectedStoreKey={selectedStoreKey} onSelect={selectPin} onRecenter={() => setSelectedStoreKey(undefined)} limited={result?.coverage.status === 'LIMITED'} status={locating ? '위치 확인 중…' : !position ? '현재 위치를 사용하거나 지역을 선택하면 주변 매장이 표시됩니다.' : !hasQuery ? '메뉴를 검색하면 지도에 매장이 표시됩니다.' : selectionError ? '비교 자료를 불러오지 못했습니다. 다시 시도해 주세요.' : !selectionReady || pending || !currentResult ? '주변 매장을 찾는 중…' : error ? '매장을 불러오지 못했습니다. 다시 시도해 주세요.' : !mapStores.length ? '조건에 맞는 주변 매장이 없습니다.' : undefined} /></Suspense></div><div className="cafe-nearby-results">
     {result && storeBrands.length > 0 && !groups.length && <p role="status">선택한 브랜드의 매장이 없습니다. <button type="button" onClick={() => chooseBrands([])}>전체 보기</button></p>}
     {!hasQuery ? <p>{embedded ? '메뉴 또는 검색 조건을 선택해 주세요.' : '위에서 음료를 고르고 현재 위치 또는 지역을 선택해 주세요.'}</p> : <>
       {pending && <p role="status">주변 매장 검색 중…</p>}{currentResult && error && <p role="alert">주변 정보를 조회하지 못했습니다. <button onClick={close}>선택 메뉴 전국 비교</button> <button onClick={() => setPosition(value => value ? { ...value } : null)}>다시 시도</button></p>}
@@ -158,7 +157,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
         const picker = <div className="cafe-variant-picker" role="group" aria-label={group.selectedDrink ? '비교 음료' : '음료 선택 필요'}>{group.variants.map(drink => <button type="button" key={drink.drinkKey} aria-pressed={group.selectedDrink?.drinkKey === drink.drinkKey} onClick={() => { onSelectionChange?.(group.brandSlug, drink.drinkKey); if (quickRanking) setQuickSelections(value => ({ ...value, [quickSelectionKey]: { ...value[quickSelectionKey], [group.brandSlug]: drink.drinkKey } })); else setSelected(value => ({ ...value, [group.brandSlug]: drink.drinkKey })); setPage(0); }}>{drink.menuName} · {drink.temperature ?? '온도 미표시'} · {drink.sizeLabel ?? '사이즈 미표시'}</button>)}</div>;
         return <>
           <section className="cafe-brand-branches"><h3>주변 지점 {group.branches.length}곳 · 가장 가까운 곳 {group.branches[0]?.distanceM ?? '—'}m</h3><ol aria-label={`${group.brandName} 주변 지점`}>{group.branches.map(branch => <li key={branch.storeKey} className={selectedStoreKey === branch.storeKey ? 'cafe-branch--selected' : undefined}><button type="button" className="cafe-branch-map-button" ref={node => { if (node) branchButtons.current.set(branch.storeKey, node); else branchButtons.current.delete(branch.storeKey); }} aria-pressed={selectedStoreKey === branch.storeKey} onClick={() => { setSelectedStoreKey(branch.storeKey); mapSection.current?.focus({ preventScroll: true }); mapSection.current?.scrollIntoView?.({ block: 'center', behavior: 'auto' }); }}><span className="cafe-branch-number">{mapNumbers.get(branch.storeKey) ?? '—'}</span><strong>{branch.displayName}</strong><span>지도에서 보기</span></button><p>직선 {branch.distanceM >= 1000 ? `${(branch.distanceM / 1000).toFixed(1)}km` : `${branch.distanceM}m`} · {branch.address}</p><div className="cafe-store-links"><a href={`https://map.naver.com/p/search/${encodeURIComponent(branch.displayName)}`} target="_blank" rel="noopener noreferrer">네이버 메뉴·가격 ↗</a><a href={googleMapsDirectionsUrl({ title: branch.displayName, latitude: branch.latitude, longitude: branch.longitude })} target="_blank" rel="noopener noreferrer">길찾기 ↗</a></div>{branch.supplementSource && <p className="cafe-branch-source"><a href={branch.supplementSource.url} target="_blank" rel="noopener noreferrer">{branch.supplementSource.label} ↗</a> · 자료 기준일 {branch.supplementSource.sourceAsOf} · 수집일 {branch.supplementSource.fetchedAt.slice(0,10)} · 허가번호 {branch.sourceRecordKey}{branch.supplementSource.state !== 'CURRENT' && ' · 이전 확인자료 (갱신 지연)'}</p>}</li>)}</ol></section>
-          {!group.selectedDrink ? picker : <div className="cafe-store-more">{group.variants.length > 1 && <details><summary>다른 옵션 {group.variants.length - 1}개</summary>{picker}</details>}<details><summary>상세 영양정보 · 출처</summary><CafeSources drink={group.selectedDrink} /></details></div>}
+          {!group.selectedDrink ? picker : <div className="cafe-store-more">{group.variants.length > 1 && <details><summary>다른 옵션 {group.variants.length - 1}개</summary>{picker}</details>}</div>}
         </>;
       }} />
       <nav className="cafe-pagination" aria-label="주변 매장 페이지"><button disabled={page === 0} onClick={() => setPage(value => value-1)}>이전</button><span>{page+1}페이지 · 브랜드 기준</span><button disabled={!result.hasNext} onClick={() => setPage(value => value+1)}>다음</button></nav>
@@ -168,6 +167,7 @@ export default function CafeNearby({ filters, drinkName, close, initialSelection
       {result.locationKind === 'AREA'  && selectedArea && <p className="cafe-note"><a href={selectedArea.centerSource} target="_blank" rel="noopener noreferrer">중심점 출처: 기상청 단기예보 지역대표 위경도</a> · 기준일 {selectedArea.sourceAsOf ?? '미제공'} · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer">공공누리 출처표시</a></p>}
       </>}
     </>}
+    </div></div>
     </div>
   </section>;
 }

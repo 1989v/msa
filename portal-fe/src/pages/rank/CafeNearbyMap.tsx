@@ -4,11 +4,16 @@ import { loadGoogleMaps } from '../place/googleMaps';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
-export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect }: { stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void }) {
+export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect, onRecenter }: { stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void; onRecenter?: () => void }) {
   const selectedKey = useRef(selectedStoreKey);
   const choose = useRef(onSelect);
   useEffect(() => { choose.current = onSelect; }, [onSelect]);
-  const [recenter, setRecenter] = useState(0);
+  type Maps = Awaited<ReturnType<typeof loadGoogleMaps>>;
+  type MapRuntime = { sdk: Maps; map: InstanceType<Maps['Map']>; cluster: MarkerClusterer; records: Map<string, { marker: InstanceType<Maps['Marker']>; store: CafeNearbyBranch }>; physicalSignature: string };
+  const runtime = useRef<MapRuntime | null>(null);
+  const sdkPromise = useRef<ReturnType<typeof loadGoogleMaps> | null>(null);
+  const currentSignature = useRef('');
+  const resetMap = useRef<() => void>(() => {});
   const activeMap = useRef<{ select: (key?: string) => void } | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const [readyKey, setReady] = useState('');
@@ -32,31 +37,75 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
     });
   }, [stores]);
   useEffect(() => {
-    let cancelled = false; let cleanup = () => {};
     const authWindow = window as typeof window & { gm_authFailure?: () => void };
-    const previousAuthFailure = authWindow.gm_authFailure;
-    const authFailure = () => { if (!cancelled) { setFailed(signature); setReady(''); } previousAuthFailure?.(); };
-    authWindow.gm_authFailure = authFailure;
-    if (stores.length) void loadGoogleMaps().then(sdk => {
+    const previous = authWindow.gm_authFailure;
+    const failed = () => { setFailed(currentSignature.current); setReady(''); previous?.(); };
+    authWindow.gm_authFailure = failed;
+    return () => {
+      const live = runtime.current;
+      if (live) { live.cluster.clearMarkers(); live.records.forEach(({ marker }) => { live.sdk.event.clearInstanceListeners(marker); marker.setMap(null); }); live.sdk.event.clearInstanceListeners(live.map); live.map.unbindAll(); runtime.current = null; }
+      activeMap.current = null;
+      if (authWindow.gm_authFailure === failed) authWindow.gm_authFailure = previous;
+    };
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    currentSignature.current = signature;
+    // Pending searches hide the canvas through ready=false but retain public markers.
+    // Reordering or a temporary empty result must not construct another billable map.
+    if (!stores.length) return;
+    sdkPromise.current ??= loadGoogleMaps();
+    void sdkPromise.current.then(sdk => {
       if (cancelled || !host.current) return;
-      const map = new sdk.Map(host.current, { center: { lat: stores[0].latitude, lng: stores[0].longitude }, zoom: 15, mapTypeControl: false, streetViewControl: false, fullscreenControl: false });
-      const bounds = new sdk.LatLngBounds();
-      const markers = stores.map((store, index) => { const position = { lat: store.latitude, lng: store.longitude }; bounds.extend(position); return new sdk.Marker({ position, title: `${index + 1}. ${store.displayName}`, optimized: false, label: { text: String(index + 1), fontSize: '12px' } }); });
-      markers.forEach((marker, index) => marker.addListener('click', () => choose.current?.(stores[index])));
-      activeMap.current = { select: key => { markers.forEach((marker, index) => { const selected = stores[index].storeKey === key; marker.setZIndex(selected ? 10000 : index); marker.setOpacity(!key || selected ? 1 : 0.65); if (selected) { map.panTo({ lat: stores[index].latitude, lng: stores[index].longitude }); if ((map.getZoom() ?? 15) < 17) map.setZoom(17); } }); } };
-      const cluster = new MarkerClusterer({ map, markers, algorithmOptions: { maxZoom: 16 } });
-      sdk.event.addListenerOnce(map, 'tilesloaded', () => { if (!cancelled) { setReady(signature); setFailed(''); } });
-      if (stores.length > 1) map.fitBounds(bounds);
-      if (!recenter) activeMap.current.select(selectedKey.current);
-      cleanup = () => { activeMap.current = null; markers.forEach(marker => sdk.event.clearInstanceListeners(marker)); cluster.clearMarkers(); markers.forEach(marker => marker.setMap(null)); sdk.event.clearInstanceListeners(map); map.unbindAll(); };
+      const created = !runtime.current;
+      if (!runtime.current) {
+        const map = new sdk.Map(host.current, { center: { lat: stores[0].latitude, lng: stores[0].longitude }, zoom: 15, mapTypeControl: false, streetViewControl: false, fullscreenControl: false });
+        runtime.current = { sdk, map, cluster: new MarkerClusterer({ map, algorithmOptions: { maxZoom: 16 } }), records: new Map(), physicalSignature: '' };
+      }
+      const live = runtime.current;
+      const physicalSignature = stores.map(store => `${store.storeKey}|${store.latitude}|${store.longitude}`).sort().join(';');
+      const changed = live.physicalSignature !== physicalSignature;
+      const keys = new Set(stores.map(store => store.storeKey));
+      for (const [key, record] of live.records) if (!keys.has(key)) { sdk.event.clearInstanceListeners(record.marker); record.marker.setMap(null); live.records.delete(key); }
+      stores.forEach((store, index) => {
+        let record = live.records.get(store.storeKey);
+        if (!record) {
+          record = { store, marker: new sdk.Marker({ position: { lat: store.latitude, lng: store.longitude }, title: `${index + 1}. ${store.displayName}`, optimized: false, label: { text: String(index + 1), fontSize: '12px' } }) };
+          live.records.set(store.storeKey, record);
+          const current = record;
+          record.marker.addListener('click', () => choose.current?.(current.store));
+        } else {
+          if (record.store.latitude !== store.latitude || record.store.longitude !== store.longitude) record.marker.setPosition({ lat: store.latitude, lng: store.longitude });
+          record.store = store;
+          record.marker.setTitle(`${index + 1}. ${store.displayName}`);
+          record.marker.setLabel({ text: String(index + 1), fontSize: '12px' });
+        }
+      });
+      const fit = () => {
+        const bounds = new sdk.LatLngBounds();
+        live.records.forEach(({ store }) => bounds.extend({ lat: store.latitude, lng: store.longitude }));
+        if (live.records.size > 1) live.map.fitBounds(bounds);
+        else { const store = live.records.values().next().value?.store; if (store) { live.map.panTo({ lat: store.latitude, lng: store.longitude }); live.map.setZoom(15); } }
+      };
+      resetMap.current = fit;
+      const select = (key?: string, move = true) => live.records.forEach(({ marker, store }, index) => {
+        const selected = store.storeKey === key;
+        marker.setZIndex(selected ? 10000 : index); marker.setOpacity(!key || selected ? 1 : 0.65);
+        if (selected && move) { live.map.panTo({ lat: store.latitude, lng: store.longitude }); if ((live.map.getZoom() ?? 15) < 17) live.map.setZoom(17); }
+      });
+      activeMap.current = { select };
+      if (changed) { live.cluster.clearMarkers(); live.cluster.addMarkers([...live.records.values()].map(record => record.marker)); live.physicalSignature = physicalSignature; fit(); }
+      select(selectedKey.current, created);
+      if (created) sdk.event.addListenerOnce(live.map, 'tilesloaded', () => { setReady(currentSignature.current); setFailed(''); });
+      else { setReady(signature); setFailed(''); }
     }).catch(() => { if (!cancelled) setFailed(signature); });
-    return () => { cancelled = true; cleanup(); if (authWindow.gm_authFailure === authFailure) authWindow.gm_authFailure = previousAuthFailure; };
-  }, [stores, signature, recenter]);
-  useEffect(() => { selectedKey.current = selectedStoreKey; activeMap.current?.select(selectedStoreKey); }, [selectedStoreKey, readyKey]);
+    return () => { cancelled = true; };
+  }, [stores, signature]);
+  useEffect(() => { selectedKey.current = selectedStoreKey; activeMap.current?.select(selectedStoreKey); }, [selectedStoreKey]);
   const selectedStore = stores.find(store => store.storeKey === selectedStoreKey);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">
     {status && <p role="status">{status}</p>}
-    <div className="cafe-map-toolbar"><span>번호를 선택하면 해당 지점 카드로 이동합니다.</span><button type="button" disabled={!stores.length} onClick={() => setRecenter(value => value + 1)}>매장 전체 다시 보기</button></div>
+    <div className="cafe-map-toolbar"><span>번호를 선택하면 해당 지점 카드로 이동합니다.</span><button type="button" disabled={!stores.length} onClick={() => { resetMap.current(); onRecenter?.(); }}>매장 전체 다시 보기</button></div>
     {selectedStore && <p role="status" className="cafe-map-selection">선택: {stores.indexOf(selectedStore) + 1}. {selectedStore.displayName}</p>}
     <div className="cafe-coordinate-frame">
       {(!ready || failed) && <svg viewBox="0 0 360 240" role="group" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="button" tabIndex={0} aria-pressed={selectedStoreKey === store.storeKey} aria-label={`${index + 1}. ${store.displayName} 카드 보기`} onClick={() => choose.current?.(store)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose.current?.(store); } }} className={selectedStoreKey === store.storeKey ? "cafe-map-pin cafe-map-pin--selected" : "cafe-map-pin"}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><rect className="cafe-map-hit-area" x={x - 30} y={y - 30} width="60" height="60" /><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}

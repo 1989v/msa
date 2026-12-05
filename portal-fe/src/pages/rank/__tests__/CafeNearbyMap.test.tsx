@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CafeNearbyMap from '../CafeNearbyMap';
 import { loadGoogleMaps } from '../../place/googleMaps';
 import type { CafeNearbyBranch } from '../../../api/rankingApi';
-vi.mock('@googlemaps/markerclusterer', () => ({ MarkerClusterer: class { clearMarkers() {} } }));
+vi.mock('@googlemaps/markerclusterer', () => ({ MarkerClusterer: class { clearMarkers() {} addMarkers() {} } }));
 vi.mock('../../place/googleMaps', () => ({ loadGoogleMaps: vi.fn() }));
 const branches: CafeNearbyBranch[] = [
   { storeKey: 'a', brandSlug: 'starbucks', brandName: '스타벅스', displayName: '스타벅스 항동점', address: '서울', latitude: 37.48, longitude: 126.824, distanceM: 100 },
@@ -22,7 +22,7 @@ describe('visible nearby coordinate map', () => {
     fireEvent.click(screen.getByRole('button', { name: '1. 스타벅스 항동점 카드 보기' }));
     expect(select).toHaveBeenLastCalledWith(branches[0]);
     fireEvent.click(screen.getByRole('button', { name: '매장 전체 다시 보기' }));
-    await waitFor(() => expect(loadGoogleMaps).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(loadGoogleMaps).toHaveBeenCalledTimes(1));
     expect(view.container.textContent).not.toContain('37.51234567');
   });
   it('shows public branch pins immediately while the street-map SDK is unavailable', async () => {
@@ -58,9 +58,10 @@ describe('visible nearby coordinate map', () => {
 
 it('connects SDK marker clicks and selected cards using only public store positions', async () => {
  const clicks: (() => void)[] = [];
+ const mapCreated = vi.fn(); const markerCreated = vi.fn(); const markerLabel = vi.fn();
  const panTo = vi.fn(); const fitBounds = vi.fn(); const setOpacity = vi.fn();
- class MapMock { getZoom = () => 15; setZoom = vi.fn(); panTo = panTo; fitBounds = fitBounds; unbindAll = vi.fn(); }
- class MarkerMock { setMap = vi.fn(); setZIndex = vi.fn(); setOpacity = setOpacity; addListener(_name: string, handler: () => void) { clicks.push(handler); } }
+ class MapMock { constructor() { mapCreated(); } getZoom = () => 15; setZoom = vi.fn(); panTo = panTo; fitBounds = fitBounds; unbindAll = vi.fn(); }
+ class MarkerMock { constructor() { markerCreated(); } setLabel = markerLabel; setTitle = vi.fn(); setPosition = vi.fn(); setMap = vi.fn(); setZIndex = vi.fn(); setOpacity = setOpacity; addListener(_name: string, handler: () => void) { clicks.push(handler); } }
  class BoundsMock { extend = vi.fn(); }
  const sdk = { Map: MapMock, Marker: MarkerMock, LatLngBounds: BoundsMock, event: { addListenerOnce: (_map: unknown, _event: string, handler: () => void) => handler(), clearInstanceListeners: vi.fn() } };
  vi.mocked(loadGoogleMaps).mockResolvedValue(sdk as never);
@@ -71,4 +72,16 @@ it('connects SDK marker clicks and selected cards using only public store positi
  view.rerender(<CafeNearbyMap stores={branches} selectedStoreKey="b" onSelect={select} />);
  expect(panTo).toHaveBeenCalledWith({ lat: branches[1].latitude, lng: branches[1].longitude });
  expect(fitBounds).toHaveBeenCalled();
+ const pansBeforeReset = panTo.mock.calls.length;
+ fireEvent.click(screen.getByRole('button', { name: '매장 전체 다시 보기' }));
+ expect(mapCreated).toHaveBeenCalledTimes(1);
+ expect(panTo).toHaveBeenCalledTimes(pansBeforeReset);
+ view.rerender(<CafeNearbyMap stores={[]} selectedStoreKey="b" onSelect={select} />);
+ view.rerender(<CafeNearbyMap stores={[...branches].reverse()} selectedStoreKey="b" onSelect={select} />);
+ await waitFor(() => expect(markerLabel).toHaveBeenCalledTimes(2));
+ expect(screen.getByText(/선택: 1. 파리바게뜨/)).toBeInTheDocument();
+ expect(mapCreated).toHaveBeenCalledTimes(1);
+ expect(markerCreated).toHaveBeenCalledTimes(2);
+ expect(loadGoogleMaps).toHaveBeenCalledTimes(1);
+ expect(panTo).toHaveBeenCalledTimes(pansBeforeReset);
 });
