@@ -12,7 +12,7 @@ const provinceAliases: Record<string, string[]> = {
   제주특별자치도: ['제주', '제주도'], 전남광주통합특별시: ['전남', '전라남도', '광주', '광주광역시', '전남광주'],
 };
 const compact = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, '');
-type IndexedLocality = { locality: CafeLocality; paths: string[] };
+type IndexedLocality = { locality: CafeLocality; paths: string[]; exactPaths: string[] };
 let pending: Promise<IndexedLocality[]> | undefined;
 function loadLocalities(): Promise<IndexedLocality[]> {
   if (!pending) {
@@ -29,7 +29,10 @@ function loadLocalities(): Promise<IndexedLocality[]> {
         const names = [name, name.replace(/(?:제)?\d+(?:[·.,]\d+)*동$/, '동')];
         const paths = [province, ...(provinceAliases[province] ?? [])].flatMap(alias =>
           [district, shortDistrict].flatMap(area => names.map(label => compact(`${alias} ${area} ${label}`))));
-        return { locality, paths };
+        const exactPaths = [province, ...(provinceAliases[province] ?? []), ''].flatMap(alias =>
+          (name ? [district, shortDistrict, ''] : [district, ...(compact(shortDistrict).length > 1 ? [shortDistrict] : [])]).flatMap(area =>
+            names.map(label => compact(`${alias} ${area} ${label}`))));
+        return { locality, paths, exactPaths };
       });
     }).catch(error => { pending = undefined; throw error; });
   }
@@ -41,8 +44,11 @@ export async function searchCafeLocalities(query: string): Promise<CafeLocality[
   if (!terms.length) return [];
   const needle = compact(query);
   const score = (place: CafeLocality) => compact(place.name) === needle ? 0 : compact(place.district) === needle ? 1 : compact(place.name).startsWith(needle) ? 2 : 3;
-  return (await loadLocalities()).filter(({ paths }) => terms.every(term => paths.some(path => path.includes(term))))
-    .map(({ locality }) => locality)
+  const matches = (await loadLocalities()).filter(({ paths }) => terms.every(term => paths.some(path => path.includes(term))));
+  // A complete name should show its real equivalents, rather than suffix coincidences
+  // such as 공항동/남항동 for 항동. Keep partial discovery when no complete name matches.
+  const exact = matches.filter(({ exactPaths }) => exactPaths.includes(needle));
+  return (exact.length ? exact : matches).map(({ locality }) => locality)
     .sort((a, b) => score(a) - score(b) || `${a.province} ${a.district} ${a.name}`.localeCompare(`${b.province} ${b.district} ${b.name}`, 'ko') || a.code.localeCompare(b.code))
     .slice(0, 20);
 }

@@ -33,6 +33,22 @@ describe('official offline locality search', () => {
     expect(suwon.length).toBeGreaterThan(0);
     expect(suwon.every(place => place.district.includes('수원시'))).toBe(true);
   });
+  it('filters complete names to meaningful exact equivalents while retaining ambiguous places', async () => {
+    for (const term of ['항동', '구로구 항동', '서울구로항동']) {
+      expect((await search(term)).map(place => place.name)).toEqual(['항동']);
+    }
+    const districts = await search('중구');
+    expect(districts.length).toBeGreaterThan(3);
+    expect(districts.every(place => place.level === 'district' && place.name === '중구')).toBe(true);
+    const neighborhoods = await search('중앙동');
+    expect(new Set(neighborhoods.map(place => place.district)).size).toBeGreaterThan(3);
+    expect(neighborhoods.every(place => /^중앙(?:제)?[0-9·.,]*동$/.test(place.name))).toBe(true);
+  });
+  it('retains partial discovery and exact numbered administrative names', async () => {
+    expect((await search('항')).length).toBeGreaterThan(1);
+    expect((await search('서울 강남 역삼1동')).map(place => place.name)).toEqual(['역삼1동']);
+    expect((await search('서울 강남 역삼동')).map(place => place.name)).toEqual(['역삼1동', '역삼2동']);
+  });
   it('matches common unnumbered dong searches while returning real administrative entries', async () => {
     const found = await search('서울 강남 역삼동');
     expect(found.length).toBeGreaterThan(1);
