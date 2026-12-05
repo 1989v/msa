@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -9,7 +9,8 @@ import {
 import type { CafeDrink, CafeFilters } from "../../api/rankingApi";
 import CafeNearby from "./CafeNearby";
 import CafeCompactRows from "./CafeCompactRows";
-import { CafeIcon } from "./CafeArt";
+import { CafeIcon, CafeCup } from "./CafeArt";
+import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { saveNearbyOptIn } from "./cafeNearbyPreferences";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
@@ -49,6 +50,8 @@ export default function CafeQuickCompare({
   nearbyEnabled: boolean;
   onNearbyOpen?: () => void;
 }) {
+  const desktop = useCafeDesktop();
+  const HomeHeading = desktop ? "h1" : "h2";
   const [params, setParams] = useSearchParams();
   const [comparisonFiltersOpen, setComparisonFiltersOpen] = useState(false);
   const location = useLocation();
@@ -528,11 +531,8 @@ export default function CafeQuickCompare({
           </select>
         </label>
       </div>
-      {comparisonFiltersOpen && (
-        <CafeSheet
-          title="비교 조건"
-          close={() => setComparisonFiltersOpen(false)}
-        >
+      {(desktop || comparisonFiltersOpen) && (
+        <ComparisonConditions desktop={desktop} close={() => setComparisonFiltersOpen(false)}>
           <div className="cafe-comparison-filter-sheet">
             <div className="cafe-quick-chips">
               <button
@@ -598,13 +598,13 @@ export default function CafeQuickCompare({
               영양 수치 조건 ›
             </Link>
           </div>
-        </CafeSheet>
+        </ComparisonConditions>
       )}
     </>
   );
   return (
     <section
-      className={`cafe-quick-compare ${hasCriteria || scope ? "cafe-quick-compare--results" : ""}`}
+      className={`cafe-quick-compare ${hasCriteria || scope ? "cafe-quick-compare--results" : ""} ${scope ? "cafe-quick-compare--nearby" : ""}`}
       aria-label="음료 검색"
     >
       {!scope &&
@@ -623,7 +623,10 @@ export default function CafeQuickCompare({
             <h1>
               <button
                 aria-label="검색어 수정"
-                onClick={() => setEditingSearch((value) => !value)}
+                onClick={() => {
+                  setEditingSearch((value) => desktop || !value);
+                  if (desktop) searchInput.current?.focus();
+                }}
               >
                 {filters.q ?? "조건별 음료"} 비교
               </button>
@@ -644,7 +647,7 @@ export default function CafeQuickCompare({
           </header>
         ) : (
           <section className="cafe-home-intro">
-            <h2>카페 음료, 한눈에 비교하세요</h2>
+            <HomeHeading>카페 음료, 한눈에 비교하세요</HomeHeading>
             <p>
               당류 · 카페인 · 칼로리를 여러 카페에서
               <br />
@@ -652,7 +655,7 @@ export default function CafeQuickCompare({
             </p>
           </section>
         ))}
-      {!scope && (!hasCriteria || editingSearch) && (
+      {!scope && (!hasCriteria || editingSearch || desktop) && (
         <div className="cafe-search-scope">
           <form
             role="search"
@@ -720,6 +723,7 @@ export default function CafeQuickCompare({
         </div>
       )}
 
+      {!hasCriteria && !scope && desktop && <div className="cafe-home-art" aria-hidden="true"><CafeCup name="카페라떼" eager /></div>}
       {!hasCriteria && !scope && (
         <>
           <h2 className="cafe-popular-title">
@@ -1097,4 +1101,9 @@ export default function CafeQuickCompare({
       )}
     </section>
   );
+}
+
+/** The same condition controls move into a rail; mobile retains its focus-managed sheet. */
+function ComparisonConditions({ desktop, close, children }: { desktop: boolean; close: () => void; children: ReactNode }) {
+  return desktop ? <aside className="cafe-desktop-conditions" aria-label="비교 조건"><h2>비교 조건</h2>{children}</aside> : <CafeSheet title="비교 조건" close={close}>{children}</CafeSheet>;
 }

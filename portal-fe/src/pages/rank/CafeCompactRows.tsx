@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { CafeDrink } from '../../api/rankingApi';
 import { CafeSources } from './CafeSources';
+import { useCafeDesktop } from './useCafeDesktop';
 import { useCafeFavorites } from './cafeFavorites';
 import { Heart } from 'lucide-react';
 import { CafeBrandBadge, CafeCup } from './CafeArt';
@@ -15,6 +16,7 @@ const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink
 
 /** The named comparison and nearby comparison share this exact table presentation. */
 export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '브랜드당 선택 메뉴 1개 · 전체 페이지', total, renderDetails, onOpen, beforeCards, collapseDetails = false, rankOffset = 0 }: { beforeCards?: ReactNode; collapseDetails?: boolean; rankOffset?: number; rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
+  const desktop = useCafeDesktop();
   const location = useLocation();
   const [showMax, setMax] = useState(() => { try { return sessionStorage.getItem('cafe:show-max') === 'true'; } catch { return false; } });
   const setShowMax = (value: boolean) => { setMax(value); try { sessionStorage.setItem('cafe:show-max', String(value)); } catch { /* Optional display preference; no coordinates. */ } };
@@ -30,6 +32,7 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
     <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} />
     {beforeCards}
     <div className="cafe-compact-table" role="table" aria-label={`카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
+    {desktop && <div className="cafe-desktop-table-head" role="row"><span role="columnheader">음료 · 선택 레시피</span>{metrics.map(metric => <span role="columnheader" key={metric}>{metricNames[metric]}</span>)}</div>}
     {brands.map((entry, index) => { const drink = entry.drink; const details = renderDetails?.(entry); return <div role="rowgroup" className="cafe-compact-brand" key={entry.brandSlug}>
       <span className="cafe-card-rank" aria-label={`표시 순서 ${rankOffset + index + 1}`}>{rankOffset + index + 1}</span>
       {drink && <button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(drink.drinkKey)} aria-label={`${entry.brandName} ${drink.menuName} 찜${favorites.saved.includes(drink.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(drink.drinkKey)}><Heart size={23} fill={favorites.saved.includes(drink.drinkKey) ? 'currentColor' : 'none'} /></button>}

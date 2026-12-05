@@ -1,0 +1,142 @@
+/* Desktop is an independent composition. Existing rules through 1023px stay intact. */
+.cafe-desktop-table-head { display: none; }
+@media (min-width: 1024px) {
+  .cafe-page, .cafe-page.cafe-landing { max-width: 1240px; padding: 1.5rem 2rem 4rem; }
+  .cafe-desktop-nav { justify-content: flex-start; gap: 2rem; min-height: 4.5rem; margin-bottom: 2.5rem; padding-bottom: 1rem; }
+  .cafe-desktop-nav > a { font-size: 1rem; white-space: nowrap; }
+  .cafe-desktop-nav .cafe-desktop-brand { margin-right: auto; gap: .75rem; color: var(--cafe-text); font-weight: 800; font-size: 1.25rem; }
+  .cafe-desktop-brand svg { width: 2rem; height: 2rem; }
+  .cafe-home-header { display: none; }
+  .cafe-quick-compare { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); column-gap: 3rem; row-gap: 1rem; align-items: start; }
+  .cafe-home-intro { grid-column: 1; grid-row: 1; margin: 1rem 0; }
+  .cafe-home-intro h2 { font-size: 2.5rem; white-space: normal; max-width: 16ch; line-height: 1.25; }
+  .cafe-home-intro p { font-size: 1rem; margin-top: 1rem; }
+  .cafe-search-scope { grid-column: 1; grid-row: 2; width: 100%; max-width: none; }
+  .cafe-page .cafe-search--inline-scope { min-height: 3.5rem; }
+  .cafe-popular-title { grid-column: 1; grid-row: 3; margin-top: 1rem; }
+  .cafe-shortcut-caption { grid-column: 1; grid-row: 4; }
+  .cafe-shortcut-caption:empty { display: none; }
+  .cafe-shortcut-rail { grid-column: 1; grid-row: 5; max-width: none; flex-wrap: wrap; overflow: visible; gap: .5rem; }
+  .cafe-shortcut-rail > button { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-home-art { grid-column: 2; grid-row: 1 / 6; align-self: center; justify-self: center; width: 100%; height: 20rem; display: grid; place-items: center; background: var(--cafe-soft); border-radius: 50% 50% .5rem .5rem; }
+  .cafe-home-art .cafe-cup { width: 18rem; height: 18rem; max-height: none; }
+  .cafe-home-curation { display: block; grid-column: 1; grid-row: 6; margin-top: 2rem; }
+  .cafe-curation-conditions { gap: 1rem; }
+  .cafe-curation-conditions > button { min-height: 9rem; padding: 1rem; }
+  .cafe-curation-conditions strong { font-size: 1rem; }
+  .cafe-page .cafe-location-cta { grid-column: 2; grid-row: 6; align-self: stretch; margin-top: 2rem; padding: 1.5rem; min-height: 9rem; border-radius: .5rem; }
+  .cafe-location-cta strong { font-size: 1.25rem; }
+  .cafe-location-cta small { font-size: .875rem; }
+  .cafe-quick-compare > .cafe-condition-chips:empty { display: none; }
+  .cafe-suggestions { grid-column: 1; grid-row: 3; position: relative; z-index: 2; }
+  .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) { grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 2rem; grid-template-rows: auto auto auto auto auto 1fr; }
+  .cafe-quick-compare--results > .cafe-query-heading { grid-column: 1 / -1; grid-row: 1; margin: 0 0 .5rem; }
+  .cafe-query-heading h1 { font-size: 1.75rem; }
+  .cafe-quick-compare--results > .cafe-search-scope { grid-column: 1; grid-row: 2; }
+  .cafe-quick-compare--results > .cafe-match-controls { grid-column: 2; grid-row: 2; align-self: center; margin: 0; }
+  .cafe-match-controls > button { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-quick-compare--results > .cafe-essential-controls { grid-column: 1; grid-row: 3; display: grid; grid-template-columns: 1fr; gap: .75rem; }
+  .cafe-essential-controls .cafe-comparison-filter-trigger { display: none; }
+  .cafe-essential-controls .cafe-control-select { display: grid; gap: .25rem; height: auto; }
+  .cafe-essential-controls .cafe-sr-only { position: static; width: auto; height: auto; clip-path: none; font-size: .875rem; color: var(--cafe-muted); }
+  .cafe-essential-controls select { width: 100%; height: 2.75rem; min-height: 2.75rem; font-size: .875rem; }
+  .cafe-desktop-conditions { grid-column: 1; grid-row: 4; padding-top: 1rem; border-top: 1px solid var(--cafe-line); }
+  .cafe-desktop-conditions h2 { margin-bottom: 1rem; font-size: 1rem; }
+  .cafe-comparison-filter-sheet { gap: 1rem; }
+  .cafe-comparison-filter-sheet .cafe-quick-chips { display: flex; flex-wrap: wrap; overflow: visible; }
+  .cafe-comparison-filter-sheet .cafe-quick-chips > button { font-size: .875rem; min-height: 2.75rem; }
+  .cafe-quick-compare--results > .cafe-condition-chips { grid-column: 1; grid-row: 5; flex-wrap: wrap; }
+  .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-current-results { grid-column: 2; grid-row: 3 / 8; min-width: 0; }
+  .cafe-quick-compare--nearby { display: block; }
+  .cafe-comparison-summary { margin: 0 0 1rem; padding: 1rem; border-radius: .5rem; }
+  .cafe-summary-heading { flex-wrap: wrap; gap: .5rem; }
+  .cafe-summary-heading h3 { font-size: 1rem; }
+  .cafe-summary-heading small { font-size: .875rem; }
+  .cafe-summary-metric h4, .cafe-summary-metric p, .cafe-summary-metric > small { font-size: .875rem; }
+  .cafe-summary-metric > strong { font-size: 1.5rem; }
+  .cafe-summary-context > summary { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-compact-table { display: block; border-top: 1px solid var(--cafe-line); }
+  .cafe-desktop-table-head { display: grid; grid-template-columns: minmax(15rem, 1fr) repeat(3, minmax(5rem, .38fr)); padding: .75rem 3.25rem .75rem 2.5rem; gap: .75rem; font-size: .875rem; font-weight: 700; color: var(--cafe-muted); }
+  .cafe-desktop-table-head > span:not(:first-child) { text-align: center; }
+  .cafe-compact-brand, .cafe-compact-brand:first-child { padding: 1rem 3.25rem 1rem 2.5rem; border: 0; border-bottom: 1px solid var(--cafe-line); border-radius: 0; background: transparent; }
+  .cafe-compact-row { grid-template-columns: minmax(15rem, 1fr) repeat(3, minmax(5rem, .38fr)); gap: .75rem; align-items: center; }
+  .cafe-compact-identity { grid-column: auto; padding: 0; }
+  .cafe-compact-name { padding: 0; gap: .75rem; }
+  .cafe-compact-name > span:last-child > span { font-size: 1rem; }
+  .cafe-compact-name small { font-size: .875rem; }
+  .cafe-compact-art { display: none; }
+  .cafe-compact-metric { min-height: 5.5rem; padding: .5rem .25rem; align-items: center; text-align: center; border-radius: .25rem; }
+  .cafe-compact-metric .cafe-metric { text-align: center; justify-content: center; }
+  .cafe-compact-metric .cafe-metric b { font-size: 1.25rem; }
+  .cafe-compact-metric .cafe-metric small { font-size: .875rem; }
+  .cafe-compact-metric .cafe-metric-label { display: none; }
+  .cafe-compact-min { font-size: .75rem; }
+  .cafe-card-rank { top: 1.25rem; left: .25rem; }
+  .cafe-card-favorite { top: 1rem; right: .25rem; }
+  .cafe-compact-secondary summary { height: auto; min-height: 2.75rem; font-size: .875rem; }
+  .cafe-compact-secondary { margin-top: .5rem; }
+  .cafe-matching-menu { font-size: .875rem; }
+  .cafe-result-sort { margin-block: .75rem; }
+  .cafe-page .cafe-sort-trigger { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-detail, .cafe-filter-page, .cafe-my, .cafe-saved { max-width: none; margin: 0; }
+  .cafe-detail { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 1.5rem 3rem; }
+  .cafe-detail > .cafe-toolbar { grid-column: 1 / -1; }
+  .cafe-detail-hero { grid-column: 1; grid-row: 2 / 6; align-self: start; padding: 2rem; background: var(--cafe-soft); border-radius: .5rem; }
+  .cafe-detail-hero .cafe-hero-art { width: 100%; height: 22rem; }
+  .cafe-detail-hero .cafe-cup { height: 22rem; width: 22rem; max-width: 100%; }
+  .cafe-detail-identity h1 { font-size: 1.75rem; }
+  .cafe-detail > :not(.cafe-toolbar):not(.cafe-detail-hero) { grid-column: 2; }
+  .cafe-detail-options { padding: 0; }
+  .cafe-detail .cafe-metric-cells { margin: 0; }
+  .cafe-detail .cafe-metric-cell { min-height: 6rem; padding: 1rem .5rem; }
+  .cafe-detail-facts > div { font-size: .875rem; padding-block: .75rem; }
+  .cafe-detail .cafe-detail-shop-cta { margin: 0; min-height: 3.25rem; }
+  .cafe-detail > .cafe-detail-more { grid-column: 1 / -1; margin-top: 1rem; border-top: 1px solid var(--cafe-line); padding-top: 1.5rem; font-size: 1rem; }
+  .cafe-detail-more > summary { font-size: 1rem; }
+  .cafe-detail-more .cafe-detail-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; }
+  .cafe-filter-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .cafe-filter-page > .cafe-toolbar, .cafe-filter-page > .cafe-tabs, .cafe-decaf-option, .cafe-filter-dock { grid-column: 1 / -1; }
+  .cafe-condition { margin: 0; padding: 1.5rem; background: var(--cafe-surface); border: 1px solid var(--cafe-line); border-radius: .5rem; }
+  .cafe-filter-dock { position: static; padding: 1rem 0; background: transparent; display: flex; justify-content: flex-end; }
+  .cafe-my { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 2rem 4rem; }
+  .cafe-my > .cafe-toolbar { grid-column: 1 / -1; }
+  .cafe-my-profile { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
+  .cafe-my > .cafe-utility-links { grid-column: 1; grid-row: 3; }
+  .cafe-saved-searches { grid-column: 2; grid-row: 2; margin: 0; }
+  .cafe-my-settings { grid-column: 2; grid-row: 3; margin: 0; }
+  .cafe-page .cafe-nearby-inline { grid-template-columns: minmax(0, 1.45fr) minmax(21rem, 1fr); column-gap: 2rem; }
+  .cafe-nearby-toolbar { margin: 0; }
+  .cafe-nearby-toolbar h1 { font-size: 1.75rem; }
+  .cafe-page .cafe-location-pill { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-nearby-map-pair { top: 1.5rem; }
+  .cafe-page .cafe-nearby-inline > .cafe-nearby-map-pair .cafe-coordinate-frame { aspect-ratio: auto; height: min(65dvh, 40rem); max-height: none; border-radius: .5rem; }
+  .cafe-nearby-quick-sort { flex-wrap: wrap; overflow: visible; gap: .5rem; margin-bottom: 1rem; }
+  .cafe-nearby-quick-sort button { min-height: 2.75rem; font-size: .875rem; }
+  .cafe-nearby-branch-list { max-height: 35rem; overflow-y: auto; padding: .25rem; }
+  .cafe-nearby-branch-list strong { font-size: 1rem; }
+  .cafe-nearby-branch-list small, .cafe-branch-expanded { font-size: .875rem; }
+  .cafe-page .cafe-nearby-inline--list { grid-template-columns: minmax(0, 1fr); }
+  .cafe-nearby-inline--list > * { grid-column: 1; grid-row: auto; }
+  .cafe-nearby-inline--list .cafe-nearby-branch-list { max-height: none; overflow: visible; }
+  .cafe-nearby-inline--list .cafe-nearby-quick-sort { grid-column: 1; grid-row: 3; }
+  .cafe-nearby-inline--list .cafe-nearby-branch-list { grid-column: 1; grid-row: 4; }
+  .cafe-sheet-backdrop { padding: 2rem; align-items: center; }
+  .cafe-sheet { max-width: 36rem; max-height: 85dvh; padding: 1.5rem; border-radius: .75rem; }
+}
+@media (min-width: 1024px) {
+  .cafe-shortcut-rail { display: flex; }
+  .cafe-shortcut-caption:not(:empty) { display: block; font-size: .875rem; }
+  .cafe-search--inline-scope button[type='submit'] { position: static; width: auto; height: 2.75rem; padding: .5rem 1rem; min-width: 2.75rem; min-height: 2.75rem; clip-path: none; }
+  .cafe-query-heading h1 button { font-size: 1.75rem; }
+  .cafe-page .cafe-card-favorite { inset-inline-end: .25rem; inset-block-start: 1rem; }
+  .cafe-compact-brand:nth-child(2) > .cafe-card-rank { background: var(--cafe-banner); color: var(--cafe-kcal-text); }
+}
+@media (min-width: 1024px) {
+  .cafe-home-intro h1 { font-size: 2.5rem; white-space: normal; max-width: 16ch; line-height: 1.25; letter-spacing: -.055em; }
+  .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) { grid-template-rows: repeat(6, auto) 1fr; }
+  .cafe-quick-compare--results > .cafe-suggestions { grid-row: 3; padding: .5rem; border: 1px solid var(--cafe-line); border-radius: .5rem; background: var(--cafe-surface); }
+  .cafe-quick-compare--results > .cafe-essential-controls { grid-row: 4; }
+  .cafe-desktop-conditions { grid-row: 5; }
+  .cafe-quick-compare--results > .cafe-condition-chips { grid-row: 6; }
+  .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-current-results { grid-row: 3 / 9; }
+}

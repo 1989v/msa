@@ -41,6 +41,8 @@ import CafeSheet from "./CafeSheet";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { useCafeViewport } from "./useCafeViewport";
 import "./CafePage.css";
+import { useCafeDesktop } from "./useCafeDesktop";
+import "./CafeDesktop.css";
 const metrics = ["sugar", "caffeine", "kcal"] as const;
 const variantLabel = (drink: CafeDrink) =>
   [
@@ -55,6 +57,7 @@ export default function CafePage({
   onNearbyOpen,
 }: { nearbyEnabled?: boolean; onNearbyOpen?: () => void } = {}) {
   useHeritageSurface();
+  const desktop = useCafeDesktop();
   const location = useLocation(),
     navigate = useNavigate();
   const pathname = location.pathname.replace(/\/+$/, "");
@@ -244,6 +247,7 @@ export default function CafePage({
       ref={root}
     >
       <nav className="cafe-desktop-nav" aria-label="카페 메뉴">
+        {desktop && <Link className="cafe-desktop-brand" to="/cafe"><CafeIcon kind="cup" /><span>카페 음료 비교</span></Link>}
         {[
           { view: "home", label: "홈" },
           { view: "compare", label: "음료 비교" },
@@ -257,12 +261,13 @@ export default function CafePage({
             <Link
               key={item.view}
               to={`/cafe?${query}`}
-              aria-current={(view ?? "home") === item.view ? "page" : undefined}
+              aria-current={(view ?? (desktop && (hasCriteria || drinkKey || pathname === "/cafe/filter") ? "compare" : "home")) === item.view ? "page" : undefined}
             >
               {item.label}
             </Link>
           );
         })}
+        {desktop && <button className="cafe-icon-button" aria-label="영양정보 업데이트" onClick={() => setUtility("updates")}><Bell size={22} /></button>}
       </nav>
       {pathname === "/cafe/filter" ? (
         <CafeFilter filters={filters} />
@@ -426,7 +431,7 @@ export default function CafePage({
                   <MapPin size={22} />
                   주변 매장에서 보기
                 </button>
-                <details className="cafe-detail-more">
+                <details className="cafe-detail-more" open={desktop || undefined}>
                   <summary>다른 사이즈 · 상세 영양정보</summary>
                   <CafePopover label="다른 사이즈 · 디카페인">
                     {(close) => (
@@ -514,7 +519,7 @@ export default function CafePage({
         <CafeSaved />
       ) : (
         <>
-          {isHome && (
+          {isHome && !desktop && (
             <header className="cafe-home-header">
               <span className="cafe-title-icon">
                 <CafeIcon kind="cup" />

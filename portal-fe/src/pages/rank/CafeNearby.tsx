@@ -504,7 +504,7 @@ export default function CafeNearby({
     });
   };
   return (
-    <section className="cafe-nearby-inline" aria-label="주변 검색 결과">
+    <section className={`cafe-nearby-inline cafe-nearby-inline--${view}`} aria-label="주변 검색 결과">
       <header className="cafe-nearby-toolbar">
         <button
           className="cafe-icon-button"

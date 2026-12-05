@@ -644,3 +644,28 @@ describe("viewport-safe comparison filters", () => {
     },
   );
 });
+
+it("keeps desktop search and brand conditions visible without a dialog or duplicate inputs", async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  try {
+    setup('/cafe?q=바닐라라떼');
+    expect(await screen.findByRole('searchbox', { name: '메뉴 검색' })).toBeVisible();
+    const conditions = screen.getByRole('complementary', { name: '비교 조건' });
+    expect(within(conditions).getByRole('button', { name: '전체 브랜드' })).toBeVisible();
+    expect(screen.getAllByRole('searchbox', { name: '메뉴 검색' })).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'HOT' } });
+    await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ temperature: 'HOT' })));
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('offers a desktop home heading and official updates from the masthead', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  try {
+    setup();
+    expect(screen.getByRole('heading', { level: 1, name: '카페 음료, 한눈에 비교하세요' })).toBeVisible();
+    const masthead = screen.getByLabelText('카페 메뉴', { selector: 'nav' });
+    fireEvent.click(within(masthead).getByRole('button', { name: '영양정보 업데이트', hidden: true }));
+    expect(await screen.findByRole('dialog', { name: '공식 영양정보 · 업데이트' })).toBeVisible();
+  } finally { vi.unstubAllGlobals(); }
+});
