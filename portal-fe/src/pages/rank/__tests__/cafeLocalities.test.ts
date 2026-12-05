@@ -33,6 +33,12 @@ describe('official offline locality search', () => {
     expect(suwon.length).toBeGreaterThan(0);
     expect(suwon.every(place => place.district.includes('수원시'))).toBe(true);
   });
+  it('matches common unnumbered dong searches while returning real administrative entries', async () => {
+    const found = await search('서울 강남 역삼동');
+    expect(found.length).toBeGreaterThan(1);
+    expect(found.every(place => place.district === '강남구' && /역삼.*동/.test(place.name))).toBe(true);
+    expect(found.some(place => place.name === '역삼동')).toBe(false);
+  });
   it('covers all valid nationwide source rows, 읍/면 and renamed provinces with unique codes', async () => {
     expect(data.provinces).toHaveLength(16);
     expect(data.places).toHaveLength(3821);

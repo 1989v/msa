@@ -24,8 +24,11 @@ function loadLocalities(): Promise<IndexedLocality[]> {
         const province = data.provinces[provinceIndex];
         const shortDistrict = district.replace(/([시군구])(?=\s|$)/g, '');
         const locality: CafeLocality = { code, province, district, name: name || district, latitude, longitude, level: name ? 'neighborhood' : 'district' };
+        // Common unnumbered searches (역삼동) list the real administrative entries
+        // (역삼1동/역삼2동); this is a search alias, never a legal-dong mapping.
+        const names = [name, name.replace(/(?:제)?\d+(?:[·.,]\d+)*동$/, '동')];
         const paths = [province, ...(provinceAliases[province] ?? [])].flatMap(alias =>
-          [district, shortDistrict].map(area => compact(`${alias} ${area} ${name}`)));
+          [district, shortDistrict].flatMap(area => names.map(label => compact(`${alias} ${area} ${label}`))));
         return { locality, paths };
       });
     }).catch(error => { pending = undefined; throw error; });
