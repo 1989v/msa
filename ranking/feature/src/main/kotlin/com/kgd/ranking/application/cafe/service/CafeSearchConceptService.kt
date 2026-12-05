@@ -4,17 +4,18 @@ import com.kgd.ranking.application.admin.dto.AdminConflict
 import com.kgd.ranking.application.admin.port.RankingAdminPort
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.port.*
+import com.kgd.ranking.application.cafe.usecase.CafeSearchConceptUseCase
 import com.kgd.ranking.domain.cafe.model.*
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class CafeSearchConceptService(private val concepts: CafeSearchConceptPort, private val admin: RankingAdminPort,
-    private val drinks: CafeDrinkRepositoryPort) {
+    private val drinks: CafeDrinkRepositoryPort) : CafeSearchConceptUseCase {
     @Transactional("rankingTransactionManager", readOnly = true)
-    fun dictionary() = concepts.dictionary()
+    override fun dictionary() = concepts.dictionary()
 
-    fun replace(request: CafeSearchDictionary, actor: Long): CafeSearchDictionary = admin.atomic {
+    override fun replace(request: CafeSearchDictionary, actor: Long): CafeSearchDictionary = admin.atomic {
         val current = concepts.dictionary()
         if (current.revision != request.revision) throw AdminConflict("Search dictionary changed; reload before editing")
         require(request.concepts.size <= 100 && request.excludedDrinkKeys.size <= 200
@@ -52,7 +53,7 @@ class CafeSearchConceptService(private val concepts: CafeSearchConceptPort, priv
     }
 
     @Transactional("rankingTransactionManager", readOnly = true)
-    fun menus(q: String, unassigned: Boolean, page: Int, size: Int): CafeDrinkPage {
+    override fun menus(q: String, unassigned: Boolean, page: Int, size: Int): CafeDrinkPage {
         require(page >= 0 && size in 1..200 && q.length <= 120)
         val dictionary = concepts.dictionary()
         val all = mutableListOf<CafeDrinkResponse>()
@@ -69,5 +70,5 @@ class CafeSearchConceptService(private val concepts: CafeSearchConceptPort, priv
     }
 
     @Transactional("rankingTransactionManager", readOnly = true)
-    fun preview(request: CafeDrinkQuery) = drinks.search(request)
+    override fun preview(request: CafeDrinkQuery) = drinks.search(request)
 }
