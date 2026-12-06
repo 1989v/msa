@@ -6,6 +6,7 @@ object CafeSearchNames {
 }
 
 enum class CafeMatchType { EXACT, SIMILAR, RELATED }
+enum class CafeMatchReason { EXACT_NAME, REGISTERED_ALIAS, SIMILAR, RELATED }
 data class CafeConceptAssignment(val drinkKey: String, val matchType: CafeMatchType)
 data class CafeSearchConcept(val id: String, val label: String, val aliases: List<String>,
     val relatedAliases: List<String> = emptyList(), val assignments: List<CafeConceptAssignment> = emptyList(), val queryAliases: List<String> = emptyList(),
@@ -59,6 +60,16 @@ object CafeSemanticSearch {
             else -> null
         }
     }
+    /** Explain the proven path without changing broad historical matching tiers. */
+    fun reason(query: String, name: String, key: String, dictionary: CafeSearchDictionary): CafeMatchReason? =
+        when (classify(query, name, key, dictionary)) {
+            CafeMatchType.EXACT -> CafeMatchReason.EXACT_NAME
+            CafeMatchType.RELATED -> CafeMatchReason.RELATED
+            CafeMatchType.SIMILAR -> if (dictionary.concepts.any { c -> c.assignments.any { it.drinkKey == key && it.matchType == CafeMatchType.SIMILAR } })
+                CafeMatchReason.SIMILAR else CafeMatchReason.REGISTERED_ALIAS
+            null -> null
+        }
+
     fun assignedConcept(name: String, key: String, dictionary: CafeSearchDictionary): CafeSearchConcept? {
         if (key in dictionary.excludedDrinkKeys) return null
         return dictionary.concepts.firstOrNull { c -> c.assignments.any { it.drinkKey == key } }

@@ -70,7 +70,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val name = row.drinkName.ifBlank { row.menuName }
         val concept = if (q == null) CafeSemanticSearch.assignedConcept(name, row.drinkKey, dictionary)
             else if (row.drinkKey in dictionary.excludedDrinkKeys) null else CafeSemanticSearch.concept(q, dictionary)
-        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id))
+        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id, matchReason = q?.let { CafeSemanticSearch.reason(it, name, row.drinkKey, dictionary) }))
     }
 
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {
@@ -187,10 +187,19 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             priority = priority.`when`(tierPredicate(c.aliases.first(), CafeMatchType.EXACT, dictionary).or(tierPredicate(c.aliases.first(), CafeMatchType.SIMILAR, dictionary))).then(c.searchPriority)
         }
         val priorityOrder = priority.otherwise(0).max()
-        val menus = queryFactory.select(name, brands, count, tier).from(drink).where(predicate).groupBy(name)
+        val explicitSimilar = BooleanBuilder()
+        dictionary.concepts.forEach { c -> c.assignments.filter { it.matchType == CafeMatchType.SIMILAR }.forEach { assignment ->
+            keyPredicate(assignment.drinkKey)?.let(explicitSimilar::or)
+        } }
+        val similar = tierPredicate(input, CafeMatchType.SIMILAR, dictionary)
+        val reason = CaseBuilder().`when`(tierPredicate(input, CafeMatchType.EXACT, dictionary)).then(0)
+            .`when`(if (explicitSimilar.hasValue()) similar.and(explicitSimilar) else canonicalName.isNull.and(canonicalName.isNotNull)).then(2)
+            .`when`(similar).then(1).otherwise(4).min()
+        val menus = queryFactory.select(name, brands, count, tier, reason).from(drink).where(predicate).groupBy(name)
             .orderBy(tier.asc(), priorityOrder.desc(), brands.desc(), count.desc(), name.asc()).limit(20).fetch().map { row ->
                 CafeDrinkNameCount(row.get(name)!!, row.get(brands)!!.toInt(), row.get(count)!!,
-                    when (row.get(tier)) { 0 -> CafeMatchType.EXACT; 1 -> CafeMatchType.SIMILAR; else -> null }, concept?.id)
+                    when (row.get(tier)) { 0 -> CafeMatchType.EXACT; 1 -> CafeMatchType.SIMILAR; else -> null }, concept?.id,
+                    matchReason = when (row.get(reason)) { 0 -> CafeMatchReason.EXACT_NAME; 1 -> CafeMatchReason.REGISTERED_ALIAS; 2 -> CafeMatchReason.SIMILAR; else -> null })
             }
         val brandSlugs = CafeBrandSearch.matching(q)
         val slug = drink.getString("brandSlug")

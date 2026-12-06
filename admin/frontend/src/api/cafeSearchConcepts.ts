@@ -3,7 +3,7 @@ import { RANKING_BASE, type Drink } from './ranking';
 export type AssignmentType = 'SIMILAR' | 'RELATED';
 export interface SearchConcept { searchVisible?: boolean; searchPriority?: number; id: string; label: string; aliases: string[]; queryAliases?: string[]; relatedAliases: string[]; assignments: { drinkKey: string; matchType: AssignmentType }[] }
 export interface ConceptSnapshot { revision: number; concepts: SearchConcept[]; excludedDrinkKeys?: string[] }
-export interface ConceptMenu extends Drink { conceptId: string | null; matchType: 'EXACT' | AssignmentType | null }
+export interface ConceptMenu extends Drink { matchReason?: 'EXACT_NAME' | 'REGISTERED_ALIAS' | 'SIMILAR' | 'RELATED' | null; conceptId: string | null; matchType: 'EXACT' | AssignmentType | null }
 export interface ConceptMenuPage { content: ConceptMenu[]; totalElements: number; page: number; size: number }
 export const CONCEPT_PATH = 'cafe/search-concepts';
 export async function saveConcepts(snapshot: ConceptSnapshot): Promise<ConceptSnapshot> {

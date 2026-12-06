@@ -66,6 +66,9 @@ class CafeSemanticSearchTest : BehaviorSpec({
         Then("full latte excludes plain tea and unknown ingredient combinations, exact ranks before less sugar") {
             search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("a", "b", "c")
             search("녹차라떼").content.map { it.matchType } shouldBe listOf(CafeMatchType.EXACT, CafeMatchType.SIMILAR, CafeMatchType.SIMILAR)
+            search("녹차라떼").content.map { it.matchReason } shouldBe listOf(CafeMatchReason.EXACT_NAME, CafeMatchReason.REGISTERED_ALIAS, CafeMatchReason.REGISTERED_ALIAS)
+            repository.names("녹차라떼").first { it.drinkName == "녹차라떼" }.matchReason shouldBe CafeMatchReason.EXACT_NAME
+            repository.names("녹차라떼").first { it.drinkName == "말차라떼" }.matchReason shouldBe CafeMatchReason.REGISTERED_ALIAS
             search("녹차라떼", size = 1).totalElements shouldBe 3
             search("녹차라떼", page = 1, size = 1).content.single().brandSlug shouldBe "b"
             repository.variants("그린티라떼").map { it.brandSlug }.toSet() shouldBe setOf("a", "b", "c")
@@ -80,8 +83,10 @@ class CafeSemanticSearchTest : BehaviorSpec({
         }
         Then("related is deliberate and opt-in, unknown partial remains literal") {
             search("녹차라떼", "related").content.map { it.brandSlug } shouldBe listOf("cream")
+            search("녹차라떼", "related").content.single().matchReason shouldBe CafeMatchReason.RELATED
             search("녹차라떼", related = true).content.map { it.brandSlug } shouldBe listOf("a", "b", "c", "cream")
             search("말차망고").content.single().brandSlug shouldBe "fruit"
+            search("말차망고").content.single().matchReason shouldBe null
             search("녹차라떼", "exact").content.single().brandSlug shouldBe "a"
             search("녹차라떼", "similar").content.map { it.brandSlug } shouldBe listOf("b", "c")
             repository.search(CafeDrinkQuery(q = "녹차", drinkName = "말차라떼", match = "similar"), PageRequest.of(0, 20)).totalElements shouldBe 3
@@ -122,6 +127,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
             dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(assignments = listOf(CafeConceptAssignment(key, CafeMatchType.SIMILAR))) else it }, excludedDrinkKeys = listOf(CafeDrinkKey.of(fixtures.first { it.brandSlug == "b" }.toDomain())))
             search("녹차라떼").content.map { it.brandSlug }.toSet() shouldBe setOf("a", "c", "new")
             repository.names("녹차라떼").any { it.drinkName == "브랜드특별음료" && it.matchType == CafeMatchType.SIMILAR } shouldBe true
+            search("녹차라떼").content.single { it.brandSlug == "new" }.matchReason shouldBe CafeMatchReason.SIMILAR
+            repository.names("녹차라떼").single { it.drinkName == "브랜드특별음료" }.matchReason shouldBe CafeMatchReason.SIMILAR
         }
     }
     Given("shared brand and administrator search intent") {

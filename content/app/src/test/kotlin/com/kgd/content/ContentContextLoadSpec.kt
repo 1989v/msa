@@ -259,11 +259,14 @@ class ContentContextLoadSpec(
             fun search(q: String, match: String = "all", basis: String = "serving", page: Int = 0, size: Int = 200, direction: String = "asc") =
                 query.execute(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = q, match = match, basis = basis, page = page, size = size, direction = direction))
             search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
+            search("녹차라떼").content.map { it.matchReason?.name } shouldBe listOf("EXACT_NAME", "REGISTERED_ALIAS", "REGISTERED_ALIAS")
+            query.names("녹차라떼").single { it.drinkName == "말차라떼" }.matchReason?.name shouldBe "REGISTERED_ALIAS"
             search("녹차라떼", page = 1, size = 1).content.single().brandSlug shouldBe "mega"
             search("제주").content.map { it.brandSlug }.toSet() shouldBe setOf("compose", "dunkin")
             query.execute(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼")).content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
             search("말차크림라떼").content.map { it.brandSlug } shouldBe listOf("ediya")
             search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            search("말차크림라떼", "related").content.all { it.matchReason?.name == "RELATED" }.shouldBeTrue()
             val grouped = query.grouped(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼"))
             grouped.brandGroups!!.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
             query.compare("말차라떼", com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼", match = "exact")).single().brandSlug shouldBe "starbucks"
@@ -298,6 +301,8 @@ class ContentContextLoadSpec(
             }), 1)
             query.names("녹차라떼").any { it.drinkName == "새메뉴" }.shouldBeTrue()
             search("녹차라떼").totalElements shouldBe 4
+            search("녹차라떼").content.single { it.drinkKey == key }.matchReason?.name shouldBe "SIMILAR"
+            query.names("녹차라떼").single { it.drinkName == "새메뉴" }.matchReason?.name shouldBe "SIMILAR"
         }
 
         Then("game 평점 집계가 실제로 반영된다 — 두 리포지토리 쓰기가 한 트랜잭션이어야 한다") {

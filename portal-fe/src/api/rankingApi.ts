@@ -78,7 +78,9 @@ export const fetchGasAreas = async (): Promise<RankingScope[]> => {
 export type CaffeineStatus = 'DISCLOSED' | 'ZERO' | 'DECAF' | 'UNDISCLOSED';
 export type CafeMatchType = 'EXACT' | 'SIMILAR' | 'RELATED';
 export interface CafeMilkOptions { status: 'verified' | 'unavailable' | 'native'; options: string[]; sourceUrl: string; checkedAt: string; nativeMilk?: string | null; lactoseFreeRecipeKey?: string | null; oatRecipeKey?: string | null }
+export type CafeMatchReason = 'EXACT_NAME' | 'REGISTERED_ALIAS' | 'SIMILAR' | 'RELATED';
 export interface CafeDrink {
+  matchReason?: CafeMatchReason | null;
   milkOptions?: CafeMilkOptions | null;
   matchType?: CafeMatchType | null; conceptId?: string | null;
   drinkKey: string;
@@ -131,7 +133,7 @@ export const fetchCafeDrink = async (drinkKey: string, signal?: AbortSignal): Pr
 
 export interface CafeSearchBrand { brandSlug: string; brandName: string; menus: CafeBrandVariants[] }
 export interface CafeBrandFacet { brandSlug: string; brandName: string; count: number }
-export interface CafeDrinkName { brandSlug?: string | null; matchType?: CafeMatchType | null; conceptId?: string | null; drinkName: string; brandCount: number; rowCount: number }
+export interface CafeDrinkName { matchReason?: CafeMatchReason | null; brandSlug?: string | null; matchType?: CafeMatchType | null; conceptId?: string | null; drinkName: string; brandCount: number; rowCount: number }
 export interface CafeBrandVariants { brandSlug: string; brandName: string; representative: CafeDrink; variants: CafeDrink[] }
 export const fetchCafeDrinkNames = async (q: string): Promise<CafeDrinkName[]> =>
   (await api.get<ApiResponse<CafeDrinkName[]>>('/api/v1/ranking/cafe/drink-names', { params: { q } })).data.data;

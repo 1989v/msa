@@ -45,7 +45,7 @@ describe('menu search dictionary admin', () => {
   });
   it('preserves draft on conflict and previews original menu names by match type', async () => {
     vi.mocked(concepts.saveConcepts).mockRejectedValue({ isAxiosError: true, response: { status: 409 } });
-    vi.mocked(concepts.previewConcepts).mockResolvedValue({ content: [{ drinkKey: 'key', menuName: '브랜드 원문', brandName: '브랜드', matchType: 'SIMILAR' } as concepts.ConceptMenu], totalElements: 1, page: 0, size: 50 });
+    vi.mocked(concepts.previewConcepts).mockResolvedValue({ content: [{ drinkKey: 'key', menuName: '브랜드 원문', brandName: '브랜드', matchType: 'SIMILAR', matchReason: 'REGISTERED_ALIAS' } as concepts.ConceptMenu], totalElements: 1, page: 0, size: 50 });
     view(); await screen.findByRole('option', { name: /카페라떼/ });
     fireEvent.change(screen.getByLabelText('편집할 대표 메뉴'), { target: { value: 'latte' } });
     fireEvent.change(screen.getByLabelText('대표 메뉴 이름'), { target: { value: '수정된 대표 메뉴' } });
@@ -56,5 +56,6 @@ describe('menu search dictionary admin', () => {
     fireEvent.click(screen.getByRole('button', { name: '검색 미리보기' }));
     await screen.findByText(/브랜드 \/ 브랜드 원문/);
     expect(concepts.previewConcepts).toHaveBeenCalledWith('라떼');
+    expect(screen.getByRole('heading', { name: '등록 별칭' })).toBeInTheDocument();
   });
 });

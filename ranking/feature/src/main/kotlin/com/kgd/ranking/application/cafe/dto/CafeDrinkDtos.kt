@@ -101,6 +101,7 @@ data class CafeDrinkResponse(
     val matchType: CafeMatchType? = null,
     val conceptId: String? = null,
     val milkOptions: CafeMilkOptions? = null,
+    val matchReason: CafeMatchReason? = null,
 ) {
     companion object {
         fun of(drink: CafeDrink) = CafeDrinkResponse(
@@ -191,7 +192,7 @@ data class CafeDrinkQuery(
     }
 }
 
-data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long, val matchType: CafeMatchType? = null, val conceptId: String? = null, val brandSlug: String? = null)
+data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long, val matchType: CafeMatchType? = null, val conceptId: String? = null, val brandSlug: String? = null, val matchReason: CafeMatchReason? = null)
 data class CafeDrinkBrandVariants(val brandSlug: String, val brandName: String, val representative: CafeDrinkResponse, val variants: List<CafeDrinkResponse>)
 
 data class CafeSearchBrand(val brandSlug: String, val brandName: String, val menus: List<CafeDrinkBrandVariants>)
