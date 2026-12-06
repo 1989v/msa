@@ -1,0 +1,1082 @@
+[
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170080",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAM7Lm07Y6Y652865a8AANIT1QACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAa65297Yag7ZSE66asIOy5tO2OmCDrnbzrlrwAA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOyYpO2KuAADSE9UAAhTdGFuZGFyZAAJRElTQ0xPU0VE"
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAM7Lm07Y6Y652865a8AANIT1QABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAa65297Yag7ZSE66asIOy5tO2OmCDrnbzrlrwAA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOyYpO2KuAADSE9UAAVHcmFuZAAJRElTQ0xPU0VE"
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170083",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAM7Lm07ZG47LmY64W4AANIT1QACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAM7Lm07ZG47LmY64W4AANIT1QABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170157",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAW7JWE7J207IqkIOy5tO2OmOudvOuWvAADSUNFAAhTdGFuZGFyZAAJRElTQ0xPU0VE",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAk7JWE7J207IqkIOudve2GoO2UhOumrCDsubTtjpgg652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDsmKTtirgAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA"
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAW7JWE7J207IqkIOy5tO2OmOudvOuWvAADSUNFAAVHcmFuZAAJRElTQ0xPU0VE",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAk7JWE7J207IqkIOudve2GoO2UhOumrCDsubTtjpgg652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDsmKTtirgAA0lDRQAFR3JhbmQACURJU0NMT1NFRA"
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179371",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Iuc64KY66qsIOy5tO2OmCDrnbzrlrwAA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Iuc64KY66qsIOy5tO2OmCDrnbzrlrwAA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179376",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIOyLnOuCmOuqrCDsubTtjpgg652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIOyLnOuCmOuqrCDsubTtjpgg652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179699",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7Iqk7Y6Y64uI7ImsIOy5tO2OmCDrnbzrlrwgW-yXsOycoF0AA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7Iqk7Y6Y64uI7ImsIOy5tO2OmCDrnbzrlrwgW-yXsOycoF0AA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179700",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAt7JWE7J207IqkIOyKpO2OmOuLiOyJrCDsubTtjpgg652865a8IFvsl7DsnKBdAANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAt7JWE7J207IqkIOyKpO2OmOuLiOyJrCDsubTtjpgg652865a8IFvsl7DsnKBdAANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179897",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAW7Lm0652866mcIOuniO2CpOyVhO2GoAADSE9UAAhTdGFuZGFyZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAW7Lm0652866mcIOuniO2CpOyVhO2GoAADSE9UAAVHcmFuZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179898",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAg7JWE7J207IqkIOy5tOudvOupnCDrp4jtgqTslYTthqAAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAg7JWE7J207IqkIOy5tOudvOupnCDrp4jtgqTslYTthqAAA0lDRQAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179976",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAa65297Yag7ZSE66asIOy5tO2OmCDrnbzrlrwAA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAa65297Yag7ZSE66asIOy5tO2OmCDrnbzrlrwAA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "lactose-free"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179978",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAk7JWE7J207IqkIOudve2GoO2UhOumrCDsubTtjpgg652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAk7JWE7J207IqkIOudve2GoO2UhOumrCDsubTtjpgg652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "lactose-free"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB180770",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOyYpO2KuAADSE9UAAhTdGFuZGFyZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOyYpO2KuAADSE9UAAVHcmFuZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "oat"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB180772",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDsmKTtirgAA0lDRQAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDsmKTtirgAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      }
+    ],
+    "nativeMilk": "oat"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB180978",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuwlOuLkOudvOu5iCDsubTtjpjrnbzrlrwAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuwlOuLkOudvOu5iCDsubTtjpjrnbzrlrwAA0lDRQAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB180980",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ67CU64uQ652867mIIOy5tO2OmOudvOuWvAADSE9UAAhTdGFuZGFyZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ67CU64uQ652867mIIOy5tO2OmOudvOuWvAADSE9UAAVHcmFuZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181108",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj65SU7Lm07Y6Y7J24IOyLnOuCmOuqrCDsubTtjpjrnbzrlrwAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj65SU7Lm07Y6Y7J24IOyLnOuCmOuqrCDsubTtjpjrnbzrlrwAA0hPVAAFR3JhbmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181111",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOyYpO2KuAADSE9UAAhTdGFuZGFyZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOyYpO2KuAADSE9UAAVHcmFuZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "oat"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181113",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOudvOuWvAADSE9UAAhTdGFuZGFyZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOudve2GoO2UhOumrCDsubTtjpjrnbzrlrwAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOyYpO2KuAADSE9UAAhTdGFuZGFyZAAFREVDQUY"
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOudvOuWvAADSE9UAAVHcmFuZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOudve2GoO2UhOumrCDsubTtjpjrnbzrlrwAA0hPVAAFR3JhbmQABURFQ0FG",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2OmOyYpO2KuAADSE9UAAVHcmFuZAAFREVDQUY"
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181115",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2RuOy5mOuFuAADSE9UAAhTdGFuZGFyZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ65SU7Lm07Y6Y7J24IOy5tO2RuOy5mOuFuAADSE9UAAVHcmFuZAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181116",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAc65SU7Lm07Y6Y7J24IO2UjOueq-2ZlOydtO2KuAADSE9UAAhPcmlnaW5hbAAFREVDQUY",
+        "temperature": "HOT",
+        "sizeLabel": "Original",
+        "volumeMl": 230.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181118",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOudve2GoO2UhOumrCDsubTtjpjrnbzrlrwAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOudve2GoO2UhOumrCDsubTtjpjrnbzrlrwAA0hPVAAFR3JhbmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "lactose-free"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181120",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOuwlOuLkOudvOu5iCDsubTtjpjrnbzrlrwAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOuwlOuLkOudvOu5iCDsubTtjpjrnbzrlrwAA0hPVAAFR3JhbmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181122",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOyKpO2OmOuLiOyJrCDsubTtjpjrnbzrlrwAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm65SU7Lm07Y6Y7J24IOyKpO2OmOuLiOyJrCDsubTtjpjrnbzrlrwAA0hPVAAFR3JhbmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181124",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj65SU7Lm07Y6Y7J24IOy5tOudvOupnCDrp4jtgqTslYTthqAAA0hPVAAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj65SU7Lm07Y6Y7J24IOy5tOudvOupnCDrp4jtgqTslYTthqAAA0hPVAAFR3JhbmQABURFQ0FG",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181126",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAt7JWE7J207IqkIOuUlOy5tO2OmOyduCDsi5zrgpjrqqwg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAt7JWE7J207IqkIOuUlOy5tO2OmOyduCDsi5zrgpjrqqwg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181129",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAz7JWE7J207IqkIOuUlOy5tO2OmOyduCDslYTsnbTsiqTtgazrprwg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAz7JWE7J207IqkIOuUlOy5tO2OmOyduCDslYTsnbTsiqTtgazrprwg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181131",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjsmKTtirgAA0lDRQAFR3JhbmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjsmKTtirgAA0lDRQAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      }
+    ],
+    "nativeMilk": "oat"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181133",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjrnbzrlrwAA0lDRQAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrnb3thqDtlITrpqwg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjsmKTtirgAA0lDRQAIU3RhbmRhcmQABURFQ0FG"
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjrnbzrlrwAA0lDRQAFR3JhbmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0,
+        "lactoseFreeRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrnb3thqDtlITrpqwg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "oatRecipeKey": "v1_AAtwYXVsYmFzc2V0dAAj7JWE7J207IqkIOuUlOy5tO2OmOyduCDsubTtjpjsmKTtirgAA0lDRQAFR3JhbmQABURFQ0FG"
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181135",
+    "checkedAt": "2026-12-06",
+    "status": "native",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrnb3thqDtlITrpqwg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrnb3thqDtlITrpqwg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ],
+    "nativeMilk": "lactose-free"
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181137",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrsJTri5DrnbzruYgg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDrsJTri5DrnbzruYgg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181139",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDsiqTtjpjri4jsiawg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAw7JWE7J207IqkIOuUlOy5tO2OmOyduCDsiqTtjpjri4jsiawg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAVERUNBRg",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181141",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAs7JWE7J207IqkIOuUlOy5tO2OmOyduOy5tOudvOupnCDrp4jtgqTslYTthqAAA0lDRQAIU3RhbmRhcmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAs7JWE7J207IqkIOuUlOy5tO2OmOyduOy5tOudvOupnCDrp4jtgqTslYTthqAAA0lDRQAFR3JhbmQABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181190",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOuqqOy5tAADSE9UAAhTdGFuZGFyZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAN7Lm07Y6YIOuqqOy5tAADSE9UAAVHcmFuZAAJRElTQ0xPU0VE",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB181192",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDrqqjsubQAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7JWE7J207IqkIOy5tO2OmCDrqqjsubQAA0lDRQAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB182117",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAZ7JWE7J207IqkIO2UjOueq-2ZlOydtO2KuAADSUNFAAhPcmlnaW5hbAAJRElTQ0xPU0VE",
+        "temperature": "ICE",
+        "sizeLabel": "Original",
+        "volumeMl": 230.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB182141",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAm7JWE7J207IqkIOuUlOy5tO2OmOyduCDtlIzrnqvtmZTsnbTtirgAA0lDRQAIT3JpZ2luYWwABURFQ0FG",
+        "temperature": "ICE",
+        "sizeLabel": "Original",
+        "volumeMl": 230.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB182863",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAe7Luk7ZS87YGQ67iMIFdJVEgg7Lm07Y6Y652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAe7Luk7ZS87YGQ67iMIFdJVEgg7Lm07Y6Y652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB183481",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAU65SlIOy0iOy9nOumvyDrnbzrlrwAA0hPVAAIT3JpZ2luYWwACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Original",
+        "volumeMl": 230.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB183482",
+    "checkedAt": "2026-12-06",
+    "status": "unavailable",
+    "options": [],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAe7JWE7J207IqkIOuUpSDstIjsvZzrpr8g652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 230.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB183712",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAn7Luk7ZS87YGQ67iMIFdJVEgg7Jqw67CU7JWE7IyI67CA7YGs7YuwAANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAn7Luk7ZS87YGQ67iMIFdJVEgg7Jqw67CU7JWE7IyI67CA7YGs7YuwAANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB183715",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Jqw67CUIOyVhOyMiCDrsIDtgazti7AAA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Jqw67CUIOyVhOyMiCDrsIDtgazti7AAA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB183717",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIOyasOuwlCDslYTsjIgg67CA7YGs7YuwAANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIOyasOuwlCDslYTsjIgg67CA7YGs7YuwAANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB184039",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAd64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gAA0lDRQAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAd64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gAA0lDRQAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAd64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gAA0lDRQAFVmVudGkACURJU0NMT1NFRA",
+        "temperature": "ICE",
+        "sizeLabel": "Venti",
+        "volumeMl": 710.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB184042",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAk64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gg652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAk64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gg652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAk64SI7YuwIOupnOuhnOyasCDsvZzrk5zruIzro6gg652865a8AANJQ0UABVZlbnRpAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Venti",
+        "volumeMl": 710.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB184063",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Z2R7J6E7J6QIOy5tO2OmCDrnbzrlrwAA0hPVAAIU3RhbmRhcmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAX7Z2R7J6E7J6QIOy5tO2OmCDrnbzrlrwAA0hPVAAFR3JhbmQACURJU0NMT1NFRA",
+        "temperature": "HOT",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  },
+  {
+    "brandSlug": "paulbassett",
+    "sourceUrl": "https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB184065",
+    "checkedAt": "2026-12-06",
+    "status": "verified",
+    "options": [
+      "low-fat",
+      "lactose-free",
+      "oat"
+    ],
+    "recipes": [
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIO2dkeyehOyekCDsubTtjpgg652865a8AANJQ0UACFN0YW5kYXJkAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Standard",
+        "volumeMl": 360.0
+      },
+      {
+        "drinkKey": "v1_AAtwYXVsYmFzc2V0dAAh7JWE7J207IqkIO2dkeyehOyekCDsubTtjpgg652865a8AANJQ0UABUdyYW5kAAlESVNDTE9TRUQ",
+        "temperature": "ICE",
+        "sizeLabel": "Grand",
+        "volumeMl": 460.0
+      }
+    ]
+  }
+]

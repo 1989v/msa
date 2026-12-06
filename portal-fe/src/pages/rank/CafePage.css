@@ -4,7 +4,7 @@
   --cafe-text: #202A28; --cafe-muted: #606569; --cafe-line: #E8EBE8;
   --cafe-cta: #244D46; --cafe-on-cta: #ffffff; --cafe-active: #d9eee3; --cafe-active-text: #174d3b;
   --cafe-sugar-bg: #fceced; --cafe-sugar-text: #a51c39;
-  --cafe-caffeine-bg: #eaf4ec; --cafe-caffeine-text: #1e5934;
+  --cafe-caffeine-bg: var(--cafe-badge-bg); --cafe-caffeine-text: var(--cafe-badge-text);
   --cafe-kcal-bg: #fcf2e2; --cafe-kcal-text: #864619;
   --cafe-banner: #fff1d3; --cafe-banner-text: #3c321e; --cafe-badge-bg: #e1f1fa; --cafe-badge-text: #174765;
   --cafe-art-coffee: #5e3420; --cafe-art-fruit: #e999aa; --cafe-art-tea: #a6bc77; --cafe-art-cream: #dfb77c; --cafe-art-yellow: #e9bb52;
@@ -19,7 +19,7 @@
 :root[data-theme='dark'] .cafe-page, :root[data-theme='dark'] .kh-tabbar--cafe {
   --cafe-bg: #182125; --cafe-surface: #202d32; --cafe-soft: #2b383d; --cafe-text: #f3f4ed; --cafe-muted: #bdc8c9; --cafe-line: #425257;
   --cafe-cta: #b5ddd8; --cafe-on-cta: #133b40; --cafe-active: #25483e; --cafe-active-text: #d5f4df;
-  --cafe-sugar-bg: #442c36; --cafe-sugar-text: #ffbed0; --cafe-caffeine-bg: #253e31; --cafe-caffeine-text: #b7e4c1; --cafe-kcal-bg: #42362a; --cafe-kcal-text: #f6d3a7;
+  --cafe-sugar-bg: #442c36; --cafe-sugar-text: #ffbed0; --cafe-caffeine-bg: var(--cafe-badge-bg); --cafe-caffeine-text: var(--cafe-badge-text); --cafe-kcal-bg: #42362a; --cafe-kcal-text: #f6d3a7;
   --cafe-icon-sugar-top: #a6dc85; --cafe-icon-sugar-front: #75b859; --cafe-icon-sugar-side: #4b9456; --cafe-icon-flame-outer: #ff8b67; --cafe-icon-flame-inner: #ef6552;
   --cafe-banner: #403726; --cafe-banner-text: #f9e2b8; --cafe-badge-bg: #294450; --cafe-badge-text: #d0edf9;
 }
@@ -801,3 +801,14 @@
 .cafe-comparison-filter-sheet > a { display:flex; align-items:center; min-height:44px; }
 .cafe-popover-sheet { display:grid; gap:8px; min-width:0; }
 .cafe-popover-sheet > button { width:100%; min-width:0; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+
+.cafe-milk-options { margin: 12px 0; padding-block: 12px; border-block: 1px solid var(--cafe-line); }
+.cafe-milk-options h2 { font-size: 14px; margin: 0 0 8px; }
+.cafe-milk-options .cafe-detail-options { flex-wrap: wrap; }
+.cafe-milk-options a, .cafe-daily-reference a, .cafe-detail-compare-link { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; }
+.cafe-milk-selection { font-size: 13px; line-height: 1.6; padding: 8px 12px; background: var(--cafe-soft); border-radius: 8px; }
+.cafe-milk-selection p { margin: 4px 0; }
+.cafe-daily-reference { margin-block: 16px; font-size: 12px; line-height: 1.7; color: var(--cafe-muted); }
+.cafe-daily-reference summary { cursor: pointer; display: flex; align-items: center; }
+.cafe-daily-caffeine { color: var(--cafe-caffeine-text); background: var(--cafe-caffeine-bg); padding: 8px 12px; border-radius: 8px; }
+.cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; font-size: 14px; }

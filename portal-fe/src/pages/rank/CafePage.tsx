@@ -30,7 +30,7 @@ import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
 import { useSeo } from "../../seo/useSeo";
 import { cafeMeta } from "../../seo/copy.mjs";
-import { cafeMetric, metricNames, volumeLabel } from "./cafeView";
+import { cafeMetric, cafeNutrientValue, metricNames, volumeLabel } from "./cafeView";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
@@ -42,6 +42,9 @@ import CafeFilter from "./CafeFilter";
 import CafeSheet from "./CafeSheet";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { useCafeViewport } from "./useCafeViewport";
+import CafeDailyReference from "./CafeDailyReference";
+import { cafeMilkLabels, getCafeMilkAvailability, unavailableMilkRecipe, type CafeMilkOption } from "./cafeMilkOptions";
+import { CafeCompareToggle, CafeComparisonTray } from "./CafeCompareSelection";
 import "./CafePage.css";
 import { useCafeDesktop } from "./useCafeDesktop";
 import "./CafeDesktop.css";
@@ -97,6 +100,21 @@ export default function CafePage({
     enabled: !!drinkKey,
     retry: false,
   });
+  const [milkSelection, setMilkSelection] = useState<{ key: string; option: CafeMilkOption } | null>(null);
+  const selectedMilk = milkSelection && milkSelection.key === drinkKey ? milkSelection.option : null;
+  const milk = detail.data ? getCafeMilkAvailability(detail.data) : undefined;
+  const milkReferenceKey = selectedMilk === 'lactose-free' ? milk?.lactoseFreeRecipeKey : undefined;
+  const milkReference = useQuery({
+    queryKey: ['cafe', 'drink', milkReferenceKey],
+    queryFn: () => fetchCafeDrink(milkReferenceKey!),
+    enabled: !!milkReferenceKey,
+    retry: false,
+  });
+  const matchedMilkReference = !!detail.data && !!milkReferenceKey && milkReference.data?.drinkKey === milkReferenceKey &&
+    milkReference.data.brandSlug === detail.data.brandSlug && milkReference.data.temperature === detail.data.temperature &&
+    milkReference.data.sizeLabel === detail.data.sizeLabel && milkReference.data.volumeMl === detail.data.volumeMl &&
+    milkReference.data.caffeineStatus === detail.data.caffeineStatus;
+  const nutritionDrink = detail.data && (selectedMilk ? matchedMilkReference ? milkReference.data! : unavailableMilkRecipe(detail.data) : detail.data);
   const variants = useQuery({
     queryKey: ["cafe", "variants", detail.data?.drinkName],
     queryFn: () => fetchCafeComparison(detail.data!.drinkName!, {}),
@@ -162,22 +180,24 @@ export default function CafePage({
   if (pathname === "/cafe/search" || pathname === "/cafe/results")
     return <Navigate replace to={`/cafe${location.search}`} />;
   const openNearby = () => {
+    const nearbyRecipe = matchedMilkReference ? milkReference.data : detail.data;
     const query = writeCafeFilters({
       ...filters,
-      q: detail.data?.drinkName ?? detail.data?.menuName ?? filters.q,
-      brand: detail.data ? [detail.data.brandSlug] : filters.brand,
-      temperature: detail.data?.temperature ?? filters.temperature,
-      sizeLabel: detail.data?.sizeLabel ?? filters.sizeLabel,
-      caffeineStatus: detail.data
-        ? [detail.data.caffeineStatus]
+      q: nearbyRecipe?.drinkName ?? nearbyRecipe?.menuName ?? filters.q,
+      brand: nearbyRecipe ? [nearbyRecipe.brandSlug] : filters.brand,
+      temperature: nearbyRecipe?.temperature ?? filters.temperature,
+      sizeLabel: nearbyRecipe?.sizeLabel ?? filters.sizeLabel,
+      caffeineStatus: nearbyRecipe
+        ? [nearbyRecipe.caffeineStatus]
         : filters.caffeineStatus,
       basis,
     });
-    if (detail.data) query.set("recipe", detail.data.drinkKey);
+    if (nearbyRecipe) query.set("recipe", nearbyRecipe.drinkKey);
     query.set("view", "nearby");
     navigate(`/cafe?${query}`);
     onNearbyOpen?.();
   };
+  const favoriteRecipeKey = matchedMilkReference ? milkReferenceKey! : drinkKey!;
   const context = location.state as {
     returnTo?: string;
     comparisonDrinkKey?: string;
@@ -314,14 +334,14 @@ export default function CafePage({
             {detail.data && (
               <button
                 className="cafe-icon-button"
-                aria-label="이 음료 찜"
-                aria-pressed={favorites.saved.includes(drinkKey)}
-                onClick={() => favorites.toggle(drinkKey)}
+                aria-label={selectedMilk ? matchedMilkReference ? "공식 참고 메뉴 찜" : "기본 메뉴 찜" : "이 음료 찜"}
+                aria-pressed={favorites.saved.includes(favoriteRecipeKey)}
+                onClick={() => favorites.toggle(favoriteRecipeKey)}
               >
                 <Heart
                   size={24}
                   fill={
-                    favorites.saved.includes(drinkKey) ? "currentColor" : "none"
+                    favorites.saved.includes(favoriteRecipeKey) ? "currentColor" : "none"
                   }
                 />
               </button>
@@ -357,7 +377,7 @@ export default function CafePage({
                     </div>
                   </div>
                 </section>
-                {context?.comparisonDrinkKey === drinkKey &&
+                {!selectedMilk && context?.comparisonDrinkKey === drinkKey &&
                   context.comparisonBasis === basis &&
                   !!context.extrema?.length && (
                     <div className="cafe-detail-extrema">
@@ -387,9 +407,24 @@ export default function CafePage({
                     </button>
                   ))}
                 </div>
+                <section className="cafe-milk-options" aria-label="우유 옵션">
+                  <h2>우유 선택</h2>
+                  {milk?.status === 'verified' ? <>
+                    <div className="cafe-detail-options" role="group" aria-label="우유 선택">
+                      <button aria-pressed={!selectedMilk} onClick={() => setMilkSelection(null)}>기본 레시피</button>
+                      {milk.options.map((option) => <button key={option} aria-pressed={selectedMilk === option} onClick={() => setMilkSelection({ key: drinkKey!, option: option as CafeMilkOption })}>{cafeMilkLabels[option as CafeMilkOption]}</button>)}
+                    </div>
+                    <p className="cafe-note">공식 우유 선택 옵션 확인 · <a href={milk.sourceUrl} target="_blank" rel="noopener noreferrer">{milk.checkedAt} 원문 ↗</a></p>
+                  </> : <p className="cafe-note">{milk?.status === 'native' ? `공식 ${cafeMilkLabels[milk.nativeMilk as CafeMilkOption]} 메뉴입니다. 다른 우유로 변경 가능 여부는 미공개입니다.` : milk?.status === 'unavailable' ? '공식 자료에 대체 우유 선택이 제공되지 않는 메뉴입니다.' : '이 메뉴의 대체 우유 가능 여부는 공식 확인 전입니다.'}{milk && <> <a href={milk.sourceUrl} target="_blank" rel="noopener noreferrer">{milk.checkedAt} 원문 ↗</a></>}</p>}
+                  {selectedMilk && <div className="cafe-milk-selection" role="status">
+                    <p>{cafeMilkLabels[selectedMilk]} 선택 · 추가 비용 정보 없음</p>
+                    {matchedMilkReference ? <p>영양 참고: 같은 온도·사이즈·용량의 공식 별도 메뉴 <Link to={`/cafe/drinks/${milkReferenceKey}?basis=${basis}`}>{milkReference.data!.menuName}</Link>. 주문 옵션의 실제 영양과 다를 수 있습니다.</p> : <p>{milkReference.isFetching ? '공식 메뉴 영양정보 확인 중…' : '변경 후 영양정보가 없어 수치를 표시하지 않습니다.'}</p>}
+                    {selectedMilk === 'oat' && milk?.oatRecipeKey && <p><Link to={`/cafe/drinks/${milk.oatRecipeKey}?basis=${basis}`}>별도 공식 카페 오트 메뉴 보기 ↗</Link> · 선택 옵션과 동일한 레시피인지 확인되지 않았습니다.</p>}
+                  </div>}
+                </section>
                 <div className="cafe-metric-cells">
                   {metrics.map((metric) => {
-                    const value = cafeMetric(detail.data!, metric, basis);
+                    const value = cafeMetric(nutritionDrink!, metric, basis);
                     return (
                       <section
                         key={metric}
@@ -405,6 +440,9 @@ export default function CafePage({
                     );
                   })}
                 </div>
+                <CafeDailyReference drink={nutritionDrink!} />
+                {(!selectedMilk || matchedMilkReference) && <CafeCompareToggle drink={nutritionDrink!} basis={basis} />}
+                <Link className="cafe-detail-compare-link" to={`/cafe?${writeCafeFilters({ q: detail.data.drinkName ?? detail.data.menuName, basis })}`}>같은 음료 다른 브랜드와 비교 ›</Link>
                 <dl className="cafe-detail-facts">
                   <div>
                     <dt>브랜드</dt>
@@ -416,46 +454,33 @@ export default function CafePage({
                   </div>
                   <div>
                     <dt>온도</dt>
-                    <dd>
-                      {temperatures
-                        .map((drink) => drink.temperature)
-                        .filter(Boolean)
-                        .join(" / ") || "미표시"}
-                    </dd>
+                    <dd>{detail.data.temperature ?? "미표시"}</dd>
                   </div>
                   <div>
                     <dt>사이즈</dt>
-                    <dd>
-                      {detail.data.sizeLabel ?? "미표시"} (
-                      {temperatures
-                        .map(
-                          (drink) =>
-                            `${drink.temperature ?? ""} ${volumeLabel(drink)}`,
-                        )
-                        .join(" / ")}
-                      )
-                    </dd>
+                    <dd>{volumeLabel(detail.data)}</dd>
                   </div>
                   <div>
                     <dt>영양정보 기준</dt>
                     <dd>
-                      <a
+                      {selectedMilk && !matchedMilkReference ? '변경 후 영양정보 미공개' : <a
                         href={
-                          detail.data.officialSourceUrl ?? detail.data.sourceUrl
+                          nutritionDrink!.officialSourceUrl ?? nutritionDrink!.sourceUrl
                         }
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {detail.data.officialCheckedAt ?? detail.data.checkedAt}{" "}
+                        {nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt}{" "}
                         (공식 홈페이지) <ExternalLink size={14} />
-                      </a>
+                      </a>}
                     </dd>
                   </div>
                 </dl>
                 <button className="cafe-detail-shop-cta" onClick={openNearby}>
                   <MapPin size={22} />
-                  주변 매장에서 보기
+                  {selectedMilk ? matchedMilkReference ? '공식 참고 메뉴 주변 매장' : '기본 메뉴 주변 매장' : '주변 매장에서 보기'}
                 </button>
+                {selectedMilk && <p className="cafe-note">매장별 우유 옵션과 재고는 확인되지 않았습니다. 방문 전 매장에 확인해 주세요.</p>}
                 <details className="cafe-detail-more" open={desktop || undefined}>
                   <summary>다른 사이즈 · 상세 영양정보</summary>
                   <CafePopover label="다른 사이즈 · 디카페인">
@@ -495,42 +520,40 @@ export default function CafePage({
                     {[
                       {
                         label: "나트륨",
-                        value: detail.data.sodiumMg,
+                        value: nutritionDrink!.sodiumMg,
                         unit: "mg",
                       },
                       {
                         label: "탄수화물",
-                        value: detail.data.carbsG,
+                        value: nutritionDrink!.carbsG,
                         unit: "g",
                       },
-                      { label: "지방", value: detail.data.fatG, unit: "g" },
+                      { label: "지방", value: nutritionDrink!.fatG, unit: "g" },
                       {
                         label: "포화지방",
-                        value: detail.data.satFatG,
+                        value: nutritionDrink!.satFatG,
                         unit: "g",
                       },
                       {
                         label: "단백질",
-                        value: detail.data.proteinG,
+                        value: nutritionDrink!.proteinG,
                         unit: "g",
                       },
-                    ].map((item) => (
+                    ].filter((item) => item.value != null).map((item) => (
                       <div key={item.label}>
                         <dt>{item.label}</dt>
                         <dd>
-                          {item.value === null
-                            ? "미공개"
-                            : `${item.value}${item.unit}`}
+                          {cafeNutrientValue(nutritionDrink!, item.value, basis)}{cafeNutrientValue(nutritionDrink!, item.value, basis) === '산출 불가' ? '' : item.unit}
                         </dd>
                       </div>
                     ))}
                   </dl>
-                  {detail.data.allergens && (
-                    <p>알레르기: {detail.data.allergens}</p>
+                  {nutritionDrink!.allergens && (
+                    <p>알레르기: {nutritionDrink!.allergens}</p>
                   )}
-                  <CafeSources drink={detail.data} />
+                  {(!selectedMilk || matchedMilkReference) && <CafeSources drink={nutritionDrink!} />}
                   <p className="cafe-note">
-                    공식 기본 레시피 기준입니다. 미공개 수치는 0이 아니며
+                    {selectedMilk ? '선택한 우유에 대응하는 공식 별도 메뉴가 있을 때만 그 메뉴의 수치를 참고로 표시합니다. ' : '공식 기본 레시피 기준입니다. '}미공개 수치는 0이 아니며
                     디카페인은 0mg와 다릅니다.
                   </p>
                 </details>
@@ -574,8 +597,10 @@ export default function CafePage({
             }
             onNearbyOpen={onNearbyOpen}
           />
+          {isHome && <CafeDailyReference />}
         </>
       )}
+      <CafeComparisonTray />
       {utility && (
         <CafeSheet
           title={

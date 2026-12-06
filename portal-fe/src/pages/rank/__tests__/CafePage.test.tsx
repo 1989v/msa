@@ -245,7 +245,7 @@ describe("reference screens", () => {
     });
     setup("/cafe?q=연유라떼");
     const tabs = screen.getByRole("group", { name: "검색 일치 범위" });
-    await within(tabs).findByRole("button", { name: "전체 1" });
+    await within(tabs).findByRole("button", { name: "전체 2" });
     expect(
       within(tabs).getByRole("button", { name: "정확히 일치 1" }),
     ).toBeInTheDocument();
@@ -717,4 +717,44 @@ it('uses the shared desktop header and footer on every cafe view while preservin
       expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     }
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('scales only disclosed extra nutrients with 100ml and keeps daily caffeine based on the whole serving', async () => {
+  vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ cupVolumeMl: 400, volumeMl: 400, caffeineMg: 200, sodiumMg: 40, proteinG: null }));
+  setup('/cafe/drinks/key?basis=100ml');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  expect(screen.getByText('10mg')).toBeInTheDocument();
+  expect(screen.queryByText('단백질')).not.toBeInTheDocument();
+  expect(screen.getByText(/한 잔 전체 200mg/)).toHaveTextContent('성인 최대량의 50%');
+  expect(screen.getByText(/2025 한국인/)).toHaveTextContent('총당류이므로 이 기준의 비율로 환산하지 않습니다');
+});
+
+it('removes base nutrition and comparison selection for an unreported milk change and restores the base', async () => {
+  vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ milkOptions: { status: 'verified', options: ['low-fat', 'lactose-free', 'oat'], sourceUrl: 'https://example.com/option', checkedAt: '2026-12-06' } }));
+  setup('/cafe/drinks/key');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  fireEvent.click(screen.getByRole('button', { name: '저지방' }));
+  expect(screen.getByText('변경 후 영양정보 미공개')).toBeInTheDocument();
+  expect(screen.queryByText('198.4')).not.toBeInTheDocument();
+  expect(screen.getByText(/이 선택의 카페인이 공개되지/)).toBeInTheDocument();
+  expect(screen.getByText(/추가 비용 정보 없음/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '기본 메뉴 찜' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '기본 메뉴 주변 매장' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '기본 레시피' }));
+  expect(screen.getByText('198.4')).toBeInTheDocument();
+});
+
+it('shows named lactose-free nutrition only after fetching the matching official serving', async () => {
+  const base = fixture({ milkOptions: { status: 'verified', options: ['lactose-free'], sourceUrl: 'https://example.com/option', checkedAt: '2026-12-06', lactoseFreeRecipeKey: 'lactose' } });
+  vi.mocked(api.fetchCafeDrink).mockImplementation(async key => key === 'lactose' ? fixture({ drinkKey: 'lactose', menuName: '락토프리 카페 라떼', kcal: 123, sugarG: 9 }) : base);
+  const router = setup('/cafe/drinks/key');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  fireEvent.click(screen.getByRole('button', { name: '락토프리' }));
+  expect(await screen.findByText('123')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '락토프리 카페 라떼' })).toHaveAttribute('href', '/cafe/drinks/lactose?basis=serving');
+  expect(screen.getByText(/주문 옵션의 실제 영양과 다를 수/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '공식 참고 메뉴 찜' }));
+  expect(screen.getByRole('button', { name: '공식 참고 메뉴 찜' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: '공식 참고 메뉴 주변 매장' }));
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('recipe')).toBe('lactose'));
 });

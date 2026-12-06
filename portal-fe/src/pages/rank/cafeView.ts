@@ -41,3 +41,10 @@ export function cafeMetricValue(drink: CafeDrink, metric: CafeMetric, basis: 'se
   return verifiedCafeVolume(drink)
     ? value * 100 / drink.cupVolumeMl! : null;
 }
+
+/** Additional nutrients follow the same serving/verified-volume rule as the headline metrics. */
+export function cafeNutrientValue(drink: CafeDrink, value: number | null | undefined, basis: 'serving' | '100ml'): string | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  if (basis === '100ml' && !verifiedCafeVolume(drink)) return '산출 불가';
+  return formatCafeNumber(basis === '100ml' ? value * 100 / drink.cupVolumeMl! : value);
+}
