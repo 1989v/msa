@@ -1,13 +1,14 @@
 import { comparisonMetrics, type cafeComparison } from './cafeComparison';
 import { formatCafeNumber, metricNames, metricUnits } from './cafeView';
 
-export default function CafeComparisonSummary({ comparison, basis, showMax, onShowMax, scope, total }: { comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
+export default function CafeComparisonSummary({ comparison, basis, showMax, onShowMax, scope, total, temperatureRows }: { temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
   const names = (rows: ReturnType<typeof cafeComparison>['rows']) => `${rows[0]?.brandName} · ${rows[0]?.menuName}${rows.length > 1 ? ` 외 ${rows.length - 1}개` : ''}`;
-  const temperatures = ['ICE', 'HOT'].map(temperature => `${temperature} ${comparison.rows.filter(row => row.temperature === temperature).length}개`);
-  const other = comparison.rows.filter(row => row.temperature !== 'ICE' && row.temperature !== 'HOT').length;
+  const optionRows = temperatureRows ?? comparison.rows;
+  const temperatures = ['ICE', 'HOT'].map(temperature => `${temperature} ${optionRows.filter(row => row.temperature === temperature).length}개`);
+  const other = optionRows.filter(row => row.temperature !== 'ICE' && row.temperature !== 'HOT').length;
   return <section className="cafe-comparison-summary" aria-label="선택 레시피 영양 요약">
     <header className="cafe-summary-heading"><h3>영양정보 한눈에 보기</h3><small>현재 조건의 메뉴 {total}개</small></header>
-    <p className="cafe-note cafe-comparison-scope">{scope} · {basis === '100ml' ? '100ml' : '1회 제공량'} 기준<br />{temperatures.join(' · ')}{other ? ` · 기타·온도 미표시 ${other}개` : ''}</p>
+    <p className="cafe-note cafe-comparison-scope">{scope} · {basis === '100ml' ? '100ml' : '1회 제공량'} 기준<br />{temperatureRows && `온도 옵션 ${optionRows.length}개 · `}{temperatures.join(' · ')}{other ? ` · 기타·온도 미표시 ${other}개` : ''}</p>
     <div className="cafe-summary-grid">{comparisonMetrics.map(metric => {
       const result = comparison.metrics[metric];
       return <div className={`cafe-summary-metric cafe-metric-cell--${metric}`} key={metric}><h4>{metricNames[metric]} {result.known >= 2 ? '최저' : '확인 수치'}</h4>
@@ -17,6 +18,6 @@ export default function CafeComparisonSummary({ comparison, basis, showMax, onSh
       </div>;
     })}</div>
     <details className="cafe-summary-context"><summary>비교 기준 · 최고 수치</summary><label className="cafe-summary-toggle"><input type="checkbox" checked={showMax} onChange={event => onShowMax(event.target.checked)} />최고 수치도 보기</label>
-    <p className="cafe-note">온도·사이즈가 다른 레시피도 각각 비교합니다. 미공개·미확정 수치는 항목별 비교에서 제외합니다. 수치가 2개 이상 확인되어야 최저·최고를 표시합니다. 100ml는 확인된 용량이 있는 레시피만 비교합니다.</p></details>
+    <p className="cafe-note">{temperatureRows ? "같은 제공량과 세 수치가 확인된 HOT/ICE는 한 메뉴로 비교합니다." : "온도·사이즈가 다른 레시피도 각각 비교합니다."} 미공개·미확정 수치는 항목별 비교에서 제외합니다. 수치가 2개 이상 확인되어야 최저·최고를 표시합니다. 100ml는 확인된 용량이 있는 레시피만 비교합니다.</p></details>
   </section>;
 }

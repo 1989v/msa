@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import type { CafeTemperatureCard, CafeTemperatureControl } from './cafeTemperatureCards';
 import type { CafeDrink } from '../../api/rankingApi';
 import { CafeSources } from './CafeSources';
 import { useCafeDesktop } from './useCafeDesktop';
@@ -14,29 +15,46 @@ import { CafeCompareToggle } from './CafeCompareSelection';
 import { cafeMetric, volumeLabel, metricNames, type CafeMetric } from './cafeView';
 
 const metrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
-export interface CafeCompactEntry { brandSlug: string; brandName: string; drink: CafeDrink | null }
+export interface CafeCompactEntry { brandSlug: string; brandName: string; drink: CafeDrink | null; temperatureCard?: CafeTemperatureCard }
 const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink), drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ');
 
 /** The named comparison and nearby comparison share this exact table presentation. */
-export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '현재 필터의 전체 레시피 · 전체 페이지', total, renderDetails, onOpen, beforeCards, collapseDetails = false, rankOffset = 0 }: { beforeCards?: ReactNode; collapseDetails?: boolean; rankOffset?: number; rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
+export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '현재 필터의 전체 레시피 · 전체 페이지', total, renderDetails, onOpen, beforeCards, collapseDetails = false, rankOffset = 0, temperatureCards, temperatureControl }: { temperatureCards?: CafeTemperatureCard[]; temperatureControl?: CafeTemperatureControl; beforeCards?: ReactNode; collapseDetails?: boolean; rankOffset?: number; rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
   const desktop = useCafeDesktop();
   const location = useLocation();
   const [showMax, setMax] = useState(() => { try { return sessionStorage.getItem('cafe:show-max') === 'true'; } catch { return false; } });
   const setShowMax = (value: boolean) => { setMax(value); try { sessionStorage.setItem('cafe:show-max', String(value)); } catch { /* Optional display preference; no coordinates. */ } };
   const [tradeoff, setTradeoff] = useState(false);
-  const comparison = useMemo(() => cafeComparison(minimumRows, basis), [minimumRows, basis]);
+  const [localTemperatures, setLocalTemperatures] = useState<Record<string, string>>({});
+  const selectedTemperatures = temperatureControl?.selected ?? localTemperatures;
+  const cardsByRepresentative = useMemo(() => new Map(temperatureCards?.map(card => [card.representative.drinkKey, card])), [temperatureCards]);
+  const activeMinimum = useMemo(() => minimumRows.map(row => {
+    const card = cardsByRepresentative.get(row.drinkKey);
+    return card?.recipes.find(recipe => recipe.drinkKey === selectedTemperatures[card.key]) ?? row;
+  }), [minimumRows, cardsByRepresentative, selectedTemperatures]);
+  const comparison = useMemo(() => cafeComparison(activeMinimum, basis), [activeMinimum, basis]);
   const extrema = useMemo(() => cafeExtremaKeys(comparison), [comparison]);
   const fronts = useMemo(() => tradeoff ? cafeTradeoffGroups(comparison.rows.length > 200 ? rows : comparison.rows, basis, metrics) : null, [tradeoff, comparison, basis, rows]);
   const favorites = useCafeFavorites();
   const [sources, setSources] = useState<Record<string,boolean>>({});
   const returnTo = identity ?? location.pathname + location.search;
-  const brands = entries ?? rows.map(drink => ({ brandSlug: drink.brandSlug, brandName: drink.brandName, drink }));
+  const brands: CafeCompactEntry[] = entries ?? rows.map(row => {
+    const temperatureCard = cardsByRepresentative.get(row.drinkKey);
+    const drink = temperatureCard?.recipes.find(recipe => recipe.drinkKey === selectedTemperatures[temperatureCard.key]) ?? row;
+    return { brandSlug: drink.brandSlug, brandName: drink.brandName, drink, temperatureCard };
+  });
+  const optionRows = temperatureCards?.flatMap(card => card.recipes);
+  const hasTemperaturePairs = temperatureCards?.some(card => card.recipes.length > 1);
+  const selectTemperature = (card: CafeTemperatureCard, drinkKey: string) => {
+    if (temperatureControl) temperatureControl.select(card.key, drinkKey);
+    else setLocalTemperatures(previous => ({ ...previous, [card.key]: drinkKey }));
+  };
   return <>
-    <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} />
+    <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} temperatureRows={hasTemperaturePairs ? optionRows : undefined} />
     {beforeCards}
     <div className="cafe-compact-table" role="table" aria-label={`카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
     {desktop && <div className="cafe-desktop-table-head" role="row"><span role="columnheader">음료 · 선택 레시피</span>{metrics.map(metric => <span role="columnheader" key={metric}>{metricNames[metric]}</span>)}</div>}
-    {brands.map((entry, index) => { const drink = entry.drink; const details = renderDetails?.(entry); return <div role="rowgroup" className="cafe-compact-brand" key={drink?.drinkKey ?? entry.brandSlug}>
+    {brands.map((entry, index) => { const drink = entry.drink; const details = renderDetails?.(entry); return <div role="rowgroup" className="cafe-compact-brand" key={entry.temperatureCard?.key ?? drink?.drinkKey ?? entry.brandSlug}>
       <span className="cafe-card-rank" aria-label={`표시 순서 ${rankOffset + index + 1}`}>{rankOffset + index + 1}</span>
       {drink && <button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(drink.drinkKey)} aria-label={`${entry.brandName} ${drink.menuName} 찜${favorites.saved.includes(drink.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(drink.drinkKey)}><Heart size={23} fill={favorites.saved.includes(drink.drinkKey) ? 'currentColor' : 'none'} /></button>}
       <div role="row" className="cafe-compact-row">
@@ -44,6 +62,11 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
         <span className="cafe-compact-art" aria-hidden="true"><CafeCup name={drink?.menuName ?? ''} group={drink?.drinkGroup} /></span>
         {metrics.map(metric => { const value = drink ? cafeMetric(drink, metric, basis) : null; return <span role="cell" key={metric} className={`cafe-compact-metric cafe-metric-cell--${metric}`}><span className="cafe-metric-label">{metricNames[metric]}</span><span className="cafe-metric" aria-label={`${metricNames[metric]} ${value?.amount ?? '선택 필요'}${value?.unit ?? ''}${basis === '100ml' ? ' / 100ml' : ''} ${value?.status ?? ''}`}><b>{value?.amount ?? '선택 필요'}</b>{value?.unit && <small>{value.unit}</small>}{value?.status && <small className="cafe-caffeine-state">{value.status}</small>}</span>{drink && extrema[metric].min.has(drink.drinkKey) && <span className="cafe-compact-min" role="img" aria-label={`${metricNames[metric]} 최저`}>최저</span>}{drink && showMax && extrema[metric].max.has(drink.drinkKey) && <span className="cafe-compact-min" role="img" aria-label={`${metricNames[metric]} 최고`}>최고</span>}</span>; })}
       </div>
+      {entry.temperatureCard && entry.temperatureCard.recipes.length > 1 && <div role="row" className="cafe-temperature-options"><div role="cell" aria-colspan={4}>
+        <div role="group" aria-label={`${entry.brandName} ${drink!.menuName} 온도 선택`}>
+          {['HOT', 'ICE'].map(temperature => { const recipe = entry.temperatureCard!.recipes.find(option => option.temperature === temperature)!; return <button key={temperature} type="button" aria-pressed={drink!.drinkKey === recipe.drinkKey} onClick={() => selectTemperature(entry.temperatureCard!, recipe.drinkKey)}>{temperature}</button>; })}
+        </div><small>칼로리·당류·카페인이 같습니다.</small>
+      </div></div>}
       {drink && <CafeCompareToggle drink={drink} basis={basis} />}
       {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <CafeSources drink={drink} />}</details></div></div>}
       {details && <div role="row" className={`cafe-compact-secondary ${!collapseDetails ? 'cafe-compact-secondary--expanded' : ''}`}><div role="cell" aria-colspan={4}>{collapseDetails ? <details><summary>메뉴 · 레시피 선택</summary>{details}</details> : details}</div></div>}

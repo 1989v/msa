@@ -687,7 +687,7 @@
 .cafe-compact-metric::after { min-height:12px; }
 .cafe-compact-min { font-size:9px; line-height:1.2; }
 .cafe-page .cafe-compact-min { background:var(--cafe-cta); color:var(--cafe-on-cta); }
-.cafe-compact-actions { display:none !important; }
+.cafe-compact-brand:not(:has(> .cafe-temperature-options)) > .cafe-compact-actions { display:none !important; }
 .cafe-compact-secondary { display:block; width:100%; text-align:right; }
 .cafe-compact-secondary summary { min-height:26px; height:26px; font-size:10px; padding-top:4px; }
 .cafe-compact-secondary summary:focus-visible { min-height:44px; }
@@ -818,3 +818,10 @@
 .cafe-milk-filter select { min-height: 44px; max-width: 100%; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: 8px; background: var(--cafe-surface); color: var(--cafe-text); }
 .cafe-milk-filter small { color: var(--cafe-muted); line-height: 1.5; }
 .cafe-page .cafe-compact-name .cafe-milk-availability { display: block; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+
+.cafe-temperature-options > [role='cell'] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); padding-block: var(--ko-space-2); }
+.cafe-temperature-options [role='group'] { display: inline-flex; gap: var(--ko-space-1); }
+.cafe-page .cafe-temperature-options button { min-width: 44px; min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); color: var(--cafe-muted); }
+.cafe-page .cafe-temperature-options button[aria-pressed='true'] { background: var(--cafe-active); color: var(--cafe-active-text); border-color: currentColor; }
+.cafe-temperature-options small { color: var(--cafe-muted); font-size: .75rem; line-height: 1.5; }
+.cafe-page .cafe-compact-brand:has(> .cafe-temperature-options) > .cafe-compact-actions { display: block; width: 100%; }

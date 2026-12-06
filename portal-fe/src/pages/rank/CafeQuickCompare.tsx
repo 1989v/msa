@@ -10,6 +10,7 @@ import {
 import type { CafeDrink, CafeFilters } from "../../api/rankingApi";
 import CafeNearby from "./CafeNearby";
 import CafeNearbyToggle from "./CafeNearbyToggle";
+import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
 import CafeCompactRows from "./CafeCompactRows";
 import { CafeIcon, CafeCup } from "./CafeArt";
 import { useCafeDesktop } from "./useCafeDesktop";
@@ -46,7 +47,7 @@ import { cafeResultPositions } from "./cafeComparison";
 
 // Private coordinates never enter URLs, persistent storage, or this detail-return state.
 let detailReturn:
-  { context: string; choices: Record<string, string> } | undefined;
+  { context: string; choices: Record<string, string>; temperatures?: Record<string, string> } | undefined;
 
 /** One URL-backed catalogue search; nearby replaces only the result presentation. */
 export default function CafeQuickCompare({
@@ -111,6 +112,8 @@ export default function CafeQuickCompare({
     () => (choiceState.context === context ? choiceState.choices : {}),
     [choiceState, context],
   );
+  const [temperatureChoices, setTemperatureChoices] = useState<Record<string, string>>(() => detailReturn?.context === context ? detailReturn.temperatures ?? {} : {});
+  const temperatureControl: CafeTemperatureControl = { selected: temperatureChoices, select: (key, drinkKey) => setTemperatureChoices(previous => ({ ...previous, [key]: drinkKey })) };
   const filterParams = (next: CafeFilters) => {
     const current = latestParams.current;
     const value = writeCafeFilters(next);
@@ -226,41 +229,43 @@ export default function CafeQuickCompare({
       [],
     [catalogue.data],
   );
-  const matchesScope = (drink: CafeDrink) =>
-    matchesCafeMilkFilter(drink, filters) && (filters.match === "exact"
-      ? drink.matchType === "EXACT"
-      : filters.match === "similar"
-        ? drink.matchType === "SIMILAR"
-        : filters.match === "related" ? drink.matchType === "RELATED" : true);
-  const candidates = baseCandidates.flatMap((brand) => {
-    const menus = brand.menus
-      .map((menu) => ({
-        ...menu,
-        variants: menu.variants.filter(matchesScope),
-      }))
-      .filter((menu) => menu.variants.length)
-      .map((menu) => ({
-        ...menu,
-        representative:
-          menu.variants.find(
-            (drink) => drink.drinkKey === menu.representative.drinkKey,
-          ) ?? menu.variants[0],
-      }));
-    const variants = menus.flatMap((menu) => menu.variants);
-    return variants.length
-      ? [
-          {
-            ...brand,
-            menus,
-            variants,
-            representative:
-              variants.find(
-                (drink) => drink.drinkKey === brand.representative.drinkKey,
-              ) ?? variants[0],
-          },
-        ]
-      : [];
-  });
+  const candidates = useMemo(() => {
+    const matchesScope = (drink: CafeDrink) =>
+      matchesCafeMilkFilter(drink, filters) && (filters.match === "exact"
+        ? drink.matchType === "EXACT"
+        : filters.match === "similar"
+          ? drink.matchType === "SIMILAR"
+          : filters.match === "related" ? drink.matchType === "RELATED" : true);
+    return baseCandidates.flatMap((brand) => {
+      const menus = brand.menus
+        .map((menu) => ({
+          ...menu,
+          variants: menu.variants.filter(matchesScope),
+        }))
+        .filter((menu) => menu.variants.length)
+        .map((menu) => ({
+          ...menu,
+          representative:
+            menu.variants.find(
+              (drink) => drink.drinkKey === menu.representative.drinkKey,
+            ) ?? menu.variants[0],
+        }));
+      const variants = menus.flatMap((menu) => menu.variants);
+      return variants.length
+        ? [
+            {
+              ...brand,
+              menus,
+              variants,
+              representative:
+                variants.find(
+                  (drink) => drink.drinkKey === brand.representative.drinkKey,
+                ) ?? variants[0],
+            },
+          ]
+        : [];
+    });
+  }, [baseCandidates, filters]);
   const selection = useMemo(
     () =>
       Object.fromEntries(
@@ -301,15 +306,16 @@ export default function CafeQuickCompare({
     filters.sort,
     filters.priorities,
   ]);
-  const page = filters.page ?? 0;
   const size = filters.size ?? 20;
-  const visibleRows = allRows;
-  const matchRows = [...new Map(baseCandidates.flatMap(brand => brand.variants).filter(row => matchesCafeMilkFilter(row, filters)).map(row => [row.drinkKey, row])).values()];
-  const matchCounts = {
-    all: matchRows.length,
-    exact: matchRows.filter(row => row.matchType === "EXACT").length,
-    similar: matchRows.filter(row => row.matchType === "SIMILAR").length,
-  };
+  const temperatureCards = useMemo(() => cafeTemperatureCards(allRows), [allRows]);
+  const visibleRows = useMemo(() => temperatureCards.map(card => card.representative), [temperatureCards]);
+  const page = Math.min(filters.page ?? 0, Math.max(0, Math.ceil(visibleRows.length / size) - 1));
+  const matchRows = useMemo(() => [...new Map(baseCandidates.flatMap(brand => brand.variants).filter(row => matchesCafeMilkFilter(row, filters)).map(row => [row.drinkKey, row])).values()], [baseCandidates, filters]);
+  const matchCounts = useMemo(() => ({
+    all: cafeTemperatureCards(matchRows).length,
+    exact: cafeTemperatureCards(matchRows.filter(row => row.matchType === "EXACT")).length,
+    similar: cafeTemperatureCards(matchRows.filter(row => row.matchType === "SIMILAR")).length,
+  }), [matchRows]);
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
@@ -398,7 +404,7 @@ export default function CafeQuickCompare({
     }
   };
   const remember = () => {
-    detailReturn = { context, choices };
+    detailReturn = { context, choices, temperatures: temperatureChoices };
   };
   const chips =
     searchFocused && !ime && text.trim() && nameQuery === text.trim()
@@ -903,6 +909,7 @@ export default function CafeQuickCompare({
                 filters={nearbyFilters}
                 initialSelection={selection}
                 catalogueRows={allRows}
+                temperatureControl={temperatureControl}
                 sharedRecipePage={page}
                 onRecipePageChange={nextPage => setParams(filterParams({ ...filters, page: nextPage }))}
                 quickRanking={filters.nearbySort === "distance" || filters.priorities?.[0] === "distance:asc" ? "distance" : sort}
@@ -980,6 +987,8 @@ export default function CafeQuickCompare({
                 }
                 onOpen={remember}
                 rows={pageRows}
+                temperatureCards={temperatureCards}
+                temperatureControl={temperatureControl}
                 minimumRows={visibleRows}
                 total={visibleRows.length}
                 scope={

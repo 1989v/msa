@@ -844,3 +844,30 @@ it('retains nearby scope and both serving controls when temperature and basis ch
   expect(screen.getByRole('combobox', { name: '온도' })).toHaveValue('HOT');
   expect(screen.getByRole('combobox', { name: '영양정보 기준' })).toHaveValue('100ml');
 });
+
+it('joins equivalent temperatures before national pagination and retains the active ICE identity across pages and single-temp filtering', async () => {
+  const base = fixture({ brandSlug: 'hollys', brandName: '할리스', menuName: '아메리카노', sizeLabel: 'Regular', volumeMl: 354, cupVolumeMl: 354, volumeSource: 'ROW', kcal: 12, sugarG: 0, caffeineMg: 114, caffeineStatus: 'DISCLOSED' });
+  const hot = { ...base, drinkKey: 'a-hot', temperature: 'HOT', sourceUrl: 'https://example.com/hot' };
+  const other = { ...base, drinkKey: 'm-other', menuName: '다른 음료', temperature: 'HOT' };
+  const ice = { ...base, drinkKey: 'z-ice', temperature: 'ICE', sourceUrl: 'https://example.com/ice' };
+  const rows = [hot, other, ice];
+  vi.mocked(api.fetchCafeDrinks).mockImplementation(async filters => {
+    const content = filters.temperature ? rows.filter(row => row.temperature === filters.temperature) : rows;
+    return { content, totalElements: content.length, page: 0, size: 200 };
+  });
+  setup('/cafe?q=아메리카노&size=1');
+  await screen.findByRole('table');
+  expect(screen.getByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'ICE' }));
+  expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
+  const pagination = screen.getByRole('navigation', { name: '빠른 비교 페이지' });
+  fireEvent.click(within(pagination).getByRole('button', { name: '다음' }));
+  expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/m-other?basis=serving');
+  fireEvent.click(within(pagination).getByRole('button', { name: '이전' }));
+  expect(screen.getByRole('button', { name: 'ICE' })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
+  fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'ICE' } });
+  await waitFor(() => expect(screen.getByText('현재 조건의 메뉴 1개')).toBeInTheDocument());
+  expect(screen.queryByRole('button', { name: 'HOT' })).not.toBeInTheDocument();
+  expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
+});

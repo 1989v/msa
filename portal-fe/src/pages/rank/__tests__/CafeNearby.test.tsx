@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   act,
   fireEvent,
@@ -494,4 +495,35 @@ it.each([390, 1440])('shows shared recipe cards first with full-scope minima, di
     fireEvent.click(screen.getByRole('button', { name: '목록' }));
     await waitFor(() => expect(screen.getByRole('list', { name: '주변 매장 목록' })).toHaveFocus());
   } finally { style.remove(); HTMLElement.prototype.scrollIntoView = original; vi.unstubAllGlobals(); }
+});
+
+it('joins nearby temperatures before paging, keeps exact ICE actions and avoids a lookup for local selection or equivalent selection objects', async () => {
+  const recipe = (drinkKey: string, temperature: 'HOT' | 'ICE', menuName = '아메리카노') => ({ drinkKey, temperature, menuName, brandSlug: 'a', brandName: 'A', sizeLabel: 'L', volumeMl: 473, cupVolumeMl: 473, volumeSource: 'ROW', kcal: 12, sugarG: 0, caffeineMg: 114, caffeineStatus: 'DISCLOSED', sourceUrl: `https://example.com/${drinkKey}`, checkedAt: '2026-12-07' } as import('../../../api/rankingApi').CafeDrink);
+  const hot = recipe('hot', 'HOT'), other = recipe('other', 'HOT', '다른 음료'), ice = recipe('ice', 'ICE');
+  const rows = [hot, other, ice];
+  const filters = { q: '아메리카노', size: 1 };
+  const branch: CafeNearbyBranch = { storeKey: 'branch', brandSlug: 'a', brandName: 'A', displayName: 'A 항동점', address: '항동', latitude: 37.48, longitude: 126.82, distanceM: 50 };
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 1, mapStores: [branch], comparisonMetrics: rows, comparisonDrinks: [hot], comparisonScope: 'ALL_ELIGIBLE_NEARBY_RECIPES', brandGroups: [{ brandSlug: 'a', brandName: 'A', branches: [branch], selectedDrink: hot, variants: [hot] }] });
+  function Harness() {
+    const [selected, setSelected] = useState<Record<string, string>>({});
+    return <CafeNearby filters={filters} catalogueRows={rows} quickRanking="sugar" embedded close={() => {}} initialSelection={{ a: 'hot' }} temperatureControl={{ selected, select: (key, drinkKey) => setSelected(previous => ({ ...previous, [key]: drinkKey })) }} />;
+  }
+  render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Harness /></QueryClientProvider></MemoryRouter>);
+  await selectPlace();
+  const region = await screen.findByRole('region', { name: '주변 음료 비교' });
+  expect(within(region).getByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
+  const calls = vi.mocked(api.searchCafeNearby).mock.calls.length;
+  fireEvent.click(within(region).getByRole('button', { name: 'ICE' }));
+  await waitFor(() => expect(within(region).getByRole('button', { name: 'ICE' })).toHaveAttribute('aria-pressed', 'true'));
+  expect(within(within(region).getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/ice?basis=serving');
+  expect(api.searchCafeNearby).toHaveBeenCalledTimes(calls);
+  const pagination = within(region).getByRole('navigation', { name: '주변 음료 페이지' });
+  fireEvent.click(within(pagination).getByRole('button', { name: '다음' }));
+  expect(within(within(region).getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/other?basis=serving');
+  fireEvent.click(within(pagination).getByRole('button', { name: '이전' }));
+  expect(within(region).getByRole('button', { name: 'ICE' })).toHaveAttribute('aria-pressed', 'true');
+  expect(api.searchCafeNearby).toHaveBeenCalledTimes(calls);
+  fireEvent.click(within(region).getByRole('button', { name: 'A 항동점 지도에서 보기' }));
+  await waitFor(() => expect(screen.getByLabelText('매장 위치 지도').parentElement).toHaveFocus());
+  expect(screen.getByRole('button', { name: 'A 항동점 핀' })).toBeInTheDocument();
 });

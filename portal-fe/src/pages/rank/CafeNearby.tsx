@@ -19,6 +19,7 @@ import {
   LocateFixed,
 } from "lucide-react";
 import CafeSheet from "./CafeSheet";
+import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
 import CafeCompactRows from "./CafeCompactRows";
 import CafeSortControls from "./CafeSortControls";
 import { cafeNearbyRecipes } from "./cafeNearbyRecipes";
@@ -60,11 +61,13 @@ export default function CafeNearby({
   selectionError = false,
   onRequestDrinkSearch,
   catalogueRows,
+  temperatureControl,
   sharedRecipePage,
   onRecipePageChange,
 }: {
   filters: CafeFilters;
   catalogueRows?: CafeDrink[];
+  temperatureControl?: CafeTemperatureControl;
   sharedRecipePage?: number;
   onRecipePageChange?: (page: number) => void;
   drinkName?: string;
@@ -188,10 +191,13 @@ export default function CafeNearby({
   const [quickSelections, setQuickSelections] = useState<
     Record<string, Record<string, string>>
   >({});
-  const [selectionBase, setSelectionBase] = useState(initialSelection);
-  // A shared variant control is authoritative, including reselecting its current default.
-  if (embedded && selectionBase !== initialSelection) {
-    setSelectionBase(initialSelection);
+  const initialSelectionKey = JSON.stringify(Object.entries(initialSelection ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+  const stableInitialSelection = useMemo(() => Object.fromEntries(JSON.parse(initialSelectionKey)) as Record<string, string>, [initialSelectionKey]);
+  const [selectionBase, setSelectionBase] = useState(initialSelectionKey);
+  // Semantically changed variant choices are authoritative; equivalent objects
+  // from local temperature UI must not reset state or repeat a nearby lookup.
+  if (embedded && selectionBase !== initialSelectionKey) {
+    setSelectionBase(initialSelectionKey);
     setQuickSelections({});
   }
   const quickSelectionKey = JSON.stringify({
@@ -214,11 +220,11 @@ export default function CafeNearby({
   const requestSelection = useMemo(
     () =>
       quickRanking
-        ? { ...initialSelection, ...quickSelections[quickSelectionKey] }
+        ? { ...stableInitialSelection, ...quickSelections[quickSelectionKey] }
         : selected,
     [
       quickRanking,
-      initialSelection,
+      stableInitialSelection,
       quickSelections,
       quickSelectionKey,
       selected,
@@ -459,14 +465,16 @@ export default function CafeNearby({
     if (brandIndex >= 0) setPage(Math.floor(brandIndex / (result?.size ?? 20)));
   };
   const sharedRecipes = embedded && catalogueRows !== undefined && hasDrinkCriteria;
-  const nearbyRecipes = cafeNearbyRecipes(catalogueRows ?? [], result, filters);
+  const nearbyRecipes = useMemo(() => cafeNearbyRecipes(catalogueRows ?? [], result, filters), [catalogueRows, result, filters]);
+  const temperatureCards = useMemo(() => cafeTemperatureCards(nearbyRecipes.rows), [nearbyRecipes.rows]);
+  const comparableRecipes = useMemo(() => temperatureCards.map(card => card.representative), [temperatureCards]);
   const recipeContext = JSON.stringify({ context, radiusKm, position, keys: nearbyRecipes.rows.map(row => row.drinkKey) });
   const [recipePaging, setRecipePaging] = useState({ context: recipeContext, page: 0 });
   const requestedRecipePage = sharedRecipePage ?? (recipePaging.context === recipeContext ? recipePaging.page : 0);
   const recipeSize = filters.size ?? 20;
-  const recipePage = Math.min(requestedRecipePage, Math.max(0, Math.ceil(nearbyRecipes.rows.length / recipeSize) - 1));
+  const recipePage = Math.min(requestedRecipePage, Math.max(0, Math.ceil(comparableRecipes.length / recipeSize) - 1));
   const changeRecipePage = (next: number) => { if (onRecipePageChange) onRecipePageChange(next); else setRecipePaging({ context: recipeContext, page: next }); };
-  const recipeRows = nearbyRecipes.rows.slice(recipePage * recipeSize, (recipePage + 1) * recipeSize);
+  const recipeRows = comparableRecipes.slice(recipePage * recipeSize, (recipePage + 1) * recipeSize);
   useEffect(() => {
     if (!focusStoreKey || !currentResult) return;
     const button = branchButtons.current.get(focusStoreKey);
@@ -581,7 +589,7 @@ export default function CafeNearby({
         </button>
       </nav>
       {sharedRecipes && result && nearbyRecipes.rows.length > 0 && <section className="cafe-nearby-recipes" aria-label="주변 음료 비교">
-        <CafeCompactRows rows={recipeRows} minimumRows={nearbyRecipes.rows} basis={filters.basis ?? "serving"} total={nearbyRecipes.rows.length} rankOffset={recipePage * recipeSize} onOpen={onOpenDrink}
+        <CafeCompactRows rows={recipeRows} temperatureCards={temperatureCards} temperatureControl={temperatureControl} minimumRows={comparableRecipes} basis={filters.basis ?? "serving"} total={comparableRecipes.length} rankOffset={recipePage * recipeSize} onOpen={onOpenDrink}
           scope={result.comparisonScope === "ALL_ELIGIBLE_NEARBY_RECIPES" ? `반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`} 내 조건 일치 매장 브랜드의 전체 레시피 · 매장 중복 제외 · 판매 여부 미확인` : "현재 불러온 주변 매장 브랜드의 확인 가능한 레시피 · 일부 후보 · 판매 여부 미확인"}
           beforeCards={onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
           renderDetails={({ drink }) => {
@@ -590,8 +598,8 @@ export default function CafeNearby({
           }} />
         <nav className="cafe-pagination" aria-label="주변 음료 페이지">
           <button disabled={recipePage === 0} onClick={() => changeRecipePage(recipePage - 1)}>이전</button>
-          <span>{recipePage + 1} / {Math.max(1, Math.ceil(nearbyRecipes.rows.length / recipeSize))}</span>
-          <button disabled={(recipePage + 1) * recipeSize >= nearbyRecipes.rows.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
+          <span>{recipePage + 1} / {Math.max(1, Math.ceil(comparableRecipes.length / recipeSize))}</span>
+          <button disabled={(recipePage + 1) * recipeSize >= comparableRecipes.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
         </nav>
       </section>}
       <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
