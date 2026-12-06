@@ -1,13 +1,13 @@
 <!-- source: packages/design-system/src/tokens.css, docs/conventions/frontend-design.md, docs/conventions/design-system.md -->
 <!-- standard: docs/standards/design-md.md -->
 ---
-version: 2.6.1
+version: 2.7.0
 archetype: dark-trading
 # 브랜드/포트폴리오 화면(portal-fe `/`, `/portfolio`, resume 호스트)만 두 번째 아키타입을
 # 쓴다 — §12 참조. 공유 토큰은 그대로 dark-trading 이다.
 archetype_secondary: k-heritage
 mood: [data-dense, calm-night, korean-fintech]
-last_updated: 2026-10-23
+last_updated: 2026-12-06
 owners: [frontend-platform]
 default_theme: dark
 themes: [dark, light]
@@ -389,20 +389,20 @@ flat 디자인 지향. 카드 사이에 그림자 남발 금지.
 
 | 역할 / 토큰 | Light | Dark |
 |---|---|---|
-| `--cafe-bg` / `surface` / `soft` | `#fbfaf7` / `#ffffff` / `#f4f3ef` | `#182125` / `#202d32` / `#2b383d` |
-| `--cafe-text` / `muted` | `#192326` / `#606569` | `#f3f4ed` / `#bdc8c9` |
-| `--cafe-line` | `#e7e5df` | `#425257` |
-| `--cafe-cta` / `on-cta` | `#123f46` / `#ffffff` | `#b5ddd8` / `#133b40` |
+| `--cafe-bg` / `surface` / `soft` | `#f7f8f6` / `#ffffff` / `#f4f3ef` | `#182125` / `#202d32` / `#2b383d` |
+| `--cafe-text` / `muted` | `#202a28` / `#606569` | `#f3f4ed` / `#bdc8c9` |
+| `--cafe-line` | `#e8ebe8` | `#425257` |
+| `--cafe-cta` / `on-cta` | `#244d46` / `#ffffff` | `#b5ddd8` / `#133b40` |
 | `--cafe-active` / `active-text` | `#d9eee3` / `#174d3b` | `#25483e` / `#d5f4df` |
 | `--cafe-sugar-bg` / `sugar-text` | `#fceced` / `#a51c39` | `#442c36` / `#ffbed0` |
-| `--cafe-caffeine-bg` / `caffeine-text` | `#eaf4ec` / `#1e5934` | `#253e31` / `#b7e4c1` |
+| `--cafe-caffeine-bg` / `caffeine-text` | `#e1f1fa` / `#174765` | `#294450` / `#d0edf9` |
 | `--cafe-kcal-bg` / `kcal-text` | `#fcf2e2` / `#864619` | `#42362a` / `#f6d3a7` |
 | `--cafe-icon-sugar-top` / `sugar-front` / `sugar-side` | `#8dcc65` / `#59a441` / `#32823c` | `#a6dc85` / `#75b859` / `#4b9456` |
 | `--cafe-icon-flame-outer` / `flame-inner` | `#ff7047` / `#d94332` | `#ff8b67` / `#ef6552` |
 | `--cafe-banner` / `banner-text` | `#fff1d3` / `#3c321e` | `#403726` / `#f9e2b8` |
 | `--cafe-badge-bg` / `badge-text` | `#e1f1fa` / `#174765` | `#294450` / `#d0edf9` |
 
-수치의 높고 낮음으로 색을 바꾸지 않는다. 당류는 분홍, 카페인은 녹색, 칼로리는 주황으로 고정하고
+수치의 높고 낮음으로 색을 바꾸지 않는다. 당류는 분홍, 카페인은 파랑, 칼로리는 주황으로 고정하고
 조건 결과 카드는 중립 배경을 사용한다. 단위·제목·최저 배지의 문자로 색상 이외 신호를 함께 제공한다.
 기본 본문·보조 본문·활성·CTA·세 지표·배너·배지·브랜드 이니셜의 18쌍을 두 테마에서 검사했다.
 WCAG sRGB 상대 휘도 계산상 최소 대비는 light **5.31:1**, dark **7.07:1**로 4.5:1을 넘는다.
