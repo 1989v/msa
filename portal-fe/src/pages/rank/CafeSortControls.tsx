@@ -136,6 +136,7 @@ export default function CafeSortControls({
                   aria-label={`정렬 우선순위 ${index + 1}`}
                   value={selected[index] ?? ""}
                   onChange={(event) => {
+                    if (index === 0 && !event.target.value) { apply([]); return; }
                     const next = [...selected];
                     if (event.target.value)
                       next[Math.min(index, next.length)] = event.target.value;
@@ -143,7 +144,7 @@ export default function CafeSortControls({
                     apply(next);
                   }}
                 >
-                  <option value="">조건 없음</option>
+                  <option value="">{index === 0 ? nearby ? "가까운 순" : "검색 관련도 순" : "조건 없음"}</option>
                   {options
                     .filter((option) => option.value !== "relevance")
                     .map((option) => (

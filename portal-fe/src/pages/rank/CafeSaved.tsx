@@ -36,7 +36,7 @@ export default function CafeSaved() {
       </header>
       <p className="cafe-note">
         찜은 이 기기에만 저장됩니다. 저장소를 사용할 수 없으면 현재 세션 동안
-        유지됩니다.
+        유지됩니다. 페이지를 이동하며 비교 담기를 눌러 최대 4개를 함께 비교할 수 있습니다.
       </p>
       {!saved.length ? (
         <div className="cafe-empty-state">

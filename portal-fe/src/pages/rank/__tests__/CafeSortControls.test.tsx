@@ -73,3 +73,12 @@ describe("explicit comparison priorities", () => {
     expect(trigger).toHaveFocus();
   });
 });
+
+it('resets all nutrient priorities when relevance is selected in the first priority dropdown', () => {
+  const update = vi.fn();
+  render(<CafeSortControls filters={{ priorities: ['sugar:asc', 'kcal:desc'], sort: 'sugar' }} nearby={false} onChange={update} />);
+  fireEvent.click(screen.getByRole('button', { name: /정렬:/ }));
+  fireEvent.click(screen.getByText('정렬 우선순위'));
+  fireEvent.change(screen.getByRole('combobox', { name: '정렬 우선순위 1' }), { target: { value: '' } });
+  expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ priorities: [], sort: undefined, nearbySort: undefined }));
+});

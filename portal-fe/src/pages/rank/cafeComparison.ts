@@ -1,6 +1,8 @@
 import type { CafeDrink, CafeDrinkPage, CafeFilters } from '../../api/rankingApi';
 import { cafeMetricValue, type CafeMetric } from './cafeView';
 
+export type CafeComparisonRecipe = Pick<CafeDrink, 'drinkKey' | 'brandSlug' | 'brandName' | 'menuName' | 'temperature' | 'sizeLabel' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl' | 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal'>;
+
 export const cafeResultPositions = new Map<string, { scroll: number; focus: string }>();
 export const comparisonMetrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
 export type CafePriority = { metric: CafeMetric; direction: 'asc' | 'desc' };
@@ -16,10 +18,10 @@ function decimal(value: number): [bigint, bigint] {
   const scale = (mantissa.split('.')[1]?.length ?? 0) - Number(exponent);
   return scale >= 0 ? [BigInt(digits), 10n ** BigInt(scale)] : [BigInt(digits) * 10n ** BigInt(-scale), 1n];
 }
-export function compareCafeMetric(a: CafeDrink, b: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): number {
+export function compareCafeMetric(a: CafeComparisonRecipe, b: CafeComparisonRecipe, metric: CafeMetric, basis: 'serving' | '100ml'): number {
   const left = cafeMetricValue(a, metric, basis), right = cafeMetricValue(b, metric, basis);
   if (left === null || right === null) return left === null ? right === null ? 0 : 1 : -1;
-  const raw = (row: CafeDrink) => ({ sugar: row.sugarG, caffeine: row.caffeineMg, kcal: row.kcal })[metric]!;
+  const raw = (row: CafeComparisonRecipe) => ({ sugar: row.sugarG, caffeine: row.caffeineMg, kcal: row.kcal })[metric]!;
   const [an, ad] = decimal(raw(a)), [bn, bd] = decimal(raw(b));
   const [av, avd] = decimal(basis === '100ml' ? a.cupVolumeMl! : 1), [bv, bvd] = decimal(basis === '100ml' ? b.cupVolumeMl! : 1);
   const l = an * avd * bd * bv, r = bn * bvd * ad * av;
@@ -34,14 +36,14 @@ export function compareCafeRows(a: CafeDrink, b: CafeDrink, basis: 'serving' | '
   return a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey);
 }
 /** Raw numeric extrema and all ties, once over the deduplicated selected recipe scope. */
-export function cafeComparison(rows: CafeDrink[], basis: 'serving' | '100ml') {
+export function cafeComparison<T extends CafeComparisonRecipe>(rows: T[], basis: 'serving' | '100ml') {
   const unique = [...new Map(rows.map(row => [row.drinkKey, row])).values()];
   const metrics = Object.fromEntries(comparisonMetrics.map(metric => {
-    const known = unique.map(row => ({ row, value: cafeMetricValue(row, metric, basis) })).filter((item): item is { row: CafeDrink; value: number } => item.value !== null);
+    const known = unique.map(row => ({ row, value: cafeMetricValue(row, metric, basis) })).filter((item): item is { row: T; value: number } => item.value !== null);
     known.sort((a,b) => compareCafeMetric(a.row,b.row,metric,basis));
     const min = known[0]?.value ?? null, max = known.at(-1)?.value ?? null;
     return [metric, { known: known.length, min, max, minima: known.filter(item => compareCafeMetric(item.row, known[0].row, metric, basis) === 0).map(item => item.row), maxima: known.filter(item => compareCafeMetric(item.row, known.at(-1)!.row, metric, basis) === 0).map(item => item.row) }];
-  })) as Record<CafeMetric, { known: number; min: number | null; max: number | null; minima: CafeDrink[]; maxima: CafeDrink[] }>;
+  })) as Record<CafeMetric, { known: number; min: number | null; max: number | null; minima: T[]; maxima: T[] }>;
   return { rows: unique, metrics };
 }
 export function cafeMinimumRows(rows: CafeDrink[], metric: CafeMetric, basis: 'serving' | '100ml'): CafeDrink[] {
@@ -51,16 +53,34 @@ export function cafeMinimumRows(rows: CafeDrink[], metric: CafeMetric, basis: 's
 export function cafeTradeoffGroups(rows: CafeDrink[], basis: 'serving' | '100ml', metrics: CafeMetric[]) {
   const unique = cafeComparison(rows, basis).rows;
   const complete = unique.filter(row => metrics.every(metric => cafeMetricValue(row, metric, basis) !== null));
-  const groups: CafeDrink[][] = [];
-  let remaining = complete;
-  while (remaining.length) {
-    const front = remaining.filter(row => !remaining.some(other => {
+  // Lexicographic sorting places every possible dominator before its target.
+  // Assign each row once, rather than rescanning shrinking fronts (cubic worst case).
+  const ordered = [...complete].sort((a, b) => {
+    for (const metric of metrics) { const order = compareCafeMetric(a, b, metric, basis); if (order) return order; }
+    return 0;
+  });
+  const levels = new Map<string, number>();
+  for (let index = 0; index < ordered.length; index++) {
+    const row = ordered[index];
+    let level = 0;
+    for (let previous = 0; previous < index; previous++) {
+      const other = ordered[previous];
       const orders = metrics.map(metric => compareCafeMetric(other, row, metric, basis));
-      return orders.every(order => order <= 0) && orders.some(order => order < 0);
-    }));
-    groups.push(front); const keys = new Set(front.map(row => row.drinkKey)); remaining = remaining.filter(row => !keys.has(row.drinkKey));
+      if (orders.every(order => order <= 0) && orders.some(order => order < 0)) level = Math.max(level, levels.get(other.drinkKey)! + 1);
+    }
+    levels.set(row.drinkKey, level);
   }
+  const groups: CafeDrink[][] = [];
+  for (const row of complete) (groups[levels.get(row.drinkKey)!] ??= []).push(row);
   return { groups, incomplete: unique.filter(row => !complete.includes(row)) };
+}
+
+/** Extrema decorations require at least two known recipes; zero remains valid. */
+export function cafeExtremaKeys(comparison: ReturnType<typeof cafeComparison>) {
+  return Object.fromEntries(comparisonMetrics.map(metric => [metric, {
+    min: new Set(comparison.metrics[metric].known >= 2 ? comparison.metrics[metric].minima.map(row => row.drinkKey) : []),
+    max: new Set(comparison.metrics[metric].known >= 2 ? comparison.metrics[metric].maxima.map(row => row.drinkKey) : []),
+  }])) as Record<CafeMetric, { min: Set<string>; max: Set<string> }>;
 }
 
 /** Grouped APIs count brands. Older ungrouped responses remain explicitly partial. */

@@ -33,7 +33,7 @@ export function cafeMetric(drink: CafeDrink, metric: CafeMetric, basis: 'serving
 }
 
 /** Unformatted numeric value for visual scales; tiny positive amounts must retain their bar. */
-export function cafeMetricValue(drink: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): number | null {
+export function cafeMetricValue(drink: Pick<CafeDrink, 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl'>, metric: CafeMetric, basis: 'serving' | '100ml'): number | null {
   if (metric === 'caffeine' && drink.caffeineStatus === 'UNDISCLOSED') return null;
   const value = { sugar: drink.sugarG, caffeine: drink.caffeineMg, kcal: drink.kcal }[metric];
   if (value == null || !Number.isFinite(value)) return null;

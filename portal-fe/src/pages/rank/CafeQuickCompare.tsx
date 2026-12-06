@@ -5,9 +5,11 @@ import {
   fetchCafeDrinks,
   fetchCafeDrinkNames,
   fetchCafeShortcuts,
+  fetchCafeBrands,
 } from "../../api/rankingApi";
 import type { CafeDrink, CafeFilters } from "../../api/rankingApi";
 import CafeNearby from "./CafeNearby";
+import CafeNearbyToggle from "./CafeNearbyToggle";
 import CafeCompactRows from "./CafeCompactRows";
 import { CafeIcon, CafeCup } from "./CafeArt";
 import { useCafeDesktop } from "./useCafeDesktop";
@@ -30,6 +32,9 @@ import {
   Heart,
 } from "lucide-react";
 import CafeHomeCuration from "./CafeHomeCuration";
+import { cafeSearchMatchLabel } from "./cafeSearchMatch";
+import { hasVerifiedAlternativeMilk } from "./cafeMilkOptions";
+import "./CafeCompareSelection.css";
 import {
   cafeShortcutFallback,
   resolveCafeShortcut,
@@ -150,6 +155,9 @@ export default function CafeQuickCompare({
     }, 250);
     return () => clearTimeout(timer);
   }, [text, ime]);
+  const brands = useQuery({ queryKey: ["cafe", "brands"], queryFn: fetchCafeBrands, staleTime: 300000 });
+  const brandSuggestions = searchFocused && !ime && text.trim() ? (brands.data ?? []).filter(brand => brand.brandName.toLowerCase().includes(text.trim().toLowerCase()) || brand.brandSlug.includes(text.trim().toLowerCase())).slice(0, 4) : [];
+  const chooseBrand = (slug: string) => { setSearchFocused(false); setEditingSearch(false); setText(""); setNameQuery(""); update({ q: undefined, drinkName: undefined, brand: [slug] }); };
   const shortcuts = useQuery({
     queryKey: ["cafe", "shortcuts"],
     queryFn: fetchCafeShortcuts,
@@ -178,7 +186,8 @@ export default function CafeQuickCompare({
     filters.maxSugar !== undefined ||
     filters.maxCaffeine !== undefined ||
     filters.maxKcal !== undefined ||
-    filters.sizeLabel
+    filters.sizeLabel ||
+    filters.verifiedAlternativeMilk
   );
   // Complete brand groups are needed before applying local serving choices and global sorting/paging.
   const catalogueFilters = useMemo(() => {
@@ -225,11 +234,11 @@ export default function CafeQuickCompare({
     [catalogue.data],
   );
   const matchesScope = (drink: CafeDrink) =>
-    filters.match === "exact"
+    (!filters.verifiedAlternativeMilk || hasVerifiedAlternativeMilk(drink)) && (filters.match === "exact"
       ? drink.matchType === "EXACT"
       : filters.match === "similar"
         ? drink.matchType === "SIMILAR"
-        : true;
+        : filters.match === "related" ? drink.matchType === "RELATED" : true);
   const candidates = baseCandidates.flatMap((brand) => {
     const menus = brand.menus
       .map((menu) => ({
@@ -282,12 +291,7 @@ export default function CafeQuickCompare({
   const basis = filters.basis ?? "serving";
   const priorities = useMemo(() => cafePriorities(filters), [filters]);
   const allRows = useMemo(() => {
-    const rows = candidates.map(
-      (brand) =>
-        brand.variants.find(
-          (drink) => drink.drinkKey === selection[brand.brandSlug],
-        ) ?? brand.representative,
-    );
+    const rows = [...new Map(candidates.flatMap(brand => brand.variants).map(drink => [drink.drinkKey, drink])).values()];
     const matchOrder = { EXACT: 0, SIMILAR: 1, RELATED: 2 };
     const relevanceFirst = !filters.sort && !filters.priorities?.length;
     return rows.sort((a, b) => {
@@ -299,7 +303,6 @@ export default function CafeQuickCompare({
     });
   }, [
     candidates,
-    selection,
     basis,
     priorities,
     filters.sort,
@@ -308,14 +311,11 @@ export default function CafeQuickCompare({
   const page = filters.page ?? 0;
   const size = filters.size ?? 20;
   const visibleRows = allRows;
+  const matchRows = [...new Map(baseCandidates.flatMap(brand => brand.variants).map(row => [row.drinkKey, row])).values()];
   const matchCounts = {
-    all: baseCandidates.length,
-    exact: baseCandidates.filter((brand) =>
-      brand.variants.some((row) => row.matchType === "EXACT"),
-    ).length,
-    similar: baseCandidates.filter((brand) =>
-      brand.variants.some((row) => row.matchType === "SIMILAR"),
-    ).length,
+    all: matchRows.length,
+    exact: matchRows.filter(row => row.matchType === "EXACT").length,
+    similar: matchRows.filter(row => row.matchType === "SIMILAR").length,
   };
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   const nearbyFilters = useMemo(() => ({ ...filters, page: 0 }), [filters]);
@@ -374,6 +374,7 @@ export default function CafeQuickCompare({
     update({ q, drinkName: undefined });
   };
   const chooseScope = (checked: boolean) => {
+    setEditingSearch(true);
     setScope(checked);
     saveNearbyOptIn(checked);
     if (!checked) {
@@ -446,7 +447,7 @@ export default function CafeQuickCompare({
                 >
                   전체 브랜드
                 </button>
-                {catalogue.data?.brandCounts?.map((item) => (
+                {(brands.data ?? catalogue.data?.brandCounts)?.map((item) => (
                   <button
                     key={item.brandSlug}
                     aria-pressed={filters.brand?.includes(item.brandSlug)}
@@ -543,7 +544,7 @@ export default function CafeQuickCompare({
               >
                 전체 브랜드
               </button>
-              {catalogue.data?.brandCounts?.map((brand) => (
+              {(brands.data ?? catalogue.data?.brandCounts)?.map((brand) => (
                 <button
                   key={brand.brandSlug}
                   aria-pressed={
@@ -584,6 +585,8 @@ export default function CafeQuickCompare({
                 <option value="decaf">디카페인</option>
               </select>
             </label>
+            <label className="cafe-summary-toggle"><input type="checkbox" checked={!!filters.verifiedAlternativeMilk} onChange={event => update({ verifiedAlternativeMilk: event.target.checked || undefined })} />공식 대체 우유 옵션 확인</label>
+            <p className="cafe-note">변경 가능 여부가 공식 자료로 확인된 레시피만 표시합니다.</p>
             <button
               aria-pressed={filters.match === "related"}
               onClick={() => {
@@ -649,15 +652,13 @@ export default function CafeQuickCompare({
           </header>
         ) : (
           <section className="cafe-home-intro">
-            <HomeHeading>카페 음료, 한눈에 비교하세요</HomeHeading>
+            <HomeHeading>오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.</HomeHeading>
             <p>
-              당류 · 카페인 · 칼로리를 여러 카페에서
-              <br />
-              쉽고 빠르게 비교할 수 있어요
+              카페별 음료의 칼로리·당류·카페인을 한눈에 비교해 보세요.
             </p>
           </section>
         ))}
-      {!scope && (!hasCriteria || editingSearch || desktop) && (
+      {(!hasCriteria || editingSearch || desktop || scope) && (
         <div className="cafe-search-scope">
           <form
             role="search"
@@ -667,6 +668,7 @@ export default function CafeQuickCompare({
               if (!composing.current) choose(text.trim(), "SEARCH");
             }}
           >
+            <CafeNearbyToggle checked={scope} onChange={chooseScope} />
             <CafeIcon kind="search" />
             <label className="cafe-sr-only" htmlFor="cafe-canonical-search">
               메뉴 검색
@@ -676,7 +678,8 @@ export default function CafeQuickCompare({
               id="cafe-canonical-search"
               type="search"
               value={text}
-              placeholder="음료명 검색 (예: 연유라떼)"
+              placeholder={desktop ? "어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼" : "음료·브랜드 검색"}
+              aria-describedby="cafe-search-help"
               onFocus={() => {
                 setEditingSearch(true);
                 setSearchFocused(true);
@@ -722,6 +725,7 @@ export default function CafeQuickCompare({
               <button type="submit">검색</button>
             )}
           </form>
+          <p id="cafe-search-help" className="cafe-search-help">어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼 · 브랜드명으로도 검색할 수 있어요.</p>
         </div>
       )}
 
@@ -751,13 +755,15 @@ export default function CafeQuickCompare({
           </nav>
         </>
       )}
-      {!!chips.length && (
+      {(!!chips.length || !!brandSuggestions.length) && (
         <div className="cafe-suggestions">
           <nav className="cafe-quick-chips" aria-label="음료명 자동완성">
+            {brandSuggestions.map(brand => <button key={`brand-${brand.brandSlug}`} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName} · 브랜드</button>)}
             {chips.map((name) => (
               <button
                 key={name.drinkName}
                 onClick={() => {
+                  if (name.brandSlug) { chooseBrand(name.brandSlug); return; }
                   setEditingSearch(false);
                   setSearchFocused(false);
                   setCommit({ query: text.trim(), action: "SEARCH" });
@@ -765,15 +771,11 @@ export default function CafeQuickCompare({
                 }}
               >
                 {name.drinkName}
-                {name.matchType && (
+                {cafeSearchMatchLabel(name) && (
                   <small>
                     {" "}
                     ·{" "}
-                    {name.matchType === "EXACT"
-                      ? "정확히 일치"
-                      : name.matchType === "SIMILAR"
-                        ? "유사"
-                        : "연관"}
+                    {cafeSearchMatchLabel(name)}
                   </small>
                 )}
               </button>
@@ -791,7 +793,7 @@ export default function CafeQuickCompare({
             [
               { value: "all", label: "전체" },
               { value: "exact", label: "정확히 일치" },
-              { value: "similar", label: "유사 메뉴" },
+              { value: "similar", label: "별칭·유사 메뉴" },
             ] as const
           ).map((option) => (
             <button
@@ -838,6 +840,7 @@ export default function CafeQuickCompare({
             </span>
             <ChevronRight size={22} />
           </button>
+          <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-quick-chips" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <button key={brand.brandSlug} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName}</button>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>
         </>
       )}
       {!scope && hasCriteria && comparisonControls}
@@ -894,6 +897,7 @@ export default function CafeQuickCompare({
                 embedded
                 onFiltersChange={update}
                 selectionError={catalogue.isError}
+                onRequestDrinkSearch={() => { setEditingSearch(true); requestAnimationFrame(() => searchInput.current?.focus()); }}
                 autoLocate={requestedLocation && nearbyEnabled}
                 onOpenDrink={remember}
                 onSelectionChange={(brandSlug, key) =>
@@ -984,92 +988,15 @@ export default function CafeQuickCompare({
                 onOpen={remember}
                 rows={pageRows}
                 minimumRows={visibleRows}
+                total={visibleRows.length}
                 scope={
                   catalogue.data &&
-                  catalogue.data.totalElements > candidates.length
+                  catalogue.data.totalElements > baseCandidates.length
                     ? "현재 필터 · 불러온 레시피만 비교"
-                    : "브랜드당 선택 메뉴 1개 · 전체 페이지"
+                    : "현재 필터의 전체 레시피 · 전체 페이지"
                 }
                 basis={basis}
-                renderDetails={(entry) => {
-                  const brand = candidates.find(
-                    (item) => item.brandSlug === entry.brandSlug,
-                  )!;
-                  return (
-                    <>
-                      {brand.menus.length > 1 ? (
-                        <label className="cafe-matching-menu">
-                          이 카페의 일치 메뉴
-                          <select
-                            aria-label={`${entry.brandName} 일치 메뉴`}
-                            value={
-                              brand.menus.find((menu) =>
-                                menu.variants?.some(
-                                  (drink) =>
-                                    drink.drinkKey ===
-                                    selection[entry.brandSlug],
-                                ),
-                              )?.representative.drinkKey ??
-                              brand.representative.drinkKey
-                            }
-                            onChange={(event) => {
-                              setChoices({
-                                context,
-                                choices: {
-                                  ...choices,
-                                  [entry.brandSlug]: event.target.value,
-                                },
-                              });
-                              update({ page: 0 });
-                            }}
-                          >
-                            {brand.menus.map((menu) => (
-                              <option
-                                key={menu.representative.drinkKey}
-                                value={menu.representative.drinkKey}
-                              >
-                                {menu.representative.menuName}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      ) : null}
-                      {brand.variants.length > 1 && (
-                        <label className="cafe-matching-menu">
-                          레시피 선택
-                          <select
-                            aria-label={`${entry.brandName} 레시피 선택`}
-                            value={selection[entry.brandSlug]}
-                            onChange={(event) => {
-                              setChoices({
-                                context,
-                                choices: {
-                                  ...choices,
-                                  [entry.brandSlug]: event.target.value,
-                                },
-                              });
-                              update({ page: 0 });
-                            }}
-                          >
-                            {brand.variants.map((drink) => (
-                              <option
-                                key={drink.drinkKey}
-                                value={drink.drinkKey}
-                              >
-                                {drink.menuName} ·{" "}
-                                {drink.temperature ?? "온도 미표시"} ·{" "}
-                                {drink.sizeLabel ?? "사이즈 미표시"}
-                                {drink.caffeineStatus === "DECAF"
-                                  ? " · 디카페인"
-                                  : ""}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      )}
-                    </>
-                  );
-                }}
+
               />
               {advancedControls}
               <button

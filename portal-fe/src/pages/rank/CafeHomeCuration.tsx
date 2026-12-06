@@ -59,6 +59,7 @@ export default function CafeHomeCuration({
           ))}
         </div>
       </section>
+      <nav className="cafe-quick-chips" aria-label="빠른 음료 조건"><button onClick={() => filter({ caffeine: "decaf" })}>디카페인</button><button onClick={() => filter({ maxSugar: 10 })}>당류 10g 이하</button><button onClick={() => filter({ verifiedAlternativeMilk: true })}>공식 대체 우유 옵션 확인</button></nav>
       <details className="cafe-browse-more">
         <summary>음료 종류로 둘러보기</summary>
         <nav className="cafe-curation-types" aria-label="음료 유형">

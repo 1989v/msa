@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import CafeSheet from "./CafeSheet";
 import CafeComparisonSummary from "./CafeComparisonSummary";
+import { cafeSearchMatchLabel } from "./cafeSearchMatch";
+import { CafeCompareToggle } from "./CafeCompareSelection";
 import { cafeComparison } from "./cafeComparison";
 import { cafeMetric, metricNames } from "./cafeView";
 import { searchCafeLocalities, type CafeLocality } from "./cafeLocalities";
@@ -51,6 +53,7 @@ export default function CafeNearby({
   onFiltersChange,
   autoLocate = true,
   selectionError = false,
+  onRequestDrinkSearch,
 }: {
   filters: CafeFilters;
   drinkName?: string;
@@ -64,6 +67,7 @@ export default function CafeNearby({
   onFiltersChange?: (patch: Partial<CafeFilters>) => void;
   autoLocate?: boolean;
   selectionError?: boolean;
+  onRequestDrinkSearch?: () => void;
 }) {
   const routeLocation = useLocation();
   const [visibleBranches, setVisibleBranches] = useState(5);
@@ -91,7 +95,8 @@ export default function CafeNearby({
     filters.maxSugar !== undefined ||
     filters.maxCaffeine !== undefined ||
     filters.maxKcal !== undefined ||
-    filters.sizeLabel
+    filters.sizeLabel ||
+    filters.verifiedAlternativeMilk
   );
   useEffect(() => {
     if (composing) return;
@@ -332,6 +337,7 @@ export default function CafeNearby({
         maxCaffeine: filters.maxCaffeine,
         maxKcal: filters.maxKcal,
         sizeLabel: filters.sizeLabel,
+        verifiedAlternativeMilk: filters.verifiedAlternativeMilk,
         basis: filters.basis ?? "serving",
         sort,
         direction,
@@ -450,10 +456,8 @@ export default function CafeNearby({
   };
   const [showMax, setShowMax] = useState(false);
   const comparisonRows =
-    result?.comparisonDrinks ??
-    groups.flatMap((group) =>
-      group.selectedDrink ? [group.selectedDrink] : [],
-    );
+    result?.comparisonMetrics ??
+    [...(result?.comparisonDrinks ?? []), ...groups.flatMap(group => group.variants)];
   const choosePlace = (place: CafeLocality) => {
     clearPosition();
     setPlaceLabel(
@@ -490,6 +494,11 @@ export default function CafeNearby({
   ] as const;
   const changeSort = (value: string) => {
     if (value !== "distance" && !hasDrinkCriteria) {
+      if (onRequestDrinkSearch) {
+        onFiltersChange?.({ sort: value as CafeFilters["sort"], nearbySort: undefined, priorities: [`${value}:asc`] });
+        onRequestDrinkSearch();
+        return;
+      }
       setChoosingDrink(value);
       return;
     }
@@ -665,8 +674,10 @@ export default function CafeNearby({
                             },
                           )}
                         </div>
+                        {cafeSearchMatchLabel(group.selectedDrink) && <p className="cafe-note">{cafeSearchMatchLabel(group.selectedDrink)}</p>}
+                        <CafeCompareToggle drink={group.selectedDrink} basis={filters.basis} />
                         <details>
-                          <summary>다른 레시피 선택</summary>
+                          <summary>ICE/HOT · 사이즈별 레시피 {group.variants.length}개</summary>
                           {group.variants.map((drink) => (
                             <button
                               key={drink.drinkKey}
@@ -688,7 +699,7 @@ export default function CafeNearby({
                               }}
                             >
                               {drink.menuName} · {drink.temperature} ·{" "}
-                              {drink.sizeLabel}
+                              {drink.sizeLabel} · {(["sugar", "caffeine", "kcal"] as const).map(metric => { const value = cafeMetric(drink, metric, filters.basis ?? "serving"); return `${metricNames[metric]} ${value.amount}${value.unit ?? ""}`; }).join(" · ")}
                             </button>
                           ))}
                         </details>
@@ -738,13 +749,9 @@ export default function CafeNearby({
           <summary>
             {activeDrinkName ?? filters.q ?? "선택 음료"} · 영양 비교와 조건
           </summary>
-          <button
-            onClick={() =>
-              setChoosingDrink(sort === "distance" ? "sugar" : sort)
-            }
-          >
-            비교 음료 변경
-          </button>
+          {!onRequestDrinkSearch && <button
+            onClick={() => setChoosingDrink(sort === "distance" ? "sugar" : sort)}
+          >비교 음료 변경</button>}
           <div className="cafe-nearby-secondary-controls">
             <label>
               온도
@@ -786,8 +793,8 @@ export default function CafeNearby({
             basis={filters.basis ?? "serving"}
             showMax={showMax}
             onShowMax={setShowMax}
-            scope="주변 브랜드당 선택 레시피 · 전체 페이지"
-            total={comparisonRows.length}
+            scope={result?.comparisonScope === "ALL_ELIGIBLE_NEARBY_RECIPES" ? `반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`} 내 조건 일치 매장 브랜드의 전체 레시피 · 매장 중복 제외 · 판매 여부 미확인` : "현재 불러온 주변 매장 브랜드의 확인 가능한 레시피 · 일부 후보 · 판매 여부 미확인"}
+            total={new Set(comparisonRows.map(row => row.drinkKey)).size}
           />
         </details>
       )}
@@ -871,13 +878,13 @@ export default function CafeNearby({
               <button
                 key={name.drinkName}
                 onClick={() => {
-                  setChosenName(name.drinkName);
+                  setChosenName(name.brandSlug ? "" : name.drinkName);
                   setSort(choosingDrink);
                   onFiltersChange?.({
-                    q: name.drinkName,
+                    q: name.brandSlug ? undefined : name.drinkName,
                     drinkName: undefined,
                     sizeLabel: undefined,
-                    brand: [],
+                    brand: name.brandSlug ? [name.brandSlug] : [],
                     sort: choosingDrink as CafeFilters["sort"],
                     nearbySort: undefined,
                     priorities: [`${choosingDrink}:asc`],

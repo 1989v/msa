@@ -55,3 +55,10 @@ it('loads remaining brand pages only for grouped contracts and retains older par
   await loadCafeCatalogue({page:0,size:200,grouped:true},legacy);
   expect(legacy).toHaveBeenCalledTimes(1);
 });
+
+it('computes exact compact-recipe extrema beyond full-card payload caps', () => {
+  const rows = Array.from({ length: 2006 }, (_, index) => drink(`recipe-${index}`, { sugarG: index === 2005 ? 0 : 10 }));
+  const result = cafeComparison(rows, 'serving');
+  expect(result.metrics.sugar.known).toBe(2006);
+  expect(result.metrics.sugar.minima.map(row => row.drinkKey)).toEqual(['recipe-2005']);
+});

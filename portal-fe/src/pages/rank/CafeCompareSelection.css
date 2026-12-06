@@ -1,0 +1,40 @@
+.cafe-page .cafe-compare-toggle { min-height: 44px; padding: 8px 16px; margin: 0 16px 8px; border: 1px solid var(--cafe-line); border-radius: 8px; background: var(--cafe-surface); color: var(--cafe-text); font-size: 14px; }
+.cafe-page .cafe-compare-toggle[aria-pressed='true'] { background: var(--cafe-active); color: var(--cafe-active-text); border-color: currentColor; }
+.cafe-page .cafe-compare-toggle:disabled { opacity: .6; }
+.cafe-page .cafe-compare-tray { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px auto; padding: 12px; max-width: 480px; background: var(--cafe-surface); color: var(--cafe-text); border: 1px solid var(--cafe-line); border-radius: 12px; }
+.cafe-page .cafe-compare-tray > button { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--cafe-line); }
+.cafe-page .cafe-compare-tray > button:first-of-type:not(:disabled) { background: var(--cafe-cta); color: var(--cafe-on-cta); }
+.cafe-page .cafe-compare-tray > span { flex: 1 1 100%; font-size: 14px; }
+.cafe-page .cafe-pick-basis { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cafe-page .cafe-pick-basis select { min-height: 44px; padding: 8px; background: var(--cafe-surface); color: var(--cafe-text); border: 1px solid var(--cafe-line); border-radius: 8px; }
+.cafe-page .cafe-pick-list { display: grid; gap: 16px; }
+.cafe-page .cafe-pick-row { min-width: 0; border-bottom: 1px solid var(--cafe-line); padding: 16px 0; overflow-wrap: anywhere; }
+.cafe-page .cafe-pick-row h3 { font-size: 16px; }
+.cafe-page .cafe-pick-row > p { color: var(--cafe-muted); font-size: 14px; }
+.cafe-page .cafe-pick-row dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; font-variant-numeric: tabular-nums; }
+.cafe-page .cafe-pick-row dt { color: var(--cafe-muted); font-size: 14px; }
+.cafe-page .cafe-pick-row dd { margin: 0; }
+.cafe-page .cafe-pick-row small { display: block; color: var(--cafe-muted); font-size: 12px; }
+.cafe-page .cafe-pick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cafe-page .cafe-pick-actions button, .cafe-page .cafe-pick-actions a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px; margin: 0; }
+.cafe-page .cafe-brand-browse { margin: 12px 0; }
+.cafe-page .cafe-brand-browse summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+.cafe-page .cafe-comparison-scope { overflow-wrap: anywhere; margin: 8px 0 12px; }
+.cafe-page .cafe-compare-toggle:focus-visible, .cafe-page .cafe-compare-tray button:focus-visible, .cafe-page .cafe-pick-actions a:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
+@media (min-width: 768px) { .cafe-page .cafe-compare-tray { bottom: 16px; } }
+.cafe-page .cafe-home-intro h1, .cafe-page .cafe-home-intro h2 { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; font-size: clamp(24px, 3vw, 40px); line-height: 1.35; }
+.cafe-page .cafe-search-help { margin: 8px 4px 0; color: var(--cafe-muted); font-size: 12px; line-height: 1.5; }
+/* The hint is below the full-width search, never a flex sibling competing for width. */
+.cafe-page .cafe-search-scope { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.cafe-page .cafe-search-scope .cafe-search { width: 100%; flex: none; box-sizing: border-box; }
+.cafe-page .cafe-search--inline-scope .cafe-nearby-toggle { flex: 0 0 auto; min-width: 88px; min-height: 44px; margin: 0 8px 0 0; padding: 0 8px 0 0; font-size: 12px; }
+.cafe-page .cafe-search--inline-scope input { flex: 1 1 0%; min-width: 0; width: 0; }
+.cafe-page .cafe-search--inline-scope > svg { flex: 0 0 18px; width: 18px; margin-right: 4px; }
+@media (min-width: 1024px) {
+  .cafe-page .cafe-brand-browse { grid-column: 1 / -1; grid-row: 7; }
+  .cafe-page .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-search-scope { grid-column: 1 / -1; grid-row: 2; }
+  .cafe-page .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-match-controls { grid-column: 2; grid-row: 3; }
+  .cafe-page .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) > .cafe-current-results { grid-row: 4 / 9; }
+}
+.cafe-page .cafe-home-intro h1, .cafe-page .cafe-home-intro h2, .cafe-page .cafe-home-intro p { max-width: none; word-break: keep-all; overflow-wrap: normal; text-wrap: balance; }
+.cafe-page .cafe-summary-metric > .cafe-summary-comparison-status, .cafe-page .cafe-summary-metric > .cafe-summary-known, .cafe-page .cafe-compact-name .cafe-match-reason { display: block; white-space: normal; word-break: keep-all; font-size: 12px; line-height: 1.5; }

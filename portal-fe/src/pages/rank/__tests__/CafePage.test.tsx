@@ -177,9 +177,9 @@ afterEach(() => {
 describe("reference screens", () => {
   it("uses a search-only home, real utility actions and nutrient shortcuts", () => {
     setup();
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "내 주변" })).toHaveAttribute("aria-checked", "false");
     expect(
-      screen.getByRole("heading", { name: "카페 음료, 한눈에 비교하세요" }),
+      screen.getByRole("heading", { name: "오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요." }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "영양정보 업데이트" }),
@@ -249,7 +249,7 @@ describe("reference screens", () => {
     expect(
       within(tabs).getByRole("button", { name: "정확히 일치 1" }),
     ).toBeInTheDocument();
-    fireEvent.click(within(tabs).getByRole("button", { name: "유사 메뉴 1" }));
+    fireEvent.click(within(tabs).getByRole("button", { name: "별칭·유사 메뉴 1" }));
     await waitFor(() =>
       expect(
         screen.getByRole("link", { name: /브랜드 돌체라떼/ }),
@@ -325,7 +325,7 @@ describe("reference screens", () => {
     await act(async () => router.navigate("/cafe"));
     expect(
       await screen.findByRole("heading", {
-        name: "카페 음료, 한눈에 비교하세요",
+        name: "오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.",
       }),
     ).toBeInTheDocument();
     expect(
@@ -664,7 +664,7 @@ it('offers a desktop home heading and official updates from the masthead', async
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   try {
     setup();
-    expect(screen.getByRole('heading', { level: 1, name: '카페 음료, 한눈에 비교하세요' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: '오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.' })).toBeVisible();
     const masthead = screen.getByRole('navigation', { name: '사이트 내비게이션' });
     fireEvent.click(within(masthead).getByRole('button', { name: '영양정보 업데이트', hidden: true }));
     expect(await screen.findByRole('dialog', { name: '공식 영양정보 · 업데이트' })).toBeVisible();

@@ -1,0 +1,79 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import type { CafeDrink } from '../../../api/rankingApi';
+import * as api from '../../../api/rankingApi';
+import CafeQuickCompare from '../CafeQuickCompare';
+vi.mock('../../../api/rankingApi', () => ({ fetchCafeDrinks: vi.fn(), fetchCafeBrands: vi.fn(), fetchCafeDrinkNames: vi.fn(), fetchCafeShortcuts: vi.fn(), recordCafeShortcut: vi.fn() }));
+vi.mock('../useCafeDesktop', () => ({ useCafeDesktop: () => false }));
+vi.mock('../CafeNearby', () => ({ default: () => <p>Nearby</p> }));
+const recipe = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: 'a', brandName: 'A브랜드', menuName: '라떼', sugarG: 10, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: 'R', checkedAt: '2026-12-01', matchType: 'EXACT', ...patch } as CafeDrink);
+const ice = recipe('ice'), hot = recipe('hot', { temperature: 'HOT', sugarG: 0 }), other = recipe('other', { brandSlug: 'b', brandName: 'B브랜드', sugarG: 2 });
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'a', brandName: 'A브랜드', count: 2, sourceUrls: [], checkedAt: '2026-12-01' }]);
+  vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([]);
+  vi.mocked(api.fetchCafeShortcuts).mockResolvedValue({ entries: [], source: 'FALLBACK' } as never);
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [ice, other], totalElements: 2, page: 0, size: 200, brandGroups: [{ brandSlug: 'a', brandName: 'A브랜드', menus: [{ brandSlug: 'a', brandName: 'A브랜드', representative: ice, variants: [ice, hot] }] }, { brandSlug: 'b', brandName: 'B브랜드', menus: [{ brandSlug: 'b', brandName: 'B브랜드', representative: other, variants: [other] }] }] });
+});
+function setup(path: string) { render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={[path]}><CafeQuickCompare nearbyEnabled={false} /></MemoryRouter></QueryClientProvider>); }
+it('paginates all variants with global extrema and direct HOT/ICE recipe discovery', async () => {
+  setup('/cafe?q=라떼&sort=sugar&size=1');
+  const table = await screen.findByRole('table');
+  expect(within(table).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/hot?basis=serving');
+  expect(within(table).getByLabelText('당류 최저')).toBeInTheDocument();
+  expect(screen.getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+  expect(screen.getByText(/ICE 2개 · HOT 1개/)).toBeInTheDocument();
+  fireEvent.click(within(screen.getByRole('navigation', { name: '빠른 비교 페이지' })).getByRole('button', { name: '다음' }));
+  await waitFor(() => expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/other?basis=serving'));
+  expect(within(screen.getByRole('table')).queryByLabelText('당류 최저')).toBeNull();
+  expect(screen.getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+});
+it('browses brands directly without leaving a brand name as a drink filter', async () => {
+  setup('/cafe');
+  fireEvent.click(screen.getByText('브랜드로 둘러보기'));
+  fireEvent.click(await screen.findByRole('button', { name: 'A브랜드' }));
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ brand: ['a'], q: undefined, drinkName: undefined })));
+});
+it('brand autocomplete selects the canonical brand and clears stale drink identity', async () => {
+  vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{ drinkName: '카페브랜드', brandSlug: 'cafe-brand', rowCount: 2, brandCount: 1 }]);
+  setup('/cafe?view=compare');
+  const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  fireEvent.focus(input); fireEvent.change(input, { target: { value: '카페브랜드' } });
+  const suggestion = await screen.findByRole('button', { name: '카페브랜드' });
+  fireEvent.click(suggestion);
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ brand: ['cafe-brand'], q: undefined, drinkName: undefined })));
+});
+it('offers explicit quick decaf, sugar and verified milk conditions without inventing availability', async () => {
+  setup('/cafe');
+  expect(within(screen.getByRole('navigation', { name: '빠른 음료 조건' })).getByRole('button', { name: '디카페인' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '당류 10g 이하' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '공식 대체 우유 옵션 확인' }));
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true })));
+  expect(await screen.findByText('조건에 맞는 음료가 없습니다.')).toBeInTheDocument();
+  expect(screen.queryByRole('table')).toBeNull();
+});
+it('shows the approved copy with a concise mobile field and explicit brand help', () => {
+  setup('/cafe');
+  expect(screen.getByRole('heading', { name: '오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.' })).toBeInTheDocument();
+  expect(screen.getByText('카페별 음료의 칼로리·당류·카페인을 한눈에 비교해 보세요.')).toBeInTheDocument();
+  expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', '음료·브랜드 검색');
+  expect(screen.getByRole('searchbox')).toHaveAccessibleDescription(/어떤 음료를 찾으세요\?.*브랜드명으로도 검색/);
+});
+it('keeps the same search field and accessible scope switch usable in nearby and national modes', async () => {
+  setup('/cafe');
+  const search = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  const scope = screen.getByRole('switch', { name: '내 주변' });
+  expect(scope).toHaveAttribute('aria-checked', 'false');
+  expect(scope.closest('form')).toBe(search.closest('form'));
+  fireEvent.click(scope);
+  expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'true');
+  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toBe(search);
+  fireEvent.change(search, { target: { value: '카페라떼' } });
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ q: '카페라떼' })));
+  expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'true');
+  fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
+  expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'false');
+  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toHaveValue('카페라떼');
+});

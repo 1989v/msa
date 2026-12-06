@@ -1,0 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+it('keeps comparison controls bounded, wrapping, touch accessible and token based', () => {
+  const css = readFileSync('src/pages/rank/CafeCompareSelection.css', 'utf8');
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  expect(css).toContain('min-height: 44px');
+  expect(css).toContain('flex-wrap: wrap');
+  expect(css).toContain('minmax(0, 1fr)');
+  expect(css).toContain('env(safe-area-inset-bottom)');
+  expect(css).toContain('max-width: 480px');
+  expect(css).toContain(':focus-visible');
+  expect(css).toContain('.cafe-summary-metric > .cafe-summary-comparison-status');
+  expect(css).toContain('.cafe-summary-metric > .cafe-summary-known');
+  expect(css).toContain('.cafe-compact-name .cafe-match-reason');
+  expect(css).toContain('word-break: keep-all');
+  expect(css).toContain('.cafe-search-scope { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }');
+  expect(css).toContain('.cafe-search-scope .cafe-search { width: 100%; flex: none; box-sizing: border-box; }');
+  expect(css).toContain('input { flex: 1 1 0%; min-width: 0; width: 0; }');
+  expect(css).toContain('.cafe-brand-browse { grid-column: 1 / -1; grid-row: 7; }');
+});

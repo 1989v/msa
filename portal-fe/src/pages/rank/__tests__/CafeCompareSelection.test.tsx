@@ -1,0 +1,37 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import type { CafeDrink } from '../../../api/rankingApi';
+import { CafeCompareToggle, CafeComparisonTray } from '../CafeCompareSelection';
+import { clearCafeComparisonSelection } from '../cafeCompareSelectionStore';
+vi.mock('../cafeFavorites', () => ({ useCafeFavorites: () => ({ saved: [], toggle: vi.fn() }) }));
+const drink = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: key, brandName: key, menuName: `음료${key}`, sugarG: 0, caffeineMg: null, kcal: 20, caffeineStatus: 'UNDISCLOSED', temperature: 'ICE', sizeLabel: 'R', cupVolumeMl: 100, volumeMl: 100, volumeSource: 'ROW', priceKrw: null, ...patch } as CafeDrink);
+beforeEach(() => act(() => clearCafeComparisonSelection()));
+it('keeps up to four recipe selections across unmounts and permits removal at the limit', () => {
+  const items = Array.from({ length: 5 }, (_, index) => drink(String(index)));
+  const { rerender } = render(<MemoryRouter>{items.map(item => <CafeCompareToggle key={item.drinkKey} drink={item} />)}<CafeComparisonTray /></MemoryRouter>);
+  for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: `${i} 음료${i} ICE R 비교 선택` }));
+  expect(screen.getByRole('button', { name: '4 음료4 ICE R 비교 선택' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '0 음료0 ICE R 비교 해제' })).toBeEnabled();
+  rerender(<MemoryRouter><CafeComparisonTray /></MemoryRouter>);
+  expect(screen.getByRole('status')).toHaveTextContent('비교 4/4개');
+  fireEvent.click(screen.getByRole('button', { name: '선택 비우기' }));
+  expect(screen.queryByLabelText('음료 비교함')).toBeNull();
+});
+it('compares actual selected recipes with missing values, selected-only ranks, basis and prices', () => {
+  render(<MemoryRouter><CafeCompareToggle drink={drink('a', { priceKrw: 3000, sugarG: 0 })} basis="100ml" /><CafeCompareToggle drink={drink('b', { sugarG: 10, cupVolumeMl: null })} /><CafeComparisonTray /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'a 음료a ICE R 비교 선택' }));
+  expect(screen.getByRole('button', { name: '선택 음료 비교' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'b 음료b ICE R 비교 선택' }));
+  const open = screen.getByRole('button', { name: '선택 음료 비교' });
+  open.focus(); fireEvent.click(open);
+  const sheet = screen.getByRole('dialog', { name: '선택 음료 비교' });
+  expect(within(sheet).getByRole('combobox', { name: '선택 음료 비교 기준' })).toHaveValue('100ml');
+  expect(within(sheet).getByText('3,000원')).toBeInTheDocument();
+  expect(within(sheet).getAllByText('순위 없음').length).toBeGreaterThan(0);
+  expect(within(sheet).getAllByText('산출 불가').length).toBeGreaterThan(0);
+  fireEvent.change(within(sheet).getByRole('combobox'), { target: { value: 'serving' } });
+  expect(within(sheet).getAllByText('선택 2개 중 1위 · 낮은 순').length).toBeGreaterThan(0);
+  fireEvent.keyDown(sheet, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull(); expect(open).toHaveFocus();
+});
