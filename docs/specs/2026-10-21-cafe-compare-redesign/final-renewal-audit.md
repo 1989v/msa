@@ -20,3 +20,17 @@
 4. 선택 비교·찜·항동 지도 흐름과 실제 검색 URL을 모바일·PC에서 확인한다. 사용자 데이터 저장이나 새 인프라가 필요한 섭취 기록, 맞춤 추천, 신메뉴 알림은 향후 단계다.
 
 카탈로그와 검색은 [운영 브랜드 API](https://rank.1989v.com/api/v1/ranking/cafe/brands)와 [그룹 검색 API](https://rank.1989v.com/api/v1/ranking/cafe/drinks?q=%ED%8F%B4%EB%B0%94%EC%85%8B&grouped=true)에서 확인했다. 자료의 적용 범위는 [폴바셋 카페라떼](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170080), [폴바셋 락토프리 카페 라떼](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179976), [2025 한국인 영양소 섭취기준](https://www.kns.or.kr/fileroom/fileroom_view.asp?BoardID=Kdr&idx=167), [식약처 카페인 안내](https://www.mfds.go.kr/webzine/202406/202406.pdf#page=10)를 따른다.
+
+## 대체 우유를 선택할 수 있는 메뉴
+
+2026-12-06 기준 메뉴별 공식 자료와 운영 필터를 대조했다. 같은 제품도 온도와 사이즈에 따라 레시피를 따로 센다. [운영 필터](https://rank.1989v.com/api/v1/ranking/cafe/drinks?verifiedAlternativeMilk=true&size=1)
+
+| 공식 자료에서 확인한 내용 | 제품 / 레시피 | 검색과 표시 |
+|---|---:|---|
+| 폴바셋이 락토프리·오트 변경을 명시 | 27 / 53 | 해당 종류의 변경 가능 목록에 포함. [카페라떼](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170080) |
+| 폴바셋이 우유 변경 미적용을 명시 | 11 / 20 | 변경 불가로 표시. [스페니쉬 카페 라떼](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179699) |
+| 기본 레시피가 락토프리 또는 오트 | 8 / 16 | 기본 우유 종류를 표시. 별도의 변경 근거가 있어야 변경 가능 목록에 포함. [락토프리 카페 라떼](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB179976) |
+
+두유·아몬드도 검색 조건으로 다룰 수 있다. 다만 매머드커피의 공지는 브랜드가 제공하는 옵션을 소개하고, 커피빈의 매장 안내는 해당 지점의 두유 제공을 표시한다. 어느 쪽도 특정 음료의 온도·사이즈에서 변경 가능한지 알려 주지 않는다. 이런 경우에는 메뉴별 적용 여부를 미확인으로 둔다. [매머드커피 공식 안내](https://mmthcoffee.com/sub/event/view.html?gallerySeq=147) · [커피빈 테헤란로비젼타워점](https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140)
+
+저지방만 선택할 수 있는 메뉴는 대체 우유 필터에서 제외한다. 변경 가능 표시는 우유 재료에 대한 정보다. 소스와 토핑을 포함한 완성 음료의 유당 함량, 변경 후 영양 수치와 지점 재고는 각각의 근거가 필요하다. [폴바셋 영양 표시 기준](https://www.baristapaulbassett.co.kr/menu/View.pb?dpid=PB170080)
