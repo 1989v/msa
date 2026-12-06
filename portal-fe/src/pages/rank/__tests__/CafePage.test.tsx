@@ -202,10 +202,10 @@ describe("reference screens", () => {
     fireEvent.change(input, { target: { value: "연유라떼" } });
     fireEvent.submit(input.closest("form")!);
     await screen.findByRole("heading", { name: "연유라떼 비교" });
-    expect(
-      screen.queryByRole("searchbox", { name: "메뉴 검색" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "메뉴 검색" })).toBe(input);
+    expect(input).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "검색어 수정" }));
+    expect(input).toHaveFocus();
     expect(screen.getByRole("searchbox", { name: "메뉴 검색" })).toHaveValue(
       "연유라떼",
     );
@@ -798,4 +798,49 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: '' } });
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).has('milkOption')).toBe(false));
   expect(new URLSearchParams(router.state.location.search).has('verifiedAlternativeMilk')).toBe(false);
+});
+
+it('keeps one search and nearby switch visible on mobile deep-link results and uses the heading to focus it', async () => {
+  setup('/cafe?q=카페라떼');
+  const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  expect(input).toBeVisible();
+  const toggle = screen.getByRole('switch', { name: '내 주변' });
+  expect(toggle).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '검색어 수정' }));
+  expect(input).toHaveFocus();
+  fireEvent.click(toggle);
+  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toBe(input);
+  expect(screen.getAllByRole('switch', { name: '내 주변' })).toHaveLength(1);
+  expect(toggle).toHaveAttribute('aria-checked', 'true');
+});
+
+it('composes rapid scope and milk changes in both directions without restoring a stale view', async () => {
+  const router = setup('/cafe?view=nearby&q=라떼&milkOption=soy');
+  act(() => {
+    fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
+    fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: '' } });
+  });
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('view')).toBe('compare'));
+  expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'false');
+  expect(new URLSearchParams(router.state.location.search).has('milkOption')).toBe(false);
+  act(() => {
+    fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
+    fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: 'oat' } });
+  });
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('view')).toBe('nearby'));
+  expect(new URLSearchParams(router.state.location.search).get('milkOption')).toBe('oat');
+  expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'true');
+});
+
+it('retains nearby scope and both serving controls when temperature and basis change rapidly', async () => {
+  const router = setup('/cafe?view=nearby&q=라떼');
+  expect(screen.queryByRole('group', { name: '검색 일치 범위' })).not.toBeInTheDocument();
+  act(() => {
+    fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'HOT' } });
+    fireEvent.change(screen.getByRole('combobox', { name: '영양정보 기준' }), { target: { value: '100ml' } });
+  });
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenCalledWith(expect.objectContaining({ temperature: 'HOT', basis: '100ml' })));
+  expect(new URLSearchParams(router.state.location.search).get('view')).toBe('nearby');
+  expect(screen.getByRole('combobox', { name: '온도' })).toHaveValue('HOT');
+  expect(screen.getByRole('combobox', { name: '영양정보 기준' })).toHaveValue('100ml');
 });

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useSearchParams, type NavigateOptions } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchCafeDrinks,
@@ -58,32 +58,34 @@ export default function CafeQuickCompare({
 }) {
   const desktop = useCafeDesktop();
   const HomeHeading = desktop ? "h1" : "h2";
-  const [params, setParams] = useSearchParams();
+  const [params, setRouteParams] = useSearchParams();
+  const latestParams = useRef(params);
+  useLayoutEffect(() => { latestParams.current = params; }, [params]);
+  // Router search-param updaters close over the rendered URL. Record each intended
+  // URL synchronously so rapid independent controls compose before that render commits.
+  const setParams = useCallback((next: URLSearchParams, options?: NavigateOptions) => {
+    latestParams.current = next;
+    setRouteParams(next, options);
+  }, [setRouteParams]);
   const [comparisonFiltersOpen, setComparisonFiltersOpen] = useState(false);
   const location = useLocation();
   const identity = location.pathname + location.search;
   const filters = useMemo(() => readCafeFilters(params), [params]);
-  const [scope, setScope] = useState(() =>
-    ["home", "compare"].includes(params.get("view") ?? "")
-      ? false
-      : params.get("view") === "nearby",
-  );
-  useEffect(() => {
-    setScope(params.get("view") === "nearby");
-  }, [params]);
+  const scope = params.get("view") === "nearby";
   const [requestedLocation, setRequestedLocation] = useState(
     params.get("view") === "nearby",
   );
   const searchInput = useRef<HTMLInputElement>(null);
-  const [editingSearch, setEditingSearch] = useState(
-    params.get("view") === "compare" && !params.get("q"),
-  );
   const savedSearches = useCafeSavedSearches();
   const savedHref = `/cafe?${writeCafeFilters(filters)}`;
   const searchIsSaved = savedSearches.saved.some(
     (item) => item.href === savedHref,
   );
   const [text, setText] = useState(filters.q ?? "");
+  const [previousQuery, setPreviousQuery] = useState(filters.q);
+  // Restore URL/back-navigation text before committing a render, while keeping
+  // an in-progress draft when the URL query itself has not changed.
+  if (previousQuery !== filters.q) { setPreviousQuery(filters.q); setText(filters.q ?? ""); }
   const [nameQuery, setNameQuery] = useState(filters.q ?? "");
   const composing = useRef(false);
   const typingHistory = useRef({ editing: false, pushed: false });
@@ -110,55 +112,44 @@ export default function CafeQuickCompare({
     [choiceState, context],
   );
   const filterParams = (next: CafeFilters) => {
+    const current = latestParams.current;
     const value = writeCafeFilters(next);
-    if (params.get("recipe") && next.q === filters.q)
-      value.set("recipe", params.get("recipe")!);
-    if (params.get("view"))
-      value.set(
-        "view",
-        params.get("view") === "home" ? "compare" : params.get("view")!,
-      );
+    if (current.get("recipe") && next.q === readCafeFilters(current).q)
+      value.set("recipe", current.get("recipe")!);
+    if (current.get("view")) value.set("view", current.get("view") === "home" ? "compare" : current.get("view")!);
     return value;
   };
   const update = (patch: Partial<CafeFilters>, replace = false) =>
-    setParams(filterParams({ ...filters, ...patch, page: 0 }), { replace });
-  const latest = useRef({ filters, setParams, view: params.get("view") });
-  useEffect(() => {
-    latest.current = { filters, setParams, view: params.get("view") };
-  }, [filters, setParams, params]);
-  // URL changes from chips/back navigation restore the input. Ordinary typing stays uninterrupted.
-  useEffect(() => {
-    setText(filters.q ?? "");
-  }, [filters.q]);
+    setParams(filterParams({ ...readCafeFilters(latestParams.current), ...patch, page: 0 }), { replace });
+  const latest = useRef({ setParams });
+  useLayoutEffect(() => { latest.current = { setParams }; }, [setParams]);
   useEffect(() => {
     if (ime) return;
     const timer = setTimeout(() => {
       const q = text.trim();
       setNameQuery(q);
-      if (q !== (latest.current.filters.q ?? "")) {
+      const current = latestParams.current;
+      const currentFilters = readCafeFilters(current);
+      if (q !== (currentFilters.q ?? "")) {
         const next = writeCafeFilters({
-          ...latest.current.filters,
+          ...currentFilters,
           q: q || undefined,
           drinkName: undefined,
           page: 0,
         });
-        if (latest.current.view)
-          next.set(
-            "view",
-            latest.current.view === "home" ? "compare" : latest.current.view,
-          );
+        if (current.get("view")) next.set("view", current.get("view") === "home" ? "compare" : current.get("view")!);
         latest.current.setParams(next, {
           replace: typingHistory.current.pushed,
         });
       }
-      if (q !== (latest.current.filters.q ?? ""))
+      if (q !== (currentFilters.q ?? ""))
         typingHistory.current.pushed = true;
     }, 250);
     return () => clearTimeout(timer);
   }, [text, ime]);
   const brands = useQuery({ queryKey: ["cafe", "brands"], queryFn: fetchCafeBrands, staleTime: 300000 });
   const brandSuggestions = searchFocused && !ime && text.trim() ? (brands.data ?? []).filter(brand => brand.brandName.toLowerCase().includes(text.trim().toLowerCase()) || brand.brandSlug.includes(text.trim().toLowerCase())).slice(0, 4) : [];
-  const chooseBrand = (slug: string) => { setSearchFocused(false); setEditingSearch(false); setText(""); setNameQuery(""); update({ q: undefined, drinkName: undefined, brand: [slug] }); };
+  const chooseBrand = (slug: string) => { setSearchFocused(false); setText(""); setNameQuery(""); update({ q: undefined, drinkName: undefined, brand: [slug] }); };
   const shortcuts = useQuery({
     queryKey: ["cafe", "shortcuts"],
     queryFn: fetchCafeShortcuts,
@@ -171,6 +162,7 @@ export default function CafeQuickCompare({
     query: string;
     action: "SEARCH" | "SHORTCUT";
   } | null>(null);
+  const countedCommit = useRef<typeof commit>(null);
   const names = useQuery({
     queryKey: ["cafe", "names", nameQuery],
     queryFn: () => fetchCafeDrinkNames(nameQuery),
@@ -319,7 +311,9 @@ export default function CafeQuickCompare({
     similar: matchRows.filter(row => row.matchType === "SIMILAR").length,
   };
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
-  const nearbyFilters = useMemo(() => ({ ...filters, page: 0 }), [filters]);
+  // Recipe pagination is URL-backed; it must not change the nearby branch request.
+  const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
+  const nearbyFilters = useMemo(() => JSON.parse(nearbyFilterKey) as CafeFilters, [nearbyFilterKey]);
   useEffect(() => {
     if (!catalogue.isSuccess || scope) return;
     const saved = cafeResultPositions.get(identity);
@@ -332,15 +326,15 @@ export default function CafeQuickCompare({
   }, [catalogue.isSuccess, scope, identity]);
   useEffect(() => {
     if (
-      !commit ||
+      !commit || commit === countedCommit.current ||
       commit.query !== filters.q ||
       !catalogue.isSuccess ||
       !catalogue.data.content.length
     )
       return;
+    countedCommit.current = commit;
     const term = resolveCafeShortcut(commit.query, shortcutEntries);
     if (term) countCommittedCafeShortcut(term, commit.action);
-    setCommit(null);
   }, [commit, filters.q, catalogue.isSuccess, catalogue.data, shortcutEntries]);
   const clear = () => {
     scrollSelection.current = null;
@@ -367,7 +361,6 @@ export default function CafeQuickCompare({
   }, [commit, filters, catalogue.isSuccess, catalogue.isError]);
   const choose = (q: string, action: "SEARCH" | "SHORTCUT" = "SHORTCUT") => {
     setSearchFocused(false);
-    setEditingSearch(false);
     scrollSelection.current = q;
     setCommit({ query: q, action });
     setText(q);
@@ -375,16 +368,15 @@ export default function CafeQuickCompare({
     update({ q, drinkName: undefined });
   };
   const chooseScope = (checked: boolean) => {
-    setEditingSearch(true);
-    setScope(checked);
+    const currentFilters = readCafeFilters(latestParams.current);
     saveNearbyOptIn(checked);
     if (!checked) {
-      const next = filters.priorities?.filter(
+      const next = currentFilters.priorities?.filter(
         (value) => !value.startsWith("distance:"),
       );
       const [metric, direction] = next?.[0]?.split(":") ?? [];
       const query = writeCafeFilters({
-        ...filters,
+        ...currentFilters,
         page: 0,
         nearbySort: undefined,
         priorities: next,
@@ -398,7 +390,7 @@ export default function CafeQuickCompare({
       query.set("view", "compare");
       setParams(query);
     } else {
-      const query = writeCafeFilters({ ...filters, page: 0 });
+      const query = writeCafeFilters({ ...currentFilters, page: 0 });
       query.set("view", "nearby");
       setParams(query);
       setRequestedLocation(true);
@@ -619,7 +611,6 @@ export default function CafeQuickCompare({
             <button
               aria-label="검색 홈으로"
               onClick={() => {
-                setScope(false);
                 saveNearbyOptIn(false);
                 clear();
               }}
@@ -630,8 +621,7 @@ export default function CafeQuickCompare({
               <button
                 aria-label="검색어 수정"
                 onClick={() => {
-                  setEditingSearch((value) => desktop || !value);
-                  if (desktop) searchInput.current?.focus();
+                  searchInput.current?.focus();
                 }}
               >
                 {filters.q ?? "조건별 음료"} 비교
@@ -659,7 +649,7 @@ export default function CafeQuickCompare({
             </p>
           </section>
         ))}
-      {(!hasCriteria || editingSearch || desktop || scope) && (
+      {(
         <div className="cafe-search-scope">
           <form
             role="search"
@@ -682,7 +672,6 @@ export default function CafeQuickCompare({
               placeholder={desktop ? "어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼" : "음료·브랜드 검색"}
               aria-describedby="cafe-search-help"
               onFocus={() => {
-                setEditingSearch(true);
                 setSearchFocused(true);
                 typingHistory.current = { editing: true, pushed: false };
               }}
@@ -767,7 +756,6 @@ export default function CafeQuickCompare({
                 key={name.drinkName}
                 onClick={() => {
                   if (name.brandSlug) { chooseBrand(name.brandSlug); return; }
-                  setEditingSearch(false);
                   setSearchFocused(false);
                   setCommit({ query: text.trim(), action: "SEARCH" });
                   update({ q: text.trim(), drinkName: name.drinkName });
@@ -848,7 +836,7 @@ export default function CafeQuickCompare({
           </div>
         </>
       )}
-      {!scope && hasCriteria && comparisonControls}
+      {hasCriteria && comparisonControls}
       <div className="cafe-condition-chips" aria-label="적용된 조건">
         {(
           [
@@ -903,7 +891,7 @@ export default function CafeQuickCompare({
                 embedded
                 onFiltersChange={update}
                 selectionError={catalogue.isError}
-                onRequestDrinkSearch={() => { setEditingSearch(true); requestAnimationFrame(() => searchInput.current?.focus()); }}
+                onRequestDrinkSearch={() => { requestAnimationFrame(() => searchInput.current?.focus()); }}
                 autoLocate={requestedLocation && nearbyEnabled}
                 onOpenDrink={remember}
                 onSelectionChange={(brandSlug, key) =>
@@ -914,12 +902,10 @@ export default function CafeQuickCompare({
                 }
                 filters={nearbyFilters}
                 initialSelection={selection}
-                quickRanking={
-                  filters.nearbySort === "distance" ||
-                  (!filters.sort && !filters.priorities?.length)
-                    ? "distance"
-                    : sort
-                }
+                catalogueRows={allRows}
+                sharedRecipePage={page}
+                onRecipePageChange={nextPage => setParams(filterParams({ ...filters, page: nextPage }))}
+                quickRanking={filters.nearbySort === "distance" || filters.priorities?.[0] === "distance:asc" ? "distance" : sort}
                 selectionReady={
                   nearbyEnabled && (!hasCriteria || catalogue.isSuccess)
                 }
@@ -944,7 +930,6 @@ export default function CafeQuickCompare({
               <p>{filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
               <button
                 onClick={() => {
-                  setEditingSearch(true);
                   requestAnimationFrame(() => searchInput.current?.focus());
                 }}
               >

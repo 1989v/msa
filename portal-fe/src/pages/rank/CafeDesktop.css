@@ -180,3 +180,36 @@
   .cafe-page .cafe-nearby-map-pair { top: calc(var(--gnb-height) + 1.5rem); }
   .cafe-compact-head { top: var(--gnb-height); }
 }
+
+@media (min-width: 1024px) {
+  /* Four-column nutrition tables need the full result width, not the branch sidebar. */
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-nearby-recipes { grid-column: 1 / -1; grid-row: 3; }
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-nearby-map-pair { grid-column: 1; grid-row: 4; }
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-nearby-branch-list { grid-column: 2; grid-row: 4; }
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-more-stores { grid-column: 2; }
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-nearby-evidence,
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-note { grid-column: 1 / -1; }
+  .cafe-page .cafe-nearby-inline--recipes.cafe-nearby-inline--list > .cafe-nearby-branch-list { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  /* Searched nearby mirrors the national filter rail; no-query store discovery
+     keeps its independent map composition. Recipes get the entire right region. */
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 2rem; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-search-scope { grid-column: 1 / -1; grid-row: 1; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-essential-controls { grid-column: 1; grid-row: 2; margin: 0; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-desktop-conditions { grid-column: 1; grid-row: 3; margin: 0; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-condition-chips { grid-column: 1; grid-row: 4; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-current-results { grid-column: 2; grid-row: 2 / 6; min-width: 0; }
+  .cafe-quick-compare--nearby:has(> .cafe-essential-controls) > .cafe-suggestions { grid-column: 1 / -1; grid-row: 2; }
+  .cafe-quick-compare--nearby:has(> .cafe-suggestions) > .cafe-essential-controls { grid-row: 3; }
+  .cafe-quick-compare--nearby:has(> .cafe-suggestions) > .cafe-desktop-conditions { grid-row: 4; }
+  .cafe-quick-compare--nearby:has(> .cafe-suggestions) > .cafe-condition-chips { grid-row: 5; }
+  .cafe-quick-compare--nearby:has(> .cafe-suggestions) > .cafe-current-results { grid-row: 3 / 7; }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) .cafe-nearby-inline--recipes { grid-template-columns: minmax(0, 1fr); }
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) .cafe-nearby-inline--recipes > .cafe-nearby-branch-list { grid-column: 1; grid-row: 5; }
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) .cafe-nearby-inline--recipes > .cafe-more-stores { grid-column: 1; }
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) .cafe-nearby-map-pair { position: static; }
+}

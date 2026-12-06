@@ -13,9 +13,11 @@ export default function CafeSortControls({
   filters,
   nearby,
   onChange,
+  defaultRelevance = false,
 }: {
   filters: CafeFilters;
   nearby: boolean;
+  defaultRelevance?: boolean;
   onChange: (patch: Partial<CafeFilters>) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -27,12 +29,11 @@ export default function CafeSortControls({
     ? priorities
     : metric
       ? [`${metric}:${filters.direction ?? "asc"}`]
-      : [];
-  const first = selected[0] ?? (nearby ? "distance:asc" : "relevance");
+      : nearby && filters.nearbySort === "distance" ? ["distance:asc"] : [];
+  const first = selected[0] ?? (nearby && !defaultRelevance ? "distance:asc" : "relevance");
   const options = [
-    ...(nearby
-      ? [{ value: "distance:asc", label: "가까운 순" }]
-      : [{ value: "relevance", label: "검색 관련도 순" }]),
+    { value: "relevance", label: "검색 관련도 순" },
+    ...(nearby ? [{ value: "distance:asc", label: "가까운 순" }] : []),
     ...nutrients,
   ];
   function apply(values: string[]) {
@@ -144,7 +145,7 @@ export default function CafeSortControls({
                     apply(next);
                   }}
                 >
-                  <option value="">{index === 0 ? nearby ? "가까운 순" : "검색 관련도 순" : "조건 없음"}</option>
+                  <option value="">{index === 0 ? nearby && !defaultRelevance ? "가까운 순" : "검색 관련도 순" : "조건 없음"}</option>
                   {options
                     .filter((option) => option.value !== "relevance")
                     .map((option) => (

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchCafeDrinkNames, searchCafeNearby } from "../../api/rankingApi";
 import type {
+  CafeDrink,
   CafeFilters,
   CafeLocation,
   CafeNearbyResult,
@@ -18,6 +19,9 @@ import {
   LocateFixed,
 } from "lucide-react";
 import CafeSheet from "./CafeSheet";
+import CafeCompactRows from "./CafeCompactRows";
+import CafeSortControls from "./CafeSortControls";
+import { cafeNearbyRecipes } from "./cafeNearbyRecipes";
 import CafeComparisonSummary from "./CafeComparisonSummary";
 import { cafeMilkEmptyMessage, cafeMilkAvailabilityLabel } from "./cafeMilkOptions";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
@@ -55,8 +59,14 @@ export default function CafeNearby({
   autoLocate = true,
   selectionError = false,
   onRequestDrinkSearch,
+  catalogueRows,
+  sharedRecipePage,
+  onRecipePageChange,
 }: {
   filters: CafeFilters;
+  catalogueRows?: CafeDrink[];
+  sharedRecipePage?: number;
+  onRecipePageChange?: (page: number) => void;
   drinkName?: string;
   close: () => void;
   initialSelection?: Record<string, string>;
@@ -76,6 +86,7 @@ export default function CafeNearby({
   const [focusStoreKey, setFocusStoreKey] = useState<string>();
   const [focusMapKey, setFocusMapKey] = useState<string>();
   const mapSection = useRef<HTMLDivElement>(null);
+  const branchList = useRef<HTMLOListElement>(null);
   const branchButtons = useRef(new Map<string, HTMLButtonElement>());
   const [chosenName, setChosenName] = useState("");
   const [drinkQuery, setDrinkQuery] = useState("");
@@ -447,6 +458,15 @@ export default function CafeNearby({
     ].indexOf(store.brandSlug);
     if (brandIndex >= 0) setPage(Math.floor(brandIndex / (result?.size ?? 20)));
   };
+  const sharedRecipes = embedded && catalogueRows !== undefined && hasDrinkCriteria;
+  const nearbyRecipes = cafeNearbyRecipes(catalogueRows ?? [], result, filters);
+  const recipeContext = JSON.stringify({ context, radiusKm, position, keys: nearbyRecipes.rows.map(row => row.drinkKey) });
+  const [recipePaging, setRecipePaging] = useState({ context: recipeContext, page: 0 });
+  const requestedRecipePage = sharedRecipePage ?? (recipePaging.context === recipeContext ? recipePaging.page : 0);
+  const recipeSize = filters.size ?? 20;
+  const recipePage = Math.min(requestedRecipePage, Math.max(0, Math.ceil(nearbyRecipes.rows.length / recipeSize) - 1));
+  const changeRecipePage = (next: number) => { if (onRecipePageChange) onRecipePageChange(next); else setRecipePaging({ context: recipeContext, page: next }); };
+  const recipeRows = nearbyRecipes.rows.slice(recipePage * recipeSize, (recipePage + 1) * recipeSize);
   useEffect(() => {
     if (!focusStoreKey || !currentResult) return;
     const button = branchButtons.current.get(focusStoreKey);
@@ -531,7 +551,7 @@ export default function CafeNearby({
     });
   };
   return (
-    <section className={`cafe-nearby-inline cafe-nearby-inline--${view}`} aria-label="주변 검색 결과">
+    <section className={`cafe-nearby-inline cafe-nearby-inline--${view}${sharedRecipes ? " cafe-nearby-inline--recipes" : ""}`} aria-label="주변 검색 결과">
       <header className="cafe-nearby-toolbar">
         <button
           className="cafe-icon-button"
@@ -553,13 +573,27 @@ export default function CafeNearby({
         </button>
       </header>
       <nav className="cafe-map-tabs" aria-label="주변 보기">
-        <button aria-pressed={view === "map"} onClick={() => setView("map")}>
+        <button aria-pressed={view === "map"} onClick={() => { setView("map"); requestAnimationFrame(() => { mapSection.current?.focus({ preventScroll: true }); mapSection.current?.scrollIntoView?.({ block: "start", behavior: "auto" }); }); }}>
           지도
         </button>
-        <button aria-pressed={view === "list"} onClick={() => setView("list")}>
+        <button aria-pressed={view === "list"} onClick={() => { setView("list"); requestAnimationFrame(() => { branchList.current?.focus({ preventScroll: true }); branchList.current?.scrollIntoView?.({ block: "start", behavior: "auto" }); }); }}>
           목록
         </button>
       </nav>
+      {sharedRecipes && result && nearbyRecipes.rows.length > 0 && <section className="cafe-nearby-recipes" aria-label="주변 음료 비교">
+        <CafeCompactRows rows={recipeRows} minimumRows={nearbyRecipes.rows} basis={filters.basis ?? "serving"} total={nearbyRecipes.rows.length} rankOffset={recipePage * recipeSize} onOpen={onOpenDrink}
+          scope={result.comparisonScope === "ALL_ELIGIBLE_NEARBY_RECIPES" ? `반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`} 내 조건 일치 매장 브랜드의 전체 레시피 · 매장 중복 제외 · 판매 여부 미확인` : "현재 불러온 주변 매장 브랜드의 확인 가능한 레시피 · 일부 후보 · 판매 여부 미확인"}
+          beforeCards={onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
+          renderDetails={({ drink }) => {
+            const branch = drink && nearbyRecipes.nearest.get(drink.brandSlug);
+            return branch && <div className="cafe-recipe-nearest"><span>{branch.displayName} · {branch.distanceM.toLocaleString("ko-KR")}m</span><button type="button" aria-label={`${branch.displayName} 지도에서 보기`} onClick={() => selectStore(branch, "map")}>지도에서 보기</button></div>;
+          }} />
+        <nav className="cafe-pagination" aria-label="주변 음료 페이지">
+          <button disabled={recipePage === 0} onClick={() => changeRecipePage(recipePage - 1)}>이전</button>
+          <span>{recipePage + 1} / {Math.max(1, Math.ceil(nearbyRecipes.rows.length / recipeSize))}</span>
+          <button disabled={(recipePage + 1) * recipeSize >= nearbyRecipes.rows.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
+        </nav>
+      </section>}
       <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
         <CafeNearbyMap
           showContext={false}
@@ -581,7 +615,7 @@ export default function CafeNearby({
           </button>
         </div>
       )}
-      <div
+      {!sharedRecipes && <div
         className="cafe-nearby-quick-sort"
         role="group"
         aria-label="주변 빠른 정렬"
@@ -595,8 +629,10 @@ export default function CafeNearby({
             {option.label}
           </button>
         ))}
-      </div>
+      </div>}
       <ol
+        ref={branchList}
+        tabIndex={-1}
         className="cafe-nearby-branch-list"
         id="cafe-nearby-branch-list"
         aria-label="주변 매장 목록"
@@ -648,7 +684,7 @@ export default function CafeNearby({
                 >
                   길찾기 ↗
                 </a>
-                {groups.find((group) => group.brandSlug === branch.brandSlug)
+                {!sharedRecipes && groups.find((group) => group.brandSlug === branch.brandSlug)
                   ?.selectedDrink && (
                   <Link
                     onClick={onOpenDrink}
@@ -660,7 +696,7 @@ export default function CafeNearby({
                     선택 음료 영양정보 ›
                   </Link>
                 )}
-                {hasDrinkCriteria &&
+                {hasDrinkCriteria && !sharedRecipes &&
                   (() => {
                     const group = groups.find(
                       (group) => group.brandSlug === branch.brandSlug,
@@ -761,7 +797,7 @@ export default function CafeNearby({
           )}
         </p>
       )}
-      {hasDrinkCriteria && (
+      {hasDrinkCriteria && !sharedRecipes && (
         <details className="cafe-nearby-comparison">
           <summary>
             {activeDrinkName ?? filters.q ?? "선택 음료"} · 영양 비교와 조건

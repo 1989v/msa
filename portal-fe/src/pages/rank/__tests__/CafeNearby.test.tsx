@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import CafeNearby from "../CafeNearby";
+import pageCss from "../CafePage.css?raw";
+import nearbyCss from "../CafeNearby.css?raw";
 import * as api from "../../../api/rankingApi";
 import * as places from "../cafeLocalities";
 import type {
@@ -452,4 +454,44 @@ it('moves card selection to the retained map and pin selection back to the match
     await waitFor(() => expect(card).toHaveFocus());
     expect(scroll.mock.contexts.at(-1)).toBe(card);
   } finally { HTMLElement.prototype.scrollIntoView = original; }
+});
+
+it.each([390, 1440])('shows shared recipe cards first with full-scope minima, distinct pagination and visible nearest-map actions at width %i', async width => {
+  vi.stubGlobal('innerWidth', width);
+  const style = document.createElement('style'); style.textContent = pageCss + nearbyCss; document.head.append(style);
+  const recipe = (drinkKey: string, sugarG: number) => ({ drinkKey, brandSlug: 'a', brandName: 'A', menuName: drinkKey, sugarG, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: 'R', volumeMl: 300, cupVolumeMl: 300, volumeSource: 'ROW', checkedAt: '2026-12-06', milkOptions: { status: 'verified', options: ['oat'], sourceUrl: 'https://example.com/menu', checkedAt: '2026-12-06' } } as import('../../../api/rankingApi').CafeDrink);
+  const recipes = [recipe('first', 10), recipe('second', 5), recipe('minimum', 0)];
+  const branch: CafeNearbyBranch = { storeKey: 'branch', brandSlug: 'a', brandName: 'A', displayName: 'A 항동점', address: '항동', latitude: 37.48, longitude: 126.82, distanceM: 50 };
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 1, mapStores: [branch], comparisonMetrics: recipes, comparisonDrinks: recipes.slice(0, 1), comparisonScope: 'ALL_ELIGIBLE_NEARBY_RECIPES', brandGroups: [{ brandSlug: 'a', brandName: 'A', branches: [branch], selectedDrink: recipes[0], variants: recipes.slice(0, 1) }] });
+  const scroll = vi.fn(); const original = HTMLElement.prototype.scrollIntoView; HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    const { container } = setup({ filters: { q: '라떼', size: 2 }, catalogueRows: recipes, quickRanking: 'sugar' });
+    container.classList.add('cafe-page');
+    await selectPlace();
+    const region = await screen.findByRole('region', { name: '주변 음료 비교' });
+    const table = within(region).getByRole('table');
+    expect(Array.from(table.querySelectorAll('a.cafe-compact-name')).map(link => link.getAttribute('href'))).toEqual(['/cafe/drinks/first?basis=serving', '/cafe/drinks/second?basis=serving']);
+    expect(within(table).queryByRole('img', { name: '당류 최저' })).not.toBeInTheDocument();
+    expect(within(region).getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+    const mapAction = within(region).getAllByRole('button', { name: 'A 항동점 지도에서 보기' })[0];
+    expect(mapAction).toBeVisible();
+    expect(getComputedStyle(mapAction.closest('.cafe-compact-secondary')!).display).toBe('block');
+    const map = screen.getByLabelText('매장 위치 지도');
+    expect(region.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(mapAction);
+    await waitFor(() => expect(map.parentElement).toHaveFocus());
+    fireEvent.click(within(screen.getByRole('navigation', { name: '주변 음료 페이지' })).getByRole('button', { name: '다음' }));
+    expect(within(region).getByRole('img', { name: '당류 최저' })).toBeInTheDocument();
+    expect(within(region).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/minimum?basis=serving');
+    fireEvent.click(screen.getByRole('button', { name: '지도' }));
+    await waitFor(() => expect(map.parentElement).toHaveFocus());
+    expect(scroll.mock.contexts.at(-1)).toBe(map.parentElement);
+    fireEvent.click(screen.getByRole('button', { name: 'A 항동점 핀' }));
+    const branchButton = within(screen.getByRole('list', { name: '주변 매장 목록' })).getByRole('button', { name: /A 항동점/ });
+    await waitFor(() => expect(branchButton).toHaveFocus());
+    expect(screen.queryByRole('link', { name: '선택 음료 영양정보 ›' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ICE\/HOT · 사이즈별 레시피/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '목록' }));
+    await waitFor(() => expect(screen.getByRole('list', { name: '주변 매장 목록' })).toHaveFocus());
+  } finally { style.remove(); HTMLElement.prototype.scrollIntoView = original; vi.unstubAllGlobals(); }
 });

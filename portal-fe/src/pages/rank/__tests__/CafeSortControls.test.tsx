@@ -82,3 +82,18 @@ it('resets all nutrient priorities when relevance is selected in the first prior
   fireEvent.change(screen.getByRole('combobox', { name: '정렬 우선순위 1' }), { target: { value: '' } });
   expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ priorities: [], sort: undefined, nearbySort: undefined }));
 });
+
+it('labels cleared nearby recipe priorities as relevance and preserves explicit legacy distance', () => {
+  const update = vi.fn();
+  const { rerender } = render(<CafeSortControls filters={{ priorities: ['sugar:asc', 'distance:asc'] }} nearby defaultRelevance onChange={update} />);
+  fireEvent.click(screen.getByRole('button', { name: /정렬:/ }));
+  fireEvent.click(screen.getByText('정렬 우선순위'));
+  const first = screen.getByRole('combobox', { name: '정렬 우선순위 1' });
+  expect(first.querySelector('option[value=""]')).toHaveTextContent('검색 관련도 순');
+  fireEvent.change(first, { target: { value: '' } });
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({ priorities: [], nearbySort: undefined, sort: undefined }));
+  rerender(<CafeSortControls filters={{}} nearby defaultRelevance onChange={update} />);
+  expect(screen.getByRole('button', { name: '정렬: 검색 관련도 순' })).toBeInTheDocument();
+  rerender(<CafeSortControls filters={{ nearbySort: 'distance' }} nearby defaultRelevance onChange={update} />);
+  expect(screen.getByRole('button', { name: '정렬: 가까운 순' })).toBeInTheDocument();
+});

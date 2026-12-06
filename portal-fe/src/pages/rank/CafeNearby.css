@@ -79,3 +79,12 @@
 .cafe-nearby-evidence>summary { font-size:12px; }
 .cafe-nearby-evidence p { margin:8px 0; }
 .cafe-more-stores { width:100%; margin-top:12px; }
+
+/* Searched recipes are the primary result; map and branch controls remain available below. */
+.cafe-nearby-recipes { min-width: 0; margin-block: var(--ko-space-4); }
+.cafe-recipe-nearest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ko-space-2); font-size: .875rem; }
+.cafe-recipe-nearest > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.cafe-recipe-nearest > button { min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); }
+/* Compact national cards suppress secondary facts without a select. The actual
+   nearest-branch action stays visible in searched nearby recipe cards. */
+.cafe-page .cafe-nearby-recipes .cafe-compact-secondary--expanded:has(.cafe-recipe-nearest) { display: block; }
