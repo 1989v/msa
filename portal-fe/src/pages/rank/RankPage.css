@@ -151,12 +151,12 @@
   flex-direction: column;
   gap: var(--ko-space-2);
   padding: var(--ko-space-5);
-  /* 글자색은 판(.kh-slab)이 정한다 — inherit 를 두면 라이트 모드에서 어두운 판 위에 어두운 제목이 된다 */
+  /* 바탕 · 테두리 · 글자색은 .kh-card 가 준다 */
   text-decoration: none;
 }
 
 .rank-card__scope {
-  color: var(--kh-ocher);
+  color: var(--kh-ocher-text, var(--kh-ocher));
   font-size: 0.72rem;
 }
 

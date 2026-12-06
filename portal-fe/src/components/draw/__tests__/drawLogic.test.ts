@@ -3,7 +3,9 @@ import {
   BOARD_CELLS,
   BOARD_PLACES,
   BOARD_START,
+  WIDE_BOARD,
   advance,
+  boardCells,
   cellCoord,
   cellItemIndex,
   drawFromMachine,
@@ -140,11 +142,44 @@ describe('보드', () => {
     expect(coords.every((c) => c.row === 0 || c.row === 4 || c.col === 0 || c.col === 4)).toBe(true);
   });
 
+  it('넓은 판(6×5)은 18칸이 테두리를 한 바퀴 돌고, 한 바퀴에 17곳이 놓인다', () => {
+    expect(boardCells(WIDE_BOARD)).toBe(18);
+    const coords = Array.from({ length: 18 }, (_, p) => cellCoord(p, WIDE_BOARD));
+    expect(coords[0]).toEqual({ row: 4, col: 0 });
+    expect(coords[5]).toEqual({ row: 4, col: 5 });
+    expect(coords[9]).toEqual({ row: 0, col: 5 });
+    expect(coords[14]).toEqual({ row: 0, col: 0 });
+    expect(coords[17]).toEqual({ row: 3, col: 0 });
+    expect(new Set(coords.map((c) => `${c.row}:${c.col}`)).size).toBe(18);
+    for (let p = 0; p < 18; p += 1) {
+      const a = coords[p];
+      const b = coords[(p + 1) % 18];
+      expect(Math.abs(a.row - b.row) + Math.abs(a.col - b.col)).toBe(1);
+    }
+    // 17곳이면 출발 칸을 뺀 열일곱 칸에 한 번씩 놓인다
+    const placed = Array.from({ length: 17 }, (_, i) => cellItemIndex(0, i + 1, 17, WIDE_BOARD));
+    expect(new Set(placed).size).toBe(17);
+    expect(advance({ position: 16, lap: 0 }, 3, WIDE_BOARD).map((s) => [s.position, s.lap])).toEqual([[17, 0], [0, 1], [1, 1]]);
+  });
+
   it('정해진 눈으로 굴리면 도착 칸의 항목이 정해진다', () => {
     const random = sequence(0.5);
     const roll = rollDie(random);
     const end = advance(BOARD_START, roll).at(-1)!;
     expect(end.position).toBe(4);
     expect(cellItemIndex(end.lap, end.position, 60)).toBe(3);
+  });
+});
+
+describe('남는 칸', () => {
+  it('돌려 채우지 않으면 항목이 놓이지 않은 칸은 비워 둔다', () => {
+    // 6×5 판의 17칸에 16곳 — 마지막 한 칸이 남는다
+    const placed = Array.from({ length: 17 }, (_, i) => cellItemIndex(0, i + 1, 16, WIDE_BOARD, false));
+    expect(placed.slice(0, 16)).toEqual(Array.from({ length: 16 }, (_, i) => i));
+    expect(placed[16]).toBeNull();
+    // 바퀴가 바뀌어도 같은 자리에 같은 곳이 놓인다
+    expect(cellItemIndex(3, 5, 16, WIDE_BOARD, false)).toBe(4);
+    // 돌려 채우면 한 곳이 두 번 놓인다
+    expect(cellItemIndex(0, 17, 16, WIDE_BOARD)).toBe(0);
   });
 });

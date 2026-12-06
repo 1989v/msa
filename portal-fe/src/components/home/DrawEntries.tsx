@@ -160,6 +160,7 @@ export default function DrawEntries() {
       {open === 'place' && (
         <DrawSheet<Attraction>
           device="board"
+          board={{ faceDown: true }}
           label="서울 관광지 뽑기"
           headline="주사위를 굴려 여행지를 정해 보세요"
           items={attractions}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Gamepad2, Gift, MapPin } from 'lucide-react';
-import BoardDevice from './BoardDevice';
+import { ArrowLeft, Gamepad2, Gift, MapPin } from 'lucide-react';
+import BoardDevice, { type BoardOptions } from './BoardDevice';
 import CapsuleDevice from './CapsuleDevice';
 import GiftBoxDevice from './GiftBoxDevice';
 import DrawResult from './DrawResult';
@@ -22,6 +22,8 @@ export interface DrawCoreProps<T> {
   group?: (item: T) => string;
   /** 보드 칸에 그릴 그림 */
   cellIcon?: (item: T) => ReactNode;
+  /** 보드 칸에 쓰는 짧은 이름 — 없으면 결과의 이름을 그대로 쓴다 */
+  cellName?: (item: T) => string;
   caption: [string, string];
   goLabel: string;
   againLabel: string;
@@ -30,6 +32,10 @@ export interface DrawCoreProps<T> {
   aside?: (item: T) => ReactNode;
   lang?: DrawLang;
   random?: Random;
+  /** 보드의 모양과 칸을 뒤집어 둘지 — 보드 장치에서만 쓴다 */
+  board?: BoardOptions;
+  /** 앞 단계로 돌아가는 버튼 — 두 단계로 뽑을 때(지역 → 여행지) */
+  back?: { label: string; onClick: () => void };
 }
 
 interface Layout {
@@ -62,6 +68,7 @@ export default function DrawCore<T>({
   describe,
   group = noGroup,
   cellIcon,
+  cellName,
   caption,
   goLabel,
   againLabel,
@@ -69,6 +76,8 @@ export default function DrawCore<T>({
   aside,
   lang = 'ko',
   random,
+  board,
+  back,
   side = false,
   autoFocus = false,
 }: DrawCoreProps<T> & Layout) {
@@ -100,7 +109,7 @@ export default function DrawCore<T>({
         items,
         lang,
         random,
-        name: (item) => describe(item).title,
+        name: cellName ?? ((item) => describe(item).title),
         group,
         icon: cellIcon,
         onStart: () => setResult(null),
@@ -116,8 +125,14 @@ export default function DrawCore<T>({
       {deviceProps && (
         <>
           <div ref={stage} className="draw-stage">
+            {back && (
+              <button type="button" className="draw-back" onClick={back.onClick}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                {back.label}
+              </button>
+            )}
             <h2 className="draw-headline">{headline}</h2>
-            {device === 'board' && <BoardDevice key={epoch.n} {...deviceProps} />}
+            {device === 'board' && <BoardDevice key={epoch.n} {...deviceProps} {...board} />}
             {device === 'capsule' && <CapsuleDevice key={epoch.n} {...deviceProps} />}
             {device === 'giftbox' && <GiftBoxDevice key={epoch.n} {...deviceProps} />}
           </div>
@@ -135,6 +150,14 @@ export default function DrawCore<T>({
                 handle.current?.draw();
               }}
               aside={aside?.(result.item)}
+              footer={
+                back && (
+                  <button type="button" className="draw-back" onClick={back.onClick}>
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    {back.label}
+                  </button>
+                )
+              }
             />
           ) : (
             side && (

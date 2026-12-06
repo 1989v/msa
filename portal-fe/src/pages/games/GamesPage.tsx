@@ -286,7 +286,7 @@ export default function GamesPage() {
           메뉴는 비운다: 게임 안의 이동은 아래 툴바가 맡고, 게임 호스트에서는 같은 경로가
           다른 화면을 가리키므로 링크를 섞으면 어긋난다. */}
       <GameGNB lang={lang} />
-      <div className="games-page kh-arcade">
+      <div className="games-page games-page--hub kh-arcade">
       {/* 내 찜 진입 — 상세 페이지 topbar 와 같은 자리 (ADR-0074) */}
       <div className="games-topbar">
         <Link className="games-favorites-link" to={lang === 'en' ? '/en/favorites' : '/favorites'} viewTransition>
@@ -310,26 +310,6 @@ export default function GamesPage() {
         </h1>
         <p className="games-subtitle">{gameHubIntro(lang)}</p>
       </header>
-
-      {/* 캡슐 기계 — 지금 보이는 목록(정렬 · 장르 · 태그가 걸린 그대로)에서 하나를 뽑는다 */}
-      {games.length > 0 && (
-        <div className="games-draw">
-          <DrawPanel<GameSummary>
-            device="capsule"
-            lang={lang}
-            label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
-            headline={lang === 'en' ? 'Turn the handle to get a game' : '캡슐을 뽑아 게임을 골라 보세요'}
-            items={games}
-            describe={(g) => gameCard(g, lang)}
-            group={(g) => g.genre}
-            caption={[activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames, `${games.length}${lang === 'en' ? '' : '종'}`]}
-            goLabel={lang === 'en' ? 'Play' : '플레이'}
-            againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
-            aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
-            onGo={(g) => navigate(gamePath(lang, `/games/${g.slug}`))}
-          />
-        </div>
-      )}
 
       {/* 내기용 게임 진입 — 목록 맨 위. 전에는 「순서 정하기」 장르 안에서만 버튼이 보여서,
           그 장르에 이미 들어간 사람만 이 기능을 알 수 있었다. 얇은 한 줄로 두는 이유는
@@ -414,6 +394,28 @@ export default function GamesPage() {
             </div>
           </section>
         ))}
+
+      {/* 캡슐 기계 — 추천 줄 아래, 전체 목록 위. 지금 보이는 목록(정렬 · 장르 · 태그가 걸린 그대로)에서 하나를 뽑는다.
+          첫 화면은 제목과 추천 줄에 내주고 낮은 띠로 둔다 */}
+      {games.length > 0 && (
+        <div className="games-draw">
+          <DrawPanel<GameSummary>
+            compact
+            device="capsule"
+            lang={lang}
+            label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
+            headline={lang === 'en' ? 'Turn the handle to get a game' : '캡슐을 뽑아 게임을 골라 보세요'}
+            items={games}
+            describe={(g) => gameCard(g, lang)}
+            group={(g) => g.genre}
+            caption={[activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames, `${games.length}${lang === 'en' ? '' : '종'}`]}
+            goLabel={lang === 'en' ? 'Play' : '플레이'}
+            againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
+            aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
+            onGo={(g) => navigate(gamePath(lang, `/games/${g.slug}`))}
+          />
+        </div>
+      )}
 
       <section className="games-all" aria-label={L.allLabel} aria-busy={loading}>
         {loading && <p className="games-status">{L.loading}</p>}

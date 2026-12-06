@@ -959,10 +959,26 @@ describe('PlacePage 사진 주소 https', () => {
     expect(httpTong(document)).toBe(0);
   });
 
-  it('주사위 보드 결과의 사진 주소도 https', async () => {
+  it('주사위 보드 — 지역이 걸리고, 그 지역의 뒤집힌 칸에 도착하면 사진 주소가 https 인 결과가 선다', async () => {
+    // 판에 놓을 시도가 있어야 보드가 선다. 시군구 요청에는 빈 목록을 준다
+    // 판의 열일곱 칸을 다 채울 만큼 시도를 준다 — 어느 칸에 서도 지역이 걸린다. 시군구 요청에는 빈 목록을 준다
+    const sidos: AdministrativeRegion[] = Array.from({ length: 17 }, (_, i) => ({
+      code: String(11 + i), parentCode: null, level: 'SIDO', name: `시도${i}`, nameEn: `Sido ${i}`, latitude: 37.5, longitude: 127, attractionCount: 2,
+    }));
+    vi.mocked(fetchAdministrativeRegions).mockImplementation(({ level }) =>
+      Promise.resolve(level === 'SIDO' ? sidos : []),
+    );
     renderPage();
     await screen.findByText('관광지 h1');
+
+    // 첫 판 — 지역
     fireEvent.click(await screen.findByRole('button', { name: '주사위 굴리기' }));
+    fireEvent.click(await screen.findByRole('button', { name: /이 지역에서 뽑기/ }, { timeout: 6000 }));
+
+    // 둘째 판 — 칸은 뒤집혀 있어 굴리기 전에는 이름이 보이지 않는다
+    const roll = await screen.findByRole('button', { name: '주사위 굴리기' });
+    expect(document.querySelectorAll('.draw-cell--hidden').length).toBe(15);
+    fireEvent.click(roll);
 
     // 말이 도착하면 그 칸의 사진이 결과에 선다
     const photo = await waitFor(
@@ -975,5 +991,9 @@ describe('PlacePage 사진 주소 https', () => {
     );
     expect(photo.getAttribute('src')).toMatch(/^https:\/\/tong\./);
     expect(document.querySelectorAll('img[src^="http://tong."]')).toHaveLength(0);
-  }, 10000);
+    // 도착한 칸은 앞면이 드러나고 그 이름이 결과와 같다
+    expect(document.querySelector('.draw-cell[aria-current="true"] .draw-cell-name')?.textContent).toBe(
+      document.querySelector('.draw-result-title')?.textContent,
+    );
+  }, 20000);
 });

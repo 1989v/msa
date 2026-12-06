@@ -268,14 +268,22 @@
   }
 }
 
-/* 보드 위 하늘의 구름 — 장식 */
+/* 보드 위 하늘의 구름 — 장식. 어두운 하늘에서는 흐리게 둔다(밝은 구름이 제목 글씨 뒤에 깔리면 글씨가 묻힌다) */
+.draw-core--board .draw-stage {
+  --draw-cloud: color-mix(in srgb, var(--draw-paper) 80%, transparent);
+}
+
+:root[data-surface='heritage'][data-theme='dark'] .draw-core--board .draw-stage {
+  --draw-cloud: color-mix(in srgb, var(--draw-paper) 14%, transparent);
+}
+
 .draw-core--board .draw-stage::before,
 .draw-core--board .draw-stage::after {
   content: '';
   position: absolute;
   height: 20px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--draw-paper) 80%, transparent);
+  background: var(--draw-cloud);
   pointer-events: none;
 }
 
@@ -283,14 +291,49 @@
   top: 18px;
   left: -14px;
   width: 84px;
-  box-shadow: 26px -9px 0 -3px color-mix(in srgb, var(--draw-paper) 80%, transparent);
+  box-shadow: 26px -9px 0 -3px var(--draw-cloud);
 }
 
 .draw-core--board .draw-stage::after {
   top: 52px;
   right: -20px;
   width: 104px;
-  box-shadow: -30px -10px 0 -4px color-mix(in srgb, var(--draw-paper) 80%, transparent);
+  box-shadow: -30px -10px 0 -4px var(--draw-cloud);
+}
+
+/* 앞 단계로 돌아가는 버튼 — 장치 화면의 왼쪽 위, 결과 화면의 맨 아래 */
+.draw-back {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ko-space-1);
+  min-height: 44px;
+  margin: calc(-1 * var(--ko-space-3)) 0 calc(-1 * var(--ko-space-3)) calc(-1 * var(--ko-space-2));
+  padding: 0 var(--ko-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ko-text-secondary);
+  font: inherit;
+  font-size: var(--ko-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.draw-back:hover {
+  color: var(--ko-text-primary);
+  text-decoration: underline;
+}
+
+.draw-back:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: -2px;
+}
+
+.draw-result .draw-back {
+  align-self: center;
+  margin: 0;
 }
 
 .draw-headline {
@@ -320,12 +363,16 @@
 .draw-board {
   --draw-pad: 8px;
   --draw-gap: 4px;
-  --draw-cell: calc((100% - 2 * var(--draw-pad) - 4 * var(--draw-gap)) / 5);
+  /* 판의 칸 수 — 장치가 인라인으로 준다(5×5 또는 6×5) */
+  --draw-cols: 5;
+  --draw-rows: 5;
+  --draw-cell-w: calc((100% - 2 * var(--draw-pad) - (var(--draw-cols) - 1) * var(--draw-gap)) / var(--draw-cols));
+  --draw-cell-h: calc((100% - 2 * var(--draw-pad) - (var(--draw-rows) - 1) * var(--draw-gap)) / var(--draw-rows));
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 420px;
-  aspect-ratio: 1;
+  max-width: calc(84px * var(--draw-cols));
+  aspect-ratio: var(--draw-cols) / var(--draw-rows);
   container-type: inline-size;
   margin-bottom: 6px;
   border: 3px solid var(--draw-ink);
@@ -339,8 +386,8 @@
   position: absolute;
   inset: var(--draw-pad);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--draw-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--draw-rows), minmax(0, 1fr));
   gap: var(--draw-gap);
   margin: 0;
   padding: 0;
@@ -373,7 +420,7 @@
 .draw-cell-art svg {
   width: auto;
   height: 100%;
-  max-height: clamp(15px, 7.6cqw, 32px);
+  max-height: clamp(15px, calc(38cqw / var(--draw-cols)), 32px);
   aspect-ratio: 1;
 }
 
@@ -407,7 +454,7 @@
   padding: 1px 2px;
   border-top: 2px solid var(--draw-ink);
   background: var(--draw-paper);
-  font-size: clamp(10px, 3.5cqw, 13px);
+  font-size: clamp(10px, calc(17.5cqw / var(--draw-cols)), 13px);
   line-height: 1.15;
 }
 
@@ -435,6 +482,26 @@
   font-weight: 900;
 }
 
+/* 한 번 더 칸 — 항목이 놓이지 않은 남는 칸 */
+.draw-cell--bonus {
+  background: color-mix(in srgb, var(--draw-paper) 70%, var(--kh-play-3));
+}
+
+/* 뒤집어 둔 칸 — 색과 물음표만 보인다. 도착하면 앞면이 드러난다 */
+.draw-cell--hidden {
+  align-items: center;
+  justify-content: center;
+}
+
+.draw-cell-mark {
+  color: var(--draw-paper);
+  font-size: clamp(18px, calc(50cqw / var(--draw-cols)), 34px);
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 3px var(--draw-ink);
+  paint-order: stroke fill;
+}
+
 .draw-cell.is-landed {
   z-index: 2;
   overflow: visible;
@@ -453,7 +520,7 @@
 
 .draw-board-center {
   position: absolute;
-  inset: calc(var(--draw-pad) + var(--draw-cell) + var(--draw-gap));
+  inset: calc(var(--draw-pad) + var(--draw-cell-h) + var(--draw-gap)) calc(var(--draw-pad) + var(--draw-cell-w) + var(--draw-gap));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -468,7 +535,7 @@
 
 /* 주사위 — 여섯 면이 달린 정육면체. 나온 눈의 면이 앞으로 오게 돌린다 */
 .draw-die {
-  --die: clamp(44px, 17cqw, 64px);
+  --die: clamp(44px, calc(85cqw / var(--draw-cols)), 64px);
   display: block;
   width: var(--die);
   height: var(--die);
@@ -550,7 +617,7 @@
   border-radius: 999px;
   background: var(--draw-paper);
   color: var(--draw-ink);
-  font-size: clamp(11px, 3.7cqw, 14px);
+  font-size: clamp(11px, calc(18.5cqw / var(--draw-cols)), 14px);
   font-weight: 800;
   line-height: 1.25;
   text-wrap: balance;
@@ -562,8 +629,8 @@
   z-index: 3;
   top: var(--draw-pad);
   left: var(--draw-pad);
-  width: var(--draw-cell);
-  height: var(--draw-cell);
+  width: var(--draw-cell-w);
+  height: var(--draw-cell-h);
   pointer-events: none;
   transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1);
 }
@@ -1148,6 +1215,92 @@
   .draw-gift-glow,
   .draw-btn {
     transition: none;
+  }
+}
+
+/* ─── 낮은 띠 — 목록 사이에 끼우는 패널. 장치는 작게 왼쪽에, 제목과 버튼은 오른쪽에 ─── */
+
+.draw-panel--compact .draw-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'device headline'
+    'device cta';
+  align-items: center;
+  column-gap: var(--ko-space-5);
+  row-gap: var(--ko-space-3);
+  padding: var(--ko-space-4) var(--ko-space-5);
+}
+
+.draw-panel--compact .draw-headline {
+  grid-area: headline;
+  align-self: end;
+  font-size: var(--ko-text-base);
+  text-align: left;
+}
+
+.draw-panel--compact .draw-gacha,
+.draw-panel--compact .draw-gift,
+.draw-panel--compact .draw-board {
+  grid-area: device;
+}
+
+.draw-panel--compact .draw-gacha {
+  width: 112px;
+}
+
+.draw-panel--compact .draw-gift {
+  width: 104px;
+  margin: var(--ko-space-5) 0 var(--ko-space-2);
+}
+
+.draw-panel--compact .draw-core .draw-cta {
+  grid-area: cta;
+  align-self: start;
+  max-width: 220px;
+  min-height: 44px;
+}
+
+/* 결과도 옆으로 눕힌다 — 사진은 왼쪽, 이름과 버튼은 오른쪽 */
+.draw-panel--compact .draw-result {
+  margin-top: 0;
+  padding: var(--ko-space-4);
+  border: 1px solid var(--kh-card-border);
+  border-radius: 20px;
+  background: var(--kh-card);
+}
+
+@container draw-panel (min-width: 560px) {
+  .draw-panel--compact .draw-result {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas:
+      'photo body'
+      'photo acts';
+    align-items: center;
+    column-gap: var(--ko-space-5);
+    row-gap: var(--ko-space-3);
+  }
+
+  .draw-panel--compact .draw-result-photo {
+    grid-area: photo;
+  }
+
+  .draw-panel--compact .draw-result-body {
+    grid-area: body;
+    align-self: end;
+    padding-top: 0;
+  }
+
+  .draw-panel--compact .draw-result-acts {
+    grid-area: acts;
+    flex-direction: row;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .draw-panel--compact .draw-result-acts .draw-btn {
+    flex: 0 1 auto;
   }
 }
 

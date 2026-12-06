@@ -390,3 +390,10 @@ export function parseLinks(raw: string | null | undefined): AttractionLinks | nu
     pending: false,
   };
 }
+
+/** 보드 칸에 쓰는 시도의 짧은 이름 — 「강원특별자치도」→「강원」, 「충청북도」→「충북」, 「전남광주통합특별시」→「전남광주」 */
+export function shortRegionName(name: string): string {
+  const base = name.replace(/(특별자치도|특별자치시|통합특별시|특별시|광역시|도)$/, '');
+  // 방위가 붙은 세 글자(충청북 · 전라남 · 경상북)는 첫 글자와 방위만 남긴다
+  return /^(충청|전라|경상)[남북]$/.test(base) ? base[0] + base[2] : base;
+}

@@ -35,7 +35,7 @@ function EntryRow({ entry, unit }: { entry: RankingEntry; unit: string }) {
   const isSelf = entry.payload.isSelf === true;
 
   return (
-    <li className="rank-row kh-slab">
+    <li className="rank-row kh-card">
       <span className="rank-row__rank kh-mono">{entry.rank}</span>
       <span className={`rank-row__move kh-mono ${movementTone(entry.movement)}`}>
         {movementLabel(entry.movement)}

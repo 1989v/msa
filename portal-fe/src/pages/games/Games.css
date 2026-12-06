@@ -798,7 +798,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
-  padding: 8px 0 0;
+  padding: 0;
 }
 
 /* 내 찜 진입 (ADR-0074) — 조용한 텍스트 링크, 히트영역은 44px 확보 */
@@ -2074,7 +2074,13 @@
   min-height: 44px;
 }
 
-/* 캡슐 기계 — 첫 화면에 펼친 뽑기 */
+/* 캡슐 기계 — 추천 줄과 전체 목록 사이의 낮은 띠 */
 .games-draw {
-  margin: 0 0 var(--ko-space-6);
+  margin: var(--ko-space-6) 0;
+}
+
+/* 게임 목록 화면 — 머리띠 바로 아래가 비어 보이지 않게 위 여백을 작게 둔다. 그 아래 「내 찜」 줄이 이미 44px 을 쓴다.
+ * 상세 화면은 같은 틀(.games-page)을 쓰지만 여백은 그대로 둔다 */
+.games-page.games-page--hub {
+  padding-top: var(--ko-space-3);
 }

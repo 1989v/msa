@@ -117,6 +117,11 @@ export const startArt: ReactNode = art(
   </>,
 );
 
+/** 한 번 더 칸 — 별 */
+export const bonusArt: ReactNode = art(
+  <path className="dart-w" d="m16 3 3.800 8.200 8.900 1-6.600 6.100 1.800 8.800L16 22.700 8.100 27.100l1.800-8.800L3.300 12.200l8.900-1z" />,
+);
+
 const BY_CATEGORY: Record<string, ReactNode> = {
   history: palace,
   nature: mountain,

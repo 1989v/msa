@@ -1832,8 +1832,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {/* 주사위 보드 — 목록 맨 위. 지도 상태의 좁은 결과 패널에서는 그리지 않는다 */}
           {(isMobile || listOpen) && !pickingRegion && !(listFirst && mobileView === 'map') && (
             <PlaceDrawBoard
-              query={query}
-              total={data?.totalElements ?? 0}
+              regions={sidoRegions ?? []}
               lang={lang}
               categoryLabel={(category) => L.categories[category] ?? category}
               screenRef={screenRef}

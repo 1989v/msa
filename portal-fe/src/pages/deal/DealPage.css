@@ -132,17 +132,13 @@
 
 /* ─── 오퍼 카드 ─── */
 
-/* 카드는 판이다 — 배경·글자 토큰은 .kh-slab 이 뒤집는다. offset 만 단독으로 걸면
- * 뒷판(#0a0a0a)이 투명 카드 밑에 그대로 비쳐 라이트 모드에서 글자가 묻힌다. */
+/* 바탕 · 테두리 · 글자색은 .kh-card 가 준다 */
 .deal-card {
   display: flex;
   flex-direction: column;
   gap: var(--ko-space-2);
   padding: var(--ko-space-5);
   text-decoration: none;
-  /* 판 위 강조색 — 라이트 액션(소나무)은 어두운 판에서 대비가 못 나온다 */
-  --ko-accent-text: var(--kh-ocher);
-  border-radius: var(--kh-radius-asym, 0 8px 0 8px);
   transition: border-color var(--ko-duration-fast) var(--ko-ease-out),
     transform var(--ko-duration-fast) var(--ko-ease-out);
 }

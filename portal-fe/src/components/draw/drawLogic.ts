@@ -73,15 +73,28 @@ export function drawFromMachine<T>(machine: Machine<T>, random: Random = Math.ra
 }
 
 /* ─── 보드 — 주사위 여행 ──────────────────────────────────────────────────
- * 가로세로 다섯 칸짜리 테두리 16칸. 0번이 출발 칸이고 나머지 15칸에 여행지가 놓인다.
+ * 직사각형 판의 테두리를 돈다. 0번이 출발 칸이고 나머지 칸에 항목이 놓인다.
  * 출발 칸을 지날 때마다 판이 다음 묶음으로 바뀐다. */
 
-export const BOARD_SIDE = 5;
-export const BOARD_CELLS = 16;
+export interface BoardShape {
+  cols: number;
+  rows: number;
+}
+
+/** 가로세로 다섯 칸 — 테두리 16칸(출발 1 + 15) */
+export const SQUARE_BOARD: BoardShape = { cols: 5, rows: 5 };
+/** 가로 여섯 · 세로 다섯 칸 — 테두리 18칸(출발 1 + 17). 시도 17곳이 한 바퀴에 다 놓인다 */
+export const WIDE_BOARD: BoardShape = { cols: 6, rows: 5 };
+
+export function boardCells(shape: BoardShape = SQUARE_BOARD): number {
+  return 2 * (shape.cols + shape.rows) - 4;
+}
+
+export const BOARD_CELLS = boardCells(SQUARE_BOARD);
 export const BOARD_PLACES = BOARD_CELLS - 1;
 
 export interface BoardState {
-  /** 0(출발) … 15 */
+  /** 0(출발) … 마지막 칸 */
   position: number;
   /** 출발 칸을 지난 횟수 — 칸에 놓이는 묶음을 정한다 */
   lap: number;
@@ -94,28 +107,43 @@ export function rollDie(random: Random = Math.random): number {
 }
 
 /** 한 칸씩 지나는 자리를 순서대로 준다 — 마지막이 도착 칸 */
-export function advance(state: BoardState, roll: number): BoardState[] {
+export function advance(state: BoardState, roll: number, shape: BoardShape = SQUARE_BOARD): BoardState[] {
+  const cells = boardCells(shape);
   const steps: BoardState[] = [];
   let { position, lap } = state;
   for (let i = 0; i < roll; i += 1) {
-    position = (position + 1) % BOARD_CELLS;
+    position = (position + 1) % cells;
     if (position === 0) lap += 1;
     steps.push({ position, lap });
   }
   return steps;
 }
 
-/** 그 바퀴의 그 칸에 놓인 항목 번호. 출발 칸과 빈 목록은 null */
-export function cellItemIndex(lap: number, position: number, poolSize: number): number | null {
+/**
+ * 그 바퀴의 그 칸에 놓인 항목 번호. 출발 칸과 빈 목록은 null.
+ *
+ * 항목이 칸보다 적으면 보통은 돌려 채운다. `repeat` 를 끄면 남는 칸을 비워 둔다(null) —
+ * 같은 항목이 한 판에 두 번 놓이면 그 항목만 걸릴 확률이 두 배가 된다.
+ */
+export function cellItemIndex(
+  lap: number,
+  position: number,
+  poolSize: number,
+  shape: BoardShape = SQUARE_BOARD,
+  repeat = true,
+): number | null {
   if (position === 0 || poolSize === 0) return null;
-  return (lap * BOARD_PLACES + position - 1) % poolSize;
+  const places = boardCells(shape) - 1;
+  if (!repeat && poolSize <= places) return position - 1 < poolSize ? position - 1 : null;
+  return (lap * places + position - 1) % poolSize;
 }
 
 /** 칸의 자리 — 왼쪽 아래가 출발, 아랫줄을 오른쪽으로 간 뒤 반시계 방향으로 돈다 */
-export function cellCoord(position: number): { row: number; col: number } {
-  const last = BOARD_SIDE - 1;
-  if (position <= last) return { row: last, col: position };
-  if (position <= last * 2) return { row: last - (position - last), col: last };
-  if (position <= last * 3) return { row: 0, col: last - (position - last * 2) };
-  return { row: position - last * 3, col: 0 };
+export function cellCoord(position: number, shape: BoardShape = SQUARE_BOARD): { row: number; col: number } {
+  const lastCol = shape.cols - 1;
+  const lastRow = shape.rows - 1;
+  if (position <= lastCol) return { row: lastRow, col: position };
+  if (position <= lastCol + lastRow) return { row: lastRow - (position - lastCol), col: lastCol };
+  if (position <= lastCol * 2 + lastRow) return { row: 0, col: lastCol - (position - lastCol - lastRow) };
+  return { row: position - (lastCol * 2 + lastRow), col: 0 };
 }

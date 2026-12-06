@@ -59,7 +59,7 @@ function OfferCard({ offer }: { offer: DealOffer }) {
 
   return (
     <a
-      className="deal-card kh-slab kh-slab-offset"
+      className="deal-card kh-card"
       href={`/go/${offer.slug}`}
       target="_blank"
       // 제휴 링크에만 sponsored 를 붙인다. 수수료를 받지 않는 링크까지 광고로 표시하면

@@ -109,6 +109,60 @@ describe('주사위 보드', () => {
   });
 });
 
+describe('뒤집어 둔 판', () => {
+  it('굴리기 전에는 이름이 보이지 않고, 도착한 칸만 앞면이 드러난다', () => {
+    open('board', { board: { faceDown: true } });
+    expect(document.querySelectorAll('.draw-cell--hidden')).toHaveLength(15);
+    expect(screen.queryByText(/^곳\d+$/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    // 열다섯 칸 가운데 하나만 드러났고, 그 이름이 결과다
+    expect(document.querySelectorAll('.draw-cell--hidden')).toHaveLength(14);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+
+    // 다시 굴려도 앞서 드러난 칸은 그대로다
+    fireEvent.click(screen.getByRole('button', { name: /다른 곳 뽑기/ }));
+    flush();
+    expect(document.querySelectorAll('.draw-cell--hidden')).toHaveLength(13);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+  });
+
+  it('넓은 판(6×5)은 열여덟 칸이고, 결과는 말이 선 칸이다', () => {
+    open('board', { board: { shape: { cols: 6, rows: 5 } } });
+    expect(document.querySelectorAll('.draw-cell')).toHaveLength(18);
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    const current = document.querySelector<HTMLElement>('.draw-cell[aria-current="true"]')!;
+    // 0.5 는 4 다 — 아랫줄 다섯째 칸(여섯 칸 가운데)
+    expect(current.style.gridRow).toBe('5');
+    expect(current.style.gridColumn).toBe('5');
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+
+    // 한 바퀴를 넘겨도 칸에 놓인 것과 결과가 같은 셈을 쓴다 — 바퀴를 넘기면 놓이는 곳이 바뀌므로 판 크기가 어긋나면 여기서 갈린다
+    for (let roll = 0; roll < 4; roll += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /다른 곳 뽑기/ }));
+      flush();
+      expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+    }
+    // 4 × 5 = 20칸 — 열여덟 칸 판을 한 바퀴 돌아 둘째 칸
+    const lapped = document.querySelector<HTMLElement>('.draw-cell[aria-current="true"]')!;
+    expect(lapped.style.gridRow).toBe('5');
+    expect(lapped.style.gridColumn).toBe('3');
+  });
+
+  it('앞 단계로 돌아가는 버튼이 있으면 장치 화면과 결과 화면 양쪽에 선다', () => {
+    const onBack = vi.fn();
+    open('board', { back: { label: '지역 다시 정하기', onClick: onBack } });
+    fireEvent.click(screen.getByRole('button', { name: /지역 다시 정하기/ }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    fireEvent.click(screen.getByRole('button', { name: /지역 다시 정하기/ }));
+    expect(onBack).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('후보가 바뀔 때', () => {
   const others: Place[] = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, title: `새곳${i}`, region: `구${i % 4}` }));
   const sheet = (items: Place[], onGo = vi.fn()) => (

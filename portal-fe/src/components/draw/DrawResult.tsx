@@ -16,6 +16,7 @@ export default function DrawResult({
   onGo,
   onAgain,
   aside,
+  footer,
 }: {
   card: DrawCard;
   /** 어떻게 뽑혔는지 한마디 — 보드는 주사위 눈 */
@@ -28,6 +29,8 @@ export default function DrawResult({
   onAgain: () => void;
   /** 이름 옆 — 찜 버튼 */
   aside?: ReactNode;
+  /** 버튼 아래 — 앞 단계로 돌아가는 버튼 */
+  footer?: ReactNode;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   // 그림 주소가 있어도 못 불러올 수 있다 — 깨진 그림 대신 아이콘을 세운다
@@ -66,6 +69,7 @@ export default function DrawResult({
           {againLabel}
         </button>
       </div>
+      {footer}
     </div>
   );
 }

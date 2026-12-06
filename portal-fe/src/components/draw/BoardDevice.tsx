@@ -1,18 +1,22 @@
 import { useImperativeHandle, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
-  BOARD_CELLS,
   BOARD_START,
+  SQUARE_BOARD,
+  TONE_COUNT,
   advance,
+  boardCells,
   cellCoord,
   cellItemIndex,
   rollDie,
   shuffle,
   toneOf,
+  type BoardShape,
   type BoardState,
 } from './drawLogic';
 import { DRAW_TEXT, motionScale, useTimers, type DrawDeviceProps } from './drawTypes';
 import BalloonToken from './BalloonToken';
-import { startArt } from './boardArt';
+import { bonusArt, startArt } from './boardArt';
 
 const ROLL_MS = 720;
 const HOP_MS = 210;
@@ -33,11 +37,21 @@ const PIPS: Record<number, number[]> = {
 
 type Phase = 'idle' | 'rolling' | 'moving' | 'landed';
 
+export interface BoardOptions {
+  /** 판의 모양 — 기본은 5×5(16칸) */
+  shape?: BoardShape;
+  /** 칸을 뒤집어 둔다 — 도착한 칸만 이름이 보인다. 무엇이 놓였는지 미리 보이지 않게 할 때 */
+  faceDown?: boolean;
+  /** 항목이 칸보다 적을 때 돌려 채울지 — 끄면 남는 칸은 「한 번 더」 칸이 된다. 기본은 돌려 채운다 */
+  repeat?: boolean;
+}
+
 /**
- * 주사위 여행 보드 — 테두리 16칸을 말(열기구)이 돈다.
+ * 주사위 여행 보드 — 판의 테두리를 말(열기구)이 돈다.
  *
  * 굴리는 순간 눈과 도착 칸이 정해지고(drawLogic), 화면은 그 값을 따라 그린다.
  * 결과로 넘기는 것은 도착 칸에 그려져 있는 바로 그 항목이다.
+ * 칸을 뒤집어 두어도(faceDown) 무엇이 어느 칸에 놓일지는 굴리기 전에 이미 정해져 있다 — 가려져 있을 뿐이다.
  * 후보(items)는 장치가 사는 동안 바뀌지 않는다 — 바뀌면 시트가 장치를 새로 세운다.
  */
 export default function BoardDevice<T>({
@@ -50,7 +64,10 @@ export default function BoardDevice<T>({
   onStart,
   onResult,
   ref,
-}: DrawDeviceProps<T>) {
+  shape = SQUARE_BOARD,
+  faceDown = false,
+  repeat = true,
+}: DrawDeviceProps<T> & BoardOptions) {
   const L = DRAW_TEXT[lang].board;
   // 후보를 한 번 섞어 판에 놓는다 — 어느 칸에 무엇이 놓일지는 여기서 정해진다
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,6 +75,8 @@ export default function BoardDevice<T>({
   const [state, setState] = useState<BoardState>(BOARD_START);
   const [phase, setPhase] = useState<Phase>('idle');
   const [rolled, setRolled] = useState<number | null>(null);
+  // 뒤집어 둔 판에서 한 번 도착해 앞면이 드러난 칸 — 「바퀴:칸」
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
   const after = useTimers();
   const position = useRef<BoardState>(BOARD_START);
   const busy = useRef(false);
@@ -67,7 +86,7 @@ export default function BoardDevice<T>({
     busy.current = true;
     const scale = motionScale();
     const value = rollDie(random);
-    const steps = advance(position.current, value);
+    const steps = advance(position.current, value, shape);
     const end = steps[steps.length - 1];
     onStart();
     setRolled(null);
@@ -84,7 +103,8 @@ export default function BoardDevice<T>({
       after(HOP_MS * scale * steps.length + LAND_MS * scale, () => {
         busy.current = false;
         setPhase('landed');
-        const index = cellItemIndex(end.lap, end.position, pool.length);
+        setRevealed((seen) => new Set(seen).add(`${end.lap}:${end.position}`));
+        const index = cellItemIndex(end.lap, end.position, pool.length, shape, repeat);
         if (index !== null) onResult(pool[index], L.dice(value));
       });
     });
@@ -93,38 +113,49 @@ export default function BoardDevice<T>({
   useImperativeHandle(ref, () => ({ draw }));
 
   const working = phase === 'rolling' || phase === 'moving';
-  const here = cellItemIndex(state.lap, state.position, pool.length);
+  const here = cellItemIndex(state.lap, state.position, pool.length, shape, repeat);
   let message: string = L.hint;
   if (phase === 'rolling') message = L.busy;
   else if (phase === 'moving' && rolled !== null) message = L.moving(rolled);
-  else if (phase === 'landed') message = here === null ? L.onStart : L.arrived(name(pool[here]));
+  else if (phase === 'landed') message = here !== null ? L.arrived(name(pool[here])) : state.position === 0 ? L.onStart : L.onBonus;
 
-  const token = cellCoord(state.position);
+  const token = cellCoord(state.position, shape);
+  const cells = boardCells(shape);
 
   return (
     <>
-      <div className="draw-board" role="group" aria-label={L.label}>
+      <div
+        className="draw-board"
+        role="group"
+        aria-label={L.label}
+        style={{ '--draw-cols': shape.cols, '--draw-rows': shape.rows } as CSSProperties}
+      >
         <ol className="draw-board-ring">
-          {Array.from({ length: BOARD_CELLS }, (_, cell) => {
-            const { row, col } = cellCoord(cell);
-            const index = cellItemIndex(state.lap, cell, pool.length);
+          {Array.from({ length: cells }, (_, cell) => {
+            const { row, col } = cellCoord(cell, shape);
+            const index = cellItemIndex(state.lap, cell, pool.length, shape, repeat);
             const item = index === null ? null : pool[index];
             const current = cell === state.position;
+            const landed = current && phase === 'landed';
+            // 뒤집어 둔 판에서는 도착한 적이 있는 칸만 앞면을 보인다
+            const hidden = faceDown && item !== null && !revealed.has(`${state.lap}:${cell}`);
             return (
               <li
                 key={cell}
-                className={`draw-cell${item === null ? ' draw-cell--start' : ''}${current && phase === 'landed' ? ' is-landed' : ''}`}
+                className={`draw-cell${cell === 0 ? ' draw-cell--start' : ''}${item === null && cell !== 0 ? ' draw-cell--bonus' : ''}${hidden ? ' draw-cell--hidden' : ''}${landed ? ' is-landed' : ''}`}
                 style={{ gridRow: row + 1, gridColumn: col + 1 }}
                 aria-current={current ? 'true' : undefined}
-                data-tone={item === null ? undefined : toneOf(group(item))}
+                data-tone={item === null ? undefined : hidden ? cell % TONE_COUNT : toneOf(group(item))}
               >
                 {item === null ? (
                   <>
-                    <span className="draw-cell-art" aria-hidden="true">{startArt}</span>
+                    <span className="draw-cell-art" aria-hidden="true">{cell === 0 ? startArt : bonusArt}</span>
                     <span className="draw-cell-plate">
-                      <span className="draw-cell-name">{L.start}</span>
+                      <span className="draw-cell-name">{cell === 0 ? L.start : L.bonus}</span>
                     </span>
                   </>
+                ) : hidden ? (
+                  <span className="draw-cell-mark" aria-label={L.hidden}>?</span>
                 ) : (
                   <>
                     {icon && <span className="draw-cell-art" aria-hidden="true">{icon(item)}</span>}
