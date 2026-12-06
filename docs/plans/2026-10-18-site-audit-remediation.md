@@ -39,7 +39,7 @@
 | 9 혜택 초기 탐색 | 구현. 초기 안전 링크와 카드별 제휴 고지, 원문 근거의 이벤트 모음 분류, 공유 적용조건·확인일 미제공 안내. | [DealPage](../../portal-fe/src/pages/deal/DealPage.tsx). 실제 할인 조건·검증일은 생성하지 않음. 부모 CUA에서 안내/분류/여행 필터4건 확인. |
 | 10 관광 방문 정보 | 구현. 원천 줄바꿈 목록, 라벨+정규화 값의 동일 중복만 제거, 변경·예외 원문 보존, 없는 수집일·갱신일은 미제공 안내. | [현행 방문 요약 formatter](../../portal-fe/src/pages/place/placeAttributes.ts). 부모 CUA에서 영문 Hours/Closed/Parking/Contact 각1개 확인. owning SSR도 별도 보완. |
 | 11 오류 URL | 구현. App.tsx AST에서 nginx 경로 계약 생성, 미등록 path 실제404+noindex+홈/서비스 복구링크. | [ADR 추가 결정](../adr/ADR-0062-seo-and-organic-discovery.md), [검증 스크립트](../../portal-fe/scripts/verify-spa-http.mjs). 실제 nginx HTTP18개 검증. 없는 동적 ID는 기존 상세/API 존재 확인 경로 유지. |
-| 12 성능 | 구현. 화면 밖 서비스 query4개 유예, 서비스 직접 링크 상시 제공. 관측/rAF 정지 시에도 본문·실제 통계 표시. | [가시성/요청 테스트](../../portal-fe/src/components/home/__tests__/ServiceShowcase.loading.test.tsx). 부모 Safari CUA에서 히어로·8/82/7/12 실제 수치 확인. LCP/INP/CLS 실측치는 주장하지 않음. |
+| 12 성능 | 구현. 화면 밖 서비스 query4개 유예, 서비스 직접 링크 상시 제공. 관측/rAF 정지 시에도 본문·실제 통계 표시. | [가시성/요청 테스트](../../portal-fe/src/components/home/__tests__/DrawEntries.loading.test.tsx)(2026-12-06 메인 개편으로 `ServiceShowcase` 가 `DrawEntries` 로 바뀌며 테스트도 옮겼다). 부모 Safari CUA에서 히어로·8/82/7/12 실제 수치 확인. LCP/INP/CLS 실측치는 주장하지 않음. |
 
 ## 1차 검증 기록 (후속 수정 전의 역사적 결과)
 
