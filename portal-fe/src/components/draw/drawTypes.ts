@@ -52,6 +52,12 @@ export const DRAW_TEXT = {
     },
     capsule: { label: '캡슐 기계', cta: '캡슐 뽑기', busy: '뽑는 중…' },
     giftbox: { label: '선물 상자', cta: '상자 열기', busy: '여는 중…' },
+    /** 넓은 화면에서 결과가 설 자리에 미리 적어 두는 한 줄 */
+    waiting: {
+      board: '주사위를 굴리면 도착한 곳이 여기에 나옵니다',
+      capsule: '캡슐을 뽑으면 게임이 여기에 나옵니다',
+      giftbox: '상자를 열면 상품이 여기에 나옵니다',
+    },
   },
   en: {
     loading: 'Loading',
@@ -72,6 +78,11 @@ export const DRAW_TEXT = {
     },
     capsule: { label: 'Capsule machine', cta: 'Get a capsule', busy: 'Drawing…' },
     giftbox: { label: 'Gift box', cta: 'Open the box', busy: 'Opening…' },
+    waiting: {
+      board: 'Roll the dice and the place you land on shows up here',
+      capsule: 'Get a capsule and the game shows up here',
+      giftbox: 'Open the box and the product shows up here',
+    },
   },
 } as const;
 

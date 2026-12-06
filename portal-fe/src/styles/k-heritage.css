@@ -54,28 +54,37 @@
   --kh-ocher-text: #8a6346; /* 한지 위 5.0:1 */
   --kh-celadon: #2b4b63;    /* 청자 — 다크 모드의 액션. 기와 유약에서 왔다 */
 
-  /* ─── 라이트(전통) — 종이 위의 먹 ────────────────────────────────────── */
-  --ko-surface-0: var(--kh-hanji);
-  --ko-surface-1: #f5f4ee;
-  --ko-surface-2: #efeee8;
-  --ko-surface-3: #e3e3dd;
+  /* ─── 화면 색 — 본문 면이 쓰는 남색·파랑·보라와 찬 흰 바탕.
+   * 위의 브랜드 상수(한지·기와·황토·연지)는 머리띠·탭바·인장·강조 낱말에 남는다. */
+  --kh-navy: #0f172a;   /* 글씨·채움 버튼 */
+  --kh-blue: #2563eb;   /* 포인트 — 링크·포커스·선택 */
+  --kh-violet: #8b5cf6; /* 보조 */
+  --kh-mist: #f8fafc;   /* 바탕 */
+  --kh-action: var(--kh-navy);
+  --kh-action-hover: #1e293b;
 
-  --ko-text-primary: var(--kh-giwa);
-  --ko-text-secondary: #46464a;
-  --ko-text-muted: #77767b;
+  /* ─── 라이트 — 찬 흰 바탕 위의 남색 ──────────────────────────────────── */
+  --ko-surface-0: var(--kh-mist);
+  --ko-surface-1: #f1f5f9;
+  --ko-surface-2: #e8eef5;
+  --ko-surface-3: #dbe3ee;
 
-  --ko-border-subtle: color-mix(in srgb, var(--kh-giwa) 12%, transparent);
-  --ko-border-default: color-mix(in srgb, var(--kh-giwa) 24%, transparent);
-  --ko-border-strong: color-mix(in srgb, var(--kh-giwa) 45%, transparent);
+  --ko-text-primary: var(--kh-navy);
+  --ko-text-secondary: #475569;
+  --ko-text-muted: #64748b;
 
-  --ko-accent-primary: var(--kh-pine);
-  --ko-accent-primary-hover: #143620;
-  --ko-accent-primary-active: #0f2917;
-  --ko-accent-primary-bg: color-mix(in srgb, var(--kh-pine) 10%, transparent);
-  --ko-focus-ring: 2px solid var(--kh-pine);
+  --ko-border-subtle: color-mix(in srgb, var(--kh-navy) 10%, transparent);
+  --ko-border-default: color-mix(in srgb, var(--kh-navy) 20%, transparent);
+  --ko-border-strong: color-mix(in srgb, var(--kh-navy) 42%, transparent);
+
+  --ko-accent-primary: var(--kh-blue);
+  --ko-accent-primary-hover: #1d4ed8;
+  --ko-accent-primary-active: #1e40af;
+  --ko-accent-primary-bg: color-mix(in srgb, var(--kh-blue) 10%, transparent);
+  --ko-focus-ring: 2px solid var(--kh-blue);
   /* 채움용과 글씨용을 나눈다 — 같은 색이 바탕일 때와 글자일 때 요구 대비가 다르다.
-   * 라이트에서는 소나무가 둘 다 통과하므로 값이 같다. */
-  --ko-accent-text: var(--kh-pine);
+   * 파랑 원색은 찬 흰 바탕 위 글씨로 4.9:1 이라 한 단계 짙은 값을 글씨에 쓴다(6.3:1). */
+  --ko-accent-text: #1d4ed8;
   color-scheme: only light;
 
   /* 어두운 판 위에 놓이는 것들 — 라이트 모드에서도 카드·아케이드는 검다.
@@ -88,19 +97,19 @@
 
   /* ─── 밝은 카드 — 목록·색인·결과처럼 읽는 면. 바탕보다 한 단계 밝고 얇은 테두리가 경계다.
    * 어두운 판(.kh-slab)은 직접 조작하는 장치에만 남긴다. */
-  --kh-card: #fffdf8;
-  --kh-card-border: color-mix(in srgb, var(--kh-giwa) 12%, transparent);
+  --kh-card: #ffffff;
+  --kh-card-border: color-mix(in srgb, var(--kh-navy) 10%, transparent);
   --kh-radius-card: 14px;
   --kh-radius-pill: 9999px;
 
-  /* ─── 놀이 색 — 뽑기 장치의 칸 띠·캡슐·상자. 오방색을 한 단계 낮춘 값이라 한지와 송연
-   * 양쪽에서 선다. 채움 전용이고 글씨색으로 쓰지 않는다. */
-  --kh-play-1: #3d6a8f; /* 쪽 */
-  --kh-play-2: #c0503f; /* 주홍 */
-  --kh-play-3: #d6a13a; /* 치자 */
-  --kh-play-4: #4a7d5c; /* 솔 */
-  --kh-play-5: #7b5a86; /* 자주 */
-  --kh-play-6: #b38b6d; /* 황토 */
+  /* ─── 놀이 색 — 뽑기 장치의 칸·캡슐·상자와 서비스 아이콘 함. 보드게임 말판처럼 선명한 여섯 색.
+   * 채움 전용이고 글씨색으로 쓰지 않는다. */
+  --kh-play-1: #3b82f6; /* 파랑 */
+  --kh-play-2: #f2634e; /* 다홍 */
+  --kh-play-3: #fbbf24; /* 노랑 */
+  --kh-play-4: #34b97d; /* 초록 */
+  --kh-play-5: #8b5cf6; /* 보라 */
+  --kh-play-6: #f472b6; /* 분홍 */
 
   /* ─── 형태 ───────────────────────────────────────────────────────────── */
   --kh-radius: 4px;
@@ -128,8 +137,8 @@
    * 밝은 면 위의 먹선은 줄무늬로 도드라지고, 어두운 면 위에서는 아예 사라진다. */
   --kh-grain-ink: rgb(0 0 0 / 0.022);
 
-  /* 먹 캔버스(InkWash)의 먹 색 — RGB 세 자리. 한지 위에는 기와 먹빛. */
-  --kh-ink-wash: 29 29 31;
+  /* 먹 캔버스(InkWash)의 먹 색 — RGB 세 자리. 찬 흰 바탕 위에는 남색 먹. */
+  --kh-ink-wash: 15 23 42;
 
   /* 사진 위에 얹는 막. 스크린샷 픽셀이 무엇이든 그 위 버튼의 **경계**가 배경과 3:1 을
    * 지키게 아래쪽을 눌러 준다(글자 대비는 버튼 자신의 두 색이 정한다).
@@ -386,9 +395,9 @@
   gap: var(--ko-space-2);
   min-height: 44px;
   padding: 0 var(--ko-space-5);
-  border: 1px solid var(--kh-giwa);
+  border: 1px solid var(--kh-action, var(--kh-giwa));
   border-radius: var(--kh-radius);
-  background: var(--kh-giwa);
+  background: var(--kh-action, var(--kh-giwa));
   color: var(--kh-hanji);
   font-family: var(--kh-font-mono);
   font-size: var(--ko-text-sm);
@@ -401,8 +410,8 @@
 }
 
 .kh-button:hover {
-  background: var(--kh-ink);
-  border-color: var(--kh-ink);
+  background: var(--kh-action-hover, var(--kh-ink));
+  border-color: var(--kh-action-hover, var(--kh-ink));
 }
 
 /** 유령 버튼 — 황토 테두리만 */

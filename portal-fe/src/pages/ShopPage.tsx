@@ -19,7 +19,7 @@ import { getUserId } from '../auth/auth';
 import { formatWon } from './shopFormat';
 import './Shop.css';
 import { useHeritageSurface } from '../hooks/useHeritageSurface';
-import DrawSheet from '../components/draw/DrawSheet';
+import DrawPanel from '../components/draw/DrawPanel';
 import FavoriteButton from '../components/favorite/FavoriteButton';
 const formatPrice = (n: string | number) => `₩${Math.round(Number(n)).toLocaleString('ko-KR')}`;
 
@@ -39,6 +39,8 @@ interface DisplayProduct {
 
 interface PageData {
   mode: 'browse' | 'search';
+  /** 이 목록을 부른 검색어 — 둘러보기는 빈 문자열 */
+  query: string;
   searchId: string | null;
   products: DisplayProduct[];
   totalElements: number;
@@ -85,21 +87,33 @@ export default function ShopPage() {
   const [data, setData] = useState<PageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // 뽑기 — 지금 모드(브라우즈/검색)의 결과 중 무작위 페이지 하나(60개)를 판에 꽂는다
-  const [pickOpen, setPickOpen] = useState(false);
+  // 선물 상자의 후보 — 지금 모드(둘러보기/검색)의 결과 가운데 무작위 한 쪽(60개)을 담는다
   const [pick, setPick] = useState<{ items: DisplayProduct[]; searchId: string | null } | null>(null);
   const [pickError, setPickError] = useState(false);
-  const openPick = () => {
-    setPickOpen(true);
+  // 쪽을 고르려면 전체 건수를 알아야 해서 목록이 온 뒤에 부른다. 쪽을 넘길 때는 다시 부르지 않는다
+  const poolQuery = data ? data.query : null;
+  const poolTotal = data ? data.totalElements : null;
+  useEffect(() => {
+    if (poolQuery === null || poolTotal === null || poolTotal === 0) return;
+    let cancelled = false;
     setPick(null);
     setPickError(false);
-    const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / 60));
-    const page = Math.floor(Math.random() * pages);
-    const load = keyword.trim() === ''
-      ? fetchProducts(page, 60).then((r) => ({ items: r.products.map(fromBrowse), searchId: null }))
-      : searchProducts(keyword, page, 60).then((r) => ({ items: r.products.map(fromSearch), searchId: r.searchId }));
-    load.then(setPick).catch(() => setPickError(true));
-  };
+    const pages = Math.max(1, Math.ceil(poolTotal / 60));
+    const randomPage = Math.floor(Math.random() * pages);
+    const load = poolQuery.trim() === ''
+      ? fetchProducts(randomPage, 60).then((r) => ({ items: r.products.map(fromBrowse), searchId: null }))
+      : searchProducts(poolQuery, randomPage, 60).then((r) => ({ items: r.products.map(fromSearch), searchId: r.searchId }));
+    load
+      .then((r) => {
+        if (!cancelled) setPick(r);
+      })
+      .catch(() => {
+        if (!cancelled) setPickError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [poolQuery, poolTotal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,6 +127,7 @@ export default function ShopPage() {
           if (cancelled) return;
           setData({
             mode: 'browse',
+            query: '',
             searchId: null,
             products: res.products.map(fromBrowse),
             totalElements: res.totalElements,
@@ -123,6 +138,7 @@ export default function ShopPage() {
           if (cancelled) return;
           setData({
             mode: 'search',
+            query: keyword,
             searchId: res.searchId,
             products: res.products.map(fromSearch),
             totalElements: res.totalElements,
@@ -255,12 +271,11 @@ export default function ShopPage() {
           <button type="submit" className="shop-btn-primary">
             검색
           </button>
-          <button type="button" className="kh-button kh-button-ghost shop-pick-btn" aria-haspopup="dialog" onClick={openPick}>
-            상품 뽑기
-          </button>
         </form>
-        {pickOpen && (
-          <DrawSheet<DisplayProduct>
+        {/* 선물 상자 — 결과가 0건이면 뽑을 것이 없어 그리지 않는다 */}
+        {poolTotal !== null && poolTotal > 0 && (
+          <div className="shop-draw">
+          <DrawPanel<DisplayProduct>
             device="giftbox"
             label="상품 뽑기"
             headline="상자를 열어 상품 하나를 확인해 보세요"
@@ -272,12 +287,11 @@ export default function ShopPage() {
               image: null,
               badge: p.status === 'ACTIVE' ? '판매 중' : '품절',
             })}
-            caption={[keyword.trim() === '' ? '전체 상품' : `"${keyword}" 검색 결과`, `${data?.totalElements ?? 0}개`]}
+            caption={[poolQuery === null || poolQuery.trim() === '' ? '전체 상품' : `"${poolQuery}" 검색 결과`, `${poolTotal}개`]}
             goLabel="상품 보기"
             againLabel="다른 상품 뽑기"
             aside={(p) => <FavoriteButton type="PRODUCT" targetKey={p.productId} />}
             onGo={(p) => {
-              setPickOpen(false);
               // 검색 모드에서 뽑힌 것도 클릭이다 — 그 페이지의 searchId 로 남긴다
               if (pick?.searchId && p.position != null) {
                 const userId = getUserId();
@@ -293,8 +307,8 @@ export default function ShopPage() {
               }
               navigate(`/shop/products/${p.productId}`, { viewTransition: true });
             }}
-            onClose={() => setPickOpen(false)}
           />
+          </div>
         )}
 
         {loading && (

@@ -69,7 +69,9 @@ describe('BlogHomePage', () => {
       space(1, 'tech', '기술', '서버 · 검색 · 데이터'),
       space(2, 'harness', 'AI 하네스', '도메인별 베스트 CLAUDE.md · 에이전트 하네스 공유'),
     ]);
-    vi.mocked(fetchPosts).mockImplementation(async ({ categoryPath } = {}) => {
+    vi.mocked(fetchPosts).mockImplementation(async ({ categoryPath, size } = {}) => {
+      // 카드 뽑기의 후보 요청 — 목록의 글과 제목이 겹치지 않게 다른 글을 준다
+      if (size === 60) return page([post(20, '뽑기 후보 글', '/tech/server')]);
       if (categoryPath === '/harness') return page([post(9, '주문 서비스 CLAUDE.md', '/harness')]);
       if (categoryPath === '/tech') return page([post(8, '검색 랭킹 개선기', '/tech/server')]);
       return page([post(1, '최신 글 하나', '/tech/server')]);

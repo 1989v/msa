@@ -17,6 +17,8 @@ export interface DispenserStageProps<T> {
   onPicked?: (item: T) => void;
   minCards?: number;
   skin?: DispenserSkin;
+  /** 판의 바탕 — 밝은 판은 서비스 화면에 펼친 카드 뽑기가 쓴다 */
+  tone?: 'dark' | 'light';
   label: string;
   /** 판 아래 한 줄 — 왼쪽(출처) · 오른쪽(개수 등) */
   caption: [string, string];
@@ -37,6 +39,7 @@ export default function DispenserStage<T>({
   onPicked,
   minCards,
   skin = 'hanji',
+  tone = 'dark',
   label,
   caption,
   pickLabel,
@@ -65,8 +68,8 @@ export default function DispenserStage<T>({
   }, [spinOnMount, items]);
 
   return (
-    <div className="kh-slab-offset dsp-offset">
-      <div className="kh-slab kh-grain dsp-stage">
+    <div className={tone === 'light' ? 'dsp-offset' : 'kh-slab-offset dsp-offset'}>
+      <div className={tone === 'light' ? 'dsp-stage dsp-stage--light' : 'kh-slab kh-grain dsp-stage'}>
         <div ref={hostRef} className={`dsp-host dsp-host--${skin}`} />
         <button type="button" className="dsp-btn kh-mono kh-press" onClick={spin} disabled={spinning}>
           {pickLabel} <span aria-hidden="true">↻</span>

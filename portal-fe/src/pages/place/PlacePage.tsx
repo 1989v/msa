@@ -35,8 +35,7 @@ import {
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
-import DrawSheet from '../../components/draw/DrawSheet';
-import { attractionCard, attractionGroup, attractionIcon } from '../../components/draw/drawCards';
+import PlaceDrawBoard from './PlaceDrawBoard';
 import Footer from '../../components/Footer';
 import ThemeToggle from '../../components/ThemeToggle';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
@@ -433,12 +432,6 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // KhSheet 는 onClose 가 바뀔 때마다 패널로 포커스를 옮긴다 — closeFilterSheet 와 같은 이유로 고정한다
   const closeRegionSheet = useCallback(() => setRegionSheetOpen(false), []);
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  // 뽑기 — 지금 조건의 결과 중 무작위 페이지 하나(60곳)를 판에 꽂는다. 첫 페이지만 꽂으면
-  // 늘 같은 60곳에서만 뽑히므로 페이지를 먼저 뽑는다.
-  const [pickOpen, setPickOpen] = useState(false);
-  const [pickItems, setPickItems] = useState<Attraction[] | null>(null);
-  const [pickError, setPickError] = useState(false);
-
   const mapDivRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<Map<string, any>>(new Map());
@@ -1621,58 +1614,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           <button type="button" className="place-btn" onClick={nearMe}>
             {L.nearMe}
           </button>
-          <button
-            type="button"
-            className="place-btn"
-            aria-haspopup="dialog"
-            onClick={() => {
-              setPickOpen(true);
-              setPickItems(null);
-              setPickError(false);
-              const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / 60));
-              searchAttractions({ ...query, page: Math.floor(Math.random() * pages), size: 60 })
-                .then((r) => setPickItems(r.attractions))
-                .catch(() => setPickError(true));
-            }}
-          >
-            {lang === 'ko' ? '뽑기' : 'Pick one'}
-          </button>
         </form>
-        {pickOpen && (
-          <DrawSheet<Attraction>
-            device="board"
-            lang={lang}
-            label={lang === 'ko' ? '조건에 맞는 관광지 뽑기' : 'Pick one from these'}
-            headline={lang === 'ko' ? '주사위를 굴려 여행지를 정해 보세요' : 'Roll the dice to pick a place'}
-            items={pickItems}
-            error={pickError}
-            describe={(a) => attractionCard(a, a.category ? (L.categories[a.category] ?? a.category) : null)}
-            group={attractionGroup}
-            cellIcon={attractionIcon}
-            caption={[
-              lang === 'ko' ? '지금 조건' : 'Current filters',
-              lang === 'ko'
-                ? `${(data?.totalElements ?? 0).toLocaleString()}곳 중 ${pickItems?.length ?? 0}곳`
-                : `${pickItems?.length ?? 0} of ${(data?.totalElements ?? 0).toLocaleString()}`,
-            ]}
-            goLabel={lang === 'ko' ? '이곳 보기' : 'Open'}
-            againLabel={lang === 'ko' ? '다른 곳 뽑기' : 'Pick another'}
-            aside={(a) => (
-              <FavoriteButton
-                type="ATTRACTION"
-                targetKey={a.id}
-                lang={lang}
-                tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
-                onBeforeLogin={saveHubState}
-              />
-            )}
-            onGo={(a) => {
-              setPickOpen(false);
-              navigate(attractionPath(lang, a.id));
-            }}
-            onClose={() => setPickOpen(false)}
-          />
-        )}
 
         {/* 필터 한 줄(두 폭 공통) — 지역 트리거 + 핵심 분류 칩 셋 + 「필터 N」. 나머지 칩은 시트 안에 있다 */}
         <div className="place-filter-bar">
@@ -1886,6 +1828,19 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                 </button>
               ))}
             </section>
+          )}
+          {/* 주사위 보드 — 목록 맨 위. 지도 상태의 좁은 결과 패널에서는 그리지 않는다 */}
+          {(isMobile || listOpen) && !pickingRegion && !(listFirst && mobileView === 'map') && (
+            <PlaceDrawBoard
+              query={query}
+              total={data?.totalElements ?? 0}
+              lang={lang}
+              categoryLabel={(category) => L.categories[category] ?? category}
+              screenRef={screenRef}
+              viewId={viewId}
+              onBeforeLogin={saveHubState}
+              onOpen={(a) => navigate(attractionPath(lang, a.id))}
+            />
           )}
           {(isMobile || listOpen) && !pickingRegion && (
             <section className="place-list" aria-busy={isLoading}>

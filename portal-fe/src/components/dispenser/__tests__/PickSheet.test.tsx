@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import PickSheet from '../PickSheet';
+import PickSheet, { PickPanel } from '../PickSheet';
 
 /*
  * 뽑기 시트의 상태 — 판이 도는 동안에는 앞서 뽑힌 것으로 갈 수 없어야 한다.
@@ -74,5 +74,40 @@ describe('PickSheet', () => {
     fireEvent.click(goButton());
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onGo).toHaveBeenCalledWith(ITEMS[1]);
+  });
+});
+
+describe('PickPanel — 화면에 펼친 카드 뽑기', () => {
+  beforeEach(() => { vi.useFakeTimers(); spinTo.mockClear(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('들어오자마자 돌지 않고, 버튼을 눌러야 돈다', async () => {
+    const onGo = vi.fn();
+    render(
+      <PickPanel<Item>
+        label="글 뽑기"
+        headline="카드를 섞어 글 한 편을 골라 드립니다"
+        spinLabel="글 뽑기"
+        items={ITEMS}
+        render={(item) => item.title}
+        describe={(item) => ({ title: item.title, meta: '' })}
+        caption={['최근 글', '2편']}
+        goLabel="읽기"
+        onGo={onGo}
+      />,
+    );
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(spinTo).not.toHaveBeenCalled();
+    expect(screen.getByText('카드를 뽑으면 글이 여기에 나옵니다')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /읽기/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /글 뽑기/ }));
+    expect(spinTo).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /읽기/ })).toBeDisabled();
+
+    await settle(ITEMS[1]);
+    fireEvent.click(screen.getByRole('button', { name: /읽기/ }));
+    expect(onGo).toHaveBeenCalledWith(ITEMS[1]);
+    expect(screen.getByRole('button', { name: /다시 뽑기/ })).toBeTruthy();
   });
 });

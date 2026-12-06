@@ -204,9 +204,9 @@
   flex-direction: column;
   gap: var(--ko-space-2);
   padding: var(--ko-space-4);
-  background: var(--ko-surface-1);
-  border: 1px solid var(--ko-border-subtle);
-  border-radius: var(--kh-radius-asym, var(--ko-radius-lg));
+  background: var(--kh-card, var(--ko-surface-1));
+  border: 1px solid var(--kh-card-border, var(--ko-border-subtle));
+  border-radius: var(--kh-radius-card, var(--ko-radius-lg));
   text-align: left;
   font-family: inherit;
   color: var(--ko-text-primary);
@@ -543,3 +543,8 @@ button.shop-product-card {
   font-variant-numeric: tabular-nums;
 }
 
+
+/* 선물 상자 — 첫 화면에 펼친 뽑기 */
+.shop-draw {
+  margin: 0 0 var(--ko-space-6);
+}

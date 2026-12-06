@@ -45,7 +45,8 @@ const item = (id: string): Attraction => ({
 /** 조건이 바뀌어도 같은 두 관광지를 준다 — ④ 가 다른 view 에서 같은 카드의 찜을 뒤집는다. */
 function respond(q: AttractionQuery) {
   return Promise.resolve({
-    searchId: 's', attractions: [item('a1'), item('a2')], totalElements: 2, totalPages: 1,
+    // 주사위 보드의 후보 요청(60곳)은 목록과 이름이 겹치지 않는 곳을 준다
+    searchId: 's', attractions: q.size === 60 ? [item('d1'), item('d2')] : [item('a1'), item('a2')], totalElements: 2, totalPages: 1,
     currentPage: q.page ?? 0, attributeFacets: null,
   });
 }
@@ -267,7 +268,7 @@ describe('PlacePage 계측 — 실제 트래커', () => {
     };
     vi.mocked(searchAttractions).mockImplementation((q) =>
       Promise.resolve({
-        searchId: 's', attractions: [rich, item('a2')], totalElements: 2, totalPages: 1, currentPage: q.page ?? 0, attributeFacets: null,
+        searchId: 's', attractions: q.size === 60 ? [item('d1'), item('d2')] : [rich, item('a2')], totalElements: 2, totalPages: 1, currentPage: q.page ?? 0, attributeFacets: null,
       }),
     );
     const expected = cardFacts(rich, 'ko', todayKst()).badges.map((b) => b.code);

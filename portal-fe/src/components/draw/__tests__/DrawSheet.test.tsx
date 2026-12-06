@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DrawSheet, { type DrawDevice } from '../DrawSheet';
+import DrawPanel from '../DrawPanel';
 import { toneOf } from '../drawLogic';
 
 interface Place {
@@ -204,6 +205,40 @@ describe('선물 상자', () => {
       seen.add((onGo.mock.calls.at(-1)![0] as Place).id);
     }
     expect(seen.size).toBe(places.length);
+  });
+});
+
+describe('화면에 펼친 패널', () => {
+  const panel = (onGo = vi.fn()) => (
+    <DrawPanel<Place>
+      device="board"
+      label="관광지 뽑기"
+      headline="주사위를 굴려 여행지를 정해 보세요"
+      items={places}
+      describe={(p) => ({ title: p.title, meta: p.region, image: null, badge: null })}
+      group={(p) => p.region}
+      caption={['지금 조건', '20곳']}
+      goLabel="이곳 보기"
+      againLabel="다른 곳 뽑기"
+      onGo={onGo}
+      random={fixed}
+    />
+  );
+
+  it('들어오는 사람의 포커스를 가져가지 않고, 결과가 설 자리에 무엇이 나올지 적어 둔다', () => {
+    render(panel());
+    expect(document.activeElement).toBe(document.body);
+    expect(screen.getByText('주사위를 굴리면 도착한 곳이 여기에 나옵니다')).toBeTruthy();
+  });
+
+  it('굴리면 적어 둔 한 줄이 결과로 바뀌고, 결과는 말이 선 칸이다', () => {
+    render(panel());
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    expect(screen.queryByText('주사위를 굴리면 도착한 곳이 여기에 나옵니다')).toBeNull();
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+    // 장치는 문서에 그대로 남아 있다 — 넓은 칸에서는 결과와 나란히 보이고, 좁은 칸에서는 스타일이 가린다
+    expect(document.querySelector('.draw-cta')).not.toBeNull();
   });
 });
 

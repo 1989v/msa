@@ -1,50 +1,38 @@
-/* 뽑기 시트 — 주사위 보드 · 캡슐 기계 · 선물 상자와 결과 화면.
- * 색은 k-heritage.css 의 토큰만 쓴다(밝은 카드 · 놀이 색). 움직임은 transform 과 opacity 뿐이다. */
+/* 뽑기 — 주사위 보드 · 캡슐 기계 · 선물 상자와 결과 화면. 시트(DrawSheet)와 화면에 펼친 패널(DrawPanel)이 같이 쓴다.
+ * 색은 k-heritage.css 의 토큰만 쓴다. 장치는 말판 장난감처럼 그린다 — 선명한 놀이 색, 남색 외곽선,
+ * 아래로 두께가 보이는 단색 턱. 턱은 흐림 없는 단색이라 그림자가 아니라 물건의 옆면이다. */
+
+.draw-core {
+  --draw-accent: var(--kh-play-1);
+  /* 장치의 흰 면과 외곽선 — 정경이 어두워도 장난감은 제 색을 지킨다 */
+  --draw-paper: var(--kh-hanji);
+  --draw-ink: var(--kh-navy, var(--kh-giwa));
+  --draw-cta: var(--kh-play-3);
+}
+
+.draw-core--capsule {
+  --draw-accent: var(--kh-play-6);
+  --draw-cta: var(--kh-play-6);
+}
+
+.draw-core--giftbox {
+  --draw-accent: var(--kh-play-2);
+  --draw-cta: var(--kh-play-2);
+}
+
+.draw-core [data-tone='0'] { --draw-tone: var(--kh-play-1); }
+.draw-core [data-tone='1'] { --draw-tone: var(--kh-play-2); }
+.draw-core [data-tone='2'] { --draw-tone: var(--kh-play-3); }
+.draw-core [data-tone='3'] { --draw-tone: var(--kh-play-4); }
+.draw-core [data-tone='4'] { --draw-tone: var(--kh-play-5); }
+.draw-core [data-tone='5'] { --draw-tone: var(--kh-play-6); }
+
+/* ─── 시트 ───────────────────────────────────────────────────────────────── */
 
 .draw-sheet {
-  --draw-accent: var(--kh-play-1);
   position: relative;
   max-height: min(92vh, 780px);
   border-radius: 20px 20px 0 0;
-}
-
-.draw-sheet--cards {
-  --draw-accent: var(--kh-play-6);
-}
-
-/* 카드 뽑기(블로그)의 판 — 시트의 둥근 모서리에 맞추고 어긋난 뒤판은 걷는다.
- * 두 스타일 파일이 실리는 순서가 화면마다 달라서 선택자를 한 단계 올려 둔다 */
-.draw-sheet.dsp-sheet .dsp-offset::before {
-  display: none;
-}
-
-.draw-sheet.dsp-sheet .dsp-offset {
-  margin: var(--ko-space-3) 0 0;
-}
-
-.draw-sheet.dsp-sheet .dsp-result {
-  padding: var(--ko-space-4) 0 var(--ko-space-2);
-}
-
-.draw-sheet .dsp-stage {
-  border-radius: var(--kh-radius-card);
-}
-
-.draw-sheet .dsp-result-acts .draw-btn {
-  flex: 1;
-}
-
-.draw-btn:disabled {
-  opacity: 0.62;
-  cursor: progress;
-}
-
-.draw-sheet--capsule {
-  --draw-accent: var(--kh-play-5);
-}
-
-.draw-sheet--giftbox {
-  --draw-accent: var(--kh-play-2);
 }
 
 @media (min-width: 768px) {
@@ -55,12 +43,9 @@
   }
 }
 
-.draw-sheet [data-tone='0'] { --draw-tone: var(--kh-play-1); }
-.draw-sheet [data-tone='1'] { --draw-tone: var(--kh-play-2); }
-.draw-sheet [data-tone='2'] { --draw-tone: var(--kh-play-3); }
-.draw-sheet [data-tone='3'] { --draw-tone: var(--kh-play-4); }
-.draw-sheet [data-tone='4'] { --draw-tone: var(--kh-play-5); }
-.draw-sheet [data-tone='5'] { --draw-tone: var(--kh-play-6); }
+.draw-sheet--cards {
+  --draw-accent: var(--kh-play-5);
+}
 
 .draw-close {
   position: absolute;
@@ -88,13 +73,69 @@
   outline-offset: -4px;
 }
 
+/* 카드 뽑기(블로그)의 판 — 시트의 둥근 모서리에 맞추고 어긋난 뒤판은 걷는다.
+ * 두 스타일 파일이 실리는 순서가 화면마다 달라서 선택자를 한 단계 올려 둔다 */
+.draw-sheet.dsp-sheet .dsp-offset::before {
+  display: none;
+}
+
+.draw-sheet.dsp-sheet .dsp-offset {
+  margin: var(--ko-space-3) 0 0;
+}
+
+.draw-sheet.dsp-sheet .dsp-result {
+  padding: var(--ko-space-4) 0 var(--ko-space-2);
+}
+
+.draw-sheet .dsp-stage {
+  border-radius: var(--kh-radius-card);
+}
+
+.draw-sheet .dsp-result-acts .draw-btn {
+  flex: 1;
+}
+
+/* ─── 패널 — 서비스 첫 화면에 펼친 자리 ───────────────────────────────────── */
+
+/* 패널은 놓인 칸의 폭을 기준으로 배치를 고른다 — 넓은 본문에서는 나란히, 좁은 목록 칸에서는 번갈아 */
+.draw-panel {
+  margin: 0;
+  container: draw-panel / inline-size;
+}
+
 .draw-skeleton {
   aspect-ratio: 1;
   margin-top: var(--ko-space-3);
   border-radius: var(--kh-radius-card);
 }
 
-/* ─── 버튼 — 알약 모양. 채움은 먹빛, 보조는 테두리 ──────────────────────── */
+.draw-panel .draw-skeleton {
+  aspect-ratio: auto;
+  height: 360px;
+  margin-top: 0;
+}
+
+/* 넓은 칸의 패널 — 장치와 결과가 나란히 선다 */
+@container draw-panel (min-width: 760px) {
+  .draw-core--side {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--ko-space-5);
+    align-items: stretch;
+  }
+
+  .draw-core--side > .kh-status,
+  .draw-core--side > .draw-skeleton,
+  .draw-core--side > .draw-caption {
+    grid-column: 1 / -1;
+  }
+
+  .draw-core--side > .draw-caption {
+    margin-top: 0;
+  }
+}
+
+/* ─── 버튼 — 알약 모양. 채움은 남색, 보조는 테두리 ──────────────────────── */
 
 .draw-btn {
   display: inline-flex;
@@ -132,25 +173,49 @@
 }
 
 .draw-btn--primary {
-  border-color: var(--kh-giwa);
-  background: var(--kh-giwa);
+  border-color: var(--kh-action, var(--kh-giwa));
+  background: var(--kh-action, var(--kh-giwa));
   color: var(--kh-hanji);
 }
 
 .draw-btn--primary:hover {
-  background: var(--kh-ink);
+  background: var(--kh-action-hover, var(--kh-ink));
 }
 
-/* 어두운 정경에서는 먹빛 버튼이 바탕에 묻힌다 — .kh-button 과 같이 청자로 채운다 */
+/* 어두운 정경에서는 남색 버튼이 바탕에 묻힌다 — .kh-button 과 같이 청자로 채운다 */
 :root[data-surface='heritage'][data-theme='dark'] .draw-btn--primary {
   border-color: var(--kh-celadon);
   background: var(--kh-celadon);
   color: var(--kh-hanji);
 }
 
-.draw-btn[aria-disabled='true'] {
+.draw-btn[aria-disabled='true'],
+.draw-btn:disabled {
   opacity: 0.62;
   cursor: progress;
+}
+
+/* 장치의 버튼 — 장난감 단추처럼 장치 색으로 채우고 아래에 턱을 둔다. 글씨는 남색(놀이 색 위 5:1 이상) */
+.draw-core .draw-cta,
+:root[data-surface='heritage'][data-theme='dark'] .draw-core .draw-cta {
+  width: 100%;
+  max-width: 320px;
+  min-height: 52px;
+  border: 3px solid var(--draw-ink);
+  background: var(--draw-cta);
+  color: var(--draw-ink);
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--draw-ink);
+  margin-bottom: 4px;
+}
+
+.draw-core .draw-cta:hover {
+  background: color-mix(in srgb, var(--draw-cta) 86%, var(--draw-paper));
+}
+
+.draw-core .draw-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--draw-ink);
 }
 
 .draw-pill {
@@ -171,22 +236,66 @@
 /* ─── 장치 화면 ──────────────────────────────────────────────────────────── */
 
 .draw-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--ko-space-4);
+  overflow: hidden;
   margin-top: var(--ko-space-3);
   padding: var(--ko-space-5) var(--ko-space-4) var(--ko-space-4);
   border: 1px solid var(--kh-card-border);
-  border-radius: var(--kh-radius-card);
-  background: color-mix(in srgb, var(--draw-accent) 9%, var(--kh-card));
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--draw-accent) 30%, var(--kh-card)),
+    color-mix(in srgb, var(--draw-accent) 9%, var(--kh-card))
+  );
 }
 
-.draw-stage[hidden] {
+.draw-panel .draw-stage {
+  margin-top: 0;
+}
+
+/* 좁은 화면과 시트에서는 결과가 뜨면 장치가 물러난다. 넓은 화면의 패널은 둘 다 둔다 */
+.draw-core[data-view='result'] .draw-stage {
   display: none;
 }
 
+@container draw-panel (min-width: 760px) {
+  .draw-core--side[data-view='result'] .draw-stage {
+    display: flex;
+  }
+}
+
+/* 보드 위 하늘의 구름 — 장식 */
+.draw-core--board .draw-stage::before,
+.draw-core--board .draw-stage::after {
+  content: '';
+  position: absolute;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--draw-paper) 80%, transparent);
+  pointer-events: none;
+}
+
+.draw-core--board .draw-stage::before {
+  top: 18px;
+  left: -14px;
+  width: 84px;
+  box-shadow: 26px -9px 0 -3px color-mix(in srgb, var(--draw-paper) 80%, transparent);
+}
+
+.draw-core--board .draw-stage::after {
+  top: 52px;
+  right: -20px;
+  width: 104px;
+  box-shadow: -30px -10px 0 -4px color-mix(in srgb, var(--draw-paper) 80%, transparent);
+}
+
 .draw-headline {
+  position: relative;
+  z-index: 1;
   margin: 0;
   color: var(--ko-text-primary);
   font-size: var(--ko-text-lg);
@@ -195,11 +304,6 @@
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
-}
-
-.draw-cta {
-  width: 100%;
-  max-width: 320px;
 }
 
 .draw-caption {
@@ -214,17 +318,21 @@
 /* ─── 주사위 보드 ────────────────────────────────────────────────────────── */
 
 .draw-board {
-  --draw-pad: 6px;
+  --draw-pad: 8px;
   --draw-gap: 4px;
   --draw-cell: calc((100% - 2 * var(--draw-pad) - 4 * var(--draw-gap)) / 5);
   position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   aspect-ratio: 1;
   container-type: inline-size;
-  border: 1px solid var(--kh-card-border);
-  border-radius: var(--kh-radius-card);
-  background: color-mix(in srgb, var(--draw-accent) 20%, var(--kh-card));
+  margin-bottom: 6px;
+  border: 3px solid var(--draw-ink);
+  border-radius: 22px;
+  /* 잔디 */
+  background: color-mix(in srgb, var(--kh-play-4) 74%, var(--draw-paper));
+  box-shadow: 0 6px 0 var(--draw-ink);
 }
 
 .draw-board-ring {
@@ -243,72 +351,100 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: 16% 2px 2px;
-  border: 1px solid var(--kh-card-border);
-  border-radius: 8px;
-  background: var(--kh-card);
-  color: var(--ko-text-primary);
+  border: 2px solid var(--draw-ink);
+  border-radius: 10px;
+  background: var(--draw-tone, var(--kh-play-3));
+  color: var(--draw-ink);
   text-align: center;
 }
 
-.draw-cell-band {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 13%;
-  background: var(--draw-tone, var(--kh-play-6));
-}
-
-.draw-cell-icon {
+.draw-cell-art {
   display: flex;
-  color: var(--ko-text-secondary);
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 5% 0 3%;
 }
 
-.draw-cell-icon svg {
-  width: clamp(12px, 4.6cqw, 18px);
-  height: clamp(12px, 4.6cqw, 18px);
+.draw-cell-art svg {
+  width: auto;
+  height: 100%;
+  max-height: clamp(15px, 7.6cqw, 32px);
+  aspect-ratio: 1;
+}
+
+/* 칸 그림의 색 — 흰 면에 남색 외곽선, 그늘은 옅은 남색 */
+.dart-w {
+  fill: var(--draw-paper);
+  stroke: var(--draw-ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.dart-s {
+  fill: color-mix(in srgb, var(--draw-ink) 38%, var(--draw-paper));
+  stroke: var(--draw-ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.dart-l {
+  fill: none;
+  stroke: var(--draw-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.draw-cell-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  padding: 1px 2px;
+  border-top: 2px solid var(--draw-ink);
+  background: var(--draw-paper);
+  font-size: clamp(10px, 3.5cqw, 13px);
+  line-height: 1.15;
 }
 
 .draw-cell-name {
   display: -webkit-box;
   overflow: hidden;
-  font-size: clamp(10.5px, 3.7cqw, 13px);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 700;
   word-break: break-all;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
+/* 출발 칸 — 남색 바탕에 노란 이름판 */
 .draw-cell--start {
-  padding-top: 2px;
-  border-color: var(--ko-text-primary);
-  background: var(--ko-text-primary);
-  color: var(--ko-surface-0);
+  background: var(--draw-ink);
+}
+
+.draw-cell--start .draw-cell-plate {
+  background: var(--kh-play-3);
 }
 
 .draw-cell--start .draw-cell-name {
-  font-size: clamp(12px, 4.4cqw, 16px);
-  font-weight: 800;
+  font-size: 1.15em;
+  font-weight: 900;
 }
 
 .draw-cell.is-landed {
-  outline: 2px solid var(--kh-yeonji);
-  outline-offset: -2px;
+  z-index: 2;
+  overflow: visible;
+  box-shadow: 0 0 0 3px var(--kh-play-3), 0 0 0 5px var(--draw-ink);
   animation: draw-land 520ms var(--kh-ease-enter, ease-out);
 }
 
 @keyframes draw-land {
   from {
-    transform: scale(1.14);
+    transform: scale(1.18);
   }
   to {
     transform: none;
@@ -322,70 +458,110 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--ko-space-3);
+  gap: clamp(10px, 4cqw, 18px);
   padding: var(--ko-space-2);
+  border: 2px dashed color-mix(in srgb, var(--draw-ink) 32%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--kh-play-4) 44%, var(--draw-paper));
   text-align: center;
 }
 
+/* 주사위 — 여섯 면이 달린 정육면체. 나온 눈의 면이 앞으로 오게 돌린다 */
 .draw-die {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-content: space-between;
-  gap: 6%;
-  box-sizing: border-box;
-  width: clamp(46px, 18cqw, 66px);
-  aspect-ratio: 1;
-  padding: 14%;
-  border: 1.5px solid var(--ko-text-primary);
-  border-radius: 22%;
-  background: var(--kh-card);
+  --die: clamp(44px, 17cqw, 64px);
+  display: block;
+  width: var(--die);
+  height: var(--die);
+  perspective: 420px;
   cursor: pointer;
 }
 
+.draw-die[data-face='1'] { --die-turn: rotateX(0deg); }
+.draw-die[data-face='2'] { --die-turn: rotateY(-90deg); }
+.draw-die[data-face='3'] { --die-turn: rotateX(-90deg); }
+.draw-die[data-face='4'] { --die-turn: rotateX(90deg); }
+.draw-die[data-face='5'] { --die-turn: rotateY(90deg); }
+.draw-die[data-face='6'] { --die-turn: rotateY(180deg); }
+
+.draw-die-cube {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(-20deg) rotateY(-26deg) var(--die-turn, rotateX(0deg));
+  transform-style: preserve-3d;
+  transition: transform 360ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.draw-die.is-rolling .draw-die-cube {
+  animation: draw-tumble 720ms linear infinite;
+}
+
+@keyframes draw-tumble {
+  from {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(720deg) rotateY(540deg);
+  }
+}
+
+.draw-die-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: space-between;
+  gap: 5%;
+  box-sizing: border-box;
+  padding: 15%;
+  border: 2px solid var(--draw-ink);
+  border-radius: 20%;
+  background: var(--draw-paper);
+}
+
+.draw-die-face[data-value='1'] { transform: translateZ(calc(var(--die) / 2)); }
+.draw-die-face[data-value='2'] { transform: rotateY(90deg) translateZ(calc(var(--die) / 2)); }
+.draw-die-face[data-value='3'] { transform: rotateX(90deg) translateZ(calc(var(--die) / 2)); }
+.draw-die-face[data-value='4'] { transform: rotateX(-90deg) translateZ(calc(var(--die) / 2)); }
+.draw-die-face[data-value='5'] { transform: rotateY(-90deg) translateZ(calc(var(--die) / 2)); }
+.draw-die-face[data-value='6'] { transform: rotateY(180deg) translateZ(calc(var(--die) / 2)); }
+
 /* 눈의 크기를 직접 준다 — 줄 높이를 1fr 에 맡기면 높이가 정해지지 않은 격자에서 0 으로 접힌다 */
-.draw-die i {
+.draw-die-face i {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
 }
 
-.draw-die i.is-pip {
-  background: var(--ko-text-primary);
+.draw-die-face i.is-pip {
+  background: var(--draw-ink);
 }
 
-.draw-die.is-rolling {
-  animation: draw-tumble 360ms linear infinite;
-}
-
-@keyframes draw-tumble {
-  0% {
-    transform: rotate(0) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.14);
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
+.draw-die-face[data-value='1'] i.is-pip {
+  background: var(--kh-play-2);
 }
 
 .draw-board-message {
-  min-height: 2.5em;
+  max-width: 100%;
   margin: 0;
-  color: var(--ko-text-primary);
-  font-size: clamp(12px, 4.1cqw, 15px);
-  font-weight: 700;
+  padding: 4px 10px;
+  border: 2px solid var(--draw-ink);
+  border-radius: 999px;
+  background: var(--draw-paper);
+  color: var(--draw-ink);
+  font-size: clamp(11px, 3.7cqw, 14px);
+  font-weight: 800;
   line-height: 1.25;
   text-wrap: balance;
 }
 
+/* 말 — 칸 위에 떠 있는 열기구. 이름이 가려지지 않게 칸의 윗부분에 걸친다 */
 .draw-token {
   position: absolute;
+  z-index: 3;
   top: var(--draw-pad);
   left: var(--draw-pad);
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
   width: var(--draw-cell);
   height: var(--draw-cell);
   pointer-events: none;
@@ -393,13 +569,46 @@
 }
 
 .draw-token-pawn {
-  width: 52%;
-  height: 52%;
-  margin: -6% -4% 0 0;
-  fill: var(--kh-yeonji);
-  stroke: var(--kh-card);
-  stroke-width: 1.5;
-  animation: draw-hop 200ms ease-out;
+  position: absolute;
+  bottom: 50%;
+  left: 23%;
+  width: 54%;
+  animation: draw-hop 210ms ease-out;
+}
+
+.draw-token-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: draw-float 2.6s ease-in-out infinite;
+}
+
+.dbal-a {
+  fill: var(--kh-play-2);
+  stroke: var(--draw-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.dbal-b {
+  fill: var(--kh-play-3);
+}
+
+.dbal-basket {
+  fill: var(--kh-ocher);
+  stroke: var(--draw-ink);
+  stroke-width: 1.4;
+}
+
+.dbal-rope {
+  fill: none;
+  stroke: var(--draw-ink);
+  stroke-width: 1.1;
+}
+
+.dbal-shadow {
+  fill: color-mix(in srgb, var(--draw-ink) 28%, transparent);
 }
 
 @keyframes draw-hop {
@@ -407,20 +616,29 @@
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-30%);
+    transform: translateY(-24%);
   }
   100% {
     transform: translateY(0);
   }
 }
 
+@keyframes draw-float {
+  50% {
+    transform: translateY(-5%);
+  }
+}
+
 /* ─── 캡슐 기계 ──────────────────────────────────────────────────────────── */
 
 .draw-gacha {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(100%, 230px);
+  width: min(100%, 236px);
+  margin-bottom: 6px;
 }
 
 .draw-gacha-dome {
@@ -429,9 +647,23 @@
   width: 80%;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--draw-accent) 55%, var(--kh-card));
+  border: 3px solid var(--draw-ink);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--draw-accent) 7%, var(--kh-card));
+  background: color-mix(in srgb, var(--draw-paper) 78%, var(--kh-play-1));
+}
+
+/* 유리의 반사 — 왼쪽 위의 흰 호 */
+.draw-gacha-dome::after {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 13%;
+  width: 34%;
+  height: 20%;
+  border-top: 4px solid color-mix(in srgb, var(--draw-paper) 90%, transparent);
+  border-radius: 50%;
+  transform: rotate(-28deg);
+  pointer-events: none;
 }
 
 .draw-capsule {
@@ -439,10 +671,10 @@
   width: 23%;
   aspect-ratio: 1;
   margin: -11.5% 0 0 -11.5%;
-  border: 1px solid color-mix(in srgb, var(--kh-giwa) 28%, transparent);
+  border: 2px solid var(--draw-ink);
   border-radius: 50%;
-  /* 아래 반쪽은 정경과 무관하게 한지색이다 — 어두운 정경의 카드색으로 두면 통 바탕에 묻혀 반달로 보인다 */
-  background: linear-gradient(var(--draw-tone, var(--kh-play-6)) 0 50%, var(--kh-hanji) 50% 100%);
+  /* 아래 반쪽은 정경과 무관하게 흰 면이다 — 어두운 정경의 카드색으로 두면 통 바탕에 묻혀 반달로 보인다 */
+  background: linear-gradient(var(--draw-tone, var(--kh-play-3)) 0 50%, var(--draw-paper) 50% 100%);
   transition:
     opacity 200ms ease-out,
     scale 200ms ease-out;
@@ -474,26 +706,28 @@
   width: 100%;
   margin-top: -9%;
   padding: 15% 9% 7%;
-  border-radius: 18px 18px 14px 14px;
+  border: 3px solid var(--draw-ink);
+  border-radius: 20px 20px 16px 16px;
   background: var(--draw-accent);
+  box-shadow: 0 6px 0 var(--draw-ink);
 }
 
 .draw-gacha-knob {
   position: relative;
   width: 24%;
   aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--kh-giwa) 30%, transparent);
+  border: 3px solid var(--draw-ink);
   border-radius: 50%;
-  background: var(--kh-card);
+  background: var(--kh-play-3);
   cursor: pointer;
 }
 
 .draw-gacha-knob::after {
   content: '';
   position: absolute;
-  inset: 41% 12%;
+  inset: 40% 12%;
   border-radius: 4px;
-  background: var(--draw-accent);
+  background: var(--draw-ink);
 }
 
 .draw-gacha[data-phase='turning'] .draw-gacha-knob {
@@ -513,8 +747,9 @@
   justify-content: center;
   width: 42%;
   aspect-ratio: 1.5;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--kh-ink) 55%, var(--draw-accent));
+  border: 3px solid var(--draw-ink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--draw-ink) 72%, var(--draw-accent));
 }
 
 .draw-capsule-out {
@@ -545,20 +780,20 @@
   left: 0;
   right: 0;
   height: 50%;
-  border: 1px solid color-mix(in srgb, var(--kh-giwa) 28%, transparent);
+  border: 2px solid var(--draw-ink);
   transition: transform 380ms var(--kh-ease-enter, ease-out);
 }
 
 .draw-capsule-top {
   top: 0;
   border-radius: 999px 999px 0 0;
-  background: var(--draw-tone, var(--kh-play-6));
+  background: var(--draw-tone, var(--kh-play-3));
 }
 
 .draw-capsule-bottom {
   bottom: 0;
   border-radius: 0 0 999px 999px;
-  background: var(--kh-hanji);
+  background: var(--draw-paper);
 }
 
 .draw-capsule-out.is-open .draw-capsule-top {
@@ -586,7 +821,8 @@
 
 .draw-gift {
   position: relative;
-  width: min(58%, 176px);
+  z-index: 1;
+  width: min(58%, 180px);
   aspect-ratio: 1 / 1.08;
   margin: var(--ko-space-10) 0 var(--ko-space-2);
   cursor: pointer;
@@ -631,7 +867,7 @@
   width: 150%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--kh-play-3) 50%, transparent), transparent 62%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--kh-play-3) 60%, transparent), transparent 62%);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.4);
   transition:
@@ -654,12 +890,12 @@
   display: -webkit-box;
   overflow: hidden;
   padding: 8px 10px;
-  border: 1px solid var(--kh-card-border);
+  border: 2px solid var(--draw-ink);
   border-radius: 10px;
-  background: var(--kh-card);
-  color: var(--ko-text-primary);
+  background: var(--draw-paper);
+  color: var(--draw-ink);
   font-size: var(--ko-text-sm);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.3;
   text-align: center;
   -webkit-box-orient: vertical;
@@ -685,10 +921,12 @@
   bottom: 0;
   left: 8%;
   height: 60%;
-  border-radius: 6px 6px 12px 12px;
+  border: 3px solid var(--draw-ink);
+  border-radius: 6px 6px 14px 14px;
   background:
-    linear-gradient(90deg, transparent 0 40%, var(--kh-play-3) 40% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 0 39%, var(--draw-ink) 39% 40.5%, var(--kh-play-3) 40.5% 59.5%, var(--draw-ink) 59.5% 61%, transparent 61%),
     var(--draw-accent);
+  box-shadow: 0 6px 0 var(--draw-ink);
 }
 
 .draw-gift-lid {
@@ -698,10 +936,11 @@
   right: 0;
   left: 0;
   height: 22%;
-  border-radius: 8px;
+  border: 3px solid var(--draw-ink);
+  border-radius: 10px;
   background:
-    linear-gradient(90deg, transparent 0 41%, var(--kh-play-3) 41% 59%, transparent 59%),
-    color-mix(in srgb, var(--draw-accent) 82%, var(--kh-ink));
+    linear-gradient(90deg, transparent 0 40%, var(--draw-ink) 40% 41.5%, var(--kh-play-3) 41.5% 58.5%, var(--draw-ink) 58.5% 60%, transparent 60%),
+    color-mix(in srgb, var(--draw-accent) 84%, var(--draw-ink));
   transform-origin: 8% 100%;
   transition: transform 520ms var(--kh-ease-enter, ease-out);
 }
@@ -712,7 +951,7 @@
 
 .draw-gift-bow {
   position: absolute;
-  bottom: 96%;
+  bottom: 92%;
   left: 50%;
   width: 46%;
   aspect-ratio: 2.3;
@@ -726,6 +965,7 @@
   bottom: 0;
   width: 52%;
   height: 100%;
+  border: 3px solid var(--draw-ink);
   background: var(--kh-play-3);
 }
 
@@ -852,10 +1092,44 @@
   margin-top: var(--ko-space-2);
 }
 
+
+/* 넓은 화면의 패널에서는 결과가 장치 옆의 카드로 선다. 뽑기 전에는 무엇이 나올지 한 줄로 적어 둔다 */
+.draw-result--waiting {
+  display: none;
+}
+
+@container draw-panel (min-width: 760px) {
+  .draw-core--side .draw-result {
+    justify-content: center;
+    margin-top: 0;
+    padding: var(--ko-space-5);
+    border: 1px solid var(--kh-card-border);
+    border-radius: 20px;
+    background: var(--kh-card);
+  }
+
+  .draw-core--side .draw-result--waiting {
+    display: flex;
+    align-items: center;
+    gap: var(--ko-space-4);
+    color: var(--ko-text-muted);
+    text-align: center;
+    animation: none;
+  }
+
+  .draw-core--side .draw-result--waiting p {
+    max-width: 22ch;
+    margin: 0;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .draw-die.is-rolling,
+  .draw-die.is-rolling .draw-die-cube,
   .draw-cell.is-landed,
   .draw-token-pawn,
+  .draw-token-art,
   .draw-gacha[data-phase='turning'] .draw-capsule,
   .draw-gacha[data-phase='turning'] .draw-gacha-knob,
   .draw-capsule-out,
@@ -865,6 +1139,7 @@
     animation: none;
   }
 
+  .draw-die-cube,
   .draw-token,
   .draw-capsule,
   .draw-capsule-top,
@@ -873,5 +1148,34 @@
   .draw-gift-glow,
   .draw-btn {
     transition: none;
+  }
+}
+
+/* ─── 카드 뽑기 패널(블로그) — 판과 결과를 다른 장치와 같은 틀에 세운다 ─── */
+
+.draw-panel-headline {
+  margin-bottom: var(--ko-space-4);
+  text-align: left;
+}
+
+.draw-panel .dsp-offset {
+  margin: 0;
+}
+
+.draw-panel .dsp-result {
+  padding: var(--ko-space-4) 0 0;
+}
+
+.draw-panel .dsp-result-acts .draw-btn {
+  flex: 1;
+}
+
+@container draw-panel (min-width: 760px) {
+  .draw-core--cards.draw-core--side .dsp-result {
+    justify-content: center;
+    padding: var(--ko-space-5);
+    border: 1px solid var(--kh-card-border);
+    border-radius: 20px;
+    background: var(--kh-card);
   }
 }

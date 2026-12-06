@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PickSheet from '../../components/dispenser/PickSheet';
+import { PickPanel } from '../../components/dispenser/PickSheet';
 import { escapeHtml } from 'card-dispenser';
 import { Link } from 'react-router-dom';
 import { fetchCategories, fetchPosts, type BlogCategoryNode, type BlogPostSummary } from '../../api/blogApi';
@@ -48,11 +48,10 @@ export default function BlogHomePage() {
   useHeritageSurface();
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
-  const [pickOpen, setPickOpen] = useState(false);
+  // 카드 뽑기의 후보 — 최근 글 60편
   const pickPool = useQuery({
     queryKey: ['blog', 'posts', 'pick'],
     queryFn: () => fetchPosts({ categoryPath: undefined, size: 60 }),
-    enabled: pickOpen,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -85,6 +84,29 @@ export default function BlogHomePage() {
       subtitle="서버·검색·데이터부터 취미와 일상까지, 직접 만들고 겪은 것을 남깁니다."
     >
       <main>
+        {/* 카드 뽑기 — 글이 하나도 없으면 그리지 않는다 */}
+        {!(pickPool.data && pickPool.data.items.length === 0) && (
+          <div className="blog-draw">
+            <PickPanel<BlogPostSummary>
+              label="글 뽑기"
+              headline="카드를 섞어 글 한 편을 골라 드립니다"
+              spinLabel="글 뽑기"
+              items={pickPool.data ? pickPool.data.items : null}
+              error={pickPool.isError}
+              render={(post, i) =>
+                `<div class="cd-body cd-body--text"><span class="cd-seal">${escapeHtml(post.categoryName)}</span>` +
+                `<b class="cd-title cd-title--wrap">${escapeHtml(post.title)}</b><span class="cd-meta">${escapeHtml((post.publishedAt ?? '').slice(0, 10))} · ${post.readingMinutes}분</span>` +
+                `<span class="cd-num">${String(i + 1).padStart(2, '0')}</span></div>`
+              }
+              describe={(post) => ({ title: post.title, meta: `${post.categoryName} · ${(post.publishedAt ?? '').slice(0, 10)} · ${post.readingMinutes}분` })}
+              caption={['최근 글', `${pickPool.data?.items.length ?? 0}편에서 뽑기`]}
+              goLabel="읽기"
+              onGo={(post) => navigate(`/posts/${post.slug}`)}
+              skin="paper"
+              minCards={24}
+            />
+          </div>
+        )}
         {spaces.length > 0 && (
           <section aria-label="주제">
             <h2 className="kh-section-label">주제</h2>
@@ -100,34 +122,7 @@ export default function BlogHomePage() {
           </section>
         )}
 
-        <div className="blog-section-row">
-          <h2 className="kh-section-label">최신 글</h2>
-          <button type="button" className="blog-chip kh-press" aria-haspopup="dialog" onClick={() => setPickOpen(true)}>
-            글 뽑기
-          </button>
-        </div>
-        {pickOpen && (
-          <PickSheet<BlogPostSummary>
-            label="글 뽑기"
-            items={pickPool.data ? pickPool.data.items : null}
-            error={pickPool.isError}
-            render={(post, i) =>
-              `<div class="cd-body cd-body--text"><span class="cd-seal">${escapeHtml(post.categoryName)}</span>` +
-              `<b class="cd-title cd-title--wrap">${escapeHtml(post.title)}</b><span class="cd-meta">${escapeHtml((post.publishedAt ?? '').slice(0, 10))} · ${post.readingMinutes}분</span>` +
-              `<span class="cd-num">${String(i + 1).padStart(2, '0')}</span></div>`
-            }
-            describe={(post) => ({ title: post.title, meta: `${post.categoryName} · ${(post.publishedAt ?? '').slice(0, 10)} · ${post.readingMinutes}분` })}
-            caption={['최근 글', `${pickPool.data?.items.length ?? 0}편에서 뽑기`]}
-            goLabel="읽기"
-            onGo={(post) => {
-              setPickOpen(false);
-              navigate(`/posts/${post.slug}`);
-            }}
-            onClose={() => setPickOpen(false)}
-            skin="paper"
-            minCards={24}
-          />
-        )}
+        <h2 className="kh-section-label">최신 글</h2>
         {posts.isLoading && <p className="blog-status">불러오는 중…</p>}
         {posts.isError && <div role="alert"><p className="blog-status">글을 불러오지 못했습니다.</p><button className="blog-btn blog-btn--ghost" onClick={() => void posts.refetch()} disabled={posts.isFetching}>다시 불러오기</button></div>}
         {posts.data && posts.data.items.length === 0 && (

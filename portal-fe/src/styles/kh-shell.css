@@ -36,11 +36,9 @@ textarea {
   bottom: 0;
   z-index: 200;
   display: flex;
-  /* 머리띠와 같은 밝은 면 — 반투명 바탕 뒤로 지면이 비친다 */
-  background: color-mix(in srgb, var(--ko-surface-0) 92%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--ko-border-subtle);
+  /* 머리띠와 같은 먹빛 판 — 브랜드의 먹빛·황토가 남는 자리다 */
+  background: var(--kh-giwa, var(--ko-surface-1));
+  border-top: 1px solid var(--kh-slab-border, var(--ko-border-subtle));
   padding-bottom: env(safe-area-inset-bottom);
   /* 스택 전환 중에도 탭바는 제자리다 — 루트 스냅샷에서 분리한다 */
   view-transition-name: kh-tabbar;
@@ -79,7 +77,7 @@ textarea {
   background: none;
   cursor: pointer;
   text-decoration: none;
-  color: var(--ko-text-muted);
+  color: var(--kh-on-slab-muted, var(--ko-text-muted));
   /* 탭 라벨은 전부 한글이다 — 모노+넓은 자간은 라틴 기술 라벨 규약이라 여기선
    * 자간만 벌어진다(§12 '한글에 넓은 자간 금지'). 본문 서체로 둔다. */
   font-family: inherit;
@@ -88,7 +86,7 @@ textarea {
 }
 
 .kh-tabbar-item.is-active {
-  color: var(--ko-text-primary);
+  color: var(--kh-on-slab, var(--ko-text-primary));
 }
 
 /* 활성 표시는 긋기 — 탭 위로 황토 괘선이 그어진다 */

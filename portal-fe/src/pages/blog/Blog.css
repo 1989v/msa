@@ -1724,3 +1724,8 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
   font-size: 0.75rem;
   color: var(--ko-text-secondary);
 }
+
+/* 카드 뽑기 — 첫 화면에 펼친 뽑기 */
+.blog-draw {
+  margin: 0 0 var(--ko-space-8);
+}

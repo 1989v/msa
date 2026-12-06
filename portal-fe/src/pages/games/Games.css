@@ -2073,3 +2073,8 @@
   min-width: 44px;
   min-height: 44px;
 }
+
+/* 캡슐 기계 — 첫 화면에 펼친 뽑기 */
+.games-draw {
+  margin: 0 0 var(--ko-space-6);
+}

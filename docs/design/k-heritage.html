@@ -16,7 +16,7 @@
     --action: var(--pine); --action-text: var(--pine);
     --slab: var(--giwa); --slab-deep: var(--ink); --on-slab: var(--hanji);
     /* 밝은 카드 — 바탕보다 한 단계 밝은 면 (--kh-card) */
-    --card: #fffdf8;
+    --card: #ffffff;
     /* 사진 막 — 아래 견본이 폴백이 아니라 이 값을 그리도록 여기서도 정의한다 */
     --kh-scrim: color-mix(in srgb, var(--ink) 62%, transparent);
     --on-slab-2: color-mix(in srgb, var(--hanji) 62%, transparent);
@@ -385,7 +385,7 @@
 
   <section>
     <div class="head"><span class="label">프리미티브 / Primitives</span><h2>밝은 카드, 판, 인장</h2></div>
-    <p class="note"><strong>읽는 면은 밝고, 조작하는 장치만 어둡습니다</strong> (2026-12-06 개정). 목록·색인·결과는 밝은 카드 <code>.kh-card</code> 로 그리고, 어두운 판 <code>.kh-slab</code> 은 카드 디스펜서와 코드 조각, 게임 카드에만 남깁니다. 판이 흔해지면 지면이 무거워지고 정작 조작하는 곳이 묻힙니다. 판 안쪽에서는 텍스트 토큰까지 뒤집히므로 자식 요소가 색을 따로 지정하지 않습니다.</p>
+    <p class="note"><strong>읽는 면은 밝습니다</strong> (2026-12-06 개정). 본문 면은 찬 흰 바탕 <code>#F8FAFC</code> 위에 남색 글씨 <code>#0F172A</code> 와 파랑 포인트 <code>#2563EB</code> 를 쓰고, 목록·색인·결과는 흰 카드 <code>.kh-card</code> 로 그립니다. 위의 여덟 재료는 머리띠·하단 탭바·인장·강조 낱말·황토 라벨에 남습니다. 어두운 판 <code>.kh-slab</code> 은 코드 조각과 게임 카드에만 남깁니다. 판 안쪽에서는 텍스트 토큰까지 뒤집히므로 자식 요소가 색을 따로 지정하지 않습니다.</p>
     <div class="specimens" style="margin-bottom: 1.5rem">
       <div class="card">
         <h3>.kh-card</h3>
@@ -397,14 +397,14 @@
       </div>
       <div class="card">
         <h3>놀이 색 — --kh-play-1 … 6</h3>
-        <p class="sub">뽑기 장치의 칸 띠·캡슐·상자와 서비스 아이콘 함에 씁니다. 오방색을 한 단계 낮춘 값이고 <strong>채움 전용</strong>입니다 — 치자·황토는 밝은 카드 위에서 3:1 에 못 미쳐 글씨나 아이콘 선으로는 본문색과 섞어 씁니다.</p>
+        <p class="sub">뽑기 장치의 칸·캡슐·상자와 서비스 아이콘 함에 씁니다. 말판처럼 선명한 여섯 색이고 <strong>채움 전용</strong>입니다 — 노랑은 흰 카드 위에서 3:1 에 못 미쳐 글씨나 아이콘 선으로는 본문색과 섞어 씁니다. 장치는 남색 외곽선과 아래로 두께가 보이는 단색 턱으로 장난감처럼 그리고, 그림은 전부 새로 그립니다.</p>
         <div class="play">
-          <span><i style="background:#3d6a8f"></i>쪽 1</span>
-          <span><i style="background:#c0503f"></i>주홍 2</span>
-          <span><i style="background:#d6a13a"></i>치자 3</span>
-          <span><i style="background:#4a7d5c"></i>솔 4</span>
-          <span><i style="background:#7b5a86"></i>자주 5</span>
-          <span><i style="background:#b38b6d"></i>황토 6</span>
+          <span><i style="background:#3b82f6"></i>파랑 1</span>
+          <span><i style="background:#f2634e"></i>다홍 2</span>
+          <span><i style="background:#fbbf24"></i>노랑 3</span>
+          <span><i style="background:#34b97d"></i>초록 4</span>
+          <span><i style="background:#8b5cf6"></i>보라 5</span>
+          <span><i style="background:#f472b6"></i>분홍 6</span>
         </div>
       </div>
     </div>
@@ -494,7 +494,7 @@
       <div class="mo-cell"><span class="mo-key">흐름 · .kh-flow-rule / .kh-flow-grow</span><div class="mo-stage"><span class="mo-flow"><i></i></span></div><span class="mo-note">스크롤 진행도가 곧 애니메이션 진행도 — 시간축과 재직 막대가 지나가는 동안 왼쪽에서 그어진다. <code>animation-timeline: view()</code> 를 지원하는 브라우저에서만 돌고, 아니면 다 그어진 상태가 폴백이다. 데모는 주기 재생. 카드 디스펜서의 회전도 데스크탑에서는 같은 원리(스크롤이 주는 각)이고 터치 기기에서는 뽑기 버튼이 돌린다.</span></div>
       <div class="mo-cell"><span class="mo-key">먹 캔버스 · InkWash</span><div class="mo-stage"><span style="font-size:0.85rem; color:var(--tx-2)">/ 전면 · /portfolio 히어로</span></div><span class="mo-note">포인터를 따라 먹이 번지고 마른다. 메인은 페이지 전체가 지면 — 스크롤해도 먹이 지면에 남는다. 마르면 rAF 완전 정지. 먹 색은 정경 토큰 --kh-ink-wash — 한지 위 먹빛, 송연 위 흰 안개.</span></div>
     </div>
-    <p class="note" style="margin-top:1rem"><strong>모바일 앱 셸</strong> (뷰포트 &lt; 768px) — 하단 탭바 <code>.kh-tabbar</code>(머리띠와 같은 밝은 면, 활성은 긋기), 바텀시트 <code>.kh-sheet</code>(먹빛 veil, 비대칭 귀), 스켈레톤 <code>.kh-skeleton</code>(정경 톤 opacity pulse — shimmer 금지), 스택 전환(View Transitions: 상세 진입 push / 뒤로 pop / 탭 간 cross-fade). 데스크탑은 머리띠 그대로 — 한 코드베이스, 두 표정.</p>
+    <p class="note" style="margin-top:1rem"><strong>모바일 앱 셸</strong> (뷰포트 &lt; 768px) — 하단 탭바 <code>.kh-tabbar</code>(기와 먹빛 판, 활성은 긋기), 바텀시트 <code>.kh-sheet</code>(먹빛 veil, 비대칭 귀), 스켈레톤 <code>.kh-skeleton</code>(정경 톤 opacity pulse — shimmer 금지), 스택 전환(View Transitions: 상세 진입 push / 뒤로 pop / 탭 간 cross-fade). 데스크탑은 머리띠 그대로 — 한 코드베이스, 두 표정.</p>
 
     <h3 style="margin-top: 2.5rem">카드 상태 배지 · 상세 하단 행동 바 (place)</h3>
     <style>
@@ -588,7 +588,7 @@
         <div class="page-head"><span class="page-path">/</span><span class="seal badge-dark"><span class="dot"></span>K-Heritage</span></div>
         <div class="page-body">
           <div>
-            <p class="page-desc">브랜드 첫 화면. 머리띠는 지면과 같은 <strong>밝은 면</strong>이고, 히어로는 왼쪽에 소개와 통합 검색창, 오른쪽에 서비스 구성도를 밝은 카드로 둡니다.</p>
+            <p class="page-desc">브랜드 첫 화면. 머리띠는 <strong>먹빛 처마</strong>로 라이트 모드에서도 어둡고, 그 아래 본문 면은 찬 흰 바탕입니다. 히어로는 왼쪽에 소개와 통합 검색창, 오른쪽에 서비스 구성도를 흰 카드로 둡니다.</p>
             <p class="page-desc">2026-12-06 개정 — 히어로 아래에 전시 서비스 전부가 <strong>아이콘 카드</strong>로 서고, 그 아래 <strong>뽑기 카드 넷</strong>이 서비스마다 다른 장치(관광 주사위 보드 · 게임 캡슐 기계 · 글 카드 · 상품 선물 상자)를 엽니다. 장치는 결과를 먼저 정하고 그 값을 그립니다. 타임라인은 재직 기간을 스크롤에 맞춰 긋는 막대입니다.</p>
           </div>
           <ul class="parts">
@@ -665,7 +665,8 @@
     <div class="rules">
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>한글에 대문자 변환·넓은 자간을 걸지 않는다.</strong> 대문자 변환은 효과가 없고 자간만 벌어져 가독성이 떨어진다. 모노 라벨에 한글이 섞이면 한글과 띄어쓰기는 본문 서체로 그려진다(<code>--kh-font-mono</code>).</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>그림자를 쓰지 않는다.</strong> 깊이는 면의 색 단차와 얇은 테두리로 만든다.</p></div>
-      <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>읽는 면은 밝게, 어두운 판은 조작하는 곳에만.</strong> 머리띠·탭바·목록·색인·결과는 한지 바탕과 밝은 카드로 그린다. 판은 카드 디스펜서·코드 조각·게임 카드에만 쓴다.</p></div>
+      <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>읽는 면은 밝게, 브랜드의 먹빛은 머리띠와 탭바에.</strong> 목록·색인·결과는 찬 흰 바탕과 흰 카드로 그린다. 판은 코드 조각·게임 카드에만 쓴다.</p></div>
+      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>뽑기 장치에 다른 보드게임의 이름·칸 이름·말·캐릭터·판 그림을 쓰지 않는다.</strong> 주사위로 테두리를 도는 방식은 누구나 쓰는 놀이 규칙이지만 그림과 이름은 아니다. 전부 새로 그린다.</p></div>
       <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>뽑기 장치는 결과를 먼저 정하고 그 값을 그린다.</strong> 화면에 선 칸·나온 캡슐과 열리는 항목이 갈리면 안 된다 — <span class="tok">components/draw/__tests__</span> 가 본다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>색을 컴포넌트에 박지 않는다.</strong> 같은 컴포넌트가 두 모드를 모두 타므로 한쪽에서 반드시 어긋난다. <span class="tok">rgba()</span> 도 hex 와 같은 위반이다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>밝은 면에 결을 넣지 않는다.</strong> 1px 반복선은 목재가 아니라 골판지로 읽히고, 값 조정으로 해결되지 않는다.</p></div>

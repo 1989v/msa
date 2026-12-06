@@ -436,9 +436,9 @@
   position: relative; /* 찜 하트의 기준 좌표 (ADR-0074) */
   display: flex;
   gap: 0.75rem;
-  background: var(--ko-surface-1);
-  border: 1px solid var(--ko-border-subtle);
-  border-radius: var(--kh-radius-asym, 0.75rem);
+  background: var(--kh-card, var(--ko-surface-1));
+  border: 1px solid var(--kh-card-border, var(--ko-border-subtle));
+  border-radius: var(--kh-radius-card, 0.75rem);
   padding: 0.7rem;
   cursor: pointer;
 }
@@ -3258,4 +3258,9 @@ html:has(.place-action-bar) .favorite-resume-notice {
 /* 이동 대상 — 머리띠와 이동 줄 밑에서 시작한다 */
 [id^='place-sec-'] {
   scroll-margin-top: calc(var(--place-header-h, 0px) + 44px);
+}
+
+/* 주사위 보드 — 목록 맨 위에 펼친 뽑기 */
+.place-draw {
+  margin: 0 0 var(--ko-space-4);
 }

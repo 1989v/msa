@@ -34,7 +34,7 @@ import {
 import { useSeo } from '../../seo/useSeo';
 import GameCard from './GameCard';
 import { catalogCache, type ListResult } from './catalogState';
-import DrawSheet from '../../components/draw/DrawSheet';
+import DrawPanel from '../../components/draw/DrawPanel';
 import { gameCard } from '../../components/draw/drawCards';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
 import HouseBanner from './HouseBanner';
@@ -117,7 +117,6 @@ export default function GamesPage() {
   }
   const [partyPool, setPartyPool] = useState<GameSummary[]>([]);
   // 뽑기 — 지금 걸린 장르·태그·정렬 목록에서 하나. 목록이 곧 후보다 (48개까지 한 번에 받는다)
-  const [pickOpen, setPickOpen] = useState(false);
 
   // Filters live in the URL for back navigation; canonical remains the unfiltered landing page.
   const lang: GameLang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'ko';
@@ -312,6 +311,26 @@ export default function GamesPage() {
         <p className="games-subtitle">{gameHubIntro(lang)}</p>
       </header>
 
+      {/* 캡슐 기계 — 지금 보이는 목록(정렬 · 장르 · 태그가 걸린 그대로)에서 하나를 뽑는다 */}
+      {games.length > 0 && (
+        <div className="games-draw">
+          <DrawPanel<GameSummary>
+            device="capsule"
+            lang={lang}
+            label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
+            headline={lang === 'en' ? 'Turn the handle to get a game' : '캡슐을 뽑아 게임을 골라 보세요'}
+            items={games}
+            describe={(g) => gameCard(g, lang)}
+            group={(g) => g.genre}
+            caption={[activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames, `${games.length}${lang === 'en' ? '' : '종'}`]}
+            goLabel={lang === 'en' ? 'Play' : '플레이'}
+            againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
+            aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
+            onGo={(g) => navigate(gamePath(lang, `/games/${g.slug}`))}
+          />
+        </div>
+      )}
+
       {/* 내기용 게임 진입 — 목록 맨 위. 전에는 「순서 정하기」 장르 안에서만 버튼이 보여서,
           그 장르에 이미 들어간 사람만 이 기능을 알 수 있었다. 얇은 한 줄로 두는 이유는
           이 위에 이미 제목·부제·기록 레일·광고가 쌓여 첫 게임 카드가 밀리기 때문이다. */}
@@ -363,15 +382,6 @@ export default function GamesPage() {
             </Link>
           ))}
         </nav>
-        <button
-          type="button"
-          className="games-party-btn games-pick-btn"
-          aria-haspopup="dialog"
-          disabled={games.length === 0}
-          onClick={() => setPickOpen(true)}
-        >
-          {lang === 'en' ? 'Pick one' : '게임 뽑기'}
-        </button>
         <div className="games-tags">
           <button
             className={`game-tag-filter ${activeTag === null ? 'active' : ''}`}
@@ -496,27 +506,6 @@ export default function GamesPage() {
 
       <Footer lang={lang} />
       </div>
-      {pickOpen && (
-        <DrawSheet<GameSummary>
-          device="capsule"
-          lang={lang}
-          label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
-          headline={lang === 'en' ? 'Turn the handle to get a game' : '캡슐을 뽑아 게임을 골라 보세요'}
-          items={games}
-          describe={(g) => gameCard(g, lang)}
-          group={(g) => g.genre}
-          caption={[activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames, `${games.length}${lang === 'en' ? '' : '종'}`]}
-          goLabel={lang === 'en' ? 'Play' : '플레이'}
-          againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
-          aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
-          onGo={(g) => {
-            setPickOpen(false);
-            navigate(gamePath(lang, `/games/${g.slug}`));
-          }}
-          onClose={() => setPickOpen(false)}
-        />
-      )}
-
     </>
   );
 }

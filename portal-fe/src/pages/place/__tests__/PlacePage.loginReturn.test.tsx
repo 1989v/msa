@@ -47,7 +47,8 @@ const item = (id: string): Attraction => ({
 /** 쪽마다 다른 두 관광지 — 모바일 복원이 첫 쪽에 없는 선택을 버리는지 본다 */
 function respond(q: AttractionQuery) {
   const p = q.page ?? 0;
-  const base = p * 10;
+  // 주사위 보드의 후보 요청(60곳)은 목록과 이름이 겹치지 않는 곳을 준다
+  const base = q.size === 60 ? 900 : p * 10;
   return Promise.resolve({
     searchId: 's', attractions: [item(String(base + 1)), item(String(base + 2))], totalElements: 60, totalPages: 3,
     currentPage: p, attributeFacets: null,
@@ -101,7 +102,8 @@ const searches = () => vi.mocked(track).mock.calls.filter(([a]) => a === 'SEARCH
 const triggers = () => searches().map((e) => e.payload?.trigger);
 const favoriteClicks = () =>
   vi.mocked(track).mock.calls.filter(([a, e]) => a === 'CLICK' && e.sectionId === 'FAVORITE').map(([, e]) => e);
-const queries = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q);
+/** 목록 요청 — 주사위 보드의 후보 요청(60곳)은 뺀다 */
+const queries = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q).filter((q) => q.size !== 60);
 const cardOf = (title: string) => screen.getByText(title).closest('a')!;
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 

@@ -49,7 +49,8 @@ const item = (id: string): Attraction => ({
 /** 요청 조건에 따라 응답을 만든다 — 쪽마다 다른 id, 속성 필터가 걸리면 다른 id 대역. */
 function respond(q: AttractionQuery, facetsFor: (q: AttractionQuery) => AttributeFacets | null) {
   const page = q.page ?? 0;
-  const prefix = q.parking ? 'p' : 'a';
+  // 주사위 보드의 후보 요청(60곳)은 목록과 이름이 겹치지 않게 다른 곳을 준다 — 실제로도 무작위 한 쪽이다
+  const prefix = q.size === 60 ? 'd' : q.parking ? 'p' : 'a';
   return Promise.resolve({
     searchId: 's',
     attractions: [item(`${prefix}${page}-1`), item(`${prefix}${page}-2`)],
@@ -82,7 +83,8 @@ function renderPage(path = '/place') {
   );
 }
 
-const calls = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q);
+/** 목록 요청 — 주사위 보드의 후보 요청(60곳)은 뺀다 */
+const calls = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q).filter((q) => q.size !== 60);
 /**
  * 「필터」 시트 — 두 폭 모두 분류 전부·행사 상태·속성·지도 오버레이 칩은 이 안에 있다(넓은 화면은 다이얼로그).
  * 열려 있으면 그대로 돌려준다. 시트 밖 버튼을 누르기 전에는 closeFilters 로 닫는다(실제 흐름과 같게).
@@ -957,10 +959,9 @@ describe('PlacePage 사진 주소 https', () => {
     expect(httpTong(document)).toBe(0);
   });
 
-  it('뽑기 결과의 사진 주소도 https', async () => {
+  it('주사위 보드 결과의 사진 주소도 https', async () => {
     renderPage();
     await screen.findByText('관광지 h1');
-    fireEvent.click(screen.getByRole('button', { name: '뽑기' }));
     fireEvent.click(await screen.findByRole('button', { name: '주사위 굴리기' }));
 
     // 말이 도착하면 그 칸의 사진이 결과에 선다
