@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
   BOARD_CELLS,
   BOARD_START,
@@ -34,6 +34,7 @@ type Phase = 'idle' | 'rolling' | 'moving' | 'landed';
  *
  * 굴리는 순간 눈과 도착 칸이 정해지고(drawLogic), 화면은 그 값을 따라 그린다.
  * 결과로 넘기는 것은 도착 칸에 그려져 있는 바로 그 항목이다.
+ * 후보(items)는 장치가 사는 동안 바뀌지 않는다 — 바뀌면 시트가 장치를 새로 세운다.
  */
 export default function BoardDevice<T>({
   items,
@@ -57,15 +58,6 @@ export default function BoardDevice<T>({
   const after = useTimers();
   const position = useRef<BoardState>(BOARD_START);
   const busy = useRef(false);
-
-  // 후보가 바뀌면 새 판이다 — 말을 출발 칸으로 돌린다
-  useEffect(() => {
-    position.current = BOARD_START;
-    busy.current = false;
-    setState(BOARD_START);
-    setPhase('idle');
-    setRolled(null);
-  }, [pool]);
 
   const draw = () => {
     if (busy.current || pool.length === 0) return;

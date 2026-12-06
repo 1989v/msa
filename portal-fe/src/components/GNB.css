@@ -16,8 +16,12 @@
   border-bottom: 1px solid var(--ko-border-subtle);
 }
 
-/* K-Heritage 에서도 머리띠는 지면과 같은 밝은 면이다 — 반투명 바탕 뒤로 지면이 비치고 얇은 선이 경계를 긋는다.
- * 어두운 정경에서는 토큰이 뒤집혀 같은 규칙으로 어둡게 선다. 먹빛 판은 뽑기 장치처럼 직접 조작하는 곳에만 쓴다. */
+/* K-Heritage 에서도 머리띠는 지면과 같은 밝은 면이다 — 얇은 선이 경계를 긋는다.
+ * 어두운 정경에서는 토큰이 뒤집혀 같은 규칙으로 어둡게 선다. 먹빛 판은 뽑기 장치처럼 직접 조작하는 곳에만 쓴다.
+ * 바탕을 거의 불투명하게 둔다 — 밝은 면에서는 지나가는 카드의 글자가 메뉴 글자와 겹쳐 읽힌다. */
+:root[data-surface='heritage'] .gnb {
+  background: color-mix(in srgb, var(--ko-surface-0) 96%, transparent);
+}
 
 .gnb-inner {
   max-width: var(--kh-container, 1200px);

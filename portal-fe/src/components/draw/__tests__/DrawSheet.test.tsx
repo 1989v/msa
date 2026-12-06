@@ -108,6 +108,55 @@ describe('주사위 보드', () => {
   });
 });
 
+describe('후보가 바뀔 때', () => {
+  const others: Place[] = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, title: `새곳${i}`, region: `구${i % 4}` }));
+  const sheet = (items: Place[], onGo = vi.fn()) => (
+    <DrawSheet<Place>
+      device="board"
+      label="관광지 뽑기"
+      headline="주사위를 굴려 여행지를 정해 보세요"
+      items={items}
+      describe={(p) => ({ title: p.title, meta: p.region, image: null, badge: null })}
+      group={(p) => p.region}
+      caption={['지금 조건', '20곳']}
+      goLabel="이곳 보기"
+      againLabel="다른 곳 뽑기"
+      onGo={onGo}
+      onClose={() => {}}
+      random={fixed}
+    />
+  );
+
+  it('굴리는 도중 후보가 바뀌면 앞선 후보의 결과가 뜨지 않는다', () => {
+    const view = render(sheet(places));
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    act(() => vi.advanceTimersByTime(300));
+    view.rerender(sheet(others));
+    flush();
+
+    // 앞선 굴리기는 버려지고 새 판이 출발 칸에서 기다린다
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(landedName()).toBe('출발');
+    expect(screen.getByRole('button', { name: '주사위 굴리기' }).getAttribute('aria-disabled')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    const title = screen.getByRole('heading', { level: 3 }).textContent;
+    expect(title).toMatch(/^새곳/);
+    expect(title).toBe(landedName());
+  });
+
+  it('결과가 떠 있을 때 후보가 바뀌면 결과를 거둔다', () => {
+    const view = render(sheet(places));
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    expect(screen.getByRole('heading', { level: 3 })).toBeTruthy();
+    view.rerender(sheet(others));
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.queryByRole('button', { name: /이곳 보기/ })).toBeNull();
+  });
+});
+
 describe('캡슐 기계', () => {
   it('통에서 빠진 캡슐이 나와 열리고, 그 항목이 결과가 된다', () => {
     const { onGo } = open('capsule', { goLabel: '플레이', againLabel: '다른 게임 뽑기' });

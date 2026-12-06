@@ -1658,7 +1658,13 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
             goLabel={lang === 'ko' ? '이곳 보기' : 'Open'}
             againLabel={lang === 'ko' ? '다른 곳 뽑기' : 'Pick another'}
             aside={(a) => (
-              <FavoriteButton type="ATTRACTION" targetKey={a.id} lang={lang} tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }} />
+              <FavoriteButton
+                type="ATTRACTION"
+                targetKey={a.id}
+                lang={lang}
+                tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
+                onBeforeLogin={saveHubState}
+              />
             )}
             onGo={(a) => {
               setPickOpen(false);

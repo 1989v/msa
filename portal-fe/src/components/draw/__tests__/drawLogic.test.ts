@@ -67,6 +67,18 @@ describe('기계', () => {
     }
   });
 
+  it('칸이 여럿이어도 방금 나온 것이 바로 또 나오지 않는다 (후보가 칸보다 적을 때)', () => {
+    const items = ['가', '나', '다'];
+    let machine = loadMachine(items, 9);
+    let previous: string | null = null;
+    for (let i = 0; i < 90; i += 1) {
+      const draw = drawFromMachine(machine)!;
+      expect(draw.item).not.toBe(previous);
+      previous = draw.item;
+      machine = draw.next;
+    }
+  });
+
   it('하나뿐이면 그것이 계속 나온다', () => {
     let machine = loadMachine(['하나'], 4);
     for (let i = 0; i < 3; i += 1) {

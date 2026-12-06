@@ -34,6 +34,8 @@ export interface Machine<T> {
   all: readonly T[];
   slots: (T | null)[];
   rest: T[];
+  /** 방금 나온 것 — 다시 채운 직후 바로 또 고르지 않는다 */
+  last?: T;
 }
 
 export function loadMachine<T>(all: readonly T[], size: number, random: Random = Math.random, avoidFirst?: T): Machine<T> {
@@ -43,7 +45,7 @@ export function loadMachine<T>(all: readonly T[], size: number, random: Random =
     [order[0], order[1]] = [order[1], order[0]];
   }
   const slots: (T | null)[] = Array.from({ length: size }, (_, i) => (i < order.length ? order[i] : null));
-  return { all, slots, rest: order.slice(size) };
+  return { all, slots, rest: order.slice(size), last: avoidFirst };
 }
 
 export interface MachineDraw<T> {
@@ -56,14 +58,17 @@ export interface MachineDraw<T> {
 export function drawFromMachine<T>(machine: Machine<T>, random: Random = Math.random): MachineDraw<T> | null {
   const filled = machine.slots.flatMap((item, slot) => (item === null ? [] : [slot]));
   if (filled.length === 0) return null;
-  const slot = filled[Math.floor(random() * filled.length)];
+  // 방금 나온 것 말고 고를 것이 있으면 그것은 뺀다 — 전부 나와 다시 채운 직후에만 걸린다
+  const fresh = filled.filter((index) => machine.slots[index] !== machine.last);
+  const pickable = fresh.length > 0 ? fresh : filled;
+  const slot = pickable[Math.floor(random() * pickable.length)];
   const item = machine.slots[slot] as T;
   const slots = machine.slots.slice();
   const rest = machine.rest.slice();
   slots[slot] = rest.length > 0 ? (rest.shift() as T) : null;
   const next = slots.every((value) => value === null)
     ? loadMachine(machine.all, machine.slots.length, random, item)
-    : { all: machine.all, slots, rest };
+    : { all: machine.all, slots, rest, last: item };
   return { slot, item, next };
 }
 

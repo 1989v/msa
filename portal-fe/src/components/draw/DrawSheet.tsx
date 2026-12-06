@@ -69,6 +69,13 @@ export default function DrawSheet<T>({
 }: DrawSheetProps<T>) {
   const L = DRAW_TEXT[lang];
   const [result, setResult] = useState<{ item: T; note: string | null } | null>(null);
+  // 후보가 바뀌면 장치를 새로 세우고 결과를 거둔다. 앞선 후보로 걸어 둔 연출이 새 후보 위에서 끝나면
+  // 화면에 선 칸과 결과가 갈린다 — 장치가 통째로 바뀌어야 남은 타이머도 함께 지워진다
+  const [epoch, setEpoch] = useState({ items, n: 0 });
+  if (epoch.items !== items) {
+    setEpoch({ items, n: epoch.n + 1 });
+    setResult(null);
+  }
   const handle = useRef<DrawDeviceHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
   const ready = !error && items !== null && items.length > 0;
@@ -104,9 +111,9 @@ export default function DrawSheet<T>({
         <>
           <div ref={stage} className="draw-stage" hidden={result !== null}>
             <h2 className="draw-headline">{headline}</h2>
-            {device === 'board' && <BoardDevice {...deviceProps} />}
-            {device === 'capsule' && <CapsuleDevice {...deviceProps} />}
-            {device === 'giftbox' && <GiftBoxDevice {...deviceProps} />}
+            {device === 'board' && <BoardDevice key={epoch.n} {...deviceProps} />}
+            {device === 'capsule' && <CapsuleDevice key={epoch.n} {...deviceProps} />}
+            {device === 'giftbox' && <GiftBoxDevice key={epoch.n} {...deviceProps} />}
           </div>
           {result && (
             <DrawResult

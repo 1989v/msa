@@ -441,7 +441,8 @@
   margin: -11.5% 0 0 -11.5%;
   border: 1px solid color-mix(in srgb, var(--kh-giwa) 28%, transparent);
   border-radius: 50%;
-  background: linear-gradient(var(--draw-tone, var(--kh-play-6)) 0 50%, var(--kh-card) 50% 100%);
+  /* 아래 반쪽은 정경과 무관하게 한지색이다 — 어두운 정경의 카드색으로 두면 통 바탕에 묻혀 반달로 보인다 */
+  background: linear-gradient(var(--draw-tone, var(--kh-play-6)) 0 50%, var(--kh-hanji) 50% 100%);
   transition:
     opacity 200ms ease-out,
     scale 200ms ease-out;
@@ -557,7 +558,7 @@
 .draw-capsule-bottom {
   bottom: 0;
   border-radius: 0 0 999px 999px;
-  background: var(--kh-card);
+  background: var(--kh-hanji);
 }
 
 .draw-capsule-out.is-open .draw-capsule-top {
@@ -822,6 +823,11 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.25;
+}
+
+/* 결과가 뜰 때 이름으로 포커스를 옮길 뿐, 누르는 대상이 아니라 테두리는 그리지 않는다 */
+.draw-result-title:focus {
+  outline: none;
 }
 
 .draw-result-meta,

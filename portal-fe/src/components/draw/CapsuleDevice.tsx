@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { drawFromMachine, loadMachine, toneOf, type Machine } from './drawLogic';
 import { DRAW_TEXT, motionScale, useTimers, type DrawDeviceProps } from './drawTypes';
@@ -27,6 +27,7 @@ type Phase = 'idle' | 'turning' | 'dropping' | 'opening';
  *
  * 통에 보이는 캡슐 하나하나가 실제 항목이다. 손잡이를 돌리면 그중 하나가 정해지고,
  * 통에서 사라진 그 캡슐이 아래로 나와 열린다.
+ * 후보(items)는 장치가 사는 동안 바뀌지 않는다 — 바뀌면 시트가 장치를 새로 세운다.
  */
 export default function CapsuleDevice<T>({
   items,
@@ -44,20 +45,6 @@ export default function CapsuleDevice<T>({
   const after = useTimers();
   const current = useRef(machine);
   const busy = useRef(false);
-  const loaded = useRef(items);
-
-  // 후보가 바뀌면 기계를 새로 채운다
-  useEffect(() => {
-    if (loaded.current === items) return;
-    loaded.current = items;
-    const next = loadMachine(items, SLOTS.length, random);
-    current.current = next;
-    busy.current = false;
-    setMachine(next);
-    setPhase('idle');
-    setPicked(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items]);
 
   const draw = () => {
     if (busy.current) return;

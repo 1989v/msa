@@ -4,7 +4,8 @@ import type { DrawCard } from './drawTypes';
 
 /**
  * 뽑힌 한 건 — 그림, 이름, 가는 버튼 순서로 선다.
- * 나타나면 가는 버튼이 포커스를 받는다 — 장치의 버튼이 화면에서 빠지면서 포커스가 갈 곳을 잃기 때문이다.
+ * 나타나면 이름이 포커스를 받는다 — 장치의 버튼이 화면에서 빠지면서 포커스가 갈 곳을 잃기 때문이다.
+ * 가는 버튼에 두지 않는 이유: 굴리는 동안 Enter 나 Space 를 여러 번 누르면 결과를 보기도 전에 이동한다.
  */
 export default function DrawResult({
   card,
@@ -28,12 +29,12 @@ export default function DrawResult({
   /** 이름 옆 — 찜 버튼 */
   aside?: ReactNode;
 }) {
-  const go = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   // 그림 주소가 있어도 못 불러올 수 있다 — 깨진 그림 대신 아이콘을 세운다
   const [broken, setBroken] = useState<string | null>(null);
   const image = card.image && card.image !== broken ? card.image : null;
   useEffect(() => {
-    go.current?.focus({ preventScroll: true });
+    title.current?.focus({ preventScroll: true });
   }, []);
 
   return (
@@ -49,14 +50,14 @@ export default function DrawResult({
       <div className="draw-result-body" aria-live="polite">
         {note && <span className="kh-mono draw-result-note">{note}</span>}
         <div className="draw-result-head">
-          <h3 className="draw-result-title">{card.title}</h3>
+          <h3 ref={title} tabIndex={-1} className="draw-result-title">{card.title}</h3>
           {aside}
         </div>
         {card.meta && <p className="draw-result-meta">{card.meta}</p>}
         {card.summary && <p className="draw-result-summary">{card.summary}</p>}
       </div>
       <div className="draw-result-acts">
-        <button ref={go} type="button" className="draw-btn draw-btn--primary" onClick={onGo}>
+        <button type="button" className="draw-btn draw-btn--primary" onClick={onGo}>
           {goLabel}
           <ArrowRight size={18} aria-hidden="true" />
         </button>

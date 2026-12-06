@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { drawFromMachine, loadMachine, type Machine } from './drawLogic';
 import { DRAW_TEXT, motionScale, useTimers, type DrawDeviceProps } from './drawTypes';
 
@@ -13,6 +13,7 @@ type Phase = 'idle' | 'shaking' | 'opening';
  *
  * 상자에는 섞어 둔 순서의 다음 항목이 들어 있다. 뚜껑이 열릴 때 올라오는 이름표와
  * 결과로 넘기는 항목이 같은 값이다.
+ * 후보(items)는 장치가 사는 동안 바뀌지 않는다 — 바뀌면 시트가 장치를 새로 세운다.
  */
 export default function GiftBoxDevice<T>({
   items,
@@ -28,20 +29,8 @@ export default function GiftBoxDevice<T>({
   const [picked, setPicked] = useState<T | null>(null);
   const after = useTimers();
   const machine = useRef<Machine<T> | null>(null);
-  const loaded = useRef(items);
   const busy = useRef(false);
   if (machine.current === null) machine.current = loadMachine(items, 1, random);
-
-  // 후보가 바뀌면 상자를 새로 채우고 열려 있던 것은 닫는다
-  useEffect(() => {
-    if (loaded.current === items) return;
-    loaded.current = items;
-    machine.current = loadMachine(items, 1, random);
-    busy.current = false;
-    setPhase('idle');
-    setPicked(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items]);
 
   const draw = () => {
     if (busy.current || !machine.current) return;
