@@ -758,3 +758,19 @@ it('shows named lactose-free nutrition only after fetching the matching official
   fireEvent.click(screen.getByRole('button', { name: '공식 참고 메뉴 주변 매장' }));
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('recipe')).toBe('lactose'));
 });
+
+it('keeps desktop home actions together and omits empty brand disclosure after loading', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([]);
+  try {
+    setup();
+    const nearby = screen.getByRole('button', { name: /내 주변 카페 찾기/ });
+    expect(nearby.parentElement).toHaveClass('cafe-home-actions');
+    expect(screen.getByRole('navigation', { name: '빠른 메뉴' }).parentElement).toHaveClass('cafe-home-popular');
+    expect(screen.getByRole('button', { name: '당류 낮은 음료' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '카페인 낮은 음료' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '칼로리 낮은 음료' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('브랜드로 둘러보기')).not.toBeInTheDocument());
+    expect(nearby).toBeInTheDocument();
+  } finally { vi.unstubAllGlobals(); }
+});

@@ -732,27 +732,29 @@ export default function CafeQuickCompare({
       {!hasCriteria && !scope && desktop && <div className="cafe-home-art" aria-hidden="true"><CafeCup name="카페라떼" eager /></div>}
       {!hasCriteria && !scope && (
         <>
-          <h2 className="cafe-popular-title">
-            {shortcuts.data?.source === "SHARED_DAILY"
-              ? "인기 검색어"
-              : "추천 검색어"}
-          </h2>
-          <p className="cafe-shortcut-caption">
-            {shortcuts.data?.source === "SHARED_DAILY"
-              ? `전날 검색·메뉴 선택 순 · ${shortcuts.data.asOf} KST · 미집계 메뉴는 추천순`
-              : null}
-          </p>
-          <nav className="cafe-shortcut-rail" aria-label="빠른 메뉴">
-            {shortcutEntries.map((term) => (
-              <button
-                key={term.key}
-                aria-pressed={filters.q === term.query}
-                onClick={() => choose(term.query)}
-              >
-                {term.label}
-              </button>
-            ))}
-          </nav>
+          <section className="cafe-home-popular">
+            <h2 className="cafe-popular-title">
+              {shortcuts.data?.source === "SHARED_DAILY"
+                ? "인기 검색어"
+                : "추천 검색어"}
+            </h2>
+            <p className="cafe-shortcut-caption">
+              {shortcuts.data?.source === "SHARED_DAILY"
+                ? `전날 검색·메뉴 선택 순 · ${shortcuts.data.asOf} KST · 미집계 메뉴는 추천순`
+                : null}
+            </p>
+            <nav className="cafe-shortcut-rail" aria-label="빠른 메뉴">
+              {shortcutEntries.map((term) => (
+                <button
+                  key={term.key}
+                  aria-pressed={filters.q === term.query}
+                  onClick={() => choose(term.query)}
+                >
+                  {term.label}
+                </button>
+              ))}
+            </nav>
+          </section>
         </>
       )}
       {(!!chips.length || !!brandSuggestions.length) && (
@@ -829,18 +831,20 @@ export default function CafeQuickCompare({
             choose={choose}
             filter={(patch) => update(patch)}
           />
-          <button
-            className="cafe-location-cta"
-            onClick={() => chooseScope(true)}
-          >
-            <MapPin size={32} />
-            <span>
-              <strong>내 주변 카페 찾기</strong>
-              <small>지금 위치에서 가까운 매장 확인</small>
-            </span>
-            <ChevronRight size={22} />
-          </button>
-          <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-quick-chips" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <button key={brand.brandSlug} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName}</button>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>
+          <div className="cafe-home-actions">
+            <button
+              className="cafe-location-cta"
+              onClick={() => chooseScope(true)}
+            >
+              <MapPin size={32} />
+              <span>
+                <strong>내 주변 카페 찾기</strong>
+                <small>지금 위치에서 가까운 매장 확인</small>
+              </span>
+              <ChevronRight size={22} />
+            </button>
+            {(!desktop || brands.isPending || brands.isError || !!brands.data?.length) && <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-quick-chips" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <button key={brand.brandSlug} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName}</button>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>}
+          </div>
         </>
       )}
       {!scope && hasCriteria && comparisonControls}

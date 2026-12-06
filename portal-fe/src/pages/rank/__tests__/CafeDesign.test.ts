@@ -35,3 +35,16 @@ it('keeps the inline scope on the left, focus-safe mobile input, and a single sc
   expect(css).toMatch(/\.cafe-search--inline-scope \.cafe-nearby-toggle\s*\{[^}]*min-height:\s*48px/);
   expect(css).toMatch(/\.cafe-page\s*\{[^}]*touch-action:\s*pan-x pan-y/);
 });
+
+it('keeps home grouping transparent on mobile and gives desktop chips, cards and actions bounded natural rows', () => {
+  const desktop = readFileSync(resolve(__dirname, '../CafeDesktop.css'), 'utf8');
+  expect(desktop).toContain('.cafe-home-popular, .cafe-home-actions { display: contents; }');
+  expect(desktop).toMatch(/\.cafe-home-popular \.cafe-shortcut-rail\s*\{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  expect(desktop).toMatch(/\.cafe-home-popular \.cafe-shortcut-rail > button\s*\{[^}]*padding: var\(--ko-space-2\) var\(--ko-space-3\)/);
+  expect(desktop).toMatch(/\.cafe-home-curation\s*\{[^}]*display: grid;[^}]*gap: var\(--ko-space-4\)/);
+  expect(desktop).toContain('.cafe-curation-conditions strong > span { display: inline; white-space: normal; }');
+  expect(desktop).toMatch(/\.cafe-home-actions\s*\{[^}]*align-self: start;[^}]*gap: var\(--ko-space-3\)/);
+  expect(desktop).toMatch(/\.cafe-home-actions \.cafe-brand-browse\s*\{[^}]*grid-column: auto; grid-row: auto/);
+  expect(desktop).toContain('word-break: keep-all; overflow-wrap: anywhere;');
+  expect(desktop).toContain('.cafe-quick-compare:has(> .cafe-suggestions) > .cafe-home-popular { grid-row: 4; }');
+});

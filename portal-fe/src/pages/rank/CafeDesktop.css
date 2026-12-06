@@ -1,5 +1,7 @@
 /* Desktop is an independent composition. Existing rules through 1023px stay intact. */
 .cafe-desktop-table-head { display: none; }
+/* Grouping must not alter the existing mobile/tablet composition. */
+.cafe-home-popular, .cafe-home-actions { display: contents; }
 @media (min-width: 1024px) {
   .cafe-page, .cafe-page.cafe-landing { max-width: 1240px; padding: 1.5rem 2rem 4rem; }
   .cafe-home-header { display: none; }
@@ -9,22 +11,39 @@
   .cafe-home-intro p { font-size: 1rem; margin-top: 1rem; }
   .cafe-search-scope { grid-column: 1; grid-row: 2; width: 100%; max-width: none; }
   .cafe-page .cafe-search--inline-scope { min-height: 3.5rem; }
-  .cafe-popular-title { grid-column: 1; grid-row: 3; margin-top: 1rem; }
-  .cafe-shortcut-caption { grid-column: 1; grid-row: 4; }
+  .cafe-home-popular { display: grid; grid-column: 1; grid-row: 3; gap: var(--ko-space-2); min-width: 0; }
+  .cafe-popular-title { margin: 0; }
+  .cafe-shortcut-caption { margin: 0; }
   .cafe-shortcut-caption:empty { display: none; }
-  .cafe-shortcut-rail { grid-column: 1; grid-row: 5; max-width: none; flex-wrap: wrap; overflow: visible; gap: .5rem; }
+  .cafe-shortcut-rail { max-width: none; overflow: visible; gap: var(--ko-space-2); }
   .cafe-shortcut-rail > button { min-height: 2.75rem; font-size: .875rem; }
-  .cafe-home-art { grid-column: 2; grid-row: 1 / 6; align-self: center; justify-self: center; width: 100%; height: 20rem; display: grid; place-items: center; background: var(--cafe-soft); border-radius: 50% 50% .5rem .5rem; }
+  .cafe-home-art { grid-column: 2; grid-row: 1 / 4; align-self: center; justify-self: center; width: 100%; height: 20rem; display: grid; place-items: center; background: var(--cafe-soft); border-radius: 50% 50% .5rem .5rem; }
   .cafe-home-art .cafe-cup { width: 18rem; height: 18rem; max-height: none; }
-  .cafe-home-curation { display: block; grid-column: 1; grid-row: 6; margin-top: 2rem; }
-  .cafe-curation-conditions { gap: 1rem; }
-  .cafe-curation-conditions > button { min-height: 9rem; padding: 1rem; }
-  .cafe-curation-conditions strong { font-size: 1rem; }
-  .cafe-page .cafe-location-cta { grid-column: 2; grid-row: 6; align-self: stretch; margin-top: 2rem; padding: 1.5rem; min-height: 9rem; border-radius: .5rem; }
-  .cafe-location-cta strong { font-size: 1.25rem; }
+  .cafe-home-curation { display: grid; grid-template-columns: minmax(0, 1fr); grid-column: 1; grid-row: 4; gap: var(--ko-space-4); min-width: 0; margin: var(--ko-space-4) 0 0; }
+  .cafe-curation-conditions { gap: var(--ko-space-2); margin: 0; }
+  .cafe-curation-conditions > button { min-height: 7rem; padding: var(--ko-space-4) var(--ko-space-2); }
+  .cafe-curation-conditions strong { max-width: none; font-size: 1rem; word-break: keep-all; overflow-wrap: anywhere; }
+  .cafe-curation-conditions strong > span { display: inline; white-space: normal; }
+  .cafe-home-curation > .cafe-quick-chips { max-width: none; gap: var(--ko-space-2); }
+  .cafe-home-curation > .cafe-quick-chips > button { min-height: 2.75rem; padding: var(--ko-space-2) var(--ko-space-3); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
+  .cafe-home-actions { display: grid; grid-column: 2; grid-row: 4; align-self: start; gap: var(--ko-space-3); min-width: 0; margin-top: var(--ko-space-4); }
+  .cafe-page .cafe-home-actions .cafe-location-cta { align-self: start; margin: 0; padding: var(--ko-space-4); min-height: 5.5rem; border-radius: .5rem; }
+  .cafe-home-actions .cafe-location-cta > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .cafe-home-actions .cafe-location-cta > svg { flex-shrink: 0; }
+  .cafe-location-cta strong { font-size: 1.125rem; }
   .cafe-location-cta small { font-size: .875rem; }
+  .cafe-page .cafe-home-actions .cafe-brand-browse { grid-column: auto; grid-row: auto; margin: 0; min-width: 0; }
+  .cafe-home-actions .cafe-brand-browse > summary { padding: var(--ko-space-2) 0; }
+  .cafe-home-actions .cafe-brand-browse .cafe-quick-chips { max-width: none; gap: var(--ko-space-2); }
+  .cafe-home-actions .cafe-brand-browse button { min-height: 2.75rem; max-width: 100%; padding: var(--ko-space-2) var(--ko-space-3); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   .cafe-quick-compare > .cafe-condition-chips:empty { display: none; }
   .cafe-suggestions { grid-column: 1; grid-row: 3; position: relative; z-index: 2; }
+  /* Suggestions can arrive before the debounced query commits. Give them their
+     own real row instead of painting over the still-visible home shortcuts. */
+  .cafe-quick-compare:has(> .cafe-suggestions) > .cafe-home-popular { grid-row: 4; }
+  .cafe-quick-compare:has(> .cafe-suggestions) > .cafe-home-curation,
+  .cafe-quick-compare:has(> .cafe-suggestions) > .cafe-home-actions { grid-row: 5; }
+  .cafe-quick-compare:has(> .cafe-suggestions) > .cafe-home-art { grid-row: 1 / 5; }
   .cafe-quick-compare--results:not(.cafe-quick-compare--nearby) { grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 2rem; grid-template-rows: auto auto auto auto auto 1fr; }
   .cafe-quick-compare--results > .cafe-query-heading { grid-column: 1 / -1; grid-row: 1; margin: 0 0 .5rem; }
   .cafe-query-heading h1 { font-size: 1.75rem; }
@@ -120,7 +139,8 @@
   .cafe-sheet { max-width: 36rem; max-height: 85dvh; padding: 1.5rem; border-radius: .75rem; }
 }
 @media (min-width: 1024px) {
-  .cafe-shortcut-rail { display: flex; }
+  .cafe-page .cafe-home-popular .cafe-shortcut-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; }
+  .cafe-page .cafe-home-popular .cafe-shortcut-rail > button { width: 100%; min-width: 0; padding: var(--ko-space-2) var(--ko-space-3); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   .cafe-shortcut-caption:not(:empty) { display: block; font-size: .875rem; }
   .cafe-search--inline-scope button[type='submit'] { position: static; width: auto; height: 2.75rem; padding: .5rem 1rem; min-width: 2.75rem; min-height: 2.75rem; clip-path: none; }
   .cafe-query-heading h1 button { font-size: 1.75rem; }

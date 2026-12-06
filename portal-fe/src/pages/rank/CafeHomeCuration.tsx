@@ -51,7 +51,7 @@ export default function CafeHomeCuration({
               <CafeConditionIcon kind={item.icon} />
               <span>
                 <strong>
-                  {item.name.split(" ")[0]}
+                  {item.name.split(" ")[0]}{" "}
                   <span>낮은 음료</span>
                 </strong>
               </span>
