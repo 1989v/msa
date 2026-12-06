@@ -14,7 +14,7 @@
   margin-bottom: var(--ko-space-2);
   color: var(--ko-text-muted);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
 }
 
 .ad-slot-unit {
@@ -215,7 +215,7 @@
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, var(--kh-on-slab) 25%, transparent);
   border-radius: var(--kh-radius);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.08em;

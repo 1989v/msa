@@ -53,7 +53,7 @@ export function permitsRoute(routes, host, path) {
 export function nginxRouteMap(routes) {
   return '# Generated from App.tsx. Do not edit.\nmap "$host:$uri" $spa_route_allowed {\n  default 0;\n' + routes.map((route) => `  ~${route.caseSensitive ? '' : '*'}^${hostPattern(route.guards)}:${pathPattern(route.path)}$ 1;`).join('\n') + '\n}\n';
 }
-export const NOT_FOUND_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>페이지를 찾을 수 없습니다 | 1989v</title></head><body><main><h1>페이지를 찾을 수 없습니다 / Page not found</h1><p>주소를 확인하거나 홈에서 서비스를 찾아보세요.</p><a href="/">홈으로 / Home</a> · <a href="https://1989v.com/#services">서비스 둘러보기 / Explore services</a></main></body></html>';
+export const NOT_FOUND_HTML = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>페이지를 찾을 수 없습니다 | 1989v</title><link rel="stylesheet" href="/fonts/pretendard-1.3.9/pretendard-dynamic-subset.css"><style>body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}</style></head><body><main><h1>페이지를 찾을 수 없습니다 / Page not found</h1><p>주소를 확인하거나 홈에서 서비스를 찾아보세요.</p><a href="/">홈으로 / Home</a> · <a href="https://1989v.com/#services">서비스 둘러보기 / Explore services</a></main></body></html>';
 async function main() {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const routes = extractRoutes(await readFile(resolve(root, 'src/App.tsx'), 'utf8'));

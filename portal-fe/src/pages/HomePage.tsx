@@ -6,6 +6,7 @@ import GNB from '../components/GNB';
 import Footer from '../components/Footer';
 import AboutSection from '../components/AboutSection';
 import ServiceCards from '../components/home/ServiceCards';
+import ServiceMap from '../components/home/ServiceMap';
 import DrawSections from '../components/home/DrawSections';
 import PulseStrip from '../components/home/PulseStrip';
 import SystemCore from '../components/brand/SystemCore';
@@ -143,7 +144,7 @@ export default function HomePage() {
           <div className="home-hero-copy kh-stagger">
             <p className="kh-seep home-hero-kicker">개발 · 서비스 · 콘텐츠 플랫폼</p>
             <h1 className="kh-display kh-seep home-hero-statement">
-              생각한 것을 <span className="kh-display-accent">직접</span> 만들고
+              생각한 것을 직접 만들고
               <br />
               쓸 수 있는 서비스로 완성합니다.
             </h1>
@@ -224,9 +225,13 @@ export default function HomePage() {
           <div className="home-head">
             <h2 className="home-section-title">서비스가 이어지는 구조</h2>
           </div>
-          <p className="home-section-desc">요청이 들어와 각 서비스와 저장소로 흐르는 길입니다. 위의 서비스들이 이 구조 위에서 운영됩니다.</p>
-          <div className="home-system-visual">
-            <SystemCore />
+          <p className="home-section-desc">여러 서비스를 하나의 플랫폼에서 연결해 제공합니다.</p>
+          <div className="home-system">
+            {services && <ServiceMap services={services} />}
+            <figure className="home-system-visual">
+              <SystemCore />
+              <figcaption>요청이 각 서비스와 저장소로 흐르는 길입니다</figcaption>
+            </figure>
           </div>
         </div>
       </section>

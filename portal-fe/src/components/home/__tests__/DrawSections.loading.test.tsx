@@ -22,19 +22,22 @@ import { fetchPosts } from '../../../api/blogApi';
 import { fetchProducts } from '../../../api/shopApi';
 import DrawSections from '../DrawSections';
 
-it('단추 넷이 한 줄에 서고, 누른 것만 아래에 펼쳐지며 목록도 그때 부른다', async () => {
+it('단추 셋이 한 줄에 서고, 누른 것만 아래에 펼쳐지며 목록도 그때 부른다. 상품 뽑기는 두지 않는다', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><MemoryRouter><DrawSections /></MemoryRouter></QueryClientProvider>);
   const panel = document.getElementById('draw-panel')!;
   const all = [fetchAdministrativeRegions, searchAttractions, listGames, fetchPosts, fetchProducts];
 
   // 처음에는 단추만 — 펼친 것도, 요청도 없다. 시트를 여는 단추가 아니다
-  const names = ['관광지 뽑기', '게임 뽑기', '글 뽑기', '상품 뽑기'];
+  const names = ['관광지 뽑기', '게임 뽑기', '글 뽑기'];
   for (const name of names) {
     const button = screen.getByRole('button', { name });
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).not.toHaveAttribute('aria-haspopup');
   }
+  // 메인에서는 상품을 뽑지 않는다 — 단추도 없다
+  expect(screen.getAllByRole('button')).toHaveLength(names.length);
+  expect(screen.queryByRole('button', { name: /상품/ })).toBeNull();
   expect(panel.hidden).toBe(true);
   for (const call of all) expect(call).not.toHaveBeenCalled();
 
@@ -53,12 +56,12 @@ it('단추 넷이 한 줄에 서고, 누른 것만 아래에 펼쳐지며 목록
   expect(screen.getByRole('button', { name: '게임 뽑기' })).toHaveAttribute('aria-expanded', 'false');
   await waitFor(() => expect(fetchAdministrativeRegions).toHaveBeenCalledOnce());
   expect(searchAttractions).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '상품 뽑기' }));
-  await waitFor(() => expect(fetchProducts).toHaveBeenCalledOnce());
 
   // 같은 단추를 다시 누르면 접힌다
-  fireEvent.click(screen.getByRole('button', { name: '상품 뽑기' }));
-  expect(screen.getByRole('button', { name: '상품 뽑기' })).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(screen.getByRole('button', { name: '관광지 뽑기' }));
+  expect(screen.getByRole('button', { name: '관광지 뽑기' })).toHaveAttribute('aria-expanded', 'false');
   expect(panel.hidden).toBe(true);
   expect(fetchPosts).not.toHaveBeenCalled();
+  // 어느 단추를 눌러도 상품 목록은 부르지 않는다
+  expect(fetchProducts).not.toHaveBeenCalled();
 });

@@ -51,7 +51,7 @@
 .collection-chip__count {
   color: var(--ko-text-muted);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
 }
 
 .collection-chip--add {

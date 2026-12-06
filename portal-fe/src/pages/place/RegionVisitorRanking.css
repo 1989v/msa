@@ -19,7 +19,7 @@
 
 .place-visitor-ranking-value {
   float: right;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.85rem;
   color: var(--ko-text-secondary);
 }

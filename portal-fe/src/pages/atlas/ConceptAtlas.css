@@ -9,7 +9,7 @@
 
 /* 한글 라벨에 넓은 자간을 걸지 않는다(DESIGN.md §12) — 이 면의 모노 라벨은 대부분 한글이다 */
 .atlas-page .kh-mono { letter-spacing: 0; }
-.atlas-page .atlas-latin { letter-spacing: var(--kh-tracking-mono); }
+.atlas-page .atlas-latin { letter-spacing: var(--kh-tracking-label); }
 
 .atlas-muted { color: var(--ko-text-secondary); }
 .atlas-eyebrow { font-size: 0.6875rem; color: var(--kh-ocher-text); }
@@ -467,9 +467,9 @@
 .atlas-ego svg { display: block; width: 100%; height: auto; }
 .atlas-ego__tree { stroke: var(--ko-border-strong); stroke-width: 1.2; }
 .atlas-ego__cross { stroke: var(--kh-ocher); stroke-width: 1; stroke-dasharray: 3 4; }
-.atlas-ego__label { font-family: var(--kh-font-mono); font-size: 9px; fill: var(--ko-text-secondary); }
+.atlas-ego__label { font-family: var(--kh-font-label); font-size: 9px; fill: var(--ko-text-secondary); }
 .atlas-ego__name { font-size: 12px; fill: var(--ko-text-primary); }
-.atlas-ego__domain { font-family: var(--kh-font-mono); font-size: 9px; fill: var(--kh-ocher-text); }
+.atlas-ego__domain { font-family: var(--kh-font-label); font-size: 9px; fill: var(--kh-ocher-text); }
 .atlas-ego__dot { fill: var(--ko-surface-0); stroke: var(--ko-text-primary); stroke-width: 1.2; }
 .atlas-ego__dot--mechanism { fill: var(--ko-text-primary); }
 .atlas-ego__dot--stage { fill: var(--ko-accent-text); stroke: var(--ko-accent-text); }
@@ -500,7 +500,7 @@
   padding: var(--ko-space-3);
   background: var(--kh-slab);
   color: var(--kh-on-slab);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: 0.6875rem;
   line-height: 1.7;
   overflow-x: auto;

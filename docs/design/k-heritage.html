@@ -346,15 +346,15 @@
   </section>
 
   <section>
-    <div class="head"><span class="label">활자 / Type</span><h2>메타데이터는 전부 모노다</h2></div>
-    <p class="note">날짜·태그·라벨·버튼·메뉴가 모두 고정폭입니다. 전통 회화와 코드 사이를 잇는 장치라 장식이 아닙니다. 큰 글자는 그릇의 60%를 넘지 않습니다.</p>
+    <div class="head"><span class="label">활자 / Type</span><h2>라벨도 본문과 같은 글꼴이다</h2></div>
+    <p class="note">날짜·태그·라벨·숫자는 본문과 같은 글꼴(Pretendard)로 씁니다. 고정폭은 코드에만 씁니다 — 고정폭 글꼴은 기기마다 설치된 것이 달라 같은 화면이 기기마다 다르게 보입니다. 큰 글자는 그릇의 60%를 넘지 않습니다.</p>
     <div class="scale">
       <div class="scale-row"><span class="mono scale-key">DISPLAY</span><span class="mono scale-size">32 → 48px</span><span class="s-display">지나온 것</span></div>
       <div class="scale-row"><span class="mono scale-key">HEADLINE</span><span class="mono scale-size">22 → 24px</span><span class="s-headline">만든 서비스</span></div>
       <div class="scale-row"><span class="mono scale-key">BODY</span><span class="mono scale-size">16 / 18px</span><span class="s-body">도메인을 쪼개고, 검색과 데이터를 붙이고, 무료 티어 한 대 위에서 굴러가게 하는 데까지.</span></div>
       <div class="scale-row"><span class="mono scale-key">MONO</span><span class="mono scale-size">12 / 14px</span><span class="s-mono">2026.01 — PRESENT · Kotlin · OpenSearch · Kafka</span></div>
     </div>
-    <p class="caption">지정 서체는 Hanken Grotesk + JetBrains Mono 입니다. 현재 사이트는 웹폰트를 싣지 않고 시스템 스택으로 떨어집니다 — 무료 티어 제약 아래 의도적으로 미룬 결정입니다.</p>
+    <p class="caption">본문 글꼴은 Pretendard 이고 사이트가 글꼴 파일을 함께 싣습니다(동적 서브셋 — 화면에 나온 글자가 든 조각만 받습니다). 코드는 JetBrains Mono, 없으면 기기의 고정폭 글꼴입니다.</p>
   </section>
 
   <section>
@@ -396,15 +396,16 @@
         </div>
       </div>
       <div class="card">
-        <h3>놀이 색 — --kh-play-1 … 6</h3>
-        <p class="sub">뽑기 장치의 칸·캡슐·상자와 서비스 아이콘 함에 씁니다. 말판처럼 선명한 여섯 색이고 <strong>채움 전용</strong>입니다 — 노랑은 흰 카드 위에서 3:1 에 못 미쳐 글씨나 아이콘 선으로는 본문색과 섞어 씁니다. 장치는 굵은 외곽선 없이 옅은 선과 색 턱, 흐린 그림자로 부드럽게 그리고, 그림은 전부 새로 그린 도형입니다.</p>
+        <h3>그림 색 — --art-*</h3>
+        <p class="sub">히어로 풍경과 뽑기 장치, 서비스 아이콘 함에 씁니다. 브랜드 상수와 섞어 만들지 않고 <strong>정경마다 값을 따로 둡니다</strong> — 어두운 정경에서 장치 색을 검은 바탕에 섞으면 검붉게 가라앉아, 장치가 놓이는 자리는 밤하늘 남색 하나로 둡니다. <strong>채움 전용</strong>입니다. 장치는 굵은 외곽선 없이 밝은 면에서 깊은 면으로 흐르는 색과 흐린 그림자로 그리고, 그림은 전부 새로 그린 것입니다. 아래는 밝은 정경의 값입니다.</p>
         <div class="play">
-          <span><i style="background:#3b82f6"></i>파랑 1</span>
-          <span><i style="background:#f2634e"></i>다홍 2</span>
-          <span><i style="background:#fbbf24"></i>노랑 3</span>
-          <span><i style="background:#34b97d"></i>초록 4</span>
-          <span><i style="background:#8b5cf6"></i>보라 5</span>
-          <span><i style="background:#f472b6"></i>분홍 6</span>
+          <span><i style="background:#d6e8fb"></i>하늘</span>
+          <span><i style="background:#86d394"></i>풀</span>
+          <span><i style="background:#8fd3f4"></i>물</span>
+          <span><i style="background:#f47c6c"></i>산호</span>
+          <span><i style="background:#fbc94a"></i>금</span>
+          <span><i style="background:#f58ab4"></i>분홍</span>
+          <span><i style="background:#9a86f5"></i>보라</span>
         </div>
       </div>
     </div>
@@ -663,7 +664,7 @@
   <section>
     <div class="head"><span class="label">규약 / Rules</span><h2>지키면 시스템이 유지되는 것들</h2></div>
     <div class="rules">
-      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>한글에 대문자 변환·넓은 자간을 걸지 않는다.</strong> 대문자 변환은 효과가 없고 자간만 벌어져 가독성이 떨어진다. 모노 라벨에 한글이 섞이면 한글과 띄어쓰기는 본문 서체로 그려진다(<code>--kh-font-mono</code>).</p></div>
+      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>한글에 대문자 변환·넓은 자간을 걸지 않는다.</strong> 대문자 변환은 효과가 없고 자간만 벌어져 가독성이 떨어진다. 라벨은 본문과 같은 글꼴이다(<code>--kh-font-label</code>). 고정폭(<code>--kh-font-code</code>)은 코드에만 쓴다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>그림자를 쓰지 않는다.</strong> 깊이는 면의 색 단차와 얇은 테두리로 만든다.</p></div>
       <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>읽는 면은 밝게, 브랜드의 먹빛은 머리띠와 탭바에.</strong> 목록·색인·결과는 찬 흰 바탕과 흰 카드로 그린다. 판은 코드 조각·게임 카드에만 쓴다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>뽑기 장치에 다른 보드게임의 이름·칸 이름·말·캐릭터·판 그림을 쓰지 않는다.</strong> 주사위로 테두리를 도는 방식은 누구나 쓰는 놀이 규칙이지만 그림과 이름은 아니다. 전부 새로 그린다.</p></div>

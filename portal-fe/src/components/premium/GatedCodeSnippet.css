@@ -21,10 +21,10 @@
 
 /* 언어는 낙관이다 — 각진 모노 라벨, 황토 */
 .premium-snippet-lang {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   text-transform: uppercase;
   color: var(--kh-ocher);
   border: 1px solid var(--kh-slab-border);
@@ -49,9 +49,9 @@
   /* 글자는 작아도 누르는 자리는 44px 를 지킨다 */
   min-height: 44px;
   padding: 0 var(--ko-space-2);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--kh-ocher);
   text-decoration: none;
   white-space: nowrap;
@@ -70,7 +70,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--ko-space-3);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
   color: var(--kh-on-slab-muted);
   overflow-wrap: anywhere;
@@ -94,7 +94,7 @@
   padding: var(--ko-space-4);
   max-height: 24rem;
   overflow: auto;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: var(--ko-text-sm);
   line-height: 1.6;
   color: var(--kh-on-slab);
@@ -129,9 +129,9 @@
 }
 
 .premium-snippet-locknote {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--kh-on-slab-muted);
 }
 
@@ -154,10 +154,10 @@
   min-height: 44px;
   padding: 0 var(--ko-space-5);
   border-radius: var(--kh-radius);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   text-decoration: none;
   cursor: pointer;
   transition: background var(--ko-duration-normal) var(--ko-ease-out),
@@ -274,9 +274,9 @@
   border-radius: var(--kh-radius);
   background: none;
   color: var(--ko-text-muted);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   cursor: pointer;
 }
 
@@ -347,10 +347,10 @@
 }
 
 .premium-ad-count {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--ko-text-secondary);
 }
 

@@ -24,7 +24,7 @@
 .favorites-scope {
   font-size: 0.8rem;
   color: var(--kh-ocher, var(--ko-text-muted));
-  letter-spacing: var(--kh-tracking-mono, 0.05em);
+  letter-spacing: var(--kh-tracking-label, 0.05em);
 }
 
 .favorites-tabs {
@@ -104,7 +104,7 @@
 .favorites-card__meta {
   font-size: 0.78rem;
   color: var(--ko-text-muted);
-  letter-spacing: var(--kh-tracking-mono, 0.05em);
+  letter-spacing: var(--kh-tracking-label, 0.05em);
 }
 
 .favorites-card__action {

@@ -81,7 +81,7 @@ sampleInput: '같은 크기의 전체에서 분수를 비교한다.', // ui-copy
 ## 글자 모양
 
 - 브랜드 면은 낱말 단위로 줄을 바꾼다(`word-break: keep-all`, `styles/k-heritage.css`). 버튼처럼 한 줄이어야 하는 라벨에는 `white-space: nowrap` 을 준다.
-- 모노 라벨(`--kh-font-mono`)에 한글이 섞이면 한글과 띄어쓰기는 본문 서체로 그려진다. 한글 라벨을 위해 모노 스택을 따로 손대지 않는다.
+- 라벨은 본문과 같은 글꼴이다(`--kh-font-label`). 고정폭(`--kh-font-code`)은 코드에만 쓴다 — 그 안의 한글과 띄어쓰기는 본문 글꼴이 받는다.
 
 ## 화면 밖의 문구
 

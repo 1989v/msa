@@ -110,10 +110,10 @@
   border: 1px solid var(--ko-border-default);
   background: var(--ko-surface-2);
   color: var(--ko-text-primary);
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono, 0);
+  letter-spacing: var(--kh-tracking-label, 0);
   padding: 6px 14px;
   border-radius: var(--kh-radius, 8px);
   cursor: pointer;
@@ -241,8 +241,8 @@
   gap: var(--ko-space-2, 8px);
   padding: var(--ko-space-12, 48px) 0;
   color: var(--ko-text-muted);
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono, 0);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label, 0);
   font-size: 0.875rem;
 }
 
@@ -352,10 +352,10 @@
 
 /* 장르는 낙관이다 — 판 위에서 한지색 글씨의 먹빛 인장 */
 .game-card-genre {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono, 0);
+  letter-spacing: var(--kh-tracking-label, 0);
   color: var(--kh-ocher, var(--ko-accent-secondary));
   background: transparent;
   border: 1px solid var(--kh-slab-border, var(--ko-border-subtle));
@@ -368,9 +368,9 @@
 .game-card-meta {
   display: flex;
   gap: 10px;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.72rem;
-  letter-spacing: var(--kh-tracking-mono, 0);
+  letter-spacing: var(--kh-tracking-label, 0);
   color: var(--kh-ocher, var(--ko-text-muted));
   font-variant-numeric: tabular-nums;
   margin-bottom: 8px;
@@ -765,7 +765,7 @@
 
 .games-lang-btn {
   padding: 3px 10px;
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   border-radius: var(--kh-radius, 4px);
   font-size: 0.55em;
   border: 0;
@@ -885,7 +885,7 @@
 .games-rail-position {
   min-width: 44px;
   text-align: center;
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   /* muted 는 한지 위에서 4.09:1 로 AA 에 못 미친다 — 작은 글씨라 한 단계 올린다 */
@@ -980,7 +980,7 @@
 
 .games-rail-rank {
   text-align: right;
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   font-variant-numeric: tabular-nums;
   color: var(--kh-ocher-text, var(--kh-ocher));
 }
@@ -1179,7 +1179,7 @@
 
 .game-leaderboard-rank {
   width: 3.5rem;
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   color: var(--ko-text-secondary);
 }
 
@@ -1824,7 +1824,7 @@
 
 /* 숫자만 있는 값이라 모노가 맞다 — 세로로 자리가 흔들리지 않는다 */
 .game-suggestion-count {
-  font-family: var(--kh-font-mono, inherit);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.75rem;
   color: var(--ko-text-secondary);
 }

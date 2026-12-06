@@ -96,7 +96,7 @@
   position: absolute;
   right: var(--ko-space-5);
   bottom: var(--ko-space-4);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
   color: var(--kh-ocher, var(--ko-text-muted));
   transition: transform var(--ko-duration-normal) var(--ko-ease-out);
@@ -131,8 +131,8 @@
  * 색은 그 모드의 액션색(라이트 소나무 / 다크 청자)을 쓴다. 연지는 인장 자리라 쓰지 않는다. */
 .portfolio-card-tag {
   cursor: pointer;
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: var(--ko-text-xs);
   padding: 3px var(--ko-space-2);
   border: 1px solid var(--ko-border-subtle);
@@ -205,9 +205,9 @@
   padding: var(--ko-space-3) var(--ko-space-4);
   border: 1px solid var(--ko-border-default);
   border-radius: var(--kh-radius, 4px);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
-  letter-spacing: var(--kh-tracking-mono, 0);
+  letter-spacing: var(--kh-tracking-label, 0);
 }
 
 .portfolio-focus button {
@@ -292,9 +292,9 @@
   border-radius: var(--kh-radius, 4px);
   background: none;
   color: var(--ko-text-muted);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono, 0);
+  letter-spacing: var(--kh-tracking-label, 0);
   cursor: pointer;
 }
 
@@ -380,7 +380,7 @@
   align-items: center;
   gap: var(--ko-space-2);
   align-self: flex-start;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: var(--ko-text-xs);
   color: var(--kh-ocher, var(--ko-text-muted));
 }

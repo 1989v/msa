@@ -1,36 +1,7 @@
-import type { ReactNode } from 'react';
-import {
-  BadgePercent,
-  Briefcase,
-  Gamepad2,
-  Layers,
-  MapPin,
-  Megaphone,
-  Network,
-  Package,
-  PenLine,
-  ShoppingBag,
-  Trophy,
-} from 'lucide-react';
 import type { DisplayService } from '../../api/displayApi';
 import { resolveServiceHref } from '../../shell/serviceHref';
+import { serviceLook } from './serviceLook';
 import './Home.css';
-
-/** 서비스 코드별 아이콘과 색 번호(놀이 색). 모르는 코드는 기본 아이콘으로 선다 */
-const LOOK: Record<string, { icon: ReactNode; tone: number }> = {
-  place: { icon: <MapPin />, tone: 0 },
-  game: { icon: <Gamepad2 />, tone: 4 },
-  blog: { icon: <PenLine />, tone: 5 },
-  tech: { icon: <Network />, tone: 3 },
-  commerce: { icon: <ShoppingBag />, tone: 1 },
-  deal: { icon: <BadgePercent />, tone: 2 },
-  ads: { icon: <Megaphone />, tone: 4 },
-  portfolio: { icon: <Briefcase />, tone: 0 },
-  rank: { icon: <Trophy />, tone: 2 },
-  fulfillment: { icon: <Package />, tone: 5 },
-};
-
-const FALLBACK = { icon: <Layers />, tone: 5 };
 
 /**
  * 전시 서비스를 아이콘 카드로 그린다. 쓸 수 있는 서비스가 격자에 서고, 오픈 예정은 그 아래 한 줄로 따로 적는다.
@@ -54,7 +25,7 @@ export default function ServiceCards({
     <>
       <ul className="svc-cards">
         {open.map((service) => {
-          const look = LOOK[service.code] ?? FALLBACK;
+          const look = serviceLook(service.code);
           const tagline =
             service.code === 'game' && service.tagline && gameCount !== null
               ? `${service.tagline} ${gameCount.toLocaleString('ko-KR')}종`

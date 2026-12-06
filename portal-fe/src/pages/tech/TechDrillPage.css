@@ -33,9 +33,9 @@ html[data-theme='dark'] .td-page {
 .td-kicker,
 .td-related-title {
   margin: 0;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--kh-ocher-text);
 }
 
@@ -156,13 +156,13 @@ html[data-theme='dark'] .td-page {
 
 .td-kind {
   fill: var(--ko-text-secondary);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 11.5px;
 }
 
 .td-more {
   fill: var(--ko-accent-text);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 11.5px;
   font-weight: 600;
 }
@@ -335,7 +335,7 @@ html[data-theme='dark'] .td-page {
   border-radius: 50%;
   background: var(--ko-text-primary);
   color: var(--ko-surface-0);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
   font-weight: 700;
 }
@@ -415,7 +415,7 @@ html[data-theme='dark'] .td-page {
 }
 
 .td-sub-title span {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
   color: var(--kh-ocher-text);
 }
@@ -497,7 +497,7 @@ html[data-theme='dark'] .td-page {
 
 .td-code a {
   color: var(--ko-accent-text);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: var(--ko-text-sm);
   font-weight: 600;
   text-underline-offset: 3px;
@@ -506,7 +506,7 @@ html[data-theme='dark'] .td-page {
 .td-lines,
 .td-path,
 .td-note {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: var(--ko-text-xs);
   color: var(--ko-text-secondary);
   font-weight: 400;
@@ -520,7 +520,7 @@ html[data-theme='dark'] .td-page {
   background: var(--ko-surface-1);
   border: 1px solid var(--ko-border-subtle);
   border-radius: var(--kh-radius);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   font-size: var(--ko-text-xs);
   line-height: 1.55;
 }

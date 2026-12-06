@@ -25,8 +25,8 @@
 }
 
 .seller-num {
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -246,8 +246,8 @@
 }
 
 .seller-reason-label {
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: var(--ko-text-xs);
   color: var(--ko-text-secondary);
 }

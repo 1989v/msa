@@ -116,7 +116,7 @@
 }
 
 .blog-space-trigger__label {
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.72rem;
   color: var(--kh-ocher, var(--ko-text-muted));
 }
@@ -535,10 +535,10 @@
   top: 0;
   right: 0;
   padding: 3px 10px;
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-code, ui-monospace, monospace);
   font-size: 0.72em;
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
   text-transform: uppercase;
   color: var(--blog-code-dim);
 }
@@ -549,7 +549,7 @@
 }
 
 .blog-body code {
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-code, ui-monospace, monospace);
   font-size: 0.88em;
 }
 
@@ -586,10 +586,10 @@
 
 .blog-body thead th {
   border-bottom-color: var(--ko-border-strong);
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.82em;
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
   text-transform: uppercase;
   color: var(--kh-ocher-text);
   white-space: nowrap;
@@ -793,7 +793,7 @@
 
 .blog-textarea--body {
   min-height: 26rem;
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-code, ui-monospace, monospace);
   font-size: 0.9rem;
 }
 
@@ -877,7 +877,7 @@
 
 .blog-stat__value {
   font-size: 1.5rem;
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
 }
 
 .blog-stat__label {
@@ -1126,7 +1126,7 @@
 
 .blog-body .fs-source > summary {
   padding: var(--ko-space-2) var(--ko-space-3);
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.82em;
   color: var(--ko-text-muted);
   list-style-position: inside;
@@ -1177,7 +1177,7 @@
 }
 
 .blog-body .kh-task {
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   color: var(--ko-accent-primary);
 }
 
@@ -1195,7 +1195,7 @@
 
 .blog-body .kh-alert__title {
   margin: 0 0 var(--ko-space-2);
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.86em;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1303,10 +1303,10 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
-    font-family: var(--kh-font-mono, ui-monospace, monospace);
+    font-family: var(--kh-font-label, inherit);
     font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: var(--kh-tracking-mono, 0.04em);
+    letter-spacing: var(--kh-tracking-label, 0.04em);
     text-transform: uppercase;
     color: var(--kh-ocher-text);
   }
@@ -1324,10 +1324,10 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
     border-radius: var(--kh-radius-full, 999px);
     background: transparent;
     color: var(--ko-text-secondary);
-    font-family: var(--kh-font-mono, ui-monospace, monospace);
+    font-family: var(--kh-font-label, inherit);
     font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: var(--kh-tracking-mono, 0.04em);
+    letter-spacing: var(--kh-tracking-label, 0.04em);
     cursor: pointer;
   }
 }
@@ -1401,10 +1401,10 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
   border-radius: var(--kh-radius-full, 999px);
   background: var(--ko-surface-3);
   color: var(--ko-text-secondary);
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.8em;
   font-weight: 600;
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
   white-space: nowrap;
 }
 
@@ -1499,10 +1499,10 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
 }
 
 .blog-toc__count {
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  letter-spacing: var(--kh-tracking-mono, 0.05em);
+  letter-spacing: var(--kh-tracking-label, 0.05em);
   color: var(--kh-ocher-text, var(--kh-ocher));
 }
 
@@ -1566,10 +1566,10 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
 /* 순번은 제목 앞에 붙는다. 오른쪽 끝에 두면 시선이 제목에서 한 번 끊긴다 */
 .blog-toc__item--h2::before {
   content: counter(blog-toc, decimal-leading-zero) '_';
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  letter-spacing: var(--kh-tracking-mono, 0.05em);
+  letter-spacing: var(--kh-tracking-label, 0.05em);
   color: var(--kh-ocher-text, var(--kh-ocher));
 }
 
@@ -1627,7 +1627,7 @@ html[data-theme='dark'] .blog-body .kh-alert--caution {
 .blog-body .blog-anchor {
   position: relative;
   margin-left: var(--ko-space-2);
-  font-family: var(--kh-font-mono, ui-monospace, monospace);
+  font-family: var(--kh-font-label, inherit);
   font-size: 0.75em;
   font-weight: 400;
   color: var(--ko-text-muted);

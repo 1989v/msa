@@ -6,9 +6,10 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 */
+/* 글꼴 파일은 원본 그대로이고 family 이름만 'Pretendard' 로 적었다 — 디자인 토큰(--ko-font-family)이 찾는 이름이다. */
 /* [0] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -18,7 +19,7 @@ http://scripts.sil.org/OFL
 
 /* [1] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -28,7 +29,7 @@ http://scripts.sil.org/OFL
 
 /* [2] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -38,7 +39,7 @@ http://scripts.sil.org/OFL
 
 /* [3] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -48,7 +49,7 @@ http://scripts.sil.org/OFL
 
 /* [4] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -58,7 +59,7 @@ http://scripts.sil.org/OFL
 
 /* [5] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -68,7 +69,7 @@ http://scripts.sil.org/OFL
 
 /* [6] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -78,7 +79,7 @@ http://scripts.sil.org/OFL
 
 /* [7] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -88,7 +89,7 @@ http://scripts.sil.org/OFL
 
 /* [8] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -98,7 +99,7 @@ http://scripts.sil.org/OFL
 
 /* [9] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -108,7 +109,7 @@ http://scripts.sil.org/OFL
 
 /* [10] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -118,7 +119,7 @@ http://scripts.sil.org/OFL
 
 /* [11] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -128,7 +129,7 @@ http://scripts.sil.org/OFL
 
 /* [12] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -138,7 +139,7 @@ http://scripts.sil.org/OFL
 
 /* [13] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -148,7 +149,7 @@ http://scripts.sil.org/OFL
 
 /* [14] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -158,7 +159,7 @@ http://scripts.sil.org/OFL
 
 /* [15] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -168,7 +169,7 @@ http://scripts.sil.org/OFL
 
 /* [16] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -178,7 +179,7 @@ http://scripts.sil.org/OFL
 
 /* [17] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -188,7 +189,7 @@ http://scripts.sil.org/OFL
 
 /* [18] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -198,7 +199,7 @@ http://scripts.sil.org/OFL
 
 /* [19] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -208,7 +209,7 @@ http://scripts.sil.org/OFL
 
 /* [20] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -218,7 +219,7 @@ http://scripts.sil.org/OFL
 
 /* [21] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -228,7 +229,7 @@ http://scripts.sil.org/OFL
 
 /* [22] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -238,7 +239,7 @@ http://scripts.sil.org/OFL
 
 /* [23] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -248,7 +249,7 @@ http://scripts.sil.org/OFL
 
 /* [24] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -258,7 +259,7 @@ http://scripts.sil.org/OFL
 
 /* [25] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -268,7 +269,7 @@ http://scripts.sil.org/OFL
 
 /* [26] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -278,7 +279,7 @@ http://scripts.sil.org/OFL
 
 /* [27] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -288,7 +289,7 @@ http://scripts.sil.org/OFL
 
 /* [28] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -298,7 +299,7 @@ http://scripts.sil.org/OFL
 
 /* [29] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -308,7 +309,7 @@ http://scripts.sil.org/OFL
 
 /* [30] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -318,7 +319,7 @@ http://scripts.sil.org/OFL
 
 /* [31] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -328,7 +329,7 @@ http://scripts.sil.org/OFL
 
 /* [32] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -338,7 +339,7 @@ http://scripts.sil.org/OFL
 
 /* [33] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -348,7 +349,7 @@ http://scripts.sil.org/OFL
 
 /* [34] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -358,7 +359,7 @@ http://scripts.sil.org/OFL
 
 /* [35] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -368,7 +369,7 @@ http://scripts.sil.org/OFL
 
 /* [36] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -378,7 +379,7 @@ http://scripts.sil.org/OFL
 
 /* [37] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -388,7 +389,7 @@ http://scripts.sil.org/OFL
 
 /* [38] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -398,7 +399,7 @@ http://scripts.sil.org/OFL
 
 /* [39] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -408,7 +409,7 @@ http://scripts.sil.org/OFL
 
 /* [40] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -418,7 +419,7 @@ http://scripts.sil.org/OFL
 
 /* [41] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -428,7 +429,7 @@ http://scripts.sil.org/OFL
 
 /* [42] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -438,7 +439,7 @@ http://scripts.sil.org/OFL
 
 /* [43] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -448,7 +449,7 @@ http://scripts.sil.org/OFL
 
 /* [44] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -458,7 +459,7 @@ http://scripts.sil.org/OFL
 
 /* [45] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -468,7 +469,7 @@ http://scripts.sil.org/OFL
 
 /* [46] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -478,7 +479,7 @@ http://scripts.sil.org/OFL
 
 /* [47] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -488,7 +489,7 @@ http://scripts.sil.org/OFL
 
 /* [48] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -498,7 +499,7 @@ http://scripts.sil.org/OFL
 
 /* [49] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -508,7 +509,7 @@ http://scripts.sil.org/OFL
 
 /* [50] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -518,7 +519,7 @@ http://scripts.sil.org/OFL
 
 /* [51] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -528,7 +529,7 @@ http://scripts.sil.org/OFL
 
 /* [52] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -538,7 +539,7 @@ http://scripts.sil.org/OFL
 
 /* [53] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -548,7 +549,7 @@ http://scripts.sil.org/OFL
 
 /* [54] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -558,7 +559,7 @@ http://scripts.sil.org/OFL
 
 /* [55] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -568,7 +569,7 @@ http://scripts.sil.org/OFL
 
 /* [56] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -578,7 +579,7 @@ http://scripts.sil.org/OFL
 
 /* [57] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -588,7 +589,7 @@ http://scripts.sil.org/OFL
 
 /* [58] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -598,7 +599,7 @@ http://scripts.sil.org/OFL
 
 /* [59] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -608,7 +609,7 @@ http://scripts.sil.org/OFL
 
 /* [60] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -618,7 +619,7 @@ http://scripts.sil.org/OFL
 
 /* [61] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -628,7 +629,7 @@ http://scripts.sil.org/OFL
 
 /* [62] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -638,7 +639,7 @@ http://scripts.sil.org/OFL
 
 /* [63] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -648,7 +649,7 @@ http://scripts.sil.org/OFL
 
 /* [64] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -658,7 +659,7 @@ http://scripts.sil.org/OFL
 
 /* [65] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -668,7 +669,7 @@ http://scripts.sil.org/OFL
 
 /* [66] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -678,7 +679,7 @@ http://scripts.sil.org/OFL
 
 /* [67] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -688,7 +689,7 @@ http://scripts.sil.org/OFL
 
 /* [68] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -698,7 +699,7 @@ http://scripts.sil.org/OFL
 
 /* [69] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -708,7 +709,7 @@ http://scripts.sil.org/OFL
 
 /* [70] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -718,7 +719,7 @@ http://scripts.sil.org/OFL
 
 /* [71] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -728,7 +729,7 @@ http://scripts.sil.org/OFL
 
 /* [72] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -738,7 +739,7 @@ http://scripts.sil.org/OFL
 
 /* [73] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -748,7 +749,7 @@ http://scripts.sil.org/OFL
 
 /* [74] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -758,7 +759,7 @@ http://scripts.sil.org/OFL
 
 /* [75] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -768,7 +769,7 @@ http://scripts.sil.org/OFL
 
 /* [76] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -778,7 +779,7 @@ http://scripts.sil.org/OFL
 
 /* [77] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -788,7 +789,7 @@ http://scripts.sil.org/OFL
 
 /* [78] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -798,7 +799,7 @@ http://scripts.sil.org/OFL
 
 /* [79] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -808,7 +809,7 @@ http://scripts.sil.org/OFL
 
 /* [80] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -818,7 +819,7 @@ http://scripts.sil.org/OFL
 
 /* [81] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -828,7 +829,7 @@ http://scripts.sil.org/OFL
 
 /* [82] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -838,7 +839,7 @@ http://scripts.sil.org/OFL
 
 /* [83] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -848,7 +849,7 @@ http://scripts.sil.org/OFL
 
 /* [84] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -858,7 +859,7 @@ http://scripts.sil.org/OFL
 
 /* [85] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -868,7 +869,7 @@ http://scripts.sil.org/OFL
 
 /* [86] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -878,7 +879,7 @@ http://scripts.sil.org/OFL
 
 /* [87] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -888,7 +889,7 @@ http://scripts.sil.org/OFL
 
 /* [88] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -898,7 +899,7 @@ http://scripts.sil.org/OFL
 
 /* [89] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -908,7 +909,7 @@ http://scripts.sil.org/OFL
 
 /* [90] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
@@ -918,7 +919,7 @@ http://scripts.sil.org/OFL
 
 /* [91] */
 @font-face {
-	font-family: 'Pretendard Variable';
+	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;

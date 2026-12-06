@@ -174,8 +174,8 @@
   border: 1px solid var(--ko-border-subtle);
   background: transparent;
   color: var(--ko-text-secondary);
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: 0.78rem;
   cursor: pointer;
 }
@@ -286,8 +286,8 @@
   flex-wrap: wrap;
   gap: 0.15rem 0.5rem;
   margin: 0.15rem 0 0;
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: 0.75rem;
   color: var(--ko-text-secondary);
 }
@@ -517,8 +517,8 @@ a.place-card:focus-visible {
   gap: 0.4rem;
   min-width: 0;
   white-space: nowrap;
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: 0.72rem;
   /* 황토 원색은 라이트 카드 위 2.79:1 — 글씨용 황토(다크는 원색 그대로) */
   color: var(--kh-ocher-text, var(--ko-accent-primary));
@@ -2039,7 +2039,7 @@ button.place-card {
 }
 
 .place-visitor-label {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.7rem;
   color: var(--ko-text-muted);
 }
@@ -2106,7 +2106,7 @@ button.place-card {
 
 .place-congestion-label {
   min-height: 1em;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.65rem;
   color: var(--ko-text-muted);
   white-space: nowrap;
@@ -2224,7 +2224,7 @@ button.place-card {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.7rem;
   color: var(--ko-text-muted);
 }
@@ -2239,7 +2239,7 @@ button.place-card {
 }
 
 .place-weather-temp {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.8rem;
   color: var(--ko-text-primary);
   white-space: nowrap;
@@ -2331,7 +2331,7 @@ button.place-card {
 }
 
 .place-air-value {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   color: var(--ko-text-primary);
 }
 
@@ -2790,7 +2790,7 @@ button.place-card {
 }
 
 .place-congestion-today-rate {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: 0.75rem;
   color: var(--ko-text-muted);
 }

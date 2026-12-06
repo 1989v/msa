@@ -36,9 +36,9 @@
 }
 
 .adc-top__host {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--kh-on-slab-muted);
 }
 
@@ -567,7 +567,7 @@
 }
 
 .adc-pick__meta code {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
 }
 
 /* ─── 캠페인 편집 — 본문 + 오른쪽 요약(좁으면 아래로) ─── */
@@ -671,7 +671,7 @@
 }
 
 .adc-place__host {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-xs);
   color: var(--ko-text-muted);
 }
@@ -729,7 +729,7 @@
 }
 
 .adc-place__meta code {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
   color: var(--ko-text-muted);
   overflow-wrap: anywhere;
 }
@@ -1016,7 +1016,7 @@
 }
 
 .adc-mono {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-code);
 }
 
 /* 화면에는 숨기되 화면 낭독기와 파일 선택에는 남긴다 */
@@ -1108,7 +1108,7 @@
 }
 
 .adc-format__floor {
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
   color: var(--ko-accent-text);
 }

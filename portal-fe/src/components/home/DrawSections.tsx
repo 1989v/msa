@@ -6,7 +6,6 @@ import { escapeHtml } from 'card-dispenser';
 import { fetchAdministrativeRegions } from '../../api/placeApi';
 import { listGames, type GameSummary } from '../../api/gameApi';
 import { fetchPosts, type BlogPostSummary } from '../../api/blogApi';
-import { fetchProducts, type ProductSummary } from '../../api/shopApi';
 import DrawPanel from '../draw/DrawPanel';
 import { gameCard } from '../draw/drawCards';
 import { PickPanel } from '../dispenser/PickSheet';
@@ -15,12 +14,13 @@ import FavoriteButton from '../favorite/FavoriteButton';
 import PlaceDrawBoard from '../../pages/place/PlaceDrawBoard';
 import { useReveal } from '../../hooks/useReveal';
 import { BLOG_ORIGIN, PLACE_ORIGIN, attractionPath, blogPostUrl, gameUrl } from '../../seo/copy.mjs';
-import { blogPickArt, gamePickArt, placePickArt, shopPickArt } from './pickArt';
+import { blogPickArt, gamePickArt, placePickArt } from './pickArt';
 import './Home.css';
 
 /**
  * 뽑기 — 한 줄에 놓인 단추에서 무엇을 뽑을지 고르면 그 서비스의 장치가 바로 아래에 펼쳐진다(시트를 열지 않는다).
- * 관광은 주사위 보드, 게임은 캡슐 기계, 글은 카드, 상품은 선물 상자다. 각 서비스 화면에 있는 장치와 같은 것이다.
+ * 관광은 주사위 보드, 게임은 캡슐 기계, 글은 카드다. 각 서비스 화면에 있는 장치와 같은 것이다.
+ * 상품 뽑기는 여기 두지 않는다 — 메인에서 상품을 뽑으면 경품에 당첨된 것처럼 읽힌다. 쇼핑 화면에는 그대로 있다.
  *
  * 처음에는 단추만 보인다. 장치에 담기는 목록은 단추를 눌러 장치를 펼칠 때 부른다 — 누르지 않으면 요청도 없다.
  */
@@ -28,7 +28,6 @@ import './Home.css';
 const PLACE_CATEGORY: Record<string, string> = { history: '역사', nature: '자연', culture: '문화', leisure: '레포츠' };
 const STALE = 10 * 60_000;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
-const won = (n: string | number) => `₩${Math.round(Number(n)).toLocaleString('ko-KR')}`;
 
 /** 다른 호스트면 통째로 이동, 같은 앱 경로면 라우터로 */
 function useGo() {
@@ -39,7 +38,7 @@ function useGo() {
   };
 }
 
-type Kind = 'place' | 'game' | 'blog' | 'shop';
+type Kind = 'place' | 'game' | 'blog';
 
 function PlaceBody() {
   const go = useGo();
@@ -112,32 +111,10 @@ function BlogBody() {
   );
 }
 
-function ShopBody() {
-  const go = useGo();
-  const products = useQuery({ queryKey: ['home', 'products'], queryFn: () => fetchProducts(0, 100), staleTime: STALE });
-  const items = products.data?.products ?? null;
-  return (
-    <DrawPanel<ProductSummary>
-      device="giftbox"
-      label="상품 뽑기"
-      headline="상자를 열어 상품 하나를 확인해 보세요"
-      items={items}
-      error={products.isError}
-      describe={(p) => ({ title: p.name, meta: won(p.price), image: null, badge: '상품', summary: p.description ?? null })}
-      caption={['쇼핑 데모', `상품 ${items?.length ?? 0}개`]}
-      goLabel="상품 보기"
-      againLabel="다른 상품 뽑기"
-      aside={(p) => <FavoriteButton type="PRODUCT" targetKey={String(p.id)} />}
-      onGo={(p) => go(`/shop/products/${p.id}`)}
-    />
-  );
-}
-
 const PICKS: Array<{ kind: Kind; label: string; art: ReactNode; more: { href: string; label: string } }> = [
   { kind: 'place', label: '관광지 뽑기', art: placePickArt, more: { href: PLACE_ORIGIN, label: '관광 지도에서 직접 찾기' } },
   { kind: 'game', label: '게임 뽑기', art: gamePickArt, more: { href: gameUrl('ko'), label: '게임 전체 보기' } },
   { kind: 'blog', label: '글 뽑기', art: blogPickArt, more: { href: BLOG_ORIGIN, label: '블로그 전체 보기' } },
-  { kind: 'shop', label: '상품 뽑기', art: shopPickArt, more: { href: '/shop', label: '쇼핑 데모 전체 보기' } },
 ];
 
 export default function DrawSections() {
@@ -185,7 +162,6 @@ export default function DrawSections() {
           {kind === 'place' && <PlaceBody />}
           {kind === 'game' && <GameBody />}
           {kind === 'blog' && <BlogBody />}
-          {kind === 'shop' && <ShopBody />}
           {current && (
             <a className="home-more-link home-play-more" href={current.more.href}>
               {current.more.label}

@@ -122,14 +122,20 @@ export const bonusArt: ReactNode = art(
   <path className="dart-w" d="m16 3 3.800 8.200 8.900 1-6.600 6.100 1.800 8.800L16 22.700 8.100 27.100l1.800-8.800L3.300 12.200l8.900-1z" />,
 );
 
-/** 판 둘레의 나무 — 둥근 잎과 줄기 */
+/** 판 둘레의 나무 — 뭉게뭉게 겹친 잎과 갈라진 줄기. 왼쪽 위에서 빛을 받는다 */
 export const boardTree: ReactNode = (
-  <svg viewBox="0 0 48 52" focusable="false" aria-hidden="true">
-    <rect className="dtree-trunk" x="21" y="34" width="6" height="16" rx="2" />
-    <circle className="dtree-crown" cx="15" cy="24" r="12" />
-    <circle className="dtree-crown" cx="33" cy="24" r="12" />
-    <circle className="dtree-crown" cx="24" cy="14" r="13" />
-    <circle className="dtree-light" cx="20" cy="12" r="6" />
+  <svg viewBox="0 0 64 68" focusable="false" aria-hidden="true">
+    <ellipse className="dtree-shadow" cx="32" cy="65" rx="17" ry="3" />
+    <path className="dtree-trunk" d="M28 64c1-8 0-14-3-20l5-1 2 6 3-8 5 2c-4 6-5 13-4 21z" />
+    <circle className="dtree-crown" cx="18" cy="34" r="14" />
+    <circle className="dtree-crown" cx="46" cy="33" r="15" />
+    <circle className="dtree-crown" cx="33" cy="20" r="17" />
+    <circle className="dtree-mid" cx="15" cy="29" r="9" />
+    <circle className="dtree-mid" cx="42" cy="26" r="10" />
+    <circle className="dtree-mid" cx="29" cy="15" r="12" />
+    <circle className="dtree-light" cx="25" cy="11" r="6" />
+    <circle className="dtree-light" cx="12" cy="26" r="4" />
+    <circle className="dtree-light" cx="40" cy="21" r="4.500" />
   </svg>
 );
 

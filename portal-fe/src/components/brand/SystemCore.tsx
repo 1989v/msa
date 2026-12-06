@@ -103,7 +103,7 @@ export default function SystemCore() {
         yeonji: read('--kh-yeonji', '#a2231d'),
       };
     };
-    const font = () => `500 ${W < 480 ? 9 : 10.5}px ${getComputedStyle(host).getPropertyValue('--kh-font-mono') || 'ui-monospace, monospace'}`;
+    const font = () => `500 ${W < 480 ? 9 : 10.5}px ${getComputedStyle(host).getPropertyValue('--kh-font-code') || 'ui-monospace, monospace'}`;
     const size = () => {
       const r = host.getBoundingClientRect();
       if (r.width === 0) return;

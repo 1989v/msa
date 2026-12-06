@@ -33,7 +33,7 @@
 .privacy-effective {
   color: var(--ko-text-muted);
   font-size: var(--ko-text-sm);
-  letter-spacing: var(--kh-tracking-mono, 0.04em);
+  letter-spacing: var(--kh-tracking-label, 0.04em);
 }
 
 /* 본문 폭 — 68ch 넘어가면 줄 끝에서 다음 줄 첫 글자를 놓친다 */

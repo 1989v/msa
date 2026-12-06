@@ -5,7 +5,8 @@ import { gamePath } from '../../seo/copy.mjs';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
 import { StarRating, starsFromHalves } from './StarRating';
 
-const COVER_HUES = [245, 180, 145, 25, 300, 75];
+/** 표지 색상 — 그림이 없는 게임의 바탕. 어두운 붉은 계열은 쓰지 않는다(검붉게 보인다) */
+const COVER_HUES = [245, 180, 145, 210, 300, 75];
 
 function coverHue(slug: string): number {
   let hash = 0;

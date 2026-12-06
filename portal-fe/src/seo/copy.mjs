@@ -1650,6 +1650,19 @@ export const BLOG_ORIGIN = 'https://blog.1989v.com';
 export const BLOG_BRAND = '1989v 블로그';
 
 /**
+ * 바닥글의 서비스 링크 — 어느 화면에서든 다른 서비스의 첫 화면으로 건너간다.
+ * 한 서비스만 따로 걸면 그 링크만 튄다 — 색인되는 공개 서비스를 한 줄에 같이 둔다.
+ */
+export const FOOTER_SERVICES = [
+  { href: PLACE_ORIGIN, label: '관광', labelEn: 'Travel' },
+  { href: GAME_ORIGIN, label: '웹게임', labelEn: 'Games' },
+  { href: BLOG_ORIGIN, label: '블로그', labelEn: 'Blog' },
+  { href: `${PORTAL_ORIGIN}/tech`, label: 'IT 사전', labelEn: 'Tech glossary' },
+  { href: RANK_ORIGIN, label: '랭킹', labelEn: 'Rankings' },
+  { href: DEAL_ORIGIN, label: '혜택', labelEn: 'Deals' },
+];
+
+/**
  * 이 절의 문구는 **서버 렌더(`blog/feature` 의 `BlogSeoCopy`)와 쌍이다.**
  *
  * 글 상세·작성자 공간은 백엔드가 meta 를 주입한 HTML 을 내보내고(ADR-0072 §6), SPA 가

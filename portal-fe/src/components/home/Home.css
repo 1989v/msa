@@ -2,6 +2,8 @@
  * DESIGN.md 토큰만 사용한다. 모바일 우선 + 데스크탑은 max-width 안에서 같은 레이아웃. */
 
 .home-page {
+  /* 섹션 사이 간격 — 다른 브랜드 면보다 촘촘하게 둔다(카드가 이어지는 화면이다) */
+  --kh-void: clamp(3.5rem, 7vw, 6rem);
   background: var(--ko-surface-0);
   color: var(--ko-text-primary);
   /* 먹 캔버스(z:-1)를 이 배경 위·콘텐츠 아래에 가두는 스택 맥락 */
@@ -16,6 +18,11 @@
   max-width: var(--kh-container, 1080px);
   margin: 0 auto;
   padding: 0 var(--ko-space-6);
+}
+
+/* 마지막 섹션은 제 여백을 갖고 있다 — 푸터 앞의 공통 여백(Footer.css)을 겹쳐 두지 않는다 */
+#root .home-page > :has(+ .site-footer) {
+  margin-bottom: 0;
 }
 
 /* 구획은 선이 아니라 여백과 배경 단차로 나눈다 — 선을 매 섹션에 그으면
@@ -121,9 +128,9 @@
 .home-more-link {
   display: inline-block;
   margin-top: var(--ko-space-8);
-  font-family: var(--kh-font-mono);
+  font-family: var(--kh-font-label);
   font-size: var(--ko-text-sm);
-  letter-spacing: var(--kh-tracking-mono);
+  letter-spacing: var(--kh-tracking-label);
   color: var(--ko-accent-text, var(--ko-accent-primary));
   text-decoration: none;
 }
@@ -132,15 +139,20 @@
   text-decoration: underline;
 }
 
+/* 어두운 정경 — 아이콘 함의 바탕은 밤하늘 남색(놀이 색을 검은 바탕에 섞으면 탁해진다) */
+:root[data-surface='heritage'][data-theme='dark'] .home-page {
+  --home-chip-base: var(--art-sky);
+}
+
 /* ─── 브랜드 히어로 ───────────────────────────────────────────────────────── */
 
 .home-hero {
-  padding: var(--ko-space-10) 0 var(--ko-space-2);
-  /* 하늘 — 위는 옅은 파랑, 아래로 본문 바탕에 녹는다 */
+  padding: var(--ko-space-8) 0 var(--ko-space-2);
+  /* 하늘 — 위는 옅은 파랑(어두운 정경에서는 밤하늘), 아래로 본문 바탕에 녹는다 */
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--kh-play-1) 9%, var(--ko-surface-0)),
-    var(--ko-surface-0) 78%
+    color-mix(in srgb, var(--art-sky) 64%, var(--ko-surface-0)),
+    var(--ko-surface-0) 84%
   );
   /* 터치 기기의 먹 캔버스(InkWash)가 이 안에 깔린다 — 콘텐츠는 한 층 위로 (포트폴리오 헤더와 같은 규칙) */
   position: relative;
@@ -192,12 +204,12 @@
   line-height: 1.3;
 }
 
-/* 풍경 — 소개 글 아래로 깔리고 검색창이 그 위에 겹친다. 장식이다 */
+/* 풍경 — 소개 글 옆에서 올라와 아래로 깔리고 검색창이 그 위에 겹친다. 장식이다 */
 .home-hero-scene {
   position: relative;
   z-index: 0;
-  height: 128px;
-  margin: calc(-1 * var(--ko-space-12)) calc(-1 * var(--ko-space-6)) calc(-1 * var(--ko-space-6));
+  height: 150px;
+  margin: calc(-1 * var(--ko-space-16)) calc(-1 * var(--ko-space-6)) calc(-1 * var(--ko-space-8));
   overflow: hidden;
   pointer-events: none;
 }
@@ -208,21 +220,37 @@
   height: 100%;
 }
 
-.hs-cloud { fill: color-mix(in srgb, var(--kh-card) 86%, transparent); }
-.hs-far-a { stop-color: color-mix(in srgb, var(--kh-play-1) 42%, var(--ko-surface-0)); }
-.hs-far-b { stop-color: color-mix(in srgb, var(--kh-play-1) 18%, var(--ko-surface-0)); }
-.hs-mid-a { stop-color: color-mix(in srgb, var(--kh-play-4) 62%, var(--ko-surface-0)); }
-.hs-mid-b { stop-color: color-mix(in srgb, var(--kh-play-4) 34%, var(--ko-surface-0)); }
-.hs-near-a { stop-color: color-mix(in srgb, var(--kh-play-4) 72%, var(--kh-play-3)); }
-.hs-near-b { stop-color: color-mix(in srgb, var(--kh-play-4) 46%, var(--ko-surface-0)); }
-.hs-tree { fill: color-mix(in srgb, var(--kh-play-4) 82%, var(--kh-navy, var(--kh-giwa))); }
-.hs-path { fill: color-mix(in srgb, var(--kh-play-3) 46%, var(--kh-hanji)); }
-.hs-house { fill: var(--kh-hanji); }
-.hs-tower { fill: var(--kh-hanji); }
-.hs-band { fill: color-mix(in srgb, var(--kh-play-2) 82%, var(--kh-hanji)); }
-.hs-deck { fill: color-mix(in srgb, var(--kh-giwa) 55%, var(--kh-hanji)); }
-.hs-lamp { fill: color-mix(in srgb, var(--kh-play-3) 80%, var(--kh-hanji)); }
-.hs-roof { fill: color-mix(in srgb, var(--kh-play-2) 82%, var(--kh-hanji)); }
+.hs-cloud { fill: var(--art-cloud); }
+.hs-peak-a { stop-color: var(--art-peak); }
+.hs-peak-b { stop-color: var(--art-peak-mist); }
+.hs-ridge-a { stop-color: var(--art-ridge); }
+.hs-ridge-b { stop-color: var(--art-ridge-mist); }
+.hs-meadow-a { stop-color: var(--art-grass); }
+.hs-meadow-b { stop-color: color-mix(in srgb, var(--art-grass) 46%, var(--art-ridge-mist)); }
+.hs-hill-a { stop-color: var(--art-grass); }
+.hs-hill-b { stop-color: var(--art-grass-deep); }
+.hs-hill-back { fill: color-mix(in srgb, var(--art-grass-deep) 62%, var(--art-ridge)); }
+.hs-water-a { stop-color: var(--art-water); }
+.hs-water-b { stop-color: var(--art-water-deep); }
+.hs-ripple { fill: none; stroke: color-mix(in srgb, var(--art-white) 70%, transparent); stroke-width: 1; stroke-linecap: round; }
+.hs-path { fill: var(--art-sand); }
+.hs-leaf { fill: var(--art-leaf); }
+.hs-leaf-light { fill: var(--art-leaf-light); opacity: 0.8; }
+.hs-tower-a { stop-color: var(--art-white); }
+.hs-tower-b { stop-color: var(--art-shade); }
+.hs-band,
+.hs-roof { fill: var(--art-coral); }
+.hs-door,
+.hs-window { fill: color-mix(in srgb, var(--art-ink) 42%, var(--art-shade)); }
+.hs-deck { fill: color-mix(in srgb, var(--art-ink) 52%, var(--art-shade)); }
+.hs-lamp { fill: color-mix(in srgb, var(--art-gold) 50%, var(--art-white)); }
+.hs-lamp-glow { fill: var(--art-gold); opacity: 0; }
+.hs-mist-a { stop-color: var(--ko-surface-0); stop-opacity: 0; }
+.hs-mist-b { stop-color: var(--ko-surface-0); stop-opacity: 1; }
+
+/* 밤 풍경 — 등에 불이 든다 */
+:root[data-surface='heritage'][data-theme='dark'] .hs-lamp { fill: var(--art-gold); }
+:root[data-surface='heritage'][data-theme='dark'] .hs-lamp-glow { opacity: 0.6; }
 
 /* 넓은 화면 — 글은 왼쪽, 풍경은 오른쪽 카드로 */
 @media (min-width: 900px) {
@@ -252,9 +280,14 @@
     border-radius: 28px;
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--kh-play-1) 22%, var(--kh-card)),
-      color-mix(in srgb, var(--kh-play-1) 6%, var(--kh-card))
+      var(--art-sky),
+      color-mix(in srgb, var(--art-sky) 30%, var(--kh-card))
     );
+  }
+
+  /* 카드 안에서는 풍경이 바닥까지 닿는다 */
+  .hs-mist {
+    display: none;
   }
 }
 
@@ -316,11 +349,19 @@
 }
 
 .home-hero-lead {
-  font-size: var(--ko-text-lg);
-  color: var(--ko-text-secondary);
-  line-height: var(--ko-leading-relaxed);
-  max-width: 44ch;
+  /* 좁은 화면에서는 오른쪽에 등대가 올라올 자리를 남긴다 */
+  max-width: min(44ch, 72%);
   margin: 0 0 var(--ko-space-6);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  line-height: var(--ko-leading-relaxed);
+}
+
+@media (min-width: 900px) {
+  .home-hero-lead {
+    max-width: 44ch;
+    font-size: var(--ko-text-lg);
+  }
 }
 
 /* 통합 검색창 — 알약 모양 한 줄. 입력란은 테두리 없이 줄 전체가 하나의 칸으로 읽힌다 */
@@ -331,9 +372,10 @@
   max-width: 560px;
   min-height: 56px;
   margin: 0 0 var(--ko-space-4);
-  padding: 0 6px 0 var(--ko-space-4);
+  position: relative;
+  padding: 0 var(--ko-space-4);
   border: 2px solid color-mix(in srgb, var(--kh-blue, var(--ko-accent-primary)) 55%, var(--kh-card));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 8%, transparent);
+  box-shadow: 0 6px 18px var(--art-shadow);
   border-radius: var(--kh-radius-pill);
   background: var(--kh-card);
 }
@@ -365,26 +407,31 @@
   color: var(--ko-text-muted);
 }
 
+/* 보내기 버튼은 화면에 그리지 않는다 — 자판의 검색 키로 보낸다. 읽기 도구와 키보드에는 남는다 */
 .home-search button {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   border: 0;
-  border-radius: 50%;
-  background: var(--kh-action, var(--kh-giwa));
-  color: var(--kh-hanji);
-  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
 }
 
-.home-search button:active {
-  transform: translateY(1px);
+/* ─── 구조 — 왼쪽은 서비스 연결도, 오른쪽은 요청이 흐르는 길 ─────────────── */
+
+.home-system {
+  display: grid;
+  gap: var(--ko-space-6);
+  align-items: center;
 }
 
-:root[data-surface='heritage'][data-theme='dark'] .home-search button {
-  background: var(--kh-celadon);
+@media (min-width: 900px) {
+  .home-system:has(.svc-map) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ko-space-10);
+  }
 }
 
 /* 서비스 구성도 — 밝은 카드 위에 그린다. 판의 토큰을 이 범위에서 밝은 값으로 바꾸면
@@ -396,25 +443,188 @@
   --kh-on-slab-muted: var(--ko-text-secondary);
   --kh-slab-border: var(--kh-card-border);
   --kh-grain-ink: transparent;
-}
-
-.home-system-visual {
+  width: 100%;
   max-width: 720px;
+  margin: 0 auto;
 }
 
 .home-system-visual .home-core {
   border-radius: var(--kh-radius-card);
 }
 
+.home-system-visual figcaption {
+  margin-top: var(--ko-space-2);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  text-align: center;
+}
+
+/* 서비스 연결도 — 가운데 허브, 양쪽에 서비스. 칸은 높이를 똑같이 나눠 가져 선의 끝과 맞는다 */
+.svc-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr) 34%;
+  align-items: stretch;
+  padding: var(--ko-space-4) var(--ko-space-3);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: var(--kh-card);
+}
+
+.svc-map-lines {
+  position: absolute;
+  inset: var(--ko-space-4) var(--ko-space-3);
+  width: calc(100% - 2 * var(--ko-space-3));
+  height: calc(100% - 2 * var(--ko-space-4));
+  pointer-events: none;
+}
+
+.svc-map-lines path {
+  fill: none;
+  stroke: var(--ko-border-strong);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.svc-map-col {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-map-col li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 0;
+}
+
+.svc-map-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--kh-card-border);
+  border-radius: 14px;
+  background: var(--ko-surface-0);
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-xs);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+a.svc-map-node:hover {
+  border-color: var(--ko-border-strong);
+}
+
+a.svc-map-node:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+/* 오픈 예정 — 누를 수 없다는 걸 점선과 흐린 글씨로 알린다 */
+.svc-map-node--upcoming {
+  border-style: dashed;
+  color: var(--ko-text-secondary);
+}
+
+.svc-map-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--home-tone, var(--art-pink)) 70%, var(--ko-text-primary));
+}
+
+.svc-map-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.svc-map-label {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.svc-map-hub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: center;
+  gap: 2px;
+  min-width: 76px;
+  margin: 0;
+  padding: var(--ko-space-3) var(--ko-space-2);
+  border-radius: 18px;
+  background: var(--kh-navy, var(--kh-giwa));
+  color: var(--kh-hanji);
+  box-shadow: 0 8px 18px var(--art-shadow);
+  text-align: center;
+}
+
+.svc-map-hub strong {
+  font-size: var(--ko-text-base);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.svc-map-hub span {
+  font-size: 0.6875rem;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+/* 어두운 정경 — 남색 허브가 바탕에 묻히지 않게 한 단계 밝힌다 */
+:root[data-surface='heritage'][data-theme='dark'] .svc-map-hub {
+  background: var(--art-peak);
+}
+
+@media (min-width: 720px) {
+  .svc-map {
+    padding: var(--ko-space-6);
+  }
+
+  .svc-map-lines {
+    inset: var(--ko-space-6);
+    width: calc(100% - 2 * var(--ko-space-6));
+    height: calc(100% - 2 * var(--ko-space-6));
+  }
+
+  .svc-map-node {
+    padding: 8px 14px;
+    font-size: var(--ko-text-sm);
+  }
+
+  .svc-map-hub {
+    min-width: 108px;
+    padding: var(--ko-space-4) var(--ko-space-3);
+  }
+
+  .svc-map-hub strong {
+    font-size: var(--ko-text-lg);
+  }
+
+  .svc-map-hub span {
+    font-size: var(--ko-text-xs);
+  }
+}
+
 /* ─── 서비스 카드 ─────────────────────────────────────────────────────────── */
 
 /* 색 번호 → 놀이 색. 서비스 카드의 아이콘 함이 쓴다 */
-.home-page [data-tone='0'] { --home-tone: var(--kh-play-1); }
-.home-page [data-tone='1'] { --home-tone: var(--kh-play-2); }
-.home-page [data-tone='2'] { --home-tone: var(--kh-play-3); }
-.home-page [data-tone='3'] { --home-tone: var(--kh-play-4); }
-.home-page [data-tone='4'] { --home-tone: var(--kh-play-5); }
-.home-page [data-tone='5'] { --home-tone: var(--kh-play-6); }
+.home-page [data-tone='0'] { --home-tone: var(--art-water-deep); }
+.home-page [data-tone='1'] { --home-tone: var(--art-coral); }
+.home-page [data-tone='2'] { --home-tone: var(--art-gold-deep); }
+.home-page [data-tone='3'] { --home-tone: var(--art-grass-deep); }
+.home-page [data-tone='4'] { --home-tone: var(--art-violet); }
+.home-page [data-tone='5'] { --home-tone: var(--art-pink); }
 
 .svc-cards {
   display: grid;
@@ -490,8 +700,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 16%, var(--kh-card));
-  color: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 62%, var(--ko-text-primary));
+  background: color-mix(in srgb, var(--home-tone, var(--art-pink)) 16%, var(--home-chip-base, var(--kh-card)));
+  color: color-mix(in srgb, var(--home-tone, var(--art-pink)) 62%, var(--ko-text-primary));
 }
 
 .svc-card-icon svg {
@@ -591,8 +801,8 @@
 
 .timeline-career-total {
   display: block;
-  font-family: var(--kh-font-mono);
-  letter-spacing: var(--kh-tracking-mono);
+  font-family: var(--kh-font-label);
+  letter-spacing: var(--kh-tracking-label);
   font-size: var(--ko-text-sm);
   color: var(--ko-text-secondary);
   font-variant-numeric: tabular-nums;
@@ -775,13 +985,17 @@
 }
 
 .home-pick-box {
+  --pick-top: color-mix(in srgb, var(--art-violet) 15%, var(--art-white));
+  --pick-bottom: color-mix(in srgb, var(--art-pink) 10%, var(--art-white));
   padding: var(--ko-space-5) var(--ko-space-3) var(--ko-space-3);
   border-radius: 24px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--kh-play-5) 18%, var(--kh-card)),
-    color-mix(in srgb, var(--kh-play-6) 12%, var(--kh-card))
-  );
+  background: linear-gradient(180deg, var(--pick-top), var(--pick-bottom));
+}
+
+/* 어두운 정경 — 붉은 기 없는 밤하늘 남색 */
+:root[data-surface='heritage'][data-theme='dark'] .home-pick-box {
+  --pick-top: color-mix(in srgb, var(--art-violet) 12%, var(--art-sky));
+  --pick-bottom: color-mix(in srgb, var(--ko-surface-0) 42%, var(--art-sky));
 }
 
 .home-pick-head {
@@ -796,7 +1010,11 @@
 
 .home-pick-dice {
   flex-shrink: 0;
-  color: color-mix(in srgb, var(--kh-play-2) 80%, var(--ko-text-primary));
+  color: var(--art-violet-deep);
+}
+
+:root[data-surface='heritage'][data-theme='dark'] .home-pick-dice {
+  color: var(--art-violet);
 }
 
 .home-pick-head p {
@@ -807,7 +1025,7 @@
 
 .home-pick-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ko-space-2);
   margin: 0;
   padding: 0;
@@ -825,7 +1043,7 @@
   border: 2px solid transparent;
   border-radius: 18px;
   background: var(--kh-card);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 7%, transparent);
+  box-shadow: 0 4px 12px var(--art-shadow);
   color: var(--ko-text-primary);
   font: inherit;
   cursor: pointer;
@@ -844,6 +1062,10 @@
 
 .home-pick-tab[aria-expanded='true'] {
   border-color: var(--kh-blue, var(--ko-accent-primary));
+}
+
+:root[data-surface='heritage'][data-theme='dark'] .home-pick-tab[aria-expanded='true'] {
+  border-color: var(--ko-accent-text);
 }
 
 .home-pick-tab:focus-visible {
@@ -865,42 +1087,48 @@
   height: 100%;
 }
 
-/* 단추 그림의 색 — 부드러운 면과 그림자, 외곽선 없이 */
-.pa-sky { fill: color-mix(in srgb, var(--kh-play-1) 26%, var(--kh-card)); }
-.pa-cloud { fill: color-mix(in srgb, var(--kh-hanji) 80%, transparent); }
-.pa-hill-far { fill: color-mix(in srgb, var(--kh-play-4) 58%, var(--kh-card)); }
-.pa-hill-near { fill: color-mix(in srgb, var(--kh-play-4) 78%, var(--kh-play-3)); }
-.pa-water { fill: color-mix(in srgb, var(--kh-play-1) 58%, var(--kh-card)); }
-.pa-tree { fill: color-mix(in srgb, var(--kh-play-4) 84%, var(--kh-navy, var(--kh-giwa))); }
-.pa-shadow { fill: color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 16%, transparent); }
-.pa-die-top { fill: var(--kh-hanji); }
-.pa-die-left { fill: color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 12%, var(--kh-hanji)); }
-.pa-die-right { fill: color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 5%, var(--kh-hanji)); }
-.pa-die-top,
-.pa-die-left,
-.pa-die-right {
-  stroke: var(--kh-hanji);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
+/* 단추 그림의 색 — 밝은 면에서 깊은 면으로 흐르는 색과 그림자, 외곽선 없이 */
+.pa-sky-a { stop-color: var(--art-sky); }
+.pa-sky-b { stop-color: color-mix(in srgb, var(--art-sky) 45%, var(--art-water)); }
+.pa-cloud { fill: var(--art-cloud); }
+.pa-peak { fill: var(--art-peak); }
+.pa-hill-a { stop-color: var(--art-grass); }
+.pa-hill-b { stop-color: var(--art-grass-deep); }
+.pa-leaf { fill: var(--art-leaf); }
+.pa-water-a { stop-color: var(--art-water); }
+.pa-water-b { stop-color: var(--art-water-deep); }
+.pa-ripple { fill: none; stroke: color-mix(in srgb, var(--art-white) 70%, transparent); stroke-width: 1.2; stroke-linecap: round; }
+.pa-shadow { fill: var(--art-shadow); }
+.pa-die path { stroke: var(--art-white); stroke-width: 2; stroke-linejoin: round; }
+.pa-die-top { fill: var(--art-white); }
+.pa-die-left { fill: var(--art-shade); }
+.pa-die-right { fill: color-mix(in srgb, var(--art-shade) 45%, var(--art-white)); }
+.pa-pip { fill: var(--art-ink); }
+.pa-bg[data-tint='pink'] { fill: color-mix(in srgb, var(--art-pink) 20%, var(--art-white)); }
+.pa-bg[data-tint='gold'] { fill: color-mix(in srgb, var(--art-gold) 24%, var(--art-white)); }
+.pa-ball-a { stop-color: color-mix(in srgb, var(--art-pink) 45%, var(--art-white)); }
+.pa-ball-b { stop-color: color-mix(in srgb, var(--art-coral) 50%, var(--art-pink)); }
+.pa-ball-c { stop-color: color-mix(in srgb, var(--art-coral-deep) 50%, var(--art-pink-deep)); }
+.pa-window { fill: color-mix(in srgb, var(--art-white) 88%, var(--art-water)); }
+.pa-toy-a { fill: var(--art-gold); }
+.pa-toy-b { fill: var(--art-grass-deep); }
+.pa-toy-c { fill: var(--art-violet); }
+.pa-seam { fill: none; stroke: color-mix(in srgb, var(--art-pink-deep) 60%, transparent); stroke-width: 1; }
+.pa-shine { fill: none; stroke: color-mix(in srgb, var(--art-white) 85%, transparent); stroke-width: 3; stroke-linecap: round; }
+.pa-glint { fill: color-mix(in srgb, var(--art-white) 85%, transparent); }
+.pa-card-a { stop-color: color-mix(in srgb, var(--art-violet) 72%, var(--art-white)); }
+.pa-card-b { stop-color: var(--art-violet-deep); }
+.pa-card-c { stop-color: color-mix(in srgb, var(--art-violet) 42%, var(--art-white)); }
+.pa-card-d { stop-color: color-mix(in srgb, var(--art-violet) 78%, var(--art-white)); }
+.pa-card-edge { fill: none; stroke: color-mix(in srgb, var(--art-white) 62%, transparent); stroke-width: 1.3; }
+.pa-card-dot { fill: var(--art-gold); }
+.pa-card-dot-light,
+.pa-card-pin { fill: color-mix(in srgb, var(--art-white) 72%, transparent); }
+
+/* 어두운 정경 — 그림의 바탕도 밤하늘 남색 */
+:root[data-surface='heritage'][data-theme='dark'] .pa-bg[data-tint] {
+  fill: color-mix(in srgb, var(--art-violet) 16%, var(--art-sky));
 }
-.pa-pip { fill: color-mix(in srgb, var(--kh-giwa) 88%, var(--kh-play-2)); }
-.pa-bg-pink { fill: color-mix(in srgb, var(--kh-play-6) 20%, var(--kh-card)); }
-.pa-bg-peach { fill: color-mix(in srgb, var(--kh-play-3) 22%, var(--kh-card)); }
-.pa-bg-lilac { fill: color-mix(in srgb, var(--kh-play-5) 12%, var(--kh-card)); }
-.pa-capsule-clear { fill: var(--kh-hanji); stroke: color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 22%, var(--kh-hanji)); stroke-width: 1.5; }
-.pa-capsule-top { fill: color-mix(in srgb, var(--kh-play-2) 88%, var(--kh-play-6)); }
-.pa-capsule-band { fill: color-mix(in srgb, var(--kh-play-2) 72%, var(--kh-navy, var(--kh-giwa))); }
-.pa-toy-a { fill: var(--kh-play-3); }
-.pa-toy-b { fill: var(--kh-play-4); }
-.pa-shine { fill: none; stroke: color-mix(in srgb, var(--kh-hanji) 80%, transparent); stroke-width: 3; stroke-linecap: round; }
-.pa-card-back { fill: color-mix(in srgb, var(--kh-play-5) 52%, var(--kh-card)); }
-.pa-card-front { fill: color-mix(in srgb, var(--kh-play-5) 88%, var(--kh-play-1)); }
-.pa-card-edge { fill: none; stroke: color-mix(in srgb, var(--kh-hanji) 55%, transparent); stroke-width: 1.5; }
-.pa-card-dot { fill: var(--kh-play-3); }
-.pa-box { fill: color-mix(in srgb, var(--kh-play-5) 80%, var(--kh-play-1)); }
-.pa-box-lid { fill: color-mix(in srgb, var(--kh-play-5) 62%, var(--kh-card)); }
-.pa-ribbon { fill: color-mix(in srgb, var(--kh-play-3) 70%, var(--kh-play-2)); }
-.pa-ribbon-knot { fill: color-mix(in srgb, var(--kh-play-3) 52%, var(--kh-play-2)); }
 
 .home-pick-label {
   font-size: var(--ko-text-sm);
@@ -922,8 +1150,27 @@
     padding: var(--ko-space-2) var(--ko-space-2) var(--ko-space-4);
   }
 
+
   .home-pick-label {
     font-size: var(--ko-text-base);
+  }
+}
+
+/* 넓은 화면 — 제목은 왼쪽, 단추는 오른쪽에 제 크기로 */
+@media (min-width: 900px) {
+  .home-pick-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ko-space-10);
+  }
+
+  .home-pick-head p {
+    margin-bottom: 0;
+  }
+
+  .home-pick-tabs {
+    grid-template-columns: repeat(3, 176px);
   }
 }
 

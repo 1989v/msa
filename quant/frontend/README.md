@@ -18,7 +18,7 @@ Quant 트레이딩 대시보드 — **모바일 우선 PWA**.
 | Chart | lightweight-charts 4.x | 매수/매도 마커 오버레이 |
 | PWA | vite-plugin-pwa (Workbox) | manifest + service worker |
 | Icons | lucide-react | |
-| Font | Pretendard | CDN 로드, 단일 패밀리 + 다중 웨이트 |
+| Font | Pretendard | 1989v.com 의 글꼴 파일을 로드(portal-fe `public/fonts`), 단일 패밀리 + 다중 웨이트 |
 
 `docs/conventions/frontend-design.md` AI Slop 금지 패턴(보라 그래디언트, glass card, side-stripe 등) 0건.
 

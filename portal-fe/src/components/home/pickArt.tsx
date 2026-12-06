@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 /**
- * 뽑기 단추의 그림 — 풍경 위의 주사위 · 캡슐 · 카드 · 선물 상자.
- * 전부 이 화면을 위해 새로 그린 도형이다. 색은 Home.css 의 클래스가 토큰으로 준다.
+ * 뽑기 단추의 그림 — 풍경 위의 주사위 · 캡슐 · 카드.
+ * 전부 이 화면을 위해 새로 그린 그림이다. 색은 Home.css 의 클래스가 그림 색(--art-*)으로 준다.
  */
 
 const art = (children: ReactNode) => (
@@ -11,75 +11,112 @@ const art = (children: ReactNode) => (
   </svg>
 );
 
-/** 관광지 — 물과 언덕 위에 놓인 주사위 */
+/** 관광지 — 산과 물이 있는 풍경 앞에 놓인 주사위 */
 export const placePickArt: ReactNode = art(
   <>
-    <rect className="pa-sky" width="96" height="64" />
-    <ellipse className="pa-cloud" cx="20" cy="12" rx="12" ry="4" />
-    <ellipse className="pa-cloud" cx="78" cy="9" rx="10" ry="3.500" />
-    <path className="pa-hill-far" d="M0 40c10-12 22-16 34-10 10 5 16 3 26-4 12-8 24-6 36 6v32H0z" />
-    <path className="pa-water" d="M0 46c16-6 30-4 46 0s34 4 50-2v20H0z" />
-    <path className="pa-hill-near" d="M0 54c14-6 26-6 38-2 16 5 36 6 58-2v14H0z" />
-    <circle className="pa-tree" cx="10" cy="40" r="6" />
-    <circle className="pa-tree" cx="86" cy="38" r="7" />
-    {/* 주사위 — 세 면 */}
-    <ellipse className="pa-shadow" cx="50" cy="56" rx="19" ry="4" />
-    <path className="pa-die-top" d="M48 14 66 23 48 32 30 23z" />
-    <path className="pa-die-left" d="M30 23 48 32v22L30 45z" />
-    <path className="pa-die-right" d="M48 32 66 23v22L48 54z" />
+    <defs>
+      <linearGradient id="pa-g-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop className="pa-sky-a" offset="0" />
+        <stop className="pa-sky-b" offset="1" />
+      </linearGradient>
+      <linearGradient id="pa-g-water" x1="0" y1="0" x2="0" y2="1">
+        <stop className="pa-water-a" offset="0" />
+        <stop className="pa-water-b" offset="1" />
+      </linearGradient>
+      <linearGradient id="pa-g-hill" x1="0" y1="0" x2="0" y2="1">
+        <stop className="pa-hill-a" offset="0" />
+        <stop className="pa-hill-b" offset="1" />
+      </linearGradient>
+    </defs>
+    <rect fill="url(#pa-g-sky)" width="96" height="64" />
+    <ellipse className="pa-cloud" cx="18" cy="10" rx="11" ry="3.500" />
+    <ellipse className="pa-cloud" cx="80" cy="8" rx="9" ry="3" />
+    <path className="pa-peak" d="M-2 36 16 18c2-2 5-2 7 0l10 10 6-5c2-2 5-2 7 0l14 13z" />
+    <path className="pa-peak" opacity="0.7" d="M52 36 70 20c2-2 5-2 7 0l21 18z" />
+    <path fill="url(#pa-g-hill)" d="M-2 42c8-10 18-13 28-9 8 3 12 6 20 8l-48 3z" />
+    <path fill="url(#pa-g-hill)" d="M98 44c-8-12-20-15-30-10-8 4-12 7-20 8z" />
+    <circle className="pa-leaf" cx="8" cy="33" r="4.500" />
+    <circle className="pa-leaf" cx="14" cy="31" r="3.500" />
+    <circle className="pa-leaf" cx="88" cy="32" r="5" />
+    <path fill="url(#pa-g-water)" d="M-2 40c18-3 34-3 50 0s34 3 50 0v26H-2z" />
+    <path className="pa-ripple" d="M10 52c5-1.500 10-1.500 15 0M70 55c5-1.500 11-1.500 16 0M18 60c4-1 8-1 12 0" />
+    {/* 주사위 — 윗면은 희고 옆면은 그늘진다 */}
+    <ellipse className="pa-shadow" cx="49" cy="57" rx="20" ry="4" />
+    <g className="pa-die">
+      <path className="pa-die-top" d="M48 13 67 22.500 48 32 29 22.500z" />
+      <path className="pa-die-left" d="M29 22.500 48 32v23L29 45.500z" />
+      <path className="pa-die-right" d="M48 32 67 22.500v23L48 55z" />
+    </g>
     <g className="pa-pip">
-      <ellipse cx="48" cy="18.500" rx="2.200" ry="1.300" />
-      <ellipse cx="57" cy="23" rx="2.200" ry="1.300" />
-      <ellipse cx="48" cy="23" rx="2.200" ry="1.300" />
-      <ellipse cx="39" cy="23" rx="2.200" ry="1.300" />
-      <ellipse cx="48" cy="27.500" rx="2.200" ry="1.300" />
-      <ellipse cx="34.500" cy="30.800" rx="1.600" ry="2.100" />
-      <ellipse cx="39" cy="38.500" rx="1.600" ry="2.100" />
-      <ellipse cx="43.500" cy="46.200" rx="1.600" ry="2.100" />
-      <ellipse cx="53.400" cy="35.900" rx="1.600" ry="2.100" />
-      <ellipse cx="60.600" cy="41.100" rx="1.600" ry="2.100" />
+      <ellipse cx="48" cy="17.600" rx="2.300" ry="1.300" />
+      <ellipse cx="57.500" cy="22.500" rx="2.300" ry="1.300" />
+      <ellipse cx="48" cy="22.500" rx="2.300" ry="1.300" />
+      <ellipse cx="38.500" cy="22.500" rx="2.300" ry="1.300" />
+      <ellipse cx="48" cy="27.400" rx="2.300" ry="1.300" />
+      <ellipse cx="33.800" cy="31" rx="1.600" ry="2.200" />
+      <ellipse cx="38.500" cy="39" rx="1.600" ry="2.200" />
+      <ellipse cx="43.200" cy="47" rx="1.600" ry="2.200" />
+      <ellipse cx="53" cy="36.500" rx="1.600" ry="2.200" />
+      <ellipse cx="62" cy="40.500" rx="1.600" ry="2.200" />
     </g>
   </>,
 );
 
-/** 게임 — 위는 빨갛고 아래는 비치는 캡슐 */
+/** 게임 — 가운데 띠로 안이 비치는 캡슐 */
 export const gamePickArt: ReactNode = art(
   <>
-    <rect className="pa-bg-pink" width="96" height="64" />
-    <ellipse className="pa-shadow" cx="48" cy="57" rx="18" ry="3.500" />
-    <circle className="pa-capsule-clear" cx="48" cy="31" r="23" />
-    {/* 안에 든 것 */}
-    <circle className="pa-toy-a" cx="41" cy="42" r="7" />
-    <circle className="pa-toy-b" cx="54" cy="43" r="6" />
-    <path className="pa-capsule-top" d="M25 31a23 23 0 0 1 46 0z" />
-    <rect className="pa-capsule-band" x="24" y="29" width="48" height="5.500" rx="2.750" />
-    <path className="pa-shine" d="M34 20c3-6 9-9 15-9" />
+    <defs>
+      <radialGradient id="pa-g-ball" cx="0.34" cy="0.26" r="0.9">
+        <stop className="pa-ball-a" offset="0" />
+        <stop className="pa-ball-b" offset="0.55" />
+        <stop className="pa-ball-c" offset="1" />
+      </radialGradient>
+      <clipPath id="pa-c-ball">
+        <circle cx="48" cy="31" r="23" />
+      </clipPath>
+    </defs>
+    <rect className="pa-bg" data-tint="pink" width="96" height="64" />
+    <ellipse className="pa-shadow" cx="48" cy="58" rx="18" ry="3.500" />
+    <circle fill="url(#pa-g-ball)" cx="48" cy="31" r="23" />
+    {/* 가운데 띠 — 안이 비친다 */}
+    <g clipPath="url(#pa-c-ball)">
+      <path className="pa-window" d="M22 25c16-4 36-4 52 0v13c-16 4-36 4-52 0z" />
+      <circle className="pa-toy-a" cx="40" cy="33" r="5.500" />
+      <circle className="pa-toy-b" cx="52" cy="34" r="4.500" />
+      <path className="pa-toy-c" d="m60 28 1.600 3.300 3.600.500-2.600 2.500.600 3.600-3.200-1.700-3.200 1.700.600-3.600-2.600-2.500 3.600-.500z" />
+      <path className="pa-seam" d="M22 25c16-4 36-4 52 0M22 38c16 4 36 4 52 0" />
+    </g>
+    <path className="pa-shine" d="M33 19c3-6 9-9 15-9.500" />
+    <circle className="pa-glint" cx="31.500" cy="24" r="1.600" />
   </>,
 );
 
 /** 글 — 겹쳐 놓은 카드 두 장 */
 export const blogPickArt: ReactNode = art(
   <>
-    <rect className="pa-bg-peach" width="96" height="64" />
-    <ellipse className="pa-shadow" cx="50" cy="57" rx="22" ry="3.500" />
-    <rect className="pa-card-back" x="24" y="11" width="30" height="42" rx="5" transform="rotate(-10 39 32)" />
-    <rect className="pa-card-front" x="42" y="11" width="30" height="42" rx="5" transform="rotate(8 57 32)" />
-    <g transform="rotate(8 57 32)">
-      <rect className="pa-card-edge" x="45" y="14" width="24" height="36" rx="3" />
-      <circle className="pa-card-dot" cx="57" cy="32" r="5" />
+    <defs>
+      <linearGradient id="pa-g-card" x1="0" y1="0" x2="1" y2="1">
+        <stop className="pa-card-a" offset="0" />
+        <stop className="pa-card-b" offset="1" />
+      </linearGradient>
+      <linearGradient id="pa-g-card-back" x1="0" y1="0" x2="1" y2="1">
+        <stop className="pa-card-c" offset="0" />
+        <stop className="pa-card-d" offset="1" />
+      </linearGradient>
+    </defs>
+    <rect className="pa-bg" data-tint="gold" width="96" height="64" />
+    <ellipse className="pa-shadow" cx="50" cy="58" rx="23" ry="3.500" />
+    <g transform="rotate(-11 38 33)">
+      <rect fill="url(#pa-g-card-back)" x="22" y="11" width="31" height="43" rx="5" />
+      <rect className="pa-card-edge" x="25" y="14" width="25" height="37" rx="3" />
     </g>
-  </>,
-);
-
-/** 상품 — 리본을 맨 상자 */
-export const shopPickArt: ReactNode = art(
-  <>
-    <rect className="pa-bg-lilac" width="96" height="64" />
-    <ellipse className="pa-shadow" cx="48" cy="57" rx="21" ry="3.500" />
-    <rect className="pa-box" x="26" y="32" width="44" height="25" rx="3" />
-    <rect className="pa-box-lid" x="23" y="24" width="50" height="11" rx="3" />
-    <rect className="pa-ribbon" x="43.500" y="24" width="9" height="33" />
-    <path className="pa-ribbon" d="M48 24c-11 2-19-3-18-9 1-6 10-6 18 9zM48 24c11 2 19-3 18-9-1-6-10-6-18 9z" />
-    <circle className="pa-ribbon-knot" cx="48" cy="23" r="4" />
+    <g transform="rotate(8 58 33)">
+      <rect fill="url(#pa-g-card)" x="42" y="10" width="31" height="43" rx="5" />
+      <rect className="pa-card-edge" x="45" y="13" width="25" height="37" rx="3" />
+      <circle className="pa-card-dot" cx="57.500" cy="31.500" r="5.500" />
+      <circle className="pa-card-dot-light" cx="56" cy="30" r="2" />
+      <circle className="pa-card-pin" cx="48.500" cy="16.500" r="1.200" />
+      <circle className="pa-card-pin" cx="66.500" cy="46.500" r="1.200" />
+    </g>
   </>,
 );

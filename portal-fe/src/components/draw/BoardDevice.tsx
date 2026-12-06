@@ -124,13 +124,12 @@ export default function BoardDevice<T>({
 
   return (
     <>
-      <div
-        className="draw-board"
-        role="group"
-        aria-label={L.label}
-        style={{ '--draw-cols': shape.cols, '--draw-rows': shape.rows } as CSSProperties}
-      >
+      {/* 판은 뒤로 눕혀 그린다 — 바깥 틀이 눕힌 뒤의 높이만큼 자리를 잡는다 */}
+      <div className="draw-board-scene" style={{ '--draw-cols': shape.cols, '--draw-rows': shape.rows } as CSSProperties}>
+      <div className="draw-board" role="group" aria-label={L.label}>
         <span className="draw-board-trees" aria-hidden="true">
+          {boardTree}
+          {boardTree}
           {boardTree}
           {boardTree}
           {boardTree}
@@ -206,6 +205,7 @@ export default function BoardDevice<T>({
             <BalloonToken />
           </span>
         </span>
+      </div>
       </div>
       <button type="button" className="draw-btn draw-btn--primary draw-cta" aria-disabled={working} onClick={draw}>
         {working ? L.busy : L.cta}
