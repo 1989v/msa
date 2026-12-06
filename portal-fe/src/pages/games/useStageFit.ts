@@ -3,8 +3,8 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from 're
 // 잰 값이 있을 때의 하한 — 너무 크게 잡으면 작은 캔버스 아래에 빈 공간이 남는다.
 const MIN_H = 200;
 const MAX_H = 900;
-// 데스크톱 무대 위아래 몫 — sticky 헤더(--gnb-height 64px) + 스크롤 여백(.game-stage scroll-margin-top) + 아래 여백
-const VIEW_RESERVE = 88;
+// Stage scroll margin (12px) and bottom breathing room (12px), besides the measured service row.
+const VIEW_SPACING = 24;
 
 /**
  * 데스크톱에서 캔버스 비율로 정하는 높이의 상한 — 창 안에 무대가 다 들어오는 높이.
@@ -13,7 +13,8 @@ const VIEW_RESERVE = 88;
  */
 function viewCap() {
   if (typeof window === 'undefined') return MAX_H;
-  return Math.max(MIN_H, Math.min(MAX_H, window.innerHeight - VIEW_RESERVE));
+  const rowHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gnb-height'));
+  return Math.max(MIN_H, Math.min(MAX_H, window.innerHeight - (Number.isFinite(rowHeight) ? rowHeight : 64) - VIEW_SPACING));
 }
 
 /** 좁은 터치 화면 — 여기서는 게임에 화면을 통째로 준다(몰입 모드). */
@@ -203,12 +204,16 @@ export function useStageFit(active: boolean, forceImmersive = false, portraitGam
         observer.observe(doc.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'style', 'class'] });
       }
     };
+    const header = document.querySelector('.gnb');
+    const headerObserver = header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (header) headerObserver?.observe(header);
     frame.addEventListener('load', onLoad);
     window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
     return () => {
       window.clearTimeout(timer);
       observer?.disconnect();
+      headerObserver?.disconnect();
       frame.removeEventListener('load', onLoad);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('orientationchange', schedule);

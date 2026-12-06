@@ -1,4 +1,4 @@
-/* 헤더가 sticky 라 전체 화면을 쓰는 콘텐츠(캐로셀 등)는 이 높이만큼 비워야 가려지지 않는다. */
+/* Persistent service-row height, independent of the common discovery row. */
 :root {
   --gnb-height: 64px;
 }
@@ -9,18 +9,22 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  height: var(--gnb-height);
+  height: auto;
+  pointer-events: none;
+}
+
+.gnb-chrome {
+  position: relative;
+  pointer-events: auto;
   background: color-mix(in oklch, var(--ko-surface-0) 88%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--ko-border-subtle);
 }
 
 /* K-Heritage 에서는 머리띠가 먹빛 판이다 — 밝은 바탕 위에 얹힌 처마처럼. 라이트 모드에서도 어둡다.
  * 본문 면의 색이 남색·파랑으로 바뀌어도 브랜드의 먹빛·한지·황토는 여기에 남는다. */
+:root[data-surface='heritage'] .gnb-chrome { background: var(--kh-giwa); }
 :root[data-surface='heritage'] .gnb {
-  background: var(--kh-giwa);
-  border-bottom-color: var(--kh-slab-border);
   --ko-text-primary: var(--kh-hanji);
   --ko-text-secondary: color-mix(in srgb, var(--kh-hanji) 72%, transparent);
   --ko-text-muted: color-mix(in srgb, var(--kh-hanji) 55%, transparent);
@@ -33,11 +37,12 @@
 .gnb-inner {
   max-width: var(--kh-container, 1200px);
   margin: 0 auto;
-  height: 100%;
+  height: 64px;
   display: flex;
   align-items: center;
   padding: 0 var(--ko-space-6);
   gap: var(--ko-space-8);
+  border-bottom: 1px solid var(--ko-border-subtle);
 }
 
 /* 브랜드는 잉크색이다. 강조색을 여기 쓰면 화면당 강조 하나 규칙이 깨지고,
@@ -207,34 +212,11 @@ a.gnb-menu-item {
   border-top: 1px solid var(--ko-border-default);
 }
 
-/* ─── 모바일 앱 셸: 접히는 머리띠 + 로고·햄버거만 남는 머리띠 ─────────────
- * 아래로 스크롤하면 접히고 위로 한 틱이면 돌아온다 (useScrollDirection).
- * transform 만 쓴다 — 리플로우 없음. 데스크탑에선 항상 펴져 있다.
- * 메뉴·토글·로그인은 서랍으로 — 390px 에서 nowrap 칩들이 만들던
- * 가로 오버플로(실측 24px)의 원인 제거다. */
+/* The mobile service row stays pinned; common controls live in its drawer. */
 @media (max-width: 767.98px) {
-  .gnb {
-    transition: transform var(--kh-dur-state, 240ms) var(--kh-ease-enter, ease-out);
-  }
-
-  .gnb--collapsed {
-    transform: translateY(-100%);
-  }
-
   .gnb-menu,
-  .gnb-right {
-    display: none;
-  }
-
-  .gnb-hamburger {
-    display: inline-flex;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gnb {
-    transition: none;
-  }
+  .gnb-right { display: none; }
+  .gnb-hamburger { display: inline-flex; }
 }
 
 /* Mobile tablets may have a desktop-width viewport; device eligibility owns install visibility. */
@@ -242,9 +224,11 @@ a.gnb-menu-item {
 
 .gnb-global, .gnb-service-logo { display: none; }
 @media (min-width: 768px) {
-  /* Common discovery and service navigation share one sticky header. Whole
-     labels wrap into another line rather than squeezing Korean text vertically. */
-  .gnb { height: auto; }
+  /* Preserve the full normal-flow slot. Move only the chrome, immediately after
+     leaving document top, so a short page never changes its scroll range.
+     No transition: even a one-pixel scroll pins the service row at viewport top. */
+  .gnb--scrolled .gnb-chrome { top: calc(-1 * var(--gnb-global-height, 0px)); }
+  .gnb--scrolled .gnb-global { visibility: hidden; }
   .gnb-global {
     display: flex; align-items: center; flex-wrap: wrap; gap: var(--ko-space-6);
     max-width: var(--kh-container, 1200px); margin: auto;
@@ -263,10 +247,6 @@ a.gnb-menu-item {
   .gnb-menu-item[aria-current='page'] { color: var(--ko-text-primary); border-bottom-color: var(--kh-ocher, var(--ko-text-primary)); }
 }
 .gnb-service-actions { display: none; }
-@media (max-width: 767.98px) {
-  /* Measured desktop offsets must never become the mobile header's own height. */
-  .gnb { height: 64px; }
-}
 @media (min-width: 768px) {
   .gnb-global > .gnb-right { margin-left: auto; }
   .gnb-service-actions { display: inline-flex; align-items: center; margin-left: auto; }
@@ -274,6 +254,7 @@ a.gnb-menu-item {
 @media (min-width: 768px) {
   /* Information pages already have a portal-home entry in the global brand. */
   .gnb--global-only .gnb-inner { display: none; }
+  .gnb--global-only.gnb--scrolled { visibility: hidden; }
   .gnb--global-only.gnb--install .gnb-global { padding-right: 5.5rem; }
   .gnb--global-only.gnb--install .gnb-inner {
     display: flex; position: absolute; right: var(--ko-space-6); top: var(--ko-space-2);

@@ -346,7 +346,7 @@ flat 디자인 지향. 카드 사이에 그림자 남발 금지.
 | 상세 하단 행동 바 `.place-action-bar` | place 상세(≤640px) — 기와 먹빛 판(`.kh-slab` 범위), 행동 줄이 머리띠 밑으로 지나간 뒤에만. 길찾기·찜·공유·전화, 칸 44px 이상·높이 56px, 탭바 위에 앉는다 |
 | `.kh-skeleton` | 스켈레톤 — 정경 톤 opacity pulse. **shimmer 그래디언트 금지** |
 | 스택 전환 | RR7 `viewTransition` — 상세 진입 push / 뒤로 pop / 탭 간 cross-fade. 방향은 `<html data-nav>` |
-| 접히는 머리띠 | `useScrollDirection()` — 아래로 스크롤 시 GNB 접힘 |
+| 공유 내비게이션 | 문서 최상단에서 공통 줄 표시. 스크롤하면 공통 줄만 즉시 숨기고 서비스 줄을 화면 맨 위에 유지. 모바일 서비스 줄도 유지하며 고정 높이는 `--gnb-height`로 전달 |
 
 **주의**
 

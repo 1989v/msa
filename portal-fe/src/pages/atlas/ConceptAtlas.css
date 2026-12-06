@@ -250,7 +250,7 @@
 .atlas-legend__rel { color: var(--kh-ocher-text); }
 
 /* 흐름 띠 — 묶음을 한 줄로. 앞뒤 흐름이 있으면 화살, 없으면 점 */
-.atlas-strip { position: sticky; top: 64px; z-index: 5; background: var(--ko-surface-0); border-block: 1px solid var(--ko-border-subtle); overflow-x: auto; scrollbar-width: none; }
+.atlas-strip { position: sticky; top: var(--gnb-height, 64px); z-index: 5; background: var(--ko-surface-0); border-block: 1px solid var(--ko-border-subtle); overflow-x: auto; scrollbar-width: none; }
 .atlas-strip ol { list-style: none; margin: 0; padding: var(--ko-space-2) var(--ko-space-4); display: flex; align-items: center; gap: 2px; width: max-content; }
 .atlas-strip li { display: flex; align-items: center; gap: 2px; }
 .atlas-strip button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 0; border-radius: var(--kh-radius); background: none; color: var(--ko-text-secondary); font: inherit; font-size: 0.8125rem; white-space: nowrap; cursor: pointer; }
@@ -319,9 +319,9 @@
 /* ─── 개념 판 — 데스크탑 오른쪽, 모바일 아래 시트 ─────────────── */
 .atlas-board {
   position: sticky;
-  top: 116px;
+  top: calc(var(--gnb-height, 64px) + 52px);
   margin: var(--ko-space-5) var(--ko-space-4) 0 0;
-  max-height: calc(100dvh - 136px);
+  max-height: calc(100dvh - var(--gnb-height, 64px) - 72px);
   overflow: auto;
   padding: 18px 18px 20px;
   background: var(--kh-slab);

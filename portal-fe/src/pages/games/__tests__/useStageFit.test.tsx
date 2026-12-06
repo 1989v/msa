@@ -40,3 +40,16 @@ it('before the first measurement, landscape games start at 16:9 and portrait gam
   const portrait = renderHook(() => useStageFit(true, false, true)).result.current;
   expect(portrait.frameStyle).toEqual({ height: '812px', minHeight: 0 });
 });
+
+it('reserves the measured wrapped service row for desktop games instead of a fixed header height', () => {
+  vi.stubGlobal('innerWidth', 1440); vi.stubGlobal('innerHeight', 900);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  document.documentElement.style.setProperty('--gnb-height', '128px');
+  try {
+    const { result, rerender } = renderHook(() => useStageFit(true, false, true));
+    expect(result.current.frameStyle).toEqual({ height: '748px', minHeight: 0 });
+    document.documentElement.style.setProperty('--gnb-height', '80px');
+    rerender();
+    expect(result.current.frameStyle).toEqual({ height: '796px', minHeight: 0 });
+  } finally { document.documentElement.style.removeProperty('--gnb-height'); }
+});
