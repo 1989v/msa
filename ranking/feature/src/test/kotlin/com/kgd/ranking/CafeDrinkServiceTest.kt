@@ -160,4 +160,28 @@ class CafeDrinkServiceTest : BehaviorSpec({
         }
     }
 
+    Given("an exact typed milk condition before menu and brand grouping") {
+        val port = mockk<CafeDrinkRepositoryPort>()
+        val base = CafeDrinkResponse.of(cafeItem("a", "라떼").toDomain())
+        fun variant(key: String, status: String?, options: List<String>) = base.copy(drinkKey = key,
+            milkOptions = status?.let { CafeMilkOptions(it, options, "https://example.com/recipe", "2026-12-06") })
+        val oat = variant("oat", "verified", listOf("oat"))
+        val lactose = variant("lactose", "verified", listOf("lactose-free"))
+        val rows = listOf(oat, lactose, variant("low-fat", "verified", listOf("low-fat")), variant("native", "native", listOf("oat")), variant("unknown", null, emptyList()))
+        every { port.search(any()) } returns CafeDrinkPage(rows, rows.size.toLong(), 0, 200)
+        val service = CafeDrinkService(port)
+        Then("typed named comparison does not use the unfiltered variant shortcut or leak negative options") {
+            service.compare("라떼", CafeDrinkQuery(milkOption = "oat")).single().variants.map { it.drinkKey } shouldBe listOf("oat")
+            verify(exactly = 0) { port.variants(any()) }
+        }
+        Then("typed grouped count and representative contain only qualifying recipes, legacy keeps any alternative") {
+            val typed = service.grouped(CafeDrinkQuery(milkOption = "oat"))
+            typed.totalElements shouldBe 1
+            typed.menuCount shouldBe 1
+            typed.brandGroups!!.single().menus.single().variants.map { it.drinkKey } shouldBe listOf("oat")
+            service.grouped(CafeDrinkQuery(milkOption = "soy")).totalElements shouldBe 0
+            service.compare("라떼", CafeDrinkQuery(verifiedAlternativeMilk = true)).single().variants.map { it.drinkKey }.toSet() shouldBe setOf("oat", "lactose")
+        }
+    }
+
 })

@@ -1,4 +1,5 @@
 import type { CafeFilters, CaffeineStatus } from '../../api/rankingApi';
+import { isCafeAlternativeMilk } from './cafeMilkOptions';
 import { activeCafeCategory, cafeCategory } from './cafeCategories';
 
 export function readCafeFilters(params: URLSearchParams): CafeFilters {
@@ -7,11 +8,13 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
     return value !== null && value.trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 ? Math.min(max, Number(value)) : undefined;
   };
   const sort = params.get('sort');
+  const milkOption = params.get('milkOption');
   const category = cafeCategory(params.get('category'));
   const priorities = [...new Map(params.getAll('priorities').filter(value => /^((sugar|caffeine|kcal):(asc|desc)|distance:asc)$/.test(value)).map(value => [value.split(':')[0], value])).values()].slice(0,4);
   const [firstMetric, firstDirection] = priorities[0]?.split(':') ?? [];
   return {
     priorities,
+    milkOption: isCafeAlternativeMilk(milkOption) ? milkOption : undefined,
     verifiedAlternativeMilk: params.get('verifiedAlternativeMilk') === 'true' || undefined,
     nearbySort: firstMetric === 'distance' || !firstMetric && params.get('nearbySort') === 'distance' ? 'distance' : undefined,
     match: ['exact', 'similar', 'related'].includes(params.get('match') ?? '') ? params.get('match') as CafeFilters['match'] : 'all',

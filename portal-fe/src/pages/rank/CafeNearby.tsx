@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import CafeSheet from "./CafeSheet";
 import CafeComparisonSummary from "./CafeComparisonSummary";
+import { cafeMilkEmptyMessage, cafeMilkAvailabilityLabel } from "./cafeMilkOptions";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
 import { CafeCompareToggle } from "./CafeCompareSelection";
 import { cafeComparison } from "./cafeComparison";
@@ -97,7 +98,7 @@ export default function CafeNearby({
     filters.maxCaffeine !== undefined ||
     filters.maxKcal !== undefined ||
     filters.sizeLabel ||
-    filters.verifiedAlternativeMilk
+    filters.verifiedAlternativeMilk || filters.milkOption
   );
   useEffect(() => {
     if (composing) return;
@@ -196,6 +197,8 @@ export default function CafeNearby({
     maxCaffeine: filters.maxCaffeine,
     maxKcal: filters.maxKcal,
     sizeLabel: filters.sizeLabel,
+    milkOption: filters.milkOption,
+    verifiedAlternativeMilk: filters.verifiedAlternativeMilk,
   });
   const requestSelection = useMemo(
     () =>
@@ -339,6 +342,7 @@ export default function CafeNearby({
         maxKcal: filters.maxKcal,
         sizeLabel: filters.sizeLabel,
         verifiedAlternativeMilk: filters.verifiedAlternativeMilk,
+        milkOption: filters.milkOption,
         basis: filters.basis ?? "serving",
         sort,
         direction,
@@ -494,7 +498,9 @@ export default function CafeNearby({
           : error
             ? "매장을 불러오지 못했습니다."
             : !mapStores.length
-              ? result?.nearbyStoresWithoutNutrition
+              ? (filters.verifiedAlternativeMilk || filters.milkOption)
+                ? cafeMilkEmptyMessage(filters)
+                : result?.nearbyStoresWithoutNutrition
                 ? "매장은 있으나 비교할 영양 자료가 없습니다. 음료나 조건을 바꿔 주세요."
                 : "조건에 맞는 주변 매장이 없습니다."
               : undefined;
@@ -684,6 +690,7 @@ export default function CafeNearby({
                             },
                           )}
                         </div>
+                        <p className="cafe-note">{cafeMilkAvailabilityLabel(group.selectedDrink)}</p>
                         {cafeSearchMatchLabel(group.selectedDrink) && <p className="cafe-note">{cafeSearchMatchLabel(group.selectedDrink)}</p>}
                         <CafeCompareToggle drink={group.selectedDrink} basis={filters.basis} />
                         <details>
@@ -709,7 +716,7 @@ export default function CafeNearby({
                               }}
                             >
                               {drink.menuName} · {drink.temperature} ·{" "}
-                              {drink.sizeLabel} · {(["sugar", "caffeine", "kcal"] as const).map(metric => { const value = cafeMetric(drink, metric, filters.basis ?? "serving"); return `${metricNames[metric]} ${value.amount}${value.unit ?? ""}`; }).join(" · ")}
+                              {drink.sizeLabel} · {cafeMilkAvailabilityLabel(drink)} · {(["sugar", "caffeine", "kcal"] as const).map(metric => { const value = cafeMetric(drink, metric, filters.basis ?? "serving"); return `${metricNames[metric]} ${value.amount}${value.unit ?? ""}`; }).join(" · ")}
                             </button>
                           ))}
                         </details>

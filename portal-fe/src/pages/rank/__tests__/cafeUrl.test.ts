@@ -82,3 +82,14 @@ it('retains lexicographic priorities in URL order and drops invalid or duplicate
   expect(filters.priorities).toEqual(['kcal:desc', 'sugar:desc', 'distance:asc']);
   expect(readCafeFilters(writeCafeFilters(filters)).priorities).toEqual(filters.priorities);
 });
+
+it('round trips typed milk filters and preserves legacy any-alternative links while rejecting low-fat and unknown types', () => {
+  for (const type of ['lactose-free', 'soy', 'almond', 'oat']) {
+    const typed = readCafeFilters(new URLSearchParams(`q=라떼&milkOption=${type}`));
+    expect(typed.milkOption).toBe(type);
+    expect(readCafeFilters(writeCafeFilters(typed)).milkOption).toBe(type);
+  }
+  expect(readCafeFilters(new URLSearchParams('verifiedAlternativeMilk=true'))).toMatchObject({ verifiedAlternativeMilk: true, milkOption: undefined });
+  expect(readCafeFilters(new URLSearchParams('milkOption=low-fat')).milkOption).toBeUndefined();
+  expect(readCafeFilters(new URLSearchParams('milkOption=brand-default')).milkOption).toBeUndefined();
+});

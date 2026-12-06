@@ -291,4 +291,23 @@ class CafeNearbyServiceTest : BehaviorSpec({
             verify(exactly = 0) { port.replace(any()) }
         }
     }
+    Given("typed milk evidence on nearby menu selection") {
+        val service = CafeNearbyService(port, drinks, true)
+        Then("filters recipes and branches before map/count/page and retains a qualifying exact selection") {
+            val oat = row.copy(drinkKey = "oat", milkOptions = CafeMilkOptions("verified", listOf("oat"), "https://example.com/menu", "2026-12-06"))
+            val lowFat = row.copy(drinkKey = "low-fat", brandSlug = "mega", milkOptions = CafeMilkOptions("verified", listOf("low-fat"), "https://example.com/other", "2026-12-06"))
+            every { drinks.search(any()) } returns CafeDrinkPage(listOf(oat, lowFat), 2, 0, 200)
+            every { drinks.find("oat") } returns oat
+            every { drinks.find("low-fat") } returns lowFat
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(store, store.copy(storeKey = "no-match", brandSlug = "mega"))
+            val result = service.search(CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), drinkName = "라떼", milkOption = "oat", selectedDrinkKeys = listOf("oat"), groupByBrand = true))
+            result.brandGroups.single().selectedDrink?.drinkKey shouldBe "oat"
+            result.mapStores.map { it.storeKey } shouldBe listOf("public-store")
+            result.brandGroups.single().variants.map { it.drinkKey } shouldBe listOf("oat")
+            verify(exactly = 0) { drinks.variants(any()) }
+            shouldThrow<CafeNearbyInvalid> { service.search(CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), milkOption = "oat", selectedDrinkKeys = listOf("low-fat"))) }
+            service.search(CafeNearbyRequest(CafeLocation("MANUAL", 37.5, 127.0), milkOption = "soy", groupByBrand = true)).mapStores shouldBe emptyList()
+        }
+    }
+
 })

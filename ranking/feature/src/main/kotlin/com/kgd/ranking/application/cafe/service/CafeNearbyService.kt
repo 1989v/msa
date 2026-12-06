@@ -1,5 +1,6 @@
 package com.kgd.ranking.application.cafe.service
 
+import com.kgd.ranking.domain.cafe.model.CafeAlternativeMilk
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
 import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
@@ -54,7 +55,7 @@ class CafeNearbyService(
         if (!capability().nearbyEnabled) throw CafeNearbyUnavailable()
         val r = request
         val filterOnly = r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank()
-        val hasCriteria = r.verifiedAlternativeMilk || r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
+        val hasCriteria = r.verifiedAlternativeMilk || r.milkOption != null || r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
         if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria && !r.browseStores)) throw CafeNearbyInvalid()
         // Explicit distance-only discovery never scans or invents a default drink.
         if (r.browseStores && (!filterOnly || hasCriteria || r.selectedDrinkKeys.isNotEmpty() ||
@@ -64,7 +65,7 @@ class CafeNearbyService(
             r.priorities.map { it.substringBefore(":") }.distinct().size != r.priorities.size
         ) throw CafeNearbyInvalid()
         val priorities = r.priorities.ifEmpty { listOf("${r.sort}:${if (r.sort == "distance") "asc" else r.direction}") }
-        val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = if (filterOnly) r.temperature else null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups, match = r.match, includeRelated = r.includeRelated, verifiedAlternativeMilk = r.verifiedAlternativeMilk) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
+        val query = try { CafeDrinkQuery(q = r.q, brands = r.brands, group = r.group, temperature = if (filterOnly) r.temperature else null, maxSugar = r.maxSugar, maxCaffeine = r.maxCaffeine, caffeine = r.caffeine, basis = r.basis, sort = if (r.sort == "distance") "sugar" else r.sort, caffeineStatus = r.caffeineStatus, maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups, match = r.match, includeRelated = r.includeRelated, verifiedAlternativeMilk = r.verifiedAlternativeMilk, milkOption = r.milkOption) } catch (_: IllegalArgumentException) { throw CafeNearbyInvalid() }
         val location = r.location
         val area = if (location.kind == "AREA") {
             if (location.lat != null || location.lng != null || location.areaCode == null) throw CafeNearbyInvalid()
@@ -83,9 +84,10 @@ class CafeNearbyService(
         // Read every candidate variant before sorting/paging. No first-page approximation.
         val variants = mutableListOf<CafeDrinkResponse>()
         if (r.browseStores) Unit
-        else if (r.drinkName != null && r.q.isNullOrBlank() && r.match == "all" && !r.includeRelated && !r.verifiedAlternativeMilk) variants += drinks.variants(r.drinkName)
+        else if (r.drinkName != null && r.q.isNullOrBlank() && r.match == "all" && !r.includeRelated && !query.requiresAlternativeMilk) variants += drinks.variants(r.drinkName)
         else { var page = 0; do { val found = drinks.search(query.copy(page = page, size = 200, drinkName = r.drinkName)); variants += found.content; page++ } while (page * 200 < found.totalElements) }
         val eligible = variants.filter { d ->
+            (!query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(d.milkOptions?.status, d.milkOptions?.options.orEmpty(), query.milkOption)) &&
             (r.brands.isEmpty() || d.brandSlug in r.brands) && (query.selectedGroups.isEmpty() || d.drinkGroup in query.selectedGroups) &&
             (r.temperature == null || d.temperature == r.temperature) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
             (r.sizeLabel == null || d.sizeLabel == r.sizeLabel) &&

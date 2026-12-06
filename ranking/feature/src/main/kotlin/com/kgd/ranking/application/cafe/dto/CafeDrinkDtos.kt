@@ -1,5 +1,6 @@
 package com.kgd.ranking.application.cafe.dto
 
+import com.kgd.ranking.domain.cafe.model.CafeAlternativeMilk
 import java.math.BigDecimal
 import java.time.LocalDate
 import com.kgd.ranking.domain.cafe.model.*
@@ -173,10 +174,13 @@ data class CafeDrinkQuery(
     val match: String = "all",
     val includeRelated: Boolean = false,
     val verifiedAlternativeMilk: Boolean = false,
+    val milkOption: String? = null,
 ) {
+    val requiresAlternativeMilk: Boolean get() = verifiedAlternativeMilk || milkOption != null
     val selectedGroups: List<String> get() = (groups + listOfNotNull(group)).distinct()
 
     init {
+        require(milkOption == null || milkOption in CafeAlternativeMilk.types) { "Unknown milk option" }
         require(match in setOf("all", "exact", "similar", "related"))
         require(drinkName == null || drinkName.length <= 255) { "Drink name too long" }
         require(direction in setOf("asc", "desc")) { "Unknown direction" }

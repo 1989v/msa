@@ -42,11 +42,31 @@ class CafeMilkEvidenceTest : BehaviorSpec({
             repository.variants(source.menuName).single().milkOptions?.sourceUrl shouldBe product.sourceUrl
             repository.search(CafeDrinkQuery(verifiedAlternativeMilk = true, brands = listOf("starbucks")), PageRequest.of(0,20)).totalElements shouldBe 0
         }
+        Then("typed substitutions imply verification and count before paging while unsupported types stay empty") {
+            listOf("lactose-free", "oat").forEach { type ->
+                val result = repository.search(CafeDrinkQuery(milkOption = type, size = 1), PageRequest.of(0, 1))
+                result.totalElements shouldBe 1
+                result.content.single().drinkKey shouldBe recipe.drinkKey
+                repository.search(CafeDrinkQuery(milkOption = type, verifiedAlternativeMilk = true), PageRequest.of(0, 20)).totalElements shouldBe 1
+            }
+            listOf("soy", "almond").forEach { type ->
+                repository.search(CafeDrinkQuery(milkOption = type), PageRequest.of(0, 20)).totalElements shouldBe 0
+            }
+            io.kotest.assertions.throwables.shouldThrow<IllegalArgumentException> { CafeDrinkQuery(milkOption = "low-fat") }
+            CafeAlternativeMilk.qualifies("verified", listOf("low-fat")) shouldBe false
+            CafeAlternativeMilk.qualifies("native", listOf("oat")) shouldBe false
+            CafeAlternativeMilk.qualifies("unavailable", listOf("oat")) shouldBe false
+            CafeAlternativeMilk.qualifies(null, listOf("oat")) shouldBe false
+            CafeAlternativeMilk.qualifies("verified", listOf("soy"), "soy") shouldBe true
+            CafeAlternativeMilk.qualifies("verified", listOf("almond"), "almond") shouldBe true
+        }
         Then("same name without source and serving tuple cannot inherit evidence") {
             val row = CafeDrinkResponse.of(source.toDomain())
             CafeMilkEvidence.annotate(row.copy(sourceUrl = "https://example.org/unknown")).milkOptions shouldBe null
             CafeMilkEvidence.annotate(row.copy(volumeMl = BigDecimal("999"))).milkOptions shouldBe null
             CafeMilkEvidence.annotate(row.copy(sizeLabel = "unverified")).milkOptions shouldBe null
+            CafeMilkEvidence.annotate(row.copy(temperature = "unverified")).milkOptions shouldBe null
+            CafeMilkEvidence.annotate(row.copy(brandSlug = "mammoth")).milkOptions shouldBe null
         }
     }
 })

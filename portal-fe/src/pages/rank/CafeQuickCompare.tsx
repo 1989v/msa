@@ -33,7 +33,8 @@ import {
 } from "lucide-react";
 import CafeHomeCuration from "./CafeHomeCuration";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
-import { hasVerifiedAlternativeMilk } from "./cafeMilkOptions";
+import { matchesCafeMilkFilter, cafeMilkEmptyMessage } from "./cafeMilkOptions";
+import CafeMilkFilter from "./CafeMilkFilter";
 import "./CafeCompareSelection.css";
 import {
   cafeShortcutFallback,
@@ -187,7 +188,7 @@ export default function CafeQuickCompare({
     filters.maxCaffeine !== undefined ||
     filters.maxKcal !== undefined ||
     filters.sizeLabel ||
-    filters.verifiedAlternativeMilk
+    filters.verifiedAlternativeMilk || filters.milkOption
   );
   // Complete brand groups are needed before applying local serving choices and global sorting/paging.
   const catalogueFilters = useMemo(() => {
@@ -234,7 +235,7 @@ export default function CafeQuickCompare({
     [catalogue.data],
   );
   const matchesScope = (drink: CafeDrink) =>
-    (!filters.verifiedAlternativeMilk || hasVerifiedAlternativeMilk(drink)) && (filters.match === "exact"
+    matchesCafeMilkFilter(drink, filters) && (filters.match === "exact"
       ? drink.matchType === "EXACT"
       : filters.match === "similar"
         ? drink.matchType === "SIMILAR"
@@ -311,7 +312,7 @@ export default function CafeQuickCompare({
   const page = filters.page ?? 0;
   const size = filters.size ?? 20;
   const visibleRows = allRows;
-  const matchRows = [...new Map(baseCandidates.flatMap(brand => brand.variants).map(row => [row.drinkKey, row])).values()];
+  const matchRows = [...new Map(baseCandidates.flatMap(brand => brand.variants).filter(row => matchesCafeMilkFilter(row, filters)).map(row => [row.drinkKey, row])).values()];
   const matchCounts = {
     all: matchRows.length,
     exact: matchRows.filter(row => row.matchType === "EXACT").length,
@@ -482,6 +483,8 @@ export default function CafeQuickCompare({
                 maxSugar: undefined,
                 maxCaffeine: undefined,
                 maxKcal: undefined,
+                milkOption: undefined,
+                verifiedAlternativeMilk: undefined,
               })
             }
           >
@@ -585,8 +588,6 @@ export default function CafeQuickCompare({
                 <option value="decaf">디카페인</option>
               </select>
             </label>
-            <label className="cafe-summary-toggle"><input type="checkbox" checked={!!filters.verifiedAlternativeMilk} onChange={event => update({ verifiedAlternativeMilk: event.target.checked || undefined })} />공식 대체 우유 옵션 확인</label>
-            <p className="cafe-note">변경 가능 여부가 공식 자료로 확인된 레시피만 표시합니다.</p>
             <button
               aria-pressed={filters.match === "related"}
               onClick={() => {
@@ -876,6 +877,7 @@ export default function CafeQuickCompare({
           aria-label="검색 결과"
           className="cafe-current-results"
         >
+          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} />}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (
@@ -939,7 +941,7 @@ export default function CafeQuickCompare({
             <div className="cafe-empty-state" role="status">
               <CafeIcon kind="search" />
               <h2>조건에 맞는 음료가 없습니다.</h2>
-              <p>다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요.</p>
+              <p>{filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
               <button
                 onClick={() => {
                   setEditingSearch(true);
@@ -962,6 +964,8 @@ export default function CafeQuickCompare({
                     sizeLabel: undefined,
                     match: "all",
                     includeRelated: false,
+                    milkOption: undefined,
+                    verifiedAlternativeMilk: undefined,
                   })
                 }
               >

@@ -43,7 +43,7 @@ import CafeSheet from "./CafeSheet";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { useCafeViewport } from "./useCafeViewport";
 import CafeDailyReference from "./CafeDailyReference";
-import { cafeMilkLabels, getCafeMilkAvailability, unavailableMilkRecipe, type CafeMilkOption } from "./cafeMilkOptions";
+import { cafeMilkLabels, getCafeMilkAvailability, cafeMilkAvailabilityLabel, unavailableMilkRecipe, type CafeMilkOption } from "./cafeMilkOptions";
 import { CafeCompareToggle, CafeComparisonTray } from "./CafeCompareSelection";
 import "./CafePage.css";
 import { useCafeDesktop } from "./useCafeDesktop";
@@ -151,7 +151,7 @@ export default function CafePage({
     filters.maxSugar !== undefined ||
     filters.maxCaffeine !== undefined ||
     filters.maxKcal !== undefined ||
-    filters.sizeLabel
+    filters.sizeLabel || filters.verifiedAlternativeMilk || filters.milkOption
   );
   const isHome =
     !drinkKey &&
@@ -409,6 +409,8 @@ export default function CafePage({
                 </div>
                 <section className="cafe-milk-options" aria-label="우유 옵션">
                   <h2>우유 선택</h2>
+                  <p className="cafe-note">{cafeMilkAvailabilityLabel(detail.data)}</p>
+                  <p className="cafe-note">우유를 바꿔도 소스·토핑 등에 우유가 포함될 수 있습니다. 원문과 매장에서 확인해 주세요.</p>
                   {milk?.status === 'verified' ? <>
                     <div className="cafe-detail-options" role="group" aria-label="우유 선택">
                       <button aria-pressed={!selectedMilk} onClick={() => setMilkSelection(null)}>기본 레시피</button>

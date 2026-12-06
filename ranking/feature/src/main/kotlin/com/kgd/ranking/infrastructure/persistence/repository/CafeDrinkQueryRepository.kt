@@ -1,5 +1,6 @@
 package com.kgd.ranking.infrastructure.persistence.repository
 
+import com.kgd.ranking.domain.cafe.model.CafeAlternativeMilk
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.domain.cafe.model.*
 import com.kgd.ranking.application.cafe.port.CafeSearchConceptPort
@@ -94,9 +95,9 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             val brands = if (brandTerm == null) CafeBrandSearch.matching(input) else emptyList()
             where.and(if (brands.isEmpty()) menu else menu.or(drink.getString("brandSlug").`in`(brands)))
         }
-        if (query.verifiedAlternativeMilk) {
+        if (query.requiresAlternativeMilk) {
             val evidence = BooleanBuilder()
-            CafeMilkEvidence.products.filter { it.status == "verified" && it.options.any { option -> option in setOf("lactose-free", "oat") } }.forEach { product -> product.recipes.forEach { recipe ->
+            CafeMilkEvidence.products.filter { CafeAlternativeMilk.qualifies(it.status, it.options, query.milkOption) }.forEach { product -> product.recipes.forEach { recipe ->
                 keyPredicate(recipe.drinkKey)?.let { key ->
                     evidence.or(key.and(drink.getString("sourceUrl").eq(product.sourceUrl)).and(drink.getNumber("volumeMl", BigDecimal::class.java).eq(recipe.volumeMl)))
                 }

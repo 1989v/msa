@@ -812,3 +812,9 @@
 .cafe-daily-reference summary { cursor: pointer; display: flex; align-items: center; }
 .cafe-daily-caffeine { color: var(--cafe-caffeine-text); background: var(--cafe-caffeine-bg); padding: 8px 12px; border-radius: 8px; }
 .cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
+
+.cafe-milk-filter { display: grid; gap: var(--ko-space-2); margin-block: var(--ko-space-3); }
+.cafe-milk-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); font-size: .875rem; }
+.cafe-milk-filter select { min-height: 44px; max-width: 100%; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: 8px; background: var(--cafe-surface); color: var(--cafe-text); }
+.cafe-milk-filter small { color: var(--cafe-muted); line-height: 1.5; }
+.cafe-compact-name .cafe-milk-availability { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }

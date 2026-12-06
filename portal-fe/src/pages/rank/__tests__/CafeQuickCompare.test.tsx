@@ -49,7 +49,7 @@ it('offers explicit quick decaf, sugar and verified milk conditions without inve
   setup('/cafe');
   expect(within(screen.getByRole('navigation', { name: '빠른 음료 조건' })).getByRole('button', { name: '디카페인' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '당류 10g 이하' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '공식 대체 우유 옵션 확인' }));
+  fireEvent.click(screen.getByRole('button', { name: '대체 우유로 변경 가능' }));
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true })));
   expect(await screen.findByText('조건에 맞는 음료가 없습니다.')).toBeInTheDocument();
   expect(screen.queryByRole('table')).toBeNull();

@@ -101,7 +101,9 @@ export interface CafeDrink {
 export interface CafeDrinkPage { content: CafeDrink[]; totalElements: number; page: number; size: number; sizeLabels?: string[]; brandGroups?: CafeSearchBrand[]; menuCount?: number; brandCounts?: CafeBrandFacet[]; excludedDecafBrandCount?: number }
 export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string }
 export interface CafeGroup { group: string; count: number }
+export type CafeAlternativeMilk = 'lactose-free' | 'soy' | 'almond' | 'oat';
 export interface CafeFilters {
+  milkOption?: CafeAlternativeMilk;
   verifiedAlternativeMilk?: boolean;
   match?: 'all' | 'exact' | 'similar' | 'related'; includeRelated?: boolean;
   drinkName?: string;

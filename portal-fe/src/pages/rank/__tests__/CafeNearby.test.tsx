@@ -420,9 +420,9 @@ it('deduplicates all eligible nearby recipes for extrema and explicitly labels r
   const recipe = (drinkKey: string, temperature: string, sugarG: number) => ({ drinkKey, temperature, sugarG, caffeineMg: null, kcal: null, caffeineStatus: 'UNDISCLOSED', brandSlug: 'a', brandName: 'A', menuName: '라떼' } as import('../../../api/rankingApi').CafeDrink);
   const ice = recipe('ice', 'ICE', 10), hot = recipe('hot', 'HOT', 0);
   vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, comparisonScope: 'ALL_ELIGIBLE_NEARBY_RECIPES', comparisonDrinks: [ice], comparisonMetrics: [ice, hot, hot] });
-  setup({ filters: { q: '라떼', verifiedAlternativeMilk: true } });
+  setup({ filters: { q: '라떼', verifiedAlternativeMilk: true, milkOption: 'oat' } });
   await selectPlace();
-  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true }), expect.any(AbortSignal)));
+  await waitFor(() => expect(api.searchCafeNearby).toHaveBeenCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true, milkOption: 'oat' }), expect.any(AbortSignal)));
   fireEvent.click(screen.getByText('라떼 · 영양 비교와 조건'));
   expect(await screen.findByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
   expect(screen.getByText(/반경 500m 내 조건 일치 매장 브랜드의 전체 레시피/)).toBeInTheDocument();

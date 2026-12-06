@@ -774,3 +774,28 @@ it('keeps desktop home actions together and omits empty brand disclosure after l
     expect(nearby).toBeInTheDocument();
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('keeps typed milk selection in URL/back state and excludes low-fat, native and unknown recipes from actual results', async () => {
+  const recipe = (key: string, status: 'verified' | 'native' | 'unavailable' | undefined, options: string[]) => fixture({ drinkKey: key, brandSlug: key, brandName: key, milkOptions: status ? { status, options, sourceUrl: 'https://example.com/exact', checkedAt: '2026-12-06' } : undefined });
+  const rows = [recipe('oat', 'verified', ['oat']), recipe('lactose', 'verified', ['lactose-free']), recipe('lowfat', 'verified', ['low-fat']), recipe('native', 'native', ['oat']), recipe('unavailable', 'unavailable', ['oat']), recipe('unknown', undefined, [])];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
+  const router = setup('/cafe?verifiedAlternativeMilk=true');
+  const selector = screen.getByRole('combobox', { name: '대체 우유 변경 조건' });
+  expect(selector).toHaveValue('any');
+  const table = await screen.findByRole('table');
+  expect(table.querySelectorAll('a.cafe-compact-name')).toHaveLength(2);
+  expect(table.querySelector('a[href="/cafe/drinks/lowfat?basis=serving"]')).toBeNull();
+  fireEvent.change(selector, { target: { value: 'oat' } });
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('milkOption')).toBe('oat'));
+  await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(1));
+  expect(screen.getByText('오트 변경 가능')).toBeInTheDocument();
+  fireEvent.change(selector, { target: { value: 'soy' } });
+  expect(await screen.findByText('두유로 변경 가능한 메뉴가 현재 조건의 공식 자료에서 확인되지 않았습니다.')).toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  act(() => router.navigate(-1));
+  await waitFor(() => expect(screen.getByRole('combobox', { name: '대체 우유 변경 조건' })).toHaveValue('oat'));
+  await screen.findByRole('table');
+  fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: '' } });
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).has('milkOption')).toBe(false));
+  expect(new URLSearchParams(router.state.location.search).has('verifiedAlternativeMilk')).toBe(false);
+});

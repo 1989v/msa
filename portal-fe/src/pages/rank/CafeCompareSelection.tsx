@@ -6,7 +6,7 @@ import CafeComparisonSummary from './CafeComparisonSummary';
 import { cafeComparison, cafeTradeoffGroups, compareCafeMetric, comparisonMetrics } from './cafeComparison';
 import { cafeMetric, cafeMetricValue, metricNames, volumeLabel } from './cafeView';
 import { useCafeFavorites } from './cafeFavorites';
-import { cafeMilkLabels, getCafeMilkAvailability, type CafeMilkOption } from './cafeMilkOptions';
+import { cafeMilkAvailabilityLabel } from './cafeMilkOptions';
 import { useCafeComparisonSelection, toggleCafeComparisonSelection, clearCafeComparisonSelection, cafeComparisonSelectionBasis } from './cafeCompareSelectionStore';
 import './CafeCompareSelection.css';
 
@@ -42,7 +42,7 @@ export function CafeComparisonTray() {
           const rank = numeric === null || known < 2 ? null : 1 + rows.filter(other => cafeMetricValue(other, metric, basis) !== null && compareCafeMetric(other, drink, metric, basis) < 0).length;
           const ties = rank === null ? 0 : rows.filter(other => cafeMetricValue(other, metric, basis) !== null && compareCafeMetric(other, drink, metric, basis) === 0).length;
           return <div key={metric}><dt>{metricNames[metric]}</dt><dd>{value.amount}{value.unit} {value.status}<small>{rank === null ? '순위 없음' : `선택 ${known}개 중 ${ties > 1 ? '공동 ' : ''}${rank}위 · 낮은 순`}</small></dd></div>;
-        })}<div><dt>공식 대체 우유 옵션</dt><dd>{getCafeMilkAvailability(drink)?.status === "verified" ? getCafeMilkAvailability(drink)!.options.map(option => cafeMilkLabels[option as CafeMilkOption] ?? option).join(" · ") : getCafeMilkAvailability(drink)?.status === "unavailable" ? "변경 불가 확인" : "공식 정보 미공개"}<small>기본 레시피 수치 · 옵션 변경값 아님</small></dd></div><div><dt>가격</dt><dd>{drink.priceKrw == null ? '미공개' : `${drink.priceKrw.toLocaleString('ko-KR')}원`}{drink.priceNote && <small>{drink.priceNote}</small>}</dd></div></dl>
+        })}<div><dt>공식 대체 우유 옵션</dt><dd>{cafeMilkAvailabilityLabel(drink)}<small>기본 레시피 수치 · 옵션 변경값 아님</small><small>소스·토핑 등에 우유가 포함될 수 있습니다.</small></dd></div><div><dt>가격</dt><dd>{drink.priceKrw == null ? '미공개' : `${drink.priceKrw.toLocaleString('ko-KR')}원`}{drink.priceNote && <small>{drink.priceNote}</small>}</dd></div></dl>
         <div className="cafe-pick-actions"><CafeCompareToggle drink={drink} /><button type="button" aria-pressed={favorites.saved.includes(drink.drinkKey)} onClick={() => favorites.toggle(drink.drinkKey)}>{favorites.saved.includes(drink.drinkKey) ? '찜 해제' : '찜하기'}</button><Link to={`/cafe/drinks/${drink.drinkKey}?basis=${basis}`} state={{ returnTo: location.pathname + location.search }} onClick={() => setOpen(false)}>상세 · 공식 출처</Link></div>
       </article>)}</div>
       <details className="cafe-tradeoff"><summary>세 영양소 함께 비교</summary><p className="cafe-note">선택한 레시피 중 세 수치가 모두 확인된 항목만 비교합니다. 다른 항목보다 세 수치 모두 낮거나 같고 하나 이상 더 낮은 레시피가 있으면 다음 그룹입니다. 그룹 안에서는 우열을 정하지 않습니다.</p>{fronts?.groups.map((group, index) => <p key={index}>공동 후보 그룹 {index + 1} · {group.map(row => `${row.brandName} ${row.menuName} ${row.temperature ?? ''}`).join(' / ')}</p>)}{!!fronts?.incomplete.length && <p>자료 부족 · 그룹 제외 {fronts.incomplete.length}개</p>}</details>

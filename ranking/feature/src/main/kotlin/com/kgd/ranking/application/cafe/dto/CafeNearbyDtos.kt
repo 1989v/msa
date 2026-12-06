@@ -27,6 +27,7 @@ class CafeNearbyRequest(
     val priorities: List<String> = emptyList(),
     val browseStores: Boolean = false,
     val verifiedAlternativeMilk: Boolean = false,
+    val milkOption: String? = null,
 ) { override fun toString() = "CafeNearbyRequest(redacted)" }
 
 data class CafeStoreRecord(
