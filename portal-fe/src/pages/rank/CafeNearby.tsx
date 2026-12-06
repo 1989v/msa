@@ -73,6 +73,7 @@ export default function CafeNearby({
   const [visibleBranches, setVisibleBranches] = useState(5);
   const [selectedStoreKey, setSelectedStoreKey] = useState<string>();
   const [focusStoreKey, setFocusStoreKey] = useState<string>();
+  const [focusMapKey, setFocusMapKey] = useState<string>();
   const mapSection = useRef<HTMLDivElement>(null);
   const branchButtons = useRef(new Map<string, HTMLButtonElement>());
   const [chosenName, setChosenName] = useState("");
@@ -428,9 +429,11 @@ export default function CafeNearby({
   const mapNumbers = new Map(
     mapStores.map((store, index) => [store.storeKey, index + 1]),
   );
-  const selectPin = (store: (typeof mapStores)[number]) => {
+  const selectStore = (store: (typeof mapStores)[number], target: "card" | "map") => {
     setSelectedStoreKey(store.storeKey);
-    setFocusStoreKey(store.storeKey);
+    setFocusStoreKey(target === "card" ? store.storeKey : undefined);
+    setFocusMapKey(target === "map" ? store.storeKey : undefined);
+    if (target === "map") setView("map");
     const index = mapStores.findIndex(
       (item) => item.storeKey === store.storeKey,
     );
@@ -449,6 +452,15 @@ export default function CafeNearby({
       setFocusStoreKey(undefined);
     }
   }, [focusStoreKey, currentResult, result]);
+  useEffect(() => {
+    if (!focusMapKey || view !== "map") return;
+    const frame = requestAnimationFrame(() => {
+      mapSection.current?.focus({ preventScroll: true });
+      mapSection.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
+      setFocusMapKey(undefined);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusMapKey, view]);
   const dismissLocation = () => {
     locationGeneration.current++;
     setLocating(false);
@@ -542,19 +554,18 @@ export default function CafeNearby({
           목록
         </button>
       </nav>
-      {view === "map" && (
-        <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1}>
-          <CafeNearbyMap
-            showContext={false}
-            stores={mapStores}
-            selectedStoreKey={selectedStoreKey}
-            onSelect={selectPin}
-            onRecenter={() => setSelectedStoreKey(undefined)}
-            limited={result?.coverage.status === "LIMITED"}
-            status={status}
-          />
-        </div>
-      )}
+      <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
+        <CafeNearbyMap
+          showContext={false}
+          visible={view === "map"}
+          stores={mapStores}
+          selectedStoreKey={selectedStoreKey}
+          onSelect={store => selectStore(store, "card")}
+          onRecenter={() => setSelectedStoreKey(undefined)}
+          limited={result?.coverage.status === "LIMITED"}
+          status={status}
+        />
+      </div>
       {!position && (
         <div className="cafe-empty-state">
           <MapPin size={30} />
@@ -593,8 +604,7 @@ export default function CafeNearby({
                 else branchButtons.current.delete(branch.storeKey);
               }}
               onClick={() => {
-                selectPin(branch);
-                setView("map");
+                selectStore(branch, "map");
               }}
             >
               <span className="cafe-branch-number">

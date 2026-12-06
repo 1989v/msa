@@ -4,12 +4,12 @@ import { loadGoogleMaps } from '../place/googleMaps';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
-export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect, onRecenter, showContext = true }: { showContext?: boolean; stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void; onRecenter?: () => void }) {
+export default function CafeNearbyMap({ stores, limited = false, status, selectedStoreKey, onSelect, onRecenter, showContext = true, visible = true }: { visible?: boolean; showContext?: boolean; stores: CafeNearbyBranch[]; limited?: boolean; status?: string; selectedStoreKey?: string; onSelect?: (store: CafeNearbyBranch) => void; onRecenter?: () => void }) {
   const selectedKey = useRef(selectedStoreKey);
   const choose = useRef(onSelect);
   useEffect(() => { choose.current = onSelect; }, [onSelect]);
   type Maps = Awaited<ReturnType<typeof loadGoogleMaps>>;
-  type MapRuntime = { sdk: Maps; map: InstanceType<Maps['Map']>; cluster: MarkerClusterer; records: Map<string, { marker: InstanceType<Maps['Marker']>; store: CafeNearbyBranch }>; physicalSignature: string };
+  type MapRuntime = { sdk: Maps; map: InstanceType<Maps['Map']>; cluster: MarkerClusterer; records: Map<string, { marker: InstanceType<Maps['Marker']>; store: CafeNearbyBranch }>; physicalSignature: string; clusterSignature: string };
   const runtime = useRef<MapRuntime | null>(null);
   const sdkPromise = useRef<ReturnType<typeof loadGoogleMaps> | null>(null);
   const currentSignature = useRef('');
@@ -53,14 +53,14 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
     currentSignature.current = signature;
     // Pending searches hide the canvas through ready=false but retain public markers.
     // Reordering or a temporary empty result must not construct another billable map.
-    if (!stores.length) return;
+    if (!stores.length || !visible && !runtime.current) return;
     sdkPromise.current ??= loadGoogleMaps();
     void sdkPromise.current.then(sdk => {
       if (cancelled || !host.current) return;
       const created = !runtime.current;
       if (!runtime.current) {
         const map = new sdk.Map(host.current, { center: { lat: stores[0].latitude, lng: stores[0].longitude }, zoom: 15, mapTypeControl: false, streetViewControl: false, fullscreenControl: false });
-        runtime.current = { sdk, map, cluster: new MarkerClusterer({ map, algorithmOptions: { maxZoom: 16 } }), records: new Map(), physicalSignature: '' };
+        runtime.current = { sdk, map, cluster: new MarkerClusterer({ map, algorithmOptions: { maxZoom: 16 } }), records: new Map(), physicalSignature: '', clusterSignature: '' };
       }
       const live = runtime.current;
       const physicalSignature = stores.map(store => `${store.storeKey}|${store.latitude}|${store.longitude}`).sort().join(';');
@@ -88,19 +88,56 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
         else { const store = live.records.values().next().value?.store; if (store) { live.map.panTo({ lat: store.latitude, lng: store.longitude }); live.map.setZoom(15); } }
       };
       resetMap.current = fit;
-      const select = (key?: string, move = true) => live.records.forEach(({ marker, store }, index) => {
-        const selected = store.storeKey === key;
-        marker.setZIndex(selected ? 10000 : index); marker.setOpacity(!key || selected ? 1 : 0.65);
-        if (selected && move) { live.map.panTo({ lat: store.latitude, lng: store.longitude }); if ((live.map.getZoom() ?? 15) < 17) live.map.setZoom(17); }
-      });
+      const select = (key?: string, move = true) => {
+        const selected = key ? live.records.get(key) : undefined;
+        // Cluster renderers own their members' visibility. Keep the real selected
+        // marker outside that ownership so even co-located branches stay clickable.
+        const clusterSignature = `${physicalSignature}::${selected?.store.storeKey ?? ''}`;
+        if (live.clusterSignature !== clusterSignature) {
+          live.cluster.clearMarkers(true);
+          live.cluster.addMarkers([...live.records.values()].filter(record => record !== selected).map(record => record.marker), true);
+          live.cluster.render();
+          live.clusterSignature = clusterSignature;
+        }
+        live.records.forEach(({ marker, store }, index) => {
+          const active = store.storeKey === selected?.store.storeKey;
+          marker.setZIndex(active ? (sdk.Marker.MAX_ZINDEX ?? 1000000) + live.records.size + 1 : index);
+          marker.setOpacity(!selected || active ? 1 : 0.65);
+          if (active) {
+            marker.setMap(live.map);
+            if (move) {
+              live.map.panTo({ lat: store.latitude, lng: store.longitude });
+              if ((live.map.getZoom() ?? 15) < 17) live.map.setZoom(17);
+            }
+          }
+        });
+      };
       activeMap.current = { select };
-      if (changed) { live.cluster.clearMarkers(); live.cluster.addMarkers([...live.records.values()].map(record => record.marker)); live.physicalSignature = physicalSignature; fit(); }
-      select(selectedKey.current, created);
-      if (created) sdk.event.addListenerOnce(live.map, 'tilesloaded', () => { setReady(currentSignature.current); setFailed(''); });
+      if (changed) {
+        live.physicalSignature = physicalSignature;
+        // An asynchronous fitBounds must not overwrite a card's selected target.
+        if (!live.records.has(selectedKey.current ?? '') && visible) fit();
+      }
+      select(selectedKey.current, created || changed);
+      if (created) sdk.event.addListenerOnce(live.map, 'tilesloaded', () => {
+        if (selectedKey.current) activeMap.current?.select(selectedKey.current);
+        setReady(currentSignature.current); setFailed('');
+      });
       else { setReady(signature); setFailed(''); }
     }).catch(() => { if (!cancelled) setFailed(signature); });
     return () => { cancelled = true; };
-  }, [stores, signature]);
+  }, [stores, signature, visible]);
+  useEffect(() => {
+    if (!visible || !runtime.current) return;
+    const frame = requestAnimationFrame(() => {
+      const live = runtime.current;
+      if (!live) return;
+      live.sdk.event.trigger?.(live.map, 'resize');
+      if (selectedKey.current) activeMap.current?.select(selectedKey.current);
+      else resetMap.current();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [visible]);
   useEffect(() => { selectedKey.current = selectedStoreKey; activeMap.current?.select(selectedStoreKey); }, [selectedStoreKey]);
   const selectedStore = stores.find(store => store.storeKey === selectedStoreKey);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">

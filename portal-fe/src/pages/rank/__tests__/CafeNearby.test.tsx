@@ -210,7 +210,7 @@ describe("location sheet and private lifecycle", () => {
     setup();
     await selectPlace();
     fireEvent.click(screen.getByRole("button", { name: "목록" }));
-    expect(screen.queryByLabelText("매장 위치 지도")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("매장 위치 지도")).not.toBeVisible();
     expect(screen.getByRole("button", { name: "목록" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -427,4 +427,29 @@ it('deduplicates all eligible nearby recipes for extrema and explicitly labels r
   expect(await screen.findByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
   expect(screen.getByText(/반경 500m 내 조건 일치 매장 브랜드의 전체 레시피/)).toBeInTheDocument();
   expect(screen.getByText(/ICE 1개 · HOT 1개/)).toBeInTheDocument();
+});
+
+
+it('moves card selection to the retained map and pin selection back to the matching card', async () => {
+  const branches = Array.from({ length: 8 }, (_, index) => ({ storeKey: `branch-${index}`, brandSlug: 'a', brandName: 'A', displayName: `매장${index + 1}`, address: '서울', latitude: 37.48, longitude: 126.82, distanceM: index + 10 }));
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 8, mapStores: branches });
+  const scroll = vi.fn();
+  const original = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    setup(); await selectPlace();
+    const map = screen.getByLabelText('매장 위치 지도');
+    fireEvent.click(screen.getByRole('button', { name: '목록' }));
+    expect(map).not.toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: /매장 더 보기/ }));
+    const card = within(screen.getByRole('list', { name: '주변 매장 목록' })).getByRole('button', { name: /매장7/ });
+    fireEvent.click(card);
+    await waitFor(() => expect(map.parentElement).toHaveFocus());
+    expect(map).toBeVisible();
+    expect(screen.getByLabelText('매장 위치 지도')).toBe(map);
+    expect(scroll.mock.contexts.at(-1)).toBe(map.parentElement);
+    fireEvent.click(screen.getByRole('button', { name: '매장7 핀' }));
+    await waitFor(() => expect(card).toHaveFocus());
+    expect(scroll.mock.contexts.at(-1)).toBe(card);
+  } finally { HTMLElement.prototype.scrollIntoView = original; }
 });
