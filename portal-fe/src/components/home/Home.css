@@ -512,7 +512,7 @@
   }
 }
 
-/* 서비스 타일과 같은 판 문법 — 카드 전체가 저장소로 가는 외부 링크다 */
+/* 서비스 카드와 같은 밝은 카드 — 카드 전체가 저장소로 가는 외부 링크다 */
 .oss-card {
   display: flex;
   flex-direction: column;
@@ -520,14 +520,13 @@
   min-height: 120px;
   padding: var(--ko-space-6);
   text-decoration: none;
-  color: var(--kh-on-slab);
-  transition: background var(--ko-duration-fast) var(--ko-ease-out),
-              border-color var(--ko-duration-fast) var(--ko-ease-out);
+  transition: transform var(--kh-dur-state) var(--kh-ease-enter),
+              border-color var(--kh-dur-state) var(--kh-ease-enter);
 }
 
 .oss-card:hover {
-  background: var(--kh-slab-deep);
-  border-color: var(--kh-ocher);
+  border-color: var(--ko-border-strong);
+  transform: translateY(-2px);
 }
 
 .oss-card:focus-visible {
@@ -551,28 +550,26 @@
 .oss-language {
   flex-shrink: 0;
   padding: 2px var(--ko-space-2);
-  border-radius: var(--kh-radius, 4px);
-  border: 1px solid var(--kh-slab-border);
+  border-radius: var(--kh-radius-pill);
+  border: 1px solid var(--ko-border-default);
   font-family: var(--kh-font-mono);
   font-size: var(--ko-text-xs);
   letter-spacing: var(--kh-tracking-mono);
-  color: var(--kh-ocher);
+  color: var(--kh-ocher-text);
   white-space: nowrap;
 }
 
-/* 부제는 모노다 — 기술 메타데이터의 표기 규약 */
+/* 부제는 본문 서체로 — 한글 문장이라 모노 자간이 맞지 않는다 */
 .oss-tagline {
-  font-family: var(--kh-font-mono);
-  font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
-  color: var(--kh-ocher);
+  font-size: var(--ko-text-sm);
+  color: var(--ko-text-secondary);
   line-height: var(--ko-leading-normal);
 }
 
 .oss-repo {
   margin-top: auto;
   font-size: var(--ko-text-xs);
-  color: var(--kh-on-slab-muted);
+  color: var(--ko-text-muted);
 }
 
 /* ─── 상태 ────────────────────────────────────────────────────────────────── */

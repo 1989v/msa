@@ -14,10 +14,8 @@ export function formatDate(value: string | null): string {
 export default function PostCard({ post }: { post: BlogPostSummary }) {
   return (
     <li className="blog-card-cell">
-      {/* 판(kh-slab) 없이 offset 만 걸면 라이트에서 깊은 판이 글자 밑에 그대로 비친다 —
-          offset 은 언제나 판 위에 얹는다 (k-heritage.html slab-offset 견본). 목록 카드는
-          런처 타일처럼 조용한 판으로 두고, 어긋난 깊이는 홈의 공간 카드가 갖는다. */}
-      <Link className="blog-card kh-slab kh-press" to={`/posts/${post.slug}`}>
+      {/* 목록 카드는 읽는 면이라 밝은 카드로 둔다 */}
+      <Link className="blog-card kh-card kh-press" to={`/posts/${post.slug}`}>
         {post.coverImageUrl && (
           <img className="blog-card__cover" src={post.coverImageUrl} alt="" loading="lazy" />
         )}

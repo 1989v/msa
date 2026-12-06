@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { ArrowRight, X } from 'lucide-react';
 import KhSheet from '../shell/KhSheet';
 import DispenserStage, { type DispenserSkin } from './DispenserStage';
 import { useShownItems } from './useDispenser';
 import './dispenser.css';
+import '../draw/draw.css';
 
 export interface PickSheetProps<T> {
   label: string;
@@ -20,8 +22,8 @@ export interface PickSheetProps<T> {
 }
 
 /**
- * 뽑기 시트 — 지금 건 필터의 결과를 판에 꽂고, 열리자마자 한 번 돌려 하나를 세운다.
- * 모바일은 바텀시트, 데스크탑은 가운데 다이얼로그 (KhSheet 의 --dialog 변형).
+ * 카드 뽑기 시트 — 지금 건 필터의 결과를 카드로 세우고, 열리자마자 한 번 돌려 하나를 뽑는다. 블로그가 쓴다.
+ * 모바일은 바텀시트, 데스크탑은 가운데 다이얼로그 (KhSheet 의 --dialog 변형). 틀과 버튼은 다른 뽑기 시트(DrawSheet)와 같다.
  * 뽑힌 것은 판 바로 아래에 온다 — 결과가 버튼 옆에 있어야 눌러 본 보람이 있다.
  */
 export default function PickSheet<T>({
@@ -44,7 +46,10 @@ export default function PickSheet<T>({
   const shownItems = useShownItems(items ?? undefined);
 
   return (
-    <KhSheet label={label} onClose={onClose} className="kh-sheet--dialog dsp-sheet">
+    <KhSheet label={label} onClose={onClose} className="kh-sheet--dialog dsp-sheet draw-sheet draw-sheet--cards">
+      <button type="button" className="draw-close" aria-label="닫기" onClick={onClose}>
+        <X size={18} aria-hidden="true" />
+      </button>
       {error && <p className="kh-status kh-status-error">목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
       {!error && items === null && <div className="kh-skeleton dsp-skeleton" aria-label="불러오는 중" />}
       {!error && items !== null && items.length === 0 && (
@@ -85,14 +90,12 @@ export default function PickSheet<T>({
             <div className="dsp-result-acts">
               <button
                 type="button"
-                className="kh-button"
+                className="draw-btn draw-btn--primary"
                 disabled={!settled || !picked}
                 onClick={() => picked && onGo(picked)}
               >
-                {goLabel} <span aria-hidden="true">→</span>
-              </button>
-              <button type="button" className="kh-button kh-button-ghost" onClick={onClose}>
-                닫기
+                {goLabel}
+                <ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
           </div>

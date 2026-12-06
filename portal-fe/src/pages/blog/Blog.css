@@ -219,7 +219,7 @@
   color: var(--ko-text-muted);
 }
 
-/* ─── 공간 입구 카드 (홈) — 판 + 어긋난 깊이. 홈에서 가장 무거운 면이다 ─── */
+/* ─── 주제 카드 (홈) — 밝은 카드. 주제마다 최근 글 두 줄을 함께 보인다 ─── */
 
 .blog-spaces {
   list-style: none;
@@ -227,8 +227,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  /* 어긋난 뒤판이 오른쪽·아래로 1rem 나온다 — 간격이 그보다 좁으면 이웃 카드를 문다 */
-  gap: var(--ko-space-6);
+  gap: var(--ko-space-4);
 }
 
 .blog-space-card {
@@ -241,7 +240,7 @@
 }
 
 .blog-space-card:hover {
-  border-color: var(--kh-ocher);
+  border-color: var(--ko-border-strong);
 }
 
 .blog-space-card:focus-visible {
@@ -297,7 +296,7 @@
   padding: 0;
 }
 
-/* 배경·테두리·글자색은 .kh-slab 이 준다 — 판 없이 색만 흉내 내면 정경(라이트/다크)마다 갈라진다 */
+/* 배경·테두리·글자색은 .kh-card 가 준다 */
 .blog-card {
   display: flex;
   flex-direction: column;
@@ -318,7 +317,7 @@
 }
 
 .blog-card:hover {
-  border-color: var(--kh-ocher);
+  border-color: var(--ko-border-strong);
 }
 
 .blog-card:focus-visible {
@@ -330,7 +329,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--kh-radius, 4px);
+  border-radius: 10px;
   margin-bottom: var(--ko-space-2);
 }
 

@@ -115,6 +115,24 @@
   fill: var(--ko-accent-primary);
 }
 
+/* 밝은 카드의 글자 위에 앉을 때는 막 없이 본문색 별로 선다 — 어두운 막은 사진 위에서만 필요하다.
+ * 표지 사진이 있는 카드는 별이 사진 위에 놓이므로 막을 그대로 둔다. */
+.blog-card-cell:not(:has(.blog-card__cover)) .favorite-btn.is-compact,
+.favorites-card:not(:has(.favorites-card__cover)) .favorite-btn.is-compact {
+  background: transparent;
+  color: var(--ko-text-secondary);
+}
+
+.blog-card-cell:not(:has(.blog-card__cover)) .favorite-btn.is-compact.is-on,
+.favorites-card:not(:has(.favorites-card__cover)) .favorite-btn.is-compact.is-on {
+  color: var(--kh-yeonji);
+}
+
+:root[data-surface='heritage'][data-theme='dark'] .blog-card-cell:not(:has(.blog-card__cover)) .favorite-btn.is-compact.is-on,
+:root[data-surface='heritage'][data-theme='dark'] .favorites-card:not(:has(.favorites-card__cover)) .favorite-btn.is-compact.is-on {
+  color: var(--ko-accent-primary);
+}
+
 /* 로그인 복귀로 마저 한 찜의 알림 — 화면 아래 가운데에 잠깐(useResumeFavoriteIntent 가 3초 뒤 지운다) */
 .favorite-resume-notice {
   position: fixed;

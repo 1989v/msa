@@ -9,7 +9,7 @@ import './FavoritesPage.css';
  */
 export default function FavoriteCardItem({ card, children }: { card: HydratedCard; children?: ReactNode }) {
   return (
-    <li className="favorites-card kh-slab">
+    <li className="favorites-card kh-card">
       {card.external ? (
         <a className="favorites-card__link" href={card.href}>
           <FavoriteCardBody card={card} />

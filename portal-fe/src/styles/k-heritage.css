@@ -335,6 +335,17 @@
 }
 
 /**
+ * 밝은 카드 — 목록·색인·결과처럼 읽는 면. 바탕보다 한 단계 밝고 얇은 테두리가 경계다.
+ * 그림자는 쓰지 않는다. 어두운 판(.kh-slab)은 직접 조작하는 장치와 코드에만 남긴다.
+ */
+.kh-card {
+  background: var(--kh-card);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  color: var(--ko-text-primary);
+}
+
+/**
  * 판(slab) — 라이트 모드에서도 어두운 카드. "화면 속의 화면".
  * 안쪽 토큰까지 뒤집어야 자식이 개별 색 지정 없이 읽힌다.
  */

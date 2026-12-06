@@ -29,7 +29,7 @@ export default function OpenSourceSection({ items }: OpenSourceSectionProps) {
           {items.map((item) => (
             <li key={item.slug} className="kh-seep">
               <a
-                className="oss-card kh-slab kh-grain"
+                className="oss-card kh-card"
                 href={item.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -70,10 +70,9 @@
   gap: 16px;
 }
 
+/* 배경·테두리·모서리는 .kh-card 가 준다 */
 .favorites-card {
   position: relative;
-  border-radius: var(--kh-radius-asym, 0 8px 0 8px);
-  border: 1px solid var(--kh-slab-border, var(--ko-border-default));
   overflow: hidden;
 }
 
@@ -82,7 +81,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  color: var(--kh-on-slab, var(--ko-text-primary));
+  color: var(--ko-text-primary);
   text-decoration: none;
   min-height: 44px;
 }
@@ -91,7 +90,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--kh-radius, 4px);
+  border-radius: 10px;
   margin-bottom: 4px;
 }
 
@@ -104,7 +103,7 @@
 
 .favorites-card__meta {
   font-size: 0.78rem;
-  color: var(--kh-on-slab-muted, var(--ko-text-muted));
+  color: var(--ko-text-muted);
   letter-spacing: var(--kh-tracking-mono, 0.05em);
 }
 

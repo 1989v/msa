@@ -15,6 +15,8 @@
     --line-3: color-mix(in srgb, var(--giwa) 45%, transparent);
     --action: var(--pine); --action-text: var(--pine);
     --slab: var(--giwa); --slab-deep: var(--ink); --on-slab: var(--hanji);
+    /* 밝은 카드 — 바탕보다 한 단계 밝은 면 (--kh-card) */
+    --card: #fffdf8;
     /* 사진 막 — 아래 견본이 폴백이 아니라 이 값을 그리도록 여기서도 정의한다 */
     --kh-scrim: color-mix(in srgb, var(--ink) 62%, transparent);
     --on-slab-2: color-mix(in srgb, var(--hanji) 62%, transparent);
@@ -36,6 +38,7 @@
       --action: var(--celadon); --action-text: #6f9fc4; --ocher-text: var(--ocher);
       --slab: #1d1d1f; --slab-deep: #0e0e0e; --on-slab: #e5e2e1; --on-slab-2: #919095;
       --slab-line: color-mix(in srgb, var(--ocher) 14%, transparent);
+      --card: #1c1b1b;
     }
   }
 
@@ -102,6 +105,16 @@
   .slab .sub { color: var(--on-slab-2); }
   .slab h3 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; margin: 1rem 0 .5rem; }
   .slab p { margin: 0; font-size: .9375rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--tx); padding: 1.5rem; }
+  .card h3 { margin: 0 0 .4rem; }
+  .card .sub { color: var(--tx-2); margin: 0; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.25rem; border: 1px solid var(--giwa); border-radius: 9999px; background: var(--giwa); color: var(--hanji); font: inherit; font-weight: 700; cursor: pointer; }
+  .pill-ghost { background: var(--card); border-color: var(--line-2); color: var(--tx); }
+  :root[data-theme="dark"] .pill:not(.pill-ghost) { background: var(--celadon); border-color: var(--celadon); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill:not(.pill-ghost) { background: var(--celadon); border-color: var(--celadon); } }
+  .play { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .play span { display: inline-flex; flex-direction: column; gap: .35rem; font-family: var(--mono); font-size: .75rem; color: var(--tx-2); }
+  .play i { display: block; width: 72px; height: 40px; border-radius: 8px; }
   .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; }
   .offset { position: relative; z-index: 0; }
   .offset::before { content: ""; position: absolute; inset: 1rem -1rem -1rem 1rem; background: var(--slab-deep); border-radius: var(--radius-asym); z-index: -1; }
@@ -262,7 +275,7 @@
     <p class="note">팔레트에서 근사하면 그냥 다른 색이 됩니다. 그래서 이 여덟은 계산된 값이 아니라 <strong>고정된 상수</strong>입니다. 소비하는 쪽에서는 여전히 토큰 이름만 씁니다.</p>
     <div class="swatches">
       <div class="sw"><div class="sw-chip c-hanji"></div><div class="sw-body"><span class="sw-name">한지 · Hanji</span><span class="sw-hex">#F9F8F2</span><span class="sw-role">라이트 바탕. 순백이 아니라 따뜻하게 기운 흰색</span></div></div>
-      <div class="sw"><div class="sw-chip c-giwa"></div><div class="sw-body"><span class="sw-name">기와 · Giwa</span><span class="sw-hex">#1D1D1F</span><span class="sw-role">먹빛 구조·타이포·머리띠</span></div></div>
+      <div class="sw"><div class="sw-chip c-giwa"></div><div class="sw-body"><span class="sw-name">기와 · Giwa</span><span class="sw-hex">#1D1D1F</span><span class="sw-role">먹빛 구조·타이포·채움 버튼·어두운 판</span></div></div>
       <div class="sw"><div class="sw-chip c-ink"></div><div class="sw-body"><span class="sw-name">송연 · Ink</span><span class="sw-hex">#0A0A0A</span><span class="sw-role">아케이드 바탕. 가장 깊은 검정</span></div></div>
       <div class="sw"><div class="sw-chip c-pine"></div><div class="sw-body"><span class="sw-name">소나무 · Pine</span><span class="sw-hex">#1A472A</span><span class="sw-role">라이트 모드 액션</span></div></div>
       <div class="sw"><div class="sw-chip c-aged"></div><div class="sw-body"><span class="sw-name">삭은 소나무 · Aged Pine</span><span class="sw-hex">#3E4C3F</span><span class="sw-role">보조 표면</span></div></div>
@@ -371,8 +384,30 @@
   </section>
 
   <section>
-    <div class="head"><span class="label">프리미티브 / Primitives</span><h2>판, 인장, 그리고 어긋남</h2></div>
-    <p class="note">카드는 <strong>라이트 모드에서도 어둡습니다.</strong> "화면 속의 화면"이 이 시스템의 서명입니다. 판 안쪽에서는 텍스트 토큰까지 뒤집히므로 자식 요소가 색을 따로 지정하지 않습니다.</p>
+    <div class="head"><span class="label">프리미티브 / Primitives</span><h2>밝은 카드, 판, 인장</h2></div>
+    <p class="note"><strong>읽는 면은 밝고, 조작하는 장치만 어둡습니다</strong> (2026-12-06 개정). 목록·색인·결과는 밝은 카드 <code>.kh-card</code> 로 그리고, 어두운 판 <code>.kh-slab</code> 은 카드 디스펜서와 코드 조각, 게임 카드에만 남깁니다. 판이 흔해지면 지면이 무거워지고 정작 조작하는 곳이 묻힙니다. 판 안쪽에서는 텍스트 토큰까지 뒤집히므로 자식 요소가 색을 따로 지정하지 않습니다.</p>
+    <div class="specimens" style="margin-bottom: 1.5rem">
+      <div class="card">
+        <h3>.kh-card</h3>
+        <p class="sub">바탕보다 한 단계 밝고 얇은 테두리가 경계입니다. 모서리 14px, 그림자 없음. 서비스 카드·블로그 카드·찜 카드·뽑기 결과.</p>
+        <div class="row" style="margin-top: 1.25rem">
+          <button class="pill" type="button">이곳 보기 →</button>
+          <button class="pill pill-ghost" type="button">다른 곳 뽑기</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>놀이 색 — --kh-play-1 … 6</h3>
+        <p class="sub">뽑기 장치의 칸 띠·캡슐·상자와 서비스 아이콘 함에 씁니다. 오방색을 한 단계 낮춘 값이고 <strong>채움 전용</strong>입니다 — 치자·황토는 밝은 카드 위에서 3:1 에 못 미쳐 글씨나 아이콘 선으로는 본문색과 섞어 씁니다.</p>
+        <div class="play">
+          <span><i style="background:#3d6a8f"></i>쪽 1</span>
+          <span><i style="background:#c0503f"></i>주홍 2</span>
+          <span><i style="background:#d6a13a"></i>치자 3</span>
+          <span><i style="background:#4a7d5c"></i>솔 4</span>
+          <span><i style="background:#7b5a86"></i>자주 5</span>
+          <span><i style="background:#b38b6d"></i>황토 6</span>
+        </div>
+      </div>
+    </div>
     <div class="specimens">
       <div class="slab offset">
         <span class="seal"><span class="dot"></span>Primary</span>
@@ -459,7 +494,7 @@
       <div class="mo-cell"><span class="mo-key">흐름 · .kh-flow-rule / .kh-flow-grow</span><div class="mo-stage"><span class="mo-flow"><i></i></span></div><span class="mo-note">스크롤 진행도가 곧 애니메이션 진행도 — 시간축과 재직 막대가 지나가는 동안 왼쪽에서 그어진다. <code>animation-timeline: view()</code> 를 지원하는 브라우저에서만 돌고, 아니면 다 그어진 상태가 폴백이다. 데모는 주기 재생. 카드 디스펜서의 회전도 데스크탑에서는 같은 원리(스크롤이 주는 각)이고 터치 기기에서는 뽑기 버튼이 돌린다.</span></div>
       <div class="mo-cell"><span class="mo-key">먹 캔버스 · InkWash</span><div class="mo-stage"><span style="font-size:0.85rem; color:var(--tx-2)">/ 전면 · /portfolio 히어로</span></div><span class="mo-note">포인터를 따라 먹이 번지고 마른다. 메인은 페이지 전체가 지면 — 스크롤해도 먹이 지면에 남는다. 마르면 rAF 완전 정지. 먹 색은 정경 토큰 --kh-ink-wash — 한지 위 먹빛, 송연 위 흰 안개.</span></div>
     </div>
-    <p class="note" style="margin-top:1rem"><strong>모바일 앱 셸</strong> (뷰포트 &lt; 768px) — 하단 탭바 <code>.kh-tabbar</code>(기와 먹빛 판, 활성은 긋기), 바텀시트 <code>.kh-sheet</code>(먹빛 veil, 비대칭 귀), 스켈레톤 <code>.kh-skeleton</code>(정경 톤 opacity pulse — shimmer 금지), 스택 전환(View Transitions: 상세 진입 push / 뒤로 pop / 탭 간 cross-fade). 데스크탑은 머리띠 그대로 — 한 코드베이스, 두 표정.</p>
+    <p class="note" style="margin-top:1rem"><strong>모바일 앱 셸</strong> (뷰포트 &lt; 768px) — 하단 탭바 <code>.kh-tabbar</code>(머리띠와 같은 밝은 면, 활성은 긋기), 바텀시트 <code>.kh-sheet</code>(먹빛 veil, 비대칭 귀), 스켈레톤 <code>.kh-skeleton</code>(정경 톤 opacity pulse — shimmer 금지), 스택 전환(View Transitions: 상세 진입 push / 뒤로 pop / 탭 간 cross-fade). 데스크탑은 머리띠 그대로 — 한 코드베이스, 두 표정.</p>
 
     <h3 style="margin-top: 2.5rem">카드 상태 배지 · 상세 하단 행동 바 (place)</h3>
     <style>
@@ -477,7 +512,7 @@
     <ul class="cb-list" aria-label="카드 상태 배지 견본 2">
       <li>월·화 휴무</li><li>무장애 시설</li><li>주차 가능</li>
     </ul>
-    <p class="note"><strong>상세 하단 행동 바</strong> <code>.place-action-bar</code> (≤640px) — 탭바와 같은 기와 먹빛 판(<code>.kh-slab</code> 범위라 안쪽 글자가 판 위 색). 행동 줄이 머리띠 밑으로 지나간 뒤에만 나타나고(첫 화면에는 없다), 숨을 때는 <code>hidden</code>. 길찾기 · 찜 · 공유 · 전화(번호가 있을 때만), 칸마다 44×44 이상, 높이 56px. 탭바가 있으면 탭바 바로 위에 앉는다. 판 위 포커스 링은 판 위 글씨색(정경 링은 기와 위에서 안 보인다), 찜 켜짐은 채운 별 모양이 말한다(연지·청자는 기와 위 3:1 미달).</p>
+    <p class="note"><strong>상세 하단 행동 바</strong> <code>.place-action-bar</code> (≤640px) — 기와 먹빛 판(<code>.kh-slab</code> 범위라 안쪽 글자가 판 위 색). 행동 줄이 머리띠 밑으로 지나간 뒤에만 나타나고(첫 화면에는 없다), 숨을 때는 <code>hidden</code>. 길찾기 · 찜 · 공유 · 전화(번호가 있을 때만), 칸마다 44×44 이상, 높이 56px. 탭바가 있으면 탭바 바로 위에 앉는다. 판 위 포커스 링은 판 위 글씨색(정경 링은 기와 위에서 안 보인다), 찜 켜짐은 채운 별 모양이 말한다(연지·청자는 기와 위 3:1 미달).</p>
     <div class="ab-demo" role="img" aria-label="하단 행동 바 견본">
       <span><i aria-hidden="true">◇</i>길찾기</span><span><i aria-hidden="true">☆</i>찜</span><span><i aria-hidden="true">↥</i>링크 복사</span><span><i aria-hidden="true">☏</i>전화</span>
     </div>
@@ -553,16 +588,14 @@
         <div class="page-head"><span class="page-path">/</span><span class="seal badge-dark"><span class="dot"></span>K-Heritage</span></div>
         <div class="page-body">
           <div>
-            <p class="page-desc">브랜드 첫 화면. 머리띠는 <strong>먹빛 처마</strong>로 라이트 모드에서도 어둡고, 메뉴는 모노입니다. 히어로는 왼쪽으로 몰고 오른쪽을 어긋난 판 하나로 받아 대칭을 피합니다.</p>
-            <p class="page-desc">도메인 타일은 한지 바탕 위의 <strong>어두운 판</strong>입니다. 부제는 황토색 모노, 타임라인의 연도는 연지색 모노.</p>
-            <p class="page-desc">2026-09-03 개정 — 타일 아홉 장은 서비스 섹션 넷(글 옆에 그 서비스의 실제 데이터가 꽂힌 <strong>카드 디스펜서</strong>, 판이 좌우를 번갈아 선다)과 그 아래 작은 색인 격자가 됐습니다. 히어로 판은 운영 토폴로지 캔버스(시스템 코어), 히어로 아래는 공개 API 응답값 카운터, 타임라인은 재직 막대입니다. 모바일 순서는 소개 → 판 → 뽑힌 것·태그·링크.</p>
+            <p class="page-desc">브랜드 첫 화면. 머리띠는 지면과 같은 <strong>밝은 면</strong>이고, 히어로는 왼쪽에 소개와 통합 검색창, 오른쪽에 서비스 구성도를 밝은 카드로 둡니다.</p>
+            <p class="page-desc">2026-12-06 개정 — 히어로 아래에 전시 서비스 전부가 <strong>아이콘 카드</strong>로 서고, 그 아래 <strong>뽑기 카드 넷</strong>이 서비스마다 다른 장치(관광 주사위 보드 · 게임 캡슐 기계 · 글 카드 · 상품 선물 상자)를 엽니다. 장치는 결과를 먼저 정하고 그 값을 그립니다. 타임라인은 재직 기간을 스크롤에 맞춰 긋는 막대입니다.</p>
           </div>
           <ul class="parts">
-            <li><code>.kh-seal-ink</code> 히어로 eyebrow</li>
             <li><code>.kh-display</code> 낱말 하나만 연지색</li>
-            <li><code>.kh-slab-offset</code> 히어로 우측 판</li>
-            <li><code>.kh-slab</code> 색인 격자 타일</li>
-            <li><code>.dsp-stage</code> 카드 디스펜서 (lib/card-dispenser)</li>
+            <li><code>.home-search</code> 통합 검색창 (알약 모양)</li>
+            <li><code>.svc-card</code> 서비스 아이콘 카드 (놀이 색 아이콘 함)</li>
+            <li><code>.home-draw</code> 뽑기 카드 → <code>DrawSheet</code> · <code>PickSheet</code></li>
             <li><code>.kh-flow-grow</code> 재직 막대</li>
             <li><code>.kh-mono</code> 연도·태그·메뉴</li>
           </ul>
@@ -631,7 +664,9 @@
     <div class="head"><span class="label">규약 / Rules</span><h2>지키면 시스템이 유지되는 것들</h2></div>
     <div class="rules">
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>한글에 대문자 변환·넓은 자간을 걸지 않는다.</strong> 대문자 변환은 효과가 없고 자간만 벌어져 가독성이 떨어진다. 모노 라벨에 한글이 섞이면 한글과 띄어쓰기는 본문 서체로 그려진다(<code>--kh-font-mono</code>).</p></div>
-      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>그림자를 쓰지 않는다.</strong> 깊이는 면의 색 단차와 어긋난 판으로 만든다.</p></div>
+      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>그림자를 쓰지 않는다.</strong> 깊이는 면의 색 단차와 얇은 테두리로 만든다.</p></div>
+      <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>읽는 면은 밝게, 어두운 판은 조작하는 곳에만.</strong> 머리띠·탭바·목록·색인·결과는 한지 바탕과 밝은 카드로 그린다. 판은 카드 디스펜서·코드 조각·게임 카드에만 쓴다.</p></div>
+      <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>뽑기 장치는 결과를 먼저 정하고 그 값을 그린다.</strong> 화면에 선 칸·나온 캡슐과 열리는 항목이 갈리면 안 된다 — <span class="tok">components/draw/__tests__</span> 가 본다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>색을 컴포넌트에 박지 않는다.</strong> 같은 컴포넌트가 두 모드를 모두 타므로 한쪽에서 반드시 어긋난다. <span class="tok">rgba()</span> 도 hex 와 같은 위반이다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>밝은 면에 결을 넣지 않는다.</strong> 1px 반복선은 목재가 아니라 골판지로 읽히고, 값 조정으로 해결되지 않는다.</p></div>
       <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>강조는 문장이 아니라 낱말에 찍는다.</strong> 연지색은 한 화면에 손에 꼽을 만큼만. 흔해지면 인장이 아니라 배경이 된다.</p></div>

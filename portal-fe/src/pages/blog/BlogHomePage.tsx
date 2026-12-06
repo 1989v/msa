@@ -28,7 +28,7 @@ function SpaceCard({
 }) {
   return (
     <li>
-      <Link className="blog-space-card kh-slab kh-slab-offset kh-grain kh-press" to={`/c${space.path}`}>
+      <Link className="blog-space-card kh-card kh-press" to={`/c${space.path}`}>
         <span className="blog-space-card__count kh-mono">{space.postCount}편</span>
         <h3 className="blog-space-card__name">{space.name}</h3>
         {space.description && <p className="blog-space-card__desc">{space.description}</p>}

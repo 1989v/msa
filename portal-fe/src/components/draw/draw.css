@@ -8,6 +8,37 @@
   border-radius: 20px 20px 0 0;
 }
 
+.draw-sheet--cards {
+  --draw-accent: var(--kh-play-6);
+}
+
+/* 카드 뽑기(블로그)의 판 — 시트의 둥근 모서리에 맞추고 어긋난 뒤판은 걷는다.
+ * 두 스타일 파일이 실리는 순서가 화면마다 달라서 선택자를 한 단계 올려 둔다 */
+.draw-sheet.dsp-sheet .dsp-offset::before {
+  display: none;
+}
+
+.draw-sheet.dsp-sheet .dsp-offset {
+  margin: var(--ko-space-3) 0 0;
+}
+
+.draw-sheet.dsp-sheet .dsp-result {
+  padding: var(--ko-space-4) 0 var(--ko-space-2);
+}
+
+.draw-sheet .dsp-stage {
+  border-radius: var(--kh-radius-card);
+}
+
+.draw-sheet .dsp-result-acts .draw-btn {
+  flex: 1;
+}
+
+.draw-btn:disabled {
+  opacity: 0.62;
+  cursor: progress;
+}
+
 .draw-sheet--capsule {
   --draw-accent: var(--kh-play-5);
 }
