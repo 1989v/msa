@@ -1,0 +1,840 @@
+/* 뽑기 시트 — 주사위 보드 · 캡슐 기계 · 선물 상자와 결과 화면.
+ * 색은 k-heritage.css 의 토큰만 쓴다(밝은 카드 · 놀이 색). 움직임은 transform 과 opacity 뿐이다. */
+
+.draw-sheet {
+  --draw-accent: var(--kh-play-1);
+  position: relative;
+  max-height: min(92vh, 780px);
+  border-radius: 20px 20px 0 0;
+}
+
+.draw-sheet--capsule {
+  --draw-accent: var(--kh-play-5);
+}
+
+.draw-sheet--giftbox {
+  --draw-accent: var(--kh-play-2);
+}
+
+@media (min-width: 768px) {
+  .draw-sheet.kh-sheet--dialog {
+    max-width: 480px;
+    max-height: 90vh;
+    border-radius: var(--kh-radius-card);
+  }
+}
+
+.draw-sheet [data-tone='0'] { --draw-tone: var(--kh-play-1); }
+.draw-sheet [data-tone='1'] { --draw-tone: var(--kh-play-2); }
+.draw-sheet [data-tone='2'] { --draw-tone: var(--kh-play-3); }
+.draw-sheet [data-tone='3'] { --draw-tone: var(--kh-play-4); }
+.draw-sheet [data-tone='4'] { --draw-tone: var(--kh-play-5); }
+.draw-sheet [data-tone='5'] { --draw-tone: var(--kh-play-6); }
+
+.draw-close {
+  position: absolute;
+  top: var(--ko-space-2);
+  right: var(--ko-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--kh-radius-pill);
+  background: transparent;
+  color: var(--ko-text-secondary);
+  cursor: pointer;
+}
+
+.draw-close:hover {
+  background: var(--ko-surface-2);
+  color: var(--ko-text-primary);
+}
+
+.draw-close:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: -4px;
+}
+
+.draw-skeleton {
+  aspect-ratio: 1;
+  margin-top: var(--ko-space-3);
+  border-radius: var(--kh-radius-card);
+}
+
+/* ─── 버튼 — 알약 모양. 채움은 먹빛, 보조는 테두리 ──────────────────────── */
+
+.draw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ko-space-2);
+  min-height: 48px;
+  padding: 0 var(--ko-space-5);
+  border: 1px solid var(--ko-border-default);
+  border-radius: var(--kh-radius-pill);
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  font: inherit;
+  font-size: var(--ko-text-base);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--kh-dur-feedback, 120ms) ease-out,
+    background var(--kh-dur-state, 240ms) ease-out;
+}
+
+.draw-btn:hover {
+  background: var(--ko-surface-2);
+}
+
+.draw-btn:active {
+  transform: translateY(1px);
+}
+
+.draw-btn:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.draw-btn--primary {
+  border-color: var(--kh-giwa);
+  background: var(--kh-giwa);
+  color: var(--kh-hanji);
+}
+
+.draw-btn--primary:hover {
+  background: var(--kh-ink);
+}
+
+/* 어두운 정경에서는 먹빛 버튼이 바탕에 묻힌다 — .kh-button 과 같이 청자로 채운다 */
+:root[data-surface='heritage'][data-theme='dark'] .draw-btn--primary {
+  border-color: var(--kh-celadon);
+  background: var(--kh-celadon);
+  color: var(--kh-hanji);
+}
+
+.draw-btn[aria-disabled='true'] {
+  opacity: 0.62;
+  cursor: progress;
+}
+
+.draw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ko-space-1);
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-pill);
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ─── 장치 화면 ──────────────────────────────────────────────────────────── */
+
+.draw-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ko-space-4);
+  margin-top: var(--ko-space-3);
+  padding: var(--ko-space-5) var(--ko-space-4) var(--ko-space-4);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: color-mix(in srgb, var(--draw-accent) 9%, var(--kh-card));
+}
+
+.draw-stage[hidden] {
+  display: none;
+}
+
+.draw-headline {
+  margin: 0;
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.draw-cta {
+  width: 100%;
+  max-width: 320px;
+}
+
+.draw-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ko-space-3);
+  margin-top: var(--ko-space-4);
+  color: var(--ko-text-muted);
+  font-size: var(--ko-text-xs);
+}
+
+/* ─── 주사위 보드 ────────────────────────────────────────────────────────── */
+
+.draw-board {
+  --draw-pad: 6px;
+  --draw-gap: 4px;
+  --draw-cell: calc((100% - 2 * var(--draw-pad) - 4 * var(--draw-gap)) / 5);
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: color-mix(in srgb, var(--draw-accent) 20%, var(--kh-card));
+}
+
+.draw-board-ring {
+  position: absolute;
+  inset: var(--draw-pad);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: var(--draw-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draw-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16% 2px 2px;
+  border: 1px solid var(--kh-card-border);
+  border-radius: 8px;
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  text-align: center;
+}
+
+.draw-cell-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 13%;
+  background: var(--draw-tone, var(--kh-play-6));
+}
+
+.draw-cell-icon {
+  display: flex;
+  color: var(--ko-text-secondary);
+}
+
+.draw-cell-icon svg {
+  width: clamp(12px, 4.6cqw, 18px);
+  height: clamp(12px, 4.6cqw, 18px);
+}
+
+.draw-cell-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(10.5px, 3.7cqw, 13px);
+  font-weight: 600;
+  line-height: 1.15;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.draw-cell--start {
+  padding-top: 2px;
+  border-color: var(--ko-text-primary);
+  background: var(--ko-text-primary);
+  color: var(--ko-surface-0);
+}
+
+.draw-cell--start .draw-cell-name {
+  font-size: clamp(12px, 4.4cqw, 16px);
+  font-weight: 800;
+}
+
+.draw-cell.is-landed {
+  outline: 2px solid var(--kh-yeonji);
+  outline-offset: -2px;
+  animation: draw-land 520ms var(--kh-ease-enter, ease-out);
+}
+
+@keyframes draw-land {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.draw-board-center {
+  position: absolute;
+  inset: calc(var(--draw-pad) + var(--draw-cell) + var(--draw-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ko-space-3);
+  padding: var(--ko-space-2);
+  text-align: center;
+}
+
+.draw-die {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: space-between;
+  gap: 6%;
+  box-sizing: border-box;
+  width: clamp(46px, 18cqw, 66px);
+  aspect-ratio: 1;
+  padding: 14%;
+  border: 1.5px solid var(--ko-text-primary);
+  border-radius: 22%;
+  background: var(--kh-card);
+  cursor: pointer;
+}
+
+/* 눈의 크기를 직접 준다 — 줄 높이를 1fr 에 맡기면 높이가 정해지지 않은 격자에서 0 으로 접힌다 */
+.draw-die i {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.draw-die i.is-pip {
+  background: var(--ko-text-primary);
+}
+
+.draw-die.is-rolling {
+  animation: draw-tumble 360ms linear infinite;
+}
+
+@keyframes draw-tumble {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.14);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.draw-board-message {
+  min-height: 2.5em;
+  margin: 0;
+  color: var(--ko-text-primary);
+  font-size: clamp(12px, 4.1cqw, 15px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.draw-token {
+  position: absolute;
+  top: var(--draw-pad);
+  left: var(--draw-pad);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: var(--draw-cell);
+  height: var(--draw-cell);
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.draw-token-pawn {
+  width: 52%;
+  height: 52%;
+  margin: -6% -4% 0 0;
+  fill: var(--kh-yeonji);
+  stroke: var(--kh-card);
+  stroke-width: 1.5;
+  animation: draw-hop 200ms ease-out;
+}
+
+@keyframes draw-hop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-30%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* ─── 캡슐 기계 ──────────────────────────────────────────────────────────── */
+
+.draw-gacha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 230px);
+}
+
+.draw-gacha-dome {
+  position: relative;
+  z-index: 1;
+  width: 80%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--draw-accent) 55%, var(--kh-card));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--draw-accent) 7%, var(--kh-card));
+}
+
+.draw-capsule {
+  position: absolute;
+  width: 23%;
+  aspect-ratio: 1;
+  margin: -11.5% 0 0 -11.5%;
+  border: 1px solid color-mix(in srgb, var(--kh-giwa) 28%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(var(--draw-tone, var(--kh-play-6)) 0 50%, var(--kh-card) 50% 100%);
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out;
+}
+
+.draw-gacha[data-phase='turning'] .draw-capsule {
+  animation: draw-jiggle 280ms ease-in-out infinite alternate;
+}
+
+@keyframes draw-jiggle {
+  from {
+    transform: translate(-7%, 5%);
+  }
+  to {
+    transform: translate(7%, -10%);
+  }
+}
+
+.draw-capsule.is-picked {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.draw-gacha-base {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: -9%;
+  padding: 15% 9% 7%;
+  border-radius: 18px 18px 14px 14px;
+  background: var(--draw-accent);
+}
+
+.draw-gacha-knob {
+  position: relative;
+  width: 24%;
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--kh-giwa) 30%, transparent);
+  border-radius: 50%;
+  background: var(--kh-card);
+  cursor: pointer;
+}
+
+.draw-gacha-knob::after {
+  content: '';
+  position: absolute;
+  inset: 41% 12%;
+  border-radius: 4px;
+  background: var(--draw-accent);
+}
+
+.draw-gacha[data-phase='turning'] .draw-gacha-knob {
+  animation: draw-knob 900ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+@keyframes draw-knob {
+  to {
+    transform: rotate(540deg);
+  }
+}
+
+.draw-gacha-chute {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 42%;
+  aspect-ratio: 1.5;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-ink) 55%, var(--draw-accent));
+}
+
+.draw-capsule-out {
+  position: relative;
+  width: 56%;
+  aspect-ratio: 1;
+  margin-bottom: 7%;
+  animation: draw-drop 460ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes draw-drop {
+  from {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.draw-capsule-top,
+.draw-capsule-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  border: 1px solid color-mix(in srgb, var(--kh-giwa) 28%, transparent);
+  transition: transform 380ms var(--kh-ease-enter, ease-out);
+}
+
+.draw-capsule-top {
+  top: 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--draw-tone, var(--kh-play-6));
+}
+
+.draw-capsule-bottom {
+  bottom: 0;
+  border-radius: 0 0 999px 999px;
+  background: var(--kh-card);
+}
+
+.draw-capsule-out.is-open .draw-capsule-top {
+  transform: translateY(-52%) rotate(-16deg);
+}
+
+.draw-capsule-out.is-open .draw-capsule-bottom {
+  transform: translateY(16%);
+}
+
+.draw-capsule-spark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--kh-play-3);
+  opacity: 0;
+  transition: opacity 200ms ease-out 120ms;
+}
+
+.draw-capsule-out.is-open .draw-capsule-spark {
+  opacity: 1;
+}
+
+/* ─── 선물 상자 ──────────────────────────────────────────────────────────── */
+
+.draw-gift {
+  position: relative;
+  width: min(58%, 176px);
+  aspect-ratio: 1 / 1.08;
+  margin: var(--ko-space-10) 0 var(--ko-space-2);
+  cursor: pointer;
+}
+
+.draw-gift[data-phase='idle'] {
+  animation: draw-bob 2.4s ease-in-out infinite;
+}
+
+.draw-gift[data-phase='shaking'] {
+  animation: draw-shake 640ms ease-in-out;
+}
+
+@keyframes draw-bob {
+  50% {
+    transform: translateY(-3%);
+  }
+}
+
+@keyframes draw-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  45%,
+  75% {
+    transform: rotate(-5deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: rotate(5deg);
+  }
+}
+
+.draw-gift-glow {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--kh-play-3) 50%, transparent), transparent 62%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  transition:
+    opacity 400ms ease-out,
+    transform 520ms var(--kh-ease-enter, ease-out);
+  pointer-events: none;
+}
+
+.draw-gift[data-phase='opening'] .draw-gift-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.draw-gift-card {
+  position: absolute;
+  z-index: 3;
+  top: 26%;
+  left: 6%;
+  right: 6%;
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid var(--kh-card-border);
+  border-radius: 10px;
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  animation: draw-rise 560ms var(--kh-ease-enter, ease-out) both;
+}
+
+@keyframes draw-rise {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(-105%);
+    opacity: 1;
+  }
+}
+
+.draw-gift-body {
+  position: absolute;
+  z-index: 4;
+  right: 8%;
+  bottom: 0;
+  left: 8%;
+  height: 60%;
+  border-radius: 6px 6px 12px 12px;
+  background:
+    linear-gradient(90deg, transparent 0 40%, var(--kh-play-3) 40% 60%, transparent 60%),
+    var(--draw-accent);
+}
+
+.draw-gift-lid {
+  position: absolute;
+  z-index: 2;
+  top: 20%;
+  right: 0;
+  left: 0;
+  height: 22%;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, transparent 0 41%, var(--kh-play-3) 41% 59%, transparent 59%),
+    color-mix(in srgb, var(--draw-accent) 82%, var(--kh-ink));
+  transform-origin: 8% 100%;
+  transition: transform 520ms var(--kh-ease-enter, ease-out);
+}
+
+.draw-gift[data-phase='opening'] .draw-gift-lid {
+  transform: translate(-30%, -58%) rotate(-28deg);
+}
+
+.draw-gift-bow {
+  position: absolute;
+  bottom: 96%;
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 2.3;
+  transform: translateX(-50%);
+}
+
+.draw-gift-bow::before,
+.draw-gift-bow::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 52%;
+  height: 100%;
+  background: var(--kh-play-3);
+}
+
+.draw-gift-bow::before {
+  left: 0;
+  border-radius: 60% 40% 8% 60%;
+  transform: rotate(-10deg);
+}
+
+.draw-gift-bow::after {
+  right: 0;
+  border-radius: 40% 60% 60% 8%;
+  transform: rotate(10deg);
+}
+
+/* ─── 결과 화면 ──────────────────────────────────────────────────────────── */
+
+.draw-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ko-space-3);
+  margin-top: var(--ko-space-3);
+  animation: draw-in var(--kh-dur-enter, 560ms) var(--kh-ease-enter, ease-out);
+}
+
+@keyframes draw-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.draw-result-photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: var(--ko-surface-2);
+}
+
+.draw-result-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.draw-result-photo--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 6;
+  background: color-mix(in srgb, var(--draw-accent) 10%, var(--kh-card));
+  color: var(--ko-text-secondary);
+}
+
+.draw-result-emblem {
+  display: flex;
+}
+
+.draw-result-badge {
+  position: absolute;
+  bottom: -11px;
+  left: var(--ko-space-3);
+}
+
+.draw-result-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ko-space-1);
+  padding-top: var(--ko-space-2);
+}
+
+.draw-result-note {
+  color: var(--kh-ocher-text);
+  font-size: var(--ko-text-xs);
+}
+
+.draw-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ko-space-3);
+}
+
+.draw-result-title {
+  margin: 0;
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.draw-result-meta,
+.draw-result-summary {
+  margin: 0;
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  line-height: 1.6;
+}
+
+.draw-result-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.draw-result-acts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ko-space-2);
+  margin-top: var(--ko-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-die.is-rolling,
+  .draw-cell.is-landed,
+  .draw-token-pawn,
+  .draw-gacha[data-phase='turning'] .draw-capsule,
+  .draw-gacha[data-phase='turning'] .draw-gacha-knob,
+  .draw-capsule-out,
+  .draw-gift[data-phase],
+  .draw-gift-card,
+  .draw-result {
+    animation: none;
+  }
+
+  .draw-token,
+  .draw-capsule,
+  .draw-capsule-top,
+  .draw-capsule-bottom,
+  .draw-gift-lid,
+  .draw-gift-glow,
+  .draw-btn {
+    transition: none;
+  }
+}

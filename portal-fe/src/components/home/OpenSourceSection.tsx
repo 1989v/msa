@@ -18,7 +18,7 @@ export default function OpenSourceSection({ items }: OpenSourceSectionProps) {
     <section id="opensource" className="home-section" ref={reveal}>
       <div className="home-inner">
         <div className="kh-section-head kh-rule-draw">
-          <span className="kh-mono kh-index">03_</span>
+          <span className="kh-mono kh-index">04_</span>
           <h2 className="home-section-title">오픈소스</h2>
         </div>
         <p className="kh-seep home-section-desc">

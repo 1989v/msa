@@ -11,6 +11,9 @@
 }
 
 .shop-container {
+  /* 페이지 셸이 세로 flex 라, 폭을 주지 않으면 auto 마진이 늘이기를 무효로 해 폭이 내용에 맞춰진다 —
+     검색 줄의 버튼이 줄을 바꾸지 않는 만큼 좁은 화면에서 본문 전체가 화면 밖으로 밀렸다 */
+  width: 100%;
   max-width: 1280px; /* DESIGN.md layout.max_width.content */
   margin: 0 auto;
   padding: var(--ko-space-5) var(--ko-space-4) var(--ko-space-12);
@@ -42,6 +45,8 @@
 
 .shop-search-input {
   flex: 1;
+  /* 입력란의 기본 최소 폭(글자 20자)이 남으면 좁은 화면에서 줄 전체가 화면 밖으로 밀린다 */
+  min-width: 0;
   min-height: 44px;
   padding: 0 var(--ko-space-4);
   background: var(--ko-surface-1);

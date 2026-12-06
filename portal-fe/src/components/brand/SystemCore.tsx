@@ -251,6 +251,13 @@ export default function SystemCore() {
 
     readColors();
     size();
+    // 표면·정경 속성은 화면(부모)의 효과가 걸어서 이 효과보다 늦게 붙을 수 있다 — 붙으면 색을 다시 읽는다.
+    // 안 읽으면 토큰이 서기 전의 기본값(어두운 판)으로 그려진 채 남는다
+    const surface = new MutationObserver(() => {
+      readColors();
+      if (!running) draw();
+    });
+    surface.observe(document.documentElement, { attributes: true, attributeFilter: ['data-surface', 'data-theme'] });
     if (reduced) {
       // 정지 화면 한 장 — 경로 위에 요청 몇 개를 고정해 둔다
       const fixed: Array<[string, string, number]> = [['fe', 'gw', 0.5], ['gw', 'game', 0.4], ['gw', 'commerce', 0.7], ['kafka', 'ch', 0.35]];
@@ -260,7 +267,7 @@ export default function SystemCore() {
         packets.push({ route: [a, b], i: 0, t, x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, v: 0, trail: [] });
       }
       draw();
-      return;
+      return () => surface.disconnect();
     }
 
     const onMove = (e: PointerEvent) => {
@@ -330,6 +337,7 @@ export default function SystemCore() {
       document.removeEventListener('visibilitychange', onVisibility);
       io.disconnect();
       ro.disconnect();
+      surface.disconnect();
     };
     // theme 이 바뀌면 통째로 다시 만든다 — 색을 다시 읽고 정지 화면도 새 정경으로 그린다
   }, [theme]);

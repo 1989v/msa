@@ -1,0 +1,116 @@
+/**
+ * 뽑기 장치들의 셈 — 화면 없이 돈다.
+ *
+ * 장치는 여기서 정한 결과를 그대로 그린다. 그리는 쪽이 결과를 따로 고르지 않으므로
+ * 화면에 선 칸·떨어진 캡슐과 실제로 열리는 항목이 갈릴 수 없다.
+ */
+
+/** 0 이상 1 미만의 난수. 테스트가 정해진 값을 넣는다 */
+export type Random = () => number;
+
+export function shuffle<T>(items: readonly T[], random: Random = Math.random): T[] {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** 묶음 이름을 색 번호로 — 같은 지역·장르는 늘 같은 색을 받는다 */
+export const TONE_COUNT = 6;
+
+export function toneOf(group: string): number {
+  let hash = 0;
+  for (let i = 0; i < group.length; i += 1) hash = (hash * 31 + group.charCodeAt(i)) >>> 0;
+  return hash % TONE_COUNT;
+}
+
+/* ─── 기계 — 캡슐·선물 상자 ───────────────────────────────────────────────
+ * 칸마다 항목이 하나씩 들어 있고, 뽑으면 그 칸이 비고 남은 것에서 채운다.
+ * 전부 한 번씩 나온 뒤에야 다시 섞어 채운다. */
+
+export interface Machine<T> {
+  all: readonly T[];
+  slots: (T | null)[];
+  rest: T[];
+}
+
+export function loadMachine<T>(all: readonly T[], size: number, random: Random = Math.random, avoidFirst?: T): Machine<T> {
+  const order = shuffle(all, random);
+  // 다시 채운 직후 방금 나온 것이 또 맨 앞에 서지 않게 한 칸 민다
+  if (order.length > 1 && avoidFirst !== undefined && order[0] === avoidFirst) {
+    [order[0], order[1]] = [order[1], order[0]];
+  }
+  const slots: (T | null)[] = Array.from({ length: size }, (_, i) => (i < order.length ? order[i] : null));
+  return { all, slots, rest: order.slice(size) };
+}
+
+export interface MachineDraw<T> {
+  slot: number;
+  item: T;
+  /** 뽑힌 칸을 채운 다음 상태 */
+  next: Machine<T>;
+}
+
+export function drawFromMachine<T>(machine: Machine<T>, random: Random = Math.random): MachineDraw<T> | null {
+  const filled = machine.slots.flatMap((item, slot) => (item === null ? [] : [slot]));
+  if (filled.length === 0) return null;
+  const slot = filled[Math.floor(random() * filled.length)];
+  const item = machine.slots[slot] as T;
+  const slots = machine.slots.slice();
+  const rest = machine.rest.slice();
+  slots[slot] = rest.length > 0 ? (rest.shift() as T) : null;
+  const next = slots.every((value) => value === null)
+    ? loadMachine(machine.all, machine.slots.length, random, item)
+    : { all: machine.all, slots, rest };
+  return { slot, item, next };
+}
+
+/* ─── 보드 — 주사위 여행 ──────────────────────────────────────────────────
+ * 가로세로 다섯 칸짜리 테두리 16칸. 0번이 출발 칸이고 나머지 15칸에 여행지가 놓인다.
+ * 출발 칸을 지날 때마다 판이 다음 묶음으로 바뀐다. */
+
+export const BOARD_SIDE = 5;
+export const BOARD_CELLS = 16;
+export const BOARD_PLACES = BOARD_CELLS - 1;
+
+export interface BoardState {
+  /** 0(출발) … 15 */
+  position: number;
+  /** 출발 칸을 지난 횟수 — 칸에 놓이는 묶음을 정한다 */
+  lap: number;
+}
+
+export const BOARD_START: BoardState = { position: 0, lap: 0 };
+
+export function rollDie(random: Random = Math.random): number {
+  return 1 + Math.floor(random() * 6);
+}
+
+/** 한 칸씩 지나는 자리를 순서대로 준다 — 마지막이 도착 칸 */
+export function advance(state: BoardState, roll: number): BoardState[] {
+  const steps: BoardState[] = [];
+  let { position, lap } = state;
+  for (let i = 0; i < roll; i += 1) {
+    position = (position + 1) % BOARD_CELLS;
+    if (position === 0) lap += 1;
+    steps.push({ position, lap });
+  }
+  return steps;
+}
+
+/** 그 바퀴의 그 칸에 놓인 항목 번호. 출발 칸과 빈 목록은 null */
+export function cellItemIndex(lap: number, position: number, poolSize: number): number | null {
+  if (position === 0 || poolSize === 0) return null;
+  return (lap * BOARD_PLACES + position - 1) % poolSize;
+}
+
+/** 칸의 자리 — 왼쪽 아래가 출발, 아랫줄을 오른쪽으로 간 뒤 반시계 방향으로 돈다 */
+export function cellCoord(position: number): { row: number; col: number } {
+  const last = BOARD_SIDE - 1;
+  if (position <= last) return { row: last, col: position };
+  if (position <= last * 2) return { row: last - (position - last), col: last };
+  if (position <= last * 3) return { row: 0, col: last - (position - last * 2) };
+  return { row: position - last * 3, col: 0 };
+}

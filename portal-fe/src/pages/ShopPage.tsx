@@ -19,9 +19,9 @@ import { getUserId } from '../auth/auth';
 import { formatWon } from './shopFormat';
 import './Shop.css';
 import { useHeritageSurface } from '../hooks/useHeritageSurface';
-import PickSheet from '../components/dispenser/PickSheet';
+import DrawSheet from '../components/draw/DrawSheet';
+import FavoriteButton from '../components/favorite/FavoriteButton';
 const formatPrice = (n: string | number) => `₩${Math.round(Number(n)).toLocaleString('ko-KR')}`;
-import { escapeHtml } from 'card-dispenser';
 
 const PAGE_SIZE = 20;
 
@@ -260,18 +260,22 @@ export default function ShopPage() {
           </button>
         </form>
         {pickOpen && (
-          <PickSheet<DisplayProduct>
+          <DrawSheet<DisplayProduct>
+            device="giftbox"
             label="상품 뽑기"
+            headline="상자를 열어 상품 하나를 확인해 보세요"
             items={pick ? pick.items : null}
             error={pickError}
-            render={(p, i) =>
-              `<div class="cd-body cd-body--text"><span class="cd-seal">${p.status === 'ACTIVE' ? '판매 중' : '품절'}</span>` +
-              `<b class="cd-title cd-title--wrap">${escapeHtml(p.name)}</b><span class="cd-meta">${escapeHtml(formatPrice(p.price))}</span>` +
-              `<span class="cd-num">${String(i + 1).padStart(2, '0')}</span></div>`
-            }
-            describe={(p) => ({ title: p.name, meta: formatPrice(p.price) })}
+            describe={(p) => ({
+              title: p.name,
+              meta: formatPrice(p.price),
+              image: null,
+              badge: p.status === 'ACTIVE' ? '판매 중' : '품절',
+            })}
             caption={[keyword.trim() === '' ? '전체 상품' : `"${keyword}" 검색 결과`, `${data?.totalElements ?? 0}개`]}
             goLabel="상품 보기"
+            againLabel="다른 상품 뽑기"
+            aside={(p) => <FavoriteButton type="PRODUCT" targetKey={p.productId} />}
             onGo={(p) => {
               setPickOpen(false);
               // 검색 모드에서 뽑힌 것도 클릭이다 — 그 페이지의 searchId 로 남긴다
@@ -290,8 +294,6 @@ export default function ShopPage() {
               navigate(`/shop/products/${p.productId}`, { viewTransition: true });
             }}
             onClose={() => setPickOpen(false)}
-            skin="paper"
-            minCards={24}
           />
         )}
 

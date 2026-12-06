@@ -35,8 +35,8 @@ import {
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
-import PickSheet from '../../components/dispenser/PickSheet';
-import { escapeHtml } from 'card-dispenser';
+import DrawSheet from '../../components/draw/DrawSheet';
+import { attractionCard, attractionGroup, attractionIcon } from '../../components/draw/drawCards';
 import Footer from '../../components/Footer';
 import ThemeToggle from '../../components/ThemeToggle';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
@@ -1639,24 +1639,27 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           </button>
         </form>
         {pickOpen && (
-          <PickSheet<Attraction>
+          <DrawSheet<Attraction>
+            device="board"
+            lang={lang}
             label={lang === 'ko' ? '조건에 맞는 관광지 뽑기' : 'Pick one from these'}
+            headline={lang === 'ko' ? '주사위를 굴려 여행지를 정해 보세요' : 'Roll the dice to pick a place'}
             items={pickItems}
             error={pickError}
-            render={(a, i) =>
-              `${(a.thumbnailUrl ?? a.imageUrl) ? `<div class="cd-photo" data-src="${escapeHtml(secureImageUrl(a.thumbnailUrl ?? a.imageUrl ?? ''))}"></div>` : '<div class="cd-photo"></div>'}` +
-              `<div class="cd-body"><span class="cd-seal">${escapeHtml(a.category ? (L.categories[a.category] ?? a.category) : '')}</span>` +
-              `<b class="cd-title">${escapeHtml(a.title)}</b><span class="cd-meta">${escapeHtml(a.address?.split(' ')[1] ?? '')} · ${String(i + 1).padStart(2, '0')}</span></div>`
-            }
-            describe={(a) => ({
-              title: a.title,
-              meta: [a.address?.split(' ')[1], a.category ? (L.categories[a.category] ?? a.category) : null].filter(Boolean).join(' · '),
-            })}
+            describe={(a) => attractionCard(a, a.category ? (L.categories[a.category] ?? a.category) : null)}
+            group={attractionGroup}
+            cellIcon={attractionIcon}
             caption={[
               lang === 'ko' ? '지금 조건' : 'Current filters',
-              `${(data?.totalElements ?? 0).toLocaleString()} → ${pickItems?.length ?? 0}`,
+              lang === 'ko'
+                ? `${(data?.totalElements ?? 0).toLocaleString()}곳 중 ${pickItems?.length ?? 0}곳`
+                : `${pickItems?.length ?? 0} of ${(data?.totalElements ?? 0).toLocaleString()}`,
             ]}
             goLabel={lang === 'ko' ? '이곳 보기' : 'Open'}
+            againLabel={lang === 'ko' ? '다른 곳 뽑기' : 'Pick another'}
+            aside={(a) => (
+              <FavoriteButton type="ATTRACTION" targetKey={a.id} lang={lang} tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }} />
+            )}
             onGo={(a) => {
               setPickOpen(false);
               navigate(attractionPath(lang, a.id));

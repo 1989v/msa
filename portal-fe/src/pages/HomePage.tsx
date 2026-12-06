@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import GNB from '../components/GNB';
 import Footer from '../components/Footer';
 import AboutSection from '../components/AboutSection';
-import ServiceShowcase from '../components/home/ServiceShowcase';
+import ServiceCards from '../components/home/ServiceCards';
+import DrawEntries from '../components/home/DrawEntries';
 import PulseStrip from '../components/home/PulseStrip';
 import SystemCore from '../components/brand/SystemCore';
 import PortfolioTimeline from '../components/home/PortfolioTimeline';
@@ -16,6 +19,7 @@ import {
   type PortfolioTimeline as Timeline,
 } from '../api/displayApi';
 import { portalTitle, portalUrl, websiteJsonLd } from '../seo/copy.mjs';
+import { unifiedSearchHref } from '../shell/serviceHref';
 import { useSeo } from '../seo/useSeo';
 import { useHeritageSurface } from '../hooks/useHeritageSurface';
 import { useReveal } from '../hooks/useReveal';
@@ -29,11 +33,27 @@ const ABOUT_ITEM = { label: 'About', anchor: 'about' };
 /**
  * 1989v.com 메인 — 브랜드 + 서비스 런처 (ADR-0066).
  *
- * 시각화·개념 사전은 여기 없다. IT 타일이 받는 `/tech` 로 옮겼다.
+ * 위에서부터 소개와 검색, 서비스 전체, 뽑기 순서다. 읽는 면은 밝은 카드로 그리고
+ * 어두운 판은 뽑기 장치 안에만 남긴다. 시각화·개념 사전은 여기 없다 — `/tech` 에 있다.
  */
 export default function HomePage() {
   useHeritageSurface();
   const reveal = useReveal();
+  const revealServices = useReveal();
+  const navigate = useNavigate();
+  const searchInput = useRef<HTMLInputElement>(null);
+  // 통합 검색 화면으로 보낸다 — 빈 값이면 보내지 않고 입력란을 가리킨다
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const q = searchInput.current?.value.trim() ?? '';
+    if (q === '') {
+      searchInput.current?.focus();
+      return;
+    }
+    const href = unifiedSearchHref(q);
+    if (/^https?:/.test(href)) window.location.assign(href);
+    else void navigate(href);
+  };
   useSeo({
     title: portalTitle(''),
     description:
@@ -87,6 +107,7 @@ export default function HomePage() {
   const coarse = useCoarsePointer();
   const gnbItems = [
     ...(services && services.length > 0 ? [{ label: '서비스', anchor: 'services' }] : []),
+    { label: '뽑기', anchor: 'draw' },
     ...(hasTimeline ? [{ label: '경력과 프로젝트', anchor: 'portfolio' }] : []),
     ...(hasOpenSource ? [{ label: '오픈소스', anchor: 'opensource' }] : []),
     ABOUT_ITEM,
@@ -104,10 +125,6 @@ export default function HomePage() {
         {coarse && <InkWash />}
         <div className="home-inner home-hero-grid">
           <div className="home-hero-copy kh-stagger">
-            <span className="kh-seal kh-seal-ink kh-stamp home-hero-eyebrow">
-              <span className="kh-seal-dot" aria-hidden="true" />
-              Systems Architect
-            </span>
             <h1 className="kh-display kh-seep home-hero-statement">
               서비스를 처음부터
               <br />
@@ -116,11 +133,22 @@ export default function HomePage() {
             <p className="kh-seep home-hero-lead">
               관광지 검색부터 웹게임, 블로그, 쇼핑까지 한 개발자가 직접 기획하고 운영합니다.
             </p>
+            <form className="kh-seep home-search" role="search" onSubmit={submitSearch}>
+              <Search className="home-search-icon" size={20} aria-hidden="true" />
+              <input
+                ref={searchInput}
+                type="search"
+                name="q"
+                placeholder="관광지, 게임, 글, 상품 검색"
+                aria-label="전체 서비스에서 검색"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              <button type="submit" aria-label="검색">
+                <Search size={18} aria-hidden="true" />
+              </button>
+            </form>
             <div className="kh-seep home-hero-actions">
-              <a className="kh-button" href="#services">
-                서비스 둘러보기
-                <span aria-hidden="true">→</span>
-              </a>
               <a className="home-hero-link" href={hasTimeline ? '#portfolio' : '#about'}>{hasTimeline ? '경력과 프로젝트 보기' : '운영자 소개'}</a>
               {timeline && (
                 <span className="kh-mono home-hero-meta">
@@ -130,31 +158,40 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 어긋난 판 위의 시스템 코어 — 비어 있던 판이 운영 토폴로지가 된다. 장식이 아니라 내용이라 모바일에도 둔다 */}
-          <div className="home-hero-slab kh-slab-offset kh-settle">
+          {/* 서비스 구성도 — 장식이 아니라 내용이라 모바일에도 둔다. 히어로에서는 밝은 카드 위에 그린다 */}
+          <div className="home-hero-visual kh-seep">
             <SystemCore />
           </div>
         </div>
       </header>
+
+      <section id="services" className="home-section" ref={revealServices}>
+        <div className="home-inner">
+          <div className="kh-section-head kh-rule-draw">
+            <span className="kh-mono kh-index">01_</span>
+            <h2 className="home-section-title">서비스 한눈에 보기</h2>
+          </div>
+          {services && <ServiceCards services={services} />}
+          {!services && (
+            <>
+              <p className="kh-status home-status">
+                {failed
+                  ? '서비스 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+                  : '불러오는 중…'}
+              </p>
+              {failed && <button className="kh-button" onClick={() => { setFailed(false); setRetry((value) => value + 1); }}>다시 불러오기</button>}
+            </>
+          )}
+        </div>
+      </section>
+
+      <DrawEntries />
 
       <PulseStrip
         openServices={services ? services.filter((s) => s.status === 'OPEN').length : null}
         openSourceCount={openSource ? openSource.length : null}
         yearsInField={timeline ? timeline.career.yearsInField : null}
       />
-
-      <ServiceShowcase services={services} />
-
-      {!services && (
-        <div className="home-inner">
-          <p className="kh-status home-status">
-            {failed
-              ? '서비스 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
-              : '불러오는 중…'}
-          </p>
-          {failed && <button className="kh-button" onClick={() => { setFailed(false); setRetry((value) => value + 1); }}>다시 불러오기</button>}
-        </div>
-      )}
 
       {timeline && <PortfolioTimeline timeline={timeline} />}
 

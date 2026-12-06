@@ -1,0 +1,179 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import DrawSheet, { type DrawDevice } from '../DrawSheet';
+import { toneOf } from '../drawLogic';
+
+interface Place {
+  id: number;
+  title: string;
+  region: string;
+}
+
+const places: Place[] = Array.from({ length: 20 }, (_, i) => ({ id: i, title: `곳${i}`, region: `구${i % 4}` }));
+
+/** 늘 같은 값을 주는 난수 — 주사위는 4, 섞는 순서도 고정된다 */
+const fixed = () => 0.5;
+
+function open(device: DrawDevice, overrides: Partial<Parameters<typeof DrawSheet<Place>>[0]> = {}) {
+  const onGo = vi.fn();
+  render(
+    <DrawSheet<Place>
+      device={device}
+      label="관광지 뽑기"
+      headline="주사위를 굴려 여행지를 정해 보세요"
+      items={places}
+      describe={(p) => ({ title: p.title, meta: p.region, image: null, badge: null })}
+      group={(p) => p.region}
+      caption={['지금 조건', '20곳']}
+      goLabel="이곳 보기"
+      againLabel="다른 곳 뽑기"
+      onGo={onGo}
+      onClose={() => {}}
+      random={fixed}
+      {...overrides}
+    />,
+  );
+  return { onGo };
+}
+
+const flush = (ms = 6000) => act(() => vi.advanceTimersByTime(ms));
+const landedName = () => document.querySelector('.draw-cell[aria-current="true"] .draw-cell-name')?.textContent;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('주사위 보드', () => {
+  it('굴리기 전에는 말이 출발 칸에 있고 결과가 없다', () => {
+    open('board');
+    expect(landedName()).toBe('출발');
+    expect(screen.queryByRole('button', { name: /이곳 보기/ })).toBeNull();
+  });
+
+  it('주사위 눈만큼 간 칸의 이름이 결과가 된다', () => {
+    const { onGo } = open('board');
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    // 구르는 동안에는 결과가 없다
+    expect(screen.queryByRole('button', { name: /이곳 보기/ })).toBeNull();
+    flush();
+
+    const current = document.querySelector<HTMLElement>('.draw-cell[aria-current="true"]')!;
+    // 0.5 는 4 다 — 아랫줄 다섯째 칸
+    expect(current.style.gridRow).toBe('5');
+    expect(current.style.gridColumn).toBe('5');
+    expect(screen.getByText('주사위 4')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+
+    fireEvent.click(screen.getByRole('button', { name: /이곳 보기/ }));
+    expect(onGo).toHaveBeenCalledTimes(1);
+    expect(onGo.mock.calls[0][0].title).toBe(landedName());
+  });
+
+  it('다시 뽑으면 앞선 결과는 곧바로 사라지고, 말은 선 자리에서 이어 간다', () => {
+    open('board');
+    fireEvent.click(screen.getByRole('button', { name: '주사위 굴리기' }));
+    flush();
+    const first = landedName();
+
+    fireEvent.click(screen.getByRole('button', { name: /다른 곳 뽑기/ }));
+    // 다시 구르는 동안 앞선 결과로 갈 수 없다
+    expect(screen.queryByRole('button', { name: /이곳 보기/ })).toBeNull();
+    flush();
+
+    const current = document.querySelector<HTMLElement>('.draw-cell[aria-current="true"]')!;
+    // 4 + 4 = 8 — 오른쪽 위 모서리
+    expect(current.style.gridRow).toBe('1');
+    expect(current.style.gridColumn).toBe('5');
+    expect(landedName()).not.toBe(first);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(landedName());
+  });
+
+  it('출발 칸에 서면 결과 없이 한 번 더 굴리게 한다', () => {
+    open('board');
+    // 4칸씩 네 번이면 16칸 — 출발 칸이다
+    for (let i = 0; i < 3; i += 1) {
+      fireEvent.click(i === 0 ? screen.getByRole('button', { name: '주사위 굴리기' }) : screen.getByRole('button', { name: /다른 곳 뽑기/ }));
+      flush();
+    }
+    fireEvent.click(screen.getByRole('button', { name: /다른 곳 뽑기/ }));
+    flush();
+    expect(landedName()).toBe('출발');
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getByText('출발 칸입니다. 한 번 더 굴려 주세요')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '주사위 굴리기' }).getAttribute('aria-disabled')).toBe('false');
+  });
+});
+
+describe('캡슐 기계', () => {
+  it('통에서 빠진 캡슐이 나와 열리고, 그 항목이 결과가 된다', () => {
+    const { onGo } = open('capsule', { goLabel: '플레이', againLabel: '다른 게임 뽑기' });
+    const before = document.querySelectorAll('.draw-capsule').length;
+    expect(before).toBe(9);
+    fireEvent.click(screen.getByRole('button', { name: '캡슐 뽑기' }));
+    expect(screen.queryByRole('button', { name: /플레이/ })).toBeNull();
+
+    act(() => vi.advanceTimersByTime(950));
+    const out = document.querySelector<HTMLElement>('.draw-capsule-out')!;
+    const picked = document.querySelector<HTMLElement>('.draw-capsule.is-picked')!;
+    // 나온 캡슐은 통에서 빠진 그 캡슐과 같은 색이다
+    expect(out.dataset.tone).toBe(picked.dataset.tone);
+    flush();
+
+    fireEvent.click(screen.getByRole('button', { name: /플레이/ }));
+    const result = onGo.mock.calls[0][0] as Place;
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(result.title);
+    expect(out.dataset.tone).toBe(String(toneOf(result.region)));
+    // 빈 자리는 남은 것으로 채워진다
+    expect(document.querySelectorAll('.draw-capsule').length).toBe(9);
+  });
+});
+
+describe('선물 상자', () => {
+  it('뚜껑이 열릴 때 올라온 이름과 결과가 같다', () => {
+    open('giftbox', { goLabel: '상품 보기', againLabel: '다른 상품 뽑기' });
+    fireEvent.click(screen.getByRole('button', { name: '상자 열기' }));
+    expect(document.querySelector('.draw-gift-card')).toBeNull();
+
+    act(() => vi.advanceTimersByTime(700));
+    const shown = document.querySelector('.draw-gift-card')!.textContent;
+    expect(shown).toMatch(/^곳\d+$/);
+    flush();
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(shown);
+  });
+
+  it('스무 번 열면 스무 개가 한 번씩 나온다', () => {
+    const { onGo } = open('giftbox', { goLabel: '상품 보기', againLabel: '다른 상품 뽑기', random: Math.random });
+    const seen = new Set<number>();
+    for (let i = 0; i < places.length; i += 1) {
+      fireEvent.click(i === 0 ? screen.getByRole('button', { name: '상자 열기' }) : screen.getByRole('button', { name: /다른 상품 뽑기/ }));
+      flush();
+      fireEvent.click(screen.getByRole('button', { name: /상품 보기/ }));
+      seen.add((onGo.mock.calls.at(-1)![0] as Place).id);
+    }
+    expect(seen.size).toBe(places.length);
+  });
+});
+
+describe('상태', () => {
+  it('불러오는 중 · 실패 · 0건을 가른다', () => {
+    const { unmount } = render(
+      <DrawSheet<Place> device="board" label="관광지 뽑기" headline="" items={null} describe={() => ({ title: '', meta: '', image: null, badge: null })} caption={['', '']} goLabel="" againLabel="" onGo={() => {}} onClose={() => {}} />,
+    );
+    expect(screen.getByLabelText('불러오는 중')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '주사위 굴리기' })).toBeNull();
+    unmount();
+
+    open('board', { items: [], error: false });
+    expect(screen.getByText('지금은 뽑을 항목이 없습니다.')).toBeTruthy();
+  });
+
+  it('영문 화면은 영문 문구를 쓴다', () => {
+    open('board', { lang: 'en' });
+    expect(screen.getByRole('button', { name: 'Roll the dice' })).toBeTruthy();
+    expect(landedName()).toBe('START');
+  });
+});

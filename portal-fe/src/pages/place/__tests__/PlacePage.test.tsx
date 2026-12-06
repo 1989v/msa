@@ -957,16 +957,22 @@ describe('PlacePage 사진 주소 https', () => {
     expect(httpTong(document)).toBe(0);
   });
 
-  it('뽑기 시트 카드의 사진 주소도 https', async () => {
+  it('뽑기 결과의 사진 주소도 https', async () => {
     renderPage();
     await screen.findByText('관광지 h1');
     fireEvent.click(screen.getByRole('button', { name: '뽑기' }));
+    fireEvent.click(await screen.findByRole('button', { name: '주사위 굴리기' }));
 
-    const photos = () => Array.from(document.querySelectorAll<HTMLElement>('.cd-photo'));
-    const httpsPhoto = (el: HTMLElement) =>
-      (el.getAttribute('data-src') ?? '').startsWith('https://tong.') || el.style.backgroundImage.includes('https://tong.');
-    await waitFor(() => expect(photos().filter(httpsPhoto).length).toBeGreaterThanOrEqual(1));
-    expect(document.querySelectorAll('[data-src^="http://tong."]')).toHaveLength(0);
-    expect(photos().filter((el) => el.style.backgroundImage.includes('http://tong.'))).toHaveLength(0);
-  });
+    // 말이 도착하면 그 칸의 사진이 결과에 선다
+    const photo = await waitFor(
+      () => {
+        const img = document.querySelector<HTMLImageElement>('.draw-result-photo img');
+        expect(img).not.toBeNull();
+        return img!;
+      },
+      { timeout: 6000 },
+    );
+    expect(photo.getAttribute('src')).toMatch(/^https:\/\/tong\./);
+    expect(document.querySelectorAll('img[src^="http://tong."]')).toHaveLength(0);
+  }, 10000);
 });

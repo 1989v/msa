@@ -86,6 +86,22 @@
   --kh-on-slab-muted: color-mix(in srgb, var(--kh-hanji) 62%, transparent);
   --kh-slab-border: color-mix(in srgb, var(--kh-ocher) 22%, transparent);
 
+  /* ─── 밝은 카드 — 목록·색인·결과처럼 읽는 면. 바탕보다 한 단계 밝고 얇은 테두리가 경계다.
+   * 어두운 판(.kh-slab)은 직접 조작하는 장치에만 남긴다. */
+  --kh-card: #fffdf8;
+  --kh-card-border: color-mix(in srgb, var(--kh-giwa) 12%, transparent);
+  --kh-radius-card: 14px;
+  --kh-radius-pill: 9999px;
+
+  /* ─── 놀이 색 — 뽑기 장치의 칸 띠·캡슐·상자. 오방색을 한 단계 낮춘 값이라 한지와 송연
+   * 양쪽에서 선다. 채움 전용이고 글씨색으로 쓰지 않는다. */
+  --kh-play-1: #3d6a8f; /* 쪽 */
+  --kh-play-2: #c0503f; /* 주홍 */
+  --kh-play-3: #d6a13a; /* 치자 */
+  --kh-play-4: #4a7d5c; /* 솔 */
+  --kh-play-5: #7b5a86; /* 자주 */
+  --kh-play-6: #b38b6d; /* 황토 */
+
   /* ─── 형태 ───────────────────────────────────────────────────────────── */
   --kh-radius: 4px;
   /* 비대칭 모서리 — 좌상/우하는 각지고 우상/좌하는 둥글다.
@@ -148,6 +164,9 @@
   --ko-accent-text: #6f9fc4;
   /* 어두운 바탕에서는 황토 원색이 글씨로도 6.04:1 — 변형 불요 */
   --kh-ocher-text: var(--kh-ocher);
+
+  --kh-card: var(--ko-surface-1);
+  --kh-card-border: color-mix(in srgb, var(--kh-ocher) 22%, transparent);
 
   /* 판은 바탕보다 한 단계 올라온 기와색이다 */
   --kh-slab: #1d1d1f;

@@ -43,6 +43,12 @@
   margin: 0 0 var(--ko-space-10);
 }
 
+/* 제목 줄 바로 아래의 설명 — 괘선에 붙지 않게 띄운다 */
+.kh-section-head + .home-section-desc {
+  margin-top: var(--ko-space-5);
+  margin-bottom: var(--ko-space-8);
+}
+
 .home-more-link {
   display: inline-block;
   margin-top: var(--ko-space-8);
@@ -85,10 +91,6 @@
   }
 }
 
-.home-hero-eyebrow {
-  margin-bottom: var(--ko-space-6);
-}
-
 .home-hero-statement {
   margin: 0 0 var(--ko-space-6);
 }
@@ -98,7 +100,70 @@
   color: var(--ko-text-secondary);
   line-height: var(--ko-leading-relaxed);
   max-width: 44ch;
-  margin: 0 0 var(--ko-space-8);
+  margin: 0 0 var(--ko-space-6);
+}
+
+/* 통합 검색창 — 알약 모양 한 줄. 입력란은 테두리 없이 줄 전체가 하나의 칸으로 읽힌다 */
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: var(--ko-space-2);
+  max-width: 520px;
+  min-height: 56px;
+  margin: 0 0 var(--ko-space-5);
+  padding: 0 6px 0 var(--ko-space-4);
+  border: 1px solid var(--ko-border-default);
+  border-radius: var(--kh-radius-pill);
+  background: var(--kh-card);
+}
+
+.home-search:focus-within {
+  border-color: var(--ko-text-primary);
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.home-search-icon {
+  flex-shrink: 0;
+  color: var(--ko-text-muted);
+}
+
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ko-text-primary);
+  font: inherit;
+  font-size: var(--ko-text-base);
+}
+
+.home-search input::placeholder {
+  color: var(--ko-text-muted);
+}
+
+.home-search button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kh-giwa);
+  color: var(--kh-hanji);
+  cursor: pointer;
+}
+
+.home-search button:active {
+  transform: translateY(1px);
+}
+
+:root[data-surface='heritage'][data-theme='dark'] .home-search button {
+  background: var(--kh-celadon);
 }
 
 .home-hero-actions {
@@ -124,142 +189,137 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 판은 이제 장식이 아니라 시스템 코어(내용)라 모바일에도 그린다 — 단일 칼럼에서는 카피 아래 16:9 로 */
-.home-hero-slab {
-  display: block;
+/* 서비스 구성도 — 히어로에서는 밝은 카드 위에 그린다. 판의 토큰을 이 범위에서 밝은 값으로 바꾸면
+ * 캔버스도 같은 값을 읽어 먹선으로 그린다. 결은 어두운 면 전용이라 끈다. */
+.home-hero-visual {
+  --kh-slab: var(--kh-card);
+  --kh-slab-deep: var(--ko-surface-2);
+  --kh-on-slab: var(--ko-text-primary);
+  --kh-on-slab-muted: var(--ko-text-secondary);
+  --kh-slab-border: var(--kh-card-border);
+  --kh-grain-ink: transparent;
 }
 
-/* ─── 도메인 타일 ─────────────────────────────────────────────────────────── */
-
-/* 색인 격자 — 서비스 섹션 아래, 진입점 전부 */
-.home-index {
-  margin-top: var(--ko-space-16);
+.home-hero-visual .home-core {
+  border-radius: var(--kh-radius-card);
 }
 
-.home-index-label {
-  font-size: var(--ko-text-xs);
-  color: var(--kh-ocher-text);
-  margin-bottom: var(--ko-space-3);
-}
+/* ─── 서비스 카드 ─────────────────────────────────────────────────────────── */
 
-.tile-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* 색 번호 → 놀이 색. 서비스 카드의 아이콘 함과 뽑기 카드의 그림 자리가 쓴다 */
+.home-page [data-tone='0'] { --home-tone: var(--kh-play-1); }
+.home-page [data-tone='1'] { --home-tone: var(--kh-play-2); }
+.home-page [data-tone='2'] { --home-tone: var(--kh-play-3); }
+.home-page [data-tone='3'] { --home-tone: var(--kh-play-4); }
+.home-page [data-tone='4'] { --home-tone: var(--kh-play-5); }
+.home-page [data-tone='5'] { --home-tone: var(--kh-play-6); }
+
+.svc-cards {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ko-space-3);
-  grid-template-columns: 1fr;
-  /* 뒤판(li::before)이 격자 안에서만 겹치게 */
-  isolation: isolate;
+  margin: var(--ko-space-8) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* 호버는 어긋남 — 뒤판이 오른쪽 아래로 밀려 나온다. 판(.kh-grain)은 제 스택을 가지므로 뒤판은 li 가 든다 */
-.tile-grid li {
+@media (min-width: 720px) {
+  .svc-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .svc-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* 밝은 카드 — 얇은 테두리가 경계다. 그림자는 쓰지 않는다 */
+.svc-card {
   position: relative;
-}
-
-.tile-grid li::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--kh-slab-deep);
-  border-radius: var(--kh-radius-asym);
-  z-index: -1;
-  transition: transform var(--kh-dur-state) var(--kh-ease-enter);
-}
-
-.tile-grid li:hover:has(.tile-open)::before {
-  transform: translate(7px, 7px);
-}
-
-@media (min-width: 640px) {
-  .tile-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .tile-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.tile {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ko-space-3);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ko-space-2);
+  height: 100%;
   /* 터치 타깃 44px 이상 */
-  /* 판은 라이트 모드에서도 어둡다 — "화면 속의 화면" (배경·모서리는 .kh-slab 이 준다) */
-  min-height: 88px;
-  padding: var(--ko-space-4) var(--ko-space-5);
+  min-height: 148px;
+  padding: var(--ko-space-5) var(--ko-space-3) var(--ko-space-4);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  text-align: center;
   text-decoration: none;
-  /* 판 위 글자색은 .kh-slab 이 정한다 — inherit 로 두면 라이트 모드에서 페이지의
-     먹빛을 물려받아 어두운 판 위 어두운 글씨가 된다 (같은 명세도라 늦게 실리는 쪽이 이긴다) */
-  color: var(--kh-on-slab);
-  transition: background var(--ko-duration-fast) var(--ko-ease-out),
-              border-color var(--ko-duration-fast) var(--ko-ease-out);
+  transition:
+    transform var(--kh-dur-state) var(--kh-ease-enter),
+    border-color var(--kh-dur-state) var(--kh-ease-enter);
 }
 
-.tile-open:hover {
-  border-color: var(--kh-ocher);
+.svc-card-open:hover {
+  border-color: var(--ko-border-strong);
+  transform: translateY(-2px);
 }
 
-.tile-open:active {
+.svc-card-open:active {
   transform: translateY(1px);
 }
 
-.tile-open:focus-visible {
-  outline: 2px solid var(--ko-accent-primary);
+.svc-card-open:focus-visible {
+  outline: var(--ko-focus-ring);
   outline-offset: var(--ko-focus-ring-offset);
 }
 
-/* 오픈 예정 — 클릭 대상이 아니라는 걸 색과 커서 양쪽으로 알린다 */
-.tile-preopen {
-  opacity: 0.55;
+/* 오픈 예정 — 누를 수 없다는 걸 색과 커서 양쪽으로 알린다 */
+.svc-card-preopen {
   cursor: not-allowed;
 }
 
-.tile-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ko-space-1);
+.svc-card-preopen > :not(.svc-card-badge) {
+  opacity: 0.5;
 }
 
-.tile-label {
+/* 아이콘은 놀이 색을 본문색 쪽으로 당겨 쓴다 — 치자·황토 원색은 밝은 카드 위에서 3:1 에 못 미친다 */
+.svc-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 16%, var(--kh-card));
+  color: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 62%, var(--ko-text-primary));
+}
+
+.svc-card-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.75;
+}
+
+.svc-card-label {
   font-size: var(--ko-text-base);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-/* 부제는 모노다 — 기술 메타데이터의 표기 규약 */
-.tile-tagline {
-  font-family: var(--kh-font-mono);
-  font-size: var(--ko-text-xs);
-  letter-spacing: var(--kh-tracking-mono);
-  color: var(--kh-ocher);
-  line-height: var(--ko-leading-normal);
-}
-
-.tile-arrow {
-  color: var(--kh-ocher);
+.svc-card-tagline {
+  color: var(--ko-text-secondary);
   font-size: var(--ko-text-sm);
-  flex-shrink: 0;
-  transition: transform var(--kh-dur-state) var(--kh-ease-enter), color var(--kh-dur-state) var(--kh-ease-enter);
+  line-height: 1.5;
 }
 
-.tile-open:hover .tile-arrow {
-  color: var(--ko-text-primary);
-  transform: translateX(3px);
-}
-
-.tile-badge {
-  flex-shrink: 0;
-  align-self: flex-start;
+.svc-card-badge {
+  position: absolute;
+  top: var(--ko-space-2);
+  right: var(--ko-space-2);
   padding: 2px var(--ko-space-2);
-  border-radius: var(--ko-radius-full);
   border: 1px solid var(--ko-border-default);
+  border-radius: var(--kh-radius-pill);
+  background: var(--kh-card);
+  color: var(--ko-text-secondary);
   font-size: var(--ko-text-xs);
-  color: var(--ko-text-muted);
   white-space: nowrap;
 }
 
@@ -500,7 +560,7 @@
   white-space: nowrap;
 }
 
-/* 부제는 모노다 — 기술 메타데이터의 표기 규약 (.tile-tagline 과 동일) */
+/* 부제는 모노다 — 기술 메타데이터의 표기 규약 */
 .oss-tagline {
   font-family: var(--kh-font-mono);
   font-size: var(--ko-text-xs);
@@ -524,7 +584,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile,
+  .svc-card,
+  .home-draw,
   .oss-card {
     transition: none;
   }
@@ -599,123 +660,117 @@
   color: var(--ko-text-secondary);
 }
 
-/* ─── 서비스 섹션 — 글 옆에 그 서비스의 판 ──────────────────────────────── */
+/* ─── 뽑기로 둘러보기 — 장치를 여는 카드 ───────────────────────────────── */
 
-.svc {
-  padding: var(--ko-space-10) 0;
-}
-
-.svc + .svc {
-  border-top: 1px solid var(--ko-border-subtle);
-}
-
-/* 모바일: 소개 → 판 → 뽑힌 것·태그·링크 (DOM 순서). 데스크탑: 글 칸 | 판, 판은 두 행에 걸친다 */
-.svc-grid {
+.home-draws {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--ko-space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ko-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (min-width: 900px) {
-  .svc-grid {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas:
-      'head stage'
-      'foot stage';
-    column-gap: var(--ko-space-16);
-    row-gap: 0;
-    align-items: center;
-  }
-
-  .svc-head {
-    grid-area: head;
-    align-self: end;
-  }
-
-  .svc-foot {
-    grid-area: foot;
-    align-self: start;
-  }
-
-  .svc-stage {
-    grid-area: stage;
-  }
-
-  /* 판이 좌우를 번갈아 선다 — 대칭을 피한다 */
-  .svc[data-side='left'] .svc-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      'stage head'
-      'stage foot';
+  .home-draws {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.svc-n {
-  font-size: var(--ko-text-xs);
-  color: var(--kh-ocher-text);
-  margin-bottom: var(--ko-space-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.svc-title {
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin: 0 0 var(--ko-space-3);
-  text-wrap: balance;
-}
-
-.svc-desc {
-  color: var(--ko-text-secondary);
-  line-height: var(--ko-leading-relaxed);
-  max-width: 40ch;
-  margin: 0 0 var(--ko-space-4);
-}
-
-.svc-foot {
+.home-draw {
   display: flex;
   flex-direction: column;
+  gap: var(--ko-space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--ko-space-2) var(--ko-space-2) var(--ko-space-4);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--kh-dur-state) var(--kh-ease-enter),
+    border-color var(--kh-dur-state) var(--kh-ease-enter);
 }
 
-.svc-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ko-space-1);
-  margin: var(--ko-space-5) 0 var(--ko-space-2);
+.home-draw:hover {
+  border-color: var(--ko-border-strong);
+  transform: translateY(-2px);
 }
 
-.svc-tag {
-  font-size: var(--ko-text-xs);
-  color: var(--kh-ocher-text);
-  border: 1px solid var(--ko-border-subtle);
-  border-radius: var(--kh-radius);
-  padding: 3px var(--ko-space-2);
+.home-draw:active {
+  transform: translateY(1px);
 }
 
-.svc-foot .home-more-link {
-  margin-top: var(--ko-space-3);
+.home-draw:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: var(--ko-focus-ring-offset);
 }
 
-.svc-skeleton,
-.svc-empty {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--kh-radius-asym);
-}
-
-.svc-empty {
+.home-draw-photo {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--ko-text-xs);
-  color: var(--kh-on-slab-muted);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 16%, var(--kh-card));
 }
 
-@media (min-width: 900px) {
-  .svc-skeleton,
-  .svc-empty {
-    aspect-ratio: 16 / 10;
-  }
+.home-draw-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 장치 아이콘 — 그림이 있으면 모서리에, 없으면 가운데 크게 */
+.home-draw-chip {
+  position: absolute;
+  bottom: var(--ko-space-2);
+  left: var(--ko-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--kh-card-border);
+  border-radius: 50%;
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+}
+
+.home-draw-chip svg {
+  width: 20px;
+  height: 20px;
+}
+
+.home-draw-photo--empty .home-draw-chip {
+  position: static;
+  width: 56px;
+  height: 56px;
+}
+
+.home-draw-photo--empty .home-draw-chip svg {
+  width: 28px;
+  height: 28px;
+}
+
+.home-draw-title {
+  padding: var(--ko-space-1) var(--ko-space-2) 0;
+  font-size: var(--ko-text-base);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.home-draw-desc {
+  padding: 0 var(--ko-space-2);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  line-height: 1.5;
 }
 
 /* ─── 지나온 것 — 시간축 (ADR-0066 원안: 재직 기간 = 막대) ──────────────── */

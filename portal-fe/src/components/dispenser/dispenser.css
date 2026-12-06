@@ -101,27 +101,9 @@
 
 /* ─── 뽑힌 것 한 줄 ─────────────────────────────────────────────────────── */
 
-.dsp-pick {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ko-space-1);
-  padding: var(--ko-space-3) 0;
-  border-top: 1px solid var(--ko-border-subtle);
-  border-bottom: 1px solid var(--ko-border-subtle);
-}
-
 .dsp-pick-label {
   font-size: var(--ko-text-xs);
   color: var(--kh-ocher-text);
-}
-
-.dsp-pick-v {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--ko-space-1) var(--ko-space-3);
-  color: var(--ko-text-primary);
-  text-decoration: none;
 }
 
 .dsp-pick-title {
@@ -130,11 +112,6 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   animation: dsp-stamp var(--kh-dur-state) var(--kh-ease-enter);
-}
-
-a.dsp-pick-v:hover .dsp-pick-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .dsp-pick-meta {

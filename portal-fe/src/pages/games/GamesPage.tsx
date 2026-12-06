@@ -34,9 +34,9 @@ import {
 import { useSeo } from '../../seo/useSeo';
 import GameCard from './GameCard';
 import { catalogCache, type ListResult } from './catalogState';
-import PickSheet from '../../components/dispenser/PickSheet';
-import { displayTitle } from '../../api/gameApi';
-import { escapeHtml } from 'card-dispenser';
+import DrawSheet from '../../components/draw/DrawSheet';
+import { gameCard } from '../../components/draw/drawCards';
+import FavoriteButton from '../../components/favorite/FavoriteButton';
 import HouseBanner from './HouseBanner';
 import LeaderboardRail from './LeaderboardRail';
 import './Games.css';
@@ -497,23 +497,23 @@ export default function GamesPage() {
       <Footer lang={lang} />
       </div>
       {pickOpen && (
-        <PickSheet<GameSummary>
+        <DrawSheet<GameSummary>
+          device="capsule"
+          lang={lang}
           label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
+          headline={lang === 'en' ? 'Turn the handle to get a game' : '캡슐을 뽑아 게임을 골라 보세요'}
           items={games}
-          render={(g, i) =>
-            `<div class="cd-photo" data-src="${escapeHtml(g.thumbnailUrl)}"></div>` +
-            `<div class="cd-body"><span class="cd-seal">${escapeHtml(genreLabel(g.genre, lang))}</span>` +
-            `<b class="cd-title">${escapeHtml(displayTitle(g, lang))}</b><span class="cd-meta">${escapeHtml(lang === 'en' ? g.title : (g.titleEn ?? ''))} · ${String(i + 1).padStart(2, '0')}</span></div>`
-          }
-          describe={(g) => ({ title: displayTitle(g, lang), meta: `${genreLabel(g.genre, lang)} · ${g.playCount.toLocaleString()}${lang === 'en' ? ' plays' : '회'}` })}
+          describe={(g) => gameCard(g, lang)}
+          group={(g) => g.genre}
           caption={[activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames, `${games.length}${lang === 'en' ? '' : '종'}`]}
           goLabel={lang === 'en' ? 'Play' : '플레이'}
+          againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
+          aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
           onGo={(g) => {
             setPickOpen(false);
             navigate(gamePath(lang, `/games/${g.slug}`));
           }}
           onClose={() => setPickOpen(false)}
-          skin="arcade"
         />
       )}
 

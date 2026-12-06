@@ -106,7 +106,7 @@ const isRankHost = window.location.hostname.split('.')[0] === 'rank';
 const isAdsHost = window.location.hostname.split('.')[0] === 'ads';
 // apex 의 /games 는 game 서브도메인으로 정리 — 게임 주소를 하나로 고정.
 // localhost/k3d 등 개발 환경은 서브도메인이 없으므로 apex 프로덕션에서만 보낸다.
-// `isApexProd` 는 전시 타일(TileGrid)과 공유한다 — 기준이 갈리면 타일이 거는 주소와
+// `isApexProd` 는 서비스 카드(ServiceCards)와 공유한다 — 기준이 갈리면 타일이 거는 주소와
 // 라우트가 어긋난다 (shell/serviceHref.ts).
 
 function GameHostRedirect() {
