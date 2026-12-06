@@ -14,6 +14,16 @@ beforeEach(() => {
 });
 const view = () => render(<MemoryRouter><CafeSearchConcepts /></MemoryRouter>);
 describe('menu search dictionary admin', () => {
+  it('defaults old dictionaries to visible and saves exposure and user priority with revision', async () => {
+    view(); await screen.findByRole('option', { name: /카페라떼/ });
+    fireEvent.change(screen.getByLabelText('편집할 대표 메뉴'), { target: { value: 'latte' } });
+    expect(screen.getByLabelText('검색 사전 노출')).toBeChecked();
+    expect(screen.getByLabelText('검색 우선순위')).toHaveValue(0);
+    fireEvent.click(screen.getByLabelText('검색 사전 노출'));
+    fireEvent.change(screen.getByLabelText('검색 우선순위'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: '사전 전체 저장' }));
+    await waitFor(() => expect(concepts.saveConcepts).toHaveBeenCalledWith({ ...snapshot, concepts: [{ ...snapshot.concepts[0], searchVisible: false, searchPriority: 8 }] }));
+  });
   it('allows canonical labels as aliases and excludes implicit links when unlinked', async () => {
     expect(concepts.conceptValidation([{ ...snapshot.concepts[0], aliases: ['카페라떼'] }])).toBe('');
     vi.mocked(ranking.rankingGet).mockImplementation(async path => path.endsWith('/menus') ? { content: [{ drinkKey: 'implicit', brandName: '브랜드', menuName: '라떼', conceptId: 'latte', matchType: 'SIMILAR' }], totalElements: 1, page: 0, size: 30 } as never : structuredClone(snapshot) as never);

@@ -109,6 +109,25 @@ class CafeNearbyServiceTest : BehaviorSpec({
             next.brandGroups.single().brandSlug shouldBe slugs[1]
             next.mapStores shouldBe first.mapStores
         }
+        Then("comparison covers every eligible recipe once before branch or brand pagination") {
+            val other = row.copy(drinkKey = "other-serving", sugarG = BigDecimal("1"))
+            val missing = row.copy(brandSlug = "mega", drinkKey = "no-nearby-store")
+            every { drinks.variants("라떼") } returns listOf(row, other, other, missing)
+            every { port.candidates(any(), any(), any(), any(), any()) } returns listOf(store, store.copy(storeKey = "another-branch", latitude = 37.5002))
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT",37.5,127.0), drinkName = "라떼", groupByBrand = true, size = 1))
+            result.comparisonDrinks.map { it.drinkKey }.toSet() shouldBe setOf(row.drinkKey, other.drinkKey)
+            result.comparisonDrinks.size shouldBe 2
+            result.comparisonScope shouldBe "ALL_ELIGIBLE_NEARBY_RECIPES"
+        }
+        Then("compact nutrition includes a late global minimum beyond the full recipe payload cap") {
+            val recipes = (0..2005).map { n -> row.copy(drinkKey = "recipe-$n", sugarG = BigDecimal(3000 - n)) }
+            every { drinks.variants("라떼") } returns recipes
+            val result = service.search(CafeNearbyRequest(CafeLocation("CURRENT",37.5,127.0), drinkName = "라떼", groupByBrand = true))
+            result.comparisonDrinks.size shouldBe 2000
+            result.comparisonMetrics.size shouldBe 2006
+            result.comparisonMetrics.minBy { it.sugarG!! }.drinkKey shouldBe "recipe-2005"
+            result.comparisonScope shouldBe "ALL_ELIGIBLE_NEARBY_RECIPES"
+        }
         Then("cross-key physical duplicates collapse without merging distinct or distant branches") {
             val paris = row.copy(brandSlug = "parisbaguette", brandName = "파리바게뜨", drinkKey = "paris")
             every { drinks.variants("라떼") } returns listOf(row, paris)

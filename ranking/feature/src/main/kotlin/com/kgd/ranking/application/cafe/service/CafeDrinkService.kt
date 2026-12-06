@@ -32,7 +32,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     override fun names(q: String) = repository.names(q.take(120))
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun compare(name: String, query: CafeDrinkQuery): List<CafeDrinkBrandVariants> {
-        val rows = if (query.q.isNullOrBlank() && query.match == "all" && !query.includeRelated) repository.variants(name) else {
+        val rows = if (query.q.isNullOrBlank() && query.match == "all" && !query.includeRelated && !query.verifiedAlternativeMilk) repository.variants(name) else {
             val all = mutableListOf<CafeDrinkResponse>(); var page = 0
             do { val found = repository.search(query.copy(drinkName = name, page = page++, size = 200)); all += found.content } while (page * 200 < found.totalElements)
             all

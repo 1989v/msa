@@ -51,6 +51,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
         cafeItem("milk", "연유카페라떼"),
         cafeItem("mocha", "카페 모카"),
         cafeItem("sesame", "흑임자라떼"),
+        cafeItem("paulbassett", "카페라떼"),
+        cafeItem("starbucks", "카페라떼"),
     )
     fun search(q: String, match: String = "all", related: Boolean = false, page: Int = 0, size: Int = 200) = repository.search(CafeDrinkQuery(q = q, match = match, includeRelated = related, page = page, size = size), PageRequest.of(page, size))
     beforeSpec {
@@ -122,6 +124,33 @@ class CafeSemanticSearchTest : BehaviorSpec({
             repository.names("녹차라떼").any { it.drinkName == "브랜드특별음료" && it.matchType == CafeMatchType.SIMILAR } shouldBe true
         }
     }
+    Given("shared brand and administrator search intent") {
+        Then("brand exact, aliases, partial and mixed search resolve actual menus with filters") {
+            listOf("폴바셋", "폴 바셋", "paulbassett", "폴바").forEach { q ->
+                search(q).content.map { it.brandSlug }.toSet() shouldBe setOf("paulbassett")
+                val suggestion = repository.names(q).single { it.brandSlug == "paulbassett" }
+                repository.search(CafeDrinkQuery(brands = listOf(suggestion.brandSlug!!)), PageRequest.of(0,20)).content.map { it.brandSlug }.toSet() shouldBe setOf("paulbassett")
+            }
+            search("폴바셋 카페라떼").content.map { it.brandSlug } shouldBe listOf("paulbassett")
+            repository.names("폴바셋 카페라떼").map { it.drinkName } shouldBe listOf("카페라떼")
+            repository.names("폴바셋").filter { it.brandSlug == null }.all { suggestion ->
+                repository.search(CafeDrinkQuery(q = "폴바셋", drinkName = suggestion.drinkName), PageRequest.of(0,20)).totalElements > 0
+            } shouldBe true
+            search("스타벅스").content.map { it.brandSlug } shouldBe listOf("starbucks")
+            repository.search(CafeDrinkQuery(q = "폴바셋", brands = listOf("starbucks")), PageRequest.of(0,20)).totalElements shouldBe 0
+        }
+        Then("hidden dictionary expansion disappears but real literal recipes remain") {
+            dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(searchVisible = false) else it })
+            search("matcha").totalElements shouldBe 0
+            search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("a")
+            repository.names("matcha").isEmpty() shouldBe true
+        }
+        Then("user priority sorts suggestions within relevance tier only") {
+            dictionary = dictionary.copy(concepts = dictionary.concepts.map { it.copy(searchPriority = if (it.id == "vanilla-latte") 999 else 0) })
+            repository.names("라떼").first().drinkName shouldBe "바닐라빈카페라떼"
+            repository.names("녹차라떼").first().drinkName shouldBe "녹차라떼"
+        }
+    }
     Given("verified serving volume public policy") {
         Then("raw estimates remain stored but all public concentrations and SQL sorting suppress them before pagination") {
             em.transaction.begin()
@@ -168,6 +197,14 @@ class CafeSemanticSearchTest : BehaviorSpec({
             val duplicate = saved.copy(concepts = saved.concepts + CafeSearchConcept("duplicate", "Other", listOf(" 녹차 라떼 ")))
             shouldThrow<IllegalArgumentException> { service.replace(duplicate, 1) }
             storage.dictionary() shouldBe saved
+        }
+        Then("old persisted JSON keeps seed visibility and priority defaults; new values persist") {
+            val old = mapper.writeValueAsString(CafeSearchDictionary()).replace(Regex(",\"searchVisible\":true"), "").replace(Regex(",\"searchPriority\":0"), "")
+            val restored = mapper.readValue(old, CafeSearchDictionary::class.java)
+            restored.concepts.all { it.searchVisible && it.searchPriority == 0 } shouldBe true
+            val current = storage.dictionary()
+            val saved = service.replace(current.copy(concepts = current.concepts.map { it.copy(searchVisible = false, searchPriority = 9) }), 1)
+            CafeSearchConceptAdapter(records, mapper).dictionary() shouldBe saved
         }
         Then("both read and write require gateway administrator identity") {
             val controller = CafeSearchConceptController(service)

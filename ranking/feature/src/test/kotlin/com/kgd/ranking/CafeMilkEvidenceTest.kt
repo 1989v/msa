@@ -1,0 +1,52 @@
+package com.kgd.ranking
+
+import com.kgd.ranking.application.cafe.dto.*
+import com.kgd.ranking.domain.cafe.model.*
+import com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity
+import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository
+import com.kgd.ranking.infrastructure.persistence.repository.CafeMilkEvidence
+import com.querydsl.jpa.impl.JPAQueryFactory
+import io.kotest.core.spec.style.BehaviorSpec
+import io.kotest.matchers.shouldBe
+import org.hibernate.cfg.Configuration
+import org.springframework.data.domain.PageRequest
+import java.math.BigDecimal
+
+class CafeMilkEvidenceTest : BehaviorSpec({
+    val factory = Configuration().addAnnotatedClass(CafeEffectiveDrinkJpaEntity::class.java)
+        .setProperty("hibernate.connection.driver_class", "org.h2.Driver")
+        .setProperty("hibernate.connection.url", "jdbc:h2:mem:cafe-milk;DB_CLOSE_DELAY=-1")
+        .setProperty("hibernate.hbm2ddl.auto", "create-drop").buildSessionFactory()
+    val em = factory.createEntityManager()
+    val repository = CafeDrinkQueryRepository(JPAQueryFactory(em))
+    val product = CafeMilkEvidence.products.first { it.status == "verified" }
+    val recipe = product.recipes.first()
+    val fields = CafeDrinkKey.fields(recipe.drinkKey)!!
+    val source = cafeItem(product.brandSlug, fields[1]).copy(temperature = recipe.temperature,
+        sizeLabel = recipe.sizeLabel, volumeMl = recipe.volumeMl, sourceUrl = product.sourceUrl,
+        caffeineStatus = CaffeineStatus.valueOf(fields[4]))
+    beforeSpec {
+        em.transaction.begin()
+        listOf(source, source.copy(menuName = "미확인 동일 원문"), source.copy(menuName = "다른 출처", sourceUrl = "https://example.org/unknown"),
+            source.copy(menuName = "다른 제공량", volumeMl = BigDecimal("999"))).forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it.toDomain())) }
+        em.transaction.commit(); em.clear()
+    }
+    afterSpec { em.close(); factory.close() }
+    Given("one official audited source and exact recipe tuple") {
+        Then("search filters before paging and annotates list, detail and exact variants consistently") {
+            val result = repository.search(CafeDrinkQuery(verifiedAlternativeMilk = true, size = 1), PageRequest.of(0,1))
+            result.totalElements shouldBe 1
+            result.content.single().drinkKey shouldBe recipe.drinkKey
+            result.content.single().milkOptions?.status shouldBe "verified"
+            repository.find(recipe.drinkKey)?.milkOptions?.options shouldBe product.options
+            repository.variants(source.menuName).single().milkOptions?.sourceUrl shouldBe product.sourceUrl
+            repository.search(CafeDrinkQuery(verifiedAlternativeMilk = true, brands = listOf("starbucks")), PageRequest.of(0,20)).totalElements shouldBe 0
+        }
+        Then("same name without source and serving tuple cannot inherit evidence") {
+            val row = CafeDrinkResponse.of(source.toDomain())
+            CafeMilkEvidence.annotate(row.copy(sourceUrl = "https://example.org/unknown")).milkOptions shouldBe null
+            CafeMilkEvidence.annotate(row.copy(volumeMl = BigDecimal("999"))).milkOptions shouldBe null
+            CafeMilkEvidence.annotate(row.copy(sizeLabel = "unverified")).milkOptions shouldBe null
+        }
+    }
+})

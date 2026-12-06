@@ -34,9 +34,10 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
         @RequestParam(required = false) drinkName: String? = null,
         @RequestParam(defaultValue = "all") match: String = "all",
         @RequestParam(defaultValue = "false") includeRelated: Boolean = false,
+        @RequestParam(defaultValue = "false") verifiedAlternativeMilk: Boolean = false,
     ): ApiResponse<CafeDrinkPage> {
         val query = try {
-            CafeDrinkQuery(q, brand.orEmpty(), group?.singleOrNull(), temperature, maxSugar, maxCaffeine, caffeine, sort, page, size, basis, caffeineStatus.orEmpty(), direction, maxKcal, sizeLabel, groups = group.orEmpty(), drinkName = drinkName, match = match, includeRelated = includeRelated)
+            CafeDrinkQuery(q, brand.orEmpty(), group?.singleOrNull(), temperature, maxSugar, maxCaffeine, caffeine, sort, page, size, basis, caffeineStatus.orEmpty(), direction, maxKcal, sizeLabel, groups = group.orEmpty(), drinkName = drinkName, match = match, includeRelated = includeRelated, verifiedAlternativeMilk = verifiedAlternativeMilk)
         } catch (_: IllegalArgumentException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cafe filters")
         }
@@ -57,9 +58,10 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
         @RequestParam(required = false) caffeine: String?, @RequestParam(required = false) group: List<String>?,
         @RequestParam(required = false) maxKcal: BigDecimal? = null, @RequestParam(required = false) sizeLabel: String? = null,
         @RequestParam(defaultValue = "all") match: String = "all", @RequestParam(defaultValue = "false") includeRelated: Boolean = false,
+        @RequestParam(defaultValue = "false") verifiedAlternativeMilk: Boolean = false,
     ): ApiResponse<List<CafeDrinkBrandVariants>> = try {
         ApiResponse.success(getCafeDrinks.compare(name, CafeDrinkQuery(q = q, sort = sort, basis = basis, direction = direction,
-            brands = brand.orEmpty(), temperature = temperature, caffeineStatus = caffeineStatus.orEmpty(), maxSugar = maxSugar, maxCaffeine = maxCaffeine, caffeine = caffeine, groups = group.orEmpty(), maxKcal = maxKcal, sizeLabel = sizeLabel, match = match, includeRelated = includeRelated)))
+            brands = brand.orEmpty(), temperature = temperature, caffeineStatus = caffeineStatus.orEmpty(), maxSugar = maxSugar, maxCaffeine = maxCaffeine, caffeine = caffeine, groups = group.orEmpty(), maxKcal = maxKcal, sizeLabel = sizeLabel, match = match, includeRelated = includeRelated, verifiedAlternativeMilk = verifiedAlternativeMilk)))
     } catch (_: IllegalArgumentException) { throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cafe filters") }
     @GetMapping("/groups")
     fun groups(): ApiResponse<List<CafeGroupCount>> = ApiResponse.success(getCafeDrinks.groups())

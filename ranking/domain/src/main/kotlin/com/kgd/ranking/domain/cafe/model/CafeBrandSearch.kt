@@ -1,0 +1,33 @@
+package com.kgd.ranking.domain.cafe.model
+
+/** Small bounded identity dictionary; menu and source identities are never rewritten. */
+object CafeBrandSearch {
+    val aliases = mapOf(
+        "starbucks" to listOf("스타벅스", "스벅", "starbucks"),
+        "mega" to listOf("메가MGC커피", "메가엠지씨커피", "메가커피", "megacoffee", "mega"),
+        "compose" to listOf("컴포즈커피", "컴포즈", "compose"),
+        "paik" to listOf("빽다방", "paik"), "ediya" to listOf("이디야커피", "이디야", "ediya"),
+        "twosome" to listOf("투썸플레이스", "투썸", "twosome"), "theventi" to listOf("더벤티", "theventi"),
+        "dunkin" to listOf("던킨도너츠", "던킨", "dunkin"),
+        "parisbaguette" to listOf("파리바게뜨", "파리바게트", "parisbaguette"),
+        "gongcha" to listOf("공차", "gongcha"), "paulbassett" to listOf("폴바셋", "바리스타폴바셋", "paulbassett"),
+        "hollys" to listOf("할리스커피", "할리스", "hollys"), "pascucci" to listOf("카페파스쿠찌", "파스쿠찌", "pascucci"),
+        "uzi" to listOf("우지커피", "우지", "oozycoffee", "uzi"),
+        "mammoth" to listOf("매머드커피", "mammothcoffee", "mammoth"),
+        "mammothexpress" to listOf("매머드익스프레스", "mammothexpress"),
+        "coffeebean" to listOf("커피빈", "coffeebean"), "dalkomm" to listOf("달콤커피", "dalkomm"),
+        "coffeebanhada" to listOf("커피에반하다", "coffeebanhada"),
+        "yogerpresso" to listOf("요거프레소", "yogerpresso"), "coffeebay" to listOf("커피베이", "coffeebay"),
+    )
+    fun matching(query: String): List<String> {
+        val q = CafeSearchNames.canonical(query)
+        if (q.isBlank()) return emptyList()
+        return aliases.filterValues { names -> names.any { CafeSearchNames.canonical(it).contains(q) } }.keys.toList()
+    }
+    fun split(query: String): Pair<String, String>? {
+        val q = CafeSearchNames.canonical(query)
+        return aliases.flatMap { (slug, names) -> names.map { slug to CafeSearchNames.canonical(it) } }
+            .sortedByDescending { it.second.length }.firstOrNull { q.startsWith(it.second) }
+            ?.let { (slug, alias) -> slug to q.removePrefix(alias) }
+    }
+}

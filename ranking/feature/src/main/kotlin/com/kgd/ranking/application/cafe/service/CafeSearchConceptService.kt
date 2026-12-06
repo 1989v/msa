@@ -32,6 +32,7 @@ class CafeSearchConceptService(private val concepts: CafeSearchConceptPort, priv
         val keys = mutableSetOf<String>()
         request.concepts.forEach { concept ->
             require(concept.id.matches(Regex("[a-z0-9][a-z0-9-]{0,79}")))
+            require(concept.searchPriority in -1000..1000)
             require(concept.label.isNotBlank() && concept.label.length <= 120)
             require(concept.aliases.isNotEmpty() && concept.aliases.size <= 100 && concept.relatedAliases.size <= 100 && concept.assignments.size <= 200 && concept.queryAliases.size <= 100)
             (concept.aliases + concept.relatedAliases + concept.queryAliases).forEach { alias ->

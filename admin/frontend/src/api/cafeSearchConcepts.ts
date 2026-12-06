@@ -1,7 +1,7 @@
 import { apiClient } from './client';
 import { RANKING_BASE, type Drink } from './ranking';
 export type AssignmentType = 'SIMILAR' | 'RELATED';
-export interface SearchConcept { id: string; label: string; aliases: string[]; queryAliases?: string[]; relatedAliases: string[]; assignments: { drinkKey: string; matchType: AssignmentType }[] }
+export interface SearchConcept { searchVisible?: boolean; searchPriority?: number; id: string; label: string; aliases: string[]; queryAliases?: string[]; relatedAliases: string[]; assignments: { drinkKey: string; matchType: AssignmentType }[] }
 export interface ConceptSnapshot { revision: number; concepts: SearchConcept[]; excludedDrinkKeys?: string[] }
 export interface ConceptMenu extends Drink { conceptId: string | null; matchType: 'EXACT' | AssignmentType | null }
 export interface ConceptMenuPage { content: ConceptMenu[]; totalElements: number; page: number; size: number }
@@ -17,6 +17,7 @@ export function conceptValidation(concepts: SearchConcept[]): string {
   const ids = new Set<string>(); const terms = new Map<string, string>(); const aliases = new Set<string>(); const keys = new Set<string>();
   if (concepts.length > 100 || concepts.reduce((n, c) => n + c.aliases.length + c.relatedAliases.length + (c.queryAliases?.length ?? 0), 0) > 1000 || concepts.reduce((n, c) => n + c.assignments.length, 0) > 200) return '사전 한도는 대표 메뉴 100개·전체 별칭 1,000개·실제 메뉴 연결 200개입니다.';
   for (const concept of concepts) {
+    if (!Number.isInteger(concept.searchPriority ?? 0) || Math.abs(concept.searchPriority ?? 0) > 1000) return '검색 우선순위는 -1000부터 1000까지 정수입니다.';
     if (!concept.id.trim() || !concept.label.trim()) return '대표 메뉴 ID와 이름을 입력하세요.';
     if (ids.has(concept.id)) return '대표 메뉴 ID가 중복되었습니다.';
     ids.add(concept.id);

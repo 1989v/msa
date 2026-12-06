@@ -77,7 +77,9 @@ export const fetchGasAreas = async (): Promise<RankingScope[]> => {
 
 export type CaffeineStatus = 'DISCLOSED' | 'ZERO' | 'DECAF' | 'UNDISCLOSED';
 export type CafeMatchType = 'EXACT' | 'SIMILAR' | 'RELATED';
+export interface CafeMilkOptions { status: 'verified' | 'unavailable' | 'native'; options: string[]; sourceUrl: string; checkedAt: string; nativeMilk?: string | null; lactoseFreeRecipeKey?: string | null; oatRecipeKey?: string | null }
 export interface CafeDrink {
+  milkOptions?: CafeMilkOptions | null;
   matchType?: CafeMatchType | null; conceptId?: string | null;
   drinkKey: string;
   drinkName?: string;
@@ -98,6 +100,7 @@ export interface CafeDrinkPage { content: CafeDrink[]; totalElements: number; pa
 export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string }
 export interface CafeGroup { group: string; count: number }
 export interface CafeFilters {
+  verifiedAlternativeMilk?: boolean;
   match?: 'all' | 'exact' | 'similar' | 'related'; includeRelated?: boolean;
   drinkName?: string;
   nearbySort?: 'distance';
@@ -128,7 +131,7 @@ export const fetchCafeDrink = async (drinkKey: string, signal?: AbortSignal): Pr
 
 export interface CafeSearchBrand { brandSlug: string; brandName: string; menus: CafeBrandVariants[] }
 export interface CafeBrandFacet { brandSlug: string; brandName: string; count: number }
-export interface CafeDrinkName { matchType?: CafeMatchType | null; conceptId?: string | null; drinkName: string; brandCount: number; rowCount: number }
+export interface CafeDrinkName { brandSlug?: string | null; matchType?: CafeMatchType | null; conceptId?: string | null; drinkName: string; brandCount: number; rowCount: number }
 export interface CafeBrandVariants { brandSlug: string; brandName: string; representative: CafeDrink; variants: CafeDrink[] }
 export const fetchCafeDrinkNames = async (q: string): Promise<CafeDrinkName[]> =>
   (await api.get<ApiResponse<CafeDrinkName[]>>('/api/v1/ranking/cafe/drink-names', { params: { q } })).data.data;
@@ -163,11 +166,13 @@ export interface CafeNearbyBrandGroup {
   brandSlug: string; brandName: string; selectedDrink: CafeDrink | null;
   variants: CafeDrink[]; branches: CafeNearbyBranch[];
 }
+export type CafeNearbyComparisonMetric = Pick<CafeDrink, 'drinkKey' | 'brandSlug' | 'brandName' | 'menuName' | 'drinkName' | 'temperature' | 'sizeLabel' | 'volumeMl' | 'cupVolumeMl' | 'volumeSource' | 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal' | 'sugarPer100ml' | 'caffeinePer100ml' | 'kcalPer100ml'>;
 export interface CafeNearbyResult {
+  comparisonMetrics?: CafeNearbyComparisonMetric[];
   basis: 'serving' | '100ml'; sort: string; radiusKm: number; locationKind: string; areaLabel: string | null;
   coverage: { status: string; reason: string; brands: string[] }; storeSource: string;
   storeSourceAsOf: string | null; storeFetchedAt: string; projectionAsOf: string; mappingRuleVersion: string;
-  brandGroups?: CafeNearbyBrandGroup[]; mapStores?: CafeNearbyBranch[]; comparisonDrinks?: CafeDrink[];
+  brandGroups?: CafeNearbyBrandGroup[]; mapStores?: CafeNearbyBranch[]; comparisonDrinks?: CafeDrink[]; comparisonScope?: 'ALL_ELIGIBLE_NEARBY_RECIPES' | 'PARTIAL_CANDIDATES';
   brandCounts?: CafeBrandFacet[]; supplementSources?: CafeStoreSupplementSource[];
   nearbyStoresWithoutNutrition?: number; totalStores: number | null; matchedBrands: number; page: number; size: number; hasNext: boolean; items: CafeStore[];
 }

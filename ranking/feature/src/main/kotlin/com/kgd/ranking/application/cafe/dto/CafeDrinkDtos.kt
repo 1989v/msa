@@ -100,6 +100,7 @@ data class CafeDrinkResponse(
     val correctionEvidence: Map<String, CafeCorrectionEvidence> = emptyMap(),
     val matchType: CafeMatchType? = null,
     val conceptId: String? = null,
+    val milkOptions: CafeMilkOptions? = null,
 ) {
     companion object {
         fun of(drink: CafeDrink) = CafeDrinkResponse(
@@ -170,6 +171,7 @@ data class CafeDrinkQuery(
     val drinkName: String? = null,
     val match: String = "all",
     val includeRelated: Boolean = false,
+    val verifiedAlternativeMilk: Boolean = false,
 ) {
     val selectedGroups: List<String> get() = (groups + listOfNotNull(group)).distinct()
 
@@ -189,8 +191,12 @@ data class CafeDrinkQuery(
     }
 }
 
-data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long, val matchType: CafeMatchType? = null, val conceptId: String? = null)
+data class CafeDrinkNameCount(val drinkName: String, val brandCount: Int, val rowCount: Long, val matchType: CafeMatchType? = null, val conceptId: String? = null, val brandSlug: String? = null)
 data class CafeDrinkBrandVariants(val brandSlug: String, val brandName: String, val representative: CafeDrinkResponse, val variants: List<CafeDrinkResponse>)
 
 data class CafeSearchBrand(val brandSlug: String, val brandName: String, val menus: List<CafeDrinkBrandVariants>)
 data class CafeSearchBrandCount(val brandSlug: String, val brandName: String, val count: Int)
+
+/** Official menu evidence; separate recipes retain their own nutrition and stable identity. */
+data class CafeMilkOptions(val status: String, val options: List<String>, val sourceUrl: String, val checkedAt: String,
+    val nativeMilk: String? = null, val lactoseFreeRecipeKey: String? = null, val oatRecipeKey: String? = null)

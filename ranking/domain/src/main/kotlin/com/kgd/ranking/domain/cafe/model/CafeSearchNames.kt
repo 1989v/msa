@@ -8,7 +8,8 @@ object CafeSearchNames {
 enum class CafeMatchType { EXACT, SIMILAR, RELATED }
 data class CafeConceptAssignment(val drinkKey: String, val matchType: CafeMatchType)
 data class CafeSearchConcept(val id: String, val label: String, val aliases: List<String>,
-    val relatedAliases: List<String> = emptyList(), val assignments: List<CafeConceptAssignment> = emptyList(), val queryAliases: List<String> = emptyList())
+    val relatedAliases: List<String> = emptyList(), val assignments: List<CafeConceptAssignment> = emptyList(), val queryAliases: List<String> = emptyList(),
+    val searchVisible: Boolean = true, val searchPriority: Int = 0)
 data class CafeSearchDictionary(val revision: Long = 0, val concepts: List<CafeSearchConcept> = CafeSearchSeeds.concepts, val excludedDrinkKeys: List<String> = emptyList())
 
 /** Bounded deliberate recipes. An ingredient substring never assigns an arbitrary menu to a recipe. */
@@ -28,8 +29,8 @@ object CafeSemanticSearch {
     fun concept(query: String, dictionary: CafeSearchDictionary): CafeSearchConcept? {
         val normalized = CafeSearchNames.canonical(query)
         return dictionary.concepts.firstOrNull { c ->
-            (c.aliases + c.relatedAliases + c.queryAliases + c.label).any { CafeSearchNames.canonical(it) == normalized }
-        } ?: dictionary.concepts.filter { c -> c.assignments.any { CafeDrinkKey.fields(it.drinkKey)?.getOrNull(1)?.let(CafeSearchNames::canonical) == normalized } }.singleOrNull()
+            c.searchVisible && (c.aliases + c.relatedAliases + c.queryAliases + c.label).any { CafeSearchNames.canonical(it) == normalized }
+        } ?: dictionary.concepts.filter { c -> c.searchVisible && c.assignments.any { CafeDrinkKey.fields(it.drinkKey)?.getOrNull(1)?.let(CafeSearchNames::canonical) == normalized } }.singleOrNull()
     }
     fun isRelatedQuery(query: String, concept: CafeSearchConcept): Boolean {
         val normalized = CafeSearchNames.canonical(query)

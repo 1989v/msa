@@ -12,6 +12,7 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
   const [firstMetric, firstDirection] = priorities[0]?.split(':') ?? [];
   return {
     priorities,
+    verifiedAlternativeMilk: params.get('verifiedAlternativeMilk') === 'true' || undefined,
     nearbySort: firstMetric === 'distance' || !firstMetric && params.get('nearbySort') === 'distance' ? 'distance' : undefined,
     match: ['exact', 'similar', 'related'].includes(params.get('match') ?? '') ? params.get('match') as CafeFilters['match'] : 'all',
     includeRelated: params.get('includeRelated') === 'true',

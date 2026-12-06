@@ -1,6 +1,7 @@
 package com.kgd.ranking.application.cafe.dto
 
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
+import com.kgd.ranking.domain.cafe.model.VolumeSource
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -25,6 +26,7 @@ class CafeNearbyRequest(
     val includeRelated: Boolean = false,
     val priorities: List<String> = emptyList(),
     val browseStores: Boolean = false,
+    val verifiedAlternativeMilk: Boolean = false,
 ) { override fun toString() = "CafeNearbyRequest(redacted)" }
 
 data class CafeStoreRecord(
@@ -132,4 +134,22 @@ data class CafeNearbyResult(
     val mapStores: List<CafeNearbyBranch> = emptyList(),
     val comparisonDrinks: List<CafeDrinkResponse> = emptyList(),
     val supplementSources: List<CafeStoreSupplementSource> = emptyList(),
+    val comparisonScope: String = "ALL_ELIGIBLE_NEARBY_RECIPES",
+    val comparisonMetrics: List<CafeNearbyComparisonMetric> = emptyList(),
 )
+
+/** Exact nutrition projection without repeated source, correction and recipe-detail payloads. */
+data class CafeNearbyComparisonMetric(
+    val drinkKey: String, val brandSlug: String, val brandName: String, val menuName: String, val drinkName: String,
+    val temperature: String?, val sizeLabel: String?, val volumeMl: BigDecimal?, val cupVolumeMl: BigDecimal?,
+    val volumeSource: VolumeSource, val caffeineStatus: CaffeineStatus,
+    val sugarG: BigDecimal?, val caffeineMg: BigDecimal?, val kcal: BigDecimal?,
+    val sugarPer100ml: BigDecimal?, val caffeinePer100ml: BigDecimal?, val kcalPer100ml: BigDecimal?,
+) {
+    companion object {
+        fun of(row: CafeDrinkResponse) = CafeNearbyComparisonMetric(row.drinkKey, row.brandSlug, row.brandName,
+            row.menuName, row.drinkName, row.temperature, row.sizeLabel, row.volumeMl, row.cupVolumeMl,
+            row.volumeSource, row.caffeineStatus, row.sugarG, row.caffeineMg, row.kcal,
+            row.sugarPer100ml, row.caffeinePer100ml, row.kcalPer100ml)
+    }
+}

@@ -70,23 +70,39 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val name = row.drinkName.ifBlank { row.menuName }
         val concept = if (q == null) CafeSemanticSearch.assignedConcept(name, row.drinkKey, dictionary)
             else if (row.drinkKey in dictionary.excludedDrinkKeys) null else CafeSemanticSearch.concept(q, dictionary)
-        return row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id)
+        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id))
     }
 
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {
         val where = BooleanBuilder()
         val storedDictionary = dictionary()
         val selectedConcept = query.drinkName?.let { CafeSemanticSearch.concept(it, storedDictionary) }
-        val typed = query.q?.takeIf { it.isNotBlank() }
+        // A seeded literal recipe such as 스타벅스돌체라떼 keeps its established exact tier.
+        val brandTerm = query.q?.takeIf { it.isNotBlank() && CafeSemanticSearch.concept(it, storedDictionary) == null }?.let(CafeBrandSearch::split)
+        val typed = (brandTerm?.second ?: query.q)?.takeIf { it.isNotBlank() }
         // Selecting a proposed family is deliberate. Retain the typed identity for EXACT ranking,
         // while scoping semantic expansion to that selected family only, without persisting an alias.
         val dictionary = if (typed != null && selectedConcept != null && CafeSemanticSearch.concept(typed, storedDictionary) == null &&
             (selectedConcept.aliases + selectedConcept.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(typed)) })
             storedDictionary.copy(concepts = storedDictionary.concepts.map { if (it.id == selectedConcept.id) it.copy(queryAliases = it.queryAliases + typed) else it })
         else storedDictionary
-        val term = query.q?.takeIf { it.isNotBlank() } ?: query.drinkName
+        val term = typed ?: query.drinkName
+        brandTerm?.let { where.and(drink.getString("brandSlug").eq(it.first)) }
         query.drinkName?.let { where.and(searchPredicate(it, true, if (query.q.isNullOrBlank()) query.match else "all", query.includeRelated || query.match == "related", dictionary)) }
-        query.q?.takeIf { it.isNotBlank() }?.let { where.and(searchPredicate(it, false, query.match, query.includeRelated, dictionary)) }
+        typed?.let { input ->
+            val menu = searchPredicate(input, false, query.match, query.includeRelated, dictionary)
+            val brands = if (brandTerm == null) CafeBrandSearch.matching(input) else emptyList()
+            where.and(if (brands.isEmpty()) menu else menu.or(drink.getString("brandSlug").`in`(brands)))
+        }
+        if (query.verifiedAlternativeMilk) {
+            val evidence = BooleanBuilder()
+            CafeMilkEvidence.products.filter { it.status == "verified" && it.options.any { option -> option in setOf("lactose-free", "oat") } }.forEach { product -> product.recipes.forEach { recipe ->
+                keyPredicate(recipe.drinkKey)?.let { key ->
+                    evidence.or(key.and(drink.getString("sourceUrl").eq(product.sourceUrl)).and(drink.getNumber("volumeMl", BigDecimal::class.java).eq(recipe.volumeMl)))
+                }
+            } }
+            where.and(if (evidence.hasValue()) evidence else canonicalName.isNull.and(canonicalName.isNotNull))
+        }
         if (query.brands.isNotEmpty()) where.and(drink.getString("brandSlug").`in`(query.brands))
         if (query.selectedGroups.isNotEmpty()) where.and(drink.getString("drinkGroup").`in`(query.selectedGroups))
         query.temperature?.let { where.and(drink.getString("temperature").eq(it)) }
@@ -145,29 +161,45 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             drink.getString("temperature").eq(fields[2]), drink.getString("sizeLabel").eq(fields[3]),
             drink.getEnum("caffeineStatus", CaffeineStatus::class.java).eq(CaffeineStatus.valueOf(fields[4])),
         ).fetchOne()
-        return row?.toDomain()?.takeIf { CafeDrinkKey.of(it) == key }?.let(CafeDrinkResponse::of)
+        return row?.toDomain()?.takeIf { CafeDrinkKey.of(it) == key }?.let(CafeDrinkResponse::of)?.let(CafeMilkEvidence::annotate)
     }
 
     fun names(q: String): List<CafeDrinkNameCount> {
         val dictionary = dictionary()
-        val concept = CafeSemanticSearch.concept(q, dictionary)
-        var predicate = searchPredicate(q, false, "all", false, dictionary)
+        val brandTerm = q.takeIf { CafeSemanticSearch.concept(it, dictionary) == null }?.let(CafeBrandSearch::split)
+        val input = brandTerm?.second ?: q
+        val concept = CafeSemanticSearch.concept(input, dictionary)
+        var predicate = searchPredicate(input, false, "all", false, dictionary)
         // Partial text may propose a bounded family; only an explicit selection expands search results.
-        if (concept == null && q.isNotBlank()) dictionary.concepts.filter { c -> (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(q)) } }.forEach { c ->
+        if (concept == null && input.isNotBlank()) dictionary.concepts.filter { c -> c.searchVisible && (c.aliases + c.queryAliases).any { CafeSearchNames.canonical(it).contains(CafeSearchNames.canonical(input)) } }.forEach { c ->
             predicate = predicate.or(tierPredicate(c.aliases.first(), CafeMatchType.EXACT, dictionary))
                 .or(tierPredicate(c.aliases.first(), CafeMatchType.SIMILAR, dictionary))
         }
+        brandTerm?.let { predicate = predicate.and(drink.getString("brandSlug").eq(it.first)) }
         val name = canonicalName
         val brands = drink.getString("brandSlug").countDistinct()
         val count = drink.count()
-        val tier = CaseBuilder().`when`(tierPredicate(q, CafeMatchType.EXACT, dictionary)).then(0)
-            .`when`(tierPredicate(q, CafeMatchType.SIMILAR, dictionary)).then(1).otherwise(3).min()
+        val tier = CaseBuilder().`when`(tierPredicate(input, CafeMatchType.EXACT, dictionary)).then(0)
+            .`when`(tierPredicate(input, CafeMatchType.SIMILAR, dictionary)).then(1).otherwise(3).min()
         // SQL projects only grouped names/counts and materializes at most twenty rows (never raw nutrition).
-        return queryFactory.select(name, brands, count, tier).from(drink).where(predicate).groupBy(name)
-            .orderBy(tier.asc(), brands.desc(), count.desc(), name.asc()).limit(20).fetch().map { row ->
+        var priority = CaseBuilder().`when`(canonicalName.isNull).then(0)
+        dictionary.concepts.filter { it.searchVisible && it.searchPriority != 0 }.sortedByDescending { it.searchPriority }.forEach { c ->
+            priority = priority.`when`(tierPredicate(c.aliases.first(), CafeMatchType.EXACT, dictionary).or(tierPredicate(c.aliases.first(), CafeMatchType.SIMILAR, dictionary))).then(c.searchPriority)
+        }
+        val priorityOrder = priority.otherwise(0).max()
+        val menus = queryFactory.select(name, brands, count, tier).from(drink).where(predicate).groupBy(name)
+            .orderBy(tier.asc(), priorityOrder.desc(), brands.desc(), count.desc(), name.asc()).limit(20).fetch().map { row ->
                 CafeDrinkNameCount(row.get(name)!!, row.get(brands)!!.toInt(), row.get(count)!!,
                     when (row.get(tier)) { 0 -> CafeMatchType.EXACT; 1 -> CafeMatchType.SIMILAR; else -> null }, concept?.id)
             }
+        val brandSlugs = CafeBrandSearch.matching(q)
+        val slug = drink.getString("brandSlug")
+        val brandName = drink.getString("brandName")
+        val suggestions = if (brandSlugs.isEmpty()) emptyList() else queryFactory.select(slug, brandName, count).from(drink)
+            .where(slug.`in`(brandSlugs)).groupBy(slug, brandName).orderBy(brandName.asc()).limit(20).fetch().map {
+                CafeDrinkNameCount(it.get(brandName)!!, 1, it.get(count)!!, brandSlug = it.get(slug))
+            }
+        return (suggestions + menus).take(20)
     }
 
     fun variants(name: String): List<CafeDrinkResponse> {
