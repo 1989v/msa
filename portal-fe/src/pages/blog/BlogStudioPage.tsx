@@ -153,7 +153,7 @@ export default function BlogStudioPage() {
               </Link>
               {profile?.handle && (
                 <Link className="blog-btn blog-btn--ghost" to={`/authors/${profile.handle}`}>
-                  내 공간 보기
+                  내 공개 글 보기
                 </Link>
               )}
             </div>
@@ -241,7 +241,7 @@ export default function BlogStudioPage() {
           <section className="blog-form">
             <h2 className="kh-section-label">저자 신청</h2>
             <p className="blog-header__subtitle">
-              승인되면 <code>blog.1989v.com/authors/&lt;핸들&gt;</code> 이 내 공간이 됩니다.
+              승인되면 <code>blog.1989v.com/authors/&lt;핸들&gt;</code> 주소에 내 글이 모입니다.
             </p>
             <label className="blog-field">
               <span>핸들 (영소문자·숫자·하이픈 3~30자)</span>

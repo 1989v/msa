@@ -30,7 +30,7 @@ export default function BlogAuthorPage() {
     >
       <main>
         {space.isLoading && <p className="blog-status">불러오는 중…</p>}
-        {space.isError && <p className="blog-status">작성자를 찾을 수 없습니다.</p>}
+        {space.isError && <p className="blog-status">작성자 정보를 불러오지 못했습니다.</p>}
         {space.data && (
           <>
             <p className="blog-card__meta kh-mono" style={{ marginBottom: 'var(--ko-space-5)' }}>

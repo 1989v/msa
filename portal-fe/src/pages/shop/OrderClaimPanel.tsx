@@ -207,7 +207,7 @@ export default function OrderClaimPanel({ order, onOrderChanged }: { order: Orde
 
 function PreviewBreakdown({ preview }: { preview: ClaimPreview }) {
   return (
-    <div role="group" aria-label="환불 금액 분해" className="checkout-breakdown">
+    <div role="group" aria-label="환불 금액 내역" className="checkout-breakdown">
       {preview.lines.map((l) => (
         <div key={l.lineNo} className="checkout-row">
           <span>{l.productName}</span>
@@ -235,7 +235,7 @@ function PreviewBreakdown({ preview }: { preview: ClaimPreview }) {
         <span className="checkout-num">{won(preview.refundAmount)}</span>
       </div>
       {preview.needsSellerApproval && (
-        <p className="checkout-hint">이미 출고된 상품이 있어 판매자가 반품을 확인한 뒤 환불됩니다. 출고된 판매자의 배송비는 돌려드리지 않습니다.</p>
+        <p className="checkout-hint">이미 발송된 상품은 판매자가 취소 요청을 승인해야 환불됩니다. 그 판매자가 보낸 상품의 배송비는 환불되지 않습니다.</p>
       )}
     </div>
   );

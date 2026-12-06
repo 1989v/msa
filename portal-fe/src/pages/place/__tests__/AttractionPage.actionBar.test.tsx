@@ -215,7 +215,7 @@ describe('하단 행동 바 — 칸', () => {
     renderAt();
     await screen.findByRole('heading', { level: 1, name: '경복궁' });
     reportActions(false, 40);
-    const group = screen.getByRole('group', { name: '이 관광지 바로 하기' });
+    const group = screen.getByRole('group', { name: '바로가기' });
     expect(group).toBe(bar());
     const cells = Array.from(group.querySelectorAll(':scope > .place-action-bar__cell'));
     expect(cells).toHaveLength(4);

@@ -22,7 +22,7 @@ export default function OpenSourceSection({ items }: OpenSourceSectionProps) {
           <h2 className="home-section-title">오픈소스</h2>
         </div>
         <p className="kh-seep home-section-desc">
-          플랫폼 밖에서도 쓰라고 만든 것들입니다. 전부 GitHub 에 공개되어 있습니다.
+          누구나 가져다 쓸 수 있게 GitHub에 공개한 것들입니다.
         </p>
 
         <ul className="oss-grid kh-stagger">

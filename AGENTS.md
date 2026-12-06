@@ -64,6 +64,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 - **백업/복구**: XtraBackup + Binlog PITR → `docker/backup/README.md` (스크립트) · `k8s/infra/prod/backup/` (CronJob 래퍼)
 - **K8s 전환**: 배포 모드 이원화, Eureka 제거, Jib → `docs/adr/ADR-0019-k8s-migration.md`
 - **FE 디자인 가드레일**: AI slop 방지, 타이포/색상/레이아웃/모션/접근성 → `docs/conventions/frontend-design.md`
+- **화면 문구 (필수)**: 사람이 읽는 한국어(버튼·빈 상태·오류·aria-label·SEO·DB 전시 문구)는 쓰기 전에 그 버튼·상태가 하는 일을 코드에서 확인하고 방문자의 말로 쓴다 — 직역(skin→표피)·작업 용어(판·병풍)·구현 설명을 화면에 내보내지 않는다 → `docs/conventions/ui-copy.md`. **`node portal-fe/scripts/lint-ui-copy.mjs` 가 게이트**고 vitest(`uiCopy.test.ts`)가 CI 에서 막는다. 게이트는 문자열만 본다 — 「누르면 일어나는 일과 문구가 같은가」는 규약의 표와 동작 테스트 몫이다. 서브에이전트·Codex 에 화면 작업을 맡길 때는 이 경로를 지시문에 넣는다(그쪽은 `ko-humanizer` 스킬을 못 탄다)
 - **공개 콘텐츠 한영 검색 발견성**: 검색 의도·공유 소개 원본·초기 HTML·언어별 URL·색인·측정 → `docs/conventions/search-discoverability.md`
 - **DESIGN.md 표준 (필수)**: FE 코드 작성 / UI 화면 생성 전 **반드시 root `DESIGN.md` 의 토큰을 우선 참조**. hex 직접 입력 금지. 상세 표준 → `docs/standards/design-md.md`, 인스턴스 → `DESIGN.md`
 - **@Transactional 규칙**: 외부 IO 분리, 중첩 txn 예외 금지, 클래스 레벨 주의 → `docs/conventions/transactional-usage.md`

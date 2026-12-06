@@ -7,7 +7,7 @@ import SharePanel from '../../components/share/SharePanel';
 import { googleMapsDirectionsUrl } from './googleMaps';
 
 const UI = {
-  ko: { group: '이 관광지 바로 하기', directions: '길찾기', save: '찜', call: '전화', jump: '이 페이지 안에서 이동' },
+  ko: { group: '바로가기', directions: '길찾기', save: '찜', call: '전화', jump: '이 페이지 안에서 이동' },
   en: { group: 'Quick actions', directions: 'Directions', save: 'Save', call: 'Call', jump: 'Jump to section' },
 } as const;
 

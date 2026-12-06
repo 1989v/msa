@@ -60,7 +60,7 @@ export default function BlogCategoryPage() {
 
   return (
     <BlogShell
-      title={space?.name ?? '공간'}
+      title={space?.name ?? '주제'}
       subtitle={category?.description ?? space?.description ?? undefined}
       nav={<CategoryNav categories={categories.data ?? []} activePath={path} />}
     >
@@ -68,12 +68,12 @@ export default function BlogCategoryPage() {
         <div className="blog-section-row">
           <h2 className="kh-section-label">글</h2>
           <button type="button" className="blog-chip kh-press" aria-haspopup="dialog" onClick={() => setPickOpen(true)}>
-            아무 글이나
+            글 뽑기
           </button>
         </div>
         {pickOpen && (
           <PickSheet<BlogPostSummary>
-            label="아무 글이나"
+            label="글 뽑기"
             items={pickPool.data ? pickPool.data.items : null}
             error={pickPool.isError}
             render={(post, i) =>
@@ -82,7 +82,7 @@ export default function BlogCategoryPage() {
               `<span class="cd-num">${String(i + 1).padStart(2, '0')}</span></div>`
             }
             describe={(post) => ({ title: post.title, meta: `${post.categoryName} · ${(post.publishedAt ?? '').slice(0, 10)} · ${post.readingMinutes}분` })}
-            caption={['지금 분류', `글 ${pickPool.data?.totalElements ?? 0}편`]}
+            caption={['이 분류의 최근 글', `${pickPool.data?.items.length ?? 0}편에서 뽑기`]}
             goLabel="읽기"
             onGo={(post) => {
               setPickOpen(false);

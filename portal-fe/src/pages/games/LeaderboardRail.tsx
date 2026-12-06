@@ -17,7 +17,7 @@ const ENTRY_LIMIT = 3;
 
 const UI = {
   ko: {
-    section: '지금의 기록',
+    section: '게임별 랭킹',
     label: '게임별 랭킹',
     prev: '이전 랭킹',
     next: '다음 랭킹',

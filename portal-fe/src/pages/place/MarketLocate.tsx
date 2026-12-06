@@ -33,7 +33,7 @@ export default function MarketLocate({ data, lang, onPosition }: {
   const guide = position ? marketLocationGuide(position, data.market as MarketResponse['market'] & { latitude?: number | null; longitude?: number | null }, data.boundary?.polygon, lang) : null;
   return <div className="place-market-locate">
     <button type="button" onClick={locate} disabled={status === 'pending'}>
-      {status === 'pending' ? (en ? 'Locating…' : '위치 확인 중…') : status === 'idle' ? (en ? 'My location' : '내 위치') : (en ? 'Measure again' : '다시 재기')}
+      {status === 'pending' ? (en ? 'Locating…' : '위치 확인 중…') : status === 'idle' ? (en ? 'My location' : '내 위치') : (en ? 'Measure again' : '내 위치 다시 확인')}
     </button>
     <div role="status" aria-live="polite">
       {error && <p>{error}</p>}

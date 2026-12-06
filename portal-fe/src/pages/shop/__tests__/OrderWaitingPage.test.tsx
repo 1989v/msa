@@ -148,6 +148,6 @@ describe('결제 대기 화면', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: '주문 취소' }));
     await waitFor(() => expect(cancelOrder).toHaveBeenCalledWith(501));
-    expect(await screen.findByText('주문을 취소했습니다')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: '주문을 취소했습니다' })).toBeInTheDocument();
   });
 });

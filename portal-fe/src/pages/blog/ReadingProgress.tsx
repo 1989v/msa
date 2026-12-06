@@ -54,7 +54,7 @@ export default function ReadingProgress() {
     <div
       className="blog-progress"
       role="progressbar"
-      aria-label="글 읽은 정도"
+      aria-label="읽은 분량"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}

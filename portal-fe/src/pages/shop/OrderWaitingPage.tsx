@@ -149,10 +149,10 @@ export default function OrderWaitingPage() {
         <h1 className="shop-page-title">
           {outcome === 'success'
             ? '주문이 확정되었습니다'
-            : cancelledByClaim
+            : order.status === 'CANCELLED'
               ? '주문을 취소했습니다'
               : outcome === 'failure'
-                ? '주문이 끝나지 않았습니다'
+                ? '주문을 완료하지 못했습니다'
                 : '주문을 처리하고 있습니다'}
         </h1>
       </header>
@@ -271,7 +271,7 @@ export default function OrderWaitingPage() {
           <h2 id="order-summary-title" className="checkout-panel-title">
             결제 금액
           </h2>
-          <div role="group" aria-label="결제 금액 분해" className="checkout-breakdown">
+          <div role="group" aria-label="결제 금액 내역" className="checkout-breakdown">
             <Row label="상품 금액" value={won(order.itemsAmount)} />
             <Row label="쿠폰 할인" value={order.couponDiscount > 0 ? `−${won(order.couponDiscount)}` : won(0)} />
             <Row label="포인트" value={order.pointAmount > 0 ? `−${won(order.pointAmount)}` : won(0)} />

@@ -128,7 +128,7 @@ export default function BlogEditorPage() {
 
         {!postId && (
           <label className="blog-field">
-            <span>슬러그 (비우면 서버가 정합니다 — 한글 제목이면 날짜+임의값)</span>
+            <span>글 주소 끝부분 (비워 두면 자동으로 만듭니다. 한글 제목이면 날짜와 임의 문자로 만듭니다)</span>
             <input
               className="blog-input"
               value={slug}
@@ -165,7 +165,7 @@ export default function BlogEditorPage() {
         </label>
 
         <label className="blog-field">
-          <span>대표 이미지 URL (업로드는 아직 없습니다 — 외부 주소를 넣습니다)</span>
+          <span>대표 이미지 주소 (다른 곳에 올린 이미지의 주소를 넣어 주세요)</span>
           <input
             className="blog-input"
             value={coverImageUrl}

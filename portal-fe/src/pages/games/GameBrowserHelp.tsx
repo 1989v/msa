@@ -6,7 +6,7 @@ export default function GameBrowserHelp({ status }: { status: string }) {
   if (!kakao && !status) return null;
   const href = window.location.href, intent = android ? chromeIntent(href) : null;
   return <details className="game-browser-help" open={!!status}>
-    <summary>{kakao ? '카카오 큰 화면 도움말' : '전체화면 결과·도움말'}</summary>
+    <summary>{kakao ? '카카오톡에서 크게 보는 방법' : '전체화면 도움말'}</summary>
     {status && <p role="status">{status}</p>}
     {kakao && <><p>카카오의 상하단바와 회전 제한은 웹페이지가 직접 해제할 수 없습니다. 카카오 메뉴에서 외부 브라우저로 열고, 기기 자동 회전 설정을 확인하세요.</p>
       {intent && <a href={intent}>Chrome에서 열기</a>}<button type="button" onClick={() => void copyGameLink(href, navigator.clipboard).then(setCopyStatus)}>현재 링크 복사</button>

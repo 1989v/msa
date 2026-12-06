@@ -37,7 +37,7 @@ export default function HomePage() {
   useSeo({
     title: portalTitle(''),
     description:
-      '직접 설계하고 운영 중인 서비스들 — 한국 관광 검색, 웹 게임 플랫폼, 코드 개념 사전, 커머스 데모. 백엔드 엔지니어 권기덕이 만들고 운영합니다.',
+      '한국 관광지 검색, 웹게임, 블로그, IT 개념 사전, 쇼핑 데모까지 백엔드 엔지니어 권기덕이 직접 만들어 운영하는 서비스 모음입니다.',
     canonical: portalUrl('/'),
     jsonLd: [websiteJsonLd()],
   });
@@ -87,7 +87,7 @@ export default function HomePage() {
   const coarse = useCoarsePointer();
   const gnbItems = [
     ...(services && services.length > 0 ? [{ label: '서비스', anchor: 'services' }] : []),
-    ...(hasTimeline ? [{ label: '지나온 것', anchor: 'portfolio' }] : []),
+    ...(hasTimeline ? [{ label: '경력과 프로젝트', anchor: 'portfolio' }] : []),
     ...(hasOpenSource ? [{ label: '오픈소스', anchor: 'opensource' }] : []),
     ABOUT_ITEM,
   ];
@@ -114,15 +114,14 @@ export default function HomePage() {
               <span className="kh-display-accent">끝까지</span> 만듭니다.
             </h1>
             <p className="kh-seep home-hero-lead">
-              도메인을 쪼개고, 검색과 데이터를 붙이고, 무료 티어 한 대 위에서
-              굴러가게 하는 데까지.
+              관광지 검색부터 웹게임, 블로그, 쇼핑까지 한 개발자가 직접 기획하고 운영합니다.
             </p>
             <div className="kh-seep home-hero-actions">
               <a className="kh-button" href="#services">
                 서비스 둘러보기
                 <span aria-hidden="true">→</span>
               </a>
-              <a href={hasTimeline ? '#portfolio' : '#about'}>{hasTimeline ? '경력·프로젝트 보기' : '운영자 소개'}</a>
+              <a className="home-hero-link" href={hasTimeline ? '#portfolio' : '#about'}>{hasTimeline ? '경력과 프로젝트 보기' : '운영자 소개'}</a>
               {timeline && (
                 <span className="kh-mono home-hero-meta">
                   {timeline.career.yearsInField}년차 · 백엔드

@@ -157,7 +157,7 @@ export default function DealPage() {
           type="search"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="이름 · 제공처 · 혜택으로 찾기"
+          placeholder="이름, 제공처, 혜택 내용으로 검색"
           autoComplete="off"
           maxLength={SEARCH_MAX_LENGTH}
         />
@@ -203,7 +203,7 @@ export default function DealPage() {
           <p className="deal-state kh-status-error">검색에 실패했습니다.</p>
         )}
         {searching && !hitsError && !hitsLoading && hitCount === 0 && (
-          <p className="deal-state">‘{query}’ 에 해당하는 혜택이 없습니다.</p>
+          <p className="deal-state">‘{query}’ 검색 결과가 없습니다.</p>
         )}
 
         {shown.map((section) => (
@@ -230,8 +230,8 @@ export default function DealPage() {
       {/* 조건 변동 고지는 공통 푸터의 슬롯으로 — 공정위 고지는 해당 카드 안에 있다 (ADR-0069). */}
       <Footer>
         <p>
-          혜택 내용과 조건은 각 제공처의 정책에 따라 예고 없이 바뀔 수 있습니다. 최종 조건은
-          이동한 페이지에서 확인하세요.
+          혜택 내용과 조건은 예고 없이 바뀔 수 있습니다. 이용 전에 제공처 페이지에서 최신 조건을
+          확인하세요.
         </p>
       </Footer>
     </div>

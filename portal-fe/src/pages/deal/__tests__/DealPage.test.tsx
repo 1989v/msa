@@ -119,7 +119,7 @@ describe('DealPage', () => {
 
     fireEvent.change(screen.getByLabelText('혜택 검색'), { target: { value: '없는혜택' } });
 
-    expect(await screen.findByText(/에 해당하는 혜택이 없습니다/)).toBeTruthy();
+    expect(await screen.findByText(/검색 결과가 없습니다/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: /해외 호텔 예약/ })).toBeNull();
   });
 

@@ -28,7 +28,7 @@ export default function TechGlossaryPage() {
   const category: string | null = techCategoryFromSlug(slug);
   const labels: Record<string, string> = TECH_CATEGORY_KO;
 
-  const { data: concepts } = useQuery({
+  const { data: concepts, isError } = useQuery({
     queryKey: ['concepts', 'all'],
     queryFn: fetchConcepts,
     staleTime: 30 * 60_000,
@@ -72,7 +72,11 @@ export default function TechGlossaryPage() {
       <p className="glossary-lede">
         {items.length > 0
           ? `${labels[category]} 분야의 개념 ${items.length}개.`
-          : '개념을 불러오는 중…'}
+          : isError
+            ? '개념을 불러오지 못했습니다.'
+            : concepts
+              ? '이 분류에는 아직 개념이 없습니다.'
+              : '개념을 불러오는 중…'}
       </p>
 
       <dl className="glossary-terms">

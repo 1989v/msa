@@ -817,7 +817,7 @@ export default function CafeNearby({
             · 직선거리 기준
           </p>
           <p>
-            매장 {result.totalStores ?? "상한 도달"}곳 · 브랜드{" "}
+            {result.totalStores == null ? "매장 수 확인 불가" : `매장 ${result.totalStores}곳`} · 브랜드{" "}
             {result.matchedBrands}개
           </p>
           {result.coverage.status !== "SUPPORTED" && (
@@ -826,7 +826,7 @@ export default function CafeNearby({
                 (
                   {
                     STALE: "갱신이 지연된 자료입니다.",
-                    LIMITED: "후보 상한에 도달해 일부 매장을 표시합니다.",
+                    LIMITED: "검색 범위에 매장이 많아 일부만 표시합니다.",
                     UNSUPPORTED: "지원하지 않는 지역입니다.",
                   } as Record<string, string>
                 )[result.coverage.status]

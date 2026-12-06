@@ -17,7 +17,7 @@ export function enterGameFullscreen(target: FullscreenTarget, orientation: strin
       const direction = orientation === 'LANDSCAPE' ? 'landscape' : orientation === 'PORTRAIT' ? 'portrait' : null;
       if (!direction) return '전체화면으로 전환했습니다. 화면 방향은 기기 회전 설정을 따릅니다.';
       if (!control?.lock) return '전체화면으로 전환했지만 방향 잠금은 지원되지 않습니다. 기기를 돌리고 자동 회전을 확인하세요.';
-      try { await control.lock(direction); return `전체화면과 ${direction === 'landscape' ? '가로' : '세로'} 잠금 요청이 완료되었습니다.`; }
+      try { await control.lock(direction); return `전체화면으로 바꾸고 화면을 ${direction === 'landscape' ? '가로' : '세로'}로 고정했습니다.`; }
       catch { return '전체화면으로 전환했지만 방향 잠금이 거부되었습니다. 기기를 돌리고 자동 회전을 확인하세요.'; }
     }, () => '전체화면 요청이 거부되었습니다. 현재 플레이 화면은 유지됩니다. 기기 회전·자동 회전 설정이나 외부 브라우저를 이용하세요.');
   } catch { return Promise.resolve('전체화면 요청을 실행하지 못했습니다. 기기 회전·자동 회전 설정이나 외부 브라우저를 이용하세요.'); }

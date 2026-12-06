@@ -37,15 +37,14 @@ export default function PulseStrip({
   const gameCount = games.data?.totalElements ?? null;
 
   return (
-    <section className="pulse" aria-label="지금 이 순간">
+    <section className="pulse" aria-label="서비스 현황">
       <div className="home-inner">
         <div className="pulse-figs">
           <Figure value={openServices} unit="개" label="운영 중인 서비스" />
-          <Figure value={gameCount} unit="종" label="플레이할 수 있는 웹게임" />
-          <Figure value={openSourceCount} unit="개" label="공개 저장소" />
+          <Figure value={gameCount} unit="종" label="웹게임" />
+          <Figure value={openSourceCount} unit="개" label="공개한 오픈소스" />
           <Figure value={yearsInField} unit="년차" label="백엔드 경력" />
         </div>
-        <div className="kh-mono pulse-note">공개 API 응답값 — display/services · games · display/open-source · portfolio/timeline</div>
       </div>
     </section>
   );

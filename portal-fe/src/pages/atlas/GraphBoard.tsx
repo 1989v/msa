@@ -67,7 +67,7 @@ function hiddenLabels(nodes: Node[], degree: Map<string, number>): Set<string> {
  * 그래프 판 — 옵시디언 로컬 그래프처럼 고른 개념을 가운데 두고 깊이 1~2 의 이웃을 힘으로 배치한다.
  * 색은 먹빛 하나에 황토(흐름 · 중심 · 강조)만 쓰고, 유형은 모양으로 가른다. 노드를 누르면 중심이 옮겨 간다.
  */
-export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFull, onSelect, picked, hint = '드래그 · 휠 확대 · 누르면 중심 이동' }: Props) {
+export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFull, onSelect, picked, hint = '끌어서 이동 · 휠로 확대 · 누르면 가운데로' }: Props) {
   const lg = useMemo(() => localGraph(graph, sel, depth, hidden), [graph, sel, depth, hidden]);
   // 시뮬레이션은 ref 의 노드를 움직이고, 그리기는 틱마다 찍은 스냅숏(state)에서 한다
   const [snap, setSnap] = useState<{ nodes: Node[]; links: { a: string; b: string; group: RelationGroup }[] }>({ nodes: [], links: [] });
@@ -183,7 +183,7 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
         ref={svgRef}
         viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`}
         role="img"
-        aria-label={`${graph.concepts.get(sel)?.name} 중심 그래프 — 개념 ${nodes.length}`}
+        aria-label={`${graph.concepts.get(sel)?.name} 중심 그래프 — 개념 ${nodes.length}개`}
         onPointerDown={(e) => onDown(e)}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -246,7 +246,7 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
       <div className="kh-mono atlas-graph__hint" aria-hidden="true">{hint}</div>
       <div className="kh-mono atlas-graph__key" aria-hidden="true">
         <span className="is-flow"><i />흐름</span>
-        <span className="is-cross"><i />가로지름</span>
+        <span className="is-cross"><i />그 밖의 관계</span>
         <span className="is-hier"><i />포함</span>
       </div>
     </div>

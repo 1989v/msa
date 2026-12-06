@@ -79,7 +79,7 @@ describe('BlogHomePage', () => {
   it('공간 입구 카드가 이름·소개·최근 글 제목까지 보여 준다', async () => {
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: '공간' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '주제' })).toBeInTheDocument();
     const harnessCard = (await screen.findByRole('heading', { name: 'AI 하네스' })).closest('a');
     expect(harnessCard).toHaveAttribute('href', '/c/harness');
     expect(harnessCard).toHaveTextContent('도메인별 베스트 CLAUDE.md · 에이전트 하네스 공유');

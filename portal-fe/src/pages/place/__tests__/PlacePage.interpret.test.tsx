@@ -134,7 +134,7 @@ describe('해석 표시', () => {
     expect(calls()).toHaveLength(before);
     // 해석은 표시 상태다 — 다음 질의 파라미터로 옮겨 싣지 않는다
     expect(attrParams(lastCall())).toEqual([]);
-    expect(notice()!.textContent).toContain('‘주차 되는’을 주차 가능 조건으로 읽었습니다. 정보가 있는 곳만 거릅니다');
+    expect(notice()!.textContent).toContain('‘주차 되는’ 표현은 주차 가능 조건으로 적용했습니다. 정보가 있는 곳만 거릅니다');
     expect(chip(/^주차 가능/)).toHaveAttribute('aria-pressed', 'true');
     closeFilters();
   });
@@ -144,7 +144,7 @@ describe('해석 표시', () => {
     await waitFor(() => expect(notice()).not.toBeNull());
 
     expect(notice()!.textContent).toContain(
-      '‘주차 되는’·‘반려견 동반’을 주차 가능·반려동물 동반 조건으로 읽었습니다. 정보가 있는 곳만 거릅니다',
+      '‘주차 되는’·‘반려견 동반’ 표현은 주차 가능·반려동물 동반 조건으로 적용했습니다. 정보가 있는 곳만 거릅니다',
     );
     expect(notice()!.textContent).not.toContain('반려동물 일부 구역');
     expect(chip(/^반려동물 동반/)).toHaveAttribute('aria-pressed', 'true');
@@ -169,8 +169,8 @@ describe('해석 표시', () => {
 
     const correctedLine = document.querySelector('.place-corrected:not(.place-interpreted)')!;
     expect(correctedLine.compareDocumentPosition(notice()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(correctedLine.lastElementChild?.textContent).toBe('원래 검색어 ‘주차 되는 해수욕쟝’(으)로 검색');
-    expect(notice()!.lastElementChild?.textContent).toBe('조건으로 읽지 않고 검색');
+    expect(correctedLine.lastElementChild?.textContent).toBe('입력한 검색어 ‘주차 되는 해수욕쟝’ 결과 보기');
+    expect(notice()!.lastElementChild?.textContent).toBe('입력한 단어를 모두 검색어로 쓰기');
   });
 
   it('영문 — 칩 이름과 ATTRIBUTE_CAPTION 영문을 쓴다', async () => {
@@ -205,11 +205,11 @@ describe('해석 해제', () => {
     closeFilters();
   });
 
-  it('「조건으로 읽지 않고 검색」 → keepConditionWords=true · trigger relax', async () => {
+  it('「입력한 단어를 모두 검색어로 쓰기」 → keepConditionWords=true · trigger relax', async () => {
     await searchFor('주차 되는 해수욕장');
     await waitFor(() => expect(notice()).not.toBeNull());
 
-    fireEvent.click(within(notice() as HTMLElement).getByRole('button', { name: '조건으로 읽지 않고 검색' }));
+    fireEvent.click(within(notice() as HTMLElement).getByRole('button', { name: '입력한 단어를 모두 검색어로 쓰기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ keepConditionWords: true, page: 0 }));
     await waitFor(() =>
       expect(lastSearch()).toMatchObject({ trigger: 'relax', changed: ['keepConditionWords', 'attributes', 'page'] }),
@@ -224,7 +224,7 @@ describe('해석 해제', () => {
     await waitFor(() => expect(lastCall()).toMatchObject({ skipCondition: ['parking'] }));
     closeFilters();
     await waitFor(() => expect(notice()).not.toBeNull());
-    fireEvent.click(within(notice() as HTMLElement).getByRole('button', { name: '조건으로 읽지 않고 검색' }));
+    fireEvent.click(within(notice() as HTMLElement).getByRole('button', { name: '입력한 단어를 모두 검색어로 쓰기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ keepConditionWords: true }));
 
     submitKeyword('주차 되는 해수욕장');
@@ -256,7 +256,7 @@ describe('0건 화면', () => {
   it.each([['NO_EVIDENCE'], ['NO_CONTENT']] as const)('zeroReason=%s → 조건 탓 문구 대신 대상 없음 문구(ko)', async (reason) => {
     zeroReason = () => reason;
     await searchFor('에펠탑');
-    expect(await screen.findByText('찾는 대상이 등록된 관광지 정보에 없습니다. 다른 검색어로 찾아보세요.')).toBeInTheDocument();
+    expect(await screen.findByText('검색어와 맞는 관광지가 없습니다. 다른 검색어로 찾아보세요.')).toBeInTheDocument();
     expect(screen.queryByText(/고른 조건을 모두 만족하는 관광지가 없습니다/)).toBeNull();
   });
 
@@ -274,7 +274,7 @@ describe('0건 화면', () => {
   it('zeroReason 이 없으면 지금 문구 그대로', async () => {
     await searchFor('주차 되는 해수욕장');
     expect(await screen.findByText(/고른 조건을 모두 만족하는 관광지가 없습니다/)).toBeInTheDocument();
-    expect(screen.queryByText(/찾는 대상이 등록된 관광지 정보에 없습니다/)).toBeNull();
+    expect(screen.queryByText(/검색어와 맞는 관광지가 없습니다/)).toBeNull();
   });
 
   it('영문 대상 없음 문구', async () => {
@@ -295,10 +295,10 @@ describe('0건 화면', () => {
     corrected = (q) => (q.keyword && !q.exact ? '경복궁' : null);
     zeroReason = (q) => (q.exact ? 'NO_EVIDENCE' : null);
     await searchFor('경복굼');
-    fireEvent.click(await screen.findByRole('button', { name: '원래 검색어 ‘경복굼’(으)로 검색' }));
+    fireEvent.click(await screen.findByRole('button', { name: '입력한 검색어 ‘경복굼’ 결과 보기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ exact: true }));
 
-    fireEvent.click(await screen.findByRole('button', { name: '교정한 검색어 ‘경복궁’(으)로 검색' }));
+    fireEvent.click(await screen.findByRole('button', { name: '고친 검색어 ‘경복궁’ 결과 보기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ keyword: '경복굼', page: 0 }));
     expect(lastCall().exact).toBeUndefined();
     await waitFor(() => expect(lastSearch()).toMatchObject({ trigger: 'relax', changed: ['exact', 'page'] }));

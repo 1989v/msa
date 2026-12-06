@@ -118,7 +118,7 @@ const UI = {
     emptyReason: '고른 조건을 모두 만족하는 관광지가 없습니다. 아래에서 조건을 풀면 결과가 넓어집니다.',
     emptyNoFilter: '이 범위에 등록된 관광지가 없습니다.',
     // 0건의 이유가 조건이 아니라 검색어일 때(어휘 근거 없음·자모만인 입력) — 조건을 풀라고 권하지 않는다
-    emptyNoMatch: '찾는 대상이 등록된 관광지 정보에 없습니다. 다른 검색어로 찾아보세요.',
+    emptyNoMatch: '검색어와 맞는 관광지가 없습니다. 다른 검색어로 찾아보세요.',
     // 「도쿄 수족관」 — 수족관은 분류로 읽었고, 국내 수족관 중 「도쿄」와 겹치는 곳이 없다
     emptyInCategory: (k: string) => `‘${k}’ 관광지 중에는 나머지 검색어와 겹치는 곳이 없습니다.`,
     searchRelaxed: (k: string, n: number) => `‘${k}’ 결과 ${n.toLocaleString('ko-KR')}건 보기`,
@@ -132,12 +132,12 @@ const UI = {
     relaxAll: '모두 해제',
     sigunguFallback: '시군구',
     sidoFallback: '시·도',
-    corrected: (k: string) => `‘${k}’(으)로 검색한 결과입니다`,
-    searchExact: (k: string) => `원래 검색어 ‘${k}’(으)로 검색`,
-    searchCorrected: (k: string) => `교정한 검색어 ‘${k}’(으)로 검색`,
-    keepConditionWords: '조건으로 읽지 않고 검색',
+    corrected: (k: string) => `‘${k}’ 검색 결과입니다`,
+    searchExact: (k: string) => `입력한 검색어 ‘${k}’ 결과 보기`,
+    searchCorrected: (k: string) => `고친 검색어 ‘${k}’ 결과 보기`,
+    keepConditionWords: '입력한 단어를 모두 검색어로 쓰기',
     failed: '목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
-    mapKeyMissing: '지도 키가 설정되지 않아 목록만 표시합니다',
+    mapKeyMissing: '지금은 지도를 볼 수 없어 목록만 보여 드립니다',
     openInGoogleMaps: '구글맵에서 보기',
     source: '출처: 한국관광공사 TourAPI',
     prev: '이전',
@@ -1640,7 +1640,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         </form>
         {pickOpen && (
           <PickSheet<Attraction>
-            label={lang === 'ko' ? '이 조건에서 아무 데나' : 'Pick one from these'}
+            label={lang === 'ko' ? '조건에 맞는 관광지 뽑기' : 'Pick one from these'}
             items={pickItems}
             error={pickError}
             render={(a, i) =>

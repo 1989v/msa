@@ -108,6 +108,17 @@
   gap: var(--ko-space-5);
 }
 
+/* 주 버튼 옆의 보조 링크 — 색을 주지 않으면 브라우저 기본 파랑으로 나온다 */
+.home-hero-link {
+  font-weight: 500;
+  color: var(--ko-accent-text, var(--ko-accent-primary));
+  text-decoration: none;
+}
+
+.home-hero-link:hover {
+  text-decoration: underline;
+}
+
 .home-hero-meta {
   color: var(--ko-text-muted);
   font-variant-numeric: tabular-nums;
@@ -586,13 +597,6 @@
   font-weight: 600;
   margin-left: 3px;
   color: var(--ko-text-secondary);
-}
-
-.pulse-note {
-  font-size: var(--ko-text-xs);
-  color: var(--ko-text-muted);
-  padding: var(--ko-space-2) 0 var(--ko-space-3);
-  border-top: 1px solid var(--ko-border-subtle);
 }
 
 /* ─── 서비스 섹션 — 글 옆에 그 서비스의 판 ──────────────────────────────── */

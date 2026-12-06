@@ -35,7 +35,7 @@ export default function UnifiedSearchPage() {
 
   useSeo({
     title: portalTitle(q ? `‘${q}’ 검색` : '통합 검색'),
-    description: '관광지 · 블로그 글 · 게임 · 개념 사전 · 혜택 · 서비스 · 상품을 한 번에 찾는다.',
+    description: '관광지 · 블로그 글 · 게임 · 개념 사전 · 혜택 · 서비스 · 상품을 한 번에 찾습니다.',
     noindex: true,
   });
 
@@ -155,7 +155,7 @@ export default function UnifiedSearchPage() {
           )}
           {state === 'idle' && q && result && groups.length === 0 && (
             <div className="kh-status" role="status">
-              <span className="kh-status-title">‘{q}’ 에 맞는 것이 없습니다</span>
+              <span className="kh-status-title">‘{q}’ 검색 결과가 없습니다</span>
               <span>다른 말로 바꾸거나 대상을 「전체」로 넓혀 보세요.</span>
             </div>
           )}

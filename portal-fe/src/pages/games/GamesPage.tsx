@@ -370,7 +370,7 @@ export default function GamesPage() {
           disabled={games.length === 0}
           onClick={() => setPickOpen(true)}
         >
-          {lang === 'en' ? 'Pick one' : '뭐 하지'}
+          {lang === 'en' ? 'Pick one' : '게임 뽑기'}
         </button>
         <div className="games-tags">
           <button
@@ -498,7 +498,7 @@ export default function GamesPage() {
       </div>
       {pickOpen && (
         <PickSheet<GameSummary>
-          label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 아무거나'}
+          label={lang === 'en' ? 'Pick one from this list' : '이 목록에서 게임 뽑기'}
           items={games}
           render={(g, i) =>
             `<div class="cd-photo" data-src="${escapeHtml(g.thumbnailUrl)}"></div>` +

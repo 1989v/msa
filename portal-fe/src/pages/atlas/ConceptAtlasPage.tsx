@@ -62,7 +62,7 @@ export default function ConceptAtlasPage() {
 
   const seoPath = conceptId ? `/tech/c/${conceptId}` : domainParam ? `/tech/d/${domainParam}` : '/tech';
   useSeo({
-    title: domain && !conceptId ? portalTitle(`${domain.name} · 개념 아틀라스`) : PORTAL_PAGES['/tech'].title,
+    title: domain && !conceptId ? portalTitle(`${domain.name} · IT 개념 사전`) : PORTAL_PAGES['/tech'].title,
     description: domain?.description ?? PORTAL_PAGES['/tech'].description,
     canonical: portalUrl(seoPath),
   });
@@ -73,7 +73,7 @@ export default function ConceptAtlasPage() {
   } else if (graph.isError || !g || !atlas) {
     body = (
       <main className="atlas-status">
-        <p>개념 그래프를 불러오지 못했다. 다른 서비스는 그대로 동작한다.</p>
+        <p>개념 지도를 불러오지 못했습니다.</p>
         <button type="button" className="kh-button" onClick={() => window.location.reload()}>다시 시도</button>
       </main>
     );
@@ -88,7 +88,7 @@ export default function ConceptAtlasPage() {
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d="M12.5 4.5 7 10l5.5 5.5" />
           </svg>
-          {domain ? `${domain.name} 병풍` : '아틀라스'}
+          {domain ? domain.name : 'IT 개념 사전'}
         </Link>
         <ConceptPanel
           conceptId={conceptId}
@@ -103,7 +103,7 @@ export default function ConceptAtlasPage() {
   } else if (!domain) {
     body = (
       <main className="atlas-status">
-        <p>그런 도메인이 없다. <Link to="/tech">아틀라스로</Link></p>
+        <p>찾는 분야가 없습니다. <Link to="/tech">IT 개념 사전으로</Link></p>
       </main>
     );
   } else {
@@ -121,7 +121,7 @@ export default function ConceptAtlasPage() {
 
   return (
     <div className="atlas-page">
-      <GNB pageLabel="IT" items={DRILL_NAV} />
+      <GNB pageLabel="IT 개념 사전" items={DRILL_NAV} />
       {body}
     </div>
   );

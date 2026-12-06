@@ -18,7 +18,7 @@ const validPage = (value: string | null) => /^\d+$/.test(value ?? '') ? Math.min
 export default function UnifiedSearchPage({ navigate = (href: string) => window.location.assign(href) }: { navigate?: (href: string) => void }) {
   useHeritageSurface();
   const desktop = useCafeDesktop();
-  useSeo({ title: '검색 | 1989v', description: '게임, 장소, 카페 음료를 검색하고 바로 이동하세요.', canonical: 'https://1989v.com/search', noindex: true });
+  useSeo({ title: '검색 | 1989v', description: '관광지, 게임, 블로그 글, IT 개념 등 여러 서비스의 결과를 한 번에 찾습니다.', canonical: 'https://1989v.com/search', noindex: true });
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
   const [all, setAll] = useState(params.get('all') === '1');
@@ -43,8 +43,8 @@ export default function UnifiedSearchPage({ navigate = (href: string) => window.
   return <>{desktop && <GNB showProfileLinks={false} items={[{ label: '홈', href: '/' }]} />}<main className="unified-search">
     {!desktop && <header><a className="unified-brand" href="/" aria-label="1989v 홈">1989v<span className="kh-mono"> / SEARCH</span></a><AppInstallMenu /><ThemeToggle /></header>}
     <section aria-labelledby="unified-title">
-      <p className="unified-eyebrow">찾고, 바로 가기</p><h1 className="kh-display" id="unified-title">무엇을 찾으세요?</h1>
-      <p className="unified-intro">게임, 장소, 카페 음료까지 한 번에 찾아보세요.</p>
+      <p className="unified-eyebrow">통합 검색</p><h1 className="kh-display" id="unified-title">무엇을 찾으세요?</h1>
+      <p className="unified-intro">관광지, 게임, 블로그 글, IT 개념까지 한 번에 찾아보세요.</p>
       <label className="unified-input-label" htmlFor="unified-query">검색어</label>
       <input className="kh-field" id="unified-query" role="combobox" aria-autocomplete="list" aria-expanded={!!result?.hits.length} aria-controls={search.listId} aria-activedescendant={activeId}
         autoComplete="off" placeholder="게임명, 장소명, 음료명" maxLength={120} value={q}
@@ -53,9 +53,9 @@ export default function UnifiedSearchPage({ navigate = (href: string) => window.
         onKeyDown={event => search.onKeyDown(event, open, () => { invalidate(); setQ(''); })} />
       <div className="unified-toolbar"><button className="kh-button kh-button-ghost" type="button" disabled={!q.trim()} onClick={() => fullResults()}>전체 결과 보기</button></div>
       <div role="status" aria-live="polite">
-        {status === 'idle' && '이름을 입력하면 바로 갈 수 있는 결과를 보여드립니다.'}
+        {status === 'idle' && '검색어를 입력하면 결과가 바로 나옵니다.'}
         {status === 'loading' && '검색 중…'}
-        {status === 'error' && '검색을 불러오지 못했습니다. 잠시 후 다시 입력해 주세요.'}
+        {status === 'error' && '검색 결과를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'}
         {status === 'ready' && (result?.hits.length ? `${all ? result.total : result.hits.length}개 결과 · 방향키로 선택하고 Enter로 이동` : '검색 결과가 없습니다.')}
       </div>
       <ul id={search.listId} role="listbox" aria-label="검색 결과" aria-busy={status === 'loading'}>

@@ -101,7 +101,7 @@ describe('주문서 화면', () => {
     vi.mocked(fetchOrderSheet).mockResolvedValue(sheet());
     renderPage();
 
-    const breakdown = await screen.findByRole('group', { name: '결제 금액 분해' });
+    const breakdown = await screen.findByRole('group', { name: '결제 금액 내역' });
     const row = (label: string) => within(breakdown).getByText(label).closest('div') as HTMLElement;
     expect(within(row('상품 금액')).getByText('₩30,000')).toBeInTheDocument();
     expect(within(row('쿠폰 할인')).getByText('−₩1,234')).toBeInTheDocument();
@@ -152,7 +152,7 @@ describe('주문서 화면', () => {
     for (const k of PRICE_KEYS) expect(keys.has(k), `요청에 ${k} 가 실렸다`).toBe(false);
 
     // 새 주문서의 서버 값으로 바뀐다
-    const breakdown = screen.getByRole('group', { name: '결제 금액 분해' });
+    const breakdown = screen.getByRole('group', { name: '결제 금액 내역' });
     await waitFor(() => expect(within(breakdown).getByText('₩26,500')).toBeInTheDocument());
   });
 

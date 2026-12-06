@@ -18,7 +18,7 @@ export default function TileGrid({ services }: TileGridProps) {
 
   return (
     <div className="home-index">
-      <div className="kh-mono home-index-label">전체 진입점 · {services.length}</div>
+      <div className="kh-mono home-index-label">전체 서비스 · {services.length}</div>
       <ul className="tile-grid">
         {services.map((service) => (
           <li key={service.code}>

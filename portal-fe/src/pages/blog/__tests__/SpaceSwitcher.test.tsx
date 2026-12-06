@@ -54,9 +54,9 @@ describe('SpaceSwitcher', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole('button', { name: /공간/ }));
+    await user.click(screen.getByRole('button', { name: /주제/ }));
 
-    const sheet = screen.getByRole('dialog', { name: '공간' });
+    const sheet = screen.getByRole('dialog', { name: '주제' });
     expect(sheet).toHaveTextContent('AI 하네스');
     expect(sheet).toHaveTextContent('도메인별 베스트 CLAUDE.md · 에이전트 하네스 공유');
     expect(sheet).toHaveTextContent('9'); // harness postCount

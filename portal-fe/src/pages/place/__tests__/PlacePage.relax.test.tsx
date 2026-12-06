@@ -370,19 +370,19 @@ describe('교정 안내 · 원래 검색어로 검색', () => {
     renderPage();
     await screen.findByText('검색 결과가 없습니다');
     submitKeyword('경복궁ㅇ');
-    expect(await screen.findByText('‘경복궁’(으)로 검색한 결과입니다')).toBeInTheDocument();
+    expect(await screen.findByText('‘경복궁’ 검색 결과입니다')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '원래 검색어 ‘경복궁ㅇ’(으)로 검색' }));
+    fireEvent.click(screen.getByRole('button', { name: '입력한 검색어 ‘경복궁ㅇ’ 결과 보기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ keyword: '경복궁ㅇ', exact: true, page: 0 }));
     await waitFor(() => expect(lastSearch()).toMatchObject({ trigger: 'relax', changed: ['exact', 'page'] }));
-    expect(screen.queryByText('‘경복궁’(으)로 검색한 결과입니다')).toBeNull();
+    expect(screen.queryByText('‘경복궁’ 검색 결과입니다')).toBeNull();
   });
 
   it('검색어를 바꾸면 질의에서 exact 가 빠진다', async () => {
     renderPage();
     await screen.findByText('검색 결과가 없습니다');
     submitKeyword('경복궁ㅇ');
-    fireEvent.click(await screen.findByRole('button', { name: '원래 검색어 ‘경복궁ㅇ’(으)로 검색' }));
+    fireEvent.click(await screen.findByRole('button', { name: '입력한 검색어 ‘경복궁ㅇ’ 결과 보기' }));
     await waitFor(() => expect(lastCall()).toMatchObject({ exact: true }));
 
     submitKeyword('창덕궁');

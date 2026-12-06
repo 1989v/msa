@@ -75,7 +75,7 @@ export default function ShopPage() {
   useHeritageSurface();
   useSeo({
     title: portalTitle('스토어'),
-    description: 'MSA 커머스 플랫폼 데모 스토어 — 상품 검색·추천·주문 플로우를 실제 서비스로 확인할 수 있습니다.',
+    description: '상품을 검색하고 장바구니에 담아 주문까지 해 볼 수 있는 쇼핑 데모입니다.',
     canonical: portalUrl('/shop'),
   });
   const navigate = useNavigate();
@@ -256,12 +256,12 @@ export default function ShopPage() {
             검색
           </button>
           <button type="button" className="kh-button kh-button-ghost shop-pick-btn" aria-haspopup="dialog" onClick={openPick}>
-            아무거나
+            상품 뽑기
           </button>
         </form>
         {pickOpen && (
           <PickSheet<DisplayProduct>
-            label="이 결과에서 아무거나"
+            label="상품 뽑기"
             items={pick ? pick.items : null}
             error={pickError}
             render={(p, i) =>
@@ -347,7 +347,7 @@ export default function ShopPage() {
             </div>
 
             {totalPages > 1 && (
-              <nav className="shop-pagination" aria-label="페이지네이션">
+              <nav className="shop-pagination" aria-label="상품 목록 페이지 이동">
                 <button
                   type="button"
                   className="shop-btn-secondary"

@@ -29,7 +29,7 @@ export default function ShopProductDetailPage() {
   const [loading, setLoading] = useState(true);
   useSeo({
     title: product ? portalTitle(`${product.name} — 스토어`) : '',
-    description: product ? `${product.name} — ${formatWon(product.price)}. MSA 커머스 데모 스토어에서 주문 플로우를 확인해 보세요.` : undefined,
+    description: product ? `${product.name} — ${formatWon(product.price)}. 쇼핑 데모에서 가격과 재고를 확인하고 주문 과정을 체험해 보세요.` : undefined,
     canonical: id ? portalUrl(`/shop/products/${id}`) : undefined,
   });
   const [error, setError] = useState<string | null>(null);

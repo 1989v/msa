@@ -86,8 +86,8 @@ export default function BlogHomePage() {
     >
       <main>
         {spaces.length > 0 && (
-          <section aria-label="공간">
-            <h2 className="kh-section-label">공간</h2>
+          <section aria-label="주제">
+            <h2 className="kh-section-label">주제</h2>
             <ul className="blog-spaces">
               {spaces.map((space, i) => (
                 <SpaceCard
@@ -103,12 +103,12 @@ export default function BlogHomePage() {
         <div className="blog-section-row">
           <h2 className="kh-section-label">최신 글</h2>
           <button type="button" className="blog-chip kh-press" aria-haspopup="dialog" onClick={() => setPickOpen(true)}>
-            아무 글이나
+            글 뽑기
           </button>
         </div>
         {pickOpen && (
           <PickSheet<BlogPostSummary>
-            label="아무 글이나"
+            label="글 뽑기"
             items={pickPool.data ? pickPool.data.items : null}
             error={pickPool.isError}
             render={(post, i) =>
@@ -117,7 +117,7 @@ export default function BlogHomePage() {
               `<span class="cd-num">${String(i + 1).padStart(2, '0')}</span></div>`
             }
             describe={(post) => ({ title: post.title, meta: `${post.categoryName} · ${(post.publishedAt ?? '').slice(0, 10)} · ${post.readingMinutes}분` })}
-            caption={['지금 분류', `글 ${pickPool.data?.totalElements ?? 0}편`]}
+            caption={['최근 글', `${pickPool.data?.items.length ?? 0}편에서 뽑기`]}
             goLabel="읽기"
             onGo={(post) => {
               setPickOpen(false);

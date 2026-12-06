@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <section className="privacy-section">
               <h2>1. 이 방침이 적용되는 범위</h2>
               <p>
-                이 방침은 <strong>1989v.com</strong> 과 그 하위 서비스에 적용됩니다 —
+                이 방침은 <strong>1989v.com</strong>과 그 하위 서비스에 적용됩니다 —
                 게임(game), 관광지 검색(place), 블로그(blog), 혜택 링크(deal), 스토어(/shop),
                 개념 사전(/tech).
               </p>

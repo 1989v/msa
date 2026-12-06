@@ -64,7 +64,7 @@ describe('주문 상세 — 취소 · 구매 확정', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /머그/ }));
     fireEvent.click(selectOne);
 
-    const preview = await screen.findByRole('group', { name: '환불 금액 분해' });
+    const preview = await screen.findByRole('group', { name: '환불 금액 내역' });
     expect(previewClaim).toHaveBeenCalledWith(501, [1]);
     expect(within(preview).getByText('₩16,990')).toBeInTheDocument();
     expect(within(preview).getByText('할인 유지 · 돌려받지 않음')).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('주문 상세 — 취소 · 구매 확정', () => {
     render(<OrderClaimPanel order={order()} onOrderChanged={vi.fn()} />);
 
     fireEvent.click(await screen.findByRole('button', { name: '전체 취소' }));
-    const preview = await screen.findByRole('group', { name: '환불 금액 분해' });
+    const preview = await screen.findByRole('group', { name: '환불 금액 내역' });
     expect(previewClaim).toHaveBeenCalledWith(501, null);
     expect(within(preview).getByText('돌려받음(사용 기간 내)')).toBeInTheDocument();
 

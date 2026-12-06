@@ -479,7 +479,7 @@ export default function GameDetailPage() {
                 있을 때 안 보이면 처음부터 다시 할까 봐 망설인다 */}
             {continueHint && (
               <p className="game-stage-continue">
-                {lang === 'en' ? 'Resumes from your saved progress.' : '저장된 진행에서 이어갑니다.'}
+                {lang === 'en' ? 'Resumes from your saved progress.' : '저장한 곳부터 이어서 합니다.'}
               </p>
             )}
           </div>

@@ -11,6 +11,8 @@ export interface DispenserStageProps<T> {
   onChange?: (item: T, index: number) => void;
   /** 일어난 정면 카드를 탭·클릭·Enter 했을 때 — 링크로 보낸다 */
   onActivate?: (item: T) => void;
+  /** 뽑기가 돌기 시작할 때 — 앞서 뽑힌 것은 이때부터 결과가 아니다 */
+  onSpinStart?: () => void;
   /** 스핀이 멈추고 하나가 섰을 때 */
   onPicked?: (item: T) => void;
   minCards?: number;
@@ -37,6 +39,7 @@ export default function DispenserStage<T>({
   render,
   onChange,
   onActivate,
+  onSpinStart,
   onPicked,
   minCards,
   skin = 'hanji',
@@ -81,6 +84,7 @@ export default function DispenserStage<T>({
     const api = apiRef.current;
     if (!api || spinning) return;
     setSpinning(true);
+    onSpinStart?.();
     void api.spinTo('random').then((item) => {
       setSpinning(false);
       onPicked?.(item);

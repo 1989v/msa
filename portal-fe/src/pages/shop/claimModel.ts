@@ -24,7 +24,7 @@ export function canConfirmPurchase(order: OrderDetail, claims: Claim[]): boolean
 
 export function claimStatusLabel(c: Claim): string {
   if (c.status === 'REFUNDED') return '환불 완료';
-  if (c.status === 'REJECTED') return '취소 반려';
+  if (c.status === 'REJECTED') return '취소 거절';
   if (c.stuck) return '처리 지연 — 확인 중';
   if (c.step === 'SELLER_DECISION') return '판매자 확인 중 · 이미 출고';
   if (c.status === 'APPROVED') return '환불 처리 중';

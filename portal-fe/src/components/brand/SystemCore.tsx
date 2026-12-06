@@ -338,10 +338,10 @@ export default function SystemCore() {
     <div
       className="kh-slab kh-grain home-core"
       role="img"
-      aria-label="운영 중인 서비스 토폴로지 — 요청이 게이트웨이를 지나 서비스와 카프카로 흐른다"
+      aria-label="운영 중인 서비스 구성도. 요청이 게이트웨이를 지나 각 서비스와 카프카로 전달됩니다"
     >
       <canvas ref={canvasRef} className="home-core-canvas" />
-      {!hintHidden && <span className="kh-mono home-core-hint">노드에 포인터를 올리거나 탭해 보세요</span>}
+      {!hintHidden && <span className="kh-mono home-core-hint">구성도를 눌러 보세요</span>}
       <div className="kh-mono home-core-cap">
         <span>&lt; / system_core &gt;</span>
         <span>

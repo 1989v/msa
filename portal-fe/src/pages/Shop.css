@@ -34,6 +34,12 @@
   margin-bottom: var(--ko-space-5);
 }
 
+/* 버튼 글자는 줄을 바꾸지 않는다 — 좁은 화면에서는 입력란이 대신 줄어든다 */
+.shop-search-form button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .shop-search-input {
   flex: 1;
   min-height: 44px;
@@ -59,6 +65,7 @@
 .shop-search-input-wrap {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
 }
 

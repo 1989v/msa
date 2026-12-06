@@ -97,7 +97,7 @@ export default function PartyDialog({
         </button>
         <h2 className="party-title">🎲 랜덤레이스</h2>
         <p className="party-sub">
-          참가자와 방식만 정하면, <b>어느 게임으로 정할지는 뽑아서</b> 바로 시작한다.
+          참가자와 방식만 정하면 <b>게임은 무작위로 골라</b> 바로 시작합니다.
         </p>
 
         <section className="party-sec">
@@ -167,8 +167,8 @@ export default function PartyDialog({
           {rolling ? rolling : '🎲 랜덤으로 돌리기'}
         </button>
         <p className="party-note">
-          참가자 이름은 이 기기에만 두고 어디로도 보내지 않는다. 결과는 미리 정해 두지 않고
-          고른 게임이 실제로 돌려서 낸다.
+          참가자 이름은 이 기기에만 저장하고 다른 곳으로 보내지 않습니다. 결과는 미리 정해 두지 않고
+          고른 게임을 실제로 진행해 정합니다.
         </p>
       </div>
     </div>

@@ -48,7 +48,7 @@ export default function PickSheet<T>({
       {error && <p className="kh-status kh-status-error">목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
       {!error && items === null && <div className="kh-skeleton dsp-skeleton" aria-label="불러오는 중" />}
       {!error && items !== null && items.length === 0 && (
-        <p className="kh-status">이 조건에는 뽑을 것이 없습니다. 필터를 풀어 보세요.</p>
+        <p className="kh-status">지금은 뽑을 항목이 없습니다.</p>
       )}
       {!error && shownItems && shownItems.length > 0 && (
         <>
@@ -59,8 +59,12 @@ export default function PickSheet<T>({
             skin={skin}
             label={label}
             caption={caption}
-            pickLabel="다시 뽑기"
+            pickLabel={settled ? '다시 뽑기' : '뽑는 중…'}
             spinOnMount
+            onSpinStart={() => {
+              setSettled(false);
+              setPicked(null);
+            }}
             onActivate={(item) => {
               // 일어난 카드를 누르는 것도 "가기" 다 — 멈춘 뒤에만
               if (settled) onGo(item);
@@ -75,7 +79,7 @@ export default function PickSheet<T>({
             }}
           />
           <div className={`dsp-result${settled ? '' : ' dsp-result--pending'}`} aria-live="polite">
-            <span className="kh-mono dsp-pick-label">{settled ? '뽑힌 것' : '돌리는 중'}</span>
+            <span className="kh-mono dsp-pick-label">{settled ? '뽑힌 항목' : '뽑는 중'}</span>
             <b key={shown?.title ?? ''} className="dsp-pick-title">{shown?.title ?? '…'}</b>
             {shown?.meta && <span className="kh-mono dsp-pick-meta">{shown.meta}</span>}
             <div className="dsp-result-acts">

@@ -306,7 +306,7 @@ function TabBody({ c, tab }: { c: Concept; tab: Tab }) {
   const drill = useDrill();
   if (tab === 'concept') return <p>{c.description}</p>;
   if (tab === 'applied') {
-    if (!c.applied) return <p className="td-empty">이 서비스의 적용 기록이 없다.</p>;
+    if (!c.applied) return <p className="td-empty">이 서비스에 적용한 기록이 없습니다.</p>;
     return (
       <>
         {c.applied.summary && <p>{c.applied.summary}</p>}
@@ -323,7 +323,7 @@ function TabBody({ c, tab }: { c: Concept; tab: Tab }) {
       </>
     );
   }
-  if (!c.code || c.code.length === 0) return <p className="td-empty">연결된 코드가 없다.</p>;
+  if (!c.code || c.code.length === 0) return <p className="td-empty">연결된 코드가 없습니다.</p>;
   return (
     <>
       {c.code.map((ref) => (
@@ -415,11 +415,11 @@ function Level({
         </div>
       ) : sub ? (
         <div className="td-sub">
-          <p className="td-leaf">하위 개념 사이에 흐름이 없어 그림 대신 목록으로 보인다 — 눌러서 한 단계 더 연다.</p>
+          <p className="td-leaf">하위 개념 사이에 흐름이 없어 그림 대신 목록으로 보여 드립니다. 누르면 한 단계 더 열립니다.</p>
           <Related owner={step.id} picked={path[index + 1]?.id} onPick={onPick} title="하위 개념" />
         </div>
       ) : (
-        <p className="td-leaf">더 나뉘는 하위 단계가 없는 개념이다 — 설명 · 적용 상태 · 코드만 있다.</p>
+        <p className="td-leaf">이 개념이 마지막 단계입니다.</p>
       )}
       <div className="td-tabs" role="tablist" aria-label={`${c.name} 상세 탭`} ref={tabsRef}>
         {TABS.map(([k, label], i) => (
@@ -460,7 +460,7 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
       techArticleJsonLd(page.path, page.title, data.updated),
       breadcrumbJsonLd('ko', [
         { name: '홈', url: portalUrl('/') },
-        { name: 'IT', url: portalUrl('/tech') },
+        { name: 'IT 개념 사전', url: portalUrl('/tech') },
         { name: page.title, url: portalUrl(page.path) },
       ]),
     ],
@@ -499,7 +499,7 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
   return (
     <DrillContext.Provider value={data}>
       <div className="td-page" data-source-hash={data.sourceHash}>
-        <GNB pageLabel="IT" items={DRILL_NAV} />
+        <GNB pageLabel="IT 개념 사전" items={DRILL_NAV} />
         <main className="td-main">
           <p className="td-build">
             빌드 커밋 {data.gitSha} · 갱신 {data.updated}
@@ -525,8 +525,8 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
             <Diagram owner={data.root} picked={path[0]?.id} onPick={pick(0, data.root)} />
             <Related owner={data.root} picked={path[0]?.id} onPick={pick(0, data.root)} />
             <p className="td-hint">
-              단계를 누르면 아래에 상세가 열린다 — 위에는 그 단계의 상세 다이어그램, 밑에는 [개념] [현재 적용 상태] [코드] 탭.
-              상세 다이어그램의 노드를 누르면 그 단계 안에 한 단계 더 열린다. 겹친 상자([상세보기])는 상세 다이어그램이 있는 단계다.
+              단계를 누르면 아래에 [개념] [현재 적용 상태] [코드] 탭이 열립니다.
+              겹친 상자([상세보기])를 누르면 하위 개념을 그림이나 목록으로 볼 수 있습니다.
             </p>
           </section>
 

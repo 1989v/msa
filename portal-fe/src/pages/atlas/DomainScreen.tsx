@@ -108,7 +108,7 @@ export default function DomainScreen({ graph, domain, sel, descriptions, onSelec
             <span>개념 <b>{domain.conceptIds.length}</b></span>
             <span>묶음 <b>{groups.length}</b></span>
             <span>흐름 <b>{flows}</b></span>
-            <span>가로지름 <b>{cross}</b></span>
+            <span>그 밖의 관계 <b>{cross}</b></span>
           </div>
           <button type="button" className="kh-mono atlas-chip" aria-pressed={allOpen} onClick={expandAll}>
             {allOpen ? '모두 접기' : '모두 펼치기'}
@@ -129,7 +129,7 @@ export default function DomainScreen({ graph, domain, sel, descriptions, onSelec
             document.querySelector('.atlas-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
           picked={picked}
-          hint="드래그 · 휠 확대 · 묶음을 누르면 아래에 펼친다"
+          hint="끌어서 이동 · 휠로 확대 · 묶음을 누르면 아래에 펼쳐집니다"
         />
       </div>
 
@@ -247,7 +247,7 @@ function Tree({ ids, ...p }: RowProps & { ids: string[] }) {
               <span className="atlas-row__name">{c?.name ?? id}</span>
               <span className="kh-mono atlas-row__meta">
                 {hidden > 0 && <span className="atlas-row__hidden">관계 {hidden}</span>}
-                {foreign && <span className="atlas-row__seal">다른 도메인</span>}
+                {foreign && <span className="atlas-row__seal">다른 분야</span>}
                 {kids.length > 0 && (
                   <>
                     {descendantCount(p.graph, id)}
@@ -331,7 +331,7 @@ function JumpSearch({ graph, onPick }: { graph: Graph; onPick: (id: string) => v
       />
       {q.trim() && (
         <ul id="atlas-jump-list" role="listbox" className="atlas-jump__list">
-          {hits.length === 0 && <li className="atlas-muted atlas-jump__none">맞는 개념이 없다</li>}
+          {hits.length === 0 && <li className="atlas-muted atlas-jump__none">일치하는 개념이 없습니다</li>}
           {hits.map((h, i) => {
             const at = h.name.toLowerCase().indexOf(lower);
             return (

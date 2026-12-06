@@ -142,7 +142,7 @@ export function gameHubGuide(lang) {
       'Open a game to read its introduction, player mode and mobile support, then press Play. Games run in your browser without installing an app; controls and supported devices vary by game.',
       'You can start playing without an account. Sign in to keep personal play records. You can also rate games. Saved progress and online multiplayer are available only in games that support them.',
     ] : [
-      '장르별로 둘러보고 태그로 목록을 좁히거나 인기·신작·평점 순으로 정렬해 보세요. 뭐 하지 버튼은 현재 목록에서 게임 하나를 골라줍니다.',
+      '장르별로 둘러보고 태그로 목록을 좁히거나 인기·신작·평점 순으로 정렬해 보세요. 게임 뽑기 버튼을 누르면 지금 목록에서 게임 하나를 골라 줍니다.',
       '게임을 열어 소개와 플레이 인원, 모바일 지원 여부를 확인한 뒤 플레이 버튼을 누르세요. 앱 설치 없이 브라우저에서 실행되며, 조작법과 지원 기기는 게임마다 다릅니다.',
       '계정 없이 플레이를 시작할 수 있습니다. 로그인하면 개인 플레이 기록을 남길 수 있습니다. 게임을 평가하는 기능도 제공합니다. 진행 저장과 온라인 멀티플레이는 해당 기능을 지원하는 게임에서 이용할 수 있습니다.',
     ],
@@ -535,7 +535,7 @@ export function regionIntro(lang, region, attractionCount = null) {
     ? `Visit ${name}, South Korea: ${count ? `${count.toLocaleString('en')} ` : ''}tourist attractions${
         isSido ? ' by district' : ''
       } — nature, history, culture and leisure spots with maps, photos and directions from official tourism data.`
-    : `${name} 여행에서 가볼 만한 자연·역사·문화·레포츠 관광지${count ? ` ${count.toLocaleString('ko')}곳` : ''}을 ${
+    : `${name} 여행에서 가볼 만한 자연·역사·문화·레포츠 관광지${count ? ` ${count.toLocaleString('ko')}곳을` : '를'} ${
         isSido ? '시·군·구별로 ' : ''
       }모았습니다. 한국관광공사 공식 데이터로 지도·사진과 가는 길을 확인하세요.`;
 }
@@ -1341,7 +1341,7 @@ export function techGlossaryMeta(category, concepts = []) {
   return {
     title: `${name} 용어집 — ${n}개 개념 정리 | ${PORTAL_BRAND}`,
     description: clampDescription(
-      `${name} 분야의 개념 ${n}개를 한 장에 모았습니다${picks ? `. ${picks} 등` : ''} — 코드베이스에서 뽑아 뜻과 관계를 정리했습니다.`,
+      `${name} 분야의 개념 ${n}개를 한 장에 모았습니다${picks ? `. ${picks} 등` : ''} — 실제 서비스 코드에서 뽑아 뜻과 관계를 정리했습니다.`,
     ),
     canonical: techGlossaryUrl(category),
     image: ogCardUrl(PORTAL_ORIGIN, 'portal'),
@@ -1386,37 +1386,37 @@ export const PORTAL_PAGES = {
   '/': {
     title: portalTitle(''),
     description:
-      '직접 설계하고 운영 중인 서비스들 — 한국 관광 검색, 웹 게임 플랫폼, 코드 개념 사전, 커머스 데모. 백엔드 엔지니어 권기덕이 만들고 운영합니다.',
+      '한국 관광지 검색, 웹게임, 블로그, IT 개념 사전, 쇼핑 데모까지 백엔드 엔지니어 권기덕이 직접 만들어 운영하는 서비스 모음입니다.',
   },
   '/tech': {
-    title: portalTitle('IT'),
+    title: portalTitle('IT 개념 사전'),
     description:
-      '도메인 열한 개의 IT 개념을 그래프로 좁혀 가며 배우는 개념 아틀라스. 개념마다 이 레포의 코드와 그것을 다룬 글이 붙어 있습니다.',
+      '검색·주문 같은 서비스에서 시작해 IT 개념이 어떻게 이어지는지 그래프로 살펴보는 IT 개념 사전입니다. 개념에 연결된 실제 코드와 글도 함께 볼 수 있습니다.',
   },
   '/tech/search': {
     title: portalTitle('검색 아키텍처'),
     description:
-      '콘텐츠 이해, 색인·파이프라인, 쿼리 이해·리트리벌·랭킹, 평가·로그, 서빙·운영 — 검색 시스템 전체를 다이어그램으로 좁혀 가며 본다. 단계마다 일반 개념, 이 서비스의 적용 상태(적용·부분·미적용), 코드.',
+      '콘텐츠 이해, 색인·파이프라인, 쿼리 이해·리트리벌·랭킹, 평가·로그, 서빙·운영까지 검색 시스템 전체를 다이어그램으로 단계별로 살펴봅니다. 적용 기록(적용·부분·미적용)이나 코드가 있는 단계에서는 그 내용도 함께 볼 수 있습니다.',
   },
   '/tech/recommendation': {
     title: portalTitle('추천 아키텍처'),
     description:
-      '행동 신호가 추천 목록이 되기까지 — 신호 수집, 점수 보정, 후보 생성, 랭킹, 재정렬, 콜드 스타트, 서빙, 실험을 다이어그램으로 좁혀 가며 본다. 단계마다 일반 개념, 이 서비스의 적용 상태, 코드.',
+      '행동 신호가 추천 목록이 되기까지 신호 수집, 점수 보정, 후보 생성, 랭킹, 재정렬, 콜드 스타트, 서빙, 실험을 다이어그램으로 단계별로 살펴봅니다. 적용 기록이나 코드가 있는 단계에서는 그 내용도 함께 볼 수 있습니다.',
   },
   '/tech/order': {
     title: portalTitle('주문 · 결제 아키텍처'),
     description:
-      '주문서 한 장이 결제 · 이행 · 정산까지 가는 길 — 서버 금액 계산, 멱등 접수, 주문 사가, 결제 결과 미상, 클레임, 복식부기 원장, 정산 배치를 다이어그램으로 좁혀 가며 본다. 단계마다 일반 개념, 이 서비스의 적용 상태, 코드.',
+      '주문서 한 장이 결제 · 이행 · 정산까지 가는 과정을 서버 금액 계산, 멱등 접수, 주문 사가, 결제 결과 미상, 클레임, 복식부기 원장, 정산 배치 단계로 나눠 다이어그램으로 살펴봅니다. 적용 기록이나 코드가 있는 단계에서는 그 내용도 함께 볼 수 있습니다.',
   },
   '/tech/ads': {
     title: portalTitle('광고 아키텍처'),
     description:
-      '광고 요청 하나가 노출 · 클릭 · 정산이 되기까지 — 문맥 타기팅, 빈도 · 페이싱, 1차가 경매, 서명 토큰과 무효 트래픽 방어, 가상 크레딧 원장을 다이어그램으로 좁혀 가며 본다. 단계마다 일반 개념, 이 서비스의 적용 상태, 코드.',
+      '광고 요청 하나가 노출 · 클릭 · 정산이 되기까지 문맥 타기팅, 빈도 · 페이싱, 1차가 경매, 서명 토큰과 무효 트래픽 방어, 가상 크레딧 원장을 다이어그램으로 단계별로 살펴봅니다. 적용 기록이나 코드가 있는 단계에서는 그 내용도 함께 볼 수 있습니다.',
   },
   '/tech/catalog': {
     title: portalTitle('상품 · 재고 아키텍처'),
     description:
-      '상품 등록부터 장바구니 · 재고 예약 · 혜택 보류까지 — 판매자 입점, 상품 이벤트와 검색 색인, 재고 잠금 · 창고 선택 · 전부 아니면 전무 예약, 쿠폰 · 포인트 보류를 다이어그램으로 좁혀 가며 본다. 단계마다 일반 개념, 이 서비스의 적용 상태, 코드.',
+      '상품 등록부터 장바구니 · 재고 예약 · 혜택 보류까지 판매자 입점, 상품 이벤트와 검색 색인, 재고 잠금 · 창고 선택 · 전부 아니면 전무 예약, 쿠폰 · 포인트 보류를 다이어그램으로 단계별로 살펴봅니다. 적용 기록이나 코드가 있는 단계에서는 그 내용도 함께 볼 수 있습니다.',
   },
   '/portfolio': {
     title: portalTitle('포트폴리오'),
@@ -1424,7 +1424,7 @@ export const PORTAL_PAGES = {
   },
   '/shop': {
     title: portalTitle('스토어'),
-    description: 'MSA 커머스 플랫폼 데모 스토어 — 상품 검색·추천·주문 플로우를 실제 서비스로 확인할 수 있습니다.',
+    description: '상품을 검색하고 장바구니에 담아 주문까지 해 볼 수 있는 쇼핑 데모입니다.',
   },
   // 광고 심사는 이 문서를 **크롤러로** 확인한다 — SPA 렌더만 되고 초기 HTML 이 비어 있으면
   // '방침 없음'으로 읽힐 수 있어 다른 포털 페이지와 같이 프리렌더 대상에 둔다 (ADR-0076).
@@ -1711,7 +1711,7 @@ export function blogCategoryMeta(category) {
 export function blogAuthorMeta(author, postCount) {
   return {
     title: `${author.displayName}의 글 | ${BLOG_BRAND}`,
-    description: clampDescription(author.bio || `${author.displayName}이(가) 쓴 글 ${postCount ?? 0}편`),
+    description: clampDescription(author.bio || `${author.displayName}의 글 ${postCount ?? 0}편`),
     canonical: blogAuthorUrl(author.handle ?? ''),
     image: author.avatarUrl ?? null,
   };

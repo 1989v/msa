@@ -8,7 +8,7 @@ const UI = {
     title: '방문 추이',
     groups: { local: '현지인', outsider: '외지인', foreigner: '외국인' } as Record<Group, string>,
     unit: '명',
-    note: (latest: string) => `월별 방문자 수(추정) · 다 받은 달만 · ${latest}까지 공개`,
+    note: (latest: string) => `월별 방문자 수(추정) · 한 달치 자료가 모두 있는 달만 표시 · ${latest}까지 공개`,
     source: '출처: 한국관광공사 빅데이터 서비스(지역별 방문자 수)',
   },
   en: {

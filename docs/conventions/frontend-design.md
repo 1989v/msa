@@ -242,6 +242,8 @@ bounce / elastic;  /* 촌스러움 */
 
 ## 8. UX 라이팅
 
+> 한국어 화면 문구의 기준 · 예문 · 게이트는 `docs/conventions/ui-copy.md` 가 원본이다. 아래는 언어와 무관한 원칙이다.
+
 ### 규칙
 
 - 버튼: "OK", "Submit" 대신 구체적 동작 — "Save changes", "Delete 5 items"

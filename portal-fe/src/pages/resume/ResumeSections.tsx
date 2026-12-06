@@ -101,7 +101,7 @@ export function ProjectSection({ profile }: { profile: ResumeProfile }) {
     <div className="resume-projects">
       {focusedSkill && (
         <div className="resume-skill-focus">
-          <span><strong>{focusedSkill.name}</strong> 를 쓴 프로젝트 {matchedCount}건</span>
+          <span><strong>{focusedSkill.name}</strong> 사용 프로젝트 {matchedCount}건</span>
           <button type="button" onClick={() => setFocusedSkill(null)}>선택 해제</button>
         </div>
       )}

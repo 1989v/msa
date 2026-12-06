@@ -326,7 +326,7 @@ export default function OrderSheetPage() {
           <h2 id="checkout-summary-title" className="checkout-panel-title">
             결제 금액
           </h2>
-          <div role="group" aria-label="결제 금액 분해" className="checkout-breakdown">
+          <div role="group" aria-label="결제 금액 내역" className="checkout-breakdown">
             <div className="checkout-row">
               <span>상품 금액</span>
               <span className="checkout-num">{won(sheet.itemsAmount)}</span>
@@ -349,8 +349,8 @@ export default function OrderSheetPage() {
             </div>
           </div>
           <p className="checkout-hint">
-            할인과 포인트는 견적입니다. 주문을 접수할 때 다시 확인하고, 그 사이 쓸 수 없게 되면 주문서를 다시 만들어야
-            합니다.
+            할인 금액과 사용할 포인트는 주문할 때 다시 확인합니다. 그사이 쿠폰이나 포인트를 쓸 수 없게 되면 주문서를
+            다시 만들어 주세요.
           </p>
           <button type="button" className="kh-button checkout-pay" disabled={locked} onClick={() => void submit()}>
             결제하기

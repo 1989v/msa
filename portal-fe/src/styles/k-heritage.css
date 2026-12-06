@@ -10,6 +10,27 @@
  */
 
 /*
+ * 모노 라벨 안의 띄어쓰기는 본문 서체에서 가져온다.
+ * 라벨에 한글이 섞이면 낱말 사이가 모노의 넓은 칸(0.6em)으로 벌어져 「지금  뽑힌  곳」처럼 읽힌다.
+ * 영문 · 숫자는 그대로 모노로 그려진다.
+ */
+@font-face {
+  font-family: 'KH Mono Space';
+  src: local('Pretendard'), local('Apple SD Gothic Neo'), local('Malgun Gothic'), local('Noto Sans KR'), local('Roboto'),
+    local('Arial');
+  unicode-range: U+0020;
+}
+
+/*
+ * 한글은 낱말 단위로 줄을 바꾼다. 기본값은 글자 단위라 「찾습니/다」처럼 낱말 중간에서 끊긴다.
+ * 띄어쓰기 없는 긴 주소 · 식별자는 넘치기 전에 끊는다.
+ */
+:root[data-surface='heritage'] body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/*
  * 라이트(전통) 정경.
  *
  * `[data-theme='light']` 를 굳이 붙이는 이유: design-system 의 시스템 설정 fallback 이
@@ -81,8 +102,11 @@
   --kh-tracking-display: -0.02em;
   --kh-tracking-mono: 0.05em;
   /* 기술 메타데이터는 전부 모노다 — 날짜·태그·라벨·버튼.
-   * 전통 회화와 코드 사이를 잇는 장치라 장식이 아니다. */
-  --kh-font-mono: 'JetBrains Mono', var(--ko-font-mono);
+   * 전통 회화와 코드 사이를 잇는 장치라 장식이 아니다.
+   * 모노 서체에는 한글이 없으므로 한글은 뒤쪽의 본문 서체가 받는다 — 그 자리가 비면 한글 서체가
+   * 기기의 고정폭 기본 설정에 맡겨진다. */
+  --kh-font-mono: 'KH Mono Space', 'JetBrains Mono', 'SF Mono', Monaco, Consolas, 'Pretendard', 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', monospace;
 
   /* 결의 색은 **면이 정한다.** 하나로 고정하면 한쪽에서 반드시 어긋난다 —
    * 밝은 면 위의 먹선은 줄무늬로 도드라지고, 어두운 면 위에서는 아예 사라진다. */
@@ -144,7 +168,7 @@
 
 /* ═══ 프리미티브 ═════════════════════════════════════════════════════════ */
 
-/** 기술 라벨 — 모노, 넓은 자간. 한글에는 쓰지 않는다(자간만 벌어진다). */
+/** 기술 라벨 — 모노, 넓은 자간. 한글이 섞이면 한글과 띄어쓰기는 본문 서체로 그려진다(--kh-font-mono). */
 .kh-mono {
   font-family: var(--kh-font-mono);
   font-size: var(--ko-text-sm);
@@ -222,7 +246,7 @@
 }
 
 .kh-index {
-  color: var(--kh-ocher);
+  color: var(--kh-ocher-text, var(--kh-ocher));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;

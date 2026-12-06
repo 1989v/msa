@@ -31,10 +31,10 @@ export default function PortfolioTimeline({ timeline }: PortfolioTimelineProps) 
       <div className="home-inner">
         <div className="kh-section-head kh-rule-draw">
           <span className="kh-mono kh-index">02_</span>
-          <h2 className="home-section-title">지나온 것</h2>
+          <h2 className="home-section-title">경력과 프로젝트</h2>
         </div>
         <p className="kh-seep home-section-desc">
-          회사에서 한 일은 이력서에, 여기에는 직접 만든 것들을 시간순으로 둡니다.
+          직접 만든 것들을 시간순으로 정리했습니다. 회사에서 한 일은 이력서에 있습니다.
         </p>
 
         {companies.length > 0 && <CareerAxis companies={companies} />}
@@ -98,7 +98,7 @@ export default function PortfolioTimeline({ timeline }: PortfolioTimelineProps) 
         )}
 
         <a className="home-more-link" href="/portfolio">
-          전체 기록 보기 →
+          포트폴리오 전체 보기 →
         </a>
       </div>
     </section>

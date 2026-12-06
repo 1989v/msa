@@ -33,7 +33,7 @@ describe('MarketLocate', () => {
     expect(screen.getByText('시장 안입니다')).toBeInTheDocument();
     expect(screen.getByText(/정확도 ±12 m/)).toBeInTheDocument();
     expect(document.querySelector('time')).toHaveAttribute('dateTime', new Date(position().timestamp).toISOString());
-    fireEvent.click(screen.getByRole('button', { name: '다시 재기' }));
+    fireEvent.click(screen.getByRole('button', { name: '내 위치 다시 확인' }));
     expect(request).toHaveBeenCalledTimes(2);
   });
   it.each([[1, '위치 권한이 거부되었습니다'], [3, '10초 안에 위치를 확인하지 못했습니다'], [2, '현재 위치를 확인할 수 없습니다']])('shows geolocation error %s and permits retry', (code, message) => {
@@ -41,7 +41,7 @@ describe('MarketLocate', () => {
     fireEvent.click(screen.getByRole('button', { name: '내 위치' }));
     act(() => request.mock.calls[0][1]({ code }));
     expect(screen.getByRole('status')).toHaveTextContent(message);
-    expect(screen.getByRole('button', { name: '다시 재기' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '내 위치 다시 확인' })).toBeEnabled();
   });
   it('reports unsupported geolocation only after clicking', () => {
     render(<MarketLocate data={data} lang="ko" onPosition={vi.fn()} />);

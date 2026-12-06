@@ -66,12 +66,12 @@ describe('unified search launcher', () => {
     expect(screen.queryByRole('combobox', { name: '검색 종류' })).not.toBeInTheDocument();
   });
   it('distinguishes empty, loading, zero results and errors', async () => {
-    mount(); const input = screen.getByRole('combobox', { name: '검색어' }); expect(screen.getByRole('status')).toHaveTextContent('이름을 입력');
+    mount(); const input = screen.getByRole('combobox', { name: '검색어' }); expect(screen.getByRole('status')).toHaveTextContent('검색어를 입력');
     mocked.mockResolvedValueOnce(result([])); fireEvent.change(input, { target: { value: 'none' } });
     expect(screen.getByRole('status')).toHaveTextContent('검색 중'); await pause();
     expect(screen.getByRole('status')).toHaveTextContent('검색 결과가 없습니다');
     mocked.mockRejectedValueOnce(new Error('down')); fireEvent.change(input, { target: { value: 'error' } }); await pause();
-    expect(screen.getByRole('status')).toHaveTextContent('검색을 불러오지 못했습니다');
+    expect(screen.getByRole('status')).toHaveTextContent('검색 결과를 불러오지 못했습니다');
   });
   it('builds canonical production and local destinations including English places and cafe comparison', () => {
     expect(unifiedHref(first, '1989v.com')).toBe('https://game.1989v.com/games/garden');

@@ -17,7 +17,7 @@ import { BLOG_ORIGIN, PLACE_ORIGIN, attractionPath, blogPostUrl, gameUrl, secure
 import './Home.css';
 
 /**
- * 만든 서비스 — 서비스마다 글 옆에 그 서비스의 실제 데이터가 꽂힌 카드 디스펜서가 선다.
+ * 만든 서비스 — 서비스마다 글 옆에 그 서비스의 실제 데이터를 담은 카드 디스펜서가 선다.
  *
  * 링크가 말하듯 "코드가 아니라 시각 콘텐츠가 차이를 만든다". 영상 자리를 AI 생성물이 아니라
  * 제품 자체의 데이터로 채운다 — 관광지 80곳(서울), 게임 전부, 글 전부, 상품 전부. 카드 수가
@@ -111,7 +111,7 @@ function ServiceBlock<T>({
       />
     );
   } else if (failed || (items && items.length === 0)) {
-    stage = <div className="kh-slab svc-empty kh-mono">{failed ? '지금은 판이 비어 있습니다' : '아직 꽂을 것이 없습니다'}</div>;
+    stage = <div className="kh-slab svc-empty kh-mono">{failed ? '목록을 불러오지 못했습니다' : '아직 보여 드릴 것이 없습니다'}</div>;
   } else {
     stage = <div className="kh-skeleton svc-skeleton" aria-label="불러오는 중" />;
   }
@@ -202,15 +202,15 @@ export default function ServiceShowcase({ services }: { services: DisplayService
           <h2 className="home-section-title">만든 서비스</h2>
         </div>
         <p className="kh-seep home-section-desc">
-          직접 설계하고 운영 중인 서비스입니다. 각 서비스의 실제 데이터가 판에 꽂혀 있고, 지나가는 동안 돕니다.
+          직접 만들어 운영하는 서비스입니다. 카드를 돌려 보거나 뽑기를 눌러 하나씩 꺼내 보세요.
         </p>
 
         <ServiceBlock<Attraction>
           index={0}
           side="right"
           title="한국 관광 검색"
-          desc={`TourAPI 관광지를 지역·분류로 거르고 지도에서 근처를 찾습니다.${placeTotal ? ` 서울만 ${placeTotal.toLocaleString('ko-KR')}곳.` : ''} 지나가는 동안 판이 돌고, 끌거나 뽑기로 더 돌립니다.`}
-          tags={['TourAPI', 'OpenSearch geo_distance', 'ko · en']}
+          desc={`전국 관광지를 지역과 분류로 찾고, 지도에서 내 주변을 살펴봅니다.${placeTotal ? ` 서울에만 ${placeTotal.toLocaleString('ko-KR')}곳이 있습니다.` : ''}`}
+          tags={['한국관광공사 데이터', '지도 · 내 주변', '한국어 · 영어']}
           goHref={`${PLACE_ORIGIN}/`}
           goLabel="place.1989v.com"
           items={attractions}
@@ -221,17 +221,17 @@ export default function ServiceShowcase({ services }: { services: DisplayService
             meta: `${district(a.address)} · ${PLACE_CATEGORY[a.category ?? ''] ?? a.category ?? ''}`,
             href: `${PLACE_ORIGIN}${attractionPath('ko', a.id)}`,
           })}
-          pickLabel="지금 뽑힌 곳"
-          spinLabel="다른 곳 뽑기"
-          caption={['place.1989v.com', `서울 ${placeTotal.toLocaleString('ko-KR')}곳 중 ${attractions?.length ?? 0}곳 · 끌어서 돌리기 · ← →`]}
+          pickLabel="지금 보는 곳"
+          spinLabel="관광지 뽑기"
+          caption={['place.1989v.com', `서울 ${placeTotal.toLocaleString('ko-KR')}곳 중 ${attractions?.length ?? 0}곳`]}
           stageLabel="서울 관광지"
         />
         <ServiceBlock<GameSummary>
           index={1}
           side="left"
           title="게임"
-          desc={`설치 없이 브라우저에서 바로.${games.data ? ` ${games.data.totalElements}종이 있고 ${gameItems?.length ?? 0}종이 꽂혀 있습니다.` : ''} 리더보드, 모바일 세로·가로 지원. 같은 장치에 아케이드 표피를 끼우면 "뭐 하지" 가 됩니다.`}
-          tags={['Canvas', 'Unity WebGL', 'Leaderboard']}
+          desc={`설치 없이 브라우저에서 바로 하는 웹게임${games.data ? ` ${games.data.totalElements}종` : ''}입니다. 랭킹에 기록을 남기고 모바일에서도 즐길 수 있습니다.`}
+          tags={['설치 없음', '랭킹', '모바일 지원']}
           goHref={gameUrl('ko', '/games')}
           goLabel="game.1989v.com"
           items={gameItems}
@@ -242,18 +242,18 @@ export default function ServiceShowcase({ services }: { services: DisplayService
             meta: `${g.titleEn ?? ''} · ${genreLabel(g.genre, 'ko')}`,
             href: gameUrl('ko', `/games/${g.slug}`),
           })}
-          pickLabel="지금 뽑힌 게임"
-          spinLabel="뭐 하지"
-          caption={['game.1989v.com', `${gameItems?.length ?? 0}종${(games.data?.totalElements ?? 0) > (gameItems?.length ?? 0) ? ` (전체 ${games.data?.totalElements})` : ' 전부'} · 같은 장치, 아케이드 표피`]}
+          pickLabel="지금 보는 게임"
+          spinLabel="게임 뽑기"
+          caption={['game.1989v.com', (games.data?.totalElements ?? 0) > (gameItems?.length ?? 0) ? `${games.data?.totalElements}종 중 ${gameItems?.length ?? 0}종` : `웹게임 ${gameItems?.length ?? 0}종`]}
           skin="arcade"
-          stageLabel="웹게임 전부"
+          stageLabel="웹게임"
         />
         <ServiceBlock<BlogPostSummary>
           index={2}
           side="right"
           title="블로그"
-          desc="서버·검색·데이터부터 AI 하네스까지, 직접 겪은 것을 씁니다. 글 상세는 서버가 meta 를 주입해 발행 즉시 공유 카드가 맞습니다. 글이 적을 때는 판을 돌려 가며 채우고, 뽑히는 건 실제 글뿐입니다."
-          tags={['계층 카테고리', 'SSR meta', 'fencesvg']}
+          desc="서버와 검색, 데이터부터 AI 개발 도구까지 직접 다루며 겪은 일을 씁니다."
+          tags={['주제별 보기', '댓글', '평점']}
           goHref={`${BLOG_ORIGIN}/`}
           goLabel="blog.1989v.com"
           items={postItems}
@@ -264,9 +264,9 @@ export default function ServiceShowcase({ services }: { services: DisplayService
             meta: `${p.categoryName} · ${(p.publishedAt ?? '').slice(0, 10)} · ${p.readingMinutes}분`,
             href: blogPostUrl(p.slug),
           })}
-          pickLabel="지금 뽑힌 글"
-          spinLabel="아무 글이나"
-          caption={['blog.1989v.com', `글 ${postItems?.length ?? 0}편 · 24칸 판에 돌려 채움 · 뽑히는 건 실제 글뿐`]}
+          pickLabel="지금 보는 글"
+          spinLabel="글 뽑기"
+          caption={['blog.1989v.com', `글 ${postItems?.length ?? 0}편`]}
           skin="paper"
           minCards={24}
           stageLabel="블로그 글"
@@ -275,20 +275,20 @@ export default function ServiceShowcase({ services }: { services: DisplayService
           index={3}
           side="left"
           title="커머스"
-          desc="상품 검색에서 주문, 재고 예약, 출고까지. 19개 마이크로서비스가 클라우드 무료 티어 한 대 위에서 돕니다. 데모지만 배관은 진짜고, 상품 카탈로그도 실제 API 응답입니다."
-          tags={['Kotlin · Spring', 'Kafka', 'Kubernetes']}
+          desc="상품을 검색하고 장바구니에 담아 주문해 볼 수 있는 쇼핑 데모입니다. 주문하면 재고 확보부터 결제 승인까지 진행 상황을 볼 수 있습니다."
+          tags={['상품 검색', '장바구니 · 주문', '쿠폰 · 포인트']}
           goHref="/shop"
           goLabel="1989v.com/shop"
           items={productItems}
           failed={products.isError}
           render={renderProduct}
           describe={(p) => ({ title: p.name, meta: won(p.price), href: `/shop/products/${p.id}` })}
-          pickLabel="지금 뽑힌 상품"
-          spinLabel="아무거나 담기"
-          caption={['1989v.com/shop', `상품 ${productItems?.length ?? 0}개 전부 · 사진 없는 카드도 카드다`]}
+          pickLabel="지금 보는 상품"
+          spinLabel="상품 뽑기"
+          caption={['1989v.com/shop', `상품 ${productItems?.length ?? 0}개`]}
           skin="paper"
           minCards={24}
-          stageLabel="상품 전부"
+          stageLabel="상품"
         />
 
         {services && services.length > 0 && <TileGrid services={services} />}

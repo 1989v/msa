@@ -101,7 +101,7 @@ export function ResumeClosed() {
     <div className="resume-page resume-status">
       <h1 className="resume-closed-title">페이지를 찾을 수 없습니다</h1>
       <p className="resume-closed-body">
-        주소가 정확한지 확인해 주세요. 다른 서비스는 <a href="https://1989v.com">1989v.com</a> 에 있습니다.
+        주소가 정확한지 확인해 주세요. 다른 서비스는 <a href="https://1989v.com">1989v.com</a>에 있습니다.
       </p>
     </div>
   );

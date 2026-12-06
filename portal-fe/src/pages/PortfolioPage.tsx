@@ -128,7 +128,7 @@ export default function PortfolioPage() {
         {focusedTag && (
           <div className="portfolio-focus">
             <span>
-              <strong>{focusedTag}</strong> 를 쓴 기록 {matchedCount}건
+              <strong>{focusedTag}</strong> 사용 기록 {matchedCount}건
             </span>
             <button type="button" onClick={() => setFocusedTag(null)}>
               선택 해제
@@ -263,7 +263,7 @@ function ProjectCard({
                 e.stopPropagation();
                 onTagClick(tag);
               }}
-              title={`${tag} 를 쓴 기록 모아보기`}
+              title={`${tag} 사용 기록 모아보기`}
             >
               {tag}
             </button>
@@ -396,7 +396,7 @@ function ProjectDialog({
                 type="button"
                 className="portfolio-card-tag"
                 onClick={() => onTagClick(tag)}
-                title={`${tag} 를 쓴 기록 모아보기`}
+                title={`${tag} 사용 기록 모아보기`}
               >
                 {tag}
               </button>

@@ -55,7 +55,7 @@ describe('visible nearby coordinate map', () => {
   it('keeps all off-page locations and replaces coordinates when results change', async () => {
     vi.mocked(loadGoogleMaps).mockRejectedValue(new Error('offline'));
     const view = render(<CafeNearbyMap stores={branches} limited />);
-    await waitFor(() => expect(screen.getByText(/후보 상한 내 고유 지점 2곳/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/일부만 표시한 고유 지점 2곳/)).toBeInTheDocument());
     view.rerender(<CafeNearbyMap stores={[branches[1]]} />);
     expect(view.container.querySelectorAll('circle')).toHaveLength(1);
     expect(screen.getByText(/고유 지점 1곳 · 브랜드 1개/)).toBeInTheDocument();

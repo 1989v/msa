@@ -19,6 +19,6 @@ export default function InviteEntry({ lang = 'ko', onJoin }: { lang?: GameLang; 
     <input id="invite-code" value={value} autoCapitalize="characters" spellCheck={false}
       placeholder="ABC234" onChange={(e) => setValue(e.target.value)} />
     <button type="submit" className="party-copy">{lang === 'en' ? 'Join room' : '입장하기'}</button>
-    {error && <p role="alert">{lang === 'en' ? 'Enter a valid six-character room code.' : '올바른 6자리 방 코드를 입력하세요.'}</p>}
+    {error && <p role="alert">{lang === 'en' ? 'Enter a valid six-character room code.' : '6자리 방 코드를 입력하거나 초대 링크를 붙여 넣으세요.'}</p>}
   </form>;
 }

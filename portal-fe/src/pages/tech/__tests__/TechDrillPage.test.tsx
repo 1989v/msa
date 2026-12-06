@@ -136,7 +136,7 @@ describe.each(DRILL_PAGES)('$path', (page) => {
     fireEvent.click(nodeButton(container, leafAt.owner));
     const sub = within(level(leafAt.owner)).getByRole('group', { name: `${concepts[leafAt.owner].name} 다이어그램` });
     fireEvent.click(nodeButton(sub, leafAt.id));
-    expect(within(level(leafAt.id)).getByText(/더 나뉘는 하위 단계가 없는 개념이다/)).toBeInTheDocument();
+    expect(within(level(leafAt.id)).getByText(/이 개념이 마지막 단계입니다/)).toBeInTheDocument();
   });
 
   it.runIf(Boolean(listOnly))('하위 개념끼리 흐름이 없는 단계는 그림 대신 하위 개념 목록을 연다', () => {
@@ -167,7 +167,7 @@ describe.each(DRILL_PAGES)('$path', (page) => {
     window.history.replaceState(null, '', `${page.path}#${deepOwner}`);
     renderPage();
     const l = level(deepOwner!);
-    expect(within(l).queryByText(/더 나뉘는 하위 단계가 없는 개념이다/)).toBeNull();
+    expect(within(l).queryByText(/이 개념이 마지막 단계입니다/)).toBeNull();
     const picture = within(l).queryByRole('group', { name: `${concepts[deepOwner!].name} 다이어그램` });
     expect(picture ?? within(l).getByText('하위 개념')).toBeInTheDocument();
   });

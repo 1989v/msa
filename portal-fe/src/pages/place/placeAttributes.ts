@@ -126,12 +126,6 @@ export function interpretedChipIds(condition: Pick<InterpretedCondition, 'param'
   );
 }
 
-/** 한글 끝 글자의 받침 유무로 고른 목적격 조사 — 한글이 아니면 「을(를)」 */
-function objectParticle(word: string): string {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  if (Number.isNaN(code) || code < 0 || code > 11171) return '을(를)';
-  return code % 28 === 0 ? '를' : '을';
-}
 
 /**
  * 해석 안내 줄 — 「‘주차 되는’·‘반려견 동반’을 주차 가능·반려동물 동반 조건으로 읽었습니다. 정보가 있는 곳만 거릅니다」.
@@ -148,8 +142,7 @@ export function interpretedNotice(lang: PlaceLang, conditions: ReadonlyArray<Int
     return `Read ${named.map((c) => `‘${c.phrase}’`).join(' · ')} as ${names.join(' · ')}. ${ATTRIBUTE_CAPTION.en}`;
   }
   const phrases = named.map((c) => `‘${c.phrase}’`).join('·');
-  const last = named[named.length - 1].phrase;
-  return `${phrases}${objectParticle(last)} ${names.join('·')} 조건으로 읽었습니다. ${ATTRIBUTE_CAPTION.ko}`;
+  return `${phrases} 표현은 ${names.join('·')} 조건으로 적용했습니다. ${ATTRIBUTE_CAPTION.ko}`;
 }
 
 /** 칩의 건수. 건수를 못 받았으면(null) null — 0 과 다른 뜻이다(모름 ≠ 없음). */

@@ -61,7 +61,7 @@ export default function BlogShell({
       {/* 셸이 모든 블로그 화면을 감싸므로 푸터도 여기 한 번 — 화면마다 빠뜨릴 일이 없다 */}
       <Footer>
         <p>
-          <Link to="/studio">스튜디오</Link> 에서 글을 쓰고 발행 상태를 관리합니다.
+          <Link to="/studio">스튜디오</Link>에서 글을 쓰고 발행 상태를 관리합니다.
         </p>
       </Footer>
     </div>

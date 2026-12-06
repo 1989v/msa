@@ -68,15 +68,15 @@ export default function ConceptBoard({ graph, domainKey, sel, description, path,
   };
 
   return (
-    <aside ref={board} className={`atlas-board ${sheetOpen ? 'is-open' : ''}`} aria-label={`${c.name} 판`}>
-      <button type="button" className="atlas-board__grip" aria-label={sheetOpen ? '판 줄이기' : '판 크게 보기'} onClick={() => setSheetOpen((v) => !v)}>
+    <aside ref={board} className={`atlas-board ${sheetOpen ? 'is-open' : ''}`} aria-label={`${c.name} 관계와 그래프`}>
+      <button type="button" className="atlas-board__grip" aria-label={sheetOpen ? '패널 줄이기' : '패널 크게 보기'} onClick={() => setSheetOpen((v) => !v)}>
         <span />
       </button>
       <div className="kh-mono atlas-board__kind">
         <KindGlyph kind={c.kind} className="atlas-glyph--on-slab" />
         <span className="atlas-latin">{c.kind}</span>
         <span>· {kindLabel(c.kind)}</span>
-        <button type="button" className="atlas-board__close" aria-label="판 닫기 (Esc)" onClick={onClose}>×</button>
+        <button type="button" className="atlas-board__close" aria-label="닫기 (Esc)" onClick={onClose}>×</button>
       </div>
       <h2 className="atlas-board__name">{c.name}</h2>
       {description && <p className="atlas-board__desc">{description}</p>}
@@ -95,7 +95,7 @@ export default function ConceptBoard({ graph, domainKey, sel, description, path,
               setSheetOpen(true);
             }}
           >
-            {t === 'rel' ? '관계 판' : '그래프 판'}
+            {t === 'rel' ? '관계 목록' : '그래프'}
           </button>
         ))}
       </div>

@@ -204,7 +204,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
     try {
       setVote(await castBallot(seatAuth, slug));
     } catch {
-      setNotice('표를 내지 못했습니다.');
+      setNotice('투표하지 못했습니다. 다시 시도해 주세요.');
     }
   };
 
@@ -645,7 +645,7 @@ function VotePanel({
               </button>
             ))}
           </div>
-          <p className="party-status">{vote.submitted}명이 냈습니다. 전원이 내면 마감됩니다.</p>
+          <p className="party-status">{vote.submitted}명이 투표했습니다. 모두 투표하면 마감됩니다.</p>
         </>
       ) : (
         <p className="party-result">

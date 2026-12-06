@@ -41,9 +41,9 @@ export const ERROR_TEXT: Record<string, string> = {
   ROOM_NOT_FOUND: '그 방이 없습니다. 코드를 다시 확인하거나 새 방을 여세요.',
   ROOM_FULL: '자리가 다 찼습니다. 관전으로 들어갈 수 있습니다.',
   ROOM_LIMIT: '지금은 방을 더 열 수 없습니다. 잠시 뒤 다시 시도하세요.',
-  ROOM_STARTED: '판이 진행 중입니다. 끝나면 자동으로 들어갑니다.',
+  ROOM_STARTED: '이미 시작한 게임입니다. 게임이 끝난 뒤 다시 입장해 주세요.',
   NOT_HOST: '방장만 시작할 수 있습니다.',
-  ROUND_RUNNING: '이미 판이 돌고 있습니다.',
+  ROUND_RUNNING: '이미 게임이 진행 중입니다.',
   BAD_ROOM: '방 코드 형식이 올바르지 않습니다.',
 };
 

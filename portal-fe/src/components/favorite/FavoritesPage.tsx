@@ -31,6 +31,14 @@ const TYPE_LABELS_KO: Record<FavoriteTargetType, string> = {
   PRODUCT: '상품',
 };
 
+/** 종류마다 조사가 달라 문장째 둔다 */
+const EMPTY_KO: Record<FavoriteTargetType, string> = {
+  GAME: '찜한 게임이 없습니다. 하트를 눌러 담아 보세요.',
+  ATTRACTION: '찜한 관광지가 없습니다. 하트를 눌러 담아 보세요.',
+  BLOG_POST: '찜한 글이 없습니다. 하트를 눌러 담아 보세요.',
+  PRODUCT: '찜한 상품이 없습니다. 하트를 눌러 담아 보세요.',
+};
+
 const TYPE_LABELS_EN: Record<FavoriteTargetType, string> = {
   GAME: 'Games',
   ATTRACTION: 'Attractions',
@@ -170,7 +178,9 @@ export default function FavoritesPage() {
         <p className="favorites-status">
           {lang === 'en'
             ? `No saved ${labels[type].toLowerCase()} yet — tap the heart to save one.`
-            : `아직 찜한 ${labels[type]}이(가) 없습니다 — 하트를 눌러 담아 보세요.`}
+            : grouped && filter.kind !== 'all'
+              ? '이 묶음에 담긴 관광지가 없습니다.'
+              : EMPTY_KO[type]}
         </p>
       )}
 

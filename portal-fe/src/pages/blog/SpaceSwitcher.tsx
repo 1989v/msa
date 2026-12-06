@@ -29,7 +29,7 @@ export default function SpaceSwitcher({ spaces }: { spaces: BlogCategoryNode[] }
 
   const active = activeSpacePath(pathname);
   const current = spaces.find((space) => space.path === active);
-  const triggerName = current?.name ?? (active === '/' ? '전체' : '공간');
+  const triggerName = current?.name ?? (active === '/' ? '전체' : '주제');
 
   const tab = (to: string, label: string, isActive: boolean) => (
     <Link
@@ -49,7 +49,7 @@ export default function SpaceSwitcher({ spaces }: { spaces: BlogCategoryNode[] }
 
   return (
     <>
-      <nav className="blog-space-tabs" aria-label="공간">
+      <nav className="blog-space-tabs" aria-label="주제">
         {tab('/', '전체', active === '/')}
         {spaces.map((space) => tab(`/c${space.path}`, space.name, active === space.path))}
       </nav>
@@ -61,13 +61,13 @@ export default function SpaceSwitcher({ spaces }: { spaces: BlogCategoryNode[] }
         onClick={() => setOpen(true)}
       >
         {/* kh-caps 금지 — 한글에 넓은 자간을 걸지 않는다 (DESIGN.md §12 주의) */}
-        <span className="blog-space-trigger__label">공간</span>
+        <span className="blog-space-trigger__label">주제</span>
         <span className="blog-space-trigger__name">{triggerName}</span>
         <span aria-hidden="true">▾</span>
       </button>
 
       {open && (
-        <KhSheet label="공간" onClose={() => setOpen(false)}>
+        <KhSheet label="주제" onClose={() => setOpen(false)}>
           <ul className="blog-space-sheet">
             <li>
               <button
@@ -77,7 +77,7 @@ export default function SpaceSwitcher({ spaces }: { spaces: BlogCategoryNode[] }
                 onClick={() => go('/')}
               >
                 <span className="blog-space-sheet__name">전체</span>
-                <span className="blog-space-sheet__desc">모든 공간의 최신 글</span>
+                <span className="blog-space-sheet__desc">모든 주제의 최신 글</span>
               </button>
             </li>
             {spaces.map((space) => (

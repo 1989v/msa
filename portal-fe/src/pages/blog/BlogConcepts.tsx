@@ -68,7 +68,7 @@ export function ConceptPicker({ value, onChange }: { value: string[]; onChange: 
 
   return (
     <div className="blog-field">
-      <span>개념 (최대 {MAX_CONCEPTS}개 — 글 화면에 칩으로 나가고 개념 화면에서 이 글이 보입니다)</span>
+      <span>관련 개념 (최대 {MAX_CONCEPTS}개. 글에 개념 링크가 붙고, 개념 화면에도 이 글이 나옵니다)</span>
       {value.length > 0 && (
         <ul className="blog-concepts blog-concepts--edit">
           {value.map((id) => (

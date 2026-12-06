@@ -73,13 +73,13 @@ export default function ServiceExplorer({ onClose, lang = 'ko', navigate = (href
           onKeyDown={event => search.onKeyDown(event, open, () => {
             if (hasSearch) { event.preventDefault(); event.stopPropagation(); search.dismiss(); }
           })}
-          placeholder={lang === 'en' ? 'Search all services' : '모든 서비스에서 찾기 — 관광지 · 글 · 게임 · 개념 · 혜택 · 상품'}
+          placeholder={lang === 'en' ? 'Search all services' : '전체 서비스에서 검색'}
           aria-label={lang === 'en' ? 'Search all services' : '통합 검색어'}
           enterKeyHint="search"
         />
         {hasSearch && <p className="kh-explorer-search-status" role="status" aria-live="polite">
           {search.status === 'loading' && (lang === 'en' ? 'Searching…' : '검색 중…')}
-          {search.status === 'error' && (lang === 'en' ? 'Could not load results. Try again.' : '검색을 불러오지 못했습니다. 다시 입력해 주세요.')}
+          {search.status === 'error' && (lang === 'en' ? 'Could not load results. Try again.' : '검색 결과를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')}
           {search.status === 'ready' && (search.result?.hits.length
             ? (lang === 'en' ? 'Use arrow keys to select, Enter to open.' : '방향키로 선택하고 Enter로 이동')
             : (lang === 'en' ? 'No results found.' : '검색 결과가 없습니다.'))}

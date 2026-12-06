@@ -146,7 +146,7 @@ describe('게임 상세 랭킹', () => {
     fireEvent.click(screen.getByRole('tab', { name: '오늘' }));
 
     await waitFor(() => expect(screen.getByText('오늘은 아직 기록이 없습니다')).toBeInTheDocument());
-    expect(screen.getByText('오늘의 1위 자리가 비어 있습니다 — 한 판이면 됩니다.')).toBeInTheDocument();
+    expect(screen.getByText('오늘의 첫 기록에 도전해 보세요.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByText('랭킹을 불러오지 못했습니다.')).toBeNull();
   });

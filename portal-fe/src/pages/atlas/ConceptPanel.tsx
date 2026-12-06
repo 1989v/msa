@@ -38,7 +38,7 @@ export default function ConceptPanel({ conceptId, domain, path, owner, domainNam
   if (relations.isError || !relations.data) {
     return (
       <div className="atlas-concept">
-        <p className="atlas-muted">이 개념을 찾지 못했다. <Link to="/tech">아틀라스로</Link></p>
+        <p className="atlas-muted">개념 정보를 불러오지 못했습니다. <Link to="/tech">IT 개념 사전으로</Link></p>
       </div>
     );
   }
@@ -106,7 +106,7 @@ export default function ConceptPanel({ conceptId, domain, path, owner, domainNam
 
       {(r.code ?? []).length > 0 && (
         <section className="atlas-concept__section">
-          <SectionHead index={++section} title="이 레포의 코드" />
+          <SectionHead index={++section} title="실제 코드" />
           {(r.code ?? []).map((c) => (
             <CodeBlock key={`${c.path}#${c.symbol}`} path={c.path} symbol={c.symbol} note={c.note} />
           ))}
@@ -131,7 +131,7 @@ export default function ConceptPanel({ conceptId, domain, path, owner, domainNam
 
       {r.questions.length > 0 && (
         <section className="atlas-concept__section">
-          <SectionHead index={++section} title="물을 수 있는 것" />
+          <SectionHead index={++section} title="이 개념에 관한 질문" />
           <ol className="atlas-questions">
             {r.questions.map((q, i) => (
               <li key={q}>
@@ -194,12 +194,12 @@ function EgoGraph({
     spots.push({ e, x: left ? 64 : W - 64, y, dashed: true });
   });
   return (
-    <section className="atlas-ego" aria-label={`${name} 의 이웃`}>
+    <section className="atlas-ego" aria-label={`${name}: 직접 연결된 개념`}>
       <div className="atlas-ego__head">
-        <span className="kh-mono">이웃 · 한 홉</span>
+        <span className="kh-mono">직접 연결된 개념</span>
         <span className="kh-mono atlas-muted">{edges.length}</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name} 과 이웃 ${edges.length}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: 직접 연결된 개념 ${edges.length}개`}>
         {spots.map((s) => (
           <g key={`l-${s.e.label}-${s.e.conceptId}`}>
             <line x1={cx} y1={cy} x2={s.x} y2={s.y} className={s.dashed ? 'atlas-ego__cross' : 'atlas-ego__tree'} />

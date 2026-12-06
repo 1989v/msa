@@ -82,7 +82,7 @@ describe.each(['page', 'explorer'] as const)('%s shared autocomplete contract', 
     expect(screen.getByText('검색 결과가 없습니다.')).toBeInTheDocument();
     api.mockRejectedValueOnce(new Error('offline'));
     fireEvent.change(input, { target: { value: 'error' } }); await pause(); enter(input);
-    expect(screen.getByText(/검색을 불러오지 못했습니다/)).toBeInTheDocument();
+    expect(screen.getByText(/검색 결과를 불러오지 못했습니다/)).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
   });
   it('aborts on close and starts clean on reopen even if transport resolves later', async () => {
