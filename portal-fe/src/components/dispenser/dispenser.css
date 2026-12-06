@@ -74,14 +74,16 @@
 .dsp-stage--light .dsp-btn {
   min-height: 48px;
   padding: 0 var(--ko-space-5);
-  border: 3px solid var(--kh-navy, var(--kh-giwa));
+  border: 0;
   border-radius: var(--kh-radius-pill);
   background: color-mix(in srgb, var(--kh-play-5) 48%, var(--kh-hanji));
   color: var(--kh-navy, var(--kh-giwa));
   font-family: inherit;
   font-size: var(--ko-text-sm);
   font-weight: 800;
-  box-shadow: 0 4px 0 var(--kh-navy, var(--kh-giwa));
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 30%, var(--kh-play-5)),
+    0 10px 16px color-mix(in srgb, var(--kh-navy, var(--kh-giwa)) 16%, transparent);
 }
 
 .dsp-stage--light .dsp-btn:hover {

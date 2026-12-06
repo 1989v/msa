@@ -21,20 +21,17 @@ interface PortfolioTimelineProps {
 
 export default function PortfolioTimeline({ timeline }: PortfolioTimelineProps) {
   const reveal = useReveal();
-  const { career, companies, projects, categories } = timeline;
-  if (companies.length === 0 && projects.length === 0) return null;
-
-  const categoryLabel = new Map(categories.map((c) => [c.code, c.label]));
+  const { career, companies } = timeline;
+  if (companies.length === 0) return null;
 
   return (
-    <section id="portfolio" className="home-section" ref={reveal}>
+    <section id="career" className="home-section" ref={reveal}>
       <div className="home-inner">
-        <div className="kh-section-head kh-rule-draw">
-          <span className="kh-mono kh-index">05_</span>
-          <h2 className="home-section-title">경력과 프로젝트</h2>
+        <div className="home-head">
+          <h2 className="home-section-title">경력</h2>
         </div>
         <p className="kh-seep home-section-desc">
-          직접 만든 것들을 시간순으로 정리했습니다. 회사에서 한 일은 이력서에 있습니다.
+          회사에서 일한 기간입니다. 한 일은 이력서에 있습니다.
         </p>
 
         {companies.length > 0 && <CareerAxis companies={companies} />}
@@ -62,39 +59,6 @@ export default function PortfolioTimeline({ timeline }: PortfolioTimelineProps) 
               ))}
             </ul>
           </div>
-        )}
-
-        {projects.length > 0 && (
-          <ol className="timeline-list">
-            {projects.map((p) => (
-              <li key={p.title} className="timeline-item">
-                <div className="timeline-period">
-                  {p.startMonth ? periodText(p.startMonth, p.endMonth, p.ongoing) : '—'}
-                </div>
-                <div className="timeline-content">
-                  <h3 className="timeline-title">
-                    {p.title}
-                    {p.categoryCode && (
-                      <span className="timeline-category">
-                        {categoryLabel.get(p.categoryCode) ?? p.categoryCode}
-                      </span>
-                    )}
-                  </h3>
-                  {p.summary && <p className="timeline-summary">{p.summary}</p>}
-                  {p.metrics.length > 0 && (
-                    <ul className="timeline-metrics">
-                      {p.metrics.map((m) => <li key={m}>{m}</li>)}
-                    </ul>
-                  )}
-                  {p.tags.length > 0 && (
-                    <div className="timeline-tags">
-                      {p.tags.map((t) => <span key={t} className="timeline-tag">{t}</span>)}
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
         )}
 
         <a className="home-more-link" href="/portfolio">

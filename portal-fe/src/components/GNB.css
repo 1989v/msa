@@ -158,6 +158,32 @@ a.gnb-menu-item {
   background: var(--ko-surface-2);
 }
 
+/* 통합 검색 — 좁은 화면의 머리띠에서 메뉴 버튼 앞에 선다. 넓은 화면은 윗줄에 글자 링크가 있다 */
+.gnb-search {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: var(--kh-radius, 4px);
+  color: var(--ko-text-secondary);
+}
+
+.gnb-search:hover {
+  color: var(--ko-text-primary);
+  background: var(--ko-surface-2);
+}
+
+.gnb-search:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: var(--ko-focus-ring-offset);
+}
+
+.gnb-search + .gnb-hamburger {
+  margin-left: 0;
+}
+
 .gnb-hamburger:focus-visible {
   outline: var(--ko-focus-ring);
   outline-offset: var(--ko-focus-ring-offset);
@@ -217,6 +243,7 @@ a.gnb-menu-item {
   .gnb-menu,
   .gnb-right { display: none; }
   .gnb-hamburger { display: inline-flex; }
+  .gnb-search { display: inline-flex; }
 }
 
 /* Mobile tablets may have a desktop-width viewport; device eligibility owns install visibility. */

@@ -122,6 +122,17 @@ export const bonusArt: ReactNode = art(
   <path className="dart-w" d="m16 3 3.800 8.200 8.900 1-6.600 6.100 1.800 8.800L16 22.700 8.100 27.100l1.800-8.800L3.300 12.200l8.900-1z" />,
 );
 
+/** 판 둘레의 나무 — 둥근 잎과 줄기 */
+export const boardTree: ReactNode = (
+  <svg viewBox="0 0 48 52" focusable="false" aria-hidden="true">
+    <rect className="dtree-trunk" x="21" y="34" width="6" height="16" rx="2" />
+    <circle className="dtree-crown" cx="15" cy="24" r="12" />
+    <circle className="dtree-crown" cx="33" cy="24" r="12" />
+    <circle className="dtree-crown" cx="24" cy="14" r="13" />
+    <circle className="dtree-light" cx="20" cy="12" r="6" />
+  </svg>
+);
+
 const BY_CATEGORY: Record<string, ReactNode> = {
   history: palace,
   nature: mountain,

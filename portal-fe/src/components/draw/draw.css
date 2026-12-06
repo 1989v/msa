@@ -1,12 +1,15 @@
 /* 뽑기 — 주사위 보드 · 캡슐 기계 · 선물 상자와 결과 화면. 시트(DrawSheet)와 화면에 펼친 패널(DrawPanel)이 같이 쓴다.
- * 색은 k-heritage.css 의 토큰만 쓴다. 장치는 말판 장난감처럼 그린다 — 선명한 놀이 색, 남색 외곽선,
- * 아래로 두께가 보이는 단색 턱. 턱은 흐림 없는 단색이라 그림자가 아니라 물건의 옆면이다. */
+ * 색은 k-heritage.css 의 토큰만 쓴다. 장치는 그림처럼 부드럽게 그린다 — 놀이 색의 면, 옅은 선,
+ * 아래로 두께가 보이는 색 턱과 바닥에 지는 흐린 그림자. */
 
 .draw-core {
   --draw-accent: var(--kh-play-1);
   /* 장치의 흰 면과 외곽선 — 정경이 어두워도 장난감은 제 색을 지킨다 */
   --draw-paper: var(--kh-hanji);
   --draw-ink: var(--kh-navy, var(--kh-giwa));
+  /* 장치의 선은 옅게, 아래 턱은 그 장치 색을 조금 어둡게 — 장난감보다 그림에 가깝게 */
+  --draw-line: color-mix(in srgb, var(--draw-ink) 20%, transparent);
+  --draw-ledge: color-mix(in srgb, var(--draw-ink) 30%, var(--draw-accent));
   --draw-cta: var(--kh-play-3);
 }
 
@@ -16,8 +19,9 @@
 }
 
 .draw-core--giftbox {
-  --draw-accent: var(--kh-play-2);
-  --draw-cta: var(--kh-play-2);
+  /* 산호색 — 캡슐 기계의 분홍과 구분된다 */
+  --draw-accent: color-mix(in srgb, var(--kh-play-2) 55%, var(--kh-play-6));
+  --draw-cta: color-mix(in srgb, var(--kh-play-2) 55%, var(--kh-play-6));
 }
 
 .draw-core [data-tone='0'] { --draw-tone: var(--kh-play-1); }
@@ -201,11 +205,13 @@
   width: 100%;
   max-width: 320px;
   min-height: 52px;
-  border: 3px solid var(--draw-ink);
+  border: 0;
   background: var(--draw-cta);
   color: var(--draw-ink);
   font-weight: 800;
-  box-shadow: 0 4px 0 var(--draw-ink);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--draw-ink) 30%, var(--draw-cta)),
+    0 10px 16px color-mix(in srgb, var(--draw-ink) 16%, transparent);
   margin-bottom: 4px;
 }
 
@@ -215,7 +221,7 @@
 
 .draw-core .draw-cta:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--draw-ink);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--draw-ink) 30%, var(--draw-cta));
 }
 
 .draw-pill {
@@ -271,6 +277,15 @@
 /* 보드 위 하늘의 구름 — 장식. 어두운 하늘에서는 흐리게 둔다(밝은 구름이 제목 글씨 뒤에 깔리면 글씨가 묻힌다) */
 .draw-core--board .draw-stage {
   --draw-cloud: color-mix(in srgb, var(--draw-paper) 80%, transparent);
+  /* 하늘 아래로 언덕 두 겹 — 판이 풀밭 위에 놓인 것처럼 보이게 */
+  background:
+    radial-gradient(ellipse 62% 30% at 12% 104%, color-mix(in srgb, var(--kh-play-4) 62%, var(--kh-card)) 99%, transparent 100%),
+    radial-gradient(ellipse 70% 34% at 88% 106%, color-mix(in srgb, var(--kh-play-4) 44%, var(--kh-card)) 99%, transparent 100%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--kh-play-1) 34%, var(--kh-card)),
+      color-mix(in srgb, var(--kh-play-1) 10%, var(--kh-card))
+    );
 }
 
 :root[data-surface='heritage'][data-theme='dark'] .draw-core--board .draw-stage {
@@ -374,13 +389,43 @@
   max-width: calc(84px * var(--draw-cols));
   aspect-ratio: var(--draw-cols) / var(--draw-rows);
   container-type: inline-size;
-  margin-bottom: 6px;
-  border: 3px solid var(--draw-ink);
-  border-radius: 22px;
-  /* 잔디 */
-  background: color-mix(in srgb, var(--kh-play-4) 74%, var(--draw-paper));
-  box-shadow: 0 6px 0 var(--draw-ink);
+  margin-bottom: 10px;
+  border: 4px solid color-mix(in srgb, var(--kh-play-4) 36%, var(--draw-paper));
+  border-radius: 26px;
+  /* 잔디 — 왼쪽 위가 밝다 */
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--kh-play-4) 62%, var(--kh-play-3)),
+    color-mix(in srgb, var(--kh-play-4) 86%, var(--draw-paper))
+  );
+  /* 아래로 판의 두께가 보이고 풀밭에 그림자가 진다 */
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--kh-play-4) 68%, var(--draw-ink)),
+    0 16px 22px color-mix(in srgb, var(--draw-ink) 22%, transparent);
 }
+
+/* 판 둘레의 나무 — 장식 */
+.draw-board-trees {
+  position: absolute;
+  inset: -14px -10px -6px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.draw-board-trees svg {
+  position: absolute;
+  width: clamp(34px, 12cqw, 52px);
+  height: auto;
+}
+
+.draw-board-trees svg:nth-child(1) { top: 0; left: 0; }
+.draw-board-trees svg:nth-child(2) { top: 0; right: 0; }
+.draw-board-trees svg:nth-child(3) { bottom: 0; left: 0; }
+.draw-board-trees svg:nth-child(4) { right: 0; bottom: 0; }
+
+.dtree-crown { fill: color-mix(in srgb, var(--kh-play-4) 86%, var(--draw-ink)); }
+.dtree-light { fill: color-mix(in srgb, var(--kh-play-4) 70%, var(--kh-play-3)); }
+.dtree-trunk { fill: color-mix(in srgb, var(--kh-play-3) 45%, var(--draw-ink)); }
 
 .draw-board-ring {
   position: absolute;
@@ -401,9 +446,10 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 2px solid var(--draw-ink);
-  border-radius: 10px;
-  background: var(--draw-tone, var(--kh-play-3));
+  border: 2px solid var(--draw-paper);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--draw-tone, var(--kh-play-3)) 72%, var(--draw-paper));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--draw-ink) 26%, transparent);
   color: var(--draw-ink);
   text-align: center;
 }
@@ -424,25 +470,25 @@
   aspect-ratio: 1;
 }
 
-/* 칸 그림의 색 — 흰 면에 남색 외곽선, 그늘은 옅은 남색 */
+/* 칸 그림의 색 — 흰 면에 가는 선, 그늘은 옅은 남색 */
 .dart-w {
   fill: var(--draw-paper);
-  stroke: var(--draw-ink);
-  stroke-width: 1.3;
+  stroke: color-mix(in srgb, var(--draw-ink) 62%, transparent);
+  stroke-width: 1;
   stroke-linejoin: round;
 }
 
 .dart-s {
-  fill: color-mix(in srgb, var(--draw-ink) 38%, var(--draw-paper));
-  stroke: var(--draw-ink);
-  stroke-width: 1.1;
+  fill: color-mix(in srgb, var(--draw-ink) 34%, var(--draw-paper));
+  stroke: color-mix(in srgb, var(--draw-ink) 62%, transparent);
+  stroke-width: 0.9;
   stroke-linejoin: round;
 }
 
 .dart-l {
   fill: none;
-  stroke: var(--draw-ink);
-  stroke-width: 2;
+  stroke: color-mix(in srgb, var(--draw-ink) 70%, transparent);
+  stroke-width: 1.8;
   stroke-linecap: round;
 }
 
@@ -452,7 +498,6 @@
   justify-content: center;
   min-height: 2.5em;
   padding: 1px 2px;
-  border-top: 2px solid var(--draw-ink);
   background: var(--draw-paper);
   font-size: clamp(10px, calc(17.5cqw / var(--draw-cols)), 13px);
   line-height: 1.15;
@@ -470,7 +515,7 @@
 
 /* 출발 칸 — 남색 바탕에 노란 이름판 */
 .draw-cell--start {
-  background: var(--draw-ink);
+  background: color-mix(in srgb, var(--draw-ink) 86%, var(--kh-play-1));
 }
 
 .draw-cell--start .draw-cell-plate {
@@ -498,14 +543,13 @@
   font-size: clamp(18px, calc(50cqw / var(--draw-cols)), 34px);
   font-weight: 900;
   line-height: 1;
-  -webkit-text-stroke: 3px var(--draw-ink);
-  paint-order: stroke fill;
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--draw-ink) 34%, transparent);
 }
 
 .draw-cell.is-landed {
   z-index: 2;
   overflow: visible;
-  box-shadow: 0 0 0 3px var(--kh-play-3), 0 0 0 5px var(--draw-ink);
+  box-shadow: 0 0 0 3px var(--kh-play-3), 0 0 0 5px var(--draw-paper), 0 6px 12px color-mix(in srgb, var(--draw-ink) 30%, transparent);
   animation: draw-land 520ms var(--kh-ease-enter, ease-out);
 }
 
@@ -527,9 +571,18 @@
   justify-content: center;
   gap: clamp(10px, 4cqw, 18px);
   padding: var(--ko-space-2);
-  border: 2px dashed color-mix(in srgb, var(--draw-ink) 32%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--kh-play-4) 44%, var(--draw-paper));
+  /* 연못 — 모래 둔덕을 두른 물. 주사위가 그 위에 놓인다 */
+  border: 4px solid color-mix(in srgb, var(--kh-play-3) 42%, var(--draw-paper));
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background:
+    radial-gradient(ellipse 22% 9% at 24% 26%, color-mix(in srgb, var(--draw-paper) 62%, transparent) 99%, transparent 100%),
+    radial-gradient(ellipse 16% 7% at 76% 74%, color-mix(in srgb, var(--draw-paper) 46%, transparent) 99%, transparent 100%),
+    radial-gradient(
+      circle at 40% 34%,
+      color-mix(in srgb, var(--kh-play-1) 36%, var(--draw-paper)),
+      color-mix(in srgb, var(--kh-play-1) 66%, var(--draw-paper))
+    );
+  box-shadow: inset 0 3px 8px color-mix(in srgb, var(--draw-ink) 16%, transparent);
   text-align: center;
 }
 
@@ -582,7 +635,7 @@
   gap: 5%;
   box-sizing: border-box;
   padding: 15%;
-  border: 2px solid var(--draw-ink);
+  border: 1.5px solid color-mix(in srgb, var(--draw-ink) 26%, transparent);
   border-radius: 20%;
   background: var(--draw-paper);
 }
@@ -613,7 +666,7 @@
   max-width: 100%;
   margin: 0;
   padding: 4px 10px;
-  border: 2px solid var(--draw-ink);
+  border: 1.5px solid color-mix(in srgb, var(--draw-ink) 26%, transparent);
   border-radius: 999px;
   background: var(--draw-paper);
   color: var(--draw-ink);
@@ -653,7 +706,7 @@
 
 .dbal-a {
   fill: var(--kh-play-2);
-  stroke: var(--draw-ink);
+  stroke: color-mix(in srgb, var(--draw-ink) 62%, transparent);
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
@@ -664,13 +717,13 @@
 
 .dbal-basket {
   fill: var(--kh-ocher);
-  stroke: var(--draw-ink);
+  stroke: color-mix(in srgb, var(--draw-ink) 62%, transparent);
   stroke-width: 1.4;
 }
 
 .dbal-rope {
   fill: none;
-  stroke: var(--draw-ink);
+  stroke: color-mix(in srgb, var(--draw-ink) 62%, transparent);
   stroke-width: 1.1;
 }
 
@@ -714,7 +767,7 @@
   width: 80%;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 50%;
   background: color-mix(in srgb, var(--draw-paper) 78%, var(--kh-play-1));
 }
@@ -738,7 +791,7 @@
   width: 23%;
   aspect-ratio: 1;
   margin: -11.5% 0 0 -11.5%;
-  border: 2px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 50%;
   /* 아래 반쪽은 정경과 무관하게 흰 면이다 — 어두운 정경의 카드색으로 두면 통 바탕에 묻혀 반달로 보인다 */
   background: linear-gradient(var(--draw-tone, var(--kh-play-3)) 0 50%, var(--draw-paper) 50% 100%);
@@ -773,17 +826,17 @@
   width: 100%;
   margin-top: -9%;
   padding: 15% 9% 7%;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 20px 20px 16px 16px;
   background: var(--draw-accent);
-  box-shadow: 0 6px 0 var(--draw-ink);
+  box-shadow: 0 6px 0 var(--draw-ledge), 0 14px 20px color-mix(in srgb, var(--draw-ink) 18%, transparent);
 }
 
 .draw-gacha-knob {
   position: relative;
   width: 24%;
   aspect-ratio: 1;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 50%;
   background: var(--kh-play-3);
   cursor: pointer;
@@ -814,7 +867,7 @@
   justify-content: center;
   width: 42%;
   aspect-ratio: 1.5;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 12px;
   background: color-mix(in srgb, var(--draw-ink) 72%, var(--draw-accent));
 }
@@ -847,7 +900,7 @@
   left: 0;
   right: 0;
   height: 50%;
-  border: 2px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   transition: transform 380ms var(--kh-ease-enter, ease-out);
 }
 
@@ -957,7 +1010,7 @@
   display: -webkit-box;
   overflow: hidden;
   padding: 8px 10px;
-  border: 2px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 10px;
   background: var(--draw-paper);
   color: var(--draw-ink);
@@ -988,12 +1041,12 @@
   bottom: 0;
   left: 8%;
   height: 60%;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 6px 6px 14px 14px;
   background:
-    linear-gradient(90deg, transparent 0 39%, var(--draw-ink) 39% 40.5%, var(--kh-play-3) 40.5% 59.5%, var(--draw-ink) 59.5% 61%, transparent 61%),
+    linear-gradient(90deg, transparent 0 39%, color-mix(in srgb, var(--kh-play-3) 72%, var(--draw-ink)) 39% 40.5%, var(--kh-play-3) 40.5% 59.5%, color-mix(in srgb, var(--kh-play-3) 72%, var(--draw-ink)) 59.5% 61%, transparent 61%),
     var(--draw-accent);
-  box-shadow: 0 6px 0 var(--draw-ink);
+  box-shadow: 0 6px 0 var(--draw-ledge), 0 14px 20px color-mix(in srgb, var(--draw-ink) 18%, transparent);
 }
 
 .draw-gift-lid {
@@ -1003,10 +1056,10 @@
   right: 0;
   left: 0;
   height: 22%;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   border-radius: 10px;
   background:
-    linear-gradient(90deg, transparent 0 40%, var(--draw-ink) 40% 41.5%, var(--kh-play-3) 41.5% 58.5%, var(--draw-ink) 58.5% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 0 40%, color-mix(in srgb, var(--kh-play-3) 72%, var(--draw-ink)) 40% 41.5%, var(--kh-play-3) 41.5% 58.5%, color-mix(in srgb, var(--kh-play-3) 72%, var(--draw-ink)) 58.5% 60%, transparent 60%),
     color-mix(in srgb, var(--draw-accent) 84%, var(--draw-ink));
   transform-origin: 8% 100%;
   transition: transform 520ms var(--kh-ease-enter, ease-out);
@@ -1032,7 +1085,7 @@
   bottom: 0;
   width: 52%;
   height: 100%;
-  border: 3px solid var(--draw-ink);
+  border: 2px solid var(--draw-line);
   background: var(--kh-play-3);
 }
 

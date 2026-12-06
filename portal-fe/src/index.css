@@ -12,7 +12,8 @@
   --accent-hover: var(--ko-accent-primary-hover);
   --code-bg: var(--ko-surface-1);
   --card-shadow: 0 1px 3px oklch(0 0 0 / 0.3);
-  --sans: var(--ko-font-family);
+  /* 글꼴 파일을 함께 싣는다 — 이름만 적어 두면 기기에 설치된 글꼴(휴대폰에 설정한 손글씨체 등)로 떨어진다 */
+  --sans: 'Pretendard Variable', var(--ko-font-family);
   --mono: var(--ko-font-mono);
 
   /* Code Dictionary Treemap level color tokens (sequential, OKLCH) — code-dictionary 전용 유지 */

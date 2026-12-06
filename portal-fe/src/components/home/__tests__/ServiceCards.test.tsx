@@ -18,6 +18,19 @@ it('열린 서비스는 링크로, 오픈 예정은 누를 수 없는 카드로 
   expect(screen.getByText('오픈 예정')).toBeTruthy();
 });
 
+it('게임 카드의 소개에는 지금 게임 수가 붙는다 — 수를 모르면 붙이지 않는다', () => {
+  const game: DisplayService[] = [
+    { code: 'game', label: '웹게임', tagline: '설치 없이 즐기는 웹게임', href: '/games', status: 'OPEN', orderNo: 20 },
+    { code: 'blog', label: '블로그', tagline: '개발과 일상의 기록', href: '/blog', status: 'OPEN', orderNo: 30 },
+  ];
+  const view = render(<ServiceCards services={game} gameCount={85} />);
+  expect(screen.getByRole('link', { name: /웹게임/ }).textContent).toContain('설치 없이 즐기는 웹게임 85종');
+  // 다른 카드에는 붙지 않는다
+  expect(screen.getByRole('link', { name: /블로그/ }).textContent).not.toContain('종');
+  view.rerender(<ServiceCards services={game} gameCount={null} />);
+  expect(screen.getByRole('link', { name: /웹게임/ }).textContent).not.toContain('종');
+});
+
 it('서비스가 없으면 아무것도 그리지 않는다', () => {
   const { container } = render(<ServiceCards services={[]} />);
   expect(container.firstChild).toBeNull();

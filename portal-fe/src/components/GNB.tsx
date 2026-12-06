@@ -174,6 +174,12 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus, serv
             ))}
           </ul>
           {serviceActions && <div className="gnb-service-actions">{serviceActions}</div>}
+          <a className="gnb-search" href={unifiedSearchEntryHref()} aria-label="통합 검색">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.500" y1="16.500" x2="21" y2="21" />
+            </svg>
+          </a>
           <button
             type="button"
             ref={menuTrigger}

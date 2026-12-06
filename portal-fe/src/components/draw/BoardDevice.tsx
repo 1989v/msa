@@ -16,7 +16,7 @@ import {
 } from './drawLogic';
 import { DRAW_TEXT, motionScale, useTimers, type DrawDeviceProps } from './drawTypes';
 import BalloonToken from './BalloonToken';
-import { bonusArt, startArt } from './boardArt';
+import { boardTree, bonusArt, startArt } from './boardArt';
 
 const ROLL_MS = 720;
 const HOP_MS = 210;
@@ -130,6 +130,12 @@ export default function BoardDevice<T>({
         aria-label={L.label}
         style={{ '--draw-cols': shape.cols, '--draw-rows': shape.rows } as CSSProperties}
       >
+        <span className="draw-board-trees" aria-hidden="true">
+          {boardTree}
+          {boardTree}
+          {boardTree}
+          {boardTree}
+        </span>
         <ol className="draw-board-ring">
           {Array.from({ length: cells }, (_, cell) => {
             const { row, col } = cellCoord(cell, shape);

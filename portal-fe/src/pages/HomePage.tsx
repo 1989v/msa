@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight, Search } from 'lucide-react';
 import GNB from '../components/GNB';
 import Footer from '../components/Footer';
 import AboutSection from '../components/AboutSection';
@@ -8,8 +9,11 @@ import ServiceCards from '../components/home/ServiceCards';
 import DrawSections from '../components/home/DrawSections';
 import PulseStrip from '../components/home/PulseStrip';
 import SystemCore from '../components/brand/SystemCore';
+import HeroScene from '../components/home/HeroScene';
 import PortfolioTimeline from '../components/home/PortfolioTimeline';
-import OpenSourceSection from '../components/home/OpenSourceSection';
+import RecentWork from '../components/home/RecentWork';
+import ServiceExplorer from '../components/chrome/ServiceExplorer';
+import { listGames } from '../api/gameApi';
 import {
   fetchDisplayServices,
   fetchOpenSourceItems,
@@ -18,7 +22,7 @@ import {
   type OpenSourceItem,
   type PortfolioTimeline as Timeline,
 } from '../api/displayApi';
-import { portalTitle, portalUrl, websiteJsonLd } from '../seo/copy.mjs';
+import { BLOG_ORIGIN, portalTitle, portalUrl, websiteJsonLd } from '../seo/copy.mjs';
 import { unifiedSearchHref } from '../shell/serviceHref';
 import { useSeo } from '../seo/useSeo';
 import { useHeritageSurface } from '../hooks/useHeritageSurface';
@@ -26,6 +30,17 @@ import { useReveal } from '../hooks/useReveal';
 import InkWash from '../components/brand/InkWash';
 import { useCoarsePointer } from '../components/dispenser/useDispenser';
 import '../components/home/Home.css';
+
+/**
+ * 추천 검색어 — 낱말만 넣으면 다른 분류가 먼저 나오는 것이 있어(「웹게임」 에 관광지가 먼저) 분류를 함께 건다.
+ * 넷 다 그 분류의 결과가 나오는 것을 확인한 조합이다.
+ */
+const SUGGESTED: Array<{ label: string; q: string; type?: string }> = [
+  { label: '관광지', q: '관광지', type: 'attraction' },
+  { label: '웹게임', q: '게임', type: 'game' },
+  { label: '혜택', q: '혜택', type: 'deal_offer' },
+  { label: '개발용어', q: '개발용어', type: 'concept' },
+];
 
 /** About 은 데이터가 없어도 항상 렌더된다 */
 const ABOUT_ITEM = { label: 'About', anchor: 'about' };
@@ -40,6 +55,7 @@ export default function HomePage() {
   useHeritageSurface();
   const reveal = useReveal();
   const revealServices = useReveal();
+  const revealSystem = useReveal();
   const navigate = useNavigate();
   const searchInput = useRef<HTMLInputElement>(null);
   // 통합 검색 화면으로 보낸다 — 빈 값이면 보내지 않고 입력란을 가리킨다
@@ -67,6 +83,10 @@ export default function HomePage() {
   const [openSource, setOpenSource] = useState<OpenSourceItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [explorerOpen, setExplorerOpen] = useState(false);
+  // 통계 줄과 같은 조회 — 게임 카드의 소개에 지금 게임 수를 붙인다
+  const games = useQuery({ queryKey: ['home', 'games-count'], queryFn: () => listGames({ size: 1 }), staleTime: 10 * 60_000 });
+  const gameCount = games.data?.totalElements ?? null;
 
   useEffect(() => {
     let cancelled = false;
@@ -100,16 +120,13 @@ export default function HomePage() {
 
   // 실제로 렌더된 섹션만 메뉴에 올린다 — 데이터가 비면 섹션이 통째로 빠지므로,
   // 고정 메뉴를 두면 눌러도 아무 일이 없는 항목이 남는다.
-  const hasTimeline = Boolean(
-    timeline && (timeline.companies.length > 0 || timeline.projects.length > 0),
-  );
   const hasOpenSource = Boolean(openSource && openSource.length > 0);
   const coarse = useCoarsePointer();
   const gnbItems = [
     ...(services && services.length > 0 ? [{ label: '서비스', anchor: 'services' }] : []),
-    { label: '뽑기', anchor: 'draw' },
-    ...(hasTimeline ? [{ label: '경력과 프로젝트', anchor: 'portfolio' }] : []),
+    { label: '포트폴리오', to: '/portfolio' },
     ...(hasOpenSource ? [{ label: '오픈소스', anchor: 'opensource' }] : []),
+    { label: '블로그', href: BLOG_ORIGIN },
     ABOUT_ITEM,
   ];
 
@@ -122,24 +139,25 @@ export default function HomePage() {
       <GNB items={gnbItems} />
 
       <header className="home-hero" ref={reveal}>
-        {coarse && <InkWash />}
-        <div className="home-inner home-hero-grid">
+        <div className="home-inner">
           <div className="home-hero-copy kh-stagger">
+            <p className="kh-seep home-hero-kicker">개발 · 서비스 · 콘텐츠 플랫폼</p>
             <h1 className="kh-display kh-seep home-hero-statement">
-              서비스를 처음부터
+              생각한 것을 <span className="kh-display-accent">직접</span> 만들고
               <br />
-              <span className="kh-display-accent">끝까지</span> 만듭니다.
+              쓸 수 있는 서비스로 완성합니다.
             </h1>
             <p className="kh-seep home-hero-lead">
-              관광지 검색부터 웹게임, 블로그, 쇼핑까지 한 개발자가 직접 기획하고 운영합니다.
+              관광지 검색부터 웹게임, 랭킹, 혜택까지 직접 기획하고 개발한 서비스를 만나보세요.
             </p>
+            <HeroScene />
             <form className="kh-seep home-search" role="search" onSubmit={submitSearch}>
               <Search className="home-search-icon" size={20} aria-hidden="true" />
               <input
                 ref={searchInput}
                 type="search"
                 name="q"
-                placeholder="관광지, 게임, 글, 상품 검색"
+                placeholder="서비스나 콘텐츠를 검색해 보세요"
                 aria-label="전체 서비스에서 검색"
                 autoComplete="off"
                 enterKeyHint="search"
@@ -148,30 +166,33 @@ export default function HomePage() {
                 <Search size={18} aria-hidden="true" />
               </button>
             </form>
-            <div className="kh-seep home-hero-actions">
-              <a className="home-hero-link" href={hasTimeline ? '#portfolio' : '#about'}>{hasTimeline ? '경력과 프로젝트 보기' : '운영자 소개'}</a>
-              {timeline && (
-                <span className="kh-mono home-hero-meta">
-                  {timeline.career.yearsInField}년차 · 백엔드
-                </span>
-              )}
+            <div className="kh-seep home-suggest">
+              <span className="home-suggest-label">추천 검색어</span>
+              <ul>
+                {SUGGESTED.map((s) => (
+                  <li key={s.label}>
+                    <a className="home-suggest-chip" href={unifiedSearchHref(s.q, s.type)}>{s.label}</a>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* 서비스 구성도 — 장식이 아니라 내용이라 모바일에도 둔다. 히어로에서는 밝은 카드 위에 그린다 */}
-          <div className="home-hero-visual kh-seep">
-            <SystemCore />
           </div>
         </div>
       </header>
 
       <section id="services" className="home-section" ref={revealServices}>
         <div className="home-inner">
-          <div className="kh-section-head kh-rule-draw">
-            <span className="kh-mono kh-index">01_</span>
-            <h2 className="home-section-title">서비스 한눈에 보기</h2>
+          <div className="home-head">
+            <div>
+              <h2 className="home-section-title">주요 서비스</h2>
+              <p className="home-head-sub">1989v에서 이용할 수 있는 서비스예요</p>
+            </div>
+            <button type="button" className="home-head-more" aria-haspopup="dialog" onClick={() => setExplorerOpen(true)}>
+              전체보기
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
           </div>
-          {services && <ServiceCards services={services} />}
+          {services && <ServiceCards services={services} gameCount={gameCount} />}
           {!services && (
             <>
               <p className="kh-status home-status">
@@ -193,13 +214,28 @@ export default function HomePage() {
         yearsInField={timeline ? timeline.career.yearsInField : null}
       />
 
+      <RecentWork timeline={timeline} openSource={openSource} />
+
       {timeline && <PortfolioTimeline timeline={timeline} />}
 
-      {openSource && <OpenSourceSection items={openSource} />}
+      {/* 구조도 — 만든 사람의 영역(프로젝트 · 경력) 뒤에 둔다. 서비스를 찾는 사람에게는 위의 카드가 먼저다 */}
+      <section id="system" className="home-section" ref={revealSystem}>
+        <div className="home-inner">
+          <div className="home-head">
+            <h2 className="home-section-title">서비스가 이어지는 구조</h2>
+          </div>
+          <p className="home-section-desc">요청이 들어와 각 서비스와 저장소로 흐르는 길입니다. 위의 서비스들이 이 구조 위에서 운영됩니다.</p>
+          <div className="home-system-visual">
+            <SystemCore />
+          </div>
+        </div>
+      </section>
+
 
       <AboutSection />
 
       <Footer />
+      {explorerOpen && <ServiceExplorer onClose={() => setExplorerOpen(false)} />}
     </div>
   );
 }
