@@ -34,6 +34,7 @@ vi.mock("../../../api/rankingApi", () => ({
   fetchCafeDrinks: vi.fn(),
   fetchCafeDrink: vi.fn(),
 }));
+vi.mock("../../../hooks/useResumeStatus", () => ({ useResumeStatus: () => false }));
 vi.mock("../../../components/ThemeToggle", () => ({
   default: () => <span>테마</span>,
 }));
@@ -664,7 +665,7 @@ it('offers a desktop home heading and official updates from the masthead', async
   try {
     setup();
     expect(screen.getByRole('heading', { level: 1, name: '카페 음료, 한눈에 비교하세요' })).toBeVisible();
-    const masthead = screen.getByLabelText('카페 메뉴', { selector: 'nav' });
+    const masthead = screen.getByRole('navigation', { name: '사이트 내비게이션' });
     fireEvent.click(within(masthead).getByRole('button', { name: '영양정보 업데이트', hidden: true }));
     expect(await screen.findByRole('dialog', { name: '공식 영양정보 · 업데이트' })).toBeVisible();
   } finally { vi.unstubAllGlobals(); }
@@ -690,5 +691,30 @@ it('removes stale autocomplete immediately before a changed query can be tapped'
       expect(query.get('q')).toBe('녹차');
       expect(query.get('drinkName')).toBe('녹차');
     });
+  } finally { vi.unstubAllGlobals(); }
+});
+
+
+it('uses the shared desktop header and footer on every cafe view while preserving live navigation context', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  try {
+    const router = setup('/cafe?q=라떼&brand=a&basis=100ml&recipe=key&radius=3000');
+    const header = screen.getByRole('navigation', { name: '사이트 내비게이션' });
+    expect(within(header).getByRole('link', { name: '1989v 홈', hidden: true })).toHaveAttribute('href', '/');
+    expect(within(header).getByRole('link', { name: '통합 검색', hidden: true })).toHaveAttribute('href', '/search');
+    expect(within(header).getByRole('link', { name: '음료 비교' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('navigation', { name: '카페 메뉴' })).not.toBeInTheDocument();
+    expect(within(header).queryByText('게임 닉네임')).not.toBeInTheDocument();
+    for (const label of ['찜', '마이', '내 주변', '음료 비교']) {
+      const link = within(header).getByRole('link', { name: label });
+      const target = new URL(link.getAttribute('href')!, 'https://example.test');
+      expect(target.searchParams.get('recipe')).toBe('key');
+      expect(target.searchParams.get('radius')).toBe('3000');
+      expect(target.searchParams.get('basis')).toBe('100ml');
+      fireEvent.click(link);
+      expect(router.state.location.pathname).toBe('/cafe');
+      expect(link).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    }
   } finally { vi.unstubAllGlobals(); }
 });

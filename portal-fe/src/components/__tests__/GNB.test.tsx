@@ -1,0 +1,35 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import GNB from '../GNB';
+import KhSheet from '../shell/KhSheet';
+vi.mock('../../hooks/useResumeStatus', () => ({ useResumeStatus: () => true }));
+vi.mock('../../hooks/useScrollDirection', () => ({ useScrollDirection: () => false }));
+vi.mock('../AuthButton', () => ({ default: () => <a href="/login">로그인</a> }));
+vi.mock('../ThemeToggle', () => ({ default: () => <button>테마 변경</button> }));
+vi.mock('../chrome/ServiceExplorer', () => ({ default: ({ onClose }: { onClose: () => void }) => <KhSheet label="서비스 탐색" onClose={onClose}><a href="/cafe">카페</a></KhSheet> }));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+it('retains service links, search action and utilities beside common discovery, restoring focus after Escape', () => {
+  const onSearch = vi.fn();
+  render(<MemoryRouter><GNB pageLabel="테크" items={[{ label: '개념 읽기', href: '/tech' }]} onSearchFocus={onSearch} /></MemoryRouter>);
+  expect(screen.getByRole('link', { name: '1989v 홈', hidden: true })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: '통합 검색', hidden: true })).toHaveAttribute('href', '/search');
+  expect(screen.getByRole('link', { name: '개념 읽기' })).toHaveAttribute('href', '/tech');
+  expect(screen.getByRole('link', { name: '이력서', hidden: true })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '검색', hidden: true }));
+  expect(onSearch).toHaveBeenCalledOnce();
+  const trigger = screen.getByRole('button', { name: '서비스 탐색', hidden: true });
+  trigger.focus(); fireEvent.click(trigger);
+  expect(screen.getByRole('dialog', { name: '서비스 탐색' })).toHaveFocus();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(trigger).toHaveFocus();
+});
+it('keeps game desktop context out of the original mobile drawer and suppresses profile links on cafe', () => {
+  const { rerender } = render(<MemoryRouter><GNB items={[]} desktopItems={[{ label: '게임 둘러보기', href: '/games' }]} /></MemoryRouter>);
+  fireEvent.click(screen.getByLabelText('메뉴'));
+  expect(within(screen.getByRole('dialog')).queryByText('게임 둘러보기')).not.toBeInTheDocument();
+  rerender(<MemoryRouter><GNB showProfileLinks={false} items={[{ label: '음료 비교', to: '/cafe?view=compare', current: true }]} /></MemoryRouter>);
+  expect(screen.queryByText('게임 닉네임')).not.toBeInTheDocument();
+  expect(screen.queryByText('이력서')).not.toBeInTheDocument();
+});

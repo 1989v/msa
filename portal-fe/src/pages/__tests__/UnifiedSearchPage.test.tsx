@@ -5,6 +5,7 @@ import UnifiedSearchPage from '../UnifiedSearchPage';
 import { searchUnified, unifiedHref } from '../../api/unifiedSearchApi';
 import type { UnifiedHit, UnifiedResult } from '../../api/unifiedSearchApi';
 vi.mock('../../api/unifiedSearchApi', async () => ({ ...(await vi.importActual('../../api/unifiedSearchApi')), searchUnified: vi.fn() }));
+vi.mock('../../hooks/useResumeStatus', () => ({ useResumeStatus: () => false }));
 vi.mock('../../components/ThemeToggle', () => ({ default: () => null }));
 const first: UnifiedHit = { id: 'game:1', type: 'game', title: '정원 게임', summary: '게임', sourceId: 'garden' };
 const second: UnifiedHit = { id: 'attraction:2', type: 'attraction', title: '정원', summary: '서울', sourceId: '2' };
@@ -14,7 +15,7 @@ const pause = () => act(async () => { await new Promise(resolve => setTimeout(re
 function LocationProbe() { return <div data-testid="location">{useLocation().search}</div>; }
 function mount(entry = '/search') { const navigate = vi.fn(); render(<MemoryRouter initialEntries={[entry]}><UnifiedSearchPage navigate={navigate} /><LocationProbe /></MemoryRouter>); return navigate; }
 beforeEach(() => { mocked.mockReset(); mocked.mockResolvedValue(result()); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('unified search launcher', () => {
   it('selects first result by default; arrow selects another and Enter opens the direct detail', async () => {
@@ -80,4 +81,19 @@ describe('unified search launcher', () => {
     const params = new URL(href, 'http://localhost').searchParams;
     expect(params.get('q')).toBe('아메리카노'); expect(params.get('group')).toBe('AMERICANO'); expect(params.has('brand')).toBe(false);
   });
+});
+
+
+it('adds the actual public search desktop GNB once while retaining the dedicated mobile search header', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  mount();
+  expect(screen.getByRole('navigation', { name: '사이트 내비게이션' })).toHaveClass('gnb--global-only');
+  expect(document.querySelector('.unified-brand')).toBeNull();
+  expect(screen.getByRole('combobox', { name: '검색어' })).toBeInTheDocument();
+  expect(screen.queryByText('게임 닉네임')).toBeNull();
+  cleanup();
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  mount();
+  expect(screen.queryByRole('navigation', { name: '사이트 내비게이션' })).toBeNull();
+  expect(screen.getByRole('link', { name: '1989v 홈' })).toHaveClass('unified-brand');
 });

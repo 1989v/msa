@@ -67,6 +67,11 @@ export function conceptHref(conceptId: string): string {
   return `${isProd1989vHost ? PORTAL_ORIGIN : ''}/tech/c/${encodeURIComponent(conceptId)}`;
 }
 
+/** Empty desktop search entry keeps the canonical path free of a placeholder query. */
+export function unifiedSearchEntryHref(): string {
+  return `${isProd1989vHost ? PORTAL_ORIGIN : ''}/search`;
+}
+
 /** 통합 검색 화면 — apex 하나에만 둔다(주소가 갈리지 않게). 로컬은 상대 경로 */
 export function unifiedSearchHref(q: string, type?: string): string {
   const params = new URLSearchParams({ q });

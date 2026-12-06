@@ -1,3 +1,5 @@
+import RankWebNav from './RankWebNav';
+import { useCafeDesktop } from './useCafeDesktop';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -19,6 +21,7 @@ import './RankPage.css';
 
 export default function RankPage() {
   useHeritageSurface();
+  const desktop = useCafeDesktop();
   useSeo(rankHubMeta());
 
   const [scope, setScope] = useState<string>('');
@@ -41,14 +44,16 @@ export default function RankPage() {
   const captured = capturedLabel(shown.find((b) => b.capturedAt)?.capturedAt ?? null);
 
   return (
+    <>
+    {desktop && <RankWebNav />}
     <div className="rank-page">
       <header className="rank-header">
-        <div className="rank-header__bar">
+        {!desktop && <div className="rank-header__bar">
           <a className="rank-header__brand kh-display" href="https://1989v.com">
             1989v
           </a>
           <AppInstallMenu /><ThemeToggle />
-        </div>
+        </div>}
         <h1 className="rank-header__title kh-display">
           <span className="kh-display-accent">랭킹</span> 리더보드
         </h1>
@@ -127,5 +132,6 @@ export default function RankPage() {
         </>}
       </Footer>
     </div>
+    </>
   );
 }

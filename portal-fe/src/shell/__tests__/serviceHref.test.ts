@@ -122,3 +122,16 @@ describe('unifiedHitHref — 통합 검색 결과의 주소 (인덱스는 URL �
     expect(unifiedSearchHref('야경', 'game')).toBe('/search?q=%EC%95%BC%EA%B2%BD&type=game');
   });
 });
+
+describe('shared desktop discovery destinations', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  it.each(['1989v.com', 'rank.1989v.com', 'game.1989v.com'])('returns to the canonical portal from %s', async hostname => {
+    const { unifiedSearchEntryHref, portalHomeHref } = await loadWithHost(hostname);
+    expect(portalHomeHref()).toBe('https://1989v.com/');
+    expect(unifiedSearchEntryHref()).toBe('https://1989v.com/search');
+  });
+  it('keeps local development destinations relative', async () => {
+    const { unifiedSearchEntryHref } = await loadWithHost('localhost');
+    expect(unifiedSearchEntryHref()).toBe('/search');
+  });
+});

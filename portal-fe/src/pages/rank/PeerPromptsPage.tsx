@@ -1,3 +1,5 @@
+import RankWebNav from './RankWebNav';
+import { useCafeDesktop } from './useCafeDesktop';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchPeerPrompt, fetchPeerPrompts, promptDomains, promptTags, reviewLabel, type PromptTag } from '../../api/peerPromptsApi';
@@ -18,6 +20,7 @@ import './PeerPromptsPage.css';
 
 export default function PeerPromptsPage({ create = false }: { create?: boolean }) {
   useHeritageSurface();
+  const desktop = useCafeDesktop();
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
   const domain = params.get('domain') ?? '';
@@ -50,9 +53,9 @@ export default function PeerPromptsPage({ create = false }: { create?: boolean }
         {list.data && (page > 0 || list.data.hasMore) && <nav className="peer-pagination" aria-label="페이지 이동"><button className="kh-button kh-button-ghost" disabled={page === 0 || list.isFetching} onClick={() => setParams(pageParams(page - 1))}>이전</button><span>{page + 1}페이지</span><button className="kh-button kh-button-ghost" disabled={!list.data.hasMore || list.isFetching} onClick={() => setParams(pageParams(page + 1))}>다음</button></nav>}
       </section>
   );
-  return <main className={`peer-page ${create || id ? 'peer-page--context' : ''}`}>
+  return <>{desktop && <RankWebNav />}<main className={`peer-page ${create || id ? 'peer-page--context' : ''}`}>
     <header className="peer-header">
-      <div className="peer-topbar"><Link to="/" className="peer-brand kh-display">1989v <span>랭킹</span></Link><div className="peer-header-tools"><AppInstallMenu /><ThemeToggle /></div></div>
+      {!desktop && <div className="peer-topbar"><Link to="/" className="peer-brand kh-display">1989v <span>랭킹</span></Link><div className="peer-header-tools"><AppInstallMenu /><ThemeToggle /></div></div>}
       {(create || id) && <nav className="peer-breadcrumb" aria-label="현재 위치"><Link to="/">랭킹</Link><span aria-hidden="true">/</span>{create || id ? <Link to="/prompts">프롬프트 동료 리뷰</Link> : <span>프롬프트 동료 리뷰</span>}{create && <><span aria-hidden="true">/</span><span>공유하기</span></>}</nav>}
       <div className="peer-title-row"><div><h1 className="kh-display">{create ? '프롬프트 공유하기' : '프롬프트 동료 리뷰'}</h1><p className="peer-intro">{create ? '작성하고, 미리 보고, 준비되면 공개하세요.' : id ? '원문과 사용 맥락, 동료의 경험을 함께 읽어보세요.' : '어떤 업무에 어떻게 썼는지, 결과와 한계까지 함께 나눠요.'}</p></div>{!create && <Link className="kh-button peer-share" to="/prompts/new">프롬프트 공유하기 <span aria-hidden="true">↗</span></Link>}</div>
 
@@ -70,5 +73,5 @@ export default function PeerPromptsPage({ create = false }: { create?: boolean }
       {examplesFirst ? [examples, community] : [community, examples]}
     </>}
     <footer className="peer-footer"><p>분야·역할은 본인 소개이며 자격 인증이 아닙니다. AI를 실행하거나 결과를 보증하지 않습니다.</p><p><a href="https://1989v.com/contact">운영자 문의</a> · <a href="https://1989v.com/privacy">개인정보처리방침</a></p></footer>
-  </main>;
+  </main></>;
 }

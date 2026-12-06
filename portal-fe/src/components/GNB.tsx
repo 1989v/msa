@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { InstallContext } from '../shell/appInstall';
 import { AppInstallButton } from './shell/AppInstall';
@@ -9,6 +9,7 @@ import { useResumeStatus } from '../hooks/useResumeStatus';
 import { useScrollDirection } from '../hooks/useScrollDirection';
 import ThemeToggle from './ThemeToggle';
 import './GNB.css';
+import { portalHomeHref, unifiedSearchEntryHref } from '../shell/serviceHref';
 import { openGameProfile } from '../game-profile/profileStore';
 
 export interface GNBItem {
@@ -17,13 +18,20 @@ export interface GNBItem {
   anchor?: string;
   /** 다른 화면으로 이동 */
   href?: string;
+  /** Router destination for service-local, URL-backed views. */
+  to?: string;
+  current?: boolean;
 }
 
 interface GNBProps {
   /** 로고 옆에 붙는 페이지 성격 (메인 / IT / 게임 …). 메인에서는 생략한다. */
   pageLabel?: string;
   items?: GNBItem[];
+  desktopItems?: GNBItem[];
+  showProfileLinks?: boolean;
   onSearchFocus?: () => void;
+  serviceHome?: { label: string; to: string; current?: boolean };
+  serviceActions?: ReactNode;
 }
 
 /** IT(코드 사전) 화면의 기본 메뉴 */
@@ -34,9 +42,20 @@ const TECH_ITEMS: GNBItem[] = [
   { label: '홈', href: '/' },
 ];
 
-export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus }: GNBProps) {
+export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus, serviceHome, serviceActions, desktopItems, showProfileLinks = true }: GNBProps) {
   // 구직 중일 때만 이력서 진입점을 띄운다 (ADR-0064)
   const resumeVisible = useResumeStatus();
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!header.current || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const previous = root.style.getPropertyValue('--gnb-height');
+    const observer = new ResizeObserver(() => {
+      if (header.current) root.style.setProperty('--gnb-height', `${header.current.getBoundingClientRect().height}px`);
+    });
+    observer.observe(header.current);
+    return () => { observer.disconnect(); if (previous) root.style.setProperty('--gnb-height', previous); else root.style.removeProperty('--gnb-height'); };
+  }, []);
   const { hidden: installHidden } = useContext(InstallContext);
   // 모바일 앱 셸 — 아래로 스크롤하면 머리띠가 접힌다 (CSS 가 모바일에서만 적용)
   const collapsed = useScrollDirection();
@@ -71,21 +90,46 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus }: GN
 
   const menuItems = [
     ...items,
-    ...(resumeVisible ? [{ label: '이력서', href: 'https://resume.1989v.com' }] : []),
+    ...(showProfileLinks && resumeVisible ? [{ label: '이력서', href: 'https://resume.1989v.com' }] : []),
   ];
 
+  const desktopMenuItems = desktopItems ?? (items.length === 1 && items[0].href === '/' ? [] : items);
+  const globalOnly = !serviceHome && !pageLabel && desktopMenuItems.length === 0;
+
   return (
-    <nav className={`gnb${collapsed ? ' gnb--collapsed' : ''}`}>
+    <nav ref={header} aria-label="사이트 내비게이션" className={`gnb${collapsed ? ' gnb--collapsed' : ''}${globalOnly ? ' gnb--global-only' : ''}${installHidden ? '' : ' gnb--install'}`}>
+      <div className="gnb-global">
+        <a className="gnb-logo" href={portalHomeHref()} aria-label="1989v 홈">1989v</a>
+        <a className="gnb-menu-item" href={unifiedSearchEntryHref()}>통합 검색</a>
+        <button type="button" className="gnb-menu-item" aria-haspopup="dialog" aria-expanded={explorerOpen} onClick={() => setExplorerOpen(true)}>서비스 탐색</button>
+        <div className="gnb-right">
+          {showProfileLinks && resumeVisible && <a className="gnb-menu-item" href="https://resume.1989v.com">이력서</a>}
+          {showProfileLinks && <button type="button" className="gnb-menu-item" aria-haspopup="dialog" onClick={openGameProfile}>게임 닉네임</button>}
+          <ThemeToggle />
+          <AuthButton />
+          {onSearchFocus && (
+            <button className="gnb-search-btn" onClick={onSearchFocus} aria-label="검색">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
       <div className="gnb-inner">
-        <a className="gnb-logo" href="/">
+        <a className="gnb-logo gnb-mobile-logo" href="/">
           1989v
           {pageLabel && <span className="gnb-page-label">{pageLabel}</span>}
         </a>
-        <ul className="gnb-menu">
-          {menuItems.map((item) => (
+        {serviceHome ? <Link className="gnb-logo gnb-service-logo" to={serviceHome.to} aria-current={serviceHome.current ? 'page' : undefined}>{serviceHome.label}</Link> : pageLabel && <span className="gnb-service-logo gnb-page-label">{pageLabel}</span>}
+        <ul className="gnb-menu" aria-label="서비스 메뉴">
+          {desktopMenuItems.map((item) => (
             <li key={item.label}>
-              {item.href ? (
-                <a className="gnb-menu-item" href={item.href}>
+              {item.to ? (
+                <Link className="gnb-menu-item" to={item.to} aria-current={item.current ? 'page' : undefined}>{item.label}</Link>
+              ) : item.href ? (
+                <a className="gnb-menu-item" href={item.href === '/' ? portalHomeHref() : item.href} aria-current={item.current ? 'page' : undefined}>
                   {item.label}
                 </a>
               ) : (
@@ -99,19 +143,7 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus }: GN
             </li>
           ))}
         </ul>
-        <div className="gnb-right">
-          <button type="button" className="gnb-menu-item" aria-haspopup="dialog" onClick={openGameProfile}>게임 닉네임</button>
-          <ThemeToggle />
-          <AuthButton />
-          {onSearchFocus && (
-            <button className="gnb-search-btn" onClick={onSearchFocus} aria-label="검색">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </button>
-          )}
-        </div>
+        {serviceActions && <div className="gnb-service-actions">{serviceActions}</div>}
         <button
           type="button"
           ref={menuTrigger}
@@ -137,7 +169,9 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus }: GN
           <ul className="gnb-drawer-list">
             {menuItems.map((item) => (
               <li key={item.label}>
-                {item.href ? (
+                {item.to ? (
+                  <Link className="gnb-drawer-item" to={item.to} onClick={() => setDrawerOpen(false)}>{item.label}</Link>
+                ) : item.href ? (
                   <a className="gnb-drawer-item" href={item.href}>
                     {item.label}
                   </a>
@@ -188,10 +222,10 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus }: GN
               </button>
             </li>
           </ul>
-          <button type="button" className="gnb-drawer-item" aria-haspopup="dialog" onClick={() => {
+          {showProfileLinks && <button type="button" className="gnb-drawer-item" aria-haspopup="dialog" onClick={() => {
             setDrawerOpen(false);
             requestAnimationFrame(() => { menuTrigger.current?.focus(); openGameProfile(); });
-          }}>게임 닉네임</button>
+          }}>게임 닉네임</button>}
           <div className="gnb-drawer-actions">
             <ThemeToggle />
             <AuthButton />

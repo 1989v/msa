@@ -23,6 +23,8 @@ import {
   fetchCafeNearbyCapability,
 } from "../../api/rankingApi";
 import type { CafeDrink } from "../../api/rankingApi";
+import GNB from "../../components/GNB";
+import Footer from "../../components/Footer";
 import ThemeToggle from "../../components/ThemeToggle";
 import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
@@ -241,13 +243,37 @@ export default function CafePage({
       </section>
     </section>
   );
+  const activeView = view ?? (hasCriteria || drinkKey || pathname === "/cafe/filter" ? "compare" : "home");
+  const desktopItems = [
+    { view: "compare", label: "음료 비교" },
+    { view: "nearby", label: "내 주변" },
+    { view: "saved", label: "찜" },
+    { view: "my", label: "마이" },
+  ].map((item) => {
+    const query = new URLSearchParams(params);
+    query.set("view", item.view);
+    return { label: item.label, to: `/cafe?${query}`, current: activeView === item.view };
+  });
   return (
+    <>
+      {desktop && (
+        <GNB
+          showProfileLinks={false}
+          pageLabel="카페"
+          serviceHome={{ label: "카페 음료 비교", to: "/cafe", current: activeView === "home" }}
+          items={desktopItems}
+          serviceActions={
+            <button type="button" className="gnb-search-btn" aria-label="영양정보 업데이트" onClick={() => setUtility("updates")}>
+              <Bell size={22} />
+            </button>
+          }
+        />
+      )}
     <main
       className={`cafe-page ${isHome ? "cafe-landing" : ""} ${drinkKey ? "cafe-detail-page" : ""} ${view === "nearby" ? "cafe-map-page" : ""}`}
       ref={root}
     >
-      <nav className="cafe-desktop-nav" aria-label="카페 메뉴">
-        {desktop && <Link className="cafe-desktop-brand" to="/cafe"><CafeIcon kind="cup" /><span>카페 음료 비교</span></Link>}
+      {!desktop && <nav className="cafe-desktop-nav" aria-label="카페 메뉴">
         {[
           { view: "home", label: "홈" },
           { view: "compare", label: "음료 비교" },
@@ -267,8 +293,7 @@ export default function CafePage({
             </Link>
           );
         })}
-        {desktop && <button className="cafe-icon-button" aria-label="영양정보 업데이트" onClick={() => setUtility("updates")}><Bell size={22} /></button>}
-      </nav>
+      </nav>}
       {pathname === "/cafe/filter" ? (
         <CafeFilter filters={filters} />
       ) : drinkKey ? (
@@ -617,5 +642,7 @@ export default function CafePage({
         </CafeSheet>
       )}
     </main>
+    {desktop && <Footer />}
+    </>
   );
 }

@@ -41,7 +41,7 @@ import HouseBanner from './HouseBanner';
 import LeaderboardRail from './LeaderboardRail';
 import './Games.css';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
-import GNB from '../../components/GNB';
+import GameGNB from './GameGNB';
 import Footer from '../../components/Footer';
 import AdSlot from '../../components/ads/AdSlot';
 
@@ -286,7 +286,7 @@ export default function GamesPage() {
       {/* 머리띠는 컨테이너 **밖**에 둔다 — 안에 넣으면 max-width 에 갇혀 전폭이 아니게 된다.
           메뉴는 비운다: 게임 안의 이동은 아래 툴바가 맡고, 게임 호스트에서는 같은 경로가
           다른 화면을 가리키므로 링크를 섞으면 어긋난다. */}
-      <GNB items={[]} />
+      <GameGNB lang={lang} />
       <div className="games-page kh-arcade">
       {/* 내 찜 진입 — 상세 페이지 topbar 와 같은 자리 (ADR-0074) */}
       <div className="games-topbar">

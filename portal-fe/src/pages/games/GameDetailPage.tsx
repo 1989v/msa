@@ -44,7 +44,7 @@ import { GameAboutPanel, GameMyRecordPanel, GameRatePanel, GameReleaseNotesPanel
 import { GameSuggestionsPanel } from './GameSuggestions';
 import { useGameSideData } from './useGameSideData';
 import GameLeaderboard from './GameLeaderboard';
-import GNB from '../../components/GNB';
+import GameGNB from './GameGNB';
 import Footer from '../../components/Footer';
 import { starsFromHalves } from './StarRating';
 import './Games.css';
@@ -308,7 +308,7 @@ export default function GameDetailPage() {
   if (loadFailed) {
     return (
       <>
-        <GNB items={[]} />
+        <GameGNB lang={lang} />
         <div className="games-page kh-arcade">
           <p className="games-status">
             {lang === 'en'
@@ -330,7 +330,7 @@ export default function GameDetailPage() {
   if (notFound) {
     return (
       <>
-        <GNB items={[]} />
+        <GameGNB lang={lang} />
         <div className="games-page kh-arcade">
           <p className="games-status">
             {lang === 'en' ? 'Game not found.' : '게임을 찾을 수 없습니다.'}
@@ -347,7 +347,7 @@ export default function GameDetailPage() {
   if (!game) {
     return (
       <>
-        <GNB items={[]} />
+        <GameGNB lang={lang} />
         <div className="games-page games-status">
           {lang === 'en' ? 'Loading…' : '불러오는 중…'}
         </div>
@@ -364,7 +364,7 @@ export default function GameDetailPage() {
 
           **게임을 실행하는 동안에는 둘 다 감춘다.** 몰입 상자가 화면을 덮어도 그 뒤로
           문서가 스크롤되면 머리띠·바닥글이 비집고 나온다 — 게임 중에는 게임만 보여야 한다. */}
-      {!immersive && <GNB items={[]} />}
+      {!immersive && <GameGNB lang={lang} />}
     <div className="games-page kh-arcade">
       <div className="games-topbar">
         {/* 로그인/로그아웃은 GNB 가 갖는다. 여기 또 두면 한 화면에 두 번 나온다 —

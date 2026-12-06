@@ -2,10 +2,6 @@
 .cafe-desktop-table-head { display: none; }
 @media (min-width: 1024px) {
   .cafe-page, .cafe-page.cafe-landing { max-width: 1240px; padding: 1.5rem 2rem 4rem; }
-  .cafe-desktop-nav { justify-content: flex-start; gap: 2rem; min-height: 4.5rem; margin-bottom: 2.5rem; padding-bottom: 1rem; }
-  .cafe-desktop-nav > a { font-size: 1rem; white-space: nowrap; }
-  .cafe-desktop-nav .cafe-desktop-brand { margin-right: auto; gap: .75rem; color: var(--cafe-text); font-weight: 800; font-size: 1.25rem; }
-  .cafe-desktop-brand svg { width: 2rem; height: 2rem; }
   .cafe-home-header { display: none; }
   .cafe-quick-compare { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); column-gap: 3rem; row-gap: 1rem; align-items: start; }
   .cafe-home-intro { grid-column: 1; grid-row: 1; margin: 1rem 0; }
@@ -157,4 +153,10 @@
   /* The explicit, labelled clear button is the single desktop clear action. */
   .cafe-search--inline-scope input[type='search']::-webkit-search-cancel-button,
   .cafe-search--inline-scope input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+}
+@media (min-width: 1024px) {
+  .cafe-query-heading { scroll-margin-top: calc(var(--gnb-height) + 1rem); }
+  .cafe-page .cafe-nearby-layout .cafe-nearby-map-pair,
+  .cafe-page .cafe-nearby-map-pair { top: calc(var(--gnb-height) + 1.5rem); }
+  .cafe-compact-head { top: var(--gnb-height); }
 }

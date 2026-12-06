@@ -1,3 +1,5 @@
+import RankWebNav from './RankWebNav';
+import { useCafeDesktop } from './useCafeDesktop';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -70,6 +72,7 @@ function EntryRow({ entry, unit }: { entry: RankingEntry; unit: string }) {
 
 export default function RankBoardPage() {
   useHeritageSurface();
+  const desktop = useCafeDesktop();
   const { slug = '' } = useParams();
 
   const { data, isLoading, isError } = useQuery({
@@ -83,14 +86,16 @@ export default function RankBoardPage() {
   const captured = capturedLabel(data?.capturedAt ?? null);
 
   return (
+    <>
+    {desktop && <RankWebNav />}
     <div className="rank-page">
       <header className="rank-header">
-        <div className="rank-header__bar">
+        {!desktop && <div className="rank-header__bar">
           <Link className="rank-header__brand kh-display" to="/">
             ← 랭킹
           </Link>
           <AppInstallMenu /><ThemeToggle />
-        </div>
+        </div>}
         <h1 className="rank-header__title kh-display">{data?.title ?? '리더보드'}</h1>
         {data?.subtitle && <p className="rank-header__subtitle">{data.subtitle}</p>}
         {captured && <span className="rank-captured kh-mono">{captured}</span>}
@@ -116,5 +121,6 @@ export default function RankBoardPage() {
         <p>{data?.sourceLabel ? `출처: ${data.sourceLabel}` : RANK_GAS_SOURCE}</p>
       </Footer>
     </div>
+    </>
   );
 }

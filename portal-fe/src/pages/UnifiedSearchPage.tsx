@@ -1,3 +1,5 @@
+import GNB from '../components/GNB';
+import { useCafeDesktop } from './rank/useCafeDesktop';
 import AppInstallMenu from '../components/shell/AppInstallMenu';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,6 +17,7 @@ const validPage = (value: string | null) => /^\d+$/.test(value ?? '') ? Math.min
 
 export default function UnifiedSearchPage({ navigate = (href: string) => window.location.assign(href) }: { navigate?: (href: string) => void }) {
   useHeritageSurface();
+  const desktop = useCafeDesktop();
   useSeo({ title: '검색 | 1989v', description: '게임, 장소, 카페 음료를 검색하고 바로 이동하세요.', canonical: 'https://1989v.com/search', noindex: true });
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
@@ -37,8 +40,8 @@ export default function UnifiedSearchPage({ navigate = (href: string) => window.
   };
   const open = (hit: UnifiedHit) => navigate(unifiedHref(hit));
   const { activeId } = search;
-  return <main className="unified-search">
-    <header><a className="unified-brand" href="/" aria-label="1989v 홈">1989v<span className="kh-mono"> / SEARCH</span></a><AppInstallMenu /><ThemeToggle /></header>
+  return <>{desktop && <GNB showProfileLinks={false} items={[{ label: '홈', href: '/' }]} />}<main className="unified-search">
+    {!desktop && <header><a className="unified-brand" href="/" aria-label="1989v 홈">1989v<span className="kh-mono"> / SEARCH</span></a><AppInstallMenu /><ThemeToggle /></header>}
     <section aria-labelledby="unified-title">
       <p className="unified-eyebrow">찾고, 바로 가기</p><h1 className="kh-display" id="unified-title">무엇을 찾으세요?</h1>
       <p className="unified-intro">게임, 장소, 카페 음료까지 한 번에 찾아보세요.</p>
@@ -65,5 +68,5 @@ export default function UnifiedSearchPage({ navigate = (href: string) => window.
       {all && result && <nav aria-label="검색 결과 페이지"><button className="kh-button kh-button-ghost" disabled={page === 0} onClick={() => fullResults(page - 1)}>이전</button><span>{page + 1} 페이지</span><button className="kh-button kh-button-ghost" disabled={(result.totalPages !== undefined ? page + 1 >= result.totalPages : (page + 1) * result.size >= result.total) || page >= 199} onClick={() => fullResults(page + 1)}>다음</button></nav>}
       <p className="unified-install">브라우저의 ‘홈 화면에 추가’ 또는 ‘앱 설치’로 검색을 바로 여세요. 검색에는 인터넷 연결이 필요합니다.</p>
     </section>
-  </main>;
+  </main></>;
 }
