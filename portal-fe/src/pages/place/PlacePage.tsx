@@ -1830,13 +1830,12 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
             </section>
           )}
           {/* 주사위 보드 — 목록 맨 위. 지도 상태의 좁은 결과 패널에서는 그리지 않는다 */}
-          {(isMobile || listOpen) && !pickingRegion && !(listFirst && mobileView === 'map') && (
+          {(isMobile || listOpen) && !pickingRegion && !(listFirst && mobileView === 'map') && hasRegionAxis && (
             <PlaceDrawBoard
               regions={sidoRegions ?? []}
               lang={lang}
               categoryLabel={(category) => L.categories[category] ?? category}
-              screenRef={screenRef}
-              viewId={viewId}
+              tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
               onBeforeLogin={saveHubState}
               onOpen={(a) => navigate(attractionPath(lang, a.id))}
             />

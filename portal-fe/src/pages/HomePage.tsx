@@ -5,7 +5,7 @@ import GNB from '../components/GNB';
 import Footer from '../components/Footer';
 import AboutSection from '../components/AboutSection';
 import ServiceCards from '../components/home/ServiceCards';
-import DrawEntries from '../components/home/DrawEntries';
+import DrawSections from '../components/home/DrawSections';
 import PulseStrip from '../components/home/PulseStrip';
 import SystemCore from '../components/brand/SystemCore';
 import PortfolioTimeline from '../components/home/PortfolioTimeline';
@@ -185,7 +185,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <DrawEntries />
+      <DrawSections />
 
       <PulseStrip
         openServices={services ? services.filter((s) => s.status === 'OPEN').length : null}

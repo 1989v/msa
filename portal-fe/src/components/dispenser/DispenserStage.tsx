@@ -23,6 +23,8 @@ export interface DispenserStageProps<T> {
   /** 판 아래 한 줄 — 왼쪽(출처) · 오른쪽(개수 등) */
   caption: [string, string];
   pickLabel: string;
+  /** 판 맨 위에 적는 한 줄 — 화면에 펼쳐 둔 패널에서 쓴다 */
+  headline?: string;
   /** 시트 안에서 열리자마자 한 번 돌릴 때 */
   spinOnMount?: boolean;
 }
@@ -43,6 +45,7 @@ export default function DispenserStage<T>({
   label,
   caption,
   pickLabel,
+  headline,
   spinOnMount = false,
 }: DispenserStageProps<T>) {
   const { hostRef, apiRef } = useDispenser({ items, render, onChange, onActivate, minCards, label });
@@ -70,6 +73,7 @@ export default function DispenserStage<T>({
   return (
     <div className={tone === 'light' ? 'dsp-offset' : 'kh-slab-offset dsp-offset'}>
       <div className={tone === 'light' ? 'dsp-stage dsp-stage--light' : 'kh-slab kh-grain dsp-stage'}>
+        {headline && <h2 className="draw-headline dsp-headline">{headline}</h2>}
         <div ref={hostRef} className={`dsp-host dsp-host--${skin}`} />
         <button type="button" className="dsp-btn kh-mono kh-press" onClick={spin} disabled={spinning}>
           {pickLabel} <span aria-hidden="true">↻</span>

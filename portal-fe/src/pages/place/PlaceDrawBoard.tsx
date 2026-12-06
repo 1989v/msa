@@ -6,10 +6,11 @@ import { attractionCard, attractionGroup, attractionIcon } from '../../component
 import { placeArt } from '../../components/draw/boardArt';
 import { WIDE_BOARD } from '../../components/draw/drawLogic';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
+import type { FavoriteTracking } from '../../components/favorite/useFavorites';
 import { shortRegionName } from './placeView';
 
 /**
- * 허브 목록 맨 위의 주사위 보드 — 두 번 굴린다.
+ * 관광 주사위 보드 — 두 번 굴린다. 관광 허브의 목록 맨 위와 메인의 관광 섹션이 같이 쓴다.
  *
  * 처음에는 전국 시도가 놓인 판에서 갈 지역을 정하고, 그 지역의 관광지가 놓인 판에서 한 곳을 정한다.
  * 둘째 판의 칸은 뒤집어 둔다 — 놓인 곳이 미리 보이면 굴리기 전에 결과를 다 본 셈이 된다.
@@ -20,20 +21,22 @@ import { shortRegionName } from './placeView';
  */
 export default function PlaceDrawBoard({
   regions,
+  error = false,
   lang,
   categoryLabel,
-  screenRef,
-  viewId,
+  tracking,
   onBeforeLogin,
   onOpen,
 }: {
-  /** 전국 시도 — 허브가 지역 고르기에 쓰는 목록 그대로 */
-  regions: AdministrativeRegion[];
+  /** 전국 시도 — 허브가 지역 고르기에 쓰는 목록 그대로. 아직 받는 중이면 null */
+  regions: AdministrativeRegion[] | null;
+  /** 시도 목록을 받지 못했다 */
+  error?: boolean;
   lang: 'ko' | 'en';
   categoryLabel: (category: string) => string;
-  screenRef: string;
-  viewId: string;
-  onBeforeLogin: () => void;
+  /** 결과의 찜 버튼이 남기는 계측 — 어느 화면에서 눌렀는지 */
+  tracking?: FavoriteTracking;
+  onBeforeLogin?: () => void;
   onOpen: (attraction: Attraction) => void;
 }) {
   const ko = lang === 'ko';
@@ -41,7 +44,10 @@ export default function PlaceDrawBoard({
   // 지역을 다시 정하러 돌아왔는가 — 돌아왔을 때만 굴리는 버튼에 포커스를 준다
   const [returned, setReturned] = useState(false);
   // 관광지가 한 곳도 없는 시도는 판에 놓지 않는다 — 걸려도 뽑을 것이 없다
-  const sidos = useMemo(() => regions.filter((r) => r.attractionCount == null || r.attractionCount > 0), [regions]);
+  const sidos = useMemo(
+    () => (regions === null ? null : regions.filter((r) => r.attractionCount == null || r.attractionCount > 0)),
+    [regions],
+  );
 
   // 걸린 지역의 후보 — 그 지역 관광지 가운데 무작위 한 쪽(60곳). 첫 쪽만 쓰면 늘 같은 60곳에서만 뽑힌다
   const pool = useQuery({
@@ -60,7 +66,6 @@ export default function PlaceDrawBoard({
     staleTime: Infinity,
   });
 
-  if (sidos.length === 0) return null;
   const nameOf = (r: AdministrativeRegion) => (!ko && r.nameEn) || r.name;
   const count = pool.data?.attractions.length ?? 0;
   const total = pool.data?.totalElements ?? region?.attractionCount ?? 0;
@@ -77,6 +82,7 @@ export default function PlaceDrawBoard({
           label={ko ? '전국 여행지 뽑기 — 지역 정하기' : 'Pick a place — choose a region'}
           headline={ko ? '주사위를 굴려 갈 지역부터 정해 보세요' : 'Roll the dice to pick a region first'}
           items={sidos}
+          error={error}
           describe={(r) => ({
             title: nameOf(r),
             meta: r.attractionCount != null ? (ko ? `관광지 ${r.attractionCount.toLocaleString()}곳` : `${r.attractionCount.toLocaleString()} places`) : '',
@@ -86,7 +92,7 @@ export default function PlaceDrawBoard({
           cellName={(r) => (ko ? shortRegionName(r.name) : nameOf(r).replace(/-do$/, ''))}
           group={(r) => r.code}
           cellIcon={() => placeArt(null)}
-          caption={[ko ? '전국' : 'Nationwide', ko ? `시도 ${sidos.length}곳` : `${sidos.length} regions`]}
+          caption={[ko ? '전국' : 'Nationwide', ko ? `시도 ${sidos?.length ?? 0}곳` : `${sidos?.length ?? 0} regions`]}
           goLabel={ko ? '이 지역에서 뽑기' : 'Pick a place here'}
           againLabel={ko ? '다른 지역 뽑기' : 'Pick another region'}
           onGo={setRegion}
@@ -123,7 +129,7 @@ export default function PlaceDrawBoard({
               type="ATTRACTION"
               targetKey={a.id}
               lang={lang}
-              tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
+              tracking={tracking}
               onBeforeLogin={onBeforeLogin}
             />
           )}

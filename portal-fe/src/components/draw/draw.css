@@ -1261,8 +1261,16 @@
   min-height: 44px;
 }
 
-/* 결과도 옆으로 눕힌다 — 사진은 왼쪽, 이름과 버튼은 오른쪽 */
+/* 결과도 옆으로 눕힌다 — 사진은 왼쪽에 작게, 이름은 오른쪽에. 좁은 화면에서는 버튼 둘을 아래 한 줄에 둔다 */
 .draw-panel--compact .draw-result {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-areas:
+    'photo body'
+    'acts acts';
+  align-items: center;
+  column-gap: var(--ko-space-3);
+  row-gap: var(--ko-space-3);
   margin-top: 0;
   padding: var(--ko-space-4);
   border: 1px solid var(--kh-card-border);
@@ -1270,33 +1278,59 @@
   background: var(--kh-card);
 }
 
+.draw-panel--compact .draw-result-photo {
+  grid-area: photo;
+  aspect-ratio: 1;
+}
+
+/* 작은 사진에서는 분류 배지가 사진을 가린다 — 이름 옆 정보로 충분하다 */
+.draw-panel--compact .draw-result-badge {
+  display: none;
+}
+
+.draw-panel--compact .draw-result-body {
+  grid-area: body;
+  padding-top: 0;
+}
+
+.draw-panel--compact .draw-result-summary {
+  display: none;
+}
+
+.draw-panel--compact .draw-result-acts {
+  grid-area: acts;
+  flex-direction: row;
+  margin-top: 0;
+}
+
+.draw-panel--compact .draw-result-acts .draw-btn {
+  flex: 1;
+  min-height: 44px;
+}
+
 @container draw-panel (min-width: 560px) {
   .draw-panel--compact .draw-result {
-    display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
     grid-template-areas:
       'photo body'
       'photo acts';
-    align-items: center;
     column-gap: var(--ko-space-5);
-    row-gap: var(--ko-space-3);
   }
 
   .draw-panel--compact .draw-result-photo {
-    grid-area: photo;
+    aspect-ratio: 16 / 10;
+  }
+
+  .draw-panel--compact .draw-result-badge {
+    display: inline-flex;
   }
 
   .draw-panel--compact .draw-result-body {
-    grid-area: body;
     align-self: end;
-    padding-top: 0;
   }
 
   .draw-panel--compact .draw-result-acts {
-    grid-area: acts;
-    flex-direction: row;
     align-self: start;
-    margin-top: 0;
   }
 
   .draw-panel--compact .draw-result-acts .draw-btn {
@@ -1306,13 +1340,44 @@
 
 /* ─── 카드 뽑기 패널(블로그) — 판과 결과를 다른 장치와 같은 틀에 세운다 ─── */
 
-.draw-panel-headline {
-  margin-bottom: var(--ko-space-4);
-  text-align: left;
-}
-
 .draw-panel .dsp-offset {
   margin: 0;
+}
+
+/* 제목 → 카드 판 → 버튼을 위에서 아래로 쌓는다 — 다른 장치와 같은 순서.
+ * 시트의 판은 버튼과 캡션을 판 위에 겹쳐 두지만, 패널에서는 버튼이 카드를 가리지 않게 따로 세운다 */
+.draw-panel .dsp-stage--light {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ko-space-3);
+  aspect-ratio: auto;
+  padding: var(--ko-space-5) var(--ko-space-4) var(--ko-space-3);
+}
+
+.draw-panel .dsp-stage--light .dsp-host {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.draw-panel .dsp-stage--light .dsp-btn {
+  position: static;
+  width: 100%;
+  max-width: 320px;
+  min-height: 52px;
+  margin-bottom: 4px;
+  font-size: var(--ko-text-base);
+}
+
+.draw-panel .dsp-stage--light .dsp-cap {
+  position: static;
+  width: 100%;
+}
+
+.draw-panel .dsp-stage--light .dsp-cap span:last-child {
+  display: inline;
 }
 
 .draw-panel .dsp-result {

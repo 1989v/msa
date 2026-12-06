@@ -206,7 +206,7 @@
 
 /* ─── 서비스 카드 ─────────────────────────────────────────────────────────── */
 
-/* 색 번호 → 놀이 색. 서비스 카드의 아이콘 함과 뽑기 카드의 그림 자리가 쓴다 */
+/* 색 번호 → 놀이 색. 서비스 카드의 아이콘 함이 쓴다 */
 .home-page [data-tone='0'] { --home-tone: var(--kh-play-1); }
 .home-page [data-tone='1'] { --home-tone: var(--kh-play-2); }
 .home-page [data-tone='2'] { --home-tone: var(--kh-play-3); }
@@ -582,7 +582,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .svc-card,
-  .home-draw,
   .oss-card {
     transition: none;
   }
@@ -657,117 +656,19 @@
   color: var(--ko-text-secondary);
 }
 
-/* ─── 뽑기로 둘러보기 — 장치를 여는 카드 ───────────────────────────────── */
+/* ─── 뽑기 섹션 — 서비스마다 한 구역을 잡고 장치를 펼쳐 둔다 ──────────── */
 
-.home-draws {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ko-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* 목록을 받는 동안에도 자리를 잡아 둔다 — 장치가 서면서 아래 구역을 크게 밀지 않게 */
+.home-play-panel {
+  min-height: 340px;
 }
 
-@media (min-width: 900px) {
-  .home-draws {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.home-draw {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ko-space-2);
-  width: 100%;
-  height: 100%;
-  padding: var(--ko-space-2) var(--ko-space-2) var(--ko-space-4);
-  border: 1px solid var(--kh-card-border);
-  border-radius: var(--kh-radius-card);
-  background: var(--kh-card);
-  color: var(--ko-text-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--kh-dur-state) var(--kh-ease-enter),
-    border-color var(--kh-dur-state) var(--kh-ease-enter);
-}
-
-.home-draw:hover {
-  border-color: var(--ko-border-strong);
-  transform: translateY(-2px);
-}
-
-.home-draw:active {
-  transform: translateY(1px);
-}
-
-.home-draw:focus-visible {
-  outline: var(--ko-focus-ring);
-  outline-offset: var(--ko-focus-ring-offset);
-}
-
-.home-draw-photo {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--home-tone, var(--kh-play-6)) 16%, var(--kh-card));
-}
-
-.home-draw-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 장치 아이콘 — 그림이 있으면 모서리에, 없으면 가운데 크게 */
-.home-draw-chip {
-  position: absolute;
-  bottom: var(--ko-space-2);
-  left: var(--ko-space-2);
+.home-play-more {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--kh-card-border);
-  border-radius: 50%;
-  background: var(--kh-card);
-  color: var(--ko-text-primary);
-}
-
-.home-draw-chip svg {
-  width: 20px;
-  height: 20px;
-}
-
-.home-draw-photo--empty .home-draw-chip {
-  position: static;
-  width: 56px;
-  height: 56px;
-}
-
-.home-draw-photo--empty .home-draw-chip svg {
-  width: 28px;
-  height: 28px;
-}
-
-.home-draw-title {
-  padding: var(--ko-space-1) var(--ko-space-2) 0;
-  font-size: var(--ko-text-base);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.home-draw-desc {
-  padding: 0 var(--ko-space-2);
-  color: var(--ko-text-secondary);
-  font-size: var(--ko-text-sm);
-  line-height: 1.5;
+  gap: var(--ko-space-1);
+  min-height: 44px;
+  margin-top: var(--ko-space-3);
 }
 
 /* ─── 지나온 것 — 시간축 (ADR-0066 원안: 재직 기간 = 막대) ──────────────── */

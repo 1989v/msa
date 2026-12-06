@@ -31,6 +31,8 @@ interface Layout {
   side?: boolean;
   /** 아직 한 번도 뽑지 않았을 때의 버튼 이름 */
   spinLabel: string;
+  /** 판 맨 위에 적는 한 줄 — 패널에서만 */
+  headline?: string;
 }
 
 /**
@@ -51,6 +53,7 @@ function PickCore<T>({
   spinOnMount,
   side = false,
   spinLabel,
+  headline,
 }: PickCoreProps<T> & Layout) {
   const [picked, setPicked] = useState<T | null>(null);
   // 한 번도 안 돌림 → 도는 중 → 멈춤
@@ -77,6 +80,7 @@ function PickCore<T>({
             tone="light"
             label={label}
             caption={caption}
+            headline={headline}
             pickLabel={state === 'idle' ? spinLabel : settled ? '다시 뽑기' : '뽑는 중…'}
             spinOnMount={spinOnMount}
             onSpinStart={() => {
@@ -145,13 +149,13 @@ export default function PickSheet<T>({ onClose, ...core }: PickSheetProps<T>) {
 }
 
 /**
- * 카드 뽑기 패널 — 서비스 첫 화면에 판을 펼쳐 둔다. 버튼을 누르면 돈다.
+ * 카드 뽑기 패널 — 화면에 판을 펼쳐 둔다. 버튼을 누르면 돈다.
+ * 다른 뽑기 장치와 같은 순서로 쌓는다: 제목 → 카드 판 → 버튼.
  */
 export function PickPanel<T>({ headline, spinLabel, ...core }: PickCoreProps<T> & { headline: string; spinLabel: string }) {
   return (
     <section className="draw-panel draw-panel--cards" aria-label={core.label}>
-      <h2 className="draw-headline draw-panel-headline">{headline}</h2>
-      <PickCore {...core} spinOnMount={false} spinLabel={spinLabel} side />
+      <PickCore {...core} spinOnMount={false} spinLabel={spinLabel} headline={headline} side />
     </section>
   );
 }

@@ -11,7 +11,7 @@ export interface DrawSheetProps<T> extends DrawCoreProps<T> {
 }
 
 /**
- * 뽑기 시트 — 버튼으로 여는 자리(메인의 뽑기 카드)에서 쓴다.
+ * 뽑기 시트 — 버튼으로 여는 자리에서 쓴다.
  * 모바일은 바텀시트, 데스크탑은 가운데 다이얼로그다. 뽑기의 본체는 DrawCore 가 갖는다.
  */
 export default function DrawSheet<T>({ label, onClose, ...core }: DrawSheetProps<T>) {
