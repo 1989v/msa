@@ -61,9 +61,10 @@ it('hides only common controls at the first pixel and keeps them inert until exa
   const common = nav.querySelector('.gnb-global')!;
   const service = nav.querySelector('.gnb-inner')!;
   expect(common).not.toHaveAttribute('inert');
+  expect(nav).not.toHaveClass('gnb--motion-ready');
   for (const y of [1, 8, 400, 150, 1]) {
     scrollTo(y);
-    expect(nav).toHaveClass('gnb--scrolled');
+    expect(nav).toHaveClass('gnb--scrolled', 'gnb--motion-ready');
     expect(common).toHaveAttribute('inert');
     expect(common).toHaveAttribute('aria-hidden', 'true');
     expect(service).not.toHaveAttribute('inert');
@@ -119,4 +120,24 @@ it('uses the persistent service-row height when navigating to a section', () => 
   fireEvent.click(screen.getByRole('button', { name: '이동' }));
   expect(scroll).toHaveBeenCalledWith({ top: 554, behavior: 'smooth' });
   section.remove();
+});
+
+it('starts restored scrolled pages without entrance motion and reverses immediately without replacing chrome or offsets', () => {
+  vi.stubGlobal('scrollY', 90);
+  mockRows();
+  render(<MemoryRouter><GNB pageLabel="테크" /></MemoryRouter>);
+  const nav = screen.getByRole('navigation', { name: '사이트 내비게이션' });
+  const chrome = nav.querySelector('.gnb-chrome');
+  const common = nav.querySelector('.gnb-global');
+  expect(nav).toHaveClass('gnb--scrolled');
+  expect(nav).not.toHaveClass('gnb--motion-ready');
+  for (const y of [0, 1, 0, 8, 0]) {
+    scrollTo(y);
+    expect(nav).toHaveClass('gnb--motion-ready');
+    expect(nav.classList.contains('gnb--scrolled')).toBe(y > 0);
+    expect(common?.hasAttribute('inert')).toBe(y > 0);
+    expect(common).not.toHaveAttribute('hidden');
+    expect(nav.querySelector('.gnb-chrome')).toBe(chrome);
+    expect(document.documentElement.style.getPropertyValue('--gnb-height')).toBe('80px');
+  }
 });

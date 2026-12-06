@@ -224,11 +224,19 @@ a.gnb-menu-item {
 
 .gnb-global, .gnb-service-logo { display: none; }
 @media (min-width: 768px) {
-  /* Preserve the full normal-flow slot. Move only the chrome, immediately after
-     leaving document top, so a short page never changes its scroll range.
-     No transition: even a one-pixel scroll pins the service row at viewport top. */
-  .gnb--scrolled .gnb-chrome { top: calc(-1 * var(--gnb-global-height, 0px)); }
-  .gnb--scrolled .gnb-global { visibility: hidden; }
+  /* Preserve the full flow slot while only the visual chrome moves. Transitions
+     reverse from their current position; the shared ease is monotonic, without bounce.
+     Wait for a real scroll event so restored pages never play an entrance animation. */
+  .gnb-chrome { transform: translateY(0); }
+  .gnb--motion-ready .gnb-chrome {
+    transition: transform var(--ko-duration-slow) var(--kh-ease-enter);
+  }
+  .gnb--scrolled .gnb-chrome {
+    transform: translateY(calc(-1 * var(--gnb-global-height, 0px)));
+  }
+  .gnb--motion-ready.gnb--scrolled .gnb-chrome {
+    transition-duration: var(--ko-duration-normal);
+  }
   .gnb-global {
     display: flex; align-items: center; flex-wrap: wrap; gap: var(--ko-space-6);
     max-width: var(--kh-container, 1200px); margin: auto;
@@ -254,11 +262,15 @@ a.gnb-menu-item {
 @media (min-width: 768px) {
   /* Information pages already have a portal-home entry in the global brand. */
   .gnb--global-only .gnb-inner { display: none; }
-  .gnb--global-only.gnb--scrolled { visibility: hidden; }
   .gnb--global-only.gnb--install .gnb-global { padding-right: 5.5rem; }
   .gnb--global-only.gnb--install .gnb-inner {
     display: flex; position: absolute; right: var(--ko-space-6); top: var(--ko-space-2);
     padding: 0; min-height: 0;
   }
   .gnb--global-only .gnb-menu { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the final offset. Disabling the transform itself would expose hidden controls. */
+  .gnb--motion-ready .gnb-chrome { transition: none; }
 }

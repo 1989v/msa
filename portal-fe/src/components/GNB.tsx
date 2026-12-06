@@ -48,6 +48,7 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus, serv
   const commonRow = useRef<HTMLDivElement>(null);
   const serviceRow = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
+  const [motionReady, setMotionReady] = useState(false);
   const [hasGlobalRow, setHasGlobalRow] = useState(false);
   const { hidden: installHidden } = useContext(InstallContext);
   // 모바일(< 768px)에서는 메뉴·토글·로그인이 전부 서랍으로 들어간다 — 좁은 폭에서
@@ -119,12 +120,13 @@ export default function GNB({ pageLabel, items = TECH_ITEMS, onSearchFocus, serv
     // Keep the complete flow slot so short pages cannot oscillate around scrollY=0.
     const sync = () => setScrolled(window.scrollY > 0);
     sync();
-    window.addEventListener('scroll', sync, { passive: true });
-    return () => window.removeEventListener('scroll', sync);
+    const onScroll = () => { setMotionReady(true); sync(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <nav ref={header} aria-label="사이트 내비게이션" className={`gnb${scrolled ? ' gnb--scrolled' : ''}${globalOnly ? ' gnb--global-only' : ''}${installHidden ? '' : ' gnb--install'}`}>
+    <nav ref={header} aria-label="사이트 내비게이션" className={`gnb${motionReady ? ' gnb--motion-ready' : ''}${scrolled ? ' gnb--scrolled' : ''}${globalOnly ? ' gnb--global-only' : ''}${installHidden ? '' : ' gnb--install'}`}>
       <div className="gnb-chrome">
         <div ref={commonRow} className="gnb-global" inert={scrolled} aria-hidden={scrolled || undefined}>
           <a className="gnb-logo" href={portalHomeHref()} aria-label="1989v 홈">1989v</a>
