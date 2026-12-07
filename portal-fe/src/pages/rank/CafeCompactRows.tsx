@@ -14,6 +14,10 @@ import { cafeSearchMatchLabel } from './cafeSearchMatch';
 import { CafeCompareToggle } from './CafeCompareSelection';
 import { cafeMetric, volumeLabel, metricNames, type CafeMetric } from './cafeView';
 
+function CardFooter({ grouped, children }: { grouped: boolean; children: ReactNode }) {
+  return grouped ? <div className="cafe-card-footer">{children}</div> : <>{children}</>;
+}
+
 const metrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
 export interface CafeCompactEntry { brandSlug: string; brandName: string; drink: CafeDrink | null; temperatureCard?: CafeTemperatureCard }
 const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink), drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ');
@@ -62,9 +66,11 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
           {['HOT', 'ICE'].map(temperature => { const recipe = entry.temperatureCard!.recipes.find(option => option.temperature === temperature)!; return <button key={temperature} type="button" aria-pressed={drink!.drinkKey === recipe.drinkKey} onClick={() => selectTemperature(entry.temperatureCard!, recipe.drinkKey)}>{temperature}</button>; })}
         </div><small>칼로리·당류·카페인이 같습니다.</small>
       </div></div>}
+      <CardFooter grouped={!!renderCards}>
       {drink && <CafeCompareToggle drink={drink} basis={basis} />}
       {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <CafeSources drink={drink} />}</details></div></div>}
       {details && <div role="row" className={`cafe-compact-secondary ${!collapseDetails ? 'cafe-compact-secondary--expanded' : ''}`}><div role="cell" aria-colspan={4}>{collapseDetails ? <details><summary>메뉴 · 레시피 선택</summary>{details}</details> : details}</div></div>}
+      </CardFooter>
     </div> }; });
   return <>
     {(!renderCards || minimumRows.length > 0) && <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} temperatureRows={hasTemperaturePairs ? optionRows : undefined} />}

@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCafeBrands, fetchCafeCollection, type CafeFilters } from '../../api/rankingApi';
 import CafeCompactRows from './CafeCompactRows';
-import { CafeCollectionEvidence } from './CafeCollection';
+import { CafeCollectionEvidence, CafeCollectionOptions } from './CafeCollection';
 import { groupCafeMilkCards, groupOptions, namedMatches, statuses } from './cafeCollectionEvidence';
 import { CafeBrandBadge } from './CafeArt';
 
 const carouselPositions = new Map<string, number>();
 
-function BrandCarousel({ name, children, count }: { name: string; children: ReactNode; count: number }) {
+function BrandCarousel({ name, slug, children, count }: { name: string; slug: string; children: ReactNode; count: number }) {
   const location = useLocation();
   const identity = `${location.pathname}${location.search}:${name}`;
   const rail = useRef<HTMLDivElement>(null);
@@ -34,10 +35,14 @@ function BrandCarousel({ name, children, count }: { name: string; children: Reac
     if (element) element.scrollBy({ left: direction * element.clientWidth * .9, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   return <>
+    <div className="cafe-brand-carousel-header">
+      <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>
+      <span className="cafe-brand-carousel-count">음료 {count}개</span>
     {count > 1 && !(edges.start && edges.end) && <div className="cafe-brand-carousel-controls" role="group" aria-label={`${name} 음료 이동`}>
-      <button type="button" disabled={edges.start} aria-label={`${name} 이전 음료`} onClick={() => move(-1)}>이전 음료</button>
-      <button type="button" disabled={edges.end} aria-label={`${name} 다음 음료`} onClick={() => move(1)}>다음 음료</button>
+      <button type="button" disabled={edges.start} aria-label={`${name} 이전 음료`} onClick={() => move(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+      <button type="button" disabled={edges.end} aria-label={`${name} 다음 음료`} onClick={() => move(1)}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>}
+    </div>
     <div ref={rail} className={`cafe-brand-carousel${count === 1 ? " cafe-brand-carousel--single" : ""}`} role="group" aria-label={`${name} 음료`} tabIndex={count > 1 ? 0 : undefined} onScroll={() => { measure(); if (rail.current) carouselPositions.set(identity, rail.current.scrollLeft); }} onKeyDown={event => {
       if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
@@ -71,8 +76,8 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
           const named = brand?.options.filter(option => option.availability === 'named-product-statement' && !drinks.some(card => card.entry.drink && compact(card.entry.drink.menuName) === compact(option.menuName ?? ''))) ?? [];
           const supporting = brand?.options.filter(option => !named.includes(option)) ?? [];
           return <section className="cafe-milk-brand-section" key={slug} aria-label={`${name} 대체 우유 안내`}>
-            <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>
-            {drinks.length + named.length > 0 && <BrandCarousel name={name} count={drinks.length + named.length}>
+            {drinks.length + named.length === 0 && <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>}
+            {drinks.length + named.length > 0 && <BrandCarousel name={name} slug={slug} count={drinks.length + named.length}>
               {drinks.map(card => card.node)}
               {named.map((option, index) => <article className="cafe-official-drink-card" key={`official-${index}`}>
                 <p className="cafe-note">메뉴 이름으로 확인된 우유 변경</p>
@@ -81,7 +86,8 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
             </BrandCarousel>}
             {brand && <div className="cafe-collection">
               <p className="cafe-note">최근 확인 {brand.finishedAt.slice(0, 10)} · 메뉴 {statuses[brand.menuStatus] ?? '미확인'} · 우유 옵션 {statuses[brand.milkStatus] ?? '미확인'}</p>
-              {supporting.map((option, index) => <div key={index}>
+              {<CafeCollectionOptions brandSlug={slug} options={supporting.filter(option => option.scope === 'store')} />}
+              {supporting.filter(option => option.scope !== 'store').map((option, index) => <div key={index}>
                 <h3>{option.availability.startsWith('historical') ? '지난 공식 안내' : option.availability === 'named-product-statement' ? '메뉴 이름으로 확인된 우유 변경' : '브랜드·매장 우유 옵션 안내'}</h3>
                 {option.availability !== 'named-product-statement' && <p className="cafe-note">메뉴별 변경 가능 여부와 영양정보는 별도 확인이 필요합니다. 매장 재고는 확인되지 않았습니다.</p>}
                 <CafeCollectionEvidence brandSlug={slug} option={option} namedResult={option.availability === 'named-product-statement'} />

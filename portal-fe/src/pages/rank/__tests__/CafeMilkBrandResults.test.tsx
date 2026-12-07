@@ -111,7 +111,8 @@ it('only shows overflow navigation when needed and supports keyboard, edge state
   expect(screen.getByRole('group', { name: '폴 바셋 음료' }).scrollLeft).toBe(600);
   scrollWidth.mockReturnValue(300); width.mockReturnValue(300); fireEvent(window, new Event('resize'));
   expect(screen.queryByRole('button', { name: '폴 바셋 다음 음료' })).toBeNull();
-  expect(css).toContain('overflow-x: auto;'); expect(css).toContain('scroll-snap-type: x mandatory;'); expect(css).toContain('grid-auto-columns: min(88%, 24rem)');
+  expect(css).toContain('overflow-x: auto;'); expect(css).toContain('scroll-snap-type: x mandatory;'); expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
+  expect(css).toContain('align-items: start;');
 });
 it('keeps a real zero nutrition value and an explicit empty evidence state', async () => {
   setup([recipe('zero', 'paul', { sugarG: 0 })]);
@@ -129,4 +130,21 @@ it('places current named evidence before current guidance and historical-only br
   setup([]);
   await screen.findByRole('group', { name: '스타벅스 음료' });
   expect(screen.getAllByRole('region', { name: /대체 우유 안내/ }).map(region => region.getAttribute('aria-label'))).toEqual(['스타벅스 대체 우유 안내', '폴 바셋 대체 우유 안내', 'old 대체 우유 안내']);
+});
+
+it('keeps brand heading/count/controls together and card actions in a flowing footer', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+  setup([recipe('first'), recipe('second')], { renderDetails: () => <a href="/cafe/nearby">주변 매장 지도</a> });
+  const heading = screen.getByRole('heading', { name: '폴 바셋' });
+  const header = heading.closest('.cafe-brand-carousel-header')! as HTMLElement;
+  expect(within(header).getByText('음료 2개')).toBeVisible();
+  expect(await within(header).findByRole('button', { name: '폴 바셋 다음 음료' })).toBeVisible();
+  const card = screen.getByRole('table', { name: '폴 바셋 음료 first 영양정보' });
+  const footer = card.querySelector('.cafe-card-footer')! as HTMLElement;
+  expect(within(footer).getByRole('button', { name: /비교 선택/ })).toBeVisible();
+  expect(within(footer).getByText('출처 · 2026-12-07')).toBeVisible();
+  expect(within(footer).getByRole('link', { name: '주변 매장 지도' })).toBeVisible();
+  fireEvent.click(within(footer).getByText('출처 · 2026-12-07'));
+  expect(await within(footer).findByRole('link', { name: /공식/ })).toHaveAttribute('href', 'https://example.com/first');
 });
