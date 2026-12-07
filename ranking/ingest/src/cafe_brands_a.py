@@ -15,9 +15,12 @@ BRAND_NAMES = dict(starbucks='스타벅스', ediya='이디야', mega='메가MGC�
 STARBUCKS_SOY_ARTICLE = 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/'
 STARBUCKS_OAT_ARTICLE = 'https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-20k-chosen/'
 
+EDIYA_OAT_NEWSROOM = 'https://www.ediya.com/C/contents/media.html?tb_name=media&bbs_section=view&idx=569'
+EDIYA_OAT_REFERENCE = 'https://www.news1.kr/articles/4980677'
+
 BRANDS = {
     'starbucks': {'seeds': ['https://www.starbucks.co.kr/menu/drink_list.do'], 'hosts': ['www.starbucks.co.kr', 'www.shinsegaegroupnewsroom.com'], 'milkSources': ['https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-mz-generation/', STARBUCKS_SOY_ARTICLE, STARBUCKS_OAT_ARTICLE]},
-    'ediya': {'seeds': ['https://www.ediya.com/contents/drink.html?chked_val=12,13,14,15,16,83,155,'], 'hosts': ['www.ediya.com']},
+    'ediya': {'seeds': ['https://www.ediya.com/contents/drink.html?chked_val=12,13,14,15,16,83,155,'], 'hosts': ['www.ediya.com', 'www.news1.kr'], 'restrictedPaths': {'www.news1.kr': ['/articles/4980677', '/redirect/articles/4980677', '/industry/distribution/4980677']}, 'milkSources': [EDIYA_OAT_NEWSROOM]},
     'mega': {'seeds': ['https://mega-mgccoffee.com/menu/menu.php?page=1&menu_category1=1&menu_category2=1&category=&list_checkbox_all=all'], 'hosts': ['mega-mgccoffee.com']},
     'compose': {'seeds': ['https://composecoffee.com/'], 'hosts': ['composecoffee.com']},
     'paik': {'seeds': ['https://paikdabang.com/menu/menu_coffee/', 'https://paikdabang.com/menu/menu_drink/', 'https://paikdabang.com/menu/menu_ccino/'], 'hosts': ['paikdabang.com']},
@@ -385,6 +388,46 @@ def _ordered(fetch, urls):
     return fetch.order_urls(urls) if hasattr(fetch, 'order_urls') else urls
 
 
+def _ediya_linked_oat(html, fetch, checked):
+    """Historical News1 report explicitly selected by Ediya's own newsroom."""
+    root = Document(html).root
+    title = root.find(cls='board_view_title')
+    content = root.find(cls='board_view_con')
+    if len(title) != 1 or len(content) != 1:
+        return []
+    if not any(n.text() == '2023-03-14' for n in title[0].find('p')):
+        return []
+    if not all(word in title[0].text() for word in ('[뉴스1]', '이디야커피', '봄 시즌 음료 2종 출시')):
+        return []
+    if not any(a.attrs.get('href') == EDIYA_OAT_REFERENCE for a in content[0].find('a')):
+        return []
+    article_html = fetch(EDIYA_OAT_REFERENCE).decode('utf-8')
+    matches = re.findall(r'<script\b[^>]*\bid=["\x27]__NEXT_DATA__["\x27][^>]*>(.*?)</script>', article_html, re.S)
+    if len(matches) != 1:
+        return []
+    props = json.loads(matches[0]).get('props', {}).get('pageProps', {})
+    article = props.get('articleView', {})
+    if str(props.get('id')) != '4980677' or article.get('id') != 4980677:
+        return []
+    if not re.fullmatch(r'2023\.03\.14 (?:오전|오후) \d{2}:\d{2}', article.get('pubdate_at', '')):
+        return []
+    if not all(word in article.get('title', '') for word in ('이디야커피', '봄 시즌 음료 2종 출시')):
+        return []
+    expected = ('이디야커피는 이번 신제품과 함께 우유를 대체할 수 있는 오트(귀리) 옵션을 도입하며 고객 선택권을 한층 더 넓힌다. '
+                '전국 이디야커피 매장에서 카페라떼, 바닐라라떼, 토피넛라떼 등 우유가 들어가는 모든 음료를 오트(귀리)로 변경할 수 있으며')
+    # Require the exact affirmative sentence in the identified report body.
+    # Metadata, recommendations, ingredients and negated variants cannot qualify.
+    paragraphs = [re.sub(r'\s+', ' ', n.get('content', '')).strip() for n in article.get('contentArrange', []) if n.get('type') == 'text']
+    if not any(p.startswith(expected + ' 기존 음료에 ') and p.endswith('추가하면 된다.') for p in paragraphs):
+        return []
+    return [dict(sourceUrl=EDIYA_OAT_NEWSROOM, sourceReferenceUrl=EDIYA_OAT_REFERENCE, checkedAt=checked,
+                 scope='product', status='unknown', options=[], observedOptions=['oat'], menuName=name,
+                 subjectBrandSlug='ediya', sourcePublishedAt='2023-03-14', observedAvailability='historical-named-product',
+                 coverage='brand-newsroom-linked-report', quote=expected,
+                 details='Ediya newsroom links this dated News1 report. Current recipe eligibility, fees, stock and changed nutrition are unknown.')
+            for name in ('카페라떼', '바닐라라떼', '토피넛라떼')]
+
+
 def _starbucks_named_milk(html, url, checked, current_names):
     """Dated named-drink statements never establish size/temperature eligibility."""
     root = Document(html).root
@@ -510,7 +553,7 @@ def collect(brand, fetch, previous):
     if brand == 'ediya':
         pending.append('https://www.ediya.com/contents/drink.html?chked_val=155,')
     count = 0
-    direct, recipe_milk, milk_pages = [], [], []
+    direct, recipe_milk, milk_pages, scoped_milk = [], [], [], []
     while pending:
         url = pending.pop(0)
         if url in visited:
@@ -524,6 +567,11 @@ def collect(brand, fetch, previous):
             if any(x in text.lower() for x in ('verify you are human', 'cf-chl-', 'captcha challenge')):
                 raise ValueError('Public source presents a human verification challenge')
             root = Document(text).root
+            if brand == 'ediya' and url == EDIYA_OAT_NEWSROOM:
+                linked = _ediya_linked_oat(text, fetch, checked)
+                scoped_milk.extend(linked)
+                observations.append(dict(kind='brand-linked-report', sourceUrl=url, checkedAt=checked, parsedStatements=len(linked), sha256=hashlib.sha256(data).hexdigest()))
+                continue
             extracted = _parse(brand, text, url)
             milk_pages.append((text, url, extracted))
             if brand != 'uzi':
@@ -628,7 +676,7 @@ def collect(brand, fetch, previous):
         if identity(row) not in published:
             withheld[identity(row)] = dict(sourceUrl=row['sourceUrl'], checkedAt=checked, kind='identity-review', menuName=row['menuName'], temperature=row.get('temperature'), sizeLabel=row.get('sizeLabel'), reason='Incomplete or conflicting recipe identity; not published')
     observations.extend(withheld.values())
-    milk = recipe_milk + [{'sourceUrl': o['sourceUrl'], 'checkedAt': checked, 'status': 'unknown', 'options': [], 'quote': quote, 'scope': 'brand'} for o in observations for quote in o.get('milkMentions', [])]
+    milk = recipe_milk + scoped_milk + [{'sourceUrl': o['sourceUrl'], 'checkedAt': checked, 'status': 'unknown', 'options': [], 'quote': quote, 'scope': 'brand'} for o in observations for quote in o.get('milkMentions', [])]
     if brand == 'starbucks':
         current_names = [name for o in observations if o.get('kind') == 'menu-api' for name in o.get('menuNames', [])]
         for html, source, _ in milk_pages:
@@ -637,4 +685,4 @@ def collect(brand, fetch, previous):
     menu_pages = [o for o in observations if o.get('kind') in {'menu-source','review-required'} and o['sourceUrl'] not in BRANDS[brand].get('milkSources', [])]
     menu_status = 'partial' if rows else 'review' if menu_pages else 'failed'
     milk_status = next((s for s in ('verified','unavailable','native') if any(m['status'] == s for m in recipe_milk)), 'brand-evidence' if any(o.get('kind') == 'brand-policy' for o in observations) else 'unknown')
-    return dict(rows=rows, milk=milk, observations=observations, status=menu_status, details=dict(menuStatus=menu_status, milkStatus=milk_status, parsedRecipes=count, publishedRows=len(rows), conflicts=conflicts, errors=errors, retainsUnmatchedPrevious=True))
+    return dict(rows=rows, milk=milk, observations=observations, status=menu_status, details=dict(menuStatus=menu_status, milkStatus='partial' if scoped_milk else milk_status, parsedRecipes=count, publishedRows=len(rows), conflicts=conflicts, errors=errors, retainsUnmatchedPrevious=True))

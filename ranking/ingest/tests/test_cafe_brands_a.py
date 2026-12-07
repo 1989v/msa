@@ -160,3 +160,30 @@ class CafeBrandsATest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class EdiyaNewsroomMilkTest(unittest.TestCase):
+    primary = '<div class="board_view_title"><p>[뉴스1] 이디야커피, 봄 시즌 음료 2종 출시</p><p>2023-03-14</p></div><div class="board_view_con"><a href="https://www.news1.kr/articles/4980677">기사보기</a></div>'
+    paragraph = '이디야커피는 이번 신제품과 함께 우유를 대체할 수 있는 오트(귀리) 옵션을 도입하며 고객 선택권을 한층 더 넓힌다. 전국 이디야커피 매장에서 카페라떼, 바닐라라떼, 토피넛라떼 등 우유가 들어가는 모든 음료를 오트(귀리)로 변경할 수 있으며 기존 음료에 500원을 추가하면 된다.'
+
+    def report(self, text=None, ident=4980677, published='2023.03.14 오전 08:39'):
+        return ('<script id="__NEXT_DATA__" type="application/json">' + json.dumps({'props': {'pageProps': {'id':str(ident), 'articleView': {'id':ident,'title':'이디야커피, 봄 시즌 음료 2종 출시', 'pubdate_at':published, 'contentArrange':[{'type':'text','content':text or self.paragraph}]}}}}) + '</script>').encode()
+
+    def test_historical_named_drinks_require_exact_brand_selected_report(self):
+        from src.cafe_brands_a import _ediya_linked_oat, EDIYA_OAT_REFERENCE, EDIYA_OAT_NEWSROOM
+        fetched = []
+        def fetch(url):
+            fetched.append(url)
+            return self.report()
+        milk = _ediya_linked_oat(self.primary, fetch, '2026-12-07')
+        self.assertEqual(fetched, [EDIYA_OAT_REFERENCE])
+        self.assertEqual([r['menuName'] for r in milk], ['카페라떼','바닐라라떼','토피넛라떼'])
+        self.assertTrue(all(r['sourceUrl'] == EDIYA_OAT_NEWSROOM and r['sourcePublishedAt']=='2023-03-14' and r['observedAvailability']=='historical-named-product' for r in milk))
+        self.assertTrue(all(r['options']==[] and r['observedOptions']==['oat'] and 'drinkKey' not in r and '500원' not in r['quote'] for r in milk))
+
+    def test_missing_or_changed_brand_anchor_date_and_identity_fail_closed(self):
+        from src.cafe_brands_a import _ediya_linked_oat
+        for primary in (self.primary.replace('href=', 'data-href='), self.primary.replace('https://','http://'),self.primary.replace('4980677','4980678'),self.primary.replace('2023-03-14','2026-03-14')):
+            def forbidden(url): self.fail('No reference fetch without verified brand anchor')
+            self.assertEqual(_ediya_linked_oat(primary, forbidden, '2026-12-07'), [])
+        for report in (self.report(ident=4980678), self.report(published='2026.03.14 오전 08:39'), self.report(text='우유 알레르기 오트 카페라떼'), self.report(text=self.paragraph.replace('변경할 수 있으며','변경할 수 없으며')),self.report(text=self.paragraph.replace('토피넛라떼','토피넛 아이스크림'))):
+            self.assertEqual(_ediya_linked_oat(self.primary, lambda url:report, '2026-12-07'), [])

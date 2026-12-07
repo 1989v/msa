@@ -38,6 +38,15 @@ class CafeCollectionProjectionTest : BehaviorSpec({
             val renewed = observation("coffeebean", store + ("checkedAt" to today.toString()))
             CafeCollectionProjection.of(renewed, old).options.single().checkedAt shouldBe today
         }
+        Then("publishes Ediya's selected report only as dated historical named products") {
+            val selected = mapOf<String, Any?>("kind" to "milk_scope_observation", "scope" to "product", "subjectBrandSlug" to "ediya", "observedAvailability" to "historical-named-product", "observedOptions" to listOf("oat"), "menuName" to "카페라떼", "sourcePublishedAt" to "2023-03-14", "checkedAt" to "2026-12-07", "coverage" to "brand-newsroom-linked-report", "sourceUrl" to "https://www.ediya.com/C/contents/media.html?tb_name=media&bbs_section=view&idx=569")
+            CafeCollectionProjection.of(observation("ediya", selected)).options.single().coverage shouldBe "brand-newsroom-linked-report"
+            CafeCollectionProjection.of(observation("ediya", selected + ("observedAvailability" to "named-product-statement"))).options shouldBe emptyList()
+            CafeCollectionProjection.of(observation("ediya", selected + ("sourceUrl" to "https://www.news1.kr/articles/4980677"))).options shouldBe emptyList()
+            CafeCollectionProjection.of(observation("ediya", selected + ("sourcePublishedAt" to "2026-03-14"))).options shouldBe emptyList()
+            CafeCollectionProjection.of(observation("ediya", selected + ("observedOptions" to listOf("soy")))).options shouldBe emptyList()
+            CafeCollectionProjection.of(observation("ediya", selected + ("menuName" to "다른 라떼"))).options shouldBe emptyList()
+        }
         Then("publishes named product statements without assigning a temperature or size") {
             val product = mapOf<String, Any?>("kind" to "milk_scope_observation", "scope" to "product", "subjectBrandSlug" to "starbucks", "observedAvailability" to "named-product-statement", "observedOptions" to listOf("soy"), "menuName" to "제주 말차 라떼", "sourcePublishedAt" to "2026-01-28", "checkedAt" to "2026-12-07", "sourceUrl" to "https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/")
             val result = CafeCollectionProjection.of(observation("starbucks", product))

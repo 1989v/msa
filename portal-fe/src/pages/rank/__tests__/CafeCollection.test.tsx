@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import CafeMilkFilter from '../CafeMilkFilter';
-import CafeCollection, { CafeCollectionOptions } from '../CafeCollection';
+import CafeCollection, { CafeCollectionOptions, CafeCollectionEvidence } from '../CafeCollection';
 
 vi.mock('../../../api/rankingApi', () => ({
   fetchCafeBrands: vi.fn(async () => [{ brandSlug: 'starbucks', brandName: '스타벅스' }, { brandSlug: 'coffeebean', brandName: '커피빈' }]),
@@ -76,4 +76,12 @@ it('keeps all store links available behind one expandable list', async () => {
   expect(await screen.findByText('확인 매장 69')).toBeVisible();
   expect(screen.getAllByRole('link', { name: '매장 정보 ↗' })).toHaveLength(70);
   expect(screen.getByText(/전체 매장 수가 아니며/)).toBeVisible();
+});
+
+it('attributes Ediya historical named options to the brand-selected report', () => {
+  wrap(<CafeCollectionEvidence brandSlug="ediya" option={{ scope: 'product', options: ['oat'], availability: 'historical-named-product', checkedAt: '2026-12-07', sourcePublishedAt: '2023-03-14', sourceUrl: 'https://www.ediya.com/C/contents/media.html?tb_name=media&bbs_section=view&idx=569', coverage: 'brand-newsroom-linked-report', menuName: '카페라떼 / 바닐라라떼 / 토피넛라떼' }} />);
+  expect(screen.getByText('이디야 뉴스룸에 소개된 보도')).toBeVisible();
+  expect(screen.getByText(/2023-03-14 당시 안내 · 현재 제공 여부 미확인/)).toBeVisible();
+  expect(screen.getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', 'https://www.ediya.com/C/contents/media.html?tb_name=media&bbs_section=view&idx=569');
+  expect(screen.queryByRole('link', { name: /영양정보 비교/ })).toBeNull();
 });

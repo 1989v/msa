@@ -88,11 +88,13 @@ class Fetcher:
         self.max_requests, self.max_response, self.max_bytes = max_requests, max_response, max_bytes
         self.locks, self.last, self.guard = {}, {}, threading.Lock()
         self.opener_factory = opener_factory
-    def fetch(self, url, data, headers, hosts, budget, deadline, hops=0):
+    def fetch(self, url, data, headers, hosts, budget, deadline, hops=0, restricted_paths=None):
         if hops > 5: raise BudgetError('redirect_limit')
         parsed = urlparse(url)
         if parsed.scheme != 'https' or parsed.hostname not in hosts or parsed.username or parsed.port not in (None, 443):
             raise BudgetError('outside_official_hosts')
+        if parsed.hostname in (restricted_paths or {}) and (parsed.path not in restricted_paths[parsed.hostname] or parsed.query or parsed.fragment):
+            raise BudgetError('outside_official_reference_paths')
         if budget['requests'] >= self.max_requests or budget['bytes'] >= self.max_bytes or time.monotonic() >= deadline:
             raise BudgetError('brand_budget_exhausted')
         with self.guard:
@@ -138,7 +140,7 @@ class Fetcher:
         finally:
             lock.release()
         # Release source host before acquiring the redirected host (possibly the same host).
-        return self.fetch(redirect, redirect_data, headers, hosts, budget, deadline, hops + 1)
+        return self.fetch(redirect, redirect_data, headers, hosts, budget, deadline, hops + 1, restricted_paths)
 
 def _collect_worker(module_name, brand, previous, cursor, conn):
     def fetch(url, *, data=None, headers=None):
@@ -193,7 +195,7 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
             if event[0] == 'fetch':
                 _, url, data, headers = event
                 try:
-                    body = fetcher.fetch(url, data, headers, hosts, budget, fetch_deadline)
+                    body = fetcher.fetch(url, data, headers, hosts, budget, fetch_deadline, restricted_paths=config.get('restrictedPaths'))
                     quote = re.sub(r'<[^>]+>', ' ', body.decode('utf-8', errors='replace'))
                     quote = re.sub(r'\s+', ' ', quote)[:500]
                     observations.append({'sourceUrl': url, 'requestKey': request_key(url, data), 'checkedAt': today(), 'kind': 'official_page', 'sha256': hashlib.sha256(body).hexdigest(), 'bytes': len(body), 'quote': quote})

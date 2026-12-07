@@ -183,6 +183,14 @@ at most 21 days; explicit `StoreSoymilk: '0'` withdraws the prior store observat
 The public view keeps all observed stores in one expandable list, without granting
 any recipe-level milk eligibility.
 
+Ediya's 2023-03-14 newsroom entry links a News1 report introducing oat
+substitution for three named drinks. The collector follows only that exact
+brand-published link and its verified article redirects, checks article identity,
+publication date and the affirmative body statement, and preserves the finding
+as historical named-product observations. The public link remains the Ediya
+newsroom, accompanied by attribution to its selected report. This dated evidence
+does not establish current options, fees, stock or nutrition after substitution.
+
 ### Internal adapter and API contract
 
 `src/cafe_brands_a.py` and `src/cafe_brands_b.py` expose `BRANDS` with official

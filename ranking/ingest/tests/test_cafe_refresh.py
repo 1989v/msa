@@ -54,6 +54,20 @@ class CafeRefreshRuntimeTest(unittest.TestCase):
         with patch('src.cafe_refresh.importlib.import_module', return_value=SimpleNamespace(collect=collect)):
             _collect_worker('fixture', 'coffeebean', [], json.dumps({'menu':'menu1','store':'store1'}), conn)
         self.assertEqual(conn.events, [('result', {'menu':['menu2','menu1'], 'stores':['store2','store1']})])
+    def test_endorsed_reference_path_restriction_including_redirects(self):
+        allowed = {'www.news1.kr':['/articles/4980677','/redirect/articles/4980677','/industry/distribution/4980677']}
+        fetcher = Fetcher(interval=0, opener_factory=lambda hosts: Opener((b'body', {}), []))
+        for url in ('https://www.news1.kr/articles/999', 'https://www.news1.kr/articles/4980677?override=1'):
+            with self.assertRaises(BudgetError):
+                fetcher.fetch(url, None, {}, {'www.news1.kr'}, {'requests':0,'bytes':0}, time.monotonic()+5, restricted_paths=allowed)
+        data = fetcher.fetch('https://www.news1.kr/articles/4980677', None, {}, {'www.news1.kr'}, {'requests':0,'bytes':0}, time.monotonic()+5, restricted_paths=allowed)
+        self.assertEqual(data, b'body')
+        class RedirectOpener:
+            def open(self, request, timeout):
+                raise HTTPError(request.full_url, 308, '', {'Location':'/industry/distribution/999'}, None)
+        redirected = Fetcher(interval=0, opener_factory=lambda hosts: RedirectOpener())
+        with self.assertRaises(BudgetError):
+            redirected.fetch('https://www.news1.kr/articles/4980677', None, {}, {'www.news1.kr'}, {'requests':0,'bytes':0}, time.monotonic()+5, restricted_paths=allowed)
     def test_host_redirect_count_and_decompression_bounds(self):
         calls = []; fetcher = Fetcher(interval=0, max_requests=1, opener_factory=lambda hosts: Opener((b'official', {}), calls))
         budget = {'requests': 0, 'bytes': 0, 'cursor': None}

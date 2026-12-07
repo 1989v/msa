@@ -10,7 +10,7 @@ object CafeCollectionProjection {
     private val hosts = mapOf(
         "starbucks" to setOf("starbucks.co.kr", "shinsegaegroupnewsroom.com"),
         "coffeebean" to setOf("coffeebeankorea.com"), "mammoth" to setOf("mmthcoffee.com"),
-        "paulbassett" to setOf("baristapaulbassett.co.kr"))
+        "paulbassett" to setOf("baristapaulbassett.co.kr"), "ediya" to setOf("ediya.com"))
     private val milkTypes = setOf("low-fat", "lactose-free", "soy", "almond", "oat")
     private val states = setOf("ok", "partial", "review", "failed", "unknown")
     fun fresh(value: CafeCollectionBrand): CafeCollectionBrand {
@@ -41,11 +41,15 @@ object CafeCollectionProjection {
             val uri = runCatching { URI(url) }.getOrNull() ?: return@mapNotNull null
             val host = uri.host?.lowercase()?.removePrefix("www.")
             if (uri.scheme != "https" || uri.userInfo != null || uri.port !in listOf(-1, 443) || host !in hosts[r.brandSlug].orEmpty() || url.length > 2000) return@mapNotNull null
+            if (r.brandSlug == "ediya" && (uri.path != "/C/contents/media.html" || uri.rawQuery != "tb_name=media&bbs_section=view&idx=569" ||
+                    scope != "product" || availability != "historical-named-product" || published != LocalDate.parse("2023-03-14"))) return@mapNotNull null
             val storeId = (o["storeId"] as? String)?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,50}")) }
             if (scope == "store" && storeId == null) return@mapNotNull null
             val name = (o["storeName"] as? String)?.takeIf { it.length in 1..100 && it.none(Char::isISOControl) }
-            val coverage = (o["coverage"] as? String)?.takeIf { it in setOf("single-official-store", "original-mammoth-brand-only", "crown-order-selected-drinks", "discovered-official-store-listings") }
+            val coverage = (o["coverage"] as? String)?.takeIf { it in setOf("single-official-store", "original-mammoth-brand-only", "crown-order-selected-drinks", "discovered-official-store-listings", "brand-newsroom-linked-report") }
             val menuName = (o["menuName"] as? String)?.takeIf { it.length in 1..100 && it.none(Char::isISOControl) }
+            if (r.brandSlug == "ediya" && (coverage != "brand-newsroom-linked-report" || types != listOf("oat") ||
+                    menuName !in setOf("카페라떼", "바닐라라떼", "토피넛라떼"))) return@mapNotNull null
             if (scope == "product" && (availability !in setOf("named-product-statement", "historical-named-product") || menuName == null)) return@mapNotNull null
             if (availability in setOf("named-product-statement", "historical-named-product") && scope != "product") return@mapNotNull null
             val storeUrl = (o["storeUrl"] as? String)?.takeIf { link ->
