@@ -50,6 +50,7 @@ import {
   startGameSession,
 } from '../../../api/gameApi';
 import GameDetailPage from '../GameDetailPage';
+import { readRecentPlays } from '../recentPlays';
 
 const DETAIL = {
   id: 1,
@@ -164,6 +165,7 @@ it('only marble-race fills the desktop visible viewport while playing and restor
 
 it('external edition click leaves the web session idle; web Play keeps entry URL and hides editions', async () => {
   vi.clearAllMocks();
+  localStorage.removeItem('game_recent');
   vi.mocked(fetchGameDetail).mockResolvedValue({ ...DETAIL, orientation: 'BOTH', platformLinks: [{ platform: 'ROBLOX', url: 'https://www.roblox.com/games/123', releaseStatus: 'BETA' }] } as never);
   vi.mocked(fetchSimilarGames).mockResolvedValue([]);
   vi.mocked(fetchLeaderboard).mockResolvedValue([]);
@@ -173,8 +175,11 @@ it('external edition click leaves the web session idle; web Play keeps entry URL
   fireEvent.click(anchor);
   expect(startGameSession).not.toHaveBeenCalled();
   expect(view.container.querySelector('iframe')).toBeNull();
+  // 화면을 열어 본 것만으로는 최근 플레이에 오르지 않는다 — 플레이를 눌러야 오른다
+  expect(readRecentPlays()).toEqual([]);
   fireEvent.click(uiScreen.getByRole('button', { name: /플레이$/ }));
   await waitFor(() => expect(startGameSession).toHaveBeenCalledTimes(1));
+  expect(readRecentPlays().map((play) => [play.slug, play.title])).toEqual([[DETAIL.slug, DETAIL.title]]);
   expect(uiScreen.queryByRole('link', { name: /로블록스 버전/ })).toBeNull();
   expect(view.container.querySelector('iframe')).toHaveAttribute('src', DETAIL.entryUrl);
   expect(fetchGameDetail).toHaveBeenCalledTimes(1);
