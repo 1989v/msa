@@ -75,8 +75,8 @@ def _number(value, unit):
 
 
 def _identity(name):
-    temperature = 'ICE' if re.search(r'\b(?:ICE|ICED)\b|아이스', name, re.I) else ('HOT' if re.search(r'\bHOT\b', name, re.I) else None)
-    size = re.search(r'\((L|EX)\)', name)
+    temperature = 'ICE' if re.search(r'\b(?:ICE|ICED)\b|아이스(?!크림|티)', name, re.I) else ('HOT' if re.search(r'\bHOT\b', name, re.I) else None)
+    size = re.search(r'\((L|EX|병)\)', name)
     return temperature, size[1] if size else None
 
 
@@ -93,7 +93,7 @@ def _recipe(brand, name, raw, url, text, english=None):
             if value is not None:
                 fields[field] = value
     caffeine = fields.get('caffeineMg')
-    status = 'DECAF' if re.search('디카페인|decaf', name, re.I) else ('ZERO' if caffeine == 0 else 'DISCLOSED' if '카페인' in raw and raw['카페인'].strip('() ') not in {'', '-', '불검출'} else 'UNDISCLOSED')
+    status = 'DECAF' if re.search('디카페인|decaf', name, re.I) else ('ZERO' if caffeine == 0 else 'DISCLOSED' if re.search(r'[0-9]', raw.get('카페인', '')) else 'UNDISCLOSED')
     volume = re.search(r'컵용량\s*:?\s*(\d+(?:\.\d+)?)\s*ml\b', text, re.I)
     if volume:
         fields['volumeMl'] = float(volume[1])
@@ -299,6 +299,9 @@ def _merge_rows(rows, previous, checked):
             continue
         seen.add(key)
         candidates = index.get(key, [])
+        if not candidates:
+            normalized = re.sub(r'\s+', '', row['menuName']).casefold()
+            candidates = [p for p in previous if re.sub(r'\s+', '', p.get('menuName','')).casefold() == normalized and all(p.get(k) == row.get(k) for k in ('temperature','sizeLabel','caffeineStatus'))]
         if not candidates and row.get('brandSlug') in {'parisbaguette', 'theventi'}:
             candidates = [p for p in previous if p.get('sourceUrl') == row['sourceUrl'] and all(p.get(k) == row.get(k) for k in ('temperature','sizeLabel')) and (p.get('caffeineStatus') == row.get('caffeineStatus') or row.get('caffeineStatus') == 'UNDISCLOSED')]
         if len(candidates) == 1 and candidates[0].get('drinkKey'):
@@ -309,7 +312,9 @@ def _merge_rows(rows, previous, checked):
                 continue  # An identity change at one product URL needs review, not a duplicate.
             if not any(row.get(k) is not None for k in ('kcal','sugarG','proteinG','fatG','satFatG','carbsG','sodiumMg','caffeineMg')):
                 continue
-            same_name = [p for p in previous if p.get('menuName') == row['menuName']]
+            same_name = [p for p in previous if re.sub(r'\s+', '', p.get('menuName','')).casefold() == re.sub(r'\s+', '', row['menuName']).casefold()]
+            if row.get('caffeineStatus') != 'DECAF' and any(all(p.get(k) == row.get(k) for k in ('temperature','sizeLabel')) for p in same_name):
+                continue  # Changed disclosure/zero identity is a review, not a second recipe.
             if any((row.get('temperature') is None and p.get('temperature') is not None) or (row.get('sizeLabel') is None and p.get('sizeLabel') is not None) for p in same_name):
                 continue  # Partial identity must not create a duplicate of an existing variant.
             # Every DTO field is explicit; null means not publicly established.
