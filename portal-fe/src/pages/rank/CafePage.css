@@ -880,3 +880,14 @@
 @container (min-width: 64rem) { .cafe-brand-carousel:not(.cafe-brand-carousel--single) { grid-auto-columns: calc((100% - var(--ko-space-3) * 2 - 4px) / 3); } }
 @media (max-width: 1023px) { .cafe-quick-compare--results:has(.cafe-milk-brand-results) { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .cafe-brand-carousel { scroll-behavior: auto; } }
+
+.cafe-brand-carousel .cafe-card-variant-control { grid-column: 1 / -1; min-width: 0; margin-block-end: var(--ko-space-2); }
+.cafe-brand-carousel .cafe-card-variant-control label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); font-size: .875rem; color: var(--cafe-muted); }
+.cafe-brand-carousel .cafe-card-variant-control select { flex: 1 1 10rem; width: 100%; min-width: 0; min-height: 2.75rem; max-width: 100%; padding: var(--ko-space-2); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-soft); color: var(--cafe-text); font-size: .875rem; }
+.cafe-brand-carousel .cafe-compact-metric .cafe-metric { flex-wrap: wrap; }
+.cafe-brand-carousel .cafe-metric-amount { display: inline-flex; align-items: baseline; gap: .125rem; white-space: nowrap; }
+.cafe-brand-carousel .cafe-caffeine-state { flex-basis: 100%; text-align: center; color: var(--cafe-muted); }
+.cafe-brand-carousel .cafe-card-variant-control select:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
+
+/* The selector shows serving metadata visually; keep the selected link descriptive to screen readers. */
+.cafe-brand-carousel .cafe-compact-name .cafe-variant-summary-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -7,8 +7,10 @@ import CafeCompactRows from './CafeCompactRows';
 import { CafeCollectionEvidence, CafeCollectionOptions } from './CafeCollection';
 import { groupCafeMilkCards, groupOptions, namedMatches, statuses } from './cafeCollectionEvidence';
 import { CafeBrandBadge } from './CafeArt';
+import { volumeLabel } from './cafeView';
 
 const carouselPositions = new Map<string, number>();
+const menuVariants = new Map<string, string>();
 
 function BrandCarousel({ name, slug, children, count }: { name: string; slug: string; children: ReactNode; count: number }) {
   const location = useLocation();
@@ -54,6 +56,9 @@ function BrandCarousel({ name, slug, children, count }: { name: string; slug: st
 
 type Props = Omit<ComponentProps<typeof CafeCompactRows>, 'renderCards'> & { filters: CafeFilters; nearby?: boolean; page: number; size: number; onPage: (page: number) => void };
 export default function CafeMilkBrandResults({ filters, nearby = false, page: requestedPage, size, onPage, ...props }: Props) {
+  const location = useLocation();
+  const identity = `${location.pathname}${location.search}`;
+  const [variants, setVariants] = useState<Record<string, string>>({});
   const collection = useQuery({ queryKey: ['cafe', 'collection'], queryFn: fetchCafeCollection, staleTime: 300000, retry: false });
   const brands = useQuery({ queryKey: ['cafe', 'brands'], queryFn: fetchCafeBrands, staleTime: 300000 });
   const names = new Map(brands.data?.map(brand => [brand.brandSlug, brand.brandName]));
@@ -70,15 +75,31 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
       return <>
         {all.slice(page * size, (page + 1) * size).map(([slug, items]) => {
           const drinks = items.flatMap(item => item.card ? [item.card] : []);
+          // Exact menu names only: aliases and ingredient names remain separate cards.
+          const menus = new Map<string, typeof drinks>();
+          drinks.forEach(card => {
+            const key = card.entry.drink?.menuName ?? card.entry.brandSlug;
+            menus.set(key, [...(menus.get(key) ?? []), card]);
+          });
           const brand = evidence.find(item => item.brandSlug === slug);
           const name = drinks[0]?.entry.brandName ?? names.get(slug) ?? slug;
           const compact = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, '').replace(/녹차|그린티/g, '말차').replace(/라테/g, '라떼');
           const named = brand?.options.filter(option => option.availability === 'named-product-statement' && !drinks.some(card => card.entry.drink && compact(card.entry.drink.menuName) === compact(option.menuName ?? ''))) ?? [];
           const supporting = brand?.options.filter(option => !named.includes(option)) ?? [];
           return <section className="cafe-milk-brand-section" key={slug} aria-label={`${name} 대체 우유 안내`}>
-            {drinks.length + named.length === 0 && <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>}
-            {drinks.length + named.length > 0 && <BrandCarousel name={name} slug={slug} count={drinks.length + named.length}>
-              {drinks.map(card => card.node)}
+            {menus.size + named.length === 0 && <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>}
+            {menus.size + named.length > 0 && <BrandCarousel name={name} slug={slug} count={menus.size + named.length}>
+              {[...menus].map(([menuName, recipes]) => {
+                const key = JSON.stringify([identity, slug, menuName]);
+                const variantKey = (card: typeof recipes[number]) => card.entry.temperatureCard?.key ?? card.entry.drink?.drinkKey ?? slug;
+                const selected = recipes.find(card => variantKey(card) === (variants[key] ?? menuVariants.get(key))) ?? recipes[0];
+                return selected.withControls(recipes.length > 1 ? <label>크기·온도
+                  <select aria-label={`${name} ${menuName} 레시피 선택`} value={variantKey(selected)} onChange={event => {
+                    menuVariants.set(key, event.target.value);
+                    setVariants(previous => ({ ...previous, [key]: event.target.value }));
+                  }}>{recipes.map(card => <option key={variantKey(card)} value={variantKey(card)}>{card.entry.drink ? [card.entry.temperatureCard?.recipes.map(recipe => recipe.temperature).filter(Boolean).join('/') || card.entry.drink.temperature, volumeLabel(card.entry.drink), card.entry.drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ') : '음료 선택 필요'}</option>)}</select>
+                </label> : null);
+              })}
               {named.map((option, index) => <article className="cafe-official-drink-card" key={`official-${index}`}>
                 <p className="cafe-note">메뉴 이름으로 확인된 우유 변경</p>
                 <CafeCollectionEvidence brandSlug={slug} option={option} namedResult />

@@ -1,13 +1,13 @@
 import { comparisonMetrics, type cafeComparison } from './cafeComparison';
 import { formatCafeNumber, metricNames, metricUnits } from './cafeView';
 
-export default function CafeComparisonSummary({ comparison, basis, showMax, onShowMax, scope, total, temperatureRows }: { temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
+export default function CafeComparisonSummary({ comparison, basis, showMax, onShowMax, scope, total, temperatureRows, countLabel = '메뉴' }: { countLabel?: '메뉴' | '레시피'; temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
   const names = (rows: ReturnType<typeof cafeComparison>['rows']) => `${rows[0]?.brandName} · ${rows[0]?.menuName}${rows.length > 1 ? ` 외 ${rows.length - 1}개` : ''}`;
   const optionRows = temperatureRows ?? comparison.rows;
   const temperatures = ['ICE', 'HOT'].map(temperature => `${temperature} ${optionRows.filter(row => row.temperature === temperature).length}개`);
   const other = optionRows.filter(row => row.temperature !== 'ICE' && row.temperature !== 'HOT').length;
   return <section className="cafe-comparison-summary" aria-label="선택 레시피 영양 요약">
-    <header className="cafe-summary-heading"><h3>영양정보 한눈에 보기</h3><small>현재 조건의 메뉴 {total}개</small></header>
+    <header className="cafe-summary-heading"><h3>영양정보 한눈에 보기</h3><small>현재 조건의 {countLabel} {total}개</small></header>
     <p className="cafe-note cafe-comparison-scope">{scope} · {basis === '100ml' ? '100ml' : '1회 제공량'} 기준<br />{temperatureRows && `온도 옵션 ${optionRows.length}개 · `}{temperatures.join(' · ')}{other ? ` · 기타·온도 미표시 ${other}개` : ''}</p>
     <div className="cafe-summary-grid">{comparisonMetrics.map(metric => {
       const result = comparison.metrics[metric];

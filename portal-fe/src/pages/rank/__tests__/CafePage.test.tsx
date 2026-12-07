@@ -902,7 +902,11 @@ it('groups alternative milk cards before national pagination while preserving gl
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
   setup('/cafe?milkOption=oat&size=1&sort=sugar');
   const a = await screen.findByRole('region', { name: 'A 대체 우유 안내' });
-  expect(within(a).getAllByRole('table').map(table => table.querySelector('a.cafe-compact-name')?.getAttribute('href'))).toEqual(['/cafe/drinks/a-low?basis=serving', '/cafe/drinks/a-high?basis=serving']);
+  expect(within(a).getAllByRole('table').map(table => table.querySelector('a.cafe-compact-name')?.getAttribute('href'))).toEqual(['/cafe/drinks/a-low?basis=serving']);
+  const recipeSelect = within(a).getByRole('combobox', { name: /레시피 선택/ }) as HTMLSelectElement;
+  expect(recipeSelect.options).toHaveLength(2);
+  fireEvent.change(recipeSelect, { target: { value: recipeSelect.options[1].value } });
+  expect(within(a).getByRole('table').querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/a-high?basis=serving');
   expect(screen.queryByRole('region', { name: 'B 대체 우유 안내' })).toBeNull();
   const calls = vi.mocked(api.fetchCafeDrinks).mock.calls.length;
   const navigation = screen.getByRole('navigation', { name: '브랜드 페이지' });

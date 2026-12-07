@@ -148,3 +148,42 @@ it('keeps brand heading/count/controls together and card actions in a flowing fo
   fireEvent.click(within(footer).getByText('출처 · 2026-12-07'));
   expect(await within(footer).findByRole('link', { name: /공식/ })).toHaveAttribute('href', 'https://example.com/first');
 });
+
+it('shows one menu position per exact name, switches complete verified recipes and restores the chosen size on return', async () => {
+  const grand = recipe('variant-grand', 'paul', { menuName: '너티 멜로우 콜드브루', sizeLabel: 'Grand', sugarG: 20, caffeineMg: 200, kcal: 300 });
+  const standard = recipe('variant-standard', 'paul', { menuName: grand.menuName, sizeLabel: 'Standard', sugarG: 2, caffeineMg: 50, kcal: 100 });
+  setup([grand, standard, recipe('other-menu')]);
+  expect(screen.getByText('음료 2개')).toBeVisible();
+  expect(screen.getAllByRole('table')).toHaveLength(2);
+  const select = screen.getByRole('combobox', { name: `폴 바셋 ${grand.menuName} 레시피 선택` });
+  expect(select).toHaveValue(grand.drinkKey);
+  expect(screen.getByRole('link', { name: /너티 멜로우 콜드브루/ })).toHaveAttribute('href', `/cafe/drinks/${grand.drinkKey}?basis=serving`);
+  fireEvent.change(select, { target: { value: standard.drinkKey } });
+  const card = screen.getByRole('table', { name: `폴 바셋 ${grand.menuName} 영양정보` });
+  expect(within(card).getByLabelText(/^당류 2g/)).toBeVisible();
+  expect(within(card).getByRole('link', { name: /너티 멜로우 콜드브루/ })).toHaveAttribute('href', `/cafe/drinks/${standard.drinkKey}?basis=serving`);
+  expect(within(card).getByRole('button', { name: /ICE Standard 비교 선택/ })).toBeVisible();
+  expect(within(card).queryByLabelText(/당류 20g/)).toBeNull();
+  expect(screen.getAllByText(/수치 확인 3 \/ 3개/)).toHaveLength(3);
+  expect(screen.getByText('현재 조건의 레시피 3개')).toBeVisible();
+  cleanup();
+  setup([grand, standard]);
+  expect(screen.getByRole('combobox', { name: `폴 바셋 ${grand.menuName} 레시피 선택` })).toHaveValue(standard.drinkKey);
+});
+
+it('groups sizes without merging near names and preserves an existing HOT/ICE pair inside the selected size', () => {
+  const hot = recipe('paired-hot', 'paul', { menuName: '바닐라 라떼', temperature: 'HOT', sizeLabel: 'Small' });
+  const ice = recipe('paired-ice', 'paul', { menuName: hot.menuName, sizeLabel: 'Small' });
+  const large = recipe('large-only', 'paul', { menuName: hot.menuName, sizeLabel: 'Large', kcal: 200 });
+  const distinct = recipe('distinct-name', 'paul', { menuName: '바닐라 오트 라떼' });
+  const cards = cafeTemperatureCards([hot, ice, large, distinct]);
+  setup(cards.map(card => card.representative), { temperatureCards: cards });
+  expect(screen.getAllByRole('table')).toHaveLength(2);
+  expect(screen.getByText('음료 2개')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'ICE' }));
+  expect(screen.getAllByRole('link').find(link => link.getAttribute('href') === '/cafe/drinks/paired-ice?basis=serving')!).toHaveAttribute('href', '/cafe/drinks/paired-ice?basis=serving');
+  const select = screen.getByRole('combobox', { name: '폴 바셋 바닐라 라떼 레시피 선택' });
+  fireEvent.change(select, { target: { value: cards.find(card => card.representative.drinkKey === large.drinkKey)!.key } });
+  expect(screen.queryByRole('button', { name: 'ICE' })).toBeNull();
+  expect(screen.getAllByRole('link').find(link => link.getAttribute('href') === '/cafe/drinks/large-only?basis=serving')!).toHaveAttribute('href', '/cafe/drinks/large-only?basis=serving');
+});
