@@ -12,6 +12,7 @@ import CafeNearby from "./CafeNearby";
 import CafeNearbyToggle from "./CafeNearbyToggle";
 import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
 import CafeCompactRows from "./CafeCompactRows";
+import CafeMilkBrandResults from "./CafeMilkBrandResults";
 import { CafeIcon, CafeCup } from "./CafeArt";
 import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
@@ -306,6 +307,8 @@ export default function CafeQuickCompare({
     filters.sort,
     filters.priorities,
   ]);
+  const milkGrouped = !!(filters.verifiedAlternativeMilk || filters.milkOption);
+  const ResultRows = milkGrouped ? CafeMilkBrandResults : CafeCompactRows;
   const size = filters.size ?? 20;
   const temperatureCards = useMemo(() => cafeTemperatureCards(allRows), [allRows]);
   const visibleRows = useMemo(() => temperatureCards.map(card => card.representative), [temperatureCards]);
@@ -871,7 +874,7 @@ export default function CafeQuickCompare({
           aria-label="검색 결과"
           className="cafe-current-results"
         >
-          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} />}
+          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (
@@ -910,7 +913,7 @@ export default function CafeQuickCompare({
                 initialSelection={selection}
                 catalogueRows={allRows}
                 temperatureControl={temperatureControl}
-                sharedRecipePage={page}
+                sharedRecipePage={milkGrouped ? filters.page ?? 0 : page}
                 onRecipePageChange={nextPage => setParams(filterParams({ ...filters, page: nextPage }))}
                 quickRanking={filters.nearbySort === "distance" || filters.priorities?.[0] === "distance:asc" ? "distance" : sort}
                 selectionReady={
@@ -930,7 +933,7 @@ export default function CafeQuickCompare({
                 다시 시도
               </button>
             </p>
-          ) : !visibleRows.length ? (
+          ) : !visibleRows.length && !milkGrouped ? (
             <div className="cafe-empty-state" role="status">
               <CafeIcon kind="search" />
               <h2>{filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : "조건에 맞는 음료가 없습니다."}</h2>
@@ -973,9 +976,10 @@ export default function CafeQuickCompare({
             </div>
           ) : (
             <>
-              <CafeCompactRows
+              <ResultRows
+                filters={filters} page={filters.page ?? 0} size={size} onPage={next => setParams(filterParams({ ...filters, page: next }))}
                 collapseDetails
-                rankOffset={page * size}
+                rankOffset={milkGrouped ? 0 : page * size}
                 beforeCards={
                   <div className="cafe-result-sort">
                     <CafeSortControls
@@ -986,7 +990,7 @@ export default function CafeQuickCompare({
                   </div>
                 }
                 onOpen={remember}
-                rows={pageRows}
+                rows={milkGrouped ? visibleRows : pageRows}
                 temperatureCards={temperatureCards}
                 temperatureControl={temperatureControl}
                 minimumRows={visibleRows}
@@ -1000,6 +1004,7 @@ export default function CafeQuickCompare({
                 basis={basis}
 
               />
+              {milkGrouped && !visibleRows.length && <div className="cafe-empty-state" role="status"><h2>온도·크기별 비교 자료가 없습니다.</h2><p>{cafeMilkEmptyMessage(filters)}</p></div>}
               {advancedControls}
               <button
                 className="cafe-secondary-nearby"
@@ -1007,7 +1012,7 @@ export default function CafeQuickCompare({
               >
                 <MapPin size={18} />이 음료를 주변 카페에서 찾기
               </button>
-              <nav className="cafe-pagination" aria-label="빠른 비교 페이지">
+              {!milkGrouped && <nav className="cafe-pagination" aria-label="빠른 비교 페이지">
                 <button
                   disabled={!page}
                   onClick={() =>
@@ -1025,7 +1030,7 @@ export default function CafeQuickCompare({
                 >
                   다음
                 </button>
-              </nav>
+              </nav>}
             </>
           )}
         </section>

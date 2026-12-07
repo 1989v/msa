@@ -19,7 +19,7 @@ export interface CafeCompactEntry { brandSlug: string; brandName: string; drink:
 const variantLabel = (drink: CafeDrink) => [drink.temperature, volumeLabel(drink), drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ');
 
 /** The named comparison and nearby comparison share this exact table presentation. */
-export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '현재 필터의 전체 레시피 · 전체 페이지', total, renderDetails, onOpen, beforeCards, collapseDetails = false, rankOffset = 0, temperatureCards, temperatureControl }: { temperatureCards?: CafeTemperatureCard[]; temperatureControl?: CafeTemperatureControl; beforeCards?: ReactNode; collapseDetails?: boolean; rankOffset?: number; rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
+export default function CafeCompactRows({ rows, basis, identity, entries, minimumRows = rows, scope = '현재 필터의 전체 레시피 · 전체 페이지', total, renderDetails, onOpen, beforeCards, collapseDetails = false, rankOffset = 0, temperatureCards, temperatureControl, renderCards, tradeoffRows = rows }: { tradeoffRows?: CafeDrink[]; renderCards?: (cards: { entry: CafeCompactEntry; node: ReactNode }[]) => ReactNode; temperatureCards?: CafeTemperatureCard[]; temperatureControl?: CafeTemperatureControl; beforeCards?: ReactNode; collapseDetails?: boolean; rankOffset?: number; rows: CafeDrink[]; basis: 'serving' | '100ml'; identity?: string; entries?: CafeCompactEntry[]; minimumRows?: CafeDrink[]; scope?: string; total?: number; renderDetails?: (entry: CafeCompactEntry) => ReactNode; onOpen?: () => void }) {
   const desktop = useCafeDesktop();
   const location = useLocation();
   const [showMax, setMax] = useState(() => { try { return sessionStorage.getItem('cafe:show-max') === 'true'; } catch { return false; } });
@@ -34,7 +34,7 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
   }), [minimumRows, cardsByRepresentative, selectedTemperatures]);
   const comparison = useMemo(() => cafeComparison(activeMinimum, basis), [activeMinimum, basis]);
   const extrema = useMemo(() => cafeExtremaKeys(comparison), [comparison]);
-  const fronts = useMemo(() => tradeoff ? cafeTradeoffGroups(comparison.rows.length > 200 ? rows : comparison.rows, basis, metrics) : null, [tradeoff, comparison, basis, rows]);
+  const fronts = useMemo(() => tradeoff ? cafeTradeoffGroups(comparison.rows.length > 200 ? tradeoffRows : comparison.rows, basis, metrics) : null, [tradeoff, comparison, basis, tradeoffRows]);
   const favorites = useCafeFavorites();
   const [sources, setSources] = useState<Record<string,boolean>>({});
   const returnTo = identity ?? location.pathname + location.search;
@@ -49,12 +49,7 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
     if (temperatureControl) temperatureControl.select(card.key, drinkKey);
     else setLocalTemperatures(previous => ({ ...previous, [card.key]: drinkKey }));
   };
-  return <>
-    <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} temperatureRows={hasTemperaturePairs ? optionRows : undefined} />
-    {beforeCards}
-    <div className="cafe-compact-table" role="table" aria-label={`카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
-    {desktop && <div className="cafe-desktop-table-head" role="row"><span role="columnheader">음료 · 선택 레시피</span>{metrics.map(metric => <span role="columnheader" key={metric}>{metricNames[metric]}</span>)}</div>}
-    {brands.map((entry, index) => { const drink = entry.drink; const details = renderDetails?.(entry); return <div role="rowgroup" className="cafe-compact-brand" key={entry.temperatureCard?.key ?? drink?.drinkKey ?? entry.brandSlug}>
+  const cardNodes = brands.map((entry, index) => { const drink = entry.drink; const details = renderDetails?.(entry); return { entry, node: <div role={renderCards ? "table" : "rowgroup"} aria-label={renderCards ? `${entry.brandName} ${drink?.menuName ?? "음료"} 영양정보` : undefined} className="cafe-compact-brand" key={entry.temperatureCard?.key ?? drink?.drinkKey ?? entry.brandSlug}>
       <span className="cafe-card-rank" aria-label={`표시 순서 ${rankOffset + index + 1}`}>{rankOffset + index + 1}</span>
       {drink && <button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(drink.drinkKey)} aria-label={`${entry.brandName} ${drink.menuName} 찜${favorites.saved.includes(drink.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(drink.drinkKey)}><Heart size={23} fill={favorites.saved.includes(drink.drinkKey) ? 'currentColor' : 'none'} /></button>}
       <div role="row" className="cafe-compact-row">
@@ -70,8 +65,14 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
       {drink && <CafeCompareToggle drink={drink} basis={basis} />}
       {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <CafeSources drink={drink} />}</details></div></div>}
       {details && <div role="row" className={`cafe-compact-secondary ${!collapseDetails ? 'cafe-compact-secondary--expanded' : ''}`}><div role="cell" aria-colspan={4}>{collapseDetails ? <details><summary>메뉴 · 레시피 선택</summary>{details}</details> : details}</div></div>}
-    </div>; })}
+    </div> }; });
+  return <>
+    {(!renderCards || minimumRows.length > 0) && <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} temperatureRows={hasTemperaturePairs ? optionRows : undefined} />}
+    {(!renderCards || minimumRows.length > 0) && beforeCards}
+    <div className="cafe-compact-table" role={renderCards ? undefined : "table"} aria-label={renderCards ? undefined : `카페별 영양정보 비교 · ${basis === 'serving' ? '1회 제공량' : '100ml당'} 기준`}>
+    {desktop && !renderCards && <div className="cafe-desktop-table-head" role="row"><span role="columnheader">음료 · 선택 레시피</span>{metrics.map(metric => <span role="columnheader" key={metric}>{metricNames[metric]}</span>)}</div>}
+    {renderCards ? renderCards(cardNodes) : cardNodes.map(card => card.node)}
   </div>
-    <details className="cafe-tradeoff" onToggle={event => setTradeoff(event.currentTarget.open)}><summary>세 영양소 함께 비교</summary>{comparison.rows.length > 200 && <p className="cafe-note">계산 범위: 현재 페이지 {rows.length}개 레시피. 전체 {comparison.rows.length}개의 지표별 최저·최고는 위 요약에서 확인할 수 있습니다. 직접 고른 최대 4개는 비교함에서 함께 비교하세요.</p>}<p className="cafe-note">세 수치가 모두 확인된 레시피에서 모두 낮거나 같고 하나 이상 더 낮은 다른 레시피가 없는 공동 후보를 묶습니다. 그룹 안에서는 우열을 정하지 않으며 수치가 같은 레시피도 함께 표시합니다. 점수와 종합 우승은 없습니다.</p>{fronts?.groups.map((group,index)=><p key={index}><strong>공동 후보 그룹 {index+1}</strong> · {group.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>)}{!!fronts?.incomplete.length && <p>자료 부족 · 그룹 제외: {fronts.incomplete.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>}{fronts && !fronts.groups.length && <p>세 수치가 모두 확인된 레시피가 없습니다.</p>}</details>
+    {(!renderCards || minimumRows.length > 0) && <details className="cafe-tradeoff" onToggle={event => setTradeoff(event.currentTarget.open)}><summary>세 영양소 함께 비교</summary>{comparison.rows.length > 200 && <p className="cafe-note">계산 범위: {renderCards ? '현재 정렬의 앞부분' : '현재 페이지'} {tradeoffRows.length}개 레시피. 전체 {comparison.rows.length}개의 지표별 최저·최고는 위 요약에서 확인할 수 있습니다. 직접 고른 최대 4개는 비교함에서 함께 비교하세요.</p>}<p className="cafe-note">세 수치가 모두 확인된 레시피에서 모두 낮거나 같고 하나 이상 더 낮은 다른 레시피가 없는 공동 후보를 묶습니다. 그룹 안에서는 우열을 정하지 않으며 수치가 같은 레시피도 함께 표시합니다. 점수와 종합 우승은 없습니다.</p>{fronts?.groups.map((group,index)=><p key={index}><strong>공동 후보 그룹 {index+1}</strong> · {group.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>)}{!!fronts?.incomplete.length && <p>자료 부족 · 그룹 제외: {fronts.incomplete.map(row=>`${row.brandName} ${row.menuName}`).join(' / ')}</p>}{fronts && !fronts.groups.length && <p>세 수치가 모두 확인된 레시피가 없습니다.</p>}</details>}
   </>;
 }

@@ -790,7 +790,8 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   const router = setup('/cafe?verifiedAlternativeMilk=true');
   const selector = screen.getByRole('combobox', { name: '대체 우유 변경 조건' });
   expect(selector).toHaveValue('any');
-  const table = await screen.findByRole('table');
+  await screen.findAllByRole('table');
+  const table = screen.getByRole('region', { name: '검색 결과' });
   expect(table.querySelectorAll('a.cafe-compact-name')).toHaveLength(2);
   expect(table.querySelector('a[href="/cafe/drinks/lowfat?basis=serving"]')).toBeNull();
   fireEvent.change(selector, { target: { value: 'oat' } });
@@ -884,9 +885,30 @@ it('shows official named milk evidence before the empty exact-serving comparison
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: [{ scope: 'product', availability: 'named-product-statement', options: ['soy', 'oat'], menuName: '제주 말차 라떼', checkedAt: '2026-12-07', sourcePublishedAt: '2026-01-28', sourceUrl: 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/' }] }]);
   setup('/cafe?q=녹차&milkOption=soy');
-  const named = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  const named = await screen.findByRole('group', { name: /(?:starbucks|스타벅스) 음료/ });
   expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
   const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
   expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.queryByText('조건에 맞는 음료가 없습니다.')).toBeNull();
+});
+
+it('groups alternative milk cards before national pagination while preserving global sorted order and fetch budget', async () => {
+  const milkOptions = { status: 'verified' as const, options: ['oat'], sourceUrl: 'https://example.com/milk', checkedAt: '2026-12-07' };
+  const rows = [
+    fixture({ drinkKey: 'a-low', brandSlug: 'a', brandName: 'A', sugarG: 0, milkOptions }),
+    fixture({ drinkKey: 'b-mid', brandSlug: 'b', brandName: 'B', sugarG: 1, milkOptions }),
+    fixture({ drinkKey: 'a-high', brandSlug: 'a', brandName: 'A', sugarG: 20, milkOptions }),
+  ];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
+  setup('/cafe?milkOption=oat&size=1&sort=sugar');
+  const a = await screen.findByRole('region', { name: 'A 대체 우유 안내' });
+  expect(within(a).getAllByRole('table').map(table => table.querySelector('a.cafe-compact-name')?.getAttribute('href'))).toEqual(['/cafe/drinks/a-low?basis=serving', '/cafe/drinks/a-high?basis=serving']);
+  expect(screen.queryByRole('region', { name: 'B 대체 우유 안내' })).toBeNull();
+  const calls = vi.mocked(api.fetchCafeDrinks).mock.calls.length;
+  const navigation = screen.getByRole('navigation', { name: '브랜드 페이지' });
+  fireEvent.click(within(navigation).getByRole('button', { name: '다음' }));
+  const b = await screen.findByRole('region', { name: 'B 대체 우유 안내' });
+  expect(screen.queryByRole('region', { name: 'A 대체 우유 안내' })).toBeNull();
+  expect(within(b).queryByRole('img', { name: '당류 최저' })).toBeNull();
+  expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(calls);
 });

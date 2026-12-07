@@ -555,3 +555,26 @@ it('keeps named official brand guidance before the nearby empty serving state', 
   const emptyState = await screen.findByText('선택한 주변 범위에서 두유 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.');
   expect(named.compareDocumentPosition(emptyState) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+
+it('keeps all milk recipes in one nearby brand carousel without losing branch/map actions or requerying on paging', async () => {
+  const rows = Array.from({ length: 23 }, (_, index) => ({ drinkKey: `a-${index}`, temperature: 'ICE', menuName: `오트 음료 ${index}`, brandSlug: 'a', brandName: 'A', kcal: index, sugarG: index, caffeineMg: 10, caffeineStatus: 'DISCLOSED', sourceUrl: 'https://example.com/drink', checkedAt: '2026-12-07' } as import('../../../api/rankingApi').CafeDrink));
+  const other = { ...rows[0], drinkKey: 'b-one', brandSlug: 'b', brandName: 'B' };
+  const branch: CafeNearbyBranch = { storeKey: 'branch', brandSlug: 'a', brandName: 'A', displayName: 'A 항동점', address: '항동', latitude: 37.48, longitude: 126.82, distanceM: 50 };
+  const branchB = { ...branch, storeKey: 'branch-b', brandSlug: 'b', brandName: 'B', displayName: 'B 항동점', distanceM: 100 };
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 2, mapStores: [branch, branchB], comparisonMetrics: [...rows, other], comparisonScope: 'ALL_ELIGIBLE_NEARBY_RECIPES', brandGroups: [{ brandSlug: 'a', brandName: 'A', branches: [branch], selectedDrink: rows[0], variants: rows }, { brandSlug: 'b', brandName: 'B', branches: [branchB], selectedDrink: other, variants: [other] }] });
+  render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><CafeNearby filters={{ milkOption: 'oat', size: 1 }} catalogueRows={[...rows, other]} quickRanking="sugar" embedded close={vi.fn()} /></QueryClientProvider></MemoryRouter>);
+  await selectPlace();
+  const a = await screen.findByRole('region', { name: 'A 대체 우유 안내' });
+  expect(within(a).getAllByRole('table')).toHaveLength(23);
+  expect(within(a).getByRole('link', { name: /오트 음료 22/ })).toHaveAttribute('href', '/cafe/drinks/a-22?basis=serving');
+  expect(screen.getByRole('list', { name: '주변 매장 목록' })).toBeInTheDocument();
+  const calls = vi.mocked(api.searchCafeNearby).mock.calls.length;
+  const navigation = screen.getByRole('navigation', { name: '주변 브랜드 페이지' });
+  fireEvent.click(within(navigation).getByRole('button', { name: '다음' }));
+  const b = await screen.findByRole('region', { name: 'B 대체 우유 안내' });
+  expect(screen.queryByRole('region', { name: 'A 대체 우유 안내' })).toBeNull();
+  fireEvent.click(within(b).getByRole('button', { name: 'B 항동점 지도에서 보기' }));
+  await waitFor(() => expect(screen.getByLabelText('매장 위치 지도').parentElement).toHaveFocus());
+  expect(screen.getByRole('button', { name: 'B 항동점 핀' })).toBeInTheDocument();
+  expect(api.searchCafeNearby).toHaveBeenCalledTimes(calls);
+});
