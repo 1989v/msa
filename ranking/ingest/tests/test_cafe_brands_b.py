@@ -54,6 +54,18 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertEqual(conflict['kind'], 'beverage-scope-review')
         self.assertIsNone(b._banhada_scope_review(root('바닐라 아이스크림라떼', 'Vanilla Ice Cream Latte', '아이스크림을 올린 커피 음료')))
 
+    def test_explicit_paul_dessert_and_bay_eaten_affogato_are_excluded(self):
+        def paul(name, description):
+            return b.Tree('<div class="menuTit"><dt>' + name + '</dt><dd>' + description + '</dd></div>').root
+        review = b._paul_scope_review(paul('디카페인 밀크 소프트 아포가토', '진하고 부드럽게 즐길 수 있는 아이스크림 디저트'))
+        self.assertEqual(review['kind'], 'non-beverage-excluded')
+        self.assertIsNone(b._paul_scope_review(paul('아이스크림 카페라떼', '아이스크림을 올린 카페라떼 음료')))
+        import json
+        affogato = dict(name='아포가토', subcategory='커피', description='아이스크림에 에스프레소를 부어 먹어 커피와 아이스크림을 즐길 수 있는 제품', nutrition='열량(kcal) 128.1')
+        latte = dict(name='아이스크림딸기라떼', subcategory='베이직라떼', description='아이스크림 풍미가 어우러진 라떼', nutrition='열량(kcal) 572.8')
+        rows, _ = b._parse_bay('coffeebay', json.dumps({'content': [affogato, latte]}), 'url')
+        self.assertEqual([row['menuName'] for row in rows], ['아이스크림딸기라떼'])
+
     def test_bean_missing_caffeine_is_not_zero(self):
         html = '<ul class="menu_list"><li><span class="kor">티</span><div class="info"><dl><dt>10</dt><dd>열량 Kcal</dd></dl></div></li></ul>'
         row = self.parse('coffeebean', html)[0]

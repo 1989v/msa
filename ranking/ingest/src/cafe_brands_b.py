@@ -204,6 +204,16 @@ def _parse_paul(brand, root, url):
     return rows, _first(root, cls='menuInfo')
 
 
+def _paul_scope_review(root):
+    title = _first(root, cls='menuTit')
+    name = _first(title, 'dt').own()
+    description = _first(title, 'dd').text()
+    if re.search(r'아이스크림\s*디저트', description) and not re.search(r'라떼|음료|프라페|쉐이크', name + description):
+        return dict(kind='non-beverage-excluded', quote=description, menuName=name,
+                    details='Official product-local description explicitly identifies an ice-cream dessert.')
+    return None
+
+
 def _parse_gong(brand, root, url):
     rows = []
     for table in root.find('table'):
@@ -389,11 +399,17 @@ def _parse_pascucci(brand, root, url, html):
     return rows, _first(root, cls='productDetail')
 
 
+def _bay_nonbeverage(item):
+    """The coffee category contains an explicitly eaten ice-cream affogato."""
+    return bool(re.fullmatch(r'아포가[토또]', item.get('name', ''))
+                and re.search(r'아이스크림에\s*에스프레소를\s*부어\s*먹', item.get('description', '')))
+
+
 def _parse_bay(brand, body, url):
     payload = json.loads(body)
     rows = []
     for item in payload.get('content', []):
-        if item.get('subcategory') in ('디저트', '베이커리', 'MD') or not item.get('nutrition'):
+        if item.get('subcategory') in ('디저트', '베이커리', 'MD') or _bay_nonbeverage(item) or not item.get('nutrition'):
             continue
         name, text = item.get('name', ''), item['nutrition']
         raw = _nutrition_text(text)
@@ -585,9 +601,12 @@ def collect(brand, fetch, previous):
                     variant['notes'] = post_data.decode('ascii')
             elif brand == 'coffeebay' and '/homepage-menus?' in url:
                 parsed, block = _parse_bay(brand, html, config['seeds'][0])
+                for item in json.loads(html).get('content', []):
+                    if _bay_nonbeverage(item):
+                        observations.append(dict(kind='non-beverage-excluded', sourceUrl=url, checkedAt=date.today().isoformat(), menuName=item['name'], productId=item.get('id'), sourceCategory=item.get('subcategory'), quote=item['description'], details='Official affogato description identifies ice cream eaten with poured espresso.'))
             digest = sha256(body if isinstance(body, bytes) else body.encode()).hexdigest()
-            if brand == 'coffeebanhada' and parsed:
-                scope_review = _banhada_scope_review(root)
+            if brand in ('coffeebanhada', 'paulbassett') and parsed:
+                scope_review = _banhada_scope_review(root) if brand == 'coffeebanhada' else _paul_scope_review(root)
                 if scope_review:
                     observations.append(dict(scope_review, sourceUrl=url, sourceListingUrl=purpose, checkedAt=date.today().isoformat(), sha256=digest))
                     parsed = []
