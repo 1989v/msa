@@ -19,6 +19,12 @@ const game = (i: number, over: Partial<GameSummary> = {}) =>
 const page = (content: GameSummary[], total = content.length) => ({ content, totalElements: total, totalPages: 1, number: 0, size: content.length });
 const popular = Array.from({ length: 12 }, (_, i) => game(i));
 const fresh = Array.from({ length: 6 }, (_, i) => game(100 + i, { title: `신작 ${i}` }));
+/** 아래 전체 목록이 받는 쪽 — 18장씩 세 쪽(40종), 이름에 정렬과 장르를 적어 무엇으로 받았는지 보이게 한다 */
+const FEED_SIZE = 18;
+const feedPage = (no: number, sort?: string, genre?: string) => ({
+  content: Array.from({ length: no < 2 ? FEED_SIZE : 4 }, (_, i) => game(1000 + no * FEED_SIZE + i, { title: `${sort}${genre ? `-${genre}` : ''} ${no * FEED_SIZE + i}` })),
+  totalElements: 40, totalPages: 3, number: no, size: FEED_SIZE,
+});
 
 function Where() {
   const { pathname, search } = useLocation();
@@ -43,10 +49,14 @@ function mount(path = '/') {
 beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
-  vi.mocked(listGames).mockImplementation((params) => Promise.resolve(params?.sort === 'new' ? page(fresh) : page(popular, 85)));
+  vi.mocked(listGames).mockImplementation((params) =>
+    Promise.resolve(
+      params?.size === FEED_SIZE ? feedPage(params.page ?? 0, params.sort, params.genre) : params?.sort === 'new' ? page(fresh) : page(popular, 85),
+    ),
+  );
 });
 
-it('첫 화면에 제목과 인기 여섯, 장르 열 칸, 신작이 서고 목록은 두 번만 부른다', async () => {
+it('첫 화면에 제목과 인기 여섯, 장르 열 칸, 신작이 서고 목록은 줄마다 한 번씩만 부른다', async () => {
   const view = mount();
   expect(view.container.querySelectorAll('h1')).toHaveLength(1);
   expect(view.container.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(gameHubHeroText('ko'));
@@ -70,7 +80,10 @@ it('첫 화면에 제목과 인기 여섯, 장르 열 칸, 신작이 서고 목�
   expect(news.getByRole('link', { name: /신작 0/ })).toHaveAttribute('href', '/games/g100');
 
   expect(screen.getByRole('link', { name: /랜덤 게임/ })).toHaveAttribute('href', '/games/genre/decider');
-  expect(vi.mocked(listGames).mock.calls.map(([params]) => params?.sort).sort()).toEqual(['new', 'trending']);
+  // 인기 여섯과 캡슐은 한 번, 신작 한 번, 아래 전체 목록의 첫 쪽 한 번
+  await waitFor(() =>
+    expect(vi.mocked(listGames).mock.calls.map(([params]) => `${params?.sort}:${params?.size}`).sort()).toEqual(['new:6', 'popular:18', 'trending:100']),
+  );
   // 받은 건수가 소개 문구에 들어간다
   await waitFor(() => expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('85종'));
 });
@@ -128,4 +141,33 @@ it('영문 홈은 영문 제목과 영문 주소를 쓴다', async () => {
   const top = within(await screen.findByRole('region', { name: 'Top 6 games' }));
   await waitFor(() => expect(top.getAllByRole('link', { name: /^Game \d/ })).toHaveLength(6));
   expect(top.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/en/games');
+});
+
+it('아래 전체 목록은 인기순으로 시작해 이어서 받고, 칩으로 정렬과 장르를 바꾼다', async () => {
+  mount();
+  const feed = within(await screen.findByRole('region', { name: /전체 게임/ }));
+  // 인기순 첫 쪽 18장, 기준을 한 줄로 밝힌다
+  await waitFor(() => expect(feed.getAllByRole('link', { name: /^popular \d/ })).toHaveLength(18));
+  expect(feed.getByRole('button', { name: '인기' })).toHaveAttribute('aria-pressed', 'true');
+  expect(feed.getByText('인기순은 최근 3개월의 플레이와 평점으로 매깁니다.')).toBeTruthy();
+  expect(feed.getByText('40종')).toBeTruthy();
+
+  // 더 받으면 뒤에 붙는다 — 마지막 쪽까지 받으면 버튼이 사라진다
+  fireEvent.click(feed.getByRole('button', { name: '게임 더 보기' }));
+  await waitFor(() => expect(feed.getAllByRole('link', { name: /^popular \d/ })).toHaveLength(36));
+  fireEvent.click(feed.getByRole('button', { name: '게임 더 보기' }));
+  await waitFor(() => expect(feed.getAllByRole('link', { name: /^popular \d/ })).toHaveLength(40));
+  expect(feed.queryByRole('button', { name: '게임 더 보기' })).toBeNull();
+
+  // 정렬을 바꾸면 첫 쪽부터 다시 받는다. 인기순 설명은 인기순에서만 보인다
+  fireEvent.click(feed.getByRole('button', { name: '신작' }));
+  await waitFor(() => expect(feed.getAllByRole('link', { name: /^new \d/ })).toHaveLength(18));
+  expect(feed.queryByText(/최근 3개월/)).toBeNull();
+  expect(feed.queryByRole('link', { name: /^popular \d/ })).toBeNull();
+
+  // 장르를 고르면 그 장르만 받는다 — 주소는 그대로다
+  fireEvent.click(feed.getByRole('button', { name: '퍼즐' }));
+  await waitFor(() => expect(feed.getAllByRole('link', { name: /^new-PUZZLE \d/ })).toHaveLength(18));
+  expect(vi.mocked(listGames).mock.calls.some(([params]) => params?.sort === 'new' && params.genre === 'PUZZLE' && params.page === 0)).toBe(true);
+  expect(screen.queryByTestId('where')).toBeNull();
 });

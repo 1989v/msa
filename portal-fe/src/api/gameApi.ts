@@ -36,7 +36,8 @@ export interface PageResponse<T> {
 }
 
 export type GameLoadType = 'IFRAME' | 'INTERNAL_ROUTE';
-export type GameSortKey = 'trending' | 'new' | 'top';
+/** trending 은 이번 주 인기, popular 는 최근 세 달의 플레이와 평점으로 매긴 인기 */
+export type GameSortKey = 'trending' | 'popular' | 'new' | 'top';
 export type GameGenre =
   | 'ARCADE'
   | 'ACTION'

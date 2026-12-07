@@ -491,6 +491,89 @@
   text-align: center;
 }
 
+/* ─── 전체 목록 — 정렬 · 장르 칩과 이어지는 카드 ─────────────────────────── */
+
+.gh-feed-count {
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  font-weight: 600;
+}
+
+.gh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--ko-space-2);
+}
+
+/* 장르는 한 줄로 두고 옆으로 민다 — 줄바꿈으로 쌓으면 목록 위에 칩 벽이 선다 */
+.gh-chips--scroll {
+  flex-wrap: nowrap;
+  margin-right: calc(-1 * var(--ko-space-4));
+  padding-right: var(--ko-space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gh-chips--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gh-chip {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--gh-line);
+  border-radius: 999px;
+  background: var(--gh-card);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gh-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--gh-fill);
+  color: var(--gh-on-fill);
+}
+
+.gh-chip:focus-visible,
+.gh-feed-more:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.gh-feed-note {
+  margin: 0 0 var(--ko-space-3);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-xs);
+}
+
+.gh-tiles--feed {
+  margin-top: var(--ko-space-3);
+}
+
+.gh-feed-more {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--ko-space-4);
+  border: 1px solid var(--gh-line);
+  border-radius: 999px;
+  background: var(--gh-card);
+  color: var(--ko-text-primary);
+  font-size: var(--ko-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gh-feed-more:disabled {
+  color: var(--ko-text-secondary);
+  cursor: progress;
+}
+
 /* ─── 장르 칸 ─────────────────────────────────────────────────────────────── */
 
 .gh-genres {
@@ -747,6 +830,7 @@
   .gh-tiles--top,
   .gh-tiles--fresh,
   .gh-tiles--recent,
+  .gh-tiles--feed,
   .gh-tiles--history {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -758,6 +842,13 @@
 
   .gh-genres {
     grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .gh-chips--scroll {
+    flex-wrap: wrap;
+    margin-right: 0;
+    padding-right: 0;
+    overflow-x: visible;
   }
 
   .gh-genre {

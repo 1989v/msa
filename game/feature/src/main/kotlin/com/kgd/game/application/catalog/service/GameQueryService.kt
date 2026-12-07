@@ -20,9 +20,13 @@ import com.kgd.game.domain.catalog.exception.GameNotFoundException
 import com.kgd.game.domain.catalog.model.CollectionType
 import com.kgd.game.domain.catalog.model.Game
 import com.kgd.game.domain.catalog.model.GameCollection
+import com.kgd.game.domain.catalog.model.GamePopularity
 import com.kgd.game.domain.catalog.model.Genre
 import org.springframework.beans.factory.annotation.Qualifier
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -36,6 +40,7 @@ class GameQueryService(
     private val records: com.kgd.game.application.play.port.MemberGameRecordPort,
     private val shortLinks: ShortLinks,
     private val platformReleases: GamePlatformReleasePort,
+    private val recentPlays: com.kgd.game.application.play.port.RecentPlayPort,
 ) : ListGamesUseCase, GetGameDetailUseCase, GetSimilarGamesUseCase, GetGameCollectionsUseCase {
     companion object {
         private const val COLLECTION_SIZE = 10
@@ -49,6 +54,9 @@ class GameQueryService(
         /** 중복 제거로 걷혀 나가는 몫을 미리 더 받아 둔다 — 걷어낸 뒤에도 행이 가득 차야 한다 */
         private const val COLLECTION_OVERFETCH = COLLECTION_SIZE * 2
         private const val SIMILAR_LIMIT = 8
+
+        /** 인기순으로 줄 세울 때 한 번에 읽는 게임 수. 카탈로그가 이보다 커지면 점수를 미리 구워 두는 쪽으로 바꿔야 한다 */
+        private const val POPULAR_POOL = 500
 
         /**
          * 행 간 중복 제거의 배정 우선순위 — 노출 순서(display_order)와 별개다.
@@ -70,10 +78,43 @@ class GameQueryService(
     }
 
     override fun execute(query: ListGamesUseCase.Query): Page<GameSummaryDto> {
+        if (query.sort == GameSort.POPULAR) return popular(query)
         val games = gameRepository.search(query.tag, query.genre, query.sort, PageRequest.of(query.page, query.size))
         val statsByGameId = statsOf(games.content)
         val platforms = publicReleases(games.content)
         return games.map { GameSummaryDto.of(it, statsByGameId[it.id], platforms[it.id].orEmpty().map { r -> r.platform }) }
+    }
+
+    /**
+     * 인기순 — 최근 세 달의 플레이와 평점으로 매긴 점수 순.
+     *
+     * 조건에 맞는 게임을 모두 읽어 점수로 줄 세운 뒤 쪽을 자른다. 점수가 세션 집계에서 나와 SQL 정렬에 실을 수 없고,
+     * 카탈로그가 수백 종 아래라 한 번에 읽어도 가볍다. 점수가 같으면 평점이 높은 쪽, 그다음은 새로 나온 쪽이 앞선다.
+     */
+    private fun popular(query: ListGamesUseCase.Query): Page<GameSummaryDto> {
+        val all = gameRepository.search(query.tag, query.genre, GameSort.NEW, PageRequest.of(0, POPULAR_POOL)).content
+        val statsByGameId = statsOf(all)
+        val recent = recentPlays.countSince(Instant.now().minus(GamePopularity.WINDOW_DAYS, ChronoUnit.DAYS))
+        val newestFirst = all.withIndex().associate { (index, game) -> game.id to index }
+        fun rating(game: Game): Double {
+            val stats = statsByGameId[game.id]
+            return GamePopularity.adjustedRating(stats?.ratingSum ?: 0, stats?.ratingCount ?: 0)
+        }
+        fun score(game: Game): Double {
+            val stats = statsByGameId[game.id]
+            val plays = recent[game.id]
+            return GamePopularity.score(plays?.plays ?: 0, plays?.engaged ?: 0, stats?.ratingSum ?: 0, stats?.ratingCount ?: 0)
+        }
+        val ranked = all.sortedWith(
+            compareByDescending<Game> { score(it) }.thenByDescending { rating(it) }.thenBy { newestFirst[it.id] },
+        )
+        val slice = ranked.drop(query.page * query.size).take(query.size)
+        val platforms = publicReleases(slice)
+        return PageImpl(
+            slice.map { GameSummaryDto.of(it, statsByGameId[it.id], platforms[it.id].orEmpty().map { r -> r.platform }) },
+            PageRequest.of(query.page, query.size),
+            all.size.toLong(),
+        )
     }
 
     override fun execute(query: GetGameDetailUseCase.Query): GameDetailDto {

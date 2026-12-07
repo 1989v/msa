@@ -57,7 +57,9 @@ class GameQueryRepository(
         val ordered = when (criteria.sort) {
             // 인기 = 연 횟수 + 실제로 논 판 × 무게. 무게는 도메인이 갖고 있는 값을 그대로 쓴다 —
             // 여기 숫자를 적어 두면 화면이 보여 주는 점수와 정렬이 서로 다른 순위를 갖게 된다.
-            GameSort.TRENDING -> query.orderBy(
+            // POPULAR(최근 세 달)는 세션 집계가 필요해 SQL 로 줄 세우지 못한다 — 서비스가 점수로 다시 줄 세운다.
+            // 이 경로로 들어오면 이번 주 인기 순서를 준다.
+            GameSort.TRENDING, GameSort.POPULAR -> query.orderBy(
                 Expressions.numberTemplate(
                     Long::class.java,
                     "coalesce({0}, 0) + {2} * coalesce({1}, 0)",

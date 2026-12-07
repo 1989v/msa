@@ -64,6 +64,10 @@ import com.kgd.game.infrastructure.persistence.profile.adapter.GamePlayerProfile
 import com.kgd.game.infrastructure.persistence.profile.entity.GamePlayerProfileJpaEntity
 import com.kgd.game.infrastructure.persistence.profile.repository.GamePlayerProfileJpaRepository
 import com.kgd.game.infrastructure.persistence.play.adapter.MemberGameRecordAdapter
+import com.kgd.game.infrastructure.persistence.play.adapter.RecentPlayAdapter
+import com.kgd.game.infrastructure.persistence.play.entity.GamePlaySessionJpaEntity
+import com.kgd.game.application.play.port.RecentPlayCount
+import com.kgd.game.domain.play.model.DeviceType
 import com.kgd.game.infrastructure.persistence.play.repository.GamePlaySessionJpaRepository
 import com.kgd.game.infrastructure.persistence.play.repository.GameSaveDataJpaRepository
 import com.kgd.game.infrastructure.persistence.play.repository.GamePlayerScoreJpaRepository
@@ -582,6 +586,26 @@ class GameSchemaIntegrationSpec(
                 start.countDown()
                 attempts.map { it.get(20, TimeUnit.SECONDS) }.count { it } shouldBe 1
             } finally { executor.shutdownNow() }
+        }
+        Then("최근 플레이 집계는 기간 안의 세션만 세고, 20초 이상 머문 판을 따로 센다").config(enabledIf = { dockerAvailable }) {
+            val gameId = gameRepository.findBySlug("snake")!!.id!!
+            val adapter = RecentPlayAdapter(sessions)
+            val now = java.time.Instant.now()
+            val since = now.minus(90, java.time.temporal.ChronoUnit.DAYS)
+            val base = adapter.countSince(since)[gameId] ?: RecentPlayCount(plays = 0, engaged = 0)
+            fun session(key: String, startedAt: java.time.Instant, durationSec: Long?) = sessions.saveAndFlush(
+                GamePlaySessionJpaEntity(sessionKey = key, gameId = gameId, memberId = null, deviceType = DeviceType.MOBILE,
+                    startedAt = startedAt, endedAt = durationSec?.let { startedAt.plusSeconds(it) }, durationSec = durationSec))
+            val rows = listOf(
+                session("popular-open", now.minusSeconds(3600), null),      // 열어만 봤다
+                session("popular-short", now.minusSeconds(7200), 5),        // 머문 시간 미달
+                session("popular-edge", now.minusSeconds(10800), 20),       // 딱 기준
+                session("popular-long", now.minusSeconds(14400), 600),
+                session("popular-old", now.minus(120, java.time.temporal.ChronoUnit.DAYS), 600), // 기간 밖
+            )
+            try {
+                adapter.countSince(since)[gameId] shouldBe RecentPlayCount(plays = base.plays + 4, engaged = base.engaged + 2)
+            } finally { sessions.deleteAll(rows) }
         }
         Then("parallel score updates serialize on profile; legacy remains separate and rename projects current name").config(enabledIf = { dockerAvailable }) {
             val gameId = gameRepository.findBySlug("snake")!!.id!!

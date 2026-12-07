@@ -4,6 +4,8 @@ import com.kgd.game.application.play.port.GameRatingRepositoryPort
 import com.kgd.game.application.play.dto.MyGameRecordDto
 import com.kgd.game.application.play.port.MemberGameRecordPort
 import com.kgd.game.application.play.port.PlaySessionRepositoryPort
+import com.kgd.game.application.play.port.RecentPlayCount
+import com.kgd.game.application.play.port.RecentPlayPort
 import com.kgd.game.domain.play.model.GamePlaySession
 import com.kgd.game.domain.play.model.GameRating
 import com.kgd.game.infrastructure.persistence.play.entity.GamePlaySessionJpaEntity
@@ -60,6 +62,16 @@ class GameRatingRepositoryAdapter(
         }
         return entity.toDomain()
     }
+}
+
+/** 최근 플레이 집계 — 「실제로 논 판」 의 기준은 도메인([GamePlaySession.ENGAGED_MIN_SEC])이 갖고 있다 */
+@Repository
+class RecentPlayAdapter(
+    private val sessions: GamePlaySessionJpaRepository,
+) : RecentPlayPort {
+    override fun countSince(since: java.time.Instant): Map<Long, RecentPlayCount> =
+        sessions.countSince(since, GamePlaySession.ENGAGED_MIN_SEC)
+            .associate { it.getGameId() to RecentPlayCount(plays = it.getPlays(), engaged = it.getEngaged()) }
 }
 
 /**

@@ -16,6 +16,14 @@ interface GameRatingRepositoryPort {
     fun save(rating: GameRating): GameRating
 }
 
+/** 게임 하나가 어느 기간에 열린 횟수와 그 가운데 실제로 논 판 */
+data class RecentPlayCount(val plays: Long, val engaged: Long)
+
+/** 최근 플레이 집계 — 인기 점수에 쓴다. 한 판도 열리지 않은 게임은 결과에 없다 */
+interface RecentPlayPort {
+    fun countSince(since: java.time.Instant): Map<Long, RecentPlayCount>
+}
+
 interface GameEventPort {
     fun publishSessionStarted(event: GameSessionStartedEvent)
     fun publishSessionEnded(event: GameSessionEndedEvent)

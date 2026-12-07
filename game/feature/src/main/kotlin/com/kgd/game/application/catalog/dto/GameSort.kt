@@ -2,6 +2,9 @@ package com.kgd.game.application.catalog.dto
 
 enum class GameSort {
     TRENDING,
+
+    /** 최근 세 달의 플레이와 평점으로 매긴 인기 — 점수는 [com.kgd.game.domain.catalog.model.GamePopularity] 가 낸다 */
+    POPULAR,
     NEW,
     TOP,
     CREATED,
@@ -11,6 +14,7 @@ enum class GameSort {
 
     companion object {
         fun parse(value: String?): GameSort = when (value?.lowercase()) {
+            "popular" -> POPULAR
             "new" -> NEW
             "top" -> TOP
             else -> TRENDING

@@ -13,6 +13,13 @@ import org.springframework.data.jpa.repository.Query
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/** 게임 하나가 어느 기간에 열린 횟수와 실제로 논 판 — 인기 점수가 쓴다 */
+interface RecentPlayProjection {
+    fun getGameId(): Long
+    fun getPlays(): Long
+    fun getEngaged(): Long
+}
+
 /** 한 회원이 한 게임을 얼마나 했는가 — 상세 화면의 개인 기록 패널이 쓴다 */
 interface MemberPlayProjection {
     fun getPlays(): Long
@@ -36,6 +43,21 @@ interface GamePlaySessionJpaRepository : JpaRepository<GamePlaySessionJpaEntity,
         """,
     )
     fun summarize(gameId: Long, memberId: Long): MemberPlayProjection
+
+    /**
+     * 게임별 최근 플레이 — 연 횟수와, 그 가운데 [engagedSec] 초 이상 머문 판.
+     * 끝나지 않은 세션도 연 횟수에는 든다(탭을 그냥 닫으면 종료 신호가 오지 않는다).
+     */
+    @Query(
+        """
+        SELECT s.gameId AS gameId, COUNT(s) AS plays,
+               COALESCE(SUM(CASE WHEN s.durationSec >= :engagedSec THEN 1 ELSE 0 END), 0) AS engaged
+        FROM GamePlaySessionJpaEntity s
+        WHERE s.startedAt >= :since
+        GROUP BY s.gameId
+        """,
+    )
+    fun countSince(since: java.time.Instant, engagedSec: Long): List<RecentPlayProjection>
 
     /**
      * 예상 플레이타임 — **중앙값이 아니라 표본을 받아 서비스가 중앙값을 낸다.**

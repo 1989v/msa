@@ -14,11 +14,14 @@ import com.kgd.game.application.catalog.port.GameCollectionRepositoryPort
 import com.kgd.game.application.catalog.port.GameRepositoryPort
 import com.kgd.game.application.catalog.port.GameStatsRepositoryPort
 import com.kgd.game.application.catalog.usecase.GetGameDetailUseCase
+import com.kgd.game.application.play.port.RecentPlayCount
+import com.kgd.game.application.play.port.RecentPlayPort
 import com.kgd.game.domain.catalog.exception.GameNotFoundException
 import com.kgd.game.domain.catalog.model.CollectionType
 import com.kgd.game.domain.catalog.model.EngineType
 import com.kgd.game.domain.catalog.model.Game
 import com.kgd.game.domain.catalog.model.GameCollection
+import com.kgd.game.domain.catalog.model.GamePopularity
 import com.kgd.game.domain.catalog.model.GameStats
 import com.kgd.game.domain.catalog.model.GameStatus
 import com.kgd.game.domain.catalog.model.Genre
@@ -31,6 +34,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import java.time.Duration
 import java.time.Instant
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -65,7 +70,7 @@ class GameQueryServiceTest : BehaviorSpec({
             then("통계와 함께 반환되어야 한다") {
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { gameRepository.findBySlug("alpha") } returns gameWith(1L, "alpha", GameStatus.PUBLISHED)
                 every { statsRepository.findByGameId(1L) } returns
@@ -84,7 +89,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val exposed = ShortLinks(ShortLinkProperties(expose = true))
-                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), exposed, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), exposed, mockk(relaxed = true), mockk(relaxed = true))
                 every { gameRepository.findBySlug("alpha") } returns gameWith(4242L, "alpha", GameStatus.BETA)
                 every { statsRepository.findByGameId(4242L) } returns null
 
@@ -99,7 +104,7 @@ class GameQueryServiceTest : BehaviorSpec({
             then("shortUrl 을 싣지 않는다 — 해석 경로를 배포·실측하기 전에 주소가 퍼지지 않게") {
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
                 every { gameRepository.findBySlug("alpha") } returns gameWith(1L, "alpha", GameStatus.PUBLISHED)
                 every { statsRepository.findByGameId(1L) } returns null
 
@@ -110,7 +115,7 @@ class GameQueryServiceTest : BehaviorSpec({
         `when`("DRAFT 게임이면") {
             then("존재를 숨기고 GameNotFoundException 이어야 한다") {
                 val gameRepository = mockk<GameRepositoryPort>()
-                val service = GameQueryService(gameRepository, mockk(), mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, mockk(), mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
                 every { gameRepository.findBySlug("hidden") } returns gameWith(2L, "hidden", GameStatus.DRAFT)
 
                 shouldThrow<GameNotFoundException> { service.execute(GetGameDetailUseCase.Query("hidden")) }
@@ -120,7 +125,7 @@ class GameQueryServiceTest : BehaviorSpec({
         `when`("SUSPENDED 게임이면") {
             then("마찬가지로 GameNotFoundException 이어야 한다") {
                 val gameRepository = mockk<GameRepositoryPort>()
-                val service = GameQueryService(gameRepository, mockk(), mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, mockk(), mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
                 every { gameRepository.findBySlug("stopped") } returns gameWith(3L, "stopped", GameStatus.SUSPENDED)
 
                 shouldThrow<GameNotFoundException> { service.execute(GetGameDetailUseCase.Query("stopped")) }
@@ -134,7 +139,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     GameCollection.restore(
@@ -167,7 +172,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     GameCollection.restore(
@@ -191,7 +196,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     GameCollection.restore(
@@ -235,7 +240,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     collectionOf(1L, "trending", CollectionType.TRENDING, displayOrder = 1),
@@ -261,7 +266,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 val alpha = gameWith(1L, "alpha", GameStatus.PUBLISHED)
                 every { collectionRepository.findActive() } returns listOf(
@@ -291,7 +296,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     collectionOf(1L, "trending", CollectionType.TRENDING, displayOrder = 1),
@@ -310,7 +315,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 val gameRepository = mockk<GameRepositoryPort>()
                 val statsRepository = mockk<GameStatsRepositoryPort>()
                 val collectionRepository = mockk<GameCollectionRepositoryPort>()
-                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true))
+                val service = GameQueryService(gameRepository, statsRepository, collectionRepository, mockk(relaxed = true), shortLinks, mockk(relaxed = true), mockk(relaxed = true))
 
                 every { collectionRepository.findActive() } returns listOf(
                     collectionOf(1L, "retro", CollectionType.TAG_BASED, displayOrder = 1, tagSlug = "retro"),
@@ -340,7 +345,7 @@ class GameQueryServiceTest : BehaviorSpec({
                 GamePlatformRelease(2, GamePlatform.ROBLOX, "456",
                     PlatformReleaseStatus.RELEASED, PlatformAudience.INVITE_ONLY),
             )
-            val service = GameQueryService(games, stats, mockk(), mockk(relaxed = true), shortLinks, releases)
+            val service = GameQueryService(games, stats, mockk(), mockk(relaxed = true), shortLinks, releases, mockk(relaxed = true))
             val result = service.execute(ListGamesUseCase.Query(null, null, GameSort.TRENDING, 0, 24))
             result.content[0].availablePlatforms shouldBe listOf(GamePlatform.ROBLOX)
             result.content[1].availablePlatforms shouldBe emptyList()
@@ -353,10 +358,59 @@ class GameQueryServiceTest : BehaviorSpec({
             every { releases.findByGameIds(listOf(1)) } returns listOf(
                 GamePlatformRelease(1, GamePlatform.ROBLOX, "123",
                     PlatformReleaseStatus.RELEASED, PlatformAudience.PUBLIC))
-            val service = GameQueryService(games, mockk(relaxed = true), mockk(), mockk(relaxed = true), shortLinks, releases)
+            val service = GameQueryService(games, mockk(relaxed = true), mockk(), mockk(relaxed = true), shortLinks, releases, mockk(relaxed = true))
             val detail = service.execute(GetGameDetailUseCase.Query("alpha"))
             detail.platformLinks.single().url shouldBe "https://www.roblox.com/games/123"
             detail.entryUrl shouldBe "/game-assets/alpha/"
+        }
+    }
+
+    given("인기순 목록을 조회할 때") {
+        `when`("최근 세 달의 플레이와 평점이 주어지면") {
+            then("점수 순으로 줄 세우고, 점수가 같으면 새로 나온 순으로 두며, 쪽을 잘라 준다") {
+                val gameRepository = mockk<GameRepositoryPort>()
+                val statsRepository = mockk<GameStatsRepositoryPort>()
+                val recentPlays = mockk<RecentPlayPort>()
+                val service = GameQueryService(gameRepository, statsRepository, mockk(), mockk(relaxed = true), shortLinks, mockk(relaxed = true), recentPlays)
+
+                // 저장소는 새로 나온 순으로 준다
+                val newestFirst = listOf(
+                    gameWith(1L, "quiet", GameStatus.PUBLISHED),
+                    gameWith(2L, "busy", GameStatus.PUBLISHED),
+                    gameWith(3L, "loved", GameStatus.PUBLISHED),
+                    gameWith(4L, "older", GameStatus.PUBLISHED),
+                )
+                every { gameRepository.search(null, Genre.CASUAL, GameSort.NEW, any()) } returns PageImpl(newestFirst)
+                every { statsRepository.findByGameIds(any()) } returns listOf(
+                    GameStats.restore(gameId = 3L, playCount = 0, ratingSum = 100, ratingCount = 10, weeklyPlayCount = 0),
+                )
+                val since = slot<Instant>()
+                every { recentPlays.countSince(capture(since)) } returns mapOf(
+                    2L to RecentPlayCount(plays = 30, engaged = 10), // (30 + 2×10) × 1.7 = 85
+                    3L to RecentPlayCount(plays = 30, engaged = 5),  // (30 + 2×5) × 1.9 = 76
+                )
+
+                val before = Instant.now()
+                val first = service.execute(ListGamesUseCase.Query(null, Genre.CASUAL, GameSort.POPULAR, 0, 2))
+                val second = service.execute(ListGamesUseCase.Query(null, Genre.CASUAL, GameSort.POPULAR, 1, 2))
+
+                first.content.map { it.slug } shouldBe listOf("busy", "loved")
+                second.content.map { it.slug } shouldBe listOf("quiet", "older")
+                first.totalElements shouldBe 4
+                first.totalPages shouldBe 2
+                // 세는 기간은 부른 시점에서 90일 전부터다
+                val window = Duration.ofDays(GamePopularity.WINDOW_DAYS)
+                val after = Instant.now()
+                (since.captured >= before.minus(window) && since.captured <= after.minus(window)) shouldBe true
+            }
+        }
+
+        `when`("정렬 값이 popular 이면") {
+            then("인기순으로 읽는다 — 모르는 값은 이번 주 인기다") {
+                GameSort.parse("popular") shouldBe GameSort.POPULAR
+                GameSort.parse("POPULAR") shouldBe GameSort.POPULAR
+                GameSort.parse("unknown") shouldBe GameSort.TRENDING
+            }
         }
     }
 
@@ -371,7 +425,7 @@ class GameQueryServiceTest : BehaviorSpec({
             )
             every { games.findByIds(listOf(1)) } returns listOf(gameWith(1, "alpha", GameStatus.PUBLISHED))
             every { games.findByIds(listOf(2)) } returns listOf(gameWith(2, "beta", GameStatus.PUBLISHED))
-            val service = GameQueryService(games, mockk(relaxed = true), collections, mockk(relaxed = true), shortLinks, releases)
+            val service = GameQueryService(games, mockk(relaxed = true), collections, mockk(relaxed = true), shortLinks, releases, mockk(relaxed = true))
             service.execute().size shouldBe 2
             io.mockk.verify(exactly = 1) { releases.findByGameIds(listOf(1, 2)) }
             io.mockk.verify(exactly = 1) { releases.findByGameIds(any()) }
@@ -381,7 +435,7 @@ class GameQueryServiceTest : BehaviorSpec({
             val releases = mockk<GamePlatformReleasePort>(relaxed = true)
             every { games.findBySlug("alpha") } returns gameWith(1, "alpha", GameStatus.PUBLISHED)
             every { games.findSimilar(1, any()) } returns listOf(gameWith(2, "beta", GameStatus.PUBLISHED), gameWith(3, "gamma", GameStatus.BETA))
-            val service = GameQueryService(games, mockk(relaxed = true), mockk(), mockk(relaxed = true), shortLinks, releases)
+            val service = GameQueryService(games, mockk(relaxed = true), mockk(), mockk(relaxed = true), shortLinks, releases, mockk(relaxed = true))
             val similar = service.execute(com.kgd.game.application.catalog.usecase.GetSimilarGamesUseCase.Query("alpha"))
             similar.all { it.availablePlatforms.isEmpty() } shouldBe true
             io.mockk.verify(exactly = 1) { releases.findByGameIds(listOf(2, 3)) }

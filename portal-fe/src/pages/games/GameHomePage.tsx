@@ -28,6 +28,7 @@ import { gameCard } from '../../components/draw/drawCards';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
 import Footer from '../../components/Footer';
 import AdSlot from '../../components/ads/AdSlot';
+import GameFeed from './GameFeed';
 import GameGNB from './GameGNB';
 import GameHubGuide from './GameHubGuide';
 import GameTile, { TileRating } from './GameTile';
@@ -51,8 +52,8 @@ import './GameHome.css';
 
 /**
  * 게임 홈 — 들어오자마자 고르거나 뽑을 수 있게 짧게 짠 첫 화면.
- * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 장르, 신작, 이 기기에서 최근에 한 게임 순이다.
- * 정렬 · 태그로 전체를 훑는 일은 목록 화면(/games)이 맡는다.
+ * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 장르, 신작, 이 기기에서 최근에 한 게임, 그리고
+ * 내려갈수록 이어지는 전체 목록(GameFeed) 순이다. 주소에 남는 정렬 · 태그 필터는 목록 화면(/games)이 맡는다.
  */
 
 const TEXT = {
@@ -368,6 +369,8 @@ export default function GameHomePage() {
             <ChevronRight size={20} />
           </span>
         </Link>
+
+        <GameFeed lang={lang} />
 
         <GameHubGuide lang={lang} />
 
