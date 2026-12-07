@@ -971,6 +971,14 @@ describe('PlacePage 사진 주소 https', () => {
     renderPage();
     await screen.findByText('관광지 h1');
 
+    // 보드는 접혀 있다 — 한 줄만 서고 판은 아직 없다
+    const fold = await screen.findByRole('button', { name: /주사위로 여행지 뽑기/ });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    expect(document.querySelector('.draw-board')).toBeNull();
+    expect(screen.queryByRole('button', { name: '주사위 굴리기' })).toBeNull();
+    fireEvent.click(fold);
+    expect(fold).toHaveAttribute('aria-expanded', 'true');
+
     // 첫 판 — 지역
     fireEvent.click(await screen.findByRole('button', { name: '주사위 굴리기' }));
     fireEvent.click(await screen.findByRole('button', { name: /이 지역에서 뽑기/ }, { timeout: 6000 }));

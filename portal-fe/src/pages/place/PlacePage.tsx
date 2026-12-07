@@ -35,7 +35,7 @@ import {
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
-import PlaceDrawBoard from './PlaceDrawBoard';
+import PlaceDrawFold from './PlaceDrawFold';
 import Footer from '../../components/Footer';
 import ThemeToggle from '../../components/ThemeToggle';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
@@ -1829,9 +1829,9 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               ))}
             </section>
           )}
-          {/* 주사위 보드 — 목록 맨 위. 지도 상태의 좁은 결과 패널에서는 그리지 않는다 */}
+          {/* 주사위 보드 — 목록 맨 위에 접어 둔 한 줄. 누르면 그 자리에 펼쳐진다. 지도 상태의 좁은 결과 패널에서는 그리지 않는다 */}
           {(isMobile || listOpen) && !pickingRegion && !(listFirst && mobileView === 'map') && hasRegionAxis && (
-            <PlaceDrawBoard
+            <PlaceDrawFold
               regions={sidoRegions ?? []}
               lang={lang}
               categoryLabel={(category) => L.categories[category] ?? category}

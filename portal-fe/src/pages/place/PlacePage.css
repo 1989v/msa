@@ -3260,7 +3260,79 @@ html:has(.place-action-bar) .favorite-resume-notice {
   scroll-margin-top: calc(var(--place-header-h, 0px) + 44px);
 }
 
-/* 주사위 보드 — 목록 맨 위에 펼친 뽑기 */
-.place-draw {
+/* 주사위 보드 — 목록 맨 위에 접어 둔 한 줄. 누르면 아래에 보드가 펼쳐진다 */
+.place-draw-fold {
   margin: 0 0 var(--ko-space-4);
+}
+
+.place-draw-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ko-space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--ko-space-2) var(--ko-space-3) var(--ko-space-2) var(--ko-space-2);
+  border: 1px solid var(--kh-card-border);
+  border-radius: 16px;
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-draw-toggle:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.place-draw-toggle img {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.place-draw-toggle-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.place-draw-toggle-text strong {
+  font-size: var(--ko-text-base);
+  font-weight: 800;
+}
+
+.place-draw-toggle-text span {
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  word-break: keep-all;
+}
+
+.place-draw-toggle-icon {
+  flex: 0 0 auto;
+  color: var(--ko-text-secondary);
+  transition: rotate var(--kh-dur-state, 160ms) var(--kh-ease-enter, ease-out);
+}
+
+.place-draw-fold[data-open='true'] .place-draw-toggle-icon {
+  rotate: 180deg;
+}
+
+.place-draw-fold #place-draw-panel:not([hidden]) {
+  margin-top: var(--ko-space-3);
+}
+
+.place-draw {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-draw-toggle-icon {
+    transition: none;
+  }
 }
