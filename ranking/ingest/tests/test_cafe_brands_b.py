@@ -45,6 +45,15 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertEqual((row['temperature'], row['sizeLabel'], row['volumeMl']), ('ICE', '톨', 360))
         self.assertIsNone(row['caffeineMg'])
 
+    def test_banhada_scope_uses_detail_description_not_icecream_word(self):
+        def root(name, english, description):
+            return b.Tree('<p class="menu_title">' + name + '<span>' + english + '</span></p><p class="menu_sub">' + description + '</p>').root
+        dessert = b._banhada_scope_review(root('망고젤리 바닐라 아이스크림', 'Mango Jelly Vanilla Ice Cream', '소프트에 망고 젤리가 어우러진 디저트'))
+        self.assertEqual(dessert['kind'], 'non-beverage-excluded')
+        conflict = b._banhada_scope_review(root('커피젤리 바닐라 아이스크림', 'Coffee Jelly Vanilla Ice Cream', '밀크쉐이크에 커피 젤리가 올라간 쉐이크'))
+        self.assertEqual(conflict['kind'], 'beverage-scope-review')
+        self.assertIsNone(b._banhada_scope_review(root('바닐라 아이스크림라떼', 'Vanilla Ice Cream Latte', '아이스크림을 올린 커피 음료')))
+
     def test_bean_missing_caffeine_is_not_zero(self):
         html = '<ul class="menu_list"><li><span class="kor">티</span><div class="info"><dl><dt>10</dt><dd>열량 Kcal</dd></dl></div></li></ul>'
         row = self.parse('coffeebean', html)[0]
@@ -126,7 +135,7 @@ class BrandCollectorTest(unittest.TestCase):
         variant = dict(menuName='라떼', temperature='HOT', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
         records = b._milk_evidence(b._first(b.Tree('<div><p>오트 우유 변경 불가</p></div>').root, 'div'), 'url', [variant], [variant])
         self.assertEqual(records, [])
-        block = b._first(b.Tree('<div><p>우유 변경 불가</p></div>').root, 'div')
+        block = b._first(b.Tree('<div><p>우유 선택 변경 불가</p></div>').root, 'div')
         unavailable = b._milk_evidence(block, 'url', [variant], [variant])
         self.assertEqual(unavailable[0]['status'], 'unavailable')
         self.assertEqual(unavailable[0]['options'], [])

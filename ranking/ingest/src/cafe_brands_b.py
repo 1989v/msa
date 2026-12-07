@@ -272,6 +272,26 @@ def _parse_columns(brand, root, url):
     return rows, _first(root, cls='menu_info_right') if banhada else _first(root, cls='info_wrap')
 
 
+def _banhada_scope_review(root):
+    """Ice-cream names inside the milk-base category need product evidence."""
+    title = _first(root, cls='menu_title')
+    name = title.own()
+    english = _first(title, 'span').text()
+    description = _first(root, cls='menu_sub').text()
+    if not (name.endswith('아이스크림') and re.search(r'\bIce Cream$', english, re.I)):
+        return None
+    # The broad milk-base category also contains standalone soft-serve. Only
+    # explicit dessert wording proves exclusion; shake wording is a conflict
+    # with the title and is retained for human review, not called a dessert.
+    if '디저트' in description and not re.search(r'쉐이크|라떼|음료', description):
+        return dict(kind='non-beverage-excluded', quote=description,
+                    details='Official milk-base listing includes an explicitly described soft-serve dessert.')
+    if re.search(r'쉐이크|라떼|음료', description):
+        return dict(kind='beverage-scope-review', quote=description,
+                    details='Official Ice Cream title conflicts with beverage description; withheld pending classification review.')
+    return None
+
+
 def _parse_bean(brand, root, url):
     rows = []
     for card in _first(root, 'ul', 'menu_list').find('li'):
@@ -432,7 +452,7 @@ def _milk_evidence(block, url, variants, previous):
         if n.tag not in ('p', 'li', 'dd', 'div', 'span'):
             continue
         quote = n.text()
-        unavailable = bool(re.fullmatch(r'(?:우유|밀크)\s*(?:변경|대체)\s*(?:불가|불가능)(?:합니다|입니다)?[.!]?', quote))
+        unavailable = bool(re.fullmatch(r'(?:우유|밀크)\s*(?:선택\s*)?(?:변경|대체)\s*(?:불가|불가능)(?:합니다|입니다)?[.!]?', quote))
         if not quote or len(quote) > 300 or not (unavailable or any(k in quote for k, _ in MILKS)):
             continue
         # Any mixed/conditional restriction needs human interpretation. An oat
@@ -524,6 +544,11 @@ def collect(brand, fetch, previous):
             elif brand == 'coffeebay' and '/homepage-menus?' in url:
                 parsed, block = _parse_bay(brand, html, config['seeds'][0])
             digest = sha256(body if isinstance(body, bytes) else body.encode()).hexdigest()
+            if brand == 'coffeebanhada' and parsed:
+                scope_review = _banhada_scope_review(root)
+                if scope_review:
+                    observations.append(dict(scope_review, sourceUrl=url, sourceListingUrl=purpose, checkedAt=date.today().isoformat(), sha256=digest))
+                    parsed = []
             for row in parsed:
                 old = prior.get(_identity(row))
                 if old and old.get('drinkKey'):
@@ -550,7 +575,7 @@ def collect(brand, fetch, previous):
             discovered = _links(brand, root, html, url)
             if hasattr(fetch, 'order_urls'):
                 discovered = fetch.order_urls(discovered)
-            pending.extend((u, None, None) for u in discovered if (u, None) not in seen and urlsplit(u).hostname in config['hosts'])
+            pending.extend((u, None, url if brand == 'coffeebanhada' else None) for u in discovered if (u, None) not in seen and urlsplit(u).hostname in config['hosts'])
             if brand == 'pascucci' and not post_data:
                 detail_requests = []
                 for product in root.find('a'):
@@ -597,7 +622,7 @@ def collect(brand, fetch, previous):
                 unique[key] = None
         else:
             unique.setdefault(key, row)
-    review_count = sum(o['kind'] in ('identity-conflict', 'duplicate-conflict', 'layout-review-required') for o in observations)
+    review_count = sum(o['kind'] in ('identity-conflict', 'duplicate-conflict', 'layout-review-required', 'beverage-scope-review') for o in observations)
     status = 'partial' if (failed or review_count or pending) and rows else 'failed' if failed and not rows else 'ok' if rows else 'review'
     return dict(rows=[r for r in unique.values() if r is not None], milk=milk, observations=observations, status=status,
                 details=dict(menuStatus=status, milkStatus='ok' if any(m.get('scope') == 'recipe' for m in milk) else 'unknown',
