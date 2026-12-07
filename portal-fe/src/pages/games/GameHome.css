@@ -256,6 +256,12 @@
   outline-offset: 2px;
 }
 
+/* 하우스 배너 — 위의 랜덤 게임 줄에 붙지 않게 띄운다 */
+.game-home .house-banner {
+  margin-top: var(--ko-space-4);
+  margin-bottom: 0;
+}
+
 /* ─── 섹션 머리 ───────────────────────────────────────────────────────────── */
 
 .gh-section {
