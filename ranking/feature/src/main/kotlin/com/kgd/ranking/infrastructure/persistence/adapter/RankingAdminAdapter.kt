@@ -98,6 +98,7 @@ class RankingAdminAdapter(
         existing?.let { effectiveDrinks.delete(it); effectiveDrinks.flush() }
         value?.let { effectiveDrinks.save(com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity.fromDomain(it)) }
     }
+    override fun sourceBrand(brandSlug: String) = drinks.findByBrandSlug(brandSlug).map { it.toDomain() }
     override fun sourceDrinks() = sourceCache.get() ?: drinks.findAll().map { it.toDomain() }.also { if (cache.get() != null) sourceCache.set(it) }
     override fun corrections() = all("CORRECTION", DrinkCorrections::class.java)
     override fun save(value: DrinkCorrections) = put("CORRECTION", value.drinkKey, value)
@@ -111,6 +112,31 @@ class RankingAdminAdapter(
     override fun save(value: GroupPreview) = put("PREVIEW", value.previewToken, value)
     override fun runs() = all("INGEST", IngestRun::class.java)
     override fun save(value: IngestRun) = put("INGEST", value.runId, value)
+    override fun refresh(runKey: String) = one("CAFE_REFRESH", runKey, com.kgd.ranking.application.cafe.dto.CafeRefreshObservation::class.java)
+    override fun refreshBrands() = all("CAFE_REFRESH_LATEST", com.kgd.ranking.application.cafe.dto.CafeRefreshObservation::class.java)
+    override fun saveRefresh(value: com.kgd.ranking.application.cafe.dto.CafeRefreshObservation) {
+        put("CAFE_REFRESH", value.result.runId + ":" + value.result.brandSlug, value)
+        put("CAFE_REFRESH_LATEST", value.result.brandSlug, value)
+        // Weekly evidence is bounded; current per-recipe milk records are retained separately.
+        val expired = records.findByKind("CAFE_REFRESH").map { it to mapper.readValue(it.payload, com.kgd.ranking.application.cafe.dto.CafeRefreshObservation::class.java) }
+            .filter { it.second.result.brandSlug == value.result.brandSlug }.sortedByDescending { it.second.result.finishedAt }.drop(8).map { it.first }
+        records.deleteAll(expired)
+        val view = milkRecords().map { it.copy(evidence = it.evidence.copy(quote = "")) }.sortedBy { it.evidence.drinkKey }
+        val payload = mapper.writeValueAsString(view)
+        val public = records.findById("cafe-milk-view").orElse(null)
+        if (public == null) records.save(RankingAdminRecord("cafe-milk-view", "CAFE_MILK_VIEW", payload))
+        else if (public.payload != payload) public.replace(payload)
+    }
+    override fun milkKeys() = (milkRecords().mapNotNull { it.evidence.drinkKey } + CafeMilkEvidence.products.flatMap { it.recipes.map { recipe -> recipe.drinkKey } }).toSet()
+    override fun milkReferences(row: com.kgd.ranking.domain.cafe.model.CafeDrink): Pair<String?, String?> {
+        val key = com.kgd.ranking.domain.cafe.model.CafeDrinkKey.of(row)
+        val prior = one("CAFE_MILK", key, com.kgd.ranking.application.cafe.dto.CafeRefreshMilkRecord::class.java)?.evidence
+        if (prior != null) return prior.lactoseFreeRecipeKey to prior.oatRecipeKey
+        val original = CafeMilkEvidence.annotate(com.kgd.ranking.application.cafe.dto.CafeDrinkResponse.of(row)).milkOptions
+        return original?.lactoseFreeRecipeKey to original?.oatRecipeKey
+    }
+    override fun milkRecords() = all("CAFE_MILK", com.kgd.ranking.application.cafe.dto.CafeRefreshMilkRecord::class.java)
+    override fun saveMilk(value: com.kgd.ranking.application.cafe.dto.CafeRefreshMilkRecord) = put("CAFE_MILK", requireNotNull(value.evidence.drinkKey), value)
     override fun purgeAudits(before: Instant): Int {
         val expired = records.findByKind("AUDIT").filter { it.updatedAt < before }
         records.deleteAll(expired)

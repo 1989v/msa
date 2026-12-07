@@ -414,4 +414,83 @@ class RankingAdminAcceptanceTest : BehaviorSpec({
             } finally { pool.shutdownNow() }
         }
     }
+    Given("incremental official refresh with durable bounded exact evidence") {
+        val refresh = com.kgd.ranking.application.cafe.service.CafeRefreshService(store, service)
+        fun update(id: String, row: CafeDrinkUpsertItem, fields: Map<String, String?>) = CafeRefreshRequest(id, row.brandSlug, "ok", rows = listOf(CafeRefreshRow(drinkKey = key(row), fields = fields, sourceUrl = row.sourceUrl, checkedAt = today)))
+        Then("upserts only observed source keys, retains unobserved IDs and corrections, and is idempotent across runs") {
+            val a = cafeItem("a", "관찰 메뉴"); val b = cafeItem("a", "미관찰 메뉴"); load(a, b)
+            service.correct(key(b), patch(key(b), mapOf("sugarG" to FieldChange("SET", "0"))), 27)
+            val ids = sourceRepo.findAll().associate { it.menuName to it.id }
+            val request = update("refresh-one", a, mapOf("kcal" to "99"))
+            refresh.refresh(request).changedRows shouldBe 1
+            sourceRepo.findAll().associate { it.menuName to it.id } shouldBe ids
+            query.find(key(b))!!.sugarG!!.signum() shouldBe 0
+            store.corrections().single().fields.getValue("sugarG").state shouldBe "ACTIVE"
+            refresh.refresh(request).changedRows shouldBe 1
+            refresh.refresh(request.copy(runId = "refresh-two")).changedRows shouldBe 0
+            shouldThrow<IllegalArgumentException> { refresh.refresh(request.copy(rows = request.rows.map { it.copy(fields = mapOf("kcal" to "100")) })) }
+            sourceRepo.count() shouldBe 2
+        }
+        Then("holds conflicting source proposals for review without replacing effective administrator facts") {
+            val a = cafeItem("a", "교정 메뉴"); load(a)
+            service.correct(key(a), patch(key(a), mapOf("sugarG" to FieldChange("SET", "0"))), 27)
+            val result = refresh.refresh(update("held", a, mapOf("sugarG" to "12")))
+            result.status shouldBe "review"; result.changedRows shouldBe 0; result.reviewRows shouldBe 1
+            sourceRepo.findAll().single().sugarG!!.compareTo(a.sugarG) shouldBe 0
+            query.find(key(a))!!.sugarG!!.signum() shouldBe 0
+            store.refresh("held:a")!!.details.containsKey("reviewProposals") shouldBe true
+        }
+        Then("catalog-only and normalized identity drift are review-only, but a genuine category-page product can be new") {
+            val a = cafeItem("a", "블랙아리아아메리카노").copy(sourceUrl = "https://example.com/menu/list"); load(a)
+            val discoveries = listOf(a.copy(menuName = "블랙아리아 아메리카노"), a.copy(menuName = "새 이름만", kcal = null, sugarG = null, caffeineMg = null, caffeineStatus = CaffeineStatus.UNDISCLOSED), a.copy(menuName = "진짜 새 메뉴"))
+            val result = refresh.refresh(CafeRefreshRequest("discover", "a", "partial", rows = discoveries.map { CafeRefreshRow(newRow = it) }))
+            result.changedRows shouldBe 1; result.reviewRows shouldBe 2
+            sourceRepo.count() shouldBe 2
+            store.refresh("discover:a")!!.details.containsKey("reviewProposals") shouldBe true
+        }
+        Then("exact refreshed milk is shared by SQL and detail; failed lookups preserve it, revocation and expiry do not inherit positives") {
+            val a = cafeItem("a", "우유 옵션").copy(checkedAt = today); load(a)
+            val provider = CafeRefreshEvidenceProvider(records, JsonMapper.builder().findAndAddModules().build())
+            val public = CafeDrinkQueryRepository(JPAQueryFactory(em), milk = provider)
+            val milk = CafeRefreshMilk(key(a), a.sourceUrl, today, "verified", listOf("oat"), "오트 선택 가능", temperature = a.temperature, sizeLabel = a.sizeLabel, volumeMl = a.volumeMl, kcal = a.kcal, sugarG = a.sugarG, caffeineMg = a.caffeineMg, caffeineStatus = a.caffeineStatus.name, lactoseFreeRecipeKey = "linked-lactose", oatRecipeKey = "linked-oat")
+            refresh.refresh(CafeRefreshRequest("milk-one", "a", "ok", milk = listOf(milk)))
+            public.search(CafeDrinkQuery(milkOption = "oat"), org.springframework.data.domain.PageRequest.of(0, 20)).totalElements shouldBe 1
+            public.find(key(a))!!.milkOptions!!.oatRecipeKey shouldBe "linked-oat"
+            refresh.refresh(CafeRefreshRequest("milk-renew", "a", "ok", milk = listOf(milk.copy(lactoseFreeRecipeKey = null, oatRecipeKey = null))))
+            public.find(key(a))!!.milkOptions!!.lactoseFreeRecipeKey shouldBe "linked-lactose"
+            refresh.refresh(CafeRefreshRequest("failed-lookup", "a", "failed", milkStatus = "failed"))
+            public.find(key(a))!!.milkOptions!!.status shouldBe "verified"
+            refresh.refresh(CafeRefreshRequest("wrong-serving", "a", "ok", milk = listOf(milk.copy(volumeMl = BigDecimal("999")))))
+            public.find(key(a))!!.milkOptions!!.status shouldBe "verified"
+            refresh.refresh(CafeRefreshRequest("withdraw", "a", "ok", milk = listOf(milk.copy(status = "unavailable", options = emptyList()))))
+            public.search(CafeDrinkQuery(milkOption = "oat"), org.springframework.data.domain.PageRequest.of(0, 20)).totalElements shouldBe 0
+            public.find(key(a))!!.milkOptions!!.status shouldBe "unavailable"
+            refresh.refresh(CafeRefreshRequest("expired", "a", "ok", milk = listOf(milk.copy(checkedAt = today.minusDays(22)))))
+            public.find(key(a))!!.milkOptions shouldBe null
+            val updatedKcal = requireNotNull(a.kcal).add(BigDecimal.ONE)
+            refresh.refresh(CafeRefreshRequest("source-shift", "a", "ok", rows = listOf(CafeRefreshRow(drinkKey = key(a), fields = mapOf("kcal" to updatedKcal.toPlainString()), sourceUrl = a.sourceUrl, checkedAt = today))))
+            store.milkReferences(sourceRepo.findAll().single().toDomain()) shouldBe ("linked-lactose" to "linked-oat")
+            refresh.refresh(CafeRefreshRequest("milk-after-shift", "a", "ok", milk = listOf(milk.copy(kcal = updatedKcal, lactoseFreeRecipeKey = null, oatRecipeKey = null))))
+            public.find(key(a))!!.milkOptions!!.oatRecipeKey shouldBe "linked-oat"
+        }
+        Then("manifest-only references survive a source URL and volume change before exact renewal") {
+            val product = com.kgd.ranking.infrastructure.persistence.repository.CafeMilkEvidence.products.first { p -> p.recipes.any { it.oatRecipeKey != null } }
+            val recipe = product.recipes.first { it.oatRecipeKey != null }
+            val fields = CafeDrinkKey.fields(recipe.drinkKey)!!
+            val a = cafeItem(product.brandSlug, fields[1]).copy(temperature = recipe.temperature, sizeLabel = recipe.sizeLabel, volumeMl = recipe.volumeMl, sourceUrl = product.sourceUrl, caffeineStatus = CaffeineStatus.valueOf(fields[4]), checkedAt = today)
+            load(a)
+            val updated = a.copy(volumeMl = BigDecimal("999"), sourceUrl = "https://example.com/new-product")
+            refresh.refresh(CafeRefreshRequest("manifest-shift", a.brandSlug, "ok", rows = listOf(CafeRefreshRow(newRow = updated))))
+            store.milkReferences(updated.toDomain()) shouldBe (recipe.lactoseFreeRecipeKey to recipe.oatRecipeKey)
+            val evidence = CafeRefreshMilk(key(a), updated.sourceUrl, today, "verified", listOf("oat"), "Observed exact recipe option", temperature = a.temperature, sizeLabel = a.sizeLabel, volumeMl = updated.volumeMl, kcal = a.kcal, sugarG = a.sugarG, caffeineMg = a.caffeineMg, caffeineStatus = a.caffeineStatus.name)
+            refresh.refresh(CafeRefreshRequest("manifest-renew", a.brandSlug, "ok", milk = listOf(evidence)))
+            store.milkReferences(updated.toDomain()) shouldBe (recipe.lactoseFreeRecipeKey to recipe.oatRecipeKey)
+        }
+        Then("history keeps at most eight per brand and unknown new menus do not create public-evidence tombstones") {
+            repeat(10) { refresh.refresh(CafeRefreshRequest("history-$it", "a", "review", observations = listOf(mapOf("sourceUrl" to "https://example.com/menu", "quote" to "검토할 공식 페이지")))) }
+            records.findByKind("CAFE_REFRESH").size shouldBe 8
+            store.refreshBrands().size shouldBe 1
+            records.findByKind("CAFE_MILK").size shouldBe 0
+        }
+    }
 })

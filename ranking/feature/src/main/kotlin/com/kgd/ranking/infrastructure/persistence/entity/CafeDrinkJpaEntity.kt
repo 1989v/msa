@@ -108,7 +108,8 @@ class CafeDrinkJpaEntity(
     )
     companion object {
         private val mapper = JsonMapper.builder().build()
-        fun fromDomain(drink: CafeDrink) = CafeDrinkJpaEntity(
+        fun fromDomain(drink: CafeDrink, id: Long? = null) = CafeDrinkJpaEntity(
+            id = id,
             drinkName = drink.drinkName,
             brandSlug = drink.brandSlug,
             brandName = drink.brandName,

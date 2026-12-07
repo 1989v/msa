@@ -60,6 +60,16 @@ class CafeMilkEvidenceTest : BehaviorSpec({
             CafeAlternativeMilk.qualifies("verified", listOf("soy"), "soy") shouldBe true
             CafeAlternativeMilk.qualifies("verified", listOf("almond"), "almond") shouldBe true
         }
+        Then("same product URL sibling sizes cannot mask a renewed exact tuple or its linked reference recipes") {
+            val row = CafeDrinkResponse.of(source.toDomain())
+            val sibling = product.copy(recipes = listOf(recipe.copy(drinkKey = "other-size", sizeLabel = "other")))
+            val renewed = product.copy(recipes = listOf(recipe.copy(strict = true, kcal = row.kcal, sugarG = row.sugarG, caffeineMg = row.caffeineMg, caffeineStatus = row.caffeineStatus.name, lactoseFreeRecipeKey = "linked-lactose", oatRecipeKey = "linked-oat")))
+            CafeMilkEvidence.annotate(row, listOf(sibling, renewed)).milkOptions?.lactoseFreeRecipeKey shouldBe "linked-lactose"
+            CafeMilkEvidence.annotate(row, listOf(sibling, renewed)).milkOptions?.oatRecipeKey shouldBe "linked-oat"
+            CafeMilkEvidence.annotate(row.copy(kcal = BigDecimal("999")), listOf(sibling, renewed)).milkOptions shouldBe null
+            val unknownVolume = renewed.copy(recipes = listOf(renewed.recipes.single().copy(volumeMl = null)))
+            CafeMilkEvidence.annotate(row.copy(volumeMl = null), listOf(unknownVolume)).milkOptions?.status shouldBe "verified"
+        }
         Then("same name without source and serving tuple cannot inherit evidence") {
             val row = CafeDrinkResponse.of(source.toDomain())
             CafeMilkEvidence.annotate(row.copy(sourceUrl = "https://example.org/unknown")).milkOptions shouldBe null

@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ranking-cafe-drinks-refresh
+  labels:
+    app.kubernetes.io/name: ranking-ingest
+    app.kubernetes.io/part-of: commerce-platform
+spec:
+  schedule: "15 3 * * 0"
+  timeZone: Asia/Seoul
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 6600
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: ranking-ingest
+            app.kubernetes.io/part-of: commerce-platform
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          containers:
+            - name: refresh
+              image: commerce/ranking-ingest:latest
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "src.cafe_refresh"]
+              args: ["--report", "/tmp/cafe-refresh-report.json", "--brand-timeout", "900", "--run-timeout", "6000", "--request-timeout", "10", "--api-timeout", "120", "--workers", "4", "--min-interval", "1.3", "--max-requests", "1500"]
+              env:
+                - name: RANKING_API
+                  value: http://content:8097
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { memory: 512Mi }

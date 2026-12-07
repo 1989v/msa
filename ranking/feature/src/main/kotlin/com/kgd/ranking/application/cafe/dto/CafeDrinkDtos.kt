@@ -147,7 +147,7 @@ data class CafeDrinkResponse(
     }
 }
 
-data class CafeDrinkBulkRequest(val drinks: List<CafeDrinkUpsertItem>, val parentRunId: String? = null)
+data class CafeDrinkBulkRequest(val drinks: List<CafeDrinkUpsertItem>, val parentRunId: String? = null, val incremental: Boolean = false)
 data class CafeDrinkBulkResult(val received: Int, val replacedBrands: Set<String>)
 data class CafeDrinkPage(val content: List<CafeDrinkResponse>, val totalElements: Long, val page: Int, val size: Int, val sizeLabels: List<String> = emptyList(), val brandGroups: List<CafeSearchBrand>? = null, val menuCount: Int? = null, val brandCounts: List<CafeSearchBrandCount> = emptyList(), val excludedDecafBrandCount: Int = 0)
 data class CafeGroupCount(val group: String, val count: Long)

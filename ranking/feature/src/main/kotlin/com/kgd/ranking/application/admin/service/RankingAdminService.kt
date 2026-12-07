@@ -285,11 +285,11 @@ class RankingAdminService(private val store: RankingAdminPort, private val sourc
                 val rows = request.drinks.map { it.toDomain() }; rows.forEach(CafeCorrectionProjection::validateSource); val keys = rows.map(CafeDrinkKey::of)
                 require(rows.all { it.brandSlug.isNotBlank() && it.menuName.isNotBlank() } && keys.distinct().size == keys.size) { "Invalid/duplicate natural key" }
                 store.validateSourceKeys(rows)
-                val old = store.sourceDrinks().filter { it.brandSlug in run.brands }
-                val incoming = rows.associateBy(CafeDrinkKey::of)
+                val old = if (request.incremental) run.brands.flatMap(store::sourceBrand) else store.sourceDrinks().filter { it.brandSlug in run.brands }
+                val incoming = (if (request.incremental) old + rows else rows).associateBy(CafeDrinkKey::of)
                 var reapplied = 0; var conflicts = 0; var orphans = 0
                 run.brands.sorted().forEach { slug -> store.save(brand(slug).copy(generation = brand(slug).generation + 1)) }
-                store.corrections().filter { it.brandSlug in run.brands }.forEach { before ->
+                store.corrections().filter { it.brandSlug in run.brands && (!request.incremental || it.drinkKey in keys) }.forEach { before ->
                     val row = incoming[before.drinkKey]
                     if (row == null && before.fields.isNotEmpty()) orphans++
                     val fields = before.fields.mapValues { (field, f) ->
@@ -312,9 +312,10 @@ class RankingAdminService(private val store: RankingAdminPort, private val sourc
                     val oldRow = old.find { CafeDrinkKey.of(it) == before.drinkKey }
                     store.save(AuditEvent(UUID.randomUUID().toString(), run.runId, "SYSTEM", Instant.now(), before.drinkKey, before.brandSlug, before, after, sourceGeneration = brand(before.brandSlug).generation, reason = "SOURCE_INGEST", evidenceUrl = row?.sourceUrl, evidenceCheckedAt = row?.checkedAt, source = row, beforeEffective = oldRow?.let { projected(it, before) }, afterEffective = row?.let { projected(it, after) }))
                 }
-                if (run.brands.isNotEmpty()) { sourceRepository.deleteByBrands(run.brands.toSet()); sourceRepository.saveAll(rows) }
-                (old.map(CafeDrinkKey::of) + keys).distinct().forEach { key -> store.project(key, incoming[key]?.let { projected(it, correction(key)) }) }
-                store.save(run.copy(finishedAt = Instant.now(), status = "SUCCESS", committedRows = rows.size, removedRows = old.size, overrideReapplied = reapplied, conflictFields = conflicts, orphanedKeys = orphans, generationAfter = run.brands.associateWith { brand(it).generation }, elapsedMs = java.time.Duration.between(run.startedAt, Instant.now()).toMillis()))
+                if (request.incremental) sourceRepository.upsertAll(rows)
+                else if (run.brands.isNotEmpty()) { sourceRepository.deleteByBrands(run.brands.toSet()); sourceRepository.saveAll(rows) }
+                (if (request.incremental) keys else old.map(CafeDrinkKey::of) + keys).distinct().forEach { key -> store.project(key, incoming[key]?.let { projected(it, correction(key)) }) }
+                store.save(run.copy(finishedAt = Instant.now(), status = "SUCCESS", committedRows = rows.size, removedRows = if (request.incremental) 0 else old.size, overrideReapplied = reapplied, conflictFields = conflicts, orphanedKeys = orphans, generationAfter = run.brands.associateWith { brand(it).generation }, elapsedMs = java.time.Duration.between(run.startedAt, Instant.now()).toMillis()))
                 CafeDrinkBulkResult(rows.size, run.brands.toSet())
             }
         } catch (e: RuntimeException) {

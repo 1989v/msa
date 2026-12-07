@@ -22,6 +22,13 @@ class CafeDrinkRepositoryAdapter(
     override fun saveAll(drinks: List<CafeDrink>) {
         repository.saveAll(drinks.map(CafeDrinkJpaEntity::fromDomain))
     }
+    override fun upsertAll(drinks: List<CafeDrink>) {
+        drinks.forEach { drink ->
+            val existing = repository.findByBrandSlugAndMenuNameAndTemperatureAndSizeLabelAndCaffeineStatus(drink.brandSlug, drink.menuName, drink.temperature.orEmpty(), drink.sizeLabel.orEmpty(), drink.caffeineStatus)
+            repository.save(CafeDrinkJpaEntity.fromDomain(drink, existing?.id))
+        }
+        repository.flush()
+    }
     override fun search(query: CafeDrinkQuery) = queryRepository.search(query, PageRequest.of(query.page, query.size))
     override fun find(drinkKey: String) = queryRepository.find(drinkKey)
     override fun names(q: String) = queryRepository.names(q)

@@ -121,3 +121,119 @@ cd ranking/ingest
 서버는 UTF8 바이트와 primitive 공간 인덱스(0.01도 셀)만 보관하고 검색 셀에 해당하는 DTO만 만든다. 현재 retained primitive payload는 **937,563바이트/459셀**이며 셀 맵·헤더의 작은 오버헤드는 별도다. JVM GC 전후 3개 독립 인덱스 retained heap 측정은 인덱스당 **1,008,832바이트**였다(환경별 변동; 회귀 예산 8MiB). 요청마다 서울 전체 행을 JSON 파싱하지 않는다. 시작 시 손상/상한 초과 파일은 이전 검증본, 없으면 SOHO로 안전하게 폴백한다. **원천 기준일 90일 초과 시 보충 후보를 제외하고 EXPIRED 상태를 표시**한다(이전 검증본에도 동일). 전국 SOHO 후보/기존 상태 정책은 유지된다.
 
 중복은 SOHO를 우선한다. 브랜드+정규화 지점명+동일 도로/건물·100m 이내, 또는 지점명이 없는 동일 브랜드+건물·25m 이내에서만 합친다. 서로 다른 호/층/동은 합치지 않고, 같은 건물에 여러 허가 호가 있으면 호 미상 SOHO와의 약한 매칭을 하지 않는다. 다른 브랜드/명시적 다른 지점/먼 지점은 유지한다. 항동 실제 1km 검증 fixture는 SOHO 12곳(부천 포함) + 서울 허가 9곳에서 6곳을 중복 제거하여 **15곳/9브랜드**, 추가는 우지커피 구로항동점·메가 구로항동중점·메가 항동지식산업센터점이다. 행/지도/API의 보충 출처·기준일·허가번호로 확인할 수 있다.
+
+## Official cafe menu and milk refresh
+
+Decision: [ADR-0118](../../docs/adr/ADR-0118-cafe-official-incremental-refresh.md).
+The OCI CronJob `ranking-cafe-drinks-refresh` uses the existing ingest image and
+`content:8097`. It runs Sunday **03:15 Asia/Seoul**, forbids concurrent runs, and
+has a 6,600-second pod deadline. The suspended store refresh job is separate.
+No migration, credentials, new service, or additional storage infrastructure is required.
+
+Deploy the backend containing `/internal/ranking/cafe/refresh` first, then rebuild
+and release the ingest image containing both adapter modules and `cafe_refresh`.
+Only then apply the OCI CronJob. An old backend cannot accept this contract; an
+old ingest image cannot execute its command. This document does not authorize a
+production write or deployment.
+
+### Local inspection and first run
+
+```bash
+cd ranking/ingest
+# Official HTTP reads + public catalogue reads; no internal POST.
+python3 -m src.cafe_refresh --base-url http://localhost:8097 \
+  --dry-run --report /tmp/cafe-refresh-dry.json
+# Restrict inspection to selected exact brand slugs when needed.
+python3 -m src.cafe_refresh --base-url http://localhost:8097 \
+  --brands paulbassett --dry-run --report /tmp/cafe-refresh-paul.json
+```
+
+Omit `--dry-run` only for an authorized target. Set `--run-id` to retain the same
+transaction identity when retrying the **same payload**. A changed payload with an
+already committed run ID is rejected. Automatic timeout/5xx publication retries
+reuse the same run ID and body. The report is atomically saved after every brand;
+it contains collection status, discovered rows, actual changed rows, publication
+status, observations, and errors. `publication=committed` means the audit request
+was stored, including a source `failed`/`review` outcome; it does not mean every
+discovery was published. Missing publication or all failed sources exits 1.
+
+The default limits are four independent brand workers, at least 1.3 seconds
+between requests to the same host (including the shared Mammoth host), 10 seconds
+per HTTP operation, 1,500 requests and 64 MiB per brand, 4 MiB per response,
+900 seconds per brand, and 6,000 seconds for the collection run. Internal API
+publication allows 120 seconds, within the remaining deadline. Every redirect
+hop is validated, counted and throttled. HTTP operations run in terminable
+processes, so slow headers/body cannot bypass the absolute deadline. The parser
+has a short grace period to return partial observations after fetch budgets close.
+
+Collectors enumerate current official links each run. Detail URLs, including
+POST URL+body identities, rotate after the durable cursor so bounded runs do not
+restart forever at the first products. A budget-limited result is partial, never
+an assertion that all products were refreshed. Index/discovery reads stay first.
+Blocked or unparsed pages still produce source observations for review.
+
+### Internal adapter and API contract
+
+`src/cafe_brands_a.py` and `src/cafe_brands_b.py` expose `BRANDS` with official
+`seeds`/`hosts`, and `collect(brand, fetch, previous) -> dict`. `previous` is the
+public camelCase catalogue for exact matching only; do not round-trip its
+potentially corrected nutrition into raw source storage. `fetch(url, *, data=None,
+headers=None)` returns bytes. `fetch.order_urls` and `fetch.order_requests` apply
+fair detail-page rotation.
+
+The result has `rows`, `milk`, `observations`, `status`, and `details`.
+`status`, `details.menuStatus`, and `details.milkStatus` independently use
+`ok`, `partial`, `review`, `failed`, or `unknown`. Rows are complete new
+`CafeDrinkUpsertItem` objects, or `{drinkKey, fields, sourceUrl, checkedAt}` patches
+with only freshly observed nonidentity facts. Patches may contain a rawNutrition
+subset; it merges into raw source facts. Unknown/null fields do not erase known
+facts. Brand/menu/temperature/size/caffeine identity cannot change in a patch.
+
+The runtime normalizes these into `POST /internal/ranking/cafe/refresh` envelopes
+with `runId`, `brandSlug`, independent statuses, `rows`, `milk`, `observations`, and
+`details`. Exact recipe milk entries include `drinkKey`, `sourceUrl`, `checkedAt`,
+`scope=recipe`, status (`verified`, `unavailable`, `native`, `unknown`), explicit
+`options`, literal source `quote`, temperature, size, volume, primary nutrition,
+and caffeine status. Brand/store milk announcements remain observations. They
+never create menu positives. Optional observation object values are omitted when
+unknown, including nested metadata; typed recipe nulls retain their meaning.
+
+The backend validates exact source+identity+serving+nutrition associations and
+keeps lactose-free/oat linked recipe keys when renewing established evidence.
+Missing/blocked pages do not mean unavailable. A changed source recipe without
+fresh exact evidence becomes unknown only if it previously had evidence. Low-fat
+alone does not satisfy alternative-milk filters. No medical suitability is inferred.
+
+`GET /internal/ranking/cafe/refresh` returns bounded latest summaries (up to ten
+observations per brand). `GET /internal/ranking/cafe/refresh/{runId}/{brand}`
+returns that retained run's full report and proposed review deltas. Inspect
+`reviewRows`, `errors`, `reviewProposals`, and `milkReviewProposals` before manual
+approval. New all-undisclosed menus, normalized-name ambiguities, same-product
+identity drift, and correction conflicts do not automatically update public rows.
+
+Persistence uses existing `ranking_admin_record` kinds: `CAFE_REFRESH` (last eight
+per brand), `CAFE_REFRESH_LATEST`, `CAFE_MILK` (current exact evidence), and one
+`CAFE_MILK_VIEW` compact public snapshot. The snapshot omits observation quotes and
+is parsed only when its payload changes. Individual evidence expires after 21
+days; failed brand runs do not blanket-expire fresh sibling evidence. Neither
+search nor detail calls the official sites. Unobserved menus are never deleted.
+
+### Focused verification
+
+```bash
+python3 -m unittest tests.test_cafe_refresh tests.test_cafe_load \
+  tests.test_cafe_brands_a tests.test_cafe_brands_b
+# From repository root:
+./gradlew :ranking:feature:test --tests com.kgd.ranking.RankingAdminAcceptanceTest \
+  --tests com.kgd.ranking.CafeMilkEvidenceTest \
+  --tests com.kgd.ranking.CafeDrinkServiceTest \
+  --tests com.kgd.ranking.CafeNearbyServiceTest
+kubectl kustomize k8s/overlays/oci-arm > /tmp/oci-rendered.yaml
+```
+
+Rollout verification must also use a seeded MySQL instance: preserve effective
+admin corrections, replay the same and next-week IDs, retain unobserved rows,
+compare public exact typed milk filters/detail annotations, renew same-product
+sibling sizes, revoke/undo evidence, and apply a real multi-brand capture. Compare
+actual changed rows with discoveries; review or failed collection is not new
+published data. Use production writes only after separate release authorization.

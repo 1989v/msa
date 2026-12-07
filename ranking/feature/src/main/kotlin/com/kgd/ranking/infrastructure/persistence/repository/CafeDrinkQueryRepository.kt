@@ -19,7 +19,7 @@ import java.time.LocalDate
 
 /** Filters and pagination run in the DB; count omits sorting and pagination. */
 @Repository
-class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val queryFactory: JPAQueryFactory, private val concepts: CafeSearchConceptPort? = null) {
+class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val queryFactory: JPAQueryFactory, private val concepts: CafeSearchConceptPort? = null, private val milk: CafeRefreshEvidenceProvider? = null) {
     private val drink = PathBuilder(CafeEffectiveDrinkJpaEntity::class.java, "drink")
 
     // Stored drinkName already contains literal presentation normalization, never synonym replacement.
@@ -67,15 +67,17 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             }
         }
     }
-    private fun annotate(row: CafeDrinkResponse, q: String?, dictionary: CafeSearchDictionary): CafeDrinkResponse {
+    private fun evidence() = milk?.products() ?: CafeMilkEvidence.products
+    private fun annotate(row: CafeDrinkResponse, q: String?, dictionary: CafeSearchDictionary, products: List<CafeMilkEvidence.Product>): CafeDrinkResponse {
         val name = row.drinkName.ifBlank { row.menuName }
         val concept = if (q == null) CafeSemanticSearch.assignedConcept(name, row.drinkKey, dictionary)
             else if (row.drinkKey in dictionary.excludedDrinkKeys) null else CafeSemanticSearch.concept(q, dictionary)
-        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id, matchReason = q?.let { CafeSemanticSearch.reason(it, name, row.drinkKey, dictionary) }))
+        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id, matchReason = q?.let { CafeSemanticSearch.reason(it, name, row.drinkKey, dictionary) }), products)
     }
 
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {
         val where = BooleanBuilder()
+        val milkProducts = evidence()
         val storedDictionary = dictionary()
         val selectedConcept = query.drinkName?.let { CafeSemanticSearch.concept(it, storedDictionary) }
         // A seeded literal recipe such as 스타벅스돌체라떼 keeps its established exact tier.
@@ -97,9 +99,14 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         }
         if (query.requiresAlternativeMilk) {
             val evidence = BooleanBuilder()
-            CafeMilkEvidence.products.filter { CafeAlternativeMilk.qualifies(it.status, it.options, query.milkOption) }.forEach { product -> product.recipes.forEach { recipe ->
+            milkProducts.filter { CafeAlternativeMilk.qualifies(it.status, it.options, query.milkOption) }.forEach { product -> product.recipes.forEach { recipe ->
                 keyPredicate(recipe.drinkKey)?.let { key ->
-                    evidence.or(key.and(drink.getString("sourceUrl").eq(product.sourceUrl)).and(drink.getNumber("volumeMl", BigDecimal::class.java).eq(recipe.volumeMl)))
+                    var exact = key.and(drink.getString("sourceUrl").eq(product.sourceUrl)).and(drink.getString("temperature").eq(recipe.temperature.orEmpty())).and(drink.getString("sizeLabel").eq(recipe.sizeLabel.orEmpty()))
+                    fun number(field: String, value: BigDecimal?) = drink.getNumber(field, BigDecimal::class.java).let { if (value == null) it.isNull else it.eq(value) }
+                    exact = exact.and(number("volumeMl", recipe.volumeMl))
+                    if (recipe.strict) exact = exact.and(number("kcal", recipe.kcal)).and(number("sugarG", recipe.sugarG)).and(number("caffeineMg", recipe.caffeineMg))
+                        .and(drink.getEnum("caffeineStatus", CaffeineStatus::class.java).eq(CaffeineStatus.valueOf(requireNotNull(recipe.caffeineStatus))))
+                    evidence.or(exact)
                 }
             } }
             where.and(if (evidence.hasValue()) evidence else canonicalName.isNull.and(canonicalName.isNotNull))
@@ -152,7 +159,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
                 drink.getString("sizeLabel").asc(), drink.getEnum("caffeineStatus", CaffeineStatus::class.java).asc())
             .offset(pageable.offset).limit(pageable.pageSize.toLong()).fetch()
         val count = queryFactory.select(drink.count()).from(drink).where(where).fetchOne() ?: 0L
-        return CafeDrinkPage(content.map { annotate(CafeDrinkResponse.of(it.toDomain()), term, dictionary) }, count, query.page, query.size, sizeLabels)
+        return CafeDrinkPage(content.map { annotate(CafeDrinkResponse.of(it.toDomain()), term, dictionary, milkProducts) }, count, query.page, query.size, sizeLabels)
     }
 
     fun find(key: String): CafeDrinkResponse? {
@@ -162,7 +169,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             drink.getString("temperature").eq(fields[2]), drink.getString("sizeLabel").eq(fields[3]),
             drink.getEnum("caffeineStatus", CaffeineStatus::class.java).eq(CaffeineStatus.valueOf(fields[4])),
         ).fetchOne()
-        return row?.toDomain()?.takeIf { CafeDrinkKey.of(it) == key }?.let(CafeDrinkResponse::of)?.let(CafeMilkEvidence::annotate)
+        return row?.toDomain()?.takeIf { CafeDrinkKey.of(it) == key }?.let(CafeDrinkResponse::of)?.let { CafeMilkEvidence.annotate(it, evidence()) }
     }
 
     fun names(q: String): List<CafeDrinkNameCount> {
@@ -214,8 +221,9 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
 
     fun variants(name: String): List<CafeDrinkResponse> {
         val dictionary = dictionary()
+        val milkProducts = evidence()
         return queryFactory.selectFrom(drink).where(searchPredicate(name, true, "all", false, dictionary)).fetch()
-            .map { annotate(CafeDrinkResponse.of(it.toDomain()), name, dictionary) }
+            .map { annotate(CafeDrinkResponse.of(it.toDomain()), name, dictionary, milkProducts) }
     }
 
     fun groups(): List<CafeGroupCount> {

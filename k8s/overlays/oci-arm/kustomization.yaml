@@ -33,6 +33,7 @@ kind: Kustomization
 # 자세한 사전 작업(k3s 설치, 방화벽, ingress-nginx, cert-manager 설치)은 README 참조.
 namespace: commerce
 resources:
+  - cafe-drinks-refresh.yaml
   - woodland
   - ../k3s-lite
   - cert-manager/cluster-issuer-staging.yaml
