@@ -110,7 +110,7 @@ INTERNAL_ROUTE 컴포넌트 렌더. ingress 변경 불필요 (portal-fe 가 root
 
 - **결정**: `game.1989v.com` 의 루트(`/`, `/en`)는 짧은 게임 홈(`GameHomePage`)이 받고, 정렬 · 장르 · 태그로 전체를 훑는 목록(`GamesPage`)은 `/games`(`/en/games`)로 옮긴다. 장르 화면(`/games/genre/*`)과 게임 화면(`/games/:slug`)은 그대로다.
 - **이유**: 운영자가 준 게임 홈 시안과 서비스 공통 기준(`docs/product/service-principles.md`) — 들어오자마자 뽑거나 고를 수 있어야 한다. 전에는 루트가 필터 줄과 48장 목록으로 시작했다.
-- **주소**: 예전에 루트에 걸던 `?sort` · `?tag` 는 `/games` 로 넘긴다. 목록의 정규 주소(canonical)는 지금처럼 루트다 — 목록은 같은 카탈로그의 다른 보기다.
+- **주소**: 예전에 루트에 걸던 `?sort` · `?tag` 는 `/games` 로 넘긴다. nginx 는 게임 호스트의 `/games` 를 더는 루트로 넘기지 않는다(apex 의 `/games` 는 계속 게임 홈으로 넘긴다) — 넘기면 「게임 찾기」 를 새로 고치거나 주소로 바로 열 때 홈으로 떨어진다. `scripts/check-nginx-public-aliases.py` 가 실제 nginx 로 본다. 목록의 정규 주소(canonical)는 지금처럼 루트다 — 목록은 같은 카탈로그의 다른 보기다.
 - **초기 HTML**: 루트의 프리렌더는 홈의 제목 · 소개를 쓰고, 장르 링크 · 전체 게임 링크 목록 · 안내 글은 그대로 싣는다. 화면에 보이는 게임 수는 줄었지만 크롤러가 따라갈 링크는 초기 HTML 과 장르 화면에 남는다.
 - **기기 저장**: 최근 플레이(`localStorage game_recent`)는 서버로 보내지 않는다. `/history` 는 noindex 이고 프리렌더 · sitemap 에 넣지 않는다.
 - **탭**: 모바일 하단 탭은 홈 · 게임 찾기 · 랜덤 게임 · 내 게임 · 기록. 서비스 탐색은 머리띠 메뉴가 맡는다.

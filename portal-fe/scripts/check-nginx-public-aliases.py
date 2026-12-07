@@ -26,6 +26,14 @@ def main():
         (html / 'games/test/index.html').write_text('GAME-FRAME')
         (html / 'games/test/game.js').write_text('GAME-ASSET')
         (html / 'assets/app.js').write_text('APP-ASSET')
+        # nginx.conf 가 포함하는 경로 지도 — 빌드와 같은 함수로 App.tsx 에서 만든다
+        (html / 'seo').mkdir()
+        (html / 'seo/spa-routes.conf').write_text(subprocess.check_output(
+            ['node', '--input-type=module', '-e',
+             "import { readFileSync } from 'node:fs';"
+             "import { extractRoutes, nginxRouteMap } from './scripts/spa-routes.mjs';"
+             "process.stdout.write(nginxRouteMap(extractRoutes(readFileSync('src/App.tsx', 'utf8'))));"],
+            text=True, cwd=ROOT))
         config = work / 'default.conf.template'
         config.write_text((ROOT / 'nginx.conf').read_text())
         try:
@@ -72,9 +80,12 @@ def main():
                     redirect('1989v.com', prefix + tail + query, 'https://place.1989v.com' + prefix + tail + query)
                 for tail in ['/games/test', '/games/genre/puzzle', '/draw']:
                     redirect('1989v.com', prefix + tail + query, 'https://game.1989v.com' + prefix + tail + query)
-                for host in ['1989v.com', 'game.1989v.com']:
-                    for slash in ['', '/']:
-                        redirect(host, prefix + '/games' + slash + query, 'https://game.1989v.com' + (prefix or '/') + query)
+                for slash in ['', '/']:
+                    redirect('1989v.com', prefix + '/games' + slash + query, 'https://game.1989v.com' + (prefix or '/') + query)
+                    # 게임 호스트의 /games 는 전체 목록 화면이다 — 홈으로 넘기지 않는다
+                    status, headers, _ = fetch('game.1989v.com', prefix + '/games' + slash + query)
+                    assert status == 200 and 'Location' not in headers, ('game.1989v.com', prefix + '/games' + slash, status, headers)
+                    count += 1
             for tail in ['/guides', '/guides/seoul']:
                 redirect('1989v.com', tail + query, 'https://place.1989v.com' + tail + query)
 
