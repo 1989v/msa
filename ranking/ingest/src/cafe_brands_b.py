@@ -1,0 +1,574 @@
+"""Conservative official HTML collectors for the remaining cafe brands.
+
+No menu IDs are guessed. Unknown layouts produce dated review observations;
+absence of milk wording never means substitution is unavailable.
+"""
+from datetime import date
+from hashlib import sha256
+from html.parser import HTMLParser
+import json
+import re
+import unicodedata
+from urllib.parse import urljoin, urlsplit
+
+
+def _config(host, paths, name):
+    return {'hosts': [host], 'seeds': ['https://' + host + p for p in paths], 'name': name}
+
+
+BRANDS = {
+    'gongcha': _config('www.gong-cha.co.kr', ['/brand/menu/product_nutrition?category=001001'], '공차'),
+    'paulbassett': _config('www.baristapaulbassett.co.kr', ['/menu/List.pb?cid1=A', '/menu/List.pb?cid1=B'], '폴바셋'),
+    'hollys': _config('www.hollys.co.kr', ['/menu/' + p + '.do' for p in ('espresso', 'signature', 'hollyccino', 'juice', 'tea')], '할리스'),
+    'pascucci': _config('www.pascucci.co.kr', ['/product/productList.asp?typeCode=' + c for c in ('00100010', '00100020', '00100030', '00100040', '00200010', '00200020', '00200030', '00200050')], '파스쿠찌'),
+    'mammoth': _config('www.mmthcoffee.com', ['/sub/menu/list_coffee.php'], '매머드커피'),
+    'mammothexpress': _config('www.mmthcoffee.com', ['/sub/menu/list.html'], '매머드익스프레스'),
+    'coffeebean': _config('www.coffeebeankorea.com', ['/menu/list.asp?category=' + c for c in ('32', '13', '14', '18', '17', '12', '11', '24')], '커피빈'),
+    'dalkomm': _config('www.dalkomm.com', ['/menu?dalMenu=' + c for c in ('3', '10', '2', '5', '4', '11', '6')], '달콤커피'),
+    'coffeebanhada': _config('coffeebanhada.com', ['/main/menu/list.php?page_type=' + c for c in ('1', '3', '2', '6', '4')], '커피에반하다'),
+    'yogerpresso': _config('www.yogerpresso.co.kr', ['/menu/menu.html?cateno=' + c for c in ('1', '34', '2', '36', '35')], '요거프레소'),
+    'coffeebay': _config('www.coffeebay.com', ['/menu/coffeebay'], '커피베이'),
+}
+# The API origin is followed only when the current official menu bundles still
+# advertise it. Listing it here permits the transport's origin/robots checks.
+BRANDS['coffeebay']['hosts'].append('brain.stg.togi.sh')
+for _slug in ('mammoth', 'mammothexpress'):
+    BRANDS[_slug]['hosts'].append('mmthcoffee.com')
+    BRANDS[_slug]['milkSources'] = ['https://mmthcoffee.com/sub/event/view.html?gallerySeq=147']
+BRANDS['coffeebean']['milkSources'] = ['https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140']
+
+
+class Node:
+    def __init__(self, tag='', attrs=(), parent=None):
+        self.tag, self.attrs, self.parent, self.children = tag, dict(attrs), parent, []
+
+    def text(self):
+        if self.tag in ('script', 'style'):
+            return ''
+        return re.sub(r'\s+', ' ', ''.join(c.text() if isinstance(c, Node) else c for c in self.children)).strip()
+
+    def own(self):
+        return re.sub(r'\s+', ' ', ''.join(c for c in self.children if isinstance(c, str))).strip()
+
+    def find(self, tag=None, cls=None, ident=None):
+        return [n for n in self.walk() if (tag is None or n.tag == tag) and (cls is None or cls in n.attrs.get('class', '').split()) and (ident is None or n.attrs.get('id') == ident)]
+
+    def walk(self):
+        for c in self.children:
+            if isinstance(c, Node):
+                yield c
+                yield from c.walk()
+
+
+class Tree(HTMLParser):
+    def __init__(self, html):
+        super().__init__(convert_charrefs=True)
+        self.root = Node()
+        self.current = self.root
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, attrs, self.current)
+        self.current.children.append(n)
+        if tag in ('br', 'hr'):
+            self.current.children.append(' ')
+        elif tag not in ('img', 'meta', 'link', 'input', 'source', 'wbr', 'area', 'base', 'embed', 'param', 'col'):
+            self.current = n
+
+    def handle_endtag(self, tag):
+        n = self.current
+        while n.parent:
+            if n.tag == tag:
+                self.current = n.parent
+                return
+            n = n.parent
+
+    def handle_data(self, data):
+        self.current.children.append(data)
+
+
+def _first(root, tag=None, cls=None, ident=None):
+    return next(iter(root.find(tag, cls, ident)), Node())
+
+
+def _decode(body):
+    if isinstance(body, str):
+        return body
+    try:
+        return body.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        return body.decode('cp949', errors='replace')
+
+
+def _number(value):
+    """Only an exact scalar, optionally followed by its unit/% annotation."""
+    s = re.sub(r'\([^)]*%[^)]*\)', '', value).strip()
+    s = re.sub(r'/\s*\d+(?:\.\d+)?\s*%\s*$', '', s)
+    m = re.fullmatch(r'([\d,]+(?:\.\d+)?)\s*(?:kcal|Kcal|KCAL|mg|g|ml)?', s)
+    return float(m[1].replace(',', '')) if m else None
+
+
+def _temp(text):
+    if re.search(r'\b(?:ICED?|COLD)\b|아이스', text, re.I):
+        return 'ICE'
+    if re.search(r'\bHOT\b|\bHot Only\b', text, re.I):
+        return 'HOT'
+    return None
+
+
+FIELDS = [('카페인', 'caffeineMg', 'mg'), ('포화지방', 'satFatG', 'g'), ('탄수화물', 'carbsG', 'g'), ('단백질', 'proteinG', 'g'), ('나트륨', 'sodiumMg', 'mg'), ('당류', 'sugarG', 'g'), ('당', 'sugarG', 'g'), ('열량', 'kcal', 'kcal'), ('칼로리', 'kcal', 'kcal'), ('kcal', 'kcal', 'kcal')]
+
+
+def _row(brand, name, raw, url, temp=None, size=None, volume=None, basis=None, english=None, category=None, allergens=None):
+    if not name or not any(any(label in k.lower() for label, _, _ in FIELDS) for k in raw):
+        return None
+    fields = {}
+    for key, value in raw.items():
+        for label, target, unit in FIELDS:
+            if label in key.lower():
+                # A unit must be present in header/value, except exact zero.
+                normalized = (key + value).lower()
+                number = _number(value)
+                if number == 0 or unit in normalized:
+                    fields[target] = number
+                else:
+                    fields[target] = None
+                break
+    caffeine = fields.get('caffeineMg')
+    caffeine_raw = next((v for k, v in raw.items() if '카페인' in k), '')
+    status = 'DECAF' if re.search(r'디카페인|decaf', name + ' ' + (category or ''), re.I) else ('ZERO' if caffeine == 0 else 'DISCLOSED' if re.search(r'\d', caffeine_raw) else 'UNDISCLOSED')
+    return dict(brandSlug=brand, brandName=BRANDS[brand]['name'], menuName=name, menuNameEn=english,
+                sourceCategory=category, temperature=temp, sizeLabel=size, volumeMl=volume,
+                servingBasis=basis, caffeineStatus=status, rawNutrition=raw,
+                sourceUrl=url, checkedAt=date.today().isoformat(), allergens=allergens, **fields)
+
+
+def _pairs(root):
+    pairs = {}
+    for n in root.find('li') + root.find('dl'):
+        titles = n.find('span', 'tit') or n.find('dt')
+        values = n.find('span', 'num') or n.find('dd')
+        if titles and values:
+            pairs[titles[0].text()] = values[0].text()
+    return pairs
+
+
+def _matrix(table):
+    """Expand real HTML row/colspans, retaining source column alignment."""
+    grid, spans = [], {}
+    for tr in table.find('tr'):
+        cells = [c for c in tr.children if isinstance(c, Node) and c.tag in ('td', 'th')]
+        row, col = [], 0
+        for cell in cells:
+            while col in spans:
+                value, left = spans.pop(col)
+                row.append(value)
+                if left > 1:
+                    spans[col] = (value, left - 1)
+                col += 1
+            for _ in range(int(cell.attrs.get('colspan', 1))):
+                value = cell.text()
+                row.append(value)
+                if int(cell.attrs.get('rowspan', 1)) > 1:
+                    spans[col] = (value, int(cell.attrs['rowspan']) - 1)
+                col += 1
+        while col in spans:
+            value, left = spans.pop(col)
+            row.append(value)
+            if left > 1:
+                spans[col] = (value, left - 1)
+            col += 1
+        if row:
+            grid.append(row)
+    return grid
+
+
+def _parse_paul(brand, root, url):
+    title = _first(_first(root, cls='menuTit'), 'dt')
+    name = title.own()
+    english = _first(title, 'span').text() or None
+    info = _first(root, 'ul', 'info').text()
+    options = {o.attrs.get('value'): o.text() for o in _first(root, ident='pSize').find('option')}
+    rows = []
+    for value, size in options.items():
+        block = _first(root, ident='pSize_' + value)
+        raw = _pairs(block)
+        serving = _first(block, cls='sizeMl')
+        vol = _first(serving, 'span').text()
+        if serving.text():
+            raw[serving.own()] = vol
+        row = _row(brand, name, raw, url, _temp(info), size, _number(vol) if '(ml)' in serving.own() else None, serving.text(), english)
+        if row:
+            rows.append(row)
+    return rows, _first(root, cls='menuInfo')
+
+
+def _parse_gong(brand, root, url):
+    rows = []
+    for table in root.find('table'):
+        grid = _matrix(table)
+        if not grid or grid[0][:3] != ['메뉴명', '구분', '사이즈']:
+            continue
+        headers = grid[0]
+        for cells in grid[1:]:
+            if len(cells) != len(headers):
+                continue
+            raw = dict(zip(headers[3:], cells[3:]))
+            row = _row(brand, cells[0], raw, url, _temp(cells[1]), cells[2], _number(cells[3]), cells[3])
+            if row:
+                rows.append(row)
+    return rows, root
+
+
+def _parse_hollys(brand, root, url):
+    rows = []
+    for block in root.find('div', 'menu_info02'):
+        grid = _matrix(_first(block, 'table'))
+        if not grid:
+            continue
+        name = _first(block, 'caption').text()
+        if re.search(r'빙수|아포가토', name):
+            continue
+        basis = _first(block, cls='ft16B').text()
+        # Parenthetical alternative sizes are not additional nutrition variants.
+        primary = basis.split('기준')[0]
+        size = re.search(r'\b(Regular|Grande|Venti|Solo)\b', primary)
+        vol = re.search(r'([\d.]+)\s*ml', primary)
+        for cells in grid[1:]:
+            if len(cells) != len(grid[0]):
+                continue
+            row = _row(brand, name, dict(zip(grid[0][1:], cells[1:])), url, _temp(cells[0]), size[1] if size else None, float(vol[1]) if vol else None, basis, allergens=_first(block, cls='allergy_item').text() or None)
+            if row:
+                rows.append(row)
+    return rows, root
+
+
+def _parse_columns(brand, root, url):
+    """Mammoth and Banhada publish one nutrition column per real variant."""
+    banhada = brand == 'coffeebanhada'
+    title = _first(root, cls='menu_title') if banhada else _first(_first(root, cls='i_tit'), 'strong')
+    name = title.own() if banhada else title.text()
+    english = _first(title, 'span').text() if banhada else _first(root, 'li', 'eng').text()
+    rows = []
+    for table in root.find('table'):
+        grid = _matrix(table)
+        if not grid or not any('카페인' in r[0] or '열량' in r[0] or '칼로리' in r[0] for r in grid[1:]):
+            continue
+        for i, head in enumerate(grid[0][1:], 1):
+            raw = {r[0]: r[i] for r in grid[1:] if len(r) > i}
+            if not head or all(v in ('', '-') for v in raw.values()):
+                continue
+            if banhada:
+                size_match = re.match(r'([^\d]+?)\s*(\d+(?:\.\d+)?)ml', head)
+                size = size_match[1].strip() if size_match else None
+                vol = float(size_match[2]) if size_match else None
+                temp = _temp(grid[0][0])
+            else:
+                size_match = re.search(r'(\d+(?:\.\d+)?oz)', head)
+                size, vol, temp = size_match[1] if size_match else None, None, _temp(head)
+            row = _row(brand, name, raw, url, temp, size, vol, head, english or None)
+            if row:
+                rows.append(row)
+    return rows, _first(root, cls='menu_info_right') if banhada else _first(root, cls='info_wrap')
+
+
+def _parse_bean(brand, root, url):
+    rows = []
+    for card in _first(root, 'ul', 'menu_list').find('li'):
+        name = _first(card, cls='kor').text()
+        raw = {}
+        for dl in _first(card, cls='info').find('dl'):
+            raw[_first(dl, 'dd').text()] = _first(dl, 'dt').text()
+        row = _row(brand, name, raw, url, _temp(name + ' ' + _first(card, cls='eng').text()), english=_first(card, cls='eng').text() or None)
+        if row:
+            rows.append(row)
+    return rows, root
+
+
+def _parse_yoger(brand, root, url):
+    block = _first(root, cls='txt-bx')
+    name = _first(block, cls='tit').text()
+    raw = {_first(dl, 'dt').text(): _first(dl, 'dd').text() for dl in _first(block, cls='noti-des').find('dl')}
+    basis = raw.get('1회 제공량', '')
+    vol = _number(basis) if 'ml' in basis else None
+    size = re.search(r'\((R|L)\)', name)
+    row = _row(brand, name, raw, url, _temp(name), size[1] if size else None, vol, basis or None)
+    return [row] if row else [], block
+
+
+def _nutrition_text(text):
+    raw = {}
+    pattern = r'((?:1회\s*)?제공량(?:\s*\(ml\))?|열량|칼로리|당류|단백질|포화지방|나트륨|카페인|탄수화물)\s*[:：]?\s*([\d,.]+(?:\s*\([^)]*%\))?\s*(?:kcal|Kcal|mg|ml|g))'
+    for m in re.finditer(pattern, text, re.I):
+        raw[m[1]] = m[2]
+    if not any(k in raw for k in ('열량', '칼로리')):
+        kcal = re.search(r'([\d,.]+\s*kcal)', text, re.I)
+        if kcal:
+            raw['kcal'] = kcal[1]
+    return raw
+
+
+def _parse_dalkomm(brand, root, url):
+    rows = []
+    for block in root.find(cls='hover-info'):
+        name = _first(block.parent, cls='title').text() if block.parent else ''
+        if re.search(r'빙수', name):
+            continue
+        for spec in block.find('ul', 'spec'):
+            text = spec.text()
+            parts = re.split(r'\[Size\s*:\s*([^]]+)\]', text, flags=re.I)
+            variants = [(None, text)] if len(parts) == 1 else list(zip(parts[1::2], parts[2::2]))
+            for size, segment in variants:
+                raw = _nutrition_text(segment)
+                raw['영양 원문'] = segment
+                serving = next((v for k, v in raw.items() if '제공량' in k), None)
+                row = _row(brand, name, raw, url, _temp(_first(block, cls='dt').text()), size, _number(serving) if serving and 'ml' in serving else None, serving,
+                           english=_first(block, cls='en-title').text() or None)
+                if row:
+                    rows.append(row)
+    return rows, root
+
+
+def _parse_pascucci(brand, root, url, html):
+    name = _first(_first(root, 'h1'), 'strong').text()
+    if '아포가' in name:
+        return [], root
+    options = _first(root, ident='sizeGubun').find('option')
+    groups = []
+    if options:
+        for option in options:
+            code = option.attrs.get('value', '')
+            # Extract literal HTML fragments from the matching public JS branch;
+            # never execute JavaScript and never read commented volume examples.
+            m = re.search(r'val\(\)\s*==\s*["\']' + re.escape(code) + r'["\']\)\s*\{(.*?)(?=\}\s*(?:else|\))|$)', html, re.S)
+            if not m:
+                continue
+            fragments = re.findall(r'"([^"\n]*)"', m[1])
+            groups.append((option.text(), Tree(''.join(fragments)).root))
+    else:
+        groups = [(None, _first(root, cls='nutri'))]
+    prices = {}
+    for span in _first(root, cls='sizeInfo').find('span'):
+        m = re.fullmatch(r'(.+?)\s+([\d,]+)원', span.text())
+        if m:
+            prices[m[1]] = int(m[2].replace(',', ''))
+    rows = []
+    for size, group in groups:
+        raw = {_first(li, 'span').text(): _first(li, 'p').text() for li in group.find('li') if li.find('p') and li.find('span')}
+        basis = raw.get('총 내용량')
+        row = _row(brand, name, raw, url, 'HOT' if 'typeCode=00100020' in url else 'ICE' if 'typeCode=00100030' in url else _temp(name), size, None, basis,
+                   allergens=raw.get('알러지 유발성분'))
+        if row:
+            if size in prices:
+                row['priceKrw'] = prices[size]
+            rows.append(row)
+    return rows, _first(root, cls='productDetail')
+
+
+def _parse_bay(brand, body, url):
+    payload = json.loads(body)
+    rows = []
+    for item in payload.get('content', []):
+        if item.get('subcategory') in ('디저트', '베이커리', 'MD') or not item.get('nutrition'):
+            continue
+        name, text = item.get('name', ''), item['nutrition']
+        raw = _nutrition_text(text)
+        raw['nutrition (원문)'] = text
+        serving = next((v for k, v in raw.items() if '제공량' in k), None)
+        temps = ['HOT', 'ICE'] if re.search(r'HOT/ICE', name, re.I) else [_temp(name)]
+        for temp in temps:
+            row = _row(brand, name, raw, url, temp, None, _number(serving) if serving and 'ml' in serving else None, serving,
+                       item.get('englishName'), item.get('subcategory'))
+            if row:
+                rows.append(row)
+    return rows, Tree('').root
+
+
+PARSERS = {'gongcha': _parse_gong, 'paulbassett': _parse_paul, 'hollys': _parse_hollys,
+           'mammoth': _parse_columns, 'mammothexpress': _parse_columns, 'coffeebanhada': _parse_columns,
+           'coffeebean': _parse_bean, 'yogerpresso': _parse_yoger, 'dalkomm': _parse_dalkomm}
+
+
+def _links(brand, root, html, url):
+    links = []
+    if brand == 'paulbassett':
+        links += [urljoin(url, '/menu/View.pb?dpid=' + i) for i in re.findall(r"goView\(['\"](PB\d+)['\"]\)", html)]
+    elif brand in ('mammoth', 'mammothexpress'):
+        # Only sections with beverage categories; whole menu also contains food.
+        for block in root.find('ul'):
+            parent_text = block.parent.text()[:100] if block.parent else ''
+            if any(x in parent_text for x in ('푸드', 'RTD', 'MD')):
+                continue
+            for a in block.find('a'):
+                m = re.search(r'goViewB\((\d+)\)', a.attrs.get('href', ''))
+                if m and not re.search(r'원액|스틱커피|소금빵|아이스크림|쿠키|케이크|샌드위치|도넛|스콘|베이글|크로슈|빵|파운드|마카롱|병\)|텀블러|핫 컵', a.text()):
+                    links.append(urljoin(url, '/sub/menu/list_coffee_view.php?menuSeq=' + m[1]))
+    for a in root.find('a'):
+        href = a.attrs.get('href', '')
+        if brand == 'coffeebanhada' and re.search(r'view\.php\?m_idx=\d+', href):
+            links.append(urljoin(url, href))
+        elif brand == 'yogerpresso' and 'manu-pop.html?uid=' in href:
+            links.append(urljoin(url, href))
+        elif brand == 'coffeebean' and re.search(r'(?:list\.asp)?\?[^#]*page=\d+', href):
+            links.append(urljoin(url, href))
+    return list(dict.fromkeys(links))
+
+
+MILKS = [('저지방', 'low-fat'), ('락토프리', 'lactose-free'), ('락토 프리', 'lactose-free'), ('두유', 'soy'), ('소이', 'soy'), ('아몬드', 'almond'), ('오트', 'oat'), ('귀리', 'oat')]
+
+
+def _milk_evidence(block, url, variants, previous):
+    records = []
+    # The caller must supply a product-local subtree, never the document root.
+    if block.parent is None:
+        return records
+    option_word = r'(?:저지방|락토\s?프리|두유|소이|아몬드|오트|귀리)'
+    for n in sorted(block.walk(), key=lambda node: len(node.text())):
+        if n.tag not in ('p', 'li', 'dd', 'div', 'span'):
+            continue
+        quote = n.text()
+        if not quote or len(quote) > 300 or not any(k in quote for k, _ in MILKS):
+            continue
+        # Any mixed/conditional restriction needs human interpretation. An oat
+        # restriction cannot prove that all milk replacement is unavailable.
+        if re.search(r'불가|불가능|안 됨|제외|일부|경우|한해|매장에 따라|휘핑|크림', quote):
+            continue
+        selected = ''
+        choice = re.fullmatch(r'(?:우유|밀크)\s*선택\s*[:：]?\s*(.+)', quote)
+        if choice:
+            selected = choice[1]
+        else:
+            clauses = re.findall('(' + option_word + r'\s*(?:우유|밀크)?)(?:로|으로)\s*(?:변경|대체)(?:\s*가능)?', quote)
+            selected = ' / '.join(clauses)
+        options = list(dict.fromkeys(v for k, v in MILKS if k in selected))
+        if not options:
+            continue
+        matches = [p for p in previous if any(_identity(p) == _identity(v) for v in variants)]
+        for p in matches:
+            if not p.get('drinkKey'):
+                continue
+            fresh = next(v for v in variants if _identity(v) == _identity(p))
+            records.append(dict(drinkKey=p['drinkKey'], sourceUrl=url, checkedAt=date.today().isoformat(),
+                                status='verified', options=options, quote=quote, scope='recipe',
+                                temperature=p.get('temperature'), sizeLabel=p.get('sizeLabel'),
+                                volumeMl=fresh.get('volumeMl'), kcal=fresh.get('kcal'), sugarG=fresh.get('sugarG'),
+                                caffeineMg=fresh.get('caffeineMg'), caffeineStatus=fresh.get('caffeineStatus')))
+        if records:
+            break
+    return records
+
+
+def _normalized_name(name):
+    return re.sub(r'\s+', '', unicodedata.normalize('NFC', name or '')).casefold()
+
+
+def _identity(row):
+    return tuple(row.get(k) for k in ('menuName', 'temperature', 'sizeLabel', 'caffeineStatus'))
+
+
+def collect(brand, fetch, previous):
+    """Return fresh rows plus separate, auditable menu/milk observations."""
+    config = BRANDS[brand]
+    pending = [(u, None, None) for u in config['seeds']] + [(u, None, 'brand-milk') for u in config.get('milkSources', [])]
+    seen, rows, milk, observations = set(), [], [], []
+    prior = {_identity(p): p for p in previous if p.get('brandSlug') == brand}
+    failed = 0
+    while pending:
+        url, post_data, purpose = pending.pop(0)
+        request_key = (url, post_data)
+        if request_key in seen:
+            continue
+        seen.add(request_key)
+        try:
+            body = fetch(url, data=post_data, headers={'Content-Type': 'application/x-www-form-urlencoded'}) if post_data else fetch(url)
+            html = _decode(body)
+            root = Tree(html).root
+            parser = PARSERS.get(brand)
+            parsed, block = parser(brand, root, url) if parser else ([], root)
+            if brand == 'pascucci' and post_data:
+                parsed, block = _parse_pascucci(brand, root, purpose, html)
+                for variant in parsed:
+                    variant['notes'] = post_data.decode('ascii')
+            elif brand == 'coffeebay' and '/homepage-menus?' in url:
+                parsed, block = _parse_bay(brand, html, config['seeds'][0])
+            digest = sha256(body if isinstance(body, bytes) else body.encode()).hexdigest()
+            for row in parsed:
+                old = prior.get(_identity(row))
+                if old and old.get('drinkKey'):
+                    fields = {k: v for k, v in row.items() if k not in ('brandSlug', 'brandName', 'menuName', 'temperature', 'sizeLabel', 'caffeineStatus', 'sourceUrl', 'checkedAt') and (v is not None or k in ('kcal', 'sugarG', 'sodiumMg', 'carbsG', 'fatG', 'satFatG', 'proteinG', 'caffeineMg'))}
+                    rows.append(dict(drinkKey=old['drinkKey'], fields=fields, sourceUrl=url, checkedAt=row['checkedAt']))
+                else:
+                    known_name = any(_normalized_name(p.get('menuName')) == _normalized_name(row['menuName']) for p in prior.values())
+                    known_detail = any(p.get('sourceUrl') == row['sourceUrl'] for p in prior.values()) and bool(re.search(r'View\.pb|view\.php|manu-pop', row['sourceUrl']))
+                    if known_name or known_detail:
+                        observations.append(dict(kind='identity-conflict', sourceUrl=row['sourceUrl'], checkedAt=row['checkedAt'], details='Fresh variant conflicts with an existing name/source; withheld for review.', proposedIdentity=list(_identity(row))))
+                    else:
+                        rows.append(row)
+            product_milk = _milk_evidence(block, url, parsed, previous)
+            milk.extend(product_milk)
+            if not product_milk and block.parent is not None and parsed:
+                for local in block.walk():
+                    quote = local.text()
+                    if local.tag in ('p', 'li') and 0 < len(quote) < 300 and any(k in quote for k, _ in MILKS) and re.search(r'선택|변경|대체|불가', quote):
+                        observations.append(dict(kind='milk-option-review', sourceUrl=url, checkedAt=date.today().isoformat(), quote=quote, status='unknown', details='Product wording is incomplete or restricted; no recipe suitability inferred.'))
+            if purpose == 'brand-milk':
+                quotes = [n.text() for n in root.walk() if n.tag in ('p', 'li', 'dd') and 0 < len(n.text()) < 400 and any(k in n.text() for k, _ in MILKS)]
+                for quote in dict.fromkeys(quotes):
+                    milk.append(dict(sourceUrl=url, checkedAt=date.today().isoformat(), scope='brand', status='unknown', options=[], quote=quote, details='Brand/store statement only; no recipe-level substitution inference.'))
+            observations.append(dict(kind='official-menu-page', sourceUrl=url, checkedAt=date.today().isoformat(), sha256=digest,
+                                     parsedRows=len(parsed), discoveredLinks=len(_links(brand, root, html, url))))
+            discovered = _links(brand, root, html, url)
+            if hasattr(fetch, 'order_urls'):
+                discovered = fetch.order_urls(discovered)
+            pending.extend((u, None, None) for u in discovered if (u, None) not in seen and urlsplit(u).hostname in config['hosts'])
+            if brand == 'pascucci' and not post_data:
+                detail_requests = []
+                for product in root.find('a'):
+                    product_id = product.attrs.get('data-productseq')
+                    if product_id and product_id.isdigit():
+                        detail_requests.append((urljoin(url, '/product/ajax/productDetail.asp'), ('productSeq=' + product_id).encode()))
+                if hasattr(fetch, 'order_requests'):
+                    detail_requests = fetch.order_requests(detail_requests)
+                pending.extend((detail_url, detail_data, url) for detail_url, detail_data in detail_requests)
+            if brand == 'coffeebay' and '/menu/coffeebay' in url:
+                for script in root.find('script'):
+                    src = script.attrs.get('src', '')
+                    if '/_next/static/chunks/' in src:
+                        pending.append((urljoin(url, src), None, 'public-menu-script'))
+            if brand == 'coffeebay' and purpose == 'public-menu-script' and 'https://brain.stg.togi.sh' in html and 'brandId:27' in html:
+                pending.append(('https://brain.stg.togi.sh/homepage-menus?brandId=27&page=0&size=1000&sort=sortOrder%2Casc&category=%EC%BB%A4%ED%94%BC%EB%B2%A0%EC%9D%B4&status=VISIBLE', None, None))
+            if not parsed and (post_data or '/homepage-menus?' in url):
+                observations.append(dict(kind='layout-review-required', sourceUrl=url, checkedAt=date.today().isoformat(),
+                                         details='No supported nutrition variants parsed from public product response; manual review required.'))
+        except Exception as exc:
+            failed += 1
+            observations.append(dict(kind='source-unavailable', sourceUrl=url, checkedAt=date.today().isoformat(), details=type(exc).__name__ + ': ' + str(exc)[:200]))
+            # Transport budget exhaustion is a legitimate partial run, not a
+            # reason to retry each queued URL and flood review observations.
+            if 'budget' in str(exc).lower():
+                break
+    milk.append(dict(sourceUrl=config['seeds'][0], checkedAt=date.today().isoformat(), scope='brand', status='unknown', options=[],
+                     quote='', details='Only product-local explicit replacement wording qualifies; missing evidence is unknown.'))
+    # Identical rows can occur in NEW and regular categories; preserve distinct
+    # official variants but do not submit the same identity twice.
+    unique = {}
+    for row in rows:
+        key = ('existing', row['drinkKey']) if 'drinkKey' in row else ('new',) + _identity(row)
+        if key in unique and unique[key] is None:
+            continue
+        if key in unique and unique[key] != row:
+            # Ignore harmless category/source differences, but never choose a
+            # numeric conflict by fetch order. Withhold both and request review.
+            before = unique[key].get('fields', unique[key])
+            after = row.get('fields', row)
+            numeric = [target for _, target, _ in FIELDS] + ['volumeMl', 'rawNutrition']
+            if any(before.get(k) != after.get(k) for k in numeric):
+                observations.append(dict(kind='duplicate-conflict', sourceUrl=row['sourceUrl'], checkedAt=date.today().isoformat(), details='Different official values for one identity; withheld.'))
+                unique[key] = None
+        else:
+            unique.setdefault(key, row)
+    review_count = sum(o['kind'] in ('identity-conflict', 'duplicate-conflict', 'layout-review-required') for o in observations)
+    status = 'partial' if (failed or review_count or pending) and rows else 'failed' if failed and not rows else 'ok' if rows else 'review'
+    return dict(rows=[r for r in unique.values() if r is not None], milk=milk, observations=observations, status=status,
+                details=dict(menuStatus=status, milkStatus='ok' if any(m.get('scope') == 'recipe' for m in milk) else 'unknown',
+                             pagesAttempted=len(seen), sourceFailures=failed, reviewObservations=review_count, pendingPages=len(pending)))

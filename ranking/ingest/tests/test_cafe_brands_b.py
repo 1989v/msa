@@ -1,0 +1,141 @@
+"""Small authored examples exercise source layouts, not a saved menu corpus."""
+import unittest
+from src import cafe_brands_b as b
+
+
+class BrandCollectorTest(unittest.TestCase):
+    def parse(self, slug, html, url='https://example.test/menu'):
+        return b.PARSERS[slug](slug, b.Tree(html).root, url)[0]
+
+    def test_11_brands_have_official_seed_hosts(self):
+        self.assertEqual(len(b.BRANDS), 11)
+        for config in b.BRANDS.values():
+            self.assertTrue(config['seeds'])
+            for url in config['seeds']:
+                self.assertIn(b.urlsplit(url).hostname, config['hosts'])
+
+    def test_scalar_ranges_and_limits_are_not_estimates(self):
+        for text in ('-', '', '불검출', '10mg이하', '1g 미만', '1~2', '3cal'):
+            self.assertIsNone(b._number(text), text)
+        self.assertEqual(b._number('1,068.79 mg'), 1068.79)
+        self.assertEqual(b._number('0.50(0.9%) g'), .5)
+
+    def test_paul_real_size_mapping_and_no_comment_volume(self):
+        html = '<div class="menuInfo"><div class="menuTit"><dt><span>Ice Latte</span>아이스 라떼</dt></div><ul class="info"><li>구분 Iced</li></ul><select id="pSize"><option value="S">Standard</option></select><div id="pSize_S"><span class="sizeMl">제공량(ml)<span>360</span></span><li><span class="tit">카페인(mg)</span><span class="num">10mg이하</span></li><li><span class="tit">열량(kcal)</span><span class="num">100</span></li></div></div>'
+        row = self.parse('paulbassett', html)[0]
+        self.assertEqual((row['menuName'], row['temperature'], row['sizeLabel'], row['volumeMl']), ('아이스 라떼', 'ICE', 'Standard', 360))
+        self.assertIsNone(row['caffeineMg'])
+        self.assertEqual(row['rawNutrition']['카페인(mg)'], '10mg이하')
+
+    def test_rowspan_keeps_gong_nutrition_aligned(self):
+        html = '<table><tr><th>메뉴명</th><th>구분</th><th>사이즈</th><th>컵 용량(ml)</th><th>열량(kcal)</th><th>카페인(mg)</th></tr><tr><td rowspan="2">티</td><td>COLD</td><td>L</td><td>473</td><td>10</td><td>0</td></tr><tr><td>HOT</td><td>L</td><td>414</td><td>20</td><td>2</td></tr></table>'
+        rows = self.parse('gongcha', html)
+        self.assertEqual([(r['menuName'], r['temperature'], r['caffeineMg']) for r in rows], [('티', 'ICE', 0), ('티', 'HOT', 2)])
+
+    def test_mammoth_columns_do_not_convert_oz_or_blanks(self):
+        html = '<div class="i_tit"><strong>라떼</strong></div><table><tr><th>구분</th><th>HOT(16oz)</th><th>ICE(22oz)</th></tr><tr><td>칼로리 (Kcal)</td><td>100</td><td>-</td></tr><tr><td>카페인 (mg)</td><td>20</td><td></td></tr></table>'
+        rows = self.parse('mammoth', html)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['sizeLabel'], '16oz')
+        self.assertIsNone(rows[0]['volumeMl'])
+
+    def test_banhada_real_header_size_and_temperature(self):
+        html = '<p class="menu_title">티<br><span>Tea</span></p><table><tr><th>ICED</th><th>톨<br><span>360ml(12oz)</span></th></tr><tr><td>열량(Kcal)</td><td>50</td></tr><tr><td>카페인(mg)</td><td>-</td></tr></table>'
+        row = self.parse('coffeebanhada', html)[0]
+        self.assertEqual((row['temperature'], row['sizeLabel'], row['volumeMl']), ('ICE', '톨', 360))
+        self.assertIsNone(row['caffeineMg'])
+
+    def test_bean_missing_caffeine_is_not_zero(self):
+        html = '<ul class="menu_list"><li><span class="kor">티</span><div class="info"><dl><dt>10</dt><dd>열량 Kcal</dd></dl></div></li></ul>'
+        row = self.parse('coffeebean', html)[0]
+        self.assertEqual(row['caffeineStatus'], 'UNDISCLOSED')
+        self.assertIsNone(row['volumeMl'])
+
+    def test_dalkomm_splits_each_size_not_last_value(self):
+        html = '<li><p class="title">커피</p><div class="hover-info"><ul class="spec"><li><p>[Size : Regular]</p><p>제공량 355ml, 칼로리 6kcal, 카페인 136mg</p><p>[Size : Large]</p><p>제공량 473ml, 칼로리 8kcal, 카페인 204mg</p></li></ul></div></li>'
+        rows = self.parse('dalkomm', html)
+        self.assertEqual([(r['sizeLabel'], r['kcal']) for r in rows], [('Regular', 6), ('Large', 8)])
+
+    def test_pascucci_posts_only_discovered_ids(self):
+        seen = []
+        def fetch(url, **kwargs):
+            seen.append((url, kwargs))
+            return b'<a data-productseq="2763"></a>' if 'productList' in url else b''
+        result = b.collect('pascucci', fetch, [])
+        self.assertTrue(any(k.get('data') == b'productSeq=2763' for _, k in seen))
+        self.assertTrue(any(o['kind'] == 'layout-review-required' for o in result['observations']))
+
+    def test_pascucci_literal_size_branches_and_g_not_ml(self):
+        html = '<h1><strong>라떼</strong></h1><select id="sizeGubun"><option value="REGULAR">Regular<!-- 385ml --></option><option value="LARGE">Large</option></select><script>if($(this).val() == "REGULAR"){nutriHtml += "<li><p>300<small>g</small></p><span>총 내용량</span></li>";nutriHtml += "<li><p>240<small>kcal</small></p><span>kcal</span></li>";}else if($(this).val() == "LARGE"){nutriHtml += "<li><p>320<small>kcal</small></p><span>kcal</span></li>";}</script>'
+        rows, _ = b._parse_pascucci('pascucci', b.Tree(html).root, 'https://www.pascucci.co.kr/product/productList.asp?typeCode=00100020', html)
+        self.assertEqual([(r['sizeLabel'], r['kcal']) for r in rows], [('Regular', 240), ('Large', 320)])
+        self.assertIsNone(rows[0]['volumeMl'])
+        self.assertEqual(rows[0]['servingBasis'], '300g')
+
+    def test_coffeebay_response_filters_food_and_does_not_infer_missing_caffeine(self):
+        import json
+        data = {'content': [{'name': '티(HOT/ICE)', 'subcategory': '주스&티', 'nutrition': '1회제공량 360ml 열량: 30kcal 당류: 4g'}, {'name': '케이크', 'subcategory': '디저트', 'nutrition': '열량: 40kcal'}]}
+        rows, _ = b._parse_bay('coffeebay', json.dumps(data), 'https://www.coffeebay.com/menu/coffeebay')
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({r['temperature'] for r in rows}, {'HOT', 'ICE'})
+        self.assertTrue(all(r['caffeineStatus'] == 'UNDISCLOSED' for r in rows))
+
+    def test_hollys_alternative_size_annotation_is_not_separate_variant(self):
+        html = '<div class="menu_info02"><span class="ft16B">제품영양정보 (1회 제공량 / Regular / 354ml 기준 (Grande / 472ml))</span><table><caption>라떼</caption><tr><th></th><th>칼로리</th><th>카페인</th></tr><tr><th>HOT</th><td>100kcal</td><td>-</td></tr></table></div>'
+        rows = self.parse('hollys', html)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['sizeLabel'], rows[0]['volumeMl']), ('Regular', 354))
+
+    def test_milk_requires_explicit_replacement_for_exact_variant(self):
+        variant = dict(brandSlug='paulbassett', menuName='라떼', temperature='HOT', sizeLabel='Standard', caffeineStatus='DISCLOSED', drinkKey='key')
+        root = b._first(b.Tree('<div><p>오트 라떼</p><li>우유 선택 오리지널 / 저지방 / 락토프리 / 오트</li></div>').root, 'div')
+        records = b._milk_evidence(root, 'https://official.test/product', [variant], [variant])
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]['options'], ['low-fat', 'lactose-free', 'oat'])
+        self.assertNotIn('오트 라떼', records[0]['quote'])
+        self.assertEqual(b._milk_evidence(b.Tree('<p>오트 라떼</p>').root, 'url', [variant], [variant]), [])
+
+    def test_negative_and_unknown_are_distinct(self):
+        variant = dict(menuName='라떼', temperature='HOT', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
+        records = b._milk_evidence(b._first(b.Tree('<div><p>오트 우유 변경 불가</p></div>').root, 'div'), 'url', [variant], [variant])
+        self.assertEqual(records, [])
+        result = b.collect('gongcha', lambda _: b'', [])
+        self.assertEqual(result['milk'][0]['status'], 'unknown')
+
+    def test_milk_scope_native_ingredients_and_conditional_negation(self):
+        v = dict(menuName='라떼', temperature='HOT', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
+        for text in ('오트 변경 가능, 두유 변경 불가', '오트 우유는 일부 매장에 한해 선택 가능', '오트 라떼 위에 우유 휘핑크림'):
+            block = b._first(b.Tree('<div><p>' + text + '</p></div>').root, 'div')
+            self.assertEqual(b._milk_evidence(block, 'url', [v], [v]), [])
+        block = b._first(b.Tree('<div><p>아몬드 시럽 라떼는 오트 밀크로 변경 가능</p></div>').root, 'div')
+        self.assertEqual(b._milk_evidence(block, 'url', [v], [v])[0]['options'], ['oat'])
+        root = b.Tree('<header>우유 선택 오트</header><div>라떼</div>').root
+        self.assertEqual(b._milk_evidence(root, 'url', [v], [v]), [])
+
+    def test_failure_has_dated_url_observation(self):
+        def fetch(url):
+            raise TimeoutError('inaccessible official origin')
+        result = b.collect('mammothexpress', fetch, [])
+        self.assertEqual(result['status'], 'failed')
+        self.assertTrue(all(o.get('sourceUrl') and o.get('checkedAt') for o in result['observations']))
+
+    def test_exact_previous_key_updates_and_identity_mismatch_review(self):
+        html = '<table><tr><th>메뉴명</th><th>구분</th><th>사이즈</th><th>컵 용량(ml)</th><th>열량(kcal)</th><th>카페인(mg)</th></tr><tr><td>티</td><td>COLD</td><td>L</td><td>473</td><td>10</td><td>0</td></tr></table>'
+        previous = [dict(brandSlug='gongcha', menuName='티', temperature='ICE', sizeLabel='L', caffeineStatus='ZERO', drinkKey='exact-key', kcal=20)]
+        result = b.collect('gongcha', lambda _: html.encode(), previous)
+        self.assertEqual(result['rows'][0]['drinkKey'], 'exact-key')
+        self.assertEqual(result['rows'][0]['fields']['kcal'], 10)
+        self.assertNotIn('caffeineStatus', result['rows'][0]['fields'])
+        previous[0]['menuName'] = ' 티 '
+        spaced = b.collect('gongcha', lambda _: html.encode(), previous)
+        self.assertEqual(spaced['rows'], [])
+        self.assertTrue(any(o['kind'] == 'identity-conflict' for o in spaced['observations']))
+        previous[0]['menuName'] = '티'
+        previous[0]['temperature'] = 'HOT'
+        result = b.collect('gongcha', lambda _: html.encode(), previous)
+        self.assertEqual(result['rows'], [])
+        self.assertTrue(any(o['kind'] == 'identity-conflict' for o in result['observations']))
+
+
+if __name__ == '__main__':
+    unittest.main()
