@@ -1,0 +1,590 @@
+"""Conservative public-source adapters; absence never deletes a recipe.
+
+Only fields with explicit source units are normalised. Unsupported detail formats
+are reported for review rather than fed through a heuristic nutrition parser.
+"""
+import hashlib
+import json
+import re
+from datetime import date
+from html import unescape, escape
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse, urlencode
+
+BRAND_NAMES = dict(starbucks='스타벅스', ediya='이디야', mega='메가MGC커피', compose='컴포즈커피', paik='빽다방', theventi='더벤티', dunkin='던킨(한국)', parisbaguette='파리바게뜨', twosome='투썸플레이스', uzi='우지커피')
+
+BRANDS = {
+    'starbucks': {'seeds': ['https://www.starbucks.co.kr/menu/drink_list.do'], 'hosts': ['www.starbucks.co.kr', 'www.shinsegaegroupnewsroom.com'], 'milkSources': ['https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-mz-generation/']},
+    'ediya': {'seeds': ['https://www.ediya.com/contents/drink.html?chked_val=12,13,14,15,16,83,155,'], 'hosts': ['www.ediya.com']},
+    'mega': {'seeds': ['https://mega-mgccoffee.com/menu/menu.php?page=1&menu_category1=1&menu_category2=1&category=&list_checkbox_all=all'], 'hosts': ['mega-mgccoffee.com']},
+    'compose': {'seeds': ['https://composecoffee.com/'], 'hosts': ['composecoffee.com']},
+    'paik': {'seeds': ['https://paikdabang.com/menu/menu_coffee/', 'https://paikdabang.com/menu/menu_drink/', 'https://paikdabang.com/menu/menu_ccino/'], 'hosts': ['paikdabang.com']},
+    'theventi': {'seeds': ['https://www.theventi.co.kr/new2022/menu/all.html'], 'hosts': ['www.theventi.co.kr']},
+    'dunkin': {'seeds': ['https://www.dunkindonuts.co.kr/menu?cat=6', 'https://www.dunkindonuts.co.kr/menu?cat=3'], 'hosts': ['www.dunkindonuts.co.kr']},
+    'parisbaguette': {'seeds': ['https://www.paris.co.kr/products/?cat1=%EC%BB%A4%ED%94%BC-%EC%9D%8C%EB%A3%8C'], 'hosts': ['www.paris.co.kr']},
+    'twosome': {'seeds': ['https://www.twosome.co.kr/co/annoList.do'], 'hosts': ['www.twosome.co.kr', 'mcdn.twosome.co.kr']},
+    'uzi': {'seeds': ['https://oozycoffee.com/coffee', 'https://oozycoffee.com/27', 'https://oozycoffee.com/28', 'https://oozycoffee.com/29', 'https://oozycoffee.com/30', 'https://oozycoffee.com/31'], 'hosts': ['oozycoffee.com', 'www.oozycoffee.com']},
+}
+
+
+class Node:
+    def __init__(self, tag='', attrs=()):
+        self.tag, self.attrs, self.children = tag, dict(attrs), []
+
+    def text(self):
+        return re.sub(r'\s+', ' ', ' '.join(c.text() if isinstance(c, Node) else c for c in self.children)).strip()
+
+    def find(self, tag=None, cls=None):
+        out = []
+        for c in self.children:
+            if isinstance(c, Node):
+                if (tag is None or c.tag == tag) and (cls is None or cls in c.attrs.get('class', '').split()):
+                    out.append(c)
+                out.extend(c.find(tag, cls))
+        return out
+
+
+class Document(HTMLParser):
+    def __init__(self, text):
+        super().__init__(convert_charrefs=True)
+        self.root = Node()
+        self.stack = [self.root]
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, attrs)
+        self.stack[-1].children.append(n)
+        if tag not in {'br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr', 'area', 'embed'}:
+            self.stack.append(n)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, text):
+        if self.stack[-1].tag not in {'script', 'style'}:
+            self.stack[-1].children.append(text)
+
+
+def _number(value, unit):
+    # Do not turn ranges, inequalities, missing units, cal, or '-' into numbers.
+    m = re.fullmatch(r'\(?\s*([0-9]+(?:\.[0-9]+)?)\s*' + re.escape(unit) + r'\s*\)?', value, re.I)
+    return float(m[1]) if m else None
+
+
+def _identity(name):
+    temperature = 'ICE' if re.search(r'\b(?:ICE|ICED)\b|아이스', name, re.I) else ('HOT' if re.search(r'\bHOT\b', name, re.I) else None)
+    size = re.search(r'\((L|EX)\)', name)
+    return temperature, size[1] if size else None
+
+
+def _recipe(brand, name, raw, url, text, english=None):
+    temperature, size = _identity(name)
+    if brand == 'paik' and '빽사이즈' in name:
+        size = '빽사이즈'
+    if brand == 'parisbaguette' and '빅 ' in name:
+        size = '빅'
+    fields = {}
+    for label, field, unit in [('열량', 'kcal', 'kcal'), ('칼로리', 'kcal', 'kcal'), ('당류', 'sugarG', 'g'), ('단백질', 'proteinG', 'g'), ('포화지방', 'satFatG', 'g'), ('나트륨', 'sodiumMg', 'mg'), ('카페인', 'caffeineMg', 'mg')]:
+        if label in raw:
+            value = _number(raw[label], unit)
+            if value is not None:
+                fields[field] = value
+    caffeine = fields.get('caffeineMg')
+    status = 'DECAF' if re.search('디카페인|decaf', name, re.I) else ('ZERO' if caffeine == 0 else 'DISCLOSED' if '카페인' in raw and raw['카페인'].strip('() ') not in {'', '-', '불검출'} else 'UNDISCLOSED')
+    volume = re.search(r'컵용량\s*:?\s*(\d+(?:\.\d+)?)\s*ml\b', text, re.I)
+    if volume:
+        fields['volumeMl'] = float(volume[1])
+    return dict(brandSlug=brand, menuName=name, menuNameEn=english, temperature=temperature, sizeLabel=size, caffeineStatus=status, rawNutrition=raw, sourceUrl=url, **fields)
+
+
+def _parse(brand, html, url):
+    root = Document(html).root
+    out = []
+    if brand == 'mega':
+        for li in root.find('li'):
+            modal = li.find(cls='inner_modal')
+            if not modal:
+                continue
+            m = modal[0]
+            titles = m.find(cls='cont_text_title')
+            if not titles:
+                continue
+            raw = {}
+            for n in m.find('li'):
+                hit = re.fullmatch(r'(포화지방|당류|나트륨|단백질|카페인)\s+(.+)', n.text())
+                if hit:
+                    raw[hit[1]] = hit[2]
+            kcal = re.search(r'1회 제공량\s+([^ ]+)', m.text())
+            if kcal:
+                raw['열량'] = kcal[1]
+            title = titles[0].text()
+            labels = li.find(cls='cont_gallery_list_label')
+            temp = next((n.text() for n in labels if n.text() in {'HOT', 'ICE'}), None)
+            row = _recipe(brand, title, raw, url, m.text())
+            row['temperature'] = temp
+            out.append(row)
+    elif brand == 'paik':
+        for panel in root.find(cls='hover'):
+            titles = panel.find('h3')
+            table = panel.find(cls='ingredient_table')
+            if not titles or not table:
+                continue
+            raw = {}
+            for li in table[0].find('li'):
+                cells = li.find('div')
+                if len(cells) != 2:
+                    continue
+                hit = re.fullmatch(r'(.+?)\s*\((kcal|mg|g)\)', cells[0].text())
+                if hit:
+                    raw[hit[1].strip()] = cells[1].text() + hit[2]
+            out.append(_recipe(brand, titles[0].text(), raw, url, panel.text()))
+    elif brand == 'ediya':
+        for panel in root.find(cls='pro_detail'):
+            if not re.fullmatch(r'nutri_[0-9]+', panel.attrs.get('id', '')):
+                continue
+            titles = panel.find('h2')
+            if not titles:
+                continue
+            title = titles[0]
+            name = ' '.join(c for c in title.children if isinstance(c, str)).strip()
+            if re.search('아포가토|아포카토', name):
+                continue  # Ice-cream dessert, retained as source discovery below.
+            raw = {}
+            for dl in panel.find('dl'):
+                dt, dd = dl.find('dt'), dl.find('dd')
+                if dt and dd:
+                    raw[dt[0].text()] = dd[0].text()
+            row = _recipe(brand, name, raw, url, panel.text(), title.find('span')[0].text() if title.find('span') else None)
+            row['_officialId'] = panel.attrs.get('id')
+            row['sourceUrl'] = url + '#' + panel.attrs['id']
+            allergies = panel.find(cls='pro_allergy')
+            if allergies:
+                row['allergens'] = allergies[0].text()
+            servings = panel.find(cls='pro_size')
+            if servings:
+                row['servingBasis'] = servings[0].text()
+            if 'chked_val=155,' in url:
+                row['caffeineStatus'] = 'DECAF'
+            out.append(row)
+    elif brand == 'uzi':
+        for caption in root.find('div'):
+            if not caption.attrs.get('id', '').startswith('caption_'):
+                continue
+            title = caption.find('h4')
+            if not title:
+                continue
+            name = title[0].text()
+            if re.search('아포카토|아포가토', name):
+                continue
+            row = _recipe(brand, name, {}, url, caption.text())
+            size = re.search(r'\(([0-9]+(?:\.[0-9]+)?oz)\)', name, re.I)
+            if size:
+                row['sizeLabel'] = size[1]
+            row['notes'] = 'Official menu name and description only; nutrition not disclosed on this source.'
+            out.append(row)
+    elif brand == 'parisbaguette':
+        titles = root.find('h1', 'product-name')
+        nutrition = root.find(cls='product-nutrition')
+        if titles and nutrition and '빙수' not in titles[0].text():
+            name, text = titles[0].text(), nutrition[0].text()
+            raw = {}
+            for label, unit, value in re.findall(r'(칼로리|나트륨|당류|포화지방|단백질|카페인)\((kcal|mg|g)\)\s*:\s*([0-9.]+)', text):
+                raw[label] = value + unit
+            row = _recipe(brand, name, raw, url, text)
+            token = re.search(r'(?:^|[-/])(hot|ice|iced)(?:[-/]|$)', urlparse(url).path, re.I)
+            if row['temperature'] is None and token:
+                row['temperature'] = 'HOT' if token[1].lower() == 'hot' else 'ICE'
+            serving = re.search(r'총 내용량\s*:\s*([0-9.]+\s*(?:g|ml))', text)
+            if serving:
+                row['servingBasis'] = '총 내용량: ' + serving[1]
+                if serving[1].endswith('ml'):
+                    row['volumeMl'] = float(serving[1][:-2])
+            allergies = root.find(cls='product-allergy')
+            if allergies:
+                descriptions = allergies[0].find(cls='product-info-group-description')
+                if descriptions:
+                    row['allergens'] = descriptions[0].text()
+            out.append(row)
+    elif brand == 'theventi':
+        title = root.find('p', 'tit')
+        if not title:
+            return []
+        name = title[0].text()
+        if re.search('빙수|아이스크림|원액|드립백|커피백|머핀|쿠키|케이크|베이글|샌드위치|크로플|스콘', name):
+            return []
+        descriptions = root.find('div', 'txt')
+        description = descriptions[0].text() if descriptions else ''
+        basis = re.search(r'영양성분 및 성분별 기준치\s*:\s*([^*]+?)(?:기준)', description)
+        basis_text = basis[1] if basis else ''
+        for table in root.find('table'):
+            headers = table.find('th')
+            if len(headers) != 8 or '카페인' not in ' '.join(n.text() for n in headers):
+                continue
+            for tr in table.find('tr'):
+                cells = tr.find('td')
+                if len(cells) != 8:
+                    continue
+                serving = cells[0].text()
+                size_matches = re.findall(r'(미디엄|라지|점보)\s*\(([0-9.]+)ml\)', basis_text or serving)
+                if len(size_matches) > 1:
+                    continue
+                row_raw = {}
+                for cell, label, unit in zip(cells[1:7], ['열량','당류','단백질','포화지방','나트륨','카페인'], ['kcal','g','g','g','mg','mg']):
+                    value = cell.text()
+                    row_raw[label + ' 원문'] = value
+                    numeric = re.fullmatch(r'(?:고카페인\s*)?([0-9]+(?:\.[0-9]+)?)(?:\s*\([0-9.]+%\))?', value)
+                    row_raw[label] = numeric[1] + unit if numeric else value
+                row = _recipe(brand, name, row_raw, url, description)
+                if re.search(r'아이스|ICED|ICE', serving + ' ' + basis_text, re.I):
+                    row['temperature'] = 'ICE'
+                elif re.search(r'HOT|핫', serving + ' ' + basis_text, re.I):
+                    row['temperature'] = 'HOT'
+                if size_matches:
+                    row['sizeLabel'], volume = size_matches[0]
+                    row['volumeMl'] = float(volume)
+                row['servingBasis'] = basis.group(0) if basis else serving
+                row['allergens'] = cells[7].text() if cells[7].text() != '-' else None
+                out.append(row)
+    elif brand == 'dunkin':
+        page = _inertia(html)
+        detail = page.get('productCategory', {}).get('data', {})
+        for item in detail.get('PRODUCTS', []):
+            raw = {}
+            for key, label, unit in [('KCAL', '열량', 'kcal'), ('SUGARS', '당류', 'g'), ('PROTEIN', '단백질', 'g'), ('FAT', '포화지방', 'g'), ('NATRIUM', '나트륨', 'mg'), ('CAFFEINE', '카페인', 'mg')]:
+                value = item.get('NUTRITION_' + key)
+                if value is not None:
+                    raw[label] = str(value) + unit
+            # Asterisk denotes the official high-caffeine footnote, not a digit.
+            if raw.get('카페인', '').endswith('*mg'):
+                raw['카페인 원문'] = raw['카페인']
+                raw['카페인'] = raw['카페인'].replace('*mg', 'mg')
+            row = _recipe(brand, item['TITLE'], raw, url, item.get('EXPLAIN', ''), item.get('E_TITLE'))
+            size = re.search(r'\((S|R|L|K)\)', item['TITLE'])
+            row['sizeLabel'] = size[1] if size else None
+            row['allergens'] = item.get('ALLERGY')
+            row['_milkText'] = item.get('EXPLAIN') or ''
+            serving = item.get('NUTRITION_SERVING')
+            if serving:
+                row['servingBasis'] = str(serving) + 'g'
+            out.append(row)
+    return out
+
+
+def _inertia(html):
+    hit = re.search(r'data-page="([^"]+)"', html)
+    return json.loads(unescape(hit[1])).get('props', {}) if hit else {}
+
+
+def _merge_rows(rows, previous, checked):
+    """Match exact public identity; never fan out one nutrition table to sizes."""
+    output, seen = [], set()
+    # Conflicting source rows need review; never keep an arbitrary first value.
+    variants = {}
+    for r in rows:
+        ident = tuple(r.get(k) for k in ('menuName', 'temperature', 'sizeLabel', 'caffeineStatus'))
+        variants.setdefault(ident, set()).add(json.dumps(r.get('rawNutrition'), sort_keys=True))
+    identity = lambda r: tuple(r.get(k) for k in ('menuName', 'temperature', 'sizeLabel', 'caffeineStatus'))
+    index = {}
+    for p in previous:
+        index.setdefault(identity(p), []).append(p)
+    for row in rows:
+        key = identity(row)
+        if len(variants[key]) > 1:
+            continue
+        row = {k: v for k, v in row.items() if not k.startswith('_')}
+        if key in seen:
+            continue
+        seen.add(key)
+        candidates = index.get(key, [])
+        if not candidates and row.get('brandSlug') in {'parisbaguette', 'theventi'}:
+            candidates = [p for p in previous if p.get('sourceUrl') == row['sourceUrl'] and all(p.get(k) == row.get(k) for k in ('temperature','sizeLabel')) and (p.get('caffeineStatus') == row.get('caffeineStatus') or row.get('caffeineStatus') == 'UNDISCLOSED')]
+        if len(candidates) == 1 and candidates[0].get('drinkKey'):
+            fields = {k: v for k, v in row.items() if k not in {'brandSlug', 'brandName', 'checkedAt', 'menuName', 'temperature', 'sizeLabel', 'caffeineStatus', 'sourceUrl'} and v is not None}
+            output.append({'drinkKey': candidates[0]['drinkKey'], 'fields': fields, 'sourceUrl': row['sourceUrl'], 'checkedAt': checked})
+        elif not candidates:
+            if row.get('brandSlug') in {'parisbaguette','theventi'} and any(p.get('sourceUrl') == row['sourceUrl'] for p in previous):
+                continue  # An identity change at one product URL needs review, not a duplicate.
+            if not any(row.get(k) is not None for k in ('kcal','sugarG','proteinG','fatG','satFatG','carbsG','sodiumMg','caffeineMg')):
+                continue
+            same_name = [p for p in previous if p.get('menuName') == row['menuName']]
+            if any((row.get('temperature') is None and p.get('temperature') is not None) or (row.get('sizeLabel') is None and p.get('sizeLabel') is not None) for p in same_name):
+                continue  # Partial identity must not create a duplicate of an existing variant.
+            # Every DTO field is explicit; null means not publicly established.
+            defaults = dict.fromkeys(['menuNameEn', 'sizeLabel', 'temperature', 'servingBasis', 'volumeMl', 'kcal', 'sugarG', 'proteinG', 'fatG', 'satFatG', 'carbsG', 'sodiumMg', 'caffeineMg', 'allergens', 'priceKrw', 'sourceCategory', 'notes'])
+            complete = dict(defaults, **row)
+            complete.update(brandName=BRAND_NAMES[row['brandSlug']], checkedAt=checked)
+            complete.setdefault('priceNote', '공식 미표시')
+            output.append(complete)
+    return output
+
+
+def _product_milk(brand, html, url, variants, previous):
+    """Share B's conservative grammar while keeping A product boundaries exact."""
+    if __package__:
+        from .cafe_brands_b import Tree, _milk_evidence
+    else:
+        from cafe_brands_b import Tree, _milk_evidence
+    tree = Tree(html).root
+    groups = []
+    if brand == 'mega':
+        for block in tree.find('li'):
+            if not block.find(cls='inner_modal'):
+                continue
+            titles = block.find(cls='cont_text_title')
+            labels = [n.text() for n in block.find(cls='cont_gallery_list_label')]
+            if titles:
+                groups.append((block, [r for r in variants if r['menuName'] == titles[0].text() and (r.get('temperature') is None or r.get('temperature') in labels)]))
+    elif brand == 'paik':
+        for block in tree.find(cls='hover'):
+            names = [n.text() for n in block.find('h3')]
+            groups.append((block, [r for r in variants if r['menuName'] in names]))
+    elif brand == 'ediya':
+        for block in tree.find(cls='pro_detail'):
+            groups.append((block, [r for r in variants if r.get('_officialId') == block.attrs.get('id')]))
+    elif brand in {'parisbaguette', 'theventi'}:
+        blocks = tree.find(cls='product-info' if brand == 'parisbaguette' else 'pop-menu')
+        groups.extend((block, variants) for block in blocks)
+    elif brand == 'dunkin':
+        for row in variants:
+            local = Tree('<div><p>' + escape(row.get('_milkText', '')) + '</p></div>').root.find('div')[0]
+            groups.append((local, [row]))
+    output = []
+    for block, local_rows in groups:
+        if not local_rows:
+            continue
+        output.extend(_milk_evidence(block, url, local_rows, previous))
+        # Only a blanket, product-local prohibition can prove unavailability.
+        for node in block.walk():
+            quote = node.text()
+            if node.tag not in {'p','dd','li','span'} or len(quote) > 160:
+                continue
+            if not re.fullmatch(r'(?:본 제품은\s*)?(?:우유|밀크)\s*(?:변경|대체)(?:이|가|은)?\s*(?:불가|불가능)(?:합니다|한 제품입니다)?[.!]?', quote):
+                continue
+            for row in local_rows:
+                matches = [p for p in previous if tuple(p.get(k) for k in ('menuName','temperature','sizeLabel','caffeineStatus')) == tuple(row.get(k) for k in ('menuName','temperature','sizeLabel','caffeineStatus'))]
+                for old in matches:
+                    if old.get('drinkKey'):
+                        output.append(dict(drinkKey=old['drinkKey'], sourceUrl=url, checkedAt=date.today().isoformat(), status='unavailable', options=[], quote=quote, scope='recipe', **{k: row.get(k) for k in ('temperature','sizeLabel','volumeMl','kcal','sugarG','caffeineMg','caffeineStatus')}))
+    dedup = {}
+    for record in output:
+        dedup[(record['drinkKey'], record['status'], tuple(record['options']), record['quote'])] = record
+    return list(dedup.values())
+
+
+def _ordered(fetch, urls):
+    return fetch.order_urls(urls) if hasattr(fetch, 'order_urls') else urls
+
+
+def _starbucks_detail(html, url):
+    """Read official JSON-LD and cross-check its size against the live selector."""
+    for text in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S | re.I):
+        data = json.loads(text)
+        for product in data.get('@graph', []):
+            if product.get('@type') != 'Product' or product.get('category') != '음료':
+                continue
+            props = {p['name']: str(p['value']) for p in product.get('additionalProperty', [])}
+            size, volume = props.get('사이즈'), props.get('용량')
+            if not size or not volume or _number(volume, 'ml') is None:
+                return []
+            selectors = Document(html).root.find('select')
+            options = {n.text() for selector in selectors if selector.attrs.get('id') == 'delegateSize' for n in selector.find('option') if n.text().startswith(size) and volume in n.text()}
+            if len(options) == 1:
+                basis = next(iter(options))
+            else:
+                # The live page builds the representative label from this explicit
+                # official size table. Match both metadata size AND ml; no oz conversion.
+                mappings = re.findall(r"size_en_nm\s*:\s*'([^']+)'\s*,\s*size_ko_nm\s*:\s*'([^']+)'\s*,\s*oz_standard\s*:\s*[0-9.]+\s*,\s*ml_standard\s*:\s*([0-9.]+)", html)
+                matched = {(en, ko, ml) for en, ko, ml in mappings if en == size and float(ml) == _number(volume,'ml')}
+                if len(matched) != 1:
+                    return []
+                en, ko, ml = next(iter(matched))
+                basis = en + '(' + ko + ') / ' + volume
+            row = _recipe('starbucks', product['name'], {k: v for k, v in props.items() if k in {'칼로리','나트륨','포화지방','당류','단백질','카페인'}}, url, '', props.get('영문명'))
+            row.update(sizeLabel=basis.split('/')[0].strip(), volumeMl=_number(volume,'ml'), servingBasis=basis, allergens=props.get('알레르기 유발요인'))
+            row['temperature'] = _identity(product['name'] + ' ' + props.get('영문명',''))[0]
+            return [row]
+    return []
+
+
+def _starbucks(fetch, previous, html, checked):
+    codes = list(dict.fromkeys(re.findall(r'result\s*=\s*"(W[0-9]+)"', html)))
+    old_by_url = {p.get('sourceUrl'): p for p in previous}
+    rows, observations, errors, new_items = [], [], [], {}
+    for code in codes:
+        api = 'https://www.starbucks.co.kr/menu/productListAjax.do'
+        try:
+            data = fetch(api, data=urlencode(dict(CATE_CD=code, SOLD_OUT='1')).encode(), headers={'Content-Type': 'application/x-www-form-urlencoded'})
+            items = json.loads(data)['list']
+            discoveries = []
+            for item in items:
+                product_url = 'https://www.starbucks.co.kr/menu/drink_view.do?product_cd=' + str(item['product_CD'])
+                old = old_by_url.get(product_url)
+                if not old or item['product_NM'] != old.get('menuName'):
+                    discoveries.append(dict(menuName=item['product_NM'], sourceUrl=product_url, reason='Representative size needs detail review before adding a recipe'))
+                    if not old and not any(p.get('menuName') == item['product_NM'] for p in previous):
+                        new_items[product_url] = item['product_NM']
+                    continue
+                raw, fields = {}, {}
+                for key, label, unit, field in [('kcal','열량','kcal','kcal'), ('sat_FAT','포화지방','g','satFatG'), ('sugars','당류','g','sugarG'), ('protein','단백질','g','proteinG'), ('sodium','나트륨','mg','sodiumMg'), ('caffeine','카페인','mg','caffeineMg')]:
+                    value = str(item.get(key, '')).strip()
+                    raw[label] = value + unit if re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', value) else value
+                    parsed = _number(raw[label], unit)
+                    if parsed is not None:
+                        fields[field] = parsed
+                # A changed caffeine identity must be reviewed, never silently moved.
+                if old.get('caffeineStatus') == 'ZERO' and fields.get('caffeineMg', 0) != 0:
+                    discoveries.append(dict(menuName=item['product_NM'], sourceUrl=product_url, reason='Caffeine identity changed'))
+                    continue
+                fields['rawNutrition'] = raw
+                rows.append(dict(drinkKey=old['drinkKey'], fields=fields, sourceUrl=product_url, checkedAt=checked))
+            observations.append(dict(sourceUrl=api, checkedAt=checked, kind='menu-api', requestCategory=code, sha256=hashlib.sha256(data).hexdigest(), discovered=len(items), review=discoveries))
+        except Exception as exc:
+            errors.append(dict(sourceUrl=api, category=code, error=str(exc)[:300]))
+    for url in _ordered(fetch, list(new_items)):
+        try:
+            data = fetch(url)
+            html = data.decode('utf-8', errors='replace')
+            fresh = _starbucks_detail(html, url)
+            rows.extend(_merge_rows(fresh, previous, checked))
+            observations.append(dict(sourceUrl=url, checkedAt=checked, kind='new-product-detail', parsedRecipes=len(fresh), menuName=new_items[url], sha256=hashlib.sha256(data).hexdigest(), reason='Verified JSON-LD and representative size selector' if fresh else 'Unsupported representative size; not published'))
+        except Exception as exc:
+            errors.append(dict(sourceUrl=url, error=str(exc)[:300]))
+            if 'budget' in str(exc).lower():
+                break
+    return rows, observations, errors
+
+
+def collect(brand, fetch, previous):
+    if brand not in BRANDS:
+        raise ValueError('Unsupported brand: ' + brand)
+    checked = date.today().isoformat()
+    observations, parsed, errors, visited, pending = [], [], [], set(), list(BRANDS[brand]['seeds']) + list(BRANDS[brand].get('milkSources', []))
+    if brand == 'ediya':
+        pending.append('https://www.ediya.com/contents/drink.html?chked_val=155,')
+    count = 0
+    direct, recipe_milk, milk_pages = [], [], []
+    while pending:
+        url = pending.pop(0)
+        if url in visited:
+            continue
+        visited.add(url)
+        try:
+            if urlparse(url).hostname not in BRANDS[brand]['hosts']:
+                raise ValueError('Source outside brand allowlist')
+            data = fetch(url)
+            text = data.decode('utf-8', errors='replace')
+            if any(x in text.lower() for x in ('verify you are human', 'cf-chl-', 'captcha challenge')):
+                raise ValueError('Public source presents a human verification challenge')
+            root = Document(text).root
+            extracted = _parse(brand, text, url)
+            milk_pages.append((text, url, extracted))
+            if brand != 'uzi':
+                parsed.extend(extracted)
+            count += len(extracted)
+            links = sorted({urljoin(url, n.attrs['href']) for n in root.find('a') if n.attrs.get('href') and urlparse(urljoin(url, n.attrs['href'])).hostname in BRANDS[brand]['hosts']})
+            menu_links = [u for u in links if re.search(r'/product/|all-view|/menu/\d+|annoDetail|/notice/\d+', u)]
+            observations.append(dict(sourceUrl=url, checkedAt=checked, kind='menu-source', sha256=hashlib.sha256(data).hexdigest(), menuLinks=menu_links, mediaLinks=sorted({urljoin(url, n.attrs['src']) for n in root.find('img') if n.attrs.get('src')}), parsedRecipes=len(extracted)))
+            if brand == 'ediya':
+                excluded = sorted({n.text() for n in root.find('h2') if re.search('아포가토|아포카토', n.text())})
+                if excluded:
+                    observations[-1]['excludedDessertNames'] = excluded
+            if brand == 'uzi':
+                observations[-1]['kind'] = 'review-required'
+                observations[-1]['menuNames'] = sorted({r['menuName'] for r in extracted})
+                observations[-1]['reason'] = 'Official menu names without nutrition are discovery only, not publishable recipes'
+            if brand == 'starbucks' and '/menu/drink_list.do' in url:
+                updates, evidence, failures = _starbucks(fetch, previous, text, checked)
+                direct.extend(updates)
+                observations.extend(evidence)
+                errors.extend(failures)
+            if url in BRANDS[brand].get('milkSources', []):
+                quotes = [n.text() for n in root.find('p') if '선택' in n.text() and ('오트' in n.text() or '두유' in n.text())]
+                dates = [n.text() for n in root.find(cls='date') if re.fullmatch(r'20[0-9]{2}\.[0-9]{2}\.[0-9]{2}', n.text())]
+                observations.append(dict(kind='brand-policy', scope='brand', sourceUrl=url, checkedAt=checked, sourcePublishedAt=dates[0].replace('.', '-') if dates else None, temporalScope='historical', status='verified' if quotes else 'unknown', options=['oat','soy'] if brand == 'starbucks' and any('오트' in q for q in quotes) and any('두유' in q for q in quotes) else [], quote=' '.join(quotes[:2]), currentAvailability='unknown'))
+            for link in root.find('a'):
+                href = link.attrs.get('href', '')
+                candidate = urljoin(url, href)
+                if re.search(r'faq', href, re.I) and urlparse(candidate).hostname in BRANDS[brand]['hosts']:
+                    if candidate not in pending and candidate not in visited:
+                        pending.append(candidate)
+            if brand == 'mega':
+                pages = [int(n.attrs['data-page']) for n in root.find('a') if n.attrs.get('data-page', '').isdigit()]
+                for p in range(2, max(pages, default=1) + 1):
+                    candidate = re.sub(r'page=\d+', 'page=' + str(p), BRANDS[brand]['seeds'][0])
+                    if candidate not in visited and candidate not in pending:
+                        pending.append(candidate)
+            if brand == 'ediya':
+                # The official 'more' control increments menu_page; never guess IDs.
+                if 'contents/drink.html' in url:
+                    m = re.search(r'id=[\"\x27]menu_page[\"\x27][^>]*value=[\"\x27](\d+)', text)
+                    next_page = int(m[1]) if m else None
+                else:
+                    next_page = int(re.search(r'page=(\d+)', url)[1]) + 1 if extracted else None
+                if next_page is not None and next_page <= 100:
+                    filter_value = '155,' if 'chked_val=155,' in url else '12,13,14,15,16,83,155,'
+                    pending.append('https://www.ediya.com/inc/ajax_brand.php?gubun=menu_more&product_cate=7&chked_val=' + filter_value + '&skeyword=&page=' + str(next_page))
+            if brand == 'parisbaguette':
+                if 'products/?' in url and 'pb_get_product_list' in text:
+                    pending.append('https://www.paris.co.kr/wp-admin/admin-ajax.php?' + urlencode(dict(action='pb_get_product_list', cat1='커피-음료', per_page=12, paged=1)))
+                if 'pb_get_product_list' in url:
+                    match = re.search(r'data-total-count=[\"\'](\d+)', text)
+                    page_no = int(re.search(r'paged=(\d+)', url)[1])
+                    if match and page_no * 12 < int(match[1]):
+                        pending.append(re.sub(r'paged=\d+', 'paged=' + str(page_no + 1), url))
+                    pending.extend(_ordered(fetch, [u for u in menu_links if '/product/' in u]))
+            if brand == 'theventi' and '/all.html' in url:
+                pending.extend(u for u in links if re.search(r'all\.html\?mode=[1-7]$', u))
+                if re.search(r'mode=[2-7]$', url):
+                    pending.extend(_ordered(fetch, [u for u in links if '/all-view.' in u]))
+            if brand == 'dunkin':
+                page = _inertia(text)
+                catalog = page.get('productCats', {})
+                if '/viewProductCat' not in url:
+                    details = ['https://www.dunkindonuts.co.kr/menu/viewProductCat?cat=' + str(item['dd_product_cat1_id']) + '&sub=' + str(item['dd_product_cat2_id']) + '&id=' + str(item['id']) for item in catalog.get('data', [])]
+                    pending.extend(_ordered(fetch, details))
+                    next_url = catalog.get('links', {}).get('next')
+                    if next_url:
+                        pending.append(next_url)
+            if brand not in {'mega', 'ediya', 'paik', 'dunkin', 'parisbaguette', 'theventi', 'starbucks', 'uzi'}:
+                # Source/list revisions remain reviewable; no stale image OCR reused.
+                observations[-1]['kind'] = 'review-required'
+                observations[-1]['reason'] = 'Current menu discovered; nutrition format requires a source-specific reviewed parser'
+                for n in root.find('h4'):
+                    if n.text():
+                        observations[-1].setdefault('menuNames', []).append(n.text())
+            quotes = [n.text() for n in root.find('p') if re.search('오트|귀리|두유|아몬드|락토프리|저지방', n.text()) and len(n.text()) < 400]
+            if quotes:
+                observations[-1]['milkMentions'] = sorted(set(quotes))
+        except Exception as exc:
+            errors.append({'sourceUrl': url, 'error': str(exc)[:300]})
+            if 'budget' in str(exc).lower():
+                break
+    if brand == 'ediya':
+        decaf_ids = {r.get('_officialId') for r in parsed if r['caffeineStatus'] == 'DECAF'}
+        for row in parsed:
+            if row.get('_officialId') in decaf_ids:
+                row['caffeineStatus'] = 'DECAF'
+    for html, source, variants in milk_pages:
+        recipe_milk.extend(_product_milk(brand, html, source, variants, previous))
+    identities = {}
+    for row in parsed:
+        key = tuple(row.get(k) for k in ('menuName', 'temperature', 'sizeLabel', 'caffeineStatus'))
+        identities.setdefault(key, set()).add(json.dumps(row['rawNutrition'], sort_keys=True))
+    conflicts = [dict(menuName=k[0], temperature=k[1], sizeLabel=k[2], caffeineStatus=k[3], reason='Conflicting official rows share the same public identity; all withheld') for k, values in identities.items() if len(values) > 1]
+    rows = direct + _merge_rows(parsed, previous, checked)
+    old_by_key = {p.get('drinkKey'): p for p in previous}
+    identity = lambda r: tuple(r.get(k) for k in ('menuName','temperature','sizeLabel','caffeineStatus'))
+    published = {identity(old_by_key.get(r.get('drinkKey'), r)) for r in rows}
+    withheld = {}
+    for row in parsed:
+        if identity(row) not in published:
+            withheld[identity(row)] = dict(sourceUrl=row['sourceUrl'], checkedAt=checked, kind='identity-review', menuName=row['menuName'], temperature=row.get('temperature'), sizeLabel=row.get('sizeLabel'), reason='Incomplete or conflicting recipe identity; not published')
+    observations.extend(withheld.values())
+    milk = recipe_milk + [{'sourceUrl': o['sourceUrl'], 'checkedAt': checked, 'status': 'unknown', 'options': [], 'quote': quote, 'scope': 'brand'} for o in observations for quote in o.get('milkMentions', [])]
+    menu_pages = [o for o in observations if o.get('kind') in {'menu-source','review-required'} and o['sourceUrl'] not in BRANDS[brand].get('milkSources', [])]
+    menu_status = 'partial' if rows else 'review' if menu_pages else 'failed'
+    milk_status = next((s for s in ('verified','unavailable','native') if any(m['status'] == s for m in recipe_milk)), 'brand-evidence' if any(o.get('kind') == 'brand-policy' for o in observations) else 'unknown')
+    return dict(rows=rows, milk=milk, observations=observations, status=menu_status, details=dict(menuStatus=menu_status, milkStatus=milk_status, parsedRecipes=count, publishedRows=len(rows), conflicts=conflicts, errors=errors, retainsUnmatchedPrevious=True))

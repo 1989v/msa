@@ -1,0 +1,103 @@
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from cafe_brands_a import _number, _parse, _merge_rows, _product_milk, collect
+
+
+class CafeBrandsATest(unittest.TestCase):
+    def test_units_are_not_invented(self):
+        for raw in ['-', '10', '10cal', '1g미만', '10-20kcal']:
+            self.assertIsNone(_number(raw, 'kcal'))
+        self.assertEqual(_number('(12.5mg)', 'mg'), 12.5)
+
+    def test_mega_explicit_temperature_and_source_values(self):
+        html = '''<li><div class="cont_gallery_list_label">ICE</div><div class="inner_modal"><div class="cont_text_title">예시 라떼</div><div>컵용량 : 591ml</div><div>1회 제공량 300kcal</div><ul><li>당류 20g</li><li>카페인 -</li></ul></div></li>'''
+        row, = _parse('mega', html, 'https://mega-mgccoffee.com/menu/menu.php')
+        self.assertEqual(row['temperature'], 'ICE')
+        self.assertEqual(row['volumeMl'], 591)
+        self.assertEqual(row['sugarG'], 20)
+        self.assertNotIn('caffeineMg', row)
+        self.assertEqual(row['caffeineStatus'], 'UNDISCLOSED')
+
+    def test_exact_product_option_can_become_verified(self):
+        html = '<ul><li><div class="cont_gallery_list_label">ICE</div><div class="inner_modal"><div class="cont_text_title">라떼</div><p>우유 선택 일반우유 / 오트</p></div></li></ul>'
+        row = dict(menuName='라떼', temperature='ICE', sizeLabel=None, caffeineStatus='DISCLOSED', caffeineMg=20)
+        previous = dict(row, drinkKey='exact')
+        evidence, = _product_milk('mega', html, 'https://mega-mgccoffee.com/menu/', [row], [previous])
+        self.assertEqual(evidence['status'], 'verified')
+        self.assertEqual(evidence['options'], ['oat'])
+        self.assertEqual(evidence['drinkKey'], 'exact')
+        self.assertEqual(evidence['quote'], '우유 선택 일반우유 / 오트')
+        self.assertEqual(_product_milk('mega', html, 'https://mega-mgccoffee.com/menu/', [row], [dict(previous, sizeLabel='L')]), [])
+
+    def test_product_blanket_negative_is_distinct(self):
+        html = '<div class="product-info"><p>우유 변경 불가</p></div>'
+        row = dict(menuName='라떼', temperature='HOT', sizeLabel=None, caffeineStatus='DISCLOSED')
+        evidence, = _product_milk('parisbaguette', html, 'https://www.paris.co.kr/product/latte/', [row], [dict(row, drinkKey='exact')])
+        self.assertEqual(evidence['status'], 'unavailable')
+        self.assertEqual(evidence['options'], [])
+
+    def test_ediya_hidden_example_template_is_not_a_menu(self):
+        html = '<div class="pro_detail" id="new_pro_detail"><h2>카페 아메리카노</h2><dl><dt>카페인</dt><dd>(22mg)</dd></dl></div>'
+        self.assertEqual(_parse('ediya', html, 'https://www.ediya.com/contents/drink.html'), [])
+
+    def test_venti_representative_size_is_not_fanned_out(self):
+        html = '<p class="tit"><span>녹차</span></p><div class="txt">영양성분 및 성분별 기준치 : 라지(600ml) 사이즈 아이스(ICED) 기준</div><table><tr>' + ''.join('<th>' + x + '</th>' for x in ['1회 제공량','열량(kcal)','당류(g)','단백질(g)','포화지방(g)','나트륨(mg)','카페인(mg)','알레르기']) + '</tr><tr>' + ''.join('<td>' + x + '</td>' for x in ['라지(600ml) 점보(960ml)','0','0 (0%)','0 (0%)','0.0 (0.0%)','0 (0%)','0','-']) + '</tr></table>'
+        row, = _parse('theventi', html, 'https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=1')
+        self.assertEqual((row['sizeLabel'], row['temperature'], row['volumeMl']), ('라지','ICE',600))
+        self.assertEqual(row['caffeineMg'], 0)
+
+    def test_uzi_official_name_does_not_invent_nutrition(self):
+        row, = _parse('uzi', '<div id="caption_1"><h4>깻페라떼 (10oz)</h4><p>라떼</p></div>', 'https://oozycoffee.com/coffee')
+        self.assertEqual(row['sizeLabel'], '10oz')
+        self.assertEqual(row['caffeineStatus'], 'UNDISCLOSED')
+        self.assertNotIn('kcal', row)
+        self.assertNotIn('volumeMl', row)
+
+    def test_paris_weight_never_becomes_ml(self):
+        html = '<h1 class="product-name">아이스 라떼</h1><div class="product-nutrition">총 내용량: 465g · 칼로리(kcal): 315 · 당류(g): 31</div>'
+        row, = _parse('parisbaguette', html, 'https://www.paris.co.kr/product/latte-iced/')
+        self.assertEqual(row['kcal'], 315)
+        self.assertNotIn('volumeMl', row)
+        self.assertEqual(row['servingBasis'], '총 내용량: 465g')
+
+    def test_delta_never_copies_effective_previous_fields(self):
+        row = dict(brandSlug='mega', menuName='test', temperature='ICE', sizeLabel=None, caffeineStatus='ZERO', rawNutrition={'카페인':'0mg'}, sourceUrl='https://mega-mgccoffee.com/menu/', caffeineMg=0)
+        prior = dict(row, drinkKey='key', sugarG=777, rawNutrition={'other':'old'})
+        result, = _merge_rows([row], [prior], '2026-12-07')
+        self.assertEqual(result['drinkKey'], 'key')
+        self.assertNotIn('sugarG', result['fields'])
+        self.assertEqual(result['fields']['rawNutrition'], {'카페인':'0mg'})
+
+    def test_conflicting_variant_values_are_withheld(self):
+        row = dict(brandSlug='ediya', menuName='test', temperature=None, sizeLabel=None, caffeineStatus='DISCLOSED', rawNutrition={'카페인':'20mg'}, sourceUrl='https://www.ediya.com/')
+        self.assertEqual(_merge_rows([row, dict(row, rawNutrition={'카페인':'30mg'})], [], '2026-12-07'), [])
+
+    def test_unmatched_previous_is_not_deleted(self):
+        self.assertEqual(_merge_rows([], [{'drinkKey':'old'}], '2026-12-07'), [])
+
+    def test_native_mention_is_never_substitution(self):
+        result = collect('uzi', lambda url: '<h4>오트 라떼</h4><p>오트밀크를 더한 라떼</p>'.encode(), [])
+        self.assertTrue(result['milk'])
+        self.assertTrue(all(x['status'] == 'unknown' and x['options'] == [] for x in result['milk']))
+        self.assertEqual(result['rows'], [])
+
+    def test_one_failed_seed_does_not_stop_brand(self):
+        def fetch(url):
+            if 'coffee' in url:
+                raise OSError('blocked')
+            return b'<html></html>'
+        result = collect('paik', fetch, [])
+        self.assertEqual(len(result['details']['errors']), 1)
+        self.assertEqual(len(result['observations']), 2)
+
+    def test_new_row_contains_required_dto_fields(self):
+        row = dict(brandSlug='mega', menuName='test', temperature=None, sizeLabel=None, caffeineStatus='UNDISCLOSED', rawNutrition={'열량':'10kcal'}, kcal=10, sourceUrl='https://mega-mgccoffee.com/menu/')
+        new, = _merge_rows([row], [], '2026-12-07')
+        self.assertEqual(new['checkedAt'], '2026-12-07')
+        self.assertEqual(new['brandName'], '메가MGC커피')
+
+
+if __name__ == '__main__':
+    unittest.main()
