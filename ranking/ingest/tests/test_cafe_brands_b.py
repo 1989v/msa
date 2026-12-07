@@ -74,11 +74,30 @@ class BrandCollectorTest(unittest.TestCase):
 
     def test_coffeebay_response_filters_food_and_does_not_infer_missing_caffeine(self):
         import json
-        data = {'content': [{'name': '티(HOT/ICE)', 'subcategory': '주스&티', 'nutrition': '1회제공량 360ml 열량: 30kcal 당류: 4g'}, {'name': '케이크', 'subcategory': '디저트', 'nutrition': '열량: 40kcal'}]}
+        data = {'content': [{'name': '티(HOT/ICE)', 'subcategory': '주스&티', 'nutrition': '1회제공량(ml) 360, 열량(kcal) 30, 당류(g) 4, 단백질(g) 6.(11.9%)'}, {'name': '케이크', 'subcategory': '디저트', 'nutrition': '열량: 40kcal'}]}
         rows, _ = b._parse_bay('coffeebay', json.dumps(data), 'https://www.coffeebay.com/menu/coffeebay')
         self.assertEqual(len(rows), 2)
         self.assertEqual({r['temperature'] for r in rows}, {'HOT', 'ICE'})
         self.assertTrue(all(r['caffeineStatus'] == 'UNDISCLOSED' for r in rows))
+        self.assertEqual(rows[0]['volumeMl'], 360)
+        self.assertEqual(rows[0]['kcal'], 30)
+        self.assertIsNone(rows[0]['proteinG'])
+
+    def test_coffeebay_menu_bundles_are_not_parsed_as_html(self):
+        from unittest.mock import patch
+        import json
+        script = 'config:{brandId:27};apiUrl:"https://brain.stg.togi.sh";html:"<div>"'
+        api = json.dumps({'content': [{'name': '커피', 'subcategory': '커피', 'nutrition': '열량 10kcal 카페인 20mg'}]})
+        def fetch(url):
+            if '/menu/coffeebay' in url:
+                return b'<script src="/_next/static/chunks/menu.js"></script>'
+            return script.encode() if 'menu.js' in url else api.encode()
+        with patch.object(b, 'Tree', wraps=b.Tree) as tree:
+            result = b.collect('coffeebay', fetch, [])
+        self.assertEqual(len(result['rows']), 1)
+        parsed_inputs = [call.args[0] for call in tree.call_args_list]
+        self.assertNotIn(script, parsed_inputs)
+        self.assertNotIn(api, parsed_inputs)
 
     def test_hollys_alternative_size_annotation_is_not_separate_variant(self):
         html = '<div class="menu_info02"><span class="ft16B">제품영양정보 (1회 제공량 / Regular / 354ml 기준 (Grande / 472ml))</span><table><caption>라떼</caption><tr><th></th><th>칼로리</th><th>카페인</th></tr><tr><th>HOT</th><td>100kcal</td><td>-</td></tr></table></div>'
@@ -95,10 +114,22 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertNotIn('오트 라떼', records[0]['quote'])
         self.assertEqual(b._milk_evidence(b.Tree('<p>오트 라떼</p>').root, 'url', [variant], [variant]), [])
 
+    def test_single_fixed_milk_choice_is_native_not_substitution(self):
+        v = dict(menuName='오트 라떼', temperature='ICE', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
+        block = b._first(b.Tree('<div><li>우유 선택 오트</li></div>').root, 'div')
+        records = b._milk_evidence(block, 'url', [v], [v])
+        self.assertEqual(records[0]['status'], 'native')
+        self.assertEqual(records[0]['nativeMilk'], 'oat')
+        self.assertEqual(records[0]['options'], [])
+
     def test_negative_and_unknown_are_distinct(self):
         variant = dict(menuName='라떼', temperature='HOT', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
         records = b._milk_evidence(b._first(b.Tree('<div><p>오트 우유 변경 불가</p></div>').root, 'div'), 'url', [variant], [variant])
         self.assertEqual(records, [])
+        block = b._first(b.Tree('<div><p>우유 변경 불가</p></div>').root, 'div')
+        unavailable = b._milk_evidence(block, 'url', [variant], [variant])
+        self.assertEqual(unavailable[0]['status'], 'unavailable')
+        self.assertEqual(unavailable[0]['options'], [])
         result = b.collect('gongcha', lambda _: b'', [])
         self.assertEqual(result['milk'][0]['status'], 'unknown')
 
@@ -111,6 +142,17 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertEqual(b._milk_evidence(block, 'url', [v], [v])[0]['options'], ['oat'])
         root = b.Tree('<header>우유 선택 오트</header><div>라떼</div>').root
         self.assertEqual(b._milk_evidence(root, 'url', [v], [v]), [])
+
+    def test_brand_and_store_options_keep_scope_and_publication_date(self):
+        root = b.Tree('<div class="v_tit"><li>2025-06-02</li></div><div class="v_con"><p>저지방부터 두유, 아몬드 브리즈, 오트사이드까지!</p><p>매머드커피에는 우유 변경 옵션이 네 개나 있다는 사실</p></div>').root
+        record = b._brand_milk_evidence('mammothexpress', root, 'url')[0]
+        self.assertEqual(record['sourcePublishedAt'], '2025-06-02')
+        self.assertEqual(record['observedOptions'], ['low-fat', 'soy', 'almond', 'oat'])
+        self.assertFalse(record['appliesToRequestedBrand'])
+        self.assertEqual(record['options'], [])
+        store = b._brand_milk_evidence('coffeebean', b.Tree('<span class="soy" title="두유">두유</span>').root, 'url')[0]
+        self.assertEqual((store['scope'], store['observedOptions'], store['storeId']), ('store', ['soy'], '140'))
+        self.assertIsNone(store['sourcePublishedAt'])
 
     def test_failure_has_dated_url_observation(self):
         def fetch(url):

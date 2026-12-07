@@ -301,7 +301,10 @@ def _nutrition_text(text):
     pattern = r'((?:1회\s*)?제공량(?:\s*\(ml\))?|열량|칼로리|당류|단백질|포화지방|나트륨|카페인|탄수화물)\s*[:：]?\s*([\d,.]+(?:\s*\([^)]*%\))?\s*(?:kcal|Kcal|mg|ml|g))'
     for m in re.finditer(pattern, text, re.I):
         raw[m[1]] = m[2]
-    if not any(k in raw for k in ('열량', '칼로리')):
+    header_units = r'((?:1회\s*)?제공량|열량|칼로리|당류|단백질|포화지방|나트륨|카페인|탄수화물)\s*\((ml|g|mg|kcal)\)\s*[:：]?\s*([\d.,-]+(?:\([^)]*%\))?)'
+    for m in re.finditer(header_units, text, re.I):
+        raw[m[1] + '(' + m[2] + ')'] = m[3]
+    if not any(k.startswith(('열량', '칼로리')) for k in raw):
         kcal = re.search(r'([\d,.]+\s*kcal)', text, re.I)
         if kcal:
             raw['kcal'] = kcal[1]
@@ -322,7 +325,7 @@ def _parse_dalkomm(brand, root, url):
                 raw = _nutrition_text(segment)
                 raw['영양 원문'] = segment
                 serving = next((v for k, v in raw.items() if '제공량' in k), None)
-                row = _row(brand, name, raw, url, _temp(_first(block, cls='dt').text()), size, _number(serving) if serving and 'ml' in serving else None, serving,
+                row = _row(brand, name, raw, url, _temp(_first(block.parent, cls='option').text()), size, _number(serving) if serving and 'ml' in serving else None, serving,
                            english=_first(block, cls='en-title').text() or None)
                 if row:
                     rows.append(row)
@@ -374,10 +377,12 @@ def _parse_bay(brand, body, url):
         name, text = item.get('name', ''), item['nutrition']
         raw = _nutrition_text(text)
         raw['nutrition (원문)'] = text
-        serving = next((v for k, v in raw.items() if '제공량' in k), None)
+        serving_item = next(((k, v) for k, v in raw.items() if '제공량' in k), None)
+        serving = (' '.join(serving_item) if '(' in serving_item[0] else serving_item[1]) if serving_item else None
+        volume = _number(serving_item[1]) if serving_item and 'ml' in ''.join(serving_item) else None
         temps = ['HOT', 'ICE'] if re.search(r'HOT/ICE', name, re.I) else [_temp(name)]
         for temp in temps:
-            row = _row(brand, name, raw, url, temp, None, _number(serving) if serving and 'ml' in serving else None, serving,
+            row = _row(brand, name, raw, url, temp, None, volume, serving,
                        item.get('englishName'), item.get('subcategory'))
             if row:
                 rows.append(row)
@@ -427,11 +432,12 @@ def _milk_evidence(block, url, variants, previous):
         if n.tag not in ('p', 'li', 'dd', 'div', 'span'):
             continue
         quote = n.text()
-        if not quote or len(quote) > 300 or not any(k in quote for k, _ in MILKS):
+        unavailable = bool(re.fullmatch(r'(?:우유|밀크)\s*(?:변경|대체)\s*(?:불가|불가능)(?:합니다|입니다)?[.!]?', quote))
+        if not quote or len(quote) > 300 or not (unavailable or any(k in quote for k, _ in MILKS)):
             continue
         # Any mixed/conditional restriction needs human interpretation. An oat
         # restriction cannot prove that all milk replacement is unavailable.
-        if re.search(r'불가|불가능|안 됨|제외|일부|경우|한해|매장에 따라|휘핑|크림', quote):
+        if not unavailable and re.search(r'불가|불가능|안 됨|제외|일부|경우|한해|매장에 따라|휘핑|크림', quote):
             continue
         selected = ''
         choice = re.fullmatch(r'(?:우유|밀크)\s*선택\s*[:：]?\s*(.+)', quote)
@@ -441,7 +447,8 @@ def _milk_evidence(block, url, variants, previous):
             clauses = re.findall('(' + option_word + r'\s*(?:우유|밀크)?)(?:로|으로)\s*(?:변경|대체)(?:\s*가능)?', quote)
             selected = ' / '.join(clauses)
         options = list(dict.fromkeys(v for k, v in MILKS if k in selected))
-        if not options:
+        native = bool(choice and len(options) == 1 and not re.search(r'오리지널|일반|전지|저지방.*[/,]|[/,].*저지방', selected))
+        if not options and not unavailable:
             continue
         matches = [p for p in previous if any(_identity(p) == _identity(v) for v in variants)]
         for p in matches:
@@ -449,13 +456,38 @@ def _milk_evidence(block, url, variants, previous):
                 continue
             fresh = next(v for v in variants if _identity(v) == _identity(p))
             records.append(dict(drinkKey=p['drinkKey'], sourceUrl=url, checkedAt=date.today().isoformat(),
-                                status='verified', options=options, quote=quote, scope='recipe',
+                                status='unavailable' if unavailable else 'native' if native else 'verified', options=[] if native or unavailable else options, nativeMilk=options[0] if native else None, quote=quote, scope='recipe',
                                 temperature=p.get('temperature'), sizeLabel=p.get('sizeLabel'),
                                 volumeMl=fresh.get('volumeMl'), kcal=fresh.get('kcal'), sugarG=fresh.get('sugarG'),
                                 caffeineMg=fresh.get('caffeineMg'), caffeineStatus=fresh.get('caffeineStatus')))
         if records:
             break
     return records
+
+
+def _brand_milk_evidence(brand, root, url):
+    """Preserve stated scope and publication time without recipe promotion."""
+    common = dict(sourceUrl=url, checkedAt=date.today().isoformat(), status='unknown', options=[])
+    if brand == 'coffeebean':
+        soy = _first(root, 'span', 'soy')
+        if soy.text() == '두유' and soy.attrs.get('title') == '두유':
+            return [dict(common, scope='store', observedOptions=['soy'], quote=soy.text(),
+                         storeId='140', subjectBrandSlug='coffeebean', sourcePublishedAt=None,
+                         observedAvailability='listed-at-store', coverage='single-official-store',
+                         details='The official store lists soy service. No product or variant eligibility is stated.')]
+    if brand in ('mammoth', 'mammothexpress'):
+        content = _first(root, cls='v_con')
+        statements = [p.text() for p in content.find('p')]
+        option_quote = next((q for q in statements if all(k in q for k in ('저지방', '두유', '아몬드', '오트'))), '')
+        policy_quote = next((q for q in statements if '우유 변경 옵션' in q), '')
+        published = next((li.text() for li in _first(root, cls='v_tit').find('li') if re.fullmatch(r'\d{4}-\d{2}-\d{2}', li.text())), None)
+        if option_quote and policy_quote:
+            return [dict(common, scope='brand', observedOptions=['low-fat', 'soy', 'almond', 'oat'],
+                         quote=option_quote + ' ' + policy_quote, sourcePublishedAt=published,
+                         observedAvailability='historical-campaign-statement', coverage='original-mammoth-brand-only',
+                         subjectBrandSlug='mammoth', appliesToRequestedBrand=brand == 'mammoth',
+                         details='A dated campaign states these brand options; current recipe eligibility and Express coverage remain unknown.')]
+    return []
 
 
 def _normalized_name(name):
@@ -482,7 +514,7 @@ def collect(brand, fetch, previous):
         try:
             body = fetch(url, data=post_data, headers={'Content-Type': 'application/x-www-form-urlencoded'}) if post_data else fetch(url)
             html = _decode(body)
-            root = Tree(html).root
+            root = Tree('' if purpose == 'public-menu-script' or '/homepage-menus?' in url else html).root
             parser = PARSERS.get(brand)
             parsed, block = parser(brand, root, url) if parser else ([], root)
             if brand == 'pascucci' and post_data:
@@ -496,7 +528,7 @@ def collect(brand, fetch, previous):
                 old = prior.get(_identity(row))
                 if old and old.get('drinkKey'):
                     fields = {k: v for k, v in row.items() if k not in ('brandSlug', 'brandName', 'menuName', 'temperature', 'sizeLabel', 'caffeineStatus', 'sourceUrl', 'checkedAt') and (v is not None or k in ('kcal', 'sugarG', 'sodiumMg', 'carbsG', 'fatG', 'satFatG', 'proteinG', 'caffeineMg'))}
-                    rows.append(dict(drinkKey=old['drinkKey'], fields=fields, sourceUrl=url, checkedAt=row['checkedAt']))
+                    rows.append(dict(drinkKey=old['drinkKey'], fields=fields, sourceUrl=row['sourceUrl'], checkedAt=row['checkedAt']))
                 else:
                     known_name = any(_normalized_name(p.get('menuName')) == _normalized_name(row['menuName']) for p in prior.values())
                     known_detail = any(p.get('sourceUrl') == row['sourceUrl'] for p in prior.values()) and bool(re.search(r'View\.pb|view\.php|manu-pop', row['sourceUrl']))
@@ -512,9 +544,7 @@ def collect(brand, fetch, previous):
                     if local.tag in ('p', 'li') and 0 < len(quote) < 300 and any(k in quote for k, _ in MILKS) and re.search(r'선택|변경|대체|불가', quote):
                         observations.append(dict(kind='milk-option-review', sourceUrl=url, checkedAt=date.today().isoformat(), quote=quote, status='unknown', details='Product wording is incomplete or restricted; no recipe suitability inferred.'))
             if purpose == 'brand-milk':
-                quotes = [n.text() for n in root.walk() if n.tag in ('p', 'li', 'dd') and 0 < len(n.text()) < 400 and any(k in n.text() for k, _ in MILKS)]
-                for quote in dict.fromkeys(quotes):
-                    milk.append(dict(sourceUrl=url, checkedAt=date.today().isoformat(), scope='brand', status='unknown', options=[], quote=quote, details='Brand/store statement only; no recipe-level substitution inference.'))
+                milk.extend(_brand_milk_evidence(brand, root, url))
             observations.append(dict(kind='official-menu-page', sourceUrl=url, checkedAt=date.today().isoformat(), sha256=digest,
                                      parsedRows=len(parsed), discoveredLinks=len(_links(brand, root, html, url))))
             discovered = _links(brand, root, html, url)
