@@ -12,9 +12,11 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, urlencode
 
 BRAND_NAMES = dict(starbucks='스타벅스', ediya='이디야', mega='메가MGC커피', compose='컴포즈커피', paik='빽다방', theventi='더벤티', dunkin='던킨(한국)', parisbaguette='파리바게뜨', twosome='투썸플레이스', uzi='우지커피')
+STARBUCKS_SOY_ARTICLE = 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/'
+STARBUCKS_OAT_ARTICLE = 'https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-20k-chosen/'
 
 BRANDS = {
-    'starbucks': {'seeds': ['https://www.starbucks.co.kr/menu/drink_list.do'], 'hosts': ['www.starbucks.co.kr', 'www.shinsegaegroupnewsroom.com'], 'milkSources': ['https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-mz-generation/']},
+    'starbucks': {'seeds': ['https://www.starbucks.co.kr/menu/drink_list.do'], 'hosts': ['www.starbucks.co.kr', 'www.shinsegaegroupnewsroom.com'], 'milkSources': ['https://www.shinsegaegroupnewsroom.com/starbucks-oat-milk-mz-generation/', STARBUCKS_SOY_ARTICLE, STARBUCKS_OAT_ARTICLE]},
     'ediya': {'seeds': ['https://www.ediya.com/contents/drink.html?chked_val=12,13,14,15,16,83,155,'], 'hosts': ['www.ediya.com']},
     'mega': {'seeds': ['https://mega-mgccoffee.com/menu/menu.php?page=1&menu_category1=1&menu_category2=1&category=&list_checkbox_all=all'], 'hosts': ['mega-mgccoffee.com']},
     'compose': {'seeds': ['https://composecoffee.com/'], 'hosts': ['composecoffee.com']},
@@ -383,6 +385,40 @@ def _ordered(fetch, urls):
     return fetch.order_urls(urls) if hasattr(fetch, 'order_urls') else urls
 
 
+def _starbucks_named_milk(html, url, checked, current_names):
+    """Dated named-drink statements never establish size/temperature eligibility."""
+    root = Document(html).root
+    dates = [n.text() for n in root.find(cls='date') if re.fullmatch(r'20\d{2}\.\d{2}\.\d{2}', n.text())]
+    if not dates:
+        return []
+    paragraphs = [n.text() for n in root.find('p')]
+    claims = []
+    if url == STARBUCKS_SOY_ARTICLE:
+        # The named drink and both substitutions are in the same custom-tip
+        # cell. Do not copy the article's weight/health marketing language.
+        tip = next((n.text() for n in root.find('td') if '제주 말차 라떼' in n.text()
+                    and '우유를 두유나 오트밀크로 바꾼다면' in n.text()), '')
+        if tip:
+            claims = [('제주 말차 라떼', milk, '제주 말차 라떼 / 우유를 두유나 오트밀크로 바꾼다면')
+                      for milk in ('soy', 'oat')]
+    elif url == STARBUCKS_OAT_ARTICLE:
+        quote = next((q for q in paragraphs if q.startswith('오트 밀크로 변경이 가능한 음료')), '')
+        if quote:
+            claims = [(name, 'oat', quote.split('상위 인기')[0].strip())
+                      for name in ('카페 라떼', '디카페인 라떼', '블론드 라떼', '스타벅스 돌체 라떼', '카라멜 마키아또')
+                      if '‘' + name + '’' in quote]
+    # A name match only establishes that the named drink is listed today. It
+    # does not refresh the dated substitution statement or expand its scope.
+    normalized = {re.sub(r'\s+', '', name) for name in current_names}
+    return [dict(sourceUrl=url, checkedAt=checked, scope='product', status='unknown', options=[],
+                 menuName=name, subjectBrandSlug='starbucks', observedOptions=[milk], quote=quote,
+                 sourcePublishedAt=dates[0].replace('.', '-'), observedAvailability='historical-named-product' if url == STARBUCKS_OAT_ARTICLE else 'named-product-statement',
+                 currentMenuObserved=re.sub(r'\s+', '', name) in normalized,
+                 coverage='named-drink-size-temperature-unspecified',
+                 details='Dated official article names this drink and milk option; current size and temperature eligibility remain unconfirmed.')
+            for name, milk, quote in claims]
+
+
 def _starbucks_detail(html, url):
     """Read official JSON-LD and cross-check its size against the live selector."""
     for text in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S | re.I):
@@ -449,7 +485,7 @@ def _starbucks(fetch, previous, html, checked):
                     continue
                 fields['rawNutrition'] = raw
                 rows.append(dict(drinkKey=old['drinkKey'], fields=fields, sourceUrl=product_url, checkedAt=checked))
-            observations.append(dict(sourceUrl=api, checkedAt=checked, kind='menu-api', requestCategory=code, sha256=hashlib.sha256(data).hexdigest(), discovered=len(items), review=discoveries))
+            observations.append(dict(sourceUrl=api, checkedAt=checked, kind='menu-api', requestCategory=code, sha256=hashlib.sha256(data).hexdigest(), discovered=len(items), menuNames=[item['product_NM'] for item in items], review=discoveries))
         except Exception as exc:
             errors.append(dict(sourceUrl=api, category=code, error=str(exc)[:300]))
     for url in _ordered(fetch, list(new_items)):
@@ -509,7 +545,7 @@ def collect(brand, fetch, previous):
                 direct.extend(updates)
                 observations.extend(evidence)
                 errors.extend(failures)
-            if url in BRANDS[brand].get('milkSources', []):
+            if url in BRANDS[brand].get('milkSources', []) and url not in {STARBUCKS_SOY_ARTICLE, STARBUCKS_OAT_ARTICLE}:
                 quotes = [n.text() for n in root.find('p') if '선택' in n.text() and ('오트' in n.text() or '두유' in n.text())]
                 dates = [n.text() for n in root.find(cls='date') if re.fullmatch(r'20[0-9]{2}\.[0-9]{2}\.[0-9]{2}', n.text())]
                 observations.append(dict(kind='brand-policy', scope='brand', sourceUrl=url, checkedAt=checked, sourcePublishedAt=dates[0].replace('.', '-') if dates else None, temporalScope='historical', status='verified' if quotes else 'unknown', options=['oat','soy'] if brand == 'starbucks' and any('오트' in q for q in quotes) and any('두유' in q for q in quotes) else [], quote=' '.join(quotes[:2]), currentAvailability='unknown'))
@@ -593,6 +629,11 @@ def collect(brand, fetch, previous):
             withheld[identity(row)] = dict(sourceUrl=row['sourceUrl'], checkedAt=checked, kind='identity-review', menuName=row['menuName'], temperature=row.get('temperature'), sizeLabel=row.get('sizeLabel'), reason='Incomplete or conflicting recipe identity; not published')
     observations.extend(withheld.values())
     milk = recipe_milk + [{'sourceUrl': o['sourceUrl'], 'checkedAt': checked, 'status': 'unknown', 'options': [], 'quote': quote, 'scope': 'brand'} for o in observations for quote in o.get('milkMentions', [])]
+    if brand == 'starbucks':
+        current_names = [name for o in observations if o.get('kind') == 'menu-api' for name in o.get('menuNames', [])]
+        for html, source, _ in milk_pages:
+            if source in {STARBUCKS_SOY_ARTICLE, STARBUCKS_OAT_ARTICLE}:
+                milk.extend(_starbucks_named_milk(html, source, checked, current_names))
     menu_pages = [o for o in observations if o.get('kind') in {'menu-source','review-required'} and o['sourceUrl'] not in BRANDS[brand].get('milkSources', [])]
     menu_status = 'partial' if rows else 'review' if menu_pages else 'failed'
     milk_status = next((s for s in ('verified','unavailable','native') if any(m['status'] == s for m in recipe_milk)), 'brand-evidence' if any(o.get('kind') == 'brand-policy' for o in observations) else 'unknown')

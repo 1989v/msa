@@ -37,6 +37,7 @@ for _slug in ('mammoth', 'mammothexpress'):
     BRANDS[_slug]['hosts'].append('mmthcoffee.com')
     BRANDS[_slug]['milkSources'] = ['https://mmthcoffee.com/sub/event/view.html?gallerySeq=147']
 BRANDS['coffeebean']['milkSources'] = ['https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140']
+BRANDS['paulbassett']['milkSources'] = ['https://www.baristapaulbassett.co.kr/contactus/FaqView.pb?referType=L&seq=341']
 
 
 class Node:
@@ -546,11 +547,27 @@ def _milk_evidence(block, url, variants, previous):
 def _brand_milk_evidence(brand, root, url):
     """Preserve stated scope and publication time without recipe promotion."""
     common = dict(sourceUrl=url, checkedAt=date.today().isoformat(), status='unknown', options=[])
+    if brand == 'paulbassett':
+        faq = _first(root, cls='faqView')
+        question = _first(faq, cls='question').text()
+        answer = _first(faq, cls='answer').text()
+        # This FAQ deliberately limits its claim to selected Crown Order drinks.
+        # Keep its descriptive milk name verbatim; do not infer lactose content.
+        stated = ['오리지널우유', '저지방우유', '소화잘되는우유', '오트']
+        if ('크라운오더' in question and '음료 옵션 변경' in question
+                and all(word in answer for word in stated)
+                and '일부음료에 한함' in answer and '변경이 가능합니다' in answer):
+            return [dict(common, scope='brand', observedOptions=['low-fat', 'oat'],
+                         sourceStatedMilkTypes=stated, sourcePublishedAt=None,
+                         quote=answer.split('추가 문의')[0].removeprefix('A').strip(),
+                         observedAvailability='brand-option-statement', coverage='crown-order-selected-drinks',
+                         subjectBrandSlug='paulbassett',
+                         details='The current official FAQ lists Crown Order milk choices for selected drinks only; recipe eligibility is not specified.')]
     if brand == 'coffeebean':
         soy = _first(root, 'span', 'soy')
         if soy.text() == '두유' and soy.attrs.get('title') == '두유':
             return [dict(common, scope='store', observedOptions=['soy'], quote=soy.text(),
-                         storeId='140', subjectBrandSlug='coffeebean', sourcePublishedAt=None,
+                         storeId='140', storeName='테헤란로비젼타워점', subjectBrandSlug='coffeebean', sourcePublishedAt=None,
                          observedAvailability='listed-at-store', coverage='single-official-store',
                          details='The official store lists soy service. No product or variant eligibility is stated.')]
     if brand in ('mammoth', 'mammothexpress'):

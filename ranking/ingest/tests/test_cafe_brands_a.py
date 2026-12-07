@@ -4,9 +4,33 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from cafe_brands_a import _number, _parse, _merge_rows, _product_milk, _starbucks, collect
+from cafe_brands_a import _starbucks_named_milk, STARBUCKS_SOY_ARTICLE, STARBUCKS_OAT_ARTICLE
 
 
 class CafeBrandsATest(unittest.TestCase):
+    def test_named_starbucks_soy_statement_never_promotes_recipe(self):
+        html = '<span class="date">2026.01.28</span><td>제주 말차 라떼 + 말차 파우더 마음껏 추가. 여기에 우유를 두유나 오트밀크로 바꾼다면</td>'
+        records = _starbucks_named_milk(html, STARBUCKS_SOY_ARTICLE, '2026-12-07', ['제주 말차 라떼'])
+        record = records[0]
+        self.assertEqual([r['observedOptions'] for r in records], [['soy'], ['oat']])
+        self.assertEqual((record['scope'], record['menuName'], record['observedOptions']), ('product', '제주 말차 라떼', ['soy']))
+        self.assertEqual(record['sourcePublishedAt'], '2026-01-28')
+        self.assertTrue(record['currentMenuObserved'])
+        self.assertEqual(record['options'], [])
+        self.assertNotIn('drinkKey', record)
+        self.assertNotIn('temperature', record)
+        absent = _starbucks_named_milk(html, STARBUCKS_SOY_ARTICLE, '2026-12-07', [])[0]
+        self.assertFalse(absent['currentMenuObserved'])
+        self.assertEqual(_starbucks_named_milk(html.replace('제주 말차 라떼', '다른 라떼'), STARBUCKS_SOY_ARTICLE, '2026-12-07', []), [])
+
+    def test_dated_named_oat_claim_excludes_native_and_keeps_literal_names(self):
+        html = '<span class="date">2021.10.20</span><p>오트 밀크를 기본 우유로 하는 ‘콜드 브루 오트 라떼’</p><p>오트 밀크로 변경이 가능한 음료 중 가장 인기 있는 음료는 ‘카페 라떼’이며 이어서 ‘디카페인 라떼’, ‘블론드 라떼’, ‘스타벅스 돌체 라떼’ ‘카라멜 마키아또’ 순으로 나타났다.</p>'
+        records = _starbucks_named_milk(html, STARBUCKS_OAT_ARTICLE, '2026-12-07', ['카페 라떼'])
+        self.assertEqual(len(records), 5)
+        self.assertTrue(all(r['sourcePublishedAt'] == '2021-10-20' and r['options'] == [] for r in records))
+        self.assertEqual([r['menuName'] for r in records if r['currentMenuObserved']], ['카페 라떼'])
+        self.assertNotIn('콜드 브루 오트 라떼', [r['menuName'] for r in records])
+
     def test_starbucks_detail_insertion_then_list_refresh_has_no_delta(self):
         url = 'https://www.starbucks.co.kr/menu/drink_view.do?product_cd=123'
         props = {'사이즈':'Tall', '용량':'355ml', '칼로리':'90kcal',

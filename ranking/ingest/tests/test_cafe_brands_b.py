@@ -196,6 +196,19 @@ class BrandCollectorTest(unittest.TestCase):
         store = b._brand_milk_evidence('coffeebean', b.Tree('<span class="soy" title="두유">두유</span>').root, 'url')[0]
         self.assertEqual((store['scope'], store['observedOptions'], store['storeId']), ('store', ['soy'], '140'))
         self.assertIsNone(store['sourcePublishedAt'])
+        self.assertEqual(store['storeName'], '테헤란로비젼타워점')
+
+    def test_paul_current_faq_is_selected_drinks_only_not_recipe_evidence(self):
+        html = '<div class="faqView"><p class="question">크라운오더 시 음료 옵션 변경 가능한가요?</p><div class="answer"><b>A</b><p>폴바셋은 우유또한 고객님의 기호에 따라 선택하여 이용하실 수 있습니다. (*일부음료에 한함) 우유는 오리지널우유/저지방우유/소화잘되는우유/오트중 선택하여 무료로 변경이 가능합니다. 추가 문의 사항은 고객센터로 문의 바랍니다.</p></div></div>'
+        record = b._brand_milk_evidence('paulbassett', b.Tree(html).root, b.BRANDS['paulbassett']['milkSources'][0])[0]
+        self.assertEqual((record['scope'], record['observedAvailability']), ('brand', 'brand-option-statement'))
+        self.assertEqual(record['observedOptions'], ['low-fat', 'oat'])
+        self.assertEqual(record['coverage'], 'crown-order-selected-drinks')
+        self.assertIn('소화잘되는우유', record['sourceStatedMilkTypes'])
+        self.assertEqual(record['options'], [])
+        self.assertNotIn('drinkKey', record)
+        self.assertIsNone(record['sourcePublishedAt'])
+        self.assertEqual(b._brand_milk_evidence('paulbassett', b.Tree(html.replace('오트', '코코넛')).root, 'url'), [])
 
     def test_failure_has_dated_url_observation(self):
         def fetch(url):
