@@ -5,13 +5,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { CafeDrink } from '../../../api/rankingApi';
 import * as api from '../../../api/rankingApi';
 import CafeQuickCompare from '../CafeQuickCompare';
-vi.mock('../../../api/rankingApi', () => ({ fetchCafeDrinks: vi.fn(), fetchCafeBrands: vi.fn(), fetchCafeDrinkNames: vi.fn(), fetchCafeShortcuts: vi.fn(), recordCafeShortcut: vi.fn() }));
+vi.mock('../../../api/rankingApi', () => ({ fetchCafeDrinks: vi.fn(), fetchCafeBrands: vi.fn(), fetchCafeCollection: vi.fn(), fetchCafeDrinkNames: vi.fn(), fetchCafeShortcuts: vi.fn(), recordCafeShortcut: vi.fn() }));
 vi.mock('../useCafeDesktop', () => ({ useCafeDesktop: () => false }));
 vi.mock('../CafeNearby', () => ({ default: () => <p>Nearby</p> }));
 const recipe = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: 'a', brandName: 'A브랜드', menuName: '라떼', sugarG: 10, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: 'R', checkedAt: '2026-12-01', matchType: 'EXACT', ...patch } as CafeDrink);
 const ice = recipe('ice'), hot = recipe('hot', { temperature: 'HOT', sugarG: 0 }), other = recipe('other', { brandSlug: 'b', brandName: 'B브랜드', sugarG: 2 });
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'a', brandName: 'A브랜드', count: 2, sourceUrls: [], checkedAt: '2026-12-01' }]);
   vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([]);
   vi.mocked(api.fetchCafeShortcuts).mockResolvedValue({ entries: [], source: 'FALLBACK' } as never);

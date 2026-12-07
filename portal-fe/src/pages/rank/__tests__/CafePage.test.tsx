@@ -30,6 +30,7 @@ vi.mock("../../../api/rankingApi", () => ({
   fetchCafeDrinkNames: vi.fn(),
   fetchCafeComparison: vi.fn(),
   fetchCafeBrands: vi.fn(),
+  fetchCafeCollection: vi.fn(),
   fetchCafeGroups: vi.fn(),
   fetchCafeDrinks: vi.fn(),
   fetchCafeDrink: vi.fn(),
@@ -123,6 +124,7 @@ function setup(path = "/cafe", props: Parameters<typeof CafePage>[0] = {}) {
   return router;
 }
 beforeEach(() => {
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   vi.mocked(api.fetchCafeShortcuts).mockResolvedValue({
     source: "COLD_START",
     asOf: "2026-12-04",
@@ -276,6 +278,10 @@ describe("reference screens", () => {
     ).toBeInTheDocument();
   });
   it("opens official update evidence and closes with Escape", async () => {
+    vi.mocked(api.fetchCafeCollection).mockResolvedValue([{
+      brandSlug: "coffeebean", finishedAt: "2026-12-07T00:00:00Z", menuStatus: "ok", milkStatus: "partial", changedRows: 0, publishedMilk: 0,
+      options: [{ scope: "store", availability: "listed-at-store", options: ["soy"], checkedAt: "2026-12-07", storeId: "140", storeName: "테헤란로비젼타워점", sourceUrl: "https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140" }],
+    }]);
     setup();
     fireEvent.click(screen.getByRole("button", { name: "영양정보 업데이트" }));
     const dialog = screen.getByRole("dialog", {
@@ -284,6 +290,8 @@ describe("reference screens", () => {
     expect(
       await within(dialog).findByRole("link", { name: "공식 영양정보 ↗" }),
     ).toHaveAttribute("href", "https://example.com");
+    expect(await within(dialog).findByText(/테헤란로비젼타워점 안내 · 다른 매장 미확인/)).toBeVisible();
+    expect(within(dialog).getByRole("link", { name: "공식 안내 ↗" })).toHaveAttribute("href", "https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140");
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
