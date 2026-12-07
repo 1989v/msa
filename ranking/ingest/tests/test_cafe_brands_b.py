@@ -123,6 +123,28 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertNotIn('오트 라떼', records[0]['quote'])
         self.assertEqual(b._milk_evidence(b.Tree('<p>오트 라떼</p>').root, 'url', [variant], [variant]), [])
 
+    def test_new_recipe_key_matches_kotlin_existing_key_and_publishes_options(self):
+        existing = dict(brandSlug='paulbassett', menuName='카페라떼', temperature='HOT', sizeLabel='Standard', caffeineStatus='DISCLOSED')
+        kotlin_key = 'v1_AAtwYXVsYmFzc2V0dAAM7Lm07Y6Y652865a8AANIT1QACFN0YW5kYXJkAAlESVNDTE9TRUQ'
+        self.assertEqual(b._drink_key(existing), kotlin_key)
+        new = dict(existing, menuName='설향 딸기 라떼', temperature='ICE', volumeMl=360, kcal=280, sugarG=30, caffeineMg=0, caffeineStatus='ZERO')
+        block = b._first(b.Tree('<div><li>우유 선택 오리지널 / 저지방 / 락토프리 / 오트</li></div>').root, 'div')
+        record = b._milk_evidence(block, 'https://official.test/new', [new], [existing])[0]
+        self.assertEqual(record['drinkKey'], b._drink_key(new))
+        self.assertEqual(record['options'], ['low-fat', 'lactose-free', 'oat'])
+        self.assertEqual(record['status'], 'verified')
+        self.assertEqual(record['quote'], '우유 선택 오리지널 / 저지방 / 락토프리 / 오트')
+        self.assertEqual(record['kcal'], 280)
+        incomplete = dict(new)
+        del incomplete['sizeLabel']
+        self.assertEqual(b._milk_evidence(block, 'url', [incomplete], []), [])
+
+    def test_key_uses_java_modified_utf8_for_nul_and_surrogate_pairs(self):
+        row = dict(brandSlug='b', menuName='A\0😀', temperature=None, sizeLabel=None, caffeineStatus='ZERO')
+        encoded = b._drink_key(row).removeprefix('v1_')
+        payload = b.base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4))
+        self.assertEqual(payload, b'\x00\x01b\x00\x09A\xc0\x80\xed\xa0\xbd\xed\xb8\x80\x00\x00\x00\x00\x00\x04ZERO')
+
     def test_single_fixed_milk_choice_is_native_not_substitution(self):
         v = dict(menuName='오트 라떼', temperature='ICE', sizeLabel='S', caffeineStatus='DISCLOSED', drinkKey='key')
         block = b._first(b.Tree('<div><li>우유 선택 오트</li></div>').root, 'div')

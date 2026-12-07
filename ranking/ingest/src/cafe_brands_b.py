@@ -4,6 +4,7 @@ No menu IDs are guessed. Unknown layouts produce dated review observations;
 absence of milk wording never means substitution is unavailable.
 """
 from datetime import date
+import base64
 from hashlib import sha256
 from html.parser import HTMLParser
 import json
@@ -442,6 +443,39 @@ def _links(brand, root, html, url):
 MILKS = [('저지방', 'low-fat'), ('락토프리', 'lactose-free'), ('락토 프리', 'lactose-free'), ('두유', 'soy'), ('소이', 'soy'), ('아몬드', 'almond'), ('오트', 'oat'), ('귀리', 'oat')]
 
 
+def _drink_key(row):
+    """Match CafeDrinkKey.of: Java writeUTF (modified UTF-8), not UTF-8.
+
+    Null temperature/size encode as empty strings. Supplementary characters
+    encode as two UTF-16 surrogate code units, and NUL uses the two-byte form.
+    """
+    keys = ('brandSlug', 'menuName', 'temperature', 'sizeLabel', 'caffeineStatus')
+    if not all(key in row for key in keys):
+        raise ValueError('Incomplete cafe drink identity')
+    if not row['brandSlug'] or not row['menuName'] or row['caffeineStatus'] not in ('DISCLOSED', 'UNDISCLOSED', 'ZERO', 'DECAF'):
+        raise ValueError('Invalid cafe drink identity')
+    payload = bytearray()
+    for key in keys:
+        value = row[key] if row[key] is not None else ''
+        if not isinstance(value, str):
+            raise ValueError('Cafe drink identity fields must be strings')
+        utf16 = value.encode('utf-16-be', errors='surrogatepass')
+        encoded = bytearray()
+        for i in range(0, len(utf16), 2):
+            code = int.from_bytes(utf16[i:i + 2], 'big')
+            if 1 <= code <= 127:
+                encoded.append(code)
+            elif code <= 2047:
+                encoded.extend((192 | (code >> 6), 128 | (code & 63)))
+            else:
+                encoded.extend((224 | (code >> 12), 128 | ((code >> 6) & 63), 128 | (code & 63)))
+        if len(encoded) > 65535:
+            raise ValueError('Cafe drink identity field exceeds writeUTF limit')
+        payload.extend(len(encoded).to_bytes(2, 'big'))
+        payload.extend(encoded)
+    return 'v1_' + base64.urlsafe_b64encode(payload).decode('ascii').rstrip('=')
+
+
 def _milk_evidence(block, url, variants, previous):
     records = []
     # The caller must supply a product-local subtree, never the document root.
@@ -470,14 +504,22 @@ def _milk_evidence(block, url, variants, previous):
         native = bool(choice and len(options) == 1 and not re.search(r'오리지널|일반|전지|저지방.*[/,]|[/,].*저지방', selected))
         if not options and not unavailable:
             continue
-        matches = [p for p in previous if any(_identity(p) == _identity(v) for v in variants)]
-        for p in matches:
-            if not p.get('drinkKey'):
+        emitted = set()
+        for fresh in variants:
+            old = next((p for p in previous if _identity(p) == _identity(fresh)
+                        and (not p.get('brandSlug') or not fresh.get('brandSlug') or p['brandSlug'] == fresh['brandSlug'])), None)
+            key = old.get('drinkKey') if old else None
+            if not key:
+                try:
+                    key = _drink_key(fresh)
+                except ValueError:
+                    continue
+            if key in emitted:
                 continue
-            fresh = next(v for v in variants if _identity(v) == _identity(p))
-            records.append(dict(drinkKey=p['drinkKey'], sourceUrl=url, checkedAt=date.today().isoformat(),
+            emitted.add(key)
+            records.append(dict(drinkKey=key, sourceUrl=url, checkedAt=date.today().isoformat(),
                                 status='unavailable' if unavailable else 'native' if native else 'verified', options=[] if native or unavailable else options, nativeMilk=options[0] if native else None, quote=quote, scope='recipe',
-                                temperature=p.get('temperature'), sizeLabel=p.get('sizeLabel'),
+                                temperature=fresh.get('temperature'), sizeLabel=fresh.get('sizeLabel'),
                                 volumeMl=fresh.get('volumeMl'), kcal=fresh.get('kcal'), sugarG=fresh.get('sugarG'),
                                 caffeineMg=fresh.get('caffeineMg'), caffeineStatus=fresh.get('caffeineStatus')))
         if records:
