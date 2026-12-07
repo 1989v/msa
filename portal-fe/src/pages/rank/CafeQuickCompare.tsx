@@ -319,6 +319,7 @@ export default function CafeQuickCompare({
     exact: cafeTemperatureCards(matchRows.filter(row => row.matchType === "EXACT")).length,
     similar: cafeTemperatureCards(matchRows.filter(row => row.matchType === "SIMILAR")).length,
   }), [matchRows]);
+  const showMatchControls = !milkGrouped || !catalogue.isSuccess || matchCounts.all > 0 || (filters.match ?? 'all') !== 'all';
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
@@ -783,7 +784,7 @@ export default function CafeQuickCompare({
           </nav>
         </div>
       )}
-      {hasCriteria && !scope && (
+      {hasCriteria && !scope && showMatchControls && (
         <div
           className="cafe-match-controls"
           role="group"
@@ -798,6 +799,7 @@ export default function CafeQuickCompare({
           ).map((option) => (
             <button
               key={option.value}
+              aria-label={milkGrouped ? `${option.label} · 비교 가능한 레시피 ${catalogue.isSuccess ? `${matchCounts[option.value]}개` : '확인 중'}` : undefined}
               aria-pressed={(filters.match ?? "all") === option.value}
               onClick={() =>
                 update({ match: option.value, includeRelated: false })

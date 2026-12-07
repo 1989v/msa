@@ -90,3 +90,38 @@ it('shows named soy/oat evidence before an empty exact-serving comparison', asyn
   const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
   expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+
+it.each(['verifiedAlternativeMilk=true', 'milkOption=soy'])('omits empty default match tabs for %s while keeping named official cards', async milkQuery => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: [{ scope: 'product', availability: 'named-product-statement', options: ['soy'], menuName: '제주 말차 라떼', checkedAt: '2026-12-07', sourcePublishedAt: '2026-01-28', sourceUrl: 'https://example.com/named' }] }]);
+  setup(`/cafe?q=녹차&${milkQuery}`);
+  await screen.findByRole('group', { name: /(?:starbucks|스타벅스) 음료/ });
+  expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull();
+});
+it.each(['exact', 'similar', 'related'])('keeps an empty active %s match clearable in a milk search', async match => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  setup(`/cafe?q=라떼&milkOption=soy&match=${match}`);
+  const all = await screen.findByRole('button', { name: '전체 · 비교 가능한 레시피 0개' });
+  expect(all).toBeEnabled();
+  fireEvent.click(all);
+  await waitFor(() => expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull());
+});
+it('names milk match counts as comparable recipes and keeps counts for switching an empty active match', async () => {
+  const milkOptions = { status: 'verified' as const, options: ['soy'], sourceUrl: 'https://example.com/milk', checkedAt: '2026-12-07' };
+  const rows = [recipe('exact', { milkOptions }), recipe('similar', { matchType: 'SIMILAR', milkOptions })];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
+  setup('/cafe?q=라떼&milkOption=soy&match=related');
+  const tabs = screen.getByRole('group', { name: '검색 일치 범위' });
+  expect(await within(tabs).findByRole('button', { name: '전체 · 비교 가능한 레시피 2개' })).toBeEnabled();
+  const exact = within(tabs).getByRole('button', { name: '정확히 일치 · 비교 가능한 레시피 1개' });
+  expect(within(tabs).getByRole('button', { name: '별칭·유사 메뉴 · 비교 가능한 레시피 1개' })).toBeEnabled();
+  fireEvent.click(exact);
+  await waitFor(() => expect(exact).toHaveAttribute('aria-pressed', 'true'));
+  expect(await screen.findByRole('link', { name: /라떼 ICE/ })).toHaveAttribute('href', '/cafe/drinks/exact?basis=serving');
+});
+it('keeps ordinary empty-search match tabs and their original labels', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  setup('/cafe?q=라떼');
+  const tabs = screen.getByRole('group', { name: '검색 일치 범위' });
+  expect(await within(tabs).findByRole('button', { name: '전체 0' })).toHaveAttribute('aria-pressed', 'true');
+});
