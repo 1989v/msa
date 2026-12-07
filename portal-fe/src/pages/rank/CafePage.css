@@ -825,3 +825,9 @@
 .cafe-page .cafe-temperature-options button[aria-pressed='true'] { background: var(--cafe-active); color: var(--cafe-active-text); border-color: currentColor; }
 .cafe-temperature-options small { color: var(--cafe-muted); font-size: .75rem; line-height: 1.5; }
 .cafe-page .cafe-compact-brand:has(> .cafe-temperature-options) > .cafe-compact-actions { display: block; width: 100%; }
+
+.cafe-collection { min-width: 0; margin-block: var(--ko-space-3); padding: var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: 8px; background: var(--cafe-surface); }
+.cafe-collection h3 { margin: 0 0 var(--ko-space-2); font-size: .95rem; }
+.cafe-collection article + article { margin-top: var(--ko-space-3); padding-top: var(--ko-space-3); border-top: 1px solid var(--cafe-line); }
+.cafe-collection p { margin-block: var(--ko-space-2); overflow-wrap: anywhere; }
+.cafe-page .cafe-collection a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; }

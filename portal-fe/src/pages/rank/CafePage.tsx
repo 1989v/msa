@@ -35,6 +35,7 @@ import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
 import { CafeSources } from "./CafeSources";
+import CafeCollection from "./CafeCollection";
 import { useCafeFavorites } from "./cafeFavorites";
 import { CafeBrandBadge, CafeCup, CafeIcon } from "./CafeArt";
 import CafePopover from "./CafePopover";
@@ -636,6 +637,7 @@ export default function CafePage({
                 공식 기본 레시피를 비교합니다. 상호와 로고는 각 권리자의
                 상표이며 브랜드와 제휴하지 않습니다.
               </p>
+              <CafeCollection updates onNavigate={() => setUtility(null)} />
               <div className="cafe-source-updates">
                 {brands.data?.map((brand) => (
                   <article key={brand.brandSlug}>

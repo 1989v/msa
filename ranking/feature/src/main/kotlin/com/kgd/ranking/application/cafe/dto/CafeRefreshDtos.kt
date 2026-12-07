@@ -24,3 +24,10 @@ data class CafeRefreshResult(val runId: String, val brandSlug: String, val statu
 data class CafeRefreshObservation(val result: CafeRefreshResult, val details: Map<String, Any?>,
     val observations: List<Map<String, Any?>>)
 data class CafeRefreshMilkRecord(val brandSlug: String, val evidence: CafeRefreshMilk)
+
+/** Bounded public collection status, independent of exact recipe suitability. */
+data class CafeCollectionBrand(val brandSlug: String, val finishedAt: Instant, val menuStatus: String,
+    val milkStatus: String, val changedRows: Int, val publishedMilk: Int, val options: List<CafeCollectionOption>)
+data class CafeCollectionOption(val scope: String, val options: List<String>, val availability: String,
+    val checkedAt: LocalDate, val sourcePublishedAt: LocalDate?, val sourceUrl: String,
+    val storeId: String? = null, val storeName: String? = null, val coverage: String? = null, val menuName: String? = null)

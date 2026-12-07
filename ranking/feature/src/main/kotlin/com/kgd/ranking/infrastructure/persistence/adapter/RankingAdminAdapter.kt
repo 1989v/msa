@@ -117,6 +117,7 @@ class RankingAdminAdapter(
     override fun saveRefresh(value: com.kgd.ranking.application.cafe.dto.CafeRefreshObservation) {
         put("CAFE_REFRESH", value.result.runId + ":" + value.result.brandSlug, value)
         put("CAFE_REFRESH_LATEST", value.result.brandSlug, value)
+        put("CAFE_COLLECTION_VIEW", value.result.brandSlug, com.kgd.ranking.application.cafe.service.CafeCollectionProjection.of(value))
         // Weekly evidence is bounded; current per-recipe milk records are retained separately.
         val expired = records.findByKind("CAFE_REFRESH").map { it to mapper.readValue(it.payload, com.kgd.ranking.application.cafe.dto.CafeRefreshObservation::class.java) }
             .filter { it.second.result.brandSlug == value.result.brandSlug }.sortedByDescending { it.second.result.finishedAt }.drop(8).map { it.first }

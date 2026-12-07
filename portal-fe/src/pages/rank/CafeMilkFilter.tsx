@@ -1,3 +1,4 @@
+import CafeCollection from './CafeCollection';
 import type { CafeFilters } from '../../api/rankingApi';
 import { cafeAlternativeMilkTypes, cafeMilkLabels, isCafeAlternativeMilk } from './cafeMilkOptions';
 
@@ -8,6 +9,6 @@ export default function CafeMilkFilter({ filters, update }: { filters: CafeFilte
       <option value="">조건 없음</option><option value="any">변경 가능한 우유 전체</option>
       {cafeAlternativeMilkTypes.map(type => <option key={type} value={type}>{cafeMilkLabels[type]}로 변경 가능</option>)}
     </select></label>
-    {(filters.verifiedAlternativeMilk || filters.milkOption) && <small>기본 레시피 영양정보입니다. 매장별 옵션과 재고는 확인되지 않았습니다.</small>}
+    {(filters.verifiedAlternativeMilk || filters.milkOption) && <><small>기본 레시피 영양정보입니다. 매장별 옵션과 재고는 확인되지 않았습니다.</small><CafeCollection filters={filters} /></>}
   </div>;
 }

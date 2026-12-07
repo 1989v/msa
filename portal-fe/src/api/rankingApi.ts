@@ -206,3 +206,15 @@ export const fetchCafeShortcuts = async (): Promise<CafeShortcutRanking> =>
 export const recordCafeShortcut = async (term: string, action: 'SEARCH' | 'SHORTCUT'): Promise<void> => {
   await api.post('/api/v1/ranking/cafe/shortcut-use', { term, action });
 };
+
+/** Brand/store observations never imply exact recipe eligibility. */
+export interface CafeCollectionOption {
+  scope: 'brand' | 'store' | 'product'; options: string[]; availability: string; checkedAt: string;
+  sourcePublishedAt?: string | null; sourceUrl: string; storeId?: string | null; storeName?: string | null; coverage?: string | null; menuName?: string | null;
+}
+export interface CafeCollectionBrand {
+  brandSlug: string; finishedAt: string; menuStatus: string; milkStatus: string;
+  changedRows: number; publishedMilk: number; options: CafeCollectionOption[];
+}
+export const fetchCafeCollection = async (): Promise<CafeCollectionBrand[]> =>
+  (await api.get<ApiResponse<CafeCollectionBrand[]>>('/api/v1/ranking/cafe/collection')).data.data;
