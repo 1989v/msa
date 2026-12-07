@@ -213,26 +213,32 @@ describe('후보가 바뀔 때', () => {
 });
 
 describe('캡슐 기계', () => {
-  it('통에서 빠진 캡슐이 나와 열리고, 그 항목이 결과가 된다', () => {
+  it('기계가 돈 뒤 캡슐이 나와 열리고, 그 항목이 결과가 된다', () => {
     const { onGo } = open('capsule', { goLabel: '플레이', againLabel: '다른 게임 뽑기' });
-    const before = document.querySelectorAll('.draw-capsule').length;
-    expect(before).toBe(9);
+    // 기계는 그림 한 장이다
+    expect(document.querySelectorAll('.draw-gacha-art')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: '캡슐 뽑기' }));
     expect(screen.queryByRole('button', { name: /플레이/ })).toBeNull();
+    // 도는 동안에는 아직 나온 캡슐이 없다
+    expect(document.querySelector('.draw-capsule-out')).toBeNull();
 
     act(() => vi.advanceTimersByTime(950));
     const out = document.querySelector<HTMLElement>('.draw-capsule-out')!;
-    const picked = document.querySelector<HTMLElement>('.draw-capsule.is-picked')!;
-    // 나온 캡슐은 통에서 빠진 그 캡슐과 같은 색이다
-    expect(out.dataset.tone).toBe(picked.dataset.tone);
+    expect(out).toBeTruthy();
     flush();
 
     fireEvent.click(screen.getByRole('button', { name: /플레이/ }));
     const result = onGo.mock.calls[0][0] as Place;
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(result.title);
+    // 나온 캡슐은 그 항목의 묶음 색이다
     expect(out.dataset.tone).toBe(String(toneOf(result.region)));
-    // 빈 자리는 남은 것으로 채워진다
-    expect(document.querySelectorAll('.draw-capsule').length).toBe(9);
+  });
+
+  it('그림 속 손잡이 자리를 눌러도 뽑힌다', () => {
+    open('capsule', { goLabel: '플레이', againLabel: '다른 게임 뽑기' });
+    fireEvent.click(document.querySelector('.draw-gacha-knob')!);
+    flush();
+    expect(screen.getByRole('button', { name: /플레이/ })).toBeTruthy();
   });
 });
 

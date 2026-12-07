@@ -220,6 +220,25 @@
   height: 100%;
 }
 
+/* 밝은 정경 — 시안의 풍경 그림을 바닥에 맞춰 건다. 하늘은 그림에서 비워 두어 바탕에 이어진다.
+ * 어두운 정경에서는 걸지 않는다(낮 풍경이라 밤 바탕에 뜬다) — 그때는 벡터 그림이 선다 */
+.hs-photo {
+  display: none;
+}
+
+:root:not([data-theme='dark']) .home-hero-scene .hs-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 검색창이 아래 32px 를 덮는다 — 그림은 그 위에 서고, 검색창 양옆으로 보이는 밑단은 바탕에 녹인다 */
+  background: url('../../assets/art/home/hero.webp') center bottom 24px / 100% auto no-repeat;
+  mask-image: linear-gradient(180deg, black 70%, transparent 86%);
+}
+
+:root:not([data-theme='dark']) .home-hero-scene svg {
+  display: none;
+}
+
 .hs-cloud { fill: var(--art-cloud); }
 .hs-peak-a { stop-color: var(--art-peak); }
 .hs-peak-b { stop-color: var(--art-peak-mist); }
@@ -283,6 +302,13 @@
       var(--art-sky),
       color-mix(in srgb, var(--art-sky) 30%, var(--kh-card))
     );
+  }
+
+  /* 카드 안에서는 그림을 키워 오른쪽(등대 언덕)에 맞추고 바닥까지 닿게 한다 */
+  :root:not([data-theme='dark']) .home-hero-scene .hs-photo {
+    background-position: right bottom;
+    background-size: auto 62%;
+    mask-image: none;
   }
 
   /* 카드 안에서는 풍경이 바닥까지 닿는다 */
@@ -1081,53 +1107,11 @@ a.svc-map-node:focus-visible {
   border-radius: 13px;
 }
 
-.home-pick-art svg {
+.home-pick-art img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* 단추 그림의 색 — 밝은 면에서 깊은 면으로 흐르는 색과 그림자, 외곽선 없이 */
-.pa-sky-a { stop-color: var(--art-sky); }
-.pa-sky-b { stop-color: color-mix(in srgb, var(--art-sky) 45%, var(--art-water)); }
-.pa-cloud { fill: var(--art-cloud); }
-.pa-peak { fill: var(--art-peak); }
-.pa-hill-a { stop-color: var(--art-grass); }
-.pa-hill-b { stop-color: var(--art-grass-deep); }
-.pa-leaf { fill: var(--art-leaf); }
-.pa-water-a { stop-color: var(--art-water); }
-.pa-water-b { stop-color: var(--art-water-deep); }
-.pa-ripple { fill: none; stroke: color-mix(in srgb, var(--art-white) 70%, transparent); stroke-width: 1.2; stroke-linecap: round; }
-.pa-shadow { fill: var(--art-shadow); }
-.pa-die path { stroke: var(--art-white); stroke-width: 2; stroke-linejoin: round; }
-.pa-die-top { fill: var(--art-white); }
-.pa-die-left { fill: var(--art-shade); }
-.pa-die-right { fill: color-mix(in srgb, var(--art-shade) 45%, var(--art-white)); }
-.pa-pip { fill: var(--art-ink); }
-.pa-bg[data-tint='pink'] { fill: color-mix(in srgb, var(--art-pink) 20%, var(--art-white)); }
-.pa-bg[data-tint='gold'] { fill: color-mix(in srgb, var(--art-gold) 24%, var(--art-white)); }
-.pa-ball-a { stop-color: color-mix(in srgb, var(--art-pink) 45%, var(--art-white)); }
-.pa-ball-b { stop-color: color-mix(in srgb, var(--art-coral) 50%, var(--art-pink)); }
-.pa-ball-c { stop-color: color-mix(in srgb, var(--art-coral-deep) 50%, var(--art-pink-deep)); }
-.pa-window { fill: color-mix(in srgb, var(--art-white) 88%, var(--art-water)); }
-.pa-toy-a { fill: var(--art-gold); }
-.pa-toy-b { fill: var(--art-grass-deep); }
-.pa-toy-c { fill: var(--art-violet); }
-.pa-seam { fill: none; stroke: color-mix(in srgb, var(--art-pink-deep) 60%, transparent); stroke-width: 1; }
-.pa-shine { fill: none; stroke: color-mix(in srgb, var(--art-white) 85%, transparent); stroke-width: 3; stroke-linecap: round; }
-.pa-glint { fill: color-mix(in srgb, var(--art-white) 85%, transparent); }
-.pa-card-a { stop-color: color-mix(in srgb, var(--art-violet) 72%, var(--art-white)); }
-.pa-card-b { stop-color: var(--art-violet-deep); }
-.pa-card-c { stop-color: color-mix(in srgb, var(--art-violet) 42%, var(--art-white)); }
-.pa-card-d { stop-color: color-mix(in srgb, var(--art-violet) 78%, var(--art-white)); }
-.pa-card-edge { fill: none; stroke: color-mix(in srgb, var(--art-white) 62%, transparent); stroke-width: 1.3; }
-.pa-card-dot { fill: var(--art-gold); }
-.pa-card-dot-light,
-.pa-card-pin { fill: color-mix(in srgb, var(--art-white) 72%, transparent); }
-
-/* 어두운 정경 — 그림의 바탕도 밤하늘 남색 */
-:root[data-surface='heritage'][data-theme='dark'] .pa-bg[data-tint] {
-  fill: color-mix(in srgb, var(--art-violet) 16%, var(--art-sky));
+  object-fit: cover;
 }
 
 .home-pick-label {

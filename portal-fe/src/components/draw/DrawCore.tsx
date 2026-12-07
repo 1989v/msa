@@ -24,6 +24,8 @@ export interface DrawCoreProps<T> {
   cellIcon?: (item: T) => ReactNode;
   /** 보드 칸에 쓰는 짧은 이름 — 없으면 결과의 이름을 그대로 쓴다 */
   cellName?: (item: T) => string;
+  /** 뽑는 버튼의 문구 — 없으면 장치의 기본 문구를 쓴다 */
+  cta?: string;
   caption: [string, string];
   goLabel: string;
   againLabel: string;
@@ -69,6 +71,7 @@ export default function DrawCore<T>({
   group = noGroup,
   cellIcon,
   cellName,
+  cta,
   caption,
   goLabel,
   againLabel,
@@ -112,6 +115,7 @@ export default function DrawCore<T>({
         name: cellName ?? ((item) => describe(item).title),
         group,
         icon: cellIcon,
+        cta,
         onStart: () => setResult(null),
         onResult: (item, note) => setResult({ item, note }),
       }

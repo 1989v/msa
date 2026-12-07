@@ -38,13 +38,37 @@ describe("shellTabsFor — 호스트별 탭", () => {
     }
   });
 
-  it("game 은 로비·장르·내 찜·서비스를 갖는다", () => {
+  it("game 은 홈·게임 찾기·랜덤 게임·내 게임·기록을 갖는다", () => {
     expect(keys("game.1989v.com")).toEqual([
-      "lobby",
-      "genres",
+      "home",
+      "browse",
+      "random",
       "favorites",
-      "services",
+      "history",
     ]);
+  });
+
+  it("game 탭은 지금 있는 곳 하나만 켜진다", () => {
+    const active = (path: string) =>
+      (shellTabsFor("game.1989v.com", path) ?? [])
+        .filter((t) => t.isActive(path))
+        .map((t) => t.key);
+    expect(active("/")).toEqual(["home"]);
+    expect(active("/en")).toEqual(["home"]);
+    expect(active("/games")).toEqual(["browse"]);
+    expect(active("/games/genre/puzzle")).toEqual(["browse"]);
+    expect(active("/games/genre/decider")).toEqual(["random"]);
+    expect(active("/draw")).toEqual(["random"]);
+    expect(active("/party/ABCD")).toEqual(["random"]);
+    expect(active("/favorites")).toEqual(["favorites"]);
+    expect(active("/en/history")).toEqual(["history"]);
+  });
+
+  it("game 탭은 보고 있는 언어의 주소로 간다", () => {
+    const to = (path: string) =>
+      (shellTabsFor("game.1989v.com", path) ?? []).map((t) => t.to);
+    expect(to("/")).toEqual(["/", "/games", "/games/genre/decider", "/favorites", "/history"]);
+    expect(to("/en/games")).toEqual(["/en", "/en/games", "/en/games/genre/decider", "/en/favorites", "/en/history"]);
   });
 
   it("찜을 쓰는 호스트에는 모두 찜 탭이 있다", () => {

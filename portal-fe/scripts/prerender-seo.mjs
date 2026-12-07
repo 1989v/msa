@@ -47,6 +47,8 @@ import {
   genreSlug,
   hreflangAlternates,
   hubMeta,
+  gameHubHero,
+  gameHubHeroText,
   gameHubIntro,
   gameHubGuide,
   HUB_OG_IMAGE,
@@ -270,14 +272,15 @@ async function main() {
   let count = 0;
   for (const lang of LANGS) {
     const hub = renderHub(shell, lang, games);
-    // /(게임 호스트 루트) · /games · /en · /en/games — 모두 같은 허브, canonical 은 하나
+    const list = renderHub(shell, lang, games, 'list');
+    // /(게임 호스트 루트) · /en 은 게임 홈, /games · /en/games 는 전체 목록 — 제목만 다르고 canonical 은 하나
     if (lang === 'ko') {
       await emit(`prerender/_hosts/${GAME_HOST}.html`, hub);
-      await emit('prerender/games/index.html', hub);
+      await emit('prerender/games/index.html', list);
     } else {
       await emit(`prerender/_hosts/${GAME_HOST}.en.html`, hub);
       await emit('prerender/en/index.html', hub);
-      await emit('prerender/en/games/index.html', hub);
+      await emit('prerender/en/games/index.html', list);
     }
     count += 2;
 
@@ -737,8 +740,13 @@ export function renderDraw(shell, lang) {
   });
 }
 
-export function renderHub(shell, lang, games) {
+/** view — 'home' 은 게임 홈(루트), 'list' 는 전체 목록(/games). 화면의 제목 · 소개와 같은 글을 쓴다 */
+export function renderHub(shell, lang, games, view = 'home') {
   const meta = hubMeta(lang, games.length);
+  const hero = gameHubHero(lang);
+  const intro = view === 'list'
+    ? `<h1>${escapeHtml(meta.heading)}</h1><p class="games-subtitle">${escapeHtml(gameHubIntro(lang))}</p>`
+    : `<h1>${escapeHtml(gameHubHeroText(lang))}</h1><p class="gh-hero-lead">${escapeHtml(hero.lead)}</p>`;
   const canonical = gameUrl(lang);
   return compose(shell, {
     lang,
@@ -753,7 +761,7 @@ export function renderHub(shell, lang, games) {
       websiteJsonLd({ name: BRAND, url: GAME_ORIGIN }),
     ],
     body: shellBody(
-      `<h1>${escapeHtml(meta.heading)}</h1><p class="games-subtitle">${escapeHtml(gameHubIntro(lang))}</p>` +
+      intro +
         genreNav(lang, games) +
         gameLinkList(lang, games) +
         renderGameHubGuide(lang), lang

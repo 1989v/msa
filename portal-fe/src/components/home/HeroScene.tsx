@@ -1,11 +1,13 @@
 /**
  * 히어로의 풍경 — 왼쪽으로 겹겹의 능선, 가운데 먼 산, 오른쪽 언덕 위의 등대와 굽은 길, 그 아래 물.
  * 아래쪽은 안개처럼 바탕에 녹아 검색창이 그 위에 겹친다. 장식이라 읽기 도구에는 숨긴다.
- * 이 화면을 위해 새로 그린 그림이고, 색은 Home.css 가 그림 색(--art-*)으로 준다 — 어두운 정경에서는 밤 풍경이 된다.
+ * 밝은 정경에서는 시안의 풍경 그림(.hs-photo, Home.css 가 배경으로 건다)이 서고,
+ * 어두운 정경에서는 아래 벡터 그림이 밤 풍경으로 선다 — 색은 Home.css 가 그림 색(--art-*)으로 준다.
  */
 export default function HeroScene() {
   return (
     <div className="home-hero-scene" aria-hidden="true">
+      <span className="hs-photo" />
       <svg viewBox="0 0 390 160" preserveAspectRatio="xMaxYMax slice" focusable="false">
         <defs>
           <linearGradient id="hs-g-peak" x1="0" y1="0" x2="0" y2="1">

@@ -20,6 +20,8 @@ import ShopOAuthCallbackPage from './pages/ShopOAuthCallbackPage';
 // ADR-0058 R3 FE 통합 — 흡수될 sub-app 슬롯 (lazy). P2 에서 실제 앱 라우터로 교체.
 // ADR-0059 — 게임 플랫폼 (game:feature API 는 code-dictionary 와 동일 오리진)
 const GamesPage = lazy(() => import('./pages/games/GamesPage'));
+const GameHomePage = lazy(() => import('./pages/games/GameHomePage'));
+const GameHistoryPage = lazy(() => import('./pages/games/GameHistoryPage'));
 const GameDetailPage = lazy(() => import('./pages/games/GameDetailPage'));
 const PartyPage = lazy(() => import('./pages/party/PartyPage'));
 const DrawPage = lazy(() => import('./pages/games/DrawPage'));
@@ -238,7 +240,7 @@ function App() {
               ) : isResumeHost ? (
                 <ResumePage />
               ) : isGamesHost ? (
-                <GamesPage />
+                <GameHomePage />
               ) : isPlaceHost ? (
                 <PlacePage />
               ) : isDealHost ? (
@@ -370,11 +372,15 @@ function App() {
           <Route path="/en/party" element={gameRoute(<PartyPage />)} />
           <Route path="/en/party/:room" element={gameRoute(<PartyPage />)} />
 
+          {/* 이 기기의 플레이 기록 — 개인 화면이라 noindex, 프리렌더·sitemap 에 넣지 않는다 */}
+          <Route path="/history" element={gameRoute(<GameHistoryPage />)} />
+          <Route path="/en/history" element={gameRoute(<GameHistoryPage />)} />
+          {/* 게임 호스트의 루트(/, /en)는 게임 홈이고, /games 는 정렬 · 장르 · 태그로 전체를 훑는 목록이다 */}
           <Route path="/games" element={gameRoute(<GamesPage />)} />
           <Route path="/games/genre/:genre" element={gameRoute(<GamesPage />)} />
           <Route path="/games/:slug" element={gameRoute(<GameDetailPage />)} />
           {/* /en 루트는 호스트 성격을 따른다 — place 호스트: K-관광 영문, 그 외: 게임 허브 영문 */}
-          <Route path="/en" element={isPlaceHost ? <PlacePage /> : gameRoute(<GamesPage />)} />
+          <Route path="/en" element={isPlaceHost ? <PlacePage /> : gameRoute(<GameHomePage />)} />
           <Route path="/en/games" element={gameRoute(<GamesPage />)} />
           <Route path="/en/games/genre/:genre" element={gameRoute(<GamesPage />)} />
           <Route path="/en/games/:slug" element={gameRoute(<GameDetailPage />)} />

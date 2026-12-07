@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Compass, Gamepad2, Heart, Home, LayoutGrid, Layers, MapPin, Search , User } from 'lucide-react';
+import { Compass, Gamepad2, Heart, Home, Layers, MapPin, Search, Shuffle, User } from 'lucide-react';
 
 /**
  * 모바일 앱 셸 — 호스트별 하단 탭 구성 (kh-motion-app-shell spec §4).
@@ -11,7 +11,8 @@ import { Compass, Gamepad2, Heart, Home, LayoutGrid, Layers, MapPin, Search , Us
  *   서비스 탐색 오버레이와 홈 타일 그리드가 받는다.
  * - blog: 홈·내 찜·서비스 — apex 탭을 그대로 내면 블로그 origin 아래로 다른 서비스
  *   화면이 새므로(cross-host) 자기 탭을 갖는다. 카테고리·스튜디오는 BlogShell 머리가 맡는다.
- * - game: 로비·장르·내 찜·서비스 — 풀 내비게이션('1989v') 탭 대신 탐색 오버레이.
+ * - game: 홈·게임 찾기·랜덤 게임·내 게임·기록 — 게임 안에서 오가는 다섯 곳. 다른 서비스로 가는 길은
+ *   머리띠의 메뉴(서비스 탐색)가 맡는다.
  * - place: 지도·내 찜·서비스 — 관광지를 찜해 두고 **다시 찾아가는** 것이 이 서비스의
  *   본 흐름이라 찜 목록이 상시 진입점이어야 한다 (ADR-0080). 셸이 없던 동안 찜은
  *   할 수 있는데 볼 수가 없었다 — 라우트도 화면도 있는데 길만 없었다.
@@ -27,8 +28,8 @@ export interface ShellTab {
   to?: string;
   /** 호스트 간 — 풀 내비게이션 */
   href?: string;
-  /** 눌렀을 때 여는 시트 — genres: 게임 장르 목록 / explorer: 서비스 탐색 오버레이 */
-  sheet?: 'genres' | 'explorer';
+  /** 눌렀을 때 여는 시트 — explorer: 서비스 탐색 오버레이 */
+  sheet?: 'explorer';
   /** 활성 판정 */
   isActive: (pathname: string) => boolean;
 }
@@ -83,29 +84,46 @@ const APEX_TABS: ShellTab[] = [
   EXPLORER_TAB,
 ];
 
-const GAME_TABS: ShellTab[] = [
-  {
-    key: 'lobby',
-    label: '로비',
-    icon: Gamepad2,
-    to: '/',
-    isActive: (p) =>
-      p === '/' || p === '/en' || (p.includes('/games') && !p.includes('/games/genre/')),
-  },
-  {
-    key: 'genres',
-    label: '장르',
-    icon: LayoutGrid,
-    sheet: 'genres',
-    isActive: (p) => /\/games\/genre\//.test(p),
-  },
-  // 찜·평점이 이 호스트에서 일어나는데 목록은 GNB 서랍에만 있었다 — 모바일에서
-  // 서랍을 열어야만 닿는 것은 상시 진입점이 아니다 (ADR-0080).
-  FAVORITES_TAB,
-  // '1989v' 풀 내비게이션 탭이 있던 자리 — 오버레이가 본진(1989v 홈) 행을 품으므로
-  // 컨텍스트를 버리는 하드 이동 없이 같은 목적지를 전부 커버한다.
-  EXPLORER_TAB,
-];
+/** 순서 정하기 · 추첨에 쓰는 게임 묶음 — 장르 목록과 그 안에서 여는 화면(랜덤레이스 · 내기 방) */
+const GAME_RANDOM_PATH = /^\/(en\/)?(games\/genre\/decider|draw|party(\/[^/]+)?)\/?$/;
+
+/** 게임 탭은 보고 있는 언어의 주소로 간다 — 영문 화면에서 누른 탭이 국문 화면으로 떨어지지 않게 */
+function gameTabs(en: boolean): ShellTab[] {
+  const prefix = en ? '/en' : '';
+  return [
+    {
+      key: 'home',
+      label: en ? 'Home' : '홈',
+      icon: Home,
+      to: prefix || '/',
+      isActive: (p) => p === '/' || p === '/en',
+    },
+    {
+      key: 'browse',
+      label: en ? 'Browse' : '게임 찾기',
+      icon: Gamepad2,
+      to: `${prefix}/games`,
+      isActive: (p) => /^\/(en\/)?games(\/genre\/[^/]+)?\/?$/.test(p) && !GAME_RANDOM_PATH.test(p),
+    },
+    {
+      key: 'random',
+      label: en ? 'Decide' : '랜덤 게임',
+      icon: Shuffle,
+      to: `${prefix}/games/genre/decider`,
+      isActive: (p) => GAME_RANDOM_PATH.test(p),
+    },
+    // 찜·평점이 이 호스트에서 일어나는데 목록은 GNB 서랍에만 있었다 — 모바일에서
+    // 서랍을 열어야만 닿는 것은 상시 진입점이 아니다 (ADR-0080).
+    { ...FAVORITES_TAB, label: en ? 'My games' : '내 게임', to: `${prefix}/favorites` },
+    {
+      key: 'history',
+      label: en ? 'History' : '기록',
+      icon: User,
+      to: `${prefix}/history`,
+      isActive: (p) => p === '/history' || p === '/en/history',
+    },
+  ];
+}
 
 /**
  * place — 지도·내 찜·서비스.
@@ -157,7 +175,7 @@ export function shellTabsFor(hostname: string, pathname: string, search = ''): S
   // ads: 광고주 콘솔은 자기 탭(대시보드·캠페인·리포트)을 갖는 작업 화면이다.
   if (sub === 'resume' || sub === 'deal' || sub === 'ads') return null;
   if (sub === 'place') return PLACE_DETAIL_PATH.test(pathname) ? null : PLACE_TABS;
-  if (sub === 'game') return GAME_TABS;
+  if (sub === 'game') return gameTabs(pathname === '/en' || pathname.startsWith('/en/'));
   if (sub === 'blog') return BLOG_TABS;
   if (pathname === '/cafe' || pathname.startsWith('/cafe/')) {
     const cafeQuery = new URLSearchParams(search);

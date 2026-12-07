@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { markTabNav, shellTabsFor } from '../../shell/appShell';
-import KhSheet from './KhSheet';
 import ServiceExplorer from '../chrome/ServiceExplorer';
-import {
-  GENRE_LABELS_EN,
-  GENRE_LABELS_KO,
-  gamePath,
-  genreSlug,
-} from '../../seo/copy.mjs';
 
 /**
  * 하단 탭바 — 모바일 주 이동 축 (kh-motion-app-shell spec §4).
@@ -22,7 +15,7 @@ import {
  */
 export default function KhTabBar() {
   const { pathname, search } = useLocation();
-  const [openSheet, setOpenSheet] = useState<'genres' | 'explorer' | null>(null);
+  const [openSheet, setOpenSheet] = useState<'explorer' | null>(null);
   const tabs = shellTabsFor(window.location.hostname, pathname, search);
   const active = tabs !== null;
 
@@ -38,9 +31,6 @@ export default function KhTabBar() {
   if (!tabs) return null;
 
   const lang = pathname.startsWith('/en') ? 'en' : 'ko';
-  const genreEntries = Object.entries(
-    lang === 'en' ? GENRE_LABELS_EN : GENRE_LABELS_KO,
-  ) as [string, string][];
 
   return (
     <>
@@ -90,30 +80,6 @@ export default function KhTabBar() {
           );
         })}
       </nav>
-
-      {openSheet === 'genres' && (
-        <KhSheet
-          label={lang === 'en' ? 'Genres' : '장르'}
-          onClose={() => setOpenSheet(null)}
-        >
-          <ul className="kh-genre-list">
-            {genreEntries.map(([genre, label]) => (
-              <li key={genre}>
-                <Link
-                  to={gamePath(lang, `/games/genre/${genreSlug(genre)}`)}
-                  viewTransition
-                  onClick={() => {
-                    markTabNav();
-                    setOpenSheet(null);
-                  }}
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </KhSheet>
-      )}
 
       {openSheet === 'explorer' && <ServiceExplorer onClose={() => setOpenSheet(null)} />}
     </>

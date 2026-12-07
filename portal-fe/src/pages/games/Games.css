@@ -12,6 +12,21 @@
   color: var(--ko-text-primary);
 }
 
+/* ─── 머리띠의 GAME 표시 ─────────────────────────────────────────────────── */
+
+.game-gnb-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--art-violet-deep) 86%, var(--art-ink));
+  color: var(--art-white);
+  font-size: var(--ko-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .games-header {
   margin-bottom: 24px;
 }

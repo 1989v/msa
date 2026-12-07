@@ -24,7 +24,7 @@ export interface GNBItem {
 
 interface GNBProps {
   /** 로고 옆에 붙는 페이지 성격 (메인 / IT / 게임 …). 메인에서는 생략한다. */
-  pageLabel?: string;
+  pageLabel?: ReactNode;
   items?: GNBItem[];
   desktopItems?: GNBItem[];
   showProfileLinks?: boolean;

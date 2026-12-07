@@ -2,31 +2,22 @@ import { useImperativeHandle, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { drawFromMachine, loadMachine, toneOf, type Machine } from './drawLogic';
 import { DRAW_TEXT, motionScale, useTimers, type DrawDeviceProps } from './drawTypes';
+import machineArt from '../../assets/art/game/gumball.webp';
 
 const TURN_MS = 900;
 const DROP_MS = 460;
 const OPEN_MS = 420;
 
-/** 기계 안 캡슐이 놓이는 자리(통 지름 기준 %)와 기울기 — 아래부터 쌓인다 */
-const SLOTS: ReadonlyArray<{ x: number; y: number; r: number }> = [
-  { x: 24, y: 72, r: -18 },
-  { x: 43, y: 78, r: 24 },
-  { x: 62, y: 78, r: -30 },
-  { x: 79, y: 71, r: 12 },
-  { x: 31, y: 55, r: 40 },
-  { x: 51, y: 59, r: -8 },
-  { x: 71, y: 54, r: 28 },
-  { x: 41, y: 39, r: -36 },
-  { x: 62, y: 38, r: 16 },
-];
+/** 기계에 한 번에 담는 수 — 다 나오면 남은 것으로 다시 채운다 */
+const CAPACITY = 9;
 
 type Phase = 'idle' | 'turning' | 'dropping' | 'opening';
 
 /**
- * 캡슐 기계 — 통에 든 캡슐 하나가 나와 열린다.
+ * 캡슐 기계 — 기계가 흔들리고 캡슐 하나가 아래로 나와 열린다.
  *
- * 통에 보이는 캡슐 하나하나가 실제 항목이다. 손잡이를 돌리면 그중 하나가 정해지고,
- * 통에서 사라진 그 캡슐이 아래로 나와 열린다.
+ * 기계는 그림 한 장이고, 그림 속 손잡이 자리를 눌러도 뽑힌다. 나온 캡슐의 색은 그 항목의 묶음(장르) 색이다.
+ * 한 번 나온 것은 담아 둔 것이 다 나올 때까지 다시 나오지 않는다.
  * 후보(items)는 장치가 사는 동안 바뀌지 않는다 — 바뀌면 시트가 장치를 새로 세운다.
  */
 export default function CapsuleDevice<T>({
@@ -34,21 +25,23 @@ export default function CapsuleDevice<T>({
   lang,
   random = Math.random,
   group,
+  cta,
   onStart,
   onResult,
   ref,
 }: DrawDeviceProps<T>) {
   const L = DRAW_TEXT[lang].capsule;
-  const [machine, setMachine] = useState<Machine<T>>(() => loadMachine(items, SLOTS.length, random));
   const [phase, setPhase] = useState<Phase>('idle');
-  const [picked, setPicked] = useState<{ slot: number; item: T } | null>(null);
+  const [picked, setPicked] = useState<T | null>(null);
   const after = useTimers();
-  const current = useRef(machine);
+  // 기계에 담긴 것 — 처음 한 번 채우고, 뽑을 때마다 ref 로 이어 간다(화면에 그리지 않는다)
+  const [loaded] = useState<Machine<T>>(() => loadMachine(items, CAPACITY, random));
+  const machine = useRef(loaded);
   const busy = useRef(false);
 
   const draw = () => {
     if (busy.current) return;
-    const result = drawFromMachine(current.current, random);
+    const result = drawFromMachine(machine.current, random);
     if (!result) return;
     busy.current = true;
     const scale = motionScale();
@@ -56,14 +49,13 @@ export default function CapsuleDevice<T>({
     setPicked(null);
     setPhase('turning');
     after(TURN_MS * scale, () => {
-      setPicked({ slot: result.slot, item: result.item });
+      setPicked(result.item);
       setPhase('dropping');
       after(DROP_MS * scale, () => {
         setPhase('opening');
         after(OPEN_MS * scale, () => {
           busy.current = false;
-          current.current = result.next;
-          setMachine(result.next);
+          machine.current = result.next;
           setPhase('idle');
           setPicked(null);
           onResult(result.item, null);
@@ -79,34 +71,23 @@ export default function CapsuleDevice<T>({
   return (
     <>
       <div className="draw-gacha" data-phase={phase} role="img" aria-label={L.label}>
-        <div className="draw-gacha-dome">
-          {machine.slots.map((item, slot) =>
-            item === null ? null : (
-              <span
-                key={slot}
-                className={`draw-capsule${picked?.slot === slot ? ' is-picked' : ''}`}
-                data-tone={toneOf(group(item))}
-                style={{ left: `${SLOTS[slot].x}%`, top: `${SLOTS[slot].y}%`, rotate: `${SLOTS[slot].r}deg`, animationDelay: `${slot * 40}ms` }}
-              />
-            ),
-          )}
-        </div>
-        <div className="draw-gacha-base">
+        <span className="draw-gacha-body">
+          <img className="draw-gacha-art" src={machineArt} alt="" width={558} height={708} decoding="async" />
           {/* 눌러도 뽑힌다 — 키보드와 화면 낭독기는 아래 버튼을 쓴다 */}
           <span className="draw-gacha-knob" onClick={draw} />
-          <span className="draw-gacha-chute">
-            {picked && (
-              <span className={`draw-capsule-out${phase === 'opening' ? ' is-open' : ''}`} data-tone={toneOf(group(picked.item))}>
-                <i className="draw-capsule-top" />
-                <Sparkles className="draw-capsule-spark" size={18} aria-hidden="true" />
-                <i className="draw-capsule-bottom" />
-              </span>
-            )}
-          </span>
-        </div>
+        </span>
+        <span className="draw-gacha-chute">
+          {picked !== null && (
+            <span className={`draw-capsule-out${phase === 'opening' ? ' is-open' : ''}`} data-tone={toneOf(group(picked))}>
+              <i className="draw-capsule-top" />
+              <Sparkles className="draw-capsule-spark" size={18} aria-hidden="true" />
+              <i className="draw-capsule-bottom" />
+            </span>
+          )}
+        </span>
       </div>
       <button type="button" className="draw-btn draw-btn--primary draw-cta" aria-disabled={working} onClick={draw}>
-        {working ? L.busy : L.cta}
+        {working ? L.busy : (cta ?? L.cta)}
       </button>
     </>
   );

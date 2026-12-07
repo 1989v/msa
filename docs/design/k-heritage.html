@@ -397,7 +397,7 @@
       </div>
       <div class="card">
         <h3>그림 색 — --art-*</h3>
-        <p class="sub">히어로 풍경과 뽑기 장치, 서비스 아이콘 함에 씁니다. 브랜드 상수와 섞어 만들지 않고 <strong>정경마다 값을 따로 둡니다</strong> — 어두운 정경에서 장치 색을 검은 바탕에 섞으면 검붉게 가라앉아, 장치가 놓이는 자리는 밤하늘 남색 하나로 둡니다. <strong>채움 전용</strong>입니다. 장치는 굵은 외곽선 없이 밝은 면에서 깊은 면으로 흐르는 색과 흐린 그림자로 그리고, 그림은 전부 새로 그린 것입니다. 아래는 밝은 정경의 값입니다.</p>
+        <p class="sub">히어로 풍경과 뽑기 장치, 서비스 아이콘 함에 씁니다. 브랜드 상수와 섞어 만들지 않고 <strong>정경마다 값을 따로 둡니다</strong> — 어두운 정경에서 장치 색을 검은 바탕에 섞으면 검붉게 가라앉아, 장치가 놓이는 자리는 밤하늘 남색 하나로 둡니다. <strong>채움 전용</strong>입니다. 장치는 굵은 외곽선 없이 밝은 면에서 깊은 면으로 흐르는 색과 흐린 그림자로 그리고, 그림은 운영자가 준 시안에서 잘라 쓰거나(<code>src/assets/art/</code> — 캡슐 기계, 게임 홈, 메인 히어로 풍경과 뽑기 단추) 코드로 새로 그립니다(주사위 보드, 선물 상자). 아래는 밝은 정경의 값입니다.</p>
         <div class="play">
           <span><i style="background:#d6e8fb"></i>하늘</span>
           <span><i style="background:#86d394"></i>풀</span>
@@ -667,7 +667,7 @@
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>한글에 대문자 변환·넓은 자간을 걸지 않는다.</strong> 대문자 변환은 효과가 없고 자간만 벌어져 가독성이 떨어진다. 라벨은 본문과 같은 글꼴이다(<code>--kh-font-label</code>). 고정폭(<code>--kh-font-code</code>)은 코드에만 쓴다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>그림자를 쓰지 않는다.</strong> 깊이는 면의 색 단차와 얇은 테두리로 만든다.</p></div>
       <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>읽는 면은 밝게, 브랜드의 먹빛은 머리띠와 탭바에.</strong> 목록·색인·결과는 찬 흰 바탕과 흰 카드로 그린다. 판은 코드 조각·게임 카드에만 쓴다.</p></div>
-      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>뽑기 장치에 다른 보드게임의 이름·칸 이름·말·캐릭터·판 그림을 쓰지 않는다.</strong> 주사위로 테두리를 도는 방식은 누구나 쓰는 놀이 규칙이지만 그림과 이름은 아니다. 전부 새로 그린다.</p></div>
+      <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>뽑기 장치에 다른 보드게임의 이름·칸 이름·말·캐릭터·판 그림을 쓰지 않는다.</strong> 주사위로 테두리를 도는 방식은 누구나 쓰는 놀이 규칙이지만 그림과 이름은 아니다. 그림은 운영자가 준 시안에서 잘라 쓰거나 새로 그린다.</p></div>
       <div class="rule"><span class="rule-key yes">원칙</span><p class="rule-text"><strong>뽑기 장치는 결과를 먼저 정하고 그 값을 그린다.</strong> 화면에 선 칸·나온 캡슐과 열리는 항목이 갈리면 안 된다 — <span class="tok">components/draw/__tests__</span> 가 본다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>색을 컴포넌트에 박지 않는다.</strong> 같은 컴포넌트가 두 모드를 모두 타므로 한쪽에서 반드시 어긋난다. <span class="tok">rgba()</span> 도 hex 와 같은 위반이다.</p></div>
       <div class="rule"><span class="rule-key no">금지</span><p class="rule-text"><strong>밝은 면에 결을 넣지 않는다.</strong> 1px 반복선은 목재가 아니라 골판지로 읽히고, 값 조정으로 해결되지 않는다.</p></div>

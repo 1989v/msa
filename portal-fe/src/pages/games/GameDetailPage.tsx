@@ -1,4 +1,5 @@
 import GamePlatformLinks from './GamePlatformLinks';
+import { recordRecentPlay } from './recentPlays';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -198,6 +199,11 @@ export default function GameDetailPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  // 플레이를 시작한 게임을 이 기기의 최근 목록에 올린다 — 게임 홈과 기록 화면이 읽는다
+  useEffect(() => {
+    if (playing && game) recordRecentPlay(game);
+  }, [playing, game]);
 
   useEffect(() => {
     setGame(null);

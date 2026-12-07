@@ -1,5 +1,5 @@
 import GameDiscoveryLinks from './GameDiscoveryLinks';
-import { gameSelectionGuide } from '../../seo/gameGuide.mjs';
+import GameHubGuide from './GameHubGuide';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -27,8 +27,6 @@ import {
   hreflangAlternates,
   hubMeta,
   gameHubIntro,
-  gameDiscoveryLinks,
-  gameHubGuide,
   itemListJsonLd,
 } from '../../seo/copy.mjs';
 import { useSeo } from '../../seo/useSeo';
@@ -75,8 +73,8 @@ const GENRES = Object.keys(GENRE_LABELS) as GameGenre[];
  */
 const PARTY_GENRE: GameGenre = 'DECIDER';
 
-/** 허브 경로 — game 서브도메인에서는 루트가, 그 외 호스트에서는 /games 가 허브다 */
-const HUB_SUB = window.location.hostname.split('.')[0] === 'game' ? '' : '/games';
+/** 장르를 걸지 않은 전체 목록의 경로. 게임 호스트의 루트는 게임 홈(GameHomePage)이 쓴다 */
+const HUB_SUB = '/games';
 
 /**
  * 행 간 중복 제거는 백엔드(GameQueryService)가 한다 — 노출 순서가 아니라
@@ -243,9 +241,6 @@ export default function GamesPage() {
   const adContext = genre ? `game:${genreSlug(genre)}` : '';
   const catalogCount = catalogCounts[genre ?? 'all'];
   const meta = genre ? genreMeta(lang, genre, [], catalogCount ?? null) : hubMeta(lang, catalogCount);
-  const guide = gameHubGuide(lang);
-  const selection = gameSelectionGuide(lang);
-  const discovery = gameDiscoveryLinks(lang);
   const canonical = gameUrl(lang, seoSub);
   useSeo({
     // 같은 주소의 초기 메타는 유지하고, SPA 전환에서는 건수 없는 새 주소 메타를 쓴다.
@@ -471,37 +466,8 @@ export default function GamesPage() {
 
       {genre && <GameDiscoveryLinks lang={lang} />}
 
-      {/* 목록 끝 소개 — 첫 문단만 보이고 나머지는 접는다. 접힌 글도 DOM·초기 HTML 에 그대로 있어
-          색인되고, 누르면 펼쳐지므로 숨김 텍스트가 아니다 (프리렌더 renderGameHubGuide 와 같은 구조) */}
-      {!genre && (
-        <section className="games-guide games-about" aria-labelledby="games-guide-heading">
-          <h2 id="games-guide-heading">{guide.heading}</h2>
-          <p>{guide.paragraphs[0]}</p>
-          <details className="games-about-more">
-            <summary>{guide.more}</summary>
-            {guide.paragraphs.slice(1).map((text) => <p key={text}>{text}</p>)}
-            <h3>{selection.heading}</h3>
-            <p>{selection.note}</p>
-            {selection.groups.map((group) => <div key={group.heading}>
-              <h4>{group.heading}</h4>
-              <ul className="games-guide-picks">
-                {group.picks.map((pick) => (
-                  <li key={pick.slug}>
-                    <Link to={pick.href}>{pick.title}</Link>
-                    <p>{pick.reason}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>)}
-            <nav aria-label={L.genreLabel}>
-              {guide.genres.map((item) => <Link key={item.href} to={item.href}>{item.label}</Link>)}
-            </nav>
-            {/* 장르·골라보기와 주소가 겹치지만 검색어 문구(핀볼 추첨 등)가 달라 남긴다 — 겹치는 쪽보다 뒤에 둔다 */}
-            <h3>{discovery.heading}</h3>
-            <ul>{discovery.links.map((link) => <li key={link.href}><Link to={link.href}>{link.label}</Link></li>)}</ul>
-          </details>
-        </section>
-      )}
+      {/* 목록 끝 소개 — 게임 홈과 같은 글이다 */}
+      {!genre && <GameHubGuide lang={lang} />}
 
       {/* 목록 끝. 게임 프레임(iframe) 안에는 두지 않는다 — 조작 방해이자 정책 위반 (ADR-0076) */}
       <AdSlot placement="game-hub-end" contextKey={adContext} shape="horizontal" minHeight={90} />

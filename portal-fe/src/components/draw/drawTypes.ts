@@ -26,6 +26,8 @@ export interface DrawDeviceProps<T> {
   /** 묶음 이름(지역·장르) — 같은 묶음은 같은 색을 받는다 */
   group: (item: T) => string;
   icon?: (item: T) => ReactNode;
+  /** 뽑는 버튼의 문구 — 없으면 장치의 기본 문구를 쓴다 */
+  cta?: string;
   /** 뽑기가 시작됐다 — 앞선 결과는 이때부터 결과가 아니다 */
   onStart: () => void;
   onResult: (item: T, note: string | null) => void;

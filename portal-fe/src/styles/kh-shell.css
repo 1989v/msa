@@ -202,34 +202,6 @@ textarea {
   }
 }
 
-/* ─── 장르 시트 목록 — 유령 버튼 2열 ─────────────────────────────────────── */
-
-.kh-genre-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--ko-space-2);
-}
-
-.kh-genre-list a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--ko-space-4);
-  border: 1px solid var(--ko-border-default);
-  border-radius: var(--kh-radius, 4px);
-  color: var(--ko-text-primary);
-  text-decoration: none;
-  font-size: var(--ko-text-sm);
-}
-
-.kh-genre-list a:active {
-  transform: translateY(1px);
-  background: var(--ko-surface-2);
-}
-
 /* ─── 스켈레톤 — 정경 톤 면이 숨쉰다. shimmer 그래디언트는 쓰지 않는다 ──── */
 
 .kh-skeleton {

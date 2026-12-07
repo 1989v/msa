@@ -111,6 +111,31 @@ export function gameHubIntro(lang) {
     : '1989v 게임은 설치·회원가입 없이 즐기는 무료 웹게임 서비스입니다. 원하는 장르를 골라 바로 플레이하세요.';
 }
 
+/** 게임 홈의 첫 화면 문구 — 화면과 초기 HTML 이 같은 문장을 쓴다. 제목은 두 줄이고 끝 낱말(accent)만 강조색으로 그린다 */
+export function gameHubHero(lang) {
+  return lang === 'en'
+    ? {
+        eyebrow: 'Web games you can play right away, no install',
+        lines: ['No download.', ''],
+        accent: 'Play right now!',
+        lead: 'Light browser games, ready whenever you are.',
+        searchPlaceholder: 'Search games (e.g. puzzle, defense, versus)',
+      }
+    : {
+        eyebrow: '설치 없이 바로 즐기는 웹게임 플랫폼',
+        lines: ['다운로드 없이', '지금 바로'],
+        accent: '플레이!',
+        lead: '가볍게 즐기는 웹게임을 언제든 브라우저에서 만나보세요',
+        searchPlaceholder: '게임 검색 (예: 퍼즐, 디펜스, 대전)',
+      };
+}
+
+/** 게임 홈 제목(h1)을 한 줄로 이은 글 — 초기 HTML 이 쓰고, 화면의 h1 도 공백을 접으면 이것과 같다 */
+export function gameHubHeroText(lang) {
+  const hero = gameHubHero(lang);
+  return [hero.eyebrow, ...hero.lines, hero.accent].filter(Boolean).join(' ');
+}
+
 export function hubMeta(lang, gameCount) {
   const count = Number.isInteger(gameCount) && gameCount >= 0 ? gameCount : null;
   const enCount = count === null ? '' : `${count} `;

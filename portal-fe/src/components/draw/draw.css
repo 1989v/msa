@@ -24,10 +24,12 @@
   --draw-glow: color-mix(in srgb, var(--draw-glow-hue, var(--draw-accent)) 20%, transparent);
 }
 
+/* 기계 몸통의 보라를 따른다. 버튼은 흰 글씨가 읽히게 한 단계 짙게 둔다 */
 .draw-core--capsule {
-  --draw-accent: var(--art-pink);
-  --draw-cta: var(--art-pink);
-  --draw-cta-deep: var(--art-pink-deep);
+  --draw-accent: var(--art-violet);
+  --draw-cta: color-mix(in srgb, var(--art-violet-deep) 86%, var(--art-ink));
+  --draw-cta-deep: color-mix(in srgb, var(--art-violet-deep) 58%, var(--art-ink));
+  --draw-cta-ink: var(--art-white);
 }
 
 /* 상자는 산호색, 버튼과 빛은 리본의 금색 — 붉은 면을 상자 하나로 줄인다 */
@@ -211,7 +213,7 @@
   cursor: progress;
 }
 
-/* 장치의 버튼 — 장난감 단추처럼 장치 색으로 채우고 아래에 턱을 둔다. 글씨는 남색(놀이 색 위 5:1 이상) */
+/* 장치의 버튼 — 장난감 단추처럼 장치 색으로 채우고 아래에 턱을 둔다. 글씨는 남색(놀이 색 위 5:1 이상), 짙은 버튼(캡슐)은 흰색 */
 .draw-core .draw-cta,
 :root[data-surface='heritage'][data-theme='dark'] .draw-core .draw-cta {
   width: 100%;
@@ -219,7 +221,7 @@
   min-height: 52px;
   border: 0;
   background: var(--draw-cta);
-  color: var(--draw-ink);
+  color: var(--draw-cta-ink, var(--draw-ink));
   font-weight: 800;
   box-shadow:
     0 4px 0 var(--draw-cta-deep),
@@ -793,166 +795,70 @@
 
 /* ─── 캡슐 기계 ──────────────────────────────────────────────────────────── */
 
-/* 위에서부터 뚜껑 · 유리 통 · 몸통. 몸통에 손잡이와 캡슐이 나오는 입구가 있다 */
+/* 기계는 그림 한 장이다. 그림 속 손잡이 자리를 누르면 뽑히고, 캡슐은 몸통 아래로 나온다 */
 .draw-gacha {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(100%, 220px);
+  width: min(56%, 196px);
   margin-bottom: 8px;
-  padding-top: 7%;
+  padding-bottom: 7%;
 }
 
-.draw-gacha::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 9%;
-  left: 9%;
-  height: 10%;
-  border-radius: 14px 14px 5px 5px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--draw-accent) 74%, var(--art-white)), var(--draw-accent) 62%);
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--draw-cta-deep) 70%, transparent);
-}
-
-.draw-gacha-dome {
+.draw-gacha-body {
   position: relative;
-  z-index: 1;
-  width: 76%;
-  aspect-ratio: 1 / 0.94;
-  overflow: hidden;
-  border: 3px solid color-mix(in srgb, var(--art-white) 82%, var(--draw-accent));
-  border-radius: 14px;
-  /* 유리 — 왼쪽 위가 밝고 안이 비친다 */
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--art-white) 84%, var(--art-water)),
-    color-mix(in srgb, var(--art-white) 58%, var(--art-water))
-  );
-  box-shadow: 0 0 0 1px var(--draw-line);
+  display: block;
 }
 
-/* 유리의 반사 — 왼쪽에 길게 내려오는 흰 띠 */
-.draw-gacha-dome::after {
-  content: '';
-  position: absolute;
-  top: 7%;
-  left: 7%;
-  width: 9%;
-  height: 46%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--art-white) 92%, transparent), transparent);
-  pointer-events: none;
+.draw-gacha-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 94%;
+  filter: drop-shadow(0 12px 12px var(--art-shadow));
 }
 
-.draw-capsule {
-  position: absolute;
-  width: 25%;
-  aspect-ratio: 1;
-  margin: -12.5% 0 0 -12.5%;
-  border: 1.5px solid var(--draw-line);
-  border-radius: 50%;
-  /* 위는 색, 아래는 흰 반쪽. 왼쪽 위에 반짝임 */
-  background:
-    radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--art-white) 88%, transparent) 0 9%, transparent 11%),
-    linear-gradient(
-      color-mix(in srgb, var(--draw-tone, var(--art-gold)) 82%, var(--art-white)) 0,
-      var(--draw-tone, var(--art-gold)) 50%,
-      var(--draw-paper) 50%,
-      var(--art-shade) 100%
-    );
-  transition:
-    opacity 200ms ease-out,
-    scale 200ms ease-out;
+.draw-gacha[data-phase='turning'] .draw-gacha-art {
+  animation: draw-wobble 150ms ease-in-out infinite alternate;
 }
 
-.draw-gacha[data-phase='turning'] .draw-capsule {
-  animation: draw-jiggle 280ms ease-in-out infinite alternate;
-}
-
-@keyframes draw-jiggle {
+@keyframes draw-wobble {
   from {
-    transform: translate(-7%, 5%);
+    transform: rotate(-2.4deg);
   }
   to {
-    transform: translate(7%, -10%);
+    transform: rotate(2.4deg);
   }
 }
 
-.draw-capsule.is-picked {
-  opacity: 0;
-  scale: 0.6;
-}
-
-.draw-gacha-base {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: -3%;
-  padding: 11% 10% 8%;
-  border-radius: 12px 12px 22px 22px;
-  /* 윗면은 한 단계 밝다 */
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--draw-accent) 72%, var(--art-white)) 0 14%,
-    var(--draw-accent) 14% 100%
-  );
-  box-shadow:
-    0 7px 0 var(--draw-cta-deep),
-    0 18px 22px var(--art-shadow);
-}
-
+/* 그림 속 금색 손잡이 위에 놓는 누르는 자리 */
 .draw-gacha-knob {
-  position: relative;
-  width: 26%;
+  position: absolute;
+  top: 72%;
+  left: 36%;
+  width: 24.5%;
   aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--art-gold-deep) 70%, var(--draw-ink));
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--art-gold) 50%, var(--art-white)), var(--art-gold) 58%, var(--art-gold-deep));
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--draw-ink) 22%, transparent);
   cursor: pointer;
 }
 
-.draw-gacha-knob::after {
-  content: '';
-  position: absolute;
-  inset: 40% 14%;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--art-gold-deep) 55%, var(--draw-ink));
-}
-
-.draw-gacha[data-phase='turning'] .draw-gacha-knob {
-  animation: draw-knob 900ms cubic-bezier(0.5, 0, 0.3, 1);
-}
-
-@keyframes draw-knob {
-  to {
-    transform: rotate(540deg);
-  }
-}
-
 .draw-gacha-chute {
-  position: relative;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 42%;
-  aspect-ratio: 1.5;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--draw-ink) 74%, var(--draw-accent));
-  box-shadow: inset 0 4px 6px color-mix(in srgb, var(--draw-ink) 60%, transparent);
+  width: 24%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  pointer-events: none;
 }
 
 .draw-capsule-out {
   position: relative;
-  width: 56%;
+  width: 100%;
   aspect-ratio: 1;
-  margin-bottom: 7%;
+  filter: drop-shadow(0 4px 5px var(--art-shadow));
   animation: draw-drop 460ms cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
@@ -1382,8 +1288,7 @@
   .draw-cell.is-landed,
   .draw-token-pawn,
   .draw-token-art,
-  .draw-gacha[data-phase='turning'] .draw-capsule,
-  .draw-gacha[data-phase='turning'] .draw-gacha-knob,
+  .draw-gacha[data-phase='turning'] .draw-gacha-art,
   .draw-capsule-out,
   .draw-gift[data-phase],
   .draw-gift::before,
@@ -1395,7 +1300,6 @@
 
   .draw-die-cube,
   .draw-token,
-  .draw-capsule,
   .draw-capsule-top,
   .draw-capsule-bottom,
   .draw-gift-lid,
@@ -1433,7 +1337,7 @@
 }
 
 .draw-panel--compact .draw-gacha {
-  width: 112px;
+  width: 96px;
 }
 
 .draw-panel--compact .draw-gift {
