@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import CafeNearby from "../CafeNearby";
+import CafeMilkFilter from "../CafeMilkFilter";
 import pageCss from "../CafePage.css?raw";
 import nearbyCss from "../CafeNearby.css?raw";
 import * as api from "../../../api/rankingApi";
@@ -39,6 +40,8 @@ vi.mock("../CafeNearbyMap", () => ({
 vi.mock("../cafeLocalities", () => ({ searchCafeLocalities: vi.fn() }));
 vi.mock("../../../api/rankingApi", () => ({
   fetchCafeDrinkNames: vi.fn(),
+  fetchCafeBrands: vi.fn(),
+  fetchCafeCollection: vi.fn(),
   searchCafeNearby: vi.fn(),
 }));
 const gps = vi.fn();
@@ -90,6 +93,8 @@ function setup(props: Partial<Parameters<typeof CafeNearby>[0]> = {}) {
   );
 }
 beforeEach(() => {
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([]);
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   window.dispatchEvent(new Event("pagehide"));
   gps.mockReset();
   Object.defineProperty(navigator, "geolocation", {
@@ -526,4 +531,27 @@ it('joins nearby temperatures before paging, keeps exact ICE actions and avoids 
   fireEvent.click(within(region).getByRole('button', { name: 'A 항동점 지도에서 보기' }));
   await waitFor(() => expect(screen.getByLabelText('매장 위치 지도').parentElement).toHaveFocus());
   expect(screen.getByRole('button', { name: 'A 항동점 핀' })).toBeInTheDocument();
+});
+
+it('limits an empty milk result to nearby serving comparisons rather than denying named evidence', async () => {
+  setup({ filters: { q: '녹차', milkOption: 'soy' } });
+  await selectPlace();
+  expect(await screen.findByText('선택한 주변 범위에서 두유 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.')).toBeVisible();
+  expect(screen.queryByText(/로 변경 가능한 메뉴가 현재 조건의 공식 자료에서 확인되지 않았습니다/)).toBeNull();
+});
+
+it('keeps named official brand guidance before the nearby empty serving state', async () => {
+  const filters = { q: '녹차', milkOption: 'soy' as const };
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'starbucks', brandName: '스타벅스', count: 1, sourceUrls: [], checkedAt: '2026-12-07' }]);
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: [{ scope: 'product', availability: 'named-product-statement', options: ['soy'], menuName: '제주 말차 라떼', checkedAt: '2026-12-07', sourcePublishedAt: '2026-01-28', sourceUrl: 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/' }] }]);
+  render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <CafeMilkFilter filters={filters} nearby update={vi.fn()} />
+    <CafeNearby filters={filters} quickRanking="distance" embedded close={vi.fn()} />
+  </QueryClientProvider></MemoryRouter>);
+  const named = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
+  expect(screen.getByText('브랜드 공식 안내입니다. 현재 위치 주변 매장의 제공 여부와 재고는 확인되지 않았습니다.')).toBeVisible();
+  await selectPlace();
+  const emptyState = await screen.findByText('선택한 주변 범위에서 두유 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.');
+  expect(named.compareDocumentPosition(emptyState) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

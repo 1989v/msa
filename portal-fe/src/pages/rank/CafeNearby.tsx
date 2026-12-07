@@ -527,7 +527,7 @@ export default function CafeNearby({
             ? "매장을 불러오지 못했습니다."
             : !mapStores.length
               ? (filters.verifiedAlternativeMilk || filters.milkOption)
-                ? cafeMilkEmptyMessage(filters)
+                ? cafeMilkEmptyMessage(filters, true)
                 : result?.nearbyStoresWithoutNutrition
                 ? "매장은 있으나 비교할 영양 자료가 없습니다. 음료나 조건을 바꿔 주세요."
                 : "조건에 맞는 주변 매장이 없습니다."

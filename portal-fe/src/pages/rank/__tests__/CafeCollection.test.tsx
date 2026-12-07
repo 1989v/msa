@@ -1,5 +1,5 @@
 import { MemoryRouter } from 'react-router-dom';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import CafeMilkFilter from '../CafeMilkFilter';
@@ -21,9 +21,9 @@ afterEach(cleanup);
 const wrap = (element: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{element}</MemoryRouter></QueryClientProvider>);
 it('shows scoped soy facts next to filter even without any recipe results', async () => {
   wrap(<CafeMilkFilter filters={{ milkOption: 'soy' }} update={vi.fn()} />);
-  expect(await screen.findByText('스타벅스')).toBeVisible();
+  expect((await screen.findAllByText('스타벅스')).length).toBeGreaterThan(0);
   expect(screen.getByText(/2021-09-23 당시 공식 안내 · 현재 제공 여부 미확인/)).toBeVisible();
-  expect(screen.getByText(/제주 말차 라떼.*온도·크기별 변경 여부 미확인/)).toBeVisible();
+  expect(screen.getByText(/2026-01-12 공식 안내 · 온도·크기별 변경 여부 미확인/)).toBeVisible();
   const destination = screen.getByRole('link', { name: '제주 말차 라떼 기본 영양정보 비교 ›' }).getAttribute('href')!;
   const params = new URL(destination, 'https://example.com').searchParams;
   expect(params.get('q')).toBe('제주 말차 라떼');
@@ -39,4 +39,28 @@ it('honors selected brand and option without inferring broader recipe availabili
   wrap(<CafeMilkFilter filters={{ brand: ['coffeebean'], milkOption: 'oat' }} update={vi.fn()} />);
   expect(await screen.findByText('현재 조건에 맞는 브랜드·매장 우유 옵션 안내가 없습니다.')).toBeVisible();
   expect(screen.queryByText('스타벅스')).toBeNull();
+});
+
+it('places matching named menus before general guidance and excludes unrelated queries', async () => {
+  wrap(<CafeMilkFilter filters={{ milkOption: 'soy', q: '제주말차' }} update={vi.fn()} />);
+  const named = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  expect(within(named).getByText('스타벅스')).toBeVisible();
+  expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
+  const guidance = screen.getByRole('region', { name: '브랜드·매장 우유 옵션 안내' });
+  expect(named.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  cleanup();
+  wrap(<CafeMilkFilter filters={{ milkOption: 'soy', drinkName: '바닐라 라떼' }} update={vi.fn()} />);
+  await screen.findByText(/테헤란로비젼타워점 안내/);
+  expect(screen.queryByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' })).toBeNull();
+});
+it('labels named examples in nearby mode without claiming local availability', async () => {
+  wrap(<CafeMilkFilter filters={{ milkOption: 'soy' }} nearby update={vi.fn()} />);
+  expect(await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' })).toBeVisible();
+  expect(screen.getByText('브랜드 공식 안내입니다. 현재 위치 주변 매장의 제공 여부와 재고는 확인되지 않았습니다.')).toBeVisible();
+});
+
+it.each(['녹차', '녹차라떼', '말차라떼', '그린티라떼'])('finds the same official named drink for the registered tea alias %s', async q => {
+  wrap(<CafeMilkFilter filters={{ milkOption: 'soy', q }} update={vi.fn()} />);
+  const result = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  expect(within(result).getByText('제주 말차 라떼')).toBeVisible();
 });

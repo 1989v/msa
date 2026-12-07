@@ -871,7 +871,7 @@ export default function CafeQuickCompare({
           aria-label="검색 결과"
           className="cafe-current-results"
         >
-          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} />}
+          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} />}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (
@@ -933,7 +933,7 @@ export default function CafeQuickCompare({
           ) : !visibleRows.length ? (
             <div className="cafe-empty-state" role="status">
               <CafeIcon kind="search" />
-              <h2>조건에 맞는 음료가 없습니다.</h2>
+              <h2>{filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : "조건에 맞는 음료가 없습니다."}</h2>
               <p>{filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
               <button
                 onClick={() => {

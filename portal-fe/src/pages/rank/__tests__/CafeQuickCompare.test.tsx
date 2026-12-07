@@ -52,7 +52,7 @@ it('offers explicit quick decaf, sugar and verified milk conditions without inve
   expect(screen.getByRole('button', { name: '당류 10g 이하' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '대체 우유로 변경 가능' }));
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true })));
-  expect(await screen.findByText('조건에 맞는 음료가 없습니다.')).toBeInTheDocument();
+  expect(await screen.findByText('온도·크기별 비교 자료가 없습니다.')).toBeInTheDocument();
   expect(screen.queryByRole('table')).toBeNull();
 });
 it('shows the approved copy with a concise mobile field and explicit brand help', () => {
@@ -77,4 +77,16 @@ it('keeps the same search field and accessible scope switch usable in nearby and
   fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
   expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'false');
   expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toHaveValue('카페라떼');
+});
+
+it('shows named soy/oat evidence before an empty exact-serving comparison', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: ['soy', 'oat'].map(type => ({ scope: 'product' as const, availability: 'named-product-statement', options: [type], menuName: '제주 말차 라떼', checkedAt: '2026-12-07', sourcePublishedAt: '2026-01-28', sourceUrl: 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/' })) }]);
+  setup('/cafe?q=제주말차&verifiedAlternativeMilk=true');
+  const named = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
+  expect(within(named).getByText('두유 · 오트')).toBeVisible();
+  expect(within(named).getAllByRole('link', { name: '공식 안내 ↗' })).toHaveLength(1);
+  const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
+  expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

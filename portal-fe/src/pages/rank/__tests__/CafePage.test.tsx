@@ -798,7 +798,7 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(1));
   expect(screen.getByText('오트 변경 가능')).toBeInTheDocument();
   fireEvent.change(selector, { target: { value: 'soy' } });
-  expect(await screen.findByText('두유로 변경 가능한 메뉴가 현재 조건의 공식 자료에서 확인되지 않았습니다.')).toBeInTheDocument();
+  expect(await screen.findByText('두유 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.')).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
   act(() => router.navigate(-1));
   await waitFor(() => expect(screen.getByRole('combobox', { name: '대체 우유 변경 조건' })).toHaveValue('oat'));
@@ -878,4 +878,15 @@ it('joins equivalent temperatures before national pagination and retains the act
   await waitFor(() => expect(screen.getByText('현재 조건의 메뉴 1개')).toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'HOT' })).not.toBeInTheDocument();
   expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
+});
+
+it('shows official named milk evidence before the empty exact-serving comparison for a tea alias', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: [{ scope: 'product', availability: 'named-product-statement', options: ['soy', 'oat'], menuName: '제주 말차 라떼', checkedAt: '2026-12-07', sourcePublishedAt: '2026-01-28', sourceUrl: 'https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/' }] }]);
+  setup('/cafe?q=녹차&milkOption=soy');
+  const named = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
+  expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
+  const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
+  expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText('조건에 맞는 음료가 없습니다.')).toBeNull();
 });
