@@ -13,7 +13,13 @@ object CafeCollectionProjection {
         "paulbassett" to setOf("baristapaulbassett.co.kr"))
     private val milkTypes = setOf("low-fat", "lactose-free", "soy", "almond", "oat")
     private val states = setOf("ok", "partial", "review", "failed", "unknown")
-    fun of(value: CafeRefreshObservation): CafeCollectionBrand {
+    fun fresh(value: CafeCollectionBrand): CafeCollectionBrand {
+        val today = LocalDate.now(ZoneId.of("Asia/Seoul"))
+        return value.copy(options = value.options.filter {
+            it.scope != "store" || (!it.checkedAt.isAfter(today) && !it.checkedAt.isBefore(today.minusDays(21)))
+        })
+    }
+    fun of(value: CafeRefreshObservation, previous: CafeCollectionBrand? = null): CafeCollectionBrand {
         val r = value.result
         val today = LocalDate.now(ZoneId.of("Asia/Seoul"))
         fun date(value: Any?): LocalDate? = runCatching { LocalDate.parse(value as String) }.getOrNull()?.takeIf { it.year >= 2020 && !it.isAfter(today) }
@@ -38,13 +44,24 @@ object CafeCollectionProjection {
             val storeId = (o["storeId"] as? String)?.takeIf { it.matches(Regex("[A-Za-z0-9-]{1,50}")) }
             if (scope == "store" && storeId == null) return@mapNotNull null
             val name = (o["storeName"] as? String)?.takeIf { it.length in 1..100 && it.none(Char::isISOControl) }
-            val coverage = (o["coverage"] as? String)?.takeIf { it in setOf("single-official-store", "original-mammoth-brand-only", "crown-order-selected-drinks") }
+            val coverage = (o["coverage"] as? String)?.takeIf { it in setOf("single-official-store", "original-mammoth-brand-only", "crown-order-selected-drinks", "discovered-official-store-listings") }
             val menuName = (o["menuName"] as? String)?.takeIf { it.length in 1..100 && it.none(Char::isISOControl) }
             if (scope == "product" && (availability !in setOf("named-product-statement", "historical-named-product") || menuName == null)) return@mapNotNull null
             if (availability in setOf("named-product-statement", "historical-named-product") && scope != "product") return@mapNotNull null
-            CafeCollectionOption(scope, types, requireNotNull(availability), checked, published, url, storeId, name, coverage, menuName)
-        }.distinct().take(12)
-        return CafeCollectionBrand(r.brandSlug, r.finishedAt, r.menuStatus.takeIf { it in states } ?: "unknown",
-            r.milkStatus.takeIf { it in states } ?: "unknown", r.changedRows.coerceAtLeast(0), r.publishedMilk.coerceAtLeast(0), options)
+            val storeUrl = (o["storeUrl"] as? String)?.takeIf { link ->
+                val target = runCatching { URI(link) }.getOrNull()
+                scope == "store" && target?.scheme == "https" && target.userInfo == null && target.port in listOf(-1, 443) &&
+                    target.host?.lowercase()?.removePrefix("www.") in hosts[r.brandSlug].orEmpty() && link.length <= 2000
+            }
+            CafeCollectionOption(scope, types, requireNotNull(availability), checked, published, url, storeId, name, coverage, menuName, storeUrl)
+        }.distinct()
+        val removedStores = (value.details["storesWithoutSoy"] as? List<*>)?.filterIsInstance<String>().orEmpty().toSet()
+        val retainStores = value.details["storeCoverage"] == "partial-official-listings" || r.milkStatus in setOf("partial", "failed", "unknown")
+        val priorStores = if (retainStores && previous?.brandSlug == r.brandSlug) previous.options.filter {
+            it.scope == "store" && it.storeId !in removedStores && options.none { fresh -> fresh.scope == "store" && fresh.storeId == it.storeId }
+        } else emptyList()
+        val current = options + priorStores
+        return fresh(CafeCollectionBrand(r.brandSlug, r.finishedAt, r.menuStatus.takeIf { it in states } ?: "unknown",
+            r.milkStatus.takeIf { it in states } ?: "unknown", r.changedRows.coerceAtLeast(0), r.publishedMilk.coerceAtLeast(0), current))
     }
 }

@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 import json
 import re
 import unicodedata
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlencode
 
 
 def _config(host, paths, name):
@@ -36,7 +36,6 @@ BRANDS['coffeebay']['hosts'].append('brain.stg.togi.sh')
 for _slug in ('mammoth', 'mammothexpress'):
     BRANDS[_slug]['hosts'].append('mmthcoffee.com')
     BRANDS[_slug]['milkSources'] = ['https://mmthcoffee.com/sub/event/view.html?gallerySeq=147']
-BRANDS['coffeebean']['milkSources'] = ['https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140']
 BRANDS['paulbassett']['milkSources'] = ['https://www.baristapaulbassett.co.kr/contactus/FaqView.pb?referType=L&seq=341']
 
 
@@ -563,13 +562,6 @@ def _brand_milk_evidence(brand, root, url):
                          observedAvailability='brand-option-statement', coverage='crown-order-selected-drinks',
                          subjectBrandSlug='paulbassett',
                          details='The current official FAQ lists Crown Order milk choices for selected drinks only; recipe eligibility is not specified.')]
-    if brand == 'coffeebean':
-        soy = _first(root, 'span', 'soy')
-        if soy.text() == '두유' and soy.attrs.get('title') == '두유':
-            return [dict(common, scope='store', observedOptions=['soy'], quote=soy.text(),
-                         storeId='140', storeName='테헤란로비젼타워점', subjectBrandSlug='coffeebean', sourcePublishedAt=None,
-                         observedAvailability='listed-at-store', coverage='single-official-store',
-                         details='The official store lists soy service. No product or variant eligibility is stated.')]
     if brand in ('mammoth', 'mammothexpress'):
         content = _first(root, cls='v_con')
         statements = [p.text() for p in content.find('p')]
@@ -583,6 +575,154 @@ def _brand_milk_evidence(brand, root, url):
                          subjectBrandSlug='mammoth', appliesToRequestedBrand=brand == 'mammoth',
                          details='A dated campaign states these brand options; current recipe eligibility and Express coverage remain unknown.')]
     return []
+
+
+def _official_literal_rows(text):
+    """Parse the locator's array of string-valued objects, never execute JS.
+
+    Unknown syntax, duplicate keys, trailing code and malformed strings fail
+    closed. The HTTP transport independently caps response bytes.
+    """
+    import ast
+    token = re.compile(r"\s*(\[|\]|\{|\}|:|,|[A-Za-z_][A-Za-z_0-9]*|'(?:[^'\\\r\n]|\\(?:['\\/bfnrt]|u[0-9a-fA-F]{4}))*')")
+    tokens, position = [], 0
+    while position < len(text.rstrip()):
+        match = token.match(text, position)
+        if not match:
+            raise ValueError('Unsupported official locator syntax')
+        tokens.append(match[1])
+        position = match.end()
+    index = 0
+    def consume(expected=None):
+        nonlocal index
+        if index >= len(tokens) or (expected is not None and tokens[index] != expected):
+            raise ValueError('Malformed official locator response')
+        value = tokens[index]
+        index += 1
+        return value
+    consume('[')
+    rows = []
+    while index < len(tokens) and tokens[index] != ']':
+        consume('{')
+        row = {}
+        while index < len(tokens) and tokens[index] != '}':
+            key = consume()
+            if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*', key) or key in row:
+                raise ValueError('Invalid official locator key')
+            consume(':')
+            value = consume()
+            if not value.startswith("'"):
+                raise ValueError('Non-string official locator value')
+            row[key] = ast.literal_eval(value)
+            if index < len(tokens) and tokens[index] == '}':
+                break
+            consume(',')
+            if index < len(tokens) and tokens[index] == '}':
+                raise ValueError('Trailing official locator field')
+        consume('}')
+        rows.append(row)
+        if len(rows) > 1000:
+            raise ValueError('Official locator row limit')
+        if index < len(tokens) and tokens[index] == ']':
+            break
+        consume(',')
+        if index < len(tokens) and tokens[index] == ']':
+            raise ValueError('Trailing official locator row')
+    consume(']')
+    if index != len(tokens):
+        raise ValueError('Trailing official locator code')
+    return rows
+
+
+def _collect_bean_stores(fetch):
+    """Discover actual region/district lists rather than guessing store IDs.
+
+    The locator caps broad queries at 70 rows and supplies no global total.
+    Even all discovered district queries cannot establish national completeness.
+    """
+    origin = 'https://www.coffeebeankorea.com'
+    locator = origin + '/store/app.asp'
+    observations, positives, examined, without_soy = [], {}, set(), set()
+    failures = 0
+    pending = []
+    store_cursor = None
+    def read(url):
+        body = fetch(url)
+        html = _decode(body)
+        observations.append(dict(kind='official-store-page', sourceUrl=url, checkedAt=date.today().isoformat(),
+                                 sha256=sha256(body if isinstance(body, bytes) else body.encode()).hexdigest()))
+        return html
+    try:
+        locator_html = read(locator)
+        root = Tree(locator_html).root
+        if not re.search(r"var\s+urlScript\s*=\s*['\"]https?://www\.coffeebeankorea\.com/store/store\.asp\?sNo=['\"]", locator_html):
+            raise ValueError('Official per-store link template missing')
+        if not any(urljoin(locator, n.attrs.get('src', '')) == origin + '/js/pages/store_pc.js' for n in root.find('script')):
+            raise ValueError('Official locator script missing')
+        script = read(origin + '/js/pages/store_pc.js')
+        if not all(term in script for term in ('store_local_data.asp', 'store_data2.asp', 'StoreLocal2', 'StoreSoymilk', '두유')):
+            raise ValueError('Official locator contract changed')
+        regions_url = origin + '/store/store_local_data.asp'
+        regions = _official_literal_rows(read(regions_url))
+        # Discover every district list before rotating the leaf requests. This
+        # preserves fair cursor coverage even when a run ends in a later region.
+        for region in regions:
+            name = region.get('StoreLocal', '')
+            if not name or len(name) > 50:
+                continue
+            district_url = regions_url + '?' + urlencode({'storeLocal': name})
+            districts = _official_literal_rows(read(district_url))
+            for district in districts:
+                local = district.get('StoreLocal', '')
+                if local and len(local) <= 50:
+                    pending.append(origin + '/store/store_data2.asp?' + urlencode({'StoreLocal': name, 'StoreLocal2': local}))
+        pending = list(dict.fromkeys(pending))
+        if not pending:
+            raise ValueError('No official locator districts discovered')
+        if hasattr(fetch, 'order_store_urls'):
+            pending = fetch.order_store_urls(pending)
+        elif hasattr(fetch, 'order_urls'):
+            pending = fetch.order_urls(pending)
+        while pending:
+            url = pending.pop(0)
+            store_cursor = url
+            try:
+                stores = _official_literal_rows(read(url))
+            except Exception as exc:
+                failures += 1
+                observations.append(dict(kind='store-source-unavailable', sourceUrl=url, checkedAt=date.today().isoformat(),
+                                         details=type(exc).__name__ + ': ' + str(exc)[:200]))
+                if any(limit in str(exc).lower() for limit in ('budget_exhausted', 'bytes_exhausted', 'host_rate_deadline', 'host_wait_deadline')):
+                    break
+                continue
+            valid = 0
+            for store in stores:
+                ident, name = store.get('StoreNo', ''), store.get('StoreName', '')
+                if not re.fullmatch(r'\d{1,10}', ident) or not (1 <= len(name) <= 100) or any(ord(c) < 32 for c in name):
+                    continue
+                valid += 1
+                examined.add(ident)
+                if store.get('StoreSoymilk') == '0':
+                    without_soy.add(ident)
+                    positives.pop(ident, None)
+                if store.get('StoreSoymilk') == '1' and ident not in without_soy:
+                    positives.setdefault(ident, dict(sourceUrl=url, sourceListingUrl=url, checkedAt=date.today().isoformat(),
+                        storeUrl=origin + '/store/store.asp?' + urlencode({'sNo': ident}),
+                        status='unknown', options=[], scope='store', observedOptions=['soy'], quote='StoreSoymilk: 1 (두유)',
+                        storeId=ident, storeName=name, subjectBrandSlug='coffeebean',
+                        observedAvailability='listed-at-store', coverage='discovered-official-store-listings',
+                        details='The official locator lists soy service at this store; recipe eligibility and national completeness are unknown.'))
+            observations.append(dict(kind='official-store-listing', sourceUrl=url, checkedAt=date.today().isoformat(),
+                                     listedStores=len(stores), validStores=valid, coverage='partial-official-listings'))
+    except Exception as exc:
+        failures += 1
+        observations.append(dict(kind='store-source-unavailable', sourceUrl=locals().get('url', locator), checkedAt=date.today().isoformat(),
+                                 details=type(exc).__name__ + ': ' + str(exc)[:200]))
+    summary = dict(storeListingsExamined=sum(o['kind'] == 'official-store-listing' for o in observations),
+                   storesExamined=len(examined), storesConfirmed=len(positives), storePendingPages=len(pending),
+                   storeSourceFailures=failures, storeCursor=store_cursor, storeCoverage='partial-official-listings', storesWithoutSoy=sorted(without_soy))
+    observations.append(dict(kind='official-store-coverage', sourceUrl=locator, checkedAt=date.today().isoformat(), **summary))
+    return list(positives.values()), observations, summary
 
 
 def _normalized_name(name):
@@ -600,6 +740,11 @@ def collect(brand, fetch, previous):
     seen, rows, milk, observations = set(), [], [], []
     prior = {_identity(p): p for p in previous if p.get('brandSlug') == brand}
     failed = 0
+    store_details = {}
+    if brand == 'coffeebean':
+        store_milk, store_observations, store_details = _collect_bean_stores(fetch)
+        milk.extend(store_milk)
+        observations.extend(store_observations)
     while pending:
         url, post_data, purpose = pending.pop(0)
         request_key = (url, post_data)
@@ -703,5 +848,5 @@ def collect(brand, fetch, previous):
     review_count = sum(o['kind'] in ('identity-conflict', 'duplicate-conflict', 'layout-review-required', 'beverage-scope-review') for o in observations)
     status = 'partial' if (failed or review_count or pending) and rows else 'failed' if failed and not rows else 'ok' if rows else 'review'
     return dict(rows=[r for r in unique.values() if r is not None], milk=milk, observations=observations, status=status,
-                details=dict(menuStatus=status, milkStatus='ok' if any(m.get('scope') == 'recipe' for m in milk) else 'unknown',
-                             pagesAttempted=len(seen), sourceFailures=failed, reviewObservations=review_count, pendingPages=len(pending)))
+                details=dict(menuStatus=status, milkStatus='ok' if any(m.get('scope') == 'recipe' for m in milk) else 'partial' if any(m.get('observedOptions') for m in milk) else 'unknown',
+                             pagesAttempted=len(seen), sourceFailures=failed, reviewObservations=review_count, pendingPages=len(pending), **store_details))

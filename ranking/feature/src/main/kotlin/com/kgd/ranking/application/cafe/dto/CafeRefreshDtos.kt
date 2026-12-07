@@ -30,4 +30,4 @@ data class CafeCollectionBrand(val brandSlug: String, val finishedAt: Instant, v
     val milkStatus: String, val changedRows: Int, val publishedMilk: Int, val options: List<CafeCollectionOption>)
 data class CafeCollectionOption(val scope: String, val options: List<String>, val availability: String,
     val checkedAt: LocalDate, val sourcePublishedAt: LocalDate?, val sourceUrl: String,
-    val storeId: String? = null, val storeName: String? = null, val coverage: String? = null, val menuName: String? = null)
+    val storeId: String? = null, val storeName: String? = null, val coverage: String? = null, val menuName: String? = null, val storeUrl: String? = null)

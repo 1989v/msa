@@ -42,6 +42,18 @@ class CafeRefreshRuntimeTest(unittest.TestCase):
         requests = [('https://official.example/post', b'id=1'), ('https://official.example/post', b'id=2')]
         self.assertNotEqual(request_key(*requests[0]), request_key(*requests[1]))
         self.assertEqual(rotate(requests, request_key(*requests[0]), lambda pair: request_key(*pair)), [requests[1], requests[0]])
+    def test_store_cursor_rotates_independently_from_menu_cursor(self):
+        from src.cafe_refresh import _collect_worker
+        class Connection:
+            events = []
+            def send(self, event): self.events.append(event)
+            def close(self): pass
+        def collect(brand, fetch, previous):
+            return {'menu': fetch.order_urls(['menu1', 'menu2']), 'stores': fetch.order_store_urls(['store1', 'store2'])}
+        conn = Connection()
+        with patch('src.cafe_refresh.importlib.import_module', return_value=SimpleNamespace(collect=collect)):
+            _collect_worker('fixture', 'coffeebean', [], json.dumps({'menu':'menu1','store':'store1'}), conn)
+        self.assertEqual(conn.events, [('result', {'menu':['menu2','menu1'], 'stores':['store2','store1']})])
     def test_host_redirect_count_and_decompression_bounds(self):
         calls = []; fetcher = Fetcher(interval=0, max_requests=1, opener_factory=lambda hosts: Opener((b'official', {}), calls))
         budget = {'requests': 0, 'bytes': 0, 'cursor': None}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCafeBrands, fetchCafeCollection, type CafeCollectionOption, type CafeFilters } from '../../api/rankingApi';
@@ -16,7 +17,7 @@ export default function CafeCollection({ filters, updates = false, nearby = fals
   const renderOption = (brandSlug: string, option: CafeCollectionOption, namedResult = false) => <CafeCollectionEvidence key={`${option.sourceUrl}:${option.availability}:${option.scope}:${option.storeId ?? option.menuName ?? ''}:${option.checkedAt}`} brandSlug={brandSlug} option={option} namedResult={namedResult} onNavigate={onNavigate} />;
   const renderGuidance = (items: typeof visible) => items.map(brand => <article key={brand.brandSlug}>
     <strong>{names.get(brand.brandSlug) ?? brand.brandSlug}</strong>
-    {brand.options.map(option => renderOption(brand.brandSlug, option))}
+    {<CafeCollectionOptions brandSlug={brand.brandSlug} options={brand.options} onNavigate={onNavigate} />}
   </article>);
   return <div className="cafe-collection">
     {collection.isPending && <p className="cafe-note">공식 안내를 불러오는 중입니다.</p>}
@@ -26,7 +27,7 @@ export default function CafeCollection({ filters, updates = false, nearby = fals
       {visible.map(brand => <article key={brand.brandSlug}>
         <strong>{names.get(brand.brandSlug) ?? brand.brandSlug}</strong>
         <p className="cafe-note">최근 확인 {brand.finishedAt.slice(0, 10)} · 메뉴 {statuses[brand.menuStatus] ?? '미확인'} · 우유 옵션 {statuses[brand.milkStatus] ?? '미확인'}{brand.changedRows > 0 ? ` · 메뉴 ${brand.changedRows}건 반영` : ''}{brand.publishedMilk > 0 ? ` · 메뉴별 우유 옵션 ${brand.publishedMilk}건 확인` : ''}</p>
-        {brand.options.map(option => renderOption(brand.brandSlug, option))}
+        {<CafeCollectionOptions brandSlug={brand.brandSlug} options={brand.options} onNavigate={onNavigate} />}
       </article>)}
     </section> : <>
       {nearby && <p className="cafe-note">브랜드 공식 안내입니다. 현재 위치 주변 매장의 제공 여부와 재고는 확인되지 않았습니다.</p>}
@@ -58,4 +59,22 @@ export function CafeCollectionEvidence({ brandSlug, option, namedResult = false,
     {option.availability === 'named-product-statement' && option.menuName && <Link onClick={onNavigate} to={`/cafe?${new URLSearchParams({ q: option.menuName, brand: brandSlug }).toString()}`}>{option.menuName} 기본 영양정보 비교 ›</Link>}
     <p className="cafe-note">확인일 {option.checkedAt} · <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></p>
   </div>;
+}
+
+/** Store metadata stays available without rendering one guidance card per store. */
+export function CafeCollectionOptions({ brandSlug, options, onNavigate }: { brandSlug: string; options: CafeCollectionOption[]; onNavigate?: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const stores = options.filter(option => option.scope === 'store');
+  return <>
+    {options.filter(option => option.scope !== 'store').map((option, index) => <CafeCollectionEvidence key={index} brandSlug={brandSlug} option={option} namedResult={option.availability === 'named-product-statement'} onNavigate={onNavigate} />)}
+    {stores.length === 1 && <CafeCollectionEvidence brandSlug={brandSlug} option={stores[0]} onNavigate={onNavigate} />}
+    {stores.length > 1 && <details onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary>우유 옵션이 안내된 매장 {stores.length}곳 보기</summary>
+      <p className="cafe-note">공식 매장 목록에서 일부 매장을 확인했습니다. 전체 매장 수가 아니며, 메뉴별 변경 가능 여부와 재고는 확인되지 않았습니다.</p>
+      {expanded && <ul>{stores.map(option => <li key={option.storeId}>
+        <strong>{option.storeName ?? `매장 #${option.storeId}`}</strong> · {optionNames(option)}
+        <p className="cafe-note">확인일 {option.checkedAt} · <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer">공식 안내 ↗</a>{option.storeUrl && <> · <a href={option.storeUrl} target="_blank" rel="noopener noreferrer">매장 정보 ↗</a></>}</p>
+      </li>)}</ul>}
+    </details>}
+  </>;
 }

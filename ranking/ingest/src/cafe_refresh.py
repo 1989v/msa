@@ -147,6 +147,14 @@ def _collect_worker(module_name, brand, previous, cursor, conn):
         if kind == 'error':
             raise BudgetError(value)
         return value
+    store_cursor = None
+    if isinstance(cursor, str) and cursor.startswith('{'):
+        try:
+            saved = json.loads(cursor)
+            cursor, store_cursor = saved.get('menu'), saved.get('store')
+        except (ValueError, AttributeError):
+            pass
+    fetch.order_store_urls = lambda urls: rotate(urls, store_cursor, lambda url: request_key(url))
     fetch.order_urls = lambda urls: rotate(urls, cursor, lambda url: request_key(url))
     fetch.order_requests = lambda requests: rotate(requests, cursor, lambda item: request_key(item[0], item[1]))
     try:
@@ -192,7 +200,7 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
                     parent.send(('ok', body))
                 except Exception as error:
                     observations.append({'sourceUrl': url, 'checkedAt': today(), 'kind': 'fetch_failed', 'error': type(error).__name__, **({'httpStatus': error.code} if isinstance(error, HTTPError) else {})})
-                    parent.send(('error', type(error).__name__))
+                    parent.send(('error', type(error).__name__ + ': ' + str(error)[:100]))
             elif event[0] == 'result':
                 result = event[1]; break
             else:
@@ -204,6 +212,8 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
             result['status'] = 'review'
         details = dict(result.get('details') or {})
         details.update({'cursor': budget['cursor'], 'requestCount': budget['requests'], 'bytes': budget['bytes'], 'elapsedSeconds': round(time.monotonic()-started, 3)})
+        if details.get('storeCursor'):
+            details['cursor'] = json.dumps({'menu': budget['cursor'], 'store': details['storeCursor']}, sort_keys=True)
         if budget['requests'] >= fetcher.max_requests or time.monotonic() >= deadline:
             result['status'] = 'partial'
             details['coverage'] = 'partial_budget'

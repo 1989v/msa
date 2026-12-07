@@ -210,7 +210,7 @@ export const recordCafeShortcut = async (term: string, action: 'SEARCH' | 'SHORT
 /** Brand/store observations never imply exact recipe eligibility. */
 export interface CafeCollectionOption {
   scope: 'brand' | 'store' | 'product'; options: string[]; availability: string; checkedAt: string;
-  sourcePublishedAt?: string | null; sourceUrl: string; storeId?: string | null; storeName?: string | null; coverage?: string | null; menuName?: string | null;
+  sourcePublishedAt?: string | null; sourceUrl: string; storeUrl?: string | null; storeId?: string | null; storeName?: string | null; coverage?: string | null; menuName?: string | null;
 }
 export interface CafeCollectionBrand {
   brandSlug: string; finishedAt: string; menuStatus: string; milkStatus: string;

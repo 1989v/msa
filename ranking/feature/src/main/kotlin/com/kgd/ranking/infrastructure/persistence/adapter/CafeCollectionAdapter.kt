@@ -17,6 +17,6 @@ class CafeCollectionAdapter(private val records: RankingAdminRecordRepository, p
     override fun latest(): List<CafeCollectionBrand> {
         val compact = records.findByKind("CAFE_COLLECTION_VIEW").map { mapper.readValue(it.payload, CafeCollectionBrand::class.java) }
         val old = if (compact.isEmpty()) fallback() else legacy.orEmpty()
-        return (old + compact).associateBy { it.brandSlug }.values.sortedBy { it.brandSlug }
+        return (old + compact).associateBy { it.brandSlug }.values.map(CafeCollectionProjection::fresh).sortedBy { it.brandSlug }
     }
 }

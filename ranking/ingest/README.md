@@ -171,6 +171,17 @@ POST URL+body identities, rotate after the durable cursor so bounded runs do not
 restart forever at the first products. A budget-limited result is partial, never
 an assertion that all products were refreshed. Index/discovery reads stay first.
 Blocked or unparsed pages still produce source observations for review.
+Coffee Bean store facts use the current public locator script to discover regions,
+then districts and their actual store listings; no store IDs or names are seeded.
+Only an explicit `StoreSoymilk: '1'` establishes a store-scoped soy observation.
+The exact fetched district URL and the separate public store link are retained.
+Broad locator queries are capped by the source and it offers no national total,
+so counts mean unique stores examined/confirmed in discovered listings, never
+complete national coverage. Menu and store-listing cursors persist independently.
+Partial runs retain previous store positives with their original check dates for
+at most 21 days; explicit `StoreSoymilk: '0'` withdraws the prior store observation.
+The public view keeps all observed stores in one expandable list, without granting
+any recipe-level milk eligibility.
 
 ### Internal adapter and API contract
 

@@ -17,6 +17,27 @@ class CafeCollectionProjectionTest : BehaviorSpec({
             CafeCollectionProjection.of(observation("mammothexpress", store)).options shouldBe emptyList()
             CafeCollectionProjection.of(observation("coffeebean", store)).options.single().storeId shouldBe "140"
         }
+        Then("retains all discovered stores and validates their separate public links") {
+            val stores = (1..70).map { store + mapOf("storeId" to "$it", "storeUrl" to "https://www.coffeebeankorea.com/store/store.asp?sNo=$it", "coverage" to "discovered-official-store-listings") }
+            val result = CafeCollectionProjection.of(observation("coffeebean", *stores.toTypedArray()))
+            result.options.size shouldBe 70
+            result.options.first().storeUrl shouldBe "https://www.coffeebeankorea.com/store/store.asp?sNo=1"
+            CafeCollectionProjection.of(observation("coffeebean", store + ("storeUrl" to "https://evil.example"))).options.single().storeUrl shouldBe null
+        }
+        Then("carries partial positives without renewing dates and expires or removes them independently") {
+            val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul"))
+            val old = CafeCollectionProjection.of(observation("coffeebean", store + ("checkedAt" to today.minusDays(20).toString())))
+            val partial = observation("coffeebean")
+            CafeCollectionProjection.of(partial, old).options.single().checkedAt shouldBe today.minusDays(20)
+            val expired = old.copy(options = old.options.map { it.copy(checkedAt = today.minusDays(22)) })
+            CafeCollectionProjection.of(partial, expired).options shouldBe emptyList()
+            val removed = partial.copy(details = mapOf("storeCoverage" to "partial-official-listings", "storesWithoutSoy" to listOf("140")))
+            CafeCollectionProjection.of(removed, old).options shouldBe emptyList()
+            val full = partial.copy(result = partial.result.copy(milkStatus = "ok"))
+            CafeCollectionProjection.of(full, old).options shouldBe emptyList()
+            val renewed = observation("coffeebean", store + ("checkedAt" to today.toString()))
+            CafeCollectionProjection.of(renewed, old).options.single().checkedAt shouldBe today
+        }
         Then("publishes named product statements without assigning a temperature or size") {
             val product = mapOf<String, Any?>("kind" to "milk_scope_observation", "scope" to "product", "subjectBrandSlug" to "starbucks", "observedAvailability" to "named-product-statement", "observedOptions" to listOf("soy"), "menuName" to "제주 말차 라떼", "sourcePublishedAt" to "2026-01-28", "checkedAt" to "2026-12-07", "sourceUrl" to "https://www.shinsegaegroupnewsroom.com/starbucks-tea-trend/")
             val result = CafeCollectionProjection.of(observation("starbucks", product))

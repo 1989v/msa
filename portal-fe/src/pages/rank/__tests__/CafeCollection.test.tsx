@@ -1,9 +1,9 @@
 import { MemoryRouter } from 'react-router-dom';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import CafeMilkFilter from '../CafeMilkFilter';
-import CafeCollection from '../CafeCollection';
+import CafeCollection, { CafeCollectionOptions } from '../CafeCollection';
 
 vi.mock('../../../api/rankingApi', () => ({
   fetchCafeBrands: vi.fn(async () => [{ brandSlug: 'starbucks', brandName: '스타벅스' }, { brandSlug: 'coffeebean', brandName: '커피빈' }]),
@@ -63,4 +63,17 @@ it.each(['녹차', '녹차라떼', '말차라떼', '그린티라떼'])('finds th
   wrap(<CafeMilkFilter filters={{ milkOption: 'soy', q }} update={vi.fn()} />);
   const result = await screen.findByRole('region', { name: '메뉴 이름으로 확인된 우유 변경' });
   expect(within(result).getByText('제주 말차 라떼')).toBeVisible();
+});
+
+it('keeps all store links available behind one expandable list', async () => {
+  const options = Array.from({ length: 70 }, (_, index) => ({ scope: 'store' as const, availability: 'listed-at-store', options: ['soy'], checkedAt: '2026-12-07', storeId: String(index), storeName: `확인 매장 ${index}`, sourceUrl: 'https://www.coffeebeankorea.com/store/store_data2.asp?StoreLocal=서울', storeUrl: `https://www.coffeebeankorea.com/store/store.asp?sNo=${index}` }));
+  wrap(<CafeCollectionOptions brandSlug="coffeebean" options={options} />);
+  expect(screen.getByText('우유 옵션이 안내된 매장 70곳 보기')).toBeVisible();
+  expect(screen.queryByText('확인 매장 69')).toBeNull();
+  const detail = screen.getByText('우유 옵션이 안내된 매장 70곳 보기').closest('details')!;
+  detail.open = true;
+  fireEvent(detail, new Event('toggle'));
+  expect(await screen.findByText('확인 매장 69')).toBeVisible();
+  expect(screen.getAllByRole('link', { name: '매장 정보 ↗' })).toHaveLength(70);
+  expect(screen.getByText(/전체 매장 수가 아니며/)).toBeVisible();
 });

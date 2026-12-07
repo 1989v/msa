@@ -193,10 +193,6 @@ class BrandCollectorTest(unittest.TestCase):
         self.assertEqual(record['observedOptions'], ['low-fat', 'soy', 'almond', 'oat'])
         self.assertFalse(record['appliesToRequestedBrand'])
         self.assertEqual(record['options'], [])
-        store = b._brand_milk_evidence('coffeebean', b.Tree('<span class="soy" title="두유">두유</span>').root, 'url')[0]
-        self.assertEqual((store['scope'], store['observedOptions'], store['storeId']), ('store', ['soy'], '140'))
-        self.assertIsNone(store['sourcePublishedAt'])
-        self.assertEqual(store['storeName'], '테헤란로비젼타워점')
 
     def test_paul_current_faq_is_selected_drinks_only_not_recipe_evidence(self):
         html = '<div class="faqView"><p class="question">크라운오더 시 음료 옵션 변경 가능한가요?</p><div class="answer"><b>A</b><p>폴바셋은 우유또한 고객님의 기호에 따라 선택하여 이용하실 수 있습니다. (*일부음료에 한함) 우유는 오리지널우유/저지방우유/소화잘되는우유/오트중 선택하여 무료로 변경이 가능합니다. 추가 문의 사항은 고객센터로 문의 바랍니다.</p></div></div>'
@@ -237,3 +233,42 @@ class BrandCollectorTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CoffeeBeanLocatorTest(unittest.TestCase):
+    def test_literal_parser_rejects_code(self):
+        self.assertEqual(b._official_literal_rows("[{StoreNo:'140',StoreName:'실제 매장'}]"), [{'StoreNo':'140','StoreName':'실제 매장'}])
+        for value in ("[{StoreNo:evil()}]", "[];alert(1)", "[{StoreNo:'1',StoreNo:'2'}]", "[{StoreNo:'1',}]", "[{StoreNo:'1'},]", "[{StoreNo:1}]", "[{StoreNo:'broken}]"):
+            with self.assertRaises(ValueError, msg=value): b._official_literal_rows(value)
+
+    def fixture(self, url):
+        if url.endswith('app.asp'): return '<script src="/js/pages/store_pc.js"></script><script>var urlScript = "http://www.coffeebeankorea.com/store/store.asp?sNo=";</script>'
+        if url.endswith('.js'): return 'store_local_data.asp store_data2.asp StoreLocal2 StoreSoymilk 두유'
+        if url.endswith('store_local_data.asp'): return "[{StoreLocal:'서울'}]"
+        if 'store_local_data.asp?' in url: return "[{StoreLocal:''},{StoreLocal:'A'},{StoreLocal:'B'}]"
+        return "[{StoreNo:'140',StoreName:'실제 공식 매장명',StoreSoymilk:'1'},{StoreNo:'409',StoreName:'다른 공식 매장',StoreSoymilk:'1'},{StoreNo:'410',StoreName:'미표기',StoreSoymilk:'0'}]"
+
+    def test_discovers_actual_names_ids_and_positive_metadata(self):
+        milk, observations, details = b._collect_bean_stores(self.fixture)
+        self.assertEqual([m['storeId'] for m in milk], ['140','409'])
+        self.assertEqual(milk[0]['storeName'], '실제 공식 매장명')
+        self.assertEqual(milk[0]['options'], [])
+        self.assertEqual(milk[0]['observedOptions'], ['soy'])
+        self.assertIn('StoreLocal2=', milk[0]['sourceUrl'])
+        self.assertEqual(milk[0]['storeUrl'], 'https://www.coffeebeankorea.com/store/store.asp?sNo=140')
+        self.assertEqual((details['storesExamined'],details['storesConfirmed']), (3,2))
+        self.assertEqual(details['storeCoverage'], 'partial-official-listings')
+
+    def test_rotates_leaf_requests_and_keeps_partial_positives(self):
+        def fetch(url):
+            if url.endswith('StoreLocal2=A'): raise RuntimeError('budget exhausted')
+            return self.fixture(url)
+        fetch.order_urls = lambda urls: list(reversed(urls))
+        milk, observations, details = b._collect_bean_stores(fetch)
+        self.assertEqual(len(milk), 2)
+        self.assertEqual(details['storeSourceFailures'], 1)
+        self.assertEqual(details['storeListingsExamined'], 1)
+
+    def test_changed_locator_fails_closed(self):
+        milk, _, details = b._collect_bean_stores(lambda url: '<p>두유 라떼</p>')
+        self.assertEqual(milk, [])
+        self.assertEqual(details['storeSourceFailures'], 1)
