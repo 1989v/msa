@@ -170,65 +170,23 @@
   color: var(--ko-text-secondary);
 }
 
-/* ─── 캡슐 뽑기 — 말풍선 · 기계 · 버튼 ────────────────────────────────────── */
+/* ─── 캡슐 뽑기 — 인기 줄 아래의 낮은 띠. 기계는 작게 왼쪽, 제목과 버튼은 오른쪽 ───── */
 
 .gh-draw {
   margin-top: var(--ko-space-6);
 }
 
 .gh-draw .draw-stage {
-  gap: var(--ko-space-2);
-  padding: var(--ko-space-6) var(--ko-space-4) var(--ko-space-6);
   border-color: transparent;
-  background:
-    radial-gradient(ellipse 70% 52% at 50% 44%, color-mix(in srgb, var(--art-white) 55%, transparent), transparent 72%),
-    linear-gradient(160deg, var(--gh-soft-deep), var(--gh-soft));
+  background: linear-gradient(120deg, var(--gh-soft-deep), var(--gh-soft));
 }
 
 :root[data-surface='heritage'][data-theme='dark'] .gh-draw .draw-stage {
   border-color: var(--gh-line);
-  background:
-    radial-gradient(ellipse 70% 52% at 50% 44%, color-mix(in srgb, var(--art-violet) 22%, transparent), transparent 72%),
-    linear-gradient(160deg, var(--gh-soft-deep), var(--gh-soft));
-}
-
-/* 제목은 기계 왼쪽의 말풍선으로 선다 */
-.gh-draw .draw-headline {
-  position: absolute;
-  top: 9%;
-  left: 4%;
-  z-index: 2;
-  width: 30%;
-  max-width: 132px;
-  padding: 14px 8px;
-  border-radius: 46% 54% 52% 48% / 52% 48% 52% 48%;
-  background: var(--gh-card);
-  box-shadow: var(--gh-shadow);
-  font-size: var(--ko-text-sm);
-  line-height: 1.35;
-  rotate: -6deg;
-}
-
-.gh-draw .draw-headline::after {
-  content: '';
-  position: absolute;
-  right: 14%;
-  bottom: -9px;
-  width: 18px;
-  height: 14px;
-  background: var(--gh-card);
-  clip-path: polygon(0 0, 100% 0, 78% 100%);
-}
-
-.gh-draw .draw-gacha {
-  width: min(52%, 216px);
-  margin-top: var(--ko-space-2);
 }
 
 .gh-draw .draw-core .draw-cta {
-  max-width: 280px;
   border-radius: 999px;
-  font-size: var(--ko-text-lg);
 }
 
 .gh-draw .draw-core .draw-cta[aria-disabled='false']::before {
@@ -236,10 +194,10 @@
   display: inline-block;
   width: 0;
   height: 0;
-  margin-right: 10px;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-left: 13px solid currentColor;
+  margin-right: 8px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid currentColor;
 }
 
 /* ─── 랜덤 게임으로 가는 한 줄 ────────────────────────────────────────────── */

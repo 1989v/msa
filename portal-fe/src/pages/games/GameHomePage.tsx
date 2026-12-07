@@ -50,8 +50,8 @@ import './Games.css';
 import './GameHome.css';
 
 /**
- * 게임 홈 — 들어오자마자 뽑거나 고를 수 있게 짧게 짠 첫 화면.
- * 위에서부터 소개와 검색, 캡슐 뽑기, 인기 여섯, 장르, 신작, 이 기기에서 최근에 한 게임 순이다.
+ * 게임 홈 — 들어오자마자 고르거나 뽑을 수 있게 짧게 짠 첫 화면.
+ * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 장르, 신작, 이 기기에서 최근에 한 게임 순이다.
  * 정렬 · 태그로 전체를 훑는 일은 목록 화면(/games)이 맡는다.
  */
 
@@ -224,32 +224,6 @@ export default function GameHomePage() {
           </form>
         </header>
 
-        <div className="gh-draw">
-          <DrawPanel<GameSummary>
-            device="capsule"
-            lang={lang}
-            label={T.drawLabel}
-            headline={T.drawHeadline}
-            cta={T.drawLabel}
-            items={pool}
-            error={popular.isError}
-            describe={(g) => gameCard(g, lang)}
-            group={(g) => g.genre}
-            caption={[T.drawCaption, T.count(pool?.length ?? 0)]}
-            goLabel={T.play}
-            againLabel={T.again}
-            aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
-            onGo={(g) => void navigate(gamePath(lang, `/games/${g.slug}`))}
-          />
-        </div>
-
-        <Link className="gh-random" to={gamePath(lang, `/games/genre/${genreSlug('DECIDER')}`)}>
-          <img src={deciderIcon} alt="" width={120} height={120} decoding="async" />
-          <strong>{T.random}</strong>
-          <span>{T.randomDesc}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-
         <section className="gh-section" aria-labelledby="gh-top-title" aria-busy={popular.isPending}>
           <div className="gh-head">
             <h2 id="gh-top-title">
@@ -278,6 +252,34 @@ export default function GameHomePage() {
             ))}
           </ul>
         </section>
+
+        {/* 캡슐 뽑기 — 인기 줄 아래에 낮은 띠로 둔다. 첫 화면은 소개와 인기 게임에 내준다 */}
+        <div className="gh-draw">
+          <DrawPanel<GameSummary>
+            compact
+            device="capsule"
+            lang={lang}
+            label={T.drawLabel}
+            headline={T.drawHeadline}
+            cta={T.drawLabel}
+            items={pool}
+            error={popular.isError}
+            describe={(g) => gameCard(g, lang)}
+            group={(g) => g.genre}
+            caption={[T.drawCaption, T.count(pool?.length ?? 0)]}
+            goLabel={T.play}
+            againLabel={T.again}
+            aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
+            onGo={(g) => void navigate(gamePath(lang, `/games/${g.slug}`))}
+          />
+        </div>
+
+        <Link className="gh-random" to={gamePath(lang, `/games/genre/${genreSlug('DECIDER')}`)}>
+          <img src={deciderIcon} alt="" width={120} height={120} decoding="async" />
+          <strong>{T.random}</strong>
+          <span>{T.randomDesc}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
 
         <HouseBanner placementKey="game-list-banner" contextKey="" />
 

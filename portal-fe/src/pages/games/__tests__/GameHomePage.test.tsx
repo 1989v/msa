@@ -93,6 +93,11 @@ it('이 기기에서 플레이한 게임이 있을 때만 최근 플레이 줄�
 it('뽑기 버튼은 「게임 뽑기」이고, 받은 게임에서 하나를 골라 그 게임 화면으로 보낸다', async () => {
   mount();
   const cta = await screen.findByRole('button', { name: '게임 뽑기' });
+  // 뽑기는 인기 줄 아래에 낮은 띠로 선다 — 첫 화면을 차지하지 않는다
+  const top = screen.getByRole('region', { name: '인기 게임 TOP 6' });
+  const panel = cta.closest('.draw-panel')!;
+  expect(panel.classList.contains('draw-panel--compact')).toBe(true);
+  expect(top.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.click(cta);
   const go = await screen.findByRole('button', { name: /플레이/ }, { timeout: 4000 });
   const picked = document.querySelector('.gh-draw .draw-result-title')?.textContent;
