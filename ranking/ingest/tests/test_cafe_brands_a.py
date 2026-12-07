@@ -1,11 +1,46 @@
+import json
 import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from cafe_brands_a import _number, _parse, _merge_rows, _product_milk, collect
+from cafe_brands_a import _number, _parse, _merge_rows, _product_milk, _starbucks, collect
 
 
 class CafeBrandsATest(unittest.TestCase):
+    def test_starbucks_detail_insertion_then_list_refresh_has_no_delta(self):
+        url = 'https://www.starbucks.co.kr/menu/drink_view.do?product_cd=123'
+        props = {'사이즈':'Tall', '용량':'355ml', '칼로리':'90kcal',
+                 '포화지방':'1.8g', '당류':'14g', '단백질':'1g',
+                 '나트륨':'20mg', '카페인':'230mg'}
+        product = {'@graph':[{'@type':'Product', 'category':'음료', 'name':'샘플 라떼',
+                              'additionalProperty':[{'name':k, 'value':v} for k,v in props.items()]}]}
+        detail = ('<script type="application/ld+json">' + json.dumps(product) + '</script>'
+                  '<select id="delegateSize"><option>Tall(톨) / 355ml</option></select>').encode()
+        item = dict(product_CD='123', product_NM='샘플 라떼', kcal='90', sat_FAT='1.8',
+                    sugars='14', protein='1', sodium='20', caffeine='230')
+        requests = []
+        def fetch(source, **kwargs):
+            requests.append(source)
+            return json.dumps({'list':[item]}).encode() if source.endswith('productListAjax.do') else detail
+        rows, _, errors = _starbucks(fetch, [], 'result="W0001"', '2026-12-07')
+        self.assertEqual(errors, [])
+        inserted, = rows
+        self.assertEqual(inserted['sourceUrl'], url)
+        self.assertEqual(inserted['rawNutrition']['칼로리'], '90kcal')
+        self.assertEqual(inserted['rawNutrition']['열량'], '90kcal')
+        previous = dict(inserted, drinkKey='existing')
+        requests.clear()
+        rows, _, errors = _starbucks(fetch, [previous], 'result="W0001"', '2026-12-14')
+        patch, = rows
+        self.assertEqual(errors, [])
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(patch['drinkKey'], previous['drinkKey'])
+        for field, value in patch['fields'].items():
+            if field == 'rawNutrition':
+                self.assertEqual(dict(previous[field], **value), previous[field])
+            else:
+                self.assertEqual(value, previous[field])
+
     def test_units_are_not_invented(self):
         for raw in ['-', '10', '10cal', '1g미만', '10-20kcal']:
             self.assertIsNone(_number(raw, 'kcal'))

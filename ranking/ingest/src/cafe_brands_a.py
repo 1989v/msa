@@ -408,6 +408,10 @@ def _starbucks_detail(html, url):
                 en, ko, ml = next(iter(matched))
                 basis = en + '(' + ko + ') / ' + volume
             row = _recipe('starbucks', product['name'], {k: v for k, v in props.items() if k in {'칼로리','나트륨','포화지방','당류','단백질','카페인'}}, url, '', props.get('영문명'))
+            # Preserve the detail's literal label and seed the equivalent list
+            # label, so switching discovery paths does not create a false delta.
+            if '칼로리' in row['rawNutrition']:
+                row['rawNutrition']['열량'] = row['rawNutrition']['칼로리']
             row.update(sizeLabel=basis.split('/')[0].strip(), volumeMl=_number(volume,'ml'), servingBasis=basis, allergens=props.get('알레르기 유발요인'))
             row['temperature'] = _identity(product['name'] + ' ' + props.get('영문명',''))[0]
             return [row]
