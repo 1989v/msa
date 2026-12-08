@@ -45,5 +45,55 @@
     "menus": [
       "딸기 두유 슈페너"
     ]
+  },
+  {
+    "brandSlug": "starbucks",
+    "sourceUrl": "https://www.starbucks.co.kr/menu/drink_view.do?product_cd=9200000003285",
+    "nativeMilk": "oat",
+    "descriptionContains": "오트음료(식물성 대체유)가 어우러진",
+    "menus": [
+      "오트 콜드 브루"
+    ]
+  },
+  {
+    "brandSlug": "dunkin",
+    "sourceUrl": "https://www.dunkindonuts.co.kr/menu/viewProductCat?cat=6&sub=44&id=135",
+    "nativeMilk": "oat",
+    "descriptionContains": "우유 대신 고소하고 부드러운 오트 음료(식물성 대체유)와",
+    "menus": [
+      "DC 아이스 오트라떼",
+      "ES 아이스 오트라떼",
+      "IB 아이스 오트라떼",
+      "DC 오트라떼",
+      "ES 오트라떼",
+      "IB 오트라떼"
+    ]
+  },
+  {
+    "brandSlug": "theventi",
+    "sourceUrl": "https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=432",
+    "nativeMilk": "oat",
+    "descriptionContains": "담백한 귀리음료를 더해",
+    "menus": [
+      "율무 오트라떼 (라지/점보)"
+    ]
+  },
+  {
+    "brandSlug": "theventi",
+    "sourceUrl": "https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=501",
+    "nativeMilk": "oat",
+    "descriptionContains": "오트 베이스에 단백질 초코",
+    "menus": [
+      "오트펄초코라떼"
+    ]
+  },
+  {
+    "brandSlug": "theventi",
+    "sourceUrl": "https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=502",
+    "nativeMilk": "oat",
+    "descriptionContains": "오트 베이스에 단백질 초코와 에스프레소",
+    "menus": [
+      "오트초코카페라떼"
+    ]
   }
 ]

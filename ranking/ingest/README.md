@@ -169,7 +169,7 @@ has a short grace period to return partial observations after fetch budgets clos
 Collectors enumerate current official links each run. Detail URLs, including
 POST URL+body identities, rotate after the durable cursor so bounded runs do not
 restart forever at the first products. A budget-limited result is partial, never
-an assertion that all products were refreshed. Five reviewed native-product pages
+an assertion that all products were refreshed. Ten reviewed native-product pages
 are checked first, then index/discovery reads begin; these targeted checks do not
 advance the discovery cursor.
 Blocked or unparsed pages still produce source observations for review.
@@ -250,7 +250,7 @@ together return 400. Outside native mode, `milkOption` retains its existing
 verified-substitution behavior. The same parameter is supported by named menu
 comparison; normal filters, full counts and grouping remain server-side.
 
-`src/data/cafe_native_sources.json` contains five reviewed first-party URLs and
+`src/data/cafe_native_sources.json` contains ten reviewed first-party URLs and
 exact product headers. The weekly `cafe_refresh` runtime checks them through the
 same bounded host-serialized transport before ordinary discovery. Each positive
 requires an ingredient statement inside the matched product subtree plus a
@@ -258,7 +258,15 @@ freshly parsed serving/nutrition tuple identical to the existing catalogue.
 Names, neighbouring menu descriptions, and opaque IDs alone grant nothing.
 The Venti page currently proves only the large iced serving, not its jumbo
 serving. Coffee Bean's English “Cold Brew” denotes brewing, not an ICE serving
-label. Milk allergens are retained; no dairy-free or medical claim is inferred.
+label. Starbucks requires the exact JSON-LD product SKU/URL, its own description
+or an explicitly linked WebPage description, and its official representative
+size. Dunkin validates category identity, each variant's own description and
+nutrition, and the gram serving amount; gram values never become ml. Current
+Dunkin ES/DC variants are renewed; absent IB variants remain unconfirmed.
+Venti uid432's literal `25 (25g)` sugar and uid502's explicitly labelled HOT/ICED
+pairs are parsed without sharing values between temperatures. uid362 remains
+unconfirmed because the page does not explicitly establish the stored iced
+serving. Milk allergens are retained; no dairy-free or medical claim is inferred.
 A checkpoint retains targeted results even if ordinary collection times out.
 Existing verified substitution evidence takes precedence over native evidence.
 
