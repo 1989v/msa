@@ -1,6 +1,7 @@
+import userEvent from '@testing-library/user-event';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Attraction, AttractionSearchResult } from '../../../api/placeApi';
 
@@ -14,7 +15,7 @@ vi.mock('../../../components/Footer', () => ({ default: () => null }));
 vi.mock('../../../components/shell/AppInstallMenu', () => ({ default: () => null }));
 vi.mock('../../../components/ThemeToggle', () => ({ default: () => null }));
 
-import { searchAttractions } from '../../../api/placeApi';
+import { fetchAdministrativeRegions, searchAttractions } from '../../../api/placeApi';
 import { todayKst } from '../../../seo/eventSchedule';
 import TodayEventsPage from '../TodayEventsPage';
 import { fetchEventHighlights, todayEventsQuery } from '../todayEvents';
@@ -25,12 +26,18 @@ const event = { id: '42', title: '겨울 축제', contentTypeId: '15', eventStar
 function result(events: Attraction[] = [], total = events.length, currentPage = 0): AttractionSearchResult {
   return { searchId: 'test', attractions: events, totalElements: total, totalPages: Math.ceil(total / 20), currentPage };
 }
+function HistoryControls() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return <><button onClick={() => navigate(-1)}>Test back</button><output aria-label="test URL">{location.search}</output></>;
+}
 function mount(path = '/events') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><TodayEventsPage /></MemoryRouter></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><TodayEventsPage /><HistoryControls /></MemoryRouter></QueryClientProvider>);
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(fetchAdministrativeRegions).mockResolvedValue([{ code: '11', name: '서울특별시' }] as Awaited<ReturnType<typeof fetchAdministrativeRegions>>);
   vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([event], 21, query.page) : result());
 });
 afterEach(cleanup);
@@ -87,7 +94,7 @@ it('renders KST today, schedule disclosure and existing detail links without sig
 it('retains filters on pagination and resets page when changing kind or region', async () => {
   mount('/events?region=11&kind=축제&page=1');
   await screen.findByRole('button', { name: '이전' });
-  fireEvent.change(screen.getByLabelText('행사 종류'), { target: { value: '전시회' } });
+  fireEvent.click(screen.getByRole('button', { name: '전시회' }));
   await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: '11', eventCategory: 'EV030100', page: 0, size: 20 })));
   fireEvent.click(await screen.findByRole('button', { name: '다음' }));
   await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: '11', eventCategory: 'EV030100', page: 1, size: 20 })));
@@ -131,4 +138,89 @@ it('keeps filtered variants noindex with the rank canonical and a rank home link
   expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://rank.1989v.com/events');
   expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', expect.stringContaining('noindex'));
   expect(screen.getByRole('link', { name: '랭킹 홈' })).toHaveAttribute('href', '/rank');
+});
+
+it('exposes source category chips and restores URL filters on back', async () => {
+  mount('/events?region=11&kind=축제&page=1');
+  await screen.findByRole('button', { name: '다음' });
+  expect(screen.getByRole('group', { name: '행사 종류' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '축제' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: '전시회' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: '전시회' })).toHaveAttribute('aria-pressed', 'true'));
+  expect(screen.getByLabelText('test URL')).not.toHaveTextContent('page=');
+  fireEvent.click(screen.getByRole('button', { name: 'Test back' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: '축제' })).toHaveAttribute('aria-pressed', 'true'));
+  expect(screen.getByLabelText('지역')).toHaveValue('11');
+  expect(screen.getByLabelText('test URL')).toHaveTextContent('page=1');
+});
+
+it('recovers an out-of-range page without discarding filters and focuses the schedule', async () => {
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result(query.page ? [] : [event], 1, query.page) : result());
+  mount('/events?region=11&kind=공연&page=9');
+  fireEvent.click(await screen.findByRole('button', { name: '첫 페이지로' }));
+  await screen.findByRole('link', { name: /겨울 축제/ });
+  await waitFor(() => expect(screen.getByRole('heading', { name: '오늘 진행 중인 행사 (1)' })).toHaveFocus());
+  expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ page: 0, sidoCode: '11', eventCategory: 'EV02' }));
+});
+
+it('clears empty filters and keeps disclosures collapsed below results', async () => {
+  vi.mocked(searchAttractions).mockResolvedValue(result());
+  mount('/events?region=11&kind=공연');
+  await screen.findByText('이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.');
+  fireEvent.click(screen.getAllByRole('button', { name: '조건 초기화' }).at(-1)!);
+  await waitFor(() => expect(screen.getByLabelText('지역')).toHaveValue(''));
+  expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText('출처와 집계 기준').closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByLabelText('test URL').textContent).toBe('');
+  expect(screen.getByLabelText('지역')).toHaveFocus();
+});
+
+it('falls back from a broken thumbnail to a full photo and then a stable placeholder', async () => {
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([{ ...event, thumbnailUrl: 'https://example.test/thumb.jpg', imageUrl: 'https://example.test/full.jpg' }]) : result());
+  mount();
+  const link = await screen.findByRole('link', { name: /겨울 축제/ });
+  expect(link.querySelector('img')).toHaveAttribute('src', 'https://example.test/thumb.jpg');
+  fireEvent.error(link.querySelector('img')!);
+  expect(link.querySelector('img')).toHaveAttribute('src', 'https://example.test/full.jpg');
+  fireEvent.error(link.querySelector('img')!);
+  expect(link.querySelector('img')).toBeNull();
+  expect(link).toHaveTextContent('행사 안내');
+});
+
+it('keeps the selected region and schedule usable when region options fail', async () => {
+  vi.mocked(fetchAdministrativeRegions).mockRejectedValue(new Error('offline'));
+  mount('/events?region=11');
+  expect(await screen.findByRole('alert')).toHaveTextContent('지역 목록을 불러오지 못했습니다.');
+  expect(await screen.findByRole('link', { name: /겨울 축제/ })).toBeInTheDocument();
+  expect(screen.getByLabelText('지역')).toHaveValue('11');
+  vi.mocked(fetchAdministrativeRegions).mockResolvedValue([{ code: '11', name: '서울특별시' }] as Awaited<ReturnType<typeof fetchAdministrativeRegions>>);
+  fireEvent.click(screen.getByRole('button', { name: '지역 다시 불러오기' }));
+  await screen.findByRole('option', { name: '서울특별시' });
+});
+
+it('lets keyboard users select a category and continue through chips without losing focus', async () => {
+  const user = userEvent.setup();
+  mount();
+  await screen.findByRole('link', { name: /겨울 축제/ });
+  screen.getByRole('button', { name: '축제' }).focus();
+  await user.keyboard('{Enter}');
+  await waitFor(() => expect(screen.getByRole('button', { name: '축제' })).toHaveAttribute('aria-pressed', 'true'));
+  expect(screen.getByRole('button', { name: '축제' })).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole('button', { name: '공연' })).toHaveFocus();
+  await user.keyboard(' ');
+  await waitFor(() => expect(screen.getByRole('button', { name: '공연' })).toHaveAttribute('aria-pressed', 'true'));
+});
+
+it('preserves real popular events when the complete schedule fails without presenting an empty schedule', async () => {
+  vi.mocked(searchAttractions).mockImplementation(async query => {
+    if (query.sort === 'eventStart') throw new Error('offline');
+    return result([event]);
+  });
+  mount();
+  await screen.findByRole('alert');
+  expect(await screen.findByRole('heading', { name: '관광지 목록에서 많이 누른 행사' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /겨울 축제/ })).toBeInTheDocument();
+  expect(screen.queryByText(/이 조건으로 오늘 진행 중인 행사가 없습니다/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: '행사 목록 페이지' })).not.toBeInTheDocument();
 });

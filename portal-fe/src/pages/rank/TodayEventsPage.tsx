@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAdministrativeRegions, searchAttractions, type Attraction } from '../../api/placeApi';
@@ -18,13 +18,23 @@ import { EVENT_KINDS, fetchEventHighlights, todayEventsQuery, type EventKind } f
 import './RankPage.css';
 import './TodayEventsPage.css';
 
+function EventPhoto({ event }: { event: Attraction }) {
+  const photos = [...new Set([event.thumbnailUrl, event.imageUrl].filter((url): url is string => !!url))];
+  const [failed, setFailed] = useState<string[]>([]);
+  const photo = photos.find(url => !failed.includes(url));
+  return <span className="today-event-photo" aria-hidden="true">
+    {photo ? <img src={secureImageUrl(photo)} alt="" width={96} height={96} loading="lazy" onError={() => setFailed(previous => [...previous, photo])} />
+      : <><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="5" y="7" width="22" height="21" rx="3" /><path d="M5 13h22M11 4v6M21 4v6M11 18h4M18 18h4M11 23h4" /></svg><span>행사 안내</span></>}
+  </span>;
+}
+
 function EventList({ events }: { events: Attraction[] }) {
   return <ul className="today-events-list">{events.map(event => <li key={event.id}>
     <a className="today-event" href={placeUrl('ko', `/attractions/${encodeURIComponent(event.id)}`)}>
-      {(event.thumbnailUrl || event.imageUrl) && <img src={secureImageUrl(event.thumbnailUrl || event.imageUrl!)} alt="" width={112} height={84} loading="lazy" />}
-      <div><h3>{event.title}</h3><p>{[event.sidoName, event.sigunguName].filter(Boolean).join(' ') || event.address}</p>
+      <EventPhoto event={event} />
+      <div className="today-event-body"><h3>{event.title}</h3>
+        <p className="today-event-place">{[event.sidoName, event.sigunguName].filter(Boolean).join(' ') || event.address || '장소는 행사 상세에서 확인해 주세요.'}</p>
         <EventLine attraction={event} lang="ko" />
-        {event.signalsAsOf && <p className="today-events-note">관광지 클릭·찜 집계: {event.signalsAsOf} 기준</p>}
         <span className="today-event-detail">행사 상세 보기</span>
       </div>
     </a>
@@ -65,52 +75,92 @@ export default function TodayEventsPage() {
     setParams(next);
   }
   const basis = highlights.data?.basis;
+  const regionSelect = useRef<HTMLSelectElement>(null);
+  const scheduleTitle = useRef<HTMLHeadingElement>(null);
+  const previousQuery = useRef({ page, sido, kind });
+  const focusPage = useRef(false);
+  useEffect(() => {
+    if (previousQuery.current.page !== page && previousQuery.current.sido === sido && previousQuery.current.kind === kind) focusPage.current = true;
+    previousQuery.current = { page, sido, kind };
+    if (focusPage.current && !list.isFetching) {
+      scheduleTitle.current?.focus({ preventScroll: true });
+      scheduleTitle.current?.scrollIntoView?.({ block: 'start' });
+      focusPage.current = false;
+    }
+  }, [page, sido, kind, list.isFetching]);
+  function changePage(value: number) {
+    const next = new URLSearchParams(params);
+    if (value) next.set('page', String(value)); else next.delete('page');
+    setParams(next);
+  }
+  function resetFilters() {
+    const next = new URLSearchParams(params);
+    for (const key of ['region', 'kind', 'page']) next.delete(key);
+    setParams(next);
+    regionSelect.current?.focus();
+  }
+  const filtered = !!sido || kind !== '전체';
+  const popular = highlights.data && highlights.data.basis !== 'schedule' ? highlights.data : null;
   return <>{desktop && <RankWebNav />}<div className="rank-page today-events-page">
-    <header className="rank-header">
-      <nav className="rank-header__bar" aria-label="탐색 경로"><a href={resolveExplorerHref('rank', '/rank')}>랭킹 홈</a>{!desktop && <><AppInstallMenu /><ThemeToggle /></>}</nav>
-      <h1 className="rank-header__title kh-display">{TODAY_EVENTS_META.heading}</h1>
-      <p className="rank-header__subtitle">{TODAY_EVENTS_META.description}</p>
+    <header className="today-events-header">
+      <nav className="today-events-bar" aria-label="탐색 경로"><a className="today-events-brand" href={resolveExplorerHref('rank', '/rank')}><span aria-hidden="true">1989v</span> 랭킹 홈</a>{!desktop && <span className="today-events-utilities"><AppInstallMenu /><ThemeToggle /></span>}</nav>
+      <div className="today-events-hero"><div><h1>{TODAY_EVENTS_META.heading}</h1><p>오늘 진행 중인 축제와 공연을 찾아보세요.</p></div>
+        <p className="today-events-date"><time dateTime={today}>{today}</time><span>한국 시간 기준</span></p>
+      </div>
     </header>
     <main className="today-events-main">
-      <p><time dateTime={today}>{today}</time> · 한국 시간 기준</p>
-      <div className="today-events-filters">
-        <label>지역<select value={sido} onChange={event => changeFilter('region', event.target.value)}>
-          <option value="">전국</option>
-          {sido && !regions.data?.some(region => region.code === sido) && <option value={sido}>선택한 지역 ({sido})</option>}
-          {regions.data?.map(region => <option key={region.code} value={region.code}>{region.name}</option>)}
-        </select></label>
-        <label>행사 종류<select value={kind} onChange={event => changeFilter('kind', event.target.value === '전체' ? '' : event.target.value)}>
-          {EVENT_KINDS.map(value => <option key={value}>{value}</option>)}
-        </select></label>
+      <div className="today-events-controls">
+        <div className="today-events-toolbar">
+          <label htmlFor="today-event-region">지역</label><select ref={regionSelect} id="today-event-region" value={sido} onChange={event => changeFilter('region', event.target.value)}>
+            <option value="">전국</option>
+            {sido && !regions.data?.some(region => region.code === sido) && <option value={sido}>선택한 지역 ({sido})</option>}
+            {regions.data?.map(region => <option key={region.code} value={region.code}>{region.name}</option>)}
+          </select>
+          {(filtered || page > 0) && <button className="today-events-reset" onClick={resetFilters}>조건 초기화</button>}
+        </div>
+        <div className="today-events-kinds" role="group" aria-label="행사 종류">
+          {EVENT_KINDS.map(value => <button key={value} aria-pressed={value === kind} onClick={() => changeFilter('kind', value === '전체' ? '' : value)}>{value}</button>)}
+        </div>
+        {regions.isError && <p className="today-events-note" role="alert">지역 목록을 불러오지 못했습니다. <button onClick={() => void regions.refetch()}>지역 다시 불러오기</button></p>}
       </div>
-      {regions.isError && <p role="alert">지역 목록을 불러오지 못했습니다. <button className="kh-button kh-button-ghost" onClick={() => void regions.refetch()}>지역 다시 불러오기</button></p>}
-      <p className="today-events-note">한국관광공사에 등록된 행사 종류로 찾습니다. 운영 시간과 휴무일은 행사 상세에서 확인해 주세요.</p>
-      <p className="today-events-note">클릭 출처: 관광지 탐색·통합 검색의 관광지 선택 기록. 찜 출처: 회원의 관광지 찜. 이 랭킹 화면의 클릭·찜 통계는 수집하지 않습니다.</p>
-      {highlights.isLoading && <p role="status">클릭·찜 자료를 확인하는 중…</p>}
-      {highlights.isError && <p role="status">클릭·찜 자료를 확인하지 못했습니다. 전체 일정은 아래에서 볼 수 있습니다.</p>}
-      {highlights.data?.unavailable && <p role="status">클릭·찜 자료 일부를 확인하지 못했습니다.</p>}
-      {highlights.data && highlights.data.basis !== 'schedule' && <section aria-labelledby="today-highlight-title">
-        <h2 id="today-highlight-title">{basis === 'clicked' ? '관광지 목록에서 많이 누른 행사' : '회원이 많이 찜한 행사'}</h2>
-        <p className="today-events-note">{basis === 'clicked'
-          ? '관광지 탐색과 통합 검색에서 최근 14일 동안 누른 사람이 많은 순입니다. 5명 이상인 행사만 보여 줍니다.'
-          : '클릭 자료가 부족해 이 행사를 찜한 회원이 많은 순으로 보여 줍니다. 3명 이상인 행사만 포함합니다.'}</p>
-        <EventList events={highlights.data.result.attractions} />
-      </section>}
-      <section aria-labelledby="today-all-title" aria-busy={list.isFetching}>
-        <h2 id="today-all-title">오늘 진행 중인 행사{list.data ? ` (${list.data.totalElements})` : ''}</h2>
-        {basis === 'schedule' && <p className="today-events-note">클릭·찜 자료가 부족해 전체 일정을 보여 줍니다.</p>}
-        <p className="today-events-note">시작일이 빠른 순입니다. 같은 날이면 행사 번호순으로 보여 줍니다.</p>
-        {list.isLoading && <p role="status">행사를 불러오는 중…</p>}
-        {list.isError && <p role="alert">행사를 불러오지 못했습니다. <button className="kh-button kh-button-ghost" onClick={() => void list.refetch()}>다시 불러오기</button></p>}
-        {list.data && !list.isError && <>
-          {list.data.attractions.length ? <EventList events={list.data.attractions} /> : <p role="status">이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.</p>}
-          <nav className="today-events-pagination" aria-label="행사 목록 페이지">
-            {page > 0 && <button className="kh-button kh-button-ghost" onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page - 1)); setParams(next); }}>이전</button>}
-            {page + 1 < list.data.totalPages && <button className="kh-button kh-button-ghost" onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page + 1)); setParams(next); }}>다음</button>}
-          </nav>
-        </>}
-      </section>
-      <p className="today-events-note">출처: 한국관광공사 TourAPI. 일정은 변경될 수 있습니다. 행사 상세의 공식 안내를 확인해 주세요.</p>
+      <div className={`today-events-results${popular ? ' today-events-results--popular' : ''}`}>
+        {popular && <section className="today-events-popular" aria-labelledby="today-highlight-title">
+          <div className="today-events-section-head"><h2 id="today-highlight-title">{basis === 'clicked' ? '관광지 목록에서 많이 누른 행사' : '회원이 많이 찜한 행사'}</h2><span>오늘 진행 중</span></div>
+          <EventList events={popular.result.attractions} />
+        </section>}
+        <section className="today-events-schedule" aria-labelledby="today-all-title" aria-busy={list.isFetching}>
+          <div className="today-events-section-head"><h2 ref={scheduleTitle} tabIndex={-1} id="today-all-title" aria-live="polite">오늘 진행 중인 행사{list.data && !list.isError ? ` (${list.data.totalElements})` : ''}</h2><span>시작일순</span></div>
+          {list.isLoading && <div className="today-events-state" role="status">행사를 불러오는 중…</div>}
+          {list.isError && <div className="today-events-state" role="alert"><p>행사를 불러오지 못했습니다.</p><button onClick={() => void list.refetch()}>다시 불러오기</button></div>}
+          {list.data && !list.isError && <>
+            {list.data.attractions.length ? <EventList events={list.data.attractions} /> : <div className="today-events-state" role="status">
+              <p>{page > 0 ? '이 페이지에 표시할 행사가 없습니다.' : '이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.'}</p>
+              {page > 0 ? <button onClick={() => changePage(0)}>첫 페이지로</button> : filtered && <button onClick={resetFilters}>조건 초기화</button>}
+            </div>}
+            {(page > 0 || list.data.totalPages > 1) && <nav className="today-events-pagination" aria-label="행사 목록 페이지">
+              <button disabled={page === 0} onClick={() => changePage(page - 1)}>이전</button>
+              <span>{page + 1}{list.data.totalPages > page ? ` / ${list.data.totalPages}` : ''} 페이지</span>
+              <button disabled={page + 1 >= list.data.totalPages} onClick={() => changePage(page + 1)}>다음</button>
+            </nav>}
+          </>}
+        </section>
+      </div>
+      <details className="today-events-disclosure">
+        <summary>출처와 집계 기준</summary>
+        <div>
+          {highlights.isLoading && <p role="status">클릭·찜 자료를 확인하는 중…</p>}
+          {highlights.isError && <p role="status">클릭·찜 자료를 확인하지 못했습니다. 전체 일정은 위에서 볼 수 있습니다.</p>}
+          {highlights.data?.unavailable && <p role="status">클릭·찜 자료 일부를 확인하지 못했습니다.</p>}
+          {basis === 'schedule' && <p>클릭·찜 자료가 부족해 전체 일정을 보여 줍니다.</p>}
+          {basis === 'clicked' && <p>관광지 탐색과 통합 검색에서 최근 14일 동안 누른 사람이 많은 순입니다. 5명 이상인 행사만 보여 줍니다.</p>}
+          {basis === 'saved' && <p>클릭 자료가 부족해 이 행사를 찜한 회원이 많은 순으로 보여 줍니다. 3명 이상인 행사만 포함합니다.</p>}
+          {popular && [...new Set(popular.result.attractions.map(event => event.signalsAsOf).filter(Boolean))].map(date => <p key={date}>관광지 클릭·찜 집계: {date} 기준</p>)}
+          <p>클릭 출처: 관광지 탐색·통합 검색의 관광지 선택 기록. 찜 출처: 회원의 관광지 찜. 이 랭킹 화면의 클릭·찜 통계는 수집하지 않습니다.</p>
+          <p>전체 일정은 시작일이 빠른 순입니다. 같은 날이면 행사 번호순으로 보여 줍니다.</p>
+          <p>한국관광공사에 등록된 행사 종류로 찾습니다. 운영 시간과 휴무일은 행사 상세에서 확인해 주세요.</p>
+          <p>출처: 한국관광공사 TourAPI. 일정은 변경될 수 있습니다. 행사 상세의 공식 안내를 확인해 주세요.</p>
+        </div>
+      </details>
     </main>
     <Footer lang="ko" />
   </div></>;
