@@ -10,6 +10,9 @@ vi.mock('../../../api/placeApi', async original => ({
   fetchAdministrativeRegions: vi.fn(async () => [{ code: '11', name: '서울특별시' }]),
   searchAttractions: vi.fn(),
 }));
+const viewport = vi.hoisted(() => ({ desktop: false }));
+vi.mock('../useCafeDesktop', () => ({ useCafeDesktop: () => viewport.desktop }));
+vi.mock('../RankWebNav', () => ({ default: () => null }));
 vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface() {} }));
 vi.mock('../../../components/Footer', () => ({ default: () => null }));
 vi.mock('../../../components/shell/AppInstallMenu', () => ({ default: () => null }));
@@ -37,6 +40,7 @@ function mount(path = '/events') {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  viewport.desktop = false;
   vi.mocked(fetchAdministrativeRegions).mockResolvedValue([{ code: '11', name: '서울특별시' }] as Awaited<ReturnType<typeof fetchAdministrativeRegions>>);
   vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([event], 21, query.page) : result());
 });
@@ -223,4 +227,44 @@ it('preserves real popular events when the complete schedule fails without prese
   expect(screen.getByRole('link', { name: /겨울 축제/ })).toBeInTheDocument();
   expect(screen.queryByText(/이 조건으로 오늘 진행 중인 행사가 없습니다/)).not.toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: '행사 목록 페이지' })).not.toBeInTheDocument();
+});
+
+it('uses a loaded, credited real event poster on desktop and removes it if its images fail', async () => {
+  viewport.desktop = true;
+  const posterEvent = { ...event, source: 'TOURAPI', imageUrl: 'https://example.test/poster.jpg', introRaw: JSON.stringify({ eventplace: '종로 문화회관' }) };
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([posterEvent]) : result());
+  const { container } = mount();
+  await screen.findByRole('heading', { name: '겨울 축제' });
+  const poster = container.querySelector('.today-events-poster')!;
+  expect(poster).toHaveAttribute('hidden');
+  fireEvent.load(poster.querySelector('img')!);
+  expect(poster).not.toHaveAttribute('hidden');
+  expect(poster.querySelector('a')).toHaveAttribute('href', 'https://place.1989v.com/attractions/42');
+  expect(poster).toHaveTextContent('종로 문화회관');
+  expect(poster).toHaveTextContent('사진 출처: 한국관광공사');
+  expect(screen.queryByText('행사 상세 보기')).not.toBeInTheDocument();
+  expect(screen.queryByText('진행 중')).not.toBeInTheDocument();
+  fireEvent.error(poster.querySelector('img')!);
+  expect(container.querySelector('.today-events-poster')).toBeNull();
+  expect(screen.getByRole('link', { name: /겨울 축제/ })).toBeInTheDocument();
+});
+
+it('does not create a placeholder hero for events without a photo or known photo source', async () => {
+  viewport.desktop = true;
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([{ ...event, imageUrl: 'https://example.test/unknown.jpg' }, { ...event, id: '43', source: 'TOURAPI' }]) : result());
+  const { container } = mount();
+  await screen.findByRole('heading', { name: '오늘 진행 중인 행사 (2)' });
+  expect(container.querySelector('.today-events-poster')).toBeNull();
+});
+
+it.each([
+  ['2026-12-09', '2026-12-09', '12월 9일'],
+  ['2026-12-09', '2026-12-31', '12월 9일 ~ 12월 31일'],
+  ['2026-12-31', '2027-01-02', '12월 31일 ~ 2027년 1월 2일'],
+])('renders date-only event periods without timezone conversion: %s to %s', async (start, end, label) => {
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([{ ...event, eventStart: start, eventEnd: end }]) : result());
+  mount();
+  const link = await screen.findByRole('link', { name: /겨울 축제/ });
+  expect(link.querySelector('.today-event-dates')).toHaveTextContent(todayKst().startsWith('2026-') ? label : `2026년 ${label}`);
+  expect(link.querySelector('time')).toHaveAttribute('datetime', start);
 });

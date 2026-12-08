@@ -12,8 +12,8 @@
 .today-events-brand > span { padding: var(--ko-space-1) var(--ko-space-2); border-radius: var(--kh-radius); background: var(--kh-giwa); color: var(--kh-hanji); }
 .today-events-hero { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--ko-space-2); }
 .today-events-hero h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.025em; font-weight: 800; }
-.today-events-hero > div > p { margin-top: var(--ko-space-2); font-size: .875rem; color: var(--ko-text-secondary); }
-.today-events-date { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); font-size: .875rem; color: var(--ko-text-secondary); }
+.today-events-intro > p:not(.today-events-date) { margin-top: var(--ko-space-2); font-size: .875rem; color: var(--ko-text-secondary); }
+.today-events-page .today-events-date { margin-top: var(--ko-space-2); display: flex; flex-wrap: wrap; gap: var(--ko-space-2); font-size: .875rem; color: var(--ko-text-secondary); }
 .today-events-date time { color: var(--ko-text-primary); font-weight: 600; }
 .today-events-main { display: grid; gap: var(--ko-space-4); min-width: 0; }
 .today-events-controls { display: grid; gap: var(--ko-space-2); }
@@ -38,8 +38,7 @@
 .today-event-body { flex: 1; min-width: 0; display: grid; gap: var(--ko-space-1); }
 .today-event h3 { font-size: 1rem; line-height: 1.5; font-weight: 700; }
 .today-event-place, .today-events-note { color: var(--ko-text-secondary); font-size: .875rem; }
-.today-events-page .place-event-line { display: flex; flex-wrap: wrap; gap: 0 var(--ko-space-2); color: var(--ko-text-secondary); font-size: .875rem; }
-.today-event-detail { color: var(--ko-accent-text); font-size: .875rem; }
+.today-event-dates { color: var(--ko-accent-text); font-size: .875rem; font-weight: 600; }
 .today-events-pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--ko-space-2); margin-top: var(--ko-space-4); font-size: .875rem; }
 .today-events-state { padding-block: var(--ko-space-6); display: grid; justify-items: start; gap: var(--ko-space-3); color: var(--ko-text-secondary); }
 .today-events-disclosure { border-top: 1px solid var(--ko-border-default); color: var(--ko-text-secondary); font-size: .875rem; }
@@ -48,12 +47,34 @@
 @media (min-width: 1024px) {
   .rank-page.today-events-page { max-width: 1240px; padding: var(--ko-space-6) var(--ko-space-8) var(--ko-space-12); gap: var(--ko-space-6); }
   .today-events-bar { display: none; }
-  .today-events-hero h1 { font-size: 2rem; }
-  .today-events-date { display: grid; gap: var(--ko-space-1); text-align: right; }
+  .today-events-hero { align-items: center; flex-wrap: nowrap; gap: var(--ko-space-8); min-height: 10rem; }
+  .today-events-intro { flex: 1; min-width: 0; padding-block: var(--ko-space-4); }
+  .today-events-hero h1 { font-size: 2.5rem; letter-spacing: -.045em; }
+  .today-events-intro > p:not(.today-events-date) { font-size: 1rem; }
+  .today-events-poster { flex: 0 1 34rem; min-width: 0; }
+  .today-events-poster[hidden] { display: none; }
+  .today-events-poster > a { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: var(--ko-space-5); padding: var(--ko-space-3); border-radius: var(--kh-radius); background: var(--ko-surface-2); color: var(--ko-text-primary); text-decoration: none; }
+  .today-events-poster img { width: 9rem; height: 11rem; object-fit: contain; background: var(--ko-surface-1); }
+  .today-events-poster-caption { display: grid; gap: var(--ko-space-2); min-width: 0; }
+  .today-events-poster strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.25rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .today-events-poster-caption > span { font-size: .875rem; color: var(--ko-text-secondary); overflow-wrap: anywhere; }
+  .today-events-poster small { font-size: .875rem; color: var(--ko-text-secondary); }
+  .today-events-poster a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+  .today-events-date { gap: var(--ko-space-3); }
   .today-events-controls { grid-template-columns: minmax(16rem, 1fr) 2fr; gap: var(--ko-space-4); align-items: center; padding: var(--ko-space-4); background: var(--ko-surface-1); border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius); }
   .today-events-controls > [role='alert'] { grid-column: 1 / -1; }
   .today-events-results--popular { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--ko-space-8); }
-  .today-events-results:not(.today-events-results--popular) { max-width: 60rem; width: 100%; }
+  .today-events-results:not(.today-events-results--popular) { width: 100%; }
+  .today-events-results:not(.today-events-results--popular) .today-events-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ko-space-8); }
+  .today-events-results:not(.today-events-results--popular) .today-events-list > li { min-width: 0; }
+  .today-events-results:not(.today-events-results--popular) .today-event { height: 100%; gap: var(--ko-space-4); padding-block: var(--ko-space-5); }
+  .today-events-results:not(.today-events-results--popular) .today-event-photo { flex-basis: 7rem; width: 7rem; height: 7rem; }
+  .today-events-results:not(.today-events-results--popular) .today-event h3 { font-size: 1.25rem; line-height: 1.4; }
+  .today-event-body { align-content: start; gap: var(--ko-space-2); }
+  .today-event h3 { overflow-wrap: anywhere; }
+  .today-event-place { color: var(--ko-text-secondary); }
+  .today-event-dates { font-weight: 600; }
+  .today-event:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
   .today-event-photo { flex-basis: 6rem; width: 6rem; }
   .today-events-section-head h2 { font-size: 1.25rem; }
 }

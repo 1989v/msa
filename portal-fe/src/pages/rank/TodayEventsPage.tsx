@@ -5,10 +5,9 @@ import { fetchAdministrativeRegions, searchAttractions, type Attraction } from '
 import Footer from '../../components/Footer';
 import ThemeToggle from '../../components/ThemeToggle';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
-import { placeUrl, rankUrl, TODAY_EVENTS_META } from '../../seo/copy.mjs';
-import { todayKst } from '../../seo/eventSchedule';
+import { attractionSourceName, placeIntroText, placeUrl, rankUrl, TODAY_EVENTS_META } from '../../seo/copy.mjs';
+import { effectivePeriod, todayKst } from '../../seo/eventSchedule';
 import { useSeo } from '../../seo/useSeo';
-import EventLine from '../place/EventLine';
 import RankWebNav from './RankWebNav';
 import { useCafeDesktop } from './useCafeDesktop';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
@@ -17,6 +16,44 @@ import { secureImageUrl } from '../place/placeView';
 import { EVENT_KINDS, fetchEventHighlights, todayEventsQuery, type EventKind } from './todayEvents';
 import './RankPage.css';
 import './TodayEventsPage.css';
+
+function eventVenue(event: Attraction) {
+  return placeIntroText(event.introRaw, 'eventplace') || [event.sidoName, event.sigunguName].filter(Boolean).join(' ') || event.address;
+}
+
+// Date-only values stay in the calendar, without the visitor's timezone shifting a day.
+function EventDates({ event }: { event: Attraction }) {
+  const period = effectivePeriod(event.eventStart, event.eventEnd);
+  const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+    && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+  if (!period || !validDate(period.start) || !validDate(period.end)) return null;
+  const label = (value: string, year: boolean) => `${year ? `${Number(value.slice(0, 4))}년 ` : ''}${Number(value.slice(5, 7))}월 ${Number(value.slice(8))}일`;
+  const startYear = period.start.slice(0, 4);
+  return <p className="today-event-dates"><time dateTime={period.start}>{label(period.start, startYear !== todayKst().slice(0, 4))}</time>
+    {period.end !== period.start && <> ~ <time dateTime={period.end}>{label(period.end, startYear !== period.end.slice(0, 4))}</time></>}
+  </p>;
+}
+
+function EventPoster({ events }: { events: Attraction[] }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState('');
+  const candidates = events.flatMap(event => {
+    const source = attractionSourceName(event.source, 'ko');
+    if (!source) return [];
+    return [...new Set([event.imageUrl, event.thumbnailUrl].filter((url): url is string => !!url))]
+      .map(url => ({ event, url: secureImageUrl(url), source }));
+  });
+  const candidate = candidates.find(photo => !failed.includes(photo.url));
+  if (!candidate) return null;
+  const { event, url, source } = candidate;
+  return <div className="today-events-poster" hidden={loaded !== url}>
+    <a href={placeUrl('ko', `/attractions/${encodeURIComponent(event.id)}`)}>
+      <img src={url} alt="" width={144} height={176} onLoad={() => setLoaded(url)} onError={() => setFailed(previous => [...previous, url])} />
+      <div className="today-events-poster-caption"><strong>{event.title}</strong>{eventVenue(event) && <span>{eventVenue(event)}</span>}<EventDates event={event} /><small>사진 출처: {source}</small></div>
+    </a>
+  </div>;
+}
 
 function EventPhoto({ event }: { event: Attraction }) {
   const photos = [...new Set([event.thumbnailUrl, event.imageUrl].filter((url): url is string => !!url))];
@@ -33,9 +70,8 @@ function EventList({ events }: { events: Attraction[] }) {
     <a className="today-event" href={placeUrl('ko', `/attractions/${encodeURIComponent(event.id)}`)}>
       <EventPhoto event={event} />
       <div className="today-event-body"><h3>{event.title}</h3>
-        <p className="today-event-place">{[event.sidoName, event.sigunguName].filter(Boolean).join(' ') || event.address || '장소는 행사 상세에서 확인해 주세요.'}</p>
-        <EventLine attraction={event} lang="ko" />
-        <span className="today-event-detail">행사 상세 보기</span>
+        <p className="today-event-place">{eventVenue(event) || '장소는 행사 상세에서 확인해 주세요.'}</p>
+        <EventDates event={event} />
       </div>
     </a>
   </li>)}</ul>;
@@ -104,8 +140,9 @@ export default function TodayEventsPage() {
   return <>{desktop && <RankWebNav />}<div className="rank-page today-events-page">
     <header className="today-events-header">
       <nav className="today-events-bar" aria-label="탐색 경로"><a className="today-events-brand" href={resolveExplorerHref('rank', '/rank')}><span aria-hidden="true">1989v</span> 랭킹 홈</a>{!desktop && <span className="today-events-utilities"><AppInstallMenu /><ThemeToggle /></span>}</nav>
-      <div className="today-events-hero"><div><h1>{TODAY_EVENTS_META.heading}</h1><p>오늘 진행 중인 축제와 공연을 찾아보세요.</p></div>
-        <p className="today-events-date"><time dateTime={today}>{today}</time><span>한국 시간 기준</span></p>
+      <div className="today-events-hero"><div className="today-events-intro"><h1>{TODAY_EVENTS_META.heading}</h1><p>오늘 진행 중인 축제와 공연을 찾아보세요.</p>
+        <p className="today-events-date"><time dateTime={today}>{today}</time><span>한국 시간 기준</span></p></div>
+        {desktop && !list.isError && <EventPoster events={list.data?.attractions ?? []} />}
       </div>
     </header>
     <main className="today-events-main">
@@ -125,7 +162,7 @@ export default function TodayEventsPage() {
       </div>
       <div className={`today-events-results${popular ? ' today-events-results--popular' : ''}`}>
         {popular && <section className="today-events-popular" aria-labelledby="today-highlight-title">
-          <div className="today-events-section-head"><h2 id="today-highlight-title">{basis === 'clicked' ? '관광지 목록에서 많이 누른 행사' : '회원이 많이 찜한 행사'}</h2><span>오늘 진행 중</span></div>
+          <div className="today-events-section-head"><h2 id="today-highlight-title">{basis === 'clicked' ? '관광지 목록에서 많이 누른 행사' : '회원이 많이 찜한 행사'}</h2></div>
           <EventList events={popular.result.attractions} />
         </section>}
         <section className="today-events-schedule" aria-labelledby="today-all-title" aria-busy={list.isFetching}>
