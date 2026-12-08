@@ -1,6 +1,7 @@
 package com.kgd.search.application.attraction.usecase
 
 import com.kgd.search.domain.query.model.QueryIntent
+import com.kgd.search.domain.attraction.model.EventCategory
 
 interface SearchAttractionUseCase {
     fun execute(query: Query): Result
@@ -59,6 +60,8 @@ interface SearchAttractionUseCase {
         val keepConditionWords: Boolean = false,
         /** 이 축의 해석만 버린다(해석된 칩을 끈 것). 그 어절은 검색어로 남는다. */
         val skipConditions: Set<QueryIntent.ConditionKind> = emptySet(),
+        /** Explicit TourAPI event classification. ANDed with the other filters; never a text search. */
+        val eventCategory: EventCategory? = null,
     )
 
     data class AttractionSearchResult(

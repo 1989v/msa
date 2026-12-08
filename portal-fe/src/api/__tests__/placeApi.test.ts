@@ -7,6 +7,17 @@ import { searchAttractions } from '../placeApi';
 
 const sentParams = () => new URL(String(get.mock.calls[0][0]), 'http://x').searchParams;
 
+describe('exact event categories', () => {
+  afterEach(() => get.mockReset());
+  it.each(['eventStart', 'clicked', 'saved'] as const)('serializes source category without text for %s', async sort => {
+    get.mockResolvedValue({ data: { data: { attractions: [], totalElements: 0 } } });
+    await searchAttractions({ lang: 'ko', category: 'festival', eventStatus: 'ONGOING', eventCategory: 'EV02', sort });
+    expect(sentParams().get('eventCategory')).toBe('EV02');
+    expect(sentParams().has('keyword')).toBe(false);
+    expect(sentParams().get('eventStatus')).toBe('ONGOING');
+  });
+});
+
 describe('searchAttractions — 근처 행사·이번 달 행사 조건이 그대로 실린다', () => {
   afterEach(() => get.mockReset());
 

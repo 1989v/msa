@@ -8,6 +8,7 @@ import com.kgd.search.application.attraction.usecase.AttractionShortUrlUseCase
 import com.kgd.search.application.attraction.usecase.NearbyAttractionsUseCase
 import com.kgd.search.application.attraction.usecase.SearchAttractionUseCase
 import com.kgd.search.application.attraction.usecase.SuggestAttractionUseCase
+import com.kgd.search.domain.attraction.model.EventCategory
 import com.kgd.search.presentation.search.dto.AttractionConditionParams
 import com.kgd.search.presentation.search.dto.AttractionSearchResponse
 import org.springframework.http.CacheControl
@@ -78,7 +79,13 @@ class AttractionSearchController(
         @RequestParam(defaultValue = "false") keepConditionWords: Boolean,
         // 해석된 칩을 끈 것 — 그 파라미터 이름(parking·pet …)의 해석만 버린다. 여럿 가능
         @RequestParam(required = false) skipCondition: List<String>?,
+        // Exact TourAPI source classification. Unknown codes are rejected, never interpreted as text.
+        @RequestParam(required = false) eventCategory: String? = null,
     ): ApiResponse<AttractionSearchResponse> {
+        val selectedEventCategory = eventCategory?.let { code ->
+            EventCategory.entries.find { it.code == code }
+                ?: throw BusinessException(ErrorCode.INVALID_INPUT, "Unsupported eventCategory")
+        }
         val result = searchAttractionUseCase.execute(
             SearchAttractionUseCase.Query(
                 keyword = keyword,
@@ -106,6 +113,7 @@ class AttractionSearchController(
                 exact = exact,
                 keepConditionWords = keepConditionWords,
                 skipConditions = AttractionConditionParams.kindsOf(skipCondition),
+                eventCategory = selectedEventCategory,
             )
         )
         return ApiResponse.success(AttractionSearchResponse.of(result))

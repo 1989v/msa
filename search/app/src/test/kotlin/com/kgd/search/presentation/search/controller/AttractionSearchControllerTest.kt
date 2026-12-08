@@ -4,6 +4,7 @@ import com.kgd.search.application.attraction.usecase.NearbyAttractionsUseCase
 import com.kgd.search.application.attraction.usecase.SearchAttractionUseCase
 import com.kgd.search.application.attraction.usecase.SuggestAttractionUseCase
 import com.kgd.search.domain.query.model.QueryIntent
+import com.kgd.search.domain.attraction.model.EventCategory
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.clearMocks
@@ -31,6 +32,28 @@ class AttractionSearchControllerTest : BehaviorSpec({
     )
 
     beforeTest { clearMocks(search) }
+
+    given("explicit eventCategory") {
+        EventCategory.entries.forEach { category ->
+            then("accepts ${category.code} as a typed exact source category") {
+                val query = slot<SearchAttractionUseCase.Query>()
+                every { search.execute(capture(query)) } returns result()
+                val response = mvc.perform(get("/api/search/attractions")
+                    .param("eventCategory", category.code).param("eventStatus", "ONGOING")
+                    .param("category", "festival").param("sort", "clicked")).andReturn().response
+                response.status shouldBe 200
+                query.captured.eventCategory shouldBe category
+                query.captured.keyword shouldBe null
+            }
+        }
+        listOf("EV03", "EV02,EV01", "공연", "lclsSystm2", "", "EV030500").forEach { code ->
+            then("rejects unsupported code '$code' without falling back to text or unfiltered results") {
+                val response = mvc.perform(get("/api/search/attractions").param("eventCategory", code)).andReturn().response
+                response.status shouldBe 400
+                verify(exactly = 0) { search.execute(any()) }
+            }
+        }
+    }
 
     given("상세 · 주변 탐색 (ADR-0105)") {
         val doc = SearchAttractionUseCase.AttractionSearchResult(

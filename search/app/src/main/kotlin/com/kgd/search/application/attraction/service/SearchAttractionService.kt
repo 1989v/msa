@@ -145,7 +145,9 @@ class SearchAttractionService(
             sidoCode = query.sidoCode?.takeIf { it.isNotBlank() },
             sigunguCode = query.sigunguCode?.takeIf { it.isNotBlank() },
             categories = categories,
-            facets = understood?.facets.orEmpty(),
+            facets = understood?.facets.orEmpty() + query.eventCategory?.let {
+                mapOf("lclsSystm${it.depth}" to it.code)
+            }.orEmpty(),
             commerceIntent = understood?.commerceIntent ?: false,
             geo = geo,
             embedding = embedding,

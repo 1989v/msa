@@ -71,6 +71,7 @@ import {
   placeFeed,
   placeHubMeta,
   placeHubIntro,
+  TODAY_EVENTS_META,
   placePath,
   placeUrl,
   regionDisplayName,
@@ -251,6 +252,7 @@ async function main() {
   await renderPortalPages(shell, concepts, { techDrills, techDrillPreloads });
   await renderTechGlossaries(shell, concepts);
   const hubPages = await renderPlaceHubs(shell, places, regions, { guidesListed: guidePages.index != null });
+  for (const { path, html } of rankEventPages(shell)) await emit(path, html);
   for (const { path, html } of placeMarketPages(shell)) await emit(path, html);
   const regionPages = await renderPlaceDetails(shell, places, regions, { regionTops, landingPages: landing.pages });
   const depth = placeLinkDepth([...hubPages, ...regionPages], places);
@@ -1440,10 +1442,18 @@ async function fetchSlicePages(lang, sidoCode, category, get) {
  */
 const PLACE_PHOTO_PRECONNECT = '<link rel="preconnect" href="https://tong.visitkorea.or.kr" />';
 
-/**
- * place 허브(국·영) 파일 목록 — 쓰기와 분리해 산출물을 단위 검증한다.
- * @returns {Array<{ path: string, html: string }>}
- */
+/** Stable introduction only; ongoing event results are fetched at runtime in KST. */
+export function rankEventPages(shell) {
+  return [{
+    path: `prerender/_hosts/${RANK_HOST}/events.html`,
+    html: compose(shell, {
+      lang: 'ko', ...TODAY_EVENTS_META, canonical: rankUrl('/events'), siteName: RANK_SITE_NAME,
+      body: shellBody(`<h1>${escapeHtml(TODAY_EVENTS_META.heading)}</h1><p>${escapeHtml(TODAY_EVENTS_META.description)}</p><p><a href="/">랭킹 홈</a></p>`, 'ko'),
+    }),
+  }];
+}
+
+/** place hub shells, kept separate from filesystem writes for verification. */
 export function placeHubPages(shell, places, regions, { guidesListed = false } = {}) {
   const pages = [];
   for (const lang of LANGS) {
@@ -2211,9 +2221,10 @@ export function cafeDrinkPath(drinkName) {
   return `/cafe/drink/${encodeURIComponent(drinkName)}`;
 }
 
-function rankSitemapEntries(boards, cafeDrinks = []) {
+export function rankSitemapEntries(boards, cafeDrinks = []) {
   return [
     { loc: rankUrl('/'), priority: '0.9' },
+    { loc: rankUrl('/events'), priority: '0.8' },
     { loc: rankUrl('/cafe'), priority: '0.7' },
     { loc: rankUrl('/prompts'), priority: '0.7' },
     ...cafeDrinks.map((d) => ({ loc: rankUrl(cafeDrinkPath(d.drinkName)), priority: '0.6' })),
@@ -2247,6 +2258,7 @@ async function renderRankHub(shell, boards = [], cafeDrinks = []) {
     jsonLd: [websiteJsonLd({ name: RANK_SITE_NAME, url: RANK_ORIGIN })],
     body: shellBody(
       `<h1>${escapeHtml(RANK_BRAND)}</h1><p>${escapeHtml(meta.description)}</p>` +
+        '<h2><a href="/events">오늘 뭐하지?</a></h2><p>지역별 오늘 진행 중인 축제·공연·전시와 행사 상세를 확인하세요.</p>' +
         '<h2><a href="/prompts">분야별 프롬프트 동료 리뷰</a></h2><p>분야·업무별 예시로 시작하고, 직접 쓰던 프롬프트와 동료 리뷰를 나눠요.</p>' +
         `<h2><a href="/cafe">카페 음료 성분 비교</a></h2><p>커피와 카페 음료의 카페인·당류·칼로리를 브랜드 공식 영양정보로 비교합니다.</p>` +
         cafeDrinkLinks(cafeDrinks) +
@@ -2360,6 +2372,7 @@ function rankLlmsTxt(boards = [], cafeDrinks = []) {
     '## 시작점',
     `- [허브](${RANK_ORIGIN}/)`,
     `- [카페 음료 성분 비교](${RANK_ORIGIN}/cafe)`,
+    `- [오늘 뭐하지?](${RANK_ORIGIN}/events): 오늘 진행 중인 행사`,
     `- [전체 URL 목록](${RANK_ORIGIN}/sitemap.xml)`,
     '',
     '## 데이터',

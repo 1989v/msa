@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Suspense, lazy, type ReactElement } from 'react';
 import { isApexProd, isProd1989vHost } from './shell/serviceHref';
+import { todayEventsRedirect } from './shell/todayEventsRoute';
 import { PORTAL_ORIGIN } from './seo/copy.mjs';
 import { recordPlaceEntry } from './analytics/inflow';
 import WebVitalsNavigationGuard from './analytics/WebVitalsNavigationGuard';
@@ -28,6 +29,7 @@ const DrawPage = lazy(() => import('./pages/games/DrawPage'));
 // ADR-0065 — K-관광/지리 탐색. place.<domain> 이 정규 주소 (host 인식 루트 라우팅),
 // apex/개발은 /place. 구글맵 로더 포함이라 lazy 분리.
 const PlacePage = lazy(() => import('./pages/place/PlacePage'));
+const TodayEventsPage = lazy(() => import('./pages/rank/TodayEventsPage'));
 // ADR-0069 — 혜택 링크 허브 (deal.<domain>). place/game 과 같은 host 인식 루트 라우팅.
 const DealPage = lazy(() => import('./pages/deal/DealPage'));
 // 판매자 화면은 판매자만 연다 — 스토어 번들에 싣지 않는다
@@ -160,6 +162,16 @@ function BlogHostRedirect() {
 /** 블로그 라우트 — apex 프로덕션에서는 blog 호스트로 보내고, 그 외(로컬/개발)에는 그대로 렌더 */
 function blogRoute(element: ReactElement) {
   return isApexProd ? <BlogHostRedirect /> : element;
+}
+
+function TodayEventsRoute() {
+  const { hostname, search, hash } = window.location;
+  const target = todayEventsRedirect(hostname, search, hash);
+  if (target) {
+    window.location.replace(target);
+    return null;
+  }
+  return <TodayEventsPage />;
 }
 
 function RankHostRedirect() {
@@ -300,6 +312,7 @@ function App() {
           <Route path="/oauth/callback" element={<ShopOAuthCallbackPage />} />
           {/* 게임 — 언어(/en)와 장르는 URL 로 승격해 검색엔진이 개별 색인할 수 있게 한다 */}
           <Route path="/place" element={placeRoute(<PlacePage />)} />
+          <Route path="/events" element={<TodayEventsRoute />} />
           <Route path="/en/place" element={placeRoute(<PlacePage />)} />
           {/* 혜택 링크 허브 — 한국어만 (P1). apex 는 서브도메인으로 넘긴다 */}
           <Route path="/deal" element={dealRoute(<DealPage />)} />

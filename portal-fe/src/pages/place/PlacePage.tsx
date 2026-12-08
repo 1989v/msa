@@ -1559,6 +1559,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         )}
       </header>
 
+
       <div className="place-toolbar" ref={toolbarRef}>
         <form
           className="place-search"

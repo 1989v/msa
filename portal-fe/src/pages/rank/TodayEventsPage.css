@@ -1,0 +1,15 @@
+.today-events-main { width: 100%; max-width: 64rem; display: grid; gap: 1.5rem; }
+.today-events-main h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.today-events-filters, .today-events-pagination { display: flex; flex-wrap: wrap; gap: 1rem; }
+.today-events-filters label { display: grid; gap: 0.5rem; flex: 1 1 12rem; }
+.today-events-filters select { min-height: 44px; padding: 0.5rem; border: 1px solid var(--ko-border-default); border-radius: 0; background: var(--ko-surface-1); color: var(--ko-text-primary); }
+.today-events-note { color: var(--ko-text-secondary); font-size: 0.875rem; line-height: 1.7; }
+.today-events-list { list-style: none; padding: 0; margin: 1rem 0; }
+.today-event { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--ko-border-subtle); color: var(--ko-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.today-event img { width: 112px; height: 84px; object-fit: cover; border-radius: 0; flex-shrink: 0; }
+.today-event h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+.today-event-detail { display: inline-block; margin-top: 0.5rem; color: var(--ko-accent-primary); text-decoration: underline; }
+.today-event:focus-visible, .today-events-filters select:focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 3px; }
+@media (max-width: 480px) { .today-event { gap: 0.75rem; } .today-event img { width: 80px; height: 80px; } }
+
+.today-events-page .place-event-line { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); color: var(--ko-text-secondary); font-size: 0.875rem; }

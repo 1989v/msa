@@ -1,0 +1,134 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { Attraction, AttractionSearchResult } from '../../../api/placeApi';
+
+vi.mock('../../../api/placeApi', async original => ({
+  ...await original<typeof import('../../../api/placeApi')>(),
+  fetchAdministrativeRegions: vi.fn(async () => [{ code: '11', name: '서울특별시' }]),
+  searchAttractions: vi.fn(),
+}));
+vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface() {} }));
+vi.mock('../../../components/Footer', () => ({ default: () => null }));
+vi.mock('../../../components/shell/AppInstallMenu', () => ({ default: () => null }));
+vi.mock('../../../components/ThemeToggle', () => ({ default: () => null }));
+
+import { searchAttractions } from '../../../api/placeApi';
+import { todayKst } from '../../../seo/eventSchedule';
+import TodayEventsPage from '../TodayEventsPage';
+import { fetchEventHighlights, todayEventsQuery } from '../todayEvents';
+import { rankEventPages, placeHubPages } from '../../../../scripts/prerender-seo.mjs';
+import { TODAY_EVENTS_META } from '../../../seo/copy.mjs';
+
+const event = { id: '42', title: '겨울 축제', contentTypeId: '15', eventStart: '2026-01-01', eventEnd: '2099-12-31', sidoName: '서울', sigunguName: '종로구', signalsAsOf: '2026-12-08' } as Attraction;
+function result(events: Attraction[] = [], total = events.length, currentPage = 0): AttractionSearchResult {
+  return { searchId: 'test', attractions: events, totalElements: total, totalPages: Math.ceil(total / 20), currentPage };
+}
+function mount(path = '/events') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><TodayEventsPage /></MemoryRouter></QueryClientProvider>);
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([event], 21, query.page) : result());
+});
+afterEach(cleanup);
+
+it('keeps today inclusive and event-only, using legal region codes and exact source categories', () => {
+  expect(todayEventsQuery('11', '공연')).toEqual({ lang: 'ko', category: 'festival', eventStatus: 'ONGOING', sidoCode: '11', eventCategory: 'EV02' });
+  expect(todayEventsQuery('', '전체').keyword).toBeUndefined();
+});
+
+it.each([
+  ['축제', 'EV01'], ['공연', 'EV02'], ['전시회', 'EV030100'], ['박람회', 'EV030200'], ['스포츠경기', 'EV030300'], ['기타행사', 'EV030400'],
+] as const)('sends the exact %s category on every list and highlight request', async (kind, code) => {
+  mount(`/events?kind=${kind}`);
+  await screen.findByText('클릭·찜 자료가 부족해 전체 일정을 보여 줍니다.');
+  expect(searchAttractions).toHaveBeenCalledTimes(3);
+  for (const [query] of vi.mocked(searchAttractions).mock.calls) {
+    expect(query.eventCategory).toBe(code);
+    expect(query.keyword).toBeUndefined();
+  }
+});
+
+it('uses real click-ranked results before saves and does not invent a count', async () => {
+  vi.mocked(searchAttractions).mockResolvedValue(result([event]));
+  const selected = await fetchEventHighlights(todayEventsQuery('', '전체'));
+  expect(selected.basis).toBe('clicked');
+  expect(searchAttractions).toHaveBeenCalledTimes(1);
+  expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sort: 'clicked', size: 6 }));
+});
+
+it('falls back from missing clicks to real saves', async () => {
+  vi.mocked(searchAttractions).mockResolvedValueOnce(result()).mockResolvedValueOnce(result([event]));
+  expect((await fetchEventHighlights(todayEventsQuery('', '전체'))).basis).toBe('saved');
+  expect(searchAttractions).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'saved' }));
+});
+
+it('discloses unavailable signals and preserves deterministic start-date fallback', async () => {
+  vi.mocked(searchAttractions).mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce(result());
+  expect(await fetchEventHighlights(todayEventsQuery('', '전체'))).toMatchObject({ basis: 'schedule', unavailable: true });
+  expect(searchAttractions).toHaveBeenCalledTimes(2);
+});
+
+it('renders KST today, schedule disclosure and existing detail links without signal counts', async () => {
+  mount();
+  await screen.findByText('클릭·찜 자료가 부족해 전체 일정을 보여 줍니다.');
+  expect(screen.getByText(todayKst())).toHaveAttribute('datetime', todayKst());
+  expect(screen.getAllByRole('link', { name: /겨울 축제/ })[0]).toHaveAttribute('href', 'https://place.1989v.com/attractions/42');
+  expect(screen.getByText(/한국관광공사에 등록된 행사 종류/)).toBeInTheDocument();
+  expect(screen.getAllByRole('link', { name: /겨울 축제/ })).toHaveLength(1);
+  expect(searchAttractions).toHaveBeenCalledTimes(3);
+  expect(screen.queryByRole('heading', { name: '오늘의 행사 둘러보기' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '오늘 진행 중인 행사 (21)' })).toBeInTheDocument();
+});
+
+it('retains filters on pagination and resets page when changing kind or region', async () => {
+  mount('/events?region=11&kind=축제&page=1');
+  await screen.findByRole('button', { name: '이전' });
+  fireEvent.change(screen.getByLabelText('행사 종류'), { target: { value: '전시회' } });
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: '11', eventCategory: 'EV030100', page: 0, size: 20 })));
+  fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: '11', eventCategory: 'EV030100', page: 1, size: 20 })));
+  fireEvent.change(screen.getByLabelText('지역'), { target: { value: '' } });
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: undefined, eventCategory: 'EV030100', page: 0, size: 20 })));
+});
+
+it('distinguishes an empty result from a failed request and allows retry', async () => {
+  vi.mocked(searchAttractions).mockRejectedValue(new Error('offline'));
+  mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('행사를 불러오지 못했습니다.');
+  vi.mocked(searchAttractions).mockResolvedValue(result());
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+  await screen.findByText('이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.');
+});
+
+it('publishes discoverable static navigation and accurate route metadata without frozen daily results', () => {
+  const shell = '<html><head><!--seo:start--><!--seo:end--></head><body><div id="root"></div></body></html>';
+  expect(placeHubPages(shell, { ko: [], en: [] }, { ko: [], en: [] })[0].html).not.toContain('href="/events"');
+  const page = rankEventPages(shell)[0];
+  expect(page.path).toBe('prerender/_hosts/rank.1989v.com/events.html');
+  const doc = new DOMParser().parseFromString(page.html, 'text/html');
+  expect(doc.title).toBe(TODAY_EVENTS_META.title);
+  expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://rank.1989v.com/events');
+  expect(doc.querySelector('h1')?.textContent).toBe('오늘 뭐하지?');
+});
+
+
+it.each(['clicked', 'saved'] as const)('labels %s highlights with their actual place-service source', async sort => {
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === sort || query.sort === 'eventStart' ? result([event]) : result());
+  mount();
+  await screen.findByRole('heading', { name: sort === 'clicked' ? '관광지 목록에서 많이 누른 행사' : '회원이 많이 찜한 행사' });
+  expect(screen.getByText(/클릭 출처: 관광지 탐색·통합 검색/)).toHaveTextContent('이 랭킹 화면의 클릭·찜 통계는 수집하지 않습니다.');
+  expect(screen.queryByText(/이 사이트에서 많이/)).not.toBeInTheDocument();
+  for (const link of screen.getAllByRole('link', { name: /겨울 축제/ })) expect(link).toHaveAttribute('href', 'https://place.1989v.com/attractions/42');
+});
+
+it('keeps filtered variants noindex with the rank canonical and a rank home link', async () => {
+  mount('/events?region=11&kind=공연');
+  await screen.findByText('클릭·찜 자료가 부족해 전체 일정을 보여 줍니다.');
+  expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://rank.1989v.com/events');
+  expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', expect.stringContaining('noindex'));
+  expect(screen.getByRole('link', { name: '랭킹 홈' })).toHaveAttribute('href', '/rank');
+});

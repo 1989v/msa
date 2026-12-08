@@ -7,6 +7,8 @@ const api = axios.create({
 });
 
 export type PlaceLang = 'ko' | 'en';
+/** Allowlisted TourAPI classifications; matches exact source codes, never title text. */
+export type EventCategoryCode = 'EV01' | 'EV02' | 'EV030100' | 'EV030200' | 'EV030300' | 'EV030400';
 
 export interface Attraction {
   id: string;
@@ -439,6 +441,7 @@ export const STAY_CATEGORY = 'stay';
 export const AMENITY_CATEGORIES = ['shopping', 'food', 'market'] as const;
 
 export interface AttractionQuery {
+  eventCategory?: EventCategoryCode;
   keyword?: string;
   lang: PlaceLang;
   areaCode?: string;
@@ -502,6 +505,7 @@ export const searchAttractions = async (query: AttractionQuery): Promise<Attract
   if (query.sidoCode) params.set('sidoCode', query.sidoCode);
   if (query.sigunguCode) params.set('sigunguCode', query.sigunguCode);
   if (query.category) params.set('category', query.category);
+  if (query.eventCategory) params.set('eventCategory', query.eventCategory);
   if (query.lat != null && query.lng != null) {
     params.set('lat', String(query.lat));
     params.set('lng', String(query.lng));

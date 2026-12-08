@@ -125,3 +125,15 @@ it("uses five real café destinations on home and back headers on inner screens"
       ?.to,
   ).toContain("view=my");
 });
+
+
+it('discovers events on rank mobile with an active tab and rank home destination', () => {
+  for (const path of ['/', '/events', '/prompts', '/boards/gas']) {
+    const tabs = shellTabsFor('rank.1989v.com', path)!;
+    expect(tabs.map(tab => tab.key)).toEqual(['rank-home', 'events', 'services']);
+    expect(tabs.find(tab => tab.key === 'events')?.to).toBe('/events');
+    expect(tabs.find(tab => tab.key === 'events')?.isActive(path)).toBe(path === '/events');
+    expect(tabs[0].to).toBe('/');
+  }
+  expect(shellTabsFor('localhost', '/events')?.[0].to).toBe('/rank');
+});

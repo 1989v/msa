@@ -1010,6 +1010,12 @@ export function secureImageUrl(url) {
 
 /** 원천 관광 유형 — 상세가 유형별 본문·구조화 데이터를 고르는 축. 국문·영문 코드 체계가 다르다. */
 export const PLACE_EVENT_TYPES = ['15', '85'];
+
+export const TODAY_EVENTS_META = {
+  heading: '오늘 뭐하지?',
+  title: '오늘 뭐하지? | 오늘 진행 중인 축제·공연·전시 | 1989v 랭킹',
+  description: '오늘 진행 중인 전국 행사를 지역과 종류별로 찾아보세요. 축제, 공연, 전시회, 박람회, 스포츠경기 일정과 행사 상세를 확인할 수 있습니다.',
+};
 export const PLACE_STAY_TYPES = ['32', '80'];
 export const PLACE_COURSE_TYPES = ['25'];
 
@@ -1595,9 +1601,9 @@ export function rankUrl(sub = '') {
 export function rankHubMeta() {
   return {
     // 브랜드를 앞에 둔다 — 홈 화면 앱 이름이 제목 앞 구간(「1989v 랭킹」)에서 나온다.
-    title: `${RANK_SITE_NAME} — 프롬프트 동료 리뷰 · 카페 성분 · 주유소 최저가`,
+    title: `${RANK_SITE_NAME} — 오늘의 행사 · 프롬프트 동료 리뷰 · 카페 성분 · 주유소 최저가`,
     description:
-      '분야별 업무 프롬프트와 동료의 서술형 리뷰를 찾아보고, 카페 음료 성분과 지역별 최저가 주유소를 비교하는 랭킹 모음입니다.',
+      '오늘 진행 중인 행사를 지역과 종류별로 찾고, 분야별 업무 프롬프트와 동료의 서술형 리뷰를 찾아보고, 카페 음료 성분과 지역별 최저가 주유소를 비교하는 랭킹 모음입니다.',
     canonical: rankUrl('/'),
     image: ogCardUrl(RANK_ORIGIN, 'rank'),
   };

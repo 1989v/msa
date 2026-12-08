@@ -29,3 +29,8 @@ it('shows the cafe comparison as a card with a drink image instead of an empty-s
   expect(screen.queryByLabelText(/지역/)).toBeNull();
   expect(screen.queryByText(/오피넷/)).toBeNull();
 });
+
+it('discovers today events from the rank home on mobile', async () => {
+  setup();
+  expect(await screen.findByRole('link', { name: /오늘 뭐하지/ })).toHaveAttribute('href', '/events');
+});

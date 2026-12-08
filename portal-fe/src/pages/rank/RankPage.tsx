@@ -58,7 +58,7 @@ export default function RankPage() {
           <span className="kh-display-accent">랭킹</span> 리더보드
         </h1>
         <p className="rank-header__subtitle">
-          분야별 프롬프트 동료 리뷰, 카페 성분과 지역별 주유소를 비교합니다.
+          오늘 진행 중인 행사를 찾고, 프롬프트 동료 리뷰와 카페 성분, 지역별 주유소를 비교합니다.
         </p>
       </header>
 
@@ -93,6 +93,11 @@ export default function RankPage() {
         )}
 
         <div className="rank-grid">
+          <Link className="rank-card kh-card" to="/events">
+            <span className="rank-card__scope">오늘의 행사</span>
+            <h2 className="rank-card__title">오늘 뭐하지?</h2>
+            <p className="rank-card__desc">지역별로 오늘 진행 중인 축제·공연·전시를 찾아보세요.</p>
+          </Link>
           <Link className="rank-card kh-card" to="/prompts">
             <span className="rank-card__scope">업무 도구</span>
             <h2 className="rank-card__title">분야별 프롬프트 동료 리뷰</h2>

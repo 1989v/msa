@@ -189,5 +189,10 @@ export function shellTabsFor(hostname: string, pathname: string, search = ''): S
     {key:'cafe-my',label:'마이',icon:User,to:cafeDestination('my'),isActive:()=>new URLSearchParams(search).get('view')==='my'},
   ];
   }
+  if (sub === 'rank' || pathname === '/rank' || pathname === '/events') return [
+    { key: 'rank-home', label: '랭킹 홈', icon: Home, to: sub === 'rank' ? '/' : '/rank', isActive: p => p === '/' || p === '/rank' },
+    { key: 'events', label: '오늘 뭐하지?', icon: MapPin, to: '/events', isActive: p => p === '/events' },
+    EXPLORER_TAB,
+  ];
   return APEX_TABS;
 }
