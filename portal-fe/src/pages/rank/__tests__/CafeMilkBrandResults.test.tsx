@@ -59,6 +59,8 @@ it('unifies recipe, current named card and historical/store guidance without inv
   expect(within(starbucks).getAllByRole('heading', { name: '스타벅스' })).toHaveLength(1);
   const rail = within(starbucks).getByRole('group', { name: '스타벅스 음료' });
   expect(within(rail).getByText('제주 말차 라떼')).toBeVisible();
+  expect(within(rail).getByText(/두유 · 오트/)).not.toBeVisible();
+  fireEvent.click(within(within(rail).getByText('제주 말차 라떼').closest('article')!).getByText(/^출처 ·/, { selector: 'summary' }));
   expect(within(rail).getByText(/두유 · 오트/)).toBeVisible();
   expect(within(rail).getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', named.sourceUrl);
   expect(within(starbucks).getByText(/2021-09-23 당시 공식 안내 · 현재 제공 여부 미확인/)).toBeVisible();
@@ -71,6 +73,8 @@ it.each(['녹차', '말차라떼', '그린티라떼'])('shows a named-only card 
   expect(within(region).getByRole('group', { name: '스타벅스 음료' }).children).toHaveLength(1);
   expect(within(region).queryByRole('table')).toBeNull();
   expect(within(region).queryByRole('button', { name: /음료/ })).toBeNull();
+  expect(within(region).getByText(/온도·크기별 변경 여부 미확인/)).not.toBeVisible();
+  fireEvent.click(within(region).getByText(/^출처 ·/, { selector: 'summary' }));
   expect(within(region).getByText(/온도·크기별 변경 여부 미확인/)).toBeVisible();
   expect(screen.queryByText('현재 조건의 메뉴 0개')).toBeNull();
   expect(screen.queryByText('세 영양소 함께 비교')).toBeNull();
@@ -203,7 +207,15 @@ it('joins only the same named catalogue menu, shows selected base nutrition and 
   expect(within(card).getByLabelText(/^당류 5g/)).toBeVisible();
   expect(within(card).getByLabelText(/^카페인 25mg/)).toBeVisible();
   expect(within(card).getByLabelText(/^칼로리 50kcal/)).toBeVisible();
-  expect(within(card).getByText('100ml당 기준 · 기본 레시피 영양정보')).toBeVisible();
+  expect(within(card).getByText('기본 레시피 수치 · 100ml당')).toBeVisible();
+  expect(card.querySelector('.cafe-compact-name')).not.toHaveTextContent('Tall · 360ml');
+  expect(card.querySelector('.cafe-card-footer')!.children).toHaveLength(2);
+  expect(within(card).getAllByRole('link').filter(link => link.getAttribute('href')?.startsWith('/cafe/drinks/'))).toHaveLength(1);
+  expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).not.toBeVisible();
+  fireEvent.click(within(card).getByText(/^출처 ·/, { selector: 'summary' }));
+  expect(within(card).getByRole('link', { name: '공식 영양정보 원문 ↗' })).toBeVisible();
+  expect(within(card).getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', named.sourceUrl);
+  expect(within(card).getByRole('link', { name: '제주 말차 라떼 기본 영양정보 비교 ›' })).toBeVisible();
   expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).toBeVisible();
   expect(within(card).queryByRole('img', { name: /최저/ })).toBeNull();
   expect(screen.getByText('온도·크기별 우유 변경 확인 레시피 1개 · 공식 메뉴 안내 1개')).toBeVisible();

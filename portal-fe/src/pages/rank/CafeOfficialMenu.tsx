@@ -28,23 +28,21 @@ export default function CafeOfficialMenu({ brandSlug, brandName, option, recipes
       {recipes.map(recipe => <option key={recipe.drinkKey} value={recipe.drinkKey}>{recipe.temperature ?? '온도 미표시'} · {volumeLabel(recipe)}</option>)}
     </select>
   </label> : null;
+  const title = <span><strong>{brandName}</strong><span>{option.menuName}</span>{row && !controls && <small>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</small>}<small>메뉴 이름으로 확인된 우유 변경</small><small>{row ? `기본 레시피 수치 · ${basis === '100ml' ? '100ml당' : '1회 제공량'}` : '기본 영양정보 미확인'}</small>{row?.allergens && <small>알레르기: {row.allergens}</small>}</span>;
   return <CafeCompactCard article drink={row} menuName={option.menuName ?? undefined}
     before={row && <button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(row.drinkKey)} aria-label={`${brandName} ${option.menuName} 찜${favorites.saved.includes(row.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(row.drinkKey)}><Heart size={23} fill={favorites.saved.includes(row.drinkKey) ? 'currentColor' : 'none'} /></button>}
-    identity={<span role="rowheader" className="cafe-compact-identity"><span className="cafe-compact-name"><span><strong>{brandName}</strong><span>{option.menuName}</span>{row && <small>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</small>}<small>메뉴 이름으로 확인된 우유 변경</small></span></span></span>}
+    identity={<span role="rowheader" className="cafe-compact-identity">{row ? <Link className="cafe-compact-name" id={`official-${row.drinkKey}`} aria-label={`${row.menuName} ${row.temperature ?? ''} 기본 레시피 상세 ›`} to={`/cafe/drinks/${row.drinkKey}?basis=${basis}`} state={{ returnTo }} onClick={() => {
+      cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `official-${row.drinkKey}` }); onOpen?.();
+    }}>{title}</Link> : <span className="cafe-compact-name">{title}</span>}</span>}
     controls={controls} metrics={<CafeCompactMenuMetrics drink={row} basis={basis} />}>
     <div className="cafe-card-footer">
-      {row && <>
-        <p className="cafe-card-scope">{basis === '100ml' ? '100ml당' : '1회 제공량'} 기준 · 기본 레시피 영양정보</p>
-        <CafeCompareToggle drink={row} basis={basis} />
-        <div className="cafe-compact-actions"><details><summary>출처 · {row.checkedAt}</summary><CafeSources drink={row} /></details></div>
-        <p className="cafe-card-scope">{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>
-        <Link id={`official-${row.drinkKey}`} to={`/cafe/drinks/${row.drinkKey}?basis=${basis}`} state={{ returnTo }} onClick={() => {
-          cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `official-${row.drinkKey}` }); onOpen?.();
-        }}>{row.menuName} {row.temperature} 기본 레시피 상세 ›</Link>
-      </>}
-      {!row && <p className="cafe-card-scope">{status === 'pending' ? '기본 레시피 영양정보를 불러오는 중입니다.' : status === 'error' ? '기본 레시피 영양정보를 불러오지 못했습니다.' : '정확히 일치하는 기본 레시피 자료가 없습니다.'}</p>}
-      <div className="cafe-card-scope"><CafeCollectionEvidence brandSlug={brandSlug} option={option} namedResult hideMenuName /></div>
-      <p className="cafe-card-scope">우유 변경 후 영양정보와 온도·크기별 변경 가능 여부는 확인되지 않았습니다. 비교 순위와 최저값 집계에서 제외합니다.</p>
+      {row && <CafeCompareToggle drink={row} basis={basis} />}
+      <div className="cafe-compact-actions"><details><summary>출처 · {option.checkedAt}</summary>
+        {row && <><CafeSources drink={row} /><p>{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p></>}
+        {!row && <p>{status === 'pending' ? '기본 레시피 영양정보를 불러오는 중입니다.' : status === 'error' ? '기본 레시피 영양정보를 불러오지 못했습니다.' : '정확히 일치하는 기본 레시피 자료가 없습니다.'}</p>}
+        <CafeCollectionEvidence brandSlug={brandSlug} option={option} namedResult hideMenuName />
+        <p>우유 변경 후 영양정보와 온도·크기별 변경 가능 여부는 확인되지 않았습니다. 비교 순위와 최저값 집계에서 제외합니다.</p>
+      </details></div>
     </div>
   </CafeCompactCard>;
 }

@@ -85,6 +85,8 @@ it('shows named soy/oat evidence before an empty exact-serving comparison', asyn
   setup('/cafe?q=제주말차&verifiedAlternativeMilk=true');
   const named = await screen.findByRole('group', { name: /(?:starbucks|스타벅스) 음료/ });
   expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
+  expect(within(named).getByText('두유 · 오트')).not.toBeVisible();
+  fireEvent.click(within(named).getByText(/^출처 ·/, { selector: 'summary' }));
   expect(within(named).getByText('두유 · 오트')).toBeVisible();
   expect(within(named).getAllByRole('link', { name: '공식 안내 ↗' })).toHaveLength(1);
   const counts = screen.getByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 1개');

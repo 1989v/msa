@@ -45,17 +45,16 @@ function NativeMenu({ recipes, basis, onOpen }: { recipes: CafeDrink[]; basis: '
   </select></label> : null;
   return <CafeCompactCard article className="cafe-native-menu" drink={row}
     before={<button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(row.drinkKey)} aria-label={`${row.brandName} ${row.menuName} 찜${favorites.saved.includes(row.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(row.drinkKey)}><Heart size={23} fill={favorites.saved.includes(row.drinkKey) ? 'currentColor' : 'none'} /></button>}
-    identity={<span role="rowheader" className="cafe-compact-identity"><span className="cafe-compact-name"><span><strong>{row.brandName}</strong><span>{row.menuName}</span><small>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</small><small>{cafeMilkLabels[milk.nativeMilk as keyof typeof cafeMilkLabels]} 기본 레시피</small></span></span></span>}
+    identity={<span role="rowheader" className="cafe-compact-identity"><Link className="cafe-compact-name" id={`native-${row.drinkKey}`} aria-label={`${row.menuName} 레시피 상세 ›`} to={`/cafe/drinks/${encodeURIComponent(row.drinkKey)}?basis=${basis}`} state={{ returnTo }} onClick={() => { cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `native-${row.drinkKey}` }); onOpen?.(); }}><span><strong>{row.brandName}</strong><span>{row.menuName}</span>{!controls && <small>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</small>}<small>{cafeMilkLabels[milk.nativeMilk as keyof typeof cafeMilkLabels]} 기본 레시피 · {basis === '100ml' ? '100ml당' : '1회 제공량'}</small>{row.allergens && <small className="cafe-native-allergens">알레르기: {row.allergens}</small>}</span></Link></span>}
     controls={controls} metrics={<CafeCompactMenuMetrics drink={row} basis={basis} />}>
     <div className="cafe-card-footer">
-      <p className="cafe-card-scope">{basis === '100ml' ? '100ml당' : '1회 제공량'} 기준 · 기본 레시피 영양정보</p>
       <CafeCompareToggle drink={row} basis={basis} />
       <div className="cafe-compact-actions"><details><summary>출처 · {milk.checkedAt.slice(0, 10)}</summary>
         {(row.officialSourceUrl ?? row.sourceUrl) !== milk.sourceUrl && <p><a href={row.officialSourceUrl ?? row.sourceUrl} target="_blank" rel="noreferrer">영양·알레르기 출처</a></p>}
-        <p><a href={milk.sourceUrl} target="_blank" rel="noreferrer">{(row.officialSourceUrl ?? row.sourceUrl) === milk.sourceUrl ? '공식 출처' : '기본 우유 공식 출처'}</a> · 확인 {milk.checkedAt.slice(0, 10)}</p>
+        <p><a href={milk.sourceUrl} target="_blank" rel="noreferrer">{(row.officialSourceUrl ?? row.sourceUrl) === milk.sourceUrl ? '공식 출처' : '기본 우유 공식 출처'}</a></p>
+        <p>기본 우유 확인일 {milk.checkedAt.slice(0, 10)} · 영양정보 확인일 {row.officialCheckedAt ?? row.checkedAt}</p>
+        <p>{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>
       </details></div>
-      <p className="cafe-card-scope cafe-native-allergens">{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>
-      <Link id={`native-${row.drinkKey}`} to={`/cafe/drinks/${encodeURIComponent(row.drinkKey)}?basis=${basis}`} state={{ returnTo }} onClick={() => { cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `native-${row.drinkKey}` }); onOpen?.(); }}>{row.menuName} 레시피 상세 ›</Link>
     </div>
   </CafeCompactCard>;
 }

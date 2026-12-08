@@ -7,6 +7,8 @@ import type { CafeDrink, CafeDrinkPage, CafeNearbyResult } from '../../../api/ra
 import CafeNativeMilkResults, { CafeNearbyNativeMilkResults } from '../CafeNativeMilkResults';
 import CafeMilkBrandResults from '../CafeMilkBrandResults';
 import { cafeResultPositions } from '../cafeComparison';
+import pageCss from '../CafePage.css?raw';
+import desktopCss from '../CafeDesktop.css?raw';
 
 vi.mock('../../../api/rankingApi', () => ({ fetchCafeDrinks: vi.fn(), searchCafeNearby: vi.fn(), fetchCafeCollection: vi.fn(), fetchCafeBrands: vi.fn() }));
 const row = (key: string, patch: Partial<CafeDrink> = {}): CafeDrink => ({ drinkKey: key, brandSlug: 'ediya', brandName: '이디야', menuName: '오트 라떼', temperature: 'ICE', sizeLabel: 'R', volumeMl: 300, cupVolumeMl: 300, volumeSource: 'ROW', kcal: 120, sugarG: 0, caffeineMg: 60, caffeineStatus: 'DISCLOSED', sourceUrl: 'https://example.com/menu', checkedAt: '2026-12-09', milkOptions: { status: 'native', nativeMilk: 'oat', options: [], sourceUrl: 'https://example.com/oat', checkedAt: '2026-12-09' }, allergens: '우유, 대두', ...patch } as CafeDrink);
@@ -26,9 +28,12 @@ it('keeps native menus separate from verified and named guidance with allergens,
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-09', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: [{ scope: 'product', menuName: '제주 말차 라떼', availability: 'named-product-statement', options: ['oat'], sourceUrl: 'https://example.com/named', checkedAt: '2026-12-09' }] }]);
   setup({ filters: { milkOption: 'oat', verifiedAlternativeMilk: true, basis: '100ml' } }, true);
   const native = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
+  expect(within(native).getByText('알레르기: 우유, 대두')).toBeVisible();
+  expect(within(native).getByText('공식 알레르기 표시: 우유, 대두')).not.toBeVisible();
+  fireEvent.click(within(native).getByText(/^출처 ·/));
   expect(within(native).getByText('공식 알레르기 표시: 우유, 대두')).toBeVisible();
   expect(within(native).getByRole('link', { name: '기본 우유 공식 출처' })).toHaveAttribute('href', 'https://example.com/oat');
-  expect(within(native).getByText('100ml당 기준 · 기본 레시피 영양정보')).toBeVisible();
+  expect(within(native).getByText('오트 기본 레시피 · 100ml당')).toBeVisible();
   expect(within(native).getByLabelText(/^당류 0g/)).toBeVisible();
   fireEvent.change(within(native).getByRole('combobox'), { target: { value: 'hot' } });
   expect(within(native).getByLabelText(/^당류 2g/)).toBeVisible();
@@ -110,6 +115,7 @@ it('merges ingredient and nutrition source links when the official URL is the sa
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue(response([row('same-source', { officialSourceUrl: 'https://example.com/oat' })]));
   setup();
   const brand = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
+  fireEvent.click(within(brand).getByText(/^출처 ·/));
   expect(within(brand).getByRole('link', { name: '공식 출처' })).toHaveAttribute('href', 'https://example.com/oat');
   expect(within(brand).queryByRole('link', { name: '영양·알레르기 출처' })).toBeNull();
   expect(within(brand).getAllByRole('link')).toHaveLength(2);
@@ -145,6 +151,9 @@ it.each([false, true])('shares compact card geometry and complete rails across v
   const unknown = within(named).getByText('공식 오트 메뉴').closest('article')!;
   expect(within(unknown).getAllByText('미확인')).toHaveLength(3);
   expect(within(unknown).queryByRole('button', { name: /비교/ })).toBeNull();
+  expect(unknown.querySelector('.cafe-compact-name')!.tagName).toBe('SPAN');
+  expect(within(unknown).queryByRole('link', { name: /레시피 상세/ })).toBeNull();
+  fireEvent.click(within(unknown).getByText(/^출처 ·/));
   expect(within(unknown).getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', `https://example.com/${encodeURIComponent('공식 오트 메뉴')}`);
 });
 
@@ -159,4 +168,37 @@ it('returns to the selected native recipe anchor after opening detail', async ()
   fireEvent.click(detail);
   expect(onOpen).toHaveBeenCalledTimes(1);
   expect(cafeResultPositions.get('/cafe?milkOption=oat')).toEqual({ scroll: window.scrollY, focus: 'native-anchor-large' });
+});
+
+it.each([390, 1280])('keeps the original compact rail geometry, one detail title and variant once at width %i', async width => {
+  vi.stubGlobal('innerWidth', width);
+  const style = document.createElement('style');
+  style.textContent = pageCss + desktopCss;
+  document.head.append(style);
+  try {
+    vi.mocked(api.fetchCafeDrinks).mockResolvedValue(response([row('compact-small', { menuName: `컴팩트 ${width}`, sizeLabel: 'S' }), row('compact-large', { menuName: `컴팩트 ${width}`, sizeLabel: 'L' })]));
+    setup({}, true);
+    const native = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
+    const card = within(native).getByRole('article');
+    const title = within(card).getByRole('link', { name: /레시피 상세/ });
+    expect(title).toHaveClass('cafe-compact-name');
+    expect(within(card).getAllByRole('link').filter(link => link.getAttribute('href')?.startsWith('/cafe/drinks/'))).toEqual([title]);
+    expect(title).not.toHaveTextContent('ICE');
+    expect(title).not.toHaveTextContent('300ml');
+    expect(within(card).getByRole('combobox')).toHaveValue('compact-small');
+    const footer = card.querySelector('.cafe-card-footer')!;
+    expect(footer.children).toHaveLength(2);
+    expect(footer.children[0]).toHaveClass('cafe-compare-toggle');
+    expect(footer.children[1]).toHaveClass('cafe-compact-actions');
+    expect(card.querySelectorAll('.cafe-compact-actions details')).toHaveLength(1);
+    expect(card.querySelector('details')).not.toHaveAttribute('open');
+    expect(card.querySelectorAll('.cafe-compact-metric')).toHaveLength(3);
+    document.querySelectorAll('.cafe-brand-carousel .cafe-compact-art').forEach(art => expect(art).not.toBeVisible());
+    document.querySelectorAll('.cafe-brand-carousel .cafe-compact-identity').forEach(identity => expect(getComputedStyle(identity).minHeight).not.toBe('6rem'));
+    fireEvent.change(within(card).getByRole('combobox'), { target: { value: 'compact-large' } });
+    expect(title).toHaveAttribute('href', '/cafe/drinks/compact-large?basis=serving');
+    expect(within(card).getByRole('button', { name: /ICE L 비교 선택/ })).toBeVisible();
+    fireEvent.click(within(card).getByText(/^출처 ·/));
+    expect(within(card).getByRole('link', { name: '기본 우유 공식 출처' })).toBeVisible();
+  } finally { style.remove(); vi.unstubAllGlobals(); }
 });

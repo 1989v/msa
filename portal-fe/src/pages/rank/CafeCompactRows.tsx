@@ -65,10 +65,8 @@ export default function CafeCompactRows({ rows, basis, identity, entries, minimu
         </div><small>칼로리·당류·카페인이 같습니다.</small>
       </div></div>}
       <CardFooter grouped={!!renderCards}>
-      {renderCards && drink && <p className="cafe-card-scope">{basis === '100ml' ? '100ml당' : '1회 제공량'} 기준 · 기본 레시피 영양정보</p>}
       {drink && <CafeCompareToggle drink={drink} basis={basis} />}
-      {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <CafeSources drink={drink} />}</details></div></div>}
-      {renderCards && drink && <p className="cafe-card-scope">{drink.allergens ? `공식 알레르기 표시: ${drink.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>}
+      {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {drink.checkedAt}</summary>{sources[drink.drinkKey] && <><CafeSources drink={drink} />{renderCards && <p>{drink.allergens ? `공식 알레르기 표시: ${drink.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>}</>}</details></div></div>}
       {details && <div role="row" className={`cafe-compact-secondary ${!collapseDetails ? 'cafe-compact-secondary--expanded' : ''}`}><div role="cell" aria-colspan={4}>{collapseDetails ? <details><summary>메뉴 · 레시피 선택</summary>{details}</details> : details}</div></div>}
       </CardFooter>
     </CafeCompactCard>; return { entry, node: withControls(), withControls }; });
