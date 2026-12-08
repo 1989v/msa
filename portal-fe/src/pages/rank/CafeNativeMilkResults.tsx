@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCafeDrinks, searchCafeNearby, type CafeLocation, type CafeDrink, type CafeFilters } from '../../api/rankingApi';
-import { CafeBrandBadge } from './CafeArt';
-import { cafeMetric, cafeMetricValue, metricNames, volumeLabel } from './cafeView';
+import CafeBrandCarousel from './CafeBrandCarousel';
+import CafeCompactCard, { CafeCompactMenuMetrics } from './CafeCompactCard';
+import { CafeCompareToggle } from './CafeCompareSelection';
+import { useCafeFavorites } from './cafeFavorites';
+import { Heart } from 'lucide-react';
+import { cafeMetricValue, volumeLabel } from './cafeView';
 import { cafeMilkLabels, isCafeAlternativeMilk } from './cafeMilkOptions';
 import { cafeResultPositions, loadCafeCatalogue } from './cafeComparison';
 import './CafeNativeMilkResults.css';
@@ -35,19 +39,25 @@ function NativeMenu({ recipes, basis, onOpen }: { recipes: CafeDrink[]; basis: '
   const row = recipes.find(recipe => recipe.drinkKey === selected) ?? recipes[0];
   const milk = row.milkOptions!;
   const returnTo = location.pathname + location.search;
-  return <article className="cafe-official-drink-card cafe-native-menu">
-    <h4>{row.menuName}</h4>
-    <p>{cafeMilkLabels[milk.nativeMilk as keyof typeof cafeMilkLabels]} 기본 레시피</p>
-    {recipes.length > 1 ? <label>크기·온도<select aria-label={`${row.brandName} ${row.menuName} 기본 우유 레시피 선택`} value={row.drinkKey} onChange={event => { recipeChoices.set(choiceKey, event.target.value); select(event.target.value); }}>
-      {recipes.map(recipe => <option key={recipe.drinkKey} value={recipe.drinkKey}>{recipe.temperature ?? '온도 미표시'} · {volumeLabel(recipe)}{recipe.caffeineStatus === 'DECAF' ? ' · 디카페인' : ''}</option>)}
-    </select></label> : <p>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</p>}
-    <p>{basis === '100ml' ? '100ml당' : '1회 제공량'} 기준</p>
-    <dl>{(['sugar', 'caffeine', 'kcal'] as const).map(metric => { const value = cafeMetric(row, metric, basis); return <div key={metric}><dt>{metricNames[metric]}</dt><dd>{value.amount}{value.unit} {value.status}</dd></div>; })}</dl>
-    <p className="cafe-native-allergens">{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>
-    {(row.officialSourceUrl ?? row.sourceUrl) !== milk.sourceUrl && <p><a href={row.officialSourceUrl ?? row.sourceUrl} target="_blank" rel="noreferrer">영양·알레르기 출처</a></p>}
-    <p><a href={milk.sourceUrl} target="_blank" rel="noreferrer">{(row.officialSourceUrl ?? row.sourceUrl) === milk.sourceUrl ? '공식 출처' : '기본 우유 공식 출처'}</a> · 확인 {milk.checkedAt.slice(0, 10)}</p>
-    <Link id={`native-${row.drinkKey}`} to={`/cafe/drinks/${encodeURIComponent(row.drinkKey)}?basis=${basis}`} state={{ returnTo }} onClick={() => { cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `native-${row.drinkKey}` }); onOpen?.(); }}>{row.menuName} 레시피 상세 ›</Link>
-  </article>;
+  const favorites = useCafeFavorites();
+  const controls = recipes.length > 1 ? <label>크기·온도<select aria-label={`${row.brandName} ${row.menuName} 기본 우유 레시피 선택`} value={row.drinkKey} onChange={event => { recipeChoices.set(choiceKey, event.target.value); select(event.target.value); }}>
+    {recipes.map(recipe => <option key={recipe.drinkKey} value={recipe.drinkKey}>{recipe.temperature ?? '온도 미표시'} · {volumeLabel(recipe)}{recipe.caffeineStatus === 'DECAF' ? ' · 디카페인' : ''}</option>)}
+  </select></label> : null;
+  return <CafeCompactCard article className="cafe-native-menu" drink={row}
+    before={<button className="cafe-card-favorite" type="button" aria-pressed={favorites.saved.includes(row.drinkKey)} aria-label={`${row.brandName} ${row.menuName} 찜${favorites.saved.includes(row.drinkKey) ? ' 해제' : ''}`} onClick={() => favorites.toggle(row.drinkKey)}><Heart size={23} fill={favorites.saved.includes(row.drinkKey) ? 'currentColor' : 'none'} /></button>}
+    identity={<span role="rowheader" className="cafe-compact-identity"><span className="cafe-compact-name"><span><strong>{row.brandName}</strong><span>{row.menuName}</span><small>{row.temperature ?? '온도 미표시'} · {volumeLabel(row)}</small><small>{cafeMilkLabels[milk.nativeMilk as keyof typeof cafeMilkLabels]} 기본 레시피</small></span></span></span>}
+    controls={controls} metrics={<CafeCompactMenuMetrics drink={row} basis={basis} />}>
+    <div className="cafe-card-footer">
+      <p className="cafe-card-scope">{basis === '100ml' ? '100ml당' : '1회 제공량'} 기준 · 기본 레시피 영양정보</p>
+      <CafeCompareToggle drink={row} basis={basis} />
+      <div className="cafe-compact-actions"><details><summary>출처 · {milk.checkedAt.slice(0, 10)}</summary>
+        {(row.officialSourceUrl ?? row.sourceUrl) !== milk.sourceUrl && <p><a href={row.officialSourceUrl ?? row.sourceUrl} target="_blank" rel="noreferrer">영양·알레르기 출처</a></p>}
+        <p><a href={milk.sourceUrl} target="_blank" rel="noreferrer">{(row.officialSourceUrl ?? row.sourceUrl) === milk.sourceUrl ? '공식 출처' : '기본 우유 공식 출처'}</a> · 확인 {milk.checkedAt.slice(0, 10)}</p>
+      </details></div>
+      <p className="cafe-card-scope cafe-native-allergens">{row.allergens ? `공식 알레르기 표시: ${row.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>
+      <Link id={`native-${row.drinkKey}`} to={`/cafe/drinks/${encodeURIComponent(row.drinkKey)}?basis=${basis}`} state={{ returnTo }} onClick={() => { cafeResultPositions.set(returnTo, { scroll: window.scrollY, focus: `native-${row.drinkKey}` }); onOpen?.(); }}>{row.menuName} 레시피 상세 ›</Link>
+    </div>
+  </CafeCompactCard>;
 }
 
 /** Separate from substitution rankings. nearbyBrands is an exhaustive radius-scoped store facet, never a recipe facet. */
@@ -58,9 +68,6 @@ export default function CafeNativeMilkResults({ filters, nearby = false, nearbyB
   const request: CafeFilters = { ...filters, brand: brands, nativeMilkOnly: true, verifiedAlternativeMilk: undefined, grouped: true, page: 0, size: 200 };
   const ready = !nearby || nearbyStatus === 'success' && !!brands?.length;
   const query = useQuery({ queryKey: ['cafe', 'native-milk', request], queryFn: () => loadCafeCatalogue(request, fetchCafeDrinks), enabled: ready, staleTime: 300000, retry: false });
-  const [shown, show] = useState({ identity: '', brand: '', menus: {} as Record<string, number> });
-  const identity = JSON.stringify(request);
-  const visible = shown.identity === identity ? shown : { identity, brand: '', menus: {} as Record<string, number> };
   const rows = [...new Map((ready ? query.data?.brandGroups?.flatMap(brand => brand.menus.flatMap(menu => menu.variants)) ?? query.data?.content ?? [] : []).filter(row => nativeMilkMatches(row, request)).map(row => [row.drinkKey, row])).values()];
   const groups = new Map<string, Map<string, CafeDrink[]>>();
   rows.forEach(row => { if (!groups.has(row.brandSlug)) groups.set(row.brandSlug, new Map()); const menus = groups.get(row.brandSlug)!; const key = JSON.stringify([row.menuName, row.milkOptions?.nativeMilk]); menus.set(key, [...(menus.get(key) ?? []), row]); });
@@ -72,12 +79,14 @@ export default function CafeNativeMilkResults({ filters, nearby = false, nearbyB
     {nearby && nearbyStatus === 'no-location' ? <p role="status">지역을 선택하면 주변 브랜드의 음료를 볼 수 있습니다.</p> : nearby && nearbyStatus === 'error' ? <p role="status">주변 브랜드를 불러오지 못했습니다.</p> : nearby && nearbyStatus === 'pending' || ready && query.isPending ? <p role="status">기본 우유 음료를 불러오는 중입니다.</p> : ready && query.isError ? <p role="status">기본 우유 음료를 불러오지 못했습니다.</p> : <>
       <p className="cafe-note">전체 {groups.size}개 브랜드 · 메뉴 {count}개 · 온도·크기별 레시피 {rows.length}개</p>
       {!rows.length && <p role="status">현재 조건에 맞는 기본 우유 음료 자료가 없습니다.</p>}
-      {groups.size > 1 && <label className="cafe-native-brand-selector">브랜드<select aria-label="기본 대체유 음료 브랜드" value={groups.has(visible.brand) ? visible.brand : groups.keys().next().value ?? ''} onChange={event => show({ ...visible, brand: event.target.value })}>{[...groups].map(([slug, menus]) => <option key={slug} value={slug}>{[...menus.values()][0][0].brandName} · 메뉴 {menus.size}개</option>)}</select></label>}
-      {[...groups].filter(([slug]) => slug === (groups.has(visible.brand) ? visible.brand : groups.keys().next().value)).map(([slug, menus]) => <section key={slug} className="cafe-native-brand" aria-label={`${[...menus.values()][0][0].brandName} 기본 우유 음료`}>
-        <h3><CafeBrandBadge slug={slug} name={[...menus.values()][0][0].brandName} />{[...menus.values()][0][0].brandName}</h3>
-        <div className="cafe-native-grid">{[...menus].slice(0, visible.menus[slug] ?? 3).map(([key, recipes]) => <NativeMenu key={key} recipes={recipes} basis={filters.basis ?? 'serving'} onOpen={onOpen} />)}</div>
-        {menus.size > (visible.menus[slug] ?? 3) && <button type="button" onClick={() => show({ ...visible, menus: { ...visible.menus, [slug]: (visible.menus[slug] ?? 3) + 3 } })}>{[...menus.values()][0][0].brandName} 메뉴 더 보기</button>}
-      </section>)}
+      {[...groups].map(([slug, menus]) => {
+        const name = [...menus.values()][0][0].brandName;
+        return <section key={slug} className="cafe-native-brand cafe-milk-brand-section" aria-label={`${name} 기본 우유 음료`}>
+          <CafeBrandCarousel section="native" name={name} slug={slug} count={menus.size}>
+            {[...menus].map(([key, recipes]) => <NativeMenu key={key} recipes={recipes} basis={filters.basis ?? 'serving'} onOpen={onOpen} />)}
+          </CafeBrandCarousel>
+        </section>;
+      })}
     </>}
   </section>;
 }

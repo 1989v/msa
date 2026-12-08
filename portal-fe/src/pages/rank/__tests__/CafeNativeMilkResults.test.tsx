@@ -6,6 +6,7 @@ import * as api from '../../../api/rankingApi';
 import type { CafeDrink, CafeDrinkPage, CafeNearbyResult } from '../../../api/rankingApi';
 import CafeNativeMilkResults, { CafeNearbyNativeMilkResults } from '../CafeNativeMilkResults';
 import CafeMilkBrandResults from '../CafeMilkBrandResults';
+import { cafeResultPositions } from '../cafeComparison';
 
 vi.mock('../../../api/rankingApi', () => ({ fetchCafeDrinks: vi.fn(), searchCafeNearby: vi.fn(), fetchCafeCollection: vi.fn(), fetchCafeBrands: vi.fn() }));
 const row = (key: string, patch: Partial<CafeDrink> = {}): CafeDrink => ({ drinkKey: key, brandSlug: 'ediya', brandName: '이디야', menuName: '오트 라떼', temperature: 'ICE', sizeLabel: 'R', volumeMl: 300, cupVolumeMl: 300, volumeSource: 'ROW', kcal: 120, sugarG: 0, caffeineMg: 60, caffeineStatus: 'DISCLOSED', sourceUrl: 'https://example.com/menu', checkedAt: '2026-12-09', milkOptions: { status: 'native', nativeMilk: 'oat', options: [], sourceUrl: 'https://example.com/oat', checkedAt: '2026-12-09' }, allergens: '우유, 대두', ...patch } as CafeDrink);
@@ -27,10 +28,10 @@ it('keeps native menus separate from verified and named guidance with allergens,
   const native = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
   expect(within(native).getByText('공식 알레르기 표시: 우유, 대두')).toBeVisible();
   expect(within(native).getByRole('link', { name: '기본 우유 공식 출처' })).toHaveAttribute('href', 'https://example.com/oat');
-  expect(within(native).getByText('100ml당 기준')).toBeVisible();
-  expect(within(native).getByText('0g')).toBeVisible();
+  expect(within(native).getByText('100ml당 기준 · 기본 레시피 영양정보')).toBeVisible();
+  expect(within(native).getByLabelText(/^당류 0g/)).toBeVisible();
   fireEvent.change(within(native).getByRole('combobox'), { target: { value: 'hot' } });
-  expect(within(native).getByText('2g')).toBeVisible();
+  expect(within(native).getByLabelText(/^당류 2g/)).toBeVisible();
   expect(within(native).getByRole('link', { name: /레시피 상세/ })).toHaveAttribute('href', '/cafe/drinks/hot?basis=100ml');
   expect(screen.getByRole('region', { name: '폴 바셋 대체 우유 안내' })).toBeVisible();
   expect(await screen.findByText('제주 말차 라떼')).toBeVisible();
@@ -48,21 +49,21 @@ it('reports loading and failed requests without claiming an empty successful res
   vi.mocked(api.fetchCafeDrinks).mockRejectedValue(new Error('unavailable')); setup();
   expect(await screen.findByText('기본 우유 음료를 불러오지 못했습니다.')).toBeVisible();
 });
-it('selects one brand at a time while counting the whole grouped result with one request', async () => {
+it('shows every brand rail and every menu without a brand selector or menu truncation', async () => {
   const recipes = Array.from({ length: 8 }, (_, index) => Array.from({ length: 4 }, (_, menu) => row(`${index}-${menu}`, { brandSlug: `b${index}`, brandName: `브랜드 ${index}`, menuName: `메뉴 ${menu}`, allergens: null }))).flat();
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ ...response([]), totalElements: 8, brandGroups: Array.from({ length: 8 }, (_, index) => ({ brandSlug: `b${index}`, brandName: `브랜드 ${index}`, menus: recipes.filter(recipe => recipe.brandSlug === `b${index}`).map(recipe => ({ brandSlug: recipe.brandSlug, brandName: recipe.brandName, representative: recipe, variants: [recipe] })) })) });
   setup();
   expect(await screen.findByText('전체 8개 브랜드 · 메뉴 32개 · 온도·크기별 레시피 32개')).toBeVisible();
-  expect(screen.getAllByRole('article')).toHaveLength(3);
-  fireEvent.click(screen.getByRole('button', { name: '브랜드 0 메뉴 더 보기' }));
-  expect(screen.getAllByRole('article')).toHaveLength(4);
-  const selector = screen.getByRole('combobox', { name: '기본 대체유 음료 브랜드' });
-  expect(within(selector).getAllByRole('option')).toHaveLength(8);
-  fireEvent.change(selector, { target: { value: 'b7' } });
-  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
-  expect(screen.getByRole('region', { name: '브랜드 7 기본 우유 음료' })).toBeVisible();
-  expect(screen.queryByRole('region', { name: '브랜드 0 기본 우유 음료' })).toBeNull();
-  expect(screen.getAllByRole('article')).toHaveLength(3);
+  expect(screen.getAllByRole('article')).toHaveLength(32);
+  expect(screen.queryByRole('combobox', { name: '기본 대체유 음료 브랜드' })).toBeNull();
+  for (let index = 0; index < 8; index++) {
+    const brand = screen.getByRole('region', { name: `브랜드 ${index} 기본 우유 음료` });
+    expect(within(brand).getByRole('heading', { name: `브랜드 ${index}` })).toBeVisible();
+    const rail = within(brand).getByRole('group', { name: `브랜드 ${index} 음료` });
+    expect(rail).toHaveClass('cafe-brand-carousel');
+    expect(rail.children).toHaveLength(4);
+    expect(within(rail).getAllByRole('article')).toHaveLength(4);
+  }
   expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
 });
 it('does not fetch a national list without a nearby location or nearby brands', async () => {
@@ -112,4 +113,50 @@ it('merges ingredient and nutrition source links when the official URL is the sa
   expect(within(brand).getByRole('link', { name: '공식 출처' })).toHaveAttribute('href', 'https://example.com/oat');
   expect(within(brand).queryByRole('link', { name: '영양·알레르기 출처' })).toBeNull();
   expect(within(brand).getAllByRole('link')).toHaveLength(2);
+});
+
+it.each([false, true])('shares compact card geometry and complete rails across verified, native and named menus (nearby=%s)', async nearby => {
+  const nativeRows = [row('shared-small', { menuName: '귀리 라떼', sizeLabel: 'S' }), row('shared-large', { menuName: '귀리 라떼', sizeLabel: 'L', sugarG: null }), row('second-brand', { brandSlug: 'hollys', brandName: '할리스', menuName: '오트 커피' })];
+  const base = row('official-base', { brandSlug: 'starbucks', brandName: '스타벅스', menuName: '제주 말차 라떼', milkOptions: null, sugarG: null });
+  vi.mocked(api.fetchCafeDrinks).mockImplementation(async filters => response(filters?.nativeMilkOnly ? nativeRows : [base]));
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'starbucks', brandName: '스타벅스' }] as Awaited<ReturnType<typeof api.fetchCafeBrands>>);
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([{ brandSlug: 'starbucks', finishedAt: '2026-12-09', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0, options: ['제주 말차 라떼', '공식 오트 메뉴'].map(menuName => ({ scope: 'product', menuName, availability: 'named-product-statement', options: ['oat'], sourceUrl: `https://example.com/${encodeURIComponent(menuName)}`, checkedAt: '2026-12-09' })) }]);
+  setup(nearby ? { nearby, nearbyBrands: ['ediya', 'hollys'], nearbyStatus: 'success' } : {}, true);
+  const native = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
+  const named = await screen.findByRole('region', { name: '스타벅스 대체 우유 안내' });
+  await within(named).findByRole('link', { name: /기본 레시피 상세/ });
+  expect(screen.getAllByRole('group', { name: / 음료$/ })).toHaveLength(4);
+  expect(screen.queryByRole('combobox', { name: '기본 대체유 음료 브랜드' })).toBeNull();
+  const cards = document.querySelectorAll('.cafe-brand-carousel > .cafe-compact-brand');
+  expect(cards).toHaveLength(5);
+  cards.forEach(card => {
+    expect(card.querySelectorAll('.cafe-compact-row')).toHaveLength(1);
+    expect(card.querySelectorAll('.cafe-compact-identity')).toHaveLength(1);
+    expect(card.querySelectorAll('.cafe-compact-art')).toHaveLength(1);
+    expect(card.querySelectorAll('.cafe-compact-metric')).toHaveLength(3);
+    expect(card.querySelectorAll('.cafe-card-footer')).toHaveLength(1);
+  });
+  expect(within(native).getAllByRole('article')).toHaveLength(1);
+  fireEvent.change(within(native).getByRole('combobox'), { target: { value: 'shared-large' } });
+  expect(within(native).getByRole('link', { name: /레시피 상세/ })).toHaveAttribute('href', '/cafe/drinks/shared-large?basis=serving');
+  expect(within(native).getByRole('button', { name: /ICE L 비교 선택/ })).toBeVisible();
+  expect(within(native).queryByRole('img', { name: /최저/ })).toBeNull();
+  expect(within(named).queryByRole('img', { name: /최저/ })).toBeNull();
+  const unknown = within(named).getByText('공식 오트 메뉴').closest('article')!;
+  expect(within(unknown).getAllByText('미확인')).toHaveLength(3);
+  expect(within(unknown).queryByRole('button', { name: /비교/ })).toBeNull();
+  expect(within(unknown).getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', `https://example.com/${encodeURIComponent('공식 오트 메뉴')}`);
+});
+
+it('returns to the selected native recipe anchor after opening detail', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue(response([row('anchor-small', { sizeLabel: 'S' }), row('anchor-large', { sizeLabel: 'L' })]));
+  const onOpen = vi.fn();
+  setup({ onOpen });
+  const selector = await screen.findByRole('combobox');
+  fireEvent.change(selector, { target: { value: 'anchor-large' } });
+  const detail = screen.getByRole('link', { name: /레시피 상세/ });
+  expect(detail).toHaveAttribute('id', 'native-anchor-large');
+  fireEvent.click(detail);
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(cafeResultPositions.get('/cafe?milkOption=oat')).toEqual({ scroll: window.scrollY, focus: 'native-anchor-large' });
 });

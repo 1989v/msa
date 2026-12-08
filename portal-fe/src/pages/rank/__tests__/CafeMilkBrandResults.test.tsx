@@ -200,16 +200,16 @@ it('joins only the same named catalogue menu, shows selected base nutrition and 
   const selector = await screen.findByRole('combobox', { name: '스타벅스 제주 말차 라떼 기본 레시피 선택' });
   expect(within(selector).getAllByRole('option')).toHaveLength(2);
   const card = selector.closest('article')!;
-  expect(within(card).getByText('5g')).toBeVisible();
-  expect(within(card).getByText('25mg')).toBeVisible();
-  expect(within(card).getByText('50kcal')).toBeVisible();
+  expect(within(card).getByLabelText(/^당류 5g/)).toBeVisible();
+  expect(within(card).getByLabelText(/^카페인 25mg/)).toBeVisible();
+  expect(within(card).getByLabelText(/^칼로리 50kcal/)).toBeVisible();
   expect(within(card).getByText('100ml당 기준 · 기본 레시피 영양정보')).toBeVisible();
   expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).toBeVisible();
   expect(within(card).queryByRole('img', { name: /최저/ })).toBeNull();
   expect(screen.getByText('온도·크기별 우유 변경 확인 레시피 1개 · 공식 메뉴 안내 1개')).toBeVisible();
   expect(screen.getAllByRole('region', { name: /대체 우유 안내/ })[0]).toHaveAttribute('aria-label', '스타벅스 대체 우유 안내');
   fireEvent.change(selector, { target: { value: ice.drinkKey } });
-  expect(within(card).getByText('10g')).toBeVisible();
+  expect(within(card).getByLabelText(/^당류 10g/)).toBeVisible();
   const detail = within(card).getByRole('link', { name: /ICE 기본 레시피 상세/ });
   expect(detail).toHaveAttribute('href', '/cafe/drinks/official-ice?basis=100ml');
   fireEvent.click(detail);
@@ -241,4 +241,17 @@ it('caps lookups at eight current named menus and never fetches store or histori
   setup([]);
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(8));
   expect(vi.mocked(api.fetchCafeDrinks).mock.calls.every(([filters]) => filters.brand?.join() === 'starbucks' && filters.size === 200 && filters.page === 0)).toBe(true);
+});
+
+it('keeps scroll positions separate by section and brand on the same route', async () => {
+  const { default: CafeBrandCarousel } = await import('../CafeBrandCarousel');
+  const view = () => <MemoryRouter initialEntries={['/cafe?scroll-sections=test']}><CafeBrandCarousel section="changed" slug="same" name="같은 브랜드" count={2}><div>변경 메뉴</div></CafeBrandCarousel><CafeBrandCarousel section="native" slug="same" name="같은 브랜드" count={2}><div>기본 메뉴</div></CafeBrandCarousel></MemoryRouter>;
+  render(view());
+  const [changed, native] = screen.getAllByRole('group', { name: '같은 브랜드 음료' });
+  changed.scrollLeft = 140; fireEvent.scroll(changed);
+  native.scrollLeft = 280; fireEvent.scroll(native);
+  cleanup(); render(view());
+  const restored = screen.getAllByRole('group', { name: '같은 브랜드 음료' });
+  expect(restored[0].scrollLeft).toBe(140);
+  expect(restored[1].scrollLeft).toBe(280);
 });

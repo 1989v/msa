@@ -841,16 +841,16 @@
 .cafe-brand-carousel-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); margin-block: var(--ko-space-3) var(--ko-space-2); }
 .cafe-brand-carousel-count { color: var(--cafe-muted); font-size: .875rem; white-space: nowrap; }
 .cafe-brand-carousel-controls { display: flex; gap: var(--ko-space-1); margin-inline-start: auto; }
-.cafe-page .cafe-brand-carousel-controls button { display: grid; place-items: center; width: 2.75rem; min-width: 2.75rem; height: 2.75rem; min-height: 2.75rem; padding: 0; border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); color: var(--cafe-text); background: var(--cafe-surface); }
+.cafe-brand-carousel.cafe-brand-carousel-controls button { display: grid; place-items: center; width: 2.75rem; min-width: 2.75rem; height: 2.75rem; min-height: 2.75rem; padding: 0; border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); color: var(--cafe-text); background: var(--cafe-surface); }
 .cafe-brand-carousel-controls button:disabled { opacity: .4; }
 .cafe-brand-carousel-controls button:not(:disabled):hover { background: var(--cafe-soft); }
 .cafe-brand-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% - 1.5rem); align-items: start; gap: var(--ko-space-3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 2px 2px var(--ko-space-3); min-width: 0; max-width: 100%; }
-.cafe-page .cafe-brand-carousel > .cafe-compact-brand, .cafe-official-drink-card { scroll-snap-align: start; position: relative; padding: var(--ko-space-4); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); min-width: 0; overflow-wrap: anywhere; }
-.cafe-brand-carousel .cafe-card-rank, .cafe-brand-carousel .cafe-compact-art, .cafe-brand-carousel .cafe-compact-name > .cafe-brand-badge, .cafe-brand-carousel .cafe-compact-name > span:last-child > strong { display: none; }
-.cafe-page .cafe-brand-carousel .cafe-card-favorite { inset: .5rem .5rem auto auto; min-width: 2.75rem; min-height: 2.75rem; }
+.cafe-brand-carousel.cafe-brand-carousel > .cafe-compact-brand { scroll-snap-align: start; position: relative; padding: var(--ko-space-4); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); min-width: 0; overflow-wrap: anywhere; }
+.cafe-brand-carousel .cafe-card-rank, .cafe-brand-carousel .cafe-compact-name > .cafe-brand-badge, .cafe-brand-carousel .cafe-compact-name > span:last-child > strong { display: none; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-card-favorite { inset: .5rem .5rem auto auto; min-width: 2.75rem; min-height: 2.75rem; }
 .cafe-brand-carousel .cafe-compact-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ko-space-2); align-items: stretch; }
 .cafe-brand-carousel .cafe-compact-identity { grid-column: 1 / -1; padding: 0; margin: 0 0 var(--ko-space-2); }
-.cafe-brand-carousel .cafe-compact-name { display: block; padding-inline-end: 2.25rem; }
+.cafe-brand-carousel .cafe-compact-name { display: block; padding-inline-end: 0; }
 .cafe-brand-carousel .cafe-compact-name > span:last-child > span { font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 .cafe-brand-carousel .cafe-compact-name small { display: block; font-size: .875rem; line-height: 1.5; margin-block-start: var(--ko-space-1); color: var(--cafe-muted); }
 .cafe-brand-carousel .cafe-compact-metric { min-height: 0; padding: var(--ko-space-2) var(--ko-space-1); align-items: center; justify-content: start; gap: var(--ko-space-1); }
@@ -860,23 +860,15 @@
 .cafe-brand-carousel .cafe-compact-min { font-size: .75rem; }
 .cafe-brand-carousel .cafe-compact-metric::after { display: none; }
 .cafe-brand-carousel .cafe-card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); margin-block-start: var(--ko-space-3); padding-block-start: var(--ko-space-2); border-block-start: 1px solid var(--cafe-line); }
-.cafe-page .cafe-brand-carousel .cafe-compare-toggle { flex: 0 1 auto; margin: 0; padding: var(--ko-space-2); font-size: .875rem; }
-.cafe-page .cafe-brand-carousel .cafe-compact-actions { display: block !important; width: auto; min-width: 0; flex: 1 1 9rem; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compare-toggle { flex: 0 1 auto; margin: 0; padding: var(--ko-space-2); font-size: .875rem; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-actions { display: block !important; width: auto; min-width: 0; flex: 1 1 9rem; }
 .cafe-brand-carousel .cafe-compact-actions > div { display: block; margin: 0; }
 .cafe-brand-carousel .cafe-compact-actions details { text-align: start; }
 .cafe-brand-carousel .cafe-compact-actions summary { justify-content: start; min-height: 2.75rem; font-size: .75rem; }
-.cafe-page .cafe-brand-carousel .cafe-compact-secondary { display: block; flex: 1 1 100%; width: 100%; text-align: start; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-secondary { display: block; flex: 1 1 100%; width: 100%; text-align: start; }
 .cafe-brand-carousel .cafe-compact-secondary summary { height: auto; min-height: 2.75rem; font-size: .875rem; }
 .cafe-brand-carousel .cafe-compact-secondary > [role='cell'] { font-size: .875rem; }
 .cafe-brand-carousel .cafe-temperature-options { margin-block-start: var(--ko-space-2); }
-.cafe-official-drink-card > .cafe-note { color: var(--cafe-muted); margin-block: 0 var(--ko-space-2); font-size: .75rem; }
-.cafe-official-drink-card p { margin-block: var(--ko-space-2); font-size: .875rem; line-height: 1.5; }
-.cafe-official-drink-card > div > p:first-child strong { font-size: 1.125rem; }
-.cafe-official-drink-card a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; font-size: .875rem; }
-.cafe-official-drink-card select { width: 100%; min-height: 2.75rem; padding: var(--ko-space-2); background: var(--cafe-soft); color: var(--cafe-text); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); }
-.cafe-official-drink-card dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ko-space-2); }
-.cafe-official-drink-card :is(dt, dd) { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.cafe-official-drink-card dd { font-weight: 700; }
 .cafe-milk-options-summary { padding: var(--ko-space-3); border: 1px solid var(--cafe-line); background: var(--cafe-soft); }
 .cafe-milk-options-summary a { display: inline-block; min-height: 2.75rem; padding: var(--ko-space-2); color: var(--cafe-cta); text-decoration: underline; }
 .cafe-brand-carousel:focus-visible, .cafe-brand-carousel :is(a, button, summary):focus-visible, .cafe-brand-carousel-controls button:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
@@ -897,3 +889,18 @@
 
 /* The selector shows serving metadata visually; keep the selected link descriptive to screen readers. */
 .cafe-brand-carousel .cafe-compact-name .cafe-variant-summary-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Rail-local geometry applies to both national results and nearby sheets. */
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-identity { min-height: 6rem; padding-inline-end: 3.5rem; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-art { display: grid; position: absolute; inset: 2.25rem 0 auto auto; width: 3rem; height: 3.75rem; margin: 0; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-compact-art .cafe-cup { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.cafe-brand-carousel .cafe-card-scope { flex: 1 1 100%; margin: 0; color: var(--cafe-muted); font-size: .875rem; line-height: 1.5; }
+.cafe-brand-carousel .cafe-card-footer a { color: var(--cafe-cta); text-underline-offset: 3px; }
+.cafe-native-results { max-width: 100%; }
+.cafe-brand-carousel .cafe-compact-name > span:last-child > span { white-space: normal; overflow: visible; word-break: keep-all; }
+.cafe-brand-carousel.cafe-brand-carousel .cafe-card-favorite { position: absolute; z-index: 3; display: grid; place-items: center; padding: var(--ko-space-2); border: 0; color: var(--cafe-text); background: transparent; }
+.cafe-brand-carousel .cafe-card-favorite[aria-pressed='true'] { color: var(--cafe-sugar-text); }
+.cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--sugar { background: var(--cafe-sugar-bg); color: var(--cafe-sugar-text); }
+.cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--caffeine { background: var(--cafe-caffeine-bg); color: var(--cafe-caffeine-text); }
+.cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--kcal { background: var(--cafe-kcal-bg); color: var(--cafe-kcal-text); }

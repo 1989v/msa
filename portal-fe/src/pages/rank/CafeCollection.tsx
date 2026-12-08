@@ -52,10 +52,10 @@ export default function CafeCollection({ filters, updates = false, nearby = fals
   </div>;
 }
 
-export function CafeCollectionEvidence({ brandSlug, option, namedResult = false, onNavigate }: { brandSlug: string; option: CafeCollectionOption; namedResult?: boolean; onNavigate?: () => void }) {
+export function CafeCollectionEvidence({ brandSlug, option, namedResult = false, hideMenuName = false, onNavigate }: { brandSlug: string; option: CafeCollectionOption; namedResult?: boolean; hideMenuName?: boolean; onNavigate?: () => void }) {
   return <div key={`${option.sourceUrl}:${option.availability}:${option.scope}:${option.storeId ?? option.menuName ?? ""}:${option.checkedAt}`}>
     {option.coverage === 'brand-newsroom-linked-report' && <p className="cafe-note">이디야 뉴스룸에 소개된 보도</p>}
-    {namedResult && <p><strong>{option.menuName}</strong></p>}
+    {namedResult && !hideMenuName && <p><strong>{option.menuName}</strong></p>}
     <p>{optionNames(option)} <small>· {namedResult ? `${option.sourcePublishedAt} 공식 안내 · 온도·크기별 변경 여부 미확인` : collectionOptionScope(option)}</small></p>
     {option.availability === 'named-product-statement' && option.menuName && <Link onClick={onNavigate} to={`/cafe?${new URLSearchParams({ q: option.menuName, brand: brandSlug }).toString()}`}>{option.menuName} 기본 영양정보 비교 ›</Link>}
     <p className="cafe-note">확인일 {option.checkedAt} · <a href={option.sourceUrl} target="_blank" rel="noopener noreferrer">공식 안내 ↗</a></p>

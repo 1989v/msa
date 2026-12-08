@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import { fetchCafeBrands, fetchCafeCollection, fetchCafeDrinks, type CafeFilters } from '../../api/rankingApi';
 import CafeCompactRows from './CafeCompactRows';
@@ -8,54 +7,12 @@ import { CafeCollectionEvidence, CafeCollectionOptions } from './CafeCollection'
 import { groupCafeMilkCards, groupOptions, namedMatches, statuses } from './cafeCollectionEvidence';
 import { CafeBrandBadge } from './CafeArt';
 import { volumeLabel } from './cafeView';
+import CafeBrandCarousel from './CafeBrandCarousel';
 import CafeOfficialMenu from './CafeOfficialMenu';
 import { isCafeAlternativeMilk } from './cafeMilkOptions';
 import { namedCatalogueMatch, needsCustomizedNutrition } from './cafeNamedMenus';
 
-const carouselPositions = new Map<string, number>();
 const menuVariants = new Map<string, string>();
-
-function BrandCarousel({ name, slug, children, count }: { name: string; slug: string; children: ReactNode; count: number }) {
-  const location = useLocation();
-  const identity = `${location.pathname}${location.search}:${name}`;
-  const rail = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (rail.current) rail.current.scrollLeft = carouselPositions.get(identity) ?? 0;
-  }, [identity]);
-  const [edges, setEdges] = useState({ start: true, end: true });
-  const measure = () => {
-    const element = rail.current;
-    if (element) setEdges({ start: element.scrollWidth <= element.clientWidth + 1 || element.scrollLeft <= 1, end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1 });
-  };
-  useEffect(() => {
-    measure();
-    const element = rail.current;
-    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
-    if (element) observer?.observe(element);
-    window.addEventListener('resize', measure);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', measure); };
-  }, [count]);
-  const move = (direction: number) => {
-    const element = rail.current;
-    if (element) element.scrollBy({ left: direction * element.clientWidth * .9, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  };
-  return <>
-    <div className="cafe-brand-carousel-header">
-      <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>
-      <span className="cafe-brand-carousel-count">음료 {count}개</span>
-    {count > 1 && !(edges.start && edges.end) && <div className="cafe-brand-carousel-controls" role="group" aria-label={`${name} 음료 이동`}>
-      <button type="button" disabled={edges.start} aria-label={`${name} 이전 음료`} onClick={() => move(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-      <button type="button" disabled={edges.end} aria-label={`${name} 다음 음료`} onClick={() => move(1)}><ChevronRight size={20} aria-hidden="true" /></button>
-    </div>}
-    </div>
-    <div ref={rail} className={`cafe-brand-carousel${count === 1 ? " cafe-brand-carousel--single" : ""}`} role="group" aria-label={`${name} 음료`} tabIndex={count > 1 ? 0 : undefined} onScroll={() => { measure(); if (rail.current) carouselPositions.set(identity, rail.current.scrollLeft); }} onKeyDown={event => {
-      if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      if (event.key === 'Home' || event.key === 'End') rail.current?.scrollTo({ left: event.key === 'Home' ? 0 : rail.current.scrollWidth, behavior: 'auto' });
-      else move(event.key === 'ArrowRight' ? 1 : -1);
-    }}>{children}</div>
-  </>;
-}
 
 type Props = Omit<ComponentProps<typeof CafeCompactRows>, 'renderCards'> & { filters: CafeFilters; nearby?: boolean; page: number; size: number; onPage: (page: number) => void };
 export default function CafeMilkBrandResults({ filters, nearby = false, page: requestedPage, size, onPage, ...props }: Props) {
@@ -114,7 +71,7 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
           const supporting = brand?.options.filter(option => !named.includes(option)) ?? [];
           return <section className="cafe-milk-brand-section" key={slug} id={`milk-brand-${slug}`} aria-label={`${name} 대체 우유 안내`}>
             {menus.size + named.length === 0 && <h2><CafeBrandBadge slug={slug} name={name} />{name}</h2>}
-            {menus.size + named.length > 0 && <BrandCarousel name={name} slug={slug} count={menus.size + named.length}>
+            {menus.size + named.length > 0 && <CafeBrandCarousel section="changed" name={name} slug={slug} count={menus.size + named.length}>
               {[...menus].map(([menuName, recipes]) => {
                 const key = JSON.stringify([identity, slug, menuName]);
                 const variantKey = (card: typeof recipes[number]) => card.entry.temperatureCard?.key ?? card.entry.drink?.drinkKey ?? slug;
@@ -126,8 +83,8 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
                   }}>{recipes.map(card => <option key={variantKey(card)} value={variantKey(card)}>{card.entry.drink ? [card.entry.temperatureCard?.recipes.map(recipe => recipe.temperature).filter(Boolean).join('/') || card.entry.drink.temperature, volumeLabel(card.entry.drink), card.entry.drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined].filter(Boolean).join(' · ') : '음료 선택 필요'}</option>)}</select>
                 </label> : null);
               })}
-              {named.map((option, index) => <CafeOfficialMenu key={`official-${index}`} brandSlug={slug} option={option} recipes={namedRecipes(slug, option.menuName!)} status={baseMenus[lookups.findIndex(item => item.slug === slug && item.menu === option.menuName)]?.status} basis={props.basis} onOpen={props.onOpen} />)}
-            </BrandCarousel>}
+              {named.map((option, index) => <CafeOfficialMenu key={`official-${index}`} brandSlug={slug} brandName={name} option={option} recipes={namedRecipes(slug, option.menuName!)} status={baseMenus[lookups.findIndex(item => item.slug === slug && item.menu === option.menuName)]?.status} basis={props.basis} onOpen={props.onOpen} />)}
+            </CafeBrandCarousel>}
             {brand && <div className="cafe-collection">
               <p className="cafe-note">최근 확인 {brand.finishedAt.slice(0, 10)} · 메뉴 {statuses[brand.menuStatus] ?? '미확인'} · 우유 옵션 {statuses[brand.milkStatus] ?? '미확인'}</p>
               {<CafeCollectionOptions brandSlug={slug} options={supporting.filter(option => option.scope === 'store')} />}
