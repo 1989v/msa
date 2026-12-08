@@ -873,6 +873,12 @@
 .cafe-official-drink-card p { margin-block: var(--ko-space-2); font-size: .875rem; line-height: 1.5; }
 .cafe-official-drink-card > div > p:first-child strong { font-size: 1.125rem; }
 .cafe-official-drink-card a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; font-size: .875rem; }
+.cafe-official-drink-card select { width: 100%; min-height: 2.75rem; padding: var(--ko-space-2); background: var(--cafe-soft); color: var(--cafe-text); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); }
+.cafe-official-drink-card dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ko-space-2); }
+.cafe-official-drink-card :is(dt, dd) { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.cafe-official-drink-card dd { font-weight: 700; }
+.cafe-milk-options-summary { padding: var(--ko-space-3); border: 1px solid var(--cafe-line); background: var(--cafe-soft); }
+.cafe-milk-options-summary a { display: inline-block; min-height: 2.75rem; padding: var(--ko-space-2); color: var(--cafe-cta); text-decoration: underline; }
 .cafe-brand-carousel:focus-visible, .cafe-brand-carousel :is(a, button, summary):focus-visible, .cafe-brand-carousel-controls button:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
 .cafe-brand-carousel--single { grid-auto-columns: min(100%, 24rem); }
 .cafe-current-results:has(.cafe-milk-brand-results) { min-width: 0; max-width: 100%; }

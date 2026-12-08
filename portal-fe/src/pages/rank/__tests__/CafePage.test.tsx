@@ -799,7 +799,7 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(1));
   expect(screen.getByText('오트 변경 가능')).toBeInTheDocument();
   fireEvent.change(selector, { target: { value: 'soy' } });
-  expect(await screen.findByText('두유 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.')).toBeInTheDocument();
+  expect(await screen.findByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 0개')).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
   act(() => router.navigate(-1));
   await waitFor(() => expect(screen.getByRole('combobox', { name: '대체 우유 변경 조건' })).toHaveValue('oat'));
@@ -887,8 +887,9 @@ it('shows official named milk evidence before the empty exact-serving comparison
   setup('/cafe?q=녹차&milkOption=soy');
   const named = await screen.findByRole('group', { name: /(?:starbucks|스타벅스) 음료/ });
   expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
-  const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
-  expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const counts = screen.getByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 1개');
+  expect(counts.compareDocumentPosition(named) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' })).toBeNull();
   expect(screen.queryByText('조건에 맞는 음료가 없습니다.')).toBeNull();
 });
 

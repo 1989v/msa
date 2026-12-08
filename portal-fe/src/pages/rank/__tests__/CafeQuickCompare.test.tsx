@@ -52,7 +52,7 @@ it('offers explicit quick decaf, sugar and verified milk conditions without inve
   expect(screen.getByRole('button', { name: '당류 10g 이하' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '대체 우유로 변경 가능' }));
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true })));
-  expect(await screen.findByText('온도·크기별 비교 자료가 없습니다.')).toBeInTheDocument();
+  expect(await screen.findByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 0개')).toBeInTheDocument();
   expect(screen.queryByRole('table')).toBeNull();
 });
 it('shows the approved copy with a concise mobile field and explicit brand help', () => {
@@ -87,8 +87,9 @@ it('shows named soy/oat evidence before an empty exact-serving comparison', asyn
   expect(within(named).getByText('제주 말차 라떼')).toBeVisible();
   expect(within(named).getByText('두유 · 오트')).toBeVisible();
   expect(within(named).getAllByRole('link', { name: '공식 안내 ↗' })).toHaveLength(1);
-  const empty = await screen.findByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' });
-  expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const counts = screen.getByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 1개');
+  expect(counts.compareDocumentPosition(named) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: '온도·크기별 비교 자료가 없습니다.' })).toBeNull();
 });
 
 it.each(['verifiedAlternativeMilk=true', 'milkOption=soy'])('omits empty default match tabs for %s while keeping named official cards', async milkQuery => {

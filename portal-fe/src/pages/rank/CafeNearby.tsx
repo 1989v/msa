@@ -22,6 +22,7 @@ import CafeSheet from "./CafeSheet";
 import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
 import CafeCompactRows from "./CafeCompactRows";
 import CafeMilkBrandResults from "./CafeMilkBrandResults";
+import { CafeNearbyNativeMilkResults } from "./CafeNativeMilkResults";
 import CafeSortControls from "./CafeSortControls";
 import { cafeNearbyRecipes } from "./cafeNearbyRecipes";
 import CafeComparisonSummary from "./CafeComparisonSummary";
@@ -591,6 +592,7 @@ export default function CafeNearby({
           목록
         </button>
       </nav>
+      {sharedRecipes && milkGrouped && <CafeNearbyNativeMilkResults filters={filters} position={position} radiusKm={radiusKm} onOpen={onOpenDrink} />}
       {sharedRecipes && milkGrouped && !result && <CafeMilkBrandResults filters={filters} nearby rows={[]} basis={filters.basis ?? "serving"} page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} />}
       {sharedRecipes && result && (nearbyRecipes.rows.length > 0 || milkGrouped) && <section className="cafe-nearby-recipes" aria-label="주변 음료 비교">
         <ResultRows filters={filters} nearby page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} rows={milkGrouped ? comparableRecipes : recipeRows} temperatureCards={temperatureCards} temperatureControl={temperatureControl} minimumRows={comparableRecipes} basis={filters.basis ?? "serving"} total={comparableRecipes.length} rankOffset={milkGrouped ? 0 : recipePage * recipeSize} onOpen={onOpenDrink}

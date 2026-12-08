@@ -25,10 +25,9 @@ export const groupOptions = (options: CafeCollectionOption[]) => {
 const compact = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, '').replace(/녹차|그린티/g, '말차').replace(/라테/g, '라떼');
 // Matches the service's green-tea name aliases for display; eligibility stays source-scoped.
 export const namedMatches = (menuName: string, brandName: string, filters?: CafeFilters) => {
-  const query = filters?.drinkName || filters?.q;
-  if (!query?.trim()) return true;
+  const queries = [filters?.drinkName, filters?.q].filter((query): query is string => !!query?.trim());
   const name = compact(`${brandName} ${menuName}`);
-  return query.normalize('NFKC').trim().split(/\s+/).every(term => name.includes(compact(term)));
+  return queries.every(query => query.normalize('NFKC').trim().split(/\s+/).every(term => name.includes(compact(term))));
 };
 
 

@@ -1,0 +1,9 @@
+.cafe-native-results { min-width: 0; margin-block: var(--ko-space-4); }
+.cafe-native-results > h2 { font-size: 1.125rem; }
+.cafe-native-brand { margin-block: var(--ko-space-4); min-width: 0; }
+.cafe-native-brand h3 { display: flex; align-items: center; gap: var(--ko-space-2); font-size: 1rem; }
+.cafe-native-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: start; gap: var(--ko-space-3); }
+.cafe-native-menu h4 { margin: 0; font-size: 1rem; }
+.cafe-native-menu .cafe-native-allergens { color: var(--cafe-text); font-weight: 600; }
+.cafe-native-results button { min-height: 2.75rem; margin-block-start: var(--ko-space-2); }
+.cafe-native-results :is(a, button, select):focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }

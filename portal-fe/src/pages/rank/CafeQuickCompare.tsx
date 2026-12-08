@@ -13,6 +13,7 @@ import CafeNearbyToggle from "./CafeNearbyToggle";
 import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
 import CafeCompactRows from "./CafeCompactRows";
 import CafeMilkBrandResults from "./CafeMilkBrandResults";
+import CafeNativeMilkResults from "./CafeNativeMilkResults";
 import { CafeIcon, CafeCup } from "./CafeArt";
 import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
@@ -877,6 +878,7 @@ export default function CafeQuickCompare({
           className="cafe-current-results"
         >
           {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
+          {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (
@@ -1006,7 +1008,6 @@ export default function CafeQuickCompare({
                 basis={basis}
 
               />
-              {milkGrouped && !visibleRows.length && <div className="cafe-empty-state" role="status"><h2>온도·크기별 비교 자료가 없습니다.</h2><p>{cafeMilkEmptyMessage(filters)}</p></div>}
               {advancedControls}
               <button
                 className="cafe-secondary-nearby"

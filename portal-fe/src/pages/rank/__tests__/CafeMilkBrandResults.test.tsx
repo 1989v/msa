@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { CafeCollectionBrand, CafeDrink } from '../../../api/rankingApi';
 import * as api from '../../../api/rankingApi';
@@ -12,14 +12,16 @@ import css from '../CafePage.css?raw';
 const originalScrollBy = HTMLElement.prototype.scrollBy;
 const originalScrollTo = HTMLElement.prototype.scrollTo;
 
-vi.mock('../../../api/rankingApi', () => ({ fetchCafeCollection: vi.fn(), fetchCafeBrands: vi.fn() }));
+vi.mock('../../../api/rankingApi', () => ({ fetchCafeCollection: vi.fn(), fetchCafeBrands: vi.fn(), fetchCafeDrinks: vi.fn() }));
 const recipe = (drinkKey: string, brandSlug = 'paul', patch: Partial<CafeDrink> = {}) => ({ drinkKey, brandSlug, brandName: brandSlug === 'paul' ? '폴 바셋' : '스타벅스', menuName: `음료 ${drinkKey}`, temperature: 'ICE', volumeMl: 360, cupVolumeMl: 360, volumeSource: 'ROW', kcal: 100, sugarG: 0, caffeineMg: 50, caffeineStatus: 'DISCLOSED', sourceUrl: `https://example.com/${drinkKey}`, checkedAt: '2026-12-07', ...patch } as CafeDrink);
 const evidence = (brandSlug: string, options: CafeCollectionBrand['options']): CafeCollectionBrand => ({ brandSlug, options, finishedAt: '2026-12-07T00:00:00Z', menuStatus: 'ok', milkStatus: 'partial', changedRows: 0, publishedMilk: 0 });
 const named = { scope: 'product' as const, availability: 'named-product-statement', options: ['soy', 'oat'], menuName: '제주 말차 라떼', sourceUrl: 'https://example.com/named', sourcePublishedAt: '2026-01-28', checkedAt: '2026-12-07' };
 const historical = { scope: 'brand' as const, availability: 'historical-campaign-statement', options: ['oat'], sourceUrl: 'https://example.com/old', sourcePublishedAt: '2021-09-23', checkedAt: '2026-12-07' };
-const setup = (rows: CafeDrink[], patch: Partial<Parameters<typeof CafeMilkBrandResults>[0]> = {}) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={['/cafe?milkOption=oat']}><main className="cafe-page"><CafeMilkBrandResults filters={{ milkOption: 'oat' }} rows={rows} minimumRows={rows} basis="serving" page={0} size={20} onPage={vi.fn()} {...patch} /></main></MemoryRouter></QueryClientProvider>);
+function CurrentRoute() { const location = useLocation(); return <output data-testid="current-route">{location.pathname}{location.search}</output>; }
+const setup = (rows: CafeDrink[], patch: Partial<Parameters<typeof CafeMilkBrandResults>[0]> = {}) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={['/cafe?milkOption=oat']}><CurrentRoute /><main className="cafe-page"><CafeMilkBrandResults filters={{ milkOption: 'oat' }} rows={rows} minimumRows={rows} basis="serving" page={0} size={20} onPage={vi.fn()} {...patch} /></main></MemoryRouter></QueryClientProvider>);
 beforeEach(() => {
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
   vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'starbucks', brandName: '스타벅스' }, { brandSlug: 'paul', brandName: '폴 바셋' }] as Awaited<ReturnType<typeof api.fetchCafeBrands>>);
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); HTMLElement.prototype.scrollBy = originalScrollBy; HTMLElement.prototype.scrollTo = originalScrollTo; });
@@ -186,4 +188,57 @@ it('groups sizes without merging near names and preserves an existing HOT/ICE pa
   fireEvent.change(select, { target: { value: cards.find(card => card.representative.drinkKey === large.drinkKey)!.key } });
   expect(screen.queryByRole('button', { name: 'ICE' })).toBeNull();
   expect(screen.getAllByRole('link').find(link => link.getAttribute('href') === '/cafe/drinks/large-only?basis=serving')!).toHaveAttribute('href', '/cafe/drinks/large-only?basis=serving');
+});
+
+it('joins only the same named catalogue menu, shows selected base nutrition and real detail destinations', async () => {
+  const hot = recipe('official-hot', 'starbucks', { menuName: '(Tall) HOT 제주 말차 라떼', temperature: 'HOT', sizeLabel: 'Tall', sugarG: 18, caffeineMg: 90, kcal: 180 });
+  const ice = recipe('official-ice', 'starbucks', { menuName: '제주 말차 라떼 (ICE)', sugarG: 36, caffeineMg: 180, kcal: 360 });
+  const excluded = [recipe('other-brand', 'paul', { menuName: named.menuName }), recipe('flavor', 'starbucks', { menuName: '제주 바닐라 말차 라떼' }), recipe('alias', 'starbucks', { menuName: '제주 녹차 라떼' })];
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([evidence('starbucks', [named, historical])]);
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [hot, ice, ...excluded], totalElements: 5, page: 0, size: 200 });
+  setup([recipe('verified')], { basis: '100ml', nearby: true });
+  const selector = await screen.findByRole('combobox', { name: '스타벅스 제주 말차 라떼 기본 레시피 선택' });
+  expect(within(selector).getAllByRole('option')).toHaveLength(2);
+  const card = selector.closest('article')!;
+  expect(within(card).getByText('5g')).toBeVisible();
+  expect(within(card).getByText('25mg')).toBeVisible();
+  expect(within(card).getByText('50kcal')).toBeVisible();
+  expect(within(card).getByText('100ml당 기준 · 기본 레시피 영양정보')).toBeVisible();
+  expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).toBeVisible();
+  expect(within(card).queryByRole('img', { name: /최저/ })).toBeNull();
+  expect(screen.getByText('온도·크기별 우유 변경 확인 레시피 1개 · 공식 메뉴 안내 1개')).toBeVisible();
+  expect(screen.getAllByRole('region', { name: /대체 우유 안내/ })[0]).toHaveAttribute('aria-label', '스타벅스 대체 우유 안내');
+  fireEvent.change(selector, { target: { value: ice.drinkKey } });
+  expect(within(card).getByText('10g')).toBeVisible();
+  const detail = within(card).getByRole('link', { name: /ICE 기본 레시피 상세/ });
+  expect(detail).toHaveAttribute('href', '/cafe/drinks/official-ice?basis=100ml');
+  fireEvent.click(detail);
+  expect(screen.getByTestId('current-route')).toHaveTextContent('/cafe/drinks/official-ice?basis=100ml');
+  expect(api.fetchCafeDrinks).toHaveBeenCalledWith({ brand: ['starbucks'], q: named.menuName, match: 'all', page: 0, size: 200 });
+  expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
+});
+
+it('keeps zero verified recipes distinct from named alternatives, and applies temperature and size constraints', async () => {
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([evidence('starbucks', [named])]);
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [recipe('hot', 'starbucks', { menuName: named.menuName, temperature: 'HOT', sizeLabel: 'Tall' }), recipe('ice', 'starbucks', { menuName: named.menuName, sizeLabel: 'Tall' })], totalElements: 2, page: 0, size: 200 });
+  setup([], { filters: { milkOption: 'soy', temperature: 'HOT', sizeLabel: 'Tall' } });
+  expect(await screen.findByRole('link', { name: /HOT 기본 레시피 상세/ })).toHaveAttribute('href', '/cafe/drinks/hot?basis=serving');
+  expect(screen.queryByRole('link', { name: /ICE 기본 레시피 상세/ })).toBeNull();
+  expect(screen.getByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 1개')).toBeVisible();
+  expect(screen.queryByText('현재 조건의 레시피 1개')).toBeNull();
+});
+
+it.each([{ brand: ['paul'] }, { q: '초코' }, { maxSugar: 5 }, { caffeine: 'decaf' as const }])('excludes unproven named options for active constraints %j without querying unrelated brands', async constraints => {
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([evidence('starbucks', [named])]);
+  setup([], { filters: { milkOption: 'oat', ...constraints } });
+  await waitFor(() => expect(api.fetchCafeCollection).toHaveBeenCalledTimes(1));
+  expect(screen.queryByRole('region', { name: '스타벅스 대체 우유 안내' })).toBeNull();
+  expect(api.fetchCafeDrinks).not.toHaveBeenCalled();
+});
+
+it('caps lookups at eight current named menus and never fetches store or historical guidance', async () => {
+  vi.mocked(api.fetchCafeCollection).mockResolvedValue([evidence('starbucks', [historical, { ...historical, availability: 'listed-at-store', scope: 'store' }, ...Array.from({ length: 10 }, (_, index) => ({ ...named, menuName: `공식 메뉴 ${index}` }))])]);
+  setup([]);
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(8));
+  expect(vi.mocked(api.fetchCafeDrinks).mock.calls.every(([filters]) => filters.brand?.join() === 'starbucks' && filters.size === 200 && filters.page === 0)).toBe(true);
 });
