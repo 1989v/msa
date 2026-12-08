@@ -97,9 +97,9 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
             val brands = if (brandTerm == null) CafeBrandSearch.matching(input) else emptyList()
             where.and(if (brands.isEmpty()) menu else menu.or(drink.getString("brandSlug").`in`(brands)))
         }
-        if (query.requiresAlternativeMilk) {
+        if (query.requiresAlternativeMilk || query.nativeMilkOnly) {
             val evidence = BooleanBuilder()
-            milkProducts.filter { CafeAlternativeMilk.qualifies(it.status, it.options, query.milkOption) }.forEach { product -> product.recipes.forEach { recipe ->
+            milkProducts.filter { if (query.nativeMilkOnly) CafeAlternativeMilk.nativeQualifies(it.status, it.nativeMilk, query.milkOption) else CafeAlternativeMilk.qualifies(it.status, it.options, query.milkOption) }.forEach { product -> product.recipes.forEach { recipe ->
                 keyPredicate(recipe.drinkKey)?.let { key ->
                     var exact = key.and(drink.getString("sourceUrl").eq(product.sourceUrl)).and(drink.getString("temperature").eq(recipe.temperature.orEmpty())).and(drink.getString("sizeLabel").eq(recipe.sizeLabel.orEmpty()))
                     fun number(field: String, value: BigDecimal?) = drink.getNumber(field, BigDecimal::class.java).let { if (value == null) it.isNull else it.eq(value) }

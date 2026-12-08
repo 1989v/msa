@@ -33,13 +33,13 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     override fun names(q: String) = repository.names(q.take(120))
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun compare(name: String, query: CafeDrinkQuery): List<CafeDrinkBrandVariants> {
-        val rows = if (query.q.isNullOrBlank() && query.match == "all" && !query.includeRelated && !query.requiresAlternativeMilk) repository.variants(name) else {
+        val rows = if (query.q.isNullOrBlank() && query.match == "all" && !query.includeRelated && !query.requiresAlternativeMilk && !query.nativeMilkOnly) repository.variants(name) else {
             val all = mutableListOf<CafeDrinkResponse>(); var page = 0
             do { val found = repository.search(query.copy(drinkName = name, page = page++, size = 200)); all += found.content } while (page * 200 < found.totalElements)
             all
         }
         val groups = rows.filter {
-            (!query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(it.milkOptions?.status, it.milkOptions?.options.orEmpty(), query.milkOption)) &&
+            (if (query.nativeMilkOnly) CafeAlternativeMilk.nativeQualifies(it.milkOptions?.status, it.milkOptions?.nativeMilk, query.milkOption) else !query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(it.milkOptions?.status, it.milkOptions?.options.orEmpty(), query.milkOption)) &&
             (query.brands.isEmpty() || it.brandSlug in query.brands) &&
                 (query.temperature == null || it.temperature == query.temperature) &&
                 (query.caffeineStatus.isEmpty() || it.caffeineStatus in query.caffeineStatus) &&
@@ -67,7 +67,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
             page++
         } while (page * 200 < found.totalElements)
         val order = metricOrder(query)
-        val eligible = all.filter { (!query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(it.milkOptions?.status, it.milkOptions?.options.orEmpty(), query.milkOption)) && (query.temperature == null || it.temperature == query.temperature) && (query.caffeine != "decaf" || it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF) }
+        val eligible = all.filter { (if (query.nativeMilkOnly) CafeAlternativeMilk.nativeQualifies(it.milkOptions?.status, it.milkOptions?.nativeMilk, query.milkOption) else !query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(it.milkOptions?.status, it.milkOptions?.options.orEmpty(), query.milkOption)) && (query.temperature == null || it.temperature == query.temperature) && (query.caffeine != "decaf" || it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF) }
         val excluded = all.map { it.brandSlug }.toSet() - eligible.map { it.brandSlug }.toSet()
         // A broad query (e.g. 라떼) should compare the same drink across cafes, so prefer names most cafes share.
         val coverage = eligible.groupBy { it.drinkName.ifBlank { it.menuName } }.mapValues { (_, rows) -> rows.map { it.brandSlug }.toSet().size }

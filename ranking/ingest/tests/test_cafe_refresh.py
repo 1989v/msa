@@ -54,6 +54,19 @@ class CafeRefreshRuntimeTest(unittest.TestCase):
         with patch('src.cafe_refresh.importlib.import_module', return_value=SimpleNamespace(collect=collect)):
             _collect_worker('fixture', 'coffeebean', [], json.dumps({'menu':'menu1','store':'store1'}), conn)
         self.assertEqual(conn.events, [('result', {'menu':['menu2','menu1'], 'stores':['store2','store1']})])
+    def test_native_checkpoint_precedes_normal_collector_failure(self):
+        from src.cafe_refresh import _collect_worker
+        class Connection:
+            def __init__(self): self.events = []
+            def send(self, event): self.events.append(event)
+            def close(self): pass
+        conn = Connection()
+        native = {'rows': [], 'milk': [{'drinkKey': 'exact-native'}], 'observations': []}
+        def fail(*args): raise RuntimeError('ordinary collector failed')
+        with patch('src.cafe_native.collect', return_value=native), patch('src.cafe_refresh.importlib.import_module', return_value=SimpleNamespace(collect=fail)):
+            _collect_worker('src.cafe_brands_b', 'coffeebanhada', [], None, conn)
+        self.assertEqual(conn.events, [('native', native), ('error', 'RuntimeError')])
+
     def test_endorsed_reference_path_restriction_including_redirects(self):
         allowed = {'www.news1.kr':['/articles/4980677','/redirect/articles/4980677','/industry/distribution/4980677']}
         fetcher = Fetcher(interval=0, opener_factory=lambda hosts: Opener((b'body', {}), []))

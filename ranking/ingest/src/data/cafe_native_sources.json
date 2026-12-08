@@ -1,0 +1,49 @@
+[
+  {
+    "brandSlug": "theventi",
+    "sourceUrl": "https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=265",
+    "nativeMilk": "oat",
+    "descriptionContains": "풍미의 오트밀크에",
+    "menus": [
+      "디카페인 오트카페라떼 (라지/점보)"
+    ]
+  },
+  {
+    "brandSlug": "mega",
+    "sourceUrl": "https://mega-mgccoffee.com/menu/menu.php?page=2&menu_category1=1&menu_category2=1&category=&list_checkbox_all=all",
+    "nativeMilk": "almond",
+    "descriptionContains": "비건 음료 아몬드브리즈와",
+    "menus": [
+      "디카페인 라이트 바닐라 아몬드라떼",
+      "라이트 바닐라 아몬드라떼"
+    ]
+  },
+  {
+    "brandSlug": "paik",
+    "sourceUrl": "https://paikdabang.com/menu/menu_drink/",
+    "nativeMilk": "almond",
+    "descriptionContains": "아몬드브리즈로 만들어",
+    "menus": [
+      "율무아몬드라떼(ICED)",
+      "율무아몬드라떼(HOT)"
+    ]
+  },
+  {
+    "brandSlug": "coffeebean",
+    "sourceUrl": "https://www.coffeebeankorea.com/menu/list.asp?category=14",
+    "nativeMilk": "oat",
+    "descriptionContains": "오트음료",
+    "menus": [
+      "바닐라빈 오트 콜드브루"
+    ]
+  },
+  {
+    "brandSlug": "coffeebanhada",
+    "sourceUrl": "https://coffeebanhada.com/main/menu/view.php?m_idx=640",
+    "nativeMilk": "soy",
+    "descriptionContains": "고소한 두유에",
+    "menus": [
+      "딸기 두유 슈페너"
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-<!-- source: ranking/domain/src/main/kotlin/com/kgd/ranking/domain/cafe/model/CafeAlternativeMilk.kt, ranking/feature/src/main/kotlin/com/kgd/ranking/presentation/controller/CafeDrinkController.kt, portal-fe/src/pages/rank/cafeMilkOptions.ts -->
+<!-- source: ranking/domain/src/main/kotlin/com/kgd/ranking/domain/cafe/model/CafeAlternativeMilk.kt, ranking/feature/src/main/kotlin/com/kgd/ranking/presentation/controller/CafeDrinkController.kt, portal-fe/src/pages/rank/cafeMilkOptions.ts, portal-fe/src/pages/rank/CafeMilkBrandResults.tsx, portal-fe/src/pages/rank/CafeOfficialMenu.tsx, portal-fe/src/pages/rank/cafeNamedMenus.ts -->
 # 대체 우유 변경 조건
 
 `GET /api/v1/ranking/cafe/drinks`, `GET /api/v1/ranking/cafe/drink-names/compare`의 선택 쿼리와
@@ -21,3 +21,30 @@
 
 재검증 대상: `CafeMilkEvidenceTest`, `CafeDrinkServiceTest`, `CafeNearbyServiceTest`,
 `cafeMilkOptions.test.ts`, `cafeUrl.test.ts`, `CafePage.test.tsx`, `CafeQuickCompare.test.tsx`, `CafeNearby.test.tsx`.
+
+## 공식 메뉴 안내와 기본 영양정보 (2026-12-09)
+
+전국·주변 우유 필터의 브랜드 묶음은 현재 `named-product-statement`를 별도 대안으로 보여준다.
+같은 브랜드와 정확히 같은 메뉴명의 기본 레시피만 연결한다. 공백과 명시된 온도·크기 장식만
+제거하며 녹차/말차 별칭이나 맛 이름으로 다른 메뉴를 연결하지 않는다.
+공식 메뉴가 있는 브랜드를 앞에 두고, 확인 레시피 수와 공식 메뉴 안내 수를 구분한다.
+기본 레시피는 실제 온도·크기 선택, 선택한 제공량 기준의 당류·카페인·칼로리와 실제 상세 URL을
+제공한다. 메뉴별 온도·크기 변경 가능 여부와 변경 후 영양정보는 미확인으로 명시하고
+확인 레시피의 순위·최저값·수량에는 포함하지 않는다. 주변 매장 판매·재고도 추정하지 않는다.
+
+당류·카페인·칼로리 한도와 카페인 상태 조건은 변경 후 자료가 필요하므로 이 안내를
+조건 일치 결과에서 제외한다. 브랜드·검색어는 근거 메뉴에, 온도·크기·종류는 기본 레시피에
+적용한다. 기존 drinks API를 브랜드+메뉴로 최대 8회, 각 200행까지만 조회한다.
+자동 추가 페이지 조회 없이 5분 캐시를 공유하며 매장 안내와 과거 근거는 기본 메뉴를 조회하지 않는다.
+API와 데이터의 우유 변경 검증 계약은 그대로 유지한다.
+
+| 자리 | 코드에서 확인한 동작·상태 | 문구 |
+|---|---|---|
+| 기본 레시피 선택 | 실제 레시피 키를 선택해 수치와 상세 링크를 함께 변경 | 크기·온도 |
+| 기본 레시피 링크 | 선택한 실제 메뉴 상세로 이동, 목록 복귀 위치 보존 | 메뉴명 HOT/ICE 기본 레시피 상세 › |
+| 대안 브랜드 링크 | 해당 브랜드 페이지와 섹션으로 이동 | 브랜드명 |
+| 기본 레시피 로딩/실패 | 해당 메뉴 조회의 pending/error | 기본 레시피 영양정보를 불러오는 중입니다. / 기본 레시피 영양정보를 불러오지 못했습니다. |
+| 우유 모드 수량 | 확인 레시피와 공식 메뉴 안내를 별도로 셈 | 온도·크기별 우유 변경 확인 레시피 N개 · 공식 메뉴 안내 M개 |
+
+회귀: `CafeMilkBrandResults.test.tsx`, `cafeNamedMenus.test.ts`, `CafeQuickCompare.test.tsx`,
+`CafePage.test.tsx`, `CafeNearby.test.tsx`.

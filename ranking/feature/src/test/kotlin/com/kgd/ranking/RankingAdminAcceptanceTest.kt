@@ -473,12 +473,49 @@ class RankingAdminAcceptanceTest : BehaviorSpec({
             refresh.refresh(CafeRefreshRequest("milk-after-shift", "a", "ok", milk = listOf(milk.copy(kcal = updatedKcal, lactoseFreeRecipeKey = null, oatRecipeKey = null))))
             public.find(key(a))!!.milkOptions!!.oatRecipeKey shouldBe "linked-oat"
         }
+        Then("native mode filters the full dataset and evidence-only batches preserve summaries, history and verified options") {
+            val rows = (1..3).map { cafeItem("coffeebean", "Native $it").copy(sourceUrl = "https://www.coffeebeankorea.com/menu/list.asp?category=14") }
+            val verified = rows.first().copy(menuName = "Verified")
+            load(*(rows + verified).toTypedArray())
+            fun milk(row: CafeDrinkUpsertItem, type: String) = CafeRefreshMilk(key(row), row.sourceUrl, today, "native", quote = "Official product-local ingredient description", temperature = row.temperature, sizeLabel = row.sizeLabel, volumeMl = row.volumeMl, kcal = row.kcal, sugarG = row.sugarG, caffeineMg = row.caffeineMg, caffeineStatus = row.caffeineStatus.name, nativeMilk = type)
+            val prior = CafeRefreshRequest("prior-summary", "coffeebean", "partial", milk = listOf(milk(verified, "oat").copy(status = "verified", options = listOf("oat"), nativeMilk = null)), observations = listOf(mapOf("kind" to "milk_scope_observation", "scope" to "brand", "observedOptions" to listOf("soy"), "observedAvailability" to "current-official-faq", "checkedAt" to today.minusDays(7).toString(), "sourceUrl" to verified.sourceUrl)))
+            refresh.refresh(prior)
+            val oldLatest = records.findByKind("CAFE_REFRESH_LATEST").single().payload
+            val oldSummary = records.findByKind("CAFE_COLLECTION_VIEW").single().payload
+            val oldSource = sourceRepo.findAll().associate { it.id to it.toDomain() }
+            val request = CafeRefreshRequest("native-stage", "coffeebean", "partial", menuStatus = "unknown", milkStatus = "partial", milk = rows.mapIndexed { i, row -> milk(row, if (i < 2) "oat" else "soy") } + milk(verified, "oat"), details = mapOf("evidenceOnly" to true))
+            refresh.refresh(request).publishedMilk shouldBe 3
+            refresh.refresh(request).publishedMilk shouldBe 3
+            records.findByKind("CAFE_REFRESH_LATEST").single().payload shouldBe oldLatest
+            records.findByKind("CAFE_COLLECTION_VIEW").single().payload shouldBe oldSummary
+            records.findByKind("CAFE_REFRESH").size shouldBe 2
+            sourceRepo.findAll().associate { it.id to it.toDomain() } shouldBe oldSource
+            val public = CafeDrinkQueryRepository(JPAQueryFactory(em), milk = CafeRefreshEvidenceProvider(records, JsonMapper.builder().findAndAddModules().build()))
+            val page = public.search(CafeDrinkQuery(nativeMilkOnly = true, milkOption = "oat", size = 1), org.springframework.data.domain.PageRequest.of(0, 1))
+            page.totalElements shouldBe 2L
+            page.content.size shouldBe 1
+            page.content.single().milkOptions!!.options shouldBe emptyList()
+            page.content.single().milkOptions!!.nativeMilk shouldBe "oat"
+            public.search(CafeDrinkQuery(nativeMilkOnly = true), org.springframework.data.domain.PageRequest.of(0, 1)).totalElements shouldBe 3L
+            public.search(CafeDrinkQuery(nativeMilkOnly = true, milkOption = "soy"), org.springframework.data.domain.PageRequest.of(0, 1)).totalElements shouldBe 1L
+            public.search(CafeDrinkQuery(nativeMilkOnly = true, milkOption = "almond"), org.springframework.data.domain.PageRequest.of(0, 1)).totalElements shouldBe 0L
+            public.search(CafeDrinkQuery(milkOption = "oat"), org.springframework.data.domain.PageRequest.of(0, 1)).totalElements shouldBe 1L
+            public.find(key(verified))!!.milkOptions!!.status shouldBe "verified"
+            shouldThrow<IllegalArgumentException> { CafeDrinkQuery(nativeMilkOnly = true, verifiedAlternativeMilk = true) }
+            shouldThrow<IllegalArgumentException> { refresh.refresh(request.copy(runId = "invalid-stage", rows = listOf(CafeRefreshRow(newRow = rows.first())))) }
+            refresh.refresh(request.copy(runId = "invalid-native", milk = listOf(milk(rows.first(), "low-fat")))).publishedMilk shouldBe 0
+            refresh.refresh(request.copy(runId = "expired-native", milk = listOf(milk(rows.first(), "oat").copy(checkedAt = today.minusDays(22)))))
+            public.search(CafeDrinkQuery(nativeMilkOnly = true, milkOption = "oat"), org.springframework.data.domain.PageRequest.of(0, 1)).totalElements shouldBe 1L
+        }
         Then("manifest-only references survive a source URL and volume change before exact renewal") {
             val product = com.kgd.ranking.infrastructure.persistence.repository.CafeMilkEvidence.products.first { p -> p.recipes.any { it.oatRecipeKey != null } }
             val recipe = product.recipes.first { it.oatRecipeKey != null }
             val fields = CafeDrinkKey.fields(recipe.drinkKey)!!
             val a = cafeItem(product.brandSlug, fields[1]).copy(temperature = recipe.temperature, sizeLabel = recipe.sizeLabel, volumeMl = recipe.volumeMl, sourceUrl = product.sourceUrl, caffeineStatus = CaffeineStatus.valueOf(fields[4]), checkedAt = today)
             load(a)
+            val native = CafeRefreshMilk(key(a), a.sourceUrl, today, "native", quote = "Product base milk", temperature = a.temperature, sizeLabel = a.sizeLabel, volumeMl = a.volumeMl, kcal = a.kcal, sugarG = a.sugarG, caffeineMg = a.caffeineMg, caffeineStatus = a.caffeineStatus.name, nativeMilk = "oat")
+            refresh.refresh(CafeRefreshRequest("static-native-precedence", a.brandSlug, "partial", milkStatus = "partial", milk = listOf(native), details = mapOf("evidenceOnly" to true))).publishedMilk shouldBe 0
+            store.milkStatus(a.toDomain()) shouldBe "verified"
             val updated = a.copy(volumeMl = BigDecimal("999"), sourceUrl = "https://example.com/new-product")
             refresh.refresh(CafeRefreshRequest("manifest-shift", a.brandSlug, "ok", rows = listOf(CafeRefreshRow(newRow = updated))))
             store.milkReferences(updated.toDomain()) shouldBe (recipe.lactoseFreeRecipeKey to recipe.oatRecipeKey)

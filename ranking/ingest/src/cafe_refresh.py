@@ -160,6 +160,9 @@ def _collect_worker(module_name, brand, previous, cursor, conn):
     fetch.order_urls = lambda urls: rotate(urls, cursor, lambda url: request_key(url))
     fetch.order_requests = lambda requests: rotate(requests, cursor, lambda item: request_key(item[0], item[1]))
     try:
+        if module_name in ('src.cafe_brands_a', 'src.cafe_brands_b'):
+            from .cafe_native import collect as collect_native
+            conn.send(('native', collect_native(brand, fetch, previous)))
         result = importlib.import_module(module_name).collect(brand, fetch, previous)
         conn.send(('result', result))
     except BaseException as error:
@@ -181,6 +184,7 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
     process = multiprocessing.get_context('spawn').Process(target=_collect_worker, args=(module_name, brand, previous, cursor, child))
     process.start(); child.close()
     result = None
+    native = {}
     fetch_deadline = deadline - min(5, max(.2, seconds / 10))
     try:
         while time.monotonic() < deadline:
@@ -203,6 +207,9 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
                 except Exception as error:
                     observations.append({'sourceUrl': url, 'checkedAt': today(), 'kind': 'fetch_failed', 'error': type(error).__name__, **({'httpStatus': error.code} if isinstance(error, HTTPError) else {})})
                     parent.send(('error', type(error).__name__ + ': ' + str(error)[:100]))
+            elif event[0] == 'native':
+                native = event[1]
+                budget['cursor'] = cursor  # Targeted checks do not advance the fair discovery cursor.
             elif event[0] == 'result':
                 result = event[1]; break
             else:
@@ -210,6 +217,13 @@ def collect_brand(module_name, brand, config, previous, fetcher, seconds, cursor
         if result is None:
             result = {**fallback, 'status': 'partial' if observations else 'failed'}
             result['details'] = {**fallback['details'], 'reason': fallback['details'].get('reason', 'brand_deadline')}
+        if native:
+            combined = {m['drinkKey']: m for m in native.get('milk', [])}
+            for item in result.get('milk', []):
+                if item.get('drinkKey'): combined[item['drinkKey']] = item
+            result['milk'] = list(combined.values()) + [m for m in result.get('milk', []) if not m.get('drinkKey')]
+            result['observations'] = native.get('observations', []) + result.get('observations', [])
+            if combined: result.setdefault('details', {})['milkStatus'] = 'partial'
         if result.get('status') not in STATES:
             result['status'] = 'review'
         details = dict(result.get('details') or {})

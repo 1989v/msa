@@ -169,7 +169,9 @@ has a short grace period to return partial observations after fetch budgets clos
 Collectors enumerate current official links each run. Detail URLs, including
 POST URL+body identities, rotate after the durable cursor so bounded runs do not
 restart forever at the first products. A budget-limited result is partial, never
-an assertion that all products were refreshed. Index/discovery reads stay first.
+an assertion that all products were refreshed. Five reviewed native-product pages
+are checked first, then index/discovery reads begin; these targeted checks do not
+advance the discovery cursor.
 Blocked or unparsed pages still produce source observations for review.
 Coffee Bean store facts use the current public locator script to discover regions,
 then districts and their actual store listings; no store IDs or names are seeded.
@@ -237,10 +239,63 @@ is parsed only when its payload changes. Individual evidence expires after 21
 days; failed brand runs do not blanket-expire fresh sibling evidence. Neither
 search nor detail calls the official sites. Unobserved menus are never deleted.
 
+### Native milk recipes and scoped evidence-only staging
+
+`GET /api/v1/ranking/cafe/drinks?nativeMilkOnly=true&milkOption=oat` selects
+exact native recipes; omit `milkOption` to select any supported native milk.
+Accepted types are `oat`, `soy`, `almond`, and `lactose-free`. The response retains
+`milkOptions.status=native`, `nativeMilk`, source URL and observation date, with
+empty substitution `options`. Native mode and `verifiedAlternativeMilk=true`
+together return 400. Outside native mode, `milkOption` retains its existing
+verified-substitution behavior. The same parameter is supported by named menu
+comparison; normal filters, full counts and grouping remain server-side.
+
+`src/data/cafe_native_sources.json` contains five reviewed first-party URLs and
+exact product headers. The weekly `cafe_refresh` runtime checks them through the
+same bounded host-serialized transport before ordinary discovery. Each positive
+requires an ingredient statement inside the matched product subtree plus a
+freshly parsed serving/nutrition tuple identical to the existing catalogue.
+Names, neighbouring menu descriptions, and opaque IDs alone grant nothing.
+The Venti page currently proves only the large iced serving, not its jumbo
+serving. Coffee Bean's English “Cold Brew” denotes brewing, not an ICE serving
+label. Milk allergens are retained; no dairy-free or medical claim is inferred.
+A checkpoint retains targeted results even if ordinary collection times out.
+Existing verified substitution evidence takes precedence over native evidence.
+
+The separate staging command reads full existing recipe records and official
+HTTPS pages and saves incremental request bodies locally. It has no publication
+code and never sends nutrition rows:
+
+```bash
+cd ranking/ingest
+python3 -m src.cafe_native --catalogue /tmp/catalogue.json \
+  --report /tmp/native-staging.json
+# Optional exact scope: --brands coffeebanhada,mega,paik
+```
+
+The catalogue is a list of public full recipe responses, or an object whose
+values are such lists. Duplicate stable keys are consolidated. Review each
+report entry's `milk`, quotes, observation hashes and exact tuples. After the
+backend contract and ingest image are released with approval, send each approved
+entry unchanged to `POST /internal/ranking/cafe/refresh` through the authorized
+internal publication path; never use replace-brand `/drinks/bulk`. Retrying uses
+the same run ID and identical body. Verify `changedRows=0`, `publishedMilk`, and
+`errors=[]` via the run-specific GET endpoint before checking public results.
+If the catalogue has changed, collect again rather than weakening associations.
+
+These bodies carry `details.evidenceOnly=true`; the server permits only empty
+nutrition rows and native milk observations in that mode. It adds the ordinary
+bounded run history and updates only relevant per-recipe milk records and the
+compact milk view. Prior `CAFE_REFRESH_LATEST` and `CAFE_COLLECTION_VIEW` payloads
+remain byte-identical, preserving unrelated brand/store facts, prior dates and
+the weekly discovery cursor. Prior evidence dates are never renewed by copying
+collection observations. The regular weekly run still publishes its own normal
+collection summary and source deltas independently.
+
 ### Focused verification
 
 ```bash
-python3 -m unittest tests.test_cafe_refresh tests.test_cafe_load \
+python3 -m unittest tests.test_cafe_native tests.test_cafe_refresh tests.test_cafe_load \
   tests.test_cafe_brands_a tests.test_cafe_brands_b
 # From repository root:
 ./gradlew :ranking:feature:test --tests com.kgd.ranking.RankingAdminAcceptanceTest \

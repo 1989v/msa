@@ -175,11 +175,13 @@ data class CafeDrinkQuery(
     val includeRelated: Boolean = false,
     val verifiedAlternativeMilk: Boolean = false,
     val milkOption: String? = null,
+    val nativeMilkOnly: Boolean = false,
 ) {
-    val requiresAlternativeMilk: Boolean get() = verifiedAlternativeMilk || milkOption != null
+    val requiresAlternativeMilk: Boolean get() = !nativeMilkOnly && (verifiedAlternativeMilk || milkOption != null)
     val selectedGroups: List<String> get() = (groups + listOfNotNull(group)).distinct()
 
     init {
+        require(!nativeMilkOnly || !verifiedAlternativeMilk) { "Choose native or substitution mode" }
         require(milkOption == null || milkOption in CafeAlternativeMilk.types) { "Unknown milk option" }
         require(match in setOf("all", "exact", "similar", "related"))
         require(drinkName == null || drinkName.length <= 255) { "Drink name too long" }

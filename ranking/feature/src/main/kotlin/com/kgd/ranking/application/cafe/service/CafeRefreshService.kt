@@ -66,6 +66,7 @@ class CafeRefreshService(private val store: RankingAdminPort, private val ingest
     override fun refresh(request: CafeRefreshRequest): CafeRefreshResult {
         require(request.runId.matches(Regex("[A-Za-z0-9._-]{1,100}")) && request.brandSlug.matches(Regex("[a-z0-9-]{1,40}")))
         require(listOf(request.status, request.menuStatus, request.milkStatus).all { it in states })
+        require(request.details["evidenceOnly"] != true || (request.rows.isEmpty() && request.milk.all { it.status == "native" })) { "Evidence-only batches contain native evidence only" }
         require(request.rows.size <= 5000 && request.milk.size <= 5000 && request.observations.size <= 1000 && request.observations.toString().length <= 4_000_000)
         val fingerprint = digest(listOf(request.brandSlug, request.status, request.menuStatus, request.milkStatus,
             request.rows.map { listOf(it.newRow?.toDomain()?.let(::content), it.newRow?.checkedAt, it.drinkKey, it.fields, it.rawNutrition, it.sourceUrl, it.checkedAt) }.sortedBy(::stable),
@@ -138,8 +139,11 @@ class CafeRefreshService(private val store: RankingAdminPort, private val ingest
                     require(evidence.options.all { it in CafeAlternativeMilk.types || it == "low-fat" })
                     require(evidence.status != "verified" || evidence.options.isNotEmpty())
                     require(evidence.status != "unavailable" || evidence.options.isEmpty())
+                    require(evidence.status != "native" || (evidence.nativeMilk in CafeAlternativeMilk.types && evidence.options.isEmpty()))
                     val row = current[evidence.drinkKey] ?: error("Exact recipe required")
                     require(milkMatches(row, evidence)) { "Evidence serving/nutrition association mismatch" }
+                    // A recipe may already have confirmed changeable options; native describes its base only.
+                    if (evidence.status == "native" && store.milkStatus(old[CafeDrinkKey.of(row)] ?: row) == "verified") return@forEachIndexed
                     val references = store.milkReferences(old[CafeDrinkKey.of(row)] ?: row)
                     val renewed = evidence.copy(lactoseFreeRecipeKey = evidence.lactoseFreeRecipeKey ?: references.first, oatRecipeKey = evidence.oatRecipeKey ?: references.second)
                     store.saveMilk(CafeRefreshMilkRecord(request.brandSlug, renewed)); published += requireNotNull(evidence.drinkKey)
