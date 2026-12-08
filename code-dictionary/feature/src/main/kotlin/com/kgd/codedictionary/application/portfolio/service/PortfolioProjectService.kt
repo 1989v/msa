@@ -17,9 +17,10 @@ import org.springframework.transaction.annotation.Transactional
  * `/portfolio` 공개 아카이브 조립 (ADR-0066 개정).
  *
  * 메인 타임라인([PortfolioTimelineService])과 **공개 범위가 다르다.** 타임라인은 개인
- * 프로젝트만 싣지만 여기는 공개로 표시된 것 전부를 싣는다 — 대신 **어느 회사에서 한
- * 일인지는 나가지 않는다.** 회사를 지우는 일은 DTO 가 맡는다: 필드가 없으므로 이 서비스가
- * 실수로 채울 방법이 없다.
+ * 프로젝트만 싣지만 여기는 회사에서 한 일도 싣는다 — 대신 **어느 회사에서 한 일인지는
+ * 나가지 않고**, 공개용으로 따로 쓴 제목 · 요약만 나가며 성과 지표는 빠진다
+ * (`ResumeProject.publicText`). 공개용 글이 없는 회사 업무는 목록에서 빠진다.
+ * 회사를 지우는 일은 DTO 가 맡는다: 필드가 없으므로 이 서비스가 실수로 채울 방법이 없다.
  *
  * 그래서 회사 저장소를 주입하지 않는다. 쓰지 않는 의존이 있으면 다음 사람이 쓴다.
  */
@@ -48,9 +49,11 @@ class PortfolioProjectService(
 
         val projects = projectRepository.findAllPublished()
             .sortedBy { it.orderNo }
-            .map { project ->
+            .mapNotNull { project ->
+                val text = project.publicText() ?: return@mapNotNull null
                 PortfolioProjectDto.from(
                     project = project,
+                    text = text,
                     category = project.categoryId?.let { categoryById[it] },
                     tags = project.id
                         ?.let { skillIdsByProject[it] }

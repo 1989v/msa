@@ -1,5 +1,6 @@
 package com.kgd.codedictionary.application.portfolio.dto
 
+import com.kgd.codedictionary.domain.resume.model.PublicProjectText
 import com.kgd.codedictionary.domain.resume.model.ResumeCategory
 import com.kgd.codedictionary.domain.resume.model.ResumeCodeSnippet
 import com.kgd.codedictionary.domain.resume.model.ResumeProject
@@ -16,6 +17,9 @@ import com.kgd.codedictionary.domain.resume.model.ResumeProject
  * 본문은 **공개용 컬럼만** 싣는다. 게이트 뒤 본문(`bodyMarkdown`)에는 장애 대응의 구체적
  * 경위가 들어가므로 이 DTO 는 그 필드를 아예 모른다 — 이름이 비슷해 실수하기 쉬운 자리라
  * 필드 자체를 두지 않았다.
+ *
+ * 제목 · 요약 · 지표는 프로젝트에서 직접 읽지 않고 [PublicProjectText] 로만 받는다 — 회사에서 한 일은
+ * 공개용으로 따로 쓴 글만 나가고 지표는 빠진다는 규칙이 도메인 한 곳에만 있게 하려는 것이다.
  */
 data class PortfolioProjectsDto(
     val projects: List<PortfolioProjectDto>,
@@ -36,15 +40,16 @@ data class PortfolioProjectDto(
     companion object {
         fun from(
             project: ResumeProject,
+            text: PublicProjectText,
             category: ResumeCategory?,
             tags: List<String>,
             snippets: List<PortfolioSnippetDto> = emptyList(),
         ) = PortfolioProjectDto(
-            title = project.title,
+            title = text.title,
             categoryCode = category?.code,
-            summary = project.summary,
+            summary = text.summary,
             body = project.publicBodyMarkdown,
-            metrics = project.metrics,
+            metrics = text.metrics,
             tags = tags,
             snippets = snippets,
             orderNo = project.orderNo,

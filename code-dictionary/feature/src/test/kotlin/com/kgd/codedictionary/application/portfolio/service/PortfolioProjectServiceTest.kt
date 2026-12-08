@@ -47,6 +47,8 @@ class PortfolioProjectServiceTest : BehaviorSpec({
         categoryId = null,
         period = null,
         summary = null,
+        publicTitle = null,
+        publicSummary = null,
         bodyMarkdown = null,
         publicBodyMarkdown = "공개 본문",
         metrics = emptyList(),
@@ -54,6 +56,16 @@ class PortfolioProjectServiceTest : BehaviorSpec({
         detailSlug = null,
         orderNo = 0,
         published = true,
+    )
+
+    fun companyWork(id: Long, publicTitle: String?, publicSummary: String? = null) = project(id).copy(
+        title = "사내 이름이 든 제목 $id",
+        companyId = 7L,
+        summary = "파트너 정책과 내부 이름이 든 요약",
+        publicTitle = publicTitle,
+        publicSummary = publicSummary,
+        metrics = listOf("CTR +3.4%", "초당 2만 유입 장애"),
+        orderNo = id.toInt(),
     )
 
     fun snippet(id: Long, projectId: Long, code: String) = ResumeCodeSnippet(
@@ -102,6 +114,43 @@ class PortfolioProjectServiceTest : BehaviorSpec({
             then("전문이 실린다") {
                 snippetDto.locked shouldBe false
                 snippetDto.code shouldBe longCode
+            }
+        }
+    }
+
+    given("회사에서 한 일과 개인 프로젝트가 섞여 있을 때") {
+        every { projectRepository.findAllPublished() } returns listOf(
+            companyWork(10L, publicTitle = "검색어 의도 해석", publicSummary = "검색어에서 지역 의도를 읽어 정렬에 반영"),
+            companyWork(11L, publicTitle = null),
+            project(12L).copy(title = "개인 프로젝트", summary = "개인 요약", metrics = listOf("서비스 19개"), orderNo = 12),
+        )
+        every { codeSnippetRepository.snippetsByProject() } returns emptyMap()
+
+        `when`("공개면에서 조회하면") {
+            val result = service.projects(unlocked = true).projects
+
+            then("회사 업무는 공개용 제목 · 요약만 나가고 성과 지표는 빠진다") {
+                val work = result.first()
+                work.title shouldBe "검색어 의도 해석"
+                work.summary shouldBe "검색어에서 지역 의도를 읽어 정렬에 반영"
+                work.metrics shouldBe emptyList()
+            }
+
+            then("공개용 제목이 없는 회사 업무는 목록에 없다 — 이력서용 제목으로 대신 나가지 않는다") {
+                result.map { it.title } shouldBe listOf("검색어 의도 해석", "개인 프로젝트")
+            }
+
+            then("이력서용 제목 · 요약 · 지표는 응답 어디에도 없다") {
+                val everything = result.joinToString("|") { "${it.title}|${it.summary}|${it.metrics}" }
+                everything.contains("사내 이름") shouldBe false
+                everything.contains("파트너 정책") shouldBe false
+                everything.contains("CTR") shouldBe false
+            }
+
+            then("개인 프로젝트는 쓴 그대로 지표까지 나간다") {
+                val own = result.last()
+                own.summary shouldBe "개인 요약"
+                own.metrics shouldBe listOf("서비스 19개")
             }
         }
     }

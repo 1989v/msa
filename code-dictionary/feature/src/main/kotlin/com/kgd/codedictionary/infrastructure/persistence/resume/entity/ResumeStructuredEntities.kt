@@ -153,6 +153,8 @@ class ResumeProjectJpaEntity(
     startMonth: LocalDate? = null,
     endMonth: LocalDate? = null,
     summary: String? = null,
+    publicTitle: String? = null,
+    publicSummary: String? = null,
     bodyMarkdown: String? = null,
     publicBodyMarkdown: String? = null,
     metrics: List<String> = emptyList(),
@@ -182,6 +184,14 @@ class ResumeProjectJpaEntity(
 
     @Column(length = 500)
     var summary: String? = summary
+        private set
+
+    @Column(name = "public_title", length = 200)
+    var publicTitle: String? = publicTitle
+        private set
+
+    @Column(name = "public_summary", length = 500)
+    var publicSummary: String? = publicSummary
         private set
 
     @Column(name = "body_markdown", columnDefinition = "MEDIUMTEXT")
@@ -216,6 +226,8 @@ class ResumeProjectJpaEntity(
         startMonth = project.period?.start?.toDate()
         endMonth = project.period?.end?.toDate()
         summary = project.summary
+        publicTitle = project.publicTitle
+        publicSummary = project.publicSummary
         bodyMarkdown = project.bodyMarkdown
         publicBodyMarkdown = project.publicBodyMarkdown
         metrics = project.metrics
@@ -231,6 +243,8 @@ class ResumeProjectJpaEntity(
         categoryId = categoryId,
         period = startMonth?.let { CareerPeriod(it.toYearMonth(), endMonth?.toYearMonth()) },
         summary = summary,
+        publicTitle = publicTitle,
+        publicSummary = publicSummary,
         bodyMarkdown = bodyMarkdown,
         publicBodyMarkdown = publicBodyMarkdown,
         metrics = metrics,
@@ -249,6 +263,8 @@ class ResumeProjectJpaEntity(
             startMonth = project.period?.start?.toDate(),
             endMonth = project.period?.end?.toDate(),
             summary = project.summary,
+            publicTitle = project.publicTitle,
+            publicSummary = project.publicSummary,
             bodyMarkdown = project.bodyMarkdown,
             publicBodyMarkdown = project.publicBodyMarkdown,
             metrics = project.metrics,

@@ -152,6 +152,8 @@ export interface ResumeProject {
   endMonth: string | null;
   ongoing: boolean;
   summary: string | null;
+  publicTitle: string | null;
+  publicSummary: string | null;
   bodyMarkdown: string | null;
   publicBodyMarkdown: string | null;
   metrics: string[];

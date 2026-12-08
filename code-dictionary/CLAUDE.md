@@ -54,6 +54,7 @@ FE 는 별도 앱이 아니라 **portal-fe 단일 SPA 의 메인 콘텐츠**로 
 | `GET /api/v1/services` | 서비스 카탈로그 |
 | `GET /api/v1/portfolio/cards`, `/cards/{id}` | 포트폴리오 카드 목록/상세 (PUBLIC 만) |
 | `GET /api/v1/portfolio/timeline` | 메인 타임라인 — 재직 기간·직무 + **개인 프로젝트만** (ADR-0066) |
+| `GET /api/v1/portfolio/projects` | `/portfolio` 아카이브 — 개인 프로젝트는 그대로, **회사에서 한 일은 공개용 제목·요약·본문만**(지표·회사명 없음). 공개용 제목이 없는 회사 업무는 빠진다 (ADR-0066 개정 2026-12-09) |
 | `GET /api/v1/display/services` | 메인 전시 서비스 (HOLD 제외) |
 | `/api/v1/admin/display/services` | 전시 CRUD (ROLE_ADMIN) |
 | `GET /api/v1/resume/status` | 이력서 공개 여부 (게이트 없음 — 메인 진입점 판단용) |
@@ -66,6 +67,13 @@ FE 는 별도 앱이 아니라 **portal-fe 단일 SPA 의 메인 콘텐츠**로 
 - 포트폴리오 상세에서 PRIVATE 카드는 NOT_FOUND (존재 여부 은닉)
 - JpaEntity 가변 컬럼은 `private set` + 엔티티 메서드 변경 (entity-mutation.md)
 - 무거운 조회는 Repository interface `@Query` 대신 Querydsl QueryRepository (jpa-persistence.md §5)
+
+### ★ 회사에서 한 일이 공개면에 나가는 글은 `ResumeProject.publicText()` 만 정한다
+
+`/portfolio` 응답의 제목 · 요약 · 지표를 `project.title` · `summary` · `metrics` 에서 직접 읽지 않는다.
+이력서용 글에는 내부 이름과 성과 수치가 들어간다 — 공개면은 `public_title` · `public_summary` 만 읽고 회사 업무의 지표는 싣지 않는다.
+공개용 제목이 없는 회사 업무를 이력서용 제목으로 대신 내보내는 분기를 넣지 않는다(새 항목이 아무도 고르지 않은 채 공개된다).
+어드민의 프로젝트 저장은 전체 저장이라, `resume_project` 에 컬럼을 더하면 admin-fe 폼도 같이 보내야 다음 저장에서 지워지지 않는다.
 
 ### ★ 도메인을 폴드할 때 고치는 곳은 **세 군데**다
 

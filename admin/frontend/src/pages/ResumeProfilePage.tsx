@@ -29,6 +29,8 @@ const EMPTY_PROJECT = {
   startMonth: '',
   endMonth: '',
   summary: '',
+  publicTitle: '',
+  publicSummary: '',
   bodyMarkdown: '',
   publicBodyMarkdown: '',
   metrics: '',
@@ -222,6 +224,7 @@ export function ResumeProfilePage() {
                     <Button size="sm" variant="outline" onClick={() => setProject({
                       id: p.id, title: p.title, companyId: p.companyId, categoryId: p.categoryId,
                       startMonth: p.startMonth ?? '', endMonth: p.endMonth ?? '', summary: p.summary ?? '',
+                      publicTitle: p.publicTitle ?? '', publicSummary: p.publicSummary ?? '',
                       bodyMarkdown: p.bodyMarkdown ?? '',
                       publicBodyMarkdown: p.publicBodyMarkdown ?? '',
                       metrics: p.metrics.join('\n'), skillIds: p.skills.map((s) => s.id),
@@ -260,6 +263,15 @@ export function ResumeProfilePage() {
           <textarea className="h-20 w-full rounded-md border border-zinc-300 bg-transparent p-2 text-sm dark:border-zinc-700"
             placeholder="요약 — 카드에 항상 보인다. 2~3줄로"
             value={project.summary} onChange={(e) => setProject({ ...project, summary: e.target.value })} />
+          {project.companyId != null && (
+            <>
+              <Input placeholder="공개용 제목 — /portfolio 에 나갑니다. 비워 두면 /portfolio 에서 빠집니다"
+                value={project.publicTitle} onChange={(e) => setProject({ ...project, publicTitle: e.target.value })} />
+              <textarea className="h-20 w-full rounded-md border border-zinc-300 bg-transparent p-2 text-sm dark:border-zinc-700"
+                placeholder="공개용 요약 — /portfolio 카드에 보입니다. 내부 이름·성과 수치·파트너 정책은 적지 않습니다"
+                value={project.publicSummary} onChange={(e) => setProject({ ...project, publicSummary: e.target.value })} />
+            </>
+          )}
           <textarea className="h-40 w-full rounded-md border border-zinc-300 bg-transparent p-2 font-mono text-xs dark:border-zinc-700"
             placeholder="상세 — 이력서(게이트 뒤) 전용. 장애 경위 등 구체적인 내용"
             value={project.bodyMarkdown} onChange={(e) => setProject({ ...project, bodyMarkdown: e.target.value })} />
@@ -267,7 +279,7 @@ export function ResumeProfilePage() {
             placeholder="공개용 상세 — /portfolio 에 나간다. 설계 판단만, 장애 수치·경위 금지"
             value={project.publicBodyMarkdown} onChange={(e) => setProject({ ...project, publicBodyMarkdown: e.target.value })} />
           <textarea className="h-24 w-full rounded-md border border-zinc-300 bg-transparent p-2 text-sm dark:border-zinc-700"
-            placeholder="성과 지표 — 한 줄에 하나 (예: CTR +3.4%)"
+            placeholder="성과 지표 — 한 줄에 하나 (예: CTR +3.4%). 회사 업무의 지표는 이력서에만 나갑니다"
             value={project.metrics} onChange={(e) => setProject({ ...project, metrics: e.target.value })} />
           <div>
             <div className="mb-1 text-xs text-zinc-500">
@@ -310,6 +322,7 @@ export function ResumeProfilePage() {
                 id: project.id ?? undefined, title: project.title, companyId: project.companyId,
                 categoryId: project.categoryId, startMonth: blankToNull(project.startMonth),
                 endMonth: blankToNull(project.endMonth), summary: blankToNull(project.summary),
+                publicTitle: blankToNull(project.publicTitle), publicSummary: blankToNull(project.publicSummary),
                 bodyMarkdown: blankToNull(project.bodyMarkdown),
                 publicBodyMarkdown: blankToNull(project.publicBodyMarkdown),
                 metrics: splitList(project.metrics), skillIds: project.skillIds,

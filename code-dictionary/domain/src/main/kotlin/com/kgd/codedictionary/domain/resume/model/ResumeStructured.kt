@@ -50,6 +50,9 @@ data class ResumeProject(
     val categoryId: Long?,
     val period: CareerPeriod?,
     val summary: String?,
+    /** 공개면(`/portfolio`) 전용 제목 · 요약. 회사에서 한 일은 이 둘만 공개면에 나간다 */
+    val publicTitle: String?,
+    val publicSummary: String?,
     val bodyMarkdown: String?,
     /** 공개면(`/portfolio`) 전용 서술. 게이트 뒤 본문과 수위가 다르다. */
     val publicBodyMarkdown: String?,
@@ -66,7 +69,28 @@ data class ResumeProject(
             throw BusinessException(ErrorCode.INVALID_INPUT, "프로젝트 제목은 비어 있을 수 없습니다")
         }
     }
+
+    /**
+     * 공개면(`/portfolio`)에 싣는 글. 올리지 않을 프로젝트면 null 이다.
+     *
+     * 개인 프로젝트는 쓴 그대로 나간다. 회사에서 한 일은 공개용으로 따로 쓴 제목 · 요약만 나가고
+     * 성과 지표는 싣지 않는다 — 이력서용 제목 · 요약 · 지표에는 내부 이름과 수치가 들어가기 때문이다.
+     * 공개용 제목이 없는 회사 업무는 공개면에 올리지 않는다(이력서에는 그대로 있다).
+     * 이력서용 글로 대신 채우지 않는 이유: 그러면 새로 넣은 회사 업무가 아무도 고르지 않은 채 공개된다.
+     */
+    fun publicText(): PublicProjectText? = when {
+        companyId == null -> PublicProjectText(title, summary, metrics)
+        publicTitle.isNullOrBlank() -> null
+        else -> PublicProjectText(publicTitle, publicSummary?.takeIf { it.isNotBlank() }, emptyList())
+    }
 }
+
+/** 공개면에 나가는 프로젝트의 글 — [ResumeProject.publicText] 만 만든다 */
+data class PublicProjectText(
+    val title: String,
+    val summary: String?,
+    val metrics: List<String>,
+)
 
 data class ResumeSkillGroup(
     val id: Long?,

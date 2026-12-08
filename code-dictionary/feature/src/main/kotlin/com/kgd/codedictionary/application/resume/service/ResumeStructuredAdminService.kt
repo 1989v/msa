@@ -91,6 +91,8 @@ class ResumeStructuredAdminService(
                 categoryId = request.categoryId,
                 period = period,
                 summary = request.summary,
+                publicTitle = request.publicTitle?.trim()?.takeIf { it.isNotEmpty() },
+                publicSummary = request.publicSummary?.trim()?.takeIf { it.isNotEmpty() },
                 bodyMarkdown = request.bodyMarkdown,
                 publicBodyMarkdown = request.publicBodyMarkdown,
                 metrics = request.metrics ?: emptyList(),
