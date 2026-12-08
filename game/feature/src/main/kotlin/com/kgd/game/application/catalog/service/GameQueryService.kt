@@ -41,6 +41,7 @@ class GameQueryService(
     private val shortLinks: ShortLinks,
     private val platformReleases: GamePlatformReleasePort,
     private val recentPlays: com.kgd.game.application.play.port.RecentPlayPort,
+    private val favoriteCounts: com.kgd.game.application.catalog.port.FavoriteCountPort,
 ) : ListGamesUseCase, GetGameDetailUseCase, GetSimilarGamesUseCase, GetGameCollectionsUseCase {
     companion object {
         private const val COLLECTION_SIZE = 10
@@ -86,7 +87,7 @@ class GameQueryService(
     }
 
     /**
-     * 인기순 — 최근 세 달의 플레이와 평점으로 매긴 점수 순.
+     * 인기순 — 최근 세 달의 플레이와 찜 수, 평점으로 매긴 점수 순.
      *
      * 조건에 맞는 게임을 모두 읽어 점수로 줄 세운 뒤 쪽을 자른다. 점수가 세션 집계에서 나와 SQL 정렬에 실을 수 없고,
      * 카탈로그가 수백 종 아래라 한 번에 읽어도 가볍다. 점수가 같으면 평점이 높은 쪽, 그다음은 새로 나온 쪽이 앞선다.
@@ -95,6 +96,7 @@ class GameQueryService(
         val all = gameRepository.search(query.tag, query.genre, GameSort.NEW, PageRequest.of(0, POPULAR_POOL)).content
         val statsByGameId = statsOf(all)
         val recent = recentPlays.countSince(Instant.now().minus(GamePopularity.WINDOW_DAYS, ChronoUnit.DAYS))
+        val favorites = favoriteCounts.counts()
         val newestFirst = all.withIndex().associate { (index, game) -> game.id to index }
         fun rating(game: Game): Double {
             val stats = statsByGameId[game.id]
@@ -103,7 +105,13 @@ class GameQueryService(
         fun score(game: Game): Double {
             val stats = statsByGameId[game.id]
             val plays = recent[game.id]
-            return GamePopularity.score(plays?.plays ?: 0, plays?.engaged ?: 0, stats?.ratingSum ?: 0, stats?.ratingCount ?: 0)
+            return GamePopularity.score(
+                recentPlays = plays?.plays ?: 0,
+                recentEngaged = plays?.engaged ?: 0,
+                favorites = favorites[game.slug] ?: 0,
+                ratingSum = stats?.ratingSum ?: 0,
+                ratingCount = stats?.ratingCount ?: 0,
+            )
         }
         val ranked = all.sortedWith(
             compareByDescending<Game> { score(it) }.thenByDescending { rating(it) }.thenBy { newestFirst[it.id] },

@@ -149,7 +149,7 @@ it('아래 전체 목록은 인기순으로 시작해 이어서 받고, 칩으�
   // 인기순 첫 쪽 18장, 기준을 한 줄로 밝힌다
   await waitFor(() => expect(feed.getAllByRole('link', { name: /^popular \d/ })).toHaveLength(18));
   expect(feed.getByRole('button', { name: '인기' })).toHaveAttribute('aria-pressed', 'true');
-  expect(feed.getByText('인기순은 최근 3개월의 플레이와 평점으로 매깁니다.')).toBeTruthy();
+  expect(feed.getByText('인기순은 최근 3개월의 플레이와 찜, 평점으로 매깁니다.')).toBeTruthy();
   expect(feed.getByText('40종')).toBeTruthy();
 
   // 더 받으면 뒤에 붙는다 — 마지막 쪽까지 받으면 버튼이 사라진다

@@ -97,7 +97,7 @@ FE 는 웹에서 랭킹 아래, 좁은 화면에서 랭킹 다음 탭. **노트�
 
 | Prefix | 설명 |
 |--------|------|
-| `GET /api/v1/games` (+`?tag=&genre=&sort=trending\|popular\|new\|top`) | 공개 리스트 (**PUBLISHED + BETA** — 플레이 가능한 상태만). `trending` 은 이번 주, `popular` 는 최근 세 달 |
+| `GET /api/v1/games` (+`?tag=&genre=&sort=trending\|popular\|new\|top`) | 공개 리스트 (**PUBLISHED + BETA** — 플레이 가능한 상태만). `trending` 은 이번 주, `popular` 는 최근 세 달의 플레이 · 찜 · 평점 |
 | `GET /api/v1/games/{slug}/me` | **로그인 전용** 개인 기록 — 플레이 횟수·총 시간·마지막 플레이(끝난 세션만), 내 최고 기록과 순위, 이어하기 유무. 게이트웨이 `game-my-record` 라우트가 인증 경계다 (필터 없는 `games/**` 캐치올보다 **먼저** 선언해야 한다) |
 | `GET /api/v1/games/collections`, `/tags` | 홈 큐레이션 행 / 태그 목록 |
 | `GET /api/v1/games/{slug}`, `/{slug}/similar` | 상세(BETA 노출 허용) / 태그 교집합 유사 게임 |
@@ -308,15 +308,19 @@ kubectl -n commerce create secret generic game-hmac \
   아니라 `pagehide` 에서도 `keepalive` 로 보낸다(axios 는 언로드를 못 넘긴다).
   무게 상수는 **도메인에만 있고 정렬 SQL 이 그 값을 읽는다** — 숫자를 SQL 에 적으면 화면이
   보여 주는 점수와 정렬이 서로 다른 순위를 갖게 된다
-- **「인기순」(`GameSort.POPULAR`)은 최근 세 달의 플레이에 평점을 곱한 점수다** — 게임 홈 아래의 전체 목록이 쓴다.
-  점수는 `(연 횟수 + ENGAGED_WEIGHT × 실제로 논 판) × (1 + 보정 평점 / 10)` 이고 식은 도메인(`GamePopularity`)에만 있다.
+- **「인기순」(`GameSort.POPULAR`)은 최근 세 달의 플레이와 찜 수에 평점을 곱한 점수다** — 게임 홈 아래의 전체 목록이 쓴다.
+  점수는 `(연 횟수 + ENGAGED_WEIGHT × 실제로 논 판 + FAVORITE_WEIGHT × 찜 수) × (1 + 보정 평점 / 10)` 이고 식은 도메인(`GamePopularity`)에만 있다.
+  찜 하나는 끝까지 논 한 판(1 + 2)과 같은 무게이고 기간으로 자르지 않는다(지금 아껴 둔 사람의 수).
   보정 평점은 7점짜리 기준 표 다섯 장을 미리 얹은 평균이라, 한 표짜리 만점이 백 표짜리 9점을 이기지 않는다.
-  곱하는 값이 1~2 사이라 평점이 플레이를 뒤집지는 못한다(두 배 넘게 더 논 게임이 앞선다).
+  곱하는 값이 1~2 사이라 평점이 앞의 합을 뒤집지는 못한다.
   **SQL 로 줄 세우지 않는다** — 최근 플레이는 `game_play_session` 을 기간으로 세야 나오는 값이라(`RecentPlayPort`),
   서비스가 조건에 맞는 게임을 모두 읽어(상한 500) 점수로 줄 세우고 쪽을 자른다. 주간 카운터처럼 표에 구워 두지 않은 이유는
   세 달 창은 되돌리기(reset)로 못 만들고, 카탈로그가 백 종 아래라 요청마다 세도 가볍기 때문이다. 카탈로그가 상한에 가까워지면
-  점수를 미리 구워 두는 쪽으로 바꾼다. **찜(좋아요)은 점수에 없다** — 찜은 위시리스트 서비스가 갖고 있고 게임 서비스는
-  그쪽을 실행 중에 부르지 않는다. 넣으려면 서비스 간 연동(주기 수집이나 이벤트)을 먼저 정해야 한다
+  점수를 미리 구워 두는 쪽으로 바꾼다.
+  **찜 수는 위시리스트에서 10분마다 받아 메모리에 둔다**(`FavoriteCountAdapter` → account 파드의 `/internal/wishlist/target-counts?type=GAME&min=1`).
+  목록 요청은 받아 둔 값만 읽고 그쪽을 부르지 않는다 — 위시리스트가 느리거나 죽어도 목록은 나간다. 받지 못한 동안에는 앞서 받은 값을 쓰고,
+  한 번도 받지 못했으면 찜 없이 점수를 매긴다(로그 `찜 집계를 받지 못했다`). 파드가 뜬 뒤 첫 수집까지 30초는 찜이 빠진 순서다.
+  account 로 들어가는 길은 NetworkPolicy `allow-content-to-account` 가 연다 — 빠지면 에러 없이 찜만 빠진다
 - GameStats 는 프로젝션 — 원본 이벤트 집계는 analytics(ClickHouse) 소유, 실시간 카운터를 Game row 에 두지 않는다
 - `game:feature` 는 codedictionary 컨텍스트 빈을 직접 주입하지 않는다 (교차 import 금지, ADR-0058 불변식)
 

@@ -16,6 +16,8 @@
 #   - search-batch → account  (attractionApiReindexJob 이 찜 집계를 회차당 한 번, wishlist 는 account 폴드)
 #     → 22-allow-search-batch-to-account.yaml. 따로 둔 이유: verifyPodTopology 의 host-of 검사가 파일 단위라
 #       (첫 host-of 하나 · 파일 안 모든 이름과 대조) 이 파일에 넣으면 검사가 물리지 않고 아래 atlas 검사도 밀려난다.
+#   - content → account       (게임 인기순 점수가 찜 수를 10분마다 한 번, game 은 content · wishlist 는 account 폴드)
+#     → 23-allow-content-to-account.yaml. 22 와 같은 이유로 파일을 따로 둔다.
 #   - search → content        (질의 이해가 쓰는 분류 코드표 조회, ADR-0090 D8)
 #     ADR-0093: place 는 content 파드로 폴드됐다.
 #

@@ -21,5 +21,9 @@ spring:
       host: redis-1
       port: 6379
 
+game:
+  wishlist:
+    url: http://account:8093
+
 opensearch:
   uris: http://opensearch:9200

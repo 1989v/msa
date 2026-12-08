@@ -50,6 +50,14 @@ interface GameStatsRepositoryPort {
     fun save(stats: GameStats): GameStats
 }
 
+/**
+ * 게임별 찜 수 — 인기 점수에 쓴다. 키는 게임 슬러그이고 찜이 없는 게임은 지도에 없다.
+ * 찜은 위시리스트 서비스가 갖고 있다. 이 포트는 받아 둔 값을 줄 뿐 요청마다 그쪽을 부르지 않는다.
+ */
+interface FavoriteCountPort {
+    fun counts(): Map<String, Long>
+}
+
 interface GameTagRepositoryPort {
     fun findAll(): List<GameTag>
 }

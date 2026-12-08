@@ -107,6 +107,9 @@ place:
 
 # ADR-0059: 게임 세션 이벤트 토픽 (수신: analytics)
 game:
+  # 찜 집계 — 인기순 점수에 쓴다. wishlist 는 account 파드에 폴드돼 있다(ADR-0093)
+  wishlist:
+    url: ${WISHLIST_SERVICE_URL:http://localhost:8093}
   kafka:
     topics:
       session-started: game.session.started

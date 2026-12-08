@@ -1,0 +1,28 @@
+# content → account : 게임의 인기순 점수가 찜 수(`/internal/wishlist/target-counts?type=GAME`)를 10분마다 한 번 받는다.
+#   game 은 content 파드에, wishlist 는 account 파드에 폴드돼 있다(ADR-0093). kgd.io/host-of 로 「wishlist 패키지를 담은 파드」를
+#   가리킨다 — 폴드가 옮겨 가면 verifyPodTopology 가 잡는다. 그 검사가 파일 단위라 이 파일 하나에 정책 하나만 둔다.
+#   빠뜨리면 게임은 찜 없이 점수를 매기고(실패를 삼키고 앞서 받은 값을 쓴다) 로그에 「찜 집계를 받지 못했다」 만 남는다.
+#   경로 차단은 게이트웨이가 맡는다 — `/internal` 을 라우팅하지 않는다(GatewayRouteAuthSpec).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-content-to-account
+  namespace: commerce
+  annotations:
+    kgd.io/host-of: wishlist
+  labels:
+    app.kubernetes.io/part-of: commerce-platform
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: account
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: content
+      ports:
+        - { port: http, protocol: TCP }
