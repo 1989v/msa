@@ -468,7 +468,7 @@ images:
     newTag: d687597
   - name: commerce/sideapp
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/sideapp
-    newTag: d687597
+    newTag: 1920e6a
   - name: commerce/woodland
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/woodland
     newTag: 7c294fa
