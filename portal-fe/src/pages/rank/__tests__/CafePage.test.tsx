@@ -788,7 +788,7 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   const rows = [recipe('oat', 'verified', ['oat']), recipe('lactose', 'verified', ['lactose-free']), recipe('lowfat', 'verified', ['low-fat']), recipe('native', 'native', ['oat']), recipe('unavailable', 'unavailable', ['oat']), recipe('unknown', undefined, [])];
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
   const router = setup('/cafe?verifiedAlternativeMilk=true');
-  const selector = screen.getByRole('combobox', { name: '대체 우유 변경 조건' });
+  const selector = screen.getByRole('combobox', { name: '우유 종류' });
   expect(selector).toHaveValue('any');
   await screen.findAllByRole('table');
   const table = screen.getByRole('region', { name: '검색 결과' });
@@ -802,9 +802,9 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
   expect(await screen.findByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 0개')).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
   act(() => router.navigate(-1));
-  await waitFor(() => expect(screen.getByRole('combobox', { name: '대체 우유 변경 조건' })).toHaveValue('oat'));
+  await waitFor(() => expect(screen.getByRole('combobox', { name: '우유 종류' })).toHaveValue('oat'));
   await screen.findByRole('table');
-  fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: '' } });
+  fireEvent.change(screen.getByRole('combobox', { name: '우유 종류' }), { target: { value: '' } });
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).has('milkOption')).toBe(false));
   expect(new URLSearchParams(router.state.location.search).has('verifiedAlternativeMilk')).toBe(false);
 });
@@ -827,14 +827,14 @@ it('composes rapid scope and milk changes in both directions without restoring a
   const router = setup('/cafe?view=nearby&q=라떼&milkOption=soy');
   act(() => {
     fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
-    fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: '' } });
+    fireEvent.change(screen.getByRole('combobox', { name: '우유 종류' }), { target: { value: '' } });
   });
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('view')).toBe('compare'));
   expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'false');
   expect(new URLSearchParams(router.state.location.search).has('milkOption')).toBe(false);
   act(() => {
     fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
-    fireEvent.change(screen.getByRole('combobox', { name: '대체 우유 변경 조건' }), { target: { value: 'oat' } });
+    fireEvent.change(screen.getByRole('combobox', { name: '우유 종류' }), { target: { value: 'oat' } });
   });
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('view')).toBe('nearby'));
   expect(new URLSearchParams(router.state.location.search).get('milkOption')).toBe('oat');

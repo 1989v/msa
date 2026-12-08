@@ -321,7 +321,8 @@ export default function CafeQuickCompare({
     exact: cafeTemperatureCards(matchRows.filter(row => row.matchType === "EXACT")).length,
     similar: cafeTemperatureCards(matchRows.filter(row => row.matchType === "SIMILAR")).length,
   }), [matchRows]);
-  const showMatchControls = !milkGrouped || !catalogue.isSuccess || matchCounts.all > 0 || (filters.match ?? 'all') !== 'all';
+  const activeMatch = (filters.match ?? 'all') !== 'all';
+  const showMatchControls = !milkGrouped || activeMatch || !!(filters.q?.trim() || filters.drinkName?.trim());
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
