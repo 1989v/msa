@@ -432,7 +432,7 @@ images:
     newTag: 8ab3321
   - name: commerce/gifticon-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/gifticon-fe
-    newTag: 6a1889c
+    newTag: 184c35b
   - name: commerce/place-ingest
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/place-ingest
     newTag: 72d6117
