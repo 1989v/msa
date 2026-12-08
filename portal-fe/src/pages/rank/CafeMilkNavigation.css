@@ -1,0 +1,14 @@
+.cafe-milk-navigation { position: sticky; top: var(--gnb-height, 4rem); z-index: 3; display: flex; flex-wrap: wrap; gap: var(--ko-space-2); padding-block: var(--ko-space-2); background: var(--cafe-bg); border-block-end: 1px solid var(--cafe-line); }
+.cafe-milk-navigation a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding-inline: var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); color: var(--cafe-cta); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
+.cafe-milk-navigation a:hover { background: var(--cafe-soft); }
+.cafe-milk-destination { scroll-margin-block-start: calc(var(--gnb-height, 4rem) + 7rem); }
+.cafe-milk-navigation a:focus-visible, .cafe-milk-destination:focus { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .cafe-page .cafe-nearby-inline--recipes:has(> .cafe-milk-navigation) > .cafe-milk-navigation { grid-column: 1 / -1; grid-row: 3; }
+  .cafe-page .cafe-nearby-inline--recipes:has(> .cafe-milk-navigation) > .cafe-native-results { grid-column: 1 / -1; grid-row: 4; }
+  .cafe-page .cafe-nearby-inline--recipes:has(> .cafe-milk-navigation) > :is(.cafe-nearby-recipes, .cafe-milk-brand-results) { grid-column: 1 / -1; grid-row: 5; }
+  .cafe-page .cafe-nearby-inline--recipes:has(> .cafe-milk-navigation) > :is(.cafe-nearby-map-pair, .cafe-nearby-branch-list) { grid-row: 6; }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .cafe-page .cafe-quick-compare--nearby:has(> .cafe-essential-controls) .cafe-nearby-inline--recipes:has(> .cafe-milk-navigation) > .cafe-nearby-branch-list { grid-row: 7; }
+}

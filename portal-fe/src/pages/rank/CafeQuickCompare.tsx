@@ -14,6 +14,7 @@ import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTempera
 import CafeCompactRows from "./CafeCompactRows";
 import CafeMilkBrandResults from "./CafeMilkBrandResults";
 import CafeNativeMilkResults from "./CafeNativeMilkResults";
+import CafeMilkNavigation from "./CafeMilkNavigation";
 import { CafeIcon, CafeCup } from "./CafeArt";
 import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
@@ -878,6 +879,7 @@ export default function CafeQuickCompare({
           className="cafe-current-results"
         >
           {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
+          {!scope && milkGrouped && <CafeMilkNavigation />}
           {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
           {scope ? (
             <>

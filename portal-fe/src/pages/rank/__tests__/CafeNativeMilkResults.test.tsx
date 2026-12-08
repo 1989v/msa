@@ -48,16 +48,21 @@ it('reports loading and failed requests without claiming an empty successful res
   vi.mocked(api.fetchCafeDrinks).mockRejectedValue(new Error('unavailable')); setup();
   expect(await screen.findByText('기본 우유 음료를 불러오지 못했습니다.')).toBeVisible();
 });
-it('bounds visible brands and menus while counting the whole grouped result with one request', async () => {
+it('selects one brand at a time while counting the whole grouped result with one request', async () => {
   const recipes = Array.from({ length: 8 }, (_, index) => Array.from({ length: 4 }, (_, menu) => row(`${index}-${menu}`, { brandSlug: `b${index}`, brandName: `브랜드 ${index}`, menuName: `메뉴 ${menu}`, allergens: null }))).flat();
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ ...response([]), totalElements: 8, brandGroups: Array.from({ length: 8 }, (_, index) => ({ brandSlug: `b${index}`, brandName: `브랜드 ${index}`, menus: recipes.filter(recipe => recipe.brandSlug === `b${index}`).map(recipe => ({ brandSlug: recipe.brandSlug, brandName: recipe.brandName, representative: recipe, variants: [recipe] })) })) });
   setup();
   expect(await screen.findByText('전체 8개 브랜드 · 메뉴 32개 · 온도·크기별 레시피 32개')).toBeVisible();
-  expect(screen.getAllByRole('article')).toHaveLength(18);
+  expect(screen.getAllByRole('article')).toHaveLength(3);
   fireEvent.click(screen.getByRole('button', { name: '브랜드 0 메뉴 더 보기' }));
-  expect(screen.getAllByRole('article')).toHaveLength(19);
-  fireEvent.click(screen.getByRole('button', { name: '기본 우유 음료 브랜드 더 보기' }));
-  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(8);
+  expect(screen.getAllByRole('article')).toHaveLength(4);
+  const selector = screen.getByRole('combobox', { name: '기본 대체유 음료 브랜드' });
+  expect(within(selector).getAllByRole('option')).toHaveLength(8);
+  fireEvent.change(selector, { target: { value: 'b7' } });
+  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+  expect(screen.getByRole('region', { name: '브랜드 7 기본 우유 음료' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: '브랜드 0 기본 우유 음료' })).toBeNull();
+  expect(screen.getAllByRole('article')).toHaveLength(3);
   expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
 });
 it('does not fetch a national list without a nearby location or nearby brands', async () => {
@@ -98,4 +103,13 @@ it('clears the previous nearby scope immediately when the selected radius change
   expect(screen.queryByRole('article')).toBeNull();
   expect(screen.getByText('기본 우유 음료를 불러오는 중입니다.')).toBeVisible();
   expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
+});
+
+it('merges ingredient and nutrition source links when the official URL is the same', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue(response([row('same-source', { officialSourceUrl: 'https://example.com/oat' })]));
+  setup();
+  const brand = await screen.findByRole('region', { name: '이디야 기본 우유 음료' });
+  expect(within(brand).getByRole('link', { name: '공식 출처' })).toHaveAttribute('href', 'https://example.com/oat');
+  expect(within(brand).queryByRole('link', { name: '영양·알레르기 출처' })).toBeNull();
+  expect(within(brand).getAllByRole('link')).toHaveLength(2);
 });

@@ -7,3 +7,5 @@
 .cafe-native-menu .cafe-native-allergens { color: var(--cafe-text); font-weight: 600; }
 .cafe-native-results button { min-height: 2.75rem; margin-block-start: var(--ko-space-2); }
 .cafe-native-results :is(a, button, select):focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
+.cafe-native-brand-selector { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); font-size: .875rem; }
+.cafe-native-brand-selector select { flex: 1 1 12rem; min-width: 0; max-width: 100%; min-height: 2.75rem; padding: var(--ko-space-2); border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); color: var(--cafe-text); background: var(--cafe-surface); }

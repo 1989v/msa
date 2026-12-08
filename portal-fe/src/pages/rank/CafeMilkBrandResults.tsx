@@ -85,6 +85,7 @@ export default function CafeMilkBrandResults({ filters, nearby = false, page: re
   ) })).filter(brand => brand.options.length);
   const namedBrands = evidence.filter(brand => brand.options.some(option => option.availability === 'named-product-statement'));
   return <div className="cafe-milk-brand-results">
+    <h2 id="cafe-changeable-milk-heading" className="cafe-milk-destination" tabIndex={-1}>우유 변경 음료</h2>
     <div className="cafe-milk-options-summary" aria-label="우유 변경 자료 구분">
       <p>온도·크기별 우유 변경 확인 레시피 {props.minimumRows?.length ?? props.rows.length}개 · 공식 메뉴 안내 {namedBrands.reduce((count, brand) => count + brand.options.filter(option => option.availability === 'named-product-statement').length, 0)}개</p>
       {namedBrands.length > 0 && <p>메뉴 이름으로 확인된 대안: {namedBrands.map((brand, index) => <a key={brand.brandSlug} href={`#milk-brand-${brand.brandSlug}`} onClick={() => onPage(Math.floor(index / size))}>{names.get(brand.brandSlug) ?? brand.brandSlug} </a>)}</p>}
