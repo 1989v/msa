@@ -69,8 +69,8 @@ export function ResumeProfilePage() {
   }, []);
 
   useEffect(() => {
-    reload().catch(() => setMessage('불러오지 못했습니다'));
-  }, [reload]);
+    fetchProfile().then(setProfile).catch(() => setMessage('불러오지 못했습니다'));
+  }, []);
 
   const run = async (action: () => Promise<void>, ok: string) => {
     try {
@@ -261,7 +261,7 @@ export function ResumeProfilePage() {
             <Input type="number" value={project.orderNo} onChange={(e) => setProject({ ...project, orderNo: Number(e.target.value) })} />
           </div>
           <textarea className="h-20 w-full rounded-md border border-zinc-300 bg-transparent p-2 text-sm dark:border-zinc-700"
-            placeholder="요약 — 카드에 항상 보인다. 2~3줄로"
+            placeholder="요약 — 카드에 항상 보입니다. 2~3줄로 적습니다"
             value={project.summary} onChange={(e) => setProject({ ...project, summary: e.target.value })} />
           {project.companyId != null && (
             <>
@@ -276,7 +276,7 @@ export function ResumeProfilePage() {
             placeholder="상세 — 이력서(게이트 뒤) 전용. 장애 경위 등 구체적인 내용"
             value={project.bodyMarkdown} onChange={(e) => setProject({ ...project, bodyMarkdown: e.target.value })} />
           <textarea className="h-32 w-full rounded-md border border-zinc-300 bg-transparent p-2 font-mono text-xs dark:border-zinc-700"
-            placeholder="공개용 상세 — /portfolio 에 나간다. 설계 판단만, 장애 수치·경위 금지"
+            placeholder="공개용 상세 — /portfolio 에 나갑니다. 설계 판단만 적고 장애 수치·경위는 적지 않습니다"
             value={project.publicBodyMarkdown} onChange={(e) => setProject({ ...project, publicBodyMarkdown: e.target.value })} />
           <textarea className="h-24 w-full rounded-md border border-zinc-300 bg-transparent p-2 text-sm dark:border-zinc-700"
             placeholder="성과 지표 — 한 줄에 하나 (예: CTR +3.4%). 회사 업무의 지표는 이력서에만 나갑니다"
