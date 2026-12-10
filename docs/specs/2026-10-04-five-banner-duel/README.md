@@ -13,7 +13,7 @@ R6 [통합 검증](verifications/r6-final-verification.md), [벤치마크 비교
 로컬 서버: `node portal-fe/public/games/duel-defense/tools/serve.mjs`, 주소 `http://127.0.0.1:4179`.
 첫 준비 군량280 → 수비 카드를 클릭해 커서 배치 또는 드래그 → 남은 군량으로 공격 부대 구매 → 우측 상단 바로 시작. 15단계에서 경장/빠른 적/방패/중갑/공성 혼합과I~III 등급에 대응한다. 준비는 첫45/2~5단계30/6~10단계20/11~15단계15초. 수비Lv2는4단계/Lv3는9단계, 병종 연구Lv2는6단계/Lv3는11단계부터 같은 군량으로 구매한다. 병과 상세에 기본 연사·관통·방어력·강화 후 변화를 표시한다. 유료 공격7종과 대장군180을 직접 구매한다. 상대는 AI이며 히든 조합·온라인은 후속이다.
 
-[게임 실행 안내](../../../portal-fe/public/games/duel-defense/README.md). 이전 [P1 통합 검증](verifications/final-verification.md)과 [P1 리뷰](verifications/fresh-review.md)는 이전 구현 이력이다.
+게임 실행 안내(게임 저장소의 `duel-defense/README.md`). 이전 [P1 통합 검증](verifications/final-verification.md)과 [P1 리뷰](verifications/fresh-review.md)는 이전 구현 이력이다.
 
 R2 [통합 검증 보고서](verifications/r2-final-verification.md), [규칙12개 통과](verifications/r2-unit-output.txt), [실제 드래그·유료 부대·5단계 Chrome 검증](verifications/r2-e2e-output.txt), [독립 리뷰 SHIP](verifications/r2-review.md).
 
