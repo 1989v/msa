@@ -155,8 +155,9 @@ jobs:
               search/batch/*)                            JVM_SVCS+=" search-batch" ;;
               search/consumer/*)                         JVM_SVCS+=" search-consumer" ;;
               search/embed/*)                            DOCKER_SVCS+=" search-embed" ;;
-              # 서브모듈 포인터 bump 는 path 가 슬래시 없는 'gifticon' 으로 나온다
-              gifticon)                                  JVM_SVCS+=" sideapp" ;;
+              # 서브모듈 포인터 bump 는 path 가 슬래시 없는 'gifticon' 으로 나온다.
+              # 포인터만으로는 그 안에서 백엔드가 바뀌었는지 화면이 바뀌었는지 알 수 없어 둘 다 굽는다
+              gifticon)                                  JVM_SVCS+=" sideapp"; DOCKER_SVCS+=" gifticon-fe" ;;
               auth)                                      JVM_SVCS+=" auth" ;;
               gifticon/frontend/*)                       DOCKER_SVCS+=" gifticon-fe" ;;
               quant/frontend/*)                          DOCKER_SVCS+=" quant-fe" ;;

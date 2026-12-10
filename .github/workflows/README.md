@@ -27,7 +27,7 @@ test 와 jib 빌드는 images.yml 이 main push 시 수행 (중복 방지).
 2. checkout (submodule auth, gifticon 만 init)
 3. 변경 감지: git diff HEAD~1..HEAD → 경로 → 서비스 매핑
    • 공유 의존성(common/buildSrc/gradle) 변경 시 전체 JVM rebuild
-   • submodule pointer (auth, gifticon bare name) 도 감지
+   • submodule pointer (auth, gifticon bare name) 도 감지 — gifticon 포인터는 sideapp 과 gifticon-fe 를 함께 굽는다
    • k8s/, docs/ 만 변경 시 조기 종료
 4. JVM 변경 서비스: ./gradlew :svc:app:jib --max-workers=1 (직렬, OCIR 충돌 회피)
 5. Docker 변경 서비스: docker buildx --platform linux/arm64 --push
