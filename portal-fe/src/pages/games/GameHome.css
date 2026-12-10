@@ -202,6 +202,7 @@
 
 /* ─── 랜덤 게임으로 가는 한 줄 ────────────────────────────────────────────── */
 
+.gh-today,
 .gh-random {
   display: flex;
   align-items: center;
@@ -223,12 +224,14 @@
   height: 26px;
 }
 
+.gh-today strong,
 .gh-random strong {
   flex: 0 0 auto;
   font-size: var(--ko-text-base);
   font-weight: 800;
 }
 
+.gh-today span,
 .gh-random span {
   flex: 1;
   min-width: 0;
@@ -241,11 +244,13 @@
   white-space: nowrap;
 }
 
+.gh-today svg,
 .gh-random svg {
   flex: 0 0 auto;
   color: var(--ko-text-secondary);
 }
 
+.gh-today:focus-visible,
 .gh-random:focus-visible,
 .gh-more:focus-visible,
 .gh-tile:focus-visible,

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('../../../api/gameApi', async (original) => ({ ...(await original<typeof import('../../../api/gameApi')>()), listGames: vi.fn() }));
 vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface() {}, useHeritageTheme: () => ['light', () => {}] }));
 vi.mock('../../../components/GNB', () => ({ default: () => null }));
@@ -118,6 +118,24 @@ it('뽑기 버튼은 「게임 뽑기」이고, 받은 게임에서 하나를 �
   fireEvent.click(go);
   const slug = popular.find((g) => g.title === picked)!.slug;
   expect(screen.getByTestId('where').textContent).toBe(`/games/${slug}`);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it('오늘의 게임은 받은 게임 가운데 날짜로 정해진 하나로 가고, 날이 바뀌면 다른 게임이 된다', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-10T03:00:00Z'));
+  const first = mount();
+  const today = await screen.findByRole('link', { name: /오늘의 게임/ });
+  expect(today).toHaveAttribute('href', '/games/g9');
+  expect(today).toHaveTextContent('게임 9 · 퍼즐');
+  first.unmount();
+
+  vi.setSystemTime(new Date('2026-12-11T03:00:00Z'));
+  mount();
+  expect(await screen.findByRole('link', { name: /오늘의 게임/ })).toHaveAttribute('href', '/games/g8');
 });
 
 it('검색은 통합 검색의 게임 결과로 보내고, 빈 값이면 보내지 않는다', async () => {

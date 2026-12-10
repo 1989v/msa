@@ -1,8 +1,9 @@
 import { useMemo, useRef, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Clock3, Flame, Gamepad2, Search, Sparkles } from 'lucide-react';
+import { CalendarDays, ChevronRight, Clock3, Flame, Gamepad2, Search, Sparkles } from 'lucide-react';
 import {
+  displayTitle,
   genreLabel,
   listGames,
   setGameLang,
@@ -34,6 +35,7 @@ import GameHubGuide from './GameHubGuide';
 import GameTile, { TileRating } from './GameTile';
 import HouseBanner from './HouseBanner';
 import { readRecentPlays } from './recentPlays';
+import { todaysGame } from './todaysGame';
 import controllerArt from '../../assets/art/game/controller.webp';
 import trophyArt from '../../assets/art/game/trophy.webp';
 import sceneArt from '../../assets/art/game/scene.webp';
@@ -52,7 +54,7 @@ import './GameHome.css';
 
 /**
  * 게임 홈 — 들어오자마자 고르거나 뽑을 수 있게 짧게 짠 첫 화면.
- * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 장르, 신작, 이 기기에서 최근에 한 게임, 그리고
+ * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 오늘의 게임(한 줄), 장르, 신작, 이 기기에서 최근에 한 게임, 그리고
  * 내려갈수록 이어지는 전체 목록(GameFeed) 순이다. 주소에 남는 정렬 · 태그 필터는 목록 화면(/games)이 맡는다.
  */
 
@@ -65,6 +67,7 @@ const TEXT = {
     count: (n: number) => `${n}종`,
     play: '플레이',
     again: '다른 게임 뽑기',
+    today: '오늘의 게임',
     random: '랜덤 게임',
     randomDesc: '순서 정하기 · 추첨 · 내기',
     top: '인기 게임 TOP 6',
@@ -88,6 +91,7 @@ const TEXT = {
     count: (n: number) => `${n}`,
     play: 'Play',
     again: 'Pick another',
+    today: 'Game of the day',
     random: 'Decision games',
     randomDesc: 'Decide an order, draw a name, settle a bet',
     top: 'Top 6 games',
@@ -148,6 +152,7 @@ export default function GameHomePage() {
   const top = pool?.slice(0, TOP_COUNT) ?? [];
   const freshGames = fresh.data?.content ?? [];
   const recent = useMemo(() => readRecentPlays().slice(0, RECENT_COUNT), []);
+  const today = useMemo(() => (pool ? todaysGame(pool) : null), [pool]);
 
   const count = popular.data?.totalElements;
   const meta = hubMeta(lang, count);
@@ -274,6 +279,18 @@ export default function GameHomePage() {
             onGo={(g) => void navigate(gamePath(lang, `/games/${g.slug}`))}
           />
         </div>
+
+        {/* 날짜로 정해지는 한 줄 — 사람이 채우지 않아도 날마다 바뀐다 */}
+        {today && (
+          <Link className="gh-today" to={gamePath(lang, `/games/${today.slug}`)}>
+            <CalendarDays size={20} aria-hidden="true" />
+            <strong>{T.today}</strong>
+            <span>
+              {displayTitle(today, lang)} · {genreLabel(today.genre, lang)}
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        )}
 
         <Link className="gh-random" to={gamePath(lang, `/games/genre/${genreSlug('DECIDER')}`)}>
           <img src={deciderIcon} alt="" width={120} height={120} decoding="async" />
