@@ -31,7 +31,7 @@ import {
 } from '../../seo/copy.mjs';
 import { useSeo } from '../../seo/useSeo';
 import GameTile, { TileRating } from './GameTile';
-import { catalogCache, type ListResult } from './catalogState';
+import { catalogCache, readCatalogCache, type ListResult } from './catalogState';
 import DrawPanel from '../../components/draw/DrawPanel';
 import { gameCard } from '../../components/draw/drawCards';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
@@ -88,6 +88,14 @@ function visibleCollections(collections: GameCollection[]): GameCollection[] {
   return collections.filter((col) => col.games.length > 0);
 }
 
+function CatalogTile({ game, lang }: { game: GameSummary; lang: GameLang }) {
+  return <div className="games-catalog-item">
+    <GameTile game={game} lang={lang} badge={game.status === 'BETA' ? 'BETA' : undefined}
+      meta={<><TileRating game={game} lang={lang} />{game.availablePlatforms?.includes('ROBLOX') && <span className="game-platform-badge">Roblox ↗</span>}</>} />
+    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
+  </div>;
+}
+
 export default function GamesPage() {
   useHeritageSurface();
   const { pathname } = useLocation();
@@ -99,13 +107,15 @@ export default function GamesPage() {
   const [catalogCounts, setCatalogCounts] = useState<Record<string, number>>({});
   const activeTag = searchParams.get('tag') || null;
   const sort: GameSortKey = searchParams.get('sort') === 'new' ? 'new' : searchParams.get('sort') === 'top' ? 'top' : searchParams.get('sort') === 'popular' ? 'popular' : 'trending';
+  const explicitSort = searchParams.has('sort');
   const requestKey = JSON.stringify([pathname, activeTag, sort]);
-  const [listResult, setListResult] = useState<ListResult | null>(() => catalogCache.get(requestKey)?.result ?? null);
+  const [listResult, setListResult] = useState<ListResult | null>(() => readCatalogCache(requestKey)?.result ?? null);
   const [retry, setRetry] = useState(0);
   const [moreState, setMoreState] = useState<{ key: string; loading: boolean; error: boolean } | null>(null);
   const currentKey = useRef(requestKey);
   const requestEpoch = useRef(0);
   const latestResult = useRef(listResult);
+  const fetchedAt = useRef(Date.now());
   useLayoutEffect(() => { currentKey.current = requestKey; latestResult.current = listResult; }, [requestKey, listResult]);
   function setFilter(name: string, value: string | null) {
     setSearchParams((previous) => {
@@ -154,13 +164,14 @@ export default function GamesPage() {
   useEffect(() => {
     let current = true;
     requestEpoch.current += 1;
-    const cached = catalogCache.get(requestKey);
+    const cached = readCatalogCache(requestKey);
     const request = cached
       ? Promise.resolve(cached.result)
       : listGames({ tag: activeTag ?? undefined, genre: genre ?? undefined, sort, size: 48 })
         .then((page) => ({ ...page, key: requestKey, error: false }));
     request.then((result) => {
       if (!current) return;
+      fetchedAt.current = cached?.fetchedAt ?? Date.now();
       setListResult(result);
       setMoreState(null);
       if (cached) requestAnimationFrame(() => { if (current) window.scrollTo(0, cached.scroll); });
@@ -179,7 +190,7 @@ export default function GamesPage() {
       const result = latestResult.current;
       if (result?.key === requestKey && !result.error) {
         catalogCache.delete(requestKey);
-        catalogCache.set(requestKey, { result, scroll });
+        catalogCache.set(requestKey, { result, scroll, fetchedAt: fetchedAt.current });
         if (catalogCache.size > 20) catalogCache.delete(catalogCache.keys().next().value!);
       }
     };
@@ -219,13 +230,13 @@ export default function GamesPage() {
 
   // 필터가 걸리면 큐레이션 행 대신 그리드만 노출
   const showCollections = useMemo(
-    () => !activeTag && !genre && sort === 'trending',
-    [activeTag, genre, sort],
+    () => !activeTag && !genre && !explicitSort,
+    [activeTag, genre, explicitSort],
   );
 
   // 무필터 기본 화면은 장르 섹션으로 그룹핑해 카테고리를 명확히 보여준다
   const genreSections = useMemo(() => {
-    if (activeTag || genre || sort !== 'trending') return null;
+    if (activeTag || genre || explicitSort) return null;
     const byGenre = new Map<GameGenre, GameSummary[]>();
     games.forEach((g) => {
       const list = byGenre.get(g.genre) ?? [];
@@ -236,7 +247,7 @@ export default function GamesPage() {
       key,
       games: byGenre.get(key)!,
     }));
-  }, [activeTag, genre, sort, games]);
+  }, [activeTag, genre, explicitSort, games]);
 
   const seoSub = genre ? `/games/genre/${genreSlug(genre)}` : '';
   // 광고 문맥 — 배너와 목록 끝 지면이 같은 값이라 결정 한 번으로 묶인다
@@ -336,7 +347,7 @@ export default function GamesPage() {
               key={s.key}
               className={`gh-chip games-sort-btn ${sort === s.key ? 'active' : ''}`}
               aria-pressed={sort === s.key}
-              onClick={() => setFilter('sort', s.key === 'trending' ? null : s.key)}
+              onClick={() => setFilter('sort', s.key)}
             >
               {s.label}
             </button>
@@ -387,10 +398,7 @@ export default function GamesPage() {
             <h2 className="games-collection-title">{collection.title}</h2>
             <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
               {collection.games.map((game) => (
-                <div className="games-catalog-item" key={game.slug}>
-                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
-                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
-                  </div>
+                <CatalogTile key={game.slug} game={game} lang={lang} />
               ))}
             </div>
           </section>
@@ -439,10 +447,7 @@ export default function GamesPage() {
                 </h2>
                 <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
                   {section.games.map((game) => (
-                    <div className="games-catalog-item" key={game.slug}>
-                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
-                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
-                  </div>
+                    <CatalogTile key={game.slug} game={game} lang={lang} />
                   ))}
                 </div>
               </div>
@@ -450,7 +455,7 @@ export default function GamesPage() {
           : (
             <>
               <h2 className="games-collection-title">
-                {activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : L.allGames}
+                {activeTag ? `#${activeTag}` : genre ? genreLabel(genre, lang) : SORTS.find(item => item.key === sort)?.label}
                 {genre === PARTY_GENRE && partyPool.length > 0 && (
                   <button className="games-party-btn" onClick={() => navigate(gamePath(lang, '/draw'))}>
                     🎲 {lang === 'en' ? 'Random Race' : '랜덤레이스'}
@@ -459,10 +464,7 @@ export default function GamesPage() {
               </h2>
               <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
                 {games.map((game) => (
-                  <div className="games-catalog-item" key={game.slug}>
-                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
-                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
-                  </div>
+                  <CatalogTile key={game.slug} game={game} lang={lang} />
                 ))}
               </div>
             </>

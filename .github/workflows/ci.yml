@@ -78,6 +78,7 @@ jobs:
             msa
             msa-auth
             msa-gifticon
+            games
 
       - name: Checkout (root only)
         uses: actions/checkout@v4
@@ -95,6 +96,22 @@ jobs:
             url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf \
             "https://github.com/"
           git submodule update --init --recursive -- auth gifticon
+
+      # Resource packaging needs publication metadata, not the full playable asset trees.
+      - name: Resolve pinned publication revision
+        id: publication-games
+        run: echo "sha=$(git rev-parse HEAD:portal-fe/public/games)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: 1989v/games
+          ref: ${{ steps.publication-games.outputs.sha }}
+          path: portal-fe/public/games
+          token: ${{ steps.app-token.outputs.token }}
+          sparse-checkout: '/*/metadata.json'
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -166,6 +183,7 @@ jobs:
             msa
             msa-auth
             msa-gifticon
+            games
 
       - name: Checkout (with merge-base history)
         uses: actions/checkout@v4
@@ -183,6 +201,22 @@ jobs:
             url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf \
             "https://github.com/"
           git submodule update --init --recursive -- auth gifticon
+
+      # Resource packaging needs publication metadata, not the full playable asset trees.
+      - name: Resolve pinned publication revision
+        id: publication-games
+        run: echo "sha=$(git rev-parse HEAD:portal-fe/public/games)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: 1989v/games
+          ref: ${{ steps.publication-games.outputs.sha }}
+          path: portal-fe/public/games
+          token: ${{ steps.app-token.outputs.token }}
+          sparse-checkout: '/*/metadata.json'
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -223,6 +257,7 @@ jobs:
                 # 서브모듈 포인터 bump 는 슬래시 없는 경로로 나온다
                 gifticon)                                  SVCS+=" sideapp" ;;
                 auth)                                      SVCS+=" auth" ;;
+                portal-fe/public/games|portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json) SVCS+=" content" ;;
                 # JVM 이 아닌 하위 경로 — 생성 함수가 파드로 매핑하지 않게 먼저 거른다
                 search/embed/*|gifticon/frontend/*|quant/frontend/*|quant/ingest/*|place/ingest/*|ranking/ingest/*) ;;
                 *)

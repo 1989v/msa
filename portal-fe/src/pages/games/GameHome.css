@@ -900,7 +900,7 @@
 .games-catalog { padding-top: var(--ko-space-3); }
 .games-catalog .games-header { text-align: left; }
 .games-catalog .games-title { font-family: inherit; font-weight: 800; }
-.games-catalog .games-toolbar { border-color: var(--gh-line); background: var(--gh-card); border-radius: 16px; }
+.games-catalog .games-toolbar { padding: var(--ko-space-3); border: 1px solid var(--gh-line); background: var(--gh-card); border-radius: 16px; }
 .games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter) { font-family: inherit; border-radius: 999px; }
 .games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter).active { background: var(--gh-fill); color: var(--gh-on-fill); border-color: var(--gh-fill); }
 .games-catalog-item { position: relative; min-width: 0; }
@@ -912,3 +912,6 @@
 .games-catalog .games-header { position: relative; padding-right: 90px; }
 .games-catalog .gh-lang { top: 0; }
 .games-catalog .games-title .gh-lang { font-size: var(--ko-text-xs); }
+
+.games-catalog .games-collection-title { font-family: inherit; }
+.games-catalog .gh-tile-meta .game-platform-badge { margin-left: var(--ko-space-2); }

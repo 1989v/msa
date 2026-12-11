@@ -236,7 +236,7 @@ export default function GameHomePage() {
               <Flame className="gh-head-icon gh-head-icon--hot" size={22} aria-hidden="true" />
               {T.top}
             </h2>
-            <Link className="gh-more" to={browse}>
+            <Link className="gh-more" to={`${browse}?sort=trending`}>
               {T.more}
               <ChevronRight size={16} aria-hidden="true" />
             </Link>

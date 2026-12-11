@@ -92,7 +92,7 @@ it('ignores a pending next page after filters change', async () => {
 it('restores loaded pages, URL filters and scroll from the catalog cache', async () => {
  vi.mocked(listGames).mockResolvedValue(page(82));
  const key = JSON.stringify(['/games', 'quick', 'new']);
- catalogCache.set(key, { result: { ...page(82, [{ ...games[0], title: 'Restored page' }]), key, number: 1, error: false }, scroll: 640 });
+ catalogCache.set(key, { result: { ...page(82, [{ ...games[0], title: 'Restored page' }]), key, number: 1, error: false }, scroll: 640, fetchedAt: Date.now() });
  mount('/games?tag=quick&sort=new');
  await screen.findByText('Restored page');
  expect(await screen.findByText('Quick')).toHaveAttribute('aria-pressed', 'true');
@@ -160,7 +160,7 @@ it('rejects a stale next-page response after leaving and returning to the same k
  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
 });
 
-it.each(['new', 'top', 'popular'])('keeps %s in API order and renders homepage tiles with separate favorites', async (sort) => {
+it.each(['trending', 'new', 'top', 'popular'])('keeps %s in API order and renders homepage tiles with separate favorites', async (sort) => {
  vi.mocked(listGames).mockResolvedValue(page(82));
  const view = mount(`/games?sort=${sort}`);
  await screen.findByText('Game 47');
@@ -187,4 +187,22 @@ it('keeps sort and tag deep-links through genre and language navigation', async 
  expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-pressed', 'true');
  expect(screen.getByRole('button', { name: 'Quick' })).toHaveAttribute('aria-pressed', 'true');
  expect(view.container.querySelector('.game-genre-btn.active')?.getAttribute('href')).toBe('/en/games?sort=new&tag=quick');
+});
+
+it('expires old global catalog data instead of hiding a newly published title', async () => {
+ const key = JSON.stringify(['/games', null, 'new']);
+ catalogCache.set(key, { result: { ...page(82, [{ ...games[0], title: 'Outdated' }]), key, error:false }, scroll:640, fetchedAt:Date.now()-6*60_000 });
+ vi.mocked(listGames).mockResolvedValue(page(83, [{ ...games[0], title:'Fresh release' }]));
+ mount('/games?sort=new');
+ await screen.findByText('Fresh release');
+ expect(screen.queryByText('Outdated')).toBeNull();
+ expect(vi.mocked(listGames).mock.calls.some(([params])=>params?.sort==='new' && params.size===48)).toBe(true);
+});
+it('keeps beta and Roblox information on the shared tile, with a separate favorite button', async () => {
+ vi.mocked(listGames).mockResolvedValue(page(1, [{ ...games[0], status:'BETA', availablePlatforms:['ROBLOX'] }]));
+ const view=mount('/games?sort=trending'); await screen.findByText('Game 0');
+ expect(view.container.querySelector('.gh-tile-badge')?.textContent).toBe('BETA');
+ expect(view.container.querySelector('.game-platform-badge')?.textContent).toContain('Roblox');
+ expect(view.container.querySelector('.gh-tile button')).toBeNull();
+ expect(view.container.querySelector('.games-catalog-favorite button')).toBeTruthy();
 });

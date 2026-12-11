@@ -13,7 +13,7 @@ import { displayTitle, type GameDetail } from '../../api/gameApi';
 
 const shell = '<html><head><!--seo:start--><!--seo:end--></head><body><div id="root"></div></body></html>';
 
-it.each(['ko', 'en'] as const)('all catalog games share complete initial/live instructions and unique titles: %s', (lang) => {
+it.each(['ko', 'en'] as const)('verified editorial fixtures share complete initial/live instructions and unique titles: %s', (lang) => {
   expect(catalog).toHaveLength(85);
   const titles = catalog.map(game => detailMeta(lang, game).title);
   expect(new Set(titles).size).toBe(85);

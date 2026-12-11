@@ -1,3 +1,4 @@
+import { generatePublications } from './game-publication.mjs';
 // 레포 안 원본을 빌드 때 페이지 데이터로 굽는다. 마크다운의 mermaid 펜스는 fencesvg 로 SVG 가 된다.
 //
 // 실행: node scripts/render-content.mjs
@@ -18,6 +19,8 @@ import { assertDrill } from '../src/pages/tech/drillModel.mjs';
 import { DRILL_PAGES } from '../src/pages/tech/drillPages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// CI also renders from a sparse games checkout; full asset validation runs in images/Gradle.
+generatePublications({ frontendOutput: resolve(ROOT, 'src/seo/generated/publicGames.json'), validateAssets: false });
 // 드릴다운 원본은 code-dictionary 의 DrillExportSpec 이 온톨로지에서 내보내 커밋한 파일이다
 const DRILL_SOURCE = (domain) => resolve(ROOT, `src/content/drill/${domain}.json`);
 const DRILL_OUTPUT = (domain) => resolve(ROOT, `src/pages/tech/generated/${domain}-drill.json`);

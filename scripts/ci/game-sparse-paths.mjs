@@ -21,6 +21,7 @@ const literal = path => {
 };
 
 process.stdout.write([
+  '/*/metadata.json',
   ...directories.map(path => literal(path) + '/'),
   ...[...sources].sort().map(literal),
 ].join('\n') + '\n');

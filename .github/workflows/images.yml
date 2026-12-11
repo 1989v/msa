@@ -78,7 +78,7 @@ jobs:
       - name: Require explicit publication and catalog registration for new game uploads
         run: |
           node --test scripts/game-publication.test.mjs
-          node scripts/game-publication.mjs
+          node portal-fe/scripts/game-publication.mjs
 
       # ───── 변경된 서비스 감지 ──────────────────────────────────────────────
       # 입력값: git diff HEAD~1..HEAD (직전 commit 대비) 또는 force rebuild.
@@ -176,7 +176,19 @@ jobs:
               recommendation-ml/*)                       DOCKER_SVCS+=" recommendation-ml" ;;
               recommendation-ann/*)                      DOCKER_SVCS+=" recommendation-ann" ;;
               admin/frontend/*)                          DOCKER_SVCS+=" admin-fe" ;;
-              portal-fe/public/games)                    JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe woodland" ;;
+              portal-fe/public/games)
+                DOCKER_SVCS+=" portal-fe woodland"
+                OLD_GAMES=$(git rev-parse "$GITHUB_EVENT_BEFORE:portal-fe/public/games")
+                NEW_GAMES=$(git rev-parse HEAD:portal-fe/public/games)
+                if ! git -C portal-fe/public/games cat-file -e "$OLD_GAMES^{commit}" 2>/dev/null; then
+                  git -C portal-fe/public/games fetch --no-tags origin "$OLD_GAMES"
+                fi
+                PUBLICATION_CHANGE=$(node portal-fe/scripts/game-publication.mjs --changed --before "$OLD_GAMES" --after "$NEW_GAMES")
+                if [[ "$PUBLICATION_CHANGE" == changed ]]; then
+                  JVM_SVCS+=" content"
+                fi
+                ;;
+              portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json) JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe" ;;
               portal-fe/*)                               DOCKER_SVCS+=" portal-fe" ;;
               # ── 폴드 배치는 생성물이 정한다 (scripts/ci/topology.sh) ──
               # 도메인이 호스트를 옮겨도 이 파일은 안 고친다. 손으로 유지하다 deal 이 통째로

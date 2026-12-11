@@ -1,6 +1,7 @@
-/** Public catalog routes only; kept in parity with the catalog fixture and source-backed guides.
+import publicGames from './generated/publicGames.json' with { type: 'json' };
+/** Historical routes plus metadata-derived public releases; richer guides remain optional.
  * Slugs alone let optional performance collection avoid downloading the full bilingual guides. */
-export const PUBLIC_GAME_SLUGS = new Set(`bankshot sheath-watch last-lift duel-defense marine-command epoch-of-nations gwiyahaeng landslide arena
+export const HISTORICAL_GAME_SLUGS = new Set(`sheath-watch last-lift duel-defense marine-command epoch-of-nations gwiyahaeng landslide arena
 circle-trace seven-seconds zombie-lane zombie-march infinity-step last-one
 nine-bells archer-outbreak random-card-defense infinity-tower random-tower-defense bee-guard
 card-flip marble-race ladder-draw pixel-logic hoop-order sum-trail
@@ -14,3 +15,5 @@ pixel-mine quad-weave word-warden rift-front dice-citadel storm-corridor
 crimson-ravine wall-breaker cave-glide rune-merge golden-forge echo-duel
 frost-outpost ember-temple iron-vanguard gear-bastion gate-holdout outlaw-frontier
 monster-tamer depth-delver overworld-quest snake`.split(/\s+/));
+
+export const PUBLIC_GAME_SLUGS = new Set([...HISTORICAL_GAME_SLUGS, ...publicGames.publicGames.map(game => game.slug)].filter(slug => !publicGames.directOnly.includes(slug)));

@@ -51,3 +51,22 @@ it.each(['ko', 'en'])('renders the game home heading and lead the screen shows, 
     expect(doc.querySelector(`link[hreflang="${alt.hreflang}"]`)?.getAttribute('href')).toBe(alt.href);
   }
 });
+
+it.each(['ko','en'])('bootstraps a newly uploaded title from metadata while the API catalog is still old: %s', async (lang) => {
+ const { fetchCatalog } = await import('../../../scripts/prerender-seo.mjs');
+ const descriptor = { slug:'future-upload', title:'새 게임',titleEn:'Future Upload', description:'반사판을 움직여 골을 넣으세요.',descriptionEn:'Move the reflector and score a goal.',
+  entryUrl:'/games/future-upload/index.html',thumbnailUrl:'/games/future-upload/cover.png',genre:'VERSUS',tags:['physics','multiplayer'],status:'BETA',supportsMobile:true,orientation:'BOTH',loadType:'IFRAME' };
+ const merged = await fetchCatalog({
+  api: async (path: string) => path.startsWith('/api/v1/games?') ? { content:[game] } : game,
+  publications: { publicGames:[descriptor], directOnly:[] },
+ });
+ expect(merged.map(item=>item.slug)).toEqual(['future-upload','test']);
+ const doc = new DOMParser().parseFromString(renderDetail(shell,lang,merged[0],merged),'text/html');
+ expect(doc.querySelector('h1')?.textContent).toContain(lang==='en' ? descriptor.titleEn : descriptor.title);
+ expect(doc.body.textContent).toContain(lang==='en' ? descriptor.descriptionEn : descriptor.description);
+ expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(gameUrl(lang,'/games/future-upload'));
+ expect(doc.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain(descriptor.thumbnailUrl);
+ expect(gamePlayGuide('future-upload',lang)).toBeNull();
+ const listing = new DOMParser().parseFromString(renderHub(shell,lang,merged),'text/html');
+ expect(listing.querySelector(`a[href="${lang==='en'?'/en':''}/games/future-upload"]`)).toBeTruthy();
+});

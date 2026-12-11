@@ -1,3 +1,5 @@
+import publicGames from '../src/seo/generated/publicGames.json' with { type: 'json' };
+import { mergeGameManifests } from './merge-game-manifests.mjs';
 import { drawCopy } from '../src/seo/gameEditorial.mjs';
 import { DRAW_UPDATED_AT, gameDetailLastmod, gameHubLastmod } from '../src/seo/gameContentDates.mjs';
 import { gamePlayGuide, gameSelectionGuide } from '../src/seo/gameGuide.mjs';
@@ -482,15 +484,15 @@ async function fetchConcepts() {
 }
 
 /** 목록(요약) + 상세(설명·갱신시각)를 합쳐 프리렌더에 필요한 필드를 모두 채운다 */
-async function fetchCatalog() {
-  const page = await getJson('/api/v1/games?sort=new&page=0&size=300');
+export async function fetchCatalog({ api = getJson, publications = publicGames } = {}) {
+  const page = await api('/api/v1/games?sort=new&page=0&size=300');
   const summaries = page.content ?? [];
   const details = [];
   const CONCURRENCY = 8;
   for (let i = 0; i < summaries.length; i += CONCURRENCY) {
     const chunk = await Promise.all(
       summaries.slice(i, i + CONCURRENCY).map((s) =>
-        getJson(`/api/v1/games/${s.slug}`).catch((err) => {
+        api(`/api/v1/games/${s.slug}`).catch((err) => {
           console.warn(`[seo] ${s.slug} 상세 조회 실패 — 요약으로 대체: ${err.message}`);
           return { ...s, description: '', descriptionEn: null };
         }),
@@ -498,11 +500,12 @@ async function fetchCatalog() {
     );
     details.push(...chunk);
   }
+  const merged = mergeGameManifests(details, publications.publicGames, publications.directOnly);
   // 전용 OG 카드(1200×630)가 있으면 그것을, 없으면 타이포 폴백 카드(make-og-cards.mjs 가
   // 굽는 public/og/games/<slug>.png)를, 그것도 없으면 목록 썸네일로 떨어진다.
   // 전용 아트는 게임 서브모듈(public/games)에, 폴백은 사이트(public/og)에 산다 —
   // 아트가 들어오면 폴백은 저절로 진다.
-  for (const game of details) {
+  for (const game of merged) {
     const art = `games/thumbs/og/${game.slug}.png`;
     const fallback = `og/games/${game.slug}.png`;
     if (existsSync(resolve(ROOT, 'public', art))) game.ogImageUrl = `/${art}`;
@@ -510,13 +513,13 @@ async function fetchCatalog() {
   }
   // 목록 카드에 실을 썸네일. DB 의 thumbnailUrl 이 실물과 어긋난 게 있어(SPA 폴백이
   // index.html 을 200 으로 돌려준다) 존재 확인을 통과한 것만 <img> 로 내보낸다.
-  for (const game of details) {
+  for (const game of merged) {
     const url = game.thumbnailUrl;
     if (url?.startsWith('/') && existsSync(resolve(ROOT, 'public', url.slice(1)))) {
       game.thumbAsset = url;
     }
   }
-  return details;
+  return merged;
 }
 
 /** 태그 교집합 → 같은 장르 순으로 관련 게임 (상세 페이지 내부 링크용) */

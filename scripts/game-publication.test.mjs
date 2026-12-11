@@ -3,62 +3,81 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { checkPublications, registrationSql } from './game-publication.mjs';
-
+import { execFileSync } from 'node:child_process';
+import { generatePublications, readPublications, registrationSql, repeatableSql, publicationFingerprint } from '../portal-fe/scripts/game-publication.mjs';
+import { mergeGameManifests } from '../portal-fe/scripts/merge-game-manifests.mjs';
 function fixture(t) {
-  const root = mkdtempSync(resolve(tmpdir(), 'game-publication-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const path of ['scripts/game-publication-legacy.json','portal-fe/src/seo/publicGameSlugs.mjs','portal-fe/src/seo/gameGuideCatalog.mjs','game/feature/src/main/resources/gamedb/migration/V125__seed_bankshot.sql','portal-fe/public/games/bankshot-poc']) {
-    const dest = resolve(root, path); mkdirSync(resolve(dest, '..'), { recursive: true }); cpSync(resolve(path), dest, { recursive: true });
-  }
-  return root;
+  const games = mkdtempSync(resolve(tmpdir(), 'game-publication-'));
+  t.after(() => rmSync(games, { recursive:true, force:true }));
+  cpSync('portal-fe/public/games/bankshot-poc', resolve(games,'bankshot-poc'), { recursive:true });
+  return games;
 }
-function decision(root, data) { writeFileSync(resolve(root,'portal-fe/public/games/bankshot-poc/publication.json'), JSON.stringify(data)); }
-test('committed public release includes assets, bilingual routes/guides and deterministic registration', t => {
-  const root = fixture(t); assert.doesNotThrow(() => checkPublications({ root }));
+function add(games, folder, changes = {}) {
+  const dir=resolve(games,folder); mkdirSync(dir,{recursive:true});
+  const m={ ...JSON.parse(readFileSync(resolve(games,'bankshot-poc/metadata.json'),'utf8')), slug:folder, entryUrl:`/games/${folder}/index.html`, thumbnailUrl:`/games/${folder}/cover.png`, ...changes };
+  writeFileSync(resolve(dir,'metadata.json'),JSON.stringify(m)); writeFileSync(resolve(dir,'index.html'),'<h1>New game</h1>'); writeFileSync(resolve(dir,'cover.png'),'image');
+  return m;
+}
+test('new public metadata automatically materializes SQL and frontend data without migration/registry/guide input', t => {
+  const games=fixture(t); add(games,'z-new'); add(games,'a-new');
+  const sqlOutput=resolve(games,'build/R__public_game_manifests.sql'), frontendOutput=resolve(games,'build/publicGames.json');
+  const manifests=generatePublications({ games,sqlOutput,frontendOutput });
+  assert.deepEqual(manifests.map(m=>m.slug),['a-new','bankshot','z-new']);
+  assert.equal(readFileSync(sqlOutput,'utf8'),repeatableSql(manifests));
+  assert.deepEqual(JSON.parse(readFileSync(frontendOutput)),{ publicGames:manifests, directOnly:[] });
+  const initial=readFileSync(sqlOutput,'utf8');
+  writeFileSync(resolve(games,'z-new/index.html'),'<h1>New build</h1>');
+  generatePublications({ games,sqlOutput }); assert.equal(readFileSync(sqlOutput,'utf8'),initial);
 });
-test('legacy folders remain untouched; every new folder requires an explicit decision', t => {
-  const root = fixture(t); mkdirSync(resolve(root,'portal-fe/public/games/age-of-siege')); // pre-existing alias, never auto-registered
-  assert.doesNotThrow(() => checkPublications({ root }));
-  mkdirSync(resolve(root,'portal-fe/public/games/future-game'));
-  assert.throws(() => checkPublications({ root }), /publication.json/);
-  writeFileSync(resolve(root,'portal-fe/public/games/future-game/publication.json'), JSON.stringify({ visibility:'direct-only', reason:'Unlisted prototype' }));
-  assert.doesNotThrow(() => checkPublications({ root }));
+test('file-only playable uploads fail; helper assets, explicit direct-only and legacy folders stay excluded', t => {
+  const games=fixture(t);
+  mkdirSync(resolve(games,'helpers')); writeFileSync(resolve(games,'helpers/util.js'),'');
+  writeFileSync(resolve(games,'helpers/metadata.json'),JSON.stringify({version:1}));
+  mkdirSync(resolve(games,'age-of-siege')); writeFileSync(resolve(games,'age-of-siege/index.html'),'legacy alias');
+  mkdirSync(resolve(games,'last-lift')); writeFileSync(resolve(games,'last-lift/metadata.json'),'{}');
+  assert.deepEqual(readPublications({ games }).map(m=>m.slug),['bankshot']);
+  mkdirSync(resolve(games,'new-prototype')); writeFileSync(resolve(games,'new-prototype/index.html'),'play');
+  assert.throws(()=>readPublications({ games }),/playable upload needs metadata/);
+  writeFileSync(resolve(games,'new-prototype/metadata.json'),JSON.stringify({ status:'DIRECT_ONLY' }));
+  assert.deepEqual(readPublications({ games }).map(m=>m.slug),['bankshot']);
 });
-test('public release cannot skip registration, reuse a stale migration, or overwrite history', t => {
-  const root = fixture(t);
-  decision(root, { visibility:'public', migration:'V126__future.sql' });
-  assert.throws(() => checkPublications({ root }), /missing\/stale registration/);
-  checkPublications({ root, write:true });
-  assert.doesNotThrow(() => checkPublications({ root }));
-  const path = resolve(root,'portal-fe/public/games/bankshot-poc/metadata.json');
-  const metadata = JSON.parse(readFileSync(path)); metadata.titleEn='Updated title'; writeFileSync(path, JSON.stringify(metadata));
-  assert.throws(() => checkPublications({ root }), /stale registration/);
-  assert.throws(() => checkPublications({ root, write:true }), /Never overwrite/);
-  decision(root, { visibility:'public', migration:'V127__update.sql' });
-  checkPublications({ root, write:true });
+test('invalid metadata cannot publish, including enum values, missing assets and duplicate public slugs', t => {
+  const games=fixture(t); add(games,'future',{ orientation:'ANY' });
+  assert.throws(()=>readPublications({ games }),/invalid publication metadata/);
+  add(games,'future',{ descriptionEn:'' }); assert.throws(()=>readPublications({ games }),/descriptionEn/);
+  add(games,'future',{ thumbnailUrl:'/games/future/missing.png' }); assert.throws(()=>readPublications({ games }),/thumbnailUrl/);
+  add(games,'future',{ slug:'bankshot' }); assert.throws(()=>readPublications({ games }),/duplicate public slug/);
 });
-test('registration keeps the first release, counters and retirement state on repeated uploads', () => {
-  const metadata = JSON.parse(readFileSync('portal-fe/public/games/bankshot-poc/metadata.json'));
-  const sql = registrationSql(metadata);
-  const updates = sql.split('ON DUPLICATE KEY UPDATE')[1];
-  assert.doesNotMatch(updates, /released_at=|created_at=|status=/);
-  assert.match(sql, /NOW\(6\)/); assert.match(sql, /play_count=play_count/);
-  assert.match(sql, /INSERT INTO game_tag_map/);
-  assert.equal(sql, registrationSql(metadata));
+test('registration safely encodes quotes/backslashes/JSON and keeps releases, status and counters on update', () => {
+  const m=JSON.parse(readFileSync('portal-fe/public/games/bankshot-poc/metadata.json')); m.title="Player's \\ goal"; m.tags=[];
+  const sql=registrationSql(m), updates=sql.split('ON DUPLICATE KEY UPDATE')[1];
+  assert.ok(sql.includes(Buffer.from(m.title).toString('hex')));
+  assert.doesNotMatch(sql,/Player's/); assert.match(sql,/IN \(NULL\)/);
+  assert.doesNotMatch(updates,/released_at=|created_at=|status=/);
+  assert.match(updates,/content_updated_at=IF/); assert.match(sql,/play_count=play_count/);
 });
-test('public metadata must have real assets and bilingual descriptions', t => {
-  const root = fixture(t); const path = resolve(root,'portal-fe/public/games/bankshot-poc/metadata.json');
-  const metadata = JSON.parse(readFileSync(path)); delete metadata.descriptionEn; writeFileSync(path, JSON.stringify(metadata));
-  assert.throws(() => checkPublications({ root }), /descriptionEn/);
-  metadata.descriptionEn='English'; metadata.entryUrl='/games/missing/index.html'; writeFileSync(path, JSON.stringify(metadata));
-  assert.throws(() => checkPublications({ root }), /entryUrl/);
+test('fresh initial SEO merges new manifests in release order and preserves API dates/ratings for existing updates', t => {
+  const games=fixture(t), manifests=[add(games,'a-new'),add(games,'z-new')];
+  const api=[{ slug:'a-new',title:'Old',status:'BETA',releasedAt:'2026-01-01',playCount:99,ratingAvg:8,ratingCount:5 }];
+  const merged=mergeGameManifests(api,manifests);
+  assert.deepEqual(merged.map(g=>g.slug),['z-new','a-new']); assert.equal(merged[1].releasedAt,'2026-01-01');
+  assert.equal(merged[1].playCount,99); assert.equal(merged[1].ratingAvg,8); assert.equal(merged[1].title,manifests[0].title);
 });
-test('direct-only needs an intentional reason and public migrations cannot collide by version', t => {
-  const root = fixture(t);
-  decision(root, { visibility:'direct-only' });
-  assert.throws(() => checkPublications({ root }), /needs a reason/);
-  decision(root, { visibility:'public', migration:'V125__seed_bankshot.sql' });
-  writeFileSync(resolve(root,'game/feature/src/main/resources/gamedb/migration/V125__collision.sql'), '-- collision');
-  assert.throws(() => checkPublications({ root }), /duplicate Flyway version/);
+test('child publication fingerprint changes for metadata, not game code', t => {
+  const games=fixture(t), git=(...args)=>execFileSync('git',args,{cwd:games,encoding:'utf8'}).trim();
+  git('init','-q'); git('config','user.name','Test'); git('config','user.email','test@example.invalid');
+  git('add','.'); git('commit','-qm','initial'); const first=git('rev-parse','HEAD');
+  writeFileSync(resolve(games,'bankshot-poc/app.js'),'updated'); git('add','.'); git('commit','-qm','code'); const code=git('rev-parse','HEAD');
+  assert.equal(publicationFingerprint(games,first),publicationFingerprint(games,code));
+  const m=JSON.parse(readFileSync(resolve(games,'bankshot-poc/metadata.json'))); m.titleEn='Updated';
+  writeFileSync(resolve(games,'bankshot-poc/metadata.json'),JSON.stringify(m)); git('add','.'); git('commit','-qm','metadata');
+  assert.notEqual(publicationFingerprint(games,first),publicationFingerprint(games,'HEAD'));
+});
+
+test('an explicit direct-only slug withdraws earlier visibility without republishing private rows', t => {
+ const games=fixture(t); add(games,'withdrawn',{ status:'DIRECT_ONLY' });
+ const sqlOutput=resolve(games,'build/repeatable.sql'); generatePublications({games,sqlOutput});
+ assert.match(readFileSync(sqlOutput,'utf8'),/UPDATE game SET status='DRAFT'/);
+ assert.deepEqual(mergeGameManifests([{slug:'withdrawn',status:'PUBLISHED'}],[],['withdrawn']),[]);
+ assert.deepEqual(mergeGameManifests([{slug:'old',status:'SUSPENDED'}],[{slug:'old',status:'BETA'}]),[]);
 });

@@ -41,3 +41,17 @@ tasks.named<Jar>("jar") { enabled = true }
 
 // QueryDSL Q class generation path
 kotlin.sourceSets.main { kotlin.srcDir("build/generated/source/kapt/main") }
+
+// Opted-in static publication metadata is a packaging input, including local bootJar builds.
+val publicGameResources = layout.buildDirectory.dir("generated/public-game-resources")
+val generatePublicGameCatalog by tasks.registering(Exec::class) {
+    val portal = rootProject.layout.projectDirectory.dir("portal-fe")
+    inputs.files(rootProject.fileTree("portal-fe/public/games") { include("*/metadata.json", "*/index.html") })
+    inputs.files(portal.file("scripts/game-publication.mjs"), portal.file("scripts/game-publication-legacy.json"))
+    outputs.dir(publicGameResources)
+    workingDir(rootProject.projectDir)
+    commandLine("node", portal.file("scripts/game-publication.mjs").asFile.absolutePath, "--metadata-only",
+        "--sql-output", publicGameResources.get().file("gamedb/migration/R__public_game_manifests.sql").asFile.absolutePath)
+}
+sourceSets.main { resources.srcDir(publicGameResources) }
+tasks.named("processResources") { dependsOn(generatePublicGameCatalog) }

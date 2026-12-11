@@ -65,7 +65,7 @@ it('첫 화면에 제목과 인기 여섯, 장르 열 칸, 신작이 서고 목�
   const top = within(await screen.findByRole('region', { name: '인기 게임 TOP 6' }));
   await waitFor(() => expect(top.getAllByRole('link', { name: /^게임 \d/ })).toHaveLength(6));
   expect(top.getAllByRole('link', { name: /^게임 \d/ }).map((a) => a.getAttribute('href'))).toEqual(popular.slice(0, 6).map((g) => `/games/${g.slug}`));
-  expect(top.getByRole('link', { name: '전체보기' })).toHaveAttribute('href', '/games');
+  expect(top.getByRole('link', { name: '전체보기' })).toHaveAttribute('href', '/games?sort=trending');
 
   // 장르 아홉과 「더보기」 — 장르는 장르 화면으로, 더보기는 전체 목록으로
   const genres = within(screen.getByRole('region', { name: '장르별 게임' }));
@@ -158,7 +158,7 @@ it('영문 홈은 영문 제목과 영문 주소를 쓴다', async () => {
   expect(view.container.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(gameHubHeroText('en'));
   const top = within(await screen.findByRole('region', { name: 'Top 6 games' }));
   await waitFor(() => expect(top.getAllByRole('link', { name: /^Game \d/ })).toHaveLength(6));
-  expect(top.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/en/games');
+  expect(top.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/en/games?sort=trending');
 });
 
 it('아래 전체 목록은 인기순으로 시작해 이어서 받고, 칩으로 정렬과 장르를 바꾼다', async () => {
