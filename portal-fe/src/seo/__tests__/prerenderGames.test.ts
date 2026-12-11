@@ -59,6 +59,7 @@ it.each(['ko','en'])('bootstraps a newly uploaded title from metadata while the 
  const merged = await fetchCatalog({
   api: async (path: string) => path.startsWith('/api/v1/games?') ? { content:[game] } : game,
   publications: { publicGames:[descriptor], directOnly:[] },
+  firstPublications:[descriptor.slug],
  });
  expect(merged.map(item=>item.slug)).toEqual(['future-upload','test']);
  const doc = new DOMParser().parseFromString(renderDetail(shell,lang,merged[0],merged),'text/html');
@@ -69,4 +70,24 @@ it.each(['ko','en'])('bootstraps a newly uploaded title from metadata while the 
  expect(gamePlayGuide('future-upload',lang)).toBeNull();
  const listing = new DOMParser().parseFromString(renderHub(shell,lang,merged),'text/html');
  expect(listing.querySelector(`a[href="${lang==='en'?'/en':''}/games/future-upload"]`)).toBeTruthy();
+});
+
+it('paginates capped API catalogs and never restores a pre-existing absent manifest', async () => {
+ const { fetchCatalog } = await import('../../../scripts/prerender-seo.mjs');
+ const existing={...game,slug:'existing',description:'Current API copy',status:'PUBLISHED'};
+ const declared={...existing,description:'Stale manifest copy',entryUrl:'/games/existing/index.html',thumbnailUrl:'/games/existing/cover.png',loadType:'IFRAME',orientation:'BOTH'};
+ const missing={...declared,slug:'suspended'};
+ const calls:string[]=[];
+ const api=async (path:string) => {
+  calls.push(path);
+  if(path.includes('page=0')) return {content:[existing],totalPages:2};
+  if(path.includes('page=1')) return {content:[{...existing,slug:'second'}],totalPages:2};
+  return path.endsWith('/second') ? {...existing,slug:'second'} : existing;
+ };
+ const result=await fetchCatalog({api,publications:{publicGames:[declared,missing],directOnly:[]},firstPublications:[]});
+ expect(result.map(item=>item.slug)).toEqual(['existing','second']);
+ expect(result[0].description).toBe('Current API copy');
+ expect(calls.some(path=>path.includes('page=1'))).toBe(true);
+ const local=await fetchCatalog({api:async()=>({content:[],totalPages:1}),publications:{publicGames:[missing],directOnly:[]},firstPublications:[]});
+ expect(local).toEqual([]);
 });

@@ -11,6 +11,9 @@ COPY vendor ./vendor
 # `npm ci` 는 CI 의 테스트 게이트(`ci.yml`)와 같은 명령이라 두 곳의 해석이 갈리지 않는다.
 RUN npm ci --no-audit --no-fund
 COPY . .
+# Proven new slugs from the old/new pinned games revisions; local builds default to no bootstrap.
+ARG GAME_FIRST_PUBLICATIONS="[]"
+ENV GAME_FIRST_PUBLICATIONS=$GAME_FIRST_PUBLICATIONS
 # OAuth client_id 는 브라우저에 노출되는 공개값이지만 값은 레포에 두지 않고 CI 가 넘긴다.
 # 미주입이면 빈 문자열이 되어 로그인 버튼이 동작하지 않는다.
 ARG VITE_GOOGLE_CLIENT_ID=""

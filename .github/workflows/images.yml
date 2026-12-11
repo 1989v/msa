@@ -80,6 +80,23 @@ jobs:
           node --test scripts/game-publication.test.mjs
           node portal-fe/scripts/game-publication.mjs
 
+      - name: Classify first public game declarations from pinned revisions
+        id: first-publications
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          FIRST_PUBLICATIONS='[]'
+          if [[ -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            OLD_GAMES=$(git rev-parse "$BEFORE:portal-fe/public/games")
+            NEW_GAMES=$(git rev-parse HEAD:portal-fe/public/games)
+            if ! git -C portal-fe/public/games cat-file -e "$OLD_GAMES^{commit}" 2>/dev/null; then
+              git -C portal-fe/public/games fetch --no-tags origin "$OLD_GAMES"
+            fi
+            FIRST_PUBLICATIONS=$(node portal-fe/scripts/game-publication.mjs --first-publications --before "$OLD_GAMES" --after "$NEW_GAMES")
+          fi
+          echo "slugs=$FIRST_PUBLICATIONS" >> "$GITHUB_OUTPUT"
+
       # ───── 변경된 서비스 감지 ──────────────────────────────────────────────
       # 입력값: git diff HEAD~1..HEAD (직전 commit 대비) 또는 force rebuild.
       # 출력: jvm_services, docker_services, kustomize_services 의 space-separated 목록.
@@ -188,7 +205,7 @@ jobs:
                   JVM_SVCS+=" content"
                 fi
                 ;;
-              portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json) JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe" ;;
+              portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json|portal-fe/scripts/game-publication-legacy-slugs.json) JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe" ;;
               portal-fe/*)                               DOCKER_SVCS+=" portal-fe" ;;
               # ── 폴드 배치는 생성물이 정한다 (scripts/ci/topology.sh) ──
               # 도메인이 호스트를 옮겨도 이 파일은 안 고친다. 손으로 유지하다 deal 이 통째로
@@ -332,6 +349,7 @@ jobs:
       - name: Build & push 변경된 Docker 이미지
         if: ${{ steps.changes.outputs.docker_services != '' }}
         env:
+          GAME_FIRST_PUBLICATIONS: ${{ steps.first-publications.outputs.slugs }}
           REGISTRY: ${{ steps.meta.outputs.registry }}
           TAG: ${{ steps.meta.outputs.tag }}
           OCIR_REGION: ${{ secrets.OCIR_REGION }}
@@ -388,6 +406,7 @@ jobs:
               # 게임 공용 lib 참조 지문 — 파일명에 해시가 없어 URL 이 고정이라
               # CDN/브라우저가 구버전을 붙들고 있었다 (portal-fe/Dockerfile 주석 참조)
               BUILD_ARGS+=(--build-arg "GIT_SHA=$TAG")
+              BUILD_ARGS+=(--build-arg "GAME_FIRST_PUBLICATIONS=$GAME_FIRST_PUBLICATIONS")
             fi
             # 직전 이미지의 해시 자산을 컨텍스트에 풀어 둔다 — Dockerfile 이 최근 릴리스 몫만 합친다
             # (portal-fe/scripts/retain-assets.mjs). 직전 = 지금 배포된 태그(이 커밋의 매니페스트).

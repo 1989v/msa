@@ -1,22 +1,29 @@
-/** Build-only bootstrap: approved manifests supply initial HTML before a new API row exists. */
-export function mergeGameManifests(apiGames, manifests, directOnly = []) {
-  const excluded = new Set([...directOnly, ...apiGames.filter(game => game.status && !['BETA','PUBLISHED'].includes(game.status)).map(game => game.slug)]);
-  apiGames = apiGames.filter(game => !excluded.has(game.slug));
-  const known = new Map(apiGames.map(game => [game.slug, game]));
-  const fresh = [];
-  for (const m of manifests) {
-    if (excluded.has(m.slug)) continue;
-    const current = known.get(m.slug);
-    if (current) {
-      // API owns state, counters and first release dates; manifests own authored display copy.
-      known.set(m.slug, { ...current, ...m, status:current.status, releasedAt:current.releasedAt,
-        contentUpdatedAt:current.contentUpdatedAt, playCount:current.playCount, ratingAvg:current.ratingAvg, ratingCount:current.ratingCount });
-    } else {
-      fresh.unshift({ ...m, id:0, playCount:0, ratingAvg:0, ratingCount:0, sdkIntegrated:false,
-        engineType:'HTML5', developerName:'kgd', availablePlatforms:[], scoreBoards:[], releasedAt:null,
-        contentUpdatedAt:null, thumbAsset:m.thumbnailUrl });
-    }
+/** A build without explicit rollout provenance never invents absent API records. */
+export function firstPublicationsFromEnv(value = process.env.GAME_FIRST_PUBLICATIONS ?? '[]') {
+  const slugs = JSON.parse(value);
+  if (!Array.isArray(slugs) || slugs.some(slug => typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) {
+    throw new Error('GAME_FIRST_PUBLICATIONS must be a JSON array of public slugs');
   }
-  // Equal new-release timestamps use descending database ids: reverse deterministic insertion order.
-  return [...fresh, ...apiGames.filter(game => !excluded.has(game.slug)).map(game => known.get(game.slug))];
+  return slugs;
+}
+
+export function mergeGameManifests(apiGames, manifests, directOnly = [], firstPublications = []) {
+  const excluded = new Set([
+    ...directOnly,
+    ...apiGames.filter(game => game.status && !['BETA', 'PUBLISHED'].includes(game.status)).map(game => game.slug),
+  ]);
+  const authoritative = apiGames.filter(game => !excluded.has(game.slug));
+  const known = new Set(apiGames.map(game => game.slug));
+  const first = new Set(firstPublications);
+  const fresh = [];
+  for (const metadata of manifests) {
+    if (!first.has(metadata.slug) || known.has(metadata.slug) || excluded.has(metadata.slug)) continue;
+    fresh.unshift({
+      ...metadata, id: 0, playCount: 0, ratingAvg: 0, ratingCount: 0, sdkIntegrated: false,
+      engineType: 'HTML5', developerName: 'kgd', availablePlatforms: [], scoreBoards: [],
+      releasedAt: null, contentUpdatedAt: null, thumbAsset: metadata.thumbnailUrl,
+    });
+  }
+  // Existing API objects, including their copy and state, remain authoritative.
+  return [...fresh, ...authoritative];
 }

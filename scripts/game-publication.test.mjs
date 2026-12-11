@@ -4,7 +4,7 @@ import { mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync, rmSync } f
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { generatePublications, readPublications, registrationSql, repeatableSql, publicationFingerprint } from '../portal-fe/scripts/game-publication.mjs';
+import { generatePublications, readPublications, registrationSql, repeatableSql, publicationFingerprint, firstPublicationSlugs } from '../portal-fe/scripts/game-publication.mjs';
 import { mergeGameManifests } from '../portal-fe/scripts/merge-game-manifests.mjs';
 function fixture(t) {
   const games = mkdtempSync(resolve(tmpdir(), 'game-publication-'));
@@ -59,9 +59,11 @@ test('registration safely encodes quotes/backslashes/JSON and keeps releases, st
 test('fresh initial SEO merges new manifests in release order and preserves API dates/ratings for existing updates', t => {
   const games=fixture(t), manifests=[add(games,'a-new'),add(games,'z-new')];
   const api=[{ slug:'a-new',title:'Old',status:'BETA',releasedAt:'2026-01-01',playCount:99,ratingAvg:8,ratingCount:5 }];
-  const merged=mergeGameManifests(api,manifests);
+  const merged=mergeGameManifests(api,manifests,[],['z-new']);
   assert.deepEqual(merged.map(g=>g.slug),['z-new','a-new']); assert.equal(merged[1].releasedAt,'2026-01-01');
-  assert.equal(merged[1].playCount,99); assert.equal(merged[1].ratingAvg,8); assert.equal(merged[1].title,manifests[0].title);
+  assert.equal(merged[1].playCount,99); assert.equal(merged[1].ratingAvg,8); assert.equal(merged[1].title,'Old');
+  assert.deepEqual(mergeGameManifests([],manifests),[]);
+  assert.deepEqual(mergeGameManifests([],manifests,[],[]),[]);
 });
 test('child publication fingerprint changes for metadata, not game code', t => {
   const games=fixture(t), git=(...args)=>execFileSync('git',args,{cwd:games,encoding:'utf8'}).trim();
@@ -80,4 +82,40 @@ test('an explicit direct-only slug withdraws earlier visibility without republis
  assert.match(readFileSync(sqlOutput,'utf8'),/UPDATE game SET status='DRAFT'/);
  assert.deepEqual(mergeGameManifests([{slug:'withdrawn',status:'PUBLISHED'}],[],['withdrawn']),[]);
  assert.deepEqual(mergeGameManifests([{slug:'old',status:'SUSPENDED'}],[{slug:'old',status:'BETA'}]),[]);
+});
+
+test('first-publication proof expires on the next pinned revision', t => {
+  const games=fixture(t);
+  const git=(...args)=>execFileSync('git',args,{cwd:games,encoding:'utf8'}).trim();
+  git('init','-q'); git('config','user.name','Test'); git('config','user.email','test@example.invalid');
+  git('add','.'); git('commit','-qm','existing'); const before=git('rev-parse','HEAD');
+  const descriptor=add(games,'never-seen'); git('add','.'); git('commit','-qm','first public upload'); const after=git('rev-parse','HEAD');
+  const first=firstPublicationSlugs(games,before,after);
+  assert.deepEqual(first,['never-seen']);
+  assert.deepEqual(mergeGameManifests([],[descriptor],[],first).map(g=>g.slug),['never-seen']);
+  writeFileSync(resolve(games,'never-seen/app.js'),'code update'); git('add','.'); git('commit','-qm','later');
+  const later=firstPublicationSlugs(games,after,'HEAD');
+  assert.deepEqual(later,[]);
+  assert.deepEqual(mergeGameManifests([],[descriptor],[],later),[]);
+});
+test('new folders cannot take legacy public slugs, including DIRECT_ONLY claims', t => {
+ const games=fixture(t); add(games,'unrelated',{slug:'snake'});
+ assert.throws(()=>readPublications({games}),/unrelated historical game/);
+ add(games,'unrelated',{slug:'snake',status:'DIRECT_ONLY'});
+ assert.throws(()=>readPublications({games}),/unrelated historical game/);
+});
+test('sparse publication input generates the same resource without requiring game assets', t => {
+ const games=fixture(t), metadata=JSON.parse(readFileSync(resolve(games,'bankshot-poc/metadata.json')));
+ rmSync(resolve(games,'bankshot-poc'),{recursive:true}); mkdirSync(resolve(games,'bankshot-poc'));
+ writeFileSync(resolve(games,'bankshot-poc/metadata.json'),JSON.stringify(metadata));
+ assert.deepEqual(generatePublications({games,validateAssets:false}),[metadata]);
+ assert.throws(()=>generatePublications({games}),/missing entryUrl/);
+});
+test('publication fingerprint errors fail shell jobs rather than silently skipping content', t => {
+ const games=fixture(t);
+ assert.throws(()=>execFileSync('bash',['-c','set -euo pipefail; PUBLICATION_CHANGE=$(node portal-fe/scripts/game-publication.mjs --changed --before invalid-ref --after HEAD); echo skipped'],{encoding:'utf8',stdio:'pipe'}));
+ const workflow=readFileSync('.github/workflows/images.yml','utf8');
+ assert.match(workflow,/PUBLICATION_CHANGE=\$\(node/);
+ assert.match(workflow,/game-publication-legacy-slugs\.json\) JVM_SVCS/);
+ assert.match(workflow,/GAME_FIRST_PUBLICATIONS=\$GAME_FIRST_PUBLICATIONS/);
 });

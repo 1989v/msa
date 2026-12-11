@@ -47,7 +47,7 @@ val publicGameResources = layout.buildDirectory.dir("generated/public-game-resou
 val generatePublicGameCatalog by tasks.registering(Exec::class) {
     val portal = rootProject.layout.projectDirectory.dir("portal-fe")
     inputs.files(rootProject.fileTree("portal-fe/public/games") { include("*/metadata.json", "*/index.html") })
-    inputs.files(portal.file("scripts/game-publication.mjs"), portal.file("scripts/game-publication-legacy.json"))
+    inputs.files(portal.file("scripts/game-publication.mjs"), portal.file("scripts/game-publication-legacy.json"), portal.file("scripts/game-publication-legacy-slugs.json"))
     outputs.dir(publicGameResources)
     workingDir(rootProject.projectDir)
     commandLine("node", portal.file("scripts/game-publication.mjs").asFile.absolutePath, "--metadata-only",

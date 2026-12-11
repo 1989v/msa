@@ -257,7 +257,7 @@ jobs:
                 # 서브모듈 포인터 bump 는 슬래시 없는 경로로 나온다
                 gifticon)                                  SVCS+=" sideapp" ;;
                 auth)                                      SVCS+=" auth" ;;
-                portal-fe/public/games|portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json) SVCS+=" content" ;;
+                portal-fe/public/games|portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json|portal-fe/scripts/game-publication-legacy-slugs.json) SVCS+=" content" ;;
                 # JVM 이 아닌 하위 경로 — 생성 함수가 파드로 매핑하지 않게 먼저 거른다
                 search/embed/*|gifticon/frontend/*|quant/frontend/*|quant/ingest/*|place/ingest/*|ranking/ingest/*) ;;
                 *)
