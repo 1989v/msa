@@ -6,7 +6,7 @@ vi.mock('../../../api/gameApi', async (original) => ({ ...await original<typeof 
 vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface() {}, useHeritageTheme: () => ['light', () => {}] }));
 vi.mock('../../../components/GNB', () => ({ default: () => null }));
 vi.mock('../../../components/Footer', () => ({ default: () => null }));
-vi.mock('../GameCard', () => ({ default: ({ game }: {game: { title: string }}) => <p>{game.title}</p> }));
+vi.mock('../../../components/favorite/FavoriteButton', () => ({ default: ({ targetKey }: { targetKey: string }) => <button data-favorite={targetKey}>Favorite</button> }));
 vi.mock('../LeaderboardRail', () => ({ default: () => null }));
 vi.mock('../HouseBanner', () => ({ default: () => null }));
 vi.mock('../../../components/ads/AdSlot', () => ({ default: () => null }));
@@ -14,10 +14,10 @@ import { listGames, type GameSummary } from '../../../api/gameApi';
 import GamesPage from '../GamesPage';
 import { catalogCache } from '../catalogState';
 import { gameHubIntro, gameUrl, hubMeta } from '../../../seo/copy.mjs';
-const games = Array.from({ length: 48 }, (_, i) => ({ id: i, slug: `g${i}`, title: `Game ${i}`, genre: 'ACTION', tags: [] })) as unknown as GameSummary[];
+const games = Array.from({ length: 48 }, (_, i) => ({ id: i, slug: `g${i}`, title: `Game ${i}`, titleEn: null, thumbnailUrl: '', ratingCount: 0, genre: 'ACTION', tags: [] })) as unknown as GameSummary[];
 const page = (total: number, content = games) => ({ content, totalElements: total, totalPages: 2, number: 0, size: content.length });
 function deferred() { let resolve!: (value: ReturnType<typeof page>) => void; let reject!: (value: Error) => void; const promise = new Promise<ReturnType<typeof page>>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
-function mount(path = '/') { return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/" element={<GamesPage />} /><Route path="/games" element={<GamesPage />} /><Route path="/en" element={<GamesPage />} /><Route path="/games/genre/:genre" element={<GamesPage />} /></Routes></MemoryRouter>); }
+function mount(path = '/') { return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/" element={<GamesPage />} /><Route path="/games" element={<GamesPage />} /><Route path="/en" element={<GamesPage />} /><Route path="/en/games" element={<GamesPage />} /><Route path="/en/games/genre/:genre" element={<GamesPage />} /><Route path="/games/genre/:genre" element={<GamesPage />} /></Routes></MemoryRouter>); }
 function description() { return document.querySelector('meta[name="description"]')?.getAttribute('content'); }
 beforeEach(() => { catalogCache.clear(); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); vi.clearAllMocks(); document.title = 'Initial'; document.head.querySelectorAll('meta,link,script').forEach((el) => el.remove()); const meta = document.createElement('meta'); meta.name = 'description'; meta.content = hubMeta('ko', 82).description; document.head.append(meta); const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = gameUrl('ko'); document.head.append(canonical); });
 it('keeps initial metadata while count loads or fails', async () => { const count = deferred(); vi.mocked(listGames).mockImplementation((params) => params?.size === 1 ? count.promise : Promise.resolve(page(82))); mount(); await screen.findByText('Game 47'); expect(description()).toContain('82종'); await act(async () => count.reject(Error('offline'))); expect(document.title).toBe('Initial'); expect(description()).toContain('82종'); });
@@ -158,4 +158,33 @@ it('rejects a stale next-page response after leaving and returning to the same k
  expect(screen.queryByText('Obsolete page')).toBeNull();
  expect(screen.getByText('Fresh page')).toBeInTheDocument();
  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
+});
+
+it.each(['new', 'top', 'popular'])('keeps %s in API order and renders homepage tiles with separate favorites', async (sort) => {
+ vi.mocked(listGames).mockResolvedValue(page(82));
+ const view = mount(`/games?sort=${sort}`);
+ await screen.findByText('Game 47');
+ expect(view.container.querySelector('.game-home.games-catalog')).toBeTruthy();
+ expect(view.container.querySelectorAll('.gh-tiles--catalog .gh-tile')).toHaveLength(48);
+ expect(view.container.querySelector('.game-card')).toBeNull();
+ expect(view.container.querySelector('.games-genre-section')).toBeNull();
+ expect([...view.container.querySelectorAll('.gh-tile')].map(tile => tile.getAttribute('href'))).toEqual(games.map(game => `/games/${game.slug}`));
+ expect(view.container.querySelectorAll('.games-catalog-item > .games-catalog-favorite [data-favorite]')).toHaveLength(48);
+ expect(view.container.querySelector('.gh-tile button')).toBeNull();
+ expect(vi.mocked(listGames).mock.calls.some(([params]) => params?.sort === sort && !params.tag)).toBe(true);
+});
+
+it('keeps sort and tag deep-links through genre and language navigation', async () => {
+ vi.mocked(listGames).mockResolvedValue(page(82));
+ const view = mount('/games?sort=new&tag=quick');
+ await screen.findByText('Game 47');
+ const action = screen.getAllByRole('link', { name: '액션' }).find(link => link.classList.contains('game-genre-btn'))!;
+ expect(action.getAttribute('href')).toBe('/games/genre/action?sort=new&tag=quick');
+ fireEvent.click(action);
+ await screen.findByText('Game 47');
+ fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+ await waitFor(() => expect(view.container.querySelector('.gh-tile')?.getAttribute('href')).toBe('/en/games/g0'));
+ expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-pressed', 'true');
+ expect(screen.getByRole('button', { name: 'Quick' })).toHaveAttribute('aria-pressed', 'true');
+ expect(view.container.querySelector('.game-genre-btn.active')?.getAttribute('href')).toBe('/en/games?sort=new&tag=quick');
 });

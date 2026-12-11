@@ -71,6 +71,15 @@ jobs:
             "https://github.com/"
           git submodule update --init --recursive -- auth gifticon portal-fe/public/games
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Require explicit publication and catalog registration for new game uploads
+        run: |
+          node --test scripts/game-publication.test.mjs
+          node scripts/game-publication.mjs
+
       # ───── 변경된 서비스 감지 ──────────────────────────────────────────────
       # 입력값: git diff HEAD~1..HEAD (직전 commit 대비) 또는 force rebuild.
       # 출력: jvm_services, docker_services, kustomize_services 의 space-separated 목록.
@@ -167,7 +176,7 @@ jobs:
               recommendation-ml/*)                       DOCKER_SVCS+=" recommendation-ml" ;;
               recommendation-ann/*)                      DOCKER_SVCS+=" recommendation-ann" ;;
               admin/frontend/*)                          DOCKER_SVCS+=" admin-fe" ;;
-              portal-fe/public/games)                    DOCKER_SVCS+=" portal-fe woodland" ;;
+              portal-fe/public/games)                    JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe woodland" ;;
               portal-fe/*)                               DOCKER_SVCS+=" portal-fe" ;;
               # ── 폴드 배치는 생성물이 정한다 (scripts/ci/topology.sh) ──
               # 도메인이 호스트를 옮겨도 이 파일은 안 고친다. 손으로 유지하다 deal 이 통째로

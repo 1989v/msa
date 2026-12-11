@@ -187,6 +187,49 @@ class GameSchemaIntegrationSpec(
     }
 
 
+    Given("Bankshot public upload registration (V125)") {
+        Then("resolves its playable entry in all public sorts and preserves retirement on an upload retry")
+            .config(enabledIf = { dockerAvailable }) {
+                val bankshot = requireNotNull(gameRepository.findBySlug("bankshot"))
+                bankshot.status shouldBe GameStatus.BETA
+                bankshot.entryUrl shouldBe "/games/bankshot-poc/index.html"
+                bankshot.thumbnailUrl shouldBe "/games/bankshot-poc/cover.png"
+                bankshot.toDomain().isPlayable() shouldBe true
+                (bankshot.releasedAt != null) shouldBe true
+                val visible = setOf(GameStatus.BETA, GameStatus.PUBLISHED)
+                listOf(GameSort.NEW, GameSort.POPULAR, GameSort.TOP, GameSort.TRENDING).forEach { sort ->
+                    val page = queryRepository.search(GameSearchCriteria(statuses = visible, sort = sort), PageRequest.of(0, 200))
+                    page.content.map { it.slug } shouldContain "bankshot"
+                }
+                val originalRelease = bankshot.releasedAt
+                gameDataSource.connection.use { connection ->
+                    try {
+                        connection.createStatement().use { it.executeUpdate("UPDATE game SET status='SUSPENDED' WHERE slug='bankshot'") }
+                        repeat(2) {
+                            org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                                connection, org.springframework.core.io.ClassPathResource("gamedb/migration/V125__seed_bankshot.sql"),
+                            )
+                        }
+                        val updated = requireNotNull(gameRepository.findBySlug("bankshot"))
+                        updated.releasedAt shouldBe originalRelease
+                        updated.status shouldBe GameStatus.SUSPENDED
+                        val page = queryRepository.search(GameSearchCriteria(statuses = visible, sort = GameSort.NEW), PageRequest.of(0, 200))
+                        page.content.map { it.slug } shouldNotContain "bankshot"
+                        connection.createStatement().use { statement ->
+                            statement.executeQuery("SELECT COUNT(*) FROM game WHERE slug='bankshot'").use { rows ->
+                                rows.next(); rows.getInt(1) shouldBe 1
+                            }
+                            statement.executeQuery("SELECT COUNT(*) FROM game_stats WHERE game_id=${bankshot.id}").use { rows ->
+                                rows.next(); rows.getInt(1) shouldBe 1
+                            }
+                        }
+                    } finally {
+                        connection.createStatement().use { it.executeUpdate("UPDATE game SET status='BETA' WHERE slug='bankshot'") }
+                    }
+                }
+            }
+    }
+
     Given("Sheath Watch collection and raid catalog (V122–V124)") {
         Then("registers the approved action game with ordinary public discovery and no SDK leaderboard")
             .config(enabledIf = { dockerAvailable }) {

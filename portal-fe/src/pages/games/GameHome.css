@@ -895,3 +895,20 @@
     transform: none;
   }
 }
+
+/* Catalogs share the home surface, typography, tiles and responsive column count. */
+.games-catalog { padding-top: var(--ko-space-3); }
+.games-catalog .games-header { text-align: left; }
+.games-catalog .games-title { font-family: inherit; font-weight: 800; }
+.games-catalog .games-toolbar { border-color: var(--gh-line); background: var(--gh-card); border-radius: 16px; }
+.games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter) { font-family: inherit; border-radius: 999px; }
+.games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter).active { background: var(--gh-fill); color: var(--gh-on-fill); border-color: var(--gh-fill); }
+.games-catalog-item { position: relative; min-width: 0; }
+.games-catalog-favorite { position: absolute; right: 6px; top: 6px; }
+.games-catalog .gh-tile-title { padding-right: var(--ko-space-2); }
+.games-catalog .games-collection { margin-bottom: var(--ko-space-6); }
+
+.games-catalog .games-sorts { background: transparent; border: 0; padding: 0; gap: 6px; }
+.games-catalog .games-header { position: relative; padding-right: 90px; }
+.games-catalog .gh-lang { top: 0; }
+.games-catalog .games-title .gh-lang { font-size: var(--ko-text-xs); }

@@ -14,12 +14,12 @@ import { displayTitle, type GameDetail } from '../../api/gameApi';
 const shell = '<html><head><!--seo:start--><!--seo:end--></head><body><div id="root"></div></body></html>';
 
 it.each(['ko', 'en'] as const)('all catalog games share complete initial/live instructions and unique titles: %s', (lang) => {
-  expect(catalog).toHaveLength(84);
+  expect(catalog).toHaveLength(85);
   const titles = catalog.map(game => detailMeta(lang, game).title);
-  expect(new Set(titles).size).toBe(84);
+  expect(new Set(titles).size).toBe(85);
   expect(gameSelectionGuide(lang).picks.map(pick => pick.slug)).toEqual(['marble-race', 'block-burst', 'mine-pioneer', 'seven-seconds', 'circle-trace', 'rift-front']);
   for (const item of catalog) {
-    expect(gameDetailLastmod(item)).toBe(item.slug === 'sheath-watch' ? '2026-12-01' : item.slug === 'last-lift' ? '2026-11-29' : '2026-10-15');
+    expect(gameDetailLastmod(item)).toBe(item.slug === 'bankshot' ? '2026-12-11' : item.slug === 'sheath-watch' ? '2026-12-01' : item.slug === 'last-lift' ? '2026-11-29' : '2026-10-15');
     const game = { ...item, description: '게임 소개', descriptionEn: 'Game introduction', ratingCount: 0 } as GameDetail;
     const guide = gamePlayGuide(game.slug, lang)!;
     expect(guide.length, game.slug).toBeGreaterThanOrEqual(3);

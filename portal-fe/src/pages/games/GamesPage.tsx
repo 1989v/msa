@@ -30,7 +30,7 @@ import {
   itemListJsonLd,
 } from '../../seo/copy.mjs';
 import { useSeo } from '../../seo/useSeo';
-import GameCard from './GameCard';
+import GameTile, { TileRating } from './GameTile';
 import { catalogCache, type ListResult } from './catalogState';
 import DrawPanel from '../../components/draw/DrawPanel';
 import { gameCard } from '../../components/draw/drawCards';
@@ -38,6 +38,7 @@ import FavoriteButton from '../../components/favorite/FavoriteButton';
 import HouseBanner from './HouseBanner';
 import LeaderboardRail from './LeaderboardRail';
 import './Games.css';
+import './GameHome.css';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
 import GameGNB from './GameGNB';
 import Footer from '../../components/Footer';
@@ -45,13 +46,13 @@ import AdSlot from '../../components/ads/AdSlot';
 
 const UI = {
   ko: {
-    sortTrending: '인기', sortNew: '신작', sortTop: '평점',
+    sortTrending: '이번 주', sortPopular: '인기', sortNew: '신작', sortTop: '평점',
     all: '전체', allGames: '전체 게임',
     loading: '불러오는 중…', error: '게임 목록을 불러오지 못했습니다.', empty: '조건에 맞는 게임이 없습니다.',
     filterLabel: '게임 필터', genreLabel: '장르 카테고리', allLabel: '전체 게임',
   },
   en: {
-    sortTrending: 'Trending', sortNew: 'New', sortTop: 'Top Rated',
+    sortTrending: 'Trending', sortPopular: 'Popular', sortNew: 'New', sortTop: 'Top Rated',
     all: 'All', allGames: 'All Games',
     loading: 'Loading…', error: 'Could not load the game list.', empty: 'No games match the filter.',
     filterLabel: 'Game filters', genreLabel: 'Genre categories', allLabel: 'All games',
@@ -97,7 +98,7 @@ export default function GamesPage() {
   const [tags, setTags] = useState<GameTag[]>([]);
   const [catalogCounts, setCatalogCounts] = useState<Record<string, number>>({});
   const activeTag = searchParams.get('tag') || null;
-  const sort: GameSortKey = searchParams.get('sort') === 'new' ? 'new' : searchParams.get('sort') === 'top' ? 'top' : 'trending';
+  const sort: GameSortKey = searchParams.get('sort') === 'new' ? 'new' : searchParams.get('sort') === 'top' ? 'top' : searchParams.get('sort') === 'popular' ? 'popular' : 'trending';
   const requestKey = JSON.stringify([pathname, activeTag, sort]);
   const [listResult, setListResult] = useState<ListResult | null>(() => catalogCache.get(requestKey)?.result ?? null);
   const [retry, setRetry] = useState(0);
@@ -127,6 +128,7 @@ export default function GamesPage() {
   const L = UI[lang];
   const SORTS: { key: GameSortKey; label: string }[] = [
     { key: 'trending', label: L.sortTrending },
+    { key: 'popular', label: L.sortPopular },
     { key: 'new', label: L.sortNew },
     { key: 'top', label: L.sortTop },
   ];
@@ -223,7 +225,7 @@ export default function GamesPage() {
 
   // 무필터 기본 화면은 장르 섹션으로 그룹핑해 카테고리를 명확히 보여준다
   const genreSections = useMemo(() => {
-    if (activeTag || genre) return null;
+    if (activeTag || genre || sort !== 'trending') return null;
     const byGenre = new Map<GameGenre, GameSummary[]>();
     games.forEach((g) => {
       const list = byGenre.get(g.genre) ?? [];
@@ -234,7 +236,7 @@ export default function GamesPage() {
       key,
       games: byGenre.get(key)!,
     }));
-  }, [activeTag, genre, games]);
+  }, [activeTag, genre, sort, games]);
 
   const seoSub = genre ? `/games/genre/${genreSlug(genre)}` : '';
   // 광고 문맥 — 배너와 목록 끝 지면이 같은 값이라 결정 한 번으로 묶인다
@@ -272,7 +274,7 @@ export default function GamesPage() {
       : pathname.endsWith('/games')
         ? '/games'
         : '';
-    navigate(gamePath(next, sub));
+    navigate(`${gamePath(next, sub)}${searchParams.size ? `?${searchParams}` : ''}`);
   }
 
   return (
@@ -281,7 +283,7 @@ export default function GamesPage() {
           메뉴는 비운다: 게임 안의 이동은 아래 툴바가 맡고, 게임 호스트에서는 같은 경로가
           다른 화면을 가리키므로 링크를 섞으면 어긋난다. */}
       <GameGNB lang={lang} />
-      <div className="games-page games-page--hub kh-arcade">
+      <div className="game-home games-catalog kh-arcade">
       {/* 내 찜 진입 — 상세 페이지 topbar 와 같은 자리 (ADR-0074) */}
       <div className="games-topbar">
         <Link className="games-favorites-link" to={lang === 'en' ? '/en/favorites' : '/favorites'} viewTransition>
@@ -291,11 +293,12 @@ export default function GamesPage() {
       <header className="games-header">
         <h1 className="games-title">
           {meta.heading}
-          <span className="games-lang-toggle" role="group" aria-label="Language">
+          <span className="games-lang-toggle gh-lang" role="group" aria-label="Language">
             {(['ko', 'en'] as GameLang[]).map((key) => (
               <button
                 key={key}
-                className={`games-lang-btn ${lang === key ? 'active' : ''}`}
+                aria-pressed={lang === key}
+                className={`games-lang-btn gh-lang-btn ${lang === key ? 'active' : ''}`}
                 onClick={() => switchLang(key)}
               >
                 {key === 'ko' ? '한' : 'EN'}
@@ -327,11 +330,11 @@ export default function GamesPage() {
       <HouseBanner placementKey="game-list-banner" contextKey={adContext} />
 
       <div className="games-toolbar" role="toolbar" aria-label={L.filterLabel}>
-        <div className="games-sorts">
+        <div className="games-sorts gh-chips">
           {SORTS.map((s) => (
             <button
               key={s.key}
-              className={`games-sort-btn ${sort === s.key ? 'active' : ''}`}
+              className={`gh-chip games-sort-btn ${sort === s.key ? 'active' : ''}`}
               aria-pressed={sort === s.key}
               onClick={() => setFilter('sort', s.key === 'trending' ? null : s.key)}
             >
@@ -340,26 +343,26 @@ export default function GamesPage() {
           ))}
         </div>
         {/* 장르는 링크 — 크롤러가 장르 랜딩 페이지를 따라갈 수 있어야 한다 (버튼은 못 따라감) */}
-        <nav className="games-genres" aria-label={L.genreLabel}>
+        <nav className="games-genres gh-chips gh-chips--scroll" aria-label={L.genreLabel}>
           <Link
-            className={`game-genre-btn ${genre === null ? 'active' : ''}`}
-            to={gamePath(lang, HUB_SUB)}
+            className={`gh-chip game-genre-btn ${genre === null ? 'active' : ''}`}
+            to={`${gamePath(lang, HUB_SUB)}${searchParams.size ? `?${searchParams}` : ''}`}
           >
             {L.all}
           </Link>
           {GENRES.map((key) => (
             <Link
               key={key}
-              className={`game-genre-btn ${genre === key ? 'active' : ''}`}
-              to={genre === key ? gamePath(lang, HUB_SUB) : gamePath(lang, `/games/genre/${genreSlug(key)}`)}
+              className={`gh-chip game-genre-btn ${genre === key ? 'active' : ''}`}
+              to={`${genre === key ? gamePath(lang, HUB_SUB) : gamePath(lang, `/games/genre/${genreSlug(key)}`)}${searchParams.size ? `?${searchParams}` : ''}`}
             >
               {genreLabel(key, lang)}
             </Link>
           ))}
         </nav>
-        <div className="games-tags">
+        <div className="games-tags gh-chips gh-chips--scroll">
           <button
-            className={`game-tag-filter ${activeTag === null ? 'active' : ''}`}
+            className={`gh-chip game-tag-filter ${activeTag === null ? 'active' : ''}`}
             aria-pressed={activeTag === null}
             onClick={() => setFilter('tag', null)}
           >
@@ -368,7 +371,7 @@ export default function GamesPage() {
           {tags.map((tag) => (
             <button
               key={tag.slug}
-              className={`game-tag-filter ${activeTag === tag.slug ? 'active' : ''}`}
+              className={`gh-chip game-tag-filter ${activeTag === tag.slug ? 'active' : ''}`}
               aria-pressed={activeTag === tag.slug}
               onClick={() => setFilter('tag', activeTag === tag.slug ? null : tag.slug)}
             >
@@ -382,9 +385,12 @@ export default function GamesPage() {
         collections.map((collection) => (
           <section key={collection.slug} className="games-collection" aria-label={collection.title}>
             <h2 className="games-collection-title">{collection.title}</h2>
-            <div className="games-row">
+            <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
               {collection.games.map((game) => (
-                <GameCard key={game.slug} game={game} lang={lang} />
+                <div className="games-catalog-item" key={game.slug}>
+                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
+                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
+                  </div>
               ))}
             </div>
           </section>
@@ -431,9 +437,12 @@ export default function GamesPage() {
                     </button>
                   )}
                 </h2>
-                <div className="games-grid">
+                <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
                   {section.games.map((game) => (
-                    <GameCard key={game.slug} game={game} lang={lang} />
+                    <div className="games-catalog-item" key={game.slug}>
+                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
+                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
+                  </div>
                   ))}
                 </div>
               </div>
@@ -448,9 +457,12 @@ export default function GamesPage() {
                   </button>
                 )}
               </h2>
-              <div className="games-grid">
+              <div className="gh-tiles gh-tiles--catalog gh-tiles--feed">
                 {games.map((game) => (
-                  <GameCard key={game.slug} game={game} lang={lang} />
+                  <div className="games-catalog-item" key={game.slug}>
+                    <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
+                    <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
+                  </div>
                 ))}
               </div>
             </>
