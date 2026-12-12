@@ -832,10 +832,10 @@
 .cafe-collection p { margin-block: var(--ko-space-2); overflow-wrap: anywhere; }
 .cafe-page .cafe-collection a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Alternative-milk rails use a card layout; normal comparison rows stay unchanged. */
-.cafe-milk-brand-results, .cafe-milk-brand-section { min-width: 0; max-width: 100%; }
-.cafe-milk-brand-results .cafe-compact-table { display: block; border: 0; }
-.cafe-milk-brand-section { container-type: inline-size; margin-block: var(--ko-space-4); }
+/* Brand rails share card layout for keyword searches and alternative milk results. */
+:is(.cafe-milk-brand-results, .cafe-milk-brand-section, .cafe-keyword-brand-results, .cafe-keyword-brand-section) { min-width: 0; max-width: 100%; }
+:is(.cafe-milk-brand-results, .cafe-keyword-brand-results) .cafe-compact-table { display: block; border: 0; }
+:is(.cafe-milk-brand-section, .cafe-keyword-brand-section) { container-type: inline-size; margin-block: var(--ko-space-4); }
 .cafe-milk-brand-section > h2, .cafe-brand-carousel-header h2 { display: flex; gap: var(--ko-space-2); align-items: center; margin: 0; min-width: 0; font-size: 1.125rem; }
 .cafe-milk-brand-section > h2 { margin-block: var(--ko-space-3); }
 .cafe-brand-carousel-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-2); margin-block: var(--ko-space-3) var(--ko-space-2); }
@@ -873,10 +873,10 @@
 .cafe-milk-options-summary a { display: inline-block; min-height: 2.75rem; padding: var(--ko-space-2); color: var(--cafe-cta); text-decoration: underline; }
 .cafe-brand-carousel:focus-visible, .cafe-brand-carousel :is(a, button, summary):focus-visible, .cafe-brand-carousel-controls button:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
 .cafe-brand-carousel--single { grid-auto-columns: min(100%, 24rem); }
-.cafe-current-results:has(.cafe-milk-brand-results) { min-width: 0; max-width: 100%; }
+.cafe-current-results:has(.cafe-milk-brand-results, .cafe-keyword-brand-results) { min-width: 0; max-width: 100%; }
 @container (min-width: 40rem) { .cafe-brand-carousel:not(.cafe-brand-carousel--single) { grid-auto-columns: calc((100% - var(--ko-space-3) - 4px) / 2); } }
 @container (min-width: 64rem) { .cafe-brand-carousel:not(.cafe-brand-carousel--single) { grid-auto-columns: calc((100% - var(--ko-space-3) * 2 - 4px) / 3); } }
-@media (max-width: 1023px) { .cafe-quick-compare--results:has(.cafe-milk-brand-results) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1023px) { .cafe-quick-compare--results:has(.cafe-milk-brand-results, .cafe-keyword-brand-results) { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .cafe-brand-carousel { scroll-behavior: auto; } }
 
 .cafe-brand-carousel .cafe-card-variant-control { grid-column: 1 / -1; min-width: 0; margin-block-end: var(--ko-space-2); }

@@ -19,17 +19,17 @@ beforeEach(() => {
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [ice, other], totalElements: 2, page: 0, size: 200, brandGroups: [{ brandSlug: 'a', brandName: 'A브랜드', menus: [{ brandSlug: 'a', brandName: 'A브랜드', representative: ice, variants: [ice, hot] }] }, { brandSlug: 'b', brandName: 'B브랜드', menus: [{ brandSlug: 'b', brandName: 'B브랜드', representative: other, variants: [other] }] }] });
 });
 function setup(path: string) { render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={[path]}><CafeQuickCompare nearbyEnabled={false} /></MemoryRouter></QueryClientProvider>); }
-it('paginates all variants with global extrema and direct HOT/ICE recipe discovery', async () => {
+it('paginates complete brands with global extrema and direct HOT/ICE recipe discovery', async () => {
   setup('/cafe?q=라떼&sort=sugar&size=1');
   const table = await screen.findByRole('table');
   expect(within(table).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/hot?basis=serving');
   expect(within(table).getByLabelText('당류 최저')).toBeInTheDocument();
-  expect(screen.getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+  expect(screen.getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
   expect(screen.getByText(/ICE 2개 · HOT 1개/)).toBeInTheDocument();
-  fireEvent.click(within(screen.getByRole('navigation', { name: '빠른 비교 페이지' })).getByRole('button', { name: '다음' }));
+  fireEvent.click(within(screen.getByRole('navigation', { name: '브랜드 페이지' })).getByRole('button', { name: '다음' }));
   await waitFor(() => expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/other?basis=serving'));
   expect(within(screen.getByRole('table')).queryByLabelText('당류 최저')).toBeNull();
-  expect(screen.getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+  expect(screen.getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
 });
 it('browses brands directly without leaving a brand name as a drink filter', async () => {
   setup('/cafe');

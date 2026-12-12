@@ -254,7 +254,7 @@ describe("reference screens", () => {
     fireEvent.click(within(tabs).getByRole("button", { name: "별칭·유사 메뉴 1" }));
     await waitFor(() =>
       expect(
-        screen.getByRole("link", { name: /브랜드 돌체라떼/ }),
+        screen.getByRole("link", { name: /돌체라떼/ }),
       ).toHaveAttribute("href", "/cafe/drinks/similar?basis=serving"),
     );
   });
@@ -481,13 +481,13 @@ describe("preserved comparison contracts", () => {
       name: "선택 레시피 영양 요약",
     });
     expect(summary).toHaveTextContent("공동 최저 2개");
-    expect(summary).toHaveTextContent("현재 조건의 메뉴 3개");
+    expect(summary).toHaveTextContent("현재 조건의 레시피 3개");
     fireEvent.click(within(summary).getByText("비교 기준 · 최고 수치"));
     fireEvent.click(screen.getByRole("checkbox", { name: "최고 수치도 보기" }));
     expect(screen.getByRole("heading", { name: "당류 최고" })).toBeVisible();
     fireEvent.click(
       within(
-        screen.getByRole("navigation", { name: "빠른 비교 페이지" }),
+        screen.getByRole("navigation", { name: "브랜드 페이지" }),
       ).getByRole("button", { name: "다음" }),
     );
     await waitFor(() =>
@@ -857,7 +857,7 @@ it('retains nearby scope and both serving controls when temperature and basis ch
 it('joins equivalent temperatures before national pagination and retains the active ICE identity across pages and single-temp filtering', async () => {
   const base = fixture({ brandSlug: 'hollys', brandName: '할리스', menuName: '아메리카노', sizeLabel: 'Regular', volumeMl: 354, cupVolumeMl: 354, volumeSource: 'ROW', kcal: 12, sugarG: 0, caffeineMg: 114, caffeineStatus: 'DISCLOSED' });
   const hot = { ...base, drinkKey: 'a-hot', temperature: 'HOT', sourceUrl: 'https://example.com/hot' };
-  const other = { ...base, drinkKey: 'm-other', menuName: '다른 음료', temperature: 'HOT' };
+  const other = { ...base, drinkKey: 'm-other', brandSlug: 'other', brandName: '다른 카페', menuName: '다른 음료', temperature: 'HOT' };
   const ice = { ...base, drinkKey: 'z-ice', temperature: 'ICE', sourceUrl: 'https://example.com/ice' };
   const rows = [hot, other, ice];
   vi.mocked(api.fetchCafeDrinks).mockImplementation(async filters => {
@@ -866,17 +866,17 @@ it('joins equivalent temperatures before national pagination and retains the act
   });
   setup('/cafe?q=아메리카노&size=1');
   await screen.findByRole('table');
-  expect(screen.getByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
+  expect(screen.getByText('현재 조건의 레시피 2개')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'ICE' }));
   expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
-  const pagination = screen.getByRole('navigation', { name: '빠른 비교 페이지' });
+  const pagination = screen.getByRole('navigation', { name: '브랜드 페이지' });
   fireEvent.click(within(pagination).getByRole('button', { name: '다음' }));
   expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/m-other?basis=serving');
   fireEvent.click(within(pagination).getByRole('button', { name: '이전' }));
   expect(screen.getByRole('button', { name: 'ICE' })).toHaveAttribute('aria-pressed', 'true');
   expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
   fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'ICE' } });
-  await waitFor(() => expect(screen.getByText('현재 조건의 메뉴 1개')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText('현재 조건의 레시피 1개')).toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'HOT' })).not.toBeInTheDocument();
   expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/z-ice?basis=serving');
 });
@@ -916,4 +916,37 @@ it('groups alternative milk cards before national pagination while preserving gl
   expect(screen.queryByRole('region', { name: 'A 대체 우유 안내' })).toBeNull();
   expect(within(b).queryByRole('img', { name: '당류 최저' })).toBeNull();
   expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(calls);
+});
+
+it('groups keyword menus before brand pagination without milk evidence requests', async () => {
+  const rows = [
+    fixture({ drinkKey: 'keyword-a-low', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sugarG: 0 }),
+    fixture({ drinkKey: 'keyword-b', brandSlug: 'b', brandName: 'B', menuName: '아메리카노', sugarG: 1 }),
+    fixture({ drinkKey: 'keyword-a-large', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sizeLabel: 'L', volumeMl: 600, sugarG: 2 }),
+    fixture({ drinkKey: 'keyword-a-decaf', brandSlug: 'a', brandName: 'A', menuName: '디카페인 아메리카노', sugarG: 3 }),
+  ];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
+  const router = setup('/cafe?q=아메리카노&size=1&sort=sugar&temperature=ICE');
+  const a = await screen.findByRole('region', { name: 'A 검색 결과' });
+  expect(within(a).getAllByRole('table')).toHaveLength(2);
+  expect(within(a).getByText('음료 2개')).toBeVisible();
+  const recipe = within(a).getByRole('combobox', { name: 'A 아메리카노 레시피 선택' }) as HTMLSelectElement;
+  expect(recipe.options).toHaveLength(2);
+  fireEvent.change(recipe, { target: { value: recipe.options[1].value } });
+  expect(within(a).getAllByRole('table')[0].querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/keyword-a-large?basis=serving');
+  expect(screen.queryByRole('region', { name: 'B 검색 결과' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: '우유 변경 음료' })).toBeNull();
+  expect(api.fetchCafeCollection).not.toHaveBeenCalled();
+  expect(screen.queryByRole('navigation', { name: '빠른 비교 페이지' })).toBeNull();
+  const calls = vi.mocked(api.fetchCafeDrinks).mock.calls.length;
+  fireEvent.click(within(screen.getByRole('navigation', { name: '브랜드 페이지' })).getByRole('button', { name: '다음' }));
+  const b = await screen.findByRole('region', { name: 'B 검색 결과' });
+  expect(within(b).getAllByRole('table')).toHaveLength(1);
+  expect(within(b).queryByRole('img', { name: '당류 최저' })).toBeNull();
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('page')).toBe('1'));
+  expect(new URLSearchParams(router.state.location.search).get('temperature')).toBe('ICE');
+  expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(calls);
+  fireEvent.click(within(screen.getByRole('navigation', { name: '브랜드 페이지' })).getByRole('button', { name: '이전' }));
+  const restored = await screen.findByRole('region', { name: 'A 검색 결과' });
+  expect(within(restored).getAllByRole('table')[0].querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/keyword-a-large?basis=serving');
 });

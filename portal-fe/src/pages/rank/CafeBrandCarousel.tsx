@@ -5,7 +5,7 @@ import { CafeBrandBadge } from './CafeArt';
 
 const carouselPositions = new Map<string, number>();
 
-export default function CafeBrandCarousel({ name, slug, children, count, section }: { name: string; slug: string; children: ReactNode; count: number; section: 'changed' | 'native' }) {
+export default function CafeBrandCarousel({ name, slug, children, count, section }: { name: string; slug: string; children: ReactNode; count: number; section: 'changed' | 'native' | 'keyword' }) {
   const location = useLocation();
   const identity = `${location.pathname}${location.search}:${section}:${slug}`;
   const rail = useRef<HTMLDivElement>(null);
