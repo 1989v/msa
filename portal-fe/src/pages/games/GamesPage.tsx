@@ -30,7 +30,7 @@ import {
   itemListJsonLd,
 } from '../../seo/copy.mjs';
 import { useSeo } from '../../seo/useSeo';
-import GameTile, { TileRating } from './GameTile';
+import GameTile, { TileStats } from './GameTile';
 import { catalogCache, readCatalogCache, type ListResult } from './catalogState';
 import DrawPanel from '../../components/draw/DrawPanel';
 import { gameCard } from '../../components/draw/drawCards';
@@ -90,8 +90,8 @@ function visibleCollections(collections: GameCollection[]): GameCollection[] {
 
 function CatalogTile({ game, lang }: { game: GameSummary; lang: GameLang }) {
   return <div className="games-catalog-item">
-    <GameTile game={game} lang={lang} badge={game.status === 'BETA' ? 'BETA' : undefined}
-      meta={<><TileRating game={game} lang={lang} />{game.availablePlatforms?.includes('ROBLOX') && <span className="game-platform-badge">Roblox ↗</span>}</>} />
+    <GameTile game={game} lang={lang} badge={game.status === 'BETA' ? 'BETA' : undefined} corner={genreLabel(game.genre, lang)}
+      meta={<TileStats game={game} lang={lang}>{game.availablePlatforms?.includes('ROBLOX') && <span className="game-platform-badge">Roblox ↗</span>}</TileStats>} />
     <span className="games-catalog-favorite"><FavoriteButton type="GAME" targetKey={game.slug} lang={lang} compact /></span>
   </div>;
 }

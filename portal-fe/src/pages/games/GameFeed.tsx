@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { LayoutGrid } from 'lucide-react';
 import { GENRE_LABELS, genreLabel, listGames, type GameGenre, type GameLang, type GameSummary } from '../../api/gameApi';
-import GameTile, { TileRating } from './GameTile';
+import GameTile, { TileStats } from './GameTile';
 
 /**
  * 게임 홈 아래의 전체 목록 — 인기순으로 시작해 내려갈수록 이어서 불러온다.
@@ -122,7 +122,7 @@ export default function GameFeed({ lang }: { lang: GameLang }) {
       <ul className="gh-tiles gh-tiles--feed">
         {games.map((game: GameSummary) => (
           <li key={game.id}>
-            <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
+            <GameTile game={game} lang={lang} corner={genreLabel(game.genre, lang)} meta={<TileStats game={game} lang={lang} />} />
           </li>
         ))}
       </ul>

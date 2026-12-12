@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Star } from 'lucide-react';
-import { displayTitle, genreLabel, type GameLang, type GameSummary } from '../../api/gameApi';
+import { displayTitle, type GameLang, type GameSummary } from '../../api/gameApi';
 import { gamePath } from '../../seo/copy.mjs';
 import { starsFromHalves } from './StarRating';
 
@@ -13,27 +13,42 @@ export interface TileGame {
   thumbnailUrl: string;
 }
 
-/** 이름 아래 한 줄 — 평가가 있으면 별과 점수, 없으면 장르 */
-export function TileRating({ game, lang }: { game: GameSummary; lang: GameLang }) {
-  if (game.ratingCount > 0) {
-    return (
-      <span className="gh-rating" aria-label={`${lang === 'en' ? 'Rating' : '평점'} ${starsFromHalves(game.ratingAvg).toFixed(1)}`}>
-        <Star size={14} aria-hidden="true" />
-        {starsFromHalves(game.ratingAvg).toFixed(1)}
+const COUNT_FORMAT = { ko: new Intl.NumberFormat('ko-KR'), en: new Intl.NumberFormat('en-US') };
+const SHORT_COUNT_FORMAT = {
+  ko: new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 }),
+  en: new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }),
+};
+
+/** 이름 아래 한 줄 — 왼쪽에 평점(평가가 없으면 비운다), 오른쪽에 플레이 수를 짧게(1.2천) 적는다 */
+export function TileStats({ game, lang, children }: { game: GameSummary; lang: GameLang; children?: ReactNode }) {
+  const stars = starsFromHalves(game.ratingAvg).toFixed(1);
+  const plays = lang === 'en' ? `${COUNT_FORMAT.en.format(game.playCount)} plays` : `플레이 ${COUNT_FORMAT.ko.format(game.playCount)}회`;
+  return (
+    <>
+      {game.ratingCount > 0 && (
+        <span className="gh-rating" aria-label={`${lang === 'en' ? 'Rating' : '평점'} ${stars}`}>
+          <Star size={14} aria-hidden="true" />
+          {stars}
+        </span>
+      )}
+      {children}
+      <span className="gh-plays" aria-label={plays}>
+        <Play size={12} aria-hidden="true" />
+        {SHORT_COUNT_FORMAT[lang].format(game.playCount)}
       </span>
-    );
-  }
-  return genreLabel(game.genre, lang);
+    </>
+  );
 }
 
 /**
- * 게임 홈의 작은 카드 — 표지, 이름, 그 아래 한 줄. 카드 전체가 그 게임 화면으로 가는 링크다.
- * 목록 화면의 큰 카드(GameCard)와 달리 태그·플레이 수·찜 단추·베타 표시를 싣지 않는다.
+ * 게임 홈과 목록의 작은 카드 — 표지, 이름, 그 아래 한 줄. 카드 전체가 그 게임 화면으로 가는 링크다.
+ * 표지 왼쪽 위에는 NEW·BETA 같은 딱지, 오른쪽 위에는 장르를 얹는다. 태그는 싣지 않는다.
  */
 export default function GameTile({
   game,
   lang,
   badge,
+  corner,
   meta,
   overlay = false,
   cta,
@@ -42,6 +57,8 @@ export default function GameTile({
   lang: GameLang;
   /** 표지 왼쪽 위 딱지 */
   badge?: string;
+  /** 표지 오른쪽 위 딱지 — 장르 */
+  corner?: string;
   /** 이름 아래 한 줄 */
   meta?: ReactNode;
   /** 표지 오른쪽 아래에 재생 표시를 얹는다 */
@@ -71,6 +88,8 @@ export default function GameTile({
       </span>
       <span className="gh-tile-title">{title}</span>
       {meta !== undefined && <span className="gh-tile-meta">{meta}</span>}
+      {/* 이름보다 뒤에 둬서 링크 이름이 게임 이름으로 시작한다. 자리는 CSS 가 표지 오른쪽 위로 옮긴다 */}
+      {corner && <span className="gh-tile-corner">{corner}</span>}
       {cta && (
         <span className="gh-tile-cta">
           <Play size={12} aria-hidden="true" />

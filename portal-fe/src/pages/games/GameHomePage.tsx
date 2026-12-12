@@ -32,7 +32,7 @@ import AdSlot from '../../components/ads/AdSlot';
 import GameFeed from './GameFeed';
 import GameGNB from './GameGNB';
 import GameHubGuide from './GameHubGuide';
-import GameTile, { TileRating } from './GameTile';
+import GameTile, { TileStats } from './GameTile';
 import HouseBanner from './HouseBanner';
 import { readRecentPlays } from './recentPlays';
 import { todaysGame } from './todaysGame';
@@ -253,7 +253,7 @@ export default function GameHomePage() {
           <ul className="gh-tiles gh-tiles--top">
             {top.map((game) => (
               <li key={game.slug}>
-                <GameTile game={game} lang={lang} meta={<TileRating game={game} lang={lang} />} />
+                <GameTile game={game} lang={lang} corner={genreLabel(game.genre, lang)} meta={<TileStats game={game} lang={lang} />} />
               </li>
             ))}
           </ul>
@@ -347,7 +347,7 @@ export default function GameHomePage() {
             <ul className="gh-tiles gh-tiles--fresh">
               {freshGames.map((game) => (
                 <li key={game.slug}>
-                  <GameTile game={game} lang={lang} badge="NEW" meta={<TileRating game={game} lang={lang} />} cta={T.play} />
+                  <GameTile game={game} lang={lang} badge="NEW" corner={genreLabel(game.genre, lang)} meta={<TileStats game={game} lang={lang} />} cta={T.play} />
                 </li>
               ))}
             </ul>

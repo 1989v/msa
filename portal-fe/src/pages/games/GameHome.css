@@ -352,6 +352,7 @@
 }
 
 .gh-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -407,6 +408,24 @@
   line-height: 1.4;
 }
 
+/* 장르 — 왼쪽 위 NEW 딱지와 같은 모양을 표지 오른쪽 위에 둔다. 표지가 카드 맨 위를 꽉 채우므로 카드 모서리가 곧 표지 모서리다 */
+.gh-tile-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 70%;
+  overflow: hidden;
+  padding: 3px 9px;
+  border-radius: 0 15px 0 12px;
+  background: color-mix(in srgb, var(--art-ink) 72%, transparent);
+  color: var(--art-white);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .gh-tile-play {
   position: absolute;
   right: 6px;
@@ -460,6 +479,18 @@
 .gh-rating svg {
   color: var(--art-gold);
   fill: var(--art-gold);
+}
+
+.gh-plays {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-plays svg {
+  fill: currentColor;
 }
 
 /* 카드 바닥에 붙는다 — 이름이 두 줄이거나 평점 줄이 있어도 옆 카드와 같은 높이에 선다 */
@@ -903,8 +934,9 @@
 .games-catalog .games-toolbar { padding: var(--ko-space-3); border: 1px solid var(--gh-line); background: var(--gh-card); border-radius: 16px; }
 .games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter) { font-family: inherit; border-radius: 999px; }
 .games-catalog :is(.games-sort-btn, .game-genre-btn, .game-tag-filter).active { background: var(--gh-fill); color: var(--gh-on-fill); border-color: var(--gh-fill); }
-.games-catalog-item { position: relative; min-width: 0; }
-.games-catalog-favorite { position: absolute; right: 6px; top: 6px; }
+.games-catalog-item { position: relative; min-width: 0; container-type: inline-size; }
+/* 오른쪽 위는 장르 딱지 자리라 찜 단추는 표지 오른쪽 아래에 둔다 — 표지 높이는 카드 너비의 3/4 */
+.games-catalog-favorite { position: absolute; right: 6px; top: calc(75cqi - 6px); transform: translateY(-100%); }
 .games-catalog .gh-tile-title { padding-right: var(--ko-space-2); }
 .games-catalog .games-collection { margin-bottom: var(--ko-space-6); }
 
