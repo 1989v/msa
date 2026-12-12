@@ -18,8 +18,11 @@ metadata need not be published, but conflicting English/category/serving facts, 
 notes or milk-option facts cannot be merged. Matching raw metadata short-circuits normalization, especially a
 serving-basis text containing both temperatures. Search match type/reason/concept must also agree.
 
-A grouped card stays at its first sorted position. Counts, pages and extrema use comparable cards; the summary
-separately shows underlying temperature-option counts. A lone pair is one comparable card and cannot create a
+A grouped card stays at its first sorted position. Counts and extrema use comparable cards; the summary
+separately shows underlying temperature-option counts. National results with a nonblank keyword place exact
+menu-name cards into brand rails after global sorting and paginate whole brands, retaining each brand at its
+first sorted match. Size and nutrition variants of the same exact menu remain selectable inside its card.
+Other national comparisons and searched-nearby results retain their existing card pagination. A lone pair is one comparable card and cannot create a
 joint minimum. Each button selects a real recipe, so name, actual detail URL, source, favorite and comparison
 selection follow its actual key. Choices persist across pages and national/nearby mode in the current search;
 the existing detail-return context carries them back. A single-temperature filter leaves only that recipe.

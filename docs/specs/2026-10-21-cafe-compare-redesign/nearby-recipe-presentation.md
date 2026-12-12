@@ -1,7 +1,9 @@
 <!-- source: portal-fe/src/pages/rank/CafeQuickCompare.tsx, portal-fe/src/pages/rank/CafeNearby.tsx, portal-fe/src/pages/rank/cafeNearbyRecipes.ts -->
 # Nearby recipe presentation
 
-Searched nearby results use the same canonical distinct recipe rows and `CafeCompactRows` as national results.
+Searched nearby results use the same canonical distinct recipe rows and `CafeCompactRows` card renderer as
+national results. National nonblank keyword searches arrange these cards into complete brand rails with
+brand pagination; nearby retains its existing recipe, branch and map presentation.
 The full `comparisonMetrics` key set is intersected with those canonical rows, and the recipe's brand must also
 have an actual `mapStores` branch in the current result. This avoids using capped `comparisonDrinks` or the
 single default recipe returned for broad filter-only brand groups as a complete menu catalogue.
