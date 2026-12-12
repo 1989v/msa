@@ -4,6 +4,37 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+
+/**
+ * Public metadata required by readPublicationInputs, independent of generated JSON.
+ * Textual categories stay strings here; the validator enforces their allowed values.
+ * Control, language and player hints are optional metadata, not publication requirements.
+ * @typedef {object} PublicGameManifest
+ * @property {string} slug
+ * @property {string} title
+ * @property {string} titleEn
+ * @property {string} description
+ * @property {string} descriptionEn
+ * @property {string} thumbnailUrl
+ * @property {string} entryUrl
+ * @property {string} loadType
+ * @property {string} orientation
+ * @property {boolean} supportsMobile
+ * @property {string} genre
+ * @property {string[]} tags
+ * @property {string} status
+ * @property {boolean} [keyboard]
+ * @property {boolean} [touch]
+ * @property {string} [language]
+ * @property {string} [playerMode]
+ */
+
+/**
+ * @typedef {object} GamePublications
+ * @property {PublicGameManifest[]} publicGames
+ * @property {string[]} directOnly
+ */
+
 const PORTAL = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // These two predate this contract and remain exclusively owned by versioned seeds.
 export const LEGACY_METADATA = new Set(['last-lift', 'sheath-watch']);
@@ -19,6 +50,7 @@ function assertSlugOwnership(folder, slug) {
   }
 }
 
+/** @returns {GamePublications} */
 export function readPublicationInputs({ games = resolve(PORTAL, 'public/games'), validateAssets = true } = {}) {
   if (!existsSync(games) || readdirSync(games).every(name => name.startsWith('.'))) {
     throw new Error('Initialize the pinned games checkout before packaging');

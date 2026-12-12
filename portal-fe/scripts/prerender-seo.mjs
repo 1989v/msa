@@ -483,7 +483,17 @@ async function fetchConcepts() {
   return page.content ?? [];
 }
 
-/** 목록(요약) + 상세(설명·갱신시각)를 합쳐 프리렌더에 필요한 필드를 모두 채운다 */
+/**
+ * @typedef {object} FetchCatalogOptions
+ * @property {typeof getJson} [api]
+ * @property {import('./game-publication.mjs').GamePublications} [publications]
+ * @property {string[]} [firstPublications]
+ */
+
+/**
+ * 목록(요약) + 상세(설명·갱신시각)를 합쳐 프리렌더에 필요한 필드를 모두 채운다
+ * @param {FetchCatalogOptions} [options]
+ */
 export async function fetchCatalog({ api = getJson, publications = publicGames, firstPublications = firstPublicationsFromEnv() } = {}) {
   const summaries = [];
   let number = 0;
