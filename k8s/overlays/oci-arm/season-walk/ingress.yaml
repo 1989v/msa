@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: season-walk
+  namespace: commerce
+  labels:
+    app.kubernetes.io/part-of: commerce-platform
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "2k"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "15"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "commerce/cf-origin-pull-ca"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [game.1989v.com]
+      secretName: cf-origin-ca-tls
+  rules:
+    - host: game.1989v.com
+      http:
+        paths:
+          - path: /games/season-walk
+            pathType: Prefix
+            backend: { service: { name: season-walk, port: { name: http } } }

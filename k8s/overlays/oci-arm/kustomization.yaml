@@ -35,6 +35,7 @@ namespace: commerce
 resources:
   - cafe-drinks-refresh.yaml
   - woodland
+  - season-walk
   - ../k3s-lite
   - cert-manager/cluster-issuer-staging.yaml
   - cert-manager/cluster-issuer-prod.yaml
@@ -95,7 +96,7 @@ patches:
   - path: patches/content-single-world.yaml
     target:
       kind: Deployment
-      name: "^(content|woodland)$"
+      name: "^(content|woodland|season-walk)$"
   # ─── 롤아웃 훈련 표식 — 날짜를 바꾸면 전 Deployment 동시 롤아웃 (ADR-0075 검증용) ──
   - path: patches/rollout-drill.yaml
     target:
