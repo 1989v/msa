@@ -104,6 +104,7 @@ export default function CafeNearby({
     ? drinkName ?? filters.drinkName
     : chosenName || drinkName || filters.drinkName || undefined;
   const hasDrinkCriteria = !!(
+    filters.sort || filters.priorities?.some(value => !value.startsWith("distance:")) ||
     filters.group ||
     filters.q ||
     activeDrinkName ||
@@ -440,7 +441,7 @@ export default function CafeNearby({
     );
   const sourceMapStores =
     result?.mapStores ??
-    (focusStoreKey ? resultState?.mapStores : undefined) ??
+    (selectedStoreKey ? resultState?.mapStores : undefined) ??
     groups.flatMap((group) => group.branches);
   const mapStores =
     sort === "distance"
@@ -453,7 +454,7 @@ export default function CafeNearby({
   const mapNumbers = new Map(
     mapStores.map((store, index) => [store.storeKey, index + 1]),
   );
-  const selectStore = (store: (typeof mapStores)[number], target: "card" | "map") => {
+  const selectStore = (store: (typeof mapStores)[number], target: "card" | "map" | "pin") => {
     setSelectedStoreKey(store.storeKey);
     setFocusStoreKey(target === "card" ? store.storeKey : undefined);
     setFocusMapKey(target === "map" ? store.storeKey : undefined);
@@ -593,16 +594,32 @@ export default function CafeNearby({
           목록
         </button>
       </nav>
+      <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
+        <CafeNearbyMap
+          showContext={false}
+          visible={view === "map"}
+          stores={mapStores}
+          selectedStoreKey={selectedStoreKey}
+          onSelect={store => selectStore(store, sharedRecipes ? "pin" : "card")}
+          onRecenter={() => setSelectedStoreKey(undefined)}
+          limited={result?.coverage.status === "LIMITED"}
+          status={status}
+        />
+        {mapStores.find(store => store.storeKey === selectedStoreKey) && (() => {
+          const store = mapStores.find(store => store.storeKey === selectedStoreKey)!;
+          return <div className="cafe-map-selected-store"><strong>{store.displayName}</strong><p>{store.distanceM.toLocaleString('ko-KR')}m · 브랜드 메뉴 · 지점 판매 미확인</p><Link onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: store.brandSlug, view: 'compare' })}`}>이 브랜드 음료 보기</Link></div>;
+        })()}
+      </div>
+      {sharedRecipes && onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
       {sharedRecipes && milkGrouped && <CafeMilkNavigation />}
       {sharedRecipes && milkGrouped && <CafeNearbyNativeMilkResults filters={filters} position={position} radiusKm={radiusKm} onOpen={onOpenDrink} />}
       {sharedRecipes && milkGrouped && !result && <CafeMilkBrandResults filters={filters} nearby rows={[]} basis={filters.basis ?? "serving"} page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} />}
       {sharedRecipes && result && (nearbyRecipes.rows.length > 0 || milkGrouped) && <section className="cafe-nearby-recipes" aria-label="주변 음료 비교">
         <ResultRows filters={filters} nearby page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} rows={milkGrouped ? comparableRecipes : recipeRows} temperatureCards={temperatureCards} temperatureControl={temperatureControl} minimumRows={comparableRecipes} basis={filters.basis ?? "serving"} total={comparableRecipes.length} rankOffset={milkGrouped ? 0 : recipePage * recipeSize} onOpen={onOpenDrink}
           scope={result.comparisonScope === "ALL_ELIGIBLE_NEARBY_RECIPES" ? `반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`} 내 조건 일치 매장 브랜드의 전체 레시피 · 매장 중복 제외 · 판매 여부 미확인` : "현재 불러온 주변 매장 브랜드의 확인 가능한 레시피 · 일부 후보 · 판매 여부 미확인"}
-          beforeCards={onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
           renderDetails={({ drink }) => {
             const branch = drink && nearbyRecipes.nearest.get(drink.brandSlug);
-            return branch && <div className="cafe-recipe-nearest"><span>{branch.displayName} · {branch.distanceM.toLocaleString("ko-KR")}m</span><button type="button" aria-label={`${branch.displayName} 지도에서 보기`} onClick={() => selectStore(branch, "map")}>지도에서 보기</button></div>;
+            return branch && <div className="cafe-recipe-nearest"><span>{branch.displayName} · {branch.distanceM.toLocaleString("ko-KR")}m · 브랜드 메뉴 · 지점 판매 미확인</span><button type="button" aria-label={`${branch.displayName} 지도에서 보기`} onClick={() => selectStore(branch, "map")}>지도에서 보기</button></div>;
           }} />
         {!milkGrouped && <nav className="cafe-pagination" aria-label="주변 음료 페이지">
           <button disabled={recipePage === 0} onClick={() => changeRecipePage(recipePage - 1)}>이전</button>
@@ -610,18 +627,6 @@ export default function CafeNearby({
           <button disabled={(recipePage + 1) * recipeSize >= comparableRecipes.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
         </nav>}
       </section>}
-      <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
-        <CafeNearbyMap
-          showContext={false}
-          visible={view === "map"}
-          stores={mapStores}
-          selectedStoreKey={selectedStoreKey}
-          onSelect={store => selectStore(store, "card")}
-          onRecenter={() => setSelectedStoreKey(undefined)}
-          limited={result?.coverage.status === "LIMITED"}
-          status={status}
-        />
-      </div>
       {!position && (
         <div className="cafe-empty-state">
           <MapPin size={30} />
@@ -677,9 +682,11 @@ export default function CafeNearby({
                     : `${branch.distanceM}m`}{" "}
                   · {branch.address}
                 </small>
+                {hasDrinkCriteria && <small>브랜드 메뉴 · 지점 판매 미확인</small>}
               </span>
               <ChevronRight size={18} />
             </button>
+            <Link className="cafe-branch-drinks" onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: branch.brandSlug, view: 'compare' })}`}>{branch.brandName} 음료 보기</Link>
             {selectedStoreKey === branch.storeKey && (
               <div className="cafe-branch-expanded">
                 <a

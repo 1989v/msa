@@ -38,3 +38,17 @@
 }
 .cafe-page .cafe-home-intro h1, .cafe-page .cafe-home-intro h2, .cafe-page .cafe-home-intro p { max-width: none; word-break: keep-all; overflow-wrap: normal; text-wrap: balance; }
 .cafe-page .cafe-summary-metric > .cafe-summary-comparison-status, .cafe-page .cafe-summary-metric > .cafe-summary-known, .cafe-page .cafe-compact-name .cafe-match-reason { display: block; white-space: normal; word-break: keep-all; font-size: 12px; line-height: 1.5; }
+
+.cafe-page .cafe-extrema-recipes { display: block; text-align: start; min-height: 44px; padding: 4px 0; color: var(--cafe-text); background: transparent; border: 0; font-size: 13px; }
+.cafe-page .cafe-extrema-list { padding-left: 20px; }
+.cafe-page .cafe-extrema-list a { display: block; padding: 12px 0; }
+.cafe-page .cafe-suggestions [aria-selected='true'] { background: var(--cafe-active); color: var(--cafe-active-text); outline: 2px solid var(--cafe-cta); }
+.cafe-page .cafe-pick-nutrition { display: none; }
+@media (min-width: 1024px) {
+  .cafe-page .cafe-comparison-sheet { max-width: 64rem; }
+  .cafe-page .cafe-pick-nutrition { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+  .cafe-page .cafe-pick-nutrition th, .cafe-page .cafe-pick-nutrition td { text-align: start; vertical-align: top; padding: 12px; border-bottom: 1px solid var(--cafe-line); overflow-wrap: anywhere; }
+  .cafe-page .cafe-pick-nutrition th:first-child { width: 88px; }
+  .cafe-page .cafe-pick-nutrition small { display: block; font-size: 12px; font-weight: normal; color: var(--cafe-muted); }
+  .cafe-page .cafe-comparison-sheet .cafe-pick-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

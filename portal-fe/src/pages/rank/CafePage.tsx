@@ -143,6 +143,7 @@ export default function CafePage({
     );
   const view = params.get("view");
   const hasCriteria = !!(
+    filters.sort || filters.priorities?.some(value => !value.startsWith("distance:")) ||
     filters.q ||
     filters.drinkName ||
     filters.group ||

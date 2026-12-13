@@ -1,0 +1,43 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { expect, it, vi } from 'vitest';
+import type { CafeDrink } from '../../../api/rankingApi';
+import CafeCompactRows from '../CafeCompactRows';
+import { cafeComparison } from '../cafeComparison';
+import CafeComparisonSummary from '../CafeComparisonSummary';
+import { CafeCompareToggle, CafeComparisonTray } from '../CafeCompareSelection';
+import { clearCafeComparisonSelection } from '../cafeCompareSelectionStore';
+const drink = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: 'release', brandName: '검증카페', menuName: `음료 ${key}`, temperature: 'ICE', sizeLabel: 'R', sugarG: 1, caffeineMg: 10, kcal: 20, caffeineStatus: 'DISCLOSED', checkedAt: '2026-12-01', cupVolumeMl: null, ...patch } as CafeDrink);
+it('opens every tied recipe from the complete scope even when its card is on another page', () => {
+  const rows = [drink('first'), drink('off-page', { temperature: 'HOT', sizeLabel: 'L' }), drink('high', { sugarG: 30 })];
+  render(<MemoryRouter initialEntries={['/cafe?q=라떼&page=2']}><CafeCompactRows rows={[rows[2]]} minimumRows={rows} basis="serving" /></MemoryRouter>);
+  const sugar = screen.getByRole('heading', { name: '당류 최저' }).parentElement!;
+  expect(within(sugar).getByText('공동 최저 2개 레시피')).toBeInTheDocument();
+  fireEvent.click(within(sugar).getByRole('button'));
+  const dialog = screen.getByRole('dialog', { name: '당류 최저 레시피' });
+  const links = within(dialog).getAllByRole('link');
+  expect(links.map(link => link.getAttribute('href'))).toEqual(['/cafe/drinks/first?basis=serving', '/cafe/drinks/off-page?basis=serving']);
+  expect(links[1]).toHaveTextContent('검증카페 · 음료 off-page · HOT · L');
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('opens maximum recipes as well as minimum recipes and preserves unknown volume', () => {
+  const rows = [drink('low'), drink('high', { sugarG: 40 })];
+  render(<MemoryRouter><CafeComparisonSummary comparison={cafeComparison(rows, 'serving')} basis="serving" showMax onShowMax={vi.fn()} scope="전체 레시피" total={2} /></MemoryRouter>);
+  const max = screen.getByRole('heading', { name: '당류 최고' }).parentElement!;
+  fireEvent.click(within(max).getByRole('button'));
+  expect(within(screen.getByRole('dialog')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/high?basis=serving');
+});
+it('aligns both recipes in nutrient rows while keeping the existing comparison actions', () => {
+  clearCafeComparisonSelection();
+  render(<MemoryRouter><CafeCompareToggle drink={drink('one')} /><CafeCompareToggle drink={drink('two', { sugarG: 5, caffeineMg: null })} /><CafeComparisonTray /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: /음료 one ICE R 비교 선택/ }));
+  fireEvent.click(screen.getByRole('button', { name: /음료 two ICE R 비교 선택/ }));
+  fireEvent.click(screen.getByRole('button', { name: '선택 음료 비교' }));
+  const table = screen.getByRole('table', { name: '선택 음료 영양소별 비교' });
+  const sugar = within(table).getByRole('row', { name: '당류 1g 5g' });
+  expect(within(sugar).getAllByRole('cell')).toHaveLength(2);
+  expect(within(table).getAllByRole('rowheader').map(row => row.textContent)).toEqual(['당류', '카페인', '칼로리']);
+  expect(screen.getAllByRole('button', { name: '찜하기' })).toHaveLength(2);
+  clearCafeComparisonSelection();
+});

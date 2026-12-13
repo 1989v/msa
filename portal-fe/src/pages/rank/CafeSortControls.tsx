@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, Circle, ChevronDown } from "lucide-react";
 import type { CafeFilters } from "../../api/rankingApi";
 import { metricNames } from "./cafeView";
@@ -20,6 +20,8 @@ export default function CafeSortControls({
   defaultRelevance?: boolean;
   onChange: (patch: Partial<CafeFilters>) => void;
 }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dismiss = () => { setOpen(false); requestAnimationFrame(() => trigger.current?.focus()); };
   const [open, setOpen] = useState(false);
   const priorities = (filters.priorities ?? []).filter(
     (value) => nearby || !value.startsWith("distance:"),
@@ -66,11 +68,12 @@ export default function CafeSortControls({
             ),
           ],
     );
-    setOpen(false);
+    dismiss();
   }
   return (
     <>
       <button
+        ref={trigger}
         className="cafe-sort-trigger"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
@@ -81,7 +84,7 @@ export default function CafeSortControls({
         <ChevronDown size={16} />
       </button>
       {open && (
-        <CafeSheet title="정렬 옵션" close={() => setOpen(false)}>
+        <CafeSheet title="정렬 옵션" close={dismiss}>
           <div
             className="cafe-sort-options"
             role="radiogroup"

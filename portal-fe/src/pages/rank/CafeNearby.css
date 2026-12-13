@@ -88,3 +88,15 @@
 /* Compact national cards suppress secondary facts without a select. The actual
    nearest-branch action stays visible in searched nearby recipe cards. */
 .cafe-page .cafe-nearby-recipes .cafe-compact-secondary--expanded:has(.cafe-recipe-nearest) { display: block; }
+
+@media (min-width:900px) {
+  .cafe-page .cafe-nearby-inline--recipes.cafe-nearby-inline--map > .cafe-nearby-map-pair { grid-column: 1 / -1; grid-row: 3; position: static; }
+  .cafe-page .cafe-nearby-inline--recipes.cafe-nearby-inline--map > .cafe-nearby-recipes { grid-column: 1 / -1; grid-row: 4; }
+}
+
+@media (min-width:900px) {
+  .cafe-page .cafe-nearby-inline--recipes.cafe-nearby-inline--map > .cafe-nearby-branch-list { grid-column: 1 / -1; grid-row: 5; }
+  .cafe-page .cafe-nearby-inline--recipes > .cafe-result-sort { grid-column: 1 / -1; }
+}
+
+.cafe-page .cafe-branch-drinks { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--cafe-cta); }

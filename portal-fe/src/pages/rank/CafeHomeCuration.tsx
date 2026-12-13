@@ -29,25 +29,22 @@ export default function CafeHomeCuration({
             [
               {
                 name: "당류 낮은 음료",
-                caption: "10g 이하",
-                patch: { maxSugar: 10 },
+                patch: { sort: "sugar", direction: "asc", priorities: ["sugar:asc"] },
                 icon: "sugar",
               },
               {
                 name: "카페인 낮은 음료",
-                caption: "50mg 이하",
-                patch: { maxCaffeine: 50 },
+                patch: { sort: "caffeine", direction: "asc", priorities: ["caffeine:asc"] },
                 icon: "caffeine",
               },
               {
                 name: "칼로리 낮은 음료",
-                caption: "200kcal 이하",
-                patch: { maxKcal: 200 },
+                patch: { sort: "kcal", direction: "asc", priorities: ["kcal:asc"] },
                 icon: "kcal",
               },
             ] as const
           ).map((item) => (
-            <button key={item.name} onClick={() => filter(item.patch)}>
+            <button key={item.name} onClick={() => filter({ ...item.patch, priorities: [...item.patch.priorities] })}>
               <CafeConditionIcon kind={item.icon} />
               <span>
                 <strong>
@@ -59,7 +56,7 @@ export default function CafeHomeCuration({
           ))}
         </div>
       </section>
-      <nav className="cafe-quick-chips" aria-label="빠른 음료 조건"><button onClick={() => filter({ caffeine: "decaf" })}>디카페인</button><button onClick={() => filter({ maxSugar: 10 })}>당류 10g 이하</button><button onClick={() => filter({ verifiedAlternativeMilk: true })}>대체 우유로 변경 가능</button></nav>
+      <nav className="cafe-quick-chips" aria-label="빠른 음료 조건"><button onClick={() => filter({ caffeine: "decaf" })}>디카페인</button><button onClick={() => filter({ maxSugar: 10 })}>당류 10g 이하</button><button onClick={() => filter({ verifiedAlternativeMilk: true })}>대체유 음료 찾기</button></nav>
       <details className="cafe-browse-more">
         <summary>음료 종류로 둘러보기</summary>
         <nav className="cafe-curation-types" aria-label="음료 유형">

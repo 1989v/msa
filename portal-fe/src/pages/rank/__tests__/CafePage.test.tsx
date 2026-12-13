@@ -192,7 +192,7 @@ describe("reference screens", () => {
   });
   it("keeps typing after a debounce pause and commits on Enter", async () => {
     setup();
-    const input = screen.getByRole("searchbox", { name: "메뉴 검색" });
+    const input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "연" } });
     await waitFor(() =>
@@ -204,11 +204,11 @@ describe("reference screens", () => {
     fireEvent.change(input, { target: { value: "연유라떼" } });
     fireEvent.submit(input.closest("form")!);
     await screen.findByRole("heading", { name: "연유라떼 비교" });
-    expect(screen.getByRole("searchbox", { name: "메뉴 검색" })).toBe(input);
+    expect(screen.getByRole("combobox", { name: "메뉴 검색" })).toBe(input);
     expect(input).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "검색어 수정" }));
     expect(input).toHaveFocus();
-    expect(screen.getByRole("searchbox", { name: "메뉴 검색" })).toHaveValue(
+    expect(screen.getByRole("combobox", { name: "메뉴 검색" })).toHaveValue(
       "연유라떼",
     );
   });
@@ -408,7 +408,7 @@ describe("preserved comparison contracts", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2040-01-02T01:00:00Z"));
     setup();
-    let input = screen.getByRole("searchbox", { name: "메뉴 검색" });
+    let input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "말차라테" } });
     await waitFor(() =>
@@ -425,7 +425,7 @@ describe("preserved comparison contracts", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: "검색어 수정" }));
-    input = screen.getByRole("searchbox", { name: "메뉴 검색" });
+    input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.submit(input.closest("form")!);
     await act(async () => Promise.resolve());
     expect(api.recordCafeShortcut).toHaveBeenCalledTimes(1);
@@ -436,7 +436,7 @@ describe("preserved comparison contracts", () => {
       size: 200,
     });
     fireEvent.click(screen.getByRole("button", { name: "검색어 수정" }));
-    input = screen.getByRole("searchbox", { name: "메뉴 검색" });
+    input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.change(input, { target: { value: "딸기" } });
     fireEvent.submit(input.closest("form")!);
     await screen.findByText("조건에 맞는 음료가 없습니다.");
@@ -549,7 +549,7 @@ describe("preserved comparison contracts", () => {
   });
   it("keeps Korean IME composition out of queries and commit events", async () => {
     setup();
-    const input = screen.getByRole("searchbox", { name: "메뉴 검색" });
+    const input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.focus(input);
     fireEvent.compositionStart(input);
     fireEvent.change(input, { target: { value: "ㅁ" } });
@@ -658,10 +658,10 @@ it("keeps desktop search and brand conditions visible without a dialog or duplic
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   try {
     setup('/cafe?q=바닐라라떼');
-    expect(await screen.findByRole('searchbox', { name: '메뉴 검색' })).toBeVisible();
+    expect(await screen.findByRole('combobox', { name: '메뉴 검색' })).toBeVisible();
     const conditions = screen.getByRole('complementary', { name: '비교 조건' });
     expect(within(conditions).getByRole('button', { name: '전체 브랜드' })).toBeVisible();
-    expect(screen.getAllByRole('searchbox', { name: '메뉴 검색' })).toHaveLength(1);
+    expect(screen.getAllByRole('combobox', { name: '메뉴 검색' })).toHaveLength(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'HOT' } });
     await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ temperature: 'HOT' })));
@@ -684,15 +684,15 @@ it('removes stale autocomplete immediately before a changed query can be tapped'
   vi.mocked(api.fetchCafeDrinkNames).mockImplementation(async q => [{ drinkName: q, brandCount: 16, rowCount: 16 }]);
   try {
     const router = setup('/cafe?q=연유라떼');
-    const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+    const input = screen.getByRole('combobox', { name: '메뉴 검색' });
     fireEvent.focus(input);
-    const oldSuggestion = await screen.findByRole('button', { name: '연유라떼' });
+    const oldSuggestion = await screen.findByRole('option', { name: '연유라떼' });
     fireEvent.change(input, { target: { value: '녹차' } });
     // This assertion is synchronous: the previous result must disappear before the debounce.
-    expect(screen.queryByRole('navigation', { name: '음료명 자동완성' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox', { name: '음료명 자동완성' })).not.toBeInTheDocument();
     fireEvent.click(oldSuggestion);
     expect(new URLSearchParams(router.state.location.search).get('drinkName')).toBeNull();
-    const currentSuggestion = await screen.findByRole('button', { name: '녹차' });
+    const currentSuggestion = await screen.findByRole('option', { name: '녹차' });
     fireEvent.click(currentSuggestion);
     await waitFor(() => {
       const query = new URLSearchParams(router.state.location.search);
@@ -811,14 +811,14 @@ it('keeps typed milk selection in URL/back state and excludes low-fat, native an
 
 it('keeps one search and nearby switch visible on mobile deep-link results and uses the heading to focus it', async () => {
   setup('/cafe?q=카페라떼');
-  const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  const input = screen.getByRole('combobox', { name: '메뉴 검색' });
   expect(input).toBeVisible();
   const toggle = screen.getByRole('switch', { name: '내 주변' });
   expect(toggle).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '검색어 수정' }));
   expect(input).toHaveFocus();
   fireEvent.click(toggle);
-  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toBe(input);
+  expect(screen.getByRole('combobox', { name: '메뉴 검색' })).toBe(input);
   expect(screen.getAllByRole('switch', { name: '내 주변' })).toHaveLength(1);
   expect(toggle).toHaveAttribute('aria-checked', 'true');
 });

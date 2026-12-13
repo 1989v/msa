@@ -40,9 +40,9 @@ it('browses brands directly without leaving a brand name as a drink filter', asy
 it('brand autocomplete selects the canonical brand and clears stale drink identity', async () => {
   vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{ drinkName: '카페브랜드', brandSlug: 'cafe-brand', rowCount: 2, brandCount: 1 }]);
   setup('/cafe?view=compare');
-  const input = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  const input = screen.getByRole('combobox', { name: '메뉴 검색' });
   fireEvent.focus(input); fireEvent.change(input, { target: { value: '카페브랜드' } });
-  const suggestion = await screen.findByRole('button', { name: '카페브랜드' });
+  const suggestion = await screen.findByRole('option', { name: '카페브랜드' });
   fireEvent.click(suggestion);
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ brand: ['cafe-brand'], q: undefined, drinkName: undefined })));
 });
@@ -50,7 +50,7 @@ it('offers explicit quick decaf, sugar and verified milk conditions without inve
   setup('/cafe');
   expect(within(screen.getByRole('navigation', { name: '빠른 음료 조건' })).getByRole('button', { name: '디카페인' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '당류 10g 이하' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '대체 우유로 변경 가능' }));
+  fireEvent.click(screen.getByRole('button', { name: '대체유 음료 찾기' }));
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ verifiedAlternativeMilk: true })));
   expect(await screen.findByText('온도·크기별 우유 변경 확인 레시피 0개 · 공식 메뉴 안내 0개')).toBeInTheDocument();
   expect(screen.queryByRole('table')).toBeNull();
@@ -59,24 +59,24 @@ it('shows the approved copy with a concise mobile field and explicit brand help'
   setup('/cafe');
   expect(screen.getByRole('heading', { name: '오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.' })).toBeInTheDocument();
   expect(screen.getByText('카페별 음료의 칼로리·당류·카페인을 한눈에 비교해 보세요.')).toBeInTheDocument();
-  expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', '음료·브랜드 검색');
-  expect(screen.getByRole('searchbox')).toHaveAccessibleDescription(/어떤 음료를 찾으세요\?.*브랜드명으로도 검색/);
+  expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', '음료·브랜드 검색');
+  expect(screen.getByRole('combobox')).toHaveAccessibleDescription(/어떤 음료를 찾으세요\?.*브랜드명으로도 검색/);
 });
 it('keeps the same search field and accessible scope switch usable in nearby and national modes', async () => {
   setup('/cafe');
-  const search = screen.getByRole('searchbox', { name: '메뉴 검색' });
+  const search = screen.getByRole('combobox', { name: '메뉴 검색' });
   const scope = screen.getByRole('switch', { name: '내 주변' });
   expect(scope).toHaveAttribute('aria-checked', 'false');
   expect(scope.closest('form')).toBe(search.closest('form'));
   fireEvent.click(scope);
   expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'true');
-  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toBe(search);
+  expect(screen.getByRole('combobox', { name: '메뉴 검색' })).toBe(search);
   fireEvent.change(search, { target: { value: '카페라떼' } });
   await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ q: '카페라떼' })));
   expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'true');
   fireEvent.click(screen.getByRole('switch', { name: '내 주변' }));
   expect(screen.getByRole('switch', { name: '내 주변' })).toHaveAttribute('aria-checked', 'false');
-  expect(screen.getByRole('searchbox', { name: '메뉴 검색' })).toHaveValue('카페라떼');
+  expect(screen.getByRole('combobox', { name: '메뉴 검색' })).toHaveValue('카페라떼');
 });
 
 it('shows named soy/oat evidence before an empty exact-serving comparison', async () => {
@@ -136,7 +136,7 @@ it.each(['verifiedAlternativeMilk=true', 'milkOption=soy'])('hides recipe match 
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [row], totalElements: 1, page: 0, size: 200 });
   setup(`/cafe?${milkQuery}`);
   await screen.findByRole('link', { name: /라떼 ICE/ });
-  expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull());
   expect(screen.getByRole('link', { name: '기본 대체유 음료' })).toBeVisible();
   expect(screen.getByRole('link', { name: '우유 변경 음료' })).toBeVisible();
 });
@@ -156,4 +156,91 @@ it('keeps zero-result match tabs for a selected canonical drink name', async () 
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
   setup('/cafe?milkOption=soy&drinkName=라떼');
   expect(await screen.findByRole('button', { name: '전체 · 비교 가능한 레시피 0개' })).toBeEnabled();
+});
+
+it.each([['당류 낮은 음료', 'sugar'], ['카페인 낮은 음료', 'caffeine'], ['칼로리 낮은 음료', 'kcal']])('loads %s in ascending order without an upper limit', async (label, metric) => {
+  setup('/cafe');
+  fireEvent.click(screen.getByRole('button', { name: label }));
+  await screen.findByRole('table');
+  expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ maxSugar: undefined, maxCaffeine: undefined, maxKcal: undefined }));
+  expect(screen.getByRole('button', { name: /정렬:/ })).toHaveTextContent(({ sugar: '당류', caffeine: '카페인', kcal: '칼로리' } as Record<string, string>)[metric] + ' 낮은 순');
+});
+it('keeps the explicit sugar cap distinct from ascending shortcut and distance-only nearby discovery', async () => {
+  setup('/cafe');
+  fireEvent.click(screen.getByRole('button', { name: '당류 10g 이하' }));
+  await screen.findByRole('table');
+  expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ maxSugar: 10, sort: undefined }));
+});
+it('does not fetch the full catalogue for a distance-only nearby map', () => {
+  setup('/cafe?view=nearby&priorities=distance%3Aasc');
+  expect(api.fetchCafeDrinks).not.toHaveBeenCalled();
+});
+it('keeps a chosen HOT/ICE recipe through unit, sorting and compatible filtering changes', async () => {
+  setup('/cafe?q=라떼');
+  let selector = await screen.findByRole('combobox', { name: 'A브랜드 라떼 레시피 선택' });
+  const options = within(selector).getAllByRole('option');
+  const hotOption = options.find(option => option.textContent?.includes('HOT'))!;
+  fireEvent.change(selector, { target: { value: hotOption.getAttribute('value') } });
+  expect(document.querySelector('#drink-hot')).toBeInTheDocument();
+  const iceOption = options.find(option => option.textContent?.includes('ICE'))!;
+  fireEvent.change(selector, { target: { value: iceOption.getAttribute('value') } });
+  fireEvent.change(screen.getByRole('combobox', { name: '영양정보 기준' }), { target: { value: '100ml' } });
+  await waitFor(() => expect(document.querySelector('#drink-ice')).toHaveAttribute('href', '/cafe/drinks/ice?basis=100ml'));
+  expect(screen.getAllByText('산출 불가').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: /정렬:/ }));
+  fireEvent.click(screen.getByRole('radio', { name: '당류 낮은 순' }));
+  selector = await screen.findByRole('combobox', { name: 'A브랜드 라떼 레시피 선택' });
+  expect(selector).toHaveValue(iceOption.getAttribute('value'));
+  fireEvent.change(screen.getByRole('combobox', { name: '영양정보 기준' }), { target: { value: 'serving' } });
+  await waitFor(() => expect(document.querySelector('#drink-ice')).toHaveAttribute('href', '/cafe/drinks/ice?basis=serving'));
+  fireEvent.change(screen.getByRole('combobox', { name: '온도' }), { target: { value: 'ICE' } });
+  await waitFor(() => expect(document.querySelector('#drink-ice')).toHaveAttribute('href', '/cafe/drinks/ice?basis=serving'));
+  expect(screen.getByRole('combobox', { name: 'A브랜드 라떼 레시피 선택' })).toHaveValue(iceOption.getAttribute('value'));
+  fireEvent.click(screen.getByRole('button', { name: /정렬:/ }));
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  expect(screen.getByRole('button', { name: /정렬:/ })).toHaveFocus();
+});
+it('supports active autocomplete options, Escape and keyboard brand selection', async () => {
+  setup('/cafe');
+  const input = screen.getByRole('combobox', { name: '메뉴 검색' });
+  fireEvent.focus(input); fireEvent.change(input, { target: { value: 'A브랜드' } });
+  const option = await screen.findByRole('option', { name: 'A브랜드 · 브랜드' });
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  expect(input).toHaveAttribute('aria-activedescendant', option.id);
+  expect(option).toHaveAttribute('aria-selected', 'true');
+  fireEvent.keyDown(input, { key: 'Escape' });
+  expect(screen.queryByRole('listbox')).toBeNull();
+  fireEvent.focus(input); fireEvent.keyDown(input, { key: 'ArrowDown' }); fireEvent.keyDown(input, { key: 'Enter' });
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ brand: ['a'], q: undefined })));
+});
+it('hides drink matching tabs for a brand query and recovers an old exact-match URL', async () => {
+  setup('/cafe?q=A브랜드&match=exact');
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ match: 'all' })));
+  await waitFor(() => expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull());
+  expect(screen.getAllByRole('table').length).toBeGreaterThan(0);
+});
+
+it('reuses the complete catalogue when a second home nutrition shortcut chooses a different local sort', async () => {
+  setup('/cafe');
+  fireEvent.click(screen.getByRole('button', { name: '당류 낮은 음료' }));
+  await screen.findByRole('table');
+  expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: '검색 홈으로' }));
+  fireEvent.click(screen.getByRole('button', { name: '칼로리 낮은 음료' }));
+  await screen.findByRole('table');
+  expect(screen.getByRole('button', { name: '정렬: 칼로리 낮은 순' })).toBeInTheDocument();
+  expect(api.fetchCafeDrinks).toHaveBeenCalledTimes(1);
+});
+
+it('keeps keyboard sort focus inside the control through asynchronous result reload', async () => {
+  setup('/cafe?q=라떼');
+  await screen.findAllByRole('table');
+  const trigger = screen.getByRole('button', { name: /정렬:/ });
+  trigger.focus(); fireEvent.click(trigger);
+  fireEvent.keyDown(screen.getByRole('radio', { name: '검색 관련도 순' }), { key: 'ArrowDown' });
+  await waitFor(() => expect(screen.getByRole('radio', { name: '당류 낮은 순' })).toHaveFocus());
+  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'sugar' })));
+  expect(screen.getByRole('dialog', { name: '정렬 옵션' })).toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  expect(screen.getByRole('button', { name: '정렬: 당류 낮은 순' })).toHaveFocus();
 });

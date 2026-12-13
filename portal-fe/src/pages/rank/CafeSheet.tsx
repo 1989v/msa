@@ -4,10 +4,12 @@ import { X } from "lucide-react";
 /** Shared bottom sheet: labelled dialog, trapped focus, Escape and focus restoration. */
 export default function CafeSheet({
   title,
+  className = "",
   close,
   children,
 }: {
   title: string;
+  className?: string;
   close: () => void;
   children: ReactNode;
 }) {
@@ -35,13 +37,14 @@ export default function CafeSheet({
       }}
     >
       <section
-        className="cafe-sheet"
+        className={`cafe-sheet ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         ref={panel}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
+            event.stopPropagation();
             event.preventDefault();
             close();
           }

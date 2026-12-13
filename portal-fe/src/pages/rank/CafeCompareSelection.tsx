@@ -30,8 +30,12 @@ export function CafeComparisonTray() {
     <button type="button" disabled={rows.length < 2} onClick={() => { setBasis(cafeComparisonSelectionBasis()); setOpen(true); }}>선택 음료 비교</button>
     <button type="button" onClick={() => { clearCafeComparisonSelection(); setOpen(false); }}>선택 비우기</button>
   </aside>
-    {open && <CafeSheet title="선택 음료 비교" close={() => setOpen(false)}>
+    {open && <CafeSheet className="cafe-comparison-sheet" title="선택 음료 비교" close={() => setOpen(false)}>
       <label className="cafe-pick-basis">비교 기준<select aria-label="선택 음료 비교 기준" value={basis} onChange={event => setBasis(event.target.value as typeof basis)}><option value="serving">1회 제공량</option><option value="100ml">100ml</option></select></label>
+      <table className="cafe-pick-nutrition" aria-label="선택 음료 영양소별 비교">
+        <thead><tr><th scope="col">영양소</th>{rows.map(drink => <th scope="col" key={drink.drinkKey}>{drink.brandName} · {drink.menuName}<small>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</small></th>)}</tr></thead>
+        <tbody>{comparisonMetrics.map(metric => <tr key={metric}><th scope="row">{metricNames[metric]}</th>{rows.map(drink => { const value = cafeMetric(drink, metric, basis); return <td key={drink.drinkKey}>{value.amount}{value.unit}{value.status && <small>{value.status}</small>}</td>; })}</tr>)}</tbody>
+      </table>
       <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope="직접 선택한 레시피만 비교 · 검색·페이지와 별도" total={rows.length} />
       <div className="cafe-pick-list">{rows.map(drink => <article className="cafe-pick-row" key={drink.drinkKey}>
         <h3>{drink.brandName} · {drink.menuName}</h3><p>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</p>

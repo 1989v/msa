@@ -462,7 +462,7 @@ it('moves card selection to the retained map and pin selection back to the match
   } finally { HTMLElement.prototype.scrollIntoView = original; }
 });
 
-it.each([390, 1440])('shows shared recipe cards first with full-scope minima, distinct pagination and visible nearest-map actions at width %i', async width => {
+it.each([390, 1440])('shows the map before shared recipe cards with full-scope minima, distinct pagination and visible nearest-map actions at width %i', async width => {
   vi.stubGlobal('innerWidth', width);
   const style = document.createElement('style'); style.textContent = pageCss + nearbyCss; document.head.append(style);
   const recipe = (drinkKey: string, sugarG: number) => ({ drinkKey, brandSlug: 'a', brandName: 'A', menuName: drinkKey, sugarG, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: 'R', volumeMl: 300, cupVolumeMl: 300, volumeSource: 'ROW', checkedAt: '2026-12-06', milkOptions: { status: 'verified', options: ['oat'], sourceUrl: 'https://example.com/menu', checkedAt: '2026-12-06' } } as import('../../../api/rankingApi').CafeDrink);
@@ -483,7 +483,8 @@ it.each([390, 1440])('shows shared recipe cards first with full-scope minima, di
     expect(mapAction).toBeVisible();
     expect(getComputedStyle(mapAction.closest('.cafe-compact-secondary')!).display).toBe('block');
     const map = screen.getByLabelText('매장 위치 지도');
-    expect(region.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'A 음료 보기' })).toHaveAttribute('href', '/cafe?brand=a&view=compare');
+    expect(map.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(mapAction);
     await waitFor(() => expect(map.parentElement).toHaveFocus());
     fireEvent.click(within(screen.getByRole('navigation', { name: '주변 음료 페이지' })).getByRole('button', { name: '다음' }));
@@ -494,7 +495,10 @@ it.each([390, 1440])('shows shared recipe cards first with full-scope minima, di
     expect(scroll.mock.contexts.at(-1)).toBe(map.parentElement);
     fireEvent.click(screen.getByRole('button', { name: 'A 항동점 핀' }));
     const branchButton = within(screen.getByRole('list', { name: '주변 매장 목록' })).getByRole('button', { name: /A 항동점/ });
-    await waitFor(() => expect(branchButton).toHaveFocus());
+    expect(branchButton).toHaveAttribute("aria-pressed", "true");
+    expect(within(map.parentElement!).getByText("A 항동점")).toBeInTheDocument();
+    expect(within(map.parentElement!).getByText(/지점 판매 미확인/)).toBeInTheDocument();
+    expect(within(map.parentElement!).getByRole("link", { name: "이 브랜드 음료 보기" })).toHaveAttribute("href", "/cafe?brand=a&view=compare");
     expect(screen.queryByRole('link', { name: '선택 음료 영양정보 ›' })).not.toBeInTheDocument();
     expect(screen.queryByText(/ICE\/HOT · 사이즈별 레시피/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '목록' }));

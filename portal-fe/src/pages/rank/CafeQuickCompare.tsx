@@ -97,6 +97,7 @@ export default function CafeQuickCompare({
   const resultsRef = useRef<HTMLElement>(null);
   const scrollSelection = useRef<string | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [ime, setIme] = useState(false);
   const context = JSON.stringify({
     ...filters,
@@ -156,7 +157,7 @@ export default function CafeQuickCompare({
   }, [text, ime]);
   const brands = useQuery({ queryKey: ["cafe", "brands"], queryFn: fetchCafeBrands, staleTime: 300000 });
   const brandSuggestions = searchFocused && !ime && text.trim() ? (brands.data ?? []).filter(brand => brand.brandName.toLowerCase().includes(text.trim().toLowerCase()) || brand.brandSlug.includes(text.trim().toLowerCase())).slice(0, 4) : [];
-  const chooseBrand = (slug: string) => { setSearchFocused(false); setText(""); setNameQuery(""); update({ q: undefined, drinkName: undefined, brand: [slug] }); };
+  const chooseBrand = (slug: string) => { setSearchFocused(false); setText(""); setNameQuery(""); update({ q: undefined, drinkName: undefined, brand: [slug], match: "all", includeRelated: false }); };
   const shortcuts = useQuery({
     queryKey: ["cafe", "shortcuts"],
     queryFn: fetchCafeShortcuts,
@@ -177,6 +178,7 @@ export default function CafeQuickCompare({
     enabled: !ime,
   });
   const hasCriteria = !!(
+    filters.sort || filters.priorities?.some(value => !value.startsWith("distance:")) ||
     filters.q ||
     filters.group ||
     filters.brand?.length ||
@@ -201,6 +203,9 @@ export default function CafeQuickCompare({
     };
     delete request.priorities;
     delete request.nearbySort;
+    // Sort-only home browsing shares one complete catalogue; each metric is sorted locally.
+    const unfiltered = !filters.q && !filters.drinkName && !filters.group && !filters.brand?.length && !filters.temperature && !filters.caffeine && !filters.caffeineStatus?.length && filters.maxSugar === undefined && filters.maxCaffeine === undefined && filters.maxKcal === undefined && !filters.sizeLabel && !filters.verifiedAlternativeMilk && !filters.milkOption;
+    if (unfiltered) { delete request.sort; delete request.direction; delete request.basis; }
     return request;
   }, [filters]);
   const catalogue = useQuery({
@@ -324,8 +329,17 @@ export default function CafeQuickCompare({
     exact: cafeTemperatureCards(matchRows.filter(row => row.matchType === "EXACT")).length,
     similar: cafeTemperatureCards(matchRows.filter(row => row.matchType === "SIMILAR")).length,
   }), [matchRows]);
+  const brandQuery = !!filters.q?.trim() && (brands.data ?? []).some(brand => [brand.brandName, brand.brandSlug].some(name => name.toLowerCase() === filters.q!.trim().toLowerCase()));
+  const brandSearch = brandQuery || (!!filters.brand?.length && !filters.q && !filters.drinkName);
+  useEffect(() => {
+    if (brandSearch && filters.match && filters.match !== 'all') {
+      const next = new URLSearchParams(latestParams.current);
+      next.set('match', 'all');
+      setParams(next, { replace: true });
+    }
+  }, [brandSearch, filters.match, setParams]);
   const activeMatch = (filters.match ?? 'all') !== 'all';
-  const showMatchControls = !milkGrouped || activeMatch || !!(filters.q?.trim() || filters.drinkName?.trim());
+  const showMatchControls = !brandSearch && (!milkGrouped || activeMatch || !!(filters.q?.trim() || filters.drinkName?.trim()));
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
@@ -420,6 +434,13 @@ export default function CafeQuickCompare({
     searchFocused && !ime && text.trim() && nameQuery === text.trim()
       ? (names.data ?? []).slice(0, 3)
       : [];
+  const suggestions = [...brandSuggestions.map(brand => ({ label: `${brand.brandName} · 브랜드`, hint: undefined, select: () => chooseBrand(brand.brandSlug) })), ...chips.map(name => ({ label: name.drinkName, hint: cafeSearchMatchLabel(name), select: () => {
+    if (name.brandSlug) { chooseBrand(name.brandSlug); return; }
+    setSearchFocused(false);
+    setCommit({ query: text.trim(), action: "SEARCH" });
+    update({ q: text.trim(), drinkName: name.drinkName });
+  } }))];
+  const suggestionOpen = searchFocused && suggestions.length > 0;
   const advancedControls = (
     <>
       <details className="cafe-advanced">
@@ -684,6 +705,11 @@ export default function CafeQuickCompare({
               ref={searchInput}
               id="cafe-canonical-search"
               type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggestionOpen}
+              aria-controls={suggestionOpen ? "cafe-search-suggestions" : undefined}
+              aria-activedescendant={suggestionOpen && activeSuggestion >= 0 && activeSuggestion < suggestions.length ? `cafe-suggestion-${activeSuggestion}` : undefined}
               value={text}
               placeholder={desktop ? "어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼" : "음료·브랜드 검색"}
               aria-describedby="cafe-search-help"
@@ -697,6 +723,7 @@ export default function CafeQuickCompare({
                 typingHistory.current.editing = false;
               }}
               onChange={(event) => {
+                setActiveSuggestion(-1);
                 if (!typingHistory.current.editing) {
                   typingHistory.current = { editing: true, pushed: false };
                 }
@@ -712,11 +739,15 @@ export default function CafeQuickCompare({
                 setIme(false);
               }}
               onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  (event.nativeEvent.isComposing || composing.current)
-                )
-                  event.preventDefault();
+                if (event.nativeEvent.isComposing || composing.current) { if (event.key === 'Enter') event.preventDefault(); return; }
+                if (event.key === 'Escape') { event.preventDefault(); setSearchFocused(false); setActiveSuggestion(-1); }
+                if (['ArrowDown', 'ArrowUp'].includes(event.key) && suggestions.length) {
+                  event.preventDefault(); setSearchFocused(true);
+                  setActiveSuggestion(previous => previous < 0 ? event.key === 'ArrowDown' ? 0 : suggestions.length - 1 : (previous + (event.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length);
+                }
+                if (event.key === 'Enter' && suggestionOpen && activeSuggestion >= 0 && suggestions[activeSuggestion]) {
+                  event.preventDefault(); suggestions[activeSuggestion].select(); setActiveSuggestion(-1);
+                }
               }}
             />
             {text || hasCriteria ? (
@@ -763,33 +794,11 @@ export default function CafeQuickCompare({
           </section>
         </>
       )}
-      {(!!chips.length || !!brandSuggestions.length) && (
-        <div className="cafe-suggestions">
-          <nav className="cafe-quick-chips" aria-label="음료명 자동완성">
-            {brandSuggestions.map(brand => <button key={`brand-${brand.brandSlug}`} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName} · 브랜드</button>)}
-            {chips.map((name) => (
-              <button
-                key={name.drinkName}
-                onClick={() => {
-                  if (name.brandSlug) { chooseBrand(name.brandSlug); return; }
-                  setSearchFocused(false);
-                  setCommit({ query: text.trim(), action: "SEARCH" });
-                  update({ q: text.trim(), drinkName: name.drinkName });
-                }}
-              >
-                {name.drinkName}
-                {cafeSearchMatchLabel(name) && (
-                  <small>
-                    {" "}
-                    ·{" "}
-                    {cafeSearchMatchLabel(name)}
-                  </small>
-                )}
-              </button>
-            ))}
-          </nav>
+      {suggestionOpen && <div className="cafe-suggestions">
+        <div id="cafe-search-suggestions" className="cafe-quick-chips" role="listbox" aria-label="음료명 자동완성">
+          {suggestions.map((suggestion, index) => <button type="button" role="option" id={`cafe-suggestion-${index}`} aria-selected={activeSuggestion === index} key={`${index}:${suggestion.label}`} onClick={suggestion.select}>{suggestion.label}{suggestion.hint && <small> · {suggestion.hint}</small>}</button>)}
         </div>
-      )}
+      </div>}
       {hasCriteria && !scope && showMatchControls && (
         <div
           className="cafe-match-controls"
@@ -885,6 +894,7 @@ export default function CafeQuickCompare({
           {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
           {!scope && milkGrouped && <CafeMilkNavigation />}
           {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
+          {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} onChange={update} /></div>}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (
@@ -990,15 +1000,6 @@ export default function CafeQuickCompare({
                 filters={filters} page={filters.page ?? 0} size={size} onPage={next => setParams(filterParams({ ...filters, page: next }))}
                 collapseDetails
                 rankOffset={brandGrouped ? 0 : page * size}
-                beforeCards={
-                  <div className="cafe-result-sort">
-                    <CafeSortControls
-                      filters={filters}
-                      nearby={false}
-                      onChange={update}
-                    />
-                  </div>
-                }
                 onOpen={remember}
                 rows={brandGrouped ? visibleRows : pageRows}
                 temperatureCards={temperatureCards}
