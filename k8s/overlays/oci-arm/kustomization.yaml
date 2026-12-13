@@ -466,6 +466,9 @@ images:
   - name: commerce/search-embed
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/search-embed
     newTag: d687597
+  - name: commerce/season-walk
+    newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/season-walk
+    newTag: 8e83bc2
   - name: commerce/sideapp
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/sideapp
     newTag: 1920e6a
