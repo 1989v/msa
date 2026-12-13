@@ -77,7 +77,7 @@ jobs:
 
       - name: Require explicit publication and catalog registration for new game uploads
         run: |
-          node --test scripts/game-publication.test.mjs
+          node --test scripts/game-publication.test.mjs scripts/ci/game-image-changes.test.mjs
           node portal-fe/scripts/game-publication.mjs
 
       - name: Classify first public game declarations from pinned revisions
@@ -114,7 +114,7 @@ jobs:
           . scripts/ci/topology.sh
 
           ALL_JVM="gateway search-batch search-consumer $TOPOLOGY_ALL_JVM"
-          ALL_DOCKER="woodland admin-fe gifticon-fe portal-fe quant-fe quant-ingest place-ingest ranking-ingest recommendation-ml recommendation-ann search-embed"
+          ALL_DOCKER="season-walk woodland admin-fe gifticon-fe portal-fe quant-fe quant-ingest place-ingest ranking-ingest recommendation-ml recommendation-ann search-embed"
 
           # 서비스 지정 실행 — 한 개만 다시 굽고 싶을 때. 전체 폴백을 타지 않는다.
           if [[ -n "${SERVICES_INPUT// /}" ]]; then
@@ -194,17 +194,20 @@ jobs:
               recommendation-ann/*)                      DOCKER_SVCS+=" recommendation-ann" ;;
               admin/frontend/*)                          DOCKER_SVCS+=" admin-fe" ;;
               portal-fe/public/games)
-                DOCKER_SVCS+=" portal-fe woodland"
                 OLD_GAMES=$(git rev-parse "$GITHUB_EVENT_BEFORE:portal-fe/public/games")
                 NEW_GAMES=$(git rev-parse HEAD:portal-fe/public/games)
                 if ! git -C portal-fe/public/games cat-file -e "$OLD_GAMES^{commit}" 2>/dev/null; then
                   git -C portal-fe/public/games fetch --no-tags origin "$OLD_GAMES"
                 fi
+                GAME_FILES=$(git -C portal-fe/public/games diff --name-only "$OLD_GAMES" "$NEW_GAMES")
+                DOCKER_SVCS+=" $(printf '%s\n' "$GAME_FILES" | node scripts/ci/game-image-changes.mjs)"
                 PUBLICATION_CHANGE=$(node portal-fe/scripts/game-publication.mjs --changed --before "$OLD_GAMES" --after "$NEW_GAMES")
                 if [[ "$PUBLICATION_CHANGE" == changed ]]; then
                   JVM_SVCS+=" content"
                 fi
                 ;;
+              portal-fe/public/games/_src/season-walk/*) DOCKER_SVCS+=" season-walk" ;;
+              scripts/ci/game-image-changes.mjs|scripts/ci/game-image-changes.test.mjs) ;;
               portal-fe/scripts/game-publication.mjs|portal-fe/scripts/game-publication-legacy.json|portal-fe/scripts/game-publication-legacy-slugs.json) JVM_SVCS+=" content"; DOCKER_SVCS+=" portal-fe" ;;
               portal-fe/*)                               DOCKER_SVCS+=" portal-fe" ;;
               # ── 폴드 배치는 생성물이 정한다 (scripts/ci/topology.sh) ──
@@ -363,6 +366,7 @@ jobs:
             [admin-fe]="admin/frontend"
             [gifticon-fe]="gifticon/frontend"
             [woodland]="portal-fe/public/games/woodland-haven"
+            [season-walk]="portal-fe/public/games/_src/season-walk"
             [portal-fe]="portal-fe"
             [quant-fe]="quant/frontend"
             [quant-ingest]="quant/ingest"
@@ -383,6 +387,9 @@ jobs:
             if [[ ! -f "$ctx/Dockerfile" ]]; then
               echo "::error::$svc 의 Dockerfile 부재 ($ctx/Dockerfile). 매핑 수정 또는 서비스 정리 필요"
               exit 1
+            fi
+            if [[ "$svc" == "season-walk" ]]; then
+              node --test "$ctx"/tests/*.test.mjs
             fi
             echo "── docker buildx build → $REGISTRY/$svc:$TAG"
             # FE 는 OAuth client_id 를 빌드 타임에 굽는다(Vite 는 런타임 주입이 안 된다).
