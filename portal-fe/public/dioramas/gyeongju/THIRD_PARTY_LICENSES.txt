@@ -1,0 +1,432 @@
+Three.js (including OrbitControls, GLTFLoader, GLTFExporter and BufferGeometryUtils)
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Build tool: esbuild (MIT). Source: https://github.com/evanw/esbuild
+MIT License
+
+Copyright (c) 2020 Evan Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Offline geometry simplifier and GLB encoder/decoder: meshoptimizer 1.0 (MIT), https://github.com/zeux/meshoptimizer/tree/v1.0
+MIT License
+
+Copyright (c) 2016-2025 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Bundled offline gzip decoder: fflate 0.8.2 (MIT), included by Three.js.
+Copyright (c) 2023 Arjun Barrett
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Photographic asset credits
+Provider: Korea Heritage Service (KHS / 국가유산청).
+KOGL Type 1 permits reuse and adaptation with attribution. A/F means accompanying Type 1 applies to display.
+License: https://www.kogl.or.kr/info/license.do?lCode=1
+Retained photographic surfaces use original JPEG bytes and source UV coordinates. Rear crops are documented lossless JPEG derivatives. Sculptural depth and hidden anatomy are interpretive, not surveyed. Bulgok has a separately modeled shaded seated sculpture and untextured niche. Original JPEG texture covers surrounding stone only; front-facing sculpture vertices use licensed source RGB samples blended into stone toward grazing and rear surfaces. Its unseen stone colors sample bare granite from the licensed frontal 1620510.jpg. Gulbulsa is authored geometry with no mapped or embedded photographs in its model exports. Licensed granite patch means supply its vertex-color palette; spatial weathering is interpretive, not photographically registered. Its reference photographs remain credited here and available separately for comparison.
+Gulbulsa additional reference: Dongguk University Buddhist Heritage Curation, https://buddhaland.dongguk.edu/article?dataId=KBA0008726 . The article credits 3D data to Korea Heritage Service. Reference OBJ redistribution rights are unconfirmed; that mesh is not bundled.
+
+Gulbulsa granite palette samples (KOGL Type 1: attribution):
+https://www.khs.go.kr/unisearch/images/treasure/1620257.jpg | crop [460,360,90,70] | mean sRGB [204,187,167] | upper bare granite
+https://www.khs.go.kr/unisearch/images/treasure/1620257.jpg | crop [270,500,45,60] | mean sRGB [155,132,106] | weathered western garment stone
+https://www.khs.go.kr/unisearch/images/treasure/1620268.jpg | crop [195,330,70,90] | mean sRGB [98,103,84] | cool weathered western granite
+https://www.khs.go.kr/unisearch/images/treasure/1620257.jpg | crop [660,470,30,30] | mean sRGB [182,157,131] | ochre roof weathering
+
+1113700240000 | 경주 석굴암 석굴 | original comparison photograph; authored sectional landscape has no mapped photographs
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/1612717.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 35f8172c43783f6a9a55ed9588fdb837cb9b0f86a66405eaf4a3656e3a4285b7
+Dimensions: 1816 x 1209; crop: null
+
+1113701990000 | 경주 단석산 신선사 마애불상군 | original front
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/1612882.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: bee87549fdfac2ce573189f471ab6afd7be10630628d231e84c0a60a6c466b0f
+Dimensions: 900 x 1129; crop: null
+
+1113703120000 | 경주 남산 칠불암 마애불상군 | original front
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/1612945.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 49e074d0717ed4147f6c4343e744fc081cff0d9cd4a8ec62cee20684ece02258
+Dimensions: 563 x 750; crop: null
+
+1123700620000 | 경주 서악동 마애여래삼존입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620126.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 06f871f4b6175bc7ca4397ffaa1bd2b80a607dbac5f5925a698232e31204277e
+Dimensions: 740 x 750; crop: null
+
+1123701220000 | 경주 율동 마애여래삼존입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620270.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 338d47a860f67a4ed9d98b3d5218b06cf4ef15ccde78439e66a7d756e6c88025
+Dimensions: 500 x 750; crop: null
+
+1123701990000 | 경주 남산 신선암 마애보살반가상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620517.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: baa1b1ad6888577b7185d977f7b9bf36a08d1f799f012e05a698fc208cf3e3a6
+Dimensions: 500 x 750; crop: null
+
+1123702010000 | 경주 남산 탑곡 마애불상군 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620544.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: e425fbe73c95b9e00f9c0a0a35c548efad489f97192ef80eb2fb4b1b5abb44a7
+Dimensions: 900 x 600; crop: null
+
+1123705810000 | 경주 골굴암 마애여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1621221.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 3eadf313f57a5ccf5ca820f7c1900f2c1aa19dd7615f6df2c09120f58f6a6fbc
+Dimensions: 500 x 750; crop: null
+
+1123706650000 | 경주 낭산 마애보살삼존좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1621363.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: bed0a067de77cd452c49b5dc10d116b1a8ce7a13573fc4fbca38607c4ebc8269
+Dimensions: 741 x 750; crop: null
+
+1123709130000 | 경주 남산 용장사지 마애여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1621803.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 482505561a67f40cce700c9ca0bc10b755a795e1cd80696a62faa58e8216e5a3
+Dimensions: 900 x 600; crop: null
+
+1123714270000 | 경주 원성왕릉 석상 및 석주일괄 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1622203.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: cba2aebfac6785050847c5b680c5bc6a92660de7517d889751f572610fff1fc5
+Dimensions: 945 x 1190; crop: null
+
+2113700190000 | 삼릉계곡마애관음보살상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640257.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 6892c74177427fc5f0d95eb89a31d6741efe8b29466df12af7eb08cdfb00204d
+Dimensions: 530 x 750; crop: null
+
+2113700210000 | 삼릉계곡선각육존불 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640258.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 3804bf350b364ff8f85728a98f9ddd12f71a7e6e30df2c461ca9bf96319e78ba
+Dimensions: 750 x 529; crop: null
+
+2113700950000 | 경주동천동사방불탑신석 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640423.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 49ddeacb5b6cd70f102b4251fb4fdc83e8bcd311f9850ed319eb489c03333eb1
+Dimensions: 750 x 521; crop: null
+
+2113701140000 | 경주약수계곡마애입불상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640457.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: ec56a5a36eb6d190a55e2f8ce2baf58c0f23e51e644be335058361bb67b621f2
+Dimensions: 523 x 750; crop: null
+
+2113701580000 | 삼릉계곡마애석가여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640589.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 1dfe1aecd1f47be314547901379421b757d0ef8b5d843c8fa81f9121b6b94aeb
+Dimensions: 500 x 750; crop: null
+
+2113701590000 | 삼릉계곡선각여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640595.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 6c25dbfe76747253fc534b6b92127c8affdf04407277d3a09de58248bf3a3002
+Dimensions: 750 x 530; crop: null
+
+2113701930000 | 보리사마애석불 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640677.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 65b57c5ff1d0c6682f51851ea440a62d2686b869cca9c65e8c2605b55bf3aefa
+Dimensions: 527 x 750; crop: null
+
+2113701940000 | 경주동천동마애삼존불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640678.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: b03a5a227f0ff1e8209cbed6e17a8de7f472ad01a86ffb66f4b5eedfd53568ca
+Dimensions: 750 x 531; crop: null
+
+2113701950000 | 경주배리윤을곡마애불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640680.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 7b3018356a5dc30d5c2d1c52cb131b4fafdb4228c8039f143fc2c9af9779f31b
+Dimensions: 750 x 533; crop: null
+
+2113702060000 | 백운대마애불입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640696.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 5eac1ec093c737ef9a63bd5746cecca7815401dcb7cdcde67f9f909216f9d212
+Dimensions: 519 x 750; crop: null
+
+2333700980000 | 경주석장동암각화 | original front
+Source: https://www.khs.go.kr/unisearch/images/monument/1654561.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 1797941f35fb688fcf7d05341bd6f622bbe2ec1b747f7a56e95effff59f243f6
+Dimensions: 750 x 521; crop: null
+
+3413703120000 | 경주안심리암각화 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1663122.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: adbad9cad247b149d74309b97746c3c6b213b350e73475ddfac3f816b2da0d29
+Dimensions: 750 x 527; crop: null
+
+3413706950000 | 경주 남산 탑곡 제1사지 마애조상군 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/2022092615101600.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 8275a7a006c190d9ff94728279a98cdc3bb28254e94c90b94a4cdc252da6723d
+Dimensions: 900 x 346; crop: null
+
+1123701980000 | 경주 남산 불곡 마애여래좌상 | original rock surroundings and front-facing sculpture vertex colors
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620510.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: c6777f1abb5d1a25a86f1d963e2db1cf3b6176af36ef1435169d0f3b0d8163d0
+Dimensions: 1067 x 1600; crop: null
+
+1113700260000 | 경주 불국사 금동비로자나불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/2021032414453401.JPG
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: f73fcc9305ca952b0ea5a14ba2bc2bb9c740610a751bfa198bf31fb7558c6d72
+Dimensions: 1680 x 1664; crop: [1200,960,1680,1664]
+
+1113700270000 | 경주 불국사 금동아미타여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/2021032415015300.JPG
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: e5fd8ccd7312193a71d94785fc432bca8b61ebd643a67b36aefc3e5907179611
+Dimensions: 1520 x 1664; crop: [1280,928,1520,1664]
+
+1113700280000 | 경주 백률사 금동약사여래입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/national_treasure/2021032415043703.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 0a96a446d10decc49f0ecb9d95de8c10dd8bddef14e838d0efa1581b0848aad4
+Dimensions: 1056 x 2016; crop: [1392,400,1056,2016]
+
+1123700630000 | 경주 배동 석조여래삼존입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620135.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 12c0832a4d0cf4ddb25d029ed830d5df331f99c442cf05cc278b613b13e27ef8
+Dimensions: 1376 x 928; crop: [128,128,1376,928]
+
+1123701210000 | 경주 굴불사지 석조사면불상 | original comparison photograph; sculpture reference only
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620257.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 3d35aa20f621149356b44786c4e6c499854745099a81f915c8ae36c2ee3ac194
+Dimensions: 864 x 928; crop: [64,96,864,928]
+
+1123701360000 | 경주 남산 미륵곡 석조여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620321.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 1ec8111d2afbc527eee6c51cc61ef7b4c4df721624d57d4ea438201d2ef99255
+Dimensions: 896 x 1360; crop: [192,208,896,1360]
+
+1123701870000 | 경주 남산 용장사곡 석조여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620479.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 093f60aff42f648a9c4416c8a9ee73717b62503b921e89bd9422ae3d950ab21b
+Dimensions: 800 x 1168; crop: [128,400,800,1168]
+
+1123706660000 | 경주 남산 삼릉계 석조여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1621374.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: f2ce4c145bfcb130cb8c3398e9bbab44a48e071b58d63533ea21de90383da7ea
+Dimensions: 464 x 688; crop: [32,96,464,688]
+
+1123714750000 | 안압지 출토 금동판 불상 일괄 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/1622242.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: a7be085329cf227f26b6d7d55b2f167cb1b0bb861af49a956e52e75baa6868d5
+Dimensions: 304 x 480; crop: [16,16,304,480]
+
+1123720710000 | 경주 남산 장창곡 석조미륵여래삼존상 | original front
+Source: https://www.khs.go.kr/unisearch/images/treasure/2020082711255200.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: d9e6135592b40dca589441ab9ff7f928d566f644b944dd4885e8d77c5c26495f
+Dimensions: 976 x 688; crop: [96,0,976,688]
+
+2113701120000 | 경주침식곡석불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640453.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 92a1c70f2524757d672f569d8b73f491e718428e58c76f2cebc1b7d8805caac1
+Dimensions: 432 x 656; crop: [48,112,432,656]
+
+2113701130000 | 경주열암곡석불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640456.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 69c3afb1698b2ae724364d6a1a6314324d0e7248af3f8f6e6646b6a916f23698
+Dimensions: 704 x 464; crop: [16,48,704,464]
+
+2113702040000 | 영지석불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1640692.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 2fcfe01e4258e2945819dd3b93a1a1b15fb3071d3853e3a44162b6c18b8ad686
+Dimensions: 320 x 525; crop: [160,0,320,525]
+
+2113703180000 | 감산사석조비로자나불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/1641043.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 44b0857235f5ce3c0ad159ab6c704848bc4b46533be1c233ee47ef757ed5f349
+Dimensions: 464 x 800; crop: [32,0,464,800]
+
+2113705920000 | 경주 백운암 목조보살좌상 및 복장유물 | original front
+Source: https://www.khs.go.kr/unisearch/images/tangible_cult_prop/2024030710414700.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 3489ad08a7f0ae3b6c0335b27cac854c2054127a72ff44ab5a3d511b60dce336
+Dimensions: 1456 x 3280; crop: [224,400,1456,3280]
+
+3413700050000 | 경주벽도산석불입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662353.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 8693cf37e33174ef5f8d0870d8fae67740a8d49512a39782dd65b89e38e06741
+Dimensions: 432 x 736; crop: [64,48,432,736]
+
+3413700110000 | 경주노서동석불입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662366.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 7c31edbbf3769933861b4a9a26a8c235793f1494b80eb1024f1722009dad1b1d
+Dimensions: 368 x 768; crop: [80,16,368,768]
+
+3413700120000 | 경주서부동석불좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662367.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 2aa5f2a6a4001519c08e8d8ddcc5a80b61cf4f3965cc4718e267c832dfbc1f9b
+Dimensions: 656 x 592; crop: [128,80,656,592]
+
+3413700140000 | 웅수사지석불입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662369.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 34a774065f6ba6382f010e20eb735d7a445d6409b282a690c04bca81683de3e1
+Dimensions: 624 x 1120; crop: [128,80,624,1120]
+
+3413700920000 | 경주안계리석조석가여래좌상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662546.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: b195e49f9e3c659476e73a88ae134d3e70c2a8f0011e3b58eed1ecde3a3055b0
+Dimensions: 288 x 480; crop: [224,64,288,480]
+
+3413700960000 | 경주활성리석불입상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662555.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: db9ce75dc9d5aeb1b01da4825e8997bc685a7293979ba7f57a867daf9a2a0413
+Dimensions: 384 x 608; crop: [80,96,384,608]
+
+3413700980000 | 경주근계리입불상 | original front
+Source: https://www.khs.go.kr/unisearch/images/cultural_material/1662558.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: d17dcf33bf12bba08d7721bef51fa6f3e52f4b6b5ab9041e7dc933085426c789
+Dimensions: 432 x 736; crop: [64,48,432,736]
+
+1123701360000 | 경주 남산 미륵곡 석조여래좌상 | documented rear
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620326.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 533fd4944fff9b542cb66b66f3d85072ed193ddc0d052a189a6981a8f26f8306
+Dimensions: 640 x 880; crop: [96,32,640,880]
+
+1123706660000 | 경주 남산 삼릉계 석조여래좌상 | documented rear
+Source: https://www.khs.go.kr/unisearch/images/treasure/1621375.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: da0dc390e81b901b6d661ee7c3bc5ed3d4661317ecc5cd964b9a72c86d30234b
+Dimensions: 240 x 336; crop: [144,128,240,336]
+
+1123701210000 | Gulbulsa Four-sided Buddha | east sculpture reference only; not mapped
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620260.jpg
+Rights: A/F; KOGL Type 1: attribution
+Selected JPEG SHA256: 60e6f215fe0ac7e21382d3fda0a8ac7fb4298456635ce85514ffbcbcfd738ed0
+Dimensions: 945 x 954; crop: null
+
+1123701210000 | Gulbulsa Four-sided Buddha | south sculpture reference only; not mapped
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620261.jpg
+Rights: A/F; KOGL Type 1: attribution
+Selected JPEG SHA256: d9c5822d8bd62ae181132ac608dd2ed10ac97c65152d6636962dd41782d3373c
+Dimensions: 945 x 954; crop: null
+
+1123701210000 | Gulbulsa Four-sided Buddha | north sculpture reference only; not mapped
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620263.jpg
+Rights: A/F; KOGL Type 1: attribution
+Selected JPEG SHA256: cbe576c06456d6e85670265179d886c1011f04ab48b16d3c541540e36882b8a7
+Dimensions: 945 x 951; crop: null
+
+1123701210000 | Gulbulsa Four-sided Buddha | west sculpture reference only; not mapped
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620268.jpg
+Rights: A/F; KOGL Type 1: attribution
+Selected JPEG SHA256: ddda49648390f898e7cedccda3330008c142f066bc5badd9cb1f61422df684cb
+Dimensions: 533 x 800; crop: null
+
+1123702010000 | 경주 남산 탑곡 마애불상군 | documented southern aspect; licensed resized derivative
+Source: https://www.khs.go.kr/unisearch/images/treasure/1620546.jpg
+Rights: A/F; KOGL Type 1
+Selected JPEG SHA256: 1707b79d0e5b0b19fff77d6dd3adb71f95946479dbadab1faa71cd92d22b57da
+Dimensions: 600 x 400; crop: null
+Modification: Full image resized 1600x1067 to 600x400 JPEG quality 80; source-coordinate silhouette mask; original perspective; no invented figure geometry
+Original JPEG SHA256: c9d421aa93a8f41c8129e91c6b790a47a888c0127ad88c35dabe277685df43fd

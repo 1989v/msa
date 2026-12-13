@@ -407,3 +407,15 @@ describe('RegionPage 이 사이트 근거 절 — 많이 찜한 곳 · 이 사�
     expect(screen.queryByRole('region', { name: '많이 찜한 곳' })).toBeNull();
   });
 });
+
+
+describe('Gyeongju region document URLs', () => {
+  afterEach(() => { cleanup(); vi.clearAllMocks(); });
+  it.each(['/regions/47130', '/en/regions/47130'])('offers the offline map on %s', async path => {
+    vi.mocked(fetchAdministrativeRegions).mockResolvedValue([{ ...jongno, code: '47130', parentCode: '47', name: '경주시', nameEn: 'Gyeongju' }]);
+    vi.mocked(fetchRegionVisitors).mockResolvedValue({ code: '47130', level: 'SIGUNGU', latestDate: null, months: [] });
+    respond([]);
+    renderAt(path);
+    expect(await screen.findByRole('link', { name: /(?:경주 3D 지도 열기|Open Gyeongju 3D map)/ })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
+  });
+});

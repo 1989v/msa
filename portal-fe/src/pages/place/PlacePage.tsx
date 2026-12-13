@@ -1,3 +1,6 @@
+import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
+import RegionDioramaMap from './RegionDioramaMap';
+import { isGyeongjuContext } from './gyeongjuCatalogue';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
 import MarketPanelPreview from './MarketPanelPreview';
@@ -1532,6 +1535,13 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     navigate(next === 'en' ? `/en${base}` : base || '/');
   };
 
+  const gyeongjuContext = isGyeongjuContext({ keyword, sidoCode, sigunguCode })
+    || (geo != null && isGyeongjuContext({ keyword: keywordInput }) && Math.abs(geo.lat - 35.856) < .025 && Math.abs(geo.lng - 129.225) < .025);
+  // Automatic first-visit region selection must not hide the directory. It also
+  // stays available before API responses and outside the collapsible list.
+  const showDioramaDirectory = !preset && !keyword && !category && !listEventStatus
+    && attributes.size === 0 && !geo && !areaCode && !gyeongjuContext;
+
   return (
     <div className={listFirst && hasMapKey ? 'place-page has-view-toggle' : 'place-page'}>
       <header className="place-header">
@@ -1790,6 +1800,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         )}
       </div>
 
+      {showDioramaDirectory && <RegionDioramaMap lang={lang} />}
+
       <main
         className={[
           'place-body',
@@ -1843,6 +1855,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           )}
           {(isMobile || listOpen) && !pickingRegion && (
             <section className="place-list" aria-busy={isLoading}>
+              {gyeongjuContext && <GyeongjuRegionDiorama lang={lang} />}
               {/* 시장은 목록 분류(관광)에서 빠져 있다 — 검색어가 시장 이름과 맞으면 위에 따로 띄운다 */}
               {keyword && <PlaceMarketMatches keyword={keyword} lang={lang} />}
               {/* 교정 안내는 0건에도 — 고친 검색어로 0건이면 무엇으로 찾았는지가 곧 0건의 이유다 */}
@@ -2077,6 +2090,7 @@ function AttractionDetailBody({
       {attraction.imageUrl && (
         <img className="place-detail-img" src={secureImageUrl(attraction.imageUrl)} alt={primary} loading="lazy" />
       )}
+      <AttractionDiorama attraction={attraction} lang={lang} />
       {/* 찜 (ADR-0074) — 제목 오른쪽 별. 데스크톱 열·모바일 시트가 이 본문을 공유하므로 여기 한 번만 둔다 */}
       <div className="favorite-title-row">
         <h2 className="place-detail-title">{primary}</h2>
@@ -2175,93 +2189,96 @@ function PlaceCard({
     // 실주소를 가진 링크로 둔다 — 크롤러는 onClick 을 따라가지 못하고, 사용자는 새 탭/공유가 된다.
     // 평범한 좌클릭만 가로채 기존 사이드 패널 UX 를 유지한다.
     // id 는 클러스터 최대 줌에서 "이 무리의 목록 보기" 스크롤 목적지다.
-    <a
-      ref={impressionRef}
-      id={`place-card-${attraction.id}`}
-      className="place-card"
-      href={attractionPath(lang, attraction.id)}
-      onClick={(e) => {
-        // 수정키 클릭은 기본 동작(새 탭)을 두되 선택으로는 센다 — 가운데 클릭은 click 이 아니라 세지 않는다
-        const newTab = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
-        track(
-          'CLICK',
-          {
-            entityType: 'ATTRACTION',
-            entityId: attraction.id,
-            screenType: 'PLACE_HUB',
-            screenRef,
-            sectionId: 'ATTRACTION_LIST',
-            itemIndex: index,
-            payload: newTab ? { source: 'card', newTab: true, badges: badgeCodes } : { source: 'card', badges: badgeCodes },
-          },
-          viewId,
-        );
-        if (newTab) return;
-        e.preventDefault();
-        onSelect();
-      }}
-    >
-      {/* 목록 카드는 88px 정사각 — 300×200 썸네일이면 충분하고 원본은 장당 130~550KB 다.
-          상세(place-detail-img)는 폭을 다 쓰므로 그대로 원본을 쓴다 */}
-      {(attraction.thumbnailUrl ?? attraction.imageUrl) ? (
-        <img
-          className="place-card-img"
-          src={secureImageUrl(attraction.thumbnailUrl ?? attraction.imageUrl ?? '')}
-          alt=""
-          width={88}
-          height={88}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
-        />
-      ) : (
-        <div className="place-card-img place-card-img-empty" aria-hidden />
-      )}
-      {/* 찜 — 실주소 <a> 안에 앉지만 클릭은 버튼이 삼켜 카드 이동으로 번지지 않는다 (ADR-0074) */}
-      <span className="place-card-favorite">
-        <FavoriteButton
-          type="ATTRACTION"
-          targetKey={attraction.id}
-          compact
-          lang={lang}
-          tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
-          onBeforeLogin={onBeforeLogin}
-        />
-      </span>
-      <div className="place-card-body">
-        <h3 className="place-card-title">{primary}</h3>
-        <MarketMapBadge contentId={attraction.contentId} lang={lang} />
-        {secondary && <p className="place-card-local">{secondary}</p>}
-        {/* 지역 라벨 칸만 줄어든다 — 분류·거리·찜은 줄지 않는다. 주소 줄은 두지 않는다(지역 라벨이 대신한다) */}
-        <p className="place-card-meta">
-          {attraction.category && <span>{L.categories[attraction.category] ?? attraction.category}</span>}
-          {facts.regionLabel && <span className="place-card-region">{facts.regionLabel}</span>}
-          {facts.distance && <span>{facts.distance}</span>}
-          {facts.saved && (
-            <>
-              <span className="place-card-saved" aria-hidden="true">{facts.saved.label}</span>
-              <span className="place-sr-only">{facts.saved.srLabel}</span>
-            </>
-          )}
-        </p>
-        <EventLine attraction={attraction} lang={lang} />
-        {facts.badges.length > 0 && (
-          <ul className="place-card-badges">
-            {facts.badges.map((b) => (
-              <li key={b.code} className={b.code === 'closedToday' ? 'is-closed-today' : undefined}>
-                {b.srText ? (
-                  <>
-                    <span aria-hidden="true">{b.text}</span>
-                    <span className="place-sr-only">{b.srText}</span>
-                  </>
-                ) : (
-                  b.text
-                )}
-              </li>
-            ))}
-          </ul>
+    <div className="place-card-entry">
+      <a
+        ref={impressionRef}
+        id={`place-card-${attraction.id}`}
+        className="place-card"
+        href={attractionPath(lang, attraction.id)}
+        onClick={(e) => {
+          // 수정키 클릭은 기본 동작(새 탭)을 두되 선택으로는 센다 — 가운데 클릭은 click 이 아니라 세지 않는다
+          const newTab = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+          track(
+            'CLICK',
+            {
+              entityType: 'ATTRACTION',
+              entityId: attraction.id,
+              screenType: 'PLACE_HUB',
+              screenRef,
+              sectionId: 'ATTRACTION_LIST',
+              itemIndex: index,
+              payload: newTab ? { source: 'card', newTab: true, badges: badgeCodes } : { source: 'card', badges: badgeCodes },
+            },
+            viewId,
+          );
+          if (newTab) return;
+          e.preventDefault();
+          onSelect();
+        }}
+      >
+        {/* 목록 카드는 88px 정사각 — 300×200 썸네일이면 충분하고 원본은 장당 130~550KB 다.
+            상세(place-detail-img)는 폭을 다 쓰므로 그대로 원본을 쓴다 */}
+        {(attraction.thumbnailUrl ?? attraction.imageUrl) ? (
+          <img
+            className="place-card-img"
+            src={secureImageUrl(attraction.thumbnailUrl ?? attraction.imageUrl ?? '')}
+            alt=""
+            width={88}
+            height={88}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
+          />
+        ) : (
+          <div className="place-card-img place-card-img-empty" aria-hidden />
         )}
-        {attraction.overview && <p className="place-card-overview">{attraction.overview}</p>}
-      </div>
-    </a>
+        {/* 찜 — 실주소 <a> 안에 앉지만 클릭은 버튼이 삼켜 카드 이동으로 번지지 않는다 (ADR-0074) */}
+        <span className="place-card-favorite">
+          <FavoriteButton
+            type="ATTRACTION"
+            targetKey={attraction.id}
+            compact
+            lang={lang}
+            tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
+            onBeforeLogin={onBeforeLogin}
+          />
+        </span>
+        <div className="place-card-body">
+          <h3 className="place-card-title">{primary}</h3>
+          <MarketMapBadge contentId={attraction.contentId} lang={lang} />
+          {secondary && <p className="place-card-local">{secondary}</p>}
+          {/* 지역 라벨 칸만 줄어든다 — 분류·거리·찜은 줄지 않는다. 주소 줄은 두지 않는다(지역 라벨이 대신한다) */}
+          <p className="place-card-meta">
+            {attraction.category && <span>{L.categories[attraction.category] ?? attraction.category}</span>}
+            {facts.regionLabel && <span className="place-card-region">{facts.regionLabel}</span>}
+            {facts.distance && <span>{facts.distance}</span>}
+            {facts.saved && (
+              <>
+                <span className="place-card-saved" aria-hidden="true">{facts.saved.label}</span>
+                <span className="place-sr-only">{facts.saved.srLabel}</span>
+              </>
+            )}
+          </p>
+          <EventLine attraction={attraction} lang={lang} />
+          {facts.badges.length > 0 && (
+            <ul className="place-card-badges">
+              {facts.badges.map((b) => (
+                <li key={b.code} className={b.code === 'closedToday' ? 'is-closed-today' : undefined}>
+                  {b.srText ? (
+                    <>
+                      <span aria-hidden="true">{b.text}</span>
+                      <span className="place-sr-only">{b.srText}</span>
+                    </>
+                  ) : (
+                    b.text
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {attraction.overview && <p className="place-card-overview">{attraction.overview}</p>}
+        </div>
+      </a>
+      <AttractionDiorama attraction={attraction} lang={lang} compact />
+    </div>
   );
 }

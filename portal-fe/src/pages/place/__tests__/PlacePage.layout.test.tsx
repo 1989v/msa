@@ -136,6 +136,49 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe('regional 3D map discovery', () => {
+  it.each([true, false])('shows one preview before results without waiting for APIs (mobile=%s)', (mobile) => {
+    stubMedia(mobile);
+    vi.mocked(fetchAdministrativeRegions).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(searchAttractions).mockImplementation(() => new Promise(() => {}));
+    renderPage();
+    const directory = screen.getByRole('region', { name: '지역별 3D 관광지도' });
+    expect(within(directory).getByRole('button', { name: '경주 3D 관광지도 미리보기' })).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(directory.nextElementSibling).toBe(body());
+    expect(screen.getAllByRole('button', { name: '경주 3D 관광지도 미리보기' })).toHaveLength(1);
+    expect(directory.querySelector('iframe, script, link[rel="prefetch"], link[rel="preload"]')).toBeNull();
+  });
+
+  it('keeps discovery after the automatic first-visit region selection', async () => {
+    vi.mocked(fetchAdministrativeRegions).mockResolvedValue([{
+      code: '11', parentCode: null, level: 'SIDO', name: '서울', nameEn: 'Seoul',
+      latitude: 37.57, longitude: 126.98, attractionCount: 3,
+    }]);
+    renderPage();
+    await waitFor(() => expect(calls().some(q => q.sidoCode === '11')).toBe(true));
+    expect(screen.getByRole('region', { name: '지역별 3D 관광지도' })).toBeInTheDocument();
+  });
+
+  it('has an English counterpart even when APIs fail', async () => {
+    vi.mocked(fetchAdministrativeRegions).mockRejectedValue(new Error('offline'));
+    vi.mocked(searchAttractions).mockRejectedValue(new Error('offline'));
+    renderPage('/en/place');
+    expect(screen.getByRole('region', { name: 'Regional 3D tourism maps' })).toBeInTheDocument();
+    await waitFor(() => expect(searchAttractions).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Preview Gyeongju 3D tourism map' })).toBeInTheDocument();
+  });
+
+  it('replaces discovery with the existing Gyeongju context launch after search', async () => {
+    renderPage();
+    const input = screen.getByRole('textbox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
+    fireEvent.change(input, { target: { value: '경주' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(screen.queryByRole('region', { name: '지역별 3D 관광지도' })).toBeNull();
+    expect(screen.getByRole('link', { name: '경주 3D 지도 열기' })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
+    expect(document.querySelectorAll('a[href="/dioramas/gyeongju/gyeongju.html"]')).toHaveLength(1);
+  });
+});
+
 describe('좁은 화면 listFirst (기본)', () => {
   it('목록이 먼저고 지도는 숨긴 채 마운트만 한다 — 「지도 보기」 전에는 지도 스크립트를 부르지 않는다', async () => {
     renderPage();

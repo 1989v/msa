@@ -1005,3 +1005,60 @@ describe('PlacePage 사진 주소 https', () => {
     );
   }, 20000);
 });
+
+
+describe('Gyeongju offline tourism entry', () => {
+  beforeEach(() => {
+    mobile = false;
+    stubMedia();
+    sessionStorage.clear();
+    resetPlaceSessionForTest();
+    vi.mocked(fetchAdministrativeRegions).mockResolvedValue([]);
+    vi.mocked(suggestPlaces).mockResolvedValue([]);
+    vi.mocked(searchAttractions).mockResolvedValue({ searchId: 'gj', attractions: [], totalElements: 0, totalPages: 0, currentPage: 0 });
+  });
+  afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+  it.each([['/place', '경주', '경주 3D 지도 열기'], ['/place', '경주시', '경주 3D 지도 열기'], ['/en/place', 'Gyeongju', 'Open Gyeongju 3D map (Korean)']])('opens the regional viewer from %s search %s even with zero matches', async (path, keyword, label) => {
+    renderPage(path);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: keyword } });
+    fireEvent.submit(screen.getByRole('textbox').closest('form')!);
+    expect(await screen.findByRole('link', { name: label })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
+  });
+
+  it('offers the precise exhibit beside the existing list photo without nesting links', async () => {
+    vi.mocked(searchAttractions).mockResolvedValue({ searchId: 'gj', attractions: [{
+      ...item('gj'), title: '첨성대', sigunguName: '경주시', latitude: 35.8347, longitude: 129.219,
+      imageUrl: 'https://example.com/tourapi-photo.jpg',
+    }], totalElements: 1, totalPages: 1, currentPage: 0 });
+    const { container } = renderPage();
+    const launch = await screen.findByRole('link', { name: '첨성대 3D 전시 보기' });
+    expect(launch).toHaveAttribute('href', '/dioramas/gyeongju/exhibits.html#/1113700310000');
+    const card = launch.closest('.place-card-entry')!;
+    expect(card.querySelector('img')).toHaveAttribute('src', 'https://example.com/tourapi-photo.jpg');
+    expect(card.querySelector('a.place-card')).toHaveAttribute('href', '/attractions/gj');
+    expect(container.querySelector('a a')).toBeNull();
+  });
+
+  it.each([false, true])('keeps the selected attraction photo and exact launch together (mobile=%s)', async narrow => {
+    mobile = narrow;
+    stubMedia();
+    const site = { ...item('gj'), title: '첨성대', sigunguName: '경주시', latitude: 35.8347, longitude: 129.219,
+      imageUrl: 'https://example.com/tourapi-photo.jpg' };
+    vi.mocked(fetchAttraction).mockResolvedValue(site);
+    vi.mocked(searchAttractions).mockResolvedValue({ searchId: 'gj', attractions: [site], totalElements: 1, totalPages: 1, currentPage: 0 });
+    const { container } = renderPage();
+    await screen.findByRole('link', { name: '첨성대 3D 전시 보기' });
+    fireEvent.click(container.querySelector('a.place-card')!);
+    await waitFor(() => expect(document.querySelector('.place-detail .place-diorama-link')).toHaveAttribute('href', '/dioramas/gyeongju/exhibits.html#/1113700310000'));
+    expect(document.querySelector('.place-detail .place-detail-img')).toHaveAttribute('src', site.imageUrl);
+  });
+
+  it('recognizes a region/filter URL preset without keyword input', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/regions/47130/parking']}>
+      <PlacePage preset={{ sidoCode: '47', sigunguCode: '130', attribute: 'parking', retired: false, seo: { code: '47130', attr: 'parking', canonical: 'https://place.1989v.com/regions/47130/parking' } }} />
+    </MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByRole('link', { name: '경주 3D 지도 열기' })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
+  });
+});

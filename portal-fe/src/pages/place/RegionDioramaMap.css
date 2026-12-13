@@ -1,0 +1,175 @@
+.place-diorama-directory {
+  display: grid;
+  grid-template-columns: minmax(12rem, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-block: 1px solid var(--ko-border-subtle);
+  background: color-mix(in srgb, var(--art-sky) 15%, var(--ko-surface-0));
+}
+.place-diorama-directory-copy { max-width: 24rem; }
+.place-diorama-directory h2 {
+  margin: 0 0 .75rem;
+  color: var(--ko-text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.place-diorama-directory-copy p {
+  margin: 0;
+  color: var(--ko-text-secondary);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.place-diorama-directory-copy .place-diorama-map-hint {
+  margin-top: .5rem;
+  color: var(--ko-text-muted);
+  font-size: .75rem;
+}
+.place-diorama-map-wrap { min-width: 0; }
+.place-diorama-map-stage {
+  position: relative;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  aspect-ratio: 600 / 365;
+}
+.place-diorama-korea { display: block; width: 100%; height: 100%; overflow: visible; }
+.place-diorama-land-shadow {
+  fill: var(--ko-text-primary);
+  opacity: .12;
+  filter: blur(5px);
+}
+.place-diorama-land-base { fill: var(--kh-ocher-text); }
+.place-diorama-land-edge {
+  fill: var(--kh-ocher);
+  stroke: color-mix(in srgb, var(--kh-hanji) 30%, var(--kh-ocher));
+  stroke-width: .6;
+}
+.place-diorama-land-top {
+  fill: color-mix(in srgb, var(--art-ridge-mist) 65%, var(--kh-hanji));
+  stroke: var(--kh-hanji);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.place-diorama-relief path {
+  fill: color-mix(in srgb, var(--art-ridge) 45%, var(--art-ridge-mist));
+  stroke: color-mix(in srgb, var(--kh-hanji) 70%, transparent);
+  stroke-width: 1;
+}
+.place-diorama-relief path:nth-child(2) { fill: var(--art-ridge); opacity: .65; }
+.place-diorama-relief path:nth-child(3) { fill: var(--art-peak); opacity: .5; }
+.place-diorama-map-labels {
+  fill: var(--ko-text-secondary);
+  font-size: 13px;
+  font-family: var(--ko-font-family);
+  text-anchor: middle;
+}
+.place-diorama-map-hotspot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ko-accent-text);
+  cursor: pointer;
+}
+.place-diorama-map-pin {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--kh-card);
+  border-radius: 50%;
+  background: var(--ko-accent-primary);
+  box-shadow: 0 0 0 6px var(--ko-accent-primary-bg), 0 3px 4px var(--ko-border-default);
+}
+.place-diorama-map-pin-label {
+  position: absolute;
+  left: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 32px;
+  padding: .25rem .5rem;
+  border: 1px solid var(--ko-border-default);
+  border-radius: .5rem;
+  background: var(--kh-card);
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.place-diorama-map-hotspot:hover .place-diorama-map-pin-label,
+.place-diorama-map-hotspot:focus-visible .place-diorama-map-pin-label {
+  border-color: var(--ko-accent-primary);
+  background: var(--ko-accent-primary-bg);
+}
+.place-diorama-map-hotspot:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.place-diorama-map-peek {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10rem;
+  overflow: hidden;
+  border: 1px solid var(--ko-border-default);
+  border-radius: .5rem;
+  background: var(--kh-card);
+  box-shadow: 0 8px 20px var(--ko-border-subtle);
+  pointer-events: none;
+}
+.place-diorama-map-peek img { display: block; width: 100%; height: auto; }
+.place-diorama-map-peek span {
+  display: block;
+  padding: .5rem .75rem;
+  color: var(--ko-text-primary);
+  font-size: .75rem;
+}
+.place-diorama-map-source {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  color: var(--ko-text-muted);
+  font-size: .625rem;
+  text-underline-offset: .2em;
+}
+.place-diorama-map-source:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.place-diorama-preview-modal { position: relative; }
+.place-diorama-preview-close {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ko-border-default);
+  border-radius: 50%;
+  background: var(--kh-card);
+  color: var(--ko-text-primary);
+  cursor: pointer;
+}
+.place-diorama-preview-close:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.place-diorama-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 55dvh;
+  object-fit: contain;
+  border-radius: .5rem;
+}
+.place-diorama-preview-modal h3 { margin: 1rem 0 .5rem; font-size: 1.125rem; }
+.place-diorama-preview-modal p { margin: 0 0 1rem; color: var(--ko-text-secondary); font-size: .875rem; }
+.place-diorama-preview-launch { gap: .5rem; justify-content: center; }
+@media (max-width: 599.98px) {
+  .place-diorama-directory { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 1rem .5rem .5rem; }
+  .place-diorama-directory h2 { margin-bottom: .5rem; font-size: 1.125rem; }
+  .place-diorama-map-stage { max-width: 24rem; }
+  .place-diorama-map-labels { font-size: 15px; }
+  .place-diorama-map-peek { width: 8rem; }
+}
+@media (hover: none) {
+  .place-diorama-map-peek { display: none; }
+}

@@ -1,0 +1,31 @@
+.place-diorama {
+  margin-block: 1rem;
+  padding-block: .5rem;
+  color: var(--ko-text-secondary);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.place-diorama p { margin-block: .5rem 0; }
+.place-diorama-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ko-accent-text);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.place-diorama-link:hover { color: var(--ko-text-primary); }
+.place-diorama-link:active { opacity: .8; }
+.place-diorama-link:focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 2px; }
+.place-diorama-compact { margin: 0; padding-block: 0; }
+.place-card-entry { min-width: 0; }
+.place-card-entry > .place-card { width: 100%; }
+/* Keep the launch beside the existing photo gallery, below both photo columns. */
+.place-detail-photos > .place-diorama { grid-column: 1 / -1; margin-block: 0; }
+@media (min-width: 64rem) {
+  .place-detail-photos:has(> .place-diorama) { height: auto; }
+  .place-detail-photos:has(> .place-diorama) .place-detail-hero { height: 25rem; }
+  .place-detail-photos:has(> .place-diorama) .place-detail-tiles { max-height: 25rem; }
+  .place-detail-first > .place-diorama { grid-column: 2 / -1; grid-row: 1; }
+  .place-detail-first:has(> .place-diorama) > .place-detail-lead { grid-column: 1 / 2; }
+}

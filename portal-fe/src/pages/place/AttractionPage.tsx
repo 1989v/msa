@@ -1,3 +1,4 @@
+import { AttractionDiorama } from './GyeongjuDiorama';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import { useAttractionMarket } from './marketQueries';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -722,9 +723,11 @@ export default function AttractionPage() {
                         </div>
                       );
                     })()}
+                    <AttractionDiorama attraction={attraction} lang={lang} />
                   </div>
                 </>
               )}
+              {!shown && <AttractionDiorama attraction={attraction} lang={lang} />}
               <div className="place-detail-side">
                 {/* 행사 · 숙박 · 여행코스는 일반 이용 안내 대신 유형별 절이다 — 파생 값(이용시간·요금·주차)이
                     같은 원문 키에서 와서 두 번 나가기 때문이다. 서버 렌더와 같은 제목·라벨·순서. */}

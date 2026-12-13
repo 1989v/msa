@@ -1,3 +1,4 @@
+import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
 import { useEffect, useMemo } from 'react';
@@ -244,6 +245,7 @@ export default function RegionPage() {
           <article className="place-detail" aria-label={meta.heading}>
             <h1 className="place-detail-title">{meta.heading}</h1>
             <p className="place-detail-overview">{regionIntro(lang, region, region.attractionCount)}</p>
+            {code === '47130' && <GyeongjuRegionDiorama lang={lang} />}
             {visitGuide && <p className="place-detail-overview">{visitGuide}</p>}
             {region.attractionCount != null && region.attractionCount > 0 && (
               <span className="place-chip active">
@@ -284,23 +286,26 @@ export default function RegionPage() {
             <section className="place-list" aria-label={L.top}>
               <h2 className="place-subtitle">{L.top}</h2>
               {top.map((a) => (
-                <Link key={a.id} className="place-card" to={attractionPath(lang, a.id)}>
-                  {a.imageUrl ? (
-                    <img className="place-card-img" src={secureImageUrl(a.imageUrl)} alt="" loading="lazy" />
-                  ) : (
-                    <div className="place-card-img place-card-img-empty" aria-hidden />
-                  )}
-                  <div className="place-card-body">
-                    <h3 className="place-card-title">{a.title}</h3><MarketMapBadge contentId={a.contentId} lang={lang} />
-                    {titleParts(a).secondary && (
-                      <p className="place-card-local">{titleParts(a).secondary}</p>
+                <div key={a.id} className="place-card-entry">
+                  <Link className="place-card" to={attractionPath(lang, a.id)}>
+                    {a.imageUrl ? (
+                      <img className="place-card-img" src={secureImageUrl(a.imageUrl)} alt="" loading="lazy" />
+                    ) : (
+                      <div className="place-card-img place-card-img-empty" aria-hidden />
                     )}
-                    {a.category && (
-                      <span className="place-card-addr">{placeCategoryLabel(a.category, lang)}</span>
-                    )}
-                    {a.address && <p className="place-card-addr">{a.address}</p>}
-                  </div>
-                </Link>
+                    <div className="place-card-body">
+                      <h3 className="place-card-title">{a.title}</h3><MarketMapBadge contentId={a.contentId} lang={lang} />
+                      {titleParts(a).secondary && (
+                        <p className="place-card-local">{titleParts(a).secondary}</p>
+                      )}
+                      {a.category && (
+                        <span className="place-card-addr">{placeCategoryLabel(a.category, lang)}</span>
+                      )}
+                      {a.address && <p className="place-card-addr">{a.address}</p>}
+                    </div>
+                  </Link>
+                  <AttractionDiorama attraction={a} lang={lang} compact />
+                </div>
               ))}
             </section>
           )}
