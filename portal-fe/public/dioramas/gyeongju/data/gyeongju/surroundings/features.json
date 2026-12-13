@@ -2094,12 +2094,22 @@
       "outlineOrigin": "OSM mapped way, not cadastral or survey geometry",
       "status": "mapped surface; current profile not independently surveyed",
       "license": "ODbL-1.0",
-      "heightMetres": 6.0,
-      "heightEvidence": "estimated 6m; no survey height found",
+      "heightMetres": 5.3,
+      "heightEvidence": "Documented height 5.3m and diameter 22m; OSM horizontal footprint retained",
       "profile": "estimated smooth turf dome within mapped footprint",
       "catalogueIds": [
         "1333701880000"
-      ]
+      ],
+      "documentedDiameterMetres": 22,
+      "dimensionSources": [
+        "https://www.gyeongju.go.kr/tour/page.do?chaNo=3296&cmd=2&mnu_uid=2517",
+        "https://encykorea.aks.ac.kr/Article/E0032812"
+      ],
+      "dimensionsMetres": {
+        "eastWest": 22,
+        "northSouth": 22
+      },
+      "derivedOutlineEvidence": "22m circular envelope at OSM footprint centroid from documented diameter; original OSM coordinates retained above"
     },
     {
       "id": "osm:way/382133865",
