@@ -23,8 +23,8 @@ import {
   type OpenSourceItem,
   type PortfolioTimeline as Timeline,
 } from '../api/displayApi';
-import { BLOG_ORIGIN, PLACE_ORIGIN, portalTitle, portalUrl, websiteJsonLd } from '../seo/copy.mjs';
-import { isProd1989vHost, unifiedSearchHref } from '../shell/serviceHref';
+import { BLOG_ORIGIN, portalTitle, portalUrl, websiteJsonLd } from '../seo/copy.mjs';
+import { unifiedSearchHref } from '../shell/serviceHref';
 import { useSeo } from '../seo/useSeo';
 import { useHeritageSurface } from '../hooks/useHeritageSurface';
 import { useReveal } from '../hooks/useReveal';
@@ -176,16 +176,6 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="kh-seep home-shortcuts">
-              <span className="home-suggest-label">바로가기</span>
-              <a
-                className="home-shortcut-link"
-                href={`${isProd1989vHost ? PLACE_ORIGIN : ''}/dioramas/gyeongju/gyeongju.html`}
-              >
-                경주 3D 관광지도
-                <ChevronRight size={16} aria-hidden="true" />
-              </a>
             </div>
           </div>
         </div>

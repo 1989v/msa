@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   BadgePercent,
   Briefcase,
+  Box,
   Gamepad2,
   Layers,
   MapPin,
@@ -16,6 +17,7 @@ import {
 /** 서비스 코드별 아이콘과 색 번호(Home.css 의 data-tone). 서비스 카드와 연결도가 같이 쓴다 */
 const LOOK: Record<string, { icon: ReactNode; tone: number }> = {
   place: { icon: <MapPin />, tone: 0 },
+  gyeongju: { icon: <Box />, tone: 0 },
   game: { icon: <Gamepad2 />, tone: 4 },
   blog: { icon: <PenLine />, tone: 5 },
   tech: { icon: <Network />, tone: 3 },
