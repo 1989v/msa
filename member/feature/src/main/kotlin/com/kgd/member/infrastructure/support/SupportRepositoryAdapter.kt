@@ -62,11 +62,11 @@ class SupportRepositoryAdapter(
         db.queryForObject("SELECT key_hash FROM support_rate_locks WHERE key_hash=? FOR UPDATE", String::class.java, bucket)
     }
 
-    private fun rate(
+    private fun remaining(
         key: String,
         kind: String,
         windows: List<Pair<Long, Int>>,
-    ) {
+    ): Long {
         lock(key)
         val now = Instant.now()
         var retryAfter = 0L
@@ -78,11 +78,20 @@ class SupportRepositoryAdapter(
             )
             if (recent.size >= maximum) {
                 val remaining = java.time.Duration.between(now, recent.last().plusSeconds(seconds))
-                retryAfter = maxOf(retryAfter, (remaining.toMillis() + 999) / 1000, 1)
+                retryAfter = maxOf(retryAfter, remaining.seconds + if (remaining.nano > 0) 1 else 0, 1)
             }
         }
+        return retryAfter
+    }
+
+    private fun recordRate(key: String, kind: String) {
+        db.update("INSERT INTO support_rate_events(key_hash,kind,occurred_at) VALUES (?,?,?)", key, kind, Timestamp.from(Instant.now()))
+    }
+
+    private fun rate(key: String, kind: String, windows: List<Pair<Long, Int>>) {
+        val retryAfter = remaining(key, kind, windows)
         if (retryAfter > 0) throw SupportLimitException(retryAfter)
-        db.update("INSERT INTO support_rate_events(key_hash,kind,occurred_at) VALUES (?,?,?)", key, kind, Timestamp.from(now))
+        recordRate(key, kind)
     }
 
     override fun submit(
@@ -110,8 +119,13 @@ class SupportRepositoryAdapter(
                 Timestamp.from(now.minusSeconds(SupportPolicy.DUPLICATE_SECONDS)),
             ).firstOrNull()
         if (existing != null) return existing
-        rate(owner, "WRITE", SupportPolicy.writeLimits(trusted, administrator).windows())
-        rate(ipKey, "IP", SupportPolicy.IP_WINDOWS)
+        val retryAfter = maxOf(
+            remaining(owner, "WRITE", SupportPolicy.writeLimits(trusted, administrator).windows()),
+            remaining(ipKey, "IP", SupportPolicy.IP_WINDOWS),
+        )
+        if (retryAfter > 0) throw SupportLimitException(retryAfter)
+        recordRate(owner, "WRITE")
+        recordRate(ipKey, "IP")
         val id = UUID.randomUUID().toString()
         db.update(
             "INSERT INTO support_requests(id,owner_key,service,page_key,category,problem,created_at,next_attempt,title,body,content_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)",

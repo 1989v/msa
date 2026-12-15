@@ -251,6 +251,14 @@ class SupportRepositoryAdapterTest :
                 val limited = shouldThrow<SupportLimitException> { submit() }
                 (limited.retryAfterSeconds in 79198..79200) shouldBe true
             }
+            Then("retry-after includes an IP block even when the account minute window is also full") {
+                submit()
+                repeat(29) {
+                    sql.update("INSERT INTO support_rate_events(key_hash,kind,occurred_at) VALUES (?,'IP',?)", ip, Timestamp.from(Instant.now().minusSeconds(120)))
+                }
+                val limited = shouldThrow<SupportLimitException> { submit(problem = SupportProblem.WRONG_CONTENT) }
+                (limited.retryAfterSeconds in 3478..3480) shouldBe true
+            }
             Then("closure starts a stable clock, blocks queued and leased work, and reopening clears it") {
                 val ticket = submit()
                 val claim = atomic { repository.claim() }!!
