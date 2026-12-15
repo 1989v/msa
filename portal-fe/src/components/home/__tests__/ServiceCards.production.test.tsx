@@ -14,5 +14,5 @@ it('프로덕션 경주 카드는 지도 파일로 바로 보낸다', () => {
     { code: 'place', label: '한국 관광 검색', tagline: null, href: '/place', status: 'OPEN', orderNo: 10 },
   ]} />);
   expect(screen.getByRole('link', { name: '한국 관광 검색' })).toHaveAttribute('href', 'https://place.1989v.com/');
-  expect(screen.getByRole('link', { name: /경주 3D 관광지도/ })).toHaveAttribute('href', 'https://place.1989v.com/dioramas/gyeongju/gyeongju.html');
+  expect(screen.getByRole('link', { name: /디오라마/ })).toHaveAttribute('href', 'https://place.1989v.com/dioramas/gyeongju/gyeongju.html');
 });

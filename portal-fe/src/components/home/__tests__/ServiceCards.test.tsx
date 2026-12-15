@@ -39,9 +39,10 @@ it('서비스가 없으면 아무것도 그리지 않는다', () => {
 it('관광 검색 다음에 경주 지도와 게임 순서로 놓는다', () => {
   render(<ServiceCards services={[services[0], { ...services[1], code: 'game', label: '웹게임', href: '/games' }]} />);
   const links = screen.getAllByRole('link');
-  expect(links.map((link) => link.querySelector('.svc-card-label')?.textContent)).toEqual(['한국 관광 검색', '경주 3D 관광지도', '웹게임']);
+  expect(links.map((link) => link.querySelector('.svc-card-label')?.textContent)).toEqual(['한국 관광 검색', '디오라마', '웹게임']);
   expect(links[1]).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
   expect(links[1].querySelector('.svc-card-icon svg')).toBeTruthy();
+  expect(links[1]).toHaveTextContent('경주 유적을 3D로 둘러보기');
 });
 
 it('관광 검색이 보이지 않으면 경주 바로가기를 추가하지 않는다', () => {
@@ -60,7 +61,7 @@ it('같은 코드나 지도 경로가 있어도 경주 카드는 한 번만 나�
     { ...services[1], code: 'tour-map', label: '중복 지도', href: 'https://place.1989v.com/dioramas/gyeongju/gyeongju.html?from=home' },
   ]} />);
   expect(screen.getAllByRole('link')).toHaveLength(2);
-  expect(screen.getByRole('link', { name: /경주 3D 관광지도/ })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
+  expect(screen.getByRole('link', { name: /디오라마/ })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
   expect(screen.queryByText('중복 지도')).toBeNull();
 });
 
@@ -73,5 +74,5 @@ it('관광 검색이 없으면 서버 제공 경주 항목을 그대로 둔다',
 it('전시 주소가 올바른 URL이 아니어도 다른 카드를 그린다', () => {
   render(<ServiceCards services={[services[0], { ...services[1], href: 'http://[' }]} />);
   expect(screen.getByRole('link', { name: '새 서비스' })).toHaveAttribute('href', 'http://[');
-  expect(screen.getByRole('link', { name: /경주 3D 관광지도/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /디오라마/ })).toBeTruthy();
 });

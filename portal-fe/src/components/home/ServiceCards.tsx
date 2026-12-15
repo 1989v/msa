@@ -33,8 +33,8 @@ export default function ServiceCards({
   if (hasPlace) {
     open.splice(open.findIndex((s) => s.code === 'place') + 1, 0, {
       code: 'gyeongju',
-      label: '경주 3D 관광지도',
-      tagline: '신라 유적을 입체로 둘러보기',
+      label: '디오라마',
+      tagline: '경주 유적을 3D로 둘러보기',
       href: `${isProd1989vHost ? PLACE_ORIGIN : ''}${GYEONGJU_PATH}`,
       status: 'OPEN',
       orderNo: 0,
