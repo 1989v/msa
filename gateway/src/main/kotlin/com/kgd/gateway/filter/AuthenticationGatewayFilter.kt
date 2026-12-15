@@ -5,6 +5,7 @@ import com.kgd.gateway.security.JwtTokenValidator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.cloud.gateway.filter.GatewayFilter
+import org.springframework.cloud.gateway.filter.GatewayFilterChain
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory
 import org.springframework.data.redis.core.ReactiveRedisTemplate
 import org.springframework.http.HttpHeaders
@@ -12,6 +13,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.server.reactive.ServerHttpRequest
 import org.springframework.stereotype.Component
+import org.springframework.web.server.ServerWebExchange
 import reactor.core.publisher.Mono
 import java.net.URI
 
@@ -24,6 +26,7 @@ class AuthenticationGatewayFilter(
      * 쿠키는 자동으로 실리므로 다른 사이트가 만든 요청을 여기서 걸러 CSRF 를 막는다.
      */
     @Value("\${kgd.gateway.auth.trusted-origins:1989v.com,localhost,127.0.0.1}") trustedOrigins: String,
+    @Value("\${support.gateway-token:\${SUPPORT_GATEWAY_TOKEN:}}") private val supportGatewayToken: String = "",
 ) : AbstractGatewayFilterFactory<AuthenticationGatewayFilter.Config>(Config::class.java) {
 
     data class Config(
@@ -37,12 +40,14 @@ class AuthenticationGatewayFilter(
         /** 게임 계정은 인증 실패를 게스트 계정으로 바꾸면 다른 소유자의 기록이 된다. */
         val rejectInvalidCredentials: Boolean = false,
         val sameOriginWrites: Boolean = false,
+        val supportBoundary: Boolean = false,
     )
 
     private val log = KotlinLogging.logger {}
     private val trusted = trustedOrigins.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
 
     override fun apply(config: Config): GatewayFilter = GatewayFilter { exchange, chain ->
+        if (config.supportBoundary) return@GatewayFilter authenticateSupport(exchange, chain, config)
         val request = exchange.request
         val authHeader = request.headers.getFirst(HttpHeaders.AUTHORIZATION)
         // Game writes must not replace explicit malformed credentials with another owner’s cookie.
@@ -116,6 +121,79 @@ class AuthenticationGatewayFilter(
                 }
             }
     }
+
+    private fun authenticateSupport(exchange: ServerWebExchange, chain: GatewayFilterChain, config: Config): Mono<Void> {
+        val request = exchange.request
+        val authorization = request.headers[HttpHeaders.AUTHORIZATION].orEmpty()
+        val cookies = request.cookies[ACCESS_COOKIE].orEmpty()
+        if (authorization.size > 1 || cookies.size > 1) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.UNAUTHORIZED, "SUPPORT_UNAUTHORIZED")
+        }
+        val bearer = authorization.singleOrNull()?.let {
+            Regex("Bearer ([^\\s,]+)", RegexOption.IGNORE_CASE).matchEntire(it)?.groupValues?.get(1)
+        }
+        // An explicit Authorization value is authoritative, even when malformed.
+        val token = if (authorization.isNotEmpty()) bearer else cookies.singleOrNull()?.value?.takeIf(String::isNotBlank)
+        val claims = token?.let(jwtTokenValidator::validateAndExtract)
+        val userId = runCatching { claims?.get("userId", String::class.java) }.getOrNull()
+        if (token == null || claims == null || userId?.toLongOrNull()?.takeIf { it > 0 } == null) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.UNAUTHORIZED, "SUPPORT_UNAUTHORIZED")
+        }
+        val roles = runCatching { (claims["roles"] as? List<*>)?.filterIsInstance<String>().orEmpty() }.getOrDefault(emptyList())
+        if (config.requiredRoles.isNotEmpty() && !hasRequiredRole(roles, config.requiredRoles)) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.FORBIDDEN, "SUPPORT_FORBIDDEN")
+        }
+        val write = request.method !in SAFE_METHODS
+        if (write && bearer == null && !supportCookieOrigin(request)) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.FORBIDDEN, "SUPPORT_FORBIDDEN")
+        }
+        if (supportGatewayToken.length < 32) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.SERVICE_UNAVAILABLE, "SUPPORT_UNAVAILABLE")
+        }
+        return redisTemplate.hasKey(TokenKeys.blacklist(token))
+            .map { it to true }
+            .defaultIfEmpty(false to false)
+            .onErrorReturn(false to false)
+            .flatMap { (revoked, available) ->
+                when {
+                    !available -> SupportWriteErrors.respond(exchange, HttpStatus.SERVICE_UNAVAILABLE, "SUPPORT_UNAVAILABLE")
+                    revoked -> SupportWriteErrors.respond(exchange, HttpStatus.UNAUTHORIZED, "SUPPORT_UNAUTHORIZED")
+                    else -> {
+                        val authenticated = request.mutate().headers {
+                            it.set("X-User-Id", userId)
+                            it.set("X-User-Roles", roles.joinToString(","))
+                            it.remove("X-Support-IP-Key")
+                            it.remove("X-Support-Worker-Token")
+                            it.set("X-Support-Gateway-Token", supportGatewayToken)
+                        }.build()
+                        chain.filter(exchange.mutate().request(authenticated).build())
+                    }
+                }
+            }
+    }
+
+    private fun supportCookieOrigin(request: ServerHttpRequest): Boolean = runCatching {
+        val origins = request.headers[HttpHeaders.ORIGIN].orEmpty()
+        if (origins.size != 1) return@runCatching false
+        val source = URI(origins.single())
+        // Native forwarding may rewrite the URI host. Browsers cannot forge the original Host header.
+        val hosts = request.headers[HttpHeaders.HOST].orEmpty()
+        if (hosts.size != 1) return@runCatching false
+        val target = URI("${request.uri.scheme}://${hosts.single()}")
+        if (target.userInfo != null || target.rawQuery != null || target.rawFragment != null || !target.rawPath.isNullOrEmpty()) {
+            return@runCatching false
+        }
+        if (source.userInfo != null || source.rawQuery != null || source.rawFragment != null || !source.rawPath.isNullOrEmpty()) {
+            return@runCatching false
+        }
+        fun port(uri: URI): Int = if (uri.port >= 0) uri.port else if (uri.scheme == "https") 443 else 80
+        if (target.host == "1989v.com") {
+            source.scheme == "https" && source.host == "1989v.com" && port(source) == 443 && target.port in setOf(-1, 443)
+        } else {
+            target.host in setOf("localhost", "127.0.0.1", "[::1]") &&
+                source.host == target.host && source.scheme == target.scheme && port(source) == port(target)
+        }
+    }.getOrDefault(false)
 
     /** Origin 이 없으면 Referer 를 본다. 둘 다 없으면 브라우저가 보낸 쓰기가 아니라고 보고 거절한다 */
     private fun fromTrustedOrigin(request: ServerHttpRequest): Boolean {

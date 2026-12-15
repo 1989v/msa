@@ -8,6 +8,11 @@ spec:
       containers:
         - name: app
           env:
+            - name: SUPPORT_GATEWAY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: private-support
+                  key: SUPPORT_GATEWAY_TOKEN
             - name: SUPPORT_IP_SECRET
               valueFrom:
                 secretKeyRef:

@@ -1,6 +1,6 @@
 package com.kgd.gateway.config
 
-import com.kgd.gateway.filter.SupportClientKeyFilter
+import com.kgd.gateway.filter.SupportWriteGuardFilter
 import com.kgd.gateway.filter.AuthenticationGatewayFilter
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.cloud.gateway.filter.factory.RequestRateLimiterGatewayFilterFactory
@@ -15,7 +15,7 @@ import org.springframework.http.HttpMethod
 @Configuration
 class GatewayRouteConfig(
     private val authFilter: AuthenticationGatewayFilter,
-    private val supportClientKeyFilter: SupportClientKeyFilter,
+    private val supportWriteGuardFilter: SupportWriteGuardFilter,
     private val userKeyResolver: KeyResolver,
     // 타입이 같은 후보 중 @Primary(userKeyResolver)가 이름보다 먼저 이기므로 한정자로 고정한다.
     @Qualifier("ipKeyResolver") private val ipKeyResolver: KeyResolver,
@@ -130,12 +130,12 @@ class GatewayRouteConfig(
             }
             .route("support-admin") { r ->
                 r.path("/api/v1/admin/support/**")
-                    .filters { f -> f.filter(authFilter.apply(adminConfig())).filter(supportClientKeyFilter.filter()) }
+                    .filters { f -> f.filter(authFilter.apply(adminConfig().copy(supportBoundary = true))).filter(supportWriteGuardFilter.filter(admin = true)) }
                     .uri("http://account:8093")
             }
             .route("support-private") { r ->
                 r.path("/api/v1/support/**")
-                    .filters { f -> f.filter(authFilter.apply(userConfig())).filter(supportClientKeyFilter.filter()) }
+                    .filters { f -> f.filter(authFilter.apply(userConfig().copy(supportBoundary = true))).filter(supportWriteGuardFilter.filter(admin = false)) }
                     .uri("http://account:8093")
             }
             // Member Service — /api/members/sso 는 내부 전용(auth 가 서비스 간 호출)이라 라우트 없음.

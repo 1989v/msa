@@ -27,7 +27,7 @@ class SupportClientKeyFilter(
         GatewayFilter { exchange, chain ->
             val request = exchange.request.mutate().headers { it.remove("X-Support-IP-Key") }.build()
             val sanitized = exchange.mutate().request(request).build()
-            if (request.method != HttpMethod.POST || submissionPaths.none { it.matches(request.path.pathWithinApplication()) }) {
+            if (!isSubmission(request)) {
                 return@GatewayFilter chain.filter(sanitized)
             }
             val peer = physicalPeer(request)
@@ -45,13 +45,11 @@ class SupportClientKeyFilter(
                     null
                 }
             if (secret.length < 32 || ip.isNullOrBlank() || !ip.matches(Regex("[0-9a-fA-F:.]{3,45}"))) {
-                exchange.response.statusCode = HttpStatus.SERVICE_UNAVAILABLE
-                exchange.response.setComplete()
+                SupportWriteErrors.respond(exchange, HttpStatus.SERVICE_UNAVAILABLE, "SUPPORT_UNAVAILABLE")
             } else {
                 val canonicalIp = runCatching { InetAddress.getByName(ip).hostAddress }.getOrNull()
                 if (canonicalIp == null) {
-                    exchange.response.statusCode = HttpStatus.SERVICE_UNAVAILABLE
-                    return@GatewayFilter exchange.response.setComplete()
+                    return@GatewayFilter SupportWriteErrors.respond(exchange, HttpStatus.SERVICE_UNAVAILABLE, "SUPPORT_UNAVAILABLE")
                 }
                 val key =
                     Mac.getInstance("HmacSHA256").run {
@@ -72,6 +70,9 @@ class SupportClientKeyFilter(
                 )
             }
         }
+
+    internal fun isSubmission(request: ServerHttpRequest): Boolean =
+        request.method == HttpMethod.POST && submissionPaths.any { it.matches(request.path.pathWithinApplication()) }
 
     private fun physicalPeer(request: ServerHttpRequest): String? {
         val native =

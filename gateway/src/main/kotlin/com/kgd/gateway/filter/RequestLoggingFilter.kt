@@ -3,6 +3,8 @@ package com.kgd.gateway.filter
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.cloud.gateway.filter.GatewayFilterChain
 import org.springframework.cloud.gateway.filter.GlobalFilter
+import org.springframework.cloud.gateway.route.Route
+import org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR
 import org.springframework.core.Ordered
 import org.springframework.stereotype.Component
 import org.springframework.web.server.ServerWebExchange
@@ -19,7 +21,8 @@ class RequestLoggingFilter : GlobalFilter, Ordered {
 
     override fun filter(exchange: ServerWebExchange, chain: GatewayFilterChain): Mono<Void> {
         // Private support identifiers and any accidental query text stay out of access logs.
-        if (exchange.request.path.value().startsWith("/api/v1/support") || exchange.request.path.value().startsWith("/api/v1/admin/support")) {
+        val routeId = exchange.getAttribute<Route>(GATEWAY_ROUTE_ATTR)?.id
+        if (routeId in setOf("support-private", "support-admin") || exchange.request.path.value().startsWith("/api/v1/support") || exchange.request.path.value().startsWith("/api/v1/admin/support")) {
             exchange.response.headers.set("Cache-Control", "no-store, private")
             exchange.response.headers.set("Pragma", "no-cache")
             return chain.filter(exchange)
