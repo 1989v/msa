@@ -136,6 +136,19 @@ JPA 영속화.
 | 4 | WITHDRAWN 불가역 정책 | "정말 영구 불가역? 회원 복귀(re-activation) 요구 발생 시 대응?" |
 | 5 | Suspend 권한 | "누가 suspend 호출? 관리자만? 자동 트리거(불법 활동 감지)?" |
 
+## 13. 비공개 문의
+
+| 용어 | 의미와 규칙 |
+|---|---|
+| SupportTicket | 회원이 접수한 문의 한 건. 작성자만 자기 내역에서 볼 수 있다. 운영자는 별도 권한으로 검토하고 답변한다. |
+| SupportTarget | 문의 대상 서비스와 화면. 서비스 전체를 지정하거나 등록된 화면을 고른다. |
+| SupportSubmission | 대상, 문의 유형, 세부 사유의 조합. 연락처와 페이지 주소는 포함하지 않는다. |
+| SupportGrants | 계정별 첨부 권한과 자동 수정 검토 권한. 각각 독립적이며 처음에는 모두 꺼져 있다. |
+| SupportClaim | 작업자가 한시적으로 맡은 문의. 만료 후 다른 작업자가 맡으면 이전 작업자가 결과를 바꿀 수 없다. |
+
+회원이 보는 문의 상태와 정기 작업의 진행 상태를 구분한다. 검토가 끝나도 회원에게
+답변을 보낸 것은 아니다. 자세한 기준은 [비공개 문의 명세](../docs/specs/2026-12-15-private-support/spec.md)를 따른다.
+
 ## Quality Gate Result
 - ✅ Aggregates: Member (1)
 - ⚠ Domain Event "member.withdrawn" 미구현 (Flagged #3)
