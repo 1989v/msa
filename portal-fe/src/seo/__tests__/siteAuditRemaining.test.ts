@@ -7,7 +7,7 @@ import type { Attraction } from '../../api/placeApi';
 import { DEAL_CONDITIONS_NOTE, dealOfferKind } from '../copy.mjs';
 const routes = extractRoutes(readFileSync('src/App.tsx', 'utf8'));
 describe('initial routing from the App route declarations', () => {
-  it.each(['/shop/products/123', '/en/attractions/13686', '/en/regions/11740', '/en/games/landslide', '/oauth/callback?code=x', '/shop/orders/', '/SHOP/orders', '/party/ABCD'])('preserves valid routes: %s', (path) => {
+  it.each(['/spaces?experience=walk', '/shop/products/123', '/en/attractions/13686', '/en/regions/11740', '/en/games/landslide', '/oauth/callback?code=x', '/shop/orders/', '/SHOP/orders', '/party/ABCD'])('preserves valid routes: %s', (path) => {
     expect(permitsRoute(routes, '1989v.com', path)).toBe(true);
   });
   it('preserves host conditions and unknown IDs as upstream existence checks', () => {
