@@ -165,7 +165,7 @@ object SupportPolicy {
             "REVIEW_NAVIGATION",
             "PROFILE_PERFORMANCE",
             "EVALUATE_FEATURE",
-            "LOCAL_MODEL_UNAVAILABLE",
+            "REVIEW_PENDING",
             "REVIEW_REQUIRED",
         )
 

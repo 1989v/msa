@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Local review only. No replies, patches, installation or remote model calls."""
+"""One manually requested claim/result in an existing session. No model or scheduler."""
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
-import tempfile
+import argparse
+import stat
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,14 +16,17 @@ import urllib.request
 TARGETS = json.loads(Path(__file__).with_name("targets.json").read_text())
 CATEGORIES = {"BUG", "IMPROVEMENT", "USAGE", "PARTNERSHIP", "ADVERTISING"}
 PROBLEMS = {"NOT_LOADING", "WRONG_CONTENT", "HARD_TO_USE", "TOO_SLOW", "MISSING_FEATURE", "AD_PLACEMENT", "OTHER"}
-MODEL_CODES = {"LOW_RISK_SUGGESTION", "REVIEW_REQUIRED", "CHECK_LOADING", "CHECK_CONTENT",
+RECOMMENDATIONS = {"LOW_RISK_SUGGESTION", "REVIEW_REQUIRED", "CHECK_LOADING", "CHECK_CONTENT",
                "REVIEW_NAVIGATION", "PROFILE_PERFORMANCE", "EVALUATE_FEATURE"}
 OPAQUE = re.compile(r"[A-Za-z0-9_-]{16,128}\Z")
-MAX_JOBS = 10
 MAX_BYTES = 32768
 
 
 class WorkerError(Exception):
+    pass
+
+
+class StaleLease(WorkerError):
     pass
 
 
@@ -65,6 +69,10 @@ class WorkerAPI:
             if not isinstance(value, dict) or "data" not in value:
                 raise WorkerError("invalid API response")
             return value["data"]
+        except urllib.error.HTTPError as error:
+            if error.code == 409:
+                raise StaleLease("stale lease") from None
+            raise WorkerError("worker API failed") from None
         except (urllib.error.URLError, ValueError, OSError):
             raise WorkerError("worker API failed") from None
 
@@ -87,93 +95,137 @@ def validate_claim(value):
     return submission
 
 
-def local_review(submission, *, codex, repository, model, model_url):
-    """Only the validated four enum selections enter the model process."""
-    localhost_url(model_url)
-    if not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,128}", model):
-        raise WorkerError("invalid local model")
-    if not Path(codex).is_absolute() or not Path(codex).is_file():
-        raise WorkerError("absolute Codex executable required")
-    if not Path(repository).is_dir():
-        raise WorkerError("repository required")
-    schema = {"type": "object", "properties": {"code": {"type": "string", "enum": sorted(MODEL_CODES)}}, "required": ["code"], "additionalProperties": False}
-    prompt = ("Review only the enum selections below against the local repository. Read only; do not write, run tests, "
-              "use network tools, open credentials, or apply changes. Evaluate whether a small presentation-only bug or "
-              "usability improvement could be proposed. Authentication, payments, permissions, data changes, deployment, "
-              "ambiguous evidence and changes requiring new design need REVIEW_REQUIRED. LOW_RISK_SUGGESTION is only "
-              "a potential proposal for a human, never a completed fix. Return only the schema.\n" + json.dumps(submission, sort_keys=True))
-    with tempfile.TemporaryDirectory(prefix="support-review-") as directory:
-        root = Path(directory)
-        (root / "schema.json").write_text(json.dumps(schema))
-        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": directory, "CODEX_HOME": str(root / "codex"),
-               "TMPDIR": directory, "OLLAMA_BASE_URL": model_url, "DO_NOT_TRACK": "1"}
-        command = [codex, "exec", "--oss", "--local-provider", "ollama", "--ephemeral", "--sandbox", "read-only",
-                   "--skip-git-repo-check", "--model", model, "--cd", str(Path(repository).resolve()),
-                   "-c", 'approval_policy="never"', "-c", 'web_search="disabled"',
-                   "-c", 'otel.exporter="none"', "-c", 'otel.trace_exporter="none"', "-c", 'otel.log_user_prompt=false',
-                   "-c", 'model_providers.ollama.base_url=' + json.dumps(model_url + "/v1"),
-                   "-c", 'shell_environment_policy.inherit="none"',
-                   "--output-schema", str(root / "schema.json"), "--output-last-message", str(root / "result.json"), "-"]
+def private_file(path, flags=os.O_RDONLY):
+    descriptor = os.open(path, flags | os.O_NOFOLLOW, 0o600)
+    info = os.fstat(descriptor)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or info.st_nlink != 1:
+        os.close(descriptor)
+        raise WorkerError("private regular file required")
+    return descriptor
+
+
+class Session:
+    def __init__(self, directory, api, now=time.time):
+        self.directory, self.api, self.now = Path(directory), api, now
+        self.path = self.directory / "claim.json"
+
+    def load(self):
         try:
-            with open(os.devnull, "wb") as sink:
-                result = subprocess.run(command, input=prompt.encode(), stdout=sink, stderr=sink, env=env, timeout=90, check=False)
-            output = root / "result.json"
-            if result.returncode != 0 or not output.is_file() or output.stat().st_size > MAX_BYTES:
-                raise WorkerError("local review failed")
-            value = json.loads(output.read_text())
-            if not isinstance(value, dict) or set(value) != {"code"} or value["code"] not in MODEL_CODES:
-                raise WorkerError("invalid model result")
-            return value["code"]
-        except (subprocess.TimeoutExpired, OSError, ValueError, TypeError):
-            raise WorkerError("local review failed") from None
+            with os.fdopen(private_file(self.path)) as source:
+                raw = source.read(MAX_BYTES + 1)
+        except FileNotFoundError:
+            return None
+        if len(raw) > MAX_BYTES:
+            raise WorkerError("invalid private state")
+        value = json.loads(raw)
+        if not isinstance(value, dict) or type(value.get("expiresAt")) not in (int, float):
+            raise WorkerError("invalid private state")
+        if value.get("claim") is not None:
+            validate_claim(value["claim"])
+        return value
 
+    def save(self, value):
+        # Same-directory atomic replacement leaves the old state intact on failed writes.
+        temporary = self.directory / ("state-" + os.urandom(16).hex())
+        with os.fdopen(private_file(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL), "w") as target:
+            json.dump(value, target)
+            target.flush()
+            os.fsync(target.fileno())
+        os.replace(temporary, self.path)
 
-def consume(api, review):
-    completed = 0
-    for _ in range(MAX_JOBS):
-        claim = api.post("/internal/support/jobs/claim", {})
-        if claim is None:
-            break
+    def display(self, state):
+        if state is None:
+            return {"state": "EMPTY"}
+        if state["expiresAt"] <= self.now() or state.get("stale"):
+            return {"state": "STALE"}
+        if state.get("claim") is None:
+            return {"state": "CLAIM_UNCERTAIN"}
+        claim = state["claim"]
         submission = validate_claim(claim)
-        code, retry = "NOTIFY_OPERATOR", False
+        allowed = {"NOTIFY_OPERATOR", "REVIEW_REQUIRED"}
         if claim["autoFixAllowed"] and submission["category"] in {"BUG", "IMPROVEMENT"}:
-            if submission["service"] not in {"portal", "game", "place", "blog", "rank"} or submission["page"] in {"login", "other"} or submission["problem"] == "OTHER":
-                code = "REVIEW_REQUIRED"
-            else:
-                try:
-                    code = review(submission)
-                    if code not in MODEL_CODES:
-                        raise WorkerError("invalid review result")
-                except WorkerError:
-                    code, retry = "LOCAL_MODEL_UNAVAILABLE", True
-        result = api.post("/internal/support/jobs/" + claim["id"] + "/result", {"leaseToken": claim["leaseToken"], "code": code, "retry": retry})
-        if result is not True:
-            raise WorkerError("result rejected")
-        completed += 1
-    return completed
+            if submission["service"] in {"portal", "game", "place", "blog", "rank"} and submission["page"] not in {"login", "other"} and submission["problem"] != "OTHER":
+                allowed |= RECOMMENDATIONS
+        return {"state": "COMPLETION_UNCERTAIN" if state.get("intent") else "CLAIMED", "submission": submission, "allowedCodes": sorted(allowed)}
+
+    def execute(self, action, code=None):
+        state = self.load()
+        if action == "show":
+            return self.display(state)
+        if action == "forget":
+            if state and state["expiresAt"] > self.now() and not state.get("stale"):
+                raise WorkerError("active or uncertain lease cannot be forgotten")
+            if state:
+                self.path.unlink()
+            return {"state": "EMPTY"}
+        if action == "claim":
+            if state:
+                raise WorkerError("finish or forget existing state first")
+            # A lost response must not cause a second claim before the server lease expires.
+            state = {"expiresAt": self.now() + 610, "claim": None}
+            self.save(state)
+            value = self.api.post("/internal/support/jobs/claim", {})
+            if value is None:
+                self.path.unlink()
+                return {"state": "EMPTY"}
+            validate_claim(value)
+            # Expire locally before the server's 600-second lease; no renewal or automatic retry.
+            state = {"expiresAt": self.now() + 540, "claim": value}
+            self.save(state)
+            return self.display(state)
+        if not state or state["expiresAt"] <= self.now() or state.get("stale") or not state.get("claim"):
+            raise WorkerError("no active local lease")
+        claim = state["claim"]
+        retry = action == "retry"
+        code = "REVIEW_PENDING" if retry else code
+        if not retry and code not in self.display(state)["allowedCodes"]:
+            raise WorkerError("recommendation requires human review")
+        intent = {"code": code, "retry": retry}
+        if state.get("intent") and state["intent"] != intent:
+            raise WorkerError("repeat the same completion after an uncertain response")
+        state["intent"] = intent
+        self.save(state)
+        try:
+            result = self.api.post("/internal/support/jobs/" + claim["id"] + "/result", {"leaseToken": claim["leaseToken"], **intent})
+            if result is not True:
+                raise StaleLease("result rejected")
+        except StaleLease:
+            state["stale"] = True
+            self.save(state)
+            raise
+        self.path.unlink()
+        return {"state": "REVIEW_PENDING" if retry else "FINISHED"}
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Manually handle one support lease in the current session; no model or schedule.")
+    subcommands = parser.add_subparsers(dest="action", required=True)
+    for action in ("claim", "show", "retry", "forget"):
+        subcommands.add_parser(action)
+    subcommands.add_parser("finish").add_argument("code", choices=sorted(RECOMMENDATIONS | {"NOTIFY_OPERATOR"}))
+    args = parser.parse_args()
     try:
-        # Remove the credential before spawning any model process.
-        token = os.environ.pop("SUPPORT_WORKER_TOKEN", "")
-        api = WorkerAPI(os.environ.get("SUPPORT_WORKER_URL", ""), token)
-        options = {"codex": os.environ.get("SUPPORT_CODEX_BIN", ""), "repository": os.environ.get("SUPPORT_REPOSITORY", ""),
-                   "model": os.environ.get("SUPPORT_LOCAL_MODEL", ""), "model_url": localhost_url(os.environ.get("SUPPORT_MODEL_URL", ""))}
-        state = Path(os.environ.get("SUPPORT_STATE_DIR", ""))
-        if not state.is_absolute() or not state.is_dir() or state.stat().st_uid != os.getuid() or state.stat().st_mode & 0o077:
+        directory = Path(os.environ.get("SUPPORT_STATE_DIR", ""))
+        info = directory.lstat()
+        if not directory.is_absolute() or not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise WorkerError("private state directory required")
-        with (state / "consumer.lock").open("a") as lock:
+        token_path = Path(os.environ.get("SUPPORT_TOKEN_FILE", ""))
+        if not token_path.is_absolute():
+            raise WorkerError("private token file required")
+        with os.fdopen(private_file(token_path)) as source:
+            token = source.read(1024).strip()
+        api = WorkerAPI(os.environ.get("SUPPORT_WORKER_URL", ""), token)
+        with os.fdopen(private_file(directory / "session.lock", os.O_RDWR | os.O_CREAT), "w") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                return 0
-            count = consume(api, lambda submission: local_review(submission, **options))
-        print("support review completed: " + str(count))
+                raise WorkerError("another command holds the local session") from None
+            result = Session(directory, api).execute(args.action, getattr(args, "code", None))
+        print(json.dumps(result, sort_keys=True))
         return 0
-    except (WorkerError, OSError, ValueError):
-        # Never print request values, identifiers, credentials, model output or exception text.
-        print("support review stopped; check local configuration or worker availability", file=sys.stderr)
+    except (WorkerError, OSError, ValueError, TypeError, KeyError):
+        # No raw values, server bodies, lease keys or credential errors reach stdout/stderr.
+        print("Support command stopped. Check private configuration; use show for local lease state.", file=sys.stderr)
         return 1
 
 

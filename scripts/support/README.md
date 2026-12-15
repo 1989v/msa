@@ -1,39 +1,33 @@
-# Local private support reviewer
+# Support pool commands for an existing session
 
-This directory contains a consumer and an **uninstalled** launchd template. It does not install a schedule, start Codex, fetch a model, migrate a database, publish replies or apply patches automatically during setup or tests.
+Tickets remain in the account service pool until a user-opened session explicitly claims one. This CLI does not start Codex, call a model API, process a batch, install a launcher or register a schedule. A user-scheduled session can invoke the same commands when its own task explicitly calls for them; this directory supplies no scheduling mechanism.
 
-Each invocation claims at most 10 jobs from the account service, one at a time. The example schedule runs every 1800 seconds. A nonblocking lock prevents overlapping local invocations. Server leases, completion tokens and bounded attempts remain authoritative across hosts. HTTP errors stop the invocation; model failures post `LOCAL_MODEL_UNAVAILABLE` with `retry=true`. The server owns delayed retries and their limit. A rejected completion is never retried with another lease.
+Configure `SUPPORT_WORKER_URL` as an existing private account endpoint exposed on literal loopback, for example `http://127.0.0.1:18081`. No public gateway route, redirects or environment HTTP proxies are used. Set `SUPPORT_TOKEN_FILE` to an absolute, user-owned regular file with mode 0600 containing the existing worker token (at least 32 URL-safe characters). Do not put the credential in command arguments, committed files, prompts or stdout. The CLI does not load or change ownership-key configuration.
 
-Ordinary accounts and usage, advertising or partnership requests produce `NOTIFY_OPERATOR` without invoking the model. Only explicitly permitted BUG/IMPROVEMENT selections can reach local evaluation. Account, commerce, trading, login and ambiguous selections produce `REVIEW_REQUIRED`. For eligible selections the local model evaluates potential changes against the repository, returning an allowlisted recommendation: `CHECK_LOADING`, `CHECK_CONTENT`, `REVIEW_NAVIGATION`, `PROFILE_PERFORMANCE`, `EVALUATE_FEATURE`, `LOW_RISK_SUGGESTION`, or `REVIEW_REQUIRED`. These are operator-only recommendations; none claims a fix was applied. A human chooses any public response separately.
+Set `SUPPORT_STATE_DIR` to a separate absolute user-owned directory with mode 0700 **for each existing session**. Do not reuse another live session's directory or a shared default. Commands intentionally address the one lease in that directory; a second session using the same directory could otherwise complete the first session's lease. A nonblocking lock serializes overlapping commands within a directory; the server leases arbitrate independent directories/hosts. Keep the directory until its lease is completed or safely expired.
 
-The worker projects each claim down to four registered enum selections before composing its prompt. Ticket identifiers, lease tokens, account information, worker credentials, free text and unknown fields never enter the model prompt or model environment. `targets.json` mirrors the domain's registered service/page values; update it when `SupportTarget` changes. Unknown values stop processing without acknowledgement and must be investigated locally.
+```sh
+python3 scripts/support/consume.py claim
+python3 scripts/support/consume.py show
+python3 scripts/support/consume.py finish CHECK_LOADING
+# Alternative to finish (do not run both): postpone the current review:
+python3 scripts/support/consume.py retry
+```
 
-The model subprocess uses `codex exec --oss --local-provider ollama --ephemeral --sandbox read-only`, approval policy `never`, disabled web search and disabled OpenTelemetry exporters. HOME, CODEX_HOME and TMPDIR are temporary; the inherited environment is replaced with a small allowlist. No cloud credentials, worker token, user Codex config, or telemetry environment variables are inherited. Only the temporary result's allowlisted enum is sent back to the server; stdout/stderr from the model are discarded. Read-only is mandatory and no generated patch is executed. The model process has a 90-second timeout, below the server's 600-second lease.
+`claim` makes one claim request and prints only the four registered service/page/category/problem selections, a fixed state and allowed result codes. Neither ticket ids nor lease tokens appear in stdout or arguments. The private mode-0600 state stores only those selections, the server lease/id, grant flag, local expiry and any fixed completion intent. Human title/body, account identity and free text are rejected and never retained. `targets.json` must stay aligned with the domain registry.
 
-## Configuration and activation
+The current session reviews the selections itself and may read local code within its authorized scope. The CLI neither analyzes nor modifies source. Ordinary accounts and usage, advertising or partnership requests allow `NOTIFY_OPERATOR` or `REVIEW_REQUIRED`. Explicitly granted BUG/IMPROVEMENT requests on eligible presentation targets may allow `CHECK_LOADING`, `CHECK_CONTENT`, `REVIEW_NAVIGATION`, `PROFILE_PERFORMANCE`, `EVALUATE_FEATURE` or `LOW_RISK_SUGGESTION`. Authentication, permissions, payments, data changes, deployments and ambiguous reports require human judgment. No result code means that a fix was applied. Server grant checks run again at completion and remain authoritative after revocation.
 
-Activation requires separate approval. Keep the template in the repository unmodified; make a private copy only after approval. Provision an existing local-only Ollama instance and preload an approved model separately. Use a Codex version supporting all listed flags; incompatible CLI/model output fails closed and is reported as unavailable. Model download and real Codex execution are not part of the stub tests.
+`finish <code>` posts one operator-only recommendation for the stored lease and clears local state after acknowledgement. Public replies are a separate administrator action. `retry` posts `REVIEW_PENDING` with `retry=true`; it means the review remains pending, with the server's delayed retry and five-attempt limit. `finish REVIEW_PENDING` is unavailable. No command retries automatically.
 
-Set these variables in the private launchd copy:
+Local leases expire after 540 seconds, before the server's 600-second lease. `show` returns `STALE` after local expiry and completion is then blocked. `forget` clears only expired or server-rejected state; it never deletes server data or abandons an active known/uncertain lease. After a conflict, use `forget`, then explicitly `claim` again if needed. A lost claim response retains an uncertainty marker for 610 seconds to avoid accidentally claiming another job. A lost completion response retains the exact completion intent; repeat the same finish/retry command within the local lease window. Switching its result after an uncertain response is blocked. Server completion remains idempotent. If the local window expires, forget the local state and allow the server's lease/retry policy to recover the job.
 
-| Variable | Meaning |
-| --- | --- |
-| `SUPPORT_WORKER_URL` | Direct account service or prearranged local tunnel, e.g. `http://127.0.0.1:18081`; an explicit port is required |
-| `SUPPORT_WORKER_TOKEN` | At least 32 URL-safe characters, matching the account service worker secret; no fallback |
-| `SUPPORT_MODEL_URL` | Existing local Ollama root URL, e.g. `http://127.0.0.1:11434` |
-| `SUPPORT_LOCAL_MODEL` | Explicit preloaded local model name; no default model |
-| `SUPPORT_CODEX_BIN` | Absolute path to a trusted existing Codex executable |
-| `SUPPORT_REPOSITORY` | Absolute local repository path for read-only evaluation |
-| `SUPPORT_STATE_DIR` | Existing absolute directory owned by the current user with mode 0700 |
+There is no model/provider configuration, dependency install, telemetry configuration, database access or deploy step here. Live endpoint access, worker-secret provisioning and an optional user-created scheduled session require the user's existing authorization. Nothing in these commands publishes or deploys a change.
 
-Both endpoints must use literal `127.0.0.1`, HTTP and an explicit port. Redirects and environment HTTP proxies are disabled for worker requests. Keep the worker API off the public gateway. Protect the private plist, state directory and logs with user-only permissions; never commit credentials. Server ownership keys and the worker token are separate secrets. Do not enable telemetry, usage upload, hooks or new LaunchAgents as part of setup without authorization.
-
-After approval, substitute the absolute Python/script/state paths, store a private plist with mode 0600 and install it using the normal local launchd process. First run once against a synthetic isolated account service and verify an operator-only analysis code, then enable the interval. A real run may read repository source through the local model; only approved local models/endpoints may be used. Stop by unloading the approved launchd job before changing server routing or secrets. Do not remove the server queue or alter leases; unfinished jobs become reclaimable after lease expiry.
-
-## Offline checks
+## Offline verification
 
 ```sh
 python3 -m unittest discover -s scripts/support -p 'test_*.py' -v
 ```
 
-Tests use in-process stubs and a mocked subprocess, with no real Codex, model service, database or schedule. They cover the 10-job cap, filtering, malformed input/output, local endpoint restrictions, result errors and isolation of model credentials. Live CLI compatibility and deployment connectivity require a separately approved smoke test.
+Tests use stub endpoints and temporary private state; they never invoke a model, Codex, a real database or a scheduler.

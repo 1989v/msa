@@ -218,6 +218,7 @@ class SupportRepositoryAdapter(
         retry: Boolean,
     ): Boolean {
         require(result in SupportPolicy.RESULTS)
+        require(result != "REVIEW_PENDING" || retry)
         val row = db.queryForList("SELECT * FROM support_requests WHERE id=? FOR UPDATE", id).firstOrNull() ?: return false
         if (row["completed_token"] == token) return true
         if (row["lease_token"] != token || row["job_state"] != "CLAIMED" ||
@@ -233,7 +234,7 @@ class SupportRepositoryAdapter(
                 SupportProblem.valueOf(row["problem"] as String),
             )
         val effectiveResult =
-            if (result !in setOf("NOTIFY_OPERATOR", "LOCAL_MODEL_UNAVAILABLE", "REVIEW_REQUIRED") &&
+            if (result !in setOf("NOTIFY_OPERATOR", "REVIEW_PENDING", "REVIEW_REQUIRED") &&
                 !SupportPolicy.autoFixAllowed(grants(row["owner_key"] as String), submission)
             ) {
                 "NOTIFY_OPERATOR"

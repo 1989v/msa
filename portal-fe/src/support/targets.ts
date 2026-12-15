@@ -65,7 +65,7 @@ export const statuses: Record<string, string> = {
 export const analyses: Record<string, string> = {
   NOTIFY_OPERATOR: '운영자 확인 필요',
   LOW_RISK_SUGGESTION: '개선 제안 검토 필요',
-  LOCAL_MODEL_UNAVAILABLE: '분석 대기',
+  REVIEW_PENDING: '검토 대기',
   REVIEW_REQUIRED: '검토 필요',
   CHECK_LOADING: '화면 로딩 확인',
   CHECK_CONTENT: '표시 내용 확인',

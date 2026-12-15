@@ -171,8 +171,20 @@ class SupportRepositoryAdapterTest :
                 val fresh = atomic { repository.claim() }!!
                 atomic { repository.complete(ticket.id, old.leaseToken, "NOTIFY_OPERATOR", false) } shouldBe false
                 sql.update("UPDATE support_requests SET attempts=5 WHERE id=?", ticket.id)
-                atomic { repository.complete(ticket.id, fresh.leaseToken, "LOCAL_MODEL_UNAVAILABLE", true) } shouldBe true
+                atomic { repository.complete(ticket.id, fresh.leaseToken, "REVIEW_PENDING", true) } shouldBe true
                 atomic { repository.detail(ticket.id, owner, owner) }?.analysis shouldBe "REVIEW_REQUIRED"
+            }
+            Then("pending review must return to the pool instead of finishing") {
+                val ticket = submit()
+                val claim = atomic { repository.claim() }!!
+                shouldThrow<IllegalArgumentException> {
+                    atomic { repository.complete(ticket.id, claim.leaseToken, "REVIEW_PENDING", false) }
+                }
+                atomic { repository.complete(ticket.id, claim.leaseToken, "REVIEW_PENDING", true) } shouldBe true
+                atomic { repository.detail(ticket.id, owner, owner) }?.analysis shouldBe "REVIEW_PENDING"
+                atomic { repository.claim() } shouldBe null
+                sql.update("UPDATE support_requests SET next_attempt=? WHERE id=?", Timestamp.from(Instant.now().minusSeconds(1)), ticket.id)
+                atomic { repository.claim() }?.ticket?.id shouldBe ticket.id
             }
             Then("TTL cleanup removes expired IP and account events but keeps recent events") {
                 sql.update(

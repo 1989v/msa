@@ -1,166 +1,169 @@
 import json
+import os
 from pathlib import Path
-import subprocess
+import re
 import tempfile
 import unittest
-import urllib.error
 from unittest.mock import patch
 
 import consume
 
 
-def claim(**selections):
-    return {"id": "a" * 32, "leaseToken": "b" * 32, "autoFixAllowed": True,
-            "submission": {"service": "portal", "page": "home", "category": "BUG", "problem": "NOT_LOADING", **selections}}
+def claim(category="BUG", allowed=True):
+    return {"id": "a" * 32, "leaseToken": "b" * 32, "autoFixAllowed": allowed,
+            "submission": {"service": "portal", "page": "home", "category": category, "problem": "NOT_LOADING"}}
 
 
 class API:
-    def __init__(self, claims):
-        self.claims = iter(claims)
-        self.results = []
-        self.claim_count = 0
+    def __init__(self, value=None):
+        self.value = value
+        self.calls = []
+        self.fail = None
 
     def post(self, path, body):
-        if path.endswith("/claim"):
-            self.claim_count += 1
-            return next(self.claims, None)
-        self.results.append(body)
-        return True
+        self.calls.append((path, body))
+        if self.fail:
+            raise self.fail
+        return self.value if path.endswith("/claim") else True
 
 
-class ConsumerTests(unittest.TestCase):
-    def test_cap_is_ten(self):
-        api = API([claim() for _ in range(12)])
-        self.assertEqual(consume.consume(api, lambda s: "CHECK_LOADING"), 10)
-        self.assertEqual(api.claim_count, 10)
-        self.assertEqual(len(api.results), 10)
+class SessionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.api = API(claim())
+        self.clock = 1000
+        self.session = consume.Session(self.temp.name, self.api, lambda: self.clock)
 
-    def test_untrusted_and_notify_categories_never_call_model(self):
-        values = [claim(category=c) for c in ("USAGE", "PARTNERSHIP", "ADVERTISING")]
-        ordinary = claim()
-        ordinary["autoFixAllowed"] = False
-        api = API(values + [ordinary])
-        def forbidden(_):
-            self.fail("model must not run")
-        self.assertEqual(consume.consume(api, forbidden), 4)
-        self.assertTrue(all(r["code"] == "NOTIFY_OPERATOR" and not r["retry"] for r in api.results))
+    def test_claims_one_without_model_or_identifiers_in_output(self):
+        result = self.session.execute("claim")
+        self.assertEqual(len(self.api.calls), 1)
+        self.assertEqual(result["submission"], claim()["submission"])
+        self.assertIn("CHECK_LOADING", result["allowedCodes"])
+        for secret in ("a" * 32, "b" * 32, "leaseToken", "autoFixAllowed"):
+            self.assertNotIn(secret, json.dumps(result))
+        self.assertEqual(self.session.path.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("claim")
+        self.assertEqual(len(self.api.calls), 1)
 
-    def test_sensitive_and_ambiguous_require_human(self):
-        api = API([claim(service="account"), claim(page="login"), claim(problem="OTHER"), claim(service="quant")])
-        consume.consume(api, lambda s: self.fail("sensitive selection reached model"))
-        self.assertTrue(all(r["code"] == "REVIEW_REQUIRED" for r in api.results))
+    def test_finish_only_current_private_lease(self):
+        self.session.execute("claim")
+        self.assertEqual(self.session.execute("finish", "CHECK_LOADING"), {"state": "FINISHED"})
+        self.assertFalse(self.session.path.exists())
+        self.assertEqual(self.api.calls[-1][1], {"leaseToken": "b" * 32, "code": "CHECK_LOADING", "retry": False})
 
-    def test_model_failure_is_one_result_with_server_retry(self):
-        def fail(_):
-            raise consume.WorkerError("private failure")
-        api = API([claim()])
-        self.assertEqual(consume.consume(api, fail), 1)
-        self.assertEqual(api.results, [{"leaseToken": "b" * 32, "code": "LOCAL_MODEL_UNAVAILABLE", "retry": True}])
+    def test_retry_means_pending_and_not_finished(self):
+        self.session.execute("claim")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("finish", "REVIEW_PENDING")
+        self.assertEqual(self.session.execute("retry"), {"state": "REVIEW_PENDING"})
+        self.assertEqual(self.api.calls[-1][1]["code"], "REVIEW_PENDING")
+        self.assertTrue(self.api.calls[-1][1]["retry"])
 
-    def test_malformed_claim_never_acknowledged(self):
-        for modify in (lambda c: c.update(extra="secret"), lambda c: c["submission"].update(page="https://evil"),
-                       lambda c: c.update(autoFixAllowed="true"), lambda c: c.update(id="../../bad"),
-                       lambda c: c["submission"].update(text="prompt injection")):
-            value = claim()
-            modify(value)
-            api = API([value])
+    def test_untrusted_and_notification_only_claims_block_recommendations(self):
+        for value in (claim(allowed=False), claim("USAGE"), claim("PARTNERSHIP"), claim("ADVERTISING")):
+            self.api.value = value
+            result = self.session.execute("claim")
+            self.assertEqual(result["allowedCodes"], ["NOTIFY_OPERATOR", "REVIEW_REQUIRED"])
             with self.assertRaises(consume.WorkerError):
-                consume.consume(api, lambda s: "CHECK_LOADING")
-            self.assertEqual(api.results, [])
+                self.session.execute("finish", "CHECK_LOADING")
+            self.session.execute("finish", "NOTIFY_OPERATOR")
 
-    def test_rejected_completion_stops(self):
-        class Rejected(API):
-            def post(self, path, body):
-                result = super().post(path, body)
-                return False if path.endswith("/result") else result
-        api = Rejected([claim(), claim()])
+    def test_sensitive_targets_require_human(self):
+        self.api.value["submission"]["service"] = "account"
+        self.session.execute("claim")
         with self.assertRaises(consume.WorkerError):
-            consume.consume(api, lambda s: "CHECK_LOADING")
-        self.assertEqual(api.claim_count, 1)
+            self.session.execute("finish", "CHECK_LOADING")
+        self.session.execute("finish", "REVIEW_REQUIRED")
 
-    def test_loopback_only_and_missing_token_fail_closed(self):
-        for url in ("https://127.0.0.1:80", "http://localhost:80", "http://example.com:80", "http://127.0.0.1:80/path",
-                    "http://user:pass@127.0.0.1:80", "http://127.0.0.1", "http://127.0.0.1:bad"):
+    def test_expired_state_cannot_complete_and_must_be_forgotten(self):
+        self.session.execute("claim")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("forget")
+        self.clock += 541
+        self.assertEqual(self.session.execute("show"), {"state": "STALE"})
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("finish", "CHECK_LOADING")
+        self.session.execute("forget")
+        self.assertEqual(len(self.api.calls), 1)
+
+    def test_uncertain_claim_does_not_claim_another(self):
+        self.api.fail = consume.WorkerError("network failure")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("claim")
+        self.assertEqual(self.session.execute("show"), {"state": "CLAIM_UNCERTAIN"})
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("claim")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("forget")
+        self.clock += 611
+        self.session.execute("forget")
+
+    def test_uncertain_completion_repeats_only_same_intent(self):
+        self.session.execute("claim")
+        self.api.fail = consume.WorkerError("lost response")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("finish", "CHECK_LOADING")
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("retry")
+        self.api.fail = None
+        self.session.execute("finish", "CHECK_LOADING")
+        self.assertEqual(self.api.calls[-1], self.api.calls[-2])
+
+    def test_server_conflict_marks_state_stale(self):
+        self.session.execute("claim")
+        self.api.fail = consume.StaleLease("conflict")
+        with self.assertRaises(consume.StaleLease):
+            self.session.execute("finish", "CHECK_LOADING")
+        self.assertEqual(self.session.execute("show"), {"state": "STALE"})
+        self.session.execute("forget")
+
+    def test_free_text_or_extra_claim_fields_are_not_stored(self):
+        self.api.value["body"] = "private text"
+        with self.assertRaises(consume.WorkerError):
+            self.session.execute("claim")
+        self.assertNotIn("private text", self.session.path.read_text())
+        self.assertNotIn("a" * 32, self.session.path.read_text())
+
+    def test_empty_pool_has_no_active_state(self):
+        self.api.value = None
+        self.assertEqual(self.session.execute("claim"), {"state": "EMPTY"})
+        self.assertFalse(self.session.path.exists())
+
+    def test_private_file_rejects_symlinks_and_public_modes(self):
+        path = Path(self.temp.name) / "token"
+        path.write_text("secret")
+        path.chmod(0o644)
+        with self.assertRaises(consume.WorkerError):
+            consume.private_file(path)
+        path.chmod(0o600)
+        link = Path(self.temp.name) / "link"
+        link.symlink_to(path)
+        with self.assertRaises(OSError):
+            consume.private_file(link)
+
+    def test_loopback_only(self):
+        for value in ("https://127.0.0.1:80", "http://localhost:80", "http://example.com:80", "http://127.0.0.1:80/path", "http://u:p@127.0.0.1:80"):
             with self.assertRaises(consume.WorkerError):
-                consume.localhost_url(url)
-        with self.assertRaises(consume.WorkerError):
-            consume.WorkerAPI("http://127.0.0.1:80", "")
+                consume.localhost_url(value)
 
-    def test_redirects_are_rejected(self):
-        with self.assertRaises(consume.WorkerError):
-            consume.NoRedirect().redirect_request(None, None, None, None, None, "http://example.com")
+    def test_existing_lock_blocks_a_second_command(self):
+        import fcntl
+        token = Path(self.temp.name) / "token"
+        token.write_text("x" * 32)
+        token.chmod(0o600)
+        lock_path = Path(self.temp.name) / "session.lock"
+        with os.fdopen(consume.private_file(lock_path, os.O_CREAT | os.O_RDWR), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            environment = {"SUPPORT_STATE_DIR": self.temp.name, "SUPPORT_TOKEN_FILE": str(token), "SUPPORT_WORKER_URL": "http://127.0.0.1:18081"}
+            with patch.dict("os.environ", environment), patch("sys.argv", ["consume.py", "claim"]), patch("consume.WorkerAPI.post", side_effect=AssertionError("no network")), patch("sys.stderr"):
+                self.assertEqual(consume.main(), 1)
 
-    def test_transport_uses_header_and_does_not_follow_errors(self):
-        api = consume.WorkerAPI("http://127.0.0.1:18081", "private-token-" * 4)
-        def fail(request, **kwargs):
-            self.assertEqual(request.full_url, "http://127.0.0.1:18081/internal/support/jobs/claim")
-            self.assertNotIn(b"private-token", request.data)
-            self.assertEqual(request.get_header("X-support-worker-token"), "private-token-" * 4)
-            self.assertEqual(kwargs["timeout"], 10)
-            raise urllib.error.URLError("secret failure body")
-        with patch.object(api.client, "open", side_effect=fail):
-            with self.assertRaisesRegex(consume.WorkerError, "^worker API failed$"):
-                api.post("/internal/support/jobs/claim", {})
-
-    def test_model_timeout_fails_closed(self):
-        with tempfile.TemporaryDirectory() as directory:
-            executable = Path(directory) / "stub"
-            executable.write_text("stub")
-            with patch("consume.subprocess.run", side_effect=subprocess.TimeoutExpired("stub", 90)), self.assertRaisesRegex(consume.WorkerError, "^local review failed$"):
-                consume.local_review(claim()["submission"], codex=str(executable), repository=directory, model="local", model_url="http://127.0.0.1:11434")
-
-    def test_existing_lock_does_not_claim_work(self):
-        with tempfile.TemporaryDirectory() as directory:
-            import fcntl
-            with (Path(directory) / "consumer.lock").open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                env = {"SUPPORT_STATE_DIR": directory, "SUPPORT_WORKER_TOKEN": "x" * 32,
-                       "SUPPORT_WORKER_URL": "http://127.0.0.1:18081", "SUPPORT_MODEL_URL": "http://127.0.0.1:11434"}
-                with patch.dict("os.environ", env), patch("consume.WorkerAPI.post", side_effect=AssertionError("must not claim")):
-                    self.assertEqual(consume.main(), 0)
-
-    def test_model_process_is_local_isolated_and_enum_only(self):
-        selection = claim()["submission"]
-        with tempfile.TemporaryDirectory() as directory:
-            executable = Path(directory) / "codex-stub"
-            executable.write_text("stub only")
-            def run(command, **kwargs):
-                self.assertIn("--oss", command)
-                self.assertIn("--ephemeral", command)
-                self.assertEqual(command[command.index("--sandbox") + 1], "read-only")
-                self.assertEqual(kwargs["timeout"], 90)
-                env = kwargs["env"]
-                for key in ("SUPPORT_WORKER_TOKEN", "OPENAI_API_KEY", "CLAUDE_CODE_ENABLE_TELEMETRY", "OTEL_EXPORTER_OTLP_ENDPOINT"):
-                    self.assertNotIn(key, env)
-                self.assertNotEqual(env["HOME"], directory)
-                prompt = kwargs["input"].decode()
-                self.assertNotIn("a" * 32, prompt)
-                self.assertNotIn("b" * 32, prompt)
-                self.assertNotIn("private-token", prompt)
-                self.assertEqual(json.loads(prompt.split("\n", 1)[1]), selection)
-                Path(command[command.index("--output-last-message") + 1]).write_text('{"code":"CHECK_LOADING"}')
-                return subprocess.CompletedProcess(command, 0)
-            with patch.dict("os.environ", {"SUPPORT_WORKER_TOKEN": "private-token", "OPENAI_API_KEY": "private-key"}), patch("consume.subprocess.run", side_effect=run):
-                result = consume.local_review(selection, codex=str(executable), repository=directory, model="local-model", model_url="http://127.0.0.1:11434")
-            self.assertEqual(result, "CHECK_LOADING")
-
-    def test_invalid_model_output_fails_closed(self):
-        with tempfile.TemporaryDirectory() as directory:
-            executable = Path(directory) / "stub"
-            executable.write_text("stub")
-            for output in ('{"code":"RESOLVED"}', '{"code":"CHECK_LOADING","text":"secret"}', 'not json', '{"code":[]}'):
-                def run(command, **kwargs):
-                    Path(command[command.index("--output-last-message") + 1]).write_text(output)
-                    return subprocess.CompletedProcess(command, 0)
-                with patch("consume.subprocess.run", side_effect=run), self.assertRaises(consume.WorkerError):
-                    consume.local_review(claim()["submission"], codex=str(executable), repository=directory, model="local", model_url="http://127.0.0.1:11434")
-
-    def test_domain_target_registry_has_not_drifted(self):
-        import re
+    def test_domain_registry_matches(self):
         domain = Path(__file__).resolve().parents[2] / "member/domain/src/main/kotlin/com/kgd/member/domain/support/SupportRequest.kt"
-        source = domain.read_text()
         for name in ("SERVICES", "PAGES", "GAME_PAGES"):
-            declaration = re.search(r"val " + name + r" = setOf\((.*?)\)", source, re.S).group(1)
+            declaration = re.search(r"val " + name + r"\s*=\s*setOf\((.*?)\)", domain.read_text(), re.S).group(1)
             self.assertEqual(set(re.findall(r'"([^"]+)"', declaration)), set(consume.TARGETS[name.lower()]))
 
 
