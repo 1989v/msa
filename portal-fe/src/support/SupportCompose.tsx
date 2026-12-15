@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { buildLoginHref } from '../auth/auth';
-import { supportApi, type Submission, type Ticket } from './api';
+import { supportApi, type Submission, type Ticket, type Capabilities } from './api';
+import { boundComposition, checkedPolicy, limitTextEdit, normalLimits, normalWriteLimits, retryAfterSeconds, textCount, waitDuration } from './writePolicy';
 import { supportError } from './errors';
 import { supportGameLabel } from './gameLabels';
 import { services, pages, categories, gamePages, safeSupportTarget, problemsForCategory } from './targets';
@@ -14,7 +15,6 @@ const hints: Record<string, { title: string; body: string }> = {
   PARTNERSHIP: { title: '어떤 협업을 제안하시나요?', body: '제안하시는 협업 내용과 함께할 방법을 알려 주세요.' },
   ADVERTISING: { title: '어떤 광고를 생각하고 계신가요?', body: '광고를 원하시는 서비스, 내용과 희망 기간을 알려 주세요.' },
 };
-const count = (value: string) => Array.from(value.trim()).length;
 function Options({ values }: { values: Record<string, string> }) {
   return Object.entries(values).map(([key, text]) => <option key={key} value={key}>{text}</option>);
 }
@@ -35,6 +35,11 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     return { ...safeSupportTarget(params.get('service'), params.get('page')), category: 'BUG', problem: 'NOT_LOADING' };
   });
   const [capability, setCapability] = useState<Capability>(owner ? 'loading' : 'guest');
+  const [policy, setPolicy] = useState<Capabilities | null>(null);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [cooldown, setCooldown] = useState(0);
+  const [limitNotice, setLimitNotice] = useState('');
+  const composition = useRef<{ field: 'title' | 'body'; base: string } | null>(null);
   const [revision, setRevision] = useState(0);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -46,31 +51,74 @@ export default function SupportCompose({ search, owner }: { search: string; owne
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   // A guest draft stays in this component through its first login. Parent remounts on logout/account switches.
   useEffect(() => {
-    if (!owner) { setCapability('guest'); return; }
+    if (!owner) { setCapability('guest'); setPolicy(null); return; }
     let active = true;
     setCapability('loading');
     supportApi.capabilities().then(value => {
-      if (active) setCapability(value?.textEnabled === true ? 'enabled' : value?.textEnabled === false ? 'disabled' : 'error');
+      if (active) {
+        setPolicy(checkedPolicy(value) ? value : null);
+        setCapability(checkedPolicy(value) ? value.textEnabled ? 'enabled' : 'disabled' : 'error');
+      }
     }).catch(() => { if (active) setCapability('error'); });
     return () => { active = false; };
   }, [owner, revision]);
-  const titleCount = count(title);
-  const bodyCount = count(body);
+  useEffect(() => {
+    if (!owner) return;
+    const refresh = () => setRevision(value => value + 1);
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [owner]);
+  useEffect(() => {
+    if (!cooldownUntil) return;
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+      setCooldown(remaining);
+      if (!remaining) { setCooldownUntil(0); setError(''); }
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntil]);
+  const limits = (owner ? policy?.limits?.[input.category] : undefined) ?? normalLimits[input.category] ?? normalLimits.BUG;
+  const writeLimits = owner && policy?.writeLimits ? policy.writeLimits : normalWriteLimits;
+  const titleCount = textCount(title);
+  const bodyCount = textCount(body);
+  function edit(field: 'title' | 'body', value: string, finished = false) {
+    const old = field === 'title' ? title : body;
+    const maximum = field === 'title' ? limits.titleMax : limits.bodyMax;
+    const inComposition = composition.current?.field === field;
+    const accepted = inComposition && !finished ? boundComposition(value, composition.current!.base, maximum) : limitTextEdit(inComposition ? composition.current!.base : old, value, maximum);
+    if (!inComposition || finished) {
+      setLimitNotice(accepted !== value ? `${field === 'title' ? '제목' : '내용'}은 ${maximum.toLocaleString('ko-KR')}자까지 작성할 수 있습니다.` : '');
+    }
+    if (field === 'title') setTitle(accepted); else setBody(accepted);
+    if (invalid === field) { setInvalid(null); setError(''); }
+    return accepted;
+  }
+  function finishComposition(field: 'title' | 'body', element: HTMLInputElement | HTMLTextAreaElement) {
+    element.value = edit(field, element.value, true);
+    composition.current = null;
+  }
   const enabled = capability === 'enabled';
   const ready = capability === 'enabled' || capability === 'disabled';
   const showText = capability !== 'disabled' || !!title || !!body;
   const hint = hints[input.category] ?? hints.BUG;
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!owner || busy || !ready) return;
-    if (enabled && (titleCount < 5 || titleCount > 100)) {
-      setError('제목은 앞뒤 공백을 제외하고 5~100자로 작성해 주세요');
+    if (!owner || busy || !ready || cooldown > 0) return;
+    const target = safeSupportTarget(input.service, input.page);
+    if (target.service !== input.service || target.page !== input.page || !Object.hasOwn(categories, input.category) || !Object.hasOwn(problemsForCategory(input.category), input.problem)) {
+      setError('문의 종류와 대상을 다시 선택해 주세요');
+      return;
+    }
+    if (enabled && (titleCount < 5 || titleCount > limits.titleMax)) {
+      setError(`제목은 앞뒤 공백을 제외하고 5~${limits.titleMax}자로 작성해 주세요`);
       setInvalid('title');
       titleRef.current?.focus();
       return;
     }
-    if (enabled && (bodyCount < 10 || bodyCount > 5000)) {
-      setError('내용은 앞뒤 공백을 제외하고 10~5,000자로 작성해 주세요');
+    if (enabled && (bodyCount < 10 || bodyCount > limits.bodyMax)) {
+      setError(`내용은 앞뒤 공백을 제외하고 10~${limits.bodyMax.toLocaleString('ko-KR')}자로 작성해 주세요`);
       setInvalid('body');
       bodyRef.current?.focus();
       return;
@@ -83,7 +131,12 @@ export default function SupportCompose({ search, owner }: { search: string; owne
       setTitle('');
       setBody('');
       setSubmitted(result);
-    } catch (error) { setError(supportError(error)); }
+    } catch (error) {
+      setError(supportError(error));
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      const seconds = status === 429 ? retryAfterSeconds(error) : null;
+      if (seconds) { setCooldown(seconds); setCooldownUntil(Date.now() + seconds * 1000); }
+    }
     finally { setBusy(false); }
   }
   if (submitted) return <section className="support-confirmation" role="status">
@@ -105,17 +158,19 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     </fieldset>
     {showText && <div className="support-writing">
       <div className="support-field">
-        <div className="support-field-heading"><label htmlFor="support-title">제목</label><span id="support-title-count" className={titleCount > 100 ? 'is-over' : ''} aria-live="polite">5자 이상 · {titleCount} / 100자</span></div>
-        <input id="support-title" ref={titleRef} required value={title} onChange={event => { setTitle(event.target.value); if (invalid === 'title') { setInvalid(null); setError(''); } }} placeholder={hint.title} autoComplete="off" disabled={busy} readOnly={capability === 'disabled'} aria-invalid={invalid === 'title' || titleCount > 100} aria-describedby={`support-title-count${invalid === 'title' ? ' support-validation' : ''}`} />
+        <div className="support-field-heading"><label htmlFor="support-title">제목</label><span id="support-title-count" className={titleCount > limits.titleMax ? 'is-over' : ''} aria-live="polite">5자 이상 · {titleCount} / {limits.titleMax}자</span></div>
+        <input id="support-title" ref={titleRef} required value={title} onChange={event => edit('title', event.target.value)} onCompositionStart={() => { composition.current = { field: 'title', base: title }; }} onCompositionEnd={event => finishComposition('title', event.currentTarget)} placeholder={hint.title} autoComplete="off" disabled={busy} readOnly={capability === 'disabled'} aria-invalid={invalid === 'title' || titleCount > limits.titleMax} aria-describedby={`support-title-count${invalid === 'title' ? ' support-validation' : ''}`} />
       </div>
       <div className="support-field support-body-field">
-        <div className="support-field-heading"><label htmlFor="support-body">내용</label><span id="support-body-count" className={bodyCount > 5000 ? 'is-over' : ''} aria-live="polite">10자 이상 · {bodyCount.toLocaleString('ko-KR')} / 5,000자</span></div>
-        <textarea id="support-body" ref={bodyRef} required rows={7} value={body} onChange={event => { setBody(event.target.value); if (invalid === 'body') { setInvalid(null); setError(''); } }} placeholder={hint.body} disabled={busy} readOnly={capability === 'disabled'} aria-invalid={invalid === 'body' || bodyCount > 5000} aria-describedby={`support-body-count support-privacy${invalid === 'body' ? ' support-validation' : ''}`} />
+        <div className="support-field-heading"><label htmlFor="support-body">내용</label><span id="support-body-count" className={bodyCount > limits.bodyMax ? 'is-over' : ''} aria-live="polite">10자 이상 · {bodyCount.toLocaleString('ko-KR')} / {limits.bodyMax.toLocaleString('ko-KR')}자</span></div>
+        <textarea id="support-body" ref={bodyRef} required rows={7} value={body} onChange={event => edit('body', event.target.value)} onCompositionStart={() => { composition.current = { field: 'body', base: body }; }} onCompositionEnd={event => finishComposition('body', event.currentTarget)} placeholder={hint.body} disabled={busy} readOnly={capability === 'disabled'} aria-invalid={invalid === 'body' || bodyCount > limits.bodyMax} aria-describedby={`support-body-count support-privacy${invalid === 'body' ? ' support-validation' : ''}`} />
       </div>
     </div>}
+    {limitNotice && <p className="support-limit-notice" role="status">{limitNotice}</p>}
+    {(titleCount > limits.titleMax || bodyCount > limits.bodyMax) && <p className="support-error">문의 종류나 작성 한도가 바뀌었습니다. 글자 수를 줄여 접수해 주세요. 작성한 글은 지워지지 않습니다.</p>}
     {error && <p className="support-error" id="support-validation" role="alert">{error}</p>}
     {capability === 'disabled' && <p className="support-notice">현재는 선택한 항목만 접수합니다. 직접 작성한 글이나 파일은 보낼 수 없습니다.{(title || body) && ' 작성한 글은 전송되지 않습니다.'}</p>}
-    <p className="support-privacy" id="support-privacy"><LockIcon />문의와 답변은 비공개입니다. 이름, 이메일, 전화번호는 적지 마세요. 파일은 첨부할 수 없습니다.</p>
+    <p className="support-privacy" id="support-privacy"><LockIcon />문의와 답변은 비공개입니다. 개인정보와 연락처, 인터넷 주소, HTML은 적지 마세요. 파일은 첨부할 수 없습니다.</p>
     <fieldset className="support-context" disabled={busy}>
       <legend>문의 대상</legend>
       <div className="support-context-fields">
@@ -129,8 +184,10 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     </fieldset>
     {capability === 'loading' && <p className="support-capability" role="status">접수 가능 여부를 확인하고 있습니다. 글은 계속 작성할 수 있습니다.</p>}
     {capability === 'error' && <div className="support-capability support-error" role="alert"><p>접수 설정을 확인하지 못했습니다. 작성한 글은 이 탭에 남아 있습니다.</p><button type="button" onClick={() => setRevision(value => value + 1)}>다시 확인하기</button></div>}
+    <p className="support-write-limits">{owner && !policy ? '계정별 접수 한도를 확인한 뒤 접수할 수 있습니다.' : <>접수 한도: 1분 {writeLimits.minute}건 · 1시간 {writeLimits.hour}건 · 하루 {writeLimits.day}건{!owner && ' · 로그인 후 계정별 한도를 확인합니다.'}</>}</p>
+    {cooldown > 0 && <p className="support-cooldown" role="status">{waitDuration(cooldown)} 뒤 다시 접수할 수 있습니다. 작성한 글은 그대로 남아 있습니다.</p>}
     <div className="support-submit-row">
-      {owner ? <><p>답변은 내 문의에서 확인할 수 있습니다.<br />같은 내용은 10분 뒤 다시 접수할 수 있습니다.</p><button className="support-primary" disabled={busy || !ready}>{busy ? '접수 중…' : '문의 접수하기'}<span aria-hidden="true">→</span></button></> : <SupportLogin draft />}
+      {owner ? <><p>답변은 내 문의에서 확인할 수 있습니다.<br />같은 내용은 10분 뒤 다시 접수할 수 있습니다.</p><button className="support-primary" disabled={busy || !ready || cooldown > 0}>{busy ? '접수 중…' : '문의 접수하기'}<span aria-hidden="true">→</span></button></> : <SupportLogin draft />}
     </div>
   </form>;
 }

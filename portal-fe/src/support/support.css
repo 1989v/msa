@@ -124,3 +124,10 @@
   .support-page { padding-left: 12px; padding-right: 12px; }
   .support-sheet { padding: 22px 14px; }
 }
+.support-write-limits, .support-limit-notice, .support-cooldown, .support-retention { font-size: 13px; line-height: 1.7; color: var(--ko-text-secondary); margin: 14px 0 0; }
+.support-write-limits { font-variant-numeric: tabular-nums; }
+.support-cooldown { border-left: 2px solid var(--ko-accent-text); padding-left: 10px; }
+.support-retention { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .support-field-heading { flex-wrap: wrap; row-gap: 4px; }
+}

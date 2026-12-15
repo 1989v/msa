@@ -100,6 +100,7 @@ function SupportWorkspace() {
               <p>{label(pages, ticket.submission.page, gamePages.includes(ticket.submission.page) ? supportGameLabel(ticket.submission.page) : '그 밖의 화면')} · {label(problems, ticket.submission.problem)}</p>
               <p className="support-ticket-meta"><span className="support-status">{label(statuses, ticket.status)}</span><time dateTime={ticket.createdAt}>{new Date(ticket.createdAt).toLocaleString('ko-KR')}</time></p>
               {ticket.reply ? <p className="support-reply">답변: {label(replies, ticket.reply)}</p> : <p className="support-awaiting">아직 답변이 없습니다.</p>}
+              {ticket.status === 'CLOSED' && <p className="support-retention">종료된 문의는 종료일로부터 90일 뒤 삭제됩니다.</p>}
               {admin && ticket.analysis && <p>운영자 검토: {label(analyses, ticket.analysis)}</p>}
               {!admin && !id && <Link to={`/support/requests/${encodeURIComponent(ticket.id)}`}>문의 상세 보기</Link>}
               {admin && <ReplyControls key={`${ticket.id}:${ticket.reply}:${ticket.status}`} ticket={ticket}
@@ -132,6 +133,7 @@ function ReplyControls({ ticket, onChange }: { ticket: Ticket; onChange: (ticket
   return <form className="support-admin" onSubmit={save}>
     <label>회원에게 보일 답변<select disabled={busy} value={code} onChange={event => setCode(event.target.value)}><Options values={replies} /></select></label>
     <label>처리 상태<select disabled={busy} value={status} onChange={event => setStatus(event.target.value)}><Options values={statuses} /></select></label>
+    {status === 'CLOSED' && ticket.status !== 'CLOSED' && <p className="support-retention">종료된 문의와 답변은 종료일로부터 90일 뒤 삭제됩니다.</p>}
     <button disabled={busy}>{busy ? '저장 중…' : '답변 공개하기'}</button>
     {error && <p role="alert">{error}</p>}
   </form>;
@@ -178,7 +180,7 @@ function GrantControls({ ownerKey }: { ownerKey: string }) {
       <legend>이 계정의 권한</legend>
       <label className="support-checkbox"><input type="checkbox" checked={false} disabled />파일 첨부 허용 (지원하지 않음)</label>
       <label className="support-checkbox"><input type="checkbox" checked={grants.autoFix} onChange={event => setGrants({ ...grants, autoFix: event.target.checked })} />자동 수정 검토 허용</label>
-      <p>파일 첨부는 모든 계정에서 지원하지 않습니다.</p>
+      <p>파일 첨부는 모든 계정에서 지원하지 않습니다.</p><p>자동 수정 검토를 허용하면 일반 계정의 글자 수와 접수 한도가 늘어납니다. 접수 한도는 1분 3건, 1시간 10건, 하루 30건입니다.</p>
       <p>자동 수정 검토를 허용하면 오류와 개선 제안을 수정 후보로 검토합니다. 실제 수정과 배포는 별도 승인이 필요합니다.</p>
       <button>{busy ? '저장 중…' : '계정 권한 저장'}</button>
     </fieldset>

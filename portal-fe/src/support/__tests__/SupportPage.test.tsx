@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SupportPage from '../SupportPage';
+import { normalLimits, normalWriteLimits } from '../writePolicy';
 import { supportApi, type Ticket, type Grants } from '../api';
 
 const auth = vi.hoisted(() => ({ isLoggedIn: true, userId: '1' }));
@@ -11,6 +12,7 @@ vi.mock('../../components/Footer', () => ({ default: () => null }));
 vi.mock('../../seo/useSeo', () => ({ useSeo: () => {} }));
 vi.mock('../api', () => ({ supportApi: { list: vi.fn(), detail: vi.fn(), submit: vi.fn(), reply: vi.fn(), adminGrants: vi.fn(), setGrants: vi.fn(), capabilities: vi.fn() } }));
 const api = vi.mocked(supportApi);
+const policy = (textEnabled = true) => ({ textEnabled, limits: normalLimits, writeLimits: normalWriteLimits });
 const ticket = (id = 'a', ownerKey = 'owner-a'): Ticket => ({ id, ownerKey, submission: { service: 'portal', page: 'home', category: 'BUG', problem: 'NOT_LOADING' }, status: 'OPEN', createdAt: '2026-12-15T00:00:00Z', reply: null, analysis: 'LOW_RISK_SUGGESTION' });
 function view(entry: string) {
   return <MemoryRouter initialEntries={[entry]}><Routes><Route path="/support/*" element={<SupportPage />} /><Route path="/support/requests/:id" element={<SupportPage />} /></Routes></MemoryRouter>;
@@ -19,7 +21,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth.isLoggedIn = true;
   auth.userId = '1';
-  api.capabilities.mockResolvedValue({ textEnabled: false });
+  api.capabilities.mockResolvedValue(policy(false));
   api.list.mockResolvedValue([ticket()]);
   api.detail.mockResolvedValue(ticket());
   api.adminGrants.mockResolvedValue({ attachments: false, autoFix: false });
@@ -134,7 +136,7 @@ describe('checked text capability', () => {
   it.each(['failure', 'missing'] as const)('keeps writing available and blocks submission on capability %s', async kind => {
     if (kind === 'failure') api.capabilities.mockRejectedValueOnce(new Error('unavailable'));
     else api.capabilities.mockResolvedValueOnce({});
-    api.capabilities.mockResolvedValueOnce({ textEnabled: true });
+    api.capabilities.mockResolvedValueOnce(policy());
     render(view('/support'));
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '계속 작성할 문의 제목' } });
     await screen.findByRole('alert');
@@ -147,7 +149,7 @@ describe('checked text capability', () => {
     expect(screen.getByLabelText('제목')).toHaveValue('계속 작성할 문의 제목');
   });
   it('submits trimmed Unicode text without persisting a draft or enabling files', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     const persist = vi.spyOn(Storage.prototype, 'setItem');
     render(view('/support'));
     const title = await screen.findByLabelText('제목');
@@ -165,12 +167,12 @@ describe('checked text capability', () => {
   });
   it.each([
     ['😀'.repeat(4), '내용이 충분히 긴 문의입니다', '제목은'],
-    ['가'.repeat(101), '내용이 충분히 긴 문의입니다', '제목은'],
+
     ['제목 다섯 글자', '😀'.repeat(9), '내용은'],
-    ['제목 다섯 글자', '가'.repeat(5001), '내용은'],
+
     ['     ', '내용이 충분히 긴 문의입니다', '제목은'],
   ])('validates trimmed code point bounds before sending', async (title, body, error) => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     render(view('/support'));
     fireEvent.change(await screen.findByLabelText('제목'), { target: { value: title } });
     fireEvent.change(screen.getByLabelText('내용'), { target: { value: body } });
@@ -179,23 +181,23 @@ describe('checked text capability', () => {
     expect(api.submit).not.toHaveBeenCalled();
   });
   it('accepts exact upper bounds and keeps rejected text editable for correction', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     api.submit.mockRejectedValueOnce({ response: { status: 400, data: { error: { code: 'SUPPORT_PERSONAL_DATA' } } } });
     render(view('/support'));
     const title = await screen.findByLabelText('제목');
     const body = screen.getByLabelText('내용');
-    fireEvent.change(title, { target: { value: '😀'.repeat(100) } });
-    fireEvent.change(body, { target: { value: '😀'.repeat(5000) } });
+    fireEvent.change(title, { target: { value: '😀'.repeat(80) } });
+    fireEvent.change(body, { target: { value: '😀'.repeat(2000) } });
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('연락처나 개인정보');
-    expect(body).toHaveValue('😀'.repeat(5000));
+    expect(body).toHaveValue('😀'.repeat(2000));
     fireEvent.change(body, { target: { value: '개인정보를 지운 문의 내용입니다' } });
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
     await screen.findByRole('heading', { name: '문의를 접수했습니다' });
     expect(api.submit).toHaveBeenCalledTimes(2);
   });
   it('clears the previous account draft', async () => {
-    api.capabilities.mockResolvedValueOnce({ textEnabled: true }).mockResolvedValueOnce({ textEnabled: true });
+    api.capabilities.mockResolvedValueOnce(policy()).mockResolvedValueOnce(policy());
     const rendered = render(view('/support'));
     fireEvent.change(await screen.findByLabelText('제목'), { target: { value: '이전 계정 문의 제목' } });
     auth.userId = '2';
@@ -261,8 +263,8 @@ describe('guest drafts and session boundaries', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(5);
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '  😀😀😀😀😀  ' } });
     fireEvent.change(screen.getByLabelText('내용'), { target: { value: '\n😀😀😀😀😀😀😀😀😀😀  ' } });
-    expect(screen.getByText('5자 이상 · 5 / 100자')).toBeInTheDocument();
-    expect(screen.getByText('10자 이상 · 10 / 5,000자')).toBeInTheDocument();
+    expect(screen.getByText('5자 이상 · 5 / 80자')).toBeInTheDocument();
+    expect(screen.getByText('10자 이상 · 10 / 2,000자')).toBeInTheDocument();
     expect(screen.getByLabelText('서비스')).toHaveValue('game');
     const login = screen.getByRole('link', { name: '로그인하기' });
     expect(login).toHaveAttribute('target', '_blank');
@@ -290,13 +292,13 @@ describe('guest drafts and session boundaries', () => {
     expect(screen.getByLabelText('제목')).toHaveValue('손님이 작성한 제목');
     expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
     expect(api.submit).not.toHaveBeenCalled();
-    await act(async () => resolve({ textEnabled: true }));
+    await act(async () => resolve(policy()));
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
     await screen.findByRole('heading', { name: '문의를 접수했습니다' });
     expect(api.submit).toHaveBeenCalledWith(expect.objectContaining({ title: '손님이 작성한 제목', body: '손님이 작성한 문의 내용입니다' }));
   });
   it('clears a signed-in draft on logout and never restores it for another account', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     const rendered = render(view('/support'));
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '계정 하나의 비공개 초안' } });
     fireEvent.change(screen.getByLabelText('내용'), { target: { value: '다른 계정에 보이면 안 되는 내용' } });
@@ -311,7 +313,7 @@ describe('guest drafts and session boundaries', () => {
     expect(screen.getByLabelText('제목')).toHaveValue('');
   });
   it('clears drafts when leaving the composer for ticket views', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     render(view('/support'));
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '이 화면에만 남는 초안' } });
     fireEvent.click(screen.getByRole('link', { name: '내 문의' }));
@@ -325,7 +327,7 @@ describe('guest drafts and session boundaries', () => {
     render(view('/support'));
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '접수 확인 중 작성한 제목' } });
     expect(screen.getByLabelText('내용')).toBeEnabled();
-    await act(async () => resolve({ textEnabled: false }));
+    await act(async () => resolve(policy(false)));
     expect(screen.getByLabelText('제목')).toHaveValue('접수 확인 중 작성한 제목');
     expect(screen.getByLabelText('제목')).toHaveAttribute('readonly');
     expect(screen.getByText(/작성한 글은 전송되지 않습니다/)).toBeInTheDocument();
@@ -334,7 +336,7 @@ describe('guest drafts and session boundaries', () => {
     expect(api.submit).toHaveBeenCalledWith({ service: 'portal', page: 'service', category: 'BUG', problem: 'NOT_LOADING' });
   });
   it('focuses invalid fields and announces live Unicode upper bounds', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     render(view('/support'));
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
@@ -344,8 +346,8 @@ describe('guest drafts and session boundaries', () => {
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
     expect(screen.getByLabelText('내용')).toHaveFocus();
     fireEvent.change(screen.getByLabelText('내용'), { target: { value: '😀'.repeat(5001) } });
-    expect(screen.getByText('10자 이상 · 5,001 / 5,000자')).toBeInTheDocument();
-    expect(screen.getByLabelText('내용')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('10자 이상 · 2,000 / 2,000자')).toBeInTheDocument();
+    expect(screen.getByLabelText('내용')).toHaveValue('😀'.repeat(2000));
     expect(api.submit).not.toHaveBeenCalled();
   });
   it('updates writing hints with category radios without losing typed text', () => {
@@ -364,9 +366,107 @@ describe('guest drafts and session boundaries', () => {
     expect(screen.getByRole('option', { name: '뱅크샷' })).toHaveValue('game:bankshot-poc');
   });
   it('tells the newly logged-in tab to return to the tab containing the draft', async () => {
-    api.capabilities.mockResolvedValue({ textEnabled: true });
+    api.capabilities.mockResolvedValue(policy());
     render(view('/support?login=complete'));
     expect(screen.getByText('로그인했습니다. 문의를 쓰던 탭으로 돌아가 접수해 주세요.')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+  });
+});
+
+describe('category and account writing policy', () => {
+  const elevated = (writeLimits = { minute: 3, hour: 10, day: 30 }) => ({
+    textEnabled: true,
+    limits: {
+      BUG: { titleMax: 80, bodyMax: 5000 }, IMPROVEMENT: { titleMax: 80, bodyMax: 5000 },
+      USAGE: { titleMax: 80, bodyMax: 3000 }, ADVERTISING: { titleMax: 100, bodyMax: 3000 }, PARTNERSHIP: { titleMax: 100, bodyMax: 3000 },
+    }, writeLimits,
+  });
+  it('uses conservative normal limits for guests and never asks the API for elevated rights', () => {
+    auth.isLoggedIn = false;
+    render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '😀'.repeat(100) } });
+    expect(screen.getByLabelText('제목')).toHaveValue('😀'.repeat(80));
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(2001) } });
+    expect(screen.getByLabelText('내용')).toHaveValue('가'.repeat(2000));
+    expect(screen.getByText(/접수 한도: 1분 1건 · 1시간 3건 · 하루 5건/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: '광고 문의' }));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '😀'.repeat(101) } });
+    expect(screen.getByLabelText('제목')).toHaveValue('😀'.repeat(100));
+    expect(api.capabilities).not.toHaveBeenCalled();
+  });
+  it('preserves excessive text on category switch and permits only shrinking edits until valid', async () => {
+    api.capabilities.mockResolvedValue(policy());
+    render(view('/support'));
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '문의 제목 다섯 글자' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(1500) } });
+    fireEvent.click(screen.getByRole('radio', { name: '이용 문의' }));
+    expect(screen.getByLabelText('내용')).toHaveValue('가'.repeat(1500));
+    expect(screen.getByText('10자 이상 · 1,500 / 1,000자')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(1501) } });
+    expect(screen.getByLabelText('내용')).toHaveValue('가'.repeat(1500));
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(1200) } });
+    expect(screen.getByLabelText('내용')).toHaveValue('가'.repeat(1200));
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(api.submit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('내용')).toHaveFocus();
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(1000) } });
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
+    expect(api.submit).toHaveBeenCalledWith(expect.objectContaining({ category: 'USAGE', problem: 'HARD_TO_USE', body: '가'.repeat(1000) }));
+  });
+  it('takes elevated/admin limits only from the server and retains text if focus refresh lowers them', async () => {
+    api.capabilities.mockResolvedValueOnce(elevated({ minute: 5, hour: 20, day: 50 })).mockResolvedValueOnce(policy());
+    render(view('/support'));
+    await screen.findByText('접수 한도: 1분 5건 · 1시간 20건 · 하루 50건');
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '가'.repeat(4000) } });
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '문의 제목입니다' } });
+    fireEvent.click(screen.getByRole('radio', { name: '제휴 문의' }));
+    expect(screen.getByText('10자 이상 · 4,000 / 3,000자')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: '오류 신고' }));
+    fireEvent.focus(window);
+    await screen.findByText('접수 한도: 1분 1건 · 1시간 3건 · 하루 5건');
+    expect(screen.getByLabelText('내용')).toHaveValue('가'.repeat(4000));
+    expect(screen.getByText('10자 이상 · 4,000 / 2,000자')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(api.submit).not.toHaveBeenCalled();
+  });
+  it('does not split emoji pasted into either field or interrupt Korean IME before composition ends', () => {
+    auth.isLoggedIn = false;
+    render(view('/support'));
+    const title = screen.getByLabelText('제목');
+    fireEvent.change(title, { target: { value: '가'.repeat(79) } });
+    fireEvent.change(title, { target: { value: '가'.repeat(79) + '👍🏽' } });
+    expect(title).toHaveValue('가'.repeat(79));
+    fireEvent.compositionStart(title);
+    fireEvent.change(title, { target: { value: '가'.repeat(79) + '한글' } });
+    fireEvent.compositionEnd(title);
+    expect(title).toHaveValue('가'.repeat(79) + '한');
+    const body = screen.getByLabelText('내용');
+    fireEvent.change(body, { target: { value: '가'.repeat(1999) + '🇰🇷' } });
+    expect(body).toHaveValue('가'.repeat(1999));
+  });
+  it('keeps the draft and disables resubmission until Retry-After expires for spam suspension', async () => {
+    api.capabilities.mockResolvedValue(policy());
+    api.submit.mockRejectedValueOnce({ response: { status: 429, headers: { 'retry-after': '1' }, data: { error: { code: 'SUPPORT_WRITE_SUSPENDED', message: 'private diagnostic' } } } });
+    render(view('/support'));
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '보존할 문의 제목' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '보존할 문의의 본문 내용입니다' } });
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('반복된 접수로 문의 작성이 잠시 제한');
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
+    expect(screen.getByLabelText('내용')).toHaveValue('보존할 문의의 본문 내용입니다');
+    expect(screen.queryByText('private diagnostic')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled(), { timeout: 2200 });
+  });
+  it('announces 90-day deletion for closed cases and before an admin saves closure', async () => {
+    api.reply.mockResolvedValue({ ...ticket(), status: 'CLOSED' });
+    render(view('/support/admin'));
+    await screen.findByLabelText('처리 상태');
+    fireEvent.change(screen.getByLabelText('처리 상태'), { target: { value: 'CLOSED' } });
+    expect(screen.getByText('종료된 문의와 답변은 종료일로부터 90일 뒤 삭제됩니다.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '답변 공개하기' }));
+    await screen.findByText('종료된 문의는 종료일로부터 90일 뒤 삭제됩니다.');
   });
 });

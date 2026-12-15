@@ -19,7 +19,13 @@ export interface Ticket {
   reply: string | null;
   analysis: string | null;
 }
-export interface Capabilities { textEnabled?: boolean }
+export interface TextLimits { titleMax: number; bodyMax: number }
+export interface WriteLimits { minute: number; hour: number; day: number }
+export interface Capabilities {
+  textEnabled?: boolean;
+  limits?: Record<string, TextLimits>;
+  writeLimits?: WriteLimits;
+}
 export interface Grants { attachments: boolean; autoFix: boolean }
 
 async function get<T>(path: string): Promise<T> {
