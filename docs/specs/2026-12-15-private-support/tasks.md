@@ -1,6 +1,6 @@
 # 적용 순서
 
-<!-- source: member/feature/src/main/resources/memberdb/migration/V4__private_support.sql -->
+<!-- source: member/feature/src/main/resources/memberdb/migration/V4__private_support.sql, member/feature/src/main/resources/memberdb/migration/V5__support_closed_retention.sql -->
 
 1. 회원 도메인에 문의 정책과 저장소를 추가한다. 회원 DB의 V4가 신규 테이블만
    생성하는지 확인한다. 소유권 비교 키와 작업자 인증 키는 서로 다르게 준비한다.
@@ -10,6 +10,19 @@
    자동 수정 검토는 운영자가 지정한 계정만 허용한다. 파일 첨부는 모두 차단한다.
 4. 합성 문의 한 건을 접수하고 대기 상태가 유지되는지 확인한다. 세션에서 한 건을
    가져와 검토하고 결과를 기록한다. 회원에게 내부 검토 결과가 보이지 않아야 한다.
+
+## 쓰기 보호와 보관 정책 적용
+
+1. 승인 후 `private-support`에 독립적인 `SUPPORT_GATEWAY_TOKEN`을 추가한다.
+   gateway와 account 양쪽에 같은 값을 주입한다. 키를 로그나 저장소에 기록하지 않는다.
+2. Redis 사용 가능 여부와 프록시 주소를 확인한다. gateway를 먼저 바꾸고 account와
+   포털을 적용한다. 이전 gateway에서 새 account로 보내는 요청은 인증에 실패하므로
+   버전이 섞이는 동안 문의 기능이 일시적으로 중단될 수 있다.
+3. 회원 DB V5는 종료 시각과 인덱스를 추가한다. 기존 종료 건은 적용 시각부터 90일을
+   보장한다. MySQL에서 일부만 적용되면 다음 배포 전에 열, 인덱스, Flyway 이력을
+   대조한다. 이력만 초기화하거나 기존 종료 시각을 일괄 갱신하지 않는다.
+4. 배포 후 각 서비스의 이미지와 준비 상태를 확인한다. 운영에서는 공개 화면과
+   비로그인 조회 차단만 확인한다. 접수, 답변, 권한 변경, 삭제 검증은 격리 환경에서 한다.
 
 ## 중지와 복구
 
@@ -23,7 +36,8 @@
 
 | 위치 | 설정 | 역할 |
 |---|---|---|
-| gateway | `support.ip-secret` | IP별 제한에 쓰는 전용 키 |
+| gateway | `support.ip-secret` | IP 집계와 접수 시도 집계에 쓰는 키 |
+| gateway와 account | `support.gateway-token` | 문의 API를 호출하는 게이트웨이 인증 |
 | gateway | `support.trusted-proxy-addresses` | X-Real-IP를 덮어쓰는 신뢰할 프록시 주소 목록 |
 | account | `support.owner-secret` | 계정과 기존 문의를 연결하는 전용 키 |
 | account | `support.worker-token` | 내부 처리 API 인증 |
@@ -33,7 +47,7 @@
 교체하면 기존 문의 조회와 탈퇴 시 삭제에 영향을 주므로 먼저 이전 계획을 세운다.
 IP 집계는 1시간, 계정 집계는 24시간이 지난 뒤 정리 대상이 된다. 기본 5분마다
 종류별 최대 1,000건씩 정리하므로 만료 시각과 실제 삭제 시각은 다를 수 있다.
-문의 보관 기한은 정하지 않았다. 회원 탈퇴 시 해당 회원의 문의와 권한을 삭제한다.
+종료한 문의는 90일 뒤부터 정리한다. 삭제된 글은 앱을 이전 버전으로 돌려도 복구되지 않는다. 회원 탈퇴 시 해당 회원의 문의와 권한을 삭제한다.
 
 작성자는 `/support/mine`에서, 운영자는 `/support/admin`에서 확인한다.
 운영자 알림은 관리 화면에 표시한다. 외부로 알림을 보내지 않는다.
