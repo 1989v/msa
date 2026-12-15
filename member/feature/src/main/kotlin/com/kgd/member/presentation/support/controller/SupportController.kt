@@ -40,10 +40,15 @@ class SupportController(
         return support.ownerKey(memberId) ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE)
     }
 
+    private fun administrator(roles: String): Boolean {
+        if (roles.length > 256 || !roles.matches(Regex("ROLE_[A-Z_]+(,ROLE_[A-Z_]+)*"))) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN)
+        }
+        return "ROLE_ADMIN" in roles.split(',')
+    }
+
     private fun admin(roles: String) {
-        if (!roles.matches(Regex("ROLE_[A-Z]+(,ROLE_[A-Z]+)*")) ||
-            "ROLE_ADMIN" !in roles.split(',')
-        ) {
+        if (!administrator(roles)) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN)
         }
     }
@@ -61,9 +66,10 @@ class SupportController(
         @RequestHeader("X-User-Id") id: String,
         @RequestHeader("X-Support-IP-Key") ipKey: String,
         @RequestBody request: SubmitSupportRequest,
+        @RequestHeader("X-User-Roles", defaultValue = "ROLE_USER") roles: String,
     ): ApiResponse<PublicSupportTicket> {
         require(ipKey.matches(Regex("[0-9a-f]{64}")))
-        return ApiResponse.success(support.submit(owner(id), ipKey, request.toDomain(), request.title, request.body).publicView())
+        return ApiResponse.success(support.submit(owner(id), ipKey, request.toDomain(), request.title, request.body, administrator(roles)).publicView())
     }
 
     @GetMapping("/api/v1/support/requests")
@@ -83,9 +89,11 @@ class SupportController(
     @GetMapping("/api/v1/support/capabilities")
     fun capabilities(
         @RequestHeader("X-User-Id") id: String,
+        @RequestHeader("X-User-Roles", defaultValue = "ROLE_USER") roles: String,
     ): ApiResponse<SupportCapabilities> {
-        support.checkRead(owner(id))
-        return ApiResponse.success(support.capabilities())
+        val key = owner(id)
+        support.checkRead(key)
+        return ApiResponse.success(support.capabilities(key, administrator(roles)))
     }
 
     @GetMapping("/api/v1/support/grants")
@@ -107,11 +115,13 @@ class SupportController(
 
     @PostMapping("/api/v1/admin/support/requests/{ticketId}/reply")
     fun reply(
+        @RequestHeader("X-User-Id") id: String,
         @RequestHeader("X-User-Roles") roles: String,
         @PathVariable ticketId: String,
         @RequestBody request: ReplyRequest,
     ): ApiResponse<SupportTicket> {
         admin(roles)
+        owner(id)
         return ApiResponse.success(
             support.reply(ticketId, request.code, request.status) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND),
         )
@@ -130,11 +140,13 @@ class SupportController(
 
     @PutMapping("/api/v1/admin/support/accounts/{ownerKey}/grants")
     fun setGrants(
+        @RequestHeader("X-User-Id") id: String,
         @RequestHeader("X-User-Roles") roles: String,
         @PathVariable ownerKey: String,
         @RequestBody request: GrantSupportRequest,
     ): ApiResponse<SupportGrants> {
         admin(roles)
+        owner(id)
         return ApiResponse.success(support.setGrants(ownerKey, SupportGrants(request.attachments, request.autoFix)))
     }
 
@@ -170,7 +182,9 @@ class SupportController(
 
     @ExceptionHandler(SupportLimitException::class)
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
-    fun limited() = ApiResponse.error<Unit>("SUPPORT_RATE_LIMIT", "잠시 후 다시 시도해 주세요")
+    fun limited(error: SupportLimitException): ResponseEntity<ApiResponse<Unit>> = ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+        .header("Retry-After", error.retryAfterSeconds.coerceAtLeast(1).toString())
+        .body(ApiResponse.error("SUPPORT_RATE_LIMIT", "잠시 후 다시 시도해 주세요"))
 
     @ExceptionHandler(IllegalArgumentException::class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -239,6 +253,6 @@ open class StrictSupportRequest {
 }
 
 data class GrantSupportRequest(
-    val attachments: Boolean = false,
-    val autoFix: Boolean = false,
+    val attachments: Boolean,
+    val autoFix: Boolean,
 ) : StrictSupportRequest()

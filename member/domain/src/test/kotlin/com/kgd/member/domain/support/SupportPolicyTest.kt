@@ -22,5 +22,28 @@ class SupportPolicyTest :
                         (category in setOf(SupportCategory.BUG, SupportCategory.IMPROVEMENT))
                 }
             }
+            Then("every category accepts exactly its registered problem codes") {
+                SupportCategory.entries.forEach { category ->
+                    SupportProblem.entries.forEach { problem ->
+                        val submission = SupportSubmission("portal", "home", category, problem)
+                        if (problem in SupportPolicy.PROBLEMS.getValue(category)) submission.validate()
+                        else shouldThrow<IllegalArgumentException> { submission.validate() }
+                    }
+                }
+            }
+            Then("role tiers have fixed category lengths and rolling successful-write ceilings") {
+                SupportPolicy.writeLimits().windows() shouldBe listOf(60L to 1, 3600L to 3, 86400L to 5)
+                SupportPolicy.writeLimits(true).windows() shouldBe listOf(60L to 3, 3600L to 10, 86400L to 30)
+                SupportPolicy.writeLimits(false, true).windows() shouldBe listOf(60L to 5, 3600L to 20, 86400L to 50)
+                SupportCategory.entries.forEach { category ->
+                    val normal = SupportPolicy.textLimits(category)
+                    val elevated = SupportPolicy.textLimits(category, true)
+                    normal.titleMax shouldBe elevated.titleMax
+                    val atLimit = SupportText.create("😀".repeat(normal.titleMax), "😀".repeat(normal.bodyMax))
+                    atLimit.validate(normal)
+                    shouldThrow<IllegalArgumentException> { SupportText.create(atLimit.title, atLimit.body + "😀").validate(normal) }
+                    SupportText.create(atLimit.title, "😀".repeat(elevated.bodyMax)).validate(elevated)
+                }
+            }
         }
     })

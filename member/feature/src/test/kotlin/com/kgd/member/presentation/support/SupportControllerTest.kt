@@ -50,8 +50,9 @@ class SupportControllerTest :
         val mvc =
             MockMvcBuilders
                 .standaloneSetup(SupportController(support, workerToken))
+                .defaultRequest<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(get("/").header("X-Support-Gateway-Token", "g".repeat(32)))
                 .setMessageConverters(JacksonJsonHttpMessageConverter(mapper))
-                .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter())
+                .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter("g".repeat(32)))
                 .build()
         beforeEach {
             every { keys.keyFor(1) } returns owner
@@ -62,8 +63,9 @@ class SupportControllerTest :
         fun textMvc(enabled: Boolean = true) =
             MockMvcBuilders
                 .standaloneSetup(SupportController(SupportService(textRepository, enabled, keys), workerToken))
+                .defaultRequest<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(get("/").header("X-Support-Gateway-Token", "g".repeat(32)))
                 .setMessageConverters(JacksonJsonHttpMessageConverter(mapper))
-                .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter())
+                .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter("g".repeat(32)))
                 .build()
 
         fun textRequest(
@@ -99,7 +101,7 @@ class SupportControllerTest :
                 response.status shouldBe 400
                 response.contentAsString.contains("SUPPORT_PERSONAL_DATA") shouldBe true
                 response.contentAsString.contains("test@example.test") shouldBe false
-                verify(exactly = 0) { textRepository.submit(any(), any(), any(), any()) }
+                verify(exactly = 0) { textRepository.submit(any(), any(), any(), any(), any()) }
             }
             Then("disabled text returns a specific error and missing enabled text returns 400") {
                 val disabled = textMvc(false).perform(textRequest("문의 제목입니다", "첫 화면에서 버튼이 작동하지 않습니다")).andReturn().response
@@ -111,15 +113,15 @@ class SupportControllerTest :
                     .response.status shouldBe 400
             }
             Then("the JSON payload limit accepts maximum Unicode text and the public response includes it") {
-                every { textRepository.submit(any(), any(), any(), any()) } answers {
+                every { textRepository.submit(any(), any(), any(), any(), any()) } answers {
                     val text = arg<SupportText>(3)
                     ticket.copy(title = text.title, body = text.body)
                 }
-                val response = textMvc().perform(textRequest("😀".repeat(100), "😀".repeat(5000))).andReturn().response
+                val response = textMvc().perform(textRequest("😀".repeat(80), "😀".repeat(2000))).andReturn().response
                 response.status shouldBe 200
                 val data = mapper.readTree(response.contentAsString).get("data")
-                data.get("title").asString().codePointCount(0, 200) shouldBe 100
-                data.get("body").asString().codePointCount(0, 10000) shouldBe 5000
+                data.get("title").asString().codePointCount(0, 160) shouldBe 80
+                data.get("body").asString().codePointCount(0, 4000) shouldBe 2000
             }
             Then("the admin API cannot enable attachments") {
                 val response =
@@ -127,13 +129,27 @@ class SupportControllerTest :
                         .perform(
                             org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                                 .put("/api/v1/admin/support/accounts/$owner/grants")
-                                .header("X-User-Roles", "ROLE_ADMIN")
+                                .header("X-User-Id", "1").header("X-User-Roles", "ROLE_ADMIN")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""{"attachments":true,"autoFix":false}"""),
                         ).andReturn()
                         .response
                 response.status shouldBe 400
                 verify(exactly = 0) { textRepository.setGrants(any(), any()) }
+            }
+        }
+        Given("effective capability tiers") {
+            Then("capabilities use persisted auto-fix grants or authenticated admin roles") {
+                every { textRepository.grants(owner) } returns com.kgd.member.domain.support.SupportGrants()
+                val normal = mapper.readTree(textMvc().perform(get("/api/v1/support/capabilities").header("X-User-Id", "1")).andReturn().response.contentAsString).get("data")
+                normal.get("limits").get("BUG").get("bodyMax").asInt() shouldBe 2000
+                normal.get("writeLimits").get("minute").asInt() shouldBe 1
+                every { textRepository.grants(owner) } returns com.kgd.member.domain.support.SupportGrants(autoFix = true)
+                val trusted = mapper.readTree(textMvc().perform(get("/api/v1/support/capabilities").header("X-User-Id", "1")).andReturn().response.contentAsString).get("data")
+                trusted.get("limits").get("IMPROVEMENT").get("bodyMax").asInt() shouldBe 5000
+                trusted.get("writeLimits").get("day").asInt() shouldBe 30
+                val admin = mapper.readTree(textMvc().perform(get("/api/v1/support/capabilities").header("X-User-Id", "1").header("X-User-Roles", "ROLE_ADMIN")).andReturn().response.contentAsString).get("data")
+                admin.get("writeLimits").get("day").asInt() shouldBe 50
             }
         }
         Given("private support HTTP boundary") {
@@ -200,7 +216,8 @@ class SupportControllerTest :
                 response.contentAsString.contains("저장한 문의 내용") shouldBe false
             }
             Then("rate exceptions and absent private details keep their HTTP status") {
-                every { support.list(owner, owner) } throws SupportLimitException()
+                every { support.list(owner, owner) } throws SupportLimitException(79000)
+                mvc.perform(get("/api/v1/support/requests").header("X-User-Id", "1")).andReturn().response.getHeader("Retry-After") shouldBe "79000"
                 mvc
                     .perform(get("/api/v1/support/requests").header("X-User-Id", "1"))
                     .andReturn()

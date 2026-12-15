@@ -9,7 +9,6 @@ import com.kgd.member.domain.support.SupportGrants
 import com.kgd.member.domain.support.SupportPolicy
 import com.kgd.member.domain.support.SupportStatus
 import com.kgd.member.domain.support.SupportSubmission
-import com.kgd.member.domain.support.SupportTarget
 import com.kgd.member.domain.support.SupportText
 import com.kgd.member.domain.support.SupportTextDisabledException
 import com.kgd.member.domain.support.SupportTicket
@@ -32,7 +31,15 @@ class SupportService(
 
     override fun ownerKey(memberId: Long): String? = ownerKeys.keyFor(memberId)
 
-    override fun capabilities() = SupportCapabilities(textEnabled)
+    override fun capabilities(owner: String?, administrator: Boolean): SupportCapabilities {
+        owner?.let(::owner)
+        val trusted = owner?.let { repository.grants(it).autoFix } ?: false
+        return SupportCapabilities(
+            textEnabled,
+            com.kgd.member.domain.support.SupportCategory.entries.associateWith { SupportPolicy.textLimits(it, trusted || administrator) },
+            SupportPolicy.writeLimits(trusted, administrator),
+        )
+    }
 
     override fun submit(
         owner: String,
@@ -40,13 +47,14 @@ class SupportService(
         submission: SupportSubmission,
         title: String?,
         body: String?,
+        administrator: Boolean,
     ): SupportTicket {
         owner(owner)
         owner(ipKey)
-        SupportTarget(submission.service, submission.page)
+        submission.validate()
         if (!textEnabled && (title != null || body != null)) throw SupportTextDisabledException()
         val text = if (textEnabled) SupportText.create(title, body) else null
-        return repository.submit(owner, ipKey, submission, text)
+        return repository.submit(owner, ipKey, submission, text, administrator)
     }
 
     override fun list(

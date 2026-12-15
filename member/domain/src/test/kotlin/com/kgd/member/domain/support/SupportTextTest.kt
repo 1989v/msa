@@ -56,5 +56,19 @@ class SupportTextTest :
                 SupportText.create(title, "화면에 오류 404가 나온 뒤 버튼이 작동하지 않습니다").title shouldBe title
                 SupportText.create(title, "2026년 12월 15일에 목록을 열었는데 화면이 멈췄습니다").title shouldBe title
             }
+            Then("obfuscated cross-field contacts, HTML and hidden controls are rejected") {
+                listOf("010\n1234\t5678", "０１０　１２３４　５６７８", "test at example dot com", "<img src=x>", "<script>alert(1)</script>").forEach {
+                    shouldThrow<SupportPersonalDataException> { SupportText.create(title, "문의 내용입니다 $it") }
+                }
+                shouldThrow<SupportPersonalDataException> { SupportText.create("문의 test@", "example.com 에 문의합니다") }
+                shouldThrow<IllegalArgumentException> { SupportText.create(title, "문의 내용에 숨긴 \u202e 문자가 있습니다") }
+                SupportText.create("\u00a0😀ABCDE\u3000", "\u2003화면이 열리지 않아 다시 시도했습니다\u00a0").title shouldBe "😀ABCDE"
+            }
+            Then("maximum long words and repeated punctuation finish with bounded matching") {
+                val started = System.nanoTime()
+                repeat(5) { SupportText.create(title, "a".repeat(5000)) }
+                ((System.nanoTime() - started) < 5_000_000_000L) shouldBe true
+                SupportText.create(title, "👩‍💻".repeat(100)).body shouldBe "👩‍💻".repeat(100)
+            }
         }
     })

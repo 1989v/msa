@@ -125,6 +125,11 @@ data class SupportSubmission(
     init {
         SupportTarget(service, page)
     }
+
+    fun validate() {
+        SupportTarget(service, page)
+        require(problem in SupportPolicy.PROBLEMS.getValue(category)) { "Invalid support problem" }
+    }
 }
 
 data class SupportGrants(
@@ -151,7 +156,30 @@ data class SupportClaim(
 )
 
 object SupportPolicy {
-    val WRITE_WINDOWS = listOf(60L to 2, 3600L to 5, 86400L to 10)
+    val WRITE_WINDOWS = listOf(60L to 1, 3600L to 3, 86400L to 5)
+    val PROBLEMS = mapOf(
+        SupportCategory.BUG to setOf(SupportProblem.NOT_LOADING, SupportProblem.WRONG_CONTENT, SupportProblem.TOO_SLOW, SupportProblem.OTHER),
+        SupportCategory.IMPROVEMENT to setOf(SupportProblem.MISSING_FEATURE, SupportProblem.HARD_TO_USE, SupportProblem.OTHER),
+        SupportCategory.USAGE to setOf(SupportProblem.HARD_TO_USE, SupportProblem.OTHER),
+        SupportCategory.PARTNERSHIP to setOf(SupportProblem.OTHER),
+        SupportCategory.ADVERTISING to setOf(SupportProblem.AD_PLACEMENT, SupportProblem.OTHER),
+    )
+
+    fun writeLimits(trusted: Boolean = false, administrator: Boolean = false) = when {
+        administrator -> SupportWriteLimits(5, 20, 50)
+        trusted -> SupportWriteLimits(3, 10, 30)
+        else -> SupportWriteLimits(1, 3, 5)
+    }
+
+    fun textLimits(category: SupportCategory, elevated: Boolean = false) = SupportTextLimits(
+        titleMax = if (category in setOf(SupportCategory.BUG, SupportCategory.IMPROVEMENT, SupportCategory.USAGE)) 80 else 100,
+        bodyMax = when (category) {
+            SupportCategory.BUG -> if (elevated) 5000 else 2000
+            SupportCategory.IMPROVEMENT -> if (elevated) 5000 else 1000
+            SupportCategory.USAGE -> if (elevated) 3000 else 1000
+            SupportCategory.ADVERTISING, SupportCategory.PARTNERSHIP -> if (elevated) 3000 else 2000
+        },
+    )
     val READ_WINDOWS = listOf(60L to 60)
     val IP_WINDOWS = listOf(3600L to 30)
     const val DUPLICATE_SECONDS = 600L
@@ -175,4 +203,4 @@ object SupportPolicy {
     ) = grants.autoFix && submission.category in setOf(SupportCategory.BUG, SupportCategory.IMPROVEMENT)
 }
 
-class SupportLimitException : RuntimeException("Support request limit exceeded")
+class SupportLimitException(val retryAfterSeconds: Long = 60) : RuntimeException("Support request limit exceeded")

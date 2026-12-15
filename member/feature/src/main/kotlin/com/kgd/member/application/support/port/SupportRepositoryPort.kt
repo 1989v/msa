@@ -13,6 +13,7 @@ interface SupportRepositoryPort {
         ipKey: String,
         submission: SupportSubmission,
         text: SupportText? = null,
+        administrator: Boolean = false,
     ): SupportTicket
 
     fun list(

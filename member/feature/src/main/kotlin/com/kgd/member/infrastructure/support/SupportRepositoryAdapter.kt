@@ -69,18 +69,19 @@ class SupportRepositoryAdapter(
     ) {
         lock(key)
         val now = Instant.now()
+        var retryAfter = 0L
         for ((seconds, maximum) in windows) {
-            val count =
-                db.queryForObject(
-                    "SELECT COUNT(*) FROM support_rate_events WHERE key_hash=? AND kind=? AND occurred_at>?",
-                    Long::class.java,
-                    key,
-                    kind,
-                    Timestamp.from(now.minusSeconds(seconds)),
-                )
-                    ?: 0
-            if (count >= maximum) throw SupportLimitException()
+            val recent = db.query(
+                "SELECT occurred_at FROM support_rate_events WHERE key_hash=? AND kind=? AND occurred_at>? ORDER BY occurred_at DESC LIMIT ?",
+                { row, _ -> row.getTimestamp("occurred_at").toInstant() },
+                key, kind, Timestamp.from(now.minusSeconds(seconds)), maximum,
+            )
+            if (recent.size >= maximum) {
+                val remaining = java.time.Duration.between(now, recent.last().plusSeconds(seconds))
+                retryAfter = maxOf(retryAfter, (remaining.toMillis() + 999) / 1000, 1)
+            }
         }
+        if (retryAfter > 0) throw SupportLimitException(retryAfter)
         db.update("INSERT INTO support_rate_events(key_hash,kind,occurred_at) VALUES (?,?,?)", key, kind, Timestamp.from(now))
     }
 
@@ -89,9 +90,13 @@ class SupportRepositoryAdapter(
         ipKey: String,
         submission: SupportSubmission,
         text: SupportText?,
+        administrator: Boolean,
     ): SupportTicket {
+        submission.validate()
         // A stable lock order avoids deadlocks across concurrent account/IP requests.
         listOf(owner, ipKey).sorted().forEach(::lock)
+        val trusted = grants(owner).autoFix
+        text?.validate(SupportPolicy.textLimits(submission.category, trusted || administrator))
         val now = Instant.now()
         val existing =
             rows(
@@ -105,7 +110,7 @@ class SupportRepositoryAdapter(
                 Timestamp.from(now.minusSeconds(SupportPolicy.DUPLICATE_SECONDS)),
             ).firstOrNull()
         if (existing != null) return existing
-        rate(owner, "WRITE", SupportPolicy.WRITE_WINDOWS)
+        rate(owner, "WRITE", SupportPolicy.writeLimits(trusted, administrator).windows())
         rate(ipKey, "IP", SupportPolicy.IP_WINDOWS)
         val id = UUID.randomUUID().toString()
         db.update(
@@ -168,6 +173,8 @@ class SupportRepositoryAdapter(
         grants: SupportGrants,
     ): SupportGrants {
         require(owner.matches(Regex("[0-9a-f]{64}")))
+        require(!grants.attachments) { "Attachments are not available" }
+        lock(owner)
         db.update(
             "INSERT INTO support_grants(owner_key,attachments,auto_fix) VALUES (?,?,?) ON DUPLICATE KEY UPDATE attachments=VALUES(attachments), auto_fix=VALUES(auto_fix)",
             owner,
@@ -183,19 +190,33 @@ class SupportRepositoryAdapter(
         status: SupportStatus,
     ): SupportTicket? {
         require(reply in SupportPolicy.REPLIES)
-        db.update("UPDATE support_requests SET reply_code=?,status=? WHERE id=?", reply, status.name, id)
+        val previous = rows("SELECT * FROM support_requests WHERE id=? FOR UPDATE", id).firstOrNull() ?: return null
+        val closedAt = if (status == SupportStatus.CLOSED) {
+            if (previous.status == SupportStatus.CLOSED) {
+                db.queryForObject("SELECT closed_at FROM support_requests WHERE id=?", Timestamp::class.java, id) ?: Timestamp.from(Instant.now())
+            } else Timestamp.from(Instant.now())
+        } else null
+        db.update(
+            "UPDATE support_requests SET reply_code=?,status=?,closed_at=? WHERE id=?",
+            reply, status.name, closedAt, id,
+        )
+        if (status == SupportStatus.CLOSED) {
+            db.update("UPDATE support_requests SET job_state='DONE',lease_token=NULL,lease_until=NULL WHERE id=?", id)
+        } else if (previous.status == SupportStatus.CLOSED) {
+            db.update("UPDATE support_requests SET job_state='READY',attempts=0,next_attempt=?,completed_token=NULL WHERE id=?", Timestamp.from(Instant.now()), id)
+        }
         return rows("SELECT * FROM support_requests WHERE id=?", id).firstOrNull()
     }
 
     override fun claim(): SupportClaim? {
         val now = Timestamp.from(Instant.now())
         db.update(
-            "UPDATE support_requests SET job_state='DONE',analysis_code='REVIEW_REQUIRED',lease_token=NULL,lease_until=NULL WHERE attempts>=5 AND job_state='CLAIMED' AND lease_until<?",
+            "UPDATE support_requests SET job_state='DONE',analysis_code='REVIEW_REQUIRED',lease_token=NULL,lease_until=NULL WHERE status<>'CLOSED' AND attempts>=5 AND job_state='CLAIMED' AND lease_until<?",
             now,
         )
         val ticket =
             rows(
-                "SELECT * FROM support_requests WHERE attempts<5 AND next_attempt<=? AND (job_state='READY' OR (job_state='CLAIMED' AND lease_until<?)) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED",
+                "SELECT * FROM support_requests WHERE status<>'CLOSED' AND attempts<5 AND next_attempt<=? AND (job_state='READY' OR (job_state='CLAIMED' AND lease_until<?)) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED",
                 now,
                 now,
             ).firstOrNull()
@@ -220,6 +241,7 @@ class SupportRepositoryAdapter(
         require(result in SupportPolicy.RESULTS)
         require(result != "REVIEW_PENDING" || retry)
         val row = db.queryForList("SELECT * FROM support_requests WHERE id=? FOR UPDATE", id).firstOrNull() ?: return false
+        if (row["status"] == SupportStatus.CLOSED.name) return false
         if (row["completed_token"] == token) return true
         if (row["lease_token"] != token || row["job_state"] != "CLAIMED" ||
             (row["lease_until"] as Timestamp).toInstant().isBefore(Instant.now())
@@ -268,6 +290,9 @@ class SupportRepositoryAdapter(
     fun cleanup() {
         if (ownerSecret.length < 32) return
         val now = Instant.now()
+        db.update("UPDATE support_requests SET closed_at=? WHERE status='CLOSED' AND closed_at IS NULL LIMIT 1000", Timestamp.from(now))
+        db.update("UPDATE support_requests SET closed_at=NULL WHERE status<>'CLOSED' AND closed_at IS NOT NULL LIMIT 1000")
+        db.update("DELETE FROM support_requests WHERE status='CLOSED' AND closed_at<=? LIMIT 1000", Timestamp.from(now.minusSeconds(90L * 86400)))
         db.update("DELETE FROM support_rate_events WHERE kind='IP' AND occurred_at<? LIMIT 1000", Timestamp.from(now.minusSeconds(3600)))
         db.update("DELETE FROM support_rate_events WHERE occurred_at<? LIMIT 1000", Timestamp.from(now.minusSeconds(86400)))
     }

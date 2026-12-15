@@ -33,7 +33,7 @@ class SupportTextServiceTest :
                 val repository = mockk<SupportRepositoryPort>()
                 val captured = slot<SupportText>()
                 val ticket = SupportTicket(UUID.randomUUID().toString(), owner, submission, SupportStatus.OPEN, Instant.now())
-                every { repository.submit(owner, ip, submission, capture(captured)) } returns ticket
+                every { repository.submit(owner, ip, submission, capture(captured), false) } returns ticket
                 val service = SupportService(repository, ownerKeys = mockk())
                 service.capabilities().textEnabled shouldBe true
                 service.submit(owner, ip, submission, " $title ", " $body ")
@@ -45,17 +45,17 @@ class SupportTextServiceTest :
                 val service = SupportService(repository, ownerKeys = mockk())
                 shouldThrow<IllegalArgumentException> { service.submit(owner, ip, submission) }
                 shouldThrow<SupportPersonalDataException> { service.submit(owner, ip, submission, title, "문의: test@example.test") }
-                verify(exactly = 0) { repository.submit(any(), any(), any(), any()) }
+                verify(exactly = 0) { repository.submit(any(), any(), any(), any(), any()) }
             }
             Then("disabled text accepts structured-only input and rejects attempted text storage") {
                 val repository = mockk<SupportRepositoryPort>()
                 val ticket = SupportTicket(UUID.randomUUID().toString(), owner, submission, SupportStatus.OPEN, Instant.now())
-                every { repository.submit(owner, ip, submission, null) } returns ticket
+                every { repository.submit(owner, ip, submission, null, false) } returns ticket
                 val service = SupportService(repository, false, mockk())
                 service.capabilities().textEnabled shouldBe false
                 service.submit(owner, ip, submission).id shouldBe ticket.id
                 shouldThrow<SupportTextDisabledException> { service.submit(owner, ip, submission, title, body) }
-                verify(exactly = 1) { repository.submit(any(), any(), any(), any()) }
+                verify(exactly = 1) { repository.submit(any(), any(), any(), any(), any()) }
             }
             Then("attachments cannot be enabled and old attachment grants are never exposed as enabled") {
                 val repository = mockk<SupportRepositoryPort>()

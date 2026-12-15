@@ -10,7 +10,7 @@ import com.kgd.member.domain.support.SupportTicket
 interface SupportUseCase {
     fun ownerKey(memberId: Long): String?
 
-    fun capabilities(): SupportCapabilities
+    fun capabilities(owner: String? = null, administrator: Boolean = false): SupportCapabilities
 
     fun submit(
         owner: String,
@@ -18,6 +18,7 @@ interface SupportUseCase {
         submission: SupportSubmission,
         title: String? = null,
         body: String? = null,
+        administrator: Boolean = false,
     ): SupportTicket
 
     fun list(
