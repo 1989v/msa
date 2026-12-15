@@ -3,62 +3,82 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import GNB from '../components/GNB';
 import Footer from '../components/Footer';
 import { useAuthContext } from '../shell/AuthContext';
-import { buildLoginHref } from '../auth/auth';
+import { useHeritageSurface } from '../hooks/useHeritageSurface';
+import SupportCompose, { LockIcon, SupportLogin } from './SupportCompose';
 import { useSeo } from '../seo/useSeo';
-import { supportApi, type Ticket, type Grants, type Submission } from './api';
-import { services, pages, categories, problems, gamePages, replies, statuses, analyses, safeSupportTarget, problemsForCategory } from './targets';
+import { supportError as message } from './errors';
+import { supportGameLabel } from './gameLabels';
+import { supportApi, type Ticket, type Grants } from './api';
+import { services, pages, categories, problems, gamePages, replies, statuses, analyses } from './targets';
 import './support.css';
 
-function message(error: unknown): string {
-  const response = (error as { response?: { status?: number; data?: { error?: { code?: string } } } })?.response;
-  const status = response?.status;
-  if (status === 400 && response?.data?.error?.code === 'SUPPORT_PERSONAL_DATA') return '연락처나 개인정보가 포함되어 있습니다. 해당 내용을 지우고 다시 접수해 주세요';
-  if (status === 429) return '요청 한도를 넘었습니다. 잠시 후 다시 시도해 주세요';
-  if (status === 401) return '다시 로그인해 주세요';
-  if (status === 403) return '이 화면을 볼 권한이 없습니다';
-  if (status === 404) return '문의를 찾을 수 없습니다';
-  if (status === 400) return '선택한 항목을 확인해 주세요';
-  return '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요';
-}
 function label(values: Record<string, string>, key: string, fallback = '확인 필요') {
   return Object.hasOwn(values, key) ? values[key] : fallback;
 }
 
 export default function SupportPage() {
+  useHeritageSurface();
   const auth = useAuthContext();
   const { pathname, search } = useLocation();
+  const owner = auth.isLoggedIn && auth.userId ? auth.userId : null;
+  const [session, setSession] = useState({ owner, revision: 0 });
+  if (session.owner !== owner) {
+    setSession({ owner, revision: session.revision + (session.owner === null ? 0 : 1) });
+  }
+  const composing = pathname === '/support';
+  const admin = pathname === '/support/admin';
+  const heading = composing ? '문의하기' : admin ? '문의 관리' : pathname === '/support/mine' ? '내 문의' : '문의 내용';
   useSeo({ title: '문의 | 1989V', noindex: true });
   return <>
     <GNB />
     <main className="support-page">
-      <h1>{pathname === '/support/admin' ? '문의 관리' : '문의'}</h1>
-      <p>문의와 답변은 작성자와 운영자만 볼 수 있습니다.</p>
-      {auth.isLoggedIn && auth.userId
-        ? <SupportWorkspace key={`${auth.userId}:${pathname}:${search}`} />
-        : <a className="support-primary" href={buildLoginHref()}>로그인하고 문의하기</a>}
+      <aside className="support-rail">
+        <header className="support-heading"><span className="support-eyebrow">1989v · SUPPORT</span><h1>{heading}</h1>
+          <nav aria-label="문의 메뉴"><Link to={composing ? '/support/mine' : '/support'}>{composing ? '내 문의' : '문의하기'} <span aria-hidden="true">↗</span></Link></nav>
+        </header>
+        <Envelope />
+        <div className="support-rail-note"><LockIcon /><p>문의와 답변은<br />작성자와 운영자만 볼 수 있습니다.</p></div>
+        <a className="support-policy" href="/privacy">개인정보처리방침 <span aria-hidden="true">↗</span></a>
+      </aside>
+      <div className="support-sheet">
+        {composing ? <SupportCompose key={`${session.revision}:${pathname}:${search}`} search={search} owner={owner} />
+          : owner ? <SupportWorkspace key={`${owner}:${pathname}:${search}`} />
+          : <section className="support-gated"><LockIcon /><h2>내 문의를 확인하려면 로그인해 주세요</h2><p>접수한 문의와 답변은 로그인 후 확인할 수 있습니다.</p><SupportLogin /></section>}
+      </div>
     </main>
     <Footer />
   </>;
 }
 
+function Envelope() {
+  return <svg className="support-envelope" viewBox="0 0 240 200" fill="none" aria-hidden="true">
+    <path className="support-envelope-shadow" d="M28 179h180" />
+    <path className="support-envelope-flap" d="m33 89 81-56a10 10 0 0 1 12 0l81 56v72H33Z" />
+    <path className="support-envelope-paper" d="M63 35h95l20 21v95H63Z" />
+    <path className="support-envelope-fold" d="M158 35v21h20" />
+    <path className="support-envelope-rule" d="M82 72h57M82 86h77M82 100h65M82 114h30" />
+    <path className="support-envelope-front" d="M33 89 120 143l87-54v72a10 10 0 0 1-10 10H43a10 10 0 0 1-10-10Z" />
+    <path className="support-envelope-seam" d="m35 165 61-48m109 48-61-48" />
+    <path className="support-envelope-stamp" d="M173 140h17v17h-17zM177 145h9m-9 5h9" />
+  </svg>;
+}
+
 function SupportWorkspace() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { id } = useParams();
   const admin = pathname === '/support/admin';
-  const composing = pathname === '/support';
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(!composing);
+  const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
-    if (composing) return;
     let active = true;
     const request = id ? supportApi.detail(id).then(ticket => [ticket]) : supportApi.list(admin);
     request.then(items => { if (active) setTickets(items); })
       .catch(error => { if (active) setError(message(error)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id, admin, composing, revision]);
+  }, [id, admin, revision]);
 
   function retry() {
     setTickets([]);
@@ -67,14 +87,9 @@ function SupportWorkspace() {
     setRevision(value => value + 1);
   }
   return <>
-    <nav className="support-nav" aria-label="문의 메뉴">
-      <Link to="/support" aria-current={composing ? 'page' : undefined}>문의하기</Link>
-      <Link to="/support/mine" aria-current={pathname === '/support/mine' ? 'page' : undefined}>내 문의</Link>
-    </nav>
-    {composing ? <SubmissionForm search={search} /> : <>
       {error && <><p role="alert">{error}</p><button onClick={retry}>다시 불러오기</button></>}
       {loading ? <p role="status">문의 내용을 불러오는 중…</p> : !error && <>
-        {tickets.length === 0 ? <p>접수한 문의가 없습니다.</p> : <>
+        {tickets.length === 0 ? <section className="support-empty"><h2>접수한 문의가 없습니다.</h2><p>궁금한 점이나 불편했던 점을 알려 주세요.</p><Link to="/support">문의하기 <span aria-hidden="true">→</span></Link></section> : <>
           {admin && <AccountPermissions tickets={tickets} />}
           <section aria-label={admin ? '문의 관리' : '내 문의'}>
             {tickets.map(ticket => <article className="support-ticket" key={ticket.id}>
@@ -82,9 +97,9 @@ function SupportWorkspace() {
               <h2>{ticket.title || `${label(services, ticket.submission.service)} · ${label(categories, ticket.submission.category)}`}</h2>
               {ticket.title && <p>{label(services, ticket.submission.service)} · {label(categories, ticket.submission.category)}</p>}
               {(admin || id) && ticket.body && <p className="support-body">{ticket.body}</p>}
-              <p>{label(pages, ticket.submission.page, gamePages.includes(ticket.submission.page) ? ticket.submission.page.slice(5) : '그 밖의 화면')} · {label(problems, ticket.submission.problem)}</p>
-              <p>{label(statuses, ticket.status)} · <time dateTime={ticket.createdAt}>{new Date(ticket.createdAt).toLocaleString('ko-KR')}</time></p>
-              {ticket.reply ? <p>답변: {label(replies, ticket.reply)}</p> : <p>아직 답변이 없습니다.</p>}
+              <p>{label(pages, ticket.submission.page, gamePages.includes(ticket.submission.page) ? supportGameLabel(ticket.submission.page) : '그 밖의 화면')} · {label(problems, ticket.submission.problem)}</p>
+              <p className="support-ticket-meta"><span className="support-status">{label(statuses, ticket.status)}</span><time dateTime={ticket.createdAt}>{new Date(ticket.createdAt).toLocaleString('ko-KR')}</time></p>
+              {ticket.reply ? <p className="support-reply">답변: {label(replies, ticket.reply)}</p> : <p className="support-awaiting">아직 답변이 없습니다.</p>}
               {admin && ticket.analysis && <p>운영자 검토: {label(analyses, ticket.analysis)}</p>}
               {!admin && !id && <Link to={`/support/requests/${encodeURIComponent(ticket.id)}`}>문의 상세 보기</Link>}
               {admin && <ReplyControls key={`${ticket.id}:${ticket.reply}:${ticket.status}`} ticket={ticket}
@@ -93,86 +108,11 @@ function SupportWorkspace() {
           </section>
         </>}
       </>}
-    </>}
   </>;
 }
 
 function Options({ values }: { values: Record<string, string> }) {
   return Object.entries(values).map(([key, text]) => <option key={key} value={key}>{text}</option>);
-}
-
-function SubmissionForm({ search }: { search: string }) {
-  const [input, setInput] = useState<Submission>(() => {
-    const params = new URLSearchParams(search);
-    return { ...safeSupportTarget(params.get('service'), params.get('page')), category: 'BUG', problem: 'NOT_LOADING' };
-  });
-  const [textEnabled, setTextEnabled] = useState(false);
-  const [capabilitiesLoaded, setCapabilitiesLoaded] = useState(false);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState<Ticket | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    supportApi.capabilities().then(value => { if (active) setTextEnabled(value?.textEnabled === true); })
-      .catch(() => { /* Missing or unavailable capability keeps text entry closed. */ })
-      .finally(() => { if (active) setCapabilitiesLoaded(true); });
-    return () => { active = false; };
-  }, []);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy || !capabilitiesLoaded) return;
-    const trimmedTitle = title.trim();
-    const trimmedBody = body.trim();
-    if (textEnabled && (Array.from(trimmedTitle).length < 5 || Array.from(trimmedTitle).length > 100)) {
-      setError('제목은 앞뒤 공백을 제외하고 5~100자로 작성해 주세요');
-      return;
-    }
-    if (textEnabled && (Array.from(trimmedBody).length < 10 || Array.from(trimmedBody).length > 5000)) {
-      setError('내용은 앞뒤 공백을 제외하고 10~5,000자로 작성해 주세요');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const submitted = await supportApi.submit(textEnabled ? { ...input, title: trimmedTitle, body: trimmedBody } : input);
-      setTitle('');
-      setBody('');
-      setSubmitted(submitted);
-    }
-    catch (error) { setError(message(error)); }
-    finally { setBusy(false); }
-  }
-  if (submitted) return <div role="status">
-    <p>문의를 접수했습니다. 내 문의에서 답변을 확인할 수 있습니다.</p>
-    <Link to={`/support/requests/${encodeURIComponent(submitted.id)}`}>접수한 문의 보기</Link>
-  </div>;
-  return <form onSubmit={submit} className="support-form" noValidate>
-    <fieldset disabled={busy}>
-      <legend>문의할 내용 선택</legend>
-      <label>서비스<select value={input.service} onChange={event => setInput({ ...input, service: event.target.value, page: 'service' })}><Options values={services} /></select></label>
-      <label>문의할 화면<select value={input.page} onChange={event => setInput({ ...input, page: event.target.value })}>
-        <Options values={pages} />
-        {input.service === 'game' && <optgroup label="게임별 문의">{gamePages.map(key => <option key={key} value={key}>{key.slice(5)}</option>)}</optgroup>}
-      </select></label>
-      <label>문의 종류<select value={input.category} onChange={event => {
-        const category = event.target.value;
-        setInput({ ...input, category, problem: Object.keys(problemsForCategory(category))[0] });
-      }}><Options values={categories} /></select></label>
-      <label>문의 내용<select value={input.problem} onChange={event => setInput({ ...input, problem: event.target.value })}><Options values={problemsForCategory(input.category)} /></select></label>
-      {textEnabled && <>
-        <label>제목<input required value={title} onChange={event => setTitle(event.target.value)} aria-describedby="support-title-help" autoComplete="off" /></label>
-        <p id="support-title-help">5~100자로 작성해 주세요.</p>
-        <label>내용<textarea required rows={8} value={body} onChange={event => setBody(event.target.value)} aria-describedby="support-body-help" /></label>
-        <p id="support-body-help">10~5,000자로 작성해 주세요. 이름, 이메일, 전화번호 등 개인정보는 적지 마세요.</p>
-      </>}
-    </fieldset>
-    {textEnabled ? <p>파일 첨부는 지원하지 않습니다.</p> : <p>현재는 선택한 항목만 접수합니다. 직접 작성한 글이나 파일은 보낼 수 없습니다.</p>}
-    <p>같은 내용은 10분 안에 다시 접수할 수 없습니다.</p>
-    {error && <p role="alert">{error}</p>}
-    <button className="support-primary" disabled={busy || !capabilitiesLoaded}>{!capabilitiesLoaded ? '문의 양식 확인 중…' : busy ? '접수 중…' : '문의 접수하기'}</button>
-  </form>;
 }
 
 function ReplyControls({ ticket, onChange }: { ticket: Ticket; onChange: (ticket: Ticket) => void }) {

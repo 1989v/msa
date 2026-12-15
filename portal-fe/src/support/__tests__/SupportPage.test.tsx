@@ -32,14 +32,15 @@ describe('private support', () => {
   it('requires login before fetching or displaying request data', () => {
     auth.isLoggedIn = false;
     render(view('/support/mine'));
-    expect(screen.getByRole('link', { name: '로그인하고 문의하기' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '로그인하고 문의 확인하기' })).toBeInTheDocument();
     expect(api.list).not.toHaveBeenCalled();
   });
   it('accepts registered choices only, with no free text or attachments and no background reads', async () => {
     render(view('/support?service=constructor&page=https://secret.example'));
     expect(screen.getByLabelText('서비스')).toHaveValue('portal');
     expect(screen.getByLabelText('문의할 화면')).toHaveValue('service');
-    expect(document.querySelector('input,textarea')).toBeNull();
+    await waitFor(() => expect(screen.queryByLabelText('제목')).not.toBeInTheDocument());
+    expect(document.querySelector('input[type=file],textarea')).toBeNull();
     expect(api.list).not.toHaveBeenCalled();
     expect(api.adminGrants).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('서비스'), { target: { value: 'game' } });
@@ -49,7 +50,7 @@ describe('private support', () => {
     expect(screen.getByLabelText('문의할 화면')).toHaveValue('service');
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
-    await screen.findByText('문의를 접수했습니다. 내 문의에서 답변을 확인할 수 있습니다.');
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
     expect(api.submit).toHaveBeenCalledWith({ service: 'place', page: 'service', category: 'BUG', problem: 'NOT_LOADING' });
     expect(api.submit).toHaveBeenCalledTimes(1);
   });
@@ -123,19 +124,27 @@ describe('private support', () => {
 
 
 describe('checked text capability', () => {
-  it.each([{}, { textEnabled: false }])('keeps text unavailable unless explicitly enabled: %j', async capability => {
-    api.capabilities.mockResolvedValue(capability);
+  it('permits selection-only submission only after an explicit false capability', async () => {
     render(view('/support'));
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
     expect(screen.queryByLabelText('제목')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('내용')).not.toBeInTheDocument();
     expect(document.querySelector('input[type=file]')).toBeNull();
   });
-  it('keeps text unavailable when the capability endpoint fails', async () => {
-    api.capabilities.mockRejectedValue(new Error('unavailable'));
+  it.each(['failure', 'missing'] as const)('keeps writing available and blocks submission on capability %s', async kind => {
+    if (kind === 'failure') api.capabilities.mockRejectedValueOnce(new Error('unavailable'));
+    else api.capabilities.mockResolvedValueOnce({});
+    api.capabilities.mockResolvedValueOnce({ textEnabled: true });
     render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '계속 작성할 문의 제목' } });
+    await screen.findByRole('alert');
+    expect(screen.getByLabelText('제목')).toHaveValue('계속 작성할 문의 제목');
+    expect(screen.getByLabelText('내용')).toBeEnabled();
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
+    expect(api.submit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '다시 확인하기' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('제목')).toHaveValue('계속 작성할 문의 제목');
   });
   it('submits trimmed Unicode text without persisting a draft or enabling files', async () => {
     api.capabilities.mockResolvedValue({ textEnabled: true });
@@ -148,7 +157,7 @@ describe('checked text capability', () => {
     fireEvent.change(title, { target: { value: '  😀😀😀😀😀  ' } });
     fireEvent.change(body, { target: { value: '\n😀😀😀😀😀😀😀😀😀😀  ' } });
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
-    await screen.findByText('문의를 접수했습니다. 내 문의에서 답변을 확인할 수 있습니다.');
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
     expect(api.submit).toHaveBeenCalledWith({ service: 'portal', page: 'service', category: 'BUG', problem: 'NOT_LOADING', title: '😀😀😀😀😀', body: '😀😀😀😀😀😀😀😀😀😀' });
     expect(persist).not.toHaveBeenCalled();
     expect(document.querySelector('input[type=file]')).toBeNull();
@@ -182,7 +191,7 @@ describe('checked text capability', () => {
     expect(body).toHaveValue('😀'.repeat(5000));
     fireEvent.change(body, { target: { value: '개인정보를 지운 문의 내용입니다' } });
     fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
-    await screen.findByText('문의를 접수했습니다. 내 문의에서 답변을 확인할 수 있습니다.');
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
     expect(api.submit).toHaveBeenCalledTimes(2);
   });
   it('clears the previous account draft', async () => {
@@ -214,19 +223,18 @@ describe('checked text capability', () => {
   });
   it('offers relevant topic defaults for advertising, partnership and other categories', async () => {
     render(view('/support'));
-    const category = screen.getByLabelText('문의 종류');
-    const problem = screen.getByLabelText('문의 내용');
-    fireEvent.change(category, { target: { value: 'ADVERTISING' } });
+    const problem = screen.getByLabelText('세부 유형');
+    fireEvent.click(screen.getByRole('radio', { name: '광고 문의' }));
     expect(problem).toHaveValue('AD_PLACEMENT');
     expect(screen.queryByRole('option', { name: '화면이 열리지 않음' })).not.toBeInTheDocument();
-    fireEvent.change(category, { target: { value: 'PARTNERSHIP' } });
+    fireEvent.click(screen.getByRole('radio', { name: '제휴 문의' }));
     expect(problem).toHaveValue('OTHER');
     expect(screen.getByRole('option', { name: '협업·제휴 제안' })).toBeInTheDocument();
-    fireEvent.change(category, { target: { value: 'USAGE' } });
+    fireEvent.click(screen.getByRole('radio', { name: '이용 문의' }));
     expect(problem).toHaveValue('HARD_TO_USE');
-    fireEvent.change(category, { target: { value: 'IMPROVEMENT' } });
+    fireEvent.click(screen.getByRole('radio', { name: '개선 제안' }));
     expect(problem).toHaveValue('MISSING_FEATURE');
-    fireEvent.change(category, { target: { value: 'BUG' } });
+    fireEvent.click(screen.getByRole('radio', { name: '오류 신고' }));
     expect(problem).toHaveValue('NOT_LOADING');
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
   });
@@ -242,5 +250,123 @@ describe('checked text capability', () => {
     fireEvent.click(screen.getByRole('button', { name: '계정 권한 저장' }));
     await screen.findByText('계정 권한을 저장했습니다');
     expect(api.setGrants).toHaveBeenCalledWith('owner-a', { attachments: false, autoFix: true });
+  });
+});
+
+describe('guest drafts and session boundaries', () => {
+  it('lets guests write immediately without API calls or draft persistence, and opens a separate login tab', () => {
+    auth.isLoggedIn = false;
+    const persist = vi.spyOn(Storage.prototype, 'setItem');
+    render(view('/support?service=game&page=game:landslide'));
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '  😀😀😀😀😀  ' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '\n😀😀😀😀😀😀😀😀😀😀  ' } });
+    expect(screen.getByText('5자 이상 · 5 / 100자')).toBeInTheDocument();
+    expect(screen.getByText('10자 이상 · 10 / 5,000자')).toBeInTheDocument();
+    expect(screen.getByLabelText('서비스')).toHaveValue('game');
+    const login = screen.getByRole('link', { name: '로그인하기' });
+    expect(login).toHaveAttribute('target', '_blank');
+    expect(login).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(login.getAttribute('href')).toContain(encodeURIComponent('/support?login=complete'));
+    expect(login.getAttribute('href')).not.toContain('😀');
+    expect(screen.getByText(/새 탭에서 로그인한 뒤 이 탭으로/)).toBeInTheDocument();
+    fireEvent.submit(document.querySelector('form')!);
+    expect(api.submit).not.toHaveBeenCalled();
+    expect(api.capabilities).not.toHaveBeenCalled();
+    expect(api.list).not.toHaveBeenCalled();
+    expect(persist).not.toHaveBeenCalled();
+    persist.mockRestore();
+  });
+  it('keeps a guest draft through the first login and submits only after capability confirmation', async () => {
+    auth.isLoggedIn = false;
+    let resolve!: (value: { textEnabled: boolean }) => void;
+    api.capabilities.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    const rendered = render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '손님이 작성한 제목' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '손님이 작성한 문의 내용입니다' } });
+    auth.isLoggedIn = true;
+    auth.userId = '2';
+    rendered.rerender(view('/support'));
+    expect(screen.getByLabelText('제목')).toHaveValue('손님이 작성한 제목');
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
+    expect(api.submit).not.toHaveBeenCalled();
+    await act(async () => resolve({ textEnabled: true }));
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
+    expect(api.submit).toHaveBeenCalledWith(expect.objectContaining({ title: '손님이 작성한 제목', body: '손님이 작성한 문의 내용입니다' }));
+  });
+  it('clears a signed-in draft on logout and never restores it for another account', async () => {
+    api.capabilities.mockResolvedValue({ textEnabled: true });
+    const rendered = render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '계정 하나의 비공개 초안' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '다른 계정에 보이면 안 되는 내용' } });
+    auth.isLoggedIn = false;
+    rendered.rerender(view('/support'));
+    expect(screen.getByLabelText('제목')).toHaveValue('');
+    expect(screen.getByLabelText('내용')).toHaveValue('');
+    auth.isLoggedIn = true;
+    auth.userId = '2';
+    rendered.rerender(view('/support'));
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+    expect(screen.getByLabelText('제목')).toHaveValue('');
+  });
+  it('clears drafts when leaving the composer for ticket views', async () => {
+    api.capabilities.mockResolvedValue({ textEnabled: true });
+    render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '이 화면에만 남는 초안' } });
+    fireEvent.click(screen.getByRole('link', { name: '내 문의' }));
+    await screen.findByRole('link', { name: '문의 상세 보기' });
+    fireEvent.click(screen.getByRole('link', { name: '문의하기' }));
+    expect(await screen.findByLabelText('제목')).toHaveValue('');
+  });
+  it('retains in-progress text through capability loading and an explicit selection-only response', async () => {
+    let resolve!: (value: { textEnabled: boolean }) => void;
+    api.capabilities.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '접수 확인 중 작성한 제목' } });
+    expect(screen.getByLabelText('내용')).toBeEnabled();
+    await act(async () => resolve({ textEnabled: false }));
+    expect(screen.getByLabelText('제목')).toHaveValue('접수 확인 중 작성한 제목');
+    expect(screen.getByLabelText('제목')).toHaveAttribute('readonly');
+    expect(screen.getByText(/작성한 글은 전송되지 않습니다/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
+    expect(api.submit).toHaveBeenCalledWith({ service: 'portal', page: 'service', category: 'BUG', problem: 'NOT_LOADING' });
+  });
+  it('focuses invalid fields and announces live Unicode upper bounds', async () => {
+    api.capabilities.mockResolvedValue({ textEnabled: true });
+    render(view('/support'));
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(screen.getByLabelText('제목')).toHaveFocus();
+    expect(screen.getByLabelText('제목')).toHaveAttribute('aria-invalid', 'true');
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '다섯 글자 이상 제목' } });
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(screen.getByLabelText('내용')).toHaveFocus();
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '😀'.repeat(5001) } });
+    expect(screen.getByText('10자 이상 · 5,001 / 5,000자')).toBeInTheDocument();
+    expect(screen.getByLabelText('내용')).toHaveAttribute('aria-invalid', 'true');
+    expect(api.submit).not.toHaveBeenCalled();
+  });
+  it('updates writing hints with category radios without losing typed text', () => {
+    auth.isLoggedIn = false;
+    render(view('/support'));
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '작성한 제목 유지' } });
+    fireEvent.click(screen.getByRole('radio', { name: '광고 문의' }));
+    expect(screen.getByRole('radio', { name: '광고 문의' })).toBeChecked();
+    expect(screen.getByLabelText('제목')).toHaveValue('작성한 제목 유지');
+    expect(screen.getByLabelText('제목')).toHaveAttribute('placeholder', '어떤 광고를 생각하고 계신가요?');
+    expect(screen.getByLabelText('세부 유형')).toHaveValue('AD_PLACEMENT');
+  });
+  it('uses known game titles while retaining registered game keys', () => {
+    auth.isLoggedIn = false;
+    render(view('/support?service=game&page=game:bankshot-poc'));
+    expect(screen.getByRole('option', { name: '뱅크샷' })).toHaveValue('game:bankshot-poc');
+  });
+  it('tells the newly logged-in tab to return to the tab containing the draft', async () => {
+    api.capabilities.mockResolvedValue({ textEnabled: true });
+    render(view('/support?login=complete'));
+    expect(screen.getByText('로그인했습니다. 문의를 쓰던 탭으로 돌아가 접수해 주세요.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
   });
 });
