@@ -36,10 +36,10 @@ it('서비스가 없으면 아무것도 그리지 않는다', () => {
   expect(container.firstChild).toBeNull();
 });
 
-it('관광 검색 다음에 공간여행과 게임 순서로 놓는다', () => {
+it('관광 검색 다음에 가상여행과 게임 순서로 놓는다', () => {
   render(<ServiceCards services={[services[0], { ...services[1], code: 'game', label: '웹게임', href: '/games' }]} />);
   const links = screen.getAllByRole('link');
-  expect(links.map((link) => link.querySelector('.svc-card-label')?.textContent)).toEqual(['한국 관광 검색', '공간여행', '웹게임']);
+  expect(links.map((link) => link.querySelector('.svc-card-label')?.textContent)).toEqual(['한국 관광 검색', '가상여행', '웹게임']);
   expect(links[1]).toHaveAttribute('href', '/spaces');
   expect(links[1].querySelector('.svc-card-icon svg')).toBeTruthy();
   expect(links[1]).toHaveTextContent('경주 유적과 계절 풍경 둘러보기');
@@ -47,11 +47,11 @@ it('관광 검색 다음에 공간여행과 게임 순서로 놓는다', () => {
 
 it('관광 검색이 보이지 않으면 경주 바로가기를 추가하지 않는다', () => {
   const view = render(<ServiceCards services={[services[1]]} />);
-  expect(screen.queryByRole('link', { name: /공간여행/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /가상여행/ })).toBeNull();
   view.rerender(<ServiceCards services={[{ ...services[0], status: 'PREOPEN' }, services[1]]} />);
-  expect(screen.queryByRole('link', { name: /공간여행/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /가상여행/ })).toBeNull();
   view.rerender(<ServiceCards services={[{ ...services[0], href: null }, services[1]]} />);
-  expect(screen.queryByRole('link', { name: /공간여행/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /가상여행/ })).toBeNull();
 });
 
 it('같은 코드나 지도 경로가 있어도 경주 카드는 한 번만 나온다', () => {
@@ -61,7 +61,7 @@ it('같은 코드나 지도 경로가 있어도 경주 카드는 한 번만 나�
     { ...services[1], code: 'tour-map', label: '중복 지도', href: 'https://place.1989v.com/dioramas/gyeongju/gyeongju.html?from=home' },
   ]} />);
   expect(screen.getAllByRole('link')).toHaveLength(2);
-  expect(screen.getByRole('link', { name: /공간여행/ })).toHaveAttribute('href', '/spaces');
+  expect(screen.getByRole('link', { name: /가상여행/ })).toHaveAttribute('href', '/spaces');
   expect(screen.queryByText('중복 지도')).toBeNull();
 });
 
@@ -74,18 +74,18 @@ it('관광 검색이 없으면 서버 제공 경주 항목을 그대로 둔다',
 it('전시 주소가 올바른 URL이 아니어도 다른 카드를 그린다', () => {
   render(<ServiceCards services={[services[0], { ...services[1], href: 'http://[' }]} />);
   expect(screen.getByRole('link', { name: '새 서비스' })).toHaveAttribute('href', 'http://[');
-  expect(screen.getByRole('link', { name: /공간여행/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /가상여행/ })).toBeTruthy();
 });
 
-it('기존 지도와 새 공간여행 전시 항목을 관광 옆의 바로가기 하나로 합친다', () => {
+it('기존 지도와 새 가상여행 전시 항목을 관광 옆의 바로가기 하나로 합친다', () => {
   render(<ServiceCards services={[
     { ...services[1], code: 'diorama', label: '이전 지도', href: '/legacy' },
-    { ...services[1], code: 'spaces', label: '서버 공간여행', href: '/spaces' },
+    { ...services[1], code: 'spaces', label: '서버 가상여행', href: '/spaces' },
     services[0],
-    { ...services[1], code: 'space-alias', label: '중복 공간여행', href: 'https://1989v.com/spaces?from=server' },
+    { ...services[1], code: 'space-alias', label: '중복 가상여행', href: 'https://1989v.com/spaces?from=server' },
     { ...services[1], code: 'old-map', label: '경주 지도', href: 'https://place.1989v.com/dioramas/gyeongju/gyeongju.html' },
   ]} />);
   expect(screen.getAllByRole('link')).toHaveLength(2);
-  expect(screen.getAllByRole('link', { name: /공간여행/ })).toHaveLength(1);
-  expect(screen.getByRole('link', { name: /공간여행/ })).toHaveAttribute('href', '/spaces');
+  expect(screen.getAllByRole('link', { name: /가상여행/ })).toHaveLength(1);
+  expect(screen.getByRole('link', { name: /가상여행/ })).toHaveAttribute('href', '/spaces');
 });

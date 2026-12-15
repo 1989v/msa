@@ -9,10 +9,10 @@ vi.mock('../../../shell/serviceHref', async (importOriginal) => ({
 
 import ServiceCards from '../ServiceCards';
 
-it('프로덕션 공간여행 카드는 포털 페이지로 보낸다', () => {
+it('프로덕션 가상여행 카드는 포털 페이지로 보낸다', () => {
   render(<ServiceCards services={[
     { code: 'place', label: '한국 관광 검색', tagline: null, href: '/place', status: 'OPEN', orderNo: 10 },
   ]} />);
   expect(screen.getByRole('link', { name: '한국 관광 검색' })).toHaveAttribute('href', 'https://place.1989v.com/');
-  expect(screen.getByRole('link', { name: /공간여행/ })).toHaveAttribute('href', '/spaces');
+  expect(screen.getByRole('link', { name: /가상여행/ })).toHaveAttribute('href', '/spaces');
 });

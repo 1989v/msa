@@ -14,7 +14,7 @@ function isSpaceEntry(service: DisplayService): boolean {
  * 전시 서비스를 아이콘 카드로 그린다. 쓸 수 있는 서비스가 격자에 서고, 오픈 예정은 그 아래 한 줄로 따로 적는다.
  *
  * 목록과 문구는 서버의 전시 서비스(display/services)가 원본이다 — 카드로 그릴지는 화면이 정한다 (ADR-0066).
- * 아이콘과 한국 관광 검색 옆의 공간여행 바로가기는 화면에서 정한다.
+ * 아이콘과 한국 관광 검색 옆의 가상여행 바로가기는 화면에서 정한다.
  */
 export default function ServiceCards({
   services,
@@ -26,13 +26,13 @@ export default function ServiceCards({
 }) {
   if (services.length === 0) return null;
   const hasPlace = services.some((s) => s.code === 'place' && s.status === 'OPEN' && s.href);
-  // 이미 전시 목록에 이전 지도나 공간여행 항목이 있어도 관광 검색 옆에는 한 번만 놓는다.
+  // 이미 전시 목록에 이전 지도나 가상여행 항목이 있어도 관광 검색 옆에는 한 번만 놓는다.
   const displayed = hasPlace ? services.filter((s) => !isSpaceEntry(s)) : services;
   const open = displayed.filter((s) => s.status === 'OPEN' && s.href);
   if (hasPlace) {
     open.splice(open.findIndex((s) => s.code === 'place') + 1, 0, {
       code: 'spaces',
-      label: '공간여행',
+      label: '가상여행',
       tagline: '경주 유적과 계절 풍경 둘러보기',
       href: '/spaces',
       status: 'OPEN',

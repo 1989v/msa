@@ -30,7 +30,7 @@ export default function SpacesPage() {
       <GNB items={[{ label: '홈', href: portalHomeHref() }]} />
       <main className="spaces-page">
         <header className="spaces-header">
-          <h1>공간여행</h1>
+          <h1>가상여행</h1>
           <p>{PORTAL_PAGES['/spaces'].description}</p>
         </header>
         <div className="spaces-filters" role="group" aria-label="체험 종류">

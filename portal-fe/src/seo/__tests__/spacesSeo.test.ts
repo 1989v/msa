@@ -8,6 +8,7 @@ const shell = '<html><head><!--seo:start--><title>Home</title><!--seo:end--></he
 it('serves page-specific initial metadata and real destination links', () => {
   const html = portalPageHtml(shell, '/spaces');
   expect(html).toContain(`<title>${PORTAL_PAGES['/spaces'].title}</title>`);
+  expect(html).toContain('<h1>가상여행</h1>');
   expect(html).toContain('https://1989v.com/spaces');
   SPACE_EXPERIENCES.forEach((space) => {
     expect(html).toContain(`href="${space.href}"`);

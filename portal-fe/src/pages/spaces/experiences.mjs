@@ -1,7 +1,7 @@
 /** Shared by the portal page and its initial HTML. Destinations remain independently hosted. */
 export const SPACE_FILTERS = [
   { value: 'all', label: '전체' },
-  { value: 'travel', label: '가상 여행' },
+  { value: 'travel', label: '유적 탐방' },
   { value: 'walk', label: '산책·휴식' },
 ];
 
@@ -9,7 +9,7 @@ export const SPACE_EXPERIENCES = [
   {
     id: 'gyeongju',
     category: 'travel',
-    categoryLabel: '가상 여행',
+    categoryLabel: '유적 탐방',
     title: '경주 3D 디오라마',
     description: '경주 유적을 입체 지도에서 찾고 확대해 보세요.',
     action: '경주 둘러보기',

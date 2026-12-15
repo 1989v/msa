@@ -26,7 +26,7 @@ afterEach(() => window.history.pushState({}, '', '/'));
 describe('라우트', () => {
   it('/spaces queries render the dedicated portal page', async () => {
     renderAt('/spaces?experience=walk');
-    expect(await screen.findByRole('heading', { level: 1, name: '공간여행' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: '가상여행' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '계절 산책과 풍등 산책 시작하기' })).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/');
     expect(screen.queryByRole('heading', { name: '경주 3D 디오라마' })).toBeNull();
   });

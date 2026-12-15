@@ -19,21 +19,22 @@ const destinations = () => within(screen.getByRole('list')).getAllByRole('link')
 
 it('opens both real experiences directly with one same-tab link each', () => {
   renderPage();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('공간여행');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('가상여행');
   const links = destinations();
   expect(links).toHaveLength(2);
+  expect(within(links[0]).getByText('유적 탐방')).toBeTruthy();
   expect(links[0]).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
   expect(links[1]).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/');
   links.forEach((link) => expect(link).not.toHaveAttribute('target'));
   expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
-  expect(document.title).toContain('공간여행');
+  expect(document.title).toContain('가상여행');
   expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://1989v.com/spaces');
 });
 
 it('filters with keyboard, writes the URL and restores previous selection on back', async () => {
   const user = userEvent.setup();
   renderPage();
-  const travel = screen.getByRole('button', { name: '가상 여행' });
+  const travel = screen.getByRole('button', { name: '유적 탐방' });
   travel.focus();
   await user.keyboard('{Enter}');
   expect(destinations()).toHaveLength(1);
