@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: SUPPORT_IP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: private-support
+                  key: SUPPORT_IP_SECRET
+            - name: SUPPORT_TRUSTED_PROXY_ADDRESSES
+              valueFrom:
+                secretKeyRef:
+                  name: private-support
+                  key: SUPPORT_TRUSTED_PROXY_ADDRESSES

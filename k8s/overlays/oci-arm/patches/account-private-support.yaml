@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: SUPPORT_OWNER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: private-support
+                  key: SUPPORT_OWNER_SECRET
+            - name: SUPPORT_WORKER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: private-support
+                  key: SUPPORT_WORKER_TOKEN

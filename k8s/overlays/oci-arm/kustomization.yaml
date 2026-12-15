@@ -56,6 +56,10 @@ resources:
   # (검증은 아래 patches 의 aop-patch 가 붙을 때 시작). origin-lockdown/README.md
   - origin-lockdown/cloudflare-origin-pull-ca.yaml
 patches:
+  - path: patches/account-private-support.yaml
+    target: {kind: Deployment, name: account}
+  - path: patches/gateway-private-support.yaml
+    target: {kind: Deployment, name: gateway}
   - target: {kind: Deployment, name: content}
     patch: |-
       - op: add
