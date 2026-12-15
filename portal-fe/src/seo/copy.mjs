@@ -1414,6 +1414,10 @@ export function definedTermSetJsonLd(category, concepts = []) {
  * 여기 없는 경로는 프리렌더 대상이 아니다.
  */
 export const PORTAL_PAGES = {
+  '/spaces': {
+    title: portalTitle('가상여행'),
+    description: '지도에서 유적을 찾거나 캐릭터로 물가를 걸어 보세요.',
+  },
   '/': {
     title: portalTitle(''),
     description:

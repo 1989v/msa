@@ -15,6 +15,7 @@ import ShopProductDetailPage from './pages/ShopProductDetailPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+const SpacesPage = lazy(() => import('./pages/spaces/SpacesPage'));
 const TechGlossaryPage = lazy(() => import('./pages/TechGlossaryPage'));
 import ShopOAuthCallbackPage from './pages/ShopOAuthCallbackPage';
 
@@ -299,6 +300,7 @@ function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/data-sources" element={<DataSourcesPage />} />
+          <Route path="/spaces" element={<SpacesPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/shop/products/:id" element={<ShopProductDetailPage />} />

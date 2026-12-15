@@ -1,0 +1,44 @@
+.spaces-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem) var(--kh-void);
+}
+.spaces-header { max-width: 42rem; }
+.spaces-header h1 {
+  margin: 0;
+  font-size: var(--kh-display);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+.spaces-header p { margin: 1.25rem 0 0; color: var(--ko-text-secondary); line-height: 1.85; }
+.spaces-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.5rem 0 2rem; }
+.spaces-filters button {
+  min-height: 44px;
+  padding: .625rem 1rem;
+  border: 1px solid var(--ko-border-default);
+  border-radius: var(--kh-radius-pill);
+  background: transparent;
+  color: var(--ko-text-secondary);
+  font: inherit;
+  font-size: .875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.spaces-filters button[aria-pressed="true"] { background: var(--ko-accent-primary); border-color: var(--ko-accent-primary); color: var(--kh-hanji); }
+.spaces-filters button:hover { border-color: var(--ko-accent-text); }
+.spaces-filters button:focus-visible, .space-experience:focus-visible { outline: var(--ko-focus-ring); outline-offset: 5px; }
+.spaces-experiences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3rem); list-style: none; margin: 0; padding: 0; }
+.space-experience { display: block; color: var(--ko-text-primary); text-decoration: none; border-radius: var(--kh-radius); }
+.space-experience-image { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--kh-radius); background: var(--ko-surface-1); }
+.space-experience-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.space-experience-copy { padding: 1.5rem 0 0; }
+.space-category { font-family: var(--kh-font-label); font-size: .75rem; color: var(--kh-ocher-text); }
+.space-experience h2 { margin: .5rem 0 .625rem; font-size: clamp(1.375rem, 2.5vw, 1.75rem); font-weight: 600; letter-spacing: -.035em; }
+.space-experience p { margin: 0; color: var(--ko-text-secondary); font-size: .9375rem; line-height: 1.8; }
+.space-entry { display: inline-flex; align-items: center; gap: .625rem; margin-top: 1.5rem; padding-bottom: .5rem; color: var(--ko-accent-text); font-size: .875rem; border-bottom: 1px solid var(--ko-border-default); }
+.space-experience:hover .space-entry { border-color: currentColor; }
+@media (max-width: 640px) {
+  .spaces-experiences { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .spaces-filters { margin-top: 2rem; }
+}

@@ -1,3 +1,4 @@
+import { SPACE_EXPERIENCES } from '../src/pages/spaces/experiences.mjs';
 import publicGames from '../src/seo/generated/publicGames.json' with { type: 'json' };
 import { firstPublicationsFromEnv, mergeGameManifests } from './merge-game-manifests.mjs';
 import { drawCopy } from '../src/seo/gameEditorial.mjs';
@@ -2619,7 +2620,10 @@ export function portalPageHtml(shell, path, { glossaryNav = '' } = {}) {
         `<nav>${nav}</nav>` +
         // 홈 카드가 서울 관광지를 보이므로 같은 맥락의 지역 페이지로 한 줄 잇는다(바닥글은 place 루트만 가리킨다)
         (path === '/' ? `<p><a href="${regionUrl('ko', '11')}">서울 가볼 만한 곳</a></p>` : '') +
-        (path === '/tech' ? `<h2>분류별 용어집</h2>${glossaryNav}` : ''),
+        (path === '/tech' ? `<h2>분류별 용어집</h2>${glossaryNav}` : '') +
+        (path === '/spaces' ? '<ul>' + SPACE_EXPERIENCES.map((space) =>
+          `<li><a href="${escapeHtml(space.href)}"><h2>${escapeHtml(space.title)}</h2><p>${escapeHtml(space.description)}</p><span>${escapeHtml(space.action)}</span></a></li>`
+        ).join('') + '</ul>' : ''),
       // 서브도메인으로 가는 링크는 shellBody 의 바닥글이 모든 페이지에 붙인다
     ),
   });

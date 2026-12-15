@@ -1,21 +1,20 @@
 import type { DisplayService } from '../../api/displayApi';
-import { PLACE_ORIGIN } from '../../seo/copy.mjs';
-import { isProd1989vHost, resolveServiceHref } from '../../shell/serviceHref';
+import { resolveServiceHref } from '../../shell/serviceHref';
 import { serviceLook } from './serviceLook';
 import './Home.css';
 
 const GYEONGJU_PATH = '/dioramas/gyeongju/gyeongju.html';
 
-function isGyeongju(service: DisplayService): boolean {
+function isSpaceEntry(service: DisplayService): boolean {
   const path = service.href?.split(/[?#]/, 1)[0].replace(/^https?:\/\/[^/]+/, '');
-  return service.code === 'gyeongju' || service.code === 'gyeongju-3d' || path === GYEONGJU_PATH;
+  return ['spaces', 'diorama', 'gyeongju', 'gyeongju-3d'].includes(service.code) || path === '/spaces' || path === GYEONGJU_PATH;
 }
 
 /**
  * 전시 서비스를 아이콘 카드로 그린다. 쓸 수 있는 서비스가 격자에 서고, 오픈 예정은 그 아래 한 줄로 따로 적는다.
  *
  * 목록과 문구는 서버의 전시 서비스(display/services)가 원본이다 — 카드로 그릴지는 화면이 정한다 (ADR-0066).
- * 아이콘과 한국 관광 검색 옆의 경주 지도 바로가기는 화면에서 정한다.
+ * 아이콘과 한국 관광 검색 옆의 가상여행 바로가기는 화면에서 정한다.
  */
 export default function ServiceCards({
   services,
@@ -27,15 +26,15 @@ export default function ServiceCards({
 }) {
   if (services.length === 0) return null;
   const hasPlace = services.some((s) => s.code === 'place' && s.status === 'OPEN' && s.href);
-  // 이미 전시 목록에 같은 지도가 있어도 관광 검색 옆에는 한 번만 놓는다.
-  const displayed = hasPlace ? services.filter((s) => !isGyeongju(s)) : services;
+  // 이미 전시 목록에 이전 지도나 가상여행 항목이 있어도 관광 검색 옆에는 한 번만 놓는다.
+  const displayed = hasPlace ? services.filter((s) => !isSpaceEntry(s)) : services;
   const open = displayed.filter((s) => s.status === 'OPEN' && s.href);
   if (hasPlace) {
     open.splice(open.findIndex((s) => s.code === 'place') + 1, 0, {
-      code: 'gyeongju',
-      label: '디오라마',
-      tagline: '경주 유적을 3D로 둘러보기',
-      href: `${isProd1989vHost ? PLACE_ORIGIN : ''}${GYEONGJU_PATH}`,
+      code: 'spaces',
+      label: '가상여행',
+      tagline: '경주 유적과 계절 풍경 둘러보기',
+      href: '/spaces',
       status: 'OPEN',
       orderNo: 0,
     });
