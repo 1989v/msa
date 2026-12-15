@@ -18,6 +18,12 @@ class RequestLoggingFilter : GlobalFilter, Ordered {
     override fun getOrder(): Int = Ordered.HIGHEST_PRECEDENCE
 
     override fun filter(exchange: ServerWebExchange, chain: GatewayFilterChain): Mono<Void> {
+        // Private support identifiers and any accidental query text stay out of access logs.
+        if (exchange.request.path.value().startsWith("/api/v1/support") || exchange.request.path.value().startsWith("/api/v1/admin/support")) {
+            exchange.response.headers.set("Cache-Control", "no-store, private")
+            exchange.response.headers.set("Pragma", "no-cache")
+            return chain.filter(exchange)
+        }
         val start = Instant.now()
         val request = exchange.request
         val method = request.method

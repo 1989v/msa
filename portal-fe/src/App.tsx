@@ -81,6 +81,7 @@ const SharedCollectionPage = lazy(() => import('./components/favorite/SharedColl
 // ADR-0064 — 이력서 (resume.<domain>). 공개 포털 번들과 코드가 섞이지 않게 lazy 로 분리한다.
 // ADR-0076 — 개인정보처리방침. 광고·분석의 전제 문서이고 모든 호스트의 푸터가 이 주소를
 // 건다. 읽으러 오는 사람만 받으면 되므로 lazy 로 뺀다.
+const SupportPage = lazy(() => import('./support/SupportPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
@@ -410,6 +411,10 @@ function App() {
               빈 본문인 200 페이지가 남는다 — nginx 가 SPA 폴백이라 상태 코드로는 못 가르고,
               검색엔진에는 제목이 같은 빈 문서가 무수히 많은 사이트로 보인다. noindex 가
               서버 상태 코드를 대신한다 (NotFoundPage). */}
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/support/mine" element={<SupportPage />} />
+          <Route path="/support/requests/:id" element={<SupportPage />} />
+          <Route path="/support/admin" element={<SupportPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

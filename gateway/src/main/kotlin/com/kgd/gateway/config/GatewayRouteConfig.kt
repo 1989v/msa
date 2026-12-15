@@ -1,5 +1,6 @@
 package com.kgd.gateway.config
 
+import com.kgd.gateway.filter.SupportClientKeyFilter
 import com.kgd.gateway.filter.AuthenticationGatewayFilter
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.cloud.gateway.filter.factory.RequestRateLimiterGatewayFilterFactory
@@ -14,6 +15,7 @@ import org.springframework.http.HttpMethod
 @Configuration
 class GatewayRouteConfig(
     private val authFilter: AuthenticationGatewayFilter,
+    private val supportClientKeyFilter: SupportClientKeyFilter,
     private val userKeyResolver: KeyResolver,
     // 타입이 같은 후보 중 @Primary(userKeyResolver)가 이름보다 먼저 이기므로 한정자로 고정한다.
     @Qualifier("ipKeyResolver") private val ipKeyResolver: KeyResolver,
@@ -125,6 +127,16 @@ class GatewayRouteConfig(
                 r.path("/api/auth/**")
                     .filters { f -> f.stripPrefix(0) }
                     .uri("http://auth:8087")
+            }
+            .route("support-admin") { r ->
+                r.path("/api/v1/admin/support/**")
+                    .filters { f -> f.filter(authFilter.apply(adminConfig())).filter(supportClientKeyFilter.filter()) }
+                    .uri("http://account:8093")
+            }
+            .route("support-private") { r ->
+                r.path("/api/v1/support/**")
+                    .filters { f -> f.filter(authFilter.apply(userConfig())).filter(supportClientKeyFilter.filter()) }
+                    .uri("http://account:8093")
             }
             // Member Service — /api/members/sso 는 내부 전용(auth 가 서비스 간 호출)이라 라우트 없음.
             // 목록 API(/api/members)는 member 에 구현체가 없으므로 라우트를 두지 않는다 — 없는 경로는 404.

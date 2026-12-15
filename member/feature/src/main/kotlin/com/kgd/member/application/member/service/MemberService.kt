@@ -1,5 +1,6 @@
 package com.kgd.member.application.member.service
 
+import com.kgd.member.application.support.port.SupportPurgePort
 import com.kgd.member.application.member.port.MemberRepositoryPort
 import com.kgd.member.application.member.port.RosterPurgePort
 import com.kgd.member.application.member.usecase.GetMemberProfileUseCase
@@ -20,7 +21,8 @@ private val log = io.github.oshai.kotlinlogging.KotlinLogging.logger {}
 @Qualifier("memberTransactionManager")
 class MemberService(
     private val memberRepositoryPort: MemberRepositoryPort,
-    private val rosterPurgePort: RosterPurgePort
+    private val rosterPurgePort: RosterPurgePort,
+    private val supportPurgePort: SupportPurgePort,
 ) : GetOrCreateMemberUseCase,
     GetMemberProfileUseCase,
     GetMemberStatsUseCase,
@@ -85,6 +87,7 @@ class MemberService(
         val member = memberRepositoryPort.findById(command.memberId)
             ?: throw MemberNotFoundException()
         member.withdraw()
+        supportPurgePort.purge(command.memberId)
         memberRepositoryPort.save(member)
         // 다른 서비스가 들고 있는 회원 데이터도 함께 파기한다 (ADR-0092) —
         // 친구 그룹은 game_db 에 있고 그것은 **제3자의 이름**이라 방침 §6 이 그 행에도 걸린다.

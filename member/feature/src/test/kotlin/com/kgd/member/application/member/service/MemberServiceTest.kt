@@ -1,5 +1,6 @@
 package com.kgd.member.application.member.service
 
+import com.kgd.member.application.support.port.SupportPurgePort
 import com.kgd.member.application.member.port.MemberRepositoryPort
 import com.kgd.member.application.member.usecase.GetMemberProfileUseCase
 import com.kgd.member.application.member.usecase.GetOrCreateMemberUseCase
@@ -24,7 +25,8 @@ import java.time.LocalDateTime
 class MemberServiceTest : BehaviorSpec({
     val memberRepository = mockk<MemberRepositoryPort>()
     val rosterPurge = mockk<RosterPurgePort>(relaxed = true)
-    val service = MemberService(memberRepository, rosterPurge)
+    val supportPurge = mockk<SupportPurgePort>(relaxed = true)
+    val service = MemberService(memberRepository, rosterPurge, supportPurge)
 
     fun stored(id: Long, status: MemberStatus = MemberStatus.ACTIVE, name: String = "푸른 고래") =
         Member.restore(id, name, SsoProvider.KAKAO, "hashed-sub", status, LocalDateTime.of(2026, 1, 1, 0, 0))
@@ -32,6 +34,7 @@ class MemberServiceTest : BehaviorSpec({
     beforeEach {
         clearMocks(memberRepository)
         clearMocks(rosterPurge, answers = false)
+        clearMocks(supportPurge, answers = false)
     }
 
     given("소셜 로그인으로 회원을 찾거나 만들 때") {
@@ -123,6 +126,7 @@ class MemberServiceTest : BehaviorSpec({
                 service.execute(WithdrawMemberUseCase.Command(11L))
 
                 verify(exactly = 1) { rosterPurge.purgeByMember(11L) }
+                verify(exactly = 1) { supportPurge.purge(11L) }
             }
             then("파기 호출이 실패해도 **탈퇴는 성립한다**") {
                 val captured = slot<Member>()

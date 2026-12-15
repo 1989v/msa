@@ -64,7 +64,7 @@ class AuthenticationGatewayFilter(
             if (!config.required && !(config.rejectInvalidCredentials && credentialsProvided)) {
                 return chain.filter(exchange.mutate().request(asAnonymous(request)).build())
             }
-            log.warn { "$reason: ${request.uri}" }
+            if (!request.path.value().startsWith("/api/v1/support") && !request.path.value().startsWith("/api/v1/admin/support")) log.warn { "$reason: ${request.uri}" }
             exchange.response.statusCode = status
             return exchange.response.setComplete()
         }
@@ -102,7 +102,7 @@ class AuthenticationGatewayFilter(
                         if (config.requiredRoles.isNotEmpty() &&
                             !hasRequiredRole(roles, config.requiredRoles)
                         ) {
-                            log.warn { "Insufficient role for ${request.uri}: has=$roles, required=${config.requiredRoles}" }
+                            if (!request.path.value().startsWith("/api/v1/support") && !request.path.value().startsWith("/api/v1/admin/support")) log.warn { "Insufficient role for ${request.uri}: has=$roles, required=${config.requiredRoles}" }
                             exchange.response.statusCode = HttpStatus.FORBIDDEN
                             return@flatMap exchange.response.setComplete()
                         }

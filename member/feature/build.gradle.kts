@@ -22,6 +22,7 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     runtimeOnly(libs.mysql.connector)
+    testImplementation(libs.h2)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.kotest.extensions.spring)
 }

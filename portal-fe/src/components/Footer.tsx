@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { supportHref } from '../support/targets';
 import ServiceExplorer from './chrome/ServiceExplorer';
 import { FOOTER_SERVICES, TRUST_LINKS } from '../seo/copy.mjs';
 import './Footer.css';
@@ -58,6 +59,9 @@ export default function Footer({
               {en ? labelEn : label}
             </a>
           ))}
+          <a className="site-footer-policy" href={supportHref(window.location.pathname, window.location.hostname)}>
+            {en ? 'Contact support' : '문의하기'}
+          </a>
           <span className="site-footer-rights">© 2026 Gideok Kwon. All rights reserved.</span>
         </p>
       </div>

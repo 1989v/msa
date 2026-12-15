@@ -1,0 +1,22 @@
+.support-page { max-width: 800px; margin: 0 auto; padding: 96px 24px 48px; color: var(--text-primary); }
+.support-page h1 { font-size: 30px; margin-bottom: 16px; }
+.support-page p { line-height: 1.7; margin: 12px 0; overflow-wrap: anywhere; }
+.support-nav { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 0; }
+.support-form, .support-admin { display: grid; gap: 16px; }
+.support-page label { display: grid; gap: 8px; }
+.support-page select, .support-page input:not([type="checkbox"]), .support-page textarea { color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border-default); border-radius: 8px; padding: 12px; min-height: 44px; width: 100%; min-width: 0; }
+.support-page button, .support-page a { min-height: 44px; }
+.support-page a { display: inline-flex; align-items: center; }
+.support-page button { cursor: pointer; padding: 12px 16px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border-default); border-radius: 8px; }
+.support-page .support-primary { color: var(--text-primary); background: var(--primary-bg); border: 1px solid var(--primary); border-radius: 8px; padding: 12px 16px; text-decoration: none; }
+.support-page button:hover:enabled { background: var(--surface-2); }
+.support-page button:disabled { opacity: .55; cursor: wait; }
+.support-ticket, .support-permissions { border-top: 1px solid var(--border-default); padding: 24px 0; }
+.support-page h2 { font-size: 20px; margin-bottom: 16px; }
+.support-page fieldset { display: grid; gap: 16px; border: 1px solid var(--border-default); padding: 16px; min-width: 0; }
+.support-page .support-checkbox { display: flex; align-items: center; min-height: 44px; }
+.support-page :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.support-ticket time { font-variant-numeric: tabular-nums; }
+
+.support-page textarea { resize: vertical; font: inherit; }
+.support-body { white-space: pre-wrap; }

@@ -10,13 +10,13 @@ import { logoutApi } from '../api/shopApi';
  * 로그아웃은 서버가 쿠키를 지운다 — JS 는 표시 쿠키와 옛 흔적만 정리한다.
  */
 export function useAuth() {
-  const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedInRaw());
+  const [identity, setIdentity] = useState(() => ({ isLoggedIn: isLoggedInRaw(), userId: getUserId() }));
 
   /** 로그인 응답이 쿠키를 건 뒤 부른다 */
   const login = useCallback(() => {
     resetRefreshCooldown();
     notifyAuthChanged();
-    setLoggedIn(true);
+    setIdentity({ isLoggedIn: true, userId: getUserId() });
   }, []);
 
   const logout = useCallback(async () => {
@@ -26,8 +26,8 @@ export function useAuth() {
       // 서버 로그아웃이 실패해도 이 화면의 흔적은 지운다
     }
     clearLocalSession();
-    setLoggedIn(false);
+    setIdentity({ isLoggedIn: false, userId: getUserId() });
   }, []);
 
-  return { isLoggedIn: loggedIn, userId: getUserId(), login, logout };
+  return { ...identity, login, logout };
 }
