@@ -2,9 +2,15 @@ package com.kgd.gateway.filter
 
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.cloud.gateway.filter.GatewayFilter
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.http.server.reactive.ServerHttpRequest
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator
 import org.springframework.stereotype.Component
+import org.springframework.web.util.pattern.PathPatternParser
+import reactor.netty.http.server.HttpServerRequest
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -14,10 +20,17 @@ class SupportClientKeyFilter(
     @Value("\${support.ip-secret:\${SUPPORT_IP_SECRET:}}") private val secret: String,
     @Value("\${support.trusted-proxy-addresses:\${SUPPORT_TRUSTED_PROXY_ADDRESSES:}}") private val trustedProxies: String,
 ) {
+    private val submissionPaths =
+        listOf("/api/v1/support/requests", "/api/v1/support/requests/").map(PathPatternParser()::parse)
+
     fun filter() =
         GatewayFilter { exchange, chain ->
-            val request = exchange.request
-            val peer = request.remoteAddress?.address?.hostAddress
+            val request = exchange.request.mutate().headers { it.remove("X-Support-IP-Key") }.build()
+            val sanitized = exchange.mutate().request(request).build()
+            if (request.method != HttpMethod.POST || submissionPaths.none { it.matches(request.path.pathWithinApplication()) }) {
+                return@GatewayFilter chain.filter(sanitized)
+            }
+            val peer = physicalPeer(request)
             val trusted = trustedProxies.split(',').map(String::trim).filter(String::isNotEmpty)
             val ip =
                 if (peer in
@@ -59,4 +72,14 @@ class SupportClientKeyFilter(
                 )
             }
         }
+
+    private fun physicalPeer(request: ServerHttpRequest): String? {
+        val native =
+            runCatching { ServerHttpRequestDecorator.getNativeRequest<Any>(request) }
+                .getOrNull() as? HttpServerRequest ?: return null
+        // Native forwarding may rewrite request.remoteAddress; only the TCP channel identifies ingress.
+        var peer: InetSocketAddress? = null
+        native.withConnection { connection -> peer = connection.channel().remoteAddress() as? InetSocketAddress }
+        return peer?.address?.hostAddress
+    }
 }
