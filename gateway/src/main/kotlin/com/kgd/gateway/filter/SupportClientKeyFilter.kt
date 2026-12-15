@@ -11,8 +11,8 @@ import javax.crypto.spec.SecretKeySpec
 /** The peer must be the configured ingress; ingress must overwrite X-Real-IP. */
 @Component
 class SupportClientKeyFilter(
-    @Value("\${support.ip-secret:}") private val secret: String,
-    @Value("\${support.trusted-proxy-addresses:}") private val trustedProxies: String,
+    @Value("\${support.ip-secret:\${SUPPORT_IP_SECRET:}}") private val secret: String,
+    @Value("\${support.trusted-proxy-addresses:\${SUPPORT_TRUSTED_PROXY_ADDRESSES:}}") private val trustedProxies: String,
 ) {
     fun filter() =
         GatewayFilter { exchange, chain ->

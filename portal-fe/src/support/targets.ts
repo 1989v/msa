@@ -202,5 +202,6 @@ export function currentSupportTarget(pathname: string, hostname: string): Suppor
 
 export function supportHref(pathname: string, hostname: string): string {
   const target = currentSupportTarget(pathname, hostname);
-  return `/support?service=${target.service}&page=${encodeURIComponent(target.page)}`;
+  const origin = hostname === '1989v.com' || hostname.endsWith('.1989v.com') ? 'https://1989v.com' : '';
+  return `${origin}/support?service=${target.service}&page=${encodeURIComponent(target.page)}`;
 }

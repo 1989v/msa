@@ -1,6 +1,6 @@
 # ADR-0105 비공개 문의와 검토 대기열
 
-<!-- source: member/feature/src/main/resources/memberdb/migration/V3__private_support.sql, member/domain/src/main/kotlin/com/kgd/member/domain/support/SupportRequest.kt -->
+<!-- source: member/feature/src/main/resources/memberdb/migration/V4__private_support.sql, member/domain/src/main/kotlin/com/kgd/member/domain/support/SupportRequest.kt -->
 
 ## 상태
 

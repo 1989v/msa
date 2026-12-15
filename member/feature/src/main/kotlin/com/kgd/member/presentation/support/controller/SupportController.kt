@@ -2,7 +2,6 @@ package com.kgd.member.presentation.support.controller
 
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.kgd.common.response.ApiResponse
-import com.kgd.member.application.support.port.SupportOwnerKeyPort
 import com.kgd.member.application.support.usecase.SupportUseCase
 import com.kgd.member.domain.support.SupportCapabilities
 import com.kgd.member.domain.support.SupportCategory
@@ -34,12 +33,11 @@ import java.time.Instant
 @RestController
 class SupportController(
     private val support: SupportUseCase,
-    private val ownerKeys: SupportOwnerKeyPort,
-    @Value("\${support.worker-token:}") private val workerToken: String,
+    @Value("\${support.worker-token:\${SUPPORT_WORKER_TOKEN:}}") private val workerToken: String,
 ) {
     private fun owner(id: String): String {
         val memberId = id.toLongOrNull()?.takeIf { it > 0 } ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
-        return ownerKeys.keyFor(memberId) ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE)
+        return support.ownerKey(memberId) ?: throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE)
     }
 
     private fun admin(roles: String) {

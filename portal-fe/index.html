@@ -25,6 +25,7 @@
         if (host === "localhost" || host === "127.0.0.1") return;
         if (host.split(".")[0] === "resume") return;
         if (/^\/shared\//.test(location.pathname) || /%2Fshared%2F/i.test(location.search) || /^[a-z][a-z0-9+.-]*:\/\/[^\/?#]+\/shared\//i.test(document.referrer)) return;
+        if (/^\/support(?:\/|$)/i.test(location.pathname) || /%2Fsupport(?:%2F|%3F|%26|$)/i.test(location.search) || /^[a-z][a-z0-9+.-]*:\/\/[^\/?#]+\/support(?:[/?#]|$)/i.test(document.referrer)) return;
         var id = "G-5EE8XW7JHN";
         var tag = document.createElement("script");
         tag.async = true;

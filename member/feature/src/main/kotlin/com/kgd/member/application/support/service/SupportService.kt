@@ -1,5 +1,6 @@
 package com.kgd.member.application.support.service
 
+import com.kgd.member.application.support.port.SupportOwnerKeyPort
 import com.kgd.member.application.support.port.SupportRepositoryPort
 import com.kgd.member.application.support.usecase.SupportUseCase
 import com.kgd.member.domain.support.SupportCapabilities
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service
 class SupportService(
     private val repository: SupportRepositoryPort,
     @Value("\${support.text-enabled:true}") private val textEnabled: Boolean = true,
+    private val ownerKeys: SupportOwnerKeyPort,
 ) : SupportUseCase {
     private fun owner(key: String) {
         require(key.matches(Regex("[0-9a-f]{64}")))
@@ -27,6 +29,8 @@ class SupportService(
     private fun ticket(id: String) {
         require(id.matches(Regex("[0-9a-f-]{36}")))
     }
+
+    override fun ownerKey(memberId: Long): String? = ownerKeys.keyFor(memberId)
 
     override fun capabilities() = SupportCapabilities(textEnabled)
 

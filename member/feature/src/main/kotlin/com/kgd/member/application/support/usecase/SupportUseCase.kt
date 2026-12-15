@@ -8,6 +8,8 @@ import com.kgd.member.domain.support.SupportSubmission
 import com.kgd.member.domain.support.SupportTicket
 
 interface SupportUseCase {
+    fun ownerKey(memberId: Long): String?
+
     fun capabilities(): SupportCapabilities
 
     fun submit(

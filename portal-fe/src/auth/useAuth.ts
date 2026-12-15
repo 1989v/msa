@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { clearLocalSession, getUserId, notifyAuthChanged, isLoggedIn as isLoggedInRaw } from './auth';
 import { resetRefreshCooldown } from './refresh';
 import { logoutApi } from '../api/shopApi';
@@ -11,6 +11,21 @@ import { logoutApi } from '../api/shopApi';
  */
 export function useAuth() {
   const [identity, setIdentity] = useState(() => ({ isLoggedIn: isLoggedInRaw(), userId: getUserId() }));
+
+  useEffect(() => {
+    const sync = () => setIdentity({ isLoggedIn: isLoggedInRaw(), userId: getUserId() });
+    const storage = (event: StorageEvent) => {
+      if (event.key === 'portal_auth_revision') sync();
+    };
+    window.addEventListener('portal-auth-changed', sync);
+    window.addEventListener('storage', storage);
+    window.addEventListener('focus', sync);
+    return () => {
+      window.removeEventListener('portal-auth-changed', sync);
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('focus', sync);
+    };
+  }, []);
 
   /** 로그인 응답이 쿠키를 건 뒤 부른다 */
   const login = useCallback(() => {

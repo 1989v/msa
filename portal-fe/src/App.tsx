@@ -411,10 +411,10 @@ function App() {
               빈 본문인 200 페이지가 남는다 — nginx 가 SPA 폴백이라 상태 코드로는 못 가르고,
               검색엔진에는 제목이 같은 빈 문서가 무수히 많은 사이트로 보인다. noindex 가
               서버 상태 코드를 대신한다 (NotFoundPage). */}
-          <Route path="/support" element={<SupportPage />} />
-          <Route path="/support/mine" element={<SupportPage />} />
-          <Route path="/support/requests/:id" element={<SupportPage />} />
-          <Route path="/support/admin" element={<SupportPage />} />
+          <Route path="/support" caseSensitive element={<SupportPage />} />
+          <Route path="/support/mine" caseSensitive element={<SupportPage />} />
+          <Route path="/support/requests/:id" caseSensitive element={<SupportPage />} />
+          <Route path="/support/admin" caseSensitive element={<SupportPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

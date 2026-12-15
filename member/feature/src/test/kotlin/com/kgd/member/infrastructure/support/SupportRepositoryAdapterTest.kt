@@ -44,7 +44,7 @@ class SupportRepositoryAdapterTest :
         ) = atomic {
             repository.submit(key, ip, submission(problem))
         }
-        beforeSpec { ResourceDatabasePopulator(ClassPathResource("memberdb/migration/V3__private_support.sql")).execute(source) }
+        beforeSpec { ResourceDatabasePopulator(ClassPathResource("memberdb/migration/V4__private_support.sql")).execute(source) }
         beforeEach {
             listOf(
                 "support_requests",

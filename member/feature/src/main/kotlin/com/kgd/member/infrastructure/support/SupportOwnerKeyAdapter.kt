@@ -8,7 +8,7 @@ import javax.crypto.spec.SecretKeySpec
 
 @Component
 class SupportOwnerKeyAdapter(
-    @Value("\${support.owner-secret:}") private val secret: String,
+    @Value("\${support.owner-secret:\${SUPPORT_OWNER_SECRET:}}") private val secret: String,
 ) : SupportOwnerKeyPort {
     override fun keyFor(memberId: Long): String? {
         if (secret.length < 32) return null

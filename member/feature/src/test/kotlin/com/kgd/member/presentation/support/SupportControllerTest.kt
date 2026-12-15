@@ -49,16 +49,19 @@ class SupportControllerTest :
         val mapper = JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()
         val mvc =
             MockMvcBuilders
-                .standaloneSetup(SupportController(support, keys, workerToken))
+                .standaloneSetup(SupportController(support, workerToken))
                 .setMessageConverters(JacksonJsonHttpMessageConverter(mapper))
                 .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter())
                 .build()
-        beforeEach { every { keys.keyFor(1) } returns owner }
+        beforeEach {
+            every { keys.keyFor(1) } returns owner
+            every { support.ownerKey(1) } answers { keys.keyFor(1) }
+        }
         val textRepository = mockk<SupportRepositoryPort>(relaxed = true)
 
         fun textMvc(enabled: Boolean = true) =
             MockMvcBuilders
-                .standaloneSetup(SupportController(SupportService(textRepository, enabled), keys, workerToken))
+                .standaloneSetup(SupportController(SupportService(textRepository, enabled, keys), workerToken))
                 .setMessageConverters(JacksonJsonHttpMessageConverter(mapper))
                 .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter())
                 .build()

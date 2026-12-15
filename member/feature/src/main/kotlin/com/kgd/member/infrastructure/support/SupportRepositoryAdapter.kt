@@ -27,7 +27,7 @@ import javax.sql.DataSource
 @Transactional(transactionManager = "memberTransactionManager")
 class SupportRepositoryAdapter(
     @Qualifier("memberDataSource") source: DataSource,
-    @Value("\${support.owner-secret:}") private val ownerSecret: String = "",
+    @Value("\${support.owner-secret:\${SUPPORT_OWNER_SECRET:}}") private val ownerSecret: String = "",
 ) : SupportRepositoryPort {
     private val db = JdbcTemplate(source)
 

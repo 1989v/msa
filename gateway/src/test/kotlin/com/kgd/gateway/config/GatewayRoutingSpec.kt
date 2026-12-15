@@ -200,6 +200,25 @@ class GatewayRoutingSpec(
         }
     }
 
+    Given("private support routing") {
+        Then("owner and admin routes target account and require authentication") {
+            listOf(
+                "/api/v1/support/requests" to "support-private",
+                "/api/v1/admin/support/requests" to "support-admin",
+            ).forEach { (path, routeId) ->
+                val exchange = MockServerWebExchange.from(MockServerHttpRequest.get(path))
+                val match = routeLocator.routes.collectList().block().orEmpty()
+                    .first { Mono.from(it.predicate.apply(exchange)).block() == true }
+                match.id shouldBe routeId
+                match.uri.toString() shouldBe "http://account:8093"
+                status(path) shouldBe 401
+            }
+        }
+        Then("worker endpoints have no public gateway route") {
+            status("/internal/support/jobs/claim") shouldBe 404
+        }
+    }
+
     // ADR-0093 — 재편의 가장 큰 위험은 라우팅이다. 파드가 합쳐지면 목적지 호스트 이름이
     // 바뀌는데, 라우트를 하나 빠뜨려도 게이트웨이는 멀쩡히 뜨고 그 경로만 죽는다
     // (2026-09-11: product 를 commerce 로 옮기고 게이트웨이 이미지가 안 나가 /api/v1/products 가
