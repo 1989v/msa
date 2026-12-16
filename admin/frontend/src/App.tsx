@@ -1,3 +1,4 @@
+import SupportPage from '@/pages/support/SupportPage';
 import { Routes, Route } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
@@ -52,6 +53,7 @@ export default function App() {
       <Route path="/" element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="ranking/*" element={<RankingPage />} />
+        <Route path="support" element={<SupportPage />} />
         <Route path="system" element={<SystemPage />} />
         <Route path="members" element={<MembersPage />} />
         <Route path="place/markets/geometry-requests" element={<MarketGeometryRequestsPage />} />

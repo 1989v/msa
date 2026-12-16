@@ -52,7 +52,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: '랭킹 데이터', icon: BarChart3, to: '/ranking/cafe/drinks', enabled: true },
   { label: '대시보드', icon: LayoutDashboard, to: '/', enabled: true },
-  { label: '문의 관리', icon: MessageSquare, to: externalUrl('', '/support/admin', '/support/admin'), enabled: true, external: true },
+  { label: '문의 관리', icon: MessageSquare, to: '/support', enabled: true },
   { label: '회원 관리', icon: Users, to: '/members', enabled: true },
   { label: '상품 관리', icon: Package, to: '/products', enabled: true },
   { label: '주문 관리', icon: ClipboardList, to: '/orders', enabled: true },

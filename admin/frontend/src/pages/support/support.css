@@ -1,0 +1,28 @@
+.support-management { max-width: 1280px; color: var(--ko-text-primary); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.support-management h1 { font-size: 24px; font-weight: 600; }
+.support-management h2 { font-size: 18px; font-weight: 600; }
+.support-management h3 { font-size: 16px; font-weight: 600; }
+.support-management header { margin-bottom: 24px; }
+.support-management header p, .support-ticket-meta, .support-awaiting, .support-retention { color: var(--ko-text-secondary); }
+.support-management button, .support-management select, .support-management input { font: inherit; }
+.support-management button, .support-management select, .support-management input:not([type=checkbox]) { min-height: 44px; border: 1px solid var(--ko-border-default); border-radius: 8px; padding: 8px 12px; background: var(--ko-surface-1); color: var(--ko-text-primary); }
+.support-management button { cursor: pointer; }
+.support-management button:hover { background: var(--ko-surface-2); }
+.support-management :focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 2px; }
+.support-management button:disabled, .support-management fieldset:disabled { opacity: .5; cursor: default; }
+.support-management label { display: flex; flex-direction: column; gap: 8px; }
+.support-management select, .support-management input { max-width: 100%; }
+.support-ticket, .support-permissions, .support-empty { padding: 24px; margin-bottom: 24px; border: 1px solid var(--ko-border-subtle); border-radius: 12px; background: var(--ko-surface-1); }
+.support-ticket > *, .support-permissions > * { margin-bottom: 12px; }
+.support-ticket-meta { display: flex; flex-wrap: wrap; gap: 16px; font-variant-numeric: tabular-nums; }
+.support-status { border: 1px solid var(--ko-border-default); padding: 0 8px; border-radius: 4px; }
+.support-body { white-space: pre-wrap; }
+.support-admin { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 16px 0; }
+.support-admin label { min-width: 0; flex: 1 1 200px; }
+.support-admin fieldset { width: 100%; display: grid; gap: 12px; }
+.support-admin .support-checkbox { flex-direction: row; align-items: center; min-height: 44px; }
+.support-checkbox input { width: 20px; height: 20px; }
+.support-screenshot { display: block; max-width: 100%; max-height: 600px; object-fit: contain; margin: 12px 0; }
+.support-management a { color: var(--ko-accent-primary); text-decoration: underline; }
+.support-management [role=alert] { color: var(--ko-text-primary); border-left: 3px solid var(--ko-status-warning); padding-left: 12px; }
+@media (max-width: 640px) { .support-ticket, .support-permissions, .support-empty { padding: 16px; } .support-admin { align-items: stretch; } .support-admin > button { width: 100%; } }
