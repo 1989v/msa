@@ -21,6 +21,7 @@ export const KEEP = 10;
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => statSync(join(dir, f)).isFile()) : []);
 const epochOf = (name) => Number.parseInt(name, 10) || 0;
+const legacySupportAdmin = /\/api\/v1\/admin\/support|support-permissions|support-admin|자동 수정 검토 허용/;
 
 export function retainAssets({ prevDir, distAssets, releasesOut, release, now = Date.now(), keep = KEEP }) {
   const prevAssets = join(prevDir, 'assets');
@@ -30,7 +31,14 @@ export function retainAssets({ prevDir, distAssets, releasesOut, release, now = 
     .map((name) => ({ name, files: readFileSync(join(prevLists, name), 'utf8').split('\n').filter(Boolean) }));
   if (lists.length === 0 && existsSync(prevAssets)) lists = [{ name: '0-bootstrap.txt', files: files(prevAssets) }];
   lists.sort((a, b) => epochOf(a.name) - epochOf(b.name) || a.name.localeCompare(b.name));
-  const kept = lists.slice(Math.max(0, lists.length - (keep - 1)));
+  const selected = lists.slice(Math.max(0, lists.length - (keep - 1)));
+  // ADR-0063: preserve old public chunks except the accidentally shipped operator UI.
+  // Only the new image and its copied lists change; previous release files remain intact.
+  const blocked = new Set(selected.flatMap(list => list.files).filter(name => {
+    const source = join(prevAssets, name);
+    return /\.(js|css)$/.test(name) && existsSync(source) && legacySupportAdmin.test(readFileSync(source, 'utf8'));
+  }));
+  const kept = selected.map(list => ({ ...list, files: list.files.filter(name => !blocked.has(name)) }));
 
   const current = files(distAssets);
   const have = new Set(current);

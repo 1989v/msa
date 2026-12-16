@@ -60,4 +60,36 @@ describe('retainAssets — 직전 이미지의 해시 자산을 최근 릴리스
     expect(readdirSync(d.out)).toEqual(['5-dev.txt']);
     expect(r).toEqual({ releases: 1, copied: 0, missing: 0 });
   });
+
+  it.each([false, true])('excludes legacy support admin assets from copied files and lists (manifest: %s)', withManifest => {
+    const d = setup();
+    const old = join(d.prev, 'assets');
+    const bad = {
+      'SupportPage-ADMIN.js': 'const root="/api/v1/admin/support";',
+      'SupportPage-ADMIN.css': '.support-permissions { display:grid }',
+      'other-legacy.css': '.support-admin { display:grid }',
+      'index-legacy.js': 'const label="자동 수정 검토 허용";',
+    };
+    const good = {
+      'SupportPage-OWNER.js': 'const root="/api/v1/support";',
+      'SupportPage-OWNER.css': '.support-page { display:grid }',
+      'index-OLD.js': 'old public shell',
+      'unrelated.js': 'public game logic',
+      'picture.webp': 'support-admin',
+    };
+    put(old, []);
+    for (const [name, content] of Object.entries({ ...bad, ...good })) writeFileSync(join(old, name), content);
+    const names = Object.keys({ ...bad, ...good });
+    if (withManifest) {
+      put(join(d.prev, 'asset-releases'), []);
+      writeFileSync(join(d.prev, 'asset-releases', '1-old.txt'), names.join('\n') + '\n');
+    }
+    put(d.dist, ['SupportPage-NEW.js']);
+    retainAssets({ prevDir: d.prev, distAssets: d.dist, releasesOut: d.out, release: 'safe', now: 2_000 });
+    expect(readdirSync(d.dist).sort()).toEqual([...Object.keys(good), 'SupportPage-NEW.js'].sort());
+    const list = readFileSync(join(d.out, withManifest ? '1-old.txt' : '0-bootstrap.txt'), 'utf8');
+    expect(list.split('\n').filter(Boolean).sort()).toEqual(Object.keys(good).sort());
+    for (const [name, content] of Object.entries(bad)) expect(readFileSync(join(old, name), 'utf8')).toBe(content);
+    if (withManifest) expect(readFileSync(join(d.prev, 'asset-releases', '1-old.txt'), 'utf8')).toBe(names.join('\n') + '\n');
+  });
 });

@@ -33,6 +33,13 @@ it('excludes administrator endpoints, controls and analysis from production supp
   expect(app).toContain('<Route path="/support/admin" caseSensitive element={<SupportAdminRedirect />} />');
 });
 
+it('enforces the production asset boundary in local and image builds', () => {
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+  expect(scripts.build).toMatch(/vite build && node scripts\/check-support-bundle\.mjs/);
+  expect(readFileSync('Dockerfile', 'utf8')).toMatch(/vite build --base \/ && node scripts\/check-support-bundle\.mjs/);
+  expect(readFileSync('Dockerfile', 'utf8')).toMatch(/retain-assets\.mjs[^\n]+ && node scripts\/check-support-bundle\.mjs/);
+});
+
 it.each(['/support/admin', '/support/admin/'])('redirects the legacy %s client route without queries or referrers', pathname => {
   const replace = vi.fn(() => {
     expect(document.querySelector('meta[name="referrer"][content="no-referrer"]')).not.toBeNull();
