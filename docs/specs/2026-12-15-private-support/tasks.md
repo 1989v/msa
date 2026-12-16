@@ -1,13 +1,13 @@
 # 적용 순서
 
-<!-- source: member/feature/src/main/resources/memberdb/migration/V4__private_support.sql, member/feature/src/main/resources/memberdb/migration/V5__support_closed_retention.sql -->
+<!-- source: member/feature/src/main/resources/memberdb/migration/V4__private_support.sql, member/feature/src/main/resources/memberdb/migration/V5__support_closed_retention.sql, member/feature/src/main/resources/memberdb/migration/V6__support_screenshots.sql -->
 
 1. 회원 도메인에 문의 정책과 저장소를 추가한다. 회원 DB의 V4가 신규 테이블만
    생성하는지 확인한다. 소유권 비교 키와 작업자 인증 키는 서로 다르게 준비한다.
 2. 별도 승인을 받은 뒤 격리된 환경에서 V4를 먼저 적용한다. account, gateway,
    관리자 화면, 포털 순서로 적용한다. 외부에서 작업자 경로에 접근할 수 없어야 한다.
 3. [검증 기준](planning/test-quality.md)을 확인하고 두 합성 계정으로 교차 조회를 검사한다.
-   자동 수정 검토는 운영자가 지정한 계정만 허용한다. 파일 첨부는 모두 차단한다.
+   자동 수정 검토는 운영자가 지정한 계정만 허용한다. 이미지 첨부도 운영자가 계정별로 별도 허용한다.
 4. 합성 문의 한 건을 접수하고 대기 상태가 유지되는지 확인한다. 세션에서 한 건을
    가져와 검토하고 결과를 기록한다. 회원에게 내부 검토 결과가 보이지 않아야 한다.
 
@@ -21,7 +21,9 @@
 3. 회원 DB V5는 종료 시각과 인덱스를 추가한다. 기존 종료 건은 적용 시각부터 90일을
    보장한다. MySQL에서 일부만 적용되면 다음 배포 전에 열, 인덱스, Flyway 이력을
    대조한다. 이력만 초기화하거나 기존 종료 시각을 일괄 갱신하지 않는다.
-4. 배포 후 각 서비스의 이미지와 준비 상태를 확인한다. 운영에서는 공개 화면과
+4. 회원 DB V6에 문의별 이미지 저장소를 추가한다. 문의를 삭제하면 이미지도 삭제되고,
+   기존 문의와 기존 계정의 권한은 바뀌지 않는지 격리된 환경에서 확인한다.
+5. 배포 후 account, gateway, portal-fe, admin-fe의 이미지와 준비 상태를 확인한다. 운영에서는 공개 화면과
    비로그인 조회 차단만 확인한다. 접수, 답변, 권한 변경, 삭제 검증은 격리 환경에서 한다.
 
 ## 중지와 복구
@@ -29,7 +31,7 @@
 별도로 예약한 세션이 있으면 일시 중지하고 신규 접수 경로를 닫는다. 진행 중인 작업이 끝나거나
 점유 시간이 지나면 포털과 관리자 화면, 게이트웨이, account 순으로 이전 버전으로
 돌린다. 기존 문의, 소유권 비교 키와 Flyway 이력을 유지한다. 이전 버전의 Flyway가
-상위 버전을 허용하는지는 배포 전에 확인한다. 새 테이블을 삭제하거나 V4를 다시 쓰지 않는다.
+상위 버전을 허용하는지는 배포 전에 확인한다. 새 테이블을 삭제하거나 적용된 마이그레이션을 다시 쓰지 않는다.
 복구 후 대기 건수, 중복 결과와 계정별 조회 범위를 다시 확인한다.
 
 ## 운영 설정
