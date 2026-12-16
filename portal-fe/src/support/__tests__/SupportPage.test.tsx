@@ -5,12 +5,14 @@ import SupportPage from '../SupportPage';
 import { normalLimits, normalWriteLimits } from '../writePolicy';
 import { supportApi, type Ticket, type Grants } from '../api';
 
+const imageReader = vi.hoisted(() => vi.fn());
+vi.mock('../attachment', async importOriginal => ({ ...await importOriginal<typeof import('../attachment')>(), readAttachment: imageReader }));
 const auth = vi.hoisted(() => ({ isLoggedIn: true, userId: '1' }));
 vi.mock('../../shell/AuthContext', () => ({ useAuthContext: () => auth }));
 vi.mock('../../components/GNB', () => ({ default: () => null }));
 vi.mock('../../components/Footer', () => ({ default: () => null }));
 vi.mock('../../seo/useSeo', () => ({ useSeo: () => {} }));
-vi.mock('../api', () => ({ supportApi: { list: vi.fn(), detail: vi.fn(), submit: vi.fn(), reply: vi.fn(), adminGrants: vi.fn(), setGrants: vi.fn(), capabilities: vi.fn() } }));
+vi.mock('../api', () => ({ supportApi: { list: vi.fn(), detail: vi.fn(), submit: vi.fn(), reply: vi.fn(), adminGrants: vi.fn(), setGrants: vi.fn(), capabilities: vi.fn(), activeGrants: vi.fn(), resolveAccount: vi.fn(), screenshot: vi.fn() } }));
 const api = vi.mocked(supportApi);
 const policy = (textEnabled = true) => ({ textEnabled, limits: normalLimits, writeLimits: normalWriteLimits });
 const ticket = (id = 'a', ownerKey = 'owner-a'): Ticket => ({ id, ownerKey, submission: { service: 'portal', page: 'home', category: 'BUG', problem: 'NOT_LOADING' }, status: 'OPEN', createdAt: '2026-12-15T00:00:00Z', reply: null, analysis: 'LOW_RISK_SUGGESTION' });
@@ -22,8 +24,12 @@ beforeEach(() => {
   auth.isLoggedIn = true;
   auth.userId = '1';
   api.capabilities.mockResolvedValue(policy(false));
+  imageReader.mockResolvedValue({ base64: '/9j/AA==', extension: 'jpg', blob: new Blob(['image'], { type: 'image/jpeg' }) });
+  URL.createObjectURL = vi.fn(() => 'blob:private-image');
+  URL.revokeObjectURL = vi.fn();
   api.list.mockResolvedValue([ticket()]);
   api.detail.mockResolvedValue(ticket());
+  api.activeGrants.mockResolvedValue([]);
   api.adminGrants.mockResolvedValue({ attachments: false, autoFix: false });
   api.setGrants.mockResolvedValue({ attachments: false, autoFix: false });
   api.submit.mockResolvedValue(ticket());
@@ -240,15 +246,16 @@ describe('checked text capability', () => {
     expect(problem).toHaveValue('NOT_LOADING');
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
   });
-  it('never enables attachment grants and always writes attachments false', async () => {
+  it('saves attachment grants independently of autoFix', async () => {
     api.adminGrants.mockResolvedValue({ attachments: true, autoFix: true });
     render(view('/support/admin'));
     await screen.findByText('계정별 권한');
     fireEvent.change(screen.getByLabelText('문의한 계정'), { target: { value: 'owner-a' } });
     await waitFor(() => expect(screen.getByLabelText('자동 수정 검토 허용')).toBeEnabled());
-    const attachment = screen.getByLabelText('파일 첨부 허용 (지원하지 않음)');
-    expect(attachment).toBeDisabled();
-    expect(attachment).not.toBeChecked();
+    const attachment = screen.getByLabelText('이미지 첨부 허용');
+    expect(attachment).toBeEnabled();
+    expect(attachment).toBeChecked();
+    fireEvent.click(attachment);
     fireEvent.click(screen.getByRole('button', { name: '계정 권한 저장' }));
     await screen.findByText('계정 권한을 저장했습니다');
     expect(api.setGrants).toHaveBeenCalledWith('owner-a', { attachments: false, autoFix: true });
@@ -469,4 +476,153 @@ describe('category and account writing policy', () => {
     fireEvent.click(screen.getByRole('button', { name: '답변 공개하기' }));
     await screen.findByText('종료된 문의는 종료일로부터 90일 뒤 삭제됩니다.');
   });
+});
+
+
+describe('image attachments and account management', () => {
+  async function compose() {
+    api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
+    render(view('/support'));
+    await screen.findByLabelText('이미지 첨부');
+    fireEvent.change(screen.getByLabelText('제목'), { target: { value: '이미지 첨부 문의 제목' } });
+    fireEvent.change(screen.getByLabelText('내용'), { target: { value: '이미지 첨부 문의의 본문 내용입니다' } });
+  }
+  function choose(name = 'private.jpg') {
+    fireEvent.change(screen.getByLabelText('이미지 첨부'), { target: { files: [new File(['image'], name, { type: 'image/jpeg' })] } });
+  }
+  it('requires acknowledgment and sends original bytes without names or persistence', async () => {
+    const persist = vi.spyOn(Storage.prototype, 'setItem');
+    await compose(); choose();
+    await screen.findByAltText('첨부할 이미지 미리보기');
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    await screen.findByRole('heading', { name: '문의를 접수했습니다' });
+    expect(api.submit).toHaveBeenCalledWith(expect.objectContaining({ screenshotBase64: '/9j/AA==', screenshotExtension: 'jpg' }));
+    expect(JSON.stringify(api.submit.mock.calls)).not.toContain('private.jpg');
+    expect(persist).not.toHaveBeenCalled(); persist.mockRestore();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:private-image');
+  });
+  it('ignores stale file reads, keeps the draft on rejection and permits removal', async () => {
+    await compose();
+    let old!: (value: unknown) => void;
+    imageReader.mockImplementationOnce(() => new Promise(resolve => { old = resolve; }));
+    choose('old.jpg'); choose('new.jpg');
+    await screen.findByAltText('첨부할 이미지 미리보기');
+    fireEvent.click(screen.getByRole('button', { name: '첨부 삭제' }));
+    await act(async () => old({ base64: 'old', extension: 'jpg', blob: new Blob(['old']) }));
+    expect(screen.queryByAltText('첨부할 이미지 미리보기')).not.toBeInTheDocument();
+    imageReader.mockRejectedValueOnce(new Error('invalid'));
+    choose('disguised.jpg');
+    expect(await screen.findByRole('alert')).toHaveTextContent('JPEG');
+    expect(screen.getByLabelText('내용')).toHaveValue('이미지 첨부 문의의 본문 내용입니다');
+  });
+  it('blocks a revoked attachment and keeps it removable while preserving text', async () => {
+    await compose(); choose();
+    await screen.findByAltText('첨부할 이미지 미리보기');
+    fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
+    api.capabilities.mockResolvedValue({ ...policy(), attachments: false });
+    fireEvent.focus(window);
+    await screen.findByText(/현재 첨부할 수 없습니다/);
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '첨부 삭제' }));
+    expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled();
+    expect(screen.getByLabelText('내용')).toHaveValue('이미지 첨부 문의의 본문 내용입니다');
+  });
+  it('retains drafts and refreshes settings after a submission 403', async () => {
+    await compose();
+    api.submit.mockRejectedValueOnce({ response: { status: 403 } });
+    fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('접수 권한이 바뀌었습니다');
+    await waitFor(() => expect(api.capabilities).toHaveBeenCalledTimes(2));
+    expect(screen.getByLabelText('내용')).toHaveValue('이미지 첨부 문의의 본문 내용입니다');
+  });
+  it.each(['/support/requests/a', '/support/admin'])('loads a screenshot only on demand at %s', async route => {
+    api.list.mockResolvedValue([{ ...ticket(), hasScreenshot: true }]);
+    api.detail.mockResolvedValue({ ...ticket(), hasScreenshot: true });
+    api.screenshot.mockResolvedValue({ screenshotBase64: '/9j/AA==' });
+    render(view(route));
+    const button = await screen.findByRole('button', { name: '첨부 이미지 보기' });
+    expect(api.screenshot).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await screen.findByAltText('문의에 첨부한 이미지');
+    expect(api.screenshot).toHaveBeenCalledWith('a', route.endsWith('admin'));
+    expect(screen.getByRole('link', { name: '이미지 내려받기' })).toHaveAttribute('download', 'support-screenshot.jpg');
+  });
+  it('lists grants without a ticket and resolves numeric member IDs without persisting them', async () => {
+    api.list.mockResolvedValue([]);
+    api.activeGrants.mockResolvedValue([{ ownerKey: 'aged-out', attachments: true, autoFix: false }]);
+    api.resolveAccount.mockResolvedValue({ ownerKey: 'resolved' });
+    render(view('/support/admin'));
+    fireEvent.click(await screen.findByRole('button', { name: '작성자 aged-out 권한 관리' }));
+    await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('aged-out'));
+    fireEvent.change(screen.getByLabelText('회원 번호'), { target: { value: '12345' } });
+    fireEvent.click(screen.getByRole('button', { name: '회원 번호로 찾기' }));
+    await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('resolved'));
+    expect(api.resolveAccount).toHaveBeenCalledWith('12345');
+    expect(screen.getByLabelText('회원 번호')).toHaveValue('');
+  });
+});
+
+
+it('a late numeric lookup cannot replace the author selected from a ticket', async () => {
+  let resolve!: (value: { ownerKey: string }) => void;
+  api.resolveAccount.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  api.list.mockResolvedValue([{ ...ticket(), title: '선택할 문의 제목' }]);
+  render(view('/support/admin'));
+  fireEvent.change(await screen.findByLabelText('회원 번호'), { target: { value: '12345' } });
+  fireEvent.click(screen.getByRole('button', { name: '회원 번호로 찾기' }));
+  fireEvent.click(screen.getByRole('button', { name: '이 작성자의 권한 관리' }));
+  await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('owner-a'));
+  await act(async () => resolve({ ownerKey: 'stale-owner' }));
+  expect(api.adminGrants).not.toHaveBeenCalledWith('stale-owner');
+  expect(screen.getByLabelText('문의한 계정')).toHaveValue('owner-a');
+  expect(screen.getByRole('region', { name: '계정별 권한' })).toHaveFocus();
+});
+
+it('does not accept a pending image after access is revoked', async () => {
+  let resolve!: (value: unknown) => void;
+  imageReader.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
+  render(view('/support'));
+  fireEvent.change(await screen.findByLabelText('이미지 첨부'), { target: { files: [new File(['image'], 'test.jpg')] } });
+  api.capabilities.mockResolvedValue({ ...policy(), attachments: false });
+  fireEvent.focus(window);
+  await screen.findByText(/이미지 첨부는 허용된 계정만/);
+  await act(async () => resolve({ base64: '/9j/AA==', extension: 'jpg', blob: new Blob(['image']) }));
+  expect(screen.queryByAltText('첨부할 이미지 미리보기')).not.toBeInTheDocument();
+});
+
+
+it('clears the previous image when a replacement is rejected', async () => {
+  api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
+  render(view('/support'));
+  const input = await screen.findByLabelText('이미지 첨부');
+  fireEvent.change(input, { target: { files: [new File(['image'], 'first.jpg')] } });
+  await screen.findByAltText('첨부할 이미지 미리보기');
+  fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
+  imageReader.mockRejectedValueOnce(new Error('invalid'));
+  fireEvent.change(input, { target: { files: [new File(['bad'], 'invalid.txt')] } });
+  await screen.findByRole('alert');
+  expect(screen.queryByAltText('첨부할 이미지 미리보기')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다')).not.toBeInTheDocument();
+});
+
+it('gives removable image retry guidance on SUPPORT_INVALID and preserves the draft', async () => {
+  api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
+  api.submit.mockRejectedValueOnce({ response: { status: 400, data: { error: { code: 'SUPPORT_INVALID' } } } });
+  render(view('/support'));
+  fireEvent.change(await screen.findByLabelText('이미지 첨부'), { target: { files: [new File(['image'], 'first.jpg')] } });
+  await screen.findByAltText('첨부할 이미지 미리보기');
+  fireEvent.change(screen.getByLabelText('제목'), { target: { value: '보존할 문의 제목입니다' } });
+  fireEvent.change(screen.getByLabelText('내용'), { target: { value: '보존할 문의 본문 내용입니다' } });
+  fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
+  fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('이미지의 형식과 첨부 권한');
+  expect(screen.getByLabelText('내용')).toHaveValue('보존할 문의 본문 내용입니다');
+  fireEvent.click(screen.getByRole('button', { name: '첨부 삭제' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
+  await screen.findByRole('heading', { name: '문의를 접수했습니다' });
+  expect(api.submit.mock.calls[1][0]).not.toHaveProperty('screenshotBase64');
 });

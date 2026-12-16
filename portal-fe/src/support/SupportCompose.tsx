@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { buildLoginHref } from '../auth/auth';
 import { supportApi, type Submission, type Ticket, type Capabilities } from './api';
 import { boundComposition, checkedPolicy, limitTextEdit, normalLimits, normalWriteLimits, retryAfterSeconds, textCount, waitDuration } from './writePolicy';
+import { readAttachment, type Screenshot } from './attachment';
 import { supportError } from './errors';
 import { supportGameLabel } from './gameLabels';
 import { services, pages, categories, gamePages, safeSupportTarget, problemsForCategory } from './targets';
@@ -46,6 +47,13 @@ export default function SupportCompose({ search, owner }: { search: string; owne
   const [error, setError] = useState('');
   const [invalid, setInvalid] = useState<'title' | 'body' | null>(null);
   const [submitted, setSubmitted] = useState<Ticket | null>(null);
+  const [attachment, setAttachment] = useState<Screenshot | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [preview, setPreview] = useState('');
+  const [fileBusy, setFileBusy] = useState(false);
+  const [fileError, setFileError] = useState('');
+  const fileRevision = useRef(0);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -100,12 +108,44 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     composition.current = null;
   }
   const enabled = capability === 'enabled';
+  const attachmentsEnabled = enabled && policy?.attachments === true;
+  const attachmentAccess = useRef(false);
+  attachmentAccess.current = attachmentsEnabled;
+  useEffect(() => {
+    const generation = fileRevision;
+    if (!attachmentsEnabled) { generation.current++; setFileBusy(false); }
+    return () => { generation.current++; };
+  }, [attachmentsEnabled]);
+  useEffect(() => {
+    if (!attachment) { setPreview(''); return; }
+    const url = URL.createObjectURL(attachment.blob);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [attachment]);
+  async function chooseFile(file?: File) {
+    const revision = ++fileRevision.current;
+    setFileError('');
+    setAcknowledged(false);
+    setAttachment(null);
+    if (fileRef.current) fileRef.current.value = '';
+    setFileBusy(false);
+    if (!file) return;
+    setFileBusy(true);
+    try {
+      const image = await readAttachment(file);
+      if (revision === fileRevision.current && attachmentAccess.current) setAttachment(image);
+    } catch {
+      if (revision === fileRevision.current) setFileError('JPEG(.jpg, .jpeg) 또는 PNG(.png) 이미지를 선택해 주세요. 640KiB 이하, 가로·세로 각각 2,048픽셀까지 첨부할 수 있습니다.');
+    } finally { if (revision === fileRevision.current) setFileBusy(false); }
+  }
   const ready = capability === 'enabled' || capability === 'disabled';
   const showText = capability !== 'disabled' || !!title || !!body;
   const hint = hints[input.category] ?? hints.BUG;
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!owner || busy || !ready || cooldown > 0) return;
+    if (!owner || busy || fileBusy || !ready || cooldown > 0) return;
+    if (attachment !== null && !attachmentsEnabled) { setError('파일 첨부 권한을 다시 확인해 주세요. 첨부를 삭제한 뒤에는 파일 없이 접수할 수 있습니다.'); return; }
+    if (attachment && !acknowledged) { setError('이미지에서 개인정보를 지웠는지 확인해 주세요.'); return; }
     const target = safeSupportTarget(input.service, input.page);
     if (target.service !== input.service || target.page !== input.page || !Object.hasOwn(categories, input.category) || !Object.hasOwn(problemsForCategory(input.category), input.problem)) {
       setError('문의 종류와 대상을 다시 선택해 주세요');
@@ -127,12 +167,16 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     setError('');
     setInvalid(null);
     try {
-      const result = await supportApi.submit(enabled ? { ...input, title: title.trim(), body: body.trim() } : input);
+      const result = await supportApi.submit(enabled ? { ...input, title: title.trim(), body: body.trim(), ...(attachmentsEnabled && attachment !== null ? { screenshotBase64: attachment.base64, screenshotExtension: attachment.extension } : {}) } : input);
       setTitle('');
       setBody('');
+      setAttachment(null);
       setSubmitted(result);
     } catch (error) {
-      setError(supportError(error));
+      const forbidden = (error as { response?: { status?: number } })?.response?.status === 403;
+      const invalidImage = attachment !== null && (error as { response?: { status?: number; data?: { error?: { code?: string } } } })?.response?.status === 400 && (error as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code === 'SUPPORT_INVALID';
+      setError(invalidImage ? '이미지의 형식과 첨부 권한을 확인해 주세요. 첨부를 삭제한 뒤 파일 없이 다시 접수할 수 있습니다. 작성한 글은 그대로 남아 있습니다.' : forbidden ? '접수 권한이 바뀌었습니다. 설정을 다시 확인한 뒤 첨부를 삭제하거나 다시 접수해 주세요. 작성한 글은 그대로 남아 있습니다.' : supportError(error));
+      if (forbidden || invalidImage) setRevision(value => value + 1);
       const status = (error as { response?: { status?: number } })?.response?.status;
       const seconds = status === 429 ? retryAfterSeconds(error) : null;
       if (seconds) { setCooldown(seconds); setCooldownUntil(Date.now() + seconds * 1000); }
@@ -170,7 +214,20 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     {(titleCount > limits.titleMax || bodyCount > limits.bodyMax) && <p className="support-error">문의 종류나 작성 한도가 바뀌었습니다. 글자 수를 줄여 접수해 주세요. 작성한 글은 지워지지 않습니다.</p>}
     {error && <p className="support-error" id="support-validation" role="alert">{error}</p>}
     {capability === 'disabled' && <p className="support-notice">현재는 선택한 항목만 접수합니다. 직접 작성한 글이나 파일은 보낼 수 없습니다.{(title || body) && ' 작성한 글은 전송되지 않습니다.'}</p>}
-    <p className="support-privacy" id="support-privacy"><LockIcon />문의와 답변은 비공개입니다. 개인정보와 연락처, 인터넷 주소, HTML은 적지 마세요. 파일은 첨부할 수 없습니다.</p>
+    {(attachmentsEnabled || attachment !== null) && <section className="support-field" aria-label="첨부할 이미지">
+      <label htmlFor="support-file">이미지 첨부</label>
+      <p>JPEG(.jpg, .jpeg) 또는 PNG(.png) 이미지 1개를 첨부할 수 있습니다. 640KiB 이하, 가로·세로 각각 2,048픽셀까지 지원합니다. 텍스트 파일은 지원하지 않습니다.</p>
+      <input id="support-file" ref={fileRef} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" disabled={busy || !attachmentsEnabled} onChange={event => { void chooseFile(event.target.files?.[0]); }} />
+      {fileBusy && <p role="status">이미지를 확인하는 중…</p>}
+      {fileError && <p role="alert">{fileError}</p>}
+      {attachment !== null && <>
+        {preview && <img className="support-screenshot" src={preview} alt="첨부할 이미지 미리보기" />}
+        <p>이미지 1개{!attachmentsEnabled && ' · 현재 첨부할 수 없습니다.'}</p>
+        <label className="support-checkbox"><input type="checkbox" disabled={busy} checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)} />이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다</label>
+        <button type="button" disabled={busy} onClick={() => { fileRevision.current++; setAttachment(null); setAcknowledged(false); setFileBusy(false); setFileError(''); if (fileRef.current) fileRef.current.value = ''; }}>첨부 삭제</button>
+      </>}
+    </section>}
+    <p className="support-privacy" id="support-privacy"><LockIcon />문의와 답변은 비공개입니다. 개인정보와 연락처, 인터넷 주소, HTML은 적지 마세요. {attachmentsEnabled ? '이미지에서도 개인정보를 지운 뒤 첨부해 주세요.' : '이미지 첨부는 허용된 계정만 사용할 수 있습니다. 이미지가 필요하면 문의 내용에 첨부 권한을 요청해 주세요.'}</p>
     <fieldset className="support-context" disabled={busy}>
       <legend>문의 대상</legend>
       <div className="support-context-fields">
@@ -187,7 +244,7 @@ export default function SupportCompose({ search, owner }: { search: string; owne
     <p className="support-write-limits">{owner && !policy ? '계정별 접수 한도를 확인한 뒤 접수할 수 있습니다.' : <>접수 한도: 1분 {writeLimits.minute}건 · 1시간 {writeLimits.hour}건 · 하루 {writeLimits.day}건{!owner && ' · 로그인 후 계정별 한도를 확인합니다.'}</>}</p>
     {cooldown > 0 && <p className="support-cooldown" role="status">{waitDuration(cooldown)} 뒤 다시 접수할 수 있습니다. 작성한 글은 그대로 남아 있습니다.</p>}
     <div className="support-submit-row">
-      {owner ? <><p>답변은 내 문의에서 확인할 수 있습니다.<br />같은 내용은 10분 뒤 다시 접수할 수 있습니다.</p><button className="support-primary" disabled={busy || !ready || cooldown > 0}>{busy ? '접수 중…' : '문의 접수하기'}<span aria-hidden="true">→</span></button></> : <SupportLogin draft />}
+      {owner ? <><p>답변은 내 문의에서 확인할 수 있습니다.<br />같은 내용은 10분 뒤 다시 접수할 수 있습니다.</p><button className="support-primary" disabled={busy || fileBusy || !ready || cooldown > 0 || (attachment !== null && (!attachmentsEnabled || !acknowledged))}>{busy ? '접수 중…' : '문의 접수하기'}<span aria-hidden="true">→</span></button></> : <SupportLogin draft />}
     </div>
   </form>;
 }
