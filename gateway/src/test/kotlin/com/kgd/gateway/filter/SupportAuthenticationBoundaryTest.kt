@@ -124,6 +124,23 @@ class SupportAuthenticationBoundaryTest : BehaviorSpec({
             admin.response.statusCode shouldBe HttpStatus.SERVICE_UNAVAILABLE
             forwarded shouldBe null
         }
+        Then("selected admin routes enforce Host and Origin before auth independent of path spelling") {
+            val adminConfig = config.copy(requiredRoles = listOf("ROLE_ADMIN"), supportAdminBoundary = true)
+            listOf("/api/v1/%61dmin/support/requests", "/any-selected-route").forEach { path ->
+                val wrongHost = MockServerWebExchange.from(MockServerHttpRequest.get(path)
+                    .header("Host", "1989v.com").header("Authorization", "Bearer invalid")
+                    .header("X-Forwarded-Host", "admin.1989v.com").build())
+                filter.apply(adminConfig).filter(wrongHost, chain).block()
+                wrongHost.response.statusCode shouldBe HttpStatus.NOT_FOUND
+                val wrongOrigin = MockServerWebExchange.from(MockServerHttpRequest.get(path)
+                    .header("Host", "admin.1989v.com").header("Origin", "https://1989v.com")
+                    .header("Authorization", "Bearer $adminToken").build())
+                filter.apply(adminConfig).filter(wrongOrigin, chain).block()
+                wrongOrigin.response.statusCode shouldBe HttpStatus.FORBIDDEN
+            }
+            verify(exactly = 0) { redis.hasKey(any<String>()) }
+            forwarded shouldBe null
+        }
         Then("missing shared gateway token fails closed even for authenticated reads") {
             val unavailable = AuthenticationGatewayFilter(JwtTokenValidator(jwt), redis, "1989v.com", "")
             val exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/support/capabilities")

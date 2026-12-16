@@ -34,6 +34,18 @@ Spring Cloud Gateway 기반 API Gateway.
 | `wishlist-shared-public` | `GET /api/v1/wishlist/shared/{token}` (한 세그먼트) | `account:8093` | `X-User-Id`·`X-User-Roles`·`Authorization` 제거 + `shortLinkLimit` 레이트리밋, 인증 필터 없음 | `wishlist-count-public` 다음, `wishlist-service` 앞 — 같은 접두의 쓰기·하위 경로는 `wishlist-service` 가 로그인으로 막는다 (ADR-0107) |
 | `short-link-collection` | `/c`, `/c/**` | `account:8093` | 위와 같은 헤더 제거 + `shortLinkLimit`, `stripPrefix(0)`, 인증 필터 없음 | `short-link-content` 다음. apex 인그레스 단축 주소 블록의 `/c` 가 이리로 온다 (ADR-0107 §5) |
 
+## Private support boundary
+
+`/api/v1/admin/support/**` requires the literal `Host: admin.1989v.com` (optional `:443`).
+Other, missing, duplicate or malformed Host values return 404 before authentication and CORS;
+`Forwarded` and `X-Forwarded-Host` cannot select the trusted host. The early WebFilter covers
+normalized path segments and the selected admin route repeats the boundary independently.
+When Origin is present it must be exactly `https://admin.1989v.com`, including on reads and
+preflights. Cookie writes require this Origin. No local admin exception is enabled.
+Cloudflare Access remains the edge boundary (ADR-0063), followed by signed access-token
+validation, `ROLE_ADMIN`, revocation checks and the existing support write guards (ADR-0101).
+Owner-private `/api/v1/support/**` keeps its existing authentication and Origin policy.
+
 ## Constraints
 
 - 비즈니스 로직 수행 금지

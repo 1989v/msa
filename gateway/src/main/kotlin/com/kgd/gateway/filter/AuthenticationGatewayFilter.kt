@@ -41,6 +41,7 @@ class AuthenticationGatewayFilter(
         val rejectInvalidCredentials: Boolean = false,
         val sameOriginWrites: Boolean = false,
         val supportBoundary: Boolean = false,
+        val supportAdminBoundary: Boolean = false,
     )
 
     private val log = KotlinLogging.logger {}
@@ -123,6 +124,9 @@ class AuthenticationGatewayFilter(
     }
 
     private fun authenticateSupport(exchange: ServerWebExchange, chain: GatewayFilterChain, config: Config): Mono<Void> {
+        if (config.supportAdminBoundary) {
+            SupportAdminBoundaryFilter.rejectInvalidRequest(exchange)?.let { return it }
+        }
         val request = exchange.request
         val authorization = request.headers[HttpHeaders.AUTHORIZATION].orEmpty()
         val cookies = request.cookies[ACCESS_COOKIE].orEmpty()
@@ -152,7 +156,10 @@ class AuthenticationGatewayFilter(
             return SupportWriteErrors.respond(exchange, HttpStatus.FORBIDDEN, "SUPPORT_FORBIDDEN")
         }
         val write = request.method !in SAFE_METHODS
-        if (write && bearer == null && !supportCookieOrigin(request)) {
+        val cookieOriginAllowed = if (config.supportAdminBoundary || SupportAdminBoundaryFilter.isAdminSupport(request.path.value())) {
+            SupportAdminBoundaryFilter.allowsOrigin(request.headers[HttpHeaders.ORIGIN].orEmpty())
+        } else supportCookieOrigin(request)
+        if (write && bearer == null && !cookieOriginAllowed) {
             return SupportWriteErrors.respond(exchange, HttpStatus.FORBIDDEN, "SUPPORT_FORBIDDEN")
         }
         if (supportGatewayToken.length < 32) {

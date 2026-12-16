@@ -130,7 +130,7 @@ class GatewayRouteConfig(
             }
             .route("support-admin") { r ->
                 r.path("/api/v1/admin/support/**")
-                    .filters { f -> f.filter(authFilter.apply(adminConfig().copy(supportBoundary = true))).filter(supportWriteGuardFilter.filter(admin = true)) }
+                    .filters { f -> f.filter(authFilter.apply(adminConfig().copy(supportBoundary = true, supportAdminBoundary = true))).filter(supportWriteGuardFilter.filter(admin = true)) }
                     .uri("http://account:8093")
             }
             .route("support-private") { r ->

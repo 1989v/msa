@@ -62,6 +62,7 @@ class SupportAccessRouteSpec(
 
     fun status(path: String, token: String? = roleless, method: HttpMethod = HttpMethod.GET): Int =
         client.method(method).uri(path).apply { token?.let { header("Authorization", "Bearer $it") } }
+            .header("Host", if (path.startsWith("/api/v1/admin/support")) "admin.1989v.com" else "1989v.com")
             .header("X-User-Id", "999").header("X-User-Roles", "ROLE_ADMIN")
             .header("Content-Type", "application/json").bodyValue("{}")
             .exchange().returnResult(String::class.java).status.value()
@@ -120,12 +121,65 @@ class SupportAccessRouteSpec(
         }
         Then("revoked tokens and an unavailable revocation store are denied") {
             every { redis.hasKey(any<String>()) } returns Mono.just(true)
+            client.get().uri("/api/v1/admin/support/requests").header("Host", "admin.1989v.com")
+                .cookie("portal_access_token", admin).exchange().expectStatus().isUnauthorized
             status("/api/v1/support/capabilities") shouldBe 401
             every { redis.hasKey(any<String>()) } returns Mono.error(IllegalStateException("offline"))
+            client.get().uri("/api/v1/admin/support/requests").header("Host", "admin.1989v.com")
+                .cookie("portal_access_token", admin).exchange().expectStatus().isEqualTo(503)
             status("/api/v1/support/capabilities") shouldBe 503
             status("/api/v1/admin/support/requests", admin) shouldBe 503
             every { redis.hasKey(any<String>()) } returns Mono.empty()
             status("/api/v1/support/capabilities") shouldBe 503
+            Boundary.received.size shouldBe 0
+        }
+        Then("admin cookies support reads replies and grants only on the protected host") {
+            listOf(
+                HttpMethod.GET to "/api/v1/admin/support/requests",
+                HttpMethod.POST to "/api/v1/admin/support/requests/ticket/reply",
+                HttpMethod.PUT to "/api/v1/admin/support/grants/7",
+            ).forEach { (method, path) ->
+                client.method(method).uri(path).header("Host", "admin.1989v.com")
+                    .cookie("portal_access_token", admin).header("Origin", "https://admin.1989v.com")
+                    .header("Content-Type", "application/json").bodyValue("{}")
+                    .exchange().expectStatus().isNoContent
+                Boundary.received.last().roles shouldBe "ROLE_ADMIN"
+                client.method(method).uri(path).header("Host", "admin.1989v.com")
+                    .cookie("portal_access_token", roleless).header("Origin", "https://admin.1989v.com")
+                    .exchange().expectStatus().isForbidden
+            }
+            client.get().uri("/api/v1/admin/support/requests").header("Host", "admin.1989v.com:443")
+                .cookie("portal_access_token", admin).exchange().expectStatus().isNoContent
+        }
+        Then("admin routes reject apex and forwarded host spoofs before authentication") {
+            listOf(HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT).forEach { method ->
+                listOf("1989v.com", "rt.1989v.com", "localhost", "admin.1989v.com:444").forEach { host ->
+                    listOf(false, true).forEach { cookie ->
+                        client.method(method).uri("/api/v1/admin/support/requests")
+                            .header("Host", host).header("X-Forwarded-Host", "admin.1989v.com")
+                            .header("Forwarded", "host=admin.1989v.com;proto=https")
+                            .apply { if (cookie) cookie("portal_access_token", admin) else header("Authorization", "Bearer $admin") }
+                            .exchange().expectStatus().isNotFound
+                    }
+                }
+            }
+            Boundary.received.size shouldBe 0
+        }
+        Then("admin Origin is exact for cookies and cross-origin reads and preflights stay closed") {
+            listOf(null, "https://1989v.com", "https://blog.1989v.com", "http://admin.1989v.com",
+                "https://admin.1989v.com:443", "https://admin.1989v.com/", "null").forEach { origin ->
+                listOf(HttpMethod.POST, HttpMethod.PUT).forEach { method ->
+                    client.method(method).uri("/api/v1/admin/support/grants/7").header("Host", "admin.1989v.com")
+                        .cookie("portal_access_token", admin).apply { origin?.let { header("Origin", it) } }
+                        .exchange().expectStatus().isForbidden
+                }
+                if (origin != null) listOf(HttpMethod.GET, HttpMethod.OPTIONS).forEach { method ->
+                    client.method(method).uri("/api/v1/admin/support/requests").header("Host", "admin.1989v.com")
+                        .header("Authorization", "Bearer $admin").header("Origin", origin)
+                        .header("Access-Control-Request-Method", "GET").exchange()
+                        .expectStatus().isForbidden.expectHeader().doesNotExist("Access-Control-Allow-Origin")
+                }
+            }
             Boundary.received.size shouldBe 0
         }
         Then("cookie writes retain CSRF protection and malformed bearer never falls back to a cookie") {

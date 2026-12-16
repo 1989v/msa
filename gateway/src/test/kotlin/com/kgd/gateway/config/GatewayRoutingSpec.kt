@@ -211,7 +211,9 @@ class GatewayRoutingSpec(
                     .first { Mono.from(it.predicate.apply(exchange)).block() == true }
                 match.id shouldBe routeId
                 match.uri.toString() shouldBe "http://account:8093"
-                status(path) shouldBe 401
+                client.get().uri(path).header("Host", if (routeId == "support-admin") "admin.1989v.com" else "1989v.com")
+                    .exchange().expectStatus().isUnauthorized
+                if (routeId == "support-admin") status(path) shouldBe 404
             }
         }
         Then("worker endpoints have no public gateway route") {
