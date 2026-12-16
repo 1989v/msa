@@ -1,5 +1,6 @@
 package com.kgd.member.application.support.port
 
+import com.kgd.member.domain.support.SupportAccountGrants
 import com.kgd.member.domain.support.SupportClaim
 import com.kgd.member.domain.support.SupportGrants
 import com.kgd.member.domain.support.SupportStatus
@@ -14,6 +15,7 @@ interface SupportRepositoryPort {
         submission: SupportSubmission,
         text: SupportText? = null,
         administrator: Boolean = false,
+        screenshot: ByteArray? = null,
     ): SupportTicket
 
     fun list(
@@ -28,6 +30,10 @@ interface SupportRepositoryPort {
     ): SupportTicket?
 
     fun checkRead(reader: String)
+
+    fun screenshot(id: String, owner: String?, reader: String): ByteArray?
+
+    fun activeGrants(): List<SupportAccountGrants>
 
     fun grants(owner: String): SupportGrants
 

@@ -1,6 +1,7 @@
 package com.kgd.member.infrastructure.support
 
 import com.kgd.member.application.support.port.SupportRepositoryPort
+import com.kgd.member.domain.support.SupportAccountGrants
 import com.kgd.member.domain.support.SupportCategory
 import com.kgd.member.domain.support.SupportClaim
 import com.kgd.member.domain.support.SupportGrants
@@ -30,6 +31,7 @@ class SupportRepositoryAdapter(
     @Value("\${support.owner-secret:\${SUPPORT_OWNER_SECRET:}}") private val ownerSecret: String = "",
 ) : SupportRepositoryPort {
     private val db = JdbcTemplate(source)
+    private val ticketSelect = "SELECT *, EXISTS(SELECT 1 FROM support_screenshots WHERE ticket_id=support_requests.id) AS has_screenshot FROM support_requests"
 
     private fun ticket(
         r: ResultSet,
@@ -49,6 +51,7 @@ class SupportRepositoryAdapter(
         r.getString("analysis_code"),
         r.getString("title"),
         r.getString("body"),
+        r.getBoolean("has_screenshot"),
     )
 
     private fun rows(
@@ -100,22 +103,27 @@ class SupportRepositoryAdapter(
         submission: SupportSubmission,
         text: SupportText?,
         administrator: Boolean,
+        screenshot: ByteArray?,
     ): SupportTicket {
         submission.validate()
         // A stable lock order avoids deadlocks across concurrent account/IP requests.
         listOf(owner, ipKey).sorted().forEach(::lock)
-        val trusted = grants(owner).autoFix
+        val grants = grants(owner)
+        require(screenshot == null || grants.attachments) { "Support attachments are not allowed" }
+        val trusted = grants.autoFix
         text?.validate(SupportPolicy.textLimits(submission.category, trusted || administrator))
+        val contentKey = if (screenshot == null) text?.fingerprint ?: "" else java.security.MessageDigest.getInstance("SHA-256")
+            .digest((text?.fingerprint ?: "").toByteArray() + screenshot).joinToString("") { "%02x".format(it) }
         val now = Instant.now()
         val existing =
             rows(
-                "SELECT * FROM support_requests WHERE owner_key=? AND service=? AND page_key=? AND category=? AND problem=? AND content_key=? AND created_at>? ORDER BY created_at DESC LIMIT 1",
+                "$ticketSelect WHERE owner_key=? AND service=? AND page_key=? AND category=? AND problem=? AND content_key=? AND created_at>? ORDER BY created_at DESC LIMIT 1",
                 owner,
                 submission.service,
                 submission.page,
                 submission.category.name,
                 submission.problem.name,
-                text?.fingerprint ?: "",
+                contentKey,
                 Timestamp.from(now.minusSeconds(SupportPolicy.DUPLICATE_SECONDS)),
             ).firstOrNull()
         if (existing != null) return existing
@@ -139,9 +147,10 @@ class SupportRepositoryAdapter(
             Timestamp.from(now),
             text?.title,
             text?.body,
-            text?.fingerprint ?: "",
+            contentKey,
         )
-        return rows("SELECT * FROM support_requests WHERE id=?", id).single()
+        if (screenshot != null) db.update("INSERT INTO support_screenshots(ticket_id,image_data) VALUES (?,?)", id, screenshot)
+        return rows("$ticketSelect WHERE id=?", id).single()
     }
 
     override fun list(
@@ -150,9 +159,9 @@ class SupportRepositoryAdapter(
     ): List<SupportTicket> {
         rate(reader, "READ", SupportPolicy.READ_WINDOWS)
         return if (owner == null) {
-            rows("SELECT * FROM support_requests ORDER BY created_at DESC LIMIT 100")
+            rows("$ticketSelect ORDER BY created_at DESC LIMIT 100")
         } else {
-            rows("SELECT * FROM support_requests WHERE owner_key=? ORDER BY created_at DESC LIMIT 100", owner)
+            rows("$ticketSelect WHERE owner_key=? ORDER BY created_at DESC LIMIT 100", owner)
         }
     }
 
@@ -163,15 +172,29 @@ class SupportRepositoryAdapter(
     ): SupportTicket? {
         rate(reader, "READ", SupportPolicy.READ_WINDOWS)
         return if (owner == null) {
-            rows("SELECT * FROM support_requests WHERE id=?", id).firstOrNull()
+            rows("$ticketSelect WHERE id=?", id).firstOrNull()
         } else {
-            rows("SELECT * FROM support_requests WHERE id=? AND owner_key=?", id, owner).firstOrNull()
+            rows("$ticketSelect WHERE id=? AND owner_key=?", id, owner).firstOrNull()
         }
     }
 
     override fun checkRead(reader: String) {
         rate(reader, "READ", SupportPolicy.READ_WINDOWS)
     }
+
+    override fun screenshot(id: String, owner: String?, reader: String): ByteArray? {
+        rate(reader, "READ", SupportPolicy.READ_WINDOWS)
+        return db.query(
+            "SELECT image_data FROM support_screenshots s JOIN support_requests r ON r.id=s.ticket_id WHERE r.id=?" + if (owner == null) "" else " AND r.owner_key=?",
+            { row, _ -> row.getBytes("image_data") },
+            *if (owner == null) arrayOf(id) else arrayOf(id, owner),
+        ).firstOrNull()
+    }
+
+    override fun activeGrants(): List<SupportAccountGrants> = db.query(
+        "SELECT owner_key,attachments,auto_fix FROM support_grants WHERE attachments=TRUE OR auto_fix=TRUE ORDER BY owner_key",
+        { row, _ -> SupportAccountGrants(row.getString("owner_key"), row.getBoolean("attachments"), row.getBoolean("auto_fix")) },
+    )
 
     override fun grants(owner: String): SupportGrants =
         db
@@ -187,7 +210,6 @@ class SupportRepositoryAdapter(
         grants: SupportGrants,
     ): SupportGrants {
         require(owner.matches(Regex("[0-9a-f]{64}")))
-        require(!grants.attachments) { "Attachments are not available" }
         lock(owner)
         db.update(
             "INSERT INTO support_grants(owner_key,attachments,auto_fix) VALUES (?,?,?) ON DUPLICATE KEY UPDATE attachments=VALUES(attachments), auto_fix=VALUES(auto_fix)",
@@ -204,7 +226,7 @@ class SupportRepositoryAdapter(
         status: SupportStatus,
     ): SupportTicket? {
         require(reply in SupportPolicy.REPLIES)
-        val previous = rows("SELECT * FROM support_requests WHERE id=? FOR UPDATE", id).firstOrNull() ?: return null
+        val previous = rows("$ticketSelect WHERE id=? FOR UPDATE", id).firstOrNull() ?: return null
         val closedAt = if (status == SupportStatus.CLOSED) {
             if (previous.status == SupportStatus.CLOSED) {
                 db.queryForObject("SELECT closed_at FROM support_requests WHERE id=?", Timestamp::class.java, id) ?: Timestamp.from(Instant.now())
@@ -219,7 +241,7 @@ class SupportRepositoryAdapter(
         } else if (previous.status == SupportStatus.CLOSED) {
             db.update("UPDATE support_requests SET job_state='READY',attempts=0,next_attempt=?,completed_token=NULL WHERE id=?", Timestamp.from(Instant.now()), id)
         }
-        return rows("SELECT * FROM support_requests WHERE id=?", id).firstOrNull()
+        return rows("$ticketSelect WHERE id=?", id).firstOrNull()
     }
 
     override fun claim(): SupportClaim? {
@@ -230,7 +252,7 @@ class SupportRepositoryAdapter(
         )
         val ticket =
             rows(
-                "SELECT * FROM support_requests WHERE status<>'CLOSED' AND attempts<5 AND next_attempt<=? AND (job_state='READY' OR (job_state='CLAIMED' AND lease_until<?)) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED",
+                "$ticketSelect WHERE status<>'CLOSED' AND attempts<5 AND next_attempt<=? AND (job_state='READY' OR (job_state='CLAIMED' AND lease_until<?)) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED",
                 now,
                 now,
             ).firstOrNull()
@@ -254,7 +276,7 @@ class SupportRepositoryAdapter(
     ): Boolean {
         require(result in SupportPolicy.RESULTS)
         require(result != "REVIEW_PENDING" || retry)
-        val row = db.queryForList("SELECT * FROM support_requests WHERE id=? FOR UPDATE", id).firstOrNull() ?: return false
+        val row = db.queryForList("$ticketSelect WHERE id=? FOR UPDATE", id).firstOrNull() ?: return false
         if (row["status"] == SupportStatus.CLOSED.name) return false
         if (row["completed_token"] == token) return true
         if (row["lease_token"] != token || row["job_state"] != "CLAIMED" ||

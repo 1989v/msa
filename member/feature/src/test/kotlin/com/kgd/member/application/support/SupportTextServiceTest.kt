@@ -34,7 +34,7 @@ class SupportTextServiceTest :
                 val captured = slot<SupportText>()
                 val ticket = SupportTicket(UUID.randomUUID().toString(), owner, submission, SupportStatus.OPEN, Instant.now())
                 every { repository.submit(owner, ip, submission, capture(captured), false) } returns ticket
-                val service = SupportService(repository, ownerKeys = mockk())
+                val service = SupportService(repository, ownerKeys = mockk(), members = mockk(), screenshots = mockk())
                 service.capabilities().textEnabled shouldBe true
                 service.submit(owner, ip, submission, " $title ", " $body ")
                 captured.captured.title shouldBe title
@@ -42,7 +42,7 @@ class SupportTextServiceTest :
             }
             Then("enabled text requires both fields and rejects personal data before any persistence") {
                 val repository = mockk<SupportRepositoryPort>()
-                val service = SupportService(repository, ownerKeys = mockk())
+                val service = SupportService(repository, ownerKeys = mockk(), members = mockk(), screenshots = mockk())
                 shouldThrow<IllegalArgumentException> { service.submit(owner, ip, submission) }
                 shouldThrow<SupportPersonalDataException> { service.submit(owner, ip, submission, title, "문의: test@example.test") }
                 verify(exactly = 0) { repository.submit(any(), any(), any(), any(), any()) }
@@ -51,19 +51,41 @@ class SupportTextServiceTest :
                 val repository = mockk<SupportRepositoryPort>()
                 val ticket = SupportTicket(UUID.randomUUID().toString(), owner, submission, SupportStatus.OPEN, Instant.now())
                 every { repository.submit(owner, ip, submission, null, false) } returns ticket
-                val service = SupportService(repository, false, mockk())
+                val service = SupportService(repository, false, mockk(), mockk(), mockk())
                 service.capabilities().textEnabled shouldBe false
                 service.submit(owner, ip, submission).id shouldBe ticket.id
                 shouldThrow<SupportTextDisabledException> { service.submit(owner, ip, submission, title, body) }
                 verify(exactly = 1) { repository.submit(any(), any(), any(), any(), any()) }
             }
-            Then("attachments cannot be enabled and old attachment grants are never exposed as enabled") {
+            Then("screenshots require grants and enabled text before any expensive decoding") {
                 val repository = mockk<SupportRepositoryPort>()
-                val service = SupportService(repository, ownerKeys = mockk())
+                val images = mockk<com.kgd.member.application.support.port.SupportScreenshotPort>()
+                val service = SupportService(repository, ownerKeys = mockk(), members = mockk(), screenshots = images)
+                every { repository.grants(owner) } returns SupportGrants(autoFix = true)
+                shouldThrow<IllegalArgumentException> { service.submit(owner, ip, submission, title, body, true, "aGVsbG8=", "png") }
+                verify(exactly = 0) { images.sanitize(any(), any()) }
+                val disabled = SupportService(repository, false, mockk(), mockk(), images)
+                shouldThrow<SupportTextDisabledException> { disabled.submit(owner, ip, submission, screenshotBase64 = "aGVsbG8=", screenshotExtension = "png") }
+                verify(exactly = 0) { images.sanitize(any(), any()) }
+            }
+            Then("member resolution verifies an existing local member before deriving an owner key") {
+                val members = mockk<com.kgd.member.application.member.port.MemberRepositoryPort>()
+                val keys = mockk<com.kgd.member.application.support.port.SupportOwnerKeyPort>()
+                val service = SupportService(mockk(), ownerKeys = keys, members = members, screenshots = mockk())
+                every { members.findById(42) } returns null
+                service.resolveOwner(42) shouldBe null
+                verify(exactly = 0) { keys.keyFor(any()) }
+                every { members.findById(42) } returns mockk()
+                every { keys.keyFor(42) } returns owner
+                service.resolveOwner(42) shouldBe owner
+            }
+            Then("attachment grants remain independent from auto fix") {
+                val repository = mockk<SupportRepositoryPort>()
+                val service = SupportService(repository, ownerKeys = mockk(), members = mockk(), screenshots = mockk())
                 every { repository.grants(owner) } returns SupportGrants(true, true)
-                service.grants(owner) shouldBe SupportGrants(false, true)
-                shouldThrow<IllegalArgumentException> { service.setGrants(owner, SupportGrants(true, true)) }
-                verify(exactly = 0) { repository.setGrants(any(), any()) }
+                service.grants(owner) shouldBe SupportGrants(true, true)
+                every { repository.setGrants(owner, SupportGrants(true, false)) } returns SupportGrants(true, false)
+                service.setGrants(owner, SupportGrants(true, false)) shouldBe SupportGrants(true, false)
             }
         }
     })

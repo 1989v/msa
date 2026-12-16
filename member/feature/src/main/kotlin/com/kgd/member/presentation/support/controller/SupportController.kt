@@ -69,7 +69,7 @@ class SupportController(
         @RequestHeader("X-User-Roles", defaultValue = "ROLE_USER") roles: String,
     ): ApiResponse<PublicSupportTicket> {
         require(ipKey.matches(Regex("[0-9a-f]{64}")))
-        return ApiResponse.success(support.submit(owner(id), ipKey, request.toDomain(), request.title, request.body, administrator(roles)).publicView())
+        return ApiResponse.success(support.submit(owner(id), ipKey, request.toDomain(), request.title, request.body, administrator(roles), request.screenshotBase64, request.screenshotExtension).publicView())
     }
 
     @GetMapping("/api/v1/support/requests")
@@ -84,6 +84,23 @@ class SupportController(
     ): ApiResponse<PublicSupportTicket> {
         val key = owner(id)
         return ApiResponse.success((support.detail(ticketId, key, key) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)).publicView())
+    }
+
+    @GetMapping("/api/v1/support/requests/{ticketId}/screenshot")
+    fun screenshot(@RequestHeader("X-User-Id") id: String, @PathVariable ticketId: String): ApiResponse<SupportScreenshotResponse> {
+        val key = owner(id)
+        return screenshotResponse(ticketId, key, key)
+    }
+
+    @GetMapping("/api/v1/admin/support/requests/{ticketId}/screenshot")
+    fun adminScreenshot(@RequestHeader("X-User-Id") id: String, @RequestHeader("X-User-Roles") roles: String, @PathVariable ticketId: String): ApiResponse<SupportScreenshotResponse> {
+        admin(roles)
+        return screenshotResponse(ticketId, null, owner(id))
+    }
+
+    private fun screenshotResponse(id: String, owner: String?, reader: String): ApiResponse<SupportScreenshotResponse> {
+        val bytes = support.screenshot(id, owner, reader) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        return ApiResponse.success(SupportScreenshotResponse(java.util.Base64.getEncoder().encodeToString(bytes)))
     }
 
     @GetMapping("/api/v1/support/capabilities")
@@ -136,6 +153,30 @@ class SupportController(
         admin(roles)
         support.checkRead(owner(id))
         return ApiResponse.success(support.grants(ownerKey))
+    }
+
+    @GetMapping("/api/v1/admin/support/accounts/grants")
+    fun activeGrants(
+        @RequestHeader("X-User-Id") id: String,
+        @RequestHeader("X-User-Roles") roles: String,
+    ): ApiResponse<List<com.kgd.member.domain.support.SupportAccountGrants>> {
+        admin(roles)
+        support.checkRead(owner(id))
+        return ApiResponse.success(support.activeGrants())
+    }
+
+    @PostMapping("/api/v1/admin/support/accounts/resolve")
+    fun resolveOwner(
+        @RequestHeader("X-User-Id") id: String,
+        @RequestHeader("X-User-Roles") roles: String,
+        @RequestBody request: ResolveSupportAccountRequest,
+    ): ApiResponse<ResolvedSupportAccount> {
+        admin(roles)
+        support.checkRead(owner(id))
+        require(request.memberId.matches(Regex("[1-9][0-9]{0,18}")))
+        val memberId = request.memberId.toLongOrNull() ?: throw IllegalArgumentException("Invalid member id")
+        val key = support.resolveOwner(memberId) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        return ApiResponse.success(ResolvedSupportAccount(key))
     }
 
     @PutMapping("/api/v1/admin/support/accounts/{ownerKey}/grants")
@@ -202,7 +243,7 @@ class SupportController(
         return ResponseEntity.status(status).body(ApiResponse.error("SUPPORT_UNAVAILABLE", "요청을 처리하지 못했습니다"))
     }
 
-    private fun SupportTicket.publicView() = PublicSupportTicket(id, submission, status, createdAt, reply, title, body)
+    private fun SupportTicket.publicView() = PublicSupportTicket(id, submission, status, createdAt, reply, title, body, hasScreenshot)
 }
 
 data class ReplyRequest(
@@ -231,6 +272,7 @@ data class PublicSupportTicket(
     val reply: String?,
     val title: String? = null,
     val body: String? = null,
+    val hasScreenshot: Boolean = false,
 )
 
 data class SubmitSupportRequest(
@@ -240,6 +282,8 @@ data class SubmitSupportRequest(
     val problem: SupportProblem,
     val title: String? = null,
     val body: String? = null,
+    val screenshotBase64: String? = null,
+    val screenshotExtension: String? = null,
 ) : StrictSupportRequest() {
     fun toDomain() = SupportSubmission(service, page, category, problem)
 }
@@ -256,3 +300,9 @@ data class GrantSupportRequest(
     val attachments: Boolean,
     val autoFix: Boolean,
 ) : StrictSupportRequest()
+
+data class ResolveSupportAccountRequest(val memberId: String) : StrictSupportRequest()
+
+data class ResolvedSupportAccount(val ownerKey: String)
+
+data class SupportScreenshotResponse(val screenshotBase64: String)

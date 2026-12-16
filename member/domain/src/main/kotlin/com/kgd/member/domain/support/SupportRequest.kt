@@ -147,6 +147,7 @@ data class SupportTicket(
     val analysis: String? = null,
     val title: String? = null,
     val body: String? = null,
+    val hasScreenshot: Boolean = false,
 )
 
 data class SupportClaim(
@@ -204,3 +205,5 @@ object SupportPolicy {
 }
 
 class SupportLimitException(val retryAfterSeconds: Long = 60) : RuntimeException("Support request limit exceeded")
+
+data class SupportAccountGrants(val ownerKey: String, val attachments: Boolean, val autoFix: Boolean)

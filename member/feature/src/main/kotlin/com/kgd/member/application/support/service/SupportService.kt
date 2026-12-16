@@ -1,5 +1,7 @@
 package com.kgd.member.application.support.service
 
+import com.kgd.member.application.member.port.MemberRepositoryPort
+import com.kgd.member.application.support.port.SupportScreenshotPort
 import com.kgd.member.application.support.port.SupportOwnerKeyPort
 import com.kgd.member.application.support.port.SupportRepositoryPort
 import com.kgd.member.application.support.usecase.SupportUseCase
@@ -20,6 +22,8 @@ class SupportService(
     private val repository: SupportRepositoryPort,
     @Value("\${support.text-enabled:true}") private val textEnabled: Boolean = true,
     private val ownerKeys: SupportOwnerKeyPort,
+    private val members: MemberRepositoryPort,
+    private val screenshots: SupportScreenshotPort,
 ) : SupportUseCase {
     private fun owner(key: String) {
         require(key.matches(Regex("[0-9a-f]{64}")))
@@ -31,13 +35,30 @@ class SupportService(
 
     override fun ownerKey(memberId: Long): String? = ownerKeys.keyFor(memberId)
 
+    override fun resolveOwner(memberId: Long): String? {
+        require(memberId > 0)
+        if (members.findById(memberId) == null) return null
+        return ownerKeys.keyFor(memberId)
+    }
+
+    override fun screenshot(id: String, owner: String?, reader: String): ByteArray? {
+        ticket(id)
+        owner?.let(::owner)
+        owner(reader)
+        return repository.screenshot(id, owner, reader)
+    }
+
+    override fun activeGrants() = repository.activeGrants()
+
     override fun capabilities(owner: String?, administrator: Boolean): SupportCapabilities {
         owner?.let(::owner)
-        val trusted = owner?.let { repository.grants(it).autoFix } ?: false
+        val grants = owner?.let { repository.grants(it) } ?: SupportGrants()
+        val trusted = grants.autoFix
         return SupportCapabilities(
             textEnabled,
             com.kgd.member.domain.support.SupportCategory.entries.associateWith { SupportPolicy.textLimits(it, trusted || administrator) },
             SupportPolicy.writeLimits(trusted, administrator),
+            textEnabled && grants.attachments,
         )
     }
 
@@ -48,13 +69,18 @@ class SupportService(
         title: String?,
         body: String?,
         administrator: Boolean,
+        screenshotBase64: String?,
+        screenshotExtension: String?,
     ): SupportTicket {
         owner(owner)
         owner(ipKey)
         submission.validate()
-        if (!textEnabled && (title != null || body != null)) throw SupportTextDisabledException()
+        if (!textEnabled && (title != null || body != null || screenshotBase64 != null || screenshotExtension != null)) throw SupportTextDisabledException()
+        if (screenshotBase64 != null) require(repository.grants(owner).attachments) { "Support attachments are not allowed" }
         val text = if (textEnabled) SupportText.create(title, body) else null
-        return repository.submit(owner, ipKey, submission, text, administrator)
+        require((screenshotBase64 == null) == (screenshotExtension == null))
+        val screenshot = screenshotBase64?.let { screenshots.sanitize(it, requireNotNull(screenshotExtension)) }
+        return repository.submit(owner, ipKey, submission, text, administrator, screenshot)
     }
 
     override fun list(
@@ -84,7 +110,7 @@ class SupportService(
 
     override fun grants(owner: String): SupportGrants {
         owner(owner)
-        return repository.grants(owner).copy(attachments = false)
+        return repository.grants(owner)
     }
 
     override fun setGrants(
@@ -92,8 +118,7 @@ class SupportService(
         grants: SupportGrants,
     ): SupportGrants {
         owner(owner)
-        require(!grants.attachments) { "Attachments are not available" }
-        return repository.setGrants(owner, grants.copy(attachments = false))
+        return repository.setGrants(owner, grants)
     }
 
     override fun reply(

@@ -48,6 +48,7 @@ class SupportRepositoryAdapterTest :
             ResourceDatabasePopulator(
                 ClassPathResource("memberdb/migration/V4__private_support.sql"),
                 ClassPathResource("memberdb/migration/V5__support_closed_retention.sql"),
+                ClassPathResource("memberdb/migration/V6__support_screenshots.sql"),
             ).execute(source)
         }
         beforeEach {
@@ -73,6 +74,25 @@ class SupportRepositoryAdapterTest :
                 val different =
                     atomic { repository.submit(owner, ip, submission(), SupportText.create("문의 제목입니다", "첫 화면에서 다른 버튼을 눌렀는데 반응하지 않습니다")) }
                 (different.id != first.id) shouldBe true
+            }
+            Then("screenshot permission is default deny, independent, and rechecked before dedup even for admins") {
+                val image = byteArrayOf(1, 2, 3)
+                val text = SupportText.create("문의 제목입니다", "첫 화면에서 버튼이 작동하지 않습니다")
+                shouldThrow<IllegalArgumentException> { atomic { repository.submit(owner, ip, submission(), text, true, image) } }
+                atomic { repository.setGrants(owner, SupportGrants(attachments = true)) }
+                val first = atomic { repository.submit(owner, ip, submission(), text, screenshot = image) }
+                first.hasScreenshot shouldBe true
+                atomic { repository.submit(owner, ip, submission(), text, screenshot = image) }.id shouldBe first.id
+                atomic { repository.screenshot(first.id, owner, owner) }?.toList() shouldBe image.toList()
+                atomic { repository.screenshot(first.id, "b".repeat(64), "b".repeat(64)) } shouldBe null
+                atomic { repository.screenshot(first.id, null, owner) }?.toList() shouldBe image.toList()
+                repository.activeGrants().single().attachments shouldBe true
+                atomic { repository.setGrants(owner, SupportGrants(autoFix = true)) }
+                shouldThrow<IllegalArgumentException> { atomic { repository.submit(owner, ip, submission(), text, true, image) } }
+                sql.update("UPDATE support_requests SET status='CLOSED',closed_at=?", Timestamp.from(Instant.now().minusSeconds(91L * 86400)))
+                atomic { repository.cleanup() }
+                sql.queryForObject("SELECT COUNT(*) FROM support_screenshots", Int::class.java) shouldBe 0
+                repository.activeGrants().single().autoFix shouldBe true
             }
             Then("older structured tickets have nullable text and remain readable") {
                 val older = submit()
@@ -291,7 +311,7 @@ class SupportRepositoryAdapterTest :
                 sql.update("UPDATE support_requests SET category='ADVERTISING' WHERE id=?", ticket.id)
                 atomic { repository.detail(ticket.id, owner, owner) }?.submission?.category shouldBe SupportCategory.ADVERTISING
                 shouldThrow<IllegalArgumentException> { atomic { repository.submit(owner, ip, submission(category = SupportCategory.ADVERTISING)) } }
-                shouldThrow<IllegalArgumentException> { atomic { repository.setGrants(owner, SupportGrants(attachments = true)) } }
+                atomic { repository.setGrants(owner, SupportGrants(attachments = true)) } shouldBe SupportGrants(attachments = true)
             }
             Then("trusted and admin hour and day limits are independent rolling windows") {
                 for ((administrator, hour, day) in listOf(Triple(false, 10, 30), Triple(true, 20, 50))) {

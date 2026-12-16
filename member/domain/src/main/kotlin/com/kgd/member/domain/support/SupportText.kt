@@ -29,12 +29,17 @@ class SupportText private constructor(
             val cleanBody = body?.trim { Character.isWhitespace(it) || Character.isSpaceChar(it) } ?: throw IllegalArgumentException("Support body required")
             require(cleanTitle.codePointCount(0, cleanTitle.length) in 5..100) { "Invalid support title length" }
             require(cleanBody.codePointCount(0, cleanBody.length) in 10..5000) { "Invalid support body length" }
-            for (text in listOf(cleanTitle, cleanBody)) {
+            val fields = listOf(cleanTitle, cleanBody)
+            for (text in fields) {
                 require(text.codePoints().noneMatch { it in 0xD800..0xDFFF || it in 0x202A..0x202E || it in 0x2066..0x2069 ||
                     (Character.isISOControl(it) && it !in listOf(9, 10, 13)) })
                 if (containsPersonalData(text)) throw SupportPersonalDataException()
             }
-            if (containsPersonalData("$cleanTitle $cleanBody")) throw SupportPersonalDataException()
+            // Check both separated prose and adjacent field boundaries, including split contacts/tags.
+            for (left in fields.indices) for (right in left + 1 until fields.size) {
+                if (containsPersonalData(fields[left] + " " + fields[right]) || containsPersonalData(fields[left] + fields[right])) throw SupportPersonalDataException()
+            }
+            if (containsPersonalData(fields.joinToString(" ")) || containsPersonalData(fields.joinToString(""))) throw SupportPersonalDataException()
             return SupportText(cleanTitle, cleanBody)
         }
 
@@ -82,6 +87,7 @@ data class SupportCapabilities(
     val textEnabled: Boolean = true,
     val limits: Map<SupportCategory, SupportTextLimits> = SupportCategory.entries.associateWith { SupportPolicy.textLimits(it) },
     val writeLimits: SupportWriteLimits = SupportPolicy.writeLimits(),
+    val attachments: Boolean = false,
 )
 
 class SupportPersonalDataException : RuntimeException("Personal data is not accepted")

@@ -45,6 +45,7 @@ class SupportControllerTest :
                 analysis = "REVIEW_REQUIRED",
                 title = "저장한 문의 제목",
                 body = "저장한 문의 내용은 작업자에게 전달하지 않습니다",
+                hasScreenshot = true,
             )
         val mapper = JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()
         val mvc =
@@ -62,7 +63,7 @@ class SupportControllerTest :
 
         fun textMvc(enabled: Boolean = true) =
             MockMvcBuilders
-                .standaloneSetup(SupportController(SupportService(textRepository, enabled, keys), workerToken))
+                .standaloneSetup(SupportController(SupportService(textRepository, enabled, keys, mockk(), com.kgd.member.infrastructure.support.SupportScreenshotAdapter()), workerToken))
                 .defaultRequest<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(get("/").header("X-Support-Gateway-Token", "g".repeat(32)))
                 .setMessageConverters(JacksonJsonHttpMessageConverter(mapper))
                 .addFilters<org.springframework.test.web.servlet.setup.StandaloneMockMvcBuilder>(SupportPrivacyFilter("g".repeat(32)))
@@ -123,7 +124,7 @@ class SupportControllerTest :
                 data.get("title").asString().codePointCount(0, 160) shouldBe 80
                 data.get("body").asString().codePointCount(0, 4000) shouldBe 2000
             }
-            Then("the admin API cannot enable attachments") {
+            Then("the admin API can independently enable attachments") {
                 val response =
                     textMvc()
                         .perform(
@@ -134,8 +135,8 @@ class SupportControllerTest :
                                 .content("""{"attachments":true,"autoFix":false}"""),
                         ).andReturn()
                         .response
-                response.status shouldBe 400
-                verify(exactly = 0) { textRepository.setGrants(any(), any()) }
+                response.status shouldBe 200
+                verify { textRepository.setGrants(owner, com.kgd.member.domain.support.SupportGrants(true, false)) }
             }
         }
         Given("effective capability tiers") {
@@ -214,6 +215,36 @@ class SupportControllerTest :
                 response.contentAsString.contains("ownerKey") shouldBe false
                 response.contentAsString.contains("저장한 문의 제목") shouldBe false
                 response.contentAsString.contains("저장한 문의 내용") shouldBe false
+                response.contentAsString.contains("Screenshot") shouldBe false
+            }
+            Then("screenshot reads are owner scoped and admin reads require administrator roles") {
+                every { support.screenshot(ticketId, owner, owner) } returns byteArrayOf(1, 2, 3)
+                val own = mvc.perform(get("/api/v1/support/requests/$ticketId/screenshot").header("X-User-Id", "1")).andReturn().response
+                own.status shouldBe 200
+                own.contentAsString.contains("AQID") shouldBe true
+                own.getHeader("Cache-Control") shouldBe "no-store, private"
+                every { support.screenshot(ticketId, owner, owner) } returns null
+                mvc.perform(get("/api/v1/support/requests/$ticketId/screenshot").header("X-User-Id", "1")).andReturn().response.status shouldBe 404
+                mvc.perform(get("/api/v1/admin/support/requests/$ticketId/screenshot").header("X-User-Id", "1").header("X-User-Roles", "ROLE_USER")).andReturn().response.status shouldBe 403
+                every { support.screenshot(ticketId, null, owner) } returns byteArrayOf(1)
+                mvc.perform(get("/api/v1/admin/support/requests/$ticketId/screenshot").header("X-User-Id", "1").header("X-User-Roles", "ROLE_ADMIN")).andReturn().response.status shouldBe 200
+            }
+            Then("active grants and member resolution are admin only, read checked and never return member ids") {
+                every { support.checkRead(owner) } returns Unit
+                every { support.activeGrants() } returns listOf(com.kgd.member.domain.support.SupportAccountGrants(owner, true, false))
+                mvc.perform(get("/api/v1/admin/support/accounts/grants").header("X-User-Id", "1").header("X-User-Roles", "ROLE_USER")).andReturn().response.status shouldBe 403
+                mvc.perform(get("/api/v1/admin/support/accounts/grants").header("X-User-Id", "1").header("X-User-Roles", "ROLE_ADMIN")).andReturn().response.status shouldBe 200
+                every { support.resolveOwner(42) } returns owner
+                fun resolve(body: String, roles: String = "ROLE_ADMIN") = mvc.perform(post("/api/v1/admin/support/accounts/resolve").header("X-User-Id", "1").header("X-User-Roles", roles).contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().response
+                resolve("""{"memberId":"42"}""", "ROLE_USER").status shouldBe 403
+                val response = resolve("""{"memberId":"42"}""")
+                response.status shouldBe 200
+                response.contentAsString.contains("memberId") shouldBe false
+                response.contentAsString.contains(owner) shouldBe true
+                for (body in listOf("""{"memberId":42}""", """{"memberId":"0"}""", """{"memberId":"-1"}""", """{"memberId":"42","email":"secret"}""")) resolve(body).status shouldBe 400
+                every { support.resolveOwner(42) } returns null
+                resolve("""{"memberId":"42"}""").status shouldBe 404
+                verify { support.checkRead(owner) }
             }
             Then("rate exceptions and absent private details keep their HTTP status") {
                 every { support.list(owner, owner) } throws SupportLimitException(79000)

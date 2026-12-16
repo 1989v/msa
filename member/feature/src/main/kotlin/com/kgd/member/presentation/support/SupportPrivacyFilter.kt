@@ -51,7 +51,8 @@ class SupportPrivacyFilter(
             response.status = 400
             return
         }
-        if (request.contentLengthLong > 65536 || request.getHeader("Transfer-Encoding") != null || request.queryString != null) {
+        val maximumBytes = if (request.requestURI == "/api/v1/support/requests" && request.method == "POST") 960 * 1024 else 65536
+        if (request.contentLengthLong > maximumBytes || request.getHeader("Transfer-Encoding") != null || request.queryString != null) {
             response.status = 400
             return
         }
@@ -59,8 +60,8 @@ class SupportPrivacyFilter(
             chain.doFilter(request, response)
             return
         }
-        val bytes = request.inputStream.readNBytes(65537)
-        if (bytes.size > 65536) {
+        val bytes = request.inputStream.readNBytes(maximumBytes + 1)
+        if (bytes.size > maximumBytes) {
             response.status = 400
             return
         }
@@ -89,7 +90,8 @@ class SupportPrivacyFilter(
 
     private fun valid(path: String, bytes: ByteArray): Boolean = try {
         val fields: Map<String, Boolean> = when {
-            path == "/api/v1/support/requests" -> mapOf("service" to false, "page" to false, "category" to false, "problem" to false, "title" to false, "body" to false)
+            path == "/api/v1/support/requests" -> mapOf("service" to false, "page" to false, "category" to false, "problem" to false, "title" to false, "body" to false, "screenshotBase64" to false, "screenshotExtension" to false)
+            path == "/api/v1/admin/support/accounts/resolve" -> mapOf("memberId" to false)
             path.startsWith("/api/v1/admin/support/requests/") && path.endsWith("/reply") -> mapOf("code" to false, "status" to false)
             path.startsWith("/api/v1/admin/support/accounts/") && path.endsWith("/grants") -> mapOf("attachments" to true, "autoFix" to true)
             path.startsWith("/internal/support/jobs/") && path.endsWith("/result") -> mapOf("leaseToken" to false, "code" to false, "retry" to true)
@@ -100,8 +102,8 @@ class SupportPrivacyFilter(
             node != null && node.isObject && node.isEmpty
         } else node != null && node.isObject && fields.isNotEmpty() &&
             node.properties().all { (key, value) ->
-                fields.containsKey(key) && if (fields.getValue(key)) value.isBoolean else value.isString || (key in setOf("title", "body") && value.isNull)
-            } && fields.keys.filter { it !in setOf("title", "body", "retry") }.all { node.has(it) }
+                fields.containsKey(key) && if (fields.getValue(key)) value.isBoolean else value.isString || (key in setOf("title", "body", "screenshotBase64", "screenshotExtension") && value.isNull)
+            } && fields.keys.filter { it !in setOf("title", "body", "screenshotBase64", "screenshotExtension", "retry") }.all { node.has(it) }
     } catch (_: Exception) {
         false
     }
