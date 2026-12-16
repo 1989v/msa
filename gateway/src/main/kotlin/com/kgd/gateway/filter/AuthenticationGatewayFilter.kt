@@ -136,10 +136,18 @@ class AuthenticationGatewayFilter(
         val token = if (authorization.isNotEmpty()) bearer else cookies.singleOrNull()?.value?.takeIf(String::isNotBlank)
         val claims = token?.let(jwtTokenValidator::validateAndExtract)
         val userId = runCatching { claims?.get("userId", String::class.java) }.getOrNull()
-        if (token == null || claims == null || userId?.toLongOrNull()?.takeIf { it > 0 } == null) {
+        if (token == null || claims == null || userId == null ||
+            !userId.matches(Regex("[1-9][0-9]*")) || userId.toLongOrNull() == null ||
+            claims["type"] != "access" || claims["sub"] != userId ||
+            runCatching { claims.expiration }.getOrNull() == null
+        ) {
             return SupportWriteErrors.respond(exchange, HttpStatus.UNAUTHORIZED, "SUPPORT_UNAUTHORIZED")
         }
-        val roles = runCatching { (claims["roles"] as? List<*>)?.filterIsInstance<String>().orEmpty() }.getOrDefault(emptyList())
+        val rawRoles = claims["roles"]
+        if (rawRoles !is List<*> || rawRoles.any { it !is String || it !in SUPPORT_ROLES }) {
+            return SupportWriteErrors.respond(exchange, HttpStatus.UNAUTHORIZED, "SUPPORT_UNAUTHORIZED")
+        }
+        val roles = rawRoles.filterIsInstance<String>()
         if (config.requiredRoles.isNotEmpty() && !hasRequiredRole(roles, config.requiredRoles)) {
             return SupportWriteErrors.respond(exchange, HttpStatus.FORBIDDEN, "SUPPORT_FORBIDDEN")
         }
@@ -161,7 +169,8 @@ class AuthenticationGatewayFilter(
                     else -> {
                         val authenticated = request.mutate().headers {
                             it.set("X-User-Id", userId)
-                            it.set("X-User-Roles", roles.joinToString(","))
+                            it.remove("X-User-Roles")
+                            if (roles.isNotEmpty()) it.set("X-User-Roles", roles.joinToString(","))
                             it.remove("X-Support-IP-Key")
                             it.remove("X-Support-Worker-Token")
                             it.set("X-Support-Gateway-Token", supportGatewayToken)
@@ -216,6 +225,7 @@ class AuthenticationGatewayFilter(
 
     companion object {
         const val ACCESS_COOKIE = "portal_access_token"
+        private val SUPPORT_ROLES = setOf("ROLE_USER", "ROLE_SELLER", "ROLE_ADMIN")
         private val SAFE_METHODS = setOf(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS)
     }
 

@@ -135,7 +135,7 @@ class GatewayRouteConfig(
             }
             .route("support-private") { r ->
                 r.path("/api/v1/support/**")
-                    .filters { f -> f.filter(authFilter.apply(userConfig().copy(supportBoundary = true))).filter(supportWriteGuardFilter.filter(admin = false)) }
+                    .filters { f -> f.filter(authFilter.apply(AuthenticationGatewayFilter.Config(supportBoundary = true))).filter(supportWriteGuardFilter.filter(admin = false)) }
                     .uri("http://account:8093")
             }
             // Member Service — /api/members/sso 는 내부 전용(auth 가 서비스 간 호출)이라 라우트 없음.
