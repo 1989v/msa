@@ -12,12 +12,21 @@ import org.springframework.stereotype.Component
 import org.springframework.web.server.ServerWebExchange
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
+import tools.jackson.core.JsonToken
+import tools.jackson.core.StreamReadConstraints
+import tools.jackson.core.StreamReadFeature
+import tools.jackson.core.json.JsonFactory
 
 @Component
 class SupportWriteGuardFilter(
     private val attempts: SupportWriteAttemptStore,
     private val clientKey: SupportClientKeyFilter,
 ) {
+    private val screenshotJson = JsonFactory.builder()
+        .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(2).maxStringLength(MAX_SCREENSHOT_BODY_BYTES).build())
+        .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+        .build()
+
     fun filter(admin: Boolean) = GatewayFilter { exchange, chain ->
         val request = exchange.request
         if (request.method in setOf(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS)) {
@@ -36,13 +45,13 @@ class SupportWriteGuardFilter(
         check(exchange, attempts.account(userId, admin)) {
             clientKey.filter().filter(exchange, GatewayFilterChain { keyed ->
                 if (admin) {
-                    validateAndForward(keyed, chain)
+                    validateAndForward(keyed, chain, admin)
                 } else {
                     val ipKey = keyed.request.headers.getFirst("X-Support-IP-Key")
                     if (ipKey == null) {
                         SupportWriteErrors.respond(keyed, HttpStatus.SERVICE_UNAVAILABLE, "SUPPORT_UNAVAILABLE")
                     } else {
-                        check(keyed, attempts.ip(ipKey)) { validateAndForward(keyed, chain) }
+                        check(keyed, attempts.ip(ipKey)) { validateAndForward(keyed, chain, admin) }
                     }
                 }
             })
@@ -60,7 +69,7 @@ class SupportWriteGuardFilter(
                 }
             }
 
-    private fun validateAndForward(exchange: ServerWebExchange, chain: GatewayFilterChain): Mono<Void> {
+    private fun validateAndForward(exchange: ServerWebExchange, chain: GatewayFilterChain, admin: Boolean): Mono<Void> {
         val request = exchange.request
         val headers = request.headers
         if (request.method !in setOf(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE) ||
@@ -76,11 +85,13 @@ class SupportWriteGuardFilter(
         if (lengths.size > 1 || (lengths.isNotEmpty() && lengths.single().toLongOrNull()?.takeIf { it >= 0 } == null) ||
             (lengths.isNotEmpty() && headers.containsHeader(HttpHeaders.TRANSFER_ENCODING))
         ) return SupportWriteErrors.respond(exchange, HttpStatus.BAD_REQUEST, "SUPPORT_INVALID_REQUEST")
-        if ((lengths.singleOrNull()?.toLongOrNull() ?: 0) > MAX_BODY_BYTES) {
+        val screenshotSubmission = !admin && request.method == HttpMethod.POST && request.uri.rawPath == "/api/v1/support/requests"
+        val maxBytes = if (screenshotSubmission) MAX_SCREENSHOT_BODY_BYTES else MAX_BODY_BYTES
+        if ((lengths.singleOrNull()?.toLongOrNull() ?: 0) > maxBytes) {
             return SupportWriteErrors.respond(exchange, HttpStatus.PAYLOAD_TOO_LARGE, "SUPPORT_BODY_TOO_LARGE")
         }
         // Buffer only this bounded payload, before upstream routing; chunked bodies have the same ceiling.
-        return DataBufferUtils.join(request.body, MAX_BODY_BYTES)
+        return DataBufferUtils.join(request.body, maxBytes)
             .map { buffer ->
                 try {
                     ByteArray(buffer.readableByteCount()).also(buffer::read)
@@ -96,6 +107,8 @@ class SupportWriteGuardFilter(
             .flatMap { (bytes, failure) ->
                 if (failure != null) {
                     SupportWriteErrors.respond(exchange, failure, if (failure == HttpStatus.PAYLOAD_TOO_LARGE) "SUPPORT_BODY_TOO_LARGE" else "SUPPORT_INVALID_REQUEST")
+                } else if (bytes.size > MAX_BODY_BYTES && !hasBoundedScreenshot(bytes)) {
+                    SupportWriteErrors.respond(exchange, HttpStatus.PAYLOAD_TOO_LARGE, "SUPPORT_BODY_TOO_LARGE")
                 } else {
                     val cached = object : ServerHttpRequestDecorator(request) {
                         override fun getHeaders() = HttpHeaders().also {
@@ -110,11 +123,42 @@ class SupportWriteGuardFilter(
             }
     }
 
+    // Identify only the larger transport envelope. Member remains authoritative for grants and image validation.
+    // Never log parsing failures: exception messages can contain private payload fragments.
+    private fun hasBoundedScreenshot(bytes: ByteArray): Boolean = try {
+        screenshotJson.createParser(bytes).use { parser ->
+            if (parser.nextToken() != JsonToken.START_OBJECT) return false
+            var screenshotBytes = 0L
+            var hasScreenshot = false
+            var hasExtension = false
+            while (parser.nextToken() != JsonToken.END_OBJECT) {
+                if (parser.currentToken() != JsonToken.PROPERTY_NAME) return false
+                val name = parser.currentName()
+                val token = parser.nextToken()
+                if (token != JsonToken.VALUE_STRING && token != JsonToken.VALUE_NULL) return false
+                val start = parser.currentTokenLocation().byteOffset
+                val value = if (token == JsonToken.VALUE_STRING) parser.string else null
+                when (name) {
+                    "screenshotBase64" -> {
+                        hasScreenshot = !value.isNullOrEmpty()
+                        // Exclude only the raw string contents; all other bytes keep the ordinary ceiling.
+                        screenshotBytes = parser.currentLocation().byteOffset - start - 2
+                    }
+                    "screenshotExtension" -> hasExtension = value in setOf("png", "jpg", "jpeg")
+                }
+            }
+            parser.nextToken() == null && hasScreenshot && hasExtension && bytes.size - screenshotBytes <= MAX_BODY_BYTES
+        }
+    } catch (_: Exception) {
+        false
+    }
+
     private fun hasMethodOverride(exchange: ServerWebExchange): Boolean =
         listOf("X-HTTP-Method-Override", "X-Method-Override", "X-HTTP-Method").any { exchange.request.headers.containsHeader(it) } ||
             exchange.request.queryParams.containsKey("_method")
 
     companion object {
         private const val MAX_BODY_BYTES = 64 * 1024
+        private const val MAX_SCREENSHOT_BODY_BYTES = 960 * 1024
     }
 }

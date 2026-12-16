@@ -118,6 +118,84 @@ class SupportWriteGuardFilterTest : BehaviorSpec({
             chunked.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
             forwarded shouldBe null
         }
+        Then("only an exact submission with screenshot fields receives the larger envelope") {
+            val payload = """{"title":"valid title","body":"valid body","screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"png"}"""
+            val exchange = request(payload)
+            guard.filter(false).filter(exchange, chain).block()
+            body shouldBe payload
+            requireNotNull(forwarded).request.headers.contentLength shouldBe payload.toByteArray().size.toLong()
+            listOf("/api/v1/admin/support/requests/ticket/reply", "/api/v1/support/requests/", "/api/v1/support/requests%2F").forEach { path ->
+                forwarded = null
+                val other = MockServerWebExchange.from(MockServerHttpRequest.post(path)
+                    .header("X-User-Id", "7").header(HttpHeaders.CONTENT_TYPE, "application/json").body(payload))
+                guard.filter(path.contains("/admin/")).filter(other, chain).block()
+                other.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
+                forwarded shouldBe null
+            }
+        }
+        Then("the larger envelope accepts exactly 960KiB and rejects the next byte") {
+            val prefix = """{"screenshotBase64":""""
+            val suffix = """","screenshotExtension":"jpg"}"""
+            val payload = prefix + "A".repeat(960 * 1024 - prefix.length - suffix.length) + suffix
+            payload.toByteArray().size shouldBe 960 * 1024
+            guard.filter(false).filter(request(payload), chain).block()
+            body shouldBe payload
+            forwarded = null
+            val oversized = request(payload + " ")
+            guard.filter(false).filter(oversized, chain).block()
+            oversized.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
+            forwarded shouldBe null
+        }
+        Then("screenshot fields cannot bypass the ordinary text limit or strict JSON recognition") {
+            listOf(
+                """{"body":"${"A".repeat(65537)}","screenshotBase64":"AAAA","screenshotExtension":"png"}""",
+                " ".repeat(65537) + """{"screenshotBase64":"AAAA","screenshotExtension":"png"}""",
+                """{"screenshotBase64":"${"A".repeat(70000)}"}""",
+                """{"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"gif"}""",
+                """{"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"png","screenshotExtension":"jpeg"}""",
+                """{"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"png"} {}""",
+                """{"nested":[[[0]]],"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"png"}""",
+            ).forEach { payload ->
+                val exchange = request(payload)
+                guard.filter(false).filter(exchange, chain).block()
+                exchange.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
+                forwarded shouldBe null
+            }
+        }
+        Then("chunked screenshot submissions have the same bounded envelope and preserve attempt checks") {
+            val payload = """{"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"jpeg"}"""
+            fun chunked(content: String) = MockServerWebExchange.from(MockServerHttpRequest.post("/api/v1/support/requests")
+                .header("X-User-Id", "7").header(HttpHeaders.CONTENT_TYPE, "application/json")
+                .header(HttpHeaders.TRANSFER_ENCODING, "chunked")
+                .body(Flux.fromIterable(content.chunked(16384)).map { DefaultDataBufferFactory.sharedInstance.wrap(it.toByteArray()) }))
+            guard.filter(false).filter(chunked(payload), chain).block()
+            body shouldBe payload
+            requireNotNull(forwarded).request.headers.containsHeader(HttpHeaders.TRANSFER_ENCODING) shouldBe false
+            events shouldBe listOf("account", "ip")
+            forwarded = null
+            val tooLarge = chunked("""{"screenshotBase64":"${"A".repeat(960 * 1024)}","screenshotExtension":"png"}""")
+            guard.filter(false).filter(tooLarge, chain).block()
+            tooLarge.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
+            forwarded shouldBe null
+            val declared = request("""{"screenshotBase64":"${"A".repeat(960 * 1024)}","screenshotExtension":"png"}""")
+            guard.filter(false).filter(declared, chain).block()
+            declared.response.statusCode shouldBe HttpStatus.PAYLOAD_TOO_LARGE
+            forwarded shouldBe null
+        }
+        Then("screenshot submissions never bypass authentication and account throttling") {
+            val payload = """{"screenshotBase64":"${"A".repeat(70000)}","screenshotExtension":"jpg"}"""
+            val anonymous = MockServerWebExchange.from(MockServerHttpRequest.post("/api/v1/support/requests")
+                .header(HttpHeaders.CONTENT_TYPE, "application/json").body(payload))
+            guard.filter(false).filter(anonymous, chain).block()
+            anonymous.response.statusCode shouldBe HttpStatus.UNAUTHORIZED
+            verify(exactly = 0) { attempts.account(any(), any()) }
+            every { attempts.account("7", false) } returns Mono.just(SupportWriteAttemptStore.Decision("SUPPORT_WRITE_SUSPENDED", 123))
+            val exchange = request(payload)
+            guard.filter(false).filter(exchange, chain).block()
+            exchange.response.statusCode shouldBe HttpStatus.TOO_MANY_REQUESTS
+            forwarded shouldBe null
+            verify(exactly = 0) { attempts.ip(any()) }
+        }
         Then("valid chunked JSON is forwarded with exact length and no transfer encoding") {
             val exchange = MockServerWebExchange.from(MockServerHttpRequest.post("/api/v1/support/requests")
                 .header("X-User-Id", "7").header(HttpHeaders.CONTENT_TYPE, "application/json")
