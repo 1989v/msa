@@ -62,17 +62,6 @@ export const statuses: Record<string, string> = {
   ANSWERED: '답변 완료',
   CLOSED: '종료',
 };
-export const analyses: Record<string, string> = {
-  NOTIFY_OPERATOR: '운영자 확인 필요',
-  LOW_RISK_SUGGESTION: '개선 제안 검토 필요',
-  REVIEW_PENDING: '검토 대기',
-  REVIEW_REQUIRED: '검토 필요',
-  CHECK_LOADING: '화면 로딩 확인',
-  CHECK_CONTENT: '표시 내용 확인',
-  REVIEW_NAVIGATION: '이용 흐름 검토',
-  PROFILE_PERFORMANCE: '성능 측정 검토',
-  EVALUATE_FEATURE: '기능 추가 검토',
-};
 export const gamePages: string[] = [
   "game:abyss-drill",
   "game:abyssal-crown",

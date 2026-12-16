@@ -1,3 +1,4 @@
+import SupportAdminRedirect from './support/SupportAdminRedirect';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Suspense, lazy, type ReactElement } from 'react';
 import { isApexProd, isProd1989vHost } from './shell/serviceHref';
@@ -416,7 +417,7 @@ function App() {
           <Route path="/support" caseSensitive element={<SupportPage />} />
           <Route path="/support/mine" caseSensitive element={<SupportPage />} />
           <Route path="/support/requests/:id" caseSensitive element={<SupportPage />} />
-          <Route path="/support/admin" caseSensitive element={<SupportPage />} />
+          <Route path="/support/admin" caseSensitive element={<SupportAdminRedirect />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

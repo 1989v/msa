@@ -2,13 +2,9 @@ import { runInNewContext } from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { extractRoutes, permitsRoute, nginxRouteMap } from '../../../scripts/spa-routes.mjs';
 import { describe, expect, it } from 'vitest';
-import { analyses, currentSupportTarget, gamePages, safeSupportTarget, supportHref } from '../targets';
+import { currentSupportTarget, gamePages, safeSupportTarget, supportHref } from '../targets';
 
 describe('support target allowlist', () => {
-  it('shows deferred review without a model availability status', () => {
-    expect(analyses.REVIEW_PENDING).toBe('검토 대기');
-    expect(Object.keys(analyses).some(code => code.includes('MODEL'))).toBe(false);
-  });
   it('rejects unknown and inherited query keys and cross-service game targets', () => {
     expect(safeSupportTarget('constructor', 'toString')).toEqual({ service: 'portal', page: 'service' });
     expect(safeSupportTarget('place', 'game:landslide')).toEqual({ service: 'place', page: 'service' });

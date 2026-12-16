@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SupportPage from '../SupportPage';
 import { normalLimits, normalWriteLimits } from '../writePolicy';
-import { supportApi, type Ticket, type Grants } from '../api';
+import { supportApi, type Ticket } from '../api';
 
 const imageReader = vi.hoisted(() => vi.fn());
 vi.mock('../attachment', async importOriginal => ({ ...await importOriginal<typeof import('../attachment')>(), readAttachment: imageReader }));
@@ -12,10 +12,10 @@ vi.mock('../../shell/AuthContext', () => ({ useAuthContext: () => auth }));
 vi.mock('../../components/GNB', () => ({ default: () => null }));
 vi.mock('../../components/Footer', () => ({ default: () => null }));
 vi.mock('../../seo/useSeo', () => ({ useSeo: () => {} }));
-vi.mock('../api', () => ({ supportApi: { list: vi.fn(), detail: vi.fn(), submit: vi.fn(), reply: vi.fn(), adminGrants: vi.fn(), setGrants: vi.fn(), capabilities: vi.fn(), activeGrants: vi.fn(), resolveAccount: vi.fn(), screenshot: vi.fn() } }));
+vi.mock('../api', () => ({ supportApi: { list: vi.fn(), detail: vi.fn(), submit: vi.fn(), capabilities: vi.fn(), screenshot: vi.fn() } }));
 const api = vi.mocked(supportApi);
 const policy = (textEnabled = true) => ({ textEnabled, limits: normalLimits, writeLimits: normalWriteLimits });
-const ticket = (id = 'a', ownerKey = 'owner-a'): Ticket => ({ id, ownerKey, submission: { service: 'portal', page: 'home', category: 'BUG', problem: 'NOT_LOADING' }, status: 'OPEN', createdAt: '2026-12-15T00:00:00Z', reply: null, analysis: 'LOW_RISK_SUGGESTION' });
+const ticket = (id = 'a'): Ticket => ({ id, submission: { service: 'portal', page: 'home', category: 'BUG', problem: 'NOT_LOADING' }, status: 'OPEN', createdAt: '2026-12-15T00:00:00Z', reply: null });
 function view(entry: string) {
   return <MemoryRouter initialEntries={[entry]}><Routes><Route path="/support/*" element={<SupportPage />} /><Route path="/support/requests/:id" element={<SupportPage />} /></Routes></MemoryRouter>;
 }
@@ -29,9 +29,6 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
   api.list.mockResolvedValue([ticket()]);
   api.detail.mockResolvedValue(ticket());
-  api.activeGrants.mockResolvedValue([]);
-  api.adminGrants.mockResolvedValue({ attachments: false, autoFix: false });
-  api.setGrants.mockResolvedValue({ attachments: false, autoFix: false });
   api.submit.mockResolvedValue(ticket());
 });
 afterEach(cleanup);
@@ -50,7 +47,6 @@ describe('private support', () => {
     await waitFor(() => expect(screen.queryByLabelText('제목')).not.toBeInTheDocument());
     expect(document.querySelector('input[type=file],textarea')).toBeNull();
     expect(api.list).not.toHaveBeenCalled();
-    expect(api.adminGrants).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('서비스'), { target: { value: 'game' } });
     expect(screen.queryByRole('option', { name: 'deep-night' })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('문의할 화면'), { target: { value: 'game:landslide' } });
@@ -63,6 +59,7 @@ describe('private support', () => {
     expect(api.submit).toHaveBeenCalledTimes(1);
   });
   it('never renders internal analysis on the owner route even if a server response includes it', async () => {
+    api.list.mockResolvedValue([{ ...ticket(), ...{ analysis: 'LOW_RISK_SUGGESTION' } }]);
     render(view('/support/mine'));
     await screen.findByRole('link', { name: '문의 상세 보기' });
     expect(screen.queryByText(/운영자 검토|개선 제안 검토 필요/)).not.toBeInTheDocument();
@@ -78,46 +75,6 @@ describe('private support', () => {
     await act(async () => resolveOld([{ ...ticket('old'), reply: 'RESOLVED' }]));
     expect(screen.queryByText('답변: 수정했습니다')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '문의 상세 보기' })).toHaveAttribute('href', '/support/requests/new');
-  });
-  it('loads grants only for the selected account and resets state while switching', async () => {
-    api.list.mockResolvedValue([ticket(), ticket('b'), ticket('c', 'owner-c')]);
-    render(view('/support/admin'));
-    await screen.findByText('계정별 권한');
-    expect(api.adminGrants).not.toHaveBeenCalled();
-    api.adminGrants.mockResolvedValueOnce({ attachments: true, autoFix: true });
-    fireEvent.change(screen.getByLabelText('문의한 계정'), { target: { value: 'owner-a' } });
-    await waitFor(() => expect(screen.getByLabelText('자동 수정 검토 허용')).toBeChecked());
-    expect(api.adminGrants).toHaveBeenCalledTimes(1);
-    let resolveNext!: (grants: Grants) => void;
-    api.adminGrants.mockImplementationOnce(() => new Promise(resolve => { resolveNext = resolve; }));
-    fireEvent.change(screen.getByLabelText('문의한 계정'), { target: { value: 'owner-c' } });
-    expect(screen.getByLabelText('자동 수정 검토 허용')).not.toBeChecked();
-    expect(screen.getByLabelText('자동 수정 검토 허용')).toBeDisabled();
-    await act(async () => resolveNext({ attachments: false, autoFix: false }));
-    expect(screen.getByLabelText('자동 수정 검토 허용')).toBeEnabled();
-    expect(api.adminGrants).toHaveBeenCalledTimes(2);
-    expect(document.querySelector('textarea,input[type=file]')).toBeNull();
-  });
-  it('clears admin analysis and grant forms immediately when the account changes and access is denied', async () => {
-    const rendered = render(view('/support/admin'));
-    await screen.findByText('운영자 검토: 개선 제안 검토 필요');
-    auth.userId = '2';
-    api.list.mockRejectedValueOnce({ response: { status: 403 } });
-    rendered.rerender(view('/support/admin'));
-    expect(screen.queryByText('운영자 검토: 개선 제안 검토 필요')).not.toBeInTheDocument();
-    await screen.findByRole('alert');
-    expect(screen.queryByLabelText('문의한 계정')).not.toBeInTheDocument();
-  });
-  it('uses the existing reply as the editing default and shows only the saved server result', async () => {
-    api.list.mockResolvedValue([{ ...ticket(), reply: 'PLANNED', status: 'REVIEWED' }]);
-    api.reply.mockResolvedValue({ ...ticket(), reply: 'INVESTIGATING', status: 'ANSWERED' });
-    render(view('/support/admin'));
-    await screen.findByText('답변: 개선할 예정입니다');
-    expect(screen.getByLabelText('회원에게 보일 답변')).toHaveValue('PLANNED');
-    fireEvent.click(screen.getByRole('button', { name: '답변 공개하기' }));
-    await screen.findByText('답변: 원인을 확인하고 있습니다');
-    expect(api.reply).toHaveBeenCalledWith('a', 'PLANNED', 'REVIEWED');
-    expect(screen.getByLabelText('회원에게 보일 답변')).toHaveValue('INVESTIGATING');
   });
   it('shows generic missing-detail errors and permits an explicit retry', async () => {
     api.detail.mockRejectedValueOnce({ response: { status: 404 } });
@@ -211,7 +168,7 @@ describe('checked text capability', () => {
     expect(await screen.findByLabelText('제목')).toHaveValue('');
     expect(screen.getByLabelText('내용')).toHaveValue('');
   });
-  it('shows titles on lists and renders text safely on detail and admin routes', async () => {
+  it('shows titles on lists and renders text safely on owner detail routes', async () => {
     const title = '<img src=x onerror=alert(1)>';
     const body = '<script>alert(2)</script> 문의 내용';
     api.list.mockResolvedValue([{ ...ticket(), title, body }]);
@@ -225,9 +182,6 @@ describe('checked text capability', () => {
     await screen.findByText(body);
     expect(document.querySelector('img,script')).toBeNull();
     detail.unmount();
-    render(view('/support/admin'));
-    await screen.findByText(body);
-    expect(document.querySelector('img,script')).toBeNull();
   });
   it('offers relevant topic defaults for advertising, partnership and other categories', async () => {
     render(view('/support'));
@@ -246,20 +200,7 @@ describe('checked text capability', () => {
     expect(problem).toHaveValue('NOT_LOADING');
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled());
   });
-  it('saves attachment grants independently of autoFix', async () => {
-    api.adminGrants.mockResolvedValue({ attachments: true, autoFix: true });
-    render(view('/support/admin'));
-    await screen.findByText('계정별 권한');
-    fireEvent.change(screen.getByLabelText('문의한 계정'), { target: { value: 'owner-a' } });
-    await waitFor(() => expect(screen.getByLabelText('자동 수정 검토 허용')).toBeEnabled());
-    const attachment = screen.getByLabelText('이미지 첨부 허용');
-    expect(attachment).toBeEnabled();
-    expect(attachment).toBeChecked();
-    fireEvent.click(attachment);
-    fireEvent.click(screen.getByRole('button', { name: '계정 권한 저장' }));
-    await screen.findByText('계정 권한을 저장했습니다');
-    expect(api.setGrants).toHaveBeenCalledWith('owner-a', { attachments: false, autoFix: true });
-  });
+
 });
 
 describe('guest drafts and session boundaries', () => {
@@ -467,19 +408,15 @@ describe('category and account writing policy', () => {
     expect(screen.queryByText('private diagnostic')).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: '문의 접수하기' })).toBeEnabled(), { timeout: 2200 });
   });
-  it('announces 90-day deletion for closed cases and before an admin saves closure', async () => {
-    api.reply.mockResolvedValue({ ...ticket(), status: 'CLOSED' });
-    render(view('/support/admin'));
-    await screen.findByLabelText('처리 상태');
-    fireEvent.change(screen.getByLabelText('처리 상태'), { target: { value: 'CLOSED' } });
-    expect(screen.getByText('종료된 문의와 답변은 종료일로부터 90일 뒤 삭제됩니다.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '답변 공개하기' }));
+  it('announces 90-day deletion for closed owner cases', async () => {
+    api.detail.mockResolvedValue({ ...ticket(), status: 'CLOSED' });
+    render(view('/support/requests/a'));
     await screen.findByText('종료된 문의는 종료일로부터 90일 뒤 삭제됩니다.');
   });
 });
 
 
-describe('image attachments and account management', () => {
+describe('owner image attachments', () => {
   async function compose() {
     api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
     render(view('/support'));
@@ -537,47 +474,18 @@ describe('image attachments and account management', () => {
     await waitFor(() => expect(api.capabilities).toHaveBeenCalledTimes(2));
     expect(screen.getByLabelText('내용')).toHaveValue('이미지 첨부 문의의 본문 내용입니다');
   });
-  it.each(['/support/requests/a', '/support/admin'])('loads a screenshot only on demand at %s', async route => {
+  it('loads an owner screenshot only on demand', async () => {
     api.list.mockResolvedValue([{ ...ticket(), hasScreenshot: true }]);
     api.detail.mockResolvedValue({ ...ticket(), hasScreenshot: true });
     api.screenshot.mockResolvedValue({ screenshotBase64: '/9j/AA==' });
-    render(view(route));
+    render(view('/support/requests/a'));
     const button = await screen.findByRole('button', { name: '첨부 이미지 보기' });
     expect(api.screenshot).not.toHaveBeenCalled();
     fireEvent.click(button);
     await screen.findByAltText('문의에 첨부한 이미지');
-    expect(api.screenshot).toHaveBeenCalledWith('a', route.endsWith('admin'));
+    expect(api.screenshot).toHaveBeenCalledWith('a');
     expect(screen.getByRole('link', { name: '이미지 내려받기' })).toHaveAttribute('download', 'support-screenshot.jpg');
   });
-  it('lists grants without a ticket and resolves numeric member IDs without persisting them', async () => {
-    api.list.mockResolvedValue([]);
-    api.activeGrants.mockResolvedValue([{ ownerKey: 'aged-out', attachments: true, autoFix: false }]);
-    api.resolveAccount.mockResolvedValue({ ownerKey: 'resolved' });
-    render(view('/support/admin'));
-    fireEvent.click(await screen.findByRole('button', { name: '작성자 aged-out 권한 관리' }));
-    await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('aged-out'));
-    fireEvent.change(screen.getByLabelText('회원 번호'), { target: { value: '12345' } });
-    fireEvent.click(screen.getByRole('button', { name: '회원 번호로 찾기' }));
-    await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('resolved'));
-    expect(api.resolveAccount).toHaveBeenCalledWith('12345');
-    expect(screen.getByLabelText('회원 번호')).toHaveValue('');
-  });
-});
-
-
-it('a late numeric lookup cannot replace the author selected from a ticket', async () => {
-  let resolve!: (value: { ownerKey: string }) => void;
-  api.resolveAccount.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
-  api.list.mockResolvedValue([{ ...ticket(), title: '선택할 문의 제목' }]);
-  render(view('/support/admin'));
-  fireEvent.change(await screen.findByLabelText('회원 번호'), { target: { value: '12345' } });
-  fireEvent.click(screen.getByRole('button', { name: '회원 번호로 찾기' }));
-  fireEvent.click(screen.getByRole('button', { name: '이 작성자의 권한 관리' }));
-  await waitFor(() => expect(api.adminGrants).toHaveBeenCalledWith('owner-a'));
-  await act(async () => resolve({ ownerKey: 'stale-owner' }));
-  expect(api.adminGrants).not.toHaveBeenCalledWith('stale-owner');
-  expect(screen.getByLabelText('문의한 계정')).toHaveValue('owner-a');
-  expect(screen.getByRole('region', { name: '계정별 권한' })).toHaveFocus();
 });
 
 it('does not accept a pending image after access is revoked', async () => {
