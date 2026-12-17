@@ -7,8 +7,7 @@ current overlay image, its nearest different historical overlay image, explicit
 tags. These protections are additive, so a rollback or pin can retain more than
 two builds. A historical rollback tag already absent from the registry produces
 a warning; the guard does not recreate it or silently delete another image in
-its place. In particular, the old search-embed image remains subject to its
-separate manual archive/removal approval.
+its place. 
 
 Retention operates on complete manifest graphs. An index, nested index,
 platform image or attestation reachable from any kept reference protects its
@@ -26,7 +25,7 @@ all just-published service tags and freshly fetches `origin/main` to protect the
 latest deployment and its previous distinct rollback, even for a queued build
 whose original checkout predates another manifest publication. The projected protected graph must fit **7 GiB**;
 **6.5 GiB** emits a GitHub warning. An existing excess may recover only when the
-protected post-retention projection fits the cap. Thus an existing 7.18 GiB
+protected post-retention projection fits the cap. Thus an illustrative existing 8 GiB
 inventory does not alone prohibit a verified plan below 7 GiB; it also does not
 authorize deleting a protected rollback to force that outcome.
 
@@ -62,8 +61,7 @@ environment variables through the normal CI/operator session. `--repo` restricts
 which repositories may be pruned; it never narrows the global budget inventory.
 Deletion requires explicit `--apply`. A failed preflight leaves all tags intact.
 A failure after an index delete is reported, never counted as fully successful;
-rerun a read-only audit and investigate the failed digest before authorizing any
-further cleanup.
+rerun a read-only audit and investigate the failed digest before any further cleanup.
 
 ## Measurement limits
 
@@ -81,14 +79,13 @@ bytes, even when described as an attestation.
 
 A platform digest shared by multiple indexes must never be deleted while any
 kept index references it. The guard now protects that complete graph. Existing
-broken graphs still need separate recovery: for example, woodland tags
-`546ca32` and `f41d9d0` were observed referencing the same unavailable arm64
-child digest. A 404 even with the descriptor's exact media type is missing
+broken graphs still need separate recovery: multiple indexes can reference the
+same unavailable platform child digest. A 404 even with the descriptor's exact media type is missing
 data, not a zero-byte attestation.
 
 Preserve the affected index/descriptor evidence. Restore the exact missing
 manifest and blobs from an authoritative image/archive if available, or publish
-and verify a replacement image and obtain separate approval to retire damaged
-indexes after deployment/rollback protection is resolved. Do not add an audit
+and verify a replacement image and retire damaged indexes only after deployment/rollback protection is
+resolved. Do not add an audit
 skip, treat 404 as success, or delete a protected shared child to unblock CI.
 The script performs none of these recovery mutations automatically.

@@ -63,7 +63,7 @@ jobs:
           fetch-depth: 0
 
       - name: Test OCIR retention and cost guard
-        run: python3 -m unittest discover -s scripts -p 'test_ocir_prune.py' -v
+        run: python3 -m unittest discover -s scripts -p 'test_oci*.py' -v
 
       - name: Init build-required submodules (auth, gifticon, games)
         env:

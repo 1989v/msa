@@ -44,7 +44,7 @@ jobs:
 
       - name: Test guard without registry access
         if: steps.releases.outputs.busy != 'true'
-        run: python3 -m unittest discover -s scripts -p 'test_ocir_prune.py' -v
+        run: python3 -m unittest discover -s scripts -p 'test_oci*.py' -v
 
       - name: Read-only current OCIR storage audit
         if: steps.releases.outputs.busy != 'true'
