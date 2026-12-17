@@ -19,11 +19,12 @@ on:
         required: false
         default: "false"
 
-# Only one image-publish run at a time per ref.
+# Serialize OCIR mutations across main and release tags. The read-only daily
+# audit has its own queue and skips while image publication is pending/running.
 # cancel-in-progress: false — OCIR push 중 cancel 시 partial manifest 위험.
 # 대신 job-level timeout-minutes 로 hang 방지.
 concurrency:
-  group: images-${{ github.ref }}
+  group: images-ocir-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -60,6 +61,9 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           submodules: false
           fetch-depth: 0
+
+      - name: Test OCIR retention and cost guard
+        run: python3 -m unittest discover -s scripts -p 'test_ocir_prune.py' -v
 
       - name: Init build-required submodules (auth, gifticon, games)
         env:
@@ -442,7 +446,7 @@ jobs:
             # 이미지는 push 된 채 스텝만 죽어 뒤의 kustomization 갱신이 건너뛰어진다.
             CACHE_REF="$REGISTRY/$svc:buildcache"
             # 밀려난 캐시 매니페스트가 레이어를 붙잡지 않게 빌드 뒤 지운다(scripts/ocir-prune.py --drop).
-            OLD_CACHE=$(python3 scripts/ocir-prune.py --cache-digest "$svc" 2>/dev/null || true)
+            OLD_CACHE=$(python3 scripts/ocir-prune.py --cache-digest "$svc")
             docker buildx build \
               --platform linux/arm64 \
               -f "$ctx/Dockerfile" \
@@ -452,11 +456,30 @@ jobs:
               --cache-to "type=registry,ref=$CACHE_REF,mode=min,image-manifest=true,oci-mediatypes=true,ignore-error=true" \
               --push \
               "$ctx"
-            NEW_CACHE=$(python3 scripts/ocir-prune.py --cache-digest "$svc" 2>/dev/null || true)
+            NEW_CACHE=$(python3 scripts/ocir-prune.py --cache-digest "$svc")
             if [ -n "$OLD_CACHE" ] && [ -n "$NEW_CACHE" ] && [ "$OLD_CACHE" != "$NEW_CACHE" ]; then
-              python3 scripts/ocir-prune.py --drop "$svc" "$OLD_CACHE" || true
+              python3 scripts/ocir-prune.py --apply --drop "$svc" "$OLD_CACHE"
             fi
           done
+
+      # Fail before manifest publication. Existing excess is recoverable only
+      # when protected post-retention reachability fits the 7 GiB cap.
+      - name: Preflight and verify OCIR retention before manifest publication
+        if: ${{ steps.changes.outputs.kustomize_services != '' }}
+        env:
+          OCIR_REGION: ${{ secrets.OCIR_REGION }}
+          OCIR_NAMESPACE: ${{ secrets.OCIR_NAMESPACE }}
+          OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
+          OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          SVCS: ${{ steps.changes.outputs.kustomize_services }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          ARGS=(--deployment-ref origin/main --keep 2 --warn-gib 6.5 --budget-gib 7)
+          for svc in $SVCS; do ARGS+=(--pin "$svc:$TAG"); done
+          python3 scripts/ocir-prune.py --preflight "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/ocir-prune.py --apply "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # ───── kustomization.yaml 의 images: 섹션 부분 갱신 ─────────────────────
       # 변경된 서비스의 newTag 만 새 sha 로 update. 나머지 image entry 는 그대로.
@@ -554,15 +577,3 @@ jobs:
             echo "→ 변경된 서비스만 이미지 push + kustomization.yaml 갱신."
             echo "→ Argo CD 가 변경된 deployment 만 rolling update."
           } >> "$GITHUB_STEP_SUMMARY"
-
-      # OCIR 은 보관 개수 설정이 없다 — 안 지우면 무료 한도 10GB 를 넘겨 저장 용량으로 과금된다.
-      # 이 한도는 Object Storage 버킷(DB 백업)과 합산이라 이미지가 쓸 수 있는 몫은 10GB 보다 작다.
-      # 남은 저장량이 8 GiB 를 넘으면 이 단계가 실패해 잡이 빨갛게 된다 — 이미지 발행은 이미 끝난 뒤라
-      # 배포에는 영향이 없고, 과금되기 전에 알리는 것이 목적이다.
-      - name: Prune old OCIR image tags
-        env:
-          OCIR_REGION: ${{ secrets.OCIR_REGION }}
-          OCIR_NAMESPACE: ${{ secrets.OCIR_NAMESPACE }}
-          OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
-          OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
-        run: python3 scripts/ocir-prune.py --keep 2 --budget-gib 8 | tee -a "$GITHUB_STEP_SUMMARY"

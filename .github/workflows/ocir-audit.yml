@@ -1,0 +1,58 @@
+name: OCIR daily storage audit
+
+on:
+  schedule:
+    - cron: '23 0 * * *'
+  workflow_dispatch:
+
+# A separate queue cannot displace a pending production image release.
+concurrency:
+  group: ocir-audit-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Defer audit while an image release is active or pending
+        id: releases
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'images.yml',
+              per_page: 100,
+              created: `>=${new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)}`,
+            });
+            const busy = runs.some(run => run.status !== 'completed');
+            core.setOutput('busy', String(busy));
+            if (busy) core.notice('OCIR audit deferred; image publication has priority. No registry requests made.');
+
+      - uses: actions/checkout@v4
+        if: steps.releases.outputs.busy != 'true'
+        with:
+          fetch-depth: 0
+          submodules: false
+          persist-credentials: false
+
+      - name: Test guard without registry access
+        if: steps.releases.outputs.busy != 'true'
+        run: python3 -m unittest discover -s scripts -p 'test_ocir_prune.py' -v
+
+      - name: Read-only current OCIR storage audit
+        if: steps.releases.outputs.busy != 'true'
+        env:
+          OCIR_REGION: ${{ secrets.OCIR_REGION }}
+          OCIR_NAMESPACE: ${{ secrets.OCIR_NAMESPACE }}
+          OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
+          OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ocir-prune.py --audit --warn-gib 6.5 --budget-gib 7 | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,227 +1,472 @@
 #!/usr/bin/env python3
-"""OCIR 에 쌓인 옛 빌드 이미지를 정리한다.
+"""Fail-closed OCIR retention and tagged-reachability budget guard.
 
-OCIR 은 보관 개수 설정이 없다(ArtifactsClient 에 retention API 자체가 없음). 그래서 CI 가
-푸시할 때마다 태그가 무한히 쌓이고, 무료 한도 10GB 를 넘으면 저장 용량으로 과금된다.
-
-빌드 태그는 커밋 short sha 라 **git 커밋 순서가 곧 최신 순서**다. 레지스트리에 날짜를
-물어볼 필요가 없어 tags/list 한 번이면 판정이 끝난다.
-
-보존 규칙 (하나라도 걸리면 남긴다):
-  1. sha 태그가 아닌 것 — latest, 3.3.0 같은 고정 태그
-  2. k8s/overlays/oci-arm 에 적힌 배포 중 태그
-  3. git 순서로 최신 KEEP 개
-
-Registry v2 API 만 쓰므로 CI 에 이미 있는 OCIR_USERNAME / OCIR_TOKEN 이면 충분하다
-(Artifacts API 는 별도 서명키가 필요하다).
+Default is read-only. Deletion requires --apply. Registry v2 cannot enumerate
+untagged orphan manifests or report billing/garbage-collection completion; this
+measures all tagged manifest graphs, conservatively deduplicated per repository.
 """
-import argparse, base64, json, os, re, subprocess, sys, urllib.error, urllib.request
+import argparse
+import base64
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 
-ACCEPT = ",".join([
-    "application/vnd.oci.image.index.v1+json",
-    "application/vnd.docker.distribution.manifest.list.v2+json",
-    "application/vnd.oci.image.manifest.v1+json",
-    "application/vnd.docker.distribution.manifest.v2+json",
+ACCEPT = ','.join([
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+    'application/vnd.oci.image.manifest.v1+json',
+    'application/vnd.docker.distribution.manifest.v2+json',
+    'application/vnd.oci.artifact.manifest.v1+json',
 ])
-SHA_TAG = re.compile(r"^[0-9a-f]{7,40}$")
+SHA_TAG = re.compile(r'^[0-9a-f]{7,40}$')
+DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
+GIB = 2 ** 30
 
 
-def req(url, method="GET", token=None, user=None, pw=None, accept=None):
-    r = urllib.request.Request(url, method=method)
+def req(url, method='GET', token=None, user=None, pw=None, accept=None):
+    request = urllib.request.Request(url, method=method)
     if token:
-        r.add_header("Authorization", f"Bearer {token}")
+        request.add_header('Authorization', f'Bearer {token}')
     elif user is not None:
-        b = base64.b64encode(f"{user}:{pw}".encode()).decode()
-        r.add_header("Authorization", f"Basic {b}")
+        basic = base64.b64encode(f'{user}:{pw}'.encode()).decode()
+        request.add_header('Authorization', f'Basic {basic}')
     if accept:
-        r.add_header("Accept", accept)
+        request.add_header('Accept', accept)
     try:
-        with urllib.request.urlopen(r, timeout=30) as resp:
-            return resp.status, resp.headers, resp.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.headers, e.read()
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.status, response.headers, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers, error.read()
+
+
+def checked_digest(value):
+    if not isinstance(value, str) or not DIGEST.fullmatch(value):
+        raise RuntimeError(f'Invalid or missing sha256 digest: {value!r}')
+    return value
 
 
 class Registry:
-    def __init__(self, region, ns, user, token):
-        self.base = f"https://{region}.ocir.io"
-        self.realm = f"{self.base}/20180419/docker/token"
-        self.service = f"{region}.ocir.io"
-        self.ns, self.user, self.pw = ns, user, token
+    def __init__(self, region, ns, user, token, write=False):
+        self.base = f'https://{region}.ocir.io'
+        self.realm = f'{self.base}/20180419/docker/token'
+        self.service = f'{region}.ocir.io'
+        self.ns, self.user, self.pw, self.write = ns, user, token, write
         self._cache = {}
+        self.manifest_sizes = {}
+
+    def _token(self, scope=None):
+        query = {'service': self.service}
+        if scope:
+            query['scope'] = scope
+        status, _, body = req(self.realm + '?' + urllib.parse.urlencode(query),
+                              user=self.user, pw=self.pw)
+        if status != 200:
+            raise RuntimeError(f'Registry authentication failed (HTTP {status})')
+        data = json.loads(body)
+        token = data.get('token') or data.get('access_token')
+        if not token:
+            raise RuntimeError('Registry authentication returned no token')
+        return token
 
     def token(self, repo):
         if repo not in self._cache:
-            url = (f"{self.realm}?service={self.service}"
-                   f"&scope=repository:{self.ns}/{repo}:pull,push")
-            st, _, body = req(url, user=self.user, pw=self.pw)
-            if st != 200:
-                raise RuntimeError(f"token 실패 {repo}: {st} {body[:200]!r}")
-            self._cache[repo] = json.loads(body).get("token") or json.loads(body)["access_token"]
+            actions = 'pull,push' if self.write else 'pull'
+            self._cache[repo] = self._token(f'repository:{self.ns}/{repo}:{actions}')
         return self._cache[repo]
 
+    def _pages(self, url, token, field):
+        result, visited = [], set()
+        original = urllib.parse.urlparse(url)
+        while url:
+            if url in visited:
+                raise RuntimeError(f'Repeated pagination URL for {field}')
+            visited.add(url)
+            status, headers, body = req(url, token=token)
+            if status != 200:
+                raise RuntimeError(f'Cannot read {field} (HTTP {status})')
+            data = json.loads(body)
+            if field not in data or data[field] is not None and not isinstance(data[field], list):
+                raise RuntimeError(f'Invalid {field} response')
+            result.extend(data[field] or [])
+            link = headers.get('Link', '')
+            following = re.findall(r'<([^>]+)>\s*;\s*rel=["\']?next["\']?', link)
+            if link and not following:
+                raise RuntimeError(f'Unrecognized pagination Link for {field}')
+            if len(following) > 1:
+                raise RuntimeError(f'Ambiguous pagination Link for {field}')
+            url = urllib.parse.urljoin(url, following[0]) if following else None
+            if url:
+                next_url = urllib.parse.urlparse(url)
+                if (next_url.scheme, next_url.netloc, next_url.path) != (original.scheme, original.netloc, original.path):
+                    raise RuntimeError('Registry pagination left the requested resource')
+        if any(not isinstance(value, str) or not value for value in result):
+            raise RuntimeError(f'Invalid entry in {field}')
+        return sorted(set(result))
+
     def repos(self):
-        # _catalog 는 리포지토리 스코프가 아니라 registry 스코프 토큰을 쓴다.
-        st, _, body = req(f"{self.realm}?service={self.service}", user=self.user, pw=self.pw)
-        tok = json.loads(body).get("token")
-        st, _, body = req(f"{self.base}/v2/_catalog?n=1000", token=tok)
-        if st != 200:
-            raise RuntimeError(f"_catalog 실패: {st}")
-        out = []
-        for full in json.loads(body).get("repositories", []):
-            out.append(full.split("/", 1)[1] if "/" in full else full)
-        return sorted(out)
+        full = self._pages(f'{self.base}/v2/_catalog?n=1000', self._token(), 'repositories')
+        return sorted(name[len(self.ns) + 1:] for name in full if name.startswith(self.ns + '/'))
 
     def tags(self, repo):
-        st, _, body = req(f"{self.base}/v2/{self.ns}/{repo}/tags/list",
-                          token=self.token(repo))
-        if st != 200:
-            return []
-        return json.loads(body).get("tags") or []
+        path = urllib.parse.quote(f'{self.ns}/{repo}', safe='/')
+        return self._pages(f'{self.base}/v2/{path}/tags/list?n=1000', self.token(repo), 'tags')
 
-    def manifest(self, repo, ref):
-        st, hdr, body = req(f"{self.base}/v2/{self.ns}/{repo}/manifests/{ref}",
-                            token=self.token(repo), accept=ACCEPT)
-        if st != 200:
+    def manifest(self, repo, ref, missing_ok=False):
+        path = urllib.parse.quote(f'{self.ns}/{repo}', safe='/')
+        reference = urllib.parse.quote(ref, safe=':')
+        status, headers, body = req(f'{self.base}/v2/{path}/manifests/{reference}',
+                                    token=self.token(repo), accept=ACCEPT)
+        if status == 404 and missing_ok:
             return None, None
-        return hdr.get("Docker-Content-Digest"), json.loads(body)
+        if status != 200:
+            raise RuntimeError(f'Cannot read {repo}:{ref} (HTTP {status})')
+        digest = checked_digest(headers.get('Docker-Content-Digest'))
+        if digest != 'sha256:' + hashlib.sha256(body).hexdigest():
+            raise RuntimeError(f'Manifest digest mismatch: {repo}:{ref}')
+        self.manifest_sizes[repo, digest] = len(body)
+        return digest, json.loads(body)
 
     def delete(self, repo, digest):
-        st, _, body = req(f"{self.base}/v2/{self.ns}/{repo}/manifests/{digest}",
-                          method="DELETE", token=self.token(repo))
-        return st in (200, 202, 404), st, body[:160]
+        if not self.write:
+            raise RuntimeError('Read-only registry client cannot delete')
+        checked_digest(digest)
+        path = urllib.parse.quote(f'{self.ns}/{repo}', safe='/')
+        status, _, _ = req(f'{self.base}/v2/{path}/manifests/{digest}',
+                            method='DELETE', token=self.token(repo))
+        if status not in (200, 202):
+            raise RuntimeError(f'Delete failed: {repo}@{digest} (HTTP {status})')
+
+
+class Graph:
+    """A complete repository snapshot, including nested index/attestation graphs."""
+    def __init__(self, registry, repo, tags):
+        self.registry, self.repo = registry, repo
+        self.roots, self.children, self.blobs, self.documents = {}, {}, {}, {}
+        self.postorder, self.active = [], set()
+        for tag in tags:
+            self.roots[tag] = self.load(tag)
+
+    def load(self, ref, expected=None):
+        if ref in self.documents:
+            return ref
+        digest, manifest = self.registry.manifest(self.repo, ref)
+        checked_digest(digest)
+        if expected and digest != expected:
+            raise RuntimeError(f'Child digest mismatch: {self.repo}@{expected}')
+        if not isinstance(manifest, dict):
+            raise RuntimeError(f'Missing manifest: {self.repo}:{ref}')
+        if digest in self.active:
+            raise RuntimeError(f'Cycle in manifest graph: {self.repo}@{digest}')
+        if digest in self.documents:
+            if manifest != self.documents[digest]:
+                raise RuntimeError(f'Conflicting manifest digest: {self.repo}@{digest}')
+            return digest
+        if not any(key in manifest for key in ('manifests', 'layers', 'blobs', 'config')):
+            raise RuntimeError(f'Unsupported manifest shape: {self.repo}:{ref}')
+        self.active.add(digest)
+        children = manifest.get('manifests', [])
+        layers = manifest.get('layers', []) + manifest.get('blobs', [])
+        if manifest.get('config') is not None:
+            layers.append(manifest['config'])
+        if not isinstance(children, list):
+            raise RuntimeError(f'Invalid children: {self.repo}:{ref}')
+        self.blobs[digest] = {}
+        # Include manifest bytes as well as payload blobs. Actual HTTP body
+        # lengths are recorded by Registry; fixtures use their serialized JSON.
+        size = getattr(self.registry, 'manifest_sizes', {}).get((self.repo, digest))
+        self.blobs[digest][digest] = size if size is not None else len(json.dumps(manifest).encode())
+        for descriptor in layers:
+            blob, amount = self.descriptor(descriptor)
+            if blob in self.blobs[digest] and self.blobs[digest][blob] != amount:
+                raise RuntimeError(f'Conflicting size for {self.repo}@{blob}')
+            self.blobs[digest][blob] = amount
+        self.children[digest] = []
+        for descriptor in children:
+            child, _ = self.descriptor(descriptor)
+            self.children[digest].append(self.load(child, expected=child))
+        self.documents[digest] = manifest
+        self.active.remove(digest)
+        self.postorder.append(digest)
+        return digest
+
+    @staticmethod
+    def descriptor(descriptor):
+        if not isinstance(descriptor, dict):
+            raise RuntimeError('Invalid blob/manifest descriptor')
+        digest = checked_digest(descriptor.get('digest'))
+        size = descriptor.get('size')
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            raise RuntimeError(f'Missing/invalid size for {digest}')
+        return digest, size
+
+    def reachable(self, roots):
+        found, pending = set(), list(roots)
+        while pending:
+            digest = pending.pop()
+            if digest not in found:
+                found.add(digest)
+                pending.extend(self.children[digest])
+        return found
+
+    def bytes(self, tags):
+        blobs = {}
+        for digest in self.reachable(self.roots[tag] for tag in tags):
+            for blob, size in self.blobs[digest].items():
+                if blob in blobs and blobs[blob] != size:
+                    raise RuntimeError(f'Conflicting size for {self.repo}@{blob}')
+                blobs[blob] = size
+        return sum(blobs.values())
 
 
 def repo_bytes(reg, repo, tags):
-    """태그들이 참조하는 blob(레이어·config)을 digest 로 중복 제거해 합한다 — 과금이 세는 모양과 같다.
-    인덱스 태그는 하위 매니페스트(플랫폼별·attestation)까지 따라간다."""
-    seen = {}
-    for t in tags:
-        _, man = reg.manifest(repo, t)
-        if not man:
-            continue
-        mans = [man]
-        for c in man.get("manifests", []):
-            _, cm = reg.manifest(repo, c["digest"])
-            if cm:
-                mans.append(cm)
-        for m in mans:
-            blobs = list(m.get("layers", []))
-            if m.get("config"):
-                blobs.append(m["config"])
-            for b in blobs:
-                seen[b["digest"]] = b.get("size", 0)
-    return sum(seen.values())
+    return Graph(reg, repo, tags).bytes(tags)
 
 
 def git_order():
-    """short sha → 최신일수록 작은 순번."""
-    out = subprocess.run(["git", "log", "--format=%h", "--abbrev=7"],
-                         capture_output=True, text=True, check=True).stdout.split()
-    return {s: i for i, s in enumerate(out)}
+    commits = subprocess.run(['git', 'log', '--format=%H'], capture_output=True,
+                             text=True, check=True).stdout.split()
+    return {commit: index for index, commit in enumerate(commits)}
 
 
-def deployed_tags(root="k8s/overlays/oci-arm"):
-    """오버레이에 적힌 배포 중 태그. 이건 무슨 일이 있어도 남긴다."""
-    pat = re.compile(r'newName:\s*\S*?ocir\.io/\w+/([\w-]+)\s*\n\s*newTag:\s*"?([\w.-]+)"?')
+IMAGE = re.compile(r'newName:\s*["\']?\S*?ocir\.io/[\w.-]+/([\w./-]+)["\']?\s*\n\s*newTag:\s*["\']?([\w.-]+)')
+
+
+def parse_deployments(text):
     found = {}
-    for dirpath, _, files in os.walk(root):
-        for f in files:
-            if not f.endswith((".yaml", ".yml")):
-                continue
-            p = os.path.join(dirpath, f)
-            with open(p, encoding="utf-8", errors="ignore") as fh:
-                for m in pat.finditer(fh.read()):
-                    found.setdefault(m.group(1), set()).add(m.group(2))
+    for repo, tag in IMAGE.findall(text):
+        found.setdefault(repo, set()).add(tag)
     return found
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--keep", type=int, default=20, help="repo 당 남길 빌드 태그 수")
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--repo", action="append", help="특정 repo 만 (반복 지정)")
-    ap.add_argument("--cache-digest", metavar="REPO",
-                    help="REPO:buildcache 의 지금 digest 를 출력하고 끝낸다(없으면 빈 줄)")
-    ap.add_argument("--drop", nargs=2, metavar=("REPO", "DIGEST"),
-                    help="밀려난 캐시 매니페스트 하나를 digest 로 지우고 끝낸다")
-    ap.add_argument("--budget-gib", type=float, metavar="GIB",
-                    help="정리 뒤 남은 저장량(저장소별 중복 제거 blob 합)이 이 값을 넘으면 종료 코드 1")
-    a = ap.parse_args()
+def deployment_documents(root, ref=None):
+    if ref:
+        listing = subprocess.run(['git', 'ls-tree', '-r', '--name-only', ref, '--', root],
+                                 capture_output=True, text=True, check=True).stdout.splitlines()
+        return {path: subprocess.run(['git', 'show', f'{ref}:{path}'], capture_output=True,
+                                     text=True, check=True).stdout for path in listing
+                if path.endswith(('.yaml', '.yml'))}
+    directory = Path(root)
+    if not directory.is_dir():
+        raise RuntimeError(f'Deployment overlay missing: {root}')
+    return {str(path): path.read_text() for path in sorted(directory.rglob('*'))
+            if path.suffix in ('.yaml', '.yml')}
 
-    need = ["OCIR_REGION", "OCIR_NAMESPACE", "OCIR_USERNAME", "OCIR_TOKEN"]
-    miss = [k for k in need if not os.environ.get(k)]
-    if miss:
-        sys.exit(f"환경변수 없음: {', '.join(miss)}")
 
-    reg = Registry(os.environ["OCIR_REGION"], os.environ["OCIR_NAMESPACE"],
-                   os.environ["OCIR_USERNAME"], os.environ["OCIR_TOKEN"])
-    # buildcache 태그는 빌드마다 새 캐시로 바뀌고, 밀려난 매니페스트는 태그 없이 남아 그 빌드의 레이어를
-    # 계속 붙잡는다 — 옛 sha 태그를 지워도 레이어가 회수되지 않아 portal-fe 하나가 246개 · 15GB 를 쌓았다
-    # (2026-10-02). 태그 없는 매니페스트는 Registry v2 로 목록을 볼 수 없으니, 빌드 직전 digest 를 적어 두고
-    # 빌드 뒤 바뀌었으면 그 하나를 지운다.
-    if a.cache_digest:
-        digest, _ = reg.manifest(a.cache_digest, "buildcache")
-        print(digest or "")
-        return
-    if a.drop:
-        repo, digest = a.drop
-        ok, st, body = reg.delete(repo, digest)
-        print(f"[{repo}] 밀려난 캐시 {digest[:19]} 삭제 {'완료' if ok else '실패'} ({st})")
-        return
+def deployed_tags(root='k8s/overlays/oci-arm', ref=None):
+    found = {}
+    for text in deployment_documents(root, ref).values():
+        for repo, tags in parse_deployments(text).items():
+            found.setdefault(repo, set()).update(tags)
+    if not found:
+        raise RuntimeError('No deployment image tags found; refusing unprotected retention')
+    return found
 
-    order, dep = git_order(), deployed_tags()
-    repos = a.repo or reg.repos()
 
-    total_del = total_keep = 0
-    kept_tags = {}  # 저장량 계산용 — 정리 뒤 남는 태그
+def previous_deployed_tags(current, root='k8s/overlays/oci-arm', ref=None):
+    """Keep the nearest different historical deployment, if it still exists."""
+    paths = [path for path, text in deployment_documents(root, ref).items() if parse_deployments(text)]
+    history = subprocess.run(['git', 'log', '--format=%H', *([ref] if ref else []), '--', *paths],
+                             capture_output=True, text=True, check=True).stdout.split()
+    previous = {}
+    pending = {repo for repo, tags in current.items() if any(SHA_TAG.fullmatch(tag) for tag in tags)}
+    for commit in history:
+        if not pending:
+            break
+        for path in paths:
+            result = subprocess.run(['git', 'show', f'{commit}:{path}'], capture_output=True, text=True)
+            if result.returncode:
+                # The current image file may not exist before its creation.
+                # A tree lookup distinguishes that case from a failed Git read.
+                listing = subprocess.run(['git', 'ls-tree', commit, '--', path],
+                                         capture_output=True, text=True, check=True)
+                if listing.stdout:
+                    raise RuntimeError(f'Cannot read historical overlay: {commit}:{path}')
+                continue
+            for repo, tags in parse_deployments(result.stdout).items():
+                different = tags - current.get(repo, set())
+                if repo in pending and different:
+                    previous[repo] = different
+                    pending.remove(repo)
+    return previous
+
+
+@dataclass
+class Plan:
+    graph: Graph
+    kept: set
+    doomed: set
+    delete_digests: list
+
+    @property
+    def projected_bytes(self):
+        return self.graph.bytes(self.kept)
+
+
+def plan_retention(reg, repo, tags, order, deployed, previous, pins, keep=2):
+    graph = Graph(reg, repo, tags)
+    def position(tag):
+        matches = [index for commit, index in order.items() if commit.startswith(tag)]
+        return matches[0] if len(matches) == 1 else None
+    builds = [(position(tag), tag) for tag in tags if SHA_TAG.fullmatch(tag)]
+    builds = sorted((index, tag) for index, tag in builds if index is not None)
+    recognized = {tag for _, tag in builds}
+    kept = (set(tags) - recognized) | {tag for _, tag in builds[:keep]}
+    kept.update(set(tags) & (set(deployed) | set(previous)))
+    for ref in pins:
+        if ref in graph.roots:
+            kept.add(ref)
+        elif DIGEST.fullmatch(ref):
+            aliases = {tag for tag, digest in graph.roots.items() if digest == ref}
+            if not aliases:
+                raise RuntimeError(f'Pin {repo}@{ref} has no tagged root; cannot verify retention')
+            kept.update(aliases)
+        else:
+            raise RuntimeError(f'Pinned tag missing: {repo}:{ref}')
+    for ref in set(previous) - set(tags):
+        print(f'::warning::Historical rollback tag already absent: {repo}:{ref}; no deletion planned for it')
+    protected = graph.reachable(graph.roots[tag] for tag in kept)
+    # Registry deletion is by digest, not tag. Retained aliases/children protect
+    # every matching build tag; a doomed tag alone never grants deletion rights.
+    kept.update(tag for tag, digest in graph.roots.items() if digest in protected)
+    doomed = set(tags) - kept
+    candidates = graph.reachable(graph.roots[tag] for tag in doomed) - protected
+    deletion = [digest for digest in reversed(graph.postorder) if digest in candidates]
+    return Plan(graph, kept, doomed, deletion)
+
+
+def apply_plan(reg, plan):
+    repo = plan.graph.repo
+    fresh = Graph(reg, repo, reg.tags(repo))
+    if fresh.roots != plan.graph.roots:
+        raise RuntimeError(f'Tags changed after preflight: {repo}; refusing stale deletion plan')
+    for digest in plan.delete_digests:
+        reg.delete(repo, digest)
+    remaining = Graph(reg, repo, reg.tags(repo))
+    for tag in plan.kept:
+        if remaining.roots.get(tag) != plan.graph.roots[tag]:
+            raise RuntimeError(f'Retained tag changed/missing after deletion: {repo}:{tag}')
+    if plan.doomed & remaining.roots.keys():
+        raise RuntimeError(f'Deleted tags still present: {repo}')
+
+
+def check_budget(sizes, budget=7, warn=6.5, label='Projected retained'):
+    total = sum(sizes.values()) / GIB
+    top = ', '.join(f'{repo} {size / GIB:.3f}' for repo, size in sorted(sizes.items(), key=lambda item: -item[1])[:5])
+    print(f'{label} tagged reachability: {total:.3f} GiB (warning {warn:g}, limit {budget:g}); {top}')
+    if total > budget:
+        raise RuntimeError(f'OCIR {label.lower()} storage {total:.3f} GiB exceeds {budget:g} GiB')
+    if total >= warn:
+        print(f'::warning::OCIR {label.lower()} storage {total:.3f} GiB reached warning {warn:g} GiB')
+    return total
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--keep', type=int, default=2)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--apply', action='store_true', help='Explicitly permit deletion')
+    mode.add_argument('--dry-run', action='store_true', help='Read-only retention projection (default)')
+    mode.add_argument('--audit', action='store_true', help='Read-only current storage check; never delete')
+    mode.add_argument('--preflight', action='store_true', help='Read-only projected retention budget gate')
+    parser.add_argument('--deployment-ref', help='Fresh Git ref holding deployment/rollback tags (CI: origin/main)')
+    parser.add_argument('--repo', action='append', help='Restrict retention, never the global budget')
+    parser.add_argument('--pin', action='append', default=[], metavar='REPO:REF')
+    parser.add_argument('--cache-digest', metavar='REPO')
+    parser.add_argument('--drop', nargs=2, metavar=('REPO', 'DIGEST'))
+    parser.add_argument('--budget-gib', type=float, default=7)
+    parser.add_argument('--warn-gib', type=float, default=6.5)
+    args = parser.parse_args(argv)
+    if args.keep < 2 or not 0 < args.warn_gib <= args.budget_gib:
+        parser.error('keep must be >=2 and 0 < warning <= budget')
+    required = ['OCIR_REGION', 'OCIR_NAMESPACE', 'OCIR_USERNAME', 'OCIR_TOKEN']
+    if any(not os.environ.get(key) for key in required):
+        raise RuntimeError('Missing required OCIR environment variables')
+    reg = Registry(*(os.environ[key] for key in required), write=args.apply)
+    if args.cache_digest:
+        if args.drop or args.apply or args.audit or args.preflight:
+            parser.error('--cache-digest is a standalone read-only operation')
+        digest, _ = reg.manifest(args.cache_digest, 'buildcache', missing_ok=True)
+        print(digest or '')
+        return 0
+    if args.drop:
+        if args.audit or args.preflight or args.pin:
+            parser.error('--drop is a standalone cache operation')
+        repo, digest = args.drop
+        checked_digest(digest)
+        graph = Graph(reg, repo, reg.tags(repo))
+        reachable = graph.reachable(graph.roots.values())
+        if digest in reachable:
+            print(f'Cache digest still referenced; retained: {repo}@{digest}')
+            return 0
+        # Read first: missing/error must not be mistaken for a successful delete.
+        graph.load(digest, expected=digest)
+        candidates = graph.reachable([digest]) - reachable
+        for candidate in reversed(graph.postorder):
+            if candidate not in candidates:
+                continue
+            if args.apply:
+                reg.delete(repo, candidate)
+            else:
+                print(f'Dry-run cache deletion: {repo}@{candidate}')
+        return 0
+    repos = reg.repos()
+    if args.repo and set(args.repo) - set(repos):
+        raise RuntimeError('Requested retention repository missing from catalogue')
+    pins = {}
+    for value in args.pin:
+        if ':' not in value:
+            parser.error('--pin expects REPO:REF')
+        repo, ref = value.split(':', 1)
+        pins.setdefault(repo, set()).add(ref)
+    if set(pins) - set(repos):
+        raise RuntimeError('Pinned repository missing from catalogue')
+    current, previous = {}, {}
+    if not args.audit:
+        current = deployed_tags(ref=args.deployment_ref)
+        previous = previous_deployed_tags(current, ref=args.deployment_ref)
+    order = git_order() if not args.audit else {}
+    plans, current_sizes, projected = [], {}, {}
     for repo in repos:
         tags = reg.tags(repo)
-        if not tags:
-            continue
-        builds = sorted([t for t in tags if SHA_TAG.match(t) and t in order],
-                        key=lambda t: order[t])
-        protected = set(dep.get(repo, set())) | {t for t in tags if t not in builds}
-        doomed = [t for t in builds[a.keep:] if t not in protected]
-        kept = len(tags) - len(doomed)
-        total_keep += kept
-        kept_tags[repo] = [t for t in tags if t not in doomed]
-        if not doomed:
-            continue
-        print(f"[{repo}] 태그 {len(tags)} → 보존 {kept} / 삭제 {len(doomed)}")
-        for t in doomed:
-            digest, man = reg.manifest(repo, t)
-            if not digest:
-                print(f"    ? {t}: manifest 조회 실패 — 건너뜀")
-                continue
-            children = [m["digest"] for m in (man or {}).get("manifests", [])]
-            if a.dry_run:
-                print(f"    - {t} {digest[:19]} (하위 {len(children)})")
-                total_del += 1
-                continue
-            # 인덱스를 먼저 지운다. 중간에 실패해도 태그가 깨진 채 남지 않는다.
-            ok, st, body = reg.delete(repo, digest)
-            if not ok:
-                print(f"    ! {t}: index 삭제 실패 {st} {body!r}")
-                continue
-            for c in children:
-                reg.delete(repo, c)
-            total_del += 1
-    verb = "삭제 예정" if a.dry_run else "삭제"
-    print(f"\n합계: {verb} {total_del} 태그 / 보존 {total_keep} 태그 (keep={a.keep})")
+        if args.audit or args.repo and repo not in args.repo:
+            graph = Graph(reg, repo, tags)
+            current_sizes[repo] = projected[repo] = graph.bytes(tags)
+        else:
+            plan = plan_retention(reg, repo, tags, order, current.get(repo, set()),
+                                  previous.get(repo, set()), pins.get(repo, set()), args.keep)
+            plans.append(plan)
+            current_sizes[repo] = plan.graph.bytes(tags)
+            projected[repo] = plan.projected_bytes
+            print(f'[{repo}] keep {len(plan.kept)}, remove {len(plan.doomed)} tag(s), {len(plan.delete_digests)} manifest(s)')
+    if args.audit:
+        check_budget(current_sizes, args.budget_gib, args.warn_gib, 'Current')
+        return 0
+    print(f'Current tagged reachability: {sum(current_sizes.values()) / GIB:.3f} GiB')
+    # Permit recovery from an existing excess only if the complete, protected
+    # post-retention graph fits. No deletion happens when projection is over cap.
+    check_budget(projected, args.budget_gib, args.warn_gib)
+    if not args.apply:
+        print('Read-only: no registry changes made')
+        return 0
+    for plan in plans:
+        apply_plan(reg, plan)
+    # No cached kept-tag list: inventory and read every surviving graph afresh.
+    fresh = {repo: repo_bytes(reg, repo, reg.tags(repo)) for repo in reg.repos()}
+    check_budget(fresh, args.budget_gib, args.warn_gib, 'Verified after cleanup')
+    return 0
 
-    if a.budget_gib is None:
-        return
-    # 무료 한도는 Object Storage 버킷과 합산이라 이미지 몫은 10 GiB 보다 작다. 넘으면 과금되기 전에 잡을 실패시켜 알린다.
-    sizes = {repo: repo_bytes(reg, repo, tags) / 2 ** 30 for repo, tags in kept_tags.items()}
-    total = sum(sizes.values())
-    top = ", ".join(f"{r} {g:.2f}" for r, g in sorted(sizes.items(), key=lambda kv: -kv[1])[:5])
-    print(f"남은 저장량 {total:.2f} GiB / 예산 {a.budget_gib:g} GiB — 큰 저장소: {top}")
-    if total > a.budget_gib:
-        print(f"::error::OCIR 저장량 {total:.2f} GiB 가 예산 {a.budget_gib:g} GiB 를 넘었다 — "
-              f"무료 10 GiB·월을 백업 버킷과 나눠 쓴다. 큰 저장소부터 본다: {top}")
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (RuntimeError, ValueError, TypeError, KeyError, urllib.error.URLError) as error:
+        print(f'::error::{error}', file=sys.stderr)
         sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
