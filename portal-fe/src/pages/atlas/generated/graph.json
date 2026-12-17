@@ -1,6 +1,6 @@
 {
-"revision": 22,
-"source": "3f782fc8c4e3109708d337fc21b71bb976c990e63fa219e29b6f8d964d8a4690",
+"revision": 23,
+"source": "c083f0f88be4e0412604475789dd61d5d6a9935e3ee91bd7619e6b0d7ce2bbbc",
 "kinds": ["DOMAIN", "STAGE", "MECHANISM", "TERM", "TECHNOLOGY", "PROBLEM", "METRIC"],
 "edgeKinds": ["CONTAINS", "FLOWS_TO", "USES", "IMPLEMENTS", "AFFECTS", "CAUSES", "MITIGATES", "MEASURED_BY", "ALTERNATIVE_TO"],
 "domains": [

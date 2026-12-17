@@ -298,10 +298,10 @@ concepts:
     name: "파이프라인 동시 실행 제어"
     category: INFRASTRUCTURE
     level: INTERMEDIATE
-    description: "같은 브랜치의 파이프라인 런을 한 줄로 세우거나 옛 런을 취소한다. 푸시 도중 취소하면 반쪽 매니페스트가 남으므로 취소하지 않고 기다리게 하기도 한다"
+    description: "같은 그룹의 파이프라인 실행이 겹치지 않게 한다. 이미지 발행은 브랜치와 릴리스 태그를 저장소별 한 그룹으로 묶고, 진행 중인 실행을 취소하지 않는다"
     synonyms: ["concurrency group", "cancel-in-progress"]
     code:
-      - { path: .github/workflows/images.yml, symbol: "group: images-${{ github.ref }}", note: "ref 당 한 런만 돌게 묶는다" }
+      - { path: .github/workflows/images.yml, symbol: "group: images-ocir-${{ github.repository }}", note: "main과 릴리스 태그의 OCIR 변경이 겹치지 않도록 저장소 단위로 묶는다" }
   - id: github-actions
     kind: TECHNOLOGY
     name: "GitHub Actions"
