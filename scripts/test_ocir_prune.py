@@ -186,6 +186,21 @@ class GraphRetentionTests(unittest.TestCase):
         self.assertEqual(reg.tags('app'), ['aaaaaaa', 'bbbbbbb'])
         self.assertEqual(len(reg.deleted), 3)
 
+    def test_noop_apply_plan_does_not_repeat_repository_graph_reads(self):
+        reg, order = fixture()
+        result = plan(reg, order, pins=set(reg.tags('app')))
+        before = list(reg.reads)
+        p.apply_plan(reg, result)
+        self.assertEqual(reg.reads, before)
+        self.assertEqual(reg.deleted, [])
+
+    def test_missing_current_build_is_fatal_but_external_version_tag_is_not(self):
+        reg, order = fixture()
+        with self.assertRaisesRegex(RuntimeError, 'Current deployment tag missing'):
+            plan(reg, order, deployed={'6738dee'})
+        self.assertEqual(reg.deleted, [])
+        self.assertTrue(plan(reg, order, deployed={'upstream-3.3.0'}).kept)
+
     def test_tag_race_aborts_before_deletion(self):
         reg, order = fixture()
         result = plan(reg, order)
@@ -305,6 +320,47 @@ class CommandTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'current storage'):
             self.run_command(reg, ['--audit'])
         self.assertEqual(reg.deleted, [])
+
+    def test_empty_catalogue_fails_for_audit_and_preflight(self):
+        reg, _ = fixture()
+        reg.tagged.clear()
+        for args in [['--audit'], ['--preflight'], ['--apply']]:
+            with self.assertRaisesRegex(RuntimeError, 'Empty namespace catalogue'):
+                self.run_command(reg, args)
+        self.assertEqual(reg.deleted, [])
+
+    def test_current_deployment_repository_missing_fails_before_apply(self):
+        reg, _ = fixture()
+        reg.tagged = {'different-repo': {}}
+        with self.assertRaisesRegex(RuntimeError, 'Current deployment repository missing'):
+            self.run_command(reg, ['--apply'])
+        self.assertEqual(reg.deleted, [])
+
+    def test_repo_filter_does_not_bypass_global_current_deployment_check(self):
+        reg, _ = fixture()
+        reg.tagged['app'].pop('aaaaaaa')
+        reg.tagged['other'] = {'latest': digest('other')}
+        reg.documents[digest('other')] = leaf('other')
+        with self.assertRaisesRegex(RuntimeError, 'Current deployment tag missing'):
+            self.run_command(reg, ['--apply', '--repo', 'other'])
+        self.assertEqual(reg.deleted, [])
+
+    def test_noop_apply_still_rechecks_final_inventory_and_retained_tags(self):
+        reg, _ = fixture()
+        calls = 0
+        original = reg.repos
+        def changing_inventory():
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                reg.tagged['app'].pop('aaaaaaa')
+            return original()
+        reg.repos = changing_inventory
+        pins = [item for tag in reg.tags('app') for item in ['--pin', 'app:' + tag]]
+        with self.assertRaisesRegex(RuntimeError, 'Retained tag changed/missing in final inventory'):
+            self.run_command(reg, ['--apply', *pins])
+        self.assertEqual(reg.deleted, [])
+        self.assertEqual(calls, 2)
 
     def test_post_cleanup_budget_is_fresh_not_cached(self):
         reg, _ = fixture()

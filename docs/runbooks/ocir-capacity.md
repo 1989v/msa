@@ -30,9 +30,14 @@ protected post-retention projection fits the cap. Thus an existing 7.18 GiB
 inventory does not alone prohibit a verified plan below 7 GiB; it also does not
 authorize deleting a protected rollback to force that outcome.
 
+A missing current workflow-maintained SHA deployment tag or an empty namespace
+catalogue fails before deletion; external non-build version tags are not treated
+as workflow build tags. Historical rollback absence remains a warning.
+
 After a passing preflight, explicit `--apply` performs cleanup and independently
 reads the complete registry catalogue/tags/manifest graphs again. The fresh
-post-cleanup measurement must meet the same cap before manifest publication.
+post-cleanup measurement also rechecks every retained tag, including repositories
+whose no-op plans skip redundant per-repository reads, and must meet the same cap before manifest publication.
 `set -euo pipefail` preserves failures through the step-summary pipeline. Cache
 lookup/deletion errors are no longer discarded.
 

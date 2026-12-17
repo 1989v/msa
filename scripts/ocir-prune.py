@@ -113,7 +113,10 @@ class Registry:
 
     def repos(self):
         full = self._pages(f'{self.base}/v2/_catalog?n=1000', self._token(), 'repositories')
-        return sorted(name[len(self.ns) + 1:] for name in full if name.startswith(self.ns + '/'))
+        repos = sorted(name[len(self.ns) + 1:] for name in full if name.startswith(self.ns + '/'))
+        if not repos:
+            raise RuntimeError('Empty namespace catalogue; refusing an unmeasured budget')
+        return repos
 
     def tags(self, repo):
         path = urllib.parse.quote(f'{self.ns}/{repo}', safe='/')
@@ -311,6 +314,9 @@ class Plan:
 
 
 def plan_retention(reg, repo, tags, order, deployed, previous, pins, keep=2):
+    missing_deployed = {tag for tag in deployed if SHA_TAG.fullmatch(tag)} - set(tags)
+    if missing_deployed:
+        raise RuntimeError(f'Current deployment tag missing: {repo}: {sorted(missing_deployed)}')
     graph = Graph(reg, repo, tags)
     def position(tag):
         matches = [index for commit, index in order.items() if commit.startswith(tag)]
@@ -343,6 +349,8 @@ def plan_retention(reg, repo, tags, order, deployed, previous, pins, keep=2):
 
 
 def apply_plan(reg, plan):
+    if not plan.delete_digests:
+        return
     repo = plan.graph.repo
     fresh = Graph(reg, repo, reg.tags(repo))
     if fresh.roots != plan.graph.roots:
@@ -418,6 +426,8 @@ def main(argv=None):
                 print(f'Dry-run cache deletion: {repo}@{candidate}')
         return 0
     repos = reg.repos()
+    if not repos:
+        raise RuntimeError('Empty namespace catalogue; refusing an unmeasured budget')
     if args.repo and set(args.repo) - set(repos):
         raise RuntimeError('Requested retention repository missing from catalogue')
     pins = {}
@@ -432,10 +442,16 @@ def main(argv=None):
     if not args.audit:
         current = deployed_tags(ref=args.deployment_ref)
         previous = previous_deployed_tags(current, ref=args.deployment_ref)
+        missing_repos = {repo for repo, tags in current.items() if any(SHA_TAG.fullmatch(tag) for tag in tags)} - set(repos)
+        if missing_repos:
+            raise RuntimeError(f'Current deployment repository missing: {sorted(missing_repos)}')
     order = git_order() if not args.audit else {}
     plans, current_sizes, projected = [], {}, {}
     for repo in repos:
         tags = reg.tags(repo)
+        missing_deployed = {tag for tag in current.get(repo, set()) if SHA_TAG.fullmatch(tag)} - set(tags)
+        if missing_deployed:
+            raise RuntimeError(f'Current deployment tag missing: {repo}: {sorted(missing_deployed)}')
         if args.audit or args.repo and repo not in args.repo:
             graph = Graph(reg, repo, tags)
             current_sizes[repo] = projected[repo] = graph.bytes(tags)
@@ -459,7 +475,16 @@ def main(argv=None):
     for plan in plans:
         apply_plan(reg, plan)
     # No cached kept-tag list: inventory and read every surviving graph afresh.
-    fresh = {repo: repo_bytes(reg, repo, reg.tags(repo)) for repo in reg.repos()}
+    final_repos = reg.repos()
+    if not final_repos:
+        raise RuntimeError('Empty namespace catalogue after cleanup')
+    final_graphs = {repo: Graph(reg, repo, reg.tags(repo)) for repo in final_repos}
+    for plan in plans:
+        graph = final_graphs.get(plan.graph.repo)
+        for tag in plan.kept:
+            if graph is None or graph.roots.get(tag) != plan.graph.roots[tag]:
+                raise RuntimeError(f'Retained tag changed/missing in final inventory: {plan.graph.repo}:{tag}')
+    fresh = {repo: graph.bytes(graph.roots) for repo, graph in final_graphs.items()}
     check_budget(fresh, args.budget_gib, args.warn_gib, 'Verified after cleanup')
     return 0
 
