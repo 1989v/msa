@@ -169,12 +169,27 @@ def analyze(data, now):
         daily = {d: sum(v.get(d, 0) for v, _ in items) for d in need}
         actual = sum(sum(v.values()) for v, _ in items)
         observed = sum(daily.values())
-        rates = [observed / cutoff.day] + [
-            sum(daily[d] for d in need if d > cutoff - D.timedelta(days=w))
-            / min(w, cutoff.day)
-            for w in (3, 7)
-        ]
-        forecast = max(actual, observed + max(rates) * (days - cutoff.day))
+        # Preserve spikes already observed after the last common complete day.
+        # Project each storage component separately when their reporting lags differ.
+        forecast = observed
+        for values, _ in items:
+            rate = max(
+                sum(values.get(d, 0) for d in need) / cutoff.day,
+                *(
+                    sum(
+                        values.get(d, 0)
+                        for d in need
+                        if d > cutoff - D.timedelta(days=w)
+                    )
+                    / min(w, cutoff.day)
+                    for w in (3, 7)
+                ),
+            )
+            forecast += sum(
+                max(rate, values.get(D.date(today.year, today.month, day), 0))
+                for day in range(cutoff.day + 1, days + 1)
+            )
+        forecast = max(actual, forecast)
         limit = items[0][1]
         report["metrics"][key] = {
             "actual": actual,

@@ -43,6 +43,31 @@ class Monitor(unittest.TestCase):
         self.assertEqual(r["metrics"]["cpu"]["forecast"], 2976)
         self.assertAlmostEqual(r["metrics"]["storage"]["forecast"], 0.62)
 
+    def test_notification_precedence_and_cost_recovery(self):
+        r = m.analyze(self.fixture(), m.stamp("2026-12-17T13:00:00Z"))
+        r["metrics"]["storage"].update(forecast=9.7, forecast_level=95)
+        title, body = m.notification_text(r)
+        self.assertIn("저장 공간", body)
+        r["charges"] = {"USD": "0.01"}
+        r["nonzero_cost_rows"] = True
+        title, body = m.notification_text(r)
+        self.assertIn("비용 내역", title)
+        self.assertIn("USD", body)
+        self.assertIn("0.01", body)
+        r["incomplete"] = ["USAGE-lag"]
+        title, body = m.notification_text(r)
+        self.assertIn("끝내지", title)
+        r["incomplete"] = []
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "state"
+            self.assertTrue(m.record(r, path))
+            r["charges"]["USD"] = "0.02"
+            self.assertFalse(m.record(r, path))
+            r["charges"]["USD"] = "0"
+            r["nonzero_cost_rows"] = False
+            self.assertTrue(m.record(r, path))
+            self.assertFalse(m.record(r, path))
+
     def test_recent(self):
         f = self.fixture()
         for r in f["USAGE"]["data"]["items"]:
@@ -112,6 +137,17 @@ class Monitor(unittest.TestCase):
             m.analyze(f, now)
         with self.assertRaises(KeyError):
             m.analyze({"USAGE": self.fixture()["USAGE"]}, now)
+
+    def test_partial_spike_midmonth(self):
+        f = self.fixture()
+        row = dict(f["USAGE"]["data"]["items"][0])
+        row.update(
+            {"time-usage-started": "2026-12-17T00:00:00Z", "computed-quantity": 200}
+        )
+        f["USAGE"]["data"]["items"].append(row)
+        r = m.analyze(f, m.stamp("2026-12-17T13:00:00Z"))
+        self.assertEqual(r["metrics"]["cpu"]["forecast"], 3080)
+        self.assertTrue(r["metrics"]["cpu"]["exceeds"])
 
     def test_partial_floor_and_known_cost(self):
         f = self.complete(30)

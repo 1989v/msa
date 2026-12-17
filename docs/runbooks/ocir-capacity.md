@@ -113,3 +113,40 @@ mtimes across builds while checking identical stable bytes/metadata. Image-layer
 and physical registry savings depend on BuildKit cache reuse and garbage
 collection; the stable byte count is an estimate of payload duplication avoided
 per additional retained volatile-only build, not a claim of billed reclamation.
+
+## OCI 일일 비용·사용량 점검
+
+OCI CLI의 DEFAULT 프로필과 계정 홈 리전을 사용하는 PAYG 계정용 도구입니다.
+기존 자격 증명으로 사용량과 비용을 조회합니다. 자격 증명은 복사하지 않으며 리소스나 결제 설정도 바꾸지 않습니다.
+Python 3.11 이상이 필요합니다. 실행 전 `scripts/oci-cost-monitor.py`의 한도와 단위를 계정의 요금 조건과 대조하세요.
+
+월초부터 집계가 끝난 날까지는 실제 사용량을 씁니다. 남은 날짜에는 월초부터의 하루 평균과
+최근 3일, 7일 평균 중 가장 큰 값을 적용합니다. 이미 확인된 사용량이 그날 예상보다 크면 확인한 값을 씁니다.
+이미지와 객체 저장 공간은 두 자료가 모두 집계된 날짜를 기준으로 각각 계산합니다. 예상치는 최종 청구액과 다를 수 있습니다.
+
+실제 사용량과 월말 예상치가 한도의 80%, 90%, 95%에 도달하거나 한도를 초과할 것으로 예상되면 알립니다.
+모든 서비스의 비용을 통화별로 확인하며, 비용이 처음 잡히거나 경고가 해제될 때도 알립니다.
+월이 바뀌거나 경고 단계가 달라지면 새로 알립니다. 금액만 달라졌을 때는 같은 경고를 반복하지 않습니다.
+
+등록 직후 한 번, 이후 매일 오전 9시 15분에 Mac의 현지 시각을 기준으로 실행합니다.
+기본 기록은 `~/Library/Application Support/oci-cost-monitor/monitor.log`에, 오류 출력은 같은 폴더의
+`error.log`에 남습니다. 이미 설치된 terminal-notifier의 실행 파일을 지정하면 macOS 알림도 받을 수 있습니다.
+외부 알림 채널은 사용하지 않습니다.
+
+집계 누락과 단위 불일치, 조회·기록·알림 실패는 오류로 처리합니다. 정상적으로 확인한 경고는 기록 후 종료 코드 0을 반환합니다.
+Mac이 꺼져 있거나 로그인하지 않았을 때는 실행되지 않으므로 로그의 최신 집계일도 확인하세요.
+
+```sh
+# 상태를 저장하거나 알림을 보내지 않고 조회
+python3 scripts/oci-cost-monitor.py --dry-run
+python3 scripts/oci-cost-monitor-launchd.py install --dry-run
+
+# 아래 두 등록 방법 중 하나를 선택
+python3 scripts/oci-cost-monitor-launchd.py install --confirm
+python3 scripts/oci-cost-monitor-launchd.py install --confirm --notify --notifier-path /absolute/path/terminal-notifier.app/Contents/MacOS/terminal-notifier
+
+# 등록 해제 후에도 로컬 로그와 상태 기록은 유지
+python3 scripts/oci-cost-monitor-launchd.py uninstall --confirm
+
+python3 -m unittest discover -s scripts -p 'test_oci_cost_monitor.py'
+```
