@@ -7,7 +7,7 @@ current overlay image, its nearest different historical overlay image, explicit
 tags. These protections are additive, so a rollback or pin can retain more than
 two builds. A historical rollback tag already absent from the registry produces
 a warning; the guard does not recreate it or silently delete another image in
-its place. 
+its place.
 
 Retention operates on complete manifest graphs. An index, nested index,
 platform image or attestation reachable from any kept reference protects its
@@ -89,3 +89,27 @@ and verify a replacement image and retire damaged indexes only after deployment/
 resolved. Do not add an audit
 skip, treat 404 as success, or delete a protected shared child to unblock CI.
 The script performs none of these recovery mutations automatically.
+
+## Immutable portal payload layer
+
+The portal image separates stable immediate
+`dist/dioramas/gyeongju/regional/*.bin` payloads from the volatile `viewer.*`
+and `exhibits.*` runtimes. The split runs after the unchanged Vite, prerender,
+HTML and previous-asset retention steps. nginx receives the stable tree first
+and the remaining dist tree second, at the original paths. Binary content is
+never rewritten; stable staging metadata is canonical so a volatile rebuild can
+reuse the same independent layer. The release asset lists and `.prev-release`
+handling stay unchanged.
+
+Repeat the local partition/reassembly checks with:
+
+```bash
+node --test portal-fe/scripts/split-diorama-layer.test.mjs
+```
+
+The tests include every checked-in Gyeongju file and verify its final URL and
+SHA256 after combining both output trees. They also vary runtime files and input
+mtimes across builds while checking identical stable bytes/metadata. Image-layer
+and physical registry savings depend on BuildKit cache reuse and garbage
+collection; the stable byte count is an estimate of payload duplication avoided
+per additional retained volatile-only build, not a claim of billed reclamation.

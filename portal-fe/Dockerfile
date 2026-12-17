@@ -72,7 +72,12 @@ RUN node scripts/strip-html-comments.mjs
 # (없으면 이번 것만 남긴다). 목록은 서빙 루트 밖에 둔다.
 RUN node scripts/retain-assets.mjs .prev-release dist/assets dist-releases "${GIT_SHA}" && node scripts/check-support-bundle.mjs
 
+# Isolate immutable regional payloads only after all normal build transforms.
+# A volatile shell/runtime rebuild can reuse this complete final-image layer.
+RUN node --test scripts/split-diorama-layer.test.mjs && node scripts/split-diorama-layer.mjs dist /diorama-static
+
 FROM nginx:1.27-alpine
+COPY --from=builder /diorama-static /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases
 # 설정은 템플릿으로 넣는다. 관광지 서버 렌더 프록시는 search 이름을 요청 때 풀어서 resolver
