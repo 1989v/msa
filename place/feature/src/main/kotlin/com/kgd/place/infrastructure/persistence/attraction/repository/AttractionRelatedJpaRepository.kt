@@ -20,5 +20,28 @@ interface AttractionRelatedJpaRepository : JpaRepository<AttractionRelatedJpaEnt
     @Query("SELECT r.signguCd, MAX(r.baseYm) FROM AttractionRelatedJpaEntity r GROUP BY r.signguCd")
     fun findLatestBaseYmBySigungu(): List<Array<Any>>
 
+    /**
+     * 대상 관광지 id 별 출발 수 — [0] 관광지 id, [1] 출발 수. 자기 자신을 대상으로 가진 출발은 세지 않는다.
+     * 포함 매칭 중 「상호/지점」 표기(`하운드호텔/경주불국사점`)는 뺀다 — 이름만 빌린 가게가 그 관광지로 이어진 것이다.
+     * name 의 문자셋을 적는 이유: 적지 않으면 접속 문자셋을 따라가 한글이 NULL 이 되고 LIKE 판정이 빠진다.
+     */
+    @Query(
+        value = """
+        SELECT t.aid, COUNT(DISTINCT r.id)
+        FROM attraction_related r
+        JOIN JSON_TABLE(r.targets, '$[*]' COLUMNS (
+            aid BIGINT PATH '$.attractionId',
+            name VARCHAR(200) CHARACTER SET utf8mb4 PATH '$.name',
+            method VARCHAR(12) PATH '$.matchMethod'
+        )) t
+        WHERE t.aid IS NOT NULL
+          AND (r.attraction_id IS NULL OR r.attraction_id <> t.aid)
+          AND NOT (t.method = 'CONTAINS' AND t.name LIKE '%/%')
+        GROUP BY t.aid
+        """,
+        nativeQuery = true,
+    )
+    fun countCoVisits(): List<Array<Any>>
+
     fun findByAttractionIdInAndMatchMethodIn(attractionIds: Collection<Long>, matchMethods: Collection<String>): List<AttractionRelatedJpaEntity>
 }

@@ -1,5 +1,6 @@
 package com.kgd.place.presentation.attraction.controller
 
+import com.kgd.place.application.attraction.usecase.GetAttractionCoVisitsUseCase
 import com.kgd.place.application.attraction.usecase.SyncAttractionRelatedUseCase
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
@@ -12,7 +13,8 @@ import tools.jackson.module.kotlin.readValue
 /** 수집기(place-ingest `related.record` · `place_client.put_related`)가 보내는 JSON 모양 그대로 요청 DTO 로 읽혀 유스케이스에 닿는지. */
 class AttractionRelatedInternalControllerTest : BehaviorSpec({
     val useCase = mockk<SyncAttractionRelatedUseCase>()
-    val controller = AttractionRelatedInternalController(useCase)
+    val coVisits = mockk<GetAttractionCoVisitsUseCase>()
+    val controller = AttractionRelatedInternalController(useCase, coVisits)
     val json = jacksonObjectMapper()
 
     Given("수집기가 보낸 한 시군구의 연관 관광지") {
@@ -40,6 +42,15 @@ class AttractionRelatedInternalControllerTest : BehaviorSpec({
                 listOf(Triple(1, 601L, "NORMALIZED"), Triple(2, null, "NONE"))
             items.captured[0].targets[0].scls shouldBe "자연경관(하천/해양)"
             items.captured[1].targets shouldBe emptyList()
+        }
+    }
+
+    Given("재색인이 함께 간 곳 신호를 물을 때") {
+        Then("search-batch PlaceApiClient 가 읽는 이름(counts · widelyViewed)으로 나간다") {
+            every { coVisits.execute() } returns GetAttractionCoVisitsUseCase.Result(mapOf(4621L to 44), setOf(9L))
+            val out = json.readTree(json.writeValueAsString(controller.coVisits().data))
+            out.path("counts").path("4621").asInt() shouldBe 44
+            out.path("widelyViewed").path(0).asLong() shouldBe 9L
         }
     }
 

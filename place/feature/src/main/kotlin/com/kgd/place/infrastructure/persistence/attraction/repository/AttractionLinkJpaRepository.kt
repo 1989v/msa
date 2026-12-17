@@ -26,6 +26,16 @@ interface AttractionLinkJpaRepository : JpaRepository<AttractionLinkJpaEntity, L
     )
     fun findVideoIdsMissingDetails(pageable: Pageable): List<String>
 
+    @Query(
+        """
+        SELECT l.attractionId FROM AttractionLinkJpaEntity l
+        WHERE l.source = com.kgd.place.domain.attraction.model.AttractionLinkSource.YOUTUBE
+        GROUP BY l.attractionId
+        HAVING SUM(l.viewCount) >= :minViews
+        """,
+    )
+    fun findIdsWithVideoViewsAtLeast(@Param("minViews") minViews: Long): List<Long>
+
     @Modifying
     @Query(
         """

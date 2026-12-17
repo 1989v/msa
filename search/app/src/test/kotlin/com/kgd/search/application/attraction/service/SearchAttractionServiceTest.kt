@@ -86,6 +86,24 @@ class SearchAttractionServiceTest : BehaviorSpec({
         latitude = 37.5788, longitude = 126.977, category = "history", overview = overview,
     )
 
+    given("이름이 같은 관광지") {
+        val yeosu = document("1").copy(title = "용문사", address = "전남광주통합특별시 여수시", coVisitCount = 0)
+        val yangpyeong = document("2").copy(title = "용문사", address = "경기도 양평군", coVisitCount = 27)
+        fun ids(query: SearchAttractionUseCase.Query): List<String> {
+            every { searchPort.search(any(), any()) } returns
+                found(listOf(yeosu, yangpyeong).map { AttractionSearchPort.AttractionHit(it, 1.0, null) })
+            return service.execute(query).attractions.map { it.id }
+        }
+        then("첫 장은 많이 함께 간 곳이 앞이다") {
+            ids(SearchAttractionUseCase.Query(keyword = "용문사", lang = "ko")) shouldBe listOf("2", "1")
+        }
+        then("거리순·시작일순·둘째 장은 받은 순서 그대로다") {
+            ids(SearchAttractionUseCase.Query(keyword = "용문사", lang = "ko", lat = 34.7, lng = 127.6, sort = "distance")) shouldBe listOf("1", "2")
+            ids(SearchAttractionUseCase.Query(keyword = "용문사", lang = "ko", sort = "eventStart")) shouldBe listOf("1", "2")
+            ids(SearchAttractionUseCase.Query(keyword = "용문사", lang = "ko", page = 1)) shouldBe listOf("1", "2")
+        }
+    }
+
     given("오타 교정") {
         `when`("포트가 고친 검색어를 돌려주면") {
             then("고친 검색어로 찾고 응답에 알린다") {

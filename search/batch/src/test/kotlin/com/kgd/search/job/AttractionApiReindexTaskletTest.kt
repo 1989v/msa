@@ -106,6 +106,7 @@ class AttractionApiReindexTaskletTest : BehaviorSpec({
         every { bulkProcessor.errorCount } returns AtomicLong(0)
         every { clickReader.loadUniqueClickers(any()) } returns emptyMap()
         coEvery { wishlistClient.fetchTargetCounts(any(), any()) } returns emptyMap()
+        coEvery { placeApiClient.fetchCoVisits() } returns PlaceApiClient.CoVisitDto(emptyMap(), emptySet())
     }
 
     given("관광지 재색인 실행 시") {
@@ -1105,6 +1106,39 @@ class AttractionApiReindexTaskletTest : BehaviorSpec({
                 sources.getValue("4").keys shouldNotContain "savedCount"
                 sources.values.forEach { it["signalsAsOf"] shouldBe "2026-10-11" }
                 logs.list.map { it.formattedMessage }.single { it.startsWith("Attraction reindex complete") } shouldContain "saved 2 (min 3)"
+            }
+        }
+
+        `when`("place 가 함께 간 곳 횟수를 주면") {
+            then("횟수를 싣고, 없는 국문은 0, 횟수가 모자란데 영상 조회가 많은 곳과 국문 짝이 없는 영문은 비운다") {
+                val documents = captureDocuments()
+                onePage(dto(1, "ko"), dto(2, "ko"), dto(3, "ko"), dto(4, "en"))
+                coEvery { placeApiClient.fetchCoVisits() } returns PlaceApiClient.CoVisitDto(mapOf(1L to 44, 3L to 2), setOf(3L))
+                val logs = capturedLogs()
+
+                timed.execute(mockk<StepContribution>(), mockk<ChunkContext>())
+
+                val sources = documents.associate { it.id to bulkSource(it) }
+                sources.getValue("1")["coVisitCount"] shouldBe 44
+                sources.getValue("2")["coVisitCount"] shouldBe 0
+                sources.getValue("3").keys shouldNotContain "coVisitCount"
+                sources.getValue("4").keys shouldNotContain "coVisitCount"
+                logs.list.map { it.formattedMessage }.single { it.startsWith("Attraction reindex complete") } shouldContain "co-visit 1 (min 10)"
+            }
+        }
+
+        `when`("place 의 함께 간 곳 조회가 실패하면") {
+            then("필드를 비운 채 끝까지 색인하고 요약 줄에 실패를 남긴다") {
+                val documents = captureDocuments()
+                onePage(dto(1, "ko"))
+                coEvery { placeApiClient.fetchCoVisits() } throws TimeoutException("place down")
+                val logs = capturedLogs()
+
+                timed.execute(mockk<StepContribution>(), mockk<ChunkContext>()) shouldBe RepeatStatus.FINISHED
+
+                bulkSource(documents.single()).keys shouldNotContain "coVisitCount"
+                logs.list.map { it.formattedMessage }.single { it.startsWith("Attraction reindex complete") } shouldContain
+                    "co-visit 0 (min 10, load failed)"
             }
         }
 

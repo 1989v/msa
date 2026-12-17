@@ -101,6 +101,8 @@ data class AttractionSearchDocument(
     val uniqueClickers14d: Int? = null,
     /** 이 사이트 회원 찜 수(언어 문서 id 단위, 하한 이상만) — 상세 근거 줄·「많이 찜한 곳」. 하한 미만·옛 문서는 없다. */
     val savedCount: Int? = null,
+    /** 다른 관광지의 「함께 간 곳」에 오른 횟수 — 동명 관광지 순서. 모르는 곳·옛 문서는 없다. */
+    val coVisitCount: Int? = null,
     /** 찜·클릭 신호의 기준일(재색인 날짜) — 근거 줄의 「{날짜} 기준」. 옛 문서는 없다. */
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     val signalsAsOf: LocalDate? = null,
@@ -248,6 +250,7 @@ data class AttractionSearchDocument(
         similarElsewhere = similarElsewhere?.map { SimilarPlace(it.id, it.title, it.sidoName, it.eventEndEffective) },
         uniqueClickers14d = uniqueClickers14d,
         savedCount = savedCount,
+        coVisitCount = coVisitCount,
         signalsAsOf = signalsAsOf,
         // 재색인이 이미 정규화한 값이라 같은 함수에 다시 넣어도 (s, e) 그대로다. 한쪽만 있는 문서는 생기지 않는다.
         eventPeriod = EventSchedule.effectivePeriod(eventStartEffective, eventEndEffective),

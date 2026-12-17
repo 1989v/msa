@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -709,6 +709,45 @@ describe('PlacePage 계측', () => {
       await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'suggestion', radiusKm: 5 }));
       for (const key of ['lat', 'lng', 'geo', 'keyword']) expect(lastSearch()[1].payload).not.toHaveProperty(key);
       expect(tracked('CLICK')).toHaveLength(0);
+    });
+
+    it('suggestion — 자동으로 걸린 시도를 풀고 고른 곳 주변에서 찾는다', async () => {
+      vi.mocked(suggestPlaces).mockResolvedValue([
+        { type: 'ATTRACTION', id: 's1', title: '경주 불국사', latitude: 35.79, longitude: 129.33, regionLevel: null, category: 'history' },
+      ]);
+      renderPage();
+      await untilInitial();
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: '불국사' } });
+      fireEvent.mouseDown(await screen.findByRole('option', { name: /불국사/ }));
+      await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'suggestion', changed: ['geo', 'sidoCode', 'sigunguCode'] }));
+      expect(calls().at(-1)).toMatchObject({ lat: 35.79, lng: 129.33, sidoCode: undefined, sigunguCode: undefined });
+    });
+
+    it('위치 권한에 늦게 답해도 이미 한 검색에 지역을 걸지 않는다', async () => {
+      let answer: PositionCallback = () => {};
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { getCurrentPosition: (ok: PositionCallback) => { answer = ok; } },
+      });
+      try {
+        renderPage();
+        await screen.findByRole('button', { name: '지역 선택: 전국' });
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: '불국사' } });
+        fireEvent.click(screen.getByRole('button', { name: '검색' }));
+        await waitFor(() => expect(calls().at(-1)).toMatchObject({ keyword: '불국사' }));
+        act(() => answer({ coords: { latitude: 37.5, longitude: 127 } } as GeolocationPosition));
+        expect(screen.getByRole('button', { name: '지역 선택: 전국' })).toBeInTheDocument();
+        expect(calls().filter((q) => q.sidoCode != null)).toHaveLength(0);
+      } finally {
+        Reflect.deleteProperty(navigator, 'geolocation');
+      }
+    });
+
+    it('지역 트리거는 검색 입력 바로 앞에 있다', async () => {
+      renderPage();
+      await untilInitial();
+      const trigger = screen.getByRole('button', { name: /^지역 선택/ });
+      expect(trigger.nextElementSibling).toContainElement(screen.getByRole('textbox'));
     });
 
     it('nearMe — 반경 5km 만 싣고 기기 좌표는 싣지 않는다', async () => {

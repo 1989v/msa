@@ -546,6 +546,10 @@
         "type": "integer",
         "index": false
       },
+      "coVisitCount": {
+        "type": "integer",
+        "index": false
+      },
       "signalsAsOf": {
         "type": "date",
         "format": "yyyy-MM-dd",

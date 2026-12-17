@@ -153,6 +153,7 @@ const UI = {
     pickRegionHint: '지도의 숫자는 그 시·도의 관광지 수입니다',
     countSuffix: '곳',
     regionTrigger: '지역 선택',
+    allRegions: '전국',
     showMap: '지도 보기',
     showListView: '목록 보기',
     filters: '필터',
@@ -210,6 +211,7 @@ const UI = {
     pickRegionHint: 'Numbers on the map are attraction counts per province',
     countSuffix: 'places',
     regionTrigger: 'Choose a region',
+    allRegions: 'All Korea',
     showMap: 'Map',
     showListView: 'List',
     filters: 'Filters',
@@ -564,7 +566,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const saveHubState = () =>
     writePlaceHubState({
       keyword, exactFor, keepWordsFor, skipConditions, category, attributes: [...attributes], areaCode, sidoCode, sigunguCode,
-      geo, listEventStatus, selectedId, page,
+      autoRegion: autoRegionRef.current, geo, listEventStatus, selectedId, page,
     });
   // 화면을 떠날 때 아직 안 보낸 것을 흘린다 — 그 순간의 fetch 는 취소된다.
   useEffect(installFlushOnLeave, []);
@@ -585,7 +587,16 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const triggerRef = useRef<SearchTrigger | null>(restored ? 'restore' : null);
   // 지금 걸린 시도가 첫 진입 자동 선택이면 참 — 검색어는 그 지역에 묶지 않고 전국에서 찾는다.
   // 「경주 중앙시장」을 쳤는데 서울 카드만 나오면 검색이 안 되는 것처럼 보인다. 사람이 고른 지역은 그대로 둔다.
-  const autoRegionRef = useRef(false);
+  const autoRegionRef = useRef(restored?.autoRegion ?? false);
+  /** 자동으로 걸린 시도를 푼다. 풀었으면 바꾼 상태 필드 이름(계측 changed)을 돌려준다 */
+  const releaseAutoRegion = useCallback((): string[] => {
+    if (!autoRegionRef.current) return [];
+    autoRegionRef.current = false;
+    setSidoCode(null);
+    setSigunguCode(null);
+    setAreaCode(null);
+    return ['sidoCode', 'sigunguCode'];
+  }, []);
   const landingTag = preset ? `${preset.seo.code}/${preset.seo.attr}` : null;
   const changedRef = useRef<string[]>([]);
   const sentViewRef = useRef<string | null>(null);
@@ -764,7 +775,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     ? selectedSigunguName
       ? `${selectedSidoName} · ${selectedSigunguName}`
       : selectedSidoName
-    : UI[lang].regionTrigger;
+    : UI[lang].allRegions;
   /*
    * 시도를 아직 안 고른 첫 화면 (ADR-0071 §3 — 탐색의 축이 지역이다).
    *
@@ -857,6 +868,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    */
   // 되살린 화면·랜딩 프리셋은 이미 정해진 조건이다 — 자동 선택이 덮지 않는다
   const autoPickedRef = useRef(restored != null || preset != null);
+  // 위치 권한 창에 답하기 전에 검색하거나 지역을 고를 수 있다 — 늦게 온 위치가 그 조건을 덮지 않게 그 순간의 값을 본다
+  const hasConditionRef = useRef(false);
+  useEffect(() => {
+    hasConditionRef.current = Boolean(sidoCode || keyword || geo);
+  }, [sidoCode, keyword, geo]);
   useEffect(() => {
     if (autoPickedRef.current || !hasRegionAxis || sidoCode || keyword || geo) return;
     const regions = sidoRegions ?? [];
@@ -864,6 +880,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     autoPickedRef.current = true;
 
     const pick = (region?: AdministrativeRegion | null) => {
+      if (hasConditionRef.current) return;
       const target = region ?? regions.find((r) => r.code === DEFAULT_SIDO_CODE) ?? regions[0];
       if (target) selectRegion(target, 'initial');
     };
@@ -1451,6 +1468,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     changedRef.current = ['geo'];
     setKeyword('');
     setCategory(null);
+    // 고른 곳의 좌표가 새 범위다 — 사람이 고른 지역도 남기면 「서울」을 둔 채 경주 불국사를 고를 때 0건이 된다
+    autoRegionRef.current = false;
+    if (sidoCode) changedRef.current.push('sidoCode', 'sigunguCode');
+    setSidoCode(null);
+    setSigunguCode(null);
     setAreaCode(null);
     if (s.type === 'REGION') {
       setGeo({ lat: s.latitude, lng: s.longitude, radiusKm: REGION_RADIUS[s.regionLevel ?? 'CITY'] ?? 15 });
@@ -1460,23 +1482,17 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     }
     setPage(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sidoCode]);
 
   const runKeywordSearch = useCallback(() => {
     setShowSuggest(false);
     triggerRef.current = 'submit';
     changedRef.current = ['keyword'];
-    if (keywordInput.trim() && autoRegionRef.current) {
-      autoRegionRef.current = false;
-      changedRef.current = ['keyword', 'sidoCode', 'sigunguCode'];
-      setSidoCode(null);
-      setSigunguCode(null);
-      setAreaCode(null);
-    }
+    if (keywordInput.trim()) changedRef.current.push(...releaseAutoRegion());
     setKeyword(keywordInput.trim());
     setGeo(null);
     setPage(0);
-  }, [keywordInput]);
+  }, [keywordInput, releaseAutoRegion]);
 
   const searchThisArea = useCallback(() => {
     const map = mapRef.current;
@@ -1578,6 +1594,28 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
             runKeywordSearch();
           }}
         >
+          {/* 지역은 검색어의 범위라 입력 바로 앞에 둔다 — 고르면 시트(넓은 화면은 다이얼로그)가 열린다 */}
+          {hasRegionAxis && (
+            <button
+              type="button"
+              className="place-region-trigger"
+              aria-haspopup="dialog"
+              aria-label={`${L.regionTrigger}: ${regionTriggerLabel}`}
+              onClick={() => setRegionSheetOpen(true)}
+            >
+              <span className="place-region-trigger-label">
+                {selectedSidoName && selectedSigunguName ? (
+                  <>
+                    <span className="place-region-trigger-sido">{selectedSidoName}</span>
+                    {` · ${selectedSigunguName}`}
+                  </>
+                ) : (
+                  regionTriggerLabel
+                )}
+              </span>
+              <span aria-hidden="true">▾</span>
+            </button>
+          )}
           <div className="place-search-box">
             <input
               className="place-search-input"
@@ -1627,21 +1665,9 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           </button>
         </form>
 
-        {/* 필터 한 줄(두 폭 공통) — 지역 트리거 + 핵심 분류 칩 셋 + 「필터 N」. 나머지 칩은 시트 안에 있다 */}
+        {/* 필터 한 줄(두 폭 공통) — 핵심 분류 칩 셋 + 「필터 N」. 나머지 칩은 시트 안에 있다 */}
         <div className="place-filter-bar">
           <div className="place-filter-row">
-            {/* 지역 선택 — 칩 벽 대신 현재 선택을 접은 트리거 + 시트(넓은 화면은 다이얼로그) */}
-            {hasRegionAxis && (
-              <button
-                type="button"
-                className="place-region-trigger"
-                aria-haspopup="dialog"
-                onClick={() => setRegionSheetOpen(true)}
-              >
-                <span className="place-region-trigger-label">{regionTriggerLabel}</span>
-                <span aria-hidden="true">▾</span>
-              </button>
-            )}
             {QUICK_CATEGORIES.map((c) => (
               <button
                 key={c ?? 'all'}

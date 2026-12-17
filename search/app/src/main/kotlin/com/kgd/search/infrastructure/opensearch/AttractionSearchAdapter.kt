@@ -4,6 +4,7 @@ import com.kgd.search.application.attraction.config.AttractionHybridProperties
 import com.kgd.search.application.queryvector.config.QueryVectorProperties
 import com.kgd.search.domain.attraction.model.Admission
 import com.kgd.search.domain.attraction.model.AttractionAttributeCodes
+import com.kgd.search.domain.attraction.model.AttractionCoVisit
 import com.kgd.search.domain.attraction.model.AttractionCompanion
 import com.kgd.search.domain.attraction.model.AttractionDocument
 import com.kgd.search.domain.attraction.model.AttractionFeedEntry
@@ -69,6 +70,9 @@ class AttractionSearchAdapter(
 
         /** 자동완성에서 지역이 차지하는 상단 슬롯 수 — "서울" 같은 지역 질의 우선 노출 */
         private const val SUGGEST_REGION_SLOTS = 3
+
+        /** 자동완성 관광지 후보 수 — 이름이 같은 곳을 다시 줄 세운 뒤 요청한 수만큼 자른다 */
+        private const val SUGGEST_CANDIDATES = 30
 
         /** 색인 분류 집합 집계 — 언어별로 세 깊이의 분류 필드를 센다 */
         private const val CATEGORY_LANG_AGG = "lang"
@@ -161,6 +165,13 @@ class AttractionSearchAdapter(
         private val SIGNAL_FIELDS = mapOf(
             AttractionSignalSort.SAVED to AttractionSearchDocument::savedCount.name,
             AttractionSignalSort.CLICKED to AttractionSearchDocument::uniqueClickers14d.name,
+        )
+
+        /** 자동완성이 읽는 필드 — 후보를 요청보다 많이 받으므로 벡터·소개문까지 실어 나르지 않는다. 필수 필드는 위와 같다. */
+        private val SUGGEST_SOURCE = listOf(
+            AttractionSearchDocument::id.name, AttractionSearchDocument::contentId.name, AttractionSearchDocument::lang.name,
+            AttractionSearchDocument::title.name, AttractionSearchDocument::titleLocal.name, AttractionSearchDocument::location.name,
+            AttractionSearchDocument::address.name, AttractionSearchDocument::category.name, AttractionSearchDocument::coVisitCount.name,
         )
 
         /** 최근 갱신 피드가 읽는 필드 — 읽기 문서의 필수 필드(id·contentId·lang·title·location)는 역직렬화에 필요해 함께 받는다. */
@@ -600,20 +611,20 @@ class AttractionSearchAdapter(
             .index(INDEX)
             // 자동완성은 질의 이해를 안 거친다 — 하향은 늘 건다
             .query(withCategoryWeights(matched, commerceIntent = false))
-            .size(size)
+            .size(maxOf(size, SUGGEST_CANDIDATES))
+            .source { s -> s.filter { f -> f.includes(SUGGEST_SOURCE) } }
             .build()
-        return client.search(request, AttractionSearchDocument::class.java).hits().hits().mapNotNull { hit ->
-            hit.source()?.let { doc ->
-                SuggestHit(
-                    type = SuggestHit.Type.ATTRACTION,
-                    id = doc.id,
-                    title = doc.title,
-                    titleLocal = doc.titleLocal,
-                    latitude = doc.location.lat,
-                    longitude = doc.location.lon,
-                    category = doc.category,
-                )
-            }
+        val found = client.search(request, AttractionSearchDocument::class.java).hits().hits().mapNotNull { it.source()?.toDomain() }
+        return AttractionCoVisit.orderNamePrefixes(found, prefix, ranking.commerceCategories) { it }.take(size).map { doc ->
+            SuggestHit(
+                type = SuggestHit.Type.ATTRACTION,
+                id = doc.id,
+                title = doc.title,
+                titleLocal = doc.titleLocal,
+                latitude = doc.latitude,
+                longitude = doc.longitude,
+                category = doc.category,
+            )
         }
     }
 

@@ -135,6 +135,8 @@ class PlaceApiClient(
     )
 
     /** 연관 관광지 한 건 — place 가 고른 순서(원천 순위 순) 그대로. [category] 는 원천 소분류 이름. */
+    data class CoVisitDto(val counts: Map<Long, Int>, val widelyViewed: Set<Long>)
+
     data class RelatedPlaceDto(val rank: Int, val attractionId: Long, val category: String?)
 
     /** 집중률 하루 — [date] 는 place 가 준 `yyyy-MM-dd` 문자열 그대로, [rate] 는 원천 값. */
@@ -453,6 +455,24 @@ class PlaceApiClient(
                 access = (item["access"] as? Map<*, *>)?.let(::accessOf),
             )
         }
+    }
+
+    /** 관광지별 「함께 간 곳」 등장 횟수와, 영상 조회가 많은 관광지 — 전 건을 한 번에 받는다(약 1만 건, 수만 자). */
+    suspend fun fetchCoVisits(): CoVisitDto {
+        val response = webClient.get()
+            .uri("/internal/attractions/related/co-visits")
+            .retrieve()
+            .bodyToMono(object : ParameterizedTypeReference<Map<String, Any>>() {})
+            .awaitWithinTimeout()
+
+        @Suppress("UNCHECKED_CAST")
+        val data = response["data"] as? Map<String, Any> ?: throw IllegalStateException("No data field in place co-visits response")
+        @Suppress("UNCHECKED_CAST")
+        val counts = data["counts"] as? Map<String, Number> ?: throw IllegalStateException("No counts field in place co-visits response")
+        return CoVisitDto(
+            counts = counts.entries.associate { (id, count) -> id.toLong() to count.toInt() },
+            widelyViewed = (data["widelyViewed"] as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toLong() }.toSet(),
+        )
     }
 
     /** 종류·순위·이름·거리가 빠졌거나 모르는 종류인 줄은 건너뛴다 — 거리·순위를 지어내지 않는다. */

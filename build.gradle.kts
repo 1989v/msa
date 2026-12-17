@@ -553,6 +553,8 @@ val searchReadRequired = mapOf(
         "alternateId", "contentUpdatedAt",
         // 찜 수·근거 기준일 — 상세 근거 줄과 「많이 찜한 곳」이 읽는다. 빠지면 근거 줄이 조용히 사라진다
         "savedCount", "signalsAsOf",
+        // 함께 간 곳에 오른 횟수 — 검색·자동완성이 동명 관광지를 줄 세운다. 빠지면 순서가 조용히 옛 순서로 돌아간다
+        "coVisitCount",
         // 가까운 역·정류장 — 상세 절과 서버 렌더 본문이 읽는다. 빠지면 절이 조용히 사라진다
         "access",
         // 시군구 이름 — 목록 카드 지역 라벨이 읽는다. 빠지면 라벨이 조용히 시도로 물러난다

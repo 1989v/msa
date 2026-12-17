@@ -63,6 +63,9 @@ class AttractionLinkRepositoryAdapter(
             linkRepository.updateVideoDetails(it.externalId, it.duration, it.embedWidth, it.embedHeight, it.format)
         }
 
+    override fun findIdsWithVideoViewsAtLeast(minViews: Long): Set<Long> =
+        linkRepository.findIdsWithVideoViewsAtLeast(minViews).toSet()
+
     override fun countAttemptsSince(source: AttractionLinkSource, since: LocalDateTime): Long =
         requestRepository.countBySourceAndLastAttemptAtGreaterThanEqual(source, since)
 }

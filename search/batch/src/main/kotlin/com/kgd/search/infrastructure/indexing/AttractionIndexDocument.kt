@@ -126,6 +126,8 @@ data class AttractionIndexDocument(
     val uniqueClickers14d: Int? = null,
     /** 이 사이트 회원 찜 수(언어 문서 id 단위, 하한 이상만) — 상세 근거 줄·「많이 찜한 곳」 정렬(mapping: index=false, doc_values). */
     val savedCount: Int? = null,
+    /** 다른 관광지의 「함께 간 곳」에 오른 횟수 — 검색이 동명 관광지의 순서를 정할 때 읽는다(mapping: index=false). 모르면 빈다. */
+    val coVisitCount: Int? = null,
     /** 찜·클릭 신호의 기준일(재색인 날짜, KST) — 표시 전용(mapping: index=false). */
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     val signalsAsOf: LocalDate? = null,
@@ -296,6 +298,7 @@ data class AttractionIndexDocument(
                     ?.map { Similar(it.id, it.title, it.sidoName, it.eventEndEffective) },
                 uniqueClickers14d = doc.uniqueClickers14d,
                 savedCount = doc.savedCount,
+                coVisitCount = doc.coVisitCount,
                 signalsAsOf = doc.signalsAsOf,
                 clickBoost = AttractionClickSignal.boost(doc.uniqueClickers14d),
                 contentUniqueness = AttractionContentUniqueness.weight(doc.sameOverviewCount ?: 1),

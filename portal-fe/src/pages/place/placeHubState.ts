@@ -24,6 +24,8 @@ export interface PlaceHubState {
   areaCode: string | null;
   sidoCode: string | null;
   sigunguCode: string | null;
+  /** 시도가 첫 진입 자동 선택이면 참 — 돌아와서 검색해도 그 지역에 묶이지 않는다 */
+  autoRegion?: boolean;
   geo: { lat: number; lng: number; radiusKm: number } | null;
   listEventStatus: string | null;
   selectedId: string | null;
@@ -85,6 +87,7 @@ export function parsePlaceHubState(raw: unknown, known: PlaceHubKnownValues, now
   if (!optional(v.category, inList(known.categories))) return null;
   if (!optional(v.listEventStatus, inList(known.eventStatuses))) return null;
   if (!Array.isArray(v.attributes) || !v.attributes.every(inList(known.attributes))) return null;
+  if (v.autoRegion != null && typeof v.autoRegion !== 'boolean') return null;
   for (const code of [v.areaCode, v.sidoCode, v.sigunguCode, v.selectedId]) {
     if (!optional(code, isNumericString)) return null;
   }
@@ -108,6 +111,7 @@ export function parsePlaceHubState(raw: unknown, known: PlaceHubKnownValues, now
     areaCode: (v.areaCode as string | null | undefined) ?? null,
     sidoCode: (v.sidoCode as string | null | undefined) ?? null,
     sigunguCode: (v.sigunguCode as string | null | undefined) ?? null,
+    autoRegion: v.autoRegion === true,
     geo,
     listEventStatus: (v.listEventStatus as string | null | undefined) ?? null,
     selectedId: (v.selectedId as string | null | undefined) ?? null,

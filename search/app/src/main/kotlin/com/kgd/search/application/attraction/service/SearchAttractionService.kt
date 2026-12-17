@@ -11,6 +11,7 @@ import com.kgd.search.application.attraction.usecase.SearchAttractionUseCase
 import com.kgd.search.application.attraction.usecase.SuggestAttractionUseCase
 import com.kgd.search.domain.attraction.model.Admission
 import com.kgd.search.domain.attraction.model.AttractionAttributeCodes
+import com.kgd.search.domain.attraction.model.AttractionCoVisit
 import com.kgd.search.domain.attraction.model.AttractionDocument
 import com.kgd.search.domain.attraction.model.AttractionSeoText
 import com.kgd.search.domain.attraction.model.AttractionSignalSort
@@ -169,7 +170,8 @@ class SearchAttractionService(
         } else {
             attractionSearchPort.search(searchQuery, pageable)
         }
-        val page = found.page
+        val byRelevance = geo?.sortByDistance != true && !sortByEventStart && signalSort == null
+        val page = if (keyword != null && byRelevance && pageable.offset == 0L) sameNamesOrdered(found.page, pageable, keyword) else found.page
         val noEvidence = found.noEvidence || (confine && page.totalElements == 0L)
         // 근거 검사(GATE)로 0건이어도 센다 — 분류 필터 안에서 남은 말의 근거가 없는 것이 바로 「분류 안 0건」이고,
         // 「그 분류 보기」가 「등록된 정보에 없다」보다 다음 행동을 준다(「도쿄 수족관」)
@@ -230,6 +232,14 @@ class SearchAttractionService(
         val top = ltr.rerank(keyword, lang, vector, content.take(ltr.depth))
         return PageImpl((top + content.drop(ltr.depth)).take(pageable.pageSize), pageable, head.totalElements)
     }
+
+    /** 첫 장에서 이름이 검색어와 같은 관광지끼리 많이 함께 간 순으로 놓는다. 첫 장 안에서만 바꿔 장 사이에 겹치거나 빠지는 문서가 없다 */
+    private fun sameNamesOrdered(
+        page: Page<AttractionSearchPort.AttractionHit>,
+        pageable: PageRequest,
+        keyword: String,
+    ): Page<AttractionSearchPort.AttractionHit> =
+        PageImpl(AttractionCoVisit.orderSameNames(page.content, keyword) { it.document }, pageable, page.totalElements)
 
     private fun emptyResult(pageable: PageRequest, reason: SearchAttractionUseCase.ZeroReason): SearchAttractionUseCase.Result {
         val page = PageImpl(emptyList<Any>(), pageable, 0)

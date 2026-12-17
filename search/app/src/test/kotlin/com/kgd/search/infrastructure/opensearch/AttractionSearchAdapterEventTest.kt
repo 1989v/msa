@@ -245,6 +245,11 @@ class AttractionSearchAdapterEventTest : BehaviorSpec({
             val filters = bool["filter"] as tools.jackson.databind.node.ArrayNode
             filters.size() shouldBe 2
             filters.remove(1)
+            // 동명 관광지를 다시 줄 세우려고 후보를 30건 받고, 그만큼 필요한 필드만 받는다
+            tree["size"].asInt() shouldBe 30
+            tree["_source"]["includes"].toList().map { it.asString() }.toSet() shouldBe
+                setOf("id", "contentId", "lang", "title", "titleLocal", "location", "address", "category", "coVisitCount")
+            (tree as tools.jackson.databind.node.ObjectNode).put("size", 8).remove("_source")
             tree.toString() shouldBe json.readTree(baseline("attraction-search-baseline-event", "suggest-attractions-ko")).toString()
         }
     }

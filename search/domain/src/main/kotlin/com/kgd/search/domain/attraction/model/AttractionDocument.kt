@@ -102,6 +102,11 @@ data class AttractionDocument(
      * [AttractionSaveSignal.SAVED_MIN] 이상일 때만 싣는다. null 은 하한 미만·못 읽은 회차·옛 색인 문서다.
      */
     val savedCount: Int? = null,
+    /**
+     * 다른 관광지의 「함께 간 곳」 목록에 오른 횟수 — 이름이 같은 관광지의 순서를 정한다 ([AttractionCoVisit]).
+     * null 은 모름이다: 원천이 못 재는 곳·못 읽은 회차·옛 색인 문서. 0(한 번도 오르지 않음)과 다르다.
+     */
+    val coVisitCount: Int? = null,
     /** 찜·클릭 신호의 기준일(재색인 날짜, KST) — 상세 근거 줄의 「{날짜} 기준」. 옛 색인 문서는 null. */
     val signalsAsOf: LocalDate? = null,
     /** 행사(유형 15·85)의 유효 기간 ([EventSchedule.effectivePeriod]). 행사가 아니거나 날짜가 없으면 null(UNKNOWN). */

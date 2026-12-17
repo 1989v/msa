@@ -973,6 +973,16 @@ a.place-card:focus-visible {
     flex-basis: 100%;
   }
 
+  /* 지역 + 입력이 첫 줄을 채우고 버튼은 아래 줄로 — 폭은 트리거 너비(8rem)와 사이(0.5rem)를 뺀 나머지 */
+  .place-search:has(.place-region-trigger) .place-search-box {
+    flex-basis: calc(100% - 8.5rem);
+  }
+
+  /* 제안 목록은 입력보다 넓게 — 트리거 아래까지 한 줄 전체를 쓴다 */
+  .place-search:has(.place-region-trigger) .place-suggest {
+    left: -8.5rem;
+  }
+
   /* 분류 칩 — 줄바꿈 벽 대신 한 줄 가로 스크롤, 양끝은 잘림을 알리는 페이드 */
   .place-filters {
     flex-wrap: nowrap;
@@ -1023,7 +1033,7 @@ a.place-card:focus-visible {
   }
 }
 
-/* 필터 한 줄(두 폭 공통) — 지역 트리거가 남는 폭을 쓰고 칩·「필터 N」은 줄지 않는다 */
+/* 필터 한 줄(두 폭 공통) — 칩·「필터 N」은 줄지 않는다 */
 .place-filter-bar {
   display: flex;
   flex-direction: column;
@@ -1034,12 +1044,6 @@ a.place-card:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.place-filter-row .place-region-trigger {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
 }
 
 .place-filter-row > .place-chip,
@@ -1077,13 +1081,6 @@ a.place-card:focus-visible {
   padding: 0;
   mask-image: none;
   -webkit-mask-image: none;
-}
-
-/* 넓은 화면은 트리거가 한 줄 전체로 늘어나지 않게 폭을 둔다 */
-@media (min-width: 900px) {
-  .place-filter-row .place-region-trigger {
-    flex: 0 1 16rem;
-  }
 }
 
 /* ─── 좁은 화면 배치 변형 — listFirst(목록 기본 + 지도 전환) ───────────────────
@@ -1828,6 +1825,31 @@ button.place-card {
   color: var(--ko-text-primary);
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+.place-search .place-region-trigger {
+  flex: 0 0 8rem;
+  width: auto;
+  min-width: 0;
+}
+
+/* 좁으면 시도부터 줄인다 — 범위를 알려 주는 것은 뒤의 시군구다 */
+.place-region-trigger-label:has(.place-region-trigger-sido) {
+  display: flex;
+  white-space: pre;
+}
+
+.place-region-trigger-sido {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 900px) {
+  .place-search .place-region-trigger {
+    flex: 0 0 auto;
+    min-width: 8rem;
+    max-width: 14rem;
+  }
 }
 
 .place-region-trigger:active {

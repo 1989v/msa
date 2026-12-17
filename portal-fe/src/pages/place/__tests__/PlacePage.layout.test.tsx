@@ -491,7 +491,7 @@ describe('넓은/좁은 짝 — 같은 클릭은 같은 질의·계측을 낸다
     const [wide, narrow] = await both(async () => {
       // 첫 진입 자동 선택(서울)이 끝난 뒤
       await waitFor(() => expect(calls().at(-1)).toMatchObject({ sidoCode: '11' }));
-      fireEvent.click(await screen.findByRole('button', { name: /^서울특별시/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /^지역 선택: 서울특별시/ }));
       const sheet = await screen.findByRole('dialog', { name: '지역 선택' });
       fireEvent.click(await within(sheet).findByRole('button', { name: /^종로구/ }));
       await waitFor(() => expect(lastSearch()).toMatchObject({ sigungu: '110' }));

@@ -54,6 +54,9 @@ class AttractionRelatedRepositoryAdapter(
             }
     }
 
+    override fun countCoVisits(): Map<Long, Int> =
+        repository.countCoVisits().associate { (id, count) -> (id as Number).toLong() to (count as Number).toInt() }
+
     private fun writeTargets(targets: List<RelatedTarget>): String =
         json.writeValueAsString(
             targets.map {

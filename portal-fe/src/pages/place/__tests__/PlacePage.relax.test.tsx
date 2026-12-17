@@ -76,7 +76,7 @@ const openFilters = () => {
 const closeFilters = () => fireEvent.keyDown(document, { key: 'Escape' });
 /** 지역 트리거 → 시군구 행. 시도를 고른 상태면 시트가 그 시도의 시군구 목록에서 열린다 */
 const pickSigungu = async (name: RegExp) => {
-  fireEvent.click(screen.getByRole('button', { name: /^서울특별시/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^지역 선택: 서울특별시/ }));
   const sheet = await screen.findByRole('dialog', { name: '지역 선택' });
   fireEvent.click(await within(sheet).findByRole('button', { name }));
 };

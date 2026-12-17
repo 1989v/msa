@@ -1,6 +1,7 @@
 package com.kgd.place.presentation.attraction.controller
 
 import com.kgd.common.response.ApiResponse
+import com.kgd.place.application.attraction.usecase.GetAttractionCoVisitsUseCase
 import com.kgd.place.application.attraction.usecase.SyncAttractionRelatedUseCase
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/internal/attractions/related")
 class AttractionRelatedInternalController(
     private val related: SyncAttractionRelatedUseCase,
+    private val coVisits: GetAttractionCoVisitsUseCase,
 ) {
 
     @PutMapping("/{signguCd}")
@@ -50,6 +52,10 @@ class AttractionRelatedInternalController(
     /** 시군구별 가진 최신 기준 월 — 수집기가 이미 받은 달을 다시 부르지 않으려고 읽는다. */
     @GetMapping("/state")
     fun state(): ApiResponse<RelatedStateResponse> = ApiResponse.success(RelatedStateResponse(related.state()))
+
+    /** 관광지별 「함께 간 곳」 등장 횟수 — 재색인이 회차당 한 번 읽는다. */
+    @GetMapping("/co-visits")
+    fun coVisits(): ApiResponse<GetAttractionCoVisitsUseCase.Result> = ApiResponse.success(coVisits.execute())
 
     companion object {
         /** 한 시군구의 출발 관광지 수 상한 — 실측 최대는 제주시 155곳(202608). */

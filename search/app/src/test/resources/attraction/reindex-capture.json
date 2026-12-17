@@ -32,6 +32,7 @@
       "eventEndEffective" : "2026-10-10"
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -70,6 +71,7 @@
       "eventEndEffective" : "2026-10-05"
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -113,6 +115,7 @@
       "eventEndEffective" : "2026-10-10"
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -156,6 +159,7 @@
       "eventEndEffective" : "2026-10-10"
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0
@@ -197,6 +201,7 @@
       "eventEndEffective" : "2026-10-10"
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0
@@ -255,6 +260,7 @@
     } ],
     "uniqueClickers14d" : 0,
     "savedCount" : 4,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -312,6 +318,7 @@
       "eventEndEffective" : null
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -359,6 +366,7 @@
       "eventEndEffective" : null
     } ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -411,6 +419,7 @@
     "attrAdmission" : "UNKNOWN",
     "attributeParserVersion" : 3,
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -478,6 +487,7 @@
     "attrAdmission" : "UNKNOWN",
     "attributeParserVersion" : 3,
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0
@@ -502,6 +512,7 @@
     "attrAdmission" : "UNKNOWN",
     "attributeParserVersion" : 3,
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -564,6 +575,7 @@
     "attrAdmission" : "UNKNOWN",
     "attributeParserVersion" : 3,
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -627,6 +639,7 @@
     "regionCategoryCount" : 1,
     "sameCategoryNearby" : [ ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -663,6 +676,7 @@
     "regionCategoryCount" : 1,
     "sameCategoryNearby" : [ ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -702,6 +716,7 @@
     "regionCategoryCount" : 1,
     "sameCategoryNearby" : [ ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,
@@ -737,6 +752,7 @@
     "regionCategoryCount" : 1,
     "sameCategoryNearby" : [ ],
     "uniqueClickers14d" : 0,
+    "coVisitCount" : 0,
     "signalsAsOf" : "2026-10-02",
     "clickBoost" : 1.0,
     "contentUniqueness" : 1.0,

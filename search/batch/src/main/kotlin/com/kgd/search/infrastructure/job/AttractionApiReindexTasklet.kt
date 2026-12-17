@@ -5,6 +5,7 @@ import com.kgd.search.domain.attraction.model.AttractionAccess
 import com.kgd.search.domain.attraction.model.AttractionAttributeParser
 import com.kgd.search.domain.attraction.model.AttractionAttributeSource
 import com.kgd.search.domain.attraction.model.AttractionClickSignal
+import com.kgd.search.domain.attraction.model.AttractionCoVisit
 import com.kgd.search.domain.attraction.model.AttractionCompanionFit
 import com.kgd.search.domain.attraction.model.AttractionContentUniqueness
 import com.kgd.search.domain.attraction.model.AttractionDocument
@@ -142,6 +143,7 @@ class AttractionApiReindexTasklet(
 
             val uniqueClickers = loadClickSignal()
             val savedCounts = loadSaveSignal()
+            val coVisits = loadCoVisitSignal()
 
             val today = EventSchedule.todayKst(clock.instant())
             val (projections, placements, attractionIds, samePlaces, alternates, overviewCounts) = collectRegionPlacements(today)
@@ -176,6 +178,7 @@ class AttractionApiReindexTasklet(
             var linksLookupFailures = 0L
             var linksLookupBatches = 0L
             var withSaved = 0L
+            var withCoVisit = 0L
             var withAccess = 0L
             var busNotCovered = 0L
             var unreadableAccessDates = 0L
@@ -312,6 +315,12 @@ class AttractionApiReindexTasklet(
                     // 찜은 언어 문서 id 단위다 — 국·영 찜을 합치지 않는다. 하한 미만은 싣지 않는다(집계가 이미 걸렀어도 한 번 더)
                     val savedCount = savedCounts?.get(attraction.id.toString())?.takeIf { AttractionSaveSignal.meetsMin(it) }
                     if (savedCount != null) withSaved++
+                    // 원천이 국문 관광지에만 이어져 영문 문서는 국문 짝의 값을 쓴다. 짝이 없으면 모름이다
+                    val coVisitCount = coVisits?.let { signal ->
+                        val koId = if (attraction.lang == "ko") attraction.id else alternates[attraction.id.toString()]?.toLongOrNull()
+                        koId?.let { AttractionCoVisit.signal(signal.counts[it] ?: 0, widelyViewed = it in signal.widelyViewed) }
+                    }
+                    if (coVisitCount != null && coVisitCount >= AttractionCoVisit.MIN_COUNT) withCoVisit++
                     // 1차 훑기 뒤에 새로 생긴 문서는 세지 못했다 — 1건(계수 1.0)으로 둔다
                     val sameOverviewCount = overviewKeyOf(attraction.lang, attraction.overview)?.let { overviewCounts[it] ?: 1 }
                     if (sameOverviewCount != null && sameOverviewCount > 1) sharedOverview++
@@ -370,6 +379,7 @@ class AttractionApiReindexTasklet(
                             // 신호를 읽었으면 없는 관광지는 0(클릭 없음), 못 읽었으면 비운다(모름)
                             uniqueClickers14d = uniqueClickers?.let { it[attraction.id.toString()] ?: 0 },
                             savedCount = savedCount,
+                            coVisitCount = coVisitCount,
                             // 근거 줄의 「{날짜} 기준」 — 찜·클릭을 이 회차에 읽었다는 날짜다
                             signalsAsOf = today,
                             eventPeriod = eventPeriod,
@@ -436,6 +446,7 @@ class AttractionApiReindexTasklet(
                     "access $withAccess (bus not covered $busNotCovered, unreadable base date $unreadableAccessDates), " +
                     "companions KIDS $withKids, shared overview $sharedOverview, " +
                     "saved $withSaved (min ${AttractionSaveSignal.SAVED_MIN}${if (savedCounts == null) ", load failed" else ""}), " +
+                    "co-visit $withCoVisit (min ${AttractionCoVisit.MIN_COUNT}${if (coVisits == null) ", load failed" else ""}), " +
                     "attribute parser v${AttractionAttributeParser.VERSION}, index pass ${elapsedMs(indexStartedAt)}ms"
             }
 
@@ -474,6 +485,16 @@ class AttractionApiReindexTasklet(
         runCatching { wishlistApiClient.fetchTargetCounts(SAVE_TARGET_TYPE, AttractionSaveSignal.SAVED_MIN) }
             .onSuccess { loaded -> log.info { "찜 신호 ${loaded.size}곳 적재 (하한 ${AttractionSaveSignal.SAVED_MIN}명 이상)" } }
             .onFailure { e -> log.warn(e) { "찜 신호를 못 읽어 savedCount 없이 색인한다" } }
+            .getOrNull()
+
+    /**
+     * 함께 간 곳 신호 — 회차당 한 번, place 에서 관광지별 등장 횟수를 읽는다.
+     * 못 읽으면 null 을 돌려 필드를 비우고 색인은 이어 간다 — 동명 관광지 순서가 검색 점수 그대로일 뿐이다. 실패는 WARN, 요약 줄에도 남긴다.
+     */
+    private suspend fun loadCoVisitSignal(): PlaceApiClient.CoVisitDto? =
+        runCatching { placeApiClient.fetchCoVisits() }
+            .onSuccess { log.info { "함께 간 곳 신호 ${it.counts.size}곳 적재 (원천이 못 재는 후보 ${it.widelyViewed.size}곳)" } }
+            .onFailure { e -> log.warn(e) { "함께 간 곳 신호를 못 읽어 coVisitCount 없이 색인한다" } }
             .getOrNull()
 
     /**

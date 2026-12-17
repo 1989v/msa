@@ -24,6 +24,9 @@ interface AttractionLinkRepositoryPort {
     /** 같은 영상이 붙은 행 전부에 길이·비율을 채운다. 반환은 바뀐 행 수. */
     fun updateVideoDetails(details: List<VideoDetails>): Int
 
+    /** 붙은 영상의 조회수 합이 [minViews] 이상인 관광지. */
+    fun findIdsWithVideoViewsAtLeast(minViews: Long): Set<Long>
+
     /** 그날 소진한 외부 API 호출 수 (성공·빈결과·실패 모두 포함). */
     fun countAttemptsSince(source: AttractionLinkSource, since: LocalDateTime): Long
 }
