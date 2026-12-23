@@ -109,6 +109,14 @@ class SeoulCafeSupplementTest : BehaviorSpec({
                 pair("starbucks","스타벅스",Triple("스타벅스","서초태우빌딩","서울특별시 서초구 강남대로 285"),"스타벅스 서초태우빌딩점" to "서울특별시 서초구 강남대로 285, 1층 (서초동)")
             CafeStoreIdentity.deduplicate(rows) { display(it) }.map { it.storeKey } shouldBe listOf("soho-starbucks","soho-theventi")
         }
+        Then("shows a renamed or twice-registered store once and keeps differently named neighbours") {
+            val base=nearby().first().copy(brandSlug="starbucks",brandName="스타벅스",storeName="스타벅스",address="서울특별시 서초구 서초대로73길 7",supplementSource=null,sourceRecordKey=null)
+            fun store(key:String,branch:String,missing:Int=0)=base.copy(storeKey=key,branchName=branch,missingRounds=missing)
+            fun kept(vararg rows:CafeStoreRecord)=CafeStoreIdentity.deduplicate(rows.toList()) { display(it) }.map { it.storeKey }
+            kept(store("a","옛이름빌딩",1),store("b","새이름타워")) shouldBe listOf("b")
+            kept(store("a","우송빌딩"),store("b","강남역우송빌딩")) shouldBe listOf("a")
+            kept(store("a","코엑스몰"),store("b","별마당")) shouldBe listOf("a","b")
+        }
         Then("keeps several stores of one brand in a building and matches them by branch name") {
             val license=nearby().single { it.sourceRecordKey=="3160000-104-2026-00105" }
             fun licensed(key:String,name:String)=license.copy(storeKey=key,storeName=name,address="서울특별시 강남구 영동대로 513",sourceRecordKey=key)

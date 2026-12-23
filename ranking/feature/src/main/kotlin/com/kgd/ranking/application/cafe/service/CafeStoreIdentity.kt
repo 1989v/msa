@@ -33,7 +33,7 @@ internal object CafeStoreIdentity {
             Identity(row, name.removePrefix(normalized(row.brandName.orEmpty())).removeSuffix("점"), streetBuilding(row), units(row.address))
         }
         // Collapse each source on its own first, so the per-building counts below count stores rather than rows.
-        val (licensed, soho) = identities.sortedBy { it.row.storeKey }.partition { it.row.supplementSource != null }
+        val (licensed, soho) = identities.sortedWith(compareBy({ it.row.missingRounds }, { it.row.storeKey })).partition { it.row.supplementSource != null }
         val baseline = collapse(soho)
         val licenses = collapse(licensed)
         val baselineCount = baseline.countByBuilding()
@@ -53,10 +53,16 @@ internal object CafeStoreIdentity {
     private fun compatible(a: Identity, b: Identity) = a.row.brandSlug == b.row.brandSlug && !a.units.conflicts(b.units)
 
     private fun sameSourceStore(a: Identity, b: Identity): Boolean {
-        if (!compatible(a, b) || a.branch != b.branch) return false
+        if (!compatible(a, b)) return false
+        val metres = distance(a, b)
+        if (a.branch != b.branch) return metres <= 3 && (replaced(a, b) || extendsName(a.branch, b.branch) || extendsName(b.branch, a.branch))
         val address = normalized(a.row.address)
-        return distance(a, b).let { it <= 3 || (it <= 25 && address.isNotEmpty() && address == normalized(b.row.address)) }
+        return metres <= 3 || (metres <= 25 && address.isNotEmpty() && address == normalized(b.row.address))
     }
+    /** The registry reissues store ids, so a renamed store leaves its old row behind until the next refresh. */
+    private fun replaced(a: Identity, b: Identity) = (a.row.missingRounds == 0) != (b.row.missingRounds == 0)
+    /** One spot registered twice as "우송빌딩" and "강남역우송빌딩"; shorter tails are too common to mean the same store. */
+    private fun extendsName(long: String, short: String) = short.length >= 3 && long.endsWith(short)
     /**
      * The two registries spell branch names differently and geocode one building to points hundreds of metres apart,
      * so one store per source at the same brand and street number is one store. With several, the branch name decides.
