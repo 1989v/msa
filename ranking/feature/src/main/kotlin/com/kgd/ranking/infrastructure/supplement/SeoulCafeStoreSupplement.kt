@@ -69,7 +69,7 @@ class PackedSeoulCafeIndex private constructor(
     }
     companion object {
         private fun cell(value: Double) = floor(value / 0.01).toInt()
-        private val BRAND_NAMES = mapOf("starbucks" to "스타벅스", "twosome" to "투썸플레이스", "ediya" to "이디야", "mega" to "메가MGC커피", "compose" to "컴포즈커피", "paik" to "빽다방", "theventi" to "더벤티", "dunkin" to "던킨", "parisbaguette" to "파리바게뜨", "gongcha" to "공차", "paulbassett" to "폴바셋", "hollys" to "할리스", "pascucci" to "파스쿠찌", "uzi" to "우지커피", "mammoth" to "매머드커피", "mammothexpress" to "매머드익스프레스", "coffeebean" to "커피빈", "dalkomm" to "달콤커피", "coffeebanhada" to "커피에반하다", "yogerpresso" to "요거프레소", "coffeebay" to "커피베이")
+        private val BRAND_NAMES = mapOf("starbucks" to "스타벅스", "twosome" to "투썸플레이스", "ediya" to "이디야", "mega" to "메가MGC커피", "compose" to "컴포즈커피", "paik" to "빽다방", "theventi" to "더벤티", "dunkin" to "던킨", "parisbaguette" to "파리바게뜨", "gongcha" to "공차", "paulbassett" to "폴바셋", "hollys" to "할리스", "pascucci" to "파스쿠찌", "uzi" to "우지커피", "mammoth" to "매머드커피", "mammothexpress" to "매머드익스프레스", "coffeebean" to "커피빈", "dalkomm" to "달콤커피", "coffeebanhada" to "커피에반하다", "yogerpresso" to "요거프레소", "coffeebay" to "커피베이", "banapresso" to "바나프레소", "coffeenine" to "커피나인", "tenpercent" to "텐퍼센트커피", "tomntoms" to "탐앤탐스", "customcoffee" to "커스텀커피", "touslesjours" to "뚜레쥬르", "coffeeni" to "커피니", "baekeok" to "백억커피", "angelinus" to "엔제리너스", "hasamdong" to "하삼동커피")
         fun read(compressed: ByteArray, mapper: ObjectMapper, now: Instant = Instant.now(), previous: Boolean = false): PackedSeoulCafeIndex {
             require(compressed.size <= 2 * 1024 * 1024)
             val payload = GZIPInputStream(ByteArrayInputStream(compressed)).use { it.readNBytes(8 * 1024 * 1024 + 1) }

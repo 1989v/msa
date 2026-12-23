@@ -9,24 +9,47 @@ class CafeStoreTests(unittest.TestCase):
   for slug,(name,aliases) in c.BRANDS.items():
    for alias in aliases:
     with self.subTest(slug=slug,alias=alias): self.assertEqual((slug,'CONFIRMED'),c.mapping(self.row(alias+' 강남점')))
-  for name in ('메가','컴포즈','메가마트','스타벅스인테리어','메가커피머신'):
+  for name in ('메가','메가마트','스타벅스인테리어','메가커피머신','하바나커피숍','하이디아웃','커피아이디아','우진커피니케이션','커피니쉬','커피빈스','더커피베이커리','파리크라상'):
    self.assertIsNone(c.mapping(self.row(name))[0])
   self.assertEqual(('starbucks','REVIEW'),c.mapping(self.row(code='OTHER')))
   self.assertEqual((None,'REVIEW'),c.mapping(self.row('스타벅스 투썸플레이스')))
   self.assertEqual(('starbucks','REVIEW'),c.mapping(self.row('스타벅스풍카페')))
   located=dict(self.row('메가엠지씨커피서대문경희궁'),brchNm='자이점')
   self.assertEqual(('mega','CONFIRMED'),c.mapping(located))
-  self.assertEqual(('mega','REVIEW'),c.mapping(dict(located,brchNm=None)))
+  self.assertEqual(('mega','CONFIRMED'),c.mapping(dict(located,brchNm=None)))
   self.assertEqual(('mega','REVIEW'),c.mapping(dict(located,bizesNm='메가커피바리스타학원',brchNm='본점')))
   self.assertEqual(('starbucks','REVIEW'),c.mapping(self.row('카페스타벅스풍')))
   self.assertEqual(('paulbassett','CONFIRMED'),c.mapping(dict(located,bizesNm='폴바셋구로G',brchNm='타워점')))
   self.assertEqual(('paulbassett','CONFIRMED'),c.mapping(self.row('엠즈씨드폴바셋MBC몰파크점')))
   self.assertEqual(('paulbassett','CONFIRMED'),c.mapping(self.row('폴바셋한국경제신문사점엠즈씨드')))
-  self.assertEqual(('paulbassett','REVIEW'),c.mapping(dict(self.row('폴바셋GFC'),brchNm=None)))
+  self.assertEqual(('paulbassett','CONFIRMED'),c.mapping(dict(self.row('폴바셋GFC'),brchNm=None)))
+  for name,branch,expected in (
+   ('매머드커피익스프레스뱅뱅','사거리점',('mammothexpress','CONFIRMED')),
+   ('메가엠지씨커피평촌학원가점','',('mega','CONFIRMED')),
+   ('우지커피구로중앙유통단지점','',('uzi','CONFIRMED')),
+   ('이디야커피시흥유통','센터점',('ediya','CONFIRMED')),
+   ('공차','잠실학원사거리점',('gongcha','CONFIRMED')),
+   ('커피빈논현2015번지','코리아',('coffeebean','CONFIRMED')),
+   ('롯데지알에스엔제리너스광주','터미널점',('angelinus','CONFIRMED')),
+   ('파리크라상파스쿠찌센트로','양재점',('pascucci','CONFIRMED')),
+   ('비알던킨도너츠선릉역','코리아',('dunkin','REVIEW')),
+   ('양양이디야','',('ediya','REVIEW')),
+  ):
+   with self.subTest(name=name): self.assertEqual(expected,c.mapping(dict(located,bizesNm=name,brchNm=branch)))
   self.assertEqual('REVIEW',c.project(self.row('스타벅스 투썸플레이스'))['mappingStatus'])
  def test_raw_and_branch_preserved(self):
   raw=self.row(); p=c.project(raw)
   self.assertEqual(raw,p['raw']); self.assertEqual('강남점',p['branchName']);self.assertEqual('1168000000',p['areaCode'])
+ def test_rate_limit_is_retried_but_other_errors_are_not(self):
+  import io,json
+  from urllib.error import HTTPError
+  ok=io.BytesIO(json.dumps({'header':{'resultCode':'00'},'body':{'totalCount':1,'items':[self.row()]}}).encode())
+  error=lambda code: HTTPError('https://example.com',code,'x',{},None)
+  with patch.object(c.time,'sleep') as sleep, patch.object(c,'urlopen',side_effect=[error(429),ok]):
+   self.assertEqual(1,c.http_page('key','I21201',1)[0]); sleep.assert_called_once()
+  with patch.object(c.time,'sleep') as sleep, patch.object(c,'urlopen',side_effect=error(500)) as call:
+   with self.assertRaises(RuntimeError): c.http_page('key','I21201',1)
+   sleep.assert_not_called(); call.assert_called_once()
  def test_missing_key_normal_exit_no_write(self):
   with patch.dict('os.environ',{},clear=True): self.assertEqual(0,c.run(send=lambda *_: self.fail('must not publish')))
  def test_empty_partial_changed_and_budget_preserve_snapshot(self):

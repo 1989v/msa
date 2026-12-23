@@ -68,7 +68,8 @@ data class CafeNearbyItem(
     /** Query-only presentation; the source trade and branch names remain unchanged. */
     val displayName: String get() {
         val raw = storeName.trim()
-        val branch = branchName?.trim().orEmpty()
+        // SOHO splits operator names such as 커피빈코리아, leaving 코리아 where a branch belongs.
+        val branch = branchName?.trim().orEmpty().takeUnless { it == "코리아" }.orEmpty()
         val aliases = STORE_ALIASES[brandSlug].orEmpty().sortedByDescending { it.length }
         val alias = aliases.firstOrNull { raw.startsWith(it, ignoreCase = true) }
             ?: return listOf(raw, branch).filter { it.isNotEmpty() }.distinct().joinToString(" · ")
@@ -90,27 +91,37 @@ data class CafeNearbyItem(
 
     private companion object {
         val STORE_ALIASES = mapOf(
-            "starbucks" to listOf("스타벅스", "starbucks"),
-            "mega" to listOf("메가MGC커피", "메가엠지씨커피", "메가커피", "megamgccoffee", "megacoffee"),
-            "compose" to listOf("컴포즈커피", "composecoffee"),
+            "starbucks" to listOf("스타벅스 커피", "스타벅스커피", "스타벅스", "starbucks"),
+            "mega" to listOf("메가MGC커피", "메가엠지씨커피", "메가엠지시커피", "메가엠지씨", "메가커피", "megamgccoffee", "megacoffee"),
+            "compose" to listOf("컴포즈커피", "컴포즈", "composecoffee"),
             "paik" to listOf("빽다방", "paikdabang"),
-            "ediya" to listOf("이디야커피", "이디야", "ediya"),
-            "twosome" to listOf("투썸플레이스", "atwosomeplace", "twosomeplace"),
-            "theventi" to listOf("더벤티", "theventi"),
+            "ediya" to listOf("이디야커피", "이디야", "이디아커피", "이디아", "ediya"),
+            "twosome" to listOf("투썸플레이스", "투섬플레이스", "투썸커피", "투썸", "atwosomeplace", "twosomeplace"),
+            "theventi" to listOf("더벤티", "더밴티", "theventi"),
             "dunkin" to listOf("던킨도너츠", "던킨", "dunkindonuts", "dunkin"),
-            "parisbaguette" to listOf("파리바게뜨", "파리바게트", "parisbaguette"),
+            "parisbaguette" to listOf("파리바게뜨", "파리바게트", "파리바게드", "파리바케뜨", "파리바케트", "parisbaguette"),
             "gongcha" to listOf("공차", "gongcha"),
             "paulbassett" to listOf("폴바셋", "바리스타폴바셋", "paulbassett"),
             "hollys" to listOf("할리스커피", "할리스", "hollyscoffee", "hollys"),
             "pascucci" to listOf("카페파스쿠찌", "파스쿠찌", "caffepascucci", "pascucci"),
             "uzi" to listOf("우지커피", "oozycoffee"),
-            "mammoth" to listOf("매머드커피", "mammothcoffee"),
-            "mammothexpress" to listOf("매머드익스프레스", "mammothexpress"),
+            "mammoth" to listOf("매머드커피", "메머드커피", "mammothcoffee"),
+            "mammothexpress" to listOf("매머드익스프레스", "메머드익스프레스", "매머드커피익스프레스", "메머드커피익스프레스", "mammothexpress"),
             "coffeebean" to listOf("커피빈", "coffeebean"),
             "dalkomm" to listOf("달콤커피", "dalkommcoffee", "dalkomm"),
             "coffeebanhada" to listOf("커피에반하다", "coffeebanhada"),
             "yogerpresso" to listOf("요거프레소", "yogerpresso"),
             "coffeebay" to listOf("커피베이", "coffeebay"),
+            "banapresso" to listOf("바나프레소", "바나커피", "banapresso"),
+            "coffeenine" to listOf("커피나인", "coffeenine"),
+            "tenpercent" to listOf("텐퍼센트스페셜티커피", "텐퍼센트커피", "텐퍼센트", "tenpercentcoffee"),
+            "tomntoms" to listOf("탐앤탐스커피", "탐앤탐스", "탐엔탐스커피", "탐엔탐스", "tomntoms"),
+            "customcoffee" to listOf("커스텀커피", "customcoffee"),
+            "touslesjours" to listOf("뚜레쥬르", "뚜레주르", "touslesjours"),
+            "coffeeni" to listOf("커피니", "coffeeni"),
+            "baekeok" to listOf("백억커피"),
+            "angelinus" to listOf("엔제리너스커피", "엔제리너스", "엔젤리너스커피", "엔젤리너스", "angelinus"),
+            "hasamdong" to listOf("하삼동커피", "하삼동"),
         )
     }
 }

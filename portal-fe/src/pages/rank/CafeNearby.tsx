@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCafeDrinkNames, searchCafeNearby } from "../../api/rankingApi";
+import { fetchCafeBrands, fetchCafeDrinkNames, searchCafeNearby } from "../../api/rankingApi";
 import type {
   CafeDrink,
   CafeFilters,
@@ -129,6 +129,9 @@ export default function CafeNearby({
     enabled: needsDrink && !composing,
     staleTime: 300000,
   });
+  const brands = useQuery({ queryKey: ["cafe", "brands"], queryFn: fetchCafeBrands, staleTime: 300000 });
+  // Unknown until the brand list arrives: keep the link rather than claim a brand has no drinks.
+  const lacksDrinks = (slug: string) => !!brands.data?.length && !brands.data.some((brand) => brand.brandSlug === slug);
   const [position, setPosition] = useState<CafeLocation | null>(
     sessionLocation?.position ?? null,
   );
@@ -607,7 +610,7 @@ export default function CafeNearby({
         />
         {mapStores.find(store => store.storeKey === selectedStoreKey) && (() => {
           const store = mapStores.find(store => store.storeKey === selectedStoreKey)!;
-          return <div className="cafe-map-selected-store"><strong>{store.displayName}</strong><p>{store.distanceM.toLocaleString('ko-KR')}m · 브랜드 메뉴 · 지점 판매 미확인</p><Link onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: store.brandSlug, view: 'compare' })}`}>이 브랜드 음료 보기</Link></div>;
+          return <div className="cafe-map-selected-store"><strong>{store.displayName}</strong><p>{store.distanceM.toLocaleString('ko-KR')}m · 브랜드 메뉴 · 지점 판매 미확인</p>{lacksDrinks(store.brandSlug) ? <p className="cafe-note">음료 영양정보 준비 중</p> : <Link onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: store.brandSlug, view: 'compare' })}`}>이 브랜드 음료 보기</Link>}</div>;
         })()}
       </div>
       {sharedRecipes && onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
@@ -686,7 +689,9 @@ export default function CafeNearby({
               </span>
               <ChevronRight size={18} />
             </button>
-            <Link className="cafe-branch-drinks" onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: branch.brandSlug, view: 'compare' })}`}>{branch.brandName} 음료 보기</Link>
+            {lacksDrinks(branch.brandSlug)
+              ? <p className="cafe-branch-drinks cafe-branch-drinks--pending">음료 영양정보 준비 중</p>
+              : <Link className="cafe-branch-drinks" onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: branch.brandSlug, view: 'compare' })}`}>{branch.brandName} 음료 보기</Link>}
             {selectedStoreKey === branch.storeKey && (
               <div className="cafe-branch-expanded">
                 <a

@@ -100,3 +100,4 @@
 }
 
 .cafe-page .cafe-branch-drinks { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--cafe-cta); }
+.cafe-page .cafe-branch-drinks--pending { margin: 0; color: var(--cafe-muted); }

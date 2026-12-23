@@ -14,6 +14,9 @@ class CafeStoreDisplayNameTest : BehaviorSpec({
             listOf("starbucks", "스타벅스", "스타벅스", "강남R", "스타벅스 강남R"),
             listOf("starbucks", "스타벅스", "스타벅스 강남점", "강남점", "스타벅스 강남점"),
             listOf("starbucks", "스타벅스", "스타벅스강남점", "", "스타벅스 강남점"),
+            listOf("starbucks", "스타벅스", "스타벅스 커피 코엑스몰점", "", "스타벅스 코엑스몰점"),
+            listOf("coffeebean", "커피빈", "커피빈논현2015번지", "코리아", "커피빈 논현2015번지"),
+            listOf("banapresso", "바나프레소", "바나프레소", "사당역점", "바나프레소 사당역점"),
             listOf("starbucks", "스타벅스", "법인스타벅스", "강남역", "법인스타벅스 · 강남역"),
             listOf("starbucks", "스타벅스", "스타벅스강남점", "서초점", "스타벅스강남점 · 서초점"),
         )

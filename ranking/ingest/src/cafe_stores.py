@@ -12,42 +12,62 @@ import math
 import os
 from pathlib import Path
 import re
+import time
 import unicodedata
 from urllib.parse import urlencode, quote, unquote
+from urllib.error import HTTPError
 from urllib.request import urlopen
 from src import ranking_client
 
-RULE_VERSION = 'cafe-alias-v3'
+RULE_VERSION = 'cafe-alias-v4'
 BASE = 'https://apis.data.go.kr/B553077/api/open/sdsc2'
 # Nationwide category pagination includes bakery/donut stores. Official KSIC retail classes.
 CATEGORIES = ('I21201', 'I21001')  # coffee shops / bakeries (2023 classification)
 BRANDS = {
  'starbucks': ('스타벅스', ('스타벅스', 'starbucks')),
- 'twosome': ('투썸플레이스', ('투썸플레이스', 'atwosomeplace', 'twosomeplace')),
- 'ediya': ('이디야', ('이디야커피', '이디야', 'ediya')),
- 'mega': ('메가MGC커피', ('메가mgc커피', '메가엠지씨커피', '메가커피', 'megacoffee', 'megamgccoffee')),
- 'compose': ('컴포즈커피', ('컴포즈커피', 'composecoffee')),
+ 'twosome': ('투썸플레이스', ('투썸플레이스', '투섬플레이스', '투썸', 'atwosomeplace', 'twosomeplace')),
+ 'ediya': ('이디야', ('이디야커피', '이디야', '이디아커피', '이디아', 'ediya')),
+ 'mega': ('메가MGC커피', ('메가mgc커피', '메가엠지씨커피', '메가엠지시커피', '메가엠지씨', '메가커피', 'megacoffee', 'megamgccoffee')),
+ 'compose': ('컴포즈커피', ('컴포즈커피', '컴포즈', 'composecoffee')),
  'paik': ('빽다방', ('빽다방', 'paikdabang')),
- 'theventi': ('더벤티', ('더벤티', 'theventi')),
+ 'theventi': ('더벤티', ('더벤티', '더밴티', 'theventi')),
  'dunkin': ('던킨', ('던킨도너츠', '던킨', 'dunkindonuts', 'dunkin')),
- 'parisbaguette': ('파리바게뜨', ('파리바게뜨', '파리바게트', 'parisbaguette')),
+ 'parisbaguette': ('파리바게뜨', ('파리바게뜨', '파리바게트', '파리바게드', '파리바케뜨', '파리바케트', 'parisbaguette')),
  'gongcha': ('공차', ('공차', 'gongcha')),
  'paulbassett': ('폴바셋', ('폴바셋', '바리스타폴바셋', 'paulbassett')),
  'hollys': ('할리스', ('할리스커피', '할리스', 'hollyscoffee', 'hollys')),
  'pascucci': ('파스쿠찌', ('카페파스쿠찌', '파스쿠찌', 'caffepascucci', 'pascucci')),
  'uzi': ('우지커피', ('우지커피', 'oozycoffee')),
- 'mammoth': ('매머드커피', ('매머드커피', 'mammothcoffee')),
- 'mammothexpress': ('매머드익스프레스', ('매머드익스프레스', 'mammothexpress')),
+ 'mammoth': ('매머드커피', ('매머드커피', '메머드커피', 'mammothcoffee')),
+ 'mammothexpress': ('매머드익스프레스', ('매머드익스프레스', '메머드익스프레스', '매머드커피익스프레스', '메머드커피익스프레스', 'mammothexpress')),
  'coffeebean': ('커피빈', ('커피빈', 'coffeebean')),
  'dalkomm': ('달콤커피', ('달콤커피', 'dalkommcoffee', 'dalkomm')),
  'coffeebanhada': ('커피에반하다', ('커피에반하다', 'coffeebanhada')),
  'yogerpresso': ('요거프레소', ('요거프레소', 'yogerpresso')),
  'coffeebay': ('커피베이', ('커피베이', 'coffeebay')),
+ 'banapresso': ('바나프레소', ('바나프레소', '바나커피', 'banapresso')),
+ 'coffeenine': ('커피나인', ('커피나인', 'coffeenine')),
+ 'tenpercent': ('텐퍼센트커피', ('텐퍼센트스페셜티커피', '텐퍼센트커피', '텐퍼센트', 'tenpercentcoffee')),
+ 'tomntoms': ('탐앤탐스', ('탐앤탐스커피', '탐앤탐스', '탐엔탐스커피', '탐엔탐스', 'tomntoms')),
+ 'customcoffee': ('커스텀커피', ('커스텀커피', 'customcoffee')),
+ 'touslesjours': ('뚜레쥬르', ('뚜레쥬르', '뚜레주르', 'touslesjours')),
+ 'coffeeni': ('커피니', ('커피니', 'coffeeni')),
+ 'baekeok': ('백억커피', ('백억커피',)),
+ 'angelinus': ('엔제리너스', ('엔제리너스커피', '엔제리너스', '엔젤리너스커피', '엔젤리너스', 'angelinus')),
+ 'hasamdong': ('하삼동커피', ('하삼동커피', '하삼동')),
 }
 # Explicit collisions, affiliates and businesses that are not the target brand.
-EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류')
+EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류', '커피니쉬', '커피니스', '커피빈스', '커피베이크', '커피베이커', '커피베이킹', '커피빈본사', '할리스에프앤비', '배송비')
+# Short or ordinary-word aliases: only a trade name that begins with them counts (하바나커피숍, 하이디아웃).
+PREFIX_ONLY = ('컴포즈', '이디아', '투썸', '바나커피', '커피니', '하삼동')
 # Operating-company names registered next to the trade name (엠즈씨드폴바셋MBC몰파크점).
-OPERATORS = ('엠즈씨드',)
+OPERATORS = ('엠즈씨드', '파리크라상')
+# Never a store even with a branch-like ending / place-name words that are fine inside a branch name.
+NOT_STORE = ('풍카페', '컨셉', '머신', '인테리어', '용품', '아카데미')
+AMBIGUOUS = ('스타일', '물류', '학원', '교육', '유통')
+PLACE_WORDS = re.compile('유통(?:단지|상가|센터|지구|복합)|학원(?:가|사거리)|교육(?:청|지원청|센터|도시)|물류(?:단지|센터|터미널)')
+
+RATE_LIMIT_WAITS = (4, 8, 16)
 
 def normalize(value):
  return re.sub(r'[\s·._()\-]', '', unicodedata.normalize('NFKC', str(value or '')).casefold())
@@ -56,20 +76,27 @@ def mapping(row, categories=CATEGORIES):
  name = normalize(row.get('bizesNm'))
  if any(normalize(value) in name for value in EXCLUDE): return None, 'UNMAPPED'
  for operator in OPERATORS: name = name.replace(normalize(operator), '')
- mentions = [slug for slug, (_, aliases) in BRANDS.items() if any(normalize(alias) in name for alias in aliases)]
+ prefix_only = {normalize(alias) for alias in PREFIX_ONLY}
+ found = {}
+ for slug, (_, aliases) in BRANDS.items():
+  hits = [alias for alias in map(normalize, aliases) if (name.startswith(alias) if alias in prefix_only else alias in name)]
+  if hits: found[slug] = max(hits, key=len)
+ # A longer brand name wins over a brand whose name it contains (매머드커피익스프레스 is not 매머드커피).
+ mentions = [slug for slug, alias in found.items() if not any(other != alias and alias in other for other in found.values())]
  if len(mentions) != 1: return None, 'REVIEW' if mentions else 'UNMAPPED'
- slug = mentions[0]
- aliases = [normalize(alias) for alias in BRANDS[slug][1] if name.startswith(normalize(alias))]
- if not aliases: return slug, 'REVIEW'  # corporate prefix / uncertain trade-name form
- alias = max(aliases, key=len)
- suffix = name[len(alias):]
+ slug = mentions[0]; alias = found[slug]
+ before, _, suffix = name.partition(alias)
+ # 상가정보는 가맹본부 이름(비알코리아·커피빈코리아)의 뒷부분을 지점명 칸에 넣기도 한다.
  branch = normalize(row.get('brchNm'))
- suspicious = any(word in suffix for word in ('풍카페','스타일','컨셉','머신','인테리어','물류','학원','아카데미','교육','유통','용품'))
- # 상가정보는 상호에 지역명을 붙이고 지점명을 따로 두는 일이 흔하다(메가엠지씨커피서대문경희궁 / 자이점).
- located = branch.endswith('점') and re.fullmatch(r'[가-힣0-9a-z]{1,12}', suffix) is not None
- approved_suffix = not suffix or suffix == branch or suffix.endswith(('점','dt','d/t')) or located
+ if branch == '코리아': branch = ''
+ local = suffix + branch
+ ambiguous = not suffix.endswith('점') and any(word in suffix and word in PLACE_WORDS.sub('', local) for word in AMBIGUOUS)
+ suspicious = ambiguous or suffix == '풍' or any(word in name for word in NOT_STORE)
+ # 업종이 카페·제과인 상호가 브랜드명으로 시작하면 지점명이 빠져 있어도 매장이다.
+ # 앞에 운영사·지역명이 붙은 상호는 지점 표기가 있을 때만 확정한다.
+ approved = not before or local.endswith('점')
  code = str(row.get('indsSclsCd') or '')
- return slug, 'CONFIRMED' if code in categories and approved_suffix and not suspicious else 'REVIEW'
+ return slug, 'CONFIRMED' if code in categories and approved and not suspicious else 'REVIEW'
 
 def project(row, categories=CATEGORIES):
  slug, status = mapping(row, categories)
@@ -89,10 +116,15 @@ def http_page(key, category, page):
  # Accept either portal encoding or decoding key exactly once. Never log URL/key/error body.
  params = urlencode(dict(divId='indsSclsCd', key=category, numOfRows=1000, pageNo=page, type='json'))
  url = f'{BASE}/storeListInUpjong?serviceKey={quote(unquote(key), safe="")}&{params}'
- try:
-  with urlopen(url, timeout=45) as response: payload = json.load(response)
- except Exception:
-  raise RuntimeError('SOHO transport/auth/quota failure; no snapshot published') from None
+ for wait in (*RATE_LIMIT_WAITS, None):
+  try:
+   with urlopen(url, timeout=45) as response: payload = json.load(response)
+   break
+  except Exception as error:
+   # The portal answers bursts with 429; anything else is a real failure.
+   if wait is None or not isinstance(error, HTTPError) or error.code != 429:
+    raise RuntimeError('SOHO transport/auth/quota failure; no snapshot published') from None
+  time.sleep(wait)
  envelope = payload.get('response', payload)
  header = envelope.get('header', {})
  if str(header.get('resultCode', '')) not in ('00', '0', '0000'):

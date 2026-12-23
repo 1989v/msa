@@ -93,7 +93,7 @@ source rows and provenance in `cafe_areas.provenance.json`. Only upper province/
 Use `--areas <reviewed-manifest.json>` to replace the reference; do not use store averages or guessed codes.
 Only district codes present in the current SOHO snapshot are exposed. Published-source row precision,
 independent store coverage and operational privacy/load checks are mandatory release evidence.
-The monthly CronJob remains suspended; `ranking.cafe.nearby-verified` remains false by default.
+The monthly CronJob `ranking-ingest-cafe` runs on the 2nd at 04:00 KST; `ranking.cafe.nearby-verified` remains false by default.
 
 ## 서울 카페 인허가 보충자료 — 로컬 수동 갱신
 
@@ -120,7 +120,7 @@ cd ranking/ingest
 
 서버는 UTF8 바이트와 primitive 공간 인덱스(0.01도 셀)만 보관하고 검색 셀에 해당하는 DTO만 만든다. 현재 retained primitive payload는 **937,563바이트/459셀**이며 셀 맵·헤더의 작은 오버헤드는 별도다. JVM GC 전후 3개 독립 인덱스 retained heap 측정은 인덱스당 **1,008,832바이트**였다(환경별 변동; 회귀 예산 8MiB). 요청마다 서울 전체 행을 JSON 파싱하지 않는다. 시작 시 손상/상한 초과 파일은 이전 검증본, 없으면 SOHO로 안전하게 폴백한다. **원천 기준일 90일 초과 시 보충 후보를 제외하고 EXPIRED 상태를 표시**한다(이전 검증본에도 동일). 전국 SOHO 후보/기존 상태 정책은 유지된다.
 
-중복은 SOHO를 우선한다. 브랜드+정규화 지점명+동일 도로/건물·100m 이내, 또는 지점명이 없는 동일 브랜드+건물·25m 이내에서만 합친다. 서로 다른 호/층/동은 합치지 않고, 같은 건물에 여러 허가 호가 있으면 호 미상 SOHO와의 약한 매칭을 하지 않는다. 다른 브랜드/명시적 다른 지점/먼 지점은 유지한다. 항동 실제 1km 검증 fixture는 SOHO 12곳(부천 포함) + 서울 허가 9곳에서 6곳을 중복 제거하여 **15곳/9브랜드**, 추가는 우지커피 구로항동점·메가 구로항동중점·메가 항동지식산업센터점이다. 행/지도/API의 보충 출처·기준일·허가번호로 확인할 수 있다.
+중복은 SOHO를 우선한다. 같은 브랜드·도로명 건물번호에 원천별로 한 곳씩이면 지점명과 좌표가 달라도(1km 이내) 한 매장으로 합친다. 한 건물에 여러 곳이면 지점명이 같을 때만 합친다. 지점명은 브랜드 별칭과 끝의 「점」을 떼고 비교한다. 서로 다른 호/층/동, 다른 브랜드는 합치지 않는다. 항동 실제 1km 검증 fixture는 SOHO 12곳(부천 포함) + 서울 허가 9곳에서 6곳을 중복 제거하여 **15곳/9브랜드**, 추가는 우지커피 구로항동점·메가 구로항동중점·메가 항동지식산업센터점이다. 행/지도/API의 보충 출처·기준일·허가번호로 확인할 수 있다.
 
 ## Official cafe menu and milk refresh
 

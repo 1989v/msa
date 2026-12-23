@@ -438,6 +438,17 @@ it('deduplicates all eligible nearby recipes for extrema and explicitly labels r
 });
 
 
+it('says drinks are not ready only for a brand without published drinks', async () => {
+  const store = (brandSlug: string, brandName: string): CafeNearbyBranch => ({ storeKey: brandSlug, brandSlug, brandName, displayName: `${brandName} 항동점`, address: '서울', latitude: 37.48, longitude: 126.82, distanceM: 10 });
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'mega', brandName: '메가MGC커피', count: 1, sourceUrls: [], checkedAt: '2026-12-07' }]);
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 2, mapStores: [store('mega', '메가MGC커피'), store('banapresso', '바나프레소')] });
+  setup(); await selectPlace();
+  const list = within(await screen.findByRole('list', { name: '주변 매장 목록' }));
+  expect(await list.findByText('음료 영양정보 준비 중')).toBeInTheDocument();
+  expect(list.getByRole('link', { name: '메가MGC커피 음료 보기' })).toBeInTheDocument();
+  expect(list.queryByRole('link', { name: '바나프레소 음료 보기' })).not.toBeInTheDocument();
+});
+
 it('moves card selection to the retained map and pin selection back to the matching card', async () => {
   const branches = Array.from({ length: 8 }, (_, index) => ({ storeKey: `branch-${index}`, brandSlug: 'a', brandName: 'A', displayName: `매장${index + 1}`, address: '서울', latitude: 37.48, longitude: 126.82, distanceM: index + 10 }));
   vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 8, mapStores: branches });

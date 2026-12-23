@@ -9,8 +9,6 @@ internal object CafeStoreIdentity {
     private fun normalized(value: String) = Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
     private data class Units(val floor: Set<String>, val suite: Set<String>, val building: Set<String>) {
         fun conflicts(other: Units) = listOf(floor to other.floor, suite to other.suite, building to other.building).any { (a, b) -> a.isNotEmpty() && b.isNotEmpty() && a.intersect(b).isEmpty() }
-        fun signature() = listOf(floor.sorted(), suite.sorted(), building.sorted()).toString()
-        fun known() = floor.isNotEmpty() || suite.isNotEmpty() || building.isNotEmpty()
     }
     private fun units(fullAddress: String): Units {
         val address = fullAddress.replaceFirst(Regex("[가-힣A-Za-z0-9]+(?:대로|로|길)\\s*[0-9]+(?:-[0-9]+)?"), "")
@@ -32,26 +30,44 @@ internal object CafeStoreIdentity {
     fun deduplicate(records: List<CafeStoreRecord>, displayName: (CafeStoreRecord) -> String): List<CafeStoreRecord> {
         val identities = records.map { row ->
             val name = normalized(displayName(row)).removePrefix("엠즈씨드")
-            Identity(row, name.removePrefix(normalized(row.brandName.orEmpty())), streetBuilding(row), units(row.address))
+            Identity(row, name.removePrefix(normalized(row.brandName.orEmpty())).removeSuffix("점"), streetBuilding(row), units(row.address))
         }
-        // A bare SOHO business at a building with several independently licensed units is ambiguous.
-        val licensedUnits = identities.filter { it.row.supplementSource != null && it.street.isNotEmpty() && it.units.known() }
-            .groupBy { it.row.brandSlug to it.street }.mapValues { (_, values) -> values.map { it.units.signature() }.toSet().size }
-        val retained = mutableListOf<Identity>()
-        for (candidate in identities.sortedWith(compareBy({ if (it.row.supplementSource == null) 0 else 1 }, { it.row.storeKey }))) {
-            val duplicate = retained.any { prior ->
-                if (prior.row.brandSlug != candidate.row.brandSlug || prior.units.conflicts(candidate.units)) return@any false
-                val distance = CafeGeo.distanceM(prior.row.latitude, prior.row.longitude, candidate.row.latitude, candidate.row.longitude)
-                val mixedSource = (prior.row.supplementSource == null) != (candidate.row.supplementSource == null)
-                val sameBranch = prior.branch == candidate.branch
-                if (!mixedSource) return@any sameBranch && (distance <= 3 || (distance <= 25 && normalized(prior.row.address).isNotEmpty() && normalized(prior.row.address) == normalized(candidate.row.address)))
-                if (prior.street.isEmpty() || prior.street != candidate.street) return@any sameBranch && distance <= 3
-                if ((!prior.units.known() || !candidate.units.known()) && (licensedUnits[candidate.row.brandSlug to candidate.street] ?: 0) > 1) return@any false
-                // Exact branch + exact street/building is stronger than geocoded entrance/centroid positions.
-                (sameBranch && distance <= 100) || ((prior.branch.isEmpty() || candidate.branch.isEmpty()) && distance <= 25)
-            }
-            if (!duplicate) retained += candidate
+        // Collapse each source on its own first, so the per-building counts below count stores rather than rows.
+        val (licensed, soho) = identities.sortedBy { it.row.storeKey }.partition { it.row.supplementSource != null }
+        val baseline = collapse(soho)
+        val licenses = collapse(licensed)
+        val baselineCount = baseline.countByBuilding()
+        val licenseCount = licenses.countByBuilding()
+        val added = licenses.filter { license ->
+            val building = license.building()
+            val single = baselineCount[building] == 1 && licenseCount[building] == 1
+            baseline.none { store -> sameStoreAcrossSources(store, license, single) }
         }
-        return retained.map { it.row }
+        return (baseline + added).map { it.row }
     }
+    private fun Identity.building() = row.brandSlug to street
+    private fun List<Identity>.countByBuilding() = filter { it.street.isNotEmpty() }.groupingBy { it.building() }.eachCount()
+    private fun collapse(rows: List<Identity>) =
+        rows.fold(mutableListOf<Identity>()) { kept, row -> if (kept.none { sameSourceStore(it, row) }) kept += row; kept }
+    private fun distance(a: Identity, b: Identity) = CafeGeo.distanceM(a.row.latitude, a.row.longitude, b.row.latitude, b.row.longitude)
+    private fun compatible(a: Identity, b: Identity) = a.row.brandSlug == b.row.brandSlug && !a.units.conflicts(b.units)
+
+    private fun sameSourceStore(a: Identity, b: Identity): Boolean {
+        if (!compatible(a, b) || a.branch != b.branch) return false
+        val address = normalized(a.row.address)
+        return distance(a, b).let { it <= 3 || (it <= 25 && address.isNotEmpty() && address == normalized(b.row.address)) }
+    }
+    /**
+     * The two registries spell branch names differently and geocode one building to points hundreds of metres apart,
+     * so one store per source at the same brand and street number is one store. With several, the branch name decides.
+     */
+    private fun sameStoreAcrossSources(store: Identity, license: Identity, single: Boolean): Boolean {
+        if (!compatible(store, license)) return false
+        val metres = distance(store, license)
+        val sameBranch = store.branch == license.branch
+        if (store.street.isEmpty() || store.street != license.street) return sameBranch && metres <= if (store.branch.isEmpty()) 3 else 50
+        return (single || (sameBranch && store.branch.isNotEmpty())) && metres <= SAME_BUILDING_MAX_M
+    }
+    /** Beyond this, a matching address means a wrong coordinate or a reused street name, not one building. */
+    private const val SAME_BUILDING_MAX_M = 1000
 }

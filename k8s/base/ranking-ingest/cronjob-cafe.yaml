@@ -8,9 +8,9 @@ metadata:
     app.kubernetes.io/name: ranking-ingest
     app.kubernetes.io/part-of: commerce-platform
 spec:
-  # Requires SOHO key, reviewed official area-center manifest and P2-2/3/5/7 release evidence.
-  # Never enable ranking.cafe.nearby-verified from the collector itself.
-  suspend: true
+  # Nearby search turns itself off when the snapshot is older than 90 days, so this must keep running.
+  # The collector never enables ranking.cafe.nearby-verified itself.
+  suspend: false
   schedule: "0 19 1 * *" # monthly full comparison, KST 04:00
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1

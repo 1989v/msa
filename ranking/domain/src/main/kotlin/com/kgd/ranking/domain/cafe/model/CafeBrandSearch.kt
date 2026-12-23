@@ -18,6 +18,11 @@ object CafeBrandSearch {
         "coffeebean" to listOf("커피빈", "coffeebean"), "dalkomm" to listOf("달콤커피", "dalkomm"),
         "coffeebanhada" to listOf("커피에반하다", "coffeebanhada"),
         "yogerpresso" to listOf("요거프레소", "yogerpresso"), "coffeebay" to listOf("커피베이", "coffeebay"),
+        "banapresso" to listOf("바나프레소", "바나커피", "banapresso"), "coffeenine" to listOf("커피나인", "coffeenine"),
+        "tenpercent" to listOf("텐퍼센트커피", "텐퍼센트", "tenpercent"), "tomntoms" to listOf("탐앤탐스", "tomntoms"),
+        "customcoffee" to listOf("커스텀커피", "customcoffee"), "touslesjours" to listOf("뚜레쥬르", "뚜레주르", "touslesjours"),
+        "coffeeni" to listOf("커피니", "coffeeni"), "baekeok" to listOf("백억커피"),
+        "angelinus" to listOf("엔제리너스커피", "엔제리너스", "엔젤리너스", "angelinus"), "hasamdong" to listOf("하삼동커피", "하삼동"),
     )
     fun matching(query: String): List<String> {
         val q = CafeSearchNames.canonical(query)

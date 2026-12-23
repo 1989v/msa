@@ -88,14 +88,33 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             flat.items.count { it.supplementSource!=null } shouldBe 3
             flat.items.single { it.sourceRecordKey=="3160000-104-2026-00105" }.sourceAsOf.toString() shouldBe "2026-11-29"
         }
-        Then("preserves different suites, branches, and distant same-name shops") {
+        Then("merges one store per source at the same building despite different names and coordinates") {
             val license=nearby().single { it.sourceRecordKey=="3160000-104-2026-00105" }
             val base=license.copy(storeKey="soho",supplementSource=null,sourceRecordKey=null)
-            fun count(other:CafeStoreRecord)=CafeStoreIdentity.deduplicate(listOf(base,other)) { display(it) }.size
+            fun count(vararg others:CafeStoreRecord)=CafeStoreIdentity.deduplicate(listOf(base)+others) { display(it) }.size
             count(license) shouldBe 1
+            count(license.copy(storeName="우지커피 다른점")) shouldBe 1
+            count(license.copy(latitude=license.latitude+0.002)) shouldBe 1
+            count(license.copy(latitude=license.latitude+0.02)) shouldBe 2
             count(license.copy(address=license.address.replace("105호","106호"))) shouldBe 2
-            count(license.copy(storeName="우지커피 다른점")) shouldBe 2
-            count(license.copy(latitude=license.latitude+0.002)) shouldBe 2
+            count(license.copy(brandSlug="mega")) shouldBe 2
+        }
+        Then("merges the reported Gangnam pairs whose names and addresses are spelled differently") {
+            val license=nearby().first()
+            fun pair(slug:String,brand:String,soho:Triple<String,String,String>,licensed:Pair<String,String>):List<CafeStoreRecord> {
+                val store=license.copy(storeKey="soho-$slug",brandSlug=slug,brandName=brand,storeName=soho.first,branchName=soho.second,address=soho.third,latitude=37.4880,longitude=127.0290,supplementSource=null,sourceRecordKey=null)
+                return listOf(store,store.copy(storeKey="license-$slug",storeName=licensed.first,branchName=null,address=licensed.second,latitude=37.48802,supplementSource=license.supplementSource,sourceRecordKey=slug))
+            }
+            val rows=pair("theventi","더벤티",Triple("더벤티코리아뱅뱅","사거리점","서울특별시 강남구 강남대로62길 22"),"더벤티 뱅뱅사거리점" to "서울특별시 강남구 강남대로62길 22 (역삼동,황산빌딩101호)") +
+                pair("starbucks","스타벅스",Triple("스타벅스","서초태우빌딩","서울특별시 서초구 강남대로 285"),"스타벅스 서초태우빌딩점" to "서울특별시 서초구 강남대로 285, 1층 (서초동)")
+            CafeStoreIdentity.deduplicate(rows) { display(it) }.map { it.storeKey } shouldBe listOf("soho-starbucks","soho-theventi")
+        }
+        Then("keeps several stores of one brand in a building and matches them by branch name") {
+            val license=nearby().single { it.sourceRecordKey=="3160000-104-2026-00105" }
+            fun licensed(key:String,name:String)=license.copy(storeKey=key,storeName=name,address="서울특별시 강남구 영동대로 513",sourceRecordKey=key)
+            fun soho(key:String,name:String)=licensed(key,name).copy(supplementSource=null,sourceRecordKey=null)
+            val mall=listOf(soho("a","우지커피 코엑스몰"),soho("b","우지커피 별마당점"),licensed("c","우지커피 코엑스몰점"),licensed("d","우지커피 아셈타워점"))
+            CafeStoreIdentity.deduplicate(mall) { display(it) }.map { it.storeKey } shouldBe listOf("a","b","d")
         }
     }
 })
