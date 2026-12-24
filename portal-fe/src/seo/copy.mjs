@@ -1416,7 +1416,7 @@ export function definedTermSetJsonLd(category, concepts = []) {
 export const PORTAL_PAGES = {
   '/spaces': {
     title: portalTitle('가상여행'),
-    description: '지도에서 유적을 찾거나 캐릭터로 물가를 걸어 보세요.',
+    description: '지도에서 유적을 찾거나, 캐릭터로 물가를 걷고 찜질방에서 쉬어 보세요.',
   },
   '/': {
     title: portalTitle(''),

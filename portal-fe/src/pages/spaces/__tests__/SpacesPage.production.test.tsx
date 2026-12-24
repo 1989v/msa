@@ -9,6 +9,7 @@ it('links to canonical destination files on production', () => {
   render(<MemoryRouter><SpacesPage /></MemoryRouter>);
   expect(within(screen.getByRole('list')).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
     'https://place.1989v.com/dioramas/gyeongju/gyeongju.html',
+    'https://game.1989v.com/games/season-walk/shelter.html',
     'https://game.1989v.com/games/season-walk/',
   ]);
 });
