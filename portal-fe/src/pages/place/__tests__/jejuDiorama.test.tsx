@@ -11,3 +11,9 @@ it('recognizes only explicit Jeju administrative or place-name context',()=>{
 it.each(['ko','en'] as const)('keeps the regional link lightweight and explicit (%s)',(lang)=>{
  const {container}=render(<JejuRegionDiorama lang={lang}/>);expect(screen.getByRole('link')).toHaveAttribute('href','/dioramas/jeju/index.html');expect(container.querySelector('iframe,script,img')).toBeNull();
 });
+
+it('honors administrative overrides, area39, automatic selection and stale geographic keywords',()=>{
+ expect(isJejuContext({areaCode:'39'})).toBe(true);expect(isJejuContext({areaCode:'39',sidoCode:'47'})).toBe(false);
+ expect(isJejuContext({sidoCode:'50',autoRegion:true})).toBe(false);expect(isJejuContext({sidoCode:'50',autoRegion:false})).toBe(true);
+ expect(isJejuContext({keyword:'제주',geo:{lat:33.5,lng:126.5}})).toBe(true);expect(isJejuContext({keyword:'제주',geo:{lat:35.856,lng:129.225}})).toBe(false);
+});

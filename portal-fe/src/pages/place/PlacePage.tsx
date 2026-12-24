@@ -1554,10 +1554,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
   const gyeongjuContext = isGyeongjuContext({ keyword, sidoCode, sigunguCode })
     || (geo != null && isGyeongjuContext({ keyword: keywordInput }) && Math.abs(geo.lat - 35.856) < .025 && Math.abs(geo.lng - 129.225) < .025);
+  const jejuContext = !gyeongjuContext && isJejuContext({keyword:keyword || (geo ? keywordInput : ''),sidoCode,sigunguCode,areaCode,geo,autoRegion:autoRegionRef.current});
   // Automatic first-visit region selection must not hide the directory. It also
   // stays available before API responses and outside the collapsible list.
   const showDioramaDirectory = !preset && !keyword && !category && !listEventStatus
-    && attributes.size === 0 && !geo && !areaCode && !gyeongjuContext;
+    && attributes.size === 0 && !geo && !areaCode && !gyeongjuContext && !jejuContext;
 
   return (
     <div className={listFirst && hasMapKey ? 'place-page has-view-toggle' : 'place-page'}>
@@ -1883,7 +1884,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {(isMobile || listOpen) && !pickingRegion && (
             <section className="place-list" aria-busy={isLoading}>
               {gyeongjuContext && <GyeongjuRegionDiorama lang={lang} />}
-              {isJejuContext({keyword,sidoCode,sigunguCode}) && <JejuRegionDiorama lang={lang} />}
+              {jejuContext && <JejuRegionDiorama lang={lang} />}
               {/* 시장은 목록 분류(관광)에서 빠져 있다 — 검색어가 시장 이름과 맞으면 위에 따로 띄운다 */}
               {keyword && <PlaceMarketMatches keyword={keyword} lang={lang} />}
               {/* 교정 안내는 0건에도 — 고친 검색어로 0건이면 무엇으로 찾았는지가 곧 0건의 이유다 */}

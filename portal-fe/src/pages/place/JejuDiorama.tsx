@@ -1,9 +1,18 @@
 import type { PlaceLang } from '../../api/placeApi';
 import './GyeongjuDiorama.css';
 export const JEJU_DIORAMA = '/dioramas/jeju/index.html';
-export function isJejuContext({ keyword = '', sidoCode, sigunguCode }: { keyword?: string; sidoCode?: string | null; sigunguCode?: string | null }): boolean {
-  return sidoCode === '50' || sigunguCode === '50110' || sigunguCode === '50130'
-    || /(?:^|\s)(?:제주(?:도|시)?|서귀포(?:시)?|jeju(?:-si)?|seogwipo(?:-si)?)(?=\s|$)/i.test(keyword.trim());
+export function isJejuContext({ keyword = '', sidoCode, sigunguCode, areaCode, geo, autoRegion = false }: {
+  keyword?: string; sidoCode?: string | null; sigunguCode?: string | null; areaCode?: string | null;
+  geo?: {lat:number;lng:number} | null; autoRegion?: boolean;
+}): boolean {
+  if(autoRegion&&!keyword&&!areaCode&&!geo)return false;
+  if(sidoCode)return sidoCode==='50';
+  if(sigunguCode)return ['50110','50130'].includes(sigunguCode);
+  if(areaCode)return areaCode==='39';
+  const named=/(?:^|\s)(?:제주(?:도|시)?|서귀포(?:시)?|jeju(?:-si)?|seogwipo(?:-si)?)(?=\s|$)/i.test(keyword.trim());
+  // A stale place name must not offer Jeju after the visitor moves elsewhere.
+  if(geo)return named&&geo.lat>=33.05&&geo.lat<=34.2&&geo.lng>=126.1&&geo.lng<=127;
+  return named;
 }
 export function JejuRegionDiorama({ lang }: { lang: PlaceLang }) {
   return <aside className="place-diorama" aria-label={lang === 'en' ? 'Jeju in 3D' : '제주 3D 지도'}>
