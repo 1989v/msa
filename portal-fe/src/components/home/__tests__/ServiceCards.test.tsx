@@ -42,7 +42,7 @@ it('관광 검색 다음에 가상여행과 게임 순서로 놓는다', () => {
   expect(links.map((link) => link.querySelector('.svc-card-label')?.textContent)).toEqual(['한국 관광 검색', '가상여행', '웹게임']);
   expect(links[1]).toHaveAttribute('href', '/spaces');
   expect(links[1].querySelector('.svc-card-icon svg')).toBeTruthy();
-  expect(links[1]).toHaveTextContent('경주 유적과 계절 풍경 둘러보기');
+  expect(links[1]).toHaveTextContent('경주·제주 입체 지도와 계절 풍경 둘러보기');
 });
 
 it('관광 검색이 보이지 않으면 경주 바로가기를 추가하지 않는다', () => {

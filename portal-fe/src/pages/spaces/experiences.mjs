@@ -1,7 +1,7 @@
 /** Shared by the portal page and its initial HTML. Destinations remain independently hosted. */
 export const SPACE_FILTERS = [
   { value: 'all', label: '전체' },
-  { value: 'travel', label: '유적 탐방' },
+  { value: 'travel', label: '3D 지도' },
   { value: 'walk', label: '산책·휴식' },
 ];
 
@@ -9,7 +9,7 @@ export const SPACE_EXPERIENCES = [
   {
     id: 'gyeongju',
     category: 'travel',
-    categoryLabel: '유적 탐방',
+    categoryLabel: '3D 지도',
     title: '경주 3D 디오라마',
     description: '경주 유적을 입체 지도에서 찾고 확대해 보세요.',
     action: '경주 둘러보기',
@@ -19,6 +19,13 @@ export const SPACE_EXPERIENCES = [
     imageAlt: '초록 들판에 선 첨성대와 경주 유적의 입체 풍경',
     width: 720,
     height: 590,
+  },
+  {
+    id: 'jeju', category: 'travel', categoryLabel: '3D 지도',
+    title: '제주 3D 디오라마', description: '제주시와 서귀포시, 주변 섬을 입체 지도에서 둘러보세요.',
+    action: '제주 둘러보기', href: 'https://place.1989v.com/dioramas/jeju/index.html',
+    localHref: '/dioramas/jeju/index.html', image: '/images/place/jeju-port.jpg',
+    imageAlt: '제주항과 해안 도시를 위에서 바라본 입체 풍경', width: 1440, height: 900,
   },
   {
     id: 'winter-shelter',

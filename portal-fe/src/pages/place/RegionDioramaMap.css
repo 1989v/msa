@@ -184,3 +184,11 @@
 @media (hover: none) {
   .place-diorama-map-peek { display: none; }
 }
+/* Labels stay within the row; desktop reserves a separate hover-image column. */
+.place-diorama-directory { grid-template-columns: minmax(0, 1fr) 11rem; padding-block: .25rem; }
+.place-diorama-map-stage { width: 8.5rem; margin: 0; }
+.place-diorama-map-hotspot--jeju .place-diorama-map-pin-label { left: auto; right: 26px; top: 0; }
+.place-diorama-map-peek { right: calc(100% + .5rem); top: 0; z-index: 5; width: 7rem; }
+.place-diorama-map-peek img { height: 3.5rem; }
+@media (min-width: 600px) { .place-diorama-directory { grid-template-columns: minmax(0, 1fr) 21rem; } .place-diorama-map-stage { margin-left: 7.5rem; } }
+@media (max-width: 599.98px) { .place-diorama-map-peek { display: none; } }

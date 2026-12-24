@@ -21,3 +21,10 @@ it('allows /spaces and query strings in generated HTTP routing', () => {
   const routes = extractRoutes(readFileSync('src/App.tsx', 'utf8'));
   for (const path of ['/spaces', '/spaces?experience=walk', '/spaces?type=travel']) expect(permitsRoute(routes, '1989v.com', path)).toBe(true);
 });
+
+it('keeps unversioned Jeju gzip packs uncached and out of SPA fallback',()=>{
+ const nginx=readFileSync('nginx.conf','utf8');const start=nginx.indexOf('location ~ "^/dioramas/jeju/');expect(start).toBeGreaterThan(0);
+ const block=nginx.slice(start,nginx.indexOf('# Native ES modules',start));
+ expect(block).toContain('gzip off;');expect(block).toContain('no-cache, must-revalidate');expect(block).toContain('try_files $uri =404;');expect(block).not.toContain('immutable');
+ const jeju=SPACE_EXPERIENCES.find(s=>s.id==='jeju');expect(jeju).toMatchObject({category:'travel',categoryLabel:'3D 지도',width:1440,height:900,localHref:'/dioramas/jeju/index.html'});
+});

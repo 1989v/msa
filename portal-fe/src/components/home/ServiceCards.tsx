@@ -33,7 +33,7 @@ export default function ServiceCards({
     open.splice(open.findIndex((s) => s.code === 'place') + 1, 0, {
       code: 'spaces',
       label: '가상여행',
-      tagline: '경주 유적과 계절 풍경 둘러보기',
+      tagline: '경주·제주 입체 지도와 계절 풍경 둘러보기',
       href: '/spaces',
       status: 'OPEN',
       orderNo: 0,

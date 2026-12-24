@@ -1,4 +1,5 @@
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
+import { JejuRegionDiorama, isJejuContext } from './JejuDiorama';
 import RegionDioramaMap from './RegionDioramaMap';
 import { isGyeongjuContext } from './gyeongjuCatalogue';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
@@ -1882,6 +1883,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {(isMobile || listOpen) && !pickingRegion && (
             <section className="place-list" aria-busy={isLoading}>
               {gyeongjuContext && <GyeongjuRegionDiorama lang={lang} />}
+              {isJejuContext({keyword,sidoCode,sigunguCode}) && <JejuRegionDiorama lang={lang} />}
               {/* 시장은 목록 분류(관광)에서 빠져 있다 — 검색어가 시장 이름과 맞으면 위에 따로 띄운다 */}
               {keyword && <PlaceMarketMatches keyword={keyword} lang={lang} />}
               {/* 교정 안내는 0건에도 — 고친 검색어로 0건이면 무엇으로 찾았는지가 곧 0건의 이유다 */}

@@ -21,11 +21,12 @@ it('opens every real experience directly with one same-tab link each', () => {
   renderPage();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('가상여행');
   const links = destinations();
-  expect(links).toHaveLength(3);
-  expect(within(links[0]).getByText('유적 탐방')).toBeTruthy();
+  expect(links).toHaveLength(4);
+  expect(within(links[0]).getByText('3D 지도')).toBeTruthy();
   expect(links[0]).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
-  expect(links[1]).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/shelter.html');
-  expect(links[2]).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/');
+  expect(links[2]).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/shelter.html');
+  expect(links[3]).toHaveAttribute('href', 'https://game.1989v.com/games/season-walk/');
+  expect(links[1]).toHaveAttribute('href', '/dioramas/jeju/index.html');
   links.forEach((link) => expect(link).not.toHaveAttribute('target'));
   expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
   expect(document.title).toContain('가상여행');
@@ -35,10 +36,10 @@ it('opens every real experience directly with one same-tab link each', () => {
 it('filters with keyboard, writes the URL and restores previous selection on back', async () => {
   const user = userEvent.setup();
   renderPage();
-  const travel = screen.getByRole('button', { name: '유적 탐방' });
+  const travel = screen.getByRole('button', { name: '3D 지도' });
   travel.focus();
   await user.keyboard('{Enter}');
-  expect(destinations()).toHaveLength(1);
+  expect(destinations()).toHaveLength(2);
   expect(screen.getByLabelText('address')).toHaveTextContent('/spaces?experience=travel');
   await user.click(travel); // Already selected: must not add a history entry.
   await user.click(screen.getByRole('button', { name: '산책·휴식' }));
@@ -52,7 +53,7 @@ it('filters with keyboard, writes the URL and restores previous selection on bac
   await user.click(travel);
   await user.click(screen.getByRole('button', { name: '전체' }));
   expect(screen.getByLabelText('address')).toHaveTextContent(/^\/spaces$/);
-  expect(destinations()).toHaveLength(3);
+  expect(destinations()).toHaveLength(4);
 });
 
 it('restores a bookmarked filter while preserving unrelated query parameters', async () => {
@@ -65,6 +66,6 @@ it('restores a bookmarked filter while preserving unrelated query parameters', a
 
 it.each(['/spaces?experience=unknown', '/spaces?type=walk'])('shows all experiences for unrecognized query: %s', (path) => {
   renderPage(path);
-  expect(destinations()).toHaveLength(3);
+  expect(destinations()).toHaveLength(4);
   expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
 });
