@@ -13,3 +13,8 @@ The outline is projected with a simple oblique affine transform, simplified at
 0.45 SVG units, and retains Jeju and coastal islands above 2 square SVG units.
 Geographic labels and the Gyeongju marker use the same transform. Decorative
 relief bands and the extruded edge are illustrative, not elevation data.
+
+The Jeju marker uses the same projection. `jeju-port.jpg` is a 1440 × 900
+capture of the sunset Jeju Port preset with controls hidden. This scene includes
+illustrative ships and dock equipment. Map attribution and database access are
+described at [Jeju data](../../dioramas/jeju/DATA.txt).

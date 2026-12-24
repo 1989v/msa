@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#142e34" />
+    <title>JEJU — 제주도 전체 산책</title>
+    <meta
+      name="description"
+      content="제주시와 서귀포시, 추자도와 마라도까지 제주도 전체를 자유롭게 둘러보세요."
+    />
+    <script type="module" crossorigin src="./assets/index-CDP9Ls_c.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C9RV6AFB.css">
+  </head>
+  <body>
+    <main id="view" aria-label="제주도 입체 지도"></main>
+    <header>
+      <svg viewBox="0 0 48 36" aria-hidden="true">
+        <path
+          d="M3 24Q12 13 21 24T45 24M3 31Q12 20 21 31T45 31M15 15L24 3L33 15"
+        />
+      </svg>
+      <div><b>JEJU</b><span id="current-place">제주 전체</span></div>
+    </header>
+    <div class="tools">
+      <div class="times" role="group" aria-label="시간대">
+        <button data-time="day" aria-label="낮" title="낮">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12l2 2M4 20l2-2M18 6l2-2"
+            />
+          </svg></button
+        ><button data-time="sunset" aria-label="해 질 녘" title="해 질 녘">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M2 17h20M6 17a6 6 0 0 1 12 0M12 2v3M3 8l3 2m15-2l-3 2M4 21h16"
+            />
+          </svg></button
+        ><button data-time="night" aria-label="밤" title="밤">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" />
+          </svg>
+        </button>
+      </div>
+      <button id="info" aria-label="지도 안내" aria-expanded="false">i</button>
+    </div>
+    <details id="region-picker">
+      <summary>지역·명소 찾기</summary>
+      <div class="region-content">
+        <div id="landmark-places" aria-label="공항·항구·해변"></div>
+        <div class="picker-tabs" role="tablist" aria-label="둘러볼 곳 종류">
+          <button
+            id="region-tab"
+            role="tab"
+            data-picker="regions"
+            aria-selected="true"
+            aria-controls="region-list"
+          >
+            읍·면·동 <span id="region-count">43</span>
+          </button>
+          <button
+            id="island-tab"
+            role="tab"
+            data-picker="islands"
+            aria-selected="false"
+            aria-controls="island-list"
+            tabindex="-1"
+          >
+            섬 <span id="island-count">0</span>
+          </button>
+        </div>
+
+        <label for="region-search">지역 이름 찾기</label>
+        <input
+          id="region-search"
+          type="search"
+          placeholder="예: 서귀포, 중문, 마라도"
+          autocomplete="off"
+        />
+        <div
+          id="region-list"
+          role="tabpanel"
+          aria-labelledby="region-tab"
+        ></div>
+        <div
+          id="island-list"
+          role="tabpanel"
+          aria-labelledby="island-tab"
+          hidden
+        ></div>
+        <p id="picker-empty" role="status" hidden></p>
+      </div>
+    </details>
+    <details id="online-panel">
+      <summary>온라인 건물 <span id="online-state">꺼짐</span></summary>
+      <div class="online-content">
+        <p id="online-explanation">
+          켜면 보고 있는 지도 중앙의 2km × 2km 범위를 Esri Korea(ArcGIS)에 보내
+          행정안전부 2026.7 주소 건물 윤곽·층수를 가져옵니다. 중앙 구역만 바뀌며
+          주변은 기본 자료를 유지합니다.
+        </p>
+        <p>
+          같은 중앙 구역은 유지하고, 구역이 바뀌면 멈춘 곳을 다시 불러옵니다.
+          받은 자료는 브라우저에 영구 저장하지 않습니다.
+        </p>
+        <label
+          ><input
+            id="online-buildings"
+            autocomplete="off"
+            type="checkbox"
+            aria-describedby="online-explanation"
+          />
+          범위 전송에 동의하고 켜기</label
+        >
+        <p id="online-unavailable" hidden>
+          오프라인 파일에서는 사용할 수 없습니다. 온라인 지도를 열어 주세요.
+        </p>
+        <p id="online-status" role="status" aria-live="polite"></p>
+        <a
+          href="https://www.arcgis.com/home/item.html?id=b2c7a37bac8d4e40a85435b3f3d96d05"
+          target="_blank"
+          rel="noopener"
+          >자료: 행정안전부 / Esri Korea</a
+        >
+      </div>
+    </details>
+    <div id="map-labels" aria-label="지도 위 지역"></div>
+    <aside id="island-inset" aria-label="제주도와 주변 섬 위치">
+      <svg
+        id="island-map"
+        aria-hidden="true"
+        preserveAspectRatio="xMidYMid meet"
+      ></svg>
+      <button id="visit-chuja">추자도 ↗</button>
+      <button id="visit-marado" hidden>마라도 ↗</button>
+      <button id="all-islands">제주도 섬 전체</button>
+    </aside>
+    <div class="map-controls" role="group" aria-label="지도 조작">
+      <button data-map="in" aria-label="확대" title="확대">＋</button>
+      <button data-map="out" aria-label="축소" title="축소">−</button>
+      <button data-map="rotate" aria-label="지도 회전" title="지도 회전">
+        ↻
+      </button>
+      <button data-map="north" aria-label="북쪽을 위로" title="북쪽을 위로">
+        N
+      </button>
+    </div>
+    <aside id="place-card" hidden aria-live="polite">
+      <h2 id="place-card-title"></h2>
+      <p id="place-card-count"></p>
+      <p id="place-card-sources" hidden></p>
+      <p id="place-card-note"></p>
+    </aside>
+    <p id="map-status" role="status" aria-live="polite"></p>
+    <aside id="about" hidden>
+      <h1>제주를 거닐다</h1>
+      <p>
+        제주시와 서귀포시, 추자도와 우도부터 원도심 골목까지, 드래그와
+        확대·축소로 이동하세요. 지역 이름을 누르면 그곳으로 날아갑니다.
+      </p>
+      <p id="offline-note" hidden>
+        오프라인 파일에는 제주 전체 지형과 원도심 상세 지도가 들어 있습니다. 그
+        밖의 지역은 건물별 상세 표현 없이 둘러볼 수 있습니다.
+      </p>
+      <p>
+        건물 윤곽은 OpenStreetMap 기록을 우선하고, 부족한 곳은 East Asian
+        Buildings의 자동 추출 윤곽으로 보완했습니다. 보완 윤곽은 실측 자료가
+        아니며 위치와 모양에 오차가 있을 수 있습니다. 높이 표기가 있으면 그
+        값을, 층수만 있으면 층수로 추정한 높이를 사용합니다. 둘 다 없는 건물의
+        높이는 알 수 없습니다. 건물 형태·지붕·외관과 지형은 단순화한 표현이며
+        실제 풍경과 다를 수 있습니다. 원도심 골목의 간판과 가게 모습은 창작한
+        장면입니다.
+      </p>
+      <details id="data-credits">
+        <summary>자료 출처·이용 조건</summary>
+        <p>
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener"
+            >© OpenStreetMap contributors</a
+          >
+          ·
+          <a
+            href="https://opendatacommons.org/licenses/odbl/1-0/"
+            target="_blank"
+            rel="noopener"
+            >ODbL 1.0</a
+          >
+        </p>
+        <p>
+          <a
+            href="https://doi.org/10.5281/zenodo.8174931"
+            target="_blank"
+            rel="noopener"
+            >East Asian Buildings</a
+          >
+          — Qian Shi 외 (2023) ·
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY 4.0</a
+          >
+        </p>
+        <p>
+          보완 윤곽은
+          <a
+            href="https://docs.overturemaps.org/attribution/"
+            target="_blank"
+            rel="noopener"
+            >Overture Maps Foundation</a
+          >
+          배포본(2026-12-16.0)에서 가져왔습니다. 원자료에서 이 지역을 추출하고
+          좌표·윤곽을 이 지도에 맞게 변환했습니다.
+        </p>
+        <p>
+          © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel
+          data (2021) processed by ESA WorldCover consortium.
+          <a
+            href="https://doi.org/10.5281/zenodo.7254221"
+            target="_blank"
+            rel="noopener"
+            >ESA WorldCover 2021</a
+          >
+          ·
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY 4.0</a
+          >. 이 지역을 잘라 재표본화했습니다.
+        </p>
+        <p>
+          <a
+            href="https://download.geoservice.dlr.de/WSF3D/files/READMEs/README_BuildingHeight.txt"
+            target="_blank"
+            rel="noopener"
+            >DLR · Esch 외 (2022), World Settlement Footprint 3D</a
+          >
+          ·
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY 4.0</a
+          >. 약 90m 격자를 잘라 높이 추정에 사용했습니다.
+        </p>
+      </details>
+      <p class="terrain-credit">
+        지형 자료:
+        <a
+          href="https://registry.opendata.aws/terrain-tiles/"
+          target="_blank"
+          rel="noopener"
+          >Mapzen Terrain Tiles / AWS Open Data</a
+        >
+      </p>
+      <label class="infill-option"
+        ><input id="height-evidence" type="checkbox" /> 건물 높이 자료
+        구분</label
+      >
+      <div id="height-legend" hidden>
+        <p><i class="height-direct"></i> 높이 표기 있음</p>
+        <p><i class="height-levels"></i> 층수로 높이 추정</p>
+        <p><i class="height-unknown"></i> 높이 기록 없음 · 주변 평균 추정</p>
+        <p>
+          높이 기록이 없으면 주변 약 90m 격자의 WSF3D 평균값으로 추정합니다.
+          평균값도 없으면 표시용 6m를 씁니다. 개별 건물의 실제 높이가 아닙니다.
+        </p>
+        <small
+          >색상은 자료의 종류를 구분합니다. 표기된 높이가 정확한 실측값이라는
+          뜻은 아닙니다.</small
+        >
+      </div>
+      <p id="height-mode-note" hidden>
+        높이 자료 구분은 지역 지도에서 볼 수 있습니다.
+      </p>
+      <label class="infill-option"
+        ><input id="infill" type="checkbox" /> 원도심에 창작 건물 추가</label
+      >
+      <p class="infill-note">
+        이 옵션으로 추가하는 건물은 실제 위치를 확인한 건물이 아닙니다.
+      </p>
+      <p class="desktop-help">
+        드래그로 이동 · 오른쪽 드래그로 회전<br />휠 또는 두 손가락으로
+        확대·축소<br />방향키로 이동 · Q/E로 높이 조절
+      </p>
+      <p class="touch-help">
+        한 손가락으로 밀어 이동<br />두 손가락을 벌리거나 모아 확대·축소<br />두
+        손가락을 돌려 회전
+      </p>
+    </aside>
+    <div id="loading" role="status">제주를 불러오고 있습니다</div>
+    <nav class="dock" aria-label="둘러볼 곳">
+      <div id="places"></div>
+      <span class="divider"></span
+      ><button id="tour" aria-label="자동 둘러보기 시작" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" /></svg>
+      </button>
+    </nav>
+    <footer>
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      ><a
+        href="https://docs.overturemaps.org/attribution/"
+        target="_blank"
+        rel="noopener"
+        >Overture Maps Foundation</a
+      ><span>JEJU · 섬에서 골목까지</span>
+    </footer>
+    <template id="licenses">
+      <pre>
+three.js
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre>
+    </template>
+  </body>
+</html>

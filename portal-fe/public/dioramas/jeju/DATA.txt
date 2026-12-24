@@ -1,0 +1,38 @@
+제주 3D 디오라마 지도 자료
+
+건물 윤곽 94,832개와 도로·보행로 44,216구간, 섬·바위 126곳을 담았다. 건물 일부를 따로 그리는 곳이 있어 건물 동 수와 윤곽 수는 다르다. 도로의 길이와 폭, 수목·돌담, 건물 외관, 보행자와 선박 등은 시각화 과정에서 단순화하거나 연출했다.
+
+지도 데이터와 출처
+© OpenStreetMap contributors, 2026-12-23, ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://download.geofabrik.de/asia/south-korea.html
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Qian Shi et al. (2023), East Asian Buildings, CC BY 4.0
+https://doi.org/10.5281/zenodo.8174931
+Distributed by Overture Maps Foundation, release 2026-12-16.0
+https://docs.overturemaps.org/attribution/
+자동 추출한 건물 윤곽을 제주 지역으로 제한하고 기존 도형과 중복되는 부분을 제외했다.
+
+Mapzen Terrain Tiles / AWS Open Data, Terrarium elevation samples
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+https://doi.org/10.5281/zenodo.7254221
+CC BY 4.0. 제주 일대를 잘라 약 30m 간격으로 재표본화하고 토지 피복에 따라 색을 입혔다.
+
+DLR / Esch et al. (2022), World Settlement Footprint 3D V02
+https://download.geoservice.dlr.de/WSF3D/files/READMEs/README_BuildingHeight.txt
+CC BY 4.0. 건물 높이와 층수가 없는 경우에 한해 약 90m 격자의 평균 높이를 추출했다. 개별 건물 실측값이 아니다.
+https://creativecommons.org/licenses/by/4.0/
+
+지도 데이터 받기
+이 디렉터리의 파생 지도 데이터베이스는 ODbL 1.0으로 제공한다. 지도별 원자료의 저작자 및 조건은 위를 참고한다. 선택 사항인 온라인 주소 조회 결과는 배포 자료에 포함되지 않는다.
+- region/overview.jcp.gz 에 전역 지도와 구역 목록이 있다.
+- region/landcover.jcp.gz 에 토지 피복과 지형지물이 있다.
+- city.jcp.gz 에 원도심 상세 자료가 있다.
+- 전역 지도 tiles[].url 끝의 .json을 .jcp.gz로 바꾸면 각 상세 구역을 받을 수 있다.
+- compact-data.mjs에서 decodePackedBytes를 불러와 각 파일의 바이트 배열을 넘기면 원래 데이터 구조가 복원된다. 이 용도로 이 디코더를 내려받아 사용할 수 있다.
+- 지역 지도 좌표는 x = (경도 − 126.526) × 92800, z = (33.518 − 위도) × 110900이다. 단위는 미터다.
+- 웹 뷰어의 three.js 라이선스는 THREE-LICENSE.txt에 있다.
