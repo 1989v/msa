@@ -443,7 +443,7 @@ images:
     newTag: 72d6117
   - name: commerce/portal-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/portal-fe
-    newTag: 75aa7ae
+    newTag: 87dcbeb
   - name: commerce/quant-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/quant-fe
     newTag: adf737b
@@ -473,7 +473,7 @@ images:
     newTag: d687597
   - name: commerce/season-walk
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/season-walk
-    newTag: "6646269"
+    newTag: 87dcbeb
   - name: commerce/sideapp
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/sideapp
     newTag: 1920e6a
