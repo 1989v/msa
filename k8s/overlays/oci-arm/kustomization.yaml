@@ -473,7 +473,7 @@ images:
     newTag: d687597
   - name: commerce/season-walk
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/season-walk
-    newTag: 4b2bd34
+    newTag: "6646269"
   - name: commerce/sideapp
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/sideapp
     newTag: 1920e6a
