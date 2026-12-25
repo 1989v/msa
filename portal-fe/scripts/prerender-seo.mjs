@@ -1,4 +1,4 @@
-import { SPACE_EXPERIENCES } from '../src/pages/spaces/experiences.mjs';
+import { SPACE_EXHIBITS, SPACE_EXPERIENCES } from '../src/pages/spaces/experiences.mjs';
 import publicGames from '../src/seo/generated/publicGames.json' with { type: 'json' };
 import { firstPublicationsFromEnv, mergeGameManifests } from './merge-game-manifests.mjs';
 import { drawCopy } from '../src/seo/gameEditorial.mjs';
@@ -102,6 +102,7 @@ import {
   BLOG_ORIGIN,
   BLOG_BRAND,
   blogAuthorUrl,
+  blogCategoryMeta,
   blogCategoryUrl,
   blogHubMeta,
   blogPostUrl,
@@ -268,6 +269,8 @@ async function main() {
   await renderRankHub(shell, rankBoards, cafeDrinks);
   await renderAdsConsoleShell(shell);
   await renderBlogHub(shell, blog);
+  for (const { path, html } of blogCategoryPages(shell, blog)) await emit(path, html);
+  await addDioramaMeta();
 
   if (games.length === 0) {
     console.warn('[seo] 게임 카탈로그가 비어 게임 프리렌더를 건너뜁니다');
@@ -928,6 +931,7 @@ export function renderGameSitemap(games) {
     }
   }
 
+  gameEntries.push(...spaceSitemapEntries(GAME_ORIGIN));
   return sitemapXml(gameEntries);
 }
 
@@ -982,7 +986,7 @@ async function writeRobotsAndSitemaps(
   await emit(`seo/${GAME_HOST}/sitemap.xml`, renderGameSitemap(games));
   await emit(`seo/${PORTAL_HOST}/sitemap.xml`, sitemapXml(portalEntries));
   await writePlaceSitemaps(
-    [...placeHubEntries, ...placeMarketSitemapEntries(), ...regionEntries, ...placeLandingSitemapEntries(landingPages), ...placeGuideSitemapEntries(guidePages)],
+    [...placeHubEntries, ...spaceSitemapEntries(PLACE_ORIGIN), ...placeMarketSitemapEntries(), ...regionEntries, ...placeLandingSitemapEntries(landingPages), ...placeGuideSitemapEntries(guidePages)],
     placeDetailEntries,
   );
 
@@ -1038,10 +1042,10 @@ async function writeAdsTxt() {
  * 글 상세는 백엔드가 meta 를 주입해 서빙하므로(ADR-0072 §6) 정적 HTML 을 찍지 않는다.
  * 여기서 하는 일은 **주소를 알리는 것**뿐이다 — 크롤러가 찾아오면 서버가 완성된 문서를 준다.
  */
-function blogSitemapEntries(blog) {
+export function blogSitemapEntries(blog) {
   return [
     { loc: `${BLOG_ORIGIN}/`, priority: '1.0' },
-    ...(blog.categories ?? []).map((c) => ({ loc: blogCategoryUrl(c.path), priority: '0.6' })),
+    ...blogCategoriesWithPosts(blog).map((c) => ({ loc: blogCategoryUrl(c.path), priority: '0.6' })),
     ...(blog.posts ?? []).map((p) => ({
       loc: blogPostUrl(p.slug),
       lastmod: p.publishedAt ? String(p.publishedAt).slice(0, 10) : undefined,
@@ -1049,6 +1053,10 @@ function blogSitemapEntries(blog) {
     })),
     ...blogAuthorHandles(blog).map((handle) => ({ loc: blogAuthorUrl(handle), priority: '0.5' })),
   ];
+}
+
+function blogCategoriesWithPosts(blog) {
+  return (blog.categories ?? []).filter((c) => !blogCategoryMeta(c).noindex);
 }
 
 function blogAuthorHandles(blog) {
@@ -2458,9 +2466,7 @@ async function renderBlogHub(shell, blog) {
     .slice(0, 30)
     .map((p) => `<li><a href="/posts/${p.slug}">${escapeHtml(p.title)}</a></li>`)
     .join('');
-  const nav = (blog.categories ?? [])
-    .map((c) => `<a href="/c${c.path}">${escapeHtml(c.name)}</a>`)
-    .join(' · ');
+  const nav = blogCategoryNav(blog);
   const html = compose(shell, {
     lang: 'ko',
     title: meta.title,
@@ -2477,6 +2483,94 @@ async function renderBlogHub(shell, blog) {
   await emit(`prerender/_hosts/${BLOG_HOST}.html`, html);
 }
 
+function blogCategoryNav(blog) {
+  return blogCategoriesWithPosts(blog)
+    .map((c) => `<a href="/c${c.path}">${escapeHtml(c.name)}</a>`)
+    .join(' · ');
+}
+
+/** 분류 목록 — 화면처럼 하위 분류의 글까지 싣는다. 글이 없는 분류는 noindex 로만 낸다. */
+export function blogCategoryPages(shell, blog) {
+  return (blog.categories ?? []).map((category) => {
+    const posts = (blog.posts ?? []).filter(
+      (p) => p.categoryPath === category.path || p.categoryPath?.startsWith(`${category.path}/`),
+    );
+    const items = posts
+      .map((p) => {
+        const date = String(p.publishedAt ?? '').slice(0, 10);
+        return `<li><h2><a href="/posts/${p.slug}">${escapeHtml(p.title)}</a></h2>` +
+          `<p>${escapeHtml(p.summary ?? '')}</p>` +
+          `<p>${escapeHtml(p.categoryName)}${date ? ` · <time datetime="${date}">${date}</time>` : ''}</p></li>`;
+      })
+      .join('');
+    return {
+      path: `prerender/_hosts/${BLOG_HOST}/c${category.path}.html`,
+      html: compose(shell, {
+        ...blogCategoryMeta(category),
+        lang: 'ko',
+        siteName: BLOG_BRAND,
+        image: ogCardUrl(BLOG_ORIGIN, 'blog'),
+        imageAlt: BLOG_BRAND,
+        body: shellBody(
+          `<nav><a href="/">${escapeHtml(BLOG_BRAND)}</a></nav><h1>${escapeHtml(category.name)}</h1>` +
+            (category.description ? `<p>${escapeHtml(category.description)}</p>` : '') +
+            (items ? `<ul>${items}</ul>` : '<p>이 분류에는 아직 글이 없습니다.</p>') +
+            `<nav>${blogCategoryNav(blog)}</nav>`,
+        ),
+      }),
+    };
+  });
+}
+
+// ─── 가상여행 정적 페이지 ────────────────────────────────────────────────────
+
+/** 앱 밖의 정적 HTML 이라 라우터에도 카탈로그에도 없다 — 호스트별 sitemap 이 여기서 받는다. */
+export function spaceSitemapEntries(origin) {
+  return [...SPACE_EXPERIENCES, ...SPACE_EXHIBITS]
+    .filter(({ href }) => href.startsWith(`${origin}/`))
+    .map(({ href }) => ({ loc: href, priority: '0.8' }));
+}
+
+/**
+ * 디오라마 HTML 에 대표 주소와 공유 카드를 넣는다. 원본은 디오라마 레포가 통째로 다시 만들어 덮어쓰므로
+ * 파일이 아니라 빌드 산출물에 넣는다. 모든 호스트가 같은 파일을 내므로 대표 주소가 없으면 중복 문서가 된다.
+ */
+export function withDioramaMeta(html, { href, image, imageAlt }) {
+  const head = html.slice(0, html.indexOf('</head>'));
+  const title = head.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = head.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];
+  if (!title || !description) throw new PartialSeoFailure(`디오라마에 제목이나 설명이 없습니다: ${href}`);
+  if (/rel="canonical"/.test(head)) return html;
+  // 제목·설명은 원본에서 이미 이스케이프된 값이라 그대로 옮긴다
+  const tags = [
+    `<link rel="canonical" href="${href}" />`,
+    '<meta property="og:type" content="website" />',
+    `<meta property="og:title" content="${title.replace(/"/g, '&quot;')}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:url" content="${href}" />`,
+    `<meta property="og:image" content="${PLACE_ORIGIN}${image}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].join('');
+  return html.replace('</title>', () => `</title>${tags}`);
+}
+
+export function dioramaPages() {
+  return [...SPACE_EXPERIENCES, ...SPACE_EXHIBITS]
+    .filter(({ href }) => href.startsWith(`${PLACE_ORIGIN}/dioramas/`))
+    .map(({ href, parent }) => {
+      const { image, imageAlt } = SPACE_EXPERIENCES.find((s) => s.href === href || s.id === parent);
+      return { href, file: new URL(href).pathname.slice(1), image, imageAlt };
+    });
+}
+
+async function addDioramaMeta() {
+  for (const page of dioramaPages()) {
+    const file = resolve(DIST, page.file);
+    await writeFile(file, withDioramaMeta(await readFile(file, 'utf8'), page));
+  }
+}
+
 function blogLlmsTxt(blog) {
   const recent = (blog.posts ?? [])
     .slice(0, 20)
@@ -2487,7 +2581,7 @@ function blogLlmsTxt(blog) {
 > 서버·검색·데이터부터 취미와 일상까지, 직접 만들고 겪은 것을 기록합니다.
 
 ## 분류
-${(blog.categories ?? []).map((c) => `- [${c.name}](${blogCategoryUrl(c.path)})`).join('\n')}
+${blogCategoriesWithPosts(blog).map((c) => `- [${c.name}](${blogCategoryUrl(c.path)})`).join('\n')}
 
 ## 최근 글
 ${recent}

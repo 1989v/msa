@@ -100,6 +100,10 @@ location = /sitemap.xml { try_files /seo/$host/sitemap.xml =404; }
 캐시 나이가 달라 응답이 요청마다 갈리는 바람에 파드 혼재로 오진했다. 크롤러가 자주 읽는
 파일이 아니라 짧은 TTL(300s)의 비용은 사실상 없다.
 
+가상여행 페이지(place 의 디오라마, game 의 산책 · 쉼터)는 라우터에도 카탈로그에도 없는 정적 HTML 이라
+`src/pages/spaces/experiences.mjs` 의 목록에서 호스트별 sitemap 으로 보낸다. 디오라마는 모든 호스트가 같은 파일을
+내므로 빌드가 place 주소를 canonical 로 넣는다. `public/dioramas` 에 HTML 을 더하고 목록에 안 적으면 테스트가 막는다.
+
 게임 sitemap 은 142 URL(허브 2 + 장르 18 + 상세 122, 2026-08-19 기준 61종 × 2언어)이었으며,
 각 URL 에 `xhtml:link` hreflang 대체 주소를 붙인다.
 2026-10-12 보완: 홈페이지 `lastmod` 는 실제 FE 소개 변경일과 목록 콘텐츠 날짜의 최신 유효일이다.

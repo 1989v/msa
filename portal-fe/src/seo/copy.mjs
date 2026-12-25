@@ -1753,6 +1753,8 @@ export function blogCategoryMeta(category) {
       category.description ?? `${category.name} 분류의 글 ${category.postCount ?? 0}편.`,
     ),
     canonical: blogCategoryUrl(category.path),
+    // 건수는 하위 분류까지 더한 값이다. 글이 없는 목록은 검색 결과로 내보낼 내용이 없다.
+    noindex: category.postCount === 0,
   };
 }
 
