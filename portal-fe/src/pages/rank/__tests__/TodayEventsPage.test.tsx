@@ -32,7 +32,7 @@ function result(events: Attraction[] = [], total = events.length, currentPage = 
 function HistoryControls() {
   const navigate = useNavigate();
   const location = useLocation();
-  return <><button onClick={() => navigate(-1)}>Test back</button><output aria-label="test URL">{location.search}</output></>;
+  return <><button onClick={() => navigate(-1)}>Test back</button><button onClick={() => navigate(1)}>Test forward</button><output aria-label="test URL">{location.search}</output></>;
 }
 function mount(path = '/events') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -112,7 +112,7 @@ it('distinguishes an empty result from a failed request and allows retry', async
   expect(await screen.findByRole('alert')).toHaveTextContent('행사를 불러오지 못했습니다.');
   vi.mocked(searchAttractions).mockResolvedValue(result());
   fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
-  await screen.findByText('이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.');
+  await screen.findByText('이 조건에 맞는 행사가 없습니다. 기간이나 지역을 바꿔 보세요.');
 });
 
 it('publishes discoverable static navigation and accurate route metadata without frozen daily results', () => {
@@ -170,7 +170,7 @@ it('recovers an out-of-range page without discarding filters and focuses the sch
 it('clears empty filters and keeps disclosures collapsed below results', async () => {
   vi.mocked(searchAttractions).mockResolvedValue(result());
   mount('/events?region=11&kind=공연');
-  await screen.findByText('이 조건으로 오늘 진행 중인 행사가 없습니다. 지역이나 행사 종류를 바꿔 보세요.');
+  await screen.findByText('이 조건에 맞는 행사가 없습니다. 기간이나 지역을 바꿔 보세요.');
   fireEvent.click(screen.getAllByRole('button', { name: '조건 초기화' }).at(-1)!);
   await waitFor(() => expect(screen.getByLabelText('지역')).toHaveValue(''));
   expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
@@ -267,4 +267,120 @@ it.each([
   const link = await screen.findByRole('link', { name: /겨울 축제/ });
   expect(link.querySelector('.today-event-dates')).toHaveTextContent(todayKst().startsWith('2026-') ? label : `2026년 ${label}`);
   expect(link.querySelector('time')).toHaveAttribute('datetime', start);
+});
+
+it('submits a trimmed keyword while retaining region, category and period and resetting pagination', async () => {
+  const user = userEvent.setup();
+  mount('/events?region=11&kind=공연&period=weekend&page=1');
+  await screen.findByRole('button', { name: '다음' });
+  await user.type(screen.getByRole('searchbox', { name: '검색어' }), '  겨울  ');
+  // Typing remains a draft until the search form is submitted.
+  expect(screen.getByLabelText('test URL')).not.toHaveTextContent('q=');
+  await user.click(screen.getByRole('button', { name: '검색' }));
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({
+    keyword: '겨울', sidoCode: '11', eventCategory: 'EV02', eventStatus: 'WEEKEND', page: 0,
+  })));
+  const params = new URLSearchParams(screen.getByLabelText('test URL').textContent!);
+  expect(params.get('q')).toBe('겨울');
+  expect(params.has('page')).toBe(false);
+});
+
+it.each([
+  ['이번 주말', 'weekend', 'WEEKEND'],
+  ['이번 달', 'month', 'THIS_MONTH'],
+] as const)('selects %s with the matching API period and resets pagination', async (label, period, eventStatus) => {
+  mount('/events?region=11&kind=축제&q=겨울&page=1');
+  await screen.findByRole('button', { name: '다음' });
+  expect(screen.getByRole('button', { name: '오늘' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: label }));
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({
+    eventStatus, keyword: '겨울', sidoCode: '11', eventCategory: 'EV01', page: 0,
+  })));
+  expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+  expect(new URLSearchParams(screen.getByLabelText('test URL').textContent!).get('period')).toBe(period);
+});
+
+it('restores submitted search, period, region, category and page from a fresh URL and browser back', async () => {
+  const user = userEvent.setup();
+  mount('/events?region=11&kind=공연&period=month&q=겨울&page=1');
+  await screen.findByRole('button', { name: '다음' });
+  expect(screen.getByRole('searchbox', { name: '검색어' })).toHaveValue('겨울');
+  expect(screen.getByRole('button', { name: '이번 달' })).toHaveAttribute('aria-pressed', 'true');
+  await user.clear(screen.getByRole('searchbox', { name: '검색어' }));
+  await user.type(screen.getByRole('searchbox', { name: '검색어' }), '봄{Enter}');
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ keyword: '봄', page: 0 })));
+  await user.click(screen.getByRole('button', { name: 'Test back' }));
+  await waitFor(() => expect(screen.getByRole('searchbox', { name: '검색어' })).toHaveValue('겨울'));
+  expect(screen.getByLabelText('지역')).toHaveValue('11');
+  expect(screen.getByRole('button', { name: '공연' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: '이번 달' })).toHaveAttribute('aria-pressed', 'true');
+  expect(new URLSearchParams(screen.getByLabelText('test URL').textContent!).get('page')).toBe('1');
+});
+
+it('clears every submitted filter including search and period to recover empty results', async () => {
+  vi.mocked(searchAttractions).mockResolvedValue(result());
+  mount('/events?region=11&kind=공연&period=weekend&q=겨울');
+  await screen.findAllByRole('button', { name: '조건 초기화' });
+  fireEvent.click(screen.getAllByRole('button', { name: '조건 초기화' }).at(-1)!);
+  await waitFor(() => expect(screen.getByLabelText('test URL')).toBeEmptyDOMElement());
+  expect(screen.getByRole('searchbox', { name: '검색어' })).toHaveValue('');
+  expect(screen.getByRole('button', { name: '오늘' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByLabelText('지역')).toHaveValue('');
+  expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ eventStatus: 'ONGOING', page: 0 }));
+});
+
+it.each([
+  ['2026-02-30', '2026-02-30'],
+  ['not-a-date', 'not-a-date'],
+] as const)('omits invalid event dates: %s', async (eventStart, eventEnd) => {
+  vi.mocked(searchAttractions).mockImplementation(async query => query.sort === 'eventStart' ? result([{ ...event, eventStart, eventEnd }]) : result());
+  mount();
+  const link = await screen.findByRole('link', { name: /겨울 축제/ });
+  expect(link.querySelector('time')).toBeNull();
+  expect(link).not.toHaveTextContent('NaN');
+});
+
+
+it('broadens an empty keyword result without discarding the selected period and region', async () => {
+  vi.mocked(searchAttractions).mockResolvedValue(result());
+  mount('/events?region=11&kind=공연&period=weekend&q=겨울');
+  fireEvent.click(await screen.findByRole('button', { name: '검색어 지우기' }));
+  await waitFor(() => expect(screen.getByRole('searchbox', { name: '검색어' })).toHaveValue(''));
+  const params = new URLSearchParams(screen.getByLabelText('test URL').textContent!);
+  expect(params.has('q')).toBe(false);
+  expect(params.get('region')).toBe('11');
+  expect(params.get('kind')).toBe('공연');
+  expect(params.get('period')).toBe('weekend');
+});
+
+
+it('keeps a focused draft across unrelated filters and trims the submitted keyword', async () => {
+  const user = userEvent.setup();
+  mount('/events?q=겨울');
+  const input = screen.getByRole('searchbox', { name: '검색어' });
+  await user.clear(input);
+  await user.type(input, '  봄  ');
+  fireEvent.click(screen.getByRole('button', { name: '이번 달' }));
+  expect(input).toHaveValue('  봄  ');
+  expect(input).toHaveFocus();
+  await user.keyboard('{Enter}');
+  await waitFor(() => expect(searchAttractions).toHaveBeenCalledWith(expect.objectContaining({ keyword: '봄', eventStatus: 'THIS_MONTH' })));
+  expect(input).toHaveValue('봄');
+  expect(input).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Test back' }));
+  await waitFor(() => expect(input).toHaveValue('겨울'));
+  fireEvent.click(screen.getByRole('button', { name: 'Test forward' }));
+  await waitFor(() => expect(input).toHaveValue('봄'));
+});
+
+it('clears an unsubmitted draft on reset when the URL keyword is already empty', async () => {
+  const user = userEvent.setup();
+  mount('/events?region=11');
+  const input = screen.getByRole('searchbox', { name: '검색어' });
+  await user.type(input, '봄');
+  await user.click(screen.getByRole('button', { name: '조건 초기화' }));
+  expect(input).toHaveValue('');
+  expect(screen.getByLabelText('지역')).toHaveFocus();
+  await waitFor(() => expect(screen.getByLabelText('test URL')).toBeEmptyDOMElement());
 });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -12,13 +12,14 @@ vi.mock('../../../components/Footer', () => ({ default: () => null }));
 let mapProps: ComponentProps<typeof MarketNaverMap> | null = null;
 vi.mock('../MarketNaverMap', () => ({ default: (props: ComponentProps<typeof MarketNaverMap>) => { mapProps = props; return <div data-testid="market-map" />; } }));
 vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface: vi.fn() }));
+beforeEach(() => { vi.mocked(fetchMarket).mockResolvedValue(null); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); mapProps = null; });
 // The route id is the attraction id (per language), never the TourAPI contentId.
 const market = { contentId: '100', name: '광명시장', region: '경기 광명', marketType: 'STREET', storeCount: 153, attraction: { id: 7, lang: 'ko' as const } };
 const result: MarketSearchResult = { query: '', markets: [market], stores: { items: [], total: 0, page: 0, size: 20 } };
 function Address() { const location = useLocation(); return <span data-testid="address">{location.pathname}{location.search}</span>; }
-function mount(entry = '/markets') {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}><MemoryRouter initialEntries={[entry]}><MarketSearchPage /><Address /></MemoryRouter></QueryClientProvider>);
+function mount(entry = '/markets', client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })) {
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[entry]}><MarketSearchPage /><Address /></MemoryRouter></QueryClientProvider>);
 }
 
 describe('market shop discovery', () => {
@@ -171,4 +172,65 @@ it('opens the full map when the result already on the map is clicked again', asy
   expect(link).toHaveAttribute('aria-current', 'true');
   fireEvent.click(link);
   expect(screen.getByTestId('address')).toHaveTextContent(`/attractions/7/market?marketQuery=${encodeURIComponent('광명')}`);
+});
+
+it.each(['/markets', '/en/markets'])('clears a search and returns to market browsing on %s', async entry => {
+  const en = entry.startsWith('/en');
+  vi.mocked(searchMarkets).mockResolvedValue(result);
+  mount(`${entry}?q=noodle`);
+  await screen.findByText('광명시장');
+  fireEvent.click(screen.getByRole('button', { name: en ? 'Clear search' : '검색어 지우기' }));
+  await waitFor(() => expect(searchMarkets).toHaveBeenLastCalledWith('', en ? 'en' : 'ko', 0));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.getByRole('searchbox')).toHaveFocus();
+  expect(screen.queryByRole('region', { name: /광명시장 (지도|map)/ })).not.toBeInTheDocument();
+});
+
+it('retries a failed search without making the visitor enter the query again', async () => {
+  vi.mocked(searchMarkets).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(result);
+  mount('/markets?q=국수');
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+  expect(await screen.findByText('광명시장')).toBeInTheDocument();
+  expect(screen.getByRole('searchbox')).toHaveValue('국수');
+  expect(searchMarkets).toHaveBeenLastCalledWith('국수', 'ko', 0);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('keeps loaded rows visible when refreshing fails', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  vi.mocked(searchMarkets).mockResolvedValueOnce(result).mockRejectedValueOnce(new Error('offline'));
+  mount('/markets', client);
+  await screen.findByText('광명시장');
+  await act(async () => { await client.refetchQueries({ queryKey: ['market-search'] }); });
+  expect(await screen.findByRole('alert')).toHaveTextContent('앞서 불러온 결과를 보여 드립니다.');
+  expect(screen.getByRole('link', { name: /광명시장/ })).toBeInTheDocument();
+  expect(screen.queryByText('검색 결과가 없습니다.')).not.toBeInTheDocument();
+});
+
+it('does not announce an empty search while a request is pending and offers recovery afterward', async () => {
+  let resolve!: (value: MarketSearchResult) => void;
+  vi.mocked(searchMarkets).mockImplementationOnce(() => new Promise(done => { resolve = done; })).mockResolvedValue(result);
+  mount('/markets?q=없는품목');
+  expect(await screen.findByText('불러오는 중…')).toBeInTheDocument();
+  expect(screen.queryByText('검색 결과가 없습니다.')).not.toBeInTheDocument();
+  await act(async () => resolve({ ...result, markets: [] }));
+  expect(await screen.findByText('검색 결과가 없습니다.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '전체 시장 보기' }));
+  expect(await screen.findByText('광명시장')).toBeInTheDocument();
+  expect(searchMarkets).toHaveBeenLastCalledWith('', 'ko', 0);
+});
+
+it('selects a market from the current page after changing result pages', async () => {
+  const other = { ...market, contentId: '200', name: '통인시장', attraction: { id: 9, lang: 'ko' as const } };
+  const next = { ...market, contentId: '300', name: '남대문시장', attraction: { id: 10, lang: 'ko' as const } };
+  vi.mocked(searchMarkets).mockResolvedValueOnce({ ...result, markets: [market, other], stores: { ...result.stores, total: 21 } }).mockResolvedValueOnce({ ...result, markets: [next], stores: { ...result.stores, page: 1, total: 21 } });
+  vi.mocked(fetchMarket).mockResolvedValue({ market: { name: '시장', marketType: 'STREET' }, zones: [], stores: [] } as never);
+  mount('/markets?q=시장');
+  fireEvent.click(await screen.findByRole('link', { name: /통인시장 경기/ }));
+  await waitFor(() => expect(mapProps?.contentId).toBe('200'));
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
+  await waitFor(() => expect(mapProps?.contentId).toBe('300'));
+  expect(screen.getByRole('link', { name: /남대문시장 경기/ })).toHaveAttribute('aria-current', 'true');
+  expect(screen.queryByRole('region', { name: '통인시장 지도' })).not.toBeInTheDocument();
 });

@@ -8,7 +8,7 @@ import MarketPanelPreview from './MarketPanelPreview';
 import PlaceMarketMatches from './PlaceMarketMatches';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   COURSE_CATEGORY,
@@ -44,7 +44,7 @@ import Footer from '../../components/Footer';
 import ThemeToggle from '../../components/ThemeToggle';
 import FavoriteButton from '../../components/favorite/FavoriteButton';
 import { useResumeFavoriteIntent } from '../../components/favorite/useResumeFavoriteIntent';
-import { clearPlaceHubState, readPlaceHubState, writePlaceHubState, type PlaceHubKnownValues } from './placeHubState';
+import { clearPlaceDetailReturn, readPlaceDetailReturn, writePlaceDetailReturn, clearPlaceHubState, readPlaceHubState, writePlaceHubState, type PlaceHubKnownValues } from './placeHubState';
 import {
   activeFilterConditions,
   isPlottable,
@@ -379,7 +379,9 @@ export interface PlacePreset {
 
 export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   useHeritageSurface();
-  const { pathname, search } = useLocation();
+  const { pathname, search, key: entryKey } = useLocation();
+  const navigationType = useNavigationType();
+  const returnEntryKey = entryKey === 'default' ? window.history.state?.placeHubEntry ?? '' : entryKey;
   const navigate = useNavigate();
   const lang: PlaceLang = pathname.startsWith('/en') ? 'en' : 'ko';
   const L = UI[lang];
@@ -392,12 +394,15 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    */
   // 랜딩에서는 프리셋이 이긴다 — 복귀 상태는 주소와 묶여 있지 않아(허브에서 남긴 것일 수 있다) 되살리면
   // 첫 질의가 그 랜딩의 조건이 아니게 되고, N·noindex 의 근거(프리셋 첫 결과)가 사라진다. 키는 그대로 지운다.
-  const [restored] = useState(() => (preset ? null : readPlaceHubState(HUB_KNOWN)));
+  const [loginReturn] = useState(() => preset ? null : readPlaceHubState(HUB_KNOWN));
+  const [detailReturn] = useState(() => !loginReturn && navigationType === 'POP'
+    ? readPlaceDetailReturn(returnEntryKey, pathname + search, HUB_KNOWN) : null);
+  const [restored] = useState(() => loginReturn ?? detailReturn?.hub ?? null);
   const [restoredMobile] = useState(() => restored != null && window.matchMedia(MOBILE_QUERY).matches);
   const [pendingSelectId, setPendingSelectId] = useState<string | null>(() =>
     restoredMobile ? (restored?.selectedId ?? null) : null,
   );
-  useEffect(() => clearPlaceHubState(), []);
+  useEffect(() => { clearPlaceHubState(); clearPlaceDetailReturn(); }, []);
 
   const [keywordInput, setKeywordInput] = useState(restored?.keyword ?? '');
   const [keyword, setKeyword] = useState(restored?.keyword ?? '');
@@ -430,10 +435,35 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const [geo, setGeo] = useState<GeoState | null>(restored?.geo ?? null);
   const [page, setPage] = useState(restored && !restoredMobile ? restored.page : 0);
   const [selectedId, setSelectedId] = useState<string | null>(restoredMobile ? null : (restored?.selectedId ?? null));
+  const selectedCardRef = useRef<string | null>(null);
+  const selectedIdRef = useRef(selectedId);
+  const closeFocusFrameRef = useRef<number | null>(null);
+  const cancelCloseFocus = useCallback(() => {
+    if (closeFocusFrameRef.current != null) cancelAnimationFrame(closeFocusFrameRef.current);
+    closeFocusFrameRef.current = null;
+  }, []);
+  const selectDetail = useCallback((id: string | null, cardId: string | null = null) => {
+    cancelCloseFocus();
+    selectedCardRef.current = cardId;
+    selectedIdRef.current = id;
+    setSelectedId(id);
+  }, [cancelCloseFocus]);
+  // KhSheet 의 onClose 는 고정한다. 새 상세 선택은 이전 닫기의 대기 중인 초점 복귀도 취소한다.
+  const closeDetail = useCallback(() => {
+    const id = selectedCardRef.current === `place-card-${selectedIdRef.current}` ? selectedCardRef.current : null;
+    selectDetail(null);
+    if (id) {
+      closeFocusFrameRef.current = requestAnimationFrame(() => {
+        closeFocusFrameRef.current = null;
+        document.getElementById(id)?.focus({ preventScroll: true });
+      });
+    }
+  }, [selectDetail]);
+  useEffect(() => cancelCloseFocus, [cancelCloseFocus]);
   const [mapMoved, setMapMoved] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   // 데스크톱 전용 — 목록 열을 접어 지도를 넓힌다. 모바일은 목록이 항상 지도 아래에 있다.
-  const [listOpen, setListOpen] = useState(() => window.innerWidth > 900);
+  const [listOpen, setListOpen] = useState(() => detailReturn != null || window.innerWidth > 900);
   const [regionSheetOpen, setRegionSheetOpen] = useState(false);
   // KhSheet 는 onClose 가 바뀔 때마다 패널로 포커스를 옮긴다 — closeFilterSheet 와 같은 이유로 고정한다
   const closeRegionSheet = useCallback(() => setRegionSheetOpen(false), []);
@@ -532,7 +562,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     [keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
   );
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['place-attractions', query],
     // 건수는 첫 쪽만 센다 — 다음 쪽은 조건이 같아 건수도 같고, 세면 쪽마다 집계 요청이 는다.
     // query 에 넣지 않는 이유: 뽑기가 query 를 그대로 펼쳐 쓰는데 거기서는 건수가 필요 없다.
@@ -564,11 +594,24 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // 로그인 복귀의 찜 마저 하기 — 화면에 한 번. 별마다 두지 않는다
   const resumeNotice = useResumeFavoriteIntent({ screenType: 'PLACE_HUB', screenRef, viewId }, lang);
   // 게스트 별이 로그인으로 가기 직전에 부른다 — 돌아오면 이 조건·선택으로 다시 그린다
-  const saveHubState = () =>
-    writePlaceHubState({
+  const hubSnapshot = () => ({
       keyword, exactFor, keepWordsFor, skipConditions, category, attributes: [...attributes], areaCode, sidoCode, sigunguCode,
       autoRegion: autoRegionRef.current, geo, listEventStatus, selectedId, page,
     });
+  const saveHubState = () => writePlaceHubState(hubSnapshot());
+  const saveDetailReturn = (focusId = selectedId ? `place-card-${selectedId}` : null) => {
+    let snapshotEntryKey = returnEntryKey;
+    if (entryKey === 'default' && !snapshotEntryKey) {
+      snapshotEntryKey = `place-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      try {
+        window.history.replaceState({ ...window.history.state, placeHubEntry: snapshotEntryKey }, '');
+      } catch { return; }
+    }
+    writePlaceDetailReturn({
+      entryKey: snapshotEntryKey, path: pathname + search, hub: { ...hubSnapshot(), selectedId: null },
+      scrollY: window.scrollY, listScrollTop: document.querySelector('.place-list')?.scrollTop ?? 0, focusId,
+    });
+  };
   // 화면을 떠날 때 아직 안 보낸 것을 흘린다 — 그 순간의 fetch 는 취소된다.
   useEffect(installFlushOnLeave, []);
   // 허브 세션 시작 — 세션당 한 번. 마운트 시점에는 시도가 없어(자동 선택은 지역 자료 도착 뒤) screenRef 가 빈 값이다.
@@ -679,7 +722,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // 모바일 복원의 보류한 선택 — 첫 쪽이 오면 그 안에 있을 때만 연다. 실패면 버린다
   if (pendingSelectId != null && ((data && data.currentPage === 0) || isError)) {
     setPendingSelectId(null);
-    if (data?.attractions.some((a) => a.id === pendingSelectId)) setSelectedId(pendingSelectId);
+    if (data?.attractions.some((a) => a.id === pendingSelectId)) selectDetail(pendingSelectId);
   }
   /*
    * 검색어에서 읽은 속성 조건 — 응답에서 파생한 표시 상태다. `attributes` 에 넣지 않는다: 그건 질의 입력이라
@@ -723,6 +766,26 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     () => (isMobile ? (store.key === baseKey ? store.items : []) : (data?.attractions ?? [])),
     [isMobile, store, baseKey, data],
   );
+  const [returnPositionRestored, setReturnPositionRestored] = useState(false);
+  const [returnBaseKey] = useState(baseKey);
+  useEffect(() => {
+    if (!detailReturn || returnPositionRestored) return;
+    if (baseKey !== returnBaseKey) { setReturnPositionRestored(true); return; }
+    if (isLoading || isError || !data) return;
+    if (isMobile && page < Math.min(detailReturn.hub.page, data.totalPages - 1)) {
+      setPage(page + 1);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      setReturnPositionRestored(true);
+      const card = detailReturn.focusId ? document.getElementById(detailReturn.focusId) : null;
+      card?.focus({ preventScroll: true });
+      const pane = document.querySelector('.place-list');
+      if (pane) pane.scrollTop = detailReturn.listScrollTop;
+      window.scrollTo(0, detailReturn.scrollY);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [detailReturn, isMobile, page, data, isLoading, isError, attractions, baseKey, returnBaseKey, returnPositionRestored]);
   // 첫 화면 사진 두 장만 먼저 받는다 — 카드 순번이 아니라 사진 순번이다(사진 없는 카드는 받을 것이 없다)
   const eagerPhotoIds = useMemo(
     () => new Set(attractions.filter((a) => a.thumbnailUrl ?? a.imageUrl).slice(0, 2).map((a) => a.id)),
@@ -734,7 +797,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const hasIO = typeof IntersectionObserver !== 'undefined';
   const totalPages = data?.totalPages ?? 0;
   useEffect(() => {
-    if (!isMobile || !hasIO || isLoading) return;
+    if (!isMobile || !hasIO || isLoading || (detailReturn && !returnPositionRestored)) return;
     const el = sentinelRef.current;
     if (!el || nextPage(page, totalPages) == null) return;
     const io = new IntersectionObserver(
@@ -749,7 +812,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [isMobile, hasIO, isLoading, page, totalPages, baseKey]);
+  }, [isMobile, hasIO, isLoading, page, totalPages, baseKey, detailReturn, returnPositionRestored]);
 
   const { data: sidoRegions } = useQuery({
     queryKey: ['administrative-regions', 'SIDO', lang],
@@ -848,7 +911,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       setAreaCode(null);
       setGeo(null);
       setPage(0);
-      setSelectedId(null);
+      selectDetail(null);
       // 고른 레벨이 화면의 축이다 — 그 레벨의 줌으로 옮긴다 (ADR-0071 §4)
       const map = mapRef.current;
       if (map && region?.latitude != null && region.longitude != null) {
@@ -857,7 +920,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         setMapMoved(false);
       }
     },
-    [],
+    [selectDetail],
   );
 
   /*
@@ -1089,7 +1152,6 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    * 때마다 마커를 전부 다시 만들고 클러스터가 새로 계산된다. 그래서 ref 로 넘긴다 —
    * 이 effect 를 **먼저** 선언해 같은 커밋에서 마커 동기화보다 앞서 돌게 한다.
    */
-  const selectedIdRef = useRef<string | null>(null);
   useEffect(() => {
     selectedIdRef.current = selectedId;
   }, [selectedId]);
@@ -1179,7 +1241,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           },
           viewIdRef.current,
         );
-        setSelectedId(a.id);
+        selectDetail(a.id);
       });
       markersRef.current.set(a.id, marker);
       markers.push(marker);
@@ -1240,7 +1302,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         setMapMoved(false);
       });
     }
-  }, [attractions, mapReady, areaCode, pickingRegion, sidoRegions, lang, selectRegion, scrollCardIntoView, isMobile, page]);
+  }, [attractions, mapReady, areaCode, pickingRegion, sidoRegions, lang, selectRegion, selectDetail, scrollCardIntoView, isMobile, page]);
 
   /*
    * 지도 상태로 들어갈 때마다(첫 진입 포함) 지금 결과에 한 번 맞춘다 — 쪽 번호와 무관하다.
@@ -1350,11 +1412,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           },
           viewIdRef.current,
         );
-        setSelectedId(a.id);
+        selectDetail(a.id);
       });
       overlayMarkersRef.current.push(marker);
     });
-  }, [overlay, overlayData, mapReady]);
+  }, [overlay, overlayData, mapReady, selectDetail]);
 
   // 선택 → 지도가 **한 번의 팬**으로 따라간다. 이전의 fitBounds(주변 프레임) 뒤 1.5초 BOUNCE 는
   // 화면을 다시 맞춘 다음 마커가 또 움직이는 두 박자라 부자연스러웠다. 줌을 바꾸지 않고
@@ -1475,15 +1537,15 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     setSidoCode(null);
     setSigunguCode(null);
     setAreaCode(null);
+    selectDetail(s.type === 'REGION' ? null : s.id);
     if (s.type === 'REGION') {
       setGeo({ lat: s.latitude, lng: s.longitude, radiusKm: REGION_RADIUS[s.regionLevel ?? 'CITY'] ?? 15 });
     } else {
       setGeo({ lat: s.latitude, lng: s.longitude, radiusKm: 5 });
-      setSelectedId(s.id);
     }
     setPage(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sidoCode]);
+  }, [sidoCode, selectDetail]);
 
   const runKeywordSearch = useCallback(() => {
     setShowSuggest(false);
@@ -1561,7 +1623,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     && attributes.size === 0 && !geo && !areaCode && !gyeongjuContext && !jejuContext;
 
   return (
-    <div className={listFirst && hasMapKey ? 'place-page has-view-toggle' : 'place-page'}>
+    <div className={listFirst && hasMapKey ? 'place-page place-hub has-view-toggle' : 'place-page place-hub'}>
       <header className="place-header">
         <h1 className="place-title">
           {landingCopy ? <span>{landingCopy.heading}</span> : L.title}
@@ -1878,7 +1940,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               categoryLabel={(category) => L.categories[category] ?? category}
               tracking={{ screenType: 'PLACE_HUB', screenRef, viewId }}
               onBeforeLogin={saveHubState}
-              onOpen={(a) => navigate(attractionPath(lang, a.id))}
+              onOpen={(a) => { saveDetailReturn(null); navigate(attractionPath(lang, a.id)); }}
             />
           )}
           {(isMobile || listOpen) && !pickingRegion && (
@@ -1905,11 +1967,16 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                   </button>
                 </p>
               )}
-              {attractions.length === 0 && !isLoading && (
-                isError ? (
+              {isError && (
                   // 실패는 조건 탓이 아니다 — 해제를 권하지 않는다
-                  <p className="place-empty">{L.failed}</p>
-                ) : (
+                  <div className="place-empty" role="alert">
+                    <p>{L.failed}</p>
+                    <button type="button" className="place-btn" disabled={isFetching} onClick={() => void refetch()}>
+                      {isFetching ? (lang === 'en' ? 'Retrying search…' : '다시 검색하는 중…') : (lang === 'en' ? 'Retry search' : '검색 다시 시도')}
+                    </button>
+                  </div>
+              )}
+              {attractions.length === 0 && !isLoading && !isError && (
                   <div className="place-empty">
                     <p>{L.empty}</p>
                     <p>
@@ -1947,7 +2014,6 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                       </div>
                     )}
                   </div>
-                )
               )}
               {attractions.map((a, i) => (
                 <PlaceCard
@@ -1958,7 +2024,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                   eager={eagerPhotoIds.has(a.id)}
                   viewId={viewId}
                   screenRef={screenRef}
-                  onSelect={() => setSelectedId(a.id)}
+                  onSelect={() => selectDetail(a.id, `place-card-${a.id}`)}
                   onBeforeLogin={saveHubState}
                 />
               ))}
@@ -2037,7 +2103,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
         {selected && !isMobile && (
           <aside className="place-detail" aria-label={selected.title}>
-            <button className="place-detail-close" onClick={() => setSelectedId(null)}>
+            <button className="place-detail-close" onClick={closeDetail}>
               {L.close}
             </button>
             <AttractionDetailBody
@@ -2046,6 +2112,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               viewId={viewId}
               screenRef={screenRef}
               onBeforeLogin={saveHubState}
+              onOpenDetail={saveDetailReturn}
             />
           </aside>
         )}
@@ -2065,7 +2132,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       {/* 모바일 상세 — 세 번째 열 대신 바텀시트. 포커스·Escape·드래그 닫기는 KhSheet 가 담당하고,
           선택이 화면 아래로 흘러가 못 보는 일이 없다. */}
       {selected && isMobile && (
-        <KhSheet label={L.attractionLabel} onClose={() => setSelectedId(null)}>
+        <KhSheet label={L.attractionLabel} onClose={closeDetail}>
           <div className="place-detail place-detail-sheet" aria-label={selected.title}>
             <AttractionDetailBody
               attraction={selected}
@@ -2073,6 +2140,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               viewId={viewId}
               screenRef={screenRef}
               onBeforeLogin={saveHubState}
+              onOpenDetail={saveDetailReturn}
             />
             <AttractionLinks links={selected.links} lang={lang} />
           </div>
@@ -2103,6 +2171,7 @@ function AttractionDetailBody({
   viewId,
   screenRef,
   onBeforeLogin,
+  onOpenDetail,
 }: {
   attraction: Attraction;
   lang: PlaceLang;
@@ -2110,6 +2179,7 @@ function AttractionDetailBody({
   screenRef: string;
   /** 게스트 별이 로그인으로 가기 직전 — 허브 화면 상태를 남긴다 */
   onBeforeLogin: () => void;
+  onOpenDetail?: () => void;
 }) {
   const L = UI[lang];
   const { primary, secondary } = titleParts(attraction);
@@ -2142,7 +2212,9 @@ function AttractionDetailBody({
       {overview && <p className="place-detail-overview">{overview}</p>}
       {/* 시장이면 지도 미리보기와 「시장 지도 보기」 — 장소 검색에서 시장을 찾아 바로 본다 */}
       <MarketPanelPreview contentId={attraction.contentId} attractionId={attraction.id} lang={lang} />
-      <a className="place-btn" href={attractionPath(lang, attraction.id)}>
+      <a className="place-btn" href={attractionPath(lang, attraction.id)} onClick={(event) => {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) onOpenDetail?.();
+      }}>
         {lang === 'en' ? 'Open detail page' : '상세 페이지 열기'}
       </a>
       {/* 지도 열기 — 선택 뒤 후속 행동이라 노출은 보내지 않는다(TrackedLink 를 쓰지 않는다).

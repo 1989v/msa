@@ -97,6 +97,7 @@ function renderAt(path: string, entries = [path]) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+        <GoToNextAttraction />
         <Routes>
           <Route path="/before" element={<p>Before market entry</p>} />
           <Route path="/attractions/:id/market" element={<MarketAddress />} />
@@ -107,6 +108,11 @@ function renderAt(path: string, entries = [path]) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+function GoToNextAttraction() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate('/attractions/101')}>Next attraction</button>;
 }
 
 /** 방문 요약 칸 — [이름, 값] */
@@ -292,12 +298,54 @@ describe('AttractionPage 새 섹션', () => {
     expect(within(tiles).getAllByRole('button')).toHaveLength(6);
     expect(within(tiles).getByText('+3')).toBeInTheDocument();
     expect(document.querySelector('.place-gallery')).toBeNull();
-    fireEvent.click(within(tiles).getByRole('button', { name: '사진 +3' }));
+    fireEvent.click(within(tiles).getByRole('button', { name: '사진 3장 더 보기' }));
     expect(within(tiles).getAllByRole('button')).toHaveLength(9);
 
     fireEvent.click(within(tiles).getByRole('button', { name: '사진4' }));
     expect(document.querySelector('.place-detail-img')).toHaveAttribute('src', urls[4]);
     expect(screen.getByText('5 / 10')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '사진 크게 보기' })).toHaveFocus();
+  });
+
+  it('temporary detail failure offers retry and keeps the explore return link', async () => {
+    vi.mocked(fetchAttraction).mockRejectedValueOnce(new Error('unavailable')).mockResolvedValue(enriched);
+    renderAt('/attractions/100');
+    expect(await screen.findByRole('alert')).toHaveTextContent('정보를 불러오지 못했습니다');
+    expect(screen.getByRole('link', { name: '← 관광지 탐색' })).toHaveAttribute('href', '/');
+    fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+    expect(await screen.findByRole('heading', { name: '경복궁', level: 1 })).toBeInTheDocument();
+    expect(fetchAttraction).toHaveBeenCalledTimes(2);
+  });
+
+  it('404 does not offer an ineffective retry', async () => {
+    vi.mocked(fetchAttraction).mockRejectedValueOnce({ response: { status: 404 } });
+    renderAt('/attractions/100');
+    expect(await screen.findByRole('alert')).toHaveTextContent('관광지를 찾을 수 없습니다.');
+    expect(screen.queryByRole('button', { name: '다시 불러오기' })).toBeNull();
+    expect(screen.getByRole('link', { name: '← 관광지 탐색' })).toBeInTheDocument();
+  });
+
+  it('missing photos leave the description accessible without a gallery opener', async () => {
+    vi.mocked(fetchAttraction).mockResolvedValue({ ...enriched, imageUrl: null, imagesRaw: 'invalid' });
+    renderAt('/attractions/100');
+    expect(await screen.findByText('등록된 사진이 없습니다.')).toBeInTheDocument();
+    expect(screen.getByText(enriched.overview!)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '사진 크게 보기' })).toBeNull();
+  });
+
+  it('route changes with the same contentId reset selection, expanded tiles and viewer', async () => {
+    const urls = Array.from({ length: 10 }, (_, i) => `https://img.example/${i}.jpg`);
+    const imagesRaw = JSON.stringify(urls.slice(1).map((originimgurl, i) => ({ originimgurl, imgname: `사진${i + 1}` })));
+    vi.mocked(fetchAttraction).mockImplementation(async (id) => ({ ...enriched, id, imageUrl: urls[0], imagesRaw }));
+    renderAt('/attractions/100');
+    fireEvent.click(await screen.findByRole('button', { name: '사진 3장 더 보기' }));
+    fireEvent.click(screen.getByRole('button', { name: '사진4' }));
+    fireEvent.click(screen.getByRole('button', { name: '사진 크게 보기' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next attraction' }));
+    await screen.findByRole('button', { name: '사진 3장 더 보기' });
+    expect(screen.queryByRole('dialog', { name: '사진 크게 보기' })).toBeNull();
+    expect(document.querySelector('.place-detail-img')).toHaveAttribute('src', urls[0]);
+    expect(within(screen.getByRole('group', { name: '사진' })).getAllByRole('button')).toHaveLength(6);
   });
 
   it('큰 사진을 누르면 크게 보기가 열리고, 좌우 버튼·방향키로 넘기며(끝에서 돈다) Esc 로 닫는다', async () => {
@@ -388,7 +436,7 @@ describe('AttractionPage 새 섹션', () => {
     let explore = await screen.findByRole('region', { name: '주변 탐색' });
     await within(explore).findByText('명소 600');
     expect(exploreNames(explore)).toHaveLength(8);
-    fireEvent.click(within(explore).getByRole('button', { name: '목록 더 보기 (4)' }));
+    fireEvent.click(within(explore).getByRole('button', { name: '주변 장소 4곳 더 보기' }));
     expect(exploreNames(explore)).toHaveLength(12);
     cleanup();
 
@@ -398,7 +446,7 @@ describe('AttractionPage 새 섹션', () => {
       explore = await screen.findByRole('region', { name: '주변 탐색' });
       await within(explore).findByText('명소 611');
       expect(exploreNames(explore)).toHaveLength(12);
-      expect(within(explore).queryByRole('button', { name: /목록 더 보기/ })).toBeNull();
+      expect(within(explore).queryByRole('button', { name: /주변 장소 .* 더 보기/ })).toBeNull();
     } finally {
       wide = false;
     }

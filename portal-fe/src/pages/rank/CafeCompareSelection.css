@@ -52,3 +52,10 @@
   .cafe-page .cafe-pick-nutrition small { display: block; font-size: 12px; font-weight: normal; color: var(--cafe-muted); }
   .cafe-page .cafe-comparison-sheet .cafe-pick-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.cafe-page .cafe-compare-tray-picks { flex: 1 1 100%; min-width: 0; list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-height: min(180px, 25vh); max-height: min(180px, 25dvh); overflow-y: auto; overscroll-behavior: contain; }
+.cafe-page .cafe-compare-tray-picks li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cafe-page .cafe-compare-tray-picks li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cafe-page .cafe-compare-tray-picks strong { display: block; font-size: 13px; font-weight: 600; }
+.cafe-page .cafe-compare-tray-picks small { display: block; font-size: 12px; color: var(--cafe-muted); }
+.cafe-page .cafe-compare-tray-picks button { flex: none; min-height: 44px; min-width: 44px; padding: 8px; border: 1px solid var(--cafe-line); border-radius: 8px; background: var(--cafe-surface); color: var(--cafe-text); }

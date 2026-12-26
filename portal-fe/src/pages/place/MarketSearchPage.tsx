@@ -15,8 +15,8 @@ import './PlacePage.css';
 import './MarketSearchPage.css';
 
 const COPY = {
-  ko: { back: '← 관광지 탐색', search: '가게·품목 검색', submit: '찾기', markets: '시장', stores: '가게', count: '가게', loading: '불러오는 중…', error: '시장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', empty: '검색 결과가 없습니다.', previous: '이전', next: '다음', types: { STREET: '거리형', BUILDING: '건물형', MIXED: '혼합형' } },
-  en: { back: '← Explore Korea', search: 'Search shops or goods', submit: 'Search', markets: 'Markets', stores: 'Shops', count: 'shops', loading: 'Loading…', error: 'Could not load markets. Please try again in a moment.', empty: 'No results found.', previous: 'Previous', next: 'Next', types: { STREET: 'Street market', BUILDING: 'Building market', MIXED: 'Mixed market' } },
+  ko: { back: '← 관광지 탐색', search: '가게·품목 검색', submit: '찾기', clear: '검색어 지우기', reset: '전체 시장 보기', retry: '다시 불러오기', first: '첫 페이지 보기', hint: '시장 이름이나 먹거리로 찾아보세요.', emptyHint: '검색어를 줄이거나 다른 품목으로 찾아보세요.', pageEmpty: '이 페이지에는 검색 결과가 없습니다.', refreshError: '새 결과를 불러오지 못했습니다. 앞서 불러온 결과를 보여 드립니다.', markets: '시장', stores: '가게', count: '가게', loading: '불러오는 중…', error: '시장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', empty: '검색 결과가 없습니다.', previous: '이전', next: '다음', types: { STREET: '거리형', BUILDING: '건물형', MIXED: '혼합형' } },
+  en: { back: '← Explore Korea', search: 'Search shops or goods', submit: 'Search', clear: 'Clear search', reset: 'Browse all markets', retry: 'Try again', first: 'Back to first page', hint: 'Try a market name, food or goods.', emptyHint: 'Try a shorter search or different goods.', pageEmpty: 'No results on this page.', refreshError: 'Could not refresh results. Showing the results loaded earlier.', markets: 'Markets', stores: 'Shops', count: 'shops', loading: 'Loading…', error: 'Could not load markets. Please try again in a moment.', empty: 'No results found.', previous: 'Previous', next: 'Next', types: { STREET: 'Street market', BUILDING: 'Building market', MIXED: 'Mixed market' } },
 } as const;
 
 function detailHref(attraction: MarketAttractionRef | null, query: string): string | null {
@@ -45,7 +45,7 @@ export default function MarketSearchPage() {
   const [input, setInput] = useState(() => (new URLSearchParams(search).get('q') ?? '').trim().slice(0, 50));
   const [query, setQuery] = useState(input);
   const [page, setPage] = useState(0);
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['market-search', query, lang, page],
     queryFn: async (): Promise<MarketSearchResult> => {
       const engine = marketStoreSearchEnabled(query) ? await searchMarketStores(query, { lang, page, size: 20 }) : null;
@@ -68,27 +68,34 @@ export default function MarketSearchPage() {
   });
   useSeo({ ...meta, canonical: placeUrl(lang, '/markets'), lang, alternates: placeHreflangAlternates('/markets') });
   const shops = data?.stores.items ?? [];
-  const [picked, setPicked] = useState<{ query: string; pick: MarketSearchPick } | null>(null);
+  const [picked, setPicked] = useState<{ query: string; page: number; lang: PlaceLang; pick: MarketSearchPick } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   // 검색어가 있으면 첫 결과의 시장을 기본으로 띄운다. 결과를 누르면 그 시장(가게면 그 가게)으로 바꾼다.
   const fallback: MarketSearchPick | null = !query || !data ? null : data.markets[0]
     ? { contentId: data.markets[0].contentId, name: data.markets[0].name, attraction: data.markets[0].attraction, storeId: null }
     : shops[0] ? { contentId: shops[0].marketContentId, name: shops[0].marketName, attraction: shops[0].attraction, storeId: null } : null;
-  const pick = picked?.query === query ? picked.pick : fallback;
-  const choose = (next: MarketSearchPick) => { setPicked({ query, pick: next }); mapRef.current?.scrollIntoView?.({ block: 'nearest' }); };
+  const pickedInResults = picked && (picked.pick.storeId == null
+    ? data?.markets.some(market => market.contentId === picked.pick.contentId)
+    : shops.some(shop => shop.storeId === picked.pick.storeId && shop.marketContentId === picked.pick.contentId));
+  const pick = picked?.query === query && picked.page === page && picked.lang === lang && pickedInResults ? picked.pick : fallback;
+  const choose = (next: MarketSearchPick) => { setPicked({ query, page, lang, pick: next }); mapRef.current?.scrollIntoView?.({ block: 'nearest' }); };
+  const reset = () => { setInput(''); setQuery(''); setPage(0); setPicked(null); inputRef.current?.focus(); };
   return <div className="place-page">
     <header className="place-header"><nav aria-label={lang === 'en' ? 'Breadcrumb' : '탐색 경로'}><Link className="place-btn" to={placePath(lang)}>{C.back}</Link></nav></header>
     <main className="market-search-main" data-map={pick ? '' : undefined}>
       <h1 className="place-detail-title">{meta.heading}</h1><p className="place-subtitle">{meta.description}</p>
-      <form className="market-search-form" onSubmit={(event) => { event.preventDefault(); setQuery(input.trim()); setPage(0); }}>
+      <form className="market-search-form" role="search" onSubmit={(event) => { event.preventDefault(); setInput(input.trim()); setQuery(input.trim()); setPage(0); setPicked(null); }}>
         <label htmlFor="market-search">{C.search}</label>
-        <div><input id="market-search" type="search" maxLength={50} value={input} onChange={(event) => setInput(event.target.value)} /><button type="submit" className="place-btn">{C.submit}</button></div>
+        <div><input ref={inputRef} id="market-search" type="search" maxLength={50} aria-describedby="market-search-hint" value={input} onChange={(event) => setInput(event.target.value)} /><button type="submit" className="place-btn">{C.submit}</button></div>
+        <p id="market-search-hint" className="market-search-hint">{C.hint}</p>
+        {(input || query) && <button type="button" className="place-btn market-search-clear" onClick={reset}>{C.clear}</button>}
       </form>
       {pick && <MarketSearchMap ref={mapRef} pick={pick} lang={lang} query={query} results={data?.stores.items} />}
-      <div className="market-search-body">
-      {isLoading && <p role="status">{C.loading}</p>}
-      {isError && <p role="alert">{C.error}</p>}
-      {data && !isError && <>
+      <div className="market-search-body" aria-busy={isFetching}>
+      {(isLoading || isFetching) && <p role="status">{C.loading}</p>}
+      {isError && <div className="market-search-recovery"><p role="alert">{data ? C.refreshError : C.error}</p><button type="button" className="place-btn" disabled={isFetching} onClick={() => void refetch()}>{C.retry}</button></div>}
+      {data && <>
         {data.markets.length > 0 && <section aria-label={C.markets}><h2>{C.markets}</h2><ul className="market-search-results">{data.markets.map((market) => <li key={market.contentId}>
           <ResultLink to={detailHref(market.attraction, query)} current={pick?.contentId === market.contentId && pick.storeId == null} onPick={() => choose({ contentId: market.contentId, name: market.name, attraction: market.attraction, storeId: null })}><strong>{market.name}</strong><span>{[market.region, C.types[market.marketType as keyof typeof C.types], `${market.storeCount} ${C.count}`].filter(Boolean).join(' · ')}</span></ResultLink>
         </li>)}</ul></section>}
@@ -98,10 +105,10 @@ export default function MarketSearchPage() {
             {shop.goodPrice.menus[0] && <span className="market-search-good-price-menu">{formatGoodPriceMenu(shop.goodPrice.menus[0], lang)}</span>}
           </>}<span>{[lang === 'en' ? shop.itemsEn || shop.items : shop.items, lang === 'en' ? shop.categoryEn || shop.category : shop.category].filter(Boolean).join(' · ')}</span><span data-related={shop.matchedBy === 'RELATED_CATEGORY' || undefined}>{marketMatchLabel(shop.matchedBy, shop.relatedCategory, lang)}</span><MarketMenuDetails store={{ ...shop, items: null, itemsEn: null, category: null, categoryEn: null }} lang={lang} /><span>{[shop.marketName, shop.zoneName].filter(Boolean).join(' · ')}</span></ResultLink>
         </li>)}</ul></section>}
-        {data.markets.length === 0 && shops.length === 0 && <p role="status">{C.empty}</p>}
+        {!isFetching && !isError && data.markets.length === 0 && shops.length === 0 && <div className="market-search-recovery"><p role="status">{page > 0 ? C.pageEmpty : C.empty}</p>{query && <p>{C.emptyHint}</p>}{page > 0 && <button type="button" className="place-btn" onClick={() => setPage(0)}>{C.first}</button>}{query && <button type="button" className="place-btn" onClick={reset}>{C.reset}</button>}</div>}
         <nav className="market-search-pagination" aria-label={lang === 'en' ? 'Result pages' : '결과 페이지'}>
-          {page > 0 && <button type="button" className="place-btn" onClick={() => setPage(page - 1)}>{C.previous}</button>}
-          {(query ? (page + 1) * data.stores.size < data.stores.total : data.markets.length === data.stores.size) && <button type="button" className="place-btn" onClick={() => setPage(page + 1)}>{C.next}</button>}
+          {page > 0 && <button type="button" className="place-btn" disabled={isFetching} onClick={() => setPage(page - 1)}>{C.previous}</button>}
+          {(query ? (page + 1) * data.stores.size < data.stores.total : data.markets.length === data.stores.size) && <button type="button" className="place-btn" disabled={isFetching} onClick={() => setPage(page + 1)}>{C.next}</button>}
         </nav>
       </>}
       </div>

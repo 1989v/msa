@@ -47,6 +47,7 @@ function MarketMapScreen() {
   const [linkedStore] = useState(() => { const id = Number(params.get('store')); return Number.isSafeInteger(id) && id > 0 ? id : null; });
   const [focusStoreId, setFocusStoreId] = useState<number | null>(linkedStore);
   const [viewport, setViewport] = useState<MarketViewport | null>(null);
+  const [wholeMarket, setWholeMarket] = useState(false);
   const [snap, setSnap] = useState<Snap>('peek');
   const [detailId, setDetailId] = useState<number | null>(linkedStore);
   // 목록 페이지(「더 보기」)와 번호는 페이지가 갖는다 — 지도가 같은 번호를 핀에 쓴다. 조건이 바뀌면 50으로 돌아간다.
@@ -61,14 +62,20 @@ function MarketMapScreen() {
   const { data: dishes = [] } = useMarketDishes();
   const storeSearch = useMarketStoreSearch(query, attraction.data?.contentId ?? '', lang);
   useSeo({ ...marketMapMeta(lang, attraction.data ?? { id }, market.data), lang });
-  if (attraction.isError || (attraction.data && (market.isError || (market.isSuccess && !market.data)))) return <Navigate to={attractionPath(lang, id)} replace />;
+  if (attraction.isError || (market.isError && !market.data)) return <main className="market-map-recovery">
+    <h1>{en ? 'Could not load the market' : '시장 정보를 불러오지 못했습니다'}</h1>
+    <p>{en ? 'Try again to browse the shops.' : '다시 불러온 뒤 가게를 찾아보세요.'}</p>
+    <button type="button" disabled={attraction.isFetching || market.isFetching} onClick={() => { if (attraction.isError) void attraction.refetch(); else void market.refetch(); }}>{en ? 'Try again' : '다시 불러오기'}</button>
+    <Link to={attractionPath(lang, id)}>{en ? 'Back to attraction' : '관광지 상세로'}</Link>
+  </main>;
+  if (market.isSuccess && !market.data) return <Navigate to={attractionPath(lang, id)} replace />;
   if (!attraction.data || !market.data) return <main aria-busy="true">{en ? 'Loading…' : '불러오는 중…'}</main>;
   const data = market.data;
   const types = marketStoreTypeCounts(visibleMarketStores(data.stores, includeOutside));
   const stores = visibleMarketStores(data.stores, includeOutside, storeType);
   const projection = projectMarketPins(groupMarketPins(stores), data);
-  const listing = marketListStores(data, query, storeType, viewport, selectedKey, includeOutside, dishes, storeSearch, focusStoreId == null);
-  const resetKey = JSON.stringify([data.market.contentId, query, storeType, viewport, includeOutside, selectedKey]);
+  const listing = marketListStores(data, query, storeType, wholeMarket ? null : viewport, selectedKey, includeOutside, dishes, storeSearch, focusStoreId == null);
+  const resetKey = JSON.stringify([data.market.contentId, query, storeType, wholeMarket ? null : viewport, includeOutside, selectedKey]);
   const limit = page.key === resetKey ? page.limit : 50;
   // 번호는 검색 중이면 보이는 결과에, 아니면 선택한 필지(또는 포커스한 가게)에 1부터. 같은 Map 이 목록과 지도에 간다.
   const numbered = listing.searching ? listing.rows.slice(0, limit) : listing.rows.filter(store => listing.selected.has(store) || (focusStoreId != null && store.id === focusStoreId));
@@ -81,23 +88,39 @@ function MarketMapScreen() {
   const selectPin = (key: string | null) => { if (key == null) { deselect(); return; } setSelectedKey(key); setFocusStoreId(current => current != null && groupMarketPins(stores).find(pin => pin.stores.some(store => store.id === current))?.key === key ? current : null); };
   // 같은 가게의 상세보기를 다시 누르면 닫는다.
   const toggleDetail = (id: number) => setDetailId(current => current === id ? null : id);
-  const setQuery = (value: string) => { const next = new URLSearchParams(params); if (value) next.set('marketQuery', value); else next.delete('marketQuery'); setParams(next, { replace: true }); clear(); };
+  const setQuery = (value: string) => { const next = new URLSearchParams(params); if (value) next.set('marketQuery', value); else next.delete('marketQuery'); next.delete('store'); setParams(next, { replace: true }); clear(); };
   // 품목을 고르면 검색창에 넣는다 — 입력은 제어하지 않으므로 값을 직접 쓴다.
   const pickItem = (item: string) => { if (searchInput.current) searchInput.current.value = item; setQuery(item); setSnap('half'); };
-  const pickType = (key: typeof storeType) => { const next = new URLSearchParams(params); if (key) next.set('type', key); else next.delete('type'); setParams(next, { replace: true }); clear(); };
+  const pickType = (key: typeof storeType) => { const next = new URLSearchParams(params); if (key) next.set('type', key); else next.delete('type'); next.delete('store'); setParams(next, { replace: true }); clear(); };
+  const resetFilters = () => {
+    const next = new URLSearchParams(params);
+    ['marketQuery', 'type', 'store'].forEach(key => next.delete(key));
+    if (searchInput.current) searchInput.current.value = '';
+    setParams(next, { replace: true }); setIncludeOutside(false); clear(); setWholeMarket(true); setSnap('half');
+  };
+  const showAll = () => { deselect(); setWholeMarket(true); setSnap('half'); };
   const color = (store: typeof stores[number]) => marketStoreTypeColor(marketStoreType(store));
   return <main className="market-map-page" data-snap={snap}>
     <div className="market-map-top">
       <Link to={attractionPath(lang, id)} aria-label={en ? 'Back to attraction' : '관광지 상세로'}>←</Link>
       <h1>{(en ? attraction.data.title : null) || data.market.name || attraction.data.title}</h1>
       {/* 제어 입력이면 입력 직후 React 가 URL 의 옛 값을 되써서 한글 조합이 끊긴다(URL 갱신은 트랜지션). 화면은 경로마다 다시 마운트되므로 초깃값만 URL 에서 읽는다. */}
-      <input ref={searchInput} type="search" aria-label={en ? 'Find a shop, goods or category' : '가게·품목·업종 찾기'} maxLength={50} defaultValue={query} onFocus={() => setSnap('half')} onChange={event => setQuery(event.target.value)} />
+      <input ref={searchInput} type="search" aria-label={en ? 'Find a shop, goods or category' : '가게·품목·업종 찾기'} placeholder={en ? 'Shop, goods or category' : '가게 이름, 품목, 업종'} maxLength={50} defaultValue={query} onFocus={() => setSnap('half')} onChange={event => setQuery(event.target.value)} />
+      {query && <button type="button" onClick={() => { if (searchInput.current) searchInput.current.value = ''; setQuery(''); searchInput.current?.focus(); }}>{en ? 'Clear search' : '검색어 지우기'}</button>}
       <label><input type="checkbox" checked={includeOutside} onChange={event => { setIncludeOutside(event.target.checked); clear(); }} />{en ? 'Include outside' : '시장 밖도 보기'}</label>
     </div>
     <nav className="market-map-types" aria-label={en ? 'Shop types' : '가게 유형'}>
       <button type="button" aria-pressed={storeType == null} onClick={() => pickType(null)}>{en ? 'All' : '전체'}</button>
       {types.map(type => <button key={type.key} type="button" aria-pressed={storeType === type.key} onClick={() => pickType(type.key)}><span className="market-map-type-dot" aria-hidden="true" style={{ background: marketStoreTypeColor(type.key) }} />{type[lang]} ({type.count})</button>)}
     </nav>
+    <div className="market-map-browse-tools">
+      {!listing.searching && <div role="group" aria-label={en ? 'Shop list area' : '가게 목록 범위'}>
+        <button type="button" aria-pressed={!wholeMarket} onClick={() => { setWholeMarket(false); clear(); setSnap('half'); }}>{en ? 'Current map' : '현재 지도'}</button>
+        <button type="button" aria-pressed={wholeMarket} onClick={showAll}>{en ? 'Whole market' : '시장 전체'}</button>
+      </div>}
+      {(query || storeType || includeOutside || selectedKey) && <button type="button" onClick={resetFilters}>{en ? 'Reset filters' : '검색 조건 지우기'}</button>}
+    </div>
+    {market.isError && <div className="market-map-fetch-error" role="alert"><span>{en ? 'Could not update the shops.' : '가게 목록을 새로 불러오지 못했습니다.'}</span><button type="button" disabled={market.isFetching} onClick={() => void market.refetch()}>{en ? 'Try again' : '다시 불러오기'}</button></div>}
     <div className="market-map-workspace">
       <div className="market-map-stage">
         {projection ? <MarketMap contentId={attraction.data.contentId} data={data} lang={lang} projection={projection} points={projection.points} hasGeometry={!!data.boundary?.polygon.length || !!data.paths?.some(path => path.geometry.length)} query={query} searchStoreIds={storeSearch.status === 'engine' ? storeSearch.storeIds : undefined} dishes={dishes} selectedKey={selectedKey} focusStoreId={focusStoreId} color={color} numbers={numbers} onViewportChange={setViewport} onSelect={selectPin} onDeselect={deselect} onOpenStore={toggleDetail} openStoreId={detailId} /> : <p>{en ? 'No shop coordinates available.' : '좌표가 있는 가게가 없습니다.'}</p>}
@@ -107,7 +130,7 @@ function MarketMapScreen() {
           const delta = (pointerStart.current ?? event.clientY) - event.clientY; pointerStart.current = null;
           if (Math.abs(delta) >= 60) { dragged.current = true; setSnap(SNAPS[Math.max(0, Math.min(2, SNAPS.indexOf(snap) + (delta > 0 ? 1 : -1)))]); }
         }} onPointerCancel={() => { pointerStart.current = null; }} onClick={() => { if (dragged.current) { dragged.current = false; return; } setSnap(SNAPS[(SNAPS.indexOf(snap) + 1) % 3]); }}><span aria-hidden="true">━</span></button>
-        <MarketList search={storeSearch} market={data} listing={listing} limit={limit} numbers={numbers} query={query} focusStore={focusStoreId} openStore={detailId} lang={lang} dishes={dishes} topItems={topMarketItems(stores, lang)} onPickItem={pickItem} onShowAll={deselect} onFocusStore={focusStore} onOpenStore={toggleDetail} onMore={() => setPage({ key: resetKey, limit: limit + 50 })} />
+        <MarketList search={storeSearch} market={data} listing={listing} limit={limit} numbers={numbers} query={query} focusStore={focusStoreId} openStore={detailId} lang={lang} dishes={dishes} topItems={topMarketItems(stores, lang)} onPickItem={pickItem} wholeMarket={wholeMarket} onResetFilters={resetFilters} onShowAll={showAll} onFocusStore={focusStore} onOpenStore={toggleDetail} onMore={() => setPage({ key: resetKey, limit: limit + 50 })} />
       </aside>
       {detailStore && <MarketStoreDetail store={detailStore} number={detailStore.id == null ? undefined : numbers.get(detailStore.id)} lang={lang} onClose={() => setDetailId(null)} onFocus={focusStore} />}
     </div>

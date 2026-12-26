@@ -1,0 +1,12 @@
+.peer-compose .peer-character-count { display: block; color: var(--ko-text-secondary); text-align: right; font-size: .8rem; }
+.peer-compose .peer-draft-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
+.peer-compose .peer-draft-backup { flex-basis: 100%; min-width: 0; }
+.peer-compose .peer-draft-backup textarea { display: block; box-sizing: border-box; width: 100%; min-height: 220px; margin-block: 12px; padding: 12px; border: 1px solid var(--ko-border-default); border-radius: 8px; background: var(--ko-surface-1); color: var(--ko-text-primary); font: inherit; resize: vertical; }
+.peer-compose .peer-draft-confirm { margin-block-start: 16px; }
+.peer-compose .peer-draft-tools button, .peer-compose .peer-actions button { min-height: 44px; }
+.peer-compose .peer-form, .peer-compose .peer-preview { min-width: 0; }
+.peer-compose .peer-prompt-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 640px) {
+  .peer-compose .peer-compose-bar, .peer-compose .peer-actions { flex-wrap: wrap; }
+  .peer-compose .peer-compose-bar > .kh-button { width: 100%; }
+}

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { clearPeerDraft, hasDraftContent, newPeerDraft, PEER_DRAFT_KEY, readPeerDraft, savePeerDraft } from '../peerPromptDraft';
+import { clearPeerDraft, hasDraftContent, newPeerDraft, PEER_DRAFT_KEY, readPeerDraft, replacePeerDraft, savePeerDraft } from '../peerPromptDraft';
 
 beforeEach(() => { sessionStorage.clear(); vi.restoreAllMocks(); });
 
@@ -35,4 +35,19 @@ it('protects domain-only classification and restores legacy drafts without tags'
   delete draft.content.tags;
   sessionStorage.setItem(PEER_DRAFT_KEY, JSON.stringify(draft));
   expect(readPeerDraft()?.content.tags).toEqual([]);
+});
+
+it('rejects prototype names in stored domains and tags', () => {
+  const draft = newPeerDraft();
+  sessionStorage.setItem(PEER_DRAFT_KEY, JSON.stringify({ ...draft, content: { ...draft.content, domain: 'constructor' } }));
+  expect(readPeerDraft()).toBeNull();
+  sessionStorage.setItem(PEER_DRAFT_KEY, JSON.stringify({ ...draft, content: { ...draft.content, tags: ['toString'] } }));
+  expect(readPeerDraft()).toBeNull();
+});
+it('recovers unreadable storage with an exact confirmation snapshot', () => {
+  sessionStorage.setItem(PEER_DRAFT_KEY, 'broken');
+  expect(replacePeerDraft(newPeerDraft(), 'older')).toBe('conflict');
+  expect(sessionStorage.getItem(PEER_DRAFT_KEY)).toBe('broken');
+  expect(replacePeerDraft(newPeerDraft(), 'broken')).toBe('saved');
+  expect(readPeerDraft()).not.toBeNull();
 });

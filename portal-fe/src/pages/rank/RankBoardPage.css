@@ -1,0 +1,45 @@
+.rank-detail .rank-detail__search { display: grid; gap: var(--ko-space-2); }
+.rank-detail .rank-detail__search p { margin: 0; color: var(--ko-text-secondary); }
+.rank-detail .rank-detail__search-controls { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
+.rank-detail .rank-detail__search input {
+  min-width: 0;
+  width: min(100%, 30rem);
+  min-height: 44px;
+  padding: var(--ko-space-3);
+  border: 1px solid var(--ko-border-default);
+  background: var(--ko-surface-1);
+  color: var(--ko-text-primary);
+  font: inherit;
+}
+.rank-detail .rank-detail__search-controls button, .rank-detail .rank-detail__error button, .rank-detail .rank-row__nav, .rank-detail__back, .rank-detail .rank-header__brand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.rank-detail .rank-detail__search input:focus-visible,
+.rank-detail .rank-detail__search-controls button:focus-visible,
+.rank-detail .rank-detail__error button:focus-visible,
+.rank-detail .rank-row__nav:focus-visible,
+.rank-detail .rank-detail__back:focus-visible,
+.rank-detail .rank-header__brand:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: var(--ko-focus-ring-offset);
+}
+.rank-detail .rank-row { grid-template-columns: minmax(2.2rem, auto) minmax(3rem, auto) minmax(0, 1fr) auto auto; }
+.rank-detail .rank-row__name, .rank-detail .rank-row__addr { white-space: normal; overflow-wrap: anywhere; }
+.rank-detail .rank-detail__error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-3); }
+.rank-detail .rank-detail__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .rank-detail .rank-row {
+    grid-template-columns: minmax(1.8rem, auto) minmax(2.6rem, auto) minmax(0, 1fr) auto;
+    grid-template-areas: 'rank move body body' 'score score score nav';
+  }
+  .rank-detail .rank-header__title { overflow-wrap: anywhere; }
+}

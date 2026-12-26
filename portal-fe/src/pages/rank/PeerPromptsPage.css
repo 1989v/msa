@@ -142,3 +142,15 @@
   .peer-example { padding: 1rem; }
   .peer-community, .peer-examples { margin-top: 1.25rem; }
 }
+
+/* Domain discovery and keyboard navigation. */
+.peer-filter-title { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.peer-domain-guide { margin: .75rem 0; padding: 1rem; background: var(--ko-surface-1); border-left: 2px solid var(--ko-border-strong); font-size: .85rem; line-height: 1.65; }
+.peer-domain-guide p { margin: .4rem 0; color: var(--ko-text-secondary); }
+.peer-domain-guide a { display: inline-flex; align-items: center; min-height: 44px; }
+.peer-example { scroll-margin-top: 1rem; }
+.peer-filters button:focus-visible, .peer-page a:focus-visible, .peer-example summary:focus-visible, .peer-example pre:focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 3px; }
+@media (max-width: 40rem) {
+  .peer-section-nav { gap: 1rem; flex-wrap: wrap; }
+  .peer-pagination { gap: .5rem; flex-wrap: wrap; }
+}

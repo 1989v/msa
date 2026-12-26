@@ -1,7 +1,7 @@
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -49,6 +49,8 @@ const UI = {
   ko: {
     back: '← 관광지 탐색',
     districts: '시·군·구별로 보기',
+    searchDistricts: '시·군·구 이름 검색',
+    noDistricts: '검색 결과가 없습니다.',
     top: '대표 관광지',
     events: '이번 달 행사',
     all: '지도에서 전체 보기',
@@ -59,6 +61,8 @@ const UI = {
   en: {
     back: '← Explore Korea',
     districts: 'Browse by district',
+    searchDistricts: 'Search district names',
+    noDistricts: 'No matching districts.',
     top: 'Top attractions',
     events: 'Events this month',
     all: 'View all on the map',
@@ -88,6 +92,8 @@ export default function RegionPage() {
   const { pathname } = useLocation();
   const lang: PlaceLang = pathname.startsWith('/en') ? 'en' : 'ko';
   const L = UI[lang];
+  const [districtSearch, setDistrictSearch] = useState('');
+  useEffect(() => setDistrictSearch(''), [code]);
   const isSido = code.length === 2;
   const parentCode = isSido ? null : code.slice(0, 2);
 
@@ -218,6 +224,10 @@ export default function RegionPage() {
 
   const childRegions = (children ?? []).filter((c) => (c.attractionCount ?? 0) > 0);
 
+  const visibleChildren = childRegions.filter((child) =>
+    [child.name, child.nameEn].some((name) => name?.toLocaleLowerCase().includes(districtSearch.trim().toLocaleLowerCase())),
+  );
+
   return (
     <div className="place-page">
       <header className="place-header">
@@ -258,8 +268,13 @@ export default function RegionPage() {
             {childRegions.length > 0 && (
               <section aria-label={L.districts}>
                 <h2 className="place-subtitle">{L.districts}</h2>
+                <label className="place-region-hint">
+                  {L.searchDistricts}
+                  <input type="search" className="place-search-input" value={districtSearch} onChange={(event) => setDistrictSearch(event.target.value)} />
+                </label>
+                {visibleChildren.length === 0 && <p role="status" className="place-region-hint">{L.noDistricts}</p>}
                 <div className="place-region-list">
-                  {childRegions.map((child: AdministrativeRegion) => (
+                  {visibleChildren.map((child: AdministrativeRegion) => (
                     <Link key={child.code} className="place-chip" to={regionPath(lang, child.code)}>
                       {regionDisplayName(lang, child)}
                       <span className="place-region-count">

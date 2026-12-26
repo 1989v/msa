@@ -88,3 +88,23 @@
 
 .market-map-types button { display: inline-flex; align-items: center; gap: var(--ko-space-2); }
 .market-map-type-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex-shrink: 0; }
+
+/* Browsing and recovery actions share the existing surface and focus tokens. */
+.market-map-browse-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ko-space-2); padding: 0 var(--ko-space-3) var(--ko-space-2); }
+.market-map-browse-tools > div { display: flex; gap: var(--ko-space-1); }
+.market-map-browse-tools button, .market-map-fetch-error button, .market-map-recovery button { min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); font: inherit; color: var(--ko-text-primary); background: var(--ko-surface-1); border: 1px solid var(--ko-border-default); border-radius: var(--kh-radius-asym); cursor: pointer; }
+.market-map-browse-tools button[aria-pressed='true'] { color: var(--ko-accent-text); border-color: var(--ko-accent-primary); background: var(--ko-accent-primary-bg); }
+.market-map-fetch-error { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ko-space-2); padding: var(--ko-space-2) var(--ko-space-3); }
+.market-list-empty { padding-block: var(--ko-space-3); }
+.market-list-empty p { color: var(--ko-text-secondary); }
+.market-list-empty button { margin-inline-end: var(--ko-space-2); margin-block-end: var(--ko-space-2); }
+.market-map-recovery { max-width: 40rem; margin: auto; padding: var(--ko-space-6); color: var(--ko-text-primary); }
+.market-map-recovery a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: var(--ko-space-3); color: var(--ko-accent-text); }
+.market-map-recovery :is(button, a):focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .market-map-top { flex-wrap: wrap; }
+  .market-map-top h1 { flex: 1; }
+  .market-map-top > input { order: 1; flex: 1 1 calc(100% - 8rem); }
+  .market-map-top > button { order: 2; }
+  .market-map-top label { min-height: 44px; max-width: none; }
+}

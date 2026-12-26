@@ -25,7 +25,7 @@
 
 .guide-doc table {
   width: 100%;
-  overflow-x: auto;
+  border-collapse: collapse;
 }
 
 .guide-card {
@@ -64,4 +64,64 @@
   gap: 0.75rem;
   padding: 0;
   list-style: none;
+}
+
+.guide-doc,
+.guide-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.guide-content > :first-child { margin-top: 0; }
+.guide-content p,
+.guide-content ul,
+.guide-content ol { margin-block: 1rem; }
+.guide-content h2 { margin-block: 2.5rem 1rem; font-size: 1.4rem; line-height: 1.4; }
+.guide-content h3 { margin-block: 1.75rem 0.75rem; font-size: 1.15rem; line-height: 1.5; }
+.guide-content :is(h2, h3),
+#guide-toc-title { scroll-margin-top: calc(var(--gnb-height, 64px) + 1.5rem); }
+
+.guide-toc {
+  border-block: 1px solid var(--ko-border-default);
+  padding-block: 1rem;
+}
+.guide-toc h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+.guide-toc ol { margin: 0; padding-left: 1.5rem; }
+.guide-toc-subsection { margin-left: 1rem; }
+.guide-toc a,
+.guide-back-to-toc {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ko-accent-text);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.guide-toc a:focus-visible,
+.guide-back-to-toc:focus-visible,
+.guide-content :is(h2, h3):focus,
+#guide-toc-title:focus,
+.guide-table-scroll:focus-visible {
+  outline: 2px solid var(--ko-accent-text);
+  outline-offset: 4px;
+}
+.guide-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+  overscroll-behavior-x: contain;
+}
+.guide-doc :is(th, td) {
+  min-width: 7rem;
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ko-border-default);
+}
+.guide-doc th { background: var(--ko-surface-1); }
+@media (max-width: 640px) {
+  .guide-main { font-size: 1rem; }
+  .guide-content :is(ul, ol) { padding-left: 1.25rem; }
+  .guide-card dl { grid-template-columns: 1fr; }
 }

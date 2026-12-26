@@ -1,0 +1,17 @@
+.peer-reader,
+.peer-reader-reviews { min-width: 0; }
+
+.peer-reader-review-link { display: inline-flex; align-items: center; min-height: 44px; }
+.peer-reader-reviews { scroll-margin-top: 1rem; }
+.peer-reader .peer-reader-text { max-height: none; max-width: 100%; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.peer-reader-toggle { margin-top: .5rem; min-height: 44px; }
+.peer-reader-copy-feedback { margin: .75rem 0; padding: 1rem; border: 1px solid var(--ko-border-default); background: var(--ko-surface-0); }
+.peer-reader-copy-feedback > p:first-child { margin-top: 0; }
+.peer-reader-copy-feedback textarea { min-height: 8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.peer-reader-search { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+.peer-reader-search .peer-field { flex: 1 1 15rem; min-width: 0; }
+.peer-reader-search > button { min-height: 48px; }
+.peer-reader :focus-visible,
+.peer-reader-reviews:focus-visible,
+.peer-reader-search :focus-visible,
+.peer-reader-review-link:focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 3px; }

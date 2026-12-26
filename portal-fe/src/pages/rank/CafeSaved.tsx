@@ -1,31 +1,65 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Heart } from "lucide-react";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { fetchCafeDrink, type CafeDrink } from "../../api/rankingApi";
 import { useCafeFavorites } from "./cafeFavorites";
 import CafeCompactRows from "./CafeCompactRows";
 
+import "./CafeSavedSearch.css";
+
 const pageSize = 12;
+const searchBatchSize = 6;
 export default function CafeSaved() {
   const { saved, toggle } = useCafeFavorites();
+  const client = useQueryClient();
+  const [search, setSearch] = useState("");
+  const term = search.trim().toLocaleLowerCase();
+  const searching = term.length > 0;
   const [requestedPage, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(saved.length / pageSize));
-  const page = Math.min(requestedPage, pages - 1);
-  if (page !== requestedPage) setPage(page);
-  const visible = saved.slice(page * pageSize, (page + 1) * pageSize);
+  // Browsing observes only one page. Searching observes all keys, but the
+  // effect below fills their shared cache six requests at a time.
+  const browsePages = Math.max(1, Math.ceil(saved.length / pageSize));
+  const browsePage = Math.min(requestedPage, browsePages - 1);
+  const lookupKeys = searching ? saved : saved.slice(browsePage * pageSize, (browsePage + 1) * pageSize);
   const results = useQueries({
-    queries: visible.map((drinkKey) => ({
+    queries: lookupKeys.map((drinkKey) => ({
       queryKey: ["cafe", "drink", drinkKey],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchCafeDrink(drinkKey, signal),
+      queryFn: ({ signal }: { signal: AbortSignal }) => fetchCafeDrink(drinkKey, signal),
+      enabled: !searching,
       retry: false,
       staleTime: 60000,
     })),
   });
-  const drinks = results.flatMap((result) =>
-    result.data ? [result.data] : [],
-  );
+  useEffect(() => {
+    if (!searching) return;
+    let stopped = false;
+    async function loadSaved() {
+      for (let offset = 0; offset < saved.length && !stopped; offset += searchBatchSize) {
+        await Promise.allSettled(saved.slice(offset, offset + searchBatchSize).map(drinkKey =>
+          client.fetchQuery({
+            queryKey: ["cafe", "drink", drinkKey],
+            queryFn: ({ signal }) => fetchCafeDrink(drinkKey, signal),
+            retry: false,
+            staleTime: 60000,
+          }),
+        ));
+      }
+    }
+    void loadSaved();
+    return () => { stopped = true; };
+  }, [client, saved, searching]);
+  const loaded = results.flatMap(result => result.data ? [result.data] : []);
+  const matching = searching ? loaded.filter(drink =>
+    [drink.menuName, drink.drinkName, drink.brandName].some(name => name?.toLocaleLowerCase().includes(term)),
+  ) : loaded;
+  const pages = searching ? Math.max(1, Math.ceil(matching.length / pageSize)) : browsePages;
+  const page = Math.min(requestedPage, pages - 1);
+  const pending = results.some(result => result.isPending || result.isFetching);
+  const hasErrors = results.some(result => result.isError);
+  // Wait for the full search before clamping: later batches can add pages.
+  if (requestedPage !== page && (!searching || !pending)) setPage(page);
+  const drinks = searching ? matching.slice(page * pageSize, (page + 1) * pageSize) : matching;
   return (
     <section className="cafe-saved" aria-label="찜한 음료">
       <header className="cafe-toolbar">
@@ -38,6 +72,17 @@ export default function CafeSaved() {
         찜은 이 기기에만 저장됩니다. 저장소를 사용할 수 없으면 현재 세션 동안
         유지됩니다. 페이지를 이동하며 비교 담기를 눌러 최대 4개를 함께 비교할 수 있습니다.
       </p>
+      {saved.length > 0 && (
+        <div className="cafe-saved-search">
+          <label htmlFor="cafe-saved-search">찜한 음료 검색</label>
+          <div className="cafe-saved-search-controls">
+            <input id="cafe-saved-search" type="search" value={search}
+              placeholder="음료명 또는 브랜드명"
+              onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            {search && <button type="button" onClick={() => { setSearch(""); setPage(0); }}>검색 지우기</button>}
+          </div>
+        </div>
+      )}
       {!saved.length ? (
         <div className="cafe-empty-state">
           <Heart size={40} />
@@ -49,31 +94,37 @@ export default function CafeSaved() {
         </div>
       ) : (
         <>
-          {results.some((result) => result.isPending) && (
+          {pending && (
             <p role="status">찜한 음료를 불러오는 중…</p>
           )}
           {results.map(
             (result, index) =>
               result.isError && (
-                <div key={visible[index]} role="alert">
+                <div key={lookupKeys[index]} role="alert">
                   <p>
-                    {visible[index]} 음료를 불러오지 못했습니다. 삭제되었거나
+                    {lookupKeys[index]} 음료를 불러오지 못했습니다. 삭제되었거나
                     일시적으로 조회할 수 없습니다.
                   </p>
                   <button
-                    aria-label={`${visible[index]} 다시 시도`}
+                    aria-label={`${lookupKeys[index]} 다시 시도`}
                     onClick={() => void result.refetch()}
                   >
                     다시 시도
                   </button>
                   <button
-                    aria-label={`${visible[index]} 찜 해제`}
-                    onClick={() => toggle(visible[index])}
+                    aria-label={`${lookupKeys[index]} 찜 해제`}
+                    onClick={() => toggle(lookupKeys[index])}
                   >
                     이 기기에서 찜 해제
                   </button>
                 </div>
               ),
+          )}
+          {searching && !pending && !hasErrors && matching.length === 0 && (
+            <div className="cafe-empty-state" role="status">
+              <h2>검색 결과가 없습니다</h2>
+              <p>다른 음료명이나 브랜드명으로 검색해 주세요.</p>
+            </div>
           )}
           <CafeCompactRows
             scope="찜한 음료 · 현재 페이지에서 불러온 레시피만 비교"

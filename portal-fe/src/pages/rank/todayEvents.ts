@@ -7,9 +7,17 @@ const EVENT_CATEGORY_CODES: Record<Exclude<EventKind, '전체'>, EventCategoryCo
   축제: 'EV01', 공연: 'EV02', 전시회: 'EV030100', 박람회: 'EV030200', 스포츠경기: 'EV030300', 기타행사: 'EV030400',
 };
 
-export function todayEventsQuery(sidoCode: string, kind: EventKind): AttractionQuery {
+export const EVENT_PERIODS = [
+  { value: 'today', label: '오늘', status: 'ONGOING' },
+  { value: 'weekend', label: '이번 주말', status: 'WEEKEND' },
+  { value: 'month', label: '이번 달', status: 'THIS_MONTH' },
+] as const;
+export type EventPeriod = typeof EVENT_PERIODS[number]['value'];
+
+export function todayEventsQuery(sidoCode: string, kind: EventKind, period: EventPeriod = 'today', keyword = ''): AttractionQuery {
   return {
-    lang: 'ko', category: 'festival', eventStatus: 'ONGOING',
+    lang: 'ko', category: 'festival', eventStatus: EVENT_PERIODS.find(item => item.value === period)!.status,
+    ...(keyword.trim() ? { keyword: keyword.trim(), keepConditionWords: true } : {}),
     sidoCode: sidoCode || undefined,
     eventCategory: kind === '전체' ? undefined : EVENT_CATEGORY_CODES[kind],
   };

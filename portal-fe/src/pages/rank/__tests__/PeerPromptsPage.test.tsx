@@ -87,7 +87,7 @@ it('publishes complete content and navigates to its persistent detail', async ()
   fireEvent.change(screen.getByLabelText('프롬프트 원문'), { target: { value: content.promptText } });
   fireEvent.click(screen.getByRole('button', { name: '미리보기' }));
   expect(api.createPeerPrompt).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '공개 게시하기' }));
+  fireEvent.click(await screen.findByRole('button', { name: '공개 게시하기' }));
   await waitFor(() => expect(api.createPeerPrompt).toHaveBeenCalledWith({ ...content, tags: [] }, 'Alice'));
   expect(await screen.findByRole('button', { name: '원문 복사' })).toBeTruthy();
 });
@@ -108,7 +108,7 @@ it('keeps editorial examples discoverable during a community API failure and fil
   vi.mocked(api.fetchPeerPrompts).mockRejectedValue(new Error('일시 오류'));
   setup();
   await screen.findByRole('alert');
-  expect(screen.getByText('사용 예시')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: '사용 예시' })).toBeTruthy();
   expect(screen.getByText(/예시 출력은 설명용이며 실제 모델 응답이 아닙니다/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '소프트웨어' }));
   const shown = peerPromptExamples.filter(example => example.domain === 'SOFTWARE');
@@ -130,9 +130,9 @@ it('composes while logged out, preserves the preview through login return and on
   vi.mocked(useAuth).mockReturnValue({ isLoggedIn: true, userId: '10', login: vi.fn(), logout: vi.fn() });
   vi.mocked(api.createPeerPrompt).mockResolvedValue({ summary, content, reviews: [], myReview: null });
   setup('/prompts/new');
-  expect(screen.getByRole('button', { name: '공개 게시하기' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: '공개 게시하기' })).toBeTruthy();
   expect(api.createPeerPrompt).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '공개 게시하기' }));
+  fireEvent.click(await screen.findByRole('button', { name: '공개 게시하기' }));
   await waitFor(() => expect(api.createPeerPrompt).toHaveBeenCalledTimes(1));
   expect(api.createPeerPrompt).toHaveBeenCalledWith({ ...content, tags: ['REVIEW'] }, 'Alice');
   await waitFor(() => expect(readPeerDraft()).toBeNull());
@@ -240,4 +240,33 @@ it('requires confirmation before an author removes a published prompt', async ()
   fireEvent.click(screen.getByRole('button', { name: '삭제 확인' }));
   await waitFor(() => expect(api.removePeerPrompt).toHaveBeenCalledWith(7));
   expect(await screen.findByText(/아직 공유된 프롬프트가 없습니다\./)).toBeTruthy();
+});
+
+it('carries only selected filters into authoring and links to a matching example', async () => {
+  setup('/prompts?domain=DATA&tag=ANALYSIS&page=2&unknown=value');
+  expect(screen.getByRole('link', { name: '프롬프트 공유하기' })).toHaveAttribute('href', '/prompts/new?domain=DATA&tag=ANALYSIS');
+  const example = peerPromptExamples.find(item => item.domain === 'DATA' && item.tags.includes('ANALYSIS'))!;
+  expect(screen.getByRole('link', { name: `${example.title} 보기` })).toHaveAttribute('href', `#example-${example.slug}`);
+  expect(document.getElementById(`example-${example.slug}`)).toBeTruthy();
+  await waitFor(() => expect(api.fetchPeerPrompts).toHaveBeenLastCalledWith('DATA', 2, 'ANALYSIS'));
+});
+
+it('ignores unknown filters and unsafe page numbers before querying', async () => {
+  setup('/prompts?domain=UNKNOWN&tag=INVALID&page=9007199254740992');
+  await waitFor(() => expect(api.fetchPeerPrompts).toHaveBeenLastCalledWith('', 0, ''));
+  expect(screen.getByText(/알 수 없는 필터는 제외하고 표시합니다/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: '전체 분야' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('link', { name: '프롬프트 공유하기' })).toHaveAttribute('href', '/prompts/new');
+  fireEvent.click(screen.getByRole('button', { name: '디자인' }));
+  await waitFor(() => expect(screen.getByTestId('route-search')).toHaveTextContent('?domain=DESIGN'));
+  expect(screen.getByTestId('route-search')).not.toHaveTextContent('INVALID');
+});
+
+it('recovers an empty later page while keeping the selected filters', async () => {
+  setup('/prompts?domain=DATA&tag=ANALYSIS&page=5');
+  expect(await screen.findByText('이 페이지에는 프롬프트가 없습니다.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '첫 페이지 보기' }));
+  await waitFor(() => expect(api.fetchPeerPrompts).toHaveBeenLastCalledWith('DATA', 0, 'ANALYSIS'));
+  expect(await screen.findByText('선택한 조건에 맞는 프롬프트가 아직 없습니다.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '전체 프롬프트 보기' })).toHaveAttribute('href', '/prompts');
 });

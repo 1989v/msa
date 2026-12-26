@@ -1,5 +1,6 @@
 import type { PlaceLang, WeatherDay, WeatherHalf, WeatherOutlook } from '../../api/placeApi';
 import { issuedAt } from './forecastTime';
+import './AttractionWeatherTimeline.css';
 
 const UI = {
   ko: {
@@ -10,6 +11,10 @@ const UI = {
     am: '오전',
     pm: '오후',
     pop: '강수확률',
+    missing: '정보 없음',
+    allDay: '종일',
+    timezone: '날짜와 발표 시각은 한국 시간(KST) 기준입니다.',
+    scroll: '날짜별 예보 — 좌우로 스크롤',
     min: '최저',
     max: '최고',
     source: '출처: 기상청 단기예보·중기예보',
@@ -24,7 +29,11 @@ const UI = {
     tomorrow: 'Tomorrow',
     am: 'AM',
     pm: 'PM',
-    pop: 'Chance of rain',
+    pop: 'Chance of precipitation',
+    missing: 'Not available',
+    allDay: 'All day',
+    timezone: 'Dates and issue times use Korea Standard Time (KST).',
+    scroll: 'Daily forecast — scroll horizontally',
     min: 'Low',
     max: 'High',
     source: 'Source: Korea Meteorological Administration (short-range and mid-range forecasts)',
@@ -46,7 +55,7 @@ function skyLabel(sky: string, lang: PlaceLang): string {
       return `${base}, ${PRECIPITATION_EN[rest] ?? rest}`;
     }
   }
-  return SKY_EN[sky] ?? sky;
+  return SKY_EN[sky] ?? PRECIPITATION_EN[sky] ?? sky;
 }
 
 /** 카드 머리 두 줄 — 「오늘 / 10.3 토」 · 「10.5 / 월」 */
@@ -66,6 +75,19 @@ function dayLabel(date: string, today: string, lang: PlaceLang): { main: string;
   if (diff === 0) return { main: L.today, sub: `${md} ${weekday}` };
   if (diff === 1) return { main: L.tomorrow, sub: `${md} ${weekday}` };
   return { main: md, sub: weekday };
+}
+
+/** Validate the calendar date without accepting Date's rollover normalization. */
+function validDate(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date)
+    && Number.isFinite(Date.parse(`${date}T00:00:00Z`))
+    && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date;
+}
+
+function validIssue(at: string | null): at is string {
+  if (!at || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(at)) return false;
+  return validDate(at.slice(0, 10)) && Number(at.slice(11, 13)) < 24
+    && Number(at.slice(14, 16)) < 60 && (at.length === 16 || Number(at.slice(17, 19)) < 60);
 }
 
 type SkyIcon = 'clear' | 'partly' | 'cloudy' | 'rain' | 'snow' | 'sleet' | 'shower';
@@ -135,7 +157,7 @@ function Half({ label, half, lang }: { label: string | null; half: WeatherHalf; 
       {icon ? <Icon kind={icon} /> : null}
       {/* 하늘 표현은 아이콘이 대신 보이고 글자는 읽기 도구용으로 남긴다. 아이콘이 없는 표현은 글자를 그대로 보인다 */}
       <span className={icon ? 'place-weather-sky place-sr-only' : 'place-weather-sky'}>{sky}</span>
-      {half.pop != null && <Pop pop={half.pop} lang={lang} />}
+      {half.pop != null ? <Pop pop={half.pop} lang={lang} /> : <span className="place-weather-half-label" aria-label={`${UI[lang].pop}: ${UI[lang].missing}`}>–</span>}
     </span>
   );
 }
@@ -156,12 +178,13 @@ function Day({ day, today, lang }: { day: WeatherDay; today: string; lang: Place
   const summaryIcon = summary ? skyIcon(summary.sky) : null;
   return (
     <li className="place-weather-day" data-weather-source={day.source} data-today={label.main === L.today || undefined}>
-      <span className="place-weather-date">
+      <time className="place-weather-date" dateTime={day.date} aria-label={`${day.date} KST`}>
         <span className="place-weather-date-main">{label.main}</span>
         <span className="place-weather-date-sub">{label.sub}</span>
-      </span>
+      </time>
+      <span className="weather-timeline-kind">{day.source === 'SHORT' ? L.shortLabel : L.midLabel}</span>
       {/* 넓은 화면 — 오전·오후 따로 */}
-      <span className="place-weather-halves">
+      <span className="place-weather-halves" aria-hidden>
         {day.allDay ? (
           <Half label={null} half={day.allDay} lang={lang} />
         ) : (
@@ -171,18 +194,24 @@ function Day({ day, today, lang }: { day: WeatherDay; today: string; lang: Place
           </>
         )}
       </span>
+      <span className="place-sr-only">
+        {(day.allDay ? [[L.allDay, day.allDay] as const] : [[L.am, day.am], [L.pm, day.pm]] as const).map(([period, half]) => (
+          <span key={period}>{period}: {half ? `${skyLabel(half.sky, lang)}, ${L.pop} ${half.pop != null ? `${half.pop}%` : L.missing}` : L.missing}. </span>
+        ))}
+      </span>
       {/* 좁은 화면 — 아이콘 하나와 강수확률 하나(위 칸과 같은 값의 요약이라 읽기 도구에는 숨긴다) */}
-      {summary && (
+      {summary ? (
         <span className="place-weather-summary" aria-hidden>
+          <span className="place-weather-half-label">{day.allDay ? L.allDay : summary === day.am ? L.am : L.pm}</span>
           {summaryIcon ? <Icon kind={summaryIcon} /> : <span className="place-weather-sky">{skyLabel(summary.sky, lang)}</span>}
-          {summary.pop != null && <Pop pop={summary.pop} lang={lang} />}
+          {summary.pop != null ? <Pop pop={summary.pop} lang={lang} /> : <span className="place-weather-half-label">–</span>}
         </span>
-      )}
+      ) : <span className="place-weather-summary" aria-hidden>–</span>}
       <span className="place-weather-temp">
         {/* 원천에 없는 값(17시 발표의 오늘 최저 등)은 0 이 아니라 빈칸으로 둔다 */}
-        <span className="place-weather-min" aria-label={day.min != null ? `${L.min} ${day.min}°` : undefined}>{day.min != null ? `${day.min}°` : '–'}</span>
+        <span className="place-weather-min" aria-label={day.min != null ? `${L.min} ${day.min}°` : `${L.min}: ${L.missing}`}>{day.min != null ? `${day.min}°` : '–'}</span>
         {' / '}
-        <span className="place-weather-max" aria-label={day.max != null ? `${L.max} ${day.max}°` : undefined}>{day.max != null ? `${day.max}°` : '–'}</span>
+        <span className="place-weather-max" aria-label={day.max != null ? `${L.max} ${day.max}°` : `${L.max}: ${L.missing}`}>{day.max != null ? `${day.max}°` : '–'}</span>
       </span>
     </li>
   );
@@ -209,17 +238,18 @@ export default function AttractionWeather({
   showTitle?: boolean;
 }) {
   const L = UI[lang];
-  const days = outlook.days.filter((d) => d.date >= today);
+  const days = validDate(today) ? outlook.days.filter((d) => validDate(d.date) && d.date >= today).sort((a, b) => a.date.localeCompare(b.date)) : [];
   if (days.length === 0) return null;
   const issued = [
-    outlook.shortBaseAt && L.issued(L.shortLabel, issuedAt(outlook.shortBaseAt, lang)),
-    outlook.midTmFc && L.issued(L.midLabel, issuedAt(outlook.midTmFc, lang)),
+    days.some((d) => d.source === 'SHORT') && validIssue(outlook.shortBaseAt) && L.issued(L.shortLabel, issuedAt(outlook.shortBaseAt, lang)),
+    days.some((d) => d.source === 'MID') && validIssue(outlook.midTmFc) && L.issued(L.midLabel, issuedAt(outlook.midTmFc, lang)),
   ].filter(Boolean);
   return (
     <section className="place-detail-info place-weather" aria-label={L.title(place)} data-place-section="weather">
       {showTitle && <h2 className="place-detail-info-title">{L.title(place)}</h2>}
       <p className="place-weather-note">{L.note(place)}</p>
-      <ul className="place-weather-list">
+      <p className="place-weather-note weather-timeline-context">{L.timezone}</p>
+      <ul className="place-weather-list weather-timeline-scroll" tabIndex={0} aria-label={L.scroll}>
         {days.map((d) => (
           <Day key={d.date} day={d} today={today} lang={lang} />
         ))}

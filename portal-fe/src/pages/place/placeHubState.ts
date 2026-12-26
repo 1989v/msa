@@ -131,3 +131,36 @@ export function readPlaceHubState(known: PlaceHubKnownValues, now = Date.now()):
     return null;
   }
 }
+
+/** Detail returns have their own slot so a favorite/login journey cannot consume them. */
+const DETAIL_RETURN_KEY = 'kgd.placeDetailReturn.v1';
+export interface PlaceDetailReturn {
+  hub: PlaceHubState;
+  entryKey: string;
+  path: string;
+  scrollY: number;
+  listScrollTop: number;
+  focusId: string | null;
+}
+
+export function writePlaceDetailReturn(state: Omit<PlaceDetailReturn, 'hub'> & { hub: Omit<PlaceHubState, 'createdAt'> }): void {
+  try {
+    sessionStorage.setItem(DETAIL_RETURN_KEY, JSON.stringify({ ...state, hub: { ...state.hub, createdAt: Date.now() } }));
+  } catch { /* Navigation still works without storage. */ }
+}
+
+export function readPlaceDetailReturn(entryKey: string, path: string, known: PlaceHubKnownValues): PlaceDetailReturn | null {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(DETAIL_RETURN_KEY) ?? 'null');
+    if (!raw || raw.entryKey !== entryKey || raw.path !== path) return null;
+    const hub = parsePlaceHubState(raw.hub, known);
+    if (!hub || !isFiniteNumber(raw.scrollY) || raw.scrollY < 0 ||
+      !isFiniteNumber(raw.listScrollTop) || raw.listScrollTop < 0 ||
+      !(raw.focusId === null || (isString(raw.focusId) && /^place-card-\d+$/.test(raw.focusId)))) return null;
+    return { ...raw, hub };
+  } catch { return null; }
+}
+
+export function clearPlaceDetailReturn(): void {
+  try { sessionStorage.removeItem(DETAIL_RETURN_KEY); } catch { /* Storage unavailable. */ }
+}

@@ -1,0 +1,23 @@
+.guide-index-page .guide-main { max-width: 1040px; gap: 1.5rem; }
+.guide-index-intro { max-width: 44rem; padding-block: 1.5rem 0.5rem; }
+.guide-index-intro h1 { margin-block: 0.5rem 1rem; }
+.guide-index-intro p, .guide-index-card p { color: var(--ko-text-secondary); }
+.guide-index-eyebrow { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; }
+.guide-index-tools { display: grid; gap: 0.5rem; padding: 1.25rem; border: 1px solid var(--ko-border-default); border-radius: 1rem; background: var(--ko-surface-1); }
+.guide-index-tools label { font-weight: 600; }
+.guide-index-tools input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0.75rem; border: 1px solid var(--ko-border-default); border-radius: 0.5rem; background: var(--ko-surface-0); color: var(--ko-text-primary); font: inherit; }
+.guide-index-tools p { margin: 0; color: var(--ko-text-secondary); font-size: 0.875rem; }
+.guide-index-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 0.5rem; }
+.guide-index-page button { min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--ko-border-default); border-radius: 0.5rem; background: var(--ko-surface-0); color: var(--ko-text-primary); font: inherit; cursor: pointer; }
+.guide-index-page button[aria-pressed="true"] { border-color: var(--ko-accent-primary); background: var(--ko-accent-primary-bg); }
+.guide-index-page :is(a, button, input):focus-visible { outline: 3px solid var(--ko-accent-primary); outline-offset: 4px; }
+.guide-index-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.guide-index-card { min-width: 0; padding: 1.5rem; border: 1px solid var(--ko-border-default); border-radius: 1rem; background: var(--ko-surface-1); overflow-wrap: anywhere; }
+.guide-index-card article { height: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.guide-index-card h2 { margin-block: 0.75rem; font-size: 1.25rem; line-height: 1.5; }
+.guide-index-card a { color: var(--ko-text-primary); text-underline-offset: 0.25em; }
+.guide-index-card p { margin-block: 0 1.25rem; }
+.guide-index-card button { margin-top: auto; }
+.guide-index-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; color: var(--ko-text-secondary); font-size: 0.8rem; }
+.guide-index-empty { padding: 2rem 1rem; text-align: center; border: 1px dashed var(--ko-border-default); border-radius: 1rem; }
+@media (max-width: 640px) { .guide-index-cards { grid-template-columns: minmax(0, 1fr); } .guide-index-card { padding: 1.25rem; } }

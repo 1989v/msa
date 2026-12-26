@@ -13,9 +13,10 @@ vi.mock('../../../api/placeApi', async original => ({ ...await original<typeof i
 vi.mock('../../../api/marketApi', async original => ({ ...await original<typeof import('../../../api/marketApi')>(), fetchMarket: vi.fn(), fetchMarketDishes: vi.fn(), searchMarketStores: vi.fn() }));
 const bounds = { north: 37.51, south: 37.49, west: 126.99, east: 127.01 };
 let mapProps: ComponentProps<typeof MarketMap>;
-vi.mock('../MarketMap', () => ({ default: (props: ComponentProps<typeof MarketMap>) => {
+vi.mock('../MarketMap', () => ({ default: function MockMarketMap(props: ComponentProps<typeof MarketMap>) {
   mapProps = props;
-  useEffect(() => { props.onViewportChange?.({ bounds, zoom: 17 }); }, []);
+  const { onViewportChange } = props;
+  useEffect(() => { onViewportChange?.({ bounds, zoom: 17 }); }, [onViewportChange]);
   return <div data-testid="map"><button onClick={() => props.onSelect('필지2')}>핀 선택</button><button onClick={() => props.onViewportChange?.({ bounds: { ...bounds, north: 0, south: -1 }, zoom: 19 })}>지도 이동</button><button onClick={() => props.onOpenStore?.(2)}>상세 열기</button><button onClick={() => props.onSelect('필지1')}>맞춘 핀</button><button onClick={() => props.onDeselect?.()}>정보 창 닫기</button></div>;
 } }));
 const shop = (id: number, name: string, extra: Partial<MarketStore> = {}): MarketStore => ({
@@ -66,8 +67,8 @@ describe('dedicated market map page', () => {
     expect(document.querySelectorAll('.market-map-list')).toHaveLength(1);
     expect(document.querySelector('.place-market-cluster-sheet')).toBeNull();
   });
-  it.each(['absent', 'failed'])('replaces unavailable market route with detail: %s', async kind => {
-    if (kind === 'absent') vi.mocked(fetchMarket).mockResolvedValue(null); else vi.mocked(fetchMarket).mockRejectedValue(new Error('offline'));
+  it('replaces an absent market route with detail', async () => {
+    vi.mocked(fetchMarket).mockResolvedValue(null);
     mount('/attractions/7/market', ['/before', '/attractions/7/market']);
     await screen.findByText('관광지 상세');
     fireEvent.click(screen.getByRole('button', { name: '이전 주소' })); await screen.findByText('Before');
@@ -126,15 +127,15 @@ describe('dedicated market map page', () => {
     const list = screen.getByRole('complementary');
     expect(screen.getByRole('heading', { name: '고른 곳의 가게 1곳' })).toBeInTheDocument();
     expect(within(list).getAllByRole('listitem').map(row => row.querySelector('strong')!.textContent)).toEqual(['하늘가게']);
-    expect(within(list).getByRole('listitem')).toHaveTextContent('선택한 필지');
+    expect(within(list).getByRole('listitem')).toHaveTextContent('고른 위치');
     fireEvent.click(screen.getByRole('button', { name: '정보 창 닫기' }));
     expect(screen.getByRole('heading', { name: '현 지도에서 2곳 · 지도 위치 없음 1곳' })).toBeInTheDocument(); expect(mapProps.selectedKey).toBeNull();
     const rows = within(list).getAllByRole('listitem'); expect(rows).toHaveLength(3); expect(rows.at(-1)).toHaveTextContent('지도 위치 없음');
     fireEvent.click(screen.getByRole('button', { name: '핀 선택' })); fireEvent.click(screen.getByRole('button', { name: '시장 전체 보기' }));
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     // 목록에서 가게를 눌러 지도가 그 핀을 고른 경우는 목록을 줄이지 않는다. 그 뒤 지도에서 다른 핀을 고르면 그 핀의 가게만.
     fireEvent.click(screen.getByRole('button', { name: '지도에서 보기: 가게' })); expect(mapProps.focusStoreId).toBe(1);
-    fireEvent.click(screen.getByRole('button', { name: '맞춘 핀' })); expect(mapProps.selectedKey).toBe('필지1'); expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: '맞춘 핀' })); expect(mapProps.selectedKey).toBe('필지1'); expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     fireEvent.click(screen.getByRole('button', { name: '핀 선택' })); expect(mapProps.focusStoreId).toBeNull(); expect(within(list).getAllByRole('listitem')).toHaveLength(1);
   });
   it('paginates by 50 in the same list and resets after a query', async () => {
@@ -256,4 +257,52 @@ it('enters via type URL, preserves other params and clears focus and selection o
 });
 it('treats an invalid URL type as All', async () => {
   mount('/attractions/7/market?type=invalid'); await screen.findByRole('heading', { name: '현 지도에서 2곳 · 지도 위치 없음 1곳' }); expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+
+it.each(['/attractions/7/market', '/en/attractions/7/market'])('recovers a failed market request in place on %s', async entry => {
+  const en = entry.startsWith('/en');
+  vi.mocked(fetchMarket).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(data);
+  mount(entry);
+  await screen.findByRole('heading', { name: en ? 'Could not load the market' : '시장 정보를 불러오지 못했습니다' });
+  expect(screen.getByRole('link', { name: en ? 'Back to attraction' : '관광지 상세로' })).toHaveAttribute('href', en ? '/en/attractions/7' : '/attractions/7');
+  fireEvent.click(screen.getByRole('button', { name: en ? 'Try again' : '다시 불러오기' }));
+  await screen.findByTestId('map');
+  expect(fetchMarket).toHaveBeenCalledTimes(2);
+  expect(screen.getByTestId('address')).toHaveTextContent(entry);
+});
+it('recovers a failed attraction request before loading shops', async () => {
+  vi.mocked(fetchAttraction).mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ id: '7', contentId: '100', title: '관광지' } as AttractionDetail);
+  mount(); await screen.findByRole('button', { name: '다시 불러오기' });
+  expect(fetchMarket).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+  await screen.findByTestId('map'); expect(fetchAttraction).toHaveBeenCalledTimes(2);
+});
+it('switches between viewport shops and the whole market without changing the map', async () => {
+  mount(); await screen.findByRole('heading', { name: '현 지도에서 2곳 · 지도 위치 없음 1곳' });
+  fireEvent.click(screen.getByRole('button', { name: '시장 전체' }));
+  expect(screen.getByRole('heading', { name: '시장 전체 가게 4곳' })).toBeInTheDocument();
+  expect(within(screen.getByRole('complementary')).getByText('먼가게')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '현재 지도' }));
+  expect(screen.getByRole('heading', { name: '현 지도에서 2곳 · 지도 위치 없음 1곳' })).toBeInTheDocument();
+  expect(within(screen.getByRole('complementary')).queryByText('먼가게')).toBeNull();
+});
+it('clears a failed search and shop type together while preserving unrelated URL state', async () => {
+  mount('/attractions/7/market?marketQuery=없는가게&type=fashion&store=3&keep=1');
+  await screen.findByRole('heading', { name: '찾은 가게 0곳' });
+  expect(screen.getByRole('searchbox')).toHaveValue('없는가게');
+  fireEvent.click(screen.getByRole('button', { name: '가게 목록 크기 조절' }));
+  fireEvent.click(screen.getByRole('button', { name: '조건 지우고 전체 보기' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.getByTestId('address')).toHaveTextContent('/attractions/7/market?keep=1');
+  expect(screen.getByRole('heading', { name: '시장 전체 가게 4곳' })).toBeInTheDocument();
+  expect(mapProps.focusStoreId).toBeNull(); expect(screen.queryByRole('dialog')).toBeNull();
+});
+it('clears only the search term when the clear search button is pressed', async () => {
+  mount('/attractions/7/market?marketQuery=없는가게&type=food&keep=1');
+  await screen.findByRole('heading', { name: '찾은 가게 0곳' });
+  fireEvent.click(screen.getByRole('button', { name: '검색어 지우기' }));
+  expect(screen.getByRole('searchbox')).toHaveValue(''); expect(screen.getByRole('searchbox')).toHaveFocus();
+  expect(screen.getByTestId('address')).toHaveTextContent('type=food&keep=1');
+  expect(screen.getByRole('button', { name: '음식점 (3)' })).toHaveAttribute('aria-pressed', 'true');
 });

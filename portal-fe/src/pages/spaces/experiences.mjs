@@ -7,9 +7,9 @@ export const SPACE_FILTERS = [
 
 /** 카드 없이 위 공간 안에서 여는 페이지. 주소가 따로 있어 검색에도 따로 나온다. */
 export const SPACE_EXHIBITS = [
-  { parent: 'gyeongju', href: 'https://place.1989v.com/dioramas/gyeongju/exhibits.html' },
-  { parent: 'gyeongju', href: 'https://place.1989v.com/dioramas/gyeongju/index.html' },
-  { parent: 'season-walk', href: 'https://game.1989v.com/games/season-walk/diorama.html' },
+  { parent: 'gyeongju', label: '경주 유적 전시', href: 'https://place.1989v.com/dioramas/gyeongju/exhibits.html', localHref: '/dioramas/gyeongju/exhibits.html' },
+  { parent: 'gyeongju', label: '첨성대 3D 전시', href: 'https://place.1989v.com/dioramas/gyeongju/index.html', localHref: '/dioramas/gyeongju/index.html' },
+  { parent: 'season-walk', label: '계절 산책 디오라마', href: 'https://game.1989v.com/games/season-walk/diorama.html', localHref: 'https://game.1989v.com/games/season-walk/diorama.html' },
 ];
 
 export const SPACE_EXPERIENCES = [

@@ -1,0 +1,7 @@
+.cafe-saved .cafe-saved-search { margin-block: 20px; }
+.cafe-saved .cafe-saved-search label { display: block; margin-bottom: 8px; color: var(--cafe-text); font-weight: 600; }
+.cafe-saved .cafe-saved-search-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.cafe-saved .cafe-saved-search input { flex: 1 1 180px; min-width: 0; min-height: 44px; border: 1px solid var(--cafe-line); border-radius: 24px; padding: 10px 16px; color: var(--cafe-text); background: var(--cafe-surface); font: inherit; }
+.cafe-saved .cafe-saved-search input::placeholder { color: var(--cafe-muted); opacity: 1; }
+.cafe-saved .cafe-saved-search button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--cafe-line); border-radius: 24px; color: var(--cafe-text); background: var(--cafe-soft); font: inherit; cursor: pointer; }
+.cafe-saved .cafe-saved-search :is(input, button):focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }

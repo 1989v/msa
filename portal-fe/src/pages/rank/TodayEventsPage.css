@@ -78,3 +78,17 @@
   .today-event-photo { flex-basis: 6rem; width: 6rem; }
   .today-events-section-head h2 { font-size: 1.25rem; }
 }
+
+.today-events-search { display: grid; gap: var(--ko-space-2); min-width: 0; }
+.today-events-search label { font-size: .875rem; font-weight: 700; }
+.today-events-search > div { display: flex; gap: var(--ko-space-2); }
+.today-events-search input { min-width: 0; width: 100%; min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--ko-border-default); border-radius: var(--kh-radius); color: var(--ko-text-primary); background: var(--ko-surface-1); font: inherit; }
+.today-events-periods, .today-events-recovery { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
+.today-events-periods button { flex: 1; white-space: nowrap; }
+.today-events-periods button[aria-pressed='true'] { background: var(--kh-action); border-color: var(--kh-action); color: var(--kh-hanji); font-weight: 700; }
+.today-events-search button { white-space: nowrap; }
+@media (min-width: 1024px) {
+  .today-events-search, .today-events-periods, .today-events-period-note { grid-column: 1 / -1; }
+  .today-events-periods { justify-content: flex-start; }
+  .today-events-periods button { flex: 0 1 auto; }
+}

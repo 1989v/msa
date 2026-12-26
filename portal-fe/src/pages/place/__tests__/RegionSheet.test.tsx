@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdministrativeRegion } from '../../../api/placeApi';
@@ -88,5 +88,60 @@ describe('RegionSheet — 가까운 시도', () => {
     fireEvent.click(await within(sheet).findByRole('button', { name: /^중구/ }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ sidoCode: '26', sigunguCode: '110' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe('RegionSheet region search', () => {
+  it('filters regions without selecting and clears the search on navigation', async () => {
+    const { onChange } = renderSheet();
+    await screen.findByText('부산광역시');
+    fireEvent.change(screen.getByRole('searchbox', { name: '지역 이름 검색' }), { target: { value: '부산' } });
+    expect(screen.queryByText('서울특별시')).toBeNull();
+    expect(screen.getByText('부산광역시')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '전체 지역' })).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /부산광역시/ }));
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(await screen.findByText('부산광역시 전체')).toBeInTheDocument();
+  });
+
+  it('explains a search with no matches', async () => {
+    renderSheet({ lang: 'en' });
+    await screen.findByText('부산광역시');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search region names' }), { target: { value: 'missing' } });
+    expect(screen.getByRole('status')).toHaveTextContent('No matching regions.');
+  });
+});
+
+
+describe('RegionSheet failed searches', () => {
+  it('does not show no matches for a failed district query and retries that query', async () => {
+    vi.mocked(fetchAdministrativeRegions).mockImplementation(({ level }) =>
+      level === 'SIDO' ? Promise.resolve(SIDOS) : Promise.reject(new Error('offline')),
+    );
+    renderSheet({ sidoCode: '26' });
+    await screen.findByRole('alert');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'missing' } });
+    expect(screen.queryByText('검색 결과가 없습니다.')).toBeNull();
+    vi.mocked(fetchAdministrativeRegions).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+    await waitFor(() => expect(fetchAdministrativeRegions).toHaveBeenCalledWith({ level: 'SIGUNGU', parent: '26', lang: 'ko' }));
+  });
+
+  it('retries failed provinces when cached province data still identifies the current province', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['administrative-regions', 'SIDO', 'ko'], SIDOS, { updatedAt: 1 });
+    vi.mocked(fetchAdministrativeRegions).mockImplementation(({ level }) =>
+      level === 'SIDO' ? Promise.reject(new Error('offline')) : Promise.resolve([]),
+    );
+    render(<QueryClientProvider client={client}><RegionSheet lang="ko" sidoCode="26" sigunguCode={null} onChange={vi.fn()} onClose={vi.fn()} /></QueryClientProvider>);
+    await screen.findByRole('alert');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'missing' } });
+    expect(screen.queryByText('검색 결과가 없습니다.')).toBeNull();
+    vi.mocked(fetchAdministrativeRegions).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+    await waitFor(() => expect(fetchAdministrativeRegions).toHaveBeenCalledWith({ level: 'SIDO', lang: 'ko' }));
+    expect(fetchAdministrativeRegions).toHaveBeenCalledTimes(1);
   });
 });

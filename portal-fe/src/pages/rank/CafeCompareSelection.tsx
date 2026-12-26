@@ -7,7 +7,7 @@ import { cafeComparison, cafeTradeoffGroups, compareCafeMetric, comparisonMetric
 import { cafeMetric, cafeMetricValue, metricNames, volumeLabel } from './cafeView';
 import { useCafeFavorites } from './cafeFavorites';
 import { cafeMilkAvailabilityLabel } from './cafeMilkOptions';
-import { useCafeComparisonSelection, toggleCafeComparisonSelection, clearCafeComparisonSelection, cafeComparisonSelectionBasis } from './cafeCompareSelectionStore';
+import { useCafeComparisonSelection, toggleCafeComparisonSelection, clearCafeComparisonSelection, useCafeComparisonSelectionBasis, setCafeComparisonSelectionBasis } from './cafeCompareSelectionStore';
 import './CafeCompareSelection.css';
 
 export function CafeCompareToggle({ drink, basis = "serving" }: { drink: CafeDrink; basis?: 'serving' | '100ml' }) {
@@ -17,26 +17,41 @@ export function CafeCompareToggle({ drink, basis = "serving" }: { drink: CafeDri
 }
 export function CafeComparisonTray() {
   const rows = useCafeComparisonSelection();
+  const basis = useCafeComparisonSelectionBasis();
+  const [showMax, setShowMax] = useState(false);
+  if (!rows.length) return null;
+  return <NonemptyCafeComparisonTray rows={rows} basis={basis} showMax={showMax} onShowMax={setShowMax} />;
+}
+
+function NonemptyCafeComparisonTray({ rows, basis, showMax, onShowMax }: {
+  rows: CafeDrink[];
+  basis: 'serving' | '100ml';
+  showMax: boolean;
+  onShowMax: (value: boolean) => void;
+}) {
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [basis, setBasis] = useState<'serving' | '100ml'>('serving');
-  const [showMax, setShowMax] = useState(false);
   const favorites = useCafeFavorites();
-  if (!rows.length) return null;
   const comparison = cafeComparison(rows, basis);
   const fronts = open ? cafeTradeoffGroups(rows, basis, comparisonMetrics) : null;
   return <><aside className="cafe-compare-tray" aria-label="음료 비교함">
     <span role="status">비교 {rows.length}/4개{rows.length < 2 ? ' · 1개 더 골라주세요' : ''}</span>
-    <button type="button" disabled={rows.length < 2} onClick={() => { setBasis(cafeComparisonSelectionBasis()); setOpen(true); }}>선택 음료 비교</button>
+    <ul className="cafe-compare-tray-picks" aria-label="비교할 음료">
+      {rows.map(drink => <li key={drink.drinkKey}>
+        <span><strong>{drink.brandName} · {drink.menuName}</strong><small>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</small></span>
+        <button type="button" aria-label={`${drink.brandName} ${drink.menuName} ${drink.temperature ?? '온도 미표시'} ${volumeLabel(drink)} 비교함에서 빼기`} onClick={() => toggleCafeComparisonSelection(drink)}>빼기</button>
+      </li>)}
+    </ul>
+    <button type="button" disabled={rows.length < 2} onClick={() => { setOpen(true); }}>선택 음료 비교</button>
     <button type="button" onClick={() => { clearCafeComparisonSelection(); setOpen(false); }}>선택 비우기</button>
   </aside>
     {open && <CafeSheet className="cafe-comparison-sheet" title="선택 음료 비교" close={() => setOpen(false)}>
-      <label className="cafe-pick-basis">비교 기준<select aria-label="선택 음료 비교 기준" value={basis} onChange={event => setBasis(event.target.value as typeof basis)}><option value="serving">1회 제공량</option><option value="100ml">100ml</option></select></label>
+      <label className="cafe-pick-basis">비교 기준<select aria-label="선택 음료 비교 기준" value={basis} onChange={event => setCafeComparisonSelectionBasis(event.target.value as typeof basis)}><option value="serving">1회 제공량</option><option value="100ml">100ml</option></select></label>
       <table className="cafe-pick-nutrition" aria-label="선택 음료 영양소별 비교">
         <thead><tr><th scope="col">영양소</th>{rows.map(drink => <th scope="col" key={drink.drinkKey}>{drink.brandName} · {drink.menuName}<small>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</small></th>)}</tr></thead>
         <tbody>{comparisonMetrics.map(metric => <tr key={metric}><th scope="row">{metricNames[metric]}</th>{rows.map(drink => { const value = cafeMetric(drink, metric, basis); return <td key={drink.drinkKey}>{value.amount}{value.unit}{value.status && <small>{value.status}</small>}</td>; })}</tr>)}</tbody>
       </table>
-      <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope="직접 선택한 레시피만 비교 · 검색·페이지와 별도" total={rows.length} />
+      <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={onShowMax} scope="직접 선택한 레시피만 비교 · 검색·페이지와 별도" total={rows.length} />
       <div className="cafe-pick-list">{rows.map(drink => <article className="cafe-pick-row" key={drink.drinkKey}>
         <h3>{drink.brandName} · {drink.menuName}</h3><p>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</p>
         <dl>{comparisonMetrics.map(metric => {

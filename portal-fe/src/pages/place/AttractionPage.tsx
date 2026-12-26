@@ -92,8 +92,8 @@ import { newViewId } from '../../analytics/identity';
 import { installFlushOnLeave, track } from '../../analytics/tracker';
 
 const UI = {
-  ko: { marketMap: '시장 지도', summary: '방문 요약', region: '지역 안 위치', explore: (p: string) => `${p} 둘러보기`, similar: '다른 지역의 비슷한 곳', related: '여기 온 사람들이 함께 간 곳', back: '← 관광지 탐색', info: '이용 안내', photos: '사진', more: '본문 전체 보기', parkingFee: '주차요금', map: '구글 지도에서 보기', directions: '길찾기', notFound: '관광지를 찾을 수 없습니다.', failed: '정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', loading: '불러오는 중…' },
-  en: { marketMap: 'Market map', summary: 'Visit summary', region: 'In the area', explore: (p: string) => `Explore ${p}`, similar: 'Similar places in other regions', related: 'Where visitors also went', back: '← Explore Korea', info: 'Visitor info', photos: 'Photos', more: 'Read the full description', parkingFee: 'Parking fee', map: 'Open in Google Maps', directions: 'Directions', notFound: 'Attraction not found.', failed: 'Could not load this page. Please try again in a moment.', loading: 'Loading…' },
+  ko: { marketMap: '시장 지도', summary: '방문 요약', region: '지역 안 위치', explore: (p: string) => `${p} 둘러보기`, similar: '다른 지역의 비슷한 곳', related: '여기 온 사람들이 함께 간 곳', back: '← 관광지 탐색', info: '이용 안내', photos: '사진', more: '본문 전체 보기', parkingFee: '주차요금', map: '구글 지도에서 보기', directions: '길찾기', notFound: '관광지를 찾을 수 없습니다.', failed: '정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', loading: '불러오는 중…', retry: '다시 불러오기', retrying: '다시 불러오는 중…', noPhotos: '등록된 사진이 없습니다.' },
+  en: { marketMap: 'Market map', summary: 'Visit summary', region: 'In the area', explore: (p: string) => `Explore ${p}`, similar: 'Similar places in other regions', related: 'Where visitors also went', back: '← Explore Korea', info: 'Visitor info', photos: 'Photos', more: 'Read the full description', parkingFee: 'Parking fee', map: 'Open in Google Maps', directions: 'Directions', notFound: 'Attraction not found.', failed: 'Could not load this page. Please try again in a moment.', loading: 'Loading…', retry: 'Try again', retrying: 'Retrying…', noPhotos: 'No photos available.' },
 } as const;
 
 /** 주변 검색 반경 — 명소 목록과 편의시설 캐로셀이 같은 값을 쓴다. */
@@ -137,7 +137,7 @@ export default function AttractionPage() {
   // 재호출이 실패하면 서버 렌더 본문이 실패 문구 한 줄로 바뀌었다(크롤러가 /api 를 못 받던 때 Soft 404 의 원인)
   const [ssrAttraction] = useState(() => takeSsrAttraction(id, lang));
   const fromSsr = ssrAttraction !== undefined && ssrAttraction.id === id;
-  const { data: attraction, isLoading, isError, error } = useQuery({
+  const { data: attraction, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['attraction', id],
     queryFn: () => fetchAttraction(id),
     enabled: id !== '',
@@ -235,17 +235,19 @@ export default function AttractionPage() {
     () => galleryImages(attraction?.imagesRaw, attraction?.imageUrl),
     [attraction?.imagesRaw, attraction?.imageUrl],
   );
-  const [shownIndex, setShownIndex] = useState(0);
+  const [selectedIndex, setShownIndex] = useState(0);
+  const shownIndex = Math.min(selectedIndex, Math.max(0, gallery.length - 1));
   // 다른 관광지로 넘어가면 첫 장으로 되돌린다 — 안 하면 3번째 장을 보던 상태가
   // 사진이 1장뿐인 관광지로 넘어가 아무것도 안 보이게 된다.
-  useEffect(() => setShownIndex(0), [attraction?.contentId]);
+  useEffect(() => setShownIndex(0), [id]);
   const shown = gallery[shownIndex] ?? gallery[0];
   // 타일 목록을 다 폈는지 — 다른 관광지로 넘어가면 다시 접는다
   const [tilesOpen, setTilesOpen] = useState(false);
-  useEffect(() => setTilesOpen(false), [attraction?.contentId]);
+  useEffect(() => setTilesOpen(false), [id]);
   // 큰 사진 크게 보기
   const [viewerOpen, setViewerOpen] = useState(false);
-  useEffect(() => setViewerOpen(false), [attraction?.contentId]);
+  useEffect(() => setViewerOpen(false), [id]);
+  const heroOpenRef = useRef<HTMLButtonElement | null>(null);
 
   /*
    * 노출 기록용 화면 식별자 (ADR-0095). 관광지가 바뀌면 새 한 벌이다 —
@@ -390,14 +392,14 @@ export default function AttractionPage() {
         samePlace: attraction.samePlace ?? [],
       }
     : null;
-  // 절 이동 줄의 링크 — 렌더 시점에 아는 조건만(주변은 좌표가 있으면 링크하고, 목록이 비어 절이 없으면 클릭이 무동작)
+  // 절 이동 줄은 실제로 그리는 절만 연결한다 — 주변 목록이 없으면 NearbyExplore 도 그리지 않는다.
   const jumpTargets: JumpTarget[] = attraction && narrow
     ? [
         ...(summary ? (['summary'] as const) : []),
         ...(accessView(attraction.access, lang) ? (['access'] as const) : []),
         ...(marketData && !marketError ? (['market'] as const) : []),
         ...(infoTabsProps && infoTabsShown(infoTabsProps).length > 0 ? (['info'] as const) : []),
-        ...(attraction.latitude != null && attraction.longitude != null ? (['nearby'] as const) : []),
+        ...(explore.length > 0 ? (['nearby'] as const) : []),
       ]
     : [];
   const jumpOn = jumpTargets.length >= 2;
@@ -441,11 +443,18 @@ export default function AttractionPage() {
           그리드를 그대로 물려받으면 본문이 20% 칸에 갇혀 설명이 부실해 보인다 —
           위에 이 관광지, 아래에 주변으로 쌓는다 (1440px 실측: 본문 352 → 1344px). */}
       <main className="place-body place-body-stacked">
-        {isLoading && <p className="place-empty">{L.loading}</p>}
+        {isLoading && <p className="place-empty" role="status">{L.loading}</p>}
         {/* 404 일 때만 '없음' 이라고 말한다 — 일시 장애까지 그렇게 쓰면 200 응답에 '찾을 수
             없음' 문구가 실려 Soft 404 로 잡힌다 (placeView.isNotFoundError 주석 참조) */}
         {isError && (
-          <p className="place-empty">{isNotFoundError(error) ? L.notFound : L.failed}</p>
+          <div className="place-empty">
+            <p role="alert">{isNotFoundError(error) ? L.notFound : L.failed}</p>
+            {!isNotFoundError(error) && (
+              <button type="button" className="place-btn" disabled={isFetching} onClick={() => void refetch()}>
+                {isFetching ? L.retrying : L.retry}
+              </button>
+            )}
+          </div>
         )}
 
         {attraction && (
@@ -677,7 +686,7 @@ export default function AttractionPage() {
                         alt={shown.name || `${attraction.title}${lang === 'en' ? ' photo' : ' 사진'}`}
                       />
                       {gallery.length > 1 && (
-                        <span className="place-detail-photo-count">
+                        <span className="place-detail-photo-count" aria-live="polite" aria-atomic="true">
                           {shownIndex + 1} / {gallery.length}
                         </span>
                       )}
@@ -685,6 +694,7 @@ export default function AttractionPage() {
                       <button
                         type="button"
                         className="place-detail-hero-open"
+                        ref={heroOpenRef}
                         aria-label={lang === 'en' ? 'View photo larger' : '사진 크게 보기'}
                         onClick={() => setViewerOpen(true)}
                       />
@@ -712,8 +722,15 @@ export default function AttractionPage() {
                                 type="button"
                                 key={img.url}
                                 className="place-detail-tile"
-                                aria-label={last ? `${L.photos} +${rest}` : img.name || `${L.photos} ${i + 1}`}
-                                onClick={() => (last ? setTilesOpen(true) : setShownIndex(i))}
+                                aria-label={last ? (lang === 'en' ? `Show ${rest} more photos` : `사진 ${rest}장 더 보기`) : img.name || `${L.photos} ${i + 1}`}
+                                aria-expanded={last ? tilesOpen : undefined}
+                                onClick={() => {
+                                  if (last) setTilesOpen(true);
+                                  else {
+                                    setShownIndex(i);
+                                    heroOpenRef.current?.focus();
+                                  }
+                                }}
                               >
                                 <img src={img.url} alt="" loading="lazy" />
                                 {last && <span className="place-detail-tile-more">+{rest}</span>}
@@ -727,7 +744,7 @@ export default function AttractionPage() {
                   </div>
                 </>
               )}
-              {!shown && <AttractionDiorama attraction={attraction} lang={lang} />}
+              {!shown && <><p className="place-empty">{L.noPhotos}</p><AttractionDiorama attraction={attraction} lang={lang} /></>}
               <div className="place-detail-side">
                 {/* 행사 · 숙박 · 여행코스는 일반 이용 안내 대신 유형별 절이다 — 파생 값(이용시간·요금·주차)이
                     같은 원문 키에서 와서 두 번 나가기 때문이다. 서버 렌더와 같은 제목·라벨·순서. */}

@@ -7,6 +7,56 @@ import { clearCafeComparisonSelection } from '../cafeCompareSelectionStore';
 vi.mock('../cafeFavorites', () => ({ useCafeFavorites: () => ({ saved: [], toggle: vi.fn() }) }));
 const drink = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: key, brandName: key, menuName: `음료${key}`, sugarG: 0, caffeineMg: null, kcal: 20, caffeineStatus: 'UNDISCLOSED', temperature: 'ICE', sizeLabel: 'R', cupVolumeMl: 100, volumeMl: 100, volumeSource: 'ROW', priceKrw: null, ...patch } as CafeDrink);
 beforeEach(() => act(() => clearCafeComparisonSelection()));
+it.each([1, 4])('recovers a slot when %i selections disappear from filtered results', count => {
+  const items = Array.from({ length: count }, (_, i) => drink(String(i), { brandName: '같은 브랜드', menuName: '같은 메뉴', sizeLabel: `크기${i}` }));
+  const { rerender } = render(<MemoryRouter>{items.map(item => <CafeCompareToggle key={item.drinkKey} drink={item} />)}<CafeComparisonTray /></MemoryRouter>);
+  for (const item of items) fireEvent.click(screen.getByRole('button', { name: `${item.brandName} ${item.menuName} ICE ${item.sizeLabel} 비교 선택` }));
+  rerender(<MemoryRouter><CafeCompareToggle drink={drink('new')} /><CafeComparisonTray /></MemoryRouter>);
+  const tray = screen.getByLabelText('음료 비교함');
+  const removals = within(tray).getAllByRole('button', { name: /비교함에서 빼기$/ });
+  expect(removals).toHaveLength(count);
+  for (const item of items) expect(within(tray).getByRole('button', { name: new RegExp(`같은 브랜드.*같은 메뉴.*ICE.*${item.sizeLabel}.*비교함에서 빼기$`) })).toBeEnabled();
+  const add = screen.getByRole('button', { name: 'new 음료new ICE R 비교 선택' });
+  if (count === 4) expect(add).toBeDisabled();
+  fireEvent.click(removals[0]);
+  expect(add).toBeEnabled();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  if (count === 1) expect(screen.queryByLabelText('음료 비교함')).toBeNull();
+  else expect(screen.getByRole('status')).toHaveTextContent('비교 3/4개');
+  fireEvent.click(add);
+  expect(screen.getByRole('status')).toHaveTextContent(`비교 ${count}/4개`);
+});
+
+it('retains chosen basis on reopen and remount and resets on fresh selection', () => {
+  const toggles = <><CafeCompareToggle drink={drink('a')} basis="100ml" /><CafeCompareToggle drink={drink('b')} /></>;
+  const view = render(<MemoryRouter>{toggles}<CafeComparisonTray /></MemoryRouter>);
+  const pick = () => { fireEvent.click(screen.getByRole('button', { name: 'a 음료a ICE R 비교 선택' })); fireEvent.click(screen.getByRole('button', { name: 'b 음료b ICE R 비교 선택' })); };
+  const open = () => fireEvent.click(screen.getByRole('button', { name: '선택 음료 비교' }));
+  const close = () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  const basis = () => screen.getByRole('combobox', { name: '선택 음료 비교 기준' });
+  pick(); open();
+  expect(basis()).toHaveValue('100ml');
+  fireEvent.change(basis(), { target: { value: 'serving' } });
+  close(); open();
+  expect(basis()).toHaveValue('serving');
+  view.unmount();
+  render(<MemoryRouter>{toggles}<CafeComparisonTray /></MemoryRouter>);
+  open(); expect(basis()).toHaveValue('serving'); close();
+  fireEvent.click(screen.getByRole('button', { name: '선택 비우기' }));
+  pick(); open(); expect(basis()).toHaveValue('100ml');
+});
+
+it('closes an emptied sheet before a fresh first pick', () => {
+  render(<MemoryRouter><CafeCompareToggle drink={drink('a')} /><CafeCompareToggle drink={drink('b')} /><CafeComparisonTray /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'a 음료a ICE R 비교 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: 'b 음료b ICE R 비교 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '선택 음료 비교' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'a 음료a ICE R 비교 해제' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'b 음료b ICE R 비교 해제' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'a 음료a ICE R 비교 선택' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
 it('keeps up to four recipe selections across unmounts and permits removal at the limit', () => {
   const items = Array.from({ length: 5 }, (_, index) => drink(String(index)));
   const { rerender } = render(<MemoryRouter>{items.map(item => <CafeCompareToggle key={item.drinkKey} drink={item} />)}<CafeComparisonTray /></MemoryRouter>);

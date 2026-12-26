@@ -74,6 +74,20 @@ describe('RegionPage 이번 달 행사', () => {
     cleanup();
   });
 
+  it('filters districts by English name and preserves destinations', async () => {
+    respond([]);
+    renderAt('/regions/11');
+    expect(await screen.findByRole('link', { name: /종로구/ })).toHaveAttribute('href', '/regions/11110');
+    const search = screen.getByRole('searchbox', { name: '시·군·구 이름 검색' });
+    fireEvent.change(search, { target: { value: 'Jongno' } });
+    expect(screen.getByRole('link', { name: /종로구/ })).toHaveAttribute('href', '/regions/11110');
+    fireEvent.change(search, { target: { value: '없는지역' } });
+    expect(screen.queryByRole('link', { name: /종로구/ })).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('검색 결과가 없습니다.');
+    fireEvent.change(search, { target: { value: '' } });
+    expect(screen.getByRole('link', { name: /종로구/ })).toBeInTheDocument();
+  });
+
   it('시도 — 그 시도의 이번 달 행사를 시작일 순 최대 8건, 기간과 함께 그린다', async () => {
     respond(['601', '602'].map((id) => ev(id, '2026-10-10', '2026-10-31')));
     renderAt('/regions/11');

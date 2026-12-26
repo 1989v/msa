@@ -18,3 +18,10 @@ export function toggleCafeComparisonSelection(drink: CafeDrink, basis: "serving"
 }
 
 export const cafeComparisonSelectionBasis = () => selectedBasis;
+export function setCafeComparisonSelectionBasis(basis: "serving" | "100ml") {
+  selectedBasis = basis;
+  notify();
+}
+export function useCafeComparisonSelectionBasis() {
+  return useSyncExternalStore(callback => { listeners.add(callback); return () => { listeners.delete(callback); }; }, cafeComparisonSelectionBasis);
+}

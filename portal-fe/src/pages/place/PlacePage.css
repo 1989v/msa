@@ -3358,3 +3358,76 @@ html:has(.place-action-bar) .favorite-resume-notice {
     transition: none;
   }
 }
+
+/* Search controls and results share visible keyboard focus, including after detail return. */
+.place-page.place-hub .place-search-box {
+  min-width: 0;
+}
+
+.place-page.place-hub .place-search-box .place-search-input {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.place-page.place-hub :is(.place-btn, .place-chip, .place-lang-btn, .place-region-trigger,
+  .place-list-toggle, .place-crumb, .place-region-row):focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 3px;
+}
+
+.place-page.place-hub .place-card-title {
+  padding-inline-end: 1.75rem;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+@media (max-width: 899.98px) {
+  .place-page.place-hub .place-search-input {
+    /* Keep the keyboard from zooming the page on mobile Safari. */
+    font-size: 1rem;
+  }
+
+  .place-page.place-hub .place-btn,
+  .place-page.place-hub .place-chip,
+  .place-page.place-hub .place-lang-btn,
+  .place-page.place-hub .place-list-toggle {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .place-page.place-hub .place-lang-btn {
+    min-width: 44px;
+  }
+
+  .place-page.place-hub .place-lang-btn::after {
+    /* The button itself is now the full touch target. */
+    display: none;
+  }
+
+  .place-page.place-hub .place-card-meta {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+    white-space: normal;
+    line-height: 1.5;
+  }
+
+  .place-page.place-hub .place-card-meta > .place-card-region {
+    overflow-wrap: anywhere;
+  }
+
+  .place-page.place-hub .place-list {
+    /* Give focus outlines room inside the scrolling result container. */
+    padding: 0.25rem;
+    scroll-padding-block: 0.5rem;
+  }
+
+  .place-page.place-hub .place-card {
+    scroll-margin-block-start: 6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .place-page.place-hub .place-filter-row {
+    flex-wrap: wrap;
+  }
+}

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 구글 지도 SDK 타입을 들이지 않는다(googleMaps.ts 와 같은 방식) */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PlaceLang } from '../../api/placeApi';
 import { attractionPath, placeCategoryLabel } from '../../seo/copy.mjs';
 import { secureImageUrl } from './placeView';
@@ -30,9 +30,10 @@ const TEXT = {
     kind: { sight: '명소', stay: '숙소', event: '행사', amenity: '편의시설' } as Record<ExploreKind, string>,
     same: '같은 분류',
     self: '이 장소',
+    count: (shown: number, total: number) => `주변 ${total}곳 중 ${shown}곳 표시`,
     mapAria: '주변 지도',
     noMap: '지도를 표시할 수 없어 목록만 보여 줍니다',
-    more: (n: number) => `목록 더 보기 (${n})`,
+    more: (n: number) => `주변 장소 ${n}곳 더 보기`,
   },
   en: {
     title: 'Explore nearby',
@@ -40,6 +41,7 @@ const TEXT = {
     kind: { sight: 'Sights', stay: 'Stays', event: 'Events', amenity: 'Amenities' } as Record<ExploreKind, string>,
     same: 'Same type',
     self: 'This place',
+    count: (shown: number, total: number) => `Showing ${shown} of ${total} nearby places`,
     mapAria: 'Nearby map',
     noMap: 'The map is unavailable, so only the list is shown',
     more: (n: number) => `Show ${n} more`,
@@ -102,7 +104,9 @@ export default function NearbyExplore({
   const [filter, setFilter] = useState<ExploreKind | 'all'>('all');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [rowLimit, setRowLimit] = useState(NARROW_ROWS);
+  const listId = useId();
+  const focusNextRow = useRef<number | null>(null);
   // CSS 의 넓은 화면 기준(64rem)과 같은 조건 — 넓으면 목록 칸이 스크롤되므로 자르지 않는다
   const wide = useMediaQuery('(min-width: 64rem)');
   const mapDivRef = useRef<HTMLDivElement | null>(null);
@@ -118,8 +122,24 @@ export default function NearbyExplore({
     items.forEach((i) => { c[i.kind] += 1; });
     return c;
   }, [items]);
-  const visible = filter === 'all' ? items : items.filter((i) => i.kind === filter);
-  const rows = wide || expanded ? visible : visible.slice(0, NARROW_ROWS);
+  const selectedFilter = filter !== 'all' && counts[filter] === 0 ? 'all' : filter;
+  const selectedFilterRef = useRef(selectedFilter);
+  selectedFilterRef.current = selectedFilter;
+  const visible = selectedFilter === 'all' ? items : items.filter((i) => i.kind === selectedFilter);
+  const rows = wide ? visible : visible.slice(0, rowLimit);
+
+  function selectFilter(next: ExploreKind | 'all') {
+    setFilter(next);
+    setRowLimit(NARROW_ROWS);
+    setActiveId(null);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }
+
+  useEffect(() => {
+    if (focusNextRow.current == null) return;
+    listRef.current?.querySelectorAll<HTMLAnchorElement>('a')[focusNextRow.current]?.focus();
+    focusNextRow.current = null;
+  }, [rowLimit]);
 
   // 지도와 마커 — 항목이 바뀔 때만 다시 만든다. 강조·거르기는 아래 effect 가 기존 마커를 고친다.
   useEffect(() => {
@@ -152,12 +172,15 @@ export default function NearbyExplore({
           });
           marker.addListener('click', () => {
             scrollToActive.current = true;
+            setRowLimit(items.length);
             setActiveId(item.id);
           });
           markersRef.current.set(item.id, marker);
         });
         setMapFailed(false);
-        fit(maps, map, center, items, 'all');
+        const currentFilter = selectedFilterRef.current;
+        items.forEach((item) => markersRef.current.get(item.id)?.setVisible(currentFilter === 'all' || item.kind === currentFilter));
+        fit(maps, map, center, items, currentFilter);
       })
       .catch(() => {
         if (!cancelled) setMapFailed(true);
@@ -175,11 +198,11 @@ export default function NearbyExplore({
     const map = mapRef.current;
     if (!maps || !map || !center) return;
     items.forEach((item) => {
-      markersRef.current.get(item.id)?.setVisible(filter === 'all' || item.kind === filter);
+      markersRef.current.get(item.id)?.setVisible(selectedFilter === 'all' || item.kind === selectedFilter);
     });
-    fit(maps, map, center, items, filter);
+    fit(maps, map, center, items, selectedFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [selectedFilter]);
 
   // 강조 — 마커를 키우고, 마커를 눌렀으면 목록이 따로 스크롤되는 넓은 화면에서 그 줄을 보이게 한다
   useEffect(() => {
@@ -198,7 +221,7 @@ export default function NearbyExplore({
     const list = listRef.current;
     if (!activeId || !list || list.scrollHeight <= list.clientHeight) return;
     const row = list.querySelector<HTMLElement>(`[data-explore-id="${CSS.escape(activeId)}"]`);
-    if (row) list.scrollTo({ top: row.offsetTop - list.offsetTop - 8, behavior: 'smooth' });
+    if (row) list.scrollTo({ top: row.offsetTop - list.offsetTop - 8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [activeId, items]);
 
   if (items.length === 0) return null;
@@ -219,7 +242,7 @@ export default function NearbyExplore({
         )}
         <div className="place-explore-side">
           <div className="place-explore-filters" role="group" aria-label={T.title}>
-            <button type="button" className="place-explore-filter" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
+            <button type="button" className="place-explore-filter" aria-pressed={selectedFilter === 'all'} aria-controls={listId} onClick={() => selectFilter('all')}>
               {T.all} {items.length}
             </button>
             {KINDS.filter((k) => counts[k] > 0).map((k) => (
@@ -228,15 +251,17 @@ export default function NearbyExplore({
                 key={k}
                 className="place-explore-filter"
                 data-kind={k}
-                aria-pressed={filter === k}
-                onClick={() => setFilter(k)}
+                aria-pressed={selectedFilter === k}
+                aria-controls={listId}
+                onClick={() => selectFilter(k)}
               >
                 <i aria-hidden className="place-explore-dot" data-kind={k} />
                 {T.kind[k]} {counts[k]}
               </button>
             ))}
           </div>
-          <ul ref={listRef} className="place-explore-list">
+          <p role="status" aria-live="polite" aria-atomic="true">{T.count(rows.length, visible.length)}</p>
+          <ul id={listId} ref={listRef} className="place-explore-list" aria-label={T.title}>
             {rows.map((item) => (
               <li
                 key={item.id}
@@ -279,8 +304,11 @@ export default function NearbyExplore({
             ))}
           </ul>
           {rows.length < visible.length && (
-            <button type="button" className="place-detail-more" onClick={() => setExpanded(true)}>
-              {T.more(visible.length - rows.length)}
+            <button type="button" className="place-detail-more" aria-controls={listId} onClick={() => {
+              focusNextRow.current = rows.length;
+              setRowLimit((limit) => limit + NARROW_ROWS);
+            }}>
+              {T.more(Math.min(NARROW_ROWS, visible.length - rows.length))}
             </button>
           )}
         </div>

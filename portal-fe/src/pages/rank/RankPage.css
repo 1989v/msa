@@ -313,3 +313,20 @@
   .rank-row__score { grid-area: score; text-align: right; }
   .rank-row__nav { grid-area: nav; justify-self: end; }
 }
+
+/* Hub-only discovery controls; board rows retain their existing layout. */
+.rank-hub__heading { margin: 0 0 var(--ko-space-4); font-size: 1.25rem; }
+.rank-hub__gas { display: flex; flex-direction: column; gap: var(--ko-space-4); }
+.rank-hub__summary { margin: 0 0 var(--ko-space-4); color: var(--ko-text-secondary); }
+.rank-hub .rank-select, .rank-hub .kh-button { min-height: 44px; }
+.rank-hub .rank-card { min-width: 0; overflow-wrap: anywhere; }
+.rank-hub .rank-card__topname { min-width: 0; white-space: normal; }
+.rank-hub .rank-card__top { flex-wrap: wrap; }
+.rank-hub .rank-card:focus-visible, .rank-hub .kh-button:focus-visible {
+  outline: var(--ko-focus-ring); outline-offset: var(--ko-focus-ring-offset);
+}
+@media (max-width: 40rem) {
+  .rank-hub .rank-grid { grid-template-columns: minmax(0, 1fr); }
+  .rank-hub .rank-field { flex: 1; min-width: 0; }
+  .rank-hub .rank-select { width: 100%; }
+}

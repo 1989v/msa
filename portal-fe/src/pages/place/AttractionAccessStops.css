@@ -1,0 +1,58 @@
+.place-access[data-place-section='access'] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.place-access-stops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.place-access-stops-actions .place-btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.place-access-stops-actions .place-btn:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 3px;
+}
+
+.place-access .place-access-list {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.place-access-stops-row {
+  padding-block: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.place-access-stops-name {
+  font-weight: 500;
+}
+
+.place-access-stops-distance {
+  display: inline-block;
+  color: var(--ko-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.place-access .place-access-note {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.place-access [role='status']:empty {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .place-access-stops-distance {
+    display: block;
+  }
+}

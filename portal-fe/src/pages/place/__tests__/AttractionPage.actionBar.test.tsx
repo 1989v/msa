@@ -329,7 +329,6 @@ describe('절 이동 줄 (≤640px)', () => {
       ['요약', '#place-sec-summary'],
       ['가는 법', '#place-sec-access'],
       ['방문 정보', '#place-sec-info'],
-      ['주변', '#place-sec-nearby'],
     ]);
     const info = document.getElementById('place-sec-info')!;
     expect(info).toHaveClass('place-info-tabs');
@@ -356,12 +355,12 @@ describe('절 이동 줄 (≤640px)', () => {
     expect(clicks().filter((e) => e.sectionId === 'SECTION_JUMP').map((e) => e.payload)).toEqual([{ target: 'access' }]);
   });
 
-  it('대상이 DOM 에 없으면(주변 목록이 비어 절이 없음) 클릭이 아무것도 하지 않는다', async () => {
+  it('주변 목록이 비어 절이 없으면 주변 이동 링크도 없다', async () => {
     renderAt();
     await screen.findByRole('heading', { level: 1, name: '경복궁' });
     const before = document.activeElement;
     expect(document.getElementById('place-sec-nearby')).toBeNull();
-    fireEvent.click(within(jump()).getByRole('link', { name: '주변' }));
+    expect(within(jump()).queryByRole('link', { name: '주변' })).toBeNull();
     expect(document.activeElement).toBe(before);
     expect(clicks().filter((e) => e.sectionId === 'SECTION_JUMP')).toHaveLength(0);
   });

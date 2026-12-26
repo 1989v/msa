@@ -15,8 +15,8 @@ import { nearestRegion } from './googleMaps';
  * 단다 — 자동으로 고르지 않는다. 지금 있는 곳이 곧 가려는 곳은 아니다.
  */
 const UI = {
-  ko: { label: '지역 선택', all: '전체 지역', allIn: '전체', back: '‹ 시·도', loading: '지역을 불러오는 중…', near: '현재 위치' },
-  en: { label: 'Choose a region', all: 'All regions', allIn: 'All', back: '‹ Provinces', loading: 'Loading regions…', near: 'Near you' },
+  ko: { label: '지역 선택', all: '전체 지역', allIn: '전체', back: '‹ 시·도', loading: '지역을 불러오는 중…', search: '지역 이름 검색', empty: '검색 결과가 없습니다.', failed: '지역을 불러오지 못했습니다.', retry: '다시 불러오기', near: '현재 위치' },
+  en: { label: 'Choose a region', all: 'All regions', allIn: 'All', back: '‹ Provinces', loading: 'Loading regions…', search: 'Search region names', empty: 'No matching regions.', failed: 'Could not load regions.', retry: 'Reload regions', near: 'Near you' },
 } as const;
 
 function label(region: AdministrativeRegion, lang: PlaceLang): string {
@@ -45,14 +45,18 @@ export default function RegionSheet({
   const L = UI[lang];
   // 시트 안 탐색 위치 — 선택과 별개다. 고르기 전까지는 바깥 상태를 건드리지 않는다.
   const [browseSido, setBrowseSido] = useState<string | null>(sidoCode);
+  const [search, setSearch] = useState('');
+  const browse = (code: string | null) => { setBrowseSido(code); setSearch(''); };
+  const matches = (region: AdministrativeRegion) =>
+    [region.name, region.nameEn].some((name) => name?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
 
-  const { data: sidos, isLoading } = useQuery({
+  const { data: sidos, isLoading, isError: sidoError, refetch: reloadSidos } = useQuery({
     queryKey: ['administrative-regions', 'SIDO', lang],
     queryFn: () => fetchAdministrativeRegions({ level: 'SIDO', lang }),
     staleTime: 30 * 60_000,
   });
 
-  const { data: sigungus } = useQuery({
+  const { data: sigungus, isLoading: loadingDistricts, isError: districtError, refetch: reloadDistricts } = useQuery({
     queryKey: ['administrative-regions', 'SIGUNGU', browseSido, lang],
     queryFn: () => fetchAdministrativeRegions({ level: 'SIGUNGU', parent: browseSido!, lang }),
     enabled: browseSido != null,
@@ -71,8 +75,23 @@ export default function RegionSheet({
     ? [...(sidos ?? [])].sort((a, b) => Number(b.code === nearCode) - Number(a.code === nearCode))
     : (sidos ?? []);
 
+  const hasError = sidoError || Boolean(current && districtError);
+  const retryFailed = () => {
+    if (sidoError) void reloadSidos();
+    if (current && districtError) void reloadDistricts();
+  };
+
   return (
     <KhSheet label={L.label} onClose={onClose} className={className}>
+      <label className="place-region-hint">
+        {L.search}
+        <input type="search" className="place-search-input" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </label>
+      {hasError && (
+        <p role="alert" className="place-region-hint">{L.failed} <button type="button" className="place-btn" onClick={retryFailed}>{L.retry}</button></p>
+      )}
+      {current && loadingDistricts && <p role="status" className="place-region-hint">{L.loading}</p>}
+      {search.trim() && !hasError && !isLoading && !(current && loadingDistricts) && !(current ? sigungus ?? [] : orderedSidos).some(matches) && <p role="status" className="place-region-hint">{L.empty}</p>}
       {isLoading && <p className="place-region-hint">{L.loading}</p>}
 
       {!isLoading && !current && (
@@ -87,13 +106,13 @@ export default function RegionSheet({
               <span>{L.all}</span>
             </button>
           </li>
-          {orderedSidos.map((region) => (
+          {orderedSidos.filter(matches).map((region) => (
             <li key={region.code}>
               <button
                 type="button"
                 className="place-region-row kh-press"
                 aria-current={region.code === sidoCode ? 'true' : undefined}
-                onClick={() => setBrowseSido(region.code)}
+                onClick={() => browse(region.code)}
               >
                 <span>
                   {region.code === nearCode && <span className="place-region-near">{L.near}</span>}
@@ -114,7 +133,7 @@ export default function RegionSheet({
       {!isLoading && current && (
         <ul className="place-region-sheet-list">
           <li>
-            <button type="button" className="place-region-row kh-press" onClick={() => setBrowseSido(null)}>
+            <button type="button" className="place-region-row kh-press" onClick={() => browse(null)}>
               <span className="place-region-row-back">{L.back}</span>
             </button>
           </li>
@@ -133,7 +152,7 @@ export default function RegionSheet({
               )}
             </button>
           </li>
-          {(sigungus ?? []).map((region) => {
+          {(sigungus ?? []).filter(matches).map((region) => {
             // 호출자 계약 — sigunguCode 는 시도 2자리를 뗀 나머지다(행정구역 코드 5자리 중 뒤 3자리)
             const shortCode = region.code.slice(2);
             return (
@@ -141,7 +160,7 @@ export default function RegionSheet({
                 <button
                   type="button"
                   className="place-region-row kh-press"
-                  aria-current={shortCode === sigunguCode ? 'true' : undefined}
+                  aria-current={sidoCode === current.code && shortCode === sigunguCode ? 'true' : undefined}
                   onClick={() => pick({ sidoCode: region.parentCode, sigunguCode: shortCode, region })}
                 >
                   <span>{label(region, lang)}</span>
