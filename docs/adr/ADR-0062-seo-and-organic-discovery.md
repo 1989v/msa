@@ -103,6 +103,9 @@ location = /sitemap.xml { try_files /seo/$host/sitemap.xml =404; }
 가상여행 페이지(place 의 디오라마, game 의 산책 · 쉼터)는 라우터에도 카탈로그에도 없는 정적 HTML 이라
 `src/pages/spaces/experiences.mjs` 의 목록에서 호스트별 sitemap 으로 보낸다. 디오라마는 모든 호스트가 같은 파일을
 내므로 빌드가 place 주소를 canonical 로 넣는다. `public/dioramas` 에 HTML 을 더하고 목록에 안 적으면 테스트가 막는다.
+구글봇은 파일마다 압축을 푼 크기로 앞 2MB 까지만 읽으므로
+([Googlebot](https://developers.google.com/search/docs/crawling-indexing/googlebot)), 이를 넘는 디오라마 HTML 은 빌드가
+뷰어 스크립트를 옆 파일로 빼고, 그래도 넘으면 빌드를 세운다.
 
 게임 sitemap 은 142 URL(허브 2 + 장르 18 + 상세 122, 2026-08-19 기준 61종 × 2언어)이었으며,
 각 URL 에 `xhtml:link` hreflang 대체 주소를 붙인다.

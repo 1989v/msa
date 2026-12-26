@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dioramaPages, portalPageHtml, renderGameSitemap, spaceSitemapEntries, withDioramaMeta } from '../../../scripts/prerender-seo.mjs';
+import { GOOGLEBOT_FILE_LIMIT, dioramaFiles, dioramaPages, portalPageHtml, renderGameSitemap, spaceSitemapEntries, withDioramaMeta } from '../../../scripts/prerender-seo.mjs';
 import { extractRoutes, permitsRoute } from '../../../scripts/spa-routes.mjs';
 import { GAME_ORIGIN, PLACE_ORIGIN, PORTAL_PAGES } from '../copy.mjs';
 import { SPACE_EXHIBITS, SPACE_EXPERIENCES } from '../../pages/spaces/experiences.mjs';
@@ -55,6 +55,25 @@ describe('가상여행 정적 페이지', () => {
       expect(existsSync(`public${page.image}`)).toBe(true);
       expect(withDioramaMeta(html, page)).toBe(html);
     }
+  });
+
+  it('내보내는 디오라마 HTML 은 구글봇이 끝까지 읽는 크기이고 뺀 스크립트는 원본 그대로다', () => {
+    for (const page of dioramaPages()) {
+      const source = readFileSync(`public/${page.file}`, 'utf8');
+      const files = dioramaFiles(source, page);
+      const html = files.find((f) => f.file === page.file)!.body;
+      expect(Buffer.byteLength(html)).toBeLessThanOrEqual(GOOGLEBOT_FILE_LIMIT);
+      const script = files.find((f) => f.file.endsWith('.js'));
+      const rejoined = script
+        ? html.replace(`<script src="${script.file.split('/').pop()}">`, () => `<script>${script.body}`)
+        : html;
+      expect(rejoined === withDioramaMeta(source, page)).toBe(true);
+    }
+  });
+
+  it('스크립트를 빼도 한도를 넘는 디오라마는 빌드를 세운다', () => {
+    const big = `<head><title>t</title><meta name="description" content="d"></head>${'가'.repeat(GOOGLEBOT_FILE_LIMIT)}`;
+    expect(() => dioramaFiles(big, dioramaPages()[0])).toThrow(/2MB/);
   });
 
   it('제목이나 설명이 없는 디오라마는 빌드를 세운다', () => {

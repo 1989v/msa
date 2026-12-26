@@ -15,9 +15,10 @@ import { gamePlayGuide, gameSelectionGuide } from '../src/seo/gameGuide.mjs';
  * API 가 닿지 않으면 프리렌더는 건너뛰고 robots/sitemap 만 남긴 뒤 성공으로 끝낸다 —
  * SEO 자산 때문에 이미지 빌드가 깨지면 안 된다.
  */
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   attractionPath,
@@ -270,7 +271,7 @@ async function main() {
   await renderAdsConsoleShell(shell);
   await renderBlogHub(shell, blog);
   for (const { path, html } of blogCategoryPages(shell, blog)) await emit(path, html);
-  await addDioramaMeta();
+  await writeDioramaPages();
 
   if (games.length === 0) {
     console.warn('[seo] 게임 카탈로그가 비어 게임 프리렌더를 건너뜁니다');
@@ -2564,10 +2565,32 @@ export function dioramaPages() {
     });
 }
 
-async function addDioramaMeta() {
+/** 구글봇은 파일마다 압축을 푼 크기로 앞 2MB 까지만 읽는다. */
+export const GOOGLEBOT_FILE_LIMIT = 2 * 1024 * 1024;
+
+/**
+ * 디오라마 HTML 하나로 내보낼 파일 목록. 뷰어 스크립트를 통째로 품어 구글봇 한도를 넘는 HTML 은
+ * 가장 큰 스크립트를 옆 파일로 뺀다. 이름에 내용 해시를 넣어 CDN 이 옛 스크립트를 내주지 않게 한다.
+ */
+export function dioramaFiles(source, page) {
+  const html = withDioramaMeta(source, page);
+  if (Buffer.byteLength(html) <= GOOGLEBOT_FILE_LIMIT) return [{ file: page.file, body: html }];
+  const [script] = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].sort((a, b) => b[1].length - a[1].length);
+  const hash = createHash('sha256').update(script?.[1] ?? '').digest('hex').slice(0, 16);
+  const file = page.file.replace(/\.html$/, `.${hash}.js`);
+  const slim = script
+    ? `${html.slice(0, script.index)}<script src="${basename(file)}"></script>${html.slice(script.index + script[0].length)}`
+    : html;
+  if (Buffer.byteLength(slim) > GOOGLEBOT_FILE_LIMIT) {
+    throw new PartialSeoFailure(`디오라마 HTML 이 구글봇 한도 2MB 를 넘습니다: ${page.href}`);
+  }
+  return [{ file, body: script[1] }, { file: page.file, body: slim }];
+}
+
+async function writeDioramaPages() {
   for (const page of dioramaPages()) {
-    const file = resolve(DIST, page.file);
-    await writeFile(file, withDioramaMeta(await readFile(file, 'utf8'), page));
+    const source = await readFile(resolve(DIST, page.file), 'utf8');
+    for (const { file, body } of dioramaFiles(source, page)) await writeFile(resolve(DIST, file), body);
   }
 }
 
