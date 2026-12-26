@@ -1,0 +1,72 @@
+.my-orders-filters {
+  margin-bottom: var(--ko-space-5);
+  padding: var(--ko-space-4);
+  border: 1px solid var(--kh-card-border);
+  border-radius: var(--kh-radius-card);
+  background: var(--kh-card);
+}
+
+.my-orders-filters .my-orders-filters-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--ko-space-3);
+}
+
+.my-orders-filters .my-orders-filters-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ko-space-2);
+  font-size: var(--ko-text-sm);
+  font-family: var(--kh-font-label);
+}
+
+.my-orders-filters select,
+.my-orders-filters input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--ko-space-2) var(--ko-space-3);
+  border: 1px solid var(--ko-border-default);
+  border-radius: var(--kh-radius);
+  background: var(--ko-surface-1);
+  color: var(--ko-text-primary);
+  font: inherit;
+  font-size: var(--ko-text-base);
+}
+
+.my-orders-filters input::placeholder {
+  color: var(--ko-text-muted);
+}
+
+.my-orders-filters select:focus-visible,
+.my-orders-filters input:focus-visible {
+  outline: 2px solid var(--ko-accent-primary);
+  outline-offset: 2px;
+}
+
+.my-orders-filters .my-orders-filters-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ko-space-2);
+  margin-top: var(--ko-space-3);
+}
+
+.my-orders-filters-summary p {
+  margin: 0;
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-orders-filters button {
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .my-orders-filters .my-orders-filters-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   adsErrorMessage,
@@ -16,6 +16,7 @@ import CampaignEditor from './CampaignEditor';
 import ConsoleDashboard from './ConsoleDashboard';
 import ConsoleReports from './ConsoleReports';
 import TopUpForm from './TopUpForm';
+import PlacementGuidePage from './PlacementGuidePage';
 import { consoleHref } from './consoleView';
 import './AdsConsole.css';
 
@@ -36,19 +37,29 @@ const VIEW_TITLE: Record<ConsoleView, string> = {
  */
 export default function AdsConsolePage({ view }: { view: ConsoleView }) {
   useHeritageSurface();
-  useSeo(adsConsoleMeta(VIEW_TITLE[view]));
+  const location = useLocation();
+  const showGuide = view === 'dashboard' && new URLSearchParams(location.search).get('guide') === 'placements';
+  useSeo(adsConsoleMeta(showGuide ? '광고 위치 안내' : VIEW_TITLE[view]));
   const loggedIn = isLoggedIn();
 
   useEffect(() => {
     // 로그인은 apex 한 곳이다 (ADR-0079). 여기서 그리면 OAuth 콜백이 이 호스트로 잡힌다.
-    if (!loggedIn) window.location.replace(buildLoginHref());
-  }, [loggedIn]);
+    if (!loggedIn && !showGuide) window.location.replace(buildLoginHref());
+  }, [loggedIn, showGuide]);
 
   const me = useQuery({
     queryKey: ['ads', 'me'],
     queryFn: fetchAdvertiserMe,
-    enabled: loggedIn,
+    enabled: loggedIn && !showGuide,
   });
+
+  if (showGuide) {
+    return (
+      <ConsoleFrame>
+        <PlacementGuidePage loggedIn={loggedIn} />
+      </ConsoleFrame>
+    );
+  }
 
   if (!loggedIn) {
     return (
@@ -100,7 +111,12 @@ export default function AdsConsolePage({ view }: { view: ConsoleView }) {
           {advertiser.suspendReason && <span className="adc-suspended__reason">사유: {advertiser.suspendReason}</span>}
         </div>
       )}
-      {view === 'dashboard' && <ConsoleDashboard advertiser={advertiser} readOnly={readOnly} />}
+      {view === 'dashboard' && (
+        <>
+          <Link className="adc-link" to={`${consoleHref('')}?guide=placements`}>광고 위치 안내</Link>
+          <ConsoleDashboard advertiser={advertiser} readOnly={readOnly} />
+        </>
+      )}
       {view === 'top-up' && <TopUpForm advertiser={advertiser} readOnly={readOnly} />}
       {view === 'campaign-new' && <CampaignEditor readOnly={readOnly} />}
       {view === 'campaign' && <CampaignEditor readOnly={readOnly} existing />}
@@ -189,6 +205,7 @@ function RegisterAdvertiser() {
       <p className="adc-entry__text">
         1989v 서비스 지면에 광고를 내려면 광고주로 등록합니다. 크레딧은 가상으로 발행되고 실제 결제는 없습니다.
       </p>
+      <Link className="adc-link" to={`${consoleHref('')}?guide=placements`}>광고 위치 안내</Link>
       <label className="adc-field">
         <span className="adc-field__label">광고주 이름</span>
         <input

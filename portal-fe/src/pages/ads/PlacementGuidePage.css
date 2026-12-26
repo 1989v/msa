@@ -1,0 +1,16 @@
+.adg-page { display: grid; gap: var(--ko-space-6); word-break: keep-all; overflow-wrap: anywhere; }
+.adg-header { display: grid; justify-items: start; gap: var(--ko-space-3); }
+.adg-page p { margin: 0; color: var(--ko-text-secondary); line-height: var(--ko-leading-relaxed); }
+.adg-page .adg-note { font-size: var(--ko-text-sm); }
+.adg-jumps { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
+.adg-jumps a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); color: var(--ko-text-primary); border: 1px solid var(--ko-border-default); border-radius: var(--ko-radius-md); text-underline-offset: 3px; }
+.adg-jumps a:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.adg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ko-space-4); }
+.adg-placement { min-width: 0; padding: var(--ko-space-5); border: 1px solid var(--ko-border-subtle); border-radius: var(--ko-radius-lg); background: var(--ko-surface-1); scroll-margin-top: var(--ko-space-6); }
+.adg-placement h2 { margin: 0 0 var(--ko-space-2); font-size: var(--ko-text-xl); }
+.adg-diagram { display: grid; gap: var(--ko-space-2); list-style: none; margin: var(--ko-space-4) 0 0; padding: var(--ko-space-3); border: 1px solid var(--ko-border-default); border-radius: var(--ko-radius-md); background: var(--ko-surface-0); }
+.adg-block { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--ko-space-2); min-height: 44px; padding: var(--ko-space-3); background: var(--ko-surface-2); color: var(--ko-text-secondary); text-align: center; font-size: var(--ko-text-sm); }
+.adg-block--large { min-height: 88px; }
+.adg-block--ad { border: 2px solid var(--ko-accent-primary); color: var(--ko-text-primary); font-weight: 600; }
+.adg-badge { font-size: var(--ko-text-xs); padding: var(--ko-space-1) var(--ko-space-2); border: 1px solid var(--ko-border-default); border-radius: var(--ko-radius-sm); }
+@media (max-width: 640px) { .adg-grid { grid-template-columns: minmax(0, 1fr); } .adg-placement { padding: var(--ko-space-4); } }

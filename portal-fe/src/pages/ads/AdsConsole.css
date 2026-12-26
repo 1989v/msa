@@ -1244,3 +1244,60 @@
     transition: none;
   }
 }
+
+/* 캠페인 목록 검색과 상태 선택 */
+.adc-campaign-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ko-space-3);
+  min-width: 0;
+}
+
+.adc-campaign-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ko-space-3);
+}
+
+.adc-campaign-filters input,
+.adc-campaign-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--ko-space-2) var(--ko-space-3);
+  border: 1px solid var(--ko-border-default);
+  border-radius: var(--ko-radius-md);
+  background: var(--ko-surface-1);
+  color: var(--ko-text-primary);
+  font: inherit;
+}
+
+.adc-campaign-filters .adc-btn {
+  min-height: 44px;
+}
+
+.adc-campaign-filters input:focus-visible,
+.adc-campaign-filters select:focus-visible,
+.adc-campaign-scroll:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.adc-campaign-table td:first-child {
+  min-width: 10rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+
+.adc-campaign-table td:first-child .adc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .adc-campaign-filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  }
+}

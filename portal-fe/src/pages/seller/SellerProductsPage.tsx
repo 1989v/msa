@@ -89,6 +89,25 @@ export default function SellerProductsPage() {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [editing, setEditing] = useState<Editing>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [saleStatus, setSaleStatus] = useState('');
+  const [stockStatus, setStockStatus] = useState('');
+  const searchTerm = query.trim().toLocaleLowerCase();
+  const visibleProducts = load.kind === 'ready'
+    ? load.products.filter((product) => {
+        const matchesQuery = [product.name, product.brand, product.category, String(product.id)]
+          .some((value) => value?.toLocaleLowerCase().includes(searchTerm));
+        const matchesSale = !saleStatus || product.status === saleStatus;
+        const matchesStock = !stockStatus
+          || (stockStatus === 'available' ? product.stock > 0 : product.stock === 0);
+        return matchesQuery && matchesSale && matchesStock;
+      })
+    : [];
+  const resetFilters = () => {
+    setQuery('');
+    setSaleStatus('');
+    setStockStatus('');
+  };
 
   const reload = useCallback(async () => setLoad(await loadSellerProducts()), []);
 
@@ -197,33 +216,92 @@ export default function SellerProductsPage() {
                 <p className="kh-status-title">아직 등록한 상품이 없습니다</p>
               </div>
             ) : (
-              <ul className="seller-product-list">
-                {load.products.map((p) => (
-                  <li key={p.id} className="seller-product-row">
-                    <div className="seller-product-main">
-                      <span className="shop-product-name">{p.name}</span>
-                      <span className="seller-product-meta">
-                        <span className="seller-num">{formatWon(p.price)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="seller-num">재고 {p.stock}</span>
-                        <span className="shop-badge shop-badge-stock">
-                          {PRODUCT_STATUS_LABEL[p.status] ?? p.status}
-                        </span>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="kh-button kh-button-ghost"
-                      onClick={() => {
-                        setNotice(null);
-                        setEditing({ mode: 'edit', product: p });
-                      }}
+              <>
+                <section className="seller-product-filters" aria-label="상품 찾기">
+                  <div className="seller-field seller-product-search">
+                    <label className="seller-label" htmlFor="seller-product-search">상품 검색</label>
+                    <input
+                      id="seller-product-search"
+                      type="search"
+                      className="kh-field"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="상품명, 브랜드, 카테고리, 상품 번호"
+                    />
+                  </div>
+                  <div className="seller-field">
+                    <label className="seller-label" htmlFor="seller-sale-status">판매 상태</label>
+                    <select
+                      id="seller-sale-status"
+                      className="kh-field"
+                      value={saleStatus}
+                      onChange={(event) => setSaleStatus(event.target.value)}
                     >
-                      수정
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      <option value="">전체</option>
+                      <option value="ACTIVE">판매 중</option>
+                      <option value="INACTIVE">판매 중지</option>
+                    </select>
+                  </div>
+                  <div className="seller-field">
+                    <label className="seller-label" htmlFor="seller-stock-status">재고 상태</label>
+                    <select
+                      id="seller-stock-status"
+                      className="kh-field"
+                      value={stockStatus}
+                      onChange={(event) => setStockStatus(event.target.value)}
+                    >
+                      <option value="">전체</option>
+                      <option value="available">재고 있음</option>
+                      <option value="empty">재고 없음</option>
+                    </select>
+                  </div>
+                  <button type="button" className="kh-button kh-button-ghost" onClick={resetFilters}>초기화</button>
+                </section>
+                <p className="seller-product-count seller-num" role="status" aria-live="polite" aria-atomic="true">
+                  전체 {load.products.length}개 중 {visibleProducts.length}개
+                </p>
+                {visibleProducts.length === 0 ? (
+                  <div className="kh-status">
+                    <p className="kh-status-title">조건에 맞는 상품이 없습니다</p>
+                    <p>검색어나 필터를 바꿔 주세요.</p>
+                  </div>
+                ) : (
+                  <ul className="seller-product-list">
+                    {visibleProducts.map((p) => (
+                      <li key={p.id} className="seller-product-row">
+                        <div className="seller-product-main">
+                          <span className="shop-product-name">{p.name}</span>
+                          <span className="seller-product-meta">
+                            <span>상품 번호 {p.id}</span>
+                            {p.brand && <span>브랜드 {p.brand}</span>}
+                            {p.category && <span>카테고리 {p.category}</span>}
+                          </span>
+                          <span className="seller-product-meta">
+                            <span className="seller-num">{formatWon(p.price)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className={`seller-num${p.stock === 0 ? ' seller-stock-empty' : ''}`}>
+                              {p.stock === 0 ? '재고 없음' : `재고 ${p.stock}개`}
+                            </span>
+                            <span className="shop-badge shop-badge-stock">
+                              {PRODUCT_STATUS_LABEL[p.status] ?? p.status}
+                            </span>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="kh-button kh-button-ghost"
+                          onClick={() => {
+                            setNotice(null);
+                            setEditing({ mode: 'edit', product: p });
+                          }}
+                        >
+                          수정
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             )}
           </>
         )}

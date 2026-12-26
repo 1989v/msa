@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ShopHeader from '../components/ShopHeader';
 import {
   createOrderSheet,
@@ -24,6 +24,13 @@ export default function ShopProductDetailPage() {
   useHeritageSurface();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const requestedReturnTo: unknown = location.state?.shopReturnTo;
+  const returnTo = typeof requestedReturnTo === 'string'
+    && requestedReturnTo === requestedReturnTo.trim()
+    && /^\/shop(?:\?[^#\\\s]*)?$/.test(requestedReturnTo)
+    ? requestedReturnTo
+    : '/shop';
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,6 +113,9 @@ export default function ShopProductDetailPage() {
     <div className="shop-page">
       <ShopHeader />
       <main className="shop-container shop-container-narrow">
+        <p className="shop-detail-row">
+          <Link to={returnTo} className="shop-btn-secondary">상품 목록으로</Link>
+        </p>
         {loading && <div className="shop-skeleton-card" aria-hidden="true" />}
 
         {!loading && error && (

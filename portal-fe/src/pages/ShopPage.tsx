@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import ShopHeader from '../components/ShopHeader';
 import Footer from '../components/Footer';
 import { portalTitle, portalUrl } from '../seo/copy.mjs';
@@ -81,14 +81,27 @@ export default function ShopPage() {
     canonical: portalUrl('/shop'),
   });
   const navigate = useNavigate();
-  const [keywordInput, setKeywordInput] = useState('');
-  const [keyword, setKeyword] = useState(''); // 제출된 검색어
-  const [page, setPage] = useState(0);
+  const location = useLocation();
+  const shopReturnTo = `/shop${location.search}`;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = (searchParams.get('q') ?? '').trim();
+  const pageParam = searchParams.get('page') ?? '1';
+  const pageNumber = Number(pageParam);
+  const page = /^\d+$/.test(pageParam) && Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber - 1 : 0;
+  const [keywordInput, setKeywordInput] = useState(keyword);
+  const [retry, setRetry] = useState(0);
+  const updateQuery = (query: string, nextPage = 0) => {
+    const next = new URLSearchParams(searchParams);
+    if (query) next.set('q', query); else next.delete('q');
+    if (nextPage > 0) next.set('page', String(nextPage + 1)); else next.delete('page');
+    setSearchParams(next);
+  };
+  useEffect(() => { setKeywordInput(keyword); }, [keyword]);
   const [data, setData] = useState<PageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // 선물 상자의 후보 — 지금 모드(둘러보기/검색)의 결과 가운데 무작위 한 쪽(60개)을 담는다
-  const [pick, setPick] = useState<{ items: DisplayProduct[]; searchId: string | null } | null>(null);
+  const [pick, setPick] = useState<{ items: DisplayProduct[]; searchId: string | null; query: string } | null>(null);
   const [pickError, setPickError] = useState(false);
   // 쪽을 고르려면 전체 건수를 알아야 해서 목록이 온 뒤에 부른다. 쪽을 넘길 때는 다시 부르지 않는다
   const poolQuery = data ? data.query : null;
@@ -105,7 +118,7 @@ export default function ShopPage() {
       : searchProducts(poolQuery, randomPage, 60).then((r) => ({ items: r.products.map(fromSearch), searchId: r.searchId }));
     load
       .then((r) => {
-        if (!cancelled) setPick(r);
+        if (!cancelled) setPick({ ...r, query: poolQuery });
       })
       .catch(() => {
         if (!cancelled) setPickError(true);
@@ -171,37 +184,51 @@ export default function ShopPage() {
     return () => {
       cancelled = true;
     };
-  }, [keyword, page]);
+  }, [keyword, page, retry]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    suggestionRequest.current += 1;
     setSuggestions([]);
-    setKeyword(keywordInput.trim());
-    setPage(0);
+    setSuggestOpen(false);
+    setActiveSuggestion(-1);
+    updateQuery(keywordInput.trim());
   };
 
   // 자동완성 — 200ms 디바운스, 제출된 검색어와 같으면 생략
   const [suggestions, setSuggestions] = useState<ProductSuggestion[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const suggestionRequest = useRef(0);
   useEffect(() => {
+    if (suggestOpen && activeSuggestion >= 0) {
+      document.getElementById(`shop-suggest-${activeSuggestion}`)?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [activeSuggestion, suggestOpen]);
+  useEffect(() => {
+    let cancelled = false;
+    const request = ++suggestionRequest.current;
+    setSuggestions([]);
+    setActiveSuggestion(-1);
     const q = keywordInput.trim();
-    if (q.length < 1 || q === keyword) {
-      setSuggestions([]);
+    if (!suggestOpen || q.length < 1 || q === keyword) {
       return;
     }
     const timer = setTimeout(() => {
       suggestProducts(q)
-        .then((items) => setSuggestions(items))
-        .catch(() => setSuggestions([])); // 자동완성 실패는 조용히 무시
+        .then((items) => { if (!cancelled && request === suggestionRequest.current) setSuggestions(items); })
+        .catch(() => { if (!cancelled && request === suggestionRequest.current) setSuggestions([]); }); // 자동완성 실패는 조용히 무시
     }, 200);
-    return () => clearTimeout(timer);
-  }, [keywordInput, keyword]);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [keywordInput, keyword, suggestOpen]);
 
   const handleSuggestionSelect = (name: string) => {
     setKeywordInput(name);
+    suggestionRequest.current += 1;
     setSuggestions([]);
-    setKeyword(name);
-    setPage(0);
+    setSuggestOpen(false);
+    setActiveSuggestion(-1);
+    updateQuery(name);
   };
 
   const handleCardClick = useCallback(
@@ -220,9 +247,9 @@ export default function ShopPage() {
           // 행동 로그 실패는 무시
         });
       }
-      navigate(`/shop/products/${product.productId}`, { viewTransition: true });
+      navigate(`/shop/products/${product.productId}`, { viewTransition: true, state: { shopReturnTo } });
     },
-    [data, navigate],
+    [data, navigate, shopReturnTo],
   );
 
   const totalPages = data?.totalPages ?? 0;
@@ -230,7 +257,7 @@ export default function ShopPage() {
   return (
     <div className="shop-page">
       <ShopHeader />
-      <main className="shop-container">
+      <main className="shop-container" aria-busy={loading}>
         <h1 className="shop-page-title">상품 둘러보기</h1>
 
         <form className="shop-search-form" onSubmit={handleSubmit} role="search">
@@ -240,29 +267,45 @@ export default function ShopPage() {
               className="shop-search-input"
               placeholder="상품명으로 검색"
               value={keywordInput}
-              onChange={(e) => setKeywordInput(e.target.value)}
+              onChange={(e) => { suggestionRequest.current += 1; setSuggestions([]); setActiveSuggestion(-1); setKeywordInput(e.target.value); setSuggestOpen(true); }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === 'Escape') {
+                  if (suggestOpen && suggestions.length > 0) e.preventDefault();
+                  suggestionRequest.current += 1;
+                  setSuggestions([]);
+                  setSuggestOpen(false);
+                  setActiveSuggestion(-1);
+                } else if (suggestOpen && suggestions.length > 0) {
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setActiveSuggestion((current) => e.key === 'ArrowDown'
+                      ? (current + 1) % suggestions.length
+                      : (current <= 0 ? suggestions.length - 1 : current - 1));
+                  } else if (e.key === 'Enter' && activeSuggestion >= 0) {
+                    e.preventDefault(); handleSuggestionSelect(suggestions[activeSuggestion].name);
+                  }
+                }
+              }}
               onFocus={() => setSuggestOpen(true)}
               onBlur={() => setSuggestOpen(false)}
               aria-label="상품 검색"
               aria-expanded={suggestOpen && suggestions.length > 0}
-              aria-controls="shop-suggest-list"
+              aria-controls={suggestOpen && suggestions.length > 0 ? 'shop-suggest-list' : undefined}
+              aria-autocomplete="list"
+              aria-activedescendant={suggestOpen && activeSuggestion >= 0 && suggestions[activeSuggestion] ? `shop-suggest-${activeSuggestion}` : undefined}
               role="combobox"
             />
             {suggestOpen && suggestions.length > 0 && (
               <ul className="shop-suggest-list" id="shop-suggest-list" role="listbox">
-                {suggestions.map((s) => (
-                  <li key={s.id} role="option" aria-selected="false">
-                    <button
-                      type="button"
-                      className="shop-suggest-item"
-                      // onMouseDown: input blur 보다 먼저 실행되어야 선택이 동작
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        handleSuggestionSelect(s.name);
-                      }}
-                    >
-                      {s.name}
-                    </button>
+                {suggestions.map((s, index) => (
+                  <li key={s.id} id={`shop-suggest-${index}`} role="option"
+                    aria-selected={index === activeSuggestion}
+                    className={`shop-suggest-item${index === activeSuggestion ? ' is-active' : ''}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleSuggestionSelect(s.name)}
+                  >
+                    {s.name}
                   </li>
                 ))}
               </ul>
@@ -272,14 +315,20 @@ export default function ShopPage() {
             검색
           </button>
         </form>
+        {!loading && !error && data && data.query === keyword && (
+          <div className="shop-results-summary" role="status">
+            <p>{keyword ? `“${keyword}” 검색 결과` : '전체 상품'} <strong>{data.totalElements.toLocaleString('ko-KR')}개</strong></p>
+            {keyword && <button type="button" className="shop-btn-secondary" onClick={() => updateQuery('')}>전체 상품 보기</button>}
+          </div>
+        )}
         {/* 선물 상자 — 결과가 0건이면 뽑을 것이 없어 그리지 않는다 */}
-        {poolTotal !== null && poolTotal > 0 && (
+        {!loading && !error && poolQuery === keyword && poolTotal !== null && poolTotal > 0 && (
           <div className="shop-draw">
           <DrawPanel<DisplayProduct>
             device="giftbox"
             label="상품 뽑기"
             headline="상자를 열어 상품 하나를 확인해 보세요"
-            items={pick ? pick.items : null}
+            items={pick?.query === poolQuery ? pick.items : null}
             error={pickError}
             describe={(p) => ({
               title: p.name,
@@ -305,7 +354,7 @@ export default function ShopPage() {
                   // 행동 로그 실패는 무시
                 });
               }
-              navigate(`/shop/products/${p.productId}`, { viewTransition: true });
+              navigate(`/shop/products/${p.productId}`, { viewTransition: true, state: { shopReturnTo } });
             }}
           />
           </div>
@@ -321,13 +370,17 @@ export default function ShopPage() {
 
         {!loading && error && (
           <div className="shop-status shop-status-error" role="alert">
-            {error}
+            <p>{error}</p>
+            <button type="button" className="shop-btn-secondary" onClick={() => setRetry((value) => value + 1)}>다시 시도</button>
           </div>
         )}
 
         {!loading && !error && data && data.products.length === 0 && (
           <div className="shop-status">
-            {data.mode === 'search' ? '검색 결과가 없습니다' : '등록된 상품이 없습니다'}
+            <p>{page > 0 ? '이 페이지에 상품이 없습니다' : data.mode === 'search' ? '검색 결과가 없습니다' : '등록된 상품이 없습니다'}</p>
+            {page > 0 ? (
+              <button type="button" className="shop-btn-secondary" onClick={() => updateQuery(keyword)}>첫 페이지 보기</button>
+            ) : keyword ? <p>다른 검색어를 입력하거나 전체 상품을 둘러보세요.</p> : null}
           </div>
         )}
 
@@ -367,7 +420,7 @@ export default function ShopPage() {
                 <button
                   type="button"
                   className="shop-btn-secondary"
-                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  onClick={() => updateQuery(keyword, Math.max(0, page - 1))}
                   disabled={page <= 0}
                 >
                   이전
@@ -378,7 +431,7 @@ export default function ShopPage() {
                 <button
                   type="button"
                   className="shop-btn-secondary"
-                  onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                  onClick={() => updateQuery(keyword, Math.min(totalPages - 1, page + 1))}
                   disabled={page >= totalPages - 1}
                 >
                   다음

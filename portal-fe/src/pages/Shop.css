@@ -548,3 +548,24 @@ button.shop-product-card {
 .shop-draw {
   margin: 0 0 var(--ko-space-6);
 }
+
+/* 검색 결과와 복구 동작은 좁은 화면에서 자연스럽게 줄바꿈한다. */
+.shop-results-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ko-space-3);
+  margin-bottom: var(--ko-space-5);
+  color: var(--ko-text-secondary);
+  overflow-wrap: anywhere;
+}
+.shop-results-summary p { margin: 0; }
+.shop-results-summary strong { color: var(--ko-text-primary); }
+.shop-status p { margin: 0 0 var(--ko-space-3); }
+.shop-suggest-item.is-active { background: var(--ko-surface-3); }
+.shop-suggest-list { max-height: 50vh; overflow-y: auto; }
+.shop-suggest-item { overflow-wrap: anywhere; }
+.shop-product-card { min-width: 0; }
+.shop-product-name { max-width: 100%; }
+.shop-pagination { flex-wrap: wrap; }

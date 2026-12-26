@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import {
@@ -26,12 +27,27 @@ export default function ConsoleDashboard({
   advertiser: AdvertiserDashboard;
   readOnly: boolean;
 }) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const today = kstDate();
   const campaigns = useQuery({ queryKey: ['ads', 'campaigns'], queryFn: fetchCampaigns });
   const report = useQuery({ queryKey: ['ads', 'report', today, today], queryFn: () => fetchReport(today, today) });
 
   const list = campaigns.data ?? [];
   const todayRows = new Map<number, CampaignDay>((report.data ?? []).map((row) => [row.campaignId, row]));
+  const states = new Map(list.map((campaign) => [
+    campaign.id, campaignState(campaign, todayRows.get(campaign.id)?.spendMicros ?? 0).label,
+  ]));
+  const statusOptions = [...new Set([...states.values(), ...(statusFilter ? [statusFilter] : [])])];
+  const query = search.trim().toLocaleLowerCase();
+  const filteredList = list.filter((campaign) =>
+    campaign.name.toLocaleLowerCase().includes(query)
+    && (!statusFilter || states.get(campaign.id) === statusFilter),
+  );
+  const resetFilters = () => {
+    setSearch('');
+    setStatusFilter('');
+  };
   const totals = (report.data ?? []).reduce(
     (acc, row) => ({ impressions: acc.impressions + row.impressions, clicks: acc.clicks + row.clicks }),
     { impressions: 0, clicks: 0 },
@@ -97,24 +113,49 @@ export default function ConsoleDashboard({
         )}
         {campaigns.isSuccess && list.length === 0 && <p className="adc-status">아직 캠페인이 없습니다.</p>}
         {list.length > 0 && (
-          <div className="adc-table-wrap">
-            <table className="kh-table adc-table">
-              <caption className="adc-table__caption">금액 단위 크레딧 · {VIRTUAL_CREDIT_NOTE}</caption>
-              <thead>
-                <tr>
-                  <th>캠페인</th>
-                  <th>상태</th>
-                  <th>입찰</th>
-                  <th className="num">오늘 지출 / 일예산</th>
-                  <th className="num">CTR</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((campaign) => (
-                  <CampaignRow key={campaign.id} campaign={campaign} today={todayRows.get(campaign.id) ?? null} />
-                ))}
-              </tbody>
-            </table>
+          <div className="adc-campaign-list">
+            <div className="adc-campaign-filters">
+              <label className="adc-field">
+                <span className="adc-field__label">캠페인 이름 검색</span>
+                <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+              </label>
+              <label className="adc-field">
+                <span className="adc-field__label">캠페인 상태</span>
+                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                  <option value="">전체</option>
+                  {statusOptions.map((label) => <option key={label} value={label}>{label}</option>)}
+                </select>
+              </label>
+              <button className="adc-btn adc-btn--ghost" type="button" onClick={resetFilters}>
+                필터 초기화
+              </button>
+            </div>
+            <p className="adc-status" role="status" aria-live="polite" aria-atomic="true">
+              전체 {list.length.toLocaleString('ko-KR')}개 중 {filteredList.length.toLocaleString('ko-KR')}개
+            </p>
+            {filteredList.length === 0 ? (
+              <p className="adc-status">조건에 맞는 캠페인이 없습니다.</p>
+            ) : (
+              <div className="adc-table-wrap adc-campaign-scroll" role="region" aria-label="캠페인 목록" tabIndex={0}>
+                <table className="kh-table adc-table adc-campaign-table">
+                  <caption className="adc-table__caption">금액 단위 크레딧 · {VIRTUAL_CREDIT_NOTE}</caption>
+                  <thead>
+                    <tr>
+                      <th>캠페인</th>
+                      <th>상태</th>
+                      <th>입찰</th>
+                      <th className="num">오늘 지출 / 일예산</th>
+                      <th className="num">CTR</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredList.map((campaign) => (
+                      <CampaignRow key={campaign.id} campaign={campaign} today={todayRows.get(campaign.id) ?? null} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </section>

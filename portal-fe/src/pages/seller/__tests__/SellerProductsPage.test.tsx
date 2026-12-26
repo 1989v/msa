@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SellerProductsPage from '../SellerProductsPage';
@@ -87,6 +87,82 @@ describe('판매자 상품 화면', () => {
     const stopped = (await screen.findByText('중지된 붓')).closest('li');
     expect(stopped).toHaveTextContent('판매 중지');
     expect(screen.getByText('내 벼루').closest('li')).toHaveTextContent('판매 중');
+  });
+
+  describe('상품 검색과 필터', () => {
+    const products: ProductSummary[] = [
+      { ...product(123, 'Hanji 노트'), brand: 'PaperHouse', category: 'Stationery' },
+      { ...product(456, '중지된 붓'), status: 'INACTIVE', stock: 0 },
+      { ...product(789, '품절된 벼루'), stock: 0 },
+      { ...product(999, '중지된 먹'), status: 'INACTIVE' },
+    ];
+
+    beforeEach(() => {
+      vi.mocked(fetchMySellerApplication).mockResolvedValue(application({}));
+      vi.mocked(fetchSellerProducts).mockResolvedValue({ products, totalElements: 4, totalPages: 1 });
+    });
+
+    const selectOption = (label: string, text: string) => {
+      const select = screen.getByRole('combobox', { name: label });
+      const option = within(select).getByRole('option', { name: text }) as HTMLOptionElement;
+      fireEvent.change(select, { target: { value: option.value } });
+    };
+
+    it.each(['  hAnJi  ', '  pApErHoUsE  ', '  sTaTiOnErY  ', '  23  '])(
+      '검색어 %s로 이름·브랜드·카테고리·상품 번호의 일부를 찾는다',
+      async (query) => {
+        renderPage();
+        const search = await screen.findByRole('searchbox', { name: '상품 검색' });
+        fireEvent.change(search, { target: { value: query } });
+        expect(screen.getByText('Hanji 노트')).toBeInTheDocument();
+        expect(screen.queryByText('중지된 붓')).not.toBeInTheDocument();
+        expect(screen.queryByText('품절된 벼루')).not.toBeInTheDocument();
+        expect(screen.queryByText('중지된 먹')).not.toBeInTheDocument();
+        expect(fetchSellerProducts).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('판매 상태와 재고 상태를 함께 적용하고 검색 조건도 교집합으로 좁힌다', async () => {
+      renderPage();
+      const search = await screen.findByRole('searchbox', { name: '상품 검색' });
+      selectOption('판매 상태', '판매 중지');
+      selectOption('재고 상태', '재고 없음');
+      expect(screen.getByText('중지된 붓')).toBeInTheDocument();
+      expect(screen.queryByText('중지된 먹')).not.toBeInTheDocument();
+      expect(screen.queryByText('품절된 벼루')).not.toBeInTheDocument();
+      fireEvent.change(search, { target: { value: '벼루' } });
+      expect(screen.getByText('조건에 맞는 상품이 없습니다')).toBeInTheDocument();
+      expect(screen.queryByText('아직 등록한 상품이 없습니다')).not.toBeInTheDocument();
+      expect(screen.queryByText('중지된 붓')).not.toBeInTheDocument();
+    });
+
+    it('판매 중이며 재고가 있는 상품을 찾고 초기화하면 모든 상품을 돌려준다', async () => {
+      renderPage();
+      const search = await screen.findByRole('searchbox', { name: '상품 검색' });
+      fireEvent.change(search, { target: { value: '노트' } });
+      selectOption('판매 상태', '판매 중');
+      selectOption('재고 상태', '재고 있음');
+      expect(screen.getByText('Hanji 노트')).toBeInTheDocument();
+      expect(screen.queryByText('품절된 벼루')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '초기화' }));
+      expect(search).toHaveValue('');
+      for (const label of ['판매 상태', '재고 상태']) {
+        const select = screen.getByRole('combobox', { name: label });
+        expect(within(select).getByRole('option', { name: '전체' })).toHaveProperty('selected', true);
+      }
+      for (const p of products) expect(screen.getByText(p.name)).toBeInTheDocument();
+      expect(fetchSellerProducts).toHaveBeenCalledTimes(1);
+    });
+
+    it('필터 뒤 수정 버튼은 화면에 남은 상품을 편집한다', async () => {
+      renderPage();
+      const search = await screen.findByRole('searchbox', { name: '상품 검색' });
+      fireEvent.change(search, { target: { value: '456' } });
+      const row = screen.getByText('중지된 붓').closest('li')!;
+      fireEvent.click(within(row).getByRole('button', { name: '수정' }));
+      expect(screen.getByText('상품 #456 수정')).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: '상품명' })).toHaveValue('중지된 붓');
+    });
   });
 
   it('반려면 상태·반려 사유·재신청 링크를 보여 주고 판매자 포털과 상품 목록은 부르지 않는다', async () => {

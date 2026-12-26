@@ -38,52 +38,63 @@ function useDebounced<T>(value: T, delayMs: number): T {
   return settled;
 }
 
-/** 만료까지 남은 날. 오늘 끝나는 것과 다음 주에 끝나는 것은 다르게 읽혀야 한다. */
-function daysLeft(validUntil: string | null): number | null {
-  if (!validUntil) return null;
-  const diff = new Date(validUntil).getTime() - Date.now();
-  return diff <= 0 ? 0 : Math.ceil(diff / 86_400_000);
+function expiryInfo(validUntil: string | null, now: number) {
+  if (validUntil === null) return { label: '종료일 미정', expired: false, urgent: false, time: Infinity };
+  const time = new Date(validUntil).getTime();
+  if (!Number.isFinite(time)) {
+    return { label: '종료일 정보 없음', expired: false, urgent: false, time: Infinity };
+  }
+  if (time <= now) return { label: '종료', expired: true, urgent: false, time };
+  const days = Math.ceil((time - now) / 86_400_000);
+  return {
+    label: days <= 7 ? `${days}일 남음` : `~ ${new Date(time).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}`,
+    expired: false,
+    urgent: days <= 7,
+    time,
+  };
 }
 
-function expiryLabel(validUntil: string | null): string | null {
-  const days = daysLeft(validUntil);
-  if (days === null) return null;
-  if (days === 0) return '오늘 마감';
-  if (days <= 7) return `${days}일 남음`;
-  return `~ ${new Date(validUntil!).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}`;
-}
-
-function OfferCard({ offer }: { offer: DealOffer }) {
-  const expiry = expiryLabel(offer.validUntil);
-  const urgent = (daysLeft(offer.validUntil) ?? 99) <= 7;
+function OfferCard({ offer, now, selected, full, onCompare }: {
+  offer: DealOffer;
+  now: number;
+  selected: boolean;
+  full: boolean;
+  onCompare: (offer: DealOffer) => void;
+}) {
+  const expiry = expiryInfo(offer.validUntil, now);
+  const content = <>
+    <span className="deal-card__merchant kh-caps">{offer.merchant} · {dealOfferKind(offer)}</span>
+    <p className="deal-card__benefit">{offer.benefit}</p>
+    <h3 className="deal-card__title">{offer.title}</h3>
+    {offer.summary && <p className="deal-card__summary">{offer.summary}</p>}
+    <div className="deal-card__foot">
+      <span className={`deal-card__expiry${expiry.urgent ? ' is-urgent' : ''}`}>
+        {expiry.label}
+      </span>
+      {offer.disclosureRequired && <span className="deal-card__affiliate">{DEAL_AFFILIATE_NOTE}</span>}
+    </div>
+  </>;
 
   return (
-    <a
-      className="deal-card kh-card"
-      href={`/go/${offer.slug}`}
-      target="_blank"
-      // 제휴 링크에만 sponsored 를 붙인다. 수수료를 받지 않는 링크까지 광고로 표시하면
-      // 검색엔진에도 사용자에게도 사실과 다른 신호가 된다.
-      rel={offer.disclosureRequired ? 'sponsored nofollow noopener' : 'nofollow noopener'}
-    >
-      <span className="deal-card__merchant kh-caps">{offer.merchant} · {dealOfferKind(offer)}</span>
-      <p className="deal-card__benefit">{offer.benefit}</p>
-      <h3 className="deal-card__title">{offer.title}</h3>
-      {offer.summary && <p className="deal-card__summary">{offer.summary}</p>}
-      {(expiry || offer.disclosureRequired) && (
-        <div className="deal-card__foot">
-          {expiry && (
-            <span className={`deal-card__expiry kh-mono${urgent ? ' is-urgent' : ''}`}>
-              {expiry}
-            </span>
-          )}
-          {/* 고지는 링크 안에, 링크를 누르기 전에 읽히는 위치에 둔다 (ADR-0069 개정) */}
-          {offer.disclosureRequired && (
-            <span className="deal-card__affiliate kh-mono">{DEAL_AFFILIATE_NOTE}</span>
-          )}
-        </div>
+    <article className={`deal-card kh-card${expiry.expired ? ' is-expired' : ''}${selected ? ' is-selected' : ''}`}>
+      {expiry.expired ? <div className="deal-card__content">{content}</div> : (
+        <a
+          className="deal-card__content"
+          href={`/go/${offer.slug}`}
+          target="_blank"
+          rel={offer.disclosureRequired ? 'sponsored nofollow noopener' : 'nofollow noopener'}
+        >{content}</a>
       )}
-    </a>
+      <button
+        type="button"
+        className="deal-compare-button kh-button-ghost"
+        aria-label={`${offer.title} 비교`}
+        aria-pressed={selected}
+        aria-describedby="deal-compare-hint"
+        disabled={full && !selected}
+        onClick={() => onCompare(offer)}
+      >{selected ? '비교 선택됨' : '비교'}</button>
+    </article>
   );
 }
 
@@ -93,10 +104,24 @@ export default function DealPage() {
 
   const [active, setActive] = useState<string>(ALL);
   const [draft, setDraft] = useState('');
-  const query = useDebounced(draft.trim(), SEARCH_DEBOUNCE_MS);
-  const searching = query.length > 0;
+  const [sort, setSort] = useState('default');
+  const [compared, setCompared] = useState<(DealOffer & { observedAt: number })[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  const searchText = draft.trim();
+  const query = useDebounced(searchText, SEARCH_DEBOUNCE_MS);
+  const searching = searchText.length > 0;
+  const pendingSearch = searching && searchText !== query;
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['deal', 'sections'],
     queryFn: fetchDealSections,
     staleTime: 5 * 60 * 1000,
@@ -106,28 +131,67 @@ export default function DealPage() {
     data: hits,
     isFetching: hitsLoading,
     isError: hitsError,
+    refetch: retrySearch,
+    dataUpdatedAt: searchUpdatedAt,
   } = useQuery({
     queryKey: ['deal', 'search', query],
     queryFn: () => fetchDealSearch(query),
-    enabled: searching,
+    enabled: searching && !pendingSearch,
     staleTime: 60 * 1000,
-    // 새 검색어의 결과가 오는 동안 직전 결과를 남긴다 — 글자마다 목록이 비면 깜빡인다
-    placeholderData: (prev) => prev,
   });
 
   const sections: DealSection[] = useMemo(
-    () => (data ?? []).filter((s) => s.offers.length > 0),
-    [data],
+    () => (data ?? []).filter((s) => s.offers.length > 0), [data],
   );
-  // 검색 결과는 서버가 이미 분류별로 묶어 줬다 — 칩 필터는 검색 중에는 걸지 않는다
-  const results: DealSection[] = useMemo(() => hits ?? [], [hits]);
-  const shown = searching
+  const effectiveActive = sections.some((section) => section.category.code === active) ? active : ALL;
+  // A selected offer retains the newest response observed, even after its search leaves the cache key.
+  const comparisonSources = useMemo(() => [
+    { sections: data ?? [], updatedAt: dataUpdatedAt },
+    { sections: pendingSearch ? [] : hits ?? [], updatedAt: searchUpdatedAt },
+  ].sort((left, right) => right.updatedAt - left.updatedAt),
+  [data, dataUpdatedAt, hits, searchUpdatedAt, pendingSearch]);
+  const comparisonItems = useMemo(() => compared.map((selected) => {
+    for (const source of comparisonSources) {
+      if (source.updatedAt <= selected.observedAt) continue;
+      const current = source.sections.flatMap((section) => section.offers)
+        .find((offer) => offer.slug === selected.slug);
+      if (current) return { ...current, observedAt: source.updatedAt };
+    }
+    return selected;
+  }), [compared, comparisonSources]);
+  // Persist only strictly newer observations before committing this render. On the
+  // retry their timestamps equal observedAt, so this adjustment always terminates.
+  if (comparisonItems.some((item, index) => item !== compared[index])) {
+    setCompared(comparisonItems);
+  }
+  const results: DealSection[] = pendingSearch ? [] : (hits ?? []);
+  const visible = searching
     ? results
-    : active === ALL
-      ? sections
-      : sections.filter((s) => s.category.code === active);
+    : effectiveActive === ALL ? sections : sections.filter((s) => s.category.code === effectiveActive);
+  const shown = visible.map((section) => ({
+    ...section,
+    offers: sort === 'expiry' ? [...section.offers].sort((a, b) => {
+      const left = expiryInfo(a.validUntil, now);
+      const right = expiryInfo(b.validUntil, now);
+      if (left.expired !== right.expired) return left.expired ? 1 : -1;
+      if (left.time === right.time) return 0;
+      return left.time - right.time;
+    }) : section.offers,
+  }));
   const total = sections.reduce((sum, s) => sum + s.offers.length, 0);
   const hitCount = results.reduce((sum, s) => sum + s.offers.length, 0);
+  const searchBusy = pendingSearch || hitsLoading;
+  const hasList = data !== undefined;
+  const hasHits = hits !== undefined;
+  const toggleCompare = (offer: DealOffer) => setCompared((current) =>
+    current.some((item) => item.slug === offer.slug)
+      ? current.filter((item) => item.slug !== offer.slug)
+      : current.length < 3 ? [...current, {
+        ...offer,
+        observedAt: comparisonSources.find((source) => source.sections.some((section) =>
+          section.offers.some((item) => item === offer)))?.updatedAt ?? 0,
+      }] : current,
+  );
 
   return (
     <div className="deal-page">
@@ -161,11 +225,13 @@ export default function DealPage() {
           autoComplete="off"
           maxLength={SEARCH_MAX_LENGTH}
         />
-        {searching && (
-          <p className="deal-search__count kh-mono" role="status">
-            {hitsError ? '검색에 실패했습니다.' : `${hitCount}건`}
-          </p>
-        )}
+        {draft && <button type="button" className="kh-button-ghost deal-clear" onClick={() => {
+          setDraft('');
+          document.getElementById('deal-search-input')?.focus();
+        }}>검색어 지우기</button>}
+        {searching && <p className="deal-search__count" role="status">
+          {searchBusy ? '검색 중…' : hitsError ? '검색에 실패했습니다.' : `${hitCount}건`}
+        </p>}
       </div>
 
       {/* 검색 중에는 분류 칩을 숨긴다 — 결과가 이미 분류별로 묶여 있어 필터가 이중이 된다 */}
@@ -173,7 +239,8 @@ export default function DealPage() {
         <nav className="deal-filters" aria-label="카테고리">
           <button
             type="button"
-            className={`deal-chip kh-button-ghost${active === ALL ? ' is-active' : ''}`}
+            className={`deal-chip kh-button-ghost${effectiveActive === ALL ? ' is-active' : ''}`}
+            aria-pressed={effectiveActive === ALL}
             onClick={() => setActive(ALL)}
           >
             전체 <span className="deal-chip__count kh-mono">{total}</span>
@@ -182,7 +249,8 @@ export default function DealPage() {
             <button
               key={s.category.code}
               type="button"
-              className={`deal-chip kh-button-ghost${active === s.category.code ? ' is-active' : ''}`}
+              className={`deal-chip kh-button-ghost${effectiveActive === s.category.code ? ' is-active' : ''}`}
+              aria-pressed={effectiveActive === s.category.code}
               onClick={() => setActive(s.category.code)}
             >
               {s.category.label} <span className="deal-chip__count kh-mono">{s.offers.length}</span>
@@ -191,18 +259,51 @@ export default function DealPage() {
         </nav>
       )}
 
-      <main className="deal-main">
-        {!searching && isLoading && <p className="deal-state">불러오는 중…</p>}
-        {!searching && isError && (
-          <p className="deal-state kh-status-error">혜택을 불러오지 못했습니다.</p>
-        )}
+      <div className="deal-toolbar">
+        <p id="deal-compare-hint">혜택을 최대 3개 골라 비교하세요. ({compared.length}/3)</p>
+        <label className="deal-sort">정렬
+          <select className="kh-field" value={sort} onChange={(event) => setSort(event.target.value)}>
+            <option value="default">기본순</option>
+            <option value="expiry">마감 임박순</option>
+          </select>
+        </label>
+      </div>
+
+      {compared.length > 0 && <section className="deal-comparison kh-card" aria-labelledby="deal-comparison-title">
+        <div className="deal-comparison__head">
+          <h2 id="deal-comparison-title">혜택 비교</h2>
+          <button className="kh-button-ghost" type="button" onClick={() => setCompared([])}>비교 비우기</button>
+        </div>
+        <div className="deal-comparison__grid">
+          {comparisonItems.map((offer) => <article key={offer.slug} className="deal-comparison__item">
+            <p className="deal-card__merchant">{offer.merchant}</p>
+            <h3>{offer.title}</h3>
+            <dl>
+              <div><dt>혜택</dt><dd className="deal-card__benefit">{offer.benefit}</dd></div>
+              <div><dt>상세 조건</dt><dd>{offer.summary || '상세 조건은 제공처에서 확인하세요.'}</dd></div>
+              <div><dt>종료일</dt><dd>{expiryInfo(offer.validUntil, now).label}</dd></div>
+            </dl>
+            <button type="button" className="kh-button-ghost" aria-label={`${offer.title} 비교 제외`}
+              onClick={() => toggleCompare(offer)}>비교 제외</button>
+          </article>)}
+        </div>
+      </section>}
+
+      <main className="deal-main" aria-busy={searching ? searchBusy : isLoading}>
+        {!searching && isLoading && <p className="deal-state" role="status">불러오는 중…</p>}
+        {!searching && isError && <div className="deal-state kh-status-error" role="alert">
+          <p>{hasList ? '최신 혜택을 불러오지 못했습니다. 이전에 불러온 정보를 표시합니다.' : '혜택을 불러오지 못했습니다.'}</p>
+          <button type="button" className="kh-button-ghost" disabled={isFetching} onClick={() => void refetch()}>다시 시도</button>
+        </div>}
         {!searching && !isLoading && !isError && sections.length === 0 && (
           <p className="deal-state">아직 등록된 혜택이 없습니다.</p>
         )}
-        {searching && hitsError && (
-          <p className="deal-state kh-status-error">검색에 실패했습니다.</p>
-        )}
-        {searching && !hitsError && !hitsLoading && hitCount === 0 && (
+        {searching && searchBusy && <p className="deal-state" role="status">검색 중…</p>}
+        {searching && !pendingSearch && hitsError && <div className="deal-state kh-status-error" role="alert">
+          <p>{hasHits ? '검색 결과를 갱신하지 못했습니다. 이전에 불러온 정보를 표시합니다.' : '검색에 실패했습니다.'}</p>
+          <button type="button" className="kh-button-ghost" disabled={hitsLoading} onClick={() => void retrySearch()}>다시 시도</button>
+        </div>}
+        {searching && !hitsError && !searchBusy && hitCount === 0 && (
           <p className="deal-state">‘{query}’ 검색 결과가 없습니다.</p>
         )}
 
@@ -216,7 +317,9 @@ export default function DealPage() {
             </div>
             <div className="deal-grid">
               {section.offers.map((offer) => (
-                <OfferCard key={offer.slug} offer={offer} />
+                <OfferCard key={offer.slug} offer={offer} now={now}
+                  selected={compared.some((item) => item.slug === offer.slug)}
+                  full={compared.length >= 3} onCompare={toggleCompare} />
               ))}
             </div>
           </section>

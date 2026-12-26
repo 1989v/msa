@@ -300,6 +300,7 @@
 
 .seller-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--ko-space-3);
@@ -367,4 +368,63 @@
   flex-direction: column;
   gap: var(--ko-space-2);
   width: 100%;
+}
+
+/* 상품 찾기: 좁은 화면은 한 열, 넓은 화면은 검색과 필터를 분리한다. */
+.seller-product-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ko-space-3);
+  padding: var(--ko-space-4);
+  background: var(--ko-surface-1);
+  border: 1px solid var(--ko-border-subtle);
+  border-radius: var(--kh-radius);
+}
+
+.seller-product-filters .kh-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.seller-product-filters :is(input, select, button):focus-visible,
+.seller-product-row button:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 2px;
+}
+
+.seller-product-count {
+  margin: var(--ko-space-4) 0;
+  font-size: var(--ko-text-sm);
+  color: var(--ko-text-secondary);
+}
+
+.seller-stock-empty {
+  color: var(--ko-text-primary);
+  font-weight: var(--ko-weight-semibold);
+  border-bottom: 1px solid var(--ko-border-strong);
+}
+
+.seller-product-main :is(.shop-product-name, .seller-product-meta) {
+  overflow-wrap: anywhere;
+}
+
+.seller-product-row > button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+@media (min-width: 480px) {
+  .seller-product-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seller-product-search {
+    grid-column: 1 / -1;
+  }
+
+  .seller-product-filters > button {
+    justify-self: start;
+  }
 }
