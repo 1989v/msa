@@ -6,6 +6,7 @@ import { useSeo } from '../../seo/useSeo';
 import { NODE_H, NODE_W, layoutDiagram, type DrillDiagram } from './drillLayout';
 import { STATUS_LABEL, codeUrl, openPaths, type AppliedStatus } from './drillModel.mjs';
 import { DRILL_NAV, type DrillPage } from './drillPages.mjs';
+import ConceptFinder from './ConceptFinder';
 import './TechDrillPage.css';
 
 interface CodeRef {
@@ -363,11 +364,15 @@ function Level({
   path,
   pick,
   close,
+  navigate,
+  focusSibling,
 }: {
   index: number;
   path: Step[];
   pick: (level: number, owner: string) => (id: string) => void;
   close: (level: number) => void;
+  navigate: (level: number) => void;
+  focusSibling: () => void;
 }) {
   const drill = useDrill();
   const [tab, setTab] = useState<Tab>('concept');
@@ -386,8 +391,13 @@ function Level({
   // 하위 개념이 있어도 서로 흐름이 없으면 노드가 0개다 — 그때는 그림 대신 하위 개념 목록으로 보인다
   const sub = drill.diagrams[step.id];
   const onPick = pick(index + 1, step.id);
+  const parent = drill.diagrams[step.owner];
+  const siblings = [...new Set([
+    ...(parent?.nodes.flatMap((n) => [n.id, ...(n.lanes ?? [])]) ?? []),
+    ...(parent?.related ?? []),
+  ])].filter((id) => id !== step.id && !path.slice(0, index).some((s) => s.id === id));
   return (
-    <section className={`td-level td-depth-${index + 1}`} id={`td-level-${index}`} aria-label={`${c.name} 상세`}>
+    <section className={`td-level td-depth-${index + 1}`} id={`td-level-${index}`} aria-label={`${c.name} 상세`} tabIndex={-1}>
       <div className="td-level-head">
         <span className="td-depth" aria-hidden="true">
           {index + 1}
@@ -405,6 +415,26 @@ function Level({
           접기
         </button>
       </div>
+      <nav className="td-trail" aria-label={`${c.name} 개념 경로`}>
+        <ol>
+          <li><button type="button" onClick={() => navigate(-1)}>전체 개념</button></li>
+          {path.slice(0, index + 1).map((item, i) => (
+            <li key={`${i}:${item.id}`}>
+              {i === index ? <span aria-current="location">{drill.concepts[item.id].name}</span> : (
+                <button type="button" onClick={() => navigate(i)}>{drill.concepts[item.id].name}</button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {siblings.length > 0 && (
+        <details className="td-related td-siblings">
+          <summary>같은 분류의 개념 ({siblings.length})</summary>
+          <ul>{siblings.map((id) => (
+            <li key={id}><button type="button" className="td-chip" onClick={() => { pick(index, step.owner)(id); focusSibling(); }}>{drill.concepts[id].name}</button></li>
+          ))}</ul>
+        </details>
+      )}
       {sub && sub.nodes.length > 0 ? (
         <div className="td-sub">
           <p className="td-sub-title">
@@ -469,6 +499,7 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
   const root = data.concepts[data.root];
   const [path, setPath] = useState<Step[]>(() => readHash(paths));
   const scrollTo = useRef<number | null>(null);
+  const focusTarget = useRef(false);
 
   useEffect(() => {
     const last = path.at(-1);
@@ -478,7 +509,9 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
       // 기록을 못 바꿔도 화면은 그대로 쓴다
     }
     if (scrollTo.current == null) return;
-    const el = document.getElementById(`td-level-${scrollTo.current}`);
+    const el = document.getElementById(scrollTo.current < 0 ? 'td-board-title' : `td-level-${scrollTo.current}`);
+    if (focusTarget.current) el?.focus({ preventScroll: true });
+    focusTarget.current = false;
     scrollTo.current = null;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el?.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -493,6 +526,18 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
       scrollTo.current = level;
       return [...next, { owner, id }];
     });
+  };
+  const navigate = (level: number) => {
+    scrollTo.current = level;
+    focusTarget.current = true;
+    setPath((prev) => prev.slice(0, level + 1));
+  };
+  const selectConcept = (id: string) => {
+    const next = paths.get(id);
+    if (!next) return;
+    scrollTo.current = next.length - 1;
+    focusTarget.current = true;
+    setPath([...next]);
   };
   const close = (level: number) => setPath((prev) => prev.slice(0, level));
 
@@ -510,9 +555,11 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
             <p className="td-lede">{root.description}</p>
           </header>
 
+          <ConceptFinder data={data} paths={paths} onSelect={selectConcept} />
+
           <section className="td-board" aria-labelledby="td-board-title">
             <div className="td-board-head">
-              <h2 id="td-board-title">{root.name}</h2>
+              <h2 id="td-board-title" tabIndex={-1}>{root.name}</h2>
               <ul className="td-legend" aria-label="상태 범례">
                 {(Object.keys(STATUS_LABEL) as AppliedStatus[]).map((s) => (
                   <li key={s}>
@@ -533,7 +580,7 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
           {path.length > 0 && (
             <div className="td-levels">
               {path.map((s, i) => (
-                <Level key={`${i}:${s.id}`} index={i} path={path} pick={pick} close={close} />
+                <Level key={`${i}:${s.id}`} index={i} path={path} pick={pick} close={close} navigate={navigate} focusSibling={() => { focusTarget.current = true; }} />
               ))}
             </div>
           )}

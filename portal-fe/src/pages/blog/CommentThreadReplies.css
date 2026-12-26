@@ -1,0 +1,4 @@
+.blog-replies__toggle { min-height: 44px; margin-inline-start: var(--space-4, 1rem); }
+.blog-replies__context { color: var(--ko-text-secondary); }
+.blog-comments article:focus-visible { outline: 2px solid var(--kh-celadon); outline-offset: 4px; }
+.blog-comments [hidden] { display: none; }

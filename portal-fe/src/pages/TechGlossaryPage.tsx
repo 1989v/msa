@@ -1,3 +1,4 @@
+import { useId, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -13,6 +14,61 @@ import { useSeo } from '../seo/useSeo';
 import { fetchConcepts, type Concept } from '../api/searchApi';
 import NotFoundPage from './NotFoundPage';
 import './TechGlossaryPage.css';
+import './TechGlossaryInstantFind.css';
+
+function CategoryTerms({ items }: { items: Concept[] }) {
+  const [query, setQuery] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const needle = query.trim().toLocaleLowerCase();
+  const matches = items.filter((c) =>
+    [c.name, ...(c.synonyms ?? []), c.description].some((value) =>
+      value.toLocaleLowerCase().includes(needle),
+    ),
+  );
+  const clear = () => {
+    setQuery('');
+    input.current?.focus();
+  };
+
+  return (
+    <>
+      <div className="glossary-instant-find">
+        <label htmlFor={id}>이 분야에서 찾기</label>
+        <div className="glossary-instant-find-controls">
+          <input
+            ref={input}
+            id={id}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-describedby={`${id}-hint`}
+            aria-controls={`${id}-terms`}
+          />
+          {query && <button type="button" onClick={clear}>검색어 지우기</button>}
+        </div>
+        <p id={`${id}-hint`}>용어명, 동의어, 풀이로 찾을 수 있습니다.</p>
+        <p role="status" aria-live="polite" aria-atomic="true">
+          {needle ? `검색 결과 ${matches.length}개 / 전체 ${items.length}개` : `전체 ${items.length}개`}
+        </p>
+        {matches.length === 0 && (
+          <p>검색 결과가 없습니다. 다른 검색어를 입력하거나 검색어를 지워 주세요.</p>
+        )}
+      </div>
+      <dl id={`${id}-terms`} className="glossary-terms">
+        {matches.map((c) => (
+          <div key={c.conceptId} id={c.conceptId} className="glossary-row">
+            <dt>
+              {c.name}
+              {c.synonyms?.length ? <span className="glossary-alt">{c.synonyms.join(', ')}</span> : null}
+            </dt>
+            <dd>{c.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
 
 /**
  * 분류별 용어집 — `/tech/data-structure` 같은 주소.
@@ -79,17 +135,7 @@ export default function TechGlossaryPage() {
               : '개념을 불러오는 중…'}
       </p>
 
-      <dl className="glossary-terms">
-        {items.map((c) => (
-          <div key={c.conceptId} id={c.conceptId} className="glossary-row">
-            <dt>
-              {c.name}
-              {c.synonyms?.length ? <span className="glossary-alt">{c.synonyms.join(', ')}</span> : null}
-            </dt>
-            <dd>{c.description}</dd>
-          </div>
-        ))}
-      </dl>
+      {items.length > 0 ? <CategoryTerms key={category} items={items} /> : <dl className="glossary-terms" />}
 
       <h2 className="glossary-more">다른 분류</h2>
       <ul className="glossary-nav">

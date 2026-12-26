@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import './CommentThreadReplies.css';
 import type { BlogCommentNode } from '../../api/blogApi';
 import { formatDate } from './PostCard';
 
@@ -19,7 +21,13 @@ interface Props {
  *
  * 삭제·숨김 댓글도 자리를 남긴다. 빼 버리면 대댓글이 부모를 잃고 대화의 맥락이 끊긴다.
  */
-export default function CommentThread({
+export default function CommentThread(props: Props) {
+  const { slug } = useParams<{ slug: string }>();
+  // Cached post navigation can reuse this component without a loading screen.
+  return <CommentThreadComposer key={JSON.stringify([slug, props.loggedIn])} {...props} />;
+}
+
+function CommentThreadComposer({
   comments,
   loggedIn,
   needsDisplayName,
@@ -33,46 +41,127 @@ export default function CommentThread({
   const [body, setBody] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [replyTo, setReplyTo] = useState<number | null>(null);
-  const [replyBody, setReplyBody] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
+  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  const replyInput = useRef<HTMLTextAreaElement>(null);
+  const [errorTarget, setErrorTarget] = useState<string | null>(null);
+  const [visibleError, setVisibleError] = useState<string | null>(null);
+  const [previousFeedback, setPreviousFeedback] = useState({ error, busy });
+  const [pending, setPending] = useState<{ parentId: number | null; body: string; ids: number[] } | null>(null);
+  const [pendingEdit, setPendingEdit] = useState<{ id: number; body: string; original: string; waiting: boolean } | null>(null);
+  const [editDrafts, setEditDrafts] = useState<Record<number, string>>({});
   const [editing, setEditing] = useState<number | null>(null);
   const [editBody, setEditBody] = useState('');
 
-  const total = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
+  useEffect(() => {
+    if (replyTo !== null) replyInput.current?.focus();
+  }, [replyTo]);
 
-  const submitRoot = () => {
-    if (!body.trim()) return;
-    onSubmit({ parentId: null, body, displayName: needsDisplayName ? displayName : undefined });
-    setBody('');
+  // Adjust only when feedback props change. An inherited error is not feedback
+  // for a new action; a completed create also identifies repeated failures.
+  if (previousFeedback.error !== error || previousFeedback.busy !== busy) {
+    const changedError = previousFeedback.error !== error;
+    const finishedCreate = previousFeedback.busy && !busy
+      && (errorTarget === 'root' || errorTarget?.startsWith('reply-'));
+    setPreviousFeedback({ error, busy });
+    if (changedError && !error) {
+      setVisibleError(null);
+    } else if (error && errorTarget && (changedError || finishedCreate)) {
+      setVisibleError(error);
+      if (changedError && pendingEdit) setPendingEdit({ ...pendingEdit, waiting: false });
+    }
+  }
+
+  // The callbacks return void. Only reflected server data confirms a write.
+  // Consume each pending write once, retaining any draft typed after submission.
+  if (pending) {
+    const nodes = pending.parentId === null
+      ? comments : comments.find((c) => c.id === pending.parentId)?.replies ?? [];
+    if (nodes.some((c) => c.mine && c.body.trim() === pending.body.trim() && !pending.ids.includes(c.id))) {
+      if (pending.parentId === null) {
+        if (body === pending.body) setBody('');
+      } else if (replyDrafts[pending.parentId] === pending.body) {
+        setReplyDrafts({ ...replyDrafts, [pending.parentId]: '' });
+      }
+      setPending(null);
+      setErrorTarget(null);
+      setVisibleError(null);
+    }
+  }
+  const nodes = comments.flatMap((c) => [c, ...c.replies]);
+  if (pendingEdit && nodes.some((c) => c.id === pendingEdit.id && c.body.trim() === pendingEdit.body.trim() && c.body !== pendingEdit.original)) {
+    if (editing === pendingEdit.id && editBody === pendingEdit.body) setEditing(null);
+    if (editDrafts[pendingEdit.id] === pendingEdit.body) {
+      const next = { ...editDrafts };
+      delete next[pendingEdit.id];
+      setEditDrafts(next);
+    }
+    setPendingEdit(null);
+    setErrorTarget(null);
+    setVisibleError(null);
+  }
+
+  const submit = (parentId: number | null, text: string) => {
+    if (!loggedIn || busy || pendingEdit?.waiting || !text.trim() || (needsDisplayName && !displayName.trim())) return;
+    const nodes = parentId === null ? comments : comments.find((c) => c.id === parentId)?.replies ?? [];
+    setPending({ parentId, body: text, ids: nodes.map((c) => c.id) });
+    setVisibleError(null);
+    setErrorTarget(parentId === null ? 'root' : `reply-${parentId}`);
+    onSubmit({ parentId, body: text, displayName: needsDisplayName ? displayName : undefined });
   };
+
+  const showError = (target: string) => visibleError && errorTarget === target
+    ? <p className="blog-error" role="alert">{visibleError} 작성한 내용은 남아 있습니다. 다시 제출해 주세요.</p> : null;
+
+  const total = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
 
   const renderNode = (comment: BlogCommentNode, isReply: boolean) => {
     const removed = comment.status !== 'VISIBLE';
     return (
       <div key={comment.id}>
-        <article className={`blog-comment${isReply ? ' blog-comment--reply' : ''}`}>
+        <article id={`blog-comment-${comment.id}`} tabIndex={-1} className={`blog-comment${isReply ? ' blog-comment--reply' : ''}`}>
           <div className="blog-comment__head">
             <span className="blog-comment__author">{comment.author.displayName}</span>
             <span className="kh-mono">{formatDate(comment.createdAt)}</span>
           </div>
-          {editing === comment.id ? (
+          {loggedIn && comment.mine && !removed && editing === comment.id ? (
             <>
               <textarea
                 className="blog-textarea"
+                aria-label="댓글 수정"
+                maxLength={2000}
                 value={editBody}
-                onChange={(e) => setEditBody(e.target.value)}
+                onChange={(e) => {
+                  setEditBody(e.target.value);
+                  setEditDrafts((drafts) => ({ ...drafts, [comment.id]: e.target.value }));
+                }}
               />
+              {showError(`edit-${comment.id}`)}
               <div className="blog-comment__tools">
                 <button
                   type="button"
                   className="blog-linkbtn"
+                  disabled={busy || !!pendingEdit?.waiting || !editBody.trim() || editBody.trim() === comment.body.trim()}
                   onClick={() => {
+                    if (busy || pendingEdit?.waiting || !editBody.trim() || editBody.trim() === comment.body.trim()) return;
+                    setPendingEdit({ id: comment.id, body: editBody, original: comment.body, waiting: true });
+                    setVisibleError(null);
+                    setErrorTarget(`edit-${comment.id}`);
                     onEdit(comment.id, editBody);
-                    setEditing(null);
                   }}
                 >
                   저장
                 </button>
-                <button type="button" className="blog-linkbtn" onClick={() => setEditing(null)}>
+                <button type="button" className="blog-linkbtn" onClick={() => {
+                  if (!pendingEdit?.waiting || pendingEdit.id !== comment.id) {
+                    setEditDrafts((drafts) => {
+                      const next = { ...drafts };
+                      delete next[comment.id];
+                      return next;
+                    });
+                  }
+                  setEditing(null);
+                }}>
                   취소
                 </button>
               </div>
@@ -89,19 +178,20 @@ export default function CommentThread({
                   onClick={() => {
                     if (!loggedIn) return onRequireLogin();
                     setReplyTo(replyTo === comment.id ? null : comment.id);
+                    setCollapsed((value) => ({ ...value, [comment.id]: false }));
                   }}
                 >
                   답글
                 </button>
               )}
-              {comment.mine && (
+              {loggedIn && comment.mine && (
                 <>
                   <button
                     type="button"
                     className="blog-linkbtn"
                     onClick={() => {
                       setEditing(comment.id);
-                      setEditBody(comment.body);
+                      setEditBody(editDrafts[comment.id] ?? comment.body);
                     }}
                   >
                     수정
@@ -109,7 +199,8 @@ export default function CommentThread({
                   <button
                     type="button"
                     className="blog-linkbtn"
-                    onClick={() => onDelete(comment.id)}
+                    disabled={busy || !!pendingEdit?.waiting}
+                    onClick={() => { setVisibleError(null); setErrorTarget('delete'); onDelete(comment.id); }}
                   >
                     삭제
                   </button>
@@ -118,31 +209,48 @@ export default function CommentThread({
             </div>
           )}
         </article>
-        {replyTo === comment.id && (
+        {loggedIn && !removed && replyTo === comment.id && (
           <div className="blog-comment blog-comment--reply">
+            {needsDisplayName && <label htmlFor="blog-comment-display-name">위의 표시할 이름을 입력해 주세요.</label>}
+            <p className="blog-replies__context">{comment.author.displayName}의 댓글에 답글 남기기</p>
             <textarea
+              ref={replyInput}
+              aria-label={`${comment.author.displayName}의 댓글에 답글`}
+              maxLength={2000}
               className="blog-textarea"
               placeholder="답글을 남겨 주세요"
-              value={replyBody}
-              onChange={(e) => setReplyBody(e.target.value)}
+              value={replyDrafts[comment.id] ?? ''}
+              onChange={(e) => setReplyDrafts({ ...replyDrafts, [comment.id]: e.target.value })}
             />
+            {showError(`reply-${comment.id}`)}
             <div className="blog-actions">
               <button
                 type="button"
                 className="blog-btn"
-                disabled={busy || !replyBody.trim()}
-                onClick={() => {
-                  onSubmit({ parentId: comment.id, body: replyBody });
-                  setReplyBody('');
-                  setReplyTo(null);
-                }}
+                disabled={busy || !!pendingEdit?.waiting || !(replyDrafts[comment.id] ?? '').trim() || (needsDisplayName && !displayName.trim())}
+                onClick={() => submit(comment.id, replyDrafts[comment.id] ?? '')}
               >
                 답글 남기기
               </button>
+              <button type="button" className="blog-linkbtn" onClick={() => {
+                setReplyTo(null);
+                document.getElementById(`blog-comment-${comment.id}`)?.focus();
+              }}>댓글로 돌아가기</button>
             </div>
           </div>
         )}
-        {comment.replies.map((reply) => renderNode(reply, true))}
+        {!isReply && comment.replies.length > 0 && (
+          <>
+            <button type="button" className="blog-linkbtn blog-replies__toggle"
+              aria-expanded={!collapsed[comment.id]} aria-controls={`blog-replies-${comment.id}`}
+              onClick={() => setCollapsed({ ...collapsed, [comment.id]: !collapsed[comment.id] })}>
+              답글 {comment.replies.length}개 {collapsed[comment.id] ? '펼치기' : '접기'}
+            </button>
+            <div id={`blog-replies-${comment.id}`} hidden={!!collapsed[comment.id]}>
+              {comment.replies.map((reply) => renderNode(reply, true))}
+            </div>
+          </>
+        )}
       </div>
     );
   };
@@ -156,6 +264,8 @@ export default function CommentThread({
           {needsDisplayName && (
             <input
               className="blog-input"
+              id="blog-comment-display-name"
+              aria-label="표시할 이름"
               placeholder="표시할 이름 (한 번만 정합니다)"
               value={displayName}
               maxLength={40}
@@ -164,18 +274,20 @@ export default function CommentThread({
           )}
           <textarea
             className="blog-textarea"
+            aria-label="댓글 내용"
             placeholder="댓글을 남겨 주세요"
             value={body}
             maxLength={2000}
             onChange={(e) => setBody(e.target.value)}
           />
-          {error && <p className="blog-error">{error}</p>}
+          {showError('root')}
+          {visibleError && errorTarget === 'delete' && <p className="blog-error" role="alert">{visibleError}</p>}
           <div className="blog-actions">
             <button
               type="button"
               className="blog-btn"
-              disabled={busy || !body.trim() || (needsDisplayName && !displayName.trim())}
-              onClick={submitRoot}
+              disabled={busy || !!pendingEdit?.waiting || !body.trim() || (needsDisplayName && !displayName.trim())}
+              onClick={() => submit(null, body)}
             >
               등록
             </button>

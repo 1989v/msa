@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { useHeritageTheme } from '../../hooks/useHeritageSurface';
 import { renderMarkdown } from './markdown';
 import PostToc from './PostToc';
@@ -26,11 +26,13 @@ export default function MarkdownBody({
   permalink?: string;
 }) {
   const [theme] = useHeritageTheme();
+  const tocId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  const { html, toc } = useMemo(() => {
+  const { html, toc, renderedTheme } = useMemo(() => {
     const rendered = renderMarkdown(source);
-    return permalink ? decorateHeadings(rendered) : { html: rendered, toc: [] };
+    const body = permalink ? decorateHeadings(rendered) : { html: rendered, toc: [] };
+    return { ...body, renderedTheme: theme };
   }, [source, theme, permalink]);
 
   // 앵커 클릭 = 그 절로 이동(브라우저 기본 동작) + 절 주소 복사.
@@ -98,12 +100,29 @@ export default function MarkdownBody({
 
   return (
     <>
-      <PostToc items={toc} />
+      <PostToc items={toc} id={tocId} />
       <div
         ref={bodyRef}
+        data-rendered-theme={renderedTheme}
+        data-blog-reading-body={permalink ? '' : undefined}
         className={className ?? 'blog-body'}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      {toc.length >= 2 && (
+        <button
+          type="button"
+          className="blog-toc-return"
+          onClick={() => {
+            const details = document.getElementById(tocId);
+            if (!(details instanceof HTMLDetailsElement)) return;
+            details.open = true;
+            details.querySelector('summary')?.focus({ preventScroll: true });
+            details.scrollIntoView({ block: 'start' });
+          }}
+        >
+          목차로 돌아가기
+        </button>
+      )}
     </>
   );
 }

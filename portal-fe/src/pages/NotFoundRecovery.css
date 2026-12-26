@@ -1,0 +1,97 @@
+.not-found-recovery {
+  width: min(100%, 960px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--kh-void) var(--ko-space-6);
+  padding-bottom: calc(var(--kh-void) + env(safe-area-inset-bottom, 0px));
+  color: var(--ko-text-primary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.not-found-recovery__message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ko-space-12);
+  padding-top: var(--ko-space-8);
+  border-top: 2px solid var(--kh-ocher);
+}
+
+.not-found-recovery__code {
+  margin: 0;
+  color: var(--kh-ocher-text);
+  font-family: var(--kh-font-label);
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--kh-tracking-display);
+}
+
+.not-found-recovery__content h1 {
+  margin: 0;
+  font-size: var(--kh-display);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: var(--kh-tracking-display);
+}
+
+.not-found-recovery__description {
+  max-width: 42ch;
+  margin: var(--ko-space-4) 0 var(--ko-space-8);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-base);
+  line-height: 1.7;
+}
+
+.not-found-recovery__home {
+  min-height: 48px;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: var(--ko-space-3);
+  text-decoration: none;
+}
+
+.not-found-recovery__navigation {
+  margin-top: var(--ko-space-12);
+  padding-top: var(--ko-space-6);
+  border-top: 1px solid var(--ko-border-default);
+}
+
+.not-found-recovery__navigation h2 {
+  margin: 0 0 var(--ko-space-2);
+  color: var(--ko-text-secondary);
+  font-family: var(--kh-font-label);
+  font-size: var(--ko-text-sm);
+  font-weight: 500;
+}
+
+.not-found-recovery__navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ko-space-2) var(--ko-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.not-found-recovery__navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ko-accent-text);
+  font-size: var(--ko-text-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.not-found-recovery a:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .not-found-recovery { padding-inline: var(--ko-space-5); }
+  .not-found-recovery__message { grid-template-columns: minmax(0, 1fr); gap: var(--ko-space-6); }
+  .not-found-recovery__home { width: 100%; white-space: normal; }
+}

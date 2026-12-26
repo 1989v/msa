@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Search } from 'lucide-react';
@@ -59,6 +59,12 @@ export default function HomePage() {
   const revealSystem = useReveal();
   const navigate = useNavigate();
   const searchInput = useRef<HTMLInputElement>(null);
+  const servicesHeading = useRef<HTMLHeadingElement>(null);
+  const focusServices = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Let the native fragment navigation scroll/update history before moving keyboard focus.
+    requestAnimationFrame(() => servicesHeading.current?.focus({ preventScroll: true }));
+  };
   // 통합 검색 화면으로 보낸다 — 빈 값이면 보내지 않고 입력란을 가리킨다
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -177,6 +183,10 @@ export default function HomePage() {
                 ))}
               </ul>
             </div>
+            <a className="kh-seep home-services-shortcut" href="#services" onClick={focusServices}>
+              주요 서비스 바로가기
+              <ChevronRight size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </header>
@@ -185,7 +195,7 @@ export default function HomePage() {
         <div className="home-inner">
           <div className="home-head">
             <div>
-              <h2 className="home-section-title">주요 서비스</h2>
+              <h2 ref={servicesHeading} className="home-section-title" tabIndex={-1}>주요 서비스</h2>
               <p className="home-head-sub">1989v에서 이용할 수 있는 서비스예요</p>
             </div>
             <button type="button" className="home-head-more" aria-haspopup="dialog" onClick={() => setExplorerOpen(true)}>

@@ -1,9 +1,29 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import './SharePanel.css';
 
 const LABELS = {
-  ko: { group: '공유', copy: '링크 복사', copied: '복사됨', share: '공유', newWindow: '새 창' },
-  en: { group: 'Share', copy: 'Copy link', copied: 'Copied', share: 'Share', newWindow: 'new window' },
+  ko: {
+    group: '공유',
+    copy: '링크 복사',
+    copied: '복사됨',
+    share: '공유',
+    newWindow: '새 창',
+    link: '공유 링크',
+    guidance: '링크를 길게 누르거나 선택한 뒤 복사해 주세요.',
+    close: '닫기',
+    success: '링크를 복사했습니다.',
+  },
+  en: {
+    group: 'Share',
+    copy: 'Copy link',
+    copied: 'Copied',
+    share: 'Share',
+    newWindow: 'new window',
+    link: 'Share link',
+    guidance: 'Select or press and hold the link to copy it.',
+    close: 'Close',
+    success: 'Link copied.',
+  },
 } as const;
 
 export type ShareChannel = 'copy' | 'share' | 'x' | 'linkedin';
@@ -38,39 +58,91 @@ interface Props {
 export default function SharePanel({
   shortUrl,
   url,
+  ...props
+}: Props) {
+  const target = shortUrl || url || window.location.href;
+  const context = JSON.stringify([target, props.title, props.lang ?? 'ko', props.channels ?? ALL_CHANNELS]);
+
+  return <SharePanelContent key={context} {...props} target={target} />;
+}
+
+function SharePanelContent({
+  target,
   title,
   lang = 'ko',
   className,
   channels = ALL_CHANNELS,
   onShare,
-}: Props) {
+}: Omit<Props, 'shortUrl' | 'url'> & { target: string }) {
   const [copied, setCopied] = useState(false);
+  const [fallback, setFallback] = useState(false);
   const L = LABELS[lang];
-  const target = shortUrl || url || window.location.href;
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  const operationRef = useRef(0);
 
-  const copy = async () => {
+  useEffect(() => {
+    return () => {
+      operationRef.current += 1;
+      window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (fallback) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [fallback]);
+
+  const begin = (trigger: HTMLButtonElement) => {
+    operationRef.current += 1;
+    window.clearTimeout(timerRef.current);
+    setCopied(false);
+    setFallback(false);
+    triggerRef.current = trigger;
+    return operationRef.current;
+  };
+
+  const showFallback = () => {
+    setFallback(true);
+    // A second click may keep the already-mounted fallback open.
+    inputRef.current?.focus();
+    inputRef.current?.select();
+  };
+
+  const closeFallback = () => {
+    operationRef.current += 1;
+    setFallback(false);
+    if (triggerRef.current?.isConnected) triggerRef.current.focus();
+  };
+
+  const copy = async (operation: number) => {
     try {
       await navigator.clipboard.writeText(target);
+      if (operation !== operationRef.current) return;
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      // 클립보드 권한이 없는 브라우저 — 주소창에서 복사하도록 둔다
-      window.prompt(L.copy, target);
+      if (operation === operationRef.current) showFallback();
     }
   };
 
-  const share = async () => {
-    // Web Share 는 모바일에서 카카오톡·메시지로 바로 넘어가는 유일한 경로다
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url: target });
-        return;
-      } catch {
-        // 사용자가 취소한 경우 — 복사로 떨어지지 않는다
+  const share = async (operation: number) => {
+    try {
+      const data = { title, url: target };
+      if (!navigator.share || (navigator.canShare && !navigator.canShare(data))) {
+        showFallback();
         return;
       }
+      await navigator.share(data);
+    } catch (error) {
+      if (operation !== operationRef.current) return;
+      if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
+      showFallback();
     }
-    void copy();
   };
 
   const encoded = encodeURIComponent(target);
@@ -82,21 +154,23 @@ export default function SharePanel({
         <button
           type="button"
           className="share-panel__btn"
-          onClick={() => {
+          onClick={(event) => {
+            const operation = begin(event.currentTarget);
             onShare?.('copy');
-            void copy();
+            void copy(operation);
           }}
         >
-          <span aria-live="polite">{copied ? L.copied : L.copy}</span>
+          <span>{copied ? L.copied : L.copy}</span>
         </button>
       )}
       {channels.includes('share') && (
         <button
           type="button"
           className="share-panel__btn"
-          onClick={() => {
+          onClick={(event) => {
+            const operation = begin(event.currentTarget);
             onShare?.('share');
-            void share();
+            void share(operation);
           }}
         >
           {L.share}
@@ -125,6 +199,32 @@ export default function SharePanel({
         >
           LinkedIn
         </a>
+      )}
+      <span className="share-panel__status" role="status" aria-live="polite" aria-atomic="true">
+        {copied ? L.success : ''}
+      </span>
+      {fallback && (
+        <div className="share-panel__fallback" onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeFallback();
+          }
+        }}>
+          <label htmlFor={`${id}-link`}>{L.link}</label>
+          <p id={`${id}-guidance`}>{L.guidance}</p>
+          <input
+            ref={inputRef}
+            id={`${id}-link`}
+            className="share-panel__input"
+            type="text"
+            value={target}
+            readOnly
+            aria-describedby={`${id}-guidance`}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <button type="button" className="share-panel__close" onClick={closeFallback}>{L.close}</button>
+        </div>
       )}
     </div>
   );

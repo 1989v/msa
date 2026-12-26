@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import GNB from '../../components/GNB';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
 import { PORTAL_PAGES, portalTitle, portalUrl } from '../../seo/copy.mjs';
@@ -23,6 +23,7 @@ export default function ConceptAtlasPage() {
   const { domain: domainParam, conceptId } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const graph = useGraph();
   const g = graph.data;
 
@@ -50,14 +51,14 @@ export default function ConceptAtlasPage() {
   const sel = params.get('sel') ?? params.get('at') ?? undefined;
   const select = useCallback(
     (id: string | null) => {
-      if (!id) {
-        if (domain) navigate(`/tech/d/${domain.key}`, { replace: true });
-        return;
-      }
-      const target = g?.concepts.get(id)?.domain ?? domain?.key;
-      navigate(`/tech/d/${target}?sel=${encodeURIComponent(id)}`, { replace: target === domain?.key });
+      const target = id ? g?.concepts.get(id)?.domain ?? domain?.key : domain?.key;
+      if (!target) return;
+      const next = `/tech/d/${target}${id ? `?sel=${encodeURIComponent(id)}` : ''}`;
+      const current = location.pathname + location.search;
+      if (next === current) return;
+      navigate(next, { state: { atlasPrevious: current } });
     },
-    [g, domain, navigate],
+    [g, domain, navigate, location.pathname, location.search],
   );
 
   const seoPath = conceptId ? `/tech/c/${conceptId}` : domainParam ? `/tech/d/${domainParam}` : '/tech';
@@ -115,6 +116,7 @@ export default function ConceptAtlasPage() {
         sel={sel && g.concepts.has(sel) ? sel : undefined}
         descriptions={desc.data ?? {}}
         onSelect={select}
+        onPrevious={typeof location.state?.atlasPrevious === 'string' ? () => navigate(-1) : undefined}
       />
     );
   }

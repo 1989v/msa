@@ -62,7 +62,7 @@ function useFavoriteCards(type: FavoriteTargetType, filter: CollectionFilter, en
       const cards = hydrated
         .map((card, i) => (card ? { ...card, collectionId: page.items[i].collectionId } : null))
         .filter((card): card is FavoriteCard => card !== null);
-      return { cards, missing: page.items.length - cards.length };
+      return { cards, missing: page.items.length - cards.length, totalCount: page.totalCount, loadedCount: page.items.length };
     },
     enabled,
   });
@@ -74,6 +74,8 @@ export default function FavoritesPage() {
   const lang = pathname.startsWith('/en') ? 'en' : 'ko';
   const subdomain = window.location.hostname.split('.')[0];
   const hostType: FavoriteTargetType | null = HOST_TYPE[subdomain] ?? null;
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('saved');
   const [tab, setTab] = useState<FavoriteTargetType>(hostType ?? 'GAME');
   const type = hostType ?? tab;
   const loggedIn = isLoggedIn();
@@ -84,6 +86,15 @@ export default function FavoritesPage() {
   const [filter, setFilter] = useState<CollectionFilter>({ kind: 'all' });
   const collections = useCollections(loggedIn && grouped);
   const cards = useFavoriteCards(type, grouped ? filter : { kind: 'all' }, loggedIn);
+  const visibleCards = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase(lang);
+    const result = (cards.data?.cards ?? []).filter((card) =>
+      `${card.title} ${card.meta}`.toLocaleLowerCase(lang).includes(query),
+    );
+    return sort === 'name'
+      ? [...result].sort((a, b) => a.title.localeCompare(b.title, lang))
+      : result;
+  }, [cards.data, search, sort, lang]);
   const sharedCollection =
     filter.kind === 'one' ? collections.data?.find((c) => c.id === filter.id) : undefined;
   // 묶음 칩을 바꿀 때마다 새 view — 같은 view 안에서는 중복 키가 두 번째 공유를 버린다
@@ -115,7 +126,7 @@ export default function FavoritesPage() {
               type="button"
               className={`favorites-tab${tab === t ? ' is-active' : ''}`}
               aria-pressed={tab === t}
-              onClick={() => setTab(t)}
+              onClick={() => { if (tab !== t) setSearch(''); setTab(t); }}
             >
               {labels[t]}
             </button>
@@ -127,9 +138,19 @@ export default function FavoritesPage() {
         <CollectionBar
           collections={collections.data}
           filter={filter}
-          onChange={setFilter}
+          onChange={(next) => { setFilter(next); setSearch(''); }}
           lang={lang}
         />
+      )}
+
+      {loggedIn && grouped && collections.isError && (
+        <div className="favorites-status" role="alert">
+          <p>{lang === 'en' ? 'Could not load collections.' : '여행 묶음을 불러오지 못했습니다.'}</p>
+          <button type="button" className="favorites-retry" disabled={collections.isFetching}
+            onClick={() => void collections.refetch()}>
+            {lang === 'en' ? 'Retry collections' : '여행 묶음 다시 불러오기'}
+          </button>
+        </div>
       )}
 
       {/* 공유는 묶음 하나를 골랐을 때만 — 「전체」·「미분류」는 공유 단위가 아니다 (ADR-0107) */}
@@ -169,12 +190,51 @@ export default function FavoritesPage() {
       )}
 
       {loggedIn && cards.isError && (
-        <p className="favorites-status">
-          {lang === 'en' ? 'Could not load favorites — try again later.' : '찜 목록을 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요.'}
+        <div className="favorites-status" role="alert">
+          <p>{lang === 'en' ? 'Could not load favorites.' : '찜 목록을 불러오지 못했습니다.'}</p>
+          <button type="button" className="favorites-retry" disabled={cards.isFetching}
+            onClick={() => void cards.refetch()}>
+            {lang === 'en' ? 'Retry favorites' : '찜 목록 다시 불러오기'}
+          </button>
+        </div>
+      )}
+
+      {loggedIn && cards.data && cards.data.cards.length > 0 && (
+        <section className="favorites-tools" aria-label={lang === 'en' ? 'Find saved items' : '찜한 항목 찾기'}>
+          <label className="favorites-field">
+            <span>{lang === 'en' ? 'Search loaded items' : '불러온 항목 검색'}</span>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+              placeholder={lang === 'en' ? 'Name or description' : '이름 또는 설명'} />
+          </label>
+          <label className="favorites-field">
+            <span>{lang === 'en' ? 'Sort' : '정렬'}</span>
+            <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <option value="saved">{lang === 'en' ? 'Saved order' : '저장된 순서'}</option>
+              <option value="name">{lang === 'en' ? 'Name' : '이름순'}</option>
+            </select>
+          </label>
+          {search && <button type="button" className="favorites-tab" onClick={() => setSearch('')}>
+            {lang === 'en' ? 'Clear search' : '검색 지우기'}
+          </button>}
+          <p className="favorites-results" role="status">
+            {lang === 'en'
+              ? `${visibleCards.length} of ${cards.data.cards.length} loaded items · ${cards.data.totalCount} saved`
+              : `불러온 ${cards.data.cards.length}개 중 ${visibleCards.length}개 표시 · 저장된 항목 ${cards.data.totalCount}개`}
+          </p>
+          {cards.data.totalCount > cards.data.loadedCount && <p className="favorites-results">
+            {lang === 'en' ? 'Search and sort apply only to the items loaded in this list (up to 100).'
+              : '검색과 정렬은 현재 목록에서 불러온 항목(최대 100개)에만 적용됩니다.'}
+          </p>}
+        </section>
+      )}
+
+      {loggedIn && cards.data && cards.data.cards.length > 0 && visibleCards.length === 0 && (
+        <p className="favorites-status" role="status">
+          {lang === 'en' ? 'No loaded items match your search.' : '불러온 항목 중 검색 결과가 없습니다.'}
         </p>
       )}
 
-      {loggedIn && cards.data && cards.data.cards.length === 0 && (
+      {loggedIn && cards.data && cards.data.loadedCount === 0 && !cards.isError && (
         <p className="favorites-status">
           {lang === 'en'
             ? `No saved ${labels[type].toLowerCase()} yet — tap the heart to save one.`
@@ -184,9 +244,9 @@ export default function FavoritesPage() {
         </p>
       )}
 
-      {loggedIn && cards.data && cards.data.cards.length > 0 && (
+      {loggedIn && cards.data && visibleCards.length > 0 && (
         <ul className="favorites-grid">
-          {cards.data.cards.map((card) => (
+          {visibleCards.map((card) => (
             <FavoriteCardItem key={card.targetKey} card={card}>
               {grouped && collections.data && (
                 <MoveToCollection
@@ -203,11 +263,15 @@ export default function FavoritesPage() {
         </ul>
       )}
 
-      {loggedIn && cards.data && cards.data.missing > 0 && (
+      {loggedIn && cards.data && cards.data.missing > 0 && !cards.isError && (
         <p className="favorites-note kh-mono">
           {lang === 'en'
-            ? `${cards.data.missing} saved item(s) are no longer available.`
-            : `${cards.data.missing}개 항목은 더 이상 제공되지 않아 보이지 않습니다.`}
+            ? `${cards.data.missing} saved item(s) could not be loaded.`
+            : `${cards.data.missing}개 항목을 불러오지 못했습니다.`}
+          {' '}<button type="button" className="favorites-retry" disabled={cards.isFetching}
+            onClick={() => void cards.refetch()}>
+            {lang === 'en' ? 'Retry missing items' : '불러오지 못한 항목 다시 시도'}
+          </button>
         </p>
       )}
 

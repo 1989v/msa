@@ -15,11 +15,11 @@ import type { TocEntry } from './toc';
  * 항목이 하나뿐이면 그리지 않는다. 목차는 "어디로 갈지 고르는" 물건이라 고를 것이 없으면
  * 줄만 하나 늘어난다.
  */
-export default function PostToc({ items }: { items: TocEntry[] }) {
+export default function PostToc({ items, id }: { items: TocEntry[]; id?: string }) {
   if (items.length < 2) return null;
 
   return (
-    <details className="blog-toc">
+    <details className="blog-toc" id={id}>
       <summary className="blog-toc__toggle">
         {/* 한글에는 모노·자간을 걸지 않는다 (DESIGN.md §12) — 숫자만 모노다 */}
         <span className="blog-toc__label">목차</span>

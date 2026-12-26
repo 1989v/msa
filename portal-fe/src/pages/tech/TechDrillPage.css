@@ -538,3 +538,17 @@ html[data-theme='dark'] .td-page {
     scroll-behavior: auto;
   }
 }
+
+/* 경로와 같은 분류의 개념은 좁은 화면에서도 줄바꿈한다. */
+.td-trail { padding: var(--ko-space-2) var(--ko-space-4); }
+.td-trail ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ko-space-1); list-style: none; margin: 0; padding: 0; }
+.td-trail li { display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.td-trail li + li::before { content: '›'; margin-inline: var(--ko-space-2); color: var(--ko-text-muted); }
+.td-trail button { min-height: 44px; padding: var(--ko-space-2); border: 0; background: transparent; color: var(--ko-accent-text); font: inherit; cursor: pointer; text-align: start; }
+.td-trail button:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.td-trail [aria-current] { font-weight: 700; }
+.td-siblings { padding-top: var(--ko-space-2); }
+.td-siblings .td-chip { min-height: 44px; text-align: start; overflow-wrap: anywhere; }
+.td-siblings summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; color: var(--ko-accent-text); }
+.td-siblings summary:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.td-siblings[open] summary { margin-bottom: var(--ko-space-2); }

@@ -77,6 +77,18 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
   const nodesRef = useRef<Node[]>([]);
   const simRef = useRef<Simulation<Node> | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!full) return;
+    const previous = document.activeElement as HTMLElement | null;
+    containerRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    return () => { if (previous?.isConnected) previous.focus(); };
+  }, [full]);
+  const selectNode = (id: string) => {
+    if (full) onToggleFull();
+    onSelect(id);
+  };
+  const zoom = (factor: number) => setView((previous) => ({ ...previous, k: Math.min(3, Math.max(0.4, previous.k * factor)) }));
 
   useEffect(() => {
     const nodes: Node[] = lg.nodes.map((n) => ({ ...n, ...(n.depth === 0 ? { fx: 0, fy: 0 } : {}) }));
@@ -115,7 +127,7 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
   }, [focus, lg]);
 
   // 끌기 — 빈 곳은 판을 옮기고, 노드는 그 노드를 옮긴다. 거의 안 움직였으면 누른 것으로 친다
-  const drag = useRef<{ kind: 'pan' | 'node'; node?: Node; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ pointerId: number; kind: 'pan' | 'node'; node?: Node; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const toGraph = (e: { clientX: number; clientY: number }) => {
     const r = svgRef.current?.getBoundingClientRect();
     if (!r) return { x: 0, y: 0 };
@@ -124,6 +136,7 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
     return { x: (sx - view.x) / view.k, y: (sy - view.y) / view.k };
   };
   const onDown = (e: ReactPointerEvent, id?: string) => {
+    if (e.button !== 0 || e.isPrimary === false || drag.current) return;
     e.stopPropagation();
     // 끌다가 판 밖으로 나가도 이어서 받는다 — 포인터가 이미 풀렸으면 잡지 않는다
     try {
@@ -132,11 +145,11 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
       /* 활성 포인터가 없다 */
     }
     const node = id ? nodesRef.current.find((n) => n.id === id) : undefined;
-    drag.current = { kind: node ? 'node' : 'pan', node, sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, moved: false };
+    drag.current = { pointerId: e.pointerId, kind: node ? 'node' : 'pan', node, sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, moved: false };
   };
   const onMove = (e: ReactPointerEvent) => {
     const d = drag.current;
-    if (!d) return;
+    if (!d || d.pointerId !== e.pointerId) return;
     if (Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) > 4) d.moved = true;
     if (!d.moved) return;
     if (d.kind === 'pan') {
@@ -150,18 +163,28 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
       simRef.current?.alphaTarget(0.2).restart();
     }
   };
-  const onUp = () => {
+  const onUp = (event: ReactPointerEvent) => {
     const d = drag.current;
+    if (!d || d.pointerId !== event.pointerId) return;
     drag.current = null;
-    if (!d) return;
     if (d.kind === 'node' && d.node) {
-      if (!d.moved && d.node.id !== sel) onSelect(d.node.id);
+      if (!d.moved && d.node.id !== sel) selectNode(d.node.id);
       if (d.node.depth > 0) {
         d.node.fx = null;
         d.node.fy = null;
       }
       simRef.current?.alphaTarget(0);
     }
+  };
+  const cancelDrag = (event: ReactPointerEvent) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    const node = drag.current?.node;
+    drag.current = null;
+    if (node && node.depth > 0) {
+      node.fx = null;
+      node.fy = null;
+    }
+    simRef.current?.alphaTarget(0);
   };
   const onWheel = (e: ReactWheelEvent) => {
     const k = Math.min(3, Math.max(0.4, view.k * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
@@ -178,16 +201,38 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
   const quiet = hiddenLabels(nodes, degree);
 
   return (
-    <div className={`atlas-graph ${full ? 'is-full' : ''}`}>
+    <div
+      ref={containerRef}
+      className={`atlas-graph ${full ? 'is-full' : ''}`}
+      role={full ? 'dialog' : undefined}
+      aria-modal={full ? true : undefined}
+      aria-label={full ? '크게 보는 개념 그래프' : undefined}
+      onKeyDown={(event) => {
+        if (!full) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggleFull();
+        } else if (event.key === 'Tab') {
+          const targets = containerRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]');
+          if (!targets?.length) return;
+          const first = targets[0];
+          const last = targets[targets.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      }}
+    >
       <svg
         ref={svgRef}
         viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`}
-        role="img"
+        role="group"
         aria-label={`${graph.concepts.get(sel)?.name} 중심 그래프 — 개념 ${nodes.length}개`}
         onPointerDown={(e) => onDown(e)}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerLeave={onUp}
+        onPointerCancel={cancelDrag}
+        onLostPointerCapture={cancelDrag}
         onWheel={onWheel}
       >
         <defs>
@@ -223,11 +268,24 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
                 key={n.id}
                 transform={`translate(${n.x} ${n.y})`}
                 className={`atlas-graph__node is-${n.kind.toLowerCase()} d${n.depth} ${near && !near.has(n.id) ? 'is-dim' : ''} ${quiet.has(n.id) ? 'is-quiet' : ''}`}
+                role="button"
+                tabIndex={0}
+                aria-label={n.name}
+                aria-current={n.id === sel ? 'true' : undefined}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (n.id !== sel) selectNode(n.id);
+                  }
+                }}
+                onFocus={() => setFocus(n.id)}
+                onBlur={() => setFocus(null)}
                 onPointerDown={(e) => onDown(e, n.id)}
                 onPointerEnter={() => setFocus(n.id)}
                 onPointerLeave={() => setFocus(null)}
               >
                 <title>{n.name}</title>
+                <circle className="atlas-graph__hit" r={22} />
                 {n.depth === 0 && (
                   <>
                     <circle className="atlas-graph__halo" r={r + 12} />
@@ -242,7 +300,13 @@ export default function GraphBoard({ graph, sel, depth, hidden, full, onToggleFu
           })}
         </g>
       </svg>
-      <button type="button" className="kh-mono atlas-graph__full" onClick={onToggleFull}>{full ? '닫기' : '크게'}</button>
+      <div className="atlas-graph__tools" role="group" aria-label="그래프 보기 조절">
+        <button type="button" aria-label="그래프 확대" disabled={view.k >= 3} onClick={() => zoom(1.25)}>+</button>
+        <button type="button" aria-label="그래프 축소" disabled={view.k <= 0.4} onClick={() => zoom(0.8)}>−</button>
+        <button type="button" aria-label="그래프 위치 초기화" onClick={() => setView({ k: 1, x: 0, y: 0, of: sel })}>초기화</button>
+        <output aria-label="그래프 배율">{Math.round(view.k * 100)}%</output>
+      </div>
+      <button type="button" className="kh-mono atlas-graph__full" aria-expanded={full} onClick={onToggleFull}>{full ? '그래프 줄이기' : '크게 보기'}</button>
       <div className="kh-mono atlas-graph__hint" aria-hidden="true">{hint}</div>
       <div className="kh-mono atlas-graph__key" aria-hidden="true">
         <span className="is-flow"><i />흐름</span>

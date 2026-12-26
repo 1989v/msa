@@ -81,7 +81,7 @@ describe('공유 묶음 수신 화면', () => {
     expect(await screen.findByText(/찾을 수 없거나 만료된 링크/)).toBeInTheDocument();
   });
 
-  it('항목이 없거나 하이드레이션이 전부 실패하면 빈 상태 문구', async () => {
+  it('항목이 없을 때만 빈 상태를 보여 주고 상세 조회 실패는 구분한다', async () => {
     serve({ status: 200, data: { name: '빈 묶음', items: [], truncated: false } });
     const { unmount } = renderAt();
     expect(await screen.findByText(/담긴 관광지가 없습니다/)).toBeInTheDocument();
@@ -90,7 +90,52 @@ describe('공유 묶음 수신 화면', () => {
 
     serve({ status: 200, data: { name: '사라진 곳들', items: items('999', '998'), truncated: false } });
     renderAt();
-    expect(await screen.findByText(/담긴 관광지가 없습니다/)).toBeInTheDocument();
+    expect(await screen.findByText('관광지 2곳을 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.queryByText(/담긴 관광지가 없습니다/)).not.toBeInTheDocument();
+  });
+
+  it('일시적 조회 실패를 다시 불러오고 게스트의 비공개 목록을 읽지 않는다', async () => {
+    let failed = true;
+    http = installWishlistHttp((method, url) => {
+      if (method === 'GET' && url === SHARED_PATH) {
+        return failed ? { status: 503 } : { status: 200, data: { name: '서울', items: items('126508'), truncated: false } };
+      }
+      return undefined;
+    });
+    renderAt();
+    expect(await screen.findByRole('alert')).toHaveTextContent('묶음을 불러오지 못했습니다.');
+    failed = false;
+    await userEvent.click(screen.getByRole('button', { name: '묶음 다시 불러오기' }));
+    expect(await screen.findByText('경복궁')).toBeInTheDocument();
+    expect(http.calls).toEqual([`GET ${SHARED_PATH}`, `GET ${SHARED_PATH}`]);
+  });
+
+  it('일부 상세 조회 실패는 성공한 카드를 유지하고 재시도로 복구한다', async () => {
+    serve({ status: 200, data: { name: '여행', items: items('126508', '264337'), truncated: false } });
+    vi.mocked(fetchAttraction).mockRejectedValueOnce(new Error('network'));
+    renderAt();
+    expect(await screen.findByText('해운대해수욕장')).toBeInTheDocument();
+    expect(screen.getByText('관광지 1곳을 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.queryByText(/담긴 관광지가 없습니다/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '관광지 다시 불러오기' }));
+    expect(await screen.findByText('경복궁')).toBeInTheDocument();
+    expect(screen.queryByText(/불러오지 못했습니다/)).not.toBeInTheDocument();
+  });
+
+  it('상세 재시도 전에 링크가 폐기되면 카드를 숨기고 공개 상세도 다시 읽지 않는다', async () => {
+    let revoked = false;
+    http = installWishlistHttp(() => revoked
+      ? { status: 404 }
+      : { status: 200, data: { name: '여행', items: items('126508', '264337'), truncated: false } });
+    vi.mocked(fetchAttraction).mockRejectedValueOnce(new Error('network'));
+    renderAt();
+    expect(await screen.findByText('해운대해수욕장')).toBeInTheDocument();
+    revoked = true;
+    await userEvent.click(screen.getByRole('button', { name: '관광지 다시 불러오기' }));
+    expect(await screen.findByText(/찾을 수 없거나 만료된 링크/)).toBeInTheDocument();
+    expect(screen.queryByText('해운대해수욕장')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /다시 불러오기/ })).not.toBeInTheDocument();
+    expect(fetchAttraction).toHaveBeenCalledTimes(2);
   });
 
   it('정상: 이름과 카드를 그리고 noindex, 소유자 정보는 없다, 이름의 태그는 글자 그대로다', async () => {

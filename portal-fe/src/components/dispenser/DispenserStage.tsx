@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispenser } from './useDispenser';
 import 'card-dispenser/card-dispenser.css';
 import './dispenser.css';
@@ -13,6 +13,7 @@ export interface DispenserStageProps<T> {
   onActivate?: (item: T) => void;
   /** 뽑기가 돌기 시작할 때 — 앞서 뽑힌 것은 이때부터 결과가 아니다 */
   onSpinStart?: () => void;
+  onSpinError?: () => void;
   /** 스핀이 멈추고 하나가 섰을 때 */
   onPicked?: (item: T) => void;
   minCards?: number;
@@ -38,6 +39,7 @@ export default function DispenserStage<T>({
   onChange,
   onActivate,
   onSpinStart,
+  onSpinError,
   onPicked,
   minCards,
   skin = 'hanji',
@@ -48,34 +50,108 @@ export default function DispenserStage<T>({
   headline,
   spinOnMount = false,
 }: DispenserStageProps<T>) {
-  const { hostRef, apiRef } = useDispenser({ items, render, onChange, onActivate, minCards, label });
+  const front = useRef<number | null>(null);
+  const lastPick = useRef<number | null>(null);
+  const remaining = useRef<number[]>([]);
+  const locked = useRef(false);
+  const generation = useRef(0);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const callbacks = useRef({ onSpinStart, onPicked, onSpinError });
+  useEffect(() => { callbacks.current = { onSpinStart, onPicked, onSpinError }; });
+  const { hostRef, apiRef } = useDispenser({
+    items, render, minCards, label, onActivate,
+    onChange: (item, index) => {
+      front.current = index;
+      onChange?.(item, index);
+    },
+  });
+  const latestApiRef = useRef(apiRef);
+  useEffect(() => { latestApiRef.current = apiRef; });
   const [spinning, setSpinning] = useState(false);
-
-  const spin = () => {
-    const api = apiRef.current;
-    if (!api || spinning) return;
-    setSpinning(true);
-    onSpinStart?.();
-    void api.spinTo('random').then((item) => {
-      setSpinning(false);
-      onPicked?.(item);
-    });
-  };
+  const [waiting, setWaiting] = useState(spinOnMount && items.length > 0);
+  const [configuration, setConfiguration] = useState({ items, minCards, label, spinOnMount });
+  if (configuration.items !== items || configuration.minCards !== minCards
+    || configuration.label !== label || configuration.spinOnMount !== spinOnMount) {
+    setConfiguration({ items, minCards, label, spinOnMount });
+    setSpinning(false);
+    setWaiting(spinOnMount && items.length > 0);
+  }
+  const restoreFocus = useRef(false);
 
   useEffect(() => {
-    if (!spinOnMount || items.length === 0) return;
-    // 판이 서고 한 박자 뒤에 돈다 — 열리자마자 돌면 시트 등장과 겹쳐 무엇이 움직이는지 안 보인다
-    const t = window.setTimeout(spin, 320);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spinOnMount, items]);
+    const movedFocus = (event: FocusEvent) => {
+      if (event.target !== buttonRef.current && event.target !== document.body) restoreFocus.current = false;
+    };
+    document.addEventListener('focusin', movedFocus);
+    return () => document.removeEventListener('focusin', movedFocus);
+  }, []);
+  useEffect(() => {
+    if (!spinning && restoreFocus.current) {
+      restoreFocus.current = false;
+      if (document.activeElement === document.body || document.activeElement === buttonRef.current) {
+        buttonRef.current?.focus({ preventScroll: true });
+      }
+    }
+  }, [spinning]);
+
+  const spin = useCallback(() => {
+    const api = latestApiRef.current.current;
+    if (!api || locked.current || items.length === 0) return;
+    locked.current = true;
+    restoreFocus.current = document.activeElement === buttonRef.current;
+    const token = generation.current;
+    if (remaining.current.length === 0) remaining.current = items.map((_, index) => index);
+    // The first draw includes every item. Later draws avoid the visible card and
+    // the previous result when the remaining pool offers another choice.
+    const current = api.currentIndex?.() ?? front.current;
+    const pool = remaining.current;
+    const alternatives = lastPick.current === null ? pool : pool.filter((index) => index !== current && index !== lastPick.current);
+    const withoutLast = pool.filter((index) => index !== lastPick.current);
+    const candidates = alternatives.length ? alternatives : withoutLast.length ? withoutLast : pool;
+    const target = candidates[Math.floor(Math.random() * candidates.length)];
+    setWaiting(false);
+    setSpinning(true);
+    const finish = () => {
+      locked.current = false;
+      setSpinning(false);
+    };
+    void (async () => {
+      callbacks.current.onSpinStart?.();
+      return await api.spinTo(target);
+    })().then((item) => {
+      if (token !== generation.current) return;
+      remaining.current = remaining.current.filter((index) => index !== target);
+      lastPick.current = target;
+      front.current = target;
+      finish();
+      callbacks.current.onPicked?.(item);
+    }).catch(() => {
+      if (token === generation.current) {
+        finish();
+        callbacks.current.onSpinError?.();
+      }
+    });
+  }, [items]);
+
+  useEffect(() => {
+    generation.current += 1;
+    locked.current = false;
+    remaining.current = [];
+    lastPick.current = null;
+    front.current = null;
+    const timer = spinOnMount && items.length > 0 ? window.setTimeout(spin, 320) : undefined;
+    return () => {
+      generation.current += 1;
+      window.clearTimeout(timer);
+    };
+  }, [spinOnMount, items, minCards, label, spin]);
 
   return (
     <div className={tone === 'light' ? 'dsp-offset' : 'kh-slab-offset dsp-offset'}>
       <div className={tone === 'light' ? 'dsp-stage dsp-stage--light' : 'kh-slab kh-grain dsp-stage'}>
         {headline && <h2 className="draw-headline dsp-headline">{headline}</h2>}
         <div ref={hostRef} className={`dsp-host dsp-host--${skin}`} />
-        <button type="button" className="dsp-btn kh-mono kh-press" onClick={spin} disabled={spinning}>
+        <button ref={buttonRef} type="button" className="dsp-btn kh-mono kh-press" onClick={spin} disabled={spinning || waiting || items.length === 0} aria-busy={spinning || waiting}>
           {pickLabel} <span aria-hidden="true">↻</span>
         </button>
         <div className="kh-mono dsp-cap">

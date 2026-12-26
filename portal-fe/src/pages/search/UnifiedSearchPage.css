@@ -27,6 +27,7 @@
 
 .usearch-field {
   flex: 1;
+  min-width: 0;
   font-size: var(--ko-text-lg);
 }
 
@@ -41,7 +42,7 @@
 }
 
 .usearch-chip {
-  min-height: 2rem;
+  min-height: 2.75rem;
   padding: 0 var(--ko-space-3);
   border: 1px solid var(--ko-border-default);
   border-radius: var(--ko-radius-full);
@@ -162,4 +163,8 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+.usearch-retry {
+  min-height: 2.75rem;
 }

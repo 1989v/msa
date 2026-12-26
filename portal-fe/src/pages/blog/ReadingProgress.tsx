@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/**
- * 글 읽은 정도를 화면 맨 위 가는 띠로 보인다.
- *
- * 스크롤 이벤트마다 계산하지 않고 `requestAnimationFrame` 한 프레임에 한 번만
- * 계산한다 — 스크롤은 초당 수십 번 오는데 레이아웃 값(`scrollHeight`)을 그때마다
- * 읽으면 강제 리플로가 그만큼 생긴다.
- *
- * 문서가 화면보다 짧으면(스크롤할 것이 없으면) 띠를 아예 그리지 않는다. 항상 0%
- * 이거나 항상 100% 인 게이지는 정보가 아니다.
- */
+/** Measures the published markdown only; comments and related content do not extend reading. */
 export default function ReadingProgress() {
   const [ratio, setRatio] = useState(0);
   const [scrollable, setScrollable] = useState(false);
@@ -18,14 +9,20 @@ export default function ReadingProgress() {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const doc = document.documentElement;
-      const span = doc.scrollHeight - window.innerHeight;
+      const body = document.querySelector<HTMLElement>('[data-blog-reading-body]');
+      if (!body) {
+        setScrollable(false);
+        return;
+      }
+      const rect = body.getBoundingClientRect();
+      const start = rect.top + window.scrollY;
+      const span = rect.height - window.innerHeight;
       if (span <= 0) {
         setScrollable(false);
         return;
       }
       setScrollable(true);
-      setRatio(Math.min(1, Math.max(0, window.scrollY / span)));
+      setRatio(Math.min(1, Math.max(0, (window.scrollY - start) / span)));
     };
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(measure);
@@ -38,6 +35,8 @@ export default function ReadingProgress() {
     // 스크롤할 것이 없다고 잘못 판단한다. 문서 크기 변화를 직접 본다.
     const observer = new ResizeObserver(schedule);
     observer.observe(document.body);
+    const body = document.querySelector('[data-blog-reading-body]');
+    if (body) observer.observe(body);
 
     return () => {
       if (frame !== 0) window.cancelAnimationFrame(frame);

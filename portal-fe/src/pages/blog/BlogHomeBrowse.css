@@ -1,0 +1,47 @@
+.blog-home-browse__space {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ko-space-2);
+}
+
+.blog-home-browse__space > .blog-space-card {
+  height: auto;
+  flex: 1;
+}
+
+.blog-home-browse__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ko-space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.blog-home-browse__categories a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--ko-space-2) var(--ko-space-3);
+  border: 1px solid var(--ko-border-subtle);
+  border-radius: var(--kh-radius);
+  color: var(--ko-accent-text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.blog-home-browse__categories a:hover {
+  border-color: var(--ko-border-strong);
+  text-decoration: underline;
+}
+
+.blog-home-browse__categories a:focus-visible,
+.blog-home-browse__latest:focus {
+  outline: 2px solid var(--ko-accent-primary);
+  outline-offset: var(--ko-space-1);
+}
+
+.blog-home-browse__latest {
+  scroll-margin-top: var(--ko-space-6);
+}

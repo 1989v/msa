@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PickPanel } from '../../components/dispenser/PickSheet';
 import { escapeHtml } from 'card-dispenser';
 import { Link } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { useHeritageSurface } from '../../hooks/useHeritageSurface';
 import BlogShell from './BlogShell';
 import PostCard from './PostCard';
 import './Blog.css';
+import './BlogHomeBrowse.css';
 
 const PAGE_SIZE = 12;
 const RECENT_PER_SPACE = 2;
@@ -27,7 +28,7 @@ function SpaceCard({
   recentTitles: string[];
 }) {
   return (
-    <li>
+    <li className="blog-home-browse__space">
       <Link className="blog-space-card kh-card kh-press" to={`/c${space.path}`}>
         <span className="blog-space-card__count kh-mono">{space.postCount}편</span>
         <h3 className="blog-space-card__name">{space.name}</h3>
@@ -40,14 +41,34 @@ function SpaceCard({
           </ul>
         )}
       </Link>
+      {space.children.length > 0 && (
+        <nav aria-label={`${space.name} 세부 주제`}>
+          <ul className="blog-home-browse__categories">
+            {space.children.map((child) => (
+              <li key={child.id}><Link to={`/c${child.path}`}>{child.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </li>
   );
 }
 
 export default function BlogHomePage() {
   useHeritageSurface();
-  const [page, setPage] = useState(0);
+  const location = useLocation();
   const navigate = useNavigate();
+  const latestHeading = useRef<HTMLHeadingElement>(null);
+  const savedPage: unknown = location.state?.blogHomePage;
+  const page = typeof savedPage === 'number' && Number.isSafeInteger(savedPage) && savedPage >= 0
+    ? savedPage : 0;
+  const changePage = (nextPage: number) => {
+    navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, {
+      replace: true,
+      state: { ...location.state, blogHomePage: nextPage },
+    });
+    latestHeading.current?.focus();
+  };
   // 카드 뽑기의 후보 — 최근 글 60편
   const pickPool = useQuery({
     queryKey: ['blog', 'posts', 'pick'],
@@ -83,7 +104,7 @@ export default function BlogHomePage() {
       title="기록"
       subtitle="서버·검색·데이터부터 취미와 일상까지, 직접 만들고 겪은 것을 남깁니다."
     >
-      <main>
+      <main className="blog-home-browse">
         {/* 카드 뽑기 — 글이 하나도 없으면 그리지 않는다 */}
         {!(pickPool.data && pickPool.data.items.length === 0) && (
           <div className="blog-draw">
@@ -107,6 +128,12 @@ export default function BlogHomePage() {
             />
           </div>
         )}
+        {categories.isError && (
+          <div role="alert">
+            <p className="blog-status">주제를 불러오지 못했습니다.</p>
+            <button type="button" className="blog-btn blog-btn--ghost" onClick={() => void categories.refetch()} disabled={categories.isFetching}>주제 다시 불러오기</button>
+          </div>
+        )}
         {spaces.length > 0 && (
           <section aria-label="주제">
             <h2 className="kh-section-label">주제</h2>
@@ -122,11 +149,14 @@ export default function BlogHomePage() {
           </section>
         )}
 
-        <h2 className="kh-section-label">최신 글</h2>
+        <h2 className="kh-section-label blog-home-browse__latest" ref={latestHeading} tabIndex={-1}>최신 글</h2>
         {posts.isLoading && <p className="blog-status">불러오는 중…</p>}
         {posts.isError && <div role="alert"><p className="blog-status">글을 불러오지 못했습니다.</p><button className="blog-btn blog-btn--ghost" onClick={() => void posts.refetch()} disabled={posts.isFetching}>다시 불러오기</button></div>}
-        {posts.data && posts.data.items.length === 0 && (
-          <p className="blog-empty">아직 발행된 글이 없습니다.</p>
+        {!posts.isError && posts.data && posts.data.items.length === 0 && (
+          <p className="blog-empty">{page > 0 ? '이 페이지에 글이 없습니다.' : '아직 발행된 글이 없습니다.'}</p>
+        )}
+        {page > 0 && (posts.isError || posts.data?.items.length === 0) && (
+          <button type="button" className="blog-btn blog-btn--ghost" onClick={() => changePage(0)}>첫 페이지 보기</button>
         )}
         {posts.data && posts.data.items.length > 0 && (
           <ul className="blog-list">
@@ -141,7 +171,7 @@ export default function BlogHomePage() {
               type="button"
               className="blog-btn blog-btn--ghost"
               disabled={page === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              onClick={() => changePage(Math.max(0, page - 1))}
             >
               이전
             </button>
@@ -152,7 +182,7 @@ export default function BlogHomePage() {
               type="button"
               className="blog-btn blog-btn--ghost"
               disabled={page + 1 >= posts.data.totalPages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => changePage(page + 1)}
             >
               다음
             </button>

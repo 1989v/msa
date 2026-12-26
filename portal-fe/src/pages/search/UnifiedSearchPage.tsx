@@ -11,6 +11,7 @@ import { useHeritageSurface } from '../../hooks/useHeritageSurface';
 import { useSeo } from '../../seo/useSeo';
 import { portalTitle, secureImageUrl } from '../../seo/copy.mjs';
 import { TYPE_ENTITY, TYPE_LABELS, TYPE_ORDER } from './unifiedTypes';
+import { readSearchResult, writeSearchResult } from './searchResultCache';
 import './UnifiedSearchPage.css';
 
 /**
@@ -22,16 +23,20 @@ export default function UnifiedSearchPage() {
   useHeritageSurface();
   const [params, setParams] = useSearchParams();
   const q = params.get('q')?.trim() ?? '';
-  const type = params.get('type') ?? '';
-  const [result, setResult] = useState<(UnifiedResult & { requestKey: string }) | null>(null);
-  const [failedFor, setFailedFor] = useState<string | null>(null);
-  // 상태를 effect 안에서 동기로 바꾸지 않는다 — 「무엇을 기다리는지」는 q·type 과 마지막 결과로 유도한다
-  const requestKey = `${q}\u0000${type}`;
-  // 한 질의 = 한 화면 한 벌. 질의나 대상이 바뀌면 다른 화면이다 (ADR-0095 viewId).
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- requestKey 가 바뀔 때만 새 한 벌이다
+  const requestedType = params.get('type');
+  const type = TYPE_ORDER.find((candidate) => candidate === requestedType) ?? '';
+  const [attempt, setAttempt] = useState(0);
+  const [settled, setSettled] = useState<{
+    key: string; attempt: number; viewId: string; result?: UnifiedResult; failed?: boolean;
+  } | null>(null);
+  const requestKey = JSON.stringify([q, type]);
+  // Each query/category owns its view; late responses never record another view's search.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new query/category starts a view
   const viewId = useMemo(() => newViewId(), [requestKey]);
-  const fresh = result !== null && result.query === q && result.requestKey === requestKey;
-  const state: 'idle' | 'loading' | 'error' = !q ? 'idle' : failedFor === requestKey ? 'error' : fresh ? 'idle' : 'loading';
+  const current = settled?.key === requestKey && settled.attempt === attempt && settled.viewId === viewId ? settled : null;
+  const result = current?.result ?? (q ? readSearchResult(requestKey) : null);
+  const loading = Boolean(q) && !current;
+  const failed = Boolean(q && current?.failed);
 
   useSeo({
     title: portalTitle(q ? `‘${q}’ 검색` : '통합 검색'),
@@ -49,7 +54,8 @@ export default function UnifiedSearchPage() {
     fetchUnifiedSearch(q, type || undefined, undefined, type ? 20 : 5)
       .then((r) => {
         if (cancelled) return;
-        setResult({ ...r, requestKey: key });
+        writeSearchResult(key, r);
+        setSettled({ key, attempt, viewId, result: r });
         // 질의 자체를 한 번 기록한다. **0건도 기록된다** — 노출이 한 건도 안 달린 질의가
         // 곧 미스이고, 그 목록이 사전·벡터를 더할지 정하는 근거다 (ADR-0095).
         track(
@@ -71,27 +77,27 @@ export default function UnifiedSearchPage() {
         );
       })
       .catch(() => {
-        if (!cancelled) setFailedFor(key);
+        if (!cancelled) setSettled({ key, attempt, viewId, failed: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [q, type, requestKey, viewId]);
+  }, [q, type, requestKey, viewId, attempt]);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next = String(new FormData(e.currentTarget).get('q') ?? '').trim();
     if (!next) return;
-    setParams(type ? { q: next, type } : { q: next });
+    if (next === q) setAttempt((value) => value + 1);
+    else setParams(type ? { q: next, type } : { q: next });
   };
 
   const selectType = (next: string) => {
-    if (!q) return;
-    setParams(next ? { q, type: next } : { q });
+    setParams({ ...(q ? { q } : {}), ...(next ? { type: next } : {}) });
   };
 
   // 묶음 순서는 서버가 정한다(의도 타입 · 건수). 칩은 고정 순서로 둔다 — 눌러도 자리가 안 바뀌게
-  const groups = fresh && result ? result.groups : [];
+  const groups = result?.groups ?? [];
 
   const totalAll = groups.reduce((n, g) => n + g.total, 0);
   const intentType = result?.understood.type ?? null;
@@ -118,11 +124,10 @@ export default function UnifiedSearchPage() {
                 검색
               </button>
             </form>
-            <div className="usearch-chips" role="tablist" aria-label="검색 대상">
+            <div className="usearch-chips" role="group" aria-label="검색 대상">
               <button
                 type="button"
-                role="tab"
-                aria-selected={!type}
+                aria-pressed={!type}
                 className={`usearch-chip ${!type ? 'is-active' : ''}`}
                 onClick={() => selectType('')}
               >
@@ -132,8 +137,7 @@ export default function UnifiedSearchPage() {
                 <button
                   key={t}
                   type="button"
-                  role="tab"
-                  aria-selected={type === t}
+                  aria-pressed={type === t}
                   className={`usearch-chip ${type === t ? 'is-active' : ''} ${intentType === t ? 'is-intent' : ''}`}
                   onClick={() => selectType(t)}
                 >
@@ -143,23 +147,27 @@ export default function UnifiedSearchPage() {
             </div>
           </header>
 
-          {state === 'loading' && (
+          {loading && (
             <p className="kh-status" role="status">
-              찾는 중…
+              {result ? '최신 결과를 불러오는 중입니다. 이전 검색 결과를 보여 드립니다.' : '찾는 중…'}
             </p>
           )}
-          {state === 'error' && (
-            <p className="kh-status kh-status-error" role="alert">
-              검색에 실패했습니다. 잠시 뒤 다시 시도해 주세요.
-            </p>
-          )}
-          {state === 'idle' && q && result && groups.length === 0 && (
-            <div className="kh-status" role="status">
-              <span className="kh-status-title">‘{q}’ 검색 결과가 없습니다</span>
-              <span>다른 말로 바꾸거나 대상을 「전체」로 넓혀 보세요.</span>
+          {failed && (
+            <div className="kh-status kh-status-error" role="alert">
+              <p>{result ? '최신 결과를 불러오지 못했습니다. 이전 검색 결과를 보여 드립니다.' : '검색에 실패했습니다. 잠시 뒤 다시 시도해 주세요.'}</p>
+              <button type="button" className="kh-button-ghost usearch-retry" onClick={() => setAttempt((value) => value + 1)}>
+                다시 검색
+              </button>
             </div>
           )}
-          {state === 'idle' && result && groups.length > 0 && (
+          {q && result && totalAll === 0 && (
+            <div className="kh-status" role="status">
+              <span className="kh-status-title">‘{q}’ 검색 결과가 없습니다</span>
+              <span>{type ? '검색 대상을 전체로 넓혀 보세요.' : '다른 검색어를 입력해 주세요.'}</span>
+              {type && <button type="button" className="kh-button-ghost usearch-more" onClick={() => selectType('')}>전체에서 검색</button>}
+            </div>
+          )}
+          {q && result && totalAll > 0 && (
             <>
               <p className="usearch-summary kh-mono">
                 {totalAll.toLocaleString()}건

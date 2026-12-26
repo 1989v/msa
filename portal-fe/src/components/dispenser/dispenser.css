@@ -146,10 +146,19 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 639px) {
-  .dsp-cap span:last-child {
-    display: none;
-  }
+/* 두 캡션 모두 모바일에서도 읽을 수 있게 줄을 바꾼다. */
+.dsp-cap {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.dsp-cap span {
+  overflow-wrap: anywhere;
+}
+
+.dsp-btn:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 4px;
 }
 
 /* ─── 뽑힌 것 한 줄 ─────────────────────────────────────────────────────── */
@@ -227,5 +236,77 @@
   }
   .dsp-btn {
     transition: none;
+  }
+}
+
+/* 시트에서도 카드 아래에 조작부를 둬 작은 화면에서 카드를 가리지 않는다. */
+.draw-sheet.dsp-sheet .dsp-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ko-space-3);
+  aspect-ratio: auto;
+  padding: var(--ko-space-3);
+}
+
+.draw-sheet.dsp-sheet .dsp-host {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.draw-sheet.dsp-sheet .dsp-btn {
+  position: static;
+  width: 100%;
+  min-height: 48px;
+  font-size: var(--ko-text-base);
+}
+
+.draw-sheet.dsp-sheet .dsp-cap {
+  position: static;
+  width: 100%;
+}
+
+.draw-core--cards > .dsp-recovery,
+.draw-core--cards > .dsp-loading,
+.draw-core--cards > .dsp-spin-error {
+  grid-column: 1 / -1;
+}
+
+.dsp-recovery {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ko-space-3);
+  padding: var(--ko-space-4) 0;
+}
+
+.dsp-recovery .kh-status,
+.dsp-recovery-guide {
+  margin: 0;
+}
+
+.dsp-recovery-guide {
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  line-height: 1.5;
+}
+
+.dsp-result {
+  min-width: 0;
+}
+
+.dsp-pick-title,
+.dsp-pick-meta {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .dsp-result-acts .draw-btn,
+  .dsp-recovery .draw-btn {
+    width: 100%;
+    white-space: normal;
+    padding-block: var(--ko-space-3);
   }
 }

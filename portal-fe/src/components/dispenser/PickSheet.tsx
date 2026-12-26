@@ -55,23 +55,50 @@ function PickCore<T>({
   spinLabel,
   headline,
 }: PickCoreProps<T> & Layout) {
-  const [picked, setPicked] = useState<T | null>(null);
-  // 한 번도 안 돌림 → 도는 중 → 멈춤
-  const [state, setState] = useState<'idle' | 'spinning' | 'settled'>(spinOnMount ? 'spinning' : 'idle');
-  const settled = state === 'settled';
-  const shown = picked ? describe(picked) : null;
   // 터치 기기는 40장까지 — 뽑기 후보도 그 안에서
   const shownItems = useShownItems(items ?? undefined);
+  type Selection = { source: typeof shownItems; error: boolean; phase: 'idle' | 'spinning' | 'settled'; picked: T | null; failed?: boolean };
+  const initialPhase = spinOnMount ? 'spinning' : 'idle';
+  const [selection, setSelection] = useState<Selection>({ source: shownItems, error, phase: initialPhase, picked: null });
+  // 목록 교체·로딩·실패에서 이전 결과를 즉시 지운다. 같은 목록으로 복구돼도 새로 뽑는다.
+  if (selection.source !== shownItems || selection.error !== error) {
+    setSelection({ source: shownItems, error, phase: initialPhase, picked: null });
+  }
+  const current = selection.source === shownItems && selection.error === error;
+  const state = current ? selection.phase : initialPhase;
+  const picked = current ? selection.picked : null;
+  const settled = state === 'settled';
+  const shown = picked !== null ? describe(picked) : null;
+  const shownCaption: [string, string] = shownItems && /^\d+편에서 뽑기$/.test(caption[1])
+    ? [caption[0], `${shownItems.length}편에서 뽑기`]
+    : caption;
 
   return (
     <div className={`draw-core draw-core--cards${side ? ' draw-core--side' : ''}`} data-view={settled ? 'result' : 'device'}>
-      {error && <p className="kh-status kh-status-error">목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
-      {!error && items === null && <div className="kh-skeleton dsp-skeleton" aria-label="불러오는 중" />}
-      {!error && items !== null && items.length === 0 && (
-        <p className="kh-status">지금은 뽑을 항목이 없습니다.</p>
+      {(error || (items !== null && items.length === 0)) && (
+        <div className="dsp-recovery">
+          <p className={error ? 'kh-status kh-status-error' : 'kh-status'} role={error ? 'alert' : 'status'}>
+            {error ? '목록을 불러오지 못했습니다.' : '지금은 뽑을 항목이 없습니다.'}
+          </p>
+          <p className="dsp-recovery-guide">
+            {error ? '페이지를 새로고침해 목록을 다시 불러오세요.' : '페이지를 새로고침해 목록을 다시 확인하세요.'}
+          </p>
+          <button type="button" className="draw-btn" onClick={() => window.location.reload()}>
+            페이지 새로고침
+          </button>
+        </div>
+      )}
+      {!error && items === null && (
+        <div className="dsp-loading" role="status" aria-live="polite">
+          <div className="kh-skeleton dsp-skeleton" aria-hidden="true" />
+          <p className="kh-status">뽑을 목록을 불러오는 중입니다.</p>
+        </div>
       )}
       {!error && shownItems && shownItems.length > 0 && (
         <>
+          {current && selection.failed && (
+            <p className="kh-status kh-status-error dsp-spin-error" role="alert">뽑기를 마치지 못했습니다. 뽑기 버튼을 다시 눌러 주세요.</p>
+          )}
           <DispenserStage
             items={shownItems}
             render={render}
@@ -79,13 +106,15 @@ function PickCore<T>({
             skin={skin}
             tone="light"
             label={label}
-            caption={caption}
+            caption={shownCaption}
             headline={headline}
             pickLabel={state === 'idle' ? spinLabel : settled ? '다시 뽑기' : '뽑는 중…'}
             spinOnMount={spinOnMount}
             onSpinStart={() => {
-              setState('spinning');
-              setPicked(null);
+              setSelection({ source: shownItems, error, phase: 'spinning', picked: null });
+            }}
+            onSpinError={() => {
+              setSelection({ source: shownItems, error, phase: 'idle', picked: null, failed: true });
             }}
             onActivate={(item) => {
               // 일어난 카드를 누르는 것도 "가기" 다 — 멈춘 뒤에만
@@ -93,11 +122,10 @@ function PickCore<T>({
             }}
             onChange={(item) => {
               // 첫 layout 의 정면(스핀 전)은 결과가 아니다 — 멈춘 뒤부터 보여준다
-              if (settled) setPicked(item);
+              if (settled) setSelection({ source: shownItems, error, phase: 'settled', picked: item });
             }}
             onPicked={(item) => {
-              setState('settled');
-              setPicked(item);
+              setSelection({ source: shownItems, error, phase: 'settled', picked: item });
             }}
           />
           {state === 'idle' ? (
@@ -110,7 +138,7 @@ function PickCore<T>({
               </div>
             )
           ) : (
-            <div className={`dsp-result${settled ? '' : ' dsp-result--pending'}`} aria-live="polite">
+            <div className={`dsp-result${settled ? '' : ' dsp-result--pending'}`} role="status" aria-live="polite" aria-atomic="true">
               <span className="kh-mono dsp-pick-label">{settled ? '뽑힌 항목' : '뽑는 중'}</span>
               <b key={shown?.title ?? ''} className="dsp-pick-title">{shown?.title ?? '…'}</b>
               {shown?.meta && <span className="kh-mono dsp-pick-meta">{shown.meta}</span>}
@@ -118,8 +146,8 @@ function PickCore<T>({
                 <button
                   type="button"
                   className="draw-btn draw-btn--primary"
-                  disabled={!settled || !picked}
-                  onClick={() => picked && onGo(picked)}
+                  disabled={!settled || picked === null}
+                  onClick={() => picked !== null && onGo(picked)}
                 >
                   {goLabel}
                   <ArrowRight size={18} aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   blogErrorMessage,
@@ -13,6 +13,7 @@ import {
   ratePost,
   toggleLike,
   type BlogReaction,
+  type BlogPostDetail,
 } from '../../api/blogApi';
 import { LOGIN_NEXT_KEY } from '../../auth/auth';
 import { useAuth } from '../../auth/useAuth';
@@ -25,6 +26,7 @@ import BlogShell from './BlogShell';
 import CommentThread from './CommentThread';
 import MarkdownBody from './MarkdownBody';
 import ReadingProgress from './ReadingProgress';
+import RelatedPosts from './RelatedPosts';
 import { formatDate } from './PostCard';
 import ReactionBar from './ReactionBar';
 import './Blog.css';
@@ -61,30 +63,38 @@ export default function BlogPostPage() {
     staleTime: 60 * 1000,
   });
 
-  const [reaction, setReaction] = useState<BlogReaction | null>(null);
   const [commentError, setCommentError] = useState<string | null>(null);
+  const detail = post.data;
+  const reaction: BlogReaction | null = detail ? {
+    liked: detail.liked,
+    likeCount: detail.post.likeCount,
+    ratingAverage: detail.post.ratingAverage,
+    ratingCount: detail.post.ratingCount,
+    myScore: detail.myScore,
+  } : null;
 
-  // 서버가 준 값이 기준. 낙관적 갱신을 하지 않는 이유는 익명 표가 게이트웨이 Rate Limiter 에
-  // 걸려 반려될 수 있어서다 — 눌린 것처럼 보였다가 되돌아가면 더 나쁘다.
-  useEffect(() => {
-    if (!post.data) return;
-    setReaction({
-      liked: post.data.liked,
-      likeCount: post.data.post.likeCount,
-      ratingAverage: post.data.post.ratingAverage,
-      ratingCount: post.data.post.ratingCount,
-      myScore: post.data.myScore,
-    });
-  }, [post.data]);
-
+  // Apply only successful server responses to the post that initiated the request.
+  const updateReaction = (next: BlogReaction, targetSlug: string) => {
+    queryClient.setQueryData<BlogPostDetail>(['blog', 'post', targetSlug], (current) => current ? {
+      ...current,
+      liked: next.liked,
+      myScore: next.myScore,
+      post: {
+        ...current.post,
+        likeCount: next.likeCount,
+        ratingAverage: next.ratingAverage,
+        ratingCount: next.ratingCount,
+      },
+    } : current);
+  };
   const likeMutation = useMutation({
-    mutationFn: () => toggleLike(slug),
-    onSuccess: setReaction,
+    mutationFn: (targetSlug: string) => toggleLike(targetSlug),
+    onSuccess: updateReaction,
   });
   const rateMutation = useMutation({
-    mutationFn: (score: number) =>
-      reaction?.myScore === score ? clearRating(slug) : ratePost(slug, score),
-    onSuccess: setReaction,
+    mutationFn: ({ targetSlug, score, clear }: { targetSlug: string; score: number; clear: boolean }) =>
+      clear ? clearRating(targetSlug) : ratePost(targetSlug, score),
+    onSuccess: (next, { targetSlug }) => updateReaction(next, targetSlug),
   });
   const commentMutation = useMutation({
     mutationFn: (input: { parentId: number | null; body: string; displayName?: string }) =>
@@ -107,7 +117,6 @@ export default function BlogPostPage() {
     onError: (err) => setCommentError(blogErrorMessage(err, '댓글을 삭제하지 못했습니다.')),
   });
 
-  const detail = post.data;
   useSeo(
     detail
       ? {
@@ -198,9 +207,10 @@ export default function BlogPostPage() {
             canonical={canonical}
             shortUrl={detail.shortUrl}
             title={detail.post.title}
-            busy={likeMutation.isPending || rateMutation.isPending}
-            onToggleLike={() => likeMutation.mutate()}
-            onRate={(score) => rateMutation.mutate(score)}
+            busy={(likeMutation.isPending && likeMutation.variables === slug) ||
+              (rateMutation.isPending && rateMutation.variables?.targetSlug === slug)}
+            onToggleLike={() => likeMutation.mutate(slug)}
+            onRate={(score) => rateMutation.mutate({ targetSlug: slug, score, clear: reaction.myScore === score })}
           />
         )}
       </article>
@@ -213,6 +223,8 @@ export default function BlogPostPage() {
         shape="horizontal"
         minHeight={90}
       />
+
+      <RelatedPosts post={detail.post} conceptIds={detail.conceptIds} />
 
       <CommentThread
         comments={comments.data ?? []}

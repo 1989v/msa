@@ -1,0 +1,47 @@
+.glossary-instant-find {
+  margin-bottom: 24px;
+}
+
+.glossary-instant-find label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.glossary-instant-find-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.glossary-instant-find input,
+.glossary-instant-find button {
+  min-height: 44px;
+  border: 1px solid var(--ko-border-default);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--ko-text-primary);
+  background: var(--ko-surface-1);
+}
+
+.glossary-instant-find input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.glossary-instant-find button {
+  cursor: pointer;
+}
+
+.glossary-instant-find input:focus-visible,
+.glossary-instant-find button:focus-visible {
+  outline: 2px solid var(--ko-accent-primary);
+  outline-offset: 3px;
+}
+
+.glossary-instant-find p {
+  margin: 8px 0 0;
+  color: var(--ko-text-secondary, var(--ko-text-muted));
+  line-height: 1.6;
+}

@@ -6,9 +6,14 @@
   gap: var(--ko-space-2);
 }
 
-.share-panel__btn {
+.share-panel__btn,
+.share-panel__close {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-family: inherit;
   border: 1px solid var(--ko-border-subtle);
   background: transparent;
   color: var(--ko-text-secondary);
@@ -19,18 +24,71 @@
   text-decoration: none;
 }
 
-.share-panel__btn:hover {
+.share-panel__btn:hover,
+.share-panel__close:hover {
   border-color: var(--ko-border-strong);
   color: var(--ko-text-primary);
 }
 
-.share-panel__btn:focus-visible {
+.share-panel__btn:focus-visible,
+.share-panel__close:focus-visible,
+.share-panel__input:focus-visible {
   outline: var(--ko-focus-ring);
   outline-offset: 2px;
 }
 
-@media (max-width: 767.98px) {
-  .share-panel__btn {
-    min-height: 44px;
-  }
+.share-panel__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.share-panel__fallback {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ko-space-2);
+  padding: var(--ko-space-3);
+  border: 1px solid var(--ko-border-subtle);
+  border-radius: var(--kh-radius, 4px);
+  background: var(--ko-surface-1);
+  color: var(--ko-text-primary);
+}
+
+.share-panel__fallback p {
+  margin: 0;
+  color: var(--ko-text-secondary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.share-panel__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--ko-space-2);
+  border: 1px solid var(--ko-border-subtle);
+  border-radius: var(--kh-radius, 4px);
+  background: transparent;
+  color: var(--ko-text-primary);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.place-action-bar .share-panel__fallback {
+  background: var(--kh-slab, var(--ko-surface-1));
+  position: fixed;
+  left: var(--ko-space-3);
+  right: var(--ko-space-3);
+  bottom: calc(var(--place-action-bar-h, 56px) + env(safe-area-inset-bottom, 0px) + var(--ko-space-2));
+  max-height: 60dvh;
+  overflow-y: auto;
 }

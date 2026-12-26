@@ -4,7 +4,9 @@ import {
   descendantCount, neighbors, orderSiblings, pathFromRoot, searchConcepts,
   type Graph, type GraphDomain,
 } from './atlasGraph';
+import { Link } from 'react-router-dom';
 import { KindGlyph } from './AtlasParts';
+import AtlasSearchField from './AtlasSearchField';
 import ConceptBoard from './ConceptBoard';
 import GraphBoard from './GraphBoard';
 
@@ -14,6 +16,7 @@ interface Props {
   sel?: string;
   descriptions: Record<string, string>;
   onSelect: (id: string | null) => void;
+  onPrevious?: () => void;
 }
 
 /**
@@ -22,11 +25,17 @@ interface Props {
  * 항목은 한 번 누르면 바로 펼치고 고른다(되묻지 않는다). 형제 사이 흐름은 1 → 2 → 3 순번으로,
  * 고른 개념의 관계는 오른쪽 판(모바일은 아래 시트)이 보인다.
  */
-export default function DomainScreen({ graph, domain, sel, descriptions, onSelect }: Props) {
+export default function DomainScreen({ graph, domain, sel, descriptions, onSelect, onPrevious }: Props) {
   const rootId = domain.rootId;
   const path = useMemo(() => (sel ? pathFromRoot(graph, rootId, sel) : []), [graph, rootId, sel]);
   const [open, setOpen] = useState<Set<string>>(() => new Set(path));
   const [allOpen, setAllOpen] = useState(false);
+  const ancestorsReady = path.slice(0, -1).every((id) => open.has(id));
+  const [expandedFor, setExpandedFor] = useState(sel);
+  if (expandedFor !== sel) {
+    setExpandedFor(sel);
+    setOpen((previous) => new Set([...previous, ...path.slice(0, -1)]));
+  }
   // 고른 개념까지의 경로를 펼치고 고른다 — 검색이나 관계 판에서 넘어와도 자리가 보이게
   const select = (id: string) => {
     const route = pathFromRoot(graph, rootId, id).slice(0, -1);
@@ -88,20 +97,24 @@ export default function DomainScreen({ graph, domain, sel, descriptions, onSelec
   }, [domain.key, allOpen]);
   // 고른 항목이 옆 패널에 있으면 그 패널로 민다
   useEffect(() => {
-    if (!sel) return;
+    if (!sel || !ancestorsReady) return;
     document.querySelector(`.atlas-row[data-id="${CSS.escape(sel)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-  }, [sel]);
+  }, [sel, ancestorsReady]);
 
   const rowProps = { graph, domainKey: domain.key, open, sel, related, onToggle: toggle };
 
   return (
     <main className="atlas-domain">
+      <nav className="atlas-domain__nav" aria-label="탐색 경로">
+        {onPrevious && <button type="button" className="atlas-back" onClick={onPrevious}>← 이전 화면</button>}
+        <Link className="atlas-back" to="/tech">분야 목록</Link>
+      </nav>
       <header className="atlas-domain__head">
         <div>
           <div className="kh-mono atlas-eyebrow atlas-latin">{domain.key}</div>
           <h1 className="atlas-domain__title">{domain.name}</h1>
           <p className="atlas-domain__lead">{domain.description}</p>
-          <JumpSearch graph={graph} onPick={select} />
+          <JumpSearch graph={graph} onPick={select} shortcut={!graphFull} />
         </div>
         <div className="atlas-domain__side">
           <div className="kh-mono atlas-domain__stats">
@@ -125,6 +138,7 @@ export default function DomainScreen({ graph, domain, sel, descriptions, onSelec
           full={graphFull}
           onToggleFull={() => setGraphFull((f) => !f)}
           onSelect={(id) => {
+            setGraphFull(false);
             select(id);
             document.querySelector('.atlas-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
@@ -281,79 +295,33 @@ function hiddenRelated(graph: Graph, id: string, related: Map<string, string[]>)
 }
 
 /** 개념 바로 가기 — 빌드에 실린 이름에서 찾는다(네트워크 없음). `/` 로 연다 */
-function JumpSearch({ graph, onPick }: { graph: Graph; onPick: (id: string) => void }) {
+function JumpSearch({ graph, onPick, shortcut }: { graph: Graph; onPick: (id: string) => void; shortcut: boolean }) {
   const [q, setQ] = useState('');
-  const [cur, setCur] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => searchConcepts(graph, q), [graph, q]);
-  const names = useMemo(() => new Map(graph.domains.map((d) => [d.key, d.name])), [graph]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (e.key === '/' && t?.tagName !== 'INPUT' && t?.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        input.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
-  const pick = (id: string) => {
-    setQ('');
-    input.current?.blur();
-    onPick(id);
-  };
+  const names = useMemo(() => new Map(graph.domains.map((domain) => [domain.key, domain.name])), [graph]);
   const lower = q.trim().toLowerCase();
   return (
-    <div className="atlas-jump">
-      <span className="kh-mono atlas-jump__key" aria-hidden="true">/</span>
-      <input
-        ref={input}
-        type="search"
-        value={q}
-        placeholder="개념 바로 가기 — 예: 멱등, 사가, 벡터"
-        aria-label="개념 바로 가기"
-        aria-expanded={hits.length > 0}
-        aria-controls="atlas-jump-list"
-        role="combobox"
-        autoComplete="off"
-        onChange={(e) => {
-          setQ(e.target.value);
-          setCur(0);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            setCur((c) => (c + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % Math.max(hits.length, 1));
-          } else if (e.key === 'Enter' && hits[cur]) pick(hits[cur].id);
-          else if (e.key === 'Escape') setQ('');
-        }}
-      />
-      {q.trim() && (
-        <ul id="atlas-jump-list" role="listbox" className="atlas-jump__list">
-          {hits.length === 0 && <li className="atlas-muted atlas-jump__none">일치하는 개념이 없습니다</li>}
-          {hits.map((h, i) => {
-            const at = h.name.toLowerCase().indexOf(lower);
-            return (
-              <li key={h.id}>
-                <button type="button" role="option" aria-selected={i === cur} onMouseDown={(e) => { e.preventDefault(); pick(h.id); }}>
-                  <KindGlyph kind={h.kind} />
-                  <span>
-                    {at >= 0 ? (
-                      <>
-                        {h.name.slice(0, at)}
-                        <mark>{h.name.slice(at, at + lower.length)}</mark>
-                        {h.name.slice(at + lower.length)}
-                      </>
-                    ) : h.name}
-                  </span>
-                  <span className="kh-mono atlas-jump__domain">{names.get(h.domain)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+    <AtlasSearchField
+      className="atlas-jump"
+      query={q}
+      onQuery={setQ}
+      label="개념 바로 가기"
+      placeholder="개념 바로 가기 — 예: 멱등, 사가, 벡터"
+      onPick={onPick}
+      shortcut={shortcut}
+      prefix={<span className="kh-mono atlas-jump__key" aria-hidden="true">/</span>}
+      message={hits.length === 0 ? '일치하는 개념이 없습니다.' : `검색 결과 ${hits.length}개`}
+      options={hits.map((hit) => {
+        const at = hit.name.toLowerCase().indexOf(lower);
+        return {
+          id: hit.id,
+          content: <>
+            <KindGlyph kind={hit.kind} />
+            <span>{at >= 0 ? <>{hit.name.slice(0, at)}<mark>{hit.name.slice(at, at + lower.length)}</mark>{hit.name.slice(at + lower.length)}</> : hit.name}</span>
+            <span className="kh-mono atlas-jump__domain">{names.get(hit.domain)}</span>
+          </>,
+        };
+      })}
+    />
   );
 }

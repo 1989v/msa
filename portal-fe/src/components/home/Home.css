@@ -325,15 +325,10 @@
 /* 추천 검색어 — 눌러서 바로 찾아본다 */
 .home-suggest {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ko-space-3);
   margin: 0 0 var(--ko-space-5);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.home-suggest::-webkit-scrollbar {
-  display: none;
 }
 
 .home-suggest-label {
@@ -345,6 +340,7 @@
 
 .home-suggest ul {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ko-space-2);
   margin: 0;
   padding: 0;
@@ -354,7 +350,7 @@
 .home-suggest-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 var(--ko-space-3);
   border: 1px solid color-mix(in srgb, var(--kh-blue, var(--ko-accent-primary)) 28%, var(--kh-card));
   border-radius: var(--kh-radius-pill);
@@ -372,6 +368,29 @@
 .home-suggest-chip:focus-visible {
   outline: var(--ko-focus-ring);
   outline-offset: 2px;
+}
+
+.home-services-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ko-space-1);
+  min-height: 44px;
+  padding: 0 var(--ko-space-2);
+  color: var(--ko-accent-text, var(--ko-accent-primary));
+  font-size: var(--ko-text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-services-shortcut:focus-visible,
+.home-page #services .home-section-title:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: var(--ko-focus-ring-offset);
+}
+
+.home-page #services {
+  scroll-margin-top: calc(var(--gnb-height, 64px) + var(--ko-space-4));
 }
 
 .home-hero-lead {

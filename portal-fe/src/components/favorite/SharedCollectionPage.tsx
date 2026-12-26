@@ -15,7 +15,7 @@ const TOKEN_PATTERN = /^[A-Za-z0-9]{10}$/;
 
 type Loaded =
   | { kind: 'gone' }
-  | { kind: 'ok'; name: string; cards: HydratedCard[]; truncated: boolean };
+  | { kind: 'ok'; name: string; cards: HydratedCard[]; unavailableCount: number; truncated: boolean };
 
 async function loadShared(token: string): Promise<Loaded> {
   if (!TOKEN_PATTERN.test(token)) return { kind: 'gone' };
@@ -26,6 +26,7 @@ async function loadShared(token: string): Promise<Loaded> {
     kind: 'ok',
     name: shared.name,
     cards: hydrated.filter((card): card is HydratedCard => card !== null),
+    unavailableCount: hydrated.filter((card) => card === null).length,
     truncated: shared.truncated,
   };
 }
@@ -53,18 +54,32 @@ export default function SharedCollectionPage() {
         <h1 className="favorites-title">{data?.kind === 'ok' ? data.name : '공유받은 여행 묶음'}</h1>
       </header>
 
-      {shared.isLoading && <p className="favorites-status">불러오는 중…</p>}
+      {shared.isLoading && <p className="favorites-status" role="status">불러오는 중…</p>}
 
       {shared.isError && (
-        <p className="favorites-status">묶음을 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요.</p>
+        <div className="favorites-status" role="alert">
+          <p>묶음을 불러오지 못했습니다.</p>
+          <button type="button" className="favorites-retry" disabled={shared.isFetching} onClick={() => void shared.refetch()}>
+            {shared.isFetching ? '다시 불러오는 중…' : '묶음 다시 불러오기'}
+          </button>
+        </div>
       )}
 
       {data?.kind === 'gone' && (
         <p className="favorites-status">찾을 수 없거나 만료된 링크입니다. 보낸 사람에게 새 링크를 받아 주세요.</p>
       )}
 
-      {data?.kind === 'ok' && data.cards.length === 0 && (
+      {data?.kind === 'ok' && data.cards.length === 0 && data.unavailableCount === 0 && (
         <p className="favorites-status">이 묶음에 담긴 관광지가 없습니다.</p>
+      )}
+
+      {data?.kind === 'ok' && data.unavailableCount > 0 && !shared.isError && (
+        <div className="favorites-status" role="status" aria-live="polite">
+          <p>관광지 {data.unavailableCount}곳을 불러오지 못했습니다.</p>
+          <button type="button" className="favorites-retry" disabled={shared.isFetching} onClick={() => void shared.refetch()}>
+            {shared.isFetching ? '다시 불러오는 중…' : '관광지 다시 불러오기'}
+          </button>
+        </div>
       )}
 
       {data?.kind === 'ok' && data.cards.length > 0 && (
