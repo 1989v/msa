@@ -27,8 +27,8 @@ const feedPage = (no: number, sort?: string, genre?: string) => ({
 });
 
 function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
+  const { pathname, search, state } = useLocation();
+  return <p data-testid="where" data-return-to={state?.gameReturnTo}>{pathname + search}</p>;
 }
 
 function mount(path = '/') {
@@ -100,7 +100,11 @@ it('이 기기에서 플레이한 게임이 있을 때만 최근 플레이 줄�
   const recent = within(await screen.findByRole('region', { name: '최근 플레이한 게임' }));
   // 방금 한 것이 먼저 온다
   expect(recent.getAllByRole('link', { name: /한 게임/ }).map((a) => a.getAttribute('href'))).toEqual(['/games/new', '/games/old']);
-  expect(recent.getByRole('link', { name: '전체보기' })).toHaveAttribute('href', '/history');
+  expect(recent.getByRole('link', { name: '플레이 기록' })).toHaveAttribute('href', '/history');
+  const section = screen.getByRole('region', { name: '최근 플레이한 게임' });
+  const top = screen.getByRole('region', { name: '인기 게임 TOP 6' });
+  expect(section.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole('search').compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it('뽑기 버튼은 「게임 뽑기」이고, 받은 게임에서 하나를 골라 그 게임 화면으로 보낸다', async () => {
@@ -118,6 +122,7 @@ it('뽑기 버튼은 「게임 뽑기」이고, 받은 게임에서 하나를 �
   fireEvent.click(go);
   const slug = popular.find((g) => g.title === picked)!.slug;
   expect(screen.getByTestId('where').textContent).toBe(`/games/${slug}`);
+  expect(screen.getByTestId('where')).toHaveAttribute('data-return-to', '/');
 });
 
 afterEach(() => {
@@ -188,4 +193,18 @@ it('아래 전체 목록은 인기순으로 시작해 이어서 받고, 칩으�
   await waitFor(() => expect(feed.getAllByRole('link', { name: /^new-PUZZLE \d/ })).toHaveLength(18));
   expect(vi.mocked(listGames).mock.calls.some(([params]) => params?.sort === 'new' && params.genre === 'PUZZLE' && params.page === 0)).toBe(true);
   expect(screen.queryByTestId('where')).toBeNull();
+});
+
+it('영문 홈에서도 최근 게임 제목과 플레이 기록 주소를 영문으로 보여 준다', () => {
+  recordRecentPlay({ slug: 'returning', title: '다시 할 게임', titleEn: 'Play again', thumbnailUrl: '' });
+  mount('/en');
+  const recent = within(screen.getByRole('region', { name: 'Recently played' }));
+  expect(recent.getByRole('link', { name: /Play again/ })).toHaveAttribute('href', '/en/games/returning');
+  expect(recent.getByRole('link', { name: 'Play history' })).toHaveAttribute('href', '/en/history');
+});
+
+it('오늘의 게임에서 돌아올 주소에 홈 위치를 남긴다', async () => {
+  mount('/en#recent');
+  fireEvent.click(await screen.findByRole('link', { name: /Game of the day/ }));
+  expect(screen.getByTestId('where')).toHaveAttribute('data-return-to', '/en#recent');
 });

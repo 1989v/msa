@@ -20,11 +20,11 @@ function isRecentPlay(value: unknown): value is RecentPlay {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.slug === 'string' &&
-    typeof v.title === 'string' &&
+    typeof v.slug === 'string' && v.slug.trim().length > 0 && !/[\s/?#]/.test(v.slug) &&
+    typeof v.title === 'string' && v.title.trim().length > 0 &&
     (v.titleEn === null || typeof v.titleEn === 'string') &&
     typeof v.thumbnailUrl === 'string' &&
-    typeof v.playedAt === 'number'
+    typeof v.playedAt === 'number' && Number.isFinite(v.playedAt) && v.playedAt >= 0
   );
 }
 
@@ -32,7 +32,16 @@ function isRecentPlay(value: unknown): value is RecentPlay {
 export function readRecentPlays(): RecentPlay[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter(isRecentPlay).slice(0, MAX) : [];
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    return parsed.filter(isRecentPlay)
+      .sort((a, b) => b.playedAt - a.playedAt)
+      .filter((play) => {
+        if (seen.has(play.slug)) return false;
+        seen.add(play.slug);
+        return true;
+      })
+      .slice(0, MAX);
   } catch {
     return [];
   }
@@ -50,6 +59,7 @@ export function recordRecentPlay(
     thumbnailUrl: game.thumbnailUrl ?? '',
     playedAt: now,
   };
+  if (!isRecentPlay(entry)) return;
   const next = [entry, ...readRecentPlays().filter((play) => play.slug !== game.slug)].slice(0, MAX);
   try {
     localStorage.setItem(KEY, JSON.stringify(next));

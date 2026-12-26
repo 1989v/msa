@@ -1,0 +1,34 @@
+.history-finder-controls {
+  display: grid;
+  gap: var(--ko-space-2);
+  margin-bottom: var(--ko-space-4);
+}
+.history-finder-search {
+  display: flex;
+  gap: var(--ko-space-2);
+  flex-wrap: wrap;
+}
+.history-finder input,
+.history-finder button {
+  min-height: 44px;
+  padding: var(--ko-space-2) var(--ko-space-4);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--ko-radius-md);
+  background: var(--gh-card);
+  color: var(--ko-text-primary);
+  font: inherit;
+}
+.history-finder input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.history-finder button { cursor: pointer; }
+.history-finder input:focus-visible,
+.history-finder button:focus-visible {
+  outline: 2px solid var(--gh-accent);
+  outline-offset: 2px;
+}
+.history-finder-status {
+  color: var(--ko-text-secondary);
+  margin-bottom: var(--ko-space-4);
+}

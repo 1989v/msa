@@ -35,6 +35,7 @@ import GameHubGuide from './GameHubGuide';
 import GameTile, { TileStats } from './GameTile';
 import HouseBanner from './HouseBanner';
 import { readRecentPlays } from './recentPlays';
+import { gameReturnState } from './gameReturn';
 import { todaysGame } from './todaysGame';
 import controllerArt from '../../assets/art/game/controller.webp';
 import trophyArt from '../../assets/art/game/trophy.webp';
@@ -54,7 +55,7 @@ import './GameHome.css';
 
 /**
  * 게임 홈 — 들어오자마자 고르거나 뽑을 수 있게 짧게 짠 첫 화면.
- * 위에서부터 소개와 검색, 인기 여섯, 캡슐 뽑기(낮은 띠), 오늘의 게임(한 줄), 장르, 신작, 이 기기에서 최근에 한 게임, 그리고
+ * 위에서부터 소개와 검색, 이 기기에서 최근에 한 게임(기록이 있을 때), 인기 여섯, 캡슐 뽑기(낮은 띠), 오늘의 게임(한 줄), 장르, 신작, 그리고
  * 내려갈수록 이어지는 전체 목록(GameFeed) 순이다. 주소에 남는 정렬 · 태그 필터는 목록 화면(/games)이 맡는다.
  */
 
@@ -74,6 +75,7 @@ const TEXT = {
     genres: '장르별 게임',
     fresh: '신작 게임',
     recent: '최근 플레이한 게임',
+    history: '플레이 기록',
     more: '전체보기',
     moreGenres: '더보기',
     loading: '불러오는 중…',
@@ -98,6 +100,7 @@ const TEXT = {
     genres: 'Games by genre',
     fresh: 'New games',
     recent: 'Recently played',
+    history: 'Play history',
     more: 'View all',
     moreGenres: 'More',
     loading: 'Loading…',
@@ -131,7 +134,8 @@ const POOL_SIZE = 100;
 
 export default function GameHomePage() {
   useHeritageSurface();
-  const { pathname, search } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
   const navigate = useNavigate();
   const lang: GameLang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'ko';
   const T = TEXT[lang];
@@ -230,6 +234,28 @@ export default function GameHomePage() {
           </form>
         </header>
 
+        {recent.length > 0 && (
+          <section className="gh-section gh-panel" aria-labelledby="gh-recent-title">
+            <div className="gh-head">
+              <h2 id="gh-recent-title">
+                <Clock3 className="gh-head-icon" size={22} aria-hidden="true" />
+                {T.recent}
+              </h2>
+              <Link className="gh-more" to={gamePath(lang, '/history')}>
+                {T.history}
+                <ChevronRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <ul className="gh-tiles gh-tiles--recent">
+              {recent.map((play) => (
+                <li key={play.slug}>
+                  <GameTile game={play} lang={lang} overlay />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="gh-section" aria-labelledby="gh-top-title" aria-busy={popular.isPending}>
           <div className="gh-head">
             <h2 id="gh-top-title">
@@ -276,13 +302,13 @@ export default function GameHomePage() {
             goLabel={T.play}
             againLabel={T.again}
             aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
-            onGo={(g) => void navigate(gamePath(lang, `/games/${g.slug}`))}
+            onGo={(g) => void navigate(gamePath(lang, `/games/${g.slug}`), { state: gameReturnState(location) })}
           />
         </div>
 
         {/* 날짜로 정해지는 한 줄 — 사람이 채우지 않아도 날마다 바뀐다 */}
         {today && (
-          <Link className="gh-today" to={gamePath(lang, `/games/${today.slug}`)}>
+          <Link className="gh-today" to={gamePath(lang, `/games/${today.slug}`)} state={gameReturnState(location)}>
             <CalendarDays size={20} aria-hidden="true" />
             <strong>{T.today}</strong>
             <span>
@@ -354,27 +380,7 @@ export default function GameHomePage() {
           </section>
         )}
 
-        {recent.length > 0 && (
-          <section className="gh-section gh-panel" aria-labelledby="gh-recent-title">
-            <div className="gh-head">
-              <h2 id="gh-recent-title">
-                <Clock3 className="gh-head-icon" size={22} aria-hidden="true" />
-                {T.recent}
-              </h2>
-              <Link className="gh-more" to={gamePath(lang, '/history')}>
-                {T.more}
-                <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <ul className="gh-tiles gh-tiles--recent">
-              {recent.map((play) => (
-                <li key={play.slug}>
-                  <GameTile game={play} lang={lang} overlay />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+
 
         <Link className="gh-banner" to={browse}>
           <img src={trophyArt} alt="" width={300} height={234} loading="lazy" decoding="async" />

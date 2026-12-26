@@ -215,3 +215,48 @@ describe('Sheath Watch viewport launch', () => {
     }
   });
 });
+
+describe('return to discovery', () => {
+  it.each(['loading', 'loaded', 'failed', 'missing'])('preserves catalog filters while %s', async (phase) => {
+    vi.clearAllMocks();
+    vi.mocked(fetchSimilarGames).mockResolvedValue([]);
+    vi.mocked(fetchLeaderboard).mockResolvedValue([]);
+    if (phase === 'loading') vi.mocked(fetchGameDetail).mockReturnValue(new Promise(() => {}));
+    else if (phase === 'failed') vi.mocked(fetchGameDetail).mockRejectedValue(new Error('offline'));
+    else if (phase === 'missing') vi.mocked(fetchGameDetail).mockRejectedValue({ isAxiosError: true, response: { status: 404 } });
+    else vi.mocked(fetchGameDetail).mockResolvedValue(DETAIL as never);
+    render(<MemoryRouter initialEntries={[{ pathname: '/games/neon-drifter', state: { gameReturnTo: '/games/genre/action?q=neon&sort=NEW' } }]}>
+      <Routes><Route path="/games/:slug" element={<GameDetailPage />} /></Routes>
+    </MemoryRouter>);
+    if (phase === 'loaded') await uiScreen.findByText('설명');
+    if (phase === 'failed') await uiScreen.findByText(/게임을 불러오지 못했습니다/);
+    if (phase === 'missing') await uiScreen.findByText('게임을 찾을 수 없습니다.');
+    expect(uiScreen.getByRole('link', { name: '← 게임 목록으로' })).toHaveAttribute('href', '/games/genre/action?q=neon&sort=NEW');
+  });
+});
+
+it('unlocks a fullscreen stage mounted after the first effect on unmount', async () => {
+  vi.clearAllMocks();
+  vi.mocked(fetchGameDetail).mockResolvedValue(DETAIL as never);
+  vi.mocked(fetchSimilarGames).mockResolvedValue([]);
+  vi.mocked(fetchLeaderboard).mockResolvedValue([]);
+  const unlock = vi.fn();
+  const orientation = Object.getOwnPropertyDescriptor(globalThis.screen, 'orientation');
+  const fullscreen = Object.getOwnPropertyDescriptor(document, 'fullscreenElement');
+  Object.defineProperty(globalThis.screen, 'orientation', { configurable: true, value: { unlock } });
+  const view = renderPage();
+  try {
+    await uiScreen.findByRole('button', { name: /플레이$/ });
+    const stage = view.container.querySelector('.game-stage');
+    expect(stage).not.toBeNull();
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: stage });
+    view.unmount();
+    expect(unlock).toHaveBeenCalledTimes(1);
+  } finally {
+    view.unmount();
+    if (orientation) Object.defineProperty(globalThis.screen, 'orientation', orientation);
+    else Reflect.deleteProperty(globalThis.screen, 'orientation');
+    if (fullscreen) Object.defineProperty(document, 'fullscreenElement', fullscreen);
+    else Reflect.deleteProperty(document, 'fullscreenElement');
+  }
+});

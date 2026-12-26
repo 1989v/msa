@@ -1,3 +1,5 @@
+import { unifiedSearchHref } from '../../shell/serviceHref';
+import { gameReturnState } from './gameReturn';
 import GameDiscoveryLinks from './GameDiscoveryLinks';
 import GameHubGuide from './GameHubGuide';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -98,7 +100,8 @@ function CatalogTile({ game, lang }: { game: GameSummary; lang: GameLang }) {
 
 export default function GamesPage() {
   useHeritageSurface();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const [searchParams, setSearchParams] = useSearchParams();
   const { genre: genreParam } = useParams();
   const navigate = useNavigate();
@@ -111,11 +114,12 @@ export default function GamesPage() {
   const requestKey = JSON.stringify([pathname, activeTag, sort]);
   const [listResult, setListResult] = useState<ListResult | null>(() => readCatalogCache(requestKey)?.result ?? null);
   const [retry, setRetry] = useState(0);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [moreState, setMoreState] = useState<{ key: string; loading: boolean; error: boolean } | null>(null);
   const currentKey = useRef(requestKey);
   const requestEpoch = useRef(0);
   const latestResult = useRef(listResult);
-  const fetchedAt = useRef(Date.now());
+  const fetchedAt = useRef(0);
   useLayoutEffect(() => { currentKey.current = requestKey; latestResult.current = listResult; }, [requestKey, listResult]);
   function setFilter(name: string, value: string | null) {
     setSearchParams((previous) => {
@@ -136,6 +140,14 @@ export default function GamesPage() {
   const games = !loading ? listResult?.content ?? EMPTY_GAMES : EMPTY_GAMES;
 
   const L = UI[lang];
+  const hasFilters = Boolean(genre || activeTag || explicitSort);
+  function clearFilters() {
+    const next = new URLSearchParams(searchParams);
+    next.delete('tag');
+    next.delete('sort');
+    navigate(`${gamePath(lang, HUB_SUB)}${next.size ? `?${next}` : ''}`);
+  }
+
   const SORTS: { key: GameSortKey; label: string }[] = [
     { key: 'trending', label: L.sortTrending },
     { key: 'popular', label: L.sortPopular },
@@ -165,6 +177,7 @@ export default function GamesPage() {
     let current = true;
     requestEpoch.current += 1;
     const cached = readCatalogCache(requestKey);
+    fetchedAt.current = cached?.fetchedAt ?? 0;
     const request = cached
       ? Promise.resolve(cached.result)
       : listGames({ tag: activeTag ?? undefined, genre: genre ?? undefined, sort, size: 48 })
@@ -340,6 +353,21 @@ export default function GamesPage() {
 
       <HouseBanner placementKey="game-list-banner" contextKey={adContext} />
 
+      <form className="games-catalog-search" role="search" onSubmit={(event) => {
+        event.preventDefault();
+        const query = searchInput.current?.value.trim() ?? '';
+        if (!query) { searchInput.current?.focus(); return; }
+        const href = unifiedSearchHref(query, 'game');
+        if (/^https?:/.test(href)) window.location.assign(href);
+        else navigate(href);
+      }}>
+        <label htmlFor="catalog-game-search">{lang === 'en' ? 'Search games' : '게임 검색'}</label>
+        <div>
+          <input id="catalog-game-search" ref={searchInput} type="search" placeholder={lang === 'en' ? 'Game name or keyword' : '게임 이름이나 검색어'} />
+          <button className="games-sort-btn" type="submit">{lang === 'en' ? 'Search' : '검색'}</button>
+        </div>
+      </form>
+
       <div className="games-toolbar" role="toolbar" aria-label={L.filterLabel}>
         <div className="games-sorts gh-chips">
           {SORTS.map((s) => (
@@ -392,6 +420,14 @@ export default function GamesPage() {
         </div>
       </div>
 
+      {hasFilters && <div className="games-active-filters" role="group" aria-label={lang === 'en' ? 'Active filters' : '선택한 조건'}>
+        <span>{lang === 'en' ? 'Active filters' : '선택한 조건'}</span>
+        {genre && <Link className="gh-chip" to={`${gamePath(lang, HUB_SUB)}${searchParams.size ? `?${searchParams}` : ''}`} aria-label={`${genreLabel(genre, lang)} ${lang === 'en' ? '— remove genre' : '장르 해제'}`}>{genreLabel(genre, lang)} <span aria-hidden="true">×</span></Link>}
+        {activeTag && <button className="gh-chip" onClick={() => setFilter('tag', null)} aria-label={`${activeTag} ${lang === 'en' ? '— remove tag' : '태그 해제'}`}>#{activeTag} <span aria-hidden="true">×</span></button>}
+        {explicitSort && <button className="gh-chip" onClick={() => setFilter('sort', null)} aria-label={lang === 'en' ? 'Reset sort' : '정렬 해제'}>{lang === 'en' ? 'Sort: ' : '정렬: '}{SORTS.find((item) => item.key === sort)?.label} <span aria-hidden="true">×</span></button>}
+        <button className="games-sort-btn" onClick={clearFilters}>{lang === 'en' ? 'Clear all filters' : '조건 모두 해제'}</button>
+      </div>}
+
       {showCollections &&
         collections.map((collection) => (
           <section key={collection.slug} className="games-collection" aria-label={collection.title}>
@@ -421,7 +457,7 @@ export default function GamesPage() {
             goLabel={lang === 'en' ? 'Play' : '플레이'}
             againLabel={lang === 'en' ? 'Pick another' : '다른 게임 뽑기'}
             aside={(g) => <FavoriteButton type="GAME" targetKey={g.slug} lang={lang} />}
-            onGo={(g) => navigate(gamePath(lang, `/games/${g.slug}`))}
+            onGo={(g) => navigate(gamePath(lang, `/games/${g.slug}`), { state: gameReturnState(location) })}
           />
         </div>
       )}
@@ -429,7 +465,7 @@ export default function GamesPage() {
       <section className="games-all" aria-label={L.allLabel} aria-busy={loading}>
         {loading && <p className="games-status">{L.loading}</p>}
         {error && <div role="alert"><p className="games-status">{L.error}</p><button className="games-sort-btn" onClick={() => { catalogCache.delete(requestKey); setListResult(null); setRetry((value) => value + 1); }}>{lang === 'en' ? 'Try again' : '다시 불러오기'}</button></div>}
-        {!loading && !error && games.length === 0 && <p className="games-status">{L.empty}</p>}
+        {!loading && !error && games.length === 0 && <div className="games-empty"><p className="games-status">{L.empty}</p>{hasFilters && <button className="games-sort-btn" onClick={clearFilters}>{lang === 'en' ? 'Show all games' : '전체 게임 보기'}</button>}</div>}
 
         {genreSections
           ? genreSections.map((section) => (

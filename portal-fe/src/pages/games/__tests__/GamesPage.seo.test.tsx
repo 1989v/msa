@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { gameSelectionGuide } from '../../../seo/gameGuide.mjs';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
@@ -205,4 +206,44 @@ it('keeps beta and Roblox information on the shared tile, with a separate favori
  expect(view.container.querySelector('.game-platform-badge')?.textContent).toContain('Roblox');
  expect(view.container.querySelector('.gh-tile button')).toBeNull();
  expect(view.container.querySelector('.games-catalog-favorite button')).toBeTruthy();
+});
+
+it('removes individual filters while retaining other URL conditions', async () => {
+ vi.mocked(listGames).mockResolvedValue(page(82));
+ mount('/games/genre/action?sort=new&tag=quick');
+ await screen.findByText('Game 47');
+ fireEvent.click(screen.getByRole('button', { name: 'quick 태그 해제' }));
+ await waitFor(() => expect(listGames).toHaveBeenCalledWith({ genre: 'ACTION', tag: undefined, sort: 'new', size: 48 }));
+ fireEvent.click(screen.getByRole('link', { name: '액션 장르 해제' }));
+ await waitFor(() => expect(listGames).toHaveBeenCalledWith({ genre: undefined, tag: undefined, sort: 'new', size: 48 }));
+ fireEvent.click(screen.getByRole('button', { name: '정렬 해제' }));
+ await waitFor(() => expect(screen.queryByRole('group', { name: '선택한 조건' })).toBeNull());
+});
+it.each(['ko', 'en'])('recovers from an empty filtered list in %s', async (lang) => {
+ vi.mocked(listGames).mockImplementation((params) => Promise.resolve(page(params?.tag ? 0 : 82, params?.tag ? [] : games)));
+ mount(`${lang === 'en' ? '/en' : ''}/games/genre/action?sort=new&tag=quick`);
+ fireEvent.click(await screen.findByRole('button', { name: lang === 'en' ? 'Show all games' : '전체 게임 보기' }));
+ await screen.findByText('Game 47');
+ expect(screen.queryByRole('group', { name: lang === 'en' ? 'Active filters' : '선택한 조건' })).toBeNull();
+ expect(listGames).toHaveBeenCalledWith({ genre: undefined, tag: undefined, sort: 'trending', size: 48 });
+});
+it('focuses an empty game search input', async () => {
+ vi.mocked(listGames).mockResolvedValue(page(82));
+ mount('/games');
+ await screen.findByText('Game 47');
+ const input = screen.getByRole('searchbox', { name: '게임 검색' });
+ fireEvent.click(screen.getByRole('button', { name: '검색' }));
+ expect(document.activeElement).toBe(input);
+});
+
+it('preserves cache age through StrictMode cleanup before cached promises resolve', async () => {
+ const key = JSON.stringify(['/games', null, 'trending']);
+ const fetchedAt = Date.now() - 60_000;
+ catalogCache.set(key, { result: { ...page(82), key, error: false }, scroll: 320, fetchedAt });
+ vi.mocked(listGames).mockResolvedValue(page(82));
+ const view = render(<StrictMode><MemoryRouter initialEntries={['/games']}><GamesPage /></MemoryRouter></StrictMode>);
+ expect(catalogCache.get(key)?.fetchedAt).toBe(fetchedAt);
+ await screen.findByText('Game 47');
+ view.unmount();
+ expect(catalogCache.get(key)?.fetchedAt).toBe(fetchedAt);
 });

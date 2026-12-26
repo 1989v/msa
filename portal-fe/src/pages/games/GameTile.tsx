@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { gameReturnState } from './gameReturn';
 import { Play, Star } from 'lucide-react';
 import { displayTitle, type GameLang, type GameSummary } from '../../api/gameApi';
 import { gamePath } from '../../seo/copy.mjs';
@@ -66,11 +67,12 @@ export default function GameTile({
   /** 카드 아래에 단추 모양으로 적는 문구 — 누르는 곳은 카드 전체다 */
   cta?: string;
 }) {
+  const location = useLocation();
   const title = displayTitle(game, lang);
   const [thumbFailed, setThumbFailed] = useState(false);
   const showThumb = game.thumbnailUrl !== '' && !thumbFailed;
   return (
-    <Link className="gh-tile" to={gamePath(lang, `/games/${game.slug}`)} viewTransition>
+    <Link className="gh-tile" to={gamePath(lang, `/games/${game.slug}`)} state={gameReturnState(location)} viewTransition>
       <span className="gh-tile-cover">
         {showThumb ? (
           <img src={game.thumbnailUrl} alt="" loading="lazy" decoding="async" onError={() => setThumbFailed(true)} />

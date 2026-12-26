@@ -11,6 +11,7 @@ import { EMPTY_STATE, errorText, reduce, type PartyState } from './partyRelay';
 
 /** 프록시 유휴 타임아웃과 서버 60초 ping 요구를 함께 넘는다 — relay.js 와 같은 값 */
 const PING_MS = 25_000;
+const JOIN_TIMEOUT_MS = 12_000;
 
 const SLUG = 'party';
 
@@ -62,6 +63,7 @@ export function usePartyRoom(): PartyRoomApi {
   const [room, setRoom] = useState<PartyRoom>(EMPTY_ROOM);
   const wsRef = useRef<WebSocket | null>(null);
   const timerRef = useRef<number>(0);
+  const joinTimerRef = useRef<number>(0);
   /* 방장이 들고 있는 배정본. 상태로만 두면 메시지 핸들러가 옛 값을 붙잡는다 */
   const rosterRef = useRef<RoomRoster>({ names: [], taken: {} });
   const seatRef = useRef<number>(-1);
@@ -73,9 +75,11 @@ export function usePartyRoom(): PartyRoomApi {
 
   const teardown = useCallback(() => {
     window.clearInterval(timerRef.current);
+    window.clearTimeout(joinTimerRef.current);
     const old = wsRef.current;
     wsRef.current = null;
     if (old) {
+      old.onopen = null;
       old.onclose = null;
       old.onmessage = null;
       old.onerror = null;
@@ -106,8 +110,22 @@ export function usePartyRoom(): PartyRoomApi {
         return;
       }
       wsRef.current = ws;
+      let joined = false;
+
+      const failConnection = () => {
+        if (wsRef.current !== ws) return;
+        teardown();
+        setRoom((s) => ({
+          ...s,
+          connected: false,
+          lost: true,
+          error: s.room ? s.error : (s.error ?? '방에 연결하지 못했습니다. 다시 시도해 주세요.'),
+        }));
+      };
+      joinTimerRef.current = window.setTimeout(failConnection, JOIN_TIMEOUT_MS);
 
       ws.onopen = () => {
+        if (wsRef.current !== ws) return;
         send(joinArgs);
         timerRef.current = window.setInterval(() => send({ t: 'ping' }), PING_MS);
       };
@@ -120,6 +138,8 @@ export function usePartyRoom(): PartyRoomApi {
         } catch {
           return;
         }
+
+        if (!msg || typeof msg !== 'object') return;
 
         if (msg.t === 'ping') {
           send({ t: 'pong' });
@@ -134,6 +154,8 @@ export function usePartyRoom(): PartyRoomApi {
 
         switch (msg.t) {
           case 'joined':
+            joined = true;
+            window.clearTimeout(joinTimerRef.current);
             seatRef.current = typeof msg.seat === 'number' ? msg.seat : -1;
             break;
           case 'seat':
@@ -169,9 +191,14 @@ export function usePartyRoom(): PartyRoomApi {
             break;
         }
 
+        const roster = rosterRef.current;
         setRoom((prev) => {
-          const next: PartyRoom = { ...prev, ...(reduce(prev, msg) as PartyRoom), connected: true };
-          next.roster = rosterRef.current;
+          const next: PartyRoom = {
+            ...prev,
+            ...(reduce(prev, msg) as PartyRoom),
+            connected: msg.t === 'joined' || prev.connected,
+          };
+          next.roster = roster;
           switch (msg.t) {
             case 'start':
               next.cfg = (msg.cfg ?? null) as Record<string, unknown> | null;
@@ -191,16 +218,12 @@ export function usePartyRoom(): PartyRoomApi {
           return next;
         });
 
+        if (msg.t === 'error' && !joined) teardown();
         if (republish) publishRoster();
       };
 
-      ws.onclose = () => {
-        if (wsRef.current !== ws) return;
-        window.clearInterval(timerRef.current);
-        wsRef.current = null;
-        // 릴레이는 단일 노드 in-memory 라 재배포에 방이 사라진다 — 조용히 두면 영영 기다린다
-        setRoom((s) => ({ ...s, connected: false, lost: true }));
-      };
+      ws.onerror = failConnection;
+      ws.onclose = failConnection;
     },
     [publishRoster, send, teardown],
   );
@@ -215,7 +238,7 @@ export function usePartyRoom(): PartyRoomApi {
     ),
     join: useCallback(
       (code: string, spectate = false) =>
-        open({ t: 'join', room: code, nick: '', private: true, ...(spectate ? { spectate: true } : {}) }),
+        open({ t: 'join', room: code.trim().toUpperCase(), nick: '', private: true, ...(spectate ? { spectate: true } : {}) }),
       [open],
     ),
     shareRoster: useCallback(
@@ -241,6 +264,8 @@ export function usePartyRoom(): PartyRoomApi {
     leave: useCallback(() => {
       send({ t: 'leave' });
       teardown();
+      rosterRef.current = { names: [], taken: {} };
+      seatRef.current = -1;
       setRoom(EMPTY_ROOM);
     }, [send, teardown]),
   };

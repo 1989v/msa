@@ -1,5 +1,6 @@
 import { useGameProfile } from '../../game-profile/profileStore';
 import { useCallback, useEffect, useState } from 'react';
+import './GameLeaderboardReadability.css';
 import {
   fetchLeaderboard,
   type GameLang,
@@ -36,6 +37,10 @@ const UI = {
     colPlayer: '플레이어',
     colScore: '점수',
     me: '내 기록',
+    tied: '공동',
+    missingRank: '순위 없음',
+    missingPlayer: '이름 없음',
+    missingScore: '점수 없음',
     periodLabel: '랭킹 기간',
     trackLabel: '랭킹 보드',
     trackNote: '영구 강화를 쓴 기록은 따로 셉니다 — 두 보드는 서로 비교하지 않습니다.',
@@ -61,6 +66,10 @@ const UI = {
     colPlayer: 'Player',
     colScore: 'Score',
     me: 'Your run',
+    tied: 'Tied',
+    missingRank: 'No rank',
+    missingPlayer: 'No name',
+    missingScore: 'No score',
     periodLabel: 'Leaderboard period',
     trackLabel: 'Leaderboard track',
     trackNote: 'Runs with permanent upgrades are counted separately — the two boards are not compared.',
@@ -76,6 +85,10 @@ const UI = {
 
 const EMPTY_TRACKS: TrackBoards = { BASE: [], MODDED: [] };
 const EMPTY: PeriodBoards = { ALL_TIME: EMPTY_TRACKS, DAILY: EMPTY_TRACKS };
+
+function hasRank(rank: number): boolean {
+  return Number.isInteger(rank) && rank > 0;
+}
 
 interface Props {
   slug: string;
@@ -153,6 +166,20 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
   const tracks = trackedTracks(view);
   const activeTrack = keepOrPickTrack(track, view);
   const rows = activeTrack ? view[activeTrack] : [];
+  // Count the whole board before pagination: a tie can continue on the next page.
+  // Scores alone never establish a tie; the server owns rank and row order.
+  const rankCounts = new Map<number, number>();
+  for (const entry of rows) {
+    if (hasRank(entry.rank)) rankCounts.set(entry.rank, (rankCounts.get(entry.rank) ?? 0) + 1);
+  }
+  const selectedBoard = scoreBoards.find((def) => def.key === board);
+  const tableLabel = [
+    L.heading,
+    selectedBoard && boardLabel(selectedBoard, lang),
+    PERIOD_LABELS[lang][period],
+    activeTrack && TRACK_LABELS[lang][activeTrack],
+  ].filter(Boolean).join(' · ');
+  const loading = !failed && boards === null;
 
   /* 쪽 넘김. 보드·트랙·기간이 바뀌면 첫 쪽으로 돌아간다 — 3쪽을 보다 다른 보드로 옮겼는데
      빈 3쪽이 남아 있으면 기록이 없는 것처럼 보인다.
@@ -173,13 +200,13 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
     <section className="game-leaderboard" aria-labelledby="game-leaderboard-heading">
       <h2 className="games-collection-title game-leaderboard-heading" id="game-leaderboard-heading">
         {L.heading}
-        <button type="button" className="game-leaderboard-refresh" onClick={load}>
+        <button type="button" className="game-leaderboard-refresh" onClick={load} disabled={loading} aria-busy={loading}>
           {L.refresh}
         </button>
       </h2>
 
       {failed && (
-        <div className="games-status game-leaderboard-status game-leaderboard-error">
+        <div className="games-status game-leaderboard-status game-leaderboard-error" role="alert">
           <span>{L.error}</span>
           <button type="button" className="game-leaderboard-refresh" onClick={load}>
             {L.retry}
@@ -187,7 +214,7 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
         </div>
       )}
 
-      {!failed && boards === null && <p className="games-status game-leaderboard-status">{L.loading}</p>}
+      {loading && <p className="games-status game-leaderboard-status" role="status">{L.loading}</p>}
 
       {/*
         모드 탭은 그 모드에 기록이 없어도 남는다 — 탭까지 사라지면 다른 모드로 건너갈 길이
@@ -272,6 +299,7 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
               </div>
             ) : (
               <table className="kh-table game-leaderboard-table">
+                <caption className="game-leaderboard-caption">{tableLabel}</caption>
                 <thead>
                   <tr>
                     <th scope="col">{L.colRank}</th>
@@ -282,19 +310,34 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
                   </tr>
                 </thead>
                 <tbody>
-                  {(pageSize ? rows.slice(page * pageSize, (page + 1) * pageSize) : rows).map((entry) => {
+                  {(pageSize ? rows.slice(page * pageSize, (page + 1) * pageSize) : rows).map((entry, index) => {
                     const mine = isMyEntry(entry, playerId);
+                    const tied = hasRank(entry.rank) && (rankCounts.get(entry.rank) ?? 0) > 1;
+                    const nickname = typeof entry.nickname === 'string' && entry.nickname.trim()
+                      ? entry.nickname : L.missingPlayer;
                     return (
-                      <tr key={`${entry.rank}-${entry.nickname}`} className={mine ? 'is-me' : undefined}>
-                        <td className="game-leaderboard-rank num">{entry.rank}</td>
+                      <tr key={`${entry.rank}-${entry.nickname}-${index}`} className={mine ? 'is-me' : undefined}>
+                        <td className="game-leaderboard-rank num">
+                          {hasRank(entry.rank) ? (
+                            <>
+                              {tied && <span className="game-leaderboard-sr-only">{L.tied} </span>}
+                              {entry.rank}
+                              {tied && <span className="game-leaderboard-tie" aria-hidden="true">{L.tied}</span>}
+                            </>
+                          ) : <span className="game-leaderboard-missing">{L.missingRank}</span>}
+                        </td>
                         <td>
-                          <span className="game-leaderboard-nick">{entry.nickname}</span>
+                          <span className="game-leaderboard-nick">{nickname}</span>
                           {(entry.legacy || !entry.playerId) && <span className="game-leaderboard-detail">{lang === 'en' ? 'Historical record' : '과거 기록'}</span>}
                           {/* 내 줄은 색으로만 구분하지 않는다 — 낱말과 굵은 선을 함께 준다 */}
                           {mine && <span className="game-leaderboard-me">{L.me}</span>}
                           {entry.detail && <span className="game-leaderboard-detail">{entry.detail}</span>}
                         </td>
-                        <td className="num">{entry.score.toLocaleString()}</td>
+                        <td className="num game-leaderboard-score">
+                          {Number.isFinite(entry.score)
+                            ? entry.score.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US')
+                            : <span className="game-leaderboard-missing">{L.missingScore}</span>}
+                        </td>
                       </tr>
                     );
                   })}
@@ -315,7 +358,7 @@ export default function GameLeaderboard({ slug, lang, scoreBoards, reloadToken, 
               >
                 ‹
               </button>
-              <span className="game-leaderboard-page-range">
+              <span className="game-leaderboard-page-range" role="status" aria-atomic="true">
                 {page * pageSize + 1}–{Math.min(rows.length, (page + 1) * pageSize)}
               </span>
               <button

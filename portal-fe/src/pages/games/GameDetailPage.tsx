@@ -1,3 +1,4 @@
+import { gameReturnTarget } from './gameReturn';
 import GamePlatformLinks from './GamePlatformLinks';
 import { recordRecentPlay } from './recentPlays';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -72,14 +73,18 @@ function InternalGamePlayer({ slug }: { slug: string }) {
   );
 }
 
-/** 허브 경로 — game 서브도메인에서는 루트가, 그 외 호스트에서는 /games 가 허브다 */
-const HUB_SUB = window.location.hostname.split('.')[0] === 'game' ? '' : '/games';
-
 export default function GameDetailPage() {
   useHeritageSurface();
   const { slug = '' } = useParams();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
   const lang: GameLang = pathname.startsWith('/en/') ? 'en' : 'ko';
+  const returnTo = gameReturnTarget(state, lang);
+  const returnLabel = returnTo.split(/[?#]/)[0].endsWith('/history')
+    ? (lang === 'en' ? '← Back to play history' : '← 플레이 기록으로')
+    : /^\/(en\/?)?$/.test(returnTo.split(/[?#]/)[0])
+      ? (lang === 'en' ? '← Back to game home' : '← 게임 홈으로')
+      : (lang === 'en' ? '← Back to game list' : '← 게임 목록으로');
+  const returnLink = <Link className="games-back" to={returnTo} viewTransition>{returnLabel}</Link>;
   /* 온라인 대전 초대 링크(`?room=CODE`)를 게임 iframe 으로 넘긴다 — 링크를 받은 사람이
      코드를 옮겨 적지 않고 바로 그 대기실로 들어간다 (docs/standards/online-versus-lobby.md §4).
      방 코드는 공유하라고 있는 값이라 쿼리로 넘긴다 — 이름을 넘기는 파티 인계(party.ts)와 다르다.
@@ -105,6 +110,16 @@ export default function GameDetailPage() {
   const [ratingMessage, setRatingMessage] = useState<string | null>(null);
   const sessionRef = useRef<{ slug: string; key: string } | null>(null);
   const stageRef = useRef<HTMLElement | null>(null);
+  const attachStage = useCallback((node: HTMLElement | null) => {
+    stageRef.current = node;
+    if (!node) return;
+    return () => {
+      if (document.fullscreenElement === node) {
+        (screen.orientation as { unlock?: () => void } | undefined)?.unlock?.();
+      }
+      stageRef.current = null;
+    };
+  }, []);
   const immersive = playing && stageFit.immersive;
   const [fullscreenStatus, setFullscreenStatus] = useState('');
   const side = useGameSideData(slug, boardToken);
@@ -144,7 +159,7 @@ export default function GameDetailPage() {
   useEffect(() => {
     const exited = () => { if (!document.fullscreenElement) (screen.orientation as { unlock?: () => void } | undefined)?.unlock?.(); };
     document.addEventListener('fullscreenchange', exited);
-    return () => { document.removeEventListener('fullscreenchange', exited); if (document.fullscreenElement === stageRef.current) (screen.orientation as { unlock?: () => void } | undefined)?.unlock?.(); };
+    return () => { document.removeEventListener('fullscreenchange', exited); };
   }, []);
 
   const toggleFullscreen = () => {
@@ -324,9 +339,7 @@ export default function GameDetailPage() {
           <button type="button" className="games-back" onClick={() => setReloadToken((token) => token + 1)}>
             {lang === 'en' ? 'Try again' : '다시 시도'}
           </button>
-          <Link className="games-back" to={gamePath(lang, HUB_SUB)} viewTransition>
-            {lang === 'en' ? '← Back to all games' : '← 게임 목록으로'}
-          </Link>
+          {returnLink}
         </div>
         <Footer />
       </>
@@ -341,9 +354,7 @@ export default function GameDetailPage() {
           <p className="games-status">
             {lang === 'en' ? 'Game not found.' : '게임을 찾을 수 없습니다.'}
           </p>
-          <Link className="games-back" to={gamePath(lang, HUB_SUB)} viewTransition>
-            {lang === 'en' ? '← Back to all games' : '← 게임 목록으로'}
-          </Link>
+          {returnLink}
         </div>
         <Footer />
       </>
@@ -355,7 +366,8 @@ export default function GameDetailPage() {
       <>
         <GameGNB lang={lang} />
         <div className="games-page games-status">
-          {lang === 'en' ? 'Loading…' : '불러오는 중…'}
+          <p>{lang === 'en' ? 'Loading…' : '불러오는 중…'}</p>
+          {returnLink}
         </div>
         <Footer />
       </>
@@ -380,9 +392,7 @@ export default function GameDetailPage() {
         </Link>
       </div>
       <nav className="games-breadcrumb" aria-label={lang === 'en' ? 'Breadcrumb' : '탐색 경로'}>
-        <Link className="games-back" to={gamePath(lang, HUB_SUB)} viewTransition>
-          ← {lang === 'en' ? 'Games' : '게임'}
-        </Link>
+        {returnLink}
         <Link
           className="games-back"
           to={gamePath(lang, `/games/genre/${genreSlug(game.genre)}`)}
@@ -431,7 +441,7 @@ export default function GameDetailPage() {
       <div className={`game-detail-body${playing ? ' is-playing' : ''}`}>
       <section
         className={`game-stage${immersive ? ' is-immersive' : ''}${slug === 'marble-race' ? ' is-marble-race' : ''}${slug === 'sheath-watch' ? ' is-sheath-watch' : ''}`}
-        ref={stageRef}
+        ref={attachStage}
         aria-label="게임 플레이 영역"
         style={immersive && stageFit.stageHeight ? { height: `${stageFit.stageHeight}px` } : undefined}
       >

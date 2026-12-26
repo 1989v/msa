@@ -52,6 +52,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -194,5 +195,76 @@ describe('파티 방 — 자리와 명부', () => {
 
     expect(view.result.current.room.lost).toBe(true);
     expect(view.result.current.room.connected).toBe(false);
+  });
+});
+
+
+describe('입장 실패와 재시도', () => {
+  it('거절된 입장은 연결되지 않고 새 코드로 다시 시도할 수 있다', () => {
+    const view = renderHook(() => usePartyRoom());
+    act(() => view.result.current.join(' abc234 '));
+    act(() => socket().onopen?.());
+    expect(socket().sent[0].room).toBe('ABC234');
+    const rejected = socket();
+    act(() => rejected.deliver({ t: 'error', code: 'ROOM_NOT_FOUND' }));
+    expect(view.result.current.room.connected).toBe(false);
+    expect(view.result.current.room.error).toContain('그 방이 없습니다');
+    expect(rejected.readyState).toBe(3);
+    act(() => view.result.current.join('DEF567'));
+    act(() => socket().onopen?.());
+    act(() => socket().deliver({ t: 'joined', room: 'DEF567', seat: 1, seats: 4 }));
+    expect(view.result.current.room.connected).toBe(true);
+    expect(view.result.current.room.error).toBeNull();
+  });
+
+  it('입장 응답이 없으면 기다림을 끝내고 실패를 알린다', () => {
+    vi.useFakeTimers();
+    const view = renderHook(() => usePartyRoom());
+    act(() => view.result.current.join('ABC234'));
+    act(() => socket().onopen?.());
+    act(() => vi.advanceTimersByTime(12_000));
+    expect(view.result.current.room.connected).toBe(false);
+    expect(view.result.current.room.lost).toBe(true);
+    expect(view.result.current.room.error).toContain('다시 시도');
+    expect(socket().readyState).toBe(3);
+  });
+
+  it('입장 완료 후에는 대기 제한 시간이 지나도 연결을 유지한다', () => {
+    vi.useFakeTimers();
+    const view = hostedRoom();
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(view.result.current.room.connected).toBe(true);
+    expect(view.result.current.room.lost).toBe(false);
+    expect(socket().sent.some((message) => message.t === 'ping')).toBe(true);
+  });
+
+  it('이전 소켓의 늦은 연결 콜백은 새 방에 요청을 보내지 않는다', () => {
+    const view = renderHook(() => usePartyRoom());
+    act(() => view.result.current.join('ABC234'));
+    const staleOpen = socket().onopen;
+    act(() => view.result.current.join('DEF567'));
+    act(() => staleOpen?.());
+    expect(socket().sent).toEqual([]);
+    act(() => socket().onopen?.());
+    expect(socket().sent.map((message) => message.room)).toEqual(['DEF567']);
+  });
+
+  it('연결 오류는 실패로 표시하고 잘못된 메시지는 무시한다', () => {
+    const view = renderHook(() => usePartyRoom());
+    act(() => view.result.current.join('ABC234'));
+    act(() => socket().onmessage?.({ data: 'null' }));
+    act(() => socket().onerror?.());
+    expect(view.result.current.room.lost).toBe(true);
+    expect(view.result.current.room.connected).toBe(false);
+  });
+
+  it('관전 중 일반 게임 오류가 와도 연결은 유지한다', () => {
+    const view = renderHook(() => usePartyRoom());
+    act(() => view.result.current.join('ABC234', true));
+    act(() => socket().onopen?.());
+    act(() => socket().deliver({ t: 'joined', room: 'ABC234', seat: -1, seats: 4 }));
+    act(() => socket().deliver({ t: 'error', code: 'NOT_HOST' }));
+    expect(view.result.current.room.connected).toBe(true);
+    expect(socket().readyState).toBe(1);
   });
 });

@@ -2099,3 +2099,14 @@
 .games-page.games-page--hub {
   padding-top: var(--ko-space-3);
 }
+
+/* Catalog discovery and selected conditions */
+.games-catalog-search { margin: 0 0 24px; max-width: 40rem; }
+.games-catalog-search label { display: block; margin-bottom: 8px; font-weight: 600; }
+.games-catalog-search > div { display: flex; gap: 8px; }
+.games-catalog-search input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ko-border-default); border-radius: var(--ko-radius-lg); background: var(--ko-surface-1); color: var(--ko-text-primary); font: inherit; }
+.games-active-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+.games-active-filters > span { color: var(--ko-text-secondary); }
+.games-active-filters .gh-chip, .games-active-filters button, .games-catalog-search button, .games-empty button { min-height: 44px; }
+.games-active-filters .gh-chip { display: inline-flex; align-items: center; gap: 6px; }
+.games-active-filters :focus-visible, .games-catalog-search :focus-visible, .games-empty button:focus-visible { outline: 2px solid var(--ko-text-primary); outline-offset: 3px; }

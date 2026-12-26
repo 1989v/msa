@@ -139,7 +139,7 @@
 
 .party-name-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
   gap: 8px;
 }
 
@@ -254,8 +254,9 @@
 
 .party-weight button,
 .party-pick-row button {
-  width: 32px;
-  height: 32px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--ko-border-subtle);
   border-radius: var(--kh-radius, 6px);
   background: var(--ko-surface-2);
@@ -321,7 +322,7 @@
   margin: 0 0 16px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
   gap: 8px;
 }
 
@@ -388,8 +389,7 @@
   margin-top: 12px;
 }
 
-/* 비율·인원 조절 버튼은 기본 32px 이다 — 마우스에는 충분하지만 손가락에는 아니다.
-   게임 허브가 쓰는 것과 같은 방식으로 coarse 포인터에서만 44 로 올린다. */
+/* Checkbox hit areas also grow on touch devices. */
 @media (pointer: coarse) {
   .party-weight button,
   .party-pick-row button {
@@ -425,3 +425,143 @@
 .draw-page a.party-ghost { display: inline-flex; align-items: center; text-decoration: none; }
 .party-page button:focus-visible, .party-page input:focus-visible, .party-page textarea:focus-visible, .party-page a:focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .draw-page * { animation-duration: 0ms; transition-duration: 0ms; } }
+
+/* Keep room entry, invitation and game controls usable on narrow screens. */
+.party-page,
+.party-page *,
+.party-page *::before,
+.party-page *::after {
+  box-sizing: border-box;
+}
+
+.party-page {
+  overflow-wrap: anywhere;
+  padding-bottom: max(64px, env(safe-area-inset-bottom));
+}
+
+.party-page button,
+.party-page a.party-ghost {
+  touch-action: manipulation;
+}
+
+.party-optin {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.party-optin input,
+.party-entry-name input {
+  flex-shrink: 0;
+  accent-color: var(--ko-accent-primary);
+}
+
+.party-seats li,
+.party-entry-name,
+.party-code-block,
+.party-group-row > label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.party-seat-name,
+.party-entry-name span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.party-weight {
+  flex-shrink: 0;
+}
+
+.party-chip:disabled,
+.party-copy:disabled,
+.party-ghost:disabled,
+.party-game-list button:disabled {
+  color: var(--ko-text-disabled);
+  cursor: not-allowed;
+}
+
+.party-join-form {
+  min-width: 0;
+}
+
+.party-join-form input,
+.party-invite-url {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--ko-border-subtle);
+  border-radius: var(--kh-radius, 6px);
+  background: var(--ko-surface-2);
+  color: var(--ko-text-primary);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.party-invite-url {
+  flex: 1 1 100%;
+}
+
+.party-join-form input[aria-invalid="true"] {
+  border-color: var(--ko-danger, var(--ko-accent-primary));
+}
+
+.party-join-form [role="alert"] {
+  margin: 0;
+  color: var(--ko-danger, var(--ko-accent-primary));
+}
+
+.party-page select:focus-visible {
+  outline: 2px solid var(--ko-accent-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .party-page {
+    padding-bottom: max(48px, env(safe-area-inset-bottom));
+  }
+
+  .party-page section {
+    padding: 14px;
+  }
+
+  .party-entries li {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 8px;
+  }
+
+  .party-weight {
+    margin-left: auto;
+  }
+
+  .party-pick-row {
+    flex-wrap: wrap;
+  }
+
+  .party-mode-row .party-chip,
+  .party-branch-row .party-chip {
+    flex: 1 1 120px;
+  }
+
+  .party-group-row > label:not(.party-optin) {
+    width: 100%;
+  }
+
+  .party-page input,
+  .party-page select,
+  .party-page textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-page *,
+  .party-page *::before,
+  .party-page *::after {
+    animation-duration: 0ms;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+}

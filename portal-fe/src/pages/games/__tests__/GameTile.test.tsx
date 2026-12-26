@@ -37,3 +37,17 @@ describe('GameTile', () => {
     expect(screen.getByLabelText('1,234 plays')).toHaveTextContent('1.2K');
   });
 });
+
+it('keeps catalog filters in the detail navigation state', async () => {
+  const { fireEvent } = await import('@testing-library/react');
+  const { Routes, Route, useLocation } = await import('react-router-dom');
+  function Destination() { return <output>{JSON.stringify(useLocation().state)}</output>; }
+  render(<MemoryRouter initialEntries={['/games/genre/defense?q=castle&sort=NEW#results']}>
+    <Routes>
+      <Route path="/games/genre/:genre" element={<GameTile game={game()} lang="ko" />} />
+      <Route path="/games/:slug" element={<Destination />} />
+    </Routes>
+  </MemoryRouter>);
+  fireEvent.click(screen.getByRole('link', { name: '게임' }));
+  expect(screen.getByRole('status')).toHaveTextContent('/games/genre/defense?q=castle&sort=NEW#results');
+});

@@ -1,5 +1,5 @@
 import { useSeo } from '../../seo/useSeo';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { gamePath } from '../../seo/copy.mjs';
 import { displayTitle, getGameLang, listGames, type GameSummary } from '../../api/gameApi';
@@ -85,6 +85,37 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
   const [vote, setVote] = useState<VoteView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const inviteInput = useRef<HTMLInputElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
+  const sessionGeneration = useRef(0);
+  const copyRequest = useRef(0);
+  const voteGeneration = useRef<number | null>(null);
+  const votePendingRef = useRef(false);
+  const [votePending, setVotePending] = useState(false);
+  const resetSession = useCallback(() => {
+    sessionGeneration.current += 1;
+    copyRequest.current += 1;
+    votePendingRef.current = false;
+    window.clearTimeout(copyTimer.current);
+    setCopied(false);
+    setCopyFailed(false);
+    setVotePending(false);
+    voteGeneration.current = null;
+    setVote(null);
+    setPhase('setup');
+    setNotice(null);
+  }, []);
+
+  // Invalidate before passive winner effects can consume a previous room's vote.
+  useLayoutEffect(() => {
+    resetSession();
+    return () => {
+      sessionGeneration.current += 1;
+      copyRequest.current += 1;
+      window.clearTimeout(copyTimer.current);
+    };
+  }, [resetSession, isHost, joinCode, invalid, room.room, room.seat, room.token, room.connected, room.lost]);
 
   const signedIn = isLoggedIn();
   const startedRef = useRef(false);
@@ -138,16 +169,13 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
   const applyGroup = (id: number) => {
     setGroupId(id);
     const group = groups.find((g) => g.id === id);
-    if (group) setConfig(fromGroup(group.aliases));
+    if (group) setConfig(fromGroup([...new Set(group.aliases)].slice(0, 12)));
+    else setConfig(fromGroup([...new Set(manualText.split(/[\n,]/).map((s) => s.trim()).filter(Boolean))].slice(0, 12)));
   };
 
   const applyManual = (text: string) => {
     setManualText(text);
-    const list = text
-      .split(/[\n,]/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 12);
+    const list = [...new Set(text.split(/[\n,]/).map((s) => s.trim()).filter(Boolean))].slice(0, 12);
     setConfig((prev) => {
       // 이미 켜고 끈 것과 비율은 이름이 같으면 유지한다 — 오타 하나 고쳤다고 초기화되면 안 된다
       const kept = new Map(prev.entries.map((e) => [e.alias, e]));
@@ -185,33 +213,56 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
       : null;
 
   const beginVote = async () => {
-    if (!seatAuth) return;
+    if (!seatAuth || !room.connected || room.lost || votePendingRef.current) return;
     const slugs = pool.map((g) => g.slug);
     if (slugs.length < 2) {
       setNotice('투표에 올릴 참여형 게임이 둘 이상이어야 합니다.');
       return;
     }
+    const generation = sessionGeneration.current;
+    votePendingRef.current = true;
+    setVotePending(true);
     try {
-      setVote(await openVote(seatAuth, slugs));
+      const result = await openVote(seatAuth, slugs);
+      if (generation !== sessionGeneration.current) return;
+      voteGeneration.current = generation;
+      setVote(result);
       setPhase('vote');
     } catch {
-      setNotice('투표를 열지 못했습니다.');
+      if (generation === sessionGeneration.current) setNotice('투표를 열지 못했습니다.');
+    } finally {
+      if (generation === sessionGeneration.current) {
+        votePendingRef.current = false;
+        setVotePending(false);
+      }
     }
   };
 
   const submitBallot = async (slug: string) => {
-    if (!seatAuth) return;
+    if (!seatAuth || !room.connected || room.lost || votePendingRef.current) return;
+    const generation = sessionGeneration.current;
+    votePendingRef.current = true;
+    setVotePending(true);
     try {
-      setVote(await castBallot(seatAuth, slug));
+      const result = await castBallot(seatAuth, slug);
+      if (generation === sessionGeneration.current) {
+        voteGeneration.current = generation;
+        setVote(result);
+      }
     } catch {
-      setNotice('투표하지 못했습니다. 다시 시도해 주세요.');
+      if (generation === sessionGeneration.current) setNotice('투표하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      if (generation === sessionGeneration.current) {
+        votePendingRef.current = false;
+        setVotePending(false);
+      }
     }
   };
 
   /* 투표가 마감되면 방장이 그 게임으로 판을 연다 — 참가자는 start 메시지로 따라온다 */
   useEffect(() => {
-    if (isHost && vote && !vote.open && vote.winner) beginRound(vote.winner);
-  }, [beginRound, isHost, vote]);
+    if (voteGeneration.current === sessionGeneration.current && isHost && room.connected && !room.lost && vote && !vote.open && vote.winner) beginRound(vote.winner);
+  }, [beginRound, isHost, room.connected, room.lost, vote]);
 
   /* 참가자: 방장이 판을 열면 인계를 기록하고 게임으로 간다 */
   useEffect(() => {
@@ -249,13 +300,19 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
   }, [link]);
 
   const copyLink = async () => {
+    const generation = sessionGeneration.current;
+    const request = ++copyRequest.current;
+    const current = () => generation === sessionGeneration.current && request === copyRequest.current;
     setCopied(false);
+    setCopyFailed(false);
+    window.clearTimeout(copyTimer.current);
     try {
       await navigator.clipboard.writeText(link);
+      if (!current()) return;
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      copyTimer.current = window.setTimeout(() => { if (current()) setCopied(false); }, 1600);
     } catch {
-      setNotice('복사가 막혀 있습니다. 주소를 길게 눌러 복사하세요.');
+      if (current()) setCopyFailed(true);
     }
   };
 
@@ -288,6 +345,17 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
     }
   };
 
+  useEffect(() => {
+    if (copyFailed) { inviteInput.current?.focus(); inviteInput.current?.select(); }
+  }, [copyFailed]);
+
+  const retryRoom = () => {
+    startedRef.current = false;
+    resetSession();
+    if (isHost) host(SEATS);
+    else if (joinCode) join(joinCode);
+  };
+
   const myName = room.seat >= 0 ? room.roster.taken[room.seat] : undefined;
 
   return (
@@ -299,20 +367,21 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
 
       {invalid && <p className="party-alert" role="alert">초대 코드 형식이 올바르지 않습니다. 6자리 코드를 다시 입력하세요.</p>}
       {(!isHost || invalid) && <section aria-label="초대 코드 수정"><InviteEntry lang={lang} onJoin={(code) => {
-        if (code === joinCode) { startedRef.current = false; join(code); }
+        if (code === joinCode) retryRoom();
         else navigate(gamePath(lang, `/party/${code}`));
       }} /></section>}
-      {room.error && <p className="party-alert">{room.error}</p>}
-      {room.lost && (
-        <p className="party-alert">
-          방과 연결이 끊겼습니다. {isHost ? '새 방을 열어 다시 초대하세요.' : '방장에게 링크를 다시 받으세요.'}
+      {!invalid && room.error && <p className="party-alert" role="alert">{room.error}</p>}
+      {!invalid && room.lost && (
+        <p className="party-alert" role="alert">
+          방과 연결이 끊겼습니다. {isHost ? '새 방을 열어 다시 초대하세요.' : '다시 입장한 뒤 이름을 골라 주세요.'}
         </p>
       )}
-      {notice && <p className="party-notice">{notice}</p>}
+      {!invalid && (room.lost || (room.error && !room.connected)) && <button type="button" className="party-copy" onClick={retryRoom}>{isHost ? '새 방 만들기' : '다시 입장하기'}</button>}
+      {notice && <p className="party-notice" role="status">{notice}</p>}
 
       {/* 초대 — 방 코드는 설정하는 내내 보인다. 나중에 보여 주면 그때까지 아무도 못 들어온다 */}
-      {!invalid && <section className="party-invite" aria-label="초대">
-        {room.room ? (
+      {!invalid && !room.lost && !(room.error && !room.connected) && <section className="party-invite" aria-label="초대">
+        {room.room && room.connected ? (
           <>
             <div className="party-code-block">
               <span className="party-code-label">방 코드</span>
@@ -322,6 +391,8 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
               </button>
               {typeof navigator.share === 'function' && <button type="button" className="party-copy" onClick={shareLink}>공유</button>}
               <a className="party-link" href={link}>{link}</a>
+              {copied && <span role="status">초대 링크를 복사했습니다.</span>}
+              {copyFailed && <div><p role="status">복사가 막혀 있습니다. 아래 초대 링크를 선택해 직접 복사하세요.</p><label>초대 링크 직접 복사<input ref={inviteInput} className="party-invite-url" value={link} readOnly onFocus={(e) => e.currentTarget.select()} /></label></div>}
             </div>
             {qr && (
               <svg
@@ -377,7 +448,8 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                     key={name}
                     type="button"
                     className={`party-name-btn ${mine ? 'mine' : ''}`}
-                    disabled={takenBy !== undefined && !mine}
+                    aria-pressed={mine}
+                    disabled={!room.connected || room.lost || (takenBy !== undefined && !mine)}
                     onClick={() => claimName(name)}
                   >
                     {name}
@@ -387,7 +459,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
             </div>
           )}
           {vote && (
-            <VotePanel vote={vote} titles={titles} onCast={submitBallot} />
+            <VotePanel vote={vote} titles={titles} onCast={submitBallot} disabled={votePending || !room.connected || room.lost} />
           )}
           <p className="party-status">방장이 시작하면 자동으로 넘어갑니다.</p>
         </section>
@@ -437,10 +509,13 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                 rows={4}
                 value={manualText}
                 onChange={(e) => applyManual(e.target.value)}
+                aria-describedby="party-name-help"
                 placeholder={'민수\n영희\n철수'}
               />
             </label>
           )}
+
+          <p id="party-name-help" className="party-status">참가자 {config.entries.length}/12명 · 같은 이름은 한 번만 추가됩니다.</p>
 
           {config.entries.length > 0 && (
             <>
@@ -485,6 +560,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                     key={m.key}
                     type="button"
                     className={`party-chip ${config.mode === m.key ? 'active' : ''}`}
+                    aria-pressed={config.mode === m.key}
                     onClick={() => setConfig((c) => setMode(c, m.key))}
                   >
                     {m.key === 'last' ? '인원 뽑기' : m.ko}
@@ -498,6 +574,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                   <span className="party-field-label">뽑을 인원</span>
                   <button
                     type="button"
+                    aria-label="뽑을 인원 줄이기"
                     onClick={() => setConfig((c) => setPick(c, c.pick - 1))}
                     disabled={config.pick <= 1}
                   >
@@ -506,6 +583,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                   <b>{config.pick}명</b>
                   <button
                     type="button"
+                    aria-label="뽑을 인원 늘리기"
                     onClick={() => setConfig((c) => setPick(c, c.pick + 1))}
                     disabled={config.pick >= Math.max(1, names.length - 1)}
                   >
@@ -584,7 +662,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
                   </button>
                   {/* 익명 투표는 여기서만 뜬다 — 나머지 갈래는 방장이 정한다 */}
                   {votingApplies(branch, 'pick') && (
-                    <button type="button" className="party-ghost" onClick={beginVote}>
+                    <button type="button" className="party-ghost" disabled={votePending || !room.connected || room.lost} onClick={beginVote}>
                       투표로 정하기
                     </button>
                   )}
@@ -613,7 +691,7 @@ export default function PartyPage({ invitationRoot = false }: { invitationRoot?:
       {isHost && phase === 'vote' && vote && (
         <section className="party-vote" aria-label="투표">
           <h2>게임 투표</h2>
-          <VotePanel vote={vote} titles={titles} onCast={submitBallot} />
+          <VotePanel vote={vote} titles={titles} onCast={submitBallot} disabled={votePending || !room.connected || room.lost} />
         </section>
       )}
     </div>
@@ -629,10 +707,12 @@ function VotePanel({
   vote,
   titles,
   onCast,
+  disabled,
 }: {
   vote: VoteView;
   titles: Record<string, string>;
   onCast: (slug: string) => void;
+  disabled: boolean;
 }) {
   return (
     <div className="party-vote-panel">
@@ -640,7 +720,7 @@ function VotePanel({
         <>
           <div className="party-name-grid">
             {vote.candidates.map((slug) => (
-              <button key={slug} type="button" className="party-name-btn" onClick={() => onCast(slug)}>
+              <button key={slug} type="button" className="party-name-btn" disabled={disabled} onClick={() => onCast(slug)}>
                 {titles[slug] ?? slug}
               </button>
             ))}
