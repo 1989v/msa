@@ -125,3 +125,12 @@ https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1363905260000&ctptUid=138988
 방두포등대의 높이 7m와 등화 주기 4초는 해양수산부, 우도등대의 백색 등화 주기 20초는 한국항로표지기술원 자료를 따랐다. 불빛의 밝기와 지속 시간은 전시용으로 조정했다. 항해에는 사용할 수 없다.
 https://www.mof.go.kr/iframe/doc/ko/selectDoc.do?bbsSeq=10&docSeq=25683&menuSeq=971
 https://www.katon.or.kr/page/37
+
+제주목관아, 제주도립미술관, 제주항공우주박물관, 이호테우해변, 김녕미로공원, 용두암, 제주향교는 오픈스트리트맵과 비짓제주에서 확인한 위치와 현장 사진을 참고해 만들었다. 건물 높이와 사진에 보이지 않는 면은 추정했다. 제주향교는 정문과 담장을 중심으로 표현했으며 김녕미로공원은 실제 미로 전체를 그리지 않았다.
+https://www.openstreetmap.org/copyright
+https://www.visitjeju.net/
+제주항공우주박물관 외관은 해안건축의 설계 소개와 건물 사진을 참고했다.
+https://www.haeahn.com/en/project/detail.do?prjctSeq=765
+용두암은 비짓제주와 한국민족문화대백과사전의 지형 설명을 참고했다.
+https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469
+https://encykorea.aks.ac.kr/Article/E0074975
