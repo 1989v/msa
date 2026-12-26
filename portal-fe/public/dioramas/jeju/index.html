@@ -12,8 +12,8 @@
       name="description"
       content="제주시와 서귀포시, 추자도와 마라도까지 제주도 전체를 자유롭게 둘러보세요."
     />
-    <script type="module" crossorigin src="./assets/index-CDP9Ls_c.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C9RV6AFB.css">
+    <script type="module" crossorigin src="./assets/index-BNd5iaRy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DsT4zRPY.css">
   </head>
   <body>
     <main id="view" aria-label="제주도 입체 지도"></main>
@@ -51,48 +51,41 @@
     <details id="region-picker">
       <summary>지역·명소 찾기</summary>
       <div class="region-content">
-        <div id="landmark-places" aria-label="공항·항구·해변"></div>
-        <div class="picker-tabs" role="tablist" aria-label="둘러볼 곳 종류">
+        <div class="navigation-toolbar">
+          <button id="navigation-back" type="button" hidden>이전</button>
+          <button id="navigation-clear" type="button">전체로</button>
           <button
-            id="region-tab"
-            role="tab"
-            data-picker="regions"
-            aria-selected="true"
-            aria-controls="region-list"
+            id="navigation-close"
+            type="button"
+            aria-label="지역 찾기 닫기"
           >
-            읍·면·동 <span id="region-count">43</span>
-          </button>
-          <button
-            id="island-tab"
-            role="tab"
-            data-picker="islands"
-            aria-selected="false"
-            aria-controls="island-list"
-            tabindex="-1"
-          >
-            섬 <span id="island-count">0</span>
+            닫기
           </button>
         </div>
-
-        <label for="region-search">지역 이름 찾기</label>
+        <div class="navigation-paths" role="group" aria-label="찾는 방법">
+          <button id="navigation-regional" type="button" aria-pressed="true">
+            지역으로 찾기
+          </button>
+          <button id="navigation-featured" type="button" aria-pressed="false">
+            대표 명소
+          </button>
+        </div>
+        <label class="sr-only" for="region-search">지역·명소 이름 찾기</label>
         <input
           id="region-search"
           type="search"
-          placeholder="예: 서귀포, 중문, 마라도"
+          placeholder="지역·명소 이름 검색"
           autocomplete="off"
         />
-        <div
-          id="region-list"
-          role="tabpanel"
-          aria-labelledby="region-tab"
-        ></div>
-        <div
-          id="island-list"
-          role="tabpanel"
-          aria-labelledby="island-tab"
-          hidden
-        ></div>
+        <p id="navigation-breadcrumb" aria-live="polite">제주 전체</p>
+        <span id="navigation-count"></span>
+        <div id="landmark-places"></div>
+        <div id="navigation-results" aria-label="둘러볼 곳"></div>
         <p id="picker-empty" role="status" hidden></p>
+        <div id="region-list" hidden></div>
+        <div id="island-list" hidden></div>
+        <span id="region-count" hidden></span
+        ><span id="island-count" hidden></span>
       </div>
     </details>
     <details id="online-panel">
@@ -128,7 +121,8 @@
         >
       </div>
     </details>
-    <div id="map-labels" aria-label="지도 위 지역"></div>
+    <div id="destination-marker" hidden></div>
+    <div id="map-labels" aria-label="지도 위 명소와 지역"></div>
     <aside id="island-inset" aria-label="제주도와 주변 섬 위치">
       <svg
         id="island-map"

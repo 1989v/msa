@@ -2,7 +2,73 @@
 
 건물 윤곽 94,832개와 도로·보행로 44,216구간, 섬·바위 126곳을 담았다. 건물 일부를 따로 그리는 곳이 있어 건물 동 수와 윤곽 수는 다르다. 도로의 길이와 폭, 수목·돌담, 건물 외관, 보행자와 선박 등은 시각화 과정에서 단순화하거나 연출했다.
 
+관광지 428곳 중 인기 명소 10곳과 대표 명소 19곳은 장소의 특징에 맞춰 시점과 모형을 구성했다. 관광지 이름이 표시된 위치와 실제로 바라보는 지점이 다를 수 있다. 예를 들어 섭지코지를 고르면 방두포등대 쪽을 보여 준다.
+
+해안 절벽과 폭포, 동굴 내부, 등대 주변, 숲길과 장터는 지형과 지도 자료를 참고해 연출했다. 세부 형상과 시설 배치는 실제와 차이가 있다. 영실과 산방산, 새별오름 일대는 아래의 Mapzen 고도 자료를 25m 간격으로 추출해 보완했다.
+
+영실기암은 계곡 북쪽과 동쪽의 가파른 비탈을 따라 바위가 드러나도록 만들었다. 바위 하나하나의 위치와 모양은 비짓제주 사진과 한국민족문화대백과사전의 지형 설명을 참고해 추정했다.
+https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000019310
+https://encykorea.aks.ac.kr/Article/E0070033
+
+성산일출봉 서쪽 호수와 호수 안 섬 네 곳의 경계는 오픈스트리트맵을 따랐다. 수면 높이는 호숫가 지형을 기준으로 정했다. 물가의 모습과 물결은 실제 수위나 조석에 따라 바뀌지 않는다.
+https://www.openstreetmap.org/relation/11651274
+
+성산일출봉 상세 모형은 한국민족문화대백과사전에 나온 정상 높이 179m와 분화구 최대 깊이 89m를 기준으로 만들었다. 서쪽 능선과 분화구 바닥의 기준점은 지형 자료에서 골랐다. 두 지점 사이의 경사는 주변 지형을 참고해 추정했다.
+https://encykorea.aks.ac.kr/Article/E0047331
+
+시장의 사람과 진열대, 가격표는 장터의 분위기를 보여 주기 위해 만든 예시다.
+
+풀과 암석의 질감에는 Rob Tuytel의 Aerial Grass Rock 자료에서 추출한 밝기 정보를 사용했다.
+https://polyhaven.com/a/aerial_grass_rock
+https://creativecommons.org/publicdomain/zero/1.0/
+
+사려니숲길과 비자림의 낙엽과 흙을 표현할 때 Rob Tuytel의 Forest Ground 01에서 밝기와 색을 추출해 사용했다.
+https://polyhaven.com/a/forrest_ground_01
+https://polyhaven.com/license
+
+오일시장의 상인과 손님 일부는 Mint에서 CC0으로 공개한 인물 모형을 단순화해 표현했다. 실제 시장에서 촬영한 사람은 없다.
+https://mint.gg/free-3d-models/elderly-couple
+https://mint.gg/free-3d-models/woman-in-jeans
+https://mint.gg/free-3d-models/man-in-jeans
+https://mint.gg/free-3d-models/shopkeeper-in-apron
+https://mint.gg/free-3d-models/walking-pedestrian-man
+
+다른 인물의 얼굴과 손은 MakeHuman의 기본 인체 모형에서 해당 부분을 추려 단순화했다. 원본 모형은 CC0으로 공개됐다.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+
+영실 바위에는 Rob Tuytel이 공개한 Coastal Cliff 02 자료에서 추출한 표면 굴곡과 그늘을 입혔다. 이 자료는 영실 현장에서 측정한 값이 아니다.
+https://polyhaven.com/a/coastal_cliff_02
+
+숲길의 나무껍질과 해안·동굴의 암석은 공개된 표면 자료를 참고해 표현했다. 제주 현장에서 직접 측정한 값과는 차이가 있다.
+Bark Brown 02 · Rob Tuytel · CC0
+https://polyhaven.com/a/bark_brown_02
+Rock Face 03 · Dario Barresi, Rico Cilliers · CC0
+https://polyhaven.com/a/rock_face_03
+
+우도에서는 지도에 표시된 등대 건물과 관광지 위치를 참고했다. 두 등대와 산책로의 배치는 사진을 바탕으로 추정했다.
+https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020565
+
+해안과 등대 주변의 돌은 아래 두 모형을 단순화해 배치했다. 실제 돌의 모양이나 위치와는 차이가 있다.
+Rock 09 · Jenelle van Heerden · CC0
+https://polyhaven.com/a/rock_09
+Boulder 01 · Rico Cilliers · CC0
+https://polyhaven.com/a/boulder_01
+
+영실은 2025년 7월, 용머리해안과 대포해안은 8월, 성산일출봉·섭지코지·우도는 10월에 관측한 위성 자료로 주변 식생과 땅의 밝기를 표현했다. 나무 한 그루씩의 위치와 현재 계절은 확인할 수 없다.
+영실·용머리해안·대포해안·섭지코지·우도는 주변 가로세로 약 1.9km 구역을 약 13m 간격으로 더 세밀하게 표현했다. 일부 빈 구역은 인접한 관측값을 참고해 색을 정했다.
+Contains modified Copernicus Sentinel data 2025.
+Sentinel-2 Cloud-Optimized GeoTIFFs was accessed on 2026-12-25 from https://registry.opendata.aws/sentinel-2-l2a-cogs/
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+
 지도 데이터와 출처
+인기 명소는 비짓제주의 2025년 1월 1일부터 11월 30일까지 국내 관광지 페이지 조회수 상위 10곳이다. 실제 방문 인원이나 실시간 순위를 뜻하지 않는다.
+https://www.visitjeju.net/kr/themtour/view?contentsid=CNTS_300000000014020&menuId=DOM_000002000000000221
+관광지 위치는 OpenStreetMap 자료를 바탕으로 표시했다. 제주향교는 비짓제주가 안내하는 위치를 사용했다.
+https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500581
+
+중문색달해수욕장과 황우치해변, 사계해안은 아래 지도에 표시된 모래사장 범위를 참고했다. 물가의 경사와 마을 건물의 그림자는 추정해 표현했다.
+
 © OpenStreetMap contributors, 2026-12-23, ODbL 1.0
 https://www.openstreetmap.org/copyright
 https://download.geofabrik.de/asia/south-korea.html
@@ -36,3 +102,26 @@ https://creativecommons.org/licenses/by/4.0/
 - compact-data.mjs에서 decodePackedBytes를 불러와 각 파일의 바이트 배열을 넘기면 원래 데이터 구조가 복원된다. 이 용도로 이 디코더를 내려받아 사용할 수 있다.
 - 지역 지도 좌표는 x = (경도 − 126.526) × 92800, z = (33.518 − 위도) × 110900이다. 단위는 미터다.
 - 웹 뷰어의 three.js 라이선스는 THREE-LICENSE.txt에 있다.
+
+제주국제컨벤션센터와 부영호텔의 건물 윤곽은 오픈스트리트맵 자료를 따랐다. 외벽과 지붕은 한국의류학회 행사 안내 사진을 참고해 만들었다. 부속 건물의 높이와 나무 배치는 추정했다.
+https://www.openstreetmap.org/relation/8178221
+https://www.openstreetmap.org/relation/8178223
+https://www.ksct.or.kr/eng/conference/conference07.php
+
+사려니숲길과 비자림의 고사리, 관목, 나무뿌리는 Poly Haven에서 CC0으로 공개한 모형을 다듬어 배치했다. 식물의 종류와 위치는 현장 조사로 확인하지 않았다.
+Fern 02 · Rob Tuytel, Rico Cilliers · https://polyhaven.com/a/fern_02
+Shrub 01 · Rico Cilliers · https://polyhaven.com/a/shrub_01
+Pine Roots · Rob Tuytel · https://polyhaven.com/a/pine_roots
+
+대포해안 주상절리대는 고정선·윤성효·홍현주가 2005년 발표한 지삿개 조사에서 육각형 단면과 지름 130~139cm가 가장 흔했다는 결과를 참고했다. 기둥 하나하나의 위치와 높이, 갈라진 모양은 추정했다.
+https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE01026555
+
+용머리해안의 기울어진 지층과 산방산의 밝은 회색 조면암은 비짓제주 사진과 주제주일본국총영사관의 제주 지질공원 소개를 참고했다. 개별 바위의 모양과 지층의 각도는 추정했다.
+https://www.jeju.kr.emb-japan.go.jp/itpr_ko/11_000001_00436.html
+용머리해안에서 지층이 얇아지거나 끊기는 곳과 파도가 깎은 바위 턱, 절벽 위 비탈은 국가유산청의 공개 자료를 참고했다.
+https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1363905260000&ctptUid=13898859739800806273
+산방산의 숲은 ESA WorldCover 2021에서 나무가 자라는 곳으로 분류한 지역을 참고했다. 나무 한 그루씩의 위치는 추정했다.
+
+방두포등대의 높이 7m와 등화 주기 4초는 해양수산부, 우도등대의 백색 등화 주기 20초는 한국항로표지기술원 자료를 따랐다. 불빛의 밝기와 지속 시간은 전시용으로 조정했다. 항해에는 사용할 수 없다.
+https://www.mof.go.kr/iframe/doc/ko/selectDoc.do?bbsSeq=10&docSeq=25683&menuSeq=971
+https://www.katon.or.kr/page/37
