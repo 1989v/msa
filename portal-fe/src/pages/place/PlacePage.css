@@ -1098,6 +1098,8 @@ a.place-card:focus-visible {
   }
 
   .place-body.is-map-view {
+    --place-toggle-room: 4.25rem;
+    --place-panel-height: calc(9.5rem + var(--place-toggle-room));
     position: relative;
   }
 
@@ -1109,21 +1111,21 @@ a.place-card:focus-visible {
     isolation: isolate;
   }
 
+  /* 결과 패널 위까지만 — 지도 아래쪽의 네이버 로고와 확대 버튼이 패널에 가려지면 안 된다(지도 약관) */
   .place-body.is-map-view .place-map {
-    height: 100%;
+    height: calc(100% - var(--place-panel-height));
     min-height: 0;
   }
 
   /* 접힌 높이는 카드 한 장 — 나머지는 패널 안에서 세로로 넘긴다. 아래는 고정 버튼 자리.
      보이는 칸(9.5rem)은 카드 한 장(사진 5.5rem + 안쪽 여백·글 세 줄, 실측 131px)과 위 여백이 다 들어가는 높이 */
   .place-results-panel {
-    --place-toggle-room: 4.25rem;
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 2;
-    height: calc(9.5rem + var(--place-toggle-room));
+    height: var(--place-panel-height);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.5rem 0.5rem var(--place-toggle-room);
@@ -2154,6 +2156,8 @@ button.place-card {
 }
 
 .place-weather-list {
+  /* 안의 화면낭독기용 글자(절대 위치)가 스크롤 상자를 벗어나 페이지 폭을 넓히지 않게 한다 */
+  position: relative;
   display: flex;
   gap: 0.5rem;
   list-style: none;
@@ -2541,6 +2545,14 @@ button.place-card {
   height: 18rem;
   min-height: 18rem;
   border-radius: 0.75rem;
+}
+
+/* 지도를 못 부르면 빈 상자를 남기지 않고 한 줄로 알린다 */
+.place-explore-map.place-map-placeholder {
+  height: auto;
+  min-height: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
 }
 
 .place-explore-side {

@@ -1,0 +1,163 @@
+/* 지도 핀(placeMap.ts). 지도 타일은 사이트 테마와 관계없이 밝으므로 테두리와 글자는 한지색으로 고정한다. */
+/* 클래스를 두 번 적어 화면마다 있는 버튼 공통 모양(.cafe-page button 등)보다 앞서게 한다 */
+.place-pin.place-pin,
+.place-pin.place-pin:hover,
+.place-pin.place-pin:active {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+button.place-pin {
+  cursor: pointer;
+}
+
+/* 누를 수 없는 핀은 SDK 가 감싼 상자까지 누름을 통과시킨다 — 옆 핀 위를 덮어도 그 핀이 눌린다 */
+span.place-pin,
+div:has(> span.place-pin) {
+  pointer-events: none;
+}
+
+.place-pin-mark {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kh-hanji);
+  font-variant-numeric: tabular-nums;
+}
+
+button.place-pin:hover .place-pin-mark {
+  filter: brightness(1.12);
+}
+
+/* 번호 원 — 주변 탐색 · 카페. 색은 목록 번호와 같은 --explore-kind */
+.place-pin--dot .place-pin-mark {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--kh-hanji);
+  background: var(--explore-kind, var(--ko-accent-primary));
+}
+
+.place-pin--dot.is-active .place-pin-mark {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-width: 3px;
+}
+
+.place-pin--dot.is-faded .place-pin-mark {
+  opacity: 0.65;
+}
+
+.place-pin--sight { --explore-kind: var(--kh-pine); }
+.place-pin--stay { --explore-kind: var(--kh-celadon); }
+.place-pin--event { --explore-kind: var(--kh-ocher); }
+.place-pin--amenity { --explore-kind: var(--kh-giwa); }
+
+/* 물방울 핀 — 아래 끝이 좌표다 */
+.place-pin--drop {
+  place-items: end center;
+}
+
+.place-pin--drop .place-pin-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-bottom: 4px;
+  border-radius: 50% 50% 50% 0;
+  border: 1.5px solid var(--kh-hanji);
+  background: var(--ko-accent-primary);
+  transform: rotate(-45deg);
+}
+
+.place-pin--drop.is-active .place-pin-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 6px;
+  border-width: 2px;
+  background: var(--kh-yeonji);
+}
+
+.place-pin--drop.is-stamped .place-pin-mark {
+  animation: place-pin-stamp 240ms ease-out;
+}
+
+/* 묶음 · 시도별 관광지 수 */
+.place-pin--count .place-pin-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  border: 2px solid var(--kh-hanji);
+  background: var(--ko-accent-primary);
+}
+
+.place-pin--count.is-large .place-pin-mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* 음식 · 쇼핑 · 숙박 — 관광지 핀과 모양으로 갈린다 */
+.place-pin--small .place-pin-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--kh-hanji);
+  background: var(--ko-accent-primary);
+}
+
+/* 고른 곳의 고리 — 핀이 묶음에 들어가도 자리가 남는다 */
+.place-pin--halo .place-pin-mark {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 9999px;
+  border: 3px solid var(--kh-yeonji);
+  background: color-mix(in srgb, var(--kh-yeonji) 14%, transparent);
+}
+
+/* 한 손가락으로 끌었을 때 — 지도 위에 잠깐 */
+.place-map-touch-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--kh-hanji);
+  background: color-mix(in srgb, var(--kh-giwa) 62%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.place-map-touch-hint.is-shown {
+  opacity: 1;
+}
+
+@keyframes place-pin-stamp {
+  from { transform: rotate(-45deg) scale(1.15); }
+  to { transform: rotate(-45deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-pin--drop.is-stamped .place-pin-mark {
+    animation: none;
+  }
+
+  .place-map-touch-hint {
+    transition: none;
+  }
+}

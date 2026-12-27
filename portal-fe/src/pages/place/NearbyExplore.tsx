@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- 구글 지도 SDK 타입을 들이지 않는다(googleMaps.ts 와 같은 방식) */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PlaceLang } from '../../api/placeApi';
 import { attractionPath, placeCategoryLabel } from '../../seo/copy.mjs';
@@ -6,7 +5,8 @@ import { secureImageUrl } from './placeView';
 import TrackedLink from '../../analytics/TrackedLink';
 import type { TrackedItem } from '../../analytics/events';
 import EventLine from './EventLine';
-import { loadGoogleMaps } from './googleMaps';
+import { mountPlaceMap, type MapPin, type PlaceMap } from './placeMap';
+import { useMapNeeded } from './useMapNeeded';
 import { distanceLabel } from './placeAttributes';
 import { useMediaQuery } from './useMediaQuery';
 import type { ExploreItem, ExploreKind } from './exploreItems';
@@ -48,29 +48,10 @@ const TEXT = {
   },
 } as const;
 
-/** 지도 API 에 넘길 색은 CSS 변수가 아니라 계산된 값이어야 한다 (DESIGN.md — hex 직접 입력 금지). */
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+/** 강조한 핀은 다른 핀 위에, 이 장소는 그 위에 */
+const Z = { pin: 10, active: 999, self: 1000 } as const;
 
-/** 종류별 색 토큰 — 목록 번호 원(CSS)과 지도 마커가 같은 표를 쓴다 */
-const KIND_TOKEN: Record<ExploreKind, string> = {
-  sight: '--kh-pine',
-  stay: '--kh-celadon',
-  event: '--kh-ocher',
-  amenity: '--kh-giwa',
-};
-
-function markerIcon(maps: any, kind: ExploreKind, active: boolean) {
-  return {
-    path: maps.SymbolPath.CIRCLE,
-    scale: active ? 15 : 11,
-    fillColor: token(KIND_TOKEN[kind]),
-    fillOpacity: 1,
-    strokeColor: token('--kh-hanji'),
-    strokeWeight: active ? 3 : 1.5,
-  };
-}
+const pinClass = (kind: ExploreKind, active: boolean) => `place-pin--dot place-pin--${kind}${active ? ' is-active' : ''}`;
 
 /**
  * 「주변 탐색」 — 지도에 이 장소와 주변을 번호 마커로 찍고, 같은 번호의 목록을 곁에 둔다.
@@ -111,8 +92,8 @@ export default function NearbyExplore({
   const wide = useMediaQuery('(min-width: 64rem)');
   const mapDivRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
-  const mapRef = useRef<any>(null);
-  const markersRef = useRef<Map<string, any>>(new Map());
+  const mapRef = useRef<PlaceMap | null>(null);
+  const markersRef = useRef<Map<string, MapPin>>(new Map());
   // 목록을 그 줄로 넘기는 것은 마커를 눌렀을 때만이다. 줄에 마우스를 올려 강조할 때도 넘기면 목록이 움직여
   // 커서 아래에 다른 줄이 오고, 그 줄이 또 강조돼 목록이 계속 흘러간다.
   const scrollToActive = useRef(false);
@@ -141,81 +122,68 @@ export default function NearbyExplore({
     focusNextRow.current = null;
   }, [rowLimit]);
 
+  const drawMap = showMap && center != null && !mapFailed;
+  const mapNeeded = useMapNeeded(mapDivRef, drawMap && items.length > 0);
+
   // 지도와 마커 — 항목이 바뀔 때만 다시 만든다. 강조·거르기는 아래 effect 가 기존 마커를 고친다.
   useEffect(() => {
-    if (!showMap || !center) return;
-    let cancelled = false;
-    loadGoogleMaps()
-      .then((maps) => {
-        if (cancelled || !mapDivRef.current) return;
-        const map = new maps.Map(mapDivRef.current, {
-          center,
-          zoom: MAX_ZOOM,
-          clickableIcons: false,
-          streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: false,
-        });
+    if (!drawMap || !mapNeeded || !center || !mapDivRef.current) return;
+    const dispose = mountPlaceMap(mapDivRef.current, {
+      lang, center, zoom: MAX_ZOOM, embedded: true,
+      onReady: (map) => {
         mapRef.current = map;
-        new maps.Marker({ map, position: center, title: centerTitle, zIndex: 1000 });
-        markersRef.current.forEach((m) => m.setMap(null));
-        markersRef.current = new Map();
+        map.addPin({ position: center, title: centerTitle, className: 'place-pin--drop is-active', box: 40, anchor: 'bottom', zIndex: Z.self });
+        const currentFilter = selectedFilterRef.current;
         items.forEach((item) => {
           if (item.latitude == null || item.longitude == null) return;
-          const marker = new maps.Marker({
-            map,
+          const marker = map.addPin({
             position: { lat: item.latitude, lng: item.longitude },
             title: item.title,
-            label: { text: String(item.number), color: token('--kh-hanji'), fontSize: '11px', fontWeight: '700' },
-            icon: markerIcon(maps, item.kind, false),
-            zIndex: 10,
+            text: String(item.number),
+            className: pinClass(item.kind, false),
+            zIndex: Z.pin,
+            onClick: () => {
+              scrollToActive.current = true;
+              setRowLimit(items.length);
+              setActiveId(item.id);
+            },
           });
-          marker.addListener('click', () => {
-            scrollToActive.current = true;
-            setRowLimit(items.length);
-            setActiveId(item.id);
-          });
+          marker.setVisible(currentFilter === 'all' || item.kind === currentFilter);
           markersRef.current.set(item.id, marker);
         });
-        setMapFailed(false);
-        const currentFilter = selectedFilterRef.current;
-        items.forEach((item) => markersRef.current.get(item.id)?.setVisible(currentFilter === 'all' || item.kind === currentFilter));
-        fit(maps, map, center, items, currentFilter);
-      })
-      .catch(() => {
-        if (!cancelled) setMapFailed(true);
-      });
+        fit(map, center, items, currentFilter);
+      },
+      onError: () => setMapFailed(true),
+    });
     return () => {
-      cancelled = true;
+      dispose();
+      mapRef.current = null;
+      markersRef.current = new Map();
     };
     // 제목은 툴팁일 뿐이라 바뀌어도 지도를 다시 그리지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showMap, center?.lat, center?.lng, items]);
+  }, [drawMap, mapNeeded, center?.lat, center?.lng, items, lang]);
 
   // 칩 — 마커를 숨기고 보이는 것에 범위를 맞춘다(다시 조회하지 않는다)
   useEffect(() => {
-    const maps = (window as any).google?.maps;
     const map = mapRef.current;
-    if (!maps || !map || !center) return;
+    if (!map || !center) return;
     items.forEach((item) => {
       markersRef.current.get(item.id)?.setVisible(selectedFilter === 'all' || item.kind === selectedFilter);
     });
-    fit(maps, map, center, items, selectedFilter);
+    fit(map, center, items, selectedFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedFilter]);
 
   // 강조 — 마커를 키우고, 마커를 눌렀으면 목록이 따로 스크롤되는 넓은 화면에서 그 줄을 보이게 한다
   useEffect(() => {
-    const maps = (window as any).google?.maps;
-    if (maps) {
-      items.forEach((item) => {
-        const marker = markersRef.current.get(item.id);
-        if (!marker) return;
-        const on = item.id === activeId;
-        marker.setIcon(markerIcon(maps, item.kind, on));
-        marker.setZIndex(on ? 999 : 10);
-      });
-    }
+    items.forEach((item) => {
+      const marker = markersRef.current.get(item.id);
+      if (!marker) return;
+      const on = item.id === activeId;
+      marker.setClassName(pinClass(item.kind, on));
+      marker.setZIndex(on ? Z.active : Z.pin);
+    });
     if (!scrollToActive.current) return;
     scrollToActive.current = false;
     const list = listRef.current;
@@ -235,7 +203,7 @@ export default function NearbyExplore({
     >
       <h2 className="place-detail-info-title">{T.title}</h2>
       <div className="place-explore-body">
-        {showMap && center && !mapFailed ? (
+        {drawMap ? (
           <div ref={mapDivRef} className="place-map place-explore-map" role="application" aria-label={`${centerTitle} ${T.mapAria}`} />
         ) : (
           <div className="place-map place-explore-map place-map-placeholder">{T.noMap}</div>
@@ -330,21 +298,9 @@ function trackedItem(item: ExploreItem, screenRef: string): TrackedItem {
 }
 
 /** 이 장소와 맞출 마커가 다 들어오게 한다. 「전체」는 가까운 몇 곳만 — 먼 행사·편의시설이 지도를 끌어내지 않게. */
-function fit(maps: any, map: any, center: { lat: number; lng: number }, items: ExploreItem[], filter: ExploreKind | 'all') {
-  const bounds = new maps.LatLngBounds();
-  bounds.extend(center);
+function fit(map: PlaceMap, center: { lat: number; lng: number }, items: ExploreItem[], filter: ExploreKind | 'all') {
   const plotted = items.filter((item) => item.latitude != null && item.longitude != null);
   // items 는 거리순이다 — 「전체」는 앞의 몇 곳, 종류를 고르면 그 종류 전부
   const targets = filter === 'all' ? plotted.slice(0, ALL_FIT_NEAREST) : plotted.filter((item) => item.kind === filter);
-  targets.forEach((item) => bounds.extend({ lat: item.latitude!, lng: item.longitude! }));
-  const n = targets.length;
-  if (n === 0) {
-    map.setCenter(center);
-    map.setZoom(MAX_ZOOM);
-    return;
-  }
-  map.fitBounds(bounds, 48);
-  maps.event.addListenerOnce(map, 'idle', () => {
-    if (map.getZoom() > MAX_ZOOM) map.setZoom(MAX_ZOOM);
-  });
+  map.fit([center, ...targets.map((item) => ({ lat: item.latitude!, lng: item.longitude! }))], 48, MAX_ZOOM);
 }

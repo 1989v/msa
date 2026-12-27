@@ -85,17 +85,12 @@ describe('haversineKm', () => {
 });
 
 describe('radiusFromBounds', () => {
-  const bounds = (neLat: number, neLng: number, cLat: number, cLng: number) => ({
-    getNorthEast: () => ({ lat: () => neLat, lng: () => neLng }),
-    getCenter: () => ({ lat: () => cLat, lng: () => cLng }),
-  });
-
   it('아주 좁은 화면도 0.5km 아래로 내려가지 않는다 — 반경 0 은 결과를 0건으로 만든다', () => {
-    expect(radiusFromBounds(bounds(37.5789, 126.9771, 37.5788, 126.977))).toBe(0.5);
+    expect(radiusFromBounds({ lat: 37.5788, lng: 126.977 }, { lat: 37.5789, lng: 126.9771 })).toBe(0.5);
   });
 
   it('전국이 보여도 50km 를 넘지 않는다', () => {
-    expect(radiusFromBounds(bounds(38.6, 129.5, 36.5, 127.8))).toBe(50);
+    expect(radiusFromBounds({ lat: 36.5, lng: 127.8 }, { lat: 38.6, lng: 129.5 })).toBe(50);
   });
 });
 

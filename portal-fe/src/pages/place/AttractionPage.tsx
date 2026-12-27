@@ -46,7 +46,8 @@ import AttractionActionBar, { AttractionJumpNav, jumpSectionId, type JumpTarget 
 import { accessView } from './accessLines';
 import { useMediaQuery } from './useMediaQuery';
 import { takeSsrAttraction } from './ssrAttractionData';
-import { googleMapsDirectionsUrl, googleMapsSearchUrl, mapsApiKey } from './googleMaps';
+import { googleMapsDirectionsUrl, googleMapsSearchUrl } from './googleMaps';
+import { placeMapEnabled } from './placeMap';
 import NearbyExplore from './NearbyExplore';
 import PhotoViewer from './PhotoViewer';
 import { exploreItems, type ExploreKind } from './exploreItems';
@@ -221,11 +222,8 @@ export default function AttractionPage() {
   );
 
   /*
-   * 위치 지도. 허브(PlacePage)와 같은 로더·같은 폴백을 쓴다 — 키가 없으면 지도를 그리는 대신
-   * 안내 문구를 두고 "구글 지도에서 보기" 링크가 그 역할을 이어받는다 (data-sources.md §7).
-   *
-   * 관광지 하나만 보여주므로 클러스터러가 필요 없다. 좌표는 상세 응답에 이미 있어
-   * 지도 때문에 API 를 더 부르지 않는다.
+   * 위치 지도는 「주변 탐색」이 그린다. 지도를 못 부르면 목록만 남고 「구글 지도에서 보기」 링크가
+   * 그 역할을 이어받는다 (data-sources.md §7).
    */
   /*
    * 갤러리. 대표사진 + 부가 사진(detailImage2). 고른 장을 **번호**로 들고 있어야
@@ -298,7 +296,7 @@ export default function AttractionPage() {
     return () => io.disconnect();
   }, [barEnabled, headerH, attraction?.contentId]);
 
-  const hasMapKey = mapsApiKey() !== '';
+  const hasMapKey = placeMapEnabled();
   const lat = attraction?.latitude;
   const lng = attraction?.longitude;
   // 원천이 한반도 밖 좌표를 주는 레코드가 있다 — 그대로 찍으면 바다에 핀이 선다

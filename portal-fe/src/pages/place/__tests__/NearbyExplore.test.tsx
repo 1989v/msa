@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NearbyExplore from '../NearbyExplore';
 import type { ExploreItem } from '../exploreItems';
+import { mountPlaceMap, type PinOptions, type PlaceMap } from '../placeMap';
 const media = vi.hoisted(() => ({ wide: false }));
 vi.mock('../useMediaQuery', () => ({ useMediaQuery: () => media.wide }));
 vi.mock('../../../analytics/TrackedLink', () => ({ default: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a> }));
-vi.mock('../googleMaps', () => ({ loadGoogleMaps: vi.fn() }));
+vi.mock('../placeMap', () => ({ mountPlaceMap: vi.fn() }));
 function items(count = 25): ExploreItem[] {
   return Array.from({ length: count }, (_, index) => ({
     id: String(index), title: `장소 ${index + 1}`, kind: index < 17 ? 'sight' : 'stay',
@@ -58,5 +59,55 @@ describe('NearbyExplore results', () => {
     expect(screen.getAllByRole('link')).toHaveLength(25);
     expect(screen.getByRole('status')).toHaveTextContent('Showing 25 of 25 nearby places');
     expect(screen.queryByRole('button', { name: /Show.*more/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('NearbyExplore map', () => {
+  const pins = new Map<string, PinOptions & { visible: boolean; current: string }>();
+  const fit = vi.fn();
+  let seen: () => void; let fail: () => void;
+  const map = { fit, addPin: (options: PinOptions) => {
+    const pin = { ...options, visible: true, current: options.className }; pins.set(options.title, pin);
+    return { setClassName: (c: string) => { pin.current = c; }, setVisible: (v: boolean) => { pin.visible = v; }, setZIndex() {}, setText() {}, setPosition() {}, remove() {} };
+  } } as unknown as PlaceMap;
+  const plotted = items().map((item, index) => ({ ...item, latitude: 37.5 + index / 100, longitude: 127 }));
+  const mapProps = { ...props, items: plotted, center: { lat: 37.5, lng: 127 }, showMap: true };
+  beforeEach(() => {
+    pins.clear(); fit.mockClear();
+    vi.mocked(mountPlaceMap).mockReset().mockImplementation((_host, options) => { fail = options.onError; options.onReady(map); return () => {}; });
+    vi.stubGlobal('IntersectionObserver', vi.fn(function (callback: IntersectionObserverCallback) {
+      seen = () => act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+      return { observe: vi.fn(), disconnect: vi.fn() };
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks for the map only after its box is on screen, and only once', () => {
+    const view = render(<NearbyExplore {...mapProps} />);
+    expect(screen.getByRole('application', { name: '기준 장소 주변 지도' })).toBeInTheDocument();
+    expect(mountPlaceMap).not.toHaveBeenCalled();
+    seen();
+    expect(mountPlaceMap).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
+    view.rerender(<NearbyExplore {...mapProps} />);
+    expect(mountPlaceMap).toHaveBeenCalledOnce();
+  });
+  it('filters pins with the chips and opens the row of the pressed pin', () => {
+    render(<NearbyExplore {...mapProps} />); seen();
+    // 이 장소 + 가까운 12곳에 맞춘다
+    expect(fit.mock.lastCall![0]).toHaveLength(13);
+    fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
+    expect(pins.get('장소 1')!.visible).toBe(false); expect(pins.get('장소 20')!.visible).toBe(true);
+    expect(fit.mock.lastCall![0]).toHaveLength(9);
+    fireEvent.click(screen.getByRole('button', { name: '전체 25' }));
+    act(() => pins.get('장소 20')!.onClick!());
+    expect(screen.getAllByRole('link')).toHaveLength(25);
+    expect(pins.get('장소 20')!.current).toContain('is-active'); expect(pins.get('장소 1')!.current).not.toContain('is-active');
+  });
+  it('replaces a failed map with a sentence and keeps the list', () => {
+    render(<NearbyExplore {...mapProps} />); seen(); act(() => fail());
+    expect(screen.getByText('지도를 표시할 수 없어 목록만 보여 줍니다')).toBeInTheDocument();
+    expect(screen.queryByRole('application')).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(8);
   });
 });

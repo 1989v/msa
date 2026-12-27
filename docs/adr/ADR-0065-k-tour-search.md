@@ -1,7 +1,7 @@
 # ADR-0065 K-관광 검색 — place SSOT + search 색인, TourAPI 소싱
 
 ## Status
-Accepted (2026-08-11) — P1 구현 반영
+Accepted (2026-08-11) — P1 구현 반영. **Decision 6 의 지도 제공자는 2026-12-27 네이버 Maps 로 개정**
 
 ## Context
 
@@ -30,7 +30,10 @@ data.go.kr 키 대기). 사용자 요구는 "실제 검색할만한 데이터" �
 5. **ETL 실행 위치 = P1 로컬, P2 CronJob**: egress 하드닝 아래에서 P1 은 로컬 ETL
    (`tools/seed/tour/`) → bulk API (products 트랙에서 검증된 경로). 주기화는 P2 에서 sync
    CronJob + egress NP 한 줄로 승격.
-6. **지도 = Google Maps JS API** (Essentials 무료 한도 + 콘솔 쿼터 캡). FE 는 portal-fe 를
+6. **지도 = 네이버 Maps JS v3** (2026-12-27 개정, 이전: Google Maps JS API). 구글은 결제 계정이
+   정지되자 지도 자리에 오류 창을 그렸고 실패를 알리는 콜백도 오지 않아 화면에서 감출 수 없었다.
+   무료 구간도 월 1만 건 대 600만 건으로 차이가 크다. 호출 조건·실패 처리는
+   `docs/architecture/data-sources.md` §7. FE 는 portal-fe 를
    **`place.<domain>` 서브도메인**으로 서빙 — 독립 기능단위는 서브도메인으로 분리한다는
    플랫폼 원칙에 따라 game(ADR-0059)과 동일한 host 인식 루트 라우팅. 언어는 `/`(ko)·`/en`(en)
    (ADR-0062). apex `/place` 는 프로덕션에서 서브도메인으로 리다이렉트. 명칭은 백엔드 서비스명과

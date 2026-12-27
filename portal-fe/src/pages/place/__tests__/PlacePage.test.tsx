@@ -4,6 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdministrativeRegion, Attraction, AttractionQuery, AttributeFacets } from '../../../api/placeApi';
 
+// 지도 없이 목록만 — 지도는 PlacePage.layout · placeMap 테스트가 본다
+vi.mock('../placeMap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../placeMap')>()),
+  placeMapEnabled: () => false,
+}));
 vi.mock('../../../api/placeApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/placeApi')>()),
   searchAttractions: vi.fn(),

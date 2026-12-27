@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MarkerClusterer } from '@googlemaps/markerclusterer';
-import { loadGoogleMaps } from '../place/googleMaps';
+import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from '../place/placeMap';
+import { useMapNeeded } from '../place/useMapNeeded';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
@@ -8,19 +8,15 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
   const selectedKey = useRef(selectedStoreKey);
   const choose = useRef(onSelect);
   useEffect(() => { choose.current = onSelect; }, [onSelect]);
-  type Maps = Awaited<ReturnType<typeof loadGoogleMaps>>;
-  type MapRuntime = { sdk: Maps; map: InstanceType<Maps['Map']>; cluster: MarkerClusterer; records: Map<string, { marker: InstanceType<Maps['Marker']>; store: CafeNearbyBranch }>; physicalSignature: string; clusterSignature: string };
-  const runtime = useRef<MapRuntime | null>(null);
-  const sdkPromise = useRef<ReturnType<typeof loadGoogleMaps> | null>(null);
-  const currentSignature = useRef('');
-  const resetMap = useRef<() => void>(() => {});
-  const activeMap = useRef<{ select: (key?: string) => void } | null>(null);
+  const live = useRef<{ map: PlaceMap; cluster: ReturnType<typeof createPinClusterer>; records: Map<string, { pin: MapPin; store: CafeNearbyBranch }>; positions: string } | null>(null);
+  const storesRef = useRef(stores);
+  useEffect(() => { storesRef.current = stores; }, [stores]);
   const host = useRef<HTMLDivElement>(null);
-  const [readyKey, setReady] = useState('');
-  const [failedKey, setFailed] = useState('');
-  const signature = stores.map(store => `${store.storeKey}|${store.latitude}|${store.longitude}`).join(';');
-  const ready = readyKey === signature && !!stores.length;
-  const failed = failedKey === signature && !!stores.length;
+  const [mapReady, setMapReady] = useState(false);
+  const [failed, setFailed] = useState(() => !placeMapEnabled());
+  // 매장이 있고 화면에 처음 보일 때 한 번 부른다. 다시 숨기거나 결과가 잠시 비어도 만든 지도를 계속 쓴다.
+  const mapNeeded = useMapNeeded(host, !failed && visible && stores.length > 0);
+  const ready = mapReady && !!stores.length;
   const pins = useMemo(() => {
     if (!stores.length) return [];
     const cos = Math.cos(stores.reduce((sum, store) => sum + store.latitude, 0) / stores.length * Math.PI / 180);
@@ -37,114 +33,78 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
     });
   }, [stores]);
   useEffect(() => {
-    const authWindow = window as typeof window & { gm_authFailure?: () => void };
-    const previous = authWindow.gm_authFailure;
-    const failed = () => { setFailed(currentSignature.current); setReady(''); previous?.(); };
-    authWindow.gm_authFailure = failed;
-    return () => {
-      const live = runtime.current;
-      if (live) { live.cluster.clearMarkers(); live.records.forEach(({ marker }) => { live.sdk.event.clearInstanceListeners(marker); marker.setMap(null); }); live.sdk.event.clearInstanceListeners(live.map); live.map.unbindAll(); runtime.current = null; }
-      activeMap.current = null;
-      if (authWindow.gm_authFailure === failed) authWindow.gm_authFailure = previous;
-    };
-  }, []);
-  useEffect(() => {
-    let cancelled = false;
-    currentSignature.current = signature;
-    // Pending searches hide the canvas through ready=false but retain public markers.
-    // Reordering or a temporary empty result must not construct another billable map.
-    if (!stores.length || !visible && !runtime.current) return;
-    sdkPromise.current ??= loadGoogleMaps();
-    void sdkPromise.current.then(sdk => {
-      if (cancelled || !host.current) return;
-      const created = !runtime.current;
-      if (!runtime.current) {
-        const map = new sdk.Map(host.current, { center: { lat: stores[0].latitude, lng: stores[0].longitude }, zoom: 15, mapTypeControl: false, streetViewControl: false, fullscreenControl: false });
-        runtime.current = { sdk, map, cluster: new MarkerClusterer({ map, algorithmOptions: { maxZoom: 16 } }), records: new Map(), physicalSignature: '', clusterSignature: '' };
-      }
-      const live = runtime.current;
-      const physicalSignature = stores.map(store => `${store.storeKey}|${store.latitude}|${store.longitude}`).sort().join(';');
-      const changed = live.physicalSignature !== physicalSignature;
-      const keys = new Set(stores.map(store => store.storeKey));
-      for (const [key, record] of live.records) if (!keys.has(key)) { sdk.event.clearInstanceListeners(record.marker); record.marker.setMap(null); live.records.delete(key); }
-      stores.forEach((store, index) => {
-        let record = live.records.get(store.storeKey);
-        if (!record) {
-          record = { store, marker: new sdk.Marker({ position: { lat: store.latitude, lng: store.longitude }, title: `${index + 1}. ${store.displayName}`, optimized: false, label: { text: String(index + 1), fontSize: '12px' } }) };
-          live.records.set(store.storeKey, record);
-          const current = record;
-          record.marker.addListener('click', () => choose.current?.(current.store));
-        } else {
-          if (record.store.latitude !== store.latitude || record.store.longitude !== store.longitude) record.marker.setPosition({ lat: store.latitude, lng: store.longitude });
-          record.store = store;
-          record.marker.setTitle(`${index + 1}. ${store.displayName}`);
-          record.marker.setLabel({ text: String(index + 1), fontSize: '12px' });
-        }
-      });
-      const fit = () => {
-        const bounds = new sdk.LatLngBounds();
-        live.records.forEach(({ store }) => bounds.extend({ lat: store.latitude, lng: store.longitude }));
-        if (live.records.size > 1) live.map.fitBounds(bounds);
-        else { const store = live.records.values().next().value?.store; if (store) { live.map.panTo({ lat: store.latitude, lng: store.longitude }); live.map.setZoom(15); } }
-      };
-      resetMap.current = fit;
-      const select = (key?: string, move = true) => {
-        const selected = key ? live.records.get(key) : undefined;
-        // Cluster renderers own their members' visibility. Keep the real selected
-        // marker outside that ownership so even co-located branches stay clickable.
-        const clusterSignature = `${physicalSignature}::${selected?.store.storeKey ?? ''}`;
-        if (live.clusterSignature !== clusterSignature) {
-          live.cluster.clearMarkers(true);
-          live.cluster.addMarkers([...live.records.values()].filter(record => record !== selected).map(record => record.marker), true);
-          live.cluster.render();
-          live.clusterSignature = clusterSignature;
-        }
-        live.records.forEach(({ marker, store }, index) => {
-          const active = store.storeKey === selected?.store.storeKey;
-          marker.setZIndex(active ? (sdk.Marker.MAX_ZINDEX ?? 1000000) + live.records.size + 1 : index);
-          marker.setOpacity(!selected || active ? 1 : 0.65);
-          if (active) {
-            marker.setMap(live.map);
-            if (move) {
-              live.map.panTo({ lat: store.latitude, lng: store.longitude });
-              if ((live.map.getZoom() ?? 15) < 17) live.map.setZoom(17);
-            }
-          }
+    const first = storesRef.current[0];
+    if (!mapNeeded || failed || !host.current || !first) return;
+    const dispose = mountPlaceMap(host.current, {
+      lang: 'ko', center: { lat: first.latitude, lng: first.longitude }, zoom: 15, embedded: true,
+      onReady: map => {
+        const cluster = createPinClusterer(map, {
+          maxZoom: 16,
+          title: count => `매장 ${count}곳`,
+          onClick: members => map.fit(members.map(member => member.position), 48, 17),
         });
-      };
-      activeMap.current = { select };
-      if (changed) {
-        live.physicalSignature = physicalSignature;
-        // An asynchronous fitBounds must not overwrite a card's selected target.
-        if (!live.records.has(selectedKey.current ?? '') && visible) fit();
-      }
-      select(selectedKey.current, created || changed);
-      if (created) sdk.event.addListenerOnce(live.map, 'tilesloaded', () => {
-        if (selectedKey.current) activeMap.current?.select(selectedKey.current);
-        setReady(currentSignature.current); setFailed('');
-      });
-      else { setReady(signature); setFailed(''); }
-    }).catch(() => { if (!cancelled) setFailed(signature); });
-    return () => { cancelled = true; };
-  }, [stores, signature, visible]);
+        live.current = { map, cluster, records: new Map(), positions: '' };
+        setMapReady(true);
+      },
+      onError: () => { setMapReady(false); setFailed(true); },
+    });
+    return () => { live.current?.cluster.destroy(); live.current = null; dispose(); setMapReady(false); };
+  }, [mapNeeded, failed]);
+  const fitAll = () => live.current?.map.fit(storesRef.current.map(store => ({ lat: store.latitude, lng: store.longitude })), 40, 15);
+  /** 고른 매장은 묶음에서 빼서 늘 보이게 하고, 나머지는 흐리게 한다. */
+  const highlight = (key: string | undefined, move: boolean) => {
+    const current = live.current;
+    if (!current) return;
+    const selected = key ? current.records.get(key) : undefined;
+    current.records.forEach(({ pin }, storeKey) => {
+      const active = storeKey === selected?.store.storeKey;
+      pin.setClassName(`place-pin--dot${active ? ' is-active' : selected ? ' is-faded' : ''}`);
+      pin.setZIndex(active ? 999 : 1);
+    });
+    current.cluster.set([...current.records].map(([id, { pin, store }]) => ({ id, pin, position: { lat: store.latitude, lng: store.longitude } })), selected?.store.storeKey ?? null);
+    if (selected && move) {
+      const position = { lat: selected.store.latitude, lng: selected.store.longitude };
+      if (current.map.zoom() < 17) current.map.setView(position, 17);
+      else current.map.moveTo(position, true);
+    }
+  };
   useEffect(() => {
-    if (!visible || !runtime.current) return;
-    const frame = requestAnimationFrame(() => {
-      const live = runtime.current;
-      if (!live) return;
-      live.sdk.event.trigger?.(live.map, 'resize');
-      if (selectedKey.current) activeMap.current?.select(selectedKey.current);
-      else resetMap.current();
+    const current = live.current;
+    if (!current || !stores.length) return;
+    const keys = new Set(stores.map(store => store.storeKey));
+    for (const [key, record] of current.records) if (!keys.has(key)) { record.pin.remove(); current.records.delete(key); }
+    stores.forEach((store, index) => {
+      const position = { lat: store.latitude, lng: store.longitude };
+      const record = current.records.get(store.storeKey);
+      if (record) { record.store = store; record.pin.setText(String(index + 1)); record.pin.setPosition(position); return; }
+      const added: { pin: MapPin; store: CafeNearbyBranch } = {
+        store,
+        pin: current.map.addPin({ position, title: store.displayName, text: String(index + 1), className: 'place-pin--dot', onClick: () => choose.current?.(added.store) }),
+      };
+      current.records.set(store.storeKey, added);
+    });
+    const positions = stores.map(store => `${store.storeKey}|${store.latitude}|${store.longitude}`).sort().join(';');
+    const changed = current.positions !== positions;
+    current.positions = positions;
+    const chosen = selectedKey.current && current.records.has(selectedKey.current);
+    highlight(selectedKey.current, changed);
+    if (changed && !chosen) fitAll();
+  }, [stores, mapReady]);
+  useEffect(() => {
+    if (!visible || !live.current) return;
+    // 숨겼다 다시 보이면 지도가 새 크기를 받은 다음 프레임에 맞춘다
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { if (selectedKey.current) highlight(selectedKey.current, true); else fitAll(); });
     });
     return () => cancelAnimationFrame(frame);
   }, [visible]);
-  useEffect(() => { selectedKey.current = selectedStoreKey; activeMap.current?.select(selectedStoreKey); }, [selectedStoreKey]);
+  useEffect(() => { selectedKey.current = selectedStoreKey; highlight(selectedStoreKey, true); }, [selectedStoreKey]);
   const selectedStore = stores.find(store => store.storeKey === selectedStoreKey);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">
     {status && <p role="status">{status}</p>}
 
     {selectedStore && <p role="status" className="cafe-map-selection">선택: {stores.indexOf(selectedStore) + 1}. {selectedStore.displayName}</p>}
-    <div className="cafe-coordinate-frame"><button className="cafe-map-recenter" type="button" aria-label="매장 전체 다시 보기" disabled={!stores.length} onClick={() => { resetMap.current(); onRecenter?.(); }}>◎</button>
+    <div className="cafe-coordinate-frame"><button className="cafe-map-recenter" type="button" aria-label="매장 전체 다시 보기" disabled={!stores.length} onClick={() => { fitAll(); onRecenter?.(); }}>◎</button>
       {(!ready || failed) && <svg viewBox="0 0 360 240" role="group" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="button" tabIndex={0} aria-pressed={selectedStoreKey === store.storeKey} aria-label={`${index + 1}. ${store.displayName} 카드 보기`} onClick={() => choose.current?.(store)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose.current?.(store); } }} className={selectedStoreKey === store.storeKey ? "cafe-map-pin cafe-map-pin--selected" : "cafe-map-pin"}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><rect className="cafe-map-hit-area" x={x - 30} y={y - 30} width="60" height="60" /><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}
       <div className={`cafe-nearby-map ${ready && !failed ? 'cafe-nearby-map--ready' : ''}`} ref={host} aria-hidden={!ready || failed} />
     </div>

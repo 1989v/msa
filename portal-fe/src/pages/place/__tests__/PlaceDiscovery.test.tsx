@@ -19,8 +19,8 @@ vi.mock('../../../hooks/useHeritageSurface', () => ({
   useHeritageSurface() {}, useHeritageTheme: () => ['light', () => {}],
 }));
 vi.mock('../../../components/Footer', () => ({ default: () => null }));
-vi.mock('../googleMaps', async (original) => ({
-  ...await original<typeof import('../googleMaps')>(), mapsApiKey: () => '',
+vi.mock('../placeMap', async (original) => ({
+  ...await original<typeof import('../placeMap')>(), placeMapEnabled: () => false,
 }));
 
 import { fetchAdministrativeRegions, searchAttractions } from '../../../api/placeApi';

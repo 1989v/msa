@@ -16,12 +16,9 @@ vi.mock('../../../api/placeApi', async (importOriginal) => ({
 vi.mock('../PlaceMarketMatches', () => ({ default: () => null }));
 vi.mock('../MarketPanelPreview', () => ({ default: () => null }));
 vi.mock('../MarketMapBadge', () => ({ default: () => null }));
-vi.mock('../googleMaps', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../googleMaps')>()),
-  loadGoogleMaps: vi.fn(), mapsApiKey: vi.fn(),
-}));
-vi.mock('@googlemaps/markerclusterer', () => ({
-  MarkerClusterer: class { clearMarkers() {} addMarkers() {} },
+vi.mock('../placeMap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../placeMap')>()),
+  mountPlaceMap: vi.fn(), placeMapEnabled: vi.fn(),
 }));
 vi.mock('../../../api/wishlistApi', () => ({
   addFavorite: vi.fn(),
@@ -38,7 +35,7 @@ vi.mock('../../../analytics/tracker', async (importOriginal) => ({
 import { fetchAdministrativeRegions, fetchAttraction, searchAttractions, suggestPlaces } from '../../../api/placeApi';
 import { addFavorite, fetchFavoriteKeys, removeFavorite } from '../../../api/wishlistApi';
 import PlacePage, { resetPlaceSessionForTest } from '../PlacePage';
-import { loadGoogleMaps, mapsApiKey } from '../googleMaps';
+import { mountPlaceMap, placeMapEnabled, type PlaceMap } from '../placeMap';
 
 const HUB_STATE_KEY = 'kgd.placeHubState.v1';
 const MOBILE_QUERY = '(max-width: 899.98px)';
@@ -121,7 +118,7 @@ let savedKeys: Set<string>;
 beforeEach(() => {
   stubMedia(false);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-  vi.mocked(mapsApiKey).mockReturnValue('');
+  vi.mocked(placeMapEnabled).mockReturnValue(false);
   setSession(null);
   sessionStorage.clear();
   localStorage.clear();
@@ -176,29 +173,15 @@ function captureFrames() {
 
 function mockMapMarkers() {
   const clicks = new Map<string, () => void>();
-  class Marker {
-    options: { title?: string };
-    constructor(options: { title?: string }) { this.options = options; }
-    addListener(event: string, callback: () => void) {
-      if (event === 'click' && this.options.title) clicks.set(this.options.title, callback);
-    }
-    setMap() {} setIcon() {} setZIndex() {}
-  }
-  class Bounds {
-    extend() {} isEmpty() { return false; } contains() { return true; }
-  }
-  class GoogleMap {
-    addListener() { return { remove() {} }; }
-    fitBounds() {} getZoom() { return 10; } setZoom() {} setCenter() {} panTo() {}
-    getBounds() { return new Bounds(); }
-  }
-  const maps = {
-    Map: GoogleMap, Marker, LatLngBounds: Bounds,
-    SymbolPath: { CIRCLE: 'circle' }, event: { addListenerOnce: vi.fn() },
+  const map: PlaceMap = {
+    zoom: () => 10, setView() {}, moveTo() {}, fit() {}, view: () => null, on: () => () => {}, onUserMove: () => () => {},
+    addPin: ({ title, onClick }) => {
+      if (onClick) clicks.set(title, onClick);
+      return { setClassName() {}, setText() {}, setPosition() {}, setZIndex() {}, setVisible() {}, remove() {} };
+    },
   };
-  vi.stubGlobal('google', { maps });
-  vi.mocked(mapsApiKey).mockReturnValue('test-key');
-  vi.mocked(loadGoogleMaps).mockResolvedValue(maps);
+  vi.mocked(placeMapEnabled).mockReturnValue(true);
+  vi.mocked(mountPlaceMap).mockImplementation((_host, { onReady }) => { onReady(map); return () => {}; });
   return async (title: string) => {
     await waitFor(() => expect(clicks.has(title)).toBe(true));
     act(() => clicks.get(title)!());

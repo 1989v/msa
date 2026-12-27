@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { NAVER_MAP_KEY_ID } from '../../seo/copy.mjs';
 import MarketCanvas from './MarketCanvas';
 import MarketNaverMap, { type MarketViewport } from './MarketNaverMap';
-import MarketGoogleMap from './MarketGoogleMap';
 import MarketLocate from './MarketLocate';
 import { buildMarketOverlay } from './marketOverlay';
 import { matchesMarketStore, type MarketUserPosition } from './marketView';
@@ -19,11 +18,10 @@ export default function MarketMap(props: ComponentProps<typeof MarketCanvas> & {
   onDeselect?: () => void;
 }) {
   const { contentId, data, lang, points, query, dishes, selectedKey, focusStoreId, onSelect, numbers, onOpenStore, openStoreId, onDeselect } = props;
-  const [failed, setFailed] = useState<'naver' | 'google' | null>(null);
+  const [failed, setFailed] = useState(false);
   const [position, setPosition] = useState<MarketUserPosition | null>(null);
-  // 네이버 → 구글 → SVG 순으로 내려간다. SVG 는 지도 SDK 가 둘 다 실패할 때만 쓴다.
-  const live = typeof window !== 'undefined' && failed !== 'google';
-  const naver = Boolean(NAVER_MAP_KEY_ID) && failed !== 'naver';
+  // 네이버 지도를 못 부르면 좌표로 그린 SVG 를 보여 준다.
+  const live = typeof window !== 'undefined' && Boolean(NAVER_MAP_KEY_ID) && !failed;
   const storeIds = useMemo(() => points.flatMap((p) => p.stores.map((s) => s.id)), [points]);
   const selection = useMemo(() => ({ storeId: focusStoreId, selectedKey, numbers,
     searchStoreIds: props.searchStoreIds ?? data.stores.filter((s) => matchesMarketStore(s, query, dishes)).flatMap((s) => s.id == null ? [] : [s.id]),
@@ -35,8 +33,7 @@ export default function MarketMap(props: ComponentProps<typeof MarketCanvas> & {
   return <>
     {live && centre ? <div className="place-market-canvas-layout">
       <div>
-        {naver ? <MarketNaverMap {...liveProps} keyId={NAVER_MAP_KEY_ID} onError={() => setFailed('naver')} />
-          : <MarketGoogleMap {...liveProps} onError={() => setFailed('google')} />}
+        <MarketNaverMap {...liveProps} keyId={NAVER_MAP_KEY_ID} onError={() => setFailed(true)} />
         <MarketLocate data={data} lang={lang} onPosition={setPosition} />
       </div>
 

@@ -22,10 +22,6 @@ ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 # 카카오 로그인이 KOE101(앱 관리자 설정 오류)로 막혀 있었다 — 컨테이너 빌드 전체에서.
 ARG VITE_KAKAO_CLIENT_ID=""
 ENV VITE_KAKAO_CLIENT_ID=$VITE_KAKAO_CLIENT_ID
-# Google Maps JS 키 (ADR-0065 /tour) — 공개값, referrer 제한+쿼터 캡으로 보호.
-# 미주입이면 /tour 는 지도 없이 리스트-only 폴백.
-ARG VITE_GOOGLE_MAPS_KEY=""
-ENV VITE_GOOGLE_MAPS_KEY=$VITE_GOOGLE_MAPS_KEY
 # portal-fe = MSA root 진입점. ingress 가 / catch-all 로 받고,
 # /api/* 는 별도 ingress rule 이 gateway 로 라우팅.
 # axios baseURL = "" → relative path 로 같은 origin 의 /api/... 호출.

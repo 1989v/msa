@@ -6,7 +6,6 @@ import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
 import MarketPanelPreview from './MarketPanelPreview';
 import PlaceMarketMatches from './PlaceMarketMatches';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -28,14 +27,9 @@ import {
   type PlaceLang,
   type Suggestion,
 } from '../../api/placeApi';
-import { MarkerClusterer } from '@googlemaps/markerclusterer';
-import {
-  googleMapsSearchUrl,
-  loadGoogleMaps,
-  mapsApiKey,
-  nearestRegion,
-  radiusFromBounds,
-} from './googleMaps';
+import { googleMapsSearchUrl, nearestRegion } from './googleMaps';
+import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from './placeMap';
+import { useMapNeeded } from './useMapNeeded';
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
@@ -198,7 +192,7 @@ const UI = {
     searchCorrected: (k: string) => `Search for “${k}” (corrected)`,
     keepConditionWords: 'Search words as typed',
     failed: 'Could not load the list. Please try again in a moment.',
-    mapKeyMissing: 'Map key not configured — showing list only',
+    mapKeyMissing: 'The map is unavailable, so only the list is shown',
     openInGoogleMaps: 'Open in Google Maps',
     source: 'Source: Korea Tourism Organization TourAPI',
     prev: 'Prev',
@@ -239,11 +233,6 @@ const UI = {
 /** 지도 오버레이는 화면에 보이는 범위만 가져온다 — 시군구 전체 식당을 찍으면 마커로 덮인다 */
 const OVERLAY_SIZE = 60;
 
-/** 지도 API 에 넘길 색은 CSS 변수가 아니라 계산된 값이어야 한다 (DESIGN.md — hex 직접 입력 금지). */
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
 // 선택 시 확대 상한 (건물 단위까지 당기지 않는다)
 const MAX_SELECT_ZOOM = 16;
 
@@ -254,27 +243,12 @@ const MOBILE_QUERY = '(max-width: 899.98px)';
 const QUICK_CATEGORIES: (string | null)[] = [null, 'nature', EVENT_CATEGORY];
 
 /*
- * 지도 핀 — 기본과 선택이 같은 실루엣을 쓰고 색·크기·발밑 고리로 갈린다.
- *
- * 기본 핀도 토큰으로 그린다. 구글 기본 붉은 핀을 그대로 두면 팔레트 밖의 강한 색이 지도를
- * 가득 채우고, 그 위에서 무엇을 강조해도 "핀이 하나 더 있는" 화면이 된다.
- *
- * 테두리는 정경이 아니라 한지로 고정한다 — 지도에 스타일을 입히지 않으므로 타일은 라이트·
- * 다크 어느 정경에서도 밝다. 여기에 surface-0 을 쓰면 다크에서 검정 테두리가 되어 핀이
- * 타일에서 떨어져 보이지 않는다.
+ * 지도 핀 — 기본과 선택이 같은 실루엣을 쓰고 색·크기·발밑 고리로 갈린다(placeMap.css). 색각 이상(2형)에서
+ * 정경 액션색(소나무·청자)과 연지가 붙어 보여, 색만으로 선택을 말하지 않는다.
  */
-const PIN_PATH = 'M 0,0 C -2,-20 -10,-22 -10,-30 A 10,10 0 1,1 10,-30 C 10,-22 2,-20 0,0 z';
-const PIN_SCALE = 1;
-const SELECTED_PIN_SCALE = 1.4;
-/** 선택 고리 반지름(px). 클러스터 원(최대 19)보다 커야 무리 뒤에서도 테두리가 보인다. */
-const SELECTED_HALO_SCALE = 21;
-
-function pinIcon(fill: string, stroke: string, scale: number, strokeWeight: number) {
-  return { path: PIN_PATH, scale, fillColor: fill, fillOpacity: 1, strokeColor: stroke, strokeWeight };
-}
-const defaultPinIcon = () => pinIcon(token('--ko-accent-primary'), token('--kh-hanji'), PIN_SCALE, 1.5);
-const selectedPinIcon = (scale = SELECTED_PIN_SCALE) =>
-  pinIcon(token('--kh-yeonji'), token('--kh-hanji'), scale, 2);
+const PIN = 'place-pin--drop';
+const PIN_ACTIVE = `${PIN} is-active`;
+const PIN_BOX = 40;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -469,13 +443,14 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const closeRegionSheet = useCallback(() => setRegionSheetOpen(false), []);
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const mapDivRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const markersRef = useRef<Map<string, any>>(new Map());
-  const clustererRef = useRef<MarkerClusterer | null>(null);
-  const overlayMarkersRef = useRef<any[]>([]);
+  const mapRef = useRef<PlaceMap | null>(null);
+  const markersRef = useRef<Map<string, MapPin>>(new Map());
+  const clustererRef = useRef<ReturnType<typeof createPinClusterer> | null>(null);
+  const overlayMarkersRef = useRef<MapPin[]>([]);
+  const [mapFailed, setMapFailed] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const hasMapKey = mapsApiKey() !== '';
+  const hasMapKey = placeMapEnabled();
 
   /*
    * 좁은 화면 배치 — listFirst 는 목록이 먼저고 지도는 「지도 보기」로 연다. 지도 스크립트는 처음 열 때
@@ -915,8 +890,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       // 고른 레벨이 화면의 축이다 — 그 레벨의 줌으로 옮긴다 (ADR-0071 §4)
       const map = mapRef.current;
       if (map && region?.latitude != null && region.longitude != null) {
-        map.setCenter({ lat: region.latitude, lng: region.longitude });
-        map.setZoom(region.level === 'SIDO' ? MAX_ZOOM_BY_LEVEL.SIDO : MAX_ZOOM_BY_LEVEL.SIGUNGU);
+        map.setView({ lat: region.latitude, lng: region.longitude }, region.level === 'SIDO' ? MAX_ZOOM_BY_LEVEL.SIDO : MAX_ZOOM_BY_LEVEL.SIGUNGU);
         setMapMoved(false);
       }
     },
@@ -1110,31 +1084,30 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     return null;
   }, [selectedId, attractions, selected]);
 
+  const mapNeeded = useMapNeeded(mapDivRef, hasMapKey && mapRequested && !mapFailed);
   // 지도 초기화 (키 있을 때만 — 미설정이면 리스트-only). 좁은 화면 listFirst 는 「지도 보기」를 누른 뒤에
   useEffect(() => {
-    if (!hasMapKey || !mapRequested || mapRef.current || !mapDivRef.current) return;
-    let cancelled = false;
-    loadGoogleMaps()
-      .then((maps) => {
-        if (cancelled || !mapDivRef.current) return;
-        const map = new maps.Map(mapDivRef.current, {
-          center: { lat: 36.5, lng: 127.8 },
-          zoom: 7,
-          clickableIcons: false,
-          streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: false,
-        });
-        map.addListener('dragend', () => setMapMoved(true));
-        map.addListener('zoom_changed', () => setMapMoved(true));
+    if (!mapNeeded || mapFailed || !mapDivRef.current) return;
+    const dispose = mountPlaceMap(mapDivRef.current, {
+      lang,
+      center: { lat: 36.5, lng: 127.8 },
+      zoom: 7,
+      onReady: (map) => {
+        map.onUserMove(() => setMapMoved(true));
         mapRef.current = map;
         setMapReady(true);
-      })
-      .catch(() => setMapReady(false));
+      },
+      onError: () => setMapFailed(true),
+    });
     return () => {
-      cancelled = true;
+      dispose();
+      mapRef.current = null;
+      clustererRef.current = null;
+      markersRef.current = new Map();
+      overlayMarkersRef.current = [];
+      setMapReady(false);
     };
-  }, [hasMapKey, mapRequested]);
+  }, [mapNeeded, mapFailed, lang]);
 
   // 클러스터 최대 줌에서 카드 목록으로 안내 — 지도가 더는 쪼개 주지 못하는 것을 목록이 보여준다
   const scrollCardIntoView = useCallback((id: string) => {
@@ -1165,142 +1138,94 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // 모바일 무한 스크롤이 마커를 수백 개까지 쌓아 개별 핀만으로는 지도가 덮인다.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !window.google?.maps) return;
-    clustererRef.current?.clearMarkers();
-    markersRef.current.forEach((m) => m.setMap(null));
+    if (!map || !mapReady) return;
+    clustererRef.current?.set([]);
+    markersRef.current.forEach((m) => m.remove());
     markersRef.current = new Map();
 
     // 지역 선택 화면 — 관광지 대신 시도를 찍는다. 클릭하면 그 시도로 들어간다.
-    // 시도 카운트 원은 이미 수동 클러스터라 MarkerClusterer 를 태우지 않는다.
+    // 시도 카운트 원은 이미 묶은 수라 다시 묶지 않는다.
     if (pickingRegion) {
-      const bounds = new window.google.maps.LatLngBounds();
+      const points: { lat: number; lng: number }[] = [];
       (sidoRegions ?? []).forEach((r) => {
         if (r.latitude == null || r.longitude == null) return;
-        const marker = new window.google.maps.Marker({
-          map,
-          position: { lat: r.latitude, lng: r.longitude },
+        const position = { lat: r.latitude, lng: r.longitude };
+        markersRef.current.set(r.code, map.addPin({
+          position,
           title: `${(lang === 'en' && r.nameEn) || r.name} (${r.attractionCount ?? 0})`,
-          label: {
-            text: String(r.attractionCount ?? 0),
-            // 판 위 글씨는 한지 — surface-0 은 다크에서 #131313 이라 청자 채움 위 1.9:1 로 떨어진다
-            color: token('--kh-hanji'),
-            fontSize: '11px',
-            fontWeight: '700',
-          },
-          icon: {
-            path: window.google.maps.SymbolPath.CIRCLE,
-            scale: 15,
-            fillColor: token('--ko-accent-primary'),
-            fillOpacity: 0.92,
-            strokeColor: token('--ko-surface-0'),
-            strokeWeight: 2,
-          },
-        });
-        marker.addListener('click', () => selectRegion(r, 'region'));
-        markersRef.current.set(r.code, marker);
-        bounds.extend({ lat: r.latitude, lng: r.longitude });
+          text: String(r.attractionCount ?? 0),
+          className: 'place-pin--count is-large',
+          box: PIN_BOX,
+          onClick: () => selectRegion(r, 'region'),
+        }));
+        points.push(position);
       });
-      if (!bounds.isEmpty() && !mapHiddenRef.current) {
-        map.fitBounds(bounds, 56);
-        window.google.maps.event.addListenerOnce(map, 'idle', () => setMapMoved(false));
+      if (points.length > 0 && !mapHiddenRef.current) {
+        map.fit(points, 56, MAX_SELECT_ZOOM);
+        setMapMoved(false);
       }
       return;
     }
 
     if (attractions.length === 0) return;
 
-    const markers: any[] = [];
-    const bounds = new window.google.maps.LatLngBounds();
-    const defaultIcon = defaultPinIcon();
+    const pins: { id: string; position: { lat: number; lng: number }; pin: MapPin }[] = [];
     attractions.forEach((a) => {
       // 원천이 한반도 밖 좌표를 주는 레코드가 있다 (39/59,735). 그냥 찍으면 핀이 바다에
-      // 서는 것으로 끝나지 않는다 — bounds.extend 가 그 점까지 품어 **지도 전체가
+      // 서는 것으로 끝나지 않는다 — 화면 맞춤이 그 점까지 품어 **지도 전체가
       // 태평양까지 넓어진다.** 목록에는 남기고 지도에만 안 올린다.
       if (!isPlottable(a.latitude, a.longitude)) return;
       // 선택된 곳은 **강조된 채로 태어난다** — 마커를 다시 만든 뒤 강조를 덧입히면
       // 그 사이 한 프레임 동안 선택이 사라지고, 강조 effect 가 다시 돌 이유도 없다.
       const isSelected = a.id === selectedIdRef.current;
-      // map 은 클러스터러가 관리한다 — 여기서 붙이면 클러스터와 개별 핀이 겹쳐 보인다
-      const marker = new window.google.maps.Marker({
-        position: { lat: a.latitude, lng: a.longitude },
+      const position = { lat: a.latitude, lng: a.longitude };
+      const pin = map.addPin({
+        position,
         title: a.title,
-        icon: isSelected ? selectedPinIcon() : defaultIcon,
+        className: isSelected ? PIN_ACTIVE : PIN,
+        box: PIN_BOX,
+        anchor: 'bottom',
         zIndex: isSelected ? 999 : 1,
+        // 목록 핀 선택 — 노출 없는 클릭. viewId 는 ref 로 읽는다(이 effect 는 view 마다 돌지 않는다)
+        onClick: () => {
+          track(
+            'CLICK',
+            {
+              entityType: 'ATTRACTION',
+              entityId: a.id,
+              screenType: 'PLACE_HUB',
+              screenRef: screenRefRef.current,
+              sectionId: 'ATTRACTION_LIST',
+              payload: { source: 'map' },
+            },
+            viewIdRef.current,
+          );
+          selectDetail(a.id);
+        },
       });
-      // 목록 핀 선택 — 노출 없는 클릭. viewId 는 ref 로 읽는다(이 effect 는 view 마다 돌지 않는다)
-      marker.addListener('click', () => {
-        track(
-          'CLICK',
-          {
-            entityType: 'ATTRACTION',
-            entityId: a.id,
-            screenType: 'PLACE_HUB',
-            screenRef: screenRefRef.current,
-            sectionId: 'ATTRACTION_LIST',
-            payload: { source: 'map' },
-          },
-          viewIdRef.current,
-        );
-        selectDetail(a.id);
-      });
-      markersRef.current.set(a.id, marker);
-      markers.push(marker);
-      bounds.extend({ lat: a.latitude, lng: a.longitude });
+      markersRef.current.set(a.id, pin);
+      pins.push({ id: a.id, position, pin });
     });
 
-    if (!clustererRef.current) {
-      clustererRef.current = new MarkerClusterer({
-        map,
-        renderer: {
-          // 시도 카운트 원과 같은 문법의 아이콘. 지도 API 는 CSS 변수를 못 읽으므로
-          // 토큰을 계산값으로 넘긴다 — hex 를 박으면 테마 전환 때 마커만 남는다 (DESIGN.md)
-          render: ({ count, position }: { count: number; position: any }) =>
-            new window.google.maps.Marker({
-              position,
-              icon: {
-                path: window.google.maps.SymbolPath.CIRCLE,
-                scale: 13 + Math.min(6, Math.round(count / 8)),
-                fillColor: token('--ko-accent-primary'),
-                fillOpacity: 0.92,
-                strokeColor: token('--ko-surface-0'),
-                strokeWeight: 2,
-              },
-              label: {
-                text: String(count),
-                // 위와 같은 이유 — 클러스터 배지 숫자도 한지로 고정한다
-                color: token('--kh-hanji'),
-                fontSize: '11px',
-                fontWeight: '700',
-              },
-              zIndex: 500 + count,
-            }),
-        },
-        onClusterClick: (_event: unknown, cluster: any, clusterMap: any) => {
-          // 최대 줌에서는 더 쪼개지지 않는다 — 지도 대신 카드 목록으로 안내한다
-          if ((clusterMap.getZoom() ?? 0) >= MAX_SELECT_ZOOM) {
-            const first = cluster.markers?.[0];
-            const found = first
-              ? [...markersRef.current.entries()].find(([, m]) => m === first)
-              : null;
-            if (found) scrollCardIntoView(found[0]);
-            return;
-          }
-          clusterMap.fitBounds(cluster.bounds, 48);
-        },
-      });
-    }
-    clustererRef.current.addMarkers(markers);
+    clustererRef.current ??= createPinClusterer(map, {
+      title: (count) => (lang === 'en' ? `${count} places` : `관광지 ${count}곳`),
+      onClick: (members) => {
+        // 최대 줌에서는 더 쪼개지지 않는다 — 지도 대신 카드 목록으로 안내한다
+        if (map.zoom() >= MAX_SELECT_ZOOM) scrollCardIntoView(members[0].id);
+        else {
+          map.fit(members.map((m) => m.position), 48, MAX_SELECT_ZOOM);
+          setMapMoved(true);
+        }
+      },
+    });
+    clustererRef.current.set(pins);
 
     // 새 검색(0페이지)만 화면을 다시 맞춘다 — 무한 스크롤로 페이지가 붙을 때마다
-    // fitBounds 를 하면 읽고 있던 지도가 계속 튄다.
+    // 맞추면 읽고 있던 지도가 계속 튄다.
     if ((!isMobile || page === 0) && !mapHiddenRef.current) {
-      map.fitBounds(bounds, 48);
-      window.google.maps.event.addListenerOnce(map, 'idle', () => {
-        // 시도를 고른 상태면 그 레벨보다 더 당기지 않는다
-        if (areaCode && map.getZoom() > MAX_ZOOM_BY_LEVEL.SIDO) map.setZoom(MAX_ZOOM_BY_LEVEL.SIDO);
-        // fitBounds 가 유발하는 zoom_changed 를 사용자 이동으로 오인하지 않게 리셋
-        setMapMoved(false);
-      });
+      // 시도를 고른 상태면 그 레벨보다 더 당기지 않는다
+      map.fit(pins.map((p) => p.position), 48, areaCode ? MAX_ZOOM_BY_LEVEL.SIDO : MAX_SELECT_ZOOM);
+      setMapMoved(false);
     }
   }, [attractions, mapReady, areaCode, pickingRegion, sidoRegions, lang, selectRegion, selectDetail, scrollCardIntoView, isMobile, page]);
 
@@ -1311,27 +1236,15 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const fittedEntryRef = useRef(0);
   useEffect(() => {
     const map = mapRef.current;
-    if (mapEntry === 0 || fittedEntryRef.current === mapEntry || mapHidden || !mapReady || !map || !window.google?.maps) return;
+    if (mapEntry === 0 || fittedEntryRef.current === mapEntry || mapHidden || !mapReady || !map) return;
     const raf = requestAnimationFrame(() => {
       fittedEntryRef.current = mapEntry;
-      const maps = window.google.maps;
-      const bounds = new maps.LatLngBounds();
-      if (pickingRegion) {
-        (sidoRegions ?? []).forEach((r) => {
-          if (r.latitude != null && r.longitude != null) bounds.extend({ lat: r.latitude, lng: r.longitude });
-        });
-      } else {
-        attractions.forEach((a) => {
-          if (isPlottable(a.latitude, a.longitude)) bounds.extend({ lat: a.latitude, lng: a.longitude });
-        });
-      }
-      if (bounds.isEmpty()) return;
-      map.fitBounds(bounds, pickingRegion ? 56 : 48);
-      maps.event.addListenerOnce(map, 'idle', () => {
-        if (!pickingRegion && areaCode && map.getZoom() > MAX_ZOOM_BY_LEVEL.SIDO) map.setZoom(MAX_ZOOM_BY_LEVEL.SIDO);
-        // fitBounds 가 낸 zoom_changed 를 사용자 이동으로 오인하지 않게 — 안 하면 「이 지역 검색」이 바로 뜬다
-        setMapMoved(false);
-      });
+      const points = pickingRegion
+        ? (sidoRegions ?? []).flatMap((r) => (r.latitude != null && r.longitude != null ? [{ lat: r.latitude, lng: r.longitude }] : []))
+        : attractions.filter((a) => isPlottable(a.latitude, a.longitude)).map((a) => ({ lat: a.latitude, lng: a.longitude }));
+      if (points.length === 0) return;
+      map.fit(points, pickingRegion ? 56 : 48, !pickingRegion && areaCode ? MAX_ZOOM_BY_LEVEL.SIDO : MAX_SELECT_ZOOM);
+      setMapMoved(false);
     });
     return () => cancelAnimationFrame(raf);
   }, [mapEntry, mapHidden, mapReady, pickingRegion, sidoRegions, attractions, areaCode]);
@@ -1342,17 +1255,13 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    */
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !overlay || !window.google?.maps) return;
+    if (!map || !mapReady || !overlay) return;
     const sync = () => {
-      const center = map.getCenter();
-      const bounds = map.getBounds();
-      if (center && bounds) {
-        setMapView({ lat: center.lat(), lng: center.lng(), radiusKm: radiusFromBounds(bounds) });
-      }
+      const view = map.view();
+      if (view) setMapView(view);
     };
     sync();
-    const listener = map.addListener('idle', sync);
-    return () => listener.remove();
+    return map.on('idle', sync);
   }, [overlay, mapReady]);
 
   const { data: overlayData } = useQuery({
@@ -1377,29 +1286,13 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    */
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !window.google?.maps) return;
-    overlayMarkersRef.current.forEach((m) => m.setMap(null));
+    if (!map || !mapReady) return;
+    overlayMarkersRef.current.forEach((m) => m.remove());
     overlayMarkersRef.current = [];
     if (!overlay) return;
     (overlayData?.attractions ?? []).forEach((a) => {
-      const marker = new window.google.maps.Marker({
-        map,
-        position: { lat: a.latitude, lng: a.longitude },
-        title: a.title,
-        zIndex: 0,
-        icon: {
-          path: window.google.maps.SymbolPath.CIRCLE,
-          scale: 5,
-          // 지도 API 는 CSS 변수를 못 읽는다 — 토큰을 읽어서 넘긴다.
-          // hex 를 박으면 테마가 바뀔 때 마커만 이전 팔레트로 남는다 (DESIGN.md).
-          fillColor: token('--ko-accent-primary'),
-          fillOpacity: 0.9,
-          strokeColor: token('--ko-surface-0'),
-          strokeWeight: 1.5,
-        },
-      });
       // 오버레이 핀 선택 — 목록 밖·노출 없는 클릭이지만 인기 집계에는 들어간다(MAP_OVERLAY)
-      marker.addListener('click', () => {
+      const onClick = () => {
         track(
           'CLICK',
           {
@@ -1413,8 +1306,10 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           viewIdRef.current,
         );
         selectDetail(a.id);
-      });
-      overlayMarkersRef.current.push(marker);
+      };
+      overlayMarkersRef.current.push(map.addPin({
+        position: { lat: a.latitude, lng: a.longitude }, title: a.title, className: 'place-pin--small', box: 24, zIndex: 0, onClick,
+      }));
     });
   }, [overlay, overlayData, mapReady, selectDetail]);
 
@@ -1423,19 +1318,10 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // panTo 만 하면 "여기가 어디 옆인지"의 맥락(현재 축척)도 그대로 남는다.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !selectedTarget || !window.google?.maps) return;
-    const position = selectedTarget;
-
-    if (prefersReducedMotion()) {
-      map.setCenter(position); // 모션 최소화 — 애니메이션 없이 즉시 이동
-    } else if (map.getBounds()?.contains(position)) {
-      map.panTo(position);
-    } else {
-      // 화면 밖 목표는 panTo 가 점프로 떨어진다 — 목표를 포함하는 최소 이동으로 완만하게 옮긴다
-      map.panToBounds(new window.google.maps.LatLngBounds(position, position), 96);
-    }
-    if ((map.getZoom() ?? 0) > MAX_SELECT_ZOOM) map.setZoom(MAX_SELECT_ZOOM);
-    window.google.maps.event.addListenerOnce(map, 'idle', () => setMapMoved(false));
+    if (!map || !mapReady || !selectedTarget) return;
+    if (map.zoom() > MAX_SELECT_ZOOM) map.setView(selectedTarget, MAX_SELECT_ZOOM);
+    else map.moveTo(selectedTarget, !prefersReducedMotion());
+    setMapMoved(false);
   }, [selectedTarget, mapReady]);
 
   /*
@@ -1453,8 +1339,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const stampedRef = useRef<string | null>(null);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !window.google?.maps) return;
-    // 시도 선택 화면의 마커는 카운트 원이다 — 여기서 아이콘을 건드리면 그 원이 지워진다
+    if (!map || !mapReady) return;
+    // 시도 선택 화면의 마커는 카운트 원이다 — 여기서 모양을 건드리면 그 원이 지워진다
     if (pickingRegion) return;
 
     // 찍힘은 **선택이 바뀔 때만** 재생한다 — 무한 스크롤로 마커가 다시 그려질 때마다
@@ -1463,43 +1349,25 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     const lastStamped = stampedRef.current;
     stampedRef.current = selectedId;
 
-    const defaultIcon = defaultPinIcon();
     markersRef.current.forEach((marker, id) => {
       if (id === selectedId) return;
       marker.setZIndex(1);
-      marker.setIcon(defaultIcon);
+      marker.setClassName(PIN);
     });
     if (!selectedId || !selectedTarget) return;
 
-    const seal = token('--kh-yeonji');
-    const halo = new window.google.maps.Marker({
-      map,
-      position: selectedTarget,
-      clickable: false, // 고리가 핀·클러스터의 클릭을 가로채면 안 된다
-      zIndex: 400,      // 클러스터(500+) 아래 — 무리 뒤로 테두리만 비친다
-      icon: {
-        path: window.google.maps.SymbolPath.CIRCLE,
-        scale: SELECTED_HALO_SCALE,
-        fillColor: seal,
-        fillOpacity: 0.14,
-        strokeColor: seal,
-        strokeWeight: 3,
-      },
-    });
+    // 누를 수 없는 핀이라 다른 핀·묶음의 클릭을 가로채지 않는다. 묶음(500+) 아래에 두어 테두리만 비친다
+    const halo = map.addPin({ position: selectedTarget, title: '', className: 'place-pin--halo', box: 44, zIndex: 400 });
 
     const marker = markersRef.current.get(selectedId);
-    const stamp = !prefersReducedMotion() && lastStamped !== selectedId;
-    let settle: ReturnType<typeof setTimeout> | undefined;
     if (marker) {
       marker.setZIndex(999);
-      marker.setIcon(selectedPinIcon(stamp ? SELECTED_PIN_SCALE * 1.15 : SELECTED_PIN_SCALE));
-      if (stamp) settle = setTimeout(() => marker.setIcon(selectedPinIcon()), 240);
+      marker.setClassName(lastStamped !== selectedId ? `${PIN_ACTIVE} is-stamped` : PIN_ACTIVE);
     }
     return () => {
-      if (settle) clearTimeout(settle);
-      halo.setMap(null);
+      halo.remove();
       if (marker) {
-        marker.setIcon(defaultIcon);
+        marker.setClassName(PIN);
         marker.setZIndex(1);
       }
     };
@@ -1560,12 +1428,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const searchThisArea = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
-    const center = map.getCenter();
-    const bounds = map.getBounds();
-    if (!center || !bounds) return;
+    const view = map.view();
+    if (!view) return;
     triggerRef.current = 'area';
     changedRef.current = ['geo'];
-    setGeo({ lat: center.lat(), lng: center.lng(), radiusKm: radiusFromBounds(bounds) });
+    setGeo(view);
     setPage(0);
     setMapMoved(false);
   }, []);
@@ -2083,7 +1950,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         </div>
 
         <section className="place-map-wrap">
-          {hasMapKey ? (
+          {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
               {mapMoved && (

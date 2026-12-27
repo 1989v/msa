@@ -1,38 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// Google Maps JS API 로더 (ADR-0065). 키는 빌드타임 VITE_GOOGLE_MAPS_KEY —
-// 브라우저 노출 공개값이며 콘솔의 HTTP referrer 제한 + 쿼터 캡으로 보호한다.
-// 키 미주입 시 지도 없이 리스트-only 로 동작한다 (호출부 폴백).
-
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
-
-let loading: Promise<any> | null = null;
-
-export function mapsApiKey(): string {
-  return (import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined) ?? '';
-}
-
-export function loadGoogleMaps(): Promise<any> {
-  const key = mapsApiKey();
-  if (!key) return Promise.reject(new Error('VITE_GOOGLE_MAPS_KEY not set'));
-  if (window.google?.maps) return Promise.resolve(window.google.maps);
-  if (loading) return loading;
-  loading = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=${document.documentElement.lang || 'ko'}`;
-    script.async = true;
-    script.onload = () => resolve(window.google.maps);
-    script.onerror = () => {
-      loading = null;
-      reject(new Error('Google Maps JS 로드 실패'));
-    };
-    document.head.appendChild(script);
-  });
-  return loading;
-}
+// 구글 지도로 여는 링크(Maps URLs — 키·쿼터 불요)와 지도 화면이 함께 쓰는 거리 계산.
+// 화면 안 지도는 네이버다(placeMap.ts).
 
 /**
  * 구글맵 "여기서 보기" 링크 (Maps URLs API — 키·쿼터 불요).
@@ -86,11 +53,9 @@ export function googleMapsDirectionsUrl(
   return `${base}&destination=${a.latitude},${a.longitude}${mode}`;
 }
 
-/** 지도 bounds 로부터 재검색 반경(km) 추정 — 중심~모서리 거리, 0.5~50 캡. */
-export function radiusFromBounds(bounds: any): number {
-  const ne = bounds.getNorthEast();
-  const center = bounds.getCenter();
-  const km = haversineKm(center.lat(), center.lng(), ne.lat(), ne.lng());
+/** 화면 가운데와 모서리로 재검색 반경(km) 추정 — 0.5~50 캡. */
+export function radiusFromBounds(center: { lat: number; lng: number }, corner: { lat: number; lng: number }): number {
+  const km = haversineKm(center.lat, center.lng, corner.lat, corner.lng);
   return Math.min(50, Math.max(0.5, Math.round(km * 10) / 10));
 }
 

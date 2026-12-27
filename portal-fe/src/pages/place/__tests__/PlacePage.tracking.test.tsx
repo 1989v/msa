@@ -6,6 +6,11 @@ import type { AdministrativeRegion, Attraction, AttractionQuery } from '../../..
 import type { FavoriteItem } from '../../../api/wishlistApi';
 import type { EventAction, TrackedEvent } from '../../../analytics/events';
 
+// 지도 없이 목록만 — 지도는 PlacePage.layout · placeMap 테스트가 본다
+vi.mock('../placeMap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../placeMap')>()),
+  placeMapEnabled: () => false,
+}));
 vi.mock('../../../api/placeApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/placeApi')>()),
   searchAttractions: vi.fn(),

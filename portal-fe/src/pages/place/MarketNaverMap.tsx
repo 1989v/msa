@@ -4,6 +4,8 @@ import type { MarketResponse, MarketStore } from '../../api/marketApi';
 import { buildMarketOverlay, MARKET_DETAIL_ZOOM, marketFitZoom, type MarketBounds, type OverlayMarker, type OverlaySelection } from './marketOverlay';
 import { marketDisplayName } from './marketView';
 import { MARKET_STORE_TYPES, marketStoreType } from './marketStoreType';
+import { loadNaverMaps, registerNaverAuthFailure } from './naverMaps';
+import { useMapNeeded } from './useMapNeeded';
 
 export type MarketViewport = { bounds: MarketBounds; zoom: number };
 export type MarketLiveMapProps = {
@@ -18,50 +20,6 @@ export type MarketLiveMapProps = {
   onOpenStore?: (id: number) => void; openStoreId?: number | null; onDeselect?: () => void; onShowList?: () => void;
 };
 export type MarketNaverMapProps = MarketLiveMapProps & { keyId: string };
-const currentSdk = () => typeof window === 'undefined' ? undefined : (window as Window & { naver?: { maps?: any } }).naver?.maps;
-const sdkLanguages = new WeakMap<any, 'ko' | 'en'>();
-const sdkLoads = new WeakMap<HTMLScriptElement, Promise<any>>();
-
-/** Keep the SDK for subsequent toggles; each mounted view owns its map only. */
-function loadSdk(keyId: string, lang: 'ko' | 'en'): Promise<any> {
-  const maps = currentSdk();
-  if (maps && (!sdkLanguages.has(maps) || sdkLanguages.get(maps) === lang)) return Promise.resolve(maps);
-  let script = document.querySelector<HTMLScriptElement>('script[src^="https://oapi.map.naver.com/openapi/v3/maps.js"]');
-  if (script && new URL(script.src).searchParams.get('language') !== lang) { script.remove(); script = null; }
-  if (script && sdkLoads.has(script)) return sdkLoads.get(script)!;
-  const append = !script;
-  script ??= document.createElement('script');
-  const element = script;
-  const loaded = new Promise<any>((resolve, reject) => {
-    const finish = () => {
-      element.removeEventListener('load', onLoad);
-      element.removeEventListener('error', onError);
-    };
-    const onLoad = () => {
-      finish();
-      const sdk = currentSdk();
-      if (sdk) { sdkLanguages.set(sdk, lang); resolve(sdk); }
-      else { element.remove(); reject(new Error('Naver Maps SDK unavailable')); }
-    };
-    const onError = () => { finish(); element.remove(); reject(new Error('Naver Maps SDK load failed')); };
-    element.addEventListener('load', onLoad);
-    element.addEventListener('error', onError);
-  });
-  sdkLoads.set(element, loaded);
-  if (append) {
-    element.async = true;
-    element.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(keyId)}&language=${lang}`;
-    document.head.appendChild(element);
-  }
-  return loaded;
-}
-
-const authFailures = new Set<() => void>();
-function registerAuthFailure(callback: () => void) {
-  authFailures.add(callback);
-  (window as any).navermap_authFailure = () => { authFailures.forEach((fail) => fail()); };
-  return () => { authFailures.delete(callback); };
-}
 
 /** 핀 버튼 한 변(px). 마우스는 SDK 의 이벤트 레이어가 받아 아이콘 상자로 핀을 찾으므로, 상자(size·anchor)와 버튼이 같은 자리여야 한다. */
 const PIN_BOX = 44;
@@ -115,12 +73,13 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
   const [ready, setReady] = useState<{ identity: string; map: any; sdk: any } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const redraw = useRef<(reportViewport?: boolean) => void>(() => {}); const appliedFocus = useRef<string | null>(null);
+  const mapNeeded = useMapNeeded(host, Boolean(keyId));
   useEffect(() => {
-    if (!keyId || !host.current) return;
+    if (!mapNeeded || !keyId || !host.current) return;
     let disposed = false; let map: any; let errorReported = false; let observer: ResizeObserver | undefined;
     const fail = () => { if (!disposed && !errorReported) { errorReported = true; setFailed(identity); latest.current.onError?.(); } };
-    const unregister = registerAuthFailure(fail);
-    loadSdk(keyId, lang).then((sdk) => {
+    const unregister = registerNaverAuthFailure(fail);
+    loadNaverMaps(keyId, lang).then((sdk) => {
       if (disposed || errorReported || !host.current) return;
       const centre = buildMarketOverlay({ ...latest.current, zoom: MARKET_DETAIL_ZOOM }).centre;
       if (!centre) return;
@@ -147,7 +106,7 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
       create();
     }).catch(fail);
     return () => { disposed = true; unregister(); observer?.disconnect(); map?.destroy(); };
-  }, [identity, keyId, lang, initialZoom, interactive]);
+  }, [mapNeeded, identity, keyId, lang, initialZoom, interactive]);
 
   useEffect(() => {
     if (!keyId || ready?.identity !== identity) return;

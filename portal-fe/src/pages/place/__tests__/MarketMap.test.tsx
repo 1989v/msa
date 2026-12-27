@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarketResponse, MarketStore } from '../../../api/marketApi';
 import { groupMarketPins, projectMarketPins } from '../marketView';
 import MarketMap from '../MarketMap';
-const google = vi.hoisted(() => ({ load: vi.fn() }));
-vi.mock('../googleMaps', () => ({ loadGoogleMaps: google.load }));
 vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
 const shop = (overrides: Partial<MarketStore> = {}): MarketStore => ({
   id: 1, name: '가게', items: '떡볶이', zoneId: 1, membership: 'IN', latitude: 37.5, longitude: 127,
@@ -51,7 +49,7 @@ function view(market = data, lang: 'ko' | 'en' = 'ko', onViewportChange = vi.fn(
         selectedKey={selectedKey} onSelect={onSelect} focusStoreId={focusStoreId} color={() => 'var(--market-type-1)'} /></>;
   };
 }
-beforeEach(() => { maps = sdk(); window.localStorage.clear(); google.load.mockReset().mockRejectedValue(new Error('offline')); });
+beforeEach(() => { maps = sdk(); window.localStorage.clear(); });
 afterEach(() => { vi.unstubAllGlobals(); cleanup(); scripts().forEach((script) => script.remove()); Reflect.deleteProperty(window, 'naver'); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe('market map provider', () => {
   it.each(['naver', 'canvas'])('reports viewport and selection in %s mode', async provider => {
@@ -113,33 +111,13 @@ describe('market map provider', () => {
     const View = view(); const { container } = render(<View />); await act(async () => fireEvent.error(scripts()[0]));
     await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); expect(screen.queryByRole('group', { name: '네이버 가게 위치 지도' })).not.toBeInTheDocument();
   });
-  it('loads Google only after Naver authentication fails, keeping focus', async () => {
-    const googleMaps = {
-      Map: vi.fn(function () { return { getZoom: () => 17, panTo: vi.fn(), setZoom: vi.fn(), unbindAll: vi.fn() }; }),
-      Polygon: vi.fn(function () { return { setMap: vi.fn() }; }),
-      Marker: vi.fn(function () { return { setMap: vi.fn() }; }),
-      Point: vi.fn(function (x: number, y: number) { return { x, y }; }), SymbolPath: { CIRCLE: 0 }, event: { addListener: vi.fn(), removeListener: vi.fn() },
-    };
-    google.load.mockResolvedValue(googleMaps); install(); const View = view(); const { container } = render(<View />);
-    await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce()); expect(google.load).not.toHaveBeenCalled();
+  it('shows the SVG map after authentication fails, keeping focus', async () => {
+    install(); const View = view(); const { container } = render(<View />);
+    await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce());
     act(() => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure());
-    await waitFor(() => expect(googleMaps.Map).toHaveBeenCalledOnce());
-    expect(google.load).toHaveBeenCalledOnce(); expect(screen.getByRole('group', { name: '가게 위치 지도' })).toBeInTheDocument();
-    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector('.place-market-canvas svg')).toBeInTheDocument());
     fireEvent.click(screen.getByText('Focus shop'));
-    // The fallback retains the same focus input.
     expect(screen.getByTestId('selection').textContent).not.toBe('');
-  });
-  it('uses SVG after Naver load failure followed by Google authentication failure', async () => {
-    const googleMaps = {
-      Map: vi.fn(function () { return { getZoom: () => 17, unbindAll: vi.fn() }; }),
-      Polygon: vi.fn(function () { return { setMap: vi.fn() }; }), Marker: vi.fn(function () { return { setMap: vi.fn() }; }),
-      Point: vi.fn(function (x: number, y: number) { return { x, y }; }), SymbolPath: { CIRCLE: 0 }, event: { addListener: vi.fn(), removeListener: vi.fn() },
-    };
-    google.load.mockResolvedValue(googleMaps); const View = view(); const { container } = render(<View />);
-    await act(async () => fireEvent.error(scripts()[0])); await waitFor(() => expect(googleMaps.Map).toHaveBeenCalledOnce());
-    act(() => (window as unknown as { gm_authFailure: () => void }).gm_authFailure());
-    expect(container.querySelector('.place-market-canvas svg')).toBeInTheDocument(); expect(googleMaps.Map.mock.results[0].value.unbindAll).toHaveBeenCalledOnce();
   });
   it('falls back when the loaded SDK is missing', async () => {
     const View = view(); const { container } = render(<View />); await act(async () => fireEvent.load(scripts()[0])); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument());

@@ -231,17 +231,8 @@ export default function PrivacyPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td>Google Maps</td>
-                    <td>관광지 지도</td>
-                    <td>
-                      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
-                        policies.google.com/privacy
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
                     <td>네이버 지도(네이버클라우드)</td>
-                    <td>시장 지도의 바탕으로 로드함</td>
+                    <td>관광지 · 시장 · 카페 매장 지도(지도가 화면에 보일 때 불러옴)</td>
                     <td>
                       <a href="https://www.ncloud.com/policy/infou" target="_blank" rel="noopener noreferrer">
                         네이버클라우드 개인정보처리방침

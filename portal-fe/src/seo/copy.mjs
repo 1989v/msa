@@ -1860,9 +1860,9 @@ export const ADSENSE_CLIENT = 'ca-pub-4627924728297793';
 
 /**
  * 네이버 Dynamic Map 공개 키 ID(NCP Maps Application 의 Client ID). 리퍼러 제한
- * `https://place.1989v.com` 이 걸린 공개값이라 번들에 그대로 들어간다.
- * 빈 값이면 시장 지도의 네이버 지도 토글을 숨긴다.
- * SDK 는 시장 화면에서 네이버 지도 보기를 켤 때만 로드한다.
+ * (`https://place.1989v.com` · `https://rank.1989v.com`)이 걸린 공개값이라 번들에 그대로 들어간다.
+ * 지도를 쓰는 호스트를 늘리면 콘솔의 Web 서비스 URL 에도 더한다 — 없으면 그 호스트에서 인증이 실패한다.
+ * 빈 값이면 지도 없이 목록만 보인다(시장·카페는 좌표 그림).
  */
 export const NAVER_MAP_KEY_ID = '52axkewhxc';
 

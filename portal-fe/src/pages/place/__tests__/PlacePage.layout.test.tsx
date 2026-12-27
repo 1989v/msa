@@ -12,10 +12,10 @@ vi.mock('../../../api/placeApi', async (importOriginal) => ({
   suggestPlaces: vi.fn(),
 }));
 // 지도 로더만 바꾼다 — 키가 비면 지도 effect 가 키 검사에서 빠져 「미호출」이 저절로 통과하므로 키는 값을 준다
-vi.mock('../googleMaps', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../googleMaps')>()),
-  loadGoogleMaps: vi.fn(),
-  mapsApiKey: vi.fn(),
+vi.mock('../placeMap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../placeMap')>()),
+  mountPlaceMap: vi.fn(),
+  placeMapEnabled: vi.fn(),
 }));
 vi.mock('../../../components/favorite/FavoriteButton', () => ({
   default: () => <button data-testid="fav" />,
@@ -27,7 +27,7 @@ vi.mock('../../../analytics/tracker', async (importOriginal) => ({
 
 import { fetchAdministrativeRegions, searchAttractions, suggestPlaces } from '../../../api/placeApi';
 import { track } from '../../../analytics/tracker';
-import { loadGoogleMaps, mapsApiKey } from '../googleMaps';
+import { mountPlaceMap, placeMapEnabled, type PlaceMap } from '../placeMap';
 import PlacePage, { resetPlaceSessionForTest } from '../PlacePage';
 
 const MOBILE_QUERY = '(max-width: 899.98px)';
@@ -80,23 +80,10 @@ function setMobile(mobile: boolean) {
   act(() => mql.listeners.forEach((fn) => fn()));
 }
 
-class FakeMap {
-  addListener() {
-    return { remove() {} };
-  }
-  fitBounds() {}
-  getZoom() {
-    return 10;
-  }
-  setZoom() {}
-  setCenter() {}
-  getCenter() {
-    return null;
-  }
-  getBounds() {
-    return null;
-  }
-}
+const pin = () => ({ setClassName() {}, setText() {}, setPosition() {}, setZIndex() {}, setVisible() {}, remove() {} });
+const fakeMap = (): PlaceMap => ({
+  zoom: () => 10, setView() {}, moveTo() {}, fit() {}, view: () => null, on: () => () => {}, onUserMove: () => () => {}, addPin: pin,
+});
 
 function renderPage(path = '/place') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -110,7 +97,7 @@ function renderPage(path = '/place') {
 }
 
 const calls = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q);
-const loads = () => vi.mocked(loadGoogleMaps).mock.calls.length;
+const loads = () => vi.mocked(mountPlaceMap).mock.calls.length;
 const body = () => document.querySelector('.place-body')!;
 const listCol = () => document.querySelector('.place-list-col')!;
 const mapToggle = () => screen.queryByRole('button', { name: /^(지도 보기|목록 보기)$/ });
@@ -123,9 +110,9 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   sessionStorage.clear();
   resetPlaceSessionForTest();
-  vi.mocked(mapsApiKey).mockReturnValue('test-key');
-  vi.mocked(loadGoogleMaps).mockReset();
-  vi.mocked(loadGoogleMaps).mockResolvedValue({ Map: FakeMap });
+  vi.mocked(placeMapEnabled).mockReturnValue(true);
+  vi.mocked(mountPlaceMap).mockReset();
+  vi.mocked(mountPlaceMap).mockImplementation((_host, { onReady }) => { onReady(fakeMap()); return () => {}; });
   vi.mocked(fetchAdministrativeRegions).mockResolvedValue([]);
   vi.mocked(suggestPlaces).mockResolvedValue([]);
   vi.mocked(searchAttractions).mockReset();
@@ -240,7 +227,7 @@ describe('좁은 화면 listFirst (기본)', () => {
   });
 
   it('지도 키가 없으면 전환 버튼을 그리지 않는다', async () => {
-    vi.mocked(mapsApiKey).mockReturnValue('');
+    vi.mocked(placeMapEnabled).mockReturnValue(false);
     renderPage();
     await screen.findByText('관광지 a-1');
     expect(mapToggle()).toBeNull();
@@ -275,7 +262,7 @@ describe('좁은 화면 listFirst (기본)', () => {
   });
 
   it('지도 키가 없으면 오버레이 칩은 값만 바꾸고 목록 상태를 지킨다', async () => {
-    vi.mocked(mapsApiKey).mockReturnValue('');
+    vi.mocked(placeMapEnabled).mockReturnValue(false);
     renderPage();
     await screen.findByText('관광지 a-1');
     openFilters();
