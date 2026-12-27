@@ -26,6 +26,15 @@ BRANDS = {
     'dalkomm': ('달콤커피', '달콤', 2023, 145),
     'yogerpresso': ('요거프레소', '요거프레소', 2025, 105),
     'hollys': ('할리스', '할리스', 2024, 70),
+    'angelinus': ('엔제리너스', '엔제리너스', 2022, 60),
+    'coffeeni': ('커피니', '커피:니', 2023, 105),
+    'theliter': ('더리터', '더리터', 2025, 65),
+    'palgongtea': ('팔공티', '팔공티', 2025, 130),
+    'droptop': ('드롭탑', '드롭탑', 2025, 90),
+    'blushaak': ('블루샥', '블루샥', 2024, 70),
+    'cafegate': ('카페게이트', '카페게이트', 2025, 70),
+    'dessert39': ('디저트39', '디저트39', 2025, 60),
+    'caffetiamo': ('카페띠아모', '카페띠아모', 2025, 50),
 }
 
 # Per-100 amounts and the scale they are shown at once converted to a serving.
@@ -64,8 +73,15 @@ def parse_name(value):
     return category or None, ' '.join(name.split()), temperature, size.group(1).strip() if size else None
 
 
+def energy_mismatch(values):
+    """The nutrients alone carry clearly more energy than the listed kcal, so a source figure is misplaced."""
+    grams = {field: number(values[field]) or 0 for field in ('sugarG', 'proteinG', 'fatG', 'satFatG')}
+    energy = 4 * (grams['sugarG'] + grams['proteinG']) + 9 * max(grams['fatG'], grams['satFatG'])
+    return values['kcal'] is not None and energy > number(values['kcal']) * Decimal('1.25') + 20
+
+
 def to_row(slug, brand_name, item, checked_at):
-    """None when the item cannot be converted to one serving."""
+    """None when the item cannot be converted to one serving or its figures contradict each other."""
     basis, total = AMOUNT.match((item.get('SERVING_SIZE') or '').strip()), AMOUNT.match((item.get('Z10500') or '').strip())
     if not basis or not total or Decimal(basis.group(1)) != 100 or basis.group(2).lower() != total.group(2).lower() or not Decimal(total.group(1)):
         return None
@@ -77,7 +93,7 @@ def to_row(slug, brand_name, item, checked_at):
     for field, (source, scale) in FIELDS.items():
         amount = number(item.get(source))
         values[field] = None if amount is None else str((amount * ratio).quantize(Decimal(scale), ROUND_HALF_UP))
-    if values['kcal'] is None and values['sugarG'] is None:
+    if (values['kcal'] is None and values['sugarG'] is None) or energy_mismatch(values):
         return None
     caffeine = values['caffeineMg']
     status = 'DECAF' if '디카페인' in menu else 'UNDISCLOSED' if caffeine is None else 'ZERO' if number(item['AMT_NUM100']) == 0 else 'DISCLOSED'

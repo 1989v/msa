@@ -122,6 +122,13 @@ data class CafeNearbyItem(
             "baekeok" to listOf("백억커피"),
             "angelinus" to listOf("엔제리너스커피", "엔제리너스", "엔젤리너스커피", "엔젤리너스", "angelinus"),
             "hasamdong" to listOf("하삼동커피", "하삼동"),
+            "theliter" to listOf("더리터", "theliter"),
+            "palgongtea" to listOf("팔공티", "palgongtea"),
+            "droptop" to listOf("카페드롭탑", "드롭탑", "droptop"),
+            "blushaak" to listOf("블루샥", "blushaak"),
+            "cafegate" to listOf("카페게이트", "cafegate"),
+            "dessert39" to listOf("디저트39", "디저트삼구", "dessert39"),
+            "caffetiamo" to listOf("카페띠아모", "까페띠아모", "띠아모", "caffetiamo"),
         )
     }
 }

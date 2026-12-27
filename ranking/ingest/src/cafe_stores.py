@@ -19,7 +19,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from src import ranking_client
 
-RULE_VERSION = 'cafe-alias-v4'
+RULE_VERSION = 'cafe-alias-v5'
 BASE = 'https://apis.data.go.kr/B553077/api/open/sdsc2'
 # Nationwide category pagination includes bakery/donut stores. Official KSIC retail classes.
 CATEGORIES = ('I21201', 'I21001')  # coffee shops / bakeries (2023 classification)
@@ -55,9 +55,16 @@ BRANDS = {
  'baekeok': ('백억커피', ('백억커피',)),
  'angelinus': ('엔제리너스', ('엔제리너스커피', '엔제리너스', '엔젤리너스커피', '엔젤리너스', 'angelinus')),
  'hasamdong': ('하삼동커피', ('하삼동커피', '하삼동')),
+ 'theliter': ('더리터', ('더리터', 'theliter')),
+ 'palgongtea': ('팔공티', ('팔공티', 'palgongtea')),
+ 'droptop': ('드롭탑', ('카페드롭탑', '드롭탑', 'droptop')),
+ 'blushaak': ('블루샥', ('블루샥', 'blushaak')),
+ 'cafegate': ('카페게이트', ('카페게이트', 'cafegate')),
+ 'dessert39': ('디저트39', ('디저트39', '디저트삼구', 'dessert39')),
+ 'caffetiamo': ('카페띠아모', ('카페띠아모', '까페띠아모', '띠아모', 'caffetiamo')),
 }
 # Explicit collisions, affiliates and businesses that are not the target brand.
-EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류', '커피니쉬', '커피니스', '커피빈스', '커피베이크', '커피베이커', '커피베이킹', '커피빈본사', '할리스에프앤비', '배송비')
+EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류', '커피니쉬', '커피니스', '커피니어바이', '커피니즈', '쁘띠아모', '띠아모플라워', '띠아모베이커리', '커피빈스', '커피베이크', '커피베이커', '커피베이킹', '커피빈본사', '할리스에프앤비', '배송비')
 # Short or ordinary-word aliases: only a trade name that begins with them counts (하바나커피숍, 하이디아웃).
 PREFIX_ONLY = ('컴포즈', '이디아', '투썸', '바나커피', '커피니', '하삼동')
 # Operating-company names registered next to the trade name (엠즈씨드폴바셋MBC몰파크점).

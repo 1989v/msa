@@ -40,6 +40,11 @@ class PublicNutritionTest(unittest.TestCase):
         self.assertIsNone(self.row('커피_라떼', SERVING_SIZE='100g'))
         self.assertIsNone(self.row('커피_라떼', Z10500=''))
 
+    def test_figures_that_contradict_the_energy_are_left_out(self):
+        self.assertIsNone(self.row('커피_말차 라떼', AMT_NUM1='50', AMT_NUM7='104.5'))
+        self.assertIsNone(self.row('차_백도우롱', AMT_NUM1='0', AMT_NUM7='0', AMT_NUM3='8.6'))
+        self.assertIsNotNone(self.row('차_제로 레몬티', AMT_NUM1='2', AMT_NUM7='0.9'))
+
     def test_other_makers_foods_and_older_surveys_are_left_out(self):
         items = [item('커피_라떼 (L)'), item('커피_라 떼', RESEARCH_YMD='2023-06-30'), item('커피_모카', MAKER_NM='바나프레소상사'),
                  item('빵_쿠키', FOOD_CAT1_NM='빵 및 과자류'), item('커피_옛 메뉴', RESEARCH_YMD='2022-01-01')]
