@@ -199,7 +199,8 @@ export default function MarketLiveMap(props: MarketLiveMapProps) {
   useEffect(() => { redraw.current(); }, [props.data, props.selection, props.storeIds, props.userPosition, props.openStoreId]);
   return <div role="group" className="place-map-frame" aria-label={lang === 'en' ? 'Shop location map' : '가게 위치 지도'}>
     <div ref={host} style={{ width: '100%', aspectRatio: interactive ? '600 / 440' : '16 / 9', minHeight: interactive ? '20rem' : undefined }} />
-    <MapWaitHint lang={lang} />
-    {failed === identity && <p role="alert">{lang === 'en' ? 'Unable to load the map.' : '지도를 불러오지 못했습니다.'}</p>}
+    {failed === identity
+      ? <p role="alert">{lang === 'en' ? 'Unable to load the map.' : '지도를 불러오지 못했습니다.'}</p>
+      : <MapWaitHint lang={lang} />}
   </div>;
 }

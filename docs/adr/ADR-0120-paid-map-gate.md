@@ -1,5 +1,6 @@
 <!-- source: portal-fe/src/pages/place/maps/mapGate.ts -->
 <!-- source: place/domain/src/main/kotlin/com/kgd/place/domain/map/model/PaidMapProvider.kt -->
+<!-- source: place/feature/src/main/kotlin/com/kgd/place/infrastructure/client/turnstile/TurnstileVisitorCheckAdapter.kt -->
 # ADR-0120 — 유료 지도 관문: 월 상한 아래에서만 부르고, 닿으면 무료 지도로 그린다
 
 - 상태: 채택 (2026-12-27)
@@ -32,7 +33,14 @@
 6. **사람이 화면을 만진 뒤에만 띄운다.** 누름 · 마우스 이동 · 터치 · 휠 · 키 입력이 있기 전, 크롤러,
    자동 조작 브라우저(`navigator.webdriver`)에는 지도를 띄우지 않고 허가도 묻지 않는다. 크롤러가 직접 물으면
    서버가 `NONE` 을 준다.
-7. **무료 지도는 OpenFreeMap 타일 + MapLibre GL** 이다. 가입 · 키 · 요청 제한이 없고 상업 이용을 허용하며
+7. **허가 전에 사람인지 확인한다.** 봇이 허가만 계속 받아 상한을 채우면 사람이 유료 지도를 못 본다. 화면은 Cloudflare
+   Turnstile(보이지 않는 방식)에서 받은 1회용 값을 허가 요청에 싣고, 서버는 그 값을 Cloudflare 에 확인한 뒤에만 사용량을
+   올린다. 값이 없거나 틀리거나 확인하지 못하면 무료 지도다. 점수(bot score)는 Enterprise 상품이라 쓰지 않는다.
+   ADR-0082 §7 은 사용자 요청에서 외부 API 를 바로 부르지 말라고 하지만, 1회용 값이라 미뤄 둘 수 없어 예외로 둔다.
+8. **확인도 요금이 붙지 않게 쓴다.** Turnstile 은 무료 요금제에서 횟수 제한이 없고 Cloudflare 의 사용량 과금 목록에 없다.
+   그래도 일일 장부(ADR-0082)에 하루 10만 회 상한을 둔다. 넘으면 Cloudflare 를 부르지 않고 **확인만 건너뛴다.** 무료 지도로
+   답하면 가짜 값을 보내 상한을 채우는 것만으로 모두의 유료 지도를 끌 수 있다. 건너뛰어도 월 상한이 요금을 막는다.
+9. **무료 지도는 OpenFreeMap 타일 + MapLibre GL** 이다. 가입 · 키 · 요청 제한이 없고 상업 이용을 허용하며
    출처표시가 의무다. 가동 보장이 없어 기본 지도로 쓰지 않는다. 네이버를 띄우는 방문은 이 코드를 받지 않는다.
 
 ## 즉시 끄는 방법
@@ -44,6 +52,15 @@ INSERT INTO place_db.map_load_monthly (provider, usage_month, used) VALUES ('NAV
 ON DUPLICATE KEY UPDATE used = GREATEST(used, VALUES(used));
 ```
 
+## 사람 확인을 켜고 끄기
+
+순서를 지킨다. 비밀 키가 먼저 들어가면 화면이 확인 값을 보내지 않는데 서버는 요구해 모두 무료 지도를 본다.
+
+1. 사이트 키를 `copy.mjs` 의 `TURNSTILE_SITE_KEY` 에 넣어 배포하고, 화면이 확인 값을 보내는지 본다.
+2. Secret `place-turnstile`(키 `secret`)을 만들고 content 파드를 다시 띄운다.
+
+끌 때는 Secret 을 지우고 content 파드를 다시 띄운다. 월 상한은 그대로 걸린다.
+
 ## 막지 못하는 것
 
 지도 키는 번들에 실리는 공개 값이다. 누가 우리 화면을 거치지 않고 주소를 꾸며 네이버를 직접 부르면
@@ -52,5 +69,7 @@ ON DUPLICATE KEY UPDATE used = GREATEST(used, VALUES(used));
 ## 검토한 대안
 
 - **화면 진입만 확인** — 검색 로봇은 스크립트를 실행하고 화면 진입 신호까지 켜므로 걸러지지 않는다.
+- **화면에 보이는 확인 상자** — 지도를 보려고 확인을 누르게 할 이유가 없다. 잘못 걸러도 무료 지도가 나온다.
+- **Bot Fight Mode** — 경로별 예외를 둘 수 없어, GitHub 에서 운영 API 를 부르는 이미지 빌드와 10분 점검까지 막을 수 있다.
 - **브라우저에서 세기** — 방문마다 따로 세어 합계를 모른다.
 - **무료 지도만 쓰기** — 국내 지명 · 지하철역 · 건물 정보가 네이버보다 적다.

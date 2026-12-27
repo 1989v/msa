@@ -52,6 +52,14 @@ class RateLimiterConfig {
     fun mapLoadRateLimiter(): RedisRateLimiter = RedisRateLimiter(1, 20, 1)
 
     /**
+     * 한 주소가 모든 API 를 합쳐 부를 수 있는 속도 — 초당 20회, 몰아서 200회(ClientRateLimitFilter).
+     * 사람은 화면 하나에 열 번 안팎이고, 가장 많이 부르는 것은 이미지 빌드의 프리렌더(초당 17회 안팎)다. 프리렌더는
+     * 429 를 받으면 기다렸다가 다시 부른다.
+     */
+    @Bean
+    fun clientRateLimiter(): RedisRateLimiter = RedisRateLimiter(20, 200, 1)
+
+    /**
      * Redis Token Bucket Rate Limiter.
      * replenishRate: 100 tokens/sec
      * burstCapacity: 200 tokens (allows short bursts)

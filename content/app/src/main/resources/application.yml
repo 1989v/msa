@@ -98,6 +98,9 @@ opensearch:
   uris: ${OPENSEARCH_URIS:http://localhost:9200}
 
 place:
+  # 지도를 띄우려는 방문이 사람인지 확인하는 Cloudflare Turnstile 비밀 키 (ADR-0120). 비면 확인하지 않는다
+  turnstile:
+    secret: ${PLACE_TURNSTILE_SECRET:}
   seed:
     enabled: ${PLACE_SEED_ENABLED:false}
     regions-path: ${PLACE_SEED_REGIONS_PATH:/seed/regions.jsonl}

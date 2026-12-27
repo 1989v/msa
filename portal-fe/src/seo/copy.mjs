@@ -1867,6 +1867,13 @@ export const ADSENSE_CLIENT = 'ca-pub-4627924728297793';
 export const NAVER_MAP_KEY_ID = '52axkewhxc';
 
 /**
+ * 지도를 띄우기 전에 사람인지 확인하는 Cloudflare Turnstile 사이트 키(ADR-0120). 공개값이고 위젯에 적은 호스트에서만 동작한다.
+ * 지도를 쓰는 호스트를 늘리면 위젯의 호스트 이름에도 더한다. 빈 값이면 확인 값을 보내지 않는다 — 서버에 비밀 키가 있는데
+ * 여기가 비면 모두 무료 지도를 보므로, 이 값을 먼저 배포하고 비밀 키를 넣는다.
+ */
+export const TURNSTILE_SITE_KEY = '';
+
+/**
  * 광고를 게재하는 호스트.
  *
  * resume 는 제외한다 — 실명·연락처가 들어간 토큰 게이트 문서라(ADR-0064) 광고

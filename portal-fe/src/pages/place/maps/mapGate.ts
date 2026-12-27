@@ -2,6 +2,7 @@ import { acquireMapLoad } from '../../../api/placeApi';
 import { NAVER_MAP_KEY_ID } from '../../../seo/copy.mjs';
 import type { MapLang, MapSdk, PaidMapEngine, PaidMapPermit } from './mapEngine';
 import { naverEngine } from './naverEngine';
+import { visitorToken } from './visitorToken';
 
 /**
  * 모든 지도가 지나는 한 곳. 어느 제공자로 그릴지는 서버가 정한다 — 월 상한과 순서는 PaidMapProvider(place 도메인)에 있다.
@@ -15,7 +16,7 @@ export const mapsEnabled = (): boolean => Boolean(NAVER_MAP_KEY_ID);
 /** 지도 하나를 띄울 SDK. 무료 지도도 안 되거나 크롤러면 실패한다. */
 export async function loadMapSdk(lang: MapLang): Promise<MapSdk> {
   if (Object.values(PAID).some((engine) => !engine.rejected())) {
-    const map = await acquireMapLoad();
+    const map = await acquireMapLoad(await visitorToken());
     if (map === 'NONE') throw new Error('No map for crawlers');
     const engine = PAID[map];
     if (engine && !engine.rejected()) {

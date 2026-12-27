@@ -6,6 +6,7 @@ import TrackedLink from '../../analytics/TrackedLink';
 import type { TrackedItem } from '../../analytics/events';
 import EventLine from './EventLine';
 import { mountPlaceMap, type MapPin, type PlaceMap } from './placeMap';
+import MapWaitHint from './maps/MapWaitHint';
 import { useMapNeeded } from './maps/useMapNeeded';
 import { distanceLabel } from './placeAttributes';
 import { useMediaQuery } from './useMediaQuery';
@@ -204,7 +205,10 @@ export default function NearbyExplore({
       <h2 className="place-detail-info-title">{T.title}</h2>
       <div className="place-explore-body">
         {drawMap ? (
-          <div ref={mapDivRef} className="place-map place-explore-map" role="application" aria-label={`${centerTitle} ${T.mapAria}`} />
+          <div className="place-map-frame">
+            <div ref={mapDivRef} className="place-map place-explore-map" role="application" aria-label={`${centerTitle} ${T.mapAria}`} />
+            <MapWaitHint lang={lang} />
+          </div>
         ) : (
           <div className="place-map place-explore-map place-map-placeholder">{T.noMap}</div>
         )}

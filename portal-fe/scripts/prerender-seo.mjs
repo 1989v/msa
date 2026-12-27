@@ -471,7 +471,13 @@ function defaultSeoLoaders() {
 
 /** @param {{ notFound?: boolean }} [opts] notFound 면 404 를 예외 대신 null 로 돌려준다 */
 async function getJson(path, { notFound = false } = {}) {
-  const res = await fetch(`${API_ORIGIN}${path}`, { signal: AbortSignal.timeout(15_000) });
+  const request = () => fetch(`${API_ORIGIN}${path}`, { signal: AbortSignal.timeout(15_000) });
+  let res = await request();
+  // 게이트웨이가 한 주소의 호출 속도를 제한한다(ADR-0121) — 한도가 다시 차기를 기다린다
+  for (let retry = 0; res.status === 429 && retry < 5; retry += 1) {
+    await new Promise((done) => setTimeout(done, 3000));
+    res = await request();
+  }
   if (notFound && res.status === 404) return null;
   if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
   const body = await res.json();

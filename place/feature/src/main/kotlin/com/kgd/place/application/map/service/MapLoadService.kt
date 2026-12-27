@@ -1,18 +1,16 @@
 package com.kgd.place.application.map.service
 
 import com.kgd.place.application.map.port.MapLoadRepositoryPort
+import com.kgd.place.application.map.port.VisitorCheckPort
 import com.kgd.place.application.map.usecase.AcquireMapLoadUseCase
 import com.kgd.place.domain.map.model.PaidMapProvider
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
-
-private val log = KotlinLogging.logger {}
 
 /**
  * 유료 지도 사용량 관리.
@@ -23,16 +21,19 @@ private val log = KotlinLogging.logger {}
 @Service
 class MapLoadService(
     private val loads: MapLoadRepositoryPort,
+    private val visitors: VisitorCheckPort,
     private val clock: Clock,
 ) : AcquireMapLoadUseCase {
 
     @Autowired
-    constructor(loads: MapLoadRepositoryPort) : this(loads, Clock.system(KST))
+    constructor(loads: MapLoadRepositoryPort, visitors: VisitorCheckPort) : this(loads, visitors, Clock.system(KST))
 
+    private val log = KotlinLogging.logger {}
     private val limitReached = ConcurrentHashMap<PaidMapProvider, YearMonth>()
 
-    @Transactional(transactionManager = "placeTransactionManager")
-    override fun execute(): PaidMapProvider? {
+    override fun execute(visitorToken: String?): PaidMapProvider? {
+        // 사용량을 올리기 전에 확인한다 — 봇이 상한을 채워 사람에게 갈 지도를 빼앗지 못한다
+        if (!visitors.isPerson(visitorToken)) return null
         val month = YearMonth.now(clock)
         return PaidMapProvider.entries.firstOrNull { acquire(it, month) }
     }

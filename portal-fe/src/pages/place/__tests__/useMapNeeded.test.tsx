@@ -10,6 +10,7 @@ const { hear } = await vi.hoisted(async () => {
   listen.mockRestore();
   return { hear: run };
 });
+import MapWaitHint from '../maps/MapWaitHint';
 import { isCrawler, useMapNeeded } from '../maps/useMapNeeded';
 
 let report: (visible: boolean) => void;
@@ -88,12 +89,14 @@ describe('useMapNeeded', () => {
   // 한 번 사람을 만나면 이 파일이 끝날 때까지 기억하므로 마지막에 둔다
   it('화면만 열어 둔 방문에는 부르지 않고, 사람이 만지면 그때 부른다', () => {
     activation.hasBeenActive = false;
-    render(<Probe />);
+    render(<><Probe /><MapWaitHint lang="ko" /></>);
     expect(observe).not.toHaveBeenCalled();
+    expect(screen.getByText('화면을 누르면 지도가 나타납니다')).toBeInTheDocument();
     // 스크립트가 만든 신호와 스크롤은 사람이 아니다
     act(() => { window.dispatchEvent(new Event('pointerdown')); window.dispatchEvent(new Event('scroll')); });
     expect(observe).not.toHaveBeenCalled();
     act(() => hear({ isTrusted: true } as Event));
+    expect(screen.getByText('지도를 불러오는 중입니다')).toBeInTheDocument();
     expect(observe).toHaveBeenCalledOnce(); report(true);
     expect(screen.getByText('부른다')).toBeInTheDocument();
   });

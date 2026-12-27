@@ -1,0 +1,38 @@
+# content → Cloudflare :443 : 지도를 띄우려는 방문이 사람인지 Turnstile 에 묻는다 (ADR-0120).
+#   상시 파드라 외부 전체(11번 정책)를 열지 않고 Cloudflare 가 공개한 주소(cloudflare.com/ips-v4)만 연다.
+#   막히면 확인이 모두 실패해 지도가 무료 지도로만 나오고, 로그에 「Turnstile 확인 실패」 가 남는다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-content-to-turnstile
+  namespace: commerce
+  annotations:
+    kgd.io/host-of: place
+  labels:
+    app.kubernetes.io/part-of: commerce-platform
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: content
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock: { cidr: 173.245.48.0/20 }
+        - ipBlock: { cidr: 103.21.244.0/22 }
+        - ipBlock: { cidr: 103.22.200.0/22 }
+        - ipBlock: { cidr: 103.31.4.0/22 }
+        - ipBlock: { cidr: 141.101.64.0/18 }
+        - ipBlock: { cidr: 108.162.192.0/18 }
+        - ipBlock: { cidr: 190.93.240.0/20 }
+        - ipBlock: { cidr: 188.114.96.0/20 }
+        - ipBlock: { cidr: 197.234.240.0/22 }
+        - ipBlock: { cidr: 198.41.128.0/17 }
+        - ipBlock: { cidr: 162.158.0.0/15 }
+        - ipBlock: { cidr: 104.16.0.0/13 }
+        - ipBlock: { cidr: 104.24.0.0/14 }
+        - ipBlock: { cidr: 172.64.0.0/13 }
+        - ipBlock: { cidr: 131.0.72.0/22 }
+      ports:
+        - { port: 443, protocol: TCP }

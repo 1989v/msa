@@ -45,6 +45,10 @@ spec:
               value: "/seed/pois.jsonl"
             - name: OPENSEARCH_URIS
               value: "http://opensearch:9200"
+            # 지도 요청이 사람인지 확인하는 키. 없으면 확인 없이 월 상한만 걸고, 기동 로그에 경고가 남는다.
+            - name: PLACE_TURNSTILE_SECRET
+              valueFrom:
+                secretKeyRef: { name: place-turnstile, key: secret, optional: true }
             # ── game ─────────────────────────────────────────────────────
             # 게임 세이브 at-rest 암호화 키. optional 인 이유는 시크릿 생성 전에 파드가
             # 못 뜨는 순서 의존을 만들지 않기 위해서다 — 없으면 기본 키로 뜨고 경고를 남긴다.

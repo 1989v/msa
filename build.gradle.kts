@@ -162,6 +162,7 @@ val externalApiHosts = listOf(
     "openapi.naver.com",        // 네이버 검색
     "googleapis.com",           // YouTube Data / Places / Directions
     "apis.data.go.kr",          // 공공데이터포털
+    "challenges.cloudflare.com", // Turnstile 사람 확인
 )
 
 /**

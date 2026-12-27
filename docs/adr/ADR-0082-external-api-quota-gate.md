@@ -51,6 +51,7 @@ YouTube Data API 는 일 10,000 **units** 이고 `search.list` 가 건당 100 un
 | `YOUTUBE_DATA` | 10,000 | unit | 제공자 공표 (search=100, videos=1) |
 | `GOOGLE_PLACES` | 1,000 | call | **자체 상한** — 무과금이지만 상한 없이 돌리지 않는다 |
 | `GOOGLE_DIRECTIONS` | 설정값 | call | 자체 상한 (Essentials 무료 구간 고정) |
+| `TURNSTILE` | 100,000 | call | **자체 상한** — 무료 요금제는 횟수 제한이 없다. 넘으면 확인을 건너뛴다 (ADR-0120) |
 | `DATA_GO_KR` | `null` | call | **제공자가 공개하지 않음** → 관측만 |
 | `EXCHANGE_*`(퀀트) | `null` | call | 일일 무료 쿼터 개념 없음 → 관측만 |
 

@@ -7,6 +7,7 @@ import { loadMapSdk, onMapRejected } from '../maps/mapGate';
 
 const open = { free: true } as unknown as MapSdk;
 vi.mock('../../../api/placeApi', () => ({ acquireMapLoad: vi.fn() }));
+vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => 'token') }));
 vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => open) } }));
 
 const naverScripts = () => [...document.querySelectorAll('script')].filter((script) => script.src.includes('oapi.map.naver.com'));
@@ -20,7 +21,7 @@ describe('어느 지도를 띄울지', () => {
     const naver = withNaver(); permit.mockResolvedValue('NAVER');
     expect(await loadMapSdk('ko')).toBe(naver);
     expect(await loadMapSdk('ko')).toBe(naver);
-    expect(permit).toHaveBeenCalledTimes(2);
+    expect(permit.mock.calls).toEqual([['token'], ['token']]);
   });
   it('허가 답이 오기 전에는 네이버 스크립트를 붙이지 않는다', async () => {
     let answer!: (map: 'NAVER') => void; permit.mockReturnValue(new Promise((resolve) => { answer = resolve; }));

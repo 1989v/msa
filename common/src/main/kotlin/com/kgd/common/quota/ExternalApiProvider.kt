@@ -41,6 +41,9 @@ enum class ExternalApiProvider(
      * **막으면 로그인이 죽으므로 한도를 두지 않는다.** 여기 등록하는 목적은 계측이다.
      */
     GOOGLE_OAUTH("google-oauth", null, QuotaUnit.CALL),
+
+    /** Cloudflare Turnstile 확인 — 무료 요금제는 횟수 제한이 없지만 **자체 상한**을 둔다. 넘으면 확인을 건너뛴다 (ADR-0120) */
+    TURNSTILE("turnstile", 100_000, QuotaUnit.CALL),
     ;
 
     /** 한도가 없으면 막지 않고 세기만 한다 */

@@ -240,6 +240,15 @@ export default function PrivacyPage() {
                     </td>
                   </tr>
                   <tr>
+                    <td>Cloudflare Turnstile</td>
+                    <td>관광지 · 시장 · 카페 매장 지도(지도를 불러오기 전에 자동 접속인지 확인)</td>
+                    <td>
+                      <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">
+                        Cloudflare Turnstile 개인정보 안내
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
                     <td>OpenFreeMap</td>
                     <td>관광지 · 시장 · 카페 매장 지도(네이버 지도를 쓸 수 없을 때 대신 불러옴)</td>
                     <td>
