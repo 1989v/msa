@@ -131,6 +131,9 @@ https://www.openstreetmap.org/copyright
 https://www.visitjeju.net/
 제주항공우주박물관 외관은 해안건축의 설계 소개와 건물 사진을 참고했다.
 https://www.haeahn.com/en/project/detail.do?prjctSeq=765
+박물관의 층별 안내도와 야외 전시 사진을 참고해 전시 공간을 구성했다. 입구 방향과 항공기 배치는 실제와 다를 수 있다. 사람과 차량의 움직임은 연출한 장면이다.
+https://www.jdc-jam.com/jamEng/visit/floor.do
+https://www.jdc-jam.com/jamEng/exhibit/outdoor.do
 용두암은 비짓제주와 한국민족문화대백과사전의 지형 설명을 참고했다.
 https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500469
 https://encykorea.aks.ac.kr/Article/E0074975
