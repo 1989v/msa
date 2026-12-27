@@ -13,8 +13,10 @@ export const verifiedCafeVolume = (drink: Pick<CafeDrink, 'cupVolumeMl'> & Parti
 export const volumeLabel = (drink: Pick<CafeDrink, 'sizeLabel' | 'cupVolumeMl' | 'servingBasis'> & Partial<Pick<CafeDrink, 'volumeSource' | 'volumeMl'>>): string => {
   const weight = drink.servingBasis?.match(/제공량\s*\(g\)\s*(\d+(?:\.\d+)?)/i)?.[1] ?? drink.servingBasis?.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*g(?:$|[^a-z])/i)?.[1];
   const amount = verifiedCafeVolume(drink) ? `${drink.cupVolumeMl}ml` : weight ? `${weight}g` : '용량 미표시';
-  return drink.sizeLabel ? `${drink.sizeLabel} · ${amount}` : amount;
+  return drink.sizeLabel && drink.sizeLabel !== amount ? `${drink.sizeLabel} · ${amount}` : amount;
 };
+/** Comparison rows carry no serving weight, so a weight-based recipe shows only its size name here. */
+export const recipeSize = (row: Parameters<typeof volumeLabel>[0]) => row.volumeSource === 'WEIGHT_ESTIMATE' ? row.sizeLabel : volumeLabel(row);
 
 
 export type CafeMetric = 'sugar' | 'caffeine' | 'kcal';

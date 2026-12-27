@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caffeineLabel, isCaffeineNone, volumeLabel } from '../cafeView';
+import { caffeineLabel, isCaffeineNone, recipeSize, volumeLabel } from '../cafeView';
 
 describe('카페인 상태 구분', () => {
   it('없음 필터에는 공식 0과 디카페인만 들어가며 미공개는 제외한다', () => {
@@ -20,6 +20,7 @@ describe('컵 용량 표기', () => {
   it('g은 무게로 남기고 미표시 용량은 구별한다', () => {
     expect(volumeLabel({ sizeLabel: null, cupVolumeMl: null, servingBasis: '1회 제공량(g) 310' })).toBe('310g');
     expect(volumeLabel({ sizeLabel: null, cupVolumeMl: null, servingBasis: '310 g' })).toBe('310g');
+    expect(volumeLabel({ sizeLabel: '370ml', cupVolumeMl: 370, volumeSource:'ROW', servingBasis: '370ml' })).toBe('370ml');
     expect(volumeLabel({ sizeLabel: null, cupVolumeMl: null, servingBasis: null })).toBe('용량 미표시');
   });
 });
@@ -59,4 +60,10 @@ it('requires source evidence for cached volume and never accepts brand size esti
   expect(cafeMetricValue({...row,volumeMl:400},'sugar','100ml')).toBe(2);
   expect(cafeMetricValue({...row,volumeSource:'BRAND_SIZE_TABLE'},'sugar','100ml')).toBeNull();
   expect(cafeMetricValue({...row,volumeSource:'ADMIN_VERIFIED'},'sugar','100ml')).toBe(2);
+});
+
+it('비교 요약은 중량으로만 공개된 음료를 용량 미표시로 적지 않는다', () => {
+  const row = { cupVolumeMl: null, volumeMl: null, servingBasis: null };
+  expect(recipeSize({ ...row, sizeLabel: 'Tall', volumeSource: 'WEIGHT_ESTIMATE' })).toBe('Tall');
+  expect(recipeSize({ ...row, sizeLabel: null, volumeSource: 'NONE' })).toBe('용량 미표시');
 });
