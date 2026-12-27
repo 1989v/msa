@@ -62,6 +62,10 @@ k8s/argocd/install.sh                                   # Argo + 워치독 (Argo
   - 평시 방지는 `scripts/kine-guard.{sh,service,timer}` — 10분마다 2,000행 청크로 최대 4만 행.
     **청크를 키우지 않는다**(큰 배치가 apiserver 를 굶기는 것이 위 장애의 원인이다)
 
+- **사이트 전체가 갑자기 느리면 바깥 전송량 상한부터 본다.** `egress-guard.timer`(노드 systemd, Argo 밖)가 이번 달 나간 양이
+  1TB 를 넘으면 내보내는 속도를 묶는다 — `journalctl -u egress-guard.service -n 3 -o cat`. 공개 버킷은 노드를 거치지 않아
+  세지 못하므로 만들지 않는다 (ADR-0121)
+
 - **테스트 게이트 한 번 실패 = 그 커밋의 모든 이미지 미생성.** `images.yml` 은 변경된 JVM
   서비스의 `./gradlew test` 를 이미지 빌드보다 **먼저 한 잡 안에서** 돌린다. 한 서비스가 깨지면
   잡이 exit 1 로 끝나 다른 서비스 이미지도 하나도 안 구워진다. 조용한 함정은 그 다음이다 —

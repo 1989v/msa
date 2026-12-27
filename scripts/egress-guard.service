@@ -1,0 +1,8 @@
+[Unit]
+Description=바깥 전송량을 월 무료 구간 안에 묶는다
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /root/egress-guard.py
+TimeoutStartSec=30

@@ -300,6 +300,7 @@ metadata:
     app.kubernetes.io/part-of: commerce-platform
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
@@ -307,10 +308,15 @@ spec:
     - hosts: [rt.1989v.com]
       secretName: rt-tls
   rules:
-    # ─── gateway WS/SSE bypass host (Cloudflare proxy OFF) ───
+    # ─── gateway SSE bypass host (Cloudflare proxy OFF) ───
+    # Cloudflare 를 거치지 않으므로 끊기면 안 되는 스트림만 연다. 일반 API 를 열면 원본에서 바로 받아 가
+    # 바깥 전송량 요금이 된다 (ADR-0121).
     - host: rt.1989v.com
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /api/v1/charts/stream/[^/]+/[^/]+$
+            pathType: ImplementationSpecific
+            backend: { service: { name: gateway, port: { name: http } } }
+          - path: /api/v1/strategies/[^/]+/paper/sse$
+            pathType: ImplementationSpecific
             backend: { service: { name: gateway, port: { name: http } } }

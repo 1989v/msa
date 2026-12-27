@@ -89,6 +89,14 @@ def main():
             for tail in ['/guides', '/guides/seoul']:
                 redirect('1989v.com', tail + query, 'https://place.1989v.com' + tail + query)
 
+            # 이름에 해시가 든 파일은 쿼리를 떼고, 쿼리로 판을 구분하는 파일은 그대로 낸다
+            for path in ['/assets/app.js', '/games/test/Build/0a1b.wasm.gz', '/dioramas/test/index.e1ca554d3bce3354.js',
+                         '/assets/a%0d%0aX-Injected:1.js']:
+                redirect('game.1989v.com', path + '?x=1&y=2', 'https://game.1989v.com' + path)
+            status, headers, body = fetch('game.1989v.com', '/games/test/game.js?v=3')
+            assert status == 200 and body == 'GAME-ASSET' and 'Location' not in headers, (status, headers)
+            count += 1
+
             # Local, preview and other service hosts keep their current routes.
             for host in ['localhost', '127.0.0.1', 'preview.example.com', 'blog.1989v.com', 'resume.1989v.com']:
                 for path in ['/games', '/games/test', '/place', '/place/attractions/123']:

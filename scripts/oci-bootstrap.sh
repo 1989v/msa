@@ -99,6 +99,19 @@ else
   log "kine-guard.sh 가 옆에 없어 건너뜀 — 레포에서 scripts/ 를 통째로 받아야 설치된다"
 fi
 
+# 바깥 전송량 상한 타이머 — 월 무료 구간을 넘기기 전에 내보내는 속도를 묶는다 (ADR-0121)
+if [[ -f "$(dirname "$0")/egress-guard.py" ]]; then
+  log "바깥 전송량 상한 설치"
+  install -m755 "$(dirname "$0")/egress-guard.py" /root/egress-guard.py
+  install -m644 "$(dirname "$0")/egress-guard.service" /etc/systemd/system/egress-guard.service
+  install -m644 "$(dirname "$0")/egress-guard.timer" /etc/systemd/system/egress-guard.timer
+  systemctl daemon-reload
+  systemctl enable --now egress-guard.timer
+  ok "egress-guard.timer 활성 (1분 주기)"
+else
+  log "egress-guard.py 가 옆에 없어 건너뜀 — 레포에서 scripts/ 를 통째로 받아야 설치된다"
+fi
+
 # kubeconfig 환경변수
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 

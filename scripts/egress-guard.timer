@@ -1,0 +1,10 @@
+[Unit]
+Description=바깥 전송량 확인 1분마다
+
+[Timer]
+OnBootSec=10s
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
