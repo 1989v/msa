@@ -7,6 +7,8 @@ import { openEngine } from '../maps/openEngine';
 vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
 // 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
+// 사람 확인은 visitorToken.test.ts 가 본다
+vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
 vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
 // 지도는 사람이 화면을 만진 뒤에 부른다
 Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });

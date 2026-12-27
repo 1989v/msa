@@ -3,6 +3,8 @@ import { acquireMapLoad } from '../../../api/placeApi';
 import { createPinClusterer, groupByScreen, mountPlaceMap, type PlaceMap } from '../placeMap';
 // 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
+// 사람 확인은 visitorToken.test.ts 가 본다
+vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
 vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
 
 type Listener = () => void;
