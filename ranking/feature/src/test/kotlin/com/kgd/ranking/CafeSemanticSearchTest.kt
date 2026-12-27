@@ -52,7 +52,7 @@ class CafeSemanticSearchTest : BehaviorSpec({
         cafeItem("mocha", "카페 모카"),
         cafeItem("sesame", "흑임자라떼"),
         cafeItem("paulbassett", "카페라떼"),
-        cafeItem("starbucks", "카페라떼"),
+        cafeItem("coffeebean", "카페라떼"),
     )
     fun search(q: String, match: String = "all", related: Boolean = false, page: Int = 0, size: Int = 200) = repository.search(CafeDrinkQuery(q = q, match = match, includeRelated = related, page = page, size = size), PageRequest.of(page, size))
     beforeSpec {
@@ -143,8 +143,8 @@ class CafeSemanticSearchTest : BehaviorSpec({
             repository.names("폴바셋").filter { it.brandSlug == null }.all { suggestion ->
                 repository.search(CafeDrinkQuery(q = "폴바셋", drinkName = suggestion.drinkName), PageRequest.of(0,20)).totalElements > 0
             } shouldBe true
-            search("스타벅스").content.map { it.brandSlug } shouldBe listOf("starbucks")
-            repository.search(CafeDrinkQuery(q = "폴바셋", brands = listOf("starbucks")), PageRequest.of(0,20)).totalElements shouldBe 0
+            search("커피빈").content.map { it.brandSlug } shouldBe listOf("coffeebean")
+            repository.search(CafeDrinkQuery(q = "폴바셋", brands = listOf("coffeebean")), PageRequest.of(0,20)).totalElements shouldBe 0
         }
         Then("hidden dictionary expansion disappears but real literal recipes remain") {
             dictionary = dictionary.copy(concepts = dictionary.concepts.map { if (it.id == "green-tea-latte") it.copy(searchVisible = false) else it })

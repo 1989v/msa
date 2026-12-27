@@ -25,8 +25,8 @@ class CafeSearchAliasTest : BehaviorSpec({
     val actualNames=setOf("말차 라떼","녹차라떼","Green Tea Latte")
     beforeSpec {
         em.transaction.begin()
-        (listOf(cafeItem("starbucks","말차 라떼"),cafeItem("mega","녹차라떼"),cafeItem("uzi","Green Tea Latte")) +
-            (1..24).map { cafeItem("starbucks","말차 과일${it}라떼") }).forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it.toDomain())) }
+        (listOf(cafeItem("coffeebean","말차 라떼"),cafeItem("mega","녹차라떼"),cafeItem("uzi","Green Tea Latte")) +
+            (1..24).map { cafeItem("coffeebean","말차 과일${it}라떼") }).forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it.toDomain())) }
         em.transaction.commit();em.clear()
     }
     afterSpec { em.close();factory.close() }

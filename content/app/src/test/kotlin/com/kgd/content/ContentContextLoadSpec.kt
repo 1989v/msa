@@ -247,7 +247,7 @@ class ContentContextLoadSpec(
                 caffeineStatus = com.kgd.ranking.domain.cafe.model.CaffeineStatus.DISCLOSED,
                 rawNutrition = emptyMap(), sourceUrl = "https://official.example/menu", checkedAt = today,
             )
-            val rows = listOf(row("starbucks", "녹차라떼", "20"), row("mega", "말차라떼", "1"),
+            val rows = listOf(row("coffeebean", "녹차라떼", "20"), row("mega", "말차라떼", "1"),
                 row("compose", "제주말차라떼", "2"), row("paik", "녹차", "0"),
                 row("ediya", "말차크림라떼", "1"), row("dunkin", "제주감귤주스", "10"),
                 row("twosome", "검증볼륨메뉴", "1", null), row("gongcha", "검증볼륨메뉴", "2", null, "100g"),
@@ -258,18 +258,18 @@ class ContentContextLoadSpec(
             query.names("제주").any { it.drinkName == "제주감귤주스" }.shouldBeTrue()
             fun search(q: String, match: String = "all", basis: String = "serving", page: Int = 0, size: Int = 200, direction: String = "asc") =
                 query.execute(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = q, match = match, basis = basis, page = page, size = size, direction = direction))
-            search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
+            search("녹차라떼").content.map { it.brandSlug } shouldBe listOf("coffeebean", "mega", "compose")
             search("녹차라떼").content.map { it.matchReason?.name } shouldBe listOf("EXACT_NAME", "REGISTERED_ALIAS", "REGISTERED_ALIAS")
             query.names("녹차라떼").single { it.drinkName == "말차라떼" }.matchReason?.name shouldBe "REGISTERED_ALIAS"
             search("녹차라떼", page = 1, size = 1).content.single().brandSlug shouldBe "mega"
             search("제주").content.map { it.brandSlug }.toSet() shouldBe setOf("compose", "dunkin")
-            query.execute(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼")).content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            query.execute(CafeDrinkQuery(q = "제주", drinkName = "녹차라떼")).content.map { it.brandSlug }.toSet() shouldBe setOf("coffeebean", "mega", "compose")
             search("말차크림라떼").content.map { it.brandSlug } shouldBe listOf("ediya")
-            search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            search("말차크림라떼", "related").content.map { it.brandSlug }.toSet() shouldBe setOf("coffeebean", "mega", "compose")
             search("말차크림라떼", "related").content.all { it.matchReason?.name == "RELATED" }.shouldBeTrue()
             val grouped = query.grouped(com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼"))
-            grouped.brandGroups!!.map { it.brandSlug } shouldBe listOf("starbucks", "mega", "compose")
-            query.compare("말차라떼", com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼", match = "exact")).single().brandSlug shouldBe "starbucks"
+            grouped.brandGroups!!.map { it.brandSlug } shouldBe listOf("coffeebean", "mega", "compose")
+            query.compare("말차라떼", com.kgd.ranking.application.cafe.dto.CafeDrinkQuery(q = "녹차라떼", match = "exact")).single().brandSlug shouldBe "coffeebean"
             listOf("asc", "desc").forEach { direction ->
                 val measured = search("검증볼륨메뉴", basis = "100ml", size = 1, direction = direction)
                 measured.totalElements shouldBe 3
@@ -284,12 +284,12 @@ class ContentContextLoadSpec(
                 override fun areas(parent: String?) = listOf(CafeArea("1100000000", "서울", "PROVINCE", null, 37.5, 127.0, "https://official.example/area"))
                 override fun area(code: String): CafeArea? = null
                 override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) =
-                    listOf("starbucks", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
+                    listOf("coffeebean", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
                 override fun replace(snapshot: CafeStoreSnapshot): Int = error("read-only fixture")
             }
             val nearby = CafeNearbyService(storeFixture, ctx.getBean(CafeDrinkRepositoryPort::class.java), true)
             val local = nearby.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), q = "녹차라떼", drinkName = "말차라떼", groupByBrand = true))
-            local.brandGroups.map { it.brandSlug }.toSet() shouldBe setOf("starbucks", "mega", "compose")
+            local.brandGroups.map { it.brandSlug }.toSet() shouldBe setOf("coffeebean", "mega", "compose")
             val relatedLocal = nearby.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), q = "말차크림라떼", groupByBrand = true))
             relatedLocal.brandGroups.map { it.brandSlug } shouldBe listOf("ediya")
 
