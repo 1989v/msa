@@ -8,13 +8,14 @@ import hashlib
 import importlib
 import json
 import multiprocessing
+import ssl
 import os
 from pathlib import Path
 import re
 import threading
 import time
 from urllib.parse import urlparse, urlencode, urljoin
-from urllib.request import Request, build_opener, HTTPRedirectHandler, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, urlopen
 import uuid
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
@@ -47,9 +48,18 @@ class SafeRedirect(HTTPRedirectHandler):
         # Every hop must return to Fetcher for validation/accounting/throttling.
         return None
 
+# Intermediates that official servers omit from the handshake; each chains to a root already in the system store.
+EXTRA_INTERMEDIATES = Path(__file__).parent / 'certs'
+
+def tls_context():
+    context = ssl.create_default_context()
+    for certificate in sorted(EXTRA_INTERMEDIATES.glob('*.pem')):
+        context.load_verify_locations(certificate)
+    return context
+
 def _network_worker(url, data, headers, timeout, limit, conn):
     try:
-        with build_opener(SafeRedirect()).open(Request(url, data=data, headers=headers), timeout=timeout) as response:
+        with build_opener(SafeRedirect(), HTTPSHandler(context=tls_context())).open(Request(url, data=data, headers=headers), timeout=timeout) as response:
             conn.send(('ok', response.read(limit + 1), dict(response.headers)))
     except HTTPError as error:
         conn.send(('http', error.code, dict(error.headers)))
@@ -294,6 +304,9 @@ def normalize_result(run_id, brand, result):
             'milkStatus': details.get('milkStatus') if details.get('milkStatus') in STATES else ('partial' if result.get('milk') else 'unknown'),
             'rows': rows, 'milk': recipe_milk, 'observations': without_observation_nulls(observations[:1000]), 'details': without_observation_nulls(details)}
 
+# Brands waiting for reuse permission; same list as CafeBrandHold in the ranking domain.
+HELD_BRANDS = frozenset({'starbucks', 'dalkomm', 'yogerpresso'})
+
 def registry():
     result = {}
     for name in ('src.cafe_brands_a', 'src.cafe_brands_b'):
@@ -312,7 +325,7 @@ def write_report(path, report):
 
 def run(args):
     brands = registry()
-    selected = args.brands.split(',') if args.brands else sorted(brands)
+    selected = args.brands.split(',') if args.brands else sorted(set(brands) - HELD_BRANDS)
     if any(brand not in brands for brand in selected):
         raise ValueError('unknown_brand')
     run_id = args.run_id or str(uuid.uuid4())

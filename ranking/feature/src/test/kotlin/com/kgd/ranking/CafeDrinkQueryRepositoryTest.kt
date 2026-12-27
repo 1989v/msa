@@ -8,6 +8,7 @@ import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepos
 import com.querydsl.jpa.impl.JPAQueryFactory
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.assertions.throwables.shouldThrow
+import com.kgd.ranking.domain.cafe.model.CafeBrandHold
 import com.kgd.ranking.domain.cafe.model.CafeDrinkKey
 import io.kotest.matchers.shouldBe
 import org.hibernate.cfg.Configuration
@@ -181,6 +182,26 @@ class CafeDrinkQueryRepositoryTest : BehaviorSpec({
             } finally {
                 em.transaction.begin()
                 em.createQuery("delete from CafeEffectiveDrinkJpaEntity where brandSlug like 'ex-%'").executeUpdate()
+                em.transaction.commit(); em.clear()
+            }
+        }
+        Then("이용 허락을 기다리는 브랜드는 저장돼 있어도 어떤 공개 조회에도 나오지 않는다") {
+            val held = CafeBrandHold.slugs.map { cafeItem(it, "보류 전용 음료").toDomain() }
+            em.transaction.begin()
+            held.forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it)) }
+            em.transaction.commit(); em.clear()
+            try {
+                val name = CafeDrinkResponse.of(held.first()).drinkName!!
+                repository.search(CafeDrinkQuery(brands = CafeBrandHold.slugs.toList()), PageRequest.of(0, 50)).totalElements shouldBe 0L
+                held.map { repository.find(CafeDrinkKey.of(it)) } shouldBe held.map { null }
+                repository.names(name) shouldBe emptyList()
+                repository.names("스타벅스") shouldBe emptyList()
+                repository.variants(name) shouldBe emptyList()
+                repository.brands().map { it.brandSlug } shouldBe listOf("a", "b")
+                repository.groups().sumOf { it.count } shouldBe 4L
+            } finally {
+                em.transaction.begin()
+                em.createQuery("delete from CafeEffectiveDrinkJpaEntity where menuName = '보류 전용 음료'").executeUpdate()
                 em.transaction.commit(); em.clear()
             }
         }

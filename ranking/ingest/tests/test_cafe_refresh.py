@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import ssl
 import time
 import unittest
 from unittest.mock import patch
@@ -10,7 +11,7 @@ from types import SimpleNamespace
 from urllib.error import HTTPError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
-from src.cafe_refresh import BudgetError, Fetcher, SafeRedirect, collect_brand, normalize_result, registry, request_key, rotate, write_report, run, unsuccessful, bounded_http
+from src.cafe_refresh import BudgetError, Fetcher, SafeRedirect, collect_brand, normalize_result, registry, request_key, rotate, write_report, run, tls_context, unsuccessful, bounded_http
 
 class Response(io.BytesIO):
     def __init__(self, body, headers=None):
@@ -22,6 +23,23 @@ class Opener:
         self.calls.append((request.full_url, timeout)); return Response(*self.response)
 
 class CafeRefreshRuntimeTest(unittest.TestCase):
+    def test_default_run_skips_brands_waiting_for_permission(self):
+        collected = []
+        def collect(module, brand, *_):
+            collected.append(brand)
+            return {'status': 'failed', 'rows': [], 'observations': [], 'details': {}}
+        args = SimpleNamespace(brands=None, run_id='run', dry_run=True, report=str(Path(tempfile.mkdtemp()) / 'r.json'), base_url='http://fixture', request_timeout=1, min_interval=1.3, max_requests=1, run_timeout=60, brand_timeout=1, api_timeout=1, workers=1)
+        with patch('src.cafe_refresh.api_json', return_value=[]), patch('src.cafe_refresh.collect_brand', side_effect=collect):
+            run(args)
+        self.assertEqual(set(registry()) - set(collected), {'starbucks', 'dalkomm', 'yogerpresso'})
+
+    def test_extra_intermediates_keep_verification_on(self):
+        context = tls_context()
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        names = [dict(part[0] for part in ca['subject']).get('commonName') for ca in context.get_ca_certs()]
+        self.assertIn('GlobalSign GCC R3 DV TLS CA 2020', names)
+
     def test_registry_all_distinct_brands(self):
         self.assertEqual(len(registry()), 23)
         self.assertTrue(all(config['seeds'] and config['hosts'] for _, config in registry().values()))

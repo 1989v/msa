@@ -1643,7 +1643,7 @@ export function cafeMeta({ filtered = false, detail = false, drinkKey = undefine
   }
   return {
     title: '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
-    description: '스타벅스·메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드 공식 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
+    description: '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드 공식 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
     canonical: rankUrl(drinkKey ? `/cafe/drinks/${encodeURIComponent(drinkKey)}` : '/cafe'),
     noindex: filtered || detail,
     image: ogCardUrl(RANK_ORIGIN, 'rank'),

@@ -21,6 +21,8 @@ import java.time.LocalDate
 @Repository
 class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val queryFactory: JPAQueryFactory, private val concepts: CafeSearchConceptPort? = null, private val milk: CafeRefreshEvidenceProvider? = null) {
     private val drink = PathBuilder(CafeEffectiveDrinkJpaEntity::class.java, "drink")
+    // Every public read starts from this predicate.
+    private val published = drink.getString("brandSlug").notIn(CafeBrandHold.slugs)
 
     // Stored drinkName already contains literal presentation normalization, never synonym replacement.
     private val canonicalName = drink.getString("drinkName").lower()
@@ -130,7 +132,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         if (statuses.isNotEmpty()) where.and(drink.getEnum("caffeineStatus", CaffeineStatus::class.java).`in`(statuses))
         query.maxKcal?.let { where.and(drink.getNumber("kcal", BigDecimal::class.java).loe(it)) }
         // Facets cover all matching rows, independently of pagination and selected size.
-        val sizeLabels = queryFactory.select(drink.getString("sizeLabel")).distinct().from(drink).where(where)
+        val sizeLabels = queryFactory.select(drink.getString("sizeLabel")).distinct().from(drink).where(published).where(where)
             .orderBy(drink.getString("sizeLabel").asc()).fetch().filterNotNull().filter { it.isNotBlank() }
         query.sizeLabel?.let { where.and(drink.getString("sizeLabel").eq(it)) }
         val field = when (query.sort) {
@@ -153,18 +155,18 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val relevance = if (term == null) CaseBuilder().`when`(canonicalName.isNull).then(0).otherwise(0) else CaseBuilder()
             .`when`(tierPredicate(term, CafeMatchType.EXACT, dictionary)).then(0)
             .`when`(tierPredicate(term, CafeMatchType.SIMILAR, dictionary)).then(1).otherwise(2)
-        val content = queryFactory.selectFrom(drink).where(where)
+        val content = queryFactory.selectFrom(drink).where(published).where(where)
             .orderBy(relevance.asc(), (if (query.direction == "desc") metric.desc() else metric.asc()).nullsLast(), drink.getString("brandSlug").asc(),
                 drink.getString("menuName").asc(), drink.getString("temperature").asc(),
                 drink.getString("sizeLabel").asc(), drink.getEnum("caffeineStatus", CaffeineStatus::class.java).asc())
             .offset(pageable.offset).limit(pageable.pageSize.toLong()).fetch()
-        val count = queryFactory.select(drink.count()).from(drink).where(where).fetchOne() ?: 0L
+        val count = queryFactory.select(drink.count()).from(drink).where(published).where(where).fetchOne() ?: 0L
         return CafeDrinkPage(content.map { annotate(CafeDrinkResponse.of(it.toDomain()), term, dictionary, milkProducts) }, count, query.page, query.size, sizeLabels)
     }
 
     fun find(key: String): CafeDrinkResponse? {
         val fields = CafeDrinkKey.fields(key) ?: return null
-        val row = queryFactory.selectFrom(drink).where(
+        val row = queryFactory.selectFrom(drink).where(published).where(
             drink.getString("brandSlug").eq(fields[0]), drink.getString("menuName").eq(fields[1]),
             drink.getString("temperature").eq(fields[2]), drink.getString("sizeLabel").eq(fields[3]),
             drink.getEnum("caffeineStatus", CaffeineStatus::class.java).eq(CaffeineStatus.valueOf(fields[4])),
@@ -203,7 +205,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val reason = CaseBuilder().`when`(tierPredicate(input, CafeMatchType.EXACT, dictionary)).then(0)
             .`when`(if (explicitSimilar.hasValue()) similar.and(explicitSimilar) else canonicalName.isNull.and(canonicalName.isNotNull)).then(2)
             .`when`(similar).then(1).otherwise(4).min()
-        val menus = queryFactory.select(name, brands, count, tier, reason).from(drink).where(predicate).groupBy(name)
+        val menus = queryFactory.select(name, brands, count, tier, reason).from(drink).where(published).where(predicate).groupBy(name)
             .orderBy(tier.asc(), priorityOrder.desc(), brands.desc(), count.desc(), name.asc()).limit(20).fetch().map { row ->
                 CafeDrinkNameCount(row.get(name)!!, row.get(brands)!!.toInt(), row.get(count)!!,
                     when (row.get(tier)) { 0 -> CafeMatchType.EXACT; 1 -> CafeMatchType.SIMILAR; else -> null }, concept?.id,
@@ -212,7 +214,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val brandSlugs = CafeBrandSearch.matching(q)
         val slug = drink.getString("brandSlug")
         val brandName = drink.getString("brandName")
-        val suggestions = if (brandSlugs.isEmpty()) emptyList() else queryFactory.select(slug, brandName, count).from(drink)
+        val suggestions = if (brandSlugs.isEmpty()) emptyList() else queryFactory.select(slug, brandName, count).from(drink).where(published)
             .where(slug.`in`(brandSlugs)).groupBy(slug, brandName).orderBy(brandName.asc()).limit(20).fetch().map {
                 CafeDrinkNameCount(it.get(brandName)!!, 1, it.get(count)!!, brandSlug = it.get(slug))
             }
@@ -222,13 +224,13 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
     fun variants(name: String): List<CafeDrinkResponse> {
         val dictionary = dictionary()
         val milkProducts = evidence()
-        return queryFactory.selectFrom(drink).where(searchPredicate(name, true, "all", false, dictionary)).fetch()
+        return queryFactory.selectFrom(drink).where(published).where(searchPredicate(name, true, "all", false, dictionary)).fetch()
             .map { annotate(CafeDrinkResponse.of(it.toDomain()), name, dictionary, milkProducts) }
     }
 
     fun groups(): List<CafeGroupCount> {
         val group = drink.getString("drinkGroup")
-        return queryFactory.select(group, drink.count()).from(drink).groupBy(group).orderBy(group.asc())
+        return queryFactory.select(group, drink.count()).from(drink).where(published).groupBy(group).orderBy(group.asc())
             .fetch().map { CafeGroupCount(it.get(group)!!, it.get(drink.count())!!) }
     }
 
@@ -238,7 +240,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val name = drink.getString("brandName")
         val url = drink.getString("sourceUrl")
         val checked = drink.getDate("checkedAt", LocalDate::class.java)
-        return queryFactory.select(slug, name, url, checked, drink.count()).from(drink)
+        return queryFactory.select(slug, name, url, checked, drink.count()).from(drink).where(published)
             .groupBy(slug, name, url, checked).fetch().groupBy { it.get(slug)!! }.map { (brand, rows) ->
                 CafeBrandCount(brand, rows.first().get(name)!!, rows.sumOf { it.get(drink.count())!! },
                     rows.mapNotNull { it.get(url) }.distinct().sorted(), rows.mapNotNull { it.get(checked) }.max())
