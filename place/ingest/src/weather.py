@@ -11,10 +11,12 @@
 
 새 발표본이 옛 발표본을 바꾼다(place 가 발표 시각이 같거나 새로울 때만 덮는다). 한 단위가 실패해도 다음 단위는 받고,
 실패한 단위의 이전 발표본은 그대로 둔다. 한도 초과(429 · resultCode=22)면 그 API 를 그날 멈추고 받은 몫만 보낸다.
+단기는 원천이 몇 격자를 늦게 올릴 때가 있어(`NO_DATA`) 못 받은 격자만 잠시 뒤 다시 묻는다.
 """
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timedelta
 
 from src import datagokr, place_client, weather_grid
@@ -32,6 +34,12 @@ PUBLISH_DELAY = timedelta(minutes=10)
 SHORT_PAGE_ROWS = 1500
 #: 한 회차 상한 = 고유 격자 243 + 여유. 하루 2회차 540 < 한도 1,000.
 SHORT_BUDGET = 270
+#: 못 받은 격자를 다시 묻는 횟수와 간격. 다시 부른 것도 SHORT_BUDGET 에서 뺀다.
+#: 횟수나 간격을 늘리면 CronJob 의 activeDeadlineSeconds 안에 끝나는지 본다.
+RETRY_ROUNDS = 2
+RETRY_WAIT_SEC = 120
+#: 다시 물어도 못 받은 격자가 이 비율 이하면 성공으로 친다. 그 격자는 이전 발표본이 남는다.
+MISSING_ALLOWED_RATIO = 0.02
 #: 한 회차 상한 = 육상 10 + 기온 regId(2026-10-02 매핑 163) + 여유. 하루 1회.
 MID_BUDGET = 200
 #: 중기 발표 시각 — 기상청은 중기예보를 18시에만 발표한다.
@@ -140,14 +148,31 @@ def run_short(key: str, now: datetime, client: datagokr.Client | None = None, ar
     base = short_base(now)
     grids = sorted({(a["nx"], a["ny"]) for a in areas})
     log(f"단기 발표 {base:%Y-%m-%d %H:%M} · 격자 {len(grids)}")
-    run = datagokr.run_units(grids, lambda g: short_record(fetch_short(client, g[0], g[1], base)), log)
-    records = [r for r in run.results.values() if r]
-    pushed = _push_short(records) if records else {"applied": 0, "sigungu": 0}
-    summary = {"api": SHORT_API, "calls": client.calls, "units": len(grids), "received": len(records),
-               "applied": pushed["applied"], "sigungu": pushed["sigungu"], "failed": bool(run.failed),
+
+    def fetch(grid: tuple[int, int]) -> dict:
+        return short_record(fetch_short(client, *grid, base))
+
+    run = datagokr.run_units(grids, fetch, log)
+    # 기다리는 동안 받은 몫이 묶이지 않게 먼저 보낸다.
+    pushed = _push_short(list(run.results.values()))
+    for _ in range(RETRY_ROUNDS):
+        if not run.failed or run.stopped:
+            break
+        log(f"  못 받은 격자 {len(run.failed)}개 — {RETRY_WAIT_SEC}초 뒤 다시 묻는다")
+        time.sleep(RETRY_WAIT_SEC)
+        again = datagokr.run_units(run.failed, fetch, log)
+        for name, count in _push_short(list(again.results.values())).items():
+            pushed[name] += count
+        run.results.update(again.results)
+        # 예산이나 한도로 멈춰 묻지 못한 격자도 못 받은 것으로 남긴다.
+        run.failed = [g for g in run.failed if g not in again.results]
+        run.stopped = again.stopped
+    summary = {"api": SHORT_API, "calls": client.calls, "units": len(grids), "received": len(run.results),
+               "applied": pushed["applied"], "sigungu": pushed["sigungu"],
+               "failed": len(run.failed) > len(grids) * MISSING_ALLOWED_RATIO,
                "stopped": run.stopped, "base": base.strftime("%Y%m%d%H%M")}
-    log(f"API {SHORT_API} · 호출 {client.calls} · 격자 {len(records)}/{len(grids)} · 적재 {pushed['applied']} · "
-        f"캐시 갱신 시군구 {pushed['sigungu']}" + (f" · 실패 {run.failed}" if run.failed else "")
+    log(f"API {SHORT_API} · 호출 {client.calls} · 격자 {len(run.results)}/{len(grids)} · 적재 {pushed['applied']} · "
+        f"캐시 갱신 시군구 {pushed['sigungu']}" + (f" · 못 받음 {run.failed}" if run.failed else "")
         + (f" · 멈춤 {run.stopped}" if run.stopped else ""))
     return summary
 

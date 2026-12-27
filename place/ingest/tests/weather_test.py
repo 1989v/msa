@@ -15,6 +15,15 @@ SAMPLE = load("phase2-weather.json")
 SHORT_0500 = SAMPLE["shortForecast0500"]
 SHORT_1700 = SAMPLE["shortForecast1700"]
 AREAS = weather_grid.assign(SAMPLE["administrativeRegions"])
+NO_DATA = json.dumps({"response": {"header": {"resultCode": "03", "resultMsg": "NO_DATA"}}})
+
+
+@pytest.fixture(autouse=True)
+def waits(monkeypatch) -> list[float]:
+    """다시 묻기 전의 기다림을 실제로 쉬지 않고 기록만 한다."""
+    slept: list[float] = []
+    monkeypatch.setattr(weather.time, "sleep", slept.append)
+    return slept
 
 
 def _query(url: str) -> dict[str, str]:
@@ -103,12 +112,55 @@ def test_a_failed_grid_does_not_stop_the_rest_and_its_old_issue_is_left_alone(mo
     monkeypatch.setattr(place_client, "put_weather_short", lambda records: pushed.extend(records) or {"applied": len(records)})
     areas = [a for a in AREAS if a["sigunguCode"] in ("11110", "26350", "50110")]
     grids = sorted({(a["nx"], a["ny"]) for a in areas})
-    replies = [(500, "upstream")] + [(200, ok_body(_grid_items(nx, ny))) for nx, ny in grids[1:]]
+    replies = ([(500, "upstream")] + [(200, ok_body(_grid_items(nx, ny))) for nx, ny in grids[1:]]
+               + [(500, "upstream")] * weather.RETRY_ROUNDS)
     client, _ = _client(replies)
     summary = weather.run_short("K", datetime(2026, 10, 2, 17, 25), client=client, areas=areas)
     # 실패한 격자는 보내지 않는다 — place 는 받은 격자만 덮으므로 그 격자의 이전 발표본이 남는다
     assert {(r["nx"], r["ny"]) for r in pushed} == set(grids[1:])
     assert summary["failed"] is True
+
+
+def test_a_grid_published_late_is_asked_again_after_the_rest_is_pushed(monkeypatch, waits):
+    pushed: list[tuple[int, list]] = []
+    monkeypatch.setattr(place_client, "put_weather_short",
+                        lambda records: pushed.append((len(waits), [(r["nx"], r["ny"]) for r in records]))
+                        or {"applied": len(records), "sigungu": len(records)})
+    areas = [a for a in AREAS if a["sigunguCode"] in ("11110", "26350", "50110")]
+    late, *rest = sorted({(a["nx"], a["ny"]) for a in areas})
+    client, fake = _client([(200, NO_DATA)] + [(200, ok_body(_grid_items(*g))) for g in rest]
+                           + [(200, NO_DATA), (200, ok_body(_grid_items(*late)))])
+    summary = weather.run_short("K", datetime(2026, 10, 2, 17, 25), client=client, areas=areas)
+    # 받은 격자는 기다리기 전에, 늦은 격자는 두 번 기다린 뒤에 보낸다. 다시 묻는 것은 못 받은 격자뿐이다
+    assert pushed == [(0, rest), (2, [late])]
+    assert waits == [weather.RETRY_WAIT_SEC] * 2 and len(fake.sent) == len(rest) + 3
+    assert (summary["received"], summary["applied"], summary["failed"]) == (3, 3, False)
+
+
+@pytest.mark.parametrize("missing, failed", [(4, False), (5, True)])
+def test_a_few_missing_grids_pass_but_more_than_two_percent_fail(monkeypatch, missing, failed):
+    monkeypatch.setattr(place_client, "put_weather_short", lambda records: {"applied": len(records)})
+    empty = set(sorted({(a["nx"], a["ny"]) for a in AREAS})[:missing])
+
+    def source(url: str) -> tuple[int, str]:
+        q = _query(url)
+        grid = (int(q["nx"]), int(q["ny"]))
+        return 200, NO_DATA if grid in empty else ok_body(_grid_items(*grid, SHORT_0500[:1]))
+
+    client = datagokr.Client(key="K", api=weather.SHORT_API, budget=weather.SHORT_BUDGET, gap_sec=0, fetch=source)
+    summary = weather.run_short("K", datetime(2026, 10, 2, 5, 25), client=client, areas=AREAS)
+    assert summary["received"] == 243 - missing and summary["failed"] is failed
+    assert summary["calls"] == 243 + missing * weather.RETRY_ROUNDS <= weather.SHORT_BUDGET
+
+
+def test_grids_left_unasked_when_the_quota_ends_still_count_as_missing(monkeypatch, waits):
+    monkeypatch.setattr(place_client, "put_weather_short", lambda records: {"applied": len(records)})
+    areas = [a for a in AREAS if a["sigunguCode"] in ("11110", "26350", "50110")]
+    client, fake = _client([(200, NO_DATA)] * 3 + [(200, LIMIT_XML)])
+    summary = weather.run_short("K", datetime(2026, 10, 2, 5, 25), client=client, areas=areas)
+    # 한도가 끝났으면 더 기다리지 않는다. 다시 묻지 못한 격자도 못 받은 것이다
+    assert summary["stopped"] and summary["failed"] is True
+    assert len(waits) == 1 and len(fake.sent) == 4
 
 
 def test_quota_stops_the_short_api_and_pushes_what_was_received(monkeypatch):
