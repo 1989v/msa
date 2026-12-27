@@ -224,10 +224,13 @@ chmod 600 ~/.config/1989v/tour.env
 ## 배포 전 확인
 
 ```bash
+scripts/ci/place-ingest-test.sh                 # 전체 테스트(운영 이미지와 같은 파이썬, Docker 필요)
 cd place/ingest && python3 -m tests.smoke_test
 ```
 
-가짜 place API 로 수집 경로를 끝까지 태운다. CI 게이트가 아니라 수동 확인이고, 잡으려는 건
+전체 테스트는 모든 푸시의 `ci.yml` 과 이미지 빌드 직전(`images.yml`)에 돌고, 실패하면 이미지를 굽지 않는다.
+
+`smoke_test` 는 가짜 place API 로 수집 경로를 끝까지 태운다. CI 게이트가 아니라 수동 확인이고, 잡으려는 건
 하나다 — **원천이 빈 개요를 준 것과 429·네트워크 실패를 섞지 않는가.**
 
 ## 진단

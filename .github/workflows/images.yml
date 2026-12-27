@@ -395,6 +395,9 @@ jobs:
             if [[ "$svc" == "season-walk" ]]; then
               node --test "$ctx"/tests/*.test.mjs
             fi
+            if [[ "$svc" == "place-ingest" ]]; then
+              scripts/ci/place-ingest-test.sh
+            fi
             echo "── docker buildx build → $REGISTRY/$svc:$TAG"
             # FE 는 OAuth client_id 를 빌드 타임에 굽는다(Vite 는 런타임 주입이 안 된다).
             # 시크릿 미설정이면 빈 값으로 빌드돼 로그인 버튼만 비활성 — 빌드는 실패시키지 않는다.
