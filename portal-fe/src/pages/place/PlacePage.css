@@ -355,10 +355,9 @@
 }
 
 /* 본문 안의 조작 요소는 **내용만큼만** 넓다. .place-detail 이 세로 flex 라 기본값(stretch)
-   으로 두면 찜 버튼·분류 칩·지도 버튼이 1360px 로 늘어난다 — 좁은 칸에 있을 때는
+   으로 두면 찜 버튼·지도 버튼이 1360px 로 늘어난다 — 좁은 칸에 있을 때는
    안 보이던 문제다. 지도만 예외로 전체 폭을 쓴다(넓을수록 쓸모 있는 유일한 요소). */
-.place-body-stacked .place-detail > .favorite-btn,
-.place-body-stacked .place-detail-lead > .place-chip {
+.place-body-stacked .place-detail > .favorite-btn {
   align-self: flex-start;
 }
 
@@ -1439,12 +1438,69 @@ a.place-card:focus-visible {
   color: var(--ko-text-secondary);
 }
 
-/* 행동 줄 — 길찾기 · 문의 전화 */
+/* 분류 — 누를 수 없는 글자다. 칩으로 그리면 버튼으로 읽힌다 */
+.place-detail-category {
+  margin: -0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ko-text-secondary);
+}
+
+/* 행동 줄 — 첫 줄은 길찾기 둘(반씩), 둘째 줄은 전화 · 지도 · 공유 */
 .place-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 34rem;
+}
+
+.place-detail-actions-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.place-detail-actions-main .place-btn {
+  min-height: 48px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.place-detail-actions-main .place-detail-go,
+.place-detail-actions-main .place-detail-go:hover:not(:disabled) {
+  background: var(--ko-text-primary);
+  border-color: var(--ko-text-primary);
+  color: var(--ko-surface-0);
+}
+
+.place-detail-actions-main .place-btn:focus-visible {
+  outline: var(--ko-focus-ring);
+  outline-offset: 3px;
+}
+
+.place-detail-actions-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.place-detail-actions-more .place-btn,
+.place-detail-share .share-panel__btn {
+  min-height: 44px;
+}
+
+/* 옆 버튼과 같은 모양 — 공용 공유 버튼은 테두리만 있는 작은 버튼이다 */
+.place-detail-share .share-panel__btn {
+  padding: 0.5rem 0.9rem;
+  border-color: var(--ko-border-default);
+  border-radius: 0.5rem;
+  background: var(--ko-surface-1);
+  color: var(--ko-text-primary);
+  font-size: 0.9rem;
+}
+
+.place-detail-share {
+  max-width: 100%;
 }
 
 .place-detail-phone {

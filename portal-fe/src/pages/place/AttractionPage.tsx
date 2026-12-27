@@ -43,7 +43,7 @@ import AttractionMarket from './AttractionMarket';
 import AttractionConditions from './AttractionConditions';
 import AttractionInfoTabs, { infoTabsShown } from './AttractionInfoTabs';
 import AttractionActionBar, { AttractionJumpNav, jumpSectionId, type JumpTarget } from './AttractionActionBar';
-import { accessView } from './accessLines';
+import { ACCESS_COPY, accessView } from './accessLines';
 import { useMediaQuery } from './useMediaQuery';
 import { takeSsrAttraction } from './ssrAttractionData';
 import { googleMapsDirectionsUrl, googleMapsSearchUrl } from './googleMaps';
@@ -93,8 +93,8 @@ import { newViewId } from '../../analytics/identity';
 import { installFlushOnLeave, track } from '../../analytics/tracker';
 
 const UI = {
-  ko: { marketMap: '시장 지도', summary: '방문 요약', region: '지역 안 위치', explore: (p: string) => `${p} 둘러보기`, similar: '다른 지역의 비슷한 곳', related: '여기 온 사람들이 함께 간 곳', back: '← 관광지 탐색', info: '이용 안내', photos: '사진', more: '본문 전체 보기', parkingFee: '주차요금', map: '구글 지도에서 보기', directions: '길찾기', notFound: '관광지를 찾을 수 없습니다.', failed: '정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', loading: '불러오는 중…', retry: '다시 불러오기', retrying: '다시 불러오는 중…', noPhotos: '등록된 사진이 없습니다.' },
-  en: { marketMap: 'Market map', summary: 'Visit summary', region: 'In the area', explore: (p: string) => `Explore ${p}`, similar: 'Similar places in other regions', related: 'Where visitors also went', back: '← Explore Korea', info: 'Visitor info', photos: 'Photos', more: 'Read the full description', parkingFee: 'Parking fee', map: 'Open in Google Maps', directions: 'Directions', notFound: 'Attraction not found.', failed: 'Could not load this page. Please try again in a moment.', loading: 'Loading…', retry: 'Try again', retrying: 'Retrying…', noPhotos: 'No photos available.' },
+  ko: { marketMap: '시장 지도', summary: '방문 요약', region: '지역 안 위치', explore: (p: string) => `${p} 둘러보기`, similar: '다른 지역의 비슷한 곳', related: '여기 온 사람들이 함께 간 곳', back: '← 관광지 탐색', info: '이용 안내', photos: '사진', more: '본문 전체 보기', parkingFee: '주차요금', map: '지도 보기', directions: '길찾기', notFound: '관광지를 찾을 수 없습니다.', failed: '정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', loading: '불러오는 중…', retry: '다시 불러오기', retrying: '다시 불러오는 중…', noPhotos: '등록된 사진이 없습니다.' },
+  en: { marketMap: 'Market map', summary: 'Visit summary', region: 'In the area', explore: (p: string) => `Explore ${p}`, similar: 'Similar places in other regions', related: 'Where visitors also went', back: '← Explore Korea', info: 'Visitor info', photos: 'Photos', more: 'Read the full description', parkingFee: 'Parking fee', map: 'View map', directions: 'Directions', notFound: 'Attraction not found.', failed: 'Could not load this page. Please try again in a moment.', loading: 'Loading…', retry: 'Try again', retrying: 'Retrying…', noPhotos: 'No photos available.' },
 } as const;
 
 /** 주변 검색 반경 — 명소 목록과 편의시설 캐로셀이 같은 값을 쓴다. */
@@ -222,7 +222,7 @@ export default function AttractionPage() {
   );
 
   /*
-   * 위치 지도는 「주변 탐색」이 그린다. 지도를 못 부르면 목록만 남고 「구글 지도에서 보기」 링크가
+   * 위치 지도는 「주변 탐색」이 그린다. 지도를 못 부르면 목록만 남고 「지도 보기」 링크가
    * 그 역할을 이어받는다 (data-sources.md §7).
    */
   /*
@@ -297,6 +297,8 @@ export default function AttractionPage() {
   }, [barEnabled, headerH, attraction?.contentId]);
 
   const hasMapKey = placeMapEnabled();
+  // Web Share 가 있으면 그것 하나, 없으면 복사 하나 — 하단 행동 바(AttractionActionBar)와 같은 기준
+  const shareChannels = typeof navigator.share === 'function' ? (['share'] as const) : (['copy'] as const);
   const lat = attraction?.latitude;
   const lng = attraction?.longitude;
   // 원천이 한반도 밖 좌표를 주는 레코드가 있다 — 그대로 찍으면 바다에 핀이 선다
@@ -475,83 +477,19 @@ export default function AttractionPage() {
                 {titleParts(attraction).secondary && (
                   <p className="place-detail-local">{titleParts(attraction).secondary}</p>
                 )}
-                <SharePanel
-                  shortUrl={attraction.shortUrl}
-                  url={attractionUrl(docLang, attraction.id)}
-                  title={attraction.title}
-                  lang={lang}
-                  onShare={(channel) =>
-                    track(
-                      'CLICK',
-                      {
-                        entityType: 'ATTRACTION',
-                        entityId: attraction.id,
-                        screenType: 'ATTRACTION_DETAIL',
-                        screenRef: id,
-                        sectionId: 'SHARE',
-                        payload: { kind: 'attraction', channel },
-                      },
-                      viewId,
-                    )
-                  }
-                />
                 {attraction.category && (
-                  <span className="place-chip active">{placeCategoryLabel(attraction.category, lang)}</span>
+                  <p className="place-detail-category">{placeCategoryLabel(attraction.category, lang)}</p>
                 )}
                 {attraction.tel && infoCenterPhone && <p className="place-detail-tel">{attraction.tel}</p>}
-                {/* 행동 줄 — 길찾기(화면 전용)와 문의 전화. 번호 모양이 없으면 원문만 글로 둔다.
+                {/* 행동 줄(화면 전용) — 길찾기 둘이 첫 줄을 반씩 쓰고, 전화 · 지도 · 공유가 그 아래다. 번호 모양이 없으면 원문만 글로 둔다.
                     방문 요약보다 위에 둔다 — 요약 칸이 길어도 길찾기가 첫 화면에 든다 */}
                 <div className="place-detail-actions" data-place-section="actions" ref={actionsRef}>
-                  {/* 지도 열기 — 선택 뒤 후속 행동이라 노출은 보내지 않는다(TrackedLink 를 쓰지 않는다).
-                      기본 동작(새 탭)은 그대로고, 계측이 이동을 막지 않는다 */}
-                  <a
-                    className="place-btn"
-                    href={googleMapsSearchUrl(attraction)}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() =>
-                      track(
-                        'CLICK',
-                        {
-                          entityType: 'ATTRACTION',
-                          entityId: attraction.id,
-                          screenType: 'ATTRACTION_DETAIL',
-                          screenRef: id,
-                          sectionId: 'MAP_LINK',
-                          payload: { kind: 'google_maps_search' },
-                        },
-                        viewId,
-                      )
-                    }
-                  >
-                    {L.map}
-                  </a>
-                  <a
-                    className="place-btn"
-                    href={googleMapsDirectionsUrl(attraction)}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() =>
-                      track(
-                        'CLICK',
-                        {
-                          entityType: 'ATTRACTION',
-                          entityId: attraction.id,
-                          screenType: 'ATTRACTION_DETAIL',
-                          screenRef: id,
-                          sectionId: 'DIRECTIONS',
-                          payload: { kind: 'google_maps_directions' },
-                        },
-                        viewId,
-                      )
-                    }
-                  >
-                    {L.directions}
-                  </a>
-                  {marketData && !marketError && (
+                  <div className="place-detail-actions-main">
                     <a
-                      className="place-btn"
-                      href={marketMapPath(lang, attraction.id)}
+                      className="place-btn place-detail-go"
+                      href={googleMapsDirectionsUrl(attraction)}
+                      target="_blank"
+                      rel="noreferrer"
                       onClick={() =>
                         track(
                           'CLICK',
@@ -560,21 +498,67 @@ export default function AttractionPage() {
                             entityId: attraction.id,
                             screenType: 'ATTRACTION_DETAIL',
                             screenRef: id,
-                            sectionId: 'SECTION_JUMP',
-                            payload: { target: 'market', source: 'actions' },
+                            sectionId: 'DIRECTIONS',
+                            payload: { kind: 'google_maps_directions' },
                           },
                           viewId,
                         )
                       }
                     >
-                      {L.marketMap}
+                      {L.directions}
                     </a>
-                  )}
-                  {phone &&
-                    (phone.href ? (
+                    <a
+                      className="place-btn"
+                      href={googleMapsDirectionsUrl(attraction, 'transit')}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() =>
+                        track(
+                          'CLICK',
+                          {
+                            entityType: 'ATTRACTION',
+                            entityId: attraction.id,
+                            screenType: 'ATTRACTION_DETAIL',
+                            screenRef: id,
+                            sectionId: 'DIRECTIONS',
+                            payload: { kind: 'google_maps_transit_directions' },
+                          },
+                          viewId,
+                        )
+                      }
+                    >
+                      {ACCESS_COPY[lang].directions}
+                    </a>
+                  </div>
+                  <div className="place-detail-actions-more">
+                    {phone &&
+                      (phone.href ? (
+                        <a
+                          className="place-btn place-detail-phone"
+                          href={phone.href}
+                          onClick={() =>
+                            track(
+                              'CLICK',
+                              {
+                                entityType: 'ATTRACTION',
+                                entityId: attraction.id,
+                                screenType: 'ATTRACTION_DETAIL',
+                                screenRef: id,
+                                sectionId: 'PHONE',
+                              },
+                              viewId,
+                            )
+                          }
+                        >
+                          {phone.text}
+                        </a>
+                      ) : (
+                        <span className="place-detail-phone">{phone.text}</span>
+                      ))}
+                    {marketData && !marketError && (
                       <a
-                        className="place-btn place-detail-phone"
-                        href={phone.href}
+                        className="place-btn"
+                        href={marketMapPath(lang, attraction.id)}
                         onClick={() =>
                           track(
                             'CLICK',
@@ -583,39 +567,66 @@ export default function AttractionPage() {
                               entityId: attraction.id,
                               screenType: 'ATTRACTION_DETAIL',
                               screenRef: id,
-                              sectionId: 'PHONE',
+                              sectionId: 'SECTION_JUMP',
+                              payload: { target: 'market', source: 'actions' },
                             },
                             viewId,
                           )
                         }
                       >
-                        {phone.text}
+                        {L.marketMap}
                       </a>
-                    ) : (
-                      <span className="place-detail-phone">{phone.text}</span>
-                    ))}
+                    )}
+                    {/* 지도 열기 — 선택 뒤 후속 행동이라 노출은 보내지 않는다(TrackedLink 를 쓰지 않는다).
+                        기본 동작(새 탭)은 그대로고, 계측이 이동을 막지 않는다 */}
+                    <a
+                      className="place-btn"
+                      href={googleMapsSearchUrl(attraction)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() =>
+                        track(
+                          'CLICK',
+                          {
+                            entityType: 'ATTRACTION',
+                            entityId: attraction.id,
+                            screenType: 'ATTRACTION_DETAIL',
+                            screenRef: id,
+                            sectionId: 'MAP_LINK',
+                            payload: { kind: 'google_maps_search' },
+                          },
+                          viewId,
+                        )
+                      }
+                    >
+                      {L.map}
+                    </a>
+                    <SharePanel
+                      className="place-detail-share"
+                      shortUrl={attraction.shortUrl}
+                      url={attractionUrl(docLang, attraction.id)}
+                      title={attraction.title}
+                      lang={lang}
+                      channels={shareChannels}
+                      onShare={(channel) =>
+                        track(
+                          'CLICK',
+                          {
+                            entityType: 'ATTRACTION',
+                            entityId: attraction.id,
+                            screenType: 'ATTRACTION_DETAIL',
+                            screenRef: id,
+                            sectionId: 'SHARE',
+                            payload: { kind: 'attraction', channel },
+                          },
+                          viewId,
+                        )
+                      }
+                    />
+                  </div>
                 </div>
-                {/* 가까운 역·정류장 — 길찾기 바로 아래(같은 「가는 법」 묶음). 첫 행동은 대중교통 길찾기, 보일 것이 없으면 절이 없다 */}
-                <AttractionAccess
-                  access={attraction.access}
-                  lang={lang}
-                  sectionId={secId('access')}
-                  directionsHref={googleMapsDirectionsUrl(attraction, 'transit')}
-                  onDirectionsClick={() =>
-                    track(
-                      'CLICK',
-                      {
-                        entityType: 'ATTRACTION',
-                        entityId: attraction.id,
-                        screenType: 'ATTRACTION_DETAIL',
-                        screenRef: id,
-                        sectionId: 'DIRECTIONS',
-                        payload: { kind: 'google_maps_transit_directions' },
-                      },
-                      viewId,
-                    )
-                  }
-                />
+                {/* 가까운 역·정류장 — 길찾기 바로 아래(같은 「가는 법」 묶음). 보일 것이 없으면 절이 없다 */}
+                <AttractionAccess access={attraction.access} lang={lang} sectionId={secId('access')} />
                 {summary && (
                   <section
                     className="place-visit"

@@ -1154,7 +1154,7 @@ describe('AttractionPage 계측 — 지도 열기 · 찜 배선', () => {
   it('구글 지도 링크 클릭 → CLICK MAP_LINK(ATTRACTION_DETAIL · screenRef 는 관광지 id), 기본 동작은 그대로', async () => {
     vi.mocked(fetchAttraction).mockResolvedValue(enriched);
     renderAt('/attractions/100');
-    const link = await screen.findByRole('link', { name: '구글 지도에서 보기' });
+    const link = await screen.findByRole('link', { name: '지도 보기' });
     vi.mocked(track).mockClear();
 
     expect(fireEvent.click(link)).toBe(true);
@@ -1169,7 +1169,7 @@ describe('AttractionPage 계측 — 지도 열기 · 찜 배선', () => {
   it('찜 버튼은 이 화면의 viewId 와 screenRef(관광지 id)를 받는다 — 지도 링크 CLICK 과 같은 view', async () => {
     vi.mocked(fetchAttraction).mockResolvedValue(enriched);
     renderAt('/attractions/100');
-    fireEvent.click(await screen.findByRole('link', { name: '구글 지도에서 보기' }));
+    fireEvent.click(await screen.findByRole('link', { name: '지도 보기' }));
     const mapClick = vi.mocked(track).mock.calls.find(([action, item]) => action === 'CLICK' && item.sectionId === 'MAP_LINK')!;
 
     const fav = screen.getByTestId('fav');
@@ -1209,31 +1209,32 @@ describe('AttractionPage 계측 — 길찾기 · 공유', () => {
       sectionId: 'DIRECTIONS', payload: { kind: 'google_maps_directions' },
     });
 
-    fireEvent.click(within(actions).getByRole('link', { name: '구글 지도에서 보기' }));
+    fireEvent.click(within(actions).getByRole('link', { name: '지도 보기' }));
     expect(clicks()[1][1]).toMatchObject({ sectionId: 'MAP_LINK', payload: { kind: 'google_maps_search' } });
   });
 
-  it('공유 막대의 복사·Web Share·X·LinkedIn 은 채널마다 CLICK SHARE(ATTRACTION · 관광지 id · ATTRACTION_DETAIL)', async () => {
+  it('공유는 행동 줄의 버튼 하나 — Web Share 가 있으면 공유, 없으면 링크 복사이고 그 채널로 CLICK SHARE', async () => {
     vi.mocked(fetchAttraction).mockResolvedValue(enriched);
-    renderAt('/attractions/100');
-    const panel = await screen.findByRole('group', { name: '공유' });
-    vi.mocked(track).mockClear();
-
-    fireEvent.click(within(panel).getByRole('button', { name: '링크 복사' }));
-    fireEvent.click(within(panel).getByRole('button', { name: '공유' }));
-    fireEvent.click(within(panel).getByRole('link', { name: /^X/ }));
-    fireEvent.click(within(panel).getByRole('link', { name: /^LinkedIn/ }));
-
-    const shares = clicks();
-    expect(shares.map(([, item]) => item)).toEqual(
-      (['copy', 'share', 'x', 'linkedin'] as const).map((channel) => ({
-        entityType: 'ATTRACTION', entityId: '100', screenType: 'ATTRACTION_DETAIL', screenRef: '100',
-        sectionId: 'SHARE', payload: { kind: 'attraction', channel },
-      })),
-    );
-    // 찜·지도 링크와 같은 화면 view 다
-    expect(new Set(shares.map(([, , viewId]) => viewId)).size).toBe(1);
-    expect(screen.getByTestId('fav').dataset.view).toBe(shares[0][2]);
+    const pressShare = async (name: string) => {
+      const view = renderAt('/attractions/100');
+      const panel = await screen.findByRole('group', { name: '공유' });
+      expect(within(panel).getAllByRole('button')).toHaveLength(1);
+      expect(within(panel).queryAllByRole('link')).toHaveLength(0);
+      expect(panel.closest('[data-place-section="actions"]')).not.toBeNull();
+      vi.mocked(track).mockClear();
+      fireEvent.click(within(panel).getByRole('button', { name }));
+      const [share] = clicks();
+      expect(screen.getByTestId('fav').dataset.view).toBe(share[2]);
+      view.unmount();
+      return share[1];
+    };
+    const event = (channel: string) => ({
+      entityType: 'ATTRACTION', entityId: '100', screenType: 'ATTRACTION_DETAIL', screenRef: '100',
+      sectionId: 'SHARE', payload: { kind: 'attraction', channel },
+    });
+    expect(await pressShare('링크 복사')).toEqual(event('copy'));
+    Object.defineProperty(navigator, 'share', { value: vi.fn().mockResolvedValue(undefined), configurable: true });
+    try { expect(await pressShare('공유')).toEqual(event('share')); } finally { Reflect.deleteProperty(navigator, 'share'); }
   });
 });
 
@@ -1282,7 +1283,7 @@ describe('AttractionPage 로그인 복귀', () => {
   it('비로그인 마운트 → 의도를 소비하지도 지우지도 않는다', async () => {
     seedIntent();
     renderAt('/attractions/100');
-    await screen.findByRole('link', { name: '구글 지도에서 보기' });
+    await screen.findByRole('link', { name: '지도 보기' });
 
     expect(sessionStorage.getItem(INTENT_KEY)).not.toBeNull();
     expect(fetchFavoriteKeys).not.toHaveBeenCalled();
@@ -1382,10 +1383,10 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     order.slice(1).forEach((el, i) => expect(isBefore(order[i], el), `${i} → ${i + 1}`).toBe(true));
     // 길찾기·전화가 요금·쉬는 날보다 먼저 — 요약 칸 길이와 상관없이 첫 화면에 든다
     expect(isBefore(actions(), at('[data-place-section="visit-summary"]')), 'actions → visit-summary').toBe(true);
-    expect(within(actions()).getByRole('link', { name: '구글 지도에서 보기' })).toBeInTheDocument();
+    expect(within(actions()).getByRole('link', { name: '지도 보기' })).toBeInTheDocument();
     expect(within(actions()).getByRole('link', { name: '경복궁 관리소 02-3700-3900' })).toHaveAttribute('href', 'tel:0237003900');
     // 길찾기는 제목 아래 행동 줄에만 있다 — 한 번만 있다
-    expect(screen.getAllByRole('link', { name: '구글 지도에서 보기' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: '지도 보기' })).toHaveLength(1);
   });
 
   it('가까운 역·정류장은 행동 줄 바로 아래·방문 요약 위 — 대중교통 길찾기를 누르면 CLICK DIRECTIONS(transit)', async () => {
@@ -1404,10 +1405,10 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     expect(access.previousElementSibling).toBe(actions());
     expect(isBefore(access, at('[data-place-section="visit-summary"]'))).toBe(true);
     expect([...access.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
-      '경복궁역 (3호선) · 직선거리 420m',
+      '경복궁역 (3호선) 420m',
       '이 지역은 버스정류장 위치 자료가 없습니다',
     ]);
-    const transit = within(access).getByRole('link', { name: '대중교통 길찾기' });
+    const transit = within(actions()).getByRole('link', { name: '대중교통 길찾기' });
     expect(transit).toHaveAttribute('href', googleMapsDirectionsUrl(a, 'transit'));
     expect(new URL(transit.getAttribute('href') ?? '').searchParams.get('travelmode')).toBe('transit');
     vi.mocked(track).mockClear();
@@ -1507,7 +1508,7 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     expect(document.querySelector('[data-place-section="visit-badges"]')).toBeNull();
     expect(within(tab).getByText('주차 가능')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: '숙박 정보' })).toBeInTheDocument();
-    expect(within(actions()).getByRole('link', { name: '구글 지도에서 보기' })).toBeInTheDocument();
+    expect(within(actions()).getByRole('link', { name: '지도 보기' })).toBeInTheDocument();
     expect(within(actions()).getByRole('link', { name: '02-555-1234' })).toHaveAttribute('href', 'tel:025551234');
   });
 
@@ -1535,7 +1536,7 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     const { unmount } = renderAt('/attractions/100');
     await screen.findByRole('heading', { level: 1 });
     expect(within(actions()).getByText('문의: 없음')).toBeInTheDocument();
-    expect(within(actions()).getAllByRole('link').map((a) => a.textContent)).toEqual(['구글 지도에서 보기', '길찾기']);
+    expect(within(actions()).getAllByRole('link').map((a) => a.textContent)).toEqual(['길찾기', '대중교통 길찾기', '지도 보기']);
     unmount();
 
     vi.mocked(fetchAttraction).mockResolvedValue({ ...first, infoCenter: null, tel: null });
@@ -1560,7 +1561,7 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     await screen.findByRole('heading', { level: 1 });
 
     expect(summaryRows().map(([label]) => label)).toEqual(['Admission', 'Hours', 'Closed', 'Parking', 'Data status']);
-    expect(within(actions()).getByRole('link', { name: 'Open in Google Maps' })).toBeInTheDocument();
+    expect(within(actions()).getByRole('link', { name: 'View map' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
   });
 });

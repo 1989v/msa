@@ -2,9 +2,10 @@
 .place-access {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 0.35rem;
-  margin: 0.5rem 0;
+  min-width: 0;
+  max-width: 34rem;
+  margin: 0.25rem 0;
 }
 
 .place-access-title {
@@ -14,14 +15,36 @@
 
 .place-access-list {
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0;
+  list-style: none;
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--ko-text-primary);
+}
+
+/* 이름은 왼쪽, 거리는 오른쪽 끝 — 이름이 길면 이름만 다음 줄로 넘어간다 */
+.place-access-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.2rem;
+}
+
+.place-access-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.place-access-distance {
+  flex: none;
+  color: var(--ko-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .place-access-note {
   margin: 0;
   font-size: 0.75rem;
   color: var(--ko-text-secondary);
+  overflow-wrap: anywhere;
 }
