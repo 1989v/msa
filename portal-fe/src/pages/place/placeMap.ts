@@ -67,7 +67,47 @@ export const placeMapEnabled = (): boolean => Boolean(NAVER_MAP_KEY_ID);
 /** 한 번 누르면 SDK 와 버튼이 차례로 알려 온다 — 이 시간 안의 두 번째는 같은 누름이다. */
 const SAME_PRESS_MS = 300;
 
-function wrap(sdk: any, map: any): PlaceMap {
+/**
+ * 핀의 누르는 상자는 그림보다 커서 이웃 핀의 그림을 덮는다. 위에 놓인 핀이 아니라 누른 자리에서 그림이 가장 가까운 핀을 고른다.
+ */
+function createPressResolver(host: HTMLElement) {
+  const presses = new Map<HTMLElement, () => void>();
+  let point: { x: number; y: number } | null = null;
+  let last = -Infinity;
+  const remember = (event: PointerEvent) => { point = { x: event.clientX, y: event.clientY }; };
+  const listen = { capture: true, passive: true };
+  host.addEventListener('pointerdown', remember, listen);
+  const nearest = (pressed: HTMLElement, { x, y }: { x: number; y: number }) => {
+    const distanceTo = (pin: HTMLElement) => {
+      const mark = (pin.firstElementChild ?? pin).getBoundingClientRect();
+      return Math.hypot(mark.left + mark.width / 2 - x, mark.top + mark.height / 2 - y);
+    };
+    // 자리가 같으면 그림이 보이는 맨 위 핀을 그대로 둔다
+    let best = pressed; let bestDistance = distanceTo(pressed) - 1;
+    for (const pin of presses.keys()) {
+      const box = pin.getBoundingClientRect();
+      if (box.width === 0 || x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
+      const distance = distanceTo(pin);
+      if (distance < bestDistance) { best = pin; bestDistance = distance; }
+    }
+    return best;
+  };
+  return {
+    add: (pin: HTMLElement, onPress: () => void) => { presses.set(pin, onPress); },
+    remove: (pin: HTMLElement) => { presses.delete(pin); },
+    press: (pressed: HTMLElement) => {
+      const now = performance.now();
+      if (now - last < SAME_PRESS_MS) return;
+      last = now;
+      const target = point ? nearest(pressed, point) : pressed;
+      point = null;
+      presses.get(target)?.();
+    },
+    dispose: () => host.removeEventListener('pointerdown', remember, listen),
+  };
+}
+
+function wrap(sdk: any, map: any, presses: ReturnType<typeof createPressResolver>): PlaceMap {
   const at = (p: LatLng) => new sdk.LatLng(p.lat, p.lng);
   // 이 층이 옮길 때의 zoom_changed 는 호출 안에서 바로 온다 — 그동안 온 것은 사람이 움직인 게 아니다
   let own = false;
@@ -118,8 +158,8 @@ function wrap(sdk: any, map: any): PlaceMap {
         icon: { content: element, size: { width: box, height: box }, anchor: { x: box / 2, y: anchor === 'bottom' ? box : box / 2 } },
       });
       if (onClick) {
-        let last = -Infinity;
-        const press = () => { const now = performance.now(); if (now - last < SAME_PRESS_MS) return; last = now; onClick(); };
+        presses.add(element, onClick);
+        const press = () => presses.press(element);
         element.onclick = press;
         sdk.Event.addListener(marker, 'click', press);
       }
@@ -129,7 +169,7 @@ function wrap(sdk: any, map: any): PlaceMap {
         setPosition: (next) => marker.setPosition(at(next)),
         setZIndex: (next) => marker.setZIndex(next),
         setVisible: (visible) => marker.setVisible(visible),
-        remove: () => { sdk.Event.clearInstanceListeners?.(marker); marker.setMap(null); },
+        remove: () => { presses.remove(element); sdk.Event.clearInstanceListeners?.(marker); marker.setMap(null); },
       };
     },
   };
@@ -161,7 +201,7 @@ function moveWithTwoFingers(host: HTMLElement, map: any, lang: 'ko' | 'en'): () 
 /** 지도를 띄우고 정리 함수를 돌려준다. SDK 를 못 받거나 키 인증이 안 되면 onError 를 한 번 부른다. */
 export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => void {
   let disposed = false; let failed = false; let map: any; let observer: ResizeObserver | undefined;
-  let releaseTouch: (() => void) | undefined;
+  let releaseTouch: (() => void) | undefined; let presses: ReturnType<typeof createPressResolver> | undefined;
   const fail = () => { if (disposed || failed) return; failed = true; options.onError(); };
   const unregister = registerNaverAuthFailure(fail);
   loadNaverMaps(NAVER_MAP_KEY_ID, options.lang).then((sdk) => {
@@ -181,7 +221,8 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
         ...(options.embedded ? { scrollWheel: false, draggable: !touch } : {}),
       });
       if (options.embedded && touch) releaseTouch = moveWithTwoFingers(host, map, options.lang);
-      options.onReady(wrap(sdk, map));
+      presses = createPressResolver(host);
+      options.onReady(wrap(sdk, map, presses));
     };
     if (canObserve) {
       observer = new ResizeObserver(() => {
@@ -194,7 +235,7 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
     create();
   }).catch(fail);
   return () => {
-    disposed = true; unregister(); observer?.disconnect(); releaseTouch?.();
+    disposed = true; unregister(); observer?.disconnect(); releaseTouch?.(); presses?.dispose();
     map?.destroy();
   };
 }

@@ -68,6 +68,28 @@ describe('mountPlaceMap', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
     expect(button.getAttribute('aria-label')).toBe('경복궁');
   });
+  it('위에 놓인 핀의 상자가 이웃 핀을 덮어도 누른 자리에서 그림이 가까운 핀을 부른다', async () => {
+    const { map, element } = await mount(); const upper = vi.fn(); const lower = vi.fn(); let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const pinAt = (x: number, onClick: () => void) => {
+      map.addPin({ position: { lat: 37.5, lng: 127 }, title: String(x), className: 'place-pin--dot', onClick });
+      const button = fake.markers.at(-1)!.options.icon.content;
+      const rect = (size: number) => () => new DOMRect(x - size / 2, 100 - size / 2, size, size);
+      button.getBoundingClientRect = rect(32); button.firstElementChild!.getBoundingClientRect = rect(22);
+      return button;
+    };
+    pinAt(100, lower); const top = pinAt(114, upper);
+    const press = (x: number) => { now += 1000; element.dispatchEvent(new MouseEvent('pointerdown', { clientX: x, clientY: 100 })); top.click(); };
+    press(101);
+    expect(lower).toHaveBeenCalledOnce(); expect(upper).not.toHaveBeenCalled();
+    press(112);
+    expect(upper).toHaveBeenCalledOnce(); expect(lower).toHaveBeenCalledOnce();
+    now += 1000; top.click();
+    expect(upper).toHaveBeenCalledTimes(2);
+    const same = vi.fn(); const covering = pinAt(100, same);
+    now += 1000; element.dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, clientY: 100 })); covering.click();
+    expect(same).toHaveBeenCalledOnce(); expect(lower).toHaveBeenCalledOnce();
+  });
   it('이 층이 옮긴 것은 사용자 이동으로 알리지 않고, 끌기와 확대만 알린다', async () => {
     const { map } = await mount(); const moved = vi.fn(); map.onUserMove(moved);
     map.fit([{ lat: 37, lng: 126 }, { lat: 38, lng: 128 }], 48, 16);
