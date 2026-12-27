@@ -35,6 +35,7 @@ import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
 import { CafeSources } from "./CafeSources";
+import { cafeSourceName } from "./cafeSource";
 import CafeCollection from "./CafeCollection";
 import { useCafeFavorites } from "./cafeFavorites";
 import { CafeBrandBadge, CafeCup, CafeIcon } from "./CafeArt";
@@ -465,7 +466,7 @@ export default function CafePage({
                     <dd>{volumeLabel(detail.data)}</dd>
                   </div>
                   <div>
-                    <dt>영양정보 기준</dt>
+                    <dt>영양정보 출처</dt>
                     <dd>
                       {selectedMilk && !matchedMilkReference ? '변경 후 영양정보 미공개' : <a
                         href={
@@ -474,8 +475,8 @@ export default function CafePage({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt}{" "}
-                        (공식 홈페이지) <ExternalLink size={14} />
+                        {cafeSourceName(nutritionDrink!.brandName, nutritionDrink!.officialSourceUrl ?? nutritionDrink!.sourceUrl)}
+                        {" · 수집일 "}{nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt} <ExternalLink size={14} />
                       </a>}
                     </dd>
                   </div>
@@ -648,14 +649,14 @@ export default function CafePage({
                     />
                     <div>
                       <strong>{brand.brandName}</strong>
-                      <small>확인일 {brand.checkedAt}</small>
+                      <small>수집일 {brand.checkedAt}</small>
                       {brand.sourceUrls[0] && (
                         <a
                           href={brand.sourceUrls[0]}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          공식 영양정보 ↗
+                          {cafeSourceName(brand.brandName, brand.sourceUrls[0])} ↗
                         </a>
                       )}
                     </div>

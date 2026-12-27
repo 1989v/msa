@@ -28,7 +28,7 @@ describe('shared café recipe card', () => {
     const details = screen.getByText('상세 영양정보 · 출처').closest('details')!;
     expect(details).not.toHaveAttribute('open');
     fireEvent.click(within(details).getByText('상세 영양정보 · 출처'));
-    expect(within(details).getByRole('link', { name: '공식 영양정보 원문 ↗' })).toHaveAttribute('href', drink.sourceUrl);
+    expect(within(details).getByRole('link', { name: /공식 홈페이지 ↗$/ })).toHaveAttribute('href', drink.sourceUrl);
   });
   it('does not invent a recipe or zero metric while a nearby variant still needs choosing', () => {
     const view = card(null);

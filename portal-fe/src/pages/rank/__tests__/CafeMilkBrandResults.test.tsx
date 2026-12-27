@@ -213,7 +213,7 @@ it('joins only the same named catalogue menu, shows selected base nutrition and 
   expect(within(card).getAllByRole('link').filter(link => link.getAttribute('href')?.startsWith('/cafe/drinks/'))).toHaveLength(1);
   expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).not.toBeVisible();
   fireEvent.click(within(card).getByText(/^출처 ·/, { selector: 'summary' }));
-  expect(within(card).getByRole('link', { name: '공식 영양정보 원문 ↗' })).toBeVisible();
+  expect(within(card).getByRole('link', { name: /공식 홈페이지 ↗$/ })).toBeVisible();
   expect(within(card).getByRole('link', { name: '공식 안내 ↗' })).toHaveAttribute('href', named.sourceUrl);
   expect(within(card).getByRole('link', { name: '제주 말차 라떼 기본 영양정보 비교 ›' })).toBeVisible();
   expect(within(card).getByText(/우유 변경 후 영양정보와 온도·크기별/)).toBeVisible();

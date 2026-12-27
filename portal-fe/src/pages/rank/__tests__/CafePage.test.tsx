@@ -288,7 +288,7 @@ describe("reference screens", () => {
       name: "공식 영양정보 · 업데이트",
     });
     expect(
-      await within(dialog).findByRole("link", { name: "공식 영양정보 ↗" }),
+      await within(dialog).findByRole("link", { name: "브랜드 공식 홈페이지 ↗" }),
     ).toHaveAttribute("href", "https://example.com");
     expect(await within(dialog).findByText(/테헤란로비젼타워점 안내 · 다른 매장 미확인/)).toBeVisible();
     expect(within(dialog).getByRole("link", { name: "공식 안내 ↗" })).toHaveAttribute("href", "https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140");
@@ -949,4 +949,11 @@ it('groups keyword menus before brand pagination without milk evidence requests'
   fireEvent.click(within(screen.getByRole('navigation', { name: '브랜드 페이지' })).getByRole('button', { name: '이전' }));
   const restored = await screen.findByRole('region', { name: 'A 검색 결과' });
   expect(within(restored).getAllByRole('table')[0].querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/keyword-a-large?basis=serving');
+});
+
+it('explains why a withheld brand has no drinks instead of suggesting broader conditions', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  setup('/cafe?q=스타벅스');
+  expect(await screen.findByRole('heading', { name: '스타벅스 음료 영양정보는 지금 볼 수 없습니다.' })).toBeVisible();
+  expect(screen.queryByText('조건에 맞는 음료가 없습니다.')).toBeNull();
 });

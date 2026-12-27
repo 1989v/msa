@@ -40,6 +40,7 @@ import CafeHomeCuration from "./CafeHomeCuration";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
 import { matchesCafeMilkFilter, cafeMilkEmptyMessage } from "./cafeMilkOptions";
 import CafeMilkFilter from "./CafeMilkFilter";
+import { withheldCafeBrand } from "./cafeWithheldBrands";
 import "./CafeCompareSelection.css";
 import {
   cafeShortcutFallback,
@@ -330,6 +331,7 @@ export default function CafeQuickCompare({
     similar: cafeTemperatureCards(matchRows.filter(row => row.matchType === "SIMILAR")).length,
   }), [matchRows]);
   const brandQuery = !!filters.q?.trim() && (brands.data ?? []).some(brand => [brand.brandName, brand.brandSlug].some(name => name.toLowerCase() === filters.q!.trim().toLowerCase()));
+  const withheldBrand = withheldCafeBrand(filters.q, filters.brand, brands.data);
   const brandSearch = brandQuery || (!!filters.brand?.length && !filters.q && !filters.drinkName);
   useEffect(() => {
     if (brandSearch && filters.match && filters.match !== 'all') {
@@ -956,8 +958,8 @@ export default function CafeQuickCompare({
           ) : !visibleRows.length && !milkGrouped ? (
             <div className="cafe-empty-state" role="status">
               <CafeIcon kind="search" />
-              <h2>{filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : "조건에 맞는 음료가 없습니다."}</h2>
-              <p>{filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
+              <h2>{withheldBrand ? `${withheldBrand} 음료 영양정보는 지금 볼 수 없습니다.` : filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : "조건에 맞는 음료가 없습니다."}</h2>
+              <p>{withheldBrand ? `자료 이용 조건을 확인하고 있습니다. 영양정보는 ${withheldBrand} 홈페이지에서 확인해 주세요.` : filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
               <button
                 onClick={() => {
                   requestAnimationFrame(() => searchInput.current?.focus());

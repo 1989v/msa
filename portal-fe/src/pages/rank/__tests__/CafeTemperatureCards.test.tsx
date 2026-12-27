@@ -41,7 +41,7 @@ it.each([390, 1280])('keeps independent source/action identity when ICE is selec
     expect(details.querySelector("summary")).toBeVisible();
     expect(getComputedStyle(details.closest(".cafe-compact-actions")!).display).toBe("block");
     details.open = true; fireEvent(details, new Event('toggle'));
-    const source = within(table).getByRole('link', { name: '공식 영양정보 원문 ↗' });
+    const source = within(table).getByRole('link', { name: /공식 홈페이지 ↗$/ });
     expect(source).toHaveAttribute('href', 'https://example.com/ice');
     expect(source).toBeVisible();
   } finally { style.remove(); }
