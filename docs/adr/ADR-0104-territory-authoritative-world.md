@@ -34,3 +34,18 @@ Other Deployments retain their existing rollout policy. Manual scaling, parallel
 content Deployments and owner handoff remain unsupported. A dedicated game host
 would require a separate design. This exception supersedes the earlier rollout
 review deferral for this approved OCI release.
+
+## Rollout exception withdrawn — 2026-12-28
+
+content 도 다른 Deployment 와 같은 무중단 롤아웃(ADR-0075)으로 되돌린다(사용자 승인). `Recreate` 는 `woodland` 와
+`season-walk` 에만 남는다.
+
+- **이유.** content 에는 place·game·blog·ranking API 가 함께 산다. 배포마다 네 도메인이 1분가량 끊겼고, 배포가 잦은 날에는
+  하루 8번이었다. 그 대가로 지키던 Territory 는 플레이 기록이 모두 9건이고 마지막이 2026-11-11 이다.
+- **받아들이는 것.** 새 파드가 준비된 뒤 옛 파드가 끝날 때까지(preStop 5초 + 종료 유예, 최대 50초쯤) 월드가 둘이다.
+  그동안 들어온 사람은 새 월드에, 하던 사람은 옛 월드에 있다가 연결이 끊긴다. 화면은 끊기면 「다시 연결」을 보인다.
+  배포가 월드를 초기화하고 진행 중인 대전 방을 끊는 것은 전과 같다.
+- **바뀌지 않는 것.** replicas 는 1 이다. 늘리면 겹침이 상시가 되므로 여전히 지원하지 않는다.
+- **새로 지킬 것.** content 의 마이그레이션도 가산적이어야 한다(ADR-0075 전제) — 옛 파드가 새 스키마로 잠시 요청을 받는다.
+- **되돌릴 때.** Territory 에 사람이 늘어 겹침이 문제가 되면 content 전체를 `Recreate` 로 되돌리지 말고, 월드의 주인을
+  Redis 임대로 정하거나 게임 서버를 따로 둔다.

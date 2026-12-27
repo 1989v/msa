@@ -12,7 +12,7 @@
 
 ## 배포
 
-`images.yml`은 games gitlink 변경 시 portal-fe와 woodland를 빌드한다. game Kotlin 변경은 content, gateway 변경은 gateway를 빌드한다. CI 성공 후 OCIR SHA 태그를 OCI overlay에 commit-back하고 Argo가 적용한다. `woodland`와 `content`는1replica/Recreate로 단일 소유자를 유지한다. 공유 PVC에 동시 writer를 띄우지 않는다.
+`images.yml`은 games gitlink 변경 시 portal-fe와 woodland를 빌드한다. game Kotlin 변경은 content, gateway 변경은 gateway를 빌드한다. CI 성공 후 OCIR SHA 태그를 OCI overlay에 commit-back하고 Argo가 적용한다. `woodland`는1replica/Recreate로 단일 소유자를 유지한다. `content`는1replica지만 무중단 롤아웃이라 배포 중 잠시 두 파드가 겹친다(ADR-0104 territory). 접속권은 발급한 파드 메모리에만 있으므로 그 사이 입장에 실패하면 다시 누르면 된다. 공유 PVC에 동시 writer를 띄우지 않는다.
 
 배포 전에 개인 OCI 대상 `msa-oci`에서 `woodland-bridge` Secret `secret` 키를64hex 랜덤 값으로 생성한다. 값을 출력하지 않는다. content와 woodland에 같은 비밀을 주입하며 없으면 시작하지 않는다. 기본 kubectl context가 회사 클러스터일 수 있으므로 로컬 기본 context를 쓰지 않는다. 개인 대상은 `ssh msa-oci 'sudo k3s kubectl ...'`로 명시한다.
 

@@ -96,12 +96,12 @@ patches:
   - path: patches/rolling-surge-first.yaml
     target:
       kind: Deployment
-  # ADR-0104: one in-memory territory owner; user approved brief content outage.
-  # Apply AFTER the global surge patch so old and new worlds never overlap.
-  - path: patches/content-single-world.yaml
+  # 월드를 혼자 쥐는 게임 서버만 옛 파드가 끝난 뒤 새로 띄운다 — 위 서지 패치보다 뒤에 와야 한다.
+  # content 는 넣지 않는다: 여러 API 가 함께 살아 배포마다 다 끊긴다 (ADR-0104 territory, ADR-0075)
+  - path: patches/single-world-recreate.yaml
     target:
       kind: Deployment
-      name: "^(content|woodland|season-walk)$"
+      name: "^(woodland|season-walk)$"
   # ─── 롤아웃 훈련 표식 — 날짜를 바꾸면 전 Deployment 동시 롤아웃 (ADR-0075 검증용) ──
   - path: patches/rollout-drill.yaml
     target:

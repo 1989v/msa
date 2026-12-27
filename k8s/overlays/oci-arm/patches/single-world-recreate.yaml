@@ -1,0 +1,9 @@
+# 월드를 메모리나 RWO 볼륨에 혼자 쥐는 서버용. Recreate 는 옛 파드가 끝나기를 기다린다 —
+# maxSurge: 0 만으로는 종료 중인 프로세스가 새 파드와 겹칠 수 있다.
+- op: replace
+  path: /spec/replicas
+  value: 1
+- op: replace
+  path: /spec/strategy
+  value:
+    type: Recreate

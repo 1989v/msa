@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * TRENDING 정렬의 주간성 보장 — weekly_play_count 를 매주 월요일 00:00(KST) 초기화.
- * ADR-0058 티어링: 경량 @Scheduled 는 API JVM 코로케이트 (단일 replica 라 중복 실행 없음).
+ * ADR-0058 티어링: 경량 @Scheduled 는 API JVM 코로케이트 (배포 중 두 파드가 겹쳐 두 번 돌아도 0 으로 만드는 일이라 결과가 같다).
  */
 @Component
 @Qualifier("gameTransactionManager")
