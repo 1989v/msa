@@ -544,6 +544,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 키 | `GOOGLE_PLACES_API_KEY`. 클러스터는 Secret `place-ingest-secrets/google-places-api-key` (optional) — **없으면 잡이 조용히 건너뛴다** (좌표/주소 링크 폴백으로 화면은 정상) |
 | 저장 | **place_id 문자열만** (위 저장 정책의 캐싱 예외 조항). 검색 0건은 null 로 남겨 재시도한다 — 무과금 호출이고 구글 색인은 자라므로 negative cache 를 두지 않았다 |
 | 경로 | `place/ingest --job=google-places` → `GET/POST /internal/attractions/google-place-ids/**` (클러스터 내부 전용, ADR-0070 §3 과 같은 패턴) |
+| 상태 | **중지** (2026-12-27) — 구글 결제 계정 정지로 전부 거절된다. 모은 id 는 국문 31,224 / 53,270 · 영문 13,522 / 15,809 이고 계속 쓴다. 다시 켜려면 `cronjob-google-places.yaml` 의 `suspend` 를 푼다 |
 
 ---
 

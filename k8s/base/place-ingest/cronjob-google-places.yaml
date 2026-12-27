@@ -17,10 +17,10 @@ metadata:
     app.kubernetes.io/part-of: commerce-platform
     place.kgd.io/job: "google-places"
 spec:
-  # 키(google-places-api-key)가 아직 없어도 suspend 하지 않는다 — 키 없는 소스는 수집기가
-  # 건너뛰고 exit 0 이라(links 와 같은 태도) 실패 잡이 쌓이지 않고, 하루 1파드는 free-tier
-  # 에서도 값이 없다. Secret 에 키를 넣는 날부터 스스로 돌기 시작한다.
-  suspend: false
+  # 구글 결제 계정이 정지된 동안에는 무과금 호출도 거절돼(403 · 429) 한 건도 모으지 못한다. 수집기는 건별 실패를 넘기고
+  # 정상 종료하므로 켜 두면 전부 실패해도 성공으로 보인다. 이미 모은 id 는 그대로 쓰이고, 없는 곳은 주소 · 좌표
+  # 링크로 연다. 결제가 풀리면 false 로 바꾼다.
+  suspend: true
   schedule: "20 18 * * *"      # 매일 UTC 18:20 = KST 03:20 — 04:00 개요·04:30 재색인 앞
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
