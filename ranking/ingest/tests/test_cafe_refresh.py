@@ -23,7 +23,7 @@ class Opener:
 
 class CafeRefreshRuntimeTest(unittest.TestCase):
     def test_registry_all_distinct_brands(self):
-        self.assertEqual(len(registry()), 21)
+        self.assertEqual(len(registry()), 23)
         self.assertTrue(all(config['seeds'] and config['hosts'] for _, config in registry().values()))
     def test_patch_envelope_preserves_explicit_fields_and_raw_subset(self):
         payload = normalize_result('run', 'a', {'status': 'ok', 'rows': [{'drinkKey': 'exact', 'fields': {'kcal': 12, 'sugarG': None, 'rawNutrition': {'kcal': '12 kcal'}}, 'sourceUrl': 'https://official.example/menu'}]})

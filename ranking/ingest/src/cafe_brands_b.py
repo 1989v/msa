@@ -29,6 +29,8 @@ BRANDS = {
     'coffeebanhada': _config('coffeebanhada.com', ['/main/menu/list.php?page_type=' + c for c in ('1', '3', '2', '6', '4')], '커피에반하다'),
     'yogerpresso': _config('www.yogerpresso.co.kr', ['/menu/menu.html?cateno=' + c for c in ('1', '34', '2', '36', '35')], '요거프레소'),
     'coffeebay': _config('www.coffeebay.com', ['/menu/coffeebay'], '커피베이'),
+    'tomntoms': _config('www.tomntoms.com', ['/menu/drink'], '탐앤탐스'),
+    'baekeok': _config('10billioncoffee.co.kr', ['/menu/ajax/list?menu_category=' + c + '&page=1' for c in ('coffee', 'decaf', 'latte', 'juice_ade', 'smoothie', 'tea')], '백억커피'),
 }
 # The API origin is followed only when the current official menu bundles still
 # advertise it. Listing it here permits the transport's origin/robots checks.
@@ -426,14 +428,99 @@ def _parse_bay(brand, body, url):
     return rows, Tree('').root
 
 
+def _tomntoms_raw(item):
+    """Keep the labels as published, adding a unit only where a sibling label states it."""
+    units = {'1회 제공량': 'ml', '열량': 'kcal', '탄수화물': 'g', '당류': 'g', '단백질': 'g', '지방': 'g', '카페인': 'mg',
+             '포화지방산': 'g', '트랜스지방산': 'g', '콜레스테롤': 'mg', '나트륨': 'mg'}
+    raw = {}
+    for entry in item.get('nutritional_ingredients') or []:
+        label = re.sub(r'\[.*', '', entry.get('name') or '').strip()
+        # Rest-area stores have their own recipe in parentheses; the leading value is the regular menu.
+        value = re.sub(r'\(휴게소[^)]*\)', '', entry.get('amount') or '').strip()
+        if label in units:
+            raw[label] = value if not value or re.search(r'[a-z]$', value, re.I) or value == '-' else value + units[label]
+    return raw
+
+
+def _consistent(row):
+    """Reject published rows whose own numbers contradict each other."""
+    kcal, sugar, carbs, protein, fat = (row.get(k) for k in ('kcal', 'sugarG', 'carbsG', 'proteinG', 'fatG'))
+    if sugar is not None and carbs is not None and sugar > carbs + 1:
+        return False
+    if kcal is not None and sugar is not None and sugar * 4 > kcal * 1.15 + 5:
+        return False
+    if None in (kcal, carbs) or kcal < 50:
+        return True
+    return kcal <= 2 * (carbs * 4 + (protein or 0) * 4 + (fat or 0) * 9)
+
+
+def _parse_tomntoms(brand, items, url):
+    """One recipe per item. Same-named items differ only by volume, so volume becomes their size."""
+    rows = []
+    for item in items:
+        name, raw = re.sub(r'\s+', ' ', item.get('title') or '').strip(), _tomntoms_raw(item)
+        serving = raw.get('1회 제공량') or None
+        row = _row(brand, name, raw, url, _temp(name) or ('HOT' if name.startswith('핫 ') else None), None,
+                   _number(serving) if serving and serving.endswith('ml') else None, serving,
+                   (item.get('titleEn') or '').strip() or None, (item.get('category') or {}).get('name'),
+                   item.get('allergy') or None)
+        if row and any(row.get(k) is not None for k in ('kcal', 'sugarG', 'caffeineMg')):
+            rows.append(dict(row, fatG=_number(raw.get('지방', ''))))
+    for row in rows:
+        volumes = {r['volumeMl'] for r in rows if r['menuName'] == row['menuName'] and r['temperature'] == row['temperature']}
+        if len(volumes) > 1 and row['volumeMl']:
+            row['sizeLabel'] = f"{row['volumeMl']:g}ml"
+    return rows
+
+
+def _tomntoms_items(fetch):
+    """The public drink page loads this list; an empty page marks its end."""
+    items = {}
+    for page in range(1, 41):
+        batch = json.loads(_decode(fetch(f'https://www.tomntoms.com/api/v1/menu/drink?page={page}&category=&search=')))['data']['elements']
+        if not batch or all(item['id'] in items for item in batch):
+            return list(items.values())
+        items.update((item['id'], item) for item in batch)
+    raise ValueError('Drink list did not end')
+
+
+def _parse_baekeok(brand, root, url):
+    modal = _first(root, cls='menu-modal-content')
+    name = _first(modal, cls='title-ko').text()
+    if not name:
+        return [], root
+    overview = {_first(n, 'dt').text(): _first(n, 'dd').text() for n in _first(modal, cls='menu-modal-overview-list').find(cls='list-item')}
+    tabs = [n.text() for n in modal.find('button', 'slide-btn')]
+    servings = [_first(n, 'dd').text() for n in modal.find('dl', 'detail-title')]
+    tables = modal.find('dl', 'detail-list')
+    if len(servings) != len(tables) or tabs and len(tabs) != len(tables):
+        raise ValueError('Serving and nutrition tables do not match')
+    rows = []
+    for index, table in enumerate(tables):
+        raw = {_first(n, 'dt').text(): _first(n, 'dd').text() for n in table.find(cls='list-item')}
+        label = tabs[index] if tabs else overview.get('음료 및 사이즈 옵션', '')
+        row = _row(brand, name, raw, 'https://10billioncoffee.co.kr/menu', _temp(label), None,
+                   _number(servings[index]) if servings[index].endswith('ml') else None, servings[index] if servings[index] != '-' else None,
+                   allergens=overview.get('알레르기 유발 성분'))
+        if row and any(row.get(k) is not None for k in ('kcal', 'sugarG', 'caffeineMg')):
+            rows.append(dict(row, fatG=_number(raw.get('지방 (g)', ''))))
+    return rows, root
+
+
 PARSERS = {'gongcha': _parse_gong, 'paulbassett': _parse_paul, 'hollys': _parse_hollys,
            'mammoth': _parse_columns, 'mammothexpress': _parse_columns, 'coffeebanhada': _parse_columns,
-           'coffeebean': _parse_bean, 'yogerpresso': _parse_yoger, 'dalkomm': _parse_dalkomm}
+           'coffeebean': _parse_bean, 'yogerpresso': _parse_yoger, 'dalkomm': _parse_dalkomm, 'baekeok': _parse_baekeok}
 
 
 def _links(brand, root, html, url):
     links = []
-    if brand == 'paulbassett':
+    if brand == 'baekeok':
+        links += [urljoin(url, '/menu/ajax/detail/' + n.attrs['data-menu-idx']) for n in root.find('button', 'menu-post-btn')
+                  if n.attrs.get('data-menu-idx', '').isdigit()]
+        page = re.search(r'&page=(\d+)$', url)
+        if page and root.find('button', 'menu-more-btn'):
+            links.append(url[:page.start(1)] + str(int(page[1]) + 1))
+    elif brand == 'paulbassett':
         links += [urljoin(url, '/menu/View.pb?dpid=' + i) for i in re.findall(r"goView\(['\"](PB\d+)['\"]\)", html)]
     elif brand in ('mammoth', 'mammothexpress'):
         # Only sections with beverage categories; whole menu also contains food.
@@ -752,9 +839,13 @@ def collect(brand, fetch, previous):
             continue
         seen.add(request_key)
         try:
-            body = fetch(url, data=post_data, headers={'Content-Type': 'application/x-www-form-urlencoded'}) if post_data else fetch(url)
+            if brand == 'tomntoms':
+                items = _tomntoms_items(fetch)
+                body = json.dumps(items, ensure_ascii=False)
+            else:
+                body = fetch(url, data=post_data, headers={'Content-Type': 'application/x-www-form-urlencoded'}) if post_data else fetch(url)
             html = _decode(body)
-            root = Tree('' if purpose == 'public-menu-script' or '/homepage-menus?' in url else html).root
+            root = Tree('' if brand == 'tomntoms' or purpose == 'public-menu-script' or '/homepage-menus?' in url else html).root
             parser = PARSERS.get(brand)
             parsed, block = parser(brand, root, url) if parser else ([], root)
             if brand == 'pascucci' and post_data:
@@ -766,6 +857,13 @@ def collect(brand, fetch, previous):
                 for item in json.loads(html).get('content', []):
                     if _bay_nonbeverage(item):
                         observations.append(dict(kind='non-beverage-excluded', sourceUrl=url, checkedAt=date.today().isoformat(), menuName=item['name'], productId=item.get('id'), sourceCategory=item.get('subcategory'), quote=item['description'], details='Official affogato description identifies ice cream eaten with poured espresso.'))
+            elif brand == 'tomntoms':
+                parsed = _parse_tomntoms(brand, items, url)
+            if brand in ('tomntoms', 'baekeok'):
+                for row in (r for r in parsed if not _consistent(r)):
+                    observations.append(dict(kind='nutrition-inconsistent', sourceUrl=url, checkedAt=date.today().isoformat(), menuName=row['menuName'],
+                                             details='Published values contradict each other; withheld.'))
+                parsed = [r for r in parsed if _consistent(r)]
             digest = sha256(body if isinstance(body, bytes) else body.encode()).hexdigest()
             if brand in ('coffeebanhada', 'paulbassett') and parsed:
                 scope_review = _banhada_scope_review(root) if brand == 'coffeebanhada' else _paul_scope_review(root)

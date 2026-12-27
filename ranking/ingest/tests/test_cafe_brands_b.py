@@ -7,8 +7,8 @@ class BrandCollectorTest(unittest.TestCase):
     def parse(self, slug, html, url='https://example.test/menu'):
         return b.PARSERS[slug](slug, b.Tree(html).root, url)[0]
 
-    def test_11_brands_have_official_seed_hosts(self):
-        self.assertEqual(len(b.BRANDS), 11)
+    def test_13_brands_have_official_seed_hosts(self):
+        self.assertEqual(len(b.BRANDS), 13)
         for config in b.BRANDS.values():
             self.assertTrue(config['seeds'])
             for url in config['seeds']:
@@ -119,6 +119,52 @@ class BrandCollectorTest(unittest.TestCase):
         parsed_inputs = [call.args[0] for call in tree.call_args_list]
         self.assertNotIn(script, parsed_inputs)
         self.assertNotIn(api, parsed_inputs)
+
+    def tomntoms(self, *items):
+        import json
+        def fetch(url):
+            return json.dumps({'data': {'elements': list(items) if 'page=1&' in url else []}}).encode()
+        return b.collect('tomntoms', fetch, [])
+
+    @staticmethod
+    def tom_item(ident, title, **amounts):
+        return {'id': ident, 'title': title, 'nutritional_ingredients': [{'name': k, 'amount': v} for k, v in amounts.items()]}
+
+    def test_tomntoms_units_come_from_labels_and_missing_caffeine_stays_undisclosed(self):
+        rows = self.tomntoms(
+            {'id': 1, 'title': '아이스 라떼 ', 'nutritional_ingredients': [{'name': '1회 제공량[ml]', 'amount': '410'}, {'name': '열량[kal]', 'amount': '107'}, {'name': '카페인[mg]', 'amount': ''}]},
+            self.tom_item(2, '딸기 스무디', **{'1회 제공량': '410ml', '열량': '176(휴게소 352.8)', '당류': '41(휴게소 70.6)', '카페인': '-'}),
+            self.tom_item(3, '에스프레소', **{'1회 제공량': '30g', '열량': '5', '카페인': '79.24mg'}))['rows']
+        self.assertEqual([(r['menuName'], r['temperature'], r['volumeMl'], r['kcal'], r['caffeineStatus']) for r in rows],
+                         [('아이스 라떼', 'ICE', 410, 107, 'UNDISCLOSED'), ('딸기 스무디', None, 410, 176, 'UNDISCLOSED'), ('에스프레소', None, None, 5, 'DISCLOSED')])
+        self.assertEqual(rows[1]['sugarG'], 41)
+
+    def test_tomntoms_withholds_contradicting_rows_and_splits_same_name_by_volume(self):
+        result = self.tomntoms(
+            self.tom_item(1, '자몽 에이드', **{'1회 제공량': '410ml', '열량': '147', '당류': '217', '탄수화물': '17'}),
+            self.tom_item(2, '아메리카노 레몬', **{'1회 제공량': '470ml', '열량': '170.81', '당류': '1', '탄수화물': '2'}),
+            self.tom_item(3, '말차 라떼', **{'1회 제공량': '370ml', '열량': '319', '당류': '44', '탄수화물': '49', '단백질': '8', '지방': '10'}),
+            self.tom_item(4, '말차 라떼', **{'1회 제공량': '470ml', '열량': '301', '당류': '43', '탄수화물': '48', '단백질': '7', '지방': '9'}),
+            self.tom_item(5, '바닐라 라떼', **{'1회 제공량': '310ml', '열량': '231'}),
+            self.tom_item(6, '바닐라 라떼', **{'1회 제공량': '310ml', '열량': '277'}))
+        self.assertEqual([(r['menuName'], r['sizeLabel'], r['fatG']) for r in result['rows']], [('말차 라떼', '370ml', 10), ('말차 라떼', '470ml', 9)])
+        self.assertEqual([o['menuName'] for o in result['observations'] if o['kind'] == 'nutrition-inconsistent'], ['자몽 에이드', '아메리카노 레몬'])
+
+    def test_baekeok_pairs_each_temperature_with_its_own_table(self):
+        table = lambda kcal: '<dl class="detail-list"><div class="list-item"><dt>칼로리 (kcal)</dt><dd>%s</dd></div><div class="list-item"><dt>당류 (g)</dt><dd>-</dd></div></dl>' % kcal
+        detail = ('<div class="menu-modal-content"><span class="title-ko">아메리카노</span><button class="slide-btn">ICED</button><button class="slide-btn">HOT</button>'
+                  '<dl class="detail-title"><dd>473ml</dd></dl><dl class="detail-title"><dd>380ml</dd></dl>' + table('9.89') + table('8.1') + '</div>')
+        seen = []
+        def fetch(url):
+            seen.append(url)
+            if '/detail/' in url:
+                return detail.encode()
+            more = '<button class="menu-more-btn"></button>' if url.endswith('coffee&page=1') else ''
+            return ('<button class="menu-post-btn" data-menu-idx="306"></button>' + more).encode()
+        rows = b.collect('baekeok', fetch, [])['rows']
+        self.assertEqual([(r['temperature'], r['volumeMl'], r['kcal'], r['sugarG']) for r in rows], [('ICE', 473, 9.89, None), ('HOT', 380, 8.1, None)])
+        self.assertEqual(sum(url.endswith('page=2') for url in seen), 1)
+        self.assertEqual(sum('/detail/' in url for url in seen), 1)
 
     def test_hollys_alternative_size_annotation_is_not_separate_variant(self):
         html = '<div class="menu_info02"><span class="ft16B">제품영양정보 (1회 제공량 / Regular / 354ml 기준 (Grande / 472ml))</span><table><caption>라떼</caption><tr><th></th><th>칼로리</th><th>카페인</th></tr><tr><th>HOT</th><td>100kcal</td><td>-</td></tr></table></div>'
