@@ -1635,7 +1635,7 @@ export function cafeMeta({ filtered = false, detail = false, drinkKey = undefine
   if (drinkName) {
     return {
       title: `${drinkName} 카페인·당류·칼로리 카페별 비교 | 1989v 랭킹`,
-      description: `카페마다 다른 ${drinkName} 성분을 비교합니다. 브랜드 공식 영양정보의 카페인·당류·칼로리를 1회 제공량과 100ml 기준으로 확인하세요.`,
+      description: `카페마다 다른 ${drinkName} 성분을 비교합니다. 브랜드와 식약처가 공개한 영양정보의 카페인·당류·칼로리를 1회 제공량과 100ml 기준으로 확인하세요.`,
       canonical: rankUrl(`/cafe/drink/${encodeURIComponent(drinkName)}`),
       noindex: filtered || brandCount < CAFE_INDEX_MIN_BRANDS,
       image: ogCardUrl(RANK_ORIGIN, 'rank'),
@@ -1643,7 +1643,7 @@ export function cafeMeta({ filtered = false, detail = false, drinkKey = undefine
   }
   return {
     title: '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
-    description: '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드 공식 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
+    description: '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드와 식약처가 공개한 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
     canonical: rankUrl(drinkKey ? `/cafe/drinks/${encodeURIComponent(drinkKey)}` : '/cafe'),
     noindex: filtered || detail,
     image: ogCardUrl(RANK_ORIGIN, 'rank'),

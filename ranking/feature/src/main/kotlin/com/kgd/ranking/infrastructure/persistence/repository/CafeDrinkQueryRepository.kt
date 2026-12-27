@@ -23,6 +23,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
     private val drink = PathBuilder(CafeEffectiveDrinkJpaEntity::class.java, "drink")
     // Every public read starts from this predicate.
     private val published = drink.getString("brandSlug").notIn(CafeBrandHold.slugs)
+        .or(drink.getString("sourceUrl").startsWith(CafeBrandHold.PUBLIC_DATA_URL_PREFIX))
 
     // Stored drinkName already contains literal presentation normalization, never synonym replacement.
     private val canonicalName = drink.getString("drinkName").lower()

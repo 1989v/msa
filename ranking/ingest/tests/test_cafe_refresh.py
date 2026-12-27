@@ -23,7 +23,7 @@ class Opener:
         self.calls.append((request.full_url, timeout)); return Response(*self.response)
 
 class CafeRefreshRuntimeTest(unittest.TestCase):
-    def test_default_run_skips_brands_waiting_for_permission(self):
+    def test_default_run_leaves_public_data_brands_to_their_own_collector(self):
         collected = []
         def collect(module, brand, *_):
             collected.append(brand)
@@ -31,7 +31,7 @@ class CafeRefreshRuntimeTest(unittest.TestCase):
         args = SimpleNamespace(brands=None, run_id='run', dry_run=True, report=str(Path(tempfile.mkdtemp()) / 'r.json'), base_url='http://fixture', request_timeout=1, min_interval=1.3, max_requests=1, run_timeout=60, brand_timeout=1, api_timeout=1, workers=1)
         with patch('src.cafe_refresh.api_json', return_value=[]), patch('src.cafe_refresh.collect_brand', side_effect=collect):
             run(args)
-        self.assertEqual(set(registry()) - set(collected), {'starbucks', 'dalkomm', 'yogerpresso'})
+        self.assertEqual(set(registry()) - set(collected), {'starbucks', 'dalkomm', 'yogerpresso', 'hollys'})
 
     def test_extra_intermediates_keep_verification_on(self):
         context = tls_context()

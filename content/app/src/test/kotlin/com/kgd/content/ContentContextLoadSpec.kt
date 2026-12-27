@@ -251,7 +251,7 @@ class ContentContextLoadSpec(
                 row("compose", "제주말차라떼", "2"), row("paik", "녹차", "0"),
                 row("ediya", "말차크림라떼", "1"), row("dunkin", "제주감귤주스", "10"),
                 row("twosome", "검증볼륨메뉴", "1", null), row("gongcha", "검증볼륨메뉴", "2", null, "100g"),
-                row("uzi", "검증볼륨메뉴", "20"), row("hollys", "새 메뉴", "5"))
+                row("uzi", "검증볼륨메뉴", "20"), row("coffeebay", "새 메뉴", "5"))
             ingestion.sync(com.kgd.ranking.application.cafe.dto.CafeDrinkBulkRequest(rows))
             query.names("").isNotEmpty().shouldBeTrue()
             query.names("녹차라떼").first().drinkName shouldBe "녹차라떼"

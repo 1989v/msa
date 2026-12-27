@@ -35,7 +35,7 @@ import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
 import { CafeSources } from "./CafeSources";
-import { cafeSourceName } from "./cafeSource";
+import { cafeSourceName, cafeSurveyDate } from "./cafeSource";
 import CafeCollection from "./CafeCollection";
 import { useCafeFavorites } from "./cafeFavorites";
 import { CafeBrandBadge, CafeCup, CafeIcon } from "./CafeArt";
@@ -476,7 +476,7 @@ export default function CafePage({
                         rel="noopener noreferrer"
                       >
                         {cafeSourceName(nutritionDrink!.brandName, nutritionDrink!.officialSourceUrl ?? nutritionDrink!.sourceUrl)}
-                        {" · 수집일 "}{nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt} <ExternalLink size={14} />
+                        {cafeSurveyDate(nutritionDrink!.notes) && ` · 자료 기준일 ${cafeSurveyDate(nutritionDrink!.notes)}`}{" · 수집일 "}{nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt} <ExternalLink size={14} />
                       </a>}
                     </dd>
                   </div>
@@ -610,7 +610,7 @@ export default function CafePage({
         <CafeSheet
           title={
             utility === "updates"
-              ? "공식 영양정보 · 업데이트"
+              ? "영양정보 출처 · 업데이트"
               : "카페 음료 비교"
           }
           close={() => setUtility(null)}
@@ -628,7 +628,7 @@ export default function CafePage({
                   조건으로 찾기 ›
                 </Link>
                 <button onClick={() => setUtility("updates")}>
-                  공식 영양정보 · 출처 ›
+                  영양정보 출처 ›
                 </button>
               </nav>
               <ThemeToggle />
@@ -636,7 +636,7 @@ export default function CafePage({
           ) : (
             <>
               <p className="cafe-note">
-                공식 기본 레시피를 비교합니다. 상호와 로고는 각 권리자의
+                브랜드와 식약처가 공개한 기본 레시피를 비교합니다. 상호와 로고는 각 권리자의
                 상표이며 브랜드와 제휴하지 않습니다.
               </p>
               <CafeCollection updates onNavigate={() => setUtility(null)} />

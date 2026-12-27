@@ -285,7 +285,7 @@ describe("reference screens", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "영양정보 업데이트" }));
     const dialog = screen.getByRole("dialog", {
-      name: "공식 영양정보 · 업데이트",
+      name: "영양정보 출처 · 업데이트",
     });
     expect(
       await within(dialog).findByRole("link", { name: "브랜드 공식 홈페이지 ↗" }),
@@ -675,7 +675,7 @@ it('offers a desktop home heading and official updates from the masthead', async
     expect(screen.getByRole('heading', { level: 1, name: '오늘 마실 음료, 더 쉽고 똑똑하게 비교하세요.' })).toBeVisible();
     const masthead = screen.getByRole('navigation', { name: '사이트 내비게이션' });
     fireEvent.click(within(masthead).getByRole('button', { name: '영양정보 업데이트', hidden: true }));
-    expect(await screen.findByRole('dialog', { name: '공식 영양정보 · 업데이트' })).toBeVisible();
+    expect(await screen.findByRole('dialog', { name: '영양정보 출처 · 업데이트' })).toBeVisible();
   } finally { vi.unstubAllGlobals(); }
 });
 

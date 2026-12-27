@@ -20,6 +20,8 @@ import uuid
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
+from src import cafe_public_nutrition
+
 STATES = {'ok', 'partial', 'review', 'failed', 'unknown'}
 KST = ZoneInfo('Asia/Seoul')
 
@@ -304,8 +306,8 @@ def normalize_result(run_id, brand, result):
             'milkStatus': details.get('milkStatus') if details.get('milkStatus') in STATES else ('partial' if result.get('milk') else 'unknown'),
             'rows': rows, 'milk': recipe_milk, 'observations': without_observation_nulls(observations[:1000]), 'details': without_observation_nulls(details)}
 
-# Brands waiting for reuse permission; same list as CafeBrandHold in the ranking domain.
-HELD_BRANDS = frozenset({'starbucks', 'dalkomm', 'yogerpresso'})
+# Brands whose own site restricts reuse; cafe_public_nutrition supplies these from the public dataset.
+PUBLIC_DATA_BRANDS = frozenset(cafe_public_nutrition.BRANDS)
 
 def registry():
     result = {}
@@ -325,7 +327,7 @@ def write_report(path, report):
 
 def run(args):
     brands = registry()
-    selected = args.brands.split(',') if args.brands else sorted(set(brands) - HELD_BRANDS)
+    selected = args.brands.split(',') if args.brands else sorted(set(brands) - PUBLIC_DATA_BRANDS)
     if any(brand not in brands for brand in selected):
         raise ValueError('unknown_brand')
     run_id = args.run_id or str(uuid.uuid4())

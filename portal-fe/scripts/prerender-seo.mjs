@@ -2294,7 +2294,7 @@ async function renderRankHub(shell, boards = [], cafeDrinks = []) {
       `<h1>${escapeHtml(RANK_BRAND)}</h1><p>${escapeHtml(meta.description)}</p>` +
         '<h2><a href="/events">오늘 뭐하지?</a></h2><p>지역별 오늘 진행 중인 축제·공연·전시와 행사 상세를 확인하세요.</p>' +
         '<h2><a href="/prompts">분야별 프롬프트 동료 리뷰</a></h2><p>분야·업무별 예시로 시작하고, 직접 쓰던 프롬프트와 동료 리뷰를 나눠요.</p>' +
-        `<h2><a href="/cafe">카페 음료 성분 비교</a></h2><p>커피와 카페 음료의 카페인·당류·칼로리를 브랜드 공식 영양정보로 비교합니다.</p>` +
+        `<h2><a href="/cafe">카페 음료 성분 비교</a></h2><p>커피와 카페 음료의 카페인·당류·칼로리를 브랜드와 식약처가 공개한 영양정보로 비교합니다.</p>` +
         cafeDrinkLinks(cafeDrinks) +
         (boardLinks ? `<h2>주유소 최저가</h2><p>${escapeHtml(RANK_COVERAGE_NOTE)} ${escapeHtml(RANK_GAS_SOURCE)}</p><ul>${boardLinks}</ul>` : ''),
     ),
@@ -2401,7 +2401,7 @@ function rankLlmsTxt(boards = [], cafeDrinks = []) {
   return [
     `# ${RANK_SITE_NAME}`,
     '',
-    '> 무엇이든 줄 세워 보여주는 리더보드. 카페 음료의 카페인·당류·칼로리를 브랜드 공식 영양정보로 비교하고, 지역별 최저가 주유소 순위를 보여준다.',
+    '> 무엇이든 줄 세워 보여주는 리더보드. 카페 음료의 카페인·당류·칼로리를 브랜드와 식약처가 공개한 영양정보로 비교하고, 지역별 최저가 주유소 순위를 보여준다.',
     '',
     '## 시작점',
     `- [허브](${RANK_ORIGIN}/)`,

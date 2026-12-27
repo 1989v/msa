@@ -185,7 +185,7 @@ class CafeDrinkQueryRepositoryTest : BehaviorSpec({
                 em.transaction.commit(); em.clear()
             }
         }
-        Then("이용 허락을 기다리는 브랜드는 저장돼 있어도 어떤 공개 조회에도 나오지 않는다") {
+        Then("공공데이터만 쓰는 브랜드의 다른 출처 행은 저장돼 있어도 어떤 공개 조회에도 나오지 않는다") {
             val held = CafeBrandHold.slugs.map { cafeItem(it, "보류 전용 음료").toDomain() }
             em.transaction.begin()
             held.forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it)) }
@@ -202,6 +202,22 @@ class CafeDrinkQueryRepositoryTest : BehaviorSpec({
             } finally {
                 em.transaction.begin()
                 em.createQuery("delete from CafeEffectiveDrinkJpaEntity where menuName = '보류 전용 음료'").executeUpdate()
+                em.transaction.commit(); em.clear()
+            }
+        }
+        Then("같은 브랜드라도 공공데이터에서 온 행은 공개한다") {
+            val open = cafeItem("starbucks", "공공데이터 음료").copy(sourceUrl = "https://www.data.go.kr/data/15127578/openapi.do").toDomain()
+            val site = cafeItem("starbucks", "홈페이지 음료").toDomain()
+            em.transaction.begin()
+            listOf(open, site).forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it)) }
+            em.transaction.commit(); em.clear()
+            try {
+                repository.search(CafeDrinkQuery(brands = listOf("starbucks")), PageRequest.of(0, 50)).content.map { it.menuName } shouldBe listOf("공공데이터 음료")
+                repository.find(CafeDrinkKey.of(site)) shouldBe null
+                repository.brands().single { it.brandSlug == "starbucks" }.sourceUrls shouldBe listOf(open.sourceUrl)
+            } finally {
+                em.transaction.begin()
+                em.createQuery("delete from CafeEffectiveDrinkJpaEntity where brandSlug = 'starbucks'").executeUpdate()
                 em.transaction.commit(); em.clear()
             }
         }

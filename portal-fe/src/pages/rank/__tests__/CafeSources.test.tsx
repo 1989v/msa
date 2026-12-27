@@ -12,8 +12,8 @@ describe('official source and correction provenance', () => {
     expect(screen.getByText(/수집일/)).toHaveTextContent('2026-10-19');
   });
   it('names the public dataset when the numbers came from it', () => {
-    render(<CafeSources drink={{ brandName: '바나프레소', sourceUrl: 'https://www.data.go.kr/data/15127578/openapi.do', checkedAt: '2026-12-01' }} />);
+    render(<CafeSources drink={{ brandName: '바나프레소', sourceUrl: 'https://www.data.go.kr/data/15127578/openapi.do', checkedAt: '2026-12-01', notes: '자료 기준일 2025-11-20' }} />);
     expect(screen.getByRole('link', { name: '식약처 식품영양성분 공공데이터 ↗' })).toBeVisible();
-    expect(screen.getByText(/수집일/)).toHaveTextContent('2026-12-01');
+    expect(screen.getByText(/수집일/)).toHaveTextContent('자료 기준일 2025-11-20 · 수집일 2026-12-01');
   });
 });
