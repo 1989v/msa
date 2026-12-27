@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from '../place/placeMap';
-import { useMapNeeded } from '../place/useMapNeeded';
+import { useMapNeeded } from '../place/maps/useMapNeeded';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */

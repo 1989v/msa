@@ -1,0 +1,33 @@
+import { acquireMapLoad } from '../../../api/placeApi';
+import { NAVER_MAP_KEY_ID } from '../../../seo/copy.mjs';
+import type { MapLang, MapSdk, PaidMapEngine, PaidMapPermit } from './mapEngine';
+import { naverEngine } from './naverEngine';
+
+/**
+ * 모든 지도가 지나는 한 곳. 어느 제공자로 그릴지는 서버가 정한다 — 월 상한과 순서는 PaidMapProvider(place 도메인)에 있다.
+ * 유료 제공자를 못 쓰면(상한 · 서버 무응답 · 거절 · 스크립트 실패) 무료 지도를 준다.
+ */
+const PAID: Record<string, PaidMapEngine> = { NAVER: naverEngine };
+
+/** 지도를 쓰는 사이트인가. 꺼져 있으면 화면은 목록이나 좌표 그림만 보여 준다. */
+export const mapsEnabled = (): boolean => Boolean(NAVER_MAP_KEY_ID);
+
+/** 지도 하나를 띄울 SDK. 무료 지도도 안 되거나 크롤러면 실패한다. */
+export async function loadMapSdk(lang: MapLang): Promise<MapSdk> {
+  if (Object.values(PAID).some((engine) => !engine.rejected())) {
+    const map = await acquireMapLoad();
+    if (map === 'NONE') throw new Error('No map for crawlers');
+    const engine = PAID[map];
+    if (engine && !engine.rejected()) {
+      try { return await engine.load(lang, { granted: map } as unknown as PaidMapPermit); } catch { /* 무료 지도로 이어 간다 */ }
+    }
+  }
+  const { openEngine } = await import('./openEngine');
+  return openEngine.load(lang);
+}
+
+/** 띄워 둔 유료 지도를 더는 쓸 수 없을 때 알린다. 다시 띄우면 무료 지도가 나온다. */
+export function onMapRejected(listener: () => void): () => void {
+  const off = Object.values(PAID).map((engine) => engine.onRejected(listener));
+  return () => off.forEach((run) => run());
+}

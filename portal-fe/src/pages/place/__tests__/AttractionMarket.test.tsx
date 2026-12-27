@@ -5,10 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ComponentProps } from 'react';
 import { fetchMarket, type MarketResponse, type MarketStore } from '../../../api/marketApi';
 import AttractionMarket from '../AttractionMarket';
-import type MarketNaverMap from '../MarketNaverMap';
+import type MarketLiveMap from '../MarketLiveMap';
 vi.mock('../../../api/marketApi', async original => ({ ...await original<typeof import('../../../api/marketApi')>(), fetchMarket: vi.fn() }));
-let previewProps: ComponentProps<typeof MarketNaverMap>;
-vi.mock('../MarketNaverMap', () => ({ default: (props: ComponentProps<typeof MarketNaverMap>) => { previewProps = props; return <div data-testid="preview" />; } }));
+let previewProps: ComponentProps<typeof MarketLiveMap>;
+vi.mock('../MarketLiveMap', () => ({ default: (props: ComponentProps<typeof MarketLiveMap>) => { previewProps = props; return <div data-testid="preview" />; } }));
 beforeEach(() => { vi.mocked(fetchMarket).mockResolvedValue(data); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 const shop = (overrides: Partial<MarketStore> = {}): MarketStore => ({

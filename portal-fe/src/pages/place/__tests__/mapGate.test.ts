@@ -1,0 +1,72 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { acquireMapLoad } from '../../../api/placeApi';
+import type { MapSdk } from '../maps/mapEngine';
+import { loadMapSdk, onMapRejected } from '../maps/mapGate';
+
+const open = { free: true } as unknown as MapSdk;
+vi.mock('../../../api/placeApi', () => ({ acquireMapLoad: vi.fn() }));
+vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => open) } }));
+
+const naverScripts = () => [...document.querySelectorAll('script')].filter((script) => script.src.includes('oapi.map.naver.com'));
+const withNaver = () => { const maps = { naver: true }; Object.defineProperty(window, 'naver', { configurable: true, value: { maps } }); return maps; };
+const permit = vi.mocked(acquireMapLoad);
+beforeEach(() => permit.mockReset());
+afterEach(() => { Reflect.deleteProperty(window, 'naver'); naverScripts().forEach((script) => script.remove()); });
+
+describe('어느 지도를 띄울지', () => {
+  it('허가를 받으면 네이버를 띄우고, 지도를 띄울 때마다 다시 묻는다', async () => {
+    const naver = withNaver(); permit.mockResolvedValue('NAVER');
+    expect(await loadMapSdk('ko')).toBe(naver);
+    expect(await loadMapSdk('ko')).toBe(naver);
+    expect(permit).toHaveBeenCalledTimes(2);
+  });
+  it('허가 답이 오기 전에는 네이버 스크립트를 붙이지 않는다', async () => {
+    let answer!: (map: 'NAVER') => void; permit.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const loading = loadMapSdk('ko'); await Promise.resolve();
+    expect(naverScripts()).toHaveLength(0);
+    answer('NAVER'); await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
+    const naver = withNaver(); naverScripts()[0].dispatchEvent(new Event('load'));
+    expect(await loading).toBe(naver);
+  });
+  it('상한에 닿았으면 네이버를 부르지 않고 무료 지도를 띄운다', async () => {
+    permit.mockResolvedValue('OPEN');
+    expect(await loadMapSdk('ko')).toBe(open); expect(naverScripts()).toHaveLength(0);
+  });
+  it('크롤러에게는 어느 지도도 띄우지 않는다', async () => {
+    permit.mockResolvedValue('NONE');
+    await expect(loadMapSdk('ko')).rejects.toThrow(); expect(naverScripts()).toHaveLength(0);
+  });
+  it('네이버 스크립트를 못 받으면 무료 지도를 띄운다', async () => {
+    permit.mockResolvedValue('NAVER');
+    const loading = loadMapSdk('en'); await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
+    naverScripts()[0].dispatchEvent(new Event('error'));
+    expect(await loading).toBe(open);
+  });
+  it('네이버가 거절하면 띄운 화면에 알리고, 다음부터는 묻지도 않고 무료 지도를 띄운다', async () => {
+    withNaver(); permit.mockResolvedValue('NAVER'); const rejected = vi.fn(); const off = onMapRejected(rejected);
+    await loadMapSdk('ko');
+    (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure();
+    expect(rejected).toHaveBeenCalledOnce(); off();
+    expect(await loadMapSdk('ko')).toBe(open); expect(permit).toHaveBeenCalledOnce();
+  });
+});
+
+describe('관문을 돌아가는 길이 없다', () => {
+  const root = join(__dirname, '../../../..');
+  const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sources(path);
+    return /\.(ts|tsx|mjs|js|html)$/.test(entry.name) ? [path] : [];
+  });
+  const files = [...sources(join(root, 'src')), join(root, 'index.html')].map((path) => ({ path: relative(root, path), text: readFileSync(path, 'utf8') }));
+  const using = (pattern: RegExp) => files.filter(({ text }) => pattern.test(text)).map(({ path }) => path);
+
+  it('요금이 붙는 지도 주소는 엔진 파일에만 있다', () => {
+    expect(using(/oapi\.map\.naver\.com|maps\.googleapis\.com\/maps|google\.com\/maps\/embed|dapi\.kakao\.com|api\.mapbox\.com/)).toEqual(['src/pages/place/maps/naverEngine.ts']);
+  });
+  it('엔진은 관문만 불러온다', () => {
+    expect(using(/(from|import\()\s*'[^']*\/(naver|open)Engine'/)).toEqual(['src/pages/place/maps/mapGate.ts']);
+  });
+});

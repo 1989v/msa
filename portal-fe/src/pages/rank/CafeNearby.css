@@ -54,6 +54,8 @@
 .cafe-nearby-inline > .cafe-nearby-map-pair .cafe-map-panel { margin-block:.25rem; }
 @media (min-width:768px) { .cafe-nearby-inline > .cafe-nearby-map-pair .cafe-coordinate-frame { aspect-ratio:2.5; } }
 .cafe-page .cafe-map-recenter { position:absolute; z-index:1; inset-inline-end:.75rem; inset-block-end:.75rem; width:2.75rem; height:2.75rem; border-radius:50%; border:1px solid var(--cafe-line); background:var(--cafe-surface); color:var(--cafe-text); font-size:1.5rem; }
+/* 무료 지도의 축척과 확대 단추 — 오른쪽 아래의 다시 보기 단추 위로 */
+.cafe-coordinate-frame .maplibregl-ctrl-bottom-right { inset-block-end:3.5rem; }
 .cafe-map-fallback-label { position:absolute; margin:0; padding:.2rem .5rem; border-radius:.4rem; background:var(--cafe-surface); color:var(--cafe-muted); font-size:.6rem; inset-inline-start:.5rem; bottom:3.25rem; pointer-events:none; }
 .cafe-map-panel { position:relative; }
 .cafe-map-context { font-size:.7rem; color:var(--cafe-muted); }

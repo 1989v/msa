@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- 네이버 지도 SDK 타입을 들이지 않는다 */
-import { NAVER_MAP_KEY_ID } from '../../seo/copy.mjs';
 import { radiusFromBounds } from './googleMaps';
-import { loadNaverMaps, registerNaverAuthFailure } from './naverMaps';
+import type { MapSdk, SdkMap } from './maps/mapEngine';
+import { loadMapSdk, mapsEnabled } from './maps/mapGate';
 import './placeMap.css';
 
 /**
- * 관광지 · 카페 지도가 함께 쓰는 네이버 지도의 얇은 층.
+ * 관광지 · 카페 지도가 함께 쓰는 지도의 얇은 층. 어느 제공자가 그리는지는 maps/mapGate.ts 가 정한다.
  *
  * 핀은 HTML 이라 색 · 크기 · 강조를 CSS 토큰으로 정한다(placeMap.css). 지도 SDK 는 자리만 잡는다.
  */
@@ -61,8 +60,7 @@ type MountOptions = {
   onError: () => void;
 };
 
-/** 키가 비어 있으면 지도 없이 목록만 보여 준다. */
-export const placeMapEnabled = (): boolean => Boolean(NAVER_MAP_KEY_ID);
+export const placeMapEnabled = mapsEnabled;
 
 /** 한 번 누르면 SDK 와 버튼이 차례로 알려 온다 — 이 시간 안의 두 번째는 같은 누름이다. */
 const SAME_PRESS_MS = 300;
@@ -107,12 +105,12 @@ function createPressResolver(host: HTMLElement) {
   };
 }
 
-function wrap(sdk: any, map: any, presses: ReturnType<typeof createPressResolver>): PlaceMap {
+function wrap(sdk: MapSdk, map: SdkMap, presses: ReturnType<typeof createPressResolver>): PlaceMap {
   const at = (p: LatLng) => new sdk.LatLng(p.lat, p.lng);
   // 이 층이 옮길 때의 zoom_changed 는 호출 안에서 바로 온다 — 그동안 온 것은 사람이 움직인 게 아니다
   let own = false;
   const quietly = (move: () => void) => { own = true; try { move(); } finally { own = false; } };
-  const on = (event: string, listener: () => void) => {
+  const on = (event: 'idle' | 'zoom_changed' | 'dragend', listener: () => void) => {
     const handle = sdk.Event.addListener(map, event, listener);
     return () => sdk.Event.removeListener(handle);
   };
@@ -169,7 +167,7 @@ function wrap(sdk: any, map: any, presses: ReturnType<typeof createPressResolver
         setPosition: (next) => marker.setPosition(at(next)),
         setZIndex: (next) => marker.setZIndex(next),
         setVisible: (visible) => marker.setVisible(visible),
-        remove: () => { presses.remove(element); sdk.Event.clearInstanceListeners?.(marker); marker.setMap(null); },
+        remove: () => { presses.remove(element); sdk.Event.clearInstanceListeners(marker); marker.setMap(null); },
       };
     },
   };
@@ -178,37 +176,66 @@ function wrap(sdk: any, map: any, presses: ReturnType<typeof createPressResolver
 const TWO_FINGER_HINT = { ko: '지도를 움직이려면 두 손가락을 사용하세요', en: 'Use two fingers to move the map' } as const;
 const HINT_MS = 900;
 
-/** 두 손가락일 때만 지도를 끈다. 한 손가락으로 끌면 페이지가 스크롤되고 안내가 잠깐 보인다. */
-function moveWithTwoFingers(host: HTMLElement, map: any, lang: 'ko' | 'en'): () => void {
+/** 두 손가락 사이가 이 배만큼 벌어지거나 좁아질 때마다 한 단계 확대·축소한다. */
+const PINCH_STEP = 1.5;
+const betweenFingers = ([a, b]: Touch[]) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) });
+
+/**
+ * 한 손가락으로 끌면 페이지가 스크롤되고 안내가 잠깐 보인다. 두 손가락이면 손가락 사이에 있던 곳이 손가락을 따라온다.
+ * 지도마다 두 손가락 동작이 다르고 네이버는 확대·축소만 하므로 여기서 직접 옮긴다.
+ */
+function moveWithTwoFingers(host: HTMLElement, sdk: MapSdk, map: SdkMap, lang: 'ko' | 'en'): () => void {
   const hint = document.createElement('p');
   hint.className = 'place-map-touch-hint'; hint.textContent = TWO_FINGER_HINT[lang]; hint.setAttribute('aria-hidden', 'true');
   host.appendChild(hint);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const start = (event: TouchEvent) => { map.setOptions('draggable', event.touches.length > 1); if (event.touches.length > 1) hint.classList.remove('is-shown'); };
-  const move = (event: TouchEvent) => {
-    if (event.touches.length !== 1) return;
+  let one = false; let before: ReturnType<typeof betweenFingers> | null = null; let touched: EventTarget[] = [];
+  const listen = { capture: true, passive: false };
+  const letGo = () => { touched.forEach((target) => target.removeEventListener('touchmove', move as EventListener, listen)); touched = []; };
+  const start = ({ touches }: TouchEvent) => {
+    letGo();
+    one = touches.length === 1;
+    before = touches.length === 2 ? betweenFingers([...touches]) : null;
+    // 확대되면 지도가 손가락 밑의 타일을 지운다. 지워진 요소의 신호는 상자까지 올라오지 않으므로 그 요소에서도 듣는다
+    if (before) touched = [...touches].map((touch) => touch.target);
+    touched.forEach((target) => target.addEventListener('touchmove', move as EventListener, listen));
+    if (!one) hint.classList.remove('is-shown');
+  };
+  const follow = (touches: TouchList) => {
+    if (!before) return;
+    const now = betweenFingers([...touches]); const box = host.getBoundingClientRect();
+    const middle = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const zoom = map.getZoom(); const center = map.getCenter();
+    const from = pixel({ lat: center.lat(), lng: center.lng() }, zoom);
+    const step = now.gap >= before.gap * PINCH_STEP ? 1 : now.gap <= before.gap / PINCH_STEP ? -1 : 0;
+    if (step) map.setZoom(zoom + step);
+    const reached = map.getZoom(); const scale = 2 ** (reached - zoom);
+    const to = position({ x: (from.x + before.x - middle.x) * scale - (now.x - middle.x), y: (from.y + before.y - middle.y) * scale - (now.y - middle.y) }, reached);
+    map.setCenter(new sdk.LatLng(to.lat, to.lng));
+    before = step ? now : { ...now, gap: before.gap };
+  };
+  function move(event: TouchEvent) {
+    if (event.touches.length === 2) { if (event.cancelable) event.preventDefault(); follow(event.touches); return; }
+    if (!one) return;
     hint.classList.add('is-shown');
     clearTimeout(timer); timer = setTimeout(() => hint.classList.remove('is-shown'), HINT_MS);
-  };
-  const listen = { capture: true, passive: true };
+  }
   host.addEventListener('touchstart', start, listen); host.addEventListener('touchmove', move, listen);
   return () => {
-    clearTimeout(timer); hint.remove();
+    clearTimeout(timer); hint.remove(); letGo();
     host.removeEventListener('touchstart', start, listen); host.removeEventListener('touchmove', move, listen);
   };
 }
 
-/** 지도를 띄우고 정리 함수를 돌려준다. SDK 를 못 받거나 키 인증이 안 되면 onError 를 한 번 부른다. */
+/** 지도를 띄우고 정리 함수를 돌려준다. SDK 를 못 받으면 onError 를 한 번 부른다. */
 export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => void {
-  let disposed = false; let failed = false; let map: any; let observer: ResizeObserver | undefined;
+  let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
   let releaseTouch: (() => void) | undefined; let presses: ReturnType<typeof createPressResolver> | undefined;
-  const fail = () => { if (disposed || failed) return; failed = true; options.onError(); };
-  const unregister = registerNaverAuthFailure(fail);
-  loadNaverMaps(NAVER_MAP_KEY_ID, options.lang).then((sdk) => {
-    if (disposed || failed) return;
+  loadMapSdk(options.lang).then((sdk) => {
+    if (disposed) return;
     const canObserve = typeof ResizeObserver !== 'undefined';
     const create = () => {
-      if (map || disposed || failed) return;
+      if (map || disposed) return;
       // 크기가 0 인 채로 만들면 기본 크기로 굳는다 — 보이게 된 뒤에 만든다
       const box = host.getBoundingClientRect(); const sized = box.width >= 1 && box.height >= 1;
       if (!sized && canObserve) return;
@@ -218,9 +245,9 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
         ...(sized && sdk.Size ? { size: new sdk.Size(Math.round(box.width), Math.round(box.height)) } : {}),
         mapTypeControl: false, scaleControl: true, zoomControl: true,
         ...(sdk.Position ? { zoomControlOptions: { position: sdk.Position.BOTTOM_RIGHT, style: sdk.ZoomControlStyle?.SMALL } } : {}),
-        ...(options.embedded ? { scrollWheel: false, draggable: !touch } : {}),
+        ...(options.embedded ? { scrollWheel: false, draggable: !touch, pinchZoom: !touch, disableTwoFingerTapZoom: touch } : {}),
       });
-      if (options.embedded && touch) releaseTouch = moveWithTwoFingers(host, map, options.lang);
+      if (options.embedded && touch) releaseTouch = moveWithTwoFingers(host, sdk, map, options.lang);
       presses = createPressResolver(host);
       options.onReady(wrap(sdk, map, presses));
     };
@@ -233,9 +260,9 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
       observer.observe(host);
     }
     create();
-  }).catch(fail);
+  }).catch(() => { if (!disposed) options.onError(); });
   return () => {
-    disposed = true; unregister(); observer?.disconnect(); releaseTouch?.(); presses?.dispose();
+    disposed = true; observer?.disconnect(); releaseTouch?.(); presses?.dispose();
     map?.destroy();
   };
 }
@@ -244,6 +271,12 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
 function pixel({ lat, lng }: LatLng, zoom: number) {
   const scale = 256 * 2 ** zoom; const sin = Math.sin(lat * Math.PI / 180);
   return { x: (lng + 180) / 360 * scale, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale };
+}
+
+/** [pixel] 의 역. */
+function position({ x, y }: { x: number; y: number }, zoom: number): LatLng {
+  const scale = 256 * 2 ** zoom;
+  return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / scale))) * 180 / Math.PI, lng: x / scale * 360 - 180 };
 }
 
 /** 화면에서 [radius]px 안에 모인 것끼리 묶는다. 앞에 온 항목이 묶음의 중심이 된다. */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
-import { NAVER_MAP_KEY_ID } from '../../seo/copy.mjs';
 import MarketCanvas from './MarketCanvas';
-import MarketNaverMap, { type MarketViewport } from './MarketNaverMap';
+import { mapsEnabled } from './maps/mapGate';
+import MarketLiveMap, { type MarketViewport } from './MarketLiveMap';
 import MarketLocate from './MarketLocate';
 import { buildMarketOverlay } from './marketOverlay';
 import { matchesMarketStore, type MarketUserPosition } from './marketView';
@@ -21,7 +21,7 @@ export default function MarketMap(props: ComponentProps<typeof MarketCanvas> & {
   const [failed, setFailed] = useState(false);
   const [position, setPosition] = useState<MarketUserPosition | null>(null);
   // 네이버 지도를 못 부르면 좌표로 그린 SVG 를 보여 준다.
-  const live = typeof window !== 'undefined' && Boolean(NAVER_MAP_KEY_ID) && !failed;
+  const live = typeof window !== 'undefined' && mapsEnabled() && !failed;
   const storeIds = useMemo(() => points.flatMap((p) => p.stores.map((s) => s.id)), [points]);
   const selection = useMemo(() => ({ storeId: focusStoreId, selectedKey, numbers,
     searchStoreIds: props.searchStoreIds ?? data.stores.filter((s) => matchesMarketStore(s, query, dishes)).flatMap((s) => s.id == null ? [] : [s.id]),
@@ -33,7 +33,7 @@ export default function MarketMap(props: ComponentProps<typeof MarketCanvas> & {
   return <>
     {live && centre ? <div className="place-market-canvas-layout">
       <div>
-        <MarketNaverMap {...liveProps} keyId={NAVER_MAP_KEY_ID} onError={() => setFailed(true)} />
+        <MarketLiveMap {...liveProps} onError={() => setFailed(true)} />
         <MarketLocate data={data} lang={lang} onPosition={setPosition} />
       </div>
 

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CafeNearbyMap from '../CafeNearbyMap';
 import { mountPlaceMap, type PinOptions, type PlaceMap } from '../../place/placeMap';
 import type { CafeNearbyBranch } from '../../../api/rankingApi';
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 type FakePin = PinOptions & { current: string; label: string; removed: boolean };
 const fake = vi.hoisted(() => ({ clusters: [] as { ids: string[]; alone: string | null }[] }));
 vi.mock('../../place/placeMap', () => ({

@@ -148,6 +148,8 @@ afterEach(() => {
 
 
 import { writePlaceDetailReturn, readPlaceDetailReturn } from '../placeHubState';
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 const known = { categories: ['nature'], attributes: [], eventStatuses: [], conditionParams: [] };
 function seedReturn(page = 1) {
   writePlaceDetailReturn({

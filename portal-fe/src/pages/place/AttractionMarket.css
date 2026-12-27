@@ -107,7 +107,7 @@
 
 /* The pin is a round icon; neither the section's button surface nor the browser's default button
  * may paint a square behind it — the dedicated map screen has no .place-market ancestor.
- * Size and centring come from the marker icon box (MarketNaverMap), not from here. */
+ * Size and centring come from the marker icon box (MarketLiveMap), not from here. */
 .place-market-naver-pin,
 .place-market-naver-pin:hover,
 .place-market-naver-pin:active {

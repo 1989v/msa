@@ -6,7 +6,7 @@ import TrackedLink from '../../analytics/TrackedLink';
 import type { TrackedItem } from '../../analytics/events';
 import EventLine from './EventLine';
 import { mountPlaceMap, type MapPin, type PlaceMap } from './placeMap';
-import { useMapNeeded } from './useMapNeeded';
+import { useMapNeeded } from './maps/useMapNeeded';
 import { distanceLabel } from './placeAttributes';
 import { useMediaQuery } from './useMediaQuery';
 import type { ExploreItem, ExploreKind } from './exploreItems';

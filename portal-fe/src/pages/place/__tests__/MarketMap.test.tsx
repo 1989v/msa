@@ -5,6 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarketResponse, MarketStore } from '../../../api/marketApi';
 import { groupMarketPins, projectMarketPins } from '../marketView';
 import MarketMap from '../MarketMap';
+// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
+vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
 const shop = (overrides: Partial<MarketStore> = {}): MarketStore => ({
   id: 1, name: '가게', items: '떡볶이', zoneId: 1, membership: 'IN', latitude: 37.5, longitude: 127,
@@ -40,6 +45,8 @@ function sdk() {
 }
 let maps: ReturnType<typeof sdk>;
 const install = () => Object.defineProperty(window, 'naver', { configurable: true, value: { maps } });
+/** SDK 스크립트는 허가를 받은 뒤에 붙는다 — 붙기를 기다렸다가 끝낸다 */
+const finishScript = async (event: 'load' | 'error', before = () => {}) => { await waitFor(() => expect(scripts()).toHaveLength(1)); before(); await act(async () => { fireEvent[event](scripts()[0]); }); };
 function view(market = data, lang: 'ko' | 'en' = 'ko', onViewportChange = vi.fn(), searchStoreIds?: number[]) {
   const projection = projectMarketPins(groupMarketPins(market.stores), market)!;
   return function View() {
@@ -55,7 +62,7 @@ describe('market map provider', () => {
   it.each(['naver', 'canvas'])('reports viewport and selection in %s mode', async provider => {
     if (provider === 'naver') install();
     const onViewportChange = vi.fn(); const View = view(data, 'ko', onViewportChange); const { container } = render(<View />);
-    if (provider === 'canvas') { await act(async () => fireEvent.error(scripts()[0])); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
+    if (provider === 'canvas') { await finishScript('error'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
     if (provider === 'naver') {
       await waitFor(() => expect(container.querySelector('.place-market-naver-pin')).not.toBeNull());
       expect(onViewportChange).toHaveBeenCalledWith({ bounds: { north: 38, east: 128, south: 37, west: 126 }, zoom: 17 });
@@ -94,7 +101,7 @@ describe('market map provider', () => {
   });
   it('measures only on click and draws the marker and accuracy Circle with existing locate copy', async () => {
     install(); const getCurrentPosition = vi.fn((success: PositionCallback) => success({ coords: { latitude: 37.5, longitude: 127, accuracy: 12 }, timestamp: 1000 } as GeolocationPosition));
-    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } }); const View = view(); render(<View />);
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition }, userActivation: { hasBeenActive: true } }); const View = view(); render(<View />);
     await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce()); expect(getCurrentPosition).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '내 위치' }));
     expect(screen.getByText('시장 안입니다')).toBeInTheDocument(); expect(screen.getByText(/정확도 ±12 m/)).toBeInTheDocument();
@@ -103,13 +110,13 @@ describe('market map provider', () => {
   });
   it('has no map switch and ignores a stored SVG preference from the removed switch', async () => {
     window.localStorage.setItem('market-map-provider', 'canvas');
-    const View = view(); const { container } = render(<View />); install(); await act(async () => fireEvent.load(scripts()[0]));
+    const View = view(); const { container } = render(<View />); await finishScript('load', install);
     await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce()); expect(container.querySelector('svg')).not.toBeInTheDocument();
     expect(screen.queryByText('우리 지도로 보기')).toBeNull(); expect(screen.queryByText('네이버 지도로 보기')).toBeNull();
   });
   it('falls back automatically after SDK failure', async () => {
-    const View = view(); const { container } = render(<View />); await act(async () => fireEvent.error(scripts()[0]));
-    await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); expect(screen.queryByRole('group', { name: '네이버 가게 위치 지도' })).not.toBeInTheDocument();
+    const View = view(); const { container } = render(<View />); await finishScript('error');
+    await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); expect(container.querySelector('.place-market-canvas')).toBeInTheDocument(); expect(maps.Map).not.toHaveBeenCalled();
   });
   it('shows the SVG map after authentication fails, keeping focus', async () => {
     install(); const View = view(); const { container } = render(<View />);
@@ -120,11 +127,11 @@ describe('market map provider', () => {
     expect(screen.getByTestId('selection').textContent).not.toBe('');
   });
   it('falls back when the loaded SDK is missing', async () => {
-    const View = view(); const { container } = render(<View />); await act(async () => fireEvent.load(scripts()[0])); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument());
+    const View = view(); const { container } = render(<View />); await finishScript('load'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument());
   });
   it('renders Canvas for SSR without window even with a key', () => {
     const View = view(); vi.stubGlobal('window', undefined); const html = renderToStaticMarkup(<View />);
-    expect(html).toContain('<svg'); expect(html).not.toContain('네이버 가게 위치 지도'); expect(maps.Map).not.toHaveBeenCalled();
+    expect(html).toContain('<svg'); expect(html).not.toContain('place-map-frame'); expect(maps.Map).not.toHaveBeenCalled();
   });
   it('supports paths-only projections with zero coordinate shops', async () => {
     install(); const View = view({ ...data, stores: [], boundary: null, paths: [{ id: 1, name: '시장길', named: true, source: 'OSM', geometry: [[37.5, 127], [37.501, 127.001]] }] });
@@ -132,9 +139,9 @@ describe('market map provider', () => {
     act(() => maps.scale(1000000)); act(() => maps.listeners.get('zoom_changed')!()); expect(maps.Marker).toHaveBeenCalledWith(expect.objectContaining({ title: '시장길' }));
   });
   it('requests English SDK labels after a Korean SDK was loaded', async () => {
-    const Korean = view(); const first = render(<Korean />); install(); await act(async () => fireEvent.load(scripts()[0])); first.unmount();
-    const English = view(data, 'en'); render(<English />); expect(scripts()).toHaveLength(1); expect(scripts()[0].src).toContain('language=en');
-    await act(async () => fireEvent.load(scripts()[0])); expect(screen.getByRole('group', { name: 'Naver shop location map' })).toBeInTheDocument();
+    const Korean = view(); const first = render(<Korean />); await finishScript('load', install); first.unmount();
+    const English = view(data, 'en'); render(<English />); await waitFor(() => expect(scripts()[0]?.src).toContain('language=en')); expect(scripts()).toHaveLength(1);
+    await finishScript('load'); expect(screen.getByRole('group', { name: 'Shop location map' })).toBeInTheDocument();
   });
 });
 
@@ -142,7 +149,7 @@ it.each(['naver', 'canvas'])('uses engine IDs without browser-match unions in %s
   if (provider === 'naver') install();
   const market = { ...data, stores: [shop(), shop({ id: 2, name: '엔진 결과', items: null, longitude: 127.005 })] };
   const View = view(market, 'ko', vi.fn(), [2]); const { container } = render(<View />);
-  if (provider === 'canvas') { await act(async () => fireEvent.error(scripts()[0])); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
+  if (provider === 'canvas') { await finishScript('error'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
   if (provider === 'naver') {
     await waitFor(() => expect(container.querySelector('.place-market-naver-pin')).not.toBeNull());
     const pins = Array.from(container.querySelectorAll('.place-market-naver-pin'));

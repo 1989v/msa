@@ -47,9 +47,13 @@ import com.kgd.place.infrastructure.persistence.air.adapter.AirQualityRepository
 import com.kgd.place.infrastructure.persistence.air.repository.AirMeasurementJpaRepository
 import com.kgd.place.infrastructure.persistence.air.repository.AirStationJpaRepository
 import com.kgd.place.infrastructure.persistence.air.repository.AirStationSigunguJpaRepository
+import com.kgd.place.domain.map.model.PaidMapProvider
 import com.kgd.place.domain.weather.model.MidKind
 import com.kgd.place.domain.weather.model.MidRegion
 import com.kgd.place.domain.weather.model.WeatherArea
+import com.kgd.place.infrastructure.persistence.map.adapter.MapLoadRepositoryAdapter
+import com.kgd.place.infrastructure.persistence.map.entity.MapLoadMonthlyId
+import com.kgd.place.infrastructure.persistence.map.repository.MapLoadMonthlyJpaRepository
 import com.kgd.place.infrastructure.persistence.weather.adapter.WeatherRepositoryAdapter
 import com.kgd.place.infrastructure.persistence.weather.repository.WeatherMidForecastJpaRepository
 import com.kgd.place.infrastructure.persistence.weather.repository.WeatherMidRegionJpaRepository
@@ -92,6 +96,8 @@ import org.testcontainers.utility.DockerImageName
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 /**
  * ADR-0093 ① — place 전용 스키마(`place_db`)와 JPA 엔티티가 일치하는지.
@@ -148,6 +154,7 @@ class PlaceSchemaIntegrationSpec(
     @Autowired private val t2: TransitSourceRunJpaRepository,
     @Autowired private val t3: TransitBusCoverageJpaRepository,
     @Autowired private val t4: AttractionAccessJpaRepository,
+    @Autowired private val m0: MapLoadMonthlyJpaRepository,
     @Autowired private val tx: TransactionTemplate,
 ) : BehaviorSpec({
 
@@ -156,7 +163,7 @@ class PlaceSchemaIntegrationSpec(
             .config(enabledIf = { dockerAvailable }) {
                 // count() 는 엔티티마다 실제 SQL 을 MySQL 로 보낸다 — 컬럼이 어긋나면
                 // validate 에서 컨텍스트가 아예 안 뜨고, 뜬 뒤에도 매핑이 틀리면 여기서 터진다.
-                listOf(r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, w0, w1, w2, w3, c0, c1, a0, a1, a2, t0, t1, t2, t3, t4).map { it.count() }.size shouldBe 24
+                listOf(r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, w0, w1, w2, w3, c0, c1, a0, a1, a2, t0, t1, t2, t3, t4, m0).map { it.count() }.size shouldBe 25
             }
     }
 
@@ -182,6 +189,29 @@ class PlaceSchemaIntegrationSpec(
                 r5.findAll().filter { it.externalId == "vd-short" }.map { it.videoFormat } shouldBe listOf(VideoFormat.SHORT, VideoFormat.SHORT)
                 adapter.findLinks(9001L).associate { it.externalId to it.format } shouldBe
                     mapOf("vd-short" to VideoFormat.SHORT, "vd-long" to VideoFormat.LONG)
+            }
+    }
+
+    Given("지도를 띄우기 전에 월 사용량을 올릴 때") {
+        val month = YearMonth.of(2001, 1)
+        Then("동시에 몰려도 상한까지만 허락하고, 사용량은 상한을 넘지 않는다")
+            .config(enabledIf = { dockerAvailable }) {
+                val adapter = MapLoadRepositoryAdapter(m0)
+                val pool = Executors.newFixedThreadPool(8)
+                val allowed = try {
+                    // 그달의 첫 행이 없는 상태에서 동시에 시작한다
+                    pool.invokeAll(List(40) { Callable { tx.execute { adapter.increaseBelow(PaidMapProvider.NAVER, month, 25) } } }).count { it.get() == true }
+                } finally {
+                    pool.shutdown()
+                }
+                allowed shouldBe 25
+                m0.findById(MapLoadMonthlyId("NAVER", "2001-01")).get().used shouldBe 25L
+            }
+        Then("달이 바뀌면 처음부터 다시 센다")
+            .config(enabledIf = { dockerAvailable }) {
+                val adapter = MapLoadRepositoryAdapter(m0)
+                tx.execute { adapter.increaseBelow(PaidMapProvider.NAVER, month.plusMonths(1), 1) } shouldBe true
+                tx.execute { adapter.increaseBelow(PaidMapProvider.NAVER, month.plusMonths(1), 1) } shouldBe false
             }
     }
 

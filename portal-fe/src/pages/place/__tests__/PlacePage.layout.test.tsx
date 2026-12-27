@@ -29,6 +29,8 @@ import { fetchAdministrativeRegions, searchAttractions, suggestPlaces } from '..
 import { track } from '../../../analytics/tracker';
 import { mountPlaceMap, placeMapEnabled, type PlaceMap } from '../placeMap';
 import PlacePage, { resetPlaceSessionForTest } from '../PlacePage';
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 
 const MOBILE_QUERY = '(max-width: 899.98px)';
 

@@ -1,5 +1,5 @@
 import type { MarketDish, MarketResponse } from '../../api/marketApi';
-import type { MarketViewport } from './MarketNaverMap';
+import type { MarketViewport } from './MarketLiveMap';
 import { groupMarketPins, hasMarketCoordinate, matchesMarketStore, normalizeMarketName, visibleMarketStores } from './marketView';
 import type { MarketStoreSearch } from './useMarketStoreSearch';
 import type { MarketStoreTypeKey } from './marketStoreType';

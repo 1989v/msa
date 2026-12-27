@@ -100,6 +100,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 관광지 영상 | YouTube Data API v3 | 필요 | Google API 서비스 약관 | `place/ingest --job=links` (매시) |
 | 관광지 후기 | 네이버 검색 API(블로그) | 필요 | 네이버 오픈API 이용약관 | 〃 |
 | 지도 | 네이버 Maps — Web Dynamic Map (JS v3) | 필요 (`NAVER_MAP_KEY_ID`, 공개·리퍼러 제한) | NCP Maps 이용약관 (타일 저장·재배포 금지) | 브라우저 직접 호출 (§7) |
+| 무료 지도 | OpenFreeMap (OpenMapTiles · OpenStreetMap) | **불필요** | **ODbL 1.0** (© OpenStreetMap contributors) · OpenMapTiles CC BY 4.0 | 네이버 지도를 쓸 수 없을 때 브라우저 직접 호출, 지도 위에 출처표시 (§7) |
 | 구글 place_id | Google Places API (New) Text Search | 필요 | Google Maps Platform 약관 (**place_id 만 무기한 저장 허용**) | `place/ingest --job=google-places` |
 | **주유소·유가** | 한국석유공사 오피넷 (직접) | `OPINET_API_KEY` | **이용허락범위 제한 없음** | `ranking/ingest --job=gas-stations` (매일) |
 
@@ -497,26 +498,28 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 
 ---
 
-## 7. 지도 — 네이버 Maps (Web Dynamic Map)
+## 7. 지도 — 네이버 Maps (Web Dynamic Map) 와 무료 지도
 
 | | |
 |---|---|
 | 사용 | 관광 홈 · 관광지 상세 「주변 탐색」 · 전통시장 가게 지도 · 카페 매장 지도. 핀·묶음·경계 폴리곤·골목선·내 위치는 우리 데이터를 그 위에 올린다 |
-| 코드 | 로더 `pages/place/naverMaps.ts` 하나. 시장은 `MarketNaverMap.tsx`, 나머지는 `placeMap.ts` 를 쓴다 |
+| 코드 | 화면은 `pages/place/maps/mapGate.ts` 로만 지도를 받는다(시장은 `MarketLiveMap.tsx`, 나머지는 `placeMap.ts`). 엔진은 `maps/naverEngine.ts` · `maps/openEngine.ts` ([ADR-0120](../adr/ADR-0120-paid-map-gate.md)) |
 | 상품 | NCP **Maps**(2025-03-20 출시, 콘솔 Application Services > Maps). 옛 「AI NAVER API ▶ 지도 API」가 아니다 — 그쪽은 2025-07-01부터 무료 이용량이 없다 |
 | 키 | `portal-fe/src/seo/copy.mjs` 의 `NAVER_MAP_KEY_ID` = Application 의 Client ID(`ncpKeyId`). 번들에 박히는 공개값. Client Secret 은 쓰지 않는다 |
 | 보호 | Application 의 Web 서비스 URL `https://place.1989v.com` · `https://rank.1989v.com`(리퍼러 검사). 지도를 쓰는 호스트를 늘리면 여기에도 더한다. 로컬은 별도 Application. 콘솔의 월 이용 한도·초과 알림 |
 | 요금 | Dynamic Map 월 6,000,000건 무료(대표 계정 1개) → 0.1원/건, VAT 별도 — 상품 페이지 `#pricing`, 공지 1965 |
+| 상한 | 월 3,000,000번(`PaidMapProvider`), 장부는 `place_db.map_load_monthly`. 닿으면 그달의 남은 기간은 무료 지도 |
+| 무료 지도 | OpenFreeMap 타일(`tiles.openfreemap.org`) + MapLibre GL. 키 · 요청 제한 · 요금 없음, 가동 보장 없음, 출처표시 의무 |
 | 언어 | 스크립트 URL `language=ko|en|ja|zh` — 영문 페이지는 `en` |
 | 약관 | 지도 이미지 저장·재배포 금지, 로고·출처 가림 금지. 우리 데이터 오버레이는 허용 |
-| 방침 | `/privacy` 제3자 표에 「네이버 지도(네이버클라우드)」 행이 있다 |
+| 방침 | `/privacy` 제3자 표에 「네이버 지도(네이버클라우드)」 · 「OpenFreeMap」 행이 있다 |
 
-**지도는 보일 때만 부른다** — 지도를 여는 것이 곧 호출 한 건이다. `useMapNeeded` 가 지도 자리의
-20% 이상이 화면에 들어온 뒤에 SDK 를 받고, 크롤러에게는 부르지 않는다. 검색 로봇은 스크립트를
-실행하면서 화면 진입 신호까지 켜므로 화면 진입만으로는 걸러지지 않는다.
+**지도는 사람이 볼 때만 부른다** — 지도를 여는 것이 곧 호출 한 건이다. `useMapNeeded` 가 사람이 화면을
+만졌고 지도 자리의 20% 이상이 보일 때에만 지도를 띄운다. 크롤러와 자동 조작 브라우저에는 띄우지 않는다.
+검색 로봇은 스크립트를 실행하면서 화면 진입 신호까지 켜므로 화면 진입만으로는 걸러지지 않는다.
 
-**실패하면 지도 없이 간다** — 키 거절·SDK 로딩 실패·크롤러에서는 목록만 보이고, 시장과 카페는
-좌표 그림(SVG)이 대신한다. 장소를 여는 링크는 아래 Maps URLs 라 지도와 상관없이 동작한다.
+**네이버를 못 쓰면 무료 지도로 간다** — 상한 도달·허가 실패·키 거절·SDK 로딩 실패가 모두 여기에 든다.
+무료 지도까지 실패하면 목록만 보이고, 시장과 카페는 좌표 그림(SVG)이 대신한다. 장소를 여는 링크는 아래 Maps URLs 라 지도와 상관없이 동작한다.
 
 ### 구글 — 링크와 place_id
 

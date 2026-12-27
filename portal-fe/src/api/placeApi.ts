@@ -630,3 +630,20 @@ export const suggestPlaces = async (q: string, lang: PlaceLang, size = 8): Promi
   const res = await api.get<ApiResponse<Suggestion[]>>(`/api/search/attractions/suggest?${params}`);
   return res.data.data;
 };
+
+/** 띄울 지도 — NAVER(이번 달 사용량에 더했다) · OPEN(무료 지도) · NONE(크롤러) */
+export type MapToDraw = 'NAVER' | 'OPEN' | 'NONE';
+
+/** 허가를 기다리는 시간. 넘으면 네이버를 부르지 않는다 */
+const MAP_LOAD_TIMEOUT_MS = 2500;
+
+/** 지도를 띄우기 직전에 묻는다. 응답을 못 받으면 요금이 붙지 않는 쪽을 고른다. */
+export async function acquireMapLoad(): Promise<MapToDraw> {
+  try {
+    const { data } = await api.post<ApiResponse<{ map: MapToDraw }>>('/api/v1/place/maps/loads', null, { timeout: MAP_LOAD_TIMEOUT_MS });
+    const map = data.data?.map;
+    return map === 'NAVER' || map === 'NONE' ? map : 'OPEN';
+  } catch {
+    return 'OPEN';
+  }
+}

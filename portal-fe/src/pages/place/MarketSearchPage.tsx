@@ -5,7 +5,8 @@ import { searchMarkets, searchMarketStores, type MarketSearchResult, type Market
 import type { PlaceLang } from '../../api/placeApi';
 import Footer from '../../components/Footer';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
-import { NAVER_MAP_KEY_ID, marketMapPath, marketIndexMeta, placeHreflangAlternates, placePath, placeUrl } from '../../seo/copy.mjs';
+import { marketMapPath, marketIndexMeta, placeHreflangAlternates, placePath, placeUrl } from '../../seo/copy.mjs';
+import { mapsEnabled } from './maps/mapGate';
 import { useSeo } from '../../seo/useSeo';
 import { formatGoodPriceMenu, marketDisplayName, marketMatchLabel } from './marketView';
 import MarketMenuDetails from './MarketMenuDetails';
@@ -29,7 +30,7 @@ function detailHref(attraction: MarketAttractionRef | null, query: string): stri
 function ResultLink({ to, current, onPick, children }: { to: string | null; current: boolean; onPick: () => void; children: ReactNode }) {
   const click = (event: MouseEvent<HTMLAnchorElement>) => {
     // 이미 지도에 띄운 결과를 다시 누르면 전체 지도로 간다. 지도 키가 없으면 늘 링크다.
-    if (!NAVER_MAP_KEY_ID || current || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!mapsEnabled() || current || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); onPick();
   };
   return to ? <Link to={to} aria-current={current || undefined} onClick={click}>{children}</Link> : <div>{children}</div>;

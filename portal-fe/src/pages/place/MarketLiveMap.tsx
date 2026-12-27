@@ -1,11 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react';
 import type { MarketResponse, MarketStore } from '../../api/marketApi';
 import { buildMarketOverlay, MARKET_DETAIL_ZOOM, marketFitZoom, type MarketBounds, type OverlayMarker, type OverlaySelection } from './marketOverlay';
 import { marketDisplayName } from './marketView';
 import { MARKET_STORE_TYPES, marketStoreType } from './marketStoreType';
-import { loadNaverMaps, registerNaverAuthFailure } from './naverMaps';
-import { useMapNeeded } from './useMapNeeded';
+import type { MapSdk, SdkMap, SdkOverlay } from './maps/mapEngine';
+import { loadMapSdk } from './maps/mapGate';
+import MapWaitHint from './maps/MapWaitHint';
+import { useMapNeeded } from './maps/useMapNeeded';
 
 export type MarketViewport = { bounds: MarketBounds; zoom: number };
 export type MarketLiveMapProps = {
@@ -19,7 +20,6 @@ export type MarketLiveMapProps = {
    * `onShowList` is for maps with no list beside them — the rest of a group then links to one. */
   onOpenStore?: (id: number) => void; openStoreId?: number | null; onDeselect?: () => void; onShowList?: () => void;
 };
-export type MarketNaverMapProps = MarketLiveMapProps & { keyId: string };
 
 /** 핀 버튼 한 변(px). 마우스는 SDK 의 이벤트 레이어가 받아 아이콘 상자로 핀을 찾으므로, 상자(size·anchor)와 버튼이 같은 자리여야 한다. */
 const PIN_BOX = 44;
@@ -66,21 +66,20 @@ function pinIcon(marker: OverlayMarker): HTMLElement {
   return button;
 }
 
-export default function MarketNaverMap(props: MarketNaverMapProps) {
-  const { contentId, lang, keyId, interactive = true, initialZoom } = props;
+export default function MarketLiveMap(props: MarketLiveMapProps) {
+  const { contentId, lang, interactive = true, initialZoom } = props;
   const host = useRef<HTMLDivElement>(null); const latest = useRef(props); latest.current = props;
-  const identity = JSON.stringify([contentId, keyId, lang, interactive, initialZoom]);
-  const [ready, setReady] = useState<{ identity: string; map: any; sdk: any } | null>(null);
+  const identity = JSON.stringify([contentId, lang, interactive, initialZoom]);
+  const [ready, setReady] = useState<{ identity: string; map: SdkMap; sdk: MapSdk } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const redraw = useRef<(reportViewport?: boolean) => void>(() => {}); const appliedFocus = useRef<string | null>(null);
-  const mapNeeded = useMapNeeded(host, Boolean(keyId));
+  const mapNeeded = useMapNeeded(host);
   useEffect(() => {
-    if (!mapNeeded || !keyId || !host.current) return;
-    let disposed = false; let map: any; let errorReported = false; let observer: ResizeObserver | undefined;
-    const fail = () => { if (!disposed && !errorReported) { errorReported = true; setFailed(identity); latest.current.onError?.(); } };
-    const unregister = registerNaverAuthFailure(fail);
-    loadNaverMaps(keyId, lang).then((sdk) => {
-      if (disposed || errorReported || !host.current) return;
+    if (!mapNeeded || !host.current) return;
+    let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
+    const fail = () => { if (!disposed) { setFailed(identity); latest.current.onError?.(); } };
+    loadMapSdk(lang).then((sdk) => {
+      if (disposed || !host.current) return;
       const centre = buildMarketOverlay({ ...latest.current, zoom: MARKET_DETAIL_ZOOM }).centre;
       if (!centre) return;
       const canObserve = typeof ResizeObserver !== 'undefined';
@@ -105,16 +104,16 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
       }
       create();
     }).catch(fail);
-    return () => { disposed = true; unregister(); observer?.disconnect(); map?.destroy(); };
-  }, [mapNeeded, identity, keyId, lang, initialZoom, interactive]);
+    return () => { disposed = true; observer?.disconnect(); setReady(null); map?.destroy(); };
+  }, [mapNeeded, identity, lang, initialZoom, interactive]);
 
   useEffect(() => {
-    if (!keyId || ready?.identity !== identity) return;
+    if (ready?.identity !== identity) return;
     const { sdk, map } = ready;
-    const overlays = new Map<string, { signature: string; object: any; listener?: any }>();
+    const overlays = new Map<string, { signature: string; object: SdkOverlay; listener?: unknown }>();
     const token = (color: string) => { const name = /^var\((--[\w-]+)\)$/.exec(color)?.[1]; return name ? getComputedStyle(host.current!).getPropertyValue(name).trim() : color; };
     const coord = (p: { latitude: number; longitude: number }) => new sdk.LatLng(p.latitude, p.longitude);
-    const remove = (entry: { object: any; listener?: any }) => { if (entry.listener != null) sdk.Event.removeListener(entry.listener); entry.object.setMap(null); };
+    const remove = (entry: { object: SdkOverlay; listener?: unknown }) => { if (entry.listener != null) sdk.Event.removeListener(entry.listener); entry.object.setMap(null); };
     // 핀 클릭·목록 포커스 때 핀 자리에 간단 정보. 위치 기준으로 열어 핀이 다시 그려져도 남고, 지도 빈 곳·×·선택 해제로 닫힌다.
     const info = interactive && sdk.InfoWindow ? new sdk.InfoWindow({ content: document.createElement('div'), borderWidth: 0, backgroundColor: 'transparent', disableAnchor: true, pixelOffset: { x: 0, y: -(PIN_BOX / 2 + 4) } }) : null;
     // 열린 창의 가게들과 그때 쓴 번호 Map·열린 상세. 번호는 클릭 뒤 페이지가 다시 그릴 때 오므로, 둘 중 하나가 바뀌면 같은 창을 목록 순서·번호로 다시 채운다.
@@ -138,9 +137,9 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
       shown = { storeIds, at };
       if (!fillInfo()) { shown = null; return; }
       info.open(map, coord(at));
-      // 창이 지도 위·옆으로 넘치면 그만큼 지도를 옮긴다(네이버 InfoWindow 는 스스로 비켜 주지 않는다). 핀이 화면 가장자리에 있으면 창이 잘려 닫기·상세 버튼이 안 보인다.
+      // 창이 지도 위·옆으로 넘치면 그만큼 지도를 옮긴다(정보 창은 스스로 비켜 주지 않는다). 핀이 화면 가장자리에 있으면 창이 잘려 닫기·상세 버튼이 안 보인다.
       // 그려진 창과 지도 상자를 화면 좌표로 비교한다 — 투영의 픽셀 오프셋은 지도 상자 기준이 아니어서 옆으로 옮길 양이 크게 틀렸다(지도가 가게 밖으로 날아갔다).
-      const content = info.getContent?.() as HTMLElement | undefined; const frame = host.current?.getBoundingClientRect(); const box = content?.getBoundingClientRect();
+      const content = info.getContent(); const frame = host.current?.getBoundingClientRect(); const box = content?.getBoundingClientRect();
       if (frame && box && box.width > 0) {
         const up = Math.max(0, frame.top + 8 - box.top);
         const side = box.left < frame.left + 8 ? box.left - frame.left - 8 : box.right > frame.right - 8 ? box.right - frame.right + 8 : 0;
@@ -160,7 +159,7 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
       else if (selectedKey != null && shown && info?.getMap?.() && (input.selection?.numbers !== shownNumbers || input.openStoreId !== shownOpen)) fillInfo();
       lastSelectedKey = selectedKey;
       const wanted = new Set<string>();
-      const sync = (key: string, value: unknown, create: () => any, click?: () => void) => {
+      const sync = (key: string, value: unknown, create: () => SdkOverlay, click?: () => void) => {
         wanted.add(key); const signature = JSON.stringify(value); const old = overlays.get(key);
         if (old?.signature === signature) return;
         if (old) remove(old);
@@ -194,13 +193,13 @@ export default function MarketNaverMap(props: MarketNaverMapProps) {
       }
     };
     redraw.current(true);
-    const listeners = ['zoom_changed', 'idle', 'bounds_changed'].map((event) => sdk.Event.addListener(map, event, () => redraw.current(event === 'idle')));
+    const listeners = (['zoom_changed', 'idle', 'bounds_changed'] as const).map((event) => sdk.Event.addListener(map, event, () => redraw.current(event === 'idle')));
     return () => { redraw.current = () => {}; listeners.forEach((listener) => sdk.Event.removeListener(listener)); if (mapClick != null) sdk.Event.removeListener(mapClick); info?.close(); overlays.forEach(remove); };
-  }, [ready, identity, keyId, initialZoom, interactive]);
+  }, [ready, identity, initialZoom, interactive]);
   useEffect(() => { redraw.current(); }, [props.data, props.selection, props.storeIds, props.userPosition, props.openStoreId]);
-  if (!keyId) return null;
-  return <div role="group" aria-label={lang === 'en' ? 'Naver shop location map' : '네이버 가게 위치 지도'}>
+  return <div role="group" className="place-map-frame" aria-label={lang === 'en' ? 'Shop location map' : '가게 위치 지도'}>
     <div ref={host} style={{ width: '100%', aspectRatio: interactive ? '600 / 440' : '16 / 9', minHeight: interactive ? '20rem' : undefined }} />
-    {failed === identity && <p role="alert">{lang === 'en' ? 'Unable to load Naver Map.' : '네이버 지도를 불러오지 못했습니다.'}</p>}
+    <MapWaitHint lang={lang} />
+    {failed === identity && <p role="alert">{lang === 'en' ? 'Unable to load the map.' : '지도를 불러오지 못했습니다.'}</p>}
   </div>;
 }

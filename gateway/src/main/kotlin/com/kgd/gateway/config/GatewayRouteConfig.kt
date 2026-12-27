@@ -23,6 +23,7 @@ class GatewayRouteConfig(
     @Qualifier("adsClientIpKeyResolver") private val adsClientIpKeyResolver: KeyResolver,
     private val adsHostAllowlist: AdsHostAllowlist,
     @Qualifier("cafeShortcutRateLimiter") private val cafeShortcutRateLimiter: RedisRateLimiter,
+    @Qualifier("mapLoadRateLimiter") private val mapLoadRateLimiter: RedisRateLimiter,
 ) {
     private companion object {
         // ADR-0059: game:feature 가 code-dictionary:app 에 폴드되어 같은 포트를 공유
@@ -893,6 +894,23 @@ class GatewayRouteConfig(
                     .and().path("/api/places/**", "/api/v1/place/markets/**")
                     .filters { f -> f.stripPrefix(0) }
                     .uri(CONTENT_URI) // ADR-0093: content 폴드
+            }
+            // 지도를 띄우기 직전의 허가 — 비로그인 공개 쓰기
+            .route("place-map-load") { r ->
+                r.method(HttpMethod.POST)
+                    .and().path("/api/v1/place/maps/loads")
+                    .filters { f ->
+                        f.removeRequestHeader("X-User-Id")
+                            .removeRequestHeader("X-User-Roles")
+                            .removeRequestHeader("Authorization")
+                            .requestRateLimiter { config ->
+                                config.setRateLimiter(mapLoadRateLimiter)
+                                config.setKeyResolver(adsClientIpKeyResolver)
+                                config.setDenyEmptyKey(false)
+                            }
+                            .stripPrefix(0)
+                    }
+                    .uri(CONTENT_URI)
             }
             .route("place-service-write") { r ->
                 r.path("/api/places/**")

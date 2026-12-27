@@ -134,6 +134,7 @@ export const DATA_SOURCES = [
   { data: '관광지 영상', source: 'YouTube Data API v3', license: 'Google API 서비스 약관', note: '' },
   { data: '관광지 후기', source: '네이버 검색 API(블로그)', license: '네이버 오픈API 이용약관', note: '' },
   { data: '지도', source: '네이버 Maps — Web Dynamic Map (JS v3)', license: 'NCP Maps 이용약관 (타일 저장·재배포 금지)', note: '' },
+  { data: '무료 지도', source: 'OpenFreeMap (OpenMapTiles · OpenStreetMap)', license: 'ODbL 1.0 (© OpenStreetMap contributors) · OpenMapTiles CC BY 4.0', note: '' },
   {
     data: '구글 place_id',
     source: 'Google Places API (New) Text Search',
@@ -161,7 +162,7 @@ export const DATA_SOURCE_NOTICES = [
     label: 'CC BY 4.0 원문',
   },
   {
-    text: 'OpenStreetMap 자료는 ODbL 1.0 에 따라 시장 지도 표시에만 쓰고 데이터 자체는 배포하지 않습니다.',
+    text: 'OpenStreetMap 자료는 ODbL 1.0 에 따라 지도 표시에만 쓰고 데이터 자체는 배포하지 않습니다.',
     href: 'https://www.openstreetmap.org/copyright',
     label: 'OpenStreetMap 저작권 안내',
   },

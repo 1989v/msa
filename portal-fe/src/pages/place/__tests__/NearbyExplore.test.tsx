@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NearbyExplore from '../NearbyExplore';
 import type { ExploreItem } from '../exploreItems';
 import { mountPlaceMap, type PinOptions, type PlaceMap } from '../placeMap';
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 const media = vi.hoisted(() => ({ wide: false }));
 vi.mock('../useMediaQuery', () => ({ useMediaQuery: () => media.wide }));
 vi.mock('../../../analytics/TrackedLink', () => ({ default: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a> }));

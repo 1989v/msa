@@ -13,7 +13,7 @@ import { MARKET_STORE_TYPES, marketStoreType, marketStoreTypeColor, marketStoreT
 import MarketMap from './MarketMap';
 import MarketList, { marketListStores } from './MarketList';
 import MarketStoreDetail from './MarketStoreDetail';
-import type { MarketViewport } from './MarketNaverMap';
+import type { MarketViewport } from './MarketLiveMap';
 import './PlacePage.css';
 import './AttractionMarket.css';
 import './MarketMapPage.css';

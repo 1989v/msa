@@ -29,7 +29,8 @@ import {
 } from '../../api/placeApi';
 import { googleMapsSearchUrl, nearestRegion } from './googleMaps';
 import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from './placeMap';
-import { useMapNeeded } from './useMapNeeded';
+import MapWaitHint from './maps/MapWaitHint';
+import { useMapNeeded } from './maps/useMapNeeded';
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
@@ -1953,6 +1954,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
+              <MapWaitHint lang={lang} />
               {mapMoved && (
                 <button className="place-btn primary place-search-area" onClick={searchThisArea}>
                   {L.searchArea}

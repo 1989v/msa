@@ -1,10 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarketResponse, MarketStore } from '../../../api/marketApi';
-import MarketNaverMap from '../MarketNaverMap';
+import MarketLiveMap from '../MarketLiveMap';
+import type { MapSdk } from '../maps/mapEngine';
+import { openEngine } from '../maps/openEngine';
+vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
+// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
+vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
+// 지도는 사람이 화면을 만진 뒤에 부른다
+Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 const store = (id: number, latitude: number, longitude: number) => ({ id, name: `<Shop ${id}>`, latitude, longitude, membership: 'IN', categoryMajor: '음식', categoryMid: '한식', zoneId: 1, sources: [], pinKind: 'EXACT' } as unknown as MarketStore);
 const data: MarketResponse = { market: { name: 'Market' } as MarketResponse['market'], zones: [{ id: 1, name: 'Lane', children: [] } as unknown as MarketResponse['zones'][number]], stores: [store(1, 37.5, 127), store(2, 37.50001, 127.00001), store(3, 37.5001, 127)], paths: [{ id: 1, name: 'Lane', named: true, source: 'OSM', geometry: [[37.5, 127], [37.501, 127]] }] };
-const props = { contentId: '132180', lang: 'ko' as const, keyId: 'test-key', data };
+const props = { contentId: '132180', lang: 'ko' as const, data };
 function sdk() {
   let zoom = 17; let north = 38; const listeners = new Map<string, () => void>();
   const objects: { setMap: ReturnType<typeof vi.fn> }[] = [];
@@ -24,12 +32,14 @@ function sdk() {
 let maps: ReturnType<typeof sdk>;
 const install = () => Object.defineProperty(window, 'naver', { configurable: true, value: { maps } });
 const scripts = () => document.querySelectorAll<HTMLScriptElement>('script[src^="https://oapi.map.naver.com/openapi/v3/maps.js"]');
+/** SDK 스크립트는 허가를 받은 뒤에 붙는다 — 붙기를 기다렸다가 끝낸다 */
+const finishScript = async (event: 'load' | 'error', before = () => {}) => { await waitFor(() => expect(scripts()).toHaveLength(1)); before(); await act(async () => { fireEvent[event](scripts()[0]); }); };
 beforeEach(() => { maps = sdk(); });
 afterEach(() => { cleanup(); scripts().forEach((s) => s.remove()); Reflect.deleteProperty(window, 'naver'); });
-describe('MarketNaverMap', () => {
+describe('MarketLiveMap', () => {
   it('opens at the fitted market zoom when no zoom is given', async () => {
     install(); vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 640, height: 360, top: 0, left: 0, right: 640, bottom: 360, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
-    render(<MarketNaverMap {...props} interactive={false} onActivate={vi.fn()} />);
+    render(<MarketLiveMap {...props} interactive={false} onActivate={vi.fn()} />);
     await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce());
     // 세 가게가 십여 m 안에 있다 — 가장 가까운 줌으로 연다
     expect(maps.Map).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ zoom: 19 }));
@@ -38,7 +48,7 @@ describe('MarketNaverMap', () => {
   });
   it('disables gestures and controls for a zoom-16 preview, activates pins and polygons without selection or viewport reports', async () => {
     install(); const onActivate = vi.fn(); const onSelect = vi.fn(); const onViewportChange = vi.fn();
-    const { container } = render(<MarketNaverMap {...props} interactive={false} initialZoom={16} onActivate={onActivate} onSelect={onSelect} onViewportChange={onViewportChange} />);
+    const { container } = render(<MarketLiveMap {...props} interactive={false} initialZoom={16} onActivate={onActivate} onSelect={onSelect} onViewportChange={onViewportChange} />);
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     expect(maps.Map).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ zoom: 16, draggable: false, scrollWheel: false, pinchZoom: false, keyboardShortcuts: false, disableDoubleClickZoom: true, zoomControl: false, scaleControl: false }));
     expect(maps.Marker.mock.calls[0][0].title).toBe('Market');
@@ -49,37 +59,33 @@ describe('MarketNaverMap', () => {
     expect(onActivate).toHaveBeenCalledTimes(2); expect(onSelect).not.toHaveBeenCalled(); expect(onViewportChange).not.toHaveBeenCalled();
   });
   it('puts small zoom buttons at the bottom right of an interactive map', async () => {
-    install(); render(<MarketNaverMap {...props} />);
+    install(); render(<MarketLiveMap {...props} />);
     await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce());
     expect(maps.Map).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ zoomControl: true, zoomControlOptions: { position: 'BR', style: 'S' } }));
   });
   it('reports first viewport and idle bounds with the rendered zoom', async () => {
     const onViewportChange = vi.fn(); install();
-    render(<MarketNaverMap {...props} onViewportChange={onViewportChange} />);
+    render(<MarketLiveMap {...props} onViewportChange={onViewportChange} />);
     await waitFor(() => expect(onViewportChange).toHaveBeenCalledWith({ bounds: { north: 38, east: 128, south: 37, west: 126 }, zoom: 17 }));
     maps.zoom(19); act(() => maps.listeners.get('idle')!());
     expect(onViewportChange).toHaveBeenLastCalledWith({ bounds: { north: 38, east: 128, south: 37, west: 126 }, zoom: 19 });
     expect(onViewportChange).toHaveBeenCalledTimes(2);
   });
   it('inserts one SDK for concurrent mounts and reuses it after remount', async () => {
-    const first = render(<MarketNaverMap {...props} />); const second = render(<MarketNaverMap {...props} />);
-    expect(scripts()).toHaveLength(1); expect(scripts()[0].src).toContain('ncpKeyId=test-key&language=ko'); install();
-    await act(async () => fireEvent.load(scripts()[0])); expect(maps.Map).toHaveBeenCalledTimes(2);
-    first.unmount(); second.unmount(); render(<MarketNaverMap {...props} />); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(3));
+    const first = render(<MarketLiveMap {...props} />); const second = render(<MarketLiveMap {...props} />);
+    await finishScript('load', () => { expect(scripts()[0].src).toContain('ncpKeyId=test-key&language=ko'); install(); }); expect(maps.Map).toHaveBeenCalledTimes(2);
+    first.unmount(); second.unmount(); render(<MarketLiveMap {...props} />); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(3));
   });
   it('uses safe HTML, polygons with fill, alley lines, and removes all objects on unmount', async () => {
-    install(); const { unmount } = render(<MarketNaverMap {...props} />);
+    install(); const { unmount } = render(<MarketLiveMap {...props} />);
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     const icon = maps.Marker.mock.calls[0][0].icon.content;
     expect(icon.textContent).toBe('3'); expect(icon.getAttribute('aria-label')).toContain('<Shop 1>'); expect(icon.querySelector('shop')).toBeNull();
     expect(maps.Polygon).toHaveBeenCalledTimes(1); expect(maps.Polygon).toHaveBeenCalledWith(expect.objectContaining({ fillOpacity: .12, strokeWeight: 1.5 })); expect(maps.Polyline).toHaveBeenCalledOnce();
     unmount(); expect(maps.destroy).toHaveBeenCalledOnce(); expect(maps.objects.every((o) => o.setMap.mock.calls.some(([map]) => map === null))).toBe(true);
   });
-  it('loads nothing with an empty key', () => {
-    const { container } = render(<MarketNaverMap {...props} keyId="" />); expect(container).toBeEmptyDOMElement(); expect(scripts()).toHaveLength(0);
-  });
   it('increments only changed overlays on stage and viewport events, preserving polygons', async () => {
-    install(); render(<MarketNaverMap {...props} />); await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
+    install(); render(<MarketLiveMap {...props} />); await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     act(() => maps.listeners.get('idle')!()); expect(maps.Marker).toHaveBeenCalledOnce(); expect(maps.Polygon).toHaveBeenCalledTimes(1);
     maps.zoom(16); act(() => maps.listeners.get('zoom_changed')!()); expect(maps.Marker).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Market' }));
     // 줌 19 — 1m 남짓 떨어진 1·2번은 한 핀, 3번은 혼자 핀
@@ -88,30 +94,33 @@ describe('MarketNaverMap', () => {
     expect(maps.Marker).toHaveBeenCalledTimes(count); expect(maps.Polygon).toHaveBeenCalledTimes(1);
   });
   it('does not create a map after unmount during loading', async () => {
-    const { unmount } = render(<MarketNaverMap {...props} />); const script = scripts()[0]; unmount(); install(); await act(async () => fireEvent.load(script)); expect(maps.Map).not.toHaveBeenCalled();
+    const { unmount } = render(<MarketLiveMap {...props} />); await finishScript('load', () => { unmount(); install(); }); expect(maps.Map).not.toHaveBeenCalled();
   });
-  it('uses latest props after loading and cleans up when key clears', async () => {
-    const { rerender, container } = render(<MarketNaverMap {...props} />);
-    rerender(<MarketNaverMap {...props} userPosition={{ latitude: 37.5, longitude: 127, accuracy: 15 }} selection={{ storeId: 1 }} />);
-    install(); await act(async () => fireEvent.load(scripts()[0]));
+  it('uses latest props after loading and cleans up on unmount', async () => {
+    const { rerender, container, unmount } = render(<MarketLiveMap {...props} />);
+    rerender(<MarketLiveMap {...props} userPosition={{ latitude: 37.5, longitude: 127, accuracy: 15 }} selection={{ storeId: 1 }} />);
+    await finishScript('load', install);
     expect(maps.Circle).toHaveBeenCalledWith(expect.objectContaining({ radius: 15 })); expect(maps.panTo).toHaveBeenCalledWith({ latitude: 37.5, longitude: 127 }); expect(maps.setZoom).toHaveBeenCalledWith(19);
-    rerender(<MarketNaverMap {...props} keyId="" />); expect(container).toBeEmptyDOMElement(); expect(maps.destroy).toHaveBeenCalledOnce();
+    unmount(); expect(container).toBeEmptyDOMElement(); expect(maps.destroy).toHaveBeenCalledOnce();
   });
   it('reports localized load failure and suppresses native auth alerts before SDK execution', async () => {
-    const onError = vi.fn(); render(<MarketNaverMap {...props} lang="en" onError={onError} />);
+    const onError = vi.fn(); render(<MarketLiveMap {...props} lang="en" onError={onError} />);
     expect(typeof (window as unknown as { navermap_authFailure: unknown }).navermap_authFailure).toBe('function');
-    await act(async () => fireEvent.error(scripts()[0])); expect(screen.getByRole('alert')).toHaveTextContent('Unable to load Naver Map.'); expect(onError).toHaveBeenCalledOnce();
+    await finishScript('error'); expect(screen.getByRole('alert')).toHaveTextContent('Unable to load the map.'); expect(onError).toHaveBeenCalledOnce();
   });
-  it('reports authentication failure and leaves boundary and alley overlays noninteractive', async () => {
-    install(); const onError = vi.fn(); render(<MarketNaverMap {...props} onError={onError} />);
+  it('redraws on the free map after authentication fails, and leaves boundary and alley overlays noninteractive', async () => {
+    install(); const onError = vi.fn(); render(<MarketLiveMap {...props} onError={onError} />);
     await waitFor(() => expect(maps.Polygon).toHaveBeenCalledTimes(1));
     const shapes = [...maps.Polygon.mock.results, ...maps.Polyline.mock.results].map((result) => result.value);
     expect(maps.Event.addListener.mock.calls.filter(([target, event]) => event === 'click' && shapes.includes(target))).toHaveLength(0);
-    act(() => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure()); expect(onError).toHaveBeenCalledOnce();
+    const free = sdk(); vi.mocked(openEngine.load).mockResolvedValueOnce(free as unknown as MapSdk);
+    act(() => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure());
+    await waitFor(() => expect(free.Marker).toHaveBeenCalledOnce());
+    expect(maps.destroy).toHaveBeenCalledOnce(); expect(free.Map).toHaveBeenCalledOnce(); expect(onError).not.toHaveBeenCalled();
   });
   it('selects the same parcel from the SDK marker click as from the pin element, with a centred hit box', async () => {
     // Mouse events stop at the SDK's event pane above the pins, so the SDK marker click is the only path a mouse has; touch still reaches the pin element.
-    install(); const onSelect = vi.fn(); render(<MarketNaverMap {...props} onSelect={onSelect} />);
+    install(); const onSelect = vi.fn(); render(<MarketLiveMap {...props} onSelect={onSelect} />);
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     const [options] = maps.Marker.mock.calls[0]; const object = maps.Marker.mock.results[0].value;
     expect(options.icon).toEqual(expect.objectContaining({ size: { width: 44, height: 44 }, anchor: { x: 22, y: 22 } }));
@@ -122,7 +131,7 @@ describe('MarketNaverMap', () => {
   it('opens an info window at the pin with three shops and detail toggles, counts the rest beside a list, and clears the selection on × or map click', async () => {
     const stores = [store(1, 37.5, 127), store(2, 37.50001, 127.00001), store(3, 37.5001, 127), store(4, 37.50002, 127.00002)];
     install(); const onSelect = vi.fn(); const onOpenStore = vi.fn(); const onDeselect = vi.fn();
-    const view = (extra: Partial<Parameters<typeof MarketNaverMap>[0]>) => <MarketNaverMap {...props} data={{ ...data, stores }} selection={{ selectedKey: 'x' }} onSelect={onSelect} onOpenStore={onOpenStore} onDeselect={onDeselect} {...extra} />;
+    const view = (extra: Partial<Parameters<typeof MarketLiveMap>[0]>) => <MarketLiveMap {...props} data={{ ...data, stores }} selection={{ selectedKey: 'x' }} onSelect={onSelect} onOpenStore={onOpenStore} onDeselect={onDeselect} {...extra} />;
     const { rerender } = render(view({}));
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     expect(maps.InfoWindow).toHaveBeenCalledOnce(); expect(maps.infoWindow.open).not.toHaveBeenCalled();
@@ -148,7 +157,7 @@ describe('MarketNaverMap', () => {
   it('links the rest of a group to the list on a map with no list beside it', async () => {
     const stores = [store(1, 37.5, 127), store(2, 37.50001, 127.00001), store(3, 37.5001, 127), store(4, 37.50002, 127.00002)];
     install(); const onShowList = vi.fn();
-    render(<MarketNaverMap {...props} data={{ ...data, stores }} selection={{ selectedKey: 'x' }} onSelect={vi.fn()} onShowList={onShowList} />);
+    render(<MarketLiveMap {...props} data={{ ...data, stores }} selection={{ selectedKey: 'x' }} onSelect={vi.fn()} onShowList={onShowList} />);
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     fireEvent.click(maps.Marker.mock.calls[0][0].icon.content);
     fireEvent.click(within(maps.infoWindow.content!).getByRole('button', { name: '외 1곳 · 목록 보기' })); expect(onShowList).toHaveBeenCalledOnce();
@@ -159,7 +168,7 @@ describe('MarketNaverMap', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       return this.classList.contains('place-market-naver-info') ? rect(window_) : rect({ left: 0, top: 100, width: 390, height: 600 });
     });
-    render(<MarketNaverMap {...props} selection={{ selectedKey: 'x' }} onSelect={vi.fn()} />);
+    render(<MarketLiveMap {...props} selection={{ selectedKey: 'x' }} onSelect={vi.fn()} />);
     // 상자 크기가 잡혀 시장 줌(19)으로 열리므로 핀 수는 이 시험의 관심이 아니다
     await waitFor(() => expect(maps.Marker).toHaveBeenCalled());
     Object.assign(maps.Map.mock.results[0].value as Record<string, unknown>, { panBy });
@@ -172,25 +181,25 @@ describe('MarketNaverMap', () => {
   });
   it('keeps a just-opened info window through map events that redraw before the page selects, then refills it in list order with the page numbers', async () => {
     install(); const onSelect = vi.fn();
-    const { rerender } = render(<MarketNaverMap {...props} selection={{}} onSelect={onSelect} />);
+    const { rerender } = render(<MarketLiveMap {...props} selection={{}} onSelect={onSelect} />);
     await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     fireEvent.click(maps.Marker.mock.calls[0][0].icon.content); expect(maps.infoWindow.opened).toBe(true);
     // panBy/bounds_changed arrives with the old props (no selected key yet): the window must not be closed.
     act(() => maps.listeners.get('bounds_changed')!()); act(() => maps.listeners.get('idle')!()); expect(maps.infoWindow.opened).toBe(true);
     const names = () => [...maps.infoWindow.content!.querySelectorAll('.place-market-naver-info-row strong')].map((node) => node.textContent);
     expect(names()).toEqual(['<Shop 1>', '<Shop 2>', '<Shop 3>']); const fills = maps.infoWindow.setContent.mock.calls.length;
-    rerender(<MarketNaverMap {...props} selection={{ selectedKey: 'x', numbers: new Map([[3, 1], [2, 2]]) }} onSelect={onSelect} />);
+    rerender(<MarketLiveMap {...props} selection={{ selectedKey: 'x', numbers: new Map([[3, 1], [2, 2]]) }} onSelect={onSelect} />);
     expect(maps.infoWindow.setContent).toHaveBeenCalledTimes(fills + 1); expect(names()).toEqual(['1<Shop 3>', '2<Shop 2>', '<Shop 1>']);
     expect(maps.infoWindow.content!.querySelectorAll('.market-list-no')).toHaveLength(2);
     act(() => maps.listeners.get('bounds_changed')!()); expect(maps.infoWindow.setContent).toHaveBeenCalledTimes(fills + 1); expect(maps.infoWindow.opened).toBe(true);
-    rerender(<MarketNaverMap {...props} selection={{ selectedKey: null }} onSelect={onSelect} />); expect(maps.infoWindow.opened).toBe(false);
+    rerender(<MarketLiveMap {...props} selection={{ selectedKey: null }} onSelect={onSelect} />); expect(maps.infoWindow.opened).toBe(false);
   });
   it('opens the info window for the focused shop only and never for a noninteractive preview', async () => {
-    install(); const { rerender } = render(<MarketNaverMap {...props} selection={{ storeId: 2 }} />);
+    install(); render(<MarketLiveMap {...props} selection={{ storeId: 2 }} />);
     await waitFor(() => expect(maps.infoWindow.open).toHaveBeenCalledOnce());
     expect(maps.infoWindow.content!.querySelectorAll('.place-market-naver-info-row')).toHaveLength(1); expect(maps.infoWindow.content!.textContent).toContain('<Shop 2>');
-    rerender(<MarketNaverMap {...props} keyId="" />); maps = sdk(); install();
-    render(<MarketNaverMap {...props} interactive={false} initialZoom={16} onActivate={vi.fn()} />); await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
+    cleanup(); maps = sdk(); install();
+    render(<MarketLiveMap {...props} interactive={false} initialZoom={16} onActivate={vi.fn()} />); await waitFor(() => expect(maps.Marker).toHaveBeenCalledOnce());
     fireEvent.click(maps.Marker.mock.calls[0][0].icon.content); expect(maps.InfoWindow).not.toHaveBeenCalled();
   });
 });

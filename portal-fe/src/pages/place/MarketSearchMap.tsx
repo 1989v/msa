@@ -2,9 +2,10 @@ import { forwardRef, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { MarketAttractionRef, MarketSearchResult } from '../../api/marketApi';
 import type { PlaceLang } from '../../api/placeApi';
-import { marketMapPath, NAVER_MAP_KEY_ID } from '../../seo/copy.mjs';
+import { marketMapPath } from '../../seo/copy.mjs';
 import { useAttractionMarket } from './marketQueries';
-import MarketNaverMap from './MarketNaverMap';
+import { mapsEnabled } from './maps/mapGate';
+import MarketLiveMap from './MarketLiveMap';
 import './AttractionMarket.css';
 
 export type MarketSearchPick = { contentId: string; name: string; attraction: MarketAttractionRef | null; storeId: number | null };
@@ -22,14 +23,14 @@ const MarketSearchMap = forwardRef<HTMLElement, { pick: MarketSearchPick; lang: 
   // 검색 결과에 나온 이 시장의 가게를 지도에서 강조한다.
   const selection = useMemo(() => ({ storeId: pick.storeId, selectedKey,
     searchStoreIds: (results ?? []).filter(shop => shop.marketContentId === pick.contentId).map(shop => shop.storeId) }), [pick.storeId, pick.contentId, selectedKey, results]);
-  if (!NAVER_MAP_KEY_ID || isError || data === null || failed === pick.contentId) return null;
+  if (!mapsEnabled() || isError || data === null || failed === pick.contentId) return null;
   return <section ref={ref} className="market-search-map" aria-label={en ? `${pick.name} map` : `${pick.name} 지도`}>
     <header>
       <h2>{pick.name}</h2>
       {href && <Link to={full(query ? { marketQuery: query } : {})!}>{en ? 'Open full map' : '지도 크게 보기'}</Link>}
     </header>
     <div className="market-search-map-frame">
-      {data ? <MarketNaverMap contentId={pick.contentId} data={data} lang={lang} keyId={NAVER_MAP_KEY_ID} selection={selection}
+      {data ? <MarketLiveMap contentId={pick.contentId} data={data} lang={lang} selection={selection}
         onSelect={key => setSelected({ contentId: pick.contentId, key })} onError={() => setFailed(pick.contentId)}
         onOpenStore={href ? id => navigate(full({ store: String(id) })!) : undefined}
         onShowList={href ? () => navigate(full(query ? { marketQuery: query } : {})!) : undefined} />

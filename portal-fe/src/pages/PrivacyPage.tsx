@@ -7,7 +7,7 @@ import { useReveal } from '../hooks/useReveal';
 import './PrivacyPage.css';
 
 /** 개정일 — 본문을 고치면 반드시 함께 올린다. 방침은 '언제부터의 약속인지'가 내용의 일부다. */
-const EFFECTIVE_DATE = '2026-10-17';
+const EFFECTIVE_DATE = '2026-12-27';
 const CONTACT_EMAIL = '1989v@naver.com';
 
 /**
@@ -232,10 +232,19 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td>네이버 지도(네이버클라우드)</td>
-                    <td>관광지 · 시장 · 카페 매장 지도(지도가 화면에 보일 때 불러옴)</td>
+                    <td>관광지 · 시장 · 카페 매장 지도(화면을 만진 뒤 지도가 보일 때 불러옴)</td>
                     <td>
                       <a href="https://www.ncloud.com/policy/infou" target="_blank" rel="noopener noreferrer">
                         네이버클라우드 개인정보처리방침
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>OpenFreeMap</td>
+                    <td>관광지 · 시장 · 카페 매장 지도(네이버 지도를 쓸 수 없을 때 대신 불러옴)</td>
+                    <td>
+                      <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener noreferrer">
+                        OpenFreeMap 개인정보처리방침
                       </a>
                     </td>
                   </tr>

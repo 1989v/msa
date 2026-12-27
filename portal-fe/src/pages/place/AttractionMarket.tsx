@@ -4,9 +4,10 @@ import { useAttractionMarket } from './marketQueries';
 import type { MarketResponse } from '../../api/marketApi';
 import type { PlaceLang } from '../../api/placeApi';
 import { formatGoodPriceSummary, marketDisplayName } from './marketView';
-import { marketMapPath, NAVER_MAP_KEY_ID, placePath } from '../../seo/copy.mjs';
+import { marketMapPath, placePath } from '../../seo/copy.mjs';
 import { marketStoreTypeCounts } from './marketStoreType';
-import MarketNaverMap from './MarketNaverMap';
+import { mapsEnabled } from './maps/mapGate';
+import MarketLiveMap from './MarketLiveMap';
 import MarketMenuDetails from './MarketMenuDetails';
 import MarketStewardApplication from './MarketStewardApplication';
 import './AttractionMarket.css';
@@ -48,8 +49,8 @@ function MarketSection({ contentId, attractionId, data, lang }: { contentId: str
         <nav className="place-market-types" aria-label={C.zones}>
           {types.slice(0, 3).map(type => <Link key={type.key} to={`${href}?type=${type.key}`}>{type[lang]} ({type.count})</Link>)}
         </nav>
-        {NAVER_MAP_KEY_ID && !previewFailed && <div className="place-market-preview">
-          <MarketNaverMap contentId={contentId} data={data} lang={lang} keyId={NAVER_MAP_KEY_ID} interactive={false} onActivate={() => navigate(href)} onError={() => setPreviewFailed(true)} />
+        {mapsEnabled() && !previewFailed && <div className="place-market-preview">
+          <MarketLiveMap contentId={contentId} data={data} lang={lang} interactive={false} onActivate={() => navigate(href)} onError={() => setPreviewFailed(true)} />
           <Link className="place-market-preview-link" to={href} aria-label={C.fullMap} />
         </div>}
         <Link className="place-market-full-map" to={href}>{C.fullMap}</Link>

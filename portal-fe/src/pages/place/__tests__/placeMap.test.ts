@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { acquireMapLoad } from '../../../api/placeApi';
 import { createPinClusterer, groupByScreen, mountPlaceMap, type PlaceMap } from '../placeMap';
+// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
+vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
 
 type Listener = () => void;
 /** 확인한 SDK 동작을 흉내 낸다 — 옮기는 호출 안에서 zoom_changed 가 바로 온다. */
@@ -21,7 +25,6 @@ function fakeSdk() {
       setZoom(zoom: number) { this.zoom = zoom; emit(this, 'zoom_changed'); }
       fitBounds = vi.fn((_bounds: unknown, options: { maxZoom: number }) => { this.zoom = options.maxZoom; emit(this, 'zoom_changed'); });
       panTo = vi.fn(); setSize = vi.fn(); destroy = vi.fn();
-      setOptions(key: string, value: unknown) { this.options[key] = value; }
     },
     Marker: class {
       visible = true; removed = false; options: unknown;
@@ -35,16 +38,16 @@ function fakeSdk() {
         return { set, run };
       },
       removeListener: ({ set, run }: { set: Set<Listener>; run: Listener }) => set.delete(run),
+      clearInstanceListeners: (target: unknown) => listeners.delete(target),
     },
   };
   return { sdk, maps, markers, emit };
 }
 
 let fake: ReturnType<typeof fakeSdk>;
-const authFailure = () => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure();
 const host = () => {
   const element = document.createElement('div');
-  element.getBoundingClientRect = () => ({ width: 360, height: 288 }) as DOMRect;
+  element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 360, height: 288 }) as DOMRect;
   return document.body.appendChild(element);
 };
 const mount = async (extra: { embedded?: boolean } = {}, element = host()) => {
@@ -104,27 +107,44 @@ describe('mountPlaceMap', () => {
     expect(fake.maps[0].fitBounds).not.toHaveBeenCalled(); expect(map.zoom()).toBe(16);
     expect(map.view()).toMatchObject({ lat: 37.5, lng: 127 });
   });
-  it('글 사이 지도는 터치 기기에서 두 손가락일 때만 끌리고 한 손가락이면 안내가 보인다', async () => {
+  it('글 사이 지도는 터치 기기에서 한 손가락이면 안내만 보이고, 두 손가락이면 손가락을 따라온다', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const { element, dispose } = await mount({ embedded: true });
-    expect(fake.maps[0].options).toMatchObject({ draggable: false, scrollWheel: false });
-    const touch = (type: string, count: number) => element.dispatchEvent(Object.assign(new Event(type), { touches: { length: count } }));
-    touch('touchstart', 1); touch('touchmove', 1);
-    expect(fake.maps[0].options.draggable).toBe(false);
+    expect(fake.maps[0].options).toMatchObject({ draggable: false, scrollWheel: false, pinchZoom: false, disableTwoFingerTapZoom: true });
+    const tile = element.appendChild(document.createElement('div'));
+    const touch = (type: string, ...fingers: [number, number][]) => { const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: fingers.map(([clientX, clientY]) => ({ clientX, clientY, target: tile })) }); tile.dispatchEvent(event); return event; };
+    const center = () => (fake.maps[0] as unknown as { center: { lat(): number; lng(): number } }).center;
+    touch('touchstart', [100, 200]); expect(touch('touchmove', [100, 150]).defaultPrevented).toBe(false);
+    expect(center().lng()).toBe(127); expect(center().lat()).toBe(37.5);
     expect(element.querySelector('.place-map-touch-hint')).toHaveClass('is-shown');
-    touch('touchstart', 2);
-    expect(fake.maps[0].options.draggable).toBe(true);
+    touch('touchstart', [100, 144], [260, 144]);
+    expect(element.querySelector('.place-map-touch-hint')).not.toHaveClass('is-shown');
+    // 줌 7 에서 32768px 이 경도 360도 — 왼쪽으로 91px 밀면 가운데가 동쪽으로 1도 간다
+    expect(touch('touchmove', [9, 144], [169, 144]).defaultPrevented).toBe(true);
+    expect(center().lng()).toBeCloseTo(128, 2); expect(center().lat()).toBeCloseTo(37.5, 5); expect(fake.maps[0].zoom).toBe(7);
+    touch('touchmove', [9, 244], [169, 244]);
+    expect(center().lat()).toBeCloseTo(38.366, 2);
+    // 간격이 1.5배가 되면 한 단계 확대하고, 손가락 사이에 있던 곳은 그 자리에 남는다
+    touch('touchstart', [80, 144], [280, 144]); const held = center().lng();
+    touch('touchmove', [30, 144], [330, 144]);
+    expect(fake.maps[0].zoom).toBe(8); expect(center().lng()).toBeCloseTo(held, 6);
+    touch('touchmove', [90, 144], [270, 144]);
+    expect(fake.maps[0].zoom).toBe(7);
+    // 확대하며 손가락 밑의 타일이 지워져도 끝까지 따라간다
+    tile.remove(); const kept = center().lng();
+    expect(touch('touchmove', [181, 144], [361, 144]).defaultPrevented).toBe(true); expect(center().lng()).toBeCloseTo(kept - 1, 2);
+    // 손가락 하나를 먼저 떼도 안내는 다시 뜨지 않는다
+    touch('touchmove', [90, 144]);
     expect(element.querySelector('.place-map-touch-hint')).not.toHaveClass('is-shown');
     dispose();
     expect(element.querySelector('.place-map-touch-hint')).toBeNull(); expect(fake.maps[0].destroy).toHaveBeenCalledOnce();
   });
-  it('인증 실패는 한 번만 알리고, 뒤에 여는 지도는 만들지 않고 바로 실패로 끝낸다', async () => {
-    const { onError } = await mount(); authFailure(); authFailure();
-    expect(onError).toHaveBeenCalledTimes(1);
-    const later = vi.fn(); const ready = vi.fn();
-    mountPlaceMap(host(), { lang: 'ko', center: { lat: 37.5, lng: 127 }, zoom: 7, onReady: ready, onError: later });
-    await vi.waitFor(() => expect(later).toHaveBeenCalledOnce());
-    expect(ready).not.toHaveBeenCalled(); expect(fake.maps).toHaveLength(1);
+  it('SDK 를 하나도 못 받으면 지도를 만들지 않고 실패를 한 번 알린다', async () => {
+    vi.mocked(acquireMapLoad).mockResolvedValueOnce('OPEN');
+    const onError = vi.fn(); const onReady = vi.fn();
+    mountPlaceMap(host(), { lang: 'ko', center: { lat: 37.5, lng: 127 }, zoom: 7, onReady, onError });
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());
+    expect(onReady).not.toHaveBeenCalled(); expect(fake.maps).toHaveLength(0);
   });
 });
 

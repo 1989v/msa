@@ -3,14 +3,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { ComponentProps } from 'react';
-import type MarketNaverMap from '../MarketNaverMap';
+import type MarketLiveMap from '../MarketLiveMap';
 import { searchMarkets, searchMarketStores, fetchMarket, type MarketSearchResult } from '../../../api/marketApi';
 import MarketSearchPage from '../MarketSearchPage';
 
 vi.mock('../../../api/marketApi', () => ({ searchMarkets: vi.fn(), searchMarketStores: vi.fn(), fetchMarket: vi.fn() }));
 vi.mock('../../../components/Footer', () => ({ default: () => null }));
-let mapProps: ComponentProps<typeof MarketNaverMap> | null = null;
-vi.mock('../MarketNaverMap', () => ({ default: (props: ComponentProps<typeof MarketNaverMap>) => { mapProps = props; return <div data-testid="market-map" />; } }));
+let mapProps: ComponentProps<typeof MarketLiveMap> | null = null;
+vi.mock('../MarketLiveMap', () => ({ default: (props: ComponentProps<typeof MarketLiveMap>) => { mapProps = props; return <div data-testid="market-map" />; } }));
 vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface: vi.fn() }));
 beforeEach(() => { vi.mocked(fetchMarket).mockResolvedValue(null); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); mapProps = null; });

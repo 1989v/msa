@@ -161,3 +161,33 @@ button.place-pin:hover .place-pin-mark {
     transition: none;
   }
 }
+
+/* 무료 지도의 출처 — 좁은 지도에서 한 줄에 들어가게 */
+.maplibregl-map .maplibregl-ctrl-attrib {
+  font-size: 0.625rem;
+}
+
+/* 화면마다 단추에 준 최소 높이가 지도 안 작은 단추를 늘리지 않게 */
+.maplibregl-map .maplibregl-ctrl .maplibregl-ctrl-attrib-button,
+.maplibregl-map .maplibregl-ctrl-group.maplibregl-ctrl button {
+  min-width: 0;
+  min-height: 0;
+}
+
+.place-map-frame {
+  position: relative;
+}
+
+/* 지도를 부르기 전의 안내 — 지도 상자를 덮고, 누름은 통과시킨다 */
+.place-map-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--ko-space-4);
+  color: var(--ko-text-secondary);
+  font-size: var(--ko-text-sm);
+  text-align: center;
+  pointer-events: none;
+}

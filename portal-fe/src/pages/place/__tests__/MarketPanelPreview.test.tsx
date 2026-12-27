@@ -6,7 +6,7 @@ import { fetchMarket, fetchMarketContentIds, type MarketResponse } from '../../.
 import MarketPanelPreview from '../MarketPanelPreview';
 
 vi.mock('../../../api/marketApi', () => ({ fetchMarket: vi.fn(), fetchMarketContentIds: vi.fn() }));
-vi.mock('../MarketNaverMap', () => ({ default: () => <div data-testid="preview-map" /> }));
+vi.mock('../MarketLiveMap', () => ({ default: () => <div data-testid="preview-map" /> }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 const store = (id: number, membership: 'IN' | 'OUT' | 'UNKNOWN') => ({ id, membership } as MarketResponse['stores'][number]);
 function mount(contentId: string, lang: 'ko' | 'en' = 'ko') {

@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchMarketContentIds } from '../../api/marketApi';
 import type { PlaceLang } from '../../api/placeApi';
-import { marketMapPath, NAVER_MAP_KEY_ID } from '../../seo/copy.mjs';
+import { marketMapPath } from '../../seo/copy.mjs';
 import { useAttractionMarket } from './marketQueries';
-import MarketNaverMap from './MarketNaverMap';
+import { mapsEnabled } from './maps/mapGate';
+import MarketLiveMap from './MarketLiveMap';
 import './AttractionMarket.css';
 
 /** 장소 검색에서 고른 관광지가 시장이면 패널 안에 시장 지도 미리보기와 전체 지도 링크를 둔다. 시장이 아니면 시장 응답을 부르지 않는다. */
@@ -22,8 +23,8 @@ export default function MarketPanelPreview({ contentId, attractionId, lang }: { 
   // 시장 검색의 「가게 N곳」과 같은 기준 — 시장 안으로 판정된 가게.
   const count = data?.stores.filter(store => store.membership === 'IN').length;
   return <section className="place-market-panel" aria-label={label}>
-    {NAVER_MAP_KEY_ID && data && failed !== contentId && <div className="place-market-preview">
-      <MarketNaverMap contentId={contentId} data={data} lang={lang} keyId={NAVER_MAP_KEY_ID} interactive={false} onActivate={() => navigate(href)} onError={() => setFailed(contentId)} />
+    {mapsEnabled() && data && failed !== contentId && <div className="place-market-preview">
+      <MarketLiveMap contentId={contentId} data={data} lang={lang} interactive={false} onActivate={() => navigate(href)} onError={() => setFailed(contentId)} />
       <Link className="place-market-preview-link" to={href} aria-label={label} tabIndex={-1} />
     </div>}
     <Link className="place-btn primary" to={href}>{label}{count ? (en ? ` · ${count} shops` : ` · 가게 ${count}곳`) : ''}</Link>

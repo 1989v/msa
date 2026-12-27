@@ -47,6 +47,10 @@ class RateLimiterConfig {
     @Bean
     fun cafeShortcutRateLimiter(): RedisRateLimiter = RedisRateLimiter(1, 5, 1)
 
+    /** 지도 띄우기(비로그인 쓰기) — 한 주소가 월 상한을 혼자 다 쓰지 못하는 속도. 넘으면 화면이 무료 지도를 띄운다. */
+    @Bean
+    fun mapLoadRateLimiter(): RedisRateLimiter = RedisRateLimiter(1, 20, 1)
+
     /**
      * Redis Token Bucket Rate Limiter.
      * replenishRate: 100 tokens/sec
