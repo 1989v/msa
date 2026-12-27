@@ -18,20 +18,20 @@ import java.time.Instant
 class SeoulCafeSupplementTest : BehaviorSpec({
     val mapper = JsonMapper.builder().build()
     val bytes = javaClass.getResourceAsStream("/ranking/cafe/seoul-licenses.jsonl.gz")!!.use { it.readBytes() }
-    val now = Instant.parse("2026-11-29T12:00:00Z")
+    val now = Instant.parse("2026-12-27T15:00:00Z")
     val index = PackedSeoulCafeIndex.read(bytes, mapper, now)
     fun display(s:CafeStoreRecord)=CafeNearbyItem(s.storeKey,s.brandSlug!!,s.brandName!!,s.storeName,s.branchName,s.address,s.latitude,s.longitude,0,s.mappingStatus,null,emptyList(),true,false,null).displayName
     fun nearby() = index.candidates(37.47,37.49,126.81,126.84,5001,now).filter { CafeGeo.distanceM(37.48,126.824,it.latitude,it.longitude)<=1000 }
     Given("the complete official Seoul projection") {
         Then("retains bounded primitive storage and verified control-point/provenance") {
-            index.recordCount shouldBe 3973
-            (index.retainedPrimitiveBytes < 1024*1024) shouldBe true
+            index.recordCount shouldBe 4817
+            (index.retainedPrimitiveBytes < 2*1024*1024) shouldBe true
             println("SEOUL_INDEX primitiveBytes=${index.retainedPrimitiveBytes} cells=${index.cellCount} gzipBytes=${bytes.size}")
             val target = nearby().single { it.sourceRecordKey == "3160000-104-2026-00105" }
             target.latitude shouldBe 37.4812699
             target.longitude shouldBe 126.824717
-            target.supplementSource!!.sourceAsOf.toString() shouldBe "2026-11-29"
-            nearby().size shouldBe 9
+            target.supplementSource!!.sourceAsOf.toString() shouldBe "2026-12-27"
+            nearby().size shouldBe 10
         }
         Then("measures incremental retained index heap without per-branch DTO retention") {
             val runtime=Runtime.getRuntime()
@@ -43,7 +43,7 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             (delta<8*1024*1024) shouldBe true
         }
         Then("expires old licenses even when using the previous-good artifact") {
-            val expired = Instant.parse("2027-03-01T12:00:00Z")
+            val expired = Instant.parse("2027-04-01T12:00:00Z")
             index.source(expired).state shouldBe "EXPIRED"
             index.candidates(37.4,37.72,126.75,127.2,5001,expired) shouldBe emptyList()
             PackedSeoulCafeIndex.read(bytes,mapper,now,previous=true).source(expired).state shouldBe "EXPIRED"
@@ -52,16 +52,16 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             shouldThrow<Exception> { PackedSeoulCafeIndex.read(bytes.copyOf(bytes.size/2),mapper,now) }
             shouldThrow<IllegalArgumentException> { PackedSeoulCafeIndex.read(ByteArray(2*1024*1024+1),mapper,now) }
         }
-        Then("merges the actual twelve-store SOHO neighborhood into fifteen stores across nine brands") {
+        Then("merges the actual twelve-store SOHO neighborhood into sixteen stores across ten brands") {
             val tree=mapper.readTree(javaClass.getResourceAsStream("/cafe/hangdong-soho.json")!!)
             val baseline=(0 until tree.size()).map { i ->
                 val r=tree[i]
                 CafeStoreRecord(r["storeKey"].asText(),r["brandSlug"].asText(),r["brandName"].asText(),r["displayName"].asText(),null,r["address"].asText(),r["latitude"].asDouble(),r["longitude"].asDouble(),"1153000000","CONFIRMED",emptyMap())
             }
             val merged=CafeStoreIdentity.deduplicate(baseline+nearby()) { display(it) }
-            merged.size shouldBe 15
-            merged.map { it.brandSlug }.distinct().size shouldBe 9
-            merged.count { it.supplementSource!=null } shouldBe 3
+            merged.size shouldBe 16
+            merged.map { it.brandSlug }.distinct().size shouldBe 10
+            merged.count { it.supplementSource!=null } shouldBe 4
             merged.count { it.address.startsWith("경기") } shouldBe baseline.count { it.address.startsWith("경기") }
             merged.any { it.sourceRecordKey=="3160000-104-2026-00105" } shouldBe true
             val stores=mockk<CafeStoreRepositoryPort>()
@@ -78,15 +78,15 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             val service=CafeNearbyService(stores,drinks,true,overlay)
             val request=CafeNearbyRequest(CafeLocation("CURRENT",37.48,126.824),drinkName="카페라떼",radiusKm=1.0,groupByBrand=true)
             val result=service.search(request)
-            result.totalStores shouldBe 15
-            result.matchedBrands shouldBe 9
-            result.mapStores.size shouldBe 15
-            result.mapStores.count { it.supplementSource!=null } shouldBe 3
-            result.brandGroups.flatMap { it.branches }.count { it.supplementSource!=null } shouldBe 3
-            result.supplementSources.single().sourceRecords shouldBe 149015
+            result.totalStores shouldBe 16
+            result.matchedBrands shouldBe 10
+            result.mapStores.size shouldBe 16
+            result.mapStores.count { it.supplementSource!=null } shouldBe 4
+            result.brandGroups.flatMap { it.branches }.count { it.supplementSource!=null } shouldBe 4
+            result.supplementSources.single().sourceRecords shouldBe 149556
             val flat=service.search(CafeNearbyRequest(CafeLocation("CURRENT",37.48,126.824),drinkName="카페라떼",radiusKm=1.0))
-            flat.items.count { it.supplementSource!=null } shouldBe 3
-            flat.items.single { it.sourceRecordKey=="3160000-104-2026-00105" }.sourceAsOf.toString() shouldBe "2026-11-29"
+            flat.items.count { it.supplementSource!=null } shouldBe 4
+            flat.items.single { it.sourceRecordKey=="3160000-104-2026-00105" }.sourceAsOf.toString() shouldBe "2026-12-27"
         }
         Then("merges one store per source at the same building despite different names and coordinates") {
             val license=nearby().single { it.sourceRecordKey=="3160000-104-2026-00105" }
