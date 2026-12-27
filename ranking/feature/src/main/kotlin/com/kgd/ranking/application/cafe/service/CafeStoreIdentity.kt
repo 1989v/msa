@@ -8,7 +8,9 @@ import java.text.Normalizer
 internal object CafeStoreIdentity {
     private fun normalized(value: String) = Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
     private data class Units(val floor: Set<String>, val suite: Set<String>, val building: Set<String>) {
-        fun conflicts(other: Units) = listOf(floor to other.floor, suite to other.suite, building to other.building).any { (a, b) -> a.isNotEmpty() && b.isNotEmpty() && a.intersect(b).isEmpty() }
+        fun conflicts(other: Units) = differ(floor, other.floor) || conflictsBeyondFloor(other)
+        fun conflictsBeyondFloor(other: Units) = differ(suite, other.suite) || differ(building, other.building)
+        private fun differ(a: Set<String>, b: Set<String>) = a.isNotEmpty() && b.isNotEmpty() && a.intersect(b).isEmpty()
     }
     private fun units(fullAddress: String): Units {
         val address = fullAddress.replaceFirst(Regex("[가-힣A-Za-z0-9]+(?:대로|로|길)\\s*[0-9]+(?:-[0-9]+)?"), "")
@@ -48,7 +50,19 @@ internal object CafeStoreIdentity {
     private fun Identity.building() = row.brandSlug to street
     private fun List<Identity>.countByBuilding() = filter { it.street.isNotEmpty() }.groupingBy { it.building() }.eachCount()
     private fun collapse(rows: List<Identity>) =
-        rows.fold(mutableListOf<Identity>()) { kept, row -> if (kept.none { sameSourceStore(it, row) }) kept += row; kept }
+        foldNameless(rows.fold(mutableListOf()) { kept, row -> if (kept.none { sameSourceStore(it, row) }) kept += row; kept })
+    /**
+     * One store is sometimes registered again under the bare brand name, even per floor. It is that store only when
+     * the building has a single named one; with several there is no telling which, so the row stays.
+     */
+    private fun foldNameless(rows: List<Identity>): List<Identity> {
+        val named = rows.filter { it.branch.isNotEmpty() }.groupBy { it.row.brandSlug to it.place() }
+        return rows.filterNot { row ->
+            val only = named[row.row.brandSlug to row.place()]?.singleOrNull()
+            row.branch.isEmpty() && only != null && !row.units.conflictsBeyondFloor(only.units) && distance(row, only) <= SAME_ADDRESS_MAX_M
+        }
+    }
+    private fun Identity.place() = street.ifEmpty { normalized(row.address) }
     private fun distance(a: Identity, b: Identity) = CafeGeo.distanceM(a.row.latitude, a.row.longitude, b.row.latitude, b.row.longitude)
     private fun compatible(a: Identity, b: Identity) = a.row.brandSlug == b.row.brandSlug && !a.units.conflicts(b.units)
 
@@ -57,7 +71,7 @@ internal object CafeStoreIdentity {
         val metres = distance(a, b)
         if (a.branch != b.branch) return metres <= 3 && (replaced(a, b) || extendsName(a.branch, b.branch) || extendsName(b.branch, a.branch))
         val address = normalized(a.row.address)
-        return metres <= 3 || (metres <= 25 && address.isNotEmpty() && address == normalized(b.row.address))
+        return metres <= 3 || (metres <= SAME_ADDRESS_MAX_M && address.isNotEmpty() && address == normalized(b.row.address))
     }
     /** The registry reissues store ids, so a renamed store leaves its old row behind until the next refresh. */
     private fun replaced(a: Identity, b: Identity) = (a.row.missingRounds == 0) != (b.row.missingRounds == 0)
@@ -76,4 +90,5 @@ internal object CafeStoreIdentity {
     }
     /** Beyond this, a matching address means a wrong coordinate or a reused street name, not one building. */
     private const val SAME_BUILDING_MAX_M = 1000
+    private const val SAME_ADDRESS_MAX_M = 25
 }

@@ -117,6 +117,17 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             kept(store("a","우송빌딩"),store("b","강남역우송빌딩")) shouldBe listOf("a")
             kept(store("a","코엑스몰"),store("b","별마당")) shouldBe listOf("a","b")
         }
+        Then("folds a row without a branch name into the only named store of the building") {
+            val base=nearby().first().copy(brandSlug="compose",brandName="컴포즈커피",branchName=null,supplementSource=null,sourceRecordKey=null)
+            fun store(key:String,name:String,address:String="서울특별시 강서구 공항대로 247")=base.copy(storeKey=key,storeName=name,address=address)
+            fun kept(vararg rows:CafeStoreRecord)=CafeStoreIdentity.deduplicate(rows.toList()) { display(it) }.map { it.storeKey }
+            kept(store("a","컴포즈커피"),store("b","컴포즈커피 마곡퀸즈파크나인점")) shouldBe listOf("b")
+            kept(store("a","컴포즈커피","부산광역시 부산진구 개금온정로 6"),store("b","컴포즈커피 개금점","부산광역시 부산진구 개금온정로 6")) shouldBe listOf("b")
+            kept(store("a","컴포즈커피","서울특별시 서초구 강남대로 489 (반포동,1층)"),store("b","컴포즈커피 강남1호점","서울특별시 서초구 강남대로 489, 2층 (반포동)")) shouldBe listOf("b")
+            kept(store("a","컴포즈커피"),store("b","컴포즈커피 동관점"),store("c","컴포즈커피 서관점")) shouldBe listOf("a","b","c")
+            kept(store("a","컴포즈커피"),store("b","컴포즈커피 옆건물점","서울특별시 강서구 공항대로 249")) shouldBe listOf("a","b")
+            kept(store("a","컴포즈커피","서울특별시 강서구 공항대로 247, 101호"),store("b","컴포즈커피 후문점","서울특별시 강서구 공항대로 247, 205호")) shouldBe listOf("a","b")
+        }
         Then("keeps several stores of one brand in a building and matches them by branch name") {
             val license=nearby().single { it.sourceRecordKey=="3160000-104-2026-00105" }
             fun licensed(key:String,name:String)=license.copy(storeKey=key,storeName=name,address="서울특별시 강남구 영동대로 513",sourceRecordKey=key)
