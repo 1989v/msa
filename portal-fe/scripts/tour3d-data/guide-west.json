@@ -1,0 +1,252 @@
+[
+  {
+    "contentId": "2661405",
+    "osm": "way/304321885",
+    "kind": "grass",
+    "title": "선유도공원 수질정화원",
+    "titleEn": "Water Purification Garden",
+    "description": "계단식 수조를 따라 물이 흐르는 길을 살펴보세요. 정수장의 약품침전지를 재활용해 수생식물의 정화 과정을 보여주는 정원입니다.",
+    "descriptionEn": "Follow the stepped basins. Former chemical settling tanks now demonstrate water purification by aquatic plants.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/1285809"
+  },
+  {
+    "contentId": "2661405",
+    "osm": "way/304321893",
+    "kind": "grass",
+    "title": "선유도 수생식물원",
+    "titleEn": "Aquatic Plant Garden",
+    "description": "낮은 사각 수조에서 수생식물이 자라는 모습을 살펴보세요. 옛 여과지의 지붕을 걷어 내고 네 개의 수조로 바꾼 공간입니다.",
+    "descriptionEn": "Look into the low rectangular pools. Removing the roof of the former filtration beds created four basins for observing aquatic plants.",
+    "sourceUrl": "https://www.seoul.go.kr/story/hangangstory/images/hangang_history.pdf"
+  },
+  {
+    "contentId": "2661405",
+    "osm": "way/304321894",
+    "kind": "building",
+    "title": "선유도공원 이야기관",
+    "titleEn": "Seonyudo Story Pavilion",
+    "description": "길쭉한 건물은 정수장에서 만든 물을 내보내던 송수펌프실을 고쳐 쓴 것입니다. 건물의 형태에서 물을 공급하던 시설의 흔적을 찾아보세요.",
+    "descriptionEn": "This elongated building reuses the pumping station that distributed treated water. Its surviving form records the park’s industrial past.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/1197178"
+  },
+  {
+    "contentId": "2661405",
+    "osm": "way/304321897",
+    "kind": "building",
+    "title": "선유도공원 전망대",
+    "titleEn": "Seonyudo Observation Deck",
+    "description": "한강 너머 상암동 월드컵공원 방향을 바라보세요. 전망대에서는 출입을 제한해 보호하는 자생습초지도 내려다볼 수 있습니다.",
+    "descriptionEn": "Look across the Han toward World Cup Park in Sangam. The deck also overlooks native wet grassland protected from public entry.",
+    "sourceUrl": "https://news.seoul.go.kr/env/archives/32100"
+  },
+  {
+    "contentId": "2661405",
+    "osm": "way/338579979",
+    "kind": "building",
+    "title": "선유도공원 선유정",
+    "titleEn": "Seonyujeong Pavilion",
+    "description": "정자에서 강 너머 산의 윤곽을 찾아보세요. 옛 선유정을 복원해 한강 풍경을 즐기며 쉬도록 마련한 공간입니다.",
+    "descriptionEn": "Identify the mountain silhouettes across the river. This restored pavilion revives Seonyujeong as a place to rest and contemplate the Han landscape.",
+    "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=119"
+  },
+  {
+    "contentId": "126532",
+    "osm": "relation/16563734",
+    "kind": "building",
+    "title": "세계평화의문",
+    "titleEn": "World Peace Gate",
+    "description": "날개처럼 펼쳐진 지붕 아래를 올려다보세요. 김중업이 설계한 문에 백금남이 고구려 벽화의 청룡·백호·주작·현무를 그려 넣었습니다.",
+    "descriptionEn": "Look beneath the wing-like roof. Architect Kim Chung-up’s gate carries Baik Geum-nam’s depictions of the four guardian animals inspired by Goguryeo murals.",
+    "sourceUrl": "https://www.ksponco.or.kr/olympicpark/olpark9/view.html"
+  },
+  {
+    "contentId": "130152",
+    "osm": "way/777882486",
+    "kind": "building",
+    "title": "여옥사",
+    "titleEn": "Women’s Prison",
+    "description": "여성 항일 독립운동가들이 갇혔던 곳으로, 지금 건물은 2011년 복원했습니다. 8호 감방은 1920년 3월 1일 옥중 만세 투쟁이 일어난 현장입니다.",
+    "descriptionEn": "Reconstructed in 2011, this block held women involved in the independence movement. Cell 8 was the site of a prison independence demonstration on March 1, 1920.",
+    "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit03.php"
+  },
+  {
+    "contentId": "128622",
+    "osm": "relation/10776430",
+    "kind": "building",
+    "title": "독립문",
+    "titleEn": "Independence Gate",
+    "description": "아치 위 앞뒤의 한글·한자 현판과 그 옆에 새긴 태극기를 찾아보세요. 독립협회가 모금을 주도해 세운 문으로 자주적인 주권 국가의 뜻을 담았습니다.",
+    "descriptionEn": "Find the Korean and Chinese inscriptions and the carved flags beside them. Fundraising led by the Independence Club made the gate a declaration of national sovereignty.",
+    "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0015980"
+  },
+  {
+    "contentId": "2778454",
+    "osm": "relation/10754626",
+    "kind": "grass",
+    "title": "중명전",
+    "titleEn": "Jungmyeongjeon Hall",
+    "description": "정동길에서 붉은 벽돌 건물을 찾아보세요. 1905년 대한제국의 외교권을 빼앗은 을사늑약이 강제로 체결된 곳으로, 복원 후 전시관으로 쓰입니다.",
+    "descriptionEn": "Find the red-brick building off Jeongdong-gil. The coerced 1905 treaty depriving the Korean Empire of diplomatic sovereignty was concluded here; the restored building is now an exhibition hall.",
+    "sourceUrl": "https://royal.khs.go.kr/ROYAL/contents/R701000000.do?schGroupCode=dsg"
+  },
+  {
+    "contentId": "128144",
+    "osm": "way/471352768",
+    "kind": "building",
+    "title": "우정총국",
+    "titleEn": "Ujeongchongguk Post Office",
+    "description": "조계사 옆 한옥은 1884년 근대 우편 업무를 시작한 우정총국의 청사입니다. 사찰과 다른 역할을 맡았던 이웃 건물이라는 점을 눈여겨보세요.",
+    "descriptionEn": "The hanok beside Jogyesa housed the postal administration that began modern postal service in 1884. Notice this civic building alongside the temple grounds.",
+    "sourceUrl": "https://stamp.epost.go.kr/board/board.jsp?id=spsw0101&mode=view&idx=5698"
+  },
+  {
+    "contentId": "126519",
+    "osm": "relation/16613430",
+    "kind": "building",
+    "title": "암사동 선사유적박물관",
+    "titleEn": "Amsa Prehistoric Site Museum",
+    "description": "전시된 빗살무늬토기의 문양을 비교해 보세요. 한강에 정착한 신석기인들이 남긴 토기와 도구가 이곳의 생활을 알려줍니다.",
+    "descriptionEn": "Compare the patterns on the comb-pattern pottery. Ceramics and tools illuminate the lives of Neolithic communities settled beside the Han River.",
+    "sourceUrl": "https://www.gangdong.go.kr/web/newportal/press/15179"
+  },
+  {
+    "contentId": "127940",
+    "osm": "relation/11636430",
+    "kind": "grass",
+    "title": "보라매공원 에어파크",
+    "titleEn": "Boramae Air Park",
+    "description": "수송기와 전투기, 훈련기, 헬기의 생김새를 비교해 보세요. 퇴역 항공기 전시는 이곳이 공군사관학교 터였음을 기억하게 합니다.",
+    "descriptionEn": "Compare the shapes of transport aircraft, fighters, trainers and a helicopter. The retired aircraft recall the Air Force Academy that once occupied this park.",
+    "sourceUrl": "https://parks.seoul.go.kr/content.do?key=2604300015"
+  },
+  {
+    "contentId": "1131275",
+    "osm": "way/369503543",
+    "kind": "building",
+    "title": "매헌윤봉길의사기념관",
+    "titleEn": "Maeheon Yun Bong-gil Memorial Hall",
+    "description": "기념관에서 윤봉길의 농촌 계몽 활동과 상하이 의거를 잇는 이야기를 따라가 보세요. 김구와 바꾼 회중시계가 두 사람의 마지막 만남을 전합니다.",
+    "descriptionEn": "Follow Yun Bong-gil’s path from rural education to the Shanghai independence action. The pocket watch exchanged with Kim Gu recalls their final meeting.",
+    "sourceUrl": "https://culture.mpva.go.kr/prgrm/exhb/110"
+  },
+  {
+    "contentId": "126747",
+    "osm": "relation/15341796",
+    "kind": "building",
+    "title": "삼각동 도편수 이승업 가옥",
+    "titleEn": "Master Carpenter Yi Seung-eop’s House",
+    "description": "안채의 丁자형 평면과 ㄴ자형 사랑채를 비교해 보세요. 경복궁 중건에 참여한 도편수의 집으로 전해지며, 공간에 따라 지붕 구조도 달리했습니다.",
+    "descriptionEn": "Compare the T-shaped inner house with the L-shaped guest quarters. Associated with a master carpenter involved in rebuilding Gyeongbokgung, the house uses different roof structures for different spaces.",
+    "sourceUrl": "https://www.hanokmaeul.co.kr/arch-yi"
+  },
+  {
+    "contentId": "126747",
+    "osm": "way/369965888",
+    "kind": "building",
+    "title": "삼청동 오위장 김춘영 가옥",
+    "titleEn": "General Kim Choon-yeong’s House",
+    "description": "안방 뒤 길가에 면한 벽을 살펴보세요. 네모진 돌과 벽돌로 쌓은 화방벽이 특징입니다. 삼청동에 있던 집을 1998년 이곳으로 옮겼습니다.",
+    "descriptionEn": "Examine the street-facing wall behind the inner bedroom: squared stones and bricks form a fire-resistant wall. This house was relocated from Samcheong-dong in 1998.",
+    "sourceUrl": "https://www.hanokmaeul.co.kr/arch-kim"
+  },
+  {
+    "contentId": "126747",
+    "osm": "way/369965863",
+    "kind": "building",
+    "title": "제기동 해풍부원군 윤택영 재실",
+    "titleEn": "Yun Taek-yeong’s Ancestral Ritual House",
+    "description": "건물 배치가 한자 元 모양을 이루는지 살펴보세요. 왕실과 인연이 있는 윤택영 집안의 재실로, 다른 주거용 한옥과 쓰임이 다릅니다.",
+    "descriptionEn": "Trace the layout resembling the character 元. This ancestral ritual house of Yun Taek-yeong’s family, connected to the royal household, served a different purpose from the village’s residences.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028"
+  },
+  {
+    "contentId": "126747",
+    "osm": "way/369965841",
+    "kind": "building",
+    "title": "서울천년타임캡슐광장",
+    "titleEn": "Seoul Millennium Time Capsule Square",
+    "description": "광장에는 보신각종 모양의 타임캡슐이 묻혀 있습니다. 1994년 서울의 모습을 전하는 문물 600점을 담아 2394년 11월 29일 개봉하도록 했습니다.",
+    "descriptionEn": "A Bosingak-bell-shaped capsule is buried here. Its 600 objects record Seoul in 1994 and are intended to be opened on November 29, 2394.",
+    "sourceUrl": "https://www.hanokmaeul.co.kr/about"
+  },
+  {
+    "contentId": "126517",
+    "osm": "way/430188011",
+    "kind": "building",
+    "title": "동재",
+    "titleEn": "Dongjae East Dormitory",
+    "description": "명륜당 동쪽으로 길게 이어진 건물은 유생들의 기숙사입니다. 맞은편 서재와 함께 공부하러 모인 생원과 진사의 생활 공간이었습니다.",
+    "descriptionEn": "The long building east of Myeongnyundang housed students. Together with the west dormitory, it accommodated scholars admitted after the preliminary civil-service examinations.",
+    "sourceUrl": "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10"
+  },
+  {
+    "contentId": "126517",
+    "osm": "way/430188338",
+    "kind": "building",
+    "title": "서재",
+    "titleEn": "Seojae West Dormitory",
+    "description": "명륜당 서쪽의 긴 건물을 찾아보세요. 동재와 마주 보는 기숙사로, 유생들은 북소리에 맞춰 일어나 옷을 갖추고 식사하며 공동생활을 했습니다.",
+    "descriptionEn": "Find the long building west of Myeongnyundang, facing the east dormitory. Students lived communally, rising, dressing and going to meals to the sound of a drum.",
+    "sourceUrl": "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10"
+  },
+  {
+    "contentId": "126517",
+    "osm": "way/430188193",
+    "kind": "building",
+    "title": "진사식당",
+    "titleEn": "Jinsa Student Dining Hall",
+    "description": "유생들이 함께 식사하던 곳입니다. 식당 출석은 학업 관리에도 쓰였으니, 강당과 기숙사 사이에서 식당이 맡은 역할을 생각해 보세요.",
+    "descriptionEn": "This was the students’ communal dining hall. Meal attendance also counted toward academic requirements, connecting everyday life with formal study.",
+    "sourceUrl": "https://hakbu.skku.edu/_res/hakbu/etc/freshman.pdf"
+  },
+  {
+    "contentId": "970052",
+    "osm": "way/270550732",
+    "kind": "feature",
+    "title": "채빛섬",
+    "titleEn": "Chaebitseom",
+    "description": "채빛섬은 꽃봉오리를 형상화한 건물입니다. 활짝 핀 꽃을 본뜬 가빛섬, 씨앗을 본뜬 솔빛섬과 윤곽을 비교하면 세 섬에 담긴 생장 이야기를 읽을 수 있습니다.",
+    "descriptionEn": "Chaebit represents a flower bud. Compare its outline with Gavit’s open flower and Solvit’s seed to follow the growth sequence expressed by the three islands.",
+    "sourceUrl": "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574"
+  },
+  {
+    "contentId": "970052",
+    "osm": "way/305677071",
+    "kind": "feature",
+    "title": "솔빛섬",
+    "titleEn": "Solvitseom",
+    "description": "솔빛섬의 모티브는 씨앗입니다. 꽃봉오리를 본뜬 채빛섬, 활짝 핀 꽃을 본뜬 가빛섬과 나란히 보면 서로 다른 건물 형태의 뜻을 알 수 있습니다.",
+    "descriptionEn": "Solvit takes its form from a seed. Set beside Chaebit’s flower bud and Gavit’s open bloom, its shape forms part of a shared botanical story.",
+    "sourceUrl": "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574"
+  },
+  {
+    "contentId": "130152",
+    "osm": "way/196064794",
+    "kind": "building",
+    "title": "9옥사",
+    "titleEn": "Prison Block 9",
+    "description": "중앙 간수소와 연결되지 않은 독립된 옥사입니다. 외벽에 남은 한국전쟁 당시의 총탄 자국과 별도로 격리해 감시하던 구조를 살펴보세요.",
+    "descriptionEn": "This block stands apart from the central guard station. Examine its isolated layout and the bullet scars left on its exterior during the Korean War.",
+    "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit02.php"
+  },
+  {
+    "contentId": "130152",
+    "osm": "way/196064788",
+    "kind": "building",
+    "title": "12옥사",
+    "titleEn": "Prison Block 12",
+    "description": "독립운동가와 민주화운동가들이 실제 수감된 감방입니다. 벽을 두드려 뜻을 전하던 타벽통보 전시를 보며, 격리 속에서도 이어진 소통을 생각해 보세요.",
+    "descriptionEn": "Independence and democracy activists were imprisoned in these cells. The wall-tapping communication exhibit shows how inmates exchanged messages despite isolation.",
+    "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit02.php"
+  },
+  {
+    "contentId": "128021",
+    "osm": "way/301150700",
+    "kind": "water",
+    "title": "난지연못",
+    "titleEn": "Nanji Pond",
+    "description": "연못 둘레에서 물가 식물과 새를 살펴보세요. 쓰레기매립지를 공원으로 바꾼 평화의공원 안에 조성한 수변 공간으로, 매립지의 회복을 가까이에서 만나는 곳입니다.",
+    "descriptionEn": "Look for waterside plants and birds around the pond. This waterside space in Peace Park forms part of the transformation of a former landfill into a public ecological park.",
+    "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=6"
+  }
+]
