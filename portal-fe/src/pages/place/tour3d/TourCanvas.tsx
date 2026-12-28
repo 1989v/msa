@@ -1,3 +1,4 @@
+import { createGateLighting } from './guide-lighting';
 import { focusGateCamera, isGateCloseView } from './guide-camera';
 import { guideFromFace, tapGesture } from './guide-picking';
 import { guideFootprints } from './guide-mapping';
@@ -81,6 +82,10 @@ export default function TourCanvas({
         const ambient = new THREE.HemisphereLight('white', 'dimgray', 2.2);
         const sun = new THREE.DirectionalLight('white', 2.5);
         scene.add(ambient, sun);
+        const gateFootprint = site.id === 'tour-128622' ? footprints.get('relation-10776430') : undefined;
+        const gateLighting = gateFootprint
+          ? createGateLighting(renderer, scene, sun, model.root, gateFootprint, getComputedStyle(element).backgroundColor)
+          : undefined;
         const draw = () => {
           frame = 0;
           if (disposed || document.hidden) return;
@@ -193,6 +198,7 @@ export default function TourCanvas({
         focus.current = (id) => {
           activeFocus = id;
           const gate = isGateCloseView(site.id, id) ? footprints.get(id) : undefined;
+          gateLighting?.setActive(Boolean(gate));
           if (!gate && footprints.has(id) && !selectionLines.has(id)) {
             const b = footprints.get(id)!;
             const point = site.points.find(p => p.id === id)!;
@@ -253,6 +259,7 @@ export default function TourCanvas({
             Math.max(0.1, Math.sin(angle)) * site.radius,
             site.radius * 0.3,
           );
+          gateLighting?.lightChanged();
           sun.intensity = nextHour < 6 || nextHour > 19 ? 0.25 : 2.5;
           ambient.intensity = nextHour < 6 || nextHour > 19 ? 0.7 : 2.2;
         };
@@ -339,6 +346,7 @@ export default function TourCanvas({
           renderer!.domElement.removeEventListener('pointercancel', cancel);
           selectionLines.forEach(line => line.geometry.dispose());
           selectionMaterial.dispose();
+          gateLighting?.dispose();
           model.dispose();
           [...pins, dot, accuracy].forEach((mesh) => {
             mesh.geometry.dispose();
