@@ -17,6 +17,9 @@ describe('tour geographic geometry',()=>{
     const a=buildTourScene(site,{buildings:[{ring,name:'근정전'}]})
     const b=buildTourScene(site,{buildings:[{ring,name:'근정전'},{ring:[-15,105,15,105,15,125,-15,125],height:150}]})
     expect(new T.Box3().setFromObject(a.root).max.y).toBe(new T.Box3().setFromObject(b.root).max.y)
+    expect(a.heightAt(0,115)).toBeGreaterThan(15)
+    expect(a.heightAt(120,115)).toBe(0)
+    expect(a.heightAt(0,115)).toBe(a.heightAt(0,115))
     a.dispose();b.dispose()
   })
   it('keeps water opaque and disposes all resources after a season update',()=>{

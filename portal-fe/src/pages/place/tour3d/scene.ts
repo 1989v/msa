@@ -85,6 +85,30 @@ function hall(g:SceneGeometry,b:Building) {
   }
   g.frame=undefined
 }
+
+function hexPavilion(g:SceneGeometry,b:Building){
+  const o=bounds(b.ring),cx=o.x,cz=o.z,r=Math.max(o.w,o.d)/2
+  const ring=(radius:number,y:number)=>Array.from({length:6},(_,i)=>new T.Vector3(cx+Math.cos(i*Math.PI/3)*radius,y,cz+Math.sin(i*Math.PI/3)*radius))
+  g.polygon(b.ring,.65,'stone')
+  for(const base of [.65,3.75]){
+    const ps=ring(r*.77,base)
+    for(let i=0;i<6;i++){
+      const p=ps[i],q=ps[(i+1)%6],mx=(p.x+q.x)/2,mz=(p.z+q.z)/2
+      g.cylinder(p.x,base+1.5,p.z,.15,3,'timber')
+      g.box(mx,base+1.5,mz,p.distanceTo(q)*.88,2.15,.12,'green',Math.atan2(-(q.z-p.z),q.x-p.x))
+      g.box(mx,base+2.85,mz,p.distanceTo(q),.25,.28,'green',Math.atan2(-(q.z-p.z),q.x-p.x))
+    }
+  }
+  const floor=ring(r*.9,3.65).flatMap(v=>[v.x,v.z]);g.polygon(floor,.25,'timber',3.55)
+  const sections=[[r*1.13,6.75],[r*.8,7.1],[r*.42,8.1],[0,9.4]],verts:number[]=[]
+  for(let j=0;j<sections.length-1;j++){
+    const a=ring(sections[j][0],sections[j][1]),c=ring(sections[j+1][0],sections[j+1][1])
+    for(let i=0;i<6;i++){const n=(i+1)%6;for(const v of [a[i],c[n],a[n],a[i],c[i],c[n]])verts.push(v.x,v.y,v.z)}
+  }
+  const roof=new T.BufferGeometry();roof.setAttribute('position',new T.Float32BufferAttribute(verts,3));roof.computeVertexNormals();g.add(roof,'tile')
+  g.cylinder(cx,9.65,cz,.12,.5,'tileEdge',6)
+}
+
 export function buildTourScene(site:Site, raw:unknown) {
   const data=(raw&&typeof raw==='object'?raw:{}) as TourData,g=new SceneGeometry()
   const areas=(Array.isArray(data.areas)?data.areas:[]).filter(a=>finiteRing(a.ring))
@@ -110,8 +134,9 @@ export function buildTourScene(site:Site, raw:unknown) {
     }
   }
   for(const b of uniqueBuildings){
-    const historic=site.id==='gyeongbokgung'&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||b.kind==='palace'||b.roof==='hipped-and-gabled'||b.roof==='gabled')
-    if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??'')))hall(g,b)
+    const historic=site.id==='gyeongbokgung'&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||b.kind==='palace'|| /^(자경전|교태전|태원전|장안당|곤녕합|함화당|집경당|옥호루|신무문|동십자각|경복궁 건춘문)$/.test(b.name??'')||b.roof==='hipped-and-gabled'||b.roof==='gabled')
+    if(site.id==='gyeongbokgung'&&b.name==='향원정')hexPavilion(g,b)
+    else if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??'')))hall(g,b)
     else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
     else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
   }
@@ -134,7 +159,20 @@ export function buildTourScene(site:Site, raw:unknown) {
     g.add(crown,'leaf',new T.Matrix4().makeTranslation(x,h*.8,z))
   }
   const root=g.finish();root.name='tour-geographic-model'
+  root.updateMatrixWorld(true)
+  const top=new T.Box3().setFromObject(root).max.y+1
+  const ray=new T.Raycaster(),heightCache=new Map<string,number>()
+  const heightAt=(x:number,z:number)=>{
+    if(!Number.isFinite(x+z))return 0
+    const key=`${Math.round(x*4)},${Math.round(z*4)}`
+    const cached=heightCache.get(key);if(cached!==undefined)return cached
+    ray.set(new T.Vector3(x,top,z),new T.Vector3(0,-1,0))
+    const hit=ray.intersectObjects(root.children,false)[0]
+    const height=hit?Math.max(0,hit.point.y):0
+    if(heightCache.size>=256)heightCache.clear()
+    heightCache.set(key,height);return height
+  }
   root.userData.setSeason=(season:number)=>g.materials.get('leaf')?.color.copy(leafColors[Math.max(0,Math.min(3,season|0))])
   root.userData.provenance={horizontal:'OpenStreetMap footprints',vertical:'Tag values when present, otherwise schematic estimates',landmarkVertical:'Estimated; not measured'}
-  return {root,heightAt:(_x:number,_z:number)=>0,camera:site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]},dispose:()=>g.dispose()}
+  return {root,heightAt,camera:site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]},dispose:()=>g.dispose()}
 }
