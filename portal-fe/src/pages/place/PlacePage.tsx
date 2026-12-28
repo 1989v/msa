@@ -1,3 +1,5 @@
+import TourDirectory from './tour3d/TourEntry';
+import { sites as tourSites } from './tour3d/catalogue';
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import { JejuRegionDiorama, isJejuContext } from './JejuDiorama';
 import RegionDioramaMap from './RegionDioramaMap';
@@ -1759,6 +1761,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       </div>
 
       {showDioramaDirectory && <RegionDioramaMap lang={lang} />}
+      {(showDioramaDirectory || new URLSearchParams(window.location.search).has('tour3d') || tourSites.some(site => keyword && [site.region, site.title, ...site.aliases].some(name => name.toLowerCase().includes(keyword.toLowerCase())))) && <TourDirectory lang={lang} sidoCode={sidoCode || undefined} /> }
 
       <main
         className={[

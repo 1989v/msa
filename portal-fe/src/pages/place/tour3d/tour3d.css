@@ -1,0 +1,14 @@
+.tour3d-dialog { width: min(96vw, 70rem); max-height: 94dvh; overflow-y: auto; padding: 1.25rem; color: var(--ko-text-primary); background: var(--ko-surface-0); }
+.tour3d-canvas { position: relative; width: 100%; height: clamp(16rem, 46vh, 32rem); background: var(--ko-surface-1); border: 1px solid var(--ko-border-default); }
+.tour3d-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tour3d-points { display: flex; flex-wrap: wrap; list-style: none; gap: .5rem; padding: 0; }
+.tour3d-dialog button, .tour3d-dialog select { min-height: 2.75rem; padding: .4rem .7rem; color: var(--ko-text-primary); background: var(--ko-surface-1); border: 1px solid var(--ko-border-default); }
+.tour3d-dialog button[aria-pressed=true] { border-color: var(--ko-accent-text); }
+.tour3d-dialog :focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 3px; }
+.tour3d-location-map { width: 15rem; max-width: 100%; border: 1px solid var(--ko-border-default); fill: var(--ko-text-primary); }
+.tour3d-area { fill: none; stroke: var(--ko-border-default); }
+.tour3d-accuracy { fill: var(--ko-accent-text); fill-opacity: .15; stroke: var(--ko-accent-text); }
+.tour3d-location { fill: var(--ko-accent-text); }
+.tour3d-location-map text { font-size: 8px; }
+
+.tour3d-results { max-height: 17rem; overflow-y: auto; }

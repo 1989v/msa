@@ -1,3 +1,4 @@
+import TourDirectory from './tour3d/TourEntry';
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
@@ -256,6 +257,7 @@ export default function RegionPage() {
             <h1 className="place-detail-title">{meta.heading}</h1>
             <p className="place-detail-overview">{regionIntro(lang, region, region.attractionCount)}</p>
             {code === '47130' && <GyeongjuRegionDiorama lang={lang} />}
+            <TourDirectory lang={lang} sidoCode={code?.slice(0, 2)} />
             {visitGuide && <p className="place-detail-overview">{visitGuide}</p>}
             {region.attractionCount != null && region.attractionCount > 0 && (
               <span className="place-chip active">

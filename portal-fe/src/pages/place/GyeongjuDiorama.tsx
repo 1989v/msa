@@ -1,3 +1,5 @@
+import { TourAttractionEntry } from './tour3d/TourEntry';
+import { matchingSite } from './tour3d/catalogue';
 import type { Attraction, PlaceLang } from '../../api/placeApi';
 import { GYEONGJU_DIORAMA, gyeongjuExhibit } from './gyeongjuCatalogue';
 import { galleryImages } from './placeView';
@@ -17,6 +19,7 @@ export function GyeongjuRegionDiorama({ lang }: { lang: PlaceLang }) {
 }
 
 export function AttractionDiorama({ attraction, lang, compact = false }: { attraction: Attraction; lang: PlaceLang; compact?: boolean }) {
+  if (matchingSite(attraction)) return <TourAttractionEntry attraction={attraction} lang={lang} />;
   const exhibit = gyeongjuExhibit(attraction);
   if (!exhibit) return null;
   return (
