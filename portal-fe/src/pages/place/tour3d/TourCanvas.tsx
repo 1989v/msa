@@ -180,7 +180,7 @@ export default function TourCanvas({
         focus.current = (id) => {
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
-            const lotte = ['tour-2492348','tour-126498'].includes(site.id) && /lotte|롯데/i.test(site.points.find(p=>p.id===id)?.title??'');
+            const lotte = ['tour-2492348','tour-126498'].includes(site.id) && (id === 'way-914963586' || /롯데월드타워|서울스카이|Lotte World Tower|Seoul Sky/i.test(site.points.find(p=>p.id===id)?.title??''));
             const tower = lotte || site.id === 'tour-126535' && pin.userData.id === 'relation-16474080';
             const towerHeight = lotte ? 555 : 237;
             const verticalFov = THREE.MathUtils.degToRad(camera.fov);
