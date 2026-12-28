@@ -129,6 +129,7 @@ data class CafeNearbyItem(
             "cafegate" to listOf("카페게이트", "cafegate"),
             "dessert39" to listOf("디저트39", "디저트삼구", "dessert39"),
             "caffetiamo" to listOf("카페띠아모", "까페띠아모", "띠아모", "caffetiamo"),
+            "caffebene" to listOf("카페베네", "까페베네", "caffebene"),
         )
     }
 }

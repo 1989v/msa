@@ -19,7 +19,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from src import ranking_client
 
-RULE_VERSION = 'cafe-alias-v5'
+RULE_VERSION = 'cafe-alias-v6'
 BASE = 'https://apis.data.go.kr/B553077/api/open/sdsc2'
 # Nationwide category pagination includes bakery/donut stores. Official KSIC retail classes.
 CATEGORIES = ('I21201', 'I21001')  # coffee shops / bakeries (2023 classification)
@@ -62,9 +62,10 @@ BRANDS = {
  'cafegate': ('카페게이트', ('카페게이트', 'cafegate')),
  'dessert39': ('디저트39', ('디저트39', '디저트삼구', 'dessert39')),
  'caffetiamo': ('카페띠아모', ('카페띠아모', '까페띠아모', '띠아모', 'caffetiamo')),
+ 'caffebene': ('카페베네', ('카페베네', '까페베네', 'caffebene')),
 }
 # Explicit collisions, affiliates and businesses that are not the target brand.
-EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류', '커피니쉬', '커피니스', '커피니어바이', '커피니즈', '쁘띠아모', '띠아모플라워', '띠아모베이커리', '커피빈스', '커피베이크', '커피베이커', '커피베이킹', '커피빈본사', '할리스에프앤비', '배송비')
+EXCLUDE = ('스타벅스인테리어', '메가커피머신', '메가커피아카데미', '이디야커피랩교육', '파리바게뜨물류', '던킨물류', '커피니쉬', '커피니스', '커피니어바이', '커피니즈', '쁘띠아모', '띠아모플라워', '띠아모베이커리', '카페베네치아', '까페베네치아', '카페베네딕트', '커피빈스', '커피베이크', '커피베이커', '커피베이킹', '커피빈본사', '할리스에프앤비', '배송비')
 # Short or ordinary-word aliases: only a trade name that begins with them counts (하바나커피숍, 하이디아웃).
 PREFIX_ONLY = ('컴포즈', '이디아', '투썸', '바나커피', '커피니', '하삼동')
 # Operating-company names registered next to the trade name (엠즈씨드폴바셋MBC몰파크점).
