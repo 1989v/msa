@@ -16,7 +16,7 @@ for s in sites:
   aliases={'북촌1경': ['북촌1경창덕궁전경'],'석가탑':['삼층석탑'],'함인정':['창경궁함인정']}
   names={target,*aliases.get(target,[])}
   for f in features:
-   if norm(f['tags'].get('name','')) in names:
+   if norm(f['tags'].get('name','')) in names and (f['tags'].get('building') or (row.get('kind')=='feature' and f['tags'].get('natural')=='water')):
     pt=shape(f['geometry']).representative_point();matches.append({'id':f['osm'].replace('/','-'),'lat':s['lat']-pt.y/110574,'lon':s['lon']+pt.x/sx})
   for f in evidence['pois']:
    if norm(f['name']) in names:matches.append({'id':f['osm'].replace('/','-'),'lat':f['lat'],'lon':f['lon']})

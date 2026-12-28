@@ -86,8 +86,8 @@ names. In particular 불국사 is 126166, 종묘 126510, 흥인지문 126514,
 광주/전남 use TourAPI area codes 5/38; 강원/전북 use current sido codes 51/52.
 
 All 105 sites have Korean and English names, service IDs and real OSM geometry.
-**89 bilingual narrated points at 8 sites** have matched source descriptions and
-real OSM positions. The other **97 sites are map-only**. Source-supported points
+**144 bilingual narrated points at 27 sites** have matched source descriptions and
+real OSM positions. The other **78 sites are map-only**. Source-supported points
 are not invented to meet a quota. `coverage-report.json` lists the five missing
 point matches: 종묘 재궁/영녕전, 북촌문화센터, 화성 팔달문/방화수류정.
 These may be missing tags, missing feature types, or outside the chosen crop;
@@ -160,3 +160,21 @@ node portal-fe/scripts/lint-ui-copy.mjs
 
 Validation also checks finite point coordinates, crop containment and unique point
 IDs per site. It does not establish surveyed accuracy or historical estate borders.
+
+## Additional sourced places (2026-12-28)
+
+A second approved content batch adds 55 points at 19 more sites, preserving the
+89 existing points. The total is 144 bilingual written descriptions at 27 sites;
+78 sites remain map-only. Selected building footprints take precedence over
+same-name parks (notably Gwanghallu). Named building nodes represent buildings
+without claiming a measured footprint. Pond, sculpture, scientific instrument,
+tram, archaeological remains and summit viewing-platform points are `feature`.
+No geometry, terrain elevation or site `level` is changed by this content batch.
+Janggyeongpanjeon is a multi-building complex; its label is anchored to one
+matching mapped hall, not a claim that one footprint covers the whole complex.
+
+ODII originals were reviewed from the local `more/ko-*.html.json` and
+`more/en-*.html.json` cache; other descriptions use linked Seoul city or TourAPI
+sources. The publishable factual manifest remains `curated-points.json` and can
+be assembled with the existing geometry evidence using the command above.
+Audio links exist only where the relevant official audio entry was verified.

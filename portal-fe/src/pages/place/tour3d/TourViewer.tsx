@@ -117,7 +117,7 @@ export default function TourViewer({
           english={en}
         />
       </Suspense>
-      <p className="tour3d-map-help">{en ? 'Tap a name for its guide · Drag to rotate · Pinch to zoom' : '이름을 눌러 해설 보기 · 끌어서 회전 · 두 손가락으로 확대'}</p>
+      <p className="tour3d-map-help">{site.points.length ? (en ? 'Tap a name for its guide · Drag to rotate · Pinch to zoom' : '이름을 눌러 설명 보기 · 끌어서 회전 · 두 손가락으로 확대') : (en ? 'Drag to rotate · Pinch to zoom' : '끌어서 회전 · 두 손가락으로 확대')}</p>
       <div className="tour3d-map-tools">
       <button
         type="button"
@@ -162,13 +162,13 @@ export default function TourViewer({
         <article
           ref={article}
           tabIndex={-1}
-          aria-label={en ? 'Selected building guide' : '선택한 건물 해설'}
+          aria-label={en ? 'Selected place guide' : '선택한 장소 설명'}
         >
-          <p>{en ? 'Selected building' : '선택한 건물'}</p>
+          <p>{en ? 'Selected place' : '선택한 장소'}</p>
           <h3>{pointTitle(point, en)}</h3>
           <p>{en ? point.descriptionEn || point.description : point.description}</p>
           {en && !point.descriptionEn && (
-            <p>English guide is not available for this building yet.</p>
+            <p>English text is not available for this place yet.</p>
           )}
           {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && (
             <a href={point.sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -186,8 +186,8 @@ export default function TourViewer({
           )}
         </article>
       )}
-      {!point && <p className="tour3d-guide-empty">{en ? 'Choose a name on the map or from the place list to read and listen to its guide.' : '지도 속 이름이나 전체 장소에서 전각을 고르면 설명과 오디 해설을 볼 수 있습니다.'}</p>}
-      <details className="tour3d-place-list">
+      {!point && <p className="tour3d-guide-empty">{site.points.length ? (en ? 'Choose a name on the map or in the place list to read about it. Audio links appear where available.' : '지도 속 이름이나 전체 장소에서 장소를 고르면 설명을 볼 수 있습니다. 오디오 해설이 있는 곳은 듣기 링크도 표시됩니다.') : (en ? 'Explore the buildings and paths on this map. Place descriptions are not available here yet; read the attraction introduction for more information.' : '지도에서 건물과 길의 배치를 살펴보세요. 장소별 설명은 아직 준비되지 않았습니다. 관광지 상세 소개에서 더 알아볼 수 있습니다.')}</p>}
+      {site.points.length > 0 && <details className="tour3d-place-list">
         <summary>{en ? `All places (${site.points.length})` : `전체 장소 (${site.points.length})`}</summary>
       <ul className="tour3d-points">
         {site.points.map((item) => (
@@ -202,7 +202,7 @@ export default function TourViewer({
           </li>
         ))}
       </ul>
-      </details>
+      </details>}
       </div>
       </div>
       <p className="tour3d-attribution">
@@ -220,7 +220,7 @@ export default function TourViewer({
         </a>
       </p>
       <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => setLocationOpen(event.currentTarget.open)}>
-      <summary>{en ? 'My location and nearby guides' : '내 위치와 주변 해설'}</summary>
+      <summary>{site.points.length ? (en ? 'My location and nearby guides' : '내 위치와 주변 해설') : (en ? 'My location' : '내 위치')}</summary>
       <section ref={locationSection} tabIndex={-1} aria-label={en ? 'My location' : '내 위치'}>
         <h3>{en ? 'My location' : '내 위치'}</h3>
         <p>

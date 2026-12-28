@@ -31,7 +31,7 @@
       "id": "tour-126484",
       "title": "경희궁",
       "region": "서울",
-      "points": 0,
+      "points": 4,
       "buildings": 781,
       "paths": 317,
       "areas": 131
@@ -49,7 +49,7 @@
       "id": "tour-127454",
       "title": "서울 운현궁",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 1875,
       "paths": 404,
       "areas": 186
@@ -67,7 +67,7 @@
       "id": "tour-126535",
       "title": "남산서울타워",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 31,
       "paths": 124,
       "areas": 19
@@ -229,7 +229,7 @@
       "id": "tour-128611",
       "title": "서울숲",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 212,
       "paths": 245,
       "areas": 39
@@ -310,7 +310,7 @@
       "id": "tour-130152",
       "title": "서대문형무소역사관",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 189,
       "paths": 385,
       "areas": 90
@@ -355,7 +355,7 @@
       "id": "tour-775394",
       "title": "광화문광장",
       "region": "서울",
-      "points": 0,
+      "points": 5,
       "buildings": 504,
       "paths": 432,
       "areas": 125
@@ -373,7 +373,7 @@
       "id": "tour-126504",
       "title": "봉은사",
       "region": "서울",
-      "points": 0,
+      "points": 3,
       "buildings": 668,
       "paths": 167,
       "areas": 15
@@ -418,7 +418,7 @@
       "id": "tour-130361",
       "title": "서울역사박물관",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 804,
       "paths": 263,
       "areas": 170
@@ -481,7 +481,7 @@
       "id": "tour-126514",
       "title": "흥인지문",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1176,
       "paths": 465,
       "areas": 114
@@ -490,7 +490,7 @@
       "id": "tour-128162",
       "title": "숭례문",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1004,
       "paths": 398,
       "areas": 148
@@ -499,7 +499,7 @@
       "id": "tour-126747",
       "title": "남산골한옥마을",
       "region": "서울",
-      "points": 0,
+      "points": 3,
       "buildings": 766,
       "paths": 470,
       "areas": 270
@@ -508,7 +508,7 @@
       "id": "tour-126517",
       "title": "서울 문묘와 성균관",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 334,
       "paths": 269,
       "areas": 31
@@ -589,7 +589,7 @@
       "id": "tour-264512",
       "title": "인천 차이나타운",
       "region": "인천",
-      "points": 0,
+      "points": 2,
       "buildings": 226,
       "paths": 247,
       "areas": 67
@@ -760,7 +760,7 @@
       "id": "tour-125906",
       "title": "보은 법주사 [유네스코 세계유산]",
       "region": "충북",
-      "points": 0,
+      "points": 7,
       "buildings": 44,
       "paths": 35,
       "areas": 5
@@ -787,7 +787,7 @@
       "id": "tour-125949",
       "title": "공주 공산성 [유네스코 세계유산]",
       "region": "충남",
-      "points": 0,
+      "points": 6,
       "buildings": 32,
       "paths": 98,
       "areas": 27
@@ -796,7 +796,7 @@
       "id": "tour-126650",
       "title": "부여 정림사지 오층석탑 [유네스코 세계유산]",
       "region": "충남",
-      "points": 0,
+      "points": 2,
       "buildings": 31,
       "paths": 180,
       "areas": 16
@@ -832,7 +832,7 @@
       "id": "tour-126397",
       "title": "광한루원",
       "region": "전북",
-      "points": 0,
+      "points": 1,
       "buildings": 28,
       "paths": 134,
       "areas": 10
@@ -904,7 +904,7 @@
       "id": "tour-126175",
       "title": "해인사",
       "region": "경남",
-      "points": 0,
+      "points": 7,
       "buildings": 108,
       "paths": 57,
       "areas": 7
@@ -913,7 +913,7 @@
       "id": "tour-126435",
       "title": "성산일출봉 [유네스코 세계자연유산]",
       "region": "제주",
-      "points": 0,
+      "points": 1,
       "buildings": 1,
       "paths": 11,
       "areas": 4

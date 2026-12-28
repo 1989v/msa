@@ -37,11 +37,11 @@ export default function NearbyGuide({
   if (!locationActive) return null;
   return (
     <section className="tour3d-nearby">
-      <h3>{en ? 'Nearby buildings' : '가까운 건물'}</h3>
+      <h3>{en ? 'Nearby places' : '가까운 장소'}</h3>
       <p>
         {en
-          ? 'Indoor reception and compass interference can affect results. These are candidates, not an identification of the building you see.'
-          : '실내에서는 위치가 부정확하고 주변 금속에 따라 방향이 달라질 수 있습니다. 바라보는 건물을 확정하는 기능이 아닌 후보 안내입니다.'}
+          ? 'Indoor reception and compass interference can affect results. These are candidates, not an identification of the place you see.'
+          : '실내에서는 위치가 부정확하고 주변 금속에 따라 방향이 달라질 수 있습니다. 바라보는 장소을 확정하는 기능이 아닌 후보 안내입니다.'}
       </p>
       <details>
         <summary>{en ? 'Use a viewing direction' : '바라보는 방향 사용'}</summary>
@@ -93,8 +93,8 @@ export default function NearbyGuide({
           {!result.reliable && (
             <p>
               {en
-                ? 'Location is outside the map, stale or too imprecise to recommend a building.'
-                : '지도 범위 밖이거나 위치가 오래되었거나 오차가 커서 건물을 추천할 수 없습니다.'}
+                ? 'Location is outside the map, stale or too imprecise to recommend a place.'
+                : '지도 범위 밖이거나 위치가 오래되었거나 오차가 커서 장소를 추천할 수 없습니다.'}
             </p>
           )}
           <ol>
@@ -114,8 +114,8 @@ export default function NearbyGuide({
           </ol>
           <p>
             {en
-              ? 'Select a building to read its guide. Your selection stays as you move.'
-              : '건물을 누르면 해설이 열립니다. 이동해도 선택한 해설은 유지됩니다.'}
+              ? 'Select a place to read its guide. Your selection stays as you move.'
+              : '장소를 누르면 설명이 열립니다. 이동해도 선택한 해설은 유지됩니다.'}
           </p>
         </>
       )}

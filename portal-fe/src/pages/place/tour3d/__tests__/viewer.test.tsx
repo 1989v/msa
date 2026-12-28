@@ -80,3 +80,23 @@ it('starts with the whole site and keeps place choice until reset', async () => 
   fireEvent.click(screen.getByRole('button', { name: 'Whole site' }));
   expect(screen.queryByRole('article')).toBeNull();
 });
+
+it.each(['ko', 'en'] as const)('shows map-only guidance without empty place or audio prompts in %s', async (lang) => {
+  render(<TourViewer site={{ ...site, attractionId: '123', points: [] }} lang={lang} onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  expect(screen.queryByText(/전체 장소|All places|이름을 눌러|Tap a name/)).toBeNull();
+  expect(screen.getByText(lang === 'ko' ? /장소별 설명은 아직/ : /Place descriptions are not available/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: lang === 'ko' ? '관광지 상세 소개 보기' : 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
+  expect(screen.queryByRole('link', { name: /Listen|오디에서/ })).toBeNull();
+});
+
+it('uses place wording for a non-building feature without promising audio', async () => {
+  const point = { ...site.points[1], kind: 'feature' as const, audioUrl: undefined, audioUrlEn: undefined };
+  render(<TourViewer site={{ ...site, points: [point] }} lang="ko" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  fireEvent.click(screen.getByText('전체 장소 (1)'));
+  fireEvent.click(screen.getByRole('button', { name: point.title }));
+  expect(screen.getByRole('article', { name: '선택한 장소 설명' })).toBeInTheDocument();
+  expect(screen.queryByText('선택한 건물')).toBeNull();
+  expect(screen.queryByRole('link', { name: '오디에서 해설 듣기' })).toBeNull();
+});

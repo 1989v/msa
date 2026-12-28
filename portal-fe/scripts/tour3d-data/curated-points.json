@@ -196,7 +196,8 @@
     "descriptionEn": "Look east in front of the main hall for the pagoda depicted on the Korean 10-won coin.",
     "contentId": "126166",
     "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe",
-    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe"
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=177&slid=2012&tid=2&tlid=6&from=iframe"
   },
   {
     "title": "석가탑",
@@ -205,7 +206,8 @@
     "descriptionEn": "This three-story stone pagoda stands west of the courtyard. Compare its tapering tiers with those of Dabotap opposite.",
     "contentId": "126166",
     "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe",
-    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe"
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=178&slid=2013&tid=2&tlid=6&from=iframe"
   },
   {
     "title": "대웅전",
@@ -214,7 +216,8 @@
     "descriptionEn": "This hall behind the two pagodas enshrines a statue of Shakyamuni Buddha.",
     "contentId": "126166",
     "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe",
-    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe"
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=179&slid=2016&tid=2&tlid=6&from=iframe"
   },
   {
     "contentId": "127642",
@@ -684,5 +687,550 @@
     "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5512&slid=16510&tid=2&tlid=5&from=iframe",
     "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5512&slid=16510&tid=2&tlid=5&from=iframe",
     "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=185&slid=2025&tid=2&tlid=6&from=iframe"
+  },
+  {
+    "title": "흥화문",
+    "titleEn": "Heunghwamun Gate",
+    "description": "경희궁의 정문입니다. 여기서 안쪽으로 걸어가면 여러 전각이 서 있던 궁터가 펼쳐집니다.",
+    "descriptionEn": "This was the main entrance to Gyeonghuigung. Beyond the gate, the palace grounds open up around the surviving and reconstructed buildings.",
+    "contentId": "126484",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5514&slid=16512&tid=1266&tlid=2268&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5514&slid=16512&tid=1266&tlid=2268&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "숭정전",
+    "titleEn": "Sungjeongjeon Hall",
+    "description": "왕실의 큰 의식을 치르던 정전입니다. 옛 건물은 동국대학교로 옮겼고, 지금 보이는 전각은 복원한 모습입니다.",
+    "descriptionEn": "This reconstructed throne hall marks the setting for royal ceremonies. The original building was moved to Dongguk University.",
+    "contentId": "126484",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5515&slid=16513&tid=1266&tlid=2268&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5515&slid=16513&tid=1266&tlid=2268&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "자정전",
+    "titleEn": "Jajeongjeon Hall",
+    "description": "숭정전 뒤에서 왕이 신하들과 나랏일을 논의하던 곳입니다. 두 전각을 잇는 길의 바닥돌을 살펴보세요.",
+    "descriptionEn": "The king met officials in this working hall behind Sungjeongjeon. Notice how the paving changes along the route between them.",
+    "contentId": "126484",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5516&slid=16514&tid=1266&tlid=2268&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5516&slid=16514&tid=1266&tlid=2268&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "태령전",
+    "titleEn": "Taeryeongjeon Hall",
+    "description": "이곳에 모신 초상은 영조의 어진을 복제한 것입니다. 영조는 재위 기간의 상당 부분을 경희궁에서 보냈습니다.",
+    "descriptionEn": "This hall houses a copy of King Yeongjo’s portrait. He spent much of his reign at Gyeonghuigung.",
+    "contentId": "126484",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5517&slid=16515&tid=1266&tlid=2268&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5517&slid=16515&tid=1266&tlid=2268&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "중앙사",
+    "titleEn": "Central Guard Office",
+    "description": "안쪽의 문이 옥사로 바로 이어집니다. 이곳의 서신실에서는 수감자와 가족이 주고받는 편지를 검열했습니다.",
+    "descriptionEn": "Doors here lead directly to the cell blocks. Prison officials screened letters between inmates and their families in the adjoining mail room.",
+    "contentId": "130152",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2830&slid=6721&tid=1263&tlid=2265&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2830&slid=6721&tid=1263&tlid=2265&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "사형장",
+    "titleEn": "Execution Building",
+    "description": "서대문형무소에서 사형을 집행한 장소입니다. 일제강점기 이곳에서 목숨을 잃은 독립운동가들을 기억하는 공간입니다.",
+    "descriptionEn": "This was the prison’s execution site. It commemorates independence activists who died here during Japanese colonial rule.",
+    "contentId": "130152",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2831&slid=6722&tid=1263&tlid=2265&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2831&slid=6722&tid=1263&tlid=2265&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "한중문화관",
+    "titleEn": "Korea–China Cultural Center",
+    "description": "차이나타운 입구에서 중국식 건축 양식을 살펴볼 수 있는 문화관입니다. 한중 교류의 역사를 소개합니다.",
+    "descriptionEn": "At the entrance to Chinatown, Chinese architectural details frame a center devoted to cultural exchange between Korea and China.",
+    "contentId": "264512",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=3908&slid=9780&tid=2757&tlid=2974&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=3908&slid=9780&tid=2757&tlid=2974&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "짜장면박물관",
+    "titleEn": "Jajangmyeon Museum",
+    "description": "인천항의 부두 노동자들이 즐겨 찾던 한 끼가 어떻게 오늘날의 짜장면으로 자리 잡았는지 소개합니다.",
+    "descriptionEn": "The museum follows the story of a meal popular with Incheon dockworkers as it became the black bean noodles known across Korea today.",
+    "contentId": "264512",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=3912&slid=9784&tid=2757&tlid=2974&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=3912&slid=9784&tid=2757&tlid=2974&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "금서루",
+    "titleEn": "Geumseoru Gate",
+    "description": "공산성의 서문입니다. 문루에서 성 밖을 바라보면 공주 시가지가 내려다보입니다.",
+    "descriptionEn": "The western gate of Gongsanseong opens onto a view of the city of Gongju.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5442&slid=16440&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5442&slid=16440&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=502&slid=1080&tid=22&tlid=71&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "임류각",
+    "titleEn": "Imnyugak Pavilion",
+    "description": "발굴 조사에서 찾은 건물터와 옛 기록을 참고해 다시 세운 누각입니다. 백제 왕궁의 연회 공간을 짐작할 수 있습니다.",
+    "descriptionEn": "Archaeological finds and written records guided the reconstruction of this pavilion, a glimpse of where the Baekje court held banquets.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5445&slid=16443&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5445&slid=16443&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=505&slid=1089&tid=22&tlid=71&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "공산성 연지",
+    "titleEn": "Lotus Pond",
+    "description": "만하루 옆 연못입니다. 흙에 묻혀 있던 백제 시대의 연못을 발굴하면서 옛 물가의 형태가 드러났습니다.",
+    "descriptionEn": "Excavations beside Manharu Pavilion revealed the outline of a Baekje pond that had been buried under soil.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5446&slid=16444&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5446&slid=16444&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=506&slid=1092&tid=22&tlid=71&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "쌍수정",
+    "titleEn": "Ssangsujeong Pavilion",
+    "description": "이름의 ‘쌍수’는 두 그루의 나무를 뜻합니다. 이괄의 난을 피해 공산성에 머문 인조와 얽힌 이야기가 전해집니다.",
+    "descriptionEn": "The name means “two trees.” Their story recalls King Injo’s stay at the fortress during Yi Gwal’s rebellion.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5448&slid=16446&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5448&slid=16446&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1358&slid=4108&tid=22&tlid=71&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "공산정",
+    "titleEn": "Gongsanjeong Pavilion",
+    "description": "공북루에서 성벽을 따라 오르면 만나는 누각입니다. 성 아래로 흐르는 금강과 공주 시내를 함께 볼 수 있습니다.",
+    "descriptionEn": "The wall walk from Gongbungnu leads up to this pavilion overlooking the Geum River and Gongju.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5450&slid=16448&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5450&slid=16448&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1360&slid=4116&tid=22&tlid=71&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "진남루",
+    "titleEn": "Jinnamnu Gate",
+    "description": "공산성의 남문입니다. 조선 시대에 충청도와 전라도, 경상도로 가는 길목을 지켰습니다.",
+    "descriptionEn": "This southern gate once guarded routes into the provinces of Chungcheong, Jeolla and Gyeongsang.",
+    "contentId": "125949",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5451&slid=16449&tid=22&tlid=70&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5451&slid=16449&tid=22&tlid=70&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1361&slid=4120&tid=22&tlid=71&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "정림사지 오층석탑",
+    "titleEn": "Five-story Stone Pagoda",
+    "description": "각 층의 돌지붕과 모서리 기둥을 보세요. 백제의 석공들이 나무로 짓던 탑의 구조를 돌로 표현한 흔적입니다.",
+    "descriptionEn": "Look at the roof slabs and corner pillars. Baekje masons translated the structure of a timber pagoda into stone.",
+    "contentId": "126650",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5322&slid=16320&tid=2976&tlid=4633&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5322&slid=16320&tid=2976&tlid=4633&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "부여정림사지석불좌상",
+    "titleEn": "Seated Stone Buddha",
+    "description": "오층석탑과 남북으로 마주 보는 석불입니다. 탑과 불상을 잇는 선을 따라 옛 절의 중심축을 짚어 보세요.",
+    "descriptionEn": "The seated Buddha faces the pagoda along a north–south line that traces the central axis of the former temple.",
+    "contentId": "126650",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5324&slid=16322&tid=2976&tlid=4633&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5324&slid=16322&tid=2976&tlid=4633&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "대웅보전",
+    "titleEn": "Daeungbojeon Hall",
+    "description": "법주사 중심 법당입니다. 안에 나란히 모신 세 불상과 바깥에서 보이는 지붕의 규모를 비교해 보세요.",
+    "descriptionEn": "This main hall shelters three large Buddhas. Compare the breadth of the roof with the space needed to enshrine them side by side.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1235&slid=3484&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1235&slid=3484&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1235&slid=3485&tid=345&tlid=1061&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "법주사 원통보전",
+    "titleEn": "Wontongbojeon Hall",
+    "description": "관세음보살을 모신 전각입니다. 안에 모신 관음상은 나무로 조각했습니다.",
+    "descriptionEn": "The figure enshrined here is a wooden sculpture of Avalokiteshvara, the bodhisattva of compassion.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1236&slid=3488&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1236&slid=3488&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1236&slid=3489&tid=345&tlid=1061&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "법주사 쌍사자석등",
+    "titleEn": "Twin Lion Stone Lantern",
+    "description": "석등 가운데를 보세요. 마주 선 사자 두 마리가 앞발을 들어 불을 밝히는 부분을 받치고 있습니다.",
+    "descriptionEn": "Two lions stand face to face, their raised forepaws supporting the lamp chamber above.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1233&slid=3476&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1233&slid=3476&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1233&slid=3477&tid=345&tlid=1061&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "법주사석련지",
+    "titleEn": "Stone Lotus Basin",
+    "description": "돌로 만든 둥근 그릇을 연꽃처럼 조각했습니다. 가장자리를 따라 꽃잎이 겹치는 모습을 살펴보세요.",
+    "descriptionEn": "Trace the overlapping petals around the rim of this stone basin carved in the shape of a lotus.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1239&slid=3500&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1239&slid=3500&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1239&slid=3501&tid=345&tlid=1061&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "사천왕문",
+    "titleEn": "Sacheonwangmun Gate",
+    "description": "절을 지키는 사천왕을 만나는 문입니다. 양옆에 서 있는 수호신의 표정과 손에 든 물건을 비교해 보세요.",
+    "descriptionEn": "The Four Heavenly Kings guard this gateway. Compare their expressions and the objects they hold on either side.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1231&slid=3468&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1231&slid=3468&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1231&slid=3469&tid=345&tlid=1061&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "금동미륵대불",
+    "titleEn": "Gilt Bronze Maitreya Buddha",
+    "description": "법주사 마당 위로 솟은 불상입니다. 불교에서 석가모니의 뒤를 이어 부처가 될 미륵을 표현했습니다.",
+    "descriptionEn": "Rising above the courtyard, this figure represents Maitreya, the future Buddha.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1238&slid=3496&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1238&slid=3496&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1238&slid=3497&tid=345&tlid=1061&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "법주사 마애여래의좌상",
+    "titleEn": "Rock-carved Seated Buddha",
+    "description": "바위에 새긴 불상이 연꽃 위에 걸터앉아 있습니다. 무릎 아래로 흘러내리는 옷자락을 따라가 보세요.",
+    "descriptionEn": "A Buddha carved into the rock sits on a lotus. Follow the folds of the robe below the knees.",
+    "contentId": "125906",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1241&slid=3508&tid=345&tlid=1060&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1241&slid=3508&tid=345&tlid=1060&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1241&slid=3509&tid=345&tlid=1061&from=iframe",
+    "kind": "feature"
+  },
+  {
+    "title": "일주문",
+    "titleEn": "Iljumun Gate",
+    "description": "해인사의 첫 관문입니다. 옆에서 보면 한 줄로 늘어선 기둥이 하나처럼 겹쳐 보입니다.",
+    "descriptionEn": "Look along the side of the first gate. Its row of pillars lines up to look like a single post.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5407&slid=16405&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5407&slid=16405&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=370&slid=2061&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "봉황문",
+    "titleEn": "Bonghwangmun Gate",
+    "description": "‘해인총림’ 현판이 걸린 문입니다. 절을 지키는 사천왕을 이곳에서 만날 수 있습니다.",
+    "descriptionEn": "Look for the sign reading Haein Chongnim above this gate guarded by the Four Heavenly Kings.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5409&slid=16407&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5409&slid=16407&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=372&slid=2077&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "해탈문",
+    "titleEn": "Haetalmun Gate",
+    "description": "일주문과 봉황문을 지나 계단을 오르면 닿는 세 번째 문입니다. 문 너머로 구광루가 보입니다.",
+    "descriptionEn": "The steps beyond the first two gates lead to the third, framing a view of Gugwangnu Pavilion.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5410&slid=16408&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5410&slid=16408&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=373&slid=2082&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "구광루",
+    "titleEn": "Gugwangnu Pavilion",
+    "description": "해탈문을 통과하면 정면에 보이는 이층 누각입니다. 아래층과 위층의 높이를 눈으로 비교해 보세요.",
+    "descriptionEn": "This two-story pavilion faces you beyond Haetalmun Gate. Compare the height of the lower level with the upper hall.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5411&slid=16409&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5411&slid=16409&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=374&slid=2086&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "대적광전",
+    "titleEn": "Daejeokgwangjeon Hall",
+    "description": "해인사의 중심 법당입니다. 이 전각의 이름은 주불로 모신 비로자나불과 관련이 있습니다.",
+    "descriptionEn": "Haeinsa’s main worship hall takes its name from Vairocana, the Buddha enshrined here.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5414&slid=16412&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5414&slid=16412&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=377&slid=2101&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "대비로전",
+    "titleEn": "Daebirojeon Hall",
+    "description": "크기와 생김새가 닮아 쌍둥이불로 불리는 두 목조 비로자나불을 모셨습니다.",
+    "descriptionEn": "Two wooden images of Vairocana are so alike in size and appearance that they are known as the twin Buddhas.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5415&slid=16413&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5415&slid=16413&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=378&slid=2106&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "장경판전",
+    "titleEn": "Janggyeong Panjeon",
+    "description": "팔만대장경 경판을 보관하는 건물입니다. 나무 경판 사이로 공기가 통하도록 낸 살창을 살펴보세요.",
+    "descriptionEn": "These halls preserve the wooden printing blocks of the Tripitaka Koreana. Slatted openings let air circulate around the blocks.",
+    "contentId": "126175",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5417&slid=16415&tid=44&tlid=139&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5417&slid=16415&tid=44&tlid=139&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=380&slid=2108&tid=44&tlid=140&from=iframe",
+    "kind": "building"
+  },
+  {
+    "title": "노락당",
+    "titleEn": "Norakdang Hall",
+    "description": "고종과 명성황후의 가례가 열린 곳입니다. 손님을 맞던 노안당과 마당의 크기를 비교해 보세요.",
+    "descriptionEn": "King Gojong and Empress Myeongseong held their wedding ceremony here. Compare this courtyard with the one at Noandang.",
+    "contentId": "127454",
+    "sourceUrl": "https://hanok.seoul.go.kr/front/kor/town/town04.do",
+    "kind": "building"
+  },
+  {
+    "title": "노안당",
+    "titleEn": "Noandang Hall",
+    "description": "고종의 아버지 흥선대원군이 머문 사랑채입니다. 왕실의 혼례가 열렸던 노락당과 구분해 보세요.",
+    "descriptionEn": "This was the residence and reception hall of King Gojong’s father. The royal wedding took place in the separate Norakdang Hall.",
+    "contentId": "127454",
+    "sourceUrl": "https://hanok.seoul.go.kr/front/kor/town/town04.do",
+    "kind": "building"
+  },
+  {
+    "title": "남산서울타워",
+    "titleEn": "N Seoul Tower",
+    "description": "꼭대기의 가느다란 송신탑과 그 아래 넓어진 전망층을 찾아보세요. 방송 전파를 보내고 서울을 내려다보는 두 기능이 타워의 모양에 드러납니다.",
+    "descriptionEn": "Look for the narrow broadcast mast above the wider observation decks. The silhouette reflects the tower’s two roles in broadcasting and sightseeing.",
+    "contentId": "126535",
+    "sourceUrl": "https://place.1989v.com/attractions/4",
+    "kind": "building"
+  },
+  {
+    "title": "남산팔각정",
+    "titleEn": "Palgakjeong Pavilion",
+    "description": "타워 옆 정자의 지붕 모서리를 따라가 보세요. 여덟 방향으로 처마가 뻗어 있어 팔각정이라고 부릅니다.",
+    "descriptionEn": "Follow the eaves of the pavilion beside the tower. Its eight corners give Palgakjeong its name.",
+    "contentId": "126535",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2019644",
+    "kind": "building"
+  },
+  {
+    "title": "나비정원",
+    "titleEn": "Butterfly Garden",
+    "description": "나비와 식물을 가까이에서 관찰하는 정원입니다. 꽃에 앉은 나비가 날개를 접을 때와 펼칠 때의 무늬를 비교해 보세요.",
+    "descriptionEn": "Watch a butterfly settle on a flower. The pattern on the folded wings can look quite different when they open.",
+    "contentId": "128611",
+    "sourceUrl": "https://parks.seoul.go.kr/story/news/detailView.do?bIdx=198&key=2604070028",
+    "kind": "building"
+  },
+  {
+    "title": "곤충식물원",
+    "titleEn": "Insect Garden",
+    "description": "식물과 곤충을 함께 관찰할 수 있는 온실입니다. 잎사귀 주변에서 식물과 비슷한 색을 띠는 곤충을 찾아보세요.",
+    "descriptionEn": "This greenhouse brings insects and plants together. Look among the leaves for insects whose colors blend into their surroundings.",
+    "contentId": "128611",
+    "sourceUrl": "https://parks.seoul.go.kr/story/news/detailView.do?bIdx=3022&key=2604070028",
+    "kind": "building"
+  },
+  {
+    "title": "세종대왕동상",
+    "titleEn": "Statue of King Sejong",
+    "description": "훈민정음을 창제한 세종대왕의 동상입니다. 앞쪽에는 조선의 과학 기술을 소개하는 기구들이 놓여 있습니다.",
+    "descriptionEn": "The statue honors King Sejong, who created the Korean alphabet. The instruments in front highlight scientific work in the Joseon period.",
+    "contentId": "775394",
+    "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/18503?listPage=182",
+    "kind": "feature"
+  },
+  {
+    "title": "광화문광장 이순신장군 동상",
+    "titleEn": "Statue of Admiral Yi Sun-sin",
+    "description": "임진왜란 때 수군을 이끈 이순신 장군의 동상입니다. 광장을 따라 북쪽을 보면 세종대왕동상과 광화문이 이어집니다.",
+    "descriptionEn": "Admiral Yi led Korean naval forces during the Japanese invasions of the 1590s. Look north along the square toward King Sejong and Gwanghwamun Gate.",
+    "contentId": "775394",
+    "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/18503?listPage=182",
+    "kind": "feature"
+  },
+  {
+    "title": "혼천의",
+    "titleEn": "Armillary Sphere",
+    "description": "여러 개의 둥근 고리가 서로 다른 각도로 겹쳐 있습니다. 하늘에서 천체가 움직이는 모습을 나타낸 기구입니다.",
+    "descriptionEn": "The intersecting rings stand at different angles to represent paths across the sky.",
+    "contentId": "775394",
+    "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/18503?listPage=182",
+    "kind": "feature"
+  },
+  {
+    "title": "측우기",
+    "titleEn": "Rain Gauge",
+    "description": "통에 모인 빗물의 깊이로 비가 얼마나 내렸는지 재는 기구입니다. 옆의 해시계와 모양이 어떻게 다른지 살펴보세요.",
+    "descriptionEn": "Rain collected in a cylinder could be measured by its depth. Compare its simple form with the nearby sundial.",
+    "contentId": "775394",
+    "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/18503?listPage=182",
+    "kind": "feature"
+  },
+  {
+    "title": "앙부일구",
+    "titleEn": "Hemispherical Sundial",
+    "description": "오목한 그릇 모양의 해시계입니다. 안쪽에 그어진 선과 그림자가 만나는 자리를 보고 시각을 읽습니다.",
+    "descriptionEn": "The pointer casts a shadow across the lines inside the bowl. Its position tells the time.",
+    "contentId": "775394",
+    "sourceUrl": "https://news.seoul.go.kr/citybuild/archives/18503?listPage=182",
+    "kind": "feature"
+  },
+  {
+    "title": "봉은사 대웅전",
+    "titleEn": "Daeungjeon Hall",
+    "description": "법왕루와 마주 선 중심 법당입니다. 마당 건너편 누각과 법당의 지붕 높이를 비교해 보세요.",
+    "descriptionEn": "The main worship hall faces Beopwangnu across the courtyard. Look across the space to compare the rooflines.",
+    "contentId": "126504",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2010583",
+    "kind": "building"
+  },
+  {
+    "title": "봉은사 법왕루",
+    "titleEn": "Beopwangnu Pavilion",
+    "description": "마당을 사이에 두고 대웅전과 마주 보는 누각입니다. 이름의 ‘법왕’은 부처를 가리킵니다.",
+    "descriptionEn": "This pavilion faces the main hall across the courtyard. Its name refers to the Buddha as the King of the Dharma.",
+    "contentId": "126504",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2010583",
+    "kind": "building"
+  },
+  {
+    "title": "봉은사 판전",
+    "titleEn": "Panjeon Hall",
+    "description": "처마 밑 ‘판전’ 두 글자를 찾아보세요. 봉은사에 남아 있는 추사 김정희의 글씨입니다.",
+    "descriptionEn": "Look beneath the eaves for the two characters on the name board. The calligraphy is by Kim Jeong-hui, known as Chusa.",
+    "contentId": "126504",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2010583",
+    "kind": "building"
+  },
+  {
+    "title": "전차 381호",
+    "titleEn": "Tram No. 381",
+    "description": "1930년부터 1968년까지 서울 거리를 달린 전차입니다. 지금은 1960년대 운행 당시 모습으로 복원해 전시하고 있습니다.",
+    "descriptionEn": "This tram ran through Seoul from 1930 to 1968. It has been restored to its appearance in the 1960s.",
+    "contentId": "130361",
+    "sourceUrl": "https://museum.seoul.go.kr/www/board/NR_boardView.do?bbsCd=1126&seq=20140421080000069&sso=ok",
+    "kind": "feature"
+  },
+  {
+    "title": "종로 시전행랑 유구",
+    "titleEn": "Remains of Jongno Market Shops",
+    "description": "청진동 피맛골 일대에서 발굴해 옮겨 온 조선 시대 상점 터입니다. 남은 기초를 따라 점포가 나뉘던 자리를 짚어 보세요.",
+    "descriptionEn": "Excavated near Pimatgol in Cheongjin-dong, these foundations show how shops lined a street in Joseon Seoul.",
+    "contentId": "130361",
+    "sourceUrl": "https://museum.seoul.go.kr/www/relic/cons/dataConssumculture/dataConssumcity.jsp?sso=ok",
+    "kind": "feature"
+  },
+  {
+    "title": "흥인지문",
+    "titleEn": "Heunginjimun Gate",
+    "description": "한양도성의 동대문입니다. 성문 앞을 한 겹 더 감싸는 바깥 성벽을 옹성이라고 부릅니다.",
+    "descriptionEn": "This eastern gate of the capital has a second line of defense. The curved wall around its entrance is called an ongseong.",
+    "contentId": "126514",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2016076",
+    "kind": "building"
+  },
+  {
+    "title": "숭례문",
+    "titleEn": "Sungnyemun Gate",
+    "description": "한양도성의 남쪽 정문이어서 남대문이라고도 부릅니다. 아래쪽의 돌로 쌓은 통로와 위쪽의 나무 문루를 구분해 보세요.",
+    "descriptionEn": "Also known as Namdaemun, this was the capital’s main southern gate. Compare the stone arch below with the timber pavilion above.",
+    "contentId": "128162",
+    "sourceUrl": "https://place.1989v.com/attractions/10682",
+    "kind": "building"
+  },
+  {
+    "title": "옥인동 윤씨 가옥",
+    "titleEn": "Yun Family House from Ogin-dong",
+    "description": "20세기 초 상류층이 살던 한옥을 재현했습니다. 마당을 중심으로 방과 마루가 어떻게 이어지는지 살펴보세요.",
+    "descriptionEn": "This reconstruction recalls an affluent household in the early 1900s. Trace how the rooms and wooden halls connect around the courtyard.",
+    "contentId": "126747",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028",
+    "kind": "building"
+  },
+  {
+    "title": "관훈동 민씨 가옥",
+    "titleEn": "Min Family House from Gwanhun-dong",
+    "description": "부엌의 너비가 눈에 띄는 큰 한옥입니다. 살림을 맡았던 공간이 안채에서 얼마나 큰 자리를 차지했는지 살펴보세요.",
+    "descriptionEn": "The unusually broad kitchen gives a sense of how much space household work took up in this large residence.",
+    "contentId": "126747",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028",
+    "kind": "building"
+  },
+  {
+    "title": "남산골한옥마을 천우각",
+    "titleEn": "Cheonugak Pavilion",
+    "description": "물가에 자리한 정자입니다. 남산 자락에 물길을 따라 조성한 옛 피서지의 풍경을 재현했습니다.",
+    "descriptionEn": "The pavilion beside the water evokes a summer retreat in the foothills of Namsan.",
+    "contentId": "126747",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028",
+    "kind": "building"
+  },
+  {
+    "title": "대성전",
+    "titleEn": "Daeseongjeon Shrine",
+    "description": "공자와 유교 성현의 위패를 모시고 제사를 지낸 곳입니다. 유생들이 공부하던 명륜당과 역할이 달랐습니다.",
+    "descriptionEn": "This shrine held rites honoring Confucius and other sages. Students attended lectures in the separate Myeongnyundang Hall.",
+    "contentId": "126517",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/1043455",
+    "kind": "building"
+  },
+  {
+    "title": "명륜당",
+    "titleEn": "Myeongnyundang Lecture Hall",
+    "description": "성균관 유생들이 가르침을 받던 강당입니다. 대성전과 함께 교육과 제례가 한곳에서 이뤄지던 성균관의 모습을 보여 줍니다.",
+    "descriptionEn": "Scholars at the national academy gathered here for lectures. Together with Daeseongjeon, it shows how study and ritual shared the same grounds.",
+    "contentId": "126517",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/1043455",
+    "kind": "building"
+  },
+  {
+    "title": "광한루",
+    "titleEn": "Gwanghallu Pavilion",
+    "description": "춘향과 이몽룡이 만났다는 이야기가 전해지는 누각입니다. 누각을 둘러싼 정원 전체를 광한루원이라고 합니다.",
+    "descriptionEn": "In the tale of Chunhyang, this is where she meets Yi Mong-ryong. The surrounding garden takes its name from the pavilion.",
+    "contentId": "126397",
+    "sourceUrl": "https://place.1989v.com/attractions/5222",
+    "kind": "building"
+  },
+  {
+    "title": "성산일출봉 정상전망대",
+    "titleEn": "Seongsan Summit Viewpoint",
+    "description": "전망대 앞 분화구 가장자리를 따라가 보세요. 물과 용암이 만나 폭발하면서 생긴 화산재가 쌓여 봉우리를 이루었습니다.",
+    "descriptionEn": "Follow the rim of the crater from the viewpoint. Ash from explosive contact between magma and water built up the volcanic cone.",
+    "contentId": "126435",
+    "sourceUrl": "https://place.1989v.com/attractions/1579",
+    "kind": "feature"
   }
 ]
