@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {addTraditionalArchitecture} from './scene-heritage-halls'
 import { SceneGeometry, palaceRoof } from './scene-geometry'
 
 type Footprint={ring:number[];osm?:string;name?:string;kind?:string}
@@ -128,7 +129,7 @@ function addHeunginjimun(g:SceneGeometry,b:Footprint){
 const archiveIds=new Set(['way/1512014366','way/1512014367','way/1512014368','way/1512014369'])
 export function addIndividualHeritage(g:SceneGeometry,b:Footprint){
   const pagoda=b.osm==='way/786450290',jogye=b.osm==='way/432721256',archive=archiveIds.has(b.osm??'')
-  if(!pagoda&&!jogye&&!archive)return false
+  if(!pagoda&&!jogye&&!archive)return addTraditionalArchitecture(g,b,cityGateFrame(b.ring))
   const o=cityGateFrame(b.ring)
   // Select the long side even where the OSM polyline subdivides that side.
   if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
