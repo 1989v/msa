@@ -244,15 +244,31 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   const root=g.finish();root.name='tour-geographic-model'
   root.updateMatrixWorld(true)
-  const top=new T.Box3().setFromObject(root).max.y+1
-  const ray=new T.Raycaster(),heightCache=new Map<string,number>()
+  // Baked, non-indexed metre coordinates permit an allocation-free vertical
+  // projection. Keep the original position arrays; do not build a spatial index.
+  const surfaces=root.children.filter((o):o is T.Mesh=>o instanceof T.Mesh).map(mesh=>{
+    mesh.geometry.computeBoundingBox()
+    return {positions:mesh.geometry.getAttribute('position').array,bounds:mesh.geometry.boundingBox!}
+  })
+  const heightCache=new Map<string,number>()
   const heightAt=(x:number,z:number)=>{
     if(!Number.isFinite(x+z))return 0
     const key=`${Math.round(x*4)},${Math.round(z*4)}`
     const cached=heightCache.get(key);if(cached!==undefined)return cached
-    ray.set(new T.Vector3(x,top,z),new T.Vector3(0,-1,0))
-    const hit=ray.intersectObjects(root.children,false)[0]
-    const height=hit?Math.max(0,hit.point.y):0
+    let height=0
+    for(const {positions:p,bounds:b} of surfaces){
+      if(x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z||b.max.y<=height)continue
+      for(let i=0;i<p.length;i+=9){
+        const ax=p[i],az=p[i+2],bx=p[i+3],bz=p[i+5],cx=p[i+6],cz=p[i+8]
+        if((x<ax&&x<bx&&x<cx)||(x>ax&&x>bx&&x>cx)||(z<az&&z<bz&&z<cz)||(z>az&&z>bz&&z>cz))continue
+        const det=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz)
+        // Front-facing triangles only, matching a downward Three.js ray.
+        if(det>=-1e-10)continue
+        const u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/det,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/det
+        if(u<0||v<0||u+v>1)continue
+        height=Math.max(height,u*p[i+1]+v*p[i+4]+(1-u-v)*p[i+7])
+      }
+    }
     if(heightCache.size>=256)heightCache.clear()
     heightCache.set(key,height);return height
   }

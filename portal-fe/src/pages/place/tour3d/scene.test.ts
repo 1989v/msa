@@ -81,6 +81,16 @@ describe('tour geographic geometry',()=>{
     expect(pavilion.heightAt(-19.9,-61.7)).toBeLessThan(1.3)
     pavilion.dispose();world.dispose()
   })
+  it('matches an independent downward ray across curved roofs, terraces and empty ground',()=>{
+    const world=buildTourScene(site,{buildings:[{name:'근정전',ring}]})
+    const ray=new T.Raycaster()
+    for(const x of [-31,-14,0,13,32])for(const z of [87,101,115,127,145]){
+      ray.set(new T.Vector3(x,200,z),new T.Vector3(0,-1,0))
+      const reference=ray.intersectObjects(world.root.children,false)[0]?.point.y??0
+      expect(world.heightAt(x,z)).toBeCloseTo(Math.max(0,reference),7)
+    }
+    world.dispose()
+  })
   it('keeps water opaque and disposes all resources after a season update',()=>{
     const world=buildTourScene(site,{areas:[{ring,kind:'water'}]})
     const water=world.root.getObjectByName('water') as T.Mesh
