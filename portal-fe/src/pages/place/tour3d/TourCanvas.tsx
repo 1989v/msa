@@ -1,4 +1,4 @@
-import { guideAtSurface, tapGesture } from './guide-picking';
+import { guideFromFace, tapGesture } from './guide-picking';
 import { guideFootprints } from './guide-mapping';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -307,8 +307,7 @@ export default function TourCanvas({
           const pin = ray.intersectObjects(pins)[0];
           if (pin && (!surface || pin.distance < surface.distance)) { onSelect(pin.object.userData.id); return; }
           if (!surface) return;
-          const buildings = (data as { buildings?: import('./guide-mapping').GuideFootprint[] }).buildings ?? [];
-          const id = guideAtSurface(surface.object.name, surface.point.x, surface.point.z, buildings, footprints);
+          const id = guideFromFace(surface.faceIndex, surface.object.userData.guideFaceRanges ?? [], site.points.map(p => p.id));
           if (id) onSelect(id);
         };
         renderer.domElement.addEventListener('pointerdown', down);

@@ -14,6 +14,10 @@ export type MaterialKey = keyof typeof palette
 export class SceneGeometry {
   readonly root = new T.Group()
   frame?: T.Matrix4
+  /** Set only while constructing a guide-owned object, never terrain or vegetation. */
+  currentOsm?: string
+  private faceCounts = new Map<MaterialKey, number>()
+  private guideRanges = new Map<MaterialKey, { start: number; count: number; osm: string }[]>()
   private batches = new Map<MaterialKey, T.BufferGeometry[]>()
   readonly materials = new Map<MaterialKey, T.MeshStandardMaterial>()
   add(geometry: T.BufferGeometry, material: MaterialKey, matrix?: T.Matrix4) {
@@ -21,6 +25,16 @@ export class SceneGeometry {
     if (this.frame) geometry.applyMatrix4(this.frame)
     if (geometry.index) { const plain = geometry.toNonIndexed(); geometry.dispose(); geometry = plain }
     geometry.deleteAttribute('uv')
+    const start = this.faceCounts.get(material) ?? 0
+    const count = geometry.getAttribute('position').count / 3
+    this.faceCounts.set(material, start + count)
+    if (this.currentOsm && Number.isInteger(count) && !['paving','grass','asphalt','soil','water'].includes(material)) {
+      const ranges = this.guideRanges.get(material) ?? []
+      const last = ranges[ranges.length - 1]
+      if (last?.osm === this.currentOsm && last.start + last.count === start) last.count += count
+      else ranges.push({ start, count, osm: this.currentOsm })
+      this.guideRanges.set(material, ranges)
+    }
     const list = this.batches.get(material) ?? []
     list.push(geometry); this.batches.set(material, list)
   }
@@ -52,9 +66,9 @@ export class SceneGeometry {
       if(!geo)continue
       const mat=new T.MeshStandardMaterial({color:palette[key],roughness:key==='water'?.28:.9, metalness:0})
       this.materials.set(key,mat)
-      const mesh=new T.Mesh(geo,mat);mesh.name=key;mesh.castShadow=!['water','paving','asphalt','grass','soil'].includes(key);mesh.receiveShadow=true;this.root.add(mesh)
+      const mesh=new T.Mesh(geo,mat);mesh.userData.guideFaceRanges=this.guideRanges.get(key)??[];mesh.name=key;mesh.castShadow=!['water','paving','asphalt','grass','soil'].includes(key);mesh.receiveShadow=true;this.root.add(mesh)
     }
-    this.batches.clear()
+    this.batches.clear();this.faceCounts.clear();this.guideRanges.clear()
     return this.root
   }
   dispose() {
