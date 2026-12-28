@@ -67,7 +67,7 @@ export class SceneGeometry {
 export function palaceRoof(g:SceneGeometry,x:number,z:number,w:number,d:number,y:number,rise:number,trim:MaterialKey='green') {
   const vertices:number[]=[]
   // Vertical section rises steeply near ridge; eave tips curl upward at corners.
-  const sections = [[0,0],[.18,.025],[.4,.17],[.65,.45],[.84,.76],[1,1]]
+  const sections = [[0,.06],[.12,0],[.3,.08],[.5,.25],[.7,.51],[.86,.77],[1,1]]
   const ring=(t:number,lift:number)=> {
     const dx=w/2-(d/2)*t*.83, dz=d/2*(1-t)
     return [[x-dx,y+rise*lift,z-dz],[x+dx,y+rise*lift,z-dz],[x+dx,y+rise*lift,z+dz],[x-dx,y+rise*lift,z+dz]]
@@ -82,6 +82,16 @@ export function palaceRoof(g:SceneGeometry,x:number,z:number,w:number,d:number,y
     }
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();g.add(geo,'tile')
+  // Raised tile courses follow the pitch with physical clearance from its surface.
+  if(w>20&&d>12)for(const side of [-1,1])for(let offset=-w*.34;offset<=w*.34;offset+=.85){
+    for(let i=0;i<sections.length-1;i++){
+      const [ta,ha]=sections[i],[tb,hb]=sections[i+1]
+      const a=new T.Vector3(x+offset*(1-ta*.15),y+rise*ha+.07,z+side*d/2*(1-ta))
+      const b=new T.Vector3(x+offset*(1-tb*.15),y+rise*hb+.07,z+side*d/2*(1-tb))
+      const axis=b.clone().sub(a),m=new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.clone().normalize()),new T.Vector3(1,1,1))
+      g.add(new T.CylinderGeometry(.055,.055,axis.length(),4),'tileEdge',m)
+    }
+  }
   // Exposed rafters and continuous stone-grey ridge.
   g.box(x,y+rise+.13,z,Math.max(1,w-d*.83)+.6,.28,.34,'tileEdge')
   for(let side=-1;side<=1;side+=2) {

@@ -180,19 +180,30 @@ export default function TourCanvas({
         focus.current = (id) => {
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
-            const tower = site.id === 'tour-126535' && pin.userData.id === 'relation-16474080';
+            const lotte = ['tour-2492348','tour-126498'].includes(site.id) && /lotte|롯데/i.test(site.points.find(p=>p.id===id)?.title??'');
+            const tower = lotte || site.id === 'tour-126535' && pin.userData.id === 'relation-16474080';
+            const towerHeight = lotte ? 555 : 237;
             const verticalFov = THREE.MathUtils.degToRad(camera.fov);
             const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
             const distance = tower
-              ? Math.max(360, (237 * 0.65) / Math.sin(Math.min(verticalFov, horizontalFov) / 2))
+              ? Math.max(360, (towerHeight * 0.65) / Math.sin(Math.min(verticalFov, horizontalFov) / 2))
               : Math.max(95, Math.min(180, site.radius * 0.22));
             const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(distance);
             controls.target.copy(pin.position);
-            if (tower) controls.target.y = 118.5;
+            if (tower) controls.target.y = towerHeight / 2;
             camera.position.copy(controls.target).add(offset);
           } else {
             camera.position.fromArray(model.camera.eye);
             controls.target.fromArray(model.camera.target);
+            if (['tour-2492348','tour-126498','tour-126535'].includes(site.id)) {
+              const box = new THREE.Box3().setFromObject(model.root);
+              const centre = box.getCenter(new THREE.Vector3());
+              centre.y = Math.max(100,box.max.y/2);
+              const direction = camera.position.clone().sub(controls.target).normalize();
+              const fov = Math.min(THREE.MathUtils.degToRad(camera.fov),2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*camera.aspect));
+              controls.target.copy(centre);
+              camera.position.copy(centre).addScaledVector(direction,Math.max(site.radius*1.6,box.max.y*.7/Math.sin(fov/2)));
+            }
           }
           controls.update();
           invalidate();
@@ -245,7 +256,7 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (site.id === 'tour-126535' && latest.current.selected === 'relation-16474080') {
+          if (['tour-126535','tour-2492348','tour-126498'].includes(site.id)) {
             focus.current(latest.current.selected);
           }
           invalidate();

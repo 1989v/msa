@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { applySceneElevation } from './scene-elevation'
+import { addLotteTower } from './scene-lotte'
 import { addTowerBuilding } from './scene-tower'
 import { addNamsanForest } from './scene-forest'
 import type { Site } from './types'
@@ -29,10 +31,11 @@ function oriented(r:number[],eastWest=true) {
   if(!eastWest&&b.d>b.w)return {...centre,w:b.d,d:b.w,angle:angle+Math.PI/2}
   return {...b,...centre,angle}
 }
-function rail(g:SceneGeometry,w:number,d:number,y:number) {
+function rail(g:SceneGeometry,w:number,d:number,y:number,opening=0) {
   for(const side of [-1,1]){
-    g.box(0,y+.85,side*d/2,w,.17,.16,'stone')
-    for(let x=-w/2;x<=w/2+.1;x+=2)g.box(x,y+.5,side*d/2,.21,1,.21,'stone')
+    if(opening){for(const direction of [-1,1])g.box(direction*(w+opening)/4,y+.85,side*d/2,(w-opening)/2,.17,.16,'stone')}
+    else g.box(0,y+.85,side*d/2,w,.17,.16,'stone')
+    for(let x=-w/2;x<=w/2+.1;x+=2)if(Math.abs(x)>opening/2)g.box(x,y+.5,side*d/2,.21,1,.21,'stone')
     g.box(side*w/2,y+.85,0,.16,.17,d,'stone')
     for(let z=-d/2;z<=d/2+.1;z+=2)g.box(side*w/2,y+.5,z,.21,1,.21,'stone')
   }
@@ -53,7 +56,14 @@ function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number
     if(!open)for(let i=0;i<nx;i++){
       const x=-w/2+w*(i+.5)/nx
       g.box(x,base+h*.48,side*(d/2+.03),w/nx*.77,h*.66,.09,panel)
+      for(let row=0;row<3;row++)g.box(x,base+h*(.27+row*.2),side*(d/2+.12),w/nx*.74,.06,.045,'green')
       for(let k=0;k<5;k++)g.box(x+(k-2)*w/nx*.12,base+h*.49,side*(d/2+.09),.035,h*.63,.035,'green')
+    }
+    if(!open)for(let i=0;i<nz;i++){
+      const z=-d/2+d*(i+.5)/nz
+      g.box(side*(w/2+.03),base+h*.48,z,.09,h*.66,d/nz*.77,panel)
+      for(let row=0;row<3;row++)g.box(side*(w/2+.12),base+h*(.27+row*.2),z,.045,.06,d/nz*.74,'green')
+      for(let k=0;k<5;k++)g.box(side*(w/2+.09),base+h*.49,z+(k-2)*d/nz*.12,.035,h*.63,.035,'green')
     }
   }
 }
@@ -93,9 +103,17 @@ function hall(g:SceneGeometry,b:Building,eastWest=true) {
       palaceRoof(g,0,0,w*.83+4.5,d*.8+4.5,13.4,4)
     }
   }else if(main){
-    g.box(0,.8,0,50,1.6,38,'stone');g.box(0,2.15,0,43,1.1,31,'stone')
-    rail(g,49,37,1.6);rail(g,42,30,2.7)
-    for(let i=0;i<9;i++)g.box(0,.15+i*.28,20-i*.65,7,.3,.8,'stone')
+    // Split terraces at the axial stairs: the treads replace stone rather than
+    // disappearing beneath a solid box, and balustrades leave the approach open.
+    for(const [width,depth,base,height,run] of [[50,38,0,1.6,3.2],[43,31,1.6,1.1,2.2]]){
+      g.box(0,base+height/2,0,width,height,depth-run*2,'stone')
+      for(const side of [-1,1]){
+        for(const direction of [-1,1])g.box(direction*(width+8)/4,base+height/2,side*(depth-run)/2,(width-8)/2,height,run,'stone')
+        const steps=Math.ceil(height/.2)
+        for(let i=0;i<steps;i++)g.box(0,base+height*(i+.5)/steps,side*(depth/2-run*(i+.5)/steps),8,height/steps,run/steps+.015,'stone')
+      }
+    }
+    rail(g,49,37,1.6,8.5);rail(g,42,30,2.7,8.5)
     storey(g,w,d,2.7,6.3,5,5,false);palaceRoof(g,0,0,w+5,d+5,9,3.4)
     storey(g,w*.88,d*.82,11,4.4,5,5,false);palaceRoof(g,0,0,w*.88+5,d*.82+5,15.4,4.6)
   }else if(pavilion){
@@ -190,13 +208,13 @@ export function buildTourScene(site:Site, raw:unknown) {
   const data=(raw&&typeof raw==='object'?raw:{}) as TourData,g=new SceneGeometry()
   const areas=(Array.isArray(data.areas)?data.areas:[]).filter(a=>finiteRing(a.ring))
   const buildings=(Array.isArray(data.buildings)?data.buildings:[]).filter(b=>finiteRing(b.ring))
-  const anchors=buildings.filter(b=>/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
+  const anchors=buildings.filter(b=>b.name==='Lotte World Tower'||/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
   const uniqueBuildings=buildings.filter(b=>{
     const c=bounds(b.ring)
     return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
   })
   const water=areas.filter(a=>a.kind==='water'),terrainSize=site.radius*2.2
-  g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
+  if(!['gyeongbokgung','tour-126535'].includes(site.id))g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
   const material:Record<string,MaterialKey>={water:'water',grass:'grass',forest:'grass',sand:'paving',plaza:'paving',parking:'asphalt'}
   for(const a of areas)g.polygon(a.ring,0,material[a.kind]??'soil',a.kind==='water'?.04:.025,(a.holes??[]).filter(finiteRing))
   for(const path of Array.isArray(data.paths)?data.paths:[]){
@@ -212,6 +230,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   for(const b of uniqueBuildings){
     if(site.id==='tour-126535'&&addTowerBuilding(g,b))continue
+    if(b.name==='Lotte World Tower'){addLotteTower(g,b.ring,b.height??555);continue}
     const extent=bounds(b.ring)
     const additionalPalace=/^tour-(127642|126511|126509|126484|127454)$/.test(site.id)&&
       (site.id!=='tour-127454'||Math.hypot(extent.x,extent.z)<120)
@@ -222,7 +241,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     else if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??'')))hall(g,b,!additionalPalace)
     else if(historic && (additionalPalace || bounds(b.ring).x>-80 && bounds(b.ring).x<150 && bounds(b.ring).z>-70 && bounds(b.ring).z<300))courtyardWings(g,b)
     else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
-    else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
+    else g.polygon(b.ring,Math.max(2.5,Number.isFinite(b.height)?b.height!:Math.min(140,(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
   }
   const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
   if(site.id==='tour-126535')addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[])
@@ -247,6 +266,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   }
   const root=g.finish();root.name='tour-geographic-model'
+  applySceneElevation(root,site)
   root.updateMatrixWorld(true)
   // Baked, non-indexed metre coordinates permit an allocation-free vertical
   // projection. Keep the original position arrays; do not build a spatial index.
@@ -259,7 +279,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     if(!Number.isFinite(x+z))return 0
     const key=`${Math.round(x*4)},${Math.round(z*4)}`
     const cached=heightCache.get(key);if(cached!==undefined)return cached
-    let height=0
+    let height=-Infinity
     for(const {positions:p,bounds:b} of surfaces){
       if(x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z||b.max.y<=height)continue
       for(let i=0;i<p.length;i+=9){
@@ -274,7 +294,8 @@ export function buildTourScene(site:Site, raw:unknown) {
       }
     }
     if(heightCache.size>=256)heightCache.clear()
-    heightCache.set(key,height);return height
+    const result=Number.isFinite(height)?height+0:0
+    heightCache.set(key,result);return result
   }
   root.userData.setSeason=(season:number)=>g.materials.get('leaf')?.color.copy(leafColors[Math.max(0,Math.min(3,season|0))])
   root.userData.provenance={horizontal:'OpenStreetMap footprints',vertical:'Tag values when present, otherwise schematic estimates',landmarkVertical:'Estimated; not measured'}
