@@ -57,7 +57,7 @@ export function AttractionDiorama({
           </p>
         )}
       <a
-        className="place-tour-action"
+        className="place-diorama-link place-tour-action"
         href={exhibit.href}
         aria-label={
           lang === 'en'
