@@ -9,7 +9,7 @@ class CafeStoreTests(unittest.TestCase):
   for slug,(name,aliases) in c.BRANDS.items():
    for alias in aliases:
     with self.subTest(slug=slug,alias=alias): self.assertEqual((slug,'CONFIRMED'),c.mapping(self.row(alias+' 강남점')))
-  for name in ('메가','메가마트','스타벅스인테리어','메가커피머신','하바나커피숍','하이디아웃','커피아이디아','우진커피니케이션','커피니쉬','커피빈스','더커피베이커리','파리크라상','커피니어바이','쁘띠아모르','띠아모플라워&커피데이'):
+  for name in ('메가','메가마트','스타벅스인테리어','메가커피머신','하바나커피숍','하이디아웃','커피아이디아','우진커피니케이션','커피니쉬','커피빈스','더커피베이커리','파리크라상','커피니어바이','쁘띠아모르','띠아모플라워&커피데이','카페베네치아세종전의점','카페베네딕트'):
    self.assertIsNone(c.mapping(self.row(name))[0])
   self.assertEqual(('starbucks','REVIEW'),c.mapping(self.row(code='OTHER')))
   self.assertEqual((None,'REVIEW'),c.mapping(self.row('스타벅스 투썸플레이스')))
@@ -36,6 +36,8 @@ class CafeStoreTests(unittest.TestCase):
    ('양양이디야','',('ediya','REVIEW')),
    ('까페띠아모행신햇빛점','',('caffetiamo','CONFIRMED')),
    ('마장휴게소드롭탑하','',('droptop','REVIEW')),
+   ('카페베네춘천','명동점',('caffebene','CONFIRMED')),
+   ('카페게이트김포운양베네치아','',('cafegate','CONFIRMED')),
   ):
    with self.subTest(name=name): self.assertEqual(expected,c.mapping(dict(located,bizesNm=name,brchNm=branch)))
   self.assertEqual('REVIEW',c.project(self.row('스타벅스 투썸플레이스'))['mappingStatus'])

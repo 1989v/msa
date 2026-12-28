@@ -9,5 +9,6 @@ object CafeBrandHold {
     val slugs: Set<String> = setOf(
         "starbucks", "banapresso", "dalkomm", "yogerpresso", "hollys", "angelinus", "coffeeni",
         "theliter", "palgongtea", "droptop", "blushaak", "cafegate", "dessert39", "caffetiamo",
+        "caffebene",
     )
 }

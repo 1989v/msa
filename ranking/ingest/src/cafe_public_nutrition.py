@@ -35,6 +35,7 @@ BRANDS = {
     'cafegate': ('카페게이트', '카페게이트', 2025, 70),
     'dessert39': ('디저트39', '디저트39', 2025, 60),
     'caffetiamo': ('카페띠아모', '카페띠아모', 2025, 50),
+    'caffebene': ('카페베네', '카페베네', 2022, 125),
 }
 
 # Per-100 amounts and the scale they are shown at once converted to a serving.
