@@ -128,7 +128,7 @@ export const DATA_SOURCES = [
     note: '',
   },
   { data: '가게 대표 메뉴·가격', source: '행정안전부 착한가격업소 현황 (data.go.kr 3045247 파일)', license: FREE_USE, note: '' },
-  { data: '시장 경계·골목·배경 큰길', source: 'OpenStreetMap (Overpass API)', license: 'ODbL 1.0 (© OpenStreetMap contributors)', note: '' },
+  { data: '시장 경계·골목·배경 큰길', source: 'OpenStreetMap 한국 파일 (Geofabrik)', license: 'ODbL 1.0 (© OpenStreetMap contributors)', note: '' },
   { data: 'POI(상가)', source: '소상공인시장진흥공단 상가(상권)정보', license: '이용허락범위 제한없음', note: '' },
   { data: '상품·영양', source: '식약처 / 한국소비자원 참가격', license: '제한없음 / KOGL 제1유형', note: '' },
   { data: '관광지 영상', source: 'YouTube Data API v3', license: 'Google API 서비스 약관', note: '' },

@@ -1,12 +1,13 @@
-"""Hand-built geometry and fake transports only; no OSM/place network access."""
+"""Hand-built geometry and extracts with a fake transport; no OSM/place network access."""
 import copy
 import io
 import json
-from datetime import datetime, timedelta
-from unittest.mock import Mock, patch
-from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs
+import os
+import tempfile
+from datetime import datetime
+from unittest.mock import patch
 
+import osmium
 import pytest
 
 from src import market_osm as osm
@@ -26,7 +27,7 @@ def response(*elements):
 
 def state(mid=1, kind="STREET", points=()):
     return {"market": {"id": mid, "latitude": CENTER[0], "longitude": CENTER[1], "marketType": kind},
-            "stores": [{"source": {"unused": "preserved"}, "display": {
+            "stores": [{"source": {"membership": {"status": "IN"}, "judgedBy": None}, "display": {
                 "membership": {"status": "IN"}, "coordinate": {"latitude": p[0], "longitude": p[1]}}} for p in points]}
 
 
@@ -93,298 +94,176 @@ def test_no_boundary_radius_filter_uses_segment_distance_and_derived_fallback():
     assert osm.prepare(payload,CENTER,150,POLYGON[:-1])["boundary"]["source"] == "DERIVED"
 
 
-def test_fetch_one_post_headers_query_and_no_source_field_loss():
-    payload = response(way(1,POLYGON,amenity="marketplace",unknown="preserve"))
-    with patch.object(osm,"urlopen",return_value=io.BytesIO(json.dumps(payload).encode())) as transport:
-        assert osm.fetch_overpass(CENTER,300) == payload
-    transport.assert_called_once()
-    req = transport.call_args.args[0]
-    assert req.full_url == osm.OVERPASS_ENDPOINT and req.method == "POST"
-    assert req.get_header("User-agent") == osm.USER_AGENT and req.get_header("Accept") == "application/json"
-    query = parse_qs(req.data.decode())["data"][0]
-    assert 'relation["amenity"="marketplace"]' in query and 'way["amenity"="marketplace"]' in query
-    assert "around:300,37.5,127.0" in query and "out body geom" in query
-    for highway in osm.ALLEY_HIGHWAYS | osm.BACKGROUND_HIGHWAYS:
-        assert highway in query
-
-
-@pytest.mark.parametrize("payload", [{}, {"elements": [], "remark": "timeout"}])
-def test_incomplete_overpass_is_failure(payload):
-    with patch.object(osm,"urlopen",return_value=io.BytesIO(json.dumps(payload).encode())) as transport:
-        with pytest.raises(ValueError):
-            osm.fetch_overpass(CENTER,300)
-    transport.assert_called_once()
-
-
-def test_overpass_502_succeeds_on_retry():
-    payload = response()
-    sleep = Mock()
-    with patch.object(osm,"urlopen",side_effect=[HTTPError(osm.OVERPASS_ENDPOINT,502,"unavailable",{},None),
-                                                io.BytesIO(json.dumps(payload).encode())]) as transport:
-        assert osm.fetch_overpass(CENTER,300,sleep=sleep) == payload
-    assert transport.call_count == 2
-    sleep.assert_called_once_with(10)
-
-
-@pytest.mark.parametrize("error", [HTTPError(osm.OVERPASS_ENDPOINT,code,"unavailable",{},None) for code in (429,502,503,504)] + [
-                                   URLError("offline"), TimeoutError("timeout")])
-def test_overpass_stops_after_two_retries(error):
-    sleep = Mock()
-    with patch.object(osm,"urlopen",side_effect=error) as transport:
-        with pytest.raises(type(error)):
-            osm.fetch_overpass(CENTER,300,sleep=sleep)
-    assert transport.call_count == 3
-    assert sleep.call_args_list == [((10,),),((30,),)]
-
-
-def test_overpass_400_does_not_retry():
-    sleep = Mock()
-    with patch.object(osm,"urlopen",side_effect=HTTPError(osm.OVERPASS_ENDPOINT,400,"bad query",{},None)) as transport:
-        with pytest.raises(HTTPError):
-            osm.fetch_overpass(CENTER,300,sleep=sleep)
-    transport.assert_called_once()
-    sleep.assert_not_called()
-
-
-def test_empty_attraction_list_preserves_failure_gate():
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[]), \
-         patch.object(osm.place_client,"_request") as writes:
-        with pytest.raises(ValueError,match="Market failure ratio 0/0"):
-            osm.run(fetch=Mock(),sleep=Mock())
-    writes.assert_not_called()
-
-
-def test_batch_of_only_uningested_markets_does_not_stop_the_run():
-    count = osm.MARKET_BATCH_SIZE
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count+1)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state() if int(cid) == count else None), \
-         patch.object(osm.place_client,"_request") as writes:
-        summary = osm.run(fetch=Mock(return_value=response()),sleep=Mock())
-    assert summary["markets"] == 1 and summary["batches"] == 1  # uningested markets are never batched
-    assert writes.call_count == 2
-
-
 def test_fetched_at_is_a_local_date_time_without_offset():
     fetched = osm.prepare(response(), CENTER, 300)["fetchedAt"]
     assert datetime.fromisoformat(fetched).tzinfo is None and "+" not in fetched
 
 
-def test_plan_orders_never_fetched_largest_first_then_oldest_and_skips_recent():
-    now = datetime(2026, 10, 16)
-    states = {"fresh": {**state(1), "osmFetchedAt": "2026-10-10T00:00:00"},
-              "stale": {**state(2), "osmFetchedAt": "2026-09-01T00:00:00"},
-              "small": state(3, points=POLYGON[:2]), "large": state(4, points=POLYGON[:4]),
-              "oldest": {**state(5), "osmFetchedAt": "2026-08-01T00:00:00"}, "uningested": None}
-    reads = Mock(side_effect=lambda cid: states[cid] if cid in states else (_ for _ in ()).throw(OSError("offline")))
-    attractions = [{"contentId": cid} for cid in ("fresh", "stale", "small", "broken", "large", "oldest", "uningested")]
-    with patch.object(osm.place_client,"market_state",reads):
-        queue, planned, fetched_at = osm.plan(attractions, now)
-    assert queue == ["large", "small", "oldest", "stale", "broken"]
-    assert planned == {"ingested": 5, "due": 5, "neverFetched": 2, "skippedRecent": 1, "unreadable": 1}
-    assert fetched_at == {"stale": datetime(2026, 9, 1), "oldest": datetime(2026, 8, 1)}
-    assert reads.call_count == len(attractions)
-
-
-def test_recently_fetched_markets_are_skipped_so_each_run_continues():
-    now = datetime(2026, 10, 16)
-    fresh = {**state(1), "osmFetchedAt": "2026-10-10T00:00:00"}
-    stale = {**state(2), "osmFetchedAt": "2026-09-01T00:00:00"}
-    fetch = Mock(return_value=response())
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":"1"},{"contentId":"2"},{"contentId":"3"}]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid: {"1": fresh, "2": stale, "3": state(3)}[cid]), \
-         patch.object(osm.place_client,"_request") as writes:
-        summary = osm.run(fetch=fetch,sleep=Mock(),now=now)
-    assert fetch.call_count == 2 and writes.call_count == 4
-    assert summary["markets"] == 2 and summary["skippedRecent"] == 1
-    # Never fetched (3) is written before the stale one (2).
-    assert [call.args[1] for call in writes.call_args_list] == [
-        "/internal/markets/3/osm", "/internal/markets/3/rejudge", "/internal/markets/2/osm", "/internal/markets/2/rejudge"]
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":"1"}]), \
-         patch.object(osm.place_client,"market_state",return_value=fresh), \
-         patch.object(osm.place_client,"_request") as writes:
-        assert osm.run(fetch=fetch,sleep=Mock(),now=now)["skippedRecent"] == 1
-    writes.assert_not_called()
-
-
-class Clock:
-    """Advances only when a fetch runs, so each batch takes a chosen share of the budget."""
-    def __init__(self, per_call):
-        self.t, self.per_call = 0.0, per_call
-    def __call__(self):
-        return self.t
-    def fetch(self, center, radius):
-        self.t += self.per_call
-        return response()
-
-
-def test_run_stops_before_a_batch_that_would_pass_the_budget_and_ends_normally(capsys):
-    count = osm.MARKET_BATCH_SIZE
-    clock = Clock(.45 * osm.RUN_BUDGET_SECONDS / count)  # one batch = 45% of the budget
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*3)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state(int(cid))), \
-         patch.object(osm.place_client,"_request") as writes:
-        summary = osm.run(fetch=clock.fetch,sleep=Mock(),clock=clock)
-    # 0.45 + 0.45 fits, a third batch would end at 1.35 budgets: two batches, then a normal end.
-    assert summary["batches"] == 2 and summary["markets"] == count*2 and writes.call_count == count*4
-    assert summary["stoppedForBudget"] is True and summary["remaining"] == count
-    assert '"stoppedForBudget": true, "remaining": 50' in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("age_days,fails", [(osm.BACKLOG_LIMIT_DAYS + 4, True), (osm.BACKLOG_LIMIT_DAYS - 16, False)])
-def test_run_stopped_by_the_budget_fails_only_when_it_leaves_a_market_past_the_backlog_limit(age_days, fails, capsys):
-    count = osm.MARKET_BATCH_SIZE
-    now = datetime(2026, 11, 29)
-    old = {"osmFetchedAt": (now - timedelta(days=age_days)).isoformat()}
-    clock = Clock(.6 * osm.RUN_BUDGET_SECONDS / count)  # a second batch would pass the budget
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*2)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:{**state(int(cid)), **old}), \
-         patch.object(osm.place_client,"_request") as writes:
-        if fails:
-            with pytest.raises(ValueError,match=f"50 markets left unrefreshed for over {osm.BACKLOG_LIMIT_DAYS} days"):
-                osm.run(fetch=clock.fetch,sleep=Mock(),now=now,clock=clock)
-        else:
-            assert osm.run(fetch=clock.fetch,sleep=Mock(),now=now,clock=clock)["remaining"] == count
-    assert writes.call_count == count*2  # the finished batch is written either way
-    assert '"stoppedForBudget": true' in capsys.readouterr().out
-
-
-def test_failed_overpass_call_is_retried_once_at_batch_end_before_the_gate(capsys):
-    fetch = Mock(side_effect=[OSError("busy")] + [response()]*20)
-    sleep = Mock()
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(20)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state(int(cid))), \
-         patch.object(osm.place_client,"_request") as writes:
-        summary = osm.run(fetch=fetch,sleep=sleep)
-    assert summary["failedMarkets"] == 0 and summary["markets"] == 20 and writes.call_count == 40
-    assert ((osm.BATCH_RETRY_WAIT_SECONDS,),) in sleep.call_args_list
-    fetch = Mock(side_effect=[OSError("busy")] + [response()]*18 + [OSError("still busy")])  # market 0 fails twice
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(19)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state(int(cid))), \
-         patch.object(osm.place_client,"_request"):
-        with pytest.raises(ValueError,match="failure ratio"):
-            osm.run(fetch=fetch,sleep=Mock())
-    assert '"errors": ["0: OSError"]' in capsys.readouterr().out
-
-
 def test_existing_store_projection_only_uses_in_display_coordinates():
     sample = state(points=POLYGON[:-1])
-    sample["stores"] += [{"display":{"membership":{"status":"OUT"},"coordinate":{"latitude":0,"longitude":0}}},
-                          {"display":{"membership":{"status":"IN"},"coordinate":None}}]
+    source = {"membership": {"status": "OUT"}, "judgedBy": None}
+    sample["stores"] += [{"source":source,"display":{"membership":{"status":"OUT"},"coordinate":{"latitude":0,"longitude":0}}},
+                          {"source":source,"display":{"membership":{"status":"IN"},"coordinate":None}}]
     assert osm.in_store_points(sample) == POLYGON[:-1]
 
 
-def test_orchestration_stages_batch_reads_then_put_and_bodyless_rejudge():
+def test_derived_boundary_does_not_grow_when_the_job_runs_again():
+    # Shops continue every 11m past the ingested market, so each 20m margin reaches one more of them.
+    stores = [{"source": {"membership": {"status": "IN" if i < 3 else "OUT"}, "judgedBy": None},
+               "display": {"membership": {"status": "IN" if i < 3 else "OUT"},
+                           "coordinate": {"latitude": 37.5+i*.0001, "longitude": 127+(i%2)*.0001}}} for i in range(12)]
+    def rerun():
+        polygon = osm.derived_boundary(osm.in_store_points({"stores": stores}))["polygon"]
+        for row in stores:  # What place does after every write.
+            point = [row["display"]["coordinate"][axis] for axis in ("latitude","longitude")]
+            row["source"]["judgedBy"] = "BOUNDARY"
+            row["display"]["membership"] = {"status": "IN" if osm.contains(point, polygon) else "OUT"}
+        return polygon
+    first = rerun()
+    assert sum(row["display"]["membership"]["status"] == "IN" for row in stores) > 3
+    assert rerun() == first
+
+
+def test_operator_decision_shapes_the_derived_boundary():
+    row = {"source": {"membership": {"status": "OUT"}, "judgedBy": "OVERRIDE"},
+           "display": {"membership": {"status": "IN"}, "coordinate": {"latitude": 37.5, "longitude": 127.0}}}
+    assert osm.in_store_points({"stores": [row]}) == [[37.5,127.0]]
+
+
+def extract(ways, relations=()):
+    """Bytes of a real .osm.pbf. ways: (id, points, tags); relations: (id, members, tags)."""
+    header = osmium.io.Header()
+    header.set("osmosis_replication_timestamp", "2026-12-27T21:21:36Z")
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "sample.osm.pbf")
+        with osmium.SimpleWriter(path, header=header) as writer:
+            refs = {}
+            for point in (tuple(p) for _, points, _ in ways for p in points):
+                if point not in refs:
+                    refs[point] = len(refs) + 1
+                    writer.add_node(osmium.osm.mutable.Node(id=refs[point], location=(point[1], point[0])))
+            for sid, points, tags in ways:
+                writer.add_way(osmium.osm.mutable.Way(id=sid, nodes=[refs[tuple(p)] for p in points], tags=tags))
+            for sid, members, tags in relations:
+                writer.add_relation(osmium.osm.mutable.Relation(id=sid, members=members, tags=tags))
+        with open(path, "rb") as f:
+            return f.read()
+
+
+def served(body, length=None):
+    response = io.BytesIO(body)
+    response.headers = {"Content-Length": str(len(body) if length is None else length)}
+    return response
+
+
+def read(body, areas):
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "extract.osm.pbf")
+        with open(path, "wb") as f:
+            f.write(body)
+        return osm.read_extract(path, areas)
+
+
+STREET = [[37.5,126.999],[37.5,127.001]]
+
+
+def test_extract_keeps_every_source_field_of_the_elements_around_a_market():
+    payload = read(extract([(2,STREET,{"highway":"footway","name":"먹자골목","surface":"asphalt"})]), {"1": (CENTER,300)})["1"]
+    assert payload == {"source": osm.EXTRACT_URL, "timestamp": "2026-12-27T21:21:36Z", "elements": [
+        {"type":"way","id":2,"nodes":[1,2],"tags":{"highway":"footway","name":"먹자골목","surface":"asphalt"},
+         "geometry":[{"lat":37.5,"lon":126.999},{"lat":37.5,"lon":127.001}]}]}
+
+
+def test_extract_finds_ways_across_cell_borders_on_every_side():
+    # CENTER sits on the corner of four cells.
+    d = 100/111_195
+    lines = {1: [[37.5+d,126.9999],[37.5+d,126.9998]], 2: [[37.5-d,126.9999],[37.5-d,126.9998]],
+             3: [[37.5+d,127.0001],[37.5+d,127.0002]], 4: [[37.5-d,127.0001],[37.5-d,127.0002]]}
+    body = extract([(sid,line,{"highway":"service"}) for sid, line in lines.items()])
+    corners = {f"{lat},{lng}": ([lat,lng],300) for lat in (37.4999,37.5001) for lng in (126.9999,127.0001)}
+    assert {key: [e["id"] for e in payload["elements"]] for key, payload in read(body, corners).items()} == {
+        key: [1,2,3,4] for key in corners}
+
+
+def test_extract_selects_by_segment_distance_and_tag():
+    passing = [[37.5,126.95],[37.5,127.05]]  # Both ends lie several cells away; the segment crosses the center.
+    at_200m = [[37.5+200/111_195,126.999],[37.5+200/111_195,127.001]]
+    at_301m = [[37.5+301/111_195,126.999],[37.5+301/111_195,127.001]]
+    body = extract([(1,passing,{"highway":"primary"}), (2,at_200m,{"highway":"service"}), (3,at_301m,{"highway":"service"}),
+                    (4,STREET,{"highway":"steps"}), (5,STREET,{"building":"yes"}), (6,POLYGON,{"amenity":"marketplace"})])
+    found = read(body, {"street": (CENTER,300), "building": (CENTER,150), "far": ([35.1,129.0],300)})
+    assert {key: [e["id"] for e in payload["elements"]] for key, payload in found.items()} == {
+        "street": [1,2,6], "building": [1,6], "far": []}
+
+
+def test_marketplace_relation_takes_geometry_from_untagged_member_ways():
+    body = extract([(1,POLYGON[:3],{}), (2,POLYGON[2:],{})], [(12,[("w",1,"outer"),("w",2,"outer")],{"amenity":"marketplace"})])
+    elements = read(body, {"1": (CENTER,300)})["1"]["elements"]
+    assert [(e["type"],e["id"]) for e in elements] == [("relation",12)]
+    assert osm.select_boundary(elements, CENTER) == {"polygon": POLYGON, "source": "OSM", "osmId": "relation/12"}
+
+
+def test_elements_without_any_line_are_ignored():
+    body = extract([(1,[],{"highway":"service"}), (2,STREET,{"highway":"service"})],
+                   [(12,[("n",1,"label")],{"amenity":"marketplace"})])
+    assert [e["id"] for e in read(body, {"1": (CENTER,300)})["1"]["elements"]] == [2]
+
+
+def run(attractions, state_of, body, length=None):
     events = []
-    def read(cid):
-        events.append(("read",cid))
-        # Market 2 holds more shops, so the plan puts it first.
-        return state(int(cid),"BUILDING" if cid == "2" else "STREET",POLYGON[:-1] if cid == "2" else POLYGON[:3])
-    def fetch(center,radius):
-        events.append(("fetch",radius))
-        return response()
-    def write(*args):
-        events.append(args)
-    sleep = Mock()
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":"1"},{"contentId":"2"}]), \
-         patch.object(osm.place_client,"market_state",side_effect=read), patch.object(osm.place_client,"_request",side_effect=write):
-        summary = osm.run(fetch=fetch,sleep=sleep)
-    assert events[:6] == [("read","1"),("read","2"),("read","2"),("fetch",150),("read","1"),("fetch",300)]
-    assert summary["markets"] == 2 and summary["calls"] == 2
-    sleep.assert_called_once_with(osm.REQUEST_INTERVAL_SECONDS)
-    for i,mid in enumerate((2,1)):
-        put, post = events[6+i*2:8+i*2]
-        assert put[:2] == ("PUT",f"/internal/markets/{mid}/osm")
-        assert set(put[2]) == {"fetchedAt","raw","boundary","paths"}
-        assert put[2]["boundary"]["source"] == "DERIVED"
-        assert post == ("POST",f"/internal/markets/{mid}/rejudge")
+    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":cid} for cid in attractions]), \
+         patch.object(osm.place_client,"market_state",side_effect=state_of), \
+         patch.object(osm.place_client,"_request",side_effect=lambda *args: events.append(args)), \
+         patch.object(osm,"urlopen",side_effect=lambda *_, **__: served(body, length)) as transport:
+        try:
+            return osm.run(), events, transport.call_count
+        except ValueError as exc:
+            return exc, events, transport.call_count
 
 
-def test_failed_second_batch_keeps_first_writes_and_never_reads_third():
-    count = osm.MARKET_BATCH_SIZE
-    events = []
-    def read(cid):
-        events.append(("read",int(cid)))
-        return state(int(cid))
-    def write(*args):
-        events.append(args[:2])
-    fetch = Mock(side_effect=[response()]*count + [OSError("offline")]*count*2)  # second batch fails twice
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*3)]), \
-         patch.object(osm.place_client,"market_state",side_effect=read) as reads, \
-         patch.object(osm.place_client,"_request",side_effect=write) as writes:
-        with pytest.raises(ValueError,match="failure ratio"):
-            osm.run(fetch=fetch,sleep=Mock())
-    assert writes.call_count == count*2
-    assert reads.call_count == count*3 + count*2  # one planning read per market, then one per batched market
-    assert fetch.call_count == count*3
-    assert events[count*4:count*6] == [event for mid in range(count) for event in
-        [("PUT",f"/internal/markets/{mid}/osm"),("POST",f"/internal/markets/{mid}/rejudge")]]
-    assert events[count*6] == ("read",count) and events[-1] == ("read",count*2-1)
+def test_run_downloads_once_and_writes_each_market_then_rejudges_it():
+    states = {"1": state(1,points=POLYGON[:3]), "2": state(2,"BUILDING",POLYGON[:-1]), "3": None}
+    summary, events, downloads = run(states, states.get, extract([(7,STREET,{"highway":"footway"})]))
+    assert downloads == 1
+    assert summary == {"markets":2,"failedMarkets":0,"elements":2,"errors":[]}
+    assert [event[:2] for event in events] == [
+        ("PUT","/internal/markets/1/osm"), ("POST","/internal/markets/1/rejudge"),
+        ("PUT","/internal/markets/2/osm"), ("POST","/internal/markets/2/rejudge")]
+    command = events[0][2]
+    assert set(command) == {"fetchedAt","raw","boundary","paths"} and command["boundary"]["source"] == "DERIVED"
+    assert command["paths"] == [{"osmWayId":7,"name":None,"geometry":STREET}]
 
 
-def test_summary_aggregates_batches_and_paces_across_boundary(capsys):
-    count = osm.MARKET_BATCH_SIZE
-    sleep = Mock()
-    fetch = Mock(side_effect=[OSError("offline")] + [response()]*(count-1) + [OSError("offline")] + [response()]*count)
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count*2)]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid:state(int(cid))), \
-         patch.object(osm.place_client,"_request") as writes:
-        summary = osm.run(fetch=fetch,sleep=sleep)
-    assert summary == {"markets":count*2-1,"failedMarkets":1,"calls":count*2,
-                       "failedCalls":1,"errors":["0: OSError"],"batches":2,"skippedRecent":0,
-                       "stoppedForBudget":False,"remaining":0}
-    assert writes.call_count == (count*2-1)*2
-    interval = ((osm.REQUEST_INTERVAL_SECONDS,),)
-    assert sleep.call_args_list == ([interval]*(count-1) + [((osm.BATCH_RETRY_WAIT_SECONDS,),)] +
-                                    [interval]*(count+1))
-    lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 4
-    assert json.loads(lines[0].removeprefix("[market-osm] plan ")) == {
-        "ingested":count*2,"due":count*2,"neverFetched":count*2,"skippedRecent":0,"unreadable":0}
-    assert [json.loads(line.removeprefix("[market-osm] batch ")) for line in lines[1:3]] == [
-        {"markets":count-1,"failedMarkets":1,"calls":count,"failedCalls":1,"errors":["0: OSError"]},
-        {"markets":count,"failedMarkets":0,"calls":count,"failedCalls":0,"errors":[]}]
+def test_cut_off_download_writes_nothing():
+    body = extract([(7,STREET,{"highway":"footway"})])
+    error, events, _ = run(["1"], lambda _: state(), body, length=len(body)+1)
+    assert f"Extract is {len(body)} bytes, expected {len(body)+1}" in str(error) and events == []
 
 
-@pytest.mark.parametrize("count,failed,allowed", [(20,1,True),(19,1,False),(20,2,False)])
-def test_failure_threshold_zero_writes_before_gate(count,failed,allowed):
-    results = [OSError("offline")]*failed + [response()]*(count-failed)
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(count)]), \
-         patch.object(osm.place_client,"market_state",return_value=state()), patch.object(osm.place_client,"_request") as writes:
-        fetch = Mock(side_effect=results)
-        if allowed:
-            assert osm.run(fetch=fetch,sleep=Mock())["failedCalls"] == failed
-            assert writes.call_count == (count-failed)*2
-        else:
-            with pytest.raises(ValueError,match="failure ratio"):
-                osm.run(fetch=fetch,sleep=Mock())
-            writes.assert_not_called()
+@pytest.mark.parametrize("count,allowed", [(20,True),(19,False)])
+def test_markets_without_any_street_count_as_failures_and_keep_their_stored_alleys(count, allowed, capsys):
+    def state_of(cid):
+        found = state(int(cid))
+        if cid == "0":  # Nothing of the extract lies around this one.
+            found["market"].update(latitude=35.1, longitude=129.0)
+        return found
+    result, events, _ = run([str(i) for i in range(count)], state_of, extract([(7,STREET,{"highway":"footway"})]))
+    assert '"errors": ["0: NoElements"]' in capsys.readouterr().out
+    if allowed:
+        assert result["failedMarkets"] == 1 and len(events) == (count-1)*2
+        assert not any("/internal/markets/0/" in event[1] for event in events)
+    else:
+        assert "Market failure ratio 1/19" in str(result) and events == []
 
 
-def test_internal_read_failure_also_prevents_writes():
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":"1"},{"contentId":"2"}]), \
-         patch.object(osm.place_client,"market_state",side_effect=lambda cid: state() if cid == "1" else (_ for _ in ()).throw(OSError("offline"))), \
-         patch.object(osm.place_client,"_request") as writes:
-        with pytest.raises(ValueError,match="Market failure ratio"):
-            osm.run(fetch=Mock(return_value=response()),sleep=Mock())
-        writes.assert_not_called()
-
-
-def test_uningested_attractions_do_not_dilute_market_failure_ratio():
-    states = [None]*30 + [state(), OSError("offline")]
-    def read(cid):
-        if isinstance(states[int(cid)], Exception):
-            raise states[int(cid)]
-        return states[int(cid)]
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":str(i)} for i in range(len(states))]), \
-         patch.object(osm.place_client,"market_state",side_effect=read), patch.object(osm.place_client,"_request") as writes:
-        with pytest.raises(ValueError,match="Market failure ratio 1/2"):
-            osm.run(fetch=Mock(return_value=response()),sleep=Mock())
-        writes.assert_not_called()
-
-
-def test_overpass_remark_does_not_publish_partial_geometry():
-    with patch.object(osm.place_client,"fetch_market_attractions",return_value=[{"contentId":"1"}]), \
-         patch.object(osm.place_client,"market_state",return_value=state()), patch.object(osm.place_client,"_request") as writes:
-        with pytest.raises(ValueError,match="failure ratio"):
-            osm.run(fetch=Mock(return_value={"elements":[],"remark":"runtime error: timeout"}),sleep=Mock())
-        writes.assert_not_called()
+@pytest.mark.parametrize("states,ratio", [
+    ({}, "0/0"), ({"1": None}, "0/0"),
+    # Attractions place has not ingested do not dilute the ratio.
+    ({**{f"new{i}": None for i in range(30)}, "1": state(), "2": OSError("offline")}, "1/2")])
+def test_unreadable_place_stops_before_the_download(states, ratio):
+    def state_of(cid):
+        if isinstance(states[cid], Exception):
+            raise states[cid]
+        return states[cid]
+    error, events, downloads = run(states, state_of, b"")
+    assert f"Market failure ratio {ratio}" in str(error) and events == [] and downloads == 0

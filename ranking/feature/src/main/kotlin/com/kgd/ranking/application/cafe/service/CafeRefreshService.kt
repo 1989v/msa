@@ -128,6 +128,8 @@ class CafeRefreshService(private val store: RankingAdminPort, private val ingest
                 valid = valid.filter { CafeDrinkKey.of(it) !in rejected }; changed = emptyList()
             }
             if (changed.isNotEmpty()) ingest.sync(CafeDrinkBulkRequest(changed.map(::input), request.runId, incremental = true))
+            val changedKeys = changed.map(CafeDrinkKey::of).toSet()
+            store.renewCheckedAt(valid.filter { row -> CafeDrinkKey.of(row).let { it !in changedKeys && old[it]?.checkedAt?.isBefore(row.checkedAt) == true } })
             val current = (old.values + changed).associateBy(CafeDrinkKey::of)
             val published = mutableSetOf<String>()
             val evidencedKeys = store.milkKeys()

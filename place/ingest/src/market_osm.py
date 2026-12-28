@@ -1,26 +1,22 @@
-"""Overpass geometry drafts; each batch passes its failure gate before place writes."""
+"""Market boundaries and alleys cut out of one OpenStreetMap extract of South Korea."""
 from __future__ import annotations
 
 import json
 import math
-import time
-from datetime import datetime, timedelta
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+import os
+import shutil
+import tempfile
+from collections import defaultdict
+from datetime import datetime
 from urllib.request import Request, urlopen
 
 from . import place_client
 from .market_stores import BUILDING_RADIUS_M, STREET_RADIUS_M, check_failures
 
-OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
-REQUEST_INTERVAL_SECONDS = 2
-MARKET_BATCH_SIZE = 50
-BATCH_RETRY_WAIT_SECONDS = 60
-OSM_REFRESH_DAYS = 28
-# Below the CronJob's activeDeadlineSeconds (four hours): the budget is the normal end of a long
-# run, the deadline only catches a hung one.
-RUN_BUDGET_SECONDS = 3 * 3600 + 30 * 60
-BACKLOG_LIMIT_DAYS = 2 * OSM_REFRESH_DAYS
+# One weekly file instead of a query per market: the public Overpass server blocks the caller's
+# address for that much regular use.
+EXTRACT_URL = "https://download.geofabrik.de/asia/south-korea-latest.osm.pbf"
+CELL_DEGREES = .01  # Wider than any market radius, so a way only needs the cells next to its own.
 NEAREST_BOUNDARY_MAX_M = 100
 DERIVED_MARGIN_M = 20
 BUFFER_ARC_STEP_DEGREES = .5  # Chord error below 0.2mm at the 20m buffer radius.
@@ -29,31 +25,76 @@ ALLEY_HIGHWAYS = {"footway", "pedestrian", "service", "living_street", "resident
 BACKGROUND_HIGHWAYS = {"primary", "secondary", "tertiary", "trunk"}
 
 
-def fetch_overpass(center, radius, sleep=None):
-    sleep = sleep or time.sleep
-    around = f"around:{radius},{center[0]},{center[1]}"
-    highways = "|".join(sorted(ALLEY_HIGHWAYS | BACKGROUND_HIGHWAYS))
-    query = (f'[out:json][timeout:90];(way["amenity"="marketplace"]({around});'
-             f'relation["amenity"="marketplace"]({around});'
-             f'way["highway"~"^({highways})$"]({around}););out body geom;')
-    req = Request(OVERPASS_ENDPOINT, data=urlencode({"data": query}).encode(), method="POST",
-                  headers={"User-Agent": USER_AGENT, "Accept": "application/json",
-                           "Content-Type": "application/x-www-form-urlencoded"})
-    retry_delays = (10, 30)
-    for attempt in range(len(retry_delays) + 1):
-        try:
-            with urlopen(req, timeout=120) as response:
-                payload = json.load(response)
-            break
-        except (HTTPError, URLError, TimeoutError) as exc:
-            if isinstance(exc, HTTPError) and exc.code not in {429, 502, 503, 504}:
-                raise
-            if attempt == len(retry_delays):
-                raise
-            sleep(retry_delays[attempt])
-    if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list) or payload.get("remark"):
-        raise ValueError("Incomplete Overpass response")
-    return payload
+def download_extract(path):
+    with urlopen(Request(EXTRACT_URL, headers={"User-Agent": USER_AGENT}), timeout=120) as response:
+        with open(path, "wb") as out:
+            shutil.copyfileobj(response, out)
+        expected = int(response.headers["Content-Length"])
+    # A connection cut halfway ends the copy without an error.
+    if os.path.getsize(path) != expected:
+        raise ValueError(f"Extract is {os.path.getsize(path)} bytes, expected {expected}")
+
+
+def read_extract(path, areas):
+    """Per area key, every marketplace and listed highway with a segment inside the area's circle.
+
+    areas maps a key to (center, radius). Elements have the shape of Overpass `out body geom`,
+    which is what place stores as the original and reads back.
+    """
+    import osmium  # Only this job needs it; the other jobs of the image start without loading it.
+
+    cells = defaultdict(list)
+    for key, (center, _) in areas.items():
+        cells[math.floor(center[0]/CELL_DEGREES), math.floor(center[1]/CELL_DEGREES)].append(key)
+
+    def cells_beside(values):
+        return range(math.floor(min(values)/CELL_DEGREES)-1, math.floor(max(values)/CELL_DEGREES)+2)
+
+    def areas_touching(lines):
+        if not any(lines):  # A way without nodes, or a relation without ways.
+            return []
+        rows = cells_beside([lat for line in lines for lat, _ in line])
+        columns = cells_beside([lon for line in lines for _, lon in line])
+        near = [key for row in rows for column in columns for key in cells.get((row, column), ())]
+        return [key for key in near if any(
+            segment_distance(areas[key][0], a, b) <= areas[key][1] for line in lines for a, b in zip(line, line[1:]))]
+
+    with osmium.io.Reader(path) as reader:
+        timestamp = reader.header().get("osmosis_replication_timestamp")
+    relations = [
+        {"type": "relation", "id": r.id, "tags": dict(r.tags),
+         "members": [{"type": {"n": "node", "w": "way", "r": "relation"}[m.type], "ref": m.ref, "role": m.role}
+                     for m in r.members]}
+        for r in osmium.FileProcessor(path, osmium.osm.RELATION)
+        .with_filter(osmium.filter.TagFilter(("amenity", "marketplace")))]
+    members = {m["ref"]: None for r in relations for m in r["members"] if m["type"] == "way"}
+
+    highways = ALLEY_HIGHWAYS | BACKGROUND_HIGHWAYS
+    found = {key: [] for key in areas}
+    # The node index lives in a file: in memory it takes over 1GB for this extract.
+    ways = (osmium.FileProcessor(path, osmium.osm.NODE | osmium.osm.WAY)
+            .with_locations(f"sparse_file_array,{path}.nodes")
+            .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY)))
+    for w in ways:
+        wanted = w.tags.get("highway") in highways or w.tags.get("amenity") == "marketplace"
+        if not wanted and w.id not in members:
+            continue
+        line = [(n.lat, n.lon) for n in w.nodes]
+        points = [{"lat": lat, "lon": lon} for lat, lon in line]
+        if w.id in members:
+            members[w.id] = points
+        if wanted:
+            for key in areas_touching([line]):
+                found[key].append({"type": "way", "id": w.id, "nodes": [n.ref for n in w.nodes],
+                                   "geometry": points, "tags": dict(w.tags)})
+    for r in relations:
+        for m in r["members"]:
+            if m["type"] == "way" and members[m["ref"]]:
+                m["geometry"] = members[m["ref"]]
+        for key in areas_touching([geometry(m) for m in r["members"] if "geometry" in m]):
+            found[key].append(r)
+    return {key: {"source": EXTRACT_URL, "timestamp": timestamp, "elements": elements}
+            for key, elements in found.items()}
 
 
 def geometry(row):
@@ -205,8 +246,11 @@ def prepare(payload, center, radius, store_points=()):
 def in_store_points(state):
     points = []
     for row in state.get("stores", []):
-        display = row["display"]
-        if display.get("membership", {}).get("status") != "IN":
+        display, source = row["display"], row["source"]
+        # Shops a boundary took in must not shape the next one, or a derived boundary grows by its
+        # margin on every run. An operator's decision still counts.
+        judged = source if source["judgedBy"] == "BOUNDARY" else display
+        if judged["membership"]["status"] != "IN":
             continue
         coordinate = display.get("coordinate") or {}
         lat, lng = coordinate.get("latitude"), coordinate.get("longitude")
@@ -215,140 +259,47 @@ def in_store_points(state):
     return points
 
 
-def fetched_recently(state, now):
-    """Whether place already holds an OSM fetch younger than OSM_REFRESH_DAYS for this market."""
-    fetched = state.get("osmFetchedAt")
-    if not fetched:
-        return False
-    return now - datetime.fromisoformat(fetched) < timedelta(days=OSM_REFRESH_DAYS)
+def run():
+    """Read every ingested market, cut its surroundings out of the extract, then write.
 
-
-def plan(attractions, now):
-    """Read each market once to order the run; the state is read again when the market is processed.
-
-    Never-fetched markets go first, the largest first, then the oldest fetch. A run that cannot
-    reach every market within RUN_BUDGET_SECONDS therefore still covers the markets people visit,
-    and no market waits behind ones refreshed recently — in attraction order the first ~480
-    markets kept rotating and the rest were never reached.
-    Markets fetched within OSM_REFRESH_DAYS are left out. A market whose read failed stays at
-    the end so its batch reads it again and counts the failure there.
-    Also returns the last fetch time of each previously fetched market in the queue.
+    Nothing is written unless the failure gate passes, so a bad extract keeps the stored geometry.
     """
-    never, stale, unreadable = [], [], []
-    fetched_at = {}
-    ingested = skipped = 0
-    for index, attraction in enumerate(attractions):
+    markets, errors = {}, {}
+    for attraction in place_client.fetch_market_attractions():
         content_id = str(attraction["contentId"])
         try:
             state = place_client.market_state(content_id)
             if state is None:  # Not yet ingested by market-stores.
                 continue
-            ingested += 1
-            if fetched_recently(state, now):
-                skipped += 1
-            elif state.get("osmFetchedAt"):
-                stale.append((state["osmFetchedAt"], index, content_id))
-                fetched_at[content_id] = datetime.fromisoformat(state["osmFetchedAt"])
-            else:
-                never.append((-len(state.get("stores", [])), index, content_id))
-        except Exception:
-            unreadable.append(content_id)
-    queue = [cid for *_, cid in sorted(never)] + [cid for *_, cid in sorted(stale)] + unreadable
-    return queue, {"ingested": ingested, "due": len(queue), "neverFetched": len(never),
-                   "skippedRecent": skipped, "unreadable": len(unreadable)}, fetched_at
+            market = state["market"]
+            center = [float(market["latitude"]), float(market["longitude"])]
+            if not all(math.isfinite(v) for v in center):
+                raise ValueError("Invalid market center")
+            radius = BUILDING_RADIUS_M if market["marketType"] == "BUILDING" else STREET_RADIUS_M
+            markets[content_id] = (market["id"], center, radius, in_store_points(state))
+        except Exception as exc:
+            errors[content_id] = type(exc).__name__
+    total = len(markets) + len(errors)
+    check_failures(total, len(errors), 0, 0)
 
-
-def run(fetch=None, sleep=None, now=None, clock=None):
-    """Read, gate and write fifty markets at a time, in the order plan() gives.
-
-    The public Overpass server can take ~40s a call, so one run may not reach every market.
-    No batch starts once the longest batch so far would carry the run past RUN_BUDGET_SECONDS;
-    the run then ends normally. Markets fetched within OSM_REFRESH_DAYS are skipped, which makes
-    each run continue with what the last one did not reach. A run that leaves a market unrefreshed
-    for over BACKLOG_LIMIT_DAYS fails, so a backlog that never drains is not reported as success.
-    A market whose Overpass call failed is called once more at the end of its batch, before the
-    batch's failure gate.
-    """
-    fetch, sleep, clock = fetch or fetch_overpass, sleep or time.sleep, clock or time.monotonic
-    now = now or datetime.now()
-    started = clock()
-    queue, planned, fetched_at = plan(place_client.fetch_market_attractions(), now)
-    print(f"[market-osm] plan {json.dumps(planned)}", flush=True)
-    summary = {"markets": 0, "failedMarkets": 0, "calls": 0, "failedCalls": 0, "errors": [],
-               "batches": 0, "skippedRecent": planned["skippedRecent"], "stoppedForBudget": False, "remaining": 0}
-    total_calls = 0
-    longest_batch = 0.0
-    overdue = []
-
-    def call(center, radius):
-        nonlocal total_calls
-        if total_calls:
-            sleep(REQUEST_INTERVAL_SECONDS)
-        total_calls += 1
-        payload = fetch(center, radius)
-        if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list) or payload.get("remark"):
-            raise ValueError("Incomplete Overpass response")
-        return payload
-
-    for start in range(0, len(queue), MARKET_BATCH_SIZE):
-        batch_started = clock()
-        if longest_batch and batch_started - started + longest_batch > RUN_BUDGET_SECONDS:
-            remaining = queue[start:]
-            summary["stoppedForBudget"], summary["remaining"] = True, len(remaining)
-            overdue = [cid for cid in remaining
-                       if cid in fetched_at and now - fetched_at[cid] > timedelta(days=BACKLOG_LIMIT_DAYS)]
-            break
-        prepared, failures, retries = [], {}, []
-        markets = calls = 0
-        for content_id in queue[start:start + MARKET_BATCH_SIZE]:
-            markets += 1
-            try:
-                state = place_client.market_state(content_id)
-                if state is None:  # Gone since the plan was made.
-                    markets -= 1
-                    continue
-                market = state["market"]
-                center = [float(market["latitude"]), float(market["longitude"])]
-                if not all(math.isfinite(v) for v in center):
-                    raise ValueError("Invalid market center")
-                radius = BUILDING_RADIUS_M if market["marketType"] == "BUILDING" else STREET_RADIUS_M
-                calls += 1
-                try:
-                    payload = call(center, radius)
-                except Exception as exc:
-                    failures[content_id] = (type(exc).__name__, True)
-                    retries.append((content_id, market["id"], center, radius, state))
-                    continue
-                prepared.append((market["id"], prepare(payload, center, radius, in_store_points(state))))
-            except Exception as exc:
-                failures[content_id] = (type(exc).__name__, False)
-        if retries:
-            sleep(BATCH_RETRY_WAIT_SECONDS)
-        for content_id, market_id, center, radius, state in retries:
-            try:
-                payload = call(center, radius)
-                prepared.append((market_id, prepare(payload, center, radius, in_store_points(state))))
-                del failures[content_id]
-            except Exception as exc:
-                failures[content_id] = (type(exc).__name__, True)
-        errors = [f"{content_id}: {name}" for content_id, (name, _) in failures.items()]
-        batch = {"markets": len(prepared), "failedMarkets": len(failures), "calls": calls,
-                 "failedCalls": sum(1 for _, overpass in failures.values() if overpass), "errors": errors}
-        # Printed before the gate so a failing batch still shows which markets failed and why.
-        print(f"[market-osm] batch {json.dumps(batch)}", flush=True)
-        if markets:  # A batch whose markets all disappeared since the plan has nothing to gate.
-            check_failures(markets, batch["failedMarkets"], calls, batch["failedCalls"])
-        for market_id, command in prepared:
-            place_client._request("PUT", f"/internal/markets/{market_id}/osm", command)
-            place_client._request("POST", f"/internal/markets/{market_id}/rejudge")
-        for key in ("markets", "failedMarkets", "calls", "failedCalls"):
-            summary[key] += batch[key]
-        summary["errors"].extend(errors)
-        summary["batches"] += 1
-        longest_batch = max(longest_batch, clock() - batch_started)
-    if not planned["ingested"]:
-        check_failures(0, 0, 0, 0)
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "extract.osm.pbf")
+        download_extract(path)
+        payloads = read_extract(path, {cid: (center, radius) for cid, (_, center, radius, _) in markets.items()})
+    # Every market has a street around it: an empty circle means the extract was misread, and writing
+    # it would delete the market's stored alleys.
+    errors.update({cid: "NoElements" for cid, payload in payloads.items() if not payload["elements"]})
+    summary = {"markets": total - len(errors), "failedMarkets": len(errors),
+               "elements": sum(len(payload["elements"]) for payload in payloads.values()),
+               "errors": [f"{cid}: {name}" for cid, name in errors.items()]}
+    # Printed before the gate so a failing run still shows which markets failed and why.
     print(f"[market-osm] {json.dumps(summary)}", flush=True)
-    if overdue:
-        raise ValueError(f"{len(overdue)} markets left unrefreshed for over {BACKLOG_LIMIT_DAYS} days")
+    check_failures(total, len(errors), 0, 0)
+    for content_id, (market_id, center, radius, store_points) in markets.items():
+        if content_id in errors:
+            continue
+        command = prepare(payloads[content_id], center, radius, store_points)
+        place_client._request("PUT", f"/internal/markets/{market_id}/osm", command)
+        place_client._request("POST", f"/internal/markets/{market_id}/rejudge")
+    print(f"[market-osm] written {summary['markets']}", flush=True)
     return summary
