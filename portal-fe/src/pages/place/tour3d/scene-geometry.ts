@@ -63,7 +63,7 @@ export class SceneGeometry {
 }
 
 /** Piecewise curved hip-and-gable roof, including rising eave corners. No flat photo planes. */
-export function palaceRoof(g:SceneGeometry,x:number,z:number,w:number,d:number,y:number,rise:number) {
+export function palaceRoof(g:SceneGeometry,x:number,z:number,w:number,d:number,y:number,rise:number,trim:MaterialKey='green') {
   const vertices:number[]=[]
   // Vertical section rises steeply near ridge; eave tips curl upward at corners.
   const sections = [[0,0],[.18,.025],[.4,.17],[.65,.45],[.84,.76],[1,1]]
@@ -84,8 +84,8 @@ export function palaceRoof(g:SceneGeometry,x:number,z:number,w:number,d:number,y
   // Exposed rafters and continuous stone-grey ridge.
   g.box(x,y+rise+.13,z,Math.max(1,w-d*.83)+.6,.28,.34,'tileEdge')
   for(let side=-1;side<=1;side+=2) {
-    g.box(x,y-.12,z+side*d*.48,w*.96,.22,.32,'green')
-    for(let a=-w/2+.45;a<w/2;a+=.9)g.box(x+a,y-.22,z+side*d*.46,.18,.3,.7,'timber')
+    g.box(x,y-.12,z+side*d*.48,w*.96,.22,.32,trim)
+    for(let a=-w/2+.45;a<w/2;a+=.9)g.box(x+a,y-.22,z+side*d*.46,.18,.3,.7,trim==='bark'?'bark':'timber')
   }
 }
 

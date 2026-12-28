@@ -3,7 +3,7 @@ import type { Site } from './types'
 import { SceneGeometry, palaceRoof, pointInRing } from './scene-geometry'
 import type { MaterialKey } from './scene-geometry'
 
-type Building={ring:number[];name?:string;height?:number;levels?:number;roof?:string;kind?:string;osm?:string}
+type Building={ring:number[];holes?:number[][];name?:string;height?:number;levels?:number;roof?:string;kind?:string;osm?:string}
 type Area={ring:number[];kind:string;holes?:number[][]}
 type Path={line:number[];kind:string;width?:number}
 type TourData={buildings?:Building[];areas?:Area[];paths?:Path[];trees?:number[]}
@@ -12,12 +12,12 @@ function bounds(r:number[]) {
   const xs=r.filter((_,i)=>i%2===0),zs=r.filter((_,i)=>i%2===1)
   return {x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2,w:Math.max(...xs)-Math.min(...xs),d:Math.max(...zs)-Math.min(...zs)}
 }
-function oriented(r:number[]) {
+function oriented(r:number[],eastWest=true) {
   let length=0,angle=0
   for(let i=2;i<r.length;i+=2){const dx=r[i]-r[i-2],dz=r[i+1]-r[i-1],l=dx*dx+dz*dz;if(l>length){length=l;angle=Math.atan2(-dz,dx)}}
   if(Math.abs(angle)>Math.PI/2)angle+=angle>0?-Math.PI:Math.PI
   // Palace roofs run east-west: choose the footprint axis closest to that direction.
-  if(Math.abs(angle)>Math.PI/4)angle+=angle>0?-Math.PI/2:Math.PI/2
+  if(eastWest&&Math.abs(angle)>Math.PI/4)angle+=angle>0?-Math.PI/2:Math.PI/2
   const c=Math.cos(angle),s=Math.sin(angle),local:number[]=[]
   for(let i=0;i<r.length;i+=2)local.push(c*r[i]-s*r[i+1],s*r[i]+c*r[i+1])
   const b=bounds(local)
@@ -31,7 +31,7 @@ function rail(g:SceneGeometry,w:number,d:number,y:number) {
     for(let z=-d/2;z<=d/2+.1;z+=2)g.box(side*w/2,y+.5,z,.21,1,.21,'stone')
   }
 }
-function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number,nz:number,open:boolean,timber=false){
+function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number,nz:number,open:boolean,timber=false,panel:MaterialKey='timber'){
   if(!open)g.box(0,base+h*.47,0,w*.97,h*.9,d*.97,'plaster')
   for(let ix=0;ix<=nx;ix++)for(let iz=0;iz<=nz;iz++){
     if(!open&&ix>0&&ix<nx&&iz>0&&iz<nz)continue
@@ -46,14 +46,19 @@ function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number
     g.box(0,base+h-.7,side*d/2,w,.16,.24,'gold')
     if(!open)for(let i=0;i<nx;i++){
       const x=-w/2+w*(i+.5)/nx
-      g.box(x,base+h*.48,side*(d/2+.03),w/nx*.77,h*.66,.09,'timber')
+      g.box(x,base+h*.48,side*(d/2+.03),w/nx*.77,h*.66,.09,panel)
       for(let k=0;k<5;k++)g.box(x+(k-2)*w/nx*.12,base+h*.49,side*(d/2+.09),.035,h*.63,.035,'green')
     }
   }
 }
-/** Horizontal dimensions come from OSM and supplied measurements; heights remain estimates. */
-function hall(g:SceneGeometry,b:Building) {
-  const o=oriented(b.ring),name=b.name??'',main=/근정전|Geunjeongjeon/i.test(name),pavilion=/경회루|Gyeonghoeru/i.test(name),gate=/^(광화문|Gwanghwamun)$/i.test(name),innerGate=/^(근정문|흥례문)$/.test(name)
+/** Horizontal dimensions come from OSM; heights remain estimates.
+ * KTO Type1 photographs inspected 2026-12-28 as form/colour references only:
+ * resource_photo/08/3511908 (Injeongjeon), resource/97/3536797 (Changgyeonggung),
+ * resource_photo/39/3584639 (Deoksugung aerial), resource_photo/33/3482233
+ * (Gyeonghuigung), resource/07/3577707 (Unhyeongung). No photograph textures.
+ */
+function hall(g:SceneGeometry,b:Building,eastWest=true) {
+  const name=b.name??'',o=oriented(b.ring,eastWest),main=/근정전|Geunjeongjeon/i.test(name),pavilion=/경회루|Gyeonghoeru/i.test(name),gate=/^(광화문|Gwanghwamun)$/i.test(name),innerGate=/^(근정문|흥례문)$/.test(name)
   g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
   const w=main?30:Math.max(5,o.w*.82),d=main?21:Math.max(4,o.d*.78)
   if(gate){
@@ -70,6 +75,17 @@ function hall(g:SceneGeometry,b:Building) {
     g.box(0,.45,0,gw+3,.9,gd+3,'stone')
     storey(g,gw,gd,.9,4.8,5,2,true,true);palaceRoof(g,0,0,gw+4,gd+4,5.7,2.6)
     storey(g,gw*.84,gd*.8,7.1,3,5,2,false);palaceRoof(g,0,0,gw*.84+4,gd*.8+4,10.1,3.2)
+  }else if(/^(인정전|명정전|중화전|숭정전)$/.test(name)){
+    const tiered=name==='인정전',gold=name==='인정전'||name==='중화전'
+    const base=tiered?1.9:1.3,h=tiered?6:5.7
+    g.box(0,base/2,0,w+6,base,d+6,'stone')
+    for(let i=0;i<5;i++)g.box(0,.13+i*base/5,d/2+5-i*.7,5,base/5,.8,'stone')
+    storey(g,w,d,base,h,5,3,false,false,gold?'gold':'green')
+    palaceRoof(g,0,0,w+4.5,d+4.5,base+h,tiered?3:4)
+    if(tiered){
+      storey(g,w*.83,d*.8,10.1,3.3,5,3,false,false,'gold')
+      palaceRoof(g,0,0,w*.83+4.5,d*.8+4.5,13.4,4)
+    }
   }else if(main){
     g.box(0,.8,0,50,1.6,38,'stone');g.box(0,2.15,0,43,1.1,31,'stone')
     rail(g,49,37,1.6);rail(g,42,30,2.7)
@@ -83,29 +99,34 @@ function hall(g:SceneGeometry,b:Building) {
     g.box(0,6.9,0,w+1,.65,d+1,'timber');rail(g,w,d,7.3)
     storey(g,w*.95,d*.95,7.3,4.8,7,5,true,true);palaceRoof(g,0,0,w+7,d+7,12.1,6.1)
   }else{
-    const corridor=/행각|회랑|corridor/i.test(name)||Math.max(o.w,o.d)/Math.min(o.w,o.d)>4
+    const corridor=/행각|회랑|월랑|월량|corridor|^(인정문|명정문|중화문|숭정문|흥화문|자정문|태령문)$/i.test(name)||Math.max(o.w,o.d)/Math.min(o.w,o.d)>4
     const h=Math.min(5.5,Math.max(2.7,b.height?b.height*.65:3.4))
     g.box(0,.28,0,w+1,.56,d+1,'stone')
-    storey(g,w,d,.56,h,Math.min(60,Math.max(2,Math.round(w/3.6))),2,corridor)
+    storey(g,w,d,.56,h,Math.min(60,Math.max(2,Math.round(w/3.6))),2,corridor,true)
     palaceRoof(g,0,0,w+2.5,d+2.5,h+.56,Math.min(3,Math.max(1.3,d*.2)))
   }
   g.frame=undefined
 }
 
 /** Split mapped courtyard footprints into open roofed wings; heights are estimates. */
-function courtyardWings(g:SceneGeometry,b:Building) {
-  const o=oriented(b.ring),c=Math.cos(o.angle),s=Math.sin(o.angle),local:number[]=[]
+function courtyardWings(g:SceneGeometry,b:Building,residential=false) {
+  const o=oriented(b.ring,false),c=Math.cos(o.angle),s=Math.sin(o.angle),local:number[]=[]
   for(let i=0;i<b.ring.length;i+=2){const x=b.ring[i]-o.x,z=b.ring[i+1]-o.z;local.push(c*x-s*z,s*x+c*z)}
   const cluster=(axis:number)=>{
     const result:number[]=[]
     for(const v of local.filter((_,i)=>i%2===axis).sort((a,b)=>a-b))if(!result.length||v-result[result.length-1]>1.2)result.push(v)
     return result
   }
-  const xs=cluster(0),zs=cluster(1),pieces:{x0:number;x1:number;z0:number;z1:number}[]=[]
+  const holes=(b.holes??[]).filter(finiteRing).map(r=>r.reduce<number[]>((a,_,i)=>{
+    if(i%2===0){const x=r[i]-o.x,z=r[i+1]-o.z;a.push(c*x-s*z,s*x+c*z)}return a
+  },[]))
+  // Hole boundaries participate in the partition so no roof spans a courtyard.
+  for(const hole of holes)for(let i=0;i<hole.length;i++)local.push(hole[i])
+  const xs=cluster(0),zs=cluster(1),outer=local.slice(0,b.ring.length),pieces:{x0:number;x1:number;z0:number;z1:number}[]=[]
   for(let j=0;j<zs.length-1;j++){
     let start:number|undefined
     for(let i=0;i<xs.length;i++){
-      const occupied=i<xs.length-1&&pointInRing((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2,local)
+      const occupied=i<xs.length-1&&pointInRing((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2,outer)&&!holes.some(r=>pointInRing((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2,r))
       if(occupied&&start===undefined)start=xs[i]
       if(!occupied&&start!==undefined){
         const previous=pieces.find(p=>p.x0===start&&p.x1===xs[i]&&p.z1===zs[j])
@@ -122,8 +143,16 @@ function courtyardWings(g:SceneGeometry,b:Building) {
     const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
     frame.multiply(new T.Matrix4().makeTranslation(x,0,z)).multiply(new T.Matrix4().makeRotationY(turn));g.frame=frame
     g.box(0,.2,0,w,.4,d,'stone')
-    storey(g,w*.93,d*.8,.4,3.2,Math.min(70,Math.max(1,Math.round(w/3.5))),1,true,true)
-    palaceRoof(g,0,0,w+1,d+1.5,3.6,Math.min(2.1,d*.28))
+    if(residential){
+      g.box(0,1.7,0,w*.95,2.5,d*.75,'plaster')
+      for(const side of [-1,1])for(let x=-w/2+.3;x<w/2;x+=3){
+        g.box(x,1.9,side*d*.4,.16,3,.16,'bark')
+        g.box(x+1.2,1.8,side*d*.4,1.8,1.7,.12,'bark')
+        g.box(x+1.2,1.9,side*d*.41,1.4,1.2,.08,'plaster')
+      }
+      for(const side of [-1,1])g.box(0,3.4,side*d*.4,w,.2,.25,'bark')
+    }else storey(g,w*.93,d*.8,.4,3.2,Math.min(70,Math.max(1,Math.round(w/3.5))),1,true,true)
+    palaceRoof(g,0,0,w+1,d+1.5,3.6,Math.min(2.1,d*.28),residential?'bark':'green')
   }
   g.frame=undefined
 }
@@ -155,7 +184,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   const data=(raw&&typeof raw==='object'?raw:{}) as TourData,g=new SceneGeometry()
   const areas=(Array.isArray(data.areas)?data.areas:[]).filter(a=>finiteRing(a.ring))
   const buildings=(Array.isArray(data.buildings)?data.buildings:[]).filter(b=>finiteRing(b.ring))
-  const anchors=buildings.filter(b=>/^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??''))
+  const anchors=buildings.filter(b=>/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
   const uniqueBuildings=buildings.filter(b=>{
     const c=bounds(b.ring)
     return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
@@ -176,10 +205,15 @@ export function buildTourScene(site:Site, raw:unknown) {
     }
   }
   for(const b of uniqueBuildings){
-    const historic=site.id==='gyeongbokgung'&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||b.kind==='palace'|| /^(자경전|교태전|태원전|장안당|곤녕합|함화당|집경당|옥호루|신무문|동십자각|경복궁 건춘문)$/.test(b.name??'')||b.roof==='hipped-and-gabled'||b.roof==='gabled')
+    const extent=bounds(b.ring)
+    const additionalPalace=/^tour-(127642|126511|126509|126484|127454)$/.test(site.id)&&
+      (site.id!=='tour-127454'||Math.hypot(extent.x,extent.z)<120)
+    const coreCorridor=site.id==='tour-126484'&&!b.name&&Math.hypot(extent.x+38,extent.z+115)<65&&b.ring.length>12
+    const historic=(site.id==='gyeongbokgung'||additionalPalace)&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||coreCorridor||b.kind==='palace'||(additionalPalace&&/^(인정전|명정전|중화전|숭정전|인정문|명정문|중화문|숭정문|흥화문|자정전|자정문|태령전|태령문|운현궁|대한문|함녕전|덕홍전|준명당|즉조당|석어당|함희당)$/.test(b.name??''))|| /^(자경전|교태전|태원전|장안당|곤녕합|함화당|집경당|옥호루|신무문|동십자각|경복궁 건춘문)$/.test(b.name??'')||b.roof==='hipped-and-gabled'||b.roof==='gabled')
     if(site.id==='gyeongbokgung'&&b.name==='향원정')hexPavilion(g,b)
-    else if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??'')))hall(g,b)
-    else if(historic && bounds(b.ring).x>-80 && bounds(b.ring).x<150 && bounds(b.ring).z>-70 && bounds(b.ring).z<300)courtyardWings(g,b)
+    else if(additionalPalace&&b.name==='운현궁')courtyardWings(g,b,true)
+    else if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??'')))hall(g,b,!additionalPalace)
+    else if(historic && (additionalPalace || bounds(b.ring).x>-80 && bounds(b.ring).x<150 && bounds(b.ring).z>-70 && bounds(b.ring).z<300))courtyardWings(g,b)
     else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
     else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
   }
