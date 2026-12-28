@@ -4,7 +4,11 @@ import json, math
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text())
+assert len({s['id'] for s in sites})==len(sites)
 for site in sites:
+    assert site.get('attractionId') and site.get('titleEn')
+    for point in site['points']:
+        assert point.get('descriptionEn') and point.get('titleEn') and point['sourceUrl'].startswith('https://')
     data=json.loads((root/f"public/dioramas/tours/{site['id']}.json").read_text())
     assert data['origin']=={'lat':site['lat'],'lon':site['lon']}
     for key,coords,minpairs in [('buildings','ring',4),('areas','ring',4),('paths','line',2)]:
@@ -21,4 +25,5 @@ for site in sites:
         assert z('광화문')>z('흥례문')>z('근정문')>z('근정전')
         assert any(a.get('osm')=='relation/4005465' and len(a.get('holes',[]))>=1 for a in data['areas'])
         assert len(site['points'])>=10
-    print(f"PASS {site['id']}: {len(data['buildings'])} buildings, {len(data['paths'])} paths, {len(data['areas'])} areas, {len(site['points'])} sourced points")
+    assert sum(len(data[k]) for k in ['buildings','paths','areas'])>0
+print(f"PASS {len(sites)} sites: bounded finite geometry, closed rings, service IDs, bilingual sourced points, Gyeongbokgung order and pond holes")

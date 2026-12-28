@@ -1,0 +1,219 @@
+[
+  {
+    "title": "재궁",
+    "titleEn": "Jaegung",
+    "description": "왕이 제례를 앞두고 몸을 씻고 마음을 가다듬던 곳입니다.",
+    "descriptionEn": "The king washed and prepared here before conducting the ancestral rites.",
+    "contentId": "126510",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5426&slid=16424&tid=43&tlid=135&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5426&slid=16424&tid=43&tlid=135&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=363&slid=1946&tid=43&tlid=136&from=iframe"
+  },
+  {
+    "title": "정전",
+    "titleEn": "Jeongjeon Hall",
+    "description": "긴 지붕 아래 여러 칸이 나란히 이어집니다. 조선 왕과 왕비의 신주를 모신 종묘의 중심 건물입니다.",
+    "descriptionEn": "Look along the unbroken roofline. The chambers beneath it house the spirit tablets of Joseon kings and queens.",
+    "contentId": "126510",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5430&slid=16428&tid=43&tlid=135&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5430&slid=16428&tid=43&tlid=135&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=367&slid=1969&tid=43&tlid=136&from=iframe"
+  },
+  {
+    "title": "영녕전",
+    "titleEn": "Yeongnyeongjeon Hall",
+    "description": "정전에서 옮겨 온 왕과 왕비의 신주를 모신 별묘입니다.",
+    "descriptionEn": "This separate shrine houses royal spirit tablets transferred from the main hall.",
+    "contentId": "126510",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5434&slid=16432&tid=43&tlid=135&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5434&slid=16432&tid=43&tlid=135&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=401&slid=2010&tid=43&tlid=136&from=iframe"
+  },
+  {
+    "title": "대한문",
+    "titleEn": "Daehanmun Gate",
+    "description": "지금은 이 문을 통해 덕수궁으로 들어갑니다. 원래 정문은 궁궐 남쪽의 인화문이었습니다.",
+    "descriptionEn": "This is the main entrance to Deoksugung today. Visitors once entered through Inhwamun Gate to the south.",
+    "contentId": "126509",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5521&slid=16519&tid=2581&tlid=2581&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5521&slid=16519&tid=2581&tlid=2581&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5521&slid=17077&tid=2581&tlid=2645&from=iframe"
+  },
+  {
+    "title": "중화전",
+    "titleEn": "Junghwajeon Hall",
+    "description": "고종이 공식 행사를 열던 덕수궁의 정전입니다.",
+    "descriptionEn": "Emperor Gojong held state ceremonies in this throne hall.",
+    "contentId": "126509",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5524&slid=16522&tid=2581&tlid=2581&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5524&slid=16522&tid=2581&tlid=2581&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5524&slid=17080&tid=2581&tlid=2645&from=iframe"
+  },
+  {
+    "title": "석조전",
+    "titleEn": "Seokjojeon Hall",
+    "description": "고종이 황실을 위해 지은 서양식 건물입니다. 지금은 대한제국역사관으로 쓰입니다.",
+    "descriptionEn": "Emperor Gojong commissioned this Western-style building for the imperial family. It now houses a museum about the Korean Empire.",
+    "contentId": "126509",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5526&slid=16524&tid=2581&tlid=2581&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5526&slid=16524&tid=2581&tlid=2581&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5526&slid=17082&tid=2581&tlid=2645&from=iframe"
+  },
+  {
+    "title": "함녕전",
+    "titleEn": "Hamnyeongjeon Hall",
+    "description": "고종이 머물며 쉬던 침전입니다. 황실 잔치도 이곳에서 열렸습니다.",
+    "descriptionEn": "These were Emperor Gojong’s private quarters. The imperial family also held banquets here.",
+    "contentId": "126509",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5531&slid=16529&tid=2581&tlid=2581&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5531&slid=16529&tid=2581&tlid=2581&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5531&slid=17087&tid=2581&tlid=2645&from=iframe"
+  },
+  {
+    "title": "홍화문",
+    "titleEn": "Honghwamun Gate",
+    "description": "창경궁을 세울 때부터 이 자리를 지켜 온 정문입니다.",
+    "descriptionEn": "Honghwamun has stood at the main entrance to Changgyeonggung since the palace was founded.",
+    "contentId": "126511",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5537&slid=16535&tid=2580&tlid=2580&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5537&slid=16535&tid=2580&tlid=2580&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5537&slid=17053&tid=2580&tlid=2648&from=iframe"
+  },
+  {
+    "title": "명정전",
+    "titleEn": "Myeongjeongjeon Hall",
+    "description": "1616년에 다시 지은 이 건물은 지금 남아 있는 조선 궁궐의 정전 중 가장 오래됐습니다.",
+    "descriptionEn": "Rebuilt in 1616, this is the oldest surviving throne hall of the Joseon palaces.",
+    "contentId": "126511",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5540&slid=16538&tid=2580&tlid=2580&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5540&slid=16538&tid=2580&tlid=2580&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5540&slid=17056&tid=2580&tlid=2648&from=iframe"
+  },
+  {
+    "title": "대온실",
+    "titleEn": "Grand Greenhouse",
+    "description": "1909년에 지은 서양식 온실입니다. 궁궐 전각과 달리 햇빛이 드는 유리 지붕이 눈에 띕니다.",
+    "descriptionEn": "Look for the glass roof of this Western-style greenhouse, built in 1909.",
+    "contentId": "126511",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5555&slid=16553&tid=2580&tlid=2580&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5555&slid=16553&tid=2580&tlid=2580&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5555&slid=17071&tid=2580&tlid=2648&from=iframe"
+  },
+  {
+    "title": "돈화문",
+    "titleEn": "Donhwamun Gate",
+    "description": "창덕궁의 정문입니다. 1412년에 처음 세웠고, 임진왜란 때 불타 1609년에 다시 지었습니다.",
+    "descriptionEn": "The main gate of Changdeokgung was first built in 1412. The present gate dates to 1609.",
+    "contentId": "127642",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5471&slid=16469&tid=2579&tlid=2579&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5471&slid=16469&tid=2579&tlid=2579&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5471&slid=16954&tid=2579&tlid=2618&from=iframe"
+  },
+  {
+    "title": "인정전",
+    "titleEn": "Injeongjeon Hall",
+    "description": "왕이 외국 사신을 맞이하고 국가 의식을 치른 창덕궁의 정전입니다.",
+    "descriptionEn": "The king received foreign envoys and held state ceremonies in this throne hall.",
+    "contentId": "127642",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5482&slid=16480&tid=2579&tlid=2579&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5482&slid=16480&tid=2579&tlid=2579&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5482&slid=16965&tid=2579&tlid=2618&from=iframe"
+  },
+  {
+    "title": "선정전",
+    "titleEn": "Seonjeongjeon Hall",
+    "description": "지붕의 푸른 기와를 찾아보세요. 왕이 신하들과 나랏일을 논의하던 전각입니다.",
+    "descriptionEn": "Look for the blue roof tiles. The king met his officials here to discuss affairs of state.",
+    "contentId": "127642",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5483&slid=16481&tid=2579&tlid=2579&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5483&slid=16481&tid=2579&tlid=2579&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5483&slid=16966&tid=2579&tlid=2618&from=iframe"
+  },
+  {
+    "title": "팔달문",
+    "titleEn": "Paldalmun Gate",
+    "description": "화성의 남문입니다. 바깥쪽에는 성문을 감싸는 반원 모양의 성벽이 있습니다.",
+    "descriptionEn": "A semicircular outer wall protects this southern gate of Hwaseong Fortress.",
+    "contentId": "125555",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1279&slid=3725&tid=352&tlid=1085&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1279&slid=3725&tid=352&tlid=1085&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1279&slid=3726&tid=352&tlid=1086&from=iframe"
+  },
+  {
+    "title": "장안문",
+    "titleEn": "Janganmun Gate",
+    "description": "화성의 북쪽 정문입니다. 아치형 출입구 바깥으로 문을 감싸는 옹성이 보입니다.",
+    "descriptionEn": "This is the northern and principal gate of Hwaseong Fortress. An outer wall curves around the arched entrance.",
+    "contentId": "125555",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1298&slid=3801&tid=352&tlid=1085&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1298&slid=3801&tid=352&tlid=1085&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1298&slid=3802&tid=352&tlid=1086&from=iframe"
+  },
+  {
+    "title": "화홍문",
+    "titleEn": "Hwahongmun Gate",
+    "description": "수원천 물이 성 안으로 흐르도록 만든 북수문입니다. 돌다리 아래로 물길이 이어집니다.",
+    "descriptionEn": "The Suwoncheon Stream enters the fortress beneath the stone arches of this northern floodgate.",
+    "contentId": "125555",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1301&slid=3813&tid=352&tlid=1085&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1301&slid=3813&tid=352&tlid=1085&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1301&slid=3814&tid=352&tlid=1086&from=iframe"
+  },
+  {
+    "title": "방화수류정",
+    "titleEn": "Banghwasuryujeong Pavilion",
+    "description": "화홍문 옆 언덕의 누각입니다. 용연이 내려다보이는 이곳은 비상시 군사를 지휘하던 자리였습니다.",
+    "descriptionEn": "This pavilion overlooks Yongyeon Pond from a hill beside the floodgate. It served as a military command post in emergencies.",
+    "contentId": "125555",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1302&slid=3817&tid=352&tlid=1085&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1302&slid=3817&tid=352&tlid=1085&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1302&slid=3818&tid=352&tlid=1086&from=iframe"
+  },
+  {
+    "title": "북촌 1경",
+    "titleEn": "First View of Bukchon",
+    "description": "돌담 너머 창덕궁 지붕이 보이는 북촌의 첫 번째 전망 지점입니다.",
+    "descriptionEn": "Look over the stone wall for a view of the rooftops of Changdeokgung Palace.",
+    "contentId": "126537",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=578&slid=1235&tid=69&tlid=229&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=578&slid=1235&tid=69&tlid=229&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=578&slid=2144&tid=69&tlid=230&from=iframe"
+  },
+  {
+    "title": "북촌문화센터",
+    "titleEn": "Bukchon Traditional Culture Center",
+    "description": "골목을 걷기 전 북촌의 역사와 마을 정보를 살펴볼 수 있습니다.",
+    "descriptionEn": "Learn about Bukchon and its history here before exploring the neighborhood’s lanes.",
+    "contentId": "126537",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=577&slid=1233&tid=69&tlid=229&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=577&slid=1233&tid=69&tlid=229&from=iframe",
+    "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=577&slid=2143&tid=69&tlid=230&from=iframe"
+  },
+  {
+    "title": "다보탑",
+    "titleEn": "Dabotap Pagoda",
+    "description": "대웅전 앞 동쪽에 있는 탑입니다. 10원 동전에 새겨진 모습과 비교해 보세요.",
+    "descriptionEn": "Look east in front of the main hall for the pagoda depicted on the Korean 10-won coin.",
+    "contentId": "126166",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe"
+  },
+  {
+    "title": "석가탑",
+    "titleEn": "Seokgatap Pagoda",
+    "description": "대웅전 앞 서쪽에 서 있는 삼층 석탑입니다. 맞은편 다보탑과 층마다 달라지는 너비를 비교해 보세요.",
+    "descriptionEn": "This three-story stone pagoda stands west of the courtyard. Compare its tapering tiers with those of Dabotap opposite.",
+    "contentId": "126166",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe"
+  },
+  {
+    "title": "대웅전",
+    "titleEn": "Daeungjeon Hall",
+    "description": "두 탑 뒤편에 자리한 불전입니다. 안에는 석가모니불을 모셨습니다.",
+    "descriptionEn": "This hall behind the two pagodas enshrines a statue of Shakyamuni Buddha.",
+    "contentId": "126166",
+    "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe",
+    "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe"
+  }
+]

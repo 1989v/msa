@@ -18,9 +18,9 @@ The site's centre differs deliberately from the service entrance coordinate:
 37.5796, 126.977 centres the palace estate, including 향원정, in a 1,300m square.
 The radius is the half-width of the extraction square, not a circular clipping mask.
 
-Ten point descriptions were written from their individually opened Korea Tourism
-Organization ODII story pages, linked on each point. Coordinates are centroids of
-matching named OSM building footprints, not ODII listener positions. `audioUrl`
+Point descriptions were written from individually opened Korea Tourism
+Organization ODII story pages, linked on each point. Coordinates are interior points of
+matching named OSM building footprints, or matching named OSM nodes, not ODII listener positions. `audioUrl`
 links to the official audio guide page; it is not a downloadable audio asset.
 No original narration or photos are redistributed. Official palace reference:
 https://royal.khs.go.kr/ROYAL/contents/R701000000.do .
@@ -47,7 +47,7 @@ Full source evidence and catalogue responses are local only under
 ## First-site checks and limits
 
 Minimum gate: valid finite coordinates, closed rings, bounded crop, five unique
-named landmarks, south-to-north gate order, pond island holes, ten sourced points.
+named landmarks, south-to-north gate order, pond island holes, at least ten sourced points.
 `verify.py` checks these invariants; it does not prove surveyed accuracy.
 
 OSM footprint bounding dimensions (metres): 광화문 49.49×13.89;
@@ -62,19 +62,65 @@ accuracy or footprint dimensions. No fidelity score is assigned.
 water surface area 11,939.2m² excluding islands. 향원지 relation/13407146:
 4,831.1m². These are OSM measurements, not official surveyed dimensions.
 No independent elevation, roof plan, wall survey, or facade textures were obtained.
-This is the first representative site; expansion awaits its rendering review.
+The palace was the representative check before the map extraction expanded.
+Other sites have map data; they have not received the same independent photo check.
 
-## Selection denominator
+## Coverage and selection denominator
 
-`fetch-candidates.py` retrieves the first 100 records for each of 17 regions as
-local research inputs. Current API totals may cap at 10,000. Neither this truncated
-page nor the API total is a denominator for “major attractions covered”.
-The committed catalogue currently contains **one** site; it does not claim Seoul
-or national coverage. A curated, explicit candidate list and per-site source/map
-match are required before publishing broader coverage. 광주 and 전남 use legacy
-TourAPI area codes 5 and 38 because sidoCode queries returned no records; 강원 and
-전북 use current codes 51 and 52. These source quirks do not change site identity.
+The explicit curated denominator is **108** candidate attractions: 60 in Seoul,
+3 in each other region. **105** service identities matched (59 Seoul and 46 in
+16 other regions). Each region has at least 2 matched sites. This list is a
+representative editorial selection of palaces, museums, neighbourhoods, markets,
+parks and landmarks; it is not an exhaustive list or a measured popularity rank.
 
-Budget: one PBF extraction and one evidence-based export correction. The correction
-removed overlapping building parts and underground paths using the same source;
-no second full scan or model/score retry occurred.
+Missing catalogue identities: 국립한글박물관, 무등산국립공원, 여수 오동도.
+`selection-report.json` records omissions. The API's first 100 rows were research
+inputs only, not the denominator; reported service totals may cap at 10,000.
+Candidate responses and source evidence remain local, outside the repository.
+
+Exact title matching is the default. Each regional-prefix/suffix variation uses
+an individually reviewed content ID in `select-sites.py`. Prefix matching was
+rejected after it selected restaurants, events, or adjacent museums with similar
+names. In particular 불국사 is 126166, 종묘 126510, 흥인지문 126514,
+감천문화마을 1997221, 수원 화성 125555, 전주 한옥마을 264284 and 하회마을 894027.
+광주/전남 use TourAPI area codes 5/38; 강원/전북 use current sido codes 51/52.
+
+All 105 sites have Korean and English names, service IDs and real OSM geometry.
+**42 bilingual narrated points at 8 sites** have matched source descriptions and
+real OSM positions. The other **97 sites are map-only**. Source-supported points
+are not invented to meet a quota. `coverage-report.json` lists the five missing
+point matches: 종묘 재궁/영녕전, 북촌문화센터, 화성 팔달문/방화수류정.
+These may be missing tags, missing feature types, or outside the chosen crop;
+no ODII listener location is silently substituted for an object location.
+Aliases confirmed in OSM: 석가탑 = 삼층석탑 node/6227294714;
+북촌1경 = 북촌1경 : 창덕궁전경 node/6531321143.
+`kind: feature` marks node locations, which do not establish a building footprint.
+
+The map crops overlap where attractions are neighbours. Most use the catalogue
+coordinate and a 450m square half-width; Gyeongbokgung uses 650m and Hwaseong 750m.
+These are local map windows, not an assertion that an entire mountain, palace,
+fortress or national park fits inside them. No nationwide terrain elevation or
+coastline fill was inferred. Missing OSM features remain missing.
+
+Total JSON geometry: 14,052,295 bytes across 105 files; largest 663,056 bytes.
+This is uncompressed payload size, not a browser performance benchmark.
+
+## National regeneration
+
+```sh
+python3 portal-fe/scripts/tour3d-data/select-sites.py
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/extract-all.py /tmp/jeju-source-1224/korea.osm.pbf
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/assemble.py
+python3 portal-fe/scripts/tour3d-data/verify.py
+```
+
+The national extractor skips existing JSON files; regenerating an existing site
+requires deliberately moving its old artifact aside. `assemble.py` reads the
+separately maintained `gyeongbokgung.site.json` override and curated bilingual
+point facts, then adds current service IDs from the local query cache. All
+sources needed for geometry regeneration are identified above. The query cache
+can be regenerated with `select-sites.py`; no search identifiers are published.
+
+Budget used: one representative PBF extraction; one national extraction stopped
+before output when identity errors were found; one corrected national extraction.
+No further nationwide retry or fidelity scoring is scheduled.

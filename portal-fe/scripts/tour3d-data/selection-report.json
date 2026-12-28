@@ -1,0 +1,22 @@
+{
+  "denominator": 108,
+  "matched": 105,
+  "omissions": [
+    {
+      "region": "서울",
+      "target": "국립한글박물관",
+      "reason": "no reviewed exact service identity"
+    },
+    {
+      "region": "광주",
+      "target": "무등산국립공원",
+      "reason": "no reviewed exact service identity"
+    },
+    {
+      "region": "전남",
+      "target": "여수 오동도",
+      "reason": "no reviewed exact service identity"
+    }
+  ],
+  "method": "Explicit representative list resolved by exact title or individually reviewed service content ID within region; not a popularity ranking or exhaustive Seoul coverage."
+}

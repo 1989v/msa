@@ -18,74 +18,313 @@
       {
         "id": "way-170199440",
         "title": "광화문",
-        "lat": 37.575932,
-        "lon": 126.9768153,
-        "description": "경복궁 남쪽의 정문입니다. 문 밖으로는 조선의 주요 관청이 늘어선 육조거리가 이어졌습니다.",
+        "titleEn": "Gwanghwamun Gate",
+        "lat": 37.5759259,
+        "lon": 126.976816,
+        "description": "경복궁 남쪽의 정문입니다. 세 개의 아치형 문 위에 중층 누각을 올렸으며, 궁궐과 도성의 중심 거리를 잇습니다.",
+        "descriptionEn": "The southern main gate of Gyeongbokgung has a two-storey pavilion above three arched entrances. It links the palace with the main avenue of the capital.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5379&slid=16377&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5379&slid=16377&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5379&slid=16377&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5379&slid=16916&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-1583598361",
+        "title": "흥례문",
+        "titleEn": "Heungnyemun Gate",
+        "lat": 37.5769583,
+        "lon": 126.9769038,
+        "description": "광화문을 지나 근정전으로 향할 때 만나는 문입니다. 안쪽의 영제교와 근정문을 거쳐 근정전 앞마당으로 이어집니다.",
+        "descriptionEn": "This gate stands between Gwanghwamun and the throne-hall precinct. Beyond it, Yeongjegyo Bridge and Geunjeongmun lead to the courtyard of Geunjeongjeon.",
+        "sourceUrl": "https://royal.khs.go.kr/ROYAL/contents/R701000000.do",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5871&slid=16918&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-279958876",
         "title": "근정문",
-        "lat": 37.5777277,
-        "lon": 126.976946,
-        "description": "근정전으로 들어가는 문입니다. 새 임금의 즉위식 등 왕실의 큰 행사가 열렸습니다.",
+        "titleEn": "Geunjeongmun Gate",
+        "lat": 37.577738,
+        "lon": 126.9769467,
+        "description": "근정전 앞마당으로 들어가는 문입니다. 조선시대에는 왕의 즉위와 같은 국가 의례가 이곳에서 열렸습니다.",
+        "descriptionEn": "This gate opens onto the courtyard of Geunjeongjeon. Important state ceremonies, including royal accessions, took place here.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5381&slid=16379&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5381&slid=16379&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5381&slid=16379&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5381&slid=16920&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "odii-5382",
+        "title": "근정전 조정",
+        "titleEn": "Geunjeongjeon Courtyard",
+        "lat": 37.57813,
+        "lon": 126.976915,
+        "description": "문무 관리들이 품계에 따라 줄지어 서서 조회에 참석하던 마당입니다. 양쪽의 품계석과 표면이 거친 박석에서 궁궐 의례의 질서를 볼 수 있습니다.",
+        "descriptionEn": "Officials assembled by rank in this courtyard for royal audiences. Rank stones and the rough granite paving preserve the order of palace ceremonies.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5382&slid=16380&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5382&slid=16380&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5382&slid=16921&tid=2573&tlid=2615&from=iframe",
+        "kind": "feature"
+      },
+      {
+        "id": "odii-5383",
+        "title": "근정전 월대",
+        "titleEn": "Geunjeongjeon Stone Terrace",
+        "lat": 37.578334,
+        "lon": 126.976958,
+        "description": "근정전을 받치는 두 단의 돌기단입니다. 난간과 모서리에 놓인 동물 조각에는 왕과 궁궐을 지키려는 뜻이 담겨 있습니다.",
+        "descriptionEn": "A two-tier stone terrace supports Geunjeongjeon. Animals carved along its balustrades and corners symbolize protection for the king and palace.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5383&slid=16381&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5383&slid=16381&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5383&slid=16922&tid=2573&tlid=2615&from=iframe",
+        "kind": "feature"
       },
       {
         "id": "way-170199428",
         "title": "근정전",
+        "titleEn": "Geunjeongjeon Hall",
         "lat": 37.5785445,
-        "lon": 126.9769904,
-        "description": "왕이 공식 의식을 주관하던 경복궁의 정전입니다. 내부 어좌 뒤에는 해와 달, 다섯 봉우리를 그린 병풍이 놓여 있습니다.",
+        "lon": 126.9769905,
+        "description": "조선의 중요한 국가 의식을 치르던 경복궁의 정전입니다. 이름에는 부지런히 정치를 하라는 뜻이 있으며, 안쪽에는 왕의 자리와 일월오봉도가 놓여 있습니다.",
+        "descriptionEn": "The main throne hall hosted major state ceremonies. Its name urges diligence in government, while the royal throne stands before a screen of the sun, moon and five peaks.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5384&slid=16382&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5384&slid=16382&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5384&slid=16382&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5384&slid=16923&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-170199423",
         "title": "사정전",
+        "titleEn": "Sajeongjeon Hall",
         "lat": 37.579067,
         "lon": 126.9770037,
-        "description": "왕이 신하들과 나랏일을 논의하던 편전입니다. 이름에는 깊이 생각하며 정치를 하라는 뜻이 담겨 있습니다.",
+        "description": "왕이 신하들과 나랏일을 의논하던 편전입니다. 이름에는 깊이 생각해 바른 정치를 하라는 뜻이 담겨 있습니다.",
+        "descriptionEn": "The king discussed affairs of state with officials in this council hall. Its name emphasizes thoughtful government.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5385&slid=16383&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5385&slid=16383&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5385&slid=16383&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5385&slid=16924&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-170199477",
         "title": "강녕전",
+        "titleEn": "Gangnyeongjeon Hall",
         "lat": 37.5795301,
         "lon": 126.9770238,
-        "description": "왕이 생활하며 쉬던 침전입니다. 강녕은 몸이 건강하고 마음이 편안하다는 뜻입니다.",
+        "description": "경복궁 내전에서 왕이 생활하고 잠을 자던 전각입니다. 강녕은 몸이 건강하고 마음이 편안한 상태를 뜻합니다.",
+        "descriptionEn": "This hall in the inner palace served as the king’s living and sleeping quarters. Its name expresses health and peace of mind.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5386&slid=16384&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5386&slid=16384&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5386&slid=16384&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5386&slid=16925&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-279961704",
         "title": "교태전",
-        "lat": 37.5799157,
-        "lon": 126.9770581,
-        "description": "왕비가 생활하던 경복궁의 침전입니다. 건물 뒤로 아미산 정원이 이어집니다.",
+        "titleEn": "Gyotaejeon Hall",
+        "lat": 37.5799069,
+        "lon": 126.9770577,
+        "description": "왕비가 생활하던 침전으로, 중궁전이라고도 불렸습니다. 뒤뜰의 아미산과 이어지며 지붕에는 용마루를 두지 않았습니다.",
+        "descriptionEn": "The queen’s residential hall was also known as Junggungjeon. It faces the Amisan garden at the rear and has no raised ridge beam on its roof.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5387&slid=16385&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5387&slid=16385&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5387&slid=16385&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5387&slid=16926&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
-        "id": "way-170199467",
-        "title": "수정전",
-        "lat": 37.5789718,
-        "lon": 126.9759506,
-        "description": "경회루 남쪽에 자리한 전각입니다. 집현전이 있던 자리에 세워졌으며, 갑오개혁 때 군국기무처가 사용했습니다.",
-        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe"
+        "id": "way-170199447",
+        "title": "흠경각",
+        "titleEn": "Heumgyeonggak Pavilion",
+        "lat": 37.5797504,
+        "lon": 126.9766068,
+        "description": "세종 때 시간과 절기를 알려주는 물시계 옥루를 두었던 전각입니다. 날씨와 관계없이 시간을 알 수 있게 한 과학 기구를 보호하던 공간입니다.",
+        "descriptionEn": "This pavilion once housed Ongnu, a water clock built during King Sejong’s reign. The clock kept time regardless of weather and displayed seasonal changes.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5389&slid=16387&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5389&slid=16387&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5389&slid=16928&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-170199463",
+        "title": "함원전",
+        "titleEn": "Hamwonjeon Hall",
+        "lat": 37.5799736,
+        "lon": 126.9766183,
+        "description": "조선 초기 왕실의 불교 의례와 관련된 전각입니다. 유교를 국가 이념으로 삼았던 조선 궁궐 안에 남은 왕실 불교의 흔적을 전합니다.",
+        "descriptionEn": "This hall is associated with Buddhist rites of the early Joseon court. It recalls royal Buddhist practice within a palace governed by Confucian ideals.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5390&slid=16388&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5390&slid=16388&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5390&slid=16929&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-170199400",
         "title": "자경전",
-        "lat": 37.5802931,
-        "lon": 126.9780535,
-        "description": "고종의 양어머니인 신정왕후를 위해 마련한 전각입니다. 동쪽 누각인 청연루와 협경당이 함께 자리합니다.",
+        "titleEn": "Jagyeongjeon Hall",
+        "lat": 37.5803224,
+        "lon": 126.9780248,
+        "description": "고종의 양어머니인 신정왕후를 위해 마련한 대비전입니다. 동쪽으로 이어지는 청연루와 협경당도 대비의 생활 공간을 이루었습니다.",
+        "descriptionEn": "This residence was prepared for Queen Dowager Sinjeong, King Gojong’s adoptive mother. Cheongyeonnu and Hyeopgyeongdang to the east formed part of her quarters.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5392&slid=16390&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5392&slid=16390&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5392&slid=16390&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5392&slid=16931&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-842192001",
+        "title": "향원정",
+        "titleEn": "Hyangwonjeong Pavilion",
+        "lat": 37.5823817,
+        "lon": 126.9770503,
+        "description": "향원지 가운데 섬에 세운 육각형의 중층 정자입니다. 북쪽에서 섬으로 이어지는 취향교와 함께 궁궐 뒤뜰의 풍경을 이룹니다.",
+        "descriptionEn": "A two-storey hexagonal pavilion stands on an island in Hyangwonji Pond. Chwihyanggyo Bridge connects the island to the northern shore.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5394&slid=16933&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-279961004",
+        "title": "건청궁",
+        "titleEn": "Geoncheonggung Residence",
+        "lat": 37.5830459,
+        "lon": 126.976966,
+        "description": "고종이 1873년에 마련한 궁궐 안의 별도 거처입니다. 고종과 명성황후가 생활했으며, 1895년 을미사변이 일어난 장소이기도 합니다.",
+        "descriptionEn": "King Gojong established this separate residence within the palace in 1873. He and Queen Myeongseong lived here; the queen was assassinated in the complex in 1895.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5395&slid=16393&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5395&slid=16393&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5395&slid=16934&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-224707447",
+        "title": "집옥재",
+        "titleEn": "Jibokjae Hall",
+        "lat": 37.5834344,
+        "lon": 126.9760855,
+        "description": "고종의 서재이자 책과 어진을 보관하던 전각입니다. 청나라 건축의 영향을 받은 외관과 세로로 쓴 현판이 다른 궁궐 전각과 구별됩니다.",
+        "descriptionEn": "This hall served as King Gojong’s library and housed books and royal portraits. Qing-influenced architecture and a vertically written nameboard distinguish it from nearby halls.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5396&slid=16394&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5396&slid=16394&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5396&slid=16935&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-279963625",
+        "title": "신무문",
+        "titleEn": "Sinmumun Gate",
+        "lat": 37.5835374,
+        "lon": 126.9755205,
+        "description": "경복궁의 북문입니다. 이름은 북쪽을 지키는 사신인 현무와 관련이 있습니다.",
+        "descriptionEn": "The northern gate of Gyeongbokgung takes its name from Hyeonmu, the guardian associated with the north.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5397&slid=16395&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5397&slid=16395&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5397&slid=16936&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-279963612",
+        "title": "태원전",
+        "titleEn": "Taewonjeon Hall",
+        "lat": 37.5825908,
+        "lon": 126.9741507,
+        "description": "고종 때 경복궁을 중건하며 세운 전각입니다. 왕실의 장례에서 관을 모시는 빈전으로 쓰였습니다.",
+        "descriptionEn": "Built during the reconstruction of Gyeongbokgung under King Gojong, this hall served as a royal mortuary where a coffin was kept before burial.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5398&slid=16396&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5398&slid=16396&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5398&slid=16937&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "odii-5399",
+        "title": "경회루 연못",
+        "titleEn": "Gyeonghoeru Pond",
+        "lat": 37.5797246,
+        "lon": 126.9753112,
+        "description": "근정전 서쪽의 큰 연못입니다. 경회루와 작은 인공섬, 물가의 수목이 어우러져 왕실 연회의 배경이 되었습니다.",
+        "descriptionEn": "This large pond lies west of Geunjeongjeon. Gyeonghoeru Pavilion, small artificial islands and waterside trees formed the setting for royal banquets.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5399&slid=16938&tid=2573&tlid=2615&from=iframe",
+        "kind": "feature"
+      },
+      {
+        "id": "way-170199467",
+        "title": "수정전",
+        "titleEn": "Sujeongjeon Hall",
+        "lat": 37.5789718,
+        "lon": 126.9759506,
+        "description": "경회루 남쪽에 남아 있는 궐내각사 전각입니다. 갑오개혁 때에는 군국기무처가 이곳을 사용했습니다.",
+        "descriptionEn": "This hall south of Gyeonghoeru survives from the palace’s government offices. It housed the reform council during the Gabo Reforms.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5400&slid=16941&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "relation-18542359",
+        "title": "영추문",
+        "titleEn": "Yeongchumun Gate",
+        "lat": 37.5787617,
+        "lon": 126.974068,
+        "description": "경복궁 서쪽의 문입니다. 가을을 맞이한다는 이름은 서쪽을 가을과 연결한 전통적 방위 개념에서 나왔습니다.",
+        "descriptionEn": "The western gate’s name means welcoming autumn. It reflects the traditional association between the west and the season of autumn.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5401&slid=16399&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5401&slid=16399&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5401&slid=16942&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "relation-6647165",
+        "title": "소주방",
+        "titleEn": "Sojubang Royal Kitchens",
+        "lat": 37.5794784,
+        "lon": 126.9779276,
+        "description": "왕실의 식사와 잔치 음식을 준비하던 공간입니다. 내소주방과 외소주방 등 여러 건물이 서로 다른 음식 준비를 맡았습니다.",
+        "descriptionEn": "These royal kitchens prepared daily meals and ceremonial banquets. Separate buildings, including Naesojubang and Oesojubang, handled different kinds of food.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5402&slid=16400&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5402&slid=16400&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5402&slid=16943&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-170199448",
+        "title": "동궁 일대",
+        "titleEn": "Eastern Palace",
+        "lat": 37.5790205,
+        "lon": 126.9779361,
+        "description": "왕세자와 세자빈이 생활하던 공간입니다. 자선당은 침소로, 비현각은 세자가 업무를 보는 곳으로 쓰였습니다.",
+        "descriptionEn": "The crown prince and princess lived in this eastern precinct. Jaseondang served as their residence, while Bihyeongak was used for the prince’s official work.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5403&slid=16401&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5403&slid=16401&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5403&slid=16944&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-279963624",
+        "title": "건춘문",
+        "titleEn": "Geonchunmun Gate",
+        "lat": 37.578136,
+        "lon": 126.9793395,
+        "description": "경복궁 동쪽의 문입니다. 봄을 세운다는 이름은 동쪽을 봄과 연결한 뜻이며, 문 천장에는 청룡이 그려져 있습니다.",
+        "descriptionEn": "The eastern gate’s name links the east with spring. A blue dragon, guardian of the east, is painted on its ceiling.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5404&slid=16402&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5404&slid=16402&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5404&slid=16945&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      },
+      {
+        "id": "way-236942291",
+        "title": "동십자각",
+        "titleEn": "Dongsipjagak Watchtower",
+        "lat": 37.5761007,
+        "lon": 126.9794265,
+        "description": "궁궐 남동쪽 모서리를 지키던 망루입니다. 궁궐 담장과 연결되어 있었지만 도로가 생기며 지금은 따로 떨어져 있습니다.",
+        "descriptionEn": "This watchtower guarded the palace’s southeastern corner. Once joined to the palace wall, it now stands separately amid surrounding roads.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5405&slid=16403&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5405&slid=16403&tid=2573&tlid=2573&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5405&slid=16946&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
       },
       {
         "id": "way-170199469",
@@ -94,18 +333,2461 @@
         "lon": 126.9759667,
         "description": "근정전 서쪽 연못에 자리한 누각입니다. 외국 사신을 맞이하는 잔치 등 국가의 큰 연회가 열렸습니다.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe"
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe",
+        "titleEn": "Gyeonghoeru Pavilion",
+        "descriptionEn": "The pavilion west of Geunjeongjeon hosted major royal banquets and receptions for foreign envoys.",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5872&slid=16940&tid=2573&tlid=2615&from=iframe",
+        "kind": "building"
+      }
+    ],
+    "level": "landmark",
+    "titleEn": "Gyeongbokgung Palace",
+    "pointPlacementSources": [
+      {
+        "id": "way-170199440",
+        "title": "광화문",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199440",
+        "mappedFeature": "광화문",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279958876",
+        "title": "근정문",
+        "sourceUrl": "https://www.openstreetmap.org/way/279958876",
+        "mappedFeature": "근정문",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "odii-5382",
+        "title": "근정전 조정",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5382&slid=16380&tid=2573&tlid=2573",
+        "mappedFeature": "근정전 조정",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "odii-5383",
+        "title": "근정전 월대",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5383&slid=16381&tid=2573&tlid=2573",
+        "mappedFeature": "근정전 월대",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199428",
+        "title": "근정전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199428",
+        "mappedFeature": "근정전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199423",
+        "title": "사정전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199423",
+        "mappedFeature": "사정전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199477",
+        "title": "강녕전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199477",
+        "mappedFeature": "강녕전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279961704",
+        "title": "교태전",
+        "sourceUrl": "https://www.openstreetmap.org/way/279961704",
+        "mappedFeature": "교태전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199447",
+        "title": "흠경각",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199447",
+        "mappedFeature": "흠경각",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199463",
+        "title": "함원전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199463",
+        "mappedFeature": "함원전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199400",
+        "title": "자경전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199400",
+        "mappedFeature": "자경전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
       },
       {
         "id": "way-842192001",
         "title": "향원정",
-        "lat": 37.5823799,
-        "lon": 126.9770501,
-        "description": "향원지 가운데 섬에 세운 정자입니다. 섬으로 건너가는 취향교는 복원 공사를 거쳐 원래 자리로 돌아왔습니다.",
-        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe",
-        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe"
+        "sourceUrl": "https://www.openstreetmap.org/way/842192001",
+        "mappedFeature": "향원정",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279961004",
+        "title": "건청궁",
+        "sourceUrl": "https://www.openstreetmap.org/way/279961004",
+        "mappedFeature": "장안당",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-224707447",
+        "title": "집옥재",
+        "sourceUrl": "https://www.openstreetmap.org/way/224707447",
+        "mappedFeature": "집옥재",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279963625",
+        "title": "신무문",
+        "sourceUrl": "https://www.openstreetmap.org/way/279963625",
+        "mappedFeature": "신무문",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279963612",
+        "title": "태원전",
+        "sourceUrl": "https://www.openstreetmap.org/way/279963612",
+        "mappedFeature": "태원전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "odii-5399",
+        "title": "경회루 연못",
+        "sourceUrl": "https://www.openstreetmap.org/relation/4005465",
+        "mappedFeature": "경회루 연못",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199467",
+        "title": "수정전",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199467",
+        "mappedFeature": "수정전",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "relation-18542359",
+        "title": "영추문",
+        "sourceUrl": "https://www.openstreetmap.org/relation/18542359",
+        "mappedFeature": "영추문",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "relation-6647165",
+        "title": "소주방",
+        "sourceUrl": "https://www.openstreetmap.org/relation/6647165",
+        "mappedFeature": "내소주방",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-170199448",
+        "title": "동궁 일대",
+        "sourceUrl": "https://www.openstreetmap.org/way/170199448",
+        "mappedFeature": "자선당",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-279963624",
+        "title": "건춘문",
+        "sourceUrl": "https://www.openstreetmap.org/way/279963624",
+        "mappedFeature": "경복궁 건춘문",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-236942291",
+        "title": "동십자각",
+        "sourceUrl": "https://www.openstreetmap.org/way/236942291",
+        "mappedFeature": "동십자각",
+        "locationMeaning": "Mapped building point; district entries use a named building within that district."
+      },
+      {
+        "id": "way-1583598361",
+        "title": "흥례문",
+        "sourceUrl": "https://www.openstreetmap.org/way/1583598361",
+        "mappedFeature": "흥례문"
       }
     ],
-    "level": "landmark"
+    "unplacedStories": [
+      {
+        "title": "영제교",
+        "sid": "5380",
+        "reason": "No independently verified mapped geometry; ODII coordinates require validation."
+      },
+      {
+        "title": "교태전 아미산",
+        "sid": "5388",
+        "reason": "No independently verified mapped geometry; ODII coordinates require validation."
+      },
+      {
+        "title": "자경전 꽃담",
+        "sid": "5391",
+        "reason": "No independently verified mapped geometry; ODII coordinates require validation."
+      },
+      {
+        "title": "자경전 십장생 굴뚝",
+        "sid": "5393",
+        "reason": "No independently verified mapped geometry; ODII coordinates require validation."
+      }
+    ],
+    "attractionId": "1",
+    "alternateId": "21"
+  },
+  {
+    "id": "tour-127642",
+    "title": "창덕궁과 후원 [유네스코 세계유산]",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5776507425,
+    "lon": 126.990230631,
+    "radius": 450,
+    "aliases": [
+      "창덕궁과 후원"
+    ],
+    "contentIds": [
+      "127642"
+    ],
+    "points": [
+      {
+        "id": "way-170199455",
+        "lat": 37.5778607,
+        "lon": 126.98998050355051,
+        "kind": "building",
+        "title": "돈화문",
+        "titleEn": "Donhwamun Gate",
+        "description": "창덕궁의 정문입니다. 1412년에 처음 세웠고, 임진왜란 때 불타 1609년에 다시 지었습니다.",
+        "descriptionEn": "The main gate of Changdeokgung was first built in 1412. The present gate dates to 1609.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5471&slid=16469&tid=2579&tlid=2579&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5471&slid=16469&tid=2579&tlid=2579&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5471&slid=16954&tid=2579&tlid=2618&from=iframe"
+      },
+      {
+        "id": "way-380863259",
+        "lat": 37.579395250000005,
+        "lon": 126.99109838216415,
+        "kind": "building",
+        "title": "인정전",
+        "titleEn": "Injeongjeon Hall",
+        "description": "왕이 외국 사신을 맞이하고 국가 의식을 치른 창덕궁의 정전입니다.",
+        "descriptionEn": "The king received foreign envoys and held state ceremonies in this throne hall.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5482&slid=16480&tid=2579&tlid=2579&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5482&slid=16480&tid=2579&tlid=2579&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5482&slid=16965&tid=2579&tlid=2618&from=iframe"
+      },
+      {
+        "id": "way-787987125",
+        "lat": 37.57965525,
+        "lon": 126.99172255670258,
+        "kind": "building",
+        "title": "선정전",
+        "titleEn": "Seonjeongjeon Hall",
+        "description": "지붕의 푸른 기와를 찾아보세요. 왕이 신하들과 나랏일을 논의하던 전각입니다.",
+        "descriptionEn": "Look for the blue roof tiles. The king met his officials here to discuss affairs of state.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5483&slid=16481&tid=2579&tlid=2579&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5483&slid=16481&tid=2579&tlid=2579&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5483&slid=16966&tid=2579&tlid=2618&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Changdeokgung Palace and Secret Garden",
+    "attractionId": "4490"
+  },
+  {
+    "id": "tour-126511",
+    "title": "창경궁",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5789336838,
+    "lon": 126.9964634775,
+    "radius": 450,
+    "aliases": [
+      "창경궁"
+    ],
+    "contentIds": [
+      "126511"
+    ],
+    "points": [
+      {
+        "id": "way-380863258",
+        "lat": 37.578861,
+        "lon": 126.99640585878713,
+        "kind": "building",
+        "title": "홍화문",
+        "titleEn": "Honghwamun Gate",
+        "description": "창경궁을 세울 때부터 이 자리를 지켜 온 정문입니다.",
+        "descriptionEn": "Honghwamun has stood at the main entrance to Changgyeonggung since the palace was founded.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5537&slid=16535&tid=2580&tlid=2580&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5537&slid=16535&tid=2580&tlid=2580&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5537&slid=17053&tid=2580&tlid=2648&from=iframe"
+      },
+      {
+        "id": "way-380863260",
+        "lat": 37.5787659,
+        "lon": 126.99492719928519,
+        "kind": "building",
+        "title": "명정전",
+        "titleEn": "Myeongjeongjeon Hall",
+        "description": "1616년에 다시 지은 이 건물은 지금 남아 있는 조선 궁궐의 정전 중 가장 오래됐습니다.",
+        "descriptionEn": "Rebuilt in 1616, this is the oldest surviving throne hall of the Joseon palaces.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5540&slid=16538&tid=2580&tlid=2580&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5540&slid=16538&tid=2580&tlid=2580&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5540&slid=17056&tid=2580&tlid=2648&from=iframe"
+      },
+      {
+        "id": "way-170403825",
+        "lat": 37.58294145,
+        "lon": 126.99402045530974,
+        "kind": "building",
+        "title": "대온실",
+        "titleEn": "Grand Greenhouse",
+        "description": "1909년에 지은 서양식 온실입니다. 궁궐 전각과 달리 햇빛이 드는 유리 지붕이 눈에 띕니다.",
+        "descriptionEn": "Look for the glass roof of this Western-style greenhouse, built in 1909.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5555&slid=16553&tid=2580&tlid=2580&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5555&slid=16553&tid=2580&tlid=2580&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5555&slid=17071&tid=2580&tlid=2648&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Changgyeonggung Palace",
+    "attractionId": "8654",
+    "alternateId": "13865"
+  },
+  {
+    "id": "tour-126509",
+    "title": "덕수궁",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.565054919430565,
+    "lon": 126.97657463444833,
+    "radius": 450,
+    "aliases": [
+      "덕수궁"
+    ],
+    "contentIds": [
+      "126509"
+    ],
+    "points": [
+      {
+        "id": "way-377289797",
+        "lat": 37.56502585,
+        "lon": 126.9765474876559,
+        "kind": "building",
+        "title": "대한문",
+        "titleEn": "Daehanmun Gate",
+        "description": "지금은 이 문을 통해 덕수궁으로 들어갑니다. 원래 정문은 궁궐 남쪽의 인화문이었습니다.",
+        "descriptionEn": "This is the main entrance to Deoksugung today. Visitors once entered through Inhwamun Gate to the south.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5521&slid=16519&tid=2581&tlid=2581&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5521&slid=16519&tid=2581&tlid=2581&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5521&slid=17077&tid=2581&tlid=2645&from=iframe"
+      },
+      {
+        "id": "way-181574577",
+        "lat": 37.56581165,
+        "lon": 126.97482321283293,
+        "kind": "building",
+        "title": "중화전",
+        "titleEn": "Junghwajeon Hall",
+        "description": "고종이 공식 행사를 열던 덕수궁의 정전입니다.",
+        "descriptionEn": "Emperor Gojong held state ceremonies in this throne hall.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5524&slid=16522&tid=2581&tlid=2581&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5524&slid=16522&tid=2581&tlid=2581&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5524&slid=17080&tid=2581&tlid=2645&from=iframe"
+      },
+      {
+        "id": "relation-19357693",
+        "lat": 37.566343599999996,
+        "lon": 126.9742419317962,
+        "kind": "building",
+        "title": "석조전",
+        "titleEn": "Seokjojeon Hall",
+        "description": "고종이 황실을 위해 지은 서양식 건물입니다. 지금은 대한제국역사관으로 쓰입니다.",
+        "descriptionEn": "Emperor Gojong commissioned this Western-style building for the imperial family. It now houses a museum about the Korean Empire.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5526&slid=16524&tid=2581&tlid=2581&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5526&slid=16524&tid=2581&tlid=2581&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5526&slid=17082&tid=2581&tlid=2645&from=iframe"
+      },
+      {
+        "id": "way-381755270",
+        "lat": 37.565981900000004,
+        "lon": 126.97589421161898,
+        "kind": "building",
+        "title": "함녕전",
+        "titleEn": "Hamnyeongjeon Hall",
+        "description": "고종이 머물며 쉬던 침전입니다. 황실 잔치도 이곳에서 열렸습니다.",
+        "descriptionEn": "These were Emperor Gojong’s private quarters. The imperial family also held banquets here.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5531&slid=16529&tid=2581&tlid=2581&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5531&slid=16529&tid=2581&tlid=2581&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=5531&slid=17087&tid=2581&tlid=2645&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Deoksugung Palace",
+    "attractionId": "5201",
+    "alternateId": "13816"
+  },
+  {
+    "id": "tour-126484",
+    "title": "경희궁",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5703879399457,
+    "lon": 126.968491756842,
+    "radius": 450,
+    "aliases": [
+      "경희궁"
+    ],
+    "contentIds": [
+      "126484"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gyeonghuigung Palace",
+    "attractionId": "7861",
+    "alternateId": "14396"
+  },
+  {
+    "id": "tour-126510",
+    "title": "종묘 [유네스코 세계유산]",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5709802173,
+    "lon": 126.9951311023,
+    "radius": 450,
+    "aliases": [
+      "종묘"
+    ],
+    "contentIds": [
+      "126510"
+    ],
+    "points": [
+      {
+        "id": "way-170403802",
+        "lat": 37.574917600000006,
+        "lon": 126.99393038588049,
+        "kind": "building",
+        "title": "정전",
+        "titleEn": "Jeongjeon Hall",
+        "description": "긴 지붕 아래 여러 칸이 나란히 이어집니다. 조선 왕과 왕비의 신주를 모신 종묘의 중심 건물입니다.",
+        "descriptionEn": "Look along the unbroken roofline. The chambers beneath it house the spirit tablets of Joseon kings and queens.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5430&slid=16428&tid=43&tlid=135&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5430&slid=16428&tid=43&tlid=135&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=367&slid=1969&tid=43&tlid=136&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Jongmyo Shrine",
+    "attractionId": "4487",
+    "alternateId": "13864"
+  },
+  {
+    "id": "tour-127454",
+    "title": "서울 운현궁",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5764588036,
+    "lon": 126.9871421746,
+    "radius": 450,
+    "aliases": [
+      "서울 운현궁"
+    ],
+    "contentIds": [
+      "127454"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Unhyeongung Royal Residence",
+    "attractionId": "77",
+    "alternateId": "13863"
+  },
+  {
+    "id": "tour-126537",
+    "title": "북촌한옥마을",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5790529392,
+    "lon": 126.9867060298,
+    "radius": 450,
+    "aliases": [
+      "북촌한옥마을"
+    ],
+    "contentIds": [
+      "126537"
+    ],
+    "points": [
+      {
+        "id": "node-6531321143",
+        "lat": 37.57926,
+        "lon": 126.9884182,
+        "kind": "feature",
+        "title": "북촌 1경",
+        "titleEn": "First View of Bukchon",
+        "description": "돌담 너머 창덕궁 지붕이 보이는 북촌의 첫 번째 전망 지점입니다.",
+        "descriptionEn": "Look over the stone wall for a view of the rooftops of Changdeokgung Palace.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=578&slid=1235&tid=69&tlid=229&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=578&slid=1235&tid=69&tlid=229&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=578&slid=2144&tid=69&tlid=230&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Bukchon Hanok Village",
+    "attractionId": "114",
+    "alternateId": "14176"
+  },
+  {
+    "id": "tour-126535",
+    "title": "남산서울타워",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5510545366352,
+    "lon": 126.987882083295,
+    "radius": 450,
+    "aliases": [
+      "남산서울타워"
+    ],
+    "contentIds": [
+      "126535"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "N Seoul Tower",
+    "attractionId": "4",
+    "alternateId": "13763"
+  },
+  {
+    "id": "tour-126485",
+    "title": "남산공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5556863093,
+    "lon": 126.9922311881,
+    "radius": 450,
+    "aliases": [
+      "남산공원"
+    ],
+    "contentIds": [
+      "126485"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Namsan Park",
+    "attractionId": "9"
+  },
+  {
+    "id": "tour-129507",
+    "title": "청계천",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5696470253,
+    "lon": 127.00507432,
+    "radius": 450,
+    "aliases": [
+      "청계천"
+    ],
+    "contentIds": [
+      "129507"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Cheonggyecheon Stream",
+    "attractionId": "4670",
+    "alternateId": "14418"
+  },
+  {
+    "id": "tour-2470006",
+    "title": "동대문디자인플라자(DDP)",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.566107632,
+    "lon": 127.0095709797,
+    "radius": 450,
+    "aliases": [
+      "동대문디자인플라자"
+    ],
+    "contentIds": [
+      "2470006"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Dongdaemun Design Plaza",
+    "attractionId": "9856"
+  },
+  {
+    "id": "tour-129703",
+    "title": "국립중앙박물관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.521116788705534,
+    "lon": 126.97911242871115,
+    "radius": 450,
+    "aliases": [
+      "국립중앙박물관"
+    ],
+    "contentIds": [
+      "129703"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "National Museum of Korea",
+    "attractionId": "16037",
+    "alternateId": "18049"
+  },
+  {
+    "id": "tour-1934593",
+    "title": "국립현대미술관 서울",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5786500878,
+    "lon": 126.9800038741,
+    "radius": 450,
+    "aliases": [
+      "국립현대미술관 서울"
+    ],
+    "contentIds": [
+      "1934593"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "MMCA Seoul",
+    "attractionId": "17724"
+  },
+  {
+    "id": "tour-130071",
+    "title": "서울시립미술관 서소문본관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5641082438607,
+    "lon": 126.97367754109,
+    "radius": 450,
+    "aliases": [
+      "서울시립미술관"
+    ],
+    "contentIds": [
+      "130071"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Museum of Art, Seosomun",
+    "attractionId": "16592"
+  },
+  {
+    "id": "tour-130431",
+    "title": "전쟁기념관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5373270838,
+    "lon": 126.9784385198,
+    "radius": 450,
+    "aliases": [
+      "전쟁기념관"
+    ],
+    "contentIds": [
+      "130431"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "War Memorial of Korea",
+    "attractionId": "17092",
+    "alternateId": "18347"
+  },
+  {
+    "id": "tour-2492348",
+    "title": "롯데월드타워 서울스카이",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.512525,
+    "lon": 127.102322,
+    "radius": 450,
+    "aliases": [
+      "롯데월드타워 서울스카이"
+    ],
+    "contentIds": [
+      "2492348"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Sky, Lotte World Tower",
+    "attractionId": "7081"
+  },
+  {
+    "id": "tour-126498",
+    "title": "롯데월드 어드벤처",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5112974856,
+    "lon": 127.0978836077,
+    "radius": 450,
+    "aliases": [
+      "롯데월드 어드벤처"
+    ],
+    "contentIds": [
+      "126498"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Lotte World Adventure",
+    "attractionId": "4941",
+    "alternateId": "13770"
+  },
+  {
+    "id": "tour-264311",
+    "title": "명동",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.562152093,
+    "lon": 126.984915005,
+    "radius": 450,
+    "aliases": [
+      "명동거리"
+    ],
+    "contentIds": [
+      "264311"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Myeongdong",
+    "attractionId": "9407"
+  },
+  {
+    "id": "tour-264353",
+    "title": "인사동",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5754616322,
+    "lon": 126.9835230884,
+    "radius": 450,
+    "aliases": [
+      "인사동"
+    ],
+    "contentIds": [
+      "264353"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Insadong",
+    "attractionId": "99"
+  },
+  {
+    "id": "tour-132183",
+    "title": "광장시장",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5701653166,
+    "lon": 126.9997217621,
+    "radius": 450,
+    "aliases": [
+      "광장시장"
+    ],
+    "contentIds": [
+      "132183"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gwangjang Market",
+    "attractionId": "34547",
+    "alternateId": "41920"
+  },
+  {
+    "id": "tour-132180",
+    "title": "남대문시장",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5592467455,
+    "lon": 126.9776796357,
+    "radius": 450,
+    "aliases": [
+      "남대문시장"
+    ],
+    "contentIds": [
+      "132180"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Namdaemun Market",
+    "attractionId": "34550"
+  },
+  {
+    "id": "tour-2499807",
+    "title": "망원시장",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5560222529,
+    "lon": 126.9064518912,
+    "radius": 450,
+    "aliases": [
+      "망원시장"
+    ],
+    "contentIds": [
+      "2499807"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Mangwon Market",
+    "attractionId": "22534",
+    "alternateId": "34704"
+  },
+  {
+    "id": "tour-1590323",
+    "title": "통인시장",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5807670044059,
+    "lon": 126.969947621917,
+    "radius": 450,
+    "aliases": [
+      "통인시장"
+    ],
+    "contentIds": [
+      "1590323"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Tongin Market",
+    "attractionId": "33535",
+    "alternateId": "35227"
+  },
+  {
+    "id": "tour-781031",
+    "title": "홍대",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.555,
+    "lon": 126.9231,
+    "radius": 450,
+    "aliases": [
+      "홍대"
+    ],
+    "contentIds": [
+      "781031"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Hongdae",
+    "attractionId": "6420"
+  },
+  {
+    "id": "tour-2930901",
+    "title": "성수동 카페거리",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5431984051,
+    "lon": 127.0565978295,
+    "radius": 450,
+    "aliases": [
+      "성수동"
+    ],
+    "contentIds": [
+      "2930901"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seongsu Cafe Street",
+    "attractionId": "2607",
+    "alternateId": "14363"
+  },
+  {
+    "id": "tour-128611",
+    "title": "서울숲",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5430715815,
+    "lon": 127.041798446,
+    "radius": 450,
+    "aliases": [
+      "서울숲"
+    ],
+    "contentIds": [
+      "128611"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Forest",
+    "attractionId": "4666",
+    "alternateId": "13806"
+  },
+  {
+    "id": "tour-1059479",
+    "title": "여의도한강공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5263997727,
+    "lon": 126.9336095794,
+    "radius": 450,
+    "aliases": [
+      "여의도한강공원"
+    ],
+    "contentIds": [
+      "1059479"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Yeouido Hangang Park",
+    "attractionId": "67",
+    "alternateId": "13713"
+  },
+  {
+    "id": "tour-970138",
+    "title": "반포한강공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5076862314,
+    "lon": 126.9927514401,
+    "radius": 450,
+    "aliases": [
+      "반포한강공원"
+    ],
+    "contentIds": [
+      "970138"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Banpo Hangang Park",
+    "attractionId": "4860",
+    "alternateId": "13716"
+  },
+  {
+    "id": "tour-1030763",
+    "title": "뚝섬한강공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5294186076,
+    "lon": 127.0739939307,
+    "radius": 450,
+    "aliases": [
+      "뚝섬한강공원"
+    ],
+    "contentIds": [
+      "1030763"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Ttukseom Hangang Park",
+    "attractionId": "8667",
+    "alternateId": "14395"
+  },
+  {
+    "id": "tour-2661405",
+    "title": "선유도공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.54223754535507,
+    "lon": 126.90242756770019,
+    "radius": 450,
+    "aliases": [
+      "선유도공원"
+    ],
+    "contentIds": [
+      "2661405"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seonyudo Park",
+    "attractionId": "7538",
+    "alternateId": "13960"
+  },
+  {
+    "id": "tour-2589349",
+    "title": "서울식물원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5691701546,
+    "lon": 126.8360015625,
+    "radius": 450,
+    "aliases": [
+      "서울식물원"
+    ],
+    "contentIds": [
+      "2589349"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Botanic Park",
+    "attractionId": "4571",
+    "alternateId": "14181"
+  },
+  {
+    "id": "tour-2654607",
+    "title": "하늘공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5690977267,
+    "lon": 126.8863442556,
+    "radius": 450,
+    "aliases": [
+      "하늘공원"
+    ],
+    "contentIds": [
+      "2654607"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Haneul Park",
+    "attractionId": "4690",
+    "alternateId": "14333"
+  },
+  {
+    "id": "tour-128021",
+    "title": "월드컵공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.56352716059141,
+    "lon": 126.89843713529265,
+    "radius": 450,
+    "aliases": [
+      "월드컵공원"
+    ],
+    "contentIds": [
+      "128021"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "World Cup Park",
+    "attractionId": "7455",
+    "alternateId": "14369"
+  },
+  {
+    "id": "tour-126532",
+    "title": "올림픽공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.520555375396896,
+    "lon": 127.11505157122546,
+    "radius": 450,
+    "aliases": [
+      "올림픽공원"
+    ],
+    "contentIds": [
+      "126532"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Olympic Park",
+    "attractionId": "7039"
+  },
+  {
+    "id": "tour-130152",
+    "title": "서대문형무소역사관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.574303895,
+    "lon": 126.9555345762,
+    "radius": 450,
+    "aliases": [
+      "서대문형무소역사관"
+    ],
+    "contentIds": [
+      "130152"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seodaemun Prison History Hall",
+    "attractionId": "15291",
+    "alternateId": "18225"
+  },
+  {
+    "id": "tour-128622",
+    "title": "서대문독립공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5746723659,
+    "lon": 126.9573421635,
+    "radius": 450,
+    "aliases": [
+      "서대문독립공원"
+    ],
+    "contentIds": [
+      "128622"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seodaemun Independence Park",
+    "attractionId": "37"
+  },
+  {
+    "id": "tour-1102845",
+    "title": "이화벽화마을",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.578684289,
+    "lon": 127.005077855,
+    "radius": 450,
+    "aliases": [
+      "이화벽화마을"
+    ],
+    "contentIds": [
+      "1102845"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Ihwa Mural Village",
+    "attractionId": "4681"
+  },
+  {
+    "id": "tour-129501",
+    "title": "낙산공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5805179476871,
+    "lon": 127.006496092905,
+    "radius": 450,
+    "aliases": [
+      "낙산공원"
+    ],
+    "contentIds": [
+      "129501"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Naksan Park",
+    "attractionId": "7166",
+    "alternateId": "13703"
+  },
+  {
+    "id": "tour-2778454",
+    "title": "정동길",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5679539218,
+    "lon": 126.9696134574,
+    "radius": 450,
+    "aliases": [
+      "정동길"
+    ],
+    "contentIds": [
+      "2778454"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Jeongdong-gil",
+    "attractionId": "21675",
+    "alternateId": "22346"
+  },
+  {
+    "id": "tour-775394",
+    "title": "광화문광장",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5726489283,
+    "lon": 126.9769547555,
+    "radius": 450,
+    "aliases": [
+      "광화문광장"
+    ],
+    "contentIds": [
+      "775394"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gwanghwamun Square",
+    "attractionId": "3129",
+    "alternateId": "13848"
+  },
+  {
+    "id": "tour-128144",
+    "title": "조계사",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5739784579,
+    "lon": 126.9827509785,
+    "radius": 450,
+    "aliases": [
+      "조계사"
+    ],
+    "contentIds": [
+      "128144"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Jogyesa Temple",
+    "attractionId": "66"
+  },
+  {
+    "id": "tour-126504",
+    "title": "봉은사",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.514861,
+    "lon": 127.057317,
+    "radius": 450,
+    "aliases": [
+      "봉은사"
+    ],
+    "contentIds": [
+      "126504"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Bongeunsa Temple",
+    "attractionId": "20"
+  },
+  {
+    "id": "tour-128866",
+    "title": "길상사",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5985980194,
+    "lon": 126.9939575925,
+    "radius": 450,
+    "aliases": [
+      "길상사"
+    ],
+    "contentIds": [
+      "128866"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gilsangsa Temple",
+    "attractionId": "9000"
+  },
+  {
+    "id": "tour-126519",
+    "title": "서울 암사동 유적",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5591134023,
+    "lon": 127.1306157102,
+    "radius": 450,
+    "aliases": [
+      "서울 암사동 유적"
+    ],
+    "contentIds": [
+      "126519"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Amsa-dong Prehistoric Site",
+    "attractionId": "64"
+  },
+  {
+    "id": "tour-126490",
+    "title": "서울어린이대공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5493552228,
+    "lon": 127.0762792676,
+    "radius": 450,
+    "aliases": [
+      "서울 어린이대공원"
+    ],
+    "contentIds": [
+      "126490"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Children's Grand Park",
+    "attractionId": "8655"
+  },
+  {
+    "id": "tour-2608977",
+    "title": "국립민속박물관과 국립민속박물관 어린이박물관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5816745310255,
+    "lon": 126.978889955558,
+    "radius": 450,
+    "aliases": [
+      "국립민속박물관"
+    ],
+    "contentIds": [
+      "2608977"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "National Folk Museum of Korea",
+    "attractionId": "7637"
+  },
+  {
+    "id": "tour-130361",
+    "title": "서울역사박물관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5698981615,
+    "lon": 126.9707771853,
+    "radius": 450,
+    "aliases": [
+      "서울역사박물관"
+    ],
+    "contentIds": [
+      "130361"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Museum of History",
+    "attractionId": "17015",
+    "alternateId": "18194"
+  },
+  {
+    "id": "tour-129811",
+    "title": "국립고궁박물관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.57659156422034,
+    "lon": 126.97497486352258,
+    "radius": 450,
+    "aliases": [
+      "국립고궁박물관"
+    ],
+    "contentIds": [
+      "129811"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "National Palace Museum of Korea",
+    "attractionId": "16151",
+    "alternateId": "18083"
+  },
+  {
+    "id": "tour-2553819",
+    "title": "경의선숲길",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.561696,
+    "lon": 126.923056,
+    "radius": 450,
+    "aliases": [
+      "경의선숲길"
+    ],
+    "contentIds": [
+      "2553819"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gyeongui Line Forest Park",
+    "attractionId": "19372"
+  },
+  {
+    "id": "tour-809190",
+    "title": "북악산",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5931538442,
+    "lon": 126.9737151476,
+    "radius": 450,
+    "aliases": [
+      "북악산"
+    ],
+    "contentIds": [
+      "809190"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Bugaksan Mountain",
+    "attractionId": "41"
+  },
+  {
+    "id": "tour-126479",
+    "title": "인왕산",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.585,
+    "lon": 126.9593,
+    "radius": 450,
+    "aliases": [
+      "인왕산"
+    ],
+    "contentIds": [
+      "126479"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Inwangsan Mountain",
+    "attractionId": "7812"
+  },
+  {
+    "id": "tour-127940",
+    "title": "보라매공원",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.494892120669,
+    "lon": 126.919491108563,
+    "radius": 450,
+    "aliases": [
+      "보라매공원"
+    ],
+    "contentIds": [
+      "127940"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Boramae Park",
+    "attractionId": "6932"
+  },
+  {
+    "id": "tour-1131275",
+    "title": "매헌시민의 숲",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.4691610476,
+    "lon": 127.0368379074,
+    "radius": 450,
+    "aliases": [
+      "양재시민의숲"
+    ],
+    "contentIds": [
+      "1131275"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Maeheon Citizens' Forest",
+    "attractionId": "92"
+  },
+  {
+    "id": "tour-126514",
+    "title": "흥인지문",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5712209291,
+    "lon": 127.0097180432,
+    "radius": 450,
+    "aliases": [
+      "동대문"
+    ],
+    "contentIds": [
+      "126514"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Heunginjimun Gate",
+    "attractionId": "8698",
+    "alternateId": "13963"
+  },
+  {
+    "id": "tour-128162",
+    "title": "숭례문",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5599855058,
+    "lon": 126.9752992762,
+    "radius": 450,
+    "aliases": [
+      "숭례문"
+    ],
+    "contentIds": [
+      "128162"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Sungnyemun Gate",
+    "attractionId": "10682",
+    "alternateId": "14336"
+  },
+  {
+    "id": "tour-126747",
+    "title": "남산골한옥마을",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5597775194,
+    "lon": 126.9932865315,
+    "radius": 450,
+    "aliases": [
+      "남산골한옥마을"
+    ],
+    "contentIds": [
+      "126747"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Namsangol Hanok Village",
+    "attractionId": "10937"
+  },
+  {
+    "id": "tour-126517",
+    "title": "서울 문묘와 성균관",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5854861328543,
+    "lon": 126.996705105892,
+    "radius": 450,
+    "aliases": [
+      "성균관"
+    ],
+    "contentIds": [
+      "126517"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoul Munmyo and Sungkyunkwan",
+    "attractionId": "7822"
+  },
+  {
+    "id": "tour-970052",
+    "title": "세빛섬",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5125,
+    "lon": 126.996,
+    "radius": 450,
+    "aliases": [
+      "세빛섬"
+    ],
+    "contentIds": [
+      "970052"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Sebitseom",
+    "attractionId": "6620"
+  },
+  {
+    "id": "tour-126081",
+    "title": "해운대해수욕장",
+    "region": "부산",
+    "sidoCode": "26",
+    "lat": 35.1590840227225,
+    "lon": 129.160278564827,
+    "radius": 450,
+    "aliases": [
+      "해운대해수욕장"
+    ],
+    "contentIds": [
+      "126081"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Haeundae Beach",
+    "attractionId": "6",
+    "alternateId": "1846"
+  },
+  {
+    "id": "tour-126848",
+    "title": "해동용궁사",
+    "region": "부산",
+    "sidoCode": "26",
+    "lat": 35.1882428912,
+    "lon": 129.2235301928,
+    "radius": 450,
+    "aliases": [
+      "해동용궁사"
+    ],
+    "contentIds": [
+      "126848"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Haedong Yonggungsa Temple",
+    "attractionId": "8"
+  },
+  {
+    "id": "tour-1997221",
+    "title": "부산 감천문화마을",
+    "region": "부산",
+    "sidoCode": "26",
+    "lat": 35.0974606978369,
+    "lon": 129.010596996534,
+    "radius": 450,
+    "aliases": [
+      "감천문화마을"
+    ],
+    "contentIds": [
+      "1997221"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gamcheon Culture Village",
+    "attractionId": "8279",
+    "alternateId": "13756"
+  },
+  {
+    "id": "tour-126160",
+    "title": "동화사",
+    "region": "대구",
+    "sidoCode": "27",
+    "lat": 35.9843506081,
+    "lon": 128.6985587221,
+    "radius": 450,
+    "aliases": [
+      "동화사"
+    ],
+    "contentIds": [
+      "126160"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Donghwasa Temple",
+    "attractionId": "322"
+  },
+  {
+    "id": "tour-132532",
+    "title": "대구 서문시장 & 서문시장 야시장",
+    "region": "대구",
+    "sidoCode": "27",
+    "lat": 35.8689226144,
+    "lon": 128.5807862176,
+    "radius": 450,
+    "aliases": [
+      "서문시장"
+    ],
+    "contentIds": [
+      "132532"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seomun Market",
+    "attractionId": "34297"
+  },
+  {
+    "id": "tour-1115613",
+    "title": "수성못 유원지",
+    "region": "대구",
+    "sidoCode": "27",
+    "lat": 35.8276418564,
+    "lon": 128.6177257792,
+    "radius": 450,
+    "aliases": [
+      "수성못"
+    ],
+    "contentIds": [
+      "1115613"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Suseongmot Lake",
+    "attractionId": "334"
+  },
+  {
+    "id": "tour-2465107",
+    "title": "송도 센트럴파크",
+    "region": "인천",
+    "sidoCode": "28",
+    "lat": 37.3929,
+    "lon": 126.6383,
+    "radius": 450,
+    "aliases": [
+      "송도 센트럴파크"
+    ],
+    "contentIds": [
+      "2465107"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Songdo Central Park",
+    "attractionId": "195"
+  },
+  {
+    "id": "tour-264512",
+    "title": "인천 차이나타운",
+    "region": "인천",
+    "sidoCode": "28",
+    "lat": 37.4737962412948,
+    "lon": 126.619148032048,
+    "radius": 450,
+    "aliases": [
+      "인천 차이나타운"
+    ],
+    "contentIds": [
+      "264512"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Incheon Chinatown",
+    "attractionId": "3752",
+    "alternateId": "1666"
+  },
+  {
+    "id": "tour-879086",
+    "title": "월미공원",
+    "region": "인천",
+    "sidoCode": "28",
+    "lat": 37.47574981,
+    "lon": 126.6041549279,
+    "radius": 450,
+    "aliases": [
+      "월미공원"
+    ],
+    "contentIds": [
+      "879086"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Wolmi Park",
+    "attractionId": "153"
+  },
+  {
+    "id": "tour-2009775",
+    "title": "국립아시아문화전당",
+    "region": "광주",
+    "sidoCode": "29",
+    "lat": 35.1460861028,
+    "lon": 126.9192936186,
+    "radius": 450,
+    "aliases": [
+      "국립아시아문화전당"
+    ],
+    "contentIds": [
+      "2009775"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Asia Culture Center",
+    "attractionId": "15629"
+  },
+  {
+    "id": "tour-2603494",
+    "title": "양림동 펭귄마을공예거리",
+    "region": "광주",
+    "sidoCode": "29",
+    "lat": 35.1402200475,
+    "lon": 126.9162912532,
+    "radius": 450,
+    "aliases": [
+      "양림동 펭귄마을"
+    ],
+    "contentIds": [
+      "2603494"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Yangnim-dong Penguin Village Craft Street",
+    "attractionId": "476",
+    "alternateId": "1812"
+  },
+  {
+    "id": "tour-741658",
+    "title": "한밭수목원",
+    "region": "대전",
+    "sidoCode": "30",
+    "lat": 36.3685826107,
+    "lon": 127.3862516305,
+    "radius": 450,
+    "aliases": [
+      "한밭수목원"
+    ],
+    "contentIds": [
+      "741658"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Hanbat Arboretum",
+    "attractionId": "4677",
+    "alternateId": "1738"
+  },
+  {
+    "id": "tour-125994",
+    "title": "대전엑스포과학공원",
+    "region": "대전",
+    "sidoCode": "30",
+    "lat": 36.3759931713,
+    "lon": 127.3802705364,
+    "radius": 450,
+    "aliases": [
+      "엑스포과학공원"
+    ],
+    "contentIds": [
+      "125994"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Daejeon Expo Science Park",
+    "attractionId": "300"
+  },
+  {
+    "id": "tour-945477",
+    "title": "우암사적공원",
+    "region": "대전",
+    "sidoCode": "30",
+    "lat": 36.3481671989,
+    "lon": 127.4589725875,
+    "radius": 450,
+    "aliases": [
+      "우암사적공원"
+    ],
+    "contentIds": [
+      "945477"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Uam Historical Park",
+    "attractionId": "244",
+    "alternateId": "1727"
+  },
+  {
+    "id": "tour-127515",
+    "title": "대왕암공원",
+    "region": "울산",
+    "sidoCode": "31",
+    "lat": 35.4904590082,
+    "lon": 129.4352747432,
+    "radius": 450,
+    "aliases": [
+      "대왕암공원"
+    ],
+    "contentIds": [
+      "127515"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Daewangam Park",
+    "attractionId": "593",
+    "alternateId": "13941"
+  },
+  {
+    "id": "tour-128022",
+    "title": "간절곶",
+    "region": "울산",
+    "sidoCode": "31",
+    "lat": 35.3589668021,
+    "lon": 129.3605738299,
+    "radius": 450,
+    "aliases": [
+      "간절곶"
+    ],
+    "contentIds": [
+      "128022"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Ganjeolgot Cape",
+    "attractionId": "595",
+    "alternateId": "13739"
+  },
+  {
+    "id": "tour-128202",
+    "title": "태화강 국가정원",
+    "region": "울산",
+    "sidoCode": "31",
+    "lat": 35.5487747405,
+    "lon": 129.2911995498,
+    "radius": 450,
+    "aliases": [
+      "태화강 국가정원"
+    ],
+    "contentIds": [
+      "128202"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Taehwagang National Garden",
+    "attractionId": "623",
+    "alternateId": "13737"
+  },
+  {
+    "id": "tour-1946955",
+    "title": "세종호수공원",
+    "region": "세종",
+    "sidoCode": "36",
+    "lat": 36.4989993515,
+    "lon": 127.2701992755,
+    "radius": 450,
+    "aliases": [
+      "세종호수공원"
+    ],
+    "contentIds": [
+      "1946955"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Sejong Lake Park",
+    "attractionId": "708"
+  },
+  {
+    "id": "tour-2675068",
+    "title": "국립세종수목원",
+    "region": "세종",
+    "sidoCode": "36",
+    "lat": 36.498610856,
+    "lon": 127.2856916313,
+    "radius": 450,
+    "aliases": [
+      "국립세종수목원"
+    ],
+    "contentIds": [
+      "2675068"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Sejong National Arboretum",
+    "attractionId": "4789",
+    "alternateId": "13899"
+  },
+  {
+    "id": "tour-730441",
+    "title": "베어트리파크",
+    "region": "세종",
+    "sidoCode": "36",
+    "lat": 36.6727747299,
+    "lon": 127.2101387847,
+    "radius": 450,
+    "aliases": [
+      "베어트리파크"
+    ],
+    "contentIds": [
+      "730441"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Bear Tree Park",
+    "attractionId": "4885",
+    "alternateId": "13901"
+  },
+  {
+    "id": "tour-125555",
+    "title": "수원 화성 [유네스코 세계유산]",
+    "region": "경기",
+    "sidoCode": "41",
+    "lat": 37.2845,
+    "lon": 127.016,
+    "radius": 750,
+    "aliases": [
+      "수원 화성"
+    ],
+    "contentIds": [
+      "125555"
+    ],
+    "points": [
+      {
+        "id": "relation-15611203",
+        "lat": 37.288831849999994,
+        "lon": 127.01421862304804,
+        "kind": "building",
+        "title": "장안문",
+        "titleEn": "Janganmun Gate",
+        "description": "화성의 북쪽 정문입니다. 아치형 출입구 바깥으로 문을 감싸는 옹성이 보입니다.",
+        "descriptionEn": "This is the northern and principal gate of Hwaseong Fortress. An outer wall curves around the arched entrance.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1298&slid=3801&tid=352&tlid=1085&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1298&slid=3801&tid=352&tlid=1085&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1298&slid=3802&tid=352&tlid=1086&from=iframe"
+      },
+      {
+        "id": "node-569078225",
+        "lat": 37.2875264,
+        "lon": 127.0176036,
+        "kind": "feature",
+        "title": "화홍문",
+        "titleEn": "Hwahongmun Gate",
+        "description": "수원천 물이 성 안으로 흐르도록 만든 북수문입니다. 돌다리 아래로 물길이 이어집니다.",
+        "descriptionEn": "The Suwoncheon Stream enters the fortress beneath the stone arches of this northern floodgate.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1301&slid=3813&tid=352&tlid=1085&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1301&slid=3813&tid=352&tlid=1085&from=iframe",
+        "audioUrlEn": "https://www.odii.kr/smarttour_web/story/detail?lang=en&sid=1301&slid=3814&tid=352&tlid=1086&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Suwon Hwaseong Fortress",
+    "attractionId": "4641",
+    "alternateId": "13689"
+  },
+  {
+    "id": "tour-125578",
+    "title": "한국민속촌",
+    "region": "경기",
+    "sidoCode": "41",
+    "lat": 37.256714672682186,
+    "lon": 127.11458055748689,
+    "radius": 450,
+    "aliases": [
+      "한국민속촌"
+    ],
+    "contentIds": [
+      "125578"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Korean Folk Village",
+    "attractionId": "5383",
+    "alternateId": "13879"
+  },
+  {
+    "id": "tour-125449",
+    "title": "남한산성도립공원 [유네스코 세계유산]",
+    "region": "경기",
+    "sidoCode": "41",
+    "lat": 37.4766684605,
+    "lon": 127.1883850251,
+    "radius": 450,
+    "aliases": [
+      "남한산성"
+    ],
+    "contentIds": [
+      "125449"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Namhansanseong Fortress",
+    "attractionId": "774"
+  },
+  {
+    "id": "tour-125790",
+    "title": "강릉 경포대",
+    "region": "강원",
+    "sidoCode": "51",
+    "lat": 37.7955136762197,
+    "lon": 128.896483966593,
+    "radius": 450,
+    "aliases": [
+      "경포대"
+    ],
+    "contentIds": [
+      "125790"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gyeongpodae Pavilion",
+    "attractionId": "7182",
+    "alternateId": "14246"
+  },
+  {
+    "id": "tour-125773",
+    "title": "낙산사",
+    "region": "강원",
+    "sidoCode": "51",
+    "lat": 38.1247988501,
+    "lon": 128.6273274611,
+    "radius": 450,
+    "aliases": [
+      "낙산사"
+    ],
+    "contentIds": [
+      "125773"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Naksansa Temple",
+    "attractionId": "2555",
+    "alternateId": "2000"
+  },
+  {
+    "id": "tour-125586",
+    "title": "설악산국립공원",
+    "region": "강원",
+    "sidoCode": "51",
+    "lat": 38.0854190277304,
+    "lon": 128.449327966942,
+    "radius": 450,
+    "aliases": [
+      "설악산국립공원"
+    ],
+    "contentIds": [
+      "125586"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seoraksan National Park",
+    "attractionId": "7170"
+  },
+  {
+    "id": "tour-125906",
+    "title": "보은 법주사 [유네스코 세계유산]",
+    "region": "충북",
+    "sidoCode": "43",
+    "lat": 36.5410422035,
+    "lon": 127.8328568589,
+    "radius": 450,
+    "aliases": [
+      "법주사"
+    ],
+    "contentIds": [
+      "125906"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Beopjusa Temple",
+    "attractionId": "4637"
+  },
+  {
+    "id": "tour-125913",
+    "title": "도담삼봉",
+    "region": "충북",
+    "sidoCode": "43",
+    "lat": 37.0002949216,
+    "lon": 128.3448007565,
+    "radius": 450,
+    "aliases": [
+      "단양 도담삼봉"
+    ],
+    "contentIds": [
+      "125913"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Dodamsambong Peaks",
+    "attractionId": "2985",
+    "alternateId": "2059"
+  },
+  {
+    "id": "tour-127916",
+    "title": "청남대",
+    "region": "충북",
+    "sidoCode": "43",
+    "lat": 36.4628,
+    "lon": 127.4918,
+    "radius": 450,
+    "aliases": [
+      "청남대"
+    ],
+    "contentIds": [
+      "127916"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Cheongnamdae",
+    "attractionId": "5045"
+  },
+  {
+    "id": "tour-125949",
+    "title": "공주 공산성 [유네스코 세계유산]",
+    "region": "충남",
+    "sidoCode": "44",
+    "lat": 36.4629499677,
+    "lon": 127.1267906104,
+    "radius": 450,
+    "aliases": [
+      "공주 공산성"
+    ],
+    "contentIds": [
+      "125949"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gongju Gongsanseong Fortress",
+    "attractionId": "3127"
+  },
+  {
+    "id": "tour-126650",
+    "title": "부여 정림사지 오층석탑 [유네스코 세계유산]",
+    "region": "충남",
+    "sidoCode": "44",
+    "lat": 36.2796849209123,
+    "lon": 126.913246608324,
+    "radius": 450,
+    "aliases": [
+      "부여 정림사지"
+    ],
+    "contentIds": [
+      "126650"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Five-story Stone Pagoda at Jeongnimsa Temple Site",
+    "attractionId": "5086"
+  },
+  {
+    "id": "tour-125990",
+    "title": "서산 해미읍성",
+    "region": "충남",
+    "sidoCode": "44",
+    "lat": 36.7121,
+    "lon": 126.5486,
+    "radius": 450,
+    "aliases": [
+      "해미읍성"
+    ],
+    "contentIds": [
+      "125990"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Haemieupseong Fortress",
+    "attractionId": "2486"
+  },
+  {
+    "id": "tour-264284",
+    "title": "전북 전주 한옥마을 [슬로시티]",
+    "region": "전북",
+    "sidoCode": "52",
+    "lat": 35.8182727649,
+    "lon": 127.1536126138,
+    "radius": 450,
+    "aliases": [
+      "전주한옥마을"
+    ],
+    "contentIds": [
+      "264284"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Jeonju Hanok Village",
+    "attractionId": "4454",
+    "alternateId": "13867"
+  },
+  {
+    "id": "tour-147656",
+    "title": "전주 경기전",
+    "region": "전북",
+    "sidoCode": "52",
+    "lat": 35.8141717863,
+    "lon": 127.1500212472,
+    "radius": 450,
+    "aliases": [
+      "경기전"
+    ],
+    "contentIds": [
+      "147656"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gyeonggijeon Shrine",
+    "attractionId": "4492"
+  },
+  {
+    "id": "tour-126397",
+    "title": "광한루원",
+    "region": "전북",
+    "sidoCode": "52",
+    "lat": 35.403321,
+    "lon": 127.379445,
+    "radius": 450,
+    "aliases": [
+      "광한루원"
+    ],
+    "contentIds": [
+      "126397"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Gwanghalluwon Garden",
+    "attractionId": "5222"
+  },
+  {
+    "id": "tour-126730",
+    "title": "순천만습지",
+    "region": "전남",
+    "sidoCode": "46",
+    "lat": 34.8858016084,
+    "lon": 127.5092830428,
+    "radius": 450,
+    "aliases": [
+      "순천만습지"
+    ],
+    "contentIds": [
+      "126730"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Suncheon Bay Wetland",
+    "attractionId": "2897",
+    "alternateId": "13524"
+  },
+  {
+    "id": "tour-128834",
+    "title": "죽녹원",
+    "region": "전남",
+    "sidoCode": "46",
+    "lat": 35.327758323916,
+    "lon": 126.985559013142,
+    "radius": 450,
+    "aliases": [
+      "담양 죽녹원"
+    ],
+    "contentIds": [
+      "128834"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Juknokwon Bamboo Garden",
+    "attractionId": "3629",
+    "alternateId": "2305"
+  },
+  {
+    "id": "tour-126166",
+    "title": "경주 불국사 [유네스코 세계유산]",
+    "region": "경북",
+    "sidoCode": "47",
+    "lat": 35.7923023161,
+    "lon": 129.3317253913,
+    "radius": 450,
+    "aliases": [
+      "불국사"
+    ],
+    "contentIds": [
+      "126166"
+    ],
+    "points": [
+      {
+        "id": "node-6227294715",
+        "lat": 35.7899959,
+        "lon": 129.3322212,
+        "kind": "feature",
+        "title": "다보탑",
+        "titleEn": "Dabotap Pagoda",
+        "description": "대웅전 앞 동쪽에 있는 탑입니다. 10원 동전에 새겨진 모습과 비교해 보세요.",
+        "descriptionEn": "Look east in front of the main hall for the pagoda depicted on the Korean 10-won coin.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5503&slid=16501&tid=2&tlid=5&from=iframe"
+      },
+      {
+        "id": "node-6227294714",
+        "lat": 35.7899636,
+        "lon": 129.331975,
+        "kind": "feature",
+        "title": "석가탑",
+        "titleEn": "Seokgatap Pagoda",
+        "description": "대웅전 앞 서쪽에 서 있는 삼층 석탑입니다. 맞은편 다보탑과 층마다 달라지는 너비를 비교해 보세요.",
+        "descriptionEn": "This three-story stone pagoda stands west of the courtyard. Compare its tapering tiers with those of Dabotap opposite.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5504&slid=16502&tid=2&tlid=5&from=iframe"
+      },
+      {
+        "id": "way-244539247",
+        "lat": 35.790138799999994,
+        "lon": 129.33206720899815,
+        "kind": "building",
+        "title": "대웅전",
+        "titleEn": "Daeungjeon Hall",
+        "description": "두 탑 뒤편에 자리한 불전입니다. 안에는 석가모니불을 모셨습니다.",
+        "descriptionEn": "This hall behind the two pagodas enshrines a statue of Shakyamuni Buddha.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5505&slid=16503&tid=2&tlid=5&from=iframe"
+      }
+    ],
+    "level": "map",
+    "titleEn": "Bulguksa Temple",
+    "attractionId": "4621"
+  },
+  {
+    "id": "tour-128526",
+    "title": "경주 동궁과 월지",
+    "region": "경북",
+    "sidoCode": "47",
+    "lat": 35.8352023996,
+    "lon": 129.2283747104,
+    "radius": 450,
+    "aliases": [
+      "경주 동궁과 월지"
+    ],
+    "contentIds": [
+      "128526"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Donggung Palace and Wolji Pond",
+    "attractionId": "8553",
+    "alternateId": "13735"
+  },
+  {
+    "id": "tour-894027",
+    "title": "안동 하회마을 [유네스코 세계유산]",
+    "region": "경북",
+    "sidoCode": "47",
+    "lat": 36.5506148855,
+    "lon": 128.5282935032,
+    "radius": 450,
+    "aliases": [
+      "안동 하회마을"
+    ],
+    "contentIds": [
+      "894027"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Andong Hahoe Folk Village",
+    "attractionId": "4618"
+  },
+  {
+    "id": "tour-126833",
+    "title": "진주성",
+    "region": "경남",
+    "sidoCode": "48",
+    "lat": 35.1897050218524,
+    "lon": 128.080253761737,
+    "radius": 450,
+    "aliases": [
+      "진주성"
+    ],
+    "contentIds": [
+      "126833"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Jinjuseong Fortress",
+    "attractionId": "5293",
+    "alternateId": "2212"
+  },
+  {
+    "id": "tour-753306",
+    "title": "동피랑마을",
+    "region": "경남",
+    "sidoCode": "48",
+    "lat": 34.8453461228,
+    "lon": 128.4276467571,
+    "radius": 450,
+    "aliases": [
+      "통영 동피랑마을"
+    ],
+    "contentIds": [
+      "753306"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Dongpirang Mural Village",
+    "attractionId": "12131",
+    "alternateId": "13927"
+  },
+  {
+    "id": "tour-126175",
+    "title": "해인사",
+    "region": "경남",
+    "sidoCode": "48",
+    "lat": 35.8005261029,
+    "lon": 128.0970984167,
+    "radius": 450,
+    "aliases": [
+      "합천 해인사"
+    ],
+    "contentIds": [
+      "126175"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Haeinsa Temple",
+    "attractionId": "2745"
+  },
+  {
+    "id": "tour-126435",
+    "title": "성산일출봉 [유네스코 세계자연유산]",
+    "region": "제주",
+    "sidoCode": "50",
+    "lat": 33.4581111174,
+    "lon": 126.9415156012,
+    "radius": 450,
+    "aliases": [
+      "성산일출봉"
+    ],
+    "contentIds": [
+      "126435"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Seongsan Ilchulbong Peak",
+    "attractionId": "1579"
+  },
+  {
+    "id": "tour-126438",
+    "title": "천지연폭포",
+    "region": "제주",
+    "sidoCode": "50",
+    "lat": 33.2447166744,
+    "lon": 126.559550845,
+    "radius": 450,
+    "aliases": [
+      "제주 천지연폭포"
+    ],
+    "contentIds": [
+      "126438"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Cheonjiyeon Waterfall",
+    "attractionId": "2718"
+  },
+  {
+    "id": "tour-126437",
+    "title": "정방폭포",
+    "region": "제주",
+    "sidoCode": "50",
+    "lat": 33.2447479529,
+    "lon": 126.5730501303,
+    "radius": 450,
+    "aliases": [
+      "제주 정방폭포"
+    ],
+    "contentIds": [
+      "126437"
+    ],
+    "points": [],
+    "level": "map",
+    "titleEn": "Jeongbang Waterfall",
+    "attractionId": "14"
   }
 ]

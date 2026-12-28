@@ -1,0 +1,967 @@
+{
+  "sites": [
+    {
+      "id": "tour-127642",
+      "title": "창덕궁과 후원 [유네스코 세계유산]",
+      "region": "서울",
+      "points": 3,
+      "buildings": 1373,
+      "paths": 278,
+      "areas": 162
+    },
+    {
+      "id": "tour-126511",
+      "title": "창경궁",
+      "region": "서울",
+      "points": 3,
+      "buildings": 566,
+      "paths": 232,
+      "areas": 77
+    },
+    {
+      "id": "tour-126509",
+      "title": "덕수궁",
+      "region": "서울",
+      "points": 4,
+      "buildings": 774,
+      "paths": 366,
+      "areas": 255
+    },
+    {
+      "id": "tour-126484",
+      "title": "경희궁",
+      "region": "서울",
+      "points": 0,
+      "buildings": 781,
+      "paths": 317,
+      "areas": 131
+    },
+    {
+      "id": "tour-126510",
+      "title": "종묘 [유네스코 세계유산]",
+      "region": "서울",
+      "points": 1,
+      "buildings": 1493,
+      "paths": 512,
+      "areas": 127
+    },
+    {
+      "id": "tour-127454",
+      "title": "서울 운현궁",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1875,
+      "paths": 404,
+      "areas": 186
+    },
+    {
+      "id": "tour-126537",
+      "title": "북촌한옥마을",
+      "region": "서울",
+      "points": 1,
+      "buildings": 1922,
+      "paths": 328,
+      "areas": 183
+    },
+    {
+      "id": "tour-126535",
+      "title": "남산서울타워",
+      "region": "서울",
+      "points": 0,
+      "buildings": 31,
+      "paths": 124,
+      "areas": 19
+    },
+    {
+      "id": "tour-126485",
+      "title": "남산공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 358,
+      "paths": 260,
+      "areas": 161
+    },
+    {
+      "id": "tour-129507",
+      "title": "청계천",
+      "region": "서울",
+      "points": 0,
+      "buildings": 920,
+      "paths": 508,
+      "areas": 123
+    },
+    {
+      "id": "tour-2470006",
+      "title": "동대문디자인플라자(DDP)",
+      "region": "서울",
+      "points": 0,
+      "buildings": 496,
+      "paths": 382,
+      "areas": 87
+    },
+    {
+      "id": "tour-129703",
+      "title": "국립중앙박물관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 128,
+      "paths": 191,
+      "areas": 65
+    },
+    {
+      "id": "tour-1934593",
+      "title": "국립현대미술관 서울",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1124,
+      "paths": 536,
+      "areas": 263
+    },
+    {
+      "id": "tour-130071",
+      "title": "서울시립미술관 서소문본관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 670,
+      "paths": 261,
+      "areas": 229
+    },
+    {
+      "id": "tour-130431",
+      "title": "전쟁기념관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 333,
+      "paths": 329,
+      "areas": 260
+    },
+    {
+      "id": "tour-2492348",
+      "title": "롯데월드타워 서울스카이",
+      "region": "서울",
+      "points": 0,
+      "buildings": 110,
+      "paths": 431,
+      "areas": 33
+    },
+    {
+      "id": "tour-126498",
+      "title": "롯데월드 어드벤처",
+      "region": "서울",
+      "points": 0,
+      "buildings": 125,
+      "paths": 320,
+      "areas": 25
+    },
+    {
+      "id": "tour-264311",
+      "title": "명동",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1072,
+      "paths": 404,
+      "areas": 252
+    },
+    {
+      "id": "tour-264353",
+      "title": "인사동",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1385,
+      "paths": 390,
+      "areas": 172
+    },
+    {
+      "id": "tour-132183",
+      "title": "광장시장",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1078,
+      "paths": 553,
+      "areas": 130
+    },
+    {
+      "id": "tour-132180",
+      "title": "남대문시장",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1185,
+      "paths": 422,
+      "areas": 167
+    },
+    {
+      "id": "tour-2499807",
+      "title": "망원시장",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1153,
+      "paths": 363,
+      "areas": 2
+    },
+    {
+      "id": "tour-1590323",
+      "title": "통인시장",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1515,
+      "paths": 471,
+      "areas": 140
+    },
+    {
+      "id": "tour-781031",
+      "title": "홍대",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1688,
+      "paths": 420,
+      "areas": 40
+    },
+    {
+      "id": "tour-2930901",
+      "title": "성수동 카페거리",
+      "region": "서울",
+      "points": 0,
+      "buildings": 550,
+      "paths": 153,
+      "areas": 38
+    },
+    {
+      "id": "tour-128611",
+      "title": "서울숲",
+      "region": "서울",
+      "points": 0,
+      "buildings": 212,
+      "paths": 245,
+      "areas": 39
+    },
+    {
+      "id": "tour-1059479",
+      "title": "여의도한강공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 87,
+      "paths": 264,
+      "areas": 96
+    },
+    {
+      "id": "tour-970138",
+      "title": "반포한강공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 70,
+      "paths": 170,
+      "areas": 24
+    },
+    {
+      "id": "tour-1030763",
+      "title": "뚝섬한강공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 75,
+      "paths": 208,
+      "areas": 16
+    },
+    {
+      "id": "tour-2661405",
+      "title": "선유도공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 9,
+      "paths": 93,
+      "areas": 19
+    },
+    {
+      "id": "tour-2589349",
+      "title": "서울식물원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 102,
+      "paths": 217,
+      "areas": 11
+    },
+    {
+      "id": "tour-2654607",
+      "title": "하늘공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 24,
+      "paths": 112,
+      "areas": 14
+    },
+    {
+      "id": "tour-128021",
+      "title": "월드컵공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 115,
+      "paths": 236,
+      "areas": 18
+    },
+    {
+      "id": "tour-126532",
+      "title": "올림픽공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 93,
+      "paths": 287,
+      "areas": 32
+    },
+    {
+      "id": "tour-130152",
+      "title": "서대문형무소역사관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 189,
+      "paths": 385,
+      "areas": 90
+    },
+    {
+      "id": "tour-128622",
+      "title": "서대문독립공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 206,
+      "paths": 434,
+      "areas": 94
+    },
+    {
+      "id": "tour-1102845",
+      "title": "이화벽화마을",
+      "region": "서울",
+      "points": 0,
+      "buildings": 658,
+      "paths": 413,
+      "areas": 43
+    },
+    {
+      "id": "tour-129501",
+      "title": "낙산공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 500,
+      "paths": 482,
+      "areas": 41
+    },
+    {
+      "id": "tour-2778454",
+      "title": "정동길",
+      "region": "서울",
+      "points": 0,
+      "buildings": 586,
+      "paths": 310,
+      "areas": 208
+    },
+    {
+      "id": "tour-775394",
+      "title": "광화문광장",
+      "region": "서울",
+      "points": 0,
+      "buildings": 504,
+      "paths": 432,
+      "areas": 125
+    },
+    {
+      "id": "tour-128144",
+      "title": "조계사",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1170,
+      "paths": 406,
+      "areas": 161
+    },
+    {
+      "id": "tour-126504",
+      "title": "봉은사",
+      "region": "서울",
+      "points": 0,
+      "buildings": 668,
+      "paths": 167,
+      "areas": 15
+    },
+    {
+      "id": "tour-128866",
+      "title": "길상사",
+      "region": "서울",
+      "points": 0,
+      "buildings": 305,
+      "paths": 127,
+      "areas": 15
+    },
+    {
+      "id": "tour-126519",
+      "title": "서울 암사동 유적",
+      "region": "서울",
+      "points": 0,
+      "buildings": 89,
+      "paths": 95,
+      "areas": 7
+    },
+    {
+      "id": "tour-126490",
+      "title": "서울어린이대공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 364,
+      "paths": 267,
+      "areas": 89
+    },
+    {
+      "id": "tour-2608977",
+      "title": "국립민속박물관과 국립민속박물관 어린이박물관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1101,
+      "paths": 522,
+      "areas": 273
+    },
+    {
+      "id": "tour-130361",
+      "title": "서울역사박물관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 804,
+      "paths": 263,
+      "areas": 170
+    },
+    {
+      "id": "tour-129811",
+      "title": "국립고궁박물관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1119,
+      "paths": 561,
+      "areas": 161
+    },
+    {
+      "id": "tour-2553819",
+      "title": "경의선숲길",
+      "region": "서울",
+      "points": 0,
+      "buildings": 2230,
+      "paths": 485,
+      "areas": 59
+    },
+    {
+      "id": "tour-809190",
+      "title": "북악산",
+      "region": "서울",
+      "points": 0,
+      "buildings": 31,
+      "paths": 357,
+      "areas": 14
+    },
+    {
+      "id": "tour-126479",
+      "title": "인왕산",
+      "region": "서울",
+      "points": 0,
+      "buildings": 29,
+      "paths": 405,
+      "areas": 12
+    },
+    {
+      "id": "tour-127940",
+      "title": "보라매공원",
+      "region": "서울",
+      "points": 0,
+      "buildings": 81,
+      "paths": 187,
+      "areas": 41
+    },
+    {
+      "id": "tour-1131275",
+      "title": "매헌시민의 숲",
+      "region": "서울",
+      "points": 0,
+      "buildings": 56,
+      "paths": 267,
+      "areas": 34
+    },
+    {
+      "id": "tour-126514",
+      "title": "흥인지문",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1176,
+      "paths": 465,
+      "areas": 114
+    },
+    {
+      "id": "tour-128162",
+      "title": "숭례문",
+      "region": "서울",
+      "points": 0,
+      "buildings": 1004,
+      "paths": 398,
+      "areas": 148
+    },
+    {
+      "id": "tour-126747",
+      "title": "남산골한옥마을",
+      "region": "서울",
+      "points": 0,
+      "buildings": 766,
+      "paths": 470,
+      "areas": 270
+    },
+    {
+      "id": "tour-126517",
+      "title": "서울 문묘와 성균관",
+      "region": "서울",
+      "points": 0,
+      "buildings": 334,
+      "paths": 269,
+      "areas": 31
+    },
+    {
+      "id": "tour-970052",
+      "title": "세빛섬",
+      "region": "서울",
+      "points": 0,
+      "buildings": 21,
+      "paths": 151,
+      "areas": 22
+    },
+    {
+      "id": "tour-126081",
+      "title": "해운대해수욕장",
+      "region": "부산",
+      "points": 0,
+      "buildings": 405,
+      "paths": 160,
+      "areas": 27
+    },
+    {
+      "id": "tour-126848",
+      "title": "해동용궁사",
+      "region": "부산",
+      "points": 0,
+      "buildings": 52,
+      "paths": 72,
+      "areas": 16
+    },
+    {
+      "id": "tour-1997221",
+      "title": "부산 감천문화마을",
+      "region": "부산",
+      "points": 0,
+      "buildings": 1972,
+      "paths": 347,
+      "areas": 22
+    },
+    {
+      "id": "tour-126160",
+      "title": "동화사",
+      "region": "대구",
+      "points": 0,
+      "buildings": 8,
+      "paths": 27,
+      "areas": 8
+    },
+    {
+      "id": "tour-132532",
+      "title": "대구 서문시장 & 서문시장 야시장",
+      "region": "대구",
+      "points": 0,
+      "buildings": 244,
+      "paths": 110,
+      "areas": 13
+    },
+    {
+      "id": "tour-1115613",
+      "title": "수성못 유원지",
+      "region": "대구",
+      "points": 0,
+      "buildings": 123,
+      "paths": 86,
+      "areas": 15
+    },
+    {
+      "id": "tour-2465107",
+      "title": "송도 센트럴파크",
+      "region": "인천",
+      "points": 0,
+      "buildings": 98,
+      "paths": 387,
+      "areas": 50
+    },
+    {
+      "id": "tour-264512",
+      "title": "인천 차이나타운",
+      "region": "인천",
+      "points": 0,
+      "buildings": 226,
+      "paths": 247,
+      "areas": 67
+    },
+    {
+      "id": "tour-879086",
+      "title": "월미공원",
+      "region": "인천",
+      "points": 0,
+      "buildings": 473,
+      "paths": 86,
+      "areas": 48
+    },
+    {
+      "id": "tour-2009775",
+      "title": "국립아시아문화전당",
+      "region": "광주",
+      "points": 0,
+      "buildings": 943,
+      "paths": 400,
+      "areas": 82
+    },
+    {
+      "id": "tour-2603494",
+      "title": "양림동 펭귄마을공예거리",
+      "region": "광주",
+      "points": 0,
+      "buildings": 594,
+      "paths": 273,
+      "areas": 54
+    },
+    {
+      "id": "tour-741658",
+      "title": "한밭수목원",
+      "region": "대전",
+      "points": 0,
+      "buildings": 65,
+      "paths": 395,
+      "areas": 74
+    },
+    {
+      "id": "tour-125994",
+      "title": "대전엑스포과학공원",
+      "region": "대전",
+      "points": 0,
+      "buildings": 25,
+      "paths": 281,
+      "areas": 43
+    },
+    {
+      "id": "tour-945477",
+      "title": "우암사적공원",
+      "region": "대전",
+      "points": 0,
+      "buildings": 33,
+      "paths": 79,
+      "areas": 7
+    },
+    {
+      "id": "tour-127515",
+      "title": "대왕암공원",
+      "region": "울산",
+      "points": 0,
+      "buildings": 28,
+      "paths": 39,
+      "areas": 26
+    },
+    {
+      "id": "tour-128022",
+      "title": "간절곶",
+      "region": "울산",
+      "points": 0,
+      "buildings": 0,
+      "paths": 16,
+      "areas": 6
+    },
+    {
+      "id": "tour-128202",
+      "title": "태화강 국가정원",
+      "region": "울산",
+      "points": 0,
+      "buildings": 8,
+      "paths": 126,
+      "areas": 16
+    },
+    {
+      "id": "tour-1946955",
+      "title": "세종호수공원",
+      "region": "세종",
+      "points": 0,
+      "buildings": 29,
+      "paths": 150,
+      "areas": 33
+    },
+    {
+      "id": "tour-2675068",
+      "title": "국립세종수목원",
+      "region": "세종",
+      "points": 0,
+      "buildings": 14,
+      "paths": 246,
+      "areas": 7
+    },
+    {
+      "id": "tour-730441",
+      "title": "베어트리파크",
+      "region": "세종",
+      "points": 0,
+      "buildings": 6,
+      "paths": 54,
+      "areas": 6
+    },
+    {
+      "id": "tour-125555",
+      "title": "수원 화성 [유네스코 세계유산]",
+      "region": "경기",
+      "points": 2,
+      "buildings": 1912,
+      "paths": 865,
+      "areas": 155
+    },
+    {
+      "id": "tour-125578",
+      "title": "한국민속촌",
+      "region": "경기",
+      "points": 0,
+      "buildings": 170,
+      "paths": 90,
+      "areas": 24
+    },
+    {
+      "id": "tour-125449",
+      "title": "남한산성도립공원 [유네스코 세계유산]",
+      "region": "경기",
+      "points": 0,
+      "buildings": 76,
+      "paths": 70,
+      "areas": 9
+    },
+    {
+      "id": "tour-125790",
+      "title": "강릉 경포대",
+      "region": "강원",
+      "points": 0,
+      "buildings": 6,
+      "paths": 39,
+      "areas": 11
+    },
+    {
+      "id": "tour-125773",
+      "title": "낙산사",
+      "region": "강원",
+      "points": 0,
+      "buildings": 16,
+      "paths": 46,
+      "areas": 12
+    },
+    {
+      "id": "tour-125586",
+      "title": "설악산국립공원",
+      "region": "강원",
+      "points": 0,
+      "buildings": 2,
+      "paths": 14,
+      "areas": 2
+    },
+    {
+      "id": "tour-125906",
+      "title": "보은 법주사 [유네스코 세계유산]",
+      "region": "충북",
+      "points": 0,
+      "buildings": 44,
+      "paths": 35,
+      "areas": 5
+    },
+    {
+      "id": "tour-125913",
+      "title": "도담삼봉",
+      "region": "충북",
+      "points": 0,
+      "buildings": 1,
+      "paths": 32,
+      "areas": 6
+    },
+    {
+      "id": "tour-127916",
+      "title": "청남대",
+      "region": "충북",
+      "points": 0,
+      "buildings": 15,
+      "paths": 47,
+      "areas": 19
+    },
+    {
+      "id": "tour-125949",
+      "title": "공주 공산성 [유네스코 세계유산]",
+      "region": "충남",
+      "points": 0,
+      "buildings": 32,
+      "paths": 98,
+      "areas": 27
+    },
+    {
+      "id": "tour-126650",
+      "title": "부여 정림사지 오층석탑 [유네스코 세계유산]",
+      "region": "충남",
+      "points": 0,
+      "buildings": 31,
+      "paths": 180,
+      "areas": 16
+    },
+    {
+      "id": "tour-125990",
+      "title": "서산 해미읍성",
+      "region": "충남",
+      "points": 0,
+      "buildings": 53,
+      "paths": 157,
+      "areas": 13
+    },
+    {
+      "id": "tour-264284",
+      "title": "전북 전주 한옥마을 [슬로시티]",
+      "region": "전북",
+      "points": 0,
+      "buildings": 1089,
+      "paths": 385,
+      "areas": 13
+    },
+    {
+      "id": "tour-147656",
+      "title": "전주 경기전",
+      "region": "전북",
+      "points": 0,
+      "buildings": 1754,
+      "paths": 415,
+      "areas": 36
+    },
+    {
+      "id": "tour-126397",
+      "title": "광한루원",
+      "region": "전북",
+      "points": 0,
+      "buildings": 28,
+      "paths": 134,
+      "areas": 10
+    },
+    {
+      "id": "tour-126730",
+      "title": "순천만습지",
+      "region": "전남",
+      "points": 0,
+      "buildings": 4,
+      "paths": 53,
+      "areas": 8
+    },
+    {
+      "id": "tour-128834",
+      "title": "죽녹원",
+      "region": "전남",
+      "points": 0,
+      "buildings": 497,
+      "paths": 114,
+      "areas": 29
+    },
+    {
+      "id": "tour-126166",
+      "title": "경주 불국사 [유네스코 세계유산]",
+      "region": "경북",
+      "points": 3,
+      "buildings": 36,
+      "paths": 53,
+      "areas": 13
+    },
+    {
+      "id": "tour-128526",
+      "title": "경주 동궁과 월지",
+      "region": "경북",
+      "points": 0,
+      "buildings": 7,
+      "paths": 83,
+      "areas": 19
+    },
+    {
+      "id": "tour-894027",
+      "title": "안동 하회마을 [유네스코 세계유산]",
+      "region": "경북",
+      "points": 0,
+      "buildings": 16,
+      "paths": 17,
+      "areas": 5
+    },
+    {
+      "id": "tour-126833",
+      "title": "진주성",
+      "region": "경남",
+      "points": 0,
+      "buildings": 144,
+      "paths": 177,
+      "areas": 13
+    },
+    {
+      "id": "tour-753306",
+      "title": "동피랑마을",
+      "region": "경남",
+      "points": 0,
+      "buildings": 38,
+      "paths": 80,
+      "areas": 8
+    },
+    {
+      "id": "tour-126175",
+      "title": "해인사",
+      "region": "경남",
+      "points": 0,
+      "buildings": 108,
+      "paths": 57,
+      "areas": 7
+    },
+    {
+      "id": "tour-126435",
+      "title": "성산일출봉 [유네스코 세계자연유산]",
+      "region": "제주",
+      "points": 0,
+      "buildings": 1,
+      "paths": 11,
+      "areas": 4
+    },
+    {
+      "id": "tour-126438",
+      "title": "천지연폭포",
+      "region": "제주",
+      "points": 0,
+      "buildings": 159,
+      "paths": 209,
+      "areas": 21
+    },
+    {
+      "id": "tour-126437",
+      "title": "정방폭포",
+      "region": "제주",
+      "points": 0,
+      "buildings": 27,
+      "paths": 95,
+      "areas": 11
+    }
+  ],
+  "unmatchedPoints": [
+    {
+      "site": "종묘 [유네스코 세계유산]",
+      "point": "재궁",
+      "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
+    },
+    {
+      "site": "종묘 [유네스코 세계유산]",
+      "point": "영녕전",
+      "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
+    },
+    {
+      "site": "북촌한옥마을",
+      "point": "북촌문화센터",
+      "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
+    },
+    {
+      "site": "수원 화성 [유네스코 세계유산]",
+      "point": "팔달문",
+      "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
+    },
+    {
+      "site": "수원 화성 [유네스코 세계유산]",
+      "point": "방화수류정",
+      "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
+    }
+  ]
+}
