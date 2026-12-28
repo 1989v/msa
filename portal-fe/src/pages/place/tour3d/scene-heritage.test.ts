@@ -63,3 +63,13 @@ it('preserves Janganmun mapped court and full-depth arched passage',async()=>{
  expect(new T.Box3().setFromObject(root).max.y).toBeGreaterThan(18)
  g.dispose()
 })
+it('keeps the northeastern circular tower hollow with an open small entry',async()=>{
+ const raw=(await import('../../../../public/dioramas/tours/tour-125555.json')).default
+ const b=raw.buildings.find(b=>b.osm==='way/1026076007')!,o=cityGateFrame(b.ring)
+ if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+ const g=new SceneGeometry();addHeritageGate(g,b);const root=g.finish();root.updateMatrixWorld(true)
+ const r=Math.max(o.w,o.d)*.88
+ const ray=new T.Raycaster(new T.Vector3(0,1,r+1).applyMatrix4(frame),new T.Vector3(0,0,-1).transformDirection(frame),0,r+1)
+ expect(ray.intersectObjects(root.children)).toHaveLength(0);g.dispose()
+})

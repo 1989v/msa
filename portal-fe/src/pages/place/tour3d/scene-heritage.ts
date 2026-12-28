@@ -77,6 +77,14 @@ function gateStorey(g:SceneGeometry,w:number,d:number,base:number,height:number)
  * no source images or textures are redistributed. Camera positions/time unknown.
  */
 export function addHeritageGate(g:SceneGeometry,b:Footprint){
+  // KHS/KOGL1 Commons Yeongchumun rear photograph, inspected 2026-12-28.
+  // Date unknown: single hip roof on pale vaulted platform.
+  if(b.osm==='relation/18542359'){
+   const o=cityGateFrame(b.ring);if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+   g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
+   masonryGate(g,o.w+4,o.d+2,6);gateStorey(g,o.w*.9,o.d*.8,6.2,2.8);palaceRoof(g,0,0,o.w+3,o.d+2.5,9,2.8);g.frame=undefined;return true
+  }
+  if(addHwaseong(g,b))return true
   if(b.osm==='relation/15611203'){addJanganmun(g,b);return true}
   if(b.osm==='way/320783808'){addHeunginjimun(g,b);return true}
   if(b.osm!==SUNGNYEMUN)return false
@@ -212,4 +220,61 @@ function addJanganmun(g:SceneGeometry,b:Footprint){
  palaceRoof(g,0,0,w*.86+4.4,d*.82+4.4,base+7.6,3.5)
  g.box(0,base+6.4,d*.42+.1,2.9,.85,.15,'tile')
  g.frame=undefined
+}
+/** ODII/KTO images service/1403,1408,1412,1415,1420,1435,1446,
+ * 1451,1454,1471.jpg inspected. Ground oblique views constrain stone/brick
+ * transitions, roof tiers and five beacon flues. Unknown dates/camera positions.
+ * Heights estimated against mapped roof plans; no image textures. */
+const hwaseongKinds:Record<string,string>={
+ 'way/1026075987':'square','way/1026076007':'round',
+ 'way/1026075990':'stone','way/1026075993':'brick',
+ 'way/1026075996':'brick','way/1026075999':'stone',
+ 'way/1026076010':'stone','way/1026076002':'command',
+ 'way/1137849746':'beacon','relation/15618779':'gate',
+}
+function addHwaseong(g:SceneGeometry,b:Footprint){
+ const kind=hwaseongKinds[b.osm??''];if(!kind)return false
+ if(kind==='gate'&&b.ring.length>30){g.polygon(b.ring,4.6,'gateGraniteCool');return true}
+ const o=cityGateFrame(b.ring);if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
+ const w=o.w,d=o.d
+ if(kind==='gate'){
+  masonryGate(g,w+4,d+3,5.5);gateStorey(g,w*.9,d*.85,5.7,2.7);palaceRoof(g,0,0,w+3,d+3,8.4,2.5)
+ }else if(kind==='round'){
+  const radius=Math.max(w,d)*.88
+  // Hollow circular brick shell and real small +Z entry vault.
+  for(let i=0;i<40;i++){
+   if(i===9||i===10)continue
+   const a=i*Math.PI/20,b=(i+1)*Math.PI/20
+   g.polygon([Math.cos(a)*radius,Math.sin(a)*radius,Math.cos(b)*radius,Math.sin(b)*radius,Math.cos(b)*(radius-1.1),Math.sin(b)*(radius-1.1),Math.cos(a)*(radius-1.1),Math.sin(a)*(radius-1.1)],7.6,'gateGraniteCool')
+  }
+  const towerFrame=g.frame.clone()
+  g.frame=towerFrame.clone().multiply(new T.Matrix4().makeTranslation(0,0,radius-.6)).multiply(new T.Matrix4().makeScale(.5,.5,.5))
+  masonryGate(g,8,2.2,15.2)
+  g.frame=towerFrame
+  for(let i=0;i<24;i++){const a=i*Math.PI/12,r=Math.max(w,d)*.85;g.box(Math.cos(a)*r,8.05,Math.sin(a)*r,.9,.9,.5,'gateGraniteCool',Math.PI/2-a)}
+  for(let row=0;row<3;row++)for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,r=Math.max(w,d)*.885
+   g.box(Math.cos(a)*r,1.4+row*2.1,Math.sin(a)*r,.18,.3,.08,'tile',Math.PI/2-a)
+  }
+  for(const side of [-1,1])for(let i=0;i<3;i++)g.cylinder((i-1)*w*.36,8.8,side*d*.4,.16,2.4,'timber',8)
+  palaceRoof(g,0,0,w+2.2,d+2.2,10,2.1)
+ }else if(kind==='beacon'){
+  g.box(0,2,0,w,4,d,'gateGraniteCool')
+  for(let i=0;i<5;i++){
+   const x=(i-2)*w*.17,y=4+i*.45
+   g.cylinder(x,y+1.2,0,Math.min(d*.26,w*.068),2.4,'gateGraniteCool',16)
+   g.cylinder(x,y+2.42,0,Math.min(d*.2,w*.05),.05,'tile',16)
+  }
+ }else{
+  const command=kind==='command',square=kind==='square',base=command?1.3:square?10:5.4
+  g.box(0,base/2,0,w+(square?3:1),base,d+(square?3:1),kind==='brick'||square?'gateGraniteCool':'stone')
+  if(!command)for(const side of [-1,1])for(let row=0;row<(square?3:2);row++)for(let i=0;i<4;i++)g.box((i-1.5)*w/5,1.2+row*2.2,side*(d/2+(square?1.52:.52)),.23,.3,.05,'tile')
+  const h=square?2.4:command?4:2.8
+  for(const side of [-1,1])for(let i=0;i<=(command?5:2);i++)g.cylinder(-w*.43+w*.86*i/(command?5:2),base+h/2,side*d*.4,.18,h,'timber',8)
+  if(square)g.box(0,base+h*.45,0,w*.9,h*.8,d*.8,'green')
+  palaceRoof(g,0,0,w+2.5,d+2.5,base+h,Math.min(3,d*.35))
+  if(command)for(let i=0;i<5;i++)g.box(0,(i+.5)*base/5,d/2+1.8-i*.3,w*.22,base/5,.4,'stone')
+ }
+ g.frame=undefined;return true
 }
