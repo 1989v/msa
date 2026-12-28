@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { fittedSites, fitSubjectCamera, subjectCorners } from './scene-camera-fit';
 import { pointTitle } from './heading';
 import { buildTourScene } from './scene';
 import type { Site } from './types';
@@ -185,7 +186,7 @@ export default function TourCanvas({
             const towerHeight = lotte ? 555 : 237;
             const verticalFov = THREE.MathUtils.degToRad(camera.fov);
             const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
-            const distance = tower
+            const distance = tower && !lotte
               ? Math.max(360, (towerHeight * 0.65) / Math.sin(Math.min(verticalFov, horizontalFov) / 2))
               : Math.max(95, Math.min(180, site.radius * 0.22));
             const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(distance);
@@ -195,7 +196,7 @@ export default function TourCanvas({
           } else {
             camera.position.fromArray(model.camera.eye);
             controls.target.fromArray(model.camera.target);
-            if (['tour-2492348','tour-126498','tour-126535'].includes(site.id)) {
+            if (site.id === 'tour-126535') {
               const box = new THREE.Box3().setFromObject(model.root);
               const centre = box.getCenter(new THREE.Vector3());
               centre.y = Math.max(100,box.max.y/2);
@@ -205,6 +206,7 @@ export default function TourCanvas({
               camera.position.copy(centre).addScaledVector(direction,Math.max(site.radius*1.6,box.max.y*.7/Math.sin(fov/2)));
             }
           }
+          fitSubjectCamera(camera, controls.target, subjectCorners(site.id, data, id));
           controls.update();
           invalidate();
         };
@@ -256,7 +258,7 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (['tour-126535','tour-2492348','tour-126498'].includes(site.id)) {
+          if (site.id === 'tour-126535' || fittedSites.includes(site.id)) {
             focus.current(latest.current.selected);
           }
           invalidate();
