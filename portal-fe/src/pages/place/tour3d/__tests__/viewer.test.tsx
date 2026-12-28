@@ -166,3 +166,37 @@ it.each([
   expect(screen.getByRole('button', { name: '다음' }).hasAttribute('disabled')).toBe(!next);
   expect(canvas.onSelect).toBe(callback);
 });
+
+it('puts search before the selected guide and moves focus between finding and reading', async () => {
+  render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  fireEvent.click(screen.getByRole('button', { name: '장소 찾기' }));
+  const search = screen.getByRole('searchbox', { name: '한국어 또는 영어로 검색' });
+  expect(search).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: '광화문' }));
+  const article = screen.getByRole('article', { name: '선택한 장소 설명' });
+  await vi.waitFor(() => expect(article).toHaveFocus());
+  expect(search.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '장소 찾기' }));
+  expect(search).toHaveFocus();
+  expect(article).toHaveTextContent('경복궁 남쪽의 정문입니다.');
+});
+
+it('keeps language beside close and handles a long English title without a second visible title', async () => {
+  const title = 'A very long English attraction name with several architectural and geographical qualifiers';
+  const close = vi.fn();
+  render(<TourViewer site={{ ...site, titleEn: title }} lang="en" onClose={close} />);
+  await screen.findByText('3D canvas');
+  const language = screen.getByRole('combobox', { name: 'Guide language' });
+  expect(language.closest('.tour3d-header-actions')).toContainElement(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it('describes terrain without claiming the same sample spacing for every map', async () => {
+  render(<TourViewer site={{ ...site, id: 'tour-126435' }} lang="en" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  expect(screen.getByText(/sampled elevation data/)).toBeInTheDocument();
+  expect(screen.queryByText(/50 m|50m/)).toBeNull();
+});

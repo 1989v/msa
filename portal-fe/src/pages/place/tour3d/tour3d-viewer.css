@@ -1,0 +1,71 @@
+/* Guide sheet only: place search and the map retain their shared heritage tokens. */
+.kh-sheet.tour3d-viewer {
+  box-sizing: border-box;
+  width: min(100%, 74rem);
+  max-width: 74rem;
+  max-height: calc(100dvh - env(safe-area-inset-top) - .5rem);
+  padding: 0 max(.875rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(.875rem, env(safe-area-inset-left));
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  font-family: var(--kh-font-label);
+  font-size: 1rem;
+}
+.tour3d-viewer > .kh-sheet-label { display: none; }
+.tour3d-viewer .tour3d-header { display: flex; flex-wrap: wrap; gap: .625rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--ko-border-subtle); }
+.tour3d-viewer .tour3d-header h2 { flex: 1 1 100%; min-width: 0; margin: 0; font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.tour3d-viewer .tour3d-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-inline-start: auto; }
+.tour3d-viewer .tour3d-language { font-size: 1rem; }
+.tour3d-viewer :is(button, select, input) { font: inherit; min-width: 0; min-height: 2.75rem; border-radius: var(--kh-radius); }
+.tour3d-viewer :is(button, summary, a) { touch-action: manipulation; }
+.tour3d-viewer button { cursor: pointer; overflow-wrap: anywhere; }
+.tour3d-viewer button:disabled { cursor: default; }
+.tour3d-viewer button:not(:disabled):hover { background: var(--ko-surface-2); }
+.tour3d-viewer button:not(:disabled):active { background: var(--ko-surface-3); }
+.tour3d-viewer :is(button, input, select, summary, a):focus-visible { outline: var(--ko-focus-ring); outline-offset: .1875rem; }
+.tour3d-viewer .tour3d-navigation { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: .75rem; font-size: .875rem; }
+.tour3d-viewer .tour3d-navigation a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
+.tour3d-viewer .tour3d-about { margin-block: .5rem .875rem; font-size: .875rem; color: var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-about p { max-width: 65ch; line-height: 1.6; }
+.tour3d-viewer .tour3d-explorer { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
+.tour3d-viewer :is(.tour3d-map-panel, .tour3d-guide-panel) { min-width: 0; }
+.tour3d-viewer .tour3d-canvas { box-sizing: border-box; height: clamp(16rem, 43dvh, 29rem); }
+.tour3d-viewer .tour3d-map-help { font-size: .875rem; line-height: 1.5; margin-block: .625rem; }
+.tour3d-viewer .tour3d-map-tools { align-items: start; gap: .5rem; }
+.tour3d-viewer .tour3d-map-tools details { flex: 1 1 12rem; margin-inline-start: 0; }
+.tour3d-viewer .tour3d-map-tools summary { justify-content: flex-end; }
+.tour3d-viewer .tour3d-map-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .375rem; }
+.tour3d-viewer .tour3d-map-tools input[type=range] { flex: 1; width: 100%; }
+.tour3d-viewer .tour3d-guide-panel { padding: 0; border: 0; background: transparent; }
+.tour3d-viewer .tour3d-place-list { padding-bottom: 1rem; border-bottom: 1px solid var(--ko-border-default); }
+.tour3d-viewer .tour3d-place-list h3 { margin: 0 0 .75rem; font-size: 1rem; }
+.tour3d-viewer .tour3d-place-list label { font-size: .875rem; line-height: 1.5; }
+.tour3d-viewer .tour3d-place-list input { margin-top: .375rem; padding: .625rem .75rem; font-size: 1rem; background: var(--ko-surface-0); }
+.tour3d-viewer .tour3d-place-list select { max-width: 100%; margin-inline-start: .375rem; }
+.tour3d-viewer .tour3d-place-list .tour3d-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-height: 13.75rem; margin-block: .75rem 0; padding: .1875rem; overflow-y: auto; overscroll-behavior-y: contain; }
+.tour3d-viewer .tour3d-points li { min-width: 0; }
+.tour3d-viewer .tour3d-points button { width: 100%; padding: .625rem .75rem; text-align: start; line-height: 1.5; border: 1px solid transparent; border-bottom-color: var(--ko-border-subtle); background: transparent; }
+.tour3d-viewer .tour3d-points button[aria-pressed=true] { color: var(--ko-accent-text); background: var(--ko-accent-primary-bg); border-color: var(--ko-accent-text); font-weight: 600; }
+.tour3d-viewer .tour3d-guide-panel article { padding-block: 1.25rem; scroll-margin-block: 1rem; overflow-wrap: anywhere; }
+.tour3d-viewer .tour3d-guide-panel article > p:first-child { font-size: .875rem; }
+.tour3d-viewer .tour3d-guide-panel article h3 { margin-block: .375rem .75rem; font-size: 1.25rem; line-height: 1.4; }
+.tour3d-viewer .tour3d-guide-panel article > p:not(:first-child) { max-width: 65ch; max-height: none; margin-block: 1rem; overflow: visible; font-size: 1rem; line-height: 1.7; }
+.tour3d-viewer .tour3d-guide-panel article nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tour3d-viewer .tour3d-guide-panel article > a { max-width: 100%; min-height: 2.75rem; line-height: 1.5; }
+.tour3d-viewer .tour3d-guide-empty { margin-block: 1rem; font-size: 1rem; line-height: 1.6; }
+.tour3d-viewer .tour3d-attribution { margin-block: 1rem; font-size: .75rem; line-height: 1.6; overflow-wrap: anywhere; }
+.tour3d-viewer .tour3d-location-details { margin-block-start: 1rem; }
+.tour3d-viewer .tour3d-location-details p { max-width: 65ch; line-height: 1.6; overflow-wrap: anywhere; }
+.tour3d-viewer .tour3d-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 40rem) {
+  .tour3d-viewer .tour3d-header h2 { flex-basis: 14rem; }
+}
+@media (min-width: 56rem) {
+  .kh-sheet.tour3d-viewer { max-height: 94dvh; padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom)); }
+  .tour3d-viewer .tour3d-explorer { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); gap: 1.5rem; }
+  .tour3d-viewer .tour3d-map-panel { position: sticky; top: 0; }
+  .tour3d-viewer .tour3d-canvas { height: clamp(24rem, 57dvh, 38rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour3d-viewer, .tour3d-viewer * { scroll-behavior: auto; }
+}
