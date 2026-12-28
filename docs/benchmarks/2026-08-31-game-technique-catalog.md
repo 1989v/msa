@@ -263,7 +263,7 @@ I4 저장 대신 파생 · F4 리스크 대 리워드 · C1 A\* 길찾기
 | A19 | [Todaycoding](https://youtube.com/shorts/L60HEDUkt5w) | **스프라이트 시트의 칸 크기와 발 위치 맞추기** | **차용 — 반영** | game-forge 의 `process_asset.py` 가 프레임마다 따로 잘라, 같은 몸이 자세에 따라 228 → 147 → 143px 로 줄고 발 중앙도 127.5 → 42 로 밀렸다. `--clip` 을 넣어 세 프레임 모두 85px, 127.5 로 맞췄다 |
 | A20 | 같은 영상 | **시트로 드로우콜 줄이기** | **해당없음(지금은)** | 게임 폴더 93개 중 89개가 이미지 파일 0~1장이다. 대부분 코드로 그린 그림을 구워 쓴다. 이미지로 만드는 게임에는 「같은 화면에 나오는 것끼리 한 장」만 적었다 |
 | A21 | [비상계단](https://youtube.com/shorts/soLzh3xSoZw) | **3D 효과를 이름으로 지시하기** (12종) | **차용 — 반영** | 아트 기준이 2D 위주였고 거칠기 맵·볼류메트릭·모션 블러·색 보정은 언급이 없었다 → `game-cleanroom-pipeline.md` G9 |
-| B7 | [데브조생](https://youtube.com/shorts/_ZTwXZz_jTY) | **물 셰이더** (깊이 색, 프레넬, 흐름을 따라가는 잔물결) | **차용 — 반영** | windwake 의 물이 단색 평면이다 → `game-terrain-generation.md` 「물 표면」. 2026-12-30 현재 windwake 적용판을 만들어 쟀고 배포 전이다 |
+| B7 | [데브조생](https://youtube.com/shorts/_ZTwXZz_jTY) | **물 셰이더** (깊이 색, 프레넬, 흐름을 따라가는 잔물결) | **차용 — 반영** | windwake 의 물이 단색 평면이다 → `game-terrain-generation.md` 「물 표면」. windwake 에 적용했다(`windwake/water.mjs`) |
 | B8 | 같은 영상 | **얕은 물 방정식 실시간 계산** | **안 씀** | WebGL2 에 컴퓨트 셰이더가 없고, 지형이 고정이면 흐름을 미리 구울 수 있다. 플레이어가 물길을 바꾸는 게임이면 다시 본다 |
 | A22 | [저세상개발자 게시물](https://www.youtube.com/post/UgkxnmmTGxjtUyz3uVv_LISDyCmCnCsStgmk) | **pixelcore** — 빛을 계산하는 픽셀아트 엔진 겸 스킬 (MIT, 0.4.0) | **보류** | Mali GPU 폰(Pixel 10a)에서 켜지지 않는다는 [수정 요청](https://github.com/xikhar/pixelcore/issues/9)이 열려 있다. 아래 조건을 본다 |
 

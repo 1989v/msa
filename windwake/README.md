@@ -103,6 +103,7 @@ Chrome에서 **http://127.0.0.1:8787/** 를 엽니다. `file://` 대신 HTTP를 
 | `frontier-ui.mjs` | 스킬트리·마을 배치·지역 기록 |
 | `sim.mjs` | 브라우저에 의존하지 않는 60Hz 물리·전투·퍼즐·진행·저장 검증 |
 | `render.mjs` | 직접 작성한 WebGL 렌더러, 절차적 메시, 카메라, 공격 예고와 이펙트 |
+| `water.mjs` | 물 셰이더, 청크별 깊이·흐름 굽기, 잔물결 텍스처, 하늘과 함께 쓰는 하늘색 |
 | `audio.mjs` | Web Audio 합성 효과음·바람·오리지널 배경 선율 |
 | `input.mjs` | 고주사율에서도 입력을 잃지 않는 누적 입력 버퍼 |
 | `main.mjs` | 고정 스텝 루프, 실제 입력, UI, 저장, 테스트 API |
@@ -162,6 +163,7 @@ node windwake/tests/journey-ui-browser.mjs
 node windwake/tests/journey-browser.mjs adventures
 node windwake/tests/journey-browser.mjs continuous
 node windwake/tests/journey-browser.mjs stress
+node windwake/tests/water-browser.mjs http://127.0.0.1:8787/
 ```
 
 자체 테스트 프로필만 실행하고 종료합니다. 키보드·마우스·멀티터치, 점프·전투·콤보·카메라, 일시정지, 각 성소를 첫 목적지로 해결하기, 세 봉인부터 보스까지의 경로, 엔딩 후 자유 탐험과 새로고침 저장 복원을 검증합니다.

@@ -67,3 +67,6 @@ Eight regional settlements use the existing biome palette and readable resident 
 
 ## 11. Ridges and hearths
 Alpine ridgelines and a descending canyon loop use amber path stones and named discoveries. Natural caves use faceted rock, clipped room corners, sloped passages, warm lamps and crystal landmarks; rendered floors share collision heights. Regional towns have distinct layouts and occupational props. Home kitchens/workshops use open awnings, and residents carry job-specific tools. Attack lanes, sectors, circle targets and wave gaps share the damage specification; health bars stay visible during tells.
+
+## 12. Water
+Shallow water shows the sand beneath it and deep water settles into the water token. Low views pick up the sky color; views from above rely on ripple shading. A thin foam band marks the edge down to the depth where falling in starts, so the hazard stays readable from any camera. Ripples drift with the wind and turn along the shore. No wave geometry and no mirrored scenery.

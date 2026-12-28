@@ -3,6 +3,7 @@ import { dungeonGeometry, dungeonFloor, dungeonSolids, dungeonCleared } from './
 import {floorSurface} from './caves.mjs';
 import {residentActors} from './village.mjs';
 import {attackPose,FOLIAGE_FRAGMENT} from './presentation.mjs';
+import {WATER,SKY_COLOR,waterFragment,waterTileOrigin,bakeWaterTile,rippleTexture} from './water.mjs';
 
 // Original procedural geometry. Colors extend the local wind-worn DESIGN.md palette.
 export const PALETTE = Object.freeze({
@@ -171,7 +172,6 @@ uniform vec3 uEye;
 uniform vec3 uFocus;
 uniform float uFoliageFade;
 uniform vec3 uFog;
-uniform float uTime;
 uniform float uDaylight;
 ${FOLIAGE_FRAGMENT}
 void main() {
@@ -189,12 +189,6 @@ void main() {
   vec3 color = vColor.rgb * (hemi + diffuse * 0.34);
   color += vec3(0.06, 0.035, 0.0) * diffuse;
   if (vMaterial > 0.5 && vMaterial < 1.5) color = vColor.rgb;
-  if (vMaterial > 1.5 && vMaterial < 2.5) {
-    float wave = sin(vWorld.x * 0.73 + vWorld.z * 0.32 + uTime * 0.9);
-    float crossWave = sin(vWorld.z * 1.42 - vWorld.x * 0.17 - uTime * 0.64);
-    float sparkle = pow(max(wave * crossWave, 0.0), 12.0);
-    color = vColor.rgb + vec3(0.07, 0.10, 0.10) * wave * 0.25 + vec3(0.19, 0.22, 0.17) * sparkle;
-  }
   float fog = smoothstep(52.0, 155.0, length(uEye - vWorld));
   if (vMaterial > 0.5 && vMaterial < 1.5) fog *= 0.68;
   if (vMaterial < 0.5 || vMaterial > 1.5) color *= uDaylight;
@@ -214,26 +208,14 @@ uniform float uAspect;
 uniform float uTime;
 uniform vec3 uFog;
 uniform float uDaylight;
+${SKY_COLOR}
 void main() {
   float yaw = uYawPitch.x, pitch = uYawPitch.y;
   vec3 forward = vec3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch));
   vec3 right = vec3(cos(yaw), 0.0, -sin(yaw));
   vec3 up = vec3(sin(yaw) * sin(pitch), cos(pitch), cos(yaw) * sin(pitch));
   vec3 ray = normalize(forward + right * vUv.x * uAspect * 0.57735 + up * vUv.y * 0.57735);
-  float elevation = clamp(ray.y, 0.0, 1.0);
-  vec3 color = mix(uFog, vec3(0.35, 0.59, 0.67), pow(elevation, 0.72));
-  vec3 sun = normalize(vec3(-0.48, 0.82, -0.30));
-  float d = max(dot(ray, sun), 0.0);
-  color += vec3(0.16, 0.12, 0.055) * pow(d, 18.0);
-  color = mix(color, vec3(1.0, 0.96, 0.75), smoothstep(0.9989, 0.9993, d));
-  if (ray.y > 0.04) {
-    vec2 p = ray.xz / (ray.y + 0.2);
-    float cloud = sin(p.x * 1.4 + uTime * 0.003) * sin(p.y * 2.1 + p.x * 0.7);
-    float bands = smoothstep(0.46, 0.86, cloud) * (1.0 - smoothstep(0.48, 0.9, ray.y));
-    color = mix(color, vec3(0.88, 0.89, 0.80), bands * 0.55);
-  }
-  color = mix(color * vec3(0.43, 0.56, 0.78), color, (uDaylight - 0.55) / 0.45);
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(skyColor(ray), 1.0);
 }`;
 
 function shader(gl, type, source) {
@@ -243,9 +225,12 @@ function shader(gl, type, source) {
   }
   return value;
 }
+const ATTRIBUTES = ['aPosition', 'aNormal', 'aColor', 'aMaterial'];
 function program(gl, vertex, fragment) {
   const p = gl.createProgram(), v = shader(gl, gl.VERTEX_SHADER, vertex), f = shader(gl, gl.FRAGMENT_SHADER, fragment);
-  gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); gl.deleteShader(v); gl.deleteShader(f);
+  gl.attachShader(p, v); gl.attachShader(p, f);
+  // Programs that draw world meshes share one attribute layout.
+  ATTRIBUTES.forEach((name, i) => gl.bindAttribLocation(p, i, name)); gl.linkProgram(p); gl.deleteShader(v); gl.deleteShader(f);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`WINDWAKE program: ${gl.getProgramInfoLog(p)}`);
   return p;
 }
@@ -303,12 +288,18 @@ export class Renderer {
     if (!this.gl) throw new Error('WebGL을 사용할 수 없습니다. 브라우저의 하드웨어 가속을 켜 주세요.');
     const gl = this.gl;
     this.program = program(gl, VERTEX, FRAGMENT); this.skyProgram = program(gl, SKY_VERTEX, SKY_FRAGMENT);
-    this.attributes = ['aPosition', 'aNormal', 'aColor', 'aMaterial'].map(n => gl.getAttribLocation(this.program, n));
-    this.uniforms = Object.fromEntries(['uViewProjection', 'uEye', 'uFocus', 'uFoliageFade', 'uFog', 'uTime', 'uDaylight'].map(n => [n, gl.getUniformLocation(this.program, n)]));
+    this.waterProgram = program(gl, VERTEX, waterFragment(WORLD.chunkSize));
+    this.attributes = ATTRIBUTES.map(n => gl.getAttribLocation(this.program, n));
+    this.uniforms = Object.fromEntries(['uViewProjection', 'uEye', 'uFocus', 'uFoliageFade', 'uFog', 'uDaylight'].map(n => [n, gl.getUniformLocation(this.program, n)]));
+    this.waterUniforms = Object.fromEntries(['uViewProjection', 'uEye', 'uFog', 'uTime', 'uDaylight', 'uFoam', 'uBed', 'uRipple'].map(n => [n, gl.getUniformLocation(this.waterProgram, n)]));
     this.skyUniforms = Object.fromEntries(['uYawPitch', 'uAspect', 'uTime', 'uFog', 'uDaylight'].map(n => [n, gl.getUniformLocation(this.skyProgram, n)]));
     this.skyPosition = gl.getAttribLocation(this.skyProgram, 'aPosition');
     this.skyBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const bedSide = WATER.tiles * WATER.texels;
+    // Unbaked tiles read as deep water, so a chunk still streaming in shows no hole.
+    this.bedTexture = this.repeatingTexture(bedSide, new Uint8Array(bedSide * bedSide * 4).fill(255), false);
+    this.rippleTexture = this.repeatingTexture(WATER.rippleSize, rippleTexture(), true);
     this.dynamicBuffer = gl.createBuffer(); this.transparentBuffer = gl.createBuffer();
     this.dynamic = new Mesh(16000); this.transparent = new Mesh(10000);
     this.view = new Float32Array(16); this.projection = new Float32Array(16); this.viewProjection = new Float32Array(16);
@@ -344,6 +335,19 @@ export class Renderer {
     this.resize();
   }
 
+  repeatingTexture(size, pixels, mipmap) {
+    const gl = this.gl, texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmap ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return texture;
+  }
+  uploadBed(cx, cz) {
+    const gl = this.gl, [x, z] = waterTileOrigin(cx, cz);
+    gl.bindTexture(gl.TEXTURE_2D, this.bedTexture);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, z, WATER.texels, WATER.texels, gl.RGBA, gl.UNSIGNED_BYTE, bakeWaterTile(cx, cz, this.chunkSize, WORLD.waterLevel, heightAt));
+  }
   chunk() { return this.buildingMesh; }
   upload(mesh) {
     const gl = this.gl, buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -352,7 +356,7 @@ export class Renderer {
   }
   buildWorld() {
     const size = WORLD.size, water = new Mesh(16), waterY = WORLD.waterLevel;
-    water.quad(-size, waterY, -size, -size, waterY, size, size, waterY, size, size, waterY, -size, PALETTE.water, .94, 2);
+    water.quad(-size, waterY, -size, -size, waterY, size, size, waterY, size, size, waterY, -size, PALETTE.water);
     this.water = this.upload(water);
     const backdrop = new Mesh(1000);
     for (let i = 0; i < 40; i++) {
@@ -405,7 +409,7 @@ export class Renderer {
     const data=mesh.data;let lowX=Infinity,lowY=Infinity,lowZ=Infinity,highX=-Infinity,highY=-Infinity,highZ=-Infinity;
     for(let i=0;i<mesh.length;i+=STRIDE){lowX=Math.min(lowX,data[i]);highX=Math.max(highX,data[i]);lowY=Math.min(lowY,data[i+1]);highY=Math.max(highY,data[i+1]);lowZ=Math.min(lowZ,data[i+2]);highZ=Math.max(highZ,data[i+2]);}
     const result={id:chunk.id,cx,cz,centerX:(lowX+highX)/2,centerY:(lowY+highY)/2,centerZ:(lowZ+highZ)/2,radius:Math.hypot(highX-lowX,highY-lowY,highZ-lowZ)/2,...this.upload(mesh)};
-    this.buildingMesh=null;this.stats.chunkBuilds++;
+    this.buildingMesh=null;this.stats.chunkBuilds++;this.uploadBed(cx,cz);
     return result;
   }
   streamWorld(x,z,budget=2,radius=3) {
@@ -1373,6 +1377,15 @@ export class Renderer {
     this.bind(buffer); this.gl.drawArrays(this.gl.TRIANGLES, 0, count);
     this.stats.drawCalls++; this.stats.triangles += count / 3;
   }
+  drawWater(state, fog, daylight) {
+    const gl = this.gl, u = this.waterUniforms; gl.useProgram(this.waterProgram);
+    gl.uniformMatrix4fv(u.uViewProjection, false, this.viewProjection);
+    gl.uniform3fv(u.uEye, this.eye); gl.uniform3fv(u.uFog, fog);
+    gl.uniform1f(u.uTime, state.time || this.time); gl.uniform1f(u.uDaylight, daylight); gl.uniform3fv(u.uFoam, PALETTE.foam);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.rippleTexture); gl.uniform1i(u.uRipple, 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.bedTexture); gl.uniform1i(u.uBed, 0);
+    this.draw(this.water.buffer, this.water.count); gl.useProgram(this.program);
+  }
   drawDynamic(mesh, buffer) {
     const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     // Reuse both CPU capacity and GL allocation; grow only when a new scene needs it.
@@ -1432,7 +1445,6 @@ export class Renderer {
     gl.uniformMatrix4fv(this.uniforms.uViewProjection, false, this.viewProjection);
     gl.uniform3fv(this.uniforms.uEye, this.eye); gl.uniform3fv(this.uniforms.uFog, fog); gl.uniform1f(this.uniforms.uDaylight, daylight);
     gl.uniform3fv(this.uniforms.uFocus,this.target);gl.uniform1f(this.uniforms.uFoliageFade,camera.foliageFade===false?0:1);
-    gl.uniform1f(this.uniforms.uTime, state.time || this.time);
     if(indoors){if(this.dungeonBatch)this.draw(this.dungeonBatch.buffer,this.dungeonBatch.count);}else this.draw(this.backdrop.buffer, this.backdrop.count);
     this.updateFrustum();
     for (const chunk of this.chunks.values()) {
@@ -1447,7 +1459,7 @@ export class Renderer {
     this.hitStopRemaining = Math.max(0, this.hitStopRemaining - (dt || 1 / 60));
     if (this.hitStopRemaining <= 0 || !this.dynamic.length) this.buildDynamic(state);
     this.drawDynamic(this.dynamic, this.dynamicBuffer);
-    gl.enable(gl.BLEND); if(!indoors)this.draw(this.water.buffer, this.water.count);
+    gl.enable(gl.BLEND); if(!indoors)this.drawWater(state, fog, daylight);
     gl.depthMask(false); this.drawDynamic(this.transparent, this.transparentBuffer); gl.depthMask(true); gl.disable(gl.BLEND);
     this.stats.dynamicTriangles = (this.dynamic.vertices + this.transparent.vertices) / 3;
     this.stats.frameMs = performance.now() - start;
@@ -1470,7 +1482,8 @@ export class Renderer {
     this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     for (const chunk of this.chunks.values()) { gl.deleteBuffer(chunk.buffer); this.stats.disposedChunks++; }
     for (const value of [this.skyBuffer, this.dynamicBuffer, this.transparentBuffer, this.water?.buffer, this.backdrop?.buffer, this.dungeonBatch?.buffer].filter(Boolean)) gl.deleteBuffer(value);
-    gl.deleteProgram(this.program); gl.deleteProgram(this.skyProgram); this.chunks.clear();
+    for (const texture of [this.bedTexture, this.rippleTexture]) gl.deleteTexture(texture);
+    gl.deleteProgram(this.program); gl.deleteProgram(this.skyProgram); gl.deleteProgram(this.waterProgram); this.chunks.clear();
     this.stats.residentChunks=0;this.stats.residentBytes=0;this.stats.staticTriangles=0;this.stats.dungeonBuffers=0;this.stats.dungeonBytes=0;
   }
 }
