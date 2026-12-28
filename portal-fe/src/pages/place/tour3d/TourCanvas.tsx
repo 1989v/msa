@@ -1,4 +1,4 @@
-import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide, projectedEnvelope } from './guide-framing';
+import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide, projectedEnvelope, overviewEnvelope } from './guide-framing';
 import { namsanTower } from './namsan';
 import { focusNamsanCamera, isNamsan, isNamsanTower, towerScreenStrip, avoidTowerLabel, overlaps } from './namsan-camera';
 import { createGateLighting } from './guide-lighting';
@@ -70,6 +70,7 @@ export default function TourCanvas({
         scene.add(model.root);
         const footprints = guideFootprints(site, data);
         const envelope = createGuideFraming(model.root);
+        const overview = overviewEnvelope(site, model.root);
         const legacyFraming = isNamsan(site.id) || fittedSites.includes(site.id) || site.id === 'tour-128622';
         const towerDatum = isNamsan(site.id) ? namsanTower(site.id) : undefined;
         const namsanBase = towerDatum ? new THREE.Vector3(towerDatum.x, towerDatum.y, towerDatum.z) : undefined;
@@ -259,7 +260,7 @@ export default function TourCanvas({
             // This gate is built from the flat park datum (y=0). heightAt
             // samples the topmost mesh, including its roof, rather than terrain.
             focusGateCamera(camera, controls.target, gate, 0);
-          } else fitSubjectCamera(camera, controls.target, subjectCorners(site.id, data, id));
+          } else fitSubjectCamera(camera, controls.target, !pin && overview ? overview.corners : subjectCorners(site.id, data, id), !pin && overview ? .9 : .95);
           controls.update();
           invalidate();
         };
@@ -312,7 +313,7 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (envelope(activeFocus) || isGateCloseView(site.id, activeFocus) || isNamsan(site.id) || fittedSites.includes(site.id)) {
+          if ((!activeFocus && overview) || envelope(activeFocus) || isGateCloseView(site.id, activeFocus) || isNamsan(site.id) || fittedSites.includes(site.id)) {
             focus.current(activeFocus);
           }
           invalidate();

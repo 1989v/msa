@@ -35,6 +35,8 @@ export function createGuideFraming(root: T.Object3D) {
 }
 /** Preserve curated azimuths except the independently checked gate facade. */
 export function guideCameraDirection(siteId: string, pose: { eye: readonly number[]; target: readonly number[] }) {
+  if (['gyeongbokgung','tour-127642','tour-126509','tour-126517','tour-125906','tour-126166'].includes(siteId)) return new T.Vector3(20, 29, 68);
+  if (siteId === 'tour-126511') return new T.Vector3(68, 32, 20);
   if (siteId === 'tour-2589349') return new T.Vector3(60, 28, 95);
   if (siteId === 'tour-126650') return new T.Vector3(10, 4, 16);
   if (siteId === 'tour-264311') return new T.Vector3(-42, 30, -90);
@@ -58,10 +60,15 @@ export function openingGuide(site: Site, envelope: (id: string) => GuideEnvelope
     'tour-2589349': 'way-643248046', 'tour-128144': 'way-432721256',
     'tour-128162': 'relation-10647050', 'tour-126514': 'way-320783808',
     'tour-126650': 'way-860922356',
+    'gyeongbokgung': 'way-170199428', 'tour-127642': 'way-380863259',
+    'tour-126509': 'way-181574577', 'tour-126517': 'way-415700718',
+    'tour-125906': 'way-58411110', 'tour-126166': 'way-244539247',
+    'tour-126484': 'way-196072052', 'tour-126175': 'way-1512014366',
+    'tour-126511': 'way-380863260',
 
   };
   const id = primary[site.id];
-  if (id && envelope(id)) return id;
+  if (id && site.points.some(p => p.id === id) && envelope(id)) return id;
   return undefined;
 }
 
@@ -71,4 +78,25 @@ export function projectedEnvelope(camera: T.Camera, envelope: GuideEnvelope | un
   if (points.some(p => p.z < -1 || p.z > 1)) return undefined;
   const xs = points.map(p => (p.x+1)*width/2), ys = points.map(p => (1-p.y)*height/2);
   return { x: Math.min(...xs)-8, y: Math.min(...ys)-8, w: Math.max(...xs)-Math.min(...xs)+16, h: Math.max(...ys)-Math.min(...ys)+16 };
+}
+
+/** Actual coastal crop envelope, scanned once at mount, excluding the remote DEM
+ * skirt. The scene's sea azimuth and datum are preserved during aspect fitting. */
+export function overviewEnvelope(site: Site, root: T.Object3D): GuideEnvelope | undefined {
+  if (site.id !== 'tour-126435') return undefined;
+  const box = new T.Box3(), vertex = new T.Vector3();
+  root.updateWorldMatrix(true, true);
+  root.traverse(object => {
+    if (!(object instanceof T.Mesh)) return;
+    const position = object.geometry.getAttribute('position');
+    if (!position) return;
+    for (let i=0;i<position.count;i++) {
+      vertex.fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);
+      if (Math.abs(vertex.x)<=site.radius && Math.abs(vertex.z)<=site.radius) box.expandByPoint(vertex);
+    }
+  });
+  if (box.isEmpty()) return undefined;
+  const corners:T.Vector3[]=[];
+  for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) corners.push(new T.Vector3(x,y,z));
+  return {box,corners};
 }

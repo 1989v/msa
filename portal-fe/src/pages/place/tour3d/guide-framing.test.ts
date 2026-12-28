@@ -2,10 +2,11 @@
 import { expect, it } from 'vitest';
 import * as T from 'three';
 import { readFileSync } from 'node:fs';
+import { fitSubjectCamera } from './scene-camera-fit';
 import { buildTourScene } from './scene';
 import sites from './sites.json';
 import type { Site } from './types';
-import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide } from './guide-framing';
+import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide, overviewEnvelope } from './guide-framing';
 
 it('fits actual guide triangle envelopes across every bundled map in both orientations', () => {
   let maps = 0, guides = 0;
@@ -51,4 +52,23 @@ it('keeps unowned triangles out and respects indexed geometry and world transfor
   expect(get('way-1')!.box.min.toArray()).toEqual([5,10,20]);
   expect(get('way-1')!.box.max.toArray()).toEqual([7,12,20]);
   expect(get('way-2')).toBeUndefined();
+});
+
+it('keeps the full measured Seongsan coastal crop in view from the verified sea direction',()=>{
+ const site=(sites as Site[]).find(s=>s.id==='tour-126435')!;
+ const raw=JSON.parse(readFileSync(new URL('../../../../public/dioramas/tours/tour-126435.json',import.meta.url),'utf8'));
+ const model=buildTourScene(site,raw),subject=overviewEnvelope(site,model.root)!;
+ expect(model.camera.eye).toEqual([850,240,-640]);expect(model.camera.target).toEqual([0,-40,-80]);
+ expect(subject.box.min.x).toBeGreaterThanOrEqual(-site.radius);expect(subject.box.max.z).toBeLessThanOrEqual(site.radius);
+ for(const aspect of [360/640,640/360]){
+  const camera=new T.PerspectiveCamera(45,aspect,.5,20000),target=new T.Vector3(...model.camera.target);
+  camera.position.fromArray(model.camera.eye);const direction=camera.position.clone().sub(target).normalize();
+  fitSubjectCamera(camera,target,subject.corners,.9);camera.lookAt(target);camera.updateMatrixWorld(true);
+  expect(camera.position.clone().sub(target).normalize().dot(direction)).toBeCloseTo(1,10);
+  for(const corner of subject.corners){const p=corner.clone().project(camera);expect(Math.abs(p.x)).toBeLessThanOrEqual(.900001);expect(Math.abs(p.y)).toBeLessThanOrEqual(.900001)}
+ }
+ model.dispose();
+});
+it('does not open a hero which is absent from the selectable guides',()=>{
+ expect(openingGuide({...sites[0],id:'gyeongbokgung',points:[]} as Site,()=>({box:new T.Box3(),corners:[]}))).toBeUndefined();
 });
