@@ -1,21 +1,18 @@
 import {expect,it} from 'vitest'
 import * as T from 'three'
 import school from '../../../../public/dioramas/tours/tour-126517.json'
-import bongeun from '../../../../public/dioramas/tours/tour-126504.json'
-import changdeok from '../../../../public/dioramas/tours/tour-127642.json'
-import beopju from '../../../../public/dioramas/tours/tour-125906.json'
 import bulguk from '../../../../public/dioramas/tours/tour-126166.json'
 import {cityGateFrame,addIndividualHeritage} from './scene-heritage'
 import {heritageFootprintPieces,traditionalProfiles} from './scene-heritage-halls'
 import {pointInRing,SceneGeometry} from './scene-geometry'
-it('models all fourteen exact profiles from real maps without classifying neighbours',()=>{
- const buildings=[...school.buildings,...beopju.buildings,...bulguk.buildings,...bongeun.buildings,...changdeok.buildings]
+it('models all selected exact profiles from real maps without classifying neighbours',()=>{
+ const buildings=Object.values(import.meta.glob('../../../../public/dioramas/tours/*.json',{eager:true,import:'default'})).flatMap(d=>(d as {buildings:typeof school.buildings}).buildings)
  for(const id of Object.keys(traditionalProfiles)){
   const b=buildings.find(b=>b.osm===id)!;expect(b,id).toBeDefined()
   const g=new SceneGeometry();g.currentOsm=id;expect(addIndividualHeritage(g,b)).toBe(true)
   const root=g.finish();root.updateMatrixWorld(true)
   const box=new T.Box3().setFromObject(root)
-  expect(box.max.y,id).toBeGreaterThan(5);expect(box.max.y,id).toBeLessThan(23)
+  expect(box.max.y,id).toBeGreaterThan(3.5);expect(box.max.y,id).toBeLessThan(23)
   for(const mesh of root.children){expect(mesh.userData.guideFaceRanges.every((r:{osm:string})=>r.osm===id)).toBe(true);const p=(mesh as T.Mesh).geometry.attributes.position;for(let i=0;i<p.count;i++)expect(Number.isFinite(p.getY(i))).toBe(true)}
   g.dispose()
  }
@@ -43,4 +40,13 @@ it('renders both gabled roof slopes as upward-facing surfaces',()=>{
  const tile=root.children.find(m=>m.name==='tile') as T.Mesh,n=tile.geometry.attributes.normal
  for(let i=0;i<n.count;i++)expect(n.getY(i)).toBeGreaterThan(0)
  g.dispose()
+})
+it('leaves Imryugak undercroft open below its raised timber deck',async()=>{
+ const raw=(await import('../../../../public/dioramas/tours/tour-125949.json')).default
+ const b=raw.buildings.find(b=>b.osm==='way/1455100148')!,o=cityGateFrame(b.ring)
+ if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ const g=new SceneGeometry();addIndividualHeritage(g,b);const root=g.finish();root.updateMatrixWorld(true)
+ const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+ const ray=new T.Raycaster(new T.Vector3(0,1.5,20).applyMatrix4(frame),new T.Vector3(0,0,-1).transformDirection(frame),0,40)
+ expect(ray.intersectObjects(root.children)).toHaveLength(0);g.dispose()
 })

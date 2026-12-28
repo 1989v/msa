@@ -72,3 +72,26 @@ it('keeps the full measured Seongsan coastal crop in view from the verified sea 
 it('does not open a hero which is absent from the selectable guides',()=>{
  expect(openingGuide({...sites[0],id:'gyeongbokgung',points:[]} as Site,()=>({box:new T.Box3(),corners:[]}))).toBeUndefined();
 });
+it('opens only the verified central subjects and preserves existing palace/archive choices',()=>{
+ const expected={'tour-130152':'way-196064787','tour-125555':'relation-15611203','tour-126397':'way-666037082','tour-126175':'way-1512014366','tour-126511':'way-380863260'};
+ for(const [siteId,id] of Object.entries(expected)){
+  const site=(sites as Site[]).find(s=>s.id===siteId)!;
+  const raw=JSON.parse(readFileSync(new URL(`../../../../public/dioramas/tours/${siteId}.json`,import.meta.url),'utf8'));
+  const model=buildTourScene(site,raw),get=createGuideFraming(model.root);
+  expect(openingGuide(site,get)).toBe(id);expect(get(id)!.box.isEmpty()).toBe(false);model.dispose();
+ }
+});
+it('frames Wolji halls and pond together without requiring new guide labels',()=>{
+ const site=(sites as Site[]).find(s=>s.id==='tour-128526')!;
+ const raw=JSON.parse(readFileSync(new URL('../../../../public/dioramas/tours/tour-128526.json',import.meta.url),'utf8'));
+ const model=buildTourScene(site,raw),subject=overviewEnvelope(site,model.root)!;
+ expect(model.camera.target).toEqual([-130,5,44]);expect(model.camera.eye).toEqual([-20,90,175]);
+ for(const aspect of [360/640,640/360]){
+  const camera=new T.PerspectiveCamera(45,aspect,.5,20000),target=new T.Vector3(...model.camera.target);
+  camera.position.fromArray(model.camera.eye);fitSubjectCamera(camera,target,subject.corners,.9);camera.lookAt(target);camera.updateMatrixWorld(true);
+  for(const corner of subject.corners){const p=corner.clone().project(camera);expect(Math.abs(p.x)).toBeLessThanOrEqual(.900001);expect(Math.abs(p.y)).toBeLessThanOrEqual(.900001)}
+ }
+ expect(subject).toBeDefined();expect(subject.box.min.x).toBeGreaterThanOrEqual(-236);expect(subject.box.max.x).toBeLessThanOrEqual(-25);
+ expect(subject.box.min.z).toBeLessThan(10);expect(subject.box.max.z).toBeGreaterThan(125);expect(subject.box.max.y).toBeGreaterThan(7);
+ expect(openingGuide(site,createGuideFraming(model.root))).toBeUndefined();model.dispose();
+});

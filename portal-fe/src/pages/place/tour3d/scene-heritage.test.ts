@@ -49,3 +49,27 @@ it('uses individually selected heritage objects and preserves exact guide owners
  }
  const g=new SceneGeometry();expect(addIndividualHeritage(g,{ring:b.ring,osm:'way/other'})).toBe(false);g.dispose()
 })
+it('preserves Janganmun mapped court and full-depth arched passage',async()=>{
+ const data=(await import('../../../../public/dioramas/tours/tour-125555.json')).default
+ const parts=data.buildings.filter(b=>b.osm==='relation/15611203'),tower=parts.find(b=>b.ring.length<30)!
+ const o=cityGateFrame(tower.ring);if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+ const g=new SceneGeometry();g.currentOsm=tower.osm
+ for(const b of parts)expect(addHeritageGate(g,b)).toBe(true)
+ const root=g.finish();root.updateMatrixWorld(true)
+ const ray=(x:number,y:number)=>new T.Raycaster(new T.Vector3(x,y,o.d/2+2).applyMatrix4(frame),new T.Vector3(0,0,-1).transformDirection(frame),0,o.d+4).intersectObjects(root.children)
+ expect(ray(0,2)).toHaveLength(0);expect(ray(0,4.6)).toHaveLength(0)
+ expect(ray(5,2).length).toBeGreaterThan(0);expect(ray(0,6).length).toBeGreaterThan(0)
+ expect(new T.Box3().setFromObject(root).max.y).toBeGreaterThan(18)
+ g.dispose()
+})
+it('keeps the northeastern circular tower hollow with an open small entry',async()=>{
+ const raw=(await import('../../../../public/dioramas/tours/tour-125555.json')).default
+ const b=raw.buildings.find(b=>b.osm==='way/1026076007')!,o=cityGateFrame(b.ring)
+ if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+ const g=new SceneGeometry();addHeritageGate(g,b);const root=g.finish();root.updateMatrixWorld(true)
+ const r=Math.max(o.w,o.d)*.88
+ const ray=new T.Raycaster(new T.Vector3(0,1,r+1).applyMatrix4(frame),new T.Vector3(0,0,-1).transformDirection(frame),0,r+1)
+ expect(ray.intersectObjects(root.children)).toHaveLength(0);g.dispose()
+})

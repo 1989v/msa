@@ -2,7 +2,7 @@ import * as T from 'three'
 import {SceneGeometry,palaceRoof,pointInRing} from './scene-geometry'
 type Building={osm?:string;ring:number[];holes?:number[][]}
 type Frame={x:number;z:number;angle:number;w:number;d:number}
-type Profile={bays:number;h:number;roof:'hip'|'gable'|'pyramid';open?:boolean;tiers?:number;plain?:boolean;partition?:boolean;gate?:boolean}
+export type Profile={bays:number;h:number;roof:'hip'|'gable'|'pyramid';open?:boolean;tiers?:number;plain?:boolean;partition?:boolean;gate?:boolean;raised?:number;foundation?:number}
 /** Exact OSM objects, never proximity classification. Heights are estimates.
  * KTO 58-0 aerial: Sungkyunkwan teaching courtyard, dormitories and shrine.
  * KTO 86-2: Beopjusa Daeungbojeon two-storey silhouette, 86-1 Palsangjeon context.
@@ -28,6 +28,49 @@ export const traditionalProfiles:Record<string,Profile>={
  'way/244539241':{bays:3,h:4.2,roof:'hip'},
  'way/244539240':{bays:3,h:4.3,roof:'hip'},
  'way/382655136':{bays:3,h:4.2,roof:'gable',open:true,gate:true},
+ // ODII photographs service/5489,5522,5528,5566,5569,5587,5659.jpg
+ // inspected 2026-12-28; KTO only, reference viewing, no image redistribution.
+ // KTO 57-2 confirms white plaster/unpainted Namsangol courtyard houses;
+ // 43-3 raised Bongeun facade, 89-0/2 raised Gongsanseong decks,
+ // 94-1 open Gwanghallu gallery, 102-0 Haeinsa painted worship hall.
+ // Heights and concealed framing estimated; mapped plan remains authoritative.
+ // Individually mapped palace halls: courtyard wings stay separate.
+ 'way/895432665':{bays:7,h:3.1,roof:'gable',partition:true},
+ 'way/612979926':{bays:6,h:3.6,roof:'hip',plain:true,partition:true},
+ 'way/787987137':{bays:2,h:3.3,roof:'pyramid',open:true,raised:1.2},
+ 'way/380863258':{bays:3,h:4.3,roof:'hip',open:true,gate:true,tiers:2},
+ 'way/380863266':{bays:4,h:3.8,roof:'hip',raised:1.1},
+ 'way/613392450':{bays:3,h:3.3,roof:'gable',open:true,gate:true},
+ 'relation/2264939':{bays:6,h:3,roof:'gable',partition:true},
+ 'way/377289803':{bays:3,h:3.5,roof:'hip',open:true,gate:true},
+ // Namsangol: unpainted residences wrap their measured courtyards.
+ 'relation/5497987':{bays:5,h:2.8,roof:'gable',plain:true,partition:true},
+ 'way/369965861':{bays:5,h:3.1,roof:'hip',plain:true,partition:true},
+ 'way/369965863':{bays:5,h:3.1,roof:'gable',plain:true,partition:true},
+ 'relation/15341796':{bays:5,h:2.9,roof:'gable',plain:true,partition:true},
+ 'way/369965888':{bays:5,h:2.7,roof:'gable',plain:true,partition:true},
+ 'way/369965884':{bays:3,h:3.3,roof:'hip',open:true,raised:1.2},
+ // Temple worship halls and through-gates have different envelopes.
+ 'way/338284135':{bays:5,h:5.2,roof:'hip'},
+ 'way/338284128':{bays:5,h:4.8,roof:'hip',raised:2.8},
+ 'way/786450291':{bays:3,h:4.5,roof:'pyramid'},
+ 'way/786450289':{bays:3,h:5,roof:'gable',open:true,gate:true},
+ 'way/377549655':{bays:5,h:5.5,roof:'hip'},
+ 'way/377549966':{bays:7,h:4.3,roof:'hip'},
+ 'way/377549972':{bays:5,h:4.8,roof:'hip'},
+ 'way/377549974':{bays:3,h:4.1,roof:'gable',open:true,gate:true},
+ 'way/617343771':{bays:3,h:3.7,roof:'gable',open:true,gate:true},
+ 'way/617307076':{bays:1,h:3.7,roof:'gable',open:true},
+ // Gongsanseong: timber undercrofts stay open beneath the viewing decks.
+ 'way/157482717':{bays:3,h:3.7,roof:'hip',open:true,raised:3.2},
+ 'way/558784315':{bays:3,h:3.8,roof:'hip',open:true,raised:2.8},
+ 'way/919624583':{bays:2,h:3.3,roof:'hip',open:true,raised:1.2},
+ 'way/1455100148':{bays:5,h:4.4,roof:'hip',open:true,raised:3},
+ 'way/666037082':{bays:5,h:4.7,roof:'hip',open:true,raised:2.8,partition:true},
+ 'way/471352768':{bays:5,h:3.2,roof:'hip',plain:true},
+ 'way/338579979':{bays:3,h:3.2,roof:'hip',open:true,raised:.8},
+ 'way/307155801':{bays:3,h:2.4,roof:'gable',plain:true,partition:true},
+
 }
 /** Grid partition follows mapped concave boundaries and holes. Coalesce cells
  * before adding roofs; no rectangle spans an unoccupied courtyard. */
@@ -87,8 +130,9 @@ function shell(g:SceneGeometry,w:number,d:number,base:number,h:number,bays:numbe
  }
  for(const side of [-1,1])g.box(side*w/2,base+h-.4,0,.25,.24,d,trim)
 }
-export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame){
- const p=traditionalProfiles[b.osm??''];if(!p)return false
+export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame,profile=traditionalProfiles[b.osm??'']){
+ if(b.osm==='way/224707447')return addJibokjae(g,o)
+ const p=profile;if(!p)return false
  if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
  const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
  const pieces=p.partition?heritageFootprintPieces(b,o):[{x:0,z:0,w:o.w,d:o.d}]
@@ -96,8 +140,21 @@ export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame){
   let {w,d}=piece;const turn=d>w?Math.PI/2:0;if(turn)[w,d]=[d,w]
   g.frame=frame.clone().multiply(new T.Matrix4().makeTranslation(piece.x,0,piece.z)).multiply(new T.Matrix4().makeRotationY(turn))
   w*=.88;d*=.86
-  const bays=p.partition?Math.max(2,Math.round(w/3)):p.bays,base=p.open?.2:.8
-  if(!p.open)g.box(0,base/2,0,w+1.8,base,d+1.8,'stone')
+  const bays=p.partition?Math.max(2,Math.round(w/3)):p.bays,base=p.foundation??p.raised??(p.open?.2:.8)
+  if(!p.open||p.foundation)g.box(0,base/2,0,w+1.8,base,d+1.8,'stone')
+  if(p.raised){
+   // Paired longitudinal post rows expose the whole undercroft, not a solid box.
+   for(const side of [-1,1])for(let i=0;i<=bays;i++){
+    const x=-w/2+w*i/bays
+    g.cylinder(x,base/2,side*d*.44,.22,base,'timber',8)
+    g.cylinder(x,.15,side*d*.44,.34,.3,'stone',8)
+   }
+   g.box(0,base,0,w+.4,.23,d+.4,'bark')
+   for(const side of [-1,1]){
+    g.box(0,base+.85,side*d/2,w,.12,.13,'timber')
+    for(let i=0;i<=bays*3;i++)g.box(-w/2+w*i/(bays*3),base+.48,side*d/2,.08,.75,.08,'timber')
+   }
+  }
   shell(g,w,d,base,p.h,bays,p)
   if(!p.open)for(let i=0;i<4;i++)g.box(0,base*(i+.5)/4,d/2+1.7-i*.35,Math.min(4,w*.25),base/4,.4,'stone')
   const rise=Math.min(4,d*.28),roof=(rw:number,rd:number,y:number,r:number)=>{
@@ -115,5 +172,35 @@ export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame){
    roof(w*.85+2.8,d*.82+2.8,upper+p.h*.62,rise*1.2)
   }
  }
+ g.frame=undefined;return true
+}
+
+/** Frontal View of Jibokjae, Ethan Doyle White, 2019-11-07, CC BY-SA4.
+ * Commons file inspected at 960x617: octagonal two-level west pavilion,
+ * steep Qing gable centre, lower Korean hip-roof east wing and links.
+ * KHS R101020000 id20231025072557110035 confirms connected three buildings.
+ * Plan positions from way224707447; unseen rear framing estimated. */
+function addJibokjae(g:SceneGeometry,o:Frame){
+ const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+ const place=(x:number,z:number)=>{g.frame=frame.clone().multiply(new T.Matrix4().makeTranslation(x,0,z))}
+ place(-6,0);g.box(0,.65,0,20,1.3,23,'stone')
+ shell(g,17,20,1.3,5.7,5,{bays:5,h:5.7,roof:'gable'})
+ gableRoof(g,20,24,7,4.4)
+ // Qing masonry gable ends, distinctly taller than the east Korean wing.
+ for(const side of [-1,1])g.box(side*8.6,4.15,0,.5,5.7,20,'gateGraniteWarm')
+ for(let i=0;i<6;i++)g.box(0,(i+.5)*1.3/6,12.6-i*.32,5,1.3/6,.4,'stone')
+ for(const [x,z,w,d] of [[17,-5,12,17],[-14,0,6,6],[7,-3,7,6]]){
+  place(x,z);g.box(0,.5,0,w+1,1,d+1,'stone');shell(g,w,d,1,3.4,3,{bays:3,h:3.4,roof:'hip'});palaceRoof(g,0,0,w+2,d+2,4.4,2)
+ }
+ place(-21.5,0)
+ g.cylinder(0,.65,0,5,1.3,'stone',8)
+ for(let level=0;level<2;level++){
+  const base=1.3+level*3.1
+  g.cylinder(0,base+1.4,0,4.6,2.8,'green',8)
+  for(let i=0;i<8;i++){const a=Math.PI/4*i;g.cylinder(Math.cos(a)*4.7,base+1.5,Math.sin(a)*4.7,.19,3,'timber',8)}
+  g.cylinder(0,base,0,4.9,.2,'timber',8)
+ }
+ const roof=new T.ConeGeometry(6.2,3.5,8);roof.translate(0,9.25,0);g.add(roof,'tile')
+ g.cylinder(0,11.2,0,.14,.6,'tileEdge',8)
  g.frame=undefined;return true
 }

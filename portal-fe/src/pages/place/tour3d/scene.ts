@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { addRegionalNature, regionalNatureCamera } from './scene-regional-nature'
 import { addHeritageGate, addIndividualHeritage, supersededHeritagePart } from './scene-heritage'
 import { applySceneElevation, isOcean } from './scene-elevation'
 import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
@@ -272,6 +273,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   const root=g.finish();root.name='tour-geographic-model'
   applySceneElevation(root,site)
+  addRegionalNature(root,site.id,areas)
   root.updateMatrixWorld(true)
   // Baked, non-indexed metre coordinates permit an allocation-free vertical
   // projection. Keep the original position arrays; do not build a spatial index.
@@ -307,5 +309,5 @@ export function buildTourScene(site:Site, raw:unknown) {
   const featured=uniqueBuildings.find(b=>site.id==='tour-2470006'?b.osm==='relation/10647068':site.id==='tour-129703'?b.osm==='way/168364800':site.id==='tour-126510'&&b.name==='정전')
   const featuredBounds=featured?bounds(site.id==='tour-126510'?fullJeongjeon:featured.ring):undefined
   const featuredCamera=featuredBounds?{eye:[featuredBounds.x+featuredBounds.w*.45,Math.max(130,featuredBounds.w*.7),featuredBounds.z+Math.max(230,featuredBounds.w*1.15)] as [number,number,number],target:[featuredBounds.x,8,featuredBounds.z] as [number,number,number]}:undefined
-  return {root,heightAt,camera:(site.id==='tour-126435'?{eye:[850,240,-640] as [number,number,number],target:[0,-40,-80] as [number,number,number]}:isNamsan(site.id)?{eye:[namsanOffset(site.id).x-310,124,namsanOffset(site.id).z-410] as [number,number,number],target:[namsanTower(site.id).x,62,namsanTower(site.id).z] as [number,number,number]}:featuredCamera)??(site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]}),dispose:()=>g.dispose()}
+  return {root,heightAt,camera:(site.id==='tour-128526'?{eye:[-20,90,175] as [number,number,number],target:[-130,5,44] as [number,number,number]}:regionalNatureCamera(site.id))??(site.id==='tour-126435'?{eye:[850,240,-640] as [number,number,number],target:[0,-40,-80] as [number,number,number]}:isNamsan(site.id)?{eye:[namsanOffset(site.id).x-310,124,namsanOffset(site.id).z-410] as [number,number,number],target:[namsanTower(site.id).x,62,namsanTower(site.id).z] as [number,number,number]}:featuredCamera)??(site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]}),dispose:()=>g.dispose()}
 }

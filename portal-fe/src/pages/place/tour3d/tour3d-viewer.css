@@ -1,76 +1,90 @@
-/* Guide sheet only: place search and the map retain their shared heritage tokens. */
-.kh-sheet.tour3d-viewer {
-  box-sizing: border-box;
-  width: min(100%, 74rem);
-  max-width: 74rem;
-  max-height: calc(100dvh - env(safe-area-inset-top) - .5rem);
-  padding: 0 max(.875rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(.875rem, env(safe-area-inset-left));
-  overflow-x: clip;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  font-family: var(--kh-font-label);
-  font-size: 1rem;
+/* Travel guide sheet, using the shared heritage surfaces and typography. */
+.kh-sheet.tour3d-viewer { box-sizing:border-box; width:min(100%,74rem); max-width:74rem; max-height:calc(100dvh - env(safe-area-inset-top) - .5rem); padding:0 1rem max(1rem,env(safe-area-inset-bottom)); overflow-x:clip; overflow-y:auto; overscroll-behavior-y:contain; font-family:var(--kh-font-label); font-size:1rem; }
+.tour3d-viewer > .kh-sheet-label { display:none; }
+.tour3d-viewer .tour3d-header { display:flex; gap:.625rem; border-bottom:1px solid var(--ko-border-subtle); }
+.tour3d-viewer .tour3d-header h2 { margin:0; line-height:1.3; overflow-wrap:anywhere; }
+.tour3d-viewer .tour3d-header-actions { display:flex; align-items:center; gap:.5rem; }
+.tour3d-viewer :is(button,select,input) { font:inherit; min-width:0; min-height:2.75rem; border-radius:var(--kh-radius); }
+.tour3d-viewer :is(button,summary,a) { touch-action:manipulation; }
+.tour3d-viewer button { cursor:pointer; overflow-wrap:anywhere; }
+.tour3d-viewer button:not(:disabled):hover { background:var(--ko-surface-2); }
+.tour3d-viewer button:not(:disabled):active { background:var(--ko-surface-3); }
+.tour3d-viewer :is(button,input,select,summary,a):focus-visible { outline:var(--ko-focus-ring); outline-offset:3px; }
+.tour3d-viewer .tour3d-explorer { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:1.25rem; }
+.tour3d-viewer :is(.tour3d-map-panel,.tour3d-guide-panel) { min-width:0; }
+.tour3d-viewer .tour3d-canvas { height:clamp(16rem,43dvh,29rem); }
+.tour3d-viewer .tour3d-map-tools { flex-wrap:wrap; align-items:center; }
+.tour3d-viewer .tour3d-map-tools label { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.375rem; }
+.tour3d-viewer .tour3d-map-tools input[type=range] { flex:1; width:100%; }
+.tour3d-viewer .tour3d-guide-panel { padding:0; border:0; background:transparent; }
+.tour3d-viewer .tour3d-place-list h3 { margin:0 0 .75rem; font-size:1rem; }
+.tour3d-viewer .tour3d-place-list label { font-size:.8125rem; line-height:1.5; }
+.tour3d-viewer .tour3d-place-list input { margin-top:.375rem; padding:.625rem .75rem; }
+.tour3d-viewer .tour3d-place-list .tour3d-points { display:grid; grid-template-columns:minmax(0,1fr); gap:0; padding:.1875rem; margin-block:.75rem 0; overflow-y:auto; overscroll-behavior-y:contain; }
+.tour3d-viewer .tour3d-points button { width:100%; text-align:start; border:1px solid transparent; border-bottom-color:var(--ko-border-subtle); background:transparent; }
+.tour3d-viewer .tour3d-guide-panel article { scroll-margin-block:5rem; overflow-wrap:anywhere; }
+.tour3d-viewer .tour3d-guide-panel article > p:not(:first-child) { max-height:none; overflow:visible; }
+.tour3d-viewer .tour3d-introduction h3 { font-family:var(--kh-font-display,var(--kh-font-label)); font-size:1.5rem; margin-block:.5rem; }
+.tour3d-viewer .tour3d-introduction p { line-height:1.85; font-size:.9375rem; white-space:pre-line; }
+.tour3d-viewer .tour3d-introduction { border-bottom:1px solid var(--ko-border-subtle); padding-bottom:1.25rem; margin-bottom:1.25rem; }
+.tour3d-viewer .tour3d-introduction > a { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.8125rem; }
+.tour3d-viewer .tour3d-intro-toggle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; padding:.5rem .75rem; border:1px solid var(--ko-border-subtle); background:var(--ko-surface-1); color:var(--ko-accent-text); font-size:.8125rem; }
+.tour3d-viewer .tour3d-about p,.tour3d-viewer .tour3d-location-details p { max-width:65ch; line-height:1.6; }
+.tour3d-viewer .tour3d-attribution { overflow-wrap:anywhere; line-height:1.6; }
+.tour3d-viewer .tour3d-location-details { margin-block-start:1rem; }
+@media(min-width:56rem) { .kh-sheet.tour3d-viewer { max-height:94dvh; } .tour3d-viewer .tour3d-map-panel { position:sticky; } }
+@media(prefers-reduced-motion:reduce) { .tour3d-viewer * { scroll-behavior:auto; } }
+/* Reading-first editorial hierarchy; tools belong to the map. */
+.kh-sheet.tour3d-viewer { background:var(--ko-surface-0); padding-inline:clamp(1rem,2.5vw,2rem); }
+.tour3d-viewer .tour3d-header { position:sticky; top:0; z-index:5; background:var(--ko-surface-0); align-items:center; flex-wrap:nowrap; padding-block:.75rem; margin-bottom:1rem; }
+.tour3d-viewer .tour3d-header h2 { flex:1; min-width:0; font-family:var(--kh-font-display,var(--kh-font-label)); font-size:1.375rem; letter-spacing:-.04em; }
+.tour3d-viewer .tour3d-header-actions { flex-shrink:0; }
+.tour3d-viewer .tour3d-language { display:flex; position:relative; padding:.1875rem; border:1px solid var(--ko-border-subtle); border-radius:999px; background:var(--ko-surface-1); }
+.tour3d-viewer .tour3d-language button { min-width:2.75rem; padding:.25rem .5rem; border:0; border-radius:999px; background:transparent; font-size:.75rem; font-weight:600; color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-language button[aria-pressed=true] { background:var(--ko-text-primary); color:var(--ko-surface-0); }
+.tour3d-viewer button.tour3d-close { width:2.75rem; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; }
+.tour3d-viewer .tour3d-canvas { border:0; border-radius:var(--kh-radius); overflow:hidden; }
+.tour3d-viewer a { color:var(--ko-accent-text); text-decoration:none; font-weight:500; }
+.tour3d-viewer a:hover { text-decoration:underline; text-underline-offset:.25em; }
+.tour3d-viewer select { appearance:none; border:1px solid var(--ko-border-subtle); background:var(--ko-surface-1); padding:.5rem 1rem; color:var(--ko-text-primary); cursor:pointer; }
+.tour3d-viewer .tour3d-map-tools { display:flex; position:relative; gap:.25rem; padding:.375rem; margin-top:.625rem; background:var(--ko-surface-1); border:1px solid var(--ko-border-subtle); border-radius:var(--kh-radius); }
+.tour3d-viewer .tour3d-map-tools :is(button,summary) { display:inline-flex; align-items:center; justify-content:center; gap:.375rem; font-size:.75rem; border:0; padding-inline:.5rem; background:transparent; }
+.tour3d-viewer .tour3d-navigation { display:contents; }
+.tour3d-viewer .tour3d-map-tools details { flex:1 1 auto; }
+.tour3d-viewer .tour3d-map-tools details[open] { flex-basis:100%; }
+.tour3d-viewer .tour3d-map-tools details[open] summary { justify-content:start; }
+.tour3d-viewer .tour3d-guide-panel article { padding:.25rem 0 1.25rem; border-bottom:1px solid var(--ko-border-subtle); margin-bottom:1.25rem; }
+.tour3d-viewer .tour3d-guide-panel article h3 { font-family:var(--kh-font-display,var(--kh-font-label)); font-size:1.625rem; line-height:1.35; letter-spacing:-.035em; margin-block:.5rem 1rem; }
+.tour3d-viewer .tour3d-guide-panel article > p:not(:first-child) { line-height:1.85; white-space:pre-line; font-size:.9375rem; }
+.tour3d-viewer .tour3d-guide-panel .tour3d-eyebrow { font-size:.6875rem; letter-spacing:.12em; color:var(--ko-text-secondary); margin:.5rem 0; }
+.tour3d-viewer .tour3d-back { display:flex; gap:.5rem; align-items:center; padding:0; border:0; background:transparent; font-size:.8125rem; color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-page-nav { display:flex; align-items:center; justify-content:space-between; padding-top:.75rem; margin-top:1rem; border-top:1px solid var(--ko-border-subtle); font-size:.75rem; color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-page-nav button { border:0; background:var(--ko-surface-1); padding-inline:1rem; }
+.tour3d-viewer .tour3d-place-list { border:0; }
+.tour3d-viewer .tour3d-place-list input { border-radius:var(--kh-radius); border:1px solid var(--ko-border-subtle); background:var(--ko-surface-1); }
+.tour3d-viewer .tour3d-place-list .tour3d-points { max-height:19rem; }
+.tour3d-viewer .tour3d-points button { display:flex; gap:.75rem; align-items:center; padding:.75rem .5rem; font-size:.875rem; border-radius:0; }
+.tour3d-viewer .tour3d-points button > span:nth-child(2) { flex:1; }
+.tour3d-viewer .tour3d-point-icon { display:grid; place-items:center; width:2rem; height:2rem; flex-shrink:0; border-radius:50%; background:var(--ko-surface-1); color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-points button[aria-pressed=true] { border-color:transparent; border-bottom-color:var(--ko-border-subtle); border-radius:var(--kh-radius); }
+.tour3d-viewer .tour3d-about { margin-top:1rem; border-top:1px solid var(--ko-border-subtle); }
+.tour3d-viewer .tour3d-attribution { font-size:.6875rem; }
+.tour3d-viewer .tour3d-attribution a { color:inherit; }
+.tour3d-audio { display:grid; gap:.5rem; margin-block:1rem; }
+.tour3d-viewer .tour3d-audio button { display:flex; align-items:center; justify-content:center; gap:.5rem; color:var(--ko-accent-text); background:var(--ko-accent-primary-bg); border:0; }
+.tour3d-audio small, .tour3d-audio > a { font-size:.75rem; color:var(--ko-text-secondary); }
+.tour3d-audio iframe { width:100%; height:22rem; border:1px solid var(--ko-border-subtle); border-radius:var(--kh-radius); background:var(--ko-surface-1); }
+@media(min-width:56rem) {
+.tour3d-viewer .tour3d-explorer { grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr); gap:2rem; }
+.tour3d-viewer .tour3d-map-panel { top:5.25rem; }
+.tour3d-viewer .tour3d-canvas { height:clamp(26rem,65dvh,42rem); }
 }
-.tour3d-viewer > .kh-sheet-label { display: none; }
-.tour3d-viewer .tour3d-header { display: flex; flex-wrap: wrap; gap: .375rem .625rem; padding-block: .5rem; border-bottom: 1px solid var(--ko-border-subtle); }
-.tour3d-viewer .tour3d-header h2 { flex: 1 1 auto; min-width: min(100%, 7rem); max-width: 100%; margin: 0; font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-inline-start: auto; }
-.tour3d-viewer .tour3d-language { font-size: 1rem; }
-.tour3d-viewer :is(button, select, input) { font: inherit; min-width: 0; min-height: 2.75rem; border-radius: var(--kh-radius); }
-.tour3d-viewer :is(button, summary, a) { touch-action: manipulation; }
-.tour3d-viewer button { cursor: pointer; overflow-wrap: anywhere; }
-.tour3d-viewer button:disabled { cursor: default; }
-.tour3d-viewer button:not(:disabled):hover { background: var(--ko-surface-2); }
-.tour3d-viewer button:not(:disabled):active { background: var(--ko-surface-3); }
-.tour3d-viewer :is(button, input, select, summary, a):focus-visible { outline: var(--ko-focus-ring); outline-offset: .1875rem; }
-.tour3d-viewer .tour3d-navigation { display: flex; flex-wrap: wrap; gap: .375rem .75rem; margin-block: .375rem; font-size: .875rem; }
-.tour3d-viewer .tour3d-navigation a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-context { display: flex; flex-wrap: wrap; align-items: start; gap: 0 .875rem; margin-bottom: .375rem; font-size: .875rem; }
-.tour3d-viewer .tour3d-context > a { display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100%; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-context > a:lang(ko) { white-space: nowrap; }
-.tour3d-viewer .tour3d-context > details[open] { flex-basis: 100%; }
-.tour3d-viewer .tour3d-about { margin-block: 0 .375rem; font-size: .875rem; color: var(--ko-text-secondary); }
-.tour3d-viewer .tour3d-about > summary { min-height: 2.75rem; }
-.tour3d-viewer .tour3d-about p { max-width: 65ch; line-height: 1.6; }
-.tour3d-viewer .tour3d-explorer { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; }
-.tour3d-viewer :is(.tour3d-map-panel, .tour3d-guide-panel) { min-width: 0; }
-.tour3d-viewer .tour3d-canvas { box-sizing: border-box; height: clamp(16rem, 43dvh, 29rem); }
-.tour3d-viewer .tour3d-map-help { font-size: .875rem; line-height: 1.5; margin-block: .625rem; }
-.tour3d-viewer .tour3d-map-tools { align-items: start; gap: .5rem; }
-.tour3d-viewer .tour3d-map-tools details { flex: 1 1 12rem; margin-inline-start: 0; }
-.tour3d-viewer .tour3d-map-tools summary { justify-content: flex-end; }
-.tour3d-viewer .tour3d-map-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .375rem; }
-.tour3d-viewer .tour3d-map-tools input[type=range] { flex: 1; width: 100%; }
-.tour3d-viewer .tour3d-guide-panel { padding: 0; border: 0; background: transparent; }
-.tour3d-viewer .tour3d-place-list { padding-bottom: 1rem; border-bottom: 1px solid var(--ko-border-default); }
-.tour3d-viewer .tour3d-place-list h3 { margin: 0 0 .75rem; font-size: 1rem; }
-.tour3d-viewer .tour3d-place-list label { font-size: .875rem; line-height: 1.5; }
-.tour3d-viewer .tour3d-place-list input { margin-top: .375rem; padding: .625rem .75rem; font-size: 1rem; background: var(--ko-surface-0); }
-.tour3d-viewer .tour3d-place-list select { max-width: 100%; margin-inline-start: .375rem; }
-.tour3d-viewer .tour3d-place-list .tour3d-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-height: 13.75rem; margin-block: .75rem 0; padding: .1875rem; overflow-y: auto; overscroll-behavior-y: contain; }
-.tour3d-viewer .tour3d-points li { min-width: 0; }
-.tour3d-viewer .tour3d-points button { width: 100%; padding: .625rem .75rem; text-align: start; line-height: 1.5; border: 1px solid transparent; border-bottom-color: var(--ko-border-subtle); background: transparent; }
-.tour3d-viewer .tour3d-points button[aria-pressed=true] { color: var(--ko-accent-text); background: var(--ko-accent-primary-bg); border-color: var(--ko-accent-text); font-weight: 600; }
-.tour3d-viewer .tour3d-guide-panel article { padding-block: 1.25rem; scroll-margin-block: 1rem; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-guide-panel article > p:first-child { font-size: .875rem; }
-.tour3d-viewer .tour3d-guide-panel article h3 { margin-block: .375rem .75rem; font-size: 1.25rem; line-height: 1.4; }
-.tour3d-viewer .tour3d-guide-panel article > p:not(:first-child) { max-width: 65ch; max-height: none; margin-block: 1rem; overflow: visible; font-size: 1rem; line-height: 1.7; }
-.tour3d-viewer .tour3d-guide-panel article nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-.tour3d-viewer .tour3d-guide-panel article > a { max-width: 100%; min-height: 2.75rem; line-height: 1.5; }
-.tour3d-viewer .tour3d-guide-empty { margin-block: 1rem; font-size: 1rem; line-height: 1.6; }
-.tour3d-viewer .tour3d-attribution { margin-block: 1rem; font-size: .75rem; line-height: 1.6; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-location-details { margin-block-start: 1rem; }
-.tour3d-viewer .tour3d-location-details p { max-width: 65ch; line-height: 1.6; overflow-wrap: anywhere; }
-.tour3d-viewer .tour3d-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (min-width: 40rem) {
-  .tour3d-viewer .tour3d-header h2 { flex-basis: 14rem; }
-}
-@media (min-width: 56rem) {
-  .kh-sheet.tour3d-viewer { max-height: 94dvh; padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom)); }
-  .tour3d-viewer .tour3d-explorer { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); gap: 1.5rem; }
-  .tour3d-viewer .tour3d-map-panel { position: sticky; top: 0; }
-  .tour3d-viewer .tour3d-canvas { height: clamp(24rem, 57dvh, 38rem); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tour3d-viewer, .tour3d-viewer * { scroll-behavior: auto; }
-}
+@media(max-width:28rem) { .tour3d-viewer .tour3d-map-tools :is(button,summary) { font-size:.6875rem; gap:.25rem; padding-inline:.25rem; } }
+.tour3d-player { width:100%; overflow:auto; border-radius:var(--kh-radius); }
+.tour3d-player iframe { box-sizing:border-box; min-width:340px; }
+@media(max-width:25rem) { .tour3d-player iframe { width:calc(100% / .85); min-width:340px; transform:scale(.85); transform-origin:top left; margin-bottom:-3.3rem; } }
+.tour3d-viewer .tour3d-map-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
+.tour3d-viewer .tour3d-map-tools > details { min-width:0; }
+.tour3d-viewer .tour3d-map-tools > details[open] { grid-column:1 / -1; }
+.tour3d-viewer .tour3d-map-tools :is(button,summary) { width:100%; font-size:.6875rem; }
+@media(max-width:40rem) { .tour3d-viewer .tour3d-map-tools { grid-template-columns:repeat(2,minmax(0,1fr)); } }

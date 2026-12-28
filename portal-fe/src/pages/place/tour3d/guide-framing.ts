@@ -65,6 +65,9 @@ export function openingGuide(site: Site, envelope: (id: string) => GuideEnvelope
     'tour-125906': 'way-58411110', 'tour-126166': 'way-244539247',
     'tour-126484': 'way-196072052', 'tour-126175': 'way-1512014366',
     'tour-126511': 'way-380863260',
+    'tour-130152': 'way-196064787', // Seodaemun central building
+    'tour-125555': 'relation-15611203', // Janganmun tower and its mapped court
+    'tour-126397': 'way-666037082', // Gwanghallu raised gallery
 
   };
   const id = primary[site.id];
@@ -83,7 +86,11 @@ export function projectedEnvelope(camera: T.Camera, envelope: GuideEnvelope | un
 /** Actual coastal crop envelope, scanned once at mount, excluding the remote DEM
  * skirt. The scene's sea azimuth and datum are preserved during aspect fitting. */
 export function overviewEnvelope(site: Site, root: T.Object3D): GuideEnvelope | undefined {
-  if (site.id !== 'tour-126435') return undefined;
+  if (site.id !== 'tour-126435' && site.id !== 'tour-128526') return undefined;
+  // Wolji: exact pond extent (-213..-40, -47..135) plus the three
+  // reconstructed hall plans on the west bank. Include water and foreground
+  // around that group rather than fitting the entrance-centred whole crop.
+  const wolji=site.id==='tour-128526';
   const box = new T.Box3(), vertex = new T.Vector3();
   root.updateWorldMatrix(true, true);
   root.traverse(object => {
@@ -92,7 +99,7 @@ export function overviewEnvelope(site: Site, root: T.Object3D): GuideEnvelope | 
     if (!position) return;
     for (let i=0;i<position.count;i++) {
       vertex.fromBufferAttribute(position,i).applyMatrix4(object.matrixWorld);
-      if (Math.abs(vertex.x)<=site.radius && Math.abs(vertex.z)<=site.radius) box.expandByPoint(vertex);
+      if (wolji ? vertex.x>=-236 && vertex.x<=-25 && vertex.z>=-62 && vertex.z<=150 : Math.abs(vertex.x)<=site.radius && Math.abs(vertex.z)<=site.radius) box.expandByPoint(vertex);
     }
   });
   if (box.isEmpty()) return undefined;
