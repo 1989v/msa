@@ -107,8 +107,10 @@ export default function TourViewer({
             ? 'My location'
             : '내 위치'}
       </button>
+      </nav>
+      <div className="tour3d-context">
       {detailId && (
-        <a href={attractionPath(detailLang, detailId)}>
+        <a lang={en ? 'en' : 'ko'} href={attractionPath(detailLang, detailId)}>
           {en
             ? detailLang === 'en'
               ? 'Read the attraction introduction'
@@ -116,7 +118,6 @@ export default function TourViewer({
             : '관광지 상세 소개 보기'}
         </a>
       )}
-      </nav>
       <details className="tour3d-about">
       <summary>{en ? 'About this map' : '지도 안내'}</summary>
       <p>
@@ -133,6 +134,7 @@ export default function TourViewer({
               : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
       </p>
       </details>
+      </div>
       <div className="tour3d-explorer">
       <div className="tour3d-map-panel">
       <Suspense fallback={<p role="status">{en ? 'Loading 3D…' : '3D 지도를 불러오는 중…'}</p>}>

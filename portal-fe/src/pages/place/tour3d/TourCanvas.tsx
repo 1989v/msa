@@ -107,8 +107,9 @@ export default function TourCanvas({
             camera.near = near;
             camera.updateProjectionMatrix();
           }
-          renderer!.render(scene, camera);
+          camera.updateMatrixWorld(true);
           relabel.current();
+          renderer!.render(scene, camera);
         };
         const invalidate = () => {
           if (!disposed && !frame) frame = requestAnimationFrame(draw);
@@ -128,6 +129,7 @@ export default function TourCanvas({
           );
           mesh.position.set(p.x, model.heightAt(p.x, p.z) + 9, p.z);
           mesh.userData.id = point.id;
+          mesh.userData.radius = Math.max(0.8, site.radius / 700);
           pinGroup.add(mesh);
           return mesh;
         });
@@ -155,6 +157,12 @@ export default function TourCanvas({
           const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
           if (namsanBase) ordered.sort((a, b) => Number(isNamsanTower(b.userData.id)) - Number(isNamsanTower(a.userData.id)));
           for (const pin of ordered) {
+            // Keep the visible marker small at every zoom level. Label buttons and
+            // the place list provide the full touch/keyboard target.
+            const depth = -pin.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+            const pixelRadius = pin.userData.id === activeFocus ? 3.5 : 2.5;
+            const worldRadius = 2 * Math.max(camera.near, depth) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * pixelRadius / Math.max(1, viewportHeight);
+            pin.scale.setScalar(worldRadius / pin.userData.radius);
             const label = labels.current.get(pin.userData.id);
             if (!label) continue;
             const labelAnchor = namsanBase && isNamsanTower(pin.userData.id) ? namsanBase.clone().add(new THREE.Vector3(0, 118.5, 0)) : pin.position;
@@ -167,7 +175,8 @@ export default function TourCanvas({
               x = THREE.MathUtils.clamp(x, 4, Math.max(4, viewportWidth - w - 4));
               y = THREE.MathUtils.clamp(y, 4, Math.max(4, viewportHeight - h - 4));
             }
-            const safe = avoidTowerLabel({ x, y, w, h }, strip, viewportWidth, viewportHeight);
+            const coversSubject = strip && overlaps({ x, y, w, h }, strip);
+            const safe = coversSubject && activeFocus && pin.userData.id !== activeFocus ? undefined : avoidTowerLabel({ x, y, w, h }, strip, viewportWidth, viewportHeight);
             if (safe) { x = safe.x; y = safe.y; }
             const px = (projected.x + 1) * viewportWidth / 2, py = (1 - projected.y) * viewportHeight / 2;
             if (strip) pin.visible = inFront && !(strip && overlaps({ x: px - 8, y: py - 8, w: 16, h: 16 }, strip));
@@ -231,7 +240,7 @@ export default function TourCanvas({
           for (const [key, line] of selectionLines) line.visible = !renderedSubject && !gate && !namsanBase && key === id;
           for (const pin of pins) {
             pin.visible = !(gate && pin.userData.id === id);
-            pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
+            pin.scale.setScalar(1);
           }
           const pin = pins.find((item) => item.userData.id === id);
           if (namsanBase && (!pin || isNamsanTower(id))) {
@@ -274,8 +283,8 @@ export default function TourCanvas({
             site.radius * 0.3,
           );
           gateLighting?.lightChanged();
-          sun.intensity = nextHour < 6 || nextHour > 19 ? 0.25 : 2.5;
-          ambient.intensity = nextHour < 6 || nextHour > 19 ? 0.7 : 2.2;
+          sun.intensity = nextHour < 6 || nextHour > 19 ? 0.65 : 2.5;
+          ambient.intensity = nextHour < 6 || nextHour > 19 ? 1.35 : 2.2;
         };
         renderer.domElement.tabIndex = 0;
         renderer.domElement.setAttribute(
