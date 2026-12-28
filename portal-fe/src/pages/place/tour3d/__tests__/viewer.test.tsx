@@ -1,0 +1,38 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import TourViewer from '../TourViewer';
+import type { Site } from '../types';
+vi.mock('../TourCanvas', () => ({ default: () => <div>3D canvas</div> }));
+afterEach(cleanup);
+const site: Site = { id: 'sample', title: '경복궁', region: '서울', sidoCode: '11', lat: 37.5796, lon: 126.977, radius: 650, aliases: [], contentIds: [], level: 'map', points: [
+  { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
+  { id: 'two', title: '근정전', lat: 37.578, lon: 126.977, description: '경복궁의 정전입니다.', sourceUrl: 'https://www.royalpalace.go.kr/', audioUrl: 'https://www.odii.kr/story/2' },
+] };
+describe('viewer descriptions and attribution', () => {
+  it('links to an official HTML audio guide once instead of embedding it as audio', async () => {
+    const close = vi.fn();
+    const { container } = render(<TourViewer site={site} lang="ko" onClose={close} />);
+    await screen.findByText('3D canvas');
+    const guide = screen.getByRole('link', { name: '오디에서 해설 듣기' });
+    expect(guide).toHaveAttribute('href', site.points[0].audioUrl);
+    expect(guide).toHaveAttribute('target', '_blank');
+    expect(guide).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('link', { name: '공식 안내' })).toBeNull();
+    expect(container.querySelector('audio')).toBeNull();
+    expect(screen.getByText(/지형의 높낮이는 반영하지 않았습니다/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+    expect(screen.getByRole('link', { name: 'ODbL 1.0' })).toHaveAttribute('href', 'https://opendatacommons.org/licenses/odbl/1-0/');
+    fireEvent.click(screen.getByRole('button', { name: '근정전' }));
+    expect(screen.getByText('경복궁의 정전입니다.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '공식 안내' })).toHaveAttribute('href', site.points[1].sourceUrl);
+    expect(screen.getByRole('link', { name: '오디에서 해설 듣기' })).toHaveAttribute('href', site.points[1].audioUrl);
+    fireEvent.click(screen.getByRole('button', { name: '닫기' })); expect(close).toHaveBeenCalledOnce();
+  });
+  it('retains English labels and does not offer audio for a point without an audio guide', async () => {
+    render(<TourViewer site={{ ...site, points: [{ ...site.points[1], audioUrl: undefined }] }} lang="en" onClose={() => {}} />);
+    await screen.findByText('3D canvas');
+    expect(screen.getByRole('link', { name: 'Official source' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Listen/ })).toBeNull();
+    expect(screen.getByText(/Terrain elevation is not represented/)).toBeInTheDocument();
+  });
+});
