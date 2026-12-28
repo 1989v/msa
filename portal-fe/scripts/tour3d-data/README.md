@@ -312,3 +312,19 @@ written guides do not imply verified audio availability or additional rendered
 geometry. No audio URLs were generated for this batch.
 
 Batch result: **45 additional bilingual written guides across 25 Seoul sites**, raising the total from 188 to 233 points. All 188 original point objects remain unchanged. Of 59 Seoul sites, 21 still have a single point. The five unmatched legacy source rows remain explicitly reported; they are not new batch failures.
+
+To reconstruct the supplementary named-node cache in a clean checkout, keep the
+original selected-site/evidence cache and supply the dated South Korea OSM PBF.
+The command uses pyosmium, scans only exact node IDs referenced by `osmLocation`,
+checks names and coordinate agreement, and rebuilds `guide-depth/markets.json`:
+
+```sh
+/tmp/jeju-source-1224/.venv/bin/python scripts/tour3d-data/assemble.py \
+  --rebuild-node-evidence /tmp/jeju-source-1224/korea.osm.pbf
+```
+
+The PBF must be supplied locally; this command does not download data or modify
+the original per-site geometry evidence. A newer PBF with moved or deleted nodes
+fails instead of silently replacing the checked coordinates.
+
+Final scoped source review adds Bukchon views 3/4/5, the Statue of Brothers, Lotte World Folk Museum and the Samjeondo Monument beside the lake (explicitly outside Seoul Sky). Broken or generic links for Park No-soo Museum, Daeo Bookstore and Myeongdong Theater were replaced with object-specific official sources. **51 additions across 29 Seoul sites; 239 points total; 17 Seoul sites remain single-point.** Named supplementary-node evidence was successfully rebuilt from the local PBF (6 nodes), and the complete geometry/source verifier passed.

@@ -5,7 +5,7 @@ from pathlib import Path
 from shapely.geometry import shape
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent;LOCAL=Path('/tmp/kr-travel-1228/tour3d')
 def norm(v):return re.sub(r'[^가-힣a-z0-9]','',v.lower())
-parser=argparse.ArgumentParser();parser.add_argument('--only', nargs='+', help='Update only these site IDs, preserving all other published records');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--only', nargs='+', help='Update only these site IDs, preserving all other published records');parser.add_argument('--rebuild-node-evidence', metavar='PBF', help='Rebuild named guide-node evidence from a local OSM PBF before assembly');args=parser.parse_args()
 published=json.loads((ROOT/'src/pages/place/tour3d/sites.json').read_text())
 sites=json.loads((LOCAL/'selected.json').read_text());titles=json.loads((HERE/'titles-en.json').read_text());curated=json.loads((HERE/'curated-points.json').read_text());missing=[];report=[]
 for s in sites:
@@ -29,6 +29,21 @@ for s in sites:
 new_rows=[]
 for guide_path in sorted(HERE.glob('guide-*.json')):
  new_rows.extend(json.loads(guide_path.read_text()))
+if args.rebuild_node_evidence:
+ import osmium
+ needed={int(row['osm'].split('/')[1]):row for row in new_rows if row.get('osmLocation') and row['osm'].startswith('node/')}
+ records=[];found=set()
+ for node in osmium.FileProcessor(args.rebuild_node_evidence,osmium.osm.NODE).with_filter(osmium.filter.IdFilter(list(needed))):
+  row=needed[node.id];index=next(i for i,site in enumerate(sites,1) if row['contentId'] in site['contentIds'])
+  assert node.tags.get('name'), ('Unnamed PBF node',node.id)
+  lat,lon=node.location.lat,node.location.lon
+  assert all(abs(row['osmLocation'][k]-v)<0.00001 for k,v in [('lat',lat),('lon',lon)]), ('PBF/manifest coordinate mismatch',node.id)
+  records.append([index,0,node.id,lat,lon,node.tags['name'],node.tags.get('amenity') or node.tags.get('shop') or node.tags.get('tourism') or 'named'])
+  found.add(node.id)
+ assert found==set(needed), ('Missing PBF guide nodes',set(needed)-found)
+ destination=LOCAL.parent/'guide-depth/markets.json';destination.parent.mkdir(parents=True,exist_ok=True)
+ destination.write_text(json.dumps(sorted(records),ensure_ascii=False,indent=2)+'\n')
+ print('REBUILT',len(records),'named node records from local PBF')
 new_keys=set()
 for row in new_rows:
  assert re.fullmatch(r'(node|way|relation)/[0-9]+',row.get('osm','')), row

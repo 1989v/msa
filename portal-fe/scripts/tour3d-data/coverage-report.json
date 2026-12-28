@@ -67,7 +67,7 @@
       "id": "tour-126537",
       "title": "북촌한옥마을",
       "region": "서울",
-      "points": 1,
+      "points": 4,
       "buildings": 1922,
       "paths": 328,
       "areas": 183
@@ -139,7 +139,7 @@
       "id": "tour-130431",
       "title": "전쟁기념관",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 333,
       "paths": 329,
       "areas": 260
@@ -148,7 +148,7 @@
       "id": "tour-2492348",
       "title": "롯데월드타워 서울스카이",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 110,
       "paths": 431,
       "areas": 33
@@ -157,7 +157,7 @@
       "id": "tour-126498",
       "title": "롯데월드 어드벤처",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 125,
       "paths": 320,
       "areas": 25
@@ -974,25 +974,27 @@
     }
   ],
   "guideBatch": {
-    "rows": 45,
+    "rows": 51,
     "sources": [
       "https://culture.mpva.go.kr/prgrm/exhb/110",
       "https://encykorea.aks.ac.kr/Article/E0015980",
       "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
       "https://hakbu.skku.edu/_res/hakbu/etc/freshman.pdf",
-      "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574",
-      "https://jartdb.jfac.or.kr/site/main/content/parkns01",
-      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da747f58-c013-4eb4-98cf-d3adeb2e4077",
-      "https://korean.visitseoul.net/citycenter/서울-순례길-서소문-순례길/KON026218",
+      "https://korean.visitseoul.net/attractions/롯데월드-민속박물관/KOP005815",
       "https://korean.visitseoul.net/editorspicks/Seongsu-dong_/43297",
+      "https://korean.visitseoul.net/file_save/art_img/2016/08/31/Newsletter_8_Vol.5_KR.pdf",
       "https://korean.visitseoul.net/restaurants/Ina-Dakgangjeong-Mangwon-Market/KOP5arxvz",
       "https://korean.visitseoul.net/restaurants/daelimchanggo/KOPf8jiyc",
       "https://korean.visitseoul.net/restaurants/순희네빈대떡/KOP014610",
       "https://korean.visitseoul.net/shopping/남대문시장갈치조림골목/KOP041949",
       "https://korean.visitseoul.net/shopping/남대문시장칼국수골목_/41950",
+      "https://mediahub.seoul.go.kr/archives/1174261",
       "https://mediahub.seoul.go.kr/archives/1197178",
       "https://mediahub.seoul.go.kr/archives/1285809",
+      "https://mediahub.seoul.go.kr/archives/1286583",
+      "https://mediahub.seoul.go.kr/archives/190106",
       "https://mediahub.seoul.go.kr/archives/2018028",
+      "https://mediahub.seoul.go.kr/archives/2018662",
       "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
       "https://news.seoul.go.kr/env/archives/32100",
       "https://parks.seoul.go.kr/content.do?key=2604300015",
@@ -1008,13 +1010,16 @@
       "https://www.hanokmaeul.co.kr/about",
       "https://www.hanokmaeul.co.kr/arch-kim",
       "https://www.hanokmaeul.co.kr/arch-yi",
+      "https://www.junggu.seoul.kr/content.do?cid=1305341117&cmsid=14390&mode=view",
       "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
       "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+      "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do?outdoorId=873&schM=view",
       "https://www.seoul.go.kr/story/hangangstory/images/hangang_history.pdf",
       "https://www.seoultower.co.kr/tour/attraction",
-      "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10"
+      "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10",
+      "https://www.songpa.go.kr/culture/contents.do?key=3854"
     ],
-    "singlePointSites": 23,
-    "totalPoints": 233
+    "singlePointSites": 19,
+    "totalPoints": 239
   }
 }

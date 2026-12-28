@@ -16,7 +16,7 @@
     "titleEn": "Seven-story Pagoda from Namgyewon",
     "description": "높이 쌓인 일곱 층을 세어 보세요. 개성에서 옮겨 온 이 탑은 고려 석탑의 모습을 보여 줍니다.",
     "descriptionEn": "Count the seven stacked stories. Moved from Kaesong, this pagoda represents Goryeo stone-pagoda design.",
-    "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+    "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do?outdoorId=873&schM=view",
     "kind": "feature"
   },
   {
@@ -106,7 +106,7 @@
     "titleEn": "Myeongdong Theater",
     "description": "거리 쪽으로 둥글게 나온 외관을 찾아보세요. 1936년 영화관 명치좌로 문을 연 이 건물은 한국 현대 연극의 무대가 되었습니다.",
     "descriptionEn": "Look for the curved street-facing facade. Opened as the Meijiza cinema in 1936, the building later became an important stage for modern Korean theater.",
-    "sourceUrl": "https://korean.visitseoul.net/citycenter/서울-순례길-서소문-순례길/KON026218",
+    "sourceUrl": "https://www.junggu.seoul.kr/content.do?cid=1305341117&cmsid=14390&mode=view",
     "kind": "building"
   },
   {
@@ -126,7 +126,7 @@
     "titleEn": "Daeo Bookstore",
     "description": "1951년에 문을 연 헌책방은 카페를 겸한 문화공간이 되었습니다. 마당의 책과 오래된 생활용품에서 서촌의 시간을 느껴보세요.",
     "descriptionEn": "Opened in 1951, this former secondhand bookshop now serves as a cafe and cultural space. Books and old household objects surround its courtyard.",
-    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da747f58-c013-4eb4-98cf-d3adeb2e4077",
+    "sourceUrl": "https://korean.visitseoul.net/file_save/art_img/2016/08/31/Newsletter_8_Vol.5_KR.pdf",
     "kind": "building"
   },
   {
@@ -134,9 +134,9 @@
     "osm": "node/4640645471",
     "title": "종로구립 박노수미술관",
     "titleEn": "Jongno Park No-soo Museum",
-    "description": "화가가 40여 년 살던 집과 정원이 미술관이 되었습니다. 방 이름을 그대로 쓰는 전시실에서 주거 공간과 작품이 만나는 모습을 살펴보세요.",
-    "descriptionEn": "The painter’s home of about forty years and its garden became a museum. Gallery names retain the rooms’ domestic uses, connecting his art with everyday life.",
-    "sourceUrl": "https://jartdb.jfac.or.kr/site/main/content/parkns01",
+    "description": "붉은 벽돌의 아치형 현관과 기와지붕을 살펴보세요. 화가 박노수가 살던 집은 한옥과 중국식, 서양식 건축 수법이 어우러진 미술관입니다.",
+    "descriptionEn": "Look for the red-brick arched entrance and tiled roof. Painter Park No-soo’s former home combines Korean, Chinese and Western building traditions in a house museum.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018662",
     "kind": "feature"
   },
   {
@@ -221,6 +221,66 @@
     "description": "가게 한쪽의 맷돌에서 녹두를 가는 모습을 찾아보세요. 녹두 반죽을 부쳐 만드는 빈대떡은 광장시장의 대표적인 음식입니다.",
     "descriptionEn": "Look for the millstone used to grind mung beans at the shop. The batter becomes bindaetteok pancakes, a characteristic food of Gwangjang Market.",
     "sourceUrl": "https://korean.visitseoul.net/restaurants/순희네빈대떡/KOP014610",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126537",
+    "osm": "node/5791834301",
+    "title": "북촌 3경: 가회동 박물관길",
+    "titleEn": "Bukchon View 3: Gahoe-dong Museum Lane",
+    "description": "박물관과 전통 공방으로 이어지는 길에서 북촌의 생활문화를 만납니다. 골목과 집의 경계를 살펴보고 주민들의 출입을 배려해 주세요.",
+    "descriptionEn": "This lane links museums and traditional craft workshops. Notice how the lane meets the houses, and keep residents’ entrances clear.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/190106",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126537",
+    "osm": "node/4722178090",
+    "title": "북촌 4경: 가회동 31번지 언덕",
+    "titleEn": "Bukchon View 4: Gahoe-dong 31 Hill",
+    "description": "한옥이 모여 있는 가회동 31번지 언덕입니다. 겹쳐 보이는 기와지붕과 골목의 높낮이를 살펴보세요. 주민들이 사는 집에는 들어가지 말아 주세요.",
+    "descriptionEn": "This hill overlooks the concentrated hanok neighborhood of Gahoe-dong 31. Look at overlapping tiled roofs and the changing levels of the lanes. Respect private homes.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/190106",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126537",
+    "osm": "node/5786802583",
+    "title": "북촌 5경: 가회동 골목길",
+    "titleEn": "Bukchon View 5: Gahoe-dong Alley",
+    "description": "처마를 맞대듯 한옥이 늘어선 골목입니다. 가까이 이어지는 지붕선을 살펴보되, 주민들이 오가는 길이므로 조용히 지나가 주세요.",
+    "descriptionEn": "Hanok line this alley with their eaves close together. Follow the continuous rooflines while passing quietly through this residential street.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/190106",
+    "kind": "feature"
+  },
+  {
+    "contentId": "130431",
+    "osm": "way/229891122",
+    "title": "형제의 상",
+    "titleEn": "Statue of Brothers",
+    "description": "서로 다른 군복을 입은 두 사람이 껴안은 모습을 살펴보세요. 국군 장교인 형과 북한군 병사인 동생을 표현한 조형물로, 전쟁이 갈라놓은 가족을 떠올리게 합니다.",
+    "descriptionEn": "Two figures in different uniforms embrace. The sculpture depicts an older brother serving as a South Korean officer and his younger brother as a North Korean soldier, recalling families divided by war.",
+    "sourceUrl": "https://mediahub.seoul.go.kr/archives/1286583",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126498",
+    "osm": "node/13686755227",
+    "title": "롯데월드 민속박물관",
+    "titleEn": "Lotte World Folk Museum",
+    "description": "롯데월드 안의 박물관에서는 조선시대 궁중 의례를 작은 모형으로 재현한 모형촌을 살펴보세요. 시대별 유물과 전통 공예 전시도 한국의 생활사를 전합니다.",
+    "descriptionEn": "Inside Lotte World, the museum’s model village recreates Joseon court ceremonies in miniature. Period artifacts and craft displays introduce Korea’s everyday history.",
+    "sourceUrl": "https://korean.visitseoul.net/attractions/롯데월드-민속박물관/KOP005815",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2492348",
+    "osm": "node/6396387213",
+    "title": "서울 삼전도비",
+    "titleEn": "Samjeondo Monument",
+    "description": "타워 밖 석촌호수 쪽에 있는 비석입니다. 앞면 왼쪽은 몽골어, 오른쪽은 만주어, 뒷면은 한문입니다. 병자호란 뒤 청의 강요로 1639년에 세웠습니다.",
+    "descriptionEn": "Outside the tower, toward Seokchon Lake, the monument bears Mongolian on the front left, Manchu on the front right, and Chinese on the back. It was erected in 1639 under Qing coercion after the war.",
+    "sourceUrl": "https://www.songpa.go.kr/culture/contents.do?key=3854",
     "kind": "feature"
   }
 ]
