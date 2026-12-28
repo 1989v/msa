@@ -1,3 +1,4 @@
+import { focusGateCamera, isGateCloseView } from './guide-camera';
 import { guideFromFace, tapGesture } from './guide-picking';
 import { guideFootprints } from './guide-mapping';
 import { useEffect, useRef, useState } from 'react';
@@ -134,6 +135,7 @@ export default function TourCanvas({
           invalidate();
         });
         for (const label of labels.current.values()) labelResize.observe(label);
+        let activeFocus = latest.current.selected;
         relabel.current = () => {
           const occupied: { x: number; y: number; w: number; h: number }[] = [];
           const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
@@ -148,7 +150,7 @@ export default function TourCanvas({
               x = THREE.MathUtils.clamp(x, 4, Math.max(4, viewportWidth - w - 4));
               y = THREE.MathUtils.clamp(y, 4, Math.max(4, viewportHeight - h - 4));
             }
-            const visible = projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
+            const visible = !(isGateCloseView(site.id, activeFocus) && pin.userData.id === activeFocus) && projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
             label.style.visibility = visible ? 'visible' : 'hidden';
             label.style.pointerEvents = visible ? 'auto' : 'none';
             label.tabIndex = visible ? 0 : -1;
@@ -189,7 +191,9 @@ export default function TourCanvas({
           user.visible = true;
         };
         focus.current = (id) => {
-          if (footprints.has(id) && !selectionLines.has(id)) {
+          activeFocus = id;
+          const gate = isGateCloseView(site.id, id) ? footprints.get(id) : undefined;
+          if (!gate && footprints.has(id) && !selectionLines.has(id)) {
             const b = footprints.get(id)!;
             const point = site.points.find(p => p.id === id)!;
             const centre = localMeters(point, site);
@@ -200,8 +204,11 @@ export default function TourCanvas({
             selection.add(line);
             selectionLines.set(id, line);
           }
-          for (const [key, line] of selectionLines) line.visible = key === id;
-          for (const pin of pins) pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
+          for (const [key, line] of selectionLines) line.visible = !gate && key === id;
+          for (const pin of pins) {
+            pin.visible = !(gate && pin.userData.id === id);
+            pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
+          }
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
             const lotte = ['tour-2492348','tour-126498'].includes(site.id) && (id === 'way-914963586' || /롯데월드타워|서울스카이|Lotte World Tower|Seoul Sky/i.test(site.points.find(p=>p.id===id)?.title??''));
@@ -229,7 +236,12 @@ export default function TourCanvas({
               camera.position.copy(centre).addScaledVector(direction,Math.max(site.radius*1.6,box.max.y*.7/Math.sin(fov/2)));
             }
           }
-          fitSubjectCamera(camera, controls.target, subjectCorners(site.id, data, id));
+          if (gate) {
+            const ring = gate.ring;
+            const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2 === 1);
+            const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+            focusGateCamera(camera, controls.target, gate, model.heightAt(x, z));
+          } else fitSubjectCamera(camera, controls.target, subjectCorners(site.id, data, id));
           controls.update();
           invalidate();
         };
@@ -281,8 +293,8 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (site.id === 'tour-126535' || fittedSites.includes(site.id)) {
-            focus.current(latest.current.selected);
+          if (isGateCloseView(site.id, activeFocus) || site.id === 'tour-126535' || fittedSites.includes(site.id)) {
+            focus.current(site.id === 'tour-128622' ? activeFocus : latest.current.selected);
           }
           invalidate();
         });
@@ -304,7 +316,7 @@ export default function TourCanvas({
           );
           // Only the closest scene surface can select: never pick through another building.
           const surface = ray.intersectObject(model.root, true)[0];
-          const pin = ray.intersectObjects(pins)[0];
+          const pin = ray.intersectObjects(pins.filter(pin => pin.visible))[0];
           if (pin && (!surface || pin.distance < surface.distance)) { onSelect(pin.object.userData.id); return; }
           if (!surface) return;
           const id = guideFromFace(surface.faceIndex, surface.object.userData.guideFaceRanges ?? [], site.points.map(p => p.id));
