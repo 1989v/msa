@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
+import { cleanup, fireEvent, render as baseRender, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TourViewer from '../TourViewer';
 import type { Site } from '../types';
@@ -9,6 +11,11 @@ vi.mock('../TourCanvas', () => ({ default: ({ onSelect }: { onSelect: (id: strin
 } }));
 vi.mock('../NearbyGuide', () => ({ default: ({ onSelect }: { onSelect: (id: string) => void }) =>
   <button onClick={() => onSelect('garden')}>Select nearby guide</button> }));
+function render(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return baseRender(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+}
+vi.mock('../../../../api/placeApi', () => ({ fetchAttraction: vi.fn().mockResolvedValue({ overview: 'A cached introduction.' }) }));
 afterEach(cleanup);
 const site: Site = { id: 'sample', title: '경복궁', region: '서울', sidoCode: '11', lat: 37.5796, lon: 126.977, radius: 650, aliases: [], contentIds: [], level: 'map', points: [
   { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, titleEn: 'Gwanghwamun', descriptionEn: 'The southern gate of the palace.', description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
@@ -34,10 +41,10 @@ describe('viewer descriptions and attribution', () => {
     expect(screen.getByText('경복궁의 정전입니다.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '공식 안내' })).toHaveAttribute('href', site.points[1].sourceUrl);
     expect(screen.getByRole('link', { name: '오디에서 해설 듣기' })).toHaveAttribute('href', site.points[1].audioUrl);
-    fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     fireEvent.click(screen.getByRole('button', { name: 'Gwanghwamun' }));
     expect(screen.getByText('The southern gate of the palace.')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Guide language' }), { target: { value: 'ko' } });
+    fireEvent.click(screen.getByRole('button', { name: 'KO' }));
     expect(screen.getByText('경복궁 남쪽의 정문입니다.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '닫기' })); expect(close).toHaveBeenCalledOnce();
   });
@@ -78,7 +85,7 @@ it('starts with the whole site and keeps place choice until reset', async () => 
   expect(screen.getByText('내 위치와 주변 해설').closest('details')).not.toHaveAttribute('open');
   fireEvent.click(screen.getByRole('button', { name: '광화문' }));
   expect(screen.getByRole('article')).toHaveTextContent('경복궁 남쪽의 정문입니다.');
-  fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+  fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   expect(screen.getByRole('article')).toHaveTextContent('The southern gate of the palace.');
   fireEvent.click(screen.getByRole('button', { name: 'Whole site' }));
   expect(screen.queryByRole('article')).toBeNull();
@@ -88,7 +95,7 @@ it.each(['ko', 'en'] as const)('shows map-only guidance without empty place or a
   render(<TourViewer site={{ ...site, attractionId: '123', points: [] }} lang={lang} onClose={() => {}} />);
   await screen.findByText('3D canvas');
   expect(screen.queryByText(/전체 장소|All places|이름을 눌러|Tap a name/)).toBeNull();
-  expect(screen.getByText(lang === 'ko' ? /장소별 설명은 아직/ : /Place descriptions are not available/)).toBeInTheDocument();
+  expect(await screen.findByText(lang === 'ko' ? /A cached introduction/ : /discover its places below/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: lang === 'ko' ? '관광지 상세 소개 보기' : 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
   expect(screen.queryByRole('link', { name: /Listen|오디에서/ })).toBeNull();
 });
@@ -129,7 +136,7 @@ it('searches both languages, filters categories and browses only matching guides
   expect(screen.getByText('검색한 장소가 없습니다.')).toBeVisible();
   expect(screen.getByRole('article')).toHaveTextContent('광화문');
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
-  fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+  fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   fireEvent.change(search, { target: { value: '근정' } });
   expect(screen.getByRole('button', { name: 'Geunjeongjeon' })).toBeVisible();
   expect(screen.getByRole('article')).toHaveTextContent('Gwanghwamun');
@@ -167,7 +174,7 @@ it.each([
   expect(canvas.onSelect).toBe(callback);
 });
 
-it('puts search before the selected guide and moves focus between finding and reading', async () => {
+it('puts the selected guide before search and moves focus between finding and reading', async () => {
   render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
   await screen.findByText('3D canvas');
   fireEvent.click(screen.getByRole('button', { name: '장소 찾기' }));
@@ -176,7 +183,7 @@ it('puts search before the selected guide and moves focus between finding and re
   fireEvent.click(screen.getByRole('button', { name: '광화문' }));
   const article = screen.getByRole('article', { name: '선택한 장소 설명' });
   await vi.waitFor(() => expect(article).toHaveFocus());
-  expect(search.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(article.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '장소 찾기' }));
   expect(search).toHaveFocus();
   expect(article).toHaveTextContent('경복궁 남쪽의 정문입니다.');
@@ -187,7 +194,7 @@ it('keeps language beside close and handles a long English title without a secon
   const close = vi.fn();
   render(<TourViewer site={{ ...site, titleEn: title }} lang="en" onClose={close} />);
   await screen.findByText('3D canvas');
-  const language = screen.getByRole('combobox', { name: 'Guide language' });
+  const language = screen.getByRole('group', { name: 'Guide language' });
   expect(language.closest('.tour3d-header-actions')).toContainElement(screen.getByRole('button', { name: 'Close' }));
   expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
