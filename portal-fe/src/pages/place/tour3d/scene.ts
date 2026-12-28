@@ -4,6 +4,8 @@ import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
 import { addLotteTower } from './scene-lotte'
 import { addTowerBuilding } from './scene-tower'
 import { addNamsanForest } from './scene-forest'
+import { addMappedSight, addNamgyewon } from './scene-sights'
+import { guidedGeometryOwner } from './guide-picking'
 import type { Site } from './types'
 import { SceneGeometry, palaceRoof, pointInRing } from './scene-geometry'
 import type { MaterialKey } from './scene-geometry'
@@ -229,7 +231,11 @@ export function buildTourScene(site:Site, raw:unknown) {
       g.box(x,.055,z,Math.hypot(dx,dz),.06,width,/foot|path|pedestrian/.test(path.kind)?'paving':'asphalt',Math.atan2(-dz,dx))
     }
   }
+  const guidedOsms=new Set((site.points??[]).map(p=>p.id.replace(/^(way|relation|node)-/,'$1/')))
   for(const b of uniqueBuildings){
+    g.currentOsm=guidedGeometryOwner(b,guidedOsms,buildings)
+    try {
+    if(addMappedSight(g,b))continue
     if(addSeoulLandmark(g,b,site.id))continue
     if(site.id==='tour-126535'&&addTowerBuilding(g,b))continue
     if(b.name==='Lotte World Tower'){addLotteTower(g,b.ring,b.height??555);continue}
@@ -244,6 +250,13 @@ export function buildTourScene(site:Site, raw:unknown) {
     else if(historic && (additionalPalace || bounds(b.ring).x>-80 && bounds(b.ring).x<150 && bounds(b.ring).z>-70 && bounds(b.ring).z<300))courtyardWings(g,b)
     else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
     else g.polygon(b.ring,Math.max(2.5,Number.isFinite(b.height)?b.height!:Math.min(140,(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
+    } finally {g.currentOsm=undefined}
+  }
+  const pagoda=(site.points??[]).find(p=>p.id==='node-3852784410')
+  if(pagoda&&site.id==='tour-129703'){
+    const x=(pagoda.lon-site.lon)*111320*Math.cos(site.lat*Math.PI/180),z=-(pagoda.lat-site.lat)*110574
+    g.currentOsm='node/3852784410'
+    try {addNamgyewon(g,x,z)} finally {g.currentOsm=undefined}
   }
   const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
   if(site.id==='tour-126535')addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[])
