@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {addRegionalHeritage} from './scene-heritage-regions'
 import {addTraditionalArchitecture} from './scene-heritage-halls'
 import { SceneGeometry, palaceRoof } from './scene-geometry'
 
@@ -79,6 +80,12 @@ function gateStorey(g:SceneGeometry,w:number,d:number,base:number,height:number)
 export function addHeritageGate(g:SceneGeometry,b:Footprint){
   // KHS/KOGL1 Commons Yeongchumun rear photograph, inspected 2026-12-28.
   // Date unknown: single hip roof on pale vaulted platform.
+  if(b.osm==='way/458955696'){
+   const o=cityGateFrame(b.ring);if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+   g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
+   masonryGate(g,o.w+6,o.d+3,7);gateStorey(g,o.w*.92,o.d*.86,7.3,3.4);palaceRoof(g,0,0,o.w+3.5,o.d+3,10.7,2.3)
+   gateStorey(g,o.w*.79,o.d*.7,11.9,2.6);palaceRoof(g,0,0,o.w*.79+4,o.d*.7+4,14.5,3);g.frame=undefined;return true
+  }
   if(b.osm==='relation/18542359'){
    const o=cityGateFrame(b.ring);if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
    g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
@@ -137,6 +144,7 @@ function addHeunginjimun(g:SceneGeometry,b:Footprint){
  * Visible envelope proportions constrain these estimates; no unseen interiors. */
 const archiveIds=new Set(['way/1512014366','way/1512014367','way/1512014368','way/1512014369'])
 export function addIndividualHeritage(g:SceneGeometry,b:Footprint){
+  if(addRegionalHeritage(g,b,cityGateFrame(b.ring)))return true
   const pagoda=b.osm==='way/786450290',jogye=b.osm==='way/432721256',archive=archiveIds.has(b.osm??'')
   if(!pagoda&&!jogye&&!archive)return addTraditionalArchitecture(g,b,cityGateFrame(b.ring))
   const o=cityGateFrame(b.ring)

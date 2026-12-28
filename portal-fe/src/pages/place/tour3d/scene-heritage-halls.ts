@@ -2,7 +2,7 @@ import * as T from 'three'
 import {SceneGeometry,palaceRoof,pointInRing} from './scene-geometry'
 type Building={osm?:string;ring:number[];holes?:number[][]}
 type Frame={x:number;z:number;angle:number;w:number;d:number}
-type Profile={bays:number;h:number;roof:'hip'|'gable'|'pyramid';open?:boolean;tiers?:number;plain?:boolean;partition?:boolean;gate?:boolean;raised?:number}
+export type Profile={bays:number;h:number;roof:'hip'|'gable'|'pyramid';open?:boolean;tiers?:number;plain?:boolean;partition?:boolean;gate?:boolean;raised?:number;foundation?:number}
 /** Exact OSM objects, never proximity classification. Heights are estimates.
  * KTO 58-0 aerial: Sungkyunkwan teaching courtyard, dormitories and shrine.
  * KTO 86-2: Beopjusa Daeungbojeon two-storey silhouette, 86-1 Palsangjeon context.
@@ -130,9 +130,9 @@ function shell(g:SceneGeometry,w:number,d:number,base:number,h:number,bays:numbe
  }
  for(const side of [-1,1])g.box(side*w/2,base+h-.4,0,.25,.24,d,trim)
 }
-export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame){
+export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame,profile=traditionalProfiles[b.osm??'']){
  if(b.osm==='way/224707447')return addJibokjae(g,o)
- const p=traditionalProfiles[b.osm??''];if(!p)return false
+ const p=profile;if(!p)return false
  if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
  const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
  const pieces=p.partition?heritageFootprintPieces(b,o):[{x:0,z:0,w:o.w,d:o.d}]
@@ -140,8 +140,8 @@ export function addTraditionalArchitecture(g:SceneGeometry,b:Building,o:Frame){
   let {w,d}=piece;const turn=d>w?Math.PI/2:0;if(turn)[w,d]=[d,w]
   g.frame=frame.clone().multiply(new T.Matrix4().makeTranslation(piece.x,0,piece.z)).multiply(new T.Matrix4().makeRotationY(turn))
   w*=.88;d*=.86
-  const bays=p.partition?Math.max(2,Math.round(w/3)):p.bays,base=p.raised??(p.open?.2:.8)
-  if(!p.open)g.box(0,base/2,0,w+1.8,base,d+1.8,'stone')
+  const bays=p.partition?Math.max(2,Math.round(w/3)):p.bays,base=p.foundation??p.raised??(p.open?.2:.8)
+  if(!p.open||p.foundation)g.box(0,base/2,0,w+1.8,base,d+1.8,'stone')
   if(p.raised){
    // Paired longitudinal post rows expose the whole undercroft, not a solid box.
    for(const side of [-1,1])for(let i=0;i<=bays;i++){
