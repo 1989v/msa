@@ -2,7 +2,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TourViewer from '../TourViewer';
 import type { Site } from '../types';
-vi.mock('../TourCanvas', () => ({ default: () => <div>3D canvas</div> }));
+const canvas = vi.hoisted(() => ({ onSelect: undefined as undefined | ((id: string) => void) }));
+vi.mock('../TourCanvas', () => ({ default: ({ onSelect }: { onSelect: (id: string) => void }) => {
+  canvas.onSelect = onSelect;
+  return <div>3D canvas<button onClick={() => onSelect('two')}>Select map building</button></div>;
+} }));
+vi.mock('../NearbyGuide', () => ({ default: ({ onSelect }: { onSelect: (id: string) => void }) =>
+  <button onClick={() => onSelect('garden')}>Select nearby guide</button> }));
 afterEach(cleanup);
 const site: Site = { id: 'sample', title: '경복궁', region: '서울', sidoCode: '11', lat: 37.5796, lon: 126.977, radius: 650, aliases: [], contentIds: [], level: 'map', points: [
   { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, titleEn: 'Gwanghwamun', descriptionEn: 'The southern gate of the palace.', description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
@@ -130,4 +136,33 @@ it('searches both languages, filters categories and browses only matching guides
   fireEvent.click(screen.getByRole('button', { name: 'Whole site' }));
   expect(screen.queryByRole('article')).toBeNull();
   expect(search).toHaveValue('근정');
+});
+
+
+it.each([
+  ['Select map building', 'Garden', 'feature', '', 'all', '근정전', true],
+  ['Select map building', 'Garden', 'building', '', 'building', '근정전', false],
+  ['Select map building', 'Palace', 'feature', 'Palace', 'all', '근정전', false],
+  ['Select map building', 'Palace', 'building', 'Palace', 'building', '근정전', false],
+  ['Select nearby guide', 'Palace', 'building', '', 'all', '정원', false],
+] as const)('preserves only matching filters via %s (%s, %s)', async (button, query, category, expectedQuery, expectedCategory, title, next) => {
+  const points = [
+    { ...site.points[0], titleEn: 'Palace Gate', kind: 'building' as const },
+    { ...site.points[1], titleEn: 'Palace Hall', kind: 'building' as const },
+    { ...site.points[1], id: 'garden', title: '정원', titleEn: 'Garden', kind: 'feature' as const },
+  ];
+  render(<TourViewer site={{ ...site, points }} lang="ko" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  const callback = canvas.onSelect;
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: query } });
+  fireEvent.change(screen.getByRole('combobox', { name: '종류' }), { target: { value: category } });
+  expect(canvas.onSelect).toBe(callback);
+  if (button === 'Select nearby guide') fireEvent.click(screen.getByRole('button', { name: '내 주변 해설' }));
+  fireEvent.click(screen.getByRole('button', { name: button }));
+  expect(screen.getByRole('searchbox')).toHaveValue(expectedQuery);
+  expect(screen.getByRole('combobox', { name: '종류' })).toHaveValue(expectedCategory);
+  expect(screen.getByRole('article')).toHaveTextContent(title);
+  expect(screen.getByRole('button', { name: '이전' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: '다음' }).hasAttribute('disabled')).toBe(!next);
+  expect(canvas.onSelect).toBe(callback);
 });

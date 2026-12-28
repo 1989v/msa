@@ -35,9 +35,14 @@ export default function TourViewer({
   const locationSection = useRef<HTMLElement>(null);
   const article = useRef<HTMLElement>(null);
   const onSelect = useCallback((id: string) => {
+    const target = site.points.find(point => point.id === id);
+    if (target) {
+      setQuery(current => filterGuides([target], current, 'all').length ? current : '');
+      setCategory(current => current === 'all' || current === target.kind ? current : 'all');
+    }
     select(id);
     requestAnimationFrame(() => article.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
-  }, []);
+  }, [site.points]);
   const [hasBuildingGuides, setHasBuildingGuides] = useState(false);
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
