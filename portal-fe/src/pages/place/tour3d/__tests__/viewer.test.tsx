@@ -13,6 +13,9 @@ describe('viewer descriptions and attribution', () => {
     const close = vi.fn();
     const { container } = render(<TourViewer site={site} lang="ko" onClose={close} />);
     await screen.findByText('3D canvas');
+    expect(screen.queryByRole('link', { name: '오디에서 해설 듣기' })).toBeNull();
+    fireEvent.click(screen.getByText('전체 장소 (2)'));
+    fireEvent.click(screen.getByRole('button', { name: '광화문' }));
     const guide = screen.getByRole('link', { name: '오디에서 해설 듣기' });
     expect(guide).toHaveAttribute('href', site.points[0].audioUrl);
     expect(guide).toHaveAttribute('target', '_blank');
@@ -36,6 +39,8 @@ describe('viewer descriptions and attribution', () => {
   it('retains English labels and does not offer audio for a point without an audio guide', async () => {
     render(<TourViewer site={{ ...site, points: [{ ...site.points[1], audioUrl: undefined }] }} lang="en" onClose={() => {}} />);
     await screen.findByText('3D canvas');
+    fireEvent.click(screen.getByText('All places (1)'));
+    fireEvent.click(screen.getByRole('button', { name: '근정전' }));
     expect(screen.getByRole('link', { name: 'Official source' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Listen/ })).toBeNull();
     expect(screen.getByText(/Terrain elevation is not represented/)).toBeInTheDocument();
@@ -49,13 +54,29 @@ it('uses the English attraction detail route when available and labels a Korean-
   expect(screen.getByRole('link', { name: 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
 });
 
-it('jumps to nearby location controls without requesting location permission', () => {
+it('jumps to nearby location controls without requesting location permission', async () => {
   const watchPosition = vi.fn();
   vi.stubGlobal('navigator', { geolocation: { watchPosition, clearWatch: vi.fn() } });
   try {
     render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: '내 주변 해설' }));
-    expect(screen.getByRole('region', { name: '내 위치' })).toHaveFocus();
+    await vi.waitFor(() => expect(screen.getByRole('region', { name: '내 위치' })).toHaveFocus());
     expect(watchPosition).not.toHaveBeenCalled();
   } finally { cleanup(); vi.unstubAllGlobals(); }
+});
+
+
+it('starts with the whole site and keeps place choice until reset', async () => {
+  render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  expect(screen.queryByRole('article')).toBeNull();
+  expect(screen.getByText('전체 장소 (2)').closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByText('내 위치와 주변 해설').closest('details')).not.toHaveAttribute('open');
+  fireEvent.click(screen.getByText('전체 장소 (2)'));
+  fireEvent.click(screen.getByRole('button', { name: '광화문' }));
+  expect(screen.getByRole('article')).toHaveTextContent('경복궁 남쪽의 정문입니다.');
+  fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+  expect(screen.getByRole('article')).toHaveTextContent('The southern gate of the palace.');
+  fireEvent.click(screen.getByRole('button', { name: 'Whole site' }));
+  expect(screen.queryByRole('article')).toBeNull();
 });

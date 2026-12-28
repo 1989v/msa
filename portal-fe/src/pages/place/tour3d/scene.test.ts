@@ -22,6 +22,20 @@ describe('tour geographic geometry',()=>{
     expect(a.heightAt(0,115)).toBe(a.heightAt(0,115))
     a.dispose();b.dispose()
   })
+  it('keeps concave courtyard centres open while roofing their wings',()=>{
+    const world=buildTourScene(site,{buildings:[{roof:'gabled',ring:[-30,0,30,0,30,60,24,60,24,6,-24,6,-24,60,-30,60,-30,0]}]})
+    expect(world.heightAt(0,30)).toBe(0)
+    expect(world.heightAt(-27,30)).toBeGreaterThan(3.6)
+    expect(world.heightAt(0,3)).toBeGreaterThan(3.6)
+    world.dispose()
+  })
+  it('gives both axial courtyard gates two tiers above the passage',()=>{
+    for(const name of ['근정문','흥례문']){
+      const world=buildTourScene(site,{buildings:[{name,ring}]})
+      expect(world.heightAt(0,115)).toBeGreaterThan(13)
+      world.dispose()
+    }
+  })
   it('keeps water opaque and disposes all resources after a season update',()=>{
     const world=buildTourScene(site,{areas:[{ring,kind:'water'}]})
     const water=world.root.getObjectByName('water') as T.Mesh

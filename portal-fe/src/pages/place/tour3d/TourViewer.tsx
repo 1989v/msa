@@ -22,16 +22,14 @@ export default function TourViewer({
   const detailId = en && site.alternateId ? site.alternateId : site.attractionId;
   const detailLang = en && site.alternateId ? 'en' : 'ko';
   const siteTitle = en ? site.titleEn || site.title : site.title;
-  const [selected, select] = useState(site.points[0]?.id ?? '');
+  const [selected, select] = useState('');
+  const [locationOpen, setLocationOpen] = useState(false);
   const locationSection = useRef<HTMLElement>(null);
   const article = useRef<HTMLElement>(null);
   const onSelect = useCallback((id: string) => {
     select(id);
-    requestAnimationFrame(() => {
-      article.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-      article.current?.focus({ preventScroll: true });
-    });
   }, []);
+  const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
   const [season, setSeason] = useState(() => Math.floor(((new Date().getMonth() + 1) % 12) / 3));
   const [hour, setHour] = useState(() => new Date().getHours());
@@ -46,6 +44,8 @@ export default function TourViewer({
     : site.radius;
   return (
     <KhSheet label={`${siteTitle} 3D`} onClose={onClose} className="kh-sheet--dialog tour3d-dialog">
+      <header className="tour3d-header">
+      <h2>{siteTitle}</h2>
       <button type="button" className="place-btn" onClick={onClose}>
         {en ? 'Close' : '닫기'}
       </button>
@@ -60,12 +60,16 @@ export default function TourViewer({
           <option value="en">English</option>
         </select>
       </label>
-      <h2>{siteTitle}</h2>
+      </header>
+      <nav className="tour3d-navigation">
       <button
         type="button"
         onClick={() => {
-          locationSection.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-          locationSection.current?.focus({ preventScroll: true });
+          setLocationOpen(true);
+          requestAnimationFrame(() => {
+            locationSection.current?.scrollIntoView?.({ block: 'nearest' });
+            locationSection.current?.focus({ preventScroll: true });
+          });
         }}
       >
         {site.points.length
@@ -85,6 +89,9 @@ export default function TourViewer({
             : '관광지 상세 소개 보기'}
         </a>
       )}
+      </nav>
+      <details className="tour3d-about">
+      <summary>{en ? 'About this map' : '지도 안내'}</summary>
       <p>
         {site.level === 'map'
           ? en
@@ -94,10 +101,14 @@ export default function TourViewer({
             ? 'Landmark model. Unmeasured details are interpreted.'
             : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
       </p>
+      </details>
+      <div className="tour3d-explorer">
+      <div className="tour3d-map-panel">
       <Suspense fallback={<p role="status">{en ? 'Loading 3D…' : '3D 지도를 불러오는 중…'}</p>}>
         <TourCanvas
           site={site}
           selected={selected}
+          recommended={recommended}
           onSelect={onSelect}
           fix={location.fix}
           reset={reset}
@@ -106,11 +117,8 @@ export default function TourViewer({
           english={en}
         />
       </Suspense>
-      <p>
-        {en
-          ? 'Drag to rotate; right-drag to pan. Scroll or pinch to zoom. Use the place list to focus.'
-          : '드래그하면 회전하고 오른쪽 버튼으로 끌면 이동합니다. 휠이나 두 손가락으로 확대하세요. 장소 목록을 누르면 해당 장소로 이동합니다.'}
-      </p>
+      <p className="tour3d-map-help">{en ? 'Tap a name for its guide · Drag to rotate · Pinch to zoom' : '이름을 눌러 해설 보기 · 끌어서 회전 · 두 손가락으로 확대'}</p>
+      <div className="tour3d-map-tools">
       <button
         type="button"
         className="place-btn"
@@ -119,8 +127,10 @@ export default function TourViewer({
           setReset((value) => value + 1);
         }}
       >
-        {en ? 'Reset view' : '처음 시점으로'}
+        {en ? 'Whole site' : '전체 보기'}
       </button>{' '}
+      <details>
+      <summary>{en ? 'Season and time' : '계절과 시간'}</summary>
       <label>
         {en ? 'Season' : '계절'}{' '}
         <select value={season} onChange={(e) => setSeason(Number(e.target.value))}>
@@ -144,19 +154,10 @@ export default function TourViewer({
         />{' '}
         {hour}:00
       </label>
-      <ul className="tour3d-points">
-        {site.points.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              aria-pressed={selected === item.id}
-              onClick={() => select(item.id)}
-            >
-              {pointTitle(item, en)}
-            </button>
-          </li>
-        ))}
-      </ul>
+      </details>
+      </div>
+      </div>
+      <div className="tour3d-guide-panel">
       {point && (
         <article
           ref={article}
@@ -185,6 +186,25 @@ export default function TourViewer({
           )}
         </article>
       )}
+      {!point && <p className="tour3d-guide-empty">{en ? 'Choose a name on the map or from the place list to read and listen to its guide.' : '지도 속 이름이나 전체 장소에서 전각을 고르면 설명과 오디 해설을 볼 수 있습니다.'}</p>}
+      <details className="tour3d-place-list">
+        <summary>{en ? `All places (${site.points.length})` : `전체 장소 (${site.points.length})`}</summary>
+      <ul className="tour3d-points">
+        {site.points.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              aria-pressed={selected === item.id}
+              onClick={() => onSelect(item.id)}
+            >
+              {pointTitle(item, en)}
+            </button>
+          </li>
+        ))}
+      </ul>
+      </details>
+      </div>
+      </div>
       <p className="tour3d-attribution">
         ©{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
@@ -199,6 +219,8 @@ export default function TourViewer({
           ODbL 1.0
         </a>
       </p>
+      <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => setLocationOpen(event.currentTarget.open)}>
+      <summary>{en ? 'My location and nearby guides' : '내 위치와 주변 해설'}</summary>
       <section ref={locationSection} tabIndex={-1} aria-label={en ? 'My location' : '내 위치'}>
         <h3>{en ? 'My location' : '내 위치'}</h3>
         <p>
@@ -302,8 +324,10 @@ export default function TourViewer({
           locationActive={location.active}
           en={en}
           onSelect={onSelect}
+          onRecommend={setRecommended}
         />
       )}
+      </details>
     </KhSheet>
   );
 }

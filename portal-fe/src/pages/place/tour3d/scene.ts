@@ -31,13 +31,13 @@ function rail(g:SceneGeometry,w:number,d:number,y:number) {
     for(let z=-d/2;z<=d/2+.1;z+=2)g.box(side*w/2,y+.5,z,.21,1,.21,'stone')
   }
 }
-function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number,nz:number,open:boolean){
+function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number,nz:number,open:boolean,timber=false){
   if(!open)g.box(0,base+h*.47,0,w*.97,h*.9,d*.97,'plaster')
   for(let ix=0;ix<=nx;ix++)for(let iz=0;iz<=nz;iz++){
     if(!open&&ix>0&&ix<nx&&iz>0&&iz<nz)continue
     const x=-w/2+w*ix/nx,z=-d/2+d*iz/nz
     g.cylinder(x,base+.18,z,.43,.36,'stone')
-    g.cylinder(x,base+h/2,z,open?.3:.26,h,open?'stone':'timber')
+    g.cylinder(x,base+h/2,z,open?.3:.26,h,open&&!timber?'stone':'timber')
     g.box(x,base+h-.25,z,.9,.35,.8,'green')
     g.box(x,base+h+.05,z,1.25,.18,1.15,'green')
   }
@@ -53,7 +53,7 @@ function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number
 }
 /** Horizontal dimensions come from OSM and supplied measurements; heights remain estimates. */
 function hall(g:SceneGeometry,b:Building) {
-  const o=oriented(b.ring),name=b.name??'',main=/근정전|Geunjeongjeon/i.test(name),pavilion=/경회루|Gyeonghoeru/i.test(name),gate=/^(광화문|Gwanghwamun)$/i.test(name)
+  const o=oriented(b.ring),name=b.name??'',main=/근정전|Geunjeongjeon/i.test(name),pavilion=/경회루|Gyeonghoeru/i.test(name),gate=/^(광화문|Gwanghwamun)$/i.test(name),innerGate=/^(근정문|흥례문)$/.test(name)
   g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
   const w=main?30:Math.max(5,o.w*.82),d=main?21:Math.max(4,o.d*.78)
   if(gate){
@@ -64,6 +64,12 @@ function hall(g:SceneGeometry,b:Building) {
     g.box(0,base-.55,0,bw,1.1,bd,'stone')
     storey(g,w,d,7,3.7,7,3,false);palaceRoof(g,0,0,w+4,d+4,10.6,3)
     storey(g,w*.83,d*.81,12,3,7,3,false);palaceRoof(g,0,0,w*.87+4,d*.84+4,15,3.6)
+  }else if(innerGate){
+    // The axial courtyard gates have two roof tiers and an open ground passage.
+    const gw=name==='흥례문'?27:24,gd=11
+    g.box(0,.45,0,gw+3,.9,gd+3,'stone')
+    storey(g,gw,gd,.9,4.8,5,2,true,true);palaceRoof(g,0,0,gw+4,gd+4,5.7,2.6)
+    storey(g,gw*.84,gd*.8,7.1,3,5,2,false);palaceRoof(g,0,0,gw*.84+4,gd*.8+4,10.1,3.2)
   }else if(main){
     g.box(0,.8,0,50,1.6,38,'stone');g.box(0,2.15,0,43,1.1,31,'stone')
     rail(g,49,37,1.6);rail(g,42,30,2.7)
@@ -75,13 +81,49 @@ function hall(g:SceneGeometry,b:Building) {
     // Eight by six column intersections = 48 columns, seven by five bays.
     storey(g,w,d,1.4,5.3,7,5,true)
     g.box(0,6.9,0,w+1,.65,d+1,'timber');rail(g,w,d,7.3)
-    storey(g,w*.95,d*.95,7.3,4.8,7,5,false);palaceRoof(g,0,0,w+5,d+5,12.1,5.3)
+    storey(g,w*.95,d*.95,7.3,4.8,7,5,true,true);palaceRoof(g,0,0,w+7,d+7,12.1,6.1)
   }else{
     const corridor=/행각|회랑|corridor/i.test(name)||Math.max(o.w,o.d)/Math.min(o.w,o.d)>4
     const h=Math.min(5.5,Math.max(2.7,b.height?b.height*.65:3.4))
     g.box(0,.28,0,w+1,.56,d+1,'stone')
     storey(g,w,d,.56,h,Math.min(60,Math.max(2,Math.round(w/3.6))),2,corridor)
     palaceRoof(g,0,0,w+2.5,d+2.5,h+.56,Math.min(3,Math.max(1.3,d*.2)))
+  }
+  g.frame=undefined
+}
+
+/** Split mapped courtyard footprints into open roofed wings; heights are estimates. */
+function courtyardWings(g:SceneGeometry,b:Building) {
+  const o=oriented(b.ring),c=Math.cos(o.angle),s=Math.sin(o.angle),local:number[]=[]
+  for(let i=0;i<b.ring.length;i+=2){const x=b.ring[i]-o.x,z=b.ring[i+1]-o.z;local.push(c*x-s*z,s*x+c*z)}
+  const cluster=(axis:number)=>{
+    const result:number[]=[]
+    for(const v of local.filter((_,i)=>i%2===axis).sort((a,b)=>a-b))if(!result.length||v-result[result.length-1]>1.2)result.push(v)
+    return result
+  }
+  const xs=cluster(0),zs=cluster(1),pieces:{x0:number;x1:number;z0:number;z1:number}[]=[]
+  for(let j=0;j<zs.length-1;j++){
+    let start:number|undefined
+    for(let i=0;i<xs.length;i++){
+      const occupied=i<xs.length-1&&pointInRing((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2,local)
+      if(occupied&&start===undefined)start=xs[i]
+      if(!occupied&&start!==undefined){
+        const previous=pieces.find(p=>p.x0===start&&p.x1===xs[i]&&p.z1===zs[j])
+        if(previous)previous.z1=zs[j+1];else pieces.push({x0:start,x1:xs[i],z0:zs[j],z1:zs[j+1]})
+        start=undefined
+      }
+    }
+  }
+  for(const p of pieces){
+    let w=p.x1-p.x0,d=p.z1-p.z0
+    if(Math.min(w,d)<1)continue
+    const x=(p.x0+p.x1)/2,z=(p.z0+p.z1)/2,turn=d>w?Math.PI/2:0
+    if(turn)[w,d]=[d,w]
+    const frame=new T.Matrix4().makeRotationY(o.angle);frame.setPosition(o.x,0,o.z)
+    frame.multiply(new T.Matrix4().makeTranslation(x,0,z)).multiply(new T.Matrix4().makeRotationY(turn));g.frame=frame
+    g.box(0,.2,0,w,.4,d,'stone')
+    storey(g,w*.93,d*.8,.4,3.2,Math.min(70,Math.max(1,Math.round(w/3.5))),1,true,true)
+    palaceRoof(g,0,0,w+1,d+1.5,3.6,Math.min(2.1,d*.28))
   }
   g.frame=undefined
 }
@@ -137,6 +179,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     const historic=site.id==='gyeongbokgung'&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||b.kind==='palace'|| /^(자경전|교태전|태원전|장안당|곤녕합|함화당|집경당|옥호루|신무문|동십자각|경복궁 건춘문)$/.test(b.name??'')||b.roof==='hipped-and-gabled'||b.roof==='gabled')
     if(site.id==='gyeongbokgung'&&b.name==='향원정')hexPavilion(g,b)
     else if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??'')))hall(g,b)
+    else if(historic && bounds(b.ring).x>-80 && bounds(b.ring).x<150 && bounds(b.ring).z>-70 && bounds(b.ring).z<300)courtyardWings(g,b)
     else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
     else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
   }

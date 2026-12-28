@@ -8,12 +8,14 @@ export default function NearbyGuide({
   locationActive,
   en,
   onSelect,
+  onRecommend,
 }: {
   site: Site;
   fix: LocationFix | null;
   locationActive: boolean;
   en: boolean;
   onSelect: (id: string) => void;
+  onRecommend?: (id: string) => void;
 }) {
   const direction = useHeading();
   const stopDirection = direction.stop;
@@ -30,6 +32,8 @@ export default function NearbyGuide({
     return () => window.clearTimeout(timer);
   }, [fix, locationActive]);
   const result = fix ? nearbyCandidates(site, fix, direction.heading) : null;
+  const recommended = locationActive ? result?.recommended ?? '' : '';
+  useEffect(() => { onRecommend?.(recommended); }, [recommended, onRecommend]);
   if (!locationActive) return null;
   return (
     <section className="tour3d-nearby">

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { pointTitle } from './heading';
 import { buildTourScene } from './scene';
 import type { Site } from './types';
 import { insideMap, localMeters, type LocationFix } from './location';
 export default function TourCanvas({
   site,
   selected,
+  recommended,
   onSelect,
   fix,
   reset,
@@ -16,6 +18,7 @@ export default function TourCanvas({
 }: {
   site: Site;
   selected: string;
+  recommended?: string;
   onSelect: (id: string) => void;
   fix: LocationFix | null;
   reset: number;
@@ -23,10 +26,12 @@ export default function TourCanvas({
   hour: number;
   english: boolean;
 }) {
-  const latest = useRef({ fix, season, hour, selected });
+  const latest = useRef({ fix, season, hour, selected, recommended });
   useEffect(() => {
-    latest.current = { fix, season, hour, selected };
-  }, [fix, season, hour, selected]);
+    latest.current = { fix, season, hour, selected, recommended };
+  }, [fix, season, hour, selected, recommended]);
+  const labels = useRef(new Map<string, HTMLButtonElement>());
+  const relabel = useRef<() => void>(() => {});
   const host = useRef<HTMLDivElement>(null);
   const focus = useRef<(id: string) => void>(() => {});
   const locate = useRef<(value: LocationFix | null) => void>(() => {});
@@ -69,6 +74,7 @@ export default function TourCanvas({
           if (disposed || document.hidden) return;
           controls.update();
           renderer!.render(scene, camera);
+          relabel.current();
         };
         const invalidate = () => {
           if (!disposed && !frame) frame = requestAnimationFrame(draw);
@@ -83,14 +89,34 @@ export default function TourCanvas({
         const pins = site.points.map((point) => {
           const p = localMeters(point, site);
           const mesh = new THREE.Mesh(
-            new THREE.SphereGeometry(Math.max(4, site.radius / 100), 10, 8),
+            new THREE.SphereGeometry(Math.max(0.8, site.radius / 700), 8, 6),
             new THREE.MeshBasicMaterial({ color: markerColor }),
           );
-          mesh.position.set(p.x, model.heightAt(p.x, p.z) + Math.max(12, site.radius / 40), p.z);
+          mesh.position.set(p.x, model.heightAt(p.x, p.z) + 9, p.z);
           mesh.userData.id = point.id;
           pinGroup.add(mesh);
           return mesh;
         });
+        relabel.current = () => {
+          const occupied: { x: number; y: number; w: number; h: number }[] = [];
+          const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
+          for (const pin of ordered) {
+            const label = labels.current.get(pin.userData.id);
+            if (!label) continue;
+            const projected = pin.position.clone().project(camera);
+            label.hidden = false;
+            const w = label.offsetWidth || 100;
+            const h = label.offsetHeight || 44;
+            const x = (projected.x + 1) * element.clientWidth / 2 - w / 2;
+            const y = (1 - projected.y) * element.clientHeight / 2 - h;
+            const visible = projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= element.clientWidth - 4 && y + h <= element.clientHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
+            label.hidden = !visible;
+            if (visible) {
+              label.style.transform = `translate(${x}px, ${y}px)`;
+              occupied.push({ x, y, w, h });
+            }
+          }
+        };
         const user = new THREE.Group();
         scene.add(user);
         const dot = new THREE.Mesh(
@@ -123,7 +149,7 @@ export default function TourCanvas({
         focus.current = (id) => {
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
-            const offset = camera.position.clone().sub(controls.target);
+            const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(Math.max(95, Math.min(180, site.radius * 0.22)));
             controls.target.copy(pin.position);
             camera.position.copy(pin.position).add(offset);
           } else {
@@ -131,6 +157,7 @@ export default function TourCanvas({
             controls.target.fromArray(model.camera.target);
           }
           controls.update();
+          invalidate();
         };
         settings.current = (nextSeason, nextHour) => {
           invalidate();
@@ -238,16 +265,33 @@ export default function TourCanvas({
       focus.current = () => {};
       locate.current = () => {};
       settings.current = () => {};
+      relabel.current = () => {};
     };
     // Initial values are followed by the effects below without rebuilding WebGL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [site, onSelect]);
   useEffect(() => focus.current(selected), [selected]);
+  useEffect(() => {
+    relabel.current();
+    host.current?.querySelector('canvas')?.setAttribute('aria-label', english ? '3D map: arrow keys rotate, plus and minus zoom' : '3D 지도: 방향키로 회전, 더하기와 빼기로 확대 축소');
+  }, [english, recommended]);
   useEffect(() => focus.current(''), [reset]);
   useEffect(() => locate.current(fix), [fix]);
   useEffect(() => settings.current(season, hour), [season, hour]);
   return (
     <div className="tour3d-canvas" ref={host}>
+      <div className="tour3d-labels" aria-label={english ? 'Places on the map' : '지도 위 장소'}>
+        {!failed && site.points.map((point) => <button
+          key={point.id}
+          type="button"
+          className="tour3d-label"
+          hidden
+          ref={(node) => { if (node) labels.current.set(point.id, node); else labels.current.delete(point.id); }}
+          aria-pressed={selected === point.id}
+          data-recommended={recommended === point.id || undefined}
+          onClick={() => onSelect(point.id)}
+        >{pointTitle(point, english)}</button>)}
+      </div>
       {failed && (
         <p role="status">
           {english
