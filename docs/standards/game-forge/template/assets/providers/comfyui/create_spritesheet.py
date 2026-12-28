@@ -3,7 +3,7 @@
 
   python3 create_spritesheet.py --dir assets/characters/robot/idle --out assets/characters/robot/idle.png [--cols 4]
 
-프레임은 파일명 순. 모든 프레임은 같은 크기여야 한다(process_asset.py 가 맞춰 준다). 의존성: Pillow.
+프레임은 파일명 순. 모든 프레임은 같은 크기·같은 발 기준점이어야 한다(process_asset.py --clip 이 맞춰 준다). 의존성: Pillow.
 """
 import argparse, json, sys
 from pathlib import Path
@@ -27,7 +27,7 @@ def main():
     frames = [Image.open(f).convert('RGBA') for f in files]
     w, h = frames[0].size
     if any(f.size != (w, h) for f in frames):
-        sys.exit('프레임 크기가 제각각이다 — process_asset.py 로 먼저 맞춘다')
+        sys.exit('프레임 크기가 제각각이다 — process_asset.py --clip 으로 먼저 맞춘다')
     cols = a.cols or max(1, round(len(frames) ** 0.5))
     rows = -(-len(frames) // cols)
 

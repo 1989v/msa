@@ -18,7 +18,7 @@
 | 3 | UI 에서 512×512 **1장** 생성 | PNG 저장됨 |
 | 4 | 같은 UI 로 "투명 배경 2D 게임 캐릭터 1장" — 전신·중앙·단일·실루엣 명확 | 작게 봐도 읽힘 |
 | 5 | 배경 제거를 **생성과 분리** — `process_asset.py`(rembg 등 로컬 도구) | 알파 PNG |
-| 6 | PNG 정규화: crop → padding → 512 리사이즈 | 규격 일치 |
+| 6 | PNG 정규화: crop → padding → 512 리사이즈. **움직이는 그림은 `--clip` 으로 폴더째** | 규격 일치 · 클립 안에서 몸 크기와 발 위치가 같음 |
 | 7 | 그 워크플로를 **API 포맷**으로 저장 → `workflows/sdxl-txt2img.json` 의 자리표시자에 맞춘다 | JSON 존재 |
 | 8 | `generate_asset.py` 가 `/prompt` 로 같은 결과를 냄. **같은 seed·같은 프롬프트 → 같은 그림** | 재현성 |
 | 9 | `--type character --name x --prompt "…"` 한 명령으로 raw+metadata 저장 | `assets/generated/raw/x.png` + `x.json` |
@@ -44,8 +44,17 @@ python3 assets/providers/comfyui/generate_asset.py --type character --name robot
   --prompt "cute small retro robot warrior, short energy sword" --seed 12345
 python3 assets/providers/comfyui/process_asset.py --in assets/generated/raw/robot_warrior_001.png \
   --out assets/generated/processed/robot_warrior_001.png --size 512
+python3 assets/providers/comfyui/process_asset.py --clip assets/generated/raw/robot_idle \
+  --out assets/characters/robot/idle --size 512          # 걷기·점프는 --anchor canvas
 python3 assets/providers/comfyui/create_spritesheet.py --dir assets/characters/robot/idle --out assets/characters/robot/idle.png --cols 4
 ```
+
+**시트로 묶기 전에 프레임을 한 장씩 처리하지 않는다.** 장마다 그림에 맞춰 자르면 팔을 들거나 칼을 뻗은 프레임만
+몸이 작아지고 옆으로 밀려, 재생하면 덜컹거린다. `--clip` 은 클립 전체에 배율 하나와 발 기준점 하나를 쓴다.
+생성 프롬프트에도 「모든 프레임에서 캐릭터 크기와 발 위치가 같다」를 넣는다. 그림 자체의 배율이 프레임마다 다르면
+이 스크립트로는 못 고치므로, 출력되는 그림 높이를 보고 튀는 프레임을 다시 생성한다.
+
+시트는 **같은 화면에 함께 나오는 것끼리** 묶는다. 전부 한 장에 넣으면 안 쓰는 그림까지 메모리를 차지한다.
 
 Python 의존성: `generate_asset.py` 는 표준 라이브러리만. `process_asset.py`·`create_spritesheet.py` 는 Pillow, 배경 제거는 rembg(선택).
 
