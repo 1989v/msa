@@ -1,12 +1,12 @@
 import * as T from 'three'
 import { addHeritageGate, addIndividualHeritage, supersededHeritagePart } from './scene-heritage'
-import { applySceneElevation } from './scene-elevation'
+import { applySceneElevation, isOcean } from './scene-elevation'
 import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
 import { addLotteTower } from './scene-lotte'
 import { addTowerBuilding } from './scene-tower'
 import { isNamsan, namsanOffset, namsanTower } from './namsan'
 import { hasTerrainElevation } from './elevation-sites'
-import { addNamsanForest } from './scene-forest'
+import { addNamsanForest, woodlandTrees, addWoodlandForest } from './scene-forest'
 import { addMappedSight, addNamgyewon } from './scene-sights'
 import { guidedGeometryOwner } from './guide-picking'
 import type { Site } from './types'
@@ -266,24 +266,9 @@ export function buildTourScene(site:Site, raw:unknown) {
   const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
   if(isNamsan(site.id))addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[],namsanOffset(site.id))
   else {
-  const trees=Array.isArray(data.trees)?[...data.trees]:[]
-  // Only mapped wooded land receives schematic trees; courtyards remain empty.
-  for(const a of areas.filter(a=>a.kind==='forest')){
-    const b=bounds(a.ring)
-    for(let x=b.x-b.w/2;x<b.x+b.w/2;x+=16)for(let z=b.z-b.d/2;z<b.z+b.d/2;z+=16){
-      const xx=x+Math.sin(x*1.3+z)*4,zz=z+Math.cos(z*1.7+x)*4
-      if(pointInRing(xx,zz,a.ring))trees.push(xx,zz)
-    }
-  }
-  for(let i=0;i<trees.length;i+=2){
-    const x=trees[i],z=trees[i+1]
-    if(site.id==='tour-126535'&&Math.hypot(x+19.9,z+67.3)<20)continue
-    if(!Number.isFinite(x+z)||water.some(a=>pointInRing(x,z,a.ring))||buildings.some(b=>pointInRing(x,z,b.ring)))continue
-    const h=5.2+Math.abs(Math.sin(x*7+z*3))*4
-    g.cylinder(x,h*.38,z,.17,h*.75,'bark',5)
-    const crown=new T.IcosahedronGeometry(h*.35,1);crown.scale(1,1.15,1)
-    g.add(crown,'leaf',new T.Matrix4().makeTranslation(x,h*.8,z))
-  }
+  // Seongsan's crater/approach is grassland in the reference; retain surveyed
+  // tree points but do not infer woodland across the broad mapped land polygon.
+  addWoodlandForest(g,woodlandTrees(areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[],(x,z)=>isOcean(site.id,x,z),site.id!=='tour-126435'))
   }
   const root=g.finish();root.name='tour-geographic-model'
   applySceneElevation(root,site)

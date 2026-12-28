@@ -59,3 +59,76 @@ export function addNamsanForest(g:SceneGeometry,areas:Woodland[],buildings:Polyg
   }
   return count
 }
+
+export type WoodlandTree={x:number;z:number;h:number;r:number;stretch:number;angle:number;mapped:boolean}
+/** Deterministic schematic canopy. Original mapped trees retain their coordinates.
+ * Only inferred crowns are constrained to woodland including its holes. */
+export function woodlandTrees(areas:Woodland[],buildings:Polygon[],paths:Route[],mapped:number[],ocean:(x:number,z:number)=>boolean=()=>false,infer=true):WoodlandTree[]{
+  let seed=1729
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const out:WoodlandTree[]=[],cells=new Map<string,WoodlandTree[]>()
+  const key=(x:number,z:number)=>`${Math.floor(x/8)},${Math.floor(z/8)}`
+  const water=areas.filter(a=>a.kind==='water')
+  // Broad phase is essential on dense village crops: inferred candidates must
+  // not scan thousands of footprints and route segments per crown sample.
+  const spatial=<V,>()=>{
+    const bins=new Map<string,V[]>()
+    return {
+      add:(v:V,x0:number,z0:number,x1:number,z1:number)=>{
+        for(let x=Math.floor(x0/64);x<=Math.floor(x1/64);x++)for(let z=Math.floor(z0/64);z<=Math.floor(z1/64);z++){
+          const k=`${x},${z}`;const bin=bins.get(k);if(bin)bin.push(v);else bins.set(k,[v])
+        }
+      },
+      at:(x:number,z:number)=>bins.get(`${Math.floor(x/64)},${Math.floor(z/64)}`)??[],
+    }
+  }
+  const obstacles=spatial<Polygon>()
+  for(const p of [...buildings,...water]){
+    const xs=p.ring.filter((_,i)=>i%2===0),zs=p.ring.filter((_,i)=>i%2===1)
+    obstacles.add(p,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs))
+  }
+  const blocked=(x:number,z:number)=>ocean(x,z)||obstacles.at(x,z).some(a=>inside(x,z,a))
+  const routes=spatial<{ax:number;az:number;dx:number;dz:number;limit:number}>()
+  for(const p of paths)for(let i=2;i<p.line.length;i+=2){
+    const ax=p.line[i-2],az=p.line[i-1],bx=p.line[i],bz=p.line[i+1],limit=(p.width??3)/2+3
+    routes.add({ax,az,dx:bx-ax,dz:bz-az,limit},Math.min(ax,bx)-limit,Math.min(az,bz)-limit,Math.max(ax,bx)+limit,Math.max(az,bz)+limit)
+  }
+  const nearRoute=(x:number,z:number)=>routes.at(x,z).some(({ax,az,dx,dz,limit})=>{
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)))
+    return Math.hypot(x-ax-t*dx,z-az-t*dz)<limit
+  })
+  const plant=(x:number,z:number,forest?:Woodland)=>{
+    const h=7+random()*9,r=h*(.35+random()*.17),stretch=.8+random()*.8,angle=random()*Math.PI
+    if(!Number.isFinite(x+z)||blocked(x,z))return
+    if(forest){
+      if(nearRoute(x,z)||[[0,0],[r,0],[-r,0],[0,r],[0,-r]].some(([dx,dz])=>!inside(x+dx,z+dz,forest)||blocked(x+dx,z+dz)))return
+      for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if(cells.get(key(x+dx*8,z+dz*8))?.some(t=>Math.hypot(t.x-x,t.z-z)<5))return
+    }
+    const tree={x,z,h,r,stretch,angle,mapped:!forest};out.push(tree)
+    const k=key(x,z);cells.set(k,[...(cells.get(k)??[]),tree])
+  }
+  for(let i=0;i<mapped.length;i+=2)plant(mapped[i],mapped[i+1])
+  if(infer)for(const a of areas.filter(a=>a.kind==='forest')){
+    const xs=a.ring.filter((_,i)=>i%2===0),zs=a.ring.filter((_,i)=>i%2===1)
+    const x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,d=Math.max(...zs)-z0
+    // At most three low-poly crowns per former 16 m lattice candidate. Their
+    // 20-face crowns cost less than the former single 80-face crown plus trunk.
+    const budget=Math.ceil(w/16)*Math.ceil(d/16)*3
+    for(let i=0;i<budget;i+=5){
+      const cx=x0+random()*w,cz=z0+random()*d,spread=10+random()*28
+      for(let j=0;j<5&&i+j<budget;j++){
+        const angle=random()*Math.PI*2,r=Math.sqrt(random())*spread
+        plant(cx+Math.cos(angle)*r,cz+Math.sin(angle)*r,a)
+      }
+    }
+  }
+  return out
+}
+export function addWoodlandForest(g:SceneGeometry,trees:WoodlandTree[]){
+  for(const t of trees){
+    if(t.mapped)g.cylinder(t.x,t.h*.3,t.z,.16,t.h*.6,'bark',4)
+    const crown=new T.IcosahedronGeometry(t.r,0)
+    crown.scale(.82,t.stretch,1);crown.rotateY(t.angle)
+    g.add(crown,'leaf',new T.Matrix4().makeTranslation(t.x,t.h*.7,t.z))
+  }
+}

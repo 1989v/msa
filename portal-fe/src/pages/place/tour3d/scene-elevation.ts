@@ -114,7 +114,8 @@ export function applySceneElevation(root:T.Group,site:Site):void {
 
   }
   const vertices:number[]=[],colors:number[]=[],step=grid.spacing
-  const sea=new T.Color(palette.water)
+  // Deeper sea value separates water from muted grass under warm scene light.
+  const sea=new T.Color(palette.water).multiplyScalar(.72)
   const soil=new T.Color(palette.soil),wood=new T.Color(palette.leaf),grass=new T.Color(palette.grass),rock=new T.Color(palette.stone)
   // Shade each grid vertex once rather than once for each adjacent triangle.
   const samples:{h:number;color:T.Color}[]=[]
