@@ -431,6 +431,21 @@ class RankingAdminAcceptanceTest : BehaviorSpec({
             shouldThrow<IllegalArgumentException> { refresh.refresh(request.copy(rows = request.rows.map { it.copy(fields = mapOf("kcal" to "100")) })) }
             sourceRepo.count() shouldBe 2
         }
+        Then("re-confirming unchanged facts advances only their checked date") {
+            val before = today.minusDays(20)
+            val a = cafeItem("a", "다시 확인한 메뉴").copy(checkedAt = before); val b = cafeItem("a", "확인하지 못한 메뉴").copy(checkedAt = before); load(a, b)
+            service.correct(key(a), patch(key(a), mapOf("sugarG" to FieldChange("SET", "0"))), 27)
+            val source = sourceRepo.findAll().associate { it.menuName to it.toDomain() }
+            val corrections = store.corrections(); val brands = store.brands(); val runs = store.runs().size
+            val request = update("reconfirm", a, mapOf("kcal" to a.kcal!!.toPlainString()))
+            refresh.refresh(request).let { it.changedRows shouldBe 0; it.unchangedRows shouldBe 1 }
+            sourceRepo.findAll().associate { it.menuName to it.toDomain() } shouldBe source + (a.menuName to source.getValue(a.menuName).copy(checkedAt = today))
+            query.find(key(a))!!.let { it.officialCheckedAt shouldBe today; it.checkedAt shouldBe today; it.sugarG!!.signum() shouldBe 0 }
+            query.find(key(b))!!.officialCheckedAt shouldBe before
+            store.corrections() shouldBe corrections; store.brands() shouldBe brands; store.runs().size shouldBe runs
+            refresh.refresh(request.copy(runId = "older", rows = request.rows.map { it.copy(checkedAt = before.minusDays(1)) }))
+            query.find(key(a))!!.officialCheckedAt shouldBe today
+        }
         Then("holds conflicting source proposals for review without replacing effective administrator facts") {
             val a = cafeItem("a", "교정 메뉴"); load(a)
             service.correct(key(a), patch(key(a), mapOf("sugarG" to FieldChange("SET", "0"))), 27)

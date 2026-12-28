@@ -98,6 +98,10 @@ class RankingAdminAdapter(
         existing?.let { effectiveDrinks.delete(it); effectiveDrinks.flush() }
         value?.let { effectiveDrinks.save(com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity.fromDomain(it)) }
     }
+    override fun renewCheckedAt(rows: List<com.kgd.ranking.domain.cafe.model.CafeDrink>) = rows.forEach { row ->
+        drinks.renewCheckedAt(row.brandSlug, row.menuName, row.temperature.orEmpty(), row.sizeLabel.orEmpty(), row.caffeineStatus, row.checkedAt)
+        effectiveDrinks.renewCheckedAt(row.brandSlug, row.menuName, row.temperature.orEmpty(), row.sizeLabel.orEmpty(), row.caffeineStatus, row.checkedAt)
+    }
     override fun sourceBrand(brandSlug: String) = drinks.findByBrandSlug(brandSlug).map { it.toDomain() }
     override fun sourceDrinks() = sourceCache.get() ?: drinks.findAll().map { it.toDomain() }.also { if (cache.get() != null) sourceCache.set(it) }
     override fun corrections() = all("CORRECTION", DrinkCorrections::class.java)

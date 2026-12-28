@@ -9,6 +9,8 @@ interface RankingAdminPort {
     fun <T : Any> atomic(brands: List<String> = emptyList(), action: () -> T): T
     fun validateSourceKeys(rows: List<CafeDrink>)
     fun project(key: String, value: CafeDrink?)
+    /** Advances only the observation date of re-confirmed rows; facts, corrections and generations stay untouched. */
+    fun renewCheckedAt(rows: List<CafeDrink>)
     fun sourceDrinks(): List<CafeDrink>
     fun sourceBrand(brandSlug: String): List<CafeDrink>
     fun corrections(): List<DrinkCorrections>

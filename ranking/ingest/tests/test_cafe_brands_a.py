@@ -107,6 +107,50 @@ class CafeBrandsATest(unittest.TestCase):
         self.assertEqual((row['sizeLabel'], row['temperature'], row['volumeMl']), ('라지','ICE',600))
         self.assertEqual(row['caffeineMg'], 0)
 
+    def venti(self, name, note, cells, uid='1'):
+        heads = ['1회 제공량','열량(kcal)','당류(g)','단백질(g)','포화지방(g)','나트륨(mg)','카페인(mg)','알레르기']
+        return '<p class="tit"><span>' + name + '</span></p><div class="txt">' + note + '</div><table><tr>' + ''.join('<th>' + x + '</th>' for x in heads) + '</tr><tr>' + ''.join('<td>' + x + '</td>' for x in cells) + '</tr></table>'
+
+    def venti_rows(self, name, note, cells):
+        return _parse('theventi', self.venti(name, note, cells), 'https://www.theventi.co.kr/new2022/menu/all-view.new.html?uid=1')
+
+    def test_venti_temperature_comes_only_from_printed_wording(self):
+        basis = '*영양성분 및 성분별 기준치 : 라지(600ml) 사이즈 기준 '
+        cells = ['라지(600ml) 점보(960ml)','160','11 (11%)','8 (14%)','5.2 (34.7%)','113 (6%)','222 (고카페인)','우유']
+        row, = self.venti_rows('카페라떼 (라지/점보)', basis + '**HOT 음료나 점보 사이즈(960ml) 영양성분은 공지사항 내 게시물 확인 부탁드립니다.', cells)
+        self.assertEqual((row['temperature'], row['sizeLabel'], row['caffeineMg']), ('ICE', '라지', 222))
+        row, = self.venti_rows('카페라떼 (라지/점보)', basis + '**점보 사이즈(960ml) 영양성분은 공지사항 내 게시물 확인 부탁드립니다.', cells)
+        self.assertIsNone(row['temperature'])
+        row, = self.venti_rows('디카페인 핫 아메리카노 (라지)', basis, cells)
+        self.assertEqual(row['temperature'], 'HOT')
+        row, = self.venti_rows('제로 매실 아이스티', '', ['라지 (600ml)'] + cells[1:])
+        self.assertEqual(row['temperature'], 'ICE')
+
+    def test_venti_labelled_cells_become_separate_variants(self):
+        rows = self.venti_rows('공주 밤라떼', '*영양성분 및 성분별 기준치 : 라지(600ml) 사이즈 기준', ['라지 (600ml)','495) (Hot) / 446 (Iced','52 (52%) (Hot) / 48 (48%) (Iced)','10 (18%) (Hot) / 7 (13%) (Iced)','14 (94%) (Hot) / 12 (83%) (Iced)','177 (9%) (Hot) / 140 (7%) (Iced)','(고카페인) 144','우유'])
+        self.assertEqual({(r['temperature'], r['kcal'], r['sugarG'], r['sodiumMg'], r['caffeineMg']) for r in rows}, {('HOT', 495, 52, 177, 144), ('ICE', 446, 48, 140, 144)})
+        rows = self.venti_rows('스윗 망고요거라떼 (미디엄/라지)', '', ['미디엄 420 ml / 라지 600 ml','미디엄 214 / 라지 299','미디엄 34 (34%) / 라지 48 (48%)','미디엄 5 (9%) / 라지 7 (12%)','미디엄 3.6 (23.9%) / 라지 4.9 (32.4%)','미디엄 93 (5%) / 라지 128 (6%)','-','미디엄 우유 / 라지 우유'])
+        self.assertEqual({(r['sizeLabel'], r['volumeMl'], r['kcal'], r['allergens']) for r in rows}, {('미디엄', 420, 214, '우유'), ('라지', 600, 299, '우유')})
+
+    def test_venti_unlabelled_value_is_not_copied_to_each_temperature(self):
+        rows = self.venti_rows('밤라떼', '', ['라지 (600ml)','495 (Hot) / 446 (Iced)','52 (52%)','10 (18%)','14 (94%)','177 (9%)','-','우유'])
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0]['temperature'])
+        self.assertNotIn('kcal', rows[0])
+
+    def test_venti_new_menu_tab_adds_drinks_but_not_food(self):
+        base = 'https://www.theventi.co.kr/new2022/menu/'
+        cells = ['라지 (600ml)','265','64 (64%)','1 (2%)','-','10 (1%)','-','-']
+        names = {'581': '리얼 딸기 비타민 주스', '555': '별미 냉 초계국수', '559': '화이트치즈팝콘', '402': '쿠키앤크림프라페 (라지/점보)', '9': '초코 쿠키'}
+        def fetch(url):
+            if 'uid=' in url:
+                return self.venti(names[url.split('uid=')[1]], '', cells).encode()
+            if url.endswith('mode=1'):
+                return ''.join('<a href="/new2022/menu/all-view.new.html?uid=' + u + '">x</a>' for u in names).encode()
+            return b'<a href="?mode=1">new</a>'
+        found = [r['menuName'] for r in collect('theventi', fetch, [])['rows']]
+        self.assertEqual(sorted(found), ['리얼 딸기 비타민 주스', '쿠키앤크림프라페 (라지/점보)'])
+
     def test_uzi_official_name_does_not_invent_nutrition(self):
         row, = _parse('uzi', '<div id="caption_1"><h4>깻페라떼 (10oz)</h4><p>라떼</p></div>', 'https://oozycoffee.com/coffee')
         self.assertEqual(row['sizeLabel'], '10oz')

@@ -267,10 +267,12 @@ or an explicitly linked WebPage description, and its official representative
 size. Dunkin validates category identity, each variant's own description and
 nutrition, and the gram serving amount; gram values never become ml. Current
 Dunkin ES/DC variants are renewed; absent IB variants remain unconfirmed.
-Venti uid432's literal `25 (25g)` sugar and uid502's explicitly labelled HOT/ICED
-pairs are parsed without sharing values between temperatures. uid362 remains
-unconfirmed because the page does not explicitly establish the stored iced
-serving. Milk allergens are retained; no dairy-free or medical claim is inferred.
+Venti cells labelled by temperature or size become one recipe per label; an
+unlabelled value is not shared between them, except caffeine printed once for the
+whole drink. An unlabelled Venti table counts as iced only when the page says the
+HOT values are published in the notice, or the name itself says so. The new-menu
+tab also lists food, so an unknown product there needs a drink name to be added.
+Milk allergens are retained; no dairy-free or medical claim is inferred.
 A checkpoint retains targeted results even if ordinary collection times out.
 Existing verified substitution evidence takes precedence over native evidence.
 

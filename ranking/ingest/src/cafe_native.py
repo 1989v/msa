@@ -96,31 +96,6 @@ def _venti_variants(html, url):
         return []
     if len([tr for tr in tables[0].find('tr') if tr.find('td')]) != 1:
         return []
-    for row in rows:
-        for tr in [tr for table in tables for tr in table.find('tr')]:
-            cells = tr.find('td')
-            if len(cells) != 8:
-                continue
-            sugar = re.fullmatch(r'([0-9.]+)\s*\(\1g\)', cells[2].text())
-            if sugar:
-                row['sugarG'] = float(sugar[1])
-            if 'Hot' not in cells[1].text() or 'Iced' not in cells[1].text():
-                continue
-            variants = []
-            for temp, token in [('HOT', 'HOT'), ('ICE', 'ICED')]:
-                fresh = dict(row, temperature=temp)
-                for field, index in [('kcal', 1), ('sugarG', 2), ('caffeineMg', 6)]:
-                    text = cells[index].text()
-                    match = re.search(r'(?:^|/\s*)([0-9.]+)(?:\s*\([0-9.]+%\))?\s*\(' + token + r'\)', text, re.I)
-                    shared = re.fullmatch(r'([0-9.]+)\s*\(HOT / ICED\)(?:\s*\(고카페인\))?', text)
-                    if not match and not shared:
-                        break
-                    fresh[field] = float((match or shared)[1])
-                else:
-                    fresh['caffeineStatus'] = 'DISCLOSED' if fresh['caffeineMg'] > 0 else 'ZERO'
-                    variants.append(fresh)
-            if len(variants) == 2:
-                return variants
     return rows
 
 

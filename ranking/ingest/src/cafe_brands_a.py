@@ -105,6 +105,87 @@ def _recipe(brand, name, raw, url, text, english=None):
     return dict(brandSlug=brand, menuName=name, menuNameEn=english, temperature=temperature, sizeLabel=size, caffeineStatus=status, rawNutrition=raw, sourceUrl=url, **fields)
 
 
+VENTI_SIZES = '미디엄|라지|점보|벤티'
+VENTI_DRINK = re.compile(r'(?:라떼|주스|에이드|스무디|티|차|아메리카노|콜드브루|슈페너|요아떼|프라페|쉐이크|쉐이키|부스트|뱅쇼|리프레시|모카|마끼아또)\s*(?:\([^)]*\))?$')
+
+
+def _venti_cell(text):
+    """Split one nutrition cell by the variant labels printed inside it."""
+    text = re.sub(r'\(\s*HOT\s*/\s*ICED?\s*\)', '', text, flags=re.I).strip()
+    parts = {}
+    for part in text.split('/'):
+        size = re.match(r'\s*(' + VENTI_SIZES + r')\s+(.+)$', part)
+        # The site sometimes misplaces the bracket: "495) (Hot) / 446 (Iced".
+        temp = re.match(r'(.*?)\)?\s*\(\s*(HOT|ICED?)\s*\)?\s*$', part, re.I) if not size else None
+        if temp and temp[1].count('(') > temp[1].count(')'):
+            temp = re.match(r'(.*\))\s*\(\s*(HOT|ICED?)\s*\)?\s*$', part, re.I)
+        if size:
+            key, value = size[1], size[2]
+        elif temp:
+            key, value = ('HOT' if temp[2].upper() == 'HOT' else 'ICE'), temp[1]
+        else:
+            return {None: text}
+        if key in parts:
+            return {None: text}
+        parts[key] = value.strip()
+    return parts
+
+
+def _venti_columns(cells):
+    """One entry per labelled variant; an unlabelled value is never assigned to a variant."""
+    split = [_venti_cell(text) for text in cells]
+    variants = list(dict.fromkeys(key for parts in split for key in parts if key))
+    if not variants:
+        return [(None, cells)]
+    for parts, text in zip(split[:5], cells):
+        if set(parts) != set(variants) and text != '-' and len(variants) > 1:
+            return [(None, cells)]
+    # Caffeine alone may be printed once for all temperatures of the drink.
+    if None not in split[5] and set(split[5]) != set(variants):
+        return [(None, cells)]
+    return [(v, [parts.get(v, parts.get(None)) for parts in split]) for v in variants]
+
+
+def _venti_row(name, url, description, basis, basis_text, cells, variant, values):
+    serving = cells[0]
+    printed = dict(re.findall(r'(' + VENTI_SIZES + r')\s*\(?\s*([0-9.]+)\s*ml', serving))
+    stated = re.findall(r'(' + VENTI_SIZES + r')\s*\(([0-9.]+)ml\)', basis_text)
+    if variant in printed:
+        size = (variant, printed[variant])
+    elif len(printed) == 1:
+        size = next(iter(printed.items()))
+    elif len(stated) == 1:
+        size = stated[0]
+    elif printed or stated:
+        return None
+    else:
+        size = None
+    raw = {}
+    for value, label, unit in zip(values, ['열량','당류','단백질','포화지방','나트륨','카페인'], ['kcal','g','g','g','mg','mg']):
+        raw[label + ' 원문'] = value
+        plain = re.sub(r'\(?고카페인\)?', '', value).strip()
+        numeric = re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)(?:\s*\((?:[0-9.]+%|\1g)\))?', plain)
+        raw[label] = numeric[1] + unit if numeric else value
+    row = _recipe('theventi', name, raw, url, description)
+    if variant in {'HOT', 'ICE'}:
+        row['temperature'] = variant
+    elif re.search(r'아이스|ICED|ICE', serving + ' ' + basis_text, re.I):
+        row['temperature'] = 'ICE'
+    elif re.search(r'HOT|핫', serving + ' ' + basis_text, re.I):
+        row['temperature'] = 'HOT'
+    elif re.search(r'(?:^|\s)핫\s', name):
+        row['temperature'] = 'HOT'
+    elif re.search(r'아이스티', name) or re.search(r'HOT\s*음료[^*※]*영양성분은\s*공지사항', description):
+        # A notice that HOT values are published elsewhere means this table is the iced one.
+        row['temperature'] = 'ICE'
+    if size:
+        row['sizeLabel'], row['volumeMl'] = size[0], float(size[1])
+    row['servingBasis'] = basis.group(0) if basis else serving
+    allergens = {m[1]: m[2].strip() for m in re.finditer(r'(' + VENTI_SIZES + r')\s+([^/]+)', cells[7])}.get(variant, cells[7])
+    row['allergens'] = allergens if allergens != '-' else None
+    return row
+
+
 def _parse(brand, html, url):
     root = Document(html).root
     out = []
@@ -218,7 +299,7 @@ def _parse(brand, html, url):
         if not title:
             return []
         name = title[0].text()
-        if re.search('빙수|아이스크림|원액|드립백|커피백|머핀|쿠키|케이크|베이글|샌드위치|크로플|스콘', name):
+        if re.search('빙수|아이스크림|원액|드립백|커피백|머핀|케이크|베이글|샌드위치|크로플|스콘', name) or re.search(r'쿠키\s*(?:\([^)]*\))?$', name):
             return []
         descriptions = root.find('div', 'txt')
         description = descriptions[0].text() if descriptions else ''
@@ -229,30 +310,13 @@ def _parse(brand, html, url):
             if len(headers) != 8 or '카페인' not in ' '.join(n.text() for n in headers):
                 continue
             for tr in table.find('tr'):
-                cells = tr.find('td')
+                cells = [n.text() for n in tr.find('td')]
                 if len(cells) != 8:
                     continue
-                serving = cells[0].text()
-                size_matches = re.findall(r'(미디엄|라지|점보)\s*\(([0-9.]+)ml\)', basis_text or serving)
-                if len(size_matches) > 1:
-                    continue
-                row_raw = {}
-                for cell, label, unit in zip(cells[1:7], ['열량','당류','단백질','포화지방','나트륨','카페인'], ['kcal','g','g','g','mg','mg']):
-                    value = cell.text()
-                    row_raw[label + ' 원문'] = value
-                    numeric = re.fullmatch(r'(?:고카페인\s*)?([0-9]+(?:\.[0-9]+)?)(?:\s*\([0-9.]+%\))?', value)
-                    row_raw[label] = numeric[1] + unit if numeric else value
-                row = _recipe(brand, name, row_raw, url, description)
-                if re.search(r'아이스|ICED|ICE', serving + ' ' + basis_text, re.I):
-                    row['temperature'] = 'ICE'
-                elif re.search(r'HOT|핫', serving + ' ' + basis_text, re.I):
-                    row['temperature'] = 'HOT'
-                if size_matches:
-                    row['sizeLabel'], volume = size_matches[0]
-                    row['volumeMl'] = float(volume)
-                row['servingBasis'] = basis.group(0) if basis else serving
-                row['allergens'] = cells[7].text() if cells[7].text() != '-' else None
-                out.append(row)
+                for variant, values in _venti_columns(cells[1:7]):
+                    row = _venti_row(name, url, description, basis, basis_text, cells, variant, values)
+                    if row:
+                        out.append(row)
     elif brand == 'dunkin':
         page = _inertia(html)
         detail = page.get('productCategory', {}).get('data', {})
@@ -554,6 +618,7 @@ def collect(brand, fetch, previous):
         pending.append('https://www.ediya.com/contents/drink.html?chked_val=155,')
     count = 0
     direct, recipe_milk, milk_pages, scoped_milk = [], [], [], []
+    venti_new, known_sources = set(), {p.get('sourceUrl') for p in previous}
     while pending:
         url = pending.pop(0)
         if url in visited:
@@ -573,6 +638,9 @@ def collect(brand, fetch, previous):
                 observations.append(dict(kind='brand-linked-report', sourceUrl=url, checkedAt=checked, parsedStatements=len(linked), sha256=hashlib.sha256(data).hexdigest()))
                 continue
             extracted = _parse(brand, text, url)
+            if url in venti_new and url not in known_sources:
+                # The new-menu tab mixes food with drinks and carries no category.
+                extracted = [r for r in extracted if VENTI_DRINK.search(r['menuName'])]
             milk_pages.append((text, url, extracted))
             if brand != 'uzi':
                 parsed.extend(extracted)
@@ -630,7 +698,9 @@ def collect(brand, fetch, previous):
                     pending.extend(_ordered(fetch, [u for u in menu_links if '/product/' in u]))
             if brand == 'theventi' and '/all.html' in url:
                 pending.extend(u for u in links if re.search(r'all\.html\?mode=[1-7]$', u))
-                if re.search(r'mode=[2-7]$', url):
+                if re.search(r'mode=1$', url):
+                    venti_new.update(u for u in links if '/all-view.' in u)
+                if re.search(r'mode=[1-7]$', url):
                     pending.extend(_ordered(fetch, [u for u in links if '/all-view.' in u]))
             if brand == 'dunkin':
                 page = _inertia(text)
