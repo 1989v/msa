@@ -73,6 +73,15 @@ export default function TourCanvas({
           frame = 0;
           if (disposed || document.hidden) return;
           controls.update();
+          // Raise the near plane at distant views to improve coplanar ground depth
+          // precision, while keeping it below 15% of clearance and 2% of range.
+          const distance = camera.position.distanceTo(controls.target);
+          const clearance = Math.max(0, camera.position.y);
+          const near = THREE.MathUtils.clamp(Math.min(distance * 0.02, clearance * 0.15), 0.5, 12);
+          if (Math.abs(camera.near - near) > 0.01) {
+            camera.near = near;
+            camera.updateProjectionMatrix();
+          }
           renderer!.render(scene, camera);
           relabel.current();
         };
@@ -97,6 +106,23 @@ export default function TourCanvas({
           pinGroup.add(mesh);
           return mesh;
         });
+        let viewportWidth = element.clientWidth;
+        let viewportHeight = element.clientHeight;
+        const labelSizes = new Map<string, { w: number; h: number }>();
+        // ResizeObserver delivers sizes after layout. No write/read layout cycle
+        // occurs inside the animation loop, even when a label is out of view.
+        const labelResize = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const label = entry.target as HTMLButtonElement;
+            const box = entry.borderBoxSize[0];
+            labelSizes.set(label.dataset.pointId!, {
+              w: box?.inlineSize || entry.contentRect.width,
+              h: box?.blockSize || entry.contentRect.height,
+            });
+          }
+          invalidate();
+        });
+        for (const label of labels.current.values()) labelResize.observe(label);
         relabel.current = () => {
           const occupied: { x: number; y: number; w: number; h: number }[] = [];
           const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
@@ -104,13 +130,18 @@ export default function TourCanvas({
             const label = labels.current.get(pin.userData.id);
             if (!label) continue;
             const projected = pin.position.clone().project(camera);
-            label.hidden = false;
-            const w = label.offsetWidth || 100;
-            const h = label.offsetHeight || 44;
-            const x = (projected.x + 1) * element.clientWidth / 2 - w / 2;
-            const y = (1 - projected.y) * element.clientHeight / 2 - h;
-            const visible = projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= element.clientWidth - 4 && y + h <= element.clientHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
-            label.hidden = !visible;
+            const { w, h } = labelSizes.get(pin.userData.id) || { w: 100, h: 44 };
+            let x = (projected.x + 1) * viewportWidth / 2 - w / 2;
+            let y = (1 - projected.y) * viewportHeight / 2 - h;
+            if (pin.userData.id === latest.current.selected) {
+              x = THREE.MathUtils.clamp(x, 4, Math.max(4, viewportWidth - w - 4));
+              y = THREE.MathUtils.clamp(y, 4, Math.max(4, viewportHeight - h - 4));
+            }
+            const visible = projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
+            label.style.visibility = visible ? 'visible' : 'hidden';
+            label.style.pointerEvents = visible ? 'auto' : 'none';
+            label.tabIndex = visible ? 0 : -1;
+            label.setAttribute('aria-hidden', String(!visible));
             if (visible) {
               label.style.transform = `translate(${x}px, ${y}px)`;
               occupied.push({ x, y, w, h });
@@ -149,9 +180,16 @@ export default function TourCanvas({
         focus.current = (id) => {
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
-            const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(Math.max(95, Math.min(180, site.radius * 0.22)));
+            const tower = site.id === 'tour-126535' && pin.userData.id === 'relation-16474080';
+            const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+            const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+            const distance = tower
+              ? Math.max(360, (237 * 0.65) / Math.sin(Math.min(verticalFov, horizontalFov) / 2))
+              : Math.max(95, Math.min(180, site.radius * 0.22));
+            const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(distance);
             controls.target.copy(pin.position);
-            camera.position.copy(pin.position).add(offset);
+            if (tower) controls.target.y = 118.5;
+            camera.position.copy(controls.target).add(offset);
           } else {
             camera.position.fromArray(model.camera.eye);
             controls.target.fromArray(model.camera.target);
@@ -202,9 +240,14 @@ export default function TourCanvas({
         const resize = new ResizeObserver(() => {
           const width = element.clientWidth,
             height = element.clientHeight;
+          viewportWidth = width;
+          viewportHeight = height;
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
+          if (site.id === 'tour-126535' && latest.current.selected === 'relation-16474080') {
+            focus.current(latest.current.selected);
+          }
           invalidate();
         });
         resize.observe(element);
@@ -234,6 +277,7 @@ export default function TourCanvas({
           controls.removeEventListener('change', invalidate);
           document.removeEventListener('visibilitychange', visible);
           resize.disconnect();
+          labelResize.disconnect();
           controls.dispose();
           renderer!.domElement.removeEventListener('keydown', keyboard);
           renderer!.domElement.removeEventListener('pointerdown', down);
@@ -285,7 +329,9 @@ export default function TourCanvas({
           key={point.id}
           type="button"
           className="tour3d-label"
-          hidden
+          style={{ visibility: 'hidden' }}
+          tabIndex={-1}
+          data-point-id={point.id}
           ref={(node) => { if (node) labels.current.set(point.id, node); else labels.current.delete(point.id); }}
           aria-pressed={selected === point.id}
           data-recommended={recommended === point.id || undefined}
