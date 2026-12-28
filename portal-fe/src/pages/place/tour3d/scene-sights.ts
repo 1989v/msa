@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { SceneGeometry } from './scene-geometry'
+import { addDongnimmun, addYeongeunmun } from './scene-dongnimmun'
 type Building={osm?:string;ring:number[];holes?:number[][]}
 /** Official 62×37×24m envelope; front and underside photographs inspected:
  * https://www.ksponco.or.kr/olympicpark/img/sub/s1_07_view1_pic01.jpg
@@ -15,6 +16,10 @@ export function peaceGateFrame(b:Building){
  return {x:c*x+s*z,z:-s*x+c*z,angle}
 }
 export function addMappedSight(g:SceneGeometry,b:Building){
+ // Duplicate OSM roof overlaps the mapped heritage relation in both crops.
+ if(b.osm==='way/777660094')return true
+ if(b.osm==='relation/10776430'){addDongnimmun(g,b);return true}
+ if(b.osm==='relation/14390958'){addYeongeunmun(g,b);return true}
  if(b.osm==='way/754311138'){watergate(g,b);return true}
  if(b.osm!=='relation/16563734')return false
  const o=peaceGateFrame(b),previous=g.frame;g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
