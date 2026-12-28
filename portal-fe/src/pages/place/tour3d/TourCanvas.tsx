@@ -1,3 +1,4 @@
+import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide, projectedEnvelope } from './guide-framing';
 import { namsanTower } from './namsan';
 import { focusNamsanCamera, isNamsan, isNamsanTower, towerScreenStrip, avoidTowerLabel, overlaps } from './namsan-camera';
 import { createGateLighting } from './guide-lighting';
@@ -68,6 +69,8 @@ export default function TourCanvas({
         const model = buildTourScene(site, data);
         scene.add(model.root);
         const footprints = guideFootprints(site, data);
+        const envelope = createGuideFraming(model.root);
+        const legacyFraming = isNamsan(site.id) || fittedSites.includes(site.id) || site.id === 'tour-128622';
         const towerDatum = isNamsan(site.id) ? namsanTower(site.id) : undefined;
         const namsanBase = towerDatum ? new THREE.Vector3(towerDatum.x, towerDatum.y, towerDatum.z) : undefined;
         const selection = new THREE.Group();
@@ -147,7 +150,7 @@ export default function TourCanvas({
         let activeFocus = latest.current.selected;
         relabel.current = () => {
           const occupied: { x: number; y: number; w: number; h: number }[] = [];
-          const strip = namsanBase ? towerScreenStrip(camera, namsanBase, viewportWidth, viewportHeight) : undefined;
+          const strip = namsanBase ? towerScreenStrip(camera, namsanBase, viewportWidth, viewportHeight) : projectedEnvelope(camera, envelope(activeFocus), viewportWidth, viewportHeight);
           const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
           if (namsanBase) ordered.sort((a, b) => Number(isNamsanTower(b.userData.id)) - Number(isNamsanTower(a.userData.id)));
           for (const pin of ordered) {
@@ -166,7 +169,7 @@ export default function TourCanvas({
             const safe = avoidTowerLabel({ x, y, w, h }, strip, viewportWidth, viewportHeight);
             if (safe) { x = safe.x; y = safe.y; }
             const px = (projected.x + 1) * viewportWidth / 2, py = (1 - projected.y) * viewportHeight / 2;
-            if (namsanBase) pin.visible = inFront && !(strip && overlaps({ x: px - 8, y: py - 8, w: 16, h: 16 }, strip));
+            if (strip) pin.visible = inFront && !(strip && overlaps({ x: px - 8, y: py - 8, w: 16, h: 16 }, strip));
             const visible = inFront && Boolean(safe) && !(isGateCloseView(site.id, activeFocus) && pin.userData.id === activeFocus) && projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
             label.style.visibility = visible ? 'visible' : 'hidden';
             label.style.pointerEvents = visible ? 'auto' : 'none';
@@ -210,8 +213,10 @@ export default function TourCanvas({
         focus.current = (id) => {
           activeFocus = id;
           const gate = isGateCloseView(site.id, id) ? footprints.get(id) : undefined;
+          const renderedSubject = envelope(id);
+          const subject = !namsanBase && !gate && !subjectCorners(site.id, data, id).length ? renderedSubject : undefined;
           gateLighting?.setActive(Boolean(gate));
-          if (!gate && !namsanBase && footprints.has(id) && !selectionLines.has(id)) {
+          if (!renderedSubject && !gate && !namsanBase && footprints.has(id) && !selectionLines.has(id)) {
             const b = footprints.get(id)!;
             const point = site.points.find(p => p.id === id)!;
             const centre = localMeters(point, site);
@@ -222,7 +227,7 @@ export default function TourCanvas({
             selection.add(line);
             selectionLines.set(id, line);
           }
-          for (const [key, line] of selectionLines) line.visible = !gate && !namsanBase && key === id;
+          for (const [key, line] of selectionLines) line.visible = !renderedSubject && !gate && !namsanBase && key === id;
           for (const pin of pins) {
             pin.visible = !(gate && pin.userData.id === id);
             pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
@@ -230,6 +235,9 @@ export default function TourCanvas({
           const pin = pins.find((item) => item.userData.id === id);
           if (namsanBase && (!pin || isNamsanTower(id))) {
             focusNamsanCamera(camera, controls.target, namsanBase, model.camera, isNamsanTower(id));
+          } else if (subject) {
+            const direction = guideCameraDirection(site.id, model.camera);
+            focusGuideCamera(camera, controls.target, subject, direction);
           } else if (pin) {
             const lotte = ['tour-2492348','tour-126498'].includes(site.id) && (id === 'way-914963586' || /롯데월드타워|서울스카이|Lotte World Tower|Seoul Sky/i.test(site.points.find(p=>p.id===id)?.title??''));
             const tower = lotte;
@@ -240,7 +248,7 @@ export default function TourCanvas({
               ? Math.max(360, (towerHeight * 0.65) / Math.sin(Math.min(verticalFov, horizontalFov) / 2))
               : Math.max(95, Math.min(180, site.radius * 0.22));
             const offset = camera.position.clone().sub(controls.target).normalize().multiplyScalar(distance);
-            controls.target.copy(pin.position);
+            controls.target.set(pin.position.x, model.heightAt(pin.position.x, pin.position.z), pin.position.z);
             if (tower) controls.target.y = towerHeight / 2;
             camera.position.copy(controls.target).add(offset);
           } else {
@@ -304,8 +312,8 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (isGateCloseView(site.id, activeFocus) || isNamsan(site.id) || fittedSites.includes(site.id)) {
-            focus.current(site.id === 'tour-128622' || isNamsan(site.id) ? activeFocus : latest.current.selected);
+          if (envelope(activeFocus) || isGateCloseView(site.id, activeFocus) || isNamsan(site.id) || fittedSites.includes(site.id)) {
+            focus.current(activeFocus);
           }
           invalidate();
         });
@@ -363,7 +371,7 @@ export default function TourCanvas({
         };
         settings.current(latest.current.season, latest.current.hour);
         locate.current(latest.current.fix);
-        focus.current(latest.current.selected);
+        focus.current(latest.current.selected || (!legacyFraming || site.id === 'tour-128622' ? openingGuide(site, envelope) : '') || '');
       } catch (error) {
         renderer?.dispose();
         if (!disposed && !(error instanceof DOMException && error.name === 'AbortError'))

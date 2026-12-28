@@ -1,0 +1,54 @@
+// @vitest-environment node
+import { expect, it } from 'vitest';
+import * as T from 'three';
+import { readFileSync } from 'node:fs';
+import { buildTourScene } from './scene';
+import sites from './sites.json';
+import type { Site } from './types';
+import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide } from './guide-framing';
+
+it('fits actual guide triangle envelopes across every bundled map in both orientations', () => {
+  let maps = 0, guides = 0;
+  const openings: string[] = [];
+  for (const site of sites as Site[]) {
+    const raw = JSON.parse(readFileSync(new URL(`../../../../public/dioramas/tours/${site.id}.json`, import.meta.url), 'utf8'));
+    const model = buildTourScene(site, raw), envelope = createGuideFraming(model.root);
+    maps++;
+    const opening = openingGuide(site,envelope);
+    if (opening) openings.push(`${site.id}: ${opening}`);
+    for (const point of site.points) {
+      const subject = envelope(point.id);
+      if (!subject) continue;
+      guides++;
+      expect(envelope(point.id)).toBe(subject);
+      for (const aspect of [360/640, 640/360]) {
+        const camera = new T.PerspectiveCamera(45, aspect, .5, 20000), target = new T.Vector3();
+        const direction = guideCameraDirection(site.id,model.camera);
+        focusGuideCamera(camera,target,subject,direction);
+        expect(target.distanceTo(subject.box.getCenter(new T.Vector3()))).toBeLessThan(.000001);
+        for (const corner of subject.corners) {
+          const p = corner.clone().project(camera);
+          expect(Math.abs(p.x), `${site.id}/${point.id}`).toBeLessThanOrEqual(.760001);
+          expect(Math.abs(p.y), `${site.id}/${point.id}`).toBeLessThanOrEqual(.760001);
+          expect(p.z).toBeLessThan(1);
+        }
+      }
+    }
+    if (!site.points.length) expect(openingGuide(site,envelope)).toBeUndefined();
+    model.dispose();
+  }
+  console.info(`Framing ${maps} maps, ${guides} guides; opening candidates (${openings.length}): ${openings.join(', ')}`);
+  expect(maps).toBe(105);
+  expect(guides).toBeGreaterThan(60);
+}, 60000);
+
+it('keeps unowned triangles out and respects indexed geometry and world transforms', () => {
+  const geometry = new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0,2,0,0,0,2,0, 999,999,999],3));
+  geometry.setIndex([0,1,2,1,2,3]);
+  const mesh = new T.Mesh(geometry); mesh.position.set(5,10,20);
+  mesh.userData.guideFaceRanges = [{osm:'way/1',start:0,count:1}];
+  const get = createGuideFraming(mesh);
+  expect(get('way-1')!.box.min.toArray()).toEqual([5,10,20]);
+  expect(get('way-1')!.box.max.toArray()).toEqual([7,12,20]);
+  expect(get('way-2')).toBeUndefined();
+});
