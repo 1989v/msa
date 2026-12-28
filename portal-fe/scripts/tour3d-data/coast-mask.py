@@ -8,7 +8,7 @@ from shapely.ops import unary_union, polygonize
 ROOT=Path(__file__).resolve().parents[2]
 p=ROOT/'src/pages/place/tour3d/seoul-elevation.json'
 data=json.loads(p.read_text())
-ids=['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437']
+ids=['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437','tour-128022','tour-126081','tour-127515','tour-753306','tour-879086']
 lines={id:[] for id in ids}
 class Coast(osmium.SimpleHandler):
  def way(self,w):

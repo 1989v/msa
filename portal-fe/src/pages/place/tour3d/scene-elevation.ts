@@ -9,7 +9,7 @@ type Grid = { extent:number; spacing:number; size:number; metres:number[]; landM
 const grids:Record<string,Grid> = elevation.grids
 // Terrarium is a land DEM, not bathymetry. Negative ocean interpolation
 // artefacts are clamped to sea level only in these coastal crops.
-const coastalSites=new Set(['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437'])
+const coastalSites=new Set(['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437','tour-128022','tour-126081','tour-127515','tour-753306','tour-879086'])
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const smooth=(v:number)=>{const t=clamp(v,0,1);return t*t*(3-2*t)}
 

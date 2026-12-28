@@ -49,7 +49,7 @@ CROPS = [('gyeongbokgung',2700,50),('tour-126535',1600,50),('tour-809190',1600,5
  ('tour-1102845',800,50),('tour-129501',800,50),('tour-128866',800,50),
  ('tour-126848',800,50),('tour-1997221',800,50),('tour-125449',1600,100),
  ('tour-125773',800,50),('tour-125586',1600,100),('tour-125906',1200,75),
- ('tour-126166',1200,75),('tour-126438',800,50),('tour-126437',800,50)]
+ ('tour-126166',1200,75),('tour-126438',800,50),('tour-126437',800,50),('tour-128022',800,50),('tour-126081',800,50),('tour-127515',800,50),('tour-753306',800,50),('tour-879086',800,50)]
 for site_id,extent,spacing in CROPS:
     s=next(s for s in SITES if s['id']==site_id)
     n=extent*2//spacing+1
@@ -59,6 +59,10 @@ for site_id,extent,spacing in CROPS:
     if site_id not in {'gyeongbokgung','tour-126535','tour-809190','tour-126479'}:
         values=[round(v) for v in values]
     out['grids'][site_id]={'lat':s['lat'],'lon':s['lon'],'extent':extent,'spacing':spacing,'size':n,'metres':values}
+previous=json.loads((ROOT/'src/pages/place/tour3d/seoul-elevation.json').read_text())
+for id,g in out['grids'].items():
+    if 'landMask' in previous.get('grids',{}).get(id,{}):g['landMask']=previous['grids'][id]['landMask']
+if 'coastlineSource' in previous:out['coastlineSource']=previous['coastlineSource']
 out['tilesSha256']=sources
 path=ROOT/'src/pages/place/tour3d/seoul-elevation.json'
 path.write_text(json.dumps(out,separators=(',',':'))+'\n')
