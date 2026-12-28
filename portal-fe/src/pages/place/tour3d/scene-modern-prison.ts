@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { SceneGeometry } from './scene-geometry'
 type Building={osm?:string;ring:number[];holes?:number[][]}
-const ids=new Set(['way/196064787','way/196064788','way/196064794','way/607879740','way/777882486'])
+const ids=new Set(['way/196064790','way/196064796','way/196064800','way/196064787','way/196064788','way/196064794','way/607879740','way/777882486'])
 /** Present-day museum. Exact OSM placement and outlines in both overlapping tours.
  * KTO photos 36-0/36-1 inspected: brick, barred paired window tiers, grey gables,
  * ridge ventilation monitors and raised end parapets. Reference only, no textures.
@@ -13,7 +13,7 @@ const ids=new Set(['way/196064787','way/196064788','way/196064794','way/60787974
  */
 export function addModernPrison(g:SceneGeometry,b:Building){
  if(!b.osm||!ids.has(b.osm))return false
- const execution=b.osm==='way/607879740',central=b.osm==='way/196064787',height=execution?3.4:7.8
+ const execution=b.osm==='way/607879740',central=b.osm==='way/196064787'||b.osm==='way/196064790',height=execution?3.4:7.8
  let angle=0,longest=0
  for(let i=2;i<b.ring.length;i+=2){const dx=b.ring[i]-b.ring[i-2],dz=b.ring[i+1]-b.ring[i-1],l=dx*dx+dz*dz;if(l>longest){longest=l;angle=Math.atan2(-dz,dx)}}
  const c=Math.cos(angle),s=Math.sin(angle),xs:number[]=[],zs:number[]=[]
