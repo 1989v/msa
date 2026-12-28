@@ -2071,11 +2071,13 @@ function AttractionDetailBody({
           onBeforeLogin={onBeforeLogin}
         />
       </div>
-      <AttractionDiorama attraction={attraction} lang={lang} />
       {secondary && <p className="place-detail-local">{secondary}</p>}
-      {attraction.category && (
-        <span className="place-chip active">{L.categories[attraction.category] ?? attraction.category}</span>
-      )}
+      <div className="place-quick-detail-actions">
+        {attraction.category && (
+          <span className="place-chip active">{L.categories[attraction.category] ?? attraction.category}</span>
+        )}
+        <AttractionDiorama attraction={attraction} lang={lang} />
+      </div>
       <EventLine attraction={attraction} lang={lang} />
       {attraction.address && <p className="place-detail-addr">{attraction.address}</p>}
       {attraction.tel && <p className="place-detail-tel">{attraction.tel}</p>}

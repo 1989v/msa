@@ -3499,3 +3499,17 @@ html:has(.place-action-bar) .favorite-resume-notice {
     flex-wrap: wrap;
   }
 }
+
+/* Quick detail in the hub sheet/pane: category and 3D share one action row.
+   This container is absent from the full attraction page and result cards. */
+.place-quick-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  min-width: 0;
+}
+.place-quick-detail-actions:empty { display: none; }
+.place-quick-detail-actions > .place-chip { flex: 0 0 auto; max-width: 100%; }
+.place-quick-detail-actions > .place-tour-actions { margin: 0; min-width: 0; max-width: 100%; }
+.place-quick-detail-actions .place-tour-action { padding-inline: 0; }
