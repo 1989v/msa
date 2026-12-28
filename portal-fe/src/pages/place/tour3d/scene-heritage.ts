@@ -77,6 +77,7 @@ function gateStorey(g:SceneGeometry,w:number,d:number,base:number,height:number)
  * no source images or textures are redistributed. Camera positions/time unknown.
  */
 export function addHeritageGate(g:SceneGeometry,b:Footprint){
+  if(b.osm==='relation/15611203'){addJanganmun(g,b);return true}
   if(b.osm==='way/320783808'){addHeunginjimun(g,b);return true}
   if(b.osm!==SUNGNYEMUN)return false
   const o=cityGateFrame(b.ring)
@@ -175,4 +176,40 @@ export function addIndividualHeritage(g:SceneGeometry,b:Footprint){
   }
   g.frame=undefined
   return true
+}
+
+/** Janganmun's two mapped relation members are distinct: the curved ongseong
+ * and the rectangular gate tower. Keep the courtyard and both approach gaps.
+ * Reference inspected: d'n'c, 2006-06-21, CC BY-SA 2.0, exterior oblique and
+ * inside eaves, 800x533, camera position unknown:
+ * https://commons.wikimedia.org/wiki/File:Hwaseong.Fortress-Janganmun.01.jpg
+ * https://commons.wikimedia.org/wiki/File:Hwaseong.Fortress-Janganmun.03.jpg
+ * Photographs constrain the arch, pale masonry platform, brick parapet and
+ * two roof tiers; heights/concealed framing estimated. No photo textures.
+ */
+function addJanganmun(g:SceneGeometry,b:Footprint){
+ if(b.ring.length>30){
+  // OSM supplies the real annular wall strip, including its offset entrance.
+  g.polygon(b.ring,5.8,'stone')
+  for(let i=0;i<b.ring.length-2;i+=2){
+   const ax=b.ring[i],az=b.ring[i+1],bx=b.ring[i+2],bz=b.ring[i+3],length=Math.hypot(bx-ax,bz-az)
+   const a=Math.atan2(-(bz-az),bx-ax),n=Math.max(1,Math.ceil(length/1.8))
+   g.box((ax+bx)/2,6.15,(az+bz)/2,length,.7,.3,'gateGraniteCool',a)
+   for(let j=0;j<n;j++)g.box(ax+(bx-ax)*(j+.5)/n,6.7,az+(bz-az)*(j+.5)/n,length/n*.65,.4,.4,'gateGraniteCool',a)
+  }
+  return
+ }
+ const o=cityGateFrame(b.ring)
+ if(o.d>o.w){[o.w,o.d]=[o.d,o.w];o.angle+=Math.PI/2}
+ g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
+ const w=o.w*.92,d=o.d*.9,base=7.4
+ masonryGate(g,o.w+5,o.d+3,base)
+ // Low brick parapet runs beside the pavilion, never across the portal below.
+ for(const side of [-1,1])g.box(side*(o.w/2+1.7),base+.55,0,1.1,1.1,o.d+2,'gateGraniteCool')
+ gateStorey(g,w,d,base+.3,3.5)
+ palaceRoof(g,0,0,w+4.4,d+4.4,base+3.8,2.5)
+ gateStorey(g,w*.86,d*.82,base+5,2.6)
+ palaceRoof(g,0,0,w*.86+4.4,d*.82+4.4,base+7.6,3.5)
+ g.box(0,base+6.4,d*.42+.1,2.9,.85,.15,'tile')
+ g.frame=undefined
 }
