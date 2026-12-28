@@ -47,3 +47,11 @@
  .tour3d-guide-panel article > p:not(:first-child) { max-height:6rem; overflow-y:auto; font-size:.9rem; margin-block:.4rem; }
 }
 .tour3d-dialog .tour3d-label[data-recommended=true] { border-color:var(--ko-accent-text); }
+.tour3d-place-list label { display:block; margin-block:.5rem; font-size:.85rem; }
+.tour3d-place-list input { display:block; width:100%; box-sizing:border-box; min-height:2.75rem; color:var(--ko-text-primary); background:var(--ko-surface-0); border:1px solid var(--ko-border-default); padding:.4rem; }
+.tour3d-place-list h3 { font-size:1rem; }
+.tour3d-dialog button:disabled { opacity:.5; cursor:default; }
+@media(max-width:640px) {
+ .tour3d-guide-panel article > p:not(:first-child) { max-height:none; overflow:visible; }
+ .tour3d-place-list .tour3d-points { max-height:10rem; }
+}

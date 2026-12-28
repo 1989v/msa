@@ -1,3 +1,4 @@
+import { guideFootprints, containsFootprint } from './guide-mapping';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -59,6 +60,19 @@ export default function TourCanvas({
         const markerColor = new THREE.Color(accent || 'royalblue');
         const model = buildTourScene(site, data);
         scene.add(model.root);
+        const footprints = guideFootprints(site, data);
+        const selection = new THREE.Group();
+        scene.add(selection);
+        const selectionMaterial = new THREE.LineBasicMaterial({ color: markerColor });
+        const selectionLines = new Map<string, THREE.LineLoop>();
+        for (const [id, b] of footprints) {
+          const vertices = [];
+          for (let i = 0; i < b.ring.length; i += 2) vertices.push(new THREE.Vector3(b.ring[i], model.heightAt(b.ring[i], b.ring[i + 1]) + 0.6, b.ring[i + 1]));
+          const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(vertices), selectionMaterial);
+          line.visible = false;
+          selection.add(line);
+          selectionLines.set(id, line);
+        }
         const camera = new THREE.PerspectiveCamera(45, 1, 0.5, Math.max(20000, site.radius * 30));
         camera.position.fromArray(model.camera.eye);
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -103,6 +117,13 @@ export default function TourCanvas({
             new THREE.MeshBasicMaterial({ color: markerColor }),
           );
           mesh.position.set(p.x, model.heightAt(p.x, p.z) + 9, p.z);
+          // Use the already loaded scene to place pins above the actual rendered roof.
+          if (footprints.has(point.id)) {
+            const vertical = new THREE.Raycaster(new THREE.Vector3(p.x, 2000, p.z), new THREE.Vector3(0, -1, 0));
+            model.root.updateMatrixWorld(true);
+            const roof = vertical.intersectObject(model.root, true)[0];
+            if (roof) mesh.position.y = roof.point.y + 9;
+          }
           mesh.userData.id = point.id;
           pinGroup.add(mesh);
           return mesh;
@@ -179,6 +200,8 @@ export default function TourCanvas({
           user.visible = true;
         };
         focus.current = (id) => {
+          for (const [key, line] of selectionLines) line.visible = key === id;
+          for (const pin of pins) pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
           const pin = pins.find((item) => item.userData.id === id);
           if (pin) {
             const lotte = ['tour-2492348','tour-126498'].includes(site.id) && (id === 'way-914963586' || /롯데월드타워|서울스카이|Lotte World Tower|Seoul Sky/i.test(site.points.find(p=>p.id===id)?.title??''));
@@ -265,13 +288,21 @@ export default function TourCanvas({
         });
         resize.observe(element);
         const ray = new THREE.Raycaster();
-        const start = { x: 0, y: 0 };
+        const start = { x: 0, y: 0, id: -1, moved: false };
         const down = (event: PointerEvent) => {
+          if (!event.isPrimary || event.button !== 0) { start.moved = true; return; }
+          start.id = event.pointerId;
+          start.moved = false;
           start.x = event.clientX;
           start.y = event.clientY;
         };
+        const move = (event: PointerEvent) => {
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) start.moved = true;
+        };
+        const cancel = () => { start.moved = true; };
         const click = (event: PointerEvent) => {
-          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
+          if (!event.isPrimary || event.pointerId !== start.id || start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
+          start.id = -1;
           const box = renderer!.domElement.getBoundingClientRect();
           ray.setFromCamera(
             new THREE.Vector2(
@@ -280,11 +311,18 @@ export default function TourCanvas({
             ),
             camera,
           );
-          const hit = ray.intersectObjects(pins)[0];
-          if (hit) onSelect(hit.object.userData.id);
+          // Only the closest scene surface can select: never pick through another building.
+          const surface = ray.intersectObject(model.root, true)[0];
+          const pin = ray.intersectObjects(pins)[0];
+          if (pin && (!surface || pin.distance < surface.distance)) { onSelect(pin.object.userData.id); return; }
+          if (!surface || surface.point.y <= model.heightAt(surface.point.x, surface.point.z) + 1) return;
+          const matches = [...footprints].filter(([, b]) => containsFootprint(b, surface.point.x, surface.point.z));
+          if (matches.length === 1) onSelect(matches[0][0]);
         };
         renderer.domElement.addEventListener('pointerdown', down);
         renderer.domElement.addEventListener('pointerup', click);
+        renderer.domElement.addEventListener('pointermove', move);
+        renderer.domElement.addEventListener('pointercancel', cancel);
         invalidate();
         cleanup = () => {
           controls.removeEventListener('change', invalidate);
@@ -295,6 +333,10 @@ export default function TourCanvas({
           renderer!.domElement.removeEventListener('keydown', keyboard);
           renderer!.domElement.removeEventListener('pointerdown', down);
           renderer!.domElement.removeEventListener('pointerup', click);
+          renderer!.domElement.removeEventListener('pointermove', move);
+          renderer!.domElement.removeEventListener('pointercancel', cancel);
+          selectionLines.forEach(line => line.geometry.dispose());
+          selectionMaterial.dispose();
           model.dispose();
           [...pins, dot, accuracy].forEach((mesh) => {
             mesh.geometry.dispose();

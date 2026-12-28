@@ -1,3 +1,4 @@
+import { filterGuides } from './guide-mapping';
 import { attractionPath } from '../../../seo/copy.mjs';
 import NearbyGuide from './NearbyGuide';
 import { koreaSeason } from './season';
@@ -26,11 +27,16 @@ export default function TourViewer({
   const terrainSupported = hasTerrainElevation(site.id);
   const siteTitle = en ? site.titleEn || site.title : site.title;
   const [selected, select] = useState('');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const filtered = filterGuides(site.points, query, category);
+  const selectedIndex = filtered.findIndex(p => p.id === selected);
   const [locationOpen, setLocationOpen] = useState(false);
   const locationSection = useRef<HTMLElement>(null);
   const article = useRef<HTMLElement>(null);
   const onSelect = useCallback((id: string) => {
     select(id);
+    requestAnimationFrame(() => article.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   }, []);
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
@@ -124,7 +130,7 @@ export default function TourViewer({
           english={en}
         />
       </Suspense>
-      <p className="tour3d-map-help">{site.points.length ? (en ? 'Tap a name for its guide · Drag to rotate · Pinch to zoom' : '이름을 눌러 설명 보기 · 끌어서 회전 · 두 손가락으로 확대') : (en ? 'Drag to rotate · Pinch to zoom' : '끌어서 회전 · 두 손가락으로 확대')}</p>
+      <p className="tour3d-map-help">{site.points.length ? (en ? 'Tap a building or name for its guide · Drag to rotate · Pinch to zoom' : '건물이나 이름을 눌러 설명 보기 · 끌어서 회전 · 두 손가락으로 확대') : (en ? 'Drag to rotate · Pinch to zoom' : '끌어서 회전 · 두 손가락으로 확대')}</p>
       <div className="tour3d-map-tools">
       <button
         type="button"
@@ -173,6 +179,10 @@ export default function TourViewer({
         >
           <p>{en ? 'Selected place' : '선택한 장소'}</p>
           <h3>{pointTitle(point, en)}</h3>
+          <nav aria-label={en ? 'Browse filtered guides' : '검색한 장소 둘러보기'}>
+            <button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(filtered[selectedIndex - 1].id)}>{en ? 'Previous' : '이전'}</button>{' '}
+            <button type="button" disabled={selectedIndex < 0 || selectedIndex >= filtered.length - 1} onClick={() => onSelect(filtered[selectedIndex + 1].id)}>{en ? 'Next' : '다음'}</button>
+          </nav>
           <p>{en ? point.descriptionEn || point.description : point.description}</p>
           {en && !point.descriptionEn && (
             <p>English text is not available for this place yet.</p>
@@ -194,10 +204,22 @@ export default function TourViewer({
         </article>
       )}
       {!point && <p className="tour3d-guide-empty">{site.points.length ? (en ? 'Choose a name on the map or in the place list to read about it. Audio links appear where available.' : '지도 속 이름이나 전체 장소에서 장소를 고르면 설명을 볼 수 있습니다. 오디오 해설이 있는 곳은 듣기 링크도 표시됩니다.') : (en ? 'Explore the buildings and paths on this map. Place descriptions are not available here yet; read the attraction introduction for more information.' : '지도에서 건물과 길의 배치를 살펴보세요. 장소별 설명은 아직 준비되지 않았습니다. 관광지 상세 소개에서 더 알아볼 수 있습니다.')}</p>}
-      {site.points.length > 0 && <details className="tour3d-place-list">
-        <summary>{en ? `All places (${site.points.length})` : `전체 장소 (${site.points.length})`}</summary>
+      {site.points.length > 0 && <section className="tour3d-place-list" aria-label={en ? 'Explore places' : '장소 둘러보기'}>
+        <h3>{en ? `Explore places (${filtered.length})` : `장소 둘러보기 (${filtered.length})`}</h3>
+        <label>{en ? 'Search in Korean or English' : '한국어 또는 영어로 검색'}
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} />
+        </label>
+        {site.points.some(p => p.kind === 'building') && site.points.some(p => p.kind === 'feature') && <label>
+          {en ? 'Category' : '종류'}{' '}
+          <select value={category} onChange={e => setCategory(e.target.value)}>
+            <option value="all">{en ? 'All places' : '전체 장소'}</option>
+            <option value="building">{en ? 'Buildings' : '건물'}</option>
+            <option value="feature">{en ? 'Outdoor sights' : '야외 볼거리'}</option>
+          </select>
+        </label>}
+        {!filtered.length && <p role="status">{en ? 'No matching places.' : '검색한 장소가 없습니다.'}</p>}
       <ul className="tour3d-points">
-        {site.points.map((item) => (
+        {filtered.map((item) => (
           <li key={item.id}>
             <button
               type="button"
@@ -209,7 +231,7 @@ export default function TourViewer({
           </li>
         ))}
       </ul>
-      </details>}
+      </section>}
       </div>
       </div>
       <p className="tour3d-attribution">
