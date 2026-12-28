@@ -35,6 +35,9 @@ export function createGuideFraming(root: T.Object3D) {
 }
 /** Preserve curated azimuths except the independently checked gate facade. */
 export function guideCameraDirection(siteId: string, pose: { eye: readonly number[]; target: readonly number[] }) {
+  if (siteId === 'tour-2589349') return new T.Vector3(60, 28, 95);
+  if (siteId === 'tour-126650') return new T.Vector3(10, 4, 16);
+  if (siteId === 'tour-264311') return new T.Vector3(-42, 30, -90);
   if (siteId === 'tour-126514') return new T.Vector3(85, 35, 20);
   if (siteId === 'tour-128162') return new T.Vector3(19, 8, 56);
   return new T.Vector3(...pose.eye).sub(new T.Vector3(...pose.target));
@@ -52,10 +55,10 @@ export function openingGuide(site: Site, envelope: (id: string) => GuideEnvelope
     'tour-128622': 'relation-10776430',
     'tour-126532': 'relation-16563734', // World Peace Gate in the park
     'tour-264311': 'way-210335697', // cathedral, not a generic street marker
-    'tour-128144': 'way-432721256', 'tour-126504': 'way-338284135',
+    'tour-2589349': 'way-643248046', 'tour-128144': 'way-432721256',
     'tour-128162': 'relation-10647050', 'tour-126514': 'way-320783808',
-    'tour-125906': 'way-58411110', 'tour-126650': 'way-860922356',
-    'tour-126397': 'way-666037082', 'tour-126166': 'way-244539247',
+    'tour-126650': 'way-860922356',
+
   };
   const id = primary[site.id];
   if (id && envelope(id)) return id;
