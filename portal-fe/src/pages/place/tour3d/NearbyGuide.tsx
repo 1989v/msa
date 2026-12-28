@@ -41,7 +41,7 @@ export default function NearbyGuide({
       <p>
         {en
           ? 'Indoor reception and compass interference can affect results. These are candidates, not an identification of the place you see.'
-          : '실내에서는 위치가 부정확하고 주변 금속에 따라 방향이 달라질 수 있습니다. 바라보는 장소을 확정하는 기능이 아닌 후보 안내입니다.'}
+          : '실내에서는 위치가 부정확하고 주변 금속에 따라 방향이 달라질 수 있습니다. 위치와 방향을 바탕으로 눈앞에 있을 만한 장소를 추천합니다.'}
       </p>
       <details>
         <summary>{en ? 'Use a viewing direction' : '바라보는 방향 사용'}</summary>
