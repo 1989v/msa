@@ -599,7 +599,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 메가MGC커피 | 161 | [공식 음료](https://mega-mgccoffee.com/menu/?menu_category1=1&menu_category2=1) | 공개 HTML 목록 영양표 전체 9페이지 | 미확인 | 확보한 약관의 명시 금지 미확인 | 2026-10-20 |
 | 컴포즈커피 | 140 | [공식 메뉴](https://composecoffee.com/) · [영양 공지](https://composecoffee.com/notice/112590) | 공식 메뉴 상세 영양정보 텍스트 | 미확인 | 미확인 | 2026-10-20 |
 | 빽다방 | 293 | [공식 커피](https://paikdabang.com/menu/menu_coffee/) · [음료](https://paikdabang.com/menu/menu_drink/) · [빽스치노](https://paikdabang.com/menu/menu_ccino/) | 공개 목록 HTML 상세표, 중복·비음료 제외 | 미확인 | 일반 약관 원문 미확보·미확인 | 2026-10-20 |
-| 더벤티 | 231 | [공식 홈페이지](https://www.theventi.co.kr/) | 공식 상세 텍스트, 온도·공개 사이즈별 분리 | 미확인 | 미확인 | 2026-10-20 |
+| 더벤티 | 241 | [공식 홈페이지](https://www.theventi.co.kr/) · [영양성분 공지](https://www.theventi.co.kr/new2022/news/notice.html?bmain=view&uid=46) | 공식 상세 텍스트, 온도·공개 사이즈별 분리. 상세 화면에 값이 없는 95행(주로 점보)은 공지 첨부 PDF 표의 수치를 옮겼고 주간 수집이 갱신하지 않으므로 공지가 바뀌면 다시 대조한다. 원두별로 카페인이 다른 10행은 카페인을 비운다 | 미확인 | robots.txt 전체 허용 | 2026-12-28 |
 | 던킨(한국) | 139 | [공식 커피](https://www.dunkindonuts.co.kr/menu?cat=6) · [음료](https://www.dunkindonuts.co.kr/menu?cat=3) | 공개 목록 연결 상세 74문서의 사이즈별 표 | 미확인 | 연결 해피포인트 약관의 명시 금지 미확인 | 2026-10-20 |
 | 파리바게뜨 | 75 | [공식 커피·음료](https://www.paris.co.kr/products/?cat1=%EC%BB%A4%ED%94%BC-%EC%9D%8C%EB%A3%8C) | 공식 공개 Ajax 목록·상세 텍스트, 빙수 제외 | 미확인 | 일반 메뉴수집 금지 미확인·이메일수집 금지와 구분 | 2026-10-20 |
 | 공차 | 269 | [영양정보 전체보기](https://www.gong-cha.co.kr/brand/menu/product_nutrition?category=001001) · [공식 메뉴](https://www.gong-cha.co.kr/brand/menu/product?category=001001) | 공개 GET 통합 영양표 + 목록 연결 상세(요거티·1L), 당도 0% 기본 레시피 | 미확인 | 미확인 | 2026-10-24 |
