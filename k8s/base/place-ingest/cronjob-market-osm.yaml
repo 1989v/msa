@@ -17,9 +17,9 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
-      backoffLimit: 0
-      # Must stay above market_osm.RUN_BUDGET_SECONDS: the run ends itself at the budget, this only stops a hung one.
-      activeDeadlineSeconds: 14400
+      # A rerun is safe: the job writes only after the whole extract was read and passed its gate.
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
       template:
         metadata:
           labels:
@@ -38,5 +38,7 @@ spec:
                 - name: PLACE_API
                   value: "http://content:8097"
               resources:
+                # The job itself holds ~210Mi. The rest is page cache for the 600MB node index: at 512Mi
+                # it finishes too, but rereads the index from the disk MySQL shares, over 70GB a run.
                 requests: { cpu: 100m, memory: 256Mi }
-                limits: { memory: 512Mi }
+                limits: { memory: 1Gi }
