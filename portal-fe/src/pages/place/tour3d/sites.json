@@ -1,0 +1,111 @@
+[
+  {
+    "id": "gyeongbokgung",
+    "title": "경복궁",
+    "region": "서울",
+    "sidoCode": "11",
+    "lat": 37.5796,
+    "lon": 126.977,
+    "radius": 650,
+    "aliases": [
+      "경복궁",
+      "Gyeongbokgung"
+    ],
+    "contentIds": [
+      "126508"
+    ],
+    "points": [
+      {
+        "id": "way-170199440",
+        "title": "광화문",
+        "lat": 37.575932,
+        "lon": 126.9768153,
+        "description": "경복궁 남쪽의 정문입니다. 문 밖으로는 조선의 주요 관청이 늘어선 육조거리가 이어졌습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5379&slid=16377&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5379&slid=16377&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-279958876",
+        "title": "근정문",
+        "lat": 37.5777277,
+        "lon": 126.976946,
+        "description": "근정전으로 들어가는 문입니다. 새 임금의 즉위식 등 왕실의 큰 행사가 열렸습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5381&slid=16379&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5381&slid=16379&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199428",
+        "title": "근정전",
+        "lat": 37.5785445,
+        "lon": 126.9769904,
+        "description": "왕이 공식 의식을 주관하던 경복궁의 정전입니다. 내부 어좌 뒤에는 해와 달, 다섯 봉우리를 그린 병풍이 놓여 있습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5384&slid=16382&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5384&slid=16382&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199423",
+        "title": "사정전",
+        "lat": 37.579067,
+        "lon": 126.9770037,
+        "description": "왕이 신하들과 나랏일을 논의하던 편전입니다. 이름에는 깊이 생각하며 정치를 하라는 뜻이 담겨 있습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5385&slid=16383&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5385&slid=16383&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199477",
+        "title": "강녕전",
+        "lat": 37.5795301,
+        "lon": 126.9770238,
+        "description": "왕이 생활하며 쉬던 침전입니다. 강녕은 몸이 건강하고 마음이 편안하다는 뜻입니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5386&slid=16384&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5386&slid=16384&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-279961704",
+        "title": "교태전",
+        "lat": 37.5799157,
+        "lon": 126.9770581,
+        "description": "왕비가 생활하던 경복궁의 침전입니다. 건물 뒤로 아미산 정원이 이어집니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5387&slid=16385&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5387&slid=16385&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199467",
+        "title": "수정전",
+        "lat": 37.5789718,
+        "lon": 126.9759506,
+        "description": "경회루 남쪽에 자리한 전각입니다. 집현전이 있던 자리에 세워졌으며, 갑오개혁 때 군국기무처가 사용했습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5400&slid=16398&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199400",
+        "title": "자경전",
+        "lat": 37.5802931,
+        "lon": 126.9780535,
+        "description": "고종의 양어머니인 신정왕후를 위해 마련한 전각입니다. 동쪽 누각인 청연루와 협경당이 함께 자리합니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5392&slid=16390&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5392&slid=16390&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-170199469",
+        "title": "경회루",
+        "lat": 37.5797502,
+        "lon": 126.9759667,
+        "description": "근정전 서쪽 연못에 자리한 누각입니다. 외국 사신을 맞이하는 잔치 등 국가의 큰 연회가 열렸습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5399&slid=16397&tid=2573&tlid=2573&from=iframe"
+      },
+      {
+        "id": "way-842192001",
+        "title": "향원정",
+        "lat": 37.5823799,
+        "lon": 126.9770501,
+        "description": "향원지 가운데 섬에 세운 정자입니다. 섬으로 건너가는 취향교는 복원 공사를 거쳐 원래 자리로 돌아왔습니다.",
+        "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe",
+        "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=5394&slid=16392&tid=2573&tlid=2573&from=iframe"
+      }
+    ],
+    "level": "landmark"
+  }
+]

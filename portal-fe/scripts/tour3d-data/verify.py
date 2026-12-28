@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Functional dataset checks, not a claim of independent survey accuracy."""
+import json, math
+from pathlib import Path
+root=Path(__file__).resolve().parents[2]
+sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text())
+for site in sites:
+    data=json.loads((root/f"public/dioramas/tours/{site['id']}.json").read_text())
+    assert data['origin']=={'lat':site['lat'],'lon':site['lon']}
+    for key,coords,minpairs in [('buildings','ring',4),('areas','ring',4),('paths','line',2)]:
+        for f in data[key]:
+            c=f[coords];assert len(c)%2==0 and len(c)>=minpairs*2
+            assert all(math.isfinite(v) and abs(v)<=site['radius']+.02 for v in c)
+            if coords=='ring':assert c[:2]==c[-2:]
+    if site['id']=='gyeongbokgung':
+        named={}
+        for b in data['buildings']:
+            if b.get('name') in ['광화문','흥례문','근정문','근정전','경회루']:named.setdefault(b['name'],[]).append(b)
+        assert all(len(v)==1 for v in named.values()) and len(named)==5,named.keys()
+        z=lambda name:sum(named[name][0]['ring'][1:-2:2])/((len(named[name][0]['ring'])-2)/2)
+        assert z('광화문')>z('흥례문')>z('근정문')>z('근정전')
+        assert any(a.get('osm')=='relation/4005465' and len(a.get('holes',[]))>=1 for a in data['areas'])
+        assert len(site['points'])>=10
+    print(f"PASS {site['id']}: {len(data['buildings'])} buildings, {len(data['paths'])} paths, {len(data['areas'])} areas, {len(site['points'])} sourced points")
