@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { applySceneElevation, sampleElevation, terrainHeight } from './scene-elevation'
+import { applySceneElevation, sampleElevation, terrainHeight, isOcean } from './scene-elevation'
 import type { Site } from './types'
 import dem from './seoul-elevation.json'
 import { namsanOffset, namsanScale, namsanTower } from './namsan'
@@ -53,6 +53,20 @@ describe('Seoul source terrain',()=>{
     expect(sampleElevation('tour-125586',1100,-1600)).toBeGreaterThan(1000)
     expect(sampleElevation('tour-1997221',0,0)).toBe(148)
     expect(sampleElevation('tour-1997221',300,800)).toBeGreaterThan(300)
+  })
+  it('uses source coastlines rather than positive DEM ocean noise',()=>{
+    for(const id of ['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437'] as const){
+      const g=dem.grids[id]
+      expect(g.landMask).toHaveLength(g.size*g.size)
+      expect(g.landMask).toContain('0');expect(g.landMask).toContain('1')
+      for(let j=0;j<g.size;j++)for(let i=0;i<g.size;i++){
+        const x=i*g.spacing-g.extent,z=j*g.spacing-g.extent
+        if(isOcean(id,x,z))expect(sampleElevation(id,x,z)).toBe(0)
+      }
+    }
+    expect(isOcean('tour-126435',0,-225)).toBe(false)
+    expect(isOcean('tour-126435',900,-225)).toBe(true)
+    expect(isOcean('tour-126435',-1050,-1050)).toBe(false)
   })
   it('keeps mapped coastal water level at the sea datum',()=>{
     const root=new T.Group(),geometry=new T.PlaneGeometry(100,100)

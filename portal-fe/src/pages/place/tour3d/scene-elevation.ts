@@ -5,7 +5,7 @@ import type { Site } from './types'
 import { isNamsan, namsanOffset, namsanScale } from './namsan'
 import { hasTerrainElevation } from './elevation-sites'
 
-type Grid = { extent:number; spacing:number; size:number; metres:number[] }
+type Grid = { extent:number; spacing:number; size:number; metres:number[]; landMask?:string }
 const grids:Record<string,Grid> = elevation.grids
 // Terrarium is a land DEM, not bathymetry. Negative ocean interpolation
 // artefacts are clamped to sea level only in these coastal crops.
@@ -13,12 +13,21 @@ const coastalSites=new Set(['tour-126435','tour-126848','tour-125773','tour-1264
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const smooth=(v:number)=>{const t=clamp(v,0,1);return t*t*(3-2*t)}
 
+/** OSM coastline mask is independent of elevation: low land stays land. */
+export function isOcean(id:string,x:number,z:number):boolean {
+  const g=grids[id]
+  if(!g?.landMask)return false
+  const i=Math.round(clamp((x+g.extent)/g.spacing,0,g.size-1))
+  const j=Math.round(clamp((z+g.extent)/g.spacing,0,g.size-1))
+  return g.landMask[j*g.size+i]==='0'
+}
+
 /** Bilinear source DEM in metres above its inherited vertical datum. */
 export function sampleElevation(id:string,x:number,z:number):number {
   const offset=namsanOffset(id)
   if(id==='tour-126485'){x=(x-offset.x)/namsanScale(id);z-=offset.z}
   const g=grids[id==='tour-126485'?'tour-126535':id]
-  if(!g||!Number.isFinite(x+z))return 0
+  if(!g||!Number.isFinite(x+z)||isOcean(id,x,z))return 0
   const u=clamp((x+g.extent)/g.spacing,0,g.size-1),v=clamp((z+g.extent)/g.spacing,0,g.size-1)
   const i=Math.min(g.size-2,Math.floor(u)),j=Math.min(g.size-2,Math.floor(v)),a=u-i,b=v-j
   const h=(dx:number,dz:number)=>g.metres[(j+dz)*g.size+i+dx]
@@ -118,7 +127,7 @@ export function applySceneElevation(root:T.Group,site:Site):void {
     if(isNamsan(site.id))color.lerp(wood,.72)
     if(isPalace)color.lerp(soil,1-smooth((distance-715)/180))
     color.lerp(soil,smooth((distance/grid.extent-.65)/.35)*.25)
-    if(coastalSites.has(site.id)&&sampleElevation(site.id,nx,nz)===0)color.copy(sea)
+    if(isOcean(site.id,nx,nz))color.copy(sea)
     samples.push({h,color})
   }
   for(let j=0;j<grid.size-1;j++)for(let i=0;i<grid.size-1;i++){

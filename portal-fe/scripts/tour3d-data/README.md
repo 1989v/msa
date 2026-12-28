@@ -357,3 +357,10 @@ and retains mapped coastal water as a level surface. The coarse DEM cannot resol
 vertical sea cliffs, narrow waterfalls, terraces or a detailed crater rim; no such
 features are inferred from the height samples. Existing mapped polygon holes,
 path geometry and rigid building batches retain their existing representation.
+
+After rebuilding DEM, run `coast-mask.py /path/to/korea.osm.pbf` with osmium and
+Shapely available. It polygonizes the **directed OSM coastline** (land on left),
+clips it to each coastal crop and emits a compact vertex land mask. Ocean heights
+are forced to the absolute sea datum even if DEM noise is positive; inland low
+terrain remains land. The mask adds about 5.5 KB; shoreline rendering resolution
+is bounded by the 50–75 m terrain cells and is not a surveyed cliff outline.
