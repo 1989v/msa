@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { addTowerBuilding } from './scene-tower'
 import type { Site } from './types'
 import { SceneGeometry, palaceRoof, pointInRing } from './scene-geometry'
 import type { MaterialKey } from './scene-geometry'
@@ -21,7 +22,11 @@ function oriented(r:number[],eastWest=true) {
   const c=Math.cos(angle),s=Math.sin(angle),local:number[]=[]
   for(let i=0;i<r.length;i+=2)local.push(c*r[i]-s*r[i+1],s*r[i]+c*r[i+1])
   const b=bounds(local)
-  return {...b,x:c*b.x+s*b.z,z:-s*b.x+c*b.z,angle}
+  const centre={x:c*b.x+s*b.z,z:-s*b.x+c*b.z}
+  // Collinear OSM edges may be split into several short segments. Resolve the
+  // actual long footprint axis instead of mistaking its longest single edge.
+  if(!eastWest&&b.d>b.w)return {...centre,w:b.d,d:b.w,angle:angle+Math.PI/2}
+  return {...b,...centre,angle}
 }
 function rail(g:SceneGeometry,w:number,d:number,y:number) {
   for(const side of [-1,1]){
@@ -205,6 +210,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     }
   }
   for(const b of uniqueBuildings){
+    if(site.id==='tour-126535'&&addTowerBuilding(g,b))continue
     const extent=bounds(b.ring)
     const additionalPalace=/^tour-(127642|126511|126509|126484|127454)$/.test(site.id)&&
       (site.id!=='tour-127454'||Math.hypot(extent.x,extent.z)<120)
@@ -229,6 +235,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   for(let i=0;i<trees.length;i+=2){
     const x=trees[i],z=trees[i+1]
+    if(site.id==='tour-126535'&&Math.hypot(x+19.9,z+67.3)<20)continue
     if(!Number.isFinite(x+z)||water.some(a=>pointInRing(x,z,a.ring))||buildings.some(b=>pointInRing(x,z,b.ring)))continue
     const h=5.2+Math.abs(Math.sin(x*7+z*3))*4
     g.cylinder(x,h*.38,z,.17,h*.75,'bark',5)

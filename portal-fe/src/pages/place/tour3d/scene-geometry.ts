@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 /** Every coordinate is in metres; Y is up. Colours describe physical materials, not UI. */
 export const palette = {
+  towerConcrete:'rgb(211,210,194)',towerMetal:'rgb(173,180,178)',towerGlass:'rgb(60,95,114)',
   stone: 'rgb(178,172,155)', paving: 'rgb(188,179,158)', soil: 'rgb(155,148,123)',
   plaster: 'rgb(220,207,176)', timber: 'rgb(116,43,31)', green: 'rgb(38,92,75)',
   blue: 'rgb(43,77,90)', gold: 'rgb(170,127,65)', tile: 'rgb(61,66,69)', tileEdge: 'rgb(94,97,93)',

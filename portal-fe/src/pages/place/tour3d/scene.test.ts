@@ -6,6 +6,7 @@ import changdeok from '../../../../public/dioramas/tours/tour-127642.json'
 import changgyeong from '../../../../public/dioramas/tours/tour-126511.json'
 import deoksu from '../../../../public/dioramas/tours/tour-126509.json'
 import gyeonghui from '../../../../public/dioramas/tours/tour-126484.json'
+import namsan from '../../../../public/dioramas/tours/tour-126535.json'
 import unhyeon from '../../../../public/dioramas/tours/tour-127454.json'
 import type { Site } from './types'
 const site={id:'gyeongbokgung',radius:650} as Site
@@ -53,6 +54,7 @@ describe('tour geographic geometry',()=>{
       expect(world.heightAt(x,z)).toBeGreaterThan(tiered?17:10)
       expect(world.heightAt(x,z)).toBeLessThan(tiered?19:12)
       expect(world.root.getObjectByName(gold?'gold':'green')).toBeDefined()
+      if(name==='명정전'){const size=new T.Box3().setFromObject(world.root.getObjectByName('tile')!).getSize(new T.Vector3());expect(size.z).toBeGreaterThan(size.x)}
       const duplicate=buildTourScene({id:'tour-'+id,radius:450} as Site,{buildings:[building,{ring:[x-2,z-2,x+2,z-2,x+2,z+2,x-2,z+2],height:120}]})
       expect(duplicate.heightAt(x,z)).toBe(world.heightAt(x,z))
       duplicate.dispose();world.dispose()
@@ -66,6 +68,18 @@ describe('tour geographic geometry',()=>{
     expect(world.root.getObjectByName('green')).toBeUndefined()
     expect(world.heightAt((Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2)).toBe(0)
     world.dispose()
+  })
+  it('builds the official-height Seoul Tower, separate lattice transmitter and open octagonal pavilion',()=>{
+    const buildings=namsan.buildings.filter(b=>['relation/16474080','way/238866254','way/1555991263'].includes(b.osm))
+    const world=buildTourScene({id:'tour-126535',radius:450} as Site,{buildings})
+    expect(new T.Box3().setFromObject(world.root).max.y).toBeCloseTo(237)
+    expect(world.heightAt(36.5,-23.7)).toBeCloseTo(237)
+    expect(world.heightAt(50,-23.7)).toBeGreaterThan(140)
+    expect(world.root.getObjectByName('towerGlass')).toBeDefined()
+    const pavilion=buildTourScene({id:'tour-126535',radius:450} as Site,{buildings:buildings.filter(b=>b.osm==='way/1555991263')})
+    expect(pavilion.heightAt(-19.9,-67.3)).toBeGreaterThan(7)
+    expect(pavilion.heightAt(-19.9,-61.7)).toBeLessThan(1.3)
+    pavilion.dispose();world.dispose()
   })
   it('keeps water opaque and disposes all resources after a season update',()=>{
     const world=buildTourScene(site,{areas:[{ring,kind:'water'}]})
