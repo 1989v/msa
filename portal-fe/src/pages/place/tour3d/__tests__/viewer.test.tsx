@@ -41,3 +41,10 @@ describe('viewer descriptions and attribution', () => {
     expect(screen.getByText(/Terrain elevation is not represented/)).toBeInTheDocument();
   });
 });
+
+it('uses the English attraction detail route when available and labels a Korean-only fallback', async () => {
+  const { rerender } = render(<TourViewer site={{ ...site, attractionId: '123', alternateId: '456' }} lang="en" onClose={() => {}} />);
+  expect(screen.getByRole('link', { name: 'Read the attraction introduction' })).toHaveAttribute('href', '/en/attractions/456');
+  rerender(<TourViewer site={{ ...site, attractionId: '123' }} lang="en" onClose={() => {}} />);
+  expect(screen.getByRole('link', { name: 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
+});

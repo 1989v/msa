@@ -1,2 +1,29 @@
-export interface TourPoint { id: string; title: string; titleEn?: string; descriptionEn?: string; audioUrlEn?: string; lat: number; lon: number; description: string; sourceUrl: string; audioUrl?: string }
-export interface Site { id: string; title: string; titleEn?: string; region: string; sidoCode: string; lat: number; lon: number; radius: number; aliases: string[]; contentIds: string[]; points: TourPoint[]; level: 'landmark' | 'map' }
+export interface TourPoint {
+  kind?: 'building' | 'feature';
+  id: string;
+  title: string;
+  titleEn?: string;
+  descriptionEn?: string;
+  audioUrlEn?: string;
+  lat: number;
+  lon: number;
+  description: string;
+  sourceUrl: string;
+  audioUrl?: string;
+}
+export interface Site {
+  attractionId?: string;
+  alternateId?: string;
+  id: string;
+  title: string;
+  titleEn?: string;
+  region: string;
+  sidoCode: string;
+  lat: number;
+  lon: number;
+  radius: number;
+  aliases: string[];
+  contentIds: string[];
+  points: TourPoint[];
+  level: 'landmark' | 'map';
+}

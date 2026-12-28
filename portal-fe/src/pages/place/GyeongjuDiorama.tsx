@@ -19,15 +19,15 @@ export function GyeongjuRegionDiorama({ lang }: { lang: PlaceLang }) {
 }
 
 export function AttractionDiorama({ attraction, lang, compact = false }: { attraction: Attraction; lang: PlaceLang; compact?: boolean }) {
-  if (matchingSite(attraction)) return <TourAttractionEntry attraction={attraction} lang={lang} />;
   const exhibit = gyeongjuExhibit(attraction);
-  if (!exhibit) return null;
+  if (!exhibit) return matchingSite(attraction) ? <TourAttractionEntry attraction={attraction} lang={lang} /> : null;
   return (
     <div className={`place-diorama${compact ? ' place-diorama-compact' : ''}`}>
       {!compact && galleryImages(attraction.imagesRaw, attraction.imageUrl).length === 0 && <p>{lang === 'en' ? 'No photo is available.' : '등록된 사진이 없습니다.'}</p>}
       <a className="place-diorama-link" href={exhibit.href} aria-label={lang === 'en' ? `${attraction.title}: View 3D exhibit (Korean)` : `${attraction.title} 3D 전시 보기`}>
         {lang === 'en' ? 'View 3D exhibit (Korean)' : '3D 전시 보기'}
       </a>
+      <TourAttractionEntry attraction={attraction} lang={lang} />
       {!compact && <p>{lang === 'en' ? 'Interpretive model; it may differ from the actual site.' : '실제 모습과 다를 수 있는 해석 모형입니다.'}</p>}
     </div>
   );
