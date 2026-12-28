@@ -1,4 +1,4 @@
-import { filterGuides } from './guide-mapping';
+import { filterGuides } from './guide-filter';
 import { attractionPath } from '../../../seo/copy.mjs';
 import NearbyGuide from './NearbyGuide';
 import { koreaSeason } from './season';
@@ -38,6 +38,7 @@ export default function TourViewer({
     select(id);
     requestAnimationFrame(() => article.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   }, []);
+  const [hasBuildingGuides, setHasBuildingGuides] = useState(false);
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
   const [season, setSeason] = useState(() => koreaSeason());
@@ -128,9 +129,10 @@ export default function TourViewer({
           season={season}
           hour={hour}
           english={en}
+          onBuildingGuides={setHasBuildingGuides}
         />
       </Suspense>
-      <p className="tour3d-map-help">{site.points.length ? (en ? 'Tap a building or name for its guide · Drag to rotate · Pinch to zoom' : '건물이나 이름을 눌러 설명 보기 · 끌어서 회전 · 두 손가락으로 확대') : (en ? 'Drag to rotate · Pinch to zoom' : '끌어서 회전 · 두 손가락으로 확대')}</p>
+      <p className="tour3d-map-help">{site.points.length ? (en ? `${hasBuildingGuides ? 'Tap a building or name' : 'Tap a name'} for its guide · Drag to rotate · Pinch to zoom` : `${hasBuildingGuides ? '건물이나 이름' : '이름'}을 눌러 설명 보기 · 끌어서 회전 · 두 손가락으로 확대`) : (en ? 'Drag to rotate · Pinch to zoom' : '끌어서 회전 · 두 손가락으로 확대')}</p>
       <div className="tour3d-map-tools">
       <button
         type="button"
@@ -214,7 +216,7 @@ export default function TourViewer({
           <select value={category} onChange={e => setCategory(e.target.value)}>
             <option value="all">{en ? 'All places' : '전체 장소'}</option>
             <option value="building">{en ? 'Buildings' : '건물'}</option>
-            <option value="feature">{en ? 'Outdoor sights' : '야외 볼거리'}</option>
+            <option value="feature">{en ? 'Other sights' : '그 밖의 볼거리'}</option>
           </select>
         </label>}
         {!filtered.length && <p role="status">{en ? 'No matching places.' : '검색한 장소가 없습니다.'}</p>}

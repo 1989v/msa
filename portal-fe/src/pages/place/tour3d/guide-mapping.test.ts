@@ -1,5 +1,6 @@
+import { filterGuides } from './guide-filter';
 import { describe, it, expect } from 'vitest';
-import { containsFootprint, filterGuides, guideFootprints, osmKey } from './guide-mapping';
+import { containsFootprint, guideFootprints, osmKey } from './guide-mapping';
 import type { Site, TourPoint } from './types';
 const point = { id:'way-123', title:'근정전', titleEn:'Geunjeongjeon', kind:'building', lat:37, lon:127 } as TourPoint;
 const site = { lat:37, lon:127, points:[point] } as Site;
@@ -16,7 +17,9 @@ describe('guide mapping', () => {
  });
  it('excludes holes and outdoor guides', () => {
   expect(containsFootprint({...b,holes:[[-2,-2,2,-2,2,2,-2,2]]},0,0)).toBe(false);
-  expect(guideFootprints({...site,points:[{...point,kind:'feature'}]},{buildings:[b]}).size).toBe(0);
+  expect(guideFootprints({...site,points:[{...point,id:'outdoor',kind:'feature'}]},{buildings:[b]}).size).toBe(0);
+  expect(guideFootprints({...site,points:[{...point,kind:'feature'}]},{buildings:[b]}).get(point.id)).toBe(b);
+  expect(guideFootprints({...site,points:[{...point,id:'way-999'}]},{buildings:[b]}).size).toBe(0);
  });
  it('searches both languages and filters categories without changing selection', () => {
   expect(filterGuides([point], 'geunjeong', 'all')).toEqual([point]);

@@ -1,4 +1,5 @@
-import { guideFootprints, containsFootprint } from './guide-mapping';
+import { guideAtSurface, tapGesture } from './guide-picking';
+import { guideFootprints } from './guide-mapping';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -17,6 +18,7 @@ export default function TourCanvas({
   season,
   hour,
   english,
+  onBuildingGuides,
 }: {
   site: Site;
   selected: string;
@@ -27,6 +29,7 @@ export default function TourCanvas({
   season: number;
   hour: number;
   english: boolean;
+  onBuildingGuides?: (available: boolean) => void;
 }) {
   const latest = useRef({ fix, season, hour, selected, recommended });
   useEffect(() => {
@@ -65,14 +68,7 @@ export default function TourCanvas({
         scene.add(selection);
         const selectionMaterial = new THREE.LineBasicMaterial({ color: markerColor });
         const selectionLines = new Map<string, THREE.LineLoop>();
-        for (const [id, b] of footprints) {
-          const vertices = [];
-          for (let i = 0; i < b.ring.length; i += 2) vertices.push(new THREE.Vector3(b.ring[i], model.heightAt(b.ring[i], b.ring[i + 1]) + 0.6, b.ring[i + 1]));
-          const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(vertices), selectionMaterial);
-          line.visible = false;
-          selection.add(line);
-          selectionLines.set(id, line);
-        }
+        onBuildingGuides?.(footprints.size > 0);
         const camera = new THREE.PerspectiveCamera(45, 1, 0.5, Math.max(20000, site.radius * 30));
         camera.position.fromArray(model.camera.eye);
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -117,13 +113,6 @@ export default function TourCanvas({
             new THREE.MeshBasicMaterial({ color: markerColor }),
           );
           mesh.position.set(p.x, model.heightAt(p.x, p.z) + 9, p.z);
-          // Use the already loaded scene to place pins above the actual rendered roof.
-          if (footprints.has(point.id)) {
-            const vertical = new THREE.Raycaster(new THREE.Vector3(p.x, 2000, p.z), new THREE.Vector3(0, -1, 0));
-            model.root.updateMatrixWorld(true);
-            const roof = vertical.intersectObject(model.root, true)[0];
-            if (roof) mesh.position.y = roof.point.y + 9;
-          }
           mesh.userData.id = point.id;
           pinGroup.add(mesh);
           return mesh;
@@ -200,6 +189,17 @@ export default function TourCanvas({
           user.visible = true;
         };
         focus.current = (id) => {
+          if (footprints.has(id) && !selectionLines.has(id)) {
+            const b = footprints.get(id)!;
+            const point = site.points.find(p => p.id === id)!;
+            const centre = localMeters(point, site);
+            const y = model.heightAt(centre.x, centre.z) + 0.6;
+            const vertices = [];
+            for (let i = 0; i < b.ring.length; i += 2) vertices.push(new THREE.Vector3(b.ring[i], y, b.ring[i + 1]));
+            const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(vertices), selectionMaterial);
+            selection.add(line);
+            selectionLines.set(id, line);
+          }
           for (const [key, line] of selectionLines) line.visible = key === id;
           for (const pin of pins) pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
           const pin = pins.find((item) => item.userData.id === id);
@@ -288,21 +288,12 @@ export default function TourCanvas({
         });
         resize.observe(element);
         const ray = new THREE.Raycaster();
-        const start = { x: 0, y: 0, id: -1, moved: false };
-        const down = (event: PointerEvent) => {
-          if (!event.isPrimary || event.button !== 0) { start.moved = true; return; }
-          start.id = event.pointerId;
-          start.moved = false;
-          start.x = event.clientX;
-          start.y = event.clientY;
-        };
-        const move = (event: PointerEvent) => {
-          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) start.moved = true;
-        };
-        const cancel = () => { start.moved = true; };
+        const gesture = tapGesture();
+        const down = (event: PointerEvent) => gesture.down(event);
+        const move = (event: PointerEvent) => gesture.move(event);
+        const cancel = () => gesture.cancel();
         const click = (event: PointerEvent) => {
-          if (!event.isPrimary || event.pointerId !== start.id || start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
-          start.id = -1;
+          if (!gesture.up(event)) return;
           const box = renderer!.domElement.getBoundingClientRect();
           ray.setFromCamera(
             new THREE.Vector2(
@@ -315,9 +306,10 @@ export default function TourCanvas({
           const surface = ray.intersectObject(model.root, true)[0];
           const pin = ray.intersectObjects(pins)[0];
           if (pin && (!surface || pin.distance < surface.distance)) { onSelect(pin.object.userData.id); return; }
-          if (!surface || surface.point.y <= model.heightAt(surface.point.x, surface.point.z) + 1) return;
-          const matches = [...footprints].filter(([, b]) => containsFootprint(b, surface.point.x, surface.point.z));
-          if (matches.length === 1) onSelect(matches[0][0]);
+          if (!surface) return;
+          const buildings = (data as { buildings?: import('./guide-mapping').GuideFootprint[] }).buildings ?? [];
+          const id = guideAtSurface(surface.object.name, surface.point.x, surface.point.z, buildings, footprints);
+          if (id) onSelect(id);
         };
         renderer.domElement.addEventListener('pointerdown', down);
         renderer.domElement.addEventListener('pointerup', click);

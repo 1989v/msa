@@ -14,7 +14,6 @@ describe('viewer descriptions and attribution', () => {
     const { container } = render(<TourViewer site={site} lang="ko" onClose={close} />);
     await screen.findByText('3D canvas');
     expect(screen.queryByRole('link', { name: '오디에서 해설 듣기' })).toBeNull();
-    fireEvent.click(screen.getByText('전체 장소 (2)'));
     fireEvent.click(screen.getByRole('button', { name: '광화문' }));
     const guide = screen.getByRole('link', { name: '오디에서 해설 듣기' });
     expect(guide).toHaveAttribute('href', site.points[0].audioUrl);
@@ -39,7 +38,6 @@ describe('viewer descriptions and attribution', () => {
   it('retains English labels and does not offer audio for a point without an audio guide', async () => {
     render(<TourViewer site={{ ...site, points: [{ ...site.points[1], audioUrl: undefined }] }} lang="en" onClose={() => {}} />);
     await screen.findByText('3D canvas');
-    fireEvent.click(screen.getByText('All places (1)'));
     fireEvent.click(screen.getByRole('button', { name: '근정전' }));
     expect(screen.getByRole('link', { name: 'Official source' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Listen/ })).toBeNull();
@@ -70,9 +68,8 @@ it('starts with the whole site and keeps place choice until reset', async () => 
   render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
   await screen.findByText('3D canvas');
   expect(screen.queryByRole('article')).toBeNull();
-  expect(screen.getByText('전체 장소 (2)').closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByRole('region', { name: '장소 둘러보기' })).toBeVisible();
   expect(screen.getByText('내 위치와 주변 해설').closest('details')).not.toHaveAttribute('open');
-  fireEvent.click(screen.getByText('전체 장소 (2)'));
   fireEvent.click(screen.getByRole('button', { name: '광화문' }));
   expect(screen.getByRole('article')).toHaveTextContent('경복궁 남쪽의 정문입니다.');
   fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
@@ -94,9 +91,43 @@ it('uses place wording for a non-building feature without promising audio', asyn
   const point = { ...site.points[1], kind: 'feature' as const, audioUrl: undefined, audioUrlEn: undefined };
   render(<TourViewer site={{ ...site, points: [point] }} lang="ko" onClose={() => {}} />);
   await screen.findByText('3D canvas');
-  fireEvent.click(screen.getByText('전체 장소 (1)'));
   fireEvent.click(screen.getByRole('button', { name: point.title }));
   expect(screen.getByRole('article', { name: '선택한 장소 설명' })).toBeInTheDocument();
   expect(screen.queryByText('선택한 건물')).toBeNull();
   expect(screen.queryByRole('link', { name: '오디에서 해설 듣기' })).toBeNull();
+});
+
+
+it('searches both languages, filters categories and browses only matching guides', async () => {
+  const points = [
+    { ...site.points[0], kind: 'building' as const },
+    { ...site.points[1], titleEn: 'Geunjeongjeon', kind: 'building' as const },
+    { ...site.points[1], id: 'garden', title: '정원', titleEn: 'Garden', kind: 'feature' as const },
+  ];
+  render(<TourViewer site={{ ...site, points }} lang="ko" onClose={() => {}} />);
+  await screen.findByText('3D canvas');
+  const search = screen.getByRole('searchbox');
+  fireEvent.change(search, { target: { value: 'Gwang' } });
+  expect(screen.getByRole('button', { name: '광화문' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: '근정전' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '광화문' }));
+  expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  fireEvent.change(search, { target: { value: '' } });
+  fireEvent.change(screen.getByRole('combobox', { name: '종류' }), { target: { value: 'building' } });
+  expect(screen.queryByRole('button', { name: '정원' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
+  expect(screen.getByRole('article')).toHaveTextContent('근정전');
+  fireEvent.click(screen.getByRole('button', { name: '이전' }));
+  expect(screen.getByRole('article')).toHaveTextContent('광화문');
+  fireEvent.change(search, { target: { value: '없는 장소' } });
+  expect(screen.getByText('검색한 장소가 없습니다.')).toBeVisible();
+  expect(screen.getByRole('article')).toHaveTextContent('광화문');
+  expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+  fireEvent.change(search, { target: { value: '근정' } });
+  expect(screen.getByRole('button', { name: 'Geunjeongjeon' })).toBeVisible();
+  expect(screen.getByRole('article')).toHaveTextContent('Gwanghwamun');
+  fireEvent.click(screen.getByRole('button', { name: 'Whole site' }));
+  expect(screen.queryByRole('article')).toBeNull();
+  expect(search).toHaveValue('근정');
 });
