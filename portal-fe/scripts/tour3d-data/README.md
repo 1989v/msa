@@ -205,3 +205,41 @@ python3 portal-fe/scripts/tour3d-data/verify.py --audit
 The 2026-12-28 cleanup fixes two clipped-edge self-intersections and removes three
 zero-area clipped building fragments in five crops. It does not delete any
 positive-area polygon component or infer missing OSM objects.
+
+## Seoul written-guide expansion (2026-12-28)
+
+One bounded content pass adds **33 bilingual written points at 30 formerly
+map-only Seoul sites**, preserving the original 144 points exactly. Total:
+**177 points at 57 sites**. Seoul now has points at 48 of 59 sites; **11 Seoul
+sites remain map-only**, as do 37 elsewhere. These are written descriptions;
+no new official audio links or playable audio were added.
+
+The new descriptions paraphrase the locally read KTO/TourAPI `overview` snapshots
+in `/tmp/kr-travel-1228/tour3d/queries/11-*.json`. Most snapshots end in an
+ellipsis; only visible factual content was used. For those entries, `sourceUrl`
+links to the matching public service attraction record displaying that KTO
+content. Such a link is a **service mirror**, not an independently opened
+canonical KTO story page. Source attribution is TOURAPI in the cached records;
+no unverified canonical story URL is invented. National Museum building facts
+were additionally read directly from the official facility page:
+https://vcm.museum.go.kr/MUSEUM/contents/M0804040000.do . The tower's upper-floor
+observatory and panorama were also verified in the architect's article:
+https://www.kpf.com/news/sky-bridge-opens-at-lotte-world-tower-541-meters-above-seoul .
+These two points link to those originals.
+
+Explicit `osm` selectors in the manifest retain the reviewed crop evidence ID
+when the display title differs from a source tag. The tower uses
+`way/914963586`, not a nearby building named 월드타워. Area, street and summit
+anchors are marked `feature`; a point does not establish an entire park boundary,
+interior access or a surveyed viewpoint. Museum coordinates identify the building,
+not individual indoor exhibits. No arbitrary entrance coordinates were added.
+
+`assemble.py --only <site-id> ...` updates named published records and preserves
+all other published site records; coverage is rebuilt from the final 105 sites.
+Running without `--only` still reproduces all selected sites from the manifest.
+
+Remaining Seoul map-only gaps: 명동, 광장시장, 남대문시장, 망원시장,
+성수동 카페거리, 여의도한강공원, 반포한강공원, 뚝섬한강공원, 월드컵공원,
+길상사, 세빛섬. These need additional object-specific descriptions
+and/or verified object positions. A nearby named hotel, shop, temple parking area
+or unrelated attraction is not substituted to fill a quota.

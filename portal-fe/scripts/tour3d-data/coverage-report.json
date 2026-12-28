@@ -1,11 +1,20 @@
 {
   "sites": [
     {
+      "id": "gyeongbokgung",
+      "title": "경복궁",
+      "region": "서울",
+      "points": 25,
+      "buildings": 2604,
+      "paths": 991,
+      "areas": 380
+    },
+    {
       "id": "tour-127642",
       "title": "창덕궁과 후원 [유네스코 세계유산]",
       "region": "서울",
       "points": 14,
-      "buildings": 1373,
+      "buildings": 1372,
       "paths": 278,
       "areas": 162
     },
@@ -76,7 +85,7 @@
       "id": "tour-126485",
       "title": "남산공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 358,
       "paths": 260,
       "areas": 161
@@ -85,7 +94,7 @@
       "id": "tour-129507",
       "title": "청계천",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 920,
       "paths": 508,
       "areas": 123
@@ -94,7 +103,7 @@
       "id": "tour-2470006",
       "title": "동대문디자인플라자(DDP)",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 496,
       "paths": 382,
       "areas": 87
@@ -103,7 +112,7 @@
       "id": "tour-129703",
       "title": "국립중앙박물관",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 128,
       "paths": 191,
       "areas": 65
@@ -112,7 +121,7 @@
       "id": "tour-1934593",
       "title": "국립현대미술관 서울",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1124,
       "paths": 536,
       "areas": 263
@@ -121,7 +130,7 @@
       "id": "tour-130071",
       "title": "서울시립미술관 서소문본관",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 670,
       "paths": 261,
       "areas": 229
@@ -130,7 +139,7 @@
       "id": "tour-130431",
       "title": "전쟁기념관",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 333,
       "paths": 329,
       "areas": 260
@@ -139,7 +148,7 @@
       "id": "tour-2492348",
       "title": "롯데월드타워 서울스카이",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 110,
       "paths": 431,
       "areas": 33
@@ -148,7 +157,7 @@
       "id": "tour-126498",
       "title": "롯데월드 어드벤처",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 125,
       "paths": 320,
       "areas": 25
@@ -166,7 +175,7 @@
       "id": "tour-264353",
       "title": "인사동",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1385,
       "paths": 390,
       "areas": 172
@@ -202,7 +211,7 @@
       "id": "tour-1590323",
       "title": "통인시장",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1515,
       "paths": 471,
       "areas": 140
@@ -211,7 +220,7 @@
       "id": "tour-781031",
       "title": "홍대",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 1688,
       "paths": 420,
       "areas": 40
@@ -239,7 +248,7 @@
       "title": "여의도한강공원",
       "region": "서울",
       "points": 0,
-      "buildings": 87,
+      "buildings": 86,
       "paths": 264,
       "areas": 96
     },
@@ -265,7 +274,7 @@
       "id": "tour-2661405",
       "title": "선유도공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 9,
       "paths": 93,
       "areas": 19
@@ -274,7 +283,7 @@
       "id": "tour-2589349",
       "title": "서울식물원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 102,
       "paths": 217,
       "areas": 11
@@ -283,7 +292,7 @@
       "id": "tour-2654607",
       "title": "하늘공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 24,
       "paths": 112,
       "areas": 14
@@ -301,7 +310,7 @@
       "id": "tour-126532",
       "title": "올림픽공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 93,
       "paths": 287,
       "areas": 32
@@ -319,7 +328,7 @@
       "id": "tour-128622",
       "title": "서대문독립공원",
       "region": "서울",
-      "points": 0,
+      "points": 2,
       "buildings": 206,
       "paths": 434,
       "areas": 94
@@ -328,7 +337,7 @@
       "id": "tour-1102845",
       "title": "이화벽화마을",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 658,
       "paths": 413,
       "areas": 43
@@ -337,7 +346,7 @@
       "id": "tour-129501",
       "title": "낙산공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 500,
       "paths": 482,
       "areas": 41
@@ -346,7 +355,7 @@
       "id": "tour-2778454",
       "title": "정동길",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 586,
       "paths": 310,
       "areas": 208
@@ -364,7 +373,7 @@
       "id": "tour-128144",
       "title": "조계사",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1170,
       "paths": 406,
       "areas": 161
@@ -391,7 +400,7 @@
       "id": "tour-126519",
       "title": "서울 암사동 유적",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 89,
       "paths": 95,
       "areas": 7
@@ -400,7 +409,7 @@
       "id": "tour-126490",
       "title": "서울어린이대공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 364,
       "paths": 267,
       "areas": 89
@@ -409,8 +418,8 @@
       "id": "tour-2608977",
       "title": "국립민속박물관과 국립민속박물관 어린이박물관",
       "region": "서울",
-      "points": 0,
-      "buildings": 1101,
+      "points": 2,
+      "buildings": 1100,
       "paths": 522,
       "areas": 273
     },
@@ -427,7 +436,7 @@
       "id": "tour-129811",
       "title": "국립고궁박물관",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1119,
       "paths": 561,
       "areas": 161
@@ -436,7 +445,7 @@
       "id": "tour-2553819",
       "title": "경의선숲길",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 2230,
       "paths": 485,
       "areas": 59
@@ -445,7 +454,7 @@
       "id": "tour-809190",
       "title": "북악산",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 31,
       "paths": 357,
       "areas": 14
@@ -454,7 +463,7 @@
       "id": "tour-126479",
       "title": "인왕산",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 29,
       "paths": 405,
       "areas": 12
@@ -463,7 +472,7 @@
       "id": "tour-127940",
       "title": "보라매공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 81,
       "paths": 187,
       "areas": 41
@@ -472,7 +481,7 @@
       "id": "tour-1131275",
       "title": "매헌시민의 숲",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 56,
       "paths": 267,
       "areas": 34

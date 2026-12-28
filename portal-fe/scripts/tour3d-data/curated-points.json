@@ -1232,5 +1232,335 @@
     "contentId": "126435",
     "sourceUrl": "https://place.1989v.com/attractions/1579",
     "kind": "feature"
+  },
+  {
+    "contentId": "2470006",
+    "osm": "relation/10647068",
+    "title": "동대문디자인플라자",
+    "titleEn": "Dongdaemun Design Plaza",
+    "description": "DDP는 꿈꾸고, 만들고, 누린다는 뜻을 담은 복합문화공간입니다. 전시와 패션쇼가 열리는 건물과 디자인 장터, 어울림 광장이 한곳에 모여 있습니다. 건물 둘레를 걸으며 실내 전시장과 바깥 광장이 만나는 지점을 찾아보세요.",
+    "descriptionEn": "DDP brings exhibition halls, a design market and Eoullim Square together. Its name stands for Dream, Design and Play. Walk around the building to see where exhibition spaces meet the outdoor square.",
+    "sourceUrl": "https://place.1989v.com/attractions/9856",
+    "kind": "building"
+  },
+  {
+    "contentId": "129703",
+    "osm": "way/168364800",
+    "title": "국립중앙박물관",
+    "titleEn": "National Museum of Korea",
+    "description": "본관은 길이가 404m에 이르는 큰 건물입니다. 상설전시관과 수장고가 있는 전시동, 어린이박물관과 극장 등이 있는 사무동으로 구성되어 있습니다. 앞쪽 거울못과 긴 건물의 관계를 보며 박물관의 규모를 가늠해 보세요.",
+    "descriptionEn": "The main building extends for 404 metres. Its exhibition wing contains permanent galleries and storage, while another wing houses facilities including the Children’s Museum and theatre. Compare the long building with the reflecting pond in front to understand its scale.",
+    "sourceUrl": "https://vcm.museum.go.kr/MUSEUM/contents/M0804040000.do",
+    "kind": "building"
+  },
+  {
+    "contentId": "1934593",
+    "osm": "relation/14956894",
+    "title": "국립현대미술관 서울",
+    "titleEn": "MMCA Seoul",
+    "description": "서울관은 2013년 문을 연 현대미술관입니다. 건축에 마당 개념을 도입했습니다. 전시실 사이를 옮길 때 작품만 보지 말고 건물 사이에 열린 마당과 쉬어 갈 공간도 함께 둘러보세요.",
+    "descriptionEn": "Opened in 2013, MMCA Seoul focuses on contemporary art. Courtyards are part of its architectural concept. Between galleries, look for the open spaces and places to rest among the buildings.",
+    "sourceUrl": "https://place.1989v.com/attractions/17724",
+    "kind": "building"
+  },
+  {
+    "contentId": "130071",
+    "osm": "way/626112515",
+    "title": "서울시립미술관 서소문본관",
+    "titleEn": "SeMA Seosomun Main Branch",
+    "description": "옛 대법원 건물의 앞면을 남기고 새 전시공간을 지은 미술관입니다. 덕수궁 돌담길에서 다가갈 때 보이는 옛 정면과 안으로 들어가 만나는 새 공간을 비교해 보세요. 로비에서 계단을 오르면 하늘이 보이도록 설계했습니다.",
+    "descriptionEn": "The museum preserves the front of the former Supreme Court building while adding new gallery spaces behind it. Compare the old facade seen from Deoksugung’s wall road with the interior. The stairs beyond the lobby were designed to open views toward the sky.",
+    "sourceUrl": "https://place.1989v.com/attractions/16592",
+    "kind": "building"
+  },
+  {
+    "contentId": "130431",
+    "osm": "way/229891120",
+    "title": "전쟁기념관 전시실",
+    "titleEn": "War Memorial Exhibition Hall",
+    "description": "전쟁기념관은 전쟁 관련 자료를 보존하고 희생자를 추모하기 위해 1994년 문을 열었습니다. 실내 전시와 야외 전시는 서로 나뉘어 있습니다. 전시실에서 본 기록과 야외의 실물 장비를 이어서 살펴보면 전시를 다른 크기로 비교할 수 있습니다.",
+    "descriptionEn": "Opened in 1994, the memorial preserves material relating to war and commemorates those who died. Indoor and outdoor displays are separate. Compare the records in the hall with the full-size equipment displayed outside.",
+    "sourceUrl": "https://place.1989v.com/attractions/17092",
+    "kind": "building"
+  },
+  {
+    "contentId": "2492348",
+    "osm": "way/914963586",
+    "title": "롯데월드타워 서울스카이",
+    "titleEn": "Lotte World Tower — Seoul Sky",
+    "description": "서울스카이는 롯데월드타워 상부에 있는 전망대입니다. 500m가 넘는 높이에서 서울을 사방으로 내려다볼 수 있습니다. 한쪽 창만 바라보기보다 방향을 바꿔 보며 도시의 넓이를 비교해 보세요.",
+    "descriptionEn": "Seoul Sky occupies the upper part of Lotte World Tower. From more than 500 metres above the ground it offers views around Seoul. Compare different directions rather than staying at a single window.",
+    "sourceUrl": "https://www.kpf.com/news/sky-bridge-opens-at-lotte-world-tower-541-meters-above-seoul",
+    "kind": "building"
+  },
+  {
+    "contentId": "126498",
+    "osm": "way/26281660",
+    "title": "롯데월드 어드벤처",
+    "titleEn": "Lotte World Adventure",
+    "description": "롯데월드는 실내 테마파크와 호수 위 매직아일랜드가 함께 있는 복합공간입니다. 실내 놀이시설과 바깥 호수 공간은 분위기가 다릅니다. 민속박물관과 아이스링크도 있어 놀이기구 외에 무엇을 볼지 함께 정해 보세요.",
+    "descriptionEn": "Lotte World combines an indoor theme park with Magic Island on the lake. Notice the change between the indoor attractions and the outdoor lake setting. A folk museum and ice rink provide other ways to spend a visit.",
+    "sourceUrl": "https://place.1989v.com/attractions/4941",
+    "kind": "building"
+  },
+  {
+    "contentId": "1590323",
+    "osm": "way/307148952",
+    "title": "통인시장",
+    "titleEn": "Tongin Market",
+    "description": "통인시장은 1941년 공설시장에서 시작했습니다. 전쟁 뒤 서촌의 인구가 늘면서 주변 노점과 가게가 모여 지금의 시장으로 커졌습니다. 시장 건물과 골목에 이어진 가게들을 함께 보며 형성 과정을 떠올려 보세요.",
+    "descriptionEn": "Tongin began as a public market in 1941. After the Korean War, a growing Seochon population drew stalls and shops around it. Look at the market building together with the shops along the adjoining lanes to understand that growth.",
+    "sourceUrl": "https://place.1989v.com/attractions/33535",
+    "kind": "building"
+  },
+  {
+    "contentId": "2608977",
+    "osm": "node/3739926260",
+    "title": "십이지상",
+    "titleEn": "Twelve Zodiac Figures",
+    "description": "국립민속박물관 야외에는 열두 띠를 나타낸 동상이 있습니다. 박물관은 한국인의 하루와 일 년, 일생을 주제로 생활문화를 소개합니다. 열두 동물의 모습을 비교하며 자신의 띠도 찾아보세요.",
+    "descriptionEn": "The outdoor grounds of the National Folk Museum include figures of the twelve zodiac animals. The museum presents Korean life through the day, year and life cycle. Compare the animals and find the one associated with your birth year.",
+    "sourceUrl": "https://place.1989v.com/attractions/7637",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2608977",
+    "osm": "node/3739932126",
+    "title": "추억의거리",
+    "titleEn": "Street of Memories",
+    "description": "국립민속박물관의 야외 골목은 1970~80년대 생활풍경을 소개합니다. 궁궐 옆에서 만나는 근현대의 거리라는 점이 눈에 띕니다. 전시실의 생활도구와 골목 풍경을 이어서 살펴보세요.",
+    "descriptionEn": "This outdoor street at the National Folk Museum presents everyday settings from the 1970s and 1980s. Its recent urban history sits beside a royal palace. Compare the street setting with the household objects inside the museum.",
+    "sourceUrl": "https://place.1989v.com/attractions/7637",
+    "kind": "feature"
+  },
+  {
+    "contentId": "129811",
+    "osm": "relation/2270998",
+    "title": "국립고궁박물관",
+    "titleEn": "National Palace Museum of Korea",
+    "description": "조선과 대한제국의 왕실유물을 소개하는 박물관입니다. 경복궁에서 본 전각을 떠올리며 왕실이 사용한 물건을 살펴보세요. 궁궐의 공간과 그 안의 생활을 연결해 볼 수 있습니다.",
+    "descriptionEn": "The museum presents objects from the royal courts of Joseon and the Korean Empire. As you examine them, recall the halls of neighbouring Gyeongbokgung. The objects offer a link between palace spaces and the lives once lived in them.",
+    "sourceUrl": "https://place.1989v.com/attractions/16151",
+    "kind": "building"
+  },
+  {
+    "contentId": "809190",
+    "osm": "node/2668271331",
+    "title": "북악산 백악마루",
+    "titleEn": "Bugaksan Summit",
+    "description": "북악산은 한양을 둘러싼 내사산 가운데 가장 높은 산입니다. 옛 도성은 이 산을 기점으로 능선을 이어 축조했습니다. 정상 주변에서 능선을 따라가는 성벽을 보며 산과 도성이 만나는 모습을 살펴보세요.",
+    "descriptionEn": "Bugaksan is the highest of the four inner mountains around old Seoul. Construction of the city wall began from this mountain and followed the ridges. Around the summit, look at how the wall and the ridge run together.",
+    "sourceUrl": "https://place.1989v.com/attractions/41",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126479",
+    "osm": "node/6505641385",
+    "title": "인왕산 정상",
+    "titleEn": "Inwangsan Summit",
+    "description": "인왕산은 화강암으로 이루어진 산입니다. 바위마다 모습에 따라 이름이 붙었고 정상의 바위는 삿갓에 빗댄 이름을 지녔습니다. 올라온 능선의 바위 모양과 정상에서 보이는 경복궁 방향을 함께 살펴보세요.",
+    "descriptionEn": "Inwangsan is a granite mountain whose rocks have names inspired by their shapes. The summit rock is likened to a traditional conical hat. Compare the rock forms along the ridge and look toward Gyeongbokgung from the top.",
+    "sourceUrl": "https://place.1989v.com/attractions/7812",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126532",
+    "osm": "node/6396462929",
+    "title": "몽촌토성",
+    "titleEn": "Mongchontoseong Earthen Fortification",
+    "description": "올림픽공원 중심에는 복원된 몽촌토성이 있습니다. 공원은 1988년 서울올림픽을 위해 조성한 체육시설과 옛 토성이 함께 있는 공간입니다. 토성의 흙 능선과 주변 경기장 배치를 비교해 보세요.",
+    "descriptionEn": "Restored Mongchontoseong stands at the centre of Olympic Park. The ancient earthen fortification shares the park with sports facilities created for the 1988 Seoul Olympics. Compare its earth ridges with the arrangement of the surrounding venues.",
+    "sourceUrl": "https://place.1989v.com/attractions/7039",
+    "kind": "feature"
+  },
+  {
+    "contentId": "128622",
+    "osm": "node/5760027438",
+    "title": "3·1 독립선언 기념탑",
+    "titleEn": "March First Independence Declaration Monument",
+    "description": "서대문독립공원의 이 기념탑은 탑골공원에서 옮겨 왔습니다. 주변의 옛 수감시설과 함께 보면 독립운동의 선언과 탄압의 역사를 같은 자리에서 생각해 볼 수 있습니다.",
+    "descriptionEn": "This monument was moved here from Tapgol Park. Seen alongside the former prison buildings, it brings the declaration of independence and the repression of the independence movement into the same visit.",
+    "sourceUrl": "https://place.1989v.com/attractions/37",
+    "kind": "feature"
+  },
+  {
+    "contentId": "128622",
+    "osm": "way/196064790",
+    "title": "서대문형무소 역사관",
+    "titleEn": "Seodaemun Prison History Hall",
+    "description": "서대문독립공원은 서울구치소가 있던 자리에 조성했습니다. 구치소가 1987년 의왕으로 옮겨간 뒤 감옥과 사형장 등을 복원했습니다. 건물 사이를 걸으며 수감시설의 배치를 살펴보세요.",
+    "descriptionEn": "Seodaemun Independence Park occupies the former Seoul Detention Centre site. After the centre moved to Uiwang in 1987, prison buildings and the execution ground were restored. Walk between the buildings to understand the arrangement of the former prison.",
+    "sourceUrl": "https://place.1989v.com/attractions/37",
+    "kind": "building"
+  },
+  {
+    "contentId": "2553819",
+    "osm": "way/477482749",
+    "title": "경의선숲길 연남 구간",
+    "titleEn": "Gyeongui Line Forest Park — Yeonnam",
+    "description": "경의선숲길은 지하화한 철길 위에 만든 공원입니다. 효창공원앞역에서 가좌역까지 이어지는 긴 공원 가운데 이곳은 연남동 구간입니다. 건물 사이로 길게 이어지는 녹지의 폭과 방향을 보며 옛 철길의 흔적을 떠올려 보세요.",
+    "descriptionEn": "The park follows a railway corridor that was moved underground. This is the Yeonnam section of a longer route between Hyochang Park and Gajwa stations. Its narrow strip of greenery between buildings recalls the former railway alignment.",
+    "sourceUrl": "https://place.1989v.com/attractions/19372",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2654607",
+    "osm": "way/474196879",
+    "title": "하늘공원 억새밭",
+    "titleEn": "Haneul Park Grassland",
+    "description": "하늘공원은 쓰레기 매립지를 생태공원으로 바꾼 곳입니다. 억새밭과 혼생초지, 풍력발전기 등이 조성되어 있습니다. 넓게 펼쳐진 풀밭을 보며 매립지에서 공원으로 달라진 풍경을 생각해 보세요.",
+    "descriptionEn": "Haneul Park transformed a former landfill into an ecological park. Silver-grass fields, mixed grassland and wind turbines are among its features. The broad grassland offers a visible contrast to the site’s former use.",
+    "sourceUrl": "https://place.1989v.com/attractions/4690",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2661405",
+    "osm": "relation/8549518",
+    "title": "선유도공원",
+    "titleEn": "Seonyudo Park",
+    "description": "선유도는 1978년부터 2000년까지 정수장으로 쓰이다 2002년 생태공원이 되었습니다. 한강 한가운데 있는 공원에서 물을 공급하던 산업시설이 휴식공간으로 바뀐 과정을 떠올려 보세요.",
+    "descriptionEn": "Seonyudo served as a water purification plant from 1978 to 2000 before becoming an ecological park in 2002. On this island in the Hangang, consider how a place that supplied water became a place for public recreation.",
+    "sourceUrl": "https://place.1989v.com/attractions/7538",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2589349",
+    "osm": "way/643248046",
+    "title": "서울식물원 식물문화센터",
+    "titleEn": "Seoul Botanic Park Plant Culture Centre",
+    "description": "서울식물원은 식물원과 공원을 결합한 공간입니다. 세계 12개 도시의 식물과 식물문화를 소개합니다. 전시를 볼 때 식물 이름뿐 아니라 어떤 도시와 환경에서 자라는지도 함께 읽어 보세요.",
+    "descriptionEn": "Seoul Botanic Park combines a botanic garden with a public park. It introduces plants and plant cultures from twelve cities. Read the environmental context as well as the plant names when exploring the displays.",
+    "sourceUrl": "https://place.1989v.com/attractions/4571",
+    "kind": "building"
+  },
+  {
+    "contentId": "126490",
+    "osm": "relation/8757407",
+    "title": "어린이대공원 식물원",
+    "titleEn": "Children’s Grand Park Botanical Garden",
+    "description": "어린이대공원은 1973년 어린이날 문을 열었습니다. 동물원과 놀이시설 외에 식물원도 함께 있습니다. 놀이시설 사이에서 잠시 멈춰 식물을 둘러보며 공원의 다른 모습을 만나 보세요.",
+    "descriptionEn": "Children’s Grand Park opened on Children’s Day in 1973. A botanical garden sits alongside the zoo and amusement facilities. Pause among the plants to experience another side of the park.",
+    "sourceUrl": "https://place.1989v.com/attractions/8655",
+    "kind": "building"
+  },
+  {
+    "contentId": "126519",
+    "osm": "way/419363587",
+    "title": "서울 암사동 유적",
+    "titleEn": "Amsa-dong Prehistoric Site",
+    "description": "한강변 신석기시대 사람들의 삶을 보여주는 유적입니다. 발굴로 집터와 딸린 시설, 돌무지시설이 확인됐습니다. 물고기를 잡고 식물을 채집하던 생활이 강과 어떤 관계였을지 생각하며 둘러보세요.",
+    "descriptionEn": "This site preserves evidence of Neolithic life beside the Hangang. Excavations identified dwelling sites, associated structures and stone features. Consider how fishing and gathering connected daily life to the river.",
+    "sourceUrl": "https://place.1989v.com/attractions/64",
+    "kind": "feature"
+  },
+  {
+    "contentId": "127940",
+    "osm": "way/286555214",
+    "title": "보라매공원",
+    "titleEn": "Boramae Park",
+    "description": "보라매공원은 옛 공군사관학교 부지를 공원으로 바꾼 곳입니다. 공군사관학교의 상징인 보라매가 공원 이름에 남았습니다. 운동과 휴식을 즐기는 지금의 풍경에서 이전 공간의 역사를 떠올려 보세요.",
+    "descriptionEn": "Boramae Park occupies the former Air Force Academy grounds. Its name preserves the academy’s falcon emblem. The present sports and recreation spaces invite a comparison with the site’s earlier role.",
+    "sourceUrl": "https://place.1989v.com/attractions/6932",
+    "kind": "feature"
+  },
+  {
+    "contentId": "1131275",
+    "osm": "way/261996465",
+    "title": "매헌시민의 숲",
+    "titleEn": "Maeheon Citizens’ Forest",
+    "description": "1986년 조성한 공원으로, 아시안게임과 서울올림픽을 앞두고 양재 주변 환경을 개선하며 만들었습니다. 여러 종류의 나무가 울창한 숲을 이룹니다. 같은 길에서도 나뭇잎 모양이 어떻게 달라지는지 살펴보세요.",
+    "descriptionEn": "Created in 1986 as the Yangjae area was prepared for the Asian Games and Seoul Olympics, this park contains a dense variety of trees. Along a single path, compare the shapes of leaves from different species.",
+    "sourceUrl": "https://place.1989v.com/attractions/92",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126485",
+    "osm": "way/304260844",
+    "title": "남산케이블카",
+    "titleEn": "Namsan Cable Car",
+    "description": "남산공원에서는 산책뿐 아니라 케이블카를 이용해 산을 오를 수도 있습니다. 서울 도심의 휴식처인 남산을 걷는 길과 다른 방식으로 만나는 시설입니다. 주변 산책로와 케이블카가 향하는 산 쪽을 함께 살펴보세요.",
+    "descriptionEn": "Namsan Park offers a cable-car ride as well as walking routes. The cable car provides another way to approach this green retreat in central Seoul. Compare the surrounding walking paths with the direction of the mountain ascent.",
+    "sourceUrl": "https://place.1989v.com/attractions/9",
+    "kind": "building"
+  },
+  {
+    "contentId": "129507",
+    "osm": "relation/10718843",
+    "title": "청계천 복원 수로",
+    "titleEn": "Restored Cheonggyecheon Stream",
+    "description": "청계천은 도로로 덮였던 구간을 2003~2005년에 복원했습니다. 복원 구간에는 22개의 다리가 놓였습니다. 물길을 따라 걸으며 다리 아래와 다리 사이에서 도심의 풍경이 어떻게 달라지는지 살펴보세요.",
+    "descriptionEn": "A covered section of Cheonggyecheon was restored between 2003 and 2005, with twenty-two bridges along the restored route. Walk beside the water and compare the city views from beneath a bridge and between bridges.",
+    "sourceUrl": "https://place.1989v.com/attractions/4670",
+    "kind": "feature"
+  },
+  {
+    "contentId": "264353",
+    "osm": "way/26658460",
+    "title": "인사동길",
+    "titleEn": "Insadong-gil",
+    "description": "인사동은 큰길 사이로 골목이 이어지고 화랑과 공예점, 고미술점, 전통찻집이 모여 있는 곳입니다. 큰길에서 골목으로 시선을 옮겨 보세요. 같은 거리에서도 다루는 물건과 가게의 성격이 달라집니다.",
+    "descriptionEn": "Galleries, craft shops, antique dealers and traditional teahouses cluster around Insadong’s main street and its side lanes. Look from the main route into the smaller alleys to compare the objects and kinds of shops along the way.",
+    "sourceUrl": "https://place.1989v.com/attractions/99",
+    "kind": "feature"
+  },
+  {
+    "contentId": "129501",
+    "osm": "way/229027411",
+    "title": "낙산공원",
+    "titleEn": "Naksan Park",
+    "description": "낙산은 산의 모양을 낙타 등에 빗댄 이름입니다. 한때 주택과 시민아파트가 밀집했던 곳을 복원하며 공원을 조성했습니다. 언덕 위 공원과 주변 주거지가 만나는 모습을 살펴보세요.",
+    "descriptionEn": "Naksan takes its name from a ridge likened to a camel’s back. The park was created during restoration of a hill once densely occupied by housing. Look at the meeting of the hilltop park and the surrounding residential streets.",
+    "sourceUrl": "https://place.1989v.com/attractions/7166",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2778454",
+    "osm": "way/183272433",
+    "title": "정동길",
+    "titleEn": "Jeongdong-gil",
+    "description": "정동길은 정동교회 앞에서 이화여자고등학교 동문을 지나 새문안길로 이어집니다. 덕수궁과 미술관, 교회 등 근대 건축물이 모여 있는 지역입니다. 길을 걸으며 궁궐 담장과 근대 도시의 건물이 나란히 놓인 모습을 찾아보세요.",
+    "descriptionEn": "Jeongdong-gil runs from the junction by Jeongdong Church past Ewha Girls’ High School toward Saemunan-ro. This district brings palace walls together with museums, churches and other buildings of modern Seoul. Compare the different kinds of buildings along the walk.",
+    "sourceUrl": "https://place.1989v.com/attractions/21675",
+    "kind": "feature"
+  },
+  {
+    "contentId": "128144",
+    "osm": "way/432721256",
+    "title": "조계사 대웅전",
+    "titleEn": "Jogyesa Daeungjeon Hall",
+    "description": "이 전각은 도심 사찰 조계사의 중심 법당입니다. 조계사는 대한불교조계종의 총본산이며 전신은 1910년 창건된 각황사입니다. 주변의 바쁜 거리와 사찰 안의 일상적인 불교 신행이 가까이 있는 모습을 살펴보세요.",
+    "descriptionEn": "This is the main worship hall of Jogyesa, the head temple of the Jogye Order. Its predecessor, Gakhwangsa, was founded in 1910. Notice how everyday Buddhist practice occupies a space close to the busy streets of central Seoul.",
+    "sourceUrl": "https://place.1989v.com/attractions/66",
+    "kind": "building"
+  },
+  {
+    "contentId": "781031",
+    "osm": "node/4927966778",
+    "title": "홍대패션거리",
+    "titleEn": "Hongdae Fashion Street",
+    "description": "홍대 거리에는 디자이너 브랜드와 편집숍, 책과 문구를 다루는 가게가 모여 있습니다. 큰 매장과 작은 가게가 무엇을 다르게 전시하는지 살펴보세요. 쇼핑과 거리 공연이 함께 있는 동네의 분위기를 느낄 수 있습니다.",
+    "descriptionEn": "Hongdae brings together designer labels, independent shops, bookshops and stationery stores. Compare the displays in larger stores and smaller shops. Shopping shares the neighbourhood with street performances.",
+    "sourceUrl": "https://place.1989v.com/attractions/6420",
+    "kind": "feature"
+  },
+  {
+    "contentId": "781031",
+    "osm": "node/4162320389",
+    "title": "홍대벽화거리",
+    "titleEn": "Hongdae Mural Street",
+    "description": "홍대의 벽화거리는 홍익대학교 후문 와우산로22길에 이어집니다. 쇼핑거리에서 골목으로 들어오면 건물 벽도 거리 풍경의 일부가 됩니다. 그림을 감상할 때는 골목을 오가는 사람들의 통행 공간도 남겨 주세요.",
+    "descriptionEn": "Hongdae’s mural street runs along Wausan-ro 22-gil by Hongik University’s rear gate. Here the building walls become part of the street scene. Leave room for people using the alley while looking at the paintings.",
+    "sourceUrl": "https://place.1989v.com/attractions/6420",
+    "kind": "feature"
+  },
+  {
+    "contentId": "1102845",
+    "osm": "node/4416261500",
+    "title": "이화벽화마을",
+    "titleEn": "Ihwa Mural Village",
+    "description": "이화동은 2006년 낙산프로젝트에 약 70명의 작가가 참여하며 벽화마을로 알려졌습니다. 낙산공원 아래 주거지 골목에 공공미술이 더해진 곳입니다. 작품만 찾기보다 주민이 생활하는 골목의 모습을 함께 살펴보세요.",
+    "descriptionEn": "Around seventy artists took part in the 2006 Naksan Project that brought public art to Ihwa-dong. The murals sit among residential lanes below Naksan Park. Look at the neighbourhood as a living place as well as an art destination.",
+    "sourceUrl": "https://place.1989v.com/attractions/4681",
+    "kind": "feature"
   }
 ]
