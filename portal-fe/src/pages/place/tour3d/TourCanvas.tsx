@@ -1,3 +1,5 @@
+import { namsanTower } from './namsan';
+import { focusNamsanCamera, isNamsan, isNamsanTower, towerScreenStrip, avoidTowerLabel, overlaps } from './namsan-camera';
 import { createGateLighting } from './guide-lighting';
 import { focusGateCamera, isGateCloseView } from './guide-camera';
 import { guideFromFace, tapGesture } from './guide-picking';
@@ -66,6 +68,8 @@ export default function TourCanvas({
         const model = buildTourScene(site, data);
         scene.add(model.root);
         const footprints = guideFootprints(site, data);
+        const towerDatum = isNamsan(site.id) ? namsanTower(site.id) : undefined;
+        const namsanBase = towerDatum ? new THREE.Vector3(towerDatum.x, towerDatum.y, towerDatum.z) : undefined;
         const selection = new THREE.Group();
         scene.add(selection);
         const selectionMaterial = new THREE.LineBasicMaterial({ color: markerColor });
@@ -143,11 +147,15 @@ export default function TourCanvas({
         let activeFocus = latest.current.selected;
         relabel.current = () => {
           const occupied: { x: number; y: number; w: number; h: number }[] = [];
+          const strip = namsanBase ? towerScreenStrip(camera, namsanBase, viewportWidth, viewportHeight) : undefined;
           const ordered = [...pins].sort((a, b) => (b.userData.id === latest.current.selected ? 2 : Number(b.userData.id === latest.current.recommended)) - (a.userData.id === latest.current.selected ? 2 : Number(a.userData.id === latest.current.recommended)));
+          if (namsanBase) ordered.sort((a, b) => Number(isNamsanTower(b.userData.id)) - Number(isNamsanTower(a.userData.id)));
           for (const pin of ordered) {
             const label = labels.current.get(pin.userData.id);
             if (!label) continue;
-            const projected = pin.position.clone().project(camera);
+            const labelAnchor = namsanBase && isNamsanTower(pin.userData.id) ? namsanBase.clone().add(new THREE.Vector3(0, 118.5, 0)) : pin.position;
+            const inFront = labelAnchor.clone().applyMatrix4(camera.matrixWorldInverse).z < 0;
+            const projected = labelAnchor.clone().project(camera);
             const { w, h } = labelSizes.get(pin.userData.id) || { w: 100, h: 44 };
             let x = (projected.x + 1) * viewportWidth / 2 - w / 2;
             let y = (1 - projected.y) * viewportHeight / 2 - h;
@@ -155,7 +163,11 @@ export default function TourCanvas({
               x = THREE.MathUtils.clamp(x, 4, Math.max(4, viewportWidth - w - 4));
               y = THREE.MathUtils.clamp(y, 4, Math.max(4, viewportHeight - h - 4));
             }
-            const visible = !(isGateCloseView(site.id, activeFocus) && pin.userData.id === activeFocus) && projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
+            const safe = avoidTowerLabel({ x, y, w, h }, strip, viewportWidth, viewportHeight);
+            if (safe) { x = safe.x; y = safe.y; }
+            const px = (projected.x + 1) * viewportWidth / 2, py = (1 - projected.y) * viewportHeight / 2;
+            if (namsanBase) pin.visible = inFront && !(strip && overlaps({ x: px - 8, y: py - 8, w: 16, h: 16 }, strip));
+            const visible = inFront && Boolean(safe) && !(isGateCloseView(site.id, activeFocus) && pin.userData.id === activeFocus) && projected.z >= -1 && projected.z <= 1 && x >= 4 && y >= 4 && x + w <= viewportWidth - 4 && y + h <= viewportHeight - 4 && !occupied.some((box) => x < box.x + box.w + 4 && x + w + 4 > box.x && y < box.y + box.h + 4 && y + h + 4 > box.y);
             label.style.visibility = visible ? 'visible' : 'hidden';
             label.style.pointerEvents = visible ? 'auto' : 'none';
             label.tabIndex = visible ? 0 : -1;
@@ -199,7 +211,7 @@ export default function TourCanvas({
           activeFocus = id;
           const gate = isGateCloseView(site.id, id) ? footprints.get(id) : undefined;
           gateLighting?.setActive(Boolean(gate));
-          if (!gate && footprints.has(id) && !selectionLines.has(id)) {
+          if (!gate && !namsanBase && footprints.has(id) && !selectionLines.has(id)) {
             const b = footprints.get(id)!;
             const point = site.points.find(p => p.id === id)!;
             const centre = localMeters(point, site);
@@ -210,16 +222,18 @@ export default function TourCanvas({
             selection.add(line);
             selectionLines.set(id, line);
           }
-          for (const [key, line] of selectionLines) line.visible = !gate && key === id;
+          for (const [key, line] of selectionLines) line.visible = !gate && !namsanBase && key === id;
           for (const pin of pins) {
             pin.visible = !(gate && pin.userData.id === id);
             pin.scale.setScalar(pin.userData.id === id ? 2.5 : 1);
           }
           const pin = pins.find((item) => item.userData.id === id);
-          if (pin) {
+          if (namsanBase && (!pin || isNamsanTower(id))) {
+            focusNamsanCamera(camera, controls.target, namsanBase, model.camera, isNamsanTower(id));
+          } else if (pin) {
             const lotte = ['tour-2492348','tour-126498'].includes(site.id) && (id === 'way-914963586' || /롯데월드타워|서울스카이|Lotte World Tower|Seoul Sky/i.test(site.points.find(p=>p.id===id)?.title??''));
-            const tower = lotte || site.id === 'tour-126535' && pin.userData.id === 'relation-16474080';
-            const towerHeight = lotte ? 555 : 237;
+            const tower = lotte;
+            const towerHeight = 555;
             const verticalFov = THREE.MathUtils.degToRad(camera.fov);
             const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
             const distance = tower && !lotte
@@ -232,15 +246,6 @@ export default function TourCanvas({
           } else {
             camera.position.fromArray(model.camera.eye);
             controls.target.fromArray(model.camera.target);
-            if (site.id === 'tour-126535') {
-              const box = new THREE.Box3().setFromObject(model.root);
-              const centre = box.getCenter(new THREE.Vector3());
-              centre.y = Math.max(100,box.max.y/2);
-              const direction = camera.position.clone().sub(controls.target).normalize();
-              const fov = Math.min(THREE.MathUtils.degToRad(camera.fov),2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*camera.aspect));
-              controls.target.copy(centre);
-              camera.position.copy(centre).addScaledVector(direction,Math.max(site.radius*1.6,box.max.y*.7/Math.sin(fov/2)));
-            }
           }
           if (gate) {
             // This gate is built from the flat park datum (y=0). heightAt
@@ -299,8 +304,8 @@ export default function TourCanvas({
           renderer!.setSize(width, height);
           camera.aspect = width / Math.max(height, 1);
           camera.updateProjectionMatrix();
-          if (isGateCloseView(site.id, activeFocus) || site.id === 'tour-126535' || fittedSites.includes(site.id)) {
-            focus.current(site.id === 'tour-128622' ? activeFocus : latest.current.selected);
+          if (isGateCloseView(site.id, activeFocus) || isNamsan(site.id) || fittedSites.includes(site.id)) {
+            focus.current(site.id === 'tour-128622' || isNamsan(site.id) ? activeFocus : latest.current.selected);
           }
           invalidate();
         });
