@@ -184,3 +184,33 @@ it('prioritizes Geunjeongjeon over nearby terraces when facing north in the pala
     ).candidates.find((item) => item.point.title === '근정문'),
   ).toBeDefined();
 });
+
+it('keeps Changgyeonggung greenhouse guidance active inside a square crop corner', async () => {
+  const { sites, matchingSite } = await import('../catalogue');
+  const { insideMap, distanceBearing, localMeters } = await import('../location');
+  const palace = sites.find((site) => site.title === '창경궁')!;
+  const greenhouse = palace.points.find((point) => point.title.includes('대온실'))!;
+  expect(greenhouse).toBeDefined();
+  expect(distanceBearing(greenhouse, palace).distance).toBeGreaterThan(palace.radius);
+  expect(insideMap(greenhouse, palace)).toBe(true);
+  expect(
+    nearbyCandidates(palace, { ...greenhouse, accuracy: 6, timestamp: Date.now() }, 0).reliable,
+  ).toBe(true);
+  expect(
+    matchingSite({
+      title: palace.title,
+      contentId: palace.contentIds[0],
+      latitude: greenhouse.lat,
+      longitude: greenhouse.lon,
+    })?.id,
+  ).toBe(palace.id);
+  const outside = {
+    lat: palace.lat,
+    lon: palace.lon + (palace.radius + 1) / (Math.cos((palace.lat * Math.PI) / 180) * 111320),
+  };
+  expect(insideMap(outside, palace)).toBe(false);
+  expect(localMeters(outside, palace).x).toBeCloseTo(palace.radius + 1);
+  expect(
+    nearbyCandidates(palace, { ...outside, accuracy: 6, timestamp: Date.now() }, 0).recommended,
+  ).toBeUndefined();
+});

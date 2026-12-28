@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { distanceBearing, type LocationFix } from './location';
+import { insideMap, distanceBearing, type LocationFix } from './location';
 import type { Site, TourPoint } from './types';
 export function headingDegrees(event: DeviceOrientationEvent): number | null {
   const ios = event as DeviceOrientationEvent & {
@@ -17,10 +17,7 @@ export function headingDegrees(event: DeviceOrientationEvent): number | null {
     : null;
 }
 export function nearbyCandidates(site: Site, fix: LocationFix, heading: number | null) {
-  const reliable =
-    fix.accuracy <= 35 &&
-    Date.now() - fix.timestamp < 30000 &&
-    distanceBearing(fix, site).distance <= site.radius;
+  const reliable = fix.accuracy <= 35 && Date.now() - fix.timestamp < 30000 && insideMap(fix, site);
   const nearby = site.points
     .map((point) => ({ point, ...distanceBearing(fix, point) }))
     .sort((a, b) => a.distance - b.distance);

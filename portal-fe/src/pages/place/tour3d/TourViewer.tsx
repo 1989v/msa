@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import KhSheet from '../../../components/shell/KhSheet';
 import type { PlaceLang } from '../../../api/placeApi';
 import type { Site } from './types';
-import { distanceBearing, localMeters, useLiveLocation } from './location';
+import { insideMap, distanceBearing, localMeters, useLiveLocation } from './location';
 import './tour3d.css';
 const TourCanvas = lazy(() => import('./TourCanvas'));
 export default function TourViewer({
@@ -23,6 +23,7 @@ export default function TourViewer({
   const detailLang = en && site.alternateId ? 'en' : 'ko';
   const siteTitle = en ? site.titleEn || site.title : site.title;
   const [selected, select] = useState(site.points[0]?.id ?? '');
+  const locationSection = useRef<HTMLElement>(null);
   const article = useRef<HTMLElement>(null);
   const onSelect = useCallback((id: string) => {
     select(id);
@@ -38,7 +39,7 @@ export default function TourViewer({
   const point = site.points.find((item) => item.id === selected);
   const direction = location.fix ? distanceBearing(location.fix, point ?? site) : null;
   const relative = location.fix ? localMeters(location.fix, site) : null;
-  const outside = relative ? Math.hypot(relative.x, relative.z) > site.radius : false;
+  const outside = location.fix ? !insideMap(location.fix, site) : false;
   const range = relative
     ? Math.max(site.radius, Math.abs(relative.x), Math.abs(relative.z), location.fix!.accuracy) *
       1.3
@@ -60,6 +61,21 @@ export default function TourViewer({
         </select>
       </label>
       <h2>{siteTitle}</h2>
+      <button
+        type="button"
+        onClick={() => {
+          locationSection.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+          locationSection.current?.focus({ preventScroll: true });
+        }}
+      >
+        {site.points.length
+          ? en
+            ? 'Nearby guides'
+            : '내 주변 해설'
+          : en
+            ? 'My location'
+            : '내 위치'}
+      </button>
       {detailId && (
         <a href={attractionPath(detailLang, detailId)}>
           {en
@@ -183,7 +199,7 @@ export default function TourViewer({
           ODbL 1.0
         </a>
       </p>
-      <section>
+      <section ref={locationSection} tabIndex={-1} aria-label={en ? 'My location' : '내 위치'}>
         <h3>{en ? 'My location' : '내 위치'}</h3>
         <p>
           {en
@@ -250,7 +266,13 @@ export default function TourViewer({
                   : '북쪽이 위인 상대 위치와 오차 범위 지도'
               }
             >
-              <circle className="tour3d-area" r={(site.radius / range) * 100} />
+              <rect
+                className="tour3d-area"
+                x={(-site.radius / range) * 100}
+                y={(-site.radius / range) * 100}
+                width={(site.radius / range) * 200}
+                height={(site.radius / range) * 200}
+              />
               <text x="0" y="-96" textAnchor="middle">
                 N
               </text>
@@ -273,13 +295,15 @@ export default function TourViewer({
           </>
         )}
       </section>
-      <NearbyGuide
-        site={site}
-        fix={location.fix}
-        locationActive={location.active}
-        en={en}
-        onSelect={onSelect}
-      />
+      {site.points.length > 0 && (
+        <NearbyGuide
+          site={site}
+          fix={location.fix}
+          locationActive={location.active}
+          en={en}
+          onSelect={onSelect}
+        />
+      )}
     </KhSheet>
   );
 }

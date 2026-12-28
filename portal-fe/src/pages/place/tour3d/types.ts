@@ -21,6 +21,7 @@ export interface Site {
   sidoCode: string;
   lat: number;
   lon: number;
+  /** Half-width of the square data crop in local metres. */
   radius: number;
   aliases: string[];
   contentIds: string[];

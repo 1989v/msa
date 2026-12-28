@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildTourScene } from './scene';
 import type { Site } from './types';
-import { localMeters, type LocationFix } from './location';
+import { insideMap, localMeters, type LocationFix } from './location';
 export default function TourCanvas({
   site,
   selected,
@@ -114,7 +114,7 @@ export default function TourCanvas({
           user.visible = false;
           if (!value) return;
           const p = localMeters(value, site);
-          if (Math.hypot(p.x, p.z) > site.radius) return;
+          if (!insideMap(value, site)) return;
           user.position.set(p.x, model.heightAt(p.x, p.z) + 3, p.z);
           accuracy.scale.setScalar(Math.max(0.1, value.accuracy));
           dot.position.y = 8;

@@ -85,56 +85,61 @@ export function TourAttractionEntry({
 export default function TourDirectory({ lang, sidoCode }: { lang: PlaceLang; sidoCode?: string }) {
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const tour = useTour();
   const available = sites.filter((site) => !sidoCode || site.sidoCode === sidoCode);
   if (!available.length) return null;
   return (
     <section className="place-diorama">
-      <details>
+      <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>{lang === 'en' ? 'Explore places in 3D' : '관광지 3D 둘러보기'}</summary>
-        <label>
-          {lang === 'en' ? 'Region' : '지역'}{' '}
-          <select value={region} onChange={(e) => setRegion(e.target.value)}>
-            <option value="">{lang === 'en' ? 'All regions' : '전체 지역'}</option>
-            {[...new Set(available.map((site) => site.region))].map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>{' '}
-        <label>
-          {lang === 'en' ? 'Find a place' : '관광지 찾기'}{' '}
-          <input value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <ul className="tour3d-results">
-          {available
-            .filter(
-              (site) =>
-                (!region || site.region === region) &&
-                [site.title, site.titleEn || '', ...site.aliases].some((name) =>
-                  name.toLowerCase().includes(query.toLowerCase()),
-                ),
-            )
-            .map((site) => (
-              <li key={site.id}>
-                <button
-                  type="button"
-                  className="place-diorama-link"
-                  onClick={() => tour.open(site)}
-                >
-                  {lang === 'en' ? site.titleEn || site.title : site.title}
-                </button>{' '}
-                <small>
-                  {site.level === 'landmark'
-                    ? lang === 'en'
-                      ? 'Landmark model'
-                      : '관광지 모형'
-                    : lang === 'en'
-                      ? 'Surrounding 3D map'
-                      : '주변 3D 지도'}
-                </small>
-              </li>
-            ))}
-        </ul>
+        {expanded && (
+          <>
+            <label>
+              {lang === 'en' ? 'Region' : '지역'}{' '}
+              <select value={region} onChange={(e) => setRegion(e.target.value)}>
+                <option value="">{lang === 'en' ? 'All regions' : '전체 지역'}</option>
+                {[...new Set(available.map((site) => site.region))].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>{' '}
+            <label>
+              {lang === 'en' ? 'Find a place' : '관광지 찾기'}{' '}
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </label>
+            <ul className="tour3d-results">
+              {available
+                .filter(
+                  (site) =>
+                    (!region || site.region === region) &&
+                    [site.title, site.titleEn || '', ...site.aliases].some((name) =>
+                      name.toLowerCase().includes(query.toLowerCase()),
+                    ),
+                )
+                .map((site) => (
+                  <li key={site.id}>
+                    <button
+                      type="button"
+                      className="place-diorama-link"
+                      onClick={() => tour.open(site)}
+                    >
+                      {lang === 'en' ? site.titleEn || site.title : site.title}
+                    </button>{' '}
+                    <small>
+                      {site.level === 'landmark'
+                        ? lang === 'en'
+                          ? 'Landmark model'
+                          : '관광지 모형'
+                        : lang === 'en'
+                          ? 'Surrounding 3D map'
+                          : '주변 3D 지도'}
+                    </small>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
       </details>
       <Viewer site={tour.site} lang={lang} close={tour.close} />
     </section>

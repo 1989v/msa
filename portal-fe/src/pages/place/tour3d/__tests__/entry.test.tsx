@@ -54,7 +54,8 @@ describe('tour entry and identity', () => {
   });
   it('responds to browser back navigation without reopening or changing URL', async () => {
     render(<TourDirectory lang="ko" />);
-    fireEvent.click(screen.getByRole('button', { name: sites[0].title }));
+    fireEvent.click(screen.getByText('관광지 3D 둘러보기'));
+    fireEvent.click(await screen.findByRole('button', { name: sites[0].title }));
     expect(await screen.findAllByRole('dialog')).toHaveLength(1);
     window.history.replaceState(null, '', '/');
     fireEvent(window, new PopStateEvent('popstate'));

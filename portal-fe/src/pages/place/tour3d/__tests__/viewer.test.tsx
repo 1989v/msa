@@ -48,3 +48,14 @@ it('uses the English attraction detail route when available and labels a Korean-
   rerender(<TourViewer site={{ ...site, attractionId: '123' }} lang="en" onClose={() => {}} />);
   expect(screen.getByRole('link', { name: 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
 });
+
+it('jumps to nearby location controls without requesting location permission', () => {
+  const watchPosition = vi.fn();
+  vi.stubGlobal('navigator', { geolocation: { watchPosition, clearWatch: vi.fn() } });
+  try {
+    render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: '내 주변 해설' }));
+    expect(screen.getByRole('region', { name: '내 위치' })).toHaveFocus();
+    expect(watchPosition).not.toHaveBeenCalled();
+  } finally { cleanup(); vi.unstubAllGlobals(); }
+});

@@ -1,7 +1,7 @@
 import data from './sites.json';
 import type { Site } from './types';
 import type { Attraction } from '../../../api/placeApi';
-import { distanceBearing } from './location';
+import { insideMap } from './location';
 export const sites = data as Site[];
 export function matchingSite(
   attraction: Pick<Attraction, 'title' | 'latitude' | 'longitude' | 'contentId' | 'titleLocal'> &
@@ -23,7 +23,6 @@ export function matchingSite(
           )) &&
       Number.isFinite(attraction.latitude) &&
       Number.isFinite(attraction.longitude) &&
-      distanceBearing({ lat: attraction.latitude, lon: attraction.longitude }, site).distance <=
-        site.radius,
+      insideMap({ lat: attraction.latitude, lon: attraction.longitude }, site),
   );
 }

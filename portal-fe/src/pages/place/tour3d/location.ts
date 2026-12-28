@@ -1,18 +1,46 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-export interface Coordinate { lat: number; lon: number }
-export interface LocationFix extends Coordinate { accuracy: number; timestamp: number }
+export interface Coordinate {
+  lat: number;
+  lon: number;
+}
+export interface LocationFix extends Coordinate {
+  accuracy: number;
+  timestamp: number;
+}
 export function localMeters(point: Coordinate, origin: Coordinate) {
-  return { x: (point.lon - origin.lon) * Math.cos(origin.lat * Math.PI / 180) * 111320, z: -(point.lat - origin.lat) * 110574 };
+  return {
+    x: (point.lon - origin.lon) * Math.cos((origin.lat * Math.PI) / 180) * 111320,
+    z: -(point.lat - origin.lat) * 110574,
+  };
 }
 export function distanceBearing(from: Coordinate, to: Coordinate) {
   const rad = Math.PI / 180;
-  const p1 = from.lat * rad, p2 = to.lat * rad, dl = (to.lon - from.lon) * rad;
+  const p1 = from.lat * rad,
+    p2 = to.lat * rad,
+    dl = (to.lon - from.lon) * rad;
   const a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-  return { distance: 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))), bearing: (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / rad + 360) % 360 };
+  return {
+    distance: 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))),
+    bearing:
+      (Math.atan2(
+        Math.sin(dl) * Math.cos(p2),
+        Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl),
+      ) /
+        rad +
+        360) %
+      360,
+  };
 }
 export function validFix(position: GeolocationPosition): LocationFix | null {
   const { latitude: lat, longitude: lon, accuracy } = position.coords;
-  return Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180 && Number.isFinite(accuracy) && accuracy >= 0 ? { lat, lon, accuracy, timestamp: position.timestamp } : null;
+  return Number.isFinite(lat) &&
+    Math.abs(lat) <= 90 &&
+    Number.isFinite(lon) &&
+    Math.abs(lon) <= 180 &&
+    Number.isFinite(accuracy) &&
+    accuracy >= 0
+    ? { lat, lon, accuracy, timestamp: position.timestamp }
+    : null;
 }
 export function useLiveLocation() {
   const [fix, setFix] = useState<LocationFix | null>(null);
@@ -24,28 +52,54 @@ export function useLiveLocation() {
     generation.current++;
     if (watch.current !== null) navigator.geolocation?.clearWatch(watch.current);
     watch.current = null;
-    setActive(false); setFix(null); setError(null);
+    setActive(false);
+    setFix(null);
+    setError(null);
   }, []);
   const start = useCallback(() => {
     stop();
-    if (!navigator.geolocation) { setError(0); return; }
+    if (!navigator.geolocation) {
+      setError(0);
+      return;
+    }
     setActive(true);
     const token = generation.current;
-    watch.current = navigator.geolocation.watchPosition(position => {
-      if (token !== generation.current) return;
-      const next = validFix(position);
-      if (next) { setFix(next); setError(null); } else { setFix(null); setError(2); }
-    }, failure => {
-      if (token !== generation.current) return;
-      if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
-      watch.current = null;
-      generation.current++;
-      setActive(false); setFix(null); setError(failure.code);
-    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    watch.current = navigator.geolocation.watchPosition(
+      (position) => {
+        if (token !== generation.current) return;
+        const next = validFix(position);
+        if (next) {
+          setFix(next);
+          setError(null);
+        } else {
+          setFix(null);
+          setError(2);
+        }
+      },
+      (failure) => {
+        if (token !== generation.current) return;
+        if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
+        watch.current = null;
+        generation.current++;
+        setActive(false);
+        setFix(null);
+        setError(failure.code);
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
+    );
   }, [stop]);
-  useEffect(() => () => {
-    generation.current++;
-    if (watch.current !== null) navigator.geolocation?.clearWatch(watch.current);
-  }, []);
+  useEffect(
+    () => () => {
+      generation.current++;
+      if (watch.current !== null) navigator.geolocation?.clearWatch(watch.current);
+    },
+    [],
+  );
   return { fix, error, active, start, stop };
+}
+
+/** radius is the half-width of the square data crop, in local metres. */
+export function insideMap(point: Coordinate, site: Coordinate & { radius: number }) {
+  const local = localMeters(point, site);
+  return Math.abs(local.x) <= site.radius && Math.abs(local.z) <= site.radius;
 }
