@@ -6,6 +6,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import KhSheet from '../../../components/shell/KhSheet';
 import type { PlaceLang } from '../../../api/placeApi';
 import type { Site } from './types';
+import { hasTerrainElevation } from './elevation-sites';
 import { insideMap, distanceBearing, localMeters, useLiveLocation } from './location';
 import './tour3d.css';
 const TourCanvas = lazy(() => import('./TourCanvas'));
@@ -22,6 +23,7 @@ export default function TourViewer({
   const en = displayLang === 'en';
   const detailId = en && site.alternateId ? site.alternateId : site.attractionId;
   const detailLang = en && site.alternateId ? 'en' : 'ko';
+  const terrainSupported = hasTerrainElevation(site.id);
   const siteTitle = en ? site.titleEn || site.title : site.title;
   const [selected, select] = useState('');
   const [locationOpen, setLocationOpen] = useState(false);
@@ -94,13 +96,17 @@ export default function TourViewer({
       <details className="tour3d-about">
       <summary>{en ? 'About this map' : '지도 안내'}</summary>
       <p>
-        {site.level === 'map'
+        {terrainSupported
           ? en
-            ? 'A 3D map of nearby buildings and paths. Terrain elevation is not represented. Building details may differ from the site.'
-            : '주변 건물과 길의 배치를 보여 주는 지도입니다. 지형의 높낮이는 반영하지 않았습니다. 건물의 세부 모습은 실제와 다를 수 있습니다.'
-          : en
-            ? 'Landmark model. Unmeasured details are interpreted.'
-            : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
+            ? 'A 3D map with approximate terrain based on a 50 m elevation grid. Landmark platforms are simplified. Building heights and details may differ from the site.'
+            : '지형은 50m 간격의 높이 자료를 바탕으로 표현했으며, 건물 주변의 평지는 단순화했습니다. 건물 높이와 세부 모습은 실제와 다를 수 있습니다.'
+          : site.level === 'map'
+            ? en
+              ? 'A 3D map of nearby buildings and paths. Terrain elevation is not represented. Building details may differ from the site.'
+              : '주변 건물과 길의 배치를 보여 주는 지도입니다. 지형의 높낮이는 반영하지 않았습니다. 건물의 세부 모습은 실제와 다를 수 있습니다.'
+            : en
+              ? 'Landmark model. Unmeasured details are interpreted.'
+              : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
       </p>
       </details>
       <div className="tour3d-explorer">
@@ -219,6 +225,11 @@ export default function TourViewer({
         >
           ODbL 1.0
         </a>
+        {terrainSupported && <>{' · '}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">
+            {en ? 'Terrain: USGS SRTM / GMTED2010 via AWS' : '지형 출처: USGS SRTM / GMTED2010, AWS'}
+          </a>
+        </>}
       </p>
       <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => setLocationOpen(event.currentTarget.open)}>
       <summary>{site.points.length ? (en ? 'My location and nearby guides' : '내 위치와 주변 해설') : (en ? 'My location' : '내 위치')}</summary>

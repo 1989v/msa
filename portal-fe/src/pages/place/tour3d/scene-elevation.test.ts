@@ -3,9 +3,11 @@ import * as T from 'three'
 import { applySceneElevation, sampleElevation, terrainHeight } from './scene-elevation'
 import type { Site } from './types'
 import dem from './seoul-elevation.json'
+import { elevationSiteIds } from './elevation-sites'
 
 describe('Seoul source terrain',()=>{
   it('has source tile checksums and metre grid dimensions',()=>{
+    expect([...elevationSiteIds].sort()).toEqual(Object.keys(dem.grids).sort())
     expect(Object.keys(dem.tilesSha256).length).toBeGreaterThan(0)
     for(const grid of Object.values(dem.grids))expect(grid.metres).toHaveLength(grid.size**2)
     expect(Object.values(dem.tilesSha256).every(hash=>/^[0-9a-f]{64}$/.test(hash))).toBe(true)
@@ -26,6 +28,30 @@ describe('Seoul source terrain',()=>{
       expect(terrainHeight(id,100,0)).toBeCloseTo(sampleElevation(id,100,0)-sampleElevation(id,0,0),5)
       expect(Math.abs(terrainHeight(id,100,0))).toBeGreaterThan(1)
     }
+  })
+  it('leaves protected palace batches untouched without subdivision',()=>{
+    const root=new T.Group(),geometry=new T.PlaneGeometry(1300,1300)
+    geometry.rotateX(-Math.PI/2)
+    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial());mesh.name='paving';root.add(mesh)
+    const before=Array.from(geometry.getAttribute('position').array)
+    applySceneElevation(root,{id:'gyeongbokgung'} as Site)
+    expect(mesh.geometry).toBe(geometry)
+    expect(Array.from(geometry.getAttribute('position').array)).toEqual(before)
+    root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
+  })
+  it('moves mountain tree solids rigidly with one shared elevation offset',()=>{
+    const root=new T.Group(),geometry=new T.IcosahedronGeometry(4,1)
+    geometry.translate(100,5,100)
+    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial());mesh.name='leaf';root.add(mesh)
+    const p=geometry.getAttribute('position'),before=Array.from(p.array)
+    applySceneElevation(root,{id:'tour-126479'} as Site)
+    const delta=p.getY(0)-before[1]
+    for(let i=0;i<p.count;i++){
+      expect(p.getX(i)).toBe(before[i*3])
+      expect(p.getZ(i)).toBe(before[i*3+2])
+      expect(p.getY(i)-before[i*3+1]).toBeCloseTo(delta,4)
+    }
+    root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
   })
   it('provides a finite upward terrain mesh before height queries',()=>{
     const root=new T.Group()

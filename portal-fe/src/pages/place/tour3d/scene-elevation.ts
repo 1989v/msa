@@ -2,6 +2,7 @@ import * as T from 'three'
 import elevation from './seoul-elevation.json'
 import { palette } from './scene-geometry'
 import type { Site } from './types'
+import { hasTerrainElevation } from './elevation-sites'
 
 type Grid = { extent:number; spacing:number; size:number; metres:number[] }
 const grids:Record<string,Grid> = elevation.grids
@@ -54,17 +55,22 @@ function conformSurface(mesh:T.Mesh,id:string) {
  */
 export function applySceneElevation(root:T.Group,site:Site):void {
   const grid=grids[site.id]
-  if(!grid)return
+  if(!hasTerrainElevation(site.id)||!grid)return
   for(const object of root.children){
     if(!(object instanceof T.Mesh))continue
+    if(site.id==='gyeongbokgung'){
+      object.geometry.computeBoundingBox()
+      const b=object.geometry.boundingBox!
+      if(Math.max(Math.abs(b.min.x),Math.abs(b.max.x),Math.abs(b.min.z),Math.abs(b.max.z))<=715)continue
+    }
     if(['paving','grass','asphalt','soil','water'].includes(object.name)){conformSurface(object,site.id);continue}
     const p=object.geometry.getAttribute('position')
     // Translate each connected solid rigidly, never bend vertical structures.
     // Projected coordinates join top/bottom faces of walls and tree trunks.
-    const parent=Array.from({length:p.count/3},(_,i)=>i),seen=new Map<string,number>()
+    const parent=Array.from({length:p.count/3},(_,i)=>i),seen=new Map<number,number>()
     const find=(n:number):number=>{while(parent[n]!==n){parent[n]=parent[parent[n]];n=parent[n]}return n}
     for(let i=0;i<p.count;i++){
-      const key=`${p.getX(i).toFixed(3)},${p.getZ(i).toFixed(3)}`,tri=Math.floor(i/3),other=seen.get(key)
+      const key=Math.round(p.getX(i)*1000)*20000001+Math.round(p.getZ(i)*1000),tri=Math.floor(i/3),other=seen.get(key)
       if(other!==undefined)parent[find(tri)]=find(other);else seen.set(key,tri)
     }
     const boxes=new Map<number,{x0:number;x1:number;z0:number;z1:number}>()
@@ -73,26 +79,31 @@ export function applySceneElevation(root:T.Group,site:Site):void {
       if(b){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z)}
       else boxes.set(key,{x0:x,x1:x,z0:z,z1:z})
     }
-    for(let i=0;i<p.count;i++){
-      const b=boxes.get(find(Math.floor(i/3)))!
-      p.setY(i,p.getY(i)+terrainHeight(site.id,(b.x0+b.x1)/2,(b.z0+b.z1)/2))
-    }
+    // One DEM sample per connected solid. Numeric projected coordinates avoid
+    // allocating a string for every face of every crown in mountain vegetation.
+    const offsets=new Map<number,number>()
+    for(const [key,b] of boxes)offsets.set(key,terrainHeight(site.id,(b.x0+b.x1)/2,(b.z0+b.z1)/2))
+    for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+offsets.get(find(Math.floor(i/3)))!)
     p.needsUpdate=true;object.geometry.computeBoundingBox()
 
   }
   const vertices:number[]=[],colors:number[]=[],step=grid.spacing
   const soil=new T.Color(palette.soil),wood=new T.Color(palette.leaf),grass=new T.Color(palette.grass),rock=new T.Color(palette.stone)
-  for(let z=-grid.extent;z<grid.extent;z+=step)for(let x=-grid.extent;x<grid.extent;x+=step){
-    // Winding faces up, matching the downward surface query in scene.ts.
-    for(const [px,pz] of [[x,z],[x,z+step],[x+step,z],[x+step,z],[x,z+step],[x+step,z+step]]){
-      const h=terrainHeight(site.id,px,pz)
-      vertices.push(px,h,pz)
-      const slope=Math.hypot(terrainHeight(site.id,px+25,pz)-terrainHeight(site.id,px-25,pz),terrainHeight(site.id,px,pz+25)-terrainHeight(site.id,px,pz-25))/50
-      const isPalace=site.id==='gyeongbokgung',distance=Math.max(Math.abs(px),Math.abs(pz))
-      const color=grass.clone().lerp(wood,smooth((sampleElevation(site.id,px,pz)-70)/180)*.75).lerp(rock,smooth((slope-.35)/.8)*.6)
-      if(isPalace)color.lerp(soil,1-smooth((distance-715)/180))
-      // Distant slopes share the muted material family; no fabricated texture.
-      color.lerp(soil,smooth((distance/grid.extent-.65)/.35)*.25)
+  // Shade each grid vertex once rather than once for each adjacent triangle.
+  const samples:{h:number;color:T.Color}[]=[]
+  for(let z=-grid.extent;z<=grid.extent;z+=step)for(let x=-grid.extent;x<=grid.extent;x+=step){
+    const h=terrainHeight(site.id,x,z)
+    const slope=Math.hypot(terrainHeight(site.id,x+25,z)-terrainHeight(site.id,x-25,z),terrainHeight(site.id,x,z+25)-terrainHeight(site.id,x,z-25))/50
+    const isPalace=site.id==='gyeongbokgung',distance=Math.max(Math.abs(x),Math.abs(z))
+    const color=grass.clone().lerp(wood,smooth((sampleElevation(site.id,x,z)-70)/180)*.75).lerp(rock,smooth((slope-.35)/.8)*.6)
+    if(isPalace)color.lerp(soil,1-smooth((distance-715)/180))
+    color.lerp(soil,smooth((distance/grid.extent-.65)/.35)*.25)
+    samples.push({h,color})
+  }
+  for(let j=0;j<grid.size-1;j++)for(let i=0;i<grid.size-1;i++){
+    for(const [ix,iz] of [[i,j],[i,j+1],[i+1,j],[i+1,j],[i,j+1],[i+1,j+1]]){
+      const {h,color}=samples[iz*grid.size+ix]
+      vertices.push(ix*step-grid.extent,h,iz*step-grid.extent)
       colors.push(color.r,color.g,color.b)
     }
   }
