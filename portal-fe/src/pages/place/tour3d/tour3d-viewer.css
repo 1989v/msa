@@ -28,7 +28,7 @@
 .tour3d-viewer .tour3d-introduction p { line-height:1.85; font-size:.9375rem; white-space:pre-line; }
 .tour3d-viewer .tour3d-introduction { border-bottom:1px solid var(--ko-border-subtle); padding-bottom:1.25rem; margin-bottom:1.25rem; }
 .tour3d-viewer .tour3d-introduction > a { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.8125rem; }
-.tour3d-viewer .tour3d-intro-more { font-size:.8125rem; }
+.tour3d-viewer .tour3d-intro-toggle { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; padding:.5rem .75rem; border:1px solid var(--ko-border-subtle); background:var(--ko-surface-1); color:var(--ko-accent-text); font-size:.8125rem; }
 .tour3d-viewer .tour3d-about p,.tour3d-viewer .tour3d-location-details p { max-width:65ch; line-height:1.6; }
 .tour3d-viewer .tour3d-attribution { overflow-wrap:anywhere; line-height:1.6; }
 .tour3d-viewer .tour3d-location-details { margin-block-start:1rem; }

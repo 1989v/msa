@@ -95,8 +95,9 @@ it.each(['ko', 'en'] as const)('shows map-only guidance without empty place or a
   render(<TourViewer site={{ ...site, attractionId: '123', points: [] }} lang={lang} onClose={() => {}} />);
   await screen.findByText('3D canvas');
   expect(screen.queryByText(/전체 장소|All places|이름을 눌러|Tap a name/)).toBeNull();
-  expect(await screen.findByText(lang === 'ko' ? /A cached introduction/ : /discover its places below/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: lang === 'ko' ? '관광지 상세 소개 보기' : 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
+  expect(await screen.findByText(lang === 'ko' ? /A cached introduction/ : /Explore the buildings and paths/)).toBeInTheDocument();
+  if (lang === 'en') expect(screen.getByRole('link', { name: 'Read the attraction introduction (Korean)' })).toHaveAttribute('href', '/attractions/123');
+  else expect(screen.queryByRole('link', { name: '관광지 상세 소개 보기' })).toBeNull();
   expect(screen.queryByRole('link', { name: /Listen|오디에서/ })).toBeNull();
 });
 
