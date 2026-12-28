@@ -246,8 +246,11 @@ def prepare(payload, center, radius, store_points=()):
 def in_store_points(state):
     points = []
     for row in state.get("stores", []):
-        display = row["display"]
-        if display.get("membership", {}).get("status") != "IN":
+        display, source = row["display"], row["source"]
+        # Shops a boundary took in must not shape the next one, or a derived boundary grows by its
+        # margin on every run. An operator's decision still counts.
+        judged = source if source["judgedBy"] == "BOUNDARY" else display
+        if judged["membership"]["status"] != "IN":
             continue
         coordinate = display.get("coordinate") or {}
         lat, lng = coordinate.get("latitude"), coordinate.get("longitude")

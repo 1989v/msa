@@ -27,7 +27,7 @@ def response(*elements):
 
 def state(mid=1, kind="STREET", points=()):
     return {"market": {"id": mid, "latitude": CENTER[0], "longitude": CENTER[1], "marketType": kind},
-            "stores": [{"source": {"unused": "preserved"}, "display": {
+            "stores": [{"source": {"membership": {"status": "IN"}, "judgedBy": None}, "display": {
                 "membership": {"status": "IN"}, "coordinate": {"latitude": p[0], "longitude": p[1]}}} for p in points]}
 
 
@@ -101,9 +101,33 @@ def test_fetched_at_is_a_local_date_time_without_offset():
 
 def test_existing_store_projection_only_uses_in_display_coordinates():
     sample = state(points=POLYGON[:-1])
-    sample["stores"] += [{"display":{"membership":{"status":"OUT"},"coordinate":{"latitude":0,"longitude":0}}},
-                          {"display":{"membership":{"status":"IN"},"coordinate":None}}]
+    source = {"membership": {"status": "OUT"}, "judgedBy": None}
+    sample["stores"] += [{"source":source,"display":{"membership":{"status":"OUT"},"coordinate":{"latitude":0,"longitude":0}}},
+                          {"source":source,"display":{"membership":{"status":"IN"},"coordinate":None}}]
     assert osm.in_store_points(sample) == POLYGON[:-1]
+
+
+def test_derived_boundary_does_not_grow_when_the_job_runs_again():
+    # Shops continue every 11m past the ingested market, so each 20m margin reaches one more of them.
+    stores = [{"source": {"membership": {"status": "IN" if i < 3 else "OUT"}, "judgedBy": None},
+               "display": {"membership": {"status": "IN" if i < 3 else "OUT"},
+                           "coordinate": {"latitude": 37.5+i*.0001, "longitude": 127+(i%2)*.0001}}} for i in range(12)]
+    def rerun():
+        polygon = osm.derived_boundary(osm.in_store_points({"stores": stores}))["polygon"]
+        for row in stores:  # What place does after every write.
+            point = [row["display"]["coordinate"][axis] for axis in ("latitude","longitude")]
+            row["source"]["judgedBy"] = "BOUNDARY"
+            row["display"]["membership"] = {"status": "IN" if osm.contains(point, polygon) else "OUT"}
+        return polygon
+    first = rerun()
+    assert sum(row["display"]["membership"]["status"] == "IN" for row in stores) > 3
+    assert rerun() == first
+
+
+def test_operator_decision_shapes_the_derived_boundary():
+    row = {"source": {"membership": {"status": "OUT"}, "judgedBy": "OVERRIDE"},
+           "display": {"membership": {"status": "IN"}, "coordinate": {"latitude": 37.5, "longitude": 127.0}}}
+    assert osm.in_store_points({"stores": [row]}) == [[37.5,127.0]]
 
 
 def extract(ways, relations=()):
