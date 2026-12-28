@@ -6,7 +6,7 @@ name: ci
 #   - compile-gate       : 구조 게이트(verifyArchitecture) + Kotlin/Java 컴파일 검증 + 온톨로지 파일 검사(모든 푸시)
 #   - test-gate          : 변경된 JVM 서비스만 ./gradlew test (PR 전용)
 #   - frontend-gate      : portal-fe tsc --noEmit + vitest run
-#   - place-ingest-gate  : 장소 수집(파이썬) 테스트. k8s 매니페스트·place 도메인도 읽어 모든 푸시에서 돈다
+#   - ingest-gate        : 장소·랭킹 수집(파이썬) 테스트. place 는 k8s 매니페스트·place 도메인도 읽어 모든 푸시에서 돈다
 #   - yaml-validate      : application*.yml syntax + duplicate key 검증
 #   - kustomize-validate : k8s overlay 렌더 검증
 #
@@ -425,13 +425,17 @@ jobs:
           git diff --exit-code -- search/app/src/test/resources/render/attraction-hreflang-golden.json
           test -z "$(git status --porcelain -- search/app/src/test/resources/render/attraction-hreflang-golden.json)"
 
-  place-ingest-gate:
-    name: place-ingest 테스트
+  ingest-gate:
+    name: ${{ matrix.service }}-ingest 테스트
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [place, ranking]
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/ci/place-ingest-test.sh
+      - run: scripts/ci/ingest-test.sh ${{ matrix.service }}
 
   yaml-validate:
     name: application*.yml syntax check

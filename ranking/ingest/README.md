@@ -30,9 +30,13 @@ python3 -m src.main --job=gas-boards      # 적재분으로 보드 스냅샷 생
 ## 검증
 
 ```bash
+scripts/ci/ingest-test.sh ranking   # 전체 테스트(운영 이미지와 같은 파이썬, Docker 필요)
+cd ranking/ingest
 python3 -m tests.test_katec    # KATEC → WGS84 골든 좌표 (PROJ 대비 4cm 이내)
 python3 -m tests.smoke_test    # 가짜 API 로 수집 경로 E2E
 ```
+
+전체 테스트는 모든 푸시의 `ci.yml` 과 이미지 빌드 직전(`images.yml`)에 돌고, 실패하면 이미지를 굽지 않는다.
 
 ## 좌표 — 이 잡에서 가장 조용히 틀리는 곳
 

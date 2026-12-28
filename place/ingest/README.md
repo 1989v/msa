@@ -224,7 +224,7 @@ chmod 600 ~/.config/1989v/tour.env
 ## 배포 전 확인
 
 ```bash
-scripts/ci/place-ingest-test.sh                 # 전체 테스트(운영 이미지와 같은 파이썬, Docker 필요)
+scripts/ci/ingest-test.sh place                 # 전체 테스트(운영 이미지와 같은 파이썬, Docker 필요)
 cd place/ingest && python3 -m tests.smoke_test
 ```
 

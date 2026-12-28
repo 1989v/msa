@@ -395,8 +395,8 @@ jobs:
             if [[ "$svc" == "season-walk" ]]; then
               node --test "$ctx"/tests/*.test.mjs
             fi
-            if [[ "$svc" == "place-ingest" ]]; then
-              scripts/ci/place-ingest-test.sh
+            if [[ "$svc" == "place-ingest" || "$svc" == "ranking-ingest" ]]; then
+              scripts/ci/ingest-test.sh "${svc%-ingest}"
             fi
             echo "── docker buildx build → $REGISTRY/$svc:$TAG"
             # FE 는 OAuth client_id 를 빌드 타임에 굽는다(Vite 는 런타임 주입이 안 된다).
