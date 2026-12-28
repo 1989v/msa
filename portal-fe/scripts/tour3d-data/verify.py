@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Functional dataset checks, not a claim of independent survey accuracy."""
-import json, math, os, sys
+import json, math, sys
 try:
     from geometry import polygon
 except ImportError:
-    prepared = __import__('pathlib').Path('/tmp/jeju-source-1224/.venv/bin/python')
-    if prepared.exists() and str(prepared) != sys.executable:
-        os.execv(str(prepared), [str(prepared), __file__, *sys.argv[1:]])
-    raise SystemExit('Strict gate requires Shapely. Install shapely or use the documented prepared Python.')
+    raise SystemExit('Strict geometry gate requires Shapely 2.x. Use a Python environment with Shapely installed; see README.md.')
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text())

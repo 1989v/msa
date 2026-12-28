@@ -32,7 +32,7 @@ Python dependencies: `osmium`, `shapely`. With the prepared local environment:
 ```sh
 mkdir -p /tmp/kr-travel-1228/tour3d
 /tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/extract.py /tmp/jeju-source-1224/korea.osm.pbf --site gyeongbokgung
-python3 portal-fe/scripts/tour3d-data/verify.py
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py
 node portal-fe/scripts/lint-ui-copy.mjs
 ```
 
@@ -111,7 +111,7 @@ This is uncompressed payload size, not a browser performance benchmark.
 python3 portal-fe/scripts/tour3d-data/select-sites.py
 /tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/extract-all.py /tmp/jeju-source-1224/korea.osm.pbf
 /tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/assemble.py
-python3 portal-fe/scripts/tour3d-data/verify.py
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py
 ```
 
 The national extractor skips existing JSON files; regenerating an existing site
@@ -154,7 +154,7 @@ To rebuild descriptions and coverage from the existing crop evidence only:
 
 ```sh
 /tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/assemble.py
-python3 portal-fe/scripts/tour3d-data/verify.py
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py
 node portal-fe/scripts/lint-ui-copy.mjs
 ```
 
@@ -181,14 +181,16 @@ Audio links exist only where the relevant official audio entry was verified.
 
 ## Strict geometry and coverage audit
 
-`python3 portal-fe/scripts/tour3d-data/verify.py --audit` runs the strict gate and
+`/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py --audit` runs the strict gate and
 prints per-site KO/EN written-point counts, official guide-link counts, map-only
 status and building/path/area counts, followed by totals. Guide links refer to
 pages, not playable audio assets. Shape counts measure crop coverage, not complete
 estate coverage or independent fidelity. Missing guides and missing written
-points remain separate. This command uses Shapely; on the prepared workstation
-it automatically re-executes `/tmp/jeju-source-1224/.venv/bin/python` if ordinary
-Python lacks it. Elsewhere install Shapely 2.x; absence fails explicitly.
+points remain separate. This command requires Shapely 2.x in the selected interpreter and fails clearly
+when it is absent. It never selects or executes another interpreter automatically.
+On this workstation use the explicitly selected prepared interpreter:
+`/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py --audit`.
+Elsewhere install Shapely 2.x in your chosen environment.
 
 The gate validates positive polygon area, topology including holes, closure,
 finite coordinates and crop bounds. The exporter repairs rounding artifacts with
@@ -199,7 +201,7 @@ idempotent cleanup to existing exports and test it:
 ```sh
 /tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/repair.py
 /tmp/jeju-source-1224/.venv/bin/python -m unittest discover -s portal-fe/scripts/tour3d-data -p 'test_*.py'
-python3 portal-fe/scripts/tour3d-data/verify.py --audit
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/verify.py --audit
 ```
 
 The 2026-12-28 cleanup fixes two clipped-edge self-intersections and removes three
