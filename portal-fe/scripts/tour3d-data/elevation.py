@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the compact Seoul DEM. Requires Pillow; no service keys or telemetry.
+"""Rebuild the compact attraction DEM. Requires Pillow; no service keys or telemetry.
 AWS Terrain Tiles Terrarium, z12 (~30 m pixels at Seoul). Bilinear sampling into
 50 m local grids. Datum/accuracy are inherited from the source, not surveyed.
 Source attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
@@ -42,12 +42,22 @@ def elevation(lat, lon):
     return (pixel(ix,iy)*(1-fx)+pixel(ix+1,iy)*fx)*(1-fy)+(pixel(ix,iy+1)*(1-fx)+pixel(ix+1,iy+1)*fx)*fy
 
 out = {'source': 'AWS Terrain Tiles / Mapzen Terrarium', 'attribution': 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'zoom':12, 'credit':'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey', 'grids':{}}
-for site_id,extent in [('gyeongbokgung',2700),('tour-126535',1600),('tour-809190',1600),('tour-126479',1600)]:
+# Existing Seoul grids retain their original resolution and values. New crops
+# use a 33 x 33 grid: source relief, at most 2,048 terrain triangles per site.
+CROPS = [('gyeongbokgung',2700,50),('tour-126535',1600,50),('tour-809190',1600,50),('tour-126479',1600,50),
+ ('tour-126435',1200,75),
+ ('tour-1102845',800,50),('tour-129501',800,50),('tour-128866',800,50),
+ ('tour-126848',800,50),('tour-1997221',800,50),('tour-125449',1600,100),
+ ('tour-125773',800,50),('tour-125586',1600,100),('tour-125906',1200,75),
+ ('tour-126166',1200,75),('tour-126438',800,50),('tour-126437',800,50)]
+for site_id,extent,spacing in CROPS:
     s=next(s for s in SITES if s['id']==site_id)
-    spacing=50
     n=extent*2//spacing+1
     sx=111320*math.cos(math.radians(s['lat']))
     values=[round(elevation(s['lat']-z/110574,s['lon']+x/sx),1) for z in range(-extent,extent+1,spacing) for x in range(-extent,extent+1,spacing)]
+    # Whole-metre new grids avoid false sub-metre precision and bound payload.
+    if site_id not in {'gyeongbokgung','tour-126535','tour-809190','tour-126479'}:
+        values=[round(v) for v in values]
     out['grids'][site_id]={'lat':s['lat'],'lon':s['lon'],'extent':extent,'spacing':spacing,'size':n,'metres':values}
 out['tilesSha256']=sources
 path=ROOT/'src/pages/place/tour3d/seoul-elevation.json'

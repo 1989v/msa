@@ -328,3 +328,32 @@ the original per-site geometry evidence. A newer PBF with moved or deleted nodes
 fails instead of silently replacing the checked coordinates.
 
 Final scoped source review adds Bukchon views 3/4/5, the Statue of Brothers, Lotte World Folk Museum and the Samjeondo Monument beside the lake (explicitly outside Seoul Sky). Broken or generic links for Park No-soo Museum, Daeo Bookstore and Myeongdong Theater were replaced with object-specific official sources. **51 additions across 29 Seoul sites; 239 points total; 17 Seoul sites remain single-point.** Named supplementary-node evidence was successfully rebuilt from the local PBF (6 nodes), and the complete geometry/source verifier passed.
+
+### Source terrain crops (2026-12-28)
+
+`elevation.py` preserves the four original Seoul grids and adds 13 source-derived
+crops: Seongsan, Ihwa, Naksan Park, Gilsangsa, Yonggungsa, Gamcheon,
+Namhansanseong, Naksansa, Seoraksan (Osaek approach), Beopjusa, Bulguksa,
+Cheonjiyeon and Jeongbang. Each new crop is 33×33 whole-metre samples, resampled
+from Terrarium z12 at 50, 75 or 100 metres. Maximum new terrain size is 2,048
+triangles per crop; the complete source JSON is about 183 KB uncompressed.
+
+Horizontal anchors come from each site's existing GPS coordinate; local X points
+east and local Z south. The Seoraksan coordinate is the Osaek approach (centre
+440 m), not Daecheongbong or Ulsanbawi. Source mountain relief ranges 291–1,070 m
+in that crop. Seongsan's highest sample is north of the tourism coordinate
+(-75,-225 local metres, 148 m absolute); Gamcheon's source range is 20–306 m.
+
+Visual-only KTO references supplied in this session: `103-0.jpg` confirms the
+Seongsan cone with low approach and marine cliff; `62-0.jpg` confirms Gamcheon's
+stacked buildings on opposing slopes. `85-0.jpg` shows a temple/wooded mountain
+setting but does not establish a summit silhouette. These photos are not embedded,
+used as textures, or sufficient for photogrammetry. Source tile URLs and SHA256
+checksums are embedded in `seoul-elevation.json`; attribution remains unchanged.
+
+Coastal negative DEM samples are interpolation artefacts, not bathymetry: the
+renderer clamps them to the absolute sea datum, colors those samples as water,
+and retains mapped coastal water as a level surface. The coarse DEM cannot resolve
+vertical sea cliffs, narrow waterfalls, terraces or a detailed crater rim; no such
+features are inferred from the height samples. Existing mapped polygon holes,
+path geometry and rigid building batches retain their existing representation.

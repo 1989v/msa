@@ -38,6 +38,31 @@ describe('Seoul source terrain',()=>{
       expect(Math.abs(terrainHeight(id,100,0))).toBeGreaterThan(1)
     }
   })
+  it('anchors new crops geographically with bounded source grids',()=>{
+    for(const id of ['tour-126435','tour-1997221','tour-125586','tour-129501'] as const){
+      const grid=dem.grids[id]
+      expect(grid.size).toBe(33)
+      expect(grid.spacing*(grid.size-1)).toBe(grid.extent*2)
+      expect(terrainHeight(id,0,0)).toBe(0)
+      expect(sampleElevation(id,0,0)).toBe(grid.metres[(grid.metres.length-1)/2])
+    }
+    // Cone north of tourist coordinate; sea east. No invented summit relocation.
+    expect(sampleElevation('tour-126435',-75,-225)).toBeGreaterThan(140)
+    expect(sampleElevation('tour-126435',1200,0)).toBe(0)
+    expect(sampleElevation('tour-125586',0,0)).toBe(440)
+    expect(sampleElevation('tour-125586',1100,-1600)).toBeGreaterThan(1000)
+    expect(sampleElevation('tour-1997221',0,0)).toBe(148)
+    expect(sampleElevation('tour-1997221',300,800)).toBeGreaterThan(300)
+  })
+  it('keeps mapped coastal water level at the sea datum',()=>{
+    const root=new T.Group(),geometry=new T.PlaneGeometry(100,100)
+    geometry.rotateX(-Math.PI/2)
+    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial());mesh.name='water';root.add(mesh)
+    applySceneElevation(root,{id:'tour-126435'} as Site)
+    const p=mesh.geometry.getAttribute('position')
+    for(let i=0;i<p.count;i++)expect(p.getY(i)).toBeCloseTo(-99,5)
+    root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
+  })
   it('leaves protected palace batches untouched without subdivision',()=>{
     const root=new T.Group(),geometry=new T.PlaneGeometry(1300,1300)
     geometry.rotateX(-Math.PI/2)

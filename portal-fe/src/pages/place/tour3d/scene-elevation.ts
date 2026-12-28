@@ -7,6 +7,9 @@ import { hasTerrainElevation } from './elevation-sites'
 
 type Grid = { extent:number; spacing:number; size:number; metres:number[] }
 const grids:Record<string,Grid> = elevation.grids
+// Terrarium is a land DEM, not bathymetry. Negative ocean interpolation
+// artefacts are clamped to sea level only in these coastal crops.
+const coastalSites=new Set(['tour-126435','tour-126848','tour-125773','tour-126438','tour-126437'])
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 const smooth=(v:number)=>{const t=clamp(v,0,1);return t*t*(3-2*t)}
 
@@ -19,7 +22,8 @@ export function sampleElevation(id:string,x:number,z:number):number {
   const u=clamp((x+g.extent)/g.spacing,0,g.size-1),v=clamp((z+g.extent)/g.spacing,0,g.size-1)
   const i=Math.min(g.size-2,Math.floor(u)),j=Math.min(g.size-2,Math.floor(v)),a=u-i,b=v-j
   const h=(dx:number,dz:number)=>g.metres[(j+dz)*g.size+i+dx]
-  return (h(0,0)*(1-a)+h(1,0)*a)*(1-b)+(h(0,1)*(1-a)+h(1,1)*a)*b
+  const metres=(h(0,0)*(1-a)+h(1,0)*a)*(1-b)+(h(0,1)*(1-a)+h(1,1)*a)*b
+  return coastalSites.has(id)?Math.max(0,metres):metres
 }
 
 /** Local datum keeps the landmark and camera at their existing relative height.
@@ -70,6 +74,12 @@ export function applySceneElevation(root:T.Group,site:Site):void {
       const b=object.geometry.boundingBox!
       if(Math.max(Math.abs(b.min.x),Math.abs(b.max.x),Math.abs(b.min.z),Math.abs(b.max.z))<=715)continue
     }
+    if(object.name==='water'&&coastalSites.has(site.id)){
+      // Mapped coastal water retains one sea datum; do not drape it over hills.
+      const p=object.geometry.getAttribute('position'),datum=sampleElevation(site.id,0,0)
+      for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-datum)
+      p.needsUpdate=true;object.geometry.computeBoundingBox();continue
+    }
     if(['paving','grass','asphalt','soil','water'].includes(object.name)){conformSurface(object,site.id);continue}
     const p=object.geometry.getAttribute('position')
     // Translate each connected solid rigidly, never bend vertical structures.
@@ -95,6 +105,7 @@ export function applySceneElevation(root:T.Group,site:Site):void {
 
   }
   const vertices:number[]=[],colors:number[]=[],step=grid.spacing
+  const sea=new T.Color(palette.water)
   const soil=new T.Color(palette.soil),wood=new T.Color(palette.leaf),grass=new T.Color(palette.grass),rock=new T.Color(palette.stone)
   // Shade each grid vertex once rather than once for each adjacent triangle.
   const samples:{h:number;color:T.Color}[]=[]
@@ -107,6 +118,7 @@ export function applySceneElevation(root:T.Group,site:Site):void {
     if(isNamsan(site.id))color.lerp(wood,.72)
     if(isPalace)color.lerp(soil,1-smooth((distance-715)/180))
     color.lerp(soil,smooth((distance/grid.extent-.65)/.35)*.25)
+    if(coastalSites.has(site.id)&&sampleElevation(site.id,nx,nz)===0)color.copy(sea)
     samples.push({h,color})
   }
   for(let j=0;j<grid.size-1;j++)for(let i=0;i<grid.size-1;i++){
