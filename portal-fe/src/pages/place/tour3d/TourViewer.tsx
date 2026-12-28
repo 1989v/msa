@@ -1,5 +1,6 @@
 import { attractionPath } from '../../../seo/copy.mjs';
 import NearbyGuide from './NearbyGuide';
+import { koreaSeason } from './season';
 import { pointTitle } from './heading';
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import KhSheet from '../../../components/shell/KhSheet';
@@ -31,7 +32,7 @@ export default function TourViewer({
   }, []);
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
-  const [season, setSeason] = useState(() => Math.floor(((new Date().getMonth() + 1) % 12) / 3));
+  const [season, setSeason] = useState(() => koreaSeason());
   const [hour, setHour] = useState(() => new Date().getHours());
   const location = useLiveLocation();
   const point = site.points.find((item) => item.id === selected);

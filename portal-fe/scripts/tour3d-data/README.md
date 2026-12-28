@@ -178,3 +178,30 @@ ODII originals were reviewed from the local `more/ko-*.html.json` and
 sources. The publishable factual manifest remains `curated-points.json` and can
 be assembled with the existing geometry evidence using the command above.
 Audio links exist only where the relevant official audio entry was verified.
+
+## Strict geometry and coverage audit
+
+`python3 portal-fe/scripts/tour3d-data/verify.py --audit` runs the strict gate and
+prints per-site KO/EN written-point counts, official guide-link counts, map-only
+status and building/path/area counts, followed by totals. Guide links refer to
+pages, not playable audio assets. Shape counts measure crop coverage, not complete
+estate coverage or independent fidelity. Missing guides and missing written
+points remain separate. This command uses Shapely; on the prepared workstation
+it automatically re-executes `/tmp/jeju-source-1224/.venv/bin/python` if ordinary
+Python lacks it. Elsewhere install Shapely 2.x; absence fails explicitly.
+
+The gate validates positive polygon area, topology including holes, closure,
+finite coordinates and crop bounds. The exporter repairs rounding artifacts with
+Shapely `make_valid`, keeps all polygon components and removes only zero-area
+line/point debris. Existing valid features remain untouched. To apply the same
+idempotent cleanup to existing exports and test it:
+
+```sh
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/repair.py
+/tmp/jeju-source-1224/.venv/bin/python -m unittest discover -s portal-fe/scripts/tour3d-data -p 'test_*.py'
+python3 portal-fe/scripts/tour3d-data/verify.py --audit
+```
+
+The 2026-12-28 cleanup fixes two clipped-edge self-intersections and removes three
+zero-area clipped building fragments in five crops. It does not delete any
+positive-area polygon component or infer missing OSM objects.

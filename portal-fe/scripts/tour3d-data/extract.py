@@ -5,6 +5,8 @@ from pathlib import Path
 import osmium
 from shapely.geometry import shape, box, mapping
 from shapely.ops import transform
+from shapely import make_valid
+from geometry import clean_dataset
 
 class Extract(osmium.SimpleHandler):
     def __init__(self, site):
@@ -14,6 +16,7 @@ class Extract(osmium.SimpleHandler):
         self.factory=osmium.geom.GeoJSONFactory()
     def local(self,x,y,z=None): return ((x-self.site['lon'])*self.sx,(self.site['lat']-y)*self.sy)
     def keep(self,key,geom,tags,kind):
+        if not geom.is_valid: geom=make_valid(geom)
         if not geom.intersects(self.bounds): return
         geom=transform(self.local,geom.intersection(self.bounds))
         self.features[key]={'osm':key,'kind':kind,'tags':tags,'geometry':mapping(geom)}
@@ -59,7 +62,7 @@ def export(h):
                     if t.get('roof:shape'):item['roof']=t['roof:shape']
                     item['kind']=t.get('building','yes');out['buildings'].append(item)
                 else:out['areas'].append({'kind':kind,**item})
-    return out
+    return clean_dataset(out)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('pbf');p.add_argument('--site',default='gyeongbokgung');args=p.parse_args()
