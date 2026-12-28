@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { addHeritageGate, addIndividualHeritage, supersededHeritagePart } from './scene-heritage'
 import { applySceneElevation } from './scene-elevation'
 import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
 import { addLotteTower } from './scene-lotte'
@@ -216,6 +217,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   const anchors=buildings.filter(b=>b.name==='Lotte World Tower'||b.osm==='relation/10647068'||b.osm==='way/168364800'||/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
   const uniqueBuildings=buildings.filter(b=>{
     const c=bounds(b.ring)
+    if(supersededHeritagePart(b,buildings))return false
     return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
   })
   const water=areas.filter(a=>a.kind==='water'),terrainSize=site.radius*2.2
@@ -237,6 +239,7 @@ export function buildTourScene(site:Site, raw:unknown) {
   for(const b of uniqueBuildings){
     g.currentOsm=guidedGeometryOwner(b,guidedOsms,buildings)
     try {
+    if(addHeritageGate(g,b)||addIndividualHeritage(g,b))continue
     if(addMappedSight(g,b))continue
     if(addSeoulLandmark(g,b,site.id))continue
     if(isNamsan(site.id)&&addTowerBuilding(g,b,namsanOffset(site.id)))continue
