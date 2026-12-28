@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { buildTourScene } from '../../src/pages/place/tour3d/scene';
+import type { Site } from '../../src/pages/place/tour3d/types';
+import data from '../../public/dioramas/tours/tour-128622.json';
 import { focusGateCamera, gateCameraSubject, isGateCloseView } from '../../src/pages/place/tour3d/guide-camera';
 
 const footprint = { ring: [182.83, 241.15, 203.82, 241.15, 203.82, 261.06, 182.83, 261.06] };
@@ -35,6 +38,21 @@ describe('Dongnimmun close camera', () => {
     focusGateCamera(camera, target, footprint, 0);
     expect(camera.position.distanceTo(eye)).toBeLessThan(1e-9);
     expect(target.toArray()).toEqual([193.325, 7.14, 251.10500000000002]);
+  });
+  it('uses the flat ground datum with the actual built gate, not the roof height', () => {
+    const site: Site = { id: 'tour-128622', title: '', region: '', sidoCode: '',
+      lat: 37.574, lon: 126.956, radius: 450, aliases: [], contentIds: [], points: [], level: 'landmark' };
+    const model = buildTourScene(site, data);
+    try {
+      const gate = data.buildings.find(b => b.osm === 'relation/10776430')!;
+      const camera = new THREE.PerspectiveCamera(45, 1.6, .5, 20000);
+      const target = new THREE.Vector3();
+      focusGateCamera(camera, target, gate, 0);
+      expect(target.y).toBe(7.14);
+      // The same x/z intersects the roof: using this for the datum caused the regression.
+      expect(model.heightAt(target.x, target.z)).toBeGreaterThan(10);
+      expect(camera.position.y).toBeCloseTo(10.89955, 4);
+    } finally { model.dispose(); }
   });
   it('whole-park reset and other sites retain their existing camera path', () => {
     expect(isGateCloseView('tour-128622', '')).toBe(false);

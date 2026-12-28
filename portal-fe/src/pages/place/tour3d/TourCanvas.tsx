@@ -237,10 +237,9 @@ export default function TourCanvas({
             }
           }
           if (gate) {
-            const ring = gate.ring;
-            const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2 === 1);
-            const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
-            focusGateCamera(camera, controls.target, gate, model.heightAt(x, z));
+            // This gate is built from the flat park datum (y=0). heightAt
+            // samples the topmost mesh, including its roof, rather than terrain.
+            focusGateCamera(camera, controls.target, gate, 0);
           } else fitSubjectCamera(camera, controls.target, subjectCorners(site.id, data, id));
           controls.update();
           invalidate();
