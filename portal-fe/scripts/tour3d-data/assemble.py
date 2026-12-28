@@ -87,6 +87,12 @@ if args.only:
  selected=set(args.only);generated={s['id']:s for s in sites}
  assert selected <= generated.keys(), 'Unknown targeted site ID'
  sites=[generated[s['id']] if s['id'] in selected else s for s in published]
+# Shared summit guide keeps its verified original GPS anchor in both crops.
+tower=next(s for s in sites if s['id']=='tour-126535')
+park=next(s for s in sites if s['id']=='tour-126485')
+park['radius']=json.loads((ROOT/'public/dioramas/tours/tour-126485.json').read_text())['radius']
+point=next(p for p in tower['points'] if p['id']=='relation-16474080')
+park['points']=[p for p in park['points'] if p['id']!=point['id']]+[dict(point)]
 catalogue={}
 for path in (LOCAL/'queries').glob('*.json'):
  for a in json.loads(path.read_text())['data']['attractions']:catalogue[a['contentId']]=a

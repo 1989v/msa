@@ -6,6 +6,8 @@ import changdeok from '../../../../public/dioramas/tours/tour-127642.json'
 import changgyeong from '../../../../public/dioramas/tours/tour-126511.json'
 import deoksu from '../../../../public/dioramas/tours/tour-126509.json'
 import gyeonghui from '../../../../public/dioramas/tours/tour-126484.json'
+import park from '../../../../public/dioramas/tours/tour-126485.json'
+import { namsanTower } from './namsan'
 import namsan from '../../../../public/dioramas/tours/tour-126535.json'
 import unhyeon from '../../../../public/dioramas/tours/tour-127454.json'
 import type { Site } from './types'
@@ -80,6 +82,18 @@ describe('tour geographic geometry',()=>{
     expect(pavilion.heightAt(-19.9,-67.3)).toBeGreaterThan(7)
     expect(pavilion.heightAt(-19.9,-61.7)).toBeLessThan(1.3)
     pavilion.dispose();world.dispose()
+  })
+  it('renders both native crops with the same 237 metre tower and northwest summit camera',()=>{
+    for(const [id,data] of [['tour-126535',namsan],['tour-126485',park]] as const){
+      const world=buildTourScene({id,radius:data.radius} as Site,data),tower=namsanTower(id)
+      expect(world.heightAt(tower.x,tower.z)).toBeCloseTo(237)
+      expect(new T.Box3().setFromObject(world.root).max.y).toBeCloseTo(237)
+      expect(world.camera.eye[0]).toBeLessThan(tower.x)
+      expect(world.camera.eye[2]).toBeLessThan(tower.z)
+      expect(world.camera.target[0]).toBeCloseTo(tower.x)
+      expect(world.camera.target[2]).toBeCloseTo(tower.z)
+      world.dispose()
+    }
   })
   it('matches an independent downward ray across curved roofs, terraces and empty ground',()=>{
     const world=buildTourScene(site,{buildings:[{name:'근정전',ring}]})

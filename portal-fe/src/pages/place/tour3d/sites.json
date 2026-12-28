@@ -1416,7 +1416,7 @@
     "sidoCode": "11",
     "lat": 37.5556863093,
     "lon": 126.9922311881,
-    "radius": 450,
+    "radius": 963,
     "aliases": [
       "남산공원"
     ],
@@ -1456,6 +1456,17 @@
         "sourceUrl": "https://www.seoultower.co.kr/tour/attraction",
         "kind": "feature",
         "id": "way-378371654"
+      },
+      {
+        "id": "relation-16474080",
+        "lat": 37.55126915,
+        "lon": 126.98829585212849,
+        "kind": "building",
+        "title": "남산서울타워",
+        "titleEn": "N Seoul Tower",
+        "description": "꼭대기의 가느다란 송신탑과 그 아래 넓어진 전망층을 찾아보세요. 방송 전파를 보내고 서울을 내려다보는 두 기능이 타워의 모양에 드러납니다.",
+        "descriptionEn": "Look for the narrow broadcast mast above the wider observation decks. The silhouette reflects the tower’s two roles in broadcasting and sightseeing.",
+        "sourceUrl": "https://place.1989v.com/attractions/4"
       }
     ],
     "level": "map",

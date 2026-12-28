@@ -3,6 +3,8 @@ import { applySceneElevation } from './scene-elevation'
 import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
 import { addLotteTower } from './scene-lotte'
 import { addTowerBuilding } from './scene-tower'
+import { isNamsan, namsanOffset, namsanTower } from './namsan'
+import { hasTerrainElevation } from './elevation-sites'
 import { addNamsanForest } from './scene-forest'
 import { addMappedSight, addNamgyewon } from './scene-sights'
 import { guidedGeometryOwner } from './guide-picking'
@@ -217,7 +219,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
   })
   const water=areas.filter(a=>a.kind==='water'),terrainSize=site.radius*2.2
-  if(!['gyeongbokgung','tour-126535','tour-809190','tour-126479'].includes(site.id))g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
+  if(!hasTerrainElevation(site.id))g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
   const material:Record<string,MaterialKey>={water:'water',grass:'grass',forest:'grass',sand:'paving',plaza:'paving',parking:'asphalt'}
   for(const a of areas)g.polygon(a.ring,0,material[a.kind]??'soil',a.kind==='water'?.04:.025,(a.holes??[]).filter(finiteRing))
   for(const path of Array.isArray(data.paths)?data.paths:[]){
@@ -237,7 +239,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     try {
     if(addMappedSight(g,b))continue
     if(addSeoulLandmark(g,b,site.id))continue
-    if(site.id==='tour-126535'&&addTowerBuilding(g,b))continue
+    if(isNamsan(site.id)&&addTowerBuilding(g,b,namsanOffset(site.id)))continue
     if(b.name==='Lotte World Tower'){addLotteTower(g,b.ring,b.height??555);continue}
     const extent=bounds(b.ring)
     const additionalPalace=/^tour-(127642|126511|126509|126484|127454)$/.test(site.id)&&
@@ -259,7 +261,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     try {addNamgyewon(g,x,z)} finally {g.currentOsm=undefined}
   }
   const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
-  if(site.id==='tour-126535')addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[])
+  if(isNamsan(site.id))addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[],namsanOffset(site.id))
   else {
   const trees=Array.isArray(data.trees)?[...data.trees]:[]
   // Only mapped wooded land receives schematic trees; courtyards remain empty.
@@ -317,5 +319,5 @@ export function buildTourScene(site:Site, raw:unknown) {
   const featured=uniqueBuildings.find(b=>site.id==='tour-2470006'?b.osm==='relation/10647068':site.id==='tour-129703'?b.osm==='way/168364800':site.id==='tour-126510'&&b.name==='정전')
   const featuredBounds=featured?bounds(site.id==='tour-126510'?fullJeongjeon:featured.ring):undefined
   const featuredCamera=featuredBounds?{eye:[featuredBounds.x+featuredBounds.w*.45,Math.max(130,featuredBounds.w*.7),featuredBounds.z+Math.max(230,featuredBounds.w*1.15)] as [number,number,number],target:[featuredBounds.x,8,featuredBounds.z] as [number,number,number]}:undefined
-  return {root,heightAt,camera:featuredCamera??(site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]}),dispose:()=>g.dispose()}
+  return {root,heightAt,camera:(isNamsan(site.id)?{eye:[namsanOffset(site.id).x-310,124,namsanOffset(site.id).z-410] as [number,number,number],target:[namsanTower(site.id).x,62,namsanTower(site.id).z] as [number,number,number]}:featuredCamera)??(site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]}),dispose:()=>g.dispose()}
 }

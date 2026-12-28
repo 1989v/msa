@@ -2,6 +2,7 @@ import * as T from 'three'
 import elevation from './seoul-elevation.json'
 import { palette } from './scene-geometry'
 import type { Site } from './types'
+import { isNamsan, namsanOffset, namsanScale } from './namsan'
 import { hasTerrainElevation } from './elevation-sites'
 
 type Grid = { extent:number; spacing:number; size:number; metres:number[] }
@@ -11,7 +12,9 @@ const smooth=(v:number)=>{const t=clamp(v,0,1);return t*t*(3-2*t)}
 
 /** Bilinear source DEM in metres above its inherited vertical datum. */
 export function sampleElevation(id:string,x:number,z:number):number {
-  const g=grids[id]
+  const offset=namsanOffset(id)
+  if(id==='tour-126485'){x=(x-offset.x)/namsanScale(id);z-=offset.z}
+  const g=grids[id==='tour-126485'?'tour-126535':id]
   if(!g||!Number.isFinite(x+z))return 0
   const u=clamp((x+g.extent)/g.spacing,0,g.size-1),v=clamp((z+g.extent)/g.spacing,0,g.size-1)
   const i=Math.min(g.size-2,Math.floor(u)),j=Math.min(g.size-2,Math.floor(v)),a=u-i,b=v-j
@@ -21,15 +24,18 @@ export function sampleElevation(id:string,x:number,z:number):number {
 
 /** Local datum keeps the landmark and camera at their existing relative height.
  * Palace crop is intentionally flat: 50 m DEM cannot resolve courtyard terraces.
- * The Namsan summit platform is also flat; its 160–300 m transition is schematic.
+ * The 60 m Namsan summit plaza is protected, blending into source relief by 100 m.
  * Outside those protected areas all relief is sampled, with no invented peaks.
  */
 export function terrainHeight(id:string,x:number,z:number):number {
+  if(isNamsan(id)){
+    const offset=namsanOffset(id),sx=(x-offset.x)/namsanScale(id),sz=z-offset.z
+    // Only the surveyed summit plaza is protected. Beyond it keep measured ridges.
+    const weight=smooth((Math.hypot(sx-15,sz+30)-60)/40)
+    return (sampleElevation(id,x,z)-sampleElevation('tour-126535',0,0))*weight
+  }
   if(!grids[id])return 0
-  const weight=id==='gyeongbokgung'
-    ? smooth((Math.max(Math.abs(x),Math.abs(z))-715)/180)
-    : id==='tour-126535' ? smooth((Math.hypot(x,z)-160)/140) : 1
-  if(weight===0)return 0
+  const weight=id==='gyeongbokgung'?smooth((Math.max(Math.abs(x),Math.abs(z))-715)/180):1
   return (sampleElevation(id,x,z)-sampleElevation(id,0,0))*weight
 }
 
@@ -54,7 +60,8 @@ function conformSurface(mesh:T.Mesh,id:string) {
  * local equirectangular projection; source zoom12 is ~30 m/pixel at Seoul.
  */
 export function applySceneElevation(root:T.Group,site:Site):void {
-  const grid=grids[site.id]
+  const grid=grids[site.id==='tour-126485'?'tour-126535':site.id]
+  const offset=namsanOffset(site.id),scale=namsanScale(site.id)
   if(!hasTerrainElevation(site.id)||!grid)return
   for(const object of root.children){
     if(!(object instanceof T.Mesh))continue
@@ -92,10 +99,12 @@ export function applySceneElevation(root:T.Group,site:Site):void {
   // Shade each grid vertex once rather than once for each adjacent triangle.
   const samples:{h:number;color:T.Color}[]=[]
   for(let z=-grid.extent;z<=grid.extent;z+=step)for(let x=-grid.extent;x<=grid.extent;x+=step){
-    const h=terrainHeight(site.id,x,z)
-    const slope=Math.hypot(terrainHeight(site.id,x+25,z)-terrainHeight(site.id,x-25,z),terrainHeight(site.id,x,z+25)-terrainHeight(site.id,x,z-25))/50
+    const nx=x*scale+offset.x,nz=z+offset.z
+    const h=terrainHeight(site.id,nx,nz)
+    const slope=Math.hypot(terrainHeight(site.id,nx+25,nz)-terrainHeight(site.id,nx-25,nz),terrainHeight(site.id,nx,nz+25)-terrainHeight(site.id,nx,nz-25))/50
     const isPalace=site.id==='gyeongbokgung',distance=Math.max(Math.abs(x),Math.abs(z))
-    const color=grass.clone().lerp(wood,smooth((sampleElevation(site.id,x,z)-70)/180)*.75).lerp(rock,smooth((slope-.35)/.8)*.6)
+    const color=grass.clone().lerp(wood,smooth((sampleElevation(site.id,nx,nz)-70)/180)*.75).lerp(rock,smooth((slope-.35)/.8)*.6)
+    if(isNamsan(site.id))color.lerp(wood,.72)
     if(isPalace)color.lerp(soil,1-smooth((distance-715)/180))
     color.lerp(soil,smooth((distance/grid.extent-.65)/.35)*.25)
     samples.push({h,color})
@@ -103,7 +112,7 @@ export function applySceneElevation(root:T.Group,site:Site):void {
   for(let j=0;j<grid.size-1;j++)for(let i=0;i<grid.size-1;i++){
     for(const [ix,iz] of [[i,j],[i,j+1],[i+1,j],[i+1,j],[i,j+1],[i+1,j+1]]){
       const {h,color}=samples[iz*grid.size+ix]
-      vertices.push(ix*step-grid.extent,h,iz*step-grid.extent)
+      vertices.push((ix*step-grid.extent)*scale+offset.x,h,iz*step-grid.extent+offset.z)
       colors.push(color.r,color.g,color.b)
     }
   }

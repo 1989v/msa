@@ -85,10 +85,10 @@
       "id": "tour-126485",
       "title": "남산공원",
       "region": "서울",
-      "points": 3,
-      "buildings": 358,
-      "paths": 260,
-      "areas": 161
+      "points": 4,
+      "buildings": 378,
+      "paths": 346,
+      "areas": 174
     },
     {
       "id": "tour-129507",
@@ -1020,6 +1020,6 @@
       "https://www.songpa.go.kr/culture/contents.do?key=3854"
     ],
     "singlePointSites": 19,
-    "totalPoints": 239
+    "totalPoints": 240
   }
 }

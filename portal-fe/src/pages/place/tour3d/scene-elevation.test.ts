@@ -3,11 +3,12 @@ import * as T from 'three'
 import { applySceneElevation, sampleElevation, terrainHeight } from './scene-elevation'
 import type { Site } from './types'
 import dem from './seoul-elevation.json'
+import { namsanOffset, namsanScale, namsanTower } from './namsan'
 import { elevationSiteIds } from './elevation-sites'
 
 describe('Seoul source terrain',()=>{
   it('has source tile checksums and metre grid dimensions',()=>{
-    expect([...elevationSiteIds].sort()).toEqual(Object.keys(dem.grids).sort())
+    expect(elevationSiteIds.filter(id=>id!=='tour-126485').sort()).toEqual(Object.keys(dem.grids).sort())
     expect(Object.keys(dem.tilesSha256).length).toBeGreaterThan(0)
     for(const grid of Object.values(dem.grids))expect(grid.metres).toHaveLength(grid.size**2)
     expect(Object.values(dem.tilesSha256).every(hash=>/^[0-9a-f]{64}$/.test(hash))).toBe(true)
@@ -22,6 +23,14 @@ describe('Seoul source terrain',()=>{
     expect(terrainHeight('tour-126535',-20,-67)).toBe(0)
     expect(terrainHeight('tour-126535',600,0)).toBeLessThan(-50)
     expect(sampleElevation('tour-126535',0,0)).toBeGreaterThan(200)
+  })
+  it('shares the actual summit DEM and native GPS positions in both crops',()=>{
+    const o=namsanOffset('tour-126485'),scale=namsanScale('tour-126485')
+    for(const [x,z] of [[36.5,-23.7],[-20,-67],[600,0],[-400,200]]){
+      expect(terrainHeight('tour-126485',x*scale+o.x,z+o.z)).toBeCloseTo(terrainHeight('tour-126535',x,z),8)
+    }
+    expect(namsanTower('tour-126485').height).toBe(237)
+    expect(terrainHeight('tour-126485',namsanTower('tour-126485').x,namsanTower('tour-126485').z)).toBe(0)
   })
   it('retains measured relief inside both mountain site cores',()=>{
     for(const id of ['tour-809190','tour-126479']){
