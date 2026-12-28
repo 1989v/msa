@@ -9,11 +9,44 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text())
 assert len({s['id'] for s in sites})==len(sites)
+# New enrichment rows must remain traceable to exact named OSM evidence.
+from shapely.geometry import shape
+here=Path(__file__).parent
+local=Path('/tmp/kr-travel-1228/tour3d')
+guide_keys=set();guide_copy=set()
+for path in sorted(here.glob('guide-*.json')):
+    for row in json.loads(path.read_text()):
+        site=next(s for s in sites if row['contentId'] in s['contentIds'])
+        key=(site['id'],row['osm']);assert key not in guide_keys,key
+        guide_keys.add(key)
+        copy=(site['id'],row['description'],row['descriptionEn']);assert copy not in guide_copy,key
+        guide_copy.add(copy)
+        evidence=json.loads((local/f"{site['id']}-evidence.json").read_text())
+        pois=[f for f in evidence.get('pois',[]) if f['osm']==row['osm']]
+        features=[f for f in evidence['features'] if f['osm']==row['osm']]
+        if not features and not pois and row.get('osmLocation'):
+            records=json.loads((local.parent/'guide-depth/markets.json').read_text())
+            records=[r for r in records if row['osm']==f'node/{r[2]}' and sites[r[0]-1]['id']==site['id']]
+            assert len(records)==1,('Missing named PBF record',key)
+            r=records[0];pois=[{'name':r[5],'lat':r[3],'lon':r[4]}]
+        assert any(f.get('name') or f.get('tags',{}).get('name') for f in pois+features),('Missing/stale named evidence',key)
+        if pois:
+            lat,lon=pois[0]['lat'],pois[0]['lon']
+        else:
+            pt=shape(features[0]['geometry']).representative_point()
+            lat=site['lat']-pt.y/110574
+            lon=site['lon']+pt.x/(111320*math.cos(math.radians(site['lat'])))
+        point=next(p for p in site['points'] if p['id']==row['osm'].replace('/','-'))
+        assert abs(point['lat']-lat)<0.00001 and abs(point['lon']-lon)<0.00001,('Coordinate mismatch',key)
+        for field in ('title','titleEn','description','descriptionEn','sourceUrl'):
+            assert point[field]==row[field] and row[field].strip(),(key,field)
+        assert not any(p['id']!=point['id'] and abs(p['lat']-lat)<1e-7 and abs(p['lon']-lon)<1e-7 for p in site['points']),('Duplicate anchor location',key)
 audit=[]
 for site in sites:
     assert site.get('attractionId') and site.get('titleEn')
     assert len({p['id'] for p in site['points']}) == len(site['points']), site['id']
     for point in site['points']:
+        assert point.get('kind') in ('building','feature'), (site['id'],point['title'],point.get('kind'))
         assert all(math.isfinite(point[k]) for k in ['lat', 'lon'])
         assert abs((point['lat']-site['lat'])*110574) <= site['radius']+.1, (site['id'],point['title'])
         assert abs((point['lon']-site['lon'])*111320*math.cos(math.radians(site['lat']))) <= site['radius']+.1, (site['id'],point['title'])

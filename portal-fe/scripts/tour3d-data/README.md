@@ -238,7 +238,7 @@ not individual indoor exhibits. No arbitrary entrance coordinates were added.
 
 `assemble.py --only <site-id> ...` updates named published records and preserves
 all other published site records; coverage is rebuilt from the final 105 sites.
-Running without `--only` still reproduces all selected sites from the manifest.
+Running without `--only` reproduces all selected sites from the curated and guide manifests, including guide removals and coordinate updates.
 
 Remaining Seoul map-only gaps: 명동, 광장시장, 남대문시장, 망원시장,
 성수동 카페거리, 여의도한강공원, 반포한강공원, 뚝섬한강공원, 월드컵공원,
@@ -278,3 +278,37 @@ Official sources added in this final pass:
 https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859676080300875 ,
 https://hangang.seoul.go.kr/www/contents/663.do?mid=463 ,
 https://parks.seoul.go.kr/park/detailView.do?pIdx=6 .
+
+
+### December 28 guide-depth enrichment
+
+`guide-east.json` and `guide-west.json` contain object-specific bilingual written
+guides, separate from the legacy curated audio catalogue. Each row must name one
+exact `node/`, `way/` or `relation/` ID and a site contentId. Source URLs document
+the facts; positions come from named objects in the corresponding local
+`/tmp/kr-travel-1228/tour3d/<siteID>-evidence.json`. New points never use the site
+center or an indoor collection item's location as a substitute. Verified PBF
+node additions (Seongsu and market streets) use named records in the separate
+`/tmp/kr-travel-1228/guide-depth/markets.json` scan without mutating the original
+evidence. The scan source is the 2026-12-23 South Korea OSM PBF; the exact node
+coordinates are also recorded in `osmLocation`. Retain both local caches to
+reproduce ingestion. Missing or stale named IDs fail ingestion, even when an
+`osmLocation` coordinate is provided.
+
+Run from `portal-fe` using a Shapely environment:
+
+```sh
+/tmp/jeju-source-1224/.venv/bin/python scripts/tour3d-data/assemble.py
+/tmp/jeju-source-1224/.venv/bin/python scripts/tour3d-data/verify.py
+node scripts/lint-ui-copy.mjs
+```
+
+Assembly regenerates guides from source and is idempotent. Conflicting
+replacement of legacy curated content, duplicate identity, duplicated coordinates and
+repeated guide copy within a site fail. The verifier independently resolves every
+new ID and checks bilingual fields and source URLs against the manifest. The
+coverage report records batch sources and remaining single-point sites. New
+written guides do not imply verified audio availability or additional rendered
+geometry. No audio URLs were generated for this batch.
+
+Batch result: **45 additional bilingual written guides across 25 Seoul sites**, raising the total from 188 to 233 points. All 188 original point objects remain unchanged. Of 59 Seoul sites, 21 still have a single point. The five unmatched legacy source rows remain explicitly reported; they are not new batch failures.

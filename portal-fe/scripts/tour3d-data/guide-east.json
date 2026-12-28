@@ -1,0 +1,226 @@
+[
+  {
+    "contentId": "129703",
+    "osm": "node/3852784374",
+    "title": "갈항사 동·서 삼층석탑",
+    "titleEn": "Twin Three-story Pagodas from Galhangsa",
+    "description": "나란히 선 두 석탑은 김천 갈항사 터에서 옮겨 왔습니다. 세 층의 지붕돌을 살펴보세요.",
+    "descriptionEn": "These twin pagodas came from Galhangsa Temple in Gimcheon. Look for their three tiers of stone roofs.",
+    "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+    "kind": "feature"
+  },
+  {
+    "contentId": "129703",
+    "osm": "node/3852784410",
+    "title": "남계원 칠층석탑",
+    "titleEn": "Seven-story Pagoda from Namgyewon",
+    "description": "높이 쌓인 일곱 층을 세어 보세요. 개성에서 옮겨 온 이 탑은 고려 석탑의 모습을 보여 줍니다.",
+    "descriptionEn": "Count the seven stacked stories. Moved from Kaesong, this pagoda represents Goryeo stone-pagoda design.",
+    "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+    "kind": "feature"
+  },
+  {
+    "contentId": "129703",
+    "osm": "way/382079393",
+    "title": "옛 보신각 동종",
+    "titleEn": "Old Bosingak Bell",
+    "description": "큰 종의 둥근 몸체를 살펴보세요. 조선시대 보신각에서 쓰던 종을 지금은 박물관 야외에서 보존합니다.",
+    "descriptionEn": "Look at the bell’s rounded body. This Joseon bell, formerly used at Bosingak, is preserved outdoors at the museum.",
+    "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2470006",
+    "osm": "way/754311138",
+    "title": "이간수문",
+    "titleEn": "Igansumun Water Gate",
+    "description": "성벽 아래 두 개의 물길을 낸 돌 수문입니다. 도성 안의 물을 밖으로 보내면서 침입도 막던 시설입니다.",
+    "descriptionEn": "Two openings beneath the wall let water leave the city while helping defend it. Look for the paired stone passages.",
+    "sourceUrl": "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2470006",
+    "osm": "node/3547230644",
+    "title": "동대문역사관1398",
+    "titleEn": "Dongdaemun History Museum 1398",
+    "description": "발굴 도면을 새긴 전시실 바닥을 살펴보세요. DDP와 공원을 조성하며 찾은 유물로 옛 운동장 터의 역사를 설명합니다.",
+    "descriptionEn": "Excavation plans marked on the gallery floor introduce finds unearthed during construction of DDP and its park, revealing the history beneath the former stadium.",
+    "sourceUrl": "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126535",
+    "osm": "way/378371654",
+    "title": "목멱산 봉수대",
+    "titleEn": "Mokmyeoksan Beacon Mound",
+    "description": "돌로 쌓은 봉수대는 연기와 불로 소식을 전하던 통신 시설입니다. 남산에서 전국의 봉수 신호를 모아 도성에 알렸습니다.",
+    "descriptionEn": "This stone beacon mound recalls a communication system using smoke and fire. Namsan relayed signals arriving from across the country to the capital.",
+    "sourceUrl": "https://www.seoultower.co.kr/tour/attraction",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126485",
+    "osm": "way/1555991263",
+    "title": "남산팔각정",
+    "titleEn": "Namsan Octagonal Pavilion",
+    "description": "여덟 면의 지붕을 두른 정자는 남산 정상의 쉼터입니다. 타워 옆에서 한양도성 길과 봉수대가 만나는 위치를 살펴보세요.",
+    "descriptionEn": "The pavilion’s eight-sided roof marks a summit resting place beside the tower, where the city-wall route meets the beacon mound.",
+    "sourceUrl": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+    "kind": "building"
+  },
+  {
+    "contentId": "126485",
+    "osm": "way/378371654",
+    "title": "목멱산 봉수대",
+    "titleEn": "Mokmyeoksan Beacon Mound",
+    "description": "돌로 쌓은 봉수대는 연기와 불로 소식을 전하던 통신 시설입니다. 남산에서 전국의 봉수 신호를 모아 도성에 알렸습니다.",
+    "descriptionEn": "This stone beacon mound recalls a communication system using smoke and fire. Namsan relayed signals arriving from across the country to the capital.",
+    "sourceUrl": "https://www.seoultower.co.kr/tour/attraction",
+    "kind": "feature"
+  },
+  {
+    "contentId": "126535",
+    "osm": "node/3832844677",
+    "title": "서울의 중심점",
+    "titleEn": "Geographical Center of Seoul",
+    "description": "정상 부근의 중심점 표지를 찾아보세요. 옛 한양의 남쪽 산이던 남산은 서울이 넓어지면서 오늘날 도시의 중심부에 놓이게 되었습니다.",
+    "descriptionEn": "Find the center-point marker near the summit. Once south of old Hanyang, Namsan came to lie near the center as Seoul expanded.",
+    "sourceUrl": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+    "kind": "feature"
+  },
+  {
+    "contentId": "129507",
+    "osm": "node/4800325462",
+    "title": "전태일 동상",
+    "titleEn": "Jeon Tae-il Statue",
+    "description": "버들다리 위의 동상은 노동자의 권리를 위해 활동한 전태일을 기립니다. 의류시장과 청계천을 함께 바라보며 이 지역의 노동 역사를 생각해 보세요.",
+    "descriptionEn": "The statue on Beodeuldari Bridge commemorates labor-rights activist Jeon Tae-il. The nearby garment markets place his work in its local setting.",
+    "sourceUrl": "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
+    "kind": "feature"
+  },
+  {
+    "contentId": "264311",
+    "osm": "way/355626334",
+    "title": "명동예술극장",
+    "titleEn": "Myeongdong Theater",
+    "description": "거리 쪽으로 둥글게 나온 외관을 찾아보세요. 1936년 영화관 명치좌로 문을 연 이 건물은 한국 현대 연극의 무대가 되었습니다.",
+    "descriptionEn": "Look for the curved street-facing facade. Opened as the Meijiza cinema in 1936, the building later became an important stage for modern Korean theater.",
+    "sourceUrl": "https://korean.visitseoul.net/citycenter/서울-순례길-서소문-순례길/KON026218",
+    "kind": "building"
+  },
+  {
+    "contentId": "264353",
+    "osm": "relation/14280713",
+    "title": "쌈지길",
+    "titleEn": "Ssamzigil",
+    "description": "가운데 마당을 둘러싼 길이 위층으로 이어집니다. 인사동 골목을 걷듯 공예품 가게를 둘러보도록 만든 복합문화공간입니다.",
+    "descriptionEn": "A continuous path rises around the central courtyard. Its craft and design shops extend the experience of walking through Insadong’s lanes.",
+    "sourceUrl": "https://ssamzi-gil.com/",
+    "kind": "building"
+  },
+  {
+    "contentId": "1590323",
+    "osm": "way/307155801",
+    "title": "대오서점",
+    "titleEn": "Daeo Bookstore",
+    "description": "1951년에 문을 연 헌책방은 카페를 겸한 문화공간이 되었습니다. 마당의 책과 오래된 생활용품에서 서촌의 시간을 느껴보세요.",
+    "descriptionEn": "Opened in 1951, this former secondhand bookshop now serves as a cafe and cultural space. Books and old household objects surround its courtyard.",
+    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da747f58-c013-4eb4-98cf-d3adeb2e4077",
+    "kind": "building"
+  },
+  {
+    "contentId": "1590323",
+    "osm": "node/4640645471",
+    "title": "종로구립 박노수미술관",
+    "titleEn": "Jongno Park No-soo Museum",
+    "description": "화가가 40여 년 살던 집과 정원이 미술관이 되었습니다. 방 이름을 그대로 쓰는 전시실에서 주거 공간과 작품이 만나는 모습을 살펴보세요.",
+    "descriptionEn": "The painter’s home of about forty years and its garden became a museum. Gallery names retain the rooms’ domestic uses, connecting his art with everyday life.",
+    "sourceUrl": "https://jartdb.jfac.or.kr/site/main/content/parkns01",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2930901",
+    "osm": "node/6333764786",
+    "title": "대림창고",
+    "titleEn": "Daelim Changgo",
+    "description": "붉은 벽돌과 박공지붕, 철제 기둥은 정미소였던 건물의 흔적입니다. 성수동의 산업 공간이 카페와 전시 공간으로 바뀐 모습을 살펴보세요.",
+    "descriptionEn": "Red brick, a gabled roof and steel columns recall this former rice mill. The cafe and gallery show how Seongsu’s industrial buildings found new uses.",
+    "sourceUrl": "https://korean.visitseoul.net/restaurants/daelimchanggo/KOPf8jiyc",
+    "kind": "feature",
+    "osmLocation": {
+      "lat": 37.5418247,
+      "lon": 127.0564591
+    }
+  },
+  {
+    "contentId": "2930901",
+    "osm": "node/5941351285",
+    "title": "어니언 성수",
+    "titleEn": "Onion Seongsu",
+    "description": "낡은 붉은 벽과 타일, 철문을 남긴 카페입니다. 예전 공장 이름인 신일금속도 보존해 건물이 거쳐 온 시간을 드러냅니다.",
+    "descriptionEn": "Weathered red walls, tiles and an iron door remain in this cafe. The former factory name, Sinil Metal, preserves another trace of the building’s past.",
+    "sourceUrl": "https://korean.visitseoul.net/editorspicks/Seongsu-dong_/43297",
+    "kind": "feature",
+    "osmLocation": {
+      "lat": 37.5447135,
+      "lon": 127.0582322
+    }
+  },
+  {
+    "contentId": "132180",
+    "osm": "node/7558553302",
+    "osmLocation": {
+      "lat": 37.5594867,
+      "lon": 126.9767852
+    },
+    "title": "갈치조림골목",
+    "titleEn": "Braised Cutlassfish Alley",
+    "description": "시장 골목에 갈치조림 가게가 모여 있습니다. 매콤한 양념으로 생선을 조리는 이 음식은 시장에서 일하던 상인들의 식사로 자리 잡았습니다.",
+    "descriptionEn": "Braised-cutlassfish restaurants cluster in this market alley. Fish simmered in spicy sauce became a familiar meal for the market’s vendors.",
+    "sourceUrl": "https://korean.visitseoul.net/shopping/남대문시장갈치조림골목/KOP041949",
+    "kind": "feature"
+  },
+  {
+    "contentId": "132180",
+    "osm": "node/5599572822",
+    "osmLocation": {
+      "lat": 37.5585689,
+      "lon": 126.9766298
+    },
+    "title": "칼국수거리",
+    "titleEn": "Kalguksu Alley",
+    "description": "좁은 골목의 음식점에서 칼국수를 내놓습니다. 유부와 김, 깨를 얹은 국수에 가게마다 다른 양념을 더해 먹는 시장의 음식 문화를 살펴보세요.",
+    "descriptionEn": "Small eateries serve knife-cut noodles with fried tofu, seaweed and sesame. Seasonings vary between stalls, offering a taste of the market’s everyday food culture.",
+    "sourceUrl": "https://korean.visitseoul.net/shopping/남대문시장칼국수골목_/41950",
+    "kind": "feature"
+  },
+  {
+    "contentId": "2499807",
+    "osm": "node/13946953259",
+    "osmLocation": {
+      "lat": 37.5573458,
+      "lon": 126.905683
+    },
+    "title": "망원고로케",
+    "titleEn": "Mangwon Croquette",
+    "description": "한강 방향 우체국 쪽 입구에서 이나닭강정 맞은편의 고로케 가게를 찾아보세요. 장보는 골목과 포장 간식 가게가 어우러진 시장의 모습을 볼 수 있습니다.",
+    "descriptionEn": "At the post-office entrance on the river side, find this croquette shop opposite Ina Dakgangjeong. Grocery shopping and takeaway snacks share the market lanes here.",
+    "sourceUrl": "https://korean.visitseoul.net/restaurants/Ina-Dakgangjeong-Mangwon-Market/KOP5arxvz",
+    "kind": "feature"
+  },
+  {
+    "contentId": "132183",
+    "osm": "node/4412661502",
+    "osmLocation": {
+      "lat": 37.5706145,
+      "lon": 127.0007118
+    },
+    "title": "순희네빈대떡",
+    "titleEn": "Sunhui-ne Bindaetteok",
+    "description": "가게 한쪽의 맷돌에서 녹두를 가는 모습을 찾아보세요. 녹두 반죽을 부쳐 만드는 빈대떡은 광장시장의 대표적인 음식입니다.",
+    "descriptionEn": "Look for the millstone used to grind mung beans at the shop. The batter becomes bindaetteok pancakes, a characteristic food of Gwangjang Market.",
+    "sourceUrl": "https://korean.visitseoul.net/restaurants/순희네빈대떡/KOP014610",
+    "kind": "feature"
+  }
+]

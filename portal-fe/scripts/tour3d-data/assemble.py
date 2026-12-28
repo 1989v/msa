@@ -26,6 +26,48 @@ for s in sites:
    matches=[{'id':row['osm'].replace('/','-'),**row['osmLocation']}]
   if not matches:missing.append({'site':s['title'],'point':row['title'],'reason':'No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted'});continue
   point=matches[0];point['kind']='feature' if point['id'].startswith('node-') else 'building';point.update({k:v for k,v in row.items() if k not in ('contentId','osm','osmLocation')});s['points'].append(point)
+new_rows=[]
+for guide_path in sorted(HERE.glob('guide-*.json')):
+ new_rows.extend(json.loads(guide_path.read_text()))
+new_keys=set()
+for row in new_rows:
+ assert re.fullmatch(r'(node|way|relation)/[0-9]+',row.get('osm','')), row
+ candidates=[s for s in sites if row['contentId'] in s['contentIds']]
+ assert len(candidates)==1, ('Unknown or ambiguous contentId',row)
+ site=candidates[0]; key=(site['id'],row['osm'])
+ assert key not in new_keys, ('Duplicate guide identity',key)
+ new_keys.add(key)
+ assert all(isinstance(row.get(k),str) and row[k].strip() for k in ('title','titleEn','description','descriptionEn','sourceUrl')), key
+ assert row['sourceUrl'].startswith('https://'), key
+ evidence=json.loads((LOCAL/f"{site['id']}-evidence.json").read_text())
+ features=[f for f in evidence['features'] if f['osm']==row['osm']]
+ pois=[f for f in evidence.get('pois',[]) if f['osm']==row['osm']]
+ if not features and not pois and row.get('osmLocation'):
+  records=json.loads((LOCAL.parent/'guide-depth/markets.json').read_text())
+  records=[r for r in records if row['osm']==f'node/{r[2]}' and sites[r[0]-1]['id']==site['id']]
+  assert len(records)==1, ('Missing named PBF record',key)
+  r=records[0];pois=[{'osm':row['osm'],'name':r[5],'lat':r[3],'lon':r[4]}]
+ assert features or pois, ('Missing/stale exact OSM evidence',key)
+ named=[f for f in features+pois if f.get('name') or f.get('tags',{}).get('name')]
+ assert named, ('Unnamed guide anchor',key)
+ if pois:
+  point={k:pois[0][k] for k in ('lat','lon')}
+ else:
+  pt=shape(features[0]['geometry']).representative_point()
+  point={'lat':site['lat']-pt.y/110574,'lon':site['lon']+pt.x/(111320*math.cos(math.radians(site['lat'])))}
+ if row.get('osmLocation'):
+  assert all(abs(row['osmLocation'][k]-point[k])<0.00001 for k in ('lat','lon')), ('Unverified coordinate override',key)
+ point.update({k:v for k,v in row.items() if k not in ('contentId','osm','osmLocation')})
+ point['id']=row['osm'].replace('/','-')
+ point.setdefault('kind','feature' if row['osm'].startswith('node/') else 'building')
+ assert point['kind'] in ('building','feature'), ('Unsupported point kind',key)
+ existing=next((p for p in site['points'] if p['id']==point['id']),None)
+ if existing:
+  assert existing==point, ('Refusing to replace published guide',key)
+ else:
+  assert not any(abs(p['lat']-point['lat'])<1e-7 and abs(p['lon']-point['lon'])<1e-7 for p in site['points']), ('Duplicate coordinates',key)
+  assert not any(p['description']==point['description'] or p['descriptionEn']==point['descriptionEn'] for p in site['points']), ('Repeated guide copy',key)
+  site['points'].append(point)
 if args.only:
  selected=set(args.only);generated={s['id']:s for s in sites}
  assert selected <= generated.keys(), 'Unknown targeted site ID'
@@ -39,4 +81,4 @@ for site in sites:
 for s in sites:
  data=json.loads((ROOT/f"public/dioramas/tours/{s['id']}.json").read_text())
  report.append({'id':s['id'],'title':s['title'],'region':s['region'],'points':len(s['points']),'buildings':len(data['buildings']),'paths':len(data['paths']),'areas':len(data['areas'])})
-(ROOT/'src/pages/place/tour3d/sites.json').write_text(json.dumps(sites,ensure_ascii=False,indent=2)+'\n');(HERE/'coverage-report.json').write_text(json.dumps({'sites':report,'unmatchedPoints':missing},ensure_ascii=False,indent=2)+'\n');print('ASSEMBLED',len(sites),'sites;',sum(len(s['points']) for s in sites),'points;',len(missing),'unmatched source points')
+(ROOT/'src/pages/place/tour3d/sites.json').write_text(json.dumps(sites,ensure_ascii=False,indent=2)+'\n');(HERE/'coverage-report.json').write_text(json.dumps({'sites':report,'unmatchedPoints':missing,'guideBatch':{'rows':len(new_rows),'sources':sorted({r['sourceUrl'] for r in new_rows}),'singlePointSites':sum(len(s['points'])==1 for s in sites),'totalPoints':sum(len(s['points']) for s in sites)}},ensure_ascii=False,indent=2)+'\n');print('ASSEMBLED',len(sites),'sites;',sum(len(s['points']) for s in sites),'points;',len(missing),'unmatched source points')

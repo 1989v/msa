@@ -1347,6 +1347,28 @@
         "description": "타워 옆 정자의 지붕 모서리를 따라가 보세요. 여덟 방향으로 처마가 뻗어 있어 팔각정이라고 부릅니다.",
         "descriptionEn": "Follow the eaves of the pavilion beside the tower. Its eight corners give Palgakjeong its name.",
         "sourceUrl": "https://mediahub.seoul.go.kr/archives/2019644"
+      },
+      {
+        "lat": 37.5520615,
+        "lon": 126.98753352092538,
+        "title": "목멱산 봉수대",
+        "titleEn": "Mokmyeoksan Beacon Mound",
+        "description": "돌로 쌓은 봉수대는 연기와 불로 소식을 전하던 통신 시설입니다. 남산에서 전국의 봉수 신호를 모아 도성에 알렸습니다.",
+        "descriptionEn": "This stone beacon mound recalls a communication system using smoke and fire. Namsan relayed signals arriving from across the country to the capital.",
+        "sourceUrl": "https://www.seoultower.co.kr/tour/attraction",
+        "kind": "feature",
+        "id": "way-378371654"
+      },
+      {
+        "lat": 37.551856,
+        "lon": 126.9887499,
+        "title": "서울의 중심점",
+        "titleEn": "Geographical Center of Seoul",
+        "description": "정상 부근의 중심점 표지를 찾아보세요. 옛 한양의 남쪽 산이던 남산은 서울이 넓어지면서 오늘날 도시의 중심부에 놓이게 되었습니다.",
+        "descriptionEn": "Find the center-point marker near the summit. Once south of old Hanyang, Namsan came to lie near the center as Seoul expanded.",
+        "sourceUrl": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+        "kind": "feature",
+        "id": "node-3832844677"
       }
     ],
     "level": "map",
@@ -1379,6 +1401,28 @@
         "description": "남산공원에서는 산책뿐 아니라 케이블카를 이용해 산을 오를 수도 있습니다. 서울 도심의 휴식처인 남산을 걷는 길과 다른 방식으로 만나는 시설입니다. 주변 산책로와 케이블카가 향하는 산 쪽을 함께 살펴보세요.",
         "descriptionEn": "Namsan Park offers a cable-car ride as well as walking routes. The cable car provides another way to approach this green retreat in central Seoul. Compare the surrounding walking paths with the direction of the mountain ascent.",
         "sourceUrl": "https://place.1989v.com/attractions/9"
+      },
+      {
+        "lat": 37.55166335,
+        "lon": 126.98765644999999,
+        "title": "남산팔각정",
+        "titleEn": "Namsan Octagonal Pavilion",
+        "description": "여덟 면의 지붕을 두른 정자는 남산 정상의 쉼터입니다. 타워 옆에서 한양도성 길과 봉수대가 만나는 위치를 살펴보세요.",
+        "descriptionEn": "The pavilion’s eight-sided roof marks a summit resting place beside the tower, where the city-wall route meets the beacon mound.",
+        "sourceUrl": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+        "kind": "building",
+        "id": "way-1555991263"
+      },
+      {
+        "lat": 37.5520615,
+        "lon": 126.98753352092538,
+        "title": "목멱산 봉수대",
+        "titleEn": "Mokmyeoksan Beacon Mound",
+        "description": "돌로 쌓은 봉수대는 연기와 불로 소식을 전하던 통신 시설입니다. 남산에서 전국의 봉수 신호를 모아 도성에 알렸습니다.",
+        "descriptionEn": "This stone beacon mound recalls a communication system using smoke and fire. Namsan relayed signals arriving from across the country to the capital.",
+        "sourceUrl": "https://www.seoultower.co.kr/tour/attraction",
+        "kind": "feature",
+        "id": "way-378371654"
       }
     ],
     "level": "map",
@@ -1410,6 +1454,17 @@
         "description": "청계천은 도로로 덮였던 구간을 2003~2005년에 복원했습니다. 복원 구간에는 22개의 다리가 놓였습니다. 물길을 따라 걸으며 다리 아래와 다리 사이에서 도심의 풍경이 어떻게 달라지는지 살펴보세요.",
         "descriptionEn": "A covered section of Cheonggyecheon was restored between 2003 and 2005, with twenty-two bridges along the restored route. Walk beside the water and compare the city views from beneath a bridge and between bridges.",
         "sourceUrl": "https://place.1989v.com/attractions/4670"
+      },
+      {
+        "lat": 37.569664,
+        "lon": 127.0066208,
+        "title": "전태일 동상",
+        "titleEn": "Jeon Tae-il Statue",
+        "description": "버들다리 위의 동상은 노동자의 권리를 위해 활동한 전태일을 기립니다. 의류시장과 청계천을 함께 바라보며 이 지역의 노동 역사를 생각해 보세요.",
+        "descriptionEn": "The statue on Beodeuldari Bridge commemorates labor-rights activist Jeon Tae-il. The nearby garment markets place his work in its local setting.",
+        "sourceUrl": "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
+        "kind": "feature",
+        "id": "node-4800325462"
       }
     ],
     "level": "map",
@@ -1442,6 +1497,28 @@
         "description": "DDP는 꿈꾸고, 만들고, 누린다는 뜻을 담은 복합문화공간입니다. 전시와 패션쇼가 열리는 건물과 디자인 장터, 어울림 광장이 한곳에 모여 있습니다. 건물 둘레를 걸으며 실내 전시장과 바깥 광장이 만나는 지점을 찾아보세요.",
         "descriptionEn": "DDP brings exhibition halls, a design market and Eoullim Square together. Its name stands for Dream, Design and Play. Walk around the building to see where exhibition spaces meet the outdoor square.",
         "sourceUrl": "https://place.1989v.com/attractions/9856"
+      },
+      {
+        "lat": 37.56828225,
+        "lon": 127.01032013698472,
+        "title": "이간수문",
+        "titleEn": "Igansumun Water Gate",
+        "description": "성벽 아래 두 개의 물길을 낸 돌 수문입니다. 도성 안의 물을 밖으로 보내면서 침입도 막던 시설입니다.",
+        "descriptionEn": "Two openings beneath the wall let water leave the city while helping defend it. Look for the paired stone passages.",
+        "sourceUrl": "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
+        "kind": "feature",
+        "id": "way-754311138"
+      },
+      {
+        "lat": 37.5670638,
+        "lon": 127.0114803,
+        "title": "동대문역사관1398",
+        "titleEn": "Dongdaemun History Museum 1398",
+        "description": "발굴 도면을 새긴 전시실 바닥을 살펴보세요. DDP와 공원을 조성하며 찾은 유물로 옛 운동장 터의 역사를 설명합니다.",
+        "descriptionEn": "Excavation plans marked on the gallery floor introduce finds unearthed during construction of DDP and its park, revealing the history beneath the former stadium.",
+        "sourceUrl": "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
+        "kind": "feature",
+        "id": "node-3547230644"
       }
     ],
     "level": "map",
@@ -1473,6 +1550,39 @@
         "description": "본관은 길이가 404m에 이르는 큰 건물입니다. 상설전시관과 수장고가 있는 전시동, 어린이박물관과 극장 등이 있는 사무동으로 구성되어 있습니다. 앞쪽 거울못과 긴 건물의 관계를 보며 박물관의 규모를 가늠해 보세요.",
         "descriptionEn": "The main building extends for 404 metres. Its exhibition wing contains permanent galleries and storage, while another wing houses facilities including the Children’s Museum and theatre. Compare the long building with the reflecting pond in front to understand its scale.",
         "sourceUrl": "https://vcm.museum.go.kr/MUSEUM/contents/M0804040000.do"
+      },
+      {
+        "lat": 37.5221326,
+        "lon": 126.9807938,
+        "title": "갈항사 동·서 삼층석탑",
+        "titleEn": "Twin Three-story Pagodas from Galhangsa",
+        "description": "나란히 선 두 석탑은 김천 갈항사 터에서 옮겨 왔습니다. 세 층의 지붕돌을 살펴보세요.",
+        "descriptionEn": "These twin pagodas came from Galhangsa Temple in Gimcheon. Look for their three tiers of stone roofs.",
+        "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+        "kind": "feature",
+        "id": "node-3852784374"
+      },
+      {
+        "lat": 37.522295,
+        "lon": 126.9810164,
+        "title": "남계원 칠층석탑",
+        "titleEn": "Seven-story Pagoda from Namgyewon",
+        "description": "높이 쌓인 일곱 층을 세어 보세요. 개성에서 옮겨 온 이 탑은 고려 석탑의 모습을 보여 줍니다.",
+        "descriptionEn": "Count the seven stacked stories. Moved from Kaesong, this pagoda represents Goryeo stone-pagoda design.",
+        "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+        "kind": "feature",
+        "id": "node-3852784410"
+      },
+      {
+        "lat": 37.52306765,
+        "lon": 126.98239345070627,
+        "title": "옛 보신각 동종",
+        "titleEn": "Old Bosingak Bell",
+        "description": "큰 종의 둥근 몸체를 살펴보세요. 조선시대 보신각에서 쓰던 종을 지금은 박물관 야외에서 보존합니다.",
+        "descriptionEn": "Look at the bell’s rounded body. This Joseon bell, formerly used at Bosingak, is preserved outdoors at the museum.",
+        "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+        "kind": "feature",
+        "id": "way-382079393"
       }
     ],
     "level": "map",
@@ -1662,6 +1772,17 @@
         "description": "1898년 완성한 벽돌 고딕 양식 성당입니다. 십자형 평면과 높은 종탑이 특징이며 붉은 벽돌과 회색 벽돌을 함께 썼습니다. 건물의 윤곽과 벽돌 색의 차이를 살펴보세요.",
         "descriptionEn": "Completed in 1898, this brick Gothic cathedral has a cross-shaped plan and a tall bell tower. Red and grey bricks are used together. Compare the building’s outline with the changes of colour across its walls.",
         "sourceUrl": "https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859676080300875"
+      },
+      {
+        "lat": 37.56397675,
+        "lon": 126.98414238051213,
+        "title": "명동예술극장",
+        "titleEn": "Myeongdong Theater",
+        "description": "거리 쪽으로 둥글게 나온 외관을 찾아보세요. 1936년 영화관 명치좌로 문을 연 이 건물은 한국 현대 연극의 무대가 되었습니다.",
+        "descriptionEn": "Look for the curved street-facing facade. Opened as the Meijiza cinema in 1936, the building later became an important stage for modern Korean theater.",
+        "sourceUrl": "https://korean.visitseoul.net/citycenter/서울-순례길-서소문-순례길/KON026218",
+        "kind": "building",
+        "id": "way-355626334"
       }
     ],
     "level": "map",
@@ -1693,6 +1814,17 @@
         "description": "인사동은 큰길 사이로 골목이 이어지고 화랑과 공예점, 고미술점, 전통찻집이 모여 있는 곳입니다. 큰길에서 골목으로 시선을 옮겨 보세요. 같은 거리에서도 다루는 물건과 가게의 성격이 달라집니다.",
         "descriptionEn": "Galleries, craft shops, antique dealers and traditional teahouses cluster around Insadong’s main street and its side lanes. Look from the main route into the smaller alleys to compare the objects and kinds of shops along the way.",
         "sourceUrl": "https://place.1989v.com/attractions/99"
+      },
+      {
+        "lat": 37.57425585,
+        "lon": 126.98481980280732,
+        "title": "쌈지길",
+        "titleEn": "Ssamzigil",
+        "description": "가운데 마당을 둘러싼 길이 위층으로 이어집니다. 인사동 골목을 걷듯 공예품 가게를 둘러보도록 만든 복합문화공간입니다.",
+        "descriptionEn": "A continuous path rises around the central courtyard. Its craft and design shops extend the experience of walking through Insadong’s lanes.",
+        "sourceUrl": "https://ssamzi-gil.com/",
+        "kind": "building",
+        "id": "relation-14280713"
       }
     ],
     "level": "map",
@@ -1724,6 +1856,17 @@
         "description": "광장시장은 1905년 문을 연 상설시장입니다. 외세의 경제적 영향이 커지던 때 국내 상인들이 새 시장을 열었습니다. 오래 이어진 시장 골목에서 오늘날 어떤 물건과 음식이 거래되는지 살펴보세요.",
         "descriptionEn": "Gwangjang opened as a permanent market in 1905, as local traders sought a new market amid growing foreign economic influence. Explore what is traded and cooked today in this long-established market.",
         "sourceUrl": "https://place.1989v.com/attractions/34547"
+      },
+      {
+        "lat": 37.5706145,
+        "lon": 127.0007118,
+        "title": "순희네빈대떡",
+        "titleEn": "Sunhui-ne Bindaetteok",
+        "description": "가게 한쪽의 맷돌에서 녹두를 가는 모습을 찾아보세요. 녹두 반죽을 부쳐 만드는 빈대떡은 광장시장의 대표적인 음식입니다.",
+        "descriptionEn": "Look for the millstone used to grind mung beans at the shop. The batter becomes bindaetteok pancakes, a characteristic food of Gwangjang Market.",
+        "sourceUrl": "https://korean.visitseoul.net/restaurants/순희네빈대떡/KOP014610",
+        "kind": "feature",
+        "id": "node-4412661502"
       }
     ],
     "level": "map",
@@ -1756,6 +1899,28 @@
         "description": "남대문시장은 숭례문 가까이에 점포가 빼곡히 모인 시장입니다. 의류를 비롯한 여러 품목을 다루는 골목이 이어집니다. 큰 도로에서 시장 안쪽으로 들어오며 가게의 크기와 상품 진열이 달라지는 모습을 살펴보세요.",
         "descriptionEn": "Namdaemun Market gathers dense rows of shops near Sungnyemun Gate. Its lanes sell clothing and many other goods. Compare the sizes of shops and their displays as you move from the main roads into the market.",
         "sourceUrl": "https://place.1989v.com/attractions/34550"
+      },
+      {
+        "lat": 37.5594867,
+        "lon": 126.9767852,
+        "title": "갈치조림골목",
+        "titleEn": "Braised Cutlassfish Alley",
+        "description": "시장 골목에 갈치조림 가게가 모여 있습니다. 매콤한 양념으로 생선을 조리는 이 음식은 시장에서 일하던 상인들의 식사로 자리 잡았습니다.",
+        "descriptionEn": "Braised-cutlassfish restaurants cluster in this market alley. Fish simmered in spicy sauce became a familiar meal for the market’s vendors.",
+        "sourceUrl": "https://korean.visitseoul.net/shopping/남대문시장갈치조림골목/KOP041949",
+        "kind": "feature",
+        "id": "node-7558553302"
+      },
+      {
+        "lat": 37.5585689,
+        "lon": 126.9766298,
+        "title": "칼국수거리",
+        "titleEn": "Kalguksu Alley",
+        "description": "좁은 골목의 음식점에서 칼국수를 내놓습니다. 유부와 김, 깨를 얹은 국수에 가게마다 다른 양념을 더해 먹는 시장의 음식 문화를 살펴보세요.",
+        "descriptionEn": "Small eateries serve knife-cut noodles with fried tofu, seaweed and sesame. Seasonings vary between stalls, offering a taste of the market’s everyday food culture.",
+        "sourceUrl": "https://korean.visitseoul.net/shopping/남대문시장칼국수골목_/41950",
+        "kind": "feature",
+        "id": "node-5599572822"
       }
     ],
     "level": "map",
@@ -1787,6 +1952,17 @@
         "description": "망원시장은 주민들이 장을 보는 전통시장이면서 먹거리를 찾는 방문객도 모이는 곳입니다. 익숙한 시장 음식과 새로 선보이는 간식이 함께 있습니다. 같은 골목에서 일상 장보기와 먹거리 구경이 어떻게 이어지는지 살펴보세요.",
         "descriptionEn": "Mangwon is both a neighbourhood shopping market and a destination for food visitors. Familiar market foods share space with newer snacks. Notice how everyday grocery shopping and food browsing meet along the same lanes.",
         "sourceUrl": "https://place.1989v.com/attractions/22534"
+      },
+      {
+        "lat": 37.5573458,
+        "lon": 126.905683,
+        "title": "망원고로케",
+        "titleEn": "Mangwon Croquette",
+        "description": "한강 방향 우체국 쪽 입구에서 이나닭강정 맞은편의 고로케 가게를 찾아보세요. 장보는 골목과 포장 간식 가게가 어우러진 시장의 모습을 볼 수 있습니다.",
+        "descriptionEn": "At the post-office entrance on the river side, find this croquette shop opposite Ina Dakgangjeong. Grocery shopping and takeaway snacks share the market lanes here.",
+        "sourceUrl": "https://korean.visitseoul.net/restaurants/Ina-Dakgangjeong-Mangwon-Market/KOP5arxvz",
+        "kind": "feature",
+        "id": "node-13946953259"
       }
     ],
     "level": "map",
@@ -1819,6 +1995,28 @@
         "description": "통인시장은 1941년 공설시장에서 시작했습니다. 전쟁 뒤 서촌의 인구가 늘면서 주변 노점과 가게가 모여 지금의 시장으로 커졌습니다. 시장 건물과 골목에 이어진 가게들을 함께 보며 형성 과정을 떠올려 보세요.",
         "descriptionEn": "Tongin began as a public market in 1941. After the Korean War, a growing Seochon population drew stalls and shops around it. Look at the market building together with the shops along the adjoining lanes to understand that growth.",
         "sourceUrl": "https://place.1989v.com/attractions/33535"
+      },
+      {
+        "lat": 37.5797175,
+        "lon": 126.96932255428582,
+        "title": "대오서점",
+        "titleEn": "Daeo Bookstore",
+        "description": "1951년에 문을 연 헌책방은 카페를 겸한 문화공간이 되었습니다. 마당의 책과 오래된 생활용품에서 서촌의 시간을 느껴보세요.",
+        "descriptionEn": "Opened in 1951, this former secondhand bookshop now serves as a cafe and cultural space. Books and old household objects surround its courtyard.",
+        "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da747f58-c013-4eb4-98cf-d3adeb2e4077",
+        "kind": "building",
+        "id": "way-307155801"
+      },
+      {
+        "lat": 37.5813125,
+        "lon": 126.966766,
+        "title": "종로구립 박노수미술관",
+        "titleEn": "Jongno Park No-soo Museum",
+        "description": "화가가 40여 년 살던 집과 정원이 미술관이 되었습니다. 방 이름을 그대로 쓰는 전시실에서 주거 공간과 작품이 만나는 모습을 살펴보세요.",
+        "descriptionEn": "The painter’s home of about forty years and its garden became a museum. Gallery names retain the rooms’ domestic uses, connecting his art with everyday life.",
+        "sourceUrl": "https://jartdb.jfac.or.kr/site/main/content/parkns01",
+        "kind": "feature",
+        "id": "node-4640645471"
       }
     ],
     "level": "map",
@@ -1893,6 +2091,28 @@
         "description": "연무장길은 공장과 구두 공방이 있던 성수동의 변화를 보여주는 거리입니다. 정비공장과 인쇄공장 사이로 카페와 문화공간이 들어섰습니다. 오래된 작업장과 새로 문을 연 가게가 나란히 있는 모습을 살펴보세요.",
         "descriptionEn": "Yeonmujang-gil reflects the changing character of Seongsu’s former factory and shoemaking district. Cafes and cultural spaces have appeared among repair and printing workshops. Look at the older workplaces alongside newer shops.",
         "sourceUrl": "https://place.1989v.com/attractions/2607"
+      },
+      {
+        "lat": 37.5418247,
+        "lon": 127.0564591,
+        "title": "대림창고",
+        "titleEn": "Daelim Changgo",
+        "description": "붉은 벽돌과 박공지붕, 철제 기둥은 정미소였던 건물의 흔적입니다. 성수동의 산업 공간이 카페와 전시 공간으로 바뀐 모습을 살펴보세요.",
+        "descriptionEn": "Red brick, a gabled roof and steel columns recall this former rice mill. The cafe and gallery show how Seongsu’s industrial buildings found new uses.",
+        "sourceUrl": "https://korean.visitseoul.net/restaurants/daelimchanggo/KOPf8jiyc",
+        "kind": "feature",
+        "id": "node-6333764786"
+      },
+      {
+        "lat": 37.5447135,
+        "lon": 127.0582322,
+        "title": "어니언 성수",
+        "titleEn": "Onion Seongsu",
+        "description": "낡은 붉은 벽과 타일, 철문을 남긴 카페입니다. 예전 공장 이름인 신일금속도 보존해 건물이 거쳐 온 시간을 드러냅니다.",
+        "descriptionEn": "Weathered red walls, tiles and an iron door remain in this cafe. The former factory name, Sinil Metal, preserves another trace of the building’s past.",
+        "sourceUrl": "https://korean.visitseoul.net/editorspicks/Seongsu-dong_/43297",
+        "kind": "feature",
+        "id": "node-5941351285"
       }
     ],
     "level": "map",
@@ -2064,6 +2284,61 @@
         "description": "선유도는 1978년부터 2000년까지 정수장으로 쓰이다 2002년 생태공원이 되었습니다. 한강 한가운데 있는 공원에서 물을 공급하던 산업시설이 휴식공간으로 바뀐 과정을 떠올려 보세요.",
         "descriptionEn": "Seonyudo served as a water purification plant from 1978 to 2000 before becoming an ecological park in 2002. On this island in the Hangang, consider how a place that supplied water became a place for public recreation.",
         "sourceUrl": "https://place.1989v.com/attractions/7538"
+      },
+      {
+        "lat": 37.542811900000004,
+        "lon": 126.9021212,
+        "kind": "feature",
+        "title": "선유도공원 수질정화원",
+        "titleEn": "Water Purification Garden",
+        "description": "계단식 수조를 따라 물이 흐르는 길을 살펴보세요. 정수장의 약품침전지를 재활용해 수생식물의 정화 과정을 보여주는 정원입니다.",
+        "descriptionEn": "Follow the stepped basins. Former chemical settling tanks now demonstrate water purification by aquatic plants.",
+        "sourceUrl": "https://mediahub.seoul.go.kr/archives/1285809",
+        "id": "way-304321885"
+      },
+      {
+        "lat": 37.543542,
+        "lon": 126.90014744113829,
+        "kind": "feature",
+        "title": "선유도 수생식물원",
+        "titleEn": "Aquatic Plant Garden",
+        "description": "낮은 사각 수조에서 수생식물이 자라는 모습을 살펴보세요. 옛 여과지의 지붕을 걷어 내고 네 개의 수조로 바꾼 공간입니다.",
+        "descriptionEn": "Look into the low rectangular pools. Removing the roof of the former filtration beds created four basins for observing aquatic plants.",
+        "sourceUrl": "https://www.seoul.go.kr/story/hangangstory/images/hangang_history.pdf",
+        "id": "way-304321893"
+      },
+      {
+        "lat": 37.54316915,
+        "lon": 126.90097308097211,
+        "kind": "building",
+        "title": "선유도공원 이야기관",
+        "titleEn": "Seonyudo Story Pavilion",
+        "description": "길쭉한 건물은 정수장에서 만든 물을 내보내던 송수펌프실을 고쳐 쓴 것입니다. 건물의 형태에서 물을 공급하던 시설의 흔적을 찾아보세요.",
+        "descriptionEn": "This elongated building reuses the pumping station that distributed treated water. Its surviving form records the park’s industrial past.",
+        "sourceUrl": "https://mediahub.seoul.go.kr/archives/1197178",
+        "id": "way-304321894"
+      },
+      {
+        "lat": 37.544443599999994,
+        "lon": 126.89776541762295,
+        "kind": "feature",
+        "title": "선유도공원 전망대",
+        "titleEn": "Seonyudo Observation Deck",
+        "description": "한강 너머 상암동 월드컵공원 방향을 바라보세요. 전망대에서는 출입을 제한해 보호하는 자생습초지도 내려다볼 수 있습니다.",
+        "descriptionEn": "Look across the Han toward World Cup Park in Sangam. The deck also overlooks native wet grassland protected from public entry.",
+        "sourceUrl": "https://news.seoul.go.kr/env/archives/32100",
+        "id": "way-304321897"
+      },
+      {
+        "lat": 37.54368925000001,
+        "lon": 126.90155335401099,
+        "kind": "building",
+        "title": "선유도공원 선유정",
+        "titleEn": "Seonyujeong Pavilion",
+        "description": "정자에서 강 너머 산의 윤곽을 찾아보세요. 옛 선유정을 복원해 한강 풍경을 즐기며 쉬도록 마련한 공간입니다.",
+        "descriptionEn": "Identify the mountain silhouettes across the river. This restored pavilion revives Seonyujeong as a place to rest and contemplate the Han landscape.",
+        "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=119",
+        "id": "way-338579979"
       }
     ],
     "level": "map",
@@ -2160,6 +2435,17 @@
         "description": "평화의공원은 난지도 매립지를 안정화한 뒤 조성한 월드컵공원의 대표 공원입니다. 월드컵공원은 2002년 문을 열었습니다. 산처럼 솟은 하늘공원과 달리 이곳의 넓게 펼쳐진 공간을 보며 옛 매립지의 여러 부분이 어떻게 달라졌는지 살펴보세요.",
         "descriptionEn": "Peace Park is a principal part of World Cup Park, which opened in 2002 after stabilisation of the Nanjido landfill. Compare its broad open spaces with the raised Haneul Park to consider how different parts of the former landfill were reused.",
         "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=6"
+      },
+      {
+        "lat": 37.56346125,
+        "lon": 126.89562882970044,
+        "kind": "feature",
+        "title": "난지연못",
+        "titleEn": "Nanji Pond",
+        "description": "연못 둘레에서 물가 식물과 새를 살펴보세요. 쓰레기매립지를 공원으로 바꾼 평화의공원 안에 조성한 수변 공간으로, 매립지의 회복을 가까이에서 만나는 곳입니다.",
+        "descriptionEn": "Look for waterside plants and birds around the pond. This waterside space in Peace Park forms part of the transformation of a former landfill into a public ecological park.",
+        "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=6",
+        "id": "way-301150700"
       }
     ],
     "level": "map",
@@ -2192,6 +2478,17 @@
         "description": "올림픽공원 중심에는 복원된 몽촌토성이 있습니다. 공원은 1988년 서울올림픽을 위해 조성한 체육시설과 옛 토성이 함께 있는 공간입니다. 토성의 흙 능선과 주변 경기장 배치를 비교해 보세요.",
         "descriptionEn": "Restored Mongchontoseong stands at the centre of Olympic Park. The ancient earthen fortification shares the park with sports facilities created for the 1988 Seoul Olympics. Compare its earth ridges with the arrangement of the surrounding venues.",
         "sourceUrl": "https://place.1989v.com/attractions/7039"
+      },
+      {
+        "lat": 37.518314000000004,
+        "lon": 127.11522982443626,
+        "kind": "building",
+        "title": "세계평화의문",
+        "titleEn": "World Peace Gate",
+        "description": "날개처럼 펼쳐진 지붕 아래를 올려다보세요. 김중업이 설계한 문에 백금남이 고구려 벽화의 청룡·백호·주작·현무를 그려 넣었습니다.",
+        "descriptionEn": "Look beneath the wing-like roof. Architect Kim Chung-up’s gate carries Baik Geum-nam’s depictions of the four guardian animals inspired by Goguryeo murals.",
+        "sourceUrl": "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
+        "id": "relation-16563734"
       }
     ],
     "level": "map",
@@ -2236,6 +2533,39 @@
         "descriptionEn": "This was the prison’s execution site. It commemorates independence activists who died here during Japanese colonial rule.",
         "sourceUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2831&slid=6722&tid=1263&tlid=2265&from=iframe",
         "audioUrl": "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=2831&slid=6722&tid=1263&tlid=2265&from=iframe"
+      },
+      {
+        "lat": 37.5740026,
+        "lon": 126.95670285660529,
+        "kind": "building",
+        "title": "여옥사",
+        "titleEn": "Women’s Prison",
+        "description": "여성 항일 독립운동가들이 갇혔던 곳으로, 지금 건물은 2011년 복원했습니다. 8호 감방은 1920년 3월 1일 옥중 만세 투쟁이 일어난 현장입니다.",
+        "descriptionEn": "Reconstructed in 2011, this block held women involved in the independence movement. Cell 8 was the site of a prison independence demonstration on March 1, 1920.",
+        "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit03.php",
+        "id": "way-777882486"
+      },
+      {
+        "lat": 37.57411915,
+        "lon": 126.95581306839286,
+        "kind": "building",
+        "title": "9옥사",
+        "titleEn": "Prison Block 9",
+        "description": "중앙 간수소와 연결되지 않은 독립된 옥사입니다. 외벽에 남은 한국전쟁 당시의 총탄 자국과 별도로 격리해 감시하던 구조를 살펴보세요.",
+        "descriptionEn": "This block stands apart from the central guard station. Examine its isolated layout and the bullet scars left on its exterior during the Korean War.",
+        "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit02.php",
+        "id": "way-196064794"
+      },
+      {
+        "lat": 37.57477875,
+        "lon": 126.9555927724731,
+        "kind": "building",
+        "title": "12옥사",
+        "titleEn": "Prison Block 12",
+        "description": "독립운동가와 민주화운동가들이 실제 수감된 감방입니다. 벽을 두드려 뜻을 전하던 타벽통보 전시를 보며, 격리 속에서도 이어진 소통을 생각해 보세요.",
+        "descriptionEn": "Independence and democracy activists were imprisoned in these cells. The wall-tapping communication exhibit shows how inmates exchanged messages despite isolation.",
+        "sourceUrl": "https://sphh.sscmc.or.kr/exhibit/exhibit02.php",
+        "id": "way-196064788"
       }
     ],
     "level": "map",
@@ -2279,6 +2609,17 @@
         "description": "서대문독립공원은 서울구치소가 있던 자리에 조성했습니다. 구치소가 1987년 의왕으로 옮겨간 뒤 감옥과 사형장 등을 복원했습니다. 건물 사이를 걸으며 수감시설의 배치를 살펴보세요.",
         "descriptionEn": "Seodaemun Independence Park occupies the former Seoul Detention Centre site. After the centre moved to Uiwang in 1987, prison buildings and the execution ground were restored. Walk between the buildings to understand the arrangement of the former prison.",
         "sourceUrl": "https://place.1989v.com/attractions/37"
+      },
+      {
+        "lat": 37.57240175,
+        "lon": 126.95961116636538,
+        "kind": "building",
+        "title": "독립문",
+        "titleEn": "Independence Gate",
+        "description": "아치 위 앞뒤의 한글·한자 현판과 그 옆에 새긴 태극기를 찾아보세요. 독립협회가 모금을 주도해 세운 문으로 자주적인 주권 국가의 뜻을 담았습니다.",
+        "descriptionEn": "Find the Korean and Chinese inscriptions and the carved flags beside them. Fundraising led by the Independence Club made the gate a declaration of national sovereignty.",
+        "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0015980",
+        "id": "relation-10776430"
       }
     ],
     "level": "map",
@@ -2373,6 +2714,17 @@
         "description": "정동길은 정동교회 앞에서 이화여자고등학교 동문을 지나 새문안길로 이어집니다. 덕수궁과 미술관, 교회 등 근대 건축물이 모여 있는 지역입니다. 길을 걸으며 궁궐 담장과 근대 도시의 건물이 나란히 놓인 모습을 찾아보세요.",
         "descriptionEn": "Jeongdong-gil runs from the junction by Jeongdong Church past Ewha Girls’ High School toward Saemunan-ro. This district brings palace walls together with museums, churches and other buildings of modern Seoul. Compare the different kinds of buildings along the walk.",
         "sourceUrl": "https://place.1989v.com/attractions/21675"
+      },
+      {
+        "lat": 37.56671195,
+        "lon": 126.97255388534815,
+        "kind": "building",
+        "title": "중명전",
+        "titleEn": "Jungmyeongjeon Hall",
+        "description": "정동길에서 붉은 벽돌 건물을 찾아보세요. 1905년 대한제국의 외교권을 빼앗은 을사늑약이 강제로 체결된 곳으로, 복원 후 전시관으로 쓰입니다.",
+        "descriptionEn": "Find the red-brick building off Jeongdong-gil. The coerced 1905 treaty depriving the Korean Empire of diplomatic sovereignty was concluded here; the restored building is now an exhibition hall.",
+        "sourceUrl": "https://royal.khs.go.kr/ROYAL/contents/R701000000.do?schGroupCode=dsg",
+        "id": "way-646147127"
       }
     ],
     "level": "map",
@@ -2481,6 +2833,17 @@
         "description": "이 전각은 도심 사찰 조계사의 중심 법당입니다. 조계사는 대한불교조계종의 총본산이며 전신은 1910년 창건된 각황사입니다. 주변의 바쁜 거리와 사찰 안의 일상적인 불교 신행이 가까이 있는 모습을 살펴보세요.",
         "descriptionEn": "This is the main worship hall of Jogyesa, the head temple of the Jogye Order. Its predecessor, Gakhwangsa, was founded in 1910. Notice how everyday Buddhist practice occupies a space close to the busy streets of central Seoul.",
         "sourceUrl": "https://place.1989v.com/attractions/66"
+      },
+      {
+        "lat": 37.57444165,
+        "lon": 126.98262872453496,
+        "kind": "building",
+        "title": "우정총국",
+        "titleEn": "Ujeongchongguk Post Office",
+        "description": "조계사 옆 한옥은 1884년 근대 우편 업무를 시작한 우정총국의 청사입니다. 사찰과 다른 역할을 맡았던 이웃 건물이라는 점을 눈여겨보세요.",
+        "descriptionEn": "The hanok beside Jogyesa housed the postal administration that began modern postal service in 1884. Notice this civic building alongside the temple grounds.",
+        "sourceUrl": "https://stamp.epost.go.kr/board/board.jsp?id=spsw0101&mode=view&idx=5698",
+        "id": "way-471352768"
       }
     ],
     "level": "map",
@@ -2596,6 +2959,17 @@
         "description": "한강변 신석기시대 사람들의 삶을 보여주는 유적입니다. 발굴로 집터와 딸린 시설, 돌무지시설이 확인됐습니다. 물고기를 잡고 식물을 채집하던 생활이 강과 어떤 관계였을지 생각하며 둘러보세요.",
         "descriptionEn": "This site preserves evidence of Neolithic life beside the Hangang. Excavations identified dwelling sites, associated structures and stone features. Consider how fishing and gathering connected daily life to the river.",
         "sourceUrl": "https://place.1989v.com/attractions/64"
+      },
+      {
+        "lat": 37.5616197,
+        "lon": 127.13114368612071,
+        "kind": "building",
+        "title": "암사동 선사유적박물관",
+        "titleEn": "Amsa Prehistoric Site Museum",
+        "description": "전시된 빗살무늬토기의 문양을 비교해 보세요. 한강에 정착한 신석기인들이 남긴 토기와 도구가 이곳의 생활을 알려줍니다.",
+        "descriptionEn": "Compare the patterns on the comb-pattern pottery. Ceramics and tools illuminate the lives of Neolithic communities settled beside the Han River.",
+        "sourceUrl": "https://www.gangdong.go.kr/web/newportal/press/15179",
+        "id": "relation-16613430"
       }
     ],
     "level": "map",
@@ -2868,6 +3242,17 @@
         "description": "보라매공원은 옛 공군사관학교 부지를 공원으로 바꾼 곳입니다. 공군사관학교의 상징인 보라매가 공원 이름에 남았습니다. 운동과 휴식을 즐기는 지금의 풍경에서 이전 공간의 역사를 떠올려 보세요.",
         "descriptionEn": "Boramae Park occupies the former Air Force Academy grounds. Its name preserves the academy’s falcon emblem. The present sports and recreation spaces invite a comparison with the site’s earlier role.",
         "sourceUrl": "https://place.1989v.com/attractions/6932"
+      },
+      {
+        "lat": 37.4942869,
+        "lon": 126.91998912045102,
+        "kind": "feature",
+        "title": "보라매공원 에어파크",
+        "titleEn": "Boramae Air Park",
+        "description": "수송기와 전투기, 훈련기, 헬기의 생김새를 비교해 보세요. 퇴역 항공기 전시는 이곳이 공군사관학교 터였음을 기억하게 합니다.",
+        "descriptionEn": "Compare the shapes of transport aircraft, fighters, trainers and a helicopter. The retired aircraft recall the Air Force Academy that once occupied this park.",
+        "sourceUrl": "https://parks.seoul.go.kr/content.do?key=2604300015",
+        "id": "relation-11636430"
       }
     ],
     "level": "map",
@@ -2899,6 +3284,17 @@
         "description": "1986년 조성한 공원으로, 아시안게임과 서울올림픽을 앞두고 양재 주변 환경을 개선하며 만들었습니다. 여러 종류의 나무가 울창한 숲을 이룹니다. 같은 길에서도 나뭇잎 모양이 어떻게 달라지는지 살펴보세요.",
         "descriptionEn": "Created in 1986 as the Yangjae area was prepared for the Asian Games and Seoul Olympics, this park contains a dense variety of trees. Along a single path, compare the shapes of leaves from different species.",
         "sourceUrl": "https://place.1989v.com/attractions/92"
+      },
+      {
+        "lat": 37.469572,
+        "lon": 127.03651820470297,
+        "kind": "building",
+        "title": "매헌윤봉길의사기념관",
+        "titleEn": "Maeheon Yun Bong-gil Memorial Hall",
+        "description": "기념관에서 윤봉길의 농촌 계몽 활동과 상하이 의거를 잇는 이야기를 따라가 보세요. 김구와 바꾼 회중시계가 두 사람의 마지막 만남을 전합니다.",
+        "descriptionEn": "Follow Yun Bong-gil’s path from rural education to the Shanghai independence action. The pocket watch exchanged with Kim Gu recalls their final meeting.",
+        "sourceUrl": "https://culture.mpva.go.kr/prgrm/exhb/110",
+        "id": "way-369503543"
       }
     ],
     "level": "map",
@@ -3016,6 +3412,50 @@
         "description": "물가에 자리한 정자입니다. 남산 자락에 물길을 따라 조성한 옛 피서지의 풍경을 재현했습니다.",
         "descriptionEn": "The pavilion beside the water evokes a summer retreat in the foothills of Namsan.",
         "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028"
+      },
+      {
+        "lat": 37.55888225,
+        "lon": 126.99448892539614,
+        "kind": "building",
+        "title": "삼각동 도편수 이승업 가옥",
+        "titleEn": "Master Carpenter Yi Seung-eop’s House",
+        "description": "안채의 丁자형 평면과 ㄴ자형 사랑채를 비교해 보세요. 경복궁 중건에 참여한 도편수의 집으로 전해지며, 공간에 따라 지붕 구조도 달리했습니다.",
+        "descriptionEn": "Compare the T-shaped inner house with the L-shaped guest quarters. Associated with a master carpenter involved in rebuilding Gyeongbokgung, the house uses different roof structures for different spaces.",
+        "sourceUrl": "https://www.hanokmaeul.co.kr/arch-yi",
+        "id": "relation-15341796"
+      },
+      {
+        "lat": 37.55879485,
+        "lon": 126.99479934646013,
+        "kind": "building",
+        "title": "삼청동 오위장 김춘영 가옥",
+        "titleEn": "General Kim Choon-yeong’s House",
+        "description": "안방 뒤 길가에 면한 벽을 살펴보세요. 네모진 돌과 벽돌로 쌓은 화방벽이 특징입니다. 삼청동에 있던 집을 1998년 이곳으로 옮겼습니다.",
+        "descriptionEn": "Examine the street-facing wall behind the inner bedroom: squared stones and bricks form a fire-resistant wall. This house was relocated from Samcheong-dong in 1998.",
+        "sourceUrl": "https://www.hanokmaeul.co.kr/arch-kim",
+        "id": "way-369965888"
+      },
+      {
+        "lat": 37.5595412,
+        "lon": 126.99476990448242,
+        "kind": "building",
+        "title": "제기동 해풍부원군 윤택영 재실",
+        "titleEn": "Yun Taek-yeong’s Ancestral Ritual House",
+        "description": "건물 배치가 한자 元 모양을 이루는지 살펴보세요. 왕실과 인연이 있는 윤택영 집안의 재실로, 다른 주거용 한옥과 쓰임이 다릅니다.",
+        "descriptionEn": "Trace the layout resembling the character 元. This ancestral ritual house of Yun Taek-yeong’s family, connected to the royal household, served a different purpose from the village’s residences.",
+        "sourceUrl": "https://mediahub.seoul.go.kr/archives/2018028",
+        "id": "way-369965863"
+      },
+      {
+        "lat": 37.55729255,
+        "lon": 126.99391450905797,
+        "kind": "feature",
+        "title": "서울천년타임캡슐광장",
+        "titleEn": "Seoul Millennium Time Capsule Square",
+        "description": "광장에는 보신각종 모양의 타임캡슐이 묻혀 있습니다. 1994년 서울의 모습을 전하는 문물 600점을 담아 2394년 11월 29일 개봉하도록 했습니다.",
+        "descriptionEn": "A Bosingak-bell-shaped capsule is buried here. Its 600 objects record Seoul in 1994 and are intended to be opened on November 29, 2394.",
+        "sourceUrl": "https://www.hanokmaeul.co.kr/about",
+        "id": "way-369965841"
       }
     ],
     "level": "map",
@@ -3058,6 +3498,39 @@
         "description": "성균관 유생들이 가르침을 받던 강당입니다. 대성전과 함께 교육과 제례가 한곳에서 이뤄지던 성균관의 모습을 보여 줍니다.",
         "descriptionEn": "Scholars at the national academy gathered here for lectures. Together with Daeseongjeon, it shows how study and ritual shared the same grounds.",
         "sourceUrl": "https://mediahub.seoul.go.kr/archives/1043455"
+      },
+      {
+        "lat": 37.58591525,
+        "lon": 126.99618437614538,
+        "kind": "building",
+        "title": "동재",
+        "titleEn": "Dongjae East Dormitory",
+        "description": "명륜당 동쪽으로 길게 이어진 건물은 유생들의 기숙사입니다. 맞은편 서재와 함께 공부하러 모인 생원과 진사의 생활 공간이었습니다.",
+        "descriptionEn": "The long building east of Myeongnyundang housed students. Together with the west dormitory, it accommodated scholars admitted after the preliminary civil-service examinations.",
+        "sourceUrl": "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10",
+        "id": "way-430188011"
+      },
+      {
+        "lat": 37.5857843,
+        "lon": 126.99550076744313,
+        "kind": "building",
+        "title": "서재",
+        "titleEn": "Seojae West Dormitory",
+        "description": "명륜당 서쪽의 긴 건물을 찾아보세요. 동재와 마주 보는 기숙사로, 유생들은 북소리에 맞춰 일어나 옷을 갖추고 식사하며 공동생활을 했습니다.",
+        "descriptionEn": "Find the long building west of Myeongnyundang, facing the east dormitory. Students lived communally, rising, dressing and going to meals to the sound of a drum.",
+        "sourceUrl": "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10",
+        "id": "way-430188338"
+      },
+      {
+        "lat": 37.586007550000005,
+        "lon": 126.99639635636497,
+        "kind": "building",
+        "title": "진사식당",
+        "titleEn": "Jinsa Student Dining Hall",
+        "description": "유생들이 함께 식사하던 곳입니다. 식당 출석은 학업 관리에도 쓰였으니, 강당과 기숙사 사이에서 식당이 맡은 역할을 생각해 보세요.",
+        "descriptionEn": "This was the students’ communal dining hall. Meal attendance also counted toward academic requirements, connecting everyday life with formal study.",
+        "sourceUrl": "https://hakbu.skku.edu/_res/hakbu/etc/freshman.pdf",
+        "id": "way-430188193"
       }
     ],
     "level": "map",
@@ -3089,6 +3562,28 @@
         "description": "가빛섬은 채빛섬, 솔빛섬과 함께 세빛섬을 이루는 인공섬입니다. 물 위에 뜨는 구조체에 건물을 올려 강변의 문화공간으로 조성했습니다. 강변과 섬 사이를 건너며 건물 아래 물과 연결다리를 살펴보세요.",
         "descriptionEn": "Gavit is one of the three artificial islands of Sebitseom, alongside Chavit and Solvit. Buildings sit on floating structures to form a riverside cultural space. Look at the water beneath the structures and the bridges joining them to the riverbank.",
         "sourceUrl": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463"
+      },
+      {
+        "lat": 37.5126645,
+        "lon": 126.9958076,
+        "kind": "feature",
+        "title": "채빛섬",
+        "titleEn": "Chaebitseom",
+        "description": "채빛섬은 꽃봉오리를 형상화한 건물입니다. 활짝 핀 꽃을 본뜬 가빛섬, 씨앗을 본뜬 솔빛섬과 윤곽을 비교하면 세 섬에 담긴 생장 이야기를 읽을 수 있습니다.",
+        "descriptionEn": "Chaebit represents a flower bud. Compare its outline with Gavit’s open flower and Solvit’s seed to follow the growth sequence expressed by the three islands.",
+        "sourceUrl": "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574",
+        "id": "way-270550732"
+      },
+      {
+        "lat": 37.512406,
+        "lon": 126.994876,
+        "kind": "feature",
+        "title": "솔빛섬",
+        "titleEn": "Solvitseom",
+        "description": "솔빛섬의 모티브는 씨앗입니다. 꽃봉오리를 본뜬 채빛섬, 활짝 핀 꽃을 본뜬 가빛섬과 나란히 보면 서로 다른 건물 형태의 뜻을 알 수 있습니다.",
+        "descriptionEn": "Solvit takes its form from a seed. Set beside Chaebit’s flower bud and Gavit’s open bloom, its shape forms part of a shared botanical story.",
+        "sourceUrl": "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574",
+        "id": "way-305677071"
       }
     ],
     "level": "map",

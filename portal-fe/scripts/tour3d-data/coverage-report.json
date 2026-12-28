@@ -76,7 +76,7 @@
       "id": "tour-126535",
       "title": "남산서울타워",
       "region": "서울",
-      "points": 2,
+      "points": 4,
       "buildings": 31,
       "paths": 124,
       "areas": 19
@@ -85,7 +85,7 @@
       "id": "tour-126485",
       "title": "남산공원",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 358,
       "paths": 260,
       "areas": 161
@@ -94,7 +94,7 @@
       "id": "tour-129507",
       "title": "청계천",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 920,
       "paths": 508,
       "areas": 123
@@ -103,7 +103,7 @@
       "id": "tour-2470006",
       "title": "동대문디자인플라자(DDP)",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 496,
       "paths": 382,
       "areas": 87
@@ -112,7 +112,7 @@
       "id": "tour-129703",
       "title": "국립중앙박물관",
       "region": "서울",
-      "points": 1,
+      "points": 4,
       "buildings": 128,
       "paths": 191,
       "areas": 65
@@ -166,7 +166,7 @@
       "id": "tour-264311",
       "title": "명동",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 1072,
       "paths": 404,
       "areas": 252
@@ -175,7 +175,7 @@
       "id": "tour-264353",
       "title": "인사동",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 1385,
       "paths": 390,
       "areas": 172
@@ -184,7 +184,7 @@
       "id": "tour-132183",
       "title": "광장시장",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 1078,
       "paths": 553,
       "areas": 130
@@ -193,7 +193,7 @@
       "id": "tour-132180",
       "title": "남대문시장",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 1185,
       "paths": 422,
       "areas": 167
@@ -202,7 +202,7 @@
       "id": "tour-2499807",
       "title": "망원시장",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 1153,
       "paths": 363,
       "areas": 2
@@ -211,7 +211,7 @@
       "id": "tour-1590323",
       "title": "통인시장",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 1515,
       "paths": 471,
       "areas": 140
@@ -229,7 +229,7 @@
       "id": "tour-2930901",
       "title": "성수동 카페거리",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 550,
       "paths": 153,
       "areas": 38
@@ -274,7 +274,7 @@
       "id": "tour-2661405",
       "title": "선유도공원",
       "region": "서울",
-      "points": 1,
+      "points": 6,
       "buildings": 9,
       "paths": 93,
       "areas": 19
@@ -301,7 +301,7 @@
       "id": "tour-128021",
       "title": "월드컵공원",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 115,
       "paths": 236,
       "areas": 18
@@ -310,7 +310,7 @@
       "id": "tour-126532",
       "title": "올림픽공원",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 93,
       "paths": 287,
       "areas": 32
@@ -319,7 +319,7 @@
       "id": "tour-130152",
       "title": "서대문형무소역사관",
       "region": "서울",
-      "points": 2,
+      "points": 5,
       "buildings": 189,
       "paths": 385,
       "areas": 90
@@ -328,7 +328,7 @@
       "id": "tour-128622",
       "title": "서대문독립공원",
       "region": "서울",
-      "points": 2,
+      "points": 3,
       "buildings": 206,
       "paths": 434,
       "areas": 94
@@ -355,7 +355,7 @@
       "id": "tour-2778454",
       "title": "정동길",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 586,
       "paths": 310,
       "areas": 208
@@ -373,7 +373,7 @@
       "id": "tour-128144",
       "title": "조계사",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 1170,
       "paths": 406,
       "areas": 161
@@ -400,7 +400,7 @@
       "id": "tour-126519",
       "title": "서울 암사동 유적",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 89,
       "paths": 95,
       "areas": 7
@@ -472,7 +472,7 @@
       "id": "tour-127940",
       "title": "보라매공원",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 81,
       "paths": 187,
       "areas": 41
@@ -481,7 +481,7 @@
       "id": "tour-1131275",
       "title": "매헌시민의 숲",
       "region": "서울",
-      "points": 1,
+      "points": 2,
       "buildings": 56,
       "paths": 267,
       "areas": 34
@@ -508,7 +508,7 @@
       "id": "tour-126747",
       "title": "남산골한옥마을",
       "region": "서울",
-      "points": 3,
+      "points": 7,
       "buildings": 766,
       "paths": 470,
       "areas": 270
@@ -517,7 +517,7 @@
       "id": "tour-126517",
       "title": "서울 문묘와 성균관",
       "region": "서울",
-      "points": 2,
+      "points": 5,
       "buildings": 334,
       "paths": 269,
       "areas": 31
@@ -526,7 +526,7 @@
       "id": "tour-970052",
       "title": "세빛섬",
       "region": "서울",
-      "points": 1,
+      "points": 3,
       "buildings": 21,
       "paths": 151,
       "areas": 22
@@ -972,5 +972,49 @@
       "point": "방화수류정",
       "reason": "No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted"
     }
-  ]
+  ],
+  "guideBatch": {
+    "rows": 45,
+    "sources": [
+      "https://culture.mpva.go.kr/prgrm/exhb/110",
+      "https://encykorea.aks.ac.kr/Article/E0015980",
+      "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
+      "https://hakbu.skku.edu/_res/hakbu/etc/freshman.pdf",
+      "https://hangang.seoul.go.kr/www/bbsPost/39/list.do?mid=574",
+      "https://jartdb.jfac.or.kr/site/main/content/parkns01",
+      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da747f58-c013-4eb4-98cf-d3adeb2e4077",
+      "https://korean.visitseoul.net/citycenter/서울-순례길-서소문-순례길/KON026218",
+      "https://korean.visitseoul.net/editorspicks/Seongsu-dong_/43297",
+      "https://korean.visitseoul.net/restaurants/Ina-Dakgangjeong-Mangwon-Market/KOP5arxvz",
+      "https://korean.visitseoul.net/restaurants/daelimchanggo/KOPf8jiyc",
+      "https://korean.visitseoul.net/restaurants/순희네빈대떡/KOP014610",
+      "https://korean.visitseoul.net/shopping/남대문시장갈치조림골목/KOP041949",
+      "https://korean.visitseoul.net/shopping/남대문시장칼국수골목_/41950",
+      "https://mediahub.seoul.go.kr/archives/1197178",
+      "https://mediahub.seoul.go.kr/archives/1285809",
+      "https://mediahub.seoul.go.kr/archives/2018028",
+      "https://museum.seoul.go.kr/scwm/ddmHistory/ddmExhGuide.jsp",
+      "https://news.seoul.go.kr/env/archives/32100",
+      "https://parks.seoul.go.kr/content.do?key=2604300015",
+      "https://parks.seoul.go.kr/park/detailView.do?pIdx=119",
+      "https://parks.seoul.go.kr/park/detailView.do?pIdx=6",
+      "https://royal.khs.go.kr/ROYAL/contents/R701000000.do?schGroupCode=dsg",
+      "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+      "https://sphh.sscmc.or.kr/exhibit/exhibit02.php",
+      "https://sphh.sscmc.or.kr/exhibit/exhibit03.php",
+      "https://ssamzi-gil.com/",
+      "https://stamp.epost.go.kr/board/board.jsp?id=spsw0101&mode=view&idx=5698",
+      "https://www.gangdong.go.kr/web/newportal/press/15179",
+      "https://www.hanokmaeul.co.kr/about",
+      "https://www.hanokmaeul.co.kr/arch-kim",
+      "https://www.hanokmaeul.co.kr/arch-yi",
+      "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
+      "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
+      "https://www.seoul.go.kr/story/hangangstory/images/hangang_history.pdf",
+      "https://www.seoultower.co.kr/tour/attraction",
+      "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10"
+    ],
+    "singlePointSites": 23,
+    "totalPoints": 233
+  }
 }
