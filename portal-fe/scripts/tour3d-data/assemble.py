@@ -13,7 +13,7 @@ for s in sites:
  evidence=json.loads((LOCAL/f"{s['id']}-evidence.json").read_text());features=evidence['features'];sx=111320*math.cos(math.radians(s['lat']))
  for row in [p for p in curated if p['contentId'] in s['contentIds']]:
   target=norm(row['title']);matches=[]
-  aliases={'북촌1경': ['북촌1경창덕궁전경'],'석가탑':['삼층석탑']}
+  aliases={'북촌1경': ['북촌1경창덕궁전경'],'석가탑':['삼층석탑'],'함인정':['창경궁함인정']}
   names={target,*aliases.get(target,[])}
   for f in features:
    if norm(f['tags'].get('name','')) in names:

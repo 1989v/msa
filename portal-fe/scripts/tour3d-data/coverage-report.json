@@ -4,7 +4,7 @@
       "id": "tour-127642",
       "title": "창덕궁과 후원 [유네스코 세계유산]",
       "region": "서울",
-      "points": 3,
+      "points": 14,
       "buildings": 1373,
       "paths": 278,
       "areas": 162
@@ -13,7 +13,7 @@
       "id": "tour-126511",
       "title": "창경궁",
       "region": "서울",
-      "points": 3,
+      "points": 12,
       "buildings": 566,
       "paths": 232,
       "areas": 77
@@ -22,7 +22,7 @@
       "id": "tour-126509",
       "title": "덕수궁",
       "region": "서울",
-      "points": 4,
+      "points": 11,
       "buildings": 774,
       "paths": 366,
       "areas": 255
@@ -40,7 +40,7 @@
       "id": "tour-126510",
       "title": "종묘 [유네스코 세계유산]",
       "region": "서울",
-      "points": 1,
+      "points": 5,
       "buildings": 1493,
       "paths": 512,
       "areas": 127
@@ -706,7 +706,7 @@
       "id": "tour-125555",
       "title": "수원 화성 [유네스코 세계유산]",
       "region": "경기",
-      "points": 2,
+      "points": 12,
       "buildings": 1912,
       "paths": 865,
       "areas": 155
@@ -859,7 +859,7 @@
       "id": "tour-126166",
       "title": "경주 불국사 [유네스코 세계유산]",
       "region": "경북",
-      "points": 3,
+      "points": 9,
       "buildings": 36,
       "paths": 53,
       "areas": 13

@@ -7,7 +7,11 @@ sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text())
 assert len({s['id'] for s in sites})==len(sites)
 for site in sites:
     assert site.get('attractionId') and site.get('titleEn')
+    assert len({p['id'] for p in site['points']}) == len(site['points']), site['id']
     for point in site['points']:
+        assert all(math.isfinite(point[k]) for k in ['lat', 'lon'])
+        assert abs((point['lat']-site['lat'])*110574) <= site['radius']+.1, (site['id'],point['title'])
+        assert abs((point['lon']-site['lon'])*111320*math.cos(math.radians(site['lat']))) <= site['radius']+.1, (site['id'],point['title'])
         assert point.get('descriptionEn') and point.get('titleEn') and point['sourceUrl'].startswith('https://')
     data=json.loads((root/f"public/dioramas/tours/{site['id']}.json").read_text())
     assert data['origin']=={'lat':site['lat'],'lon':site['lon']}

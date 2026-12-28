@@ -86,13 +86,13 @@ names. In particular 불국사 is 126166, 종묘 126510, 흥인지문 126514,
 광주/전남 use TourAPI area codes 5/38; 강원/전북 use current sido codes 51/52.
 
 All 105 sites have Korean and English names, service IDs and real OSM geometry.
-**42 bilingual narrated points at 8 sites** have matched source descriptions and
+**89 bilingual narrated points at 8 sites** have matched source descriptions and
 real OSM positions. The other **97 sites are map-only**. Source-supported points
 are not invented to meet a quota. `coverage-report.json` lists the five missing
 point matches: 종묘 재궁/영녕전, 북촌문화센터, 화성 팔달문/방화수류정.
 These may be missing tags, missing feature types, or outside the chosen crop;
 no ODII listener location is silently substituted for an object location.
-Aliases confirmed in OSM: 석가탑 = 삼층석탑 node/6227294714;
+Aliases confirmed in OSM: 함인정 = 창경궁 함인정 way/613392451; 석가탑 = 삼층석탑 node/6227294714;
 북촌1경 = 북촌1경 : 창덕궁전경 node/6531321143.
 `kind: feature` marks node locations, which do not establish a building footprint.
 
@@ -124,3 +124,39 @@ can be regenerated with `select-sites.py`; no search identifiers are published.
 Budget used: one representative PBF extraction; one national extraction stopped
 before output when identity errors were found; one corrected national extraction.
 No further nationwide retry or fidelity scoring is scheduled.
+
+## Palace and fortress narration expansion (2026-12-28)
+
+The first expansion adds 47 independently written Korean/English descriptions
+using existing crop evidence, without rescanning the PBF. Counts now include
+Changdeokgung 14, Changgyeonggung 12, Deoksugung 11, Jongmyo 5,
+Hwaseong 12 and Bulguksa 9 (Gyeongbokgung 25, Bukchon 1).
+Descriptions are paraphrases; official scripts, photographs and audio files are
+not redistributed. Local ODII detail scripts are cached as
+`/tmp/kr-travel-1228/detail-{ko,en}-{sid}.json`. Official links and the facts
+needed to reproduce the output are retained in `curated-points.json`.
+
+The English Bulguksa list was read at
+https://www.odii.kr/smarttour_web/story/main?from=iframe&lang=en&tid=2&tlid=6 .
+Korean and English story IDs differ at Bulguksa and Jongmyo and were matched by
+object title individually. The English Cheonwangmun item (sid 3971) describes
+Tongdosa rather than Bulguksa; its audio link is therefore deliberately omitted.
+The bilingual point description uses the Korean Bulguksa source. A bilingual
+written description does not imply that both audio languages are available.
+
+No point uses a neighbouring site's coordinates to fill a crop omission.
+Jongmyo's Yeongnyeongjeon is visible in neighbouring palace crops but is absent
+from the Jongmyo crop; it remains unmatched. The map window is not the estate
+boundary. Nakseonjae is retained under Changdeokgung, following the official guide's
+present management, despite its historical relationship with Changgyeonggung.
+
+To rebuild descriptions and coverage from the existing crop evidence only:
+
+```sh
+/tmp/jeju-source-1224/.venv/bin/python portal-fe/scripts/tour3d-data/assemble.py
+python3 portal-fe/scripts/tour3d-data/verify.py
+node portal-fe/scripts/lint-ui-copy.mjs
+```
+
+Validation also checks finite point coordinates, crop containment and unique point
+IDs per site. It does not establish surveyed accuracy or historical estate borders.
