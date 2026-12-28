@@ -1,3 +1,4 @@
+import { guideIntroEn } from './guide-intro-en';
 import { useQuery } from '@tanstack/react-query';
 import { X, RotateCcw, MapPin, SlidersHorizontal, Landmark, Trees, ChevronRight, ArrowLeft } from 'lucide-react';
 import { fetchAttraction } from '../../../api/placeApi';
@@ -37,7 +38,7 @@ export default function TourViewer({
     staleTime: 10 * 60_000,
     retry: false,
   });
-  const intro = overviewText((!en || detailLang === 'en') ? introduction?.overview ?? '' : '');
+  const intro = overviewText((!en || detailLang === 'en') ? introduction?.overview ?? '' : '') || (en ? guideIntroEn[site.id] ?? '' : '');
   const terrainSupported = hasTerrainElevation(site.id);
   const siteTitle = en ? site.titleEn || site.title : site.title;
   const [selected, select] = useState('');

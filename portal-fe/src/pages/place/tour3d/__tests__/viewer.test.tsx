@@ -207,3 +207,9 @@ it('describes terrain without claiming the same sample spacing for every map', a
   expect(screen.getByText(/sampled elevation data/)).toBeInTheDocument();
   expect(screen.queryByText(/50 m|50m/)).toBeNull();
 });
+
+it('shows a site-specific English introduction without using its Korean detail cache', async () => {
+  render(<TourViewer site={{ ...site, id: 'tour-127642', attractionId: '4490', points: [] }} lang="en" onClose={() => {}} />);
+  expect(screen.getByText(/Built in 1405, Changdeokgung/)).toBeInTheDocument();
+  expect(screen.queryByText('A cached introduction.')).toBeNull();
+});
