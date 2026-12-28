@@ -1,0 +1,140 @@
+import * as T from 'three'
+import type { Site } from './types'
+import { SceneGeometry, palaceRoof, pointInRing } from './scene-geometry'
+import type { MaterialKey } from './scene-geometry'
+
+type Building={ring:number[];name?:string;height?:number;levels?:number;roof?:string;kind?:string;osm?:string}
+type Area={ring:number[];kind:string;holes?:number[][]}
+type Path={line:number[];kind:string;width?:number}
+type TourData={buildings?:Building[];areas?:Area[];paths?:Path[];trees?:number[]}
+const finiteRing=(r:unknown):r is number[]=>Array.isArray(r)&&r.length>=6&&r.length%2===0&&r.every(Number.isFinite)
+function bounds(r:number[]) {
+  const xs=r.filter((_,i)=>i%2===0),zs=r.filter((_,i)=>i%2===1)
+  return {x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2,w:Math.max(...xs)-Math.min(...xs),d:Math.max(...zs)-Math.min(...zs)}
+}
+function oriented(r:number[]) {
+  let length=0,angle=0
+  for(let i=2;i<r.length;i+=2){const dx=r[i]-r[i-2],dz=r[i+1]-r[i-1],l=dx*dx+dz*dz;if(l>length){length=l;angle=Math.atan2(-dz,dx)}}
+  if(Math.abs(angle)>Math.PI/2)angle+=angle>0?-Math.PI:Math.PI
+  // Palace roofs run east-west: choose the footprint axis closest to that direction.
+  if(Math.abs(angle)>Math.PI/4)angle+=angle>0?-Math.PI/2:Math.PI/2
+  const c=Math.cos(angle),s=Math.sin(angle),local:number[]=[]
+  for(let i=0;i<r.length;i+=2)local.push(c*r[i]-s*r[i+1],s*r[i]+c*r[i+1])
+  const b=bounds(local)
+  return {...b,x:c*b.x+s*b.z,z:-s*b.x+c*b.z,angle}
+}
+function rail(g:SceneGeometry,w:number,d:number,y:number) {
+  for(const side of [-1,1]){
+    g.box(0,y+.85,side*d/2,w,.17,.16,'stone')
+    for(let x=-w/2;x<=w/2+.1;x+=2)g.box(x,y+.5,side*d/2,.21,1,.21,'stone')
+    g.box(side*w/2,y+.85,0,.16,.17,d,'stone')
+    for(let z=-d/2;z<=d/2+.1;z+=2)g.box(side*w/2,y+.5,z,.21,1,.21,'stone')
+  }
+}
+function storey(g:SceneGeometry,w:number,d:number,base:number,h:number,nx:number,nz:number,open:boolean){
+  if(!open)g.box(0,base+h*.47,0,w*.97,h*.9,d*.97,'plaster')
+  for(let ix=0;ix<=nx;ix++)for(let iz=0;iz<=nz;iz++){
+    if(!open&&ix>0&&ix<nx&&iz>0&&iz<nz)continue
+    const x=-w/2+w*ix/nx,z=-d/2+d*iz/nz
+    g.cylinder(x,base+.18,z,.43,.36,'stone')
+    g.cylinder(x,base+h/2,z,open?.3:.26,h,open?'stone':'timber')
+    g.box(x,base+h-.25,z,.9,.35,.8,'green')
+    g.box(x,base+h+.05,z,1.25,.18,1.15,'green')
+  }
+  for(const side of [-1,1]){
+    g.box(0,base+h-.38,side*d/2,w,.3,.22,'blue')
+    g.box(0,base+h-.7,side*d/2,w,.16,.24,'gold')
+    if(!open)for(let i=0;i<nx;i++){
+      const x=-w/2+w*(i+.5)/nx
+      g.box(x,base+h*.48,side*(d/2+.03),w/nx*.77,h*.66,.09,'timber')
+      for(let k=0;k<5;k++)g.box(x+(k-2)*w/nx*.12,base+h*.49,side*(d/2+.09),.035,h*.63,.035,'green')
+    }
+  }
+}
+/** Horizontal dimensions come from OSM and supplied measurements; heights remain estimates. */
+function hall(g:SceneGeometry,b:Building) {
+  const o=oriented(b.ring),name=b.name??'',main=/근정전|Geunjeongjeon/i.test(name),pavilion=/경회루|Gyeonghoeru/i.test(name),gate=/^(광화문|Gwanghwamun)$/i.test(name)
+  g.frame=new T.Matrix4().makeRotationY(o.angle);g.frame.setPosition(o.x,0,o.z)
+  const w=main?30:Math.max(5,o.w*.82),d=main?21:Math.max(4,o.d*.78)
+  if(gate){
+    // Three separate traversable openings, no photo facade.
+    const bw=o.w,bd=o.d*.65,opening=bw*.13,base=6.8,pier=(bw-opening*3)/4
+    let x=-bw/2
+    for(let i=0;i<4;i++){g.box(x+pier/2,base/2,0,pier,base,bd,'stone');x+=pier+opening}
+    g.box(0,base-.55,0,bw,1.1,bd,'stone')
+    storey(g,w,d,7,3.7,7,3,false);palaceRoof(g,0,0,w+4,d+4,10.6,3)
+    storey(g,w*.83,d*.81,12,3,7,3,false);palaceRoof(g,0,0,w*.87+4,d*.84+4,15,3.6)
+  }else if(main){
+    g.box(0,.8,0,50,1.6,38,'stone');g.box(0,2.15,0,43,1.1,31,'stone')
+    rail(g,49,37,1.6);rail(g,42,30,2.7)
+    for(let i=0;i<9;i++)g.box(0,.15+i*.28,20-i*.65,7,.3,.8,'stone')
+    storey(g,w,d,2.7,6.3,5,5,false);palaceRoof(g,0,0,w+5,d+5,9,3.4)
+    storey(g,w*.88,d*.82,11,4.4,5,5,false);palaceRoof(g,0,0,w*.88+5,d*.82+5,15.4,4.6)
+  }else if(pavilion){
+    g.box(0,.7,0,w+5,1.4,d+5,'stone')
+    // Eight by six column intersections = 48 columns, seven by five bays.
+    storey(g,w,d,1.4,5.3,7,5,true)
+    g.box(0,6.9,0,w+1,.65,d+1,'timber');rail(g,w,d,7.3)
+    storey(g,w*.95,d*.95,7.3,4.8,7,5,false);palaceRoof(g,0,0,w+5,d+5,12.1,5.3)
+  }else{
+    const corridor=/행각|회랑|corridor/i.test(name)||Math.max(o.w,o.d)/Math.min(o.w,o.d)>4
+    const h=Math.min(5.5,Math.max(2.7,b.height?b.height*.65:3.4))
+    g.box(0,.28,0,w+1,.56,d+1,'stone')
+    storey(g,w,d,.56,h,Math.min(60,Math.max(2,Math.round(w/3.6))),2,corridor)
+    palaceRoof(g,0,0,w+2.5,d+2.5,h+.56,Math.min(3,Math.max(1.3,d*.2)))
+  }
+  g.frame=undefined
+}
+export function buildTourScene(site:Site, raw:unknown) {
+  const data=(raw&&typeof raw==='object'?raw:{}) as TourData,g=new SceneGeometry()
+  const areas=(Array.isArray(data.areas)?data.areas:[]).filter(a=>finiteRing(a.ring))
+  const buildings=(Array.isArray(data.buildings)?data.buildings:[]).filter(b=>finiteRing(b.ring))
+  const anchors=buildings.filter(b=>/^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??''))
+  const uniqueBuildings=buildings.filter(b=>{
+    const c=bounds(b.ring)
+    return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
+  })
+  const water=areas.filter(a=>a.kind==='water'),terrainSize=site.radius*2.2
+  g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
+  const material:Record<string,MaterialKey>={water:'water',grass:'grass',forest:'grass',sand:'paving',plaza:'paving',parking:'asphalt'}
+  for(const a of areas)g.polygon(a.ring,0,material[a.kind]??'soil',a.kind==='water'?.04:.025,(a.holes??[]).filter(finiteRing))
+  for(const path of Array.isArray(data.paths)?data.paths:[]){
+    if(!Array.isArray(path.line))continue
+    const width=path.width??(/foot|path|pedestrian/.test(path.kind)?2.4:6)
+    for(let i=2;i<path.line.length;i+=2){
+      const x=(path.line[i-2]+path.line[i])/2,z=(path.line[i-1]+path.line[i+1])/2
+      if(water.some(a=>pointInRing(x,z,a.ring))&&!/bridge/.test(path.kind))continue
+      const dx=path.line[i]-path.line[i-2],dz=path.line[i+1]-path.line[i-1]
+      if(!Number.isFinite(dx+dz))continue
+      g.box(x,.055,z,Math.hypot(dx,dz),.06,width,/foot|path|pedestrian/.test(path.kind)?'paving':'asphalt',Math.atan2(-dz,dx))
+    }
+  }
+  for(const b of uniqueBuildings){
+    const historic=site.id==='gyeongbokgung'&&( /^(근정전|경회루|광화문|근정문|흥례문|Geunjeongjeon|Gyeonghoeru|Gwanghwamun)$/.test(b.name??'')||b.kind==='palace'||b.roof==='hipped-and-gabled'||b.roof==='gabled')
+    if(historic && (b.ring.length<=12 || /^(근정전|경회루|광화문|근정문|흥례문)$/.test(b.name??'')))hall(g,b)
+    else if(historic){g.polygon(b.ring,3.4,'plaster');g.polygon(b.ring,.6,'tile',3.4)}
+    else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
+  }
+  const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
+  const trees=Array.isArray(data.trees)?[...data.trees]:[]
+  // Only mapped wooded land receives schematic trees; courtyards remain empty.
+  for(const a of areas.filter(a=>a.kind==='forest')){
+    const b=bounds(a.ring)
+    for(let x=b.x-b.w/2;x<b.x+b.w/2;x+=16)for(let z=b.z-b.d/2;z<b.z+b.d/2;z+=16){
+      const xx=x+Math.sin(x*1.3+z)*4,zz=z+Math.cos(z*1.7+x)*4
+      if(pointInRing(xx,zz,a.ring))trees.push(xx,zz)
+    }
+  }
+  for(let i=0;i<trees.length;i+=2){
+    const x=trees[i],z=trees[i+1]
+    if(!Number.isFinite(x+z)||water.some(a=>pointInRing(x,z,a.ring))||buildings.some(b=>pointInRing(x,z,b.ring)))continue
+    const h=5.2+Math.abs(Math.sin(x*7+z*3))*4
+    g.cylinder(x,h*.38,z,.17,h*.75,'bark',5)
+    const crown=new T.IcosahedronGeometry(h*.35,1);crown.scale(1,1.15,1)
+    g.add(crown,'leaf',new T.Matrix4().makeTranslation(x,h*.8,z))
+  }
+  const root=g.finish();root.name='tour-geographic-model'
+  root.userData.setSeason=(season:number)=>g.materials.get('leaf')?.color.copy(leafColors[Math.max(0,Math.min(3,season|0))])
+  root.userData.provenance={horizontal:'OpenStreetMap footprints',vertical:'Tag values when present, otherwise schematic estimates',landmarkVertical:'Estimated; not measured'}
+  return {root,heightAt:(_x:number,_z:number)=>0,camera:site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]},dispose:()=>g.dispose()}
+}
