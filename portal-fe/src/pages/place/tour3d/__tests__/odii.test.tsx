@@ -13,7 +13,7 @@ it('requests no widget until expanded and removes it on close, point or language
   const { container, rerender } = render(<OdiiStory point={point} en={false} />);
   expect(container.querySelector('iframe')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '음성 해설 듣기' }));
-  expect(container.querySelector('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  expect(container.querySelector('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
   expect(container.querySelector('iframe')).toHaveAttribute('referrerpolicy', 'no-referrer');
   expect(container.querySelector('audio')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '음성 해설 닫기' }));

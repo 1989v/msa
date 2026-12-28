@@ -124,7 +124,7 @@ it('searches both languages, filters categories and browses only matching guides
   expect(screen.getByRole('button', { name: '광화문' })).toBeVisible();
   expect(screen.queryByRole('button', { name: '근정전' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '광화문' }));
-  expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: '다음' })).toBeNull();
   fireEvent.change(search, { target: { value: '' } });
   fireEvent.change(screen.getByRole('combobox', { name: '종류' }), { target: { value: 'building' } });
   expect(screen.queryByRole('button', { name: '정원' })).toBeNull();
@@ -135,7 +135,7 @@ it('searches both languages, filters categories and browses only matching guides
   fireEvent.change(search, { target: { value: '없는 장소' } });
   expect(screen.getByText('검색한 장소가 없습니다.')).toBeVisible();
   expect(screen.getByRole('article')).toHaveTextContent('광화문');
-  expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: '다음' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   fireEvent.change(search, { target: { value: '근정' } });
   expect(screen.getByRole('button', { name: 'Geunjeongjeon' })).toBeVisible();

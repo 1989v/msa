@@ -83,3 +83,8 @@
 .tour3d-player { width:100%; overflow:auto; border-radius:var(--kh-radius); }
 .tour3d-player iframe { box-sizing:border-box; min-width:340px; }
 @media(max-width:25rem) { .tour3d-player iframe { width:calc(100% / .85); min-width:340px; transform:scale(.85); transform-origin:top left; margin-bottom:-3.3rem; } }
+.tour3d-viewer .tour3d-map-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
+.tour3d-viewer .tour3d-map-tools > details { min-width:0; }
+.tour3d-viewer .tour3d-map-tools > details[open] { grid-column:1 / -1; }
+.tour3d-viewer .tour3d-map-tools :is(button,summary) { width:100%; font-size:.6875rem; }
+@media(max-width:40rem) { .tour3d-viewer .tour3d-map-tools { grid-template-columns:repeat(2,minmax(0,1fr)); } }

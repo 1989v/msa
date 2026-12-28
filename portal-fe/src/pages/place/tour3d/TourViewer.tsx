@@ -176,16 +176,15 @@ export default function TourViewer({
         {en && !point.descriptionEn && <p>English text is not available for this place yet.</p>}
         <OdiiStory key={`${point.id}-${displayLang}`} point={point} en={en} />
         {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && <a aria-label={en ? 'Official source' : '공식 안내'} href={point.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? 'Official source' : '공식 안내'} ↗</a>}
-        <nav className="tour3d-page-nav" aria-label={en ? 'Browse filtered guides' : '검색한 장소 둘러보기'}>
+        {filtered.length > 1 && <nav className="tour3d-page-nav" aria-label={en ? 'Browse filtered guides' : '검색한 장소 둘러보기'}>
           <button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(filtered[selectedIndex - 1].id)}>{en ? 'Previous' : '이전'}</button>
           <span>{selectedIndex + 1} / {filtered.length}</span>
           <button type="button" disabled={selectedIndex < 0 || selectedIndex >= filtered.length - 1} onClick={() => onSelect(filtered[selectedIndex + 1].id)}>{en ? 'Next' : '다음'}</button>
-        </nav>
+        </nav>}
       </article> : <section className="tour3d-introduction" aria-label={en ? 'Attraction introduction' : '관광지 소개'}>
-        <p className="tour3d-eyebrow">{en ? 'AT A GLANCE' : '여행지 소개'}</p>
         <h3>{en ? 'About this destination' : '관광지 소개'}</h3>
         <p className="tour3d-intro-preview">{(intro.length > 320 ? `${intro.slice(0, 320).trim()}…` : intro) || (introPending && detailId && (!en || detailLang === 'en') ? (en ? 'Loading the introduction…' : '소개를 불러오는 중…') : en ? 'Explore the site on the map and discover its places below.' : '지도에서 관광지를 둘러보고 아래 목록에서 장소별 이야기를 만나보세요.')}</p>
-        {intro.length > 320 && <details className="tour3d-intro-more"><summary>{en ? 'Read the full introduction' : '소개 전체 읽기'}</summary><p>{intro}</p></details>}
+        {intro.length > 320 && <details className="tour3d-intro-more"><summary>{en ? 'Read the full introduction' : '소개 전체 읽기'}</summary><p>{intro.slice(320)}</p></details>}
         {detailId && <a href={attractionPath(detailLang, detailId)}>{en ? detailLang === 'en' ? 'Read the attraction introduction' : 'Read the attraction introduction (Korean)' : '관광지 상세 소개 보기'} <ChevronRight size={14} /></a>}
       </section>}
 
