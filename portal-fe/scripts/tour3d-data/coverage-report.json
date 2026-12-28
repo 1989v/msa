@@ -166,7 +166,7 @@
       "id": "tour-264311",
       "title": "명동",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1072,
       "paths": 404,
       "areas": 252
@@ -184,7 +184,7 @@
       "id": "tour-132183",
       "title": "광장시장",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1078,
       "paths": 553,
       "areas": 130
@@ -193,7 +193,7 @@
       "id": "tour-132180",
       "title": "남대문시장",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1185,
       "paths": 422,
       "areas": 167
@@ -202,7 +202,7 @@
       "id": "tour-2499807",
       "title": "망원시장",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 1153,
       "paths": 363,
       "areas": 2
@@ -229,7 +229,7 @@
       "id": "tour-2930901",
       "title": "성수동 카페거리",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 550,
       "paths": 153,
       "areas": 38
@@ -247,7 +247,7 @@
       "id": "tour-1059479",
       "title": "여의도한강공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 86,
       "paths": 264,
       "areas": 96
@@ -256,7 +256,7 @@
       "id": "tour-970138",
       "title": "반포한강공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 70,
       "paths": 170,
       "areas": 24
@@ -265,7 +265,7 @@
       "id": "tour-1030763",
       "title": "뚝섬한강공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 75,
       "paths": 208,
       "areas": 16
@@ -301,7 +301,7 @@
       "id": "tour-128021",
       "title": "월드컵공원",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 115,
       "paths": 236,
       "areas": 18
@@ -391,7 +391,7 @@
       "id": "tour-128866",
       "title": "길상사",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 305,
       "paths": 127,
       "areas": 15
@@ -526,7 +526,7 @@
       "id": "tour-970052",
       "title": "세빛섬",
       "region": "서울",
-      "points": 0,
+      "points": 1,
       "buildings": 21,
       "paths": 151,
       "areas": 22

@@ -22,8 +22,10 @@ for s in sites:
     pt=shape(f['geometry']).representative_point();matches.append({'id':f['osm'].replace('/','-'),'lat':s['lat']-pt.y/110574,'lon':s['lon']+pt.x/sx})
   for f in evidence['pois']:
    if (f['osm']==row['osm'] if row.get('osm') else norm(f['name']) in names):matches.append({'id':f['osm'].replace('/','-'),'lat':f['lat'],'lon':f['lon']})
+  if row.get('osmLocation'):
+   matches=[{'id':row['osm'].replace('/','-'),**row['osmLocation']}]
   if not matches:missing.append({'site':s['title'],'point':row['title'],'reason':'No exact named OSM geometry or POI in crop; ODII listener coordinates not substituted'});continue
-  point=matches[0];point['kind']='feature' if point['id'].startswith('node-') else 'building';point.update({k:v for k,v in row.items() if k not in ('contentId','osm')});s['points'].append(point)
+  point=matches[0];point['kind']='feature' if point['id'].startswith('node-') else 'building';point.update({k:v for k,v in row.items() if k not in ('contentId','osm','osmLocation')});s['points'].append(point)
 if args.only:
  selected=set(args.only);generated={s['id']:s for s in sites}
  assert selected <= generated.keys(), 'Unknown targeted site ID'

@@ -243,3 +243,36 @@ Remaining Seoul map-only gaps: 명동, 광장시장, 남대문시장, 망원시�
 길상사, 세빛섬. These need additional object-specific descriptions
 and/or verified object positions. A nearby named hotel, shop, temple parking area
 or unrelated attraction is not substituted to fill a quota.
+
+### Final evidence follow-up
+
+Newly opened official pages support another bounded pass: the Heritage Agency's
+Myeongdong Cathedral record (1898, Gothic cross plan, red/grey bricks), Seoul's
+Banpo introduction (Seoraeseom's three connections and 1980s origin, Sebitseom's
+floating islands), and the municipal World Cup Park page (Peace Park and landfill
+restoration). The facility-map shell alone did not supply a Multiplaza description;
+Yeouido therefore receives a representative park introduction on its exact named
+polygon, sourced to the existing KTO snapshot. Ttukseom and the nearest named
+Yeonmujang-gil segment likewise use the read KTO snapshots.
+
+A single additional local PBF name scan and coordinate pass found marketplace
+objects omitted by the original tourism-only extraction: Gwangjang
+`way/607083156`, Namdaemun `way/78503350`, Mangwon `node/4196342490`, Gilsangsa
+`way/779522133` and Gavit `way/305677067`. Same-name bus stops and temples outside
+the crop were rejected. `osmLocation` in the curated manifest records the exact
+node coordinate or an interior point of the closed source-way ring; the OSM ID
+allows independent reproduction from the dated PBF. These anchors do not add
+missing render geometry. The selected source rings remain in the local evidence
+cache; `osmLocation` makes rebuilding published points independent of that extra
+cache. No entrance coordinates or unnamed neighbouring buildings were used.
+
+Final coverage supersedes the preceding intermediate counts: **188 bilingual
+written points at 68 of 105 sites; all 59 Seoul sites have at least one written
+point**. The 44 additions at 41 formerly map-only Seoul sites include primary
+place introductions and actual subsites. This does not establish comprehensive
+subsite coverage. **37 non-Seoul sites remain map-only; 90 sites lack Korean and
+94 lack English official guide links**. No new audio was created or linked.
+Official sources added in this final pass:
+https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859676080300875 ,
+https://hangang.seoul.go.kr/www/contents/663.do?mid=463 ,
+https://parks.seoul.go.kr/park/detailView.do?pIdx=6 .

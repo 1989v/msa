@@ -1651,7 +1651,19 @@
     "contentIds": [
       "264311"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-210335697",
+        "lat": 37.5632896,
+        "lon": 126.98731979029318,
+        "kind": "building",
+        "title": "명동대성당 본당",
+        "titleEn": "Myeongdong Cathedral",
+        "description": "1898년 완성한 벽돌 고딕 양식 성당입니다. 십자형 평면과 높은 종탑이 특징이며 붉은 벽돌과 회색 벽돌을 함께 썼습니다. 건물의 윤곽과 벽돌 색의 차이를 살펴보세요.",
+        "descriptionEn": "Completed in 1898, this brick Gothic cathedral has a cross-shaped plan and a tall bell tower. Red and grey bricks are used together. Compare the building’s outline with the changes of colour across its walls.",
+        "sourceUrl": "https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859676080300875"
+      }
+    ],
     "level": "map",
     "titleEn": "Myeongdong",
     "attractionId": "9407"
@@ -1701,7 +1713,19 @@
     "contentIds": [
       "132183"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-607083156",
+        "lat": 37.57018895,
+        "lon": 126.99949953193749,
+        "kind": "feature",
+        "title": "광장시장",
+        "titleEn": "Gwangjang Market",
+        "description": "광장시장은 1905년 문을 연 상설시장입니다. 외세의 경제적 영향이 커지던 때 국내 상인들이 새 시장을 열었습니다. 오래 이어진 시장 골목에서 오늘날 어떤 물건과 음식이 거래되는지 살펴보세요.",
+        "descriptionEn": "Gwangjang opened as a permanent market in 1905, as local traders sought a new market amid growing foreign economic influence. Explore what is traded and cooked today in this long-established market.",
+        "sourceUrl": "https://place.1989v.com/attractions/34547"
+      }
+    ],
     "level": "map",
     "titleEn": "Gwangjang Market",
     "attractionId": "34547",
@@ -1721,7 +1745,19 @@
     "contentIds": [
       "132180"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-78503350",
+        "lat": 37.55927765,
+        "lon": 126.97734848936383,
+        "kind": "feature",
+        "title": "남대문시장",
+        "titleEn": "Namdaemun Market",
+        "description": "남대문시장은 숭례문 가까이에 점포가 빼곡히 모인 시장입니다. 의류를 비롯한 여러 품목을 다루는 골목이 이어집니다. 큰 도로에서 시장 안쪽으로 들어오며 가게의 크기와 상품 진열이 달라지는 모습을 살펴보세요.",
+        "descriptionEn": "Namdaemun Market gathers dense rows of shops near Sungnyemun Gate. Its lanes sell clothing and many other goods. Compare the sizes of shops and their displays as you move from the main roads into the market.",
+        "sourceUrl": "https://place.1989v.com/attractions/34550"
+      }
+    ],
     "level": "map",
     "titleEn": "Namdaemun Market",
     "attractionId": "34550"
@@ -1740,7 +1776,19 @@
     "contentIds": [
       "2499807"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "node-4196342490",
+        "lat": 37.5571726,
+        "lon": 126.9058228,
+        "kind": "feature",
+        "title": "망원시장",
+        "titleEn": "Mangwon Market",
+        "description": "망원시장은 주민들이 장을 보는 전통시장이면서 먹거리를 찾는 방문객도 모이는 곳입니다. 익숙한 시장 음식과 새로 선보이는 간식이 함께 있습니다. 같은 골목에서 일상 장보기와 먹거리 구경이 어떻게 이어지는지 살펴보세요.",
+        "descriptionEn": "Mangwon is both a neighbourhood shopping market and a destination for food visitors. Familiar market foods share space with newer snacks. Notice how everyday grocery shopping and food browsing meet along the same lanes.",
+        "sourceUrl": "https://place.1989v.com/attractions/22534"
+      }
+    ],
     "level": "map",
     "titleEn": "Mangwon Market",
     "attractionId": "22534",
@@ -1834,7 +1882,19 @@
     "contentIds": [
       "2930901"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-235572756",
+        "lat": 37.5428526,
+        "lon": 127.0539322,
+        "kind": "feature",
+        "title": "연무장길",
+        "titleEn": "Yeonmujang-gil",
+        "description": "연무장길은 공장과 구두 공방이 있던 성수동의 변화를 보여주는 거리입니다. 정비공장과 인쇄공장 사이로 카페와 문화공간이 들어섰습니다. 오래된 작업장과 새로 문을 연 가게가 나란히 있는 모습을 살펴보세요.",
+        "descriptionEn": "Yeonmujang-gil reflects the changing character of Seongsu’s former factory and shoemaking district. Cafes and cultural spaces have appeared among repair and printing workshops. Look at the older workplaces alongside newer shops.",
+        "sourceUrl": "https://place.1989v.com/attractions/2607"
+      }
+    ],
     "level": "map",
     "titleEn": "Seongsu Cafe Street",
     "attractionId": "2607",
@@ -1897,7 +1957,19 @@
     "contentIds": [
       "1059479"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "relation-7550666",
+        "lat": 37.526216649999995,
+        "lon": 126.9353836323986,
+        "kind": "feature",
+        "title": "여의도한강공원",
+        "titleEn": "Yeouido Hangang Park",
+        "description": "여의도한강공원은 업무지구 옆에서 강을 가까이 만나는 공원입니다. 봄 벚꽃축제와 가을 불꽃축제 등 행사가 열리는 공간이기도 합니다. 건물이 밀집한 여의도와 탁 트인 강변의 풍경을 비교해 보세요.",
+        "descriptionEn": "Yeouido Hangang Park brings open river views beside a busy business district. It also hosts events including spring cherry-blossom and autumn fireworks festivals. Compare Yeouido’s dense buildings with the open riverbank landscape.",
+        "sourceUrl": "https://place.1989v.com/attractions/67"
+      }
+    ],
     "level": "map",
     "titleEn": "Yeouido Hangang Park",
     "attractionId": "67",
@@ -1917,7 +1989,19 @@
     "contentIds": [
       "970138"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-25979109",
+        "lat": 37.508160950000004,
+        "lon": 126.99024721215176,
+        "kind": "feature",
+        "title": "서래섬",
+        "titleEn": "Seoraeseom Island",
+        "description": "서래섬은 1980년대 한강종합개발 때 만든 인공섬입니다. 반포대교와 동작대교 사이에 있으며 세 개의 서래교로 공원과 연결됩니다. 다리를 건너며 강변과 섬에서 바라보는 물길을 비교해 보세요.",
+        "descriptionEn": "Seoraeseom is an artificial island created during the Hangang development of the 1980s. Between Banpo and Dongjak bridges, it connects to the park by three small bridges. Compare the water views from the riverbank and from the island.",
+        "sourceUrl": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463"
+      }
+    ],
     "level": "map",
     "titleEn": "Banpo Hangang Park",
     "attractionId": "4860",
@@ -1937,7 +2021,19 @@
     "contentIds": [
       "1030763"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-172203046",
+        "lat": 37.52861892071121,
+        "lon": 127.07233578200469,
+        "kind": "feature",
+        "title": "뚝섬한강공원",
+        "titleEn": "Ttukseom Hangang Park",
+        "description": "뚝섬은 한강공원으로 조성되기 전부터 강변유원지로 알려진 곳입니다. 수변광장과 장미정원, 자연학습장이 공원 안에 있습니다. 강을 바라보는 열린 공간과 식물을 가까이 보는 공간을 비교하며 걸어 보세요.",
+        "descriptionEn": "Ttukseom was known as a riverside recreation area before becoming a Hangang park. Its spaces include a waterfront square, a rose garden and a nature-learning area. Compare the open river views with places that bring plants into closer focus.",
+        "sourceUrl": "https://place.1989v.com/attractions/8667"
+      }
+    ],
     "level": "map",
     "titleEn": "Ttukseom Hangang Park",
     "attractionId": "8667",
@@ -2053,7 +2149,19 @@
     "contentIds": [
       "128021"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "relation-180886",
+        "lat": 37.5626795420919,
+        "lon": 126.8961088445919,
+        "kind": "feature",
+        "title": "평화의공원",
+        "titleEn": "Peace Park",
+        "description": "평화의공원은 난지도 매립지를 안정화한 뒤 조성한 월드컵공원의 대표 공원입니다. 월드컵공원은 2002년 문을 열었습니다. 산처럼 솟은 하늘공원과 달리 이곳의 넓게 펼쳐진 공간을 보며 옛 매립지의 여러 부분이 어떻게 달라졌는지 살펴보세요.",
+        "descriptionEn": "Peace Park is a principal part of World Cup Park, which opened in 2002 after stabilisation of the Nanjido landfill. Compare its broad open spaces with the raised Haneul Park to consider how different parts of the former landfill were reused.",
+        "sourceUrl": "https://parks.seoul.go.kr/park/detailView.do?pIdx=6"
+      }
+    ],
     "level": "map",
     "titleEn": "World Cup Park",
     "attractionId": "7455",
@@ -2446,7 +2554,19 @@
     "contentIds": [
       "128866"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-779522133",
+        "lat": 37.598879499999995,
+        "lon": 126.99389056269128,
+        "kind": "feature",
+        "title": "길상사",
+        "titleEn": "Gilsangsa Temple",
+        "description": "길상사는 김영한이 법정스님의 무소유 사상에 뜻을 같이하며 기증한 땅과 건물에서 시작했습니다. 1997년 길상사라는 이름으로 창건했습니다. 성북동 산자락의 사찰을 걸으며 도심에서 한발 물러난 공간을 느껴 보세요.",
+        "descriptionEn": "Gilsangsa grew from land and buildings donated by Kim Yeong-han in support of the monk Beopjeong’s ideal of non-possession. It was founded under its present name in 1997. Walk through this temple on the Seongbuk-dong hillside.",
+        "sourceUrl": "https://place.1989v.com/attractions/9000"
+      }
+    ],
     "level": "map",
     "titleEn": "Gilsangsa Temple",
     "attractionId": "9000"
@@ -2958,7 +3078,19 @@
     "contentIds": [
       "970052"
     ],
-    "points": [],
+    "points": [
+      {
+        "id": "way-305677067",
+        "lat": 37.5117282,
+        "lon": 126.99490791862864,
+        "kind": "feature",
+        "title": "가빛섬",
+        "titleEn": "Gavit Island",
+        "description": "가빛섬은 채빛섬, 솔빛섬과 함께 세빛섬을 이루는 인공섬입니다. 물 위에 뜨는 구조체에 건물을 올려 강변의 문화공간으로 조성했습니다. 강변과 섬 사이를 건너며 건물 아래 물과 연결다리를 살펴보세요.",
+        "descriptionEn": "Gavit is one of the three artificial islands of Sebitseom, alongside Chavit and Solvit. Buildings sit on floating structures to form a riverside cultural space. Look at the water beneath the structures and the bridges joining them to the riverbank.",
+        "sourceUrl": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463"
+      }
+    ],
     "level": "map",
     "titleEn": "Sebitseom",
     "attractionId": "6620"
