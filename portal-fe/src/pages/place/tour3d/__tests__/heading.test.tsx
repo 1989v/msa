@@ -1,0 +1,53 @@
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { headingDegrees, nearbyCandidates, useHeading } from '../heading';
+import NearbyGuide from '../NearbyGuide';
+import type { Site } from '../types';
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+const site: Site = { id: 'test', title: '궁', lat: 37, lon: 127, radius: 500, region: '서울', sidoCode: '11', level: 'map', aliases: [], contentIds: [], points: [
+  { id: 'north', title: '북쪽 문', titleEn: 'North gate', description: '', sourceUrl: '', lat: 37.0005, lon: 127 },
+  { id: 'south', title: '남쪽 문', titleEn: 'South gate', description: '', sourceUrl: '', lat: 36.9995, lon: 127 },
+  { id: 'east', title: '동쪽 문', description: '', sourceUrl: '', lat: 37, lon: 127.001 },
+] };
+const fix = () => ({ lat: 37, lon: 127, accuracy: 10, timestamp: Date.now() });
+describe('consented direction and location candidates', () => {
+  it('accepts only absolute orientation or valid iOS compass readings', () => {
+    expect(headingDegrees({ alpha: 270, absolute: true } as DeviceOrientationEvent)).toBe(90);
+    expect(headingDegrees({ alpha: 270, absolute: false } as DeviceOrientationEvent)).toBeNull();
+    expect(headingDegrees({ webkitCompassHeading: 135, webkitCompassAccuracy: 10 } as unknown as DeviceOrientationEvent)).toBe(135);
+    expect(headingDegrees({ webkitCompassHeading: 135, webkitCompassAccuracy: -1 } as unknown as DeviceOrientationEvent)).toBeNull();
+    expect(headingDegrees({ webkitCompassHeading: 135, webkitCompassAccuracy: 80 } as unknown as DeviceOrientationEvent)).toBeNull();
+  });
+  it('recommends candidates in the viewing cone but does not recommend from uncertain, stale or outside locations', () => {
+    expect(nearbyCandidates(site, fix(), 0).recommended).toBe('north');
+    expect(nearbyCandidates(site, fix(), 180).recommended).toBe('south');
+    expect(nearbyCandidates(site, fix(), null).recommended).toBeUndefined();
+    for (const extra of [{ accuracy: 100 }, { lat: 38 }, { timestamp: Date.now() - 60000 }]) expect(nearbyCandidates(site, { ...fix(), ...extra }, 0).recommended).toBeUndefined();
+  });
+  it('requests permission only on explicit start, handles denial, supports manual fallback and cleanup', async () => {
+    const permission = vi.fn().mockResolvedValue('denied');
+    vi.stubGlobal('DeviceOrientationEvent', Object.assign(class {}, { requestPermission: permission }));
+    const { result } = renderHook(useHeading);
+    expect(permission).not.toHaveBeenCalled();
+    await act(async () => result.current.start());
+    expect(result.current.error).toBe(true); expect(result.current.active).toBe(false);
+    act(() => result.current.manual(45)); expect(result.current.heading).toBe(45);
+    act(() => result.current.stop()); expect(result.current.heading).toBeNull();
+    permission.mockResolvedValue('granted');
+    await act(async () => result.current.start());
+    const event = new Event('deviceorientationabsolute'); Object.assign(event, { alpha: 270, absolute: true });
+    act(() => window.dispatchEvent(event)); expect(result.current.heading).toBe(90);
+    act(() => result.current.stop()); act(() => window.dispatchEvent(event)); expect(result.current.heading).toBeNull();
+  });
+  it('lets the visitor select a nearby guide without auto-selecting during movement, and clears direction on stopping location', () => {
+    const select = vi.fn();
+    const { rerender } = render(<NearbyGuide site={site} fix={fix()} locationActive en onSelect={select} />);
+    expect(select).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Viewing direction' }), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'North gate · In your direction' })); expect(select).toHaveBeenCalledWith('north');
+    rerender(<NearbyGuide site={site} fix={{ ...fix(), lat: 37.0001 }} locationActive en onSelect={select} />);
+    expect(select).toHaveBeenCalledOnce();
+    rerender(<NearbyGuide site={site} fix={null} locationActive={false} en onSelect={select} />);
+    expect(screen.queryByText('Nearby buildings')).toBeNull();
+  });
+});

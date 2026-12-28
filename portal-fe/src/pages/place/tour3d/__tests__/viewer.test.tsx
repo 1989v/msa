@@ -5,7 +5,7 @@ import type { Site } from '../types';
 vi.mock('../TourCanvas', () => ({ default: () => <div>3D canvas</div> }));
 afterEach(cleanup);
 const site: Site = { id: 'sample', title: '경복궁', region: '서울', sidoCode: '11', lat: 37.5796, lon: 126.977, radius: 650, aliases: [], contentIds: [], level: 'map', points: [
-  { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
+  { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, titleEn: 'Gwanghwamun', descriptionEn: 'The southern gate of the palace.', description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
   { id: 'two', title: '근정전', lat: 37.578, lon: 126.977, description: '경복궁의 정전입니다.', sourceUrl: 'https://www.royalpalace.go.kr/', audioUrl: 'https://www.odii.kr/story/2' },
 ] };
 describe('viewer descriptions and attribution', () => {
@@ -26,6 +26,11 @@ describe('viewer descriptions and attribution', () => {
     expect(screen.getByText('경복궁의 정전입니다.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '공식 안내' })).toHaveAttribute('href', site.points[1].sourceUrl);
     expect(screen.getByRole('link', { name: '오디에서 해설 듣기' })).toHaveAttribute('href', site.points[1].audioUrl);
+    fireEvent.change(screen.getByRole('combobox', { name: '해설 언어' }), { target: { value: 'en' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gwanghwamun' }));
+    expect(screen.getByText('The southern gate of the palace.')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Guide language' }), { target: { value: 'ko' } });
+    expect(screen.getByText('경복궁 남쪽의 정문입니다.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '닫기' })); expect(close).toHaveBeenCalledOnce();
   });
   it('retains English labels and does not offer audio for a point without an audio guide', async () => {
