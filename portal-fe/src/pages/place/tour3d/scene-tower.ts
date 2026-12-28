@@ -4,8 +4,8 @@ import type { MaterialKey } from './scene-geometry'
 type Building={osm?:string;ring:number[];name?:string}
 /** Total tower + antenna height is 237m (https://www.seoultower.co.kr/intro/brand).
  * Other proportions estimated from KTO Type1 photographs 8-1/2/5, pavilion 8-7
- * in the review manifest. No image textures. Terrain elevation is not represented. */
-export function addTowerBuilding(g:SceneGeometry,b:Building):boolean {
+ * in the review manifest. No image textures. Heights are local above the plaza; scene.ts applies summit elevation. */
+export function addTowerBuilding(g:SceneGeometry,b:Building,offset={x:0,z:0}):boolean {
   const cylinder=(x:number,y:number,z:number,top:number,bottom:number,h:number,mat:MaterialKey,n=32)=>
     g.add(new T.CylinderGeometry(top,bottom,h,n),mat,new T.Matrix4().makeTranslation(x,y,z))
     const beam=(a:T.Vector3,b:T.Vector3,r:number,mat:MaterialKey)=>{
@@ -28,33 +28,39 @@ export function addTowerBuilding(g:SceneGeometry,b:Building):boolean {
   }
   if(b.osm==='relation/16474080'){
     // OSM relation is the whole plaza building, not the circular tower's centre.
-    const x=36.5,z=-23.7
+    const x=36.5+offset.x,z=-23.7+offset.z
     g.polygon(b.ring,7.5,'modern')
+    cylinder(x,1.1,z,7.2,8.2,2.2,'towerConcrete')
     cylinder(x,64,z,4.4,5.1,128,'towerConcrete')
-    cylinder(x,125.5,z,14.6,4.4,7,'towerMetal')
+    cylinder(x,125.5,z,14.6,4.4,7,'towerSoffit')
     cylinder(x,135,z,14.6,14.6,12,'towerGlass')
     cylinder(x,145,z,12.6,12.6,8,'towerGlass')
     cylinder(x,152,z,12.6,12.6,6,'towerGlass')
     for(const [y,r] of [[129,14.8],[133,14.8],[137,14.8],[141,14.8],[145,12.8],[149,12.8],[155,12.8]])cylinder(x,y,z,r,r,.65,'towerMetal')
     for(let i=0;i<32;i++){
       const a=i*Math.PI/16
-      g.box(x+Math.cos(a)*14.65,135,z+Math.sin(a)*14.65,.27,12,.27,'towerMetal')
-      g.box(x+Math.cos(a)*12.65,148,z+Math.sin(a)*12.65,.22,14,.22,'towerMetal')
+      g.box(x+Math.cos(a)*14.65,135,z+Math.sin(a)*14.65,.34,12,.34,'towerMetal')
+      g.box(x+Math.cos(a)*12.65,148,z+Math.sin(a)*12.65,.29,14,.29,'towerMetal')
     }
     cylinder(x,157,z,5.5,12.8,4,'towerConcrete')
     cylinder(x,160,z,3.4,5.5,2,'towerMetal')
-    // Three tapered lattice legs and alternating broadcast mast sections.
+    // KTO 8-1/2/5: red/white antenna mass within an open three-leg truss.
+    // Solid broadcast core remains visible when lattice bars become subpixel.
     for(let y=161;y<213;y+=4){
-      const radius=(h:number)=>2.6-(h-161)*.034
+      const radius=(h:number)=>2.7-(h-161)*.035
+      const material:MaterialKey=Math.floor((y-161)/8)%2?'towerWhite':'towerRed'
+      cylinder(x,y+2,z,Math.max(.65,radius(y+4)*.62),radius(y)*.62,4,material,12)
       for(let i=0;i<3;i++){
         const a=i*Math.PI*2/3,na=(i+1)*Math.PI*2/3
         const p=new T.Vector3(x+Math.cos(a)*radius(y),y,z+Math.sin(a)*radius(y)),q=new T.Vector3(x+Math.cos(a)*radius(y+4),y+4,z+Math.sin(a)*radius(y+4)),r=new T.Vector3(x+Math.cos(na)*radius(y+4),y+4,z+Math.sin(na)*radius(y+4))
-        const material=Math.floor((y-161)/8)%2?'towerMetal':'timber'
-        beam(p,q,.16,material);beam(p,r,.09,material)
+        beam(p,q,.22,material);beam(p,r,.13,material)
       }
     }
-    for(let y=213;y<237;y+=3)cylinder(x,y+1.5,z,.24,.35,3,((y-213)/3)%2?'towerMetal':'timber',12)
-    for(const [y,r] of [[180,3.6],[202,2.5],[218,1.2]])cylinder(x,y,z,r,r,.6,'towerMetal')
+    for(let y=213;y<237;y+=3){
+      const r=.65-(y-213)*.018
+      cylinder(x,y+1.5,z,r-.054,r,3,Math.floor((y-213)/6)%2?'towerWhite':'towerRed',12)
+    }
+    for(const [y,r] of [[164,3.5],[184,2.9],[202,2.3],[218,1.3]])cylinder(x,y,z,r,r,.55,y===202?'towerWhite':'towerRed')
     return true
   }
   if(b.osm==='way/1555991263'){
