@@ -1,3 +1,4 @@
+import { addRegionalModern } from './scene-modern-regions'
 import { addModernSight } from './scene-modern'
 import { addModernPrison } from './scene-modern-prison'
 import { addMappedStructure } from './scene-structures'
@@ -21,6 +22,7 @@ export function peaceGateFrame(b:Building){
 export function addMappedSight(g:SceneGeometry,b:Building){
  if(addModernPrison(g,b))return true
  if(addModernSight(g,b))return true
+ if(addRegionalModern(g,b))return true
  if(addMappedStructure(g,b))return true
  // Duplicate OSM roof overlaps the mapped heritage relation in both crops.
  if(b.osm==='way/777660094')return true
