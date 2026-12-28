@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { addTowerBuilding } from './scene-tower'
+import { addNamsanForest } from './scene-forest'
 import type { Site } from './types'
 import { SceneGeometry, palaceRoof, pointInRing } from './scene-geometry'
 import type { MaterialKey } from './scene-geometry'
@@ -224,6 +225,8 @@ export function buildTourScene(site:Site, raw:unknown) {
     else g.polygon(b.ring,Math.min(140,Math.max(2.5,b.height??(b.levels??2)*3.2)),b.kind==='industrial'?'asphalt':'modern')
   }
   const leafColors=['rgb(116,144,80)','rgb(69,111,63)','rgb(165,115,58)','rgb(100,114,87)'].map(c=>new T.Color(c))
+  if(site.id==='tour-126535')addNamsanForest(g,areas,buildings,Array.isArray(data.paths)?data.paths:[],Array.isArray(data.trees)?data.trees:[])
+  else {
   const trees=Array.isArray(data.trees)?[...data.trees]:[]
   // Only mapped wooded land receives schematic trees; courtyards remain empty.
   for(const a of areas.filter(a=>a.kind==='forest')){
@@ -241,6 +244,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     g.cylinder(x,h*.38,z,.17,h*.75,'bark',5)
     const crown=new T.IcosahedronGeometry(h*.35,1);crown.scale(1,1.15,1)
     g.add(crown,'leaf',new T.Matrix4().makeTranslation(x,h*.8,z))
+  }
   }
   const root=g.finish();root.name='tour-geographic-model'
   root.updateMatrixWorld(true)
