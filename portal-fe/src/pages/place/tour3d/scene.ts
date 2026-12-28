@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { applySceneElevation } from './scene-elevation'
+import { addSeoulLandmark, fullJeongjeon } from './scene-seoul-landmarks'
 import { addLotteTower } from './scene-lotte'
 import { addTowerBuilding } from './scene-tower'
 import { addNamsanForest } from './scene-forest'
@@ -208,13 +209,13 @@ export function buildTourScene(site:Site, raw:unknown) {
   const data=(raw&&typeof raw==='object'?raw:{}) as TourData,g=new SceneGeometry()
   const areas=(Array.isArray(data.areas)?data.areas:[]).filter(a=>finiteRing(a.ring))
   const buildings=(Array.isArray(data.buildings)?data.buildings:[]).filter(b=>finiteRing(b.ring))
-  const anchors=buildings.filter(b=>b.name==='Lotte World Tower'||/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
+  const anchors=buildings.filter(b=>b.name==='Lotte World Tower'||b.osm==='relation/10647068'||b.osm==='way/168364800'||/^(근정전|경회루|광화문|근정문|흥례문|인정전|명정전|중화전|숭정전|운현궁)$/.test(b.name??''))
   const uniqueBuildings=buildings.filter(b=>{
     const c=bounds(b.ring)
     return !anchors.some(a=>a!==b&&pointInRing(c.x,c.z,a.ring)&&(!b.name||b.name===a.name)&& (bounds(a.ring).w*bounds(a.ring).d > c.w*c.d || !b.name))
   })
   const water=areas.filter(a=>a.kind==='water'),terrainSize=site.radius*2.2
-  if(!['gyeongbokgung','tour-126535'].includes(site.id))g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
+  if(!['gyeongbokgung','tour-126535','tour-809190','tour-126479'].includes(site.id))g.box(0,-2,0,terrainSize,4,terrainSize,'soil')
   const material:Record<string,MaterialKey>={water:'water',grass:'grass',forest:'grass',sand:'paving',plaza:'paving',parking:'asphalt'}
   for(const a of areas)g.polygon(a.ring,0,material[a.kind]??'soil',a.kind==='water'?.04:.025,(a.holes??[]).filter(finiteRing))
   for(const path of Array.isArray(data.paths)?data.paths:[]){
@@ -229,6 +230,7 @@ export function buildTourScene(site:Site, raw:unknown) {
     }
   }
   for(const b of uniqueBuildings){
+    if(addSeoulLandmark(g,b,site.id))continue
     if(site.id==='tour-126535'&&addTowerBuilding(g,b))continue
     if(b.name==='Lotte World Tower'){addLotteTower(g,b.ring,b.height??555);continue}
     const extent=bounds(b.ring)
@@ -299,5 +301,8 @@ export function buildTourScene(site:Site, raw:unknown) {
   }
   root.userData.setSeason=(season:number)=>g.materials.get('leaf')?.color.copy(leafColors[Math.max(0,Math.min(3,season|0))])
   root.userData.provenance={horizontal:'OpenStreetMap footprints',vertical:'Tag values when present, otherwise schematic estimates',landmarkVertical:'Estimated; not measured'}
-  return {root,heightAt,camera:site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]},dispose:()=>g.dispose()}
+  const featured=uniqueBuildings.find(b=>site.id==='tour-2470006'?b.osm==='relation/10647068':site.id==='tour-129703'?b.osm==='way/168364800':site.id==='tour-126510'&&b.name==='정전')
+  const featuredBounds=featured?bounds(site.id==='tour-126510'?fullJeongjeon:featured.ring):undefined
+  const featuredCamera=featuredBounds?{eye:[featuredBounds.x+featuredBounds.w*.45,Math.max(130,featuredBounds.w*.7),featuredBounds.z+Math.max(230,featuredBounds.w*1.15)] as [number,number,number],target:[featuredBounds.x,8,featuredBounds.z] as [number,number,number]}:undefined
+  return {root,heightAt,camera:featuredCamera??(site.id==='gyeongbokgung'?{eye:[130,180,460] as [number,number,number],target:[-5,0,160] as [number,number,number]}:{eye:[site.radius*.6,site.radius*.7,site.radius*.85] as [number,number,number],target:[0,0,0] as [number,number,number]}),dispose:()=>g.dispose()}
 }
