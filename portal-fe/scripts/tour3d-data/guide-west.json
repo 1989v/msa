@@ -2,7 +2,7 @@
   {
     "contentId": "2661405",
     "osm": "way/304321885",
-    "kind": "grass",
+    "kind": "feature",
     "title": "선유도공원 수질정화원",
     "titleEn": "Water Purification Garden",
     "description": "계단식 수조를 따라 물이 흐르는 길을 살펴보세요. 정수장의 약품침전지를 재활용해 수생식물의 정화 과정을 보여주는 정원입니다.",
@@ -12,7 +12,7 @@
   {
     "contentId": "2661405",
     "osm": "way/304321893",
-    "kind": "grass",
+    "kind": "feature",
     "title": "선유도 수생식물원",
     "titleEn": "Aquatic Plant Garden",
     "description": "낮은 사각 수조에서 수생식물이 자라는 모습을 살펴보세요. 옛 여과지의 지붕을 걷어 내고 네 개의 수조로 바꾼 공간입니다.",
@@ -32,7 +32,7 @@
   {
     "contentId": "2661405",
     "osm": "way/304321897",
-    "kind": "building",
+    "kind": "feature",
     "title": "선유도공원 전망대",
     "titleEn": "Seonyudo Observation Deck",
     "description": "한강 너머 상암동 월드컵공원 방향을 바라보세요. 전망대에서는 출입을 제한해 보호하는 자생습초지도 내려다볼 수 있습니다.",
@@ -81,8 +81,8 @@
   },
   {
     "contentId": "2778454",
-    "osm": "relation/10754626",
-    "kind": "grass",
+    "osm": "way/646147127",
+    "kind": "building",
     "title": "중명전",
     "titleEn": "Jungmyeongjeon Hall",
     "description": "정동길에서 붉은 벽돌 건물을 찾아보세요. 1905년 대한제국의 외교권을 빼앗은 을사늑약이 강제로 체결된 곳으로, 복원 후 전시관으로 쓰입니다.",
@@ -112,7 +112,7 @@
   {
     "contentId": "127940",
     "osm": "relation/11636430",
-    "kind": "grass",
+    "kind": "feature",
     "title": "보라매공원 에어파크",
     "titleEn": "Boramae Air Park",
     "description": "수송기와 전투기, 훈련기, 헬기의 생김새를 비교해 보세요. 퇴역 항공기 전시는 이곳이 공군사관학교 터였음을 기억하게 합니다.",
@@ -162,7 +162,7 @@
   {
     "contentId": "126747",
     "osm": "way/369965841",
-    "kind": "building",
+    "kind": "feature",
     "title": "서울천년타임캡슐광장",
     "titleEn": "Seoul Millennium Time Capsule Square",
     "description": "광장에는 보신각종 모양의 타임캡슐이 묻혀 있습니다. 1994년 서울의 모습을 전하는 문물 600점을 담아 2394년 11월 29일 개봉하도록 했습니다.",
@@ -242,7 +242,7 @@
   {
     "contentId": "128021",
     "osm": "way/301150700",
-    "kind": "water",
+    "kind": "feature",
     "title": "난지연못",
     "titleEn": "Nanji Pond",
     "description": "연못 둘레에서 물가 식물과 새를 살펴보세요. 쓰레기매립지를 공원으로 바꾼 평화의공원 안에 조성한 수변 공간으로, 매립지의 회복을 가까이에서 만나는 곳입니다.",
