@@ -157,6 +157,15 @@ describe('regional 3D map discovery', () => {
     expect(screen.getByRole('button', { name: 'Preview Gyeongju 3D tourism map' })).toBeInTheDocument();
   });
 
+  it('keeps the full directory out of ordinary landmark keyword results', async () => {
+    renderPage();
+    const input = screen.getByRole('textbox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
+    fireEvent.change(input, { target: { value: '경복궁' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(screen.queryByText('관광지 3D 둘러보기')).toBeNull();
+    expect(await screen.findByText('관광지 a-1')).toBeInTheDocument();
+  });
+
   it('replaces discovery with the existing Gyeongju context launch after search', async () => {
     renderPage();
     const input = screen.getByRole('textbox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });

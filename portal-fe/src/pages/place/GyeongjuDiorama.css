@@ -29,3 +29,35 @@
   .place-detail-first > .place-diorama { grid-column: 2 / -1; grid-row: 1; }
   .place-detail-first:has(> .place-diorama) > .place-detail-lead { grid-column: 1 / 2; }
 }
+
+/* Sibling badge shares the thumbnail footprint, away from the save control. */
+.place-card-entry { position: relative; }
+.place-tour-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; margin-block: .5rem; min-width: 0; }
+.place-tour-actions > p { flex-basis: 100%; margin: 0; color: var(--ko-text-secondary); font-size: .8rem; }
+.place-tour-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  box-sizing: border-box; min-height: 2.75rem; max-width: 100%; padding: .4rem .6rem;
+  border: 0; border-radius: .5rem;
+  color: var(--ko-accent-text); background: transparent;
+  font: inherit; font-size: .8rem; line-height: 1.2; text-decoration: none;
+  white-space: nowrap; cursor: pointer;
+}
+.place-tour-action svg { flex-shrink: 0; }
+.place-tour-action-label { box-sizing: border-box; display: inline-flex; align-items: center; gap: .3rem; min-height: 1.6rem; padding: .15rem .4rem; border-radius: .4rem; background: var(--ko-surface-1); }
+.place-tour-action:hover .place-tour-action-label { background: var(--ko-surface-2); color: var(--ko-text-primary); }
+.place-tour-actions-compact .place-tour-action-label { background: var(--ko-surface-0); box-shadow: 0 0 0 1px var(--ko-border-default); padding: .15rem .3rem; }
+.place-tour-action:focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
+.place-card-entry > .place-tour-actions-compact {
+  position: absolute; z-index: 1; top: 3.45rem; left: .7rem;
+  width: 5.5rem; margin: 0; gap: 0;
+}
+.place-tour-actions-compact .place-tour-action { width: 100%; padding: 0 .2rem; font-size: .72rem; }
+.place-detail-photos > .place-tour-actions { grid-column: 1 / -1; }
+
+@media (min-width: 64rem) {
+  .place-detail-photos:has(> .place-tour-actions) { height: auto; }
+  .place-detail-photos:has(> .place-tour-actions) .place-detail-hero { height: 25rem; }
+  .place-detail-photos:has(> .place-tour-actions) .place-detail-tiles { max-height: 25rem; }
+  .place-detail-first > .place-tour-actions { grid-column: 2 / -1; grid-row: 1; }
+  .place-detail-first:has(> .place-tour-actions) > .place-detail-lead { grid-column: 1 / 2; }
+}

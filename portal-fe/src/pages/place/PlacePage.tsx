@@ -1,5 +1,4 @@
 import TourDirectory from './tour3d/TourEntry';
-import { sites as tourSites } from './tour3d/catalogue';
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import { JejuRegionDiorama, isJejuContext } from './JejuDiorama';
 import RegionDioramaMap from './RegionDioramaMap';
@@ -1774,7 +1773,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       >
         {/* 지도 상태의 결과 패널은 같은 목록 칸을 지도 아래쪽에 앉힌 것이다 — 목록을 두 번 그리지 않는다 */}
         <div className={listFirst && mobileView === 'map' ? 'place-list-col place-results-panel' : 'place-list-col'}>
-          {(showDioramaDirectory || new URLSearchParams(window.location.search).has('tour3d') || tourSites.some(site => keyword && [site.region, site.title, site.titleEn || '', ...site.aliases].some(name => name.toLowerCase().includes(keyword.toLowerCase())))) && <TourDirectory lang={lang} sidoCode={sidoCode || undefined} /> }
+          {(showDioramaDirectory || new URLSearchParams(window.location.search).has('tour3d') || (!keyword && Boolean(sidoCode))) && <TourDirectory lang={lang} sidoCode={sidoCode || undefined} /> }
           {/* 접기 토글은 데스크톱 전용 — 모바일 목록은 지도 아래에 항상 있다 */}
           {!isMobile && (
             <button
@@ -2061,7 +2060,6 @@ function AttractionDetailBody({
       {attraction.imageUrl && (
         <img className="place-detail-img" src={secureImageUrl(attraction.imageUrl)} alt={primary} loading="lazy" />
       )}
-      <AttractionDiorama attraction={attraction} lang={lang} />
       {/* 찜 (ADR-0074) — 제목 오른쪽 별. 데스크톱 열·모바일 시트가 이 본문을 공유하므로 여기 한 번만 둔다 */}
       <div className="favorite-title-row">
         <h2 className="place-detail-title">{primary}</h2>
@@ -2073,6 +2071,7 @@ function AttractionDetailBody({
           onBeforeLogin={onBeforeLogin}
         />
       </div>
+      <AttractionDiorama attraction={attraction} lang={lang} />
       {secondary && <p className="place-detail-local">{secondary}</p>}
       {attraction.category && (
         <span className="place-chip active">{L.categories[attraction.category] ?? attraction.category}</span>

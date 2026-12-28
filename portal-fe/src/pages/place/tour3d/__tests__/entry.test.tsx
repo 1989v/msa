@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import TourDirectory from '../TourEntry';
 import { matchingSite, sites } from '../catalogue';
 vi.mock('../TourViewer', () => ({
-  default: ({ site, onClose }: { site: { title: string }; onClose: () => void }) => (
+  default: ({
+    site,
+    onClose,
+  }: {
+    site: { title: string };
+    onClose: () => void;
+  }) => (
     <div role="dialog" aria-label={site.title}>
       <button onClick={onClose}>Close map</button>
     </div>
@@ -55,7 +61,9 @@ describe('tour entry and identity', () => {
   it('responds to browser back navigation without reopening or changing URL', async () => {
     render(<TourDirectory lang="ko" />);
     fireEvent.click(screen.getByText('관광지 3D 둘러보기'));
-    fireEvent.click(await screen.findByRole('button', { name: sites[0].title }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: sites[0].title }),
+    );
     expect(await screen.findAllByRole('dialog')).toHaveLength(1);
     window.history.replaceState(null, '', '/');
     fireEvent(window, new PopStateEvent('popstate'));
@@ -93,12 +101,84 @@ it('keeps a single URL-driven modal with a directory and two matching attraction
 
 it('matches both language record ids and alternate references with coordinate validation', () => {
   const site = sites[0];
-  const original = { attractionId: site.attractionId, alternateId: site.alternateId };
+  const original = {
+    attractionId: site.attractionId,
+    alternateId: site.alternateId,
+  };
   Object.assign(site, { attractionId: 'ko-record', alternateId: 'en-record' });
   try {
-    const base = { contentId: 'different-content-id', title: 'Localized translated title', latitude: site.lat, longitude: site.lon };
+    const base = {
+      contentId: 'different-content-id',
+      title: 'Localized translated title',
+      latitude: site.lat,
+      longitude: site.lon,
+    };
     expect(matchingSite({ ...base, id: 'en-record' })?.id).toBe(site.id);
-    expect(matchingSite({ ...base, id: 'some-record', alternateId: 'ko-record' })?.id).toBe(site.id);
-    expect(matchingSite({ ...base, id: 'en-record', latitude: 0, longitude: 0 })).toBeUndefined();
-  } finally { Object.assign(site, original); }
+    expect(
+      matchingSite({ ...base, id: 'some-record', alternateId: 'ko-record' })
+        ?.id,
+    ).toBe(site.id);
+    expect(
+      matchingSite({ ...base, id: 'en-record', latitude: 0, longitude: 0 }),
+    ).toBeUndefined();
+  } finally {
+    Object.assign(site, original);
+  }
+});
+
+it.each(['ko', 'en'] as const)(
+  'uses concise %s guide/map labels with full accessible names',
+  async (lang) => {
+    const { TourAttractionEntry } = await import('../TourEntry');
+    for (const guided of [true, false]) {
+      const site = sites.find((s) => Boolean(s.points.length) === guided)!;
+      const attraction = {
+        contentId: site.contentIds[0],
+        title: site.title,
+        latitude: site.lat,
+        longitude: site.lon,
+      } as import('../../../../api/placeApi').Attraction;
+      const title = lang === 'en' ? site.titleEn || site.title : site.title;
+      const label = guided
+        ? lang === 'en'
+          ? '3D guide'
+          : '3D 해설'
+        : lang === 'en'
+          ? '3D map'
+          : '3D 지도';
+      const view = render(
+        <TourAttractionEntry attraction={attraction} lang={lang} />,
+      );
+      const button = screen.getByRole('button', {
+        name: `${title} · ${label}`,
+      });
+      expect(button).toHaveTextContent(label);
+      expect(button.textContent).toBe(label);
+      expect(button.querySelector('svg')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+      fireEvent.click(button);
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Close map'));
+      view.unmount();
+    }
+  },
+);
+
+it('renders no entry for unmatched results', async () => {
+  const { TourAttractionEntry } = await import('../TourEntry');
+  const { container } = render(
+    <TourAttractionEntry
+      attraction={
+        {
+          title: 'Unrelated',
+          latitude: 0,
+          longitude: 0,
+        } as import('../../../../api/placeApi').Attraction
+      }
+      lang="en"
+    />,
+  );
+  expect(container).toBeEmptyDOMElement();
 });

@@ -55,3 +55,14 @@
  .tour3d-guide-panel article > p:not(:first-child) { max-height:none; overflow:visible; }
  .tour3d-place-list .tour3d-points { max-height:10rem; }
 }
+
+.tour3d-directory { margin-block: .5rem; padding: 0; }
+.tour3d-directory summary { min-height: 2.75rem; padding-block: .6rem; cursor: pointer; color: var(--ko-text-primary); font-weight: 600; }
+.tour3d-directory-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .5rem; }
+.tour3d-directory-filters label { display: flex; flex: 1 1 10rem; flex-direction: column; gap: .25rem; min-width: 0; font-size: .8rem; }
+.tour3d-directory-filters :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .65rem; border: 1px solid var(--ko-border-default); border-radius: .5rem; color: var(--ko-text-primary); background: var(--ko-surface-0); font: inherit; }
+.tour3d-directory .tour3d-results { list-style: none; padding: 0; margin: .5rem 0; }
+.tour3d-directory .tour3d-results li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; border-bottom: 1px solid var(--ko-border-subtle); padding-block: .25rem; }
+.tour3d-directory .place-diorama-link { min-width: 0; max-width: 100%; min-height: 2.75rem; padding: .35rem 0; border: 0; background: transparent; font: inherit; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.tour3d-directory small { color: var(--ko-text-secondary); font-size: .75rem; }
+.tour3d-directory :focus-visible { outline: var(--ko-focus-ring); outline-offset: 2px; }
