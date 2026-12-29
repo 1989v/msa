@@ -58,10 +58,11 @@ def targets(sites):
 def clean_text(value):
     if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
         raise IngestionError('Missing or oversized transcript')
-    # Only line-break markup is supported; arbitrary HTML is never published.
+    # Line breaks are normalized; Korean book-title brackets remain plain text.
     value = re.sub(r'<br\s*/?>', '\n', value, flags=re.I)
     value = html.unescape(value).replace('\r\n', '\n').strip()
-    if '<' in value or '>' in value or any(ord(c) < 32 and c not in '\n\t' for c in value):
+    checked = re.sub(r'<<[가-힣][^<>\n]{0,200}>>|<[가-힣][^<>\n]{0,200}>', '', value)
+    if '<' in checked or '>' in checked or any(ord(c) < 32 and c not in '\n\t' for c in value):
         raise IngestionError('Unsupported transcript markup/control characters')
     if not value or len(value) > MAX_TEXT:
         raise IngestionError('Invalid transcript length')
@@ -74,17 +75,26 @@ def page_items(payload, group, page):
         if str(response['header']['resultCode']) != '0000' and str(response['header']['resultCode']) != '00':
             raise IngestionError('API returned an error status')
         body = response['body']
+        if any(not re.fullmatch(r'[0-9]+', str(body[k]))
+               for k in ['totalCount', 'pageNo', 'numOfRows']):
+            raise IngestionError('Invalid API pagination number')
         total = int(body['totalCount'])
-        if total < 0 or int(body['pageNo']) != page or int(body['numOfRows']) != 100:
+        expected_rows = min(100, max(0, total - (page - 1) * 100))
+        reported_rows = int(body['numOfRows'])
+        if total < 0 or int(body['pageNo']) != page or reported_rows not in (100, expected_rows):
             raise IngestionError('Invalid API pagination')
         container = body.get('items')
+        if container not in (None, '') and not isinstance(container, dict):
+            raise IngestionError('Invalid API items container')
         items = container.get('item', []) if isinstance(container, dict) else []
         if isinstance(items, dict):
             items = [items]
-        if not isinstance(items, list) or len(items) > 100:
+        if not isinstance(items, list) or len(items) != expected_rows:
             raise IngestionError('Invalid API items')
         normalized = []
         for item in items:
+            if not isinstance(item, dict):
+                raise IngestionError('Invalid API item')
             if tuple(str(item.get(k, '')) for k in ['langCode', 'tid', 'tlid']) != group:
                 raise IngestionError('API locale or theme mismatch')
             if not all(str(item.get(k, '')).isdigit() for k in ['stid', 'stlid']):

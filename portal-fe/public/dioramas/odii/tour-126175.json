@@ -1,0 +1,110 @@
+{
+  "siteId": "tour-126175",
+  "source": "https://www.data.go.kr/data/15101971/openapi.do",
+  "rights": {
+    "provider": "Korea Tourism Organization",
+    "license": "No usage restrictions",
+    "licenseSource": "https://www.data.go.kr/data/15101971/openapi.do",
+    "endpoint": "https://apis.data.go.kr/B551011/Odii/storyBasedList"
+  },
+  "stories": [
+    {
+      "pointId": "way-617307076",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16405",
+      "text": "해인사 일주문  사찰의 입구인 첫 번째 문이 바로 일주문입니다. 옆에서 봤을 때, 하나의 기둥처럼 겹쳐 보이도록 서 있다고 해서 일주문이라고 부르지요. 일주문은 통과하기 전에 세속의 번뇌를 떨치고 마음을 한곳으로 모아서, 진리와 깨달음의 세계로 향한다는 의미를 담고 있어요.   일주문 위에 걸려 있는 ‘가야산해인사’라는 현판이 보이시나요? 1940년에 일주문을 고쳐 지으면서 내건 현판입니다. 근대 서가의 대가인 해강 김규진이 쓴 글씨죠.  일주문 안쪽에서 위쪽을 올려다보면 ‘홍하문’이라 쓰인 또 하나의 현판이 보이는데요. 주변의 수목들이 단풍으로 물들 때 이 일주문과 절묘한 조화를 이뤄서, 마치 붉은 노을이 끼는 듯하다고 해서 홍하문이라는 이름이 붙여졌답니다.   이번에는 일주문 안쪽의 양쪽 기둥에 쓰여 있는 글귀를 한번 보시겠어요? 사찰의 기둥이나 벽에 세로로 써 내린 글귀를 주련이라고 합니다. 글귀를 해석해보면, ‘천겁의 긴 세월이 지나도 옛 되지 않고, 만세를 뻗쳐 항상 지금이다.’라는 뜻입니다. 불교에서 말하는 ‘겁’은 측정할 수 없는 무한한 시간을 말해요. 그래서 이 주련의 글귀는 오랜 시간이 지나도 변치 않는 불법을 뜻하는데요. 천 년의 유산을 변함없이 지켜가고 있는 해인사의 정신을 말해주는 것 같기도 합니다.   여기서 해인사 건물의 전체적인 배치를 간단히 설명 드리겠습니다. 이곳 일주문에서부터 팔만대장경이 있는 장경판전과 법보전까지 일직선으로 문과 전각이 연결되어 있습니다. 그 양쪽으로 크고 작은 사찰의 건물들이 자리하고 있죠. 해인사의 건물들은 창건 이후, 화재나 전쟁으로 인해 수차례 다시 지어졌어요. 천 년 고찰의 건축 속에 지난 우리의 역사가 담겨 있는 것이죠.   자, 이제 일주문을 지나 양편에 줄지어 서 있는 고목들을 따라 걸어보시죠."
+    },
+    {
+      "pointId": "way-617307076",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2061",
+      "text": "The Road to the Haeinsa Temple  [Narration] Welcome to the Haeinsa Temple. You will now start a 1.5km-long walk from this parking lot to the One Pillar Gate, the temple's outermost entrance gate. As you walk from here to the temple, don't forget to feast your eyes on the stunningly scenic views of the Gayasan National Park.   Listen, and you can hear the melodious sounds of water running along the exquisite rocky valley on your left. The valley has fascinated visitors with colorful views that continue to change with the seasons. The scenic beauty of the valley with its surroundings has given it two nicknames. Ongnyudong, or Jade Brook Valley, came from the famous valley of the same name in Geumgangsan which is often regarded as the most beautiful mountain in the entire Korean Peninsula. The other, Hongnyudong, or Vermillion Brook Valley, came from the views of autumn colored trees reflected on the water running through the valley.  The Buddhist temple of Haeinsa is situated in the depth of the Gayasan National Park which contains breathtakingly beautiful peaks and valleys. It has long been regarded as an epitome of human spiritual growth in perfect harmony with nature.   Haeinsa has been admired as one of Korea's most valuable Buddhist treasures since its foundation some twelve thousand years ago. But before we visit the temple, why don't we ask one of its monks to give us a brief introduction?   [Buddhist priest in Haeinsa] Haeinsa was established about twelve hundred years ago. It has since grown into one of the three most important Buddhist sanctuaries in Korea.  Korean Buddhism has the Three Jewels represented by three main temples, Tongdosa, Songgwangsa and Haeinsa. The First Jewel of Korean Buddhism is the true relics of the historical Buddha, or Shakyamuni, housed in Tongdosa in Yangsan.  The Second Jewel is the community of Buddhist monks symbolized by Songgwangsa which has produced sixteen eminent monks representing spiritual maturity of Korean Buddhism. Finally, the Third Jewel is the dharma, or the Buddhist law, represented by the immense scriptural collection known as the Tripitaka Koreana. This collection of over eighty thousand scriptural woodblocks is currently housed in two special depositaries in Haeinsa. It is largely this treasure that makes Haeinsa stand out from other great Buddhist sanctuaries across Korea. And that is why some even argue that Haeinsa is the history of Korean Buddhism itself."
+    },
+    {
+      "pointId": "way-617343771",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16407",
+      "text": "해인총림을 지키는 사천왕  ‘해인총림’이라 쓰인 현판이 걸린 이 문은 봉황문입니다. ‘총림’이라는 이름은 스님들을 위한 불법체계를 모두 갖추고 있는 사찰에 붙여지는데요. 스님들이 참선 수행을 하는 신성한 ‘선원’과 경전을 교육하는 기관인 ‘강원’, 그리고 계율을 교육하는 기관인 ‘율원’, 이 세 가지를 모두 갖춘 절을 총림이라고 하지요. 우리나라에 이 같은 총림은 해인사를 비롯해서 5개의 사찰뿐이랍니다. 이를 통해서도 해인사의 위상을 확인할 수 있는 것이죠.   이 봉황문은 사천왕을 모신 전각입니다. 사천왕은 불법의 세계를 지키고 악을 물리치는 역할을 합니다. 안으로 들어가 보세요. 여느 사찰의 사천왕 모습과 좀 다르지 않나요? 사천왕이 조각상으로 세워져 있지 않고, 벽화로 그려져 있다는 것이 아주 특이한데요.   우락부락한 얼굴로 서 있는 사천왕은 부처님이 살고 있는 수미산을 수호하는 신입니다. 수미산의 사방에서 사악한 마귀들을 물리치기 위해 조금씩 다른 모습으로 4분의 신이 서 있는 거랍니다.   칼을 쥐고 있는 지국천왕은 동쪽을, 현악기인 비파를 든 광목천왕은 서쪽을, 용을 잡은 증장천왕은 남쪽을, 탑을 든 다문천왕은 북쪽을 지키지요.   그림의 아랫부분을 한번 보시겠어요? 사천왕의 발아래에서 신음하고 있는 이들은 마구니라고 부르는 악귀입니다. 수미산을 몰래 오르려고 하는 악귀들을 사천왕이 잡아둔 것이죠. 사천왕은 나쁜 마음을 먹은 사람들도 붙잡는다고 합니다.   그런데 불상과 사리를 모신 사찰도 수미산처럼 중요한 곳이기 때문에 사천왕은 사찰의 수호신이기도 한 거지요.   정갈한 마음으로, 해탈문을 향해 올라가 보겠습니다."
+    },
+    {
+      "pointId": "way-617343771",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2077",
+      "text": "You have now arrived at the Cheonwangmun Gate, or the Gate of Four Heavenly Kings. It is the second of the gates. It is also called Geumgangmun Gate and has been repaired a number of times.  As the name suggests, the gate houses murals depicting iconic images of the Four Heavenly Kings. These Buddhist deities typically appear as sculptural images in most other Buddhist temples in Korea, but here, they are painted on the walls.  The Four Heavenly Kings are the guardians of the center of the Buddhist universe called Sumeru in Sanskrit, and Sumisan in Korean. These fierce-looking warriors protect the holy place from evil forces invading from all four directions. Each warrior king watches over one cardinal direction with his own weapon: a sword for the East, lute for the West, a dragon for the South and a pagoda for the North.  Observe the evil creatures groaning under their feet. These embody all evil forces captured by the warriors while covertly infringing on the sanctity of the holy mountain."
+    },
+    {
+      "pointId": "way-377549974",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16408",
+      "text": "불이(不二) 사상이 깃든 해탈문  해인사의 세 번째 관문인 해탈문까지 계단을 따라 걸어오셨지요? 일주문부터 이 해탈문까지 이르는 계단 수가 33개인데요. 왜 계단을 33개로 만든 것일까요?  불교에서는 수미산을 세계의 중심이라고 하는데요. 수미산 정상에 있는 33개의 하늘을 이처럼 계단으로 표현한 것이죠.   이 계단을 올라 해탈문을 정면으로 바라보면 꼭 한옥 같다는 느낌을 줍니다. 정면이 6칸이죠. 그런데 셋째 칸에 솟을대문을 만들어놓아서 오른쪽과 왼쪽이 비대칭을 이루는 파격적인 건축미를 보여준답니다.   해탈문의 현판에는 ‘해동원종대가람’이라 쓰여 있는데요. 여기서 ‘가람’은 스님이 불도를 닦는 곳, 즉 사찰을 가리키는 말이에요. 그리고 ‘원종’은 화엄종을 가리키는 명칭이죠. 즉 이 현판은 해인사가 화엄종찰임을 확인시켜주는 거랍니다. 해인사라는 절의 이름에서 ‘해인’은 한자로 바다 ‘해’자에, 도장 ‘인’자인데요. 이 이름도 화엄종의 근본 경전인 화엄경에서 비롯된 것입니다. 바다가 만물을 비추듯이, 부처님의 지혜로 만물을 깨닫게 된다는 뜻이랍니다.   문 안으로 들어서서 정면 위쪽을 보면 ‘해탈문’이라 쓰인 현판이 걸려 있습니다. 흔히 해탈문을 불이문이라고도 해요. 이때 ‘불이(不二)’란 근본 진리가 둘이 아닌 오직 하나라는 의미입니다. 시작과 끝도, 삶과 죽음도, 부처와 나도, 모두 하나가 되는 것. 그 깨달음이 곧 해탈의 경지라고 여기는 거랍니다.   이곳까지 다소 가파른 길을 올라오느라 힘이 드셨을지도 모르겠네요. 주차장에서부터 시작된 오르막길의 정점이 바로 이 해탈문인데요. 자, 이제 절의 마당으로 들어서면 잠시 숨을 고르게 되지요. 차올랐던 긴장과 숨이 평정을 되찾는 과정 속에 곧 해인사 구조의 특징이 담겨 있다고 볼 수 있죠. 그리고 이는 불교에서 말하는 깨달음의 과정과 일맥상통하는 것입니다."
+    },
+    {
+      "pointId": "way-377549974",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2082",
+      "text": "The Entrance to Nirvana  You have just conquered thirty-three grueling steps to arrive at Haetalmun, the Gate of Nirvana. As mentioned earlier, the center of the Buddhist universe is called Sumeru, and its summit consisted of thirty-three heavens. The stairway leading to this gate symbolizes the heavens forming the holiest place of the Buddhist cosmos.   The Gate of Nirvana features fine elements of the traditional Korean architecture. The word nirvana, or haetal in Korean, refers to the extreme bliss attained through liberation from all the desires and sufferings. So in passing, you are now entering the realm of complete bliss and peace.  Before you continue on to Gugwangnu Pavilion, I would like to touch upon the meaning behind the name of the temple. Haein originated from a Buddhist scripture and literally translates into seal of the ocean. More specifically, it means that Buddha's wisdom helped obtain enlightenment of the world."
+    },
+    {
+      "pointId": "way-377549966",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16409",
+      "text": "구광루와 해인도  해탈문을 지나자마자 정면에 보이는 2층 건물이 구광루입니다. 화엄경에는 부처님이 아홉 곳에서 설법을 할 때마다 광명으로 세계를 비추셨다는 이야기가 나오는데요. ‘구광루’라는 이름은 아홉 곳을 비춘 부처님의 광명이 이 해인사에도 비추어지기를 염원하여 지어진 것으로 보입니다.   이 구광루는 어떤 용도로 쓰이는 건물일까요? 옛날에는 큰스님들만이 법당에 들어갈 수 있었기 때문에, 일반 대중이 모여 예불을 드리고 설법을 들을 수 있도록 법당 앞에 지은 건물이었죠.   건물의 이름인 구광루에서 ‘루’는 누각을 뜻합니다. 누각은 사방을 바라볼 수 있도록 문과 벽이 없이 다락처럼 높게 지은 집이에요. 이 구광루도 원래 1층에는 기둥만 있고 2층에 건물이 있었어요. 뚫려 있던 1층을 통해서 뒤에 있는 대적광전으로 올라갈 수 있었죠. 하지만 현재는 누각의 기능을 없애고 2층 건물로 새로 지었답니다.   앞마당을 한번 둘러보시겠어요? 탑을 중심으로 특이한 도안이 설치되어 있는 것이 보이시나요? 미로처럼 생긴 이 도안을 일명 해인도라 부르지요. 화엄종을 창시한 의상대사가 처음 그린 것인데요. 사실 이것은 그저 그림이라고만 볼 수는 없답니다.   의상대사가 화엄사상의 요지를 210자로 압축해서 노래로 만들었는데요. 해인도는 그 글자들로 만들어진 도안입니다. 방문객들이 54개의 각을 따라 꺾으면서 돌고 있는 모습을 볼 수 있는데요. 이 길을 부지런히 돌고 나면, 처음 출발했던 그 자리로 돌아오게 되어서 흥미로운데요. 해인도가 품고 있는 의미는 깨달음을 얻기 위해 노력하다 보면, 지금 우리가 살고 있는 이 세계가 곧 부처의 세계라는 인식에 도달하게 된다는 것이죠. 해인도를 따라 천천히 한번 걸어보세요. 그리고 왼편에 있는 범종각으로 향하도록 하겠습니다."
+    },
+    {
+      "pointId": "way-377549966",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2086",
+      "text": "Gugwangnu Pavilion, also known as the House of Nine Lights, is situated opposite the Gate of Nirvana within Haeinsa Temple's front courtyard. This two-story building is prominently labeled with its name plaque.  Originally, Gugwangnu was constructed to accommodate lay visitors who came to the temple for prayer, meditation, or sermons. As time passed, its functions expanded to include storing and showcasing precious Buddhist artifacts, along with serving as a tourist information center. Additionally, it offers an English video detailing the temple's history, catering to international visitors.  You may have noticed a large, maze-like symbol in one corner of the courtyard, centered around a three-meter-tall stone pagoda. This symbol draws inspiration from a Buddhist hymn comprising 210 Chinese characters and the Buddhist swastika. It was devised by Using, a renowned Silla monk. Using intended for Buddhist devotees to use it as a path to enlightenment, inscribing each word of the hymn into their minds as they traversed the passage. Notably, the design allows the meditative walk to start and end at the same point."
+    },
+    {
+      "pointId": "way-377549655",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16412",
+      "text": "비로자나불을 모신 대적광전  해인사의 본전인 대적광전입니다. 사찰의 본전은 그 안에 모시고 있는 주불상에 따라서 이름이 각기 다른데요. 석가모니불을 모신 법당은 대웅전, 아미타불을 모신 법당은 무량수전이라고 합니다.   해인사는 화엄경에서 최고의 부처라고 말하는 비로자나불을 모셨기 때문에 비로전이라고 불렀어요. 이후 조선 성종 때 건물을 다시 지으면서 대적광전으로 이름을 바꾸었지요.   이 건물은 본래 2층이었습니다. 조선시대의 화가인 겸재 정선이 그린 해인사 그림을 통해서도 2층 건물임이 확인되었지요. 하지만 여러 차례의 화재 속에서 대적광전도 본래의 모습을 유지할 수가 없었습니다. 지금의 건물은 1817년에 다시 지은 것을, 1971년에 대폭 수리한 것이죠.   건물 정면의 주련을 한번 보세요. 오른쪽과 왼쪽의 글씨체가 좀 다르다는 것을 알 수 있는데요. 오른쪽 2개는 조선시대의 왕인 고종이 예닐곱 살이었을 때 쓴 것이라고 해요. 그리고 왼쪽에 4개는 그의 아버지 흥선대원군이 썼답니다. 아무래도 왼쪽의 글씨체가 더 섬세하죠?   자, 이제 조심스럽게 법당 안으로 들어가 보시죠.  대적광전 안에는 일곱 개의 불상이 있는데요. 가장 가운데에는 비로자나불이, 그리고 그 양쪽에는 지혜를 상징하는 문수보살과 자비를 상징하는 보현보살이 짝을 이루어 모셔져 있지요.   비로자나불은 보통 왼손의 집게손가락을 오른손으로 감싸는 자세를 취하는데요. 여기에 모셔진 비로자나불은 양손을 깍지 낀 형태여서 특이하죠.   이 불상은 처음부터 해인사에 모셔져 있던 것이 아니에요. 경북 성주의 금당사라는 절에 모셔져 있다가 가야산의 용기사로, 그리고 1897년에 다시 이곳으로 옮겨졌지요. 차례로 절이 없어지는 일을 겪으면서도 그 모습 그대로를 유지한 채 보존되고 있다니 불변의 진리를 몸에 품은 채로 오랜 세월 풍파를 견디며 우리에게 전해지는 불상이라고도 할 수 있겠습니다.    창건설화와 목어 이야기  [해설] 대적광전을 마주하고 오른쪽으로 돌아 외벽에 그려진 벽화를 살펴보겠습니다. 여느 사찰처럼 부처의 일대기를 그려놓았는데요. 그 그림들을 지나 건물 뒤쪽으로 가면은 해인사의 창건설화와 관련된 벽화가 있어요. 한 여인이 병상에 누워 있는 모습, 그리고 후광을 보이는 두 스님의 모습이 위아래로 배치되어 있는데요. 찾으셨나요? 이 두 그림은 어떤 이야기를 품고 있는 걸까요?  벽화 속의 여인은 신라 애장왕의 왕후입니다. 애장왕은 13세의 어린 나이에 왕위에 올라서 누구보다 왕후의 보살핌이 소중했지요. 그런데 왕후가 중병에 걸리게 됩니다.   [애장왕]  내가 기댈 수 있는 유일한 사람이 어찌 이리 누워 계신단 말이오.   [왕후]  너무 심려 마시옵소서.    [애장왕]  여봐라. 어찌 차도가 없는 것이냐.   [신하]  좋다는 약은 모조리 써 보았으나…... 송구하옵니다.  [애장왕]  손을 놓고 있을 수는 없는 일. 덕이 높은 고승을 찾아 모셔오도록 하여라. 어서!  이리하여 신하들은 백방으로 고승을 찾아 나서지요. 그러던 중 가야산 자락을 지나다가 신비한 빛이 하늘로 뻗쳐오르는 것을 보게 되었습니다. 그 빛을 쫓아가보니, 두 스님이 정진을 하고 계셨지요. 신하는 정중히 조아리며 왕후의 병을 낫게 할 방법을 여쭈었고 이에, 두 스님이 말합니다.   [순응]  궁으로 돌아가 왕후의 손에 명주실을 묶으시오.   [이정]  그리고 나서 그 실을 궁궐 앞 배나무에 연결해 놓으시오.   [해설] 궁궐로 돌아온 신하들은 두 스님이 이른 대로 했지요. 그러자 거짓말같이 배나무가 말라 죽으면서, 왕후의 병이 씻은 듯이 나았습니다. 이에 감복한 왕이 두 스님이 있는 곳에 절을 지어주라 하였으니, 그 절이 바로 이곳 해인사인 것입니다.   자, 또 하나의 이야기를 만나 볼까요. 뒷벽 중앙의 윗부분을 보면 배를 탄 한 스님과 물고기가 그려진 그림을 볼 수 있는데요. 찾으셨나요? 이 그림은 어떤 이야기를 품고 있는지 스님께 직접 들어보시죠.   [해인사 종현스님] “어느 날 덕이 높은 한 스님이 배를 타고 강을 건너려는데, 등에 커다란 나무가 난 물고기가 뱃전에 머리를 들이대고 슬피 우는 거예요. 그 물고기는 생전에 방탕한 생활을 하다 죽은 제자였던 거지요. 불쌍히 여긴 스님이 천도재를 올려서 그 제자가 물고기의 몸에서 벗어나게 해주었어요. 그런데 어느 날 스님의 꿈에 이 물고기가 나타났어요. 제자가 하는 말이, 다음 생에는 발심하여 공부를 하겠다 했지요. 그러면서 자기 등에 난 나무를 베어서 물고기 모양으로 만들어 부처님 앞에 매달아 놓고 쳐 달라고 해요. 수행하는 사람들한테 좋은 교훈이 될 거라면서 말이죠.“   이야기 속의 스님이 물고기가 된 제자의 말을 듣고 만든 것이 바로 목어랍니다.   자, 이제 대적광전 왼편에 있는 대비로전으로 향해 보실까요?"
+    },
+    {
+      "pointId": "way-377549655",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2101",
+      "text": "Daejeokgwangjeon Hall   One of the most historically significant buildings at Haeinsa Temple is the central prayer hall known as Daejeokgwangjeon Hall, or the Hall of Great Quiescent Light. The original central prayer hall was a two-story building, but the successive fires razed the original and its replacements. The current building was built in 1817 and underwent renovation in 1971.  Take a look at the front six columns. You'll notice six vertical plaques bearing a seven-character prayer under the eaves. These famous handwritten prayers were penned by two renowned members of the late Joseon dynasty. The prayers on the right two columns were authored by a seven-year-old prince who later ascended to become King Gojong, the twenty-sixth king of the Joseon Dynasty and the inaugural emperor of the Korean Empire. The prayers on the left four columns were written by his biological father, Prince Regent Heungseon.  As you step inside the hall, focus on the altar where Buddhist images are enshrined, along with ritual objects, paintings, and decorative elements adorning the interior. Within this hall, seven Buddhist statues are present.  Most Vairocana Buddha statues usually take the hand gesture of wrapped the left index finger with right hand. However, the Vairocana Buddha statue enshrined in Daejeokgwangjeon Hall is different because both his hands are clasped, making this statue unique.  Remarkably, this particular Vairocana statue was initially housed in Geumdangsa Temple in Seongju, Gyeongsangbuk-do, before being relocated to Yonggisa Temple in Gayasan Mountain and eventually finding its current home at Haeinsa Temple in 1897. Enduring a long and turbulent journey, this Vairocana statue remains remarkably preserved in its original condition."
+    },
+    {
+      "pointId": "way-377549972",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16413",
+      "text": "우리나라에서 가장 오래된 목조 비로자나불  이 대비로전은 2007년에 완공된 건물인데요. 2005년에 해인사를 방문한 노무현 전 대통령의 지원으로 건립되었지요. 이곳에는 우리나라에서 가장 오래된 2개의 목조 비로자나불상이 안치되어 있답니다.   모양과 크기가 거의 같아서 쌍둥이불이라고 불린 이 두 불상은 원래 법보전과 대적광전에 각각 놓여 있었는데요. 금을 다시 입히기 위한 작업을 하던 중에, 법보전에 있던 불상 안에서 나무판에 새겨진 기록이 발견되어 모두를 놀라게 했지요. 그 내용은 통일신라 헌강왕 시대인 883년에 최고 관직에 있던 사람이 불상을 만들게 했다는 것입니다.   그런데 최근 학계에서는 또 하나의 견해가 발표되었습니다. 두 불상의 뱃속에 있던 유물에서 반야심경이 나왔는데, 그 종이 아랫부분에 불상의 연대를 추측할 수 있는 내용이 적혀 있었던 겁니다. 그 내용을 토대로 추측해보면, 두 불상이 1167년에 만들어졌을 가능성이 높다는 것이죠.   사실, 이 불상의 연대는 미술사학계의 최대 쟁점이기도 한데요. 통일신라시대의 것인지, 고려시대의 것인지 의견이 분분하지만, 우리나라에서 가장 오래된 목조 비로자나불임은 분명하답니다.   화재에 취약한 목조불상을 위해서 대비로전은 특수한 설비를 갖추고 있는데요. 화재와 같은 비상 상황이 닥치면, 불상이 지하 6미터 아래에 있는 콘크리트 별실로 안전하게 내려가게 되어 있답니다.   자, 이제 해인사에서 가장 빛나는 유물인 팔만대장경이 있는 장경판전 입구로 가 보시죠. 대적광전 뒤편에 있는 계단으로 향하시면 됩니다."
+    },
+    {
+      "pointId": "way-377549972",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2106",
+      "text": "Haeinsa Temple houses twin wooden statues of Vairocana, believed to be the oldest of their kind in Korea. Historically, these Buddhist images were housed in separate shrines.  Recently, the statues were removed from their shrine for re-gilding, revealing a wooden strip with a historical inscription discovered by the temple's monks. According to this inscription, the images were carved in the year 883, commissioned by a high-ranking official of the Silla court.  Despite their invaluable status in Korean Buddhist art, being wooden, the statues are susceptible to fire damage. To safeguard them, the temple constructed a secure underground storage area. In case of an emergency, such as a fire outbreak, the images can be swiftly moved from the shrine hall to the underground strongroom located six meters below the hall."
+    },
+    {
+      "pointId": "way-1512014366",
+      "lang": "ko",
+      "tlid": "139",
+      "slid": "16415",
+      "text": "고려의 국책 프로젝트, 팔만대장경  수다라장은 불교 경전을 뜻하는 산스크리트어 ‘수트라’에서 비롯된 말로, 대장경을 보관해두는 집을 말합니다.   자, 이제 창살 틈으로 드러나는 대장경의 위용을 감상해보시죠. 우선은 그 규모에 놀라게 되는데요. 이 많은 경판들을 어떻게 만들었을까요? 또, 경판에 그 많은 글자를 어떻게 새겨 넣었을까요?  경판을 만들기 위한 나무는 주로 40년 이상 된 산벚나무와 돌배나무가 쓰였는데요. 옹이가 없는 것을 골라 벤 뒤에 1년 동안 산에다 그대로 두었죠. 가공할 때 나무가 휘거나 갈라지는 것을 막기 위해서였습니다. 그 다음 나무를 켜서 판자를 만들고 경판이 갈라지는 것을 막기 위해서 다시 소금물에 삶아 말렸지요. 그런 다음 통풍이 잘되는 곳에서 다시 2~3년을 건조시켰습니다.  그리고나서 경을 쓴 종이를 목판에 붙이고 장인의 혼을 담아 글자를 새겨나갔지요. 한 글자를 새길 때마다 세 번 절을 올리는 지극정성으로 탄생한 것이 바로 대장경의 글자들입니다. 한결같이 글자가 아름답고 일정하다 하여 추사 김정희 선생은 마치 신선이 내려와 쓴 것 같다고 했답니다.   새김 작업이 끝나면 판자가 휘는 것을 막기 위해 경판의 양옆에 마구리를 끼웠어요. 이 마구리는 손잡이 역할도 하고, 경판을 보관할 때 다른 경판의 글자와 맞닿지 않도록 하는 역할을 하죠. 마지막으로 경판이 오래오래 보존되도록 옻칠을 합니다.   이렇게 복잡한 제작 과정을 거쳐 팔만대장경이 완성되는 데에는 약 15년이 걸렸죠. 수많은 사람들이 흘린 땀과 노력이 고스란히 대장경에 녹아 있는 거랍니다.   지금의 우리에게까지 대장경이 전해질 수 있었던 데에는 장경판전의 과학적인 설계가 있었기 때문인데요. 판전의 마당으로 나가서 살펴보실까요?   과학적인 설계가 빛나는 장경판전  팔만대장경이 보관되어 있는 이 건물은 장경판전입니다. 언제 처음 지어졌는지는 알 수 없지만, 조선 세조 때인 1457년에 크게 다시 지었어요. 이 장경판전은 해인사에서 가장 오래된 건물이죠. 겉으로 보기에는 거의 장식이 없어 아주 소박하지만, 그 속에 담긴 치밀한 과학성은 놀라움을 자아낸답니다.   건물의 전체 구조를 살펴보시죠. 수다라장 맞은편에 있는 건물이 법보전이고요. 동서로 작은 건물들이 하나씩 있어서 전체적으로 사각형의 구조를 띠고 있습니다. 장경판전이 세워진 이곳은 북쪽이 산에 막혀 있고 남쪽으로 열려 있는데요. 아래쪽에서 불어온 바람이 자연스럽게 장경판전을 스쳐 지나게 되어 있답니다.   건물 안을 들여다보세요. 바닥은 흙으로 되어 있는데, 소금과 숯, 횟가루와 모래를 땅속에 뿌려서 해충을 막고 일정한 습도를 유지하도록 했습니다. 장경판전은 특히 공기의 흐름에 신경을 써서 건축되었는데요. 경판꽂이 아랫부분과 바닥 사이에 공간이 있어서 공기가 잘 흐르도록 했지요.   무엇보다 건물의 창에 담긴 과학의 비밀이 흥미로운데요. 건물에서 살짝 떨어져서 창을 아래위로 한번 살펴보세요. 건물의 앞면 창은 위가 작고 아래가 크지요. 이와 반대로 건물의 뒷면에 있는 창은 아래가 작고 위가 크답니다. 왜 창을 이렇게 만든 것일까요?  판전 앞면의 큰 아래 창을 통해 들어온 건조한 공기는 진열대를 지나 뒷면 아래의 작은 창을 통해 일부가 빠져나가는데요. 창이 작아 다 빠져나가지 못하고 남은 공기가 내부에 머물다가 벽면을 타고 뒷면의 위쪽 큰 창을 통해 빠져나가지요. 이 때문에 실내 온도와 습도가 일정하게 유지된답니다.   이러한 장경판전의 섬세한 설계는 현대 과학자들도 놀랄 정도랍니다. 아마 이 건물이 없었다면 팔만대장경도 온전히 우리에게 그 모습을 드러낼 수 없었겠죠?  건물 난간에 앉아 잠시 쉬면서, 팔만대장경에 대한 이야기를 좀 더 들어보시죠.   팔만대장경의 웅장한 규모  팔만대장경의 거대한 규모를 수치로 설명 드리도록 하겠습니다.   우선 경판을 만들기 위해서 약 1만 3천5백 개의 통나무가 쓰였습니다. 그리고 글자를 새기기 전에 경판에 붙일 필사본을 쓰는 작업 과정에서는 약 16만 장의 한지가 쓰였지요.  한지에 글자를 쓰는 데에는 연인원 5만 명 이상이 필요했어요. 경판에 글자를 새기는 작업 과정에서는 장인이 하루에 30~50자를 새길 수 있었다고 하니, 전체 글자를 새기는 데 연인원 백만 명 이상이 필요했을 것으로 보입니다. 그렇게 완성된 글자 수가 5천2백만 자에 이르는데요. 한 사람이 하루에 최대 5천 자 정도를 읽을 수 있다고 하니, 팔만대장경을 다 읽으려면 약 30년의 세월이 걸린답니다.   경판을 한 줄로 쌓아 올린다고 한번 생각해볼까요? 한 장의 두께가 약 4센티미터여서 한 줄로 쌓으면 약 3250미터가 되는데요. 한반도에서 가장 높은 백두산보다 더 높지요.   그렇다면 전체 무게는 또 얼마나 될까요? 일제강점기의 초대 총독이 팔만대장경을 일본으로 가져가려 했다가 무게가 엄청나서 포기했다지요. 전체 무게가 약 250여 톤이 되니까, 2.5톤 트럭으로 옮긴다고 해도 트럭 100여 대가 필요한 거죠.   그 웅장한 규모는 인류 문화사에서도 보기 드문 것입니다. 그래서 우리 민족의 유산이자, 세계의 기록 유산으로 평가 받는 것이지요. 숱한 화재와 전쟁 속에서도 장경판전이 화를 당하지 않은 것은, 팔만대장경을 만드는 과정에서 깃든 불심과 민족혼 때문은 아니었을까요.   자, 이제 장경판전의 왼편으로 내려가 볼까요? 아름드리 고목이 있는 학사대로 향해 보시죠."
+    },
+    {
+      "pointId": "way-1512014366",
+      "lang": "en",
+      "tlid": "140",
+      "slid": "2108",
+      "text": "Janggyeong Panjeon Depositories   This building, which houses the Tripitaka Koreana, is called the Janggyeong Panjeon depositories. While its exact construction date is unknown, it was significantly rebuilt in 1457 during the reign of King Sejo of Joseon. The Janggyeong Panjeon depositories are the oldest buildings in Haeinsa Temple.   The buildings exhibit remarkable simplicity with minimal decorative elements, yet their structures are impressively scientific. The Janggyeong Panjeon depositories are situated with mountains blocking the north and open to the south, allowing winds from below to naturally flow through the buildings.  If you take a look inside, the floor is made of earth, with salt, charcoal, calcium oxide, and sand spread underneath to prevent harmful insects and maintain a constant humidity level. The Janggyeong Panjeon depositories were especially designed with airflow in mind. There is a space between the bottom of the bookshelves and the floor, ensuring good air circulation.  Most fascinating is the scientific secret behind the building's windows. Take a look at the windows from a distance, both above and below. The front windows of the building are smaller at the top and larger at the bottom. Conversely, the rear windows are smaller at the bottom and larger at the top. Why were the windows made this way?  Dry air enters through the large lower windows at the front passes through the racks and exits partially through the small windows at the bottom back. Not all air escapes through these small windows, and the remaining air stays inside, rising along the walls to exit through the large upper windows at the back. This mechanism helps maintain a constant indoor temperature and humidity.  The delicate design of the Janggyeong Panjeon depositories is so sophisticated that even modern scientists are amazed. Without these buildings, the Tripitaka Koreana might not have been preserved in its entirety for us to see today."
+    }
+  ]
+}

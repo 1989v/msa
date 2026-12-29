@@ -1,0 +1,166 @@
+{
+  "siteId": "tour-126509",
+  "source": "https://www.data.go.kr/data/15101971/openapi.do",
+  "rights": {
+    "provider": "Korea Tourism Organization",
+    "license": "No usage restrictions",
+    "licenseSource": "https://www.data.go.kr/data/15101971/openapi.do",
+    "endpoint": "https://apis.data.go.kr/B551011/Odii/storyBasedList"
+  },
+  "stories": [
+    {
+      "pointId": "way-377289797",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16519",
+      "text": "[김내관] 덕수궁의 정문인 대한문은 덕수궁의 역사와 함께 해 온 문입니다. 지금은 대한문이 덕수궁의 정문 역할을 하고 있지만, 원래 덕수궁의 정문은 남쪽에 있던 인화문(仁化門)입니다. 인화문은 덕수궁의 영역을 확장하는 과정에서 없어졌는데, 동쪽에 있던 대안문(大安門)을 수리하고, 이름도 대한문(大漢門)으로 바꾼 것입니다.   [김상궁] “어머, 저기 수문장 교대를 위해 사람들이 나오고 있네요! 뭐라고 하는지 좀 들어보자구요”  [무관] “고종황제께서 교지를 내리시니, 그 내용을 만 백성에게 알린다! 이 자리에 대한이란 정문을 세우니, 왕궁 바깥문과 정문의 규모를 다 갖추게 한다.!”  [김상궁] “어머, 멋지다아~ 근데 여기 대안문 아니었어요?”  [김내관] “황제폐하께서 대한이라는 정문을 세우신다잖아요. 그 동안 쓰던 대안문은 ‘큰 평안이 머무른다’는 뜻이고, 대한문은 ‘큰 하늘의 뜻을 받은 문’이라는 뜻이니, 더 크고 좋은 의미 아니겠어요?”  [김상궁] “아, 그래서 벌써 편액을 바꿨군요!”  [김내관] “이야기를 보태자면, 고종황제께서 승하하셨을 때 사람들이 모인 곳이 이 대한문 앞이었어요. 지금도 수문장 교대 의식을 보러 많은 사람들이 모이지만, 그때는 정말 많은 사람들이 왔었어요.”  [김상궁] “아휴… 하지만 그 뒤에 대한문은 더 불쌍해지잖아요…”  [김내관] “그렇지요…일제강점기에 덕수궁 공원화 계획과 도로 확장 때문에 담장도 다 없어지고, 한국 전쟁때는 북한군이 숨는 바람에 폭격을 맞을뻔하기도 했지요.”  [김상궁] “1970년대에는 또 어떻고요…태평로 넓힌다고 대한문을 궁궐쪽으로 옮겼잖아요. 앞에 있던 하마비도 금천교 옆으로 옮겼고요.”  [김내관] “그래도 대한문이 남아준 덕분에 황실과 우리를 이어주던 소통공간이 남아 있잖아요? 앞으로 우리들이 잘 보존하고 지키면 된다구요!”  [김상궁] “그래야죠! 엇, 그 사이에 수문장 교대의식도 끝났으니 이제 표 끊어서 들어가요!”"
+    },
+    {
+      "pointId": "way-377289797",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17077",
+      "text": "Daehanmun Gate is the main gate of Deoksugung Palace. Its original name was “Daeanmun Gate,” which means “national prosperity and welfare of the people”. It earned its current name in 1906, which contains the meaning “Hanyang (today’s Seoul) will prosper.  The main gates of the royal palaces were usually located in the south. Although Daehanmun Gate serves as the main gate today, the original main gate of Deoksugung Palace was Inhwamun Gate, which faced the south. However, Daehanmun Gate became the primary entrance due to its increased use and the narrowness of the road in front of Inhwamun Gate.  Like the main gate of Changgyeonggung Palace, Daehanmun Gate also faces the east. It is the only one-story main gate that consists of three entrances and two sections from the side. It has a hipped and gabled roof with eaves supported by multi-cluster brackets. The base and stairs of the gate are already buried underground.  Daehanmun Gate was not always located where it is now. It used to be located about 33 meters away from the current location. During the Japanese colonial period, the surrounding roads were greatly expanded, and it had to move westward from its original position. The expanded road took up a large part of the east of Deoksugung Palace. After the liberation from Japanese colonial rule, due to the second road expansion construction, the wall of the palace was moved further backwards, and Daehanmun Gate was left lonely in the middle of the road for a period of time before being relocated to the current site in 1970."
+    },
+    {
+      "pointId": "way-181574577",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16522",
+      "text": "[김상궁] 조선의 26대 왕이자 대한제국의 초대황제인 고종은 경복궁에서 머무를 때, 부인인 왕비 민씨가 일본인들에게 시해 당하는 사건(을미사변)을 겪었습니다. 자신의 생명도 위협받는다고 느낀 고종은 왕세자(훗날 순종)와 함께 러시아 공사관으로 대피합니다.     [조성훈]  “폐하. 지난봄부터 겨울까지의 기간이 지났는데도 환궁이 아직 지체되니 온 나라 신민(臣民)들의 걱정과 의구심이 끝이 없습니다. 속히 경운궁(慶運宮)에 환궁하시어 위로는 묵묵히 도와주시는 조종(祖宗)의 영령을 안심시키고 아래로는 백성들의 위태로운 마음을 진정시켜 주소서“  [고종] “경의 말이 지극한 정성에서 나온 것이니, 매우 가상하다. 내 마땅히 생각하여 가겠노라.”  [김종한] “환궁하심을 종묘와 사직에 고하는 것은 좋은 날짜를 받아서 진행하심이 어떻겠습니까?”  [고종] “그리 하도록 하라. 내 직접 글을 써서 보낼 것이니, 모든 신하들이 의식에 참석하라 일러라.”  [신하들] “분부대로 따르겠나이다.”  [고종] “또한 동궁(황태자)의 효성스러운 생각에 이번 환궁을 결정하게 되었으니, 정성을 보여주는 의식을 진행해야 할 것이다. 이는 동궁이 진행하도록 하라.”  [순종] “예, 아바마마. 소자가 준비하겠나이다.”   [김상궁] 국가에 근대적인 변화가 필요하다고 생각한 고종은 대한제국의 시작을 선포하고, 경운궁(덕수궁)을 정궁으로 삼아 환궁합니다. 중화전(中和殿)은 이러한 배경 속에 황제국으로 거듭나고자 하는 고종황제의 의지를 보여주는 건물입니다. 건물을 지을 때, 창덕궁 인정전과 같은 2층의 건물로 지어서 대한제국의 위엄을 보이고자 했습니다. 중화(中和)라는 이름의 뜻은 어느 쪽에도 치우치지 않겠다는 뜻으로, 당시 강대국의 이권다툼에 둘러 쌓여 있던 대한제국 황실의 의지를 보여줍니다.  이렇게 공들여 지은 중화전은 안타깝게도 1904년에 일어난 덕수궁 대화재로 인해 소실되었습니다. 그리고 1906년에 1층으로 다시 지은 중화전이 지금까지 남아 있지요. 안쪽 천장에는 대한제국 황실을 상징하는 두 마리의 용을 장식해서, 위엄을 보여주고, 곳곳에 황제국만이 사용할 수 있는 황색의 장식들도 볼 수 있답니다."
+    },
+    {
+      "pointId": "way-181574577",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17080",
+      "text": "Junghwajeon Hall is the main hall of Deoksugung Palace. Its name shares the same meaning as Junghwamun Gate, which means “the righteous mind of not being biased”. It served as the office hall for the king to conduct state affairs, meet his subjects, and greet important envoys from foreign countries. It was also a place to hold enthronement ceremonies.  Junghwajeon Hall was built in 1902 together with the Junghwamun Gate. Unfortunately, it was burned down in 1904 and rebuilt during the reign of Emperor Gojong. Emperor Gojong successfully processed his modernization projects and intentionally built the hall building to show his authority. The name of the gate also reflected his hope for the Korean Empire that it could maintain its independence and peace among other great powers.  Junghwajeon Hall was originally constructed as a two-story building to show the dignity of the Korean Empire. After the great fire in Deoksugung Palace, the current hall building was rebuilt as a one-story building. It has a hip and gable roof called Paljakjibung, and the Gongpo supporting the eaves of the roof is set up on and between the pillars. The architectural style of the building is known as the Dapo style, which is the multi-cluster bracketing style. Looking inside the hall, its ceiling is decorated with two dragons, symbolizing the imperial family of the Korean Empire and their dignity. Also, behind the throne between the pillars, there is a folding screen featuring the sun, moon, and five mountains, which is called the “Irwoloakdo”, representing the wish for the nation to be prosperous under the rule of the king.  Although Junghwajeon Hall was slightly different from its original form after the fire in the palace, we can still see the characteristics of the late Joseon Dynasty in its architecture style and name."
+    },
+    {
+      "pointId": "relation-19357693",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16524",
+      "text": "[김상궁] 대한제국의 초대 황제인 고종황제는 황제국가로의 권위를 세우기 위해 덕수궁에 근대식 건물과 시설을 만들었습니다. 그 중 황실가족이 머물기 위한 건물들을 모두 근대 건축물로 세우고자, 서양의 공사관들을 통해 의뢰합니다.   1900년, 영국대사관에서 소개한 영국인 건축가에 의해 시작된 석조전 공사는 불안했던 대한제국의 상황 때문에 지연되다가, 1910년에 완공됩니다. 대한제국 황실가족이 생활하기 위해 지었지만, 실제로 황실가족은 석조전을 거의 이용하지 못했고, 국빈 방문이나 황실가족의 방문 시에만 사용했습니다.  1922년, 석조전에 대한제국 황실의 가족들이 마지막으로 모였는데, 일본에 살던 영친왕 부부가 새로 탄생한 왕손, 진(李晉)을 데리고 온 자리였습니다. 모두가 새로운 왕손의 탄생을 축하했고, 영친왕 부부는 석조전에 머무르게 됩니다. 그러나 어린 왕손이 갑자기 죽는 일이 일어났고, 이 후 왕실가족은 석조전에 다시는 모이지 않게 됩니다.  [김내관] “광복 후에는 미소공동위원회가 석조전을 사용했고, 1986년까지 국립중앙박물관으로 사용되다가, 궁중유물전시관이 되면서 황실의 물건들이 돌아오기 시작합니다. 2004년에 경복궁 옆에 국립고궁박물관이 생기면서 유물을 옮겨두고, 석조전을 처음 지었을 때 모습으로 내부를 고쳐 완성된 것이 2014년이지요.“  [김상궁] “그럼 이제 대한제국 황실의 가구들이 돌아왔겠네요!? 간판이 대한제국역사관으로 바뀌었잖아요! 기다린 보람이 있었어요!”   [김내관] “바로 그렇습니다! 부엌과 창고가 있던 지층은 상설전시관이라 누구나 들어 갈 수 있고, 복원된 1,2층과 발코니는 홈페이지에서 미리 신청하면 정해진 시간에 친절한 해설사님과 함께 들어가 볼 수 있어요!”  [김상궁] “정말 다행이네요. 우리 황실 엄청났었는데, 후손들에게 이 모습을 보여줄 수 있다니, 석조전도 다시 빛이 나겠네요! 대본 읽느라 수고했어요 김내관, 우리 이제 준명당에 옹주마마님 보러 가요”"
+    },
+    {
+      "pointId": "relation-19357693",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17082",
+      "text": "Seokjojeon Hall is the only hall in Deoksugung Palace that is entirely built in Western architectural style. Its name has suggested the meaning of “a hall made of stone”. The imperial family rarely used the hall except for receiving visits from state or imperial families, despite the fact that it was built for the imperial family as a residence hall.   The construction of Seokjojeon Hall was begun by an English architect introduced by the British Embassy in 1900. That’s the reason why it was unlike other buildings built with wood or mud in traditional Korean architectural style, but with stone. The construction was completed after 10 years due to the unstable situation in the Korean Empire. Therefore, there were fewer opportunities for it to fulfill its role during the Korean Empire era.  Seokjojeon Hall is a three-story building. Each level serves a unique purpose. There were servants' quarters on the ground floor, audience halls on the second, and the royal family's bedrooms, sitting rooms, and drawing rooms on the third. It has a triangular gable roof that has patterns of plum flowers representing the Royal Family’s surname, Lee of Jeonju, and was the emblem of the Korean Empire.  During the Japanese colonization, King Yeongchin stayed in Seokjojeon Hall whenever he returned to Korea. After the liberation from Japan, the US-Soviet Joint Commission Meeting was held in the hall, and it was used as a national museum of Korea and an art museum. Seokjojeon Hall is now open to the public. Shall we take a look around the interior to get a feel for the hall's culture and beauty?"
+    },
+    {
+      "pointId": "way-381755270",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16529",
+      "text": "[김상궁] 대한제국 광무황제인 고종은 경운궁(덕수궁)을 대한제국의 위엄에 맞춰 지으면서 공식적인 업무는 중화전에서 진행했고, 침전인 함녕전에서 휴식하거나 사적인 업무를 진행했습니다. 함녕전에서는 황실 잔치도 자주 열렸습니다.  [신하] “황제 폐하 납시오!”  [고종황제] “다들 앉으시게, 내 종친들과 함께 시간을 보내고자 함이니, 편히 드시게!”  [황태자] “폐하, 이리 즐거운 경사에 제가 먼저 잔을 올리겠습니다.”  [고종황제] “그래그래, 황태자가 올리거라~”  [황태자비] “폐하, 이 좋은 날 두 번째 잔을 올리겠습니다.”  [영왕] “폐하, 제 잔도 받으시어 만수무강 하시옵소서.”   [고종황제] “허허허, 내 자식들에게 계속 잔을 받으니 기쁨이 끝이 없구나! 다음 잔은 누가 올릴 것인가?”  [김상궁] 황실의 연회에서는 참여한 사람 중 신분이 높은 순서대로 황제에게 잔을 올리는 것이 관례였습니다. 때문에 황태자 부부가 가장 먼저 잔을 올리고, 참여한 황자들 중 가장 서열이 높은 황자와 그 부인들이 잔을 올렸습니다. 황실 가족이 잔을 다 올리면 참석한 신하들 중 한 명이 잔을 올렸습니다.   [김내관] 함녕전에서는 잔치 외에도 긴밀한 국사가 논의 되었는데, 특히 외국 공사들과 접견할 때 함녕전에서 맞이하는 경우가 많았습니다. 황제가 사적인 공간으로 초대한다는 것은 그만큼 상대국을 신뢰한다는 의미였기 때문에, 함녕전에서의 알현은 중요한 일이었습니다.   고종황제는 태황(황위를 이양한 전대 황제)이 된 후에도 함녕전에 머물렀는데, 1919년 승하한 장소도 함녕전입니다."
+    },
+    {
+      "pointId": "way-381755270",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17087",
+      "text": "Hamnyeongjeon Hall was the living quarter and bedchamber of Emperor Gojong, the first emperor of the Korean Empire. It was also used as a council office and leisure space. The king used to discuss state affairs with ministers and meet foreign envoys there. The fact that the emperor invited envoys to his privately used building signified his trust in the country the envoy represented. At the same time, the imperial family often held banquets in the hall. Thus, the meeting at Hamnyeongjeon Hall was significant.  Hamnyeongjeon Hall was first built in 1897. However, a large fire broke out at the hall in 1904 and destroyed many buildings in the Deoksugung Palace. Hamnyeongjeon Hall has ondol rooms located on both sides of a wide wooden lobby floor. Ondol is a traditional Korean heating method that keeps the room warm by lighting a kiln and sending the hot air under the floor. It is believed that the fire broke out when the ondol was being repaired. The fire spread from the hall to the outside and caused enormous damage. The current building was rebuilt in December of the same year.  Hamnyeongjeon Hall is an L-shaped building that has nine sections from the front and four sections from the side, connecting with the rear of the western section. It has a hip and gable roof called Paljakjibung. The installation of the sculptures on the eaves of the building is a visual representation of the need to ward off evil spirits. Sculptures like these, which sit atop the eaves of bedrooms, are unusual. Inside the hall, the ceiling is latticed, and windows are installed instead of walls.   Emperor Gojong was forced to abdicate by Japan in 1907 and spent a lonely time in Hamnyeongjeon Hall. In 1919, he passed away at the age of 68. When Emperor Gojong passed away at Hamnyeongjeon Hall, people all over the country mourned his death. This led to Korean Independence Movement Day. It is a large-scale anti-Japanese movement that spread nationwide."
+    },
+    {
+      "pointId": "way-181574580",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16521",
+      "text": "[김내관]  덕수궁의 정전인 중화전에 들어가기 위해서는 중화문(中和門)을 지나가야 합니다. 지금은 덕수궁 안의 담장이 대부분 없어졌기 때문에, 다른 방향에서도 얼마든지 들어 올 수 있지만, 예전에는 중화문을 지나야만 했습니다.   [김상궁] “이제 이 문만 지나가면 폐하가 계시던 중화전이 나오겠네요!”  [김내관] “아직 설명 안 끝났어요! 엣헴….. 중화문은 1902년에 건립되었지만, 1904년 덕수궁 대화재 때 불탔고, 1906년에 다시 짓게 되었습니다.  [김상궁] “자, 여러분?! 문의 지붕을 보시면 양 쪽에 잡상(어처구니) 7개가 있지요? 7개의 잡상은 궁궐 안에서도 가장 격이 높은 건물에만 올라갔습니다. 이것을 보고 중화문과 중화전이 덕수궁의 중심이 되는 건물임을 알 수 있지요.”  [김내관] “거 참, 내가 하려고 했는데!!! 중화문의 가운데는 황실가족이 이용하는 문이고, 왼쪽은 무관이, 오른쪽은 문관들이 이용하는 문입니다. 안으로 들어가면 넓게 펼쳐진 중화전의 조정과 품계석, 중화전이 보입니다. 중화전의 조정(품계석이 있는 마당)은 대한제국의 흥망성쇠를 함께한 장소인데, 황태자와 황태자비였던 순종황제와 순정효황후의 결혼식이 치러졌습니다. 1907년에는 친일파와 일본의 강요로 고종황제와 순종황제의 대리청정의식이 진행되었고, 이후 순종황제의 즉위식이 열렸습니다.”  [김상궁] “언제나 좋은 일이 있으면 나쁜 일도 있는 법이지요.”  [김내관] “세상 이치가 그런거지요. 자, 이쪽 계단을 보시면 중화전 조정에서 중화전으로 올라가는 계단이 있습니다. 이것을 답도라고 하는데, 이 곳에는 황제국가를 상징하는 용 두마리가 새겨져 있습니다.   [김상궁] “답도를 올라가면 보이는 건물이 바로 중화전이니, 같이 올라가볼까요?”"
+    },
+    {
+      "pointId": "way-181574580",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17079",
+      "text": "Junghwamun Gate is the main entrance to the main throne hall. The term “Junghwa” means “the righteous mind of not being biased”. Nowadays, it is easy to reach the main hall from any direction as the corridor surrounding the courtyard has been destroyed, but passing through the Junghwamun Gate was the only way to go to the main hall in the Joseon Dynasty.  Junghwamun Gate was built in 1902, along with the main hall. However, it was destroyed by a massive fire in 1904 and rebuilt with a single-tiered roof two years later, during the reign of Emperor Gojong.   Junghwamun Gate consists of three doors as entrances. The middle door was only used by the royal family, the left door by military officers, and the right door by civil officers. Looking up, the gate was built in a multi-cluster bracket structure with a hipped and gabled roof. If you look closely at the roof, you’ll notice seven ornaments on either side. They were only placed in the highest-class buildings in the palace. Thus, we can tell that Junghwamun Gate is one of the main buildings that represents the heart of Deoksugung Palace.  After passing through the gate, you can see a wide courtyard in front of Junghwajeon Hall, the main hall of Deoksugung Palace. Some ranking stones are placed there for the officials to stand next to during the morning assembly. The royal court of Junghwajeon Hall was the place that witnessed the rise and fall of the Korean Empire. It was the place where King Sunjong and Empress Sunjeonghyo held their wedding ceremony. However, a regency ceremony under the coercion of pro-Japanese collaborators was also held here in 1907.  The stairs connecting the royal courtyard and Junghwajeon Hall have three sections. The middle section has a stone slab called Dapdo, which is carved with two dragons symbolizing the empire. This is a unique characteristic of Deoksugung Palace, while other palaces have phoenixes carved on them.  As there are many hidden stories inside the palace, let’s move on to enter the main hall and explore more interesting stories!"
+    },
+    {
+      "pointId": "way-181574572",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16525",
+      "text": "[김상궁]  덕수궁 안에는 대한제국 황실가족들의 편의를 위해 여러 가지 시설이 있었습니다. 그 중 준명당은 고종황제가 딸인 덕혜옹주의 교육을 위해 최초의 황실유치원을 설치한 건물로 유명합니다.  준명당은 1904년 덕수궁 대화재 때 살아 남은 건물 중 하나입니다. 그래서 덕수궁이 복구되는 동안 조선 왕실의 신주와 대한제국 황제와 황태자의 어진을 보관하기도 했습니다. 그 후에는 신하들을 접견하는 편전으로 사용했는데, 이 곳을 유치원으로 만들었다는 건, 고종황제의 딸 사랑이 어마어마했다는 증거입니다.  준명당이 유치원으로 사용되는 해는 1916년으로, 덕혜옹주가 4살이 되었을 때 입니다. 옹주가 안전한 공간에서 외롭지 않도록 궁궐 안에 유치원을 만들었는데, 당시 귀족가문 아이 중에 덕혜옹주와 나이가 비슷한 7~8명의 아이를 선별하고, 조선인 보모와 함께 강제로 일본인 보모를 두었습니다.   [고종황제] “내 오면서 아이들의 목소리가 낭랑하니 듣기에 즐겁구나. 그래, 옹주는 친우들과 잘 지냈느냐?”  [덕혜옹주] “네! 아바마마!”  [고종황제] “허허허, 그래, 친우들과 지내는 것이 가장 즐거울 때이니라. 그래, 내 아비가 되어 옹주의 친우들에게 선물하나 안 줄 수가 없구나. 김내관, 아이들에게 필묵을 하나씩 주거라.”  [김내관] “예, 분부대로 하겠나이다.”  [고종황제] “그래그래, 헌데, 아이들이 이리 기운차게 노는데, 혹여 놀다 계단에서 넘어지면 큰일이겠구나. 튼튼한 울타리를 세워야 더 안전하지 않겠나?”  [조선인 보모] “예, 태왕전하. 그럼 이 곳에 난간을 설치하심이 어떠신지요?”  [고종황제] “그래, 그러면 아이들도 더 조심하여 다치는 일이 없게 될 것이야. 김내관, 이것도 공사를 시작하게.”  [김내관] “예, 공사할 사람을 알아보라 이르겠습니다.”   [김상궁]  준명당으로 올라가는 기단에는 일렬로 구멍이 있는데, 이 구멍이 실제 난간을 설치했던 흔적이라고 합니다. 원래 궁궐의 마당은 흙으로 된 마당들이었기 때문에, 어린아이들이 기단에서 놀다 떨어져 다칠 것을 염려해 설치한 것입니다. 준명당 유치원은 덕혜옹주가 소학교(지금의 초등학교)에 입학할 때까지 운영되다가 자연스럽게 없어졌습니다."
+    },
+    {
+      "pointId": "way-181574572",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17083",
+      "text": "Junmyeongdang Hall was newly built along with the reconstruction of Deoksugung Palace after the great fire of the palace in 1904. During the reign of Enperor Gojong, the first monarch of the Korean Empire, Junmyeongdang Hall was used as a place for young ladies to select a spouse for the royal family and for the emperor to meet with the vassals who managed the royal tombs of successive kings.   In 1912, two years after Japanese colonial rule began, Emperor Gojong celebrated his 60th birthday and gave birth to his beloved daughter, Princess Deokhye. The birth of the princess changed the role of the Junmyeongdang Hall. Emperor Gojong has turned the hall into a kindergarten for the princess. Not only Princess Deokhye but also the sons of nobles studied together at the hall. Emperor Gojong would bring children to Junmyeongdang Hall on occasion to hand out Chinese brushes and inks.  Feelings of the Emperor Gojong's love for his late-in-life daughter, Princess Deokhye, can be sensed in certain areas of the palace. If you go up the stairs of the hall, you can see the holes drilled in the handrail. The palace's hallways did not have handrails when it was first built. To prevent Princess Deokhye, a young child, from getting hurt, Emperor Gojong had all the handrails in the building repaired. Also, most of the pillars inside the hall were removed for the princess to play with her friends freely.  Emperor Gojong had showed his deep love to his daughter Princess Deokhye. Why don't you visit Junmyeongdang Hall while thinking about Emperor Gojong as a father, instead of an emperor of a country?"
+    },
+    {
+      "pointId": "way-181574578",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16526",
+      "text": "[김내관] 덕수궁 즉조당은 덕수궁에서 역사가 가장 오래된 전각 중 하나입니다. 지금 보고 있는 즉조당은 1904년 덕수궁 대화재 이후에 재건된 건물이지만, 그 이름은 덕수궁의 역사와 함께 했습니다.   광해군은 계모인 인목대비를 서궁(현재 덕수궁)에 유폐하는데, 반정이 일어나면서 광해군이 폐위되고, 반정을 일으킨 능양군(훗날 인조)이 신하들과 함께 인목대비를 찾아 서궁으로 오게 됩니다.   [능양군] “혼란한 중에 일이 많고, 겨를이 없어 지금에야 마마를 뵈오니 황공하기 그지없습니다.”  [인목대비] “능양군은 왕실의 혈통이니, 들어와 대통을 잇는 것이 마땅합니다. 막대한 공을 이루었는데, 나에게 용서를 구할 필요가 없습니다. 여봐라, 어서 국새와 계자도장(임금의 승인을 받았음을 나타내는 도장)을 바치거라”  [이귀] “마마, 아뢰옵기 황송하오나, 어찌 성급하게 야밤에 국보를 들여 사람들의 의심을 사겠습니까.”  [능양군] “맞습니다. 제가 집에 물러가 죄를 청하고 있겠습니다.”  [인목대비] “통곡하지 마시오, 큰 경사인데 어찌 통곡하시오?”  [능양군] “거사가 아직 안정되지 않아 날이 저물어서야 왔으니, . 저의 죄가 큽니다.”  [인목대비] “사양하지 마시오, 능양군이 무슨 죄가 있단 말이오? 내 기구한 운명으로 오랫동안 깊은 별궁에서 사람 소식을 막연히 들을 수 없었는데, 이런 날이 올 줄은 생각지도 못하였소. 능양군은 왕실의 식구이며 신민이 추대하여 왔으니 이것이 군주의 덕이 아니고 무엇이겠소? 능양군은 임금이 될 것이니, 이는 실로 종사의 큰 복이오. 자, 어서들 어보를 받들어 전하게!”  [능양군, 신하들] “감읍하옵나이다아~!!!”  [인목대비] “내 궁인에게 일러 선왕께서 계시던 별당을 정리하라 일렀으니, 즉위식을 이어가시게”   [김내관]  이야기에 나오는 선왕은 선조를 말하고, 별당은 바로 즉조당을 말합니다. 그리고 능양군은 조선의 16대 왕인 인조가 되어 조선을 다스리게 됩니다. 이후 21대 왕인 영조가 찾아와 “양조에서 모두 거둥(나들이)하셨다(兩朝皆御)”라는 네 글자와 “계해년에 즉위하신 당(癸亥卽阼堂)”이라는 다섯 글자를 친히 써서 걸어놨기 때문에, 즉조당이라는 이름으로 지금까지 남아 있습니다."
+    },
+    {
+      "pointId": "way-181574578",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17084",
+      "text": "Deoksugung Palace was proclaimed the Imperial Palace of the Korean Empire in 1897, but it had a relatively long history before it was used by the royal family. Therefore, there are many pavilions that were located in the palace and used before the name Deoksugung Palace was given.   Jeukjodang Hall is one of the oldest pavilions in the palace. King Seonjo, who fled to Uiju during the Japanese invasion of Korea in 1592, used it as an office after he returned to the palace. In 1623, King Injo ascended the throne, and King Yeongjo drew a plaque, GyehyeJeukjodang,” to commemorate his accession to the throne in the past. The meaning of the plaque was “King Injo was crowned in the year of Gyehye”.  King Injo named the hall Jeukjodang Hall. It was once called Taegeukjeon Hall during the reign of Emperor Gojong. However, its name was changed back to Jeukjodang Hall again after Junghwajeon Hall was built in 1902. The hall was once destroyed by the great fire of Deoksugung Palace in 1904, but it was rebuilt into the current building in March of the same year.   Jeukjodang Hall has a corridor connecting with Junmyeongdang Hall to the west. It has seven sections across the front and four sections on the side. In front of the hall, there are some stones placed in the courtyard. Originally, there were no fantastic stones as part of the landscaping of Deoksugung Palace. The stones in the courtyard were brought from Changgyeonggung Palace in 1984, as Jeukjodang Hall was once the royal bed chamber, which was supposed to have the stones placed nearby."
+    },
+    {
+      "pointId": "way-181574567",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16527",
+      "text": "[김내관]  덕수궁에서 한옥으로 된 2층 건물을 찾으라면 바로 찾을 수 있는 건물, 석어당입니다. 경복궁 근정전을 보면 겉에서는 2층으로 보여도 안은 통층으로 뚫려있는 것을 볼 수 있는데, 석어당은 실제 2층도 사용할 수 있는 건물입니다. 지금의 건물은 1904년에 다시 지은 것인데, 서까래 하나도 다름이 없이 지으라고 했다는 이야기가 전해집니다.  석어당은 즉조당과 함께 덕수궁의 시작부터 함께한 역사 깊은 건물입니다. 임진왜란이 끝나고 한양으로 돌아온 선조는 이 곳에서 머무르며 황폐화된 나라를 재건하게 됩니다. 선조는 두 전각을 오가며 침전과 편전으로 사용했고, 선조가 승하한 후에는 광해군이 이 곳을 사용하다가 창덕궁으로 갑니다. 떠난지 얼마 되지 않은 석어당에 다시 왕실 가족이 오는데, 폐위된 광해군의 계모, 인목대비였습니다.    [나인] “마마, 목마름이나 축이시고 우십시오.”  [인목대비] 대군의 소식은 아직 없는가…?.”   [나인] “소인들에게도 전해지지 않는 것을 어쩌겠습니까, 마마, 음식을 드셔야 합니다. 콩미시(콩가루를 물에 탄 것)라도 드시어야 합니다.”  [인목대비] “그러면 홀로 계신 내 어머니의 생사나 듣고 죽게 해다오. 내 이렇게 간곡히 부탁함세.”  [나인] “궁에서 오는 내관들에게 물어 보겠나이다.”  [김내관] 서궁에 유폐된 인목대비는 석어당에 갇혀 10여년의 세월을 보냅니다. 광해군은 명을 내려 인목대비가 다른 사람들과 접촉하는 것을 막았습니다. 그 사이, 아들인 영창대군은 강화도로 유배 보내져 죽었고, 인목대비의 어머니도 죽었습니다. 인조반정이 일어나 유폐가 풀리자, 인목대비는 왕을 임명할 권한을 가진 왕실의 가장 큰 어른이 되었습니다. 그래서 왕으로 임명 받고자 찾아온 능양군(인조)에게 광해군과 그 가족을 사형시킬 것을 강력하게 주장합니다.  [인목대비] 내 아직 종묘에 고유하는 의식을 거행하지 못하고 부모의 원수 또한 처형하지 못했다. 어찌 흰 옷을 입고 인사를 받을 수 있겠는가!!!! 들지 말라 이르게!!!”  [능양군] 마마께서 오랫동안 유폐 중에 계시다가 경사를 만났으니, 마땅히 인사를 받으심이 옳습니다. 이처럼 굳이 사양하심은 부당합니다. 다시 한 번 생각해 주시옵소서.”  [인목대비] 내 지금은 인사를 받겠으나, 후에 폐군(광해군)을 반드시 벌해야 할 것이야!!!”  [김내관]  인조가 즉위한 이후, 석어당에서 나온 인목대비는 광해군과 그 가족들을 벌하는 교지를 내려 아들과 자신의 복수를 합니다. 인목대비와 광해군에 대한 기록은 시대에 따라 해석이 다르기 때문에, 정확하게 알 수는 없습니다. 그렇지만, 석어당 옆에 있는 오래된 살구나무가 진실을 알고 있지 않을까요?"
+    },
+    {
+      "pointId": "way-181574567",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17085",
+      "text": "Seogeodang Hall is located southwest of Jeukjodang Hall. Its name suggested the meaning of “the house where an old king once lived”. This building once served as the king's temporary residence.  Seogeodang Hall is a historic building that was first built along with Jeukjodang Hall at the beginning of Deoksugung Palace. It was used by King Seonjo for 16 years upon his return from his refuge during the Japanese invasion of Korea in 1592. However, a fire in Deoksugung Palace destroyed it in 1904. The current Seogeodang Hall was rebuilt in the same year.   Seogeodang Hall is the only two-story building in Deoksugung Palace. Although it may look luxurious compared to other single-roofed traditional Hanok buildings, it is an ordinary building with no decoration. Instead, there is one impressive feature that can be found. The hall has two signboards, which are placed on each floor. The signboard on the first floor was written by Emperor Gojong in 1905, which together stated the year 1905 when the Eulsa Treaty was forced to be annexed, whereas the one on the second floor was written by a civil officer of the late Joseon Dynasty in 1904, when the hall was under reconstruction.   Like Jeukjodang Hall, Seogeodang Hall witnessed the long history of Deoksugung Palace. King Seonjo worked day and night in the hall to rebuild the devastated country after the Japanese invasion of Korea. The king's private quarters and royal council meetings were held there. Seogeodang Hall's simple yet distinctive architecture has revealed the past's events and created a classical elegance."
+    },
+    {
+      "pointId": "way-381755268",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16528",
+      "text": "[김상궁]  덕수궁에서 유일하게 ‘헌(軒)’자가 붙은 정관헌은 대한제국 황실일가의 전용 휴식공간입니다. 건물이름이 ‘헌(軒)’으로 끝나면 보통 별채나 별당의 역할을 하는 건물인데, 취미를 즐기기 위해 별도로 만든 건물들이 많습니다. 덕수궁의 정관헌에 대해서는 어진을 임시로 보관하는 장소로 사용했었다는 기록이 남아 있습니다.   [김내관] “정관헌은 1904년에 있었던 덕수궁 대화재에서 살아남은 몇 안 되는 건물이에요.”  [김상궁] “맞아요, 그래서 덕수궁 안에 있는 근대 건축물 중에 가장 오래된 건물이지요.”  [김내관] “정관헌의 뒤쪽에는 벽과 문이 있는 작은 공간이 있고, 그 곳을 제외한 곳은 바깥쪽에서도 다 볼 수 있는 특이한 구조인데, 막힌 공간은 크기가 크지 않아서, 방으로 보기는 조금 어렵고, 물건들을 준비하던 장소나, 도구들을 보관하던 장소로 추측하고 있어요.”  [김상궁] “그렇군요. 앞부분은 기존 한옥의 정자와는 완전 다른 방식인 것이 눈에 띄네요. 발코니 난간도 다 철로 만들어져 있는데, 무늬들은 어디서 많이 본 것 같은데요?”  [김내관] “그건 바로 정관헌에 숨은 조선양식이라고 할 수 있는 무늬들이지요. 예로부터 왕실에서 많이 사용하던 박쥐나 포도 등으로 장식되어 있는데, 박쥐나 포도는 모두 자손이 번창하라는 의미를 담은 좋은 뜻이에요.”  [김상궁] “이제 보니, 정관헌은 조선의 전통문양과 서양의 기술이 어우러진 건물이었네요!”"
+    },
+    {
+      "pointId": "way-381755268",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17086",
+      "text": "Jeonggwanheon Hall is the exclusive relaxing and entertaining place for the imperial family of the Korean Empire. It is the only building in Deoksugung Palace whose name ends with heon,” which is usually used to name an annex or separate house. Its name, Jeonggwan, is interpreted to mean look ahead quietly. According to historical documents, it was also used as a repository for royal portraits.  Most of the buildings in Deoksugung Palace were destroyed by the great fire in 1904. However, Jeonggwanheon Hall survived the fire, and the original appearance built in 1900 was well preserved until now. Therefore, it is the oldest existing modern building in Deoksugung Palace.  Jeonggwanheon Hall has a unique architectural style. The building is a fusion of Korean and Western styles, which combine the traditional Korean roof with Western pillars. Except for the small space with a wall and a gate behind Jeonggwanheon Hall, the remaining space is visible from the outside. It is assumed that the space was used to prepare items or store tools instead of as a room due to its small size.   Looking inside the hall, the inner part is surrounded by brick, and the exterior decoration is designed with various animals and plants that symbolized different meanings in ancient times. A bat symbolizes happiness, a deer symbolizes longevity, a pine tree symbolizes longevity, and a dragon symbolizes the emperor. The hidden meaning of bats and grapes is a blessing on future generations."
+    },
+    {
+      "pointId": "way-181574569",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16530",
+      "text": "[김내관]  고종황제의 침전인 함녕전 옆에 편전인 덕홍전이 있습니다. 덕홍전 자리는 원래 경소전(景昭殿)이라는 건물이 있었는데, 1897년 경운궁을 새롭게 정비할 때, 이곳에 왕비 민씨의 시신을 모신 빈전(殯殿)과 신주를 모신 혼전(魂殿)을 설치했습니다. 왕비 민씨는 고종의 부인이었는데, 대한제국이 세워지기 전인 1895년 경복궁에서 일본인들에 의해 시해당했습니다.   대한제국은 1897년 10월 12일에 선포되었는데, 이 때, 왕비 민씨를 황후로 추존하여 ‘명성황후’가 됩니다. 그래서 살아있을 때는 왕후였지만, 장례는 황후의 예로 치러진 대한제국의 첫 번째 국장이 되었습니다. 명성황후의 국장이 끝난 후에는 경소전을 경효전(景孝殿)이라 바꾸고 혼전으로 사용했습니다.   경효전이 1904년 덕수궁 대화재때 불타자, 명성황후의 신주는 준명전의 서쪽으로 옮겼고, 이 자리에는 새로운 건물이 지어졌습니다. 그러나 건물을 짓고서도 신주를 다시 옮겨오지 못했고, 1912년부터 덕홍전(德弘殿)이라는 이름을 가진 전각이 됩니다.   [김상궁] “덕홍전이 설치된 때는 일제 강점기였어요. 그래서 덕홍전 안에 있는 방에는 이왕직 청사와 귀빈실이 설치되었지요.”  [김내관] “이왕직은 태상황이 되신 고종황제를 보필하는 기관이었는데, 사실상 왕실가족들을 감시하는 기관이었지요.”  [김상궁] “맞아요, 그래서 고종황제를 뵙기를 원하는 사람들은 반드시 이왕직의 허락을 받아야 했고, 방문하는 사람들도 대부분 일본인이나 친일파관료들이었어요.”  [김내관] “이왕직의 감시 때문에 가까이 지내던 신하들과 궁인들을 거의 만날 수 없었던 고종황제와 황실가족들은 덕수궁과 창덕궁에서 여생을 보내게 됩니다.”"
+    },
+    {
+      "pointId": "way-181574569",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17088",
+      "text": "Deokhongjeon Hall is next to Hamnyeongjeon Hall. It was the residence and royal council hall of the first emperor, Emperor Gojong. He used to conduct daily state affairs and receive domestic and foreign officers in the hall.   Deokhongjeon Hall is one of the most recently built buildings in Deoksugung Palace. It was built in 1912. Before its development, a hall called Gyeongsojeon Hall was built there as a spirit hall to enshrine the tablet of Empress Myeongseong, the wife of Emperior Gojong. Gyeongsojeon Hall was renamed Gyeonghyojeon Hall afterwards. However, it was burned down during the large fire at Deoksugung Palace in 1904. While the tablet of Empress Myeongseong was moved to the west of Junmyeongjeon Hall, the hall building was rebuilt on the site. Nevertheless, even after the reconstruction, the mortuary tablet was not moved back, and thus, the new building became the Deokhongjeon Hall in 1912.  The architecture of Deokhongjeon Hall shows the transition from traditional to modern society. The traditional Korean building was usually in a rectangular shape, but Deokhongjeon Hall was built in a square-like shape. Also, its base was built up with long square stones, and its pillars were built to perfect height with simplified column-top brackets to support the roof. There are dragon heads and miscellaneous images on the ridges of the hipped and gabled roof, which symbolize the desire to expel misfortune and prevent fire. Inside the hall, there is a light on the ceiling and a western-style curtain installed.  As Deokhongjeon Hall was built during the Japanese occupation period, the Office of the Yi Dynasty and noble guests lounge were set up in the hall. The Office of the Yi Dynasty was in charge of assisting Emperor Gojong, which in fact was to monitor the royal family. All the visitors had to be granted permission by the office before meeting Emperor Gojong. Therefore, Emprior Gojong and his family were barely able to meet their close courtiers and court maidens under the monitor of the office; instead, most of the visitors were Japanese or officials of pro-Japanese collaborators."
+    },
+    {
+      "pointId": "way-377289803",
+      "lang": "ko",
+      "tlid": "2581",
+      "slid": "16531",
+      "text": "[김내관] “예전에 덕수궁에 왔었다면 중화문 근처에 흥천사문 동종과 자격루 등이 있었던 전각이 기억나실겁니다. 지금은 그 전각이 없어졌지요.”  [김상궁] “아니, 왜 멀쩡히 있던 걸 없앴대요?”  [김내관] “사실은 없앤게 아니라, 원래 있던 자리에, 원래 역할로 돌아간 것이에요.”  [김상궁] “어디로요? 원래 역할이 뭐였는데요?”  [김내관] “전각의 원래 이름은 ‘광명문(光明門)’으로, 황제폐하의 침전인 함녕전으로 들어오는 문이었지요.”  [김상궁] “어머나, 광명문이 어디로 갔었나 했더니 그게 광명문이었어요?!!”  [김내관] “광명문이 언제부터 옮겨졌는지 정확하게 알 수는 없지만, 일제강점기에 덕수궁의 전각들을 훼손하면서 이동되었을 것으로 추측하고 있어요. 이동된 후에는 야외전시장으로 사용되다가, 2016년부터 제자리로 돌려놓기 위한 복원공사를 시작했지요.”  [김상궁] “그래서 지금은 원래 자리에 광명문이 돌아온거군요! (문을 살펴보며)근데 좀 이상한 것이, 함녕전으로 들어가는 문이면 함녕전과 일직선 상에 있어야 되는 거 아니에요? 문이 좀 삐뚤어 진 것 같은데…??”  [김내관] “그렇지요, 일반적으로 궁궐의 전각으로 들어가는 문이면 축을 맞춰서 정면에 짓는 것인데, 특이하게 광명문은 축이 조금 비껴서 있어요. 2016년에 발굴조사를 할 때 광명문이 원래 있었던 기단이 나왔는데, 처음부터 함녕전과 축이 맞지 않고, 약간 비껴서 있는 것이 확인되었답니다. 1900년대에 제작된 덕수궁 지도에서도 광명문은 지금의 위치에 있었다고 나와요. 그래서 처음 위치에 맞춰서 복원한 것이랍니다.”  [김상궁] “신기하네요. 아무래도 덕수궁이 원래 궁궐이 아니었다 보니까 이런 예외상황도 나오는거겠죠?”  [김내관] “뭐, 우리가 궁궐공사에 참여한 것이 아니니 깊은 뜻까지 알 수는 없지만, 다시 돌아오고 나니 이름처럼 밝게 빛나는 것 같지 않나요?”"
+    },
+    {
+      "pointId": "way-377289803",
+      "lang": "en",
+      "tlid": "2645",
+      "slid": "17089",
+      "text": "Gwangmyeongmun Gate served as the entrance to Hamnyeongjeon Hall, the residence hall of Emperor Gojong, who was the first emperor of the Korean Empire. When Emperor Gojong passed away at Hamnyeongjeon Hall in 1919, his coffin was taken out through the gate.  Gwangmyeongmun Gate was recently moved back to its original location and served its own role. However, it was relocated to play another role until 2016. During the Japanese colonial era, many buildings in Deoksugung Palace were demolished and moved from their current location to the southwest of Junghwajeon Hall. After the relocation, it was used as the entrance to the outdoor exhibition hall. Unfortunately, it returned to its original site as part of the restoration project that began in 2016.  Generally, the gates to the hall of the palace were built in a straight line in front of the hall. But if you look closely, you'll notice that Gwangmyeongmun Gate isn't quite aligned with the Hamnyeongjeon Hall that was constructed behind it. It was confirmed during the 2016 excavation of Deoksugung Palace that the stylobate was not aligned with the hall. In addition, Gwangmyeongmun Gate can be seen in its current spot on a map of Deoksugung Palace from the 1900s. Therefore, although it may look weird as an entrance gate that is out of line with the hall behind it, it was still moved back to its old site."
+    }
+  ]
+}

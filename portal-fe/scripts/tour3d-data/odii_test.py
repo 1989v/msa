@@ -107,6 +107,47 @@ class OdiiTests(unittest.TestCase):
             url = network.return_value.open.call_args.args[0].full_url
             self.assertIn('serviceKey=SECRET%2BKEY', url)
 
+    def test_korean_book_brackets_preserved_as_text(self):
+        value = '<<서경>>과 <삼국사기>, <<서궐영건도감의궤 (西闕營建都監儀軌)>>'
+        self.assertEqual(odii.clean_text(value), value)
+        for unsafe in ['<script>alert(1)</script>', '<img src=x>', '<<서경>']:
+            with self.assertRaises(odii.IngestionError):
+                odii.clean_text(unsafe)
+
+    def test_actual_page_count_and_empty_page(self):
+        for total, page, count in [(28, 1, 28), (128, 2, 28), (0, 1, 0), (100, 2, 0)]:
+            value = payload()
+            body = value['response']['body']
+            body.update(totalCount=total, pageNo=page, numOfRows=count)
+            body['items']['item'] *= count
+            for reported in (count, 100):
+                with self.subTest(total=total, page=page, reported=reported):
+                    body['numOfRows'] = reported
+                    actual_total, items = odii.page_items(value, ('ko', '1', '2'), page)
+                    self.assertEqual((actual_total, len(items)), (total, count))
+
+    def test_partial_and_malformed_pages_fail_closed(self):
+        for total, count, reported in [(101, 99, 99), (28, 27, 28), (28, 29, 28),
+                                       (28, 28, 27), (0, 1, 0)]:
+            value = payload()
+            body = value['response']['body']
+            body.update(totalCount=total, numOfRows=reported)
+            body['items']['item'] *= count
+            with self.subTest(total=total, count=count, reported=reported):
+                with self.assertRaises(odii.IngestionError):
+                    odii.page_items(value, ('ko', '1', '2'), 1)
+        for field in ['totalCount', 'pageNo', 'numOfRows']:
+            for invalid in [True, 1.5, '1.5', None]:
+                value = payload()
+                value['response']['body'][field] = invalid
+                with self.assertRaises(odii.IngestionError):
+                    odii.page_items(value, ('ko', '1', '2'), 1)
+        for container in ['invalid', 5, {'item': [None]}]:
+            value = payload()
+            value['response']['body']['items'] = container
+            with self.assertRaises(odii.IngestionError):
+                odii.page_items(value, ('ko', '1', '2'), 1)
+
     def test_live_target_inventory(self):
         data = json.loads((odii.ROOT / 'src/pages/place/tour3d/sites.json').read_text())
         bindings = odii.targets(data)

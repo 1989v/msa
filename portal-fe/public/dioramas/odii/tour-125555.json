@@ -1,0 +1,180 @@
+{
+  "siteId": "tour-125555",
+  "source": "https://www.data.go.kr/data/15101971/openapi.do",
+  "rights": {
+    "provider": "Korea Tourism Organization",
+    "license": "No usage restrictions",
+    "licenseSource": "https://www.data.go.kr/data/15101971/openapi.do",
+    "endpoint": "https://apis.data.go.kr/B551011/Odii/storyBasedList"
+  },
+  "stories": [
+    {
+      "pointId": "relation-15611203",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3801",
+      "text": "위풍당당 장안문  장안문은 화성의 북문이자 정문입니다. 문의 안팎은 무지개 곡선 모양의 홍예로 이루어져 있고 성문 바깥에는 북옹성이라는 외성이 둘러싸고 있지요.  문의 이름인 ‘장안’은 옛날 중국의 오랜 수도였던 ‘장안’에서 딴 이름이라고 해요. 여기에는 수원화성이 새로운 수도로서 오랫동안 태평성대하기를 바라는 정조임금님의 마음이 담겨 있습니다.  원래 장안문은 짝을 이루는 남쪽 문, 팔달문과 크기와 모양이 비슷했습니다. 그런데 복원사업으로 성곽과 성문이 이어지면서 팔달문과 달리 문 위로 올라갈 수 있게 되었지요."
+    },
+    {
+      "pointId": "relation-15611203",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3802",
+      "text": "Janganmun  The Janganmun is the main gate of the Fortress, situated to the north. It is adorned with curved rainbows both inside and outside, and is surrounded by an auxiliary fortress wall called the Bukonseong.  The name ‘Jangan’ came from the name of an old capital city of China, ‘Jangan’. This name carried King Jungjo’s wish that Hwaseong would prosper long as a new capital city.  The Janganmun originally had a similar shape and size to the southern gate, the Paldalmun. But as the gate and the fortress walls were connected to each other during its restoration, we can now go above the gates unlike its counterpart."
+    },
+    {
+      "pointId": "node-569078225",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3813",
+      "text": "과거 북수문 일대에는 큰 하천이 흐르고 있어서 장마철이면 자주 물이 넘쳐났다고 해요. 그래서 화성을 쌓을 때 이곳에 물길을 내고 북수문 석교를 놓았지요. 북수문은 빛나는 무지개라는 뜻의 화홍문이라고도 부릅니다.   화홍문 석교에는 7개의 홍예문이 만들어져 있습니다. 이 홍예문은 빠른 물살을 느리게 흡수할 수 있도록 중앙으로 올수록 홍예의 넓이를 넓고 크게 만들었습니다. 또한 화홍문에는 수문으로 침투하는 적을 막기 위해 쇠로된 전문도 만들어 두었습니다. 수문 남쪽 하천바닥에 깔린 돌은 200여 년이 지난 지금까지도 바닥의 파임을 방지할 정도로 튼튼하게 설치되어 있습니다."
+    },
+    {
+      "pointId": "node-569078225",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3814",
+      "text": "In the past, there was a large water stream around Buksumun Gate, but during the rainy season, it would often flood. That's why when Hwaseong Fortress was built, both a waterway and Buksumun Gate were constructed. Buksumun refers to the northern gate of Hwaseong Fortress among the two main gates, which was constructed to control the flow of Suwoncheon Stream that cuts through the fortress. Buksumun Gate is also known as Hwahongmun Gate, meaning a shining rainbow.  Hwahongmun Gate has seven Hongyemuns, arched water gates in varying sizes. These arched floodgates were designed to slow down fast streams and were constructed wider and larger as they approached the center. Additionally, Hwahongmun Gate had iron gates to prevent enemies from entering. Furthermore, the stone installed at the bottom of Hwahongmun has been sturdy enough to last until today."
+    },
+    {
+      "pointId": "way-1026076010",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3777",
+      "text": "적을 살펴라 서북각루  서북각루는 화서문 일대의 군사를 지휘하기 위해 성벽 위에 만든 누각입니다. 누각은 여러 곳을 한눈에 바라볼 수 있도록 문과 벽을 만들지 않고 높게 지은 집을 말합니다.  서북각루의 네 개의 방 중 한 칸에는 누마루로 올라가는 계단이 놓여있고, 아래층 일부에는 군사들이 휴식을 취할 수 있도록 따뜻한 온돌을 깐 방이 만들어져 있습니다.  서북각루는 성벽의 돌출 부위에 위치하고 위아래에는 여러 구멍이 뚫려 있어서 적의 움직임을 살피기에 알맞았습니다."
+    },
+    {
+      "pointId": "way-1026076010",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3778",
+      "text": "Seobuk Gangnu  The Seobuk Gangnu was a Nugak constructed on the fortress wall to command the army around the Hwaseomun area. A Nugak signifies a house built on a high level without doors or walls in order to provide a wider view of a large area.  The Seobuk Gangnu had four rooms, among which one held a staircase going above. Some of the rooms downstairs had a stone heating system for soldiers to take a rest. The Seobuk Gangnu was situated in a protrusion along the fortress wall and had holes above and under it, making it convenient to observe the movement of the enemy’s."
+    },
+    {
+      "pointId": "relation-15618779",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3781",
+      "text": "신기술로 쌓아올린 화서문  팔작지붕이 우아한 이 문은 화성의 서쪽대문인 화서문입니다. 팔달문이나 장안문과는 달리 반달형 옹성에 별도의 문을 두지 않고 한쪽이 터진 형태로 열려 있지요.   화서문은 거중기와 활차와 같은 당대 최고의 최신식 기계를 동원해 만든 문으로서도 유명합니다.   거중기는 무거운 물건을 들어 올리는 기계로서 실학자였던 정약용 선생님이 서양의 책과 중국의 서책을 보고 연구하여 만든 발명품입니다. 도르래의 원리를 이용해 만들어진 거중기는 약 24kg의 물건을 들 수 있는 사람이 60kg짜리 물건을 25개나 들 수 있도록 도와줍니다.  화성을 쌓을 때에는 거중기 외에도 돌을 쉽게 끌거나 쌓아올릴 수 있도록 도와주는 구판, 설마, 동차, 녹로 등의 장치들이 사용됐습니다."
+    },
+    {
+      "pointId": "relation-15618779",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3782",
+      "text": "Hwaseomun Gate   This gate with its elegant octagonal roof is the Hwaseomun. Unlike the Paldalmun Gate or the Janganmun Gate, it does not have a separate gate for the semicircular Ongseong, a defensive wall structure, but is open to its side. The Hwaseomun Gate is also famous for being built with the most advanced machinery of the time, such as the Geojunggi and the Hwalcha.  The Geojunggi was a machine used to pick up heavy objects, and was invented by the scholar Jeong Yakyong, who had produced the inventions by studying Chinese and Western books. It implemented a pulley system, and enabled a person who can lift an object of 24kg to lift 25 objects weighing 60kg each.  When the Fortress was built, other machines such as the Gupan, Seolma, Dongcha, and Nokro, and so on were used to facilitate carrying and lifting stone blocks."
+    },
+    {
+      "pointId": "way-1026075987",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3785",
+      "text": "텅 비었다 서북 공심돈  서북공심돈은 화서문 일대를 방어하기 위해 만들어진 장치입니다. 공격력을 높이기 위해 층마다 포를 쏠 수 있는 포혈이라는 구멍을 냈고, 위층 벽면에는 화살을 쏠 수 있는 화살구멍을 뚫어 놓았습니다.  아래층에는 작은 홍예문을 만들어 출입했습니다.   공심돈은 조선시대 성곽 중 유일하게 화성에만 있는 시설입니다. 그래서 정조 임금께서는 신하들에게 “우리나라에서 처음으로 만든 공심돈이니 마음껏 구경하라”고 말씀하시며 이 시설물을 만족해하셨다고 합니다."
+    },
+    {
+      "pointId": "way-1026075987",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3786",
+      "text": "Seobuk Gongsimdon  The Seobuk Gongsimdon was constructed in order to defend the Hwaseomun area. It had holes called Pohyeols on each floor, and the upper floor wall had arrow slits. Soldiers entered through a small gate called the Hongyemun on the lower floor.  The Gongshimdon is a unique facility which was built only at the Hwaseon among the other fortresses of Joseon Dynasty. This is why King Jungjo was satisfied with the structure, and told his vassals to freely observe it, as it was the first of its kind to be built in our country."
+    },
+    {
+      "pointId": "way-1026075990",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3789",
+      "text": "적을 향해 쏴라 북포루  화성에는 유독 적으로부터 성을 보호하기 위해 설치한 방어시설이 많이 있습니다. 북포루도 그 중의 하나이지요. 북포루는 문루의 낮은 담에 구멍을 내어 곧바로 문루 밑으로 접근해오는 적을 향해 포를 쏠 수 있도록 만들어졌습니다. 포는 화약의 힘으로 둥근 포탄을 멀리 내쏘는 무기입니다."
+    },
+    {
+      "pointId": "way-1026075990",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3790",
+      "text": "Bukporu  Hwaseong has many defensive facilities, among which is the Bukporu. It had a hole in a low wall through which it could directly fire cannon at enemies approaching from below."
+    },
+    {
+      "pointId": "way-1026075993",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3793",
+      "text": "철통보안 북서포루  검정 벽돌을 쌓아 만든 북서포루는 치성의 형태와 유사하게 외벽의 일부가 성 밖으로 돌출되어 있습니다. 내부는 3층으로 나뉘어 있고, 성벽에는 화포를 쏠 수 있는 구멍이 만들어져있습니다."
+    },
+    {
+      "pointId": "way-1026075993",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3794",
+      "text": "Bukseoporu  The Bukseoporu, built with black bricks, partially protrudes from the fortress walls like a Chiseong. Its interior is divided into three floors, and the wall has holes for cannon firing."
+    },
+    {
+      "pointId": "way-1026075996",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3809",
+      "text": "반쪽 지붕 북동포루  지붕의 바깥쪽과 안쪽의 형태가 다른 이 건물은 방어시설물, 북동포루입니다. 북동포루의 바깥쪽은 우진각 형태의 지붕 모양이고, 안쪽은 마치 책을 펼쳐 놓은 듯한 모양의 맞배지붕이지요.  우진각지붕은 네 개의 추녀마루가 동마루에 몰려 붙여 지은 지붕을 말합니다. 맞배지붕은 가장 오래된 지붕양식으로 건물 앞뒤로 기와를 얹고 옆은 텅 비어 있는 만든 모양이지요."
+    },
+    {
+      "pointId": "way-1026075996",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3810",
+      "text": "Bukdong Poru, or Northeastern Artillery Pavilion is one of five artillery pavilions built in Suwon Hwaseong Fortress. Similar to the other artillery pavilions, Bukdong Poru was built to protrude outward and used to attack enemies by housing artillery within. It was built by King Jungjo in 1794 during the Joseon Dynasty and was restored in 1977. Bukdong Poru is located in the northeast between Janganmun Gate and Hwahongmun Gate, which was built relatively high on the ground allowing for easy surveillance of the surrounding area.  The roof structure of Bukdong Poru differs between its exterior and interior. While the exterior features a Wujingak-type roof, the interior boasts a Matbae-type roof resembling an open book. Both designs represent traditional Korean roof structures and preserve the original beauty of curved roofs. The Wujingak roof consists of four Chunyeohmarus converging on Dongmaru, while the Matbae roof style, the oldest of the two, omits Chunyeomaru from the front and back."
+    },
+    {
+      "pointId": "way-1026075999",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3825",
+      "text": "포를 쏘아라 동북포루  동북포루는 1794년 9월 23일에 준공된 북동쪽의 포루입니다. 3층 구조로 되어 있으며 지면 위에는 대포를 발사할 수 있도록 구멍을 뚫은 돌이 앞면과 좌우 곳곳에 있습니다."
+    },
+    {
+      "pointId": "way-1026075999",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3826",
+      "text": "Dongbuk Poru  The Dongbuk Poru was a Poru to the Northeast, built in September 23rd, 1794. Built in a 3-story structure, it has holes on stone in various spots to allow cannons to fire."
+    },
+    {
+      "pointId": "way-1026076002",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3833",
+      "text": "군사를 호령하던 동장대(연무대)  장대는 장수가 올라서서 군사들에게 명령이나 지휘를 하던   장소입니다. 주로 성이나 보 등에 돌을 쌓아 만들어졌습니다.  화성에는 서장대와 동장대, 두 개의 장대가 만들어져 있습니다. 그 중 동장대는 평상시 군사들을 훈련시키던 장소로서 실제 전투 시 장수들이 병사들을 지휘하던 서장대와 구분됩니다. 동장대는 무예를 연습하는 곳이라는 뜻으로 연무대라고도 불립니다.    연무대를 한 번 걸어볼까요? 지금은 한적한 잔디밭이 되었지만 210여 년 전 이곳은 무기를 든 병사와 말들로 북적거렸답니다. 뒤쪽의 넓은 터는 지금도 활쏘기 연습장소로 사용되고 있답니다."
+    },
+    {
+      "pointId": "way-1026076002",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3834",
+      "text": "Yeonmudae  The Jangdae was where the general would stand and order his troops. They were normally built on fortresses or beams by piling stones. Hwaseong has the Seojangdae and the Dongjangdae – the latter was where soldiers were trained during normal times, and the Seojangdae was used during actual wartime. The Dongjangdae was also called the Yeonmudae, which meant a place where people practiced martial arts.  Should we walk around the Yeonmudae? Although it is now a quiet lawn, this place once bustled with armed men and horses 210 years ago. The large yard to the back is still used as an archery range."
+    },
+    {
+      "pointId": "way-1026076007",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3837",
+      "text": "신기하다 동북공심돈  공심돈은 '마음이 빈 망루’라는 뜻을 지닌 돈대로서 속이 비어 있습니다. 남한산성과 강화도 해안가에도 화성의 공심돈과 유사하게 생긴 망루가 있지만 속이 텅 빈 공심돈은 화성이 유일하지요.   동북공심돈은 벽돌을 둥글게 쌓아 만든 원통형 모양의 공심돈으로서 내부에는 나선형 모양의 계단이 만들어져 있습니다. 계단을 따라 빙글빙글 걸어가는 모습이 마치 소라와 같아서 동북공심돈을 ‘소라각’이라고도 부릅니다."
+    },
+    {
+      "pointId": "way-1026076007",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3838",
+      "text": "Gongshimdon is a watchtower built in the northeast of Hwaseong Fortress to surveil and defend against surrounding threats. Gongshimdon was originally built by King Jungjo in 1796 during the Joseon Dynasty. However, it was heavily destroyed during the Korean War (1950-1953) and was rebuilt in 1976.  The name of Gongshimdon means hollow outpost. The three-story cylindrical tower is built with circularly laid bricks and has no other facilities except a spiral staircase inside. In Korea, Namhansanseong Fortress and Ganghwa Island's coastal areas are similar in shape, but only Hwaseong Gongsimdon is constructed with hollow inside. In addition, the winding path up the stairway is shaped like a conch, called Sora in Korean, so the place was also called Soragak, literally meaning conch tower."
+    },
+    {
+      "pointId": "way-1137849746",
+      "lang": "ko",
+      "tlid": "1085",
+      "slid": "3865",
+      "text": "통신수단 봉돈  봉돈은 옛날 통신 수단인 봉화를 피우던 시설입니다. 불과 연기로 나라 안팎의 위급한 상황을 알렸지요. 눈에 잘 띄도록 낮에는 토끼 똥을 태워 연기를 피우고 밤에는 불을 때워 위험을 알렸습니다. 그리고 상황에 따라 다섯 화구의 불을 다르게 피웠다고 합니다.  평상시에는 평온한 상태임을 알리기 위해 1개의 화구에 불을  피웠습니다. 그러나 국경 먼 곳에 적이 나타나면 2개의 화구를 피워 위험을 알렸고 적이 국경 가까이 다가오면 3개의 화구를 피웠습니다. 적들이 우리 땅 안으로 들어오면 4개의 화구를 피워 나라의 위급한 상황을 알렸습니다. 5개의 화구가 모두 피어오르는 것은 적과의 전투가 벌어졌음을 의미합니다.   화성 봉돈 아래쪽에는 봉화를 피우는 봉수군이 머물 수 있도록 온돌방이 마련되어 있습니다."
+    },
+    {
+      "pointId": "way-1137849746",
+      "lang": "en",
+      "tlid": "1086",
+      "slid": "3866",
+      "text": "Bongdon  The Bongdon was where signal fires were lit. Fire and smoke were used to relay urgent messages. Rabbit droppings were burned during the day to make the smoke visible, and fires were lit during the night. The five pyres were used in different combinations to signal different situations.  In normal times, one pyre was lit to show that everything was well. However, when enemies were sighted far away from the border, two pyres were lit. Three would be lit when the enemy approached the borders, and four were lighted when they had entered Joseon borders. Five pyres meant a battle was going on with the enemy.  A stone heated room was provided under the Bongdon so that the signal fire soldiers could stay in."
+    }
+  ]
+}

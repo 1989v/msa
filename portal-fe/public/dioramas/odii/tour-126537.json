@@ -1,0 +1,26 @@
+{
+  "siteId": "tour-126537",
+  "source": "https://www.data.go.kr/data/15101971/openapi.do",
+  "rights": {
+    "provider": "Korea Tourism Organization",
+    "license": "No usage restrictions",
+    "licenseSource": "https://www.data.go.kr/data/15101971/openapi.do",
+    "endpoint": "https://apis.data.go.kr/B551011/Odii/storyBasedList"
+  },
+  "stories": [
+    {
+      "pointId": "node-6531321143",
+      "lang": "ko",
+      "tlid": "229",
+      "slid": "1235",
+      "text": "돌담 너머로 보이는 창덕궁  북촌 여행의 재미 중 하나는 북촌의 가장 아름다운 경치 8곳을 지정해놓은 ‘북촌 8경’을 돌아보는 것입니다. 그러면 북촌 1경부터 먼저 찾아가 볼까요?  북촌 1경은 돌담 너머로 보이는 ‘창덕궁 전경’입니다. 북촌문화센터를 지나 위로 올라가다 보면 작은 사거리가 나타납니다. 사거리 오른쪽 언덕이 창덕궁으로 이어지는 길인데요. 언덕 꼭대기가 가까워지면 마치 숨겨진 선물처럼 창덕궁이 서서히 모습을 드러냅니다. 담장 너머로 가장 먼저 보이는 높은 건물은 왕들이 정무를 보았던 창덕궁의 정전인 ‘인정전’의 측면입니다. 그 앞으로 보이는 것은 왕실의 도서관과 연구소 역할을 했던 ‘규장각’ 건물들과 선대 왕들의 초상화를 모시고 제사를 지내던 ‘선원전’입니다.  창덕궁은 경복궁에 이어 조선왕조에서 두 번째로 지어진 궁궐로 왕들이 가장 오래 머물렀던 곳입니다. 1997년에는 유네스코 세계문화유산에 등재되기도 했는데요. 조선의 여러 궁궐 중에서 창덕궁이 유일하게 유네스코 세계문화유산에 등재된 이유가 궁금하지 않으세요?  과거 왕들은 궁궐을 질서정연하고 웅장하게 지어서 왕실의 권위를 세우려고 했답니다. 중국의 자금성이 대표적인 예라고 할 수 있어요. 조선의 첫 번째 궁궐인 경복궁도 각 건물이 일직선 상에 좌우대칭으로 놓여 질서정연합니다. 하지만 창덕궁은 높낮이가 다른 자연 그대로의 지형을 유지한 채 건물을 지었기 때문에 자연과 아름다운 조화를 이루고 있습니다. 조선의 궁궐 중 원형이 가장 잘 보존된 곳이기도 하지요. 이 때문에 우리나라 궁궐로서는 처음으로 유네스코 세계문화유산에 등재된 것입니다.  또한 창덕궁은 왕과 왕비들이 특히 사랑했던 궁궐이라고 합니다. 경복궁은 왕의 처소와 집무 공간이 가까워 좁은 공간만을 계속 왔다 갔다 해야 했지만 창덕궁은 왕이 쉴 수 있는 정원을 넓게 만들어 한결 여유로웠기 때문이라고 하네요. 그래서 조선 전기의 왕 중 정사를 돌보는 데에 특히 온 힘을 쏟았던 세종대왕을 제외하고는 대부분 경복궁보다 창덕궁을 더 좋아했다는 이야기가 전해집니다."
+    },
+    {
+      "pointId": "node-6531321143",
+      "lang": "en",
+      "tlid": "230",
+      "slid": "2144",
+      "text": "View of Changdeokgung Palace over the stone wall  On your trip to Bukchon, you shouldn’t miss the “Eight Scenic Views of Bukchon,” the eight greatest views of the village. Let’s go to the first spot.   At the first spot, you can see Changdeokgung Palace over the stone wall. The Palace was built in 1405 as the second palace in the Joseon Dynasty. To get to the spot, go up the street, passing Bukchon Cultural Center, and you’ll see a small four-way intersection. Then, go to a hill to the right. As you go near the top of the hill, the view of the Palace will slowly appear like a surprise gift for you. At first, you will see the side of the Injeongjeon Hall where the king managed state affairs. Then, there is Gyujanggak Library, the royal library and research center, and Seonwonjeon Hall, the place to hold memorial services for former kings.  Changdeokgung Palace was where kings stayed for the longest period of time. It was added to the UNESCO’s World Cultural Heritage list in 1997. It is the only Joseon palace that was added to the list.   In the past, kings tried to show off their power by building magnificent and symmetrical palaces. The Forbidden City of China is a good example. Buildings of Gyeongbokgung Palace, the first palace of Joseon, were also built symmetrically. In comparison, Changdeokgung Palace was harmonized with its natural setting, as the terrain was preserved during the construction. Its original form has been best preserved among Joseon palaces. So, it became the first Korean palace designated as the World Cultural Heritage.    Kings loved this Palace, as it had a large garden that separated private and official areas, compared with Gyeongbokgung Palace where the two spaces were close together. It is said that most kings in the early Joseon Dynasty preferred this palace to Gyeongbokgung, except for King Sejong who devoted himself to managing state affairs."
+    }
+  ]
+}

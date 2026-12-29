@@ -47,10 +47,16 @@ No automatic retries, redirects, fallback endpoints, whole-catalog crawl or
 website scraping occur. Adjustable bounds cannot exceed 500 requests / 20 pages.
 Failures stop the run with sanitized errors. Missing pages, changing counts,
 duplicate identities, mismatched locales/IDs and malformed responses fail closed.
+The provider may report `numOfRows` as the actual returned count (for example
+28 for a requested capacity of 100). Both capacity and actual-count reporting
+are accepted; the item count must still exactly equal the expected page size
+from `totalCount`, including final partial and empty pages.
 
 All groups and matched text validate before public output changes. Text must be
 nonempty and at most 50,000 characters; line-break tags become newlines and HTML
-entities decode to text. Other markup/control characters are rejected. No summary,
+entities decode to text. Korean book titles in single or double angle brackets
+remain literal text, as in the official scripts. Other markup/control characters
+are rejected. Render transcripts as escaped text, never as HTML. No summary,
 translation, title-only substitute or silent truncation is published. An entirely
 empty match cannot replace existing public data. Individual IDs absent from a
 complete successful API snapshot are omitted and reported as missing.
@@ -63,25 +69,17 @@ site files; no empty site documents are emitted. Files use atomic replacement;
 a disk/permission failure during publication can still require rerunning the
 same cached snapshot, so do not run this against a live published directory.
 
-The initially checked-in empty availability manifest means **no API transcripts
-have been acquired**. It is not a transcript placeholder, and does not claim that
-all linked stories are unavailable from the provider. Test text exists only in
-unit tests. Actual content requires a successful authenticated fetch.
+## Acquisition status
 
-## Acquisition status and authorization recovery
+On 2026-12-29, after the operator applied for the separate Odii dataset, the
+HTTPS endpoint returned successful `0000` responses. The sanitized official
+snapshot contains 26 theme/language groups and 523 stories. An offline ingestion
+of that snapshot matched **226 / 226 bindings**: 118 Korean and 108 English,
+across 15 sites, with no missing IDs. The checked-in files contain these official
+scripts and their dataset rights metadata; test fixtures remain confined to tests.
 
-On 2026-12-29, both existing local TourAPI accounts successfully called
-`KorService2` but the Odii endpoint returned
-`SERVICE_KEY_IS_NOT_REGISTERED_ERROR`. A working TourAPI key alone therefore
-does not establish access to this separate dataset. No production transcripts
-were acquired, and availability remains empty (0 / 226 bindings).
-
-Recovery: sign in to the public data portal, open the dataset URL above and use
-its development application (활용신청) to request access to **한국관광공사_관광지
-오디오 가이드정보_GW**. After that application's approval/activation, supply its
-service key as `ODII_API_KEY` and run the bounded `--fetch` command once.
-If the same error persists, check that this exact dataset is approved for the
-account/key, allow activation to propagate, or contact the dataset's listed
-provider support. Do not retry automatically, scrape the Odii website, switch
-to HTTP or publish fabricated transcripts as a workaround. Credential and account
-management remain with the operator; this tool does not inspect local secrets.
+Earlier TourAPI credentials returned `SERVICE_KEY_IS_NOT_REGISTERED_ERROR` for
+Odii. Access to this separate dataset is required even when `KorService2` works.
+For future refreshes use the approved dataset key with the bounded `--fetch`
+command above. Credential and account management remain with the operator;
+this tool does not inspect local secrets. No audio or images were acquired.
