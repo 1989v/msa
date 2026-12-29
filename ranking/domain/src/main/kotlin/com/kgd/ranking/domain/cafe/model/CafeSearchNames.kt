@@ -16,12 +16,12 @@ data class CafeSearchDictionary(val revision: Long = 0, val concepts: List<CafeS
 /** Bounded deliberate recipes. An ingredient substring never assigns an arbitrary menu to a recipe. */
 object CafeSearchSeeds {
     val concepts = listOf(
-        CafeSearchConcept("americano", "아메리카노", listOf("아메리카노", "americano")),
-        CafeSearchConcept("cafe-latte", "카페라떼", listOf("카페라떼", "cafelatte", "cafélatte")),
+        CafeSearchConcept("americano", "아메리카노", listOf("아메리카노", "americano", "카페아메리카노", "아메리카노(ESP)", "아메리카노(DRIP)")),
+        CafeSearchConcept("cafe-latte", "카페라떼", listOf("카페라떼", "cafelatte", "cafélatte", "카페라떼(ESP)", "카페라떼(DRIP)")),
         CafeSearchConcept("green-tea-latte", "말차·녹차라떼", listOf("녹차라떼", "말차라떼", "그린티라떼", "제주말차라떼", "제주첫물말차라떼", "제주그린티라떼", "Green Tea Latte", "Matcha Latte"), listOf("말차크림라떼", "리얼말차콜드브루", "제주말차라떼프라페", "말차초코라떼", "우지딥말차베리라떼"), queryAliases = listOf("녹차", "말차", "그린티", "green tea", "matcha")),
         CafeSearchConcept("condensed-milk-latte", "연유·돌체라떼", listOf("연유라떼", "돌체라떼", "카페돌체라떼", "스타벅스돌체라떼", "연유카페라떼"), listOf("연유콜드브루", "돌체콜드브루"), queryAliases = listOf("연유", "돌체")),
-        CafeSearchConcept("vanilla-latte", "바닐라라떼", listOf("바닐라라떼", "바닐라빈라떼", "바닐라빈카페라떼", "Vanilla Latte"), listOf("바닐라크림라떼"), queryAliases = listOf("바닐라", "바닐라빈")),
-        CafeSearchConcept("cafe-mocha", "카페모카", listOf("카페모카", "모카라떼", "Cafe Mocha", "Café Mocha"), listOf("화이트초콜릿모카")),
+        CafeSearchConcept("vanilla-latte", "바닐라라떼", listOf("바닐라라떼", "바닐라빈라떼", "바닐라빈카페라떼", "Vanilla Latte", "바닐라카페라떼(ESP)", "바닐라카페라떼(DRIP)"), listOf("바닐라크림라떼"), queryAliases = listOf("바닐라", "바닐라빈")),
+        CafeSearchConcept("cafe-mocha", "카페모카", listOf("카페모카", "모카라떼", "Cafe Mocha", "Café Mocha", "카페모카(ESP)", "카페모카(DRIP)"), listOf("화이트초콜릿모카")),
         CafeSearchConcept("black-sesame-latte", "흑임자·검은깨라떼", listOf("흑임자라떼", "검은깨라떼"), listOf("흑임자크림라떼", "흑임자카페라떼"), queryAliases = listOf("흑임자", "검은깨")),
     )
 }

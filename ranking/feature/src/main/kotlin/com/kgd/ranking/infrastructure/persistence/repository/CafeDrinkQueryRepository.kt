@@ -64,7 +64,7 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
                 if (!exactName && CafeSemanticSearch.concept(q, dictionary) == null) {
                     result = result.or(canonicalName.contains(CafeSearchNames.canonical(q)))
                         .or(drink.getString("menuName").containsIgnoreCase(q)).or(drink.getString("displayName").containsIgnoreCase(q))
-
+                        .or(drink.getString("menuNameEn").containsIgnoreCase(q))
                 }
                 result
             }
@@ -116,7 +116,8 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         }
         if (query.brands.isNotEmpty()) where.and(drink.getString("brandSlug").`in`(query.brands))
         if (query.selectedGroups.isNotEmpty()) where.and(drink.getString("drinkGroup").`in`(query.selectedGroups))
-        query.temperature?.let { where.and(drink.getString("temperature").eq(it)) }
+        // 온도를 밝히지 않은 메뉴는 어느 쪽에서도 빠지지 않는다.
+        query.temperature?.let { where.and(drink.getString("temperature").`in`(it, "")) }
         query.maxSugar?.let { where.and(drink.getNumber("sugarG", BigDecimal::class.java).loe(it)) }
         query.maxCaffeine?.let {
             where.and(drink.getNumber("caffeineMg", BigDecimal::class.java).loe(it))

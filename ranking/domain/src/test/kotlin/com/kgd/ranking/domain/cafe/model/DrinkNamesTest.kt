@@ -15,6 +15,7 @@ class DrinkNamesTest : BehaviorSpec({
             listOf("디카페인 아메리카노", "I-디카페인 아메리카노", "디카페인아메리카노").forEach { DrinkNames.normalize(it) shouldBe "아메리카노" }
             DrinkNames.normalize("디카페인") shouldBe "디카페인"
             listOf("카라멜 마키아또", "카라멜마끼아또", "아이스 카라멜 마끼야또").forEach { DrinkNames.normalize(it) shouldBe "카라멜마끼아또" }
+            listOf("I-캬라멜마끼아또", "캐러멜 마키아또").forEach { DrinkNames.normalize(it) shouldBe "카라멜마끼아또" }
             DrinkNames.normalize("바닐라 라테") shouldBe "바닐라라떼"
             listOf("I-바닐라라떼", "아이스 바닐라 라떼", "(L) ICED 바닐라 라떼").forEach { DrinkNames.normalize(it) shouldBe "바닐라라떼" }
             listOf("(EX) HOT 연유 카페 라떼", "(EX) ICED 연유 카페 라떼", "연유 카페 라떼 (EX)").forEach { DrinkNames.normalize(it) shouldBe "연유카페라떼" }

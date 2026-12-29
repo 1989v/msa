@@ -8,6 +8,7 @@ import com.kgd.ranking.application.cafe.port.CafeStoreSupplementPort
 import com.kgd.ranking.application.cafe.usecase.*
 import com.kgd.ranking.domain.cafe.model.VolumeSource
 import com.kgd.ranking.domain.cafe.model.CafeGeo
+import com.kgd.ranking.domain.cafe.model.CafeQueryIntent
 import com.kgd.ranking.domain.cafe.model.CaffeineStatus
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
@@ -51,9 +52,21 @@ class CafeNearbyService(
     }
 
     @Transactional("rankingTransactionManager", readOnly = true)
+    /** 전국 검색과 같은 규칙으로 검색어 속 조건 낱말을 옮긴다. */
+    private fun interpreted(r: CafeNearbyRequest): CafeNearbyRequest {
+        val intent = CafeQueryIntent.of(r.q ?: return r)
+        return CafeNearbyRequest(location = r.location, radiusKm = r.radiusKm, group = r.group, q = intent.text, brands = r.brands,
+            temperature = r.temperature ?: intent.temperature, caffeineStatus = r.caffeineStatus, maxSugar = r.maxSugar ?: intent.maxSugar,
+            maxCaffeine = r.maxCaffeine, basis = r.basis, sort = r.sort, direction = r.direction, selectedDrinkKeys = r.selectedDrinkKeys,
+            page = r.page, size = r.size, drinkName = r.drinkName, caffeine = r.caffeine ?: intent.caffeine.takeIf { r.caffeineStatus.isEmpty() },
+            maxKcal = r.maxKcal, sizeLabel = r.sizeLabel, groups = r.groups, storeBrands = r.storeBrands, groupByBrand = r.groupByBrand,
+            match = r.match, includeRelated = r.includeRelated, priorities = r.priorities, browseStores = r.browseStores,
+            verifiedAlternativeMilk = r.verifiedAlternativeMilk, milkOption = r.milkOption)
+    }
+
     override fun search(request: CafeNearbyRequest): CafeNearbyResult {
         if (!capability().nearbyEnabled) throw CafeNearbyUnavailable()
-        val r = request
+        val r = interpreted(request)
         val filterOnly = r.group.isNullOrBlank() && r.groups.isEmpty() && r.drinkName.isNullOrBlank() && r.q.isNullOrBlank()
         val hasCriteria = r.verifiedAlternativeMilk || r.milkOption != null || r.maxSugar != null || r.maxCaffeine != null || r.maxKcal != null || r.caffeine != null || r.caffeineStatus.isNotEmpty() || r.temperature != null || r.sizeLabel != null || r.brands.isNotEmpty()
         if (r.radiusKm !in setOf(0.5, 1.0, 3.0) || r.page !in 0..1000 || r.size !in 1..50 || (r.brands + r.storeBrands).any { it !in BRANDS } || (r.q?.length ?: 0) > 120 || (r.drinkName?.length ?: 0) > 255 || r.selectedDrinkKeys.size > BRANDS.size || r.sort !in setOf("distance", "sugar", "caffeine", "kcal") || r.direction !in setOf("asc", "desc") || (filterOnly && !hasCriteria && !r.browseStores)) throw CafeNearbyInvalid()
@@ -89,7 +102,7 @@ class CafeNearbyService(
         val eligible = variants.filter { d ->
             (!query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(d.milkOptions?.status, d.milkOptions?.options.orEmpty(), query.milkOption)) &&
             (r.brands.isEmpty() || d.brandSlug in r.brands) && (query.selectedGroups.isEmpty() || d.drinkGroup in query.selectedGroups) &&
-            (r.temperature == null || d.temperature == r.temperature) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
+            CafeQueryIntent.serves(d.temperature, r.temperature) && (r.caffeineStatus.isEmpty() || d.caffeineStatus in r.caffeineStatus) &&
             (r.sizeLabel == null || d.sizeLabel == r.sizeLabel) &&
             (r.maxKcal == null || d.kcal?.let { it <= r.maxKcal } == true) &&
             (r.maxSugar == null || d.sugarG?.let { it <= r.maxSugar } == true) &&
