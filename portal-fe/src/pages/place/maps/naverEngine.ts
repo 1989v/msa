@@ -36,7 +36,7 @@ export const naverEngine: PaidMapEngine = {
         finish();
         const sdk = currentSdk();
         if (sdk && !failed) { sdkLanguages.set(sdk, lang); resolve(sdk); }
-        else { element.remove(); reject(new Error('Naver Maps SDK unavailable')); }
+        else { failed = true; element.remove(); reject(new Error('Naver Maps SDK unavailable')); }
       };
       const onError = () => { failed = true; finish(); element.remove(); reject(new Error('Naver Maps SDK load failed')); };
       element.addEventListener('load', onLoad);
