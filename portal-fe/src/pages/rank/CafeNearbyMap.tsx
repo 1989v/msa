@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPinClusterer, mountPlaceMap, type MapPin, type PlaceMap } from '../place/placeMap';
 import { mapsEnabled as placeMapEnabled } from '../place/maps/mapGate';
-import { useMapNeeded } from '../place/maps/useMapNeeded';
+import { useMapIntent, useMapNeeded } from '../place/maps/useMapNeeded';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
 /** Uses PUBLIC branch positions only. User location is never a map prop or third-party parameter. */
@@ -16,7 +16,8 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
   const [mapReady, setMapReady] = useState(false);
   const [failed, setFailed] = useState(() => !placeMapEnabled());
   // 매장이 있고 화면에 처음 보일 때 한 번 부른다. 다시 숨기거나 결과가 잠시 비어도 만든 지도를 계속 쓴다.
-  const mapNeeded = useMapNeeded(host, !failed && visible && stores.length > 0);
+  const mapIntent = useMapIntent();
+  const mapNeeded = useMapNeeded(host, !failed && visible && stores.length > 0, mapIntent.requested);
   const ready = mapReady && !!stores.length;
   const pins = useMemo(() => {
     if (!stores.length) return [];
@@ -102,6 +103,7 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
   useEffect(() => { selectedKey.current = selectedStoreKey; highlight(selectedStoreKey, true); }, [selectedStoreKey]);
   const selectedStore = stores.find(store => store.storeKey === selectedStoreKey);
   return <section className="cafe-map-panel" aria-label="매장 위치 지도">
+    {!mapIntent.requested && !failed && <button type="button" onClick={mapIntent.request}>지도 보기</button>}
     {status && <p role="status">{status}</p>}
 
     {selectedStore && <p role="status" className="cafe-map-selection">선택: {stores.indexOf(selectedStore) + 1}. {selectedStore.displayName}</p>}

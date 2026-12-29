@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { acquireMapLoad } from '../../../api/placeApi';
 import { openEngine } from '../maps/openEngine';
 import type { MapSdk } from '../maps/mapEngine';
 import { createPinClusterer, groupByScreen, mountPlaceMap, type PlaceMap } from '../placeMap';
@@ -143,6 +144,7 @@ describe('mountPlaceMap', () => {
     expect(element.querySelector('.place-map-touch-hint')).toBeNull(); expect(fake.maps[0].destroy).toHaveBeenCalledOnce();
   });
   it('SDK 를 하나도 못 받으면 지도를 만들지 않고 실패를 한 번 알린다', async () => {
+    vi.mocked(acquireMapLoad).mockResolvedValueOnce('OPEN');
     vi.mocked(openEngine.load).mockRejectedValueOnce(new Error('unavailable'));
     const onError = vi.fn(); const onReady = vi.fn();
     mountPlaceMap(host(), { lang: 'ko', center: { lat: 37.5, lng: 127 }, zoom: 7, onReady, onError });

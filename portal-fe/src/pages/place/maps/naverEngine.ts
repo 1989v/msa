@@ -10,11 +10,13 @@ const sdkLanguages = new WeakMap<MapSdk, MapLang>();
 const sdkLoads = new WeakMap<HTMLScriptElement, Promise<MapSdk>>();
 /** 인증에 실패한 SDK. 실패 콜백은 한 번만 오므로 기억해 둔다. */
 const rejectedSdks = new WeakSet<MapSdk>();
+let failed = false;
 const rejections = new Set<() => void>();
 
 export const naverEngine: PaidMapEngine = {
   /** SDK 는 페이지에 하나를 두고 다시 쓴다. 지도의 수명은 띄운 화면이 정한다. */
   load(lang) {
+    if (failed) return Promise.reject(new Error('Naver Maps unavailable'));
     const maps = currentSdk();
     if (maps && (!sdkLanguages.has(maps) || sdkLanguages.get(maps) === lang)) return Promise.resolve(maps);
     let script = document.querySelector<HTMLScriptElement>(`script[src^="${SDK_URL}"]`);
@@ -24,17 +26,19 @@ export const naverEngine: PaidMapEngine = {
     script ??= document.createElement('script');
     const element = script;
     const loaded = new Promise<MapSdk>((resolve, reject) => {
+      const timer = setTimeout(() => onError(), 5000);
       const finish = () => {
+        clearTimeout(timer);
         element.removeEventListener('load', onLoad);
         element.removeEventListener('error', onError);
       };
       const onLoad = () => {
         finish();
         const sdk = currentSdk();
-        if (sdk) { sdkLanguages.set(sdk, lang); resolve(sdk); }
+        if (sdk && !failed) { sdkLanguages.set(sdk, lang); resolve(sdk); }
         else { element.remove(); reject(new Error('Naver Maps SDK unavailable')); }
       };
-      const onError = () => { finish(); element.remove(); reject(new Error('Naver Maps SDK load failed')); };
+      const onError = () => { failed = true; finish(); element.remove(); reject(new Error('Naver Maps SDK load failed')); };
       element.addEventListener('load', onLoad);
       element.addEventListener('error', onError);
     });
@@ -47,11 +51,12 @@ export const naverEngine: PaidMapEngine = {
     }
     return loaded;
   },
-  rejected: () => { const sdk = currentSdk(); return Boolean(sdk && rejectedSdks.has(sdk)); },
+  rejected: () => { const sdk = currentSdk(); return failed || Boolean(sdk && rejectedSdks.has(sdk)); },
   /** 키의 서비스 URL 에 없는 호스트이거나 콘솔에 정한 이용 한도를 넘으면 SDK 가 이 콜백으로 알린다. */
   onRejected(listener) {
     rejections.add(listener);
     (window as NaverWindow).navermap_authFailure = () => {
+      failed = true;
       const sdk = currentSdk();
       if (sdk) rejectedSdks.add(sdk);
       rejections.forEach((run) => run());

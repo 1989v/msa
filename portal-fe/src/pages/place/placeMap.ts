@@ -49,7 +49,7 @@ export type PlaceMap = {
 };
 
 type MountOptions = {
-  /** Existing cafe surface only; place callers always use the free gate. */
+  /** Compatibility option retained for the existing cafe caller; all paid maps use the server gate. */
   legacyProvider?: boolean;
   lang: 'ko' | 'en';
   center: LatLng;
@@ -233,8 +233,28 @@ function moveWithTwoFingers(host: HTMLElement, sdk: MapSdk, map: SdkMap, lang: '
 export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => void {
   let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
   let releaseTouch: (() => void) | undefined; let presses: ReturnType<typeof createPressResolver> | undefined;
-  loadMapSdk(options.lang, { freeOnly: !options.legacyProvider }).then((sdk) => {
-    if (disposed) return;
+  const pending = new AbortController();
+  const active = () => {
+    if (disposed || !host.isConnected || document.visibilityState !== 'visible') return false;
+    if (typeof IntersectionObserver !== 'function') return true;
+    const box = host.getBoundingClientRect();
+    const width = Math.max(0, Math.min(box.right, innerWidth) - Math.max(box.left, 0));
+    const height = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0));
+    return box.width > 0 && box.height > 0 && width * height / (box.width * box.height) >= 0.2;
+  };
+  const waitActive = () => active() ? Promise.resolve() : new Promise<void>((resolve, reject) => {
+    const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(check, { threshold: 0.2 }) : undefined;
+    function clean() { observer?.disconnect(); document.removeEventListener('visibilitychange', check); pending.signal.removeEventListener('abort', cancel); }
+    function check() { if (active()) { clean(); resolve(); } }
+    function cancel() { clean(); reject(new Error('Disposed map')); }
+    if (pending.signal.aborted) { cancel(); return; }
+    observer?.observe(host);
+    document.addEventListener('visibilitychange', check);
+    pending.signal.addEventListener('abort', cancel, { once: true });
+  });
+  loadMapSdk(options.lang, { active, waitActive }).then(async (sdk) => {
+    await waitActive();
+    if (disposed || document.visibilityState !== 'visible') return;
     const canObserve = typeof ResizeObserver !== 'undefined';
     const create = () => {
       if (map || disposed) return;
@@ -264,7 +284,7 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
     create();
   }).catch(() => { if (!disposed) options.onError(); });
   return () => {
-    disposed = true; observer?.disconnect(); releaseTouch?.(); presses?.dispose();
+    disposed = true; pending.abort(); observer?.disconnect(); releaseTouch?.(); presses?.dispose();
     map?.destroy();
   };
 }

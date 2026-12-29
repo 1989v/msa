@@ -78,7 +78,7 @@ describe('NearbyExplore map', () => {
     pins.clear(); fit.mockClear();
     vi.mocked(mountPlaceMap).mockReset().mockImplementation((_host, options) => { fail = options.onError; options.onReady(map); return () => {}; });
     vi.stubGlobal('IntersectionObserver', vi.fn(function (callback: IntersectionObserverCallback) {
-      seen = () => act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+      seen = () => act(() => callback([{ isIntersecting: true, intersectionRatio: 0.2 } as IntersectionObserverEntry], {} as IntersectionObserver));
       return { observe: vi.fn(), disconnect: vi.fn() };
     }));
   });
@@ -113,3 +113,6 @@ describe('NearbyExplore map', () => {
     expect(screen.getAllByRole('link')).toHaveLength(8);
   });
 });
+
+// Trusted activation is covered by useMapNeeded.test.tsx.
+vi.mock('../maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../maps/useMapNeeded")>(), useMapIntent: () => ({ requested: true, request: vi.fn() }) }));

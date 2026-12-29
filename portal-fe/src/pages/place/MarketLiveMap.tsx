@@ -7,6 +7,7 @@ import type { MapSdk, SdkMap, SdkOverlay } from './maps/mapEngine';
 import { loadMapSdk } from './maps/mapGate';
 import MapWaitHint from './maps/MapWaitHint';
 import { useMapNeeded } from './maps/useMapNeeded';
+import { usePersonActed } from './maps/personActed';
 
 export type MarketViewport = { bounds: MarketBounds; zoom: number };
 export type MarketLiveMapProps = {
@@ -73,7 +74,8 @@ export default function MarketLiveMap(props: MarketLiveMapProps) {
   const [ready, setReady] = useState<{ identity: string; map: SdkMap; sdk: MapSdk } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const redraw = useRef<(reportViewport?: boolean) => void>(() => {}); const appliedFocus = useRef<string | null>(null);
-  const mapNeeded = useMapNeeded(host);
+  const acted = usePersonActed();
+  const mapNeeded = useMapNeeded(host, true, acted);
   useEffect(() => {
     if (!mapNeeded || !host.current) return;
     let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
@@ -201,6 +203,6 @@ export default function MarketLiveMap(props: MarketLiveMapProps) {
     <div ref={host} style={{ width: '100%', aspectRatio: interactive ? '600 / 440' : '16 / 9', minHeight: interactive ? '20rem' : undefined }} />
     {failed === identity
       ? <p role="alert">{lang === 'en' ? 'Unable to load the map.' : '지도를 불러오지 못했습니다.'}</p>
-      : <MapWaitHint lang={lang} />}
+      : <MapWaitHint lang={lang} requested />}
   </div>;
 }

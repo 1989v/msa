@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { acquireMapLoad } from '../../../api/placeApi';
 import type { MapSdk } from '../maps/mapEngine';
-import { loadMapSdk, onMapRejected } from '../maps/mapGate';
+let { loadMapSdk, onMapRejected } = await import('../maps/mapGate');
 
 const open = { free: true } as unknown as MapSdk;
 vi.mock('../../../api/placeApi', () => ({ acquireMapLoad: vi.fn() }));
@@ -13,7 +13,7 @@ vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => ope
 const naverScripts = () => [...document.querySelectorAll('script')].filter((script) => script.src.includes('oapi.map.naver.com'));
 const withNaver = () => { const maps = { naver: true }; Object.defineProperty(window, 'naver', { configurable: true, value: { maps } }); return maps; };
 const permit = vi.mocked(acquireMapLoad);
-beforeEach(() => permit.mockReset());
+beforeEach(async () => { permit.mockReset(); vi.resetModules(); ({ loadMapSdk, onMapRejected } = await import('../maps/mapGate')); });
 afterEach(() => { Reflect.deleteProperty(window, 'naver'); naverScripts().forEach((script) => script.remove()); });
 
 describe('어느 지도를 띄울지', () => {
@@ -50,6 +50,18 @@ describe('어느 지도를 띄울지', () => {
     const loading = loadMapSdk('en'); await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
     naverScripts()[0].dispatchEvent(new Event('error'));
     expect(await loading).toBe(open);
+  });
+  it('times out a paid SDK once and keeps later requests on the free map', async () => {
+    vi.useFakeTimers();
+    permit.mockResolvedValue('NAVER');
+    const loading = loadMapSdk('ko');
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(await loading).toBe(open);
+    expect(naverScripts()).toHaveLength(0);
+    permit.mockClear();
+    expect(await loadMapSdk('ko')).toBe(open);
+    expect(permit).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
   it('네이버가 거절하면 띄운 화면에 알리고, 다음부터는 묻지도 않고 무료 지도를 띄운다', async () => {
     withNaver(); permit.mockResolvedValue('NAVER'); const rejected = vi.fn(); const off = onMapRejected(rejected);

@@ -36,7 +36,7 @@ import {
 import { googleMapsSearchUrl, nearestRegion } from './googleMaps';
 import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from './placeMap';
 import MapWaitHint from './maps/MapWaitHint';
-import { useMapNeeded } from './maps/useMapNeeded';
+import { useMapIntent, useMapNeeded } from './maps/useMapNeeded';
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
@@ -1109,14 +1109,15 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     return null;
   }, [selectedId, attractions, selected]);
 
-  const mapNeeded = useMapNeeded(mapDivRef, hasMapKey && mapRequested && !mapFailed);
+  const mapIntent = useMapIntent();
+  const mapNeeded = useMapNeeded(mapDivRef, hasMapKey && mapRequested && !mapFailed, mapIntent.requested);
   // 지도 초기화 (키 있을 때만 — 미설정이면 리스트-only). 좁은 화면 listFirst 는 「지도 보기」를 누른 뒤에
   useEffect(() => {
     if (!mapNeeded || mapFailed || !mapDivRef.current) return;
     const dispose = mountPlaceMap(mapDivRef.current, {
       lang,
-      center: { lat: 36.5, lng: 127.8 },
-      zoom: 7,
+      center: savedCameraRef.current ?? { lat: 36.5, lng: 127.8 },
+      zoom: savedCameraRef.current?.zoom ?? 7,
       onReady: (map) => {
         map.onUserMove(() => { setMapMoved(true); const view = map.view(); if (view) savedCameraRef.current = { lat: view.lat, lng: view.lng, zoom: map.zoom() }; });
         mapRef.current = map;
@@ -1125,6 +1126,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       onError: () => { setMapFailed(true); setMobileView('list'); },
     });
     return () => {
+      captureCamera();
       dispose();
       mapRef.current = null;
       clustererRef.current = null;
@@ -2035,7 +2037,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
-              <MapWaitHint lang={lang} />
+              <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
               {mapMoved && (
                 <button className="place-btn primary place-search-area" onClick={searchThisArea}>
                   {L.searchArea}
@@ -2072,7 +2074,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           <button
             type="button"
             className="place-btn primary place-view-toggle"
-            onClick={mobileView === 'map' ? leaveMapView : enterMapView}
+            onClick={(event) => { if (mobileView === 'map') leaveMapView(); else { mapIntent.request(event); enterMapView(); } }}
           >
             {mobileView === 'map' ? L.showListView : L.showMap}
           </button>

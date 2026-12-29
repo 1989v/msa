@@ -196,3 +196,5 @@ button.place-pin:hover .place-pin-mark {
 :not(:empty) + .place-map-wait {
   display: none;
 }
+
+.place-map-wait button { pointer-events: auto; min-height: 44px; }

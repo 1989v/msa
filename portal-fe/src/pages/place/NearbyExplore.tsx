@@ -7,7 +7,7 @@ import type { TrackedItem } from '../../analytics/events';
 import EventLine from './EventLine';
 import { mountPlaceMap, type MapPin, type PlaceMap } from './placeMap';
 import MapWaitHint from './maps/MapWaitHint';
-import { useMapNeeded } from './maps/useMapNeeded';
+import { useMapIntent, useMapNeeded } from './maps/useMapNeeded';
 import { distanceLabel } from './placeAttributes';
 import { useMediaQuery } from './useMediaQuery';
 import type { ExploreItem, ExploreKind } from './exploreItems';
@@ -85,6 +85,7 @@ export default function NearbyExplore({
   const T = TEXT[lang];
   const [filter, setFilter] = useState<ExploreKind | 'all'>('all');
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   const [rowLimit, setRowLimit] = useState(NARROW_ROWS);
   const listId = useId();
@@ -124,46 +125,57 @@ export default function NearbyExplore({
   }, [rowLimit]);
 
   const drawMap = showMap && center != null && !mapFailed;
-  const mapNeeded = useMapNeeded(mapDivRef, drawMap && items.length > 0);
+  const mapIntent = useMapIntent();
+  const mapNeeded = useMapNeeded(mapDivRef, drawMap && items.length > 0, mapIntent.requested);
 
-  // 지도와 마커 — 항목이 바뀔 때만 다시 만든다. 강조·거르기는 아래 effect 가 기존 마커를 고친다.
+  // 지도는 유지하고 항목이 바뀌면 아래 effect 에서 마커만 바꾼다.
   useEffect(() => {
     if (!drawMap || !mapNeeded || !center || !mapDivRef.current) return;
     const dispose = mountPlaceMap(mapDivRef.current, {
       lang, center, zoom: MAX_ZOOM, embedded: true,
       onReady: (map) => {
         mapRef.current = map;
-        map.addPin({ position: center, title: centerTitle, className: 'place-pin--drop is-active', box: 40, anchor: 'bottom', zIndex: Z.self });
-        const currentFilter = selectedFilterRef.current;
-        items.forEach((item) => {
-          if (item.latitude == null || item.longitude == null) return;
-          const marker = map.addPin({
-            position: { lat: item.latitude, lng: item.longitude },
-            title: item.title,
-            text: String(item.number),
-            className: pinClass(item.kind, false),
-            zIndex: Z.pin,
-            onClick: () => {
-              scrollToActive.current = true;
-              setRowLimit(items.length);
-              setActiveId(item.id);
-            },
-          });
-          marker.setVisible(currentFilter === 'all' || item.kind === currentFilter);
-          markersRef.current.set(item.id, marker);
-        });
-        fit(map, center, items, currentFilter);
+        setMapReady(true);
       },
       onError: () => setMapFailed(true),
     });
     return () => {
       dispose();
       mapRef.current = null;
+      setMapReady(false);
       markersRef.current = new Map();
     };
     // 제목은 툴팁일 뿐이라 바뀌어도 지도를 다시 그리지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawMap, mapNeeded, center?.lat, center?.lng, items, lang]);
+  }, [drawMap, mapNeeded, center?.lat, center?.lng, lang]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !center) return;
+    markersRef.current.forEach((pin) => pin.remove());
+    markersRef.current.clear();
+    const self = map.addPin({ position: center, title: centerTitle, className: 'place-pin--drop is-active', box: 40, anchor: 'bottom', zIndex: Z.self });
+    const currentFilter = selectedFilterRef.current;
+    items.forEach((item) => {
+      if (item.latitude == null || item.longitude == null) return;
+      const marker = map.addPin({
+        position: { lat: item.latitude, lng: item.longitude },
+        title: item.title,
+        text: String(item.number),
+        className: pinClass(item.kind, false),
+        zIndex: Z.pin,
+        onClick: () => {
+          scrollToActive.current = true;
+          setRowLimit(items.length);
+          setActiveId(item.id);
+        },
+      });
+      marker.setVisible(currentFilter === 'all' || item.kind === currentFilter);
+      markersRef.current.set(item.id, marker);
+    });
+    fit(map, center, items, currentFilter);
+    return () => { self.remove(); markersRef.current.forEach((pin) => pin.remove()); markersRef.current.clear(); };
+  }, [mapReady, items, center?.lat, center?.lng, centerTitle]);
 
   // 칩 — 마커를 숨기고 보이는 것에 범위를 맞춘다(다시 조회하지 않는다)
   useEffect(() => {
@@ -207,7 +219,7 @@ export default function NearbyExplore({
         {drawMap ? (
           <div className="place-map-frame">
             <div ref={mapDivRef} className="place-map place-explore-map" role="application" aria-label={`${centerTitle} ${T.mapAria}`} />
-            <MapWaitHint lang={lang} />
+            <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
           </div>
         ) : (
           <div className="place-map place-explore-map place-map-placeholder">{T.noMap}</div>

@@ -1,6 +1,14 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { onMapRejected } from './mapGate';
-import { usePersonActed } from './personActed';
+import type { SyntheticEvent } from 'react';
+
+export function useMapIntent() {
+  const [requested, setRequested] = useState(false);
+  const request = (event: SyntheticEvent) => {
+    if (event.isTrusted && document.visibilityState === 'visible' && !navigator.webdriver && !isCrawler(navigator.userAgent)) setRequested(true);
+  };
+  return { requested, request };
+}
 
 /** 상자가 이만큼 보여야 「지도를 보고 있다」로 친다 */
 const VISIBLE_RATIO = 0.2;
@@ -14,15 +22,21 @@ const CRAWLER = /bot\b|crawler|spider|yeti|slurp|headless|lighthouse|meta-extern
 export const isCrawler = (userAgent: string) => CRAWLER.test(userAgent);
 
 /**
- * 지도를 불러야 할 때인가 — 사람이 화면을 만졌고 지도 자리가 실제로 보였을 때 true 가 되고 유지된다.
+ * 지도를 불러야 할 때인가 — 지도를 직접 요청했고 지도 자리가 실제로 보였을 때 true 가 되고 유지된다.
  * 지도 호출은 이용량으로 세므로, 거기까지 내려오지 않은 방문과 크롤러 · 자동 조작 브라우저에게는 부르지 않는다.
  * 지도 제공자가 거절하면 잠깐 false 가 됐다가 돌아온다 — 부르는 쪽 effect 가 지도를 치우고 무료 지도로 다시 띄운다.
  */
-export function useMapNeeded(host: RefObject<HTMLElement | null>, enabled = true): boolean {
+export function useMapNeeded(host: RefObject<HTMLElement | null>, enabled = true, explicitIntent = false): boolean {
+  const [visible, setVisible] = useState(() => typeof document !== 'undefined' && document.visibilityState === 'visible');
+  useEffect(() => {
+    const changed = () => setVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', changed);
+    return () => document.removeEventListener('visibilitychange', changed);
+  }, []);
   const [seen, setSeen] = useState(false);
   const [restarting, setRestarting] = useState(false);
-  const acted = usePersonActed();
-  const wanted = enabled && acted && typeof window !== 'undefined' && !navigator.webdriver && !isCrawler(navigator.userAgent);
+
+  const wanted = enabled && explicitIntent && visible && typeof window !== 'undefined' && !navigator.webdriver && !isCrawler(navigator.userAgent);
   const canObserve = typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function';
   // 관찰할 수 없는 브라우저는 보이는 것으로 친다
   if (wanted && !canObserve && !seen) setSeen(true);
@@ -30,7 +44,7 @@ export function useMapNeeded(host: RefObject<HTMLElement | null>, enabled = true
     const element = host.current;
     if (!wanted || seen || !canObserve || !element) return;
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+      if (document.visibilityState === 'visible' && entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= VISIBLE_RATIO)) setSeen(true);
     }, { threshold: VISIBLE_RATIO });
     observer.observe(element);
     return () => observer.disconnect();

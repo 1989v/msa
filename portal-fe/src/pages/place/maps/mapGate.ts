@@ -14,9 +14,17 @@ const PAID: Record<string, PaidMapEngine> = { NAVER: naverEngine };
 export const mapsEnabled = (): boolean => Boolean(NAVER_MAP_KEY_ID);
 
 /** 지도 하나를 띄울 SDK. 무료 지도도 안 되거나 크롤러면 실패한다. */
-export async function loadMapSdk(lang: MapLang, options: { freeOnly?: boolean } = {}): Promise<MapSdk> {
+export async function loadMapSdk(lang: MapLang, options: { freeOnly?: boolean; active?: () => boolean; waitActive?: () => Promise<void> } = {}): Promise<MapSdk> {
+  const active = () => document.visibilityState === 'visible' && (options.active?.() ?? true);
+  await options.waitActive?.();
+  if (!active()) throw new Error('Inactive map');
   if (!options.freeOnly && Object.values(PAID).some((engine) => !engine.rejected())) {
-    const map = await acquireMapLoad(await visitorToken());
+    const token = await visitorToken();
+    await options.waitActive?.();
+    if (!active()) throw new Error('Inactive map');
+    const map = await acquireMapLoad(token);
+    await options.waitActive?.();
+    if (!active()) throw new Error('Inactive map');
     if (map === 'NONE') throw new Error('No map for crawlers');
     const engine = PAID[map];
     if (engine && !engine.rejected()) {

@@ -119,3 +119,6 @@ describe('street map', () => {
     expect(mountPlaceMap).toHaveBeenCalledTimes(1);
   });
 });
+
+// Trusted activation is covered by useMapNeeded.test.tsx.
+vi.mock('../../place/maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../../place/maps/useMapNeeded")>(), useMapIntent: () => ({ requested: true, request: vi.fn() }) }));

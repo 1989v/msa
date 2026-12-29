@@ -60,16 +60,16 @@ class TurnstileVisitorCheckAdapterTest : BehaviorSpec({
             listOf(null, "", " ", "a".repeat(2049)).forEach { check().isPerson(it) shouldBe false }
             received.shouldBeEmpty()
         }
-        Then("하루 상한을 넘으면 묻지 않고 확인을 건너뛴다 — 상한을 채워 모두의 지도를 끌 수 없다") {
+        Then("하루 상한을 넘으면 묻지 않고 무료 지도로 답한다") {
             ledger.tryAcquire(ExternalApiProvider.TURNSTILE, ExternalApiProvider.TURNSTILE.dailyLimit!!)
-            check().isPerson("token") shouldBe true
+            check().isPerson("token") shouldBe false
             received.shouldBeEmpty()
         }
     }
 
     Given("비밀 키가 없을 때") {
-        Then("확인을 켜지 않은 것이라 묻지 않고 통과시킨다") {
-            check(secret = "").isPerson(null) shouldBe true
+        Then("묻지 않고 무료 지도로 답한다") {
+            check(secret = "").isPerson(null) shouldBe false
             received.shouldBeEmpty()
         }
     }

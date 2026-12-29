@@ -20,7 +20,7 @@ import java.time.Duration
  * Cloudflare Turnstile 로 사람인지 확인한다. 통과 · 실패만 오고 점수는 없다.
  *
  * 확인하지 못하면 사람이 아닌 것으로 답한다 — 화면은 무료 지도를 띄운다.
- * 비밀 키가 없으면 확인을 켜지 않은 것이라 모두 통과시킨다. 그때도 월 상한(PaidMapProvider)은 그대로 걸린다.
+ * 비밀 키가 없거나 확인 상한을 넘으면 무료 지도로 답한다.
  */
 @Component
 class TurnstileVisitorCheckAdapter(
@@ -46,17 +46,17 @@ class TurnstileVisitorCheckAdapter(
         .build()
 
     init {
-        if (secret.isEmpty()) log.warn { "Turnstile 비밀 키가 없어 지도 요청이 사람인지 확인하지 않는다" }
+        if (secret.isEmpty()) log.warn { "Turnstile 비밀 키가 없어 무료 지도로 답한다" }
     }
 
     override fun isPerson(token: String?): Boolean {
-        if (secret.isEmpty()) return true
+        if (secret.isBlank()) return false
         if (token.isNullOrBlank() || token.length > TOKEN_MAX_LENGTH) return false
         return try {
             verify(token)
         } catch (_: ExternalApiQuotaExceededException) {
-            // 막지 않고 확인을 건너뛴다. 막으면 가짜 값으로 하루 상한을 채워 모두의 유료 지도를 끌 수 있다
-            true
+            // 확인하지 못한 방문에는 유료 지도 사용량을 배정하지 않는다
+            false
         } catch (e: Exception) {
             log.warn(e) { "Turnstile 확인 실패 — 무료 지도로 답한다" }
             false
