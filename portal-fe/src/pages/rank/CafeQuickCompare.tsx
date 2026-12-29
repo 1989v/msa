@@ -40,7 +40,7 @@ import CafeHomeCuration from "./CafeHomeCuration";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
 import { matchesCafeMilkFilter, cafeMilkEmptyMessage } from "./cafeMilkOptions";
 import CafeMilkFilter from "./CafeMilkFilter";
-import { starbucksCoverage, withheldCafeBrand } from "./cafeWithheldBrands";
+import { surveyOnlyCoverage, withheldCafeBrand } from "./cafeWithheldBrands";
 import "./CafeCompareSelection.css";
 import {
   cafeShortcutFallback,
@@ -332,7 +332,7 @@ export default function CafeQuickCompare({
   }), [matchRows]);
   const brandQuery = !!filters.q?.trim() && (brands.data ?? []).some(brand => [brand.brandName, brand.brandSlug].some(name => name.toLowerCase() === filters.q!.trim().toLowerCase()));
   const withheldBrand = withheldCafeBrand(filters.q, filters.brand, brands.data);
-  const starbucksNote = starbucksCoverage(filters.q, filters.brand, brands.data, allRows);
+  const surveyNote = surveyOnlyCoverage(filters.q, filters.brand, brands.data, allRows);
   const brandSearch = brandQuery || (!!filters.brand?.length && !filters.q && !filters.drinkName);
   useEffect(() => {
     if (brandSearch && filters.match && filters.match !== 'all') {
@@ -898,7 +898,7 @@ export default function CafeQuickCompare({
           {!scope && milkGrouped && <CafeMilkNavigation />}
           {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
           {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} onChange={update} /></div>}
-          {starbucksNote && !catalogue.isPending && <p className="cafe-note">{starbucksNote}</p>}
+          {surveyNote && !catalogue.isPending && <p className="cafe-note">{surveyNote}</p>}
           {scope ? (
             <>
               {hasCriteria && catalogue.isPending && (

@@ -31,6 +31,9 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     override fun find(drinkKey: String) = repository.find(drinkKey)
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun names(q: String) = repository.names(q.take(120))
+    // 한 곳만 파는 이름까지 내주면 메뉴 전체 목록이 된다.
+    @Transactional("rankingTransactionManager", readOnly = true)
+    override fun sharedNames(minBrands: Int) = repository.sharedNames(minBrands.coerceAtLeast(2))
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun compare(name: String, query: CafeDrinkQuery): List<CafeDrinkBrandVariants> {
         val rows = if (query.q.isNullOrBlank() && query.match == "all" && !query.includeRelated && !query.requiresAlternativeMilk && !query.nativeMilkOnly) repository.variants(name) else {

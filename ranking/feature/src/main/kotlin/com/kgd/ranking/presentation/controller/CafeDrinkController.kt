@@ -50,7 +50,8 @@ class CafeDrinkController(private val getCafeDrinks: GetCafeDrinksUseCase) {
         getCafeDrinks.find(drinkKey) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Drink not found"),
     )
     @GetMapping("/drink-names")
-    fun names(@RequestParam(defaultValue = "") q: String): ApiResponse<List<CafeDrinkNameCount>> = ApiResponse.success(getCafeDrinks.names(q))
+    fun names(@RequestParam(defaultValue = "") q: String, @RequestParam(required = false) minBrands: Int? = null): ApiResponse<List<CafeDrinkNameCount>> =
+        ApiResponse.success(minBrands?.let(getCafeDrinks::sharedNames) ?: getCafeDrinks.names(q))
     @GetMapping("/drink-names/compare")
     fun compare(@RequestParam name: String, @RequestParam(required = false) q: String? = null, @RequestParam(defaultValue = "sugar") sort: String,
         @RequestParam(defaultValue = "serving") basis: String, @RequestParam(defaultValue = "asc") direction: String,

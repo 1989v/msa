@@ -222,6 +222,16 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         return (suggestions + menus).take(20)
     }
 
+    /** 여러 브랜드가 함께 파는 음료 이름. 자동완성과 달리 검색어 없이 기준을 넘는 이름을 모두 돌려준다. */
+    fun sharedNames(minBrands: Int): List<CafeDrinkNameCount> {
+        val brands = drink.getString("brandSlug").countDistinct()
+        val count = drink.count()
+        return queryFactory.select(canonicalName, brands, count).from(drink).where(published).where(canonicalName.isNotNull)
+            .groupBy(canonicalName).having(brands.goe(minBrands.toLong()))
+            .orderBy(brands.desc(), count.desc(), canonicalName.asc()).fetch()
+            .map { CafeDrinkNameCount(it.get(canonicalName)!!, it.get(brands)!!.toInt(), it.get(count)!!) }
+    }
+
     fun variants(name: String): List<CafeDrinkResponse> {
         val dictionary = dictionary()
         val milkProducts = evidence()

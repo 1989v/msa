@@ -810,6 +810,10 @@
 .cafe-milk-selection p { margin: 4px 0; }
 .cafe-daily-reference { margin-block: 16px; font-size: 12px; line-height: 1.7; color: var(--cafe-muted); }
 .cafe-daily-reference summary { cursor: pointer; display: flex; align-items: center; }
+.cafe-legal { margin-block: 16px 8px; font-size: 12px; line-height: 1.7; color: var(--cafe-muted); }
+.cafe-legal p { margin: 0; }
+.cafe-legal nav { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.cafe-legal a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cafe-daily-caffeine { color: var(--cafe-caffeine-text); background: var(--cafe-caffeine-bg); padding: 8px 12px; border-radius: 8px; }
 .cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
 

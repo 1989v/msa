@@ -10,6 +10,7 @@ interface CafeDrinkRepositoryPort {
     fun search(query: CafeDrinkQuery): CafeDrinkPage
     fun find(drinkKey: String): CafeDrinkResponse?
     fun names(q: String): List<CafeDrinkNameCount>
+    fun sharedNames(minBrands: Int): List<CafeDrinkNameCount>
     fun variants(name: String): List<CafeDrinkResponse>
     fun groups(): List<CafeGroupCount>
     fun brands(): List<CafeBrandCount>

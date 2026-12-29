@@ -27,8 +27,8 @@ import CafeMilkNavigation from "./CafeMilkNavigation";
 import CafeSortControls from "./CafeSortControls";
 import { cafeNearbyRecipes } from "./cafeNearbyRecipes";
 import CafeComparisonSummary from "./CafeComparisonSummary";
-import { cafeMilkEmptyMessage, cafeMilkAvailabilityLabel } from "./cafeMilkOptions";
-import { cafeSearchMatchLabel } from "./cafeSearchMatch";
+import { cafeMilkEmptyMessage, cafeKnownMilkLabel } from "./cafeMilkOptions";
+import { cafeResultMatchLabel } from "./cafeSearchMatch";
 import { CafeCompareToggle } from "./CafeCompareSelection";
 import { cafeComparison } from "./cafeComparison";
 import { cafeMetric, metricNames } from "./cafeView";
@@ -754,8 +754,8 @@ export default function CafeNearby({
                             },
                           )}
                         </div>
-                        <p className="cafe-note">{cafeMilkAvailabilityLabel(group.selectedDrink)}</p>
-                        {cafeSearchMatchLabel(group.selectedDrink) && <p className="cafe-note">{cafeSearchMatchLabel(group.selectedDrink)}</p>}
+                        {cafeKnownMilkLabel(group.selectedDrink) && <p className="cafe-note">{cafeKnownMilkLabel(group.selectedDrink)}</p>}
+                        {cafeResultMatchLabel(group.selectedDrink) && <p className="cafe-note">{cafeResultMatchLabel(group.selectedDrink)}</p>}
                         <CafeCompareToggle drink={group.selectedDrink} basis={filters.basis} />
                         <details>
                           <summary>ICE/HOT · 사이즈별 레시피 {group.variants.length}개</summary>
@@ -780,7 +780,7 @@ export default function CafeNearby({
                               }}
                             >
                               {drink.menuName} · {drink.temperature} ·{" "}
-                              {drink.sizeLabel} · {cafeMilkAvailabilityLabel(drink)} · {(["sugar", "caffeine", "kcal"] as const).map(metric => { const value = cafeMetric(drink, metric, filters.basis ?? "serving"); return `${metricNames[metric]} ${value.amount}${value.unit ?? ""}`; }).join(" · ")}
+                              {drink.sizeLabel} · {cafeKnownMilkLabel(drink) && `${cafeKnownMilkLabel(drink)} · `}{(["sugar", "caffeine", "kcal"] as const).map(metric => { const value = cafeMetric(drink, metric, filters.basis ?? "serving"); return `${metricNames[metric]} ${value.amount}${value.unit ?? ""}`; }).join(" · ")}
                             </button>
                           ))}
                         </details>

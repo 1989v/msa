@@ -20,6 +20,7 @@ import {
   fetchCafeBrands,
   fetchCafeDrink,
   fetchCafeComparison,
+  fetchCafeDrinkNames,
   fetchCafeNearbyCapability,
 } from "../../api/rankingApi";
 import type { CafeDrink } from "../../api/rankingApi";
@@ -29,7 +30,7 @@ import ThemeToggle from "../../components/ThemeToggle";
 import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
 import { useSeo } from "../../seo/useSeo";
-import { cafeMeta } from "../../seo/copy.mjs";
+import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeMeta } from "../../seo/copy.mjs";
 import { cafeMetric, cafeNutrientValue, metricNames, volumeLabel } from "./cafeView";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
@@ -162,12 +163,46 @@ export default function CafePage({
     pathname === "/cafe" &&
     !hasCriteria &&
     !["nearby", "saved", "my", "compare"].includes(view ?? "");
+  // 음료 이름 주소는 같은 조건의 /cafe 검색 주소로 바뀐다. 바뀐 뒤에도 그 음료의 제목과 대표 주소를 유지한다.
+  const comparedName =
+    drinkName ?? (pathname === "/cafe" && !view ? filters.drinkName : undefined);
+  const sortedQuery = (query: URLSearchParams) => {
+    query.sort();
+    return query.toString();
+  };
+  const comparisonChanged =
+    !!comparedName &&
+    sortedQuery(writeCafeFilters(filters)) !==
+      sortedQuery(
+        writeCafeFilters({
+          ...readCafeFilters(new URLSearchParams()),
+          q: comparedName,
+          drinkName: comparedName,
+        }),
+      );
+  // 여러 카페가 함께 파는 음료만 색인한다. 브랜드 수를 모르는 동안은 막지 않는다 — 기준 미만 주소는 nginx 가 먼저 noindex 를 보낸다.
+  const comparedNames = useQuery({
+    queryKey: ["cafe", "names", comparedName],
+    queryFn: () => fetchCafeDrinkNames(comparedName!),
+    enabled: !!comparedName,
+    staleTime: 300000,
+  });
+  const comparedBrandCount = comparedNames.data
+    ? (comparedNames.data.find(
+        (name) => !name.brandSlug && name.drinkName === comparedName,
+      )?.brandCount ?? 0)
+    : CAFE_INDEX_MIN_BRANDS;
   useSeo(
     cafeMeta({
       detail: !!drinkKey,
       drinkKey,
-      drinkName,
-      filtered: !!location.search || pathname === "/cafe/filter",
+      drinkName: comparedName,
+      brandCount: comparedBrandCount,
+      filtered: drinkName
+        ? !!location.search
+        : comparedName
+          ? comparisonChanged
+          : !!location.search || pathname === "/cafe/filter",
     }),
   );
   if (drinkName) {
@@ -410,23 +445,23 @@ export default function CafePage({
                     </button>
                   ))}
                 </div>
-                <section className="cafe-milk-options" aria-label="우유 옵션">
+                {milk && <section className="cafe-milk-options" aria-label="우유 옵션">
                   <h2>우유 선택</h2>
                   <p className="cafe-note">{cafeMilkAvailabilityLabel(detail.data)}</p>
                   <p className="cafe-note">우유를 바꿔도 소스·토핑 등에 우유가 포함될 수 있습니다. 원문과 매장에서 확인해 주세요.</p>
-                  {milk?.status === 'verified' ? <>
+                  {milk.status === 'verified' ? <>
                     <div className="cafe-detail-options" role="group" aria-label="우유 선택">
                       <button aria-pressed={!selectedMilk} onClick={() => setMilkSelection(null)}>기본 레시피</button>
                       {milk.options.map((option) => <button key={option} aria-pressed={selectedMilk === option} onClick={() => setMilkSelection({ key: drinkKey!, option: option as CafeMilkOption })}>{cafeMilkLabels[option as CafeMilkOption]}</button>)}
                     </div>
                     <p className="cafe-note">공식 우유 선택 옵션 확인 · <a href={milk.sourceUrl} target="_blank" rel="noopener noreferrer">{milk.checkedAt} 원문 ↗</a></p>
-                  </> : <p className="cafe-note">{milk?.status === 'native' ? `공식 ${cafeMilkLabels[milk.nativeMilk as CafeMilkOption]} 메뉴입니다. 다른 우유로 변경 가능 여부는 미공개입니다.` : milk?.status === 'unavailable' ? '공식 자료에 대체 우유 선택이 제공되지 않는 메뉴입니다.' : '이 메뉴의 대체 우유 가능 여부는 공식 확인 전입니다.'}{milk && <> <a href={milk.sourceUrl} target="_blank" rel="noopener noreferrer">{milk.checkedAt} 원문 ↗</a></>}</p>}
+                  </> : <p className="cafe-note">{milk.status === 'native' ? `공식 ${cafeMilkLabels[milk.nativeMilk as CafeMilkOption]} 메뉴입니다. 다른 우유로 변경 가능 여부는 미공개입니다.` : '공식 자료에 대체 우유 선택이 제공되지 않는 메뉴입니다.'} <a href={milk.sourceUrl} target="_blank" rel="noopener noreferrer">{milk.checkedAt} 원문 ↗</a></p>}
                   {selectedMilk && <div className="cafe-milk-selection" role="status">
                     <p>{cafeMilkLabels[selectedMilk]} 선택 · 추가 비용 정보 없음</p>
                     {matchedMilkReference ? <p>영양 참고: 같은 온도·사이즈·용량의 공식 별도 메뉴 <Link to={`/cafe/drinks/${milkReferenceKey}?basis=${basis}`}>{milkReference.data!.menuName}</Link>. 주문 옵션의 실제 영양과 다를 수 있습니다.</p> : <p>{milkReference.isFetching ? '공식 메뉴 영양정보 확인 중…' : '변경 후 영양정보가 없어 수치를 표시하지 않습니다.'}</p>}
                     {selectedMilk === 'oat' && milk?.oatRecipeKey && <p><Link to={`/cafe/drinks/${milk.oatRecipeKey}?basis=${basis}`}>별도 공식 카페 오트 메뉴 보기 ↗</Link> · 선택 옵션과 동일한 레시피인지 확인되지 않았습니다.</p>}
                   </div>}
-                </section>
+                </section>}
                 <div className="cafe-metric-cells">
                   {metrics.map((metric) => {
                     const value = cafeMetric(nutritionDrink!, metric, basis);
@@ -603,6 +638,18 @@ export default function CafePage({
             onNearbyOpen={onNearbyOpen}
           />
           {isHome && <CafeDailyReference />}
+          {isHome && !desktop && (
+            <footer className="cafe-legal">
+              <p>상호와 로고는 각 권리자의 상표이며 브랜드와 제휴하지 않습니다.</p>
+              <nav aria-label="정책과 출처">
+                {TRUST_LINKS.map(({ path, label }) => (
+                  <a key={path} href={path}>
+                    {label}
+                  </a>
+                ))}
+              </nav>
+            </footer>
+          )}
         </>
       )}
       <CafeComparisonTray />
@@ -630,6 +677,13 @@ export default function CafePage({
                 <button onClick={() => setUtility("updates")}>
                   영양정보 출처 ›
                 </button>
+                {TRUST_LINKS.filter(
+                  ({ path }) => path === "/privacy" || path === "/data-sources",
+                ).map(({ path, label }) => (
+                  <a key={path} href={path}>
+                    {label} ›
+                  </a>
+                ))}
               </nav>
               <ThemeToggle />
             </>

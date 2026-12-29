@@ -2241,7 +2241,7 @@ async function fetchRankingBoardIndex() {
  * 값은 카페 공식 영양정보라 수집 주기(월 단위) 사이에는 바뀌지 않는다 — 빌드 시점에 굳혀도 낡지 않는다.
  */
 async function fetchCafeDrinkComparisons() {
-  const names = await getJson('/api/v1/ranking/cafe/drink-names');
+  const names = await getJson(`/api/v1/ranking/cafe/drink-names?minBrands=${CAFE_INDEX_MIN_BRANDS}`);
   const indexed = (Array.isArray(names) ? names : []).filter((n) => n.brandCount >= CAFE_INDEX_MIN_BRANDS);
   const drinks = [];
   for (const n of indexed) {

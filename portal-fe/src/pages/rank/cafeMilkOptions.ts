@@ -15,6 +15,8 @@ export function cafeMilkAvailabilityLabel(drink: CafeDrink): string {
   if (milk?.status === 'unavailable') return '대체 우유 변경 불가 확인';
   return '대체 우유 변경 여부 미확인';
 }
+/** The same label for result cards, left out while the official source says nothing about milk. */
+export const cafeKnownMilkLabel = (drink: CafeDrink): string | null => getCafeMilkAvailability(drink) ? cafeMilkAvailabilityLabel(drink) : null;
 export const cafeMilkEmptyMessage = (filters: CafeFilters, nearby = false) => `${nearby ? '선택한 주변 범위에서 ' : ''}${filters.milkOption ? cafeMilkLabels[filters.milkOption] : '대체 우유'} 변경에 대해 현재 조건의 온도·크기별 비교 자료가 없습니다.`;
 /** A custom drink has no nutrition/price until an exact official recipe is fetched. */
 export function unavailableMilkRecipe(drink: CafeDrink): CafeDrink {

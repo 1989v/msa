@@ -576,6 +576,15 @@ URL query는 경로 판정에서 제외하고 trailing slash는 React Router처�
 새 도구 경로는 sitemap에 추가하지 않는다. 기존 `/cafe` query 조합과 상세/이름 비교의
 canonical·색인 정책은 유지한다. App.tsx의 세 명시적 Route가 생성된 SPA 경로 맵에도 반영된다.
 
+### 카페 음료명 비교 주소의 색인 (2026-12-29)
+
+`/cafe/drink/:name`은 화면이 같은 조건의 `/cafe?…` 검색 주소로 바꿔 그린다. 주소가 바뀐 뒤에도
+`useSeo`는 그 음료의 제목과 canonical(`/cafe/drink/:name`)을 유지하고, 조건을 더 바꾼 경우에만
+noindex를 낸다. 바뀐 뒤 일반 카페 메타를 내면 프리렌더 HTML(색인 허용)과 렌더링 결과
+(noindex, canonical `/cafe`)가 어긋난다. 색인 기준은 브랜드 수 `CAFE_INDEX_MIN_BRANDS` 하나이고,
+프리렌더와 sitemap은 `/api/v1/ranking/cafe/drink-names?minBrands=`로 기준을 넘는 이름 전체를 받는다.
+검색어 없는 `drink-names`는 자동완성용이라 스무 개에서 끊긴다.
+
 
 ### 페이지별 PWA 설치 (2026-10-22)
 

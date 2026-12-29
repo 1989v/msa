@@ -10,6 +10,7 @@ interface GetCafeDrinksUseCase {
     fun grouped(query: CafeDrinkQuery): CafeDrinkPage
     fun find(drinkKey: String): CafeDrinkResponse?
     fun names(q: String): List<CafeDrinkNameCount>
+    fun sharedNames(minBrands: Int): List<CafeDrinkNameCount>
     fun compare(name: String, query: CafeDrinkQuery): List<CafeDrinkBrandVariants>
     fun groups(): List<CafeGroupCount>
     fun brands(): List<CafeBrandCount>

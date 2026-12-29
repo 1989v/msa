@@ -266,6 +266,44 @@ describe("reference screens", () => {
     expect(query.get("temperature")).toBe("HOT");
     expect(query.get("basis")).toBe("100ml");
   });
+  it("keeps the drink title, canonical and index rule after a named URL is normalized", async () => {
+    vi.mocked(api.fetchCafeDrinkNames).mockImplementation(async (q) => [
+      { drinkName: q, brandCount: 16, rowCount: 40 },
+    ]);
+    const router = setup("/cafe/drink/바닐라라떼");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/cafe"));
+    await waitFor(() =>
+      expect(document.title).toBe(
+        "바닐라라떼 카페인·당류·칼로리 카페별 비교 | 1989v 랭킹",
+      ),
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://rank.1989v.com/cafe/drink/${encodeURIComponent("바닐라라떼")}`,
+    );
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+    await act(async () =>
+      router.navigate(`/cafe${router.state.location.search}&temperature=HOT`),
+    );
+    await waitFor(() =>
+      expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        "noindex, follow",
+      ),
+    );
+  });
+  it("keeps a drink sold by few cafes out of the index", async () => {
+    vi.mocked(api.fetchCafeDrinkNames).mockImplementation(async (q) => [
+      { drinkName: q, brandCount: 2, rowCount: 3 },
+    ]);
+    setup("/cafe/drink/바닐라라떼");
+    await waitFor(() =>
+      expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        "noindex, follow",
+      ),
+    );
+  });
   it("saves the actual search and exposes it in My", async () => {
     const router = setup("/cafe?q=라떼");
     fireEvent.click(screen.getByRole("button", { name: "이 검색 찜하기" }));
@@ -956,4 +994,31 @@ it('explains why a withheld brand has no drinks instead of suggesting broader co
   setup('/cafe?q=스타벅스');
   expect(await screen.findByRole('heading', { name: '스타벅스 음료 영양정보는 지금 볼 수 없습니다.' })).toBeVisible();
   expect(screen.queryByText('조건에 맞는 음료가 없습니다.')).toBeNull();
+});
+
+it('shows the survey date on a public-data card and leaves out labels that say nothing', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [fixture({ notes: '자료 기준일 2022-06-24', sourceUrl: 'https://www.data.go.kr/data/15127578/openapi.do', checkedAt: '2026-12-27', matchType: 'EXACT', matchReason: 'EXACT_NAME' })],
+    totalElements: 1, page: 0, size: 20,
+  });
+  setup('/cafe?q=바닐라라떼');
+  expect(await screen.findByText('출처 · 자료 기준일 2022-06-24')).toBeInTheDocument();
+  expect(screen.queryByText('출처 · 2026-12-27')).toBeNull();
+  expect(screen.queryByText('대체 우유 변경 여부 미확인')).toBeNull();
+  expect(screen.queryByText('이름 일치')).toBeNull();
+});
+
+it('keeps the milk section off a detail whose official source says nothing about milk', async () => {
+  setup('/cafe/drinks/key');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  expect(screen.queryByRole('heading', { name: '우유 선택' })).toBeNull();
+  expect(screen.queryByText(/공식 확인 전입니다/)).toBeNull();
+});
+
+it('puts the trademark notice and policy links on the mobile home', () => {
+  setup();
+  expect(screen.getByText('상호와 로고는 각 권리자의 상표이며 브랜드와 제휴하지 않습니다.')).toBeInTheDocument();
+  const policy = screen.getByRole('navigation', { name: '정책과 출처' });
+  expect(within(policy).getByRole('link', { name: '개인정보처리방침' })).toHaveAttribute('href', '/privacy');
+  expect(within(policy).getByRole('link', { name: '데이터 출처' })).toHaveAttribute('href', '/data-sources');
 });
