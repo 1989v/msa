@@ -8,7 +8,7 @@ it('expands a word-safe preview into one continuous full paragraph and collapses
   const toggle = screen.getByRole('button', { name: '소개 전체 읽기' });
   const paragraph = document.getElementById(toggle.getAttribute('aria-controls')!);
   expect(paragraph?.textContent).toMatch(/\. …$|\. …|\.\u2026$/);
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.getByRole('link', {name:'TourAPI 원자료 안내'})).toHaveAttribute('href', 'https://www.data.go.kr/data/15101578/openapi.do');
   fireEvent.click(toggle);
   expect(paragraph?.textContent).toBe(intro);
   expect(screen.getByRole('button', { name: '소개 접기' })).toHaveAttribute('aria-expanded', 'true');

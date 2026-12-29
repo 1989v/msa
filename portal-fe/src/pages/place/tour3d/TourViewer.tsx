@@ -105,6 +105,25 @@ export default function TourViewer({
           onBuildingGuides={setHasBuildingGuides}
         />
       </Suspense>
+      <p className="tour3d-attribution">
+        ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap contributors
+        </a>{' '}
+        ·{' '}
+        <a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ODbL 1.0
+        </a>
+        {terrainSupported && <>{' · '}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">
+            {en ? 'Terrain: USGS SRTM / GMTED2010 via AWS' : '지형 출처: USGS SRTM / GMTED2010, AWS'}
+          </a>
+        </>}
+      </p>
       <div className="tour3d-map-tools">      <nav className="tour3d-navigation">
       {site.points.length > 0 && <button type="button" onClick={() => {
         search.current?.scrollIntoView?.({ block: 'center' });
@@ -175,8 +194,8 @@ export default function TourViewer({
         <h3>{pointTitle(point, en)}</h3>
         <p>{en ? point.descriptionEn || point.description : point.description}</p>
         {en && !point.descriptionEn && <p>English text is not available for this place yet.</p>}
-        <OdiiStory key={`${point.id}-${displayLang}`} point={point} en={en} />
-        {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && <a aria-label={en ? 'Official source' : '공식 안내'} href={point.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? 'Official source' : '공식 안내'} ↗</a>}
+        <OdiiStory siteId={site.id} key={`${point.id}-${displayLang}`} point={point} en={en} />
+        {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && <a aria-label={en ? 'Official source' : '공식 안내'} href={point.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? 'Guide text source: ' : '해설 글 출처: '}{point.sourceUrl.includes('odii.kr') ? (en ? 'Korea Tourism Organization · Odii' : '한국관광공사 · 오디') : point.sourceUrl.includes('openstreetmap.org') ? 'OpenStreetMap' : point.sourceUrl.includes('1989v.com') || point.sourceUrl.includes('visitkorea') ? (en ? 'Korea Tourism Organization · TourAPI (via place service)' : '한국관광공사 · TourAPI (관광지 서비스 제공)') : point.sourceUrl.replace(/^https?:\/\//, '').split('/')[0]} ↗</a>}
         {filtered.length > 1 && <nav className="tour3d-page-nav" aria-label={en ? 'Browse filtered guides' : '검색한 장소 둘러보기'}>
           <button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(filtered[selectedIndex - 1].id)}>{en ? 'Previous' : '이전'}</button>
           <span>{selectedIndex + 1} / {filtered.length}</span>
@@ -231,34 +250,17 @@ export default function TourViewer({
               ? 'Landmark model. Unmeasured details are interpreted.'
               : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
       </p>
+      <p><a href={`/dioramas/tours/${site.id}.json`} download>{en ? 'Download map data' : '지도 데이터 받기'}</a>{' · '}<a href="/dioramas/tours/LICENSE.txt">{en ? 'Map data licence' : '지도 데이터 이용 조건'}</a></p>
+      <p>{en ? 'ODbL applies to the OpenStreetMap data. Guide text and audio have their own sources and terms.' : 'ODbL은 OpenStreetMap 지도 데이터에 적용됩니다. 해설 글과 음성은 각 출처의 이용 조건을 따릅니다.'}</p>
       </details>
-      <p className="tour3d-attribution">
-        ©{' '}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
-          OpenStreetMap contributors
-        </a>{' '}
-        ·{' '}
-        <a
-          href="https://opendatacommons.org/licenses/odbl/1-0/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ODbL 1.0
-        </a>
-        {terrainSupported && <>{' · '}
-          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">
-            {en ? 'Terrain: USGS SRTM / GMTED2010 via AWS' : '지형 출처: USGS SRTM / GMTED2010, AWS'}
-          </a>
-        </>}
-      </p>
       <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => setLocationOpen(event.currentTarget.open)}>
       <summary>{site.points.length ? (en ? 'My location and nearby guides' : '내 위치와 주변 해설') : (en ? 'My location' : '내 위치')}</summary>
       <section ref={locationSection} tabIndex={-1} aria-label={en ? 'My location' : '내 위치'}>
         <h3>{en ? 'My location' : '내 위치'}</h3>
         <p>
           {en
-            ? 'Location is used only on this screen and is not saved or sent.'
-            : '위치는 이 화면에서만 사용하며 저장하거나 전송하지 않습니다.'}
+            ? 'With your permission, coordinates are used in this browser for your map position, distance and nearby guides. This guide does not save or send those coordinates. Your browser or device location service may contact its own provider.'
+            : '위치 권한을 허용하면 이 브라우저에서 지도 위치, 거리와 주변 해설을 계산합니다. 이 안내 화면은 좌표를 저장하거나 서버에 보내지 않습니다. 브라우저나 기기의 위치 서비스는 자체 제공업체에 접속할 수 있습니다.'}
         </p>
         <button
           type="button"

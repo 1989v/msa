@@ -88,3 +88,8 @@
 .tour3d-viewer .tour3d-map-tools > details[open] { grid-column:1 / -1; }
 .tour3d-viewer .tour3d-map-tools :is(button,summary) { width:100%; font-size:.6875rem; }
 @media(max-width:40rem) { .tour3d-viewer .tour3d-map-tools { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.tour3d-viewer .tour3d-map-panel > .tour3d-attribution { margin:0; padding:.5rem .75rem; background:var(--kh-card); color:var(--ko-text-primary); font-size:.75rem; line-height:1.6; }
+.tour3d-viewer .tour3d-map-panel > .tour3d-attribution a { text-decoration:underline; }
+.tour3d-transcript p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.tour3d-text-source { font-size:.875rem; line-height:1.6; }
