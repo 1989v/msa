@@ -1,0 +1,175 @@
+{
+  "siteId": "tour-809190",
+  "title": "북악산",
+  "reviewDate": "2026-12-29",
+  "mapDataSource": "https://www.openstreetmap.org/copyright",
+  "mapDataLicence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "scope": "OSM geometry licence only. Architectural design, trademarks, text and photographs have separate rights. No photographs are included in this summary.",
+  "permissionFor3DSale": false,
+  "knownArchitecturalReferences": [],
+  "namedModeledBuildings": [
+    {
+      "projectName": "촛대바위 전망대",
+      "osmId": "way/1546001143",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "청운대안내소",
+      "osmId": "way/1546895669",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "지붕형 백악쉼터",
+      "osmId": "way/1554167824",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1554167830",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1554167839",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1554167873",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1554167874",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1554167879",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "돌고래 쉼터",
+      "osmId": "way/1569046890",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "1쉼터",
+      "osmId": "way/1569054363",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "2쉼터",
+      "osmId": "way/1569059538",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "초소",
+      "osmId": "way/1569075224",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "3쉼터",
+      "osmId": "way/1569079619",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "초소",
+      "osmId": "way/1569079624",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "4쉼터",
+      "osmId": "way/1569079632",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉼터",
+      "osmId": "way/1569095403",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "법흥사 터",
+      "osmId": "way/1569097880",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "청운대 쉼터",
+      "osmId": "way/1573600018",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    }
+  ],
+  "unknowns": "Unnamed and other buildings have no individual architectural rights clearance. Historic age alone does not establish rights in reconstructions or restoration designs."
+}

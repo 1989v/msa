@@ -1,0 +1,121 @@
+{
+  "siteId": "tour-945477",
+  "title": "우암사적공원",
+  "reviewDate": "2026-12-29",
+  "mapDataSource": "https://www.openstreetmap.org/copyright",
+  "mapDataLicence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "scope": "OSM geometry licence only. Architectural design, trademarks, text and photographs have separate rights. No photographs are included in this summary.",
+  "permissionFor3DSale": false,
+  "knownArchitecturalReferences": [],
+  "namedModeledBuildings": [
+    {
+      "projectName": "가람관",
+      "osmId": "way/769548606",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "남간정사",
+      "osmId": "way/788718658",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "유물관",
+      "osmId": "way/788718674",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "장판각",
+      "osmId": "way/788718676",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "덕포루",
+      "osmId": "way/788718678",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "남간사",
+      "osmId": "way/788718681",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "심결재",
+      "osmId": "way/788718683",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "견뢰재",
+      "osmId": "way/788718684",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "이직당",
+      "osmId": "way/788718685",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인함각",
+      "osmId": "way/788718686",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "전사청",
+      "osmId": "way/788718692",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "공학관",
+      "osmId": "way/818778286",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    }
+  ],
+  "unknowns": "Unnamed and other buildings have no individual architectural rights clearance. Historic age alone does not establish rights in reconstructions or restoration designs."
+}

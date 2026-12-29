@@ -1,0 +1,1516 @@
+{
+  "siteId": "tour-127642",
+  "title": "창덕궁과 후원 [유네스코 세계유산]",
+  "reviewDate": "2026-12-29",
+  "mapDataSource": "https://www.openstreetmap.org/copyright",
+  "mapDataLicence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "scope": "OSM geometry licence only. Architectural design, trademarks, text and photographs have separate rights. No photographs are included in this summary.",
+  "permissionFor3DSale": false,
+  "knownArchitecturalReferences": [],
+  "namedModeledBuildings": [
+    {
+      "projectName": "양화당",
+      "osmId": "way/170199402",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "환경전",
+      "osmId": "way/170199411",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "경훈각",
+      "osmId": "way/170199412",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "구선원전",
+      "osmId": "way/170199421",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "통명전",
+      "osmId": "way/170199436",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "현대엔지니어링",
+      "osmId": "way/170199437",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "돈화문",
+      "osmId": "way/170199455",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "영춘헌",
+      "osmId": "relation/2264939",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "현대건설 본사",
+      "osmId": "way/170199474",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "의풍각",
+      "osmId": "way/170199482",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "남신문",
+      "osmId": "way/170403786",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "공신당",
+      "osmId": "way/170403790",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "남신문",
+      "osmId": "way/170403796",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "정전",
+      "osmId": "way/170403802",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "칠사당",
+      "osmId": "way/170403807",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "가정당",
+      "osmId": "way/170403811",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "내각",
+      "osmId": "way/170403815",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "전사청",
+      "osmId": "way/170403820",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "영녕전",
+      "osmId": "way/170403828",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "어필 치미각",
+      "osmId": "way/301282714",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "만무문",
+      "osmId": "way/301282715",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "원역처소",
+      "osmId": "way/301282716",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "원역처소 서행각",
+      "osmId": "way/301282731",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "행각",
+      "osmId": "way/301282733",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "상방",
+      "osmId": "way/301282737",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "취운정",
+      "osmId": "way/301282738",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "한국고미술상설전시관 (Korea Gomisulsangseol Exhibition Hall)",
+      "osmId": "way/320793330",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "천도교 중앙대교당",
+      "osmId": "way/320793333",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울빌딩",
+      "osmId": "way/320793337",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울종로경찰서",
+      "osmId": "way/320793424",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "북촌손만두",
+      "osmId": "way/355652635",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수도온누리약국",
+      "osmId": "way/355665710",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "봉오화랑",
+      "osmId": "way/355665716",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "경인미술관",
+      "osmId": "way/355665725",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "하나아트갤러리",
+      "osmId": "way/355667301",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "갤러리 각",
+      "osmId": "way/355667302",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "까망글씨",
+      "osmId": "way/355667305",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정전",
+      "osmId": "way/380863259",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "명정전",
+      "osmId": "way/380863260",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "숭문당",
+      "osmId": "way/380863266",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "운현초등학교",
+      "osmId": "way/414771653",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "유물전시관",
+      "osmId": "way/414771659",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "운현궁 양관",
+      "osmId": "way/414771660",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "덕성여대 평생교육원",
+      "osmId": "way/414771662",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "덕성여자대학교 종로운현캠퍼스",
+      "osmId": "way/414771663",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "명인박물관",
+      "osmId": "way/432721316",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "규장각",
+      "osmId": "way/432721335",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "검서청",
+      "osmId": "way/432721336",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "문게스트하우스",
+      "osmId": "way/560023034",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "LG상남도서관",
+      "osmId": "way/611766183",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "봉모당",
+      "osmId": "way/612929598",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "옥당(홍문관)",
+      "osmId": "way/612929603",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "내찰당",
+      "osmId": "way/612979880",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "양지당",
+      "osmId": "way/612979882",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "어차고",
+      "osmId": "way/612979887",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "희정당",
+      "osmId": "way/612979907",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "성정각",
+      "osmId": "way/612979917",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "관물헌",
+      "osmId": "way/612979918",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수랏간",
+      "osmId": "way/612979919",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "흥복헌",
+      "osmId": "way/612979920",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "대조전",
+      "osmId": "way/612979921",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "낙선재",
+      "osmId": "way/612979926",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수강재",
+      "osmId": "way/612979929",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "석복헌",
+      "osmId": "way/612979930",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "문정전",
+      "osmId": "way/613371843",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "빈양문",
+      "osmId": "way/613392450",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "창경궁 함인정",
+      "osmId": "way/613392451",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "경춘전",
+      "osmId": "way/613392452",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수직사",
+      "osmId": "way/634120499",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "김승현 가옥",
+      "osmId": "way/634120501",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "운현궁",
+      "osmId": "relation/8815075",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "진설청",
+      "osmId": "way/787949776",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "책고2",
+      "osmId": "way/787949781",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "책고1",
+      "osmId": "way/787949782",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "영의사 별채1",
+      "osmId": "way/787949783",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "정청 부속채",
+      "osmId": "way/787949784",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "동행각",
+      "osmId": "way/787949785",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "예문관 별채2",
+      "osmId": "way/787949786",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "예문관 별채1",
+      "osmId": "way/787949787",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "운한문",
+      "osmId": "way/787949792",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "책고3",
+      "osmId": "way/787954254",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "단훼문",
+      "osmId": "way/787954258",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전 북행각",
+      "osmId": "way/787987123",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전",
+      "osmId": "way/787987125",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "성정각 정문",
+      "osmId": "way/787987131",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "성정각 남행각",
+      "osmId": "way/787987132",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "부용정",
+      "osmId": "way/787987137",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "한정당",
+      "osmId": "way/788109487",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "상량정",
+      "osmId": "way/788109488",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "승화루",
+      "osmId": "way/788109489",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "금호문",
+      "osmId": "way/788842859",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울교동초등학교",
+      "osmId": "way/789114753",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울재동초등학교병설유치원",
+      "osmId": "way/789114757",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "계동교회",
+      "osmId": "way/854409743",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "광범문",
+      "osmId": "way/894448259",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정문",
+      "osmId": "way/894448260",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "숙장문",
+      "osmId": "way/894448269",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "진선문",
+      "osmId": "way/894448271",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "예문관",
+      "osmId": "way/894448285",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "진선문 북행각",
+      "osmId": "way/894476991",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "진선문 남행각",
+      "osmId": "way/894476992",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "정청",
+      "osmId": "way/894476993",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "경광문",
+      "osmId": "way/894476999",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "내병조",
+      "osmId": "way/894477002",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "호위청 상서원",
+      "osmId": "way/894477003",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "숙정문 남행각",
+      "osmId": "way/894477004",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정전 서월량",
+      "osmId": "way/894611016",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정전 서행각",
+      "osmId": "way/894611017",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정전 동월랑",
+      "osmId": "way/894611028",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인정전 동행각",
+      "osmId": "way/894611029",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전 서행각",
+      "osmId": "way/894611040",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서정전 서행각 서측복도",
+      "osmId": "way/894611041",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전 중앙복도",
+      "osmId": "way/894614153",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정문",
+      "osmId": "way/894614154",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전 남행각",
+      "osmId": "way/894614155",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선정전 남행각",
+      "osmId": "way/894614156",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "향실",
+      "osmId": "way/894940648",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "안영문",
+      "osmId": "way/894940661",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "북진설청",
+      "osmId": "way/894940677",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "동진설청",
+      "osmId": "way/894940678",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "옥당루 상고",
+      "osmId": "way/894962174",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "영의사 별채2",
+      "osmId": "way/894962175",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "구선원전 남행각",
+      "osmId": "way/894962185",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "검서청 부속채",
+      "osmId": "way/895115681",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "문간채",
+      "osmId": "way/895115683",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "내의원",
+      "osmId": "way/895432665",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "의풍문",
+      "osmId": "way/895432670",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "청향각",
+      "osmId": "way/895432679",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "함원전",
+      "osmId": "way/895432681",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "대조전 서익각",
+      "osmId": "way/895432682",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수라간 행각",
+      "osmId": "way/895432683",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수랏간 목욕탕",
+      "osmId": "way/895432685",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "선평문",
+      "osmId": "way/895432686",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "대조전 동행각",
+      "osmId": "way/895432687",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "대조전 서행각",
+      "osmId": "way/895432689",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "어춘문",
+      "osmId": "way/895432690",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "동춘문",
+      "osmId": "way/895432691",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "추양문",
+      "osmId": "way/895432692",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "천장문",
+      "osmId": "way/895432693",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "희정당 신관",
+      "osmId": "way/895432698",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "희정당 복도",
+      "osmId": "way/895432704",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "원역처소 측간",
+      "osmId": "way/895890309",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "영의사",
+      "osmId": "way/922226671",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "큰대문집",
+      "osmId": "way/966650825",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "자비손한의원",
+      "osmId": "way/966650826",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "mumum guest house",
+      "osmId": "way/966650827",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "단봉문",
+      "osmId": "way/986085455",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쌈지길",
+      "osmId": "relation/14280713",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울노인복지센터",
+      "osmId": "way/1118577996",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "The Prima Hotel Hanok Dambakjae Gahoe",
+      "osmId": "way/1118906967",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "별관",
+      "osmId": "way/1118915987",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "호텔다다인사",
+      "osmId": "way/1140702919",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "숭실사이버대학교 종로캠퍼스",
+      "osmId": "way/1140702936",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "현대뜨레비앙",
+      "osmId": "way/1140702952",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "호텔 아비숑",
+      "osmId": "way/1140702981",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "노블호텔",
+      "osmId": "way/1140702984",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "호텔 피터캣",
+      "osmId": "way/1140705580",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "월하여관",
+      "osmId": "way/1142292111",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "티퍼런스서울",
+      "osmId": "way/1142292149",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "더가든호텔",
+      "osmId": "way/1194929011",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "경운학교",
+      "osmId": "way/1214925487",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "노무현시민센터",
+      "osmId": "way/1214927464",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "ARARIO GALLERY SEOUL",
+      "osmId": "way/1222872599",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "아틀리에",
+      "osmId": "way/1227387533",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "인사동 전통찻집 전통다원",
+      "osmId": "relation/18993544",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "승화루",
+      "osmId": "way/1445743610",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "매표소",
+      "osmId": "way/1530944997",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    }
+  ],
+  "unknowns": "Unnamed and other buildings have no individual architectural rights clearance. Historic age alone does not establish rights in reconstructions or restoration designs."
+}

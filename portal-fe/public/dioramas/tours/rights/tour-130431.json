@@ -1,0 +1,184 @@
+{
+  "siteId": "tour-130431",
+  "title": "전쟁기념관",
+  "reviewDate": "2026-12-29",
+  "mapDataSource": "https://www.openstreetmap.org/copyright",
+  "mapDataLicence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "scope": "OSM geometry licence only. Architectural design, trademarks, text and photographs have separate rights. No photographs are included in this summary.",
+  "permissionFor3DSale": false,
+  "knownArchitecturalReferences": [],
+  "namedModeledBuildings": [
+    {
+      "projectName": "국방부 별관",
+      "osmId": "way/222019377",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "전시실",
+      "osmId": "way/229891120",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "형제의 상",
+      "osmId": "way/229891122",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "뮤지엄카페",
+      "osmId": "way/229995723",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "전사자명비",
+      "osmId": "way/229995726",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "전사자명비",
+      "osmId": "way/229995728",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "뮤지엄웨딩홀",
+      "osmId": "way/229995730",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "참수리 357호정",
+      "osmId": "way/229995732",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "102동",
+      "osmId": "way/363988299",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "A동",
+      "osmId": "way/363988301",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "B동",
+      "osmId": "way/363988302",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "ISEC",
+      "osmId": "way/363988351",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "8th Army HQ",
+      "osmId": "way/364000242",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "국방부 종합민원실",
+      "osmId": "way/364000351",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "서울지방보훈청",
+      "osmId": "way/464442480",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "국방부 조사본부",
+      "osmId": "way/678363200",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "국방컨벤션",
+      "osmId": "way/678363225",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "UNC/CFC/USFK HQ",
+      "osmId": "way/678534817",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "크라운해태제과 본사",
+      "osmId": "way/846842843",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    }
+  ],
+  "unknowns": "Unnamed and other buildings have no individual architectural rights clearance. Historic age alone does not establish rights in reconstructions or restoration designs."
+}

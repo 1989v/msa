@@ -7,7 +7,7 @@ import { useReveal } from '../hooks/useReveal';
 import './PrivacyPage.css';
 
 /** 개정일 — 본문을 고치면 반드시 함께 올린다. 방침은 '언제부터의 약속인지'가 내용의 일부다. */
-const EFFECTIVE_DATE = '2026-12-27';
+const EFFECTIVE_DATE = '2026-12-29';
 const CONTACT_EMAIL = '1989v@naver.com';
 
 /**
@@ -256,7 +256,7 @@ export default function PrivacyPage() {
                   <tr>
                     <td>한국관광공사 오디</td>
                     <td>3D 관광 안내에서 ‘음성 해설 듣기’를 누를 때 공식 플레이어를 불러옵니다. 오디에 IP 주소, 브라우저·기기 정보와 요청한 해설 정보가 전달되며, 오디가 쿠키나 브라우저 저장소를 사용할 수 있습니다. 플레이어에 위치 권한과 자동 재생 권한은 부여하지 않습니다. 닫으면 플레이어 연결을 해제합니다. 오디 링크로 이동할 때도 오디에 접속합니다.</td>
-                    <td><a href="https://www.odii.kr/" target="_blank" rel="noopener noreferrer">오디 공식 사이트의 개인정보 안내 확인</a></td>
+                    <td><a href="https://www.odii.kr/" target="_blank" rel="noopener noreferrer">오디 공식 사이트</a></td>
                   </tr>
                   <tr>
                     <td>OpenFreeMap</td>
@@ -387,7 +387,7 @@ export default function PrivacyPage() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </p>
               <p className="privacy-note">
-                이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
+                2026-12-29 변경: 3D 관광 안내의 위치 사용과 오디 음성 해설 연결 안내를 추가했습니다. 이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
               </p>
             </section>
           </article>

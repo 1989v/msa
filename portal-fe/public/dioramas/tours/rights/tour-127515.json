@@ -1,0 +1,166 @@
+{
+  "siteId": "tour-127515",
+  "title": "대왕암공원",
+  "reviewDate": "2026-12-29",
+  "mapDataSource": "https://www.openstreetmap.org/copyright",
+  "mapDataLicence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "scope": "OSM geometry licence only. Architectural design, trademarks, text and photographs have separate rights. No photographs are included in this summary.",
+  "permissionFor3DSale": false,
+  "knownArchitecturalReferences": [],
+  "namedModeledBuildings": [
+    {
+      "projectName": "Tom n Toms Coffe",
+      "osmId": "way/476492944",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "일산활어회센타(Ilsan Seafood Center)",
+      "osmId": "way/476492953",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "바보형제쭈꾸미(Babo-hyungje Octopus)",
+      "osmId": "way/476492955",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "모비딕(MobyDick)",
+      "osmId": "way/476492957",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "하이루(Hiru)",
+      "osmId": "way/476492959",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "아이스빈일산점(Ice bean)",
+      "osmId": "way/476492962",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "엔제리너스울산일산점Angelinus",
+      "osmId": "way/476492964",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "종로쭈꾸미(Jongro Octopus)",
+      "osmId": "way/476492967",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "텔MVG(Hotel MVG)",
+      "osmId": "way/476492969",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "V Motel",
+      "osmId": "way/476492971",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "유원꽃센타(Yuwon KKot Flower Center)",
+      "osmId": "way/476492981",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "동참개발",
+      "osmId": "way/476492989",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "쉴모텔(Shil Motel)",
+      "osmId": "way/476492990",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "수종어어종인(Sujonga Ur-jongin Seafood)",
+      "osmId": "way/476492991",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "올레모텔(Olleh Motel)",
+      "osmId": "way/476518073",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "타임모텔(Time Motel)",
+      "osmId": "way/476518080",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    },
+    {
+      "projectName": "본관",
+      "osmId": "way/476948376",
+      "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
+      "permissionFor3DSale": false
+    }
+  ],
+  "unknowns": "Unnamed and other buildings have no individual architectural rights clearance. Historic age alone does not establish rights in reconstructions or restoration designs."
+}

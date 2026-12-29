@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import availableSites from './odii-available.json';
 import type { TourPoint } from './types';
 import { odiiWidgetUrl } from './odii-url';
 const SOURCE = 'https://www.data.go.kr/data/15101971/openapi.do';
@@ -16,15 +17,11 @@ export default function OdiiTranscript({ siteId, point, en }: { siteId: string; 
   const [text, setText] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   useEffect(() => {
-    if (!open || !/^[a-zA-Z0-9_-]+$/.test(siteId)) return;
+    if (!open || !availableSites.includes(siteId) || !/^[a-zA-Z0-9_-]+$/.test(siteId)) return;
     const controller = new AbortController();
     setText(null); setPending(true);
     void (async () => {
       try {
-        const availability = await fetch('/dioramas/odii-available.json', { signal: controller.signal });
-        if (!availability.ok) return;
-        const ids: unknown = await availability.json();
-        if (!Array.isArray(ids) || !ids.includes(siteId)) return;
         const response = await fetch(`/dioramas/odii/${siteId}.json`, { signal: controller.signal });
         if (!response.ok) return;
         const value = matchingTranscript(await response.json(), siteId, point, en);

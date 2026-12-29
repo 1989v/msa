@@ -250,6 +250,7 @@ export default function TourViewer({
               ? 'Landmark model. Unmeasured details are interpreted.'
               : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
       </p>
+      <p><a href={`/dioramas/tours/rights/${site.id}.json`}>{en ? 'Architecture references and rights review' : '건축물 출처와 권리 검토'}</a></p>
       <p><a href={`/dioramas/tours/${site.id}.json`} download>{en ? 'Download map data' : '지도 데이터 받기'}</a>{' · '}<a href="/dioramas/tours/LICENSE.txt">{en ? 'Map data licence' : '지도 데이터 이용 조건'}</a></p>
       <p>{en ? 'ODbL applies to the OpenStreetMap data. Guide text and audio have their own sources and terms.' : 'ODbL은 OpenStreetMap 지도 데이터에 적용됩니다. 해설 글과 음성은 각 출처의 이용 조건을 따릅니다.'}</p>
       </details>
