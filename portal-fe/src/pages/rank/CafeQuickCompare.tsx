@@ -321,6 +321,8 @@ export default function CafeQuickCompare({
   const brandGrouped = milkGrouped || keywordGrouped;
   const ResultRows = milkGrouped ? CafeMilkBrandResults : keywordGrouped ? CafeKeywordBrandResults : CafeCompactRows;
   const size = filters.size ?? 20;
+  const onlyBrand = !brandGrouped && filters.brand?.length === 1 ? filters.brand[0] : undefined;
+  const onlyBrandName = onlyBrand && (brands.data?.find(brand => brand.brandSlug === onlyBrand)?.brandName ?? allRows.find(row => row.brandSlug === onlyBrand)?.brandName);
   const temperatureCards = useMemo(() => cafeTemperatureCards(allRows), [allRows]);
   const visibleRows = useMemo(() => temperatureCards.map(card => card.representative), [temperatureCards]);
   const page = Math.min(filters.page ?? 0, Math.max(0, Math.ceil(visibleRows.length / size) - 1));
@@ -1014,6 +1016,7 @@ export default function CafeQuickCompare({
                 filters={filters} page={filters.page ?? 0} size={size} onPage={next => setParams(filterParams({ ...filters, page: next }))}
                 collapseDetails
                 rankOffset={brandGrouped ? 0 : page * size}
+                singleBrand={onlyBrand && onlyBrandName ? { slug: onlyBrand, name: onlyBrandName } : undefined}
                 onOpen={remember}
                 rows={brandGrouped ? visibleRows : pageRows}
                 temperatureCards={temperatureCards}

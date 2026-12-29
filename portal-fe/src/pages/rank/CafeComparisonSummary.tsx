@@ -5,10 +5,10 @@ import { cafeMenuName, recipeSize } from './cafeView';
 import { comparisonMetrics, type cafeComparison } from './cafeComparison';
 import { formatCafeNumber, metricNames, metricUnits } from './cafeView';
 
-export default function CafeComparisonSummary({ comparison, basis, showMax, onShowMax, scope, total, temperatureRows, countLabel = '메뉴' }: { countLabel?: '메뉴' | '레시피'; temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
+export default function CafeComparisonSummary({ hideBrand = false, comparison, basis, showMax, onShowMax, scope, total, temperatureRows, countLabel = '메뉴' }: { hideBrand?: boolean; countLabel?: '메뉴' | '레시피'; temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
   const location = useLocation();
   const [selected, setSelected] = useState<{ label: string; rows: ReturnType<typeof cafeComparison>['rows'] } | null>(null);
-  const recipeName = (row: ReturnType<typeof cafeComparison>['rows'][number]) => [row.brandName, cafeMenuName(row), row.temperature ?? '온도 미표시', recipeSize({ ...row, servingBasis: null })].filter(Boolean).join(' · ');
+  const recipeName = (row: ReturnType<typeof cafeComparison>['rows'][number]) => [hideBrand ? undefined : row.brandName, cafeMenuName(row), row.temperature ?? '온도 미표시', recipeSize({ ...row, servingBasis: null })].filter(Boolean).join(' · ');
   const names = (rows: ReturnType<typeof cafeComparison>['rows']) => `${rows[0] ? recipeName(rows[0]) : ''}${rows.length > 1 ? ` 외 ${rows.length - 1}개 레시피` : ''}`;
   const optionRows = temperatureRows ?? comparison.rows;
   const temperatures = ['ICE', 'HOT'].map(temperature => `${temperature} ${optionRows.filter(row => row.temperature === temperature).length}개`);

@@ -1071,3 +1071,30 @@ it('titles a drink detail with its brand and menu while keeping it out of the in
   await waitFor(() => expect(document.title).toBe('브랜드 바닐라라떼 카페인·당류·칼로리 | 1989v 랭킹'));
   expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
 });
+
+it('names the cafe once above the list instead of on every card when a single cafe is chosen', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디', drinkName: '딸기스무디' }), fixture({ drinkKey: 'two', menuName: '말차 라떼', drinkName: '말차라떼' })],
+    totalElements: 2, page: 0, size: 20,
+  });
+  setup('/cafe?brand=a');
+  const table = await screen.findByRole('table', { name: /카페별 영양정보 비교/ });
+  expect(screen.getByRole('heading', { level: 2, name: '브랜드' })).toBeVisible();
+  expect(screen.getByText('음료 2개')).toBeInTheDocument();
+  expect(within(table).queryByText('브랜드')).toBeNull();
+  expect(within(table).getByText('딸기 스무디').tagName).toBe('STRONG');
+  expect(screen.queryByText(/브랜드 · (딸기 스무디|말차 라떼)/)).toBeNull();
+});
+
+it('keeps the cafe name on each card when more than one cafe is chosen', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디' }), fixture({ drinkKey: 'two', brandSlug: 'b', brandName: '다른 카페', menuName: '말차 라떼' })],
+    totalElements: 2, page: 0, size: 20,
+  });
+  setup('/cafe?brand=a&brand=b');
+  const table = await screen.findByRole('table', { name: /카페별 영양정보 비교/ });
+  expect(within(table).getByText('브랜드').tagName).toBe('STRONG');
+  expect(within(table).getByText('다른 카페')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { level: 2, name: '브랜드' })).toBeNull();
+});
+
