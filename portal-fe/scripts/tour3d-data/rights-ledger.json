@@ -386,8 +386,158 @@
       "photoReviews": [
         {
           "attractionId": "8654",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/91/3536791_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/91/3536791_image3_1.jpg",
+              "serial": "3536791_2",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/92/3536792_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/92/3536792_image3_1.jpg",
+              "serial": "3536792_7",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/93/3536793_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/93/3536793_image3_1.jpg",
+              "serial": "3536793_6",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/95/3536795_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/95/3536795_image3_1.jpg",
+              "serial": "3536795_9",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/96/3536796_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/96/3536796_image3_1.jpg",
+              "serial": "3536796_5",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/97/3536797_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/97/3536797_image3_1.jpg",
+              "serial": "3536797_1",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/98/3536798_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/98/3536798_image3_1.jpg",
+              "serial": "3536798_3",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/99/3536799_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/99/3536799_image3_1.jpg",
+              "serial": "3536799_8",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/00/3536800_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/00/3536800_image3_1.jpg",
+              "serial": "3536800_4",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/88/3536788_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/88/3536788_image3_1.jpg",
+              "serial": "3536788_10",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/89/3536789_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/89/3536789_image3_1.jpg",
+              "serial": "3536789_11",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/90/3536790_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/90/3536790_image3_1.jpg",
+              "serial": "3536790_12",
+              "contentId": "126511",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126511",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/94/3536794_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/94/3536794_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "13865",
@@ -956,8 +1106,92 @@
       "photoReviews": [
         {
           "attractionId": "7861",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/32/3482232_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/32/3482232_image2_1.jpg",
+              "serial": "3482232_6",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/33/3482233_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/33/3482233_image2_1.jpg",
+              "serial": "3482233_5",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3482234_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/34/3482234_image2_1.jpg",
+              "serial": "3482234_4",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3482235_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3482235_image2_1.jpg",
+              "serial": "3482235_3",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/36/3482236_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/36/3482236_image2_1.jpg",
+              "serial": "3482236_2",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3482238_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3482238_image2_1.jpg",
+              "serial": "3482238_1",
+              "contentId": "126484",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126484",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/37/3482237_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/37/3482237_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "14396",
@@ -1106,8 +1340,125 @@
       "photoReviews": [
         {
           "attractionId": "77",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3577707_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3577707_image3_1.jpg",
+              "serial": "3577707_1",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3577708_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3577708_image3_1.jpg",
+              "serial": "3577708_6",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3577709_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3577709_image3_1.jpg",
+              "serial": "3577709_4",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3577710_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3577710_image3_1.jpg",
+              "serial": "3577710_3",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/11/3577711_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/11/3577711_image3_1.jpg",
+              "serial": "3577711_9",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/12/3577712_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/12/3577712_image3_1.jpg",
+              "serial": "3577712_5",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/13/3577713_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/13/3577713_image3_1.jpg",
+              "serial": "3577713_7",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/14/3577714_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/14/3577714_image3_1.jpg",
+              "serial": "3577714_8",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/15/3577715_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/15/3577715_image3_1.jpg",
+              "serial": "3577715_2",
+              "contentId": "127454",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "127454",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3577706_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3577706_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "13863",
@@ -1759,8 +2110,257 @@
       "photoReviews": [
         {
           "attractionId": "9",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/37/3539637_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/37/3539637_image2_1.jpg",
+              "serial": "3539637_6",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3539638_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/38/3539638_image2_1.jpg",
+              "serial": "3539638_7",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3539639_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3539639_image2_1.jpg",
+              "serial": "3539639_9",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/40/3539640_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/40/3539640_image2_1.jpg",
+              "serial": "3539640_4",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/41/3539641_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/41/3539641_image2_1.jpg",
+              "serial": "3539641_8",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/42/3539642_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/42/3539642_image2_1.jpg",
+              "serial": "3539642_5",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/43/3539643_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/43/3539643_image2_1.jpg",
+              "serial": "3539643_3",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/44/3539644_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/44/3539644_image2_1.jpg",
+              "serial": "3539644_2",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/57/3539657_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/57/3539657_image2_1.jpg",
+              "serial": "3539657_1",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/45/3539645_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/45/3539645_image2_1.jpg",
+              "serial": "3539645_10",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/46/3539646_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/46/3539646_image2_1.jpg",
+              "serial": "3539646_11",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/47/3539647_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/47/3539647_image2_1.jpg",
+              "serial": "3539647_12",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/48/3539648_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/48/3539648_image2_1.jpg",
+              "serial": "3539648_13",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/49/3539649_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/49/3539649_image2_1.jpg",
+              "serial": "3539649_14",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/50/3539650_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/50/3539650_image2_1.jpg",
+              "serial": "3539650_15",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/51/3539651_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/51/3539651_image2_1.jpg",
+              "serial": "3539651_16",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/52/3539652_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/52/3539652_image2_1.jpg",
+              "serial": "3539652_17",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3539653_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3539653_image2_1.jpg",
+              "serial": "3539653_18",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/54/3539654_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/54/3539654_image2_1.jpg",
+              "serial": "3539654_19",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3539655_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3539655_image2_1.jpg",
+              "serial": "3539655_20",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3539658_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3539658_image2_1.jpg",
+              "serial": "3539658_21",
+              "contentId": "126485",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126485",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/56/3539656_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/56/3539656_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -2086,8 +2686,92 @@
       "photoReviews": [
         {
           "attractionId": "9856",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3539607_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3539607_image3_1.jpg",
+              "serial": "3539607_6",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3539608_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3539608_image3_1.jpg",
+              "serial": "3539608_3",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3539609_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3539609_image3_1.jpg",
+              "serial": "3539609_4",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3539610_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3539610_image3_1.jpg",
+              "serial": "3539610_5",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/11/3539611_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/11/3539611_image3_1.jpg",
+              "serial": "3539611_1",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/12/3539612_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/12/3539612_image3_1.jpg",
+              "serial": "3539612_2",
+              "contentId": "2470006",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "2470006",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3539606_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3539606_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -3396,8 +4080,81 @@
       "photoReviews": [
         {
           "attractionId": "9407",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/95/3548995_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/95/3548995_image3_1.jpg",
+              "serial": "3548995_1",
+              "contentId": "264311",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/97/3548997_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/97/3548997_image3_1.jpg",
+              "serial": "3548997_3",
+              "contentId": "264311",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/98/3548998_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/98/3548998_image3_1.jpg",
+              "serial": "3548998_2",
+              "contentId": "264311",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/99/3548999_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/99/3548999_image3_1.jpg",
+              "serial": "3548999_4",
+              "contentId": "264311",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/00/3549000_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/00/3549000_image3_1.jpg",
+              "serial": "3549000_5",
+              "contentId": "264311",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "264311",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/96/3548996_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/96/3548996_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -3407,8 +4164,103 @@
       "photoReviews": [
         {
           "attractionId": "99",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/04/3412104_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/04/3412104_image3_1.JPG",
+              "serial": "3412104_1",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/05/3412105_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/05/3412105_image3_1.JPG",
+              "serial": "3412105_2",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3412106_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3412106_image3_1.JPG",
+              "serial": "3412106_3",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3412107_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3412107_image3_1.JPG",
+              "serial": "3412107_4",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3412108_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/08/3412108_image3_1.JPG",
+              "serial": "3412108_5",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3412109_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/09/3412109_image3_1.JPG",
+              "serial": "3412109_6",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3412110_image2_1.JPG",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/10/3412110_image3_1.JPG",
+              "serial": "3412110_7",
+              "contentId": "264353",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "264353",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/03/3412103_image2_1.JPG",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/03/3412103_image3_1.JPG",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         }
       ]
     },
@@ -4828,8 +5680,92 @@
       "photoReviews": [
         {
           "attractionId": "8667",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/58/3534558_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/58/3534558_image3_1.jpg",
+              "serial": "3534558_3",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/59/3534559_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/59/3534559_image3_1.jpg",
+              "serial": "3534559_4",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/60/3534560_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/60/3534560_image3_1.jpg",
+              "serial": "3534560_5",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/62/3534562_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/62/3534562_image3_1.jpg",
+              "serial": "3534562_2",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/63/3534563_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/63/3534563_image3_1.jpg",
+              "serial": "3534563_1",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/64/3534564_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/64/3534564_image3_1.jpg",
+              "serial": "3534564_6",
+              "contentId": "1030763",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "1030763",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3534561_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3534561_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "14395",
@@ -4849,8 +5785,125 @@
       "photoReviews": [
         {
           "attractionId": "7538",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/02/3494802_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/02/3494802_image2_1.jpg",
+              "serial": "3494802_5",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/03/3494803_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/03/3494803_image2_1.jpg",
+              "serial": "3494803_8",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/05/3494805_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/05/3494805_image2_1.jpg",
+              "serial": "3494805_6",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/06/3494806_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/06/3494806_image2_1.jpg",
+              "serial": "3494806_7",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/07/3494807_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/07/3494807_image2_1.jpg",
+              "serial": "3494807_9",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/84/3512484_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/84/3512484_image2_1.jpg",
+              "serial": "3512484_1",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3512485_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3512485_image2_1.jpg",
+              "serial": "3512485_2",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/86/3512486_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/86/3512486_image2_1.jpg",
+              "serial": "3512486_3",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3512487_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3512487_image2_1.jpg",
+              "serial": "3512487_4",
+              "contentId": "2661405",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "2661405",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3512483_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3512483_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "13960",
@@ -5680,8 +6733,92 @@
       "photoReviews": [
         {
           "attractionId": "7455",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3500987_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3500987_image2_1.jpg",
+              "serial": "3500987_3",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3500988_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3500988_image2_1.jpg",
+              "serial": "3500988_5",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3500989_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3500989_image2_1.jpg",
+              "serial": "3500989_1",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3500990_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3500990_image2_1.jpg",
+              "serial": "3500990_2",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3500992_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3500992_image2_1.jpg",
+              "serial": "3500992_4",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/93/3500993_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/93/3500993_image2_1.jpg",
+              "serial": "3500993_6",
+              "contentId": "128021",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "128021",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3500991_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3500991_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         },
         {
           "attractionId": "14369",
@@ -6843,8 +7980,59 @@
       "photoReviews": [
         {
           "attractionId": "9000",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/70/3376570_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/70/3376570_image3_1.jpg",
+              "serial": "3376570_7",
+              "contentId": "128866",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/73/3376573_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/73/3376573_image3_1.jpg",
+              "serial": "3376573_1",
+              "contentId": "128866",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/74/3376574_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/74/3376574_image3_1.jpg",
+              "serial": "3376574_8",
+              "contentId": "128866",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "128866",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/72/3376572_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/72/3376572_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -6949,8 +8137,70 @@
       "photoReviews": [
         {
           "attractionId": "8655",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/62/3355162_image2_1.JPG",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/62/3355162_image2_1.JPG",
+              "serial": "3355162_1",
+              "contentId": "126490",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/63/3355163_image2_1.JPG",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/63/3355163_image2_1.JPG",
+              "serial": "3355163_2",
+              "contentId": "126490",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/64/3355164_image2_1.JPG",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/64/3355164_image2_1.JPG",
+              "serial": "3355164_3",
+              "contentId": "126490",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/65/3355165_image2_1.JPG",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/65/3355165_image2_1.JPG",
+              "serial": "3355165_4",
+              "contentId": "126490",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126490",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3355161_image2_1.JPG",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3355161_image3_1.JPG",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -6960,8 +8210,147 @@
       "photoReviews": [
         {
           "attractionId": "7637",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/84/3512684_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/84/3512684_image2_1.jpg",
+              "serial": "3512684_9",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3512685_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3512685_image2_1.jpg",
+              "serial": "3512685_8",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/86/3512686_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/86/3512686_image2_1.jpg",
+              "serial": "3512686_7",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3512687_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3512687_image2_1.jpg",
+              "serial": "3512687_6",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3512688_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3512688_image2_1.jpg",
+              "serial": "3512688_5",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3512689_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/89/3512689_image2_1.jpg",
+              "serial": "3512689_4",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3512690_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/90/3512690_image2_1.jpg",
+              "serial": "3512690_3",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3512691_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3512691_image2_1.jpg",
+              "serial": "3512691_2",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3512692_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3512692_image2_1.jpg",
+              "serial": "3512692_1",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3512683_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3512683_image2_1.jpg",
+              "serial": "3512683_10",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3512682_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3512682_image2_1.jpg",
+              "serial": "3512682_11",
+              "contentId": "2608977",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "2608977",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/93/3512693_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/93/3512693_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         }
       ]
     },
@@ -8420,8 +9809,103 @@
       "photoReviews": [
         {
           "attractionId": "7812",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3493281_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3493281_image2_1.jpg",
+              "serial": "3493281_7",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3493282_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/3493282_image2_1.jpg",
+              "serial": "3493282_6",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3493283_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3493283_image2_1.jpg",
+              "serial": "3493283_5",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3493377_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/3493377_image2_1.jpg",
+              "serial": "3493377_4",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/79/3493379_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/79/3493379_image2_1.jpg",
+              "serial": "3493379_3",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/80/3493380_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/80/3493380_image2_1.jpg",
+              "serial": "3493380_2",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3493381_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3493381_image2_1.jpg",
+              "serial": "3493381_1",
+              "contentId": "126479",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126479",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/78/3493378_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/78/3493378_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -8537,8 +10021,81 @@
       "photoReviews": [
         {
           "attractionId": "92",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/03/3571603_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/03/3571603_image3_1.jpg",
+              "serial": "3571603_3",
+              "contentId": "1131275",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/04/3571604_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/04/3571604_image3_1.jpg",
+              "serial": "3571604_1",
+              "contentId": "1131275",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/05/3571605_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/05/3571605_image3_1.jpg",
+              "serial": "3571605_4",
+              "contentId": "1131275",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3571606_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/06/3571606_image3_1.jpg",
+              "serial": "3571606_5",
+              "contentId": "1131275",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3571607_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/07/3571607_image3_1.jpg",
+              "serial": "3571607_2",
+              "contentId": "1131275",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "1131275",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/02/3571602_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/02/3571602_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -8548,8 +10105,25 @@
       "photoReviews": [
         {
           "attractionId": "8698",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126514",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/27/2536327_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/27/2536327_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         },
         {
           "attractionId": "13963",
@@ -8838,8 +10412,125 @@
       "photoReviews": [
         {
           "attractionId": "7822",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/52/3494352_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/52/3494352_image2_1.jpg",
+              "serial": "3494352_3",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3494353_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/53/3494353_image2_1.jpg",
+              "serial": "3494353_4",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/54/3494354_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/54/3494354_image2_1.jpg",
+              "serial": "3494354_1",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3494355_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3494355_image2_1.jpg",
+              "serial": "3494355_2",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/56/3494356_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/56/3494356_image2_1.jpg",
+              "serial": "3494356_9",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/57/3494357_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/57/3494357_image2_1.jpg",
+              "serial": "3494357_5",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3494358_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/58/3494358_image2_1.jpg",
+              "serial": "3494358_6",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/59/3494359_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/59/3494359_image2_1.jpg",
+              "serial": "3494359_7",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/60/3494360_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/60/3494360_image2_1.jpg",
+              "serial": "3494360_8",
+              "contentId": "126517",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126517",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3421439_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3421439_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type1"
+          }
         }
       ]
     },
@@ -9425,8 +11116,37 @@
       "photoReviews": [
         {
           "attractionId": "8",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/36/3499336_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/36/3499336_image2_1.jpg",
+              "serial": "3499336_1",
+              "contentId": "126848",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "126848",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3499335_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3499335_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         }
       ]
     },
@@ -9436,8 +11156,70 @@
       "photoReviews": [
         {
           "attractionId": "8279",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3365492_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3365492_image2_1.jpg",
+              "serial": "3365492_1",
+              "contentId": "1997221",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/94/3365494_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/94/3365494_image2_1.jpg",
+              "serial": "3365494_2",
+              "contentId": "1997221",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/95/3365495_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/95/3365495_image2_1.jpg",
+              "serial": "3365495_3",
+              "contentId": "1997221",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/96/3365496_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/96/3365496_image2_1.jpg",
+              "serial": "3365496_4",
+              "contentId": "1997221",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "1997221",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3365491_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3365491_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         },
         {
           "attractionId": "13756",
@@ -13347,8 +15129,125 @@
       "photoReviews": [
         {
           "attractionId": "774",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/70/4104170_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/70/4104170_image2_1.jpg",
+              "serial": "4104170_2",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/71/4104171_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/71/4104171_image2_1.jpg",
+              "serial": "4104171_7",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/72/4104172_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/72/4104172_image2_1.jpg",
+              "serial": "4104172_3",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/73/4104173_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/73/4104173_image2_1.jpg",
+              "serial": "4104173_8",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/74/4104174_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/74/4104174_image2_1.jpg",
+              "serial": "4104174_5",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/75/4104175_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/75/4104175_image2_1.jpg",
+              "serial": "4104175_9",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/76/4104176_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/76/4104176_image2_1.jpg",
+              "serial": "4104176_6",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/77/4104177_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/4104177_image2_1.jpg",
+              "serial": "4104177_1",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "https://tong.visitkorea.or.kr/cms/resource/78/4104178_image2_1.jpg",
+              "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/78/4104178_image2_1.jpg",
+              "serial": "4104178_4",
+              "contentId": "125449",
+              "copyrightCode": "Type3",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type3",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "125449",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/56/2612856_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/56/2612856_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         }
       ]
     },
@@ -16446,8 +18345,92 @@
       "photoReviews": [
         {
           "attractionId": "8553",
-          "status": "missing-record",
-          "photos": []
+          "status": "metadata-only",
+          "photos": [
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/37/3029037_image2_1.jpg",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/37/3029037_image3_1.jpg",
+              "serial": "3029037_4",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/60/3422660_image2_1.png",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/60/3422660_image3_1.png",
+              "serial": "3422660_2",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3422661_image2_1.png",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/61/3422661_image3_1.png",
+              "serial": "3422661_3",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/62/3422662_image2_1.png",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/62/3422662_image3_1.png",
+              "serial": "3422662_6",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/67/3422667_image2_1.png",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/67/3422667_image3_1.png",
+              "serial": "3422667_8",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            },
+            {
+              "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/59/3422659_image2_1.png",
+              "thumbnailUrl": "http://tong.visitkorea.or.kr/cms/resource/59/3422659_image3_1.png",
+              "serial": "3422659_10",
+              "contentId": "128526",
+              "copyrightCode": "Type1",
+              "identityStatus": "exact-content-id",
+              "rightsStatus": "metadata-type-Type1",
+              "copyrightHolder": "not-supplied",
+              "permissionFor3DSale": false
+            }
+          ],
+          "linkageBasis": "registered Korean source content ID",
+          "source": "TOURAPI",
+          "contentId": "128526",
+          "language": "ko",
+          "sourceModifiedAt": null,
+          "imageUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/62/2612562_image2_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          },
+          "thumbnailUrl": {
+            "sourceUrl": "http://tong.visitkorea.or.kr/cms/resource/62/2612562_image3_1.jpg",
+            "exactImageMatch": false,
+            "rightsStatus": "unknown-unmatched-representative-image",
+            "parentCopyrightCode": "Type3"
+          }
         },
         {
           "attractionId": "13735",
@@ -17715,6 +19698,6 @@
   "counts": {
     "sites": 105,
     "languageRecords": 159,
-    "availableRecords": 138
+    "availableRecords": 159
   }
 }
