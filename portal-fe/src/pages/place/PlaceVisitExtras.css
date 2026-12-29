@@ -1,0 +1,47 @@
+.place-visit-extras {
+  margin-block: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.place-visit-extras h3 {
+  font-size: 1rem;
+  margin-block: 1rem 0.25rem;
+}
+.place-visit-extras p {
+  margin-block: 0.35rem;
+}
+.place-visit-extras ul {
+  padding-inline-start: 1.25rem;
+}
+.place-visit-extras li {
+  margin-block: 0.75rem;
+}
+.place-visit-extras details {
+  margin-block: 1rem;
+}
+.place-visit-extras summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+}
+.place-visit-extras input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0.5rem;
+}
+.place-visit-trails {
+  max-height: 24rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.place-visit-extras a {
+  color: var(--ko-accent-text);
+  text-decoration: underline;
+}

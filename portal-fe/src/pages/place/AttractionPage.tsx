@@ -1,3 +1,5 @@
+import PlaceVisitExtras from './PlaceVisitExtras';
+import PlaceOdiiIntro from './PlaceOdiiIntro';
 import PhotoCredit from './PhotoCredit';
 import { canDecoratePhoto } from './photoRights';
 import { AttractionDiorama } from './GyeongjuDiorama';
@@ -660,6 +662,9 @@ export default function AttractionPage() {
                   </div>
                 )}
               </div>
+              <AttractionDiorama attraction={attraction} lang={lang} compact />
+              <PlaceOdiiIntro attraction={attraction} lang={lang} />
+              <PlaceVisitExtras key={attraction.id} attraction={attraction} lang={lang} />
               {/* 원천 개요는 평문이 아니다 — <br>·HTML 엔티티가 섞여 오고 국문은 \n 이 온다.
                   overviewText 가 태그·엔티티를 풀고 줄바꿈만 남기며, CSS 가 그것을 살린다. */}
               {overviewText(attraction.overview) && (
@@ -752,11 +757,11 @@ export default function AttractionPage() {
                       );
                     })()}
                     <PhotoCredit image={shown} lang={lang} />
-                    <AttractionDiorama attraction={attraction} lang={lang} />
+
                   </div>
                 </>
               )}
-              {!shown && <><p className="place-empty">{L.noPhotos}</p><AttractionDiorama attraction={attraction} lang={lang} /></>}
+              {!shown && <p className="place-empty">{L.noPhotos}</p>}
               <div className="place-detail-side">
                 {/* 행사 · 숙박 · 여행코스는 일반 이용 안내 대신 유형별 절이다 — 파생 값(이용시간·요금·주차)이
                     같은 원문 키에서 와서 두 번 나가기 때문이다. 서버 렌더와 같은 제목·라벨·순서. */}
