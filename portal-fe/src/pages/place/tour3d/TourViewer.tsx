@@ -1,3 +1,4 @@
+import GuideMapBoundary from './GuideMapBoundary';
 import { guideIntroEn } from './guide-intro-en';
 import { useQuery } from '@tanstack/react-query';
 import { X, RotateCcw, MapPin, SlidersHorizontal, Landmark, Trees, ChevronRight, ArrowLeft } from 'lucide-react';
@@ -9,7 +10,7 @@ import TourIntroduction from './TourIntroduction';
 import NearbyGuide from './NearbyGuide';
 import { koreaSeason } from './season';
 import { pointTitle } from './heading';
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import KhSheet from '../../../components/shell/KhSheet';
 import type { PlaceLang } from '../../../api/placeApi';
 import type { Site } from './types';
@@ -28,6 +29,7 @@ export default function TourViewer({
   onClose: () => void;
 }) {
   const [displayLang, setDisplayLang] = useState(lang);
+  const [shareCopied, setShareCopied] = useState(false);
   const en = displayLang === 'en';
   const detailId = en && site.alternateId ? site.alternateId : site.attractionId;
   const detailLang = en && site.alternateId ? 'en' : 'ko';
@@ -41,7 +43,21 @@ export default function TourViewer({
   const intro = overviewText((!en || detailLang === 'en') ? introduction?.overview ?? '' : '') || (en ? guideIntroEn[site.id] ?? '' : '');
   const terrainSupported = hasTerrainElevation(site.id);
   const siteTitle = en ? site.titleEn || site.title : site.title;
-  const [selected, select] = useState('');
+  const [selected, setSelected] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('point');
+    return site.points.find(p => p.id === id)?.id ?? '';
+  });
+  const select = (id: string) => {
+    setSelected(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set('point', id); else url.searchParams.delete('point');
+    window.history.replaceState(window.history.state, '', url);
+  };
+  useEffect(() => {
+    const restore = () => setSelected(site.points.find(p => p.id === new URLSearchParams(window.location.search).get('point'))?.id ?? '');
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [site.points]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const filtered = filterGuides(site.points, query, category);
@@ -81,6 +97,14 @@ export default function TourViewer({
     <KhSheet label={`${siteTitle} 3D`} onClose={onClose} className="kh-sheet--dialog tour3d-dialog tour3d-viewer">
       <header className="tour3d-header">
       <h2>{siteTitle}</h2>
+      <button type="button" onClick={() => {
+        const url = new URL(window.location.pathname, window.location.origin);
+        url.searchParams.set('tour3d', site.id);
+        if (selected) url.searchParams.set('point', selected);
+        if (navigator.share) void navigator.share({ title: siteTitle, url: url.href }).catch(() => {});
+        else void navigator.clipboard?.writeText(url.href).then(() => setShareCopied(true)).catch(() => {});
+      }}>{en ? 'Share guide' : '해설 공유'}</button>
+      {shareCopied && <span role="status">{en ? 'Link copied' : '링크를 복사했습니다'}</span>}
       <div className="tour3d-header-actions">
       <div className="tour3d-language" role="group" aria-label={en ? 'Guide language' : '해설 언어'}>
         <button type="button" aria-pressed={!en} onClick={() => setDisplayLang('ko')}>KO</button>
@@ -91,7 +115,7 @@ export default function TourViewer({
       </header>
       <div className="tour3d-explorer">
       <div className="tour3d-map-panel">
-      <Suspense fallback={<p role="status">{en ? 'Loading 3D…' : '3D 지도를 불러오는 중…'}</p>}>
+      <GuideMapBoundary en={en}><Suspense fallback={<p role="status">{en ? 'Loading 3D…' : '3D 지도를 불러오는 중…'}</p>}>
         <TourCanvas
           site={site}
           selected={selected}
@@ -104,7 +128,7 @@ export default function TourViewer({
           english={en}
           onBuildingGuides={setHasBuildingGuides}
         />
-      </Suspense>
+      </Suspense></GuideMapBoundary>
       <p className="tour3d-attribution">
         ©{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">

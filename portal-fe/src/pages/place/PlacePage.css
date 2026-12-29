@@ -3513,3 +3513,11 @@ html:has(.place-action-bar) .favorite-resume-notice {
 .place-quick-detail-actions > .place-chip { flex: 0 0 auto; max-width: 100%; }
 .place-quick-detail-actions > .place-tour-actions { margin: 0; min-width: 0; max-width: 100%; }
 .place-quick-detail-actions .place-tour-action { padding-inline: 0; }
+
+.place-suggest-item[aria-selected="true"] {
+  background: var(--ko-surface-2);
+  outline: 2px solid var(--ko-accent-primary);
+  outline-offset: -2px;
+}
+.tour3d-header { flex-wrap: wrap; }
+.tour3d-header > h2 { min-width: 0; overflow-wrap: anywhere; }

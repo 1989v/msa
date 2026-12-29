@@ -1,7 +1,11 @@
+import RegionDioramaMap from './RegionDioramaMap';
+import { activityRegion, itineraryIntent } from './searchIntent';
+import { searchTourPoints, tourNameExact } from './tour3d/search';
+import { openTourPoint } from './tour3d/TourEntry';
 import TourDirectory from './tour3d/TourEntry';
 import { AttractionDiorama, GyeongjuRegionDiorama } from './GyeongjuDiorama';
 import { JejuRegionDiorama, isJejuContext } from './JejuDiorama';
-import RegionDioramaMap from './RegionDioramaMap';
+
 import { isGyeongjuContext } from './gyeongjuCatalogue';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import MarketMapBadge from './MarketMapBadge';
@@ -391,6 +395,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const [skipConditions, setSkipConditions] = useState<{ for: string; params: string[] } | null>(
     restored?.skipConditions ?? null,
   );
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const composing = useRef(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showSuggest, setShowSuggest] = useState(false);
   const [category, setCategory] = useState<string | null>(restored?.category ?? null);
@@ -439,7 +445,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const [mapMoved, setMapMoved] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   // 데스크톱 전용 — 목록 열을 접어 지도를 넓힌다. 모바일은 목록이 항상 지도 아래에 있다.
-  const [listOpen, setListOpen] = useState(() => detailReturn != null || window.innerWidth > 900);
+  const [listOpen, setListOpen] = useState(() => true);
   const [regionSheetOpen, setRegionSheetOpen] = useState(false);
   // KhSheet 는 onClose 가 바뀔 때마다 패널로 포커스를 옮긴다 — closeFilterSheet 와 같은 이유로 고정한다
   const closeRegionSheet = useCallback(() => setRegionSheetOpen(false), []);
@@ -504,6 +510,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
   const query: AttractionQuery = useMemo(
     () => ({
+      view: 'map' as const,
       keyword: keyword || undefined,
       lang,
       // 두 축을 같이 보내지 않는다 — 어느 쪽이 이기는지 서버도 호출자도 모른다 (ADR-0071 §9)
@@ -513,7 +520,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       // 분류를 안 고르면 관광 분류 전체 — 음식·쇼핑은 목록에 올리지 않는다.
       // 검색어가 있으면 끝나지 않은 행사도 더한다 — 「보령 머드축제」를 친 사람이 0건을 받지 않게 (ADR-0071 §5)
       // 전통시장도 더한다 — 「광명시장」을 친 사람이 시장을 받게. 쇼핑(상점)은 더하지 않는다.
-      category: category ?? (keyword ? [...SIGHT_CATEGORIES, EVENT_CATEGORY, MARKET_CATEGORY] : SIGHT_CATEGORIES).join(','),
+      category: category ?? (keyword ? [...SIGHT_CATEGORIES, EVENT_CATEGORY, MARKET_CATEGORY, ...(itineraryIntent(keyword) ? ['course'] : [])] : SIGHT_CATEGORIES).join(','),
       lat: geo?.lat,
       lng: geo?.lng,
       radiusKm: geo?.radiusKm,
@@ -1382,12 +1389,14 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       setSuggestions([]);
       return;
     }
+    let current = true;
+    setActiveSuggestion(-1);
     const timer = setTimeout(() => {
       suggestPlaces(q, lang, 8)
-        .then((items) => setSuggestions(items))
-        .catch(() => setSuggestions([]));
+        .then((items) => { if (current) setSuggestions(items); })
+        .catch(() => { if (current) setSuggestions([]); });
     }, 200);
-    return () => clearTimeout(timer);
+    return () => { current = false; clearTimeout(timer); };
   }, [keywordInput, lang]);
 
   // 지역 레벨별 반경(km) — 선택 시 지도 이동 + 반경 검색 (서버 캡 50km)
@@ -1417,15 +1426,29 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sidoCode, selectDetail]);
 
+  const pointMatches = searchTourPoints(keywordInput).slice(0, 8);
   const runKeywordSearch = useCallback(() => {
+    if (composing.current) return;
+    const exactPoints = searchTourPoints(keywordInput).filter(({ point }) => [point.title, point.titleEn ?? ''].some(name => tourNameExact(name, keywordInput)));
+    const exactPoint = exactPoints.length === 1 ? exactPoints[0] : undefined;
+    if (exactPoint) { openTourPoint(exactPoint.site, exactPoint.point.id); setShowSuggest(false); return; }
     setShowSuggest(false);
     triggerRef.current = 'submit';
     changedRef.current = ['keyword'];
+    const mayInfer = !sidoCode || autoRegionRef.current;
     if (keywordInput.trim()) changedRef.current.push(...releaseAutoRegion());
+    const inferred = activityRegion(keywordInput);
+    const targetName = inferred === '경주' ? '경상북도' : inferred;
+    const region = targetName && sidoRegions?.find(r => r.name.startsWith(targetName) || r.name === targetName);
+    if (mayInfer && region) {
+      setSidoCode(region.code); setSigunguCode(inferred === '경주' ? '130' : null); setAreaCode(null);
+      autoRegionRef.current = true;
+      changedRef.current.push('sidoCode');
+    }
     setKeyword(keywordInput.trim());
     setGeo(null);
     setPage(0);
-  }, [keywordInput, releaseAutoRegion]);
+  }, [keywordInput, releaseAutoRegion, sidoCode, sidoRegions]);
 
   const searchThisArea = useCallback(() => {
     const map = mapRef.current;
@@ -1555,26 +1578,53 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               value={keywordInput}
               onChange={(e) => {
                 setKeywordInput(e.target.value);
+                setActiveSuggestion(-1);
+                setSuggestions([]);
                 setShowSuggest(true);
               }}
               onFocus={() => setShowSuggest(true)}
               onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
               placeholder={L.searchPlaceholder}
               aria-label={L.searchPlaceholder}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSuggest && (suggestions.length + pointMatches.length > 0)}
+              aria-controls="place-suggestions"
+              aria-activedescendant={activeSuggestion >= 0 ? `place-suggestion-${activeSuggestion}` : undefined}
+              onCompositionStart={() => { composing.current = true; }}
+              onCompositionEnd={() => { composing.current = false; }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || composing.current) return;
+                const count = pointMatches.length + suggestions.length;
+                if (event.key === 'Escape') { setShowSuggest(false); setActiveSuggestion(-1); }
+                if (count && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+                  event.preventDefault(); setShowSuggest(true);
+                  setActiveSuggestion(i => (i + (event.key === 'ArrowDown' ? 1 : -1) + count) % count);
+                }
+                if (event.key === 'Enter' && showSuggest && activeSuggestion >= 0) {
+                  event.preventDefault();
+                  const match = pointMatches[activeSuggestion];
+                  if (match) { openTourPoint(match.site, match.point.id); setShowSuggest(false); }
+                  else { const suggestion = suggestions[activeSuggestion - pointMatches.length]; if (suggestion) pickSuggestion(suggestion); }
+                }
+              }}
               autoComplete="off"
             />
-            {showSuggest && suggestions.length > 0 && (
-              <ul className="place-suggest" role="listbox">
-                {suggestions.map((s) => (
+            {showSuggest && (suggestions.length + pointMatches.length > 0) && (
+              <ul id="place-suggestions" className="place-suggest" role="listbox">
+                {pointMatches.map(({ site, point }, index) => <li key={`${site.id}-${point.id}`} id={`place-suggestion-${index}`} className="place-suggest-item" role="option" aria-selected={activeSuggestion === index} onPointerDown={event => event.preventDefault()} onClick={() => { openTourPoint(site, point.id); setShowSuggest(false); }}>
+                  <span className="place-suggest-title">{lang === 'en' ? point.titleEn || point.title : point.title}</span>
+                  <span className="place-suggest-local">{lang === 'en' ? site.titleEn || site.title : site.title}</span>
+                </li>)}
+                {suggestions.map((s, index) => (
                   <li
                     key={`${s.type}-${s.id}`}
                     className="place-suggest-item"
                     role="option"
-                    aria-selected="false"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      pickSuggestion(s);
-                    }}
+                    id={`place-suggestion-${pointMatches.length + index}`}
+                    aria-selected={activeSuggestion === pointMatches.length + index}
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={() => pickSuggestion(s)}
                   >
                     <span className={`place-suggest-type ${s.type === 'REGION' ? 'region' : ''}`}>
                       {s.type === 'REGION'
@@ -1759,8 +1809,9 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         )}
       </div>
 
-      {showDioramaDirectory && <RegionDioramaMap lang={lang} />}
+      
 
+      {showDioramaDirectory && <RegionDioramaMap lang={lang} />}
       <main
         className={[
           'place-body',
@@ -1773,7 +1824,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       >
         {/* 지도 상태의 결과 패널은 같은 목록 칸을 지도 아래쪽에 앉힌 것이다 — 목록을 두 번 그리지 않는다 */}
         <div className={listFirst && mobileView === 'map' ? 'place-list-col place-results-panel' : 'place-list-col'}>
-          {(showDioramaDirectory || new URLSearchParams(window.location.search).has('tour3d') || (!keyword && Boolean(sidoCode))) && <TourDirectory lang={lang} sidoCode={sidoCode || undefined} /> }
+          <TourDirectory lang={lang} sidoCode={sidoCode || undefined} visible={!showDioramaDirectory && !keyword && Boolean(sidoCode)} />
           {/* 접기 토글은 데스크톱 전용 — 모바일 목록은 지도 아래에 항상 있다 */}
           {!isMobile && (
             <button

@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { Attraction, PlaceLang } from '../../../api/placeApi';
+import { siteInRegion } from './search';
 import { matchingSite, sites } from './catalogue';
 import type { Site } from './types';
 const TourViewer = lazy(() => import('./TourViewer'));
@@ -26,6 +27,14 @@ function subscribe(listener: () => void) {
     if (!subscribers.size) window.removeEventListener('popstate', notify);
   };
 }
+export function openTourPoint(site: Site, point?: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('tour3d', site.id);
+  if (point) url.searchParams.set('point', point);
+  else url.searchParams.delete('point');
+  window.history.pushState({ ...window.history.state, tourOverlay: true }, '', url);
+  notify();
+}
 function useTour() {
   const [host] = useState(() => Symbol('tour-host'));
   useSyncExternalStore(subscribe, () => version);
@@ -39,18 +48,13 @@ function useTour() {
   }, [host]);
   const close = useCallback(() => {
     const url = new URL(window.location.href);
+    if (window.history.state?.tourOverlay) { window.history.back(); return; }
     url.searchParams.delete('tour3d');
+    url.searchParams.delete('point');
     window.history.replaceState(window.history.state, '', url);
     notify();
   }, []);
-  const open = (site: Site) => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get('tour3d') !== site.id) {
-      url.searchParams.set('tour3d', site.id);
-      window.history.pushState(window.history.state, '', url);
-    }
-    notify();
-  };
+  const open = (site: Site) => openTourPoint(site);
   const id = new URLSearchParams(window.location.search).get('tour3d');
   return {
     site:
@@ -137,21 +141,23 @@ export function TourAttractionEntry({
 export default function TourDirectory({
   lang,
   sidoCode,
+  visible = true,
 }: {
   lang: PlaceLang;
   sidoCode?: string;
+  visible?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState('');
   const [expanded, setExpanded] = useState(false);
   const tour = useTour();
   const available = sites.filter(
-    (site) => !sidoCode || site.sidoCode === sidoCode,
+    (site) => siteInRegion(site.sidoCode, sidoCode),
   );
-  if (!available.length) return null;
+
   return (
     <section className="place-diorama tour3d-directory">
-      <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <details hidden={!visible || !available.length} onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>
           {lang === 'en' ? 'Explore places in 3D' : '관광지 3D 둘러보기'}
         </summary>

@@ -16,7 +16,7 @@ function render(ui: ReactElement) {
   return baseRender(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
 }
 vi.mock('../../../../api/placeApi', () => ({ fetchAttraction: vi.fn().mockResolvedValue({ overview: 'A cached introduction.' }) }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); window.history.replaceState(null, '', '/'); });
 const site: Site = { id: 'sample', title: '경복궁', region: '서울', sidoCode: '11', lat: 37.5796, lon: 126.977, radius: 650, aliases: [], contentIds: [], level: 'map', points: [
   { id: 'one', title: '광화문', lat: 37.576, lon: 126.977, titleEn: 'Gwanghwamun', descriptionEn: 'The southern gate of the palace.', description: '경복궁 남쪽의 정문입니다.', sourceUrl: 'https://www.odii.kr/story/1', audioUrl: 'https://www.odii.kr/story/1' },
   { id: 'two', title: '근정전', lat: 37.578, lon: 126.977, description: '경복궁의 정전입니다.', sourceUrl: 'https://www.royalpalace.go.kr/', audioUrl: 'https://www.odii.kr/story/2' },
@@ -213,4 +213,13 @@ it('shows a site-specific English introduction without using its Korean detail c
   render(<TourViewer site={{ ...site, id: 'tour-127642', attractionId: '4490', points: [] }} lang="en" onClose={() => {}} />);
   expect(screen.getByText(/Built in 1405, Changdeokgung/)).toBeInTheDocument();
   expect(screen.queryByText('A cached introduction.')).toBeNull();
+});
+
+it('opens a shared point and preserves it when switching languages', async () => {
+  window.history.replaceState(null, '', '/?tour3d=sample&point=one');
+  render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
+  expect(screen.getByText('경복궁 남쪽의 정문입니다.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+  expect(screen.getByText('The southern gate of the palace.')).toBeInTheDocument();
+  expect(new URLSearchParams(window.location.search).get('point')).toBe('one');
 });
