@@ -17,7 +17,7 @@ export default function OdiiTranscript({ siteId, point, en }: { siteId: string; 
   const [text, setText] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   useEffect(() => {
-    if (!open || !availableSites.includes(siteId) || !/^[a-zA-Z0-9_-]+$/.test(siteId)) return;
+    if (!open || !(availableSites as readonly string[]).includes(siteId) || !/^[a-zA-Z0-9_-]+$/.test(siteId)) return;
     const controller = new AbortController();
     setText(null); setPending(true);
     void (async () => {

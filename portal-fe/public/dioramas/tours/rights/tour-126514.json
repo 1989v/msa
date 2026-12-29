@@ -288,14 +288,12 @@
       "permissionFor3DSale": false
     },
     {
-      "projectName": "Dongdaemun Design Plaza",
+      "projectName": "DDP 패션몰",
       "osmId": "way/382947007",
       "geometryBasis": "OpenStreetMap footprint; application simplification; no architectural drawing licensed",
-      "designer": "Zaha Hadid",
-      "architectureSources": [
-        "https://english.seoul.go.kr/dongdaemun-design-plaza-unveils-its-futuristic-design/"
-      ],
-      "designCopyrightStatus": "designer attribution verified; copyright owner, term and reproduction permission unverified",
+      "designer": null,
+      "architectureSources": [],
+      "designCopyrightStatus": "unverified; ODbL does not license the building design",
       "permissionFor3DSale": false
     },
     {
