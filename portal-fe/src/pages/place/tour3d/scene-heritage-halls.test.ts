@@ -6,7 +6,9 @@ import {cityGateFrame,addIndividualHeritage} from './scene-heritage'
 import {heritageFootprintPieces,traditionalProfiles} from './scene-heritage-halls'
 import {pointInRing,SceneGeometry} from './scene-geometry'
 it('models all selected exact profiles from real maps without classifying neighbours',()=>{
- const buildings=Object.values(import.meta.glob('../../../../public/dioramas/tours/*.json',{eager:true,import:'default'})).flatMap(d=>(d as {buildings:typeof school.buildings}).buildings)
+ const scenes=Object.values(import.meta.glob(['../../../../public/dioramas/tours/tour-*.json','../../../../public/dioramas/tours/gyeongbokgung.json'],{eager:true,import:'default'}))
+ expect(scenes).toHaveLength(105)
+ const buildings=scenes.flatMap(d=>(d as {buildings:typeof school.buildings}).buildings)
  for(const id of Object.keys(traditionalProfiles)){
   const b=buildings.find(b=>b.osm===id)!;expect(b,id).toBeDefined()
   const g=new SceneGeometry();g.currentOsm=id;expect(addIndividualHeritage(g,b)).toBe(true)
