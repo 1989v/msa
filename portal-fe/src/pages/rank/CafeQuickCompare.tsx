@@ -990,13 +990,23 @@ export default function CafeQuickCompare({
               >
                 상세 조건 초기화
               </button>
-              <nav className="cafe-quick-chips" aria-label="다른 음료 추천">
-                {shortcutEntries.slice(0, 3).map((term) => (
-                  <button key={term.key} onClick={() => choose(term.query)}>
-                    {term.label}
-                  </button>
-                ))}
-              </nav>
+              {catalogue.data?.suggestions?.length ? (
+                <nav className="cafe-quick-chips" aria-label="비슷한 이름의 음료">
+                  {catalogue.data.suggestions.map((name) => (
+                    <button key={name} onClick={() => choose(name)}>
+                      {name}
+                    </button>
+                  ))}
+                </nav>
+              ) : (
+                <nav className="cafe-quick-chips" aria-label="다른 음료 추천">
+                  {shortcutEntries.slice(0, 3).map((term) => (
+                    <button key={term.key} onClick={() => choose(term.query)}>
+                      {term.label}
+                    </button>
+                  ))}
+                </nav>
+              )}
             </div>
           ) : (
             <>

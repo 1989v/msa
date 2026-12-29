@@ -1628,26 +1628,56 @@ export function peerPromptsMeta() {
  */
 export const CAFE_INDEX_MIN_BRANDS = 5;
 
+const CAFE_HUB_NAME = '카페 음료 성분 비교';
+const cafeTrail = (...rest) => breadcrumbJsonLd('ko', [{ name: RANK_SITE_NAME, url: rankUrl('/') }, { name: CAFE_HUB_NAME, url: rankUrl('/cafe') }, ...rest]);
+
 /** Cafe owns its canonical entry; query combinations and individual variants stay out of the index.
- * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number }} options
+ * `detailName` 은 상세 화면의 브랜드와 메뉴 이름이다. 상세는 색인하지 않고 탭 제목과 공유 제목만 음료에 맞춘다.
+ * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number, detailName?: string }} options
  */
-export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0 } = {}) {
+export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0, detailName = undefined } = {}) {
   if (drinkName) {
+    const canonical = rankUrl(`/cafe/drink/${encodeURIComponent(drinkName)}`);
     return {
       title: `${drinkName} 카페인·당류·칼로리 카페별 비교 | 1989v 랭킹`,
       description: `카페마다 다른 ${drinkName} 성분을 비교합니다. 브랜드와 식약처가 공개한 영양정보의 카페인·당류·칼로리를 1회 제공량과 100ml 기준으로 확인하세요.`,
-      canonical: rankUrl(`/cafe/drink/${encodeURIComponent(drinkName)}`),
+      canonical,
       noindex: filtered || brandCount < CAFE_INDEX_MIN_BRANDS,
       image: ogCardUrl(RANK_ORIGIN, 'rank'),
+      jsonLd: [cafeTrail({ name: `${drinkName} 카페별 비교`, url: canonical })],
     };
   }
   return {
-    title: '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
-    description: '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드와 식약처가 공개한 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
+    title: detail && detailName ? `${detailName} 카페인·당류·칼로리 | 1989v 랭킹` : '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
+    description: detail && detailName
+      ? `${detailName} 한 잔의 카페인·당류·칼로리를 브랜드와 식약처가 공개한 영양정보로 확인하세요.`
+      : '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드와 식약처가 공개한 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',
     canonical: rankUrl(drinkKey ? `/cafe/drinks/${encodeURIComponent(drinkKey)}` : '/cafe'),
     noindex: filtered || detail,
     image: ogCardUrl(RANK_ORIGIN, 'rank'),
+    jsonLd: filtered || detail ? [] : [cafeTrail()],
   };
+}
+
+/**
+ * 음료 비교 페이지 아래에 함께 걸 다른 음료 이름. 이름에 같은 낱말이 길게 겹치는 음료를 먼저, 모자라면 파는 곳이 많은 순으로 채운다.
+ * @param {string} drinkName
+ * @param {{ drinkName: string, brandCount: number }[]} names
+ */
+export function cafeRelatedDrinkNames(drinkName, names, limit = 8) {
+  const overlap = (other) => {
+    let longest = 0;
+    for (let start = 0; start < drinkName.length; start++) {
+      for (let end = start + longest + 1; end <= drinkName.length && other.includes(drinkName.slice(start, end)); end++) longest = end - start;
+    }
+    return longest;
+  };
+  return names
+    .filter((n) => n.drinkName !== drinkName)
+    .map((n) => ({ name: n.drinkName, shared: overlap(n.drinkName), brands: n.brandCount }))
+    .sort((a, b) => (b.shared >= 2 ? b.shared : 0) - (a.shared >= 2 ? a.shared : 0) || b.brands - a.brands || a.name.localeCompare(b.name, 'ko'))
+    .slice(0, limit)
+    .map((n) => n.name);
 }
 
 export function rankBoardMeta(board) {

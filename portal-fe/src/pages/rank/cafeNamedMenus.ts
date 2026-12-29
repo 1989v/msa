@@ -12,7 +12,7 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function namedCatalogueMatch(row: CafeDrink, brand: string, menu: string, filters: CafeFilters) {
   if (row.brandSlug !== brand || needsCustomizedNutrition(filters)) return false;
   if (filters.brand?.length && !filters.brand.includes(brand)) return false;
-  if (filters.temperature && row.temperature !== filters.temperature) return false;
+  if (filters.temperature && row.temperature && row.temperature !== filters.temperature) return false;
   if (filters.sizeLabel && row.sizeLabel !== filters.sizeLabel) return false;
   if (filters.group && !(Array.isArray(filters.group) ? filters.group : [filters.group]).includes(row.drinkGroup)) return false;
   let name = row.menuName.normalize('NFKC').trim();

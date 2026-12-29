@@ -814,6 +814,10 @@
 .cafe-legal p { margin: 0; }
 .cafe-legal nav { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .cafe-legal a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cafe-related-drinks { margin-block: 16px 8px; }
+.cafe-related-drinks h2 { margin: 0; font-size: 14px; }
+.cafe-related-drinks nav { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.cafe-related-drinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cafe-daily-caffeine { color: var(--cafe-caffeine-text); background: var(--cafe-caffeine-bg); padding: 8px 12px; border-radius: 8px; }
 .cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
 

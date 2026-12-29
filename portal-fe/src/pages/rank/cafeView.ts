@@ -15,6 +15,14 @@ export const volumeLabel = (drink: Pick<CafeDrink, 'sizeLabel' | 'cupVolumeMl' |
   const amount = verifiedCafeVolume(drink) ? `${drink.cupVolumeMl}ml` : weight ? `${weight}g` : '용량 미표시';
   return drink.sizeLabel && drink.sizeLabel !== amount ? `${drink.sizeLabel} · ${amount}` : amount;
 };
+/** 이름 앞의 크기·온도 표시가 같은 줄에 따로 나오는 크기·온도와 같으면 이름에서는 뺀다. */
+export const cafeMenuName = (drink: Pick<CafeDrink, 'menuName'> & { sizeLabel?: string | null; temperature?: string | null }): string => {
+  let name = drink.menuName.trim();
+  if (drink.sizeLabel && name.toUpperCase().startsWith(`(${drink.sizeLabel.toUpperCase()})`)) name = name.slice(drink.sizeLabel.length + 2).trim();
+  const temperature = drink.temperature === 'HOT' ? /^HOT\s+/i : drink.temperature === 'ICE' ? /^(?:ICED|ICE)\s+/i : null;
+  if (temperature) name = name.replace(temperature, '');
+  return name || drink.menuName;
+};
 /** Comparison rows carry no serving weight, so a weight-based recipe shows only its size name here. */
 export const recipeSize = (row: Parameters<typeof volumeLabel>[0]) => row.volumeSource === 'WEIGHT_ESTIMATE' ? row.sizeLabel : volumeLabel(row);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caffeineLabel, isCaffeineNone, recipeSize, volumeLabel } from '../cafeView';
+import { cafeMenuName, caffeineLabel, isCaffeineNone, recipeSize, volumeLabel } from '../cafeView';
 
 describe('카페인 상태 구분', () => {
   it('없음 필터에는 공식 0과 디카페인만 들어가며 미공개는 제외한다', () => {
@@ -66,4 +66,12 @@ it('비교 요약은 중량으로만 공개된 음료를 용량 미표시로 적
   const row = { cupVolumeMl: null, volumeMl: null, servingBasis: null };
   expect(recipeSize({ ...row, sizeLabel: 'Tall', volumeSource: 'WEIGHT_ESTIMATE' })).toBe('Tall');
   expect(recipeSize({ ...row, sizeLabel: null, volumeSource: 'NONE' })).toBe('용량 미표시');
+});
+
+it('drops a leading size and temperature from a menu name only when the same card already states them', () => {
+  expect(cafeMenuName({ menuName: '(L) HOT 카페 아메리카노', sizeLabel: 'L', temperature: 'HOT' })).toBe('카페 아메리카노');
+  expect(cafeMenuName({ menuName: '(EX) ICED 연유 카페 라떼', sizeLabel: 'EX', temperature: 'ICE' })).toBe('연유 카페 라떼');
+  expect(cafeMenuName({ menuName: '(L) HOT 카페 아메리카노', sizeLabel: null, temperature: null })).toBe('(L) HOT 카페 아메리카노');
+  expect(cafeMenuName({ menuName: 'HOT 초코', sizeLabel: 'R', temperature: 'ICE' })).toBe('HOT 초코');
+  expect(cafeMenuName({ menuName: '아이스크림 라떼', sizeLabel: 'R', temperature: 'ICE' })).toBe('아이스크림 라떼');
 });

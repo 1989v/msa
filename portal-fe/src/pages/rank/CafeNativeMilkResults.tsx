@@ -20,7 +20,7 @@ function nativeMilkMatches(row: CafeDrink, filters: CafeFilters) {
   if (milk?.status !== 'native' || !milk.sourceUrl || !milk.checkedAt || !isCafeAlternativeMilk(milk.nativeMilk ?? null)) return false;
   if (filters.milkOption && milk.nativeMilk !== filters.milkOption) return false;
   if (filters.brand?.length && !filters.brand.includes(row.brandSlug)) return false;
-  if (filters.temperature && row.temperature !== filters.temperature || filters.sizeLabel && row.sizeLabel !== filters.sizeLabel) return false;
+  if (filters.temperature && row.temperature && row.temperature !== filters.temperature || filters.sizeLabel && row.sizeLabel !== filters.sizeLabel) return false;
   if (filters.group && !(Array.isArray(filters.group) ? filters.group : [filters.group]).includes(row.drinkGroup)) return false;
   if (filters.caffeineStatus?.length && !filters.caffeineStatus.includes(row.caffeineStatus)) return false;
   if (filters.caffeine && !(filters.caffeine === 'none' ? ['ZERO', 'DECAF'].includes(row.caffeineStatus) : filters.caffeine === 'zero' ? row.caffeineStatus === 'ZERO' : filters.caffeine === 'decaf' ? row.caffeineStatus === 'DECAF' : row.caffeineStatus !== 'UNDISCLOSED' && (row.caffeineMg ?? 0) > 0)) return false;

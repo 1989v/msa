@@ -28,6 +28,7 @@ vi.mock("../../../api/rankingApi", () => ({
   fetchCafeAreas: vi.fn(),
   searchCafeNearby: vi.fn(),
   fetchCafeDrinkNames: vi.fn(),
+  fetchCafeSharedDrinkNames: vi.fn(),
   fetchCafeComparison: vi.fn(),
   fetchCafeBrands: vi.fn(),
   fetchCafeCollection: vi.fn(),
@@ -124,6 +125,7 @@ function setup(path = "/cafe", props: Parameters<typeof CafePage>[0] = {}) {
   return router;
 }
 beforeEach(() => {
+  vi.mocked(api.fetchCafeSharedDrinkNames).mockResolvedValue([]);
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   vi.mocked(api.fetchCafeShortcuts).mockResolvedValue({
     source: "COLD_START",
@@ -1021,4 +1023,51 @@ it('puts the trademark notice and policy links on the mobile home', () => {
   const policy = screen.getByRole('navigation', { name: '정책과 출처' });
   expect(within(policy).getByRole('link', { name: '개인정보처리방침' })).toHaveAttribute('href', '/privacy');
   expect(within(policy).getByRole('link', { name: '데이터 출처' })).toHaveAttribute('href', '/data-sources');
+});
+
+it('offers the near-identical names the search returned instead of the fixed three when nothing matched', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200, suggestions: ['아메리카노'] });
+  setup('/cafe?q=아메리카느');
+  const similar = await screen.findByRole('navigation', { name: '비슷한 이름의 음료' });
+  expect(within(similar).getAllByRole('button').map(button => button.textContent)).toEqual(['아메리카노']);
+  expect(screen.queryByRole('navigation', { name: '다른 음료 추천' })).toBeNull();
+});
+
+it('says a menu states no temperature only while a temperature is chosen, and drops a size and temperature prefix repeated on the same card', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [
+      fixture({ drinkKey: 'plain', menuName: '딸기 스무디', drinkName: '딸기스무디', temperature: null, caffeineStatus: 'DISCLOSED' }),
+      fixture({ drinkKey: 'prefixed', brandSlug: 'b', brandName: '이디야', menuName: '(L) ICED 딸기 스무디', drinkName: '딸기스무디', sizeLabel: 'L', caffeineStatus: 'DISCLOSED' }),
+    ],
+    totalElements: 2, page: 0, size: 20,
+  });
+  setup('/cafe?q=딸기&temperature=ICE');
+  expect(await screen.findByText('온도 미표시 · R · 414ml')).toBeInTheDocument();
+  expect(screen.getByText('ICE · L · 414ml')).toBeInTheDocument();
+  expect(screen.queryByText('(L) ICED 딸기 스무디')).toBeNull();
+});
+
+it('leaves the temperature unsaid on a card when no temperature is chosen', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ menuName: '딸기 스무디', temperature: null, caffeineStatus: 'DISCLOSED' })], totalElements: 1, page: 0, size: 20 });
+  setup('/cafe?q=딸기');
+  expect(await screen.findByText('R · 414ml')).toBeInTheDocument();
+  expect(screen.queryByText('온도 미표시 · R · 414ml')).toBeNull();
+});
+
+it('links a drink comparison to other drink comparisons, closest names first', async () => {
+  vi.mocked(api.fetchCafeSharedDrinkNames).mockResolvedValue([
+    { drinkName: '카페라떼', brandCount: 32, rowCount: 127 }, { drinkName: '아메리카노', brandCount: 29, rowCount: 110 }, { drinkName: '꿀아메리카노', brandCount: 5, rowCount: 9 },
+  ]);
+  setup('/cafe/drink/아메리카노');
+  const related = await screen.findByRole('navigation', { name: '다른 음료 비교' });
+  expect(within(related).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+    ['꿀아메리카노', `/cafe/drink/${encodeURIComponent('꿀아메리카노')}`], ['카페라떼', `/cafe/drink/${encodeURIComponent('카페라떼')}`],
+  ]);
+  expect(api.fetchCafeSharedDrinkNames).toHaveBeenCalledWith(5);
+});
+
+it('titles a drink detail with its brand and menu while keeping it out of the index', async () => {
+  setup('/cafe/drinks/key');
+  await waitFor(() => expect(document.title).toBe('브랜드 바닐라라떼 카페인·당류·칼로리 | 1989v 랭킹'));
+  expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
 });

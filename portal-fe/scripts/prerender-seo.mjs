@@ -98,6 +98,7 @@ import {
   rankHubMeta,
   peerPromptsMeta,
   cafeMeta,
+  cafeRelatedDrinkNames,
   CAFE_INDEX_MIN_BRANDS,
   rankUrl,
   BLOG_ORIGIN,
@@ -2255,13 +2256,20 @@ export function cafeDrinkPath(drinkName) {
   return `/cafe/drink/${encodeURIComponent(drinkName)}`;
 }
 
+/** 그 음료의 대표 메뉴 가운데 가장 최근에 확인한 날. 자료가 없으면 lastmod 를 싣지 않는다. */
+export function cafeDrinkLastmod(drink) {
+  const dates = (drink.brands ?? []).map((b) => b.representative?.checkedAt).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? ''));
+  return dates.length ? dates.sort().at(-1) : undefined;
+}
+
 export function rankSitemapEntries(boards, cafeDrinks = []) {
+  const cafeLastmod = cafeDrinks.map(cafeDrinkLastmod).filter(Boolean).sort().at(-1);
   return [
     { loc: rankUrl('/'), priority: '0.9' },
     { loc: rankUrl('/events'), priority: '0.8' },
-    { loc: rankUrl('/cafe'), priority: '0.7' },
+    { loc: rankUrl('/cafe'), priority: '0.7', lastmod: cafeLastmod },
     { loc: rankUrl('/prompts'), priority: '0.7' },
-    ...cafeDrinks.map((d) => ({ loc: rankUrl(cafeDrinkPath(d.drinkName)), priority: '0.6' })),
+    ...cafeDrinks.map((d) => ({ loc: rankUrl(cafeDrinkPath(d.drinkName)), priority: '0.6', lastmod: cafeDrinkLastmod(d) })),
     ...boards.map((b) => ({ loc: rankUrl(`/boards/${b.slug}`), priority: '0.6' })),
   ];
 }
@@ -2316,7 +2324,7 @@ async function renderRankHub(shell, boards = [], cafeDrinks = []) {
   for (const drink of cafeDrinks) {
     // nginx 는 디코딩한 경로로 파일을 찾는다 — 파일 이름은 음료명 그대로다.
     if (drink.drinkName.includes('/')) continue;
-    await emit(`prerender/_hosts/${RANK_HOST}/cafe/drink/${drink.drinkName}.html`, renderCafeDrinkHtml(shell, drink));
+    await emit(`prerender/_hosts/${RANK_HOST}/cafe/drink/${drink.drinkName}.html`, renderCafeDrinkHtml(shell, drink, cafeDrinks));
   }
 }
 
@@ -2333,7 +2341,7 @@ export function renderCafeHtml(shell, cafeDrinks = []) {
   const meta = cafeMeta();
   return compose(shell, {
     lang: 'ko', title: meta.title, description: meta.description, canonical: meta.canonical,
-    siteName: RANK_SITE_NAME, image: meta.image,
+    siteName: RANK_SITE_NAME, image: meta.image, jsonLd: meta.jsonLd,
     body: shellBody('<h1>카페 음료 성분 비교</h1><p>' + escapeHtml(meta.description) + '</p><h2>당류, 카페인, 칼로리 한눈에 비교해 보세요!</h2><p><a href="/cafe/search">음료 검색</a> · <a href="/cafe/filter">조건별로 찾아보기</a></p>' + cafeDrinkLinks(cafeDrinks) + '<p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p>'),
   });
 }
@@ -2349,8 +2357,11 @@ function cafeAmount(value, unit) {
 }
 
 /** 음료 하나의 카페별 비교 — 화면(`/cafe/drink/:name`)과 같은 비교 API 의 대표 메뉴를 표로 싣는다. */
-export function renderCafeDrinkHtml(shell, drink) {
+export function renderCafeDrinkHtml(shell, drink, cafeDrinks = []) {
   const meta = cafeMeta({ drinkName: drink.drinkName, brandCount: drink.brandCount });
+  const related = cafeRelatedDrinkNames(drink.drinkName, cafeDrinks)
+    .map((name) => `<li><a href="${escapeHtml(cafeDrinkPath(name))}">${escapeHtml(name)} 카페별 비교</a></li>`)
+    .join('');
   const rows = drink.brands
     .map((b) => {
       const r = b.representative ?? {};
@@ -2361,13 +2372,14 @@ export function renderCafeDrinkHtml(shell, drink) {
     .join('');
   return compose(shell, {
     lang: 'ko', title: meta.title, description: meta.description, canonical: meta.canonical,
-    siteName: RANK_SITE_NAME, image: meta.image,
+    siteName: RANK_SITE_NAME, image: meta.image, jsonLd: meta.jsonLd,
     body: shellBody(
       `<h1>${escapeHtml(drink.drinkName)} 카페별 비교</h1><p>${escapeHtml(meta.description)}</p>` +
         `<table><caption>카페 ${drink.brandCount}곳의 대표 ${escapeHtml(drink.drinkName)} · 1회 제공량 기준</caption>` +
         `<thead><tr><th scope="col">카페</th><th scope="col">메뉴</th><th scope="col">온도·사이즈</th><th scope="col">카페인</th><th scope="col">당류</th><th scope="col">칼로리</th></tr></thead>` +
         `<tbody>${rows}</tbody></table>` +
         '<p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p>' +
+        (related ? `<h2>다른 음료 비교</h2><ul>${related}</ul>` : '') +
         '<p><a href="/cafe">카페 음료 성분 비교</a> · <a href="/cafe/search">다른 음료 검색</a></p>',
     ),
   });

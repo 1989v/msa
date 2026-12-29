@@ -31,7 +31,8 @@ import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
 import { useSeo } from "../../seo/useSeo";
 import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeMeta } from "../../seo/copy.mjs";
-import { cafeMetric, cafeNutrientValue, metricNames, volumeLabel } from "./cafeView";
+import { cafeMenuName, cafeMetric, cafeNutrientValue, metricNames, volumeLabel } from "./cafeView";
+import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
@@ -196,6 +197,7 @@ export default function CafePage({
     cafeMeta({
       detail: !!drinkKey,
       drinkKey,
+      detailName: detail.data ? `${detail.data.brandName} ${cafeMenuName(detail.data)}` : undefined,
       drinkName: comparedName,
       brandCount: comparedBrandCount,
       filtered: drinkName
@@ -411,7 +413,7 @@ export default function CafePage({
                     />
                     <div>
                       <p>{detail.data.brandName}</p>
-                      <h1>{detail.data.menuName}</h1>
+                      <h1>{cafeMenuName(detail.data)}</h1>
                     </div>
                   </div>
                 </section>
@@ -637,6 +639,7 @@ export default function CafePage({
             }
             onNearbyOpen={onNearbyOpen}
           />
+          {comparedName && <CafeRelatedDrinks drinkName={comparedName} />}
           {isHome && <CafeDailyReference />}
           {isHome && !desktop && (
             <footer className="cafe-legal">

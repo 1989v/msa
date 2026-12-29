@@ -585,6 +585,12 @@ noindex를 낸다. 바뀐 뒤 일반 카페 메타를 내면 프리렌더 HTML(�
 프리렌더와 sitemap은 `/api/v1/ranking/cafe/drink-names?minBrands=`로 기준을 넘는 이름 전체를 받는다.
 검색어 없는 `drink-names`는 자동완성용이라 스무 개에서 끊긴다.
 
+음료 비교 주소끼리는 「다른 음료 비교」로 잇는다. 프리렌더 HTML과 렌더링 뒤 화면이 같은 함수
+(`cafeRelatedDrinkNames`)로 이름을 고른다. 이름에 같은 낱말이 길게 겹치는 음료가 먼저고, 모자라면
+파는 곳이 많은 순으로 채운다. `/cafe`와 음료 비교 주소는 경로 표시(BreadcrumbList)를 싣고, 조건이
+붙은 주소와 상세에는 싣지 않는다. sitemap의 `lastmod`는 그 음료의 대표 메뉴 가운데 가장 최근 확인일이다.
+상세(`/cafe/drinks/:key`)는 계속 색인하지 않고 제목만 브랜드와 메뉴 이름으로 바꾼다.
+
 
 ### 페이지별 PWA 설치 (2026-10-22)
 
