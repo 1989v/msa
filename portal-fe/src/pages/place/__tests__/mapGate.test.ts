@@ -17,6 +17,12 @@ beforeEach(() => permit.mockReset());
 afterEach(() => { Reflect.deleteProperty(window, 'naver'); naverScripts().forEach((script) => script.remove()); });
 
 describe('어느 지도를 띄울지', () => {
+  it('free-only mode never reserves quota or loads paid scripts even with permission available', async () => {
+    withNaver(); permit.mockResolvedValue('NAVER');
+    expect(await loadMapSdk('ko', { freeOnly: true })).toBe(open);
+    expect(permit).not.toHaveBeenCalled();
+    expect(naverScripts()).toHaveLength(0);
+  });
   it('허가를 받으면 네이버를 띄우고, 지도를 띄울 때마다 다시 묻는다', async () => {
     const naver = withNaver(); permit.mockResolvedValue('NAVER');
     expect(await loadMapSdk('ko')).toBe(naver);

@@ -441,6 +441,8 @@ export const STAY_CATEGORY = 'stay';
 export const AMENITY_CATEGORIES = ['shopping', 'food', 'market'] as const;
 
 export interface AttractionQuery {
+  /** Hub map/list projection; detail and other consumers retain the full response. */
+  view?: 'map';
   eventCategory?: EventCategoryCode;
   keyword?: string;
   lang: PlaceLang;
@@ -500,6 +502,7 @@ export interface AttractionQuery {
 
 export const searchAttractions = async (query: AttractionQuery): Promise<AttractionSearchResult> => {
   const params = new URLSearchParams({ lang: query.lang });
+  if (query.view) params.set('view', query.view);
   if (query.keyword) params.set('keyword', query.keyword);
   if (query.areaCode) params.set('areaCode', query.areaCode);
   if (query.sidoCode) params.set('sidoCode', query.sidoCode);

@@ -1,6 +1,6 @@
 import { radiusFromBounds } from './googleMaps';
 import type { MapSdk, SdkMap } from './maps/mapEngine';
-import { loadMapSdk, mapsEnabled } from './maps/mapGate';
+import { loadMapSdk } from './maps/mapGate';
 import './placeMap.css';
 
 /**
@@ -60,7 +60,7 @@ type MountOptions = {
   onError: () => void;
 };
 
-export const placeMapEnabled = mapsEnabled;
+export const placeMapEnabled = (): boolean => true;
 
 /** 한 번 누르면 SDK 와 버튼이 차례로 알려 온다 — 이 시간 안의 두 번째는 같은 누름이다. */
 const SAME_PRESS_MS = 300;
@@ -231,7 +231,7 @@ function moveWithTwoFingers(host: HTMLElement, sdk: MapSdk, map: SdkMap, lang: '
 export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => void {
   let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
   let releaseTouch: (() => void) | undefined; let presses: ReturnType<typeof createPressResolver> | undefined;
-  loadMapSdk(options.lang).then((sdk) => {
+  loadMapSdk(options.lang, { freeOnly: true }).then((sdk) => {
     if (disposed) return;
     const canObserve = typeof ResizeObserver !== 'undefined';
     const create = () => {

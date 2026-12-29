@@ -85,3 +85,16 @@ describe('SIGHT_CATEGORIES — 정의는 copy.mjs 한 곳', () => {
     expect(api.SIGHT_CATEGORIES).toBe(copy.SIGHT_CATEGORIES);
   });
 });
+
+
+describe('hub map projection', () => {
+  afterEach(() => get.mockReset());
+  it('opts in explicitly and leaves existing consumers on the full response', async () => {
+    get.mockResolvedValue({ data: { data: { attractions: [] } } });
+    await searchAttractions({ lang: 'ko', category: 'history', view: 'map' });
+    expect(sentParams().get('view')).toBe('map');
+    get.mockClear();
+    await searchAttractions({ lang: 'ko', category: 'history' });
+    expect(sentParams().has('view')).toBe(false);
+  });
+});

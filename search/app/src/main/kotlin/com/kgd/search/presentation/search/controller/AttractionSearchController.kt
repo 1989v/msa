@@ -81,6 +81,7 @@ class AttractionSearchController(
         @RequestParam(required = false) skipCondition: List<String>?,
         // Exact TourAPI source classification. Unknown codes are rejected, never interpreted as text.
         @RequestParam(required = false) eventCategory: String? = null,
+        @RequestParam(required = false) view: String? = null,
     ): ApiResponse<AttractionSearchResponse> {
         val selectedEventCategory = eventCategory?.let { code ->
             EventCategory.entries.find { it.code == code }
@@ -116,7 +117,7 @@ class AttractionSearchController(
                 eventCategory = selectedEventCategory,
             )
         )
-        return ApiResponse.success(AttractionSearchResponse.of(result))
+        return ApiResponse.success(AttractionSearchResponse.of(result, lean = view == "map"))
     }
 
     /** 상세 — 색인은 하루 한 번 바뀌므로 엣지가 1시간 쥔다 (ADR-0105). 404 에는 붙이지 않는다(예외 경로). */

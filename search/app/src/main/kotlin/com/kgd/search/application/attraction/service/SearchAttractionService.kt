@@ -239,7 +239,7 @@ class SearchAttractionService(
         pageable: PageRequest,
         keyword: String,
     ): Page<AttractionSearchPort.AttractionHit> =
-        PageImpl(AttractionCoVisit.orderSameNames(page.content, keyword) { it.document }, pageable, page.totalElements)
+        PageImpl(AttractionCoVisit.exactNamesFirst(AttractionCoVisit.orderSameNames(page.content, keyword) { it.document }, keyword) { it.document }, pageable, page.totalElements)
 
     private fun emptyResult(pageable: PageRequest, reason: SearchAttractionUseCase.ZeroReason): SearchAttractionUseCase.Result {
         val page = PageImpl(emptyList<Any>(), pageable, 0)

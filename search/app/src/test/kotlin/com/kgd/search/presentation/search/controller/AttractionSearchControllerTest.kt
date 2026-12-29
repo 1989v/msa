@@ -33,6 +33,25 @@ class AttractionSearchControllerTest : BehaviorSpec({
 
     beforeTest { clearMocks(search) }
 
+    given("opt-in map projection") {
+        val attraction = SearchAttractionUseCase.AttractionSearchResult(
+            id = "1", contentId = "1", lang = "ko", title = "test", latitude = 37.0, longitude = 127.0,
+            links = "links", imagesRaw = "images", introRaw = "intro", infoRaw = "info",
+            source = "TOURAPI", copyrightDivCd = "1", imageUrl = "photo", overview = "summary",
+        )
+        then("only opt-in clears raw data while keeping attribution and legacy response") {
+            every { search.execute(any()) } returns result().copy(attractions = listOf(attraction))
+            val lean = json.readTree(mvc.perform(get("/api/search/attractions").param("view", "map")).andReturn().response.contentAsString)["data"]["attractions"][0]
+            listOf("links", "imagesRaw", "introRaw", "infoRaw").forEach { lean[it].isNull shouldBe true }
+            lean["source"].asString() shouldBe "TOURAPI"
+            lean["copyrightDivCd"].asString() shouldBe "1"
+            lean["imageUrl"].asString() shouldBe "photo"
+            val full = json.readTree(mvc.perform(get("/api/search/attractions")).andReturn().response.contentAsString)["data"]["attractions"][0]
+            full["links"].asString() shouldBe "links"
+            full["imagesRaw"].asString() shouldBe "images"
+        }
+    }
+
     given("explicit eventCategory") {
         EventCategory.entries.forEach { category ->
             then("accepts ${category.code} as a typed exact source category") {

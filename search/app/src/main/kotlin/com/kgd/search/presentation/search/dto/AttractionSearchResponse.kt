@@ -15,8 +15,11 @@ data class AttractionSearchResponse(
     val interpretedConditions: List<AttractionConditionParams.InterpretedCondition>,
 ) {
     companion object {
-        fun of(result: SearchAttractionUseCase.Result) = AttractionSearchResponse(
-            result = result,
+        fun of(result: SearchAttractionUseCase.Result, lean: Boolean = false) = AttractionSearchResponse(
+            // Projection only: cached search results and detail responses retain their source data.
+            result = if (lean) result.copy(attractions = result.attractions.map {
+                it.copy(links = null, imagesRaw = null, introRaw = null, infoRaw = null)
+            }) else result,
             interpretedConditions = result.interpreted.map(AttractionConditionParams::toResponse),
         )
     }

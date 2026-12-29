@@ -42,6 +42,10 @@ object AttractionCoVisit {
         doc.category !in excludedCategories && nameMatches(doc, prefix) { name, typed -> name.startsWith(typed) }
     }
 
+    /** Stable exact-name promotion after relevance/LTR; retains order among equal matches. */
+    fun <T> exactNamesFirst(items: List<T>, keyword: String, documentOf: (T) -> AttractionDocument): List<T> =
+        items.sortedByDescending { nameMatches(documentOf(it), keyword) { name, wanted -> name == wanted } }
+
     private fun <T> reorder(items: List<T>, documentOf: (T) -> AttractionDocument, eligible: (AttractionDocument) -> Boolean): List<T> {
         val slots = items.indices.filter { i -> documentOf(items[i]).let { it.coVisitCount != null && eligible(it) } }
         if (slots.size < 2) return items

@@ -51,6 +51,17 @@ class AttractionCoVisitTest : BehaviorSpec({
         }
     }
 
+    given("exact destination names") {
+        val museum = place("수원화성박물관", "경기도 수원시", 100)
+        val landmark = place("수원 화성 [유네스코 세계유산]", "경기도 수원시", null)
+        then("normalized landmark beats museum without requiring co-visit evidence") {
+            AttractionCoVisit.exactNamesFirst(listOf(museum, landmark), "수원 화성") { it } shouldBe listOf(landmark, museum)
+        }
+        then("museum query retains museum first") {
+            AttractionCoVisit.exactNamesFirst(listOf(landmark, museum), "수원화성박물관") { it } shouldBe listOf(museum, landmark)
+        }
+    }
+
     given("색인에 싣는 값") {
         then("횟수가 모자란데 영상 조회가 많으면 모름이고, 나머지는 횟수 그대로다") {
             AttractionCoVisit.signal(0, widelyViewed = true) shouldBe null
