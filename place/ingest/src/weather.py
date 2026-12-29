@@ -185,7 +185,22 @@ def run_mid(key: str, now: datetime, client: datagokr.Client | None = None, area
              + [("TA", r) for r in sorted({a["taRegId"] for a in areas if a["taRegId"]})])
     log(f"중기 발표 {tm_fc:%Y-%m-%d %H:%M} · 육상 {sum(1 for k, _ in units if k == 'LAND')} · "
         f"기온 {sum(1 for k, _ in units if k == 'TA')}")
-    run = datagokr.run_units(units, lambda u: mid_record(u[0], tm_fc, fetch_mid(client, u[0], u[1], tm_fc)), log)
+    transient_failed: list[tuple[str, str]] = []
+
+    def fetch(unit: tuple[str, str]) -> dict:
+        try:
+            return mid_record(unit[0], tm_fc, fetch_mid(client, unit[0], unit[1], tm_fc))
+        except datagokr.SourceTransientError:
+            transient_failed.append(unit)
+            raise
+
+    run = datagokr.run_units(units, fetch, log)
+    # Give every region its first attempt before spending the remaining budget on retries.
+    if transient_failed and not run.stopped:
+        again = datagokr.run_units(list(transient_failed), fetch, log)
+        run.results.update(again.results)
+        run.failed = [unit for unit in run.failed if unit not in again.results]
+        run.stopped = again.stopped
     records = [r for r in run.results.values() if r]
     pushed = place_client.put_weather_mid(records) if records else {"applied": 0, "sigungu": 0}
     summary = {"api": MID_API, "calls": client.calls, "units": len(units), "received": len(records),

@@ -139,3 +139,49 @@ def test_only_place_ingest_reaches_public_internet_among_place_and_search_pods()
     forbidden = {"content", "place", "search", "search-batch", "search-consumer"}
     leaks = {path: names & forbidden for path, names in selectors.items() if names & forbidden}
     assert leaks == {}
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+@pytest.mark.parametrize("retries, budget, expected_calls, error", [
+    (1, 2, 2, None), (0, 2, 1, datagokr.SourceDisconnected),
+    (1, 1, 1, datagokr.BudgetExhausted),
+])
+def test_dropped_connection_uses_only_enabled_budgeted_retries(monkeypatch, wrapped, retries, budget, expected_calls, error):
+    from http.client import RemoteDisconnected
+    from urllib.error import URLError
+    from unittest.mock import MagicMock
+
+    sent = []
+    response = MagicMock()
+    response.__enter__.return_value.status = 200
+    response.__enter__.return_value.read.return_value = ok_body([]).encode()
+
+    def source(url, timeout):
+        sent.append(url)
+        if len(sent) == 1:
+            dropped = RemoteDisconnected("closed")
+            raise URLError(dropped) if wrapped else dropped
+        return response
+
+    monkeypatch.setattr(datagokr, "urlopen", source)
+    monkeypatch.setattr(datagokr.time, "sleep", lambda _: None)
+    client = datagokr.Client(key="K", api="X", budget=budget, retries=retries, gap_sec=0)
+    if error:
+        with pytest.raises(error):
+            client.get("p", {})
+    else:
+        assert client.get("p", {})["totalCount"] == 0
+    assert client.calls == len(sent) == expected_calls
+
+
+@pytest.mark.parametrize("reply, error", [
+    ((429, "limit"), datagokr.QuotaExceeded),
+    ((200, LIMIT_XML), datagokr.QuotaExceeded),
+    ((200, "not json"), datagokr.DataGoKrError),
+])
+def test_enabling_transient_retries_does_not_retry_quota_or_malformed_reply(reply, error):
+    fake = Recorder([reply])
+    client = datagokr.Client(key="K", api="X", budget=200, retries=1, gap_sec=0, fetch=fake)
+    with pytest.raises(error):
+        client.get("p", {})
+    assert client.calls == len(fake.sent) == 1

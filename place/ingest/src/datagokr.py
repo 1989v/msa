@@ -18,6 +18,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
+from http.client import RemoteDisconnected
 from typing import Callable, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -47,7 +48,15 @@ class DataGoKrError(RuntimeError):
     """원천이 정상 응답이 아닌 것을 줬다(키 오류·형식 오류 등). 그 단위만 실패로 친다."""
 
 
-class SourceTimeout(DataGoKrError):
+class SourceTransientError(DataGoKrError):
+    """A transient transport or source timeout failure eligible for bounded retries."""
+
+
+class SourceDisconnected(SourceTransientError):
+    """The remote endpoint closed the connection before returning a response."""
+
+
+class SourceTimeout(SourceTransientError):
     """원천 시간 초과(결과코드 05 · HTTP 504 · 소켓 시간 초과). `Client.retries` 만큼 다시 부른다."""
 
 
@@ -57,7 +66,9 @@ def _http_get(url: str, timeout: float = 60) -> tuple[int, str]:
             return res.status, res.read().decode("utf-8")
     except HTTPError as e:
         return e.code, e.read().decode("utf-8", errors="replace")
-    except (TimeoutError, URLError) as e:
+    except (TimeoutError, RemoteDisconnected, URLError) as e:
+        if isinstance(e, RemoteDisconnected) or isinstance(getattr(e, "reason", None), RemoteDisconnected):
+            raise SourceDisconnected("Remote endpoint closed the connection") from e
         if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
             raise SourceTimeout(f"소켓 시간 초과 {timeout}s") from e
         raise
@@ -137,7 +148,7 @@ class Client:
     calls: int = 0
     stopped: str | None = None
     timeout_sec: float = 60
-    #: 원천 시간 초과([SourceTimeout])를 받으면 다시 부르는 횟수. 다시 부른 것도 예산에서 뺀다.
+    #: 원천의 일시 오류([SourceTransientError])를 받으면 다시 부르는 횟수. 다시 부른 것도 예산에서 뺀다.
     retries: int = 0
     retry_wait_sec: float = 10.0
 
@@ -154,10 +165,10 @@ class Client:
             try:
                 status, text = self.fetch(url) if self.fetch else _http_get(url, self.timeout_sec)
                 return parse(status, text, label or self.api)
-            except SourceTimeout as e:
+            except SourceTransientError as e:
                 if attempt == self.retries:
                     raise
-                print(f"[{self.api}] {label or path} 시간 초과(시도 {attempt + 1}) — {self.retry_wait_sec:g}s 뒤 다시: {e}", flush=True)
+                print(f"[{self.api}] {label or path} 일시 오류(시도 {attempt + 1}) — {self.retry_wait_sec:g}s 뒤 다시: {e}", flush=True)
                 time.sleep(self.retry_wait_sec)
             except QuotaExceeded as e:
                 self.stopped = str(e)

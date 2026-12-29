@@ -210,3 +210,75 @@ def test_the_job_entry_runs_short_or_mid(monkeypatch):
     assert main._job_weather("short", key="K") == 0
     assert main._job_weather("mid", key="K") == 1
     assert calls == ["short", "mid"]
+
+
+@pytest.mark.parametrize("dropped_units, expected_received, expected_calls, stopped", [
+    (1, 173, 174, False), (40, 160, 200, True),
+])
+def test_mid_retries_transient_failures_after_every_first_attempt_within_200_calls(
+        monkeypatch, dropped_units, expected_received, expected_calls, stopped):
+    from http.client import RemoteDisconnected
+    from unittest.mock import MagicMock
+
+    sent = []
+    attempts = {}
+    pushed = []
+    lands = sorted({a["landRegId"] for a in AREAS})
+    tas = sorted({a["taRegId"] for a in AREAS})
+    units = [("LAND", r) for r in lands] + [("TA", r) for r in tas]
+    failing = set(units[:dropped_units])
+
+    def source(url, timeout):
+        q = _query(url)
+        unit = ("LAND" if "getMidLandFcst" in url else "TA", q["regId"])
+        sent.append(unit)
+        attempts[unit] = attempts.get(unit, 0) + 1
+        if unit in failing and attempts[unit] == 1:
+            raise RemoteDisconnected("closed")
+        response = MagicMock()
+        response.__enter__.return_value.status = 200
+        response.__enter__.return_value.read.return_value = ok_body([{"regId": unit[1]}]).encode()
+        return response
+
+    monkeypatch.setattr(datagokr, "urlopen", source)
+    monkeypatch.setattr(place_client, "put_weather_mid", lambda records: pushed.extend(records) or {"applied": len(records)})
+    summary = weather.run_mid("K", datetime(2026, 12, 28, 18, 25), areas=AREAS)
+    assert sent[:173] == units
+    assert sent[173:] == units[:expected_calls - 173]
+    assert summary["received"] == summary["applied"] == len(pushed) == expected_received
+    assert summary["calls"] == len(sent) == expected_calls <= weather.MID_BUDGET == 200
+    assert bool(summary["stopped"]) is stopped
+    assert summary["failed"] is stopped
+
+
+@pytest.mark.parametrize("reply, stopped", [
+    ((429, "limit"), True), ((200, LIMIT_XML), True),
+    ((200, "not json"), False), ((200, NO_DATA), False),
+])
+def test_mid_does_not_retry_quota_or_invalid_response(monkeypatch, reply, stopped):
+    pushed = []
+    monkeypatch.setattr(place_client, "put_weather_mid", lambda records: pushed.extend(records) or {"applied": len(records)})
+    client, fake = _client([reply], api=weather.MID_API, budget=200)
+    summary = weather.run_mid("K", datetime(2026, 12, 28, 18, 25), client=client,
+                              areas=[{"landRegId": "", "taRegId": "11F0302"}])
+    assert summary["calls"] == len(fake.sent) == 1
+    assert summary["received"] == 0 and pushed == []
+    assert bool(summary["stopped"]) is stopped
+    assert summary["failed"] is (not stopped)
+
+
+def test_mid_persistent_disconnect_is_retried_only_once(monkeypatch):
+    from http.client import RemoteDisconnected
+
+    sent = []
+
+    def source(url, timeout):
+        sent.append(url)
+        raise RemoteDisconnected("closed")
+
+    monkeypatch.setattr(datagokr, "urlopen", source)
+    summary = weather.run_mid("K", datetime(2026, 12, 28, 18, 25),
+                              areas=[{"landRegId": "", "taRegId": "11F0302"}])
+    assert summary["calls"] == len(sent) == 2
+    assert summary["received"] == 0 and summary["failed"] is True
+    assert summary["stopped"] is None
