@@ -4,6 +4,8 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-rou
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Attraction } from '../../../api/placeApi';
 
+vi.mock('../../../api/marketApi', () => ({ fetchMarket: vi.fn().mockResolvedValue(null), fetchMarketDishes: vi.fn().mockResolvedValue([]) }));
+
 vi.mock('../../../api/placeApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/placeApi')>()),
   searchAttractions: vi.fn(),
@@ -1822,7 +1824,7 @@ it.each(['/attractions/100?marketQuery=국밥&keep=1', '/attractions/100?keep=1#
 
 describe('Gyeongju attraction photo and 3D exhibit', () => {
   afterEach(() => { cleanup(); vi.clearAllMocks(); });
-  it.each(['/attractions/100', '/en/attractions/100'])('keeps the existing gallery and exact exhibit together on %s', async path => {
+  it.each(['/attractions/100', '/en/attractions/100'])('preserves the gallery and places the exact exhibit before the description on %s', async path => {
     vi.mocked(fetchAttraction).mockResolvedValue({ ...enriched, title: '첨성대', lang: path.startsWith('/en') ? 'en' : 'ko',
       sigunguName: '경주시', address: '경상북도 경주시 인왕동', latitude: 35.8347, longitude: 129.219,
       imageUrl: 'https://example.com/tower.jpg', imagesRaw: null,
@@ -1831,7 +1833,8 @@ describe('Gyeongju attraction photo and 3D exhibit', () => {
     const { container } = renderAt(path);
     const launch = await screen.findByRole('link', { name: /(?:첨성대 3D 전시 보기|첨성대: View 3D exhibit)/ });
     expect(launch).toHaveAttribute('href', '/dioramas/gyeongju/exhibits.html#/1113700310000');
-    expect(launch.closest('.place-detail-photos')?.querySelector('img')).toHaveAttribute('src', 'https://example.com/tower.jpg');
+    expect(container.querySelector('.place-detail-photos img')).toHaveAttribute('src', 'https://example.com/tower.jpg');
+    expect(launch.compareDocumentPosition(container.querySelector('.place-detail-photos')! ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector('iframe')).toBeNull();
   });
 });

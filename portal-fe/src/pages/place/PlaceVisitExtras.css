@@ -45,3 +45,45 @@
   color: var(--ko-accent-text);
   text-decoration: underline;
 }
+/* One compact disclosure above the description, with detail on demand. */
+.place-visit-extras > details {
+  margin: 0;
+  border-block: 1px solid var(--kh-card-border, var(--ko-border-subtle));
+}
+.place-visit-extras-title {
+  font-weight: 600;
+}
+.place-visit-extras summary {
+  padding: 0.6rem 0.25rem;
+  box-sizing: border-box;
+}
+.place-visit-extras details[open] > :not(summary) {
+  margin-inline: 0.25rem;
+}
+.place-visit-extras .place-btn {
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+}
+.place-visit-extras a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.place-visit-extras summary:focus-visible,
+.place-visit-extras button:focus-visible,
+.place-visit-extras a:focus-visible,
+.place-visit-extras input:focus-visible {
+  outline: 2px solid var(--ko-accent-text);
+  outline-offset: 3px;
+}
+.place-visit-extras .place-visit-trails {
+  max-height: none;
+  overflow: visible;
+}
+.place-route-preview {
+  padding: 0.5rem;
+  background: var(--kh-card, var(--ko-surface-1));
+  border-radius: var(--kh-radius, 0.5rem);
+}

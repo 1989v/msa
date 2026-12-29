@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   freshSeoulSnapshot,
+  projectVisitRoute,
   nearestParking,
   parkingShardKeys,
   type ParkingRow,
@@ -9,6 +10,32 @@ import {
 const data = (p: string) =>
   JSON.parse(readFileSync(`public/place-visit/${p}`, "utf8"));
 describe("offline visit data", () => {
+  it("bounds shard requests to intersecting 1km cells without losing edge neighbors", () => {
+    expect(parkingShardKeys(37.55, 127.05)).toEqual(["375-1270"]);
+    expect(parkingShardKeys(37.5, 127)).toHaveLength(4);
+    expect(parkingShardKeys(37.5001, 127.0001)).toContain("374-1269");
+    expect(parkingShardKeys(37.5999, 127.0999)).toContain("376-1271");
+  });
+  it("preserves projected aspect ratio and north-up orientation", () => {
+    const points: [number, number][] = [
+      [37, 127],
+      [37.1, 127],
+      [37.1, 127.01],
+    ];
+    const p = projectVisitRoute(points);
+    const height = p[0][1] - p[1][1],
+      width = p[2][0] - p[1][0];
+    expect(height).toBeCloseTo(120);
+    expect(width / height).toBeCloseTo(
+      (0.01 * Math.cos((((37 + 37.1 + 37.1) / 3) * Math.PI) / 180)) / 0.1,
+      5,
+    );
+    expect(p[0][1]).toBeGreaterThan(p[1][1]);
+    expect(
+      (Math.min(...p.map((v) => v[0])) + Math.max(...p.map((v) => v[0]))) / 2,
+    ).toBeCloseTo(150);
+    expect(projectVisitRoute([])).toEqual([]);
+  });
   it("selects unique nearest records within 1km and rejects invalid coordinates", () => {
     const p: ParkingRow = ["one", 37.5, 127, "Parking"];
     const far: ParkingRow = ["far", 38, 128];
