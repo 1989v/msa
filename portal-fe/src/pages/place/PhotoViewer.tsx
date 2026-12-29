@@ -1,3 +1,4 @@
+import PhotoCredit from './PhotoCredit';
 import { useEffect, useRef, useState } from 'react';
 import type { PlaceLang } from '../../api/placeApi';
 import type { GalleryImage } from './placeView';
@@ -50,7 +51,7 @@ export default function PhotoViewer({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
-        const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        const buttons = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
         if (!buttons?.length) return;
         const first = buttons[0];
         const last = buttons[buttons.length - 1];
@@ -105,6 +106,7 @@ export default function PhotoViewer({
         aria-label={lang === 'ko' ? `전체 ${images.length}장 중 ${safeIndex + 1}번째 사진` : `Photo ${safeIndex + 1} of ${images.length}`}>
         {safeIndex + 1} / {images.length}
       </span>}
+      {image && <PhotoCredit image={image} lang={lang} viewer />}
     </div>
   );
 }

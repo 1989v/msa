@@ -1,3 +1,4 @@
+import { photoRights, type PhotoRights } from './photoRights';
 import type {
   AttractionDeepLink,
   AttractionLinks,
@@ -293,6 +294,7 @@ export { secureImageUrl } from '../../seo/copy.mjs';
 export interface GalleryImage {
   url: string;
   name: string;
+  rights?: PhotoRights;
 }
 
 /**
@@ -305,19 +307,36 @@ export interface GalleryImage {
 export function galleryImages(
   raw: string | null | undefined,
   primaryUrl?: string | null,
+  primaryCopyright?: string | null,
+  source?: string | null,
+  expectedContentId?: string | null,
 ): GalleryImage[] {
   const out: GalleryImage[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, GalleryImage>();
+  const trackRights = source !== undefined || primaryCopyright !== undefined;
   const keyOf = (url: string) => url.replace(/^https?:/, '');
 
-  const push = (url: unknown, name: unknown) => {
+  const push = (url: unknown, name: unknown, code?: unknown, imageSource = source) => {
     const u = String(url ?? '').trim();
-    if (!u || seen.has(keyOf(u))) return;
-    seen.add(keyOf(u));
-    out.push({ url: secureImageUrl(u), name: String(name ?? '').trim() });
+    if (!u) return;
+    const rights = photoRights(u, imageSource, code);
+    const existing = seen.get(keyOf(u));
+    if (existing) {
+      if (!existing.name) existing.name = String(name ?? '').trim();
+      if (!existing.rights && code !== undefined) existing.rights = rights;
+      if (existing.rights) {
+        existing.rights.codes = [...new Set([...existing.rights.codes, ...rights.codes])];
+        if (rights.source === 'unknown') existing.rights.source = 'unknown';
+      }
+      return;
+    }
+    const image: GalleryImage = { url: secureImageUrl(u), name: String(name ?? '').trim(),
+      ...(trackRights || code !== undefined ? { rights } : {}) };
+    seen.set(keyOf(u), image);
+    out.push(image);
   };
 
-  push(primaryUrl, '');
+  push(primaryUrl, '', primaryCopyright);
   if (!raw) return out;
   let parsed: unknown;
   try {
@@ -329,7 +348,12 @@ export function galleryImages(
   for (const item of parsed) {
     if (!item || typeof item !== 'object') continue;
     const row = item as Record<string, unknown>;
-    push(row.originimgurl ?? row.smallimageurl, row.imgname);
+    // A row from a different/missing content binding cannot authorize this image.
+    const matchedContent = expectedContentId == null ||
+      (['string', 'number'].includes(typeof row.contentid) &&
+       String(row.contentid) === expectedContentId && expectedContentId !== '');
+    push(row.originimgurl ?? row.smallimageurl, row.imgname, row.cpyrhtDivCd,
+      matchedContent ? source : null);
   }
   return out;
 }

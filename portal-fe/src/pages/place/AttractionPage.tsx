@@ -1,3 +1,5 @@
+import PhotoCredit from './PhotoCredit';
+import { canDecoratePhoto } from './photoRights';
 import { AttractionDiorama } from './GyeongjuDiorama';
 import AppInstallMenu from '../../components/shell/AppInstallMenu';
 import { useAttractionMarket } from './marketQueries';
@@ -230,8 +232,8 @@ export default function AttractionPage() {
    * 관광지를 옮겨 다닐 때 남은 URL 이 새 관광지에 잘못 걸리지 않는다.
    */
   const gallery = useMemo(
-    () => galleryImages(attraction?.imagesRaw, attraction?.imageUrl),
-    [attraction?.imagesRaw, attraction?.imageUrl],
+    () => galleryImages(attraction?.imagesRaw, attraction?.imageUrl, attraction?.copyrightDivCd, attraction?.source, attraction?.contentId),
+    [attraction?.imagesRaw, attraction?.imageUrl, attraction?.copyrightDivCd, attraction?.source, attraction?.contentId],
   );
   const [selectedIndex, setShownIndex] = useState(0);
   const shownIndex = Math.min(selectedIndex, Math.max(0, gallery.length - 1));
@@ -687,7 +689,7 @@ export default function AttractionPage() {
                   <div className="place-detail-photos" data-single={gallery.length <= 1 || undefined}>
                     <div
                       className="place-detail-hero"
-                      style={{ backgroundImage: `url(${JSON.stringify(shown.url).slice(1, -1)})` }}
+                      style={canDecoratePhoto(shown.rights) ? { backgroundImage: `url(${JSON.stringify(shown.url).slice(1, -1)})` } : undefined}
                     >
                       <img
                         className="place-detail-img"
@@ -741,7 +743,7 @@ export default function AttractionPage() {
                                   }
                                 }}
                               >
-                                <img src={img.url} alt="" loading="lazy" />
+                                <img src={img.url} alt="" loading="lazy" style={canDecoratePhoto(img.rights) ? undefined : { objectFit: 'contain' }} />
                                 {last && <span className="place-detail-tile-more">+{rest}</span>}
                               </button>
                             );
@@ -749,6 +751,7 @@ export default function AttractionPage() {
                         </div>
                       );
                     })()}
+                    <PhotoCredit image={shown} lang={lang} />
                     <AttractionDiorama attraction={attraction} lang={lang} />
                   </div>
                 </>
