@@ -1,6 +1,6 @@
-import CoursePreview from './CoursePreview';
+import CoursePreview, { prioritizeCourseDuration } from './CoursePreview';
 import RegionDioramaMap from './RegionDioramaMap';
-import { activityRegion, itineraryIntent } from './searchIntent';
+import { activityRegion, itineraryIntent, itineraryRegion, requestedDuration } from './searchIntent';
 import { searchTourPoints, tourNameExact } from './tour3d/search';
 import { openTourPoint } from './tour3d/TourEntry';
 import TourDirectory from './tour3d/TourEntry';
@@ -517,16 +517,19 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     }
   };
 
-  const courseIntent = lang === 'ko' && category == null && keepWordsFor !== keyword && Boolean(activityRegion(keyword)) && itineraryIntent(keyword);
+  const autoRegionRef = useRef(restored?.autoRegion ?? false);
+  const courseIntent = lang === 'ko' && category == null && keepWordsFor !== keyword && Boolean(itineraryRegion(keyword));
+  const courseTextRegion = courseIntent ? itineraryRegion(keyword) : null;
+  const courseTextOnly = courseIntent && (autoRegionRef.current || (!sidoCode && !areaCode && !sigunguCode));
   const query: AttractionQuery = useMemo(
     () => ({
       view: 'map' as const,
-      keyword: courseIntent ? undefined : keyword || undefined,
+      keyword: courseTextRegion || keyword || undefined,
       lang,
       // 두 축을 같이 보내지 않는다 — 어느 쪽이 이기는지 서버도 호출자도 모른다 (ADR-0071 §9)
-      areaCode: sidoCode ? undefined : (areaCode ?? undefined),
-      sidoCode: sidoCode ?? undefined,
-      sigunguCode: sigunguCode ?? undefined,
+      areaCode: courseTextOnly || sidoCode ? undefined : (areaCode ?? undefined),
+      sidoCode: courseTextOnly ? undefined : sidoCode ?? undefined,
+      sigunguCode: courseTextOnly ? undefined : sigunguCode ?? undefined,
       // 분류를 안 고르면 관광 분류 전체 — 음식·쇼핑은 목록에 올리지 않는다.
       // 검색어가 있으면 끝나지 않은 행사도 더한다 — 「보령 머드축제」를 친 사람이 0건을 받지 않게 (ADR-0071 §5)
       // 전통시장도 더한다 — 「광명시장」을 친 사람이 시장을 받게. 쇼핑(상점)은 더하지 않는다.
@@ -538,7 +541,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       eventStatus:
         category === EVENT_CATEGORY
           ? (listEventStatus ?? 'NOT_ENDED')
-          : category == null && keyword
+          : !courseIntent && category == null && keyword
             ? 'NOT_ENDED'
             : undefined,
       // 속성(휴무·주차·반려동물 등)은 관광지 축이라 행사에는 뜻이 없다 — 행사 목록에서는 칩도 조건도 뺀다.
@@ -553,7 +556,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       page,
       size: 30,
     }),
-    [courseIntent, keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
+    [courseTextRegion, courseTextOnly, courseIntent, keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
   );
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
@@ -626,7 +629,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const triggerRef = useRef<SearchTrigger | null>(restored ? 'restore' : null);
   // 지금 걸린 시도가 첫 진입 자동 선택이면 참 — 검색어는 그 지역에 묶지 않고 전국에서 찾는다.
   // 「경주 중앙시장」을 쳤는데 서울 카드만 나오면 검색이 안 되는 것처럼 보인다. 사람이 고른 지역은 그대로 둔다.
-  const autoRegionRef = useRef(restored?.autoRegion ?? false);
+
   /** 자동으로 걸린 시도를 푼다. 풀었으면 바꾼 상태 필드 이름(계측 changed)을 돌려준다 */
   const releaseAutoRegion = useCallback((): string[] => {
     if (!autoRegionRef.current) return [];
@@ -691,7 +694,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   }>({ key: baseKey, data: null, items: [] });
   if (data && (store.key !== baseKey || store.data !== data)) {
     const prev = store.key === baseKey ? store.items : [];
-    setStore({ key: baseKey, data, items: mergePages(prev, data.attractions, data.currentPage) });
+    setStore({ key: baseKey, data, items: mergePages(prev, prioritizeCourseDuration(data.attractions, courseIntent ? requestedDuration(keyword) : null), data.currentPage) });
   }
 
   /*
@@ -760,8 +763,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // 목록·마커의 단일 원본 — 모바일은 누적분, 데스크톱은 현재 페이지.
   // useMemo — 매 렌더 새 배열이면 마커 동기화 effect 가 키 입력마다 돈다.
   const attractions = useMemo(
-    () => (isMobile ? (store.key === baseKey ? store.items : []) : (data?.attractions ?? [])),
-    [isMobile, store, baseKey, data],
+    () => isMobile ? (store.key === baseKey ? store.items : []) : prioritizeCourseDuration(data?.attractions ?? [], courseIntent ? requestedDuration(keyword) : null),
+    [isMobile, store, baseKey, data, courseIntent, keyword],
   );
   const [returnPositionRestored, setReturnPositionRestored] = useState(false);
   const [returnBaseKey] = useState(baseKey);
@@ -1457,7 +1460,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     const inferred = activityRegion(keywordInput);
     const targetName = inferred === '경주' ? '경상북도' : inferred;
     const region = targetName && sidoRegions?.find(r => r.name.startsWith(targetName) || r.name === targetName);
-    if (mayInfer && region) {
+    if (mayInfer && region && !(lang === 'ko' && category == null && itineraryRegion(keywordInput))) {
       setSidoCode(region.code); setSigunguCode(inferred === '경주' ? '130' : null); setAreaCode(null);
       autoRegionRef.current = true;
       changedRef.current.push('sidoCode');
@@ -1465,7 +1468,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     setKeyword(keywordInput.trim());
     setGeo(null);
     setPage(0);
-  }, [keywordInput, releaseAutoRegion, sidoCode, sidoRegions]);
+  }, [keywordInput, releaseAutoRegion, sidoCode, sidoRegions, category, lang]);
 
   const searchThisArea = useCallback(() => {
     const map = mapRef.current;
@@ -1560,9 +1563,9 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
 
       <div className="place-toolbar" ref={toolbarRef}>
-        {courseIntent && <div className="place-course-intent" role="status">
-          <span>{keyword} · 여행코스</span>{' '}
-          <button type="button" className="place-btn" onClick={() => { setKeepWordsFor(keyword); setPage(0); }}>일반 검색으로 보기</button>
+        {(courseIntent || (category === 'course' && !sidoCode && !areaCode && !sigunguCode && keyword)) && <div className="place-course-intent" role="status">
+          <span>{courseTextRegion || keyword} 이름으로 찾은 여행코스{courseIntent && requestedDuration(keyword) ? ' · 안내 일정이 같은 코스를 이 목록에서 먼저 표시합니다. 다른 일정도 함께 나옵니다.' : ' · 행정구역이나 일정 일치 여부는 코스별 안내를 확인해 주세요.'}</span>{' '}
+          <button type="button" className="place-btn" onClick={() => { setKeepWordsFor(keyword); if (category === 'course') setCategory(null); setPage(0); }}>일반 검색으로 보기</button>
         </div>}
         <form
           className="place-search"
@@ -1925,6 +1928,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                         ? L.emptyInCategory(relaxedSearch.keyword)
                         : zeroByKeyword ? L.emptyNoMatch : relaxable.length > 0 ? L.emptyReason : L.emptyNoFilter}
                     </p>
+                    {(category === 'course' || courseIntent) && (sidoCode || areaCode) && selectedSidoName && <button type="button" className="place-chip" onClick={() => {
+                      const name = (selectedSigunguName || selectedSidoName).replace(/특별자치도|특별자치시|특별시|광역시|도$/g, '');
+                      setSidoCode(null); setSigunguCode(null); setAreaCode(null); setGeo(null); autoRegionRef.current = false;
+                      setCategory('course'); setKeyword(name); setKeywordInput(name); setPage(0);
+                    }}>{lang === 'en' ? 'Search courses by region name' : '지역명으로 코스 검색 (지역 범위 해제)'}</button>}
                     {relaxedSearch && (
                       <button type="button" className="place-chip" onClick={() => searchRelaxed(relaxedSearch.keyword)}>
                         {L.searchRelaxed(relaxedSearch.keyword, relaxedSearch.total)}

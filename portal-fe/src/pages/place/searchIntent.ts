@@ -5,3 +5,14 @@ export function activityRegion(query: string): string | null {
   return match?.[1] ?? null;
 }
 export const itineraryIntent = (query: string) => /(?:^|\s)(?:[1-9]\s*박\s*(?:[1-9]|[12]\d|30)\s*일|여행\s*코스|일정)(?=\s|$)/.test(query);
+
+/** Entire query must describe a regional itinerary, not a named stop. */
+export function itineraryRegion(query: string): string | null {
+  const match = query.trim().match(/^(서울|부산|경주|제주)\s+(?:([1-9])\s*박\s*([1-9]|[12]\d|30)\s*일|당일치기|여행\s*코스|일정)$/);
+  return match?.[1] ?? null;
+}
+export function requestedDuration(query: string): string | null {
+  if (/(?:^|\s)당일(?:치기)?$/.test(query.trim())) return '당일';
+  const match = query.match(/([1-9])\s*박\s*([1-9]|[12]\d|30)\s*일/);
+  return match ? `${match[1]}박${match[2]}일` : null;
+}

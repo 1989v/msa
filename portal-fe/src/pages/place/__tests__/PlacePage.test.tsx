@@ -116,6 +116,22 @@ describe('PlacePage 속성 칩', () => {
   });
   afterEach(() => vi.clearAllMocks());
 
+  it.each(['부산 1박2일', '서울 2박3일', '제주 여행코스', '경주 당일치기'])('uses only the region text for itinerary %s and can undo it', async keyword => {
+    renderPage();
+    await screen.findByText('관광지 a0-1');
+    const input = screen.getByRole('combobox', { name: /관광지 검색/ });
+    fireEvent.change(input, { target: { value: keyword } });
+    fireEvent.submit(input.closest('form')!);
+    await waitFor(() => expect(calls().at(-1)).toMatchObject({ keyword: keyword.split(' ')[0], category: 'course' }));
+    expect(calls().at(-1)?.sidoCode).toBeUndefined();
+    expect(calls().at(-1)?.sigunguCode).toBeUndefined();
+    expect(calls().at(-1)?.areaCode).toBeUndefined();
+    expect(calls().at(-1)?.eventStatus).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: '일반 검색으로 보기' }));
+    await waitFor(() => expect(calls().at(-1)?.keyword).toBe(keyword));
+    expect(calls().at(-1)?.category).not.toBe('course');
+  });
+
   it('열한 칩(방문 속성 7 · 무장애 3 · 웰니스 1)을 분류 칩과 다른 묶음에 그리고, 첫 쪽 응답의 건수를 붙인다', async () => {
     renderPage();
     await screen.findByText('관광지 a0-1');
