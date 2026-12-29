@@ -3521,3 +3521,6 @@ html:has(.place-action-bar) .favorite-resume-notice {
 }
 .tour3d-header { flex-wrap: wrap; }
 .tour3d-header > h2 { min-width: 0; overflow-wrap: anywhere; }
+.place-course-intent { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.place-course-preview { color: var(--ko-text-secondary); font-size: 0.85rem; overflow-wrap: anywhere; }
+.place-course-preview p { margin: 0.25rem 0; }

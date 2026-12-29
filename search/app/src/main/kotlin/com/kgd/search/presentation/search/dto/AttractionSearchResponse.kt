@@ -18,7 +18,7 @@ data class AttractionSearchResponse(
         fun of(result: SearchAttractionUseCase.Result, lean: Boolean = false) = AttractionSearchResponse(
             // Projection only: cached search results and detail responses retain their source data.
             result = if (lean) result.copy(attractions = result.attractions.map {
-                it.copy(links = null, imagesRaw = null, introRaw = null, infoRaw = null)
+                it.copy(links = null, imagesRaw = null, introRaw = it.introRaw.takeIf { _ -> it.category == "course" }, infoRaw = null)
             }) else result,
             interpretedConditions = result.interpreted.map(AttractionConditionParams::toResponse),
         )

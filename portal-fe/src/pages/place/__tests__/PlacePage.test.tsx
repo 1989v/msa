@@ -509,7 +509,7 @@ describe('PlacePage 행사·여행코스·숙박', () => {
     expect(calls()[0].category).toBe('nature,history,culture,leisure');
     expect(calls()[0].eventStatus).toBeUndefined();
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '보령 머드축제' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '보령 머드축제' } });
     fireEvent.click(screen.getByRole('button', { name: '검색' }));
     await waitFor(() =>
       expect(calls().at(-1)).toMatchObject({
@@ -681,7 +681,7 @@ describe('PlacePage 계측', () => {
     it('submit — 검색어 확정. 첫 진입에 자동으로 걸린 시도는 풀고 전국에서 찾는다', async () => {
       renderPage();
       await untilInitial();
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: ' 궁궐 ' } });
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: ' 궁궐 ' } });
       fireEvent.click(screen.getByRole('button', { name: '검색' }));
       await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'submit', term: '궁궐', changed: ['keyword', 'sidoCode', 'sigunguCode'] }));
       expect(lastSearch()[1].entityId).toBe('궁궐');
@@ -696,7 +696,7 @@ describe('PlacePage 계측', () => {
       const sheet = await screen.findByRole('dialog', { name: '지역 선택' });
       fireEvent.click(await within(sheet).findByRole('button', { name: /종로구/ }));
       await waitFor(() => expect(lastSearch()[1]).toMatchObject({ screenRef: '11110', payload: { trigger: 'region' } }));
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: '궁궐' } });
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: '궁궐' } });
       fireEvent.click(screen.getByRole('button', { name: '검색' }));
       await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'submit', changed: ['keyword'] }));
       expect(lastSearch()[1].screenRef).toBe('11110');
@@ -709,8 +709,8 @@ describe('PlacePage 계측', () => {
       ]);
       renderPage();
       await untilInitial();
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: '경복' } });
-      fireEvent.mouseDown(await screen.findByRole('option', { name: /경복궁/ }));
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: '경복' } });
+      fireEvent.click(await screen.findByRole('option', { name: /경복궁/ }));
       await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'suggestion', radiusKm: 5 }));
       for (const key of ['lat', 'lng', 'geo', 'keyword']) expect(lastSearch()[1].payload).not.toHaveProperty(key);
       expect(tracked('CLICK')).toHaveLength(0);
@@ -722,8 +722,8 @@ describe('PlacePage 계측', () => {
       ]);
       renderPage();
       await untilInitial();
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: '불국사' } });
-      fireEvent.mouseDown(await screen.findByRole('option', { name: /불국사/ }));
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: '불국사' } });
+      fireEvent.click((await screen.findByText('경주 불국사')).closest('[role=option]')!);
       await waitFor(() => expect(lastSearch()[1].payload).toMatchObject({ trigger: 'suggestion', changed: ['geo', 'sidoCode', 'sigunguCode'] }));
       expect(calls().at(-1)).toMatchObject({ lat: 35.79, lng: 129.33, sidoCode: undefined, sigunguCode: undefined });
     });
@@ -737,7 +737,7 @@ describe('PlacePage 계측', () => {
       try {
         renderPage();
         await screen.findByRole('button', { name: '지역 선택: 전국' });
-        fireEvent.change(screen.getByRole('textbox'), { target: { value: '불국사' } });
+        fireEvent.change(screen.getByRole('combobox'), { target: { value: '불국사' } });
         fireEvent.click(screen.getByRole('button', { name: '검색' }));
         await waitFor(() => expect(calls().at(-1)).toMatchObject({ keyword: '불국사' }));
         act(() => answer({ coords: { latitude: 37.5, longitude: 127 } } as GeolocationPosition));
@@ -752,7 +752,7 @@ describe('PlacePage 계측', () => {
       renderPage();
       await untilInitial();
       const trigger = screen.getByRole('button', { name: /^지역 선택/ });
-      expect(trigger.nextElementSibling).toContainElement(screen.getByRole('textbox'));
+      expect(trigger.nextElementSibling).toContainElement(screen.getByRole('combobox'));
     });
 
     it('nearMe — 반경 5km 만 싣고 기기 좌표는 싣지 않는다', async () => {
@@ -1065,8 +1065,8 @@ describe('Gyeongju offline tourism entry', () => {
 
   it.each([['/place', '경주', '경주 3D 지도 열기'], ['/place', '경주시', '경주 3D 지도 열기'], ['/en/place', 'Gyeongju', 'Open Gyeongju 3D map (Korean)']])('opens the regional viewer from %s search %s even with zero matches', async (path, keyword, label) => {
     renderPage(path);
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: keyword } });
-    fireEvent.submit(screen.getByRole('textbox').closest('form')!);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: keyword } });
+    fireEvent.submit(screen.getByRole('combobox').closest('form')!);
     expect(await screen.findByRole('link', { name: label })).toHaveAttribute('href', '/dioramas/gyeongju/gyeongju.html');
   });
 

@@ -75,7 +75,7 @@ const searches = () => vi.mocked(track).mock.calls.filter(([a]) => a === 'SEARCH
 const lastSearch = () => searches().at(-1)!;
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 const submitKeyword = (value: string, button = '검색') => {
-  fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value } });
   fireEvent.click(screen.getByRole('button', { name: button }));
 };
 const openFilters = (name = '필터') => {

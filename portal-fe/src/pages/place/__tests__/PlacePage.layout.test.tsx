@@ -159,16 +159,16 @@ describe('regional 3D map discovery', () => {
 
   it('keeps the full directory out of ordinary landmark keyword results', async () => {
     renderPage();
-    const input = screen.getByRole('textbox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
+    const input = screen.getByRole('combobox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
     fireEvent.change(input, { target: { value: '경복궁' } });
     fireEvent.submit(input.closest('form')!);
-    expect(screen.queryByText('관광지 3D 둘러보기')).toBeNull();
+    expect(screen.getByText('관광지 3D 둘러보기')).not.toBeVisible();
     expect(await screen.findByText('관광지 a-1')).toBeInTheDocument();
   });
 
   it('replaces discovery with the existing Gyeongju context launch after search', async () => {
     renderPage();
-    const input = screen.getByRole('textbox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
+    const input = screen.getByRole('combobox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' });
     fireEvent.change(input, { target: { value: '경주' } });
     fireEvent.submit(input.closest('form')!);
     expect(screen.queryByRole('region', { name: '지역별 3D 관광지도' })).toBeNull();
@@ -538,7 +538,7 @@ describe('좁은 화면 필터 한 줄', () => {
     expect(screen.getByRole('button', { name: '필터 2' })).toBeInTheDocument();
     expect(summary()!.textContent).toBe('자연 · 주차 가능');
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '궁궐' } });
+    fireEvent.change(screen.getByRole('combobox', { name: '관광지 검색 — 예: 궁궐, 해수욕장' }), { target: { value: '궁궐' } });
     fireEvent.click(screen.getByRole('button', { name: '검색' }));
     expect(screen.getByRole('button', { name: '필터 2' })).toBeInTheDocument();
   });

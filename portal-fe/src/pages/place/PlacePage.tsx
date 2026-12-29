@@ -1,3 +1,4 @@
+import CoursePreview from './CoursePreview';
 import RegionDioramaMap from './RegionDioramaMap';
 import { activityRegion, itineraryIntent } from './searchIntent';
 import { searchTourPoints, tourNameExact } from './tour3d/search';
@@ -467,15 +468,22 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
    */
   const layout = parseMobileLayout(search);
   const listFirst = isMobile && layout === 'listFirst';
-  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [mobileView, setMobileView] = useState<'list' | 'map'>(() => hasMapKey ? restored?.mobileView ?? 'list' : 'list');
   const mapHidden = listFirst && mobileView === 'list';
-  const [mapRequested, setMapRequested] = useState(() => !listFirst);
+  const [mapRequested, setMapRequested] = useState(() => !listFirst || restored?.mobileView === 'map');
   if (!mapRequested && !listFirst) setMapRequested(true);
   // 지도 상태로 들어간 횟수 — 들어갈 때마다 한 번 결과에 맞춰 지도를 맞춘다
   const [mapEntry, setMapEntry] = useState(0);
   // 지도 상태의 지도 높이 = 화면 높이 − 툴바 아래끝(문서 좌표). 들어갈 때 재고 맨 위로 올린다
   const [mapTop, setMapTop] = useState(0);
-  const listScrollRef = useRef(0);
+  useEffect(() => { if (mobileView === 'map') setMapTop(Math.round((toolbarRef.current?.getBoundingClientRect().bottom ?? 0) + window.scrollY)); }, [mobileView, isMobile]);
+  const listScrollRef = useRef(restored?.listScrollY ?? 0);
+  const savedCameraRef = useRef(restored?.mapCamera ?? null);
+  const captureCamera = () => {
+    const map = mapRef.current; const view = map?.view();
+    if (map && view) savedCameraRef.current = { lat: view.lat, lng: view.lng, zoom: map.zoom() };
+    return savedCameraRef.current;
+  };
   const enterMapView = () => {
     listScrollRef.current = window.scrollY;
     setMapTop(Math.round((toolbarRef.current?.getBoundingClientRect().bottom ?? 0) + window.scrollY));
@@ -485,6 +493,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     window.scrollTo(0, 0);
   };
   const leaveMapView = () => {
+    captureCamera();
     setMobileView('list');
     // 목록이 다시 펼쳐진 뒤 보던 자리로
     requestAnimationFrame(() => window.scrollTo(0, listScrollRef.current));
@@ -508,10 +517,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     }
   };
 
+  const courseIntent = lang === 'ko' && category == null && keepWordsFor !== keyword && Boolean(activityRegion(keyword)) && itineraryIntent(keyword);
   const query: AttractionQuery = useMemo(
     () => ({
       view: 'map' as const,
-      keyword: keyword || undefined,
+      keyword: courseIntent ? undefined : keyword || undefined,
       lang,
       // 두 축을 같이 보내지 않는다 — 어느 쪽이 이기는지 서버도 호출자도 모른다 (ADR-0071 §9)
       areaCode: sidoCode ? undefined : (areaCode ?? undefined),
@@ -520,7 +530,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       // 분류를 안 고르면 관광 분류 전체 — 음식·쇼핑은 목록에 올리지 않는다.
       // 검색어가 있으면 끝나지 않은 행사도 더한다 — 「보령 머드축제」를 친 사람이 0건을 받지 않게 (ADR-0071 §5)
       // 전통시장도 더한다 — 「광명시장」을 친 사람이 시장을 받게. 쇼핑(상점)은 더하지 않는다.
-      category: category ?? (keyword ? [...SIGHT_CATEGORIES, EVENT_CATEGORY, MARKET_CATEGORY, ...(itineraryIntent(keyword) ? ['course'] : [])] : SIGHT_CATEGORIES).join(','),
+      category: courseIntent ? 'course' : category ?? (keyword ? [...SIGHT_CATEGORIES, EVENT_CATEGORY, MARKET_CATEGORY, ...(itineraryIntent(keyword) ? ['course'] : [])] : SIGHT_CATEGORIES).join(','),
       lat: geo?.lat,
       lng: geo?.lng,
       radiusKm: geo?.radiusKm,
@@ -543,7 +553,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       page,
       size: 30,
     }),
-    [keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
+    [courseIntent, keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
   );
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
@@ -581,6 +591,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const hubSnapshot = () => ({
       keyword, exactFor, keepWordsFor, skipConditions, category, attributes: [...attributes], areaCode, sidoCode, sigunguCode,
       autoRegion: autoRegionRef.current, geo, listEventStatus, selectedId, page,
+      mobileView, mapCamera: captureCamera(), listScrollY: listScrollRef.current,
     });
   const saveHubState = () => writePlaceHubState(hubSnapshot());
   const saveDetailReturn = (focusId = selectedId ? `place-card-${selectedId}` : null) => {
@@ -671,6 +682,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // effect 가 아니라 렌더 중 조정(React 'adjusting state during render')이다 —
   // effect 를 거치면 프레임 하나 늦게 그려지고 set-state-in-effect 계단식 렌더가 된다.
   const baseKey = useMemo(() => JSON.stringify({ ...query, page: 0 }), [query]);
+  const cameraSearchRef = useRef(baseKey);
+  if (cameraSearchRef.current !== baseKey) { savedCameraRef.current = null; cameraSearchRef.current = baseKey; }
   const [store, setStore] = useState<{
     key: string;
     data: AttractionSearchResult | null;
@@ -1102,11 +1115,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       center: { lat: 36.5, lng: 127.8 },
       zoom: 7,
       onReady: (map) => {
-        map.onUserMove(() => setMapMoved(true));
+        map.onUserMove(() => { setMapMoved(true); const view = map.view(); if (view) savedCameraRef.current = { lat: view.lat, lng: view.lng, zoom: map.zoom() }; });
         mapRef.current = map;
         setMapReady(true);
       },
-      onError: () => setMapFailed(true),
+      onError: () => { setMapFailed(true); setMobileView('list'); },
     });
     return () => {
       dispose();
@@ -1231,7 +1244,9 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
     // 새 검색(0페이지)만 화면을 다시 맞춘다 — 무한 스크롤로 페이지가 붙을 때마다
     // 맞추면 읽고 있던 지도가 계속 튄다.
-    if ((!isMobile || page === 0) && !mapHiddenRef.current) {
+    if (savedCameraRef.current && !mapHiddenRef.current) {
+      map.setView(savedCameraRef.current, savedCameraRef.current.zoom);
+    } else if ((!isMobile || page === 0) && !mapHiddenRef.current) {
       // 시도를 고른 상태면 그 레벨보다 더 당기지 않는다
       map.fit(pins.map((p) => p.position), 48, areaCode ? MAX_ZOOM_BY_LEVEL.SIDO : MAX_SELECT_ZOOM);
       setMapMoved(false);
@@ -1248,6 +1263,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     if (mapEntry === 0 || fittedEntryRef.current === mapEntry || mapHidden || !mapReady || !map) return;
     const raf = requestAnimationFrame(() => {
       fittedEntryRef.current = mapEntry;
+      if (savedCameraRef.current) { map.setView(savedCameraRef.current, savedCameraRef.current.zoom); return; }
       const points = pickingRegion
         ? (sidoRegions ?? []).flatMap((r) => (r.latitude != null && r.longitude != null ? [{ lat: r.latitude, lng: r.longitude }] : []))
         : attractions.filter((a) => isPlottable(a.latitude, a.longitude)).map((a) => ({ lat: a.latitude, lng: a.longitude }));
@@ -1428,6 +1444,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
   const pointMatches = searchTourPoints(keywordInput).slice(0, 8);
   const runKeywordSearch = useCallback(() => {
+    savedCameraRef.current = null;
     if (composing.current) return;
     const exactPoints = searchTourPoints(keywordInput).filter(({ point }) => [point.title, point.titleEn ?? ''].some(name => tourNameExact(name, keywordInput)));
     const exactPoint = exactPoints.length === 1 ? exactPoints[0] : undefined;
@@ -1543,6 +1560,10 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
 
 
       <div className="place-toolbar" ref={toolbarRef}>
+        {courseIntent && <div className="place-course-intent" role="status">
+          <span>{keyword} · 여행코스</span>{' '}
+          <button type="button" className="place-btn" onClick={() => { setKeepWordsFor(keyword); setPage(0); }}>일반 검색으로 보기</button>
+        </div>}
         <form
           className="place-search"
           onSubmit={(e) => {
@@ -1809,7 +1830,6 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         )}
       </div>
 
-      
 
       {showDioramaDirectory && <RegionDioramaMap lang={lang} />}
       <main
@@ -2284,6 +2304,7 @@ function PlaceCard({
             )}
           </p>
           <EventLine attraction={attraction} lang={lang} />
+          <CoursePreview attraction={attraction} lang={lang} />
           {facts.badges.length > 0 && (
             <ul className="place-card-badges">
               {facts.badges.map((b) => (

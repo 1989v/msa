@@ -13,6 +13,9 @@ export const PLACE_HUB_STATE_KEY = 'kgd.placeHubState.v1';
 export const PLACE_HUB_STATE_TTL_MS = 10 * 60_000;
 
 export interface PlaceHubState {
+  mobileView?: 'list' | 'map';
+  mapCamera?: { lat: number; lng: number; zoom: number } | null;
+  listScrollY?: number;
   keyword: string;
   exactFor: string | null;
   /** 「조건으로 읽지 않고 검색」을 누른 검색어 — `exactFor` 처럼 검색어가 바뀌면 질의에서 빠진다 */
@@ -101,7 +104,16 @@ export function parsePlaceHubState(raw: unknown, known: PlaceHubKnownValues, now
     geo = { lat: g.lat, lng: g.lng, radiusKm: g.radiusKm };
   }
 
+  if (v.mobileView != null && !['list', 'map'].includes(v.mobileView as string)) return null;
+  if (v.listScrollY != null && (!isFiniteNumber(v.listScrollY) || v.listScrollY < 0)) return null;
+  let mapCamera: PlaceHubState['mapCamera'] = null;
+  if (v.mapCamera != null) {
+    const c = v.mapCamera as Record<string, unknown>;
+    if (!isFiniteNumber(c.lat) || Math.abs(c.lat) > 90 || !isFiniteNumber(c.lng) || Math.abs(c.lng) > 180 || !isFiniteNumber(c.zoom) || c.zoom < 0 || c.zoom > 24) return null;
+    mapCamera = { lat: c.lat, lng: c.lng, zoom: c.zoom };
+  }
   return {
+    mobileView: v.mobileView as PlaceHubState['mobileView'], mapCamera, listScrollY: v.listScrollY as number | undefined,
     keyword: v.keyword,
     exactFor: (v.exactFor as string | null | undefined) ?? null,
     keepWordsFor: (v.keepWordsFor as string | null | undefined) ?? null,

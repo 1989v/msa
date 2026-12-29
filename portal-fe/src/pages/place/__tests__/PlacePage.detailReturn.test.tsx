@@ -251,7 +251,7 @@ describe('detail return', () => {
     }]);
     const input = document.querySelector<HTMLInputElement>('.place-search-input')!;
     input.focus(); fireEvent.change(input, { target: { value: '추천' } });
-    fireEvent.mouseDown(await screen.findByRole('option'));
+    fireEvent.click(await screen.findByRole('option'));
     await screen.findByRole('complementary', { name: '관광지 2' });
     const flushFrames = captureFrames();
     fireEvent.click(screen.getByRole('button', { name: '닫기' }));

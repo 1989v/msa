@@ -81,7 +81,7 @@ const pickSigungu = async (name: RegExp) => {
   fireEvent.click(await within(sheet).findByRole('button', { name }));
 };
 const submitKeyword = (value: string, button = '검색') => {
-  fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value } });
   fireEvent.click(screen.getByRole('button', { name: button }));
 };
 /** 지금 질의에 실린 속성 파라미터 */
@@ -162,7 +162,7 @@ describe('0건 — 조건 해제 버튼', () => {
     fireEvent.click(relaxButton('검색어 빼고 보기'));
     await waitFor(() => expect(lastSearch()).toMatchObject({ trigger: 'relax', changed: ['keyword', 'page'] }));
     expect(lastCall().keyword).toBeUndefined();
-    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(screen.getByRole('combobox')).toHaveValue('');
   });
 
   it('분류 해제 — 고른 분류만 버튼이 되고, 누르면 기본 분류로 돌아간다', async () => {
@@ -285,7 +285,7 @@ describe('0건 — 조건 해제 버튼', () => {
     expect(attrParams(lastCall())).toEqual([]);
     expect(lastCall()).toMatchObject({ sidoCode: '11' });
     expect(lastCall().sigunguCode).toBeUndefined();
-    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(screen.getByRole('combobox')).toHaveValue('');
   });
 
   describe('행사 분류 + 질의에 안 실린 속성 + 검색어', () => {
