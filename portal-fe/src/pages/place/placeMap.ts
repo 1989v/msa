@@ -49,6 +49,8 @@ export type PlaceMap = {
 };
 
 type MountOptions = {
+  /** Existing cafe surface only; place callers always use the free gate. */
+  legacyProvider?: boolean;
   lang: 'ko' | 'en';
   center: LatLng;
   zoom: number;
@@ -231,7 +233,7 @@ function moveWithTwoFingers(host: HTMLElement, sdk: MapSdk, map: SdkMap, lang: '
 export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => void {
   let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
   let releaseTouch: (() => void) | undefined; let presses: ReturnType<typeof createPressResolver> | undefined;
-  loadMapSdk(options.lang, { freeOnly: true }).then((sdk) => {
+  loadMapSdk(options.lang, { freeOnly: !options.legacyProvider }).then((sdk) => {
     if (disposed) return;
     const canObserve = typeof ResizeObserver !== 'undefined';
     const create = () => {

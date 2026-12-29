@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarketResponse, MarketStore } from '../../../api/marketApi';
 import { groupMarketPins, projectMarketPins } from '../marketView';
 import MarketMap from '../MarketMap';
-// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+import { loadMapSdk } from '../maps/mapGate';
+import type { MapSdk } from '../maps/mapEngine';
+vi.mock('../maps/mapGate', () => ({ loadMapSdk: vi.fn(), mapsEnabled: () => true, onMapRejected: () => () => {} }));
+// Gate policy is covered by mapGate.test.ts; these fixtures model free SDK success and failure.
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
 // 사람 확인은 visitorToken.test.ts 가 본다
 vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
@@ -46,9 +49,9 @@ function sdk() {
   };
 }
 let maps: ReturnType<typeof sdk>;
-const install = () => Object.defineProperty(window, 'naver', { configurable: true, value: { maps } });
-/** SDK 스크립트는 허가를 받은 뒤에 붙는다 — 붙기를 기다렸다가 끝낸다 */
-const finishScript = async (event: 'load' | 'error', before = () => {}) => { await waitFor(() => expect(scripts()).toHaveLength(1)); before(); await act(async () => { fireEvent[event](scripts()[0]); }); };
+const install = () => { resolveSdk(maps as unknown as MapSdk); vi.mocked(loadMapSdk).mockResolvedValue(maps as unknown as MapSdk); };
+/** Resolve the controlled SDK after pending mounts start. */
+const finishScript = async (event: 'load' | 'error', before = () => {}) => { before(); await act(async () => { if (event === 'error') rejectSdk(new Error('unavailable')); else resolveSdk(maps as unknown as MapSdk); }); };
 function view(market = data, lang: 'ko' | 'en' = 'ko', onViewportChange = vi.fn(), searchStoreIds?: number[]) {
   const projection = projectMarketPins(groupMarketPins(market.stores), market)!;
   return function View() {
@@ -58,14 +61,15 @@ function view(market = data, lang: 'ko' | 'en' = 'ko', onViewportChange = vi.fn(
         selectedKey={selectedKey} onSelect={onSelect} focusStoreId={focusStoreId} color={() => 'var(--market-type-1)'} /></>;
   };
 }
-beforeEach(() => { maps = sdk(); window.localStorage.clear(); });
+let resolveSdk: (value: MapSdk) => void; let rejectSdk: (error: Error) => void;
+beforeEach(() => { maps = sdk(); vi.mocked(loadMapSdk).mockReset().mockReturnValue(new Promise((resolve, reject) => { resolveSdk = resolve; rejectSdk = reject; })); window.localStorage.clear(); });
 afterEach(() => { vi.unstubAllGlobals(); cleanup(); scripts().forEach((script) => script.remove()); Reflect.deleteProperty(window, 'naver'); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe('market map provider', () => {
-  it.each(['naver', 'canvas'])('reports viewport and selection in %s mode', async provider => {
-    if (provider === 'naver') install();
+  it.each(['free-map', 'canvas'])('reports viewport and selection in %s mode', async provider => {
+    if (provider === 'free-map') install();
     const onViewportChange = vi.fn(); const View = view(data, 'ko', onViewportChange); const { container } = render(<View />);
     if (provider === 'canvas') { await finishScript('error'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
-    if (provider === 'naver') {
+    if (provider === 'free-map') {
       await waitFor(() => expect(container.querySelector('.place-market-naver-pin')).not.toBeNull());
       expect(onViewportChange).toHaveBeenCalledWith({ bounds: { north: 38, east: 128, south: 37, west: 126 }, zoom: 17 });
       fireEvent.click(container.querySelector('.place-market-naver-pin')!);
@@ -75,7 +79,7 @@ describe('market map provider', () => {
     }
     expect(screen.getByTestId('selection').textContent).not.toBe('');
   });
-  it('defaults to Naver, clusters counts and colours, reclusters on zoom and idle', async () => {
+  it('defaults to free maps, clusters counts and colours, reclusters on zoom and idle', async () => {
     install(); const View = view(); const { container } = render(<View />);
     await waitFor(() => expect(container.querySelector('.place-market-naver-pin')).not.toBeNull());
     const pin = container.querySelector('.place-market-naver-pin')!;
@@ -120,16 +124,15 @@ describe('market map provider', () => {
     const View = view(); const { container } = render(<View />); await finishScript('error');
     await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); expect(container.querySelector('.place-market-canvas')).toBeInTheDocument(); expect(maps.Map).not.toHaveBeenCalled();
   });
-  it('shows the SVG map after authentication fails, keeping focus', async () => {
-    install(); const View = view(); const { container } = render(<View />);
-    await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce());
-    act(() => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure());
+  it('keeps focus in SVG after free SDK failure', async () => {
+    const View = view(); const { container } = render(<View />); await finishScript('error');
     await waitFor(() => expect(container.querySelector('.place-market-canvas svg')).toBeInTheDocument());
     fireEvent.click(screen.getByText('Focus shop'));
     expect(screen.getByTestId('selection').textContent).not.toBe('');
   });
   it('falls back when the loaded SDK is missing', async () => {
-    const View = view(); const { container } = render(<View />); await finishScript('load'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument());
+    vi.mocked(loadMapSdk).mockResolvedValueOnce(undefined as unknown as MapSdk);
+    const View = view(); const { container } = render(<View />); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument());
   });
   it('renders Canvas for SSR without window even with a key', () => {
     const View = view(); vi.stubGlobal('window', undefined); const html = renderToStaticMarkup(<View />);
@@ -140,19 +143,21 @@ describe('market map provider', () => {
     render(<View />); await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce()); expect(maps.Polyline).toHaveBeenCalledOnce();
     act(() => maps.scale(1000000)); act(() => maps.listeners.get('zoom_changed')!()); expect(maps.Marker).toHaveBeenCalledWith(expect.objectContaining({ title: '시장길' }));
   });
-  it('requests English SDK labels after a Korean SDK was loaded', async () => {
-    const Korean = view(); const first = render(<Korean />); await finishScript('load', install); first.unmount();
-    const English = view(data, 'en'); render(<English />); await waitFor(() => expect(scripts()[0]?.src).toContain('language=en')); expect(scripts()).toHaveLength(1);
-    await finishScript('load'); expect(screen.getByRole('group', { name: 'Shop location map' })).toBeInTheDocument();
+  it('requests language through the free gate without paid scripts', async () => {
+    install(); const Korean = view(); const first = render(<Korean />);
+    await waitFor(() => expect(maps.Map).toHaveBeenCalledOnce()); first.unmount();
+    const English = view(data, 'en'); render(<English />);
+    await waitFor(() => expect(loadMapSdk).toHaveBeenCalledWith('en', { freeOnly: true }));
+    expect(loadMapSdk).toHaveBeenCalledWith('ko', { freeOnly: true }); expect(scripts()).toHaveLength(0);
   });
 });
 
-it.each(['naver', 'canvas'])('uses engine IDs without browser-match unions in %s mode', async provider => {
-  if (provider === 'naver') install();
+it.each(['free-map', 'canvas'])('uses engine IDs without browser-match unions in %s mode', async provider => {
+  if (provider === 'free-map') install();
   const market = { ...data, stores: [shop(), shop({ id: 2, name: '엔진 결과', items: null, longitude: 127.005 })] };
   const View = view(market, 'ko', vi.fn(), [2]); const { container } = render(<View />);
   if (provider === 'canvas') { await finishScript('error'); await waitFor(() => expect(container.querySelector('svg')).toBeInTheDocument()); }
-  if (provider === 'naver') {
+  if (provider === 'free-map') {
     await waitFor(() => expect(container.querySelector('.place-market-naver-pin')).not.toBeNull());
     const pins = Array.from(container.querySelectorAll('.place-market-naver-pin'));
     expect(pins.find(pin => pin.getAttribute('aria-label')?.includes('엔진 결과'))?.firstElementChild?.getAttribute('style')).toContain('border-color: var(--ko-accent-primary)');

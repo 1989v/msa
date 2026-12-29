@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { acquireMapLoad } from '../../../api/placeApi';
+import { openEngine } from '../maps/openEngine';
+import type { MapSdk } from '../maps/mapEngine';
 import { createPinClusterer, groupByScreen, mountPlaceMap, type PlaceMap } from '../placeMap';
-// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+// Gate policy is covered by mapGate.test.ts; these fixtures model free SDK success and failure.
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
 // 사람 확인은 visitorToken.test.ts 가 본다
 vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
@@ -58,7 +59,7 @@ const mount = async (extra: { embedded?: boolean } = {}, element = host()) => {
   await vi.waitFor(() => expect(map).toBeDefined());
   return { map, dispose, onError, element };
 };
-beforeEach(() => { fake = fakeSdk(); Object.defineProperty(window, 'naver', { configurable: true, value: { maps: fake.sdk } }); });
+beforeEach(() => { fake = fakeSdk(); vi.mocked(openEngine.load).mockResolvedValue(fake.sdk as unknown as MapSdk); Object.defineProperty(window, 'naver', { configurable: true, value: { maps: fake.sdk } }); });
 afterEach(() => { Reflect.deleteProperty(window, 'naver'); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('mountPlaceMap', () => {
@@ -142,7 +143,7 @@ describe('mountPlaceMap', () => {
     expect(element.querySelector('.place-map-touch-hint')).toBeNull(); expect(fake.maps[0].destroy).toHaveBeenCalledOnce();
   });
   it('SDK 를 하나도 못 받으면 지도를 만들지 않고 실패를 한 번 알린다', async () => {
-    vi.mocked(acquireMapLoad).mockResolvedValueOnce('OPEN');
+    vi.mocked(openEngine.load).mockRejectedValueOnce(new Error('unavailable'));
     const onError = vi.fn(); const onReady = vi.fn();
     mountPlaceMap(host(), { lang: 'ko', center: { lat: 37.5, lng: 127 }, zoom: 7, onReady, onError });
     await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());

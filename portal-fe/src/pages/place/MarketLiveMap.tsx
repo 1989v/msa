@@ -78,7 +78,7 @@ export default function MarketLiveMap(props: MarketLiveMapProps) {
     if (!mapNeeded || !host.current) return;
     let disposed = false; let map: SdkMap | undefined; let observer: ResizeObserver | undefined;
     const fail = () => { if (!disposed) { setFailed(identity); latest.current.onError?.(); } };
-    loadMapSdk(lang).then((sdk) => {
+    loadMapSdk(lang, { freeOnly: true }).then((sdk) => {
       if (disposed || !host.current) return;
       const centre = buildMarketOverlay({ ...latest.current, zoom: MARKET_DETAIL_ZOOM }).centre;
       if (!centre) return;

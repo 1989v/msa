@@ -7,6 +7,7 @@ import type { CafeNearbyBranch } from '../../../api/rankingApi';
 Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 type FakePin = PinOptions & { current: string; label: string; removed: boolean };
 const fake = vi.hoisted(() => ({ clusters: [] as { ids: string[]; alone: string | null }[] }));
+vi.mock('../../place/maps/mapGate', () => ({ mapsEnabled: () => true, onMapRejected: () => () => {} }));
 vi.mock('../../place/placeMap', () => ({
   mountPlaceMap: vi.fn(), placeMapEnabled: () => true,
   createPinClusterer: () => ({ set: (items: { id: string }[], alone: string | null = null) => { fake.clusters.push({ ids: items.map(item => item.id), alone }); }, destroy() {} }),
@@ -30,6 +31,7 @@ describe('visible nearby coordinate map', () => {
     expect(select).toHaveBeenLastCalledWith(branches[0]);
     fireEvent.click(screen.getByRole('button', { name: '매장 전체 다시 보기' }));
     expect(mountPlaceMap).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(mountPlaceMap).mock.calls[0][1].legacyProvider).toBe(true);
     expect(view.container.textContent).not.toContain('37.51234567');
   });
   it('shows public branch pins immediately while the street-map SDK is unavailable', async () => {

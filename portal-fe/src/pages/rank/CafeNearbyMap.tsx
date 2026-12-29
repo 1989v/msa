@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from '../place/placeMap';
+import { createPinClusterer, mountPlaceMap, type MapPin, type PlaceMap } from '../place/placeMap';
+import { mapsEnabled as placeMapEnabled } from '../place/maps/mapGate';
 import { useMapNeeded } from '../place/maps/useMapNeeded';
 import type { CafeNearbyBranch } from '../../api/rankingApi';
 
@@ -36,7 +37,7 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
     const first = storesRef.current[0];
     if (!mapNeeded || failed || !host.current || !first) return;
     const dispose = mountPlaceMap(host.current, {
-      lang: 'ko', center: { lat: first.latitude, lng: first.longitude }, zoom: 15, embedded: true,
+      legacyProvider: true, lang: 'ko', center: { lat: first.latitude, lng: first.longitude }, zoom: 15, embedded: true,
       onReady: map => {
         const cluster = createPinClusterer(map, {
           maxZoom: 16,

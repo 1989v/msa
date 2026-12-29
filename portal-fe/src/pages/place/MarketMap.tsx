@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import MarketCanvas from './MarketCanvas';
-import { mapsEnabled } from './maps/mapGate';
 import MarketLiveMap, { type MarketViewport } from './MarketLiveMap';
 import MarketLocate from './MarketLocate';
 import { buildMarketOverlay } from './marketOverlay';
@@ -21,7 +20,7 @@ export default function MarketMap(props: ComponentProps<typeof MarketCanvas> & {
   const [failed, setFailed] = useState(false);
   const [position, setPosition] = useState<MarketUserPosition | null>(null);
   // 네이버 지도를 못 부르면 좌표로 그린 SVG 를 보여 준다.
-  const live = typeof window !== 'undefined' && mapsEnabled() && !failed;
+  const live = typeof window !== 'undefined' && !failed;
   const storeIds = useMemo(() => points.flatMap((p) => p.stores.map((s) => s.id)), [points]);
   const selection = useMemo(() => ({ storeId: focusStoreId, selectedKey, numbers,
     searchStoreIds: props.searchStoreIds ?? data.stores.filter((s) => matchesMarketStore(s, query, dishes)).flatMap((s) => s.id == null ? [] : [s.id]),

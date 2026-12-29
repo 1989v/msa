@@ -5,7 +5,7 @@ import MarketLiveMap from '../MarketLiveMap';
 import type { MapSdk } from '../maps/mapEngine';
 import { openEngine } from '../maps/openEngine';
 vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
-// 허가와 무료 지도의 갈림은 mapGate.test.ts 가 본다 — 여기서는 허가를 받은 네이버 지도와, 무료 지도도 안 되는 실패만 다룬다
+// Gate policy is covered by mapGate.test.ts; these fixtures model free SDK success and failure.
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
 // 사람 확인은 visitorToken.test.ts 가 본다
 vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
@@ -32,11 +32,13 @@ function sdk() {
   };
 }
 let maps: ReturnType<typeof sdk>;
-const install = () => Object.defineProperty(window, 'naver', { configurable: true, value: { maps } });
+let resolveSdk: (sdk: MapSdk) => void;
+let rejectSdk: (error: Error) => void;
+const install = () => { resolveSdk(maps as unknown as MapSdk); vi.mocked(openEngine.load).mockResolvedValue(maps as unknown as MapSdk); };
 const scripts = () => document.querySelectorAll<HTMLScriptElement>('script[src^="https://oapi.map.naver.com/openapi/v3/maps.js"]');
-/** SDK 스크립트는 허가를 받은 뒤에 붙는다 — 붙기를 기다렸다가 끝낸다 */
-const finishScript = async (event: 'load' | 'error', before = () => {}) => { await waitFor(() => expect(scripts()).toHaveLength(1)); before(); await act(async () => { fireEvent[event](scripts()[0]); }); };
-beforeEach(() => { maps = sdk(); });
+/** Resolve the controlled SDK after pending mounts start. */
+const finishScript = async (event: 'load' | 'error', before = () => {}) => { before(); await act(async () => { if (event === 'error') rejectSdk(new Error('unavailable')); else resolveSdk(maps as unknown as MapSdk); }); };
+beforeEach(() => { maps = sdk(); vi.mocked(openEngine.load).mockReset().mockReturnValue(new Promise((resolve, reject) => { resolveSdk = resolve; rejectSdk = reject; })); });
 afterEach(() => { cleanup(); scripts().forEach((s) => s.remove()); Reflect.deleteProperty(window, 'naver'); });
 describe('MarketLiveMap', () => {
   it('opens at the fitted market zoom when no zoom is given', async () => {
@@ -73,9 +75,9 @@ describe('MarketLiveMap', () => {
     expect(onViewportChange).toHaveBeenLastCalledWith({ bounds: { north: 38, east: 128, south: 37, west: 126 }, zoom: 19 });
     expect(onViewportChange).toHaveBeenCalledTimes(2);
   });
-  it('inserts one SDK for concurrent mounts and reuses it after remount', async () => {
+  it('creates maps for concurrent mounts and reuses the free SDK after remount', async () => {
     const first = render(<MarketLiveMap {...props} />); const second = render(<MarketLiveMap {...props} />);
-    await finishScript('load', () => { expect(scripts()[0].src).toContain('ncpKeyId=test-key&language=ko'); install(); }); expect(maps.Map).toHaveBeenCalledTimes(2);
+    await finishScript('load', () => { expect(scripts()).toHaveLength(0); install(); }); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(2));
     first.unmount(); second.unmount(); render(<MarketLiveMap {...props} />); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(3));
   });
   it('uses safe HTML, polygons with fill, alley lines, and removes all objects on unmount', async () => {
@@ -105,20 +107,17 @@ describe('MarketLiveMap', () => {
     expect(maps.Circle).toHaveBeenCalledWith(expect.objectContaining({ radius: 15 })); expect(maps.panTo).toHaveBeenCalledWith({ latitude: 37.5, longitude: 127 }); expect(maps.setZoom).toHaveBeenCalledWith(19);
     unmount(); expect(container).toBeEmptyDOMElement(); expect(maps.destroy).toHaveBeenCalledOnce();
   });
-  it('reports localized load failure and suppresses native auth alerts before SDK execution', async () => {
+  it('reports localized free SDK load failure without paid scripts', async () => {
     const onError = vi.fn(); render(<MarketLiveMap {...props} lang="en" onError={onError} />);
-    expect(typeof (window as unknown as { navermap_authFailure: unknown }).navermap_authFailure).toBe('function');
+    expect(scripts()).toHaveLength(0);
     await finishScript('error'); expect(screen.getByRole('alert')).toHaveTextContent('Unable to load the map.'); expect(onError).toHaveBeenCalledOnce();
   });
-  it('redraws on the free map after authentication fails, and leaves boundary and alley overlays noninteractive', async () => {
-    install(); const onError = vi.fn(); render(<MarketLiveMap {...props} onError={onError} />);
+  it('uses free maps without paid scripts and leaves boundary overlays noninteractive', async () => {
+    install(); render(<MarketLiveMap {...props} />);
     await waitFor(() => expect(maps.Polygon).toHaveBeenCalledTimes(1));
-    const shapes = [...maps.Polygon.mock.results, ...maps.Polyline.mock.results].map((result) => result.value);
+    expect(scripts()).toHaveLength(0);
+    const shapes = [...maps.Polygon.mock.results, ...maps.Polyline.mock.results].map(result => result.value);
     expect(maps.Event.addListener.mock.calls.filter(([target, event]) => event === 'click' && shapes.includes(target))).toHaveLength(0);
-    const free = sdk(); vi.mocked(openEngine.load).mockResolvedValueOnce(free as unknown as MapSdk);
-    act(() => (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure());
-    await waitFor(() => expect(free.Marker).toHaveBeenCalledOnce());
-    expect(maps.destroy).toHaveBeenCalledOnce(); expect(free.Map).toHaveBeenCalledOnce(); expect(onError).not.toHaveBeenCalled();
   });
   it('selects the same parcel from the SDK marker click as from the pin element, with a centred hit box', async () => {
     // Mouse events stop at the SDK's event pane above the pins, so the SDK marker click is the only path a mouse has; touch still reaches the pin element.
