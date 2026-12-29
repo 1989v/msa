@@ -225,7 +225,7 @@ export default function TourViewer({
           <span>{selectedIndex + 1} / {filtered.length}</span>
           <button type="button" disabled={selectedIndex < 0 || selectedIndex >= filtered.length - 1} onClick={() => onSelect(filtered[selectedIndex + 1].id)}>{en ? 'Next' : '다음'}</button>
         </nav>}
-      </article> : <TourIntroduction key={`${site.id}-${displayLang}`} intro={intro} en={en} pending={Boolean(introPending && detailId && (!en || detailLang === 'en'))} hasPoints={site.points.length > 0} detailId={detailId} detailLang={detailLang} />}
+      </article> : <TourIntroduction siteId={site.id} key={`${site.id}-${displayLang}`} intro={intro} en={en} pending={Boolean(introPending && detailId && (!en || detailLang === 'en'))} hasPoints={site.points.length > 0} detailId={detailId} detailLang={detailLang} />}
 
 
       {site.points.length > 0 && <section className="tour3d-place-list" aria-label={en ? 'Explore places' : '장소 둘러보기'}>

@@ -1,0 +1,6 @@
+.place-odii { margin-block: 1.5rem; padding: 1rem; border: 1px solid var(--kh-card-border); border-radius: .5rem; color: var(--kh-ink); }
+.place-odii summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.place-odii summary:focus-visible { outline: 2px solid var(--kh-action); outline-offset: 3px; }
+.place-odii details details { border-top: 1px solid var(--kh-card-border); }
+.place-odii p { line-height: 1.7; overflow-wrap: anywhere; }
+.place-odii .place-odii-text { white-space: pre-wrap; }
