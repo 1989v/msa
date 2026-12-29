@@ -18,7 +18,7 @@ export async function loadMapSdk(lang: MapLang, options: { freeOnly?: boolean; a
   const active = () => document.visibilityState === 'visible' && (options.active?.() ?? true);
   await options.waitActive?.();
   if (!active()) throw new Error('Inactive map');
-  if (!options.freeOnly && Object.values(PAID).some((engine) => !engine.rejected())) {
+  if (!options.freeOnly && mapsEnabled() && Object.values(PAID).some((engine) => !engine.rejected())) {
     const token = await visitorToken();
     await options.waitActive?.();
     if (!active()) throw new Error('Inactive map');
