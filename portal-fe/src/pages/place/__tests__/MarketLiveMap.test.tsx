@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarketResponse, MarketStore } from '../../../api/marketApi';
 import MarketLiveMap from '../MarketLiveMap';
 import type { MapSdk } from '../maps/mapEngine';
-import { openEngine } from '../maps/openEngine';
+import { loadMapSdk } from '../maps/mapGate';
+import { acquireMapLoad } from '../../../api/placeApi';
+vi.mock('../maps/mapGate', () => ({ loadMapSdk: vi.fn(), onMapRejected: () => () => {} }));
 vi.mock('../../../seo/copy.mjs', async (original) => ({ ...await original<typeof import('../../../seo/copy.mjs')>(), NAVER_MAP_KEY_ID: 'test-key' }));
 // Gate policy is covered by mapGate.test.ts; these fixtures model free SDK success and failure.
 vi.mock('../../../api/placeApi', async (original) => ({ ...await original<typeof import('../../../api/placeApi')>(), acquireMapLoad: vi.fn(async () => 'NAVER') }));
 // 사람 확인은 visitorToken.test.ts 가 본다
 vi.mock('../maps/visitorToken', () => ({ visitorToken: vi.fn(async () => undefined) }));
-vi.mock('../maps/openEngine', () => ({ openEngine: { load: vi.fn(async () => { throw new Error('WebGL2 unavailable'); }) } }));
 // 지도는 사람이 화면을 만진 뒤에 부른다
 Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: true } });
 const store = (id: number, latitude: number, longitude: number) => ({ id, name: `<Shop ${id}>`, latitude, longitude, membership: 'IN', categoryMajor: '음식', categoryMid: '한식', zoneId: 1, sources: [], pinKind: 'EXACT' } as unknown as MarketStore);
@@ -34,11 +35,11 @@ function sdk() {
 let maps: ReturnType<typeof sdk>;
 let resolveSdk: (sdk: MapSdk) => void;
 let rejectSdk: (error: Error) => void;
-const install = () => { resolveSdk(maps as unknown as MapSdk); vi.mocked(openEngine.load).mockResolvedValue(maps as unknown as MapSdk); };
+const install = () => { resolveSdk(maps as unknown as MapSdk); vi.mocked(loadMapSdk).mockResolvedValue(maps as unknown as MapSdk); };
 const scripts = () => document.querySelectorAll<HTMLScriptElement>('script[src^="https://oapi.map.naver.com/openapi/v3/maps.js"]');
 /** Resolve the controlled SDK after pending mounts start. */
 const finishScript = async (event: 'load' | 'error', before = () => {}) => { before(); await act(async () => { if (event === 'error') rejectSdk(new Error('unavailable')); else resolveSdk(maps as unknown as MapSdk); }); };
-beforeEach(() => { maps = sdk(); vi.mocked(openEngine.load).mockReset().mockReturnValue(new Promise((resolve, reject) => { resolveSdk = resolve; rejectSdk = reject; })); });
+beforeEach(() => { vi.mocked(acquireMapLoad).mockClear(); maps = sdk(); vi.mocked(loadMapSdk).mockReset().mockReturnValue(new Promise((resolve, reject) => { resolveSdk = resolve; rejectSdk = reject; })); });
 afterEach(() => { cleanup(); scripts().forEach((s) => s.remove()); Reflect.deleteProperty(window, 'naver'); });
 describe('MarketLiveMap', () => {
   it('opens at the fitted market zoom when no zoom is given', async () => {
@@ -76,9 +77,22 @@ describe('MarketLiveMap', () => {
     expect(onViewportChange).toHaveBeenCalledTimes(2);
   });
   it('creates maps for concurrent mounts and reuses the free SDK after remount', async () => {
-    const first = render(<MarketLiveMap {...props} />); const second = render(<MarketLiveMap {...props} />);
-    await finishScript('load', () => { expect(scripts()).toHaveLength(0); install(); }); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(2));
-    first.unmount(); second.unmount(); render(<MarketLiveMap {...props} />); await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(3));
+    const first = render(<MarketLiveMap {...props} />);
+    const second = render(<MarketLiveMap {...props} />);
+    await waitFor(() => expect(loadMapSdk).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(loadMapSdk).mock.calls).toEqual([
+      ['ko', { freeOnly: true }], ['ko', { freeOnly: true }],
+    ]);
+    expect(maps.Map).not.toHaveBeenCalled();
+    await act(async () => { resolveSdk(maps as unknown as MapSdk); });
+    await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(2));
+    first.unmount(); second.unmount();
+    render(<MarketLiveMap {...props} />);
+    await waitFor(() => expect(maps.Map).toHaveBeenCalledTimes(3));
+    expect(loadMapSdk).toHaveBeenCalledTimes(3);
+    expect(loadMapSdk).toHaveBeenLastCalledWith('ko', { freeOnly: true });
+    expect(acquireMapLoad).not.toHaveBeenCalled();
+    expect(scripts()).toHaveLength(0);
   });
   it('uses safe HTML, polygons with fill, alley lines, and removes all objects on unmount', async () => {
     install(); const { unmount } = render(<MarketLiveMap {...props} />);
