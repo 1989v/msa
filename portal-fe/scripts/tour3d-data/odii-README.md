@@ -18,7 +18,7 @@ The official portal's embedded Swagger declares:
 
 Existing point links define eligibility, not point titles or a keyword search.
 Only exact `(langCode, tid, tlid, stid, stlid)` matches can supply a point.
-There are 118 Korean and 108 English bindings in the current input.
+There are 137 Korean and 127 English bindings in the current input.
 A single themed response can satisfy many bindings. Groups are deduplicated.
 
 ## Reproduce
@@ -83,3 +83,27 @@ Odii. Access to this separate dataset is required even when `KorService2` works.
 For future refreshes use the approved dataset key with the bounded `--fetch`
 command above. Credential and account management remain with the operator;
 this tool does not inspect local secrets. No audio or images were acquired.
+
+## Suwon expansion (2026-12-29)
+
+`guide-suwon.json` adds 19 reviewed buildings within the existing Suwon scene,
+including Hwaseong Temporary Palace. Each uses a unique exact named OSM footprint
+and a Korean/English pair with the same official `tid=352` and `stid`.
+Existing Dongjangdae is retained once. No geometry is generated or modified.
+The local source representative point is checked inside the published footprint;
+rounded model rings allow a 2 cm tolerance. This is a dataset consistency check,
+not an independent survey. Brief bilingual descriptions were checked against
+the cached official scripts; full scripts remain in the separately loaded file.
+
+`assemble.py` consumes this guide manifest on rebuild. For a focused refresh:
+
+```sh
+python3 portal-fe/scripts/tour3d-data/suwon_guides.py
+python3 -m unittest discover -s portal-fe/scripts/tour3d-data -p suwon_guides_test.py -v
+```
+
+These focused checks require the existing local OSM evidence and Shapely 2.x.
+Offline `odii.py` publication into a temporary directory matched all 62 Suwon
+bindings (31 Korean + 31 English), with zero missing. Only the Suwon transcript
+file was copied back. Total committed point bindings are now **264** (137 Korean
+and 127 English) across the same 15 sites. No audio or image downloads occurred.

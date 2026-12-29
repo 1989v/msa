@@ -10,7 +10,7 @@ function documentFor(id: string) {
   return JSON.parse(readFileSync(`${process.cwd()}/public/dioramas/odii/${id}.json`, 'utf8'));
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-it('matches all 226 committed official bindings', () => {
+it('matches all 264 committed official bindings', () => {
   let ko = 0, en = 0;
   expect(available).toHaveLength(15);
   for (const site of sites) {
@@ -26,7 +26,7 @@ it('matches all 226 committed official bindings', () => {
     }
     expect(document.stories.length).toBe(matched);
   }
-  expect({ ko, en }).toEqual({ ko: 118, en: 108 });
+  expect({ ko, en }).toEqual({ ko: 137, en: 127 });
 });
 it.each([false, true])('loads real Gwanghwamun text without opening audio (en=%s)', async en => {
   const site = sites.find(s => s.id === 'gyeongbokgung')!;

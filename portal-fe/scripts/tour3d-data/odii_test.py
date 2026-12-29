@@ -151,8 +151,8 @@ class OdiiTests(unittest.TestCase):
     def test_live_target_inventory(self):
         data = json.loads((odii.ROOT / 'src/pages/place/tour3d/sites.json').read_text())
         bindings = odii.targets(data)
-        self.assertEqual(sum(x['lang'] == 'ko' for x in bindings), 118)
-        self.assertEqual(sum(x['lang'] == 'en' for x in bindings), 108)
+        self.assertEqual(sum(x['lang'] == 'ko' for x in bindings), 137)
+        self.assertEqual(sum(x['lang'] == 'en' for x in bindings), 127)
 
 
 if __name__ == '__main__':
