@@ -239,7 +239,10 @@ class AttractionSearchControllerTest : BehaviorSpec({
                 every { search.execute(any()) } returns result().copy(
                     attractions = listOf(
                         base.copy(eventStart = java.time.LocalDate.of(2026, 10, 1), eventEnd = java.time.LocalDate.of(2026, 10, 12)),
-                        base.copy(id = "2", courseStops = listOf(SearchAttractionUseCase.CourseStop(0, "9", "경복궁", 7L))),
+                        base.copy(id = "2", courseStops = listOf(
+                            SearchAttractionUseCase.CourseStop(0, "9", "경복궁", 7L),
+                            SearchAttractionUseCase.CourseStop(1, "10", "다음 장소", 8L, 37.58, 126.98),
+                        )),
                     ),
                 )
 
@@ -250,6 +253,10 @@ class AttractionSearchControllerTest : BehaviorSpec({
                 items[0]["eventEnd"].asString() shouldBe "2026-10-12"
                 items[1]["courseStops"][0]["name"].asString() shouldBe "경복궁"
                 items[1]["courseStops"][0]["attractionId"].asLong() shouldBe 7
+                items[1]["courseStops"][0].has("latitude") shouldBe false
+                items[1]["courseStops"][0].has("longitude") shouldBe false
+                items[1]["courseStops"][1]["latitude"].asDouble() shouldBe 37.58
+                items[1]["courseStops"][1]["longitude"].asDouble() shouldBe 126.98
             }
         }
     }

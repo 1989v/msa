@@ -1007,6 +1007,20 @@ class AttractionPageRendererTest : BehaviorSpec({
         val html = render(SHELL, doc(title = evil, overview = overview))
         val raw = dataScript.find(html)?.groupValues?.get(1)
 
+        then("코스 지점의 없는 좌표는 생략하고 확인된 좌표는 보존한다") {
+            val original = course()
+            val coordinates = original.copy(courseStops = original.courseStops!!.mapIndexed { index, stop ->
+                if (index == 0) stop.copy(latitude = 35.1587, longitude = 129.1604) else stop
+            })
+            val json = dataScript.find(render(SHELL, coordinates))!!.groupValues[1]
+            val stops = ObjectMapper().readTree(json).get("courseStops")
+            stops[0].get("latitude").asDouble() shouldBe 35.1587
+            stops[0].get("longitude").asDouble() shouldBe 129.1604
+            stops[1].has("latitude") shouldBe false
+            stops[1].has("longitude") shouldBe false
+            stops[1].has("attractionId") shouldBe true
+        }
+
         then("#root 앞에 하나만 실린다 — React 가 #root 를 비워도 남는다") {
             dataScript.findAll(html).count() shouldBe 1
             (html.indexOf("id=\"attraction-data\"") < html.indexOf("<div id=\"root\">")) shouldBe true
