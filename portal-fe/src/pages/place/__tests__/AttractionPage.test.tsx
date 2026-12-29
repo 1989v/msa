@@ -1301,10 +1301,12 @@ describe('AttractionPage 사진 주소 https', () => {
     vi.mocked(fetchAttraction).mockResolvedValue({
       ...enriched,
       imageUrl: photos[0],
+      source: 'TOURAPI',
+      copyrightDivCd: 'Type1',
       // 대표 사진이 원문에 https 로 한 번 더 들어 있다 — 중복 판정은 프로토콜을 빼고 한다
       imagesRaw: JSON.stringify([
-        { originimgurl: photos[0].replace('http:', 'https:'), imgname: '대표' },
-        ...photos.slice(1).map((u, i) => ({ originimgurl: u, imgname: `사진${i + 1}` })),
+        { originimgurl: photos[0].replace('http:', 'https:'), imgname: '대표', contentid: '100', cpyrhtDivCd: 'Type1' },
+        ...photos.slice(1).map((u, i) => ({ originimgurl: u, imgname: `사진${i + 1}`, contentid: '100', cpyrhtDivCd: 'Type1' })),
       ]),
     });
   });
@@ -1338,6 +1340,32 @@ describe('AttractionPage 사진 주소 https', () => {
     expect(viewer.querySelector('.place-photo-viewer-img')!.getAttribute('src')).toMatch(/^https:\/\/tong\./);
     expect(httpTong()).toBe(0);
   });
+
+  it.each(['Type3', null])('keeps %s photos unblurred and uncropped while upgrading HTTPS', async (copyrightDivCd) => {
+    vi.mocked(fetchAttraction).mockResolvedValue({
+      ...enriched, source: 'TOURAPI', imageUrl: photos[0], copyrightDivCd,
+      imagesRaw: JSON.stringify(photos.map((url, i) => ({
+        originimgurl: url, imgname: `사진${i}`, contentid: '100', cpyrhtDivCd: copyrightDivCd,
+      }))),
+    });
+    renderAt('/attractions/100');
+    const tiles = await screen.findByRole('group', { name: '사진' });
+    const hero = document.querySelector<HTMLElement>('.place-detail-hero')!;
+    expect(hero.style.backgroundImage).toBe('');
+    expect(hero.querySelector('img')).toHaveAttribute('src', photos[0].replace('http:', 'https:'));
+    for (const image of tiles.querySelectorAll('img')) {
+      expect(image.style.objectFit).toBe('contain');
+      expect(image.src).toMatch(/^https:\/\/tong\./);
+    }
+    expect(httpTong()).toBe(0);
+    if (copyrightDivCd === 'Type3') {
+      expect(screen.getByRole('link', { name: '공공누리 제3유형 · 출처표시 · 변경금지' })).toBeInTheDocument();
+    } else {
+      expect(screen.getByText('이용 조건 미확인')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /공공누리/ })).not.toBeInTheDocument();
+    }
+  });
+
 });
 
 /** 첫 화면 — 브레드크럼(시군구) → 제목 → 행동 줄 → 방문 요약 → 배지 줄 → 근거 묶음 → 개요 → 사진. 서버 렌더와 같은 순서다 */
