@@ -2247,7 +2247,9 @@ async function fetchCafeDrinkComparisons() {
   const drinks = [];
   for (const n of indexed) {
     const brands = await getJson(`/api/v1/ranking/cafe/drink-names/compare?name=${encodeURIComponent(n.drinkName)}`);
-    drinks.push({ drinkName: n.drinkName, brandCount: n.brandCount, brands: Array.isArray(brands) ? brands : [] });
+    const rows = Array.isArray(brands) ? brands : [];
+    // 비교 표에는 별칭으로 묶인 브랜드도 실린다. 제목에 적는 카페 수는 표의 줄 수와 같아야 한다.
+    drinks.push({ drinkName: n.drinkName, brandCount: rows.length || n.brandCount, brands: rows });
   }
   return drinks;
 }
