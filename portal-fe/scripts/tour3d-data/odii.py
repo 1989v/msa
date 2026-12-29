@@ -188,6 +188,11 @@ def ingest(sites, client, output, manifest, max_pages=10):
     if bindings and not documents:
         raise IngestionError('No matched transcripts; refusing empty publication')
     for site_id, stories in sorted(documents.items()):
+        existing = output / f'{site_id}.json'
+        if existing.exists():
+            old = json.loads(existing.read_text())
+            if old.get('source') == SOURCE and old.get('siteId') == site_id:
+                stories.extend(s for s in old.get('stories', []) if s.get('lang') in ('ja', 'zh-CN'))
         write_json(output / (site_id + '.json'), {
             'siteId': site_id, 'source': SOURCE,
             'rights': {'provider': 'Korea Tourism Organization', 'license': 'No usage restrictions',

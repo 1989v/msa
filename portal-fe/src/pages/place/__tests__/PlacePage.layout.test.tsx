@@ -182,6 +182,19 @@ describe('regional 3D map discovery', () => {
 });
 
 describe('좁은 화면 listFirst (기본)', () => {
+  it('retries a failed mobile map from the toggle without losing its list', async () => {
+    vi.mocked(mountPlaceMap).mockImplementationOnce((_host, { onError }) => { onError(); return () => {}; });
+    renderPage(); await screen.findByText('관광지 a-1');
+    fireEvent.click(mapToggle()!);
+    await waitFor(() => expect(loads()).toBe(1));
+    expect(body()).toHaveClass('is-list-view');
+    expect(screen.getByText('관광지 a-1')).toBeInTheDocument();
+    fireEvent.click(mapToggle()!);
+    await waitFor(() => expect(loads()).toBe(2));
+    expect(vi.mocked(mountPlaceMap).mock.calls[1][1].freeOnly).toBe(true);
+    expect(body()).toHaveClass('is-map-view');
+    expect(screen.getByText('관광지 a-1')).toBeInTheDocument();
+  });
   it('목록이 먼저고 지도는 숨긴 채 마운트만 한다 — 「지도 보기」 전에는 지도 스크립트를 부르지 않는다', async () => {
     renderPage();
     await screen.findByText('관광지 a-1');

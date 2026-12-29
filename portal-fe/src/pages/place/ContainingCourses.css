@@ -1,0 +1,39 @@
+.place-containing-courses .place-near-list { display: grid; gap: 1rem; }
+.place-containing-courses .place-near-list > li { padding: .75rem 1rem; border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius-card); background: var(--ko-surface-0); }
+.place-containing-courses .place-near-link { display: flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 650; line-height: 1.6; color: var(--ko-text-primary); border: 0; }
+.place-containing-courses .place-course-context, .place-containing-courses .place-course-schedule { color: var(--ko-text-secondary); font-size: .875rem; line-height: 1.7; margin-block: .25rem; }
+.place-containing-courses summary { min-height: 44px; padding-block: .75rem; cursor: pointer; color: var(--ko-text-secondary); font-size: .875rem; }
+.place-containing-courses .place-tab { min-height: 44px; margin-block: .5rem; }
+.place-containing-courses .place-source { margin-top: .75rem; color: var(--ko-text-muted); font-size: .8125rem; line-height: 1.7; }
+.place-containing-courses .place-source a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.place-containing-courses :is(a, summary, button):focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 3px; }
+.place-course-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; margin-block: .75rem; }
+.place-course-filters label { display: grid; gap: .375rem; color: var(--ko-text-secondary); font-size: .875rem; }
+.place-course-filters :is(input, select) { width: 100%; min-width: 0; min-height: 44px; padding: .5rem; color: var(--ko-text-primary); background: var(--ko-surface-0); border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius-card); font: inherit; }
+.place-course-discovery .place-near-list { padding: 0; list-style: none; }
+.place-course-discovery :is(input, select):focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 3px; }
+.place-course-3d-filter { display: flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--ko-text-secondary); font-size: .875rem; cursor: pointer; }
+.place-course-3d-filter input { width: 1.125rem; height: 1.125rem; accent-color: var(--ko-accent-primary); }
+.place-course-3d-links { display: flex; flex-wrap: wrap; gap: 0 .875rem; padding: 0; list-style: none; }
+.place-course-3d-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ko-accent-text); font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; }
+
+.place-course-duration-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; margin-block: .75rem .25rem; }
+.place-course-duration-filter button { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius-pill); background: var(--ko-surface-0); color: var(--ko-text-primary); font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.place-course-duration-filter button[aria-pressed="true"] { border-color: var(--ko-accent-primary); color: var(--ko-accent-text); background: color-mix(in srgb, var(--ko-accent-primary) 9%, var(--ko-surface-0)); }
+.place-course-duration-filter span { font-size: .8125rem; color: var(--ko-text-secondary); }
+.place-course-half-day { margin-block: .5rem; padding-inline-start: .75rem; border-inline-start: 2px solid var(--ko-accent-primary); overflow-wrap: anywhere; }
+.place-course-half-day-facts { margin-block: .25rem; font-size: .875rem; font-weight: 650; color: var(--ko-text-primary); }
+@media (max-width: 420px) { .place-course-filters { grid-template-columns: minmax(0, 1fr); } }
+
+/* One wrapping entry row; expanded content scrolls within the results column. */
+.place-hub-discoveries { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .25rem .75rem; flex: 0 0 auto; min-width: 0; }
+.place-hub-discoveries > .place-hub-disclosure { min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0; }
+.place-hub-disclosure > summary { min-height: 44px; padding-block: .5rem; color: var(--ko-text-secondary); font-size: .8125rem; cursor: pointer; }
+.place-hub-disclosure[open] { flex-basis: 100%; }
+.place-hub-disclosure-content { max-height: min(36dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; padding: .25rem .375rem .75rem; }
+.place-hub-disclosure :is(summary, button):focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 2px; }
+.place-visit-condition-buttons { display: flex; flex-wrap: wrap; gap: .375rem; margin-block: .375rem; }
+.place-visit-condition-buttons .place-chip { white-space: normal; min-height: 44px; max-width: 100%; }
+
+.place-hub-discoveries > :is(.place-hub-disclosure, .visit-passport) { flex-shrink: 0; }
+.place-hub-discoveries summary { white-space: nowrap; }

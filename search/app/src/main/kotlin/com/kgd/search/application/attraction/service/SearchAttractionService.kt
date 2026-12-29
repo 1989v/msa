@@ -398,7 +398,7 @@ internal fun AttractionDocument.toResult(
     attrStrollerRental = attributes?.strollerRental?.name,
     petPolicy = attributes?.petPolicy?.name,
     attrAdmission = attributes?.freeAdmission?.name,
-    sigunguName = region?.sigunguName,
+    sigunguName = region?.sigunguName ?: sigunguName,
     region = if (summarize) null else region?.let { r ->
         SearchAttractionUseCase.Region(
             ldongSignguCd = ldongSignguCd,
@@ -419,7 +419,7 @@ internal fun AttractionDocument.toResult(
     signalsAsOf = signalsAsOf,
     eventStart = eventPeriod?.start,
     eventEnd = eventPeriod?.end,
-    courseStops = courseStops?.map { SearchAttractionUseCase.CourseStop(it.order, it.contentId, it.name, it.attractionId) },
+    courseStops = courseStops?.map { SearchAttractionUseCase.CourseStop(it.order, it.contentId, it.name, it.attractionId, it.latitude, it.longitude) },
     barrierFree = barrierFree?.flags?.takeIf { it.isNotEmpty() },
     barrierFreeDetail = if (summarize) null else barrierFree?.detail?.takeIf { it.isNotEmpty() },
     wellnessTheme = wellness?.code,

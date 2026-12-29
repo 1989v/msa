@@ -309,11 +309,11 @@ describe('AttractionPage 새 섹션', () => {
     expect(screen.getByRole('button', { name: '사진 크게 보기' })).toHaveFocus();
   });
 
-  it('temporary detail failure offers retry and keeps the explore return link', async () => {
+  it('temporary detail failure offers retry and keeps the place hub return link on non-place hosts', async () => {
     vi.mocked(fetchAttraction).mockRejectedValueOnce(new Error('unavailable')).mockResolvedValue(enriched);
     renderAt('/attractions/100');
     expect(await screen.findByRole('alert')).toHaveTextContent('정보를 불러오지 못했습니다');
-    expect(screen.getByRole('link', { name: '← 관광지 탐색' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: '← 관광지 탐색' })).toHaveAttribute('href', '/place');
     fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
     expect(await screen.findByRole('heading', { name: '경복궁', level: 1 })).toBeInTheDocument();
     expect(fetchAttraction).toHaveBeenCalledTimes(2);
@@ -391,12 +391,13 @@ describe('AttractionPage 새 섹션', () => {
     expect(within(region).getByRole('link', { name: '같은 장소의 쇼핑 정보' })).toHaveAttribute('href', '/attractions/29692');
   });
 
-  it('주소는 제목 아래가 아니라 방문 정보 첫 줄이다 — 지역 안 위치와 같은 판에 둔다', async () => {
+  it('주소는 방문 안내에서 한 번만 보여 주고 복사할 수 있다', async () => {
     vi.mocked(fetchAttraction).mockResolvedValue({ ...enriched, address: '서울특별시 종로구 사직로 161' });
     renderAt('/attractions/100');
     const visit = await openInfoTab('방문 정보');
 
-    expect(visit.querySelector('.place-info-addr')?.textContent).toBe('서울특별시 종로구 사직로 161');
+    expect(screen.getByRole('button', { name: '주소 복사' })).toBeInTheDocument();
+    expect(visit.querySelector('.place-info-addr')).toBeNull();
     expect(within(visit).getByText('종로구 관광지 40곳 중 고궁 7곳')).toBeInTheDocument();
     expect(screen.getAllByText('서울특별시 종로구 사직로 161')).toHaveLength(1);
   });
@@ -521,9 +522,9 @@ describe('AttractionPage 새 섹션', () => {
     expect(Array.from(explore.querySelectorAll('.place-explore-num')).map((n) => n.textContent)).toEqual(['1', '2', '3', '4', '5']);
     expect(within(explore).getByRole('button', { name: /전체 5/ })).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.click(within(explore).getByRole('button', { name: /편의시설 1/ }));
+    fireEvent.click(within(explore).getByRole('button', { name: /^음식 1$/ }));
     expect(exploreNames(explore)).toEqual(['명소 401']);
-    fireEvent.click(within(explore).getByRole('button', { name: /명소 4/ }));
+    fireEvent.click(within(explore).getByRole('button', { name: /^명소 4$/ }));
     expect(exploreNames(explore)).toEqual(['경희궁같은 분류', '명소 201같은 분류', '명소 301', '명소 302']);
   });
 
@@ -753,6 +754,16 @@ describe('AttractionPage 근처 행사 · 근처 숙소', () => {
     vi.clearAllMocks();
   });
 
+  it('끝난 주변 행사는 제외하고 오늘 종료·예정·일정 미확인 행사는 남긴다', async () => {
+    respond({ festival: [ev('701', '2026-10-01', '2026-10-25'), ev('702', '2026-10-01', '2026-10-26'), ev('703', '2026-11-01', '2026-11-02'), ev('704', '', '')] });
+    vi.mocked(fetchAttraction).mockResolvedValue({ ...ev('300', '2026-10-20', '2026-10-30'), overview: '개요' });
+    renderAt('/attractions/300');
+    const explore = await screen.findByRole('region', { name: '주변 탐색' });
+    await within(explore).findByText('행사 702');
+    expect(exploreNames(explore)).toEqual(['행사 702', '행사 703', '행사 704']);
+    expect(within(explore).queryByText('행사 701')).toBeNull();
+  });
+
   it('근처 행사 — 자기 자신을 빼고 최대 6건을 거리·기간과 그린다(찾는 조건은 서버 몫)', async () => {
     const events = [ev('300', '2026-10-20', '2026-10-30'), ...['601', '602', '603', '604', '605', '606', '607'].map((id, i) => ev(id, `2026-11-0${i + 1}`, `2026-11-0${i + 2}`, 2.5))];
     respond({ festival: events, history: [card('301')] });
@@ -761,7 +772,7 @@ describe('AttractionPage 근처 행사 · 근처 숙소', () => {
     const explore = await screen.findByRole('region', { name: '주변 탐색' });
     await within(explore).findByText('행사 601');
 
-    fireEvent.click(within(explore).getByRole('button', { name: /행사 6/ }));
+    fireEvent.click(within(explore).getByRole('button', { name: /^행사 6$/ }));
     expect(exploreNames(explore)).toEqual(['행사 601', '행사 602', '행사 603', '행사 604', '행사 605', '행사 606']);
     const first = within(explore).getByText('행사 601').closest('a')!;
     expect(first).toHaveAttribute('href', '/attractions/601');
@@ -1391,7 +1402,7 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
   const isBefore = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   const actions = () => at('[data-place-section="actions"]') as HTMLElement;
 
-  it('일반 유형 — 브레드크럼(시도 › 시군구) → 제목·찜 → 행동 줄(길찾기·전화) → 방문 요약 → 배지 줄 → 근거 묶음 → 개요 → 사진 히어로', async () => {
+  it('일반 유형 — 브레드크럼(시도 › 시군구) → 제목·찜 → 행동 줄(길찾기·전화) → 사진 히어로 → 방문 요약 → 배지 줄 → 근거 묶음 → 개요', async () => {
     vi.mocked(fetchAttraction).mockResolvedValue(first);
     renderAt('/attractions/100');
     await screen.findByRole('heading', { level: 1, name: '경복궁' });
@@ -1404,11 +1415,11 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
       screen.getByRole('heading', { level: 1 }),
       screen.getByTestId('fav'),
       actions(),
+      at('.place-detail-hero'),
       at('[data-place-section="visit-summary"]'),
       at('[data-place-section="visit-badges"]'),
       at('[data-place-section="visit-signals"]'),
       screen.getByText('조선의 법궁이다.'),
-      at('.place-detail-hero'),
     ];
     order.slice(1).forEach((el, i) => expect(isBefore(order[i], el), `${i} → ${i + 1}`).toBe(true));
     // 길찾기·전화가 요금·쉬는 날보다 먼저 — 요약 칸 길이와 상관없이 첫 화면에 든다
@@ -1432,7 +1443,8 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     renderAt('/attractions/100');
     const access = await screen.findByRole('region', { name: '가까운 역·정류장' });
 
-    expect(access.previousElementSibling).toBe(actions());
+    expect(isBefore(actions(), access)).toBe(true);
+    expect(isBefore(at('.place-detail-photos'), access)).toBe(true);
     expect(isBefore(access, at('[data-place-section="visit-summary"]'))).toBe(true);
     expect([...access.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       '경복궁역 (3호선) 420m',
@@ -1834,7 +1846,8 @@ describe('Gyeongju attraction photo and 3D exhibit', () => {
     const launch = await screen.findByRole('link', { name: /(?:첨성대 3D 전시 보기|첨성대: View 3D exhibit)/ });
     expect(launch).toHaveAttribute('href', '/dioramas/gyeongju/exhibits.html#/1113700310000');
     expect(container.querySelector('.place-detail-photos img')).toHaveAttribute('src', 'https://example.com/tower.jpg');
-    expect(launch.compareDocumentPosition(container.querySelector('.place-detail-photos')! ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(launch.compareDocumentPosition(container.querySelector('.place-detail-photos')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(launch.compareDocumentPosition(container.querySelector('.place-detail-overview-box')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector('iframe')).toBeNull();
   });
 });

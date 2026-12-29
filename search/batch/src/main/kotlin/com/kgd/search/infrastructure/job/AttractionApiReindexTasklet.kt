@@ -238,7 +238,28 @@ class AttractionApiReindexTasklet(
                         }
                     }
 
-                active.forEach { attraction ->
+                active.forEach { sourceAttraction ->
+                    val parsedCourse = if (sourceAttraction.contentTypeId == CourseStopsParser.COURSE_CONTENT_TYPE) {
+                        courseStopsOf(sourceAttraction, attractionIds)
+                    } else null
+                    val firstStop = parsedCourse?.stops?.firstOrNull()?.attractionId
+                        ?.let { projections[it.toString()] }
+                        ?.takeIf { it.lang == sourceAttraction.lang && it.contentTypeId != CourseStopsParser.COURSE_CONTENT_TYPE }
+                    // Inherit only from the actual first stop, never from a later matched stop.
+                    val firstProvince = firstStop?.ldongRegnCd?.takeIf { it in sidoNames[sourceAttraction.lang].orEmpty() }
+                    val firstDistrict = firstStop?.ldongSignguCd?.takeIf {
+                        firstProvince != null && "$firstProvince$it" in sigunguNames[sourceAttraction.lang].orEmpty()
+                    }
+                    val ownProvince = sourceAttraction.ldongRegnCd?.takeIf { it in sidoNames[sourceAttraction.lang].orEmpty() }
+                    val legacyProvince = sourceAttraction.areaCode?.let { LEGACY_PROVINCES[it] }
+                    val compatible = firstProvince != null &&
+                        (sourceAttraction.ldongRegnCd.isNullOrBlank() || ownProvince == firstProvince) &&
+                        (sourceAttraction.ldongSignguCd.isNullOrBlank() || ownProvince == firstProvince) &&
+                        (sourceAttraction.areaCode.isNullOrBlank() || legacyProvince == firstProvince)
+                    val attraction = if (parsedCourse == null) sourceAttraction else sourceAttraction.copy(
+                        ldongRegnCd = sourceAttraction.ldongRegnCd ?: firstProvince.takeIf { compatible && sourceAttraction.ldongRegnCd.isNullOrBlank() },
+                        ldongSignguCd = sourceAttraction.ldongSignguCd ?: firstDistrict.takeIf { compatible },
+                    )
                     val extra = extras[attraction.id]
                     val barrierFree = extra?.let { barrierFreeOf(it) { unreadableBarrierFree++ } }
                     if (barrierFree != null) withBarrierFree++
@@ -302,11 +323,16 @@ class AttractionApiReindexTasklet(
                             null -> withEventPeriod++
                         }
                     }
-                    val course = if (attraction.contentTypeId == CourseStopsParser.COURSE_CONTENT_TYPE) {
-                        courseStopsOf(attraction, attractionIds)
-                    } else {
-                        null
-                    }
+                    val course = parsedCourse?.copy(stops = parsedCourse.stops.map { stop ->
+                        val target = stop.attractionId?.let { projections[it.toString()] }
+                            ?.takeIf { it.lang == attraction.lang && it.contentTypeId != CourseStopsParser.COURSE_CONTENT_TYPE }
+                        val lat = target?.latitude
+                        val lon = target?.longitude
+                        val coordinatesValid = lat != null && lon != null && lat.isFinite() && lon.isFinite() &&
+                            lat in -90.0..90.0 && lon in -180.0..180.0
+                        stop.copy(attractionId = target?.id?.toLongOrNull(),
+                            latitude = lat.takeIf { coordinatesValid }, longitude = lon.takeIf { coordinatesValid })
+                    })
                     if (course?.warning != null) unreadableCourse++
                     val courseStops = course?.stops?.takeIf { it.isNotEmpty() }?.also { stops ->
                         withCourseStops++
@@ -384,6 +410,7 @@ class AttractionApiReindexTasklet(
                             signalsAsOf = today,
                             eventPeriod = eventPeriod,
                             courseStops = courseStops,
+                            sigunguName = if (parsedCourse != null) sigunguNames[attraction.lang]?.get("${attraction.ldongRegnCd}${attraction.ldongSignguCd}") else null,
                             barrierFree = barrierFree,
                             wellness = wellness,
                             congestion = congestion,
@@ -576,6 +603,11 @@ class AttractionApiReindexTasklet(
      * 여행코스 infoRaw → 구성 지점. 원문이 비었으면 null. 해석하지 못하면 경고가 있고 지점은 비어 있다 —
      * 일부만 읽힌 순서를 맞는 코스처럼 싣지 않는다.
      */
+    private val LEGACY_PROVINCES = mapOf(
+        "1" to "11", "2" to "28", "3" to "30", "4" to "27", "5" to "29", "6" to "26", "7" to "31", "8" to "36",
+        "31" to "41", "32" to "51", "33" to "43", "34" to "44", "35" to "47", "36" to "48", "37" to "52", "38" to "46", "39" to "50",
+    )
+
     private fun courseStopsOf(attraction: PlaceApiClient.AttractionDto, attractionIds: Map<AttractionKey, Long>): CourseStopsParse? {
         val raw = attraction.infoRaw?.takeIf { it.isNotBlank() } ?: return null
         val parsed = runCatching { introReader.readValue(raw, Any::class.java) }

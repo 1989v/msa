@@ -116,20 +116,79 @@ describe('PlacePage 속성 칩', () => {
   });
   afterEach(() => vi.clearAllMocks());
 
-  it.each(['부산 1박2일', '서울 2박3일', '제주 여행코스', '경주 당일치기'])('uses only the region text for itinerary %s and can undo it', async keyword => {
+  it.each([false, true])('toggles visitor shortcuts while preserving other filters (mobile=%s)', async narrow => {
+    mobile = narrow; stubMedia(); renderPage();
+    await screen.findByText('관광지 a0-1');
+    const sheet = openFilters();
+    fireEvent.click(within(sheet).getByRole('button', { name: /^신용카드/ }));
+    await waitFor(() => expect(calls().at(-1)?.creditCard).toBe('YES'));
+    const shortcut = within(sheet).getByRole('button', { name: '함께 고르기: 입장 무료·유모차 대여' });
+    fireEvent.click(shortcut);
+    await waitFor(() => expect(calls().at(-1)).toMatchObject({ admission: 'FREE', strollerRental: 'YES', creditCard: 'YES', page: 0 }));
+    expect(shortcut).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(sheet).getByRole('button', { name: /^유모차 대여/ }));
+    await waitFor(() => expect(calls().at(-1)?.strollerRental).toBeUndefined());
+    expect(shortcut).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(shortcut);
+    await waitFor(() => expect(shortcut).toHaveAttribute('aria-pressed', 'true'));
+    fireEvent.click(shortcut);
+    expect(shortcut).toHaveAttribute('aria-pressed', 'false');
+    expect(within(sheet).getByRole('button', { name: /^입장 무료/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(sheet).getByRole('button', { name: /^유모차 대여/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(sheet).getByRole('button', { name: /^신용카드/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+  it('hides the shortcuts in English', async () => {
+    renderPage('/en/place'); await screen.findByText('관광지 a0-1');
+    expect(within(openFilters()).queryByRole('group', { name: '함께 고르는 방문 조건' })).toBeNull();
+  });
+  it.each(['여행코스', '행사', '전통시장'])('hides shortcuts for %s', async label => {
+    renderPage(); await screen.findByText('관광지 a0-1');
+    const sheet = openFilters();
+    fireEvent.click(within(sheet).getByRole('button', { name: label }));
+    expect(within(sheet).queryByRole('group', { name: '함께 고르는 방문 조건' })).toBeNull();
+  });
+  it('preserves a regional landing when applying a shortcut', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/regions/47130/parking']}>
+      <PlacePage preset={{ sidoCode: '47', sigunguCode: '130', attribute: 'parking', retired: false, seo: { code: '47130', attr: 'parking', canonical: 'https://place.1989v.com/regions/47130/parking' } }} />
+    </MemoryRouter></QueryClientProvider>);
+    await screen.findByText('관광지 p0-1');
+    fireEvent.click(within(openFilters()).getByRole('button', { name: '함께 고르기: 입장 무료·유모차 대여' }));
+    await waitFor(() => expect(calls().at(-1)).toMatchObject({ sidoCode: '47', sigunguCode: '130', parking: 'YES', admission: 'FREE', strollerRental: 'YES' }));
+  });
+  it.each(['부산 1박2일', '서울 2박3일', '제주 여행코스', '경주 당일치기'])('uses legal region filters for itinerary %s and can undo it', async keyword => {
     renderPage();
     await screen.findByText('관광지 a0-1');
     const input = screen.getByRole('combobox', { name: /관광지 검색/ });
     fireEvent.change(input, { target: { value: keyword } });
     fireEvent.submit(input.closest('form')!);
-    await waitFor(() => expect(calls().at(-1)).toMatchObject({ keyword: keyword.split(' ')[0], category: 'course' }));
-    expect(calls().at(-1)?.sidoCode).toBeUndefined();
-    expect(calls().at(-1)?.sigunguCode).toBeUndefined();
+    const code = keyword.startsWith('부산') ? '26' : keyword.startsWith('서울') ? '11' : keyword.startsWith('제주') ? '50' : '47';
+    await waitFor(() => expect(calls().at(-1)).toMatchObject({ sidoCode: code, category: 'course' }));
+    expect(calls().at(-1)?.keyword).toBeUndefined();
+    expect(calls().at(-1)?.sigunguCode).toBe(keyword.startsWith('경주') ? '130' : undefined);
     expect(calls().at(-1)?.areaCode).toBeUndefined();
     expect(calls().at(-1)?.eventStatus).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: '일반 검색으로 보기' }));
     await waitFor(() => expect(calls().at(-1)?.keyword).toBe(keyword));
     expect(calls().at(-1)?.category).not.toBe('course');
+  });
+
+  it('offers an explicit region-name fallback after a legal-region zero result', async () => {
+    vi.mocked(searchAttractions).mockImplementation(async q => {
+      const response = await respond(q, () => facets());
+      return q.category === 'course' && q.sidoCode ? { ...response, attractions: [], totalElements:0, totalPages:0 } : response;
+    });
+    renderPage();
+    await screen.findByText('관광지 a0-1');
+    const input = screen.getByRole('combobox', { name: /관광지 검색/ });
+    fireEvent.change(input, { target: { value: '부산 1박2일' } });
+    fireEvent.submit(input.closest('form')!);
+    const retry = await screen.findByRole('button', {name:'지역명으로 다시 찾기'});
+    expect(calls().at(-1)?.sidoCode).toBe('26');
+    expect(calls().at(-1)?.keyword).toBeUndefined();
+    fireEvent.click(retry);
+    await waitFor(() => expect(calls().at(-1)).toMatchObject({keyword:'부산',category:'course'}));
+    expect(calls().at(-1)?.sidoCode).toBeUndefined();
   });
 
   it('열한 칩(방문 속성 7 · 무장애 3 · 웰니스 1)을 분류 칩과 다른 묶음에 그리고, 첫 쪽 응답의 건수를 붙인다', async () => {

@@ -7,7 +7,7 @@ data class AttractionKey(val lang: String, val contentId: String)
  * 여행코스 구성 지점 하나. [order] 는 원천 `subnum` 의 수 값(0 부터 오고 같은 값이 두 번 올 수 있다).
  * [attractionId] 는 같은 언어 관광지가 있을 때만 있다 — 없으면 이름만 그리고 링크하지 않는다.
  */
-data class CourseStop(val order: Int, val contentId: String?, val name: String, val attractionId: Long?)
+data class CourseStop(val order: Int, val contentId: String?, val name: String, val attractionId: Long?, val latitude: Double? = null, val longitude: Double? = null)
 
 /** [warning] 이 있으면 원문을 해석하지 못한 것이고 [stops] 는 비어 있다. */
 data class CourseStopsParse(val stops: List<CourseStop>, val warning: String?)

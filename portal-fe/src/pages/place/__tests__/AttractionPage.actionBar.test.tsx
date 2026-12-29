@@ -321,19 +321,15 @@ describe('하단 행동 바 · 행동 줄 — 계측(실제 트래커 대기열)
 describe('절 이동 줄 (≤640px)', () => {
   const jump = () => screen.getByRole('navigation', { name: '이 페이지 안에서 이동' });
 
-  it('있는 절만 이 순서로 링크한다 — 방문 정보는 정보 탭 묶음(aria-label 있음)이 대상', async () => {
+  it('있는 절만 연결한다 — 주소만 있는 방문 정보 탭은 중복해서 만들지 않는다', async () => {
     renderAt();
     await screen.findByRole('heading', { level: 1, name: '경복궁' });
     const links = within(jump()).getAllByRole('link');
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['요약', '#place-sec-summary'],
       ['가는 법', '#place-sec-access'],
-      ['방문 정보', '#place-sec-info'],
     ]);
-    const info = document.getElementById('place-sec-info')!;
-    expect(info).toHaveClass('place-info-tabs');
-    expect(info).toHaveAttribute('aria-label', '방문 정보');
-    expect(info).toHaveAttribute('tabindex', '-1');
+    expect(document.getElementById('place-sec-info')).toBeNull();
     expect(document.getElementById('place-sec-summary')).toHaveClass('place-visit');
     expect(document.getElementById('place-sec-access')).toHaveClass('place-access');
     // 이동 줄은 첫 화면 묶음 바로 뒤

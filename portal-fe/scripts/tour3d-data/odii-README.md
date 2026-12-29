@@ -107,3 +107,18 @@ Offline `odii.py` publication into a temporary directory matched all 62 Suwon
 bindings (31 Korean + 31 English), with zero missing. Only the Suwon transcript
 file was copied back. Total committed point bindings are now **264** (137 Korean
 and 127 English) across the same 15 sites. No audio or image downloads occurred.
+
+### Japanese and simplified Chinese offline snapshots
+
+`odii_locales.py --cache PATH` rebuilds locale snapshots without network access.
+Only explicit `--fetch` with `ODII_API_KEY` permits official data.go.kr Odii calls;
+the request budget defaults to 100, pauses 300 ms between requests, and never
+retries failed requests. API `jp` / `cn1` become guide `ja` / `zh-CN` and website
+`ja` / `chs`. Destination snapshots preserve exact official theme/story IDs.
+Map stories use reviewed existing stable IDs, with individually reviewed palace
+Chinese aliases recorded in the script. Unsupported transcript markup is omitted.
+No raw API credentials or request URLs are written to cache or public files.
+
+2026-12-30 import: Japanese 39 themes / 356 stories / 131 exact map bindings;
+simplified Chinese 40 themes / 333 stories / 134 map bindings. A theme story does
+not imply a map location. Each localized point has at most one official story.

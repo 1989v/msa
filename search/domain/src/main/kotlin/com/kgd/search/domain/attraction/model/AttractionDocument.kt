@@ -137,4 +137,5 @@ data class AttractionDocument(
     val sameOverviewCount: Int? = null,
     /** 동행 적합([AttractionCompanionFit]) — 재색인이 원천 분류·체험 연령에서 계산한다. null 은 계산하지 않은 경로다. */
     val companions: Set<AttractionCompanion>? = null,
+    val sigunguName: String? = null,
 )

@@ -1,0 +1,14 @@
+.visit-passport { min-width: 0; max-width: 100%; color: var(--ko-text-secondary); font-size: .8125rem; }
+.visit-passport summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
+.visit-passport .place-hub-disclosure-content { max-height: min(36dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
+.visit-passport-local { margin-block: .25rem .75rem; line-height: 1.7; }
+.visit-passport ul { padding: 0; margin: 0; list-style: none; }
+.visit-passport li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .5rem; border-top: 1px solid var(--ko-border-subtle); }
+.visit-passport li div { min-width: 0; display: grid; gap: .25rem; overflow-wrap: anywhere; }
+.visit-passport a { color: var(--ko-accent-text); text-decoration: underline; text-underline-offset: .2em; }
+.visit-passport time { color: var(--ko-text-secondary); }
+.visit-passport button { min-height: 44px; padding: .375rem .625rem; border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius-card); color: var(--ko-text-primary); background: var(--ko-surface-0); cursor: pointer; font: inherit; }
+.visit-passport li button { flex-shrink: 0; }
+.visit-passport :is(a, button, summary):focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 2px; }
+.visit-passport-notice { max-width: 36ch; margin-block: .25rem; line-height: 1.7; }
+.place-hub-discoveries > .visit-passport:has(details[open]) { flex-basis: 100%; }

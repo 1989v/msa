@@ -813,6 +813,44 @@ class AttractionApiReindexTaskletTest : BehaviorSpec({
         }
     }
 
+    given("course first-stop regional fallback and coordinates") {
+        then("only the original linked same-language first stop supplies compatible legal codes") {
+            coEvery { placeApiClient.fetchSidoNames("ko") } returns mapOf("11" to "서울특별시", "26" to "부산광역시")
+            coEvery { placeApiClient.fetchSigunguNames() } returns mapOf("ko" to mapOf("11110" to "종로구", "26110" to "중구"))
+            val documents = captureDocuments()
+            fun course(id: Long, first: String) = dto(id, "ko").copy(contentTypeId = "25", infoRaw =
+                """[{"subnum":"0","subname":"첫 방문지","subcontentid":"$first"},{"subnum":"1","subname":"다음 방문지","subcontentid":"c401"}]""")
+            onePage(
+                jongno(401, null, 37.5),
+                dto(402, "ko").copy(ldongRegnCd = "26", ldongSignguCd = "110", latitude = 999.0),
+                dto(403, "en").copy(ldongRegnCd = "11", ldongSignguCd = "110"),
+                dto(404, "ko", "INACTIVE").copy(ldongRegnCd = "11", ldongSignguCd = "110"),
+                course(501, "c401"), course(502, "missing"), course(503, "c403"), course(504, "c404"),
+                course(505, "c401").copy(ldongRegnCd = "26"),
+                course(506, "c401").copy(areaCode = "6"),
+                course(507, "c401").copy(areaCode = "1"),
+                course(508, "c402"),
+                course(509, "c401").copy(ldongRegnCd = "bogus"),
+                course(510, "c401").copy(ldongSignguCd = "999"),
+            )
+            tasklet.execute(mockk<StepContribution>(), mockk<ChunkContext>())
+            val sources = documents.associate { it.id to bulkSource(it) }
+            sources.getValue("501")["ldongRegnCd"] shouldBe "11"
+            sources.getValue("501")["ldongSignguCd"] shouldBe "110"
+            sources.getValue("501")["sidoName"] shouldBe "서울특별시"
+            sources.getValue("507")["ldongRegnCd"] shouldBe "11"
+            listOf("502", "503", "504", "506", "510").forEach { sources.getValue(it)["ldongRegnCd"] shouldBe null }
+            sources.getValue("505")["ldongSignguCd"] shouldBe null
+            sources.getValue("509")["ldongSignguCd"] shouldBe null
+            val stops = sources.getValue("501")["courseStops"] as List<Map<String, Any?>>
+            (stops.first()["latitude"] as Number).toDouble() shouldBe 37.5
+            val invalid = sources.getValue("508")["courseStops"] as List<Map<String, Any?>>
+            invalid.first()["latitude"] shouldBe null
+            invalid.first()["longitude"] shouldBe null
+            sources.getValue("508")["ldongRegnCd"] shouldBe "26"
+        }
+    }
+
     given("재색인이 요금 텍스트와 원천 출처를 실을 때") {
         // 운영 반복정보 행 모양(detailInfo2) — 요금이 접힌 컬럼(use_fee)이 아니라 여기에만 있는 관광지가 많다
         fun infoRaw(vararg rows: Pair<String, String>) = tools.jackson.databind.ObjectMapper().writeValueAsString(

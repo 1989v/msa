@@ -65,6 +65,31 @@ export const ATTRIBUTE_CHIPS: ReadonlyArray<{ id: AttributeChipId; ko: string; e
   { id: 'wellness', ko: '웰니스 관광', en: 'Wellness tourism' },
 ];
 
+export type AttributeShortcut = {
+  id: string;
+  label: string;
+  ids: readonly AttributeChipId[];
+  excludes: readonly AttributeChipId[];
+};
+
+/** Combinations of existing visitor-info filters; counts and availability remain server-owned. */
+export const ATTRIBUTE_SHORTCUTS: readonly AttributeShortcut[] = [
+  { id: 'stroller', label: '입장 무료·유모차 대여', ids: ['admissionFree', 'strollerRental'], excludes: [] },
+  { id: 'pets', label: '입장 무료·반려동물 동반·주차', ids: ['admissionFree', 'petAllowed', 'parking'], excludes: ['petPartial'] },
+  { id: 'facilities', label: '휠체어·엘리베이터·장애인 화장실', ids: ['bfWheelchair', 'bfElevator', 'bfRestroom'], excludes: [] },
+];
+
+export const attributeShortcutSelected = (selected: ReadonlySet<AttributeChipId>, shortcut: AttributeShortcut): boolean =>
+  shortcut.ids.every(id => selected.has(id)) && shortcut.excludes.every(id => !selected.has(id));
+
+/** No separate shortcut state: individual chips, clear actions and restored filters stay in sync. */
+export function applyAttributeShortcut(selected: ReadonlySet<AttributeChipId>, shortcut: AttributeShortcut, enable: boolean): ReadonlySet<AttributeChipId> {
+  const next = new Set(selected);
+  shortcut.ids.forEach(id => { if (enable) next.add(id); else next.delete(id); });
+  if (enable) shortcut.excludes.forEach(id => next.delete(id));
+  return next;
+}
+
 /**
  * 그 언어의 칩 목록. 고른 칩(`selected`)은 그 언어 목록에 없어도 끝에 붙인다 — 국문에서 고른 국문 전용 칩이
  * 언어를 바꾼 뒤에도 질의에 걸려 있으므로 화면에서 보이고 풀 수 있어야 한다.

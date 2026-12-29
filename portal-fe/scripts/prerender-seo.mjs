@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { SPACE_EXHIBITS, SPACE_EXPERIENCES } from '../src/pages/spaces/experiences.mjs';
 import publicGames from '../src/seo/generated/publicGames.json' with { type: 'json' };
 import { firstPublicationsFromEnv, mergeGameManifests } from './merge-game-manifests.mjs';
@@ -72,6 +73,7 @@ import {
   placeBrand,
   attractionHreflangAlternates,
   placeHreflangAlternates,
+  PLACE_HUB_LANGS,
   placeFeed,
   placeHubMeta,
   placeHubIntro,
@@ -585,7 +587,7 @@ function metaTags({ title, description, canonical, lang, image, imageSmall, imag
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
-    `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ko_KR'}" />`,
+    `<meta property="og:locale" content="${({ko:'ko_KR',en:'en_US',ja:'ja_JP','zh-CN':'zh_CN'})[lang] ?? 'ko_KR'}" />`,
     // 작은 썸네일로 큰 카드를 선언하면 뭉개진다 — 전용 OG 카드가 있을 때만 large
     `<meta name="twitter:card" content="${image && !imageSmall ? 'summary_large_image' : 'summary'}" />`,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
@@ -969,11 +971,7 @@ async function writeRobotsAndSitemaps(
 
   // place — 허브는 hreflang 쌍이다. 관광지 상세는 언어 대체 짝이고 짝 스위치
   // (`search.alternate-pairs.enabled`, 기본 꺼짐)가 켜졌을 때만 hreflang (ADR-0062 §8 개정) — placeDetailSitemapEntries.
-  const placeHubEntries = LANGS.map((lang) => ({
-    loc: placeUrl(lang),
-    priority: '1.0',
-    alternates: placeHreflangAlternates(''),
-  }));
+  const placeHubEntries = placeHubSitemapEntries();
   // 지역 페이지 — 관광지 상세와 달리 **진짜 번역쌍**이다(같은 코드가 두 언어에 있다).
   // hreflang 은 양쪽에 그 언어 콘텐츠가 실제로 있을 때만 건다.
   const regionCodesBoth = new Set(
@@ -1488,6 +1486,22 @@ export function rankEventPages(shell) {
   }];
 }
 
+export function placeHubSitemapEntries() {
+  return PLACE_HUB_LANGS.map(lang => ({loc: placeUrl(lang), priority: '1.0', alternates: placeHreflangAlternates('')}));
+}
+
+function travelerHubPages(shell) {
+  const sites = JSON.parse(readFileSync(resolve(ROOT, 'src/pages/place/tour3d/sites.json'), 'utf8'));
+  const names = JSON.parse(readFileSync(resolve(ROOT, 'src/pages/place/travel/names.json'), 'utf8'));
+  return ['ja', 'zh-CN'].map(lang => {
+    const meta = placeHubMeta(lang);
+    const links = sites.map(site => `<li><a href="${placePath(lang, `/attractions/${site.id}`)}">${escapeHtml(names[site.id][lang])}</a></li>`).join('');
+    const languageLinks = PLACE_HUB_LANGS.map(code => `<a hreflang="${code}" lang="${code}" href="${placeUrl(code)}">${({ko:'한국어',en:'English',ja:'日本語','zh-CN':'简体中文'})[code]}</a>`).join(' · ');
+    const body = `<main><nav aria-label="Language">${languageLinks}</nav><h1>${escapeHtml(meta.heading)}</h1><p>${escapeHtml(meta.description)}</p><ul>${links}</ul></main>`;
+    return {path: `prerender/_hosts/${PLACE_HOST}.${lang === 'ja' ? 'ja' : 'zh-cn'}.html`, html: compose(shell, {lang, ...meta, canonical: placeUrl(lang), siteName:'K-Travel', alternates:placeHreflangAlternates(''), body})};
+  });
+}
+
 /** place hub shells, kept separate from filesystem writes for verification. */
 export function placeHubPages(shell, places, regions, { guidesListed = false } = {}) {
   const pages = [];
@@ -1534,7 +1548,7 @@ export function placeHubPages(shell, places, regions, { guidesListed = false } =
     }).replace('</head>', `${PLACE_PHOTO_PRECONNECT}\n  </head>`);
     pages.push({ path: `prerender/_hosts/${PLACE_HOST}${lang === 'en' ? '.en' : ''}.html`, html });
   }
-  return pages;
+  return [...pages, ...travelerHubPages(shell)];
 }
 
 async function renderPlaceHubs(shell, places = { ko: [], en: [] }, regions = { ko: [], en: [] }, opts = {}) {

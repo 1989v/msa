@@ -51,6 +51,7 @@ export type PlaceMap = {
 type MountOptions = {
   /** Compatibility option retained for the existing cafe caller; all paid maps use the server gate. */
   legacyProvider?: boolean;
+  freeOnly?: boolean;
   lang: 'ko' | 'en';
   center: LatLng;
   zoom: number;
@@ -252,7 +253,7 @@ export function mountPlaceMap(host: HTMLElement, options: MountOptions): () => v
     document.addEventListener('visibilitychange', check);
     pending.signal.addEventListener('abort', cancel, { once: true });
   });
-  loadMapSdk(options.lang, { active, waitActive }).then(async (sdk) => {
+  loadMapSdk(options.lang, { active, waitActive, signal: pending.signal, freeOnly: options.freeOnly }).then(async (sdk) => {
     await waitActive();
     if (disposed || document.visibilityState !== 'visible') return;
     const canObserve = typeof ResizeObserver !== 'undefined';

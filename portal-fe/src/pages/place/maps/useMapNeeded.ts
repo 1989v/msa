@@ -2,11 +2,14 @@ import { useEffect, useState, type RefObject } from 'react';
 import { onMapRejected } from './mapGate';
 import type { SyntheticEvent } from 'react';
 import { isTrustedMapActivation } from './mapActivation';
+import { isCrawler } from './mapCrawler';
+
+export const canRequestMap = (event: { isTrusted: boolean }) => isTrustedMapActivation(event) && document.visibilityState === 'visible' && !navigator.webdriver && !isCrawler(navigator.userAgent);
 
 export function useMapIntent() {
   const [requested, setRequested] = useState(false);
   const request = (event: SyntheticEvent) => {
-    if (isTrustedMapActivation(event) && document.visibilityState === 'visible' && !navigator.webdriver && !isCrawler(navigator.userAgent)) setRequested(true);
+    if (canRequestMap(event)) setRequested(true);
   };
   return { requested, request };
 }
@@ -18,9 +21,7 @@ const VISIBLE_RATIO = 0.2;
  * 스스로 밝히는 크롤러. 검색 로봇은 스크립트를 돌리면서 화면 진입 신호까지 모두 켜므로 화면 조건만으로는
  * 걸러지지 않는다. 서버 원장의 목록(common CrawlerUserAgents)과 같은 관행을 본다.
  */
-const CRAWLER = /bot\b|crawler|spider|yeti|slurp|headless|lighthouse|meta-external|webindexer|facebookexternalhit|\(compatible;/i;
-
-export const isCrawler = (userAgent: string) => CRAWLER.test(userAgent);
+export { isCrawler } from './mapCrawler';
 
 /**
  * 지도를 불러야 할 때인가 — 지도를 직접 요청했고 지도 자리가 실제로 보였을 때 true 가 되고 유지된다.

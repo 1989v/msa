@@ -1,4 +1,5 @@
 import './tour3d.css';
+import { regionLabel } from './regionLabel';
 import {
   lazy,
   Suspense,
@@ -175,7 +176,7 @@ export default function TourDirectory({
                   </option>
                   {[...new Set(available.map((site) => site.region))].map(
                     (name) => (
-                      <option key={name}>{name}</option>
+                      <option key={name} value={name}>{regionLabel(available.find(site => site.region === name)!.sidoCode, lang)}</option>
                     ),
                   )}
                 </select>

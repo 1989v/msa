@@ -24,7 +24,7 @@ it('matches all 264 committed official bindings', () => {
       if (english) en++; else ko++;
       matched++;
     }
-    expect(document.stories.length).toBe(matched);
+    expect(document.stories.filter((story: {lang: string}) => story.lang === 'ko' || story.lang === 'en').length).toBe(matched);
   }
   expect({ ko, en }).toEqual({ ko: 137, en: 127 });
 });

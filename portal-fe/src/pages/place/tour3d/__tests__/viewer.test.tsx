@@ -179,7 +179,7 @@ it('puts the selected guide before search and moves focus between finding and re
   render(<TourViewer site={site} lang="ko" onClose={() => {}} />);
   await screen.findByText('3D canvas');
   fireEvent.click(screen.getByRole('button', { name: '장소 찾기' }));
-  const search = screen.getByRole('searchbox', { name: '한국어 또는 영어로 검색' });
+  const search = screen.getByRole('searchbox', { name: '장소 이름으로 검색' });
   expect(search).toHaveFocus();
   fireEvent.click(screen.getByRole('button', { name: '광화문' }));
   const article = screen.getByRole('article', { name: '선택한 장소 설명' });

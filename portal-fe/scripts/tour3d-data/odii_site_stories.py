@@ -52,6 +52,11 @@ def build(csv_path, cache, sites_path, output, manifest):
                     'association': 'theme', 'source': SOURCE, 'stories': stories}
         if counts:
             index[site['id']] = counts
+    for path in output.glob('*.json'):
+        old = json.loads(path.read_text())
+        if old.get('lang') in ('ja', 'zh-CN') and old.get('source') == SOURCE:
+            documents[path.stem] = old
+            index.setdefault(old['siteId'], {})[old['lang']] = len(old['stories'])
     # All validation completes before public writes. This directory is dedicated to this generator.
     for name, document in documents.items():
         write_json(output / f'{name}.json', document)

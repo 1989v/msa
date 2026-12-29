@@ -16,6 +16,7 @@ import ShopProductDetailPage from './pages/ShopProductDetailPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+const TravelPage = lazy(() => import('./pages/place/travel/TravelPage'));
 const SpacesPage = lazy(() => import('./pages/spaces/SpacesPage'));
 const TechGlossaryPage = lazy(() => import('./pages/TechGlossaryPage'));
 import ShopOAuthCallbackPage from './pages/ShopOAuthCallbackPage';
@@ -132,7 +133,7 @@ function gameRoute(element: ReactElement) {
 function PlaceHostRedirect() {
   const { pathname, search, hash } = window.location;
   // 허브(/place, /en/place)는 place 호스트에서 루트(/, /en)가 정규 주소다 (ADR-0065)
-  const target = pathname.replace(/^(\/en)?\/place/, '$1') || '/';
+  const target = pathname.replace(/^(\/(?:en|ja|zh-cn))?\/place/, '$1') || '/';
   window.location.replace(`https://place.1989v.com${target}${search}${hash}`);
   return null;
 }
@@ -315,6 +316,18 @@ function App() {
           <Route path="/shop/seller/settlements" element={<SellerSettlementsPage />} />
           <Route path="/oauth/callback" element={<ShopOAuthCallbackPage />} />
           {/* 게임 — 언어(/en)와 장르는 URL 로 승격해 검색엔진이 개별 색인할 수 있게 한다 */}
+          <Route path="/ja" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/ja/place" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/ja/regions/:code" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/ja/place/regions/:code" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/ja/attractions/:id" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/ja/place/attractions/:id" element={placeRoute(<TravelPage lang="ja" />)} />
+          <Route path="/zh-cn" element={placeRoute(<TravelPage lang="zh-CN" />)} />
+          <Route path="/zh-cn/place" element={placeRoute(<TravelPage lang="zh-CN" />)} />
+          <Route path="/zh-cn/regions/:code" element={placeRoute(<TravelPage lang="zh-CN" />)} />
+          <Route path="/zh-cn/place/regions/:code" element={placeRoute(<TravelPage lang="zh-CN" />)} />
+          <Route path="/zh-cn/attractions/:id" element={placeRoute(<TravelPage lang="zh-CN" />)} />
+          <Route path="/zh-cn/place/attractions/:id" element={placeRoute(<TravelPage lang="zh-CN" />)} />
           <Route path="/place" element={placeRoute(<PlacePage />)} />
           <Route path="/events" element={<TodayEventsRoute />} />
           <Route path="/en/place" element={placeRoute(<PlacePage />)} />

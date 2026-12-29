@@ -715,7 +715,7 @@
       "id": "tour-125555",
       "title": "수원 화성 [유네스코 세계유산]",
       "region": "경기",
-      "points": 12,
+      "points": 31,
       "buildings": 1912,
       "paths": 865,
       "areas": 155
@@ -823,7 +823,7 @@
       "id": "tour-264284",
       "title": "전북 전주 한옥마을 [슬로시티]",
       "region": "전북",
-      "points": 0,
+      "points": 3,
       "buildings": 1089,
       "paths": 385,
       "areas": 13
@@ -877,7 +877,7 @@
       "id": "tour-128526",
       "title": "경주 동궁과 월지",
       "region": "경북",
-      "points": 0,
+      "points": 2,
       "buildings": 7,
       "paths": 83,
       "areas": 19
@@ -886,7 +886,7 @@
       "id": "tour-894027",
       "title": "안동 하회마을 [유네스코 세계유산]",
       "region": "경북",
-      "points": 0,
+      "points": 2,
       "buildings": 16,
       "paths": 17,
       "areas": 5
@@ -974,12 +974,15 @@
     }
   ],
   "guideBatch": {
-    "rows": 51,
+    "rows": 77,
     "sources": [
       "https://culture.mpva.go.kr/prgrm/exhb/110",
       "https://encykorea.aks.ac.kr/Article/E0015980",
       "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
+      "https://gyeongju.go.kr/village/wolseong/page.do?amp%3B=&mnu_uid=1507",
       "https://hakbu.skku.edu/_res/hakbu/etc/freshman.pdf",
+      "https://hanok.jeonju.go.kr/contents/place",
+      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1eb4b29d-3caf-4473-a2dc-8afad97376c5",
       "https://korean.visitseoul.net/attractions/롯데월드-민속박물관/KOP005815",
       "https://korean.visitseoul.net/editorspicks/Seongsu-dong_/43297",
       "https://korean.visitseoul.net/file_save/art_img/2016/08/31/Newsletter_8_Vol.5_KR.pdf",
@@ -1010,16 +1013,36 @@
       "https://www.hanokmaeul.co.kr/about",
       "https://www.hanokmaeul.co.kr/arch-kim",
       "https://www.hanokmaeul.co.kr/arch-yi",
+      "https://www.heritage.go.kr/heri/html/HtmlPage.do?pageNo=4_3_2_0&pg=%2Funesco%2FHeritage%2FHeritage_10.jsp",
       "https://www.junggu.seoul.kr/content.do?cid=1305341117&cmsid=14390&mode=view",
       "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
       "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do",
       "https://www.museum.go.kr/MUSEUM/contents/M0201110000.do?outdoorId=873&schM=view",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1285&slid=3749&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1310&slid=3849&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1312&slid=3857&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1315&slid=3869&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1317&slid=3877&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1319&slid=3885&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1320&slid=3889&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1321&slid=3893&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1322&slid=3897&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1324&slid=3905&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1325&slid=3909&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1328&slid=3921&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1330&slid=3929&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1331&slid=3933&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1332&slid=3937&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1334&slid=3945&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1336&slid=3953&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1338&slid=3961&tid=352&tlid=1085&from=iframe",
+      "https://www.odii.kr/smarttour_web/story/detail?lang=ko&sid=1339&slid=3965&tid=352&tlid=1085&from=iframe",
       "https://www.seoul.go.kr/story/hangangstory/images/hangang_history.pdf",
       "https://www.seoultower.co.kr/tour/attraction",
       "https://www.skku.edu/skkuzine/section/people.do?articleNo=100153&mode=list&pager.offset=110&pagerLimit=10",
       "https://www.songpa.go.kr/culture/contents.do?key=3854"
     ],
     "singlePointSites": 19,
-    "totalPoints": 240
+    "totalPoints": 266
   }
 }

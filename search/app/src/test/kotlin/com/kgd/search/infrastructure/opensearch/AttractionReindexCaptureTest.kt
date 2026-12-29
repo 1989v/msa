@@ -185,7 +185,17 @@ class AttractionReindexCaptureTest : BehaviorSpec({
                 courses.forEach { course ->
                     val reparsed = runCatching { ObjectMapper().readValue(course.infoRaw, Any::class.java) }.getOrNull()
                         ?.let { CourseStopsParser.parse(it, course.lang, ids).stops.takeIf { stops -> stops.isNotEmpty() } }
-                    (course.id to course.courseStops) shouldBe (course.id to reparsed)
+                    // Parser remains the contract for order, names, natural keys and links.
+                    val expected = reparsed?.map { stop ->
+                        val linked = stop.attractionId?.let { documents[it.toString()] }
+                            ?.takeIf { it.lang == course.lang && it.contentTypeId != CourseStopsParser.COURSE_CONTENT_TYPE }
+                        val latitude = linked?.latitude
+                        val longitude = linked?.longitude
+                        val valid = latitude != null && longitude != null && latitude.isFinite() && longitude.isFinite() &&
+                            latitude in -90.0..90.0 && longitude in -180.0..180.0
+                        stop.copy(latitude = latitude.takeIf { valid }, longitude = longitude.takeIf { valid })
+                    }
+                    (course.id to course.courseStops) shouldBe (course.id to expected)
                 }
                 courses.mapNotNull { it.courseStops }.shouldNotBeEmpty()
                 courses.single { it.id == "301" }.courseStops!!.map { it.order } shouldBe listOf(0, 1, 2, 3, 3, 4, 4, 5)

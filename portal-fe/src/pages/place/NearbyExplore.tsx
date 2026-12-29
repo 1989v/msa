@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PlaceLang } from '../../api/placeApi';
 import { attractionPath, placeCategoryLabel } from '../../seo/copy.mjs';
@@ -7,10 +8,13 @@ import type { TrackedItem } from '../../analytics/events';
 import EventLine from './EventLine';
 import { mountPlaceMap, type MapPin, type PlaceMap } from './placeMap';
 import MapWaitHint from './maps/MapWaitHint';
-import { useMapIntent, useMapNeeded } from './maps/useMapNeeded';
+import { canRequestMap, useMapIntent, useMapNeeded } from './maps/useMapNeeded';
 import { distanceLabel } from './placeAttributes';
 import { useMediaQuery } from './useMediaQuery';
 import type { ExploreItem, ExploreKind } from './exploreItems';
+import { TripPlanner } from './TripPlanner';
+import type { TripStop } from './tripPlan';
+import './NearbyExplore.css';
 
 /**
  * 「전체」는 가까운 곳 몇 곳에만 범위를 맞춘다. 5km 안을 다 넣으면 시 단위로 물러나 가까운 마커가
@@ -22,13 +26,13 @@ const NARROW_ROWS = 8;
 /** 상세 지도 줌 상한 — 허브와 같은 이유로 건물 단위까지 당기지 않는다 */
 const MAX_ZOOM = 16;
 
-const KINDS: ExploreKind[] = ['sight', 'stay', 'event', 'amenity'];
+const KINDS: ExploreKind[] = ['sight', 'food', 'stay', 'shopping', 'event', 'amenity'];
 
 const TEXT = {
   ko: {
     title: '주변 탐색',
     all: '전체',
-    kind: { sight: '명소', stay: '숙소', event: '행사', amenity: '편의시설' } as Record<ExploreKind, string>,
+    kind: { sight: '명소', stay: '숙소', event: '행사', food: '음식', shopping: '쇼핑', amenity: '편의시설' } as Record<ExploreKind, string>,
     same: '같은 분류',
     self: '이 장소',
     count: (shown: number, total: number) => `주변 ${total}곳 중 ${shown}곳 표시`,
@@ -39,7 +43,7 @@ const TEXT = {
   en: {
     title: 'Explore nearby',
     all: 'All',
-    kind: { sight: 'Sights', stay: 'Stays', event: 'Events', amenity: 'Amenities' } as Record<ExploreKind, string>,
+    kind: { sight: 'Sights', stay: 'Stays', event: 'Events', food: 'Food', shopping: 'Shopping', amenity: 'Amenities' } as Record<ExploreKind, string>,
     same: 'Same type',
     self: 'This place',
     count: (shown: number, total: number) => `Showing ${shown} of ${total} nearby places`,
@@ -61,7 +65,7 @@ const pinClass = (kind: ExploreKind, active: boolean) => `place-pin--dot place-p
  * 사용자 조작 수를 따라가지 않게). 칩은 지도와 목록을 함께 거른다. 마커를 누르면 그 줄이,
  * 줄에 마우스·포커스를 두면 그 마커가 강조된다. 줄을 누르면 그 상세로 간다.
  */
-export default function NearbyExplore({
+function NearbyExploreContent({
   items,
   center,
   centerTitle,
@@ -88,6 +92,23 @@ export default function NearbyExplore({
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   const [rowLimit, setRowLimit] = useState(NARROW_ROWS);
+  const [selection, setSelection] = useState<{ place: string; ids: string[] }>({ place: screenRef, ids: [] });
+  const [planner, setPlanner] = useState<{ place: string; stops: TripStop[]; version: number } | null>(null);
+  const selected = selection.place === screenRef ? selection.ids.flatMap(id => items.find(item => item.id === id) ?? []) : [];
+  const canPlan = /^\d{1,19}$/.test(screenRef);
+  function toggleStop(id: string) {
+    setSelection(previous => {
+      const ids = previous.place === screenRef ? previous.ids : [];
+      return { place: screenRef, ids: ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id] };
+    });
+  }
+  function openTrip() {
+    const stops: TripStop[] = [
+      { id: screenRef, name: centerTitle, lang, latitude: center?.lat ?? null, longitude: center?.lng ?? null },
+      ...selected.map(item => ({ id: item.id, name: item.title, lang, latitude: item.latitude, longitude: item.longitude })),
+    ];
+    setPlanner(previous => ({ place: screenRef, stops, version: (previous?.version ?? 0) + 1 }));
+  }
   const listId = useId();
   const focusNextRow = useRef<number | null>(null);
   // CSS 의 넓은 화면 기준(64rem)과 같은 조건 — 넓으면 목록 칸이 스크롤되므로 자르지 않는다
@@ -95,13 +116,15 @@ export default function NearbyExplore({
   const mapDivRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const mapRef = useRef<PlaceMap | null>(null);
+  const camera = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
+  const restoreCamera = useRef(false);
   const markersRef = useRef<Map<string, MapPin>>(new Map());
   // 목록을 그 줄로 넘기는 것은 마커를 눌렀을 때만이다. 줄에 마우스를 올려 강조할 때도 넘기면 목록이 움직여
   // 커서 아래에 다른 줄이 오고, 그 줄이 또 강조돼 목록이 계속 흘러간다.
   const scrollToActive = useRef(false);
 
   const counts = useMemo(() => {
-    const c: Record<ExploreKind, number> = { sight: 0, stay: 0, event: 0, amenity: 0 };
+    const c: Record<ExploreKind, number> = { sight: 0, stay: 0, event: 0, food: 0, shopping: 0, amenity: 0 };
     items.forEach((i) => { c[i.kind] += 1; });
     return c;
   }, [items]);
@@ -125,6 +148,7 @@ export default function NearbyExplore({
   }, [rowLimit]);
 
   const drawMap = showMap && center != null && !mapFailed;
+  const retryFree = useRef(false);
   const mapIntent = useMapIntent();
   const mapNeeded = useMapNeeded(mapDivRef, drawMap && items.length > 0, mapIntent.requested);
 
@@ -132,7 +156,8 @@ export default function NearbyExplore({
   useEffect(() => {
     if (!drawMap || !mapNeeded || !center || !mapDivRef.current) return;
     const dispose = mountPlaceMap(mapDivRef.current, {
-      lang, center, zoom: MAX_ZOOM, embedded: true,
+      lang, center: camera.current ?? center, zoom: camera.current?.zoom ?? MAX_ZOOM, embedded: true,
+      freeOnly: retryFree.current,
       onReady: (map) => {
         mapRef.current = map;
         setMapReady(true);
@@ -140,6 +165,8 @@ export default function NearbyExplore({
       onError: () => setMapFailed(true),
     });
     return () => {
+      const view = mapRef.current?.view();
+      if (view && mapRef.current) { camera.current = { lat: view.lat, lng: view.lng, zoom: mapRef.current.zoom() }; restoreCamera.current = true; }
       dispose();
       mapRef.current = null;
       setMapReady(false);
@@ -147,7 +174,7 @@ export default function NearbyExplore({
     };
     // 제목은 툴팁일 뿐이라 바뀌어도 지도를 다시 그리지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawMap, mapNeeded, center?.lat, center?.lng, lang]);
+  }, [drawMap, mapNeeded, lang]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -173,7 +200,8 @@ export default function NearbyExplore({
       marker.setVisible(currentFilter === 'all' || item.kind === currentFilter);
       markersRef.current.set(item.id, marker);
     });
-    fit(map, center, items, currentFilter);
+    if (restoreCamera.current && camera.current) { map.setView(camera.current, camera.current.zoom); restoreCamera.current = false; }
+    else fit(map, center, items, currentFilter);
     return () => { self.remove(); markersRef.current.forEach((pin) => pin.remove()); markersRef.current.clear(); };
   }, [mapReady, items, center?.lat, center?.lng, centerTitle]);
 
@@ -203,7 +231,7 @@ export default function NearbyExplore({
     if (!activeId || !list || list.scrollHeight <= list.clientHeight) return;
     const row = list.querySelector<HTMLElement>(`[data-explore-id="${CSS.escape(activeId)}"]`);
     if (row) list.scrollTo({ top: row.offsetTop - list.offsetTop - 8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [activeId, items]);
+  }, [activeId, items, mapReady]);
 
   if (items.length === 0) return null;
 
@@ -222,7 +250,7 @@ export default function NearbyExplore({
             <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
           </div>
         ) : (
-          <div className="place-map place-explore-map place-map-placeholder">{T.noMap}</div>
+          <div className="place-map place-explore-map place-map-placeholder">{T.noMap}{mapFailed && <button type="button" className="place-btn" onClick={event => { if (!canRequestMap(event)) return; retryFree.current = true; setMapFailed(false); }}>{lang === 'ko' ? '지도 다시 불러오기' : 'Retry map'}</button>}</div>
         )}
         <div className="place-explore-side">
           <div className="place-explore-filters" role="group" aria-label={T.title}>
@@ -244,6 +272,8 @@ export default function NearbyExplore({
               </button>
             ))}
           </div>
+          {canPlan && selected.length === 0 && <p className="nearby-plan-intro">{lang === 'ko' ? '들를 곳을 선택하면 내 일정에 함께 추가할 수 있습니다.' : 'Select nearby stops to add them to your trip together.'}</p>}
+          <p className="nearby-distance-note">{lang === 'ko' ? '거리는 이 장소에서의 직선거리입니다.' : 'Distances are straight-line distances from this place.'}</p>
           <p role="status" aria-live="polite" aria-atomic="true">{T.count(rows.length, visible.length)}</p>
           <ul id={listId} ref={listRef} className="place-explore-list" aria-label={T.title}>
             {rows.map((item) => (
@@ -276,7 +306,8 @@ export default function NearbyExplore({
                     </span>
                     <span className="place-explore-sub">
                       {T.kind[item.kind]}
-                      {item.category && item.kind !== 'sight' ? ` · ${placeCategoryLabel(item.category, lang)}` : ''}
+                      {item.category && item.kind !== 'sight' && item.kind !== 'food' ? ` · ${placeCategoryLabel(item.category, lang)}` : ''}
+                      {item.kind === 'food' && item.source?.signatureDish?.trim() && <span> · {lang === 'ko' ? '대표 메뉴' : 'Signature dish'} · {item.source.signatureDish}</span>}
                     </span>
                     {item.kind === 'event' && item.source && <EventLine attraction={item.source} lang={lang} />}
                   </span>
@@ -284,6 +315,7 @@ export default function NearbyExplore({
                     <span className="place-explore-dist">{distanceLabel(item.distanceMeters)}</span>
                   )}
                 </TrackedLink>
+                {canPlan && <button type="button" className="nearby-stop-toggle" aria-pressed={selected.some(stop => stop.id === item.id)} aria-label={lang === 'ko' ? `${item.title}: 방문지 선택` : `Select ${item.title} as a stop`} onClick={() => toggleStop(item.id)}>{selected.some(stop => stop.id === item.id) ? (lang === 'ko' ? '선택됨' : 'Selected') : (lang === 'ko' ? '선택' : 'Select')}</button>}
               </li>
             ))}
           </ul>
@@ -297,6 +329,20 @@ export default function NearbyExplore({
           )}
         </div>
       </div>
+      {canPlan && selected.length > 0 && (
+        <div className="nearby-plan" aria-label={lang === 'ko' ? '선택한 방문지' : 'Selected stops'}>
+          <div className="nearby-plan-heading">
+            <strong aria-live="polite" aria-atomic="true">{lang === 'ko' ? `선택한 방문지 ${selected.length}곳` : `${selected.length} selected stops`}</strong>
+            <button type="button" className="place-btn" onClick={() => { setSelection({ place: screenRef, ids: [] }); listRef.current?.querySelector<HTMLButtonElement>('button')?.focus(); }}>{lang === 'ko' ? '선택 초기화' : 'Clear selection'}</button>
+          </div>
+          <ol className="nearby-plan-stops">
+            <li><span>{lang === 'ko' ? '출발' : 'Start'}</span> {centerTitle}</li>
+            {selected.map(item => <li key={item.id}>{item.title}<button type="button" onClick={() => { toggleStop(item.id); listRef.current?.querySelector<HTMLButtonElement>('button')?.focus(); }} aria-label={lang === 'ko' ? `${item.title}: 선택 해제` : `Remove ${item.title}`}>×</button></li>)}
+          </ol>
+          <button type="button" className="kh-button nearby-plan-add" onClick={openTrip}>{lang === 'ko' ? '선택한 곳을 내 일정에 추가' : 'Add selected stops to my trip'}</button>
+        </div>
+      )}
+      {planner?.place === screenRef && <div className="nearby-plan-editor"><TripPlanner key={planner.version} lang={lang} itinerary={planner.stops} autoOpen appendUnique /></div>}
     </section>
   );
 }
@@ -319,4 +365,8 @@ function fit(map: PlaceMap, center: { lat: number; lng: number }, items: Explore
   // items 는 거리순이다 — 「전체」는 앞의 몇 곳, 종류를 고르면 그 종류 전부
   const targets = filter === 'all' ? plotted.slice(0, ALL_FIT_NEAREST) : plotted.filter((item) => item.kind === filter);
   map.fit([center, ...targets.map((item) => ({ lat: item.latitude!, lng: item.longitude! }))], 48, MAX_ZOOM);
+}
+
+export default function NearbyExplore(props: ComponentProps<typeof NearbyExploreContent>) {
+  return <NearbyExploreContent key={props.screenRef} {...props} />;
 }

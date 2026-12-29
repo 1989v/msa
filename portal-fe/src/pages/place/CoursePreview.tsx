@@ -1,14 +1,5 @@
-import { requestedDuration } from './searchIntent';
 import type { Attraction, PlaceLang } from '../../api/placeApi';
-export function courseSchedule(raw?: string | null): string {
-  try { const value = JSON.parse(raw ?? '{}').schedule; return typeof value === 'string' ? value.trim() : ''; } catch { return ''; }
-}
-/** Stable partition within each server page; never discard other published schedules. */
-export function prioritizeCourseDuration(items: Attraction[], duration: string | null): Attraction[] {
-  if (!duration) return items;
-  const exact = (item: Attraction) => item.category === 'course' && requestedDuration(courseSchedule(item.introRaw)) === duration;
-  return [...items.filter(exact), ...items.filter(item => !exact(item))];
-}
+import { courseSchedule } from './coursePreviewData';
 export default function CoursePreview({ attraction, lang }: { attraction: Attraction; lang: PlaceLang }) {
   if (attraction.category !== 'course') return null;
   const schedule = courseSchedule(attraction.introRaw);

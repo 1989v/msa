@@ -189,6 +189,8 @@ export interface CongestionDay {
 export type AttributeAvailability = 'YES' | 'NO' | 'UNKNOWN';
 
 export interface CourseStop {
+  latitude?: number | null;
+  longitude?: number | null;
   order: number;
   contentId: string | null;
   name: string;
@@ -568,7 +570,7 @@ export type NearbyPlace = Pick<
   | 'imageUrl'
   | 'eventStart'
   | 'eventEnd'
->;
+> & { signatureDish?: string | null };
 
 /**
  * 주변 탐색 — 명소(관광 분류 5km) · 숙소(5km) · 행사(20km, 끝나지 않은 것, 가까운 순) · 편의시설(음식·쇼핑 5km).
@@ -641,9 +643,9 @@ export type MapToDraw = 'NAVER' | 'OPEN' | 'NONE';
 const MAP_LOAD_TIMEOUT_MS = 4000;
 
 /** 지도를 띄우기 직전에 묻는다. 사람 확인 값이 없으면 서버가 무료 지도를 고른다. 응답을 못 받으면 요금이 붙지 않는 쪽을 고른다. */
-export async function acquireMapLoad(visitorToken?: string): Promise<MapToDraw> {
+export async function acquireMapLoad(visitorToken?: string, signal?: AbortSignal): Promise<MapToDraw> {
   try {
-    const { data } = await api.post<ApiResponse<{ map: MapToDraw }>>('/api/v1/place/maps/loads', { visitorToken }, { timeout: MAP_LOAD_TIMEOUT_MS });
+    const { data } = await api.post<ApiResponse<{ map: MapToDraw }>>('/api/v1/place/maps/loads', { visitorToken }, { timeout: MAP_LOAD_TIMEOUT_MS, signal });
     const map = data.data?.map;
     return map === 'NAVER' || map === 'NONE' ? map : 'OPEN';
   } catch {

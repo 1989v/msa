@@ -2,7 +2,9 @@ package com.kgd.search.application.attraction.service
 
 import com.kgd.search.application.attraction.usecase.NearbyAttractionsUseCase
 import com.kgd.search.application.attraction.usecase.SearchAttractionUseCase
+import com.kgd.search.domain.attraction.model.AttractionSeoText.sourceText
 import org.springframework.stereotype.Service
+import tools.jackson.databind.ObjectMapper
 
 /**
  * 주변 검색 네 가지를 서버에서 한 번에 돈다. 조건은 상세 화면이 따로 부르던 때와 같다 — 화면은 받은 목록에서
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service
 @Service
 class NearbyAttractionsService(
     private val search: SearchAttractionUseCase,
+    private val objectMapper: ObjectMapper,
 ) : NearbyAttractionsUseCase {
 
     override fun nearby(id: String): NearbyAttractionsUseCase.Nearby? {
@@ -27,7 +30,7 @@ class NearbyAttractionsService(
                     size = size,
                     eventStatus = eventStatus,
                 ),
-            ).attractions.map(NearbyAttractionsUseCase.NearbyPlace::of)
+            ).attractions.map { NearbyAttractionsUseCase.NearbyPlace.of(it, signatureDish(it)) }
         return NearbyAttractionsUseCase.Nearby(
             // 관광 분류만 — 거리순 상위를 그대로 쓰면 상점가에서는 전부 상점이 된다
             sights = around(SIGHT_CATEGORIES, NEARBY_RADIUS_KM, SIGHTS_SIZE),
@@ -40,7 +43,22 @@ class NearbyAttractionsService(
         )
     }
 
+    /** Only the first-menu text leaves this service; the existing search result supplies its JSON. */
+    private fun signatureDish(result: SearchAttractionUseCase.AttractionSearchResult): String? {
+        if (result.category != "food" && result.contentTypeId !in setOf("39", "82")) return null
+        val raw = result.introRaw?.takeIf { it.length <= 65_536 } ?: return null
+        val menu = runCatching { objectMapper.readTree(raw)?.takeIf { it.isObject }?.get("firstmenu") }
+            .getOrNull()?.takeIf { it.isTextual }?.asString() ?: return null
+        val text = sourceText(menu.replace(SCRIPT_STYLE, " "))
+            .replace(CONTROL_SPACE, " ").trim().takeIf { it.isNotEmpty() } ?: return null
+        return if (text.codePointCount(0, text.length) <= MENU_LIMIT) text
+        else text.substring(0, text.offsetByCodePoints(0, MENU_LIMIT - 1)) + "…"
+    }
+
     companion object {
+        private const val MENU_LIMIT = 120
+        private val SCRIPT_STYLE = Regex("<(script|style)\\b[^>]*>.*?</\\1\\s*>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        private val CONTROL_SPACE = Regex("[\\s\\p{Cc}\\p{Z}]+")
         const val SIGHT_CATEGORIES = "nature,history,culture,leisure"
         const val AMENITY_CATEGORIES = "shopping,food,market"
         const val STAY_CATEGORY = "stay"

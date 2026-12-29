@@ -397,8 +397,10 @@ describe('placeHubPages — 사진 원천 preconnect', () => {
     expect(pages.map((p) => p.path)).toEqual([
       'prerender/_hosts/place.1989v.com.html',
       'prerender/_hosts/place.1989v.com.en.html',
+      'prerender/_hosts/place.1989v.com.ja.html',
+      'prerender/_hosts/place.1989v.com.zh-cn.html',
     ]);
-    for (const { html } of pages) {
+    for (const { html } of pages.slice(0, 2)) {
       expect(head(html).split(PRECONNECT)).toHaveLength(2);
       expect(html.match(/rel="preconnect"/g)).toHaveLength(1);
       expect(html).not.toMatch(/preconnect[^>]*(crossorigin|data-seo-multi)/);

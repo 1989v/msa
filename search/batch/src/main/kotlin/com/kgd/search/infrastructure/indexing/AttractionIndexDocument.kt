@@ -197,7 +197,7 @@ data class AttractionIndexDocument(
     )
 
     /** 코스 구성 지점 한 건. [attractionId] 는 같은 언어 관광지가 있을 때만 — 없으면 이름만 그린다. */
-    data class CourseStopEntry(val order: Int, val contentId: String? = null, val name: String, val attractionId: Long? = null)
+    data class CourseStopEntry(val order: Int, val contentId: String? = null, val name: String, val attractionId: Long? = null, val latitude: Double? = null, val longitude: Double? = null)
 
     /** 함께 간 곳 한 건 — [rank] 는 원천 순위, [category] 는 원천 소분류 이름. */
     data class RelatedPlaceEntry(val rank: Int, val id: String, val title: String, val sidoName: String? = null, val category: String? = null)
@@ -289,7 +289,7 @@ data class AttractionIndexDocument(
                 petPolicy = attributes.petPolicy.name,
                 attrAdmission = attributes.freeAdmission.name,
                 attributeParserVersion = attributes.parserVersion,
-                sigunguName = region?.sigunguName,
+                sigunguName = region?.sigunguName ?: doc.sigunguName,
                 regionTypeCount = region?.typeCount,
                 regionCategoryCount = region?.categoryCount,
                 lclsSystm3Name = region?.categoryName,
@@ -306,7 +306,7 @@ data class AttractionIndexDocument(
                 eventStartEffective = doc.eventPeriod?.start,
                 eventEndEffective = doc.eventPeriod?.end,
                 courseStops = doc.courseStops?.takeIf { it.isNotEmpty() }
-                    ?.map { CourseStopEntry(it.order, it.contentId, it.name, it.attractionId) },
+                    ?.map { CourseStopEntry(it.order, it.contentId, it.name, it.attractionId, it.latitude, it.longitude) },
                 barrierFree = doc.barrierFree?.flags?.takeIf { it.isNotEmpty() },
                 barrierFreeDetail = doc.barrierFree?.detail?.takeIf { it.isNotEmpty() },
                 wellnessTheme = doc.wellness?.code,

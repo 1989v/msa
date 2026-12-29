@@ -20,7 +20,7 @@ export interface SeoInput {
   /** 소셜 카드 이미지 절대 URL. 래스터(png/jpg)만 — SVG 는 언퍼러가 렌더하지 못한다 */
   image?: string | null;
   type?: 'website' | 'article';
-  lang?: 'ko' | 'en';
+  lang?: 'ko' | 'en' | 'ja' | 'zh-CN';
   alternates?: SeoAlternate[];
   feeds?: SeoFeed[];
   jsonLd?: unknown[];
@@ -67,7 +67,7 @@ export function useSeo(input: SeoInput): void {
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonical);
-    upsertMeta('property', 'og:locale', lang === 'en' ? 'en_US' : 'ko_KR');
+    upsertMeta('property', 'og:locale', ({ ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', 'zh-CN': 'zh_CN' })[lang]);
     upsertMeta('property', 'og:image', image ?? null);
 
     upsertMeta('name', 'twitter:card', image ? 'summary_large_image' : 'summary');

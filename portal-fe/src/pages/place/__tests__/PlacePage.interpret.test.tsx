@@ -124,6 +124,33 @@ const searchFor = async (keyword: string) => {
 };
 
 describe('해석 표시', () => {
+  it('uses visible visitor shortcuts with the real query, current region and independent conditions', async () => {
+    sessionStorage.setItem('kgd.placeHubState.v1', JSON.stringify({ keyword: '', exactFor: null, category: null, attributes: ['parking'], areaCode: null, sidoCode: '11', sigunguCode: null, geo: null, listEventStatus: null, selectedId: null, page: 0, createdAt: Date.now() }));
+    renderPage();
+    await waitFor(() => expect(calls().length).toBeGreaterThan(0));
+    const panel = document.querySelector('.place-visit-conditions') as HTMLElement;
+    expect(panel).not.toBeNull();
+    fireEvent.click(within(panel).getByText('아이와 · 입장 무료·유모차 대여'));
+    await waitFor(() => expect(lastCall()).toMatchObject({ sidoCode: '11', parking: 'YES', admission: 'FREE', strollerRental: 'YES', page: 0 }));
+    expect(within(panel).getByRole('button', { name: '유모차 대여 해제', hidden: true })).toBeInTheDocument();
+    fireEvent.click(within(panel).getByText('아이와 · 입장 무료·유모차 대여'));
+    await waitFor(() => expect(lastCall().strollerRental).toBeUndefined());
+    expect(lastCall()).toMatchObject({ sidoCode: '11', parking: 'YES' });
+  });
+
+  it('lets an explicit shortcut replace interpreted pet scope and removes it cleanly', async () => {
+    await searchFor('주차 되는 반려견 동반 해수욕장');
+    await waitFor(() => expect(notice()).not.toBeNull());
+    const sheet = openFilters();
+    const shortcut = within(sheet).getByRole('button', { name: '함께 고르기: 입장 무료·반려동물 동반·주차' });
+    fireEvent.click(shortcut);
+    await waitFor(() => expect(lastCall()).toMatchObject({ keyword: '주차 되는 반려견 동반 해수욕장', pet: ['ALLOWED'], admission: 'FREE', parking: 'YES' }));
+    expect(lastCall().skipCondition).toEqual(expect.arrayContaining(['pet', 'parking']));
+    fireEvent.click(shortcut);
+    await waitFor(() => expect(lastCall().admission).toBeUndefined());
+    expect(lastCall().pet).toBeUndefined();
+    expect(lastCall().skipCondition).toEqual(expect.arrayContaining(['pet', 'parking']));
+  });
   it('해석 조건 → 주차 칩이 켜지고 안내 줄이 뜬다. 추가 요청은 없다', async () => {
     await searchFor('주차 되는 해수욕장');
     await waitFor(() => expect(notice()).not.toBeNull());

@@ -34,9 +34,10 @@ interface NearbyAttractionsUseCase {
         val imageUrl: String?,
         val eventStart: LocalDate?,
         val eventEnd: LocalDate?,
+        val signatureDish: String? = null,
     ) {
         companion object {
-            fun of(r: SearchAttractionUseCase.AttractionSearchResult) = NearbyPlace(
+            fun of(r: SearchAttractionUseCase.AttractionSearchResult, signatureDish: String? = null) = NearbyPlace(
                 id = r.id,
                 lang = r.lang,
                 title = r.title,
@@ -49,6 +50,7 @@ interface NearbyAttractionsUseCase {
                 imageUrl = r.imageUrl,
                 eventStart = r.eventStart,
                 eventEnd = r.eventEnd,
+                signatureDish = signatureDish,
             )
         }
     }

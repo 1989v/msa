@@ -193,6 +193,13 @@
   gap: 0.25rem;
 }
 
+.place-attr-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ko-space-2);
+  margin-bottom: var(--ko-space-1);
+}
+
 .place-attr-chips {
   display: flex;
   flex-wrap: wrap;

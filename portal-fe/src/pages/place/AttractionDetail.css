@@ -1,0 +1,40 @@
+/* Attraction detail only: explicit rows keep optional guides out of auto grid cells. */
+.attraction-detail .place-detail-first {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.attraction-detail .place-detail-first > * { min-width: 0; }
+.attraction-detail .place-detail-lead { gap: .9rem; }
+.attraction-detail .place-detail-title { font-size: clamp(1.85rem, 4vw, 3rem); line-height: 1.2; text-wrap: balance; }
+.attraction-detail .place-detail-actions { max-width: none; gap: .8rem; }
+.attraction-detail .place-detail-actions-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.attraction-detail .place-detail-actions-main > * { min-width: 0; }
+.attraction-detail .place-detail-actions-main button { width: 100%; min-height: 48px; }
+.attraction-detail .place-detail-actions-more { gap: .5rem; flex-wrap: wrap; }
+.attraction-detail .place-detail-actions-more .place-btn { min-height: 44px; white-space: normal; }
+.attraction-detail .place-detail-photos { width: 100%; margin: 0; }
+.attraction-detail .place-detail-hero { height: clamp(15rem, 52vw, 27rem); }
+.attraction-detail-visit { display: flex; flex-direction: column; gap: 1rem; }
+.attraction-detail-address { border-block: 1px solid var(--ko-border-subtle); padding-block: 1rem; }
+.attraction-detail-address-line { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.attraction-detail-address-line p { margin: .5rem 0; overflow-wrap: anywhere; }
+.attraction-detail-address-line button { flex-shrink: 0; min-height: 44px; }
+.attraction-detail-address label { display: grid; gap: .5rem; }
+.attraction-detail-address input { width: 100%; min-width: 0; color: var(--ko-text-primary); background: var(--ko-surface-1); border: 1px solid var(--ko-border-subtle); padding: .75rem; }
+.attraction-detail-data-note { margin: .7rem 0 0; font-size: .8rem; line-height: 1.6; color: var(--ko-text-secondary); }
+.attraction-detail-experiences { display: flex; flex-direction: column; gap: 1rem; }
+.attraction-detail-experiences:not(:has(a, button, summary)) { display: none; }
+.attraction-detail .place-visit { padding: 1rem; border-radius: var(--kh-radius); }
+.attraction-detail .place-detail-info-row dd { overflow-wrap: anywhere; }
+@media (min-width: 64rem) {
+  .attraction-detail .place-detail-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem 3rem; align-items: start; }
+  .attraction-detail .place-detail-first > .place-detail-lead { grid-column: 1; grid-row: 1; }
+  .attraction-detail .place-detail-first > .place-detail-photos { grid-column: 2; grid-row: 1 / 3; }
+  .attraction-detail .place-detail-first > .attraction-detail-visit { grid-column: 1; grid-row: 2; }
+  .attraction-detail .place-detail-first > .attraction-detail-experiences { grid-column: 1 / -1; grid-row: auto; }
+  .attraction-detail .place-detail-first > .place-detail-overview-box { grid-column: 1; grid-row: auto; }
+  .attraction-detail .place-detail-first > .place-detail-side { grid-column: 2; grid-row: auto; }
+  .attraction-detail .place-detail-first > :not(.place-detail-lead, .place-detail-photos, .attraction-detail-visit, .place-detail-overview-box, .place-detail-side) { grid-column: 1 / -1; }
+  .attraction-detail .place-detail-first:not(:has(> .place-detail-photos)) > .place-detail-lead { grid-column: 1 / -1; }
+}

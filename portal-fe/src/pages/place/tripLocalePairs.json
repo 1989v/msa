@@ -1,0 +1,10422 @@
+[
+  {
+    "ko": {
+      "id": "1",
+      "name": "경복궁"
+    },
+    "en": {
+      "id": "21",
+      "name": "Gyeongbokgung Palace"
+    }
+  },
+  {
+    "ko": {
+      "id": "4",
+      "name": "남산서울타워"
+    },
+    "en": {
+      "id": "13763",
+      "name": "N Seoul Tower"
+    }
+  },
+  {
+    "ko": {
+      "id": "6",
+      "name": "해운대해수욕장"
+    },
+    "en": {
+      "id": "1846",
+      "name": "Haeundae Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "36",
+      "name": "남산 케이블카"
+    },
+    "en": {
+      "id": "14365",
+      "name": "Namsan Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "62",
+      "name": "내맘대로폰케이스 홍대점"
+    },
+    "en": {
+      "id": "13949",
+      "name": "Nemamdaero Hongdae Branch"
+    }
+  },
+  {
+    "ko": {
+      "id": "67",
+      "name": "여의도한강공원"
+    },
+    "en": {
+      "id": "13713",
+      "name": "Yeouido Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "72",
+      "name": "중명전"
+    },
+    "en": {
+      "id": "14291",
+      "name": "Jungmyeongjeon Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "77",
+      "name": "서울 운현궁"
+    },
+    "en": {
+      "id": "13863",
+      "name": "Unhyeongung Royal Residence"
+    }
+  },
+  {
+    "ko": {
+      "id": "87",
+      "name": "보신각 터"
+    },
+    "en": {
+      "id": "14561",
+      "name": "Bosingak Belfry"
+    }
+  },
+  {
+    "ko": {
+      "id": "108",
+      "name": "난지한강공원"
+    },
+    "en": {
+      "id": "14303",
+      "name": "Nanji Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "109",
+      "name": "화랑대 철도공원"
+    },
+    "en": {
+      "id": "14871",
+      "name": "Hwarangdae Railroad Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "113",
+      "name": "중앙고등학교"
+    },
+    "en": {
+      "id": "13696",
+      "name": "Choong Ang High School"
+    }
+  },
+  {
+    "ko": {
+      "id": "114",
+      "name": "북촌한옥마을"
+    },
+    "en": {
+      "id": "14176",
+      "name": "Bukchon Hanok Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "124",
+      "name": "경리단길"
+    },
+    "en": {
+      "id": "14952",
+      "name": "Gyeongnidan Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "125",
+      "name": "리얼 이스케이프 챌린지"
+    },
+    "en": {
+      "id": "1661",
+      "name": "Real Escape Challenge"
+    }
+  },
+  {
+    "ko": {
+      "id": "126",
+      "name": "북촌한옥마을 감고당길"
+    },
+    "en": {
+      "id": "13954",
+      "name": "Bukchon Hanok Village Gamgodang Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "128",
+      "name": "엘크레"
+    },
+    "en": {
+      "id": "13474",
+      "name": "L CREER"
+    }
+  },
+  {
+    "ko": {
+      "id": "157",
+      "name": "거잠포해변"
+    },
+    "en": {
+      "id": "1677",
+      "name": "Geojampo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "163",
+      "name": "배다리 헌책방 골목"
+    },
+    "en": {
+      "id": "1688",
+      "name": "Baedari Secondhand Bookstore Alley"
+    }
+  },
+  {
+    "ko": {
+      "id": "177",
+      "name": "월미문화의거리 & 달빛음악분수"
+    },
+    "en": {
+      "id": "1687",
+      "name": "Wolmi Culture Street & Moonlight Music Fountain"
+    }
+  },
+  {
+    "ko": {
+      "id": "179",
+      "name": "마이랜드"
+    },
+    "en": {
+      "id": "1701",
+      "name": "My Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "181",
+      "name": "파라다이스시티 원더박스"
+    },
+    "en": {
+      "id": "1700",
+      "name": "Paradise City Wonderbox"
+    }
+  },
+  {
+    "ko": {
+      "id": "198",
+      "name": "수봉공원"
+    },
+    "en": {
+      "id": "14727",
+      "name": "Subong Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "226",
+      "name": "옹진 백령도 두무진"
+    },
+    "en": {
+      "id": "14723",
+      "name": "Ongjin Baengnyeongdo Dumujin"
+    }
+  },
+  {
+    "ko": {
+      "id": "244",
+      "name": "우암사적공원"
+    },
+    "en": {
+      "id": "1727",
+      "name": "Uam Historical Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "247",
+      "name": "서대전공원"
+    },
+    "en": {
+      "id": "1722",
+      "name": "Seodaejeon Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "256",
+      "name": "대전트래블라운지"
+    },
+    "en": {
+      "id": "1735",
+      "name": "Daejeon Travel Lounge"
+    }
+  },
+  {
+    "ko": {
+      "id": "296",
+      "name": "유성온천지구"
+    },
+    "en": {
+      "id": "1726",
+      "name": "Yuseongoncheon Hot Springs"
+    }
+  },
+  {
+    "ko": {
+      "id": "298",
+      "name": "유성 관광특구"
+    },
+    "en": {
+      "id": "1745",
+      "name": "Yuseong Special Tourist Zone"
+    }
+  },
+  {
+    "ko": {
+      "id": "301",
+      "name": "대전 엑스포 아쿠아리움"
+    },
+    "en": {
+      "id": "1716",
+      "name": "Daejeon Expo Aquarium"
+    }
+  },
+  {
+    "ko": {
+      "id": "309",
+      "name": "만인산 자연휴양림"
+    },
+    "en": {
+      "id": "1731",
+      "name": "Maninsan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "313",
+      "name": "유림공원"
+    },
+    "en": {
+      "id": "1723",
+      "name": "Yurim Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "320",
+      "name": "이월드"
+    },
+    "en": {
+      "id": "1773",
+      "name": "E-World"
+    }
+  },
+  {
+    "ko": {
+      "id": "345",
+      "name": "대구두류공원"
+    },
+    "en": {
+      "id": "14971",
+      "name": "Daegu Duryu Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "348",
+      "name": "팔공산 케이블카"
+    },
+    "en": {
+      "id": "1761",
+      "name": "Palgongsan Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "424",
+      "name": "광주 송정동 떡갈비 골목"
+    },
+    "en": {
+      "id": "1816",
+      "name": "Gwangju Songjeong-dong Tteokgalbi Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "433",
+      "name": "환벽당"
+    },
+    "en": {
+      "id": "1815",
+      "name": "Hwanbyeokdang Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "467",
+      "name": "이장우 가옥"
+    },
+    "en": {
+      "id": "1803",
+      "name": "Lee Jang-woo's House"
+    }
+  },
+  {
+    "ko": {
+      "id": "476",
+      "name": "양림동 펭귄마을공예거리"
+    },
+    "en": {
+      "id": "1812",
+      "name": "Yangnim-dong Penguin Village Craft Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "500",
+      "name": "마린시티"
+    },
+    "en": {
+      "id": "14153",
+      "name": "Marine City"
+    }
+  },
+  {
+    "ko": {
+      "id": "518",
+      "name": "전포 삼거리"
+    },
+    "en": {
+      "id": "13957",
+      "name": "Jeonpo Samgeori"
+    }
+  },
+  {
+    "ko": {
+      "id": "520",
+      "name": "깡깡이 예술마을"
+    },
+    "en": {
+      "id": "13477",
+      "name": "KANGKANGEE Arts Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "521",
+      "name": "부산영화체험박물관"
+    },
+    "en": {
+      "id": "13478",
+      "name": "Busan Museum of Movies"
+    }
+  },
+  {
+    "ko": {
+      "id": "522",
+      "name": "부산 영화의 전당"
+    },
+    "en": {
+      "id": "13494",
+      "name": "Busan Cinema Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "523",
+      "name": "태종대온천찜질방"
+    },
+    "en": {
+      "id": "14870",
+      "name": "Taejongdae Spa"
+    }
+  },
+  {
+    "ko": {
+      "id": "543",
+      "name": "다대포 꿈의 낙조분수"
+    },
+    "en": {
+      "id": "1887",
+      "name": "Dadaepo Sunset Fountain of Dreams"
+    }
+  },
+  {
+    "ko": {
+      "id": "563",
+      "name": "해운대리버크루즈"
+    },
+    "en": {
+      "id": "14478",
+      "name": "Haeundae River Cruise"
+    }
+  },
+  {
+    "ko": {
+      "id": "564",
+      "name": "국제시장 먹자골목"
+    },
+    "en": {
+      "id": "14548",
+      "name": "Gukje Market Food Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "586",
+      "name": "부산 송도해수욕장"
+    },
+    "en": {
+      "id": "14426",
+      "name": "Busan Songdo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "593",
+      "name": "대왕암공원"
+    },
+    "en": {
+      "id": "13941",
+      "name": "Daewangam Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "595",
+      "name": "간절곶"
+    },
+    "en": {
+      "id": "13739",
+      "name": "Ganjeolgot Cape"
+    }
+  },
+  {
+    "ko": {
+      "id": "612",
+      "name": "박상진의사 생가"
+    },
+    "en": {
+      "id": "13449",
+      "name": "Birth Home of Park Sang-jin"
+    }
+  },
+  {
+    "ko": {
+      "id": "615",
+      "name": "울산테마식물수목원"
+    },
+    "en": {
+      "id": "1917",
+      "name": "Ulsan Theme Botanic Gardens & Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "622",
+      "name": "울산대교 전망대"
+    },
+    "en": {
+      "id": "13937",
+      "name": "Ulsandaegyo Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "623",
+      "name": "태화강 국가정원"
+    },
+    "en": {
+      "id": "13737",
+      "name": "Taehwagang National Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "631",
+      "name": "외고산옹기마을"
+    },
+    "en": {
+      "id": "13821",
+      "name": "Oegosan Onggi Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "633",
+      "name": "주전몽돌해변"
+    },
+    "en": {
+      "id": "1915",
+      "name": "Jujeon Mongdol Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "666",
+      "name": "한방테마파크 초락당"
+    },
+    "en": {
+      "id": "1901",
+      "name": "The Oriental Medicine Resort: Chorakdang"
+    }
+  },
+  {
+    "ko": {
+      "id": "669",
+      "name": "태화강동굴피아"
+    },
+    "en": {
+      "id": "1911",
+      "name": "Taehwagang Donggulpia"
+    }
+  },
+  {
+    "ko": {
+      "id": "703",
+      "name": "밀마루전망대"
+    },
+    "en": {
+      "id": "13906",
+      "name": "Milmaru Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "707",
+      "name": "비오케이아트센터"
+    },
+    "en": {
+      "id": "1927",
+      "name": "BOK Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "724",
+      "name": "서후리숲"
+    },
+    "en": {
+      "id": "1945",
+      "name": "Seohuri Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "725",
+      "name": "수원통닭거리"
+    },
+    "en": {
+      "id": "14186",
+      "name": "Suwon Chicken Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "731",
+      "name": "국립 산음자연휴양림"
+    },
+    "en": {
+      "id": "15038",
+      "name": "Saneum National Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "737",
+      "name": "쁘띠프랑스"
+    },
+    "en": {
+      "id": "1932",
+      "name": "Petite France"
+    }
+  },
+  {
+    "ko": {
+      "id": "741",
+      "name": "하피랜드"
+    },
+    "en": {
+      "id": "14164",
+      "name": "Hapy Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "745",
+      "name": "캐리비안베이"
+    },
+    "en": {
+      "id": "14913",
+      "name": "Caribbean Bay"
+    }
+  },
+  {
+    "ko": {
+      "id": "746",
+      "name": "서울랜드"
+    },
+    "en": {
+      "id": "13852",
+      "name": "Seoulland"
+    }
+  },
+  {
+    "ko": {
+      "id": "779",
+      "name": "세미원"
+    },
+    "en": {
+      "id": "14951",
+      "name": "Semiwon"
+    }
+  },
+  {
+    "ko": {
+      "id": "787",
+      "name": "장욱진고택"
+    },
+    "en": {
+      "id": "13880",
+      "name": "Old House of Chang Ucchin"
+    }
+  },
+  {
+    "ko": {
+      "id": "806",
+      "name": "여주참숯마을"
+    },
+    "en": {
+      "id": "14638",
+      "name": "Yeoju Charcoal Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "809",
+      "name": "고양관광정보센터"
+    },
+    "en": {
+      "id": "1937",
+      "name": "Goyang Tourist Information Center in Gyeonggi-do"
+    }
+  },
+  {
+    "ko": {
+      "id": "810",
+      "name": "행궁동 벽화마을"
+    },
+    "en": {
+      "id": "1941",
+      "name": "Haenggung-dong Mural Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "843",
+      "name": "삼척 맹방유채꽃 마을"
+    },
+    "en": {
+      "id": "14542",
+      "name": "Samcheok Maengbang Yuchaekkot Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "852",
+      "name": "노암터널"
+    },
+    "en": {
+      "id": "14421",
+      "name": "Noam Tunnel"
+    }
+  },
+  {
+    "ko": {
+      "id": "855",
+      "name": "고성 통일전망타워"
+    },
+    "en": {
+      "id": "2027",
+      "name": "Goseong Unification Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "864",
+      "name": "병방치 스카이워크"
+    },
+    "en": {
+      "id": "14822",
+      "name": "Byeongbangchi Skywalk"
+    }
+  },
+  {
+    "ko": {
+      "id": "869",
+      "name": "설악산 케이블카"
+    },
+    "en": {
+      "id": "14442",
+      "name": "Seoraksan Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "872",
+      "name": "춘천 삼악산 호수케이블카"
+    },
+    "en": {
+      "id": "13861",
+      "name": "Chuncheon Samaksan Mountain Lake Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "886",
+      "name": "감추사"
+    },
+    "en": {
+      "id": "2020",
+      "name": "Gamchusa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "888",
+      "name": "황지연못"
+    },
+    "en": {
+      "id": "14315",
+      "name": "Hwangji Pond"
+    }
+  },
+  {
+    "ko": {
+      "id": "890",
+      "name": "철원 노동당사"
+    },
+    "en": {
+      "id": "14922",
+      "name": "Cheorwon Korean Workers' Party Headquarters"
+    }
+  },
+  {
+    "ko": {
+      "id": "904",
+      "name": "추암해변"
+    },
+    "en": {
+      "id": "14249",
+      "name": "Chuam Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "929",
+      "name": "충주호 유람선"
+    },
+    "en": {
+      "id": "13843",
+      "name": "Chungju Lake Tour"
+    }
+  },
+  {
+    "ko": {
+      "id": "934",
+      "name": "단양 수양개빛터널"
+    },
+    "en": {
+      "id": "15152",
+      "name": "Suyanggae Light Tunnel"
+    }
+  },
+  {
+    "ko": {
+      "id": "971",
+      "name": "연풍성지"
+    },
+    "en": {
+      "id": "2077",
+      "name": "Yeonpung Sanctuary"
+    }
+  },
+  {
+    "ko": {
+      "id": "1019",
+      "name": "논산명재고택"
+    },
+    "en": {
+      "id": "2082",
+      "name": "Nonsan Myeongjae House"
+    }
+  },
+  {
+    "ko": {
+      "id": "1022",
+      "name": "서동요 테마파크"
+    },
+    "en": {
+      "id": "13697",
+      "name": "Seodongyo Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "1026",
+      "name": "아산 공세리성당"
+    },
+    "en": {
+      "id": "13738",
+      "name": "Gongseri Catholic Church"
+    }
+  },
+  {
+    "ko": {
+      "id": "1027",
+      "name": "세계꽃식물원"
+    },
+    "en": {
+      "id": "15014",
+      "name": "World Flower Botanical Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "1028",
+      "name": "보령 천북굴단지"
+    },
+    "en": {
+      "id": "2121",
+      "name": "Cheonbuk Oyster Complex in Boryeong"
+    }
+  },
+  {
+    "ko": {
+      "id": "1047",
+      "name": "학암포해수욕장"
+    },
+    "en": {
+      "id": "13742",
+      "name": "Hakampo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "1053",
+      "name": "금산인삼관"
+    },
+    "en": {
+      "id": "2114",
+      "name": "Geumsan Ginseng Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "1060",
+      "name": "천북 청보리밭"
+    },
+    "en": {
+      "id": "2091",
+      "name": "Cheonbuk Green Barley Field"
+    }
+  },
+  {
+    "ko": {
+      "id": "1072",
+      "name": "공주 무령왕릉과 왕릉원[유네스코 세계유산]"
+    },
+    "en": {
+      "id": "13905",
+      "name": "Gongju Tomb of King Muryeong and Royal Tombs [UNESCO World Heritage]"
+    }
+  },
+  {
+    "ko": {
+      "id": "1088",
+      "name": "천장호"
+    },
+    "en": {
+      "id": "2099",
+      "name": "Cheonjangho Lake"
+    }
+  },
+  {
+    "ko": {
+      "id": "1092",
+      "name": "지중해마을"
+    },
+    "en": {
+      "id": "14679",
+      "name": "Asan Mediterranean Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "1158",
+      "name": "구룡포해수욕장"
+    },
+    "en": {
+      "id": "14229",
+      "name": "Guryongpo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "1201",
+      "name": "축산항"
+    },
+    "en": {
+      "id": "14263",
+      "name": "Chuksanhang Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "1203",
+      "name": "유교랜드"
+    },
+    "en": {
+      "id": "14403",
+      "name": "Confucian Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "1289",
+      "name": "통영 세병관"
+    },
+    "en": {
+      "id": "15162",
+      "name": "Tongyeong Sebyeonggwan Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "1418",
+      "name": "남창계곡"
+    },
+    "en": {
+      "id": "2316",
+      "name": "Namchanggyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "1489",
+      "name": "아쿠아플라넷 여수"
+    },
+    "en": {
+      "id": "18011",
+      "name": "Hanhwa Aqua Planet Yeosu"
+    }
+  },
+  {
+    "ko": {
+      "id": "1497",
+      "name": "목포평화광장"
+    },
+    "en": {
+      "id": "13634",
+      "name": "Mokpo Peace Plaza"
+    }
+  },
+  {
+    "ko": {
+      "id": "1514",
+      "name": "천제연폭포"
+    },
+    "en": {
+      "id": "2375",
+      "name": "Cheonjeyeonpokpo Falls"
+    }
+  },
+  {
+    "ko": {
+      "id": "1554",
+      "name": "제주절물자연휴양림"
+    },
+    "en": {
+      "id": "14957",
+      "name": "Jeju Jeolmul Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "1565",
+      "name": "서귀다원"
+    },
+    "en": {
+      "id": "13932",
+      "name": "Seogwi Dawon"
+    }
+  },
+  {
+    "ko": {
+      "id": "1575",
+      "name": "노리매공원"
+    },
+    "en": {
+      "id": "2381",
+      "name": "Norimae Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "1580",
+      "name": "한라수목원"
+    },
+    "en": {
+      "id": "13751",
+      "name": "Halla Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "1585",
+      "name": "비밀의 숲"
+    },
+    "en": {
+      "id": "2343",
+      "name": "Secret Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "1586",
+      "name": "김녕미로공원"
+    },
+    "en": {
+      "id": "14529",
+      "name": "Gimnyeong Maze Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "1588",
+      "name": "한림공원"
+    },
+    "en": {
+      "id": "2377",
+      "name": "Hallim Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "1595",
+      "name": "창꼼"
+    },
+    "en": {
+      "id": "2340",
+      "name": "Changkkom"
+    }
+  },
+  {
+    "ko": {
+      "id": "1596",
+      "name": "판포포구"
+    },
+    "en": {
+      "id": "2342",
+      "name": "Panpo Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "1597",
+      "name": "돌하르방미술관"
+    },
+    "en": {
+      "id": "14532",
+      "name": "Dolhareubang Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "2385",
+      "name": "국립 오서산자연휴양림"
+    },
+    "en": {
+      "id": "15145",
+      "name": "Oseosan National Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "2387",
+      "name": "임실치즈테마파크"
+    },
+    "en": {
+      "id": "14459",
+      "name": "Imsil Cheese Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2392",
+      "name": "담양 소쇄원"
+    },
+    "en": {
+      "id": "2289",
+      "name": "Soswaewon Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "2402",
+      "name": "외달도"
+    },
+    "en": {
+      "id": "13637",
+      "name": "Oedaldo Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "2404",
+      "name": "부산 송도해상케이블카"
+    },
+    "en": {
+      "id": "13484",
+      "name": "Busan Air Cruise"
+    }
+  },
+  {
+    "ko": {
+      "id": "2408",
+      "name": "경주 첨성대"
+    },
+    "en": {
+      "id": "13767",
+      "name": "Cheomseongdae Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "2437",
+      "name": "영남알프스 복합웰컴센터"
+    },
+    "en": {
+      "id": "1912",
+      "name": "Yeongnam Alps Complex Welcome Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "2457",
+      "name": "경주 버드파크"
+    },
+    "en": {
+      "id": "2162",
+      "name": "Gyeongju Bird Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2460",
+      "name": "지산유원지"
+    },
+    "en": {
+      "id": "1813",
+      "name": "Jisan Recreation Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "2466",
+      "name": "화랑의언덕"
+    },
+    "en": {
+      "id": "2135",
+      "name": "Hwarang Hill"
+    }
+  },
+  {
+    "ko": {
+      "id": "2467",
+      "name": "경주 교촌마을"
+    },
+    "en": {
+      "id": "2172",
+      "name": "Gyeongju Gyochon Traditional Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "2470",
+      "name": "정남진 편백숲 우드랜드"
+    },
+    "en": {
+      "id": "13497",
+      "name": "Jeongnamjin Cypress Forest Woodland"
+    }
+  },
+  {
+    "ko": {
+      "id": "2471",
+      "name": "롯데월드 어드벤처 부산"
+    },
+    "en": {
+      "id": "13432",
+      "name": "Lotte World Adventure Busan"
+    }
+  },
+  {
+    "ko": {
+      "id": "2474",
+      "name": "1004 뮤지엄파크"
+    },
+    "en": {
+      "id": "13612",
+      "name": "1004 Islands Museum Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2475",
+      "name": "에코랜드테마파크"
+    },
+    "en": {
+      "id": "13436",
+      "name": "Eco Land Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2477",
+      "name": "고하도 전망대"
+    },
+    "en": {
+      "id": "13636",
+      "name": "Gohado Island Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "2481",
+      "name": "제주 항파두리 항몽 유적"
+    },
+    "en": {
+      "id": "15113",
+      "name": "Historic Site of Anti-Mongolian Struggle in Hangpadu-ri, Jeju"
+    }
+  },
+  {
+    "ko": {
+      "id": "2483",
+      "name": "이호테우해변"
+    },
+    "en": {
+      "id": "14961",
+      "name": "Iho Tewoo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "2487",
+      "name": "3·1만세운동길"
+    },
+    "en": {
+      "id": "14949",
+      "name": "March 1st Independence Movement Road"
+    }
+  },
+  {
+    "ko": {
+      "id": "2488",
+      "name": "안동 임청각"
+    },
+    "en": {
+      "id": "15200",
+      "name": "Imcheonggak House"
+    }
+  },
+  {
+    "ko": {
+      "id": "2505",
+      "name": "무등산 리프트모노레일"
+    },
+    "en": {
+      "id": "13429",
+      "name": "Mudeungsan Lift Monorail"
+    }
+  },
+  {
+    "ko": {
+      "id": "2518",
+      "name": "돌산대교"
+    },
+    "en": {
+      "id": "13428",
+      "name": "Dolsandaegyo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "2522",
+      "name": "발왕산 관광케이블카"
+    },
+    "en": {
+      "id": "13439",
+      "name": "Balwangsan Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "2555",
+      "name": "낙산사"
+    },
+    "en": {
+      "id": "2000",
+      "name": "Naksansa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "2558",
+      "name": "부산타워"
+    },
+    "en": {
+      "id": "14150",
+      "name": "Busan Tower"
+    }
+  },
+  {
+    "ko": {
+      "id": "2560",
+      "name": "국립 청태산자연휴양림"
+    },
+    "en": {
+      "id": "15098",
+      "name": "Cheongtaesan National Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "2573",
+      "name": "을지로 노가리골목"
+    },
+    "en": {
+      "id": "1658",
+      "name": "Euljiro Nogari Alley"
+    }
+  },
+  {
+    "ko": {
+      "id": "2580",
+      "name": "돌산공원"
+    },
+    "en": {
+      "id": "13548",
+      "name": "Dolsan Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2582",
+      "name": "키자니아 서울"
+    },
+    "en": {
+      "id": "13446",
+      "name": "KidZania Seoul"
+    }
+  },
+  {
+    "ko": {
+      "id": "2586",
+      "name": "송도스카이파크"
+    },
+    "en": {
+      "id": "14323",
+      "name": "Songdo Sky Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2590",
+      "name": "속초해수욕장"
+    },
+    "en": {
+      "id": "14332",
+      "name": "Sokcho Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "2593",
+      "name": "송리단길"
+    },
+    "en": {
+      "id": "14223",
+      "name": "Songnidan-gil Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "2605",
+      "name": "울진은어다리"
+    },
+    "en": {
+      "id": "14824",
+      "name": "Uljin Euneo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "2607",
+      "name": "성수동 카페거리"
+    },
+    "en": {
+      "id": "14363",
+      "name": "Seongsu Cafe Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "2614",
+      "name": "원주한지테마파크"
+    },
+    "en": {
+      "id": "15036",
+      "name": "Wonju Hanji Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2618",
+      "name": "국립나주숲체원"
+    },
+    "en": {
+      "id": "13607",
+      "name": "National Center for Forest Education, Naju"
+    }
+  },
+  {
+    "ko": {
+      "id": "2620",
+      "name": "하양생활체육공원"
+    },
+    "en": {
+      "id": "14663",
+      "name": "Hayang Life Sports Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2635",
+      "name": "한담해안산책로"
+    },
+    "en": {
+      "id": "14473",
+      "name": "Handam Coastal Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "2638",
+      "name": "리조트 스파밸리"
+    },
+    "en": {
+      "id": "13459",
+      "name": "Resort Spavalley"
+    }
+  },
+  {
+    "ko": {
+      "id": "2641",
+      "name": "곡성섬진강천문대"
+    },
+    "en": {
+      "id": "13630",
+      "name": "Gokseong Seomjingang Astronomical Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "2691",
+      "name": "성모솔숲마을"
+    },
+    "en": {
+      "id": "14755",
+      "name": "St. Mary's Pine Forest Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "2702",
+      "name": "고창읍성"
+    },
+    "en": {
+      "id": "2278",
+      "name": "Gochangeupseong Walled Town"
+    }
+  },
+  {
+    "ko": {
+      "id": "2759",
+      "name": "부용대"
+    },
+    "en": {
+      "id": "13709",
+      "name": "Buyongdae Cliff"
+    }
+  },
+  {
+    "ko": {
+      "id": "2764",
+      "name": "칠갑산천문대 스타파크"
+    },
+    "en": {
+      "id": "14625",
+      "name": "Starpark (Chilgapsan Astrnomical Observatory)"
+    }
+  },
+  {
+    "ko": {
+      "id": "2799",
+      "name": "춘풍양조장"
+    },
+    "en": {
+      "id": "13447",
+      "name": "Chunpoong Brewery"
+    }
+  },
+  {
+    "ko": {
+      "id": "2808",
+      "name": "충주 활옥동굴"
+    },
+    "en": {
+      "id": "13687",
+      "name": "Chungju Hwalok Cave (Jade Cave)"
+    }
+  },
+  {
+    "ko": {
+      "id": "2823",
+      "name": "안양예술공원"
+    },
+    "en": {
+      "id": "1948",
+      "name": "Anyang Art Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "2826",
+      "name": "고석정국민관광지"
+    },
+    "en": {
+      "id": "14920",
+      "name": "Goseokjeong National Tourist Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "2833",
+      "name": "산청 동의보감촌"
+    },
+    "en": {
+      "id": "13516",
+      "name": "Sancheong Donguibogam Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "2870",
+      "name": "천간사"
+    },
+    "en": {
+      "id": "15217",
+      "name": "Cheongansa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "2879",
+      "name": "허심청"
+    },
+    "en": {
+      "id": "13450",
+      "name": "Hurshimchung"
+    }
+  },
+  {
+    "ko": {
+      "id": "2886",
+      "name": "생각하는 정원"
+    },
+    "en": {
+      "id": "13451",
+      "name": "Spirited Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "2890",
+      "name": "울주 대곡리 반구대 암각화 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "13820",
+      "name": "Petroglyphs of Bangudae Terrace in Daegok-ri [UNESCO World Heritage]"
+    }
+  },
+  {
+    "ko": {
+      "id": "2895",
+      "name": "부여 가림성"
+    },
+    "en": {
+      "id": "13704",
+      "name": "Buyeo Garimseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "2897",
+      "name": "순천만습지"
+    },
+    "en": {
+      "id": "13524",
+      "name": "Suncheon Bay Wetland"
+    }
+  },
+  {
+    "ko": {
+      "id": "2944",
+      "name": "금산 칠백의총"
+    },
+    "en": {
+      "id": "15086",
+      "name": "Tomb of Seven Hundred Patriotic Martyrs (Geumsan)"
+    }
+  },
+  {
+    "ko": {
+      "id": "2952",
+      "name": "공지천유원지"
+    },
+    "en": {
+      "id": "13862",
+      "name": "Gongjicheon Recreation Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "2961",
+      "name": "광화문"
+    },
+    "en": {
+      "id": "14322",
+      "name": "Gwanghwamun Gate"
+    }
+  },
+  {
+    "ko": {
+      "id": "2981",
+      "name": "단양 고수동굴"
+    },
+    "en": {
+      "id": "2050",
+      "name": "Gosudonggul Cave"
+    }
+  },
+  {
+    "ko": {
+      "id": "2985",
+      "name": "도담삼봉"
+    },
+    "en": {
+      "id": "2059",
+      "name": "Dodamsambong Peaks"
+    }
+  },
+  {
+    "ko": {
+      "id": "3015",
+      "name": "수옥폭포"
+    },
+    "en": {
+      "id": "2037",
+      "name": "Suokpokpo Waterfall"
+    }
+  },
+  {
+    "ko": {
+      "id": "3048",
+      "name": "청사포 다릿돌전망대"
+    },
+    "en": {
+      "id": "14157",
+      "name": "Cheongsapo Daritdol Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "3055",
+      "name": "광양와인동굴"
+    },
+    "en": {
+      "id": "13602",
+      "name": "Gwangyang Wine Cave"
+    }
+  },
+  {
+    "ko": {
+      "id": "3066",
+      "name": "더베이101"
+    },
+    "en": {
+      "id": "13675",
+      "name": "The Bay 101"
+    }
+  },
+  {
+    "ko": {
+      "id": "3073",
+      "name": "진안홍삼스파"
+    },
+    "en": {
+      "id": "13502",
+      "name": "Jinan Red Ginseng Spa"
+    }
+  },
+  {
+    "ko": {
+      "id": "3074",
+      "name": "삼척 활기 치유의 숲"
+    },
+    "en": {
+      "id": "13506",
+      "name": "Samcheok Hwalgi Healing Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "3079",
+      "name": "에스엠비 웰니스 센터"
+    },
+    "en": {
+      "id": "13508",
+      "name": "SMB Wellness"
+    }
+  },
+  {
+    "ko": {
+      "id": "3097",
+      "name": "안성팜랜드"
+    },
+    "en": {
+      "id": "13493",
+      "name": "Anseong Farmland"
+    }
+  },
+  {
+    "ko": {
+      "id": "3099",
+      "name": "아바이 마을"
+    },
+    "en": {
+      "id": "13897",
+      "name": "Abai Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "3102",
+      "name": "아미산 전망대"
+    },
+    "en": {
+      "id": "14934",
+      "name": "Amisan Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "3107",
+      "name": "광성보"
+    },
+    "en": {
+      "id": "15142",
+      "name": "Gwangseongbo Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "3114",
+      "name": "가우도 출렁다리"
+    },
+    "en": {
+      "id": "13600",
+      "name": "Gaudo Suspension Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "3118",
+      "name": "삼탄아트마인"
+    },
+    "en": {
+      "id": "15102",
+      "name": "Samtan Art Mine"
+    }
+  },
+  {
+    "ko": {
+      "id": "3128",
+      "name": "환상숲곶자왈공원"
+    },
+    "en": {
+      "id": "13518",
+      "name": "Hwansang Gotjawal Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "3129",
+      "name": "광화문광장"
+    },
+    "en": {
+      "id": "13848",
+      "name": "Gwanghwamun Square"
+    }
+  },
+  {
+    "ko": {
+      "id": "3134",
+      "name": "감사의 정원"
+    },
+    "en": {
+      "id": "13471",
+      "name": "Garden of Gratitude"
+    }
+  },
+  {
+    "ko": {
+      "id": "3150",
+      "name": "담양 메타프로방스"
+    },
+    "en": {
+      "id": "13593",
+      "name": "Damyang Meta Provence"
+    }
+  },
+  {
+    "ko": {
+      "id": "3151",
+      "name": "꿈브루어리"
+    },
+    "en": {
+      "id": "1827",
+      "name": "Kkum Brewery"
+    }
+  },
+  {
+    "ko": {
+      "id": "3173",
+      "name": "인천대공원"
+    },
+    "en": {
+      "id": "14276",
+      "name": "Incheon Grand Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "3179",
+      "name": "오륙도해맞이공원"
+    },
+    "en": {
+      "id": "14232",
+      "name": "Oryukdo Sunrise Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "3187",
+      "name": "소래포구"
+    },
+    "en": {
+      "id": "14933",
+      "name": "Sorae Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "3191",
+      "name": "대구약령시 한의약박물관"
+    },
+    "en": {
+      "id": "14968",
+      "name": "Daegu Yangnyeongsi Museum of Oriental Medicine"
+    }
+  },
+  {
+    "ko": {
+      "id": "3196",
+      "name": "선암사 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "13519",
+      "name": "Seonamsa Temple [UNESCO World Heritage]"
+    }
+  },
+  {
+    "ko": {
+      "id": "3213",
+      "name": "왕산해수욕장"
+    },
+    "en": {
+      "id": "1679",
+      "name": "Wangsan Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "3225",
+      "name": "광주 충장로 케이팝 스타의 거리"
+    },
+    "en": {
+      "id": "1824",
+      "name": "Gwangju Chungjang-ro KPOP STAR Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "3231",
+      "name": "광주시립수목원"
+    },
+    "en": {
+      "id": "1826",
+      "name": "Gwangju Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "3255",
+      "name": "국립장성치유의숲"
+    },
+    "en": {
+      "id": "13622",
+      "name": "National Jangseong Healing Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "3282",
+      "name": "월출산 기찬랜드"
+    },
+    "en": {
+      "id": "13578",
+      "name": "Wolchulsan Gichan Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "3286",
+      "name": "개항장 거리"
+    },
+    "en": {
+      "id": "1683",
+      "name": "Gaehangjang (Open Port Area) Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "3305",
+      "name": "순천 드라마촬영장"
+    },
+    "en": {
+      "id": "13491",
+      "name": "Suncheon Filming Location"
+    }
+  },
+  {
+    "ko": {
+      "id": "3309",
+      "name": "인천항 크루즈터미널"
+    },
+    "en": {
+      "id": "14726",
+      "name": "Incheon Port Cruise Terminal"
+    }
+  },
+  {
+    "ko": {
+      "id": "3326",
+      "name": "더 스파 앳 파라다이스"
+    },
+    "en": {
+      "id": "13643",
+      "name": "The Spa at Paradise"
+    }
+  },
+  {
+    "ko": {
+      "id": "3368",
+      "name": "가톨릭 목포 성지"
+    },
+    "en": {
+      "id": "13609",
+      "name": "Catholic Mokpo Shrine"
+    }
+  },
+  {
+    "ko": {
+      "id": "3427",
+      "name": "톱머리 해수욕장"
+    },
+    "en": {
+      "id": "2307",
+      "name": "Tommeori Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "3455",
+      "name": "운주사"
+    },
+    "en": {
+      "id": "2287",
+      "name": "Unjusa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "3456",
+      "name": "도갑사"
+    },
+    "en": {
+      "id": "2325",
+      "name": "Dogapsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "3459",
+      "name": "태안사"
+    },
+    "en": {
+      "id": "2295",
+      "name": "Taeansa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "3460",
+      "name": "미황사"
+    },
+    "en": {
+      "id": "2294",
+      "name": "Mihwangsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "3464",
+      "name": "여수 진남관"
+    },
+    "en": {
+      "id": "13546",
+      "name": "Jinnamgwan Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "3468",
+      "name": "담양 금성산성"
+    },
+    "en": {
+      "id": "13567",
+      "name": "Geumseongsanseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "3469",
+      "name": "나주 금성관"
+    },
+    "en": {
+      "id": "13583",
+      "name": "Naju Geumseonggwan Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "3500",
+      "name": "비금도"
+    },
+    "en": {
+      "id": "2296",
+      "name": "Bigeumdo Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "3523",
+      "name": "홍쌍리 청매실농원"
+    },
+    "en": {
+      "id": "13601",
+      "name": "Cheong Maesil Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "3563",
+      "name": "완도수목원"
+    },
+    "en": {
+      "id": "13564",
+      "name": "Wando Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "3575",
+      "name": "월출산국립공원"
+    },
+    "en": {
+      "id": "2285",
+      "name": "Wolchulsan National Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "3578",
+      "name": "장성호관광지"
+    },
+    "en": {
+      "id": "2317",
+      "name": "Jangseongho Tourist Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "3594",
+      "name": "대한다원"
+    },
+    "en": {
+      "id": "2286",
+      "name": "Daehan Dawon Tea Plantation"
+    }
+  },
+  {
+    "ko": {
+      "id": "3609",
+      "name": "나주목사내아"
+    },
+    "en": {
+      "id": "13582",
+      "name": "Naju Moksanaea"
+    }
+  },
+  {
+    "ko": {
+      "id": "3612",
+      "name": "세방낙조 전망대"
+    },
+    "en": {
+      "id": "2330",
+      "name": "Sebang Sunset Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "3622",
+      "name": "섬진강기차마을"
+    },
+    "en": {
+      "id": "2301",
+      "name": "Seomjingang Train Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "3627",
+      "name": "모사금해수욕장"
+    },
+    "en": {
+      "id": "13615",
+      "name": "Mosageum Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "3629",
+      "name": "죽녹원"
+    },
+    "en": {
+      "id": "2305",
+      "name": "Juknokwon Bamboo Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "3636",
+      "name": "관방제림"
+    },
+    "en": {
+      "id": "13527",
+      "name": "Gwanbangjerim Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "3640",
+      "name": "구례 운조루 고택"
+    },
+    "en": {
+      "id": "13579",
+      "name": "Gurye Unjoru Historic House"
+    }
+  },
+  {
+    "ko": {
+      "id": "3695",
+      "name": "하조도 등대"
+    },
+    "en": {
+      "id": "13557",
+      "name": "Hajodo Lighthouse"
+    }
+  },
+  {
+    "ko": {
+      "id": "3697",
+      "name": "두륜산케이블카"
+    },
+    "en": {
+      "id": "13558",
+      "name": "Duryunsan Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "3728",
+      "name": "담양 명옥헌 원림"
+    },
+    "en": {
+      "id": "13529",
+      "name": "Myeongokheon Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "3735",
+      "name": "여수 선소유적"
+    },
+    "en": {
+      "id": "13562",
+      "name": "Yeosu Seonso (Shipyard) Historic Site"
+    }
+  },
+  {
+    "ko": {
+      "id": "3737",
+      "name": "진도대교"
+    },
+    "en": {
+      "id": "2331",
+      "name": "Jindodaegyo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "3752",
+      "name": "인천 차이나타운"
+    },
+    "en": {
+      "id": "1666",
+      "name": "Incheon Chinatown"
+    }
+  },
+  {
+    "ko": {
+      "id": "3798",
+      "name": "고산 윤선도 유적지"
+    },
+    "en": {
+      "id": "13626",
+      "name": "Historic Site of Gosan Yun Seondo"
+    }
+  },
+  {
+    "ko": {
+      "id": "3854",
+      "name": "완도타워"
+    },
+    "en": {
+      "id": "13563",
+      "name": "Wando Tower"
+    }
+  },
+  {
+    "ko": {
+      "id": "3855",
+      "name": "순천전통야생차체험관"
+    },
+    "en": {
+      "id": "13526",
+      "name": "Suncheon Traditional Wild Tea House"
+    }
+  },
+  {
+    "ko": {
+      "id": "3871",
+      "name": "면앙정"
+    },
+    "en": {
+      "id": "13528",
+      "name": "Myeonangjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "3878",
+      "name": "땅끝모노레일"
+    },
+    "en": {
+      "id": "13627",
+      "name": "Ttangkkeut Monorail"
+    }
+  },
+  {
+    "ko": {
+      "id": "3891",
+      "name": "제물포구락부"
+    },
+    "en": {
+      "id": "1680",
+      "name": "Jemulpo Club"
+    }
+  },
+  {
+    "ko": {
+      "id": "3892",
+      "name": "월미짱랜드"
+    },
+    "en": {
+      "id": "1676",
+      "name": "Wolmi Zzang Land (Wolmi Theme Park)"
+    }
+  },
+  {
+    "ko": {
+      "id": "3952",
+      "name": "보길도 세연정"
+    },
+    "en": {
+      "id": "13565",
+      "name": "Bogildo Island Seyeonjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "4004",
+      "name": "여수 해상케이블카"
+    },
+    "en": {
+      "id": "13573",
+      "name": "Yeosu Maritime Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "4012",
+      "name": "완도 청해포구촬영장"
+    },
+    "en": {
+      "id": "13638",
+      "name": "Cheonghaepogu Filming Set"
+    }
+  },
+  {
+    "ko": {
+      "id": "4013",
+      "name": "엑스포해양공원"
+    },
+    "en": {
+      "id": "13575",
+      "name": "Expo Ocean Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4014",
+      "name": "쌍산재"
+    },
+    "en": {
+      "id": "13639",
+      "name": "Ssangsanjae"
+    }
+  },
+  {
+    "ko": {
+      "id": "4023",
+      "name": "진도타워"
+    },
+    "en": {
+      "id": "13650",
+      "name": "Jindo Tower"
+    }
+  },
+  {
+    "ko": {
+      "id": "4026",
+      "name": "청라호수공원"
+    },
+    "en": {
+      "id": "13492",
+      "name": "Cheongna Lake Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4038",
+      "name": "고소동 천사벽화마을"
+    },
+    "en": {
+      "id": "13647",
+      "name": "Goso-dong Mural Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "4042",
+      "name": "국립장성숲체원"
+    },
+    "en": {
+      "id": "13513",
+      "name": "National Center for Forest Activities, Jangseong"
+    }
+  },
+  {
+    "ko": {
+      "id": "4047",
+      "name": "춤추는 바다분수"
+    },
+    "en": {
+      "id": "13585",
+      "name": "Mokpo Dancing Sea Fountain"
+    }
+  },
+  {
+    "ko": {
+      "id": "4049",
+      "name": "목포 해상케이블카"
+    },
+    "en": {
+      "id": "13584",
+      "name": "Mokpo Marine Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "4055",
+      "name": "이순신광장"
+    },
+    "en": {
+      "id": "13590",
+      "name": "Yi Sunsin Square"
+    }
+  },
+  {
+    "ko": {
+      "id": "4077",
+      "name": "여수예술랜드"
+    },
+    "en": {
+      "id": "13591",
+      "name": "Yeosu Art Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "4078",
+      "name": "낭만포차거리"
+    },
+    "en": {
+      "id": "13586",
+      "name": "Romantic Cart Bars"
+    }
+  },
+  {
+    "ko": {
+      "id": "4079",
+      "name": "소호동동다리"
+    },
+    "en": {
+      "id": "13641",
+      "name": "Soho Dongdong Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "4085",
+      "name": "고하도 해상테마파크"
+    },
+    "en": {
+      "id": "13645",
+      "name": "Gohado Marine Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4096",
+      "name": "여수 가사리 생태공원"
+    },
+    "en": {
+      "id": "13618",
+      "name": "Yeosu Gasari Ecology Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4097",
+      "name": "여수 유월드 루지 테마파크"
+    },
+    "en": {
+      "id": "13592",
+      "name": "Yeosu U-World Luge Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4109",
+      "name": "목포 스카이워크"
+    },
+    "en": {
+      "id": "13598",
+      "name": "Mokpo Skywalk"
+    }
+  },
+  {
+    "ko": {
+      "id": "4130",
+      "name": "여수 미남크루즈"
+    },
+    "en": {
+      "id": "13617",
+      "name": "Yeosu Minam Cruise"
+    }
+  },
+  {
+    "ko": {
+      "id": "4135",
+      "name": "삼학도크루즈"
+    },
+    "en": {
+      "id": "13610",
+      "name": "Samhakdo Cruise"
+    }
+  },
+  {
+    "ko": {
+      "id": "4211",
+      "name": "연희네슈퍼"
+    },
+    "en": {
+      "id": "13644",
+      "name": "Yeonhee's Supermarket"
+    }
+  },
+  {
+    "ko": {
+      "id": "4230",
+      "name": "땅끝전망대"
+    },
+    "en": {
+      "id": "13654",
+      "name": "Ttangkkeut Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "4289",
+      "name": "큰끝등대"
+    },
+    "en": {
+      "id": "13665",
+      "name": "Keunggeut Lighthouse"
+    }
+  },
+  {
+    "ko": {
+      "id": "4299",
+      "name": "월미공원 월미전망대"
+    },
+    "en": {
+      "id": "1706",
+      "name": "Wolmi Park Wolmi Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "4300",
+      "name": "인천일본풍거리"
+    },
+    "en": {
+      "id": "1691",
+      "name": "Incheon Japanese Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "4330",
+      "name": "가야정원"
+    },
+    "en": {
+      "id": "13611",
+      "name": "Gaya Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "4404",
+      "name": "완도해양치유센터"
+    },
+    "en": {
+      "id": "13505",
+      "name": "Wando Marine Healing Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "4445",
+      "name": "인천조탕"
+    },
+    "en": {
+      "id": "13668",
+      "name": "Incheon Jotang"
+    }
+  },
+  {
+    "ko": {
+      "id": "4454",
+      "name": "전북 전주 한옥마을 [슬로시티]"
+    },
+    "en": {
+      "id": "13867",
+      "name": "Jeonju Hanok Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "4465",
+      "name": "마이산 탑사"
+    },
+    "en": {
+      "id": "2275",
+      "name": "Tapsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "4474",
+      "name": "외암민속마을"
+    },
+    "en": {
+      "id": "13768",
+      "name": "Oeam Folk Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "4477",
+      "name": "광주 패밀리랜드"
+    },
+    "en": {
+      "id": "1804",
+      "name": "Gwangju Family Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "4480",
+      "name": "외도 보타니아"
+    },
+    "en": {
+      "id": "2182",
+      "name": "Oedo-Botania"
+    }
+  },
+  {
+    "ko": {
+      "id": "4487",
+      "name": "종묘 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "13864",
+      "name": "Jongmyo Shrine"
+    }
+  },
+  {
+    "ko": {
+      "id": "4494",
+      "name": "주왕산국립공원"
+    },
+    "en": {
+      "id": "14917",
+      "name": "Juwangsan National Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4498",
+      "name": "대전오월드"
+    },
+    "en": {
+      "id": "1736",
+      "name": "Daejeon O-World"
+    }
+  },
+  {
+    "ko": {
+      "id": "4502",
+      "name": "제주목관아"
+    },
+    "en": {
+      "id": "14519",
+      "name": "Jeju-mok Government Office"
+    }
+  },
+  {
+    "ko": {
+      "id": "4504",
+      "name": "산지천"
+    },
+    "en": {
+      "id": "15073",
+      "name": "Sanjicheon Stream"
+    }
+  },
+  {
+    "ko": {
+      "id": "4513",
+      "name": "아침고요수목원"
+    },
+    "en": {
+      "id": "1947",
+      "name": "The Garden of Morning Calm"
+    }
+  },
+  {
+    "ko": {
+      "id": "4519",
+      "name": "통영케이블카"
+    },
+    "en": {
+      "id": "13938",
+      "name": "Tongyeong Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "4523",
+      "name": "좌구산 자연휴양림"
+    },
+    "en": {
+      "id": "13782",
+      "name": "Jwagusan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4543",
+      "name": "삼양라운드힐"
+    },
+    "en": {
+      "id": "13683",
+      "name": "Samyang Roundhill"
+    }
+  },
+  {
+    "ko": {
+      "id": "4544",
+      "name": "강화도제적봉 평화전망대"
+    },
+    "en": {
+      "id": "15214",
+      "name": "Ganghwado Jejeokbong Peace Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "4562",
+      "name": "박수기정"
+    },
+    "en": {
+      "id": "2345",
+      "name": "Baksugijeong Cliffs"
+    }
+  },
+  {
+    "ko": {
+      "id": "4563",
+      "name": "메이즈랜드"
+    },
+    "en": {
+      "id": "13708",
+      "name": "Maze Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "4568",
+      "name": "노들섬"
+    },
+    "en": {
+      "id": "14348",
+      "name": "Nodeul Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "4571",
+      "name": "서울식물원"
+    },
+    "en": {
+      "id": "14181",
+      "name": "Seoul Botanic Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4575",
+      "name": "강화해수랜드"
+    },
+    "en": {
+      "id": "14702",
+      "name": "Ganghwa Haesoo Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "4577",
+      "name": "창녕 교동과 송현동 고분군"
+    },
+    "en": {
+      "id": "14892",
+      "name": "Ancient Tombs in Gyo-dong and Songhyeon-dong, Changnyeong"
+    }
+  },
+  {
+    "ko": {
+      "id": "4580",
+      "name": "해운대 블루라인파크"
+    },
+    "en": {
+      "id": "1848",
+      "name": "Haeundae Blueline Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4589",
+      "name": "오션월드"
+    },
+    "en": {
+      "id": "13464",
+      "name": "Ocean World"
+    }
+  },
+  {
+    "ko": {
+      "id": "4603",
+      "name": "스파크랜드"
+    },
+    "en": {
+      "id": "1772",
+      "name": "Spark Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "4615",
+      "name": "효사정"
+    },
+    "en": {
+      "id": "14262",
+      "name": "Hyosajeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "4624",
+      "name": "병산서원 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "14408",
+      "name": "Byeongsanseowon Confucian Academy [UNESCO World Heritage]"
+    }
+  },
+  {
+    "ko": {
+      "id": "4641",
+      "name": "수원 화성 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "13689",
+      "name": "Suwon Hwaseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "4651",
+      "name": "아우라지"
+    },
+    "en": {
+      "id": "15016",
+      "name": "Auraji Lake"
+    }
+  },
+  {
+    "ko": {
+      "id": "4652",
+      "name": "청간정"
+    },
+    "en": {
+      "id": "14506",
+      "name": "Cheongganjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "4653",
+      "name": "고성왕곡마을"
+    },
+    "en": {
+      "id": "14319",
+      "name": "Goseong Wanggok Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "4654",
+      "name": "청주 상당산성"
+    },
+    "en": {
+      "id": "2036",
+      "name": "Cheongju Sangdangsanseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "4666",
+      "name": "서울숲"
+    },
+    "en": {
+      "id": "13806",
+      "name": "Seoul Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4669",
+      "name": "장태산자연휴양림"
+    },
+    "en": {
+      "id": "1721",
+      "name": "Jangtaesan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4670",
+      "name": "청계천"
+    },
+    "en": {
+      "id": "14418",
+      "name": "Cheonggyecheon Stream"
+    }
+  },
+  {
+    "ko": {
+      "id": "4671",
+      "name": "소돌아들바위공원"
+    },
+    "en": {
+      "id": "14877",
+      "name": "Sodol Adeul Rock Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4677",
+      "name": "한밭수목원"
+    },
+    "en": {
+      "id": "1738",
+      "name": "Hanbat Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "4680",
+      "name": "북촌 8경"
+    },
+    "en": {
+      "id": "14515",
+      "name": "Eight Scenic Views of Bukchon"
+    }
+  },
+  {
+    "ko": {
+      "id": "4684",
+      "name": "장생포 고래문화마을"
+    },
+    "en": {
+      "id": "13939",
+      "name": "Jangsaengpo Whale Culture Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "4688",
+      "name": "원주 반계리 은행나무"
+    },
+    "en": {
+      "id": "14846",
+      "name": "Wonju Bangye-ri Ginkgo Tree"
+    }
+  },
+  {
+    "ko": {
+      "id": "4690",
+      "name": "하늘공원"
+    },
+    "en": {
+      "id": "14333",
+      "name": "Haneul Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4695",
+      "name": "고석정 꽃밭"
+    },
+    "en": {
+      "id": "1995",
+      "name": "Goseokjeong Flower Field"
+    }
+  },
+  {
+    "ko": {
+      "id": "4696",
+      "name": "도리마을은행나무숲"
+    },
+    "en": {
+      "id": "2136",
+      "name": "Dori Village Ginkgo Tree Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4707",
+      "name": "전주 영화의 거리"
+    },
+    "en": {
+      "id": "2235",
+      "name": "Jeonju Movie Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "4714",
+      "name": "밀락더마켓"
+    },
+    "en": {
+      "id": "14357",
+      "name": "Millac The Market"
+    }
+  },
+  {
+    "ko": {
+      "id": "4717",
+      "name": "일산호수공원"
+    },
+    "en": {
+      "id": "13760",
+      "name": "Ilsan Lake Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4718",
+      "name": "물의정원"
+    },
+    "en": {
+      "id": "14876",
+      "name": "Water Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "4736",
+      "name": "해리단길"
+    },
+    "en": {
+      "id": "1886",
+      "name": "Haeridan Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "4764",
+      "name": "서울대공원"
+    },
+    "en": {
+      "id": "14915",
+      "name": "Seoul Grand Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4770",
+      "name": "화담숲"
+    },
+    "en": {
+      "id": "14163",
+      "name": "Hwadam Botanic Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "4787",
+      "name": "김유정문학촌"
+    },
+    "en": {
+      "id": "14950",
+      "name": "The Literary Village of Kim You Jeong"
+    }
+  },
+  {
+    "ko": {
+      "id": "4789",
+      "name": "국립세종수목원"
+    },
+    "en": {
+      "id": "13899",
+      "name": "Sejong National Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "4791",
+      "name": "인천대공원 어린이동물원"
+    },
+    "en": {
+      "id": "14435",
+      "name": "Incheon Grand Park Children's Zoo"
+    }
+  },
+  {
+    "ko": {
+      "id": "4800",
+      "name": "모래시계공원"
+    },
+    "en": {
+      "id": "14316",
+      "name": "Sandglass Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4808",
+      "name": "정읍 피향정"
+    },
+    "en": {
+      "id": "2263",
+      "name": "Pihyangjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "4814",
+      "name": "비자림"
+    },
+    "en": {
+      "id": "2360",
+      "name": "Bijarim Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4816",
+      "name": "허브나라농원"
+    },
+    "en": {
+      "id": "14386",
+      "name": "Herbnara Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "4831",
+      "name": "성주산자연휴양림"
+    },
+    "en": {
+      "id": "15008",
+      "name": "Seongjusan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4832",
+      "name": "낙강물길공원"
+    },
+    "en": {
+      "id": "14341",
+      "name": "Nakgangmulgil Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4860",
+      "name": "반포한강공원"
+    },
+    "en": {
+      "id": "13716",
+      "name": "Banpo Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4874",
+      "name": "소금산그랜드밸리"
+    },
+    "en": {
+      "id": "1983",
+      "name": "Sogeumsan Mountain Grand Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "4876",
+      "name": "해미국제성지"
+    },
+    "en": {
+      "id": "13456",
+      "name": "International Shrine of Haemi Martyrs"
+    }
+  },
+  {
+    "ko": {
+      "id": "4879",
+      "name": "거제맹종죽테마공원"
+    },
+    "en": {
+      "id": "15155",
+      "name": "Geoje Maengjongjuk Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4885",
+      "name": "베어트리파크"
+    },
+    "en": {
+      "id": "13901",
+      "name": "Bear Tree Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4903",
+      "name": "경북천년숲정원"
+    },
+    "en": {
+      "id": "2133",
+      "name": "Gyeongbuk Millennium Forest Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "4905",
+      "name": "옥토끼우주센터"
+    },
+    "en": {
+      "id": "14158",
+      "name": "Oktokki Space Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "4906",
+      "name": "서천 마량리 동백나무 숲"
+    },
+    "en": {
+      "id": "15015",
+      "name": "Seocheon Maryang-ri Camellia Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "4940",
+      "name": "수생식물학습원"
+    },
+    "en": {
+      "id": "2034",
+      "name": "Aquatic Botanical Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "4941",
+      "name": "롯데월드 어드벤처"
+    },
+    "en": {
+      "id": "13770",
+      "name": "Lotte World Adventure"
+    }
+  },
+  {
+    "ko": {
+      "id": "4959",
+      "name": "율동공원"
+    },
+    "en": {
+      "id": "13685",
+      "name": "Yuldong Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "4965",
+      "name": "국립대운산치유의숲"
+    },
+    "en": {
+      "id": "13723",
+      "name": "National Center for Forest Therapy, Daeunsan"
+    }
+  },
+  {
+    "ko": {
+      "id": "4972",
+      "name": "코난해변"
+    },
+    "en": {
+      "id": "2341",
+      "name": "Conan Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "4983",
+      "name": "경주월드 어뮤즈먼트"
+    },
+    "en": {
+      "id": "2161",
+      "name": "Gyeongju World"
+    }
+  },
+  {
+    "ko": {
+      "id": "5016",
+      "name": "상화원"
+    },
+    "en": {
+      "id": "2126",
+      "name": "Sanghwawon"
+    }
+  },
+  {
+    "ko": {
+      "id": "5030",
+      "name": "광교호수공원"
+    },
+    "en": {
+      "id": "14188",
+      "name": "Gwanggyo Lake Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5063",
+      "name": "영월 청령포"
+    },
+    "en": {
+      "id": "13804",
+      "name": "Cheongnyeongpo Meandering Stream"
+    }
+  },
+  {
+    "ko": {
+      "id": "5065",
+      "name": "남당항"
+    },
+    "en": {
+      "id": "2120",
+      "name": "Namdang Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "5069",
+      "name": "맹개마을"
+    },
+    "en": {
+      "id": "14287",
+      "name": "Menge Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5097",
+      "name": "알프스마을"
+    },
+    "en": {
+      "id": "14660",
+      "name": "Alps Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5102",
+      "name": "수암사"
+    },
+    "en": {
+      "id": "14596",
+      "name": "Suamsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "5124",
+      "name": "프로방스 마을"
+    },
+    "en": {
+      "id": "14353",
+      "name": "Provence Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5125",
+      "name": "헤이리 예술마을"
+    },
+    "en": {
+      "id": "14162",
+      "name": "Heyri Art Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "5140",
+      "name": "168계단"
+    },
+    "en": {
+      "id": "14974",
+      "name": "168 Stairs"
+    }
+  },
+  {
+    "ko": {
+      "id": "5144",
+      "name": "삼척 죽서루"
+    },
+    "en": {
+      "id": "14218",
+      "name": "Jukseoru Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "5167",
+      "name": "남이섬"
+    },
+    "en": {
+      "id": "13740",
+      "name": "Nami Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "5176",
+      "name": "제주 산방산탄산온천"
+    },
+    "en": {
+      "id": "14537",
+      "name": "Jeju Sanbangsan Carbonate Hot Springs"
+    }
+  },
+  {
+    "ko": {
+      "id": "5201",
+      "name": "덕수궁"
+    },
+    "en": {
+      "id": "13816",
+      "name": "Deoksugung Palace"
+    }
+  },
+  {
+    "ko": {
+      "id": "5205",
+      "name": "월곶포구"
+    },
+    "en": {
+      "id": "14194",
+      "name": "Wolgot Harbor"
+    }
+  },
+  {
+    "ko": {
+      "id": "5217",
+      "name": "한국도로공사 전주수목원"
+    },
+    "en": {
+      "id": "2251",
+      "name": "Korea Expressway Corporation Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "5219",
+      "name": "만휴정"
+    },
+    "en": {
+      "id": "13761",
+      "name": "Manhyujeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "5221",
+      "name": "가파도"
+    },
+    "en": {
+      "id": "13765",
+      "name": "Gapado Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "5223",
+      "name": "문헌서원"
+    },
+    "en": {
+      "id": "13769",
+      "name": "Munheonseowon Confucian Academy"
+    }
+  },
+  {
+    "ko": {
+      "id": "5225",
+      "name": "대관령양떼목장"
+    },
+    "en": {
+      "id": "14306",
+      "name": "Daegwallyeong Yangtte Ranch"
+    }
+  },
+  {
+    "ko": {
+      "id": "5236",
+      "name": "제천 옥순봉 출렁다리"
+    },
+    "en": {
+      "id": "15151",
+      "name": "Jecheon Oksunbong Suspension Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "5237",
+      "name": "설리스카이워크"
+    },
+    "en": {
+      "id": "15105",
+      "name": "Seolli Skywalk"
+    }
+  },
+  {
+    "ko": {
+      "id": "5244",
+      "name": "강릉 솔향수목원"
+    },
+    "en": {
+      "id": "14837",
+      "name": "Gangneung Solhyang Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "5248",
+      "name": "대동하늘공원"
+    },
+    "en": {
+      "id": "1742",
+      "name": "Daedong Sky Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5262",
+      "name": "김포함상공원"
+    },
+    "en": {
+      "id": "14874",
+      "name": "Gimpo Hamsang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5264",
+      "name": "보령 충청수영성"
+    },
+    "en": {
+      "id": "14691",
+      "name": "Chungcheong Suyeongseong Fortress in Boryeong"
+    }
+  },
+  {
+    "ko": {
+      "id": "5275",
+      "name": "파라다이스 스파 도고"
+    },
+    "en": {
+      "id": "13503",
+      "name": "Paradise Spa Dogo"
+    }
+  },
+  {
+    "ko": {
+      "id": "5293",
+      "name": "진주성"
+    },
+    "en": {
+      "id": "2212",
+      "name": "Jinjuseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "5296",
+      "name": "카멜리아힐"
+    },
+    "en": {
+      "id": "13860",
+      "name": "Camellia Hill"
+    }
+  },
+  {
+    "ko": {
+      "id": "5305",
+      "name": "숲애서"
+    },
+    "en": {
+      "id": "13514",
+      "name": "Supaeseo"
+    }
+  },
+  {
+    "ko": {
+      "id": "5306",
+      "name": "금풍양조장"
+    },
+    "en": {
+      "id": "13510",
+      "name": "Geumpung Brewery"
+    }
+  },
+  {
+    "ko": {
+      "id": "5318",
+      "name": "국립산림치유원"
+    },
+    "en": {
+      "id": "13515",
+      "name": "National Center for Forest Therapy"
+    }
+  },
+  {
+    "ko": {
+      "id": "5330",
+      "name": "아그로랜드 태신목장"
+    },
+    "en": {
+      "id": "13437",
+      "name": "Agroland Taeshin Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "5335",
+      "name": "문경새재도립공원"
+    },
+    "en": {
+      "id": "14931",
+      "name": "Mungyeongsaejae Provincial Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5337",
+      "name": "황룡원"
+    },
+    "en": {
+      "id": "2180",
+      "name": "Hwang Nyong Won"
+    }
+  },
+  {
+    "ko": {
+      "id": "5344",
+      "name": "경주 양남 주상절리 전망대"
+    },
+    "en": {
+      "id": "14908",
+      "name": "Gyeongju Yangnam Columnar Joint Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "5346",
+      "name": "경주 감은사지"
+    },
+    "en": {
+      "id": "2159",
+      "name": "Gameunsaji Temple Site"
+    }
+  },
+  {
+    "ko": {
+      "id": "5363",
+      "name": "용인 대장금파크"
+    },
+    "en": {
+      "id": "13876",
+      "name": "Dae Jang Geum Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5366",
+      "name": "클럽디 오아시스"
+    },
+    "en": {
+      "id": "13780",
+      "name": "ClubD Oasis"
+    }
+  },
+  {
+    "ko": {
+      "id": "5375",
+      "name": "아쿠아필드 고양"
+    },
+    "en": {
+      "id": "13786",
+      "name": "Aquafield Goyang"
+    }
+  },
+  {
+    "ko": {
+      "id": "5383",
+      "name": "한국민속촌"
+    },
+    "en": {
+      "id": "13879",
+      "name": "Korean Folk Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5389",
+      "name": "경주국립공원"
+    },
+    "en": {
+      "id": "14603",
+      "name": "Gyeongju National Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5390",
+      "name": "서해랑 제부도 해상케이블카"
+    },
+    "en": {
+      "id": "13444",
+      "name": "Seohaerang Jebu Marine Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "5394",
+      "name": "문경에코월드"
+    },
+    "en": {
+      "id": "2142",
+      "name": "Mungyeong Eco World"
+    }
+  },
+  {
+    "ko": {
+      "id": "5432",
+      "name": "제이드가든"
+    },
+    "en": {
+      "id": "13830",
+      "name": "Jade Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "5492",
+      "name": "소노벨 천안 오션어드벤처"
+    },
+    "en": {
+      "id": "13470",
+      "name": "Sono Belle Cheonan Ocean Adventure"
+    }
+  },
+  {
+    "ko": {
+      "id": "5494",
+      "name": "안성 서일농원"
+    },
+    "en": {
+      "id": "14696",
+      "name": "Anseong Seoil Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "5522",
+      "name": "청풍호 관광모노레일"
+    },
+    "en": {
+      "id": "13440",
+      "name": "Cheongpungho Scenic Monorail"
+    }
+  },
+  {
+    "ko": {
+      "id": "5550",
+      "name": "빛의 섬 루미버스"
+    },
+    "en": {
+      "id": "2356",
+      "name": "Lumiverse: Island of Light"
+    }
+  },
+  {
+    "ko": {
+      "id": "5579",
+      "name": "삼척 미인폭포"
+    },
+    "en": {
+      "id": "14859",
+      "name": "Miinpokpo Falls"
+    }
+  },
+  {
+    "ko": {
+      "id": "5641",
+      "name": "밤리단길"
+    },
+    "en": {
+      "id": "13887",
+      "name": "Bamnidan Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "5647",
+      "name": "코리아플라워파크"
+    },
+    "en": {
+      "id": "2109",
+      "name": "Korea Flower Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5649",
+      "name": "스누피가든"
+    },
+    "en": {
+      "id": "14359",
+      "name": "Snoopy Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "5653",
+      "name": "에버랜드"
+    },
+    "en": {
+      "id": "13749",
+      "name": "Everland"
+    }
+  },
+  {
+    "ko": {
+      "id": "5665",
+      "name": "하이힐링원"
+    },
+    "en": {
+      "id": "13776",
+      "name": "High Healing 1"
+    }
+  },
+  {
+    "ko": {
+      "id": "5677",
+      "name": "한반도 뗏목마을"
+    },
+    "en": {
+      "id": "14810",
+      "name": "Hanbando Raft Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5761",
+      "name": "한벽당"
+    },
+    "en": {
+      "id": "2281",
+      "name": "Hanbyeokdang Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "5788",
+      "name": "계룡산 도자예술촌"
+    },
+    "en": {
+      "id": "13910",
+      "name": "Gyeryongsan Ceramics Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "5809",
+      "name": "서서울호수공원"
+    },
+    "en": {
+      "id": "15065",
+      "name": "Seoseoul Lake Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5815",
+      "name": "행리단길"
+    },
+    "en": {
+      "id": "13460",
+      "name": "Haengnidan Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "5861",
+      "name": "원마운트 워터파크"
+    },
+    "en": {
+      "id": "13832",
+      "name": "Onemount Water Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5862",
+      "name": "하늬라벤더팜"
+    },
+    "en": {
+      "id": "14600",
+      "name": "Hani Lavender Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "5904",
+      "name": "치악산국립공원"
+    },
+    "en": {
+      "id": "2030",
+      "name": "Chiaksan National Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "5959",
+      "name": "영덕풍력발전단지"
+    },
+    "en": {
+      "id": "14639",
+      "name": "Yeongdeok Wind Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "6007",
+      "name": "춘천대교"
+    },
+    "en": {
+      "id": "14308",
+      "name": "Chuncheondaegyo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "6025",
+      "name": "하이디하우스"
+    },
+    "en": {
+      "id": "13797",
+      "name": "Heidi Haus"
+    }
+  },
+  {
+    "ko": {
+      "id": "6104",
+      "name": "백제문화단지"
+    },
+    "en": {
+      "id": "13711",
+      "name": "Baekje Cultural Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "6124",
+      "name": "하우스오브레퓨즈"
+    },
+    "en": {
+      "id": "14388",
+      "name": "House of Refuge"
+    }
+  },
+  {
+    "ko": {
+      "id": "6128",
+      "name": "강아지숲"
+    },
+    "en": {
+      "id": "14344",
+      "name": "d.forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "6141",
+      "name": "산악문화체험센터"
+    },
+    "en": {
+      "id": "1654",
+      "name": "Seoul Mountain Climbing & culture center"
+    }
+  },
+  {
+    "ko": {
+      "id": "6142",
+      "name": "사단법인 푸른차문화연구원"
+    },
+    "en": {
+      "id": "1774",
+      "name": "Puruncha Tea Culture Research"
+    }
+  },
+  {
+    "ko": {
+      "id": "6160",
+      "name": "상주 맥문동 솔숲"
+    },
+    "en": {
+      "id": "2132",
+      "name": "Sangju Maengmundong Pine Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "6162",
+      "name": "레인보우 힐링센터"
+    },
+    "en": {
+      "id": "13795",
+      "name": "Rainbow Healing Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "6163",
+      "name": "더 스파 하스타"
+    },
+    "en": {
+      "id": "13796",
+      "name": "The Spa Hasta"
+    }
+  },
+  {
+    "ko": {
+      "id": "6165",
+      "name": "봉명산 출렁다리"
+    },
+    "en": {
+      "id": "13857",
+      "name": "Bongmyeongsan Suspension Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "6221",
+      "name": "한산마리나요트"
+    },
+    "en": {
+      "id": "13926",
+      "name": "Hansan Marina Yacht"
+    }
+  },
+  {
+    "ko": {
+      "id": "6321",
+      "name": "철원역사문화공원"
+    },
+    "en": {
+      "id": "1988",
+      "name": "Cheorwon History and Culture Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "6328",
+      "name": "서귀포잠수함"
+    },
+    "en": {
+      "id": "14534",
+      "name": "Seogwipo Submarine"
+    }
+  },
+  {
+    "ko": {
+      "id": "6330",
+      "name": "속초등대전망대"
+    },
+    "en": {
+      "id": "14226",
+      "name": "Sokcho Lighthouse Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "6355",
+      "name": "하이드앤시크 쌈지길점"
+    },
+    "en": {
+      "id": "1653",
+      "name": "HIDE AND SEEK - Ssamzigil Branch"
+    }
+  },
+  {
+    "ko": {
+      "id": "6380",
+      "name": "제주 삼성혈"
+    },
+    "en": {
+      "id": "14527",
+      "name": "Jeju Samseonghyeol"
+    }
+  },
+  {
+    "ko": {
+      "id": "6392",
+      "name": "수원 공방거리"
+    },
+    "en": {
+      "id": "14317",
+      "name": "Suwon Workshop Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "6424",
+      "name": "뮤지엄 김치간"
+    },
+    "en": {
+      "id": "14175",
+      "name": "Museum Kimchikan"
+    }
+  },
+  {
+    "ko": {
+      "id": "6463",
+      "name": "정림사지와 사비길"
+    },
+    "en": {
+      "id": "2087",
+      "name": "Jeongnimsa Temple Site & Sabi-gil"
+    }
+  },
+  {
+    "ko": {
+      "id": "6483",
+      "name": "을지전망대"
+    },
+    "en": {
+      "id": "15068",
+      "name": "Eulji Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "6509",
+      "name": "영도 하늘전망대"
+    },
+    "en": {
+      "id": "14428",
+      "name": "Haneul Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "6519",
+      "name": "운제산산림욕장"
+    },
+    "en": {
+      "id": "13894",
+      "name": "Unjesan Forest Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "6557",
+      "name": "장유대청계곡"
+    },
+    "en": {
+      "id": "15117",
+      "name": "Jangyu Daecheonggyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "6575",
+      "name": "아산스파비스"
+    },
+    "en": {
+      "id": "2118",
+      "name": "Asan Spavis"
+    }
+  },
+  {
+    "ko": {
+      "id": "6585",
+      "name": "정동진해변"
+    },
+    "en": {
+      "id": "14312",
+      "name": "Jeongdongjinhaebyeon Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "6589",
+      "name": "청송 송소고택"
+    },
+    "en": {
+      "id": "15209",
+      "name": "Songso House"
+    }
+  },
+  {
+    "ko": {
+      "id": "6621",
+      "name": "잠원한강공원"
+    },
+    "en": {
+      "id": "14370",
+      "name": "Jamwon Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "6622",
+      "name": "육신사"
+    },
+    "en": {
+      "id": "1785",
+      "name": "Yuksinsa Shrine"
+    }
+  },
+  {
+    "ko": {
+      "id": "6747",
+      "name": "능인선원"
+    },
+    "en": {
+      "id": "14488",
+      "name": "Nungin Sunwon"
+    }
+  },
+  {
+    "ko": {
+      "id": "6776",
+      "name": "능포항"
+    },
+    "en": {
+      "id": "2194",
+      "name": "Neungpohang Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "6856",
+      "name": "원동자연휴양림"
+    },
+    "en": {
+      "id": "14627",
+      "name": "Wondong Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "6869",
+      "name": "하조대"
+    },
+    "en": {
+      "id": "14225",
+      "name": "Hajodae Scenic Point"
+    }
+  },
+  {
+    "ko": {
+      "id": "6875",
+      "name": "하슬라아트월드"
+    },
+    "en": {
+      "id": "13741",
+      "name": "Haslla Art World"
+    }
+  },
+  {
+    "ko": {
+      "id": "6884",
+      "name": "서울 신림동 민속순대타운"
+    },
+    "en": {
+      "id": "14736",
+      "name": "Seoul Sillim-dong Minsok Sundae Town"
+    }
+  },
+  {
+    "ko": {
+      "id": "6931",
+      "name": "강문해변"
+    },
+    "en": {
+      "id": "13691",
+      "name": "Gangmun Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "6951",
+      "name": "향호해변"
+    },
+    "en": {
+      "id": "1989",
+      "name": "Hyanghohaebyeon Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "6955",
+      "name": "무창포해수욕장"
+    },
+    "en": {
+      "id": "2122",
+      "name": "Muchangpo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "6968",
+      "name": "영진해변"
+    },
+    "en": {
+      "id": "13732",
+      "name": "Yeongjin Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "6991",
+      "name": "충렬사"
+    },
+    "en": {
+      "id": "2193",
+      "name": "Chungnyeolsa Shrine"
+    }
+  },
+  {
+    "ko": {
+      "id": "7016",
+      "name": "구룡사"
+    },
+    "en": {
+      "id": "15037",
+      "name": "Guryongsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7019",
+      "name": "목섬"
+    },
+    "en": {
+      "id": "14376",
+      "name": "Mokseom Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "7036",
+      "name": "타임앤블레이드 박물관"
+    },
+    "en": {
+      "id": "13445",
+      "name": "Time & Blade Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "7048",
+      "name": "장화리일몰조망지"
+    },
+    "en": {
+      "id": "1708",
+      "name": "Janghwa-ri Sunset Viewing Point"
+    }
+  },
+  {
+    "ko": {
+      "id": "7060",
+      "name": "남사예담촌"
+    },
+    "en": {
+      "id": "13736",
+      "name": "Namsa Yedamchon Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "7077",
+      "name": "가야산 야생화식물원"
+    },
+    "en": {
+      "id": "15167",
+      "name": "Gayasan Wildflower Botanical Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "7166",
+      "name": "낙산공원"
+    },
+    "en": {
+      "id": "13703",
+      "name": "Naksan Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7182",
+      "name": "강릉 경포대"
+    },
+    "en": {
+      "id": "14246",
+      "name": "Gyeongpodae Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "7203",
+      "name": "월성계곡"
+    },
+    "en": {
+      "id": "14640",
+      "name": "Wolseonggyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "7249",
+      "name": "분황사"
+    },
+    "en": {
+      "id": "14579",
+      "name": "Bunhwangsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7251",
+      "name": "석골사"
+    },
+    "en": {
+      "id": "14644",
+      "name": "Seokgolsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7258",
+      "name": "금진해변"
+    },
+    "en": {
+      "id": "14511",
+      "name": "Geumjinhaebyeon Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "7279",
+      "name": "이상화 고택"
+    },
+    "en": {
+      "id": "14969",
+      "name": "House of Yi Sang-hwa"
+    }
+  },
+  {
+    "ko": {
+      "id": "7287",
+      "name": "태백산 천제단"
+    },
+    "en": {
+      "id": "15085",
+      "name": "Cheonjedan Altar on Taebaeksan Mountain"
+    }
+  },
+  {
+    "ko": {
+      "id": "7337",
+      "name": "되재성당"
+    },
+    "en": {
+      "id": "14460",
+      "name": "Doejae Catholic Church"
+    }
+  },
+  {
+    "ko": {
+      "id": "7345",
+      "name": "미르섬"
+    },
+    "en": {
+      "id": "13907",
+      "name": "Mireuseom Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "7423",
+      "name": "비슬산자연휴양림"
+    },
+    "en": {
+      "id": "1788",
+      "name": "Biseulsan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "7428",
+      "name": "오두산 통일전망대"
+    },
+    "en": {
+      "id": "13904",
+      "name": "Odusan Unification Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "7430",
+      "name": "낙산해수욕장"
+    },
+    "en": {
+      "id": "14309",
+      "name": "Naksan Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "7438",
+      "name": "용두산공원"
+    },
+    "en": {
+      "id": "14149",
+      "name": "Yongdusan Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7455",
+      "name": "월드컵공원"
+    },
+    "en": {
+      "id": "14369",
+      "name": "World Cup Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7464",
+      "name": "영도 등대"
+    },
+    "en": {
+      "id": "14551",
+      "name": "Yeongdo Lighthouse"
+    }
+  },
+  {
+    "ko": {
+      "id": "7469",
+      "name": "청사포"
+    },
+    "en": {
+      "id": "14923",
+      "name": "Cheongsapo Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "7470",
+      "name": "용소막성당"
+    },
+    "en": {
+      "id": "14880",
+      "name": "Yongsomak Catholic Church"
+    }
+  },
+  {
+    "ko": {
+      "id": "7502",
+      "name": "함벽루"
+    },
+    "en": {
+      "id": "14789",
+      "name": "Hambyeongnu Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "7504",
+      "name": "전포카페거리"
+    },
+    "en": {
+      "id": "13681",
+      "name": "Jeonpo Café Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "7521",
+      "name": "다산생태공원"
+    },
+    "en": {
+      "id": "13485",
+      "name": "Dasan Ecological Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7538",
+      "name": "선유도공원"
+    },
+    "en": {
+      "id": "13960",
+      "name": "Seonyudo Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7629",
+      "name": "육군사관학교"
+    },
+    "en": {
+      "id": "15106",
+      "name": "Korea Military Academy"
+    }
+  },
+  {
+    "ko": {
+      "id": "7630",
+      "name": "익산교도소세트장"
+    },
+    "en": {
+      "id": "2238",
+      "name": "Iksan Prison Set"
+    }
+  },
+  {
+    "ko": {
+      "id": "7649",
+      "name": "마산로봇랜드"
+    },
+    "en": {
+      "id": "14762",
+      "name": "Masan Robot Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "7650",
+      "name": "통영RCE세자트라숲"
+    },
+    "en": {
+      "id": "2205",
+      "name": "Tongyeong RCE Sejahtera Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "7654",
+      "name": "잠실한강공원"
+    },
+    "en": {
+      "id": "14530",
+      "name": "Jamsil Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7664",
+      "name": "혜원정사"
+    },
+    "en": {
+      "id": "14666",
+      "name": "Hyewonjeongsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7670",
+      "name": "송정해수욕장"
+    },
+    "en": {
+      "id": "14342",
+      "name": "Songjeong Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "7677",
+      "name": "다대포해수욕장"
+    },
+    "en": {
+      "id": "13757",
+      "name": "Dadaepo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "7678",
+      "name": "민락수변공원"
+    },
+    "en": {
+      "id": "1885",
+      "name": "Millak Waterfront Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7683",
+      "name": "선암호수공원"
+    },
+    "en": {
+      "id": "1897",
+      "name": "Seonam Lake Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7709",
+      "name": "강릉 선교장"
+    },
+    "en": {
+      "id": "1985",
+      "name": "Seongyojang House"
+    }
+  },
+  {
+    "ko": {
+      "id": "7722",
+      "name": "화석정"
+    },
+    "en": {
+      "id": "15175",
+      "name": "Hwaseokjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "7737",
+      "name": "구봉산 전망대 카페거리"
+    },
+    "en": {
+      "id": "13871",
+      "name": "Gubongsan Observatory Café Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "7741",
+      "name": "만어사"
+    },
+    "en": {
+      "id": "14646",
+      "name": "Maneosa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7750",
+      "name": "홍천 은행나무숲"
+    },
+    "en": {
+      "id": "14585",
+      "name": "Hongcheon Ginkgo Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "7777",
+      "name": "허균·허난설헌 기념공원"
+    },
+    "en": {
+      "id": "14248",
+      "name": "Heo Gyun and Heo Nanseolheon Memorial Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "7799",
+      "name": "삼광사"
+    },
+    "en": {
+      "id": "14210",
+      "name": "Samgwangsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "7807",
+      "name": "이천 산수유마을"
+    },
+    "en": {
+      "id": "15170",
+      "name": "Icheon Sansuyu Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "7808",
+      "name": "용인자연휴양림"
+    },
+    "en": {
+      "id": "15211",
+      "name": "Yongin Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "7815",
+      "name": "워터월드 제주"
+    },
+    "en": {
+      "id": "13426",
+      "name": "WATERWORLD JEJU"
+    }
+  },
+  {
+    "ko": {
+      "id": "7842",
+      "name": "오륙도 스카이워크"
+    },
+    "en": {
+      "id": "13758",
+      "name": "Oryukdo Skywalk"
+    }
+  },
+  {
+    "ko": {
+      "id": "7861",
+      "name": "경희궁"
+    },
+    "en": {
+      "id": "14396",
+      "name": "Gyeonghuigung Palace"
+    }
+  },
+  {
+    "ko": {
+      "id": "7885",
+      "name": "악어봉"
+    },
+    "en": {
+      "id": "13839",
+      "name": "Ageobong Peak"
+    }
+  },
+  {
+    "ko": {
+      "id": "7903",
+      "name": "북수원온천"
+    },
+    "en": {
+      "id": "14191",
+      "name": "Puksuwon Spaplex"
+    }
+  },
+  {
+    "ko": {
+      "id": "7935",
+      "name": "간송옛집"
+    },
+    "en": {
+      "id": "14206",
+      "name": "Kansong House"
+    }
+  },
+  {
+    "ko": {
+      "id": "7953",
+      "name": "경주 보문관광단지"
+    },
+    "en": {
+      "id": "2150",
+      "name": "Bomun Tourist Complex"
+    }
+  },
+  {
+    "ko": {
+      "id": "7970",
+      "name": "경주 황리단길"
+    },
+    "en": {
+      "id": "2139",
+      "name": "Gyeongju Hwangnidan Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "7994",
+      "name": "영카이브 성수점"
+    },
+    "en": {
+      "id": "1652",
+      "name": "Youngchive Seongsu"
+    }
+  },
+  {
+    "ko": {
+      "id": "8005",
+      "name": "소래습지생태공원"
+    },
+    "en": {
+      "id": "14964",
+      "name": "Sorae Marsh Ecological Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8017",
+      "name": "춘천명동거리"
+    },
+    "en": {
+      "id": "14587",
+      "name": "Chuncheon Myeongdong Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "8022",
+      "name": "김해 롯데워터파크"
+    },
+    "en": {
+      "id": "2185",
+      "name": "Gimhae Lotte Water Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8025",
+      "name": "석모도 수목원"
+    },
+    "en": {
+      "id": "14932",
+      "name": "Seongmodo Island Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "8026",
+      "name": "부산엑스더스카이"
+    },
+    "en": {
+      "id": "13859",
+      "name": "BUSAN X the SKY"
+    }
+  },
+  {
+    "ko": {
+      "id": "8027",
+      "name": "시흥 갯골생태공원"
+    },
+    "en": {
+      "id": "14195",
+      "name": "Siheung Gaetgol Eco Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8054",
+      "name": "씨랄라 워터파크"
+    },
+    "en": {
+      "id": "14484",
+      "name": "Sealala Water Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8070",
+      "name": "길동생태공원"
+    },
+    "en": {
+      "id": "15213",
+      "name": "Gildong Ecological Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8075",
+      "name": "의정부 부대찌개거리"
+    },
+    "en": {
+      "id": "14844",
+      "name": "Uijeongbu Budaejjigae Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "8173",
+      "name": "경주민속공예촌"
+    },
+    "en": {
+      "id": "2163",
+      "name": "Gyongju Folk Craft Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "8175",
+      "name": "조천연꽃공원"
+    },
+    "en": {
+      "id": "1926",
+      "name": "Jocheon Lotus Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8183",
+      "name": "수리치골 성지"
+    },
+    "en": {
+      "id": "14694",
+      "name": "Surichigol Holy Ground"
+    }
+  },
+  {
+    "ko": {
+      "id": "8184",
+      "name": "수락계곡"
+    },
+    "en": {
+      "id": "14692",
+      "name": "Surakgyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "8195",
+      "name": "공작산"
+    },
+    "en": {
+      "id": "14257",
+      "name": "Gongjaksan Mountain"
+    }
+  },
+  {
+    "ko": {
+      "id": "8232",
+      "name": "우암동 도시숲"
+    },
+    "en": {
+      "id": "14205",
+      "name": "Uam-dong Urban Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "8265",
+      "name": "관북리유적과 부소산성 [유네스코 세계유산]"
+    },
+    "en": {
+      "id": "14581",
+      "name": "Archaeological Site in Gwanbuk-ri and Busosanseong Fortress [UNESCO World Heritage]"
+    }
+  },
+  {
+    "ko": {
+      "id": "8266",
+      "name": "용평워터파크"
+    },
+    "en": {
+      "id": "2006",
+      "name": "Yongpyong Water Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8279",
+      "name": "부산 감천문화마을"
+    },
+    "en": {
+      "id": "13756",
+      "name": "Gamcheon Culture Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "8295",
+      "name": "군산오름"
+    },
+    "en": {
+      "id": "13882",
+      "name": "Gunsan Oreum Volcanic Cone"
+    }
+  },
+  {
+    "ko": {
+      "id": "8317",
+      "name": "휘닉스 블루캐니언"
+    },
+    "en": {
+      "id": "14904",
+      "name": "Phoenix Blue Canyon"
+    }
+  },
+  {
+    "ko": {
+      "id": "8342",
+      "name": "진포해양테마공원"
+    },
+    "en": {
+      "id": "13854",
+      "name": "Jinpo Maritime Theme Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8345",
+      "name": "거제도"
+    },
+    "en": {
+      "id": "2204",
+      "name": "Geojedo Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "8351",
+      "name": "이촌한강공원"
+    },
+    "en": {
+      "id": "13715",
+      "name": "Ichon Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8375",
+      "name": "퍼스트가든"
+    },
+    "en": {
+      "id": "13480",
+      "name": "First Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "8398",
+      "name": "송도용궁구름다리"
+    },
+    "en": {
+      "id": "15154",
+      "name": "Sondo Yonggung Suspension Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "8406",
+      "name": "삼성 이노베이션 뮤지엄"
+    },
+    "en": {
+      "id": "14356",
+      "name": "Samsung Innovation Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "8408",
+      "name": "불암산나비정원"
+    },
+    "en": {
+      "id": "14390",
+      "name": "Buramsan Butterfly Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "8419",
+      "name": "제주러브랜드"
+    },
+    "en": {
+      "id": "2378",
+      "name": "Jeju Love Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "8421",
+      "name": "대관령 관광특구"
+    },
+    "en": {
+      "id": "15057",
+      "name": "Daegwallyeong Special Tourist Zone"
+    }
+  },
+  {
+    "ko": {
+      "id": "8425",
+      "name": "신흥레저타운"
+    },
+    "en": {
+      "id": "14722",
+      "name": "Shinheung Leisure Town"
+    }
+  },
+  {
+    "ko": {
+      "id": "8451",
+      "name": "양평 두물머리"
+    },
+    "en": {
+      "id": "14179",
+      "name": "Yangpyeong Dumulmeori"
+    }
+  },
+  {
+    "ko": {
+      "id": "8467",
+      "name": "대진해수욕장"
+    },
+    "en": {
+      "id": "15026",
+      "name": "Daejin Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "8501",
+      "name": "경주 선덕여왕릉"
+    },
+    "en": {
+      "id": "15138",
+      "name": "Tomb of Queen Seondeok"
+    }
+  },
+  {
+    "ko": {
+      "id": "8502",
+      "name": "청도읍성"
+    },
+    "en": {
+      "id": "14483",
+      "name": "Cheongdoeupseong Walled Town"
+    }
+  },
+  {
+    "ko": {
+      "id": "8532",
+      "name": "성주봉자연휴양림"
+    },
+    "en": {
+      "id": "15096",
+      "name": "Seongjubong Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "8553",
+      "name": "경주 동궁과 월지"
+    },
+    "en": {
+      "id": "13735",
+      "name": "Donggung Palace and Wolji Pond"
+    }
+  },
+  {
+    "ko": {
+      "id": "8568",
+      "name": "보경사"
+    },
+    "en": {
+      "id": "13881",
+      "name": "Bogyeongsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "8608",
+      "name": "박정희 대통령 생가"
+    },
+    "en": {
+      "id": "14657",
+      "name": "Birth Home of President Park Chung-hee"
+    }
+  },
+  {
+    "ko": {
+      "id": "8627",
+      "name": "명사해수욕장"
+    },
+    "en": {
+      "id": "2216",
+      "name": "Myeongsa Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "8644",
+      "name": "스파레이"
+    },
+    "en": {
+      "id": "15075",
+      "name": "Spa Lei"
+    }
+  },
+  {
+    "ko": {
+      "id": "8647",
+      "name": "문화역 서울 284"
+    },
+    "en": {
+      "id": "13698",
+      "name": "Culture Station Seoul 284"
+    }
+  },
+  {
+    "ko": {
+      "id": "8654",
+      "name": "창경궁"
+    },
+    "en": {
+      "id": "13865",
+      "name": "Changgyeonggung Palace"
+    }
+  },
+  {
+    "ko": {
+      "id": "8667",
+      "name": "뚝섬한강공원"
+    },
+    "en": {
+      "id": "14395",
+      "name": "Ttukseom Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8687",
+      "name": "부남해변"
+    },
+    "en": {
+      "id": "13702",
+      "name": "Bunam Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "8698",
+      "name": "흥인지문"
+    },
+    "en": {
+      "id": "13963",
+      "name": "Heunginjimun Gate"
+    }
+  },
+  {
+    "ko": {
+      "id": "8711",
+      "name": "창동예술촌"
+    },
+    "en": {
+      "id": "14768",
+      "name": "Chang-dong Art Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "8773",
+      "name": "상촌재"
+    },
+    "en": {
+      "id": "1659",
+      "name": "Sangchonjae House"
+    }
+  },
+  {
+    "ko": {
+      "id": "8813",
+      "name": "가산수피아"
+    },
+    "en": {
+      "id": "2140",
+      "name": "Gasan Supia"
+    }
+  },
+  {
+    "ko": {
+      "id": "8829",
+      "name": "고양관광특구"
+    },
+    "en": {
+      "id": "13809",
+      "name": "Goyang Special Tourist Zone"
+    }
+  },
+  {
+    "ko": {
+      "id": "8855",
+      "name": "전주동물원"
+    },
+    "en": {
+      "id": "2252",
+      "name": "Jeonju Zoo"
+    }
+  },
+  {
+    "ko": {
+      "id": "8860",
+      "name": "수덕사"
+    },
+    "en": {
+      "id": "15185",
+      "name": "Sudeoksa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "8905",
+      "name": "[충주 풍경길] 종댕이길"
+    },
+    "en": {
+      "id": "13838",
+      "name": "Jongdaengi Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "8909",
+      "name": "하늘물빛정원"
+    },
+    "en": {
+      "id": "2125",
+      "name": "Garden of Sky"
+    }
+  },
+  {
+    "ko": {
+      "id": "8916",
+      "name": "세종로공원"
+    },
+    "en": {
+      "id": "15103",
+      "name": "Sejong-ro Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8970",
+      "name": "연미산자연미술공원"
+    },
+    "en": {
+      "id": "2096",
+      "name": "Yeonmisan Nature Art Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "8972",
+      "name": "나리농원"
+    },
+    "en": {
+      "id": "14848",
+      "name": "Nari Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "9089",
+      "name": "고산정"
+    },
+    "en": {
+      "id": "2146",
+      "name": "Gosanjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "9095",
+      "name": "삽교호놀이동산"
+    },
+    "en": {
+      "id": "13771",
+      "name": "Sapgyoho Amusement Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "9108",
+      "name": "DMZ 생생누리"
+    },
+    "en": {
+      "id": "1940",
+      "name": "DMZ LIVE Experience Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "9181",
+      "name": "비진도"
+    },
+    "en": {
+      "id": "15056",
+      "name": "Bijindo Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "9190",
+      "name": "임실 치즈마을"
+    },
+    "en": {
+      "id": "2260",
+      "name": "Imsil Cheese Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "9221",
+      "name": "평택호예술공원"
+    },
+    "en": {
+      "id": "1942",
+      "name": "Pyeongtaekho Art Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "9256",
+      "name": "서울웨이브아트센터"
+    },
+    "en": {
+      "id": "13959",
+      "name": "Seoul Wave Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "9263",
+      "name": "덕우리체험마을"
+    },
+    "en": {
+      "id": "1996",
+      "name": "Deokwoo Experience Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "9266",
+      "name": "설악해수욕장"
+    },
+    "en": {
+      "id": "1997",
+      "name": "Seorak Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "9272",
+      "name": "거제 우제봉전망대"
+    },
+    "en": {
+      "id": "2184",
+      "name": "Woojebong Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "9293",
+      "name": "초원사진관"
+    },
+    "en": {
+      "id": "13835",
+      "name": "Chowon Photo Studio"
+    }
+  },
+  {
+    "ko": {
+      "id": "9294",
+      "name": "의암호스카이워크"
+    },
+    "en": {
+      "id": "1998",
+      "name": "Uiamho Lake Skywalk"
+    }
+  },
+  {
+    "ko": {
+      "id": "9301",
+      "name": "하고수동해변"
+    },
+    "en": {
+      "id": "15137",
+      "name": "Hagosudong Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "9302",
+      "name": "서울로 7017"
+    },
+    "en": {
+      "id": "13486",
+      "name": "Seoullo 7017"
+    }
+  },
+  {
+    "ko": {
+      "id": "9304",
+      "name": "용연"
+    },
+    "en": {
+      "id": "14368",
+      "name": "Yongyeon Pond"
+    }
+  },
+  {
+    "ko": {
+      "id": "9305",
+      "name": "알파카월드"
+    },
+    "en": {
+      "id": "13487",
+      "name": "Alpaca World"
+    }
+  },
+  {
+    "ko": {
+      "id": "9306",
+      "name": "백인제가옥"
+    },
+    "en": {
+      "id": "13488",
+      "name": "Baek In-je House"
+    }
+  },
+  {
+    "ko": {
+      "id": "9340",
+      "name": "하조대해수욕장"
+    },
+    "en": {
+      "id": "1999",
+      "name": "Hajodae Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "9350",
+      "name": "한라산 영실"
+    },
+    "en": {
+      "id": "2338",
+      "name": "Yeongsil Trail (Hallasan National Park)"
+    }
+  },
+  {
+    "ko": {
+      "id": "9362",
+      "name": "협재해수욕장"
+    },
+    "en": {
+      "id": "13752",
+      "name": "Hyeopjae Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "9380",
+      "name": "쌈지길"
+    },
+    "en": {
+      "id": "13966",
+      "name": "Ssamzigil"
+    }
+  },
+  {
+    "ko": {
+      "id": "9382",
+      "name": "오도재와 지리산조망공원"
+    },
+    "en": {
+      "id": "14764",
+      "name": "Odojae Pass & Jirisan View Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "9385",
+      "name": "별방진"
+    },
+    "en": {
+      "id": "13731",
+      "name": "Byeolbangjin Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "9392",
+      "name": "송대말 등대"
+    },
+    "en": {
+      "id": "14760",
+      "name": "Songdaemal Lighthouse"
+    }
+  },
+  {
+    "ko": {
+      "id": "9397",
+      "name": "금오름"
+    },
+    "en": {
+      "id": "13701",
+      "name": "Geum Parasitic Cone"
+    }
+  },
+  {
+    "ko": {
+      "id": "9437",
+      "name": "개평한옥마을"
+    },
+    "en": {
+      "id": "14791",
+      "name": "Gaepyeong Hanok Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "9443",
+      "name": "평사리들판"
+    },
+    "en": {
+      "id": "15108",
+      "name": "Pyeongsari Field"
+    }
+  },
+  {
+    "ko": {
+      "id": "9489",
+      "name": "악양생태공원"
+    },
+    "en": {
+      "id": "14857",
+      "name": "Agyang Ecology Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "9490",
+      "name": "율곡수목원"
+    },
+    "en": {
+      "id": "14943",
+      "name": "Yulgok Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "9589",
+      "name": "영월관광센터"
+    },
+    "en": {
+      "id": "13805",
+      "name": "Yeongwol Tourism Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "9629",
+      "name": "제주 토끼섬 문주란 자생지"
+    },
+    "en": {
+      "id": "15089",
+      "name": "Natural Habitat of Crinum Lilies on Tokkiseom Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "9640",
+      "name": "한복남 경복궁점"
+    },
+    "en": {
+      "id": "13425",
+      "name": "Hanboknam - Gyeongbokgung Branch"
+    }
+  },
+  {
+    "ko": {
+      "id": "9679",
+      "name": "제주 동백마을"
+    },
+    "en": {
+      "id": "2334",
+      "name": "Jeju Dongbaek Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "9687",
+      "name": "기림사"
+    },
+    "en": {
+      "id": "14988",
+      "name": "Girimsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "9767",
+      "name": "경상북도수목원"
+    },
+    "en": {
+      "id": "13883",
+      "name": "Gyeongsangbuk-do Arboretum"
+    }
+  },
+  {
+    "ko": {
+      "id": "9788",
+      "name": "5.16도로숲터널"
+    },
+    "en": {
+      "id": "14790",
+      "name": "5.16 Tree Tunnel (Road 5.16 Forest Tunnel)"
+    }
+  },
+  {
+    "ko": {
+      "id": "9819",
+      "name": "추자도"
+    },
+    "en": {
+      "id": "15216",
+      "name": "Chujado Islands"
+    }
+  },
+  {
+    "ko": {
+      "id": "9825",
+      "name": "최순우 옛집"
+    },
+    "en": {
+      "id": "15169",
+      "name": "Choi Sunu House"
+    }
+  },
+  {
+    "ko": {
+      "id": "9883",
+      "name": "안동민속촌"
+    },
+    "en": {
+      "id": "14401",
+      "name": "Andong Folk Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "9889",
+      "name": "봉길대왕암해변"
+    },
+    "en": {
+      "id": "2166",
+      "name": "Bonggil Daewangam Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "9891",
+      "name": "온달관광지"
+    },
+    "en": {
+      "id": "2070",
+      "name": "Ondal Tourist Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "9933",
+      "name": "김해 분산성"
+    },
+    "en": {
+      "id": "14955",
+      "name": "Bunsanseong Fortress"
+    }
+  },
+  {
+    "ko": {
+      "id": "9943",
+      "name": "도라전망대"
+    },
+    "en": {
+      "id": "14329",
+      "name": "Dora Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "9961",
+      "name": "서울함공원"
+    },
+    "en": {
+      "id": "14155",
+      "name": "Seoul Battleship Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "9968",
+      "name": "단양 보발재"
+    },
+    "en": {
+      "id": "2073",
+      "name": "Danyang Bobaljae Pass"
+    }
+  },
+  {
+    "ko": {
+      "id": "9974",
+      "name": "합덕성당"
+    },
+    "en": {
+      "id": "14898",
+      "name": "Hamdeok Catholic Church"
+    }
+  },
+  {
+    "ko": {
+      "id": "9976",
+      "name": "합덕제"
+    },
+    "en": {
+      "id": "14884",
+      "name": "Hapdeokje Reservoir"
+    }
+  },
+  {
+    "ko": {
+      "id": "9999",
+      "name": "도째비골스카이밸리"
+    },
+    "en": {
+      "id": "2012",
+      "name": "Dojjaebigol Sky Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "10015",
+      "name": "수타사"
+    },
+    "en": {
+      "id": "15236",
+      "name": "Sutasa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "10019",
+      "name": "오목대와 이목대"
+    },
+    "en": {
+      "id": "2253",
+      "name": "Omokdae and Imokdae Historic Sites"
+    }
+  },
+  {
+    "ko": {
+      "id": "10027",
+      "name": "전주향교"
+    },
+    "en": {
+      "id": "2249",
+      "name": "Jeonjuhyanggyo Local Confucian School"
+    }
+  },
+  {
+    "ko": {
+      "id": "10053",
+      "name": "강구안"
+    },
+    "en": {
+      "id": "13928",
+      "name": "Gangguan Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "10055",
+      "name": "갑사"
+    },
+    "en": {
+      "id": "15173",
+      "name": "Gapsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "10107",
+      "name": "거제도 포로수용소 유적공원"
+    },
+    "en": {
+      "id": "2222",
+      "name": "Geoje P.O.W. Camp Historic Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10139",
+      "name": "함양대봉산휴양밸리"
+    },
+    "en": {
+      "id": "2196",
+      "name": "Hamyang Daebong Mountain Valley Resort"
+    }
+  },
+  {
+    "ko": {
+      "id": "10176",
+      "name": "수암골전망대"
+    },
+    "en": {
+      "id": "13918",
+      "name": "Suamgol Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "10184",
+      "name": "옛 군산세관"
+    },
+    "en": {
+      "id": "13840",
+      "name": "Former Main Building of the Gunsan Customs"
+    }
+  },
+  {
+    "ko": {
+      "id": "10256",
+      "name": "오금공원"
+    },
+    "en": {
+      "id": "14238",
+      "name": "Ogeum Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10297",
+      "name": "동탄센트럴파크"
+    },
+    "en": {
+      "id": "14864",
+      "name": "Dongtan Central Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10334",
+      "name": "거제 계도어촌체험마을"
+    },
+    "en": {
+      "id": "2220",
+      "name": "Geoje Gyedo Fishing Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "10368",
+      "name": "경주 김유신묘"
+    },
+    "en": {
+      "id": "15116",
+      "name": "Gyeongju Tomb of Kim Yu-sin"
+    }
+  },
+  {
+    "ko": {
+      "id": "10381",
+      "name": "아모레 성수"
+    },
+    "en": {
+      "id": "14815",
+      "name": "Amore Seongsu"
+    }
+  },
+  {
+    "ko": {
+      "id": "10464",
+      "name": "독도"
+    },
+    "en": {
+      "id": "14379",
+      "name": "Dokdo"
+    }
+  },
+  {
+    "ko": {
+      "id": "10465",
+      "name": "청량산도립공원"
+    },
+    "en": {
+      "id": "15141",
+      "name": "Cheongnyangsan Provincial Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10476",
+      "name": "문경오미자테마터널"
+    },
+    "en": {
+      "id": "14508",
+      "name": "Mungyeong Omija Theme Tunnel"
+    }
+  },
+  {
+    "ko": {
+      "id": "10497",
+      "name": "망양정해수욕장"
+    },
+    "en": {
+      "id": "14318",
+      "name": "Mangyangjeong Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "10510",
+      "name": "광나루한강공원"
+    },
+    "en": {
+      "id": "15161",
+      "name": "Gwangnaru Hangang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10522",
+      "name": "서울 동대문 닭한마리 골목"
+    },
+    "en": {
+      "id": "14559",
+      "name": "Dongdaemun Dak Hanmari Alley"
+    }
+  },
+  {
+    "ko": {
+      "id": "10543",
+      "name": "금대계곡"
+    },
+    "en": {
+      "id": "14718",
+      "name": "Geumdaegyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "10571",
+      "name": "명성산 억새밭"
+    },
+    "en": {
+      "id": "14754",
+      "name": "Myeongseongsan Silver Grass Field"
+    }
+  },
+  {
+    "ko": {
+      "id": "10578",
+      "name": "흥남해수욕장"
+    },
+    "en": {
+      "id": "2218",
+      "name": "Heungnam Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "10606",
+      "name": "신륵사관광지"
+    },
+    "en": {
+      "id": "15201",
+      "name": "Silleuk Temple Resort"
+    }
+  },
+  {
+    "ko": {
+      "id": "10640",
+      "name": "덕수궁 대한문"
+    },
+    "en": {
+      "id": "14261",
+      "name": "Deoksugung Palace's Daehanmun Gate"
+    }
+  },
+  {
+    "ko": {
+      "id": "10652",
+      "name": "동키스타즈"
+    },
+    "en": {
+      "id": "14434",
+      "name": "Donkey Starz"
+    }
+  },
+  {
+    "ko": {
+      "id": "10682",
+      "name": "숭례문"
+    },
+    "en": {
+      "id": "14336",
+      "name": "Sungnyemun Gate"
+    }
+  },
+  {
+    "ko": {
+      "id": "10683",
+      "name": "동상운장산계곡"
+    },
+    "en": {
+      "id": "14465",
+      "name": "Dongsang Unjangsangyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "10701",
+      "name": "선유도해수욕장"
+    },
+    "en": {
+      "id": "13837",
+      "name": "Seonyudo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "10719",
+      "name": "임진강 황포돛배"
+    },
+    "en": {
+      "id": "14942",
+      "name": "Imjingang Hwangpo Sailboat"
+    }
+  },
+  {
+    "ko": {
+      "id": "10767",
+      "name": "청도 프로방스"
+    },
+    "en": {
+      "id": "14480",
+      "name": "Cheongdo Provence"
+    }
+  },
+  {
+    "ko": {
+      "id": "10791",
+      "name": "소백산천문대"
+    },
+    "en": {
+      "id": "2061",
+      "name": "Sobaeksan Optical Astronomy Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "10828",
+      "name": "단양강 잔도"
+    },
+    "en": {
+      "id": "14994",
+      "name": "Danyanggang Jando Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "10829",
+      "name": "제민천"
+    },
+    "en": {
+      "id": "13922",
+      "name": "Jemincheon Stream"
+    }
+  },
+  {
+    "ko": {
+      "id": "10837",
+      "name": "지리산 천왕봉"
+    },
+    "en": {
+      "id": "13812",
+      "name": "Jirisan Cheonwangbong Peak"
+    }
+  },
+  {
+    "ko": {
+      "id": "10845",
+      "name": "조랑말체험공원"
+    },
+    "en": {
+      "id": "14806",
+      "name": "Jeju Horse Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "10879",
+      "name": "사천 항공우주박물관"
+    },
+    "en": {
+      "id": "14642",
+      "name": "KAI Aerospace Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "10883",
+      "name": "추암 촛대바위"
+    },
+    "en": {
+      "id": "15025",
+      "name": "Chuam Chotdaebawi Rock"
+    }
+  },
+  {
+    "ko": {
+      "id": "10884",
+      "name": "천곡황금박쥐동굴"
+    },
+    "en": {
+      "id": "1986",
+      "name": "Cheongok Golden Bat Cave"
+    }
+  },
+  {
+    "ko": {
+      "id": "10898",
+      "name": "경암동 철길마을"
+    },
+    "en": {
+      "id": "13825",
+      "name": "Gyeongam-dong Railroad Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "10902",
+      "name": "청풍호반케이블카"
+    },
+    "en": {
+      "id": "2051",
+      "name": "Cheongpung Cable Car"
+    }
+  },
+  {
+    "ko": {
+      "id": "10909",
+      "name": "청주향교"
+    },
+    "en": {
+      "id": "2042",
+      "name": "Cheongjuhyanggyo Confucian School"
+    }
+  },
+  {
+    "ko": {
+      "id": "10920",
+      "name": "한택식물원"
+    },
+    "en": {
+      "id": "15040",
+      "name": "Hantaek Botanical Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "10941",
+      "name": "연오랑세오녀테마공원 귀비고"
+    },
+    "en": {
+      "id": "13892",
+      "name": "Gwibigo (Yeonorang Seonyeo Theme Park)"
+    }
+  },
+  {
+    "ko": {
+      "id": "10948",
+      "name": "이천설봉온천랜드"
+    },
+    "en": {
+      "id": "14169",
+      "name": "Seolbong Oncheon Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "10959",
+      "name": "간현관광지"
+    },
+    "en": {
+      "id": "14937",
+      "name": "Ganhyeon Tourist Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "10965",
+      "name": "고령 장기리 암각화"
+    },
+    "en": {
+      "id": "14981",
+      "name": "Goryeong Janggi-ri Rock Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "10969",
+      "name": "심곡서원"
+    },
+    "en": {
+      "id": "13891",
+      "name": "Simgokseowon Confucian Academy"
+    }
+  },
+  {
+    "ko": {
+      "id": "10984",
+      "name": "오미나라"
+    },
+    "en": {
+      "id": "14875",
+      "name": "OmyNara"
+    }
+  },
+  {
+    "ko": {
+      "id": "11003",
+      "name": "강릉향교"
+    },
+    "en": {
+      "id": "14213",
+      "name": "Gangneunghyanggyo Local Confucian School"
+    }
+  },
+  {
+    "ko": {
+      "id": "11012",
+      "name": "김포 대명항"
+    },
+    "en": {
+      "id": "14944",
+      "name": "Gimpo Daemyeong Port"
+    }
+  },
+  {
+    "ko": {
+      "id": "11016",
+      "name": "지심도"
+    },
+    "en": {
+      "id": "15224",
+      "name": "Jisimdo Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "11038",
+      "name": "루덴시아"
+    },
+    "en": {
+      "id": "1977",
+      "name": "Ludensia"
+    }
+  },
+  {
+    "ko": {
+      "id": "11069",
+      "name": "수선사"
+    },
+    "en": {
+      "id": "14634",
+      "name": "Suseonsa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "11085",
+      "name": "화성어차"
+    },
+    "en": {
+      "id": "1978",
+      "name": "Hwaseong Fortress Tourist Trolley"
+    }
+  },
+  {
+    "ko": {
+      "id": "11103",
+      "name": "만석거공원"
+    },
+    "en": {
+      "id": "14314",
+      "name": "Manseokgeo Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "11115",
+      "name": "궁평리해수욕장"
+    },
+    "en": {
+      "id": "14745",
+      "name": "Gungpyeongni Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "11125",
+      "name": "삼막사"
+    },
+    "en": {
+      "id": "14776",
+      "name": "Sammaksa Temple"
+    }
+  },
+  {
+    "ko": {
+      "id": "11161",
+      "name": "광교 프라이부르크전망대"
+    },
+    "en": {
+      "id": "14192",
+      "name": "Gwanggyo Freiburg Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "11162",
+      "name": "창룡문"
+    },
+    "en": {
+      "id": "14860",
+      "name": "Changnyongmun Gate"
+    }
+  },
+  {
+    "ko": {
+      "id": "11193",
+      "name": "물왕호수"
+    },
+    "en": {
+      "id": "14783",
+      "name": "Murwanghosu Lake"
+    }
+  },
+  {
+    "ko": {
+      "id": "11197",
+      "name": "순담계곡"
+    },
+    "en": {
+      "id": "14302",
+      "name": "Sundamgyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "11261",
+      "name": "분당 정자동 카페거리"
+    },
+    "en": {
+      "id": "14576",
+      "name": "Bundang Jeongja-dong Café Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "11302",
+      "name": "아산시 온천 관광특구"
+    },
+    "en": {
+      "id": "2128",
+      "name": "Asan-si Hot Springs Special Tourist Zone"
+    }
+  },
+  {
+    "ko": {
+      "id": "11303",
+      "name": "광천토굴새우젓단지"
+    },
+    "en": {
+      "id": "14610",
+      "name": "Gwangcheon Cave Salted Shrimp Complex"
+    }
+  },
+  {
+    "ko": {
+      "id": "11327",
+      "name": "정순왕후생가"
+    },
+    "en": {
+      "id": "14681",
+      "name": "Birth Home of Queen Jeongsun"
+    }
+  },
+  {
+    "ko": {
+      "id": "11335",
+      "name": "청양 다락골 줄무덤 성지"
+    },
+    "en": {
+      "id": "2101",
+      "name": "Cheongyang Daracgol Julmudeom Holy Site"
+    }
+  },
+  {
+    "ko": {
+      "id": "11340",
+      "name": "강당골계곡"
+    },
+    "en": {
+      "id": "14677",
+      "name": "Gangdanggolgyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "11343",
+      "name": "군산근대미술관"
+    },
+    "en": {
+      "id": "13853",
+      "name": "Gunsan Modern Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "11344",
+      "name": "예끼마을"
+    },
+    "en": {
+      "id": "14402",
+      "name": "Yekki Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "11383",
+      "name": "낭추골 현장체험학습원"
+    },
+    "en": {
+      "id": "2043",
+      "name": "Nangchugol Learning Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "11402",
+      "name": "북악스카이 팔각정"
+    },
+    "en": {
+      "id": "14305",
+      "name": "Bugak Skyway Palgakjeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "11412",
+      "name": "선임교"
+    },
+    "en": {
+      "id": "14669",
+      "name": "Seonimgyo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "11413",
+      "name": "중미산자연휴양림"
+    },
+    "en": {
+      "id": "15097",
+      "name": "Jungmisan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "11463",
+      "name": "용두암해수랜드"
+    },
+    "en": {
+      "id": "14528",
+      "name": "Yongduam Haesu Spa Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "11465",
+      "name": "서울새활용플라자"
+    },
+    "en": {
+      "id": "14816",
+      "name": "Seoul Upcycling Plaza"
+    }
+  },
+  {
+    "ko": {
+      "id": "11468",
+      "name": "삼양해수욕장"
+    },
+    "en": {
+      "id": "15135",
+      "name": "Samyang Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "11502",
+      "name": "군위 장곡자연휴양림"
+    },
+    "en": {
+      "id": "1787",
+      "name": "Gunwi Janggok Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "11527",
+      "name": "탁사정"
+    },
+    "en": {
+      "id": "2065",
+      "name": "Taksajeong Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "11528",
+      "name": "아띠인력거"
+    },
+    "en": {
+      "id": "15082",
+      "name": "Artee Riders Club"
+    }
+  },
+  {
+    "ko": {
+      "id": "11531",
+      "name": "넥슨컴퓨터박물관"
+    },
+    "en": {
+      "id": "2335",
+      "name": "Nexon Computer Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "11547",
+      "name": "대성리 국민관광지"
+    },
+    "en": {
+      "id": "14709",
+      "name": "Daeseong-ri National Tourist Site"
+    }
+  },
+  {
+    "ko": {
+      "id": "11575",
+      "name": "잣향기푸른숲"
+    },
+    "en": {
+      "id": "14244",
+      "name": "Jatyanggi Purunsup Resort"
+    }
+  },
+  {
+    "ko": {
+      "id": "11590",
+      "name": "동두천 자연휴양림"
+    },
+    "en": {
+      "id": "14713",
+      "name": "Dongducheon Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "11602",
+      "name": "남천계곡"
+    },
+    "en": {
+      "id": "2068",
+      "name": "Namcheongyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "11612",
+      "name": "조령산자연휴양림"
+    },
+    "en": {
+      "id": "2075",
+      "name": "Joryeongsan Recreational Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "11654",
+      "name": "북촌문화센터"
+    },
+    "en": {
+      "id": "14177",
+      "name": "Bukchon Cultural Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "11722",
+      "name": "강변스파랜드"
+    },
+    "en": {
+      "id": "14499",
+      "name": "Riverside Spa Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "11745",
+      "name": "지례예술촌"
+    },
+    "en": {
+      "id": "14404",
+      "name": "Jirye Arts Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "11844",
+      "name": "스플라스 리솜"
+    },
+    "en": {
+      "id": "2119",
+      "name": "Splas Resom"
+    }
+  },
+  {
+    "ko": {
+      "id": "11851",
+      "name": "열쇠전망대"
+    },
+    "en": {
+      "id": "15092",
+      "name": "Key Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "11884",
+      "name": "오색약수터"
+    },
+    "en": {
+      "id": "15031",
+      "name": "Osaek Mineral Spring"
+    }
+  },
+  {
+    "ko": {
+      "id": "11959",
+      "name": "성이시돌목장"
+    },
+    "en": {
+      "id": "14928",
+      "name": "St. Isidore Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "11997",
+      "name": "산굼부리"
+    },
+    "en": {
+      "id": "2376",
+      "name": "Sangumburi Crater"
+    }
+  },
+  {
+    "ko": {
+      "id": "12001",
+      "name": "제주맥주"
+    },
+    "en": {
+      "id": "13722",
+      "name": "Jeju Beer"
+    }
+  },
+  {
+    "ko": {
+      "id": "12006",
+      "name": "사나사계곡"
+    },
+    "en": {
+      "id": "14661",
+      "name": "Sanasagyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "12007",
+      "name": "제주별빛누리공원"
+    },
+    "en": {
+      "id": "2355",
+      "name": "Jeju Starlight World Park and Planetarium"
+    }
+  },
+  {
+    "ko": {
+      "id": "12009",
+      "name": "여주 황포돛배"
+    },
+    "en": {
+      "id": "14635",
+      "name": "Yeoju Hwangpo Sailboat"
+    }
+  },
+  {
+    "ko": {
+      "id": "12131",
+      "name": "동피랑마을"
+    },
+    "en": {
+      "id": "13927",
+      "name": "Dongpirang Mural Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "12141",
+      "name": "공주 중동성당"
+    },
+    "en": {
+      "id": "2094",
+      "name": "Gongju Jungdong Catholic Church"
+    }
+  },
+  {
+    "ko": {
+      "id": "12226",
+      "name": "섬이정원"
+    },
+    "en": {
+      "id": "14953",
+      "name": "Seomi Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "12232",
+      "name": "삼성화재 모빌리티뮤지엄"
+    },
+    "en": {
+      "id": "13877",
+      "name": "Samsung Fire & Marine Insurance Mobility Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "12245",
+      "name": "영흥도 십리포해변"
+    },
+    "en": {
+      "id": "14725",
+      "name": "Yeongheungdo Simnipo Beach"
+    }
+  },
+  {
+    "ko": {
+      "id": "12286",
+      "name": "대청댐 전망대"
+    },
+    "en": {
+      "id": "14909",
+      "name": "Daecheong Dam Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "12436",
+      "name": "객사길"
+    },
+    "en": {
+      "id": "14454",
+      "name": "Gaeksa-gil"
+    }
+  },
+  {
+    "ko": {
+      "id": "12489",
+      "name": "누에섬 등대전망대"
+    },
+    "en": {
+      "id": "14311",
+      "name": "Nueseom Lighthouse Observatory"
+    }
+  },
+  {
+    "ko": {
+      "id": "12538",
+      "name": "월정리역"
+    },
+    "en": {
+      "id": "2029",
+      "name": "Woljeong-ri Station"
+    }
+  },
+  {
+    "ko": {
+      "id": "12619",
+      "name": "수암골 벽화마을"
+    },
+    "en": {
+      "id": "13942",
+      "name": "Suamgol Mural Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "12624",
+      "name": "설악산 자생식물원"
+    },
+    "en": {
+      "id": "14212",
+      "name": "Seoraksan Botanical Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "12865",
+      "name": "팔용산 돌탑"
+    },
+    "en": {
+      "id": "14589",
+      "name": "Paryongsan Stone Towers"
+    }
+  },
+  {
+    "ko": {
+      "id": "12910",
+      "name": "공룡공원"
+    },
+    "en": {
+      "id": "14947",
+      "name": "Dinosaur Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "12931",
+      "name": "압구정 로데오거리"
+    },
+    "en": {
+      "id": "14512",
+      "name": "Apgujeong Rodeo Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "12950",
+      "name": "연등국제선원"
+    },
+    "en": {
+      "id": "1709",
+      "name": "Lotus Lantern International Meditation Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "12962",
+      "name": "수성동계곡"
+    },
+    "en": {
+      "id": "14869",
+      "name": "Suseongdonggyegok Valley"
+    }
+  },
+  {
+    "ko": {
+      "id": "12988",
+      "name": "서산 유기방가옥"
+    },
+    "en": {
+      "id": "14540",
+      "name": "Seosan House of Yu Gibang"
+    }
+  },
+  {
+    "ko": {
+      "id": "12991",
+      "name": "낙산사 의상대"
+    },
+    "en": {
+      "id": "14313",
+      "name": "Uisangdae Pavilion"
+    }
+  },
+  {
+    "ko": {
+      "id": "13017",
+      "name": "메타세콰이어길"
+    },
+    "en": {
+      "id": "13917",
+      "name": "Metasequoia Road"
+    }
+  },
+  {
+    "ko": {
+      "id": "13062",
+      "name": "부산광안대교"
+    },
+    "en": {
+      "id": "14200",
+      "name": "Busan Gwangandaegyo Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "13107",
+      "name": "삼척 해신당공원"
+    },
+    "en": {
+      "id": "14524",
+      "name": "Samcheok Haesindang Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "13179",
+      "name": "수암골 카페거리"
+    },
+    "en": {
+      "id": "13920",
+      "name": "Suamgol Café Street"
+    }
+  },
+  {
+    "ko": {
+      "id": "13199",
+      "name": "평화공원"
+    },
+    "en": {
+      "id": "15227",
+      "name": "Peace Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "13230",
+      "name": "아홉산숲"
+    },
+    "en": {
+      "id": "1850",
+      "name": "Ahopsan Forest"
+    }
+  },
+  {
+    "ko": {
+      "id": "13248",
+      "name": "내장산 단풍생태공원"
+    },
+    "en": {
+      "id": "2246",
+      "name": "Naejangsan Maple Ecology Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "13351",
+      "name": "미르샘 다리"
+    },
+    "en": {
+      "id": "2267",
+      "name": "Mirsaem Bridge"
+    }
+  },
+  {
+    "ko": {
+      "id": "15251",
+      "name": "국립경주박물관 신라천년서고"
+    },
+    "en": {
+      "id": "17986",
+      "name": "Library of the Silla Millennium"
+    }
+  },
+  {
+    "ko": {
+      "id": "15252",
+      "name": "국립경주박물관"
+    },
+    "en": {
+      "id": "18173",
+      "name": "Gyeongju National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15253",
+      "name": "영은미술관"
+    },
+    "en": {
+      "id": "18078",
+      "name": "Youngeun Museum of Contemporary Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15267",
+      "name": "울산박물관"
+    },
+    "en": {
+      "id": "18110",
+      "name": "Ulsan Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15273",
+      "name": "한옥카페 갤러리도솔"
+    },
+    "en": {
+      "id": "18153",
+      "name": "Dosol Museum (Hanok Gallery Cafe)"
+    }
+  },
+  {
+    "ko": {
+      "id": "15283",
+      "name": "아쿠아플라넷 제주"
+    },
+    "en": {
+      "id": "17972",
+      "name": "Aqua Planet Jeju"
+    }
+  },
+  {
+    "ko": {
+      "id": "15288",
+      "name": "목포자연사박물관"
+    },
+    "en": {
+      "id": "18004",
+      "name": "Mokpo Natural History Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15291",
+      "name": "서대문형무소역사관"
+    },
+    "en": {
+      "id": "18225",
+      "name": "Seodaemun Prison History Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "15295",
+      "name": "군산근대역사박물관"
+    },
+    "en": {
+      "id": "18086",
+      "name": "Gunsan Modern History Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15344",
+      "name": "인천문화예술회관"
+    },
+    "en": {
+      "id": "18214",
+      "name": "Incheon Culture and Arts Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15345",
+      "name": "한희원미술관"
+    },
+    "en": {
+      "id": "18016",
+      "name": "Han Hee-won Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15349",
+      "name": "박경리 기념관"
+    },
+    "en": {
+      "id": "18289",
+      "name": "Pak Kyongni Memorial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "15366",
+      "name": "아르떼뮤지엄 강릉"
+    },
+    "en": {
+      "id": "18239",
+      "name": "ARTE Museum Valley Gangneung"
+    }
+  },
+  {
+    "ko": {
+      "id": "15369",
+      "name": "연화정 도서관"
+    },
+    "en": {
+      "id": "18192",
+      "name": "Yeonhwajeong Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "15380",
+      "name": "솔송주문화관"
+    },
+    "en": {
+      "id": "18302",
+      "name": "Solsongju Cultural Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15387",
+      "name": "대불호텔전시관"
+    },
+    "en": {
+      "id": "18019",
+      "name": "Daebul Hotel Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "15390",
+      "name": "빛의 벙커"
+    },
+    "en": {
+      "id": "18182",
+      "name": "Bunker des Lumières"
+    }
+  },
+  {
+    "ko": {
+      "id": "15392",
+      "name": "새만금홍보관"
+    },
+    "en": {
+      "id": "18130",
+      "name": "Saemangeum Promotion Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "15394",
+      "name": "대오서점"
+    },
+    "en": {
+      "id": "18128",
+      "name": "Daeo Bookstore"
+    }
+  },
+  {
+    "ko": {
+      "id": "15397",
+      "name": "국립대한민국임시정부기념관"
+    },
+    "en": {
+      "id": "18339",
+      "name": "National Memorial of Korean Provisional Government"
+    }
+  },
+  {
+    "ko": {
+      "id": "15404",
+      "name": "호랑가시나무 아트폴리곤"
+    },
+    "en": {
+      "id": "18034",
+      "name": "Art Polygon Horanggassinamu"
+    }
+  },
+  {
+    "ko": {
+      "id": "15410",
+      "name": "전주 전통술박물관"
+    },
+    "en": {
+      "id": "18238",
+      "name": "Jeonju Traditional Liquor Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15411",
+      "name": "창원시립진해박물관"
+    },
+    "en": {
+      "id": "18280",
+      "name": "Jinhae Museum of Changwon City"
+    }
+  },
+  {
+    "ko": {
+      "id": "15415",
+      "name": "피규어뮤지엄W"
+    },
+    "en": {
+      "id": "17974",
+      "name": "Figure Museum W"
+    }
+  },
+  {
+    "ko": {
+      "id": "15420",
+      "name": "국립어린이박물관"
+    },
+    "en": {
+      "id": "18064",
+      "name": "Children's Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15424",
+      "name": "꿈돌이 하우스"
+    },
+    "en": {
+      "id": "18147",
+      "name": "Kkumdori House"
+    }
+  },
+  {
+    "ko": {
+      "id": "15432",
+      "name": "블루스퀘어"
+    },
+    "en": {
+      "id": "18275",
+      "name": "Blue Square"
+    }
+  },
+  {
+    "ko": {
+      "id": "15450",
+      "name": "킨텍스"
+    },
+    "en": {
+      "id": "18076",
+      "name": "Korea International Exhibition Center (KINTEX)"
+    }
+  },
+  {
+    "ko": {
+      "id": "15456",
+      "name": "대구근대역사관"
+    },
+    "en": {
+      "id": "18158",
+      "name": "Daegu Modern History Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15461",
+      "name": "경주예술의전당"
+    },
+    "en": {
+      "id": "18166",
+      "name": "Gyeongju Arts Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15465",
+      "name": "인천도시역사관"
+    },
+    "en": {
+      "id": "18144",
+      "name": "Incheon Urban History Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15466",
+      "name": "국립세계문자박물관"
+    },
+    "en": {
+      "id": "18150",
+      "name": "National Museum of World Writing Systems"
+    }
+  },
+  {
+    "ko": {
+      "id": "15472",
+      "name": "대성동고분박물관"
+    },
+    "en": {
+      "id": "18344",
+      "name": "Museum of the ancient tombs in Daseong-dong"
+    }
+  },
+  {
+    "ko": {
+      "id": "15473",
+      "name": "울산시립미술관"
+    },
+    "en": {
+      "id": "18119",
+      "name": "Ulsan Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15482",
+      "name": "상주 자전거박물관"
+    },
+    "en": {
+      "id": "17985",
+      "name": "Sangju Bicycle Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15491",
+      "name": "한국천주교순교자박물관"
+    },
+    "en": {
+      "id": "18343",
+      "name": "Korean Martyrs' Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15513",
+      "name": "아름다운 차박물관"
+    },
+    "en": {
+      "id": "18069",
+      "name": "Beautiful Tea Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15519",
+      "name": "국립현대미술관 덕수궁"
+    },
+    "en": {
+      "id": "18098",
+      "name": "National Museum of Modern and Contemporary Art, Deoksugung [MMCA Deoksugung]"
+    }
+  },
+  {
+    "ko": {
+      "id": "15549",
+      "name": "국립김해박물관"
+    },
+    "en": {
+      "id": "18304",
+      "name": "Gimhae National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15557",
+      "name": "석장리박물관"
+    },
+    "en": {
+      "id": "18059",
+      "name": "Seokjangni Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15582",
+      "name": "소래역사관"
+    },
+    "en": {
+      "id": "18151",
+      "name": "Sorae History Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15600",
+      "name": "광주시립미술관"
+    },
+    "en": {
+      "id": "18000",
+      "name": "Gwangju Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15610",
+      "name": "광주 의재미술관"
+    },
+    "en": {
+      "id": "18001",
+      "name": "Uijae Museum of Korean Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15635",
+      "name": "인천 아트플랫폼"
+    },
+    "en": {
+      "id": "18042",
+      "name": "Incheon Art Platform"
+    }
+  },
+  {
+    "ko": {
+      "id": "15654",
+      "name": "광주극장"
+    },
+    "en": {
+      "id": "17971",
+      "name": "Gwangju Cinema"
+    }
+  },
+  {
+    "ko": {
+      "id": "15658",
+      "name": "이강하미술관"
+    },
+    "en": {
+      "id": "18024",
+      "name": "LEEKANGHA Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15659",
+      "name": "은암미술관"
+    },
+    "en": {
+      "id": "18028",
+      "name": "Eunam Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15660",
+      "name": "비움박물관"
+    },
+    "en": {
+      "id": "18026",
+      "name": "Bium Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15662",
+      "name": "양림미술관"
+    },
+    "en": {
+      "id": "18029",
+      "name": "Yangnim Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15665",
+      "name": "광주에너지파크 해담마루"
+    },
+    "en": {
+      "id": "18037",
+      "name": "Energy Park Haedammaru"
+    }
+  },
+  {
+    "ko": {
+      "id": "15666",
+      "name": "동곡미술관"
+    },
+    "en": {
+      "id": "18039",
+      "name": "Donggok Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15668",
+      "name": "국립인천해양박물관"
+    },
+    "en": {
+      "id": "18044",
+      "name": "Incheon National Maritime Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15695",
+      "name": "강진 고려청자박물관"
+    },
+    "en": {
+      "id": "17994",
+      "name": "Gangjin Goryeo Celadon Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15713",
+      "name": "한국천연염색박물관"
+    },
+    "en": {
+      "id": "18013",
+      "name": "Natural Dyeing Culture Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15727",
+      "name": "곡성 레저문화센터"
+    },
+    "en": {
+      "id": "17996",
+      "name": "Gokseong Leisure Culture Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15738",
+      "name": "국립나주박물관"
+    },
+    "en": {
+      "id": "18012",
+      "name": "Naju National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15740",
+      "name": "짜장면박물관"
+    },
+    "en": {
+      "id": "18010",
+      "name": "Jjajangmyeon Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15753",
+      "name": "목포근대역사관 1관"
+    },
+    "en": {
+      "id": "18015",
+      "name": "Mokpo Modern History Museum No. 1"
+    }
+  },
+  {
+    "ko": {
+      "id": "15782",
+      "name": "여수 녹테마레"
+    },
+    "en": {
+      "id": "18033",
+      "name": "Noctemare Media Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15820",
+      "name": "르 스페이스"
+    },
+    "en": {
+      "id": "18031",
+      "name": "Le Space"
+    }
+  },
+  {
+    "ko": {
+      "id": "15824",
+      "name": "드영미술관"
+    },
+    "en": {
+      "id": "18022",
+      "name": "De Young Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15849",
+      "name": "김대중컨벤션센터"
+    },
+    "en": {
+      "id": "17993",
+      "name": "Kimdaejung Convention Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "15851",
+      "name": "국립광주박물관"
+    },
+    "en": {
+      "id": "17990",
+      "name": "Gwangju National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15852",
+      "name": "전통문화콘텐츠박물관"
+    },
+    "en": {
+      "id": "18329",
+      "name": "Traditional Culture Contents Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15859",
+      "name": "포항시립미술관"
+    },
+    "en": {
+      "id": "18189",
+      "name": "Pohang Museum of Steel Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15860",
+      "name": "양구백자박물관"
+    },
+    "en": {
+      "id": "17984",
+      "name": "Yanggu Porcelain Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15868",
+      "name": "지질박물관"
+    },
+    "en": {
+      "id": "18210",
+      "name": "Geological Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15869",
+      "name": "군립 청송야송미술관"
+    },
+    "en": {
+      "id": "18208",
+      "name": "Cheongsong Yasong Art Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "15880",
+      "name": "웨일즈 판타지움"
+    },
+    "en": {
+      "id": "18120",
+      "name": "Whales Fantasium"
+    }
+  },
+  {
+    "ko": {
+      "id": "15886",
+      "name": "국립익산박물관"
+    },
+    "en": {
+      "id": "18094",
+      "name": "Iksan National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15919",
+      "name": "북촌생활사박물관"
+    },
+    "en": {
+      "id": "18057",
+      "name": "Bukchon Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15921",
+      "name": "한과문화박물관 한가원"
+    },
+    "en": {
+      "id": "17978",
+      "name": "HanGwa Culture Museum Hangaone"
+    }
+  },
+  {
+    "ko": {
+      "id": "15929",
+      "name": "아이바가든"
+    },
+    "en": {
+      "id": "18241",
+      "name": "Ivar Garden"
+    }
+  },
+  {
+    "ko": {
+      "id": "15931",
+      "name": "동학농민혁명기념관"
+    },
+    "en": {
+      "id": "18215",
+      "name": "Donghak Peasants Revolution Memorial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "15938",
+      "name": "칠곡호국평화기념관"
+    },
+    "en": {
+      "id": "18197",
+      "name": "Chilgok Patriots & Peace Memorial"
+    }
+  },
+  {
+    "ko": {
+      "id": "15943",
+      "name": "하이커 그라운드"
+    },
+    "en": {
+      "id": "18133",
+      "name": "HiKR Ground"
+    }
+  },
+  {
+    "ko": {
+      "id": "15955",
+      "name": "수원박물관"
+    },
+    "en": {
+      "id": "18171",
+      "name": "Suwon Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15956",
+      "name": "전혁림 미술관"
+    },
+    "en": {
+      "id": "18204",
+      "name": "The Jeon Hyuck Lim Mueseum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "15958",
+      "name": "제주해녀박물관"
+    },
+    "en": {
+      "id": "18065",
+      "name": "Jeju Haenyeo Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15967",
+      "name": "강원종합박물관"
+    },
+    "en": {
+      "id": "18297",
+      "name": "Gangwon Comprehensive Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15976",
+      "name": "아라리오 뮤지엄 탑동 시네마"
+    },
+    "en": {
+      "id": "18334",
+      "name": "Arario Museum Tapdong Cinema"
+    }
+  },
+  {
+    "ko": {
+      "id": "15977",
+      "name": "도모헌"
+    },
+    "en": {
+      "id": "18179",
+      "name": "DOMOHEON"
+    }
+  },
+  {
+    "ko": {
+      "id": "15983",
+      "name": "한국등잔박물관"
+    },
+    "en": {
+      "id": "18056",
+      "name": "Korean Deungjan Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "15996",
+      "name": "포도뮤지엄"
+    },
+    "en": {
+      "id": "18301",
+      "name": "Podo Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16000",
+      "name": "안면도 쥬라기박물관"
+    },
+    "en": {
+      "id": "17980",
+      "name": "Anmyondo Jurassic Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16002",
+      "name": "전주난장"
+    },
+    "en": {
+      "id": "18248",
+      "name": "Jeonju Nanjang"
+    }
+  },
+  {
+    "ko": {
+      "id": "16004",
+      "name": "국립부산과학관"
+    },
+    "en": {
+      "id": "18146",
+      "name": "Busan National Science Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16017",
+      "name": "대전시립미술관"
+    },
+    "en": {
+      "id": "18148",
+      "name": "Daejeon Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "16028",
+      "name": "안중근의사기념관"
+    },
+    "en": {
+      "id": "18271",
+      "name": "Ahn Junggeun Memorial Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16037",
+      "name": "국립중앙박물관"
+    },
+    "en": {
+      "id": "18049",
+      "name": "National Museum of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "16042",
+      "name": "국립춘천박물관"
+    },
+    "en": {
+      "id": "18100",
+      "name": "Chuncheon National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16048",
+      "name": "국립과천과학관"
+    },
+    "en": {
+      "id": "18162",
+      "name": "Gwacheon National Science Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16052",
+      "name": "아미미술관"
+    },
+    "en": {
+      "id": "18081",
+      "name": "AMI Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16070",
+      "name": "세종대왕박물관"
+    },
+    "en": {
+      "id": "18266",
+      "name": "King Sejong The Great Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16080",
+      "name": "서울한방진흥센터"
+    },
+    "en": {
+      "id": "17988",
+      "name": "Seoul K-Medi Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16081",
+      "name": "트리비움"
+    },
+    "en": {
+      "id": "17989",
+      "name": "Trivium"
+    }
+  },
+  {
+    "ko": {
+      "id": "16092",
+      "name": "의정부 미술도서관"
+    },
+    "en": {
+      "id": "18137",
+      "name": "Uijeongbu Art Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "16098",
+      "name": "영천보현산천문과학관"
+    },
+    "en": {
+      "id": "18284",
+      "name": "Yeongcheon Bohyunsan Astronomical Science Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16151",
+      "name": "국립고궁박물관"
+    },
+    "en": {
+      "id": "18083",
+      "name": "National Palace Museum of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "16152",
+      "name": "플래시백 계림"
+    },
+    "en": {
+      "id": "18116",
+      "name": "Flashback Gyerim"
+    }
+  },
+  {
+    "ko": {
+      "id": "16160",
+      "name": "북한인권전시실"
+    },
+    "en": {
+      "id": "18125",
+      "name": "NKDB North Korean Human Rights Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16168",
+      "name": "젊은달와이파크"
+    },
+    "en": {
+      "id": "18305",
+      "name": "Youngwol Y Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "16195",
+      "name": "청운각"
+    },
+    "en": {
+      "id": "18317",
+      "name": "Cheongungak Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16197",
+      "name": "한국한복진흥원"
+    },
+    "en": {
+      "id": "18315",
+      "name": "Korea Hanbok Promotion Institute"
+    }
+  },
+  {
+    "ko": {
+      "id": "16198",
+      "name": "잠사곤충사업장"
+    },
+    "en": {
+      "id": "18313",
+      "name": "Jamsa Insect Plant"
+    }
+  },
+  {
+    "ko": {
+      "id": "16199",
+      "name": "함창명주박물관"
+    },
+    "en": {
+      "id": "18314",
+      "name": "Hamchang Silk Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16208",
+      "name": "한국의집"
+    },
+    "en": {
+      "id": "18053",
+      "name": "Korea House"
+    }
+  },
+  {
+    "ko": {
+      "id": "16214",
+      "name": "한국잡월드"
+    },
+    "en": {
+      "id": "18296",
+      "name": "Korea Job World"
+    }
+  },
+  {
+    "ko": {
+      "id": "16237",
+      "name": "오아르미술관"
+    },
+    "en": {
+      "id": "18067",
+      "name": "OAR Contemporary Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16250",
+      "name": "네오아트센터"
+    },
+    "en": {
+      "id": "18111",
+      "name": "Neo Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16258",
+      "name": "제주홀릭뮤지엄"
+    },
+    "en": {
+      "id": "18231",
+      "name": "Jeju Holic Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16286",
+      "name": "사비나 미술관"
+    },
+    "en": {
+      "id": "18367",
+      "name": "Savina Museum of Contemporary Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "16298",
+      "name": "정조테마공연장"
+    },
+    "en": {
+      "id": "18230",
+      "name": "Jeongjo Theme Performance Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16360",
+      "name": "계성중학교"
+    },
+    "en": {
+      "id": "18127",
+      "name": "Keisung Middle School"
+    }
+  },
+  {
+    "ko": {
+      "id": "16407",
+      "name": "아트팩토리 참기름"
+    },
+    "en": {
+      "id": "17976",
+      "name": "ARTFACTORY CHARMGIROOM"
+    }
+  },
+  {
+    "ko": {
+      "id": "16409",
+      "name": "뮤지엄헤이"
+    },
+    "en": {
+      "id": "18227",
+      "name": "Museum HEI"
+    }
+  },
+  {
+    "ko": {
+      "id": "16410",
+      "name": "한지가헌"
+    },
+    "en": {
+      "id": "18160",
+      "name": "Hanji House"
+    }
+  },
+  {
+    "ko": {
+      "id": "16443",
+      "name": "대림미술관"
+    },
+    "en": {
+      "id": "18394",
+      "name": "Daelim Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16447",
+      "name": "평창무이예술관"
+    },
+    "en": {
+      "id": "18074",
+      "name": "Pyeongchang Mooee Arts Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16454",
+      "name": "뮤지엄엑스"
+    },
+    "en": {
+      "id": "18063",
+      "name": "Museum X"
+    }
+  },
+  {
+    "ko": {
+      "id": "16485",
+      "name": "두산아트센터"
+    },
+    "en": {
+      "id": "18420",
+      "name": "Doosan Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16487",
+      "name": "감귤박물관"
+    },
+    "en": {
+      "id": "18252",
+      "name": "Citrus Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16489",
+      "name": "갤러리 시몬"
+    },
+    "en": {
+      "id": "18376",
+      "name": "Gallery Simon"
+    }
+  },
+  {
+    "ko": {
+      "id": "16490",
+      "name": "토탈미술관"
+    },
+    "en": {
+      "id": "18397",
+      "name": "Total Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16512",
+      "name": "도산안창호 기념관"
+    },
+    "en": {
+      "id": "18089",
+      "name": "Dosan Ahn Changho Memorial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16533",
+      "name": "우륵박물관"
+    },
+    "en": {
+      "id": "18079",
+      "name": "Ureuk Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16538",
+      "name": "테디베어팜"
+    },
+    "en": {
+      "id": "18080",
+      "name": "Teddy Bear Farm"
+    }
+  },
+  {
+    "ko": {
+      "id": "16555",
+      "name": "거제씨월드"
+    },
+    "en": {
+      "id": "18202",
+      "name": "Geoje Sea World"
+    }
+  },
+  {
+    "ko": {
+      "id": "16558",
+      "name": "정동진시간박물관"
+    },
+    "en": {
+      "id": "17981",
+      "name": "Jeongdongjin Time Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16571",
+      "name": "김천 세계도자기박물관"
+    },
+    "en": {
+      "id": "18431",
+      "name": "Gimcheon World Porcelain Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16579",
+      "name": "한국문화의집"
+    },
+    "en": {
+      "id": "18351",
+      "name": "Korea Culture House (KOUS)"
+    }
+  },
+  {
+    "ko": {
+      "id": "16604",
+      "name": "청계천박물관"
+    },
+    "en": {
+      "id": "18419",
+      "name": "Cheonggyecheon Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16613",
+      "name": "한양도성박물관"
+    },
+    "en": {
+      "id": "18307",
+      "name": "Seoul City Wall Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16646",
+      "name": "가나아트센터"
+    },
+    "en": {
+      "id": "18260",
+      "name": "Gana Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16652",
+      "name": "경인미술관"
+    },
+    "en": {
+      "id": "18276",
+      "name": "Kyung-In Museum of Fine Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "16663",
+      "name": "여주박물관"
+    },
+    "en": {
+      "id": "18228",
+      "name": "Yeoju Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16667",
+      "name": "부산어촌민속관"
+    },
+    "en": {
+      "id": "18349",
+      "name": "Busan Fishing Village Folk Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16669",
+      "name": "거제어촌민속전시관"
+    },
+    "en": {
+      "id": "18203",
+      "name": "Geoje Fishing Village Folk Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16678",
+      "name": "대통령기록전시관"
+    },
+    "en": {
+      "id": "18107",
+      "name": "Presidential Archives"
+    }
+  },
+  {
+    "ko": {
+      "id": "16711",
+      "name": "연필뮤지엄"
+    },
+    "en": {
+      "id": "18161",
+      "name": "Pencil Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16725",
+      "name": "국립 정동극장"
+    },
+    "en": {
+      "id": "18234",
+      "name": "Jeongdong Theater"
+    }
+  },
+  {
+    "ko": {
+      "id": "16726",
+      "name": "우양미술관"
+    },
+    "en": {
+      "id": "18167",
+      "name": "Wooyang Museum of Contemporary Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "16727",
+      "name": "낙동강승전기념관"
+    },
+    "en": {
+      "id": "18200",
+      "name": "Nakdong River Victory Memorial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16733",
+      "name": "백남준아트센터"
+    },
+    "en": {
+      "id": "18104",
+      "name": "Nam June Paik Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16737",
+      "name": "국립해양박물관"
+    },
+    "en": {
+      "id": "18340",
+      "name": "National Maritime Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16751",
+      "name": "고성공룡박물관"
+    },
+    "en": {
+      "id": "17983",
+      "name": "Goseong Dinosaur Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16769",
+      "name": "둘리뮤지엄"
+    },
+    "en": {
+      "id": "18181",
+      "name": "Dooly Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16780",
+      "name": "뮤지엄 원"
+    },
+    "en": {
+      "id": "18226",
+      "name": "Museum 1"
+    }
+  },
+  {
+    "ko": {
+      "id": "16781",
+      "name": "부산박물관"
+    },
+    "en": {
+      "id": "18092",
+      "name": "Busan Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16789",
+      "name": "넷마블게임박물관"
+    },
+    "en": {
+      "id": "18177",
+      "name": "Netmarble Game Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16807",
+      "name": "충무아트센터"
+    },
+    "en": {
+      "id": "18273",
+      "name": "Chungmu Arts Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "16820",
+      "name": "아트센터인천"
+    },
+    "en": {
+      "id": "18186",
+      "name": "Arts Center Incheon"
+    }
+  },
+  {
+    "ko": {
+      "id": "16838",
+      "name": "지앤아트스페이스"
+    },
+    "en": {
+      "id": "18287",
+      "name": "Zien Art Space"
+    }
+  },
+  {
+    "ko": {
+      "id": "16850",
+      "name": "충청남도역사박물관"
+    },
+    "en": {
+      "id": "18187",
+      "name": "Chungcheongnam-do Museum of History"
+    }
+  },
+  {
+    "ko": {
+      "id": "16892",
+      "name": "명보아트홀"
+    },
+    "en": {
+      "id": "18178",
+      "name": "Myungbo Art Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16916",
+      "name": "초콜릿 박물관"
+    },
+    "en": {
+      "id": "18109",
+      "name": "Chocolate Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16917",
+      "name": "국립중앙박물관 어린이박물관"
+    },
+    "en": {
+      "id": "18426",
+      "name": "Childrens Museum of the National Museum of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "16923",
+      "name": "영도해녀문화전시관"
+    },
+    "en": {
+      "id": "18222",
+      "name": "Yeongdo Haenyeo Culture Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "16924",
+      "name": "충주박물관"
+    },
+    "en": {
+      "id": "18088",
+      "name": "Chungju Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16938",
+      "name": "호암미술관"
+    },
+    "en": {
+      "id": "18106",
+      "name": "Hoam Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "16985",
+      "name": "하회세계탈박물관"
+    },
+    "en": {
+      "id": "18236",
+      "name": "Hahoe Mask Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16995",
+      "name": "소다미술관"
+    },
+    "en": {
+      "id": "18121",
+      "name": "Hwaseong SODA Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "16996",
+      "name": "별마당도서관"
+    },
+    "en": {
+      "id": "18395",
+      "name": "Starfield Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "17015",
+      "name": "서울역사박물관"
+    },
+    "en": {
+      "id": "18194",
+      "name": "Seoul Museum of History"
+    }
+  },
+  {
+    "ko": {
+      "id": "17017",
+      "name": "춘천미술관"
+    },
+    "en": {
+      "id": "18368",
+      "name": "Chuncheon Art Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "17021",
+      "name": "서울시립 북서울미술관"
+    },
+    "en": {
+      "id": "18261",
+      "name": "Seoul Museum of Art (SeMA)"
+    }
+  },
+  {
+    "ko": {
+      "id": "17031",
+      "name": "구미코"
+    },
+    "en": {
+      "id": "18242",
+      "name": "Gumico"
+    }
+  },
+  {
+    "ko": {
+      "id": "17039",
+      "name": "서울도서관"
+    },
+    "en": {
+      "id": "18363",
+      "name": "Seoul Metropolitan Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "17051",
+      "name": "국립국악원"
+    },
+    "en": {
+      "id": "18195",
+      "name": "National Gugak Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17055",
+      "name": "춘천막국수체험박물관"
+    },
+    "en": {
+      "id": "18073",
+      "name": "Chuncheon Makguksu Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17072",
+      "name": "누리마루 APEC하우스"
+    },
+    "en": {
+      "id": "18193",
+      "name": "Nurimaru APEC House"
+    }
+  },
+  {
+    "ko": {
+      "id": "17080",
+      "name": "예림당아트홀"
+    },
+    "en": {
+      "id": "18411",
+      "name": "Yearimdang Art Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17088",
+      "name": "세계장신구박물관"
+    },
+    "en": {
+      "id": "18318",
+      "name": "World Jewellery Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17092",
+      "name": "전쟁기념관"
+    },
+    "en": {
+      "id": "18347",
+      "name": "War Memorial of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "17112",
+      "name": "국립극장"
+    },
+    "en": {
+      "id": "18274",
+      "name": "National Theater of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "17113",
+      "name": "백범김구기념관"
+    },
+    "en": {
+      "id": "18389",
+      "name": "Kim Koo Museum & Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "17115",
+      "name": "세종문화회관"
+    },
+    "en": {
+      "id": "18332",
+      "name": "Sejong Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17116",
+      "name": "경남도립미술관"
+    },
+    "en": {
+      "id": "18306",
+      "name": "Gyeongnam Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17141",
+      "name": "고성 DMZ 박물관"
+    },
+    "en": {
+      "id": "18352",
+      "name": "Goseong DMZ Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17142",
+      "name": "제주유리박물관"
+    },
+    "en": {
+      "id": "18364",
+      "name": "Jeju Glass Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17143",
+      "name": "박수근미술관"
+    },
+    "en": {
+      "id": "18357",
+      "name": "Park Soo Keun Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17164",
+      "name": "김해문화의전당"
+    },
+    "en": {
+      "id": "18346",
+      "name": "Gimhae Arts and Sports Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17192",
+      "name": "일민미술관"
+    },
+    "en": {
+      "id": "18373",
+      "name": "Ilmin Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17213",
+      "name": "한국근현대음악관"
+    },
+    "en": {
+      "id": "18134",
+      "name": "Korean Modern Music Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17225",
+      "name": "공근혜갤러리"
+    },
+    "en": {
+      "id": "18135",
+      "name": "K.O.N.G Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "17251",
+      "name": "가회민화박물관"
+    },
+    "en": {
+      "id": "18050",
+      "name": "Gahoe Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17253",
+      "name": "김영갑 갤러리 두모악"
+    },
+    "en": {
+      "id": "18388",
+      "name": "Kim Young Gap Gallery Dumoak"
+    }
+  },
+  {
+    "ko": {
+      "id": "17256",
+      "name": "양구전쟁기념관"
+    },
+    "en": {
+      "id": "18370",
+      "name": "Yanggu War Memorial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17258",
+      "name": "라선재"
+    },
+    "en": {
+      "id": "18124",
+      "name": "Rasunjae"
+    }
+  },
+  {
+    "ko": {
+      "id": "17265",
+      "name": "헬로키티아일랜드"
+    },
+    "en": {
+      "id": "17973",
+      "name": "Hello Kitty Island"
+    }
+  },
+  {
+    "ko": {
+      "id": "17267",
+      "name": "남해 파독전시관"
+    },
+    "en": {
+      "id": "18353",
+      "name": "Namhae German Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17269",
+      "name": "수원시립미술관"
+    },
+    "en": {
+      "id": "18172",
+      "name": "Suwon Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "17272",
+      "name": "해든뮤지움"
+    },
+    "en": {
+      "id": "18152",
+      "name": "Haeden Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17290",
+      "name": "국립기상박물관"
+    },
+    "en": {
+      "id": "18251",
+      "name": "National Meteorological Museum of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "17305",
+      "name": "목아박물관"
+    },
+    "en": {
+      "id": "18055",
+      "name": "Mok-A Museum (MOKA)"
+    }
+  },
+  {
+    "ko": {
+      "id": "17319",
+      "name": "떡박물관"
+    },
+    "en": {
+      "id": "18423",
+      "name": "Tteok Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17321",
+      "name": "짚풀생활사박물관"
+    },
+    "en": {
+      "id": "18377",
+      "name": "Korean Museum of Straw and Life"
+    }
+  },
+  {
+    "ko": {
+      "id": "17322",
+      "name": "목인박물관 목석원"
+    },
+    "en": {
+      "id": "18429",
+      "name": "Mok In Museum Mok Seok Won"
+    }
+  },
+  {
+    "ko": {
+      "id": "17331",
+      "name": "전주공예품전시관"
+    },
+    "en": {
+      "id": "18237",
+      "name": "Jeonju Crafts Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17358",
+      "name": "충주고구려비전시관"
+    },
+    "en": {
+      "id": "18087",
+      "name": "Exhibition Hall of Chungju Goguryeo Monument"
+    }
+  },
+  {
+    "ko": {
+      "id": "17368",
+      "name": "배재학당 역사 박물관"
+    },
+    "en": {
+      "id": "18371",
+      "name": "Appenzeller Noble Memorial Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17371",
+      "name": "솔가람 아트홀"
+    },
+    "en": {
+      "id": "18300",
+      "name": "Solgaram Art Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17378",
+      "name": "청운문학도서관"
+    },
+    "en": {
+      "id": "18321",
+      "name": "Cheongun Literature Library"
+    }
+  },
+  {
+    "ko": {
+      "id": "17381",
+      "name": "김포 아트빌리지"
+    },
+    "en": {
+      "id": "18336",
+      "name": "Gimpo Art Village"
+    }
+  },
+  {
+    "ko": {
+      "id": "17386",
+      "name": "국립여성사전시관"
+    },
+    "en": {
+      "id": "18425",
+      "name": "National Women's History Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17440",
+      "name": "아르코미술관"
+    },
+    "en": {
+      "id": "18168",
+      "name": "ARKO Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17459",
+      "name": "아모레퍼시픽미술관"
+    },
+    "en": {
+      "id": "18219",
+      "name": "Amorepacific Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "17481",
+      "name": "전통주갤러리"
+    },
+    "en": {
+      "id": "18165",
+      "name": "The Sool Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "17512",
+      "name": "이응노 미술관"
+    },
+    "en": {
+      "id": "18142",
+      "name": "Leeungno Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17518",
+      "name": "템플스테이 홍보관"
+    },
+    "en": {
+      "id": "15067",
+      "name": "Templestay Information Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17532",
+      "name": "프라움악기박물관"
+    },
+    "en": {
+      "id": "18290",
+      "name": "PRAUM Musical Instrument Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17537",
+      "name": "수원광교박물관"
+    },
+    "en": {
+      "id": "18421",
+      "name": "Suwon Gwanggyo Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17542",
+      "name": "운보의 집"
+    },
+    "en": {
+      "id": "18112",
+      "name": "Unbo’s House"
+    }
+  },
+  {
+    "ko": {
+      "id": "17545",
+      "name": "교보문고"
+    },
+    "en": {
+      "id": "18224",
+      "name": "Kyobo Book Centre Gwanghwamun"
+    }
+  },
+  {
+    "ko": {
+      "id": "17562",
+      "name": "국립대구박물관"
+    },
+    "en": {
+      "id": "18093",
+      "name": "Daegu National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17572",
+      "name": "한국미술관"
+    },
+    "en": {
+      "id": "18408",
+      "name": "Hankuk Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17591",
+      "name": "신라역사과학관"
+    },
+    "en": {
+      "id": "18075",
+      "name": "Silla Arts and Science Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17616",
+      "name": "옛길박물관"
+    },
+    "en": {
+      "id": "18322",
+      "name": "Museum of Old Roads"
+    }
+  },
+  {
+    "ko": {
+      "id": "17618",
+      "name": "국립전주박물관"
+    },
+    "en": {
+      "id": "18095",
+      "name": "Jeonju National Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17661",
+      "name": "환기미술관"
+    },
+    "en": {
+      "id": "18277",
+      "name": "Whanki Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17672",
+      "name": "송도컨벤시아"
+    },
+    "en": {
+      "id": "18249",
+      "name": "Songdo ConvensiA"
+    }
+  },
+  {
+    "ko": {
+      "id": "17682",
+      "name": "한전아트센터 공연장"
+    },
+    "en": {
+      "id": "18254",
+      "name": "Korea Electric Power Corporation (KEPCO) Art Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17683",
+      "name": "화폐박물관"
+    },
+    "en": {
+      "id": "18143",
+      "name": "Currency Museum of Korea"
+    }
+  },
+  {
+    "ko": {
+      "id": "17685",
+      "name": "수성아트피아"
+    },
+    "en": {
+      "id": "18207",
+      "name": "Suseong Artpia"
+    }
+  },
+  {
+    "ko": {
+      "id": "17689",
+      "name": "대구미술관"
+    },
+    "en": {
+      "id": "18206",
+      "name": "Daegu Art Museum"
+    }
+  },
+  {
+    "ko": {
+      "id": "17693",
+      "name": "대한민국역사박물관"
+    },
+    "en": {
+      "id": "18077",
+      "name": "National Museum of Korean Contemporary History"
+    }
+  },
+  {
+    "ko": {
+      "id": "17713",
+      "name": "초콜릿랜드"
+    },
+    "en": {
+      "id": "18118",
+      "name": "Chocolate Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "17716",
+      "name": "서복전시관"
+    },
+    "en": {
+      "id": "18175",
+      "name": "Seobok Exhibition Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17718",
+      "name": "부산시립미술관"
+    },
+    "en": {
+      "id": "18341",
+      "name": "Busan Museum of Art"
+    }
+  },
+  {
+    "ko": {
+      "id": "17731",
+      "name": "현대모터스튜디오 고양"
+    },
+    "en": {
+      "id": "18103",
+      "name": "Hyundai Motorstudio Goyang"
+    }
+  },
+  {
+    "ko": {
+      "id": "17733",
+      "name": "이화여고100주년기념관"
+    },
+    "en": {
+      "id": "18291",
+      "name": "Ewha Centennial Hall"
+    }
+  },
+  {
+    "ko": {
+      "id": "17756",
+      "name": "노형수퍼마켙"
+    },
+    "en": {
+      "id": "18183",
+      "name": "Nohyung Supermarket"
+    }
+  },
+  {
+    "ko": {
+      "id": "17770",
+      "name": "이바구공작소"
+    },
+    "en": {
+      "id": "18198",
+      "name": "Ebagu Crafts Workshop"
+    }
+  },
+  {
+    "ko": {
+      "id": "17795",
+      "name": "대구예술발전소"
+    },
+    "en": {
+      "id": "18157",
+      "name": "Daegu Art Factory"
+    }
+  },
+  {
+    "ko": {
+      "id": "17799",
+      "name": "봉산문화회관"
+    },
+    "en": {
+      "id": "18354",
+      "name": "Bongsan Cultural Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "17806",
+      "name": "장미갤러리"
+    },
+    "en": {
+      "id": "18090",
+      "name": "Jangmi Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "17830",
+      "name": "대구오페라하우스"
+    },
+    "en": {
+      "id": "18418",
+      "name": "Daegu Opera House"
+    }
+  },
+  {
+    "ko": {
+      "id": "17935",
+      "name": "PKM갤러리"
+    },
+    "en": {
+      "id": "18257",
+      "name": "PKM Gallery"
+    }
+  },
+  {
+    "ko": {
+      "id": "18534",
+      "name": "중문승마공원"
+    },
+    "en": {
+      "id": "22403",
+      "name": "Jungmun Equestrian Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "18578",
+      "name": "광안리 해양레포츠센터"
+    },
+    "en": {
+      "id": "22343",
+      "name": "Gwangalli Ocean Leports Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "18581",
+      "name": "라마다 짚트랙"
+    },
+    "en": {
+      "id": "22257",
+      "name": "Ramada Zip Trek"
+    }
+  },
+  {
+    "ko": {
+      "id": "18702",
+      "name": "플라이스테이션"
+    },
+    "en": {
+      "id": "22307",
+      "name": "Fly Station"
+    }
+  },
+  {
+    "ko": {
+      "id": "18734",
+      "name": "삼척 해양레일바이크"
+    },
+    "en": {
+      "id": "22432",
+      "name": "Samcheok Ocean Railbike"
+    }
+  },
+  {
+    "ko": {
+      "id": "18760",
+      "name": "오죽헌 전통뱃놀이 체험시설"
+    },
+    "en": {
+      "id": "22249",
+      "name": "Ojukheon Traditional Boating Experience Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "18839",
+      "name": "리버시티수상스키장"
+    },
+    "en": {
+      "id": "22270",
+      "name": "River City Water Ski Resort"
+    }
+  },
+  {
+    "ko": {
+      "id": "19035",
+      "name": "만정캠핑장"
+    },
+    "en": {
+      "id": "22260",
+      "name": "Manjung Campground"
+    }
+  },
+  {
+    "ko": {
+      "id": "19041",
+      "name": "영종씨사이드 레일바이크"
+    },
+    "en": {
+      "id": "22256",
+      "name": "Yeongjong Seaside Rail Bike"
+    }
+  },
+  {
+    "ko": {
+      "id": "19136",
+      "name": "현대요트 인천"
+    },
+    "en": {
+      "id": "22264",
+      "name": "Hyundai Yachts"
+    }
+  },
+  {
+    "ko": {
+      "id": "19174",
+      "name": "덕봉산 해안생태탐방로"
+    },
+    "en": {
+      "id": "22341",
+      "name": "Deokbongsan  Coastal Eco-trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "19205",
+      "name": "쌍근오토캠핑장"
+    },
+    "en": {
+      "id": "22395",
+      "name": "Ssanggeun Auto Campground"
+    }
+  },
+  {
+    "ko": {
+      "id": "19301",
+      "name": "횡성루지체험장"
+    },
+    "en": {
+      "id": "22275",
+      "name": "Hoengseong Luge"
+    }
+  },
+  {
+    "ko": {
+      "id": "19414",
+      "name": "골든블루마리나"
+    },
+    "en": {
+      "id": "22306",
+      "name": "Golden Blue Marina"
+    }
+  },
+  {
+    "ko": {
+      "id": "19440",
+      "name": "곤지암렌탈샵 코코넛스키"
+    },
+    "en": {
+      "id": "22291",
+      "name": "Gonjiam Rental Shop Coconut Ski"
+    }
+  },
+  {
+    "ko": {
+      "id": "19449",
+      "name": "스카이리프트"
+    },
+    "en": {
+      "id": "22293",
+      "name": "Skylift"
+    }
+  },
+  {
+    "ko": {
+      "id": "19523",
+      "name": "한반도 전기카트 체험장"
+    },
+    "en": {
+      "id": "22404",
+      "name": "Hanbando Electric Kart Experience Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "19548",
+      "name": "킹카누 나루터"
+    },
+    "en": {
+      "id": "22304",
+      "name": "King Canoe Quay"
+    }
+  },
+  {
+    "ko": {
+      "id": "19610",
+      "name": "부산사직종합운동장 사직야구장"
+    },
+    "en": {
+      "id": "22272",
+      "name": "Busan Sports Complex Sajik Baseball Ground"
+    }
+  },
+  {
+    "ko": {
+      "id": "19645",
+      "name": "에이알서프"
+    },
+    "en": {
+      "id": "22349",
+      "name": "AR Surf"
+    }
+  },
+  {
+    "ko": {
+      "id": "19662",
+      "name": "포니랜드"
+    },
+    "en": {
+      "id": "22289",
+      "name": "Pony Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "19679",
+      "name": "충주 탄금호 무지개길"
+    },
+    "en": {
+      "id": "22281",
+      "name": "Chungju Tangeumho Rainbow Road"
+    }
+  },
+  {
+    "ko": {
+      "id": "19695",
+      "name": "스몹 수원"
+    },
+    "en": {
+      "id": "22353",
+      "name": "Smob - Suwon Branch"
+    }
+  },
+  {
+    "ko": {
+      "id": "19703",
+      "name": "문경활공랜드"
+    },
+    "en": {
+      "id": "22268",
+      "name": "Mungyeong Flying Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "19751",
+      "name": "강원랜드 카지노"
+    },
+    "en": {
+      "id": "22453",
+      "name": "Kangwon Land Casino"
+    }
+  },
+  {
+    "ko": {
+      "id": "19761",
+      "name": "내린천 래프팅"
+    },
+    "en": {
+      "id": "22328",
+      "name": "Naerincheon Stream Rafting"
+    }
+  },
+  {
+    "ko": {
+      "id": "19792",
+      "name": "대구스타디움"
+    },
+    "en": {
+      "id": "22454",
+      "name": "Daegu Stadium"
+    }
+  },
+  {
+    "ko": {
+      "id": "19793",
+      "name": "청풍랜드"
+    },
+    "en": {
+      "id": "22344",
+      "name": "Cheongpung Land"
+    }
+  },
+  {
+    "ko": {
+      "id": "19839",
+      "name": "홍천 가리산 레포츠파크"
+    },
+    "en": {
+      "id": "22245",
+      "name": "Garisan Leports Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "19842",
+      "name": "시흥 웨이브파크"
+    },
+    "en": {
+      "id": "22274",
+      "name": "Siheung Wave Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "19850",
+      "name": "담터오지캠핑장"
+    },
+    "en": {
+      "id": "22302",
+      "name": "Damteo Oji Camping Ground"
+    }
+  },
+  {
+    "ko": {
+      "id": "19933",
+      "name": "선유 스카이썬라인"
+    },
+    "en": {
+      "id": "22282",
+      "name": "Seonyu Sky Sunline"
+    }
+  },
+  {
+    "ko": {
+      "id": "19981",
+      "name": "용평 골프클럽"
+    },
+    "en": {
+      "id": "22430",
+      "name": "Yongpyong Golf Club"
+    }
+  },
+  {
+    "ko": {
+      "id": "19984",
+      "name": "딱따구리청소년수련원"
+    },
+    "en": {
+      "id": "22276",
+      "name": "Ttakttaguri Youth Center"
+    }
+  },
+  {
+    "ko": {
+      "id": "20000",
+      "name": "당진난지도 국민여가캠핑장"
+    },
+    "en": {
+      "id": "22386",
+      "name": "Dangjin Nanjido National Leisure Campground"
+    }
+  },
+  {
+    "ko": {
+      "id": "20003",
+      "name": "잠실야구장"
+    },
+    "en": {
+      "id": "22287",
+      "name": "Jamsil Baseball Stadium"
+    }
+  },
+  {
+    "ko": {
+      "id": "20048",
+      "name": "부산 아시아드주경기장"
+    },
+    "en": {
+      "id": "22273",
+      "name": "Busan Asiad Main Stadium"
+    }
+  },
+  {
+    "ko": {
+      "id": "20049",
+      "name": "속초 외옹치 바다향기로"
+    },
+    "en": {
+      "id": "22427",
+      "name": "Sokcho Oeongchi Badahyanggiro Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "20095",
+      "name": "알펜시아리조트 스키장"
+    },
+    "en": {
+      "id": "22412",
+      "name": "Alpensia Ski Resort"
+    }
+  },
+  {
+    "ko": {
+      "id": "20104",
+      "name": "서핑존"
+    },
+    "en": {
+      "id": "22292",
+      "name": "Surfing Zone"
+    }
+  },
+  {
+    "ko": {
+      "id": "20116",
+      "name": "대성수상레저"
+    },
+    "en": {
+      "id": "22278",
+      "name": "Daesung Water Leisure"
+    }
+  },
+  {
+    "ko": {
+      "id": "20119",
+      "name": "요트탈래"
+    },
+    "en": {
+      "id": "22423",
+      "name": "Yacht Tale"
+    }
+  },
+  {
+    "ko": {
+      "id": "20274",
+      "name": "9.81 파크 제주"
+    },
+    "en": {
+      "id": "22309",
+      "name": "9.81 Park Jeju"
+    }
+  },
+  {
+    "ko": {
+      "id": "20396",
+      "name": "장충체육관"
+    },
+    "en": {
+      "id": "22377",
+      "name": "Jangchung Gymnasium"
+    }
+  },
+  {
+    "ko": {
+      "id": "20419",
+      "name": "슈필라움글램핑"
+    },
+    "en": {
+      "id": "22295",
+      "name": "Spielraum Glamping"
+    }
+  },
+  {
+    "ko": {
+      "id": "20571",
+      "name": "비응 마파지길"
+    },
+    "en": {
+      "id": "22360",
+      "name": "Bieung Mapaji Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "20648",
+      "name": "제주레일바이크"
+    },
+    "en": {
+      "id": "22336",
+      "name": "Jeju Railbike"
+    }
+  },
+  {
+    "ko": {
+      "id": "20651",
+      "name": "롤파크"
+    },
+    "en": {
+      "id": "22298",
+      "name": "LoL Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "20658",
+      "name": "강촌레일파크경강레일바이크"
+    },
+    "en": {
+      "id": "22337",
+      "name": "Gangchon Rail Park Gyeonggang Railbike"
+    }
+  },
+  {
+    "ko": {
+      "id": "20723",
+      "name": "전주한옥레일바이크"
+    },
+    "en": {
+      "id": "22351",
+      "name": "Jeonju Hanok Railbike"
+    }
+  },
+  {
+    "ko": {
+      "id": "20783",
+      "name": "도담삼봉 모터보트"
+    },
+    "en": {
+      "id": "22266",
+      "name": "Dodamsambong Motorboat"
+    }
+  },
+  {
+    "ko": {
+      "id": "20840",
+      "name": "함허동천야영장"
+    },
+    "en": {
+      "id": "22392",
+      "name": "Hamheodongcheon Campground"
+    }
+  },
+  {
+    "ko": {
+      "id": "20845",
+      "name": "오대산 선재길"
+    },
+    "en": {
+      "id": "22422",
+      "name": "Odaesan Seonjaegil Trail"
+    }
+  },
+  {
+    "ko": {
+      "id": "21109",
+      "name": "당골낚시터"
+    },
+    "en": {
+      "id": "22397",
+      "name": "Danggol Fishing Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "21113",
+      "name": "오크밸리 스키장"
+    },
+    "en": {
+      "id": "22444",
+      "name": "Oak Valley Snow Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "21396",
+      "name": "화랑교육원"
+    },
+    "en": {
+      "id": "22384",
+      "name": "Hwarang Institute"
+    }
+  },
+  {
+    "ko": {
+      "id": "21422",
+      "name": "용담낚시터"
+    },
+    "en": {
+      "id": "22400",
+      "name": "Yongdam Fishing Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "21605",
+      "name": "성은낚시터"
+    },
+    "en": {
+      "id": "22399",
+      "name": "Sungeun Fishing Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "21663",
+      "name": "춘천중도 물레길"
+    },
+    "en": {
+      "id": "22313",
+      "name": "Chuncheon Joung Do Mullegil"
+    }
+  },
+  {
+    "ko": {
+      "id": "21668",
+      "name": "더 카트 인 통영"
+    },
+    "en": {
+      "id": "22290",
+      "name": "The Kart in Tongyeong"
+    }
+  },
+  {
+    "ko": {
+      "id": "21675",
+      "name": "정동길"
+    },
+    "en": {
+      "id": "22346",
+      "name": "Jeongdong-gil"
+    }
+  },
+  {
+    "ko": {
+      "id": "21775",
+      "name": "봉재낚시터"
+    },
+    "en": {
+      "id": "22379",
+      "name": "Bongjae Fishing Area"
+    }
+  },
+  {
+    "ko": {
+      "id": "21799",
+      "name": "의왕레일파크"
+    },
+    "en": {
+      "id": "22415",
+      "name": "Uiwang Rail Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "21803",
+      "name": "제주승마공원"
+    },
+    "en": {
+      "id": "22355",
+      "name": "Jeju Equestrian Park"
+    }
+  },
+  {
+    "ko": {
+      "id": "21903",
+      "name": "학암포 오토캠핑장"
+    },
+    "en": {
+      "id": "22385",
+      "name": "Hagampo Auto Campground"
+    }
+  },
+  {
+    "ko": {
+      "id": "21924",
+      "name": "아산레일바이크"
+    },
+    "en": {
+      "id": "22387",
+      "name": "Asan Rail Bike"
+    }
+  },
+  {
+    "ko": {
+      "id": "21930",
+      "name": "서울월드컵경기장"
+    },
+    "en": {
+      "id": "22321",
+      "name": "Seoul World Cup Stadium"
+    }
+  },
+  {
+    "ko": {
+      "id": "21987",
+      "name": "오라컨트리클럽"
+    },
+    "en": {
+      "id": "22323",
+      "name": "Ora Country Club"
+    }
+  },
+  {
+    "ko": {
+      "id": "22081",
+      "name": "설악프라자컨트리클럽"
+    },
+    "en": {
+      "id": "22452",
+      "name": "Seorak Plaza Country Club"
+    }
+  },
+  {
+    "ko": {
+      "id": "22086",
+      "name": "원마운트 스노우파크"
+    },
+    "en": {
+      "id": "22333",
+      "name": "Onemount Snowpark"
+    }
+  },
+  {
+    "ko": {
+      "id": "22534",
+      "name": "망원시장"
+    },
+    "en": {
+      "id": "34704",
+      "name": "Mangwon Market"
+    }
+  },
+  {
+    "ko": {
+      "id": "33535",
+      "name": "통인시장"
+    },
+    "en": {
+      "id": "35227",
+      "name": "Tongin Market"
+    }
+  },
+  {
+    "ko": {
+      "id": "34547",
+      "name": "광장시장"
+    },
+    "en": {
+      "id": "41920",
+      "name": "Gwangjang Market"
+    }
+  }
+]

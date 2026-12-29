@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Attraction } from '../../api/placeApi';
 import { itineraryRegion } from './searchIntent';
-import { courseSchedule, prioritizeCourseDuration } from './CoursePreview';
+import { courseSchedule, prioritizeCourseDuration } from './coursePreviewData';
 import { parsePlaceHubState } from './placeHubState';
 describe('local itinerary and return state', () => {
   it('uses only the published schedule', () => {
     expect(courseSchedule('{"schedule":"1박2일","taketime":"3시간"}')).toBe('1박2일');
-    expect(courseSchedule('{"taketime":"3시간"}')).toBe('');
+    expect(courseSchedule('{"taketime":"3시간"}')).toBe('3시간');
+    expect(courseSchedule('{"schedule":"기타","taketime":"4시간"}')).toBe('4시간');
+    expect(courseSchedule('{"schedule":" ","taketime":"기타"}')).toBe('');
+    expect(courseSchedule('{"title":"4시간 여행"}')).toBe('');
     expect(courseSchedule('broken')).toBe('');
   });
   it('recognizes only complete regional itinerary requests', () => {

@@ -1,0 +1,53 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import NearbyExplore from '../NearbyExplore';
+import { exploreItems } from '../exploreItems';
+import { TRIP_KEY } from '../tripPlan';
+import type { NearbyPlace } from '../../../api/placeApi';
+vi.mock('../useMediaQuery', () => ({ useMediaQuery: () => false }));
+vi.mock('../../../analytics/TrackedLink', () => ({ default: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a> }));
+const place = (id: string, category: string, contentTypeId: string) => ({ id, title: `Place ${id}`, lang: 'en', category, contentTypeId, latitude: 37, longitude: 127, distanceKm: .4 } as NearbyPlace);
+const items = exploreItems({ selfId: '42', sights: [], stays: [], events: [], sameCategory: [], sameCategoryKind: 'sight', amenities: [place('2', 'food', '39'), place('3', 'shopping', '38'), place('4', 'etc', '0')], index: { NEARBY_ATTRACTIONS: 0, SAME_CATEGORY_NEARBY: 1, NEARBY_STAYS: 2, NEARBY_EVENTS: 3, AMENITY_CAROUSEL: 4 } });
+const props = { items, screenRef: '42', center: null, centerTitle: 'Start place', showMap: false, lang: 'en' as const, viewId: 'v' };
+beforeEach(() => { localStorage.clear(); HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); }; HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); }; });
+it('separates food and shopping counts while preserving amenity tracking', () => {
+  expect(items.map(i => [i.kind, i.sectionId])).toEqual([['food', 'AMENITY_CAROUSEL'], ['shopping', 'AMENITY_CAROUSEL'], ['amenity', 'AMENITY_CAROUSEL']]);
+});
+it('keeps selection across filters, imports once without duplicating saved current, and clears on navigation', () => {
+  localStorage.setItem(TRIP_KEY, JSON.stringify([{ id: '42', name: 'Start place', lang: 'en', latitude: null, longitude: null }]));
+  const view = render(<NearbyExplore {...props} />);
+  expect(screen.queryByRole('button', { name: 'Clear selection' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Add selected stops to my trip' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Food 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Select Place 2 as a stop' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Shopping 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Select Place 3 as a stop' }));
+  expect(screen.getByText('2 selected stops')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Add selected stops to my trip' }));
+  expect(JSON.parse(localStorage.getItem(TRIP_KEY)!).map((s: { id: string }) => s.id)).toEqual(['42', '2', '3']);
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+  expect(screen.getByRole('button', { name: 'Shopping 1' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Add selected stops to my trip' }));
+  expect(JSON.parse(localStorage.getItem(TRIP_KEY)!)).toHaveLength(3);
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+  expect(screen.queryByRole('button', { name: 'Add selected stops to my trip' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Select Place 3 as a stop' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Select Place 3 as a stop' }));
+  view.rerender(<NearbyExplore {...props} screenRef="43" />);
+  expect(screen.queryByText('0 selected stops')).not.toBeInTheDocument();
+  expect(screen.getByText('Select nearby stops to add them to your trip together.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('shows optional food menu text in both languages without repeating the food category', () => {
+  const food = items.find(item => item.kind === 'food')!;
+  const enriched = [{ ...food, source: { ...food.source!, signatureDish: '떡볶이 & Fish' } }];
+  const view = render(<NearbyExplore {...props} items={enriched} />);
+  expect(screen.getByRole('link')).toHaveTextContent('Food · Signature dish · 떡볶이 & Fish');
+  expect(screen.getByRole('link')).not.toHaveTextContent('Food · Food');
+  view.rerender(<NearbyExplore {...props} items={enriched} lang="ko" />);
+  expect(screen.getByRole('link')).toHaveTextContent('음식 · 대표 메뉴 · 떡볶이 & Fish');
+  view.rerender(<NearbyExplore {...props} items={[food]} />);
+  expect(screen.queryByText(/Signature dish/)).not.toBeInTheDocument();
+});

@@ -185,6 +185,8 @@ export default function PrivacyPage() {
 
             <section className="privacy-section">
               <h2>3. 쿠키</h2>
+              <p>내 여행 일정은 이 브라우저의 localStorage에 장소 이름, 공개 관광지 식별자, 언어, 공개 장소 좌표와 방문 순서를 저장합니다. 브라우저 저장소를 지우면 삭제됩니다. 저장하지 못한 변경 내용은 화면에 잠시 남을 수 있습니다. ‘여행 일정 공유’나 ‘여행 일정 복사’를 누를 때만 순서대로 정리한 장소 이름과 place.1989v.com의 공개 상세 링크를 공유창이나 클립보드로 보냅니다. 상세 링크가 없는 장소는 이름만 보냅니다. 현재 GPS 위치, 저장된 장소 좌표, 프로필, 세션과 추적 식별자는 공유 내용에 넣지 않습니다. 운영체제 공유창에서 설치된 앱을 직접 선택할 수 있습니다.</p>
+              <p lang="en">My trip stores place names, public attraction IDs, languages, public place coordinates and visit order in this browser’s localStorage. Clearing browser storage removes it. Unsaved changes may remain temporarily on screen. Only selecting Share trip or Copy trip text sends ordered place names and public place.1989v.com attraction links to the system share sheet or clipboard. Stops without detail links include only their names. Shared text excludes current GPS location, saved coordinates, profiles, sessions and tracking identifiers. You choose an installed app in the system share sheet.</p>
               <p>쿠키는 세 가지 목적으로만 씁니다.</p>
               <ul>
                 <li>
@@ -242,7 +244,7 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td>네이버 지도(네이버클라우드)</td>
-                    <td>관광지 · 시장 · 카페 매장 지도(화면을 만진 뒤 지도가 보일 때 불러옴)</td>
+                    <td>관광지 · 주변 탐색 · 카페 매장 지도(‘지도 보기’를 누르고 지도 이용 확인을 통과하면 불러옴)</td>
                     <td>
                       <a href="https://www.ncloud.com/policy/infou" target="_blank" rel="noopener noreferrer">
                         네이버클라우드 개인정보처리방침
@@ -251,7 +253,7 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td>Cloudflare Turnstile</td>
-                    <td>관광지 · 시장 · 카페 매장 지도(지도를 불러오기 전에 자동 접속인지 확인)</td>
+                    <td>관광지 · 주변 탐색 · 카페 매장 지도(‘지도 보기’를 누른 뒤 자동 접속인지 확인하며, 전통시장 전용 지도에는 사용하지 않음)</td>
                     <td>
                       <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">
                         Cloudflare Turnstile 개인정보 안내
@@ -265,7 +267,7 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td>OpenFreeMap</td>
-                    <td>관광지 · 시장 · 카페 매장 지도(네이버 지도를 쓸 수 없을 때 대신 불러옴)</td>
+                    <td>전통시장 전용 지도에 사용합니다. 관광지 · 주변 탐색 · 카페 매장 지도에서는 이용자가 지도를 요청한 뒤 네이버 지도를 쓸 수 없을 때 대신 불러옵니다.</td>
                     <td>
                       <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener noreferrer">
                         OpenFreeMap 개인정보처리방침

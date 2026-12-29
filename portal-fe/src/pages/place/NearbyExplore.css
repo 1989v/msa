@@ -1,0 +1,28 @@
+.place-explore .nearby-plan-intro,
+.place-explore .nearby-distance-note { color: var(--ko-text-muted); font-size: .85rem; margin: .5rem 0 .8rem; }
+.place-explore .nearby-plan { border: 1px solid var(--kh-card-border); background: var(--kh-card); border-radius: var(--kh-radius-card); padding: 1rem; margin-top: .75rem; }
+.place-explore .nearby-plan-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.place-explore .nearby-plan-stops { padding-left: 1.5rem; margin: .75rem 0; max-height: 10rem; overflow: auto; }
+.place-explore .nearby-plan-stops li { padding: .25rem 0; overflow-wrap: anywhere; }
+.place-explore .nearby-plan-stops span { color: var(--ko-text-muted); font-size: .75rem; }
+.place-explore .nearby-plan-stops button { margin-left: .5rem; min-width: 2.75rem; min-height: 2.75rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.place-explore .nearby-plan-add { min-height: 2.75rem; }
+.place-explore .nearby-plan-editor { margin-top: .75rem; }
+.place-explore .place-explore-row { display: flex; align-items: center; }
+.place-explore .place-explore-link { flex: 1; min-width: 0; }
+.place-explore .nearby-stop-toggle { flex-shrink: 0; min-width: 3.5rem; min-height: 2.75rem; margin-right: .25rem; border: 1px solid var(--kh-card-border); border-radius: var(--kh-radius); background: var(--kh-card); color: var(--ko-text-primary); cursor: pointer; font: inherit; font-size: .8rem; }
+.place-explore .nearby-stop-toggle[aria-pressed="true"] { background: var(--kh-action); color: var(--kh-hanji); }
+.place-explore button:focus-visible { outline: 2px solid var(--kh-blue); outline-offset: 2px; }
+.place-explore button:disabled { opacity: .5; cursor: default; }
+.place-explore [data-kind="food"], .place-pin--food { --explore-kind: var(--kh-yeonji); }
+.place-explore [data-kind="shopping"], .place-pin--shopping { --explore-kind: var(--kh-celadon); }
+@media (max-width: 30rem) { .place-explore .nearby-plan-add { width: 100%; } .place-explore .nearby-plan { padding: .75rem; } }
+
+@media (max-width: 63.99rem) {
+  .place-explore .nearby-plan { position: sticky; bottom: calc(var(--place-action-bar-h, 56px) + env(safe-area-inset-bottom, 0px) + .5rem); z-index: 10; padding: .65rem .75rem; }
+  .place-explore .nearby-plan-stops { display: flex; flex-wrap: nowrap; gap: .5rem 1.5rem; max-height: 4.5rem; margin: .25rem 0; padding-left: 1.25rem; }
+  .place-explore .nearby-plan-stops li { flex: 0 0 auto; max-width: 14rem; }
+  .place-explore .nearby-plan-heading strong { font-size: .85rem; }
+  .place-explore .nearby-plan-heading .place-btn { min-height: 2.75rem; }
+  .place-explore .nearby-plan-add { width: 100%; }
+}

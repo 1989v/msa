@@ -1,5 +1,6 @@
 package com.kgd.place.presentation.map.controller
 
+import io.micrometer.core.instrument.MeterRegistry
 import com.kgd.common.response.ApiResponse
 import com.kgd.common.web.CrawlerUserAgents
 import com.kgd.place.application.map.usecase.AcquireMapLoadUseCase
@@ -22,7 +23,10 @@ import org.springframework.web.bind.annotation.RestController
  * 응답을 못 받은 화면은 무료 지도를 띄운다. 비로그인 공개 쓰기라 게이트웨이가 방문자 IP 로 횟수를 제한한다.
  */
 @RestController
-class MapLoadController(private val acquireMapLoad: AcquireMapLoadUseCase) {
+class MapLoadController(
+    private val acquireMapLoad: AcquireMapLoadUseCase,
+    private val meters: MeterRegistry? = null,
+) {
 
     @PostMapping("/api/v1/place/maps/loads")
     fun acquire(
@@ -30,7 +34,10 @@ class MapLoadController(private val acquireMapLoad: AcquireMapLoadUseCase) {
         @RequestBody(required = false) request: MapLoadRequest?,
     ): ResponseEntity<ApiResponse<MapLoadResponse>> {
         val map = when {
-            CrawlerUserAgents.isCrawler(userAgent) -> NO_MAP
+            CrawlerUserAgents.isCrawler(userAgent) -> {
+                meters?.counter("place.map.gate", "reason", "crawler")?.increment()
+                NO_MAP
+            }
             else -> acquireMapLoad.execute(request?.visitorToken)?.name ?: FREE_MAP
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.success(MapLoadResponse(map)))

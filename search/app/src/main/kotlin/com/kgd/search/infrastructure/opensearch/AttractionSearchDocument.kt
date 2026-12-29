@@ -178,7 +178,7 @@ data class AttractionSearchDocument(
     )
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    data class CourseStopEntry(val order: Int, val contentId: String? = null, val name: String, val attractionId: Long? = null)
+    data class CourseStopEntry(val order: Int, val contentId: String? = null, val name: String, val attractionId: Long? = null, val latitude: Double? = null, val longitude: Double? = null)
 
     // 속성 필드는 재색인이 한 벌로 싣는다 — closureState 가 있으면 나머지도 있다.
     private fun attributes(): AttractionAttributes? = closureState?.let { state ->
@@ -236,6 +236,7 @@ data class AttractionSearchDocument(
         imagesRaw = imagesRaw,
         infoRaw = infoRaw,
         sidoName = sidoName,
+        sigunguName = sigunguName,
         links = links,
         camping = camping,
         googlePlaceId = googlePlaceId,
@@ -254,7 +255,7 @@ data class AttractionSearchDocument(
         signalsAsOf = signalsAsOf,
         // 재색인이 이미 정규화한 값이라 같은 함수에 다시 넣어도 (s, e) 그대로다. 한쪽만 있는 문서는 생기지 않는다.
         eventPeriod = EventSchedule.effectivePeriod(eventStartEffective, eventEndEffective),
-        courseStops = courseStops?.map { CourseStop(it.order, it.contentId, it.name, it.attractionId) },
+        courseStops = courseStops?.map { CourseStop(it.order, it.contentId, it.name, it.attractionId, it.latitude, it.longitude) },
         // 상세 문장이 하나도 없고 코드도 없으면 정보가 없는 것이다 — 빈 객체를 만들지 않는다
         barrierFree = if (barrierFree.isNullOrEmpty() && barrierFreeDetail.isNullOrEmpty()) {
             null

@@ -19,6 +19,19 @@ const branches: CafeNearbyBranch[] = [
 ];
 beforeEach(() => { vi.mocked(mountPlaceMap).mockReset(); fake.clusters.length = 0; });
 describe('visible nearby coordinate map', () => {
+  it('retries a failed map only on demand and keeps the selected coordinate pin', async () => {
+    offline();
+    render(<CafeNearbyMap stores={branches} selectedStoreKey="b" />);
+    expect(mountPlaceMap).toHaveBeenCalledTimes(1);
+    const retry = screen.getByRole('button', { name: '지도 다시 불러오기' });
+    expect(screen.getByRole('button', { name: '2. 파리바게뜨 구로항동점 카드 보기' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(retry);
+    expect(mountPlaceMap).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(mountPlaceMap).mock.calls[1][1].freeOnly).toBe(true);
+    expect(screen.getByRole('button', { name: '지도 다시 불러오기' })).toBeInTheDocument();
+    await act(async () => {});
+    expect(mountPlaceMap).toHaveBeenCalledTimes(2);
+  });
   it('pairs keyboard and pointer fallback pins with stable store keys', async () => {
     offline();
     const select = vi.fn();
@@ -121,4 +134,4 @@ describe('street map', () => {
 });
 
 // Trusted activation is covered by useMapNeeded.test.tsx.
-vi.mock('../../place/maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../../place/maps/useMapNeeded")>(), useMapIntent: () => ({ requested: true, request: vi.fn() }) }));
+vi.mock('../../place/maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../../place/maps/useMapNeeded")>(), canRequestMap: () => true, useMapIntent: () => ({ requested: true, request: vi.fn() }) }));

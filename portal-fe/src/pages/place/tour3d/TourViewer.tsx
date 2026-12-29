@@ -1,3 +1,4 @@
+import destinationNames from '../travel/names.json';
 import GuideMapBoundary from './GuideMapBoundary';
 import { guideIntroEn } from './guide-intro-en';
 import { useQuery } from '@tanstack/react-query';
@@ -12,7 +13,8 @@ import { koreaSeason } from './season';
 import { pointTitle } from './heading';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import KhSheet from '../../../components/shell/KhSheet';
-import type { PlaceLang } from '../../../api/placeApi';
+import type { GuideLang } from './regionLabel';
+import { localizedPoint, localizedPointTitle, languageFallback } from './guide-locales';
 import type { Site } from './types';
 import { hasTerrainElevation } from './elevation-sites';
 import { insideMap, distanceBearing, localMeters, useLiveLocation } from './location';
@@ -25,12 +27,15 @@ export default function TourViewer({
   onClose,
 }: {
   site: Site;
-  lang: PlaceLang;
+  lang: GuideLang;
   onClose: () => void;
 }) {
   const [displayLang, setDisplayLang] = useState(lang);
   const [shareCopied, setShareCopied] = useState(false);
-  const en = displayLang === 'en';
+  const en = displayLang !== 'ko';
+  const ui: Record<string, [string, string]> = {"Share guide": ["ガイドを共有", "分享解说"], "Link copied": ["リンクをコピーしました", "链接已复制"], "Guide language": ["解説の言語", "解说语言"], "Close": ["閉じる", "关闭"], "Find a place": ["場所を探す", "查找地点"], "Nearby guides": ["近くの解説", "附近解说"], "My location": ["現在地", "我的位置"], "Whole site": ["全体を見る", "查看全景"], "Season and time": ["季節と時刻", "季节和时间"], "Season": ["季節", "季节"], "Hour": ["時刻", "时间"], "Selected place guide": ["選択した場所の解説", "所选地点解说"], "All places": ["場所一覧", "地点列表"], "PLACE GUIDE": ["場所の解説", "地点解说"], "Official source": ["公式案内", "官方介绍"], "Guide text source: ": ["解説の出典：", "解说来源："], "Previous": ["前へ", "上一个"], "Next": ["次へ", "下一个"], "Explore places": ["場所を探す", "探索地点"], "Search place names": ["場所の名前で検索", "搜索地点名称"], "Category": ["種類", "类别"], "Buildings": ["建物", "建筑"], "Other sights": ["その他の見どころ", "其他景点"], "No matching places.": ["一致する場所がありません。", "没有匹配的地点。"], "About this map": ["地図について", "地图说明"]};
+  const t = (english: string) => displayLang === 'ja' ? ui[english]?.[0] ?? english : displayLang === 'zh-CN' ? ui[english]?.[1] ?? english : english;
+  const localized = displayLang === 'ja' || displayLang === 'zh-CN';
   const detailId = en && site.alternateId ? site.alternateId : site.attractionId;
   const detailLang = en && site.alternateId ? 'en' : 'ko';
   const { data: introduction, isPending: introPending } = useQuery({
@@ -42,7 +47,7 @@ export default function TourViewer({
   });
   const intro = overviewText((!en || detailLang === 'en') ? introduction?.overview ?? '' : '') || (en ? guideIntroEn[site.id] ?? '' : '');
   const terrainSupported = hasTerrainElevation(site.id);
-  const siteTitle = en ? site.titleEn || site.title : site.title;
+  const siteTitle = (destinationNames as Record<string, Partial<Record<GuideLang, string>>>)[site.id]?.[displayLang] ?? (en ? site.titleEn || site.title : site.title);
   const [selected, setSelected] = useState(() => {
     const id = new URLSearchParams(window.location.search).get('point');
     return site.points.find(p => p.id === id)?.id ?? '';
@@ -103,14 +108,16 @@ export default function TourViewer({
         if (selected) url.searchParams.set('point', selected);
         if (navigator.share) void navigator.share({ title: siteTitle, url: url.href }).catch(() => {});
         else void navigator.clipboard?.writeText(url.href).then(() => setShareCopied(true)).catch(() => {});
-      }}>{en ? 'Share guide' : '해설 공유'}</button>
-      {shareCopied && <span role="status">{en ? 'Link copied' : '링크를 복사했습니다'}</span>}
+      }}>{en ? t('Share guide') : '해설 공유'}</button>
+      {shareCopied && <span role="status">{en ? t('Link copied') : '링크를 복사했습니다'}</span>}
       <div className="tour3d-header-actions">
-      <div className="tour3d-language" role="group" aria-label={en ? 'Guide language' : '해설 언어'}>
-        <button type="button" aria-pressed={!en} onClick={() => setDisplayLang('ko')}>KO</button>
-        <button type="button" aria-pressed={en} onClick={() => setDisplayLang('en')}>EN</button>
+      <div className="tour3d-language" role="group" aria-label={en ? t('Guide language') : '해설 언어'}>
+        <button type="button" aria-pressed={displayLang === 'ko'} onClick={() => setDisplayLang('ko')}>KO</button>
+        <button type="button" aria-pressed={displayLang === 'en'} onClick={() => setDisplayLang('en')}>EN</button>
+      <button type="button" aria-pressed={displayLang === 'ja'} onClick={() => setDisplayLang('ja')}>日本語</button>
+        <button type="button" aria-pressed={displayLang === 'zh-CN'} onClick={() => setDisplayLang('zh-CN')}>简体中文</button>
       </div>
-      <button type="button" className="tour3d-close" aria-label={en ? 'Close' : '닫기'} onClick={onClose}><X size={20} /></button>
+      <button type="button" className="tour3d-close" aria-label={en ? t('Close') : '닫기'} onClick={onClose}><X size={20} /></button>
       </div>
       </header>
       <div className="tour3d-explorer">
@@ -152,7 +159,7 @@ export default function TourViewer({
       {site.points.length > 0 && <button type="button" onClick={() => {
         search.current?.scrollIntoView?.({ block: 'center' });
         search.current?.focus({ preventScroll: true });
-      }}><MapPin size={16} aria-hidden="true" />{en ? 'Find a place' : '장소 찾기'}</button>}
+      }}><MapPin size={16} aria-hidden="true" />{en ? t('Find a place') : '장소 찾기'}</button>}
       <button
         type="button"
         onClick={() => {
@@ -165,10 +172,10 @@ export default function TourViewer({
       >
         {site.points.length
           ? en
-            ? 'Nearby guides'
+            ? t('Nearby guides')
             : '내 주변 해설'
           : en
-            ? 'My location'
+            ? t('My location')
             : '내 위치'}
       </button>
       </nav>
@@ -181,12 +188,12 @@ export default function TourViewer({
           setReset((value) => value + 1);
         }}
       >
-        <RotateCcw size={16} aria-hidden="true" />{en ? 'Whole site' : '전체 보기'}
+        <RotateCcw size={16} aria-hidden="true" />{en ? t('Whole site') : '전체 보기'}
       </button>{' '}
       <details>
-      <summary><SlidersHorizontal size={16} aria-hidden="true" />{en ? 'Season and time' : '계절과 시간'}</summary>
+      <summary><SlidersHorizontal size={16} aria-hidden="true" />{en ? t('Season and time') : '계절과 시간'}</summary>
       <label>
-        {en ? 'Season' : '계절'}{' '}
+        {en ? t('Season') : '계절'}{' '}
         <select value={season} onChange={(e) => setSeason(Number(e.target.value))}>
           {(en ? ['Spring', 'Summer', 'Autumn', 'Winter'] : ['봄', '여름', '가을', '겨울']).map(
             (name, i) => (
@@ -198,7 +205,7 @@ export default function TourViewer({
         </select>
       </label>{' '}
       <label>
-        {en ? 'Hour' : '시간'}{' '}
+        {en ? t('Hour') : '시간'}{' '}
         <input
           type="range"
           min="0"
@@ -212,36 +219,37 @@ export default function TourViewer({
       </div>
       </div>
       <div className="tour3d-guide-panel">
-      {point ? <article ref={article} tabIndex={-1} aria-label={en ? 'Selected place guide' : '선택한 장소 설명'}>
-        <button type="button" className="tour3d-back" onClick={() => { select(''); search.current?.focus(); }}><ArrowLeft size={16} />{en ? 'All places' : '장소 목록'}</button>
-        <p className="tour3d-eyebrow">{en ? 'PLACE GUIDE' : '장소 해설'}</p>
-        <h3>{pointTitle(point, en)}</h3>
-        <p>{en ? point.descriptionEn || point.description : point.description}</p>
+      {point ? <article ref={article} tabIndex={-1} aria-label={en ? t('Selected place guide') : '선택한 장소 설명'}>
+        <button type="button" className="tour3d-back" onClick={() => { select(''); search.current?.focus(); }}><ArrowLeft size={16} />{en ? t('All places') : '장소 목록'}</button>
+        <p className="tour3d-eyebrow">{en ? t('PLACE GUIDE') : '장소 해설'}</p>
+        <h3>{localizedPointTitle(point.id, displayLang) ?? pointTitle(point, en)}</h3>
+        <p>{localizedPoint(point.id, displayLang)?.description ?? (en ? point.descriptionEn || point.description : point.description)}</p>
+        {localized && !localizedPoint(point.id, displayLang) && <p role="status" lang={displayLang}>{languageFallback[displayLang]}</p>}
         {en && !point.descriptionEn && <p>English text is not available for this place yet.</p>}
-        <OdiiStory siteId={site.id} key={`${point.id}-${displayLang}`} point={point} en={en} />
-        {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && <a aria-label={en ? 'Official source' : '공식 안내'} href={point.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? 'Guide text source: ' : '해설 글 출처: '}{point.sourceUrl.includes('odii.kr') ? (en ? 'Korea Tourism Organization · Odii' : '한국관광공사 · 오디') : point.sourceUrl.includes('openstreetmap.org') ? 'OpenStreetMap' : point.sourceUrl.includes('1989v.com') || point.sourceUrl.includes('visitkorea') ? (en ? 'Korea Tourism Organization · TourAPI (via place service)' : '한국관광공사 · TourAPI (관광지 서비스 제공)') : point.sourceUrl.replace(/^https?:\/\//, '').split('/')[0]} ↗</a>}
+        <OdiiStory siteId={site.id} key={`${point.id}-${displayLang}`} point={point} en={en} lang={displayLang} />
+        {point.sourceUrl !== (en ? point.audioUrlEn : point.audioUrl) && <a aria-label={en ? t('Official source') : '공식 안내'} href={point.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? t('Guide text source: ') : '해설 글 출처: '}{point.sourceUrl.includes('odii.kr') ? (en ? 'Korea Tourism Organization · Odii' : '한국관광공사 · 오디') : point.sourceUrl.includes('openstreetmap.org') ? 'OpenStreetMap' : point.sourceUrl.includes('1989v.com') || point.sourceUrl.includes('visitkorea') ? (en ? 'Korea Tourism Organization · TourAPI (via place service)' : '한국관광공사 · TourAPI (관광지 서비스 제공)') : point.sourceUrl.replace(/^https?:\/\//, '').split('/')[0]} ↗</a>}
         {filtered.length > 1 && <nav className="tour3d-page-nav" aria-label={en ? 'Browse filtered guides' : '검색한 장소 둘러보기'}>
-          <button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(filtered[selectedIndex - 1].id)}>{en ? 'Previous' : '이전'}</button>
+          <button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(filtered[selectedIndex - 1].id)}>{en ? t('Previous') : '이전'}</button>
           <span>{selectedIndex + 1} / {filtered.length}</span>
-          <button type="button" disabled={selectedIndex < 0 || selectedIndex >= filtered.length - 1} onClick={() => onSelect(filtered[selectedIndex + 1].id)}>{en ? 'Next' : '다음'}</button>
+          <button type="button" disabled={selectedIndex < 0 || selectedIndex >= filtered.length - 1} onClick={() => onSelect(filtered[selectedIndex + 1].id)}>{en ? t('Next') : '다음'}</button>
         </nav>}
-      </article> : <TourIntroduction siteId={site.id} key={`${site.id}-${displayLang}`} intro={intro} en={en} pending={Boolean(introPending && detailId && (!en || detailLang === 'en'))} hasPoints={site.points.length > 0} detailId={detailId} detailLang={detailLang} />}
+      </article> : <TourIntroduction lang={displayLang} siteId={site.id} key={`${site.id}-${displayLang}`} intro={intro} en={en} pending={Boolean(introPending && detailId && (!en || detailLang === 'en'))} hasPoints={site.points.length > 0} detailId={detailId} detailLang={detailLang} />}
 
 
-      {site.points.length > 0 && <section className="tour3d-place-list" aria-label={en ? 'Explore places' : '장소 둘러보기'}>
+      {site.points.length > 0 && <section className="tour3d-place-list" aria-label={en ? t('Explore places') : '장소 둘러보기'}>
         <h3>{en ? `Explore places (${filtered.length})` : `장소 둘러보기 (${filtered.length})`}</h3>
-        <label>{en ? 'Search in Korean or English' : '한국어 또는 영어로 검색'}
+        <label>{en ? t('Search place names') : '장소 이름으로 검색'}
           <input ref={search} type="search" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
         {site.points.some(p => p.kind === 'building') && site.points.some(p => p.kind === 'feature') && <label>
-          {en ? 'Category' : '종류'}{' '}
+          {en ? t('Category') : '종류'}{' '}
           <select value={category} onChange={e => setCategory(e.target.value)}>
-            <option value="all">{en ? 'All places' : '전체 장소'}</option>
-            <option value="building">{en ? 'Buildings' : '건물'}</option>
-            <option value="feature">{en ? 'Other sights' : '그 밖의 볼거리'}</option>
+            <option value="all">{en ? t('All places') : '전체 장소'}</option>
+            <option value="building">{en ? t('Buildings') : '건물'}</option>
+            <option value="feature">{en ? t('Other sights') : '그 밖의 볼거리'}</option>
           </select>
         </label>}
-        {!filtered.length && <p role="status">{en ? 'No matching places.' : '검색한 장소가 없습니다.'}</p>}
+        {!filtered.length && <p role="status">{en ? t('No matching places.') : '검색한 장소가 없습니다.'}</p>}
       <ul className="tour3d-points">
         {filtered.map((item) => (
           <li key={item.id}>
@@ -250,7 +258,7 @@ export default function TourViewer({
               aria-pressed={selected === item.id}
               onClick={() => onSelect(item.id)}
             >
-              <span className="tour3d-point-icon">{item.kind === 'building' ? <Landmark size={17} /> : <Trees size={17} />}</span><span>{pointTitle(item, en)}</span><ChevronRight size={15} aria-hidden="true" />
+              <span className="tour3d-point-icon">{item.kind === 'building' ? <Landmark size={17} /> : <Trees size={17} />}</span><span>{localizedPointTitle(item.id, displayLang) ?? pointTitle(item, en)}</span><ChevronRight size={15} aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -260,7 +268,7 @@ export default function TourViewer({
       </div>
       </div>
       <details className="tour3d-about">
-      <summary>{en ? 'About this map' : '지도 안내'}</summary>
+      <summary>{en ? t('About this map') : '지도 안내'}</summary>
       <p>
         {terrainSupported
           ? en
@@ -279,9 +287,9 @@ export default function TourViewer({
       <p>{en ? 'ODbL applies to the OpenStreetMap data. Guide text and audio have their own sources and terms.' : 'ODbL은 OpenStreetMap 지도 데이터에 적용됩니다. 해설 글과 음성은 각 출처의 이용 조건을 따릅니다.'}</p>
       </details>
       <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => setLocationOpen(event.currentTarget.open)}>
-      <summary>{site.points.length ? (en ? 'My location and nearby guides' : '내 위치와 주변 해설') : (en ? 'My location' : '내 위치')}</summary>
-      <section ref={locationSection} tabIndex={-1} aria-label={en ? 'My location' : '내 위치'}>
-        <h3>{en ? 'My location' : '내 위치'}</h3>
+      <summary>{site.points.length ? (en ? 'My location and nearby guides' : '내 위치와 주변 해설') : (en ? t('My location') : '내 위치')}</summary>
+      <section ref={locationSection} tabIndex={-1} aria-label={en ? t('My location') : '내 위치'}>
+        <h3>{en ? t('My location') : '내 위치'}</h3>
         <p>
           {en
             ? 'With your permission, coordinates are used in this browser for your map position, distance and nearby guides. This guide does not save or send those coordinates. Your browser or device location service may contact its own provider.'

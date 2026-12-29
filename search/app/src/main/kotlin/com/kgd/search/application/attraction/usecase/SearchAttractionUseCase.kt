@@ -221,7 +221,7 @@ interface SearchAttractionUseCase {
     data class CongestionDay(val date: java.time.LocalDate, val rate: Double)
 
     /** [attractionId] 는 같은 언어 관광지가 있을 때만 — 없으면 화면이 이름만 그리고 링크하지 않는다. */
-    data class CourseStop(val order: Int, val contentId: String?, val name: String, val attractionId: Long?)
+    data class CourseStop(val order: Int, val contentId: String?, val name: String, val attractionId: Long?, val latitude: Double? = null, val longitude: Double? = null)
 
     /** 허브 링크는 `/regions/{sidoCode}{ldongSignguCd}`. */
     data class Region(

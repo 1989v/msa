@@ -23,11 +23,73 @@ describe('어느 지도를 띄울지', () => {
     expect(permit).not.toHaveBeenCalled();
     expect(naverScripts()).toHaveLength(0);
   });
+  it('bounds token + permit + SDK selection and ignores a late permit', async () => {
+    vi.useFakeTimers();
+    let answer!: (map: 'NAVER') => void;
+    permit.mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    const loading = loadMapSdk('ko');
+    await vi.advanceTimersByTimeAsync(5501);
+    expect(await loading).toBe(open);
+    expect(permit.mock.calls[0][1]?.aborted).toBe(true);
+    answer('NAVER');
+    await Promise.resolve(); await Promise.resolve();
+    expect(naverScripts()).toHaveLength(0);
+    vi.useRealTimers();
+  });
+  it('does not append a paid script after unmount cancels a pending permit', async () => {
+    const controller = new AbortController();
+    let answer!: (map: 'NAVER') => void;
+    permit.mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    const loading = loadMapSdk('ko', { signal: controller.signal });
+    await vi.waitFor(() => expect(permit).toHaveBeenCalledOnce());
+    controller.abort();
+    await expect(loading).rejects.toThrow();
+    answer('NAVER'); await Promise.resolve(); await Promise.resolve();
+    expect(naverScripts()).toHaveLength(0);
+  });
+  it('waits for visibility again before fallback without another paid reservation', async () => {
+    let visible = true; let answer!: (map: 'NAVER') => void; let resume!: () => void;
+    permit.mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    const loading = loadMapSdk('ko', { active: () => visible, waitActive: () => visible ? Promise.resolve() : new Promise(resolve => { resume = resolve; }) });
+    await vi.waitFor(() => expect(permit).toHaveBeenCalledOnce());
+    visible = false; answer('NAVER');
+    await vi.waitFor(() => expect(resume).toBeTypeOf('function'));
+    expect(naverScripts()).toHaveLength(0);
+    visible = true; resume();
+    expect(await loading).toBe(open);
+    expect(permit).toHaveBeenCalledOnce();
+  });
+  it('one unmounted consumer does not poison a shared Naver SDK load', async () => {
+    permit.mockResolvedValue('NAVER');
+    const first = new AbortController();
+    const a = loadMapSdk('ko', { signal: first.signal });
+    const b = loadMapSdk('ko');
+    await vi.waitFor(() => expect(permit).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
+    first.abort();
+    await expect(a).rejects.toThrow();
+    expect(naverScripts()).toHaveLength(1);
+    const naver = withNaver(); naverScripts()[0].dispatchEvent(new Event('load'));
+    expect(await b).toBe(naver);
+    expect(await loadMapSdk('ko')).toBe(naver);
+  });
+  it('unmounting the only consumer allows a fresh later paid load', async () => {
+    permit.mockResolvedValue('NAVER');
+    const controller = new AbortController();
+    const loading = loadMapSdk('ko', { signal: controller.signal });
+    await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
+    controller.abort(); await expect(loading).rejects.toThrow();
+    expect(naverScripts()).toHaveLength(0);
+    const next = loadMapSdk('ko');
+    await vi.waitFor(() => expect(naverScripts()).toHaveLength(1));
+    const naver = withNaver(); naverScripts()[0].dispatchEvent(new Event('load'));
+    expect(await next).toBe(naver);
+  });
   it('허가를 받으면 네이버를 띄우고, 지도를 띄울 때마다 다시 묻는다', async () => {
     const naver = withNaver(); permit.mockResolvedValue('NAVER');
     expect(await loadMapSdk('ko')).toBe(naver);
     expect(await loadMapSdk('ko')).toBe(naver);
-    expect(permit.mock.calls).toEqual([['token'], ['token']]);
+    expect(permit.mock.calls).toEqual([['token', expect.any(AbortSignal)], ['token', expect.any(AbortSignal)]]);
   });
   it('허가 답이 오기 전에는 네이버 스크립트를 붙이지 않는다', async () => {
     let answer!: (map: 'NAVER') => void; permit.mockReturnValue(new Promise((resolve) => { answer = resolve; }));

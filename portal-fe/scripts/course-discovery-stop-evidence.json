@@ -1,0 +1,336 @@
+{
+  "source": "https://place.1989v.com/api/search/attractions/{id}",
+  "checkedAt": "2026-12-30",
+  "courses": {
+    "60767": [
+      {
+        "id": "3127",
+        "contentId": "125949",
+        "sidoCode": "44",
+        "latitude": 36.4629499677,
+        "longitude": 127.1267906104
+      },
+      {
+        "id": "57234",
+        "contentId": "134174",
+        "sidoCode": "44",
+        "latitude": 36.4650256418,
+        "longitude": 127.1227467571
+      },
+      {
+        "id": "1072",
+        "contentId": "126681",
+        "sidoCode": "44",
+        "latitude": 36.4605731945,
+        "longitude": 127.1125227942
+      },
+      {
+        "id": "9042",
+        "contentId": "2035859",
+        "sidoCode": "44",
+        "latitude": 36.4687082638,
+        "longitude": 127.1063453516
+      }
+    ],
+    "60883": [
+      {
+        "id": "1437",
+        "contentId": "128769",
+        "sidoCode": "12",
+        "latitude": 34.8496043897,
+        "longitude": 127.3384085787
+      },
+      {
+        "id": "47187",
+        "contentId": "1377542",
+        "sidoCode": "12",
+        "latitude": 34.8480852255,
+        "longitude": 127.3448441624
+      }
+    ],
+    "60985": [
+      {
+        "id": "9864",
+        "contentId": "127095",
+        "sidoCode": "48",
+        "latitude": 35.2428847434,
+        "longitude": 128.877533008
+      },
+      {
+        "id": "4818",
+        "contentId": "127094",
+        "sidoCode": "48",
+        "latitude": 35.2432,
+        "longitude": 128.8759
+      },
+      {
+        "id": "15549",
+        "contentId": "130690",
+        "sidoCode": "48",
+        "latitude": 35.2429826678,
+        "longitude": 128.8734307809
+      },
+      {
+        "id": "15472",
+        "contentId": "130689",
+        "sidoCode": "48",
+        "latitude": 35.2360279259,
+        "longitude": 128.8730726731
+      },
+      {
+        "id": "2501",
+        "contentId": "126192",
+        "sidoCode": "48",
+        "latitude": 35.2353,
+        "longitude": 128.8784
+      }
+    ],
+    "60986": [
+      {
+        "id": "2501",
+        "contentId": "126192",
+        "sidoCode": "48",
+        "latitude": 35.2353,
+        "longitude": 128.8784
+      },
+      {
+        "id": "12832",
+        "contentId": "1622762",
+        "sidoCode": "48",
+        "latitude": 35.2397407256,
+        "longitude": 128.8815660757
+      },
+      {
+        "id": "17165",
+        "contentId": "129949",
+        "sidoCode": "48",
+        "latitude": 35.2315414517,
+        "longitude": 128.8710061094
+      },
+      {
+        "id": "15472",
+        "contentId": "130689",
+        "sidoCode": "48",
+        "latitude": 35.2360279259,
+        "longitude": 128.8730726731
+      }
+    ],
+    "61022": [
+      {
+        "id": "10770",
+        "contentId": "125568",
+        "sidoCode": "41",
+        "latitude": 37.2797510216,
+        "longitude": 127.4200168401
+      },
+      {
+        "id": "15966",
+        "contentId": "129762",
+        "sidoCode": "41",
+        "latitude": 37.2797570758,
+        "longitude": 127.4244920139
+      },
+      {
+        "id": "48764",
+        "contentId": "613810",
+        "sidoCode": "41",
+        "latitude": 37.3063196548247,
+        "longitude": 127.40350978145
+      },
+      {
+        "id": "5070",
+        "contentId": "1624755",
+        "sidoCode": "41",
+        "latitude": 37.27966828086488,
+        "longitude": 127.4278678614609
+      }
+    ],
+    "61039": [
+      {
+        "id": "17696",
+        "contentId": "1627209",
+        "sidoCode": "43",
+        "latitude": 36.6522103207,
+        "longitude": 127.4690189071
+      },
+      {
+        "id": "11558",
+        "contentId": "125868",
+        "sidoCode": "43",
+        "latitude": 36.6321324128,
+        "longitude": 127.4881177485
+      },
+      {
+        "id": "34370",
+        "contentId": "132548",
+        "sidoCode": "43",
+        "latitude": 36.6278468005,
+        "longitude": 127.4885178311
+      }
+    ],
+    "61124": [
+      {
+        "id": "3129",
+        "contentId": "775394",
+        "sidoCode": "11",
+        "latitude": 37.5726489283,
+        "longitude": 126.9769547555
+      },
+      {
+        "id": "7861",
+        "contentId": "126484",
+        "sidoCode": "11",
+        "latitude": 37.5703879399457,
+        "longitude": 126.968491756842
+      },
+      {
+        "id": "16592",
+        "contentId": "130071",
+        "sidoCode": "11",
+        "latitude": 37.5641082438607,
+        "longitude": 126.97367754109
+      },
+      {
+        "id": "49410",
+        "contentId": "732321",
+        "sidoCode": "11",
+        "latitude": 37.56785988534071,
+        "longitude": 126.9699125624713
+      },
+      {
+        "id": "10782",
+        "contentId": "945824",
+        "sidoCode": "11",
+        "latitude": 37.5681816549,
+        "longitude": 126.9686079871
+      },
+      {
+        "id": "5201",
+        "contentId": "126509",
+        "sidoCode": "11",
+        "latitude": 37.565054919430565,
+        "longitude": 126.97657463444833
+      }
+    ],
+    "61126": [
+      {
+        "id": "2961",
+        "contentId": "126512",
+        "sidoCode": "11",
+        "latitude": 37.5760179589,
+        "longitude": 126.9767880089
+      },
+      {
+        "id": "114",
+        "contentId": "126537",
+        "sidoCode": "11",
+        "latitude": 37.5790529392,
+        "longitude": 126.9867060298
+      },
+      {
+        "id": "50352",
+        "contentId": "837020",
+        "sidoCode": "11",
+        "latitude": 37.5800369825294,
+        "longitude": 126.98062085353
+      },
+      {
+        "id": "17029",
+        "contentId": "1019294",
+        "sidoCode": "11",
+        "latitude": 37.5797611278,
+        "longitude": 126.9832368815
+      }
+    ],
+    "61270": [
+      {
+        "id": "17748",
+        "contentId": "2031663",
+        "sidoCode": "50",
+        "latitude": 33.515906449,
+        "longitude": 126.5304138429
+      },
+      {
+        "id": "9303",
+        "contentId": "126459",
+        "sidoCode": "50",
+        "latitude": 33.5161427755,
+        "longitude": 126.5455208585
+      },
+      {
+        "id": "11516",
+        "contentId": "126454",
+        "sidoCode": "50",
+        "latitude": 33.5160372422,
+        "longitude": 126.5462013564
+      },
+      {
+        "id": "11483",
+        "contentId": "1069144",
+        "sidoCode": "50",
+        "latitude": 33.5176259547,
+        "longitude": 126.5461513246
+      },
+      {
+        "id": "11899",
+        "contentId": "129148",
+        "sidoCode": "50",
+        "latitude": 33.5209144715,
+        "longitude": 126.5456624039
+      }
+    ],
+    "61383": [
+      {
+        "id": "9864",
+        "contentId": "127095",
+        "sidoCode": "48",
+        "latitude": 35.2428847434,
+        "longitude": 128.877533008
+      },
+      {
+        "id": "15549",
+        "contentId": "130690",
+        "sidoCode": "48",
+        "latitude": 35.2429826678,
+        "longitude": 128.8734307809
+      },
+      {
+        "id": "2501",
+        "contentId": "126192",
+        "sidoCode": "48",
+        "latitude": 35.2353,
+        "longitude": 128.8784
+      },
+      {
+        "id": "8593",
+        "contentId": "127129",
+        "sidoCode": "48",
+        "latitude": 35.2310721346,
+        "longitude": 128.875055769
+      }
+    ],
+    "61441": [
+      {
+        "id": "48",
+        "contentId": "127942",
+        "sidoCode": "11",
+        "latitude": 37.5758446558,
+        "longitude": 126.9687216489
+      },
+      {
+        "id": "1",
+        "contentId": "126508",
+        "sidoCode": "11",
+        "latitude": 37.576030700049394,
+        "longitude": 126.97672186606306
+      },
+      {
+        "id": "4487",
+        "contentId": "126510",
+        "sidoCode": "11",
+        "latitude": 37.5709802173,
+        "longitude": 126.9951311023
+      }
+    ]
+  }
+}

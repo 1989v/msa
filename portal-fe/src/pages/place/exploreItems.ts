@@ -1,7 +1,7 @@
 import type { NearbyPlace } from '../../api/placeApi';
 import { isPlottable, titleParts } from './placeView';
 
-export type ExploreKind = 'sight' | 'stay' | 'event' | 'amenity';
+export type ExploreKind = 'sight' | 'stay' | 'event' | 'food' | 'shopping' | 'amenity';
 
 type SectionId = 'NEARBY_ATTRACTIONS' | 'SAME_CATEGORY_NEARBY' | 'NEARBY_STAYS' | 'NEARBY_EVENTS' | 'AMENITY_CAROUSEL';
 
@@ -60,11 +60,11 @@ export function exploreItems(src: ExploreSources): ExploreItem[] {
     out.push({
       id: a.id,
       title: titleParts(a).primary,
-      kind,
+      kind: a.category === 'food' || a.contentTypeId === '39' ? 'food' : a.category === 'shopping' || a.category === 'market' || a.contentTypeId === '38' ? 'shopping' : kind,
       sameCategory: isSame,
       latitude: plottable ? a.latitude : null,
       longitude: plottable ? a.longitude : null,
-      distanceMeters: a.distanceKm != null ? Math.round(a.distanceKm * 1000) : null,
+      distanceMeters: a.distanceKm != null && Number.isFinite(a.distanceKm) && a.distanceKm >= 0 ? Math.round(a.distanceKm * 1000) : null,
       imageUrl: a.imageUrl ?? null,
       category: a.category ?? null,
       source: a,

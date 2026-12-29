@@ -87,7 +87,7 @@ export type PaidMapPermit = { readonly [issued]: true };
 
 export interface PaidMapEngine {
   /** 허가 하나로 지도 하나를 띄운다 */
-  load(lang: MapLang, permit: PaidMapPermit): Promise<MapSdk>;
+  load(lang: MapLang, permit: PaidMapPermit, signal?: AbortSignal): Promise<MapSdk>;
   /** 제공자가 이 페이지를 거절했는가 — 그러면 허가도 묻지 않는다 */
   rejected(): boolean;
   /** 이미 띄운 지도까지 거절됐을 때 알린다 */

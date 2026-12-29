@@ -65,6 +65,7 @@ describe('언어 전환 뒤 고른 칩', () => {
     await waitFor(() => expect(calls().at(-1)).toMatchObject({ pet: ['ALLOWED'] }));
     fireEvent.keyDown(document, { key: 'Escape' });
 
+    fireEvent.click(screen.getByLabelText('Language'));
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     await waitFor(() => expect(window.location.pathname).toBe('/en/place'));
     fireEvent.click(await screen.findByRole('button', { name: /^Filters/ }));

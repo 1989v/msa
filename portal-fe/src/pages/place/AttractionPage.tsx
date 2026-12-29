@@ -1,3 +1,9 @@
+import IndoorAlternatives from './IndoorAlternatives';
+import VisitPassport from './VisitPassport';
+import { TravelLanguages } from './travel/TravelLanguages';
+import { hasTravelDestination } from './travel/paths';
+import ContainingCourses from './ContainingCourses';
+import { TripPlanner } from './TripPlanner';
 import PlaceVisitExtras from './PlaceVisitExtras';
 import PlaceOdiiIntro from './PlaceOdiiIntro';
 import PhotoCredit from './PhotoCredit';
@@ -37,6 +43,7 @@ import {
   effectivePeriod,
   eventPeriodLabel,
   eventStatusText,
+  eventStatus,
   todayKst,
 } from '../../seo/eventSchedule';
 import { useSeo } from '../../seo/useSeo';
@@ -91,6 +98,8 @@ import {
 import { siteSignalSentences, visitorTrendLinkLabel } from './visitSignals';
 import './PlacePage.css';
 import './RegionSiteSignals.css';
+import './AttractionDetail.css';
+import AttractionAddress from './AttractionAddress';
 import AdSlot from '../../components/ads/AdSlot';
 import TrackedLink from '../../analytics/TrackedLink';
 import { newViewId } from '../../analytics/identity';
@@ -370,7 +379,7 @@ export default function AttractionPage() {
         sameCategory,
         sameCategoryKind: (kind === 'event' ? 'event' : kind === 'stay' ? 'stay' : 'sight') as ExploreKind,
         stays: (nearby?.stays ?? []).filter((a) => a.id !== id).slice(0, NEARBY_KIND_SHOWN),
-        events: (nearby?.events ?? []).filter((a) => a.id !== id).slice(0, NEARBY_KIND_SHOWN),
+        events: (nearby?.events ?? []).filter((a) => eventStatus(effectivePeriod(a.eventStart, a.eventEnd), today) !== 'ENDED').filter((a) => a.id !== id).slice(0, NEARBY_KIND_SHOWN),
         amenities: groupByCategory((nearby?.amenities ?? []).filter((a) => a.id !== id), AMENITY_PER_KIND),
         index: {
           NEARBY_ATTRACTIONS: NEARBY_SECTION_INDEX,
@@ -390,7 +399,7 @@ export default function AttractionPage() {
         wellness,
         accessIcons,
         accessRows,
-        address: attraction.address ?? null,
+        address: null,
         phrase: attraction.region ? phrase : null,
         hub: attraction.region && hubCode ? { to: regionPath(lang, hubCode), label: L.explore(regionPlaceName(attraction, lang)) } : null,
         samePlace: attraction.samePlace ?? [],
@@ -428,7 +437,7 @@ export default function AttractionPage() {
     <div className="place-page" style={{ '--place-header-h': `${headerH}px` } as CSSProperties}>
       <header className="place-header" ref={headerRef}>
         <nav className="place-crumbs" aria-label={lang === 'en' ? 'Breadcrumb' : '탐색 경로'}>
-          <Link className="place-btn" to={placePath(lang)}>
+          <Link className="place-btn" to={window.location.hostname === 'place.1989v.com' ? placePath(lang) : lang === 'en' ? '/en/place' : '/place'}>
             {L.back}
           </Link>
           {crumbs.map((c: { name: string; to: string }) => (
@@ -439,6 +448,7 @@ export default function AttractionPage() {
               </Link>
             </Fragment>
           ))}
+          {attraction && hasTravelDestination(attraction.id) && <TravelLanguages lang={lang} />}
           <AppInstallMenu />
         </nav>
       </header>
@@ -462,9 +472,8 @@ export default function AttractionPage() {
         )}
 
         {attraction && (
-          <article className="place-detail" aria-label={attraction.title}>
-            {/* 첫 화면 — 제목 · 행동 줄 · 방문 요약 → 개요 → 사진 → 유형별 절 · 이용 안내. 서버 렌더와 같은 순서다.
-                넓은 화면은 위 줄이 「요약 | 사진」, 아래 줄이 「개요 | 이용 안내」인 격자다(PlacePage.css .place-detail-first). */}
+          <article className="place-detail attraction-detail" aria-label={attraction.title}>
+            {/* 한 장의 사진을 공통으로 사용하고 방문 안내와 체험을 각각 묶는다. */}
             <div className="place-detail-first">
               <div className="place-detail-lead">
                 {/* 찜 (ADR-0074) — 제목 바로 오른쪽 별. 로그인 전용, 게스트는 로그인으로 복귀 유도 */}
@@ -485,7 +494,7 @@ export default function AttractionPage() {
                   <p className="place-detail-category">{placeCategoryLabel(attraction.category, lang)}</p>
                 )}
                 {attraction.tel && infoCenterPhone && <p className="place-detail-tel">{attraction.tel}</p>}
-                {/* 행동 줄(화면 전용) — 길찾기 둘이 첫 줄을 반씩 쓰고, 전화 · 지도 · 공유가 그 아래다. 번호 모양이 없으면 원문만 글로 둔다.
+                {/* 행동 줄 — 길찾기와 일정 추가를 먼저, 대중교통·전화·지도·공유를 그 아래에 둔다. 번호 모양이 없으면 원문만 글로 둔다.
                     방문 요약보다 위에 둔다 — 요약 칸이 길어도 길찾기가 첫 화면에 든다 */}
                 <div className="place-detail-actions" data-place-section="actions" ref={actionsRef}>
                   <div className="place-detail-actions-main">
@@ -511,6 +520,10 @@ export default function AttractionPage() {
                     >
                       {L.directions}
                     </a>
+                    <TripPlanner lang={lang} attraction={attraction} />
+                  </div>
+                  <div className="place-detail-actions-more">
+                    {attraction.contentTypeId !== '25' && attraction.category !== 'course' && <VisitPassport lang={lang} place={{ id: String(attraction.id), name: attraction.title, lang: attraction.lang === 'en' ? 'en' : 'ko', alternateId: attraction.alternateId }} />}
                     <a
                       className="place-btn"
                       href={googleMapsDirectionsUrl(attraction, 'transit')}
@@ -533,8 +546,6 @@ export default function AttractionPage() {
                     >
                       {ACCESS_COPY[lang].directions}
                     </a>
-                  </div>
-                  <div className="place-detail-actions-more">
                     {phone &&
                       (phone.href ? (
                         <a
@@ -629,61 +640,13 @@ export default function AttractionPage() {
                     />
                   </div>
                 </div>
-                {/* 가까운 역·정류장 — 길찾기 바로 아래(같은 「가는 법」 묶음). 보일 것이 없으면 절이 없다 */}
-                <AttractionAccess access={attraction.access} lang={lang} sectionId={secId('access')} />
-                {summary && (
-                  <section
-                    className="place-visit"
-                    aria-label={L.summary}
-                    data-place-section="visit-summary"
-                    {...(jumpOn ? { id: jumpSectionId('summary'), tabIndex: -1 } : {})}
-                  >
-                    <dl className="place-detail-info-list">
-                      {summary.rows.map((row) => (
-                        <div className="place-detail-info-row" key={row.label}>
-                          <dt>{row.label}</dt>
-                          <dd>{row.value.includes('\n') ? <ul>{row.value.split(/\n+/).filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}</ul> : row.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
-                )}
-                {summary?.badgeLine && (
-                  <p className="place-visit-badges" data-place-section="visit-badges">
-                    {summary.badgeLine}
-                  </p>
-                )}
-                {(siteSignals.length > 0 || trendLink) && (
-                  <div className="place-visit-signals" data-place-section="visit-signals">
-                    {siteSignals.map((line) => (
-                      <p key={line}>{line}</p>
-                    ))}
-                    {trendLink && <Link to={trendLink.to}>{trendLink.label}</Link>}
-                  </div>
-                )}
+
+              <div className="attraction-detail-experiences">
+                <AttractionDiorama attraction={attraction} lang={lang} compact />
+                <PlaceOdiiIntro attraction={attraction} lang={lang} />
               </div>
-              <AttractionDiorama attraction={attraction} lang={lang} compact />
-              <PlaceOdiiIntro attraction={attraction} lang={lang} />
-              <PlaceVisitExtras key={attraction.id} attraction={attraction} lang={lang} />
-              {/* 원천 개요는 평문이 아니다 — <br>·HTML 엔티티가 섞여 오고 국문은 \n 이 온다.
-                  overviewText 가 태그·엔티티를 풀고 줄바꿈만 남기며, CSS 가 그것을 살린다. */}
-              {overviewText(attraction.overview) && (
-                <div className="place-detail-overview-box">
-                  <p
-                    ref={overviewRef}
-                    className="place-detail-overview"
-                    data-clamped={!overviewOpen || undefined}
-                    data-overflow={overviewClipped || undefined}
-                  >
-                    {overviewText(attraction.overview)}
-                  </p>
-                  {overviewClipped && !overviewOpen && (
-                    <button type="button" className="place-detail-more" onClick={() => setOverviewOpen(true)}>
-                      {L.more}
-                    </button>
-                  )}
-                </div>
-              )}
+
+              </div>
               {/* 원천 사진은 폭 940px · 대부분 3:2 다(표본 16장 중 15장이 1.4~1.8).
                   꽉 채워 자르면 위아래가 날아가고 1360px 로 늘리면 흐려진다. 비율 그대로
                   두고 높이만 고정하며, 남는 옆 공간은 같은 사진을 흐리게 깔아 메운다. */}
@@ -762,6 +725,61 @@ export default function AttractionPage() {
                 </>
               )}
               {!shown && <p className="place-empty">{L.noPhotos}</p>}
+              <div className="attraction-detail-visit">
+                <AttractionAddress key={attraction.id} address={attraction.address} modifiedAt={summary ? null : attraction.modifiedAt} lang={lang} />
+                {/* 가까운 역·정류장 — 길찾기 바로 아래(같은 「가는 법」 묶음). 보일 것이 없으면 절이 없다 */}
+                <AttractionAccess access={attraction.access} lang={lang} sectionId={secId('access')} />
+                {summary && (
+                  <section
+                    className="place-visit"
+                    aria-label={L.summary}
+                    data-place-section="visit-summary"
+                    {...(jumpOn ? { id: jumpSectionId('summary'), tabIndex: -1 } : {})}
+                  >
+                    <dl className="place-detail-info-list">
+                      {summary.rows.map((row) => (
+                        <div className="place-detail-info-row" key={row.label}>
+                          <dt>{row.label}</dt>
+                          <dd>{row.value.includes('\n') ? <ul>{row.value.split(/\n+/).filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}</ul> : row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
+                {summary?.badgeLine && (
+                  <p className="place-visit-badges" data-place-section="visit-badges">
+                    {summary.badgeLine}
+                  </p>
+                )}
+                {(siteSignals.length > 0 || trendLink) && (
+                  <div className="place-visit-signals" data-place-section="visit-signals">
+                    {siteSignals.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                    {trendLink && <Link to={trendLink.to}>{trendLink.label}</Link>}
+                  </div>
+                )}
+              </div>
+              <PlaceVisitExtras key={attraction.id} attraction={attraction} lang={lang} />
+              {/* 원천 개요는 평문이 아니다 — <br>·HTML 엔티티가 섞여 오고 국문은 \n 이 온다.
+                  overviewText 가 태그·엔티티를 풀고 줄바꿈만 남기며, CSS 가 그것을 살린다. */}
+              {overviewText(attraction.overview) && (
+                <div className="place-detail-overview-box">
+                  <p
+                    ref={overviewRef}
+                    className="place-detail-overview"
+                    data-clamped={!overviewOpen || undefined}
+                    data-overflow={overviewClipped || undefined}
+                  >
+                    {overviewText(attraction.overview)}
+                  </p>
+                  {overviewClipped && !overviewOpen && (
+                    <button type="button" className="place-detail-more" onClick={() => setOverviewOpen(true)}>
+                      {L.more}
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="place-detail-side">
                 {/* 행사 · 숙박 · 여행코스는 일반 이용 안내 대신 유형별 절이다 — 파생 값(이용시간·요금·주차)이
                     같은 원문 키에서 와서 두 번 나가기 때문이다. 서버 렌더와 같은 제목·라벨·순서. */}
@@ -824,7 +842,7 @@ export default function AttractionPage() {
             {jumpOn && <AttractionJumpNav targets={jumpTargets} lang={lang} attractionId={attraction.id} viewId={viewId} />}
 
             {/* 시장 요약은 방문 정보보다 먼저 — 카드와 첫 화면의 「시장 지도」는 전용 지도 화면으로 연결한다 */}
-            <AttractionMarket key={attraction.contentId} contentId={attraction.contentId} lang={lang} attractionId={attraction.id} />
+            <AttractionMarket key={`market:${attraction.contentId}`} contentId={attraction.contentId} lang={lang} attractionId={attraction.id} />
 
             {/* 방문 정보(주소·속성·지역 안 위치) · 접근성 — 지도 위에 탭으로, 내용은 칩. 서버 렌더는 절을 그대로 쌓는다(색인용) */}
             {infoTabsProps && <AttractionInfoTabs {...infoTabsProps} lang={lang} sectionId={secId('info')} />}
@@ -851,6 +869,8 @@ export default function AttractionPage() {
               today={today}
               lang={lang}
             />
+            {attraction.contentTypeId !== '25' && attraction.category !== 'course' && <IndoorAlternatives key={`indoor:${attraction.id}`} attraction={attraction} weather={weather} lang={lang} />}
+            <ContainingCourses key={`courses:${attraction.id}`} id={attraction.id} contentId={attraction.contentId} lang={lang} center={{ latitude: attraction.latitude, longitude: attraction.longitude }} />
             <AttractionLinks links={attraction.links} lang={lang} />
             {/* 거리와 무관한 추천 둘 — 주변 탐색과 따로, 탭으로 묶는다 */}
             <RecommendTabs similar={similar} related={related} lang={lang} viewId={viewId} screenRef={id} />

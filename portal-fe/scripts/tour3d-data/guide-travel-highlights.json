@@ -1,0 +1,72 @@
+[
+  {
+    "contentId": "264284",
+    "osm": "way/116910966",
+    "kind": "building",
+    "title": "경기전 정전",
+    "titleEn": "Gyeonggijeon Main Hall",
+    "description": "전주 한옥마을에서 조선 왕실의 시작을 만나는 곳입니다. 경기전 정전은 조선을 세운 태조 이성계의 어진을 모신 건물입니다.",
+    "descriptionEn": "Meet the beginnings of the Joseon royal dynasty in Jeonju Hanok Village. Gyeonggijeon’s main hall enshrines the royal portrait of Taejo, the dynasty’s founder.",
+    "sourceUrl": "https://hanok.jeonju.go.kr/contents/place"
+  },
+  {
+    "contentId": "264284",
+    "osm": "way/425282023",
+    "kind": "building",
+    "title": "어진박물관",
+    "titleEn": "Royal Portrait Museum",
+    "description": "왕의 초상은 어떻게 전해졌을까요? 어진박물관에서는 왕의 모습을 그린 어진과 그 초상을 보존해 온 과정을 살펴볼 수 있습니다.",
+    "descriptionEn": "How did royal portraits survive across generations? The Royal Portrait Museum explores these images of Korean kings and the care that preserved them.",
+    "sourceUrl": "https://hanok.jeonju.go.kr/contents/place"
+  },
+  {
+    "contentId": "264284",
+    "osm": "way/382873000",
+    "kind": "building",
+    "title": "오목대",
+    "titleEn": "Omokdae",
+    "description": "오목대에서는 건물뿐 아니라 비석에도 눈길을 돌려 보세요. 이성계의 자취를 기념한 비문에는 고종이 직접 쓴 글씨가 남아 있습니다.",
+    "descriptionEn": "At Omokdae, look beyond the pavilion to its commemorative stone. Its inscription preserves King Gojong’s handwriting in remembrance of Yi Seong-gye.",
+    "sourceUrl": "https://hanok.jeonju.go.kr/contents/place"
+  },
+  {
+    "contentId": "128526",
+    "osm": "relation/10997588",
+    "kind": "feature",
+    "title": "월지",
+    "titleEn": "Wolji Pond",
+    "description": "674년에 만든 연못입니다. 물 위의 세 섬과 굽이치는 동쪽·북쪽 물가를 함께 살펴보세요. 곧은 선보다 변화가 많은 물가가 월지의 모습을 만듭니다.",
+    "descriptionEn": "Created in 674, Wolji Pond has three islands. Follow the winding eastern and northern shores on the map to see how their changing outline shapes the pond.",
+    "sourceUrl": "https://gyeongju.go.kr/village/wolseong/page.do?amp%3B=&mnu_uid=1507"
+  },
+  {
+    "contentId": "128526",
+    "osm": "way/477417220",
+    "kind": "feature",
+    "title": "동궁과 월지 일대",
+    "titleEn": "Donggung and Wolji Grounds",
+    "description": "이 표시는 전각 한 채가 아니라 동궁과 월지 일대를 가리킵니다. 연못 서쪽은 신라 왕실이 연회를 열고 귀한 손님을 맞이하던 공간이었습니다.",
+    "descriptionEn": "This marker identifies the Donggung and Wolji grounds rather than a single hall. West of the pond, the Silla royal court held banquets and received distinguished guests.",
+    "sourceUrl": "https://gyeongju.go.kr/village/wolseong/page.do?amp%3B=&mnu_uid=1507"
+  },
+  {
+    "contentId": "894027",
+    "osm": "node/368734307",
+    "kind": "feature",
+    "title": "하회세계탈박물관",
+    "titleEn": "Hahoe World Mask Museum",
+    "description": "이 지도는 고택이 모인 마을 안쪽이 아닌 입구 일대를 보여 줍니다. 박물관에서는 하회별신굿탈놀이의 탈과 세계 여러 나라의 탈을 통해 서로 다른 표정과 문화를 만날 수 있습니다.",
+    "descriptionEn": "This map covers the entrance district, rather than the village’s historic houses. At the museum, masks from Hahoe Byeolsingut Talnori and around the world reveal different expressions and cultural traditions.",
+    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1eb4b29d-3caf-4473-a2dc-8afad97376c5"
+  },
+  {
+    "contentId": "894027",
+    "osm": "relation/11694000",
+    "kind": "feature",
+    "title": "낙동강과 하회마을",
+    "titleEn": "Nakdong River and Hahoe Village",
+    "description": "하회마을은 낙동강이 크게 휘돌아 마을의 세 면을 감싸는 자리에 있습니다. 이 지도에는 입구 쪽 강의 일부만 보입니다. 마을 전체를 감싸는 강의 흐름과 구분해 살펴보세요.",
+    "descriptionEn": "Hahoe Village sits within a broad S-shaped bend of the Nakdong River, which wraps around three sides of the settlement. This entrance-area map shows only a section of the river, not the full bend around the village.",
+    "sourceUrl": "https://www.heritage.go.kr/heri/html/HtmlPage.do?pageNo=4_3_2_0&pg=%2Funesco%2FHeritage%2FHeritage_10.jsp"
+  }
+]

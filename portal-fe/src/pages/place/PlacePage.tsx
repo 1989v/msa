@@ -1,6 +1,16 @@
-import CoursePreview, { prioritizeCourseDuration } from './CoursePreview';
+import VisitPassport from './VisitPassport';
+import VisitConditionDiscovery from './VisitConditionDiscovery';
+import './ContainingCourses.css';
+import { TravelLanguages } from './travel/TravelLanguages';
+import { lazy, Suspense } from 'react';
+const CuratedCourses = lazy(() => import('./CuratedCourses'));
+const CourseDiscovery = lazy(() => import('./CourseDiscovery'));
+
+import { TripPlanner } from './TripPlanner';
+import CoursePreview from './CoursePreview';
+import { prioritizeCourseDuration } from './coursePreviewData';
 import RegionDioramaMap from './RegionDioramaMap';
-import { activityRegion, itineraryIntent, itineraryRegion, requestedDuration } from './searchIntent';
+import { activityRegion, itineraryArea, itineraryIntent, itineraryRegion, requestedDuration } from './searchIntent';
 import { searchTourPoints, tourNameExact } from './tour3d/search';
 import { openTourPoint } from './tour3d/TourEntry';
 import TourDirectory from './tour3d/TourEntry';
@@ -36,7 +46,7 @@ import {
 import { googleMapsSearchUrl, nearestRegion } from './googleMaps';
 import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from './placeMap';
 import MapWaitHint from './maps/MapWaitHint';
-import { useMapIntent, useMapNeeded } from './maps/useMapNeeded';
+import { canRequestMap, useMapIntent, useMapNeeded } from './maps/useMapNeeded';
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
 import KhSheet from '../../components/shell/KhSheet';
@@ -60,6 +70,10 @@ import {
 } from './placeView';
 import {
   ATTRIBUTE_CAPTION,
+  ATTRIBUTE_SHORTCUTS,
+  attributeShortcutSelected,
+  applyAttributeShortcut,
+  type AttributeShortcut,
   ATTRIBUTE_CHIPS,
   ATTRIBUTE_PARAMS,
   attributeChips,
@@ -521,15 +535,17 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   const courseIntent = lang === 'ko' && category == null && keepWordsFor !== keyword && Boolean(itineraryRegion(keyword));
   const courseTextRegion = courseIntent ? itineraryRegion(keyword) : null;
   const courseTextOnly = courseIntent && (autoRegionRef.current || (!sidoCode && !areaCode && !sigunguCode));
+  const [courseNameFallbackFor, setCourseNameFallbackFor] = useState<string | null>(null);
+  const courseArea = courseTextOnly && courseNameFallbackFor !== keyword ? itineraryArea(keyword) : null;
   const query: AttractionQuery = useMemo(
     () => ({
       view: 'map' as const,
-      keyword: courseTextRegion || keyword || undefined,
+      keyword: courseArea ? undefined : courseTextRegion || keyword || undefined,
       lang,
       // 두 축을 같이 보내지 않는다 — 어느 쪽이 이기는지 서버도 호출자도 모른다 (ADR-0071 §9)
       areaCode: courseTextOnly || sidoCode ? undefined : (areaCode ?? undefined),
-      sidoCode: courseTextOnly ? undefined : sidoCode ?? undefined,
-      sigunguCode: courseTextOnly ? undefined : sigunguCode ?? undefined,
+      sidoCode: courseArea?.sidoCode ?? (courseTextOnly ? undefined : sidoCode ?? undefined),
+      sigunguCode: courseArea?.sigunguCode ?? (courseTextOnly ? undefined : sigunguCode ?? undefined),
       // 분류를 안 고르면 관광 분류 전체 — 음식·쇼핑은 목록에 올리지 않는다.
       // 검색어가 있으면 끝나지 않은 행사도 더한다 — 「보령 머드축제」를 친 사람이 0건을 받지 않게 (ADR-0071 §5)
       // 전통시장도 더한다 — 「광명시장」을 친 사람이 시장을 받게. 쇼핑(상점)은 더하지 않는다.
@@ -556,15 +572,14 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       page,
       size: 30,
     }),
-    [courseTextRegion, courseTextOnly, courseIntent, keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
+    [courseArea?.sidoCode, courseArea?.sigunguCode, courseTextRegion, courseTextOnly, courseIntent, keyword, exactFor, keepWordsFor, skipConditions, lang, areaCode, sidoCode, sigunguCode, category, listEventStatus, geo, attributes, page],
   );
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['place-attractions', query],
     // 건수는 첫 쪽만 센다 — 다음 쪽은 조건이 같아 건수도 같고, 세면 쪽마다 집계 요청이 는다.
     // query 에 넣지 않는 이유: 뽑기가 query 를 그대로 펼쳐 쓰는데 거기서는 건수가 필요 없다.
-    queryFn: () =>
-      searchAttractions(query.page === 0 && query.category !== EVENT_CATEGORY ? { ...query, facets: true } : query),
+    queryFn: () => searchAttractions(query.page === 0 && query.category !== EVENT_CATEGORY ? { ...query, facets: true } : query),
     staleTime: 60_000,
     // 이 목록이 이 페이지의 본문이다. 한 번 실패했다고 '결과 없음' 을 띄우면 200 응답에
     // '찾을 수 없음' 문구가 실려 크롤러에게 Soft 404 로 읽힌다 (2026-08-22 구글 실측:
@@ -684,7 +699,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   // ─── 모바일 무한 스크롤 누적 — page 를 뺀 검색 조건이 바뀌면 처음부터 다시 쌓는다.
   // effect 가 아니라 렌더 중 조정(React 'adjusting state during render')이다 —
   // effect 를 거치면 프레임 하나 늦게 그려지고 set-state-in-effect 계단식 렌더가 된다.
-  const baseKey = useMemo(() => JSON.stringify({ ...query, page: 0 }), [query]);
+  const baseKey = useMemo(() => JSON.stringify({ ...query, page: 0, courseDuration: courseIntent ? requestedDuration(keyword) : null }), [query, courseIntent, keyword]);
   const cameraSearchRef = useRef(baseKey);
   if (cameraSearchRef.current !== baseKey) { savedCameraRef.current = null; cameraSearchRef.current = baseKey; }
   const [store, setStore] = useState<{
@@ -758,6 +773,17 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       else next.add(id);
       return next;
     });
+    setPage(0);
+  };
+  const toggleAttributeShortcut = (shortcut: AttributeShortcut) => {
+    const enable = !attributeShortcutSelected(shownAttributes, shortcut);
+    const touched = new Set([...shortcut.ids, ...shortcut.excludes]);
+    // The shortcut owns these parameters explicitly, including conditions read from the search text.
+    const overridden = interpreted.filter(condition => condition.ids.some(id => touched.has(id)));
+    overridden.forEach(condition => skipInterpreted(condition.param));
+    triggerRef.current = 'attribute';
+    changedRef.current = overridden.length > 0 ? ['attributes', 'skipCondition', 'page'] : ['attributes', 'page'];
+    setAttributes(previous => applyAttributeShortcut(previous, shortcut, enable));
     setPage(0);
   };
   // 목록·마커의 단일 원본 — 모바일은 누적분, 데스크톱은 현재 페이지.
@@ -1109,6 +1135,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
     return null;
   }, [selectedId, attractions, selected]);
 
+  const retryFree = useRef(false);
   const mapIntent = useMapIntent();
   const mapNeeded = useMapNeeded(mapDivRef, hasMapKey && mapRequested && !mapFailed, mapIntent.requested);
   // 지도 초기화 (키 있을 때만 — 미설정이면 리스트-only). 좁은 화면 listFirst 는 「지도 보기」를 누른 뒤에
@@ -1118,6 +1145,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       lang,
       center: savedCameraRef.current ?? { lat: 36.5, lng: 127.8 },
       zoom: savedCameraRef.current?.zoom ?? 7,
+      freeOnly: retryFree.current,
       onReady: (map) => {
         map.onUserMove(() => { setMapMoved(true); const view = map.view(); if (view) savedCameraRef.current = { lat: view.lat, lng: view.lng, zoom: map.zoom() }; });
         mapRef.current = map;
@@ -1188,7 +1216,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         points.push(position);
       });
       if (points.length > 0 && !mapHiddenRef.current) {
-        map.fit(points, 56, MAX_SELECT_ZOOM);
+        if (savedCameraRef.current) map.setView(savedCameraRef.current, savedCameraRef.current.zoom);
+        else map.fit(points, 56, MAX_SELECT_ZOOM);
         setMapMoved(false);
       }
       return;
@@ -1467,6 +1496,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       autoRegionRef.current = true;
       changedRef.current.push('sidoCode');
     }
+    setCourseNameFallbackFor(null);
     setKeyword(keywordInput.trim());
     setGeo(null);
     setPage(0);
@@ -1542,17 +1572,8 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         <h1 className="place-title">
           {landingCopy ? <span>{landingCopy.heading}</span> : L.title}
           <span className="place-header-actions">
-            <span className="place-lang-toggle" role="group" aria-label="Language">
-              {(['ko', 'en'] as PlaceLang[]).map((key) => (
-                <button
-                  key={key}
-                  className={`place-lang-btn ${lang === key ? 'active' : ''}`}
-                  onClick={() => switchLang(key)}
-                >
-                  {key === 'ko' ? '한' : 'EN'}
-                </button>
-              ))}
-            </span>
+            <TripPlanner lang={lang} />
+            <TravelLanguages lang={lang} onLanguageChange={switchLang} />
             <AppInstallMenu /><ThemeToggle />
           </span>
         </h1>
@@ -1563,10 +1584,10 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         )}
       </header>
 
-
       <div className="place-toolbar" ref={toolbarRef}>
         {(courseIntent || (category === 'course' && !sidoCode && !areaCode && !sigunguCode && keyword)) && <div className="place-course-intent" role="status">
-          <span>{courseTextRegion || keyword} 이름으로 찾은 여행코스{courseIntent && requestedDuration(keyword) ? ' · 안내 일정이 같은 코스를 이 목록에서 먼저 표시합니다. 다른 일정도 함께 나옵니다.' : ' · 행정구역이나 일정 일치 여부는 코스별 안내를 확인해 주세요.'}</span>{' '}
+          <span>{courseTextRegion || keyword}{courseArea ? ' 지역의 여행코스' : ' 이름으로 찾은 여행코스'}{courseIntent && requestedDuration(keyword) ? ' · 안내 일정이 같은 코스를 이 목록에서 먼저 표시합니다. 다른 일정도 함께 나옵니다.' : ' · 행정구역이나 일정 일치 여부는 코스별 안내를 확인해 주세요.'}</span>{' '}
+          {courseArea && !isLoading && data?.attractions.length === 0 && <button type="button" className="place-btn" onClick={() => { setCourseNameFallbackFor(keyword); setPage(0); }}>지역명으로 다시 찾기</button>}
           <button type="button" className="place-btn" onClick={() => { setKeepWordsFor(keyword); if (category === 'course') setCategory(null); setPage(0); }}>일반 검색으로 보기</button>
         </div>}
         <form
@@ -1802,6 +1823,25 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
                   행사 칩을 골랐을 때만 줄째 뺀다 — 관광지 속성이라 행사에는 전부 0 이다. */}
               {category !== EVENT_CATEGORY && (
                 <div className="place-attr-group" role="group" aria-label={lang === 'en' ? 'Visitor info filters' : '방문 정보 필터'}>
+                  {lang === 'ko' && !courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) && (
+                    <div className="place-attr-shortcuts" role="group" aria-label="함께 고르는 방문 조건">
+                      {ATTRIBUTE_SHORTCUTS.map(shortcut => {
+                        const active = attributeShortcutSelected(shownAttributes, shortcut);
+                        return (
+                          <button
+                            key={shortcut.id}
+                            type="button"
+                            className={`place-chip ${active ? 'active' : ''}`}
+                            aria-label={`함께 고르기: ${shortcut.label}`}
+                            aria-pressed={active}
+                            onClick={() => toggleAttributeShortcut(shortcut)}
+                          >
+                            {shortcut.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div className="place-attr-chips">
                     {attributeChips(lang, shownAttributes).map((chip) => {
                       // 검색어에서 읽은 조건도 켜진 칩으로 그린다 — 끄면 그 해석만 풀린다
@@ -1849,6 +1889,11 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
       >
         {/* 지도 상태의 결과 패널은 같은 목록 칸을 지도 아래쪽에 앉힌 것이다 — 목록을 두 번 그리지 않는다 */}
         <div className={listFirst && mobileView === 'map' ? 'place-list-col place-results-panel' : 'place-list-col'}>
+          {(isMobile || listOpen) && !(listFirst && mobileView === 'map') && <div className="place-hub-discoveries">
+            <VisitPassport lang={lang} />
+            <CourseDiscoveryDisclosure lang={lang} keyword={keyword} sidoCode={sidoCode} />
+            {!courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) && <VisitConditionDiscovery lang={lang} selected={shownAttributes} onToggle={toggleAttribute} onShortcut={toggleAttributeShortcut} />}
+          </div>}
           <TourDirectory lang={lang} sidoCode={sidoCode || undefined} visible={!showDioramaDirectory && !keyword && Boolean(sidoCode)} />
           {/* 접기 토글은 데스크톱 전용 — 모바일 목록은 지도 아래에 항상 있다 */}
           {!isMobile && (
@@ -2045,7 +2090,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
               )}
             </>
           ) : (
-            <div className="place-map place-map-placeholder">{L.mapKeyMissing}</div>
+            <div className="place-map place-map-placeholder">{L.mapKeyMissing}{mapFailed && <button type="button" className="place-btn" onClick={event => { if (!canRequestMap(event)) return; retryFree.current = true; setMapFailed(false); }}>{lang === 'ko' ? '지도 다시 불러오기' : 'Retry map'}</button>}</div>
           )}
 
           {/* 캐로셀은 정보 패널의 부속이 아니라 장소에 딸린 것이다 — 데스크톱은 지도 하단.
@@ -2074,7 +2119,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           <button
             type="button"
             className="place-btn primary place-view-toggle"
-            onClick={(event) => { if (mobileView === 'map') leaveMapView(); else { mapIntent.request(event); enterMapView(); } }}
+            onClick={(event) => { if (mobileView === 'map') leaveMapView(); else { mapIntent.request(event); if (mapFailed && canRequestMap(event)) { retryFree.current = true; setMapFailed(false); } enterMapView(); } }}
           >
             {mobileView === 'map' ? L.showListView : L.showMap}
           </button>
@@ -2154,6 +2199,7 @@ function AttractionDetailBody({
       </div>
       {secondary && <p className="place-detail-local">{secondary}</p>}
       <div className="place-quick-detail-actions">
+        <TripPlanner lang={lang} attraction={attraction} />
         {attraction.category && (
           <span className="place-chip active">{L.categories[attraction.category] ?? attraction.category}</span>
         )}
@@ -2337,4 +2383,12 @@ function PlaceCard({
       <AttractionDiorama attraction={attraction} lang={lang} compact />
     </div>
   );
+}
+
+function CourseDiscoveryDisclosure({ lang, keyword, sidoCode }: { lang: PlaceLang; keyword: string; sidoCode: string | null }) {
+  const [opened, setOpened] = useState(false);
+  return <details name="place-hub-discovery" className="place-detail-info place-containing-courses place-hub-disclosure" onToggle={event => setOpened(event.currentTarget.open)}>
+    <summary aria-label={lang === 'en' ? 'Explore trip ideas' : '반나절·지역별 여행 코스 보기'}>{lang === 'en' ? 'Trip ideas' : '여행 코스'}</summary>
+    {opened && <div className="place-hub-disclosure-content"><Suspense fallback={null}>{lang === 'en' ? <CuratedCourses keyword={keyword} lang={lang} /> : <CourseDiscovery key={sidoCode ?? ''} initialRegion={sidoCode ?? ''} stateScope="hub" suggested />}</Suspense></div>}
+  </details>;
 }

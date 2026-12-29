@@ -82,7 +82,7 @@ export function clampDescription(text, max = DESC_MAX) {
 
 /** 게임 영역의 정규 URL. 한국어는 루트, 영문은 /en 프리픽스 (hreflang 쌍) */
 export function gamePath(lang, sub = '') {
-  return `${lang === 'en' ? '/en' : ''}${sub}` || '/';
+  return `${({ en: '/en', ja: '/ja', 'zh-CN': '/zh-cn' })[lang] ?? ''}${sub}` || '/';
 }
 
 export function gameUrl(lang, sub = '') {
@@ -512,7 +512,7 @@ export function placeCategoryLabel(category, lang) {
 
 /** place 호스트에서는 루트가 허브다 (게임과 같은 규칙, ADR-0065) */
 export function placePath(lang, sub = '') {
-  return `${lang === 'en' ? '/en' : ''}${sub}` || '/';
+  return `${({ en: '/en', ja: '/ja', 'zh-CN': '/zh-cn' })[lang] ?? ''}${sub}` || '/';
 }
 
 export function placeUrl(lang, sub = '') {
@@ -828,7 +828,10 @@ export function placeItemListJsonLd(lang, attractions) {
   };
 }
 
+export const PLACE_HUB_LANGS = ['ko', 'en', 'ja', 'zh-CN'];
+
 export function placeHreflangAlternates(sub = '') {
+  if (!sub) return [...PLACE_HUB_LANGS.map(lang => ({ hreflang: lang, href: placeUrl(lang) })), { hreflang: 'x-default', href: placeUrl('en') }];
   return [
     { hreflang: 'ko', href: placeUrl('ko', sub) },
     { hreflang: 'en', href: placeUrl('en', sub) },
@@ -874,6 +877,12 @@ export function placeHubIntro(lang) {
 }
 
 export function placeHubMeta(lang) {
+  if (lang === 'ja' || lang === 'zh-CN') return {
+    title: lang === 'ja' ? '韓国の観光スポット検索 — 地域・3Dガイド・旅程 | K-Travel' : '韩国旅游景点搜索 — 地区、3D导览与行程 | K-Travel',
+    heading: lang === 'ja' ? '韓国の観光スポット' : '韩国旅游景点',
+    description: lang === 'ja' ? '韓国の主要105スポットを日本語で検索。地域から探し、3Dガイドで周辺を確認して旅程を組み立てられます。さらに多くの旅行先は英語のカタログで検索できます。' : '用简体中文查找韩国105个主要景点，按地区筛选，查看3D导览并规划行程。更多旅行目的地可在英语目录中搜索。',
+    image: ogCardUrl(PLACE_ORIGIN, 'place'),
+  };
   return lang === 'en'
     ? {
         title: `Things to Do in Korea — Attractions by Region & Map | ${PLACE_BRAND_EN}`,

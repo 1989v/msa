@@ -68,7 +68,7 @@ describe('NearbyExplore map', () => {
   const pins = new Map<string, PinOptions & { visible: boolean; current: string }>();
   const fit = vi.fn();
   let seen: () => void; let fail: () => void;
-  const map = { fit, addPin: (options: PinOptions) => {
+  const map = { fit, view: () => null, zoom: () => 15, addPin: (options: PinOptions) => {
     const pin = { ...options, visible: true, current: options.className }; pins.set(options.title, pin);
     return { setClassName: (c: string) => { pin.current = c; }, setVisible: (v: boolean) => { pin.visible = v; }, setZIndex() {}, setText() {}, setPosition() {}, remove() {} };
   } } as unknown as PlaceMap;
@@ -91,7 +91,7 @@ describe('NearbyExplore map', () => {
     seen();
     expect(mountPlaceMap).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
-    view.rerender(<NearbyExplore {...mapProps} />);
+    view.rerender(<NearbyExplore {...mapProps} center={{ lat: 37.6, lng: 127.1 }} />);
     expect(mountPlaceMap).toHaveBeenCalledOnce();
   });
   it('filters pins with the chips and opens the row of the pressed pin', () => {
@@ -111,8 +111,12 @@ describe('NearbyExplore map', () => {
     expect(screen.getByText('지도를 표시할 수 없어 목록만 보여 줍니다')).toBeInTheDocument();
     expect(screen.queryByRole('application')).toBeNull();
     expect(screen.getAllByRole('link')).toHaveLength(8);
+    fireEvent.click(screen.getByRole('button', { name: '지도 다시 불러오기' }));
+    expect(mountPlaceMap).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(mountPlaceMap).mock.calls[1][1].freeOnly).toBe(true);
+    expect(screen.getAllByRole('link')).toHaveLength(8);
   });
 });
 
 // Trusted activation is covered by useMapNeeded.test.tsx.
-vi.mock('../maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../maps/useMapNeeded")>(), useMapIntent: () => ({ requested: true, request: vi.fn() }) }));
+vi.mock('../maps/useMapNeeded', async (original) => ({ ...await original<typeof import("../maps/useMapNeeded")>(), canRequestMap: () => true, useMapIntent: () => ({ requested: true, request: vi.fn() }) }));

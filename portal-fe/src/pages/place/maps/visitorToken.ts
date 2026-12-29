@@ -30,15 +30,17 @@ function loadTurnstile(): Promise<Turnstile | undefined> {
  * 이 방문이 사람이라는 1회용 확인 값(Cloudflare Turnstile, 화면에 보이지 않는 방식).
  * 받지 못하면 undefined — 서버가 무료 지도를 고른다. 한 번 쓰면 끝이라 지도를 띄울 때마다 새로 받는다.
  */
-export async function visitorToken(): Promise<string | undefined> {
-  if (!TURNSTILE_SITE_KEY) return undefined;
+export async function visitorToken(signal?: AbortSignal): Promise<string | undefined> {
+  if (signal?.aborted || !TURNSTILE_SITE_KEY) return undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), TIMEOUT_MS); });
+  let cancel = () => {};
+  const timeout = new Promise<undefined>((resolve) => { cancel = () => resolve(undefined); timer = setTimeout(cancel, TIMEOUT_MS); signal?.addEventListener('abort', cancel, { once: true }); });
   try {
     const turnstile = await Promise.race([loadTurnstile(), timeout]);
-    return turnstile && await askTurnstile(turnstile, timeout);
+    return !signal?.aborted && turnstile ? await askTurnstile(turnstile, timeout) : undefined;
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
   }
 }
 

@@ -427,42 +427,58 @@
       "order" : 0,
       "contentId" : "128138",
       "name" : "원당종마목장",
-      "attractionId" : 401
+      "attractionId" : 401,
+      "latitude" : 37.5,
+      "longitude" : 127.0
     }, {
       "order" : 1,
       "contentId" : "125551",
       "name" : "서삼릉",
-      "attractionId" : null
+      "attractionId" : null,
+      "latitude" : null,
+      "longitude" : null
     }, {
       "order" : 2,
       "contentId" : "129195",
       "name" : "경기영어마을 파주캠프",
-      "attractionId" : null
+      "attractionId" : null,
+      "latitude" : null,
+      "longitude" : null
     }, {
       "order" : 3,
       "contentId" : "128168",
       "name" : "헤이리 예술마을",
-      "attractionId" : 402
+      "attractionId" : 402,
+      "latitude" : 37.5,
+      "longitude" : 127.0
     }, {
       "order" : 3,
       "contentId" : "1870538",
       "name" : "점심(파머스테이블)",
-      "attractionId" : null
+      "attractionId" : null,
+      "latitude" : null,
+      "longitude" : null
     }, {
       "order" : 4,
       "contentId" : "128168",
       "name" : "헤이리 예술마을",
-      "attractionId" : 402
+      "attractionId" : 402,
+      "latitude" : 37.5,
+      "longitude" : 127.0
     }, {
       "order" : 4,
       "contentId" : "129196",
       "name" : "프로방스 마을",
-      "attractionId" : null
+      "attractionId" : null,
+      "latitude" : null,
+      "longitude" : null
     }, {
       "order" : 5,
       "contentId" : "129196",
       "name" : "프로방스 마을",
-      "attractionId" : null
+      "attractionId" : null,
+      "latitude" : null,
+      "longitude" : null
     } ]
   }, {
     "id" : "302",
