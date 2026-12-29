@@ -10,7 +10,8 @@ class CafeCollectionProjectionTest : BehaviorSpec({
     fun observation(brand: String, vararg options: Map<String, Any?>) = CafeRefreshObservation(
         CafeRefreshResult("run", brand, "partial", "partial", "unknown", 0, 0, 0, 0, 0, 0, "secret", Instant.parse("2026-12-07T00:00:00Z")),
         mapOf("private" to "secret"), options.toList())
-    val store = mapOf<String, Any?>("kind" to "milk_scope_observation", "scope" to "store", "subjectBrandSlug" to "coffeebean", "observedAvailability" to "listed-at-store", "observedOptions" to listOf("soy"), "checkedAt" to "2026-12-07", "sourceUrl" to "https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140", "storeId" to "140")
+    // 매장 단위 자료는 확인일이 최근 3주 안일 때만 남는다. 고정 날짜를 쓰면 그 기간이 지난 날부터 이 묶음이 실패한다.
+    val store = mapOf<String, Any?>("kind" to "milk_scope_observation", "scope" to "store", "subjectBrandSlug" to "coffeebean", "observedAvailability" to "listed-at-store", "observedOptions" to listOf("soy"), "checkedAt" to java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).toString(), "sourceUrl" to "https://www.coffeebeankorea.com/store/store_mobile_popup.asp?StoreNo=140", "storeId" to "140")
     Given("public option evidence") {
         Then("keeps single-store scope and rejects another brand, unsafe links, invalid dates and manual records") {
             CafeCollectionProjection.of(observation("coffeebean", store, store + ("sourceUrl" to "https://evil.example/"), store + ("checkedAt" to "2035-01-01"), store + ("observedAvailability" to "manual-review"))).options.size shouldBe 1
