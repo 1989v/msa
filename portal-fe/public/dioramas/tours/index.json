@@ -1,0 +1,650 @@
+{
+  "source": {
+    "name": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL-1.0",
+    "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "extractDate": "2026-12-23",
+    "extractUrl": "https://download.geofabrik.de/asia/south-korea-261223.osm.pbf"
+  },
+  "licenseNotice": "/dioramas/tours/LICENSE.txt",
+  "scope": "Complete published OSM-derived geometry and point coordinates. Independently authored descriptions are excluded.",
+  "files": [
+    {
+      "id": "gyeongbokgung",
+      "url": "/dioramas/tours/gyeongbokgung.json",
+      "sha256": "d77f69ea57183e07d7b7333c5356d3f202fff0e23a2eeeb8ba43f778c40ee18b",
+      "bytes": 663195
+    },
+    {
+      "id": "tour-127642",
+      "url": "/dioramas/tours/tour-127642.json",
+      "sha256": "b54e1eeae3cc647d6ab2efe1346305b499894224eec9f89ee6df95b868c86140",
+      "bytes": 294183
+    },
+    {
+      "id": "tour-126511",
+      "url": "/dioramas/tours/tour-126511.json",
+      "sha256": "db6657787359661c87102b77139546bffe286a2a226fc629733276b5e022a15f",
+      "bytes": 151113
+    },
+    {
+      "id": "tour-126509",
+      "url": "/dioramas/tours/tour-126509.json",
+      "sha256": "3dd9b052724df1141d9c690685ae3734ae5a6de8c1160a4d8e9dfe4f9021977a",
+      "bytes": 254982
+    },
+    {
+      "id": "tour-126484",
+      "url": "/dioramas/tours/tour-126484.json",
+      "sha256": "0684cda9b44ce4da1ad0c77b9b00cee4dfc3aaa08fa09794a2b08d592abd8733",
+      "bytes": 219921
+    },
+    {
+      "id": "tour-126510",
+      "url": "/dioramas/tours/tour-126510.json",
+      "sha256": "c8627c72cc784c92b02287bd37f9b0d65efa281cc7928353f94a93dd7df7f3c9",
+      "bytes": 312388
+    },
+    {
+      "id": "tour-127454",
+      "url": "/dioramas/tours/tour-127454.json",
+      "sha256": "d260fcf6d6f4ca97104a605539e427c47a2ab6e25df9d477ff930aa06ee27a97",
+      "bytes": 380562
+    },
+    {
+      "id": "tour-126537",
+      "url": "/dioramas/tours/tour-126537.json",
+      "sha256": "442442caf18229d99fd78eecd58d1bccdeb6b3aad529553af30a99360e475239",
+      "bytes": 389213
+    },
+    {
+      "id": "tour-126535",
+      "url": "/dioramas/tours/tour-126535.json",
+      "sha256": "f4f3d5c93a741000c6f06d43249a2cef816850ca56427b30cad36f242a62058f",
+      "bytes": 36214
+    },
+    {
+      "id": "tour-126485",
+      "url": "/dioramas/tours/tour-126485.json",
+      "sha256": "4f9568a23dde676e331d241b47158423d4cc11a388169061c5862b2f56194231",
+      "bytes": 187018
+    },
+    {
+      "id": "tour-129507",
+      "url": "/dioramas/tours/tour-129507.json",
+      "sha256": "de0ba0e00889b00d028c928fe946b3a4ff1466460f293ccf1a665e26d2d50225",
+      "bytes": 248823
+    },
+    {
+      "id": "tour-2470006",
+      "url": "/dioramas/tours/tour-2470006.json",
+      "sha256": "42c28b4b184e4ace50ed993bfd5e108b4c31f0c322103cf98f2c9291cf62396b",
+      "bytes": 161314
+    },
+    {
+      "id": "tour-129703",
+      "url": "/dioramas/tours/tour-129703.json",
+      "sha256": "8faa53e2523773b3f01c50f20ad634e0aeebf475e03451fbb10b7e6c8a04f1d6",
+      "bytes": 64847
+    },
+    {
+      "id": "tour-1934593",
+      "url": "/dioramas/tours/tour-1934593.json",
+      "sha256": "f746287f930fd4de3cfec168f59dd1e009b9dc6655cb80af34aebc64989f1393",
+      "bytes": 325508
+    },
+    {
+      "id": "tour-130071",
+      "url": "/dioramas/tours/tour-130071.json",
+      "sha256": "29af05990c48428a367fea825d2a5f02e043000e5b02b85f3def2be56b61b1a4",
+      "bytes": 221262
+    },
+    {
+      "id": "tour-130431",
+      "url": "/dioramas/tours/tour-130431.json",
+      "sha256": "5755c69bf75fb4422ffb8b4a4fbec02bf7d682ada04337bb4fe60cdff4f6bfa3",
+      "bytes": 133780
+    },
+    {
+      "id": "tour-2492348",
+      "url": "/dioramas/tours/tour-2492348.json",
+      "sha256": "5c6cd7545662c2e3300c2b4223e100e64fafacfc2ea75fee988a7f3ccdd237ac",
+      "bytes": 91850
+    },
+    {
+      "id": "tour-126498",
+      "url": "/dioramas/tours/tour-126498.json",
+      "sha256": "33d1b60ed9c4d8771d83b49ceba528fd38a4a7e1322b16ca74e213900ac27e2b",
+      "bytes": 82334
+    },
+    {
+      "id": "tour-264311",
+      "url": "/dioramas/tours/tour-264311.json",
+      "sha256": "a00059d7969e60a864fec20a0958fe207a6686db0251fb6b04939c90cf0077de",
+      "bytes": 298654
+    },
+    {
+      "id": "tour-264353",
+      "url": "/dioramas/tours/tour-264353.json",
+      "sha256": "ba3d8db1b6d417890e98b7998a56c417c1736dbe15724b5582d08b42db3daa03",
+      "bytes": 303924
+    },
+    {
+      "id": "tour-132183",
+      "url": "/dioramas/tours/tour-132183.json",
+      "sha256": "a527893f1e32bc3f1802181918ebd228c90d3d4a418de61b69ece16788d2ca5f",
+      "bytes": 261222
+    },
+    {
+      "id": "tour-132180",
+      "url": "/dioramas/tours/tour-132180.json",
+      "sha256": "f3908f36c76f1deb6974dfa8f279c80306d944c8a089d0e4ac539483a7b48f45",
+      "bytes": 288255
+    },
+    {
+      "id": "tour-2499807",
+      "url": "/dioramas/tours/tour-2499807.json",
+      "sha256": "ddf97e76a407bfc3d93709dc479ecac898a62799dbfa20318325f3c1c5a07ec2",
+      "bytes": 208170
+    },
+    {
+      "id": "tour-1590323",
+      "url": "/dioramas/tours/tour-1590323.json",
+      "sha256": "906f694e7df626527582cbf9a3569ecaa83afd3404b67067884d416647a0614e",
+      "bytes": 330698
+    },
+    {
+      "id": "tour-781031",
+      "url": "/dioramas/tours/tour-781031.json",
+      "sha256": "daca942e5203ded13a5fc656ba999b928fea185e6557701557d3edac2ea38784",
+      "bytes": 317695
+    },
+    {
+      "id": "tour-2930901",
+      "url": "/dioramas/tours/tour-2930901.json",
+      "sha256": "cfc8379eab76716f130dce3e1be9932a47a23969810ddf0a2e0d13a19650ce40",
+      "bytes": 104288
+    },
+    {
+      "id": "tour-128611",
+      "url": "/dioramas/tours/tour-128611.json",
+      "sha256": "9a6694d58457bedd46bccc00ed0489410f0cdd27ff0ea8505749ed7aeb5ace9f",
+      "bytes": 79245
+    },
+    {
+      "id": "tour-1059479",
+      "url": "/dioramas/tours/tour-1059479.json",
+      "sha256": "f7d4a89589f5c488e268dd8cfadeeeef794f4ebd3041f72046a33347a5154939",
+      "bytes": 79751
+    },
+    {
+      "id": "tour-970138",
+      "url": "/dioramas/tours/tour-970138.json",
+      "sha256": "974420a9b6c0393ef64987b2623aecf24491e1a608f825e31e5a2311ce182033",
+      "bytes": 48808
+    },
+    {
+      "id": "tour-1030763",
+      "url": "/dioramas/tours/tour-1030763.json",
+      "sha256": "087c2ae58cd3b476d6315ecc579f8f22c87f3a15918ce8ee46fbfb5041259d7c",
+      "bytes": 45503
+    },
+    {
+      "id": "tour-2661405",
+      "url": "/dioramas/tours/tour-2661405.json",
+      "sha256": "f8abd23ca0e79465cd2d722726a54ef5270582c137a2f0e5e3663421297c3a4a",
+      "bytes": 21292
+    },
+    {
+      "id": "tour-2589349",
+      "url": "/dioramas/tours/tour-2589349.json",
+      "sha256": "78b56ec32296359899456bc9529c3051a67256db5aaa6cff12d0f5d0e8cb176b",
+      "bytes": 58163
+    },
+    {
+      "id": "tour-2654607",
+      "url": "/dioramas/tours/tour-2654607.json",
+      "sha256": "a2ec9aa1f85ddda5460658bd499ef4584312b5bc06b389f3fe807d18fcada1f1",
+      "bytes": 33221
+    },
+    {
+      "id": "tour-128021",
+      "url": "/dioramas/tours/tour-128021.json",
+      "sha256": "b97e2e1ed8d821a4a2adb51281a3b38b5a94eb3ea93ed18044fa0c067151955c",
+      "bytes": 54804
+    },
+    {
+      "id": "tour-126532",
+      "url": "/dioramas/tours/tour-126532.json",
+      "sha256": "7c6bb56421893c382f077e7752a1c2e7e7ae32dbe8d926f1b57064a830327dd5",
+      "bytes": 85185
+    },
+    {
+      "id": "tour-130152",
+      "url": "/dioramas/tours/tour-130152.json",
+      "sha256": "0ddcd605d7b7c4e92011c6ec52fc1db57813f474570b24e92f4822a7a4864d56",
+      "bytes": 129054
+    },
+    {
+      "id": "tour-128622",
+      "url": "/dioramas/tours/tour-128622.json",
+      "sha256": "397b8172718810a83f3d01f89c9a00ca9618a44a26a4749081997f59ca7741fc",
+      "bytes": 139407
+    },
+    {
+      "id": "tour-1102845",
+      "url": "/dioramas/tours/tour-1102845.json",
+      "sha256": "d34305b27c3c957d916b0f45759141b3fe3a027e8c3f953facbb5073ee496b53",
+      "bytes": 181297
+    },
+    {
+      "id": "tour-129501",
+      "url": "/dioramas/tours/tour-129501.json",
+      "sha256": "30339f4342cbc4f014434a7aae52d15a4b05801beea82356e9fb5e020e4c36ae",
+      "bytes": 163202
+    },
+    {
+      "id": "tour-2778454",
+      "url": "/dioramas/tours/tour-2778454.json",
+      "sha256": "0ae419bfdf3bad636b3a401e1344da9da32e6175d661bebc7364298ec9a379e8",
+      "bytes": 208233
+    },
+    {
+      "id": "tour-775394",
+      "url": "/dioramas/tours/tour-775394.json",
+      "sha256": "f34f1d81e81c81dd9b981a3fbf7c9c32a2d9bd34cb73aeef97684ec13c866ebd",
+      "bytes": 167897
+    },
+    {
+      "id": "tour-128144",
+      "url": "/dioramas/tours/tour-128144.json",
+      "sha256": "0549c0de18d7d804916039635d14c91f6cf423bf7a63e9edbf5caef5533b876a",
+      "bytes": 269027
+    },
+    {
+      "id": "tour-126504",
+      "url": "/dioramas/tours/tour-126504.json",
+      "sha256": "b040d6fed64291d6dde87ef58b622fd998d2b407537d99bb26399dd5d3a891f8",
+      "bytes": 119430
+    },
+    {
+      "id": "tour-128866",
+      "url": "/dioramas/tours/tour-128866.json",
+      "sha256": "ff8d01e98c98edd6b6265a60da778aa027a805cc7a52cfa96a66e42ce3d10876",
+      "bytes": 66502
+    },
+    {
+      "id": "tour-126519",
+      "url": "/dioramas/tours/tour-126519.json",
+      "sha256": "c06aea4c66bfafb4149449954a7e8b15a86187838fc3bf72ec1b4a3ec0f0451f",
+      "bytes": 30003
+    },
+    {
+      "id": "tour-126490",
+      "url": "/dioramas/tours/tour-126490.json",
+      "sha256": "f104ba3f076d7f2e0c7c55a1b63f1afb01b8dd1ddab60dc8275d56170e39b2a9",
+      "bytes": 124304
+    },
+    {
+      "id": "tour-2608977",
+      "url": "/dioramas/tours/tour-2608977.json",
+      "sha256": "e1a62da4062cd4f1a14996ace18f8fcc230c1289fec07362da358c3c4b46473b",
+      "bytes": 325250
+    },
+    {
+      "id": "tour-130361",
+      "url": "/dioramas/tours/tour-130361.json",
+      "sha256": "7ee3a27098f4e2bb31ca2395a48f3c02a4aff4eb893a792f155fc32362338e78",
+      "bytes": 216082
+    },
+    {
+      "id": "tour-129811",
+      "url": "/dioramas/tours/tour-129811.json",
+      "sha256": "a200499d8a3b9425d87251e5ab50b301eedb3153496c74b6a6aab91435259eb0",
+      "bytes": 303219
+    },
+    {
+      "id": "tour-2553819",
+      "url": "/dioramas/tours/tour-2553819.json",
+      "sha256": "a74b871fc6d096568f09eb7b2f05f2b5d9380ad3031f81fb2d46f6bfd51d9f74",
+      "bytes": 493099
+    },
+    {
+      "id": "tour-809190",
+      "url": "/dioramas/tours/tour-809190.json",
+      "sha256": "0484a5ff70e345e358e6c9d79962cf88d45c6289e3a6343acbf5fc155542a73a",
+      "bytes": 66631
+    },
+    {
+      "id": "tour-126479",
+      "url": "/dioramas/tours/tour-126479.json",
+      "sha256": "e807b93dd49ce9b0d61660a1402a13b429b178117eb2e4d6650e5743a635f0eb",
+      "bytes": 64839
+    },
+    {
+      "id": "tour-127940",
+      "url": "/dioramas/tours/tour-127940.json",
+      "sha256": "672c802ac6fe2ea544b48220b57ddf38d6959bb82bcd124bb203541558e290e1",
+      "bytes": 57727
+    },
+    {
+      "id": "tour-1131275",
+      "url": "/dioramas/tours/tour-1131275.json",
+      "sha256": "1351ce6d76c16d43eee5bcf134c282141749b2e1fd7e8f0dc3e9893555c37133",
+      "bytes": 59730
+    },
+    {
+      "id": "tour-126514",
+      "url": "/dioramas/tours/tour-126514.json",
+      "sha256": "20b36fd8b8c681b1ff31f896ae1fc55f65f0184676299acf5d58c2591140289f",
+      "bytes": 284770
+    },
+    {
+      "id": "tour-128162",
+      "url": "/dioramas/tours/tour-128162.json",
+      "sha256": "d2b681dbc1e898098cef8a6ffcedff7b88c80b554fac5e8d0e7c8e21e92de7c8",
+      "bytes": 244713
+    },
+    {
+      "id": "tour-126747",
+      "url": "/dioramas/tours/tour-126747.json",
+      "sha256": "9af307b56d5105178623ddf27fc70c7203b5563a981e616a78fdb237d7e11e2d",
+      "bytes": 271268
+    },
+    {
+      "id": "tour-126517",
+      "url": "/dioramas/tours/tour-126517.json",
+      "sha256": "633c21444eff5d22560faa2d15532e3601c219b11d0dd05165319fa59845d865",
+      "bytes": 100725
+    },
+    {
+      "id": "tour-970052",
+      "url": "/dioramas/tours/tour-970052.json",
+      "sha256": "af9b8d30c68889c6bd343b1ab39c469aaa7801850934104e0f1043827c68f7c7",
+      "bytes": 34462
+    },
+    {
+      "id": "tour-126081",
+      "url": "/dioramas/tours/tour-126081.json",
+      "sha256": "bbcf272adf1b81e157c6d26ca5ab77827b1ca811fbc969dae2f1dfd2ec6d0c93",
+      "bytes": 86350
+    },
+    {
+      "id": "tour-126848",
+      "url": "/dioramas/tours/tour-126848.json",
+      "sha256": "0f490ddd6076c9455f3e58da1458fcfee4e49a6ce444cf146d67476c9146ff52",
+      "bytes": 25592
+    },
+    {
+      "id": "tour-1997221",
+      "url": "/dioramas/tours/tour-1997221.json",
+      "sha256": "e326b027a4c5b6d5481610d25a55e31f474185247c01711b9195bfb1b3833960",
+      "bytes": 328314
+    },
+    {
+      "id": "tour-126160",
+      "url": "/dioramas/tours/tour-126160.json",
+      "sha256": "509f4c35a331292f4d23c845eede7781d466dd8e4247202cce1f3a2cd8d6bffc",
+      "bytes": 10947
+    },
+    {
+      "id": "tour-132532",
+      "url": "/dioramas/tours/tour-132532.json",
+      "sha256": "d473a9a83bf857915f79f97fb13e0b254097bc55b00146d1a906ab959cb27b04",
+      "bytes": 55331
+    },
+    {
+      "id": "tour-1115613",
+      "url": "/dioramas/tours/tour-1115613.json",
+      "sha256": "2a8390e89e7f1211a74b4b90c6fb77971325cfe0a8d48149b7f146ad735e14b8",
+      "bytes": 37265
+    },
+    {
+      "id": "tour-2465107",
+      "url": "/dioramas/tours/tour-2465107.json",
+      "sha256": "7b123adb35989a71469d53cb5cd4e705036c9a918e4fa94d131a97706a12af5d",
+      "bytes": 117537
+    },
+    {
+      "id": "tour-264512",
+      "url": "/dioramas/tours/tour-264512.json",
+      "sha256": "e3d210c24e513ddbba1299fec17c5b273d154ed4386c7f5feccf86737cb16698",
+      "bytes": 79696
+    },
+    {
+      "id": "tour-879086",
+      "url": "/dioramas/tours/tour-879086.json",
+      "sha256": "6b29df1726e15461c93a0108d9fb093f1d237de0feebf9e35b29c8aefd505d0b",
+      "bytes": 107963
+    },
+    {
+      "id": "tour-2009775",
+      "url": "/dioramas/tours/tour-2009775.json",
+      "sha256": "83da7e5f595776b30048dc7c6b9ab19e518f62c64cc34a0335c7a342bda4bb2a",
+      "bytes": 215468
+    },
+    {
+      "id": "tour-2603494",
+      "url": "/dioramas/tours/tour-2603494.json",
+      "sha256": "09da7072296c4f83dd8c2f8396f263fcd1b8377e894a02b25e28be8c3d6fe147",
+      "bytes": 140278
+    },
+    {
+      "id": "tour-741658",
+      "url": "/dioramas/tours/tour-741658.json",
+      "sha256": "927b8ab04869ba784f6c9af55d50ae869b3bb02bcc9b62089677d678319deb1a",
+      "bytes": 99528
+    },
+    {
+      "id": "tour-125994",
+      "url": "/dioramas/tours/tour-125994.json",
+      "sha256": "0b5be82c8c848667b42eab89ab8106136215fa27817fa86048fd25f4c0aeb7ab",
+      "bytes": 51629
+    },
+    {
+      "id": "tour-945477",
+      "url": "/dioramas/tours/tour-945477.json",
+      "sha256": "59a46a01b0aadec3173161d69f1ba9157cc84462543235c4050dfe72ee5ba794",
+      "bytes": 25566
+    },
+    {
+      "id": "tour-127515",
+      "url": "/dioramas/tours/tour-127515.json",
+      "sha256": "2248fb1d56d25d008c0638d972505474e8aa7888fa93feb4194fe239c8f811ef",
+      "bytes": 21474
+    },
+    {
+      "id": "tour-128022",
+      "url": "/dioramas/tours/tour-128022.json",
+      "sha256": "0bd359f777e08196da8824e3a72df49b87f32c3706c107a950251af5b52f4452",
+      "bytes": 6035
+    },
+    {
+      "id": "tour-128202",
+      "url": "/dioramas/tours/tour-128202.json",
+      "sha256": "e7bb5c846aa4a97717e31c27d1ff7456c1305134a23d64feeabc09445d2abbeb",
+      "bytes": 25143
+    },
+    {
+      "id": "tour-1946955",
+      "url": "/dioramas/tours/tour-1946955.json",
+      "sha256": "af8de404b5126e2867b101df4d9f476a83e1fc1216be1f0c4a5f91a1f1380d94",
+      "bytes": 42710
+    },
+    {
+      "id": "tour-2675068",
+      "url": "/dioramas/tours/tour-2675068.json",
+      "sha256": "e8f79988e306b60b645c90cb5b1efcf31dadf4a7908a05d5768470c6beaef555",
+      "bytes": 55354
+    },
+    {
+      "id": "tour-730441",
+      "url": "/dioramas/tours/tour-730441.json",
+      "sha256": "d2e15397d694ca363f8c1e6b0866ce22515369d66868f49c449671445e4ecca9",
+      "bytes": 11759
+    },
+    {
+      "id": "tour-125555",
+      "url": "/dioramas/tours/tour-125555.json",
+      "sha256": "716d52dc04c3f6450c1eaaf502d77c9b37b3c5f7f6ae9c0efcd02f7bc7cc58e0",
+      "bytes": 440649
+    },
+    {
+      "id": "tour-125578",
+      "url": "/dioramas/tours/tour-125578.json",
+      "sha256": "6a3713dc4326c91dd80301bb07e062533127b04d372dfce19851f1b473d36af7",
+      "bytes": 45436
+    },
+    {
+      "id": "tour-125449",
+      "url": "/dioramas/tours/tour-125449.json",
+      "sha256": "f124f341b67a442ffdbe27f44a82ff5b0a3f5f7f8166c69c28e5c4acdb08d4c2",
+      "bytes": 28051
+    },
+    {
+      "id": "tour-125790",
+      "url": "/dioramas/tours/tour-125790.json",
+      "sha256": "1376dbd4f8bc1212e6e7b662f81f5c970a7a88905ed6f36807c5cb3a67d6fd7b",
+      "bytes": 13758
+    },
+    {
+      "id": "tour-125773",
+      "url": "/dioramas/tours/tour-125773.json",
+      "sha256": "9fc605905d823f5164fa5eaa8fa11db7d30e2de7be9a8b618c273fb2a609e27f",
+      "bytes": 17900
+    },
+    {
+      "id": "tour-125586",
+      "url": "/dioramas/tours/tour-125586.json",
+      "sha256": "e4d054148c9c13896d32d9d7d4605b7b81eb84168f92db54ca7a9b0e04714899",
+      "bytes": 5523
+    },
+    {
+      "id": "tour-125906",
+      "url": "/dioramas/tours/tour-125906.json",
+      "sha256": "471878228aca410227d5c86f26a6f70cf6e711fe5690f15b26d276f11dd7a95c",
+      "bytes": 17257
+    },
+    {
+      "id": "tour-125913",
+      "url": "/dioramas/tours/tour-125913.json",
+      "sha256": "0ea999522c61dc146da146eac885427440b49baf84322d2a45b443a995dc37a7",
+      "bytes": 12235
+    },
+    {
+      "id": "tour-127916",
+      "url": "/dioramas/tours/tour-127916.json",
+      "sha256": "30a8c3c174fca8ece45c5c26123ef9417c8f2afa8a1b7ae58222cdd3766b28f6",
+      "bytes": 24274
+    },
+    {
+      "id": "tour-125949",
+      "url": "/dioramas/tours/tour-125949.json",
+      "sha256": "1abd7804938ef238fd85e85f920aee2cfb6a31163a8ca4d83f1a1e49b38485c0",
+      "bytes": 53240
+    },
+    {
+      "id": "tour-126650",
+      "url": "/dioramas/tours/tour-126650.json",
+      "sha256": "ad43e68818389eee92b2e8dfbeb63ab40ad527d9892c5f4c17dbe59b35209081",
+      "bytes": 34732
+    },
+    {
+      "id": "tour-125990",
+      "url": "/dioramas/tours/tour-125990.json",
+      "sha256": "0856ff9281e158a2194f7d927ed88cad685bed5ab5e475906b9d741dd4d014c8",
+      "bytes": 35384
+    },
+    {
+      "id": "tour-264284",
+      "url": "/dioramas/tours/tour-264284.json",
+      "sha256": "94d288ad57a737179b41ca0666178e90cdec9aafd34116f8fb8839484cb03001",
+      "bytes": 194345
+    },
+    {
+      "id": "tour-147656",
+      "url": "/dioramas/tours/tour-147656.json",
+      "sha256": "03c1e7af141243098213235a93535bf83a738ffa62351dec5a741bd26dba75bf",
+      "bytes": 290946
+    },
+    {
+      "id": "tour-126397",
+      "url": "/dioramas/tours/tour-126397.json",
+      "sha256": "3cbff0706ea49a59f72aeeff48987a8c539a85128a1ab8191a9d86b09cdb35b9",
+      "bytes": 26891
+    },
+    {
+      "id": "tour-126730",
+      "url": "/dioramas/tours/tour-126730.json",
+      "sha256": "f38f4a9c5ca4d9e39b35b7369a1946bfaf3a1b5aeb933e27be7e7383b909d642",
+      "bytes": 13146
+    },
+    {
+      "id": "tour-128834",
+      "url": "/dioramas/tours/tour-128834.json",
+      "sha256": "eaeb764a368d7d0d148ea048c22f4c0393be452b1fc720867926fdcf18c361ec",
+      "bytes": 98785
+    },
+    {
+      "id": "tour-126166",
+      "url": "/dioramas/tours/tour-126166.json",
+      "sha256": "98d8b92ad40263a6c2a8896838adb600ee2ca939cfd92d662fd81f1b0d69c7eb",
+      "bytes": 18845
+    },
+    {
+      "id": "tour-128526",
+      "url": "/dioramas/tours/tour-128526.json",
+      "sha256": "8a00c89675d470f17e507d1fc58fb37c41ad420b96b729d12ce948f6e94c20c0",
+      "bytes": 19944
+    },
+    {
+      "id": "tour-894027",
+      "url": "/dioramas/tours/tour-894027.json",
+      "sha256": "6d80f261e7d241a9103d8b2d648c09aa2ae79211253b1c07bfe7c2ddb2802f40",
+      "bytes": 10363
+    },
+    {
+      "id": "tour-126833",
+      "url": "/dioramas/tours/tour-126833.json",
+      "sha256": "f96a15f212d6203dc4d189b2746e3512d3c416e462bfc0e25d6ba26917f8aec1",
+      "bytes": 49543
+    },
+    {
+      "id": "tour-753306",
+      "url": "/dioramas/tours/tour-753306.json",
+      "sha256": "fea04b0d90f654fbbd4fc54e46a1a5e4c2d6406d5d91d00ad4c4a5182546190a",
+      "bytes": 20826
+    },
+    {
+      "id": "tour-126175",
+      "url": "/dioramas/tours/tour-126175.json",
+      "sha256": "b28496cc843f33db8472c7d21ef0ad0a4bfda0cc2b011446d3120896f6573c4a",
+      "bytes": 26575
+    },
+    {
+      "id": "tour-126435",
+      "url": "/dioramas/tours/tour-126435.json",
+      "sha256": "e24ca274d71da9487368c731623a044af64f76375dcfb6c88a12be0768ee1b31",
+      "bytes": 5506
+    },
+    {
+      "id": "tour-126438",
+      "url": "/dioramas/tours/tour-126438.json",
+      "sha256": "59bd7c5510518959439ae77e17de5ef8755550e2c56fc8d7f3dd43371786eb72",
+      "bytes": 62977
+    },
+    {
+      "id": "tour-126437",
+      "url": "/dioramas/tours/tour-126437.json",
+      "sha256": "f5ed10686eecc4108c68ed20e4dd5e5acd9865bb4b09027c6f219b8221150881",
+      "bytes": 21211
+    },
+    {
+      "id": "points",
+      "url": "/dioramas/tours/points.json",
+      "sha256": "8eeec317339ff4ca23eefc04dc882a2da6d0c61b542f9bd2b8cd7c2116b64e73",
+      "bytes": 24776
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { tourMapUrl } from './map-version';
 import { createGuideFraming, focusGuideCamera, guideCameraDirection, openingGuide, projectedEnvelope, overviewEnvelope } from './guide-framing';
 import { namsanTower } from './namsan';
 import { focusNamsanCamera, isNamsan, isNamsanTower, towerScreenStrip, avoidTowerLabel, overlaps } from './namsan-camera';
@@ -56,7 +57,7 @@ export default function TourCanvas({
     async function mount() {
       let renderer: THREE.WebGLRenderer | undefined;
       try {
-        const response = await fetch(`/dioramas/tours/${encodeURIComponent(site.id)}.json`, {
+        const response = await fetch(tourMapUrl(site.id), {
           signal: abort.signal,
         });
         if (!response.ok) throw new Error('Scene unavailable');

@@ -1,0 +1,22 @@
+Tour map derivative database
+Copyright OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+This derivative database is made available under the Open Database License
+(ODbL) version 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+The linked license contains the full legal terms, including attribution,
+share-alike, and access-to-derivative-database requirements.
+
+Source: Geofabrik South Korea extract, 2026-12-23
+https://download.geofabrik.de/asia/south-korea-261223.osm.pbf
+
+The complete published derivative database is downloadable through index.json:
+all scene JSON files (including geometry, OSM feature identifiers, names and
+attributes), and points.json (including all derived guide-point coordinates).
+Each file has a SHA-256 digest in index.json. No account or payment is required.
+
+Independently authored guide descriptions and translations, source-page links,
+and presentation code are separate works and are not included in this ODbL
+licensing offer. Their presence in the application does not restrict reuse of
+the downloadable derivative database under ODbL.

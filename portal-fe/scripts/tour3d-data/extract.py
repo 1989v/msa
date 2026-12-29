@@ -39,7 +39,7 @@ class Extract(osmium.SimpleHandler):
 
 def flat(coords):return [round(n,2) for xy in coords for n in xy[:2]]
 def export(h):
-    out={'buildings':[],'paths':[],'areas':[],'source':{'name':'© OpenStreetMap contributors','url':'https://www.openstreetmap.org/copyright','license':'ODbL-1.0','extractDate':'2026-12-23'},'origin':{'lat':h.site['lat'],'lon':h.site['lon']},'radius':h.site['radius'],'coordinateSystem':'x east, z south; metres; local equirectangular','limitations':['OSM footprints are not surveyed building dimensions.','Building heights are included only when tagged; terrain elevation is unavailable.']}
+    out={'buildings':[],'paths':[],'areas':[],'source':{'name':'© OpenStreetMap contributors','url':'https://www.openstreetmap.org/copyright','license':'ODbL-1.0','licenseUrl':'https://opendatacommons.org/licenses/odbl/1-0/','extractUrl':'https://download.geofabrik.de/asia/south-korea-261223.osm.pbf','extractDate':'2026-12-23'},'origin':{'lat':h.site['lat'],'lon':h.site['lon']},'radius':h.site['radius'],'coordinateSystem':'x east, z south; metres; local equirectangular','limitations':['OSM footprints are not surveyed building dimensions.','Building heights are included only when tagged; terrain elevation is unavailable.']}
     for f in h.features.values():
         g=f['geometry'];t=f['tags'];kind=f['kind'];meta={'osm':f['osm']}
         if t.get('tunnel')=='yes' or t.get('location')=='underground': continue

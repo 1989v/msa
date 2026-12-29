@@ -364,3 +364,45 @@ clips it to each coastal crop and emits a compact vertex land mask. Ocean height
 are forced to the absolute sea datum even if DEM noise is positive; inland low
 terrain remains land. The mask adds about 5.5 KB; shoreline rendering resolution
 is bounded by the 50–75 m terrain cells and is not a surveyed cliff outline.
+
+## Public derivative database and delivery
+
+`/dioramas/tours/index.json` is the complete machine-readable download index:
+105 scene files and `points.json`, with per-file SHA-256 digests and byte counts.
+`points.json` includes every published guide point's OSM identifier and derived
+WGS84 coordinates. The scene files include all published OSM geometry/attributes,
+origin, local projection and limitations. `/dioramas/tours/LICENSE.txt` identifies
+the ODbL 1.0 license and source extract. Independently authored descriptions and
+translations remain separate in `sites.json` and are excluded from this offer.
+
+After extraction or guide assembly, run:
+
+```sh
+python3 portal-fe/scripts/tour3d-data/license-data.py
+python3 portal-fe/scripts/tour3d-data/license-data.py --check
+cd portal-fe && node --test scripts/tour3d-data/map-assets.test.mjs
+```
+
+`assemble.py` also refreshes this public database. The source snapshot URL/date
+is embedded in every derived scene. Existing extraction commands reproduce the
+geometry; guide assembly uses the checked-in curated records and local named
+OSM evidence. This publication step never changes geometry or point coordinates.
+
+The Vite plugin `map-assets.mjs` binds the client build to exact scene bytes via
+SHA-256 URLs `/assets/tour-map-<id>.<sha256>.bin`. These contain JSON bytes
+served as `application/octet-stream`; `Response.json()` decodes them normally.
+BIN supports default CDN static-file caching. Only verified hash paths receive
+one-year immutable headers; mutable direct JSON downloads/index/license are
+revalidated. Nginx compresses BIN responses. Dev middleware provides the same
+hash URLs and rejects absent assets with 404 instead of SPA HTML.
+
+Production output stores one payload per scene: legacy `<id>.json` paths are
+relative symlinks to the immutable BIN files under `dist/assets`. Preserve symlinks
+when packaging (the nginx image COPY does so). Existing clients and public
+machine-readable download links continue using direct JSON URLs. The existing `retain-assets.mjs` and CI previous-image extraction retain
+these files with other `/assets` for ten releases, supporting already-open
+clients across rollouts. Current-release lists are captured before old assets
+are copied; unchanged hashes are deduplicated. If an old hash has been
+evicted it returns 404 and the existing scene error is shown; no other version
+is silently substituted. No CDN rules, remote assets or deployment are changed
+by this build mechanism. No live-traffic cache-hit measurement is claimed.

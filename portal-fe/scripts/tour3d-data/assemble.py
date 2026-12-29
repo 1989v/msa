@@ -103,3 +103,7 @@ for s in sites:
  data=json.loads((ROOT/f"public/dioramas/tours/{s['id']}.json").read_text())
  report.append({'id':s['id'],'title':s['title'],'region':s['region'],'points':len(s['points']),'buildings':len(data['buildings']),'paths':len(data['paths']),'areas':len(data['areas'])})
 (ROOT/'src/pages/place/tour3d/sites.json').write_text(json.dumps(sites,ensure_ascii=False,indent=2)+'\n');(HERE/'coverage-report.json').write_text(json.dumps({'sites':report,'unmatchedPoints':missing,'guideBatch':{'rows':len(new_rows),'sources':sorted({r['sourceUrl'] for r in new_rows}),'singlePointSites':sum(len(s['points'])==1 for s in sites),'totalPoints':sum(len(s['points']) for s in sites)}},ensure_ascii=False,indent=2)+'\n');print('ASSEMBLED',len(sites),'sites;',sum(len(s['points']) for s in sites),'points;',len(missing),'unmatched source points')
+
+# Refresh the independently downloadable coordinate database after guide assembly.
+import runpy
+runpy.run_path(str(HERE/"license-data.py"))["publish"]()

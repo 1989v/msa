@@ -85,3 +85,7 @@ print(f"PASS {len(sites)} sites: bounded finite geometry, closed rings, service 
 
 if '--audit' in sys.argv:
     print(json.dumps({'sites':audit,'summary':{'sites':len(audit),'pointsKo':sum(s['pointsKo'] for s in audit),'pointsEn':sum(s['pointsEn'] for s in audit),'mapOnly':sum(s['mapOnly'] for s in audit),'withoutGuideKo':sum(s['guidesKo']==0 for s in audit),'withoutGuideEn':sum(s['guidesEn']==0 for s in audit),'shapeCoverage':{k:sum(s['shapeCoverage'][k] for s in audit) for k in ['buildings','paths','areas']}}}, ensure_ascii=False, indent=2))
+
+# Public derivative delivery is checked independently of source evidence.
+import runpy
+runpy.run_path(str(here/"license-data.py"))["verify"]()
