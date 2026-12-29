@@ -1,11 +1,12 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { onMapRejected } from './mapGate';
 import type { SyntheticEvent } from 'react';
+import { isTrustedMapActivation } from './mapActivation';
 
 export function useMapIntent() {
   const [requested, setRequested] = useState(false);
   const request = (event: SyntheticEvent) => {
-    if (event.isTrusted && document.visibilityState === 'visible' && !navigator.webdriver && !isCrawler(navigator.userAgent)) setRequested(true);
+    if (isTrustedMapActivation(event) && document.visibilityState === 'visible' && !navigator.webdriver && !isCrawler(navigator.userAgent)) setRequested(true);
   };
   return { requested, request };
 }

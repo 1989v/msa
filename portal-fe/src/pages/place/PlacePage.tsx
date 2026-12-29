@@ -464,7 +464,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
   /*
    * 좁은 화면 배치 — listFirst 는 목록이 먼저고 지도는 「지도 보기」로 연다. 지도 스크립트는 처음 열 때
    * 부르고(mapRequested), 한 번 부르면 되돌리지 않는다. 지도 div 는 늘 마운트하고 CSS 로만 숨긴다.
-   * 넓은 화면과 mapSplit 은 지금처럼 마운트 때 지도를 부른다.
+   * 넓은 화면과 mapSplit 도 지도 자리의 「지도 보기」를 직접 누른 뒤에 부른다.
    */
   const layout = parseMobileLayout(search);
   const listFirst = isMobile && layout === 'listFirst';
@@ -2037,7 +2037,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
-              <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
+              {(!listFirst || mobileView === 'map') && <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />}
               {mapMoved && (
                 <button className="place-btn primary place-search-area" onClick={searchThisArea}>
                   {L.searchArea}

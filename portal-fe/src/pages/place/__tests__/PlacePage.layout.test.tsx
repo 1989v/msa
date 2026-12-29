@@ -4,6 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdministrativeRegion, Attraction, AttractionQuery } from '../../../api/placeApi';
 
+// jsdom cannot dispatch trusted browser events. Keep the real intent/visibility hook.
+vi.mock('../maps/mapActivation', () => ({ isTrustedMapActivation: () => true }));
+
 vi.mock('../../../api/placeApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/placeApi')>()),
   searchAttractions: vi.fn(),
@@ -102,7 +105,8 @@ const calls = () => vi.mocked(searchAttractions).mock.calls.map(([q]) => q);
 const loads = () => vi.mocked(mountPlaceMap).mock.calls.length;
 const body = () => document.querySelector('.place-body')!;
 const listCol = () => document.querySelector('.place-list-col')!;
-const mapToggle = () => screen.queryByRole('button', { name: /^(지도 보기|목록 보기)$/ });
+const mapToggle = () => document.querySelector<HTMLButtonElement>('.place-view-toggle');
+const requestMap = () => fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
 const filterSheet = () => screen.queryByRole('dialog', { name: '필터' });
 const openFilters = () => fireEvent.click(screen.getByRole('button', { name: /^필터( \d+)?$/ }));
 
@@ -186,6 +190,10 @@ describe('좁은 화면 listFirst (기본)', () => {
     expect(document.querySelector('.place-map')).not.toBeNull();
     expect(mapToggle()).toHaveTextContent('지도 보기');
     expect(loads()).toBe(0);
+    fireEvent.pointerMove(document.body);
+    fireEvent.scroll(window);
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    expect(loads()).toBe(0);
 
     fireEvent.click(mapToggle()!);
     await waitFor(() => expect(loads()).toBe(1));
@@ -253,6 +261,8 @@ describe('좁은 화면 listFirst (기본)', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: '음식' }));
     expect(filterSheet()).toBeNull();
     expect(body()).toHaveClass('is-map-view');
+    expect(loads()).toBe(0);
+    requestMap();
     await waitFor(() => expect(loads()).toBe(1));
   });
 
@@ -301,12 +311,14 @@ describe('좁은 화면 listFirst (기본)', () => {
     expect(body()).toHaveClass('is-map-view');
   });
 
-  it('목록 상태에서 넓은 화면으로 가면 지도를 부르고, 좁아지면 목록 상태로 돌아온다', async () => {
+  it('목록 상태에서 넓어져도 직접 지도 보기를 누르기 전에는 부르지 않고, 좁아지면 목록으로 돌아온다', async () => {
     renderPage();
     await screen.findByText('관광지 a-1');
     expect(loads()).toBe(0);
 
     setMobile(false);
+    expect(loads()).toBe(0);
+    requestMap();
     await waitFor(() => expect(loads()).toBe(1));
     setMobile(true);
     await act(async () => {});
@@ -317,9 +329,11 @@ describe('좁은 화면 listFirst (기본)', () => {
 });
 
 describe('좁은 화면 mapSplit', () => {
-  it('마운트 때 지도를 한 번 부르고 전환 버튼이 없다', async () => {
+  it('주소로 지도 분할 화면을 열어도 직접 요청한 뒤 한 번 부르고 전환 버튼이 없다', async () => {
     renderPage('/place?layout=mapSplit');
     await screen.findByText('관광지 a-1');
+    expect(loads()).toBe(0);
+    requestMap();
     await waitFor(() => expect(loads()).toBe(1));
     expect(mapToggle()).toBeNull();
     expect(body()).toHaveClass('is-map-split');
@@ -350,10 +364,12 @@ describe('좁은 화면 mapSplit', () => {
 });
 
 describe('넓은 화면', () => {
-  it('?layout 을 무시한다 — 마운트 때 지도, 전환 버튼·변형 클래스 없음', async () => {
+  it('?layout 을 무시하고 직접 지도 보기를 누른 뒤 부른다 — 전환 버튼·변형 클래스 없음', async () => {
     stubMedia(false);
     renderPage('/place?layout=listFirst');
     await screen.findByText('관광지 a-1');
+    expect(loads()).toBe(0);
+    requestMap();
     await waitFor(() => expect(loads()).toBe(1));
     expect(mapToggle()).toBeNull();
     expect(body()).not.toHaveClass('is-list-view');

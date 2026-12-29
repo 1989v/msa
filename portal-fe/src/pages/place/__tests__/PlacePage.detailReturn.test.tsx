@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdministrativeRegion, Attraction, AttractionQuery } from '../../../api/placeApi';
 import type { FavoriteItem } from '../../../api/wishlistApi';
 
+// jsdom cannot dispatch trusted browser events. Keep the real intent/visibility hook.
+vi.mock('../maps/mapActivation', () => ({ isTrustedMapActivation: () => true }));
+
 vi.mock('../../../api/placeApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../api/placeApi')>()),
   searchAttractions: vi.fn(),
@@ -191,6 +194,22 @@ function mockMapMarkers() {
 }
 
 describe('detail return', () => {
+  it('restores the mobile map camera only after an explicit request and keeps the map on view changes', async () => {
+    stubMedia(true);
+    mockMapMarkers();
+    const camera = { lat: 37.52, lng: 126.91, zoom: 13 };
+    seedHubState({ mobileView: 'map', mapCamera: camera });
+    renderPage();
+    await screen.findByText('관광지 1');
+    expect(mountPlaceMap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
+    expect(vi.mocked(mountPlaceMap).mock.calls[0][1]).toMatchObject({ center: camera, zoom: camera.zoom });
+    fireEvent.click(screen.getByRole('button', { name: '목록 보기' }));
+    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    expect(mountPlaceMap).toHaveBeenCalledOnce();
+  });
+
   it('restores query, desktop page, list scroll and focus in StrictMode', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     seedReturn(); renderPage({ strict: true });
@@ -225,6 +244,9 @@ describe('detail return', () => {
     const clickMarker = mockMapMarkers();
     seedHubState(); renderPage();
     const card = (await screen.findByText('관광지 1')).closest('a')!;
+    expect(mountPlaceMap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
     fireEvent.click(card);
     await screen.findByRole('complementary', { name: '관광지 1' });
     fireEvent.click(screen.getByRole('button', { name: '닫기' }));
@@ -262,6 +284,9 @@ describe('detail return', () => {
     const clickMarker = mockMapMarkers();
     seedHubState(); renderPage();
     const card = (await screen.findByText('관광지 1')).closest('a')!;
+    expect(mountPlaceMap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
     fireEvent.click(card);
     await screen.findByRole('complementary', { name: '관광지 1' });
     const flushFrames = captureFrames();
