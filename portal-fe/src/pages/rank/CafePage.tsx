@@ -30,7 +30,7 @@ import ThemeToggle from "../../components/ThemeToggle";
 import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
 import { useSeo } from "../../seo/useSeo";
-import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeMeta } from "../../seo/copy.mjs";
+import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeBrandPath, cafeMeta } from "../../seo/copy.mjs";
 import { cafeMenuName, cafeMetric, cafeNutrientValue, formatCafeNumber, metricNames, volumeLabel } from "./cafeView";
 import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
@@ -71,7 +71,7 @@ export default function CafePage({
   const location = useLocation(),
     navigate = useNavigate();
   const pathname = location.pathname.replace(/\/+$/, "");
-  const { drinkKey, drinkName } = useParams();
+  const { drinkKey, drinkName, brandSlug } = useParams();
   const [params] = useSearchParams();
   const filters = useMemo(() => readCafeFilters(params), [params]);
   const root = useRef<HTMLElement>(null);
@@ -194,6 +194,17 @@ export default function CafePage({
         (name) => !name.brandSlug && name.drinkName === comparedName,
       )?.brandCount ?? 0)
     : CAFE_INDEX_MIN_BRANDS;
+  // 브랜드 주소도 같은 조건의 /cafe 주소로 바뀐다. 브랜드 하나만 고른 목록이면 그 브랜드의 제목과 대표 주소를 쓴다.
+  const listedSlug =
+    brandSlug ?? (pathname === "/cafe" && !view && !comparedName && !filters.q && filters.brand?.length === 1 ? filters.brand[0] : undefined);
+  // 브랜드 목록을 받기 전에는 색인을 막지 않는다 — 목록에 없는 브랜드로 밝혀지면 그때 일반 조건 주소로 본다.
+  const listedBrand = listedSlug && (brands.isSuccess
+    ? brands.data.some((brand) => brand.brandSlug === listedSlug) ? { slug: listedSlug, name: brands.data.find((brand) => brand.brandSlug === listedSlug)!.brandName } : undefined
+    : { slug: listedSlug });
+  const brandListChanged =
+    !!listedSlug &&
+    sortedQuery(writeCafeFilters(filters)) !==
+      sortedQuery(writeCafeFilters({ ...readCafeFilters(new URLSearchParams()), brand: [listedSlug] }));
   useSeo(
     cafeMeta({
       detail: !!drinkKey,
@@ -201,13 +212,21 @@ export default function CafePage({
       detailName: detail.data ? `${detail.data.brandName} ${cafeMenuName(detail.data)}` : undefined,
       drinkName: comparedName,
       brandCount: comparedBrandCount,
-      filtered: drinkName
+      brand: listedBrand || undefined,
+      filtered: drinkName || brandSlug
         ? !!location.search
         : comparedName
           ? comparisonChanged
-          : !!location.search || pathname === "/cafe/filter",
+          : listedBrand
+            ? brandListChanged
+            : !!location.search || pathname === "/cafe/filter",
     }),
   );
+  if (brandSlug) {
+    const query = writeCafeFilters({ ...filters, brand: [brandSlug], page: 0 });
+    if (view) query.set("view", view);
+    return <Navigate replace to={`/cafe?${query}`} />;
+  }
   if (drinkName) {
     const query = writeCafeFilters({
       ...filters,
@@ -491,7 +510,7 @@ export default function CafePage({
                 <dl className="cafe-detail-facts">
                   <div>
                     <dt>브랜드</dt>
-                    <dd>{detail.data.brandName}</dd>
+                    <dd><Link to={cafeBrandPath(detail.data.brandSlug)}>{detail.data.brandName} 음료 전체</Link></dd>
                   </div>
                   <div>
                     <dt>메뉴명</dt>

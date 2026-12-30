@@ -99,6 +99,7 @@ import {
   RANK_GAS_SOURCE,
   rankHubMeta,
   peerPromptsMeta,
+  cafeBrandPath,
   cafeMeta,
   cafeRelatedDrinkNames,
   CAFE_INDEX_MIN_BRANDS,
@@ -226,7 +227,7 @@ async function main() {
     throw new Error('index.html 에 <!--seo:start--> 마커가 없습니다');
   }
 
-  const { games, places, regions, landingList, landingResults, regionTops, guides, guideCards, blog, concepts, dealSections, rankBoards, cafeDrinks } =
+  const { games, places, regions, landingList, landingResults, regionTops, guides, guideCards, blog, concepts, dealSections, rankBoards, cafeDrinks, cafeBrands } =
     await fetchSeoSections();
   // 속성 랜딩 — 산출물을 먼저 만들어 품질 게이트(title·description 중복)를 쓰기 전에 통과시킨다
   const landing = placeLandingPages(shell, { landings: landingList, regions, results: landingResults });
@@ -256,7 +257,7 @@ async function main() {
     }
   }
 
-  await writeRobotsAndSitemaps(games, places, regions, blog, rankBoards, dealSections, concepts, landing.pages, guidePages, cafeDrinks);
+  await writeRobotsAndSitemaps(games, places, regions, blog, rankBoards, dealSections, concepts, landing.pages, guidePages, cafeDrinks, cafeBrands);
   await renderPortalPages(shell, concepts, { techDrills, techDrillPreloads });
   await renderTechGlossaries(shell, concepts);
   const hubPages = await renderPlaceHubs(shell, places, regions, { guidesListed: guidePages.index != null });
@@ -270,7 +271,7 @@ async function main() {
   for (const { path, html } of [...guidePages.pages, ...(guidePages.index ? [guidePages.index] : [])]) await emit(path, html);
   if (guidePages.pages.length > 0) console.log(`[seo] place 편집 페이지 프리렌더 ${guidePages.pages.length}장`);
   await renderDealHub(shell, dealSections);
-  await renderRankHub(shell, rankBoards, cafeDrinks);
+  await renderRankHub(shell, rankBoards, cafeDrinks, cafeBrands);
   await renderAdsConsoleShell(shell);
   await renderBlogHub(shell, blog);
   for (const { path, html } of blogCategoryPages(shell, blog)) await emit(path, html);
@@ -419,8 +420,10 @@ export async function fetchSeoSections(loaders = defaultSeoLoaders()) {
 
   // 카페 음료별 비교 — 색인하는 문서라 가드 안에 둔다. 조회가 빠지면 비교 페이지가 통째로 사라진다.
   let cafeDrinks = [];
+  let cafeBrands = [];
   try {
     cafeDrinks = await loaders.cafe();
+    cafeBrands = await loaders.cafeBrands();
     fetched.push('cafe');
   } catch (err) {
     failed.push('cafe');
@@ -449,7 +452,7 @@ export async function fetchSeoSections(loaders = defaultSeoLoaders()) {
     );
   }
 
-  return { games, places, regions, landingList, landingResults, regionTops, guides, guideCards, blog, concepts, dealSections, rankBoards, cafeDrinks };
+  return { games, places, regions, landingList, landingResults, regionTops, guides, guideCards, blog, concepts, dealSections, rankBoards, cafeDrinks, cafeBrands };
 }
 
 function defaultSeoLoaders() {
@@ -467,6 +470,7 @@ function defaultSeoLoaders() {
     deal: fetchDealSections,
     rank: fetchRankingBoardIndex,
     cafe: fetchCafeDrinkComparisons,
+    cafeBrands: fetchCafeBrandMenus,
   };
 }
 
@@ -956,6 +960,7 @@ async function writeRobotsAndSitemaps(
   landingPages = [],
   guidePages = { pages: [], index: null },
   cafeDrinks = [],
+  cafeBrands = [],
 ) {
   const portalEntries = [
     ...Object.keys(PORTAL_PAGES).map((path) => ({
@@ -1015,14 +1020,14 @@ async function writeRobotsAndSitemaps(
   // 랭킹은 색인 대상이다 (deal 과 반대) — 링크 모음이 아니라 집계와 등락이 자체 콘텐츠이고
   // "OO구 최저가 주유소"는 검색 의도가 뚜렷하다 (ADR-0081 §8).
   await emit(`seo/${RANK_HOST}/robots.txt`, robotsTxt(RANK_ORIGIN));
-  await emit(`seo/${RANK_HOST}/sitemap.xml`, sitemapXml(rankSitemapEntries(rankBoards, cafeDrinks)));
+  await emit(`seo/${RANK_HOST}/sitemap.xml`, sitemapXml(rankSitemapEntries(rankBoards, cafeDrinks, cafeBrands)));
 
   await emit(`seo/${GAME_HOST}/llms.txt`, gameLlmsTxt(games));
   await emit(`seo/${PORTAL_HOST}/llms.txt`, portalLlmsTxt());
   await emit(`seo/${PLACE_HOST}/llms.txt`, placeLlmsTxt(places, landingPages, guidePages));
   await emit(`seo/${BLOG_HOST}/llms.txt`, blogLlmsTxt(blog));
   await emit(`seo/${DEAL_HOST}/llms.txt`, dealLlmsTxt(dealSections));
-  await emit(`seo/${RANK_HOST}/llms.txt`, rankLlmsTxt(rankBoards, cafeDrinks));
+  await emit(`seo/${RANK_HOST}/llms.txt`, rankLlmsTxt(rankBoards, cafeDrinks, cafeBrands));
 
   await writeAdsTxt();
 }
@@ -2268,6 +2273,38 @@ async function fetchCafeDrinkComparisons() {
   return drinks;
 }
 
+/** 브랜드별 음료 목록 — 화면(`/cafe/brand/:slug`)과 같은 목록 API 의 메뉴별 대표 레시피를 싣는다. */
+export async function fetchCafeBrandMenus() {
+  const brands = await getJson('/api/v1/ranking/cafe/brands');
+  const listed = [];
+  for (const brand of Array.isArray(brands) ? brands : []) {
+    const page = await getJson(`/api/v1/ranking/cafe/drinks?brand=${encodeURIComponent(brand.brandSlug)}&grouped=true&size=200`);
+    const menus = (page?.brandGroups ?? []).flatMap((group) => group.menus ?? []).map((menu) => menu.representative).filter(Boolean);
+    // 표의 줄 수가 서버가 센 메뉴 수와 다르면 일부가 빠진 표다 — 그대로 내보내지 않는다.
+    if (page?.menuCount != null && page.menuCount !== menus.length) {
+      throw new Error(`${brand.brandSlug} 메뉴 ${page.menuCount}종 가운데 ${menus.length}종만 받았습니다`);
+    }
+    // 공개할 음료가 없는 브랜드는 주소를 만들지 않는다.
+    if (menus.length > 0) {
+      listed.push({ brandSlug: brand.brandSlug, brandName: brand.brandName, checkedAt: brand.checkedAt, sourceUrls: brand.sourceUrls ?? [], menus: sortCafeBrandMenus(menus) });
+    }
+  }
+  return listed;
+}
+
+/**
+ * 화면의 브랜드 목록 기본 순서(1회 제공량 당류 낮은 순)와 같다. 여러 잔 분량 제품과 열량에 맞지 않는 당류,
+ * 밝히지 않은 값은 뒤로 보내고, 값이 같으면 음료 식별자순이다.
+ */
+export function sortCafeBrandMenus(menus) {
+  const sugar = (r) => (r.multiServing || r.sugarDoubtful || r.sugarG == null || !Number.isFinite(Number(r.sugarG)) ? null : Number(r.sugarG));
+  return [...menus].sort((a, b) => {
+    const l = sugar(a), r = sugar(b);
+    if (l === null || r === null) return l === null ? (r === null ? String(a.drinkKey).localeCompare(String(b.drinkKey)) : 1) : -1;
+    return l - r || String(a.drinkKey).localeCompare(String(b.drinkKey));
+  });
+}
+
 export function cafeDrinkPath(drinkName) {
   return `/cafe/drink/${encodeURIComponent(drinkName)}`;
 }
@@ -2278,7 +2315,7 @@ export function cafeDrinkLastmod(drink) {
   return dates.length ? dates.sort().at(-1) : undefined;
 }
 
-export function rankSitemapEntries(boards, cafeDrinks = []) {
+export function rankSitemapEntries(boards, cafeDrinks = [], cafeBrands = []) {
   const cafeLastmod = cafeDrinks.map(cafeDrinkLastmod).filter(Boolean).sort().at(-1);
   return [
     { loc: rankUrl('/'), priority: '0.9' },
@@ -2286,6 +2323,7 @@ export function rankSitemapEntries(boards, cafeDrinks = []) {
     { loc: rankUrl('/cafe'), priority: '0.7', lastmod: cafeLastmod },
     { loc: rankUrl('/prompts'), priority: '0.7' },
     ...cafeDrinks.map((d) => ({ loc: rankUrl(cafeDrinkPath(d.drinkName)), priority: '0.6', lastmod: cafeDrinkLastmod(d) })),
+    ...cafeBrands.map((b) => ({ loc: rankUrl(cafeBrandPath(b.brandSlug)), priority: '0.6', lastmod: b.checkedAt })),
     ...boards.map((b) => ({ loc: rankUrl(`/boards/${b.slug}`), priority: '0.6' })),
   ];
 }
@@ -2297,7 +2335,7 @@ export function rankSitemapEntries(boards, cafeDrinks = []) {
  * 내보내면 크롤러가 어제 값을 오늘 문서로 읽는다. 주소는 sitemap 이 알리고, 내용은
  * 라우트 + useSeo 가 채운다.
  */
-async function renderRankHub(shell, boards = [], cafeDrinks = []) {
+async function renderRankHub(shell, boards = [], cafeDrinks = [], cafeBrands = []) {
   const meta = rankHubMeta();
   // 보드 링크는 제목·범위만 싣는다 — 값(가격·순위)은 매일 바뀌어 프리렌더에 굳히면 크롤러가
   // 어제 값을 오늘 문서로 읽는다. 주소를 아는 것과 값을 아는 것은 다른 일이다.
@@ -2336,7 +2374,11 @@ async function renderRankHub(shell, boards = [], cafeDrinks = []) {
       '<p>리뷰 세 개부터 같은 분야 안에서 평점 평균과 리뷰 수로 비교합니다. 리뷰가 적거나 없는 글은 순위 미정으로 표시합니다. 분야·역할은 본인 소개이며 검증된 전문가 자격이 아닙니다.</p>' +
       '<p><a href="/prompts/new">프롬프트 공유하기</a> · <a href="/">랭킹 홈</a></p>'),
   }));
-  await emit(`prerender/_hosts/${RANK_HOST}/cafe.html`, renderCafeHtml(shell, cafeDrinks));
+  await emit(`prerender/_hosts/${RANK_HOST}/cafe.html`, renderCafeHtml(shell, cafeDrinks, cafeBrands));
+  for (const brand of cafeBrands) {
+    if (!/^[a-z0-9-]+$/.test(brand.brandSlug)) continue;
+    await emit(`prerender/_hosts/${RANK_HOST}/cafe/brand/${brand.brandSlug}.html`, renderCafeBrandHtml(shell, brand, cafeBrands));
+  }
   for (const drink of cafeDrinks) {
     // nginx 는 디코딩한 경로로 파일을 찾는다 — 파일 이름은 음료명 그대로다.
     if (drink.drinkName.includes('/')) continue;
@@ -2352,13 +2394,21 @@ function cafeDrinkLinks(cafeDrinks = []) {
   return `<h2>많이 비교하는 음료</h2><ul>${items}</ul>`;
 }
 
+function cafeBrandLinks(cafeBrands = [], except = undefined) {
+  const items = cafeBrands
+    .filter((b) => b.brandSlug !== except)
+    .map((b) => `<li><a href="${escapeHtml(cafeBrandPath(b.brandSlug))}">${escapeHtml(b.brandName)} 음료</a></li>`)
+    .join('');
+  return items ? `<h2>${except ? '다른 브랜드' : '브랜드별 음료'}</h2><ul>${items}</ul>` : '';
+}
+
 /** Host-scoped route HTML follows ADR-0062's nginx _hosts/$host lookup. */
-export function renderCafeHtml(shell, cafeDrinks = []) {
+export function renderCafeHtml(shell, cafeDrinks = [], cafeBrands = []) {
   const meta = cafeMeta();
   return compose(shell, {
     lang: 'ko', title: meta.title, description: meta.description, canonical: meta.canonical,
     siteName: RANK_SITE_NAME, image: meta.image, jsonLd: meta.jsonLd,
-    body: shellBody('<h1>카페 음료 성분 비교</h1><p>' + escapeHtml(meta.description) + '</p><h2>당류, 카페인, 칼로리 한눈에 비교해 보세요!</h2><p><a href="/cafe/search">음료 검색</a> · <a href="/cafe/filter">조건별로 찾아보기</a></p>' + cafeDrinkLinks(cafeDrinks) + '<p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p>'),
+    body: shellBody('<h1>카페 음료 성분 비교</h1><p>' + escapeHtml(meta.description) + '</p><h2>당류, 카페인, 칼로리 한눈에 비교해 보세요!</h2><p><a href="/cafe/search">음료 검색</a> · <a href="/cafe/filter">조건별로 찾아보기</a></p>' + cafeDrinkLinks(cafeDrinks) + cafeBrandLinks(cafeBrands) + '<p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p>'),
   });
 }
 
@@ -2370,6 +2420,39 @@ function cafeCaffeineText(row) {
 
 function cafeAmount(value, unit) {
   return value == null ? '미공개' : `${Number(value)}${unit}`;
+}
+
+/**
+ * 한 브랜드의 음료 목록 — 메뉴마다 대표 레시피 한 줄. 상표 안내와 자료 출처를 함께 싣는다.
+ * 화면은 온도·사이즈별 레시피를 모두 세므로 표에 개수를 적지 않는다(적으면 화면의 개수와 어긋난다).
+ */
+export function renderCafeBrandHtml(shell, brand, cafeBrands = []) {
+  const meta = cafeMeta({ brand: { slug: brand.brandSlug, name: brand.brandName } });
+  const rows = brand.menus
+    .map((r) => {
+      const basis = [r.temperature, r.sizeLabel, r.cupVolumeMl != null ? `${Number(r.cupVolumeMl)}ml` : null, r.multiServing ? '여러 잔 분량' : null].filter(Boolean).join(' · ');
+      return `<tr><th scope="row">${escapeHtml(r.menuName ?? '')}</th><td>${escapeHtml(basis || '기본')}</td>` +
+        `<td>${escapeHtml(cafeCaffeineText(r))}</td><td>${escapeHtml(r.sugarDoubtful ? '확인 필요' : cafeAmount(r.sugarG, 'g'))}</td><td>${escapeHtml(cafeAmount(r.kcal, 'kcal'))}</td></tr>`;
+    })
+    .join('');
+  const sources = [...new Set((brand.sourceUrls ?? []).map((url) => { try { return new URL(url).origin; } catch { return null; } }).filter(Boolean))].slice(0, 3)
+    .map((origin) => `<a href="${escapeHtml(origin)}" rel="nofollow noopener">${escapeHtml(origin.replace(/^https?:\/\/(www\.)?/, ''))}</a>`)
+    .join(' · ');
+  return compose(shell, {
+    lang: 'ko', title: meta.title, description: meta.description, canonical: meta.canonical,
+    siteName: RANK_SITE_NAME, image: meta.image, jsonLd: meta.jsonLd,
+    body: shellBody(
+      `<h1>${escapeHtml(brand.brandName)} 음료 비교</h1><p>${escapeHtml(meta.description)}</p>` +
+        `<table><caption>${escapeHtml(brand.brandName)} 음료 · 메뉴마다 온도·사이즈 한 가지 · 1회 제공량 기준 · 당류 낮은 순</caption>` +
+        `<thead><tr><th scope="col">음료</th><th scope="col">온도·사이즈</th><th scope="col">카페인</th><th scope="col">당류</th><th scope="col">칼로리</th></tr></thead>` +
+        `<tbody>${rows}</tbody></table>` +
+        '<p>공식 기본 레시피 기준 · 미공개는 0이 아닙니다. 디카페인은 0mg와 다릅니다.</p>' +
+        (sources ? `<p>자료 출처: ${sources}${brand.checkedAt ? ` · 확인일 ${escapeHtml(brand.checkedAt)}` : ''}</p>` : '') +
+        '<p>상호와 로고는 각 권리자의 상표이며 브랜드와 제휴하지 않습니다.</p>' +
+        cafeBrandLinks(cafeBrands, brand.brandSlug) +
+        '<p><a href="/cafe">카페 음료 성분 비교</a> · <a href="/cafe/search">음료 검색</a></p>',
+    ),
+  });
 }
 
 /** 음료 하나의 카페별 비교 — 화면(`/cafe/drink/:name`)과 같은 비교 API 의 대표 메뉴를 표로 싣는다. */
@@ -2423,9 +2506,10 @@ async function renderAdsConsoleShell(shell) {
  * rank 의 AEO 진입 문서. 6개 색인 호스트 중 유일하게 없었다 (2026-09-13 실측 404).
  * 보드 목록은 sitemap 이 갖고, 여기는 무엇을 어디서 보면 되는지만 적는다.
  */
-function rankLlmsTxt(boards = [], cafeDrinks = []) {
+function rankLlmsTxt(boards = [], cafeDrinks = [], cafeBrands = []) {
   const list = boards.slice(0, 40).map((b) => `- [${b.title}](${rankUrl(`/boards/${b.slug}`)})`).join('\n');
   const drinks = cafeDrinks.map((d) => `- [${d.drinkName} 카페별 비교](${rankUrl(cafeDrinkPath(d.drinkName))})`).join('\n');
+  const brands = cafeBrands.map((b) => `- [${b.brandName} 음료](${rankUrl(cafeBrandPath(b.brandSlug))})`).join('\n');
   return [
     `# ${RANK_SITE_NAME}`,
     '',
@@ -2443,6 +2527,7 @@ function rankLlmsTxt(boards = [], cafeDrinks = []) {
     '- 순위는 현재값이 아니라 스냅샷 원장이다 — 등락은 이전 스냅샷과의 차이다',
     '',
     ...(drinks ? ['## 카페 음료 비교', drinks, ''] : []),
+    ...(brands ? ['## 카페 브랜드별 음료', brands, ''] : []),
     ...(list ? ['## 보드', list, ''] : []),
   ].join('\n');
 }

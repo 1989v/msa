@@ -1637,14 +1637,18 @@ export function peerPromptsMeta() {
  */
 export const CAFE_INDEX_MIN_BRANDS = 5;
 
+/** 한 브랜드의 음료 목록 주소. 브랜드 식별자는 영문 소문자·숫자·하이픈뿐이다. */
+export const cafeBrandPath = (slug) => `/cafe/brand/${slug}`;
+
 const CAFE_HUB_NAME = '카페 음료 성분 비교';
 const cafeTrail = (...rest) => breadcrumbJsonLd('ko', [{ name: RANK_SITE_NAME, url: rankUrl('/') }, { name: CAFE_HUB_NAME, url: rankUrl('/cafe') }, ...rest]);
 
 /** Cafe owns its canonical entry; query combinations and individual variants stay out of the index.
  * `detailName` 은 상세 화면의 브랜드와 메뉴 이름이다. 상세는 색인하지 않고 탭 제목과 공유 제목만 음료에 맞춘다.
- * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number, detailName?: string }} options
+ * `brand` 는 한 브랜드의 음료 목록(`/cafe/brand/:slug`)이다. 이름을 아직 모르면 제목은 그대로 두고 대표 주소만 브랜드 주소로 둔다.
+ * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number, detailName?: string, brand?: { slug: string, name?: string } }} options
  */
-export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0, detailName = undefined } = {}) {
+export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0, detailName = undefined, brand = undefined } = {}) {
   if (drinkName) {
     const canonical = rankUrl(`/cafe/drink/${encodeURIComponent(drinkName)}`);
     return {
@@ -1654,6 +1658,17 @@ export function cafeMeta({ filtered = false, detail = false, drinkKey = undefine
       noindex: filtered || brandCount < CAFE_INDEX_MIN_BRANDS,
       image: ogCardUrl(RANK_ORIGIN, 'rank'),
       jsonLd: [cafeTrail({ name: `${drinkName} 카페별 비교`, url: canonical })],
+    };
+  }
+  if (brand && !detail) {
+    const canonical = rankUrl(cafeBrandPath(brand.slug));
+    return {
+      title: brand.name ? `${brand.name} 음료 칼로리·카페인·당류 | 1989v 랭킹` : '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
+      description: `${brand.name ?? '카페'} 음료의 칼로리·당류·카페인을 한눈에 비교합니다. 브랜드와 식약처가 공개한 영양정보를 1회 제공량과 100ml 기준으로 확인하세요.`,
+      canonical,
+      noindex: filtered,
+      image: ogCardUrl(RANK_ORIGIN, 'rank'),
+      jsonLd: filtered || !brand.name ? [] : [cafeTrail({ name: `${brand.name} 음료`, url: canonical })],
     };
   }
   return {

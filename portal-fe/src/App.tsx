@@ -343,6 +343,7 @@ function App() {
           {rankRoutesEnabled && <Route path="/cafe/filter" element={<CafePage />} />}
           {rankRoutesEnabled && <Route path="/cafe/results" element={<CafePage />} />}
           {rankRoutesEnabled && <Route path="/cafe/drink/:drinkName" element={<CafePage />} />}
+          {rankRoutesEnabled && <Route path="/cafe/brand/:brandSlug" element={<CafePage />} />}
           {rankRoutesEnabled && <Route path="/cafe/drinks/:drinkKey" element={<CafePage />} />}
           {rankRoutesEnabled && <Route path="/boards/:slug" element={<RankBoardPage />} />}
           {/* 광고주 콘솔 — apex 는 서브도메인으로 넘긴다 (ADR-0098) */}

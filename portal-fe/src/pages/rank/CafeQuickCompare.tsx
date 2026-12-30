@@ -38,6 +38,7 @@ import {
   Heart,
 } from "lucide-react";
 import CafeHomeCuration from "./CafeHomeCuration";
+import { cafeBrandPath } from "../../seo/copy.mjs";
 import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
 import { matchesCafeMilkFilter, cafeMilkEmptyMessage } from "./cafeMilkOptions";
@@ -673,7 +674,7 @@ export default function CafeQuickCompare({
                   searchInput.current?.focus();
                 }}
               >
-                {filters.q ?? "조건별 음료"} 비교
+                {filters.q ?? (onlyBrandName ? `${onlyBrandName} 음료` : "조건별 음료")} 비교
               </button>
             </h1>
             <button
@@ -682,7 +683,7 @@ export default function CafeQuickCompare({
               aria-pressed={searchIsSaved}
               onClick={() =>
                 savedSearches.toggle({
-                  query: filters.q ?? "조건별 음료",
+                  query: filters.q ?? (onlyBrandName ? `${onlyBrandName} 음료` : "조건별 음료"),
                   href: savedHref,
                 })
               }
@@ -871,7 +872,7 @@ export default function CafeQuickCompare({
               <ChevronRight size={22} />
             </button>
             <CafeRelatedDrinks title="많이 비교하는 음료" limit={12} />
-            {(!desktop || brands.isPending || brands.isError || !!brands.data?.length) && <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-quick-chips" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <button key={brand.brandSlug} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName}</button>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>}
+            {(!desktop || brands.isPending || brands.isError || !!brands.data?.length) && <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-brand-links" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <Link key={brand.brandSlug} to={cafeBrandPath(brand.brandSlug)}>{brand.brandName}</Link>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>}
           </div>
         </>
       )}

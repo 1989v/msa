@@ -118,6 +118,7 @@ function setup(path = "/cafe", props: Parameters<typeof CafePage>[0] = {}) {
             path="/cafe/drinks/:drinkKey"
             element={<CafePage {...props} />}
           />
+          <Route path="/cafe/brand/:brandSlug" element={<CafePage {...props} />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -1261,5 +1262,30 @@ it('shows a way back to the top only after a long scroll down a result list', as
   expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
   scrollTo.mockRestore();
+});
+
+it('opens a brand address as that cafe list with its own title, canonical and index rule', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디', drinkName: '딸기스무디' })], totalElements: 1, page: 0, size: 20 });
+  const router = setup('/cafe/brand/a');
+  await waitFor(() => expect(router.state.location.pathname).toBe('/cafe'));
+  expect(new URLSearchParams(router.state.location.search).getAll('brand')).toEqual(['a']);
+  await waitFor(() => expect(document.title).toBe('브랜드 음료 칼로리·카페인·당류 | 1989v 랭킹'));
+  expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://rank.1989v.com/cafe/brand/a');
+  expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  expect(await screen.findByRole('heading', { level: 1, name: /브랜드 음료 비교/ })).toBeVisible();
+  await act(async () => router.navigate(`/cafe${router.state.location.search}&temperature=HOT`));
+  await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow'));
+});
+
+it('keeps a brand address that is not in the brand list out of the index', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 20 });
+  setup('/cafe/brand/unknown-cafe');
+  await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow'));
+  expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹');
+});
+
+it('links the detail brand row and the home brand list to the brand page', async () => {
+  setup('/cafe/drinks/key');
+  expect(await screen.findByRole('link', { name: '브랜드 음료 전체' })).toHaveAttribute('href', '/cafe/brand/a');
 });
 

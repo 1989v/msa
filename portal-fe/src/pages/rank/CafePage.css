@@ -966,3 +966,8 @@
 /* 비교함은 한 줄로 접힌 채 시작한다. */
 .cafe-page .cafe-compare-tray--compact > span { flex: 1 1 auto; }
 .cafe-page .cafe-summary-metric strong small, .cafe-page .cafe-advanced > summary { font-size: .75rem; }
+
+/* 홈의 브랜드 둘러보기는 브랜드별 음료 주소로 가는 링크다. */
+.cafe-brand-links { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
+.cafe-brand-links a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: 999px; background: var(--cafe-surface); color: var(--cafe-text); font-size: .875rem; text-decoration: none; }
+.cafe-page .cafe-detail-facts dd a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; }

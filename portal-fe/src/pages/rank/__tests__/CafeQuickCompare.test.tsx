@@ -35,11 +35,12 @@ it('paginates complete brands with global extrema and direct HOT/ICE recipe disc
   expect(within(screen.getByRole('table')).queryByLabelText('당류 최저')).toBeNull();
   expect(screen.getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
 });
-it('browses brands directly without leaving a brand name as a drink filter', async () => {
+it('browses brands through links to each brand page instead of a drink name filter', async () => {
   setup('/cafe');
   fireEvent.click(screen.getByText('브랜드로 둘러보기'));
-  fireEvent.click(await screen.findByRole('button', { name: 'A브랜드' }));
-  await waitFor(() => expect(api.fetchCafeDrinks).toHaveBeenLastCalledWith(expect.objectContaining({ brand: ['a'], q: undefined, drinkName: undefined })));
+  const browse = screen.getByRole('navigation', { name: '전체 브랜드 둘러보기' });
+  expect(await within(browse).findByRole('link', { name: 'A브랜드' })).toHaveAttribute('href', '/cafe/brand/a');
+  expect(within(browse).queryByRole('button')).toBeNull();
 });
 it('brand autocomplete selects the canonical brand and clears stale drink identity', async () => {
   vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{ drinkName: '카페브랜드', brandSlug: 'cafe-brand', rowCount: 2, brandCount: 1 }]);
