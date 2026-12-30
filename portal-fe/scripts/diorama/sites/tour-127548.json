@@ -1,0 +1,23 @@
+{
+ "main": "imjingak-train",
+ "dist": 62,
+ "round": true,
+ "rises": [
+  0.3,
+  0.42
+ ],
+ "infill": false,
+ "height": {
+  "way/785176714": 13,
+  "way/785176724": 9,
+  "way/785176715": 8
+ },
+ "low": [
+  [
+   0,
+   0,
+   420,
+   6
+  ]
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "main": "morning-calm-beds",
+ "dist": 105,
+ "round": true,
+ "rises": [
+  0.4,
+  0.55
+ ],
+ "infill": false
+}

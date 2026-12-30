@@ -539,9 +539,9 @@ def hanbit():
     S=H.Scene(); g=S.g('b'); lathe(g,[(10.5,-1),(10.5,.7)],40,I['granite'],smooth=False); lathe(g,[(8.2,.6),(6.6,5.2),(5.1,11.),(4.2,18),(3.7,26),(3.6,33.5)],28,I['ashlar'],cap=False); lathe(g,[(3.6,33.2),(6.4,35.6),(9.0,36.8)],36,I['white'],cap=False); lathe(g,[(9.0,36.8),(9.5,38.),(9.5,40.6)],36,I['glass'],cap=False,smooth=False); lathe(g,[(9.8,40.5),(9.9,41.2),(8.2,42.6),(5.2,43.8),(3.5,44.6)],36,I['white'],cap=False); lathe(g,[(3.4,44.4),(2.9,56),(2.0,70),(1.0,83),(.18,93)],24,I['metal'],cap=False)
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
-RINGS=('ddp','lens','ring_wall','mass','gallery','villa','tube')
-import works
-MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE}
+RINGS=('ddp','lens','ring_wall','mass','gallery','villa','tube','rotunda')
+import works,sights
+MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE,**sights.MAKE}
 def resolve(path,sites,maps):
     """fill position, direction, size and outline of entries that name their source: from=[site, osm id] or [site, east, north]; face = rough direction of the front in degrees"""
     import json; from_=json.load; L=from_(open(path)); C={s['id']:s for s in from_(open(sites))}; D={}
@@ -571,7 +571,7 @@ def place(L,lat,lon,R,d):
         F,N,P=MAKE[l['make']](**a); t=np.radians(l.get('turn',-90))+np.pi/2; r=l.get('r') or max(float(np.abs(np.concatenate(m.v)[:,:2]).max()) for m in F.m.values() if m.v)
         foot=None
         if l['make'] not in('arcade','boardwalk','suspension','ring_wall','fall','rocks','stair_bridge','bridge','footbridge','ranks','court') and l.get('clear',True): v=np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v]); c_,s_=np.cos(t),np.sin(t); foot=cv2.convexHull((v@np.array([[c_,s_],[-s_,c_]])+[x,y]).astype(np.float32))
-        out.append(dict(id=l['id'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=[ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]] if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None))
+        out.append(dict(id=l['id'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=[ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]] if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
     return out
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))

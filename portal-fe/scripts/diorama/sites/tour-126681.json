@@ -1,0 +1,16 @@
+{
+ "main": "songsan-tombs",
+ "dist": 130,
+ "round": true,
+ "grass": [
+  [
+   40,
+   70,
+   130
+  ]
+ ],
+ "rises": [
+  0.3,
+  0.42
+ ]
+}

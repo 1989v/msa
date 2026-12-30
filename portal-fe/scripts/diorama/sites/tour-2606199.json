@@ -1,0 +1,10 @@
+{
+ "main": "yedang-bridge",
+ "dist": 330,
+ "round": true,
+ "rises": [
+  0.24,
+  0.34
+ ],
+ "infill": false
+}

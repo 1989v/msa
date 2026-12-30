@@ -10,7 +10,9 @@ JSON database under the same license. Geometry is not traced from commercial map
 
 Source extract: Geofabrik South Korea, 2026-12-23,
 https://download.geofabrik.de/asia/south-korea-261223.osm.pbf .
-The original PBF is available locally at `/tmp/jeju-source-1224/korea.osm.pbf`.
+The 77 places of the second selection come from the 2026-12-29 edition,
+https://download.geofabrik.de/asia/south-korea-261229.osm.pbf .
+The original PBF of the first selection is available locally at `/tmp/jeju-source-1224/korea.osm.pbf`.
 No contributor names, user identifiers, or changesets are retained.
 
 The site content ID `126508` matches the public service catalogue's 경복궁 record.
@@ -85,7 +87,13 @@ names. In particular 불국사 is 126166, 종묘 126510, 흥인지문 126514,
 감천문화마을 1997221, 수원 화성 125555, 전주 한옥마을 264284 and 하회마을 894027.
 광주/전남 use TourAPI area codes 5/38; 강원/전북 use current sido codes 51/52.
 
-All 105 sites have Korean and English names, service IDs and real OSM geometry.
+The second selection adds **77** places, mostly entries of the 2025-2026 list of
+100 representative Korean tourist attractions (한국관광 100선) that had no 3D map.
+갓바위 and 국립한글박물관 have no record in the service catalogue and are left out.
+Published now: **182** sites, 16,334,784 bytes of JSON, largest 663,195 bytes.
+The second selection is map-only: it has no narrated points.
+
+The counts below describe the first 105 sites, all with Korean and English names, service IDs and real OSM geometry.
 **144 bilingual narrated points at 27 sites** have matched source descriptions and
 real OSM positions. The other **78 sites are map-only**. Source-supported points
 are not invented to meet a quota. `coverage-report.json` lists the five missing
@@ -237,7 +245,7 @@ interior access or a surveyed viewpoint. Museum coordinates identify the buildin
 not individual indoor exhibits. No arbitrary entrance coordinates were added.
 
 `assemble.py --only <site-id> ...` updates named published records and preserves
-all other published site records; coverage is rebuilt from the final 105 sites.
+all other published site records; coverage is rebuilt from the sites of the first selection.
 Running without `--only` reproduces all selected sites from the curated and guide manifests, including guide removals and coordinate updates.
 
 Remaining Seoul map-only gaps: 명동, 광장시장, 남대문시장, 망원시장,
@@ -339,7 +347,7 @@ A site whose tourism coordinate points at a car park or ticket office carries `c
 ## Public derivative database and delivery
 
 `/dioramas/tours/index.json` is the complete machine-readable download index:
-105 scene files and `points.json`, with per-file SHA-256 digests and byte counts.
+182 scene files and `points.json`, with per-file SHA-256 digests and byte counts.
 `points.json` includes every published guide point's OSM identifier and derived
 WGS84 coordinates. The scene files include all published OSM geometry/attributes,
 origin, local projection and limitations. `/dioramas/tours/LICENSE.txt` identifies

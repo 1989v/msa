@@ -1,0 +1,46 @@
+{
+ "main": {
+  "at": [
+   -16,
+   8
+  ],
+  "r": 24,
+  "h": 17
+ },
+ "dist": 100,
+ "round": true,
+ "rises": [
+  0.16,
+  0.24
+ ],
+ "low": true,
+ "infill": false,
+ "front": -60,
+ "sides": [
+  0,
+  -25,
+  25,
+  -50,
+  50
+ ],
+ "plant": [
+  [
+   -20,
+   16,
+   "broadleaved",
+   2.5
+  ],
+  [
+   -31,
+   12,
+   "broadleaved",
+   2.1
+  ],
+  [
+   -11,
+   22,
+   "broadleaved",
+   2.0
+  ]
+ ]
+}

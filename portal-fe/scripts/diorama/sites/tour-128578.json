@@ -1,0 +1,22 @@
+{
+ "main": "gokseong-train",
+ "dist": 70,
+ "round": false,
+ "rises": [
+  0.3,
+  0.42
+ ],
+ "infill": false,
+ "height": {
+  "way/658672496": 7.5,
+  "way/1471873327": 5.5,
+  "way/1471873326": 5.5
+ },
+ "front": 49,
+ "sides": [
+  0,
+  -25,
+  25,
+  180
+ ]
+}

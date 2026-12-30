@@ -1,0 +1,9 @@
+{
+ "main": "big-o",
+ "dist": 230,
+ "round": true,
+ "rises": [
+  0.3,
+  0.42
+ ]
+}

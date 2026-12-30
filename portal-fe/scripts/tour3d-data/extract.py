@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extract OSM footprints, with no fabricated geometry. Python: osmium, shapely."""
-import argparse, json, math
+import argparse, json, math, re
 from pathlib import Path
 import osmium
 from shapely.geometry import shape, box, mapping
@@ -37,9 +37,14 @@ class Extract(osmium.SimpleHandler):
         try:self.keep(('way/' if a.from_way() else 'relation/')+str(a.orig_id()),shape(json.loads(self.factory.create_multipolygon(a))),t,kind)
         except (RuntimeError,ValueError):pass
 
+def edition(pbf):
+    """Date and address of the Geofabrik extract, read from its file name south-korea-YYMMDD.osm.pbf"""
+    d=re.search(r'south-korea-(\d\d)(\d\d)(\d\d)\.osm\.pbf$',str(pbf))
+    if not d:raise SystemExit('Keep the dated Geofabrik file name: south-korea-YYMMDD.osm.pbf')
+    return {'extractUrl':f'https://download.geofabrik.de/asia/{d[0]}','extractDate':'20'+'-'.join(d.groups())}
 def flat(coords):return [round(n,2) for xy in coords for n in xy[:2]]
-def export(h):
-    out={'buildings':[],'paths':[],'areas':[],'source':{'name':'© OpenStreetMap contributors','url':'https://www.openstreetmap.org/copyright','license':'ODbL-1.0','licenseUrl':'https://opendatacommons.org/licenses/odbl/1-0/','extractUrl':'https://download.geofabrik.de/asia/south-korea-261223.osm.pbf','extractDate':'2026-12-23'},'origin':{'lat':h.site['lat'],'lon':h.site['lon']},'radius':h.site['radius'],'coordinateSystem':'x east, z south; metres; local equirectangular','limitations':['OSM footprints are not surveyed building dimensions.','Building heights are included only when tagged; terrain elevation is unavailable.']}
+def export(h,pbf):
+    out={'buildings':[],'paths':[],'areas':[],'source':{'name':'© OpenStreetMap contributors','url':'https://www.openstreetmap.org/copyright','license':'ODbL-1.0','licenseUrl':'https://opendatacommons.org/licenses/odbl/1-0/',**edition(pbf)},'origin':{'lat':h.site['lat'],'lon':h.site['lon']},'radius':h.site['radius'],'coordinateSystem':'x east, z south; metres; local equirectangular','limitations':['OSM footprints are not surveyed building dimensions.','Building heights are included only when tagged; terrain elevation is unavailable.']}
     for f in h.features.values():
         g=f['geometry'];t=f['tags'];kind=f['kind'];meta={'osm':f['osm']}
         if t.get('tunnel')=='yes' or t.get('location')=='underground': continue
@@ -67,7 +72,7 @@ def export(h):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('pbf');p.add_argument('--site',default='gyeongbokgung');args=p.parse_args()
     root=Path(__file__).resolve().parents[2];sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text());site=next(s for s in sites if s['id']==args.site);site={**site,**site.get('center',{})}
-    h=Extract(site);h.apply_file(args.pbf,locations=True,idx='flex_mem');out=export(h)
+    h=Extract(site);h.apply_file(args.pbf,locations=True,idx='flex_mem');out=export(h,args.pbf)
     dest=root/'public/dioramas/tours'/f"{site['id']}.json";dest.write_text(json.dumps(out,ensure_ascii=False,separators=(',',':'))+'\n')
     evidence={'site':site['id'],'features':list(h.features.values())};(Path('/tmp/kr-travel-1228/tour3d')/f"{site['id']}-evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,separators=(',',':'))+'\n')
     print(json.dumps({'site':site['id'],'buildings':len(out['buildings']),'paths':len(out['paths']),'areas':len(out['areas'])}))

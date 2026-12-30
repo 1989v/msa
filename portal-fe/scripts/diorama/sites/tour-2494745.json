@@ -1,0 +1,18 @@
+{
+ "main": "bachae-rock",
+ "dist": 170,
+ "round": true,
+ "rises": [
+  0.22,
+  0.34
+ ],
+ "infill": false,
+ "front": 60,
+ "sides": [
+  0,
+  -20,
+  20,
+  -40,
+  40
+ ]
+}

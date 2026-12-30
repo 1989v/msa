@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { placeHreflangAlternates, placeHubMeta, placeUrl } from '../copy.mjs';
+import sites from '../../pages/place/tour3d/sites.json';
 import { placeHubPages, placeHubSitemapEntries } from '../../../scripts/prerender-seo.mjs';
 import { extractRoutes, permitsRoute } from '../../../scripts/spa-routes.mjs';
 const langs = ['ko','en','ja','zh-CN'];
@@ -23,9 +24,9 @@ describe('four-language travel hubs', () => {
       expect(doc.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(placeUrl(lang));
       expect([...doc.querySelectorAll('link[hreflang]')].map(el => el.getAttribute('hreflang'))).toEqual([...langs,'x-default']);
       if (index>1) {
-        expect(doc.querySelectorAll('main li a')).toHaveLength(105);
+        expect(doc.querySelectorAll('main li a')).toHaveLength(sites.length);
         expect(doc.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(lang==='ja'?'ja_JP':'zh_CN');
-        expect(doc.querySelector('main')?.textContent).toContain('105');
+        expect(doc.querySelector('main')?.textContent).toContain(String(sites.length));
         expect(doc.querySelector('link[type="application/rss+xml"]')).toBeNull();
       }
     }

@@ -1,0 +1,10 @@
+{
+ "main": "hantan-walk",
+ "dist": 250,
+ "round": true,
+ "rises": [
+  0.35,
+  0.5
+ ],
+ "infill": false
+}

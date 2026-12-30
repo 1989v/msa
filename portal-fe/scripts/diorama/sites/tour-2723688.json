@@ -1,0 +1,27 @@
+{
+ "main": {
+  "at": [
+   0,
+   0
+  ],
+  "r": 60,
+  "h": 10
+ },
+ "dist": 150,
+ "round": true,
+ "forest": false,
+ "grass": true,
+ "reeds": [
+  [
+   0,
+   0,
+   150
+  ]
+ ],
+ "reed": 1.5,
+ "rises": [
+  0.3,
+  0.42
+ ],
+ "infill": false
+}

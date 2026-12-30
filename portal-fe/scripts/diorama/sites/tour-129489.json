@@ -1,0 +1,9 @@
+{
+ "main": "german-village",
+ "dist": 300,
+ "round": true,
+ "rises": [
+  0.42,
+  0.55
+ ]
+}

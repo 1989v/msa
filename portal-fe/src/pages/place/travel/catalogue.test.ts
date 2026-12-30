@@ -4,7 +4,7 @@ import { languagePath } from './paths';
 import { sites } from '../tour3d/catalogue';
 describe('localized travel catalogue', () => {
   it('has original Japanese and simplified Chinese names for every guide', () => {
-    expect(sites).toHaveLength(105);
+    expect(sites).toHaveLength(182);
     for (const site of sites) for (const lang of ['ja', 'zh-CN'] as const) {
       expect(siteTitle(site, lang)).not.toBe(site.titleEn);
       expect(searchSites(siteTitle(site, lang)).some(result => result.id === site.id)).toBe(true);

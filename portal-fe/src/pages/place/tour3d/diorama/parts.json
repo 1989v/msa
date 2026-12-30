@@ -65,5 +65,8 @@
   "gulttuk": ["굴뚝", "煙突", "Chimney", "온돌방의 연기를 내보냅니다. 왕비의 처소와 대비전에서는 벽돌로 쌓고 무늬를 넣어 뜰을 꾸몄습니다.", "Carries away smoke from the heated floors. In the queens’ quarters chimneys were built of patterned brick to decorate the garden."],
   "hwagye": ["화계", "花階", "Terraced flower bed", "비탈을 계단처럼 돌로 쌓고 꽃과 나무를 심은 뜰입니다.", "A slope built up in stone steps and planted with flowers and shrubs."],
   "haetae": ["해치", "獬豸", "Haechi", "옳고 그름을 가린다는 상상 속 동물입니다. 궁궐 앞에 세워 드나드는 관리를 경계했습니다.", "A mythical beast said to tell right from wrong, placed before the palace as a warning to officials."],
-  "pumgyeseok": ["품계석", "品階石", "Rank stone", "관리들이 품계에 따라 설 자리를 표시한 돌입니다. 큰 의식 때 이 돌에 맞춰 줄을 섰습니다.", "Marks where officials of each rank stood during state ceremonies."]
+  "pumgyeseok": ["품계석", "品階石", "Rank stone", "관리들이 품계에 따라 설 자리를 표시한 돌입니다. 큰 의식 때 이 돌에 맞춰 줄을 섰습니다.", "Marks where officials of each rank stood during state ceremonies."],
+  "namchang": ["남창", "南窓", "South window", "첨성대 가운데 높이에 남쪽으로 낸 네모난 창입니다. 사다리를 걸치고 이곳으로 드나들었다고 전합니다.", "A square opening halfway up Cheomseongdae, facing south. People are said to have climbed a ladder and entered through it."],
+  "jeongjaseok": ["정자석", "井字石", "Interlocking top stones", "첨성대 꼭대기에 두 단으로 얹은 긴 돌입니다. 네 돌이 맞물린 모양이 우물 정(井) 자와 같아 붙은 이름입니다.", "Long stones laid in two tiers at the top of Cheomseongdae. The four stones interlock in the shape of the character 井, meaning a well."],
+  "gyogak": ["교각", "橋脚", "Bridge pier", "다리 상판을 받치는 기둥입니다. 월정교에서는 물살을 가르도록 배 모양으로 쌓은 돌 교각을 볼 수 있습니다.", "A pier that carries the deck of a bridge. At Woljeonggyo the stone piers are shaped like boats to part the current."]
 }

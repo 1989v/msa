@@ -1,0 +1,26 @@
+{
+ "main": {
+  "at": [
+   200,
+   -220
+  ],
+  "r": 70,
+  "h": 50
+ },
+ "dist": 330,
+ "front": -15,
+ "sides": [
+  0,
+  -20,
+  20,
+  -40,
+  40
+ ],
+ "rises": [
+  0.14,
+  0.24
+ ],
+ "infill": false,
+ "forest": false,
+ "grass": true
+}

@@ -1,0 +1,11 @@
+{
+ "main": "seoseokdae",
+ "dist": 120,
+ "round": true,
+ "forest": false,
+ "grass": true,
+ "rises": [
+  0.24,
+  0.36
+ ]
+}

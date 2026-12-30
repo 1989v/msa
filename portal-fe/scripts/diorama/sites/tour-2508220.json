@@ -1,0 +1,10 @@
+{
+ "infill": false,
+ "main": "baekdu-beds",
+ "dist": 120,
+ "round": true,
+ "rises": [
+  0.34,
+  0.46
+ ]
+}

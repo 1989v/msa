@@ -1,0 +1,12 @@
+{
+ "main": "museum-san",
+ "dist": 170,
+ "infill": false,
+ "clear": [
+  [
+   5,
+   -70,
+   45
+  ]
+ ]
+}

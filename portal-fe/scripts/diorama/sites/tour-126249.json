@@ -1,0 +1,10 @@
+{
+ "main": "gangcheon-bridge",
+ "dist": 120,
+ "round": true,
+ "rises": [
+  0.24,
+  0.34
+ ],
+ "infill": false
+}

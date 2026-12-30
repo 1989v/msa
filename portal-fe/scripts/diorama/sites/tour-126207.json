@@ -1,0 +1,16 @@
+{
+ "main": "cheomseongdae",
+ "dist": 42,
+ "round": true,
+ "grass": [
+  [
+   20,
+   41,
+   90
+  ]
+ ],
+ "rises": [
+  0.22,
+  0.32
+ ]
+}

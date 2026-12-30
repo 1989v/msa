@@ -11,13 +11,15 @@ SOURCE = 'https://download.geofabrik.de/asia/south-korea-261223.osm.pbf'
 NOTICE = {'name': '© OpenStreetMap contributors', 'url': 'https://www.openstreetmap.org/copyright',
           'license': 'ODbL-1.0', 'licenseUrl': LICENSE, 'extractDate': '2026-12-23', 'extractUrl': SOURCE}
 
+EDITION = ('extractDate', 'extractUrl')  # a place added later comes from a later extract
+
 def publish():
     sites = json.loads((ROOT / 'src/pages/place/tour3d/sites.json').read_text())
     entries = []
     for site in sites:
         path = PUBLIC / f"{site['id']}.json"
         data = json.loads(path.read_text())
-        data['source'] = {**data.get('source', {}), **NOTICE}
+        data['source'] = {**data['source'], **{k: v for k, v in NOTICE.items() if k not in EDITION}}
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
         entries.append({'id': site['id'], 'url': f"/dioramas/tours/{path.name}",
                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'bytes': path.stat().st_size})
@@ -41,7 +43,9 @@ def verify():
         path = PUBLIC / entry['url'].split('/')[-1]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == entry['sha256'], path
         assert path.stat().st_size == entry['bytes'], path
-        assert json.loads(path.read_text())['source'] == NOTICE, path
+        source = json.loads(path.read_text())['source']
+        assert {**source, **{k: NOTICE[k] for k in EDITION}} == NOTICE, path
+        assert source['extractUrl'].endswith(source['extractDate'].replace('-', '')[2:] + '.osm.pbf'), path
     points = json.loads((PUBLIC / 'points.json').read_text())['sites']
     assert points == [{'id': s['id'], 'origin': s.get('center') or {'lat': s['lat'], 'lon': s['lon']},
         'points': [{k: p[k] for k in ('id', 'lat', 'lon')} for p in s['points']]} for s in sites]

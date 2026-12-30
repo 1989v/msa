@@ -86,7 +86,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
       object.castShadow = !backdrop && !/^leaf/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
-      object.customDepthMaterial = alphaDepth;
+      object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
       object.userData.node = mesh.node;
       if (object instanceof THREE.InstancedMesh && /^tree/.test(mesh.name)) {
@@ -238,7 +238,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
 
   return {
     root, nodes, parts, heightAt,
-    detailed: (i) => near.has(i),
+    // A structure without a close-up file is already complete in the first one.
+    detailed: (i) => near.has(i) || !header.near?.[nodes[i].id],
     view: { eye: toView([v[0], v[1], v[2]]), target: toView([v[3], v[4], v[5]]) }, radius, backdrop: surface.dome, trees: { group: forest, measure: foliage.measure },
     update(camera, target) {
       const distance = camera.position.distanceTo(target);

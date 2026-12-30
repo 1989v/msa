@@ -1,0 +1,19 @@
+{
+ "main": "jangtaesan-tower",
+ "dist": 120,
+ "round": false,
+ "pine": 1.0,
+ "rises": [
+  0.34,
+  0.46
+ ],
+ "infill": false,
+ "front": 100,
+ "sides": [
+  0,
+  -30,
+  30,
+  -60,
+  60
+ ]
+}

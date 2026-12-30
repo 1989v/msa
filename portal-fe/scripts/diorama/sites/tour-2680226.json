@@ -1,0 +1,10 @@
+{
+ "main": "dragon-castle",
+ "dist": 190,
+ "round": true,
+ "rises": [
+  0.34,
+  0.46
+ ],
+ "infill": false
+}

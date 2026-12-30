@@ -1,0 +1,10 @@
+{
+ "main": "dokkaebi-sky",
+ "dist": 230,
+ "round": true,
+ "low": true,
+ "rises": [
+  0.35,
+  0.5
+ ]
+}

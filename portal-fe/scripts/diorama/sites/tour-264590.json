@@ -1,0 +1,28 @@
+{
+ "main": {
+  "at": [
+   0,
+   0
+  ],
+  "r": 330,
+  "h": 110
+ },
+ "dist": 900,
+ "round": true,
+ "rises": [
+  0.42,
+  0.55
+ ],
+ "infill": false,
+ "suburbs": 0,
+ "forest": false,
+ "grass": true,
+ "crag": [
+  [
+   0,
+   0,
+   360,
+   16
+  ]
+ ]
+}

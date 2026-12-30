@@ -16,6 +16,7 @@ export DIORAMA_NODE=<node_modules 가 있는 폴더>   # sharp, meshoptimizer
 ```
 
 - 지도: `https://download.geofabrik.de/asia/south-korea-latest.osm.pbf`
+- 표고 타일은 장소가 있는 칸을 모두 받는다. 동해안에는 `n37e129` 도 필요하다. 없는 칸은 경고 없이 높이 0 이 된다.
 - 표고: `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E126_00_DEM/…_DEM.tif`
 
 ## 한 곳을 굽고 묶기
@@ -39,6 +40,7 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `hanok.py` | 칸 수와 지붕 형식을 받아 전통 건물을 만든다 |
 | `geunjeongjeon.py` `gjj_hall.py` `gjj_yard.py` | 근정전과 월대. 하한선이 되는 모형 |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
+| `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
 | `gallery.py` | 회랑과 행각. 조각난 외곽선을 중심선으로 잇고 모서리에서 지붕을 맞춘다 |
 | `works.py` | 다리, 굴뚝, 품계석, 해치, 월대, 난간, 연못과 물길 |
@@ -65,5 +67,7 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `clear` `trees` `pine` `forest` | 나무를 비울 곳, 심는 수, 소나무 비율, 숲 자료를 쓸지 |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
+
+| `plant` | 직접 심는 나무. `[동, 북, 잎 종류, 크기]` 또는 가로수 `{line, off, step, leaf, scale}` |
 
 좌표는 지도 중심에서 잰 미터다. 동쪽과 북쪽이 양수다.

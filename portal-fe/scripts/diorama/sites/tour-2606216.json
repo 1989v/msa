@@ -1,0 +1,9 @@
+{
+ "main": "samcheonpo-bridge",
+ "dist": 560,
+ "round": true,
+ "rises": [
+  0.22,
+  0.32
+ ]
+}

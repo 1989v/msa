@@ -1,0 +1,9 @@
+{
+ "main": "halmi",
+ "dist": 170,
+ "round": true,
+ "rises": [
+  0.16,
+  0.24
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "main": "t-express",
+ "dist": 250,
+ "round": true,
+ "rises": [
+  0.28,
+  0.4
+ ]
+}

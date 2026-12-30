@@ -1,0 +1,10 @@
+{
+ "main": "maebawi-jebu",
+ "dist": 120,
+ "round": true,
+ "rises": [
+  0.2,
+  0.3
+ ],
+ "low": true
+}

@@ -1,0 +1,10 @@
+{
+ "main": "mancheonha",
+ "dist": 130,
+ "round": true,
+ "rises": [
+  0.3,
+  0.42
+ ],
+ "infill": false
+}

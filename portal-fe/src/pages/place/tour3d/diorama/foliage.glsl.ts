@@ -33,7 +33,7 @@ vec4 tLook(){
   vec2 at=AT(p); vec4 c=textureGrad(uPicture,at,gx,gy); vec3 s=textureGrad(uShape,at,gx,gy).rgb; tPoint=p+C; tFrame=d; vec2 n=s.rg*2.-1.; tNormal=vec3(n,sqrt(max(0.,1.-dot(n,n)))); if(dot(tNormal,d)<-.25) tNormal.z*=-1.; tNormal=normalize(tNormal); return c; }
 void tCut(float a){ if(a<=.04+.92*tRandom(2.)*mix(.75,1.,step(.5,uShot))) discard; }`;
 const colour = /* glsl */ `vec4 tc=tLook(); tCut(tc.a); { float ir=vWhich.w; vec3 c=tc.rgb; float leaf=uTree.z<0.?0.:smoothstep(.0,.035,c.g-c.r); c*=.40+.24*fract(ir*7.7); c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.45),0.);
-  if(uKind<2.5){ vec3 s=dSeason(fract(ir*3.7),vec3(dot(c,vec3(.25,.6,.15))*1.45)); if(uSeason>=.5&&uSeason<1.5) s=c*mix(vec3(.90,1.,.78),vec3(1.30,1.10,.66),pow(fract(ir*13.3),2.)); if(uSeason<2.5) c=mix(c,s,leaf); } else c*=vec3(.86,.98,.92); diffuseColor.rgb=c; }
+  if(uKind<2.5){ vec3 s=dSeason(fract(ir*3.7),vec3(dot(c,vec3(.25,.6,.15))*1.45)); if(uSeason>=.5&&uSeason<1.5) s=c*mix(vec3(.90,1.,.78),vec3(1.30,1.10,.66),pow(fract(ir*13.3),2.)); if(uSeason<2.5) c=mix(c,s,leaf); } else { float y=dot(c,vec3(.3,.6,.1)); c=mix(c*vec3(.86,.98,.92),y*vec3(.74,1.30,.46),.80*step(uTree.z*.12,tPoint.z)); } diffuseColor.rgb=c; }
  gN=normalize(mat3(vTo)*tNormal); vec4 tWorld=vTo*vec4(tPoint,1.); vP=vec3(tWorld.x,-tWorld.z,tWorld.y); vec4 tView=viewMatrix*tWorld; gl_FragDepth=clamp(vWhich.z>.5?(vDepth.x*tView.z+vDepth.y)*.5+.5:(vDepth.x*tView.z+vDepth.y)/(-tView.z)*.5+.5,0.,1.);`;
 /** Sky and bounce, thinner towards the inside and the underside of the crown. */
 const light = /* glsl */ `{ float up=clamp(tPoint.z/uTree.z,0.,1.); float open=.08+.80*up*up; irradiance+=(uSky*open*(1.-uRef)*(.62+.38*gN.y)+uGnd*(.45+.55*(1.-up))*(.6-.4*gN.y)+uSky*.05)*PI; }`;

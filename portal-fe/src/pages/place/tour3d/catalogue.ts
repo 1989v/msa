@@ -7,6 +7,7 @@ export function matchingSite(
   attraction: Pick<Attraction, 'title' | 'latitude' | 'longitude' | 'contentId' | 'titleLocal'> &
     Partial<Pick<Attraction, 'id' | 'alternateId'>>,
 ): Site | undefined {
+  const at = { lat: attraction.latitude, lon: attraction.longitude };
   const normalize = (text: string) => text.toLowerCase().replace(/[\s()[\]·-]/g, '');
   return sites.find(
     (site) =>
@@ -23,6 +24,7 @@ export function matchingSite(
           )) &&
       Number.isFinite(attraction.latitude) &&
       Number.isFinite(attraction.longitude) &&
-      insideMap({ lat: attraction.latitude, lon: attraction.longitude }, site),
+      // The registered address of a park or a mountain can lie outside the map centred on the sight.
+      (insideMap(at, site) || insideMap(at, { ...site, center: undefined })),
   );
 }

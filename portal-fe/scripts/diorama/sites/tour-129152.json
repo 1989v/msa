@@ -1,0 +1,9 @@
+{
+ "main": "odongdo-light",
+ "dist": 85,
+ "round": true,
+ "rises": [
+  0.24,
+  0.34
+ ]
+}

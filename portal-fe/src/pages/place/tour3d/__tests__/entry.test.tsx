@@ -50,6 +50,22 @@ describe('tour entry and identity', () => {
       }),
     ).toBeUndefined();
   });
+  it('matches the registered address of a sight whose map is centred elsewhere', () => {
+    const far = sites.filter(
+      (site) => site.center && Math.abs(site.center.lat - site.lat) * 110574 > site.radius,
+    );
+    expect(far.length).toBeGreaterThan(0);
+    for (const site of far)
+      expect(
+        matchingSite({
+          contentId: site.contentIds[0],
+          title: site.title,
+          titleLocal: null,
+          latitude: site.lat,
+          longitude: site.lon,
+        })?.id,
+      ).toBe(site.id);
+  });
   it('opens exactly one modal from a direct URL and removes only the tour parameter on close', async () => {
     window.history.replaceState(null, '', `/?lang=en&tour3d=${sites[0].id}`);
     render(<TourDirectory lang="en" />);

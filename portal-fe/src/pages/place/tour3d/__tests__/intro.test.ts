@@ -3,7 +3,7 @@ import { guideIntroEn } from '../guide-intro-en';
 import sites from '../sites.json';
 it('covers every site without a matching English attraction record', () => {
   const missingEnglish = sites.filter(site => !site.alternateId);
-  expect(missingEnglish).toHaveLength(51);
+  expect(missingEnglish).toHaveLength(103);
   expect(Object.keys(guideIntroEn).sort()).toEqual(missingEnglish.map(site => site.id).sort());
   for (const site of missingEnglish) {
     const intro = guideIntroEn[site.id];

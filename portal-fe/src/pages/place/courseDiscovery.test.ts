@@ -41,7 +41,7 @@ it('exposes exact linked 3D stops in course order and distinguishes narration', 
   const { default: snapshot } = await import('../../../public/place-courses/discovery.json');
   const { default: sites } = await import('./tour3d/sites.json');
   const courses = snapshot as DiscoveryCourse[];
-  expect(courses.filter(c => c.tours?.length)).toHaveLength(136);
+  expect(courses.filter(c => c.tours?.length)).toHaveLength(238);
   expect(regionalCourses(courses, '', '', true)).toHaveLength(74);
   for (const course of courses) {
     const tours = course.tours ?? [];

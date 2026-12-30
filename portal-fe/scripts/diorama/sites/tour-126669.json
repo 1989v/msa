@@ -1,0 +1,25 @@
+{
+ "main": "maehwa-jars",
+ "dist": 88,
+ "rises": [
+  0.36,
+  0.5
+ ],
+ "infill": false,
+ "low": [
+  [
+   0,
+   0,
+   500,
+   5
+  ]
+ ],
+ "grass": [
+  [
+   -70,
+   -190,
+   190
+  ]
+ ],
+ "round": true
+}

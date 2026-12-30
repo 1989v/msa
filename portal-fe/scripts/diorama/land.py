@@ -32,6 +32,19 @@ class Relief:
     def cliff(s,x,y,t,half,h):
         """ground behind and beside a modelled rock face stands at its top, ground in front lies at its foot"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); u=(E-x)*np.cos(t)+(N-y)*np.sin(t); v=-(E-x)*np.sin(t)+(N-y)*np.cos(t)+np.minimum(np.abs(u)/half,1)**2*half*.44; S=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1)); side=1-S((np.abs(u)-half)/75); near=(np.abs(u)<half)&(np.abs(v+18)<18); z=float(np.percentile(s.Z[near],10)); front=side*S((v+110)/40)*(v<8); s.Z=s.Z*(1-front)+np.minimum(s.Z,z)*front; s.Z=np.where(v>=8,np.maximum(s.Z,z+h*1.06*side*(1-S((v-90)/170))),s.Z)
+    def shelf(s,path,w,sea,gr,back=16.,band=46.):
+        """ground behind a modelled cliff that follows a path (land on its left). A 30 m surface model turns the drop into a slope that would show in front of the rock, so the step moves inland, under the top of the model. The foot lies at the lowest height in front of the rock, or at the water when the cliff stands in the sea"""
+        out=110. if sea else 34.; q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; a=np.arange(0,L[-1]+.1,6.); c=np.c_[np.interp(a,L,q[:,0]),np.interp(a,L,q[:,1])]; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]
+        f=gaussian_filter(np.min([s.at(*(c-n*k).T) for k in(6,14,22,30)],0),2); f=np.full(len(f),f.min()) if sea else f; top=gaussian_filter(s.at(*(c+n*w).T),3); E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=band+out; m=(E>q[:,0].min()-g)&(E<q[:,0].max()+g)&(N>q[:,1].min()-g)&(N<q[:,1].max()+g); P_=np.c_[E[m],N[m]]; D=np.linalg.norm(P_[:,None]-c[None],axis=2); i=D.argmin(1); dist=D[np.arange(len(i)),i]; land_=((P_-c[i])*n[i]).sum(1)>=0; fade=np.clip(np.minimum(a[i],L[-1]-a[i])/40,0,1); Z=s.Z[m]
+        low=(land_&(dist<back))|(~land_&(dist<out)); up=np.where(land_&(dist>=back)&(dist<band),np.maximum(Z,top[i]),Z); dn=np.minimum(Z,f[i]); k=np.where(land_,1,np.clip((out-dist)/12,0,1)); s.Z[m]=Z+(np.where(low,Z+(dn-Z)*k,up)-Z)*fade
+        px=lambda u,v:np.round((np.r_[c+n*u,(c+n*v)[::-1]]*[1,-1]+s.R)*gr.f*16).astype(np.int32)
+        def paint(u,v,k):
+            b=np.zeros((gr.hi,gr.hi),np.uint8); q_=px(u,v); h=len(q_)//2
+            for j in range(h-1): cv2.fillConvexPoly(b,np.array([q_[j],q_[j+1],q_[-j-2],q_[-j-1]]),1,cv2.LINE_8,4)
+            for o in('road','green','water','paved','soil','forest','lane'): gr.M[o][b>0]=0
+            gr.M[k][b>0]=1
+        if sea: paint(-out*.8,0,'water')
+        paint(0,band,'green'); paint(0,back+8,'paved'); gr.planes()
     def crag(s,x,y,r,amp,seed=7):
         """broken rock along a rim that a 30 m surface model has rounded off. The spacing of the teeth is not surveyed"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=np.random.default_rng(seed); n=gaussian_filter(g.normal(size=s.Z.shape),.75); n=np.abs(n/n.std()); rim=np.clip((s.Z-gaussian_filter(s.Z,80/s.step))/14,0,1); s.Z=s.Z+amp*rim*(n-.55)*np.exp(-(np.hypot(E-x,N-y)/r)**8)
@@ -173,7 +186,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],(I['leaf'],I['leaf2'])); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','bloomr','bloomp','bloomv','bloomy','bloomw','blossom')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]

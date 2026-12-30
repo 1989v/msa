@@ -1,0 +1,10 @@
+{
+ "main": "purple-bridge-1",
+ "dist": 95,
+ "round": true,
+ "rises": [
+  0.16,
+  0.24
+ ],
+ "infill": false
+}

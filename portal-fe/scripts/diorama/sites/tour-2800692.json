@@ -1,0 +1,10 @@
+{
+ "main": "ulleong-bridge",
+ "dist": 420,
+ "round": true,
+ "rises": [
+  0.3,
+  0.42
+ ],
+ "infill": false
+}

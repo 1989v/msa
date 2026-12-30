@@ -1,0 +1,18 @@
+{
+ "main": "birch-forest",
+ "dist": 115,
+ "round": true,
+ "forest": false,
+ "grass": [
+  [
+   0,
+   0,
+   170
+  ]
+ ],
+ "rises": [
+  0.22,
+  0.34
+ ],
+ "infill": false
+}
