@@ -960,7 +960,7 @@
   .cafe-page .cafe-control-select select { min-height: 44px; height: 44px; }
   .cafe-page .cafe-presets { flex-wrap: wrap; }
   .cafe-page .cafe-presets button { flex: 1 0 auto; }
-  .cafe-page .cafe-detail-compare-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .cafe-page .cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; }
 }
 
 /* 비교함은 한 줄로 접힌 채 시작한다. */
