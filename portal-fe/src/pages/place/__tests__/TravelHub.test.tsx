@@ -18,7 +18,7 @@ it.each(['ko','en','ja','zh-CN'] as TravelLang[])('opens one localized hub with 
  const tabs=screen.getByRole('tablist',{name:t.nav});await waitFor(()=>expect(within(tabs).getByRole('tab',{name:new RegExp(t.stamps)})).toHaveTextContent('1'));
  expect(within(tabs).getByRole('tab',{name:new RegExp(t.records)})).toHaveTextContent('1');
  fireEvent.click(within(tabs).getByRole('tab',{name:new RegExp(t.stamps)}));expect(screen.getByRole('link',{name:'Stamped only'})).toBeInTheDocument();expect(screen.getAllByRole('dialog')).toHaveLength(1);
- fireEvent.click(within(tabs).getByRole('tab',{name:new RegExp(t.records)}));await screen.findByText('Candidate only');expect(screen.queryByText(t.emptyRecords)).not.toBeInTheDocument();
+ fireEvent.click(within(tabs).getByRole('tab',{name:new RegExp(t.records)}));await screen.findByRole('checkbox',{name:/Candidate only/});expect(screen.queryByText(t.emptyRecords)).not.toBeInTheDocument();
  expect(screen.queryByRole('button',{name:/Share trip|여행 일정 공유|旅程を共有|分享行程/})).not.toBeInTheDocument();
 });
 it('supports roving arrows, Home and End and resets the panel scroll',()=>{

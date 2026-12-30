@@ -192,6 +192,14 @@ export default function PrivacyPage() {
               <h2>3. 쿠키</h2>
               <p>내 여행 일정은 이 브라우저의 localStorage에 장소 이름, 공개 관광지 식별자, 언어, 공개 장소 좌표와 방문 순서를 저장합니다. 브라우저 저장소를 지우면 삭제됩니다. 저장하지 못한 변경 내용은 화면에 잠시 남을 수 있습니다. ‘여행 일정 공유’를 누르면 공개 장소 식별자, 언어와 방문 순서만 담은 링크를 보냅니다. 받는 사람은 공개 장소 정보를 불러와 확인한 뒤 자신의 일정에 추가할 수 있습니다. 상세 링크가 없는 장소가 있거나 ‘여행 일정 복사’를 누르면 장소 이름과 공개 상세 링크를 텍스트로 보냅니다. 상세 링크가 없는 장소는 이름만 보냅니다. 현재 GPS 위치, 저장된 장소 좌표, 프로필, 세션과 추적 식별자는 공유 내용에 넣지 않습니다. 운영체제 공유창에서 설치된 앱을 직접 선택할 수 있습니다.</p>
               <p lang="en">My trip stores place names, public attraction IDs, languages, public place coordinates and visit order in this browser’s localStorage. Clearing browser storage removes it. Unsaved changes may remain temporarily on screen. Share trip sends a link containing only public place IDs, languages and visit order. Recipients can load public place details and explicitly append them to their trip. Copy trip text, or sharing a trip with unlinked stops, sends ordered names and public place.1989v.com attraction links as text. Stops without detail links include only their names. Shared text excludes current GPS location, saved coordinates, profiles, sessions and tracking identifiers. You choose an installed app in the system share sheet.</p>
+              <h3>방문 도장(수동 기록)</h3>
+              <p>
+                방문 도장은 이용자가 직접 남기는 기록입니다. 공개 관광지 식별자, 표시 이름,
+                언어와 도장을 찍은 시각을 이 기기의 localStorage에 저장합니다. 여행 기록의
+                위치 확인 후보와 별도로 보관하며, 7일 정리를 적용하지 않습니다. ‘내 여행’의
+                ‘방문 도장’에서 삭제할 수 있고, 보고서에는 이용자가 직접 포함한 도장만 사용합니다.
+                도장을 찍은 시각은 실제 방문 시각이나 체류 시간을 확인한 값이 아닙니다.
+              </p>
               <h3>여행 기록(선택 기능)</h3>
               <p>
                 여행 기록은 기본으로 꺼져 있습니다. 직접 켜면 같은 탭에서 최대 4시간 동안 유지되며,
@@ -209,9 +217,16 @@ export default function PrivacyPage() {
                 링크에 넣지 않습니다. 같은 기기를 쓰는 사람이 기록을 볼 수 있습니다.
               </p>
               <p>
-                ‘내 여행 일정’에서 기록을 검토하고 내보낼 항목을 선택할 수 있습니다.
+                ‘내 여행’의 ‘여행 기록’에서 날짜별로 기록을 검토하고 내보낼 항목을 선택할 수 있습니다.
                 저장한 Markdown 파일에는 선택한 장소 이름, 공개 정보에서 확인한 시·도,
                 한국 시간 기준 확인 시각과 공개 장소의 지도 링크가 들어갑니다.
+                보고서는 선택한 공개 위치의 지도 개요와 날짜별 목록으로 미리 볼 수 있으며,
+                브라우저에서 인쇄·PDF로 저장하거나 PNG 파일로 저장할 수 있습니다.
+                사진과 메모는 직접 첨부한 경우에만 보고서에 넣습니다. 사진은 JPEG·PNG·WebP만
+                받고, 원본 메타데이터를 담지 않도록 축소해 이 화면에서만 임시로 사용합니다.
+                사진과 메모를 서버에 올리거나 브라우저 저장소에 보관하지 않으며, 해당 항목의 선택을 해제하거나
+                여행 기록 탭·편집 화면을 닫으면 지웁니다. 인쇄·PDF·PNG에는 선택한 축소 사진과
+                메모가 들어갈 수 있고, Markdown에는 사진 대신 메모만 넣습니다.
                 내려받은 파일은 별도 사본이므로 브라우저에서 기록을 지우거나 보관 기간이 지나도
                 자동 삭제되지 않습니다. 파일은 이용자가 따로 삭제해야 합니다.
               </p>
@@ -438,7 +453,7 @@ export default function PrivacyPage() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </p>
               <p className="privacy-note">
-                2026-12-30 변경: 선택형 여행 기록의 위치 확인과 기기 내 보관·삭제, 파일 저장과 Google 지도 링크 안내를 추가했습니다. 이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
+                2026-12-30 변경: 방문 도장과 위치 확인 기록의 구분, 선택형 보고서·사진 처리와 인쇄·파일 저장 안내를 추가했습니다. 이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
               </p>
             </section>
           </article>

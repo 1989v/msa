@@ -265,6 +265,10 @@ describe('선택형 여행 기록 — 실제 저장·동의·내보내기와 일
     expect(text).toContain('Google 지도 링크를 직접 열면 선택한 공개 장소 좌표가 Google에 전달');
     expect(text).toContain('링크에는 실제 기기 좌표나 확인 시각을 넣지 않으며');
     const effective = privacyText().match(/EFFECTIVE_DATE = '([^']+)'/)![1];
-    expect(text).toContain(`${effective} 변경: 선택형 여행 기록`);
+    expect(text).toContain(`${effective} 변경: 방문 도장과 위치 확인 기록의 구분`);
   });
+});
+
+it('distinguishes manual stamps and ephemeral photo/report exports',()=>{
+ const text=privacyText();expect(text).toContain('방문 도장(수동 기록)');expect(text).toContain('7일 정리');expect(text).toContain('JPEG·PNG·WebP');expect(text).toContain('인쇄·PDF');expect(text).toContain('메타데이터');
 });
