@@ -28,7 +28,7 @@ it('deduplicates locale records by canonical place and KST day and expires after
  const next={...first,observedAt:now+86400000};expect(pruneRecords([first,next],next.observedAt)).toHaveLength(2);
 });
 it('cleans stale/tampered storage on read and never retains raw fixes or arbitrary fields',()=>{
- localStorage.setItem(TRAVEL_RECORD_KEY,JSON.stringify([{...record(),latitude:fix.latitude,longitude:fix.longitude,rawFix:fix,token:'private'}, {...record(),observedAt:Date.now()-RECORD_RETENTION_MS-1}]));
+ localStorage.setItem(TRAVEL_RECORD_KEY,JSON.stringify([{...record(),latitude:fix.latitude,longitude:fix.longitude,rawFix:fix,token:'private'}, {...record(),observedAt:now-RECORD_RETENTION_MS-1}]));
  const result=readTravelRecords(now);expect(result.error).toBe(false);expect(result.records).toEqual([record()]);
  const stored=localStorage.getItem(TRAVEL_RECORD_KEY)!;expect(stored).not.toContain('rawFix');expect(stored).not.toContain('private');expect(stored).not.toContain(String(fix.latitude));
 });
