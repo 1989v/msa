@@ -75,7 +75,8 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val name = row.drinkName.ifBlank { row.menuName }
         val concept = if (q == null) CafeSemanticSearch.assignedConcept(name, row.drinkKey, dictionary)
             else if (row.drinkKey in dictionary.excludedDrinkKeys) null else CafeSemanticSearch.concept(q, dictionary)
-        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id, matchReason = q?.let { CafeSemanticSearch.reason(it, name, row.drinkKey, dictionary) }), products)
+        return CafeMilkEvidence.annotate(row.copy(matchType = q?.let { CafeSemanticSearch.classify(it, name, row.drinkKey, dictionary) }, conceptId = concept?.id, matchReason = q?.let { CafeSemanticSearch.reason(it, name, row.drinkKey, dictionary) },
+            matchRank = q?.let { CafeSemanticSearch.rank(it, name, row.drinkKey, dictionary) }), products)
     }
 
     fun search(query: CafeDrinkQuery, pageable: Pageable): CafeDrinkPage {

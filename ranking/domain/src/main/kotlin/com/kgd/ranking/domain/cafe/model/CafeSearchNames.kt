@@ -70,6 +70,21 @@ object CafeSemanticSearch {
             null -> null
         }
 
+    /**
+     * 브랜드끼리 줄 세울 때의 가까움(0이 가장 가깝다). 입력한 이름을 그대로 품은 등록 별칭(`카페 아메리카노`)은
+     * 같은 음료를 달리 적은 것이라 이름이 같은 메뉴와 한 묶음이고, 이름이 다른 별칭(`말차라떼`)은 그 뒤다.
+     */
+    fun rank(query: String, name: String, key: String, dictionary: CafeSearchDictionary): Int? =
+        when (reason(query, name, key, dictionary)) {
+            CafeMatchReason.EXACT_NAME -> 0
+            CafeMatchReason.REGISTERED_ALIAS -> CafeSearchNames.canonical(name).let { stored ->
+                CafeSearchNames.canonical(query).let { typed -> if (stored.contains(typed) || typed.contains(stored)) 0 else 1 }
+            }
+            CafeMatchReason.SIMILAR -> 1
+            CafeMatchReason.RELATED -> 2
+            null -> null
+        }
+
     fun assignedConcept(name: String, key: String, dictionary: CafeSearchDictionary): CafeSearchConcept? {
         if (key in dictionary.excludedDrinkKeys) return null
         return dictionary.concepts.firstOrNull { c -> c.assignments.any { it.drinkKey == key } }

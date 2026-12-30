@@ -45,6 +45,7 @@ class CafeComparisonOrderTest : BehaviorSpec({
             drink("mega", "믹스커피", "30", "200"), drink("coffeebanhada", "믹스커피", "230", "228"), drink("compose", "믹스커피", "45", "260"),
             drink("pascucci", "콜드브루 원액", "0", "51", caffeine = "937.6"), drink("paulbassett", "콜드브루", "0", "10", caffeine = "200"),
             drink("mega", "콜드브루", "0", "10", caffeine = "260"),
+            drink("compose", "녹차라떼", "30", "250"), drink("mega", "말차라떼", "20", "200"),
         ).forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it.toDomain())) }
         em.transaction.commit()
         em.clear()
@@ -55,6 +56,11 @@ class CafeComparisonOrderTest : BehaviorSpec({
         val expected = listOf("mega", "compose", "starbucks", "angelinus", "paik")
         Then("수치가 같으면 매장이 많은 브랜드부터 나오고, 「카페 아메리카노」처럼 달리 적은 같은 음료도 그 순서에 섞인다") {
             service.grouped(CafeDrinkQuery(q = "아메리카노", size = 200)).brandGroups!!.map { it.brandSlug } shouldBe expected
+        }
+        Then("이름이 다른 별칭은 수치가 낮아도 이름이 같은 메뉴 뒤에 온다") {
+            val found = service.grouped(CafeDrinkQuery(q = "녹차라떼"))
+            found.brandGroups!!.map { it.brandSlug } shouldBe listOf("compose", "mega")
+            found.brandGroups!!.map { it.menus.first().representative.matchRank } shouldBe listOf(0, 1)
         }
         Then("음료 이름별 비교도 같은 순서다") {
             service.compare("아메리카노", CafeDrinkQuery()).map { it.brandSlug } shouldBe expected

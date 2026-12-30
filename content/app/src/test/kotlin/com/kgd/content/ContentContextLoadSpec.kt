@@ -285,6 +285,7 @@ class ContentContextLoadSpec(
                 override fun area(code: String): CafeArea? = null
                 override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) =
                     listOf("coffeebean", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
+                override fun storeCounts() = emptyMap<String, Long>()
                 override fun replace(snapshot: CafeStoreSnapshot): Int = error("read-only fixture")
             }
             val nearby = CafeNearbyService(storeFixture, ctx.getBean(CafeDrinkRepositoryPort::class.java), true)

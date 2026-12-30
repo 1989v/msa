@@ -2,7 +2,6 @@ package com.kgd.ranking.application.cafe.service
 
 import com.kgd.ranking.domain.cafe.model.CafeAlternativeMilk
 import com.kgd.ranking.domain.cafe.model.CafeBrandSearch
-import com.kgd.ranking.domain.cafe.model.CafeMatchReason
 import com.kgd.ranking.domain.cafe.model.CafeNameSuggestions
 import com.kgd.ranking.domain.cafe.model.CafeQueryIntent
 import com.kgd.ranking.application.cafe.dto.*
@@ -113,8 +112,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
             brands.map { CafeSearchBrandCount(it.brandSlug, it.brandName, it.menus.size) }, excluded.size), query)
     }
 
-    /** 브랜드끼리 줄 세울 때, 같은 음료의 다른 표기(등록 별칭)는 이름이 같은 것과 한 묶음으로 본다. */
-    private fun tier(row: CafeDrinkResponse) = if (row.matchReason == CafeMatchReason.REGISTERED_ALIAS) 0 else row.matchType?.ordinal ?: 3
+    private fun tier(row: CafeDrinkResponse) = row.matchRank ?: row.matchType?.ordinal ?: 3
 
     private fun compactName(name: String) = com.kgd.ranking.domain.cafe.model.CafeSearchNames.canonical(name)
 

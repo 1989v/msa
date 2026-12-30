@@ -103,6 +103,8 @@ data class CafeDrinkResponse(
     val conceptId: String? = null,
     val milkOptions: CafeMilkOptions? = null,
     val matchReason: CafeMatchReason? = null,
+    /** 검색한 이름과의 가까움(0이 가장 가깝다). 검색어가 없으면 비어 있다. */
+    val matchRank: Int? = null,
     /** 당류 수치가 열량과 맞지 않아 당류 비교에서 뺀다. 값 자체는 공식 자료 그대로다. */
     val sugarDoubtful: Boolean = false,
     /** 여러 잔으로 나눠 마시는 제품이라 한 잔 기준 비교에서 뺀다. */
