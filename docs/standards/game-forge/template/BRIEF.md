@@ -33,7 +33,7 @@
 | CONTENT_* | 스테이지 5+(화면이 서로 다름) · 적 6종+ · 보스 1+(2페이즈) · 스킬 4+ | warp/spawn 으로 실증 |
 | HIT | 사거리 안 적에게 공격 → hp 감소 + 3연속 스크린샷 | 닿아야 한다 |
 | AUDIO | 6초 난타 중 실제 소리 start > 0 · sfx 8+ · music 1+ | 무음 = 미완성 |
-| FEEL | hitstop 40ms+ · shake 2px+ · telegraph 200ms+ (자기 보고) | hit-*.png 로 사람이 확인 |
+| FEEL | hitstop 40ms+ · shake 2px+ · telegraph 300ms+ (자기 보고) | hit-*.png 로 사람이 확인 |
 | MOBILE_PORTRAIT · LANDSCAPE | 플레이어 40 CSS px+ · overflow 없음 · 터치 조작 화면 안 | 두 방향 다 |
 
 ## 문턱 변경

@@ -541,6 +541,8 @@ export default function CafeNearby({
                 ? "매장은 있으나 비교할 영양 자료가 없습니다. 음료나 조건을 바꿔 주세요."
                 : "조건에 맞는 주변 매장이 없습니다."
               : undefined;
+  // 위치를 고르기 전에는 보여 줄 매장이 없다 — 지도·목록 탭과 정렬 없이 위치 고르기만 남긴다.
+  const located = !!position || locating;
   const sortOptions = [
     { value: "distance", label: "가까운 순" },
     { value: "sugar", label: "당류 낮은 순" },
@@ -589,15 +591,15 @@ export default function CafeNearby({
           <ChevronDown size={14} />
         </button>
       </header>
-      <nav className="cafe-map-tabs" aria-label="주변 보기">
+      {located && <nav className="cafe-map-tabs" aria-label="주변 보기">
         <button aria-pressed={view === "map"} onClick={() => { setView("map"); requestAnimationFrame(() => { mapSection.current?.focus({ preventScroll: true }); mapSection.current?.scrollIntoView?.({ block: "start", behavior: "auto" }); }); }}>
           지도
         </button>
         <button aria-pressed={view === "list"} onClick={() => { setView("list"); requestAnimationFrame(() => { branchList.current?.focus({ preventScroll: true }); branchList.current?.scrollIntoView?.({ block: "start", behavior: "auto" }); }); }}>
           목록
         </button>
-      </nav>
-      <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
+      </nav>}
+      {located && <div className="cafe-nearby-map-pair" ref={mapSection} tabIndex={-1} hidden={view !== "map"}>
         <CafeNearbyMap
           showContext={false}
           visible={view === "map"}
@@ -612,7 +614,7 @@ export default function CafeNearby({
           const store = mapStores.find(store => store.storeKey === selectedStoreKey)!;
           return <div className="cafe-map-selected-store"><strong>{store.displayName}</strong><p>{store.distanceM.toLocaleString('ko-KR')}m · 브랜드 메뉴 · 지점 판매 미확인</p>{lacksDrinks(store.brandSlug) ? <p className="cafe-note">음료 영양정보 준비 중</p> : <Link onClick={onOpenDrink} to={`/cafe?${new URLSearchParams({ brand: store.brandSlug, view: 'compare' })}`}>이 브랜드 음료 보기</Link>}</div>;
         })()}
-      </div>
+      </div>}
       {sharedRecipes && onFiltersChange && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby defaultRelevance onChange={onFiltersChange} /></div>}
       {sharedRecipes && milkGrouped && <CafeMilkNavigation />}
       {sharedRecipes && milkGrouped && <CafeNearbyNativeMilkResults filters={filters} position={position} radiusKm={radiusKm} onOpen={onOpenDrink} />}
@@ -639,7 +641,7 @@ export default function CafeNearby({
           </button>
         </div>
       )}
-      {!sharedRecipes && <div
+      {located && !sharedRecipes && <div
         className="cafe-nearby-quick-sort"
         role="group"
         aria-label="주변 빠른 정렬"

@@ -239,6 +239,7 @@ const INSTRUMENT_SOURCE = `
   window.__forgeAudio = { starts: 0, mediaPlays: 0, contexts: 0 };
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC) { const Orig = AC; window.AudioContext = function(...a) { window.__forgeAudio.contexts++; return new Orig(...a); }; window.AudioContext.prototype = Orig.prototype; }
-  if (window.AudioScheduledSourceNode) { const s = AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start = function(...a) { window.__forgeAudio.starts++; return s.apply(this, a); }; }
+  // AudioBufferSourceNode 는 start 를 따로 갖고 있어 부모만 감싸면 버퍼 재생이 안 세진다
+  for (const N of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode]) if (N && Object.hasOwn(N.prototype, 'start')) { const s = N.prototype.start; N.prototype.start = function(...a) { window.__forgeAudio.starts++; return s.apply(this, a); }; }
   if (window.HTMLMediaElement) { const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function(...a) { window.__forgeAudio.mediaPlays++; return p.apply(this, a); }; }
 })();`;

@@ -70,15 +70,16 @@ RUN node scripts/retain-assets.mjs .prev-release dist/assets dist-releases "${GI
 # 합쳐진 자산 전부에 br 사본을 만든다. 직전 릴리스 몫은 그 이미지의 사본을 가져다 쓴다(없으면 새로 압축한다).
 RUN node --test scripts/precompress-assets.test.mjs && node scripts/precompress-assets.mjs dist/assets .prev-release/assets
 
-# Isolate immutable regional payloads only after all normal build transforms.
-# A volatile shell/runtime rebuild can reuse this complete final-image layer.
-RUN node --test scripts/split-diorama-layer.test.mjs && node scripts/split-diorama-layer.mjs dist /diorama-static
-# 게임도 HTML 을 뺀 나머지를 따로 떼어 화면만 바뀐 빌드가 같은 레이어를 다시 쓰게 한다.
-RUN node --test scripts/split-games-layer.test.mjs && node scripts/split-games-layer.mjs dist /games-static
+# 안 바뀌는 큰 파일을 묶음별로 떼어 화면만 바뀐 빌드가 같은 레이어를 다시 쓰게 한다 (ADR-0122).
+# dist 를 고치는 단계는 모두 이 앞에 둔다.
+RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-static-layers.mjs dist /static-layers
 
 FROM nginx:1.27-alpine
-COPY --from=builder /diorama-static /usr/share/nginx/html
-COPY --from=builder /games-static /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
+COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
+COPY --from=builder /static-layers/tour-maps /usr/share/nginx/html
+COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
+COPY --from=builder /static-layers/games /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases
 # 설정은 템플릿으로 넣는다. 관광지 서버 렌더 프록시는 search 이름을 요청 때 풀어서 resolver

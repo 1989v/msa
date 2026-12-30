@@ -905,3 +905,64 @@
 .cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--sugar { background: var(--cafe-sugar-bg); color: var(--cafe-sugar-text); }
 .cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--caffeine { background: var(--cafe-caffeine-bg); color: var(--cafe-caffeine-text); }
 .cafe-brand-carousel .cafe-compact-metric.cafe-metric-cell--kcal { background: var(--cafe-kcal-bg); color: var(--cafe-kcal-text); }
+
+/* 결과 화면: 첫 카드가 첫 화면 안에 오도록 요약은 세 수치만, 우유 종류와 정렬은 한 줄에 둔다. */
+.cafe-result-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--ko-space-3); }
+.cafe-result-toolbar > .cafe-milk-filter { margin-block: 0; }
+.cafe-page .cafe-result-toolbar > .cafe-result-sort { margin: 0; }
+.cafe-page .cafe-summary-expand { margin-inline-start: auto; min-width: 44px; min-height: 44px; margin-block: -10px; padding: 0 var(--ko-space-2); border: 0; border-radius: 0; background: transparent; color: var(--cafe-active-text); font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
+.cafe-page .cafe-comparison-summary--compact .cafe-summary-heading { margin-block-end: var(--ko-space-2); padding-inline-end: 0; }
+.cafe-page .cafe-comparison-summary--compact .cafe-summary-metric h3 { margin-block-end: 0; }
+.cafe-page .cafe-comparison-filter-trigger > span { white-space: nowrap; }
+.cafe-nowrap { white-space: nowrap; }
+
+/* 긴 목록에서 검색과 조건이 있는 맨 위로 돌아가는 버튼. */
+.cafe-page .cafe-scroll-top { position: fixed; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 19; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--cafe-line); border-radius: 999px; background: var(--cafe-surface); color: var(--cafe-text); box-shadow: var(--ko-shadow-sm); }
+
+/* 상세: 비교 담기를 다른 내용과 같은 줄에 맞추고, 당류가 더 낮은 같은 브랜드 음료를 잇는다. */
+.cafe-page .cafe-detail .cafe-compare-toggle { margin-inline: 0; }
+.cafe-lower-sugar { margin-block: 20px 12px; }
+.cafe-lower-sugar h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: normal; }
+.cafe-lower-sugar ul { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--cafe-line); }
+.cafe-lower-sugar a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding-block: 8px; border-bottom: 1px solid var(--cafe-line); color: inherit; text-decoration: none; }
+.cafe-lower-sugar a > span { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.cafe-lower-sugar a small { display: block; color: var(--cafe-muted); font-size: 12px; }
+.cafe-lower-sugar a > strong { flex: none; color: var(--cafe-sugar-text); font-size: 14px; }
+
+/* 손가락으로 누르는 화면에서는 글씨 12px, 누르는 영역 44px 아래로 내려가지 않는다. */
+@media (max-width: 1023px) {
+  .cafe-page .cafe-summary-heading > small,
+  .cafe-page .cafe-summary-metric strong small,
+  .cafe-page .cafe-summary-metric p,
+  .cafe-page .cafe-summary-metric > small,
+  .cafe-page .cafe-summary-max > small,
+  .cafe-page .cafe-summary-context > summary,
+  .cafe-page .cafe-metric small,
+  .cafe-page .cafe-metric .cafe-caffeine-state,
+  .cafe-page .cafe-compact-metric .cafe-metric small,
+  .cafe-page .cafe-range-labels,
+  .cafe-page .cafe-presets button,
+  .cafe-page .cafe-condition-chips button,
+  .cafe-page .cafe-map-fallback-label,
+  .cafe-page .cafe-nearby-quick-sort button,
+  .cafe-page .cafe-detail-more > summary,
+  .cafe-page .cafe-compact-name small,
+  .cafe-page .cafe-metric-label,
+  .cafe-page .cafe-compact-min,
+  .cafe-page .cafe-advanced > summary { font-size: .75rem; }
+  .cafe-page .cafe-shortcut-rail > button,
+  .cafe-page .cafe-nearby-quick-sort button,
+  .cafe-page .cafe-detail-options button,
+  .cafe-page .cafe-location-pill,
+  .cafe-page .cafe-presets button { min-height: 44px; }
+  .cafe-page .cafe-essential-controls > button,
+  .cafe-page .cafe-essential-controls .cafe-popover > button,
+  .cafe-page .cafe-control-select select { min-height: 44px; height: 44px; }
+  .cafe-page .cafe-presets { flex-wrap: wrap; }
+  .cafe-page .cafe-presets button { flex: 1 0 auto; }
+  .cafe-page .cafe-detail-compare-link { display: flex; align-items: center; min-height: 44px; }
+}
+
+/* 비교함은 한 줄로 접힌 채 시작한다. */
+.cafe-page .cafe-compare-tray--compact > span { flex: 1 1 auto; }
+.cafe-page .cafe-summary-metric strong small, .cafe-page .cafe-advanced > summary { font-size: .75rem; }

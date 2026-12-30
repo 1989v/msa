@@ -255,15 +255,15 @@ kubectl -n commerce create secret generic game-hmac \
   가로 844×390 **두 방향 CDP 실측**이 완성의 조건이고, 크기는 **레터박스 배율을 포함한 CSS px**
   로 잰다(G1 의 비율 통과와 별개 — 2560×1440 캔버스는 390px 폰에서 390×219 가 된다).
   조작 방식(네이티브 터치 / 가상패드)은 **골라서 근거를 남기고**, 정보 패널은 접힌다.
-  규칙 원본은 `docs/standards/game-cleanroom-pipeline.md` 전역 가드레일 **G5**,
-  배치 수치는 `docs/conventions/game-input-standard.md` 세로모드 패드 비율 규격
+  통과 조건은 `docs/standards/game-standard.md` 2절에 있고 `node scripts/check-game.mjs <slug>` 가 잰다.
+  배치 수치는 `docs/conventions/game-input-standard.md` 세로모드 패드 비율 규격에 있다
 - **문서에만 있는 규격은 지켜지지 않는다 — `scripts/lint-game-mobile.py` 가 정적으로 잡는다.**
   실측: 3부 한글 라벨 준수 4/48, rank.js 누락 4종이 몇 주간 점수 0건. 게임 파일을 고치면
   `.claude/hooks/game-mobile-check.sh` 가 자동으로 돌고, 통합 시에는 `--strict` 로 경고까지 없앤다
 - **`platform.js` 는 `rank.js` 없이는 점수를 못 보낸다.** 넷(잿불 원정대·랜덤 타워 디펜스·
   인피니티 타워·랜덤 카드 디펜스)이 `rank.js` 없이 배포돼 **한 건도 제출하지 못했다**
   (2026-08-24 적발·수정). 지금은 없으면 `console.error` 로 외친다 —
-  통합 시 요청 본문까지 눈으로 확인할 것 (`docs/standards/game-cleanroom-pipeline.md`)
+  통합 시 요청 본문까지 눈으로 확인할 것 (`docs/standards/game-cleanroom-pipeline.md` 플랫폼에 붙이기)
 - **새 마이그레이션을 붙이기 전에 최신 번호를 확인한다.** 여러 세션이 한 워킹트리를 쓰기 때문에
   같은 번호를 동시에 잡는 일이 실제로 났다(`V49__game_score_daily` ↔ `V49__seed_marble_race`).
   버전이 겹치면 Flyway 는 **마이그레이션을 세는 단계에서 기동을 거부**하고, 그러면 테스트 게이트가
@@ -281,7 +281,7 @@ kubectl -n commerce create secret generic game-hmac \
   **코드 수정 없이** 뽑기에 들어간다. 대신 등록 전에 둘을 지켜야 한다 — ① `lib/party.js` 인계를
   읽어 참가자·방식이 정해진 채로 바로 시작할 것 ② **출발 위치 ↔ 도착 등수 스피어만 |ρ| < 0.1**
   (dev 훅으로 재고 설계 문서에 수치를 남긴다). 상세 계약은
-  `docs/standards/game-cleanroom-pipeline.md` 의 `party-decider` 프리셋 §7
+  `docs/standards/game-cleanroom-presets.md` 의 `party-decider` 프리셋 §7
 - **개선 제안은 쓴 사람만 고친다 — 운영자에게도 예외가 없다** (ADR-0087). 반영·반려의 근거로
   남은 문장이 사후에 달라질 수 있으면 상태 표시가 무의미해진다. 운영자가 하는 일은 상태를
   옮기고 답글을 다는 것이고, 판정은 도메인이 갖는다: `editBy(memberId, body)` 는 **확인과 변경을

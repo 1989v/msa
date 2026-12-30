@@ -31,19 +31,21 @@ function NonemptyCafeComparisonTray({ rows, basis, showMax, onShowMax }: {
 }) {
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const favorites = useCafeFavorites();
   const comparison = cafeComparison(rows, basis);
   const fronts = open ? cafeTradeoffGroups(rows, basis, comparisonMetrics) : null;
-  return <><aside className="cafe-compare-tray" aria-label="음료 비교함">
+  return <><aside className={`cafe-compare-tray${expanded ? '' : ' cafe-compare-tray--compact'}`} aria-label="음료 비교함">
     <span role="status">비교 {rows.length}/4개{rows.length < 2 ? ' · 1개 더 골라주세요' : ''}</span>
-    <ul className="cafe-compare-tray-picks" aria-label="비교할 음료">
+    {expanded && <ul className="cafe-compare-tray-picks" aria-label="비교할 음료">
       {rows.map(drink => <li key={drink.drinkKey}>
         <span><strong>{drink.brandName} · {drink.menuName}</strong><small>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</small></span>
         <button type="button" aria-label={`${drink.brandName} ${drink.menuName} ${drink.temperature ?? '온도 미표시'} ${volumeLabel(drink)} 비교함에서 빼기`} onClick={() => toggleCafeComparisonSelection(drink)}>빼기</button>
       </li>)}
-    </ul>
+    </ul>}
     <button type="button" disabled={rows.length < 2} onClick={() => { setOpen(true); }}>선택 음료 비교</button>
-    <button type="button" onClick={() => { clearCafeComparisonSelection(); setOpen(false); }}>선택 비우기</button>
+    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '접기' : '담은 음료 보기'}</button>
+    {expanded && <button type="button" onClick={() => { clearCafeComparisonSelection(); setOpen(false); }}>선택 비우기</button>}
   </aside>
     {open && <CafeSheet className="cafe-comparison-sheet" title="선택 음료 비교" close={() => setOpen(false)}>
       <label className="cafe-pick-basis">비교 기준<select aria-label="선택 음료 비교 기준" value={basis} onChange={event => setCafeComparisonSelectionBasis(event.target.value as typeof basis)}><option value="serving">1회 제공량</option><option value="100ml">100ml</option></select></label>

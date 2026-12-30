@@ -60,7 +60,7 @@ cd ~/games/thunder-edge && claude --dangerously-skip-permissions     # 프롬프
 | Stop 훅 8상황 (리뷰 없음 block · 완비 allow · 소스 변경 block · 부분 실행 block · 봉인 훼손 block · 재봉인 allow · 3회 막힘 valve · BLOCKED.md allow) | ✅ |
 | 린트 F 3종 + 정상 파일 통과, 훅 stdin 경로 | ✅ |
 | `play.mjs` 5명령 · SessionStart 복구 출력 · 크롬 잔류 0 | ✅ |
-| 실제 클린 세션에 마스터 프롬프트를 넣어 게임을 끝까지 만든 드라이런 | ❌ **미실행** — 다음 단계. 첫 회차의 진짜 시험은 이것이다 |
+| 실제 클린 세션에서 게임을 끝까지 만들기 | ⚠️ `epoch-of-nations` 가 이 키트로 나왔다. 게이트는 통과했지만 첫 화면의 「새 게임」이 먹통이었다(아래 한계 첫 줄) |
 | ComfyUI 프로바이더 실연동(서버·모델·생성 1장) | ❌ 골격만. `py_compile` 통과. README 의 사다리 STEP 1 부터 |
 | 실기기(폰) 성능 | ❌ 헤드리스 소프트웨어 렌더 수치는 회귀 스모크다. 모바일 fps 문턱 30(DPR 2)은 그 기준 |
 
@@ -68,6 +68,8 @@ cd ~/games/thunder-edge && claude --dangerously-skip-permissions     # 프롬프
 
 ## 알려진 한계
 
+- 게이트는 `__forge.reset()` 과 `begin()` 으로 게임을 시작한다. 첫 화면의 버튼을 누르지 않아서 거기가 먹통이어도 통과한다.
+  끝나면 레포에서 `node scripts/check-game.mjs <게임 폴더>` 를 돌려 실제 버튼으로 시작되는지 본다.
 - 봇은 "가만히 / 난타" 둘뿐이다. 퍼즐·리듬처럼 가만히 있어도 안 죽는 장르는 `thresholds.json` 의 `idle_*` 를 0 으로 끄고 BRIEF 에 이유를 적는다(봉인 로그에 남는다).
 - 화면 구별은 32×18 축소본의 평균 색차다 — 팔레트가 같고 배치만 다른 스테이지는 "같다" 고 판정될 수 있다. 그때는 팔레트를 갈라라(그게 맞다).
 - 결정론(`reset(seed)`)이 깨진 게임은 죽은 입력 감사가 **거짓 통과**만 낼 수 있다(거짓 실패는 없다).

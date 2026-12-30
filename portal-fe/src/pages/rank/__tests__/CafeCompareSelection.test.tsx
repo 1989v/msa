@@ -13,6 +13,9 @@ it.each([1, 4])('recovers a slot when %i selections disappear from filtered resu
   for (const item of items) fireEvent.click(screen.getByRole('button', { name: `${item.brandName} ${item.menuName} ICE ${item.sizeLabel} 비교 선택` }));
   rerender(<MemoryRouter><CafeCompareToggle drink={drink('new')} /><CafeComparisonTray /></MemoryRouter>);
   const tray = screen.getByLabelText('음료 비교함');
+  // 비교함은 한 줄로 접혀 있다 — 담은 음료는 펼쳐야 보인다.
+  expect(within(tray).queryByRole('button', { name: /비교함에서 빼기$/ })).toBeNull();
+  fireEvent.click(within(tray).getByRole('button', { name: '담은 음료 보기' }));
   const removals = within(tray).getAllByRole('button', { name: /비교함에서 빼기$/ });
   expect(removals).toHaveLength(count);
   for (const item of items) expect(within(tray).getByRole('button', { name: new RegExp(`같은 브랜드.*같은 메뉴.*ICE.*${item.sizeLabel}.*비교함에서 빼기$`) })).toBeEnabled();
@@ -42,6 +45,7 @@ it('retains chosen basis on reopen and remount and resets on fresh selection', (
   view.unmount();
   render(<MemoryRouter>{toggles}<CafeComparisonTray /></MemoryRouter>);
   open(); expect(basis()).toHaveValue('serving'); close();
+  fireEvent.click(screen.getByRole('button', { name: '담은 음료 보기' }));
   fireEvent.click(screen.getByRole('button', { name: '선택 비우기' }));
   pick(); open(); expect(basis()).toHaveValue('100ml');
 });
@@ -65,6 +69,8 @@ it('keeps up to four recipe selections across unmounts and permits removal at th
   expect(screen.getByRole('button', { name: '0 음료0 ICE R 비교 해제' })).toBeEnabled();
   rerender(<MemoryRouter><CafeComparisonTray /></MemoryRouter>);
   expect(screen.getByRole('status')).toHaveTextContent('비교 4/4개');
+  fireEvent.click(screen.getByRole('button', { name: '담은 음료 보기' }));
+  expect(screen.getByRole('button', { name: '접기' })).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(screen.getByRole('button', { name: '선택 비우기' }));
   expect(screen.queryByLabelText('음료 비교함')).toBeNull();
 });

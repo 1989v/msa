@@ -31,6 +31,7 @@ import CafeSheet from "./CafeSheet";
 import CafeSortControls from "./CafeSortControls";
 import {
   ArrowLeft,
+  ArrowUp,
   MapPin,
   ChevronRight,
   ChevronDown,
@@ -345,7 +346,12 @@ export default function CafeQuickCompare({
     }
   }, [brandSearch, filters.match, setParams]);
   const activeMatch = (filters.match ?? 'all') !== 'all';
-  const showMatchControls = !brandSearch && (!milkGrouped || activeMatch || !!(filters.q?.trim() || filters.drinkName?.trim()));
+  const searching = !!(filters.q?.trim() || filters.drinkName?.trim());
+  // 이름 말고 다른 조건이 걸려 있는지. 결과가 없는 화면의 문구와 조건 초기화 버튼이 이 값으로 갈린다.
+  const narrowed = !!(filters.brand?.length || filters.group || filters.temperature || filters.caffeine || filters.caffeineStatus?.length || filters.maxSugar !== undefined || filters.maxCaffeine !== undefined || filters.maxKcal !== undefined || filters.sizeLabel || activeMatch || filters.verifiedAlternativeMilk || filters.milkOption);
+  const nameOnly = !!filters.q?.trim() && !narrowed;
+  const noResults = catalogue.isSuccess && !visibleRows.length && !milkGrouped;
+  const showMatchControls = !brandSearch && !(noResults && !activeMatch) && (!milkGrouped || activeMatch || searching);
   const pageRows = visibleRows.slice(page * size, (page + 1) * size);
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
@@ -718,7 +724,7 @@ export default function CafeQuickCompare({
               aria-activedescendant={suggestionOpen && activeSuggestion >= 0 && activeSuggestion < suggestions.length ? `cafe-suggestion-${activeSuggestion}` : undefined}
               value={text}
               placeholder={desktop ? "어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼" : "음료·브랜드 검색"}
-              aria-describedby="cafe-search-help"
+              aria-describedby={hasCriteria || scope ? undefined : "cafe-search-help"}
               onFocus={() => {
                 setSearchFocused(true);
                 typingHistory.current = { editing: true, pushed: false };
@@ -768,7 +774,7 @@ export default function CafeQuickCompare({
               <button type="submit">검색</button>
             )}
           </form>
-          <p id="cafe-search-help" className="cafe-search-help">어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼 · 브랜드명으로도 검색할 수 있어요.</p>
+          {!hasCriteria && !scope && <p id="cafe-search-help" className="cafe-search-help">어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼 · 브랜드명으로도 검색할 수 있어요.</p>}
         </div>
       )}
 
@@ -898,10 +904,17 @@ export default function CafeQuickCompare({
           aria-label="검색 결과"
           className="cafe-current-results"
         >
-          {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
-          {!scope && milkGrouped && <CafeMilkNavigation />}
-          {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
-          {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} onChange={update} /></div>}
+          {!scope && hasCriteria && !milkGrouped
+            ? <div className="cafe-result-toolbar">
+                <CafeMilkFilter filters={filters} update={update} grouped />
+                {!noResults && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
+              </div>
+            : <>
+                {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
+                {!scope && milkGrouped && <CafeMilkNavigation />}
+                {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
+                {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
+              </>}
           {surveyNote && !catalogue.isPending && <p className="cafe-note">{surveyNote}</p>}
           {scope ? (
             <>
@@ -964,8 +977,8 @@ export default function CafeQuickCompare({
           ) : !visibleRows.length && !milkGrouped ? (
             <div className="cafe-empty-state" role="status">
               <CafeIcon kind="search" />
-              <h2>{withheldBrand ? `${withheldBrand} 음료 영양정보는 지금 볼 수 없습니다.` : filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : "조건에 맞는 음료가 없습니다."}</h2>
-              <p>{withheldBrand ? `자료 이용 조건을 확인하고 있습니다. 영양정보는 ${withheldBrand} 홈페이지에서 확인해 주세요.` : filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
+              <h2>{withheldBrand ? `${withheldBrand} 음료 영양정보는 지금 볼 수 없습니다.` : filters.verifiedAlternativeMilk || filters.milkOption ? "온도·크기별 비교 자료가 없습니다." : nameOnly ? `‘${filters.q!.trim()}’ 검색 결과가 없습니다.` : "조건에 맞는 음료가 없습니다."}</h2>
+              <p>{withheldBrand ? `자료 이용 조건을 확인하고 있습니다. 영양정보는 ${withheldBrand} 홈페이지에서 확인해 주세요.` : filters.verifiedAlternativeMilk || filters.milkOption ? cafeMilkEmptyMessage(filters) : nameOnly ? "철자를 확인하거나 더 짧은 이름으로 찾아보세요." : "다른 음료 이름이나 조금 더 넓은 조건으로 찾아보세요."}</p>
               <button
                 onClick={() => {
                   requestAnimationFrame(() => searchInput.current?.focus());
@@ -973,7 +986,7 @@ export default function CafeQuickCompare({
               >
                 검색어 수정
               </button>
-              <button
+              {narrowed && <button
                 onClick={() =>
                   update({
                     brand: [],
@@ -993,7 +1006,7 @@ export default function CafeQuickCompare({
                 }
               >
                 상세 조건 초기화
-              </button>
+              </button>}
               {catalogue.data?.suggestions?.length ? (
                 <nav className="cafe-quick-chips" aria-label="비슷한 이름의 음료">
                   {catalogue.data.suggestions.map((name) => (
@@ -1017,6 +1030,7 @@ export default function CafeQuickCompare({
               <ResultRows
                 filters={filters} page={filters.page ?? 0} size={size} onPage={next => setParams(filterParams({ ...filters, page: next }))}
                 collapseDetails
+                collapseSummary
                 rankOffset={brandGrouped ? 0 : page * size}
                 singleBrand={onlyBrand && onlyBrandName ? { slug: onlyBrand, name: onlyBrandName } : undefined}
                 onOpen={remember}
@@ -1028,8 +1042,8 @@ export default function CafeQuickCompare({
                 scope={
                   catalogue.data &&
                   catalogue.data.totalElements > baseCandidates.length
-                    ? "현재 필터 · 불러온 레시피만 비교"
-                    : "현재 필터의 전체 레시피 · 전체 페이지"
+                    ? "조건에 맞는 음료 일부만 비교"
+                    : "조건에 맞는 음료 전체"
                 }
                 basis={basis}
 
@@ -1064,8 +1078,21 @@ export default function CafeQuickCompare({
           )}
         </section>
       )}
+      {(hasCriteria || scope) && <ScrollTopButton />}
     </section>
   );
+}
+
+/** 긴 결과 목록에서 검색과 조건이 있는 맨 위로 돌아간다. 한 화면 반 넘게 내려갔을 때만 나온다. */
+function ScrollTopButton() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const update = () => setShown(window.scrollY > window.innerHeight * 1.5);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return shown ? <button type="button" className="cafe-scroll-top" aria-label="맨 위로" onClick={() => window.scrollTo({ top: 0 })}><ArrowUp size={20} aria-hidden="true" /></button> : null;
 }
 
 /** The same condition controls move into a rail; mobile retains its focus-managed sheet. */
