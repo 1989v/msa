@@ -144,7 +144,7 @@ function openPanel(kind){
 const mappings={Space:'jump',KeyJ:'attack',KeyK:'dodge',KeyF:'parry',KeyQ:'skill',KeyE:'interact',KeyH:'heal',Digit1:'skill1',Digit2:'skill2',ShiftLeft:'sprint',ShiftRight:'sprint'};
 document.addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)&&started&&!panel)e.preventDefault();
-  if(e.code==='Escape'){e.preventDefault();if(panel)closePanel();else if(started)openPanel('pause');return;}
+  if(e.code==='Escape'){e.preventDefault();if(e.repeat)return;if(panel)closePanel();else if(started)openPanel('pause');return;}
   if(['KeyT','KeyB','KeyI'].includes(e.code)&&started&&!e.repeat){const kind={KeyT:'skills',KeyB:'village',KeyI:'relics'}[e.code];if(panel===kind)closePanel();else openPanel(kind);return;}
   if(e.code==='KeyM'&&started&&!e.repeat){if(panel==='map')closePanel();else openPanel('map');return;}
   if(panel||!started)return;
