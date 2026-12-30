@@ -44,7 +44,7 @@ const name = live ? target : dir ? path.basename(dir) : new URL(url).pathname.sp
 const out = outArg ? path.resolve(outArg) : path.join(os.tmpdir(), 'check-game', name);
 
 // 페이지 안에서 돈다. 화면에 실제로 보이는 글자와 누를 것만 모아 크기와 겹침을 잰다.
-function measure(limit, startSelector) {
+function measure(limit, startSelector, seek) {
   const W = innerWidth, H = innerHeight;
   const probe = document.createElement('style');
   probe.textContent = '*{pointer-events:auto!important}'; // 클릭을 통과시키는 HUD 도 elementsFromPoint 에 잡히게
@@ -77,10 +77,15 @@ function measure(limit, startSelector) {
     if (r.right <= 0 || r.bottom <= 0 || r.left >= W || r.top >= H || r.right - r.left < 2 || r.bottom - r.top < 2) return;
     if (rendered(el) && onTop(el, x, y)) items.push({ kind, el, label, l: r.left, t: r.top, r: r.right, b: r.bottom, sheet: sheet(el), ...extra });
   };
-  for (const el of document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,[role=button]')) {
+  const TAG = 'button,a[href],input:not([type=hidden]),select,textarea,[role=button]';
+  const pointer = (el) => el && getComputedStyle(el).cursor === 'pointer';
+  // div 로 만든 버튼은 손가락 커서로 알아본다. 커서는 자식에게 물려지므로 맨 바깥 것만 센다
+  const clickable = [...document.body.querySelectorAll('*')].filter((el) => el.matches(TAG) || (el.tagName !== 'CANVAS' && !el.closest(TAG) && !el.querySelector(TAG) && !el.closest('label') && pointer(el) && !pointer(el.parentElement)));
+  const name = (el) => (el.innerText || el.getAttribute('aria-label') || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 20);
+  for (const el of clickable) {
     if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') continue; // 문장 속 링크
     const box = (el.matches('input') && el.closest('label')) || el;
-    add('button', el, box.getBoundingClientRect(), (el.innerText || el.getAttribute('aria-label') || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 20));
+    add('button', el, box.getBoundingClientRect(), name(el));
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -110,16 +115,20 @@ function measure(limit, startSelector) {
   const uniq = (list) => [...new Set(list)];
   probe.remove();
   const reachable = (i) => i.el.contains(document.elementFromPoint((i.l + i.r) / 2, (i.t + i.b) / 2)); // 열린 창 뒤에 비치는 버튼은 누를 수 없다
-  const start = startSelector ? items.find((i) => i.el.closest(startSelector)) : buttons.filter((b) => /시작|플레이|출발|이어|새로운|새 게임|혼자|start|play|continue/i.test(b.label) && !b.el.disabled && reachable(b))
+  const START = /시작|플레이|출발|이어|새로운|새 게임|혼자|start|play|continue/i;
+  const start = startSelector ? items.find((i) => i.el.closest(startSelector)) : buttons.filter((b) => START.test(b.label) && !b.el.disabled && reachable(b))
     .sort((a, b) => (b.r - b.l) * (b.b - b.t) - (a.r - a.l) * (a.b - a.t))[0];
   // 눌렀던 시작 버튼이 도움말이나 설정 창 뒤에 그대로 남아 있으면 아직 게임에 들어간 것이 아니다
   const waiting = [...document.querySelectorAll('[data-check-start]')].some((el) => { const r = el.getBoundingClientRect(); return rendered(el) && r.width > 1 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H; });
   if (start) start.el.dataset.checkStart = '';
+  // 첫 화면이 길어 시작 버튼이 아래에 있으면 거기까지 내린다
+  const below = seek && !start && clickable.find((el) => (startSelector ? el.closest(startSelector) : START.test(name(el))) && !el.disabled && rendered(el) && el.getBoundingClientRect().width > 1);
+  if (below) below.scrollIntoView({ block: 'center' });
   const pad = (i) => i.el.closest('#vt-root'); // lib/touch.js 가 그린 것은 게임에서 고칠 수 없다
   const small = buttons.filter((b) => Math.min(b.r - b.l, b.b - b.t) < limit.button - 0.5), tiny = texts.filter((t) => t.px < limit.text - 0.05);
   const size = (b) => `「${b.label}」 ${Math.round(b.r - b.l)}×${Math.round(b.b - b.t)}`, px = (t) => `「${t.label}」 ${t.px.toFixed(1)}px`;
   return {
-    waiting, shared: uniq([...small.filter(pad).map(size), ...tiny.filter(pad).map(px)]),
+    below: !!below, waiting, shared: uniq([...small.filter(pad).map(size), ...tiny.filter(pad).map(px)]),
     buttons: buttons.length, texts: texts.length,
     small: uniq(small.filter((b) => !pad(b)).map(size)),
     tiny: uniq(tiny.filter((t) => !pad(t)).map(px)),
@@ -169,9 +178,10 @@ async function run(browser, view, address, landscapeOnly) {
     await page.navigate(address, { timeoutMs: 60000 });
     await sleep(waitMs);
     const shot = (n) => page.screenshot(path.join(out, `${view.id}-${n}.png`));
-    const look = () => page.eval(`(${measure})(${JSON.stringify(LIMIT)}, ${JSON.stringify(startSelector ?? null)})`);
+    const look = (seek = false) => page.eval(`(${measure})(${JSON.stringify(LIMIT)}, ${JSON.stringify(startSelector ?? null)}, ${seek})`);
     const first = await shot('1-first');
-    const seen = [await look()];
+    const seen = [await look(true)];
+    if (seen[0].below) { await sleep(300); seen.push(await look()); }
     const pressed = [];
     for (let i = 0; i < 3; i++) {
       const point = seen.at(-1).start;
@@ -188,7 +198,7 @@ async function run(browser, view, address, landscapeOnly) {
     seen.push(await look());
 
     // 시작 버튼을 눌러 그 버튼이 사라졌을 때만 게임에 들어갔다고 본다. 배경이 움직이는 첫 화면은 그림 비교로 못 가른다
-    const last = seen.at(-1), entered = !!seen[0].start && !last.start && !last.waiting;
+    const last = seen.at(-1), entered = seen.some((s) => s.start) && !last.start && !last.waiting;
     const still = hash(first) === hash(started) && hash(started) === hash(played);
     const dead = !entered && pressed.length === 3 && pressed[0] !== '화면 가운데' && new Set(pressed).size === 1;
     add(view, '시작', entered ? '통과' : dead ? '실패' : '못 잼', dead ? `${pressed[0]} 를 세 번 눌러도 그 버튼이 그대로 있다`

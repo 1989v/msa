@@ -551,7 +551,8 @@ AssemblyScript 우선 — TS 문법이라 클린룸 세션이 그대로 다룰 �
 
 ## 재는 방법
 
-기본은 `node scripts/check-game.mjs (슬러그)` 다. 시작 버튼 찾기가 안 되는 게임은 `--start "CSS 선택자"` 를 준다. 결과와
+기본은 `node scripts/check-game.mjs (슬러그)` 다. 시작 버튼 찾기가 안 되는 게임은 `--start "CSS 선택자"` 를 준다. 시작을 누른 뒤
+인원이나 난이도를 고르는 화면이 이어지면 도구는 거기까지만 본다. 버튼을 캔버스에 그린 게임은 「못 잼」으로 나온다. 결과와
 스크린샷은 `--out` 폴더에 남는다. 배선만 볼 때는 `python3 scripts/lint-game-mobile.py (슬러그) --strict` 를 쓴다.
 
 ### 먹통 입력
