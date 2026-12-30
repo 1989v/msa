@@ -8,8 +8,9 @@
 INPUT=$(cat)
 FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // ""')
 
-PROJECT_ROOT="/Users/gideok-kwon/IdeaProjects/msa"
 GAMES_ROOT="portal-fe/public/games"
+# 워크트리에서 고쳐도 뜨도록 루트는 고친 파일의 경로에서 얻는다
+PROJECT_ROOT="${FILE_PATH%%/$GAMES_ROOT/*}"
 REL_PATH="${FILE_PATH#$PROJECT_ROOT/}"
 
 # 게임 폴더 밖이면 조용히 빠진다
@@ -38,13 +39,9 @@ jq -n --arg slug "$SLUG" --arg lint "$LINT" '
     additionalContext: (
       "[게임 모바일 체크] \($slug) 수정 감지.\n\n" +
       "scripts/lint-game-mobile.py \($slug):\n\($lint)\n" +
-      "모바일이 1순위 타겟이다 (docs/standards/game-cleanroom-pipeline.md 전역 가드레일 G5).\n" +
-      "완성/통합 선언 전에 확인할 것:\n" +
-      "  1. CDP 디바이스 에뮬레이션으로 세로 390x844 와 가로 844x390 을 **둘 다** 실측했는가\n" +
-      "  2. 크기를 레터박스 배율 포함 CSS px 로 쟀는가 (터치 타깃 >=44 / 조작 대상 >=28 / 라벨 >=11)\n" +
-      "  3. 조작 방식(네이티브 터치 / 가상패드)을 골라 근거를 문서에 남겼는가\n" +
-      "  4. 정보 패널이 접히고, 가리는 면적이 세로에서 25% 이하인가\n" +
-      "  5. 최대 축소에서 맵 전모(또는 구조)가 읽히는가 — 아니면 미니맵이 그 역할을 하는가\n" +
+      "기준은 docs/standards/game-standard.md 2절의 통과 조건 12개다. 휴대폰에서 나쁘면 실패다.\n" +
+      "완성이라고 하기 전에 node scripts/check-game.mjs \($slug) 를 돌리고, 실패와 못 잼을 보고에 적는다.\n" +
+      "도구가 못 재는 것은 직접 본다: 손가락만으로 한 판 완주, 직접 움직이는 대상 28px, 모든 화면의 모든 입력.\n" +
       "통합 시에는 --strict 로 돌려 경고까지 없앤다."
     )
   }

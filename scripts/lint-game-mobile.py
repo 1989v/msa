@@ -7,7 +7,7 @@
 touch.js 를 실은 48종 중 4종만 지켰고, rank.js 누락으로 4종이 몇 주 동안 점수를
 한 건도 못 올렸다. 이 스크립트가 그 층을 정적으로 잡는다.
 
-검증 항목 (docs/standards/game-cleanroom-pipeline.md 전역 가드레일 G5 · 통합 절차):
+검증 항목 (docs/standards/game-cleanroom-pipeline.md G5 · 플랫폼에 붙이기):
   F1 platform.js 를 실으면서 rank.js 를 안 싣거나 순서가 뒤바뀜
      → runEnd 가 조용히 반환해 점수가 한 건도 안 올라간다 (2026-08-24 4종 사고)
   F2 viewport meta 부재 — 모바일에서 데스크톱 폭으로 렌더된다
@@ -22,7 +22,7 @@ touch.js 를 실은 48종 중 4종만 지켰고, rank.js 누락으로 4종이 �
 
 F 와 W 의 경계는 "지금 실제로 깨져 있는가" 다. F1(점수가 안 올라감) · F2(모바일이 데스크톱
 폭으로 렌더됨)는 그 자체로 고장이고, W 는 규격 미준수다. 기존 70종 다수가 W 를 안고 있어
-(소급은 후속 작업 큐) 기본 실행에서는 통과시키고, **신작·수정 게임은 통합 절차에서
+(소급은 후속 작업 큐) 기본 실행에서는 통과시키고, **신작·수정 게임은 올리기 전에
 --strict 로 돌려** 규격까지 강제한다.
 
 사용:
@@ -116,7 +116,7 @@ def check_control_mode(html: str) -> list[Finding]:
     """조작 방식은 골라서 근거를 남기는 것이 규칙이다 (G5-3). 암묵이면 매번 다시 논쟁한다.
 
     2026-08-24 신설 컨벤션이라 기존 게임은 구조적으로 가질 수 없다 — 그래서 W 다.
-    신작은 통합 절차의 --strict 실행에서 걸린다.
+    신작은 올리기 전의 --strict 실행에서 걸린다.
     """
     has_touch = loads(html, "lib/touch.js")
     declared = re.search(r"<!--\s*mobile:\s*(native-touch|virtual-pad)\b", html, re.I)
@@ -138,7 +138,7 @@ def check_design_canvas(html: str) -> list[Finding]:
     그 둘은 사람이 본다. 이 검사는 "판이 아예 없다" 만 잡는다.
 
     2026-09-06 신설이라 기존 게임은 구조적으로 가질 수 없다 — 그래서 W 다.
-    신작은 통합 절차의 --strict 실행에서 걸린다.
+    신작은 올리기 전의 --strict 실행에서 걸린다.
     """
     m = re.search(r"<!--\s*design:\s*(\S+)", html, re.I)
     if m and "claude.ai" in m.group(1):
