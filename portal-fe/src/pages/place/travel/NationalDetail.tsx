@@ -1,3 +1,8 @@
+import {useState} from 'react';
+import AttractionEvents from '../AttractionEvents';
+import {fetchAttractionNearby} from '../../../api/placeApi';
+import {representativeCenter,siteAttractionId} from '../../../lib/placeCenters';
+import {todayKst} from '../../../seo/eventSchedule';
 import { lazy, Suspense } from 'react';
 import PlaceAmenities from '../PlaceAmenities';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +28,9 @@ export default function NationalDetail({lang,id}: {lang: NationalLang; id: strin
     }
   },staleTime:3600000,retry:1});
   const place = catalogue.data?.items.find(item => item.id === id);
+  const [eventsFor,setEventsFor]=useState('');
+  const linkedId=place?.siteId?siteAttractionId(place.siteId):undefined;
+  const nearby=useQuery({queryKey:['attraction-nearby',linkedId],queryFn:()=>fetchAttractionNearby(linkedId!),enabled:eventsFor===id&&!!linkedId,staleTime:10*60_000,retry:false});
   const detail = useQuery({queryKey:['travel-national-detail',lang,id],queryFn:({signal}) => loadNational<NationalInfo>(lang,`details/${encodeURIComponent(id)}`,signal),enabled:!!place?.detail,retry:1});
   const info = detail.data; const image = nationalImage(info?.image ?? place?.image);
   const facts = [[ja ? '利用時間' : '开放时间',info?.hours],[ja ? '休業日' : '休息日',info?.closed],[ja ? '料金' : '费用',info?.fee],[ja ? '駐車場' : '停车场',info?.parking],[ja ? '駐車料金' : '停车费用',info?.parkingFee],[ja ? '対象年齢' : '适合年龄',info?.age],[ja ? '所要時間' : '游览时长',info?.duration],[ja ? 'お問い合わせ' : '咨询方式',info?.phone ?? place?.phone]].map(([label,value])=>[label,plainNational(value)]).filter(([,value])=>!!value);
@@ -43,6 +51,7 @@ export default function NationalDetail({lang,id}: {lang: NationalLang; id: strin
     {facts.length > 0 && <dl className="travel-visit-info">{facts.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {plainNational(info?.experience) && <details className="travel-parking"><summary>{ja ? '体験プログラムを見る' : '查看体验项目'}</summary><p className="travel-overview">{plainNational(info?.experience)}</p></details>}
     {validCoordinates(place) && <Suspense fallback={null}><TravelMap key={`map-${place.id}`} lang={lang} title={plainNational(place.title) ?? place.title ?? ''} lat={place.lat!} lon={place.lon!} /></Suspense>}
+    <AttractionEvents key={`events:${place.id}`} lang={lang} region={place.siteId?representativeCenter({siteId:place.siteId})?.region:place.region} events={nearby.data?.events} center={linkedId&&validCoordinates(place)?{lat:place.lat!,lon:place.lon!}:null} selfId={linkedId} today={todayKst()} loading={nearby.isPending} error={nearby.isError} onOpen={()=>setEventsFor(id)} onRetry={()=>void nearby.refetch()} />
     <PlaceAmenities key={`amenities-${place.id}`} lang={lang} lat={place.lat} lon={place.lon} />
     <NationalParking key={`parking-${place.id}`} lang={lang} lat={place.lat} lon={place.lon} />
     {plainNational(info?.overview) && <section><h3>{ja ? 'スポット紹介' : '景点介绍'}</h3><p className="travel-overview">{plainNational(info?.overview)}</p></section>}

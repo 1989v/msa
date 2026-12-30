@@ -33,6 +33,8 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   const sequence = useRef(0);
   function identity(stop: TripStop) { let key = identities.current.get(stop); if (!key) { key = `visit-${++sequence.current}`; identities.current.set(stop, key); } return key; }
   const [more, setMore] = useState<string | null>(null);
+  const [selectedVisit,setSelectedVisit]=useState<string|null>(null);
+  function selectVisit(index:number,focusRow=false) { const stop=stops[index];if(!stop)return;const key=identity(stop);setSelectedVisit(key);if(focusRow)requestAnimationFrame(()=>{const button=body.current?.querySelector<HTMLButtonElement>(`[data-trip-select="${key}"]`);button?.scrollIntoView?.({block:'nearest'});button?.focus({preventScroll:true});}); }
   const undoFocus = useRef<string | null>(null);
   const [undo, setUndo] = useState<TripStop[] | null>(null);
   const drag = useTripDrag(body, moveTo);
@@ -168,7 +170,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   const dragFrom = drag.preview ? stops.findIndex(stop => identity(stop) === drag.preview?.key) : -1;
   return <>
     {!attraction && !itinerary && hasTripLink && <Suspense fallback={null}><TripLinkPreview lang={lang} hasUnsavedTrip={hasUnsavedTrip} /></Suspense>}
-    {!autoOpen && <button type="button" className="place-btn" onClick={open}>{replaceAttraction ? t('Swap current place / add to trip', '현재 장소 대신 일정에 담기') : attraction || itinerary ? itinerary || attraction?.contentTypeId === '25' ? (t('Add course stops to my trip', '코스 방문지를 내 일정에 추가')) : (t('Add to my trip', '내 일정에 추가')) : (t('My trip', '내 여행 일정'))}</button>}
+    {!autoOpen && <button type="button" className="place-btn" onClick={open}>{replaceAttraction ? t('Swap current place / add to trip', '현재 장소 대신 일정에 담기') : attraction || itinerary ? (itinerary && itinerary.length>1) || attraction?.contentTypeId === '25' ? (t('Add course stops to my trip', '코스 방문지를 내 일정에 추가')) : (t('Add to my trip', '내 일정에 추가')) : (t('My trip', '내 여행 일정'))}</button>}
     {typeof document !== 'undefined' && createPortal(<dialog ref={dialog} className="place-trip-dialog" onCancel={() => { drag.cancel(); setMore(null); }} onClose={() => drag.cancel()} aria-labelledby={`trip-title-${helpId}`}>
       <header className="place-trip-heading">
         <div><h2 id={`trip-title-${helpId}`}>{t('My trip', '내 여행 일정')} <span className="place-trip-count">{lang === 'ja' ? `${stops.length}件` : lang === 'zh-CN' ? `${stops.length}站` : en ? `${stops.length} stops` : `${stops.length}곳`}</span></h2>{legs.some(d => d != null) && <p className="place-trip-total"><span>{t('Straight line', '전체 직선거리')}</span><strong>{distanceLabel(total)}</strong>{incomplete && <small>{t('Known legs only', '확인된 구간만')}</small>}</p>}</div>
@@ -187,13 +189,13 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
             const from = dragFrom;
             const shifted = drag.preview && i !== from && (from < drag.preview.target ? i > from && i <= drag.preview.target : i >= drag.preview.target && i < from);
             const translate = drag.preview?.key === key ? drag.preview.offset : shifted ? (from < drag.preview!.target ? -drag.preview!.height : drag.preview!.height) : 0;
-            return <li key={key} data-trip-row={key} data-drop-side={drag.preview && drag.preview.target > dragFrom ? 'after' : 'before'} className={`${drag.preview?.key === key ? 'is-dragging' : ''} ${drag.preview?.target === i ? 'is-drop-target' : ''}`}>
+            return <li key={key} data-trip-row={key} data-active={selectedVisit===key||undefined} data-drop-side={drag.preview && drag.preview.target > dragFrom ? 'after' : 'before'} className={`${drag.preview?.key === key ? 'is-dragging' : ''} ${drag.preview?.target === i ? 'is-drop-target' : ''}`}>
               <div className="place-trip-row" style={translate || drag.preview?.key === key ? { transform: `translateY(${translate}px)${drag.preview?.key === key ? ' scale(1.015)' : ''}` } : undefined}>
                 <button type="button" className="trip-icon-button place-trip-grip" data-trip-grip={key} aria-label={`${displayed.name} ${t('reorder', '순서 바꾸기')}`} aria-describedby={helpId}
                   onPointerDown={event => drag.start(event, key, i)} onLostPointerCapture={drag.lostCapture}
                   onKeyDown={event => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); moveTo(key, i + (event.key === 'ArrowUp' ? -1 : 1)); } }}><GripVertical size={19} /></button>
                 {drag.preview?.key === key && <span className="place-trip-drop-label">{lang === 'ja' ? `${drag.preview.target + 1}番目へ` : lang === 'zh-CN' ? `移至第${drag.preview.target + 1}站` : en ? `Move to ${drag.preview.target + 1}` : `${drag.preview.target + 1}번째로 이동`}</span>}
-                <span className="place-trip-waypoint" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <button type="button" className="place-trip-waypoint" data-trip-select={key} aria-pressed={selectedVisit===key} aria-label={`${i+1}. ${displayed.name} · ${t('Select visit','방문지 선택')}`} onClick={()=>selectVisit(i)}>{String(i+1).padStart(2,'0')}</button>
                 <div className="place-trip-place">{stop.id ? <><a href={displayed.href}>{displayed.name}</a>{displayed.fallback && <small lang={lang}>{lang === 'ja' ? '原文の言語' : lang === 'zh-CN' ? '原始语言' : lang === 'ko' ? '원문 언어' : 'Original language'}: {displayed.lang === 'ko' ? '한국어' : 'English'}</small>}</> : <span>{displayed.name}<small>{t('Detail unavailable', '상세 정보 없음')}</small></span>}
                   {i > 0 && legs[i - 1] != null && <p>{t('From previous stop · straight line', '이전 장소에서 직선')} {distanceLabel(legs[i - 1]!)}</p>}
                 </div>
@@ -206,7 +208,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
               </div>}
             </li>;
           })}</ol>
-          {stops.filter(stop => coordinates(stop.latitude, stop.longitude)).length > 1 && <details className="place-trip-route" open><summary><Route size={17} />{t('Route overview', '방문 순서 개요')}<ChevronDown className="place-trip-chevron" size={17} /></summary><TripOverview stops={stops} lang={lang} /></details>}
+          {stops.filter(stop => coordinates(stop.latitude, stop.longitude)).length > 1 && <details className="place-trip-route" open><summary><Route size={17} />{t('Route overview', '방문 순서 개요')}<ChevronDown className="place-trip-chevron" size={17} /></summary><TripOverview stops={stops} lang={lang} selected={stops.findIndex(stop=>identity(stop)===selectedVisit)} onSelect={index=>selectVisit(index,true)} /></details>}
         </div>
         <p id={helpId} className="place-trip-sr">{t('Use up and down arrow keys to reorder. Escape cancels dragging.', '위아래 방향키로 순서를 바꿀 수 있습니다. Escape를 누르면 끌기를 취소합니다.')}</p>
         {stops.length > 1 && <p className="place-trip-summary">{allUnknown && (t('Known legs only: Unavailable because place coordinates are missing. ', '장소 위치 정보가 없어 직선거리를 계산할 수 없습니다. '))}{t('Travel routes and times may differ.', '실제 이동 경로와 소요 시간은 다릅니다.')}</p>}
@@ -221,7 +223,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   </>;
 }
 
-function TripOverview({ stops, lang }: { stops: TripStop[]; lang: TripLanguage }) {
+function TripOverview({ stops, lang, selected, onSelect }: { stops: TripStop[]; lang: TripLanguage; selected:number; onSelect:(index:number)=>void }) {
   const t = (english: string, korean: string) => tripCopy(lang, english, korean);
   const points = stops.map(s => coordinates(s.latitude, s.longitude));
   const known = points.filter(p => p != null);
@@ -232,8 +234,8 @@ function TripOverview({ stops, lang }: { stops: TripStop[]; lang: TripLanguage }
   const minY = Math.min(...lat), maxY = Math.max(...lat);
   const scale = 220 / Math.max(maxX - minX, maxY - minY, 0.001);
   const plot = (p: [number, number]) => [140 + (p[1] * scaleX - (minX + maxX) / 2) * scale, 140 - (p[0] - (minY + maxY) / 2) * scale];
-  return <figure className="place-trip-overview"><svg viewBox="0 0 280 280" role="img" aria-label={t('Numbered straight-line trip overview; missing locations break the line', '방문 순서와 직선거리 개요. 위치 정보가 없는 구간은 연결하지 않습니다')}>
+  return <figure className="place-trip-overview"><svg viewBox="0 0 280 280" role="group" aria-label={t('Numbered straight-line trip overview; missing locations break the line', '방문 순서와 직선거리 개요. 위치 정보가 없는 구간은 연결하지 않습니다')}>
     {points.map((p, i) => { const previous = points[i-1]; if (!p || !previous) return null; const a = plot(previous), b = plot(p); return <line key={`leg-${i}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />; })}
-    {points.map((p, i) => { if (!p) return null; const [x,y] = plot(p); return <g key={i}><circle cx={x} cy={y} r="14"/><text x={x} y={y} dy=".35em" textAnchor="middle">{i+1}</text></g>; })}
+    {points.map((p, i) => { if (!p) return null; const [x,y] = plot(p); return <g key={i} role="button" tabIndex={0} aria-label={`${i+1}. ${stops[i].name}`} aria-pressed={selected===i} onClick={()=>onSelect(i)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onSelect(i);}}}><circle className="place-trip-hit" cx={x} cy={y} r="28"/><circle cx={x} cy={y} r="14"/><text x={x} y={y} dy=".35em" textAnchor="middle">{i+1}</text></g>; })}
   </svg><figcaption>{t('Straight lines between known places', '위치가 확인된 장소를 직선으로 연결했습니다')}</figcaption></figure>;
 }

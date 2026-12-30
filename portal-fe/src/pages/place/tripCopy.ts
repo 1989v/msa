@@ -1,5 +1,6 @@
 import type { TripLanguage } from './tripPlan';
 const copy: Record<string, [string, string]> = {
+ "Select visit": ["訪問先を選択","选择到访地点"],
   "My trip": [
     "旅程",
     "我的行程"

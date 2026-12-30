@@ -29,10 +29,12 @@ export function AttractionDiorama({
   attraction,
   lang,
   compact = false,
+  showHint = false,
 }: {
   attraction: Attraction;
   lang: PlaceLang;
   compact?: boolean;
+  showHint?: boolean;
 }) {
   const exhibit = gyeongjuExhibit(attraction);
   if (!exhibit || (compact && matchingSite(attraction)))
@@ -41,7 +43,7 @@ export function AttractionDiorama({
         className={`place-tour-actions${compact ? ' place-tour-actions-compact' : ''}`}
       >
         <TourAttractionEntry attraction={attraction} lang={lang} />
-        {compact && (matchingSite(attraction)?.points.length ?? 0)>1 && <small className="place-tour-count">{lang==='en'?`${matchingSite(attraction)!.points.length} places · suggested guide order`:`해설 ${matchingSite(attraction)!.points.length}곳 · 추천 순서로 보기`}</small>}
+        {compact && showHint && (matchingSite(attraction)?.points.length ?? 0)>1 && <small className="place-tour-count">{lang==='en'?`${matchingSite(attraction)!.points.length} places · suggested guide order`:`해설 ${matchingSite(attraction)!.points.length}곳 · 추천 순서로 보기`}</small>}
       </div>
     ) : null;
   return (

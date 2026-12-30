@@ -26,12 +26,12 @@ it('covers all reviewed regions including provider-combined region 12',()=>{
 it('preserves entered search and visitor conditions while broadening only suggestions',()=>{
  const filter=vi.fn();
  render(<><input aria-label="existing search" defaultValue="경복궁"/><SeasonDiscovery lang="ko" region="26" free onFree={filter}/></>);
- fireEvent.click(screen.getByText('계절·상황으로 둘러보기'));fireEvent.click(screen.getByRole('button',{name:'가을'}));
+ fireEvent.click(screen.getAllByLabelText('계절·상황으로 둘러보기').find(element=>element.tagName==='SUMMARY')!);fireEvent.click(screen.getByRole('button',{name:'가을'}));
  expect(screen.getByText(/선택한 시·도에 준비된 추천이 없습니다/)).toBeInTheDocument();
  fireEvent.click(screen.getByRole('checkbox',{name:'다른 지역 추천도 보기'}));expect(screen.getByRole('link',{name:'하늘공원'})).toBeInTheDocument();
  expect(screen.getByRole('textbox',{name:'existing search'})).toHaveValue('경복궁');expect(filter).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'비용 아끼기'}));fireEvent.click(screen.getByRole('button',{name:'입장 무료 조건 끄기'}));expect(filter).toHaveBeenCalledOnce();
 });
 it.each([['en','Explore by season or occasion'],['ja','季節・シーンで探す'],['zh-CN','按季节与场景探索']] as const)('localizes recommendations in %s',(lang,title)=>{
- render(<SeasonDiscovery lang={lang}/>);fireEvent.click(screen.getByText(title));expect(screen.getByRole('group',{name:title})).toBeInTheDocument();
+ render(<SeasonDiscovery lang={lang}/>);fireEvent.click(screen.getAllByLabelText(title).find(element=>element.tagName==='SUMMARY')!);expect(screen.getByRole('group',{name:title})).toBeInTheDocument();
 });

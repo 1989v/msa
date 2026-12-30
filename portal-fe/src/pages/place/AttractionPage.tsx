@@ -1,3 +1,4 @@
+import AttractionEvents from './AttractionEvents';
 import { withRepresentativeCoordinates, representativeCenter } from '../../lib/placeCenters';
 import IndoorAlternatives from './IndoorAlternatives';
 import VisitPassport from './VisitPassport';
@@ -165,7 +166,7 @@ export default function AttractionPage() {
   const { data: marketData, isError: marketError } = useAttractionMarket(attraction?.contentId ?? '', lang);
 
   // 주변 탐색 — 명소·숙소·행사·편의시설을 서버가 한 번에 찾는다(ADR-0105, 관광지 id 키라 엣지 캐시). 처음 받은 목록만 쓴다.
-  const { data: nearby } = useQuery({
+  const { data: nearby, isPending: nearbyPending, isError: nearbyError, refetch: refetchNearby } = useQuery({
     queryKey: ['attraction-nearby', id],
     queryFn: () => fetchAttractionNearby(id),
     enabled: attraction?.latitude != null && attraction?.longitude != null,
@@ -647,7 +648,7 @@ export default function AttractionPage() {
               {jumpOn && <AttractionJumpNav targets={jumpTargets} lang={lang} attractionId={attraction.id} viewId={viewId} />}
               <div className="attraction-detail-experiences">
                 <h2 className="attraction-section-label">{lang === 'ko' ? '현장에서 둘러보기' : 'Explore on site'}</h2>
-                <AttractionDiorama attraction={attraction} lang={lang} compact />
+                <AttractionDiorama attraction={attraction} lang={lang} compact showHint />
                 <PlaceOdiiIntro attraction={attraction} lang={lang} />
               </div>
 
@@ -849,8 +850,9 @@ export default function AttractionPage() {
             {infoTabsProps && <AttractionInfoTabs {...infoTabsProps} lang={lang} sectionId={secId('info')} />}
             {/* 주변 탐색 — 같은 분류 가까운 곳 · 주변 명소 · 숙소 · 행사 · 편의시설을 지도 한 장과 목록 하나로.
                 지도를 못 그리면(키 없음 · 좌표 이상 · 로더 실패) 목록만 남고 아래 링크가 위치를 대신한다. */}
+            <AttractionEvents key={`events:${attraction.id}`} lang={lang} region={attraction.sidoCode ?? undefined} events={nearby?.events} center={center ? {lat:center.lat,lon:center.lng}:null} today={today} selfId={attraction.id} loading={nearbyPending} error={nearbyError} onRetry={()=>void refetchNearby()} nearbySection={kind==='event'&&explore.some(item=>item.kind==='sight')?jumpSectionId('nearby'):undefined} />
             <NearbyExplore
-              sectionId={secId('nearby')}
+              sectionId={explore.length ? jumpSectionId('nearby') : undefined}
               items={explore}
               center={center}
               centerTitle={attraction.title}

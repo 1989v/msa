@@ -96,3 +96,13 @@
   .place-trip-preview-actions > :only-child { grid-column: 1 / -1; }
   .place-trip-body > .place-trip-action { width: 100%; }
 }
+.place-trip-timeline > li[data-active] { background: var(--ko-surface-2); border-radius: 8px; box-shadow: inset 3px 0 var(--ko-accent-primary); }
+button.place-trip-waypoint { cursor: pointer; min-width: 44px; min-height: 44px; margin-top: 0; }
+.place-trip-waypoint[aria-pressed="true"] { border-color: var(--ko-accent-primary); box-shadow: inset 0 0 0 2px var(--ko-accent-primary); }
+.place-trip-overview [role="button"] { cursor: pointer; outline: none; }
+.place-trip-overview [aria-pressed="true"] circle { stroke: var(--ko-text-primary); stroke-width: 4; }
+.place-trip-overview [role="button"]:focus-visible circle { stroke: var(--ko-text-primary); stroke-width: 3; stroke-dasharray: 3 2; }
+
+.place-trip-overview [role="button"] circle.place-trip-hit { fill: transparent; stroke: none; pointer-events: all; }
+.place-trip-overview [aria-pressed="true"] circle:not(.place-trip-hit) { fill: var(--ko-accent-primary); stroke: var(--ko-text-primary); }
+@media (max-width: 600px) { .place-trip-route .place-trip-overview svg { max-width: 18rem; } }

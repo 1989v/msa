@@ -1,0 +1,12 @@
+.attraction-events { padding: 12px; margin-block: 16px; border: 1px solid var(--ko-border-subtle); border-radius: 12px; background: var(--ko-surface-1); }
+.attraction-events-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.attraction-events h2 { font-size: 1rem; margin: 0; }
+.attraction-events label { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+.attraction-events select, .attraction-events button { min-height: 44px; padding: 6px; }
+.attraction-events a { color: var(--ko-accent-text); display: inline-flex; align-items: center; min-height: 44px; }
+.attraction-events small { display: block; color: var(--ko-text-secondary); font-size: .75rem; }
+.attraction-events p, .attraction-events li span { display: block; color: var(--ko-text-secondary); font-size: .8rem; line-height: 1.6; }
+.attraction-events summary { min-height: 44px; padding-top: 8px; box-sizing: border-box; cursor: pointer; }
+.attraction-events ul { padding-left: 1.25rem; margin: 0; }
+
+.attraction-events ul { list-style: none; padding: 0; }
