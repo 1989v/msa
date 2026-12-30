@@ -296,3 +296,27 @@ button.place-pin:hover .place-pin-mark {
 .place-map-preview-heading { padding-top: 4px; }
 @container (max-height: 450px) { .place-map-preview-note { display: none; } .place-map-preview-heading strong { font-size: 12px; } .place-map-preview-legend { max-height: 52px; } }
 @container (max-height: 300px) { .place-map-preview svg { min-height: 45px; } .place-map-facilities { max-height: 92px; } .place-map-preview-legend { display: none; } }
+
+/* Embedded previews grow with their controls; map geography has a stable height. */
+.travel-local-map:has(> .place-map:empty), .place-explore .place-map-frame:has(> .place-map:empty) { height: auto; min-height: 330px; }
+.travel-local-map > .place-map:empty, .place-explore .place-map-frame > .place-map:empty { height: 0; min-height: 0; }
+.travel-local-map:has(> .place-map:empty) > .place-map-wait, .place-explore .place-map-frame:has(> .place-map:empty) > .place-map-wait { position: relative; height: auto; overflow: visible; container-type: normal; }
+.travel-local-map .place-map-preview, .place-explore .place-map-preview { height: auto; max-height: none; overflow: visible; }
+.travel-local-map .place-map-preview svg, .place-explore .place-map-preview svg { height: 240px; min-height: 240px; flex: none; }
+.travel-local-map .place-map-preview-legend.is-single, .place-explore .place-map-preview-legend.is-single { display: none; }
+.travel-local-map .place-map-facilities, .place-explore .place-map-facilities { max-height: none; overflow: visible; }
+.travel-local-map .place-map-preview-note, .place-explore .place-map-preview-note { display: block; }
+.place-map-facility-leader { fill: none; stroke: var(--kh-pine); stroke-width: 1.5; }
+.place-map-preview-pin circle.place-map-facility-coordinate { fill: var(--ko-text-primary); stroke: var(--ko-surface-0); stroke-width: 1; }
+.place-body.is-map-view .place-map-preview svg { min-height: 130px; }
+/* The fixed search map reserves space for geography and uses one-row lists. */
+.place-body.is-map-view .place-map-preview-heading { display: none; }
+.place-body.is-map-view .place-map-preview .place-map-activation { position: absolute; top: 8px; right: 8px; left: auto; transform: none; }
+.place-body.is-map-view .place-map-preview-legend { display: flex; overflow-x: auto; overflow-y: hidden; max-height: 52px; padding: 2px 4px; }
+.place-body.is-map-view .place-map-preview-legend li { flex: 0 0 150px; }
+.place-body.is-map-view .place-map-preview-legend em, .place-body.is-map-view .place-map-preview-legend small { display: none; }
+.place-body.is-map-view .place-map-facilities { max-height: 106px; padding: 2px 4px; overflow: visible; }
+.place-body.is-map-view .place-map-facilities ul { display: flex; overflow-x: auto; margin: 2px 0; }
+.place-body.is-map-view .place-map-facilities li { flex: 0 0 180px; }
+.place-body.is-map-view .place-map-facilities p, .place-body.is-map-view .place-map-preview-note { display: none; }
+.place-body.is-map-view .place-map-facilities p[role] { display: block; margin: 2px 0; font-size: 10px; }

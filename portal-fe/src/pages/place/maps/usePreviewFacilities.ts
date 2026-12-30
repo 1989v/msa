@@ -18,7 +18,7 @@ export function usePreviewFacilities(anchor?: PreviewPlace) {
   const load=async<T,>(path:string):Promise<T>=>{const r=await fetch(path,{signal:controller.signal});if(!r.ok)throw Error('Unavailable');return r.json();};
   void Promise.allSettled([
    enabled.parking?(async():Promise<Facility[]>=>{const m=await load<{parkingShards:string[]}>('/place-visit/manifest.json');const keys=parkingShardKeys(lat,lon).filter(k=>m.parkingShards.includes(k));const rows=(await Promise.all(keys.map(k=>load<ParkingRow[]>(`/place-visit/parking/${k}.json`)))).flat();return nearestParking(rows,lat,lon).map(({p,distance})=>({id:`parking:${p[0]}`,title:p[3]||p[0],latitude:p[1],longitude:p[2],kind:'parking',distance}));})():Promise.resolve([] as Facility[]),
-   enabled.toilet?(async():Promise<Facility[]>=>{const rows=await load<Amenity[]>('/place-osm/toilets.json');return nearestAmenities(rows,lat,lon,'toilet','').map(({row,distance})=>({id:`toilet:${row.id}`,title:row.name||'WC',latitude:row.lat,longitude:row.lon,kind:'toilet',distance}));})():Promise.resolve([] as Facility[]),
+   enabled.toilet?(async():Promise<Facility[]>=>{const rows=await load<Amenity[]>('/place-osm/toilets.json');return nearestAmenities(rows,lat,lon,'toilet','').map(({row,distance})=>({id:`toilet:${row.id}`,title:row.name||'',latitude:row.lat,longitude:row.lon,kind:'toilet',distance}));})():Promise.resolve([] as Facility[]),
   ]).then(results=>{if(!controller.signal.aborted)setResult({key,rows:results.flatMap(r=>r.status==='fulfilled'?r.value:[]),loading:false,error:results.some(r=>r.status==='rejected')});});
   return()=>controller.abort();
  },[key,lat,lon,enabled.parking,enabled.toilet]);

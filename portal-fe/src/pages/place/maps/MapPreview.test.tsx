@@ -91,13 +91,13 @@ it('loads facilities on demand, selects them without SDK activation, and clears 
  const { container, rerender } = render(<MapWaitHint lang="en" places={[{...places[0],current:true}]} onRequest={request} />);
  expect(fetcher).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Nearby toilets'}));
- await waitFor(() => expect(screen.getByRole('button',{name:/WC · Public WC/})).toBeInTheDocument());
- fireEvent.click(screen.getByRole('button',{name:/WC · Public WC/}));
+ await waitFor(() => expect(screen.getByRole('button',{name:/W1 · Public WC/})).toBeInTheDocument());
+ fireEvent.click(screen.getByRole('button',{name:/W1 · Public WC/}));
  expect(container.querySelector('.is-facility')).toHaveAttribute('aria-pressed','true');
  expect(fetcher.mock.calls.every(([url])=>url==='/place-osm/toilets.json')).toBe(true);
  expect(request).not.toHaveBeenCalled();
  rerender(<MapWaitHint lang="en" places={[{...places[1],current:true}]} onRequest={request} />);
- expect(screen.queryByText(/WC · Public WC/)).not.toBeInTheDocument();
+ expect(screen.queryByText(/W1 · Public WC/)).not.toBeInTheDocument();
  expect(screen.getByRole('button',{name:'Nearby toilets'})).toHaveAttribute('aria-pressed','false');
  vi.unstubAllGlobals();
 });
@@ -121,7 +121,7 @@ it('uses bounded public parking shards and shows the facility name rather than i
  vi.stubGlobal('fetch',fetcher);
  render(<MapWaitHint lang="en" places={[{...places[0],current:true}]} />);
  fireEvent.click(screen.getByRole('button',{name:'Nearby parking'}));
- await waitFor(()=>expect(screen.getByRole('button',{name:/P · Public parking/})).toBeInTheDocument());
+ await waitFor(()=>expect(screen.getByRole('button',{name:/P1 · Public parking/})).toBeInTheDocument());
  expect(fetcher.mock.calls.map(([url])=>url)).toEqual(['/place-visit/manifest.json','/place-visit/parking/375-1269.json']);
  vi.unstubAllGlobals();
 });
