@@ -62,6 +62,23 @@ def read_rows(cache, lang):
     if not rows: raise ValueError('Empty locale snapshot')
     return rows
 
+def safe_image(row):
+    image = str(row.get('firstimage') or '')
+    try:
+        parsed = urlsplit(image)
+        if row.get('cpyrhtDivCd') == 'Type1' and parsed.scheme == 'https' and parsed.netloc == 'tong.visitkorea.or.kr' and not parsed.username and not parsed.password:
+            return image
+    except ValueError:
+        pass
+    return None
+
+def licensed_image(row, common=None):
+    common = common or {}
+    for source in (row, common):
+        if ('cpyrhtDivCd' in source and source['cpyrhtDivCd'] != 'Type1') or ('firstimage' in source and not source['firstimage']):
+            return None
+    return safe_image(row) or safe_image(common)
+
 def detail(row, cached):
     ident = str(row['contentid'])
     common, intro = cached.get('common', {}), cached.get('intro', {})
@@ -74,17 +91,17 @@ def detail(row, cached):
         values = list(dict.fromkeys(clean(intro.get(k) or common.get(k), multiline=True) for k in keys if intro.get(k) or common.get(k)))
         values = [v for v in values if v]
         if values: result[target] = '\n'.join(values)
-    image = str(common.get('firstimage') or '')
-    parsed = urlsplit(image)
-    if common.get('cpyrhtDivCd') == 'Type1' and parsed.scheme == 'https' and parsed.netloc == 'tong.visitkorea.or.kr' and not parsed.username and not parsed.password:
-        result['image'] = image
+    # The latest listing can withdraw a previously licensed cached photograph.
+    image = licensed_image(row, common)
+    if image: result['image'] = image
+    if not result.get('phone') and clean(row.get('tel')): result['phone'] = clean(row['tel'])
     return result if len(result)>1 else None
 
 def export(cache, output, as_of):
     reviewed_path = cache/'reviewed-sites.json'
     if not reviewed_path.exists(): reviewed_path = Path(__file__).with_name('reviewed-sites.json')
     reviewed = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else {}
-    indexes, details = {}, {}
+    indexes, details, basics = {}, {}, {}
     for lang in LOCALES:
         items = []
         for ident, row in sorted(read_rows(cache, lang).items(), key=lambda x:int(x[0])):
@@ -101,11 +118,17 @@ def export(cache, output, as_of):
             site = reviewed.get(lang,{}).get(ident)
             if site: item['siteId'] = site
             p = cache/'details'/lang/(ident+'.json')
-            if p.exists():
-                d = detail(row,json.loads(p.read_text()))
+            cached = json.loads(p.read_text()) if p.exists() else {}
+            if cached:
+                d = detail(row,cached)
                 if d:
                     details[(lang,ident)] = d
                     item['detail'] = True
+            basic = dict(item)
+            image = licensed_image(row, cached.get('common'))
+            if image: basic['image'] = image
+            if phone := clean(row.get('tel')): basic['phone'] = phone
+            basics[(lang, ident)] = basic
             items.append(item)
         if not items: raise ValueError('No valid items: '+lang)
         indexes[lang] = items
@@ -120,6 +143,11 @@ def export(cache, output, as_of):
             if len(matches)==1: item['otherId'] = matches[0]
     # Validate every input before publishing anything. Detail files precede indexes.
     for (lang,ident), value in details.items(): atomic(output/lang/'details'/(ident+'.json'),value)
+    for lang, items in indexes.items():
+        shards = {f'{n:02d}': [] for n in range(100)}
+        for item in items:
+            shards[item['id'][-2:].zfill(2)].append({**basics[(lang,item['id'])], **item})
+        for suffix, records in shards.items(): atomic(output/lang/'places'/(suffix+'.json'),dict(asOf=as_of,items=records))
     for lang, items in indexes.items(): atomic(output/lang/'index.json',dict(asOf=as_of,items=items))
     return {lang:len(items) for lang,items in indexes.items()}
 

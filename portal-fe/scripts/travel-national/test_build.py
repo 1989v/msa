@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from build import export, clean, detail, region_code
+from build import export, clean, detail, region_code, licensed_image
 from refresh import Budget, run
 from types import SimpleNamespace
 
@@ -29,6 +29,26 @@ class CatalogTests(unittest.TestCase):
             before=(out/'ja/index.json').stat().st_mtime_ns
             export(root,out,'2026-12-30')
             self.assertEqual(before,(out/'ja/index.json').stat().st_mtime_ns)
+
+    def test_shards_include_only_licensed_listing_image_and_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);row=self.fixture(root)
+            row.update(firstimage='https://tong.visitkorea.or.kr/a.jpg',cpyrhtDivCd='Type1',tel='<b>123</b>')
+            for lang in ('ja','zh-CN'):
+                (root/(lang+'.jsonl')).write_text(json.dumps(row)+'\n')
+            export(root,root/'out','2026-12-30')
+            shard=json.loads((root/'out/ja/places/23.json').read_text())
+            self.assertEqual(shard['items'][0]['image'],row['firstimage'])
+            self.assertEqual(shard['items'][0]['phone'],'123')
+            self.assertEqual(len(list((root/'out/ja/places').glob('*.json'))),100)
+            self.assertNotIn('image',json.loads((root/'out/ja/index.json').read_text())['items'][0])
+            self.assertEqual(json.loads((root/'out/ja/places/99.json').read_text())['items'],[])
+
+    def test_conflicting_and_withdrawn_licenses_suppress_images(self):
+        allowed={'firstimage':'https://tong.visitkorea.or.kr/a.jpg','cpyrhtDivCd':'Type1'}
+        for conflict in ({'cpyrhtDivCd':'Type3'},{'cpyrhtDivCd':''},{'firstimage':''}):
+            self.assertIsNone(licensed_image(allowed,conflict))
+            self.assertIsNone(licensed_image(conflict,allowed))
 
     def test_failure_does_not_publish_partial_output(self):
         with tempfile.TemporaryDirectory() as tmp:

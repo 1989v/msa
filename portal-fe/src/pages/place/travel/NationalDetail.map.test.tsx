@@ -11,14 +11,50 @@ vi.mock('./TravelMap', () => ({ default: () => <div data-testid="map" /> }));
 afterEach(cleanup);
 it('retains one amenities, parking and map section when asynchronous visit facts appear above the map', async () => {
  let complete!: (value: unknown) => void;
- vi.mocked(loadNational).mockImplementation((_lang, file) => file === 'index' ? Promise.resolve({ asOf: '2026-12-30', items: [{ id: 'palace', title: 'Palace', address: 'Seoul', type: '12', region: '1', lat: 37.58, lon: 126.98, detail: true }] }) as never : new Promise(resolve => { complete = resolve; }) as never);
+ vi.mocked(loadNational).mockImplementation((_lang, file) => file === 'places/23' ? Promise.resolve({ asOf: '2026-12-30', items: [{ id: '123', title: 'Palace', address: 'Seoul', type: '12', region: '1', lat: 37.58, lon: 126.98, detail: true }] }) as never : new Promise(resolve => { complete = resolve; }) as never);
  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
- render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="palace" /></MemoryRouter></QueryClientProvider>);
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="123" /></MemoryRouter></QueryClientProvider>);
  await screen.findByTestId('map');
- await act(async () => complete({ id: 'palace', hours: '09:00–18:00' }));
+ await act(async () => complete({ id: '123', hours: '09:00–18:00' }));
  await screen.findByText('09:00–18:00');
  expect(screen.getAllByTestId('amenities')).toHaveLength(1);
  expect(screen.getAllByTestId('parking')).toHaveLength(1);
  expect(screen.getAllByTestId('map')).toHaveLength(1);
  expect(screen.getByText('09:00–18:00').compareDocumentPosition(screen.getByTestId('map')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+it('loads one suffix shard for a direct numeric detail URL', async () => {
+ vi.mocked(loadNational).mockReset();
+ vi.mocked(loadNational).mockResolvedValue({asOf:'2026-12-30',items:[{id:'123',title:'Palace',address:'Seoul',type:'76',region:'11',phone:'123-456',image:'https://tong.visitkorea.or.kr/a.jpg'}]} as never);
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="123" /></MemoryRouter></QueryClientProvider>);
+ await screen.findByRole('heading',{name:'Palace'});
+ expect(vi.mocked(loadNational).mock.calls.map(call=>call[1])).toEqual(['places/23']);
+ expect(screen.getByText('123-456')).toBeInTheDocument();
+ expect(screen.getByRole('img')).toHaveAttribute('src','https://tong.visitkorea.or.kr/a.jpg');
+});
+it('shows cached search data immediately and enriches it with one shard', async () => {
+ vi.mocked(loadNational).mockReset();
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ vi.mocked(loadNational).mockResolvedValue({asOf:'2026-12-30',items:[{id:'123',title:'Enriched palace',address:'Seoul',type:'76',region:'11',phone:'New phone'}]} as never);
+ client.setQueryData(['travel-national','ja'],{asOf:'2026-12-30',items:[{id:'123',title:'Cached palace',address:'Seoul',type:'76',region:'11'}]});
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="123" /></MemoryRouter></QueryClientProvider>);
+ expect(screen.getByRole('heading',{name:'Cached palace'})).toBeInTheDocument();
+ await screen.findByText('New phone');
+ expect(vi.mocked(loadNational).mock.calls.map(call=>call[1])).toEqual(['places/23']);
+});
+it('handles invalid identity without fetching any catalogue', async () => {
+ vi.mocked(loadNational).mockReset();
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="zh-CN" id="../bad" /></MemoryRouter></QueryClientProvider>);
+ await screen.findByRole('heading',{name:'未找到景点'});
+ expect(loadNational).not.toHaveBeenCalled();
+});
+it('falls back to the legacy catalogue only when the shard is missing', async () => {
+ const {NationalLoadError}=await import('./national');
+ vi.mocked(loadNational).mockReset();
+ vi.mocked(loadNational).mockRejectedValueOnce(new NationalLoadError(404)).mockResolvedValue({asOf:'2026-12-30',items:[]} as never);
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="123" /></MemoryRouter></QueryClientProvider>);
+ await screen.findByRole('heading',{name:'スポットが見つかりません'});
+ expect(vi.mocked(loadNational).mock.calls.map(call=>call[1])).toEqual(['places/23','index']);
 });
