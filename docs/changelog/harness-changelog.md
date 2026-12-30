@@ -158,3 +158,4 @@
 | 2026-12-30 | 보류 | 푸시 승인 | `game-cleanroom` 스킬 · 전역 Safeguards 는 묻고 푸시, auto memory `push-when-done` 은 묻지 않고 푸시 | 승인 규칙이라 사용자가 정한다 |
 | 2026-12-30 | 보류 | `gh auth switch` | `k8s/CLAUDE.md` 는 전역 전환 금지, auto memory `gh-active-account-is-shared-state` 와 `.githooks/pre-push` 는 전환 뒤 되돌리기 | 승인 규칙이라 사용자가 정한다 |
 | 2026-12-30 | 채택 | auto memory `free-tier-constraint` | A1 무료량 1,500 OCPU시간은 Always Free 계정 기준이고 유료(PAYG) 계정은 3,000 그대로라고 정정. 「적용되면 월 약 28달러」 위험 문구를 뺐다 | 오라클 가격표 · Arm 문서가 유료 계정에 3,000 · 18,000 을 적고 있고, 이 계정은 청구를 받은 PAYG 이며 12월 2,777 OCPU시간에 청구 0 |
+| 2026-12-30 | 채택 | auto memory `folded-domain-host-tests`(새) · `drill-export-line-drift` · `local-network-strips-http-compression` | 폴드 도메인의 포트·응답 형식을 바꾸면 호스트 `:content:app:test` 까지 돌리고 민다 · `portal-fe/nginx.conf` 를 고친 화면 푸시도 `DrillExportSpec` 을 돌린다 · Cloudflare 는 오리진 gzip 을 br 로 바꾸지 않는다 | 카페 정렬 작업에서 호스트 테스트의 포트 대역이 컴파일을 막아 이미지 빌드가 한 번 멈췄고, nginx 에 넣은 여덟 줄이 드릴다운 줄 번호를 밀었다 |
