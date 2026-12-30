@@ -1,4 +1,4 @@
-<!-- source: scripts/ocir-prune.py, scripts/test_ocir_prune.py, portal-fe/scripts/split-games-layer.mjs, .github/workflows/images.yml, .github/workflows/ocir-audit.yml -->
+<!-- source: scripts/ocir-prune.py, scripts/test_ocir_prune.py, portal-fe/scripts/split-static-layers.mjs, .github/workflows/images.yml, .github/workflows/ocir-audit.yml -->
 # OCIR retention and capacity gate
 
 Image publication retains at least two known Git build tags per repository, the
@@ -123,37 +123,18 @@ The script performs none of these recovery mutations automatically.
 
 ## Separate portal payload layers
 
-The portal image separates stable immediate
-`dist/dioramas/gyeongju/regional/*.bin` payloads from the volatile `viewer.*`
-and `exhibits.*` runtimes. The split runs after the unchanged Vite, prerender,
-HTML and previous-asset retention steps. nginx receives the stable tree first
-and the remaining dist tree second, at the original paths. Binary content is
-never rewritten; stable staging metadata is canonical so a volatile rebuild can
-reuse the same independent layer. The release asset lists and `.prev-release`
-handling stay unchanged.
-
-`split-games-layer.mjs` does the same for everything under `dist/games` except HTML. The build
-stamps only game HTML, so images, compressed engine output and scripts are byte-identical until the
-games submodule or the minifier changes. Outside Unity `Build/` their names carry no content hash
-and nginx derives the ETag from modification time and size, so the modification time is computed
-from the content: an edit gets a new ETag (two same-size versions share one with a chance of 1 in
-600 million), and an unchanged file keeps its ETag across deployments.
-
-These dates are years old. Without `Cache-Control` a browser estimates freshness from them and may
-not ask again for months, so `nginx.conf` sets it for every path under `/games/`.
-
-Repeat the local partition/reassembly checks with:
+ADR-0122 records why the portal image is split and how to add a layer. `split-static-layers.mjs`
+holds the table; it runs after every step that changes `dist`, and nginx receives the layers first
+and the remaining `dist` last, at the original paths. File contents are never rewritten.
 
 ```bash
-node --test portal-fe/scripts/split-diorama-layer.test.mjs portal-fe/scripts/split-games-layer.test.mjs
+node --test portal-fe/scripts/split-static-layers.test.mjs
 ```
 
-The diorama tests include every checked-in Gyeongju file and verify its final URL and
-SHA256 after combining both output trees. They also vary runtime files and input
-mtimes across builds while checking identical stable bytes/metadata. Image-layer
-and physical registry savings depend on BuildKit cache reuse and garbage
-collection; the stable byte count is an estimate of payload duplication avoided
-per additional retained volatile-only build, not a claim of billed reclamation.
+A build that fails with `public/<folder> 이 N MiB 다` has a new or grown folder over 10 MiB (raw size)
+without a layer. Symlinks
+stay in `dist` next to the assets they point to. Registry savings depend on garbage collection: the
+layer size is what each additional app-only build no longer uploads, not a claim of billed reclamation.
 
 ## OCI 일일 비용·사용량 점검
 
