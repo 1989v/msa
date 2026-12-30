@@ -11,6 +11,7 @@ vi.mock('../CafeNearby', () => ({ default: () => <p>Nearby</p> }));
 const recipe = (key: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey: key, brandSlug: 'a', brandName: 'A브랜드', menuName: '라떼', sugarG: 10, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: 'R', checkedAt: '2026-12-01', matchType: 'EXACT', ...patch } as CafeDrink);
 const ice = recipe('ice'), hot = recipe('hot', { temperature: 'HOT', sugarG: 0 }), other = recipe('other', { brandSlug: 'b', brandName: 'B브랜드', sugarG: 2 });
 beforeEach(() => {
+  sessionStorage.removeItem('cafe:summary-open');
   vi.clearAllMocks();
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   vi.mocked(api.fetchCafeBrands).mockResolvedValue([{ brandSlug: 'a', brandName: 'A브랜드', count: 2, sourceUrls: [], checkedAt: '2026-12-01' }]);
@@ -25,6 +26,9 @@ it('paginates complete brands with global extrema and direct HOT/ICE recipe disc
   expect(within(table).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/hot?basis=serving');
   expect(within(table).getByLabelText('당류 최저')).toBeInTheDocument();
   expect(screen.getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
+  // 요약은 세 수치만 보인 채 시작하고, 온도별 개수와 레시피 이름은 펼쳐야 나온다.
+  expect(screen.queryByText(/ICE 2개 · HOT 1개/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '자세히' }));
   expect(screen.getByText(/ICE 2개 · HOT 1개/)).toBeInTheDocument();
   fireEvent.click(within(screen.getByRole('navigation', { name: '브랜드 페이지' })).getByRole('button', { name: '다음' }));
   await waitFor(() => expect(within(screen.getByRole('table')).getByRole('link')).toHaveAttribute('href', '/cafe/drinks/other?basis=serving'));
@@ -122,11 +126,26 @@ it('names milk match counts as comparable recipes and keeps counts for switching
   await waitFor(() => expect(exact).toHaveAttribute('aria-pressed', 'true'));
   expect(await screen.findByRole('link', { name: /라떼 ICE/ })).toHaveAttribute('href', '/cafe/drinks/exact?basis=serving');
 });
-it('keeps ordinary empty-search match tabs and their original labels', async () => {
-  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+it('keeps the original match tab labels on an ordinary search and drops the tabs when nothing matched', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [recipe('exact', { matchType: 'EXACT' })], totalElements: 1, page: 0, size: 200 });
   setup('/cafe?q=라떼');
   const tabs = screen.getByRole('group', { name: '검색 일치 범위' });
-  expect(await within(tabs).findByRole('button', { name: '전체 0' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await within(tabs).findByRole('button', { name: '전체 1' })).toHaveAttribute('aria-pressed', 'true');
+});
+it('shows no match tabs, sort or condition reset on a name search with no results', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  setup('/cafe?q=흑임자빙수');
+  expect(await screen.findByRole('heading', { name: '‘흑임자빙수’ 검색 결과가 없습니다.' })).toBeVisible();
+  expect(screen.queryByRole('group', { name: '검색 일치 범위' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^정렬:/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: '상세 조건 초기화' })).toBeNull();
+  expect(screen.getByText('검색어 수정')).toBeVisible();
+});
+it('keeps the condition wording and the reset button when a condition narrowed the search to nothing', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 200 });
+  setup('/cafe?q=라떼&maxSugar=0');
+  expect(await screen.findByRole('heading', { name: '조건에 맞는 음료가 없습니다.' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '상세 조건 초기화' })).toBeVisible();
 });
 
 

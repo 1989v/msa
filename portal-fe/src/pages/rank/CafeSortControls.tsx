@@ -14,10 +14,13 @@ export default function CafeSortControls({
   nearby,
   onChange,
   defaultRelevance = false,
+  searching = true,
 }: {
   filters: CafeFilters;
   nearby: boolean;
   defaultRelevance?: boolean;
+  /** 음료 이름으로 찾는 중인지. 아니면 「검색 관련도」가 없으므로 기본 순서인 당류 낮은 순을 적는다. */
+  searching?: boolean;
   onChange: (patch: Partial<CafeFilters>) => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -32,9 +35,10 @@ export default function CafeSortControls({
     : metric
       ? [`${metric}:${filters.direction ?? "asc"}`]
       : nearby && filters.nearbySort === "distance" ? ["distance:asc"] : [];
-  const first = selected[0] ?? (nearby && !defaultRelevance ? "distance:asc" : "relevance");
+  const relevance = nearby || searching;
+  const first = selected[0] ?? (nearby && !defaultRelevance ? "distance:asc" : relevance ? "relevance" : "sugar:asc");
   const options = [
-    { value: "relevance", label: "검색 관련도 순" },
+    ...(relevance ? [{ value: "relevance", label: "검색 관련도 순" }] : []),
     ...(nearby ? [{ value: "distance:asc", label: "가까운 순" }] : []),
     ...nutrients,
   ];
@@ -148,7 +152,7 @@ export default function CafeSortControls({
                     apply(next);
                   }}
                 >
-                  <option value="">{index === 0 ? nearby && !defaultRelevance ? "가까운 순" : "검색 관련도 순" : "조건 없음"}</option>
+                  <option value="">{index === 0 ? nearby && !defaultRelevance ? "가까운 순" : relevance ? "검색 관련도 순" : "기본(당류 낮은 순)" : "조건 없음"}</option>
                   {options
                     .filter((option) => option.value !== "relevance")
                     .map((option) => (

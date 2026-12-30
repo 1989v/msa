@@ -593,3 +593,13 @@ it('keeps all milk recipes in one nearby brand carousel without losing branch/ma
   expect(screen.getByRole('button', { name: 'B 항동점 핀' })).toBeInTheDocument();
   expect(api.searchCafeNearby).toHaveBeenCalledTimes(calls);
 });
+
+it('asks for a place first without an empty map, view tabs or sort chips', () => {
+  setup();
+  expect(screen.getByRole('heading', { name: '내 주변 카페' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '지역 선택하기' })).toBeVisible();
+  expect(screen.queryByRole('navigation', { name: '주변 보기' })).toBeNull();
+  expect(screen.queryByRole('group', { name: '주변 빠른 정렬' })).toBeNull();
+  expect(screen.queryByText('지역을 선택하면 가까운 카페를 보여드려요.')).toBeNull();
+});
+

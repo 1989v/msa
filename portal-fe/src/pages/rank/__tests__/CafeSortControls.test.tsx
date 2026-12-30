@@ -97,3 +97,17 @@ it('labels cleared nearby recipe priorities as relevance and preserves explicit 
   rerender(<CafeSortControls filters={{ nearbySort: 'distance' }} nearby defaultRelevance onChange={update} />);
   expect(screen.getByRole('button', { name: '정렬: 가까운 순' })).toBeInTheDocument();
 });
+
+it('names the real default order when nothing is being searched and offers no relevance option', () => {
+  const update = vi.fn();
+  const { rerender } = render(<CafeSortControls filters={{ brand: ['mega'] }} nearby={false} searching={false} onChange={update} />);
+  expect(screen.getByRole('button', { name: '정렬: 당류 낮은 순' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /정렬:/ }));
+  expect(screen.queryByRole('radio', { name: '검색 관련도 순' })).toBeNull();
+  expect(screen.getByRole('radio', { name: '당류 낮은 순' })).toHaveAttribute('aria-checked', 'true');
+  fireEvent.click(screen.getByText('정렬 우선순위'));
+  expect(screen.getByRole('combobox', { name: '정렬 우선순위 1' }).querySelector('option[value=""]')).toHaveTextContent('기본(당류 낮은 순)');
+  rerender(<CafeSortControls filters={{ q: '라떼' }} nearby={false} searching onChange={update} />);
+  expect(screen.getByRole('button', { name: '정렬: 검색 관련도 순' })).toBeInTheDocument();
+});
+

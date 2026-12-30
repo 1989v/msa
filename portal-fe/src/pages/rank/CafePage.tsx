@@ -36,6 +36,7 @@ import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
+import CafeLowerSugarDrinks from "./CafeLowerSugarDrinks";
 import { CafeSources } from "./CafeSources";
 import { cafeSourceName, cafeSurveyDate } from "./cafeSource";
 import CafeCollection from "./CafeCollection";
@@ -514,18 +515,19 @@ export default function CafePage({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {cafeSourceName(nutritionDrink!.brandName, nutritionDrink!.officialSourceUrl ?? nutritionDrink!.sourceUrl)}
-                        {cafeSurveyDate(nutritionDrink!.notes) && ` · 자료 기준일 ${cafeSurveyDate(nutritionDrink!.notes)}`}{" · 수집일 "}{nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt} <ExternalLink size={14} />
+                        <span>{cafeSourceName(nutritionDrink!.brandName, nutritionDrink!.officialSourceUrl ?? nutritionDrink!.sourceUrl)}
+                        {cafeSurveyDate(nutritionDrink!.notes) && <>{" · "}<span className="cafe-nowrap">자료 기준일 {cafeSurveyDate(nutritionDrink!.notes)}</span></>}{" · "}<span className="cafe-nowrap">수집일 {nutritionDrink!.officialCheckedAt ?? nutritionDrink!.checkedAt}</span></span> <ExternalLink size={14} />
                       </a>}
                     </dd>
                   </div>
                 </dl>
+                {!selectedMilk && <CafeLowerSugarDrinks drink={nutritionDrink!} basis={basis} />}
                 <button className="cafe-detail-shop-cta" onClick={openNearby}>
                   <MapPin size={22} />
                   {selectedMilk ? matchedMilkReference ? '공식 참고 메뉴 주변 매장' : '기본 메뉴 주변 매장' : '주변 매장에서 보기'}
                 </button>
                 {selectedMilk && <p className="cafe-note">매장별 우유 옵션과 재고는 확인되지 않았습니다. 방문 전 매장에 확인해 주세요.</p>}
-                <details className="cafe-detail-more" open={desktop || undefined}>
+                <details className="cafe-detail-more" open>
                   <summary>다른 사이즈 · 상세 영양정보</summary>
                   <CafePopover label="다른 사이즈 · 디카페인">
                     {(close) => (

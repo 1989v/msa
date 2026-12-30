@@ -125,6 +125,7 @@ function setup(path = "/cafe", props: Parameters<typeof CafePage>[0] = {}) {
   return router;
 }
 beforeEach(() => {
+  sessionStorage.removeItem('cafe:summary-open');
   vi.mocked(api.fetchCafeSharedDrinkNames).mockResolvedValue([]);
   vi.mocked(api.fetchCafeCollection).mockResolvedValue([]);
   vi.mocked(api.fetchCafeShortcuts).mockResolvedValue({
@@ -385,15 +386,20 @@ describe("reference screens", () => {
     expect(
       screen.getByRole("heading", { name: "조건으로 찾기" }),
     ).toBeInTheDocument();
+    // 들어오자마자 걸리는 조건은 없다 — 고른 조건만 주소에 실린다.
+    expect(screen.getByRole("button", { name: "조건을 골라 주세요" })).toBeDisabled();
+    expect(api.fetchCafeDrinks).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "10g 이하" }));
     fireEvent.click(
       await screen.findByRole("button", {
         name: "조건에 맞는 음료 찾기 (1개)",
       }),
     );
     await waitFor(() => expect(router.state.location.pathname).toBe("/cafe"));
-    expect(
-      new URLSearchParams(router.state.location.search).get("maxSugar"),
-    ).toBe("10");
+    const applied = new URLSearchParams(router.state.location.search);
+    expect(applied.get("maxSugar")).toBe("10");
+    expect(applied.get("maxCaffeine")).toBeNull();
+    expect(applied.get("maxKcal")).toBeNull();
   });
 });
 
@@ -401,6 +407,7 @@ describe("preserved comparison contracts", () => {
   it("keeps count errors retryable and never fabricates a count", async () => {
     vi.mocked(api.fetchCafeDrinks).mockRejectedValue(new Error("offline"));
     setup("/cafe/filter");
+    fireEvent.click(screen.getByRole("button", { name: "50mg 이하" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "개수를 불러오지 못했습니다",
     );
@@ -479,7 +486,7 @@ describe("preserved comparison contracts", () => {
     input = screen.getByRole("combobox", { name: "메뉴 검색" });
     fireEvent.change(input, { target: { value: "딸기" } });
     fireEvent.submit(input.closest("form")!);
-    await screen.findByText("조건에 맞는 음료가 없습니다.");
+    await screen.findByText("‘딸기’ 검색 결과가 없습니다.");
     expect(api.recordCafeShortcut).toHaveBeenCalledTimes(1);
   });
   it("retains all-page ties and opt-in maxima across pagination and basis", async () => {
@@ -520,6 +527,7 @@ describe("preserved comparison contracts", () => {
     const summary = screen.getByRole("region", {
       name: "선택 레시피 영양 요약",
     });
+    fireEvent.click(within(summary).getByRole("button", { name: "자세히" }));
     expect(summary).toHaveTextContent("공동 최저 2개");
     expect(summary).toHaveTextContent("현재 조건의 레시피 3개");
     fireEvent.click(within(summary).getByText("비교 기준 · 최고 수치"));
@@ -1151,6 +1159,7 @@ it('keeps a sugar value that contradicts the calories and a shared bottle out of
   const summary = screen.getByRole('region', { name: '선택 레시피 영양 요약' });
   expect(within(summary).getByRole('heading', { level: 2, name: '영양정보 한눈에 보기' })).toBeVisible();
   expect(within(summary).getByRole('heading', { level: 3, name: '당류 확인 수치' })).toBeVisible();
+  fireEvent.click(within(summary).getByRole('button', { name: '자세히' }));
   expect(within(summary).getAllByText('수치 확인 1 / 3개').length).toBe(1);
   expect(within(summary).getAllByText('수치 확인 2 / 3개').length).toBe(2);
 });
@@ -1171,3 +1180,86 @@ it('links the home to the drinks most cafes share', async () => {
     ['카페라떼', `/cafe/drink/${encodeURIComponent('카페라떼')}`], ['아메리카노', `/cafe/drink/${encodeURIComponent('아메리카노')}`],
   ]);
 });
+
+it('keeps the search help on the home only and labels a brand list with its real order', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디', drinkName: '딸기스무디' })], totalElements: 1, page: 0, size: 20 });
+  setup('/cafe?brand=a');
+  await screen.findByRole('table', { name: /카페별 영양정보 비교/ });
+  expect(screen.queryByText(/브랜드명으로도 검색할 수 있어요/)).toBeNull();
+  expect(screen.getByRole('combobox', { name: '메뉴 검색' })).not.toHaveAccessibleDescription();
+  expect(screen.getByRole('button', { name: '정렬: 당류 낮은 순' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '정렬: 당류 낮은 순' }).closest('.cafe-result-toolbar')).toContainElement(screen.getByRole('combobox', { name: '우유 종류' }));
+});
+
+it('starts the list summary with the three values and remembers that it was opened', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디', drinkName: '딸기스무디' }), fixture({ drinkKey: 'two', menuName: '말차 라떼', drinkName: '말차라떼', sugarG: 3 })], totalElements: 2, page: 0, size: 20 });
+  setup('/cafe?brand=a');
+  const summary = await screen.findByRole('region', { name: '선택 레시피 영양 요약' });
+  expect(within(summary).getByRole('heading', { level: 3, name: '당류 최저' })).toBeVisible();
+  expect(within(summary).getByText('3')).toBeVisible();
+  expect(within(summary).queryByText(/수치 확인/)).toBeNull();
+  expect(within(summary).queryByText(/조건에 맞는 음료 전체/)).toBeNull();
+  const toggle = within(summary).getByRole('button', { name: '자세히' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(within(summary).getByText(/조건에 맞는 음료 전체 · 1회 제공량 기준/)).toBeVisible();
+  expect(within(summary).getAllByText('수치 확인 2 / 2개').length).toBe(3);
+  expect(sessionStorage.getItem('cafe:summary-open')).toBe('true');
+  fireEvent.click(within(summary).getByRole('button', { name: '접기' }));
+  expect(within(summary).queryByText(/수치 확인/)).toBeNull();
+});
+
+it('lets each condition be left unlimited and only searches once one is chosen', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 987, page: 0, size: 1 });
+  setup('/cafe/filter');
+  expect(screen.getAllByRole('button', { name: '제한 없음' }).map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true']);
+  expect(screen.getByRole('button', { name: '조건을 골라 주세요' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: '10g 이하' }));
+  expect(await screen.findByRole('button', { name: '조건에 맞는 음료 찾기 (987개)' })).toBeEnabled();
+  expect(vi.mocked(api.fetchCafeDrinks).mock.calls.at(-1)![0]).toMatchObject({ maxSugar: 10 });
+  expect(vi.mocked(api.fetchCafeDrinks).mock.calls.at(-1)![0].maxCaffeine).toBeUndefined();
+  expect(vi.mocked(api.fetchCafeDrinks).mock.calls.at(-1)![0].maxKcal).toBeUndefined();
+  fireEvent.click(screen.getAllByRole('button', { name: '제한 없음' })[0]);
+  expect(screen.getByRole('button', { name: '조건을 골라 주세요' })).toBeDisabled();
+});
+
+it('opens the detail nutrition by default and offers lower-sugar drinks of the same cafe and kind', async () => {
+  vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ drinkKey: 'key', menuName: '바닐라라떼', drinkName: '바닐라라떼', drinkGroup: '바닐라라떼', sugarG: 30, cupVolumeMl: 500, volumeMl: 500, volumeSource: 'ROW', temperature: 'ICE', sodiumMg: 120 }));
+  const other = (drinkKey: string, patch: Partial<CafeDrink>) => fixture({ drinkKey, drinkGroup: '바닐라라떼', cupVolumeMl: 500, volumeMl: 500, volumeSource: 'ROW', temperature: 'ICE', ...patch });
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [
+      other('tiny', { menuName: '바닐라 샷', drinkName: '바닐라샷', sugarG: 2, cupVolumeMl: 100, volumeMl: 100 }),
+      other('doubt', { menuName: '수상한 라떼', drinkName: '수상한라떼', sugarG: 1, sugarDoubtful: true }),
+      other('same', { menuName: '바닐라라떼', drinkName: '바닐라라떼', sugarG: 10, sizeLabel: 'S' }),
+      other('hot', { menuName: '따뜻한 바닐라', drinkName: '따뜻한바닐라', sugarG: 5, temperature: 'HOT' }),
+      other('regular', { menuName: '일반 라떼', drinkName: '일반라떼', sugarG: 3, caffeineStatus: 'DISCLOSED' }),
+      other('light', { menuName: '라이트 바닐라라떼', drinkName: '라이트바닐라라떼', sugarG: 12 }),
+      other('oat', { menuName: '오트 바닐라라떼', drinkName: '오트바닐라라떼', sugarG: 18 }),
+      other('sweet', { menuName: '더블 바닐라라떼', drinkName: '더블바닐라라떼', sugarG: 45 }),
+    ],
+    totalElements: 8, page: 0, size: 200,
+  });
+  setup('/cafe/drinks/key');
+  const lower = await screen.findByRole('region', { name: '당류가 더 낮은 브랜드 음료' });
+  expect(within(lower).getAllByRole('link').map(link => [link.querySelector('span')?.firstChild?.textContent, link.querySelector('strong')?.textContent, link.getAttribute('href')])).toEqual([
+    ['라이트 바닐라라떼', '당류 12g', '/cafe/drinks/light?basis=serving'], ['오트 바닐라라떼', '당류 18g', '/cafe/drinks/oat?basis=serving'],
+  ]);
+  expect(vi.mocked(api.fetchCafeDrinks).mock.calls.at(-1)![0]).toMatchObject({ brand: ['a'], group: ['라떼', '바닐라라떼', '카라멜마끼아또', '카페모카', '카푸치노'], sort: 'sugar', direction: 'asc' });
+  expect(within(lower).getByText('같은 종류(커피 라떼)에서 1회 제공량 기준으로 골랐습니다.')).toBeVisible();
+  expect(screen.getByText('나트륨')).toBeVisible();
+});
+
+it('shows a way back to the top only after a long scroll down a result list', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [fixture({ drinkKey: 'one', menuName: '딸기 스무디', drinkName: '딸기스무디' })], totalElements: 1, page: 0, size: 20 });
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  setup('/cafe?brand=a');
+  await screen.findByRole('table', { name: /카페별 영양정보 비교/ });
+  expect(screen.queryByRole('button', { name: '맨 위로' })).toBeNull();
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: window.innerHeight * 2 });
+  fireEvent.scroll(window);
+  fireEvent.click(await screen.findByRole('button', { name: '맨 위로' }));
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+  scrollTo.mockRestore();
+});
+
