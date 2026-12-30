@@ -501,7 +501,7 @@
 .cafe-comparison-summary { margin-block:.3rem .5rem; padding:.65rem; background:var(--cafe-surface); }
 .cafe-summary-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; margin-block-end:.55rem; }
 .cafe-summary-heading > svg { color:var(--cafe-kcal-text); flex:none; }
-.cafe-summary-heading h2 { font-size:.875rem; margin:0; }
+.cafe-summary-heading h2 { font-size:.875rem; font-weight:700; letter-spacing:normal; margin:0; }
 .cafe-summary-heading > small { margin-inline-start:auto; font-size:.65rem; color:var(--cafe-muted); }
 .cafe-summary-metric { padding:.55rem .3rem; text-align:center; }
 .cafe-summary-metric h3 { font-size:.75rem; margin-block-end:.25rem; }
