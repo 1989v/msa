@@ -53,3 +53,22 @@ it('reserves the measured wrapped service row for desktop games instead of a fix
     expect(result.current.frameStyle).toEqual({ height: '796px', minHeight: 0 });
   } finally { document.documentElement.style.removeProperty('--gnb-height'); }
 });
+
+it('keeps the starting size while the game document is still empty', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('innerWidth', 1440); vi.stubGlobal('innerHeight', 900);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  const { result, rerender } = renderHook(({ active }) => useStageFit(active), { initialProps: { active: false } });
+  const frame = document.createElement('iframe'); document.body.append(frame);
+  Object.defineProperty(frame, 'clientWidth', { value: 1150 });
+  result.current.ref.current = frame;
+  try {
+    rerender({ active: true });
+    act(() => { window.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(200); });
+    expect(result.current.height).toBeNull();
+    expect(result.current.frameStyle).toMatchObject({ aspectRatio: '16 / 9' });
+    frame.contentDocument!.body.innerHTML = '<canvas width="1150" height="575"></canvas>';
+    act(() => { window.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(200); });
+    expect(result.current.height).toBe(575);
+  } finally { frame.remove(); vi.useRealTimers(); }
+});

@@ -152,6 +152,9 @@ export function useStageFit(active: boolean, forceImmersive = false, portraitGam
 
     // 창 상한은 캔버스 몫에만 건다 — 패널·흐름 내용은 잘리면 못 읽으므로 원래대로 MAX_H 까지 준다.
     const fitted = Math.max(Math.min(canvasFit, viewCap()), panelNeed, flowNeed);
+    // 잴 것이 아직 없으면(게임 문서가 뜨기 전) 지금 높이를 둔다. 하한으로 줄이면 창 크기에 맞춰
+    // 그리는 게임은 그 높이가 곧 캔버스 비율이 되어 다시 커지지 못한다.
+    if (fitted <= 0) return;
     setHeight(Math.min(MAX_H, Math.max(MIN_H, Math.round(fitted))));
   }, []);
 
