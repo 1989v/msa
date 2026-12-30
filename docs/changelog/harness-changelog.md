@@ -157,3 +157,4 @@
 | 2026-12-30 | 채택 | 전역 `~/.claude/CLAUDE.md`(모든 프로젝트) · auto memory `plugin-command-checklist` | 전역은 사건 경위 9곳을 줄이고 규칙 · 이유 · 훅 안내는 유지. 메모리는 `commands/` 대신 `skills/{name}/SKILL.md` 기준 | 줄인 사건: Codex 병렬 4건이 54분에 주간 한도 2%→100%(2026-09-30) · 헤드리스 크롬 759% CPU · 재색인 675묶음 500 을 삼키고 alias 교체 · 이름 패턴으로 끈 명령이 다른 세션까지 종료(2026-10-20) · 화면 문구 감사에서 스킬 호출 0/5(2026-12-06) |
 | 2026-12-30 | 보류 | 푸시 승인 | `game-cleanroom` 스킬 · 전역 Safeguards 는 묻고 푸시, auto memory `push-when-done` 은 묻지 않고 푸시 | 승인 규칙이라 사용자가 정한다 |
 | 2026-12-30 | 보류 | `gh auth switch` | `k8s/CLAUDE.md` 는 전역 전환 금지, auto memory `gh-active-account-is-shared-state` 와 `.githooks/pre-push` 는 전환 뒤 되돌리기 | 승인 규칙이라 사용자가 정한다 |
+| 2026-12-30 | 채택 | auto memory `free-tier-constraint` | A1 무료량 1,500 OCPU시간은 Always Free 계정 기준이고 유료(PAYG) 계정은 3,000 그대로라고 정정. 「적용되면 월 약 28달러」 위험 문구를 뺐다 | 오라클 가격표 · Arm 문서가 유료 계정에 3,000 · 18,000 을 적고 있고, 이 계정은 청구를 받은 PAYG 이며 12월 2,777 OCPU시간에 청구 0 |
