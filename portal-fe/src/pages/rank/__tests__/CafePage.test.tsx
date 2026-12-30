@@ -1098,3 +1098,76 @@ it('keeps the cafe name on each card when more than one cafe is chosen', async (
   expect(screen.queryByRole('heading', { level: 2, name: '브랜드' })).toBeNull();
 });
 
+it('orders tied cafes by store count and follows the closeness rank the search returned', async () => {
+  vi.mocked(api.fetchCafeBrands).mockResolvedValue([
+    { brandSlug: 'angelinus', brandName: '엔제리너스', count: 1, sourceUrls: [], checkedAt: '2026-12-01', storeCount: 196 },
+    { brandSlug: 'mega', brandName: '메가MGC커피', count: 1, sourceUrls: [], checkedAt: '2026-12-01', storeCount: 4292 },
+    { brandSlug: 'starbucks', brandName: '스타벅스', count: 1, sourceUrls: [], checkedAt: '2026-12-01', storeCount: 2261 },
+    { brandSlug: 'paik', brandName: '빽다방', count: 1, sourceUrls: [], checkedAt: '2026-12-01', storeCount: 9999 },
+  ]);
+  const americano = (brandSlug: string, brandName: string, patch: Partial<CafeDrink> = {}) =>
+    fixture({ drinkKey: brandSlug, brandSlug, brandName, menuName: '아메리카노', drinkName: '아메리카노', sugarG: 0, caffeineStatus: 'DISCLOSED', matchType: 'EXACT', matchReason: 'EXACT_NAME', matchRank: 0, ...patch });
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [
+      americano('angelinus', '엔제리너스'), americano('mega', '메가MGC커피'),
+      americano('starbucks', '스타벅스', { menuName: '카페 아메리카노', drinkName: '카페아메리카노', matchType: 'SIMILAR', matchReason: 'REGISTERED_ALIAS' }),
+      americano('paik', '빽다방', { menuName: '롱블랙', drinkName: '롱블랙', matchType: 'SIMILAR', matchReason: 'REGISTERED_ALIAS', matchRank: 1 }),
+    ],
+    totalElements: 4, page: 0, size: 20,
+  });
+  setup('/cafe?q=아메리카노');
+  await screen.findByRole('region', { name: '메가MGC커피 검색 결과' });
+  await waitFor(() => expect(screen.getAllByRole('region', { name: / 검색 결과$/ }).map(section => section.getAttribute('aria-label'))).toEqual([
+    '메가MGC커피 검색 결과', '스타벅스 검색 결과', '엔제리너스 검색 결과', '빽다방 검색 결과',
+  ]));
+});
+
+it('shows the page out of the total on a single cafe list', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: Array.from({ length: 45 }, (_, index) => fixture({ drinkKey: `drink-${index}`, menuName: `음료 ${index}`, drinkName: `음료${index}`, sugarG: index })),
+    totalElements: 45, page: 0, size: 20,
+  });
+  setup('/cafe?brand=a');
+  const pager = await screen.findByRole('navigation', { name: '빠른 비교 페이지' });
+  expect(within(pager).getByText('1 / 3')).toBeInTheDocument();
+});
+
+it('keeps a sugar value that contradicts the calories and a shared bottle out of the lowest and highest', async () => {
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({
+    content: [
+      fixture({ drinkKey: 'doubt', menuName: '믹스커피', drinkName: '믹스커피', sugarG: 230, kcal: 228, caffeineStatus: 'DISCLOSED', sugarDoubtful: true }),
+      fixture({ drinkKey: 'bottle', menuName: '콜드브루 원액', drinkName: '콜드브루원액', sugarG: 0, kcal: 51, caffeineMg: 937.6, caffeineStatus: 'DISCLOSED', multiServing: true }),
+      fixture({ drinkKey: 'plain', menuName: '카페라떼', drinkName: '카페라떼', sugarG: 12, kcal: 150, caffeineMg: 100, caffeineStatus: 'DISCLOSED' }),
+    ],
+    totalElements: 3, page: 0, size: 20,
+  });
+  setup('/cafe?brand=a&sort=sugar&direction=desc');
+  const table = await screen.findByRole('table', { name: /카페별 영양정보 비교/ });
+  expect(within(table).getAllByRole('link').map(link => link.querySelector('strong')?.textContent)).toEqual(['카페라떼', '콜드브루 원액', '믹스커피']);
+  expect(within(table).getByLabelText(/당류 확인 필요/)).toBeInTheDocument();
+  expect(within(table).queryByText('230')).toBeNull();
+  expect(within(table).getByText(/여러 잔 분량/)).toBeInTheDocument();
+  expect(within(table).getByLabelText(/카페인 937.6mg/)).toBeInTheDocument();
+  const summary = screen.getByRole('region', { name: '선택 레시피 영양 요약' });
+  expect(within(summary).getByRole('heading', { level: 2, name: '영양정보 한눈에 보기' })).toBeVisible();
+  expect(within(summary).getByRole('heading', { level: 3, name: '당류 확인 수치' })).toBeVisible();
+  expect(within(summary).getAllByText('수치 확인 1 / 3개').length).toBe(1);
+  expect(within(summary).getAllByText('수치 확인 2 / 3개').length).toBe(2);
+});
+
+it('explains on the detail why the sugar is not compared and shows the published values', async () => {
+  vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ menuName: '믹스커피', drinkName: '믹스커피', sugarG: 230, kcal: 228, caffeineStatus: 'DISCLOSED', sugarDoubtful: true }));
+  setup('/cafe/drinks/key');
+  expect(await screen.findByText('공식 자료의 당류 230g은 칼로리 228kcal와 맞지 않아 비교에서 뺐습니다. 정확한 값은 공식 홈페이지에서 확인해 주세요.')).toBeInTheDocument();
+});
+
+it('links the home to the drinks most cafes share', async () => {
+  vi.mocked(api.fetchCafeSharedDrinkNames).mockResolvedValue([
+    { drinkName: '카페라떼', brandCount: 33, rowCount: 127 }, { drinkName: '아메리카노', brandCount: 32, rowCount: 128 },
+  ]);
+  setup();
+  const drinks = await screen.findByRole('navigation', { name: '많이 비교하는 음료' });
+  expect(within(drinks).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+    ['카페라떼', `/cafe/drink/${encodeURIComponent('카페라떼')}`], ['아메리카노', `/cafe/drink/${encodeURIComponent('아메리카노')}`],
+  ]);
+});

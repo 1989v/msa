@@ -37,6 +37,7 @@ import {
   Heart,
 } from "lucide-react";
 import CafeHomeCuration from "./CafeHomeCuration";
+import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { cafeSearchMatchLabel } from "./cafeSearchMatch";
 import { matchesCafeMilkFilter, cafeMilkEmptyMessage } from "./cafeMilkOptions";
 import CafeMilkFilter from "./CafeMilkFilter";
@@ -298,21 +299,21 @@ export default function CafeQuickCompare({
     filters.sort === "sugarPer100ml" ? "sugar" : (filters.sort ?? "sugar");
   const basis = filters.basis ?? "serving";
   const priorities = useMemo(() => cafePriorities(filters), [filters]);
+  const storeCounts = useMemo(() => new Map((brands.data ?? []).map(brand => [brand.brandSlug, brand.storeCount ?? 0])), [brands.data]);
   const allRows = useMemo(() => {
     const rows = [...new Map(candidates.flatMap(brand => brand.variants).map(drink => [drink.drinkKey, drink])).values()];
     const matchOrder = { EXACT: 0, SIMILAR: 1, RELATED: 2 };
+    const matchTier = (row: CafeDrink) => row.matchRank ?? (row.matchType ? matchOrder[row.matchType] : 3);
     const relevanceFirst = !filters.sort && !filters.priorities?.length;
     return rows.sort((a, b) => {
-      const tier = relevanceFirst
-        ? (a.matchType ? matchOrder[a.matchType] : 3) -
-          (b.matchType ? matchOrder[b.matchType] : 3)
-        : 0;
-      return tier || compareCafeRows(a, b, basis, priorities);
+      const tier = relevanceFirst ? matchTier(a) - matchTier(b) : 0;
+      return tier || compareCafeRows(a, b, basis, priorities, storeCounts);
     });
   }, [
     candidates,
     basis,
     priorities,
+    storeCounts,
     filters.sort,
     filters.priorities,
   ]);
@@ -863,6 +864,7 @@ export default function CafeQuickCompare({
               </span>
               <ChevronRight size={22} />
             </button>
+            <CafeRelatedDrinks title="많이 비교하는 음료" limit={12} />
             {(!desktop || brands.isPending || brands.isError || !!brands.data?.length) && <details className="cafe-brand-browse"><summary>브랜드로 둘러보기</summary><nav className="cafe-quick-chips" aria-label="전체 브랜드 둘러보기">{brands.data?.map(brand => <button key={brand.brandSlug} onClick={() => chooseBrand(brand.brandSlug)}>{brand.brandName}</button>)}</nav>{brands.isPending && <p role="status">브랜드를 불러오는 중…</p>}{brands.isError && <button onClick={() => void brands.refetch()}>브랜드 다시 불러오기</button>}</details>}
           </div>
         </>
@@ -1048,7 +1050,7 @@ export default function CafeQuickCompare({
                 >
                   이전
                 </button>
-                <span>{page + 1} 페이지</span>
+                <span>{page + 1} / {Math.max(1, Math.ceil(visibleRows.length / size))}</span>
                 <button
                   disabled={(page + 1) * size >= visibleRows.length}
                   onClick={() =>

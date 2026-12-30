@@ -65,9 +65,9 @@
   .cafe-quick-compare--nearby { display: block; }
   .cafe-comparison-summary { margin: 0 0 1rem; padding: 1rem; border-radius: .5rem; }
   .cafe-summary-heading { flex-wrap: wrap; gap: .5rem; }
-  .cafe-summary-heading h3 { font-size: 1rem; }
+  .cafe-summary-heading h2 { font-size: 1rem; }
   .cafe-summary-heading small { font-size: .875rem; }
-  .cafe-summary-metric h4, .cafe-summary-metric p, .cafe-summary-metric > small { font-size: .875rem; }
+  .cafe-summary-metric h3, .cafe-summary-metric p, .cafe-summary-metric > small { font-size: .875rem; }
   .cafe-summary-metric > strong { font-size: 1.5rem; }
   .cafe-summary-context > summary { min-height: 2.75rem; font-size: .875rem; }
   .cafe-compact-table { display: block; border-top: 1px solid var(--cafe-line); }

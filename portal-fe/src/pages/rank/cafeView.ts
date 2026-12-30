@@ -33,8 +33,9 @@ export const metricUnits = { sugar: 'g', caffeine: 'mg', kcal: 'kcal' };
 export const formatCafeNumber = (value: number): string => value > 0 && value < 0.05 ? '<0.1' : Number(value.toFixed(1)).toString();
 export function cafeMetric(drink: CafeDrink, metric: CafeMetric, basis: 'serving' | '100ml'): { amount: string; unit?: string; status?: string } {
   if (metric === 'caffeine' && drink.caffeineStatus === 'UNDISCLOSED') return { amount: '미공개' };
+  if (metric === 'sugar' && drink.sugarDoubtful) return { amount: '확인 필요' };
   if (basis === '100ml' && !verifiedCafeVolume(drink)) return { amount: '산출 불가', status: metric === 'caffeine' && drink.caffeineStatus === 'DECAF' ? '디카페인' : undefined };
-  const value = cafeMetricValue(drink, metric, basis);
+  const value = publishedMetricValue(drink, metric, basis);
   return {
     amount: value == null || !Number.isFinite(value) ? (metric === 'caffeine' ? '미확정' : '미공개') : formatCafeNumber(value),
     unit: value == null || !Number.isFinite(value) ? undefined : metricUnits[metric],
@@ -42,8 +43,16 @@ export function cafeMetric(drink: CafeDrink, metric: CafeMetric, basis: 'serving
   };
 }
 
+type MetricSource = Pick<CafeDrink, 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl' | 'sugarDoubtful' | 'multiServing'>;
+
+/** 한 잔 기준 비교에 넣을 값. 여러 잔 분량 제품의 수치와 열량과 맞지 않는 당류는 밝히지 않은 값처럼 뺀다. */
+export function cafeMetricValue(drink: MetricSource, metric: CafeMetric, basis: 'serving' | '100ml'): number | null {
+  if (drink.multiServing || (metric === 'sugar' && drink.sugarDoubtful)) return null;
+  return publishedMetricValue(drink, metric, basis);
+}
+
 /** Unformatted numeric value for visual scales; tiny positive amounts must retain their bar. */
-export function cafeMetricValue(drink: Pick<CafeDrink, 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl'>, metric: CafeMetric, basis: 'serving' | '100ml'): number | null {
+function publishedMetricValue(drink: MetricSource, metric: CafeMetric, basis: 'serving' | '100ml'): number | null {
   if (metric === 'caffeine' && drink.caffeineStatus === 'UNDISCLOSED') return null;
   const value = { sugar: drink.sugarG, caffeine: drink.caffeineMg, kcal: drink.kcal }[metric];
   if (value == null || !Number.isFinite(value)) return null;

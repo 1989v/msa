@@ -428,10 +428,10 @@
 .kh-tabbar--cafe .kh-tabbar-item:focus-visible { outline: 2px solid var(--cafe-cta); outline-offset: -3px; }
 
 .cafe-comparison-summary { margin-block: 16px; padding: 14px; border: 1px solid var(--cafe-line); border-radius: 14px; background: var(--cafe-surface); }
-.cafe-comparison-summary h3 { margin: 0 0 8px; font-size: 16px; }
+.cafe-comparison-summary h2 { margin: 0 0 8px; font-size: 16px; }
 .cafe-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .cafe-summary-metric { padding: 10px 6px; border-radius: 10px; min-width: 0; overflow-wrap: anywhere; }
-.cafe-summary-metric h4 { font-size: 12px; margin: 0 0 6px; }
+.cafe-summary-metric h3 { font-size: 12px; margin: 0 0 6px; }
 .cafe-summary-metric strong { display: block; font-size: 19px; }
 .cafe-summary-metric strong small { display: inline; font-size: 11px; }
 .cafe-summary-metric p { font-size: 12px; margin: 8px 0; line-height: 1.5; }
@@ -501,10 +501,10 @@
 .cafe-comparison-summary { margin-block:.3rem .5rem; padding:.65rem; background:var(--cafe-surface); }
 .cafe-summary-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; margin-block-end:.55rem; }
 .cafe-summary-heading > svg { color:var(--cafe-kcal-text); flex:none; }
-.cafe-summary-heading h3 { font-size:.875rem; margin:0; }
+.cafe-summary-heading h2 { font-size:.875rem; margin:0; }
 .cafe-summary-heading > small { margin-inline-start:auto; font-size:.65rem; color:var(--cafe-muted); }
 .cafe-summary-metric { padding:.55rem .3rem; text-align:center; }
-.cafe-summary-metric h4 { font-size:.75rem; margin-block-end:.25rem; }
+.cafe-summary-metric h3 { font-size:.75rem; margin-block-end:.25rem; }
 .cafe-summary-metric strong { font-size:1.125rem; white-space:nowrap; }
 .cafe-summary-metric strong small { font-size:.65rem; }
 .cafe-summary-metric p { margin:.25rem 0; font-size:.7rem; line-height:1.35; }
@@ -650,10 +650,10 @@
 .cafe-popover-panel { z-index:30; }
 .cafe-comparison-summary { padding:10px 8px 6px; margin:0 0 4px; border-radius:14px; background:var(--cafe-surface); }
 .cafe-summary-heading { padding-right:18px; margin:0 0 8px; min-height:24px; gap:4px; }
-.cafe-summary-heading h3 { font-size:14px; }
+.cafe-summary-heading h2 { font-size:14px; }
 .cafe-summary-heading>small { font-size:9px; margin-left:0; }
 .cafe-summary-metric { padding:8px 4px; border-radius:10px; }
-.cafe-summary-metric h4 { font-size:12px; }
+.cafe-summary-metric h3 { font-size:12px; }
 .cafe-summary-metric strong { font-size:20px; }
 .cafe-summary-metric p { font-size:11px; margin:2px 0 0; }
 .cafe-summary-metric>small { display:none; }

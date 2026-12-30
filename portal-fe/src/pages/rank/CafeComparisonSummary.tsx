@@ -14,14 +14,14 @@ export default function CafeComparisonSummary({ hideBrand = false, comparison, b
   const temperatures = ['ICE', 'HOT'].map(temperature => `${temperature} ${optionRows.filter(row => row.temperature === temperature).length}개`);
   const other = optionRows.filter(row => row.temperature !== 'ICE' && row.temperature !== 'HOT').length;
   return <section className="cafe-comparison-summary" aria-label="선택 레시피 영양 요약">
-    <header className="cafe-summary-heading"><h3>영양정보 한눈에 보기</h3><small>현재 조건의 {countLabel} {total}개</small></header>
+    <header className="cafe-summary-heading"><h2>영양정보 한눈에 보기</h2><small>현재 조건의 {countLabel} {total}개</small></header>
     <p className="cafe-note cafe-comparison-scope">{scope} · {basis === '100ml' ? '100ml' : '1회 제공량'} 기준<br />{temperatureRows && `온도 옵션 ${optionRows.length}개 · `}{temperatures.join(' · ')}{other ? ` · 기타·온도 미표시 ${other}개` : ''}</p>
     <div className="cafe-summary-grid">{comparisonMetrics.map(metric => {
       const result = comparison.metrics[metric];
-      return <div className={`cafe-summary-metric cafe-metric-cell--${metric}`} key={metric}><h4>{metricNames[metric]} {result.known >= 2 ? '최저' : '확인 수치'}</h4>
+      return <div className={`cafe-summary-metric cafe-metric-cell--${metric}`} key={metric}><h3>{metricNames[metric]} {result.known >= 2 ? '최저' : '확인 수치'}</h3>
         {result.min === null ? <strong>공개 수치 없음</strong> : <><strong>{formatCafeNumber(result.min)} <small>{metricUnits[metric]}</small></strong><button type="button" className="cafe-extrema-recipes" onClick={() => setSelected({ label: `${metricNames[metric]} ${result.known >= 2 ? '최저' : '확인 수치'} 레시피`, rows: result.minima })}>{names(result.minima)} ›</button><small className="cafe-summary-comparison-status">{result.known === 1 ? '수치 1개 · 비교 부족' : result.minima.length > 1 ? `공동 최저 ${result.minima.length}개 레시피` : ''}</small></>}
         <small className="cafe-summary-known">수치 확인 {result.known} / {total}개</small>
-        {showMax && result.known >= 2 && <div className="cafe-summary-max"><h4>{metricNames[metric]} 최고</h4><strong>{formatCafeNumber(result.max!)} <small>{metricUnits[metric]}</small></strong><button type="button" className="cafe-extrema-recipes" onClick={() => setSelected({ label: `${metricNames[metric]} 최고 레시피`, rows: result.maxima })}>{names(result.maxima)} ›</button><small>{result.maxima.length > 1 ? `공동 최고 ${result.maxima.length}개 레시피` : ''}</small></div>}
+        {showMax && result.known >= 2 && <div className="cafe-summary-max"><h3>{metricNames[metric]} 최고</h3><strong>{formatCafeNumber(result.max!)} <small>{metricUnits[metric]}</small></strong><button type="button" className="cafe-extrema-recipes" onClick={() => setSelected({ label: `${metricNames[metric]} 최고 레시피`, rows: result.maxima })}>{names(result.maxima)} ›</button><small>{result.maxima.length > 1 ? `공동 최고 ${result.maxima.length}개 레시피` : ''}</small></div>}
       </div>;
     })}</div>
     <details className="cafe-summary-context"><summary>비교 기준 · 최고 수치</summary><label className="cafe-summary-toggle"><input type="checkbox" checked={showMax} onChange={event => onShowMax(event.target.checked)} />최고 수치도 보기</label>

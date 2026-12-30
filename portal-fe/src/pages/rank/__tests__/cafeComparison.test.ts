@@ -29,6 +29,18 @@ describe('selected recipe comparison scope', () => {
     expect(rows.at(-1)).toEqual(unknown);
     expect([unknown,similar,exact].sort((a,b)=>compareCafeRows(a,b,'serving',[{metric:'sugar',direction:'desc'}]))).toEqual([exact,similar,unknown]);
   });
+  it('breaks ties by store count and keeps doubtful sugar and shared bottles out of comparison', () => {
+    const small=drink('angelinus',{sugarG:0}), big=drink('mega',{sugarG:0}), unknownBrand=drink('zeta',{sugarG:0});
+    const counts=new Map([['mega',4292],['angelinus',196]]);
+    expect([small,unknownBrand,big].sort((a,b)=>compareCafeRows(a,b,'serving',[{metric:'sugar',direction:'asc'}],counts))).toEqual([big,small,unknownBrand]);
+    expect([unknownBrand,big,small].sort((a,b)=>compareCafeRows(a,b,'serving',[{metric:'sugar',direction:'asc'}]))).toEqual([small,big,unknownBrand]);
+    const doubt=drink('doubt',{sugarG:230,kcal:228,sugarDoubtful:true}), bottle=drink('bottle',{sugarG:1,caffeineMg:900,multiServing:true}), plain=drink('plain',{sugarG:12,caffeineMg:100});
+    (['asc','desc'] as const).forEach(direction => expect([doubt,bottle,plain].sort((a,b)=>compareCafeRows(a,b,'serving',[{metric:'sugar',direction}])).at(0)).toEqual(plain));
+    const result=cafeComparison([doubt,bottle,plain],'serving');
+    expect(result.metrics.sugar.maxima).toEqual([plain]);
+    expect(result.metrics.caffeine.maxima.map(row=>row.drinkKey)).toEqual(['plain']);
+    expect(result.metrics.kcal.known).toBe(2);
+  });
   it('recomputes recipe and basis extrema while keeping hidden unselected variants out', () => {
     const a=drink('a',{sugarG:5,cupVolumeMl:100}), large=drink('a-large',{sugarG:10,cupVolumeMl:500}), b=drink('b',{sugarG:6,cupVolumeMl:300});
     expect(cafeComparison([a,b],'serving').metrics.sugar.minima).toEqual([a]);

@@ -2383,7 +2383,7 @@ export function renderCafeDrinkHtml(shell, drink, cafeDrinks = []) {
       const r = b.representative ?? {};
       const basis = [r.temperature, r.sizeLabel, r.cupVolumeMl != null ? `${Number(r.cupVolumeMl)}ml` : null].filter(Boolean).join(' · ');
       return `<tr><th scope="row">${escapeHtml(b.brandName)}</th><td>${escapeHtml(r.menuName ?? '')}</td><td>${escapeHtml(basis || '기본')}</td>` +
-        `<td>${escapeHtml(cafeCaffeineText(r))}</td><td>${escapeHtml(cafeAmount(r.sugarG, 'g'))}</td><td>${escapeHtml(cafeAmount(r.kcal, 'kcal'))}</td></tr>`;
+        `<td>${escapeHtml(cafeCaffeineText(r))}</td><td>${escapeHtml(r.sugarDoubtful ? '확인 필요' : cafeAmount(r.sugarG, 'g'))}</td><td>${escapeHtml(cafeAmount(r.kcal, 'kcal'))}</td></tr>`;
     })
     .join('');
   return compose(shell, {

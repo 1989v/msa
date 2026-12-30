@@ -50,8 +50,10 @@ it('indexes a drink comparison only when enough cafes sell it, with the same rul
     brands: [
       { brandName: '메가MGC커피', representative: { menuName: '아메리카노', temperature: 'ICE', sizeLabel: null, cupVolumeMl: 710, caffeineMg: 199.7, caffeineStatus: 'DISCLOSED', sugarG: 0, kcal: 12.2 } },
       { brandName: '우지커피', representative: { menuName: '디카페인 아메리카노', temperature: 'HOT', sizeLabel: '20oz', cupVolumeMl: 591, caffeineMg: 0, caffeineStatus: 'DECAF', sugarG: null, kcal: 15 } },
+      { brandName: '커피에반하다', representative: { menuName: '아메리카노', temperature: 'ICE', sizeLabel: null, cupVolumeMl: 720, caffeineMg: 150, caffeineStatus: 'DISCLOSED', sugarG: 230, kcal: 228, sugarDoubtful: true } },
     ],
   });
+  expect(html).toContain('<td>150mg</td><td>확인 필요</td><td>228kcal</td>');
   expect(html).toContain('<title>아메리카노 카페인·당류·칼로리 카페별 비교 | 1989v 랭킹</title>');
   expect(html).toContain('<h1>아메리카노 카페별 비교</h1>');
   expect(html).toContain('<td>ICE · 710ml</td><td>199.7mg</td><td>0g</td><td>12.2kcal</td>');

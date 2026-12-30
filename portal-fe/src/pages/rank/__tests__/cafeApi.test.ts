@@ -6,7 +6,7 @@ import { readCafeFilters } from '../cafeUrl';
 
 afterEach(() => get.mockReset());
 it.each([
-  ['coffee', ['아메리카노', '에스프레소', '콜드브루'], null],
+  ['coffee', ['아메리카노', '에스프레소', '콜드브루', '커피'], null],
   ['blended', ['스무디·프라페'], null],
   ['decaf', [], 'decaf'],
 ])('sends expanded %s API filters without UI category metadata', async (slug, groups, caffeine) => {

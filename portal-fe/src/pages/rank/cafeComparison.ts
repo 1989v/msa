@@ -1,7 +1,7 @@
 import type { CafeDrink, CafeDrinkPage, CafeFilters } from '../../api/rankingApi';
 import { cafeMetricValue, type CafeMetric } from './cafeView';
 
-export type CafeComparisonRecipe = Pick<CafeDrink, 'drinkKey' | 'brandSlug' | 'brandName' | 'menuName' | 'temperature' | 'sizeLabel' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl' | 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal'>;
+export type CafeComparisonRecipe = Pick<CafeDrink, 'drinkKey' | 'brandSlug' | 'brandName' | 'menuName' | 'temperature' | 'sizeLabel' | 'cupVolumeMl' | 'volumeSource' | 'volumeMl' | 'caffeineStatus' | 'sugarG' | 'caffeineMg' | 'kcal' | 'sugarDoubtful' | 'multiServing'>;
 
 export const cafeResultPositions = new Map<string, { scroll: number; focus: string }>();
 export const comparisonMetrics: CafeMetric[] = ['sugar', 'caffeine', 'kcal'];
@@ -27,13 +27,14 @@ export function compareCafeMetric(a: CafeComparisonRecipe, b: CafeComparisonReci
   const l = an * avd * bd * bv, r = bn * bvd * ad * av;
   return l < r ? -1 : l > r ? 1 : 0;
 }
-export function compareCafeRows(a: CafeDrink, b: CafeDrink, basis: 'serving' | '100ml', priorities: CafePriority[]): number {
+/** 수치가 같으면 매장이 많은 브랜드부터 놓는다. 매장 수를 모르면 브랜드 주소 이름순이다. */
+export function compareCafeRows(a: CafeDrink, b: CafeDrink, basis: 'serving' | '100ml', priorities: CafePriority[], storeCounts?: ReadonlyMap<string, number>): number {
   for (const { metric, direction } of priorities) {
     const l = cafeMetricValue(a, metric, basis), r = cafeMetricValue(b, metric, basis);
     const order = l === null ? r === null ? 0 : 1 : r === null ? -1 : compareCafeMetric(a, b, metric, basis) * (direction === 'desc' ? -1 : 1);
     if (order) return order;
   }
-  return a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey);
+  return (storeCounts?.get(b.brandSlug) ?? 0) - (storeCounts?.get(a.brandSlug) ?? 0) || a.brandSlug.localeCompare(b.brandSlug) || a.drinkKey.localeCompare(b.drinkKey);
 }
 /** Raw numeric extrema and all ties, once over the deduplicated selected recipe scope. */
 export function cafeComparison<T extends CafeComparisonRecipe>(rows: T[], basis: 'serving' | '100ml') {

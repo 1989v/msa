@@ -83,6 +83,8 @@ export interface CafeDrink {
   matchReason?: CafeMatchReason | null;
   milkOptions?: CafeMilkOptions | null;
   matchType?: CafeMatchType | null; conceptId?: string | null;
+  /** 검색한 이름과의 가까움(0이 가장 가깝다). 같은 음료를 달리 적은 별칭은 이름이 같은 메뉴와 같은 0이다. */
+  matchRank?: number | null;
   drinkKey: string;
   drinkName?: string;
   brandSlug: string; brandName: string; menuName: string; menuNameEn: string | null;
@@ -97,9 +99,13 @@ export interface CafeDrink {
   allergens: string | null; sourceUrl: string; checkedAt: string; notes: string | null;
   cupVolumeMl: number | null; volumeSource: 'ROW' | 'BRAND_SIZE_TABLE' | 'WEIGHT_ESTIMATE' | 'NONE' | 'ADMIN_VERIFIED'; kcalPer100ml: number | null;
   drinkGroup: string; sugarPer100ml: number | null; caffeinePer100ml: number | null;
+  /** 당류 수치가 열량과 맞지 않아 당류 비교에서 뺀다. */
+  sugarDoubtful?: boolean;
+  /** 여러 잔으로 나눠 마시는 제품이라 한 잔 기준 비교에서 뺀다. */
+  multiServing?: boolean;
 }
 export interface CafeDrinkPage { content: CafeDrink[]; totalElements: number; page: number; size: number; sizeLabels?: string[]; brandGroups?: CafeSearchBrand[]; menuCount?: number; brandCounts?: CafeBrandFacet[]; excludedDecafBrandCount?: number; suggestions?: string[] }
-export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string }
+export interface CafeBrand { brandSlug: string; brandName: string; count: number; sourceUrls: string[]; checkedAt: string; storeCount?: number }
 export interface CafeGroup { group: string; count: number }
 export type CafeAlternativeMilk = 'lactose-free' | 'soy' | 'almond' | 'oat';
 export interface CafeFilters {
