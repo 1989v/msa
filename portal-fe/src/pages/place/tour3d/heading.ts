@@ -17,7 +17,8 @@ export function headingDegrees(event: DeviceOrientationEvent): number | null {
     : null;
 }
 export function nearbyCandidates(site: Site, fix: LocationFix, heading: number | null) {
-  const reliable = fix.accuracy <= 35 && Date.now() - fix.timestamp < 30000 && insideMap(fix, site);
+  const age = Date.now() - fix.timestamp;
+  const reliable = Number.isFinite(fix.accuracy) && fix.accuracy >= 0 && fix.accuracy <= 35 && Number.isFinite(age) && age >= 0 && age < 30000 && insideMap(fix, site);
   const nearby = site.points
     .map((point) => ({ point, ...distanceBearing(fix, point) }))
     .sort((a, b) => a.distance - b.distance);

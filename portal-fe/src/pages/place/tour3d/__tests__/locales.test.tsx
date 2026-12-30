@@ -5,7 +5,7 @@ import { filterGuides } from '../guide-filter';
 import palace from '../../../../../public/dioramas/odii/gyeongbokgung.json';
 import { describe, expect, it, vi } from 'vitest';
 import { regionLabel } from '../regionLabel';
-import { localizedPoint } from '../guide-locales';
+import { localizedPoint, localizedPointTitle } from '../guide-locales';
 import { odiiWidgetUrl } from '../odii-url';
 import { matchingTranscript } from '../OdiiTranscript';
 import type { TourPoint } from '../types';
@@ -62,4 +62,10 @@ describe('guide locales', () => {
     expect(matchingTranscript({...doc,stories:[{...story,published:false}]},'palace',point,true,'ja')).toBeNull();
     expect(matchingTranscript({...doc,stories:[story,story]},'palace',point,true,'ja')).toBeNull();
   });
+});
+
+it('uses manually verified Heungnyemun titles without inventing translated descriptions', () => {
+ expect(localizedPointTitle('way-1583598361','ja')).toBe('興礼門');
+ expect(localizedPointTitle('way-1583598361','zh-CN')).toBe('兴礼门');
+ expect(localizedPoint('way-1583598361','ja')).toBeUndefined();
 });

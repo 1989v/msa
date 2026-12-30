@@ -214,3 +214,34 @@ it('keeps Changgyeonggung greenhouse guidance active inside a square crop corner
     nearbyCandidates(palace, { ...outside, accuracy: 6, timestamp: Date.now() }, 0).recommended,
   ).toBeUndefined();
 });
+it('never suggests from future or invalid timestamps, outside fixes or poor accuracy', () => {
+ for(const extra of [{timestamp:Date.now()+10000},{timestamp:NaN},{accuracy:100},{accuracy:-1},{lat:38}]) expect(nearbyCandidates(site,{...fix(),...extra},0).reliable).toBe(false);
+});
+it('keeps manual progress without location permission and stores only point IDs with undo', () => {
+ localStorage.clear();
+ const select=vi.fn();
+ const {unmount}=render(<NearbyGuide site={site} fix={null} locationActive={false} en selected="north" onSelect={select}/>);
+ fireEvent.click(screen.getByRole('button',{name:'North gate · Mark visited'}));
+ expect(screen.getByText('Manually marked visits: 1 / 3')).toBeInTheDocument();
+ expect(localStorage.getItem('tour-guide-visited:test')).toBe('["north"]');
+ expect(select).not.toHaveBeenCalled();unmount();
+ render(<NearbyGuide site={site} fix={null} locationActive={false} en selected="north" onSelect={select}/>);
+ fireEvent.click(screen.getByRole('button',{name:'North gate · Undo visit'}));
+ expect(localStorage.getItem('tour-guide-visited:test')).toBe('[]');localStorage.clear();
+});
+it('offers nearest and unvisited guides on request without overriding manual selection', () => {
+ localStorage.clear();const select=vi.fn();
+ const {rerender}=render(<NearbyGuide site={site} fix={fix()} locationActive en selected="east" onSelect={select}/>);
+ expect(select).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Open nearest guide'}));expect(select).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole('button',{name:'Open next guide'}));expect(select.mock.calls[1][0]).not.toBe(select.mock.calls[0][0]);
+ fireEvent.click(screen.getByRole('button',{name:'동쪽 문 · Mark visited'}));
+ rerender(<NearbyGuide site={site} fix={{...fix(),timestamp:Date.now()-60000}} locationActive en selected="east" onSelect={select}/>);
+ expect(screen.queryByRole('button',{name:'Open nearest guide'})).not.toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Open next guide'})).not.toBeInTheDocument();
+ localStorage.clear();
+});
+it.each([['ja','最寄りの解説を開く'],['zh-CN','打开最近地点解说']] as const)('localizes nearby actions in %s', (lang,name) => {
+ render(<NearbyGuide site={site} fix={fix()} locationActive en lang={lang} selected="north" onSelect={()=>{}}/>);
+ expect(screen.getByRole('button',{name})).toBeInTheDocument();
+});

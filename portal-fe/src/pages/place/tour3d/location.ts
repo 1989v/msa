@@ -38,7 +38,7 @@ export function validFix(position: GeolocationPosition): LocationFix | null {
     Number.isFinite(lon) &&
     Math.abs(lon) <= 180 &&
     Number.isFinite(accuracy) &&
-    accuracy >= 0
+    accuracy >= 0 && Number.isFinite(position.timestamp)
     ? { lat, lon, accuracy, timestamp: position.timestamp }
     : null;
 }
@@ -95,6 +95,11 @@ export function useLiveLocation() {
     },
     [],
   );
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === 'hidden') stop(); };
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, [stop]);
   return { fix, error, active, start, stop };
 }
 

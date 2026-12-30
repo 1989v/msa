@@ -37,3 +37,16 @@ describe('local location without persistence or transmission', () => {
     expect(result.current.fix).toBeNull(); expect(result.current.active).toBe(false); expect(result.current.error).toBe(1); expect(clearWatch).toHaveBeenCalledWith(9);
   });
 });
+it('stops and clears coordinates on document hiding, without resuming automatically', () => {
+ let success!: PositionCallback;
+ const watchPosition=vi.fn((cb:PositionCallback)=>{success=cb;return 8;});
+ const clearWatch=vi.fn();
+ vi.stubGlobal('navigator',{geolocation:{watchPosition,clearWatch}});
+ const {result}=renderHook(useLiveLocation);
+ act(()=>result.current.start());act(()=>success(position()));
+ const spy=vi.spyOn(document,'visibilityState','get').mockReturnValue('hidden');
+ act(()=>document.dispatchEvent(new Event('visibilitychange')));
+ expect(result.current.active).toBe(false);expect(result.current.fix).toBeNull();expect(clearWatch).toHaveBeenCalledWith(8);
+ spy.mockReturnValue('visible');act(()=>document.dispatchEvent(new Event('visibilitychange')));
+ expect(watchPosition).toHaveBeenCalledTimes(1);spy.mockRestore();
+});

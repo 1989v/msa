@@ -86,4 +86,8 @@ export function localizedPoint(id: string, lang: GuideLang): LocalPoint | undefi
 export const languageFallback = {ja:'この場所の短い紹介文は英語または韓国語で表示しています。', 'zh-CN':'此地点的简短介绍现以英文或韩文显示。'};
 export const officialFallback = {ja:'この場所に対応する日本語の公式音声・解説文はありません。', 'zh-CN':'此地点暂无对应的中文官方音频和解说文字。'};
 
-export function localizedPointTitle(id: string, lang: GuideLang): string | undefined { return (titles as Record<string, Partial<Record<GuideLang, string>>>)[id]?.[lang] ?? localizedPoint(id, lang)?.title; }
+// Manually reviewed title only; descriptions continue through the existing fallback.
+// ja: https://jpn.khs.go.kr/public/html/HtmlPage.do?pageNo=2210000&pg=%2Fjpn%2F02%2Fpalace01_introduce.jsp&siteCd=JPN
+// zh-CN: https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=111262
+const reviewedTitles: Record<string, Partial<Record<GuideLang,string>>> = {'way-1583598361': {ja:'興礼門','zh-CN':'兴礼门'}};
+export function localizedPointTitle(id: string, lang: GuideLang): string | undefined { return reviewedTitles[id]?.[lang] ?? (titles as Record<string, Partial<Record<GuideLang, string>>>)[id]?.[lang] ?? localizedPoint(id, lang)?.title; }

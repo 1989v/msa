@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
-import { cleanup, fireEvent, render as baseRender, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as baseRender, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TourViewer from '../TourViewer';
 import type { Site } from '../types';
@@ -222,4 +222,30 @@ it('opens a shared point and preserves it when switching languages', async () =>
   fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   expect(screen.getByText('The southern gate of the palace.')).toBeInTheDocument();
   expect(new URLSearchParams(window.location.search).get('point')).toBe('one');
+});
+
+it('stops location immediately when its panel closes', async () => {
+ const clearWatch=vi.fn(); const watchPosition=vi.fn().mockReturnValue(17);
+ vi.stubGlobal('navigator',{geolocation:{watchPosition,clearWatch}});
+ try {
+  render(<TourViewer site={site} lang="en" onClose={()=>{}}/>);
+  const details=document.querySelector<HTMLDetailsElement>('.tour3d-location-details')!;
+  details.open=true;fireEvent(details,new Event('toggle'));
+  fireEvent.click(screen.getByRole('button',{name:'Use my location'}));
+  expect(watchPosition).toHaveBeenCalledTimes(1);
+  details.open=false;fireEvent(details,new Event('toggle'));
+  expect(clearWatch).toHaveBeenCalledWith(17);
+ } finally {vi.unstubAllGlobals();}
+});
+it.each([['ja','現在地を確認'],['zh-CN','确认我的位置']] as const)('localizes the location controls and denial state in %s', async (lang,label) => {
+ let failure!:PositionErrorCallback;
+ vi.stubGlobal('navigator',{geolocation:{watchPosition:(_success:PositionCallback,error:PositionErrorCallback)=>{failure=error;return 7;},clearWatch:vi.fn()}});
+ try {
+  render(<TourViewer site={site} lang={lang} onClose={()=>{}}/>);
+  const details=document.querySelector<HTMLDetailsElement>('.tour3d-location-details')!;
+  details.open=true;fireEvent(details,new Event('toggle'));
+  fireEvent.click(screen.getByRole('button',{name:label}));
+  await act(async()=>failure({code:1} as GeolocationPositionError));
+  expect(screen.getByText(lang==='ja'?'位置情報が許可されていません。':'未获定位权限。')).toBeInTheDocument();
+ } finally {vi.unstubAllGlobals();}
 });
