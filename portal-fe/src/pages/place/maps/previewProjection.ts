@@ -1,5 +1,5 @@
 import { projectKoreaPoint } from '../koreaMapGeometry';
-export interface PreviewPlace { title: string; latitude: number | null; longitude: number | null; current?: boolean }
+export interface PreviewPlace { id?: string; title: string; latitude: number | null; longitude: number | null; current?: boolean }
 export function worldPoint(longitude: number, latitude: number) {
   const sin = Math.sin(latitude * Math.PI / 180);
   return { x: (longitude + 180) / 360 * 4096, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * 4096 };

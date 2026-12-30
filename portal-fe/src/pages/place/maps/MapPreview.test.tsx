@@ -8,13 +8,13 @@ it('shows public places before explicit map activation', () => {
  const request = vi.fn();
  const { container, rerender } = render(<MapWaitHint lang="ko" places={places} onRequest={request} />);
  expect(request).not.toHaveBeenCalled();
- expect(screen.getByRole('img')).toBeInTheDocument();
+ expect(screen.getByRole('group')).toBeInTheDocument();
  expect(container.querySelector('.place-map-preview-legend')).toHaveTextContent('경복궁');
  fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' }));
  expect(request).toHaveBeenCalledTimes(1);
  rerender(<MapWaitHint lang="en" places={places} requested onRequest={request} />);
  expect(screen.getByRole('status')).toHaveTextContent('Loading the map');
- expect(screen.queryByRole('button')).not.toBeInTheDocument();
+ expect(screen.queryByRole('button', { name: 'Explore map' })).not.toBeInTheDocument();
 });
 it('projects east right and north up with a local scale', () => {
  const layout = previewLayout(places);
@@ -72,4 +72,56 @@ it('loads bounded same-origin geometry only while the preview is visible, withou
  expect(fetcher.mock.calls.every(([url]) => /^\/place-osm\/v1\/\d+\/\d+(?:-\d-\d)?\.bin$/.test(url))).toBe(true);
  expect(request).not.toHaveBeenCalled();
  unmount(); vi.unstubAllGlobals();
+});
+
+it('selects pins by keyboard and synchronizes named rows without map activation', () => {
+ const request = vi.fn(), select = vi.fn();
+ const { container } = render(<MapWaitHint lang="en" places={places} onRequest={request} onSelect={select} />);
+ const pin = container.querySelectorAll('.place-map-preview-pin')[1];
+ fireEvent.keyDown(pin, { key: 'Enter' });
+ expect(select).toHaveBeenCalledWith(expect.objectContaining({title:'종묘'}));
+ expect(container.querySelector('.place-map-preview-legend button[aria-pressed="true"]')).toHaveTextContent('종묘');
+ expect(request).not.toHaveBeenCalled();
+});
+it('loads facilities on demand, selects them without SDK activation, and clears them on site switch', async () => {
+ const { waitFor } = await import('@testing-library/react');
+ const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify([{id:'wc1',name:'Public WC',lat:37.5798,lon:126.977}])));
+ vi.stubGlobal('fetch', fetcher);
+ const request = vi.fn();
+ const { container, rerender } = render(<MapWaitHint lang="en" places={[{...places[0],current:true}]} onRequest={request} />);
+ expect(fetcher).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Nearby toilets'}));
+ await waitFor(() => expect(screen.getByRole('button',{name:/WC · Public WC/})).toBeInTheDocument());
+ fireEvent.click(screen.getByRole('button',{name:/WC · Public WC/}));
+ expect(container.querySelector('.is-facility')).toHaveAttribute('aria-pressed','true');
+ expect(fetcher.mock.calls.every(([url])=>url==='/place-osm/toilets.json')).toBe(true);
+ expect(request).not.toHaveBeenCalled();
+ rerender(<MapWaitHint lang="en" places={[{...places[1],current:true}]} onRequest={request} />);
+ expect(screen.queryByText(/WC · Public WC/)).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Nearby toilets'})).toHaveAttribute('aria-pressed','false');
+ vi.unstubAllGlobals();
+});
+
+it('shows empty and failed facility records and allows an explicit retry', async () => {
+ const { waitFor } = await import('@testing-library/react');
+ const fetcher = vi.fn().mockRejectedValueOnce(Error('offline')).mockResolvedValue(new Response('[]'));
+ vi.stubGlobal('fetch',fetcher);
+ render(<MapWaitHint lang="en" places={[{...places[0],current:true}]} />);
+ fireEvent.click(screen.getByRole('button',{name:'Nearby toilets'}));
+ await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Could not load facilities'));
+ fireEvent.click(screen.getByRole('button',{name:'Nearby toilets'}));
+ fireEvent.click(screen.getByRole('button',{name:'Nearby toilets'}));
+ await waitFor(()=>expect(screen.getByText('No facility records within 1 km.')).toBeInTheDocument());
+ expect(fetcher).toHaveBeenCalledTimes(2);
+ vi.unstubAllGlobals();
+});
+it('uses bounded public parking shards and shows the facility name rather than its record ID', async () => {
+ const { waitFor } = await import('@testing-library/react');
+ const fetcher=vi.fn().mockImplementation((url:string)=>Promise.resolve(new Response(JSON.stringify(url.endsWith('manifest.json')?{parkingShards:['375-1269']}:[['record-id',37.5797,126.977,'Public parking']]))));
+ vi.stubGlobal('fetch',fetcher);
+ render(<MapWaitHint lang="en" places={[{...places[0],current:true}]} />);
+ fireEvent.click(screen.getByRole('button',{name:'Nearby parking'}));
+ await waitFor(()=>expect(screen.getByRole('button',{name:/P · Public parking/})).toBeInTheDocument());
+ expect(fetcher.mock.calls.map(([url])=>url)).toEqual(['/place-visit/manifest.json','/place-visit/parking/375-1269.json']);
+ vi.unstubAllGlobals();
 });
