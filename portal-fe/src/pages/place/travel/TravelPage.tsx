@@ -1,3 +1,4 @@
+import TravelRecordControl from '../travel-records/TravelRecordControl';
 import VisitPassport from '../VisitPassport';
 import { placeHubMeta, placeHreflangAlternates } from '../../../seo/copy.mjs';
 import { lazy, Suspense, useState } from 'react';
@@ -31,6 +32,7 @@ export default function TravelPage({ lang }: { lang: 'ja' | 'zh-CN' }) {
 
     {national ? <NationalDetail lang={lang} id={id!.replace(/^kto-/, '')} /> : site ? <article className="travel-detail"><NationalOfficialLink lang={lang} siteId={site.id} /><p>{regionLabel(site.sidoCode, lang)} · <span lang="ko">{site.title}</span></p><p lang="en">{site.titleEn}</p><p>{ja ? '3Dガイドで建物や周辺の位置を確認できます。営業時間・料金は訪問前に公式案内をご確認ください。' : '通过3D导览了解建筑及周边位置。开放时间和费用请在出发前查询官方信息。'}</p><button onClick={() => setViewer(true)}>{ja ? '3Dガイドを開く' : '打开3D导览'}</button><a href={`https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lon}`} target="_blank" rel="noopener noreferrer">{ja ? '地図・経路' : '地图与路线'}</a>{site.alternateId && <Link lang="en" to={`/en/attractions/${site.alternateId}`}>{ja ? '詳しい観光情報（英語）' : '详细旅游信息（英语）'}</Link>}<Link to={`${base}/regions/${site.sidoCode}`}>{ja ? 'この地域のスポット' : '查看本地区景点'}</Link><Link to={base}>{ja ? '検索に戻る' : '返回搜索'}</Link></article> : !id ? <>
     <NationalSearch lang={lang} region={region} /></> : <Link to={base}>{ja ? '検索に戻る' : '返回搜索'}</Link>}
+    {site&&<TravelRecordControl key={site.id} identity={{siteId:site.id}} label={siteTitle(site,lang)} lang={lang}/>}
     <aside><VisitPassport lang={lang} place={site?.attractionId ? { id: site.attractionId, name: siteTitle(site, lang), lang: 'ko', alternateId: site.alternateId } : undefined} /><TripPlanner lang={lang} itinerary={site ? [{id: site.attractionId ?? null, name: site.title, latitude: site.lat, longitude: site.lon, lang: 'ko'}] : undefined} />{site && <><p>{ja ? 'おすすめコースの説明は英語です。旅程は日本語で共有できます。' : '推荐路线介绍为英语，行程可用中文分享。'}</p><CuratedCourses placeId={site.alternateId ?? site.attractionId} /></>}</aside>
     {viewer && site && <Suspense fallback={<p role="status">{ja ? '読み込み中…' : '加载中…'}</p>}><TourViewer site={site} lang={lang} onClose={() => setViewer(false)} /></Suspense>}
   </main>;

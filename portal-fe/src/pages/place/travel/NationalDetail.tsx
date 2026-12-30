@@ -1,3 +1,4 @@
+import TravelRecordControl from '../travel-records/TravelRecordControl';
 import {useState} from 'react';
 import AttractionEvents from '../AttractionEvents';
 import {fetchAttractionNearby} from '../../../api/placeApi';
@@ -45,6 +46,7 @@ export default function NationalDetail({lang,id}: {lang: NationalLang; id: strin
       {validCoordinates(place) && <a target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lon}`}>{ja ? '地図・経路' : '地图与路线'} ↗</a>}
       {place.siteId && <Link to={`${prefix(lang)}/attractions/${place.siteId}?${params}`}>{ja ? '3Dガイドを開く' : '打开3D导览'}</Link>}
     </div>}
+    <TravelRecordControl key={`record:${place.id}`} identity={{siteId:place.siteId}} label={place.title} lang={lang} />
     {place.siteId && <p className="attraction-center-note">{ja ? '地図・経路はスポットの代表位置です。入口や駐車場は別途ご確認ください。' : '地图与路线以景点代表位置为准，请另行确认入口与停车场。'}</p>}
     {detail.isFetching && <p role="status">{ja ? '詳細を読み込み中…' : '正在加载详细信息…'}</p>}
     {detail.isError && <p role="alert">{ja ? '詳細を読み込めませんでした。' : '无法加载详细信息。'} <button onClick={() => void detail.refetch()}>{ja ? '再試行' : '重试'}</button></p>}

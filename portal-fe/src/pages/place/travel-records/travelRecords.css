@@ -1,0 +1,15 @@
+.travel-record-control, .travel-record-review { margin-block: 8px; padding: 8px 12px; border: 1px solid var(--ko-border-subtle); border-radius: 8px; background: var(--ko-surface-1); }
+.travel-record-control > summary, .travel-record-review > summary { min-height: 44px; box-sizing: border-box; padding-block: 10px; cursor: pointer; font-size: .85rem; font-weight: 600; }
+.travel-record-control p, .travel-record-review p { font-size: .75rem; line-height: 1.6; color: var(--ko-text-secondary); margin: 8px 0; }
+.travel-record-control button, .travel-record-review button { min-height: 44px; padding: 6px 10px; border: 1px solid var(--ko-border-default); border-radius: 6px; background: var(--ko-surface-0); color: var(--ko-text-primary); font: inherit; font-size: .8rem; cursor: pointer; }
+.travel-record-review fieldset { margin: 12px 0; border: 0; padding: 0; }
+.travel-record-review legend { font-size: .85rem; }
+.travel-record-review ul { padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
+.travel-record-review li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--ko-border-subtle); padding: 8px 0; }
+.travel-record-review label { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; font-size: .85rem; min-height: 44px; }
+.travel-record-review input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+.travel-record-review small { display: block; margin-top: 4px; font-size: .75rem; color: var(--ko-text-secondary); }
+.travel-record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.travel-record-review label.travel-record-map-text { display: grid; gap: 8px; margin-top: 12px; }
+.travel-record-map-text textarea { width: 100%; box-sizing: border-box; min-height: 88px; padding: 8px; border: 1px solid var(--ko-border-default); background: var(--ko-surface-0); color: var(--ko-text-primary); font: inherit; font-size: .75rem; overflow-wrap: anywhere; }

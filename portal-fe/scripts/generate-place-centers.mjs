@@ -9,3 +9,9 @@ const target = new URL('src/data/placeCenters.json', root);
 if (process.argv.includes('--check')) {
  if (readFileSync(target, 'utf8') !== text) throw new Error(`Stale representative centers: run node ${fileURLToPath(import.meta.url)}`);
 } else writeFileSync(target, text);
+// Loaded only after explicit travel-record consent; no descriptions or geometry.
+const checkpoints = `${JSON.stringify(sites.map(site => ({siteId:site.id,points:site.points.map(point=>[point.lat,point.lon])})))}\n`;
+const checkpointTarget = new URL('src/data/placeRecordCheckpoints.json', root);
+if (process.argv.includes('--check')) {
+ if (readFileSync(checkpointTarget,'utf8')!==checkpoints) throw new Error('Stale public record checkpoints');
+} else writeFileSync(checkpointTarget,checkpoints);

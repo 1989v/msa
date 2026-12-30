@@ -1259,7 +1259,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
             },
             viewIdRef.current,
           );
-          selectDetail(a.id, `place-card-${a.id}`);
+          selectDetail(a.id);
         },
       });
       markersRef.current.set(a.id, pin);
@@ -2086,7 +2086,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
-              <MapWaitHint onSelect={place => { if (place.id) selectDetail(place.id, `place-card-${place.id}`); }} places={attractions.map(place => ({ ...place, current: place.id === selectedId }))} lang={lang} requested={mapIntent.requested} onRequest={event => {
+              <MapWaitHint onSelect={place => { if (place.id) selectDetail(place.id); }} places={attractions.map(place => ({ ...place, current: place.id === selectedId }))} lang={lang} requested={mapIntent.requested} onRequest={event => {
                 if (!canRequestMap(event)) return;
                 const focus = attractions.find(place => place.id === selectedId) ?? attractions[0];
                 if (!savedCameraRef.current && focus && isPlottable(focus.latitude, focus.longitude) && !previewLayout(attractions.map(place => ({ ...place, current: place.id === selectedId }))).national) savedCameraRef.current = { lat: focus.latitude, lng: focus.longitude, zoom: 14 };

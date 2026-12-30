@@ -1,3 +1,4 @@
+import TravelRecordControl from './travel-records/TravelRecordControl';
 import AttractionEvents from './AttractionEvents';
 import { withRepresentativeCoordinates, representativeCenter } from '../../lib/placeCenters';
 import IndoorAlternatives from './IndoorAlternatives';
@@ -644,6 +645,7 @@ export default function AttractionPage() {
                   </div>
                 </div>
 
+              <TravelRecordControl key={`record:${attraction.id}`} identity={attraction} label={attraction.title} lang={lang} />
               {representativeCenter(attraction) && <p className="attraction-center-note">{lang === 'ko' ? '지도와 길찾기는 관광지 대표 위치 기준입니다. 입구와 주차장 위치는 별도로 확인하세요.' : 'Maps and directions use the representative site location. Check entrances and parking separately.'}</p>}
               {jumpOn && <AttractionJumpNav targets={jumpTargets} lang={lang} attractionId={attraction.id} viewId={viewId} />}
               <div className="attraction-detail-experiences">

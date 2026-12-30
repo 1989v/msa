@@ -20,7 +20,7 @@ export default function AttractionEvents({lang,region,events,center,today,selfId
   {center&&<details onToggle={event=>{setOpen(event.currentTarget.open);if(event.currentTarget.open)onOpen?.();}}><summary>{t.nearby}</summary>{open&&<>
    <p>{t.note}</p>{loading&&<p role="status">{t.loading}</p>}{error&&<p role="alert">{t.error}{onRetry&&<button type="button" onClick={onRetry}>{t.retry}</button>}</p>}
    {!loading&&!error&&!rows.length&&<p>{t.empty}</p>}
-   <ul>{rows.map(({event,distance,period:dates})=><li key={event.id}><a href={`${event.lang==='en'?'/en':''}/attractions/${event.id}`}>{event.title}</a><span>{dates.start}{dates.start!==dates.end?` – ${dates.end}`:''} · {distance.toFixed(1)} km</span><TripPlanner lang={lang} itinerary={[{id:event.id,name:event.title,lang:event.lang==='en'?'en':'ko',latitude:event.latitude,longitude:event.longitude}]} /></li>)}</ul>
+   <ul>{rows.map(({event,distance,period:dates})=><li key={event.id}><a href={`${event.lang==='en'?'/en':''}/attractions/${event.id}`}>{event.title}</a><span>{dates.start}{dates.start!==dates.end?` – ${dates.end}`:''} · {distance.toFixed(1)} km</span><TripPlanner singlePlace lang={lang} itinerary={[{id:event.id,name:event.title,lang:event.lang==='en'?'en':'ko',latitude:event.latitude,longitude:event.longitude}]} /></li>)}</ul>
   </>}</details>}
  </section>;
 }
