@@ -10,9 +10,9 @@ export function daylight(hour: number): Daylight {
   const direction = new THREE.Vector3(Math.cos(angle), Math.max(0.07, height), 0.62).normalize();
   const high = clamp((direction.y - 0.08) / 0.5, 0, 1), warm = 1 - high;
   const sun = mix([5.2, 2.9, 1.25], [4.51, 4.55, 4.16], high).multiplyScalar(day);
-  const sky = mix([0.3, 0.33, 0.46], [0.392, 0.456, 0.668], high).multiplyScalar(0.05 + 0.95 * day);
+  const sky = mix([0.17, 0.185, 0.26], [0.175, 0.215, 0.335], high).multiplyScalar(0.05 + 0.95 * day);
   const bounce = clamp(direction.y, 0.1, 1) * day;
-  const ground = new THREE.Color(sun.r * bounce * 0.27 + 0.14 * sky.r, sun.g * bounce * 0.24 + 0.14 * sky.g, sun.b * bounce * 0.2 + 0.14 * sky.b);
+  const ground = new THREE.Color(sun.r * bounce * 0.125 + 0.14 * sky.r, sun.g * bounce * 0.11 + 0.14 * sky.g, sun.b * bounce * 0.09 + 0.14 * sky.b);
   const haze = mix([0.95, 0.66, 0.46], [0.42, 0.6, 0.92], clamp(high * 1.6, 0, 1)).multiplyScalar(0.04 + 0.96 * day);
   // After dark the sky turns deep blue; the buildings are lit from the ground in the shader.
   const night = 1 - day;

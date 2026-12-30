@@ -65,17 +65,22 @@ export function packObject(pack: Pack, mesh: PackMesh, material: THREE.Material)
     object.matrix.copy(local(mesh));
     return object;
   }
-  const { b, lo, s } = mesh.inst;
-  const bytes = pack.vertices(b), view = new DataView(bytes.buffer), offset = local(mesh);
-  const object = new THREE.InstancedMesh(geometry, material, b.n);
+  const offset = local(mesh), matrix = new THREE.Matrix4(), places = packPlaces(pack, mesh.inst);
+  const object = new THREE.InstancedMesh(geometry, material, places.length / 16);
+  for (let i = 0; i < object.count; i++) object.setMatrixAt(i, matrix.fromArray(places, i * 16).multiply(offset));
+  object.computeBoundingSphere();
+  return object;
+}
+/** Where the copies of a mesh stand, as one 4 x 4 matrix each. */
+export function packPlaces(pack: Pack, { b, lo, s }: NonNullable<PackMesh['inst']>): Float32Array {
+  const bytes = pack.vertices(b), view = new DataView(bytes.buffer), places = new Float32Array(b.n * 16);
   const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), turn = new THREE.Quaternion(), scale = new THREE.Vector3(), half = THREE.DataUtils.fromHalfFloat;
   for (let i = 0; i < b.n; i++) {
     const at = i * 20;
     position.set(view.getUint16(at, true) / 65535 * s + lo[0], view.getUint16(at + 2, true) / 65535 * s + lo[1], view.getUint16(at + 4, true) / 65535 * s + lo[2]);
     scale.set(half(view.getUint16(at + 6, true)), half(view.getUint16(at + 8, true)), half(view.getUint16(at + 10, true)));
     turn.set(view.getInt16(at + 12, true), view.getInt16(at + 14, true), view.getInt16(at + 16, true), view.getInt16(at + 18, true)).normalize();
-    object.setMatrixAt(i, matrix.compose(position, turn, scale).multiply(offset));
+    matrix.compose(position, turn, scale).toArray(places, i * 16);
   }
-  object.computeBoundingSphere();
-  return object;
+  return places;
 }

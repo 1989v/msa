@@ -40,6 +40,9 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `geunjeongjeon.py` `gjj_hall.py` `gjj_yard.py` | 근정전과 월대. 하한선이 되는 모형 |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
+| `gallery.py` | 회랑과 행각. 조각난 외곽선을 중심선으로 잇고 모서리에서 지붕을 맞춘다 |
+| `works.py` | 다리, 굴뚝, 품계석, 해치, 월대, 난간, 연못과 물길 |
+| `trees.py` `trees.mjs` | 나무 모델을 여러 방향에서 찍어 그림으로 만든다. 파이썬 `bpy` 와 Poly Haven 모델이 필요하고, 나무를 바꿀 때만 돌린다 |
 | `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
 | `shot.py` | 무엇이 가려지는지 계산한다 |
 | `bake.py` `layers.py` | 하늘빛 굽기, 공용 재질 굽기 |

@@ -15,6 +15,7 @@ import NearbyGuide from './NearbyGuide';
 import { koreaSeason } from './season';
 import { pointTitle } from './heading';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import openingHours from './diorama/hours.json';
 import KhSheet from '../../../components/shell/KhSheet';
 import type { GuideLang } from './regionLabel';
 import { localizedPoint, localizedPointTitle, languageFallback } from './guide-locales';
@@ -23,8 +24,6 @@ import { insideMap, distanceBearing, localMeters, useLiveLocation } from './loca
 import './tour3d.css';
 import './tour3d-viewer.css';
 const DioramaCanvas = lazy(() => import('./DioramaCanvas'));
-/** The view opens in daylight; the visitor turns the clock. */
-const OPENING_HOUR = 10;
 export default function TourViewer({
   site,
   lang,
@@ -91,7 +90,7 @@ export default function TourViewer({
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
   const [season, setSeason] = useState(() => koreaSeason());
-  const [hour, setHour] = useState(OPENING_HOUR);
+  const [hour, setHour] = useState(() => (openingHours as Record<string, number>)[site.id] ?? 9);
   const location = useLiveLocation();
   const close = () => { location.stop(); onClose(); };
   const point = site.points.find((item) => item.id === selected);

@@ -13,7 +13,7 @@ export interface PackMesh {
   runs?: [number, number, number, number, number][];
 }
 /** A named building: centre, turn about the vertical, radius, height above the centre, the side and rise it is seen best from, and its markers [term, x, y, z, outward x, y, z] in its own axes. */
-export interface PackNode { id: string; name: string; c: [number, number, number]; a: number; r: number; h: number; v: [number, number]; parts: [string, number, number, number, number, number, number][] }
+export interface PackNode { id: string; name: string; c: [number, number, number]; a: number; r: number; h: number; v: [number, number]; e?: [number, number, number]; parts: [string, number, number, number, number, number, number][] }
 export interface PackHeader {
   v: 3;
   meshes: PackMesh[];
@@ -25,6 +25,8 @@ export interface PackHeader {
   view?: [number, number, number, number, number, number];
   near?: Record<string, string>;
   ground?: string;
+  /** The open water here is sea rather than a pond or a river. */
+  sea?: boolean;
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: number[] };
   /** Drawing records of ordinary buildings and of walls, see drawn.ts. */

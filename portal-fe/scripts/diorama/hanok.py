@@ -25,6 +25,7 @@ class Hall:
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
     upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; stone_col: float=0; podium: bool=True; rail: bool=False
     cr: float=0
+    fore: dict=None                           # platform in front, see works.fore
 
 class Tier: pass
 def spans(w,n,mid):
@@ -122,13 +123,17 @@ def ridge_cap(g,path,w,h,mat):
     grid(g,np.stack([path-rt*w/2+[0,0,h],path+rt*w/2+[0,0,h]],1),I[mat],smooth=False)
     for e,s in((0,-1),(-1,1)): p=path[e]; r=rt[e]*w/2; f=[[0,1,2,3]] if s>0 else [[3,2,1,0]]; g.add([p-r*1.1,p+r*1.1,p+r+[0,0,h],p-r+[0,0,h]],f,[[(0,0),(w,0),(w,h),(0,h)][::s]],I[mat])
     strip(g,path+np.array([0,0,h-.015]),None,RT,I['tile'],.345)
+def saddle(g,t,A,Bc,mat):
+    """rounded top of a roof without a main ridge: curved tiles carry every row over to the other side"""
+    X=t.XG-.1; us=np.linspace(-X,X,9); o=np.linspace(-.75,.75,9); Q=np.stack([np.c_[np.full(9,x),-o,surf(t,A,Bc,np.full(9,x),np.abs(o))+.075+.16*(1-(o/.75)**2)] for x in us]); grid(g,Q,I[mat],uv=np.stack([np.c_[o*1.1/.345,np.full(9,x/PITCH)] for x in us]),flip=False)
 def ridges(S,t):
     if t.kind=='lower': pass
-    g=S.g('ridge'); pl=t.h.ridge=='plaster'; m='plaster' if pl else 'ridgetile'; big=t.h.w>14; h0=(.72 if pl else .52)*(1 if big else .8); w0=.42 if big else .32
+    g=S.g('ridge'); pl=t.h.ridge in('plaster','none'); m='plaster' if pl else 'ridgetile'; big=t.h.w>14; h0=(.72 if pl else .52)*(1 if big else .8); w0=.42 if big else .32
     cu,co,A,Bc=dims(t,0); H=lambda x,o:surf(t,A,Bc,x,o); hs=(.52 if pl else .34)*(1 if big else .82)
     if t.kind=='moim':
         z=H(0,0); lathe(g,[(.52,z-.15),(.50,z+.12),(.30,z+.22),(.24,z+.42),(.34,z+.62),(.36,z+.80),(.22,z+1.02),(.08,z+1.18),(.03,z+1.36)],12,I['clay'])
-    if t.kind in('pal','mat','woo'):
+    if t.h.ridge=='none' and t.kind=='pal': saddle(g,t,A,Bc,'tile' if 0 else 'roofpat')
+    elif t.kind in('pal','mat','woo'):
         X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,13); z0=H(0,0); cz=lambda x:z0-.10+(.16+.012*X)*(np.abs(x)/X)**2.3; ridge_cap(g,np.c_[xs,xs*0,cz(xs)],w0,h0,m)
         for sx in(-1,1):
             if t.h.orn: S.put('chwidu',[frame((sx*(X+.05),0,cz(X)+.2),(sx,0,0),(0,sx,0),(0,0,1))@T(s=.72 if not big else 1.)])
@@ -334,7 +339,7 @@ def far(h,lite=0):
     if h.podium and h.base>0:
         if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-.3,h.base)
         else: lathe(g,[((h.d/2+1)/np.cos(np.pi/h.sides),0),((h.d/2+1)/np.cos(np.pi/h.sides),h.base)],h.sides,I['stone'],rot=np.pi/h.sides-np.pi/2,smooth=False)
-    pm='plaster' if h.ridge=='plaster' else 'ridgetile'
+    pm='plaster' if h.ridge in('plaster','none') else 'ridgetile'
     for ti,t in enumerate(T_):
         for k in faces(t):
             cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; top=top_of(t,k); br=sorted({-A+.02,A-.02,*([-t.XG,t.XG,-t.XG-.02,t.XG+.02] if t.kind=='pal' and k%2==0 else []),*np.linspace(-A+.02,A-.02,(5 if lite>1 else 7 if lite else 13) if t.kind!='mat' else (3 if lite else 7))}); us=np.array(br); K=2 if lite>1 else 3 if lite else 4; Q=np.zeros((len(us),K,3)); UV=np.zeros((len(us),K,2))
@@ -343,7 +348,8 @@ def far(h,lite=0):
             if lite>1: continue
             ob=co+.05; e2=np.c_[np.clip(U,-A+t.cor*(1 if t.N==4 else t.tn),A-t.cor*(1 if t.N==4 else t.tn)) if t.kind!='mat' else U,np.full(ne,-ob),np.full(ne,t.pur+.1)]; grid(g,np.stack([e2,e0],1)@R,I['soffitpat' if dan else 'pine'],uv=np.stack([np.stack([U/PITCH,U*0],1),np.stack([U/PITCH,U*0+1],1)],1),flip=True)
         rg=lambda p,w,hh:sweep(g,[(-w/2,0),(w/2,0),(w/2,hh),(-w/2,hh)],p,I[pm]); cu,co,A,Bc=dims(t,0); H=lambda x,o:surf(t,A,Bc,x,o); big=h.w>14; hr=(.8 if pm=='plaster' else .6)*(1 if big else .8)
-        if t.kind in('pal','mat','woo'): X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,3 if lite else 5); rg(np.c_[xs,xs*0,H(0,0)-.1+(.16+.012*X)*(np.abs(xs)/X)**2.3],.38,hr)
+        if h.ridge=='none' and t.kind=='pal': saddle(g,t,A,Bc,'roofpat')
+        elif t.kind in('pal','mat','woo'): X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,3 if lite else 5); rg(np.c_[xs,xs*0,H(0,0)-.1+(.16+.012*X)*(np.abs(xs)/X)**2.3],.38,hr)
         if t.kind=='moim': lathe(g,[(.5,H(0,0)-.1),(.3,H(0,0)+.5),(.05,H(0,0)+1.3)],6,I['clay'])
         if t.kind in('pal','mat'):
             xx=t.XG-.16 if t.kind=='pal' else A-.3; oe=Bc-(A-t.XG)-.25 if t.kind=='pal' else Bc-.55; x0=t.XG-.72 if t.kind=='pal' else A-.62; zb=float(surf(t,*dims(t,1)[2:],0,x0)) if t.kind=='pal' else t.zc0
@@ -351,7 +357,7 @@ def far(h,lite=0):
                 for sy in() if lite>1 else (-1,1): o=np.linspace(.1,oe,2 if lite else 3); rg(np.c_[np.full(len(o),sx*xx),-sy*o,H(xx,o)+.03],.3,hr*.7)
                 oo=np.linspace(-oe-.2,oe+.2,3 if lite else 7); extrude(g,np.r_[np.c_[oo,H(xx,np.abs(oo))-.02],[(oe*.9,zb-.3),(-oe*.9,zb-.3)]],.05,I['wood' if dan else 'pine'],T=frame((sx*x0,0,0),(0,1,0),(-1,0,0),(0,0,1)))
         if t.kind!='mat':
-            for k in range(t.N): cu,co,A,Bc=dims(t,k); f=1 if t.N==4 else t.tn; s0=(A-t.XG if k%2==0 else Bc-t.XG) if t.kind=='pal' else Bc-t.inner[k%2] if t.kind=='lower' else Bc-.05; s=np.linspace(max(1.2,s0),.15,2 if lite>1 else 3 if lite else 4); rg(np.c_[A-s*f,-(Bc-s),surf(t,A,Bc,A-s*f,Bc-s)+.03]@rz(t,k)[:3,:3].T,.28,hr*.7)
+            for k in range(t.N): cu,co,A,Bc=dims(t,k); f=1 if t.N==4 else t.tn; s0=(A-t.XG if k%2==0 else Bc-t.XG) if t.kind=='pal' else Bc-t.inner[k%2] if t.kind=='lower' else min(A,Bc)-.05; s=np.linspace(max(1.2,s0),.15,2 if lite>1 else 3 if lite else 4); rg(np.c_[A-s*f,-(Bc-s),surf(t,A,Bc,A-s*f,Bc-s)+.03]@rz(t,k)[:3,:3].T,.28,hr*.7)
         for k in range(t.N):
             cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; lets=letters(t.h)(k,len(cu)-1); q=lambda x,o,z:np.array([x,-o,z])@R
             def quad(x0,x1,o,z0,z1,m,u0=0,u1=1): g.add(np.array([(x0,-o,z0),(x1,-o,z0),(x1,-o,z1),(x0,-o,z1)])@R,[[0,1,2,3]],[[(u0,0),(u1,0),(u1,1),(u0,1)]],I[m])

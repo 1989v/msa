@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { loadDiorama, type Diorama, type DioramaUrls } from './scene';
+import { TREES, loadDiorama, type Diorama, type DioramaUrls } from './scene';
 import { relayGestures } from './gestures';
+import { EXPOSURES, Refiner } from './refine';
 
 export interface ScreenPoint { x: number; y: number; shown: boolean }
 export interface StageOptions {
@@ -13,7 +14,7 @@ export interface StageOptions {
   onTap: (stage: Stage, x: number, y: number) => void;
   onLost: () => void;
 }
-const EYE_HEIGHT = 1.6, SETTLE_MS = 140, FLIGHT_MS = 900, SLOW_FRAME_MS = 42;
+const EYE_HEIGHT = 1.6, SETTLE_MS = 140, FLIGHT_MS = 900, SLOW_FRAME_MS = 42, SLOW_EXPOSURE_MS = 260;
 /** How close the camera may come to the surface it looks at, in metres. */
 const CLOSEST = 2.5;
 /** Share of the view height a building must fill before its parts are named. */
@@ -28,6 +29,9 @@ export class Stage {
   private readonly scene = new THREE.Scene();
   private frame = 0;
   private settle = 0;
+  private readonly refiner: Refiner;
+  private refining = 0;
+  private prepared: Promise<unknown> | null = null;
   private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; rise: number } | null = null;
   private readonly depth = { target: new THREE.WebGLRenderTarget(1, 1), material: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), pixels: new Uint8Array(4), fresh: false, view: new THREE.Matrix4() };
   private ratio: number;
@@ -58,6 +62,7 @@ export class Stage {
     this.renderer = renderer; this.diorama = diorama; this.options = options;
     const canvas = renderer.domElement, { eye, target } = diorama.view;
     this.scene.add(diorama.root);
+    this.refiner = new Refiner(renderer, diorama, options.small ? EXPOSURES.small : EXPOSURES.large);
     this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: CLOSEST, maxDistance: diorama.radius * 3, maxPolarAngle: Math.PI * 0.56, screenSpacePanning: true });
     this.camera.position.copy(eye);
@@ -146,6 +151,8 @@ export class Stage {
 
   private draw(now: number) {
     this.frame = 0;
+    cancelAnimationFrame(this.refining);
+    this.refiner.reset();
     if (this.disposed || document.hidden) return;
     const { camera, controls, diorama } = this;
     if (this.flight) {
@@ -190,9 +197,18 @@ export class Stage {
     renderer.setRenderTarget(depth.target);
     renderer.setClearColor(0xffffff, 1);
     renderer.clear();
+    diorama.trees.group.visible = false;
     renderer.render(scene, this.camera);
-    renderer.setRenderTarget(null);
     scene.overrideMaterial = null;
+    diorama.trees.group.visible = true;
+    diorama.trees.measure(true);
+    this.camera.layers.set(TREES);
+    renderer.autoClear = false;
+    renderer.render(scene, this.camera);
+    renderer.autoClear = true;
+    this.camera.layers.set(0);
+    diorama.trees.measure(false);
+    renderer.setRenderTarget(null);
     diorama.backdrop.visible = true;
     depth.view.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     depth.fresh = true;
@@ -200,6 +216,28 @@ export class Stage {
     if (!depth.fresh || this.disposed) return;
     this.anchor();
     this.options.onFrame(this);
+    await this.prepare();
+    if (depth.fresh && !this.frame) { this.last = performance.now(); this.refining = requestAnimationFrame((now) => this.refine(now)); }
+  }
+
+  /** The resting picture is drawn with one more light; its programs are built ahead so that the first rest does not stall. */
+  private prepare() {
+    if (this.prepared) return this.prepared;
+    const { renderer, scene, camera, diorama } = this;
+    diorama.expose(0);
+    this.prepared = renderer.compileAsync(scene, camera);
+    diorama.expose(-1);
+    return this.prepared;
+  }
+
+  /** Adds one exposure to the resting picture per frame. A slow device stops as soon as the picture is good enough to show. */
+  private refine(now: number) {
+    if (this.disposed || this.frame || document.hidden || !this.depth.fresh) return;
+    const { refiner } = this;
+    refiner.step(this.scene, this.camera);
+    const slow = refiner.count > 1 && now - this.last > SLOW_EXPOSURE_MS;
+    this.last = now;
+    if (!refiner.done && !(slow && refiner.shown)) this.refining = requestAnimationFrame((next) => this.refine(next));
   }
 
   /** Turning and zooming go about whatever stands in the middle of the view, so the camera stops in front of a wall instead of passing through it. */
@@ -263,7 +301,9 @@ export class Stage {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.frame);
+    cancelAnimationFrame(this.refining);
     window.clearTimeout(this.settle);
+    this.refiner.dispose();
     this.stop.forEach((stop) => stop());
     this.controls.dispose();
     this.diorama.dispose();

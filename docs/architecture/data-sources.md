@@ -100,7 +100,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 관광지 3D 지도: 길과 건물 | OpenStreetMap 한국 파일 (Geofabrik) | 불필요 | **ODbL 1.0** (© OpenStreetMap contributors) | `portal-fe/scripts/tour3d-data/extract.py` · `scripts/diorama/extract.py` (손으로). 고친 데이터는 `/dioramas/tours/*.json` 으로 공개 |
 | 관광지 3D 지도: 땅 높이 | Copernicus DEM GLO-30 (AWS 공개 버킷) | 불필요 | Copernicus DEM 라이선스 (출처표시: © DLR, Airbus) | `scripts/diorama/land.py` (손으로) |
 | 관광지 3D 지도: 숲·도시·물의 분포 | ESA WorldCover 2021 v200 | 불필요 | **CC BY 4.0** (© ESA WorldCover 2021) | 〃 (처음 쓸 때 필요한 칸만) |
-| 관광지 3D 지도: 하늘빛 | Poly Haven HDRI | 불필요 | CC0 | `scripts/diorama/` (손으로) |
+| 관광지 3D 지도: 하늘빛·나무 | Poly Haven HDRI·나무 모델(tree_small_02, jacaranda_tree, island_tree_01, pine_tree_01) | 불필요 | CC0 | `scripts/diorama/` (손으로) |
 | 관광지 영상 | YouTube Data API v3 | 필요 | Google API 서비스 약관 | `place/ingest --job=links` (매시) |
 | 관광지 후기 | 네이버 검색 API(블로그) | 필요 | 네이버 오픈API 이용약관 | 〃 |
 | 지도 | 네이버 Maps — Web Dynamic Map (JS v3) | 필요 (`NAVER_MAP_KEY_ID`, 공개·리퍼러 제한) | NCP Maps 이용약관 (타일 저장·재배포 금지) | 브라우저 직접 호출 (§7) |

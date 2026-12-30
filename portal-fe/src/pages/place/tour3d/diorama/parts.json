@@ -61,5 +61,9 @@
   "yeondu": ["연조", "煙竈", "Beacon furnace", "불이나 연기를 피워 신호를 보내던 아궁이입니다. 다섯 개를 나란히 세웠습니다.", "A furnace for signalling with fire or smoke. Five stand in a row."],
   "umjip": ["움집", "", "Pit house", "땅을 파서 바닥을 낮추고 풀로 지붕을 덮은 집입니다.", "A house with a floor dug into the ground and a roof covered with grass."],
   "chongan": ["총안", "銃眼", "Gun loop", "성안에서 밖을 살피고 총이나 활을 쏘던 구멍입니다.", "A hole in the wall for watching and for firing guns or arrows from inside."],
-  "yongdu": ["용두", "龍頭", "Dragon head", "지붕 마루 끝에 올린 용머리 모양 장식입니다.", "A dragon-head ornament at the end of a roof ridge."]
+  "yongdu": ["용두", "龍頭", "Dragon head", "지붕 마루 끝에 올린 용머리 모양 장식입니다.", "A dragon-head ornament at the end of a roof ridge."],
+  "gulttuk": ["굴뚝", "煙突", "Chimney", "온돌방의 연기를 내보냅니다. 왕비의 처소와 대비전에서는 벽돌로 쌓고 무늬를 넣어 뜰을 꾸몄습니다.", "Carries away smoke from the heated floors. In the queens’ quarters chimneys were built of patterned brick to decorate the garden."],
+  "hwagye": ["화계", "花階", "Terraced flower bed", "비탈을 계단처럼 돌로 쌓고 꽃과 나무를 심은 뜰입니다.", "A slope built up in stone steps and planted with flowers and shrubs."],
+  "haetae": ["해치", "獬豸", "Haechi", "옳고 그름을 가린다는 상상 속 동물입니다. 궁궐 앞에 세워 드나드는 관리를 경계했습니다.", "A mythical beast said to tell right from wrong, placed before the palace as a warning to officials."],
+  "pumgyeseok": ["품계석", "品階石", "Rank stone", "관리들이 품계에 따라 설 자리를 표시한 돌입니다. 큰 의식 때 이 돌에 맞춰 줄을 섰습니다.", "Marks where officials of each rank stood during state ceremonies."]
 }

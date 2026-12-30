@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { COLOUR, KIND, VARIANT, layers } from './palette';
 import { SURFACE_GLSL } from './surface.glsl';
 
+/** three's light loop, with the shade between tile rows applied to each light. */
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$& { vec3 dl=(vec4(directLight.direction,0.)*viewMatrix).xyz; directLight.color*=dRows(vec3(dl.x,-dl.z,dl.y)); }')
+  // Only the sun is mirrored. The second light stands for the sky, whose reflection is painted already.
+  .replace(/(NUM_DIR_LIGHTS;[\s\S]*?)(RE_Direct\([^;]*;)/, '$1{ vec3 mirrored=reflectedLight.directSpecular; $2 if( UNROLLED_LOOP_INDEX > 0 ) reflectedLight.directSpecular=mirrored; }');
+
 export interface SurfaceTextures { layers: ImageBitmap; court: ImageBitmap; slab: ImageBitmap; sky: ImageBitmap; ground: ImageBitmap }
 export type SurfaceUniforms = Record<string, THREE.IUniform>;
 const linear = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
@@ -70,7 +75,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   const sky = new THREE.DataTexture(new Uint8Array(pixels(textures.sky, 0, 0, width, height)), width, height);
   Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   const uniforms: SurfaceUniforms = {
-    uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 },
+    uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uSea: { value: 0 },
     uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky },
   };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, metalness: 0, roughness: 0.8 });
@@ -82,10 +87,10 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
       .replace('#include <begin_vertex>', SURFACE_GLSL.vertexBody);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_GLSL.fragmentHead}`)
-      .replace('#include <map_fragment>', 'vec3 gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10?1.:-1.); diffuseColor.rgb=dColor(gN);')
+      .replace('#include <map_fragment>', 'gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10?1.:-1.); diffuseColor.rgb=dColor(gN);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
       .replace('#include <normal_fragment_maps>', SURFACE_GLSL.normal)
-      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n${SURFACE_GLSL.light}`)
+      .replace('#include <lights_fragment_begin>', `${LIGHTS}\n${SURFACE_GLSL.light}`)
       .replace('#include <opaque_fragment>', SURFACE_GLSL.output)
       .replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '');
   };

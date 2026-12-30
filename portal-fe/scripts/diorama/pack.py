@@ -4,7 +4,7 @@ from scipy.spatial.transform import Rotation as Ro
 from parts import MATS
 WORK=os.environ.get('DIORAMA_WORK','work'); TX=json.load(open(f'{WORK}/tex.json'))['tex']
 REP=dict(raf=(1/3.2,1/.72,1),buy=(1/1.4,1/.52,1),brband=(.25,1,0),wingband=(.25,1,0))
-SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC.update(tileb=SC['tile'],tilecb=SC['tilec'],roofpatb=SC['roofpat']); METRIC={'ashlar','brickwall','plank','ridgetile','granite','brickred','thatch','reed'}
+SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC.update(tileb=SC['tile'],tilecb=SC['tilec'],roofpatb=SC['roofpat']); PICTURED={'tree0','tree1','tree2','tree3'}; METRIC={'ashlar','brickwall','plank','ridgetile','granite','brickred','thatch','reed','sagoe','pinkwall'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
     def put(s,a,st=None): b=a.tobytes(); pad=(-len(b))%4; s.b.append(b+b'\0'*pad); o=s.off; s.off+=len(b)+pad; return dict(o=o,n=int(a.shape[0]),s=int(st or a.itemsize*(a.shape[1] if a.ndim>1 else 1)))
@@ -44,14 +44,19 @@ class Pack:
         A=T[:,:3,:3]; k=np.linalg.norm(A,axis=1); neg=np.linalg.det(A)<0; k[neg,0]*=-1; q=Ro.from_matrix(A/k[:,None,:]).as_quat(); q*=np.where(q[:,3:]<0,-1,1); t=T[:,:3,3]; lo,hi=t.min(0),t.max(0); e=float(max((hi-lo).max(),1e-3)); V=np.zeros(len(T),dtype=[('t','<u2',3),('s','<f2',3),('q','<i2',4)]); V['t']=np.round((t-lo)/e*65535); V['s']=k; V['q']=np.round(q*4095)*8; return dict(b=s.put(V,20),lo=[round(float(x),4) for x in lo],s=round(e,5))
     def add(s,D,node=None):
         for n,L in D['mesh'].items(): s.mesh(n,L,None,node)
-        for n,T in D['inst'].items(): s.mesh(n,D['lib'][n],T,node)
+        for n,T in D['inst'].items():
+            L=D['lib'][n]
+            if n[:5] in PICTURED:   # the viewer draws these from pictures (trees.py) and needs only where they stand
+                if n.endswith('h'): continue
+                L={k:v[:3] for k,v in L.items()}
+            s.mesh(n,L,T,node)
         if D.get('batch'): s.batch('halls',D['batch'])
     def rows(s,name,r):
         if r: s.H[name]=s.put(np.array(r,dtype='<i2'),2)
     def save(s,path): open(path+'.bin','wb').write(b''.join(s.b)); json.dump(s.H,open(path+'.json','w'),ensure_ascii=False)
 def site(sid):
     d=f'{WORK}/{sid}'; D=pickle.load(open(f'{d}/site.pkl','rb')); B=Pack(); B.add(D['o']); B.rows('city',D['city']); B.rows('walls',D['walls'])
-    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],h=round(float(max(L['p'][:,2].max() for L in n['far']['mesh'].values())),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
+    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max(L['p'][:,2].max() for L in n['far']['mesh'].values())),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
     for i,n in enumerate(D['nodes']): B.add(n['far'],i)
     B.save(f'{d}/base'); print(sid,'base tris',B.tris,'inst',B.inst)
 def near(ids=None):

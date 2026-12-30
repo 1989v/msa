@@ -26,10 +26,21 @@ function write(name, { H, body }) {
   const j = Buffer.from(JSON.stringify(H)), pad = Buffer.alloc((4 - j.length % 4) % 4, 32), head = Buffer.alloc(8); head.write('DIO3'); head.writeUInt32LE(j.length + pad.length, 4);
   const raw = Buffer.concat([head, j, pad, body]), gz = zlib.gzipSync(raw, { level: 9 }), f = `${name}.${hash(raw)}.dio.gz`; for (const old of fs.readdirSync(out)) if (old.startsWith(name + '.') && old !== f) fs.rmSync(path.join(out, old)); fs.writeFileSync(path.join(out, f), gz); return [f, gz.length];
 }
+/** The hour that lights the opening view from the front and to one side, with a low sun. Mirrors daylight.ts. */
+const openingHour = ([ex, ey, , tx, ty]) => {
+  const cost = (hour) => {
+    const a = (hour - 5.4) / 13.5 * Math.PI, sun = [Math.cos(a), Math.sin(a) * 0.86, 0.62], turn = Math.atan2(ey - ty, ex - tx) - Math.atan2(-sun[2], sun[0]);
+    const side = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) * 57.3, height = Math.asin(sun[1] / Math.hypot(...sun)) * 57.3;
+    return Math.abs(side - 45) + Math.max(0, height - 38) * 0.8;
+  };
+  return [9, 10, 11, 12, 13, 14, 15, 16].reduce((best, hour) => (cost(hour) < cost(best) - 3 ? hour : best), 9);
+};
+const hoursPath = path.join(path.dirname(manifestPath), 'hours.json'), hours = fs.existsSync(hoursPath) ? JSON.parse(fs.readFileSync(hoursPath)) : {};
 const near = new Map(); const nearOf = id => { if (!near.has(id)) near.set(id, write(`hall-${id}`, encode(`${work}/near/${id}`))); return near.get(id) };
 for (const id of sites) {
   const base = encode(`${work}/${id}/base`); base.H.near = {}; let sum = 0; const bare = new Set(base.H.bare); delete base.H.bare; for (const n of base.H.nodes) if (!bare.has(n.id)) { const [f, l] = nearOf(n.id); base.H.near[n.id] = f; sum += l }
   const g = await sharp(`${work}/${id}/ground.png`).webp({ quality: 74, effort: 6 }).toBuffer(); base.H.ground = `ground-${id}.${hash(g)}.webp`; for (const old of fs.readdirSync(out)) if (old.startsWith(`ground-${id}.`)) fs.rmSync(path.join(out, old)); fs.writeFileSync(path.join(out, base.H.ground), g);
-  const [f, l] = write(`base-${id}`, base); manifest[id] = f; console.log(id, 'base', kb(l), 'KB + ground', kb(g.length), 'KB | halls', base.H.nodes.length, kb(sum), 'KB');
+  const [f, l] = write(`base-${id}`, base); manifest[id] = f; hours[id] = openingHour(base.H.view); console.log(id, 'base', kb(l), 'KB + ground', kb(g.length), 'KB | halls', base.H.nodes.length, kb(sum), 'KB');
 }
-fs.writeFileSync(manifestPath, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 1) + '\n');
+const sorted = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).sort()), null, 1) + '\n';
+fs.writeFileSync(manifestPath, sorted(manifest)); fs.writeFileSync(hoursPath, sorted(hours));

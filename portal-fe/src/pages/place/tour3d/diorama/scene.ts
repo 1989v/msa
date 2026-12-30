@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { readPack, type Pack, type PackNode } from './container';
 import { drawBuildings, drawWalls } from './drawn';
-import { packObject } from './geometry';
-import { createSurface, type SurfaceTextures } from './material';
+import { packObject, packPlaces } from './geometry';
+import { createSurface, type SurfaceTextures, type SurfaceUniforms } from './material';
 import { daylight } from './daylight';
+import { createFoliage, isPictured, type TreePictures } from './foliage';
 
-export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string } }
+export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string }; trees: TreePictures }
 export interface DioramaPart { term: string; at: THREE.Vector3; out: THREE.Vector3 }
 export interface Diorama {
   root: THREE.Group;
@@ -16,16 +17,25 @@ export interface Diorama {
   /** Requests detailed versions of the buildings nearest the view and keeps the light map around the view. */
   update(camera: THREE.PerspectiveCamera, target: THREE.Vector3): void;
   setTime(season: number, hour: number): void;
+  /** Sets the light for one exposure of a resting view: the sun within its disc, the sky from one direction. -1 restores the moving view. */
+  expose(k: number): void;
+  uniforms: SurfaceUniforms;
   detailed(i: number): boolean;
   view: { eye: THREE.Vector3; target: THREE.Vector3 };
   radius: number;
   /** Hides what must not count when the depth of the scene is read back. */
   backdrop: THREE.Object3D;
+  /** The trees, drawn by a material of their own; `measure` makes them write packed depth. */
+  trees: { group: THREE.Object3D; measure(on: boolean): void };
   dispose(): void;
 }
 /** Detailed buildings kept in memory at once. */
 const CLOSE_TREES = 160, CLOSE_RANGE = 85;
-export const NEAR_LIMIT = { small: 2, large: 5 };
+/** Half-width of the sun seen through thin haze, in radians. */
+const SUN_DISC = 0.008;
+/** Layer that holds only the trees. */
+export const TREES = 1;
+export const NEAR_LIMIT = { small: { hall: 4, range: 2 }, large: { hall: 14, range: 8 } };
 export const toView = (p: readonly [number, number, number]) => new THREE.Vector3(p[0], p[2], -p[1]);
 
 const image = async (url: string, signal?: AbortSignal) => {
@@ -53,6 +63,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const header = base.header, radius = header.R!, nodes = header.nodes ?? [];
   const textures: SurfaceTextures = { layers, court, slab, sky, ground: await image(folder + header.ground, signal) };
   const surface = createSurface(textures, header.mats!, radius, small);
+  surface.uniforms.uSea.value = header.sea ? 1 : 0;
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();
@@ -61,9 +72,16 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const alphaDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   const leafDepth = leafDepthMaterial();
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
+  const pictured = new Map<string, Float32Array[]>();
   const woods: Record<string, { light?: THREE.InstancedMesh; close?: THREE.InstancedMesh; all?: Float32Array }> = {};
   const place = (pack: Pack, group: (node?: number) => THREE.Object3D) => {
     for (const mesh of pack.header.meshes) {
+      if (/^tree/.test(mesh.name) && isPictured(mesh.name.slice(0, 5))) {
+        if (mesh.name.endsWith('h')) continue;
+        const kind = mesh.name.slice(0, 5);
+        pictured.set(kind, [...(pictured.get(kind) ?? []), packPlaces(pack, mesh.inst!)]);
+        continue;
+      }
       const object = packObject(pack, mesh, surface.material);
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
       object.castShadow = !backdrop && !/^leaf/.test(mesh.name);
@@ -88,6 +106,15 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     Object.assign(object, { name, castShadow: true, receiveShadow: true, customDepthMaterial: alphaDepth });
     world.add(object);
   }
+  const foliage = createFoliage([...pictured].map(([name, lists]) => {
+    const matrices = new Float32Array(lists.reduce((n, list) => n + list.length, 0));
+    lists.reduce((at, list) => (matrices.set(list, at), at + list.length), 0);
+    return { name, matrices };
+  }), urls.trees, surface.uniforms, small, (url) => image(url, signal), () => { renderer.shadowMap.needsUpdate = true; invalidate(); });
+  const forest = new THREE.Group();
+  if (foliage.meshes.length) forest.add(...foliage.meshes);
+  foliage.meshes.forEach((mesh) => mesh.layers.enable(TREES));
+  world.add(forest);
   world.updateMatrixWorld(true);
 
   // Trees near the camera use the close-up model; the split is redone when the camera has moved a while.
@@ -128,27 +155,39 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   sun.shadow.bias = -0.0004;
   sun.shadow.radius = 1.6;
   root.add(sun, sun.target);
+  // The sky as a light of its own, used only while a resting view is refined.
+  const vault = new THREE.DirectionalLight(0xffffff, 1);
+  vault.castShadow = true;
+  vault.visible = false;
+  vault.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  vault.shadow.bias = -0.0006;
+  vault.shadow.radius = 2;
+  root.add(vault, vault.target);
   Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap, autoUpdate: false, needsUpdate: true });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
   let direction = new THREE.Vector3(0, 1, 0);
   const centre = new THREE.Vector3(1e9, 0, 0);
   let span = 0;
+  const aim = (light: THREE.DirectionalLight, toward: THREE.Vector3, size: number, at: THREE.Vector3) => {
+    const camera = light.shadow.camera;
+    Object.assign(camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: size * 4 + 900 });
+    camera.updateProjectionMatrix();
+    light.target.position.copy(at);
+    light.position.copy(at).addScaledVector(toward, size * 2 + 450);
+    light.shadow.normalBias = Math.min(1.2, (size * 2 / light.shadow.mapSize.x) * 1.6);
+    light.updateMatrixWorld(true);
+    light.target.updateMatrixWorld(true);
+  };
   const shade = (at: THREE.Vector3, size: number, force = false) => {
     if (!force && Math.abs(Math.log(size / span)) < 0.3 && at.distanceTo(centre) < span * 0.3) return;
     centre.copy(at); span = size;
-    const camera = sun.shadow.camera;
-    Object.assign(camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: size * 4 + 900 });
-    camera.updateProjectionMatrix();
-    sun.target.position.copy(at);
-    sun.position.copy(at).addScaledVector(direction, size * 2 + 450);
-    sun.shadow.normalBias = Math.min(1.2, (size * 2 / sun.shadow.mapSize.x) * 1.6);
-    root.updateMatrixWorld(true);
+    aim(sun, direction, size, at);
     renderer.shadowMap.needsUpdate = true;
   };
 
   let clock = 0;
-  const limit = small ? NEAR_LIMIT.small : NEAR_LIMIT.large;
+  const limit = small ? NEAR_LIMIT.small : NEAR_LIMIT.large, kind = (i: number): 'hall' | 'range' => nodes[i].e ? 'range' : 'hall';
   async function detail(i: number) {
     pending.add(i);
     try {
@@ -162,7 +201,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       near.set(i, group);
       far[i].visible = false;
       renderer.shadowMap.needsUpdate = true;
-      for (const [old] of [...near.keys()].map((key) => [key, used.get(key)!] as const).sort((a, b) => a[1] - b[1]).slice(0, Math.max(0, near.size - limit))) release(old);
+      const same = [...near.keys()].filter((key) => kind(key) === kind(i)).sort((a, b) => used.get(a)! - used.get(b)!);
+      for (const old of same.slice(0, Math.max(0, same.length - limit[kind(i)]))) release(old);
       invalidate();
     } catch (error) {
       // The distant version stays on screen; the next view change retries.
@@ -188,29 +228,50 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     const p = new THREE.Vector3(x, y, z).applyMatrix4(frames[i]), d = new THREE.Vector3(u, v, w).transformDirection(frames[i]);
     return { term, at: new THREE.Vector3(p.x, p.z, -p.y), out: new THREE.Vector3(d.x, d.z, -d.y) };
   }));
+  /** Distance from a point to the box round a range. */
+  const reach = (i: number, from: THREE.Vector3) => {
+    const { c, a, e, h } = nodes[i], x = from.x - c[0], y = -from.z - c[1], u = Math.abs(x * Math.cos(a) + y * Math.sin(a)), w = Math.abs(y * Math.cos(a) - x * Math.sin(a));
+    return Math.hypot(Math.max(0, u - e![0]), Math.max(0, w - e![1]), Math.max(0, from.y - c[2] - h));
+  };
   const v = header.view ?? [-0.32 * radius, -0.95 * radius, 0.42 * radius, 0, 0, 0];
   const frustum = new THREE.Frustum(), sphere = new THREE.Sphere();
 
   return {
     root, nodes, parts, heightAt,
     detailed: (i) => near.has(i),
-    view: { eye: toView([v[0], v[1], v[2]]), target: toView([v[3], v[4], v[5]]) }, radius, backdrop: surface.dome,
+    view: { eye: toView([v[0], v[1], v[2]]), target: toView([v[3], v[4], v[5]]) }, radius, backdrop: surface.dome, trees: { group: forest, measure: foliage.measure },
     update(camera, target) {
       const distance = camera.position.distanceTo(target);
       splitTrees(camera.position);
       shade(target, THREE.MathUtils.clamp(distance * 0.95, 55, radius * 1.15));
       frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const scale = 1 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const wanted = nodes.map((node, i) => {
-        const range = Math.max(1, camera.position.distanceTo(centres[i]) - node.r * 0.5);
+      const shares = nodes.map((node, i) => {
         sphere.set(centres[i], node.r);
-        return { i, share: frustum.intersectsSphere(sphere) ? (node.r / range) * scale : 0 };
-      }).filter((item) => item.share > 0.3).sort((a, b) => b.share - a.share).slice(0, limit);
+        if (!frustum.intersectsSphere(sphere)) return { i, share: 0 };
+        // A long range counts by its height and by the distance to its nearest part.
+        if (node.e) return { i, share: ((node.h * 0.8) / Math.max(1, reach(i, camera.position))) * scale };
+        return { i, share: (node.r / Math.max(1, camera.position.distanceTo(centres[i]) - node.r * 0.5)) * scale };
+      }).filter((item) => item.share > 0.3).sort((a, b) => b.share - a.share);
+      const wanted = (['hall', 'range'] as const).flatMap((group) => shares.filter(({ i }) => kind(i) === group).slice(0, limit[group]));
       clock++;
       for (const { i } of wanted) {
         used.set(i, clock);
         if (!near.has(i) && !pending.has(i) && header.near?.[nodes[i].id]) void detail(i);
       }
+    },
+    uniforms: surface.uniforms,
+    expose(k) {
+      vault.visible = k >= 0;
+      surface.uniforms.uRef.value = k >= 0 ? 1 : 0;
+      foliage.expose(k);
+      if (k < 0) { aim(sun, direction, span, centre); renderer.shadowMap.needsUpdate = true; return; }
+      const a = k * 2.399963, r = Math.sqrt((k * 0.618034 + 0.5) % 1), east = new THREE.Vector3(0, 1, 0).cross(direction).normalize(), up = direction.clone().cross(east);
+      aim(sun, direction.clone().addScaledVector(east, Math.cos(a) * r * SUN_DISC).addScaledVector(up, Math.sin(a) * r * SUN_DISC).normalize(), span, centre);
+      const height = 0.04 + 0.96 * ((k * 0.754878 + 0.31) % 1), turn = k * 0.569840 * Math.PI * 2, flat = Math.sqrt(1 - height * height);
+      aim(vault, new THREE.Vector3(Math.cos(turn) * flat, height, Math.sin(turn) * flat), span, centre);
+      vault.color.copy(surface.uniforms.uSky.value).multiplyScalar(2 * Math.PI);
+      renderer.shadowMap.needsUpdate = true;
     },
     setTime(season, hour) {
       const light = daylight(hour), u = surface.uniforms;
@@ -218,12 +279,13 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       sun.color.copy(light.sun);
       u.uSky.value.copy(light.sky); u.uGnd.value.copy(light.ground); u.uHaze.value.copy(light.haze);
       u.uEV.value = light.exposure; u.uNight.value = light.night; u.uSeason.value = season;
+      foliage.setSeason(season);
       if (span) shade(centre.clone(), span, true);
     },
     dispose() {
       abort.abort();
       root.traverse((object) => { if (object instanceof THREE.Mesh && object !== surface.dome) object.geometry.dispose(); if (object instanceof THREE.InstancedMesh) object.dispose(); });
-      alphaDepth.dispose(); leafDepth.dispose(); sun.shadow.dispose(); surface.dispose();
+      alphaDepth.dispose(); leafDepth.dispose(); sun.shadow.dispose(); vault.shadow.dispose(); foliage.dispose(); surface.dispose();
     },
   };
 }

@@ -540,7 +540,8 @@ def hanbit():
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
 RINGS=('ddp','lens','ring_wall','mass','gallery','villa','tube')
-MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__}
+import works
+MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE}
 def resolve(path,sites,maps):
     """fill position, direction, size and outline of entries that name their source: from=[site, osm id] or [site, east, north]; face = rough direction of the front in degrees"""
     import json; from_=json.load; L=from_(open(path)); C={s['id']:s for s in from_(open(sites))}; D={}
@@ -569,7 +570,7 @@ def place(L,lat,lon,R,d):
         if w and l['make'] in RINGS: a['ring']=np.array(w,float)
         F,N,P=MAKE[l['make']](**a); t=np.radians(l.get('turn',-90))+np.pi/2; r=l.get('r') or max(float(np.abs(np.concatenate(m.v)[:,:2]).max()) for m in F.m.values() if m.v)
         foot=None
-        if l['make'] not in('arcade','boardwalk','suspension','ring_wall','fall','rocks','stair_bridge') and l.get('clear',True): v=np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v]); c_,s_=np.cos(t),np.sin(t); foot=cv2.convexHull((v@np.array([[c_,s_],[-s_,c_]])+[x,y]).astype(np.float32))
+        if l['make'] not in('arcade','boardwalk','suspension','ring_wall','fall','rocks','stair_bridge','bridge','footbridge','ranks','court') and l.get('clear',True): v=np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v]); c_,s_=np.cos(t),np.sin(t); foot=cv2.convexHull((v@np.array([[c_,s_],[-s_,c_]])+[x,y]).astype(np.float32))
         out.append(dict(id=l['id'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=[ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]] if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None))
     return out
 if __name__=='__main__':

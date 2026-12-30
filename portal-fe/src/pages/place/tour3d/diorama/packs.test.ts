@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import kit from './kit.json';
+import hours from './hours.json';
 import packs from './packs.json';
 import { COLOUR } from './palette';
 import terms from './parts.json';
@@ -28,6 +29,11 @@ const manifest: Record<string, string> = packs, bases = Object.entries(manifest)
 describe('diorama packs', () => {
   it('has one model for every place on the list', () => {
     expect(Object.keys(manifest).sort()).toEqual(sites.map((site) => site.id).sort());
+  });
+
+  it('opens every place in daylight', () => {
+    expect(Object.keys(hours).sort()).toEqual(Object.keys(manifest).sort());
+    expect(Object.values(hours).every((hour) => hour >= 9 && hour <= 16)).toBe(true);
   });
 
   it('serves exactly the files the models ask for', () => {

@@ -55,6 +55,11 @@ class Cover:
             np.save(f,out)
         c=np.load(f); s.c=c; s.p={k:gaussian_filter(np.isin(c,v).astype(np.float32),1.1) for k,v in dict(tree=(10,20,95),built=(50,),water=(80,),bare=(60,70,100),crop=(40,),grass=(30,90)).items()}
     def at(s,k,x,y): f=s.n/(2*FAR); x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); return map_coordinates(s.p[k],[((x+FAR)*f-.5).ravel(),((y+FAR)*f-.5).ravel()],order=1,mode='nearest').reshape(x.shape)
+def sea_level(s,rel):
+    """whether the open water round here lies at sea level"""
+    ax=(np.arange(s.n)+.5)/s.n*2*FAR-FAR; E,N=np.meshgrid(ax,ax,indexing='ij'); w=s.c==80
+    return bool(w.mean()>.02 and (rel.raw(E[w],N[w])<1.5).mean()>.5)
+Cover.sea=sea_level
 def edge_z(rel,R,x,y):
     """ground height that also holds in the first metres outside the detailed square"""
     x,y=np.asarray(x,float),np.asarray(y,float); t=np.maximum(np.abs(x),np.abs(y))/R; k=np.clip((t-1)/.12,0,1); return rel.at(np.clip(x,-R-480,R+480),np.clip(y,-R-480,R+480))*(1-k)+(lambda h:h*k*np.where((h>45)|(h<0),1,.9))(rel.raw(x,y)-rel.z0)
@@ -68,10 +73,10 @@ F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
 class Ground:
     """signed distances of road, planting, water, paving and bare soil, plus open-sky visibility"""
-    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None):
+    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=()):
         s.px,s.R=px,R; hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane')}
         for q in soil: cv2.fillPoly(M['soil'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
-        ex=(x or {}).get('areas',[])
+        yard=M['soil'].copy(); ex=(x or {}).get('areas',[])   # a walk across an earthen yard leaves no mark; on grass it is bare earth
         for a in ex:
             if a['kind'] in('sand','beach','construction','playground'): cv2.fillPoly(M['soil'],[P(np.array(a['ring']))],1,cv2.LINE_8,4)
             elif a['kind'] in('farmland','orchard','pitch','cemetery','scrub','wetland'): cv2.fillPoly(M['green'],[P(np.array(a['ring']))],1,cv2.LINE_8,4)
@@ -96,13 +101,26 @@ class Ground:
             q=ring(p['line']); k=p['kind']
             if dirt and W_.get(k,9)<=5.5: cv2.polylines(M['lane'],[P(q)],False,1,max(1,int(round(W_[k]*.7*f))),cv2.LINE_8,4)
             elif k in W_: cv2.polylines(M['road'],[P(q)],False,1,max(1,int(round(W_[k]*f))),cv2.LINE_8,4); s.lines.append((k,q))
-            elif k in F_: cv2.polylines(M['paved'],[P(q)],False,1,max(1,int(round(F_[k]*f))),cv2.LINE_8,4)
+            elif k in F_: t=np.zeros_like(yard); cv2.polylines(t,[P(q)],False,1,max(1,int(round(F_[k]*f))),cv2.LINE_8,4); M['paved']|=t&(1-yard); M['lane']|=t&yard
             elif k in('stream','river','drain'): cv2.polylines(M['water'],[P(q)],False,1,max(1,int(round((8 if k=='river' else 2.4)*f))),cv2.LINE_8,4)
         for q in paved: cv2.fillPoly(M['paved'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         M['soil']|=M['lane']; M['green'][(M['road']>0)|(M['paved']>0)|(M['lane']>0)]=0; M['forest'][(M['road']>0)|(M['paved']>0)]=0; M['soil'][M['road']>0]=0; sand=np.zeros_like(M['soil']); [cv2.fillPoly(sand,[P(np.array(a['ring']))],1,cv2.LINE_8,4) for a in ex if a['kind'] in('sand','beach')]; M['green'][sand>0]=0; M['soil'][M['green']>0]=0
-        s.M=M; s.f=f; s.hi=hi
-        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/f,(px,px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(M[k]) for k in('road','green','water','paved','soil')]
+        for q in(grass if isinstance(grass,list) else ()):   # a drawn lawn holds even where the map calls the whole yard sand
+            z=np.zeros_like(sand); cv2.fillPoly(z,[P(circle(*q) if len(q)==3 and np.ndim(q)==1 else np.array(q,float))],1,cv2.LINE_8,4); z=(z>0)&(sand>0)&(M['lane']==0)&(M['paved']==0)&(M['road']==0); M['green'][z]=1; M['soil'][z]=0
+        for q in slab: z=[P(np.asarray(q,float))]; [cv2.fillPoly(M[k],z,v,cv2.LINE_8,4) for k,v in(('paved',1),('soil',0),('green',0),('forest',0))]   # paving on earth shows field stones, here cut slabs
+        s.M=M; s.f=f; s.hi=hi; s.planes()
+    def planes(s):
+        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]) for k in('road','green','water','paved','soil')]
     def hit(s,k,x,y): i=np.clip(((s.R-np.asarray(y))*s.f).astype(int),0,s.hi-1); j=np.clip(((np.asarray(x)+s.R)*s.f).astype(int),0,s.hi-1); return s.M[k][i,j]>0
+    def basins(s,L):
+        """a cut pond is water right up to its wall; a dry channel shows its earthen bed"""
+        f=s.f; P=lambda q:np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*f*16).astype(np.int32)
+        for q,h,dry in L:
+            m=np.zeros((s.hi,s.hi),np.uint8); cv2.fillPoly(m,[P(np.asarray(v)) for v in [q]+list(h)],1,cv2.LINE_8,4)
+            near=distance_transform_edt(m==0)/f; s.M['water'][near<(3 if dry else 14)]=0   # land cover seen from space spills over the edge
+            if dry: s.M['soil'][m>0]=1; s.M['paved'][m>0]=0; s.M['green'][m>0]=0; s.M['lane'][near<.5]=1
+            else: s.M['water'][near<.4]=1; [s.M[k].__setitem__(m>0,0) for k in('green','soil','paved')]
+        s.planes()
     def save(s,vis,path,cover=None):
         v=cv2.resize(vis.astype(np.float32),(s.px,s.px),interpolation=cv2.INTER_CUBIC); a=[*s.pl,np.clip(v*255,0,255)]; 
         h=s.px//2; f=[cv2.resize(cover.p[k].T[::-1],(h,h),interpolation=cv2.INTER_AREA)*255 for k in('tree','built','water')]; cv2.imwrite(path,np.vstack([np.hstack(a[:3]),np.hstack(a[3:]),np.hstack(f+[np.zeros((h,s.px*3-h*3))])]).round().astype(np.uint8))
@@ -150,8 +168,8 @@ def trees_lib(S,bamboo=False):
             a=i*2.4; b=np.array([np.cos(a),np.sin(a),0])*(.25+1.15*r.random()**.5); Hh=r.uniform(8.6,11.4); l=np.array([np.cos(a+.5),np.sin(a+.5),0]); L=[(0,0),(.35,.04),(.62,.18),(.84,.62),(.97,1.35)]; C=[b+l*q*1.1+[0,0,Hh*h] for h,q in L]; rad=[.055,.05,.042,.03,.012]
             for c0,c1,r0,r1 in zip(C[:-1],C[1:],rad[:-1],rad[1:]):
                 k=5 if hi else 3; ph=np.arange(k)/k*2*np.pi; ring_=np.c_[np.cos(ph),np.sin(ph),0*ph]; m.add(np.r_[c0+ring_*r0,c1+ring_*r1],[[j,(j+1)%k,k+(j+1)%k,k+j] for j in range(k)],None,I['culm'],r.random())
-            for j in range(30 if hi else 8):
-                h=r.uniform(.30,1.); c=np.array([np.interp(h,[q[0] for q in L],[p[x] for p in C]) for x in range(3)])+r.normal(size=3)*[.42,.42,.3]; nn=r.normal(size=3)+[0,0,.5]; nn/=np.linalg.norm(nn); u=np.cross(nn,r.normal(size=3)); u/=np.linalg.norm(u); w=np.cross(nn,u); e=r.uniform(.42,.6) if hi else r.uniform(.85,1.1); m.add([c-u*e-w*e,c+u*e-w*e,c+u*e+w*e,c-u*e+w*e],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['leaf'],r.random())
+            for j in range(64 if hi else 22):
+                h=r.uniform(.30,1.); c=np.array([np.interp(h,[q[0] for q in L],[p[x] for p in C]) for x in range(3)])+r.normal(size=3)*[.42,.42,.3]; nn=r.normal(size=3)+[0,0,.3]; nn/=np.linalg.norm(nn); u=np.cross(nn,r.normal(size=3)); u/=np.linalg.norm(u); w=np.cross(nn,u); e=r.uniform(.34,.5) if hi else r.uniform(.55,.8); u=u-[0,0,.5]; u/=np.linalg.norm(u); q_=w*e*.34; m.add([c-u*e-q_,c+u*e-q_,c+u*e+q_,c-u*e+q_],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['leaf'],r.random())
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
@@ -168,8 +186,8 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
     k=np.array([keep(a,b) for a,b in zip(x,y)],bool) if len(x) else np.zeros(0,bool); x,y,fo=x[k],y[k],fo[k]; s=np.where(fo,1.12,1.); X=[(a,b,c,-1) for a,b,c in zip(x,y,s)]
     if len(X)>cap*.8: X=[X[i] for i in r.permutation(len(X))[:int(cap*.8)]]; X=[(a,b,c*1.25,d) for a,b,c,d in X]
     for t in singles:
-        a,b=t[:2]
-        if abs(a)<R-1 and abs(b)<R-1 and keep(a,b): X.append((a,b,1.,3.5 if t[2]=='needleleaved' else -1.5))
+        a,b=t[:2]; k_=t[3] if len(t)>3 else 1.   # a drawn tree with its own size stands where it is put
+        if abs(a)<R-1 and abs(b)<R-1 and (len(t)>3 or keep(a,b)): X.append((a,b,k_,3.5 if t[2]=='needleleaved' else 2.5 if k_<.7 else -1.5))
     if len(bamboo):
         n=int((2*R)**2/7); a,b=r.uniform(-R+1,R-1,(2,n)); i=((R-b)*f).astype(int).clip(0,gr.hi-1); j=((a+R)*f).astype(int).clip(0,gr.hi-1); w=np.nonzero((bm[i,j]>0)&(clear[i,j]>1.2)&(house[i,j]>2))[0][:cap]; X+=[(a[i],b[i],1.,4) for i in w]
     if cover is not None: # the wood runs on past the detailed square
