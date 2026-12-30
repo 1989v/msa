@@ -16,6 +16,8 @@ export const STATIC_LAYERS = [
   // 투어 지도는 빌드가 assets 로 옮겨 해시 이름을 붙인다. dioramas/tours 에는 링크만 남는다.
   { name: 'tour-maps', root: 'assets', includes: path => /^assets\/tour-map-[^/]+\.bin$/.test(path) },
   { name: 'place-osm', root: 'place-osm' },
+  // Foreign-language tourism snapshots change independently from the application shell.
+  { name: 'travel-national', root: 'travel-national' },
   // 게임 HTML 에는 빌드 지문이 찍힌다.
   { name: 'games', root: 'games', includes: path => !path.endsWith('.html') },
 ];

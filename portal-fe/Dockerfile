@@ -79,6 +79,7 @@ COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
 COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
 COPY --from=builder /static-layers/tour-maps /usr/share/nginx/html
 COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
+COPY --from=builder /static-layers/travel-national /usr/share/nginx/html
 COPY --from=builder /static-layers/games /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases

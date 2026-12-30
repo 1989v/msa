@@ -15,6 +15,9 @@ const SAMPLE = {
   'dioramas/gyeongju/index.html': 'entry',
   'dioramas/jeju/compact-data.mjs': 'jeju',
   'place-osm/v1/3494/1590-2-0.bin': 'roads',
+  'travel-national/ja/index.json': '{"asOf":"2026-12-30","items":[]}',
+  'travel-national/ja/places/08.json': '{"asOf":"2026-12-30","items":[{"id":"126508"}]}',
+  'travel-national/zh-CN/details/281736.json': '{"id":"281736","phone":"123"}',
   'games/site/main.js': 'code',
   'games/site/Build/site.wasm.gz': Buffer.from([31, 139, 0, 255]),
   'games/site/index.html': 'stamped',
@@ -73,7 +76,7 @@ test('a rebuild that changes only the app produces identical layers', t => {
 
 test('an edit changes only its own layer', t => {
   const before = build(t);
-  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['assets/tour-map-tour-1.abc.bin', 'tour-maps'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['games/site/main.js', 'games']]) {
+  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['assets/tour-map-tour-1.abc.bin', 'tour-maps'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
     const after = build(t, { [path]: 'edited' });
     assert.deepEqual(names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name])), [owner], path);
   }
@@ -127,6 +130,15 @@ test('nginx states a cache policy in every rule that names a layer path', () => 
       assert.match(body, /^\s*add_header Cache-Control /m, `location ${match} 에 Cache-Control 이 없다`);
     }
   }
+});
+
+test('national catalogue JSON revalidates and missing snapshots return 404 instead of HTML', () => {
+  const block = read('../nginx.conf').match(/^    location \/travel-national\/ \{\n([\s\S]*?)^    \}/m)?.[1];
+  assert.ok(block, 'missing national catalogue prefix rule');
+  assert.match(block, /add_header Cache-Control "no-cache, must-revalidate" always;/);
+  assert.match(block, /add_header X-Robots-Tag \$host_robots_tag always;/);
+  assert.match(block, /try_files \$uri =404;/);
+  assert.doesNotMatch(block, /immutable|index\.html|@spa_or_404/);
 });
 
 test('a large public folder is declared as a layer', () => {
