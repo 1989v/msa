@@ -23,6 +23,8 @@ import { insideMap, distanceBearing, localMeters, useLiveLocation } from './loca
 import './tour3d.css';
 import './tour3d-viewer.css';
 const DioramaCanvas = lazy(() => import('./DioramaCanvas'));
+/** The view opens in daylight; the visitor turns the clock. */
+const OPENING_HOUR = 10;
 export default function TourViewer({
   site,
   lang,
@@ -89,7 +91,7 @@ export default function TourViewer({
   const [recommended, setRecommended] = useState('');
   const [reset, setReset] = useState(0);
   const [season, setSeason] = useState(() => koreaSeason());
-  const [hour, setHour] = useState(() => new Date().getHours());
+  const [hour, setHour] = useState(OPENING_HOUR);
   const location = useLiveLocation();
   const close = () => { location.stop(); onClose(); };
   const point = site.points.find((item) => item.id === selected);

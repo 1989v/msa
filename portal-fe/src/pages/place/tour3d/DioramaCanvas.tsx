@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Maximize2, Minimize2, Minus, Plus, X } from 'lucide-react';
 import * as THREE from 'three';
 import { Stage } from './diorama/stage';
 import { dioramaUrls } from './diorama/urls';
@@ -26,13 +26,14 @@ export default function DioramaCanvas({ site, selected, recommended, onSelect, f
   onBuildingGuides?: (available: boolean) => void;
 }) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), card = useRef<HTMLDivElement>(null), cardId = useId();
-  const labels = useRef(new Map<string, HTMLButtonElement>()), dots = useRef(new Map<number, HTMLButtonElement>()), mine = useRef<HTMLDivElement>(null), tools = useRef<HTMLDivElement>(null);
+  const labels = useRef(new Map<string, HTMLButtonElement>()), dots = useRef(new Map<number, HTMLButtonElement>()), mine = useRef<HTMLDivElement>(null), tools = useRef<HTMLDivElement>(null), sizing = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [naming, setNaming] = useState(true);
   const [nameable, setNameable] = useState(false);
   const [subject, setSubject] = useState(-1);
   const [open, setOpen] = useState(-1);
+  const [wide, setWide] = useState(false);
   const live = useRef({ selected, recommended, fix, season, hour, naming, subject, open, english });
   const close = useRef(() => setOpen(-1));
 
@@ -73,7 +74,7 @@ export default function DioramaCanvas({ site, selected, recommended, onSelect, f
       });
       // Labels give way to the part markers and to the button in the corner.
       placed.forEach((p) => taken.push({ x: p.x - 14, y: p.y - 14, w: 28, h: 28 }));
-      if (tools.current) taken.push({ x: tools.current.offsetLeft, y: tools.current.offsetTop, w: tools.current.offsetWidth, h: tools.current.offsetHeight });
+      for (const box of [tools.current, sizing.current]) if (box) taken.push({ x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight });
       const rank = (id: string) => (id === now.selected ? 2 : id === now.recommended ? 1 : 0);
       for (const { id, at, node } of [...anchors].sort((a, b) => rank(b.id) - rank(a.id))) {
         const label = labels.current.get(id);
@@ -129,11 +130,22 @@ export default function DioramaCanvas({ site, selected, recommended, onSelect, f
     return () => window.removeEventListener('keydown', key, true);
   }, [open]);
 
+  // The large view is a popover: it leaves the scrolling sheet and covers the screen, on phones without a full-screen mode too.
+  useEffect(() => {
+    if (!wide) return;
+    const element = host.current!;
+    element.popover = 'manual';
+    element.showPopover?.();
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); setWide(false); } };
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('keydown', key, true); element.removeAttribute('popover'); };
+  }, [wide]);
+
   const parts = state === 'ready' && subject >= 0 ? stage.current?.diorama.parts[subject] ?? [] : [];
   const term = open >= 0 && parts[open] ? TERMS[parts[open].term] : undefined;
   const name = (value: Term) => (english ? value[2] : value[0]);
   return (
-    <div className="tour3d-canvas" ref={host}>
+    <div className="tour3d-canvas" data-wide={wide || undefined} ref={host}>
       <div className="tour3d-labels" aria-label={english ? 'Places on the map' : '지도 위 장소'}>
         {state === 'ready' && site.points.map((point) => <button
           key={point.id}
@@ -170,6 +182,11 @@ export default function DioramaCanvas({ site, selected, recommended, onSelect, f
       {nameable && state === 'ready' && <div className="tour3d-part-tools" ref={tools}>
         <button type="button" aria-pressed={naming} onClick={() => { setNaming(!naming); setOpen(-1); }}>{english ? 'Part names' : '부분 이름'}</button>
         {naming && subject < 0 && <span>{english ? 'Zoom in on a building to see the names of its parts.' : '건물을 확대하면 부분 이름을 볼 수 있습니다.'}</span>}
+      </div>}
+      {state === 'ready' && <div className="tour3d-sizing" ref={sizing} role="group" aria-label={english ? 'Map size' : '지도 크기 조절'}>
+        <button type="button" onClick={() => setWide(!wide)}>{wide ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}{wide ? (english ? 'Small view' : '작게 보기') : (english ? 'Large view' : '크게 보기')}</button>
+        <button type="button" aria-label={english ? 'Zoom in' : '확대'} onClick={() => stage.current?.zoom(0.6)}><Plus size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label={english ? 'Zoom out' : '축소'} onClick={() => stage.current?.zoom(1 / 0.6)}><Minus size={18} aria-hidden="true" /></button>
       </div>}
       {state === 'loading' && <p className="tour3d-state" role="status">{english ? 'Loading the 3D model…' : '3D 모형을 불러오는 중입니다.'}</p>}
       {state === 'failed' && <div className="tour3d-state" role="status">

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { loadDiorama, type Diorama, type DioramaUrls } from './scene';
+import { relayGestures } from './gestures';
 
 export interface ScreenPoint { x: number; y: number; shown: boolean }
 export interface StageOptions {
@@ -13,6 +14,8 @@ export interface StageOptions {
   onLost: () => void;
 }
 const EYE_HEIGHT = 1.6, SETTLE_MS = 140, FLIGHT_MS = 900, SLOW_FRAME_MS = 42;
+/** How close the camera may come to the surface it looks at, in metres. */
+const CLOSEST = 2.5;
 /** Share of the view height a building must fill before its parts are named. */
 const PART_SHARE = 0.55;
 
@@ -25,7 +28,7 @@ export class Stage {
   private readonly scene = new THREE.Scene();
   private frame = 0;
   private settle = 0;
-  private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number } | null = null;
+  private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; rise: number } | null = null;
   private readonly depth = { target: new THREE.WebGLRenderTarget(1, 1), material: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), pixels: new Uint8Array(4), fresh: false, view: new THREE.Matrix4() };
   private ratio: number;
   private slow = 0;
@@ -56,13 +59,14 @@ export class Stage {
     const canvas = renderer.domElement, { eye, target } = diorama.view;
     this.scene.add(diorama.root);
     this.controls = new OrbitControls(this.camera, canvas);
-    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: 2.5, maxDistance: diorama.radius * 3, maxPolarAngle: Math.PI * 0.56, screenSpacePanning: true });
+    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: CLOSEST, maxDistance: diorama.radius * 3, maxPolarAngle: Math.PI * 0.56, screenSpacePanning: true });
     this.camera.position.copy(eye);
     this.controls.target.copy(target);
     this.ratio = Math.min(window.devicePixelRatio || 1, options.small ? 1.5 : 2);
     renderer.setPixelRatio(this.ratio);
     canvas.tabIndex = 0;
     host.appendChild(canvas);
+    this.stop.push(relayGestures(host, canvas));
     const listen = <K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void) => { canvas.addEventListener(type, handler); this.stop.push(() => canvas.removeEventListener(type, handler)); };
     const change = () => this.changed();
     this.controls.addEventListener('change', change);
@@ -112,12 +116,17 @@ export class Stage {
     this.fly(target.clone().addScaledVector(direction, 95).setY(target.y + 48), target);
   }
   home() { this.fly(this.diorama.view.eye, this.diorama.view.target); }
+  /** Moves nearer (below 1) or farther (above 1) along the line of sight. A press during the move adds to it. */
+  zoom(scale: number) {
+    const target = (this.flight?.toTarget ?? this.controls.target).clone(), offset = (this.flight?.to ?? this.camera.position).clone().sub(target);
+    this.fly(target.clone().add(offset.setLength(THREE.MathUtils.clamp(offset.length() * scale, CLOSEST, this.controls.maxDistance))), target, 0);
+  }
 
-  private fly(eye: THREE.Vector3, target: THREE.Vector3) {
+  private fly(eye: THREE.Vector3, target: THREE.Vector3, rise = 0.12) {
     const floor = this.diorama.heightAt(eye.x, eye.z) + EYE_HEIGHT;
     const to = eye.clone().setY(Math.max(eye.y, floor));
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { this.camera.position.copy(to); this.controls.target.copy(target); this.flight = null; }
-    else this.flight = { from: this.camera.position.clone(), to, fromTarget: this.controls.target.clone(), toTarget: target.clone(), start: performance.now() };
+    else this.flight = { from: this.camera.position.clone(), to, fromTarget: this.controls.target.clone(), toTarget: target.clone(), start: performance.now(), rise };
     this.changed();
   }
 
@@ -140,10 +149,10 @@ export class Stage {
     if (this.disposed || document.hidden) return;
     const { camera, controls, diorama } = this;
     if (this.flight) {
-      const { from, to, fromTarget, toTarget, start } = this.flight, t = Math.min(1, (now - start) / FLIGHT_MS), ease = t * t * (3 - 2 * t);
+      const { from, to, fromTarget, toTarget, start, rise } = this.flight, t = Math.min(1, (now - start) / FLIGHT_MS), ease = t * t * (3 - 2 * t);
       camera.position.lerpVectors(from, to, ease);
       // The middle of a long move rises so that it does not cut through roofs.
-      camera.position.y += Math.sin(Math.PI * ease) * Math.min(60, from.distanceTo(to) * 0.12);
+      camera.position.y += Math.sin(Math.PI * ease) * Math.min(60, from.distanceTo(to) * rise);
       controls.target.lerpVectors(fromTarget, toTarget, ease);
       if (t >= 1) this.flight = null;
       this.changed();
@@ -188,7 +197,27 @@ export class Stage {
     depth.view.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     depth.fresh = true;
     try { await renderer.readRenderTargetPixelsAsync(depth.target, 0, 0, w, h, depth.pixels); } catch { depth.fresh = false; return; }
-    if (depth.fresh && !this.disposed) this.options.onFrame(this);
+    if (!depth.fresh || this.disposed) return;
+    this.anchor();
+    this.options.onFrame(this);
+  }
+
+  /** Turning and zooming go about whatever stands in the middle of the view, so the camera stops in front of a wall instead of passing through it. */
+  private anchor() {
+    if (this.flight) return;
+    const { camera, controls } = this, hit = this.surface(this.width / 2, this.height / 2);
+    if (!hit) return;
+    const distance = THREE.MathUtils.clamp(camera.position.distanceTo(hit), CLOSEST, controls.maxDistance);
+    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), distance);
+  }
+
+  /** The point of the scene drawn at a screen position, or null for the sky and while the camera moves. */
+  private surface(x: number, y: number): THREE.Vector3 | null {
+    if (!this.depth.fresh) return null;
+    const { width, height } = this.depth.target, column = Math.floor((x / this.width) * width), row = Math.floor((1 - y / this.height) * height);
+    if (column < 0 || row < 0 || column >= width || row >= height) return null;
+    const o = (row * width + column) * 4, d = this.depth.pixels, z = d[o] / 256 + d[o + 1] / 65536 + d[o + 2] / 16777216;
+    return z > 0.99999 ? null : new THREE.Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, z * 2 - 1).unproject(this.camera);
   }
 
   /** Screen position of a point. While the camera moves only the frame edge counts; at rest, whatever stands in front hides it. */
@@ -209,12 +238,8 @@ export class Stage {
 
   /** The building standing under a screen position, or -1. */
   at(x: number, y: number): number {
-    if (!this.depth.fresh) return -1;
-    const { width, height } = this.depth.target, column = Math.floor((x / this.width) * width), row = Math.floor((1 - y / this.height) * height);
-    if (column < 0 || row < 0 || column >= width || row >= height) return -1;
-    const o = (row * width + column) * 4, d = this.depth.pixels, z = d[o] / 256 + d[o + 1] / 65536 + d[o + 2] / 16777216;
-    if (z > 0.99999) return -1;
-    const hit = new THREE.Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, z * 2 - 1).unproject(this.camera);
+    const hit = this.surface(x, y);
+    if (!hit) return -1;
     let best = -1, share = 1;
     this.diorama.nodes.forEach((node, i) => { const off = Math.hypot(node.c[0] - hit.x, -node.c[1] - hit.z) / node.r; if (off < share) { best = i; share = off; } });
     return best;

@@ -153,6 +153,14 @@
 .tour3d-viewer .tour3d-part-tools button { flex-shrink:0; padding-inline:.875rem; border:1px solid var(--ko-border-default); background:var(--ko-surface-0); font-size:.8125rem; pointer-events:auto; }
 .tour3d-viewer .tour3d-part-tools button[aria-pressed=true] { color:var(--ko-accent-text); border-color:var(--ko-accent-text); }
 .tour3d-viewer .tour3d-part-tools span { padding:.375rem .625rem; border-radius:var(--kh-radius); background:var(--ko-surface-0); color:var(--ko-text-secondary); font-size:.75rem; line-height:1.4; word-break:keep-all; }
+.tour3d-viewer .tour3d-canvas :is(.tour3d-label,.tour3d-part) { touch-action:none; }
+.tour3d-viewer .tour3d-sizing { position:absolute; right:.5rem; top:.5rem; display:flex; gap:.25rem; }
+.tour3d-viewer .tour3d-sizing button { display:inline-flex; align-items:center; justify-content:center; gap:.375rem; min-width:2.75rem; padding:0 .75rem; border:1px solid var(--ko-border-default); background:var(--ko-surface-0); color:var(--ko-text-primary); font-size:.8125rem; }
+.tour3d-viewer .tour3d-sizing button[aria-label] { padding:0; }
+/* The large view lies in the top layer, above the sheet that holds it. */
+.tour3d-viewer .tour3d-canvas[data-wide] { position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border-radius:0; color:var(--ko-text-primary); }
+.tour3d-viewer .tour3d-canvas[data-wide] .tour3d-sizing { right:max(.5rem,env(safe-area-inset-right)); top:max(.5rem,env(safe-area-inset-top)); }
+.tour3d-viewer .tour3d-canvas[data-wide] .tour3d-part-tools { left:max(.5rem,env(safe-area-inset-left)); bottom:max(.5rem,env(safe-area-inset-bottom)); }
 .tour3d-viewer .tour3d-mine { position:absolute; top:0; left:0; box-sizing:border-box; width:1.125rem; height:1.125rem; border-radius:50%; border:3px solid var(--ko-surface-0); background:var(--ko-accent-text); box-shadow:0 0 0 1px var(--ko-border-default); pointer-events:none; }
 .tour3d-viewer .tour3d-state { position:absolute; inset:0; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; font-size:.875rem; color:var(--ko-text-secondary); }
 .tour3d-viewer .tour3d-state p { margin:0; }
