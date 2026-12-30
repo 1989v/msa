@@ -66,7 +66,7 @@ it('does not load analytics for support, login return URLs or support referrers'
   ]) {
     const appendChild = () => { throw new Error('analytics must remain unloaded'); };
     runInNewContext(bootstrap!, {
-      location: { hostname: '1989v.com', pathname, search },
+      location: { hostname: '1989v.com', pathname, search, hash: '' },
       document: { referrer, createElement: () => ({}), head: { appendChild } },
       window: {},
     });
