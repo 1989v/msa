@@ -444,7 +444,7 @@ images:
     newTag: 09ccd5d
   - name: commerce/portal-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/portal-fe
-    newTag: 62dfed2
+    newTag: ebccaf5
   - name: commerce/quant-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/quant-fe
     newTag: adf737b
