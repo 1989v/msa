@@ -34,6 +34,7 @@ class FakeRegistry:
         self.documents = dict(documents)
         self.deleted, self.reads = [], []
         self.fail_delete, self.fail_read = set(), set()
+        self.released, self.fail_head = set(), None
         self.write = False
 
     def repos(self):
@@ -50,6 +51,11 @@ class FakeRegistry:
                 return None, None
             raise RuntimeError('manifest read failed')
         return key, self.documents[key]
+
+    def blob_exists(self, repo, key):
+        if self.fail_head:
+            raise self.fail_head
+        return key not in self.released
 
     def delete(self, repo, key):
         if key in self.fail_delete:
@@ -282,6 +288,18 @@ class RegistryTests(unittest.TestCase):
                     reg.delete('app', digest('old'))
 
 
+    def test_blob_existence_accepts_only_200_and_404(self):
+        reg = p.Registry('region', 'ns', 'user', 'password')
+        with mock.patch.object(reg, 'token', return_value='token'):
+            for status, expected in [(200, True), (404, False)]:
+                with mock.patch.object(p, 'req', return_value=(status, {}, b'')) as request:
+                    self.assertIs(reg.blob_exists('app', digest('blob')), expected)
+                self.assertEqual(request.call_args.kwargs['method'], 'HEAD')
+            for status in (401, 429, 500):
+                with mock.patch.object(p, 'req', return_value=(status, {}, b'')), self.assertRaises(RuntimeError):
+                    reg.blob_exists('app', digest('blob'))
+
+
 class CommandTests(unittest.TestCase):
     def run_command(self, reg, args):
         env = {'OCIR_REGION': 'fixture', 'OCIR_NAMESPACE': 'fixture', 'OCIR_USERNAME': 'fixture', 'OCIR_TOKEN': 'fixture'}
@@ -429,6 +447,136 @@ class CommandTests(unittest.TestCase):
                 current = p.deployed_tags(ref='origin/main')
                 self.assertEqual(current, {'app': {'ccccccc'}})
                 self.assertEqual(p.previous_deployed_tags(current, ref='origin/main'), {'app': {'bbbbbbb'}})
+
+    def stored(self, reg, args, ledger):
+        """Run with a ledger and return (output, pending GiB per repository left in the ledger)."""
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            with mock.patch.object(contextlib, 'redirect_stdout', return_value=contextlib.nullcontext()):
+                self.assertEqual(self.run_command(reg, [*args, '--pending-ledger', str(ledger)]), 0)
+        blobs = json.loads(ledger.read_text())['blobs']
+        return output.getvalue(), {repo: sum(sizes.values()) / p.GIB for repo, sizes in blobs.items()}
+
+    def test_deleted_layers_count_as_stored_until_the_registry_releases_them(self):
+        reg, _ = fixture()
+        shared = digest('shared-layer')
+        for tag, value in reg.tagged['app'].items():
+            reg.documents[value]['layers'] = [{'digest': shared, 'size': p.GIB}, {'digest': digest('layer-' + tag), 'size': p.GIB}]
+            reg.documents[value]['config']['size'] = 0
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            output, pending = self.stored(reg, ['--apply'], ledger)
+            self.assertIn('storage held by earlier deletions is not included', output)
+            self.assertIn('Stored including unreleased deletions: 6.000 GiB', output)
+            self.assertAlmostEqual(pending['app'], 3)
+            reg.released = {digest('layer-ccccccc'), digest('layer-ddddddd')}
+            with mock.patch.object(p.time, 'time', return_value=p.time.time() + p.RELEASE_SECONDS):
+                output, pending = self.stored(reg, ['--apply'], ledger)
+            self.assertNotIn('not included', output)
+            self.assertIn('Stored including unreleased deletions: 4.000 GiB', output)
+            self.assertAlmostEqual(pending['app'], 1)
+            reg.documents[reg.tagged['app']['aaaaaaa']]['layers'].append({'digest': digest('layer-eeeeeee'), 'size': p.GIB})
+            self.assertEqual(self.stored(reg, ['--apply'], ledger)[1], {'app': 0})
+
+    def test_stored_excess_warns_on_publication_and_fails_the_audit(self):
+        reg, _ = fixture()
+        for tag in ('ccccccc', 'ddddddd', 'eeeeeee'):
+            reg.documents[reg.tagged['app'][tag]]['layers'][0]['size'] = 3 * p.GIB
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            output, _ = self.stored(reg, ['--apply'], ledger)
+            self.assertIn('::warning::OCIR stored 9.000 GiB', output)
+            with self.assertRaisesRegex(RuntimeError, 'including unreleased deletions exceeds 8.8 GiB'):
+                self.run_command(reg, ['--audit', '--pending-ledger', str(ledger)])
+
+    def test_measurement_failure_keeps_the_ledger_and_never_blocks_publication(self):
+        for error in (RuntimeError('head failed'), TimeoutError('read timed out'), json.JSONDecodeError('bad token response', '', 0)):
+            reg, _ = fixture()
+            reg.fail_head = error
+            with tempfile.TemporaryDirectory() as directory:
+                ledger = Path(directory) / 'ledger.json'
+                output, pending = self.stored(reg, ['--apply'], ledger)
+                self.assertIn('::warning::Cannot measure unreleased deletions', output)
+                self.assertGreater(pending['app'], 0)
+                self.assertEqual(len(reg.deleted), 3)
+                with self.assertRaisesRegex(RuntimeError, 'Cannot measure'):
+                    self.run_command(reg, ['--audit', '--pending-ledger', str(ledger)])
+
+    def test_slow_measurement_keeps_unchecked_layers_and_finishes_in_later_runs(self):
+        reg, _ = fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            left = lambda: len(json.loads(ledger.read_text())['blobs'].get('app', {}))
+            clock = iter(range(1000))
+            with mock.patch.object(p, 'MEASURE_SECONDS', 2), mock.patch.object(p.time, 'monotonic', side_effect=lambda: next(clock)):
+                self.assertIn('4 deleted layers not checked', self.stored(reg, ['--apply'], ledger)[0])
+                self.assertEqual(left(), 6)
+                reg.blob_exists = lambda repo, key: False
+                self.assertIn('4 deleted layers not checked', self.stored(reg, ['--apply'], ledger)[0])
+                self.assertEqual(left(), 4)
+                self.assertIn('2 deleted layers not checked', self.stored(reg, ['--apply'], ledger)[0])
+                self.assertIn('Stored including', self.stored(reg, ['--apply'], ledger)[0])
+            self.assertEqual(left(), 0)
+
+    def test_failed_save_is_not_followed_by_trusting_the_older_ledger(self):
+        reg, _ = fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            ledger.write_text('{"since": 1, "blobs": {}}')
+            with mock.patch.object(Path, 'replace', side_effect=OSError('disk full')):
+                self.run_command(reg, ['--apply', '--drop', 'app', self.orphan(reg), '--pending-ledger', str(ledger)])
+            self.assertIn('not included', self.stored(reg, ['--apply'], ledger)[0])
+
+    def test_unusable_ledger_never_stops_cleanup_but_fails_the_audit(self):
+        for content in (None, '', '{"since": ', '[]', 'null', '{"since": 1, "blobs": {"app": []}}', '{"since": 1, "blobs": {"app": {"x": 1}}}',
+                        '{"since": 1, "blobs": {"app": {"%s": 1e309}}}' % digest('blob')):
+            reg, _ = fixture()
+            with self.subTest(content), tempfile.TemporaryDirectory() as directory:
+                ledger = Path(directory) / 'ledger.json'
+                if content is not None:
+                    ledger.write_text(content)
+                with self.assertRaisesRegex(RuntimeError, 'no usable pending-deletion ledger'):
+                    self.run_command(reg, ['--audit', '--pending-ledger', str(ledger)])
+                self.run_command(reg, ['--apply', '--drop', 'app', self.orphan(reg), '--pending-ledger', str(ledger)])
+                # The loss stays visible in later runs, not only in the first one.
+                self.assertIn('not included', self.stored(reg, ['--apply'], ledger)[0])
+                self.assertIn('not included', self.stored(reg, ['--audit'], ledger)[0])
+        reg, _ = fixture()
+        self.assertEqual(self.run_command(reg, ['--apply', '--pending-ledger', '/nonexistent/ledger.json']), 0)
+        self.assertEqual(len(reg.deleted), 3)
+
+    def orphan(self, reg):
+        reg.documents[digest('orphan')] = leaf('orphan', size=p.GIB)
+        return digest('orphan')
+
+    def test_interrupted_cleanup_and_cache_drop_leave_their_blobs_listed(self):
+        reg, _ = fixture()
+        orphan = self.orphan(reg)
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            self.run_command(reg, ['--drop', 'app', orphan, '--pending-ledger', str(ledger)])
+            self.assertFalse(ledger.exists())
+            self.run_command(reg, ['--apply', '--drop', 'app', orphan, '--pending-ledger', str(ledger)])
+            self.assertIn(digest('blob-orphan'), json.loads(ledger.read_text())['blobs']['app'])
+            reg.fail_delete.add(reg.tagged['app']['ccccccc'])
+            with self.assertRaisesRegex(RuntimeError, 'delete failed'):
+                self.run_command(reg, ['--apply', '--pending-ledger', str(ledger)])
+            self.assertLessEqual({digest('blob-orphan'), digest('blob-ccccccc')}, json.loads(ledger.read_text())['blobs']['app'].keys())
+
+    def test_workflows_carry_the_ledger_between_releases_and_into_the_audit(self):
+        root = Path(__file__).parents[1]
+        images = (root / '.github/workflows/images.yml').read_text()
+        audit = (root / '.github/workflows/ocir-audit.yml').read_text()
+        path = 'path: ${{ runner.temp }}/ocir-pending.json'
+        restore, save = images.index('actions/cache/restore@'), images.index('actions/cache/save@')
+        self.assertLess(restore, images.index('--drop "$svc" "$OLD_CACHE"'))
+        self.assertLess(images.index('--apply "${ARGS[@]}"'), save)
+        self.assertIn('always()', images[images.rindex('- name:', 0, save):save])
+        self.assertEqual(images.count(path), 2)
+        self.assertEqual(images.count('--pending-ledger "$RUNNER_TEMP/ocir-pending.json"'), 2)
+        self.assertIn('actions/cache/restore@', audit)
+        self.assertNotIn('actions/cache/save@', audit)
+        self.assertIn(path, audit)
+        self.assertIn('--pending-ledger "$RUNNER_TEMP/ocir-pending.json"', audit)
 
     def test_workflow_order_is_preflight_cleanup_then_publication(self):
         root = Path(__file__).parents[1]

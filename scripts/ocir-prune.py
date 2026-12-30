@@ -4,9 +4,13 @@
 Default is read-only. Deletion requires --apply. Registry v2 cannot enumerate
 untagged orphan manifests or report billing/garbage-collection completion; this
 measures all tagged manifest graphs, conservatively deduplicated per repository.
+
+Deleted layers stay stored until OCIR releases them. A blob HEAD still answers 200
+until then, so --pending-ledger remembers what this script deleted and measures it.
 """
 import argparse
 import base64
+import contextlib
 from dataclasses import dataclass
 import hashlib
 import json
@@ -15,6 +19,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -29,6 +34,8 @@ ACCEPT = ','.join([
 SHA_TAG = re.compile(r'^[0-9a-f]{7,40}$')
 DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
 GIB = 2 ** 30
+RELEASE_SECONDS = 48 * 3600  # OCIR releases deleted layers within 48 hours.
+MEASURE_SECONDS = 300
 
 
 def req(url, method='GET', token=None, user=None, pw=None, accept=None):
@@ -136,6 +143,15 @@ class Registry:
             raise RuntimeError(f'Manifest digest mismatch: {repo}:{ref}')
         self.manifest_sizes[repo, digest] = len(body)
         return digest, json.loads(body)
+
+    def blob_exists(self, repo, digest):
+        checked_digest(digest)
+        path = urllib.parse.quote(f'{self.ns}/{repo}', safe='/')
+        status, _, _ = req(f'{self.base}/v2/{path}/blobs/{digest}',
+                            method='HEAD', token=self.token(repo))
+        if status not in (200, 404):
+            raise RuntimeError(f'Cannot check blob {repo}@{digest} (HTTP {status})')
+        return status == 200
 
     def delete(self, repo, digest):
         if not self.write:
@@ -376,6 +392,85 @@ def check_budget(sizes, budget=7, warn=6.5, label='Projected retained'):
     return total
 
 
+class PendingLedger:
+    """Blobs whose last reference this script deleted: {repo: {digest: bytes}}, recorded since a time.
+
+    Bookkeeping only. A ledger that cannot be read or written must never stop a release or a deletion.
+    """
+    def __init__(self, path):
+        self.path, self.loaded, self.since, self.blobs = Path(path), False, time.time(), {}
+        try:
+            data = json.loads(self.path.read_text())
+            self.blobs = {repo: {checked_digest(blob): int(size) for blob, size in blobs.items()}
+                          for repo, blobs in data['blobs'].items()}
+            self.since, self.loaded = float(data['since']), True
+        except Exception:  # Missing or damaged in any way: start over, and say so in every report.
+            self.blobs = {}
+
+    def save(self):
+        partial = self.path.with_name(self.path.name + '.partial')
+        try:
+            partial.write_text(json.dumps({'since': self.since, 'blobs': self.blobs}, sort_keys=True))
+            partial.replace(self.path)
+        except OSError as error:
+            print(f'::warning::Cannot save pending-deletion ledger: {error}')
+            with contextlib.suppress(OSError):
+                self.path.unlink()  # The old copy lacks these deletions; the next load must not trust it.
+
+    def record(self, graph, deleted):
+        """Call before deleting, so an interrupted cleanup still leaves its blobs listed.
+        Blobs shared with a kept image may be listed too; measure() drops tagged ones."""
+        for digest in deleted:
+            for blob, size in graph.blobs[digest].items():
+                if blob not in graph.documents:
+                    self.blobs.setdefault(graph.repo, {})[blob] = size
+        if deleted:
+            self.save()
+
+    def measure(self, reg, graphs):
+        """Bytes still stored per repository. Released and re-tagged blobs leave the ledger, also
+        when time runs out, so the next run continues instead of failing at the same place."""
+        remaining, unchecked, deadline = {}, 0, time.monotonic() + MEASURE_SECONDS
+        for repo, blobs in self.blobs.items():
+            tagged = set().union(*graphs[repo].blobs.values()) if repo in graphs else set()
+            for blob, size in blobs.items():
+                if blob in tagged:
+                    continue
+                late = time.monotonic() > deadline
+                unchecked += late
+                if late or reg.blob_exists(repo, blob):
+                    remaining.setdefault(repo, {})[blob] = size
+        self.blobs = remaining
+        if unchecked:
+            raise RuntimeError(f'{unchecked} deleted layers not checked within {MEASURE_SECONDS}s')
+        return {repo: sum(blobs.values()) for repo, blobs in remaining.items()}
+
+
+def report_stored(ledger, reg, graphs, tagged, budget, enforce):
+    """Tagged plus not-yet-released storage. Publication only warns: blocking a deployment
+    releases nothing. The daily audit fails, which is what notifies someone."""
+    try:
+        if enforce and not ledger.loaded:
+            raise RuntimeError('no usable pending-deletion ledger')
+        pending = ledger.measure(reg, graphs)
+        total = (sum(tagged.values()) + sum(pending.values())) / GIB
+        top = ', '.join(f'{repo} {size / GIB:.3f}' for repo, size in sorted(pending.items(), key=lambda item: -item[1])[:5])
+        if time.time() - ledger.since < RELEASE_SECONDS:
+            since = time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(ledger.since))
+            print(f'::warning::Ledger starts at {since}; storage held by earlier deletions is not included')
+        print(f'Stored including unreleased deletions: {total:.3f} GiB (limit {budget:g}); pending {sum(pending.values()) / GIB:.3f} GiB: {top or "none"}')
+    except Exception as error:  # A side measurement: whatever goes wrong must not stop a release.
+        if enforce:
+            raise RuntimeError(f'Cannot measure unreleased deletions: {error}') from error
+        print(f'::warning::Cannot measure unreleased deletions: {error}')
+        return
+    if total > budget:
+        message = f'OCIR stored {total:.3f} GiB including unreleased deletions exceeds {budget:g} GiB'
+        if enforce:
+            raise RuntimeError(message)
+        print(f'::warning::{message}')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--keep', type=int, default=2)
@@ -391,6 +486,9 @@ def main(argv=None):
     parser.add_argument('--drop', nargs=2, metavar=('REPO', 'DIGEST'))
     parser.add_argument('--budget-gib', type=float, default=7)
     parser.add_argument('--warn-gib', type=float, default=6.5)
+    parser.add_argument('--pending-ledger', metavar='FILE', help='Track deleted blobs until the registry releases them')
+    parser.add_argument('--stored-budget-gib', type=float, default=8.8,
+                        help='Tagged plus unreleased storage; the bucket shares the same free 10 GB')
     args = parser.parse_args(argv)
     if args.keep < 2 or not 0 < args.warn_gib <= args.budget_gib:
         parser.error('keep must be >=2 and 0 < warning <= budget')
@@ -398,6 +496,7 @@ def main(argv=None):
     if any(not os.environ.get(key) for key in required):
         raise RuntimeError('Missing required OCIR environment variables')
     reg = Registry(*(os.environ[key] for key in required), write=args.apply)
+    ledger = PendingLedger(args.pending_ledger) if args.pending_ledger else None
     if args.cache_digest:
         if args.drop or args.apply or args.audit or args.preflight:
             parser.error('--cache-digest is a standalone read-only operation')
@@ -417,6 +516,8 @@ def main(argv=None):
         # Read first: missing/error must not be mistaken for a successful delete.
         graph.load(digest, expected=digest)
         candidates = graph.reachable([digest]) - reachable
+        if args.apply and ledger:
+            ledger.record(graph, candidates)
         for candidate in reversed(graph.postorder):
             if candidate not in candidates:
                 continue
@@ -446,14 +547,14 @@ def main(argv=None):
         if missing_repos:
             raise RuntimeError(f'Current deployment repository missing: {sorted(missing_repos)}')
     order = git_order() if not args.audit else {}
-    plans, current_sizes, projected = [], {}, {}
+    plans, current_sizes, projected, audited = [], {}, {}, {}
     for repo in repos:
         tags = reg.tags(repo)
         missing_deployed = {tag for tag in current.get(repo, set()) if SHA_TAG.fullmatch(tag)} - set(tags)
         if missing_deployed:
             raise RuntimeError(f'Current deployment tag missing: {repo}: {sorted(missing_deployed)}')
         if args.audit or args.repo and repo not in args.repo:
-            graph = Graph(reg, repo, tags)
+            graph = audited[repo] = Graph(reg, repo, tags)
             current_sizes[repo] = projected[repo] = graph.bytes(tags)
         else:
             plan = plan_retention(reg, repo, tags, order, current.get(repo, set()),
@@ -464,6 +565,8 @@ def main(argv=None):
             print(f'[{repo}] keep {len(plan.kept)}, remove {len(plan.doomed)} tag(s), {len(plan.delete_digests)} manifest(s)')
     if args.audit:
         check_budget(current_sizes, args.budget_gib, args.warn_gib, 'Current')
+        if ledger:
+            report_stored(ledger, reg, audited, current_sizes, args.stored_budget_gib, enforce=True)
         return 0
     print(f'Current tagged reachability: {sum(current_sizes.values()) / GIB:.3f} GiB')
     # Permit recovery from an existing excess only if the complete, protected
@@ -473,6 +576,8 @@ def main(argv=None):
         print('Read-only: no registry changes made')
         return 0
     for plan in plans:
+        if ledger:
+            ledger.record(plan.graph, set(plan.delete_digests))
         apply_plan(reg, plan)
     # No cached kept-tag list: inventory and read every surviving graph afresh.
     final_repos = reg.repos()
@@ -486,6 +591,9 @@ def main(argv=None):
                 raise RuntimeError(f'Retained tag changed/missing in final inventory: {plan.graph.repo}:{tag}')
     fresh = {repo: graph.bytes(graph.roots) for repo, graph in final_graphs.items()}
     check_budget(fresh, args.budget_gib, args.warn_gib, 'Verified after cleanup')
+    if ledger:
+        report_stored(ledger, reg, final_graphs, fresh, args.stored_budget_gib, enforce=False)
+        ledger.save()
     return 0
 
 

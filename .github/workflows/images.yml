@@ -353,6 +353,17 @@ jobs:
               $TASKS
 
       # ───── FE/Python 이미지: 변경된 서비스만 buildx (arm64) ─────────────────
+      # 지운 이미지의 레이어는 하루 이틀 더 저장된다. 레지스트리는 그 목록을 주지 않아
+      # 지난 실행들이 무엇을 지웠는지 캐시로 이어받는다 (docs/runbooks/ocir-capacity.md).
+      - name: Restore pending-deletion ledger
+        if: ${{ steps.changes.outputs.kustomize_services != '' }}
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ocir-pending.json
+          key: ocir-pending-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ocir-pending-
+
       - name: Build & push 변경된 Docker 이미지
         if: ${{ steps.changes.outputs.docker_services != '' }}
         env:
@@ -459,7 +470,7 @@ jobs:
               "$ctx"
             NEW_CACHE=$(python3 scripts/ocir-prune.py --cache-digest "$svc")
             if [ -n "$OLD_CACHE" ] && [ -n "$NEW_CACHE" ] && [ "$OLD_CACHE" != "$NEW_CACHE" ]; then
-              python3 scripts/ocir-prune.py --apply --drop "$svc" "$OLD_CACHE"
+              python3 scripts/ocir-prune.py --apply --drop "$svc" "$OLD_CACHE" --pending-ledger "$RUNNER_TEMP/ocir-pending.json"
             fi
           done
 
@@ -480,7 +491,16 @@ jobs:
           ARGS=(--deployment-ref origin/main --keep 2 --warn-gib 6.5 --budget-gib 7)
           for svc in $SVCS; do ARGS+=(--pin "$svc:$TAG"); done
           python3 scripts/ocir-prune.py --preflight "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
-          python3 scripts/ocir-prune.py --apply "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/ocir-prune.py --apply "${ARGS[@]}" --pending-ledger "$RUNNER_TEMP/ocir-pending.json" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # 정리가 중간에 실패해도 이미 지운 것은 저장 중이므로 목록을 남긴다.
+      - name: Save pending-deletion ledger
+        if: ${{ always() && steps.changes.outputs.kustomize_services != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ocir-pending.json
+          key: ocir-pending-${{ github.run_id }}-${{ github.run_attempt }}
 
       # ───── kustomization.yaml 의 images: 섹션 부분 갱신 ─────────────────────
       # 변경된 서비스의 newTag 만 새 sha 로 update. 나머지 image entry 는 그대로.

@@ -73,9 +73,12 @@ RUN node --test scripts/precompress-assets.test.mjs && node scripts/precompress-
 # Isolate immutable regional payloads only after all normal build transforms.
 # A volatile shell/runtime rebuild can reuse this complete final-image layer.
 RUN node --test scripts/split-diorama-layer.test.mjs && node scripts/split-diorama-layer.mjs dist /diorama-static
+# 게임도 HTML 을 뺀 나머지를 따로 떼어 화면만 바뀐 빌드가 같은 레이어를 다시 쓰게 한다.
+RUN node --test scripts/split-games-layer.test.mjs && node scripts/split-games-layer.mjs dist /games-static
 
 FROM nginx:1.27-alpine
 COPY --from=builder /diorama-static /usr/share/nginx/html
+COPY --from=builder /games-static /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases
 # 설정은 템플릿으로 넣는다. 관광지 서버 렌더 프록시는 search 이름을 요청 때 풀어서 resolver

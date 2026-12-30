@@ -46,6 +46,14 @@ jobs:
         if: steps.releases.outputs.busy != 'true'
         run: python3 -m unittest discover -s scripts -p 'test_oci*.py' -v
 
+      - name: Restore pending-deletion ledger
+        if: steps.releases.outputs.busy != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ocir-pending.json
+          key: ocir-pending-audit
+          restore-keys: ocir-pending-
+
       - name: Read-only current OCIR storage audit
         if: steps.releases.outputs.busy != 'true'
         env:
@@ -55,4 +63,4 @@ jobs:
           OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
         run: |
           set -euo pipefail
-          python3 scripts/ocir-prune.py --audit --warn-gib 6.5 --budget-gib 7 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/ocir-prune.py --audit --warn-gib 6.5 --budget-gib 7 --pending-ledger "$RUNNER_TEMP/ocir-pending.json" | tee -a "$GITHUB_STEP_SUMMARY"

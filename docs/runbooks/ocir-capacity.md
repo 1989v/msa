@@ -1,4 +1,4 @@
-<!-- source: scripts/ocir-prune.py, scripts/test_ocir_prune.py, .github/workflows/images.yml, .github/workflows/ocir-audit.yml -->
+<!-- source: scripts/ocir-prune.py, scripts/test_ocir_prune.py, portal-fe/scripts/split-games-layer.mjs, .github/workflows/images.yml, .github/workflows/ocir-audit.yml -->
 # OCIR retention and capacity gate
 
 Image publication retains at least two known Git build tags per repository, the
@@ -47,6 +47,37 @@ only existing `OCIR_REGION`, `OCIR_NAMESPACE`, `OCIR_USERNAME`, `OCIR_TOKEN`
 secrets, a pull-scoped registry token and read-only GitHub permissions. A new
 release can start after that check; the audit itself never mutates the registry.
 
+## Storage held by deleted images
+
+OCIR keeps the layers of a deleted image for up to 48 hours. They leave every tag, so tagged
+reachability drops at once while the stored amount does not: a day with many builds can hold
+several GiB that the 7 GiB cap never sees.
+
+The registry cannot list those layers, but a blob `HEAD` answers 200 until they are released and
+404 afterwards. `--pending-ledger FILE` records the blobs of each manifest before deleting it and,
+on every later run, asks the registry which of them still exist. The report line is
+`Stored including unreleased deletions`. `images.yml` carries the file between runs in the Actions
+cache (`ocir-pending-*`) and saves it even when cleanup fails halfway.
+
+The limit is **8.8 GiB** (`--stored-budget-gib`): the free 10 GB is shared with Object Storage, and
+the bucket holds up to three database dumps plus the market images, about 1.1 GiB. OCI reports and
+charges this quantity in GiB (past invoices match the GiB sum minus 10), so no decimal conversion
+applies. Recheck the number when a dump grows.
+
+- During publication an excess, or a failed measurement, is only a warning. Blocking a deployment
+  releases nothing; the layers expire on their own.
+- The daily audit fails on an excess, on a failed measurement and on a missing or damaged ledger,
+  and that failure is the notification.
+- Billing uses the monthly average, so one day above the limit is not yet a charge.
+
+The ledger carries its start time. Until it is 48 hours old, every report warns that earlier
+deletions are not included, so losing it stays visible in later runs. Unreadable or unwritable
+ledgers and a slow registry never stop a deletion or a release. Not covered: deletions made outside
+this script, deletions made by `v*` tag runs (their cache is invisible to `main`), images replaced
+by pushing the same tag again, and deletions of a run that could not save the cache (a killed runner
+or a cache service error).
+The ledger lives in the Actions cache, so a manual `--audit` without it shows tagged storage only.
+
 ## Read-only checks
 
 ```bash
@@ -68,8 +99,8 @@ rerun a read-only audit and investigate the failed digest before any further cle
 The report is **tagged reachability**, with blobs deduplicated per repository
 and HTTP manifest bytes included. It recursively reads nested manifests and
 attestations rather than trusting top-level sizes. Registry v2 cannot enumerate
-untagged orphan manifests, expose OCI billing totals, or confirm asynchronous
-physical garbage collection. Consequently this guard is not evidence that
+untagged orphan manifests or expose OCI billing totals; the ledger above only covers
+blobs this script deleted. Consequently this guard is not evidence that
 physical/billed storage was reclaimed. Compare it with the independent OCI
 storage/cost monitor, and investigate any discrepancy. A child digest returning
 404 makes the graph incomplete and fails the guard; it is never assigned zero
@@ -90,7 +121,7 @@ resolved. Do not add an audit
 skip, treat 404 as success, or delete a protected shared child to unblock CI.
 The script performs none of these recovery mutations automatically.
 
-## Immutable portal payload layer
+## Separate portal payload layers
 
 The portal image separates stable immediate
 `dist/dioramas/gyeongju/regional/*.bin` payloads from the volatile `viewer.*`
@@ -101,13 +132,23 @@ never rewritten; stable staging metadata is canonical so a volatile rebuild can
 reuse the same independent layer. The release asset lists and `.prev-release`
 handling stay unchanged.
 
+`split-games-layer.mjs` does the same for everything under `dist/games` except HTML. The build
+stamps only game HTML, so images, compressed engine output and scripts are byte-identical until the
+games submodule or the minifier changes. Outside Unity `Build/` their names carry no content hash
+and nginx derives the ETag from modification time and size, so the modification time is computed
+from the content: an edit gets a new ETag (two same-size versions share one with a chance of 1 in
+600 million), and an unchanged file keeps its ETag across deployments.
+
+These dates are years old. Without `Cache-Control` a browser estimates freshness from them and may
+not ask again for months, so `nginx.conf` sets it for every path under `/games/`.
+
 Repeat the local partition/reassembly checks with:
 
 ```bash
-node --test portal-fe/scripts/split-diorama-layer.test.mjs
+node --test portal-fe/scripts/split-diorama-layer.test.mjs portal-fe/scripts/split-games-layer.test.mjs
 ```
 
-The tests include every checked-in Gyeongju file and verify its final URL and
+The diorama tests include every checked-in Gyeongju file and verify its final URL and
 SHA256 after combining both output trees. They also vary runtime files and input
 mtimes across builds while checking identical stable bytes/metadata. Image-layer
 and physical registry savings depend on BuildKit cache reuse and garbage
