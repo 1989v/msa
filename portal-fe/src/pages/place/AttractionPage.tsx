@@ -1,3 +1,4 @@
+import { withRepresentativeCoordinates, representativeCenter } from '../../lib/placeCenters';
 import IndoorAlternatives from './IndoorAlternatives';
 import VisitPassport from './VisitPassport';
 import { TravelLanguages } from './travel/TravelLanguages';
@@ -151,7 +152,7 @@ export default function AttractionPage() {
   // 재호출이 실패하면 서버 렌더 본문이 실패 문구 한 줄로 바뀌었다(크롤러가 /api 를 못 받던 때 Soft 404 의 원인)
   const [ssrAttraction] = useState(() => takeSsrAttraction(id, lang));
   const fromSsr = ssrAttraction !== undefined && ssrAttraction.id === id;
-  const { data: attraction, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { data: rawAttraction, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['attraction', id],
     queryFn: () => fetchAttraction(id),
     enabled: id !== '',
@@ -160,6 +161,7 @@ export default function AttractionPage() {
     staleTime: fromSsr ? 10 * 60_000 : 0,
   });
 
+  const attraction = rawAttraction ? withRepresentativeCoordinates(rawAttraction) : undefined;
   const { data: marketData, isError: marketError } = useAttractionMarket(attraction?.contentId ?? '', lang);
 
   // 주변 탐색 — 명소·숙소·행사·편의시설을 서버가 한 번에 찾는다(ADR-0105, 관광지 id 키라 엣지 캐시). 처음 받은 목록만 쓴다.
@@ -406,7 +408,7 @@ export default function AttractionPage() {
       }
     : null;
   // 절 이동 줄은 실제로 그리는 절만 연결한다 — 주변 목록이 없으면 NearbyExplore 도 그리지 않는다.
-  const jumpTargets: JumpTarget[] = attraction && narrow
+  const jumpTargets: JumpTarget[] = attraction
     ? [
         ...(summary ? (['summary'] as const) : []),
         ...(accessView(attraction.access, lang) ? (['access'] as const) : []),
@@ -641,7 +643,10 @@ export default function AttractionPage() {
                   </div>
                 </div>
 
+              {representativeCenter(attraction) && <p className="attraction-center-note">{lang === 'ko' ? '지도와 길찾기는 관광지 대표 위치 기준입니다. 입구와 주차장 위치는 별도로 확인하세요.' : 'Maps and directions use the representative site location. Check entrances and parking separately.'}</p>}
+              {jumpOn && <AttractionJumpNav targets={jumpTargets} lang={lang} attractionId={attraction.id} viewId={viewId} />}
               <div className="attraction-detail-experiences">
+                <h2 className="attraction-section-label">{lang === 'ko' ? '현장에서 둘러보기' : 'Explore on site'}</h2>
                 <AttractionDiorama attraction={attraction} lang={lang} compact />
                 <PlaceOdiiIntro attraction={attraction} lang={lang} />
               </div>
@@ -726,6 +731,7 @@ export default function AttractionPage() {
               )}
               {!shown && <p className="place-empty">{L.noPhotos}</p>}
               <div className="attraction-detail-visit">
+                <h2 className="attraction-section-label">{lang === 'ko' ? '방문 준비' : 'Plan your visit'}</h2>
                 <AttractionAddress key={attraction.id} address={attraction.address} modifiedAt={summary ? null : attraction.modifiedAt} lang={lang} />
                 {summary && (
                   <section
@@ -835,10 +841,6 @@ export default function AttractionPage() {
                 })()}
               </div>
             </div>
-
-            {/* 절 이동 줄(좁은 화면) — 첫 화면 묶음 바로 뒤. 요약·가는 법은 그 묶음 안이라 위로 거슬러 가는 이동이고,
-                sticky 라 스크롤해 내려온 뒤 누르는 쓰임이다 */}
-            {jumpOn && <AttractionJumpNav targets={jumpTargets} lang={lang} attractionId={attraction.id} viewId={viewId} />}
 
             {/* 시장 요약은 방문 정보보다 먼저 — 카드와 첫 화면의 「시장 지도」는 전용 지도 화면으로 연결한다 */}
             <AttractionMarket key={`market:${attraction.contentId}`} contentId={attraction.contentId} lang={lang} attractionId={attraction.id} />

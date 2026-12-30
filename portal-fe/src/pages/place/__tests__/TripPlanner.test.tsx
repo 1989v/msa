@@ -5,10 +5,10 @@ import { importedStops, tripDistance, validateTrip, TRIP_KEY } from '../tripPlan
 import { itineraryArea, itineraryRegion, requestedDuration } from '../searchIntent';
 import type { Attraction } from '../../../api/placeApi';
 const course = { id:'99', lang:'ko', title:'코스', contentTypeId:'25', courseStops:[
-  { order:0, attractionId:1, name:'첫 곳', latitude:37, longitude:127 },
+  { order:0, attractionId:90000001, name:'첫 곳', latitude:37, longitude:127 },
   { order:1, attractionId:null, name:'미연계 장소' },
-  { order:2, attractionId:2, name:'둘째 곳', latitude:37.01, longitude:127 },
-  { order:3, attractionId:1, name:'첫 곳', latitude:37, longitude:127 },
+  { order:2, attractionId:90000002, name:'둘째 곳', latitude:37.01, longitude:127 },
+  { order:3, attractionId:90000001, name:'첫 곳', latitude:37, longitude:127 },
 ] } as Attraction;
 beforeEach(() => {
   localStorage.clear();
@@ -29,7 +29,7 @@ describe('personal trip', () => {
   });
   it('preserves ordered loops and unmatched placeholders, never bridges missing coordinates', () => {
     const stops = importedStops(course).stops;
-    expect(stops.map(s => s.id)).toEqual(['1',null,'2','1']);
+    expect(stops.map(s => s.id)).toEqual(['90000001',null,'90000002','90000001']);
     expect(tripDistance(stops[0],stops[1])).toBeNull();
     expect(tripDistance(stops[1],stops[2])).toBeNull();
     expect(tripDistance(stops[2],stops[3])).toBeCloseTo(1.112,2);
@@ -51,7 +51,7 @@ describe('personal trip', () => {
     expect(within(dialog).getByRole('status').textContent).toBe('이미 추가한 코스입니다.');
     fireEvent.click(within(dialog).getByRole('button',{name:'둘째 곳 더보기'}));
     fireEvent.click(within(dialog).getByRole('button',{name:'둘째 곳 위로'}));
-    expect(JSON.parse(localStorage.getItem(TRIP_KEY)!)[1].id).toBe('2');
+    expect(JSON.parse(localStorage.getItem(TRIP_KEY)!)[1].id).toBe('90000002');
     fireEvent.click(within(dialog).getByRole('button',{name:'미연계 장소 더보기'}));
     fireEvent.click(within(dialog).getByRole('button',{name:'미연계 장소 삭제'}));
     view.unmount();

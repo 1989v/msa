@@ -101,6 +101,8 @@ def export(cache, output, as_of):
     reviewed_path = cache/'reviewed-sites.json'
     if not reviewed_path.exists(): reviewed_path = Path(__file__).with_name('reviewed-sites.json')
     reviewed = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else {}
+    center_path = Path(__file__).resolve().parents[2]/'src/data/placeCenters.json'
+    centers = {row['siteId']: row for row in json.loads(center_path.read_text())}
     indexes, details, basics = {}, {}, {}
     for lang in LOCALES:
         items = []
@@ -116,7 +118,9 @@ def export(cache, output, as_of):
             item = dict(id=ident,title=title,type=kind,region=region,address=clean(' '.join(str(row.get(k) or '') for k in ('addr1','addr2')),1000))
             if valid_coords: item.update(lat=round(lat,7),lon=round(lon,7))
             site = reviewed.get(lang,{}).get(ident)
-            if site: item['siteId'] = site
+            if site:
+                item['siteId'] = site
+                if center := centers.get(site): item.update(lat=center['lat'],lon=center['lon'])
             p = cache/'details'/lang/(ident+'.json')
             cached = json.loads(p.read_text()) if p.exists() else {}
             if cached:

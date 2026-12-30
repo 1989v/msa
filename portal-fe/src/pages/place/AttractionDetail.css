@@ -50,3 +50,11 @@
   .attraction-detail-visit { gap: .65rem; }
   .attraction-detail-address { padding-block: .5rem; }
 }
+
+.attraction-detail .attraction-section-label { margin: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
+.attraction-center-note { margin: .5rem 0; font-size: .75rem; line-height: 1.5; color: var(--ko-text-secondary); }
+.attraction-detail .place-detail-lead > .place-jump { position: static; flex-shrink: 0; width: 100%; margin: .25rem 0; }
+.attraction-detail .place-detail-overview[data-clamped] { max-height: 9em; overflow: hidden; }
+.attraction-detail .place-detail-overview-box { padding: 1rem; border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius); }
+.attraction-detail .attraction-detail-experiences { border-top: 1px solid var(--ko-border-subtle); padding-top: .75rem; }
+.attraction-detail .attraction-detail-experiences:not(:has(a, button, summary)) { display: none; }

@@ -185,12 +185,12 @@ describe('하단 행동 바 — 표시 조건 (≤640px)', () => {
     await waitFor(() => expect(actionsObserver()?.options?.rootMargin).toBe(`-${HEADER_H}px 0px 0px 0px`));
   });
 
-  it('넓은 화면(>640)은 바도 이동 줄도 없다', async () => {
+  it('넓은 화면(>640)에서도 상단 이동 줄을 제공하고 하단 바는 숨긴다', async () => {
     width = 1024;
     renderAt();
     await screen.findByRole('heading', { level: 1, name: '경복궁' });
     expect(bar()).toBeNull();
-    expect(document.querySelector('.place-jump')).toBeNull();
+    expect(document.querySelector('.place-jump')).toBeInTheDocument();
   });
 
   it('IntersectionObserver 가 없으면 바를 그리지 않는다', async () => {
@@ -332,8 +332,8 @@ describe('절 이동 줄 (≤640px)', () => {
     expect(document.getElementById('place-sec-info')).toBeNull();
     expect(document.getElementById('place-sec-summary')).toHaveClass('place-visit');
     expect(document.getElementById('place-sec-access')).toHaveClass('place-access');
-    // 이동 줄은 첫 화면 묶음 바로 뒤
-    expect(document.querySelector('.place-detail-first')!.nextElementSibling).toBe(jump());
+    // 사진보다 앞인 제목·행동 묶음 안에서 절을 바로 선택한다.
+    expect(document.querySelector('.place-detail-lead')).toContainElement(jump());
   });
 
   it('클릭하면 그 절로 포커스가 옮겨지고 주소에 해시가 생기지 않는다 · SECTION_JUMP 는 view 당 첫 건만', async () => {

@@ -1,3 +1,4 @@
+import { withRepresentativeCoordinates, representativeCenter, publicDistanceKm } from '../lib/placeCenters';
 import axios from 'axios';
 import type { ApiResponse } from './searchApi';
 
@@ -533,7 +534,7 @@ export const searchAttractions = async (query: AttractionQuery): Promise<Attract
   params.set('page', String(query.page ?? 0));
   params.set('size', String(query.size ?? 30));
   const res = await api.get<ApiResponse<AttractionSearchResult>>(`/api/search/attractions?${params}`);
-  return res.data.data;
+  return {...res.data.data, attractions: res.data.data.attractions.map(withRepresentativeCoordinates)};
 };
 
 /** 상세 응답 — 검색 결과 필드에 공유용 단축 주소를 더한다. 목록 응답에는 없다 */
@@ -544,7 +545,7 @@ export interface AttractionDetail extends Attraction {
 
 export const fetchAttraction = async (id: string): Promise<AttractionDetail> => {
   const res = await api.get<ApiResponse<AttractionDetail>>(`/api/search/attractions/${id}`);
-  return res.data.data;
+  return withRepresentativeCoordinates(res.data.data);
 };
 
 /** 관광지 상세 「주변 탐색」의 네 묶음 — 서버가 문서 좌표로 한 번에 찾는다. 자기 자신은 섞여 올 수 있다(화면이 뺀다). */
@@ -578,7 +579,12 @@ export type NearbyPlace = Pick<
  */
 export const fetchAttractionNearby = async (id: string): Promise<AttractionNearby> => {
   const res = await api.get<ApiResponse<AttractionNearby>>(`/api/search/attractions/${id}/nearby`);
-  return res.data.data;
+  const center = representativeCenter({id});
+  const normalize = (items: NearbyPlace[]) => items.map(item => {
+    const place = withRepresentativeCoordinates(item);
+    return center && place.latitude != null && place.longitude != null ? {...place, distanceKm: publicDistanceKm(center, {lat:place.latitude,lon:place.longitude})} : place;
+  }).sort((a,b) => (a.distanceKm ?? Infinity)-(b.distanceKm ?? Infinity));
+  return {sights:normalize(res.data.data.sights),stays:normalize(res.data.data.stays),events:normalize(res.data.data.events),amenities:normalize(res.data.data.amenities)};
 };
 
 /**

@@ -1,3 +1,4 @@
+import { withNationalCoordinates } from '../../../lib/placeCenters';
 export type NationalLang = 'ja' | 'zh-CN';
 export interface NationalPlace { id: string; title: string; type: string; region: string; address: string; lat?: number; lon?: number; siteId?: string; otherId?: string; detail?: boolean; image?: string; phone?: string }
 export interface NationalIndex { asOf: string; items: NationalPlace[] }
@@ -7,7 +8,8 @@ export const nationalShard = (id: string) => /^\d{1,20}$/.test(id) ? id.slice(-2
 export async function loadNational<T>(lang: NationalLang, file: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/travel-national/${lang}/${file}.json`, { signal });
   if (!response.ok) throw new NationalLoadError(response.status);
-  return response.json() as Promise<T>;
+  const data = await response.json();
+  return (data && Array.isArray(data.items) ? {...data,items:data.items.map(withNationalCoordinates)} : data) as T;
 }
 export const normalizeTravel = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[\s·・()[\]-]/g, '');
 export const nationalKey = (lang: NationalLang) => ['travel-national', lang];

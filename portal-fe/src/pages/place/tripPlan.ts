@@ -1,3 +1,4 @@
+import { withRepresentativeCoordinates } from '../../lib/placeCenters';
 import siteIds from './travel/identities.json';
 import siteNames from './travel/names.json';
 import identityPairs from './tripIdentityPairs.json';
@@ -19,7 +20,8 @@ export function validateTrip(value: unknown, limit = TRIP_LIMIT): TripStop[] {
     if (!v || typeof v !== 'object' || (v.id !== null && (typeof v.id !== 'string' || !/^\d{1,19}$/.test(v.id))) || typeof v.name !== 'string'
       || !v.name.trim() || v.name.length > 300 || !['ko', 'en'].includes(v.lang)) return [];
     const point = coordinates(v.latitude, v.longitude);
-    return [{ id: v.id, name: v.name, lang: v.lang, latitude: point?.[0] ?? null, longitude: point?.[1] ?? null }];
+    const stop = {id:v.id,name:v.name,lang:v.lang,latitude:point?.[0] ?? null,longitude:point?.[1] ?? null};
+    return [point ? withRepresentativeCoordinates(stop) : stop];
   });
 }
 export function tripDistance(a: TripStop, b: TripStop): number | null {
