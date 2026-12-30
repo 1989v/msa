@@ -2,7 +2,7 @@ export type NationalLang = 'ja' | 'zh-CN';
 export interface NationalPlace { id: string; title: string; type: string; region: string; address: string; lat?: number; lon?: number; siteId?: string; otherId?: string; detail?: boolean; image?: string; phone?: string }
 export interface NationalIndex { asOf: string; items: NationalPlace[] }
 export interface NationalInfo { id: string; overview?: string; hours?: string; closed?: string; fee?: string; parking?: string; image?: string; phone?: string; experience?: string; age?: string; duration?: string; parkingFee?: string; modified?: string }
-export class NationalLoadError extends Error { constructor(public status: number) { super('National catalogue unavailable'); } }
+export class NationalLoadError extends Error { status: number; constructor(status: number) { super('National catalogue unavailable'); this.status = status; } }
 export const nationalShard = (id: string) => /^\d{1,20}$/.test(id) ? id.slice(-2).padStart(2, '0') : undefined;
 export async function loadNational<T>(lang: NationalLang, file: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/travel-national/${lang}/${file}.json`, { signal });
