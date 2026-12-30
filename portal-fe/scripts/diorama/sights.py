@@ -178,7 +178,7 @@ def harbour(h=27.,sides=8,r=3.3,deck=2,mat='white',house=True):
     for k in np.arange(3.2,z-4,3.6): rr=np.interp(k,[.6,3.4,z*.62,z-2.6],[r*1.32,r*1.1,r*.86,r*.80])*np.cos(rt); [box(g,(0,s*(rr+.02),k),(.9,.16,1.4),0,I['brickred']) or box(g,(0,s*(rr+.06),k),(.6,.16,1.05),0,I['glass']) for s in(-1,1)]
     if house: box(g,(r*2.5,0,1.8),(r*3,r*1.7,4.4),0,I[mat]); box(g,(r*2.5,-r*.86,2.),(r*2.4,.1,1.6),0,I['glass'])
     return S,None,[]
-def geodome(a=28.,b=22.,h=26.,skin='glass',rib='white',n=30,m=10,r=.14,low=0.,door=True):
+def geodome(a=28.,b=22.,h=26.,skin='pane',rib='white',n=30,m=10,r=.14,low=0.,door=True):
     """dome of triangular panes"""
     S=H.Scene(); g=S.g('b'); t=np.linspace(0,np.pi/2*.985,m+1); P_=[np.c_[np.cos(np.arange(n+1)*2*np.pi/n+(k%2)*np.pi/n)*a*np.cos(q)**.92,np.sin(np.arange(n+1)*2*np.pi/n+(k%2)*np.pi/n)*b*np.cos(q)**.92,np.full(n+1,low+(h-low)*np.sin(q))] for k,q in enumerate(t)]
     for k in range(m):
@@ -301,7 +301,7 @@ def scarp(path,foot,top,kind='joint',cell=1.3,seed=3,back=9.,jag=1.):
     if kind=='strata': bed=np.repeat(r.normal(size=k//2+1),2)[:k,None]; o=1.5*big+.55*bed+.22*mid+.10*fine+3.2*(1-v)**1.4
     elif kind=='column': c=np.repeat(r.normal(size=n//2+1),2)[:n]; tz=tz+c*jag*1.3; cut=np.floor(f((k*.10,1.2))*1.3)/1.6; o=1.0*big+c*.7+.35*cut[:, (np.arange(n)//2)*2]+1.6*(1-v)
     else: jt=np.round(f((k*.45,1.5))*1.3)/1.3; led=(np.floor(v*7+big*.5)/7-v)*8; o=2.4*big+1.1*mid-.8*np.abs(jt)+led+.25*fine+5.2*(1-v)**1.3; tz=tz+gaussian_filter1d(r.normal(size=n),2.2)*2.4*jag
-    o=o*end; Z=fz-2.5+(np.maximum(tz-fz,1.)*end+2.5)*v+(0 if kind!='joint' else mid*.35*(v*(1-v)*4)*end); P_=np.stack([C[:,0]-N[:,0]*o,C[:,1]-N[:,1]*o,Z],2); face(g,P_,'cliff',-N[:-1]); a=P_[-1]; cap=np.stack([a,a+N*2.4+UP*.4,a+N*back*.6-UP*.6,a+N*back-UP*3.6]); face(g,cap[:2],'cliff'); face(g,cap[1:],'lawn')
+    o=o*end; Z=fz-2.5+(np.maximum(tz-fz,1.)*end+2.5)*v+(0 if kind!='joint' else mid*.35*(v*(1-v)*4)*end); P_=np.stack([C[:,0]-N[:,0]*o,C[:,1]-N[:,1]*o,Z],2); face(g,P_,'cliff',-N[:-1]); a=P_[-1]; b_=gaussian_filter1d(a,6,axis=0,mode='nearest'); cap=np.stack([a,b_+N*2.4+UP*.4,b_+N*back*.6-UP*.6,b_+N*back-UP*3.6]); face(g,cap[:2],'cliff'); face(g,cap[1:],'lawn')
     for _ in range(int(s[-1]/3.2) if kind!='column' else int(s[-1]/2)): j=r.integers(1,n-1); b=r.uniform(.5,1.9); p=P_[0,j]*[1,1,0]-N[j]*r.uniform(0,7)+UP*(fz[j]-.3); m=M(); lathe(m,[(b,-.8),(b*1.05,b*.25),(b*.7,b*.62),(b*.12,b*.78)],7,I['cliff'],smooth=False); g.merge(m,T(p,rz=r.random()*6,s=(1,r.uniform(.6,1),1)))
     return S,None,[]
 def pillars(path,h=12.,w=1.7,rows=3,seed=5,lean=.05):

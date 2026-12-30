@@ -4,7 +4,7 @@ import sites from '../pages/place/tour3d/sites.json';
 import {representativeCenter,withRepresentativeCoordinates,withNationalCoordinates} from './placeCenters';
 import {validateTrip} from '../pages/place/tripPlan';
 it('keeps the compact lookup in sync with all reviewed site centers without point geometry',()=>{
- expect(rows).toHaveLength(105);
+ expect(rows.map(row=>row.siteId).sort()).toEqual(sites.map(site=>site.id).sort());
  for(const row of rows){const site=sites.find(site=>site.id===row.siteId)!;expect([row.lat,row.lon]).toEqual([site.lat,site.lon]);expect(row).not.toHaveProperty('points');}
 });
 it('uses reviewed identities across locale records, without names or proximity matching',()=>{

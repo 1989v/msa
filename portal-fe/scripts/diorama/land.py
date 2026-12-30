@@ -235,28 +235,41 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
-def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21):
-    """ordinary low buildings for built-up blocks where the map has streets but no outlines. They stand for the missing ones and carry no name"""
+def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=()):
+    """ordinary low buildings for built-up blocks where the map has streets but few outlines. They stand for the missing ones and carry no name. large: outlines of big or tall buildings, whose open grounds stay open"""
     if cover is None: return []
     cap=cap or int(1500*max(1,(R/450)**2)); r=np.random.default_rng(seed); f=gr.f; hi=gr.hi; P=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); occ=np.zeros((hi,hi),np.uint8); no=np.zeros((hi,hi),np.uint8)
     for q in rings: cv2.fillPoly(occ,[P(q)],1,cv2.LINE_8,4)
     for q in avoid: cv2.fillPoly(no,[P(q)],1,cv2.LINE_8,4)
     ax=(np.arange(hi//4)+.5)/(hi//4)*2*R-R; X,Y=np.meshgrid(ax,ax[::-1]); built=cv2.resize(cover.at('built',X,Y).astype(np.float32),(hi,hi))>.6; street=gr.M['road']>0
-    land_=built&~street&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['green']==0)&(gr.M['soil']==0)&(no==0); s=34*f/4; small=lambda a:cv2.resize(a.astype(np.float32),(hi//4,hi//4),interpolation=cv2.INTER_AREA); cov=gaussian_filter(small(occ),s)/np.maximum(gaussian_filter(small(built&~street),s),.05); empty=cv2.resize((cov<.13).astype(np.float32),(hi,hi))>.5
+    land_=built&~street&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['green']==0)&(gr.M['soil']==0)&(no==0); s=34*f/4; small=lambda a:cv2.resize(a.astype(np.float32),(hi//4,hi//4),interpolation=cv2.INTER_AREA); cov=gaussian_filter(small(occ),s)/np.maximum(gaussian_filter(small(built&~street),s),.05); wideb=np.zeros((hi,hi),np.uint8); [cv2.fillPoly(wideb,[P(q)],1,cv2.LINE_8,4) for q in large]; near=small(distance_transform_edt(wideb==0)/f)<38 if len(large) else np.zeros(cov.shape,bool); empty=cv2.resize((cov<np.where(near,.13,.27)).astype(np.float32),(hi,hi))>.5
     way=distance_transform_edt(~street)/f; gy,gx=np.gradient(gaussian_filter(way,3*f)); free=land_&(distance_transform_edt(occ==0)/f>1.6)&(way>1.4); w=np.nonzero(free&empty&(way>4)&(way<46)); out=[]
     if not len(w[0]): return out
     k=r.permutation(len(w[0]))[:60000]; i,j=w[0][k],w[1][k]; o=np.argsort(np.round(way[i,j]/9)+r.random(len(k))*.3); wide=np.zeros((hi,hi),np.uint8)
     for kd,q in gr.lines:
         if W_[kd]>=11: cv2.polylines(wide,[P(q)],False,1,max(1,int(26*2*f)),cv2.LINE_8,4)
     u=np.linspace(-.5,.5,7); U,V=map(np.ravel,np.meshgrid(u,u))
-    for a,b in zip(i[o],j[o]):
+    for k_,(a,b) in enumerate([*zip(i[o],j[o])]*2):
         if not free[a,b]: continue
-        big=wide[a,b]>0; lw,ld=(r.uniform(12,20),r.uniform(11,16)) if big else (r.uniform(8,12.5),r.uniform(8,11.5)); n=np.array([gx[a,b],-gy[a,b]]); n/=np.linalg.norm(n)+1e-9; t=np.array([n[1],-n[0]]); q=(U[:,None]*(lw+1.6)*t+V[:,None]*(ld+1.6)*n)*f; ii=np.round(a-q[:,1]).astype(int); jj=np.round(b+q[:,0]).astype(int)
+        late=k_>=len(o); big=wide[a,b]>0 and not late; lw,ld=(r.uniform(12,20),r.uniform(11,16)) if big else (r.uniform(8,12.5),r.uniform(8,11.5)) if not late else (r.uniform(6.5,9),r.uniform(6,8.5)); n=np.array([gx[a,b],-gy[a,b]]); n/=np.linalg.norm(n)+1e-9; t=np.array([n[1],-n[0]]); q=(U[:,None]*(lw+1.6)*t+V[:,None]*(ld+1.6)*n)*f; ii=np.round(a-q[:,1]).astype(int); jj=np.round(b+q[:,0]).astype(int)
         if ii.min()<0 or jj.min()<0 or ii.max()>=hi or jj.max()>=hi or not free[ii,jj].all(): continue
         c=np.array([b/f-R,R-a/f]); g=np.array([c+t*sx*lw/2+n*sy*ld/2 for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]); g=g if area(g)>0 else g[::-1]; e=np.array([c+t*sx*(lw/2+.8)+n*sy*(ld/2+.8) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]); fr=free.view(np.uint8); cv2.fillPoly(fr,[P(e)],0,cv2.LINE_8,4)
         out.append(dict(b=dict(osm=f'fill/{len(out)*7919+1}',kind='yes' if big else 'house',height=float(np.round(r.uniform(10,21) if big else r.choice([4.2,7.2,7.4,10.2],p=[.25,.35,.2,.2])+r.uniform(-.4,.5),1))),q=g))
         if len(out)>=cap: break
     return out
+def outcrops(S,rel,gr,R,rings,seed=4):
+    """bare rock drawn on the map: slabs swelling a little above the soil, with joints. The outline is surveyed, the relief on it is not"""
+    from landmarks import field
+    r=np.random.default_rng(seed); nz=[gaussian_filter(r.normal(size=(128,128)),1.5,mode='wrap') for _ in range(2)]; nz=[v/v.std() for v in nz]; at=lambda v,X,Y,w:map_coordinates(v,[(X/w)%127,(Y/w)%127],order=1,mode='wrap'); f_=gr.f
+    for q in rings:
+        q=np.clip(np.asarray(q,float),-R+5,R-5); a=abs(area(q))
+        if a<25: continue
+        s=np.sqrt(a); cell=float(np.clip(s/16,1.4,4.5)); up=min(6.5,s*.13)
+        def f(t,X,Y,D): u,v=at(nz[0],X,Y,9.),at(nz[1],X,Y,3.6); e=np.clip(D/(cell*1.5),0,1); return rel.at(X,Y)-.5+e*(.8+up*np.clip(D/(s*.22),0,1)**.55*(.62+.24*np.round(u*1.6)/1.6)+.30*np.abs(v))
+        m=field(q,cell,f,'slabrock',-9999.)
+        for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.6
+        S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*f_*16).astype(np.int32)]; [cv2.fillPoly(gr.M[k],z,v,cv2.LINE_8,4) for k,v in(('green',0),('forest',0),('meadow',0),('soil',1))]
+    gr.planes()
 def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
     """simplified buildings on built-up land outside the detailed square"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]

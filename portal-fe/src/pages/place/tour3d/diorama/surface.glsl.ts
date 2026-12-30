@@ -52,7 +52,7 @@ vec3 facade(vec3 c,float r,vec4 n1,vec4 st){
 vec2 crowns(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 best=vec2(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); float a=h1(i+g),b=h1(i+g+31.7); vec2 d=g+.5+(vec2(a,b)-.5)*.8-f; float h=(1.-dot(d,d)*mix(1.35,2.4,a))*mix(.72,1.,b); if(h>best.x) best=vec2(h,fract(a*7.3+b)); } return best; }
 vec3 cliff(vec3 c,vec3 N,vec4 n1,vec4 n2){ // bedrock: vertical joints, tilted beds, moss on ledges, dark damp streaks
   vec2 h=normalize(N.xy+1e-4), u=vec2(dot(vP.xy,vec2(-h.y,h.x)),vP.z); vec4 a=texture(uNz,u*vec2(.095,.012)+.13), b=texture(uNz,vec2(u.x*.017,u.y*.11+u.x*.012)), d=texture(uNz,vP.xy*.021+vP.z*.017); float jt=smoothstep(.30,.46,a.y), bd=smoothstep(.34,.48,b.y); float f=1.-R01(max(fwidth(u.x),fwidth(u.y)),.5,4.);
-  c=mix(c*.74,c*1.16,R01(d.x,.3,.7)); c=mix(c,L(vec3(146.,136.,118.)),R01(d.y,.55,.8)*.5); c*=mix(1.,mix(.46,1.,jt)*mix(.66,1.,bd),f*.85+.15)*(.72+.56*n2.z); c=mix(c,L(vec3(58.,56.,52.)),R01(texture(uNz,u*vec2(.045,.006)).x,.56,.78)*.5); c=mix(c,L(vec3(70.,82.,44.)),smoothstep(.35,.75,N.z)*R01(d.z,.35,.6)*.85);
+  c=mix(c*.74,c*1.16,R01(d.x,.3,.7)); c=mix(c,L(vec3(146.,136.,118.)),R01(d.y,.55,.8)*.5); c*=mix(1.,mix(.46,1.,jt)*mix(.66,1.,bd),f*.85+.15)*(.72+.56*n2.z); c=mix(c,L(vec3(58.,56.,52.)),R01(texture(uNz,u*vec2(.045,.006)).x,.56,.78)*.5); c=mix(c,L(vec3(70.,82.,44.)),smoothstep(.35,.75,N.z)*R01(d.z,.35,.6)*(vB.y>.5?.22:.85));
   gH=(jt*.30+bd*.18)*f+n1.y*.12+n2.z*.02; gHs=1.; gRough=.95; return c; }
 vec3 sward(vec4 n0,vec4 n1,vec4 n2,float px){ vec3 gc=mix(L(vec3(66.,86.,40.)),L(vec3(94.,105.,56.)),R01(n0.y,.3,.7)); gc*=.62+.76*mix(n2.z,.5,R01(px,.03,.3)); gc=mix(gc,L(vec3(70.,84.,40.)),R01(n1.x,.55,.8)*.5); { vec4 bd=texture(uNz,vP.xy*2.7); float nb=1.-R01(px,.004,.03); gc*=mix(1.,.55+.9*bd.z,nb); gc=mix(gc,L(vec3(150.,142.,92.)),R01(bd.y,.62,.85)*.35*nb); } if(uSeason>2.5) gc=mix(gc,L(vec3(150.,140.,112.)),.85); else if(uSeason>1.5) gc=mix(gc,L(vec3(150.,134.,70.)),.5); return gc; }
 vec3 ground(vec3 N,vec4 n0,vec4 n1,vec4 n2){
@@ -98,7 +98,7 @@ vec3 dColor(vec3 N){
   if(kd==23) return ground(N,n0,n1,n2);
   if(kd==24){ c*=mix(.8,1.1,r)*(.86+.28*n1.x); c=mix(c,L(vec3(110.,106.,98.)),R01(st.y,.5,.8)*.5*(1.-aN.z)); gRough=vB.y>.5?.42:.82; gMirror=vB.y>.5?.12:0.; if(vB.y>1.5){ gMetal=c*1.5; gMirror=0.; gRough=.34; c*=.42; } return c; }
   if(kd==25){ gMirror=.9; gRough=.06; gH=(n1.w+n1.y)*.03; gHs=1.; return c; }
-  if(kd==26){ gMirror=.8; gRough=.08; return c; }
+  if(kd==26){ gMirror=.8; gRough=.08; if(vB.y>.5){ float lf=R01(texture(uNz,vec2(vP.x+vP.y,vP.z)*.055).x*.6+n1.y*.4,.40,.62)*(1.-.75*aN.z); c=mix(c*mix(.86,1.1,r),L(vec3(74.,98.,62.)),lf*.42); gMirror=.62; gRough=.12; } return c; }
   if(kd==27) return cliff(c,N,n1,n2);
   if(kd==30){ vec4 f=texture(uNz,vec2((vP.x+vP.y)*.55,vP.z*.035)), g=texture(uNz,vec2((vP.x+vP.y)*1.7,vP.z*.09)); float w=f.y*.6+g.y*.4; c=mix(L(vec3(120.,142.,142.)),c,smoothstep(.34,.54,w)); gH=w*.12; gHs=1.; gRough=.5; return c; }
   if(kd==31){ float px=max(fwidth(vP.x),fwidth(vP.y))*.7; gH=n2.z*.012+n1.y*.03; gHs=1.-R01(px,.2,1.5); gRough=.94; return sward(texture(uNz,vP.xy*.021),texture(uNz,vP.xy*.13+.37),texture(uNz,vP.xy*.9+.11),px)*.92; }

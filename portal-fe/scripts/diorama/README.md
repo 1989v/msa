@@ -68,6 +68,7 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
 
+| `rock` | 지도에 그려진 바위 면의 외곽선. 산비탈에 드러난 바위를 만든다 |
 | `plant` | 직접 심는 나무. `[동, 북, 잎 종류, 크기]` 또는 가로수 `{line, off, step, leaf, scale}` |
 
 좌표는 지도 중심에서 잰 미터다. 동쪽과 북쪽이 양수다.

@@ -293,7 +293,7 @@ def ddp(ring,h=29.):
     """one continuous aluminium skin: rounded edges, a slow swell along the length"""
     S=H.Scene(); q=np.asarray(ring); L=np.abs(q).max(); f=lambda t,X,Y,D:h*(.46+.30*np.sin(X/L*2.3+.6)*np.cos(Y/L*1.7-.3)+.30*np.clip(t*1.3,0,1))*(1-(1-np.clip(D/15,0,1))**2.4)**.5+.4; S.m['skin']=field(q,2.4,f,'panel',rnd=.62); return S,None,[pt('alu',*(q[np.argmin(q[:,1])]*[.92,.9]),6)]
 def lens(ring,h,mat='facade_glass',ribs=True):
-    S=H.Scene(); q=np.asarray(ring); g=S.g('b'); prism(g,q*1.06,-1.5,1.2,'concrete','slab'); f=lambda t,X,Y,D:1.2+h*(1-(1-np.clip(t*1.15,0,1))**2.2)**.5; b=field(q,1.6,f,'glass',1.2); S.m['skin']=b
+    S=H.Scene(); q=np.asarray(ring); g=S.g('b'); prism(g,q*1.06,-1.5,1.2,'concrete','slab'); f=lambda t,X,Y,D:1.2+h*(1-(1-np.clip(t*1.15,0,1))**2.2)**.5; b=field(q,1.6,f,'pane',1.2); S.m['skin']=b
     if ribs:
         c=q.mean(0)
         for i in range(0,len(q),max(1,len(q)//26)): a=q[i]; t=np.linspace(0,.8,7); p=np.c_[a+(c-a)*t[:,None],1.25+h*(1-(1-np.clip(t*1.15,0,1))**2.2)**.5+.12]; sweep(g,np.array([(-.14,-.1),(.14,-.1),(.14,.1),(-.14,.1)]),p,I['white'])
@@ -305,7 +305,7 @@ def tribowl():
     prism(g,ring_(3,13,np.pi/2),17.6,18.9,'metal'); [bar(g,(np.cos(a)*24,np.sin(a)*24,.2),(np.cos(a)*11,np.sin(a)*11,5.),.35,'metal',6) for a in(-.6,)]; return S,None,[]
 def glasshouse(r=48.,h=28.):
     """round glasshouse whose roof dips in the middle, on a fan of white steel"""
-    S=H.Scene(); g=S.g('b'); lathe(g,[(r,-.5),(r,2.2)],36,I['granite'],smooth=False); n=14; th=np.arange(n*4+1)/(n*4)*2*np.pi; rim=h*(1+.10*np.cos(th*3+.4)); A=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,z*rim/h] for k,z in((.965,2.2),(1.0,h*.6),(1.06,h))]); grid(g,A,I['glass'],smooth=False,flip=True); R=[1.06,.86,.66,.46,.26,.06]; B=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,rim*(1-.36*(1-(k/1.06)**1.6))] for k in R]); grid(g,B,I['white'],smooth=True); grid(g,B-[0,0,1.2],I['glass'],smooth=True,flip=True)
+    S=H.Scene(); g=S.g('b'); lathe(g,[(r,-.5),(r,2.2)],36,I['granite'],smooth=False); n=14; th=np.arange(n*4+1)/(n*4)*2*np.pi; rim=h*(1+.10*np.cos(th*3+.4)); A=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,z*rim/h] for k,z in((.965,2.2),(1.0,h*.6),(1.06,h))]); grid(g,A,I['pane'],smooth=False,flip=True); R=[1.06,.86,.66,.46,.26,.06]; B=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,rim*(1-.36*(1-(k/1.06)**1.6))] for k in R]); grid(g,B,I['white'],smooth=True); grid(g,B-[0,0,1.2],I['pane'],smooth=True,flip=True)
     for j in range(0,n*4,2): sweep(g,np.array([(-.16,-.3),(.16,-.3),(.16,.3),(-.16,.3)]),A[:,j],I['white']); sweep(g,np.array([(-.14,-.18),(.14,-.18),(.14,.18),(-.14,.18)]),B[:,j]+[0,0,.2],I['metal'])
     for k in range(1,6): b=B[k]+[0,0,.2]; sweep(g,np.array([(-.12,-.14),(.12,-.14),(.12,.14),(-.12,.14)]),b,I['metal'],cap=False)
     for zz in(.35,.7): p=A[0]*(1-zz)+A[2]*zz; sweep(g,np.array([(-.1,-.12),(.1,-.12),(.1,.12),(-.1,.12)]),p*[1.012,1.012,1],I['white'],cap=False)
@@ -405,12 +405,14 @@ def fall(w=12.,h=22.,cliff=70.,pool=16.,seed=2,twin=False):
     c=np.array([0,foot-pool*.80]); a=ring_(40,1)*(1+.10*gaussian_filter(r.normal(size=40),2,mode='wrap')[:,None]*3); prism(g,a*[pool*1.35,pool]+c,-.8,.10,'water','water')
     for i in range(34): t=r.uniform(0,2*np.pi); b=r.uniform(.5,2.1); p=c+np.array([np.cos(t)*pool*1.35,np.sin(t)*pool])*r.uniform(.94,1.18); m=M(); lathe(m,[(b,-.6),(b*1.05,b*.25),(b*.7,b*.62),(b*.12,b*.78)],8,I['cliff'],smooth=False); g.merge(m,T((*p,0),rz=r.random()*6,s=(1,r.uniform(.6,1),1)))
     return S,None,[]
-def villa(ring,h=8.,floors=2,wall='granite',bay=3.6,rise=3.2,roof='tile'):
-    """detached house of two storeys under a hipped tile roof with wide eaves"""
-    q=np.asarray(ring,float); S,_,_=gallery(ring,h,floors,bay,wall,.36,5.); g=S.g('roof'); c,(w,d),an=cv2.minAreaRect(q.astype(np.float32)); an=np.radians(an)
-    if w<d: w,d,an=d,w,an+np.pi/2
-    W=T((c[0],c[1],h+.95),rz=an); a,b=w/2+1.3,d/2+1.3; e=max(.1,a-b); f=lambda P,m:g.add(np.array(P)@W[:3,:3].T+W[:3,3],[list(range(len(P)))],[[(p[0],np.hypot(p[1],p[2]*1.2)) if abs(P[0][1]-P[1][1])<1e-6 else (p[1],np.hypot(p[0]-a,p[2]*1.2)) for p in P]],I[m],.4)
-    f([(-a,-b,0),(a,-b,0),(e,0,rise),(-e,0,rise)],roof); f([(a,b,0),(-a,b,0),(-e,0,rise),(e,0,rise)],roof); f([(a,-b,0),(a,b,0),(e,0,rise)],roof); f([(-a,b,0),(-a,-b,0),(-e,0,rise)],roof); f([(-a,b,-.02),(a,b,-.02),(a,-b,-.02),(-a,-b,-.02)],'white'); box(g,(0,0,-.16),(2*a,2*b,.26),0,I['white'],T=W); box(g,(0,0,rise+.05),(2*e+.4,.45,.35),0,I[roof],T=W); return S,None,[]
+def villa(ring,h=8.,floors=2,wall='granite',bay=3.6,rise=3.2,roof='tile',over=1.3):
+    """house of a few storeys under hipped tile roofs, one for each wing of the plan"""
+    from place import wings
+    q=np.asarray(ring,float); S,_,_=gallery(ring,h,floors,bay,wall,.36,5.); g=S.g('roof'); K=wings(q,mind=4.5,minw=4.5) or [(*cv2.minAreaRect(q.astype(np.float32))[0],*sorted(cv2.minAreaRect(q.astype(np.float32))[1])[::-1],0)]; dm=max(k[3] for k in K)
+    for i,(cx,cy,w,d,an) in enumerate(K):
+        up=rise*(d/dm)**.8; W=T((cx,cy,h+.95-.03*i),rz=an); a,b=w/2+over,d/2+over; e=max(.1,a-b); f=lambda P,m:g.add(np.array(P)@W[:3,:3].T+W[:3,3],[list(range(len(P)))],[[(p[0],np.hypot(p[1],p[2]*1.2)) if abs(P[0][1]-P[1][1])<1e-6 else (p[1],np.hypot(p[0]-a,p[2]*1.2)) for p in P]],I[m],.4)
+        f([(-a,-b,0),(a,-b,0),(e,0,up),(-e,0,up)],roof); f([(a,b,0),(-a,b,0),(-e,0,up),(e,0,up)],roof); f([(a,-b,0),(a,b,0),(e,0,up)],roof); f([(-a,b,0),(-a,-b,0),(-e,0,up)],roof); f([(-a,b,-.02),(a,b,-.02),(a,-b,-.02),(-a,-b,-.02)],'white'); box(g,(0,0,-.16),(2*a,2*b,.26),0,I['white'],T=W); box(g,(0,0,up+.05),(2*e+.4,.45,.35),0,I[roof],T=W)
+    return S,None,[]
 def lookout(r=5.6,h=28.,deck=2):
     """round viewing tower: plain shaft with slit windows, glazed decks under a flat cap"""
     S=H.Scene(); g=S.g('b'); hd=deck*4.2; z=h-hd-1.2; lathe(g,[(r*1.5,-2),(r*1.5,.5)],36,I['granite'],smooth=False); lathe(g,[(r*.72,0),(r*.72,z-2.4)],32,I['white'],cap=False); lathe(g,[(r*.72,z-2.5),(r*1.02,z)],32,I['white'],cap=False); lathe(g,[(r,z),(r,z+hd)],32,I['glass'],cap=False,smooth=False); lathe(g,[(r*1.12,z+hd),(r*1.12,z+hd+.9),(r*.9,z+hd+1.2)],32,I['white'],smooth=False)
@@ -514,8 +516,8 @@ def mass(ring,h,mat='granite',top='roof_grey',band=4.2,fins=0.):
     S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); prism(g,q,-1,h,mat,top); c=q.mean(0)
     for z in np.arange(band,h,band): prism(g,c+(q-c)*1.003,z-.25,z,'stone','stone')
     prism(g,c+(q-c)*1.006,h,h+.9,mat,top); return S,None,[]
-def gallery(ring,h,floors=3,bay=5.4,wall='granite',glass=.34,door=9.,top='roof_grey'):
-    """public building with a mapped outline: stone cladding in panels, recessed windows by bay and floor, glazed entrance with a canopy on the side that faces the front"""
+def gallery(ring,h,floors=3,bay=5.4,wall='granite',glass=.34,door=9.,top='roof_grey',piers=0.,eave=0.,portal=0,steps=0):
+    """public building with a mapped outline: stone cladding in panels, recessed windows by bay and floor, glazed entrance with a canopy on the side that faces the front. piers: depth of full-height piers between the bays; eave: reach of a flat roof slab; portal: number of tall arches in a projecting centre bay; steps: height of a broad stair"""
     S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); q=q if area(q)>0 else q[::-1]; n=len(q); fh=h/floors; prism(g,q,-2.5,.02,'granite','granite'); prism(g,q,h-.02,h,wall,top); d_=np.roll(q,-1,0)-q; best=int(np.argmax(np.maximum(d_[:,0],0)**2/(np.linalg.norm(d_,axis=1)+1e-9)))  # the longest side whose outward normal is the front
     for i in range(n):
         a,b=q[i],q[(i+1)%n]; L=np.linalg.norm(b-a); e=(b-a)/(L+1e-9); o=np.array([e[1],-e[0]]); W=frame((*a,0),(*e,0),(*-o,0),(0,0,1)); m=max(1,int(round(L/bay))); w=L/m
@@ -528,7 +530,14 @@ def gallery(ring,h,floors=3,bay=5.4,wall='granite',glass=.34,door=9.,top='roof_g
                 Q=lambda P,mt:g.add(np.array(P)@W[:3,:3].T+W[:3,3],[[0,1,2,3]],None,I[mt],.5); Q([(u0,0,v0),(u1,0,v0),(u1,d,v0),(u0,d,v0)],'stone'); Q([(u0,d,v1),(u1,d,v1),(u1,0,v1),(u0,0,v1)],'stone'); Q([(u0,0,v0),(u0,d,v0),(u0,d,v1),(u0,0,v1)],'stone'); Q([(u1,d,v0),(u1,0,v0),(u1,0,v1),(u1,d,v1)],'stone'); Q([(u0,d,v0),(u1,d,v0),(u1,d,v1),(u0,d,v1)],'glass')
                 for y in((v0+hh*.66,) if not into else (v0+2.5,)): box(g,(c,d-.05,y),(ww,.08,.09),0,I['metal'],T=W)
                 for x in((c,) if ww<2.6 else (u0+ww/3,u0+2*ww/3)): box(g,(x,d-.05,(v0+v1)/2),(.08,.08,hh),0,I['metal'],T=W)
-        if i==best: box(g,(L/2,-1.7,fh*.88),(min(L*.8,door+3),3.6,.34),0,I['metal'],T=W); [box(g,(L/2+s*min(L*.36,door/2+.9),-3.2,fh*.44),(.32,.32,fh*.88),0,I['metal'],T=W) for s in(-1,1)]; box(g,(L/2,-2.4,.08),(door+6,5.2,.36),0,I['granite'],T=W)
+        if piers and L>bay*.8: [box(g,(j*w,-piers/2+.05,h/2),(min(1.1,w*.2),piers+.1,h),0,I[wall],T=W) for j in range(m+1)]
+        if eave: out=eave+piers; box(g,(L/2,-out/2+.2,h+.42+.012*(i%5)),(L+2*out,out+.6,.95),0,I['white' if wall=='white' else 'stone'],T=W)
+        if i==best and steps:
+            for k in range(int(steps/.17)): box(g,(L/2,-piers-.5-.36*k,steps-.17*k-.9),(door+7+.5*k,1.2,1.8),0,I['granite'],T=W)
+        if i==best and portal:
+            pw=door+4; pd=2.6; ph=h+1.4; box(g,(L/2,-pd/2,ph/2-.6),(pw,pd,ph+1.2),0,I[wall],T=W); box(g,(L/2,-pd/2,ph+.2),(pw+.9,pd+.9,.55),0,I['stone'],T=W); aw=pw/portal*.62; P_=W@T((0,-pd,0))
+            [window(g,P_,L/2+pw*((k+.5)/portal-.5),-.03,.1,aw,h*.56,'dark','stone','arch',.3) for k in range(portal)]; [window(g,P_,L/2+pw*((k+.5)/portal-.5),-.03,h*.70,aw*.7,h*.18,'glass','stone','rect',.2,1) for k in range(portal)]
+        elif i==best: box(g,(L/2,-1.7,fh*.88),(min(L*.8,door+3),3.6,.34),0,I['metal'],T=W); [box(g,(L/2+s*min(L*.36,door/2+.9),-3.2,fh*.44),(.32,.32,fh*.88),0,I['metal'],T=W) for s in(-1,1)]; box(g,(L/2,-2.4,.08),(door+6,5.2,.36),0,I['granite'],T=W)
     [box(g,(0,0,0),(np.linalg.norm(b-a),.36,.95),0,I[wall],T=T((*((a+b)/2+np.array([(b-a)[1],-(b-a)[0]])/np.linalg.norm(b-a)*-.18),h+.45),rz=np.arctan2((b-a)[1],(b-a)[0]))) for a,b in zip(q,np.roll(q,-1,0)) if np.linalg.norm(b-a)>.5]; c,(w,d),an=cv2.minAreaRect(q.astype(np.float32)); r=np.random.default_rng(int(abs(q).sum())); an=np.radians(an)
     for _ in range(int(min(9,2+area(q)/600))):
         p=np.array(c)+np.array([np.cos(an),np.sin(an)])*w*r.uniform(-.32,.32)+np.array([-np.sin(an),np.cos(an)])*d*r.uniform(-.3,.3)
@@ -571,7 +580,8 @@ def place(L,lat,lon,R,d):
         F,N,P=MAKE[l['make']](**a); t=np.radians(l.get('turn',-90))+np.pi/2; r=l.get('r') or max(float(np.abs(np.concatenate(m.v)[:,:2]).max()) for m in F.m.values() if m.v)
         foot=None
         if l['make'] not in('arcade','boardwalk','suspension','ring_wall','fall','rocks','stair_bridge','bridge','footbridge','ranks','court') and l.get('clear',True): v=np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v]); c_,s_=np.cos(t),np.sin(t); foot=cv2.convexHull((v@np.array([[c_,s_],[-s_,c_]])+[x,y]).astype(np.float32))
-        out.append(dict(id=l['id'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=[ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]] if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
+        hull=lambda:cv2.convexHull((np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v])@np.array([[np.cos(t),np.sin(t)],[-np.sin(t),np.cos(t)]])+[x,y]).astype(np.float32))[:,0].astype(float)
+        out.append(dict(id=l['id'],make=l['make'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=([hull()] if l['make']=='arcade' else [ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]]) if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
     return out
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
