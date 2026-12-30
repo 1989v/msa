@@ -67,6 +67,8 @@ RUN node scripts/strip-html-comments.mjs
 # 롤링 중 섞인 파드, 배포 전에 열어 둔 탭이 404 를 받는다. CI 가 직전 이미지에서 .prev-release/ 로 풀어 둔다
 # (없으면 이번 것만 남긴다). 목록은 서빙 루트 밖에 둔다.
 RUN node scripts/retain-assets.mjs .prev-release dist/assets dist-releases "${GIT_SHA}" && node scripts/check-support-bundle.mjs
+# 합쳐진 자산 전부에 br 사본을 만든다. 직전 릴리스 몫은 그 이미지의 사본을 가져다 쓴다(없으면 새로 압축한다).
+RUN node --test scripts/precompress-assets.test.mjs && node scripts/precompress-assets.mjs dist/assets .prev-release/assets
 
 # Isolate immutable regional payloads only after all normal build transforms.
 # A volatile shell/runtime rebuild can reuse this complete final-image layer.
