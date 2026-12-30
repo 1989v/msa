@@ -3,6 +3,7 @@ import { nearbyCandidates, pointTitle, useHeading } from './heading';
 import type { LocationFix } from './location';
 import { distanceBearing } from './location';
 import { localizedPointTitle } from './guide-locales';
+import { useGuideProgress } from './guideProgress';
 import { fieldGuideText } from './fieldGuideCopy';
 import type { GuideLang } from './regionLabel';
 import type { Site } from './types';
@@ -27,19 +28,7 @@ export default function NearbyGuide({
 }) {
   const tr = (ko: string, english: string) => fieldGuideText(lang, ko, english);
   const title = (point: Site['points'][number]) => localizedPointTitle(point.id, lang) ?? pointTitle(point, lang === 'en');
-  const progressKey = `tour-guide-visited:${site.id}`;
-  const [progress, setProgress] = useState<{key: string; ids: string[]}>(() => {
-    try { const ids: unknown = JSON.parse(localStorage.getItem(progressKey) ?? '[]'); return {key: progressKey, ids: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && site.points.some(p => p.id === id)) : []}; } catch { return {key: progressKey, ids: []}; }
-  });
-  useEffect(() => {
-    try { const ids: unknown = JSON.parse(localStorage.getItem(progressKey) ?? '[]'); setProgress({key: progressKey, ids: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && site.points.some(p => p.id === id)) : []}); } catch { setProgress({key: progressKey, ids: []}); }
-  }, [progressKey, site.points]);
-  const visited = progress.key === progressKey ? progress.ids : [];
-  const toggleVisited = (id: string) => {
-    const ids = visited.includes(id) ? visited.filter(p => p !== id) : [...visited, id];
-    setProgress({key: progressKey, ids});
-    try { localStorage.setItem(progressKey, JSON.stringify(ids)); } catch { /* Session progress still works when storage is blocked. */ }
-  };
+  const {visited,toggleVisited} = useGuideProgress(site);
   const direction = useHeading();
   const stopDirection = direction.stop;
   useEffect(() => {

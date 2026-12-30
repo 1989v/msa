@@ -1,3 +1,5 @@
+import GuideSequence from './GuideSequence';
+import GuideVisitTips from './GuideVisitTips';
 import destinationNames from '../travel/names.json';
 import GuideMapBoundary from './GuideMapBoundary';
 import { guideIntroEn } from './guide-intro-en';
@@ -221,6 +223,8 @@ export default function TourViewer({
       </div>
       </div>
       <div className="tour3d-guide-panel">
+      <GuideVisitTips attraction={introduction} lang={displayLang} />
+      <GuideSequence key={site.id} site={site} lang={displayLang} selected={selected} onSelect={onSelect} />
       {point ? <article ref={article} tabIndex={-1} aria-label={en ? t('Selected place guide') : '선택한 장소 설명'}>
         <button type="button" className="tour3d-back" onClick={() => { select(''); search.current?.focus(); }}><ArrowLeft size={16} />{en ? t('All places') : '장소 목록'}</button>
         <p className="tour3d-eyebrow">{en ? t('PLACE GUIDE') : '장소 해설'}</p>

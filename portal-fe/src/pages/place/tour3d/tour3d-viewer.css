@@ -121,3 +121,18 @@
 .tour3d-viewer .tour3d-nearby ol { padding-inline-start: 1.5rem; margin: 12px 0; }
 .tour3d-viewer .tour3d-nearby li { padding: 4px 0; }
 .tour3d-viewer .tour3d-nearby li::marker { color: var(--ko-text-secondary); }
+
+.tour3d-viewer .tour3d-sequence, .tour3d-viewer .tour3d-visit-tips { padding: 12px; margin-block-end: 16px; border: 1px solid var(--ko-border-subtle); border-radius: 12px; background: var(--ko-surface-1); }
+.tour3d-viewer .tour3d-sequence h3 { margin: 0 0 8px; font-size: 1rem; }
+.tour3d-viewer .tour3d-sequence p { margin: 8px 0; font-size: .8rem; }
+.tour3d-viewer .tour3d-sequence-note { color: var(--ko-text-secondary); line-height: 1.5; }
+.tour3d-viewer .tour3d-sequence label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tour3d-viewer .tour3d-sequence button, .tour3d-viewer .tour3d-sequence select { min-height: 44px; max-width: 100%; padding: 6px 10px; font: inherit; }
+.tour3d-viewer .tour3d-sequence-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour3d-viewer .tour3d-sequence ol { max-height: 200px; overflow-y: auto; padding-inline-start: 1.5rem; }
+.tour3d-viewer .tour3d-sequence li { padding-block: 3px; }
+.tour3d-viewer .tour3d-sequence [aria-current="step"] { border-color: var(--ko-accent-primary); font-weight: 700; }
+.tour3d-viewer .tour3d-sequence [aria-pressed="true"] { box-shadow: inset 3px 0 var(--ko-accent-primary); }
+.tour3d-viewer .tour3d-visit-tips dl { margin-bottom: 0; }
+.tour3d-viewer .tour3d-visit-tips dt { font-weight: 700; font-size: .8rem; }
+.tour3d-viewer .tour3d-visit-tips dd { margin: 4px 0 12px; white-space: pre-line; line-height: 1.6; font-size: .85rem; }
