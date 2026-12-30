@@ -48,3 +48,9 @@ it('does not check while another modal occludes the detail and never prompts aft
  permission.mockResolvedValue({state:'denied'});renderHook(()=>useTravelObservation({id:'21'},'Palace'));
  await waitFor(()=>expect(permission).toHaveBeenCalled());expect(getPosition).not.toHaveBeenCalled();expect(readTravelRecords().records).toEqual([]);
 });
+it('retries a failed check only once with already granted permission without renewing tab expiry',async()=>{
+ const {result}=renderHook(()=>useTravelObservation({id:'1'},'Palace'));act(()=>result.current.enable());await waitFor(()=>expect(getPosition).toHaveBeenCalledOnce());act(()=>failures[0]({code:2} as GeolocationPositionError));const expiry=sessionStorage.getItem(RECORD_OPT_IN_KEY);expect(result.current.canRetry).toBe(true);act(()=>result.current.retry());await waitFor(()=>expect(getPosition).toHaveBeenCalledTimes(2));expect(permission).toHaveBeenCalledOnce();expect(sessionStorage.getItem(RECORD_OPT_IN_KEY)).toBe(expiry);act(()=>failures[1]({code:2} as GeolocationPositionError));expect(result.current.canRetry).toBe(false);act(()=>result.current.retry());expect(getPosition).toHaveBeenCalledTimes(2);
+});
+it('retry never prompts for denied permission or accepts a late callback after stopping',async()=>{
+ const {result}=renderHook(()=>useTravelObservation({id:'1'},'Palace'));act(()=>result.current.enable());await waitFor(()=>expect(getPosition).toHaveBeenCalledOnce());act(()=>failures[0]({code:1} as GeolocationPositionError));permission.mockResolvedValue({state:'denied'});act(()=>result.current.retry());await waitFor(()=>expect(permission).toHaveBeenCalledOnce());expect(getPosition).toHaveBeenCalledOnce();act(()=>result.current.stop());act(()=>successes[0](position()));expect(readTravelRecords().records).toEqual([]);
+});

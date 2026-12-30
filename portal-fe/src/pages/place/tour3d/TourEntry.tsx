@@ -12,6 +12,7 @@ import type { Attraction, PlaceLang } from '../../../api/placeApi';
 import { siteInRegion } from './search';
 import { matchingSite, sites } from './catalogue';
 import type { Site } from './types';
+import type {GuideLang} from './regionLabel';
 const TourViewer = lazy(() => import('./TourViewer'));
 const hosts = new Set<symbol>();
 const subscribers = new Set<() => void>();
@@ -72,14 +73,14 @@ function Viewer({
   close,
 }: {
   site?: Site;
-  lang: PlaceLang;
+  lang: GuideLang;
   close: () => void;
 }) {
   return site ? (
     <Suspense
       fallback={
         <p role="status">
-          {lang === 'en' ? 'Loading 3D map…' : '3D 지도를 불러오는 중…'}
+          {lang === 'ja' ? '3D地図を読み込み中…' : lang === 'zh-CN' ? '正在加载3D地图…' : lang === 'en' ? 'Loading 3D map…' : '3D 지도를 불러오는 중…'}
         </p>
       }
     >
@@ -87,6 +88,8 @@ function Viewer({
     </Suspense>
   ) : null;
 }
+/** Host for localized detail routes that do not render the KO/EN attraction launcher. */
+export function LocalizedTourHost({lang}:{lang:GuideLang}){const tour=useTour();return <Viewer site={tour.site} lang={lang} close={tour.close}/>;}
 export function TourEntryIcon() {
   return (
     <svg

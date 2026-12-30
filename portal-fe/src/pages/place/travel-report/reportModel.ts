@@ -2,6 +2,7 @@ import {representativeCenter,siteAttractionId} from '../../../lib/placeCenters';
 import {projectVisitRoute} from '../PlaceVisitExtrasData';
 import {kstDay,type TravelRecord} from '../travel-records/records';
 import {observationKst,publicMapLinks} from '../travel-records/exportRecords';
+import {recordCopy} from '../travel-records/copy';
 import {regionLabel} from '../tour3d/regionLabel';
 import type {VisitStamp} from '../visitPassportStore';
 import type {TravelLang} from '../travel/paths';
@@ -44,5 +45,5 @@ export function reportMapLinks(entries:ReportEntry[]){
 }
 const safe=(value:string)=>value.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[\\`*_{}\[\]()<>#!|]/g,'\\$&');
 export function reportMarkdown(entries:ReportEntry[],lang:TravelLang,words:{title:string;note:string;observation:string;stamp:string;mapNote:string},captions:Record<string,string>={}){
- return [`# ${words.title}`,'',words.note,'',...reportDays(entries).flatMap(({day,entries:rows})=>[`## ${day}`,'',...rows.map(entry=>`${entries.indexOf(entry)+1}. ${safe(entry.label)}${entry.region?` · ${regionLabel(entry.region,lang)}`:''}\n${entry.observedAt?`   - ${words.observation}: ${observationKst(entry.observedAt)}\n`:''}${entry.stampedAt?`   - ${words.stamp}: ${observationKst(entry.stampedAt)}\n`:''}${captions[entry.key]?`   - ${safe(captions[entry.key])}\n`:''}`)]),'',words.mapNote,'',...reportMapLinks(entries).map((url,index)=>`- [Google Maps ${index+1}](${url})`),''].join('\n');
+ return [`# ${words.title}`,'',words.note,'',...reportDays(entries).flatMap(({day,entries:rows})=>[`## ${day}`,'',...rows.map(entry=>`${entries.indexOf(entry)+1}. ${safe(entry.label)}${entry.region?` · ${regionLabel(entry.region,lang)}`:''}\n${entry.observedAt?`   - ${words.observation}: ${observationKst(entry.observedAt)}\n`:''}${entry.stampedAt?`   - ${words.stamp}: ${observationKst(entry.stampedAt)}\n`:''}${captions[entry.key]?`   - ${safe(captions[entry.key])}\n`:''}`)]),'',words.mapNote,'',...reportMapLinks(entries).map((url,index)=>`- [Google Maps ${index+1}](${url})`),'',recordCopy[lang].google,'',recordCopy[lang].exportNote,''].join('\n');
 }

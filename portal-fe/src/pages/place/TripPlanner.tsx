@@ -42,6 +42,8 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   const [stampCount,setStampCount]=useState(0);
   useEffect(()=>{if(!editorOpen)return;const sync=()=>setStampCount(readVisits().entries.length);const storage=(event:StorageEvent)=>{if(event.key===null||event.key===VISIT_KEY)sync();};sync();window.addEventListener('place-visits-changed',sync);window.addEventListener('storage',storage);return()=>{window.removeEventListener('place-visits-changed',sync);window.removeEventListener('storage',storage);};},[editorOpen]);
   const body = useRef<HTMLDivElement>(null);
+  useEffect(()=>{const request=(event:Event)=>{if(event.defaultPrevented||!(event instanceof CustomEvent)||event.detail?.lang!==lang)return;event.preventDefault();setEditorOpen(true);chooseSection('records');setStops(read());setNotice('');setCopyFallback('');dialog.current?.showModal();};window.addEventListener('place-open-records',request);return()=>window.removeEventListener('place-open-records',request);});
+
   const identities = useRef(new WeakMap<TripStop, string>());
   const sequence = useRef(0);
   function identity(stop: TripStop) { let key = identities.current.get(stop); if (!key) { key = `visit-${++sequence.current}`; identities.current.set(stop, key); } return key; }
@@ -108,7 +110,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
     memoryTrip = next;
     setCopyFallback('');
     setStops(next);
-    try { localStorage.setItem(TRIP_KEY, JSON.stringify(next)); setStorageFailed(false); memoryUnsaved = false; memoryStorageBase = JSON.stringify(next); }
+    try { localStorage.setItem(TRIP_KEY, JSON.stringify(next)); setStorageFailed(false); memoryUnsaved = false; memoryStorageBase = JSON.stringify(next); window.dispatchEvent(new Event('place-trip-changed')); }
     catch { setStorageFailed(true); memoryUnsaved = true; }
   }
   function open() {

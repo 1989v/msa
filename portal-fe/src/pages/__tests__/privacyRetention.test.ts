@@ -270,5 +270,5 @@ describe('선택형 여행 기록 — 실제 저장·동의·내보내기와 일
 });
 
 it('distinguishes manual stamps and ephemeral photo/report exports',()=>{
- const text=privacyText();expect(text).toContain('방문 도장(수동 기록)');expect(text).toContain('7일 정리');expect(text).toContain('JPEG·PNG·WebP');expect(text).toContain('인쇄·PDF');expect(text).toContain('메타데이터');
+ const text=privacyText();expect(text).toContain('방문 도장(수동 기록)');expect(text).toContain('7일 정리');expect(text).toContain('JPEG·PNG·WebP');expect(text).toContain('인쇄·PDF');expect(text).toContain('메타데이터');expect(text).toContain('현장 모드에서 이미 허용된 권한으로 한 번 더 확인');expect(text).toContain('동의 만료 시각은 늘어나지 않습니다');
 });

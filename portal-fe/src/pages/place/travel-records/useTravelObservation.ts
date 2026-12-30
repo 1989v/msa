@@ -8,6 +8,8 @@ export function useTravelObservation(identity:PlaceIdentity,label:string){
  const enabled=useRecordSession();
  const center=representativeCenter(identity),key=`${identity.id??identity.siteId??''}/${center?.siteId??''}`;
  const explicit=useRef(false),generation=useRef(0),checked=useRef({key,done:false});
+ const retried=useRef(false);
+ const [attempt,setAttempt]=useState(0);
  const [status,setStatus]=useState<ObservationStatus>('idle');
  const [visible,setVisible]=useState(document.visibilityState==='visible');
  useEffect(()=>{
@@ -17,7 +19,7 @@ export function useTravelObservation(identity:PlaceIdentity,label:string){
  },[]);
  useEffect(()=>{
   const token=++generation.current,revision=observationRevision();
-  if(checked.current.key!==key)checked.current={key,done:false};
+  if(checked.current.key!==key){checked.current={key,done:false};retried.current=false;}
   if(!enabled){setStatus('idle');return;}
   if(!visible||!center||checked.current.done)return;
   const mayPrompt=explicit.current;explicit.current=false;
@@ -42,6 +44,8 @@ export function useTravelObservation(identity:PlaceIdentity,label:string){
   return()=>{generation.current++;};
   // Identity keys bind one fresh check to each opened public attraction.
   // eslint-disable-next-line react-hooks/exhaustive-deps
- },[enabled,visible,key]);
- return {enabled,status,supported:!!center,enable:()=>{checked.current={key,done:false};explicit.current=true;setRecordingEnabled(true);},stop:()=>{explicit.current=false;generation.current++;setRecordingEnabled(false);}};
+ },[enabled,visible,key,attempt]);
+ const canRetry=enabled&&visible&&!retried.current&&['outside','unavailable','permission','denied','hidden'].includes(status);
+ const retry=()=>{if(!canRetry||!recordingEnabled()||document.visibilityState!=='visible')return;retried.current=true;explicit.current=false;checked.current={key,done:false};setAttempt(value=>value+1);};
+ return {enabled,status,canRetry,retry,supported:!!center,enable:()=>{checked.current={key,done:false};explicit.current=true;setRecordingEnabled(true);},stop:()=>{explicit.current=false;generation.current++;setRecordingEnabled(false);}};
 }

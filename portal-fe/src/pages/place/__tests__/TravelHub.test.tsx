@@ -38,3 +38,6 @@ it('quick-add always opens the itinerary editor',()=>{
  render(<TripPlanner lang="en" initialSection="records" itinerary={[{id:'9000001',name:'New stop',lang:'en',latitude:null,longitude:null}]}/>);
  fireEvent.click(screen.getByRole('button',{name:'Add course stops to my trip'}));expect(screen.getByRole('tab',{name:/Itinerary/})).toHaveAttribute('aria-selected','true');expect(screen.getByRole('link',{name:'New stop'})).toBeInTheDocument();
 });
+it('opens records from onsite without appending the detail attraction or touching shared schedule',async()=>{
+ seed();const before=localStorage.getItem(TRIP_KEY);render(<><TripPlanner lang="en" itinerary={[{id:'1',name:'Do not append',lang:'ko',latitude:null,longitude:null}]}/><TripPlanner lang="en"/></>);fireEvent(window,new CustomEvent('place-open-records',{detail:{lang:'en'},cancelable:true}));expect(screen.getAllByRole('dialog')).toHaveLength(1);expect(screen.getByRole('tab',{name:/Travel records/})).toHaveAttribute('aria-selected','true');await screen.findByRole('checkbox',{name:/Candidate only/});expect(localStorage.getItem(TRIP_KEY)).toBe(before);
+});

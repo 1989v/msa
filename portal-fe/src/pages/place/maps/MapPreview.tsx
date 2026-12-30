@@ -4,7 +4,7 @@ import { KOREA_COASTLINE } from '../koreaMapGeometry';
 import { usePreviewFacilities } from './usePreviewFacilities';
 import { previewLayout, worldPoint, type PreviewPlace } from './previewProjection';
 export type { PreviewPlace } from './previewProjection';
-export default function MapPreview({ places, lang, action, onSelect }: { places: PreviewPlace[]; lang: 'ko' | 'en' | 'ja' | 'zh-CN'; action?: ReactNode; onSelect?: (place: PreviewPlace) => void }) {
+export default function MapPreview({ places, lang, action, onSelect, showFacilities=true }: { places: PreviewPlace[]; lang: 'ko' | 'en' | 'ja' | 'zh-CN'; action?: ReactNode; onSelect?: (place: PreviewPlace) => void; showFacilities?:boolean }) {
   const t = (ko: string, en: string, ja: string, zh: string) => lang === 'ko' ? ko : lang === 'ja' ? ja : lang === 'zh-CN' ? zh : en;
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ width: 600, height: 365 });
@@ -89,7 +89,7 @@ export default function MapPreview({ places, lang, action, onSelect }: { places:
     {!layout.national && failed && !Object.keys(cells).length && <p className="place-map-preview-note">{t('주변 지도를 불러오지 못했습니다. 장소 위치를 표시합니다.', 'Surrounding map unavailable. Place locations are shown.', '周辺地図を読み込めません。スポットの位置を表示します。', '无法加载周边地图。已显示景点位置。')}</p>}
     <div className="place-map-preview-source"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · <a href="/place-osm/README.txt" target="_blank" rel="noreferrer">ODbL · {t('출처', 'Source', '出典', '来源')}</a></div>
     {layout.pins.length > 0 && <ol className={`place-map-preview-legend ${layout.pins.length === 1 ? 'is-single' : ''}`}>{layout.pins.map((p, i) => <li key={identity(p)}><button type="button" aria-pressed={!!p.current} onClick={() => choose(p)}><span>{`${i + 1}. ${p.title}`}{p.current && <em>{t('선택한 장소', 'Selected place', '選択中のスポット', '所选景点')}</em>}{!layout.national && anchor && !p.current && <small>{Math.round(Math.hypot((p.longitude - anchor.longitude) * 111320 * Math.cos(p.latitude * Math.PI / 180), (p.latitude - anchor.latitude) * 111320))} m</small>}</span></button></li>)}</ol>}
-    {anchorPlace && !layout.national && <div className="place-map-facilities">
+    {showFacilities && anchorPlace && !layout.national && <div className="place-map-facilities">
       <div className="place-map-facility-toggles">{(['parking', 'toilet'] as const).map(kind => <button type="button" key={kind} aria-pressed={facilities.enabled[kind]} onClick={() => { setFacilityId(undefined); facilities.toggle(kind); }}>{kind === 'parking' ? t('주변 주차장', 'Nearby parking', '周辺の駐車場', '附近停车场') : t('주변 화장실', 'Nearby toilets', '周辺のトイレ', '附近公厕')}</button>)}</div>
       {facilities.loading && <p role="status">{t('주변 시설을 불러오는 중…', 'Loading facilities…', '施設を読み込み中…', '正在加载设施…')}</p>}
       {facilities.error && <p role="alert">{t('시설 정보를 불러오지 못했습니다. 버튼을 껐다 켜면 다시 조회합니다.', 'Could not load facilities. Toggle off and on to retry.', '施設を読み込めません。ボタンをオフにして再度お試しください。', '无法加载设施。请关闭后重新开启以重试。')}</p>}
