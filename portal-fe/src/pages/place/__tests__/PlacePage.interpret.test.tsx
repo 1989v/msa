@@ -118,9 +118,17 @@ afterEach(() => {
 /** 첫 화면 → 검색어 제출 → 해석이 실린 응답까지 */
 const searchFor = async (keyword: string) => {
   renderPage();
-  await waitFor(() => expect(calls()).toHaveLength(1));
+  // A query-function call precedes React Query's result notification and the SEARCH effect.
+  // Wait for the completed view before starting the next user interaction.
+  await waitFor(() => {
+    expect(calls()).toHaveLength(1);
+    expect(searches().map(payload => payload.trigger)).toEqual(['landing']);
+  });
   submitKeyword(keyword);
-  await waitFor(() => expect(lastCall()).toMatchObject({ keyword }));
+  await waitFor(() => {
+    expect(lastCall()).toMatchObject({ keyword });
+    expect(lastSearch()).toMatchObject({ trigger: 'submit', term: keyword });
+  });
 };
 
 describe('해석 표시', () => {
@@ -144,11 +152,19 @@ describe('해석 표시', () => {
     const sheet = openFilters();
     const shortcut = within(sheet).getByRole('button', { name: '함께 고르기: 입장 무료·반려동물 동반·주차' });
     fireEvent.click(shortcut);
-    await waitFor(() => expect(lastCall()).toMatchObject({ keyword: '주차 되는 반려견 동반 해수욕장', pet: ['ALLOWED'], admission: 'FREE', parking: 'YES' }));
+    await waitFor(() => {
+      expect(lastCall()).toMatchObject({ keyword: '주차 되는 반려견 동반 해수욕장', pet: ['ALLOWED'], admission: 'FREE', parking: 'YES' });
+      expect(lastSearch()).toMatchObject({ trigger: 'attribute', attributes: expect.arrayContaining(['admissionFree', 'petAllowed', 'parking']) });
+      expect(searches()).toHaveLength(3);
+    });
     expect(lastCall().skipCondition).toEqual(expect.arrayContaining(['pet', 'parking']));
     fireEvent.click(shortcut);
-    await waitFor(() => expect(lastCall().admission).toBeUndefined());
-    expect(lastCall().pet).toBeUndefined();
+    await waitFor(() => {
+      expect(lastCall().admission).toBeUndefined();
+      expect(lastCall().pet).toBeUndefined();
+      expect(lastSearch()).toMatchObject({ trigger: 'attribute', attributes: [] });
+      expect(searches().map(payload => payload.trigger)).toEqual(['landing', 'submit', 'attribute', 'attribute']);
+    });
     expect(lastCall().skipCondition).toEqual(expect.arrayContaining(['pet', 'parking']));
   });
   it('해석 조건 → 주차 칩이 켜지고 안내 줄이 뜬다. 추가 요청은 없다', async () => {
