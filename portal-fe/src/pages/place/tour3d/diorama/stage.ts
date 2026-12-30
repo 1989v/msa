@@ -34,6 +34,9 @@ export class Stage {
   private prepared: Promise<unknown> | null = null;
   private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; rise: number } | null = null;
   private readonly depth = { target: new THREE.WebGLRenderTarget(1, 1), material: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), pixels: new Uint8Array(4), fresh: false, view: new THREE.Matrix4() };
+  private readonly sight = { target: new THREE.WebGLRenderTarget(4, 4), camera: new THREE.PerspectiveCamera(0.2, 1, 0.5, 24000), pixels: new Uint8Array(64) };
+  /** Whether the controls turn about a surface that is really in view, not about the middle of a building. */
+  private aimed = false;
   private ratio: number;
   private slow = 0;
   private last = 0;
@@ -75,7 +78,7 @@ export class Stage {
     const listen = <K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void) => { canvas.addEventListener(type, handler); this.stop.push(() => canvas.removeEventListener(type, handler)); };
     const change = () => this.changed();
     this.controls.addEventListener('change', change);
-    const start = () => { this.flight = null; };
+    const start = () => this.aim();
     this.controls.addEventListener('start', start);
     let pressed: { x: number; y: number; at: number } | null = null;
     listen('pointerdown', (event) => { pressed = event.isPrimary ? { x: event.clientX, y: event.clientY, at: performance.now() } : null; });
@@ -123,8 +126,10 @@ export class Stage {
   home() { this.fly(this.diorama.view.eye, this.diorama.view.target); }
   /** Moves nearer (below 1) or farther (above 1) along the line of sight. A press during the move adds to it. */
   zoom(scale: number) {
-    const target = (this.flight?.toTarget ?? this.controls.target).clone(), offset = (this.flight?.to ?? this.camera.position).clone().sub(target);
+    const eye = this.flight?.to ?? this.camera.position, goal = this.flight?.toTarget ?? this.controls.target;
+    const target = this.aimed ? goal.clone() : this.firstSurface(eye, goal), offset = eye.clone().sub(target);
     this.fly(target.clone().add(offset.setLength(THREE.MathUtils.clamp(offset.length() * scale, CLOSEST, this.controls.maxDistance))), target, 0);
+    this.aimed = true;
   }
 
   private fly(eye: THREE.Vector3, target: THREE.Vector3, rise = 0.12) {
@@ -132,13 +137,14 @@ export class Stage {
     const to = eye.clone().setY(Math.max(eye.y, floor));
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { this.camera.position.copy(to); this.controls.target.copy(target); this.flight = null; }
     else this.flight = { from: this.camera.position.clone(), to, fromTarget: this.controls.target.clone(), toTarget: target.clone(), start: performance.now(), rise };
+    this.aimed = false;
     this.changed();
   }
 
   private key(event: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', '='].includes(event.key)) return;
     event.preventDefault();
-    this.flight = null;
+    this.aim();
     const offset = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
     if (event.key === '+' || event.key === '=') offset.radius *= 0.85;
     else if (event.key === '-') offset.radius *= 1.15;
@@ -189,27 +195,10 @@ export class Stage {
   private async rest() {
     if (this.disposed || this.frame) return;
     if (this.renderer.getPixelRatio() !== this.ratio) { this.renderer.setPixelRatio(this.ratio); this.renderer.render(this.scene, this.camera); }
-    const { depth, renderer, scene, diorama } = this, w = Math.min(480, Math.ceil(this.width / 2)), h = Math.max(1, Math.round((w * this.height) / this.width));
+    const { depth, renderer } = this, w = Math.min(480, Math.ceil(this.width / 2)), h = Math.max(1, Math.round((w * this.height) / this.width));
     depth.target.setSize(w, h);
     if (depth.pixels.length !== w * h * 4) depth.pixels = new Uint8Array(w * h * 4);
-    diorama.backdrop.visible = false;
-    scene.overrideMaterial = depth.material;
-    renderer.setRenderTarget(depth.target);
-    renderer.setClearColor(0xffffff, 1);
-    renderer.clear();
-    diorama.trees.group.visible = false;
-    renderer.render(scene, this.camera);
-    scene.overrideMaterial = null;
-    diorama.trees.group.visible = true;
-    diorama.trees.measure(true);
-    this.camera.layers.set(TREES);
-    renderer.autoClear = false;
-    renderer.render(scene, this.camera);
-    renderer.autoClear = true;
-    this.camera.layers.set(0);
-    diorama.trees.measure(false);
-    renderer.setRenderTarget(null);
-    diorama.backdrop.visible = true;
+    this.drawDepth(this.camera, depth.target);
     depth.view.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     depth.fresh = true;
     try { await renderer.readRenderTargetPixelsAsync(depth.target, 0, 0, w, h, depth.pixels); } catch { depth.fresh = false; return; }
@@ -218,6 +207,51 @@ export class Stage {
     this.options.onFrame(this);
     await this.prepare();
     if (depth.fresh && !this.frame) { this.last = performance.now(); this.refining = requestAnimationFrame((now) => this.refine(now)); }
+  }
+
+  /** Draws how far everything is, trees included, into a target. */
+  private drawDepth(camera: THREE.PerspectiveCamera, target: THREE.WebGLRenderTarget) {
+    const { renderer, scene, diorama } = this;
+    diorama.backdrop.visible = false;
+    scene.overrideMaterial = this.depth.material;
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0xffffff, 1);
+    renderer.clear();
+    diorama.trees.group.visible = false;
+    renderer.render(scene, camera);
+    scene.overrideMaterial = null;
+    diorama.trees.group.visible = true;
+    diorama.trees.measure(true);
+    camera.layers.set(TREES);
+    renderer.autoClear = false;
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
+    camera.layers.set(0);
+    diorama.trees.measure(false);
+    renderer.setRenderTarget(null);
+    diorama.backdrop.visible = true;
+  }
+
+  /** The first surface between an eye and the point it looks at, or that point when nothing stands there. */
+  private firstSurface(eye: THREE.Vector3, goal: THREE.Vector3): THREE.Vector3 {
+    const { camera, target, pixels } = this.sight;
+    camera.position.copy(eye);
+    camera.lookAt(goal);
+    camera.updateMatrixWorld(true);
+    this.drawDepth(camera, target);
+    this.renderer.readRenderTargetPixels(target, 0, 0, 4, 4, pixels);
+    let z = 1;
+    for (let o = 0; o < pixels.length; o += 4) z = Math.min(z, pixels[o] / 256 + pixels[o + 1] / 65536 + pixels[o + 2] / 16777216);
+    return z > 0.99999 ? goal.clone() : new THREE.Vector3(0, 0, z * 2 - 1).unproject(camera);
+  }
+
+  /** Input may come before the view has come to rest. The surface ahead is then measured at once, or the camera would head into a building. */
+  private aim() {
+    if (this.flight) { this.flight = null; this.aimed = false; }
+    if (this.aimed) return;
+    const { camera, controls } = this, hit = this.firstSurface(camera.position, controls.target);
+    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), THREE.MathUtils.clamp(camera.position.distanceTo(hit), CLOSEST, controls.maxDistance));
+    this.aimed = true;
   }
 
   /** The resting picture is drawn with one more light; its programs are built ahead so that the first rest does not stall. */
@@ -247,6 +281,7 @@ export class Stage {
     if (!hit) return;
     const distance = THREE.MathUtils.clamp(camera.position.distanceTo(hit), CLOSEST, controls.maxDistance);
     controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), distance);
+    this.aimed = true;
   }
 
   /** The point of the scene drawn at a screen position, or null for the sky and while the camera moves. */
@@ -308,6 +343,7 @@ export class Stage {
     this.controls.dispose();
     this.diorama.dispose();
     this.depth.target.dispose();
+    this.sight.target.dispose();
     this.depth.material.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
