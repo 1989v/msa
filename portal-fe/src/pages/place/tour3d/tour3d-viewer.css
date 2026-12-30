@@ -136,3 +136,25 @@
 .tour3d-viewer .tour3d-visit-tips dl { margin-bottom: 0; }
 .tour3d-viewer .tour3d-visit-tips dt { font-weight: 700; font-size: .8rem; }
 .tour3d-viewer .tour3d-visit-tips dd { margin: 4px 0 12px; white-space: pre-line; line-height: 1.6; font-size: .85rem; }
+
+/* Names of building parts: round markers, told apart from the rectangular place labels. */
+.tour3d-viewer .tour3d-parts { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.tour3d-viewer .tour3d-part { position:absolute; top:0; left:0; width:2.75rem; height:2.75rem; min-height:0; padding:0; border:0; background:transparent; display:grid; place-items:center; }
+.tour3d-viewer .tour3d-part:not(:disabled):is(:hover,:active) { background:transparent; }
+.tour3d-viewer .tour3d-part > span { width:.625rem; height:.625rem; border-radius:50%; background:var(--ko-surface-0); border:2px solid var(--ko-accent-text); box-shadow:0 0 0 2px color-mix(in srgb, var(--ko-surface-0) 55%, transparent); transition:transform .15s ease-out; }
+.tour3d-viewer .tour3d-part:is(:hover,:focus-visible) > span { transform:scale(1.4); }
+.tour3d-viewer .tour3d-part[aria-expanded=true] > span { background:var(--ko-accent-text); transform:scale(1.4); }
+.tour3d-viewer .tour3d-part-card { position:absolute; top:0; left:0; z-index:2; box-sizing:border-box; width:max-content; max-width:min(17rem,calc(100% - 1rem)); padding:.75rem 2.75rem .75rem .875rem; border:1px solid var(--ko-border-default); border-radius:var(--kh-radius); background:var(--ko-surface-0); color:var(--ko-text-primary); pointer-events:auto; }
+.tour3d-viewer .tour3d-part-card p { margin:0; font-size:.8125rem; line-height:1.55; word-break:keep-all; }
+.tour3d-viewer .tour3d-part-card .tour3d-part-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:.375rem; margin-bottom:.25rem; font-size:.9375rem; }
+.tour3d-viewer .tour3d-part-name span { font-size:.8125rem; color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-part-card button { position:absolute; top:0; right:0; width:2.75rem; height:2.75rem; min-height:0; padding:0; border:0; background:transparent; display:grid; place-items:center; }
+.tour3d-viewer .tour3d-part-tools { position:absolute; left:.5rem; bottom:.5rem; display:flex; align-items:center; gap:.5rem; max-width:calc(100% - 1rem); pointer-events:none; }
+.tour3d-viewer .tour3d-part-tools button { flex-shrink:0; padding-inline:.875rem; border:1px solid var(--ko-border-default); background:var(--ko-surface-0); font-size:.8125rem; pointer-events:auto; }
+.tour3d-viewer .tour3d-part-tools button[aria-pressed=true] { color:var(--ko-accent-text); border-color:var(--ko-accent-text); }
+.tour3d-viewer .tour3d-part-tools span { padding:.375rem .625rem; border-radius:var(--kh-radius); background:var(--ko-surface-0); color:var(--ko-text-secondary); font-size:.75rem; line-height:1.4; word-break:keep-all; }
+.tour3d-viewer .tour3d-mine { position:absolute; top:0; left:0; box-sizing:border-box; width:1.125rem; height:1.125rem; border-radius:50%; border:3px solid var(--ko-surface-0); background:var(--ko-accent-text); box-shadow:0 0 0 1px var(--ko-border-default); pointer-events:none; }
+.tour3d-viewer .tour3d-state { position:absolute; inset:0; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; font-size:.875rem; color:var(--ko-text-secondary); }
+.tour3d-viewer .tour3d-state p { margin:0; }
+.tour3d-viewer .tour3d-state button { padding-inline:1.25rem; border:1px solid var(--ko-border-default); background:var(--ko-surface-0); color:var(--ko-text-primary); }
+@media(prefers-reduced-motion:reduce) { .tour3d-viewer .tour3d-part > span { transition:none; } }

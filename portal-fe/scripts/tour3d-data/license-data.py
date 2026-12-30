@@ -22,7 +22,7 @@ def publish():
         entries.append({'id': site['id'], 'url': f"/dioramas/tours/{path.name}",
                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'bytes': path.stat().st_size})
     points = {'source': NOTICE, 'coordinateSystem': 'WGS84 latitude/longitude in decimal degrees',
-              'sites': [{'id': s['id'], 'origin': {'lat': s['lat'], 'lon': s['lon']},
+              'sites': [{'id': s['id'], 'origin': s.get('center') or {'lat': s['lat'], 'lon': s['lon']},
                          'points': [{k: p[k] for k in ('id', 'lat', 'lon')} for p in s['points']]} for s in sites]}
     point_path = PUBLIC / 'points.json'
     point_path.write_text(json.dumps(points, ensure_ascii=False, separators=(',', ':')) + '\n')
@@ -43,7 +43,7 @@ def verify():
         assert path.stat().st_size == entry['bytes'], path
         assert json.loads(path.read_text())['source'] == NOTICE, path
     points = json.loads((PUBLIC / 'points.json').read_text())['sites']
-    assert points == [{'id': s['id'], 'origin': {'lat': s['lat'], 'lon': s['lon']},
+    assert points == [{'id': s['id'], 'origin': s.get('center') or {'lat': s['lat'], 'lon': s['lon']},
         'points': [{k: p[k] for k in ('id', 'lat', 'lon')} for p in s['points']]} for s in sites]
     print(f'VERIFIED ODbL database: {len(sites)} scenes, all point coordinates, hashes and licenses')
 

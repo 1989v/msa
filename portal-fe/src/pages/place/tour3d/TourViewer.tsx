@@ -19,11 +19,10 @@ import KhSheet from '../../../components/shell/KhSheet';
 import type { GuideLang } from './regionLabel';
 import { localizedPoint, localizedPointTitle, languageFallback } from './guide-locales';
 import type { Site } from './types';
-import { hasTerrainElevation } from './elevation-sites';
 import { insideMap, distanceBearing, localMeters, useLiveLocation } from './location';
 import './tour3d.css';
 import './tour3d-viewer.css';
-const TourCanvas = lazy(() => import('./TourCanvas'));
+const DioramaCanvas = lazy(() => import('./DioramaCanvas'));
 export default function TourViewer({
   site,
   lang,
@@ -49,7 +48,6 @@ export default function TourViewer({
     retry: false,
   });
   const intro = overviewText((!en || detailLang === 'en') ? introduction?.overview ?? '' : '') || (en ? guideIntroEn[site.id] ?? '' : '');
-  const terrainSupported = hasTerrainElevation(site.id);
   const siteTitle = (destinationNames as Record<string, Partial<Record<GuideLang, string>>>)[site.id]?.[displayLang] ?? (en ? site.titleEn || site.title : site.title);
   const [selected, setSelected] = useState(() => {
     const id = new URLSearchParams(window.location.search).get('point');
@@ -127,7 +125,7 @@ export default function TourViewer({
       <div className="tour3d-explorer">
       <div className="tour3d-map-panel">
       <GuideMapBoundary en={en}><Suspense fallback={<p role="status">{en ? 'Loading 3D…' : '3D 지도를 불러오는 중…'}</p>}>
-        <TourCanvas
+        <DioramaCanvas
           site={site}
           selected={selected}
           recommended={recommended}
@@ -153,11 +151,13 @@ export default function TourViewer({
         >
           ODbL 1.0
         </a>
-        {terrainSupported && <>{' · '}
-          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">
-            {en ? 'Terrain: USGS SRTM / GMTED2010 via AWS' : '지형 출처: USGS SRTM / GMTED2010, AWS'}
-          </a>
-        </>}
+        {' · '}
+        <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener noreferrer">
+          {en ? 'Terrain: Copernicus GLO-30 © DLR, Airbus' : '지형: Copernicus GLO-30 © DLR, Airbus'}
+        </a>{' · '}
+        <a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener noreferrer">
+          {en ? 'Land cover: © ESA WorldCover 2021, CC BY 4.0' : '토지 피복: © ESA WorldCover 2021, CC BY 4.0'}
+        </a>
       </p>
       <div className="tour3d-map-tools">      <nav className="tour3d-navigation">
       {site.points.length > 0 && <button type="button" onClick={() => {
@@ -276,20 +276,13 @@ export default function TourViewer({
       <details className="tour3d-about">
       <summary>{en ? t('About this map') : '지도 안내'}</summary>
       <p>
-        {terrainSupported
-          ? en
-            ? 'A 3D map with approximate terrain based on sampled elevation data. Landmark platforms are simplified. Building heights and details may differ from the site.'
-            : '지형은 높이 자료를 바탕으로 표현했으며, 건물 주변의 평지는 단순화했습니다. 건물 높이와 세부 모습은 실제와 다를 수 있습니다.'
-          : site.level === 'map'
-            ? en
-              ? 'A 3D map of nearby buildings and paths. Terrain elevation is not represented. Building details may differ from the site.'
-              : '주변 건물과 길의 배치를 보여 주는 지도입니다. 지형의 높낮이는 반영하지 않았습니다. 건물의 세부 모습은 실제와 다를 수 있습니다.'
-            : en
-              ? 'Landmark model. Unmeasured details are interpreted.'
-              : '관광지 모형입니다. 실측하지 않은 세부는 실제와 다를 수 있습니다.'}
+        {en
+          ? 'The ground and the layout of buildings follow open map and elevation data. The main buildings are modelled from published photographs and records; details that could not be checked may differ from the site. Where the map has streets but no building outlines, ordinary buildings fill the blocks.'
+          : '지형과 건물 배치는 공개된 지도와 높이 자료를 따랐습니다. 주요 건물은 공개된 사진과 기록을 참고해 만들었으며, 확인하지 못한 세부는 실제와 다를 수 있습니다. 지도에 길만 있고 건물이 빠진 동네는 평범한 건물로 채웠습니다.'}
       </p>
       <p><a href={`/dioramas/tours/rights/${site.id}.json`}>{en ? 'Architecture references and rights review' : '건축물 출처와 권리 검토'}</a></p>
       <p><a href={`/dioramas/tours/${site.id}.json`} download>{en ? 'Download map data' : '지도 데이터 받기'}</a>{' · '}<a href="/dioramas/tours/LICENSE.txt">{en ? 'Map data licence' : '지도 데이터 이용 조건'}</a>{' · '}<a href="/dioramas/tours/index.json">{en ? 'Complete map database index' : '전체 지도 데이터 목록'}</a></p>
+      <p lang="en">Elevation: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</p>
       <p>{en ? 'ODbL applies to the OpenStreetMap data. Guide text and audio have their own sources and terms.' : 'ODbL은 OpenStreetMap 지도 데이터에 적용됩니다. 해설 글과 음성은 각 출처의 이용 조건을 따릅니다.'}</p>
       </details>
       <details className="tour3d-location-details" open={locationOpen} onToggle={(event) => { setLocationOpen(event.currentTarget.open); if (!event.currentTarget.open) location.stop(); }}>

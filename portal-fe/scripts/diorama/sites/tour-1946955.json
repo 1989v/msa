@@ -1,0 +1,14 @@
+{
+ "main": {
+  "at": [
+   228,
+   -67
+  ],
+  "r": 150,
+  "h": 10,
+  "front": 180
+ },
+ "infill": false,
+ "round": true,
+ "dist": 420
+}

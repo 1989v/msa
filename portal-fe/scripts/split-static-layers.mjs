@@ -12,9 +12,10 @@ import { fileURLToPath } from 'node:url';
 export const STATIC_LAYERS = [
   // 뷰어 둘은 화면을 고칠 때마다 바뀌어 지형과 떼어 둔다.
   { name: 'diorama-regional', root: 'dioramas/gyeongju/regional', includes: path => path.endsWith('.bin') && !/\/(viewer|exhibits)\.[^/]+$/.test(path) },
+  // 건물 모델은 여러 장소가 함께 쓰고, 장소를 고쳐도 그대로다.
+  { name: 'diorama-halls', root: 'dioramas/packs', includes: path => /\/hall-[^/]+$/.test(path) },
+  { name: 'diorama-sites', root: 'dioramas/packs' },
   { name: 'dioramas', root: 'dioramas' },
-  // 투어 지도는 빌드가 assets 로 옮겨 해시 이름을 붙인다. dioramas/tours 에는 링크만 남는다.
-  { name: 'tour-maps', root: 'assets', includes: path => /^assets\/tour-map-[^/]+\.bin$/.test(path) },
   { name: 'place-osm', root: 'place-osm' },
   // Foreign-language tourism snapshots change independently from the application shell.
   { name: 'travel-national', root: 'travel-national' },
@@ -26,8 +27,7 @@ export const STATIC_LAYERS = [
  * 수정이 304 로 가려지므로 내용에서 정한다 — 같은 내용은 늘 같은 시각이라 레이어도 같다. */
 export const contentMtime = bytes => 1_000_000_000 + createHash('sha256').update(bytes).digest().readUInt32BE(0) % 600_000_000;
 
-/** 일반 파일만 고른다. 투어 데이터는 빌드가 assets 의 해시 파일을 가리키는 링크로 바꿔 두므로
- * 링크는 dist 에 남긴다. 합친 뒤에도 같은 자리라 그대로 이어진다. */
+/** 일반 파일만 고른다. 링크는 dist 에 남긴다. 합친 뒤에도 같은 자리라 그대로 이어진다. */
 function filesUnder(root, path) {
   return readdirSync(join(root, path), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(entry => {
     const child = `${path}/${entry.name}`;

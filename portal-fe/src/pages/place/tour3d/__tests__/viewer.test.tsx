@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import TourViewer from '../TourViewer';
 import type { Site } from '../types';
 const canvas = vi.hoisted(() => ({ onSelect: undefined as undefined | ((id: string) => void) }));
-vi.mock('../TourCanvas', () => ({ default: ({ onSelect }: { onSelect: (id: string) => void }) => {
+vi.mock('../DioramaCanvas', () => ({ default: ({ onSelect }: { onSelect: (id: string) => void }) => {
   canvas.onSelect = onSelect;
   return <div>3D canvas<button onClick={() => onSelect('two')}>Select map building</button></div>;
 } }));
@@ -34,7 +34,7 @@ describe('viewer descriptions and attribution', () => {
     expect(guide).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByRole('link', { name: '공식 안내' })).toBeNull();
     expect(container.querySelector('audio')).toBeNull();
-    expect(screen.getByText(/지형의 높낮이는 반영하지 않았습니다/)).toBeInTheDocument();
+    expect(screen.getByText(/지형과 건물 배치는 공개된 지도와 높이 자료를 따랐습니다/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
     expect(screen.getByRole('link', { name: 'ODbL 1.0' })).toHaveAttribute('href', 'https://opendatacommons.org/licenses/odbl/1-0/');
     fireEvent.click(screen.getByRole('button', { name: '근정전' }));
@@ -54,7 +54,7 @@ describe('viewer descriptions and attribution', () => {
     fireEvent.click(screen.getByRole('button', { name: '근정전' }));
     expect(screen.getByRole('link', { name: 'Official source' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Listen/ })).toBeNull();
-    expect(screen.getByText(/Terrain elevation is not represented/)).toBeInTheDocument();
+    expect(screen.getByText(/follow open map and elevation data/)).toBeInTheDocument();
   });
 });
 
@@ -205,7 +205,7 @@ it('keeps language beside close and handles a long English title without a secon
 it('describes terrain without claiming the same sample spacing for every map', async () => {
   render(<TourViewer site={{ ...site, id: 'tour-126435' }} lang="en" onClose={() => {}} />);
   await screen.findByText('3D canvas');
-  expect(screen.getByText(/sampled elevation data/)).toBeInTheDocument();
+  expect(screen.getByText(/follow open map and elevation data/)).toBeInTheDocument();
   expect(screen.queryByText(/50 m|50m/)).toBeNull();
 });
 

@@ -43,16 +43,17 @@ for path in sorted(here.glob('guide-*.json')):
         assert not any(p['id']!=point['id'] and abs(p['lat']-lat)<1e-7 and abs(p['lon']-lon)<1e-7 for p in site['points']),('Duplicate anchor location',key)
 audit=[]
 for site in sites:
+    middle=site.get('center') or {'lat':site['lat'],'lon':site['lon']}
     assert site.get('attractionId') and site.get('titleEn')
     assert len({p['id'] for p in site['points']}) == len(site['points']), site['id']
     for point in site['points']:
         assert point.get('kind') in ('building','feature'), (site['id'],point['title'],point.get('kind'))
         assert all(math.isfinite(point[k]) for k in ['lat', 'lon'])
-        assert abs((point['lat']-site['lat'])*110574) <= site['radius']+.1, (site['id'],point['title'])
-        assert abs((point['lon']-site['lon'])*111320*math.cos(math.radians(site['lat']))) <= site['radius']+.1, (site['id'],point['title'])
+        assert abs((point['lat']-middle['lat'])*110574) <= site['radius']+.1, (site['id'],point['title'])
+        assert abs((point['lon']-middle['lon'])*111320*math.cos(math.radians(middle['lat']))) <= site['radius']+.1, (site['id'],point['title'])
         assert point.get('descriptionEn') and point.get('titleEn') and point['sourceUrl'].startswith('https://')
     data=json.loads((root/f"public/dioramas/tours/{site['id']}.json").read_text())
-    assert data['origin']=={'lat':site['lat'],'lon':site['lon']}
+    assert data['origin']==middle
     for key,coords,minpairs in [('buildings','ring',4),('areas','ring',4),('paths','line',2)]:
         for f in data[key]:
             c=f[coords];assert len(c)%2==0 and len(c)>=minpairs*2

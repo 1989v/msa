@@ -1,0 +1,66 @@
+# 관광지 3D 모형 굽기
+
+기준과 절차는 `docs/standards/diorama-guide.md` 에 있다. 여기에는 명령만 적는다.
+
+## 준비 (처음 한 번)
+
+```bash
+python3 -m venv venv && . venv/bin/activate
+pip install numpy scipy opencv-python-headless trimesh embreex skia-python osmium rasterio tifffile imagecodecs scikit-image fast-simplification mapbox-earcut pillow
+mkdir -p sc tex && python sdf.py && python tex.py     # 잡상, 난간 조각, 단청 무늬를 만든다 (약 20초)
+
+export DIORAMA_WORK=<작업 폴더>          # 구운 중간 결과. 1 GB 안팎
+export DIORAMA_DEM=<표고 폴더>            # n37e126.tif 같은 이름의 Copernicus GLO-30 타일. 토지 피복은 처음 쓸 때 받아 여기에 둔다
+export DIORAMA_OSMX=<지도 추출 폴더>      # 아래 extract.py 의 결과
+export DIORAMA_NODE=<node_modules 가 있는 폴더>   # sharp, meshoptimizer
+```
+
+- 지도: `https://download.geofabrik.de/asia/south-korea-latest.osm.pbf`
+- 표고: `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E126_00_DEM/…_DEM.tif`
+
+## 한 곳을 굽고 묶기
+
+```bash
+python extract.py south-korea-latest.osm.pbf      # 장소를 더하거나 중심을 옮겼을 때만. 약 80초
+python landmarks.py                               # landmarks.json 의 from 을 좌표로 푼다. 항목을 고쳤을 때만
+./bake-all.sh tour-126438                         # 배치와 빛. 장소를 비우면 전체. DIORAMA_JOBS 로 동시에 굽는 수를 정한다
+python pack.py tour-126438
+node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/tour3d/diorama/packs.json tour-126438
+(cd ../.. && npx vitest run src/pages/place/tour3d)
+```
+
+전통 건물의 세부 모형은 `$DIORAMA_WORK/near` 에 남겨 다음에 다시 쓴다. 생성기를 고쳤으면 `DIORAMA_FORCE=1` 로 다시 굽는다.
+
+## 파일
+
+| 파일 | 하는 일 |
+|---|---|
+| `kit.py` `parts.py` `tex.py` `sdf.py` | 면을 만드는 함수, 기와와 서까래 같은 부재, 단청 무늬, 조각 |
+| `hanok.py` | 칸 수와 지붕 형식을 받아 전통 건물을 만든다 |
+| `geunjeongjeon.py` `gjj_hall.py` `gjj_yard.py` | 근정전과 월대. 하한선이 되는 모형 |
+| `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
+| `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
+| `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
+| `shot.py` | 무엇이 가려지는지 계산한다 |
+| `bake.py` `layers.py` | 하늘빛 굽기, 공용 재질 굽기 |
+| `pack.py` `pack.mjs` | 압축해서 묶는다 |
+| `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
+| `sites/` | 장소별 설정. 필요한 곳만 둔다 |
+
+공용 재질(`src/pages/place/tour3d/diorama/kit/`)을 다시 구울 때만 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
+
+## 장소별 설정 `sites/<장소>.json`
+
+| 키 | 뜻 |
+|---|---|
+| `main` | 주인공. 건물 이름, 지도 번호(`way/…`), `landmarks.json` 의 id, 또는 `{at:[동,북], r, h, front}` |
+| `dist` `sides` `rises` `front` `round` | 첫 화면의 거리, 보는 쪽(도), 올려다보는 각, 정면, 사방이 정면인지 |
+| `view` | 첫 화면을 직접 정한다. 자동으로 안 될 때만 쓴다 |
+| `low` | `[동, 북, 반지름, 최대 높이]` 안의 높이 없는 건물을 낮게 둔다. `true` 면 전체 |
+| `skip` `extra` | 빼는 건물, 지도에 없는 건물 |
+| `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
+| `clear` `trees` `pine` `forest` | 나무를 비울 곳, 심는 수, 소나무 비율, 숲 자료를 쓸지 |
+| `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳 |
+| `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
+
+좌표는 지도 중심에서 잰 미터다. 동쪽과 북쪽이 양수다.

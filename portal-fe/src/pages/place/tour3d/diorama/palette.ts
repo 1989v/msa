@@ -1,0 +1,23 @@
+import kit from './kit.json';
+
+export const layers = kit as { layers: number; w: number; h: number; tex: Record<string, { layer: number; x: number; w: number; rot: number; wrap: number }> };
+
+/** Shading families of the one surface shader. */
+export const KIND: Record<string, number> = {
+  tile: 1, tilec: 2, stone: 3, terrace: 3, plaster: 4, plasterd: 4, pinewall: 4, soil: 5, court: 6, slab: 7, brick: 8, rock: 9, leaf: 10, leaf2: 10, bronze: 11, clay: 12, ornament: 12,
+  roofpat: 13, h_scroll: 14, h_phoenix: 14, iron: 15, ashlar: 16, brickwall: 17, plank: 18, ridgetile: 19, soffitpat: 20,
+  facade_apt: 21, facade_office: 21, facade_glass: 21, facade_shop: 21, facade_brick: 21, facade_house: 21, facade_paint: 21, culm: 24,
+  roof_green: 22, roof_grey: 22, roof_tilemod: 22, ground: 23, concrete: 24, metal: 24, steel: 24, white: 24, water: 25, foam: 30, glass: 26, sand: 5, cliff: 27,
+  tileb: 1, tilecb: 2, roofpatb: 13, thatch: 28, mud: 5, granite: 16, marble: 3, brickred: 17, copper: 24, goldleaf: 24, tower: 24, navy: 24, orangered: 24, blackmetal: 24, panel: 29, reed: 28,
+};
+/** Family-specific variant: facade type, or a lighter painted surface. */
+export const VARIANT: Record<string, number> = { facade_apt: 0, facade_office: 1, facade_glass: 2, facade_shop: 3, facade_brick: 4, facade_house: 5, facade_paint: 6, raf_end: 1, gold: 1, eaveband: 1, eavebandp: 1, brband: 1, wingband: 1, door_han: 1, metal: 1, leaf2: 1, brickred: 1, goldleaf: 2, granite: 1, blackmetal: 1, navy: 1, thatch: 0 };
+/** Base colours measured from daylight photographs, sRGB 0-255. */
+export const COLOUR: Record<string, [number, number, number]> = {
+  armtop: [30, 46, 38], armund: [44, 62, 140], red: [104, 29, 18], reddk: [80, 26, 18], green: [44, 96, 72], greendk: [46, 74, 56], blue: [34, 56, 170], dark: [14, 12, 11], pink: [226, 160, 134], orange: [186, 82, 50],
+  edgewhite: [214, 208, 194], cap: [92, 146, 114], frame: [56, 118, 92], soffit: [56, 76, 58], wedge: [186, 172, 140], wood: [108, 40, 30], paper: [190, 184, 166], signbg: [16, 14, 14], bark: [88, 74, 58], grass: [116, 128, 58], disc: [104, 104, 102],
+  tile: [96, 96, 95], tilec: [62, 63, 66], stone: [190, 182, 167], terrace: [190, 182, 167], plaster: [222, 217, 205], plasterd: [193, 186, 172], soil: [176, 156, 126], brick: [98, 97, 98], bronze: [62, 64, 56], clay: [84, 80, 70], ornament: [66, 67, 69],
+  roofpat: [92, 92, 92], iron: [26, 25, 25], rock: [52, 70, 39], pine: [128, 88, 56], pinewall: [226, 219, 203], ashlar: [186, 177, 160], brickwall: [120, 104, 92], plank: [98, 32, 22], ridgetile: [98, 98, 96], soffitpat: [44, 88, 62],
+  facade_apt: [214, 210, 200], facade_office: [168, 170, 170], facade_glass: [92, 112, 124], facade_shop: [186, 180, 170], facade_brick: [130, 86, 70], facade_house: [186, 160, 134], facade_paint: [214, 190, 170], culm: [112, 128, 66], roof_green: [82, 106, 88], roof_grey: [146, 144, 138], roof_tilemod: [112, 84, 70],
+  ground: [156, 152, 144], concrete: [178, 175, 168], metal: [150, 154, 158], steel: [120, 124, 128], white: [226, 226, 222], water: [44, 62, 54], glass: [46, 57, 62], sand: [214, 196, 162], cliff: [120, 112, 100], tileb: [62, 116, 112], tilecb: [44, 84, 84], roofpatb: [60, 112, 108], thatch: [150, 130, 96], mud: [186, 160, 124], granite: [206, 202, 194], marble: [226, 222, 212], brickred: [122, 74, 60], copper: [112, 144, 130], goldleaf: [150, 124, 78], tower: [214, 212, 204], navy: [44, 58, 96], orangered: [182, 62, 42], blackmetal: [44, 46, 50], panel: [150, 154, 158], reed: [140, 136, 94], canvas: [220, 216, 206], rail: [96, 96, 94], asphalt: [70, 70, 72], lawn: [96, 116, 56], foam: [232, 238, 238],
+};

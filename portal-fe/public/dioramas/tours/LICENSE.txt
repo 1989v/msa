@@ -16,6 +16,11 @@ all scene JSON files (including geometry, OSM feature identifiers, names and
 attributes), and points.json (including all derived guide-point coordinates).
 Each file has a SHA-256 digest in index.json. No account or payment is required.
 
+The 3D models in /dioramas/packs are produced from this database together with
+further OpenStreetMap features (walls, trees, coastline, building parts). Those
+features and the extraction and build method are published in the source
+repository under portal-fe/scripts/diorama.
+
 Independently authored guide descriptions and translations, source-page links,
 and presentation code are separate works and are not included in this ODbL
 licensing offer. Their presence in the application does not restrict reuse of

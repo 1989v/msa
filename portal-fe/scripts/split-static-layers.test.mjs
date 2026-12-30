@@ -14,6 +14,10 @@ const SAMPLE = {
   'dioramas/gyeongju/regional/notice.txt': 'license',
   'dioramas/gyeongju/index.html': 'entry',
   'dioramas/jeju/compact-data.mjs': 'jeju',
+  'dioramas/packs/hall-1.abc.dio.gz': 'hall',
+  'dioramas/packs/base-1.abc.dio.gz': 'site',
+  'dioramas/packs/ground-1.abc.webp': 'ground',
+  'dioramas/tours/tour-1.json': 'open map data',
   'place-osm/v1/3494/1590-2-0.bin': 'roads',
   'travel-national/ja/index.json': '{"asOf":"2026-12-30","items":[]}',
   'travel-national/ja/places/08.json': '{"asOf":"2026-12-30","items":[{"id":"126508"}]}',
@@ -22,7 +26,6 @@ const SAMPLE = {
   'games/site/Build/site.wasm.gz': Buffer.from([31, 139, 0, 255]),
   'games/site/index.html': 'stamped',
   'assets/app.js': 'app',
-  'assets/tour-map-tour-1.abc.bin': 'tour map',
   'index.html': 'shell',
 };
 // 표에 묶음을 더해도 알고리즘 테스트를 고치지 않게, 예시가 없는 묶음에는 파일 하나를 채운다.
@@ -36,8 +39,7 @@ function fixture(t, changes = {}) {
     mkdirSync(dirname(join(dist, name)), { recursive: true });
     writeFileSync(join(dist, name), value);
   }
-  mkdirSync(join(dist, 'dioramas/tours'));
-  symlinkSync('../../assets/tour-map-tour-1.abc.bin', join(dist, 'dioramas/tours/tour-1.json'));
+  symlinkSync('../../assets/app.js', join(dist, 'dioramas/tours/link.js'));
   return { root, dist, staging };
 }
 /** 경로마다 [경로, 종류와 권한, 수정 시각, 내용] — 이미지 레이어의 digest 를 정하는 값이다. */
@@ -56,13 +58,15 @@ test('each file goes to the first matching layer and the overlay restores every 
   const f = fixture(t), before = contents(f.dist);
   assert.deepEqual(splitStaticLayers(f.dist, f.staging).map(({ name }) => name), names);
   assert.deepEqual(paths(join(f.staging, 'diorama-regional')), ['dioramas/gyeongju/regional/data.abc.bin']);
-  assert.equal(paths(join(f.staging, 'dioramas')).length, 5);
+  assert.deepEqual(paths(join(f.staging, 'diorama-halls')), ['dioramas/packs/hall-1.abc.dio.gz']);
+  assert.deepEqual(paths(join(f.staging, 'diorama-sites')), ['dioramas/packs/base-1.abc.dio.gz', 'dioramas/packs/ground-1.abc.webp']);
+  assert.equal(paths(join(f.staging, 'dioramas')).length, 6);
   assert.deepEqual(paths(join(f.staging, 'games')), ['games/site/Build/site.wasm.gz', 'games/site/main.js']);
-  assert.deepEqual(paths(f.dist), ['assets/app.js', 'dioramas/tours/tour-1.json', 'games/site/index.html', 'index.html']);
+  assert.deepEqual(paths(f.dist), ['assets/app.js', 'dioramas/tours/link.js', 'games/site/index.html', 'index.html']);
   const html = join(f.root, 'html');
   for (const source of [...names.map(name => join(f.staging, name)), f.dist]) cpSync(source, html, { recursive: true, verbatimSymlinks: true });
   assert.deepEqual(contents(html), before);
-  assert.equal(readFileSync(join(html, 'dioramas/tours/tour-1.json'), 'utf8'), 'tour map');
+  assert.equal(readFileSync(join(html, 'dioramas/tours/link.js'), 'utf8'), 'app');
 });
 
 test('a rebuild that changes only the app produces identical layers', t => {
@@ -76,7 +80,7 @@ test('a rebuild that changes only the app produces identical layers', t => {
 
 test('an edit changes only its own layer', t => {
   const before = build(t);
-  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['assets/tour-map-tour-1.abc.bin', 'tour-maps'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
+  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['dioramas/packs/hall-1.abc.dio.gz', 'diorama-halls'], ['dioramas/packs/base-1.abc.dio.gz', 'diorama-sites'], ['dioramas/tours/tour-1.json', 'dioramas'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
     const after = build(t, { [path]: 'edited' });
     assert.deepEqual(names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name])), [owner], path);
   }

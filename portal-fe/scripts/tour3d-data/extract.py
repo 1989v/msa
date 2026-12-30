@@ -66,7 +66,7 @@ def export(h):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('pbf');p.add_argument('--site',default='gyeongbokgung');args=p.parse_args()
-    root=Path(__file__).resolve().parents[2];sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text());site=next(s for s in sites if s['id']==args.site)
+    root=Path(__file__).resolve().parents[2];sites=json.loads((root/'src/pages/place/tour3d/sites.json').read_text());site=next(s for s in sites if s['id']==args.site);site={**site,**site.get('center',{})}
     h=Extract(site);h.apply_file(args.pbf,locations=True,idx='flex_mem');out=export(h)
     dest=root/'public/dioramas/tours'/f"{site['id']}.json";dest.write_text(json.dumps(out,ensure_ascii=False,separators=(',',':'))+'\n')
     evidence={'site':site['id'],'features':list(h.features.values())};(Path('/tmp/kr-travel-1228/tour3d')/f"{site['id']}-evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,separators=(',',':'))+'\n')

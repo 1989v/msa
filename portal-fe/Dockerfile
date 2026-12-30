@@ -76,8 +76,9 @@ RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-stati
 
 FROM nginx:1.27-alpine
 COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-halls /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-sites /usr/share/nginx/html
 COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
-COPY --from=builder /static-layers/tour-maps /usr/share/nginx/html
 COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
 COPY --from=builder /static-layers/travel-national /usr/share/nginx/html
 COPY --from=builder /static-layers/games /usr/share/nginx/html

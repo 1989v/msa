@@ -1,0 +1,2061 @@
+[
+ {
+  "name": "창덕궁",
+  "precinct": [
+   "way/789965985"
+  ],
+  "style": "gung",
+  "modern": [
+   "매표소",
+   "대조전 측간",
+   "옥당 루상고"
+  ],
+  "halls": {
+   "돈화문": {
+    "bays": [
+     5,
+     2
+    ],
+    "two": true,
+    "roof": "woo",
+    "steps": 2,
+    "orn": 5,
+    "front": "WGGGW",
+    "back": "WGGGW",
+    "side": "W"
+   },
+   "인정문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "인정전": {
+    "bays": [
+     5,
+     4
+    ],
+    "two": true,
+    "roof": "pal",
+    "steps": 3,
+    "orn": 7,
+    "front": "DDDDD",
+    "back": "DDDDD",
+    "side": "D",
+    "base": 1.0,
+    "col": 4.6,
+    "flat": [
+     0,
+     -24,
+     52
+    ],
+    "dae": [
+     [
+      20,
+      24,
+      12,
+      1.0
+     ],
+     [
+      17.5,
+      19,
+      10.5,
+      1.0
+     ]
+    ]
+   },
+   "선정전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "DDD",
+    "back": "DDD",
+    "side": "N",
+    "tile": "blue"
+   },
+   "희정당": {
+    "bays": [
+     11,
+     5
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "front": "NNNNDDDNNNN",
+    "back": "NNNNDDDNNNN",
+    "side": "N"
+   },
+   "대조전": {
+    "bays": [
+     9,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "ridge": "tile",
+    "front": "NNNOOONNN",
+    "back": "NNNDDDNNN",
+    "side": "N"
+   },
+   "경훈각": {
+    "bays": [
+     9,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "front": "NNNOOONNN",
+    "back": "N",
+    "side": "N"
+   },
+   "구선원전": {
+    "bays": [
+     9,
+     4
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "DDDDDDDDD",
+    "back": "W",
+    "side": "W"
+   },
+   "낙선재": {
+    "paint": "plain"
+   },
+   "석복헌": {
+    "paint": "plain"
+   },
+   "수강재": {
+    "paint": "plain"
+   },
+   "규장각": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W"
+   },
+   "관물헌": {
+    "bays": [
+     6,
+     3
+    ],
+    "front": "NNDDNN",
+    "back": "N",
+    "side": "N"
+   },
+   "성정각": {
+    "bays": [
+     6,
+     2
+    ]
+   },
+   "진선문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "숙장문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "금호문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "WGW",
+    "back": "WGW",
+    "side": "W"
+   },
+   "부용정": {
+    "sides": 4,
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "front": "D",
+    "back": "D",
+    "side": "D"
+   },
+   "상량정": {
+    "w": 4.6,
+    "d": 4.6,
+    "nx": 1,
+    "ny": 1,
+    "sides": 6,
+    "roof": "moim",
+    "col": 3.0,
+    "base": 1.2,
+    "over": 1.5,
+    "front": "R"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "창경궁",
+  "precinct": [
+   "way/380863257"
+  ],
+  "style": "gung",
+  "face": 0,
+  "modern": [
+   "관리소",
+   "대온실"
+  ],
+  "halls": {
+   "홍화문": {
+    "bays": [
+     3,
+     2
+    ],
+    "two": true,
+    "roof": "woo",
+    "steps": 2,
+    "orn": 5,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "명정전": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "DDDDD",
+    "back": "DDDDD",
+    "side": "D",
+    "base": 1.0,
+    "col": 4.1,
+    "flat": [
+     24,
+     0,
+     46
+    ],
+    "dae": [
+     [
+      14.5,
+      20,
+      9.4,
+      0.9
+     ],
+     [
+      12.5,
+      15.5,
+      8.4,
+      0.9
+     ]
+    ]
+   },
+   "문정전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "turn": -90,
+    "front": "DDD",
+    "back": "N",
+    "side": "N"
+   },
+   "숭문당": {
+    "bays": [
+     4,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3
+   },
+   "창경궁 함인정": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "O",
+    "back": "O",
+    "side": "O",
+    "base": 1.1,
+    "turn": -90
+   },
+   "환경전": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "orn": 5,
+    "turn": -90,
+    "front": "NNDDDNN",
+    "back": "N",
+    "side": "N"
+   },
+   "경춘전": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "orn": 5,
+    "front": "NNDDDNN",
+    "back": "N",
+    "side": "N"
+   },
+   "통명전": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "orn": 5,
+    "turn": -90,
+    "front": "NNOOONN",
+    "back": "NNDDDNN",
+    "side": "N",
+    "base": 1.6
+   },
+   "양화당": {
+    "bays": [
+     6,
+     4
+    ],
+    "roof": "pal",
+    "orn": 3,
+    "turn": -90,
+    "front": "NNOONN",
+    "back": "N",
+    "side": "N"
+   },
+   "월근문": {
+    "bays": [
+     1,
+     2
+    ],
+    "roof": "mat",
+    "front": "G",
+    "back": "G",
+    "side": "W"
+   },
+   "창경궁 선인문": {
+    "bays": [
+     1,
+     2
+    ],
+    "roof": "mat",
+    "front": "G",
+    "back": "G",
+    "side": "W"
+   }
+  }
+ },
+ {
+  "name": "덕수궁",
+  "precinct": [
+   "way/26658458"
+  ],
+  "style": "gung",
+  "modern": [
+   "덕수궁 미술관",
+   "국립현대미술관 덕수궁관",
+   "돈덕전",
+   "석조전 서단 통로",
+   "석조전 정문 패디먼트",
+   "석조전",
+   "석조전 지붕단",
+   "정관헌",
+   "덕수궁 석조전 대한제국역사관"
+  ],
+  "halls": {
+   "대한문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "woo",
+    "steps": 2,
+    "orn": 5,
+    "turn": 0,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "중화문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "중화전": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 7,
+    "front": "DDDDD",
+    "back": "DDDDD",
+    "side": "D",
+    "base": 1.0,
+    "col": 4.6,
+    "flat": [
+     0,
+     -20,
+     42
+    ],
+    "dae": [
+     [
+      20,
+      26,
+      12.5,
+      1.0
+     ],
+     [
+      17,
+      21,
+      11,
+      1.0
+     ]
+    ]
+   },
+   "석어당": {
+    "bays": [
+     8,
+     3
+    ],
+    "two": true,
+    "roof": "pal",
+    "steps": 0,
+    "paint": "plain",
+    "front": "NNDDDDNN",
+    "back": "N",
+    "side": "N"
+   },
+   "즉조당": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "orn": 3,
+    "front": "NNDDDNN",
+    "back": "N",
+    "side": "N"
+   },
+   "준명당": {
+    "bays": [
+     6,
+     4
+    ],
+    "roof": "pal",
+    "orn": 3,
+    "front": "NDDDDN",
+    "back": "N",
+    "side": "N"
+   },
+   "함녕전": {
+    "bays": [
+     9,
+     4
+    ],
+    "roof": "pal",
+    "orn": 3,
+    "paint": "plain",
+    "front": "NNNOOONNN",
+    "back": "N",
+    "side": "N"
+   },
+   "덕홍전": {
+    "bays": [
+     3,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "front": "DDD",
+    "back": "N",
+    "side": "N"
+   },
+   "광명문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "경희궁",
+  "precinct": [
+   "way/768471592"
+  ],
+  "style": "gung",
+  "modern": [
+   "서울역사박물관",
+   "서울시립미술관 경희궁분관",
+   "방공호"
+  ],
+  "halls": {
+   "흥화문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "woo",
+    "steps": 2,
+    "orn": 5,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "숭정문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   },
+   "숭정전": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 5,
+    "front": "DDDDD",
+    "back": "DDDDD",
+    "side": "D",
+    "base": 1.0,
+    "col": 4.2,
+    "flat": [
+     0,
+     -18,
+     36
+    ],
+    "dae": [
+     [
+      16,
+      22,
+      10,
+      0.9
+     ],
+     [
+      14,
+      17,
+      9,
+      0.9
+     ]
+    ]
+   },
+   "자정전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 3,
+    "front": "DDD",
+    "back": "N",
+    "side": "N"
+   },
+   "태령전": {
+    "bays": [
+     5,
+     2
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "종묘",
+  "precinct": [
+   "relation/19286505"
+  ],
+  "style": "sadang",
+  "modern": [
+   "관리소"
+  ],
+  "halls": {
+   "정전": {
+    "bays": [
+     19,
+     4
+    ],
+    "roof": "mat",
+    "steps": 0,
+    "ridge": "plaster",
+    "front": "O",
+    "back": "W",
+    "side": "W",
+    "base": 0.6,
+    "col": 4.1,
+    "paint": "red",
+    "flat": [
+     0,
+     -34,
+     78
+    ],
+    "dae": [
+     [
+      54.5,
+      58,
+      10,
+      1.2
+     ]
+    ]
+   },
+   "영녕전": {
+    "bays": [
+     16,
+     4
+    ],
+    "roof": "mat",
+    "steps": 0,
+    "ridge": "plaster",
+    "front": "O",
+    "back": "W",
+    "side": "W",
+    "base": 0.6,
+    "col": 3.9,
+    "paint": "red",
+    "dae": [
+     [
+      42,
+      40,
+      9.5,
+      1.0
+     ]
+    ]
+   },
+   "공신당": {
+    "bays": [
+     16,
+     1
+    ],
+    "roof": "mat",
+    "front": "D",
+    "back": "W",
+    "side": "W",
+    "paint": "red"
+   },
+   "칠사당": {
+    "bays": [
+     3,
+     1
+    ],
+    "roof": "mat",
+    "front": "DDD",
+    "back": "W",
+    "side": "W",
+    "paint": "red"
+   },
+   "외대문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W",
+    "paint": "red"
+   },
+   "공민왕신당": {
+    "roof": "mat",
+    "paint": "red"
+   },
+   "향대청": {
+    "paint": "red"
+   },
+   "전사청": {
+    "paint": "red"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "운현궁",
+  "precinct": [
+   "way/771236312"
+  ],
+  "style": "minga",
+  "halls": {},
+  "modern": [
+   "유물전시관"
+  ],
+  "face": -90
+ },
+ {
+  "name": "성균관",
+  "precinct": [
+   "way/430182901"
+  ],
+  "style": "sadang",
+  "halls": {
+   "대성전": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W",
+    "base": 1.5,
+    "flat": [
+     0,
+     -22,
+     44
+    ]
+   },
+   "명륜당": {
+    "paint": "dan"
+   },
+   "동재": {
+    "bays": [
+     18,
+     2
+    ],
+    "roof": "mat",
+    "paint": "red"
+   },
+   "서재": {
+    "bays": [
+     18,
+     2
+    ],
+    "roof": "mat",
+    "paint": "red"
+   },
+   "동무": {
+    "bays": [
+     11,
+     2
+    ],
+    "roof": "mat",
+    "paint": "red"
+   },
+   "서무": {
+    "bays": [
+     11,
+     2
+    ],
+    "roof": "mat",
+    "paint": "red"
+   },
+   "신삼문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "GGG",
+    "back": "GGG",
+    "side": "W"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "봉은사",
+  "precinct": [
+   "way/74010857"
+  ],
+  "style": "sa",
+  "halls": {
+   "봉은사 대웅전": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W",
+    "base": 1.6,
+    "col": 4.4
+   },
+   "봉은사 법왕루": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "front": "D",
+    "back": "D",
+    "side": "W",
+    "col": 6.2,
+    "stone_col": 2.6
+   },
+   "봉은사 판전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "mat",
+    "steps": 0,
+    "front": "DDD",
+    "back": "W",
+    "side": "W"
+   },
+   "봉은사 진여문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "steps": 2,
+    "front": "GOG",
+    "back": "GOG",
+    "side": "W"
+   },
+   "봉은사 종루": {
+    "bays": [
+     3,
+     2
+    ],
+    "two": false,
+    "roof": "pal",
+    "front": "O",
+    "back": "O",
+    "side": "O"
+   },
+   "봉은사 보우당": {
+    "modern": true
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "길상사",
+  "precinct": [
+   "way/779522133"
+  ],
+  "style": "sa",
+  "halls": {},
+  "face": -90
+ },
+ {
+  "name": "조계사",
+  "precinct": [
+   "way/223157537"
+  ],
+  "style": "sa",
+  "modern": [
+   "한국불교역사문화기념관"
+  ],
+  "halls": {
+   "대웅전": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 3,
+    "front": "DDDDDDD",
+    "back": "DDDDDDD",
+    "side": "D",
+    "base": 1.4,
+    "col": 6.2
+   },
+   "일주문": {
+    "bays": [
+     3,
+     1
+    ],
+    "roof": "mat",
+    "steps": 3,
+    "front": "O",
+    "back": "O",
+    "side": "O",
+    "base": 0.2,
+    "col": 4.6
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "남산골한옥마을",
+  "precinct": [
+   "relation/5498014"
+  ],
+  "style": "minga",
+  "modern": [
+   "서울남산국악당",
+   "남산골한옥마을 운영사무소",
+   "서울천년타임캡슐광장"
+  ],
+  "halls": {
+   "남산골한옥마을 천우각": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "paint": "dan",
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "base": 1.0
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "해동용궁사",
+  "precinct": [
+   "way/382701819"
+  ],
+  "style": "sa",
+  "halls": {
+   "해동용궁사": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W"
+   }
+  },
+  "soil": false,
+  "face": -90
+ },
+ {
+  "name": "낙산사",
+  "around": [
+   [
+    38.1246,
+    128.6285,
+    420
+   ]
+  ],
+  "style": "sa",
+  "soil": false,
+  "only": [
+   "kind:temple",
+   "원통보전",
+   "보타전",
+   "홍련암",
+   "의상대"
+  ],
+  "modern": [
+   "산불체험관",
+   "의상기념관",
+   "낙산유스호스텔"
+  ],
+  "halls": {
+   "보타전": {
+    "bays": [
+     5,
+     5
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W"
+   },
+   "의상대": {
+    "w": 5.2,
+    "d": 5.2,
+    "nx": 1,
+    "ny": 1,
+    "sides": 6,
+    "roof": "moim",
+    "col": 2.9,
+    "base": 0.5,
+    "over": 1.6,
+    "front": "R"
+   },
+   "홍련암": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "DDD",
+    "back": "N",
+    "side": "N"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "법주사",
+  "precinct": [
+   "way/58586419",
+   "way/333849163"
+  ],
+  "style": "sa",
+  "halls": {
+   "대웅보전": {
+    "bays": [
+     7,
+     4
+    ],
+    "two": true,
+    "roof": "pal",
+    "steps": 2,
+    "orn": 3,
+    "front": "DDDDDDD",
+    "back": "W",
+    "side": "W",
+    "base": 1.2,
+    "col": 4.6
+   },
+   "법주사원통보전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "moim",
+    "steps": 1,
+    "front": "DDD",
+    "back": "W",
+    "side": "W"
+   },
+   "사천왕문": {
+    "bays": [
+     5,
+     2
+    ],
+    "roof": "mat",
+    "steps": 0,
+    "front": "WWGWW",
+    "back": "WWGWW",
+    "side": "W"
+   },
+   "금강문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "WOW",
+    "back": "WOW",
+    "side": "W"
+   }
+  },
+  "modern": [
+   "법주사석련지",
+   "법주사 석련지"
+  ],
+  "face": -90
+ },
+ {
+  "name": "공산성",
+  "precinct": [
+   "way/157482752"
+  ],
+  "style": "sa",
+  "soil": false,
+  "only": [
+   "named",
+   "historic"
+  ],
+  "rampart": {
+   "h": 3.2,
+   "t": 2.6,
+   "style": "fortress",
+   "parapet": 0
+  },
+  "halls": {
+   "금서루": {
+    "w": 7.4,
+    "d": 4.2,
+    "nx": 3,
+    "ny": 2,
+    "roof": "pal",
+    "steps": 0,
+    "col": 2.7,
+    "base": 0.3,
+    "over": 1.6,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "podium": false,
+    "gate": {
+     "w": 11,
+     "d": 7.4,
+     "h": 4.2,
+     "arches": [
+      [
+       0,
+       3.2,
+       3.6
+      ]
+     ]
+    },
+    "turn": 180
+   },
+   "진남루": {
+    "w": 8.2,
+    "d": 4.4,
+    "nx": 3,
+    "ny": 2,
+    "roof": "pal",
+    "steps": 0,
+    "col": 2.7,
+    "base": 0.3,
+    "over": 1.6,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "podium": false,
+    "gate": {
+     "w": 13,
+     "d": 7.0,
+     "h": 3.6,
+     "arches": [
+      [
+       0,
+       2.8,
+       3.1
+      ]
+     ]
+    }
+   },
+   "공북루": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "col": 5.8,
+    "stone_col": 3.0
+   },
+   "공산정": {
+    "bays": [
+     3,
+     2
+    ],
+    "front": "R",
+    "back": "R",
+    "side": "R"
+   },
+   "임류각": {
+    "bays": [
+     5,
+     6
+    ],
+    "two": true,
+    "roof": "pal",
+    "steps": 0,
+    "front": "O",
+    "back": "O",
+    "side": "O"
+   },
+   "동문루": {
+    "bays": [
+     3,
+     2
+    ],
+    "front": "R",
+    "back": "R",
+    "side": "R"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "해미읍성",
+  "precinct": [
+   "way/99653099"
+  ],
+  "style": "sa",
+  "only": [
+   "named"
+  ],
+  "village": {
+   "max": 90,
+   "share": 0.8,
+   "thatch": 0.85
+  },
+  "rampart": {
+   "h": 4.6,
+   "t": 3.0,
+   "style": "fortress",
+   "parapet": 0
+  },
+  "halls": {
+   "동헌": {
+    "bays": [
+     5,
+     3
+    ],
+    "paint": "dan"
+   },
+   "객사": {
+    "bays": [
+     7,
+     3
+    ],
+    "paint": "dan"
+   },
+   "잠양루": {
+    "w": 7.6,
+    "d": 4.2,
+    "nx": 3,
+    "ny": 2,
+    "roof": "pal",
+    "col": 2.8,
+    "base": 0.3,
+    "over": 1.7,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "podium": false,
+    "gate": {
+     "w": 11.4,
+     "d": 7.0,
+     "h": 4.6,
+     "arches": [
+      [
+       0,
+       3.2,
+       3.7
+      ]
+     ]
+    }
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "경기전",
+  "precinct": [
+   "way/36524723"
+  ],
+  "style": "sadang",
+  "modern": [
+   "어진박물관",
+   "관리사무소",
+   "경기전 동문매표소"
+  ],
+  "halls": {
+   "전주사고": {
+    "bays": [
+     3,
+     3
+    ],
+    "two": true,
+    "roof": "mat",
+    "front": "D",
+    "back": "D",
+    "side": "W"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "전주 한옥마을",
+  "around": [
+   [
+    35.8149,
+    127.153,
+    330
+   ]
+  ],
+  "style": "minga",
+  "soil": false,
+  "village": {
+   "max": 330,
+   "share": 0.92,
+   "thatch": 0
+  },
+  "halls": {
+   "오목대": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "paint": "dan",
+    "front": "R",
+    "back": "R",
+    "side": "R"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "북촌",
+  "around": [
+   [
+    37.5826,
+    126.9831,
+    120
+   ],
+   [
+    37.5836,
+    126.9844,
+    110
+   ],
+   [
+    37.5812,
+    126.9849,
+    150
+   ],
+   [
+    37.5822,
+    126.9861,
+    130
+   ]
+  ],
+  "style": "minga",
+  "soil": false,
+  "village": {
+   "max": 235,
+   "share": 0.86,
+   "thatch": 0
+  },
+  "halls": {},
+  "face": -90
+ },
+ {
+  "name": "광한루원",
+  "precinct": [
+   "way/555876424"
+  ],
+  "style": "sa",
+  "modern": [
+   "광한루원 관리사무소"
+  ],
+  "halls": {
+   "광한루": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "orn": 3,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "col": 6.2,
+    "stone_col": 2.7
+   },
+   "영주각": {
+    "bays": [
+     3,
+     3
+    ],
+    "front": "O",
+    "back": "O",
+    "side": "O"
+   },
+   "완월정": {
+    "bays": [
+     4,
+     3
+    ],
+    "two": false,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "col": 5.4,
+    "stone_col": 2.4
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "불국사",
+  "precinct": [
+   "way/382655135",
+   "way/949325904"
+  ],
+  "style": "sa",
+  "modern": [
+   "불국사박물관"
+  ],
+  "halls": {
+   "대웅전": {
+    "bays": [
+     5,
+     5
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "N",
+    "base": 1.6,
+    "col": 4.2
+   },
+   "무설전": {
+    "bays": [
+     8,
+     4
+    ],
+    "roof": "mat",
+    "steps": 1,
+    "front": "DDDDDDDD",
+    "back": "W",
+    "side": "W",
+    "base": 1.2
+   },
+   "극락전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "front": "DDD",
+    "back": "W",
+    "side": "W",
+    "base": 1.2
+   },
+   "비로전": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "W"
+   },
+   "관음전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "moim",
+    "steps": 2,
+    "front": "DDD",
+    "back": "W",
+    "side": "W"
+   },
+   "자하문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "front": "O",
+    "back": "O",
+    "side": "W",
+    "podium": false,
+    "base": 0.2
+   },
+   "안양문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "steps": 1,
+    "front": "O",
+    "back": "O",
+    "side": "W"
+   },
+   "천왕문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "WGW",
+    "back": "WGW",
+    "side": "W"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "해인사",
+  "precinct": [
+   "way/404193034"
+  ],
+  "style": "sa",
+  "soil": true,
+  "halls": {
+   "대적광전": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "pal",
+    "steps": 3,
+    "orn": 3,
+    "front": "DDDDD",
+    "back": "W",
+    "side": "N",
+    "base": 1.8,
+    "col": 4.8
+   },
+   "구광루": {
+    "bays": [
+     7,
+     3
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "D",
+    "back": "D",
+    "side": "W"
+   },
+   "대비로전": {
+    "bays": [
+     3,
+     3
+    ],
+    "roof": "pal",
+    "steps": 2,
+    "front": "DDD",
+    "back": "W",
+    "side": "W"
+   },
+   "해탈문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "WOW",
+    "back": "WOW",
+    "side": "W"
+   },
+   "봉황문": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "mat",
+    "front": "WOW",
+    "back": "WOW",
+    "side": "W"
+   },
+   "way/1512014366": {
+    "bays": [
+     15,
+     2
+    ],
+    "roof": "woo",
+    "steps": 0,
+    "paint": "plain",
+    "front": "V",
+    "back": "V",
+    "side": "W",
+    "name": "장경판전 수다라장"
+   },
+   "way/1512014367": {
+    "bays": [
+     15,
+     2
+    ],
+    "roof": "woo",
+    "steps": 0,
+    "paint": "plain",
+    "front": "V",
+    "back": "V",
+    "side": "W",
+    "name": "장경판전 법보전"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "진주성",
+  "precinct": [
+   "way/560496516"
+  ],
+  "style": "sa",
+  "soil": false,
+  "only": [
+   "named",
+   "historic"
+  ],
+  "rampart": {
+   "h": 4.2,
+   "t": 2.4,
+   "style": "fortress",
+   "parapet": 1.0
+  },
+  "modern": [
+   "국립진주박물관"
+  ],
+  "halls": {
+   "공북문": {
+    "w": 11.8,
+    "d": 5.4,
+    "nx": 3,
+    "ny": 2,
+    "two": true,
+    "roof": "pal",
+    "steps": 1,
+    "col": 3.2,
+    "base": 0.3,
+    "over": 2.0,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "podium": false,
+    "gate": {
+     "w": 17,
+     "d": 9,
+     "h": 5.2,
+     "arches": [
+      [
+       0,
+       3.6,
+       4.1
+      ]
+     ]
+    },
+    "turn": 90
+   },
+   "촉석문": {
+    "w": 11.0,
+    "d": 5.6,
+    "nx": 3,
+    "ny": 2,
+    "roof": "pal",
+    "steps": 1,
+    "col": 3.1,
+    "base": 0.3,
+    "over": 2.0,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "podium": false,
+    "gate": {
+     "w": 16,
+     "d": 8.6,
+     "h": 4.8,
+     "arches": [
+      [
+       0,
+       3.4,
+       3.9
+      ]
+     ]
+    },
+    "turn": 0
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "우암사적공원",
+  "precinct": [
+   "way/30758011"
+  ],
+  "style": "minga",
+  "soil": false,
+  "modern": [
+   "유물관"
+  ],
+  "halls": {
+   "이직당": {
+    "bays": [
+     7,
+     3
+    ]
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "한국민속촌",
+  "precinct": [
+   "way/392288060"
+  ],
+  "style": "minga",
+  "soil": true,
+  "modern": [
+   "컨벤션센터",
+   "매표소"
+  ],
+  "village": {
+   "max": 420,
+   "share": 1,
+   "thatch": 0.55
+  },
+  "halls": {},
+  "face": -90
+ },
+ {
+  "name": "죽녹원 한옥",
+  "precinct": [
+   "way/513330739"
+  ],
+  "style": "minga",
+  "soil": false,
+  "modern": [
+   "죽녹원 화장실",
+   "죽향문화체험마을 화장실"
+  ],
+  "halls": {},
+  "face": -90
+ },
+ {
+  "name": "동궁과 월지",
+  "precinct": [
+   "way/477417220"
+  ],
+  "style": "gung",
+  "soil": false,
+  "halls": {
+   "way/477417217": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "O",
+    "back": "O",
+    "side": "O",
+    "name": "동궁과 월지 1호 건물 터"
+   },
+   "way/477417218": {
+    "bays": [
+     5,
+     3
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "O",
+    "back": "O",
+    "side": "O",
+    "name": "동궁과 월지 3호 건물 터"
+   },
+   "way/477417219": {
+    "bays": [
+     3,
+     2
+    ],
+    "roof": "pal",
+    "steps": 1,
+    "front": "O",
+    "back": "O",
+    "side": "O",
+    "name": "동궁과 월지 5호 건물 터"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "경포대",
+  "around": [
+   [
+    37.7953,
+    128.8966,
+    40
+   ]
+  ],
+  "style": "sa",
+  "soil": true,
+  "halls": {
+   "경포대": {
+    "bays": [
+     5,
+     5
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "front": "R",
+    "back": "R",
+    "side": "R",
+    "base": 0.8
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "화성행궁",
+  "precinct": [
+   "relation/18722519"
+  ],
+  "style": "gung",
+  "face": 0,
+  "modern": [
+   "화성행궁 관광안내소",
+   "화성행궁 자전거대여소"
+  ],
+  "halls": {
+   "신풍루": {
+    "bays": [
+     6,
+     2
+    ],
+    "two": true,
+    "roof": "pal",
+    "steps": 0,
+    "front": "G",
+    "back": "G",
+    "side": "W"
+   },
+   "봉수당": {
+    "bays": [
+     7,
+     4
+    ],
+    "roof": "pal",
+    "steps": 0,
+    "orn": 3,
+    "front": "D",
+    "back": "N",
+    "side": "N"
+   },
+   "경룡관": {
+    "bays": [
+     3,
+     2
+    ],
+    "two": true,
+    "front": "O",
+    "back": "O",
+    "side": "W"
+   },
+   "낙남헌": {
+    "bays": [
+     5,
+     4
+    ]
+   },
+   "화령전": {
+    "bays": [
+     5,
+     4
+    ],
+    "roof": "mat",
+    "steps": 0,
+    "front": "D",
+    "back": "W",
+    "side": "W"
+   },
+   "유여택": {
+    "turn": -90
+   }
+  }
+ },
+ {
+  "name": "남한산성행궁",
+  "around": [
+   [
+    37.4788,
+    127.182,
+    125
+   ]
+  ],
+  "style": "gung",
+  "face": 0,
+  "halls": {},
+  "modern": [
+   "만해기념관",
+   "통일신라 외적지"
+  ]
+ },
+ {
+  "name": "환구단",
+  "precinct": [
+   "way/767869618"
+  ],
+  "style": "gung",
+  "soil": false,
+  "halls": {
+   "황궁우": {
+    "w": 7.4,
+    "d": 7.4,
+    "nx": 1,
+    "ny": 1,
+    "sides": 8,
+    "roof": "moim",
+    "col": 5.2,
+    "base": 1.3,
+    "over": 2.0,
+    "front": "D",
+    "upper": {
+     "w": 6.6,
+     "d": 6.6,
+     "nx": 1,
+     "ny": 1,
+     "sides": 8,
+     "roof": "moim",
+     "col": 2.4,
+     "over": 1.9,
+     "front": "N"
+    }
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "하회마을",
+  "around": [
+   [
+    36.5388,
+    128.5184,
+    340
+   ]
+  ],
+  "style": "minga",
+  "soil": true,
+  "village": {
+   "max": 420,
+   "share": 1,
+   "thatch": 0.5
+  },
+  "modern": [
+   "하회교회"
+  ],
+  "halls": {
+   "양진당": {
+    "bays": [
+     4,
+     3
+    ],
+    "roof": "pal"
+   },
+   "충효당": {
+    "bays": [
+     6,
+     3
+    ],
+    "roof": "pal"
+   }
+  },
+  "face": -90
+ },
+ {
+  "name": "동화사",
+  "around": [
+   [
+    35.9931,
+    128.7037,
+    210
+   ]
+  ],
+  "style": "sa",
+  "soil": false,
+  "halls": {
+   "대웅전": {
+    "bays": [
+     3,
+     3
+    ]
+   },
+   "봉서루": {
+    "bays": [
+     5,
+     3
+    ]
+   }
+  },
+  "modern": [
+   "Dongwhasa Templestay Lodging"
+  ],
+  "face": -90
+ },
+ {
+  "name": "신흥사",
+  "around": [
+   [
+    38.1756,
+    128.4846,
+    75
+   ]
+  ],
+  "style": "sa",
+  "soil": false,
+  "halls": {
+   "way/518257306": {
+    "name": "보제루",
+    "bays": [
+     7,
+     2
+    ]
+   }
+  },
+  "face": -120
+ }
+]

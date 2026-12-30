@@ -1,0 +1,573 @@
+{
+ "style": "gung",
+ "face": -90,
+ "zones": [
+  [
+   [
+    -265,
+    -420
+   ],
+   [
+    232,
+    -420
+   ],
+   [
+    232,
+    120
+   ],
+   [
+    205,
+    440
+   ],
+   [
+    60,
+    446
+   ],
+   [
+    -150,
+    446
+   ],
+   [
+    -268,
+    345
+   ],
+   [
+    -275,
+    -60
+   ]
+  ]
+ ],
+ "modern": [
+  "국립고궁박물관",
+  "국립민속박물관",
+  "기념품점",
+  "매표소 1",
+  "문화재청 경복궁관리소"
+ ],
+ "halls": {
+  "광화문": {
+   "w": 23.8,
+   "d": 6.8,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 2,
+   "between": true,
+   "col": 3.3,
+   "base": 0.35,
+   "over": 3.2,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "NNN",
+   "back": "NNN",
+   "side": "N",
+   "podium": false,
+   "gate": {
+    "w": 34.0,
+    "d": 14.8,
+    "h": 7.2,
+    "arches": [
+     [
+      0,
+      5.6,
+      5.9
+     ],
+     [
+      -9.3,
+      4.6,
+      5.1
+     ],
+     [
+      9.3,
+      4.6,
+      5.1
+     ]
+    ]
+   },
+   "upper": {
+    "w": 21.6,
+    "d": 4.9,
+    "nx": 3,
+    "ny": 2,
+    "roof": "woo",
+    "steps": 2,
+    "between": true,
+    "col": 1.9,
+    "over": 3.0,
+    "ridge": "plaster",
+    "orn": 5,
+    "front": "N",
+    "back": "N",
+    "side": "N"
+   }
+  },
+  "흥례문": {
+   "w": 17.6,
+   "d": 7.4,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 2,
+   "between": true,
+   "col": 4.3,
+   "base": 1.1,
+   "over": 3.0,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "GGG",
+   "back": "GGG",
+   "side": "W",
+   "upper": {
+    "w": 15.6,
+    "d": 5.4,
+    "nx": 3,
+    "ny": 2,
+    "roof": "woo",
+    "steps": 2,
+    "between": true,
+    "col": 1.8,
+    "over": 2.9,
+    "ridge": "plaster",
+    "orn": 5,
+    "front": "N",
+    "back": "N",
+    "side": "N"
+   }
+  },
+  "근정문": {
+   "w": 16.9,
+   "d": 7.0,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 2,
+   "between": true,
+   "col": 4.3,
+   "base": 1.3,
+   "over": 3.0,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "GGG",
+   "back": "GGG",
+   "side": "W",
+   "upper": {
+    "w": 14.9,
+    "d": 5.0,
+    "nx": 3,
+    "ny": 2,
+    "roof": "woo",
+    "steps": 2,
+    "between": true,
+    "col": 1.8,
+    "over": 2.9,
+    "ridge": "plaster",
+    "orn": 5,
+    "front": "N",
+    "back": "N",
+    "side": "N"
+   }
+  },
+  "근정전": {
+   "bespoke": "geunjeongjeon",
+   "w": 30.2,
+   "d": 21.0,
+   "nx": 5,
+   "ny": 5,
+   "roof": "pal",
+   "steps": 3,
+   "between": true,
+   "col": 4.8,
+   "base": 3.69,
+   "over": 4.5,
+   "ridge": "plaster",
+   "orn": 7,
+   "front": "DDDDD",
+   "back": "DDDDD",
+   "side": "D",
+   "upper": {
+    "w": 27.2,
+    "d": 18.0,
+    "nx": 5,
+    "ny": 5,
+    "roof": "pal",
+    "steps": 3,
+    "between": true,
+    "col": 2.1,
+    "over": 4.5,
+    "ridge": "plaster",
+    "orn": 7,
+    "front": "N",
+    "back": "N",
+    "side": "N"
+   },
+   "flat": [
+    0,
+    -32,
+    84
+   ]
+  },
+  "사정전": {
+   "w": 18.6,
+   "d": 11.2,
+   "nx": 5,
+   "ny": 3,
+   "roof": "pal",
+   "steps": 2,
+   "between": true,
+   "col": 4.0,
+   "base": 1.2,
+   "over": 2.7,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "DDDDD",
+   "back": "DDDDD",
+   "side": "NDN"
+  },
+  "만춘전": {
+   "w": 14.6,
+   "d": 5.4,
+   "nx": 6,
+   "ny": 3,
+   "roof": "pal",
+   "col": 2.9,
+   "base": 0.8,
+   "over": 1.45,
+   "front": "WDDDDW",
+   "back": "NDDDDN",
+   "side": "N"
+  },
+  "천추전": {
+   "w": 14.0,
+   "d": 5.2,
+   "nx": 6,
+   "ny": 3,
+   "roof": "pal",
+   "col": 2.9,
+   "base": 0.8,
+   "over": 1.45,
+   "front": "WDDDDW",
+   "back": "NDDDDN",
+   "side": "N"
+  },
+  "강녕전": {
+   "w": 34.6,
+   "d": 13.2,
+   "nx": 11,
+   "ny": 5,
+   "roof": "pal",
+   "col": 3.9,
+   "base": 1.2,
+   "over": 1.9,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "NNNNOOONNNN",
+   "back": "NNNNDDDNNNN",
+   "side": "N"
+  },
+  "교태전": {
+   "w": 30.2,
+   "d": 11.6,
+   "nx": 9,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.8,
+   "base": 1.2,
+   "over": 1.9,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "NNNOOONNN",
+   "back": "NNNDDDNNN",
+   "side": "N"
+  },
+  "경회루": {
+   "w": 34.4,
+   "d": 28.5,
+   "nx": 7,
+   "ny": 5,
+   "roof": "pal",
+   "col": 8.4,
+   "stone_col": 4.5,
+   "base": 1.3,
+   "over": 2.7,
+   "ridge": "plaster",
+   "orn": 7,
+   "front": "R",
+   "back": "R",
+   "side": "R",
+   "cr": 0.29,
+   "stair": 0
+  },
+  "수정전": {
+   "w": 30.8,
+   "d": 9.2,
+   "nx": 10,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.5,
+   "base": 1.0,
+   "over": 1.6,
+   "ridge": "plaster",
+   "orn": 3,
+   "front": "DDDDDDDDDD",
+   "back": "NDDDDDDDDN",
+   "side": "N"
+  },
+  "자경전": {
+   "w": 25.0,
+   "d": 8.8,
+   "nx": 10,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.4,
+   "base": 0.9,
+   "over": 1.6,
+   "ridge": "plaster",
+   "orn": 3,
+   "front": "NNDOODDNNN",
+   "back": "NNNDDDNNNN",
+   "side": "N"
+  },
+  "함원전": {
+   "w": 18.0,
+   "d": 6.2,
+   "nx": 6,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.0,
+   "base": 0.8,
+   "over": 1.5,
+   "front": "NDDDDN",
+   "back": "N",
+   "side": "N"
+  },
+  "흠경각": {
+   "w": 14.4,
+   "d": 6.4,
+   "nx": 6,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.0,
+   "base": 0.8,
+   "over": 1.5,
+   "front": "NDDDDN",
+   "back": "N",
+   "side": "N"
+  },
+  "향원정": {
+   "w": 5.8,
+   "d": 5.8,
+   "nx": 1,
+   "ny": 1,
+   "sides": 6,
+   "roof": "moim",
+   "col": 2.9,
+   "base": 0.8,
+   "over": 1.5,
+   "front": "R",
+   "upper": {
+    "w": 4.9,
+    "d": 4.9,
+    "nx": 1,
+    "ny": 1,
+    "sides": 6,
+    "roof": "moim",
+    "col": 2.2,
+    "over": 1.45,
+    "front": "D"
+   }
+  },
+  "집옥재": {
+   "w": 18.2,
+   "d": 11.0,
+   "nx": 5,
+   "ny": 4,
+   "roof": "mat",
+   "steps": 2,
+   "between": true,
+   "col": 4.0,
+   "base": 1.3,
+   "over": 2.5,
+   "ridge": "plaster",
+   "front": "DDDDD",
+   "back": "W",
+   "side": "W"
+  },
+  "태원전": {
+   "w": 15.6,
+   "d": 9.6,
+   "nx": 5,
+   "ny": 4,
+   "roof": "pal",
+   "steps": 1,
+   "between": true,
+   "col": 3.6,
+   "base": 1.0,
+   "over": 2.2,
+   "ridge": "plaster",
+   "orn": 5,
+   "front": "DDDDD",
+   "back": "NDDDN",
+   "side": "N"
+  },
+  "장안당": {
+   "w": 16.6,
+   "d": 7.4,
+   "nx": 7,
+   "ny": 3,
+   "roof": "pal",
+   "col": 3.0,
+   "base": 0.8,
+   "over": 1.45,
+   "front": "NNDDDNN",
+   "back": "N",
+   "side": "N",
+   "paint": "plain",
+   "id": "way-279961004"
+  },
+  "경복궁 건춘문": {
+   "w": 10.8,
+   "d": 5.0,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 0,
+   "col": 2.9,
+   "base": 0.3,
+   "over": 1.9,
+   "ridge": "plaster",
+   "orn": 3,
+   "front": "N",
+   "back": "N",
+   "side": "N",
+   "podium": false,
+   "turn": 0,
+   "gate": {
+    "w": 15.6,
+    "d": 8.4,
+    "h": 5.6,
+    "arches": [
+     [
+      0,
+      4.2,
+      4.5
+     ]
+    ]
+   }
+  },
+  "영추문": {
+   "w": 10.8,
+   "d": 5.0,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 0,
+   "col": 2.9,
+   "base": 0.3,
+   "over": 1.9,
+   "ridge": "plaster",
+   "orn": 3,
+   "front": "N",
+   "back": "N",
+   "side": "N",
+   "podium": false,
+   "turn": 180,
+   "gate": {
+    "w": 15.6,
+    "d": 8.4,
+    "h": 5.6,
+    "arches": [
+     [
+      0,
+      4.2,
+      4.5
+     ]
+    ]
+   }
+  },
+  "신무문": {
+   "w": 10.6,
+   "d": 4.8,
+   "nx": 3,
+   "ny": 2,
+   "roof": "woo",
+   "steps": 0,
+   "col": 2.9,
+   "base": 0.3,
+   "over": 1.9,
+   "ridge": "plaster",
+   "orn": 3,
+   "front": "N",
+   "back": "N",
+   "side": "N",
+   "podium": false,
+   "turn": 90,
+   "gate": {
+    "w": 15.4,
+    "d": 8.0,
+    "h": 5.4,
+    "arches": [
+     [
+      0,
+      4.0,
+      4.3
+     ]
+    ]
+   }
+  },
+  "동십자각": {
+   "w": 5.4,
+   "d": 5.4,
+   "nx": 3,
+   "ny": 3,
+   "roof": "moim",
+   "steps": 1,
+   "between": true,
+   "col": 2.8,
+   "base": 0.3,
+   "over": 2.0,
+   "front": "N",
+   "back": "N",
+   "side": "N",
+   "podium": false,
+   "gate": {
+    "w": 9.6,
+    "d": 9.6,
+    "h": 4.6,
+    "arches": []
+   }
+  },
+  "외소주방": {
+   "w": 12.4,
+   "d": 5.0,
+   "nx": 5,
+   "ny": 2,
+   "roof": "pal",
+   "col": 2.8,
+   "base": 0.7,
+   "over": 1.4,
+   "front": "NDDDN",
+   "back": "N",
+   "side": "N",
+   "id": "relation-6647165"
+  },
+  "자선당": {
+   "w": 15.0,
+   "d": 6.6,
+   "nx": 7,
+   "ny": 4,
+   "roof": "pal",
+   "col": 3.1,
+   "base": 0.9,
+   "over": 1.5,
+   "front": "NNDDDNN",
+   "back": "N",
+   "side": "N",
+   "id": "way-170199448"
+  }
+ },
+ "name": "경복궁",
+ "origin": {
+  "lat": 37.5796,
+  "lon": 126.977
+ }
+}

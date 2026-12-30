@@ -1,0 +1,13 @@
+{
+ "main": "naksan-gwaneum",
+ "infill": false,
+ "clear": [
+  [
+   93,
+   213,
+   40
+  ]
+ ],
+ "dist": 62,
+ "low": true
+}

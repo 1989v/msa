@@ -329,41 +329,12 @@ fails instead of silently replacing the checked coordinates.
 
 Final scoped source review adds Bukchon views 3/4/5, the Statue of Brothers, Lotte World Folk Museum and the Samjeondo Monument beside the lake (explicitly outside Seoul Sky). Broken or generic links for Park No-soo Museum, Daeo Bookstore and Myeongdong Theater were replaced with object-specific official sources. **51 additions across 29 Seoul sites; 239 points total; 17 Seoul sites remain single-point.** Named supplementary-node evidence was successfully rebuilt from the local PBF (6 nodes), and the complete geometry/source verifier passed.
 
-### Source terrain crops (2026-12-28)
+### Terrain and 3D models
 
-`elevation.py` preserves the four original Seoul grids and adds 13 source-derived
-crops: Seongsan, Ihwa, Naksan Park, Gilsangsa, Yonggungsa, Gamcheon,
-Namhansanseong, Naksansa, Seoraksan (Osaek approach), Beopjusa, Bulguksa,
-Cheonjiyeon and Jeongbang. Each new crop is 33×33 whole-metre samples, resampled
-from Terrarium z12 at 50, 75 or 100 metres. Maximum new terrain size is 2,048
-triangles per crop; the complete source JSON is about 183 KB uncompressed.
-
-Horizontal anchors come from each site's existing GPS coordinate; local X points
-east and local Z south. The Seoraksan coordinate is the Osaek approach (centre
-440 m), not Daecheongbong or Ulsanbawi. Source mountain relief ranges 291–1,070 m
-in that crop. Seongsan's highest sample is north of the tourism coordinate
-(-75,-225 local metres, 148 m absolute); Gamcheon's source range is 20–306 m.
-
-Visual-only KTO references supplied in this session: `103-0.jpg` confirms the
-Seongsan cone with low approach and marine cliff; `62-0.jpg` confirms Gamcheon's
-stacked buildings on opposing slopes. `85-0.jpg` shows a temple/wooded mountain
-setting but does not establish a summit silhouette. These photos are not embedded,
-used as textures, or sufficient for photogrammetry. Source tile URLs and SHA256
-checksums are embedded in `seoul-elevation.json`; attribution remains unchanged.
-
-Coastal negative DEM samples are interpolation artefacts, not bathymetry: the
-renderer clamps them to the absolute sea datum, colors those samples as water,
-and retains mapped coastal water as a level surface. The coarse DEM cannot resolve
-vertical sea cliffs, narrow waterfalls, terraces or a detailed crater rim; no such
-features are inferred from the height samples. Existing mapped polygon holes,
-path geometry and rigid building batches retain their existing representation.
-
-After rebuilding DEM, run `coast-mask.py /path/to/korea.osm.pbf` with osmium and
-Shapely available. It polygonizes the **directed OSM coastline** (land on left),
-clips it to each coastal crop and emits a compact vertex land mask. Ocean heights
-are forced to the absolute sea datum even if DEM noise is positive; inland low
-terrain remains land. The mask adds about 5.5 KB; shoreline rendering resolution
-is bounded by the 50–75 m terrain cells and is not a surveyed cliff outline.
+The 3D models are built from these maps by `scripts/diorama` (terrain: Copernicus GLO-30,
+land cover: ESA WorldCover 2021). Rules and commands are in `docs/standards/diorama-guide.md`.
+A site whose tourism coordinate points at a car park or ticket office carries `center` in
+`sites.json`; the map origin, the points and the 3D model all use it.
 
 ## Public derivative database and delivery
 
@@ -380,7 +351,6 @@ After extraction or guide assembly, run:
 ```sh
 python3 portal-fe/scripts/tour3d-data/license-data.py
 python3 portal-fe/scripts/tour3d-data/license-data.py --check
-cd portal-fe && node --test scripts/tour3d-data/map-assets.test.mjs
 ```
 
 `assemble.py` also refreshes this public database. The source snapshot URL/date
@@ -388,21 +358,5 @@ is embedded in every derived scene. Existing extraction commands reproduce the
 geometry; guide assembly uses the checked-in curated records and local named
 OSM evidence. This publication step never changes geometry or point coordinates.
 
-The Vite plugin `map-assets.mjs` binds the client build to exact scene bytes via
-SHA-256 URLs `/assets/tour-map-<id>.<sha256>.bin`. These contain JSON bytes
-served as `application/octet-stream`; `Response.json()` decodes them normally.
-BIN supports default CDN static-file caching. Only verified hash paths receive
-one-year immutable headers; mutable direct JSON downloads/index/license are
-revalidated. Nginx compresses BIN responses. Dev middleware provides the same
-hash URLs and rejects absent assets with 404 instead of SPA HTML.
-
-Production output stores one payload per scene: legacy `<id>.json` paths are
-relative symlinks to the immutable BIN files under `dist/assets`. Preserve symlinks
-when packaging (the nginx image COPY does so). Existing clients and public
-machine-readable download links continue using direct JSON URLs. The existing `retain-assets.mjs` and CI previous-image extraction retain
-these files with other `/assets` for ten releases, supporting already-open
-clients across rollouts. Current-release lists are captured before old assets
-are copied; unchanged hashes are deduplicated. If an old hash has been
-evicted it returns 404 and the existing scene error is shown; no other version
-is silently substituted. No CDN rules, remote assets or deployment are changed
-by this build mechanism. No live-traffic cache-hit measurement is claimed.
+The maps are published as plain JSON for download only; the viewer reads the 3D packs
+in `/dioramas/packs`, which are built from them.

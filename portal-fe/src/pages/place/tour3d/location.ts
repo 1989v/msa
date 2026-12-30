@@ -7,10 +7,13 @@ export interface LocationFix extends Coordinate {
   accuracy: number;
   timestamp: number;
 }
-export function localMeters(point: Coordinate, origin: Coordinate) {
+/** A map may be centred on the sight itself while the site keeps the address the tourism data gives. */
+export type MapOrigin = Coordinate & { center?: Coordinate };
+export function localMeters(point: Coordinate, origin: MapOrigin) {
+  const { lat, lon } = origin.center ?? origin;
   return {
-    x: (point.lon - origin.lon) * Math.cos((origin.lat * Math.PI) / 180) * 111320,
-    z: -(point.lat - origin.lat) * 110574,
+    x: (point.lon - lon) * Math.cos((lat * Math.PI) / 180) * 111320,
+    z: -(point.lat - lat) * 110574,
   };
 }
 export function distanceBearing(from: Coordinate, to: Coordinate) {
@@ -104,7 +107,7 @@ export function useLiveLocation() {
 }
 
 /** radius is the half-width of the square data crop, in local metres. */
-export function insideMap(point: Coordinate, site: Coordinate & { radius: number }) {
+export function insideMap(point: Coordinate, site: MapOrigin & { radius: number }) {
   const local = localMeters(point, site);
   return Math.abs(local.x) <= site.radius && Math.abs(local.z) <= site.radius;
 }

@@ -1,0 +1,11 @@
+{
+ "main": "ganjeolgot-light",
+ "grass": true,
+ "clear": [
+  [
+   -29,
+   -12,
+   115
+  ]
+ ]
+}
