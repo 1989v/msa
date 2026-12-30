@@ -52,6 +52,8 @@ data class CafeDrink(
     val kcalPer100ml: BigDecimal? get() = per100ml(kcal)
     val sugarPer100ml: BigDecimal? get() = per100ml(sugarG)
     val caffeinePer100ml: BigDecimal? get() = per100ml(caffeineMg)
+    val sugarDoubtful: Boolean get() = CafeComparability.sugarContradictsEnergy(sugarG, kcal)
+    val multiServing: Boolean get() = CafeComparability.multiServing(menuName)
 
     private fun per100ml(value: BigDecimal?): BigDecimal? =
         cupVolumeMl?.takeIf { it.signum() > 0 }?.let { volume ->
@@ -79,7 +81,7 @@ object DrinkGroups {
         "초코" to listOf("초코", "초콜릿", "초콜렛", "코코아"),
         "에이드" to listOf("에이드", "레모네이드", "모히또"),
         "탄산음료" to listOf("소다", "스파클링", "체리콜라", "체리콕", "피지오"),
-        "라떼" to listOf("라떼", "라테", "플랫 화이트", "코르타도", "카페 브레베"),
+        "라떼" to listOf("라떼", "라테", "플랫 화이트", "플랫화이트", "코르타도", "카페 브레베"),
         "주스" to listOf("주스", "쥬스"),
         "티" to listOf(
             "티", "차", "얼그레이", "얼 그레이", "캐모마일", "카모마일", "페퍼민트",
@@ -87,6 +89,11 @@ object DrinkGroups {
             "아샷추", "아.샷.추", "아망추",
         ),
         "우유·요거트" to listOf("우유", "두유", "요거트"),
+        // 위에서 못 잡은 이름만 여기까지 온다. 앞 규칙에 낱말을 더하면 이미 분류된 이름이 옮겨 간다.
+        // 브랜드가 지어낸 이름(던카치노·헛개리카노)은 넣지 않는다 — 이름에 유형이 드러난 것만 분류한다.
+        "커피" to listOf("커피", "coffee", "아인슈페너", "룽고", "리스트레토", "아포가토", "아포카토", "카페수아", "사케라또"),
+        "전통 음료" to listOf("미숫", "식혜", "수정과", "쌍화", "오미자", "화채"),
+        "스무디·프라페" to listOf("그라니따"),
     )
     private val foodNames = listOf("케이크", "스콘", "샌드위치", "빵", "쿠키", "마카롱")
     private val explicitDrinkNames = listOf("티", "차", "드링크")
@@ -95,7 +102,7 @@ object DrinkGroups {
         val group = rules.firstOrNull { (_, names) -> names.any { menuName.contains(it, ignoreCase = true) } }?.first
             ?: return "기타"
         // Ingredient-only names also occur in pastries; explicit drink names retain their classification.
-        if (group in listOf("티", "우유·요거트") && foodNames.any { menuName.contains(it) } &&
+        if (group in listOf("티", "우유·요거트", "커피") && foodNames.any { menuName.contains(it) } &&
             explicitDrinkNames.none { menuName.contains(it) }
         ) return "기타"
         return group

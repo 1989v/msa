@@ -16,4 +16,6 @@ interface CafeStoreAreaJpaRepository : JpaRepository<CafeStoreAreaJpaEntity, Str
 interface CafeStoreJpaRepository : JpaRepository<CafeStoreJpaEntity, String> {
     @Query("select s from CafeStoreJpaEntity s where s.mappingStatus = 'CONFIRMED' and s.missingRounds < 2 and s.latitude between :minLat and :maxLat and s.longitude between :minLng and :maxLng order by s.storeKey")
     fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, pageable: Pageable): List<CafeStoreJpaEntity>
+    @Query("select s.brandSlug, count(s) from CafeStoreJpaEntity s where s.mappingStatus = 'CONFIRMED' and s.missingRounds < 2 and s.brandSlug is not null group by s.brandSlug")
+    fun countByBrand(): List<Array<Any>>
 }

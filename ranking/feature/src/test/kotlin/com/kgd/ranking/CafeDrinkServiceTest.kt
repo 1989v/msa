@@ -60,8 +60,8 @@ class CafeDrinkServiceTest : BehaviorSpec({
     Given("24 published variants spanning brands") {
         val port = mockk<CafeDrinkRepositoryPort>()
         val variants = (1..22).map { index -> CafeDrinkResponse.of(cafeItem("a", "라떼 (L)").copy(sizeLabel = "L$index", sugarG = BigDecimal.ONE).toDomain()) } +
-            listOf(CafeDrinkResponse.of(cafeItem("a", "라떼 (R)").copy(sizeLabel = "R", sugarG = BigDecimal("30")).toDomain()),
-                CafeDrinkResponse.of(cafeItem("b", "라떼 (R)").copy(sizeLabel = "R", sugarG = BigDecimal("10")).toDomain()),
+            listOf(CafeDrinkResponse.of(cafeItem("a", "라떼 (R)").copy(sizeLabel = "R", sugarG = BigDecimal("30"), kcal = BigDecimal("200")).toDomain()),
+                CafeDrinkResponse.of(cafeItem("b", "라떼 (R)").copy(sizeLabel = "R", sugarG = BigDecimal("10"), kcal = BigDecimal("200")).toDomain()),
                 CafeDrinkResponse.of(cafeItem("c", "라떼 (R)").copy(sizeLabel = "R", sugarG = null).toDomain()))
         every { port.variants("라떼") } returns variants
         val service = CafeDrinkService(port)
@@ -93,7 +93,7 @@ class CafeDrinkServiceTest : BehaviorSpec({
     }
     Given("grouped search spans raw pages and hidden nutrient minima") {
         val port = mockk<CafeDrinkRepositoryPort>()
-        val normal = CafeDrinkResponse.of(cafeItem("a", "라떼").toDomain()).copy(drinkKey = "ice-small", drinkName = "라떼", temperature = "ICE", sizeLabel = "S", cupVolumeMl = BigDecimal("250"), sugarG = BigDecimal("20"))
+        val normal = CafeDrinkResponse.of(cafeItem("a", "라떼").copy(kcal = BigDecimal("200")).toDomain()).copy(drinkKey = "ice-small", drinkName = "라떼", temperature = "ICE", sizeLabel = "S", cupVolumeMl = BigDecimal("250"), sugarG = BigDecimal("20"))
         val rows = (1..201).map { normal.copy(drinkKey = "large-$it", sizeLabel = "L", cupVolumeMl = BigDecimal("500"), sugarG = BigDecimal.ONE) } + listOf(
             normal.copy(drinkKey = "decaf", caffeineStatus = CaffeineStatus.DECAF, sugarG = BigDecimal.ZERO), normal,
             normal.copy(drinkKey = "hot-small", temperature = "HOT", sugarG = BigDecimal("10")),

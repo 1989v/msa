@@ -21,6 +21,7 @@ class CafeStoreRepositoryAdapter(
     @Suppress("UNCHECKED_CAST")
     private fun record(e: CafeStoreJpaEntity) = CafeStoreRecord(e.storeKey, e.brandSlug, e.brandName, e.storeName, e.branchName, e.address, e.latitude, e.longitude, e.areaCode, e.mappingStatus, mapper.readValue(e.rawJson, Map::class.java) as Map<String, Any?>, e.missingRounds)
     override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) = stores.candidates(minLat, maxLat, minLng, maxLng, PageRequest.of(0, limit)).map(::record)
+    override fun storeCounts() = stores.countByBrand().associate { it[0] as String to it[1] as Long }
     override fun replace(snapshot: CafeStoreSnapshot): Int {
         // Serialize concurrent batch writers; readers see old or new committed state under MVCC.
         val previous = snapshots.lockCurrent()

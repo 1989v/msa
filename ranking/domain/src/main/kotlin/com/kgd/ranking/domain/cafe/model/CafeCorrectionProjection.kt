@@ -8,7 +8,7 @@ import java.time.LocalDate
 object CafeCorrectionProjection {
     val numericFields = setOf("kcal", "sugarG", "caffeineMg", "sodiumMg", "carbsG", "fatG", "satFatG", "proteinG", "volumeMl")
     val fields = numericFields + setOf("displayName", "drinkGroup", "adminNote", "sourceUrl", "checkedAt")
-    val groups = listOf("스무디·프라페", "고구마라떼", "말차·녹차라떼", "밀크티", "바닐라라떼", "카페모카", "카라멜마끼아또", "콜드브루", "아메리카노", "에스프레소", "카푸치노", "초코", "에이드", "탄산음료", "라떼", "주스", "티", "우유·요거트", "기타")
+    val groups = listOf("스무디·프라페", "고구마라떼", "말차·녹차라떼", "밀크티", "바닐라라떼", "카페모카", "카라멜마끼아또", "콜드브루", "아메리카노", "에스프레소", "카푸치노", "초코", "에이드", "탄산음료", "라떼", "주스", "티", "우유·요거트", "커피", "전통 음료", "기타")
     fun https(value: String) { val uri = runCatching { URI(value) }.getOrElse { throw IllegalArgumentException("Invalid URL") }; require(value.length <= 2048 && uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null) { "HTTPS URL required" } }
     fun validate(source: CafeDrink, field: String, action: String, value: String?) {
         require(field in fields && action in setOf("SET", "SET_UNKNOWN", "RESET")) { "Unknown correction field/action" }
@@ -34,7 +34,7 @@ object CafeCorrectionProjection {
         }
     }
     fun dependencies(source: CafeDrink, field: String): Map<String, String?> = when (field) {
-        "drinkGroup" -> linkedMapOf("menuName" to source.menuName, "sourceCategory" to source.sourceCategory, "classificationRuleVersion" to "classification-v1")
+        "drinkGroup" -> linkedMapOf("menuName" to source.menuName, "sourceCategory" to source.sourceCategory, "classificationRuleVersion" to "classification-v2")
         "volumeMl" -> linkedMapOf("volumeMl" to source.volumeMl?.stripTrailingZeros()?.toPlainString(), "servingBasis" to source.servingBasis, "temperature" to source.temperature.orEmpty(), "sizeLabel" to source.sizeLabel.orEmpty(), "volumeRuleVersion" to "volume-v3")
         else -> linkedMapOf("sourceValue" to value(source, field)?.let { if (field in numericFields) it.toBigDecimal().stripTrailingZeros().toPlainString() else it }, "servingBasis" to if (field in numericFields) source.servingBasis else null)
     }
@@ -48,7 +48,7 @@ object CafeCorrectionProjection {
         if (source.caffeineStatus == CaffeineStatus.ZERO) require(source.caffeineMg?.signum() == 0) { "ZERO source requires caffeineMg=0" }
     }
     fun baseline(source: CafeDrink, field: String): String = when (field) {
-        "drinkGroup" -> listOf(source.menuName, source.sourceCategory, "classification-v1").toString()
+        "drinkGroup" -> listOf(source.menuName, source.sourceCategory, "classification-v2").toString()
         "volumeMl" -> listOf(source.volumeMl?.stripTrailingZeros()?.toPlainString(), source.servingBasis, source.temperature.orEmpty(), source.sizeLabel.orEmpty(), "volume-v3").toString()
         else -> listOf(value(source, field)?.let { if (field in numericFields) it.toBigDecimal().stripTrailingZeros().toPlainString() else it }, if (field in numericFields) source.servingBasis else null).toString()
     }

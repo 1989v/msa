@@ -164,7 +164,7 @@ class CafeSemanticSearchTest : BehaviorSpec({
             val rows = listOf(
                 cafeItem("estimate", "__verified unknown").copy(volumeMl = null, servingBasis = "100g", sugarG = BigDecimal("1")),
                 cafeItem("twosome", "__verified cup").copy(volumeMl = null, sizeLabel = "R", sugarG = BigDecimal("1")),
-                cafeItem("verified", "__verified measured").copy(volumeMl = BigDecimal("200"), sugarG = BigDecimal("20")),
+                cafeItem("verified", "__verified measured").copy(volumeMl = BigDecimal("200"), sugarG = BigDecimal("20"), kcal = BigDecimal("200")),
             )
             rows.forEach { em.persist(CafeEffectiveDrinkJpaEntity.fromDomain(it.toDomain())) }; em.transaction.commit(); em.clear()
             listOf("asc", "desc").forEach { direction -> listOf("sugar", "caffeine", "kcal").forEach { sort ->

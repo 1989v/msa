@@ -144,10 +144,16 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         }
         val sourceMetric = drink.getNumber(field, BigDecimal::class.java)
         // A status explicitly marked undisclosed is unavailable even if a source numeric value exists.
-        val raw = if (query.sort == "caffeine") Expressions.numberTemplate(BigDecimal::class.java,
+        val disclosed = if (query.sort == "caffeine") Expressions.numberTemplate(BigDecimal::class.java,
             "case when {0} = {1} then null else {2} end",
             drink.getEnum("caffeineStatus", CaffeineStatus::class.java), CaffeineStatus.UNDISCLOSED, sourceMetric)
         else sourceMetric
+        // 한 잔 기준 비교에 넣을 수 없는 값은 수치를 밝히지 않은 것과 같이 맨 뒤로 보낸다. 판정 기준은 CafeComparability 와 같다.
+        var incomparable: BooleanExpression = CafeComparability.multiServingWords.map { drink.getString("menuName").contains(it) }.reduce(BooleanExpression::or)
+        if (field == "sugarG") incomparable = incomparable.or(Expressions.booleanTemplate("{0} * {2} > {1} * {3} + {4}",
+            drink.getNumber("sugarG", BigDecimal::class.java), drink.getNumber("kcal", BigDecimal::class.java),
+            CafeComparability.KCAL_PER_SUGAR_GRAM, CafeComparability.ENERGY_TOLERANCE_RATIO, CafeComparability.ENERGY_TOLERANCE_KCAL))
+        val raw = Expressions.numberTemplate(BigDecimal::class.java, "case when {0} then null else {1} end", incomparable, disclosed)
         // Compute before sorting: persisted concentrations are rounded to four decimals.
         val metric = if (query.basis == "100ml" || query.sort == "sugarPer100ml")
             Expressions.numberTemplate(BigDecimal::class.java,

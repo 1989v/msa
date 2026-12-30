@@ -103,6 +103,10 @@ data class CafeDrinkResponse(
     val conceptId: String? = null,
     val milkOptions: CafeMilkOptions? = null,
     val matchReason: CafeMatchReason? = null,
+    /** 당류 수치가 열량과 맞지 않아 당류 비교에서 뺀다. 값 자체는 공식 자료 그대로다. */
+    val sugarDoubtful: Boolean = false,
+    /** 여러 잔으로 나눠 마시는 제품이라 한 잔 기준 비교에서 뺀다. */
+    val multiServing: Boolean = false,
 ) {
     companion object {
         fun of(drink: CafeDrink) = CafeDrinkResponse(
@@ -143,6 +147,8 @@ data class CafeDrinkResponse(
             officialSourceUrl = drink.officialSourceUrl ?: drink.sourceUrl,
             officialCheckedAt = drink.officialCheckedAt ?: drink.checkedAt,
             correctionEvidence = drink.correctionEvidence,
+            sugarDoubtful = drink.sugarDoubtful,
+            multiServing = drink.multiServing,
         )
     }
 }
@@ -153,7 +159,9 @@ data class CafeDrinkPage(val content: List<CafeDrinkResponse>, val totalElements
     /** 결과가 없을 때만 채운다: 글자가 거의 같은 음료 이름. */
     val suggestions: List<String> = emptyList())
 data class CafeGroupCount(val group: String, val count: Long)
-data class CafeBrandCount(val brandSlug: String, val brandName: String, val count: Long, val sourceUrls: List<String>, val checkedAt: LocalDate)
+data class CafeBrandCount(val brandSlug: String, val brandName: String, val count: Long, val sourceUrls: List<String>, val checkedAt: LocalDate,
+    /** 주변 찾기에 쓰는 확인된 매장 수. 매장 자료가 없는 브랜드는 0. */
+    val storeCount: Long = 0)
 
 data class CafeDrinkQuery(
     val q: String? = null,

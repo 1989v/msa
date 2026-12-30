@@ -2,17 +2,19 @@ package com.kgd.ranking.application.cafe.service
 
 import com.kgd.ranking.domain.cafe.model.CafeAlternativeMilk
 import com.kgd.ranking.domain.cafe.model.CafeBrandSearch
+import com.kgd.ranking.domain.cafe.model.CafeMatchReason
 import com.kgd.ranking.domain.cafe.model.CafeNameSuggestions
 import com.kgd.ranking.domain.cafe.model.CafeQueryIntent
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
+import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
 import com.kgd.ranking.application.cafe.usecase.GetCafeDrinksUseCase
 import com.kgd.ranking.application.cafe.usecase.SyncCafeDrinksUseCase
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private val adminIngest: com.kgd.ranking.application.admin.usecase.CafeAdminIngestUseCase? = null) : SyncCafeDrinksUseCase, GetCafeDrinksUseCase {
+class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private val adminIngest: com.kgd.ranking.application.admin.usecase.CafeAdminIngestUseCase? = null, private val stores: CafeStoreRepositoryPort? = null) : SyncCafeDrinksUseCase, GetCafeDrinksUseCase {
     override fun execute(request: CafeDrinkBulkRequest): CafeDrinkBulkResult {
         adminIngest?.let { return it.sync(request) }
         val drinks = request.drinks.map { it.toDomain() }
@@ -29,7 +31,8 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     }
 
     // 수집 주기는 주 단위라 화면마다 부르는 목록은 잠깐 보관해도 내용이 같다.
-    private val brandList = Kept(LIST_TTL_MILLIS) { repository.brands() }
+    private val storeCountList = Kept(LIST_TTL_MILLIS) { stores?.storeCounts().orEmpty() }
+    private val brandList = Kept(LIST_TTL_MILLIS) { storeCountList.get().let { counts -> repository.brands().map { it.copy(storeCount = counts[it.brandSlug] ?: 0) } } }
     private val sharedNameList = Kept(LIST_TTL_MILLIS) { repository.sharedNames(2).map { it.drinkName to it.brandCount } }
 
     /** 검색어 속 온도·디카페인·무설탕 낱말을 조건으로 옮긴다. 화면에서 직접 고른 조건이 있으면 그쪽을 따른다. */
@@ -78,7 +81,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
             CafeDrinkBrandVariants(brand, variants.first().brandName, variants.first(), variants)
         }
         val order = metricOrder(query)
-        return groups.sortedWith { a, b -> compareValues(a.representative.matchType?.ordinal ?: 3, b.representative.matchType?.ordinal ?: 3).takeIf { it != 0 } ?: order.compare(a.representative, b.representative) }
+        return groups.sortedWith { a, b -> compareValues(tier(a.representative), tier(b.representative)).takeIf { it != 0 } ?: order.compare(a.representative, b.representative) }
     }
     /** Group the entire matching catalogue before sorting/paging; pages count brands. */
     @Transactional("rankingTransactionManager", readOnly = true)
@@ -102,13 +105,16 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
                 CafeDrinkBrandVariants(slug, sorted.first().brandName, sorted.first(), sorted)
             }.sortedWith(compareBy({ menuMatchRank(it.representative, query.q) }, { -(coverage[it.representative.drinkName.ifBlank { it.representative.menuName }] ?: 0) }, { compactName(it.representative.drinkName.ifBlank { it.representative.menuName }).length }, { it.representative.drinkName }, { it.representative.drinkKey }))
             CafeSearchBrand(slug, menus.first().brandName, menus)
-        }.sortedWith { a, b -> compareValues(a.menus.first().representative.matchType?.ordinal ?: 3, b.menus.first().representative.matchType?.ordinal ?: 3).takeIf { it != 0 } ?: order.compare(a.menus.first().representative, b.menus.first().representative) }
+        }.sortedWith { a, b -> compareValues(tier(a.menus.first().representative), tier(b.menus.first().representative)).takeIf { it != 0 } ?: order.compare(a.menus.first().representative, b.menus.first().representative) }
         val matching = brands.filter { query.brands.isEmpty() || it.brandSlug in query.brands }
         val slice = matching.drop(query.page * query.size).take(query.size)
         return suggesting(CafeDrinkPage(slice.map { it.menus.first().representative }, matching.size.toLong(), query.page, query.size,
             all.mapNotNull { it.sizeLabel }.distinct().sorted(), slice, matching.sumOf { it.menus.size },
             brands.map { CafeSearchBrandCount(it.brandSlug, it.brandName, it.menus.size) }, excluded.size), query)
     }
+
+    /** 브랜드끼리 줄 세울 때, 같은 음료의 다른 표기(등록 별칭)는 이름이 같은 것과 한 묶음으로 본다. */
+    private fun tier(row: CafeDrinkResponse) = if (row.matchReason == CafeMatchReason.REGISTERED_ALIAS) 0 else row.matchType?.ordinal ?: 3
 
     private fun compactName(name: String) = com.kgd.ranking.domain.cafe.model.CafeSearchNames.canonical(name)
 
@@ -138,7 +144,10 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     )
 
     private fun metricOrder(query: CafeDrinkQuery): Comparator<CafeDrinkResponse> {
+        val storeCounts = storeCountList.get()
         fun value(row: CafeDrinkResponse): Pair<java.math.BigDecimal, java.math.BigDecimal>? {
+            // 비교에 넣을 수 없는 값은 수치를 밝히지 않은 것과 같이 맨 뒤로 보낸다.
+            if (row.multiServing || (row.sugarDoubtful && query.sort !in setOf("caffeine", "kcal"))) return null
             val numerator = when (query.sort) { "caffeine" -> if (row.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.UNDISCLOSED) null else row.caffeineMg; "kcal" -> row.kcal; else -> row.sugarG } ?: return null
             val denominator = if (query.basis == "100ml" || query.sort == "sugarPer100ml") row.cupVolumeMl?.takeIf { it.signum() > 0 } ?: return null else java.math.BigDecimal.ONE
             return numerator to denominator
@@ -146,7 +155,8 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
         return Comparator { a, b ->
             val left = value(a); val right = value(b)
             val cmp = when { left == null && right == null -> 0; left == null -> 1; right == null -> -1; else -> (left.first * right.second).compareTo(right.first * left.second) * if (query.direction == "desc") -1 else 1 }
-            cmp.takeIf { it != 0 } ?: compareValuesBy(a, b, { it.brandSlug }, { it.drinkName }, { it.drinkKey })
+            // 수치가 같으면 매장이 많은 브랜드부터.
+            cmp.takeIf { it != 0 } ?: compareValuesBy(a, b, { -(storeCounts[it.brandSlug] ?: 0L) }, { it.brandSlug }, { it.drinkName }, { it.drinkKey })
         }
     }
     @Transactional("rankingTransactionManager", readOnly = true)

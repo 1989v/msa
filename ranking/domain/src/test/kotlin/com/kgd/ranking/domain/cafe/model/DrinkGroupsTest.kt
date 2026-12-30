@@ -20,6 +20,22 @@ class DrinkGroupsTest : BehaviorSpec({
             Then("$name → $expected") { DrinkGroups.classify(name) shouldBe expected }
         }
     }
+    Given("이름에 유형이 드러났지만 앞 규칙에 걸리지 않는 커피·전통 음료") {
+        listOf(
+            "믹스커피" to "커피", "레몬 커피" to "커피", "달고나 아인슈페너" to "커피", "룽고" to "커피",
+            "아포가토" to "커피", "케냐(Drip Coffee)" to "커피", "할메가미숫커피" to "커피",
+            "디카페인 플랫화이트" to "라떼",
+            "미숫가루" to "전통 음료", "식혜(ICED)" to "전통 음료", "아이스 쌍화" to "전통 음료", "전통 수정과" to "전통 음료",
+            "딸기 그라니따" to "스무디·프라페",
+        ).forEach { (name, expected) ->
+            Then("$name → $expected") { DrinkGroups.classify(name) shouldBe expected }
+        }
+        Then("이미 분류된 이름은 옮겨 가지 않는다") {
+            DrinkGroups.classify("콜드브루 커피") shouldBe "콜드브루"
+            DrinkGroups.classify("스노우 카페모카") shouldBe "카페모카"
+            DrinkGroups.classify("미숫가루 라떼") shouldBe "라떼"
+        }
+    }
     Given("메뉴명에 드러난 음료 유형과 별칭") {
         listOf(
             "H-카푸치노" to "카푸치노", "디카페인 카푸치노 (R)" to "카푸치노",
@@ -72,7 +88,7 @@ class DrinkGroupsTest : BehaviorSpec({
             "얼그레이 케이크", "얼그레이 스콘", "블랙퍼스트 샌드위치", "우유크림빵",
             "커피엔 역시 커피빵", "인절미 컵빙수", "아이스크림 츄러스", "헨젤과 프레첼",
             "바닐라", "딸기", "청포도맛(PET)", "이디야 워터", "왕메가헛개리카노",
-            "크림 카라멜", "바닐라 마키아또", "아이스 우베 코코넛 마키아또", "던카치노 오리지널", "레몬 커피", "미숫가루",
+            "크림 카라멜", "바닐라 마키아또", "아이스 우베 코코넛 마키아또", "던카치노 오리지널", "메가리카노", "디카페인 레샷추", "딸기 슈페너",
         ).forEach { name ->
             Then("$name 은 추정하지 않는다") { DrinkGroups.classify(name) shouldBe "기타" }
         }
