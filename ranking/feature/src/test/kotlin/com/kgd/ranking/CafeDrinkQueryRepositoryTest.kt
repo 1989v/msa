@@ -13,6 +13,7 @@ import com.kgd.ranking.domain.cafe.model.CafeDrinkKey
 import io.kotest.matchers.shouldBe
 import org.hibernate.cfg.Configuration
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import java.math.BigDecimal
 
 /** Runs the real Querydsl predicates against a local SQL DB; no external service required. */
@@ -107,6 +108,14 @@ class CafeDrinkQueryRepositoryTest : BehaviorSpec({
             repository.variants("제로 라떼").single().menuName shouldBe "제로 라떼"
             repository.search(CafeDrinkQuery(q = "제로 라떼"), PageRequest.of(0, 20)).totalElements shouldBe 1L
             repository.search(CafeDrinkQuery(direction = "desc"), PageRequest.of(0, 20)).content.last().menuName shouldBe "미공개 라떼"
+        }
+        Then("쪽을 나누지 않으면 조건에 맞는 행을 쪽별로 읽은 것과 같은 순서로 한 번에 전부 준다") {
+            val paged = (0..3).flatMap { page -> repository.search(CafeDrinkQuery(), PageRequest.of(page, 1)).content.map { it.menuName } }
+            val all = repository.search(CafeDrinkQuery(), Pageable.unpaged())
+            paged.size shouldBe 4
+            all.content.map { it.menuName } shouldBe paged
+            all.totalElements shouldBe 4L
+            repository.search(CafeDrinkQuery(caffeine = "none"), Pageable.unpaged()).content.map { it.caffeineStatus }.toSet() shouldBe setOf(CaffeineStatus.ZERO, CaffeineStatus.DECAF)
         }
         Then("브랜드·유형별 집계는 행수와 출처·확인일을 반환한다") {
             repository.groups().single().count shouldBe 4

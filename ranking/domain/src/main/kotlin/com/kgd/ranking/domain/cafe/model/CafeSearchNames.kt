@@ -2,7 +2,19 @@ package com.kgd.ranking.domain.cafe.model
 
 /** Literal search identity only. Recipe equivalence lives in the curated dictionary, never replacement. */
 object CafeSearchNames {
-    fun canonical(value: String): String = DrinkNames.normalize(value).lowercase()
+    // 목록 하나를 만들 때 같은 메뉴명과 별칭을 행마다 다시 정규화한다. 결과는 입력만으로 정해지므로 짧은 이름은 기억해 둔다.
+    // 사용자가 친 검색어도 여기를 지나므로 길이와 개수에 상한을 둔다.
+    private const val KEPT_LENGTH = 80
+    private const val KEPT_NAMES = 20_000
+    private val kept = java.util.concurrent.ConcurrentHashMap<String, String>()
+    fun canonical(value: String): String {
+        if (value.length > KEPT_LENGTH) return DrinkNames.normalize(value).lowercase()
+        kept[value]?.let { return it }
+        val canonical = DrinkNames.normalize(value).lowercase()
+        if (kept.size >= KEPT_NAMES) kept.clear()
+        kept[value] = canonical
+        return canonical
+    }
 }
 
 enum class CafeMatchType { EXACT, SIMILAR, RELATED }

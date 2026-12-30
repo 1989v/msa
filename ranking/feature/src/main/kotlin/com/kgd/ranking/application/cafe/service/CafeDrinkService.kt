@@ -86,13 +86,7 @@ class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private 
     @Transactional("rankingTransactionManager", readOnly = true)
     override fun grouped(query: CafeDrinkQuery) = groupedBy(interpreted(query))
     private fun groupedBy(query: CafeDrinkQuery): CafeDrinkPage {
-        val all = mutableListOf<CafeDrinkResponse>()
-        var page = 0
-        do {
-            val found = repository.search(query.copy(page = page, size = 200, brands = emptyList(), caffeine = if (query.caffeine == "decaf") null else query.caffeine))
-            all += found.content
-            page++
-        } while (page * 200 < found.totalElements)
+        val all = repository.searchAll(query.copy(brands = emptyList(), caffeine = if (query.caffeine == "decaf") null else query.caffeine))
         val order = metricOrder(query)
         val eligible = all.filter { (if (query.nativeMilkOnly) CafeAlternativeMilk.nativeQualifies(it.milkOptions?.status, it.milkOptions?.nativeMilk, query.milkOption) else !query.requiresAlternativeMilk || CafeAlternativeMilk.qualifies(it.milkOptions?.status, it.milkOptions?.options.orEmpty(), query.milkOption)) && CafeQueryIntent.serves(it.temperature, query.temperature) && (query.caffeine != "decaf" || it.caffeineStatus == com.kgd.ranking.domain.cafe.model.CaffeineStatus.DECAF) }
         val excluded = all.map { it.brandSlug }.toSet() - eligible.map { it.brandSlug }.toSet()

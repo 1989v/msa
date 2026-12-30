@@ -79,6 +79,7 @@ class CafeSearchQualityTest : BehaviorSpec({
         val port = mockk<CafeDrinkRepositoryPort>()
         val asked = slot<CafeDrinkQuery>()
         every { port.search(capture(asked)) } returns CafeDrinkPage(emptyList(), 0, 0, 20)
+        every { port.searchAll(capture(asked)) } returns emptyList()
         every { port.sharedNames(2) } returns listOf(CafeDrinkNameCount("아메리카노", 29, 110), CafeDrinkNameCount("자몽에이드", 12, 27))
         every { port.names(any()) } returns emptyList()
         every { port.brands() } returns listOf(CafeBrandCount("mega", "메가MGC커피", 1, emptyList(), LocalDate.of(2026, 12, 1)))

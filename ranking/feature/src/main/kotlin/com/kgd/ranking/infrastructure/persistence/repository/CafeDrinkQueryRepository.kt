@@ -164,12 +164,13 @@ class CafeDrinkQueryRepository(@Qualifier("rankingQueryFactory") private val que
         val relevance = if (term == null) CaseBuilder().`when`(canonicalName.isNull).then(0).otherwise(0) else CaseBuilder()
             .`when`(tierPredicate(term, CafeMatchType.EXACT, dictionary)).then(0)
             .`when`(tierPredicate(term, CafeMatchType.SIMILAR, dictionary)).then(1).otherwise(2)
-        val content = queryFactory.selectFrom(drink).where(published).where(where)
+        val ordered = queryFactory.selectFrom(drink).where(published).where(where)
             .orderBy(relevance.asc(), (if (query.direction == "desc") metric.desc() else metric.asc()).nullsLast(), drink.getString("brandSlug").asc(),
                 drink.getString("menuName").asc(), drink.getString("temperature").asc(),
                 drink.getString("sizeLabel").asc(), drink.getEnum("caffeineStatus", CaffeineStatus::class.java).asc())
-            .offset(pageable.offset).limit(pageable.pageSize.toLong()).fetch()
-        val count = queryFactory.select(drink.count()).from(drink).where(published).where(where).fetchOne() ?: 0L
+        // 쪽을 나누지 않으면 맞는 행을 한 번에 다 읽는다. 그때 건수는 읽은 행 수다.
+        val content = (if (pageable.isPaged) ordered.offset(pageable.offset).limit(pageable.pageSize.toLong()) else ordered).fetch()
+        val count = if (pageable.isPaged) queryFactory.select(drink.count()).from(drink).where(published).where(where).fetchOne() ?: 0L else content.size.toLong()
         return CafeDrinkPage(content.map { annotate(CafeDrinkResponse.of(it.toDomain()), term, dictionary, milkProducts) }, count, query.page, query.size, sizeLabels)
     }
 

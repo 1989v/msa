@@ -7,6 +7,7 @@ import com.kgd.ranking.infrastructure.persistence.entity.CafeDrinkJpaEntity
 import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkJpaRepository
 import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
 
 @Component
@@ -30,6 +31,7 @@ class CafeDrinkRepositoryAdapter(
         repository.flush()
     }
     override fun search(query: CafeDrinkQuery) = queryRepository.search(query, PageRequest.of(query.page, query.size))
+    override fun searchAll(query: CafeDrinkQuery) = queryRepository.search(query, Pageable.unpaged()).content
     override fun find(drinkKey: String) = queryRepository.find(drinkKey)
     override fun names(q: String) = queryRepository.names(q)
     override fun sharedNames(minBrands: Int) = queryRepository.sharedNames(minBrands)

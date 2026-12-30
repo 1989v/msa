@@ -25,4 +25,15 @@ class DrinkNamesTest : BehaviorSpec({
             listOf("원조빽스치노(BASIC)", "퐁당치노(바닐라)", "케냐(DripCoffee)").forEach { DrinkNames.normalize(it) shouldBe it }
         }
     }
+    Given("정규화한 결과를 기억해 두는 검색용 이름") {
+        Then("같은 이름을 다시 물어도, 기억할 개수를 넘겨도, 기억하지 않는 긴 이름도 정규화한 그대로다") {
+            val names = listOf("ICE 카페 라테", "(HOT) 캬라멜 마키아또", "아메리카노 L", "Café Latte", "디카페인 바닐라라떼")
+            fun expected(name: String) = DrinkNames.normalize(name).lowercase()
+            repeat(2) { names.forEach { CafeSearchNames.canonical(it) shouldBe expected(it) } }
+            (1..20_100).forEach { CafeSearchNames.canonical("메뉴 $it") shouldBe "메뉴$it" }
+            names.forEach { CafeSearchNames.canonical(it) shouldBe expected(it) }
+            val long = "ICE " + "바닐라 라테".repeat(20)
+            CafeSearchNames.canonical(long) shouldBe expected(long)
+        }
+    }
 })

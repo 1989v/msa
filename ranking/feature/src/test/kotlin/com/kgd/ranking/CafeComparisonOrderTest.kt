@@ -13,6 +13,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.hibernate.cfg.Configuration
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import java.math.BigDecimal
 
 // 엔제리너스·스타벅스는 식약처 자료 행만 공개된다.
@@ -28,6 +29,7 @@ class CafeComparisonOrderTest : BehaviorSpec({
     val repository = CafeDrinkQueryRepository(JPAQueryFactory(em))
     val port = mockk<CafeDrinkRepositoryPort>()
     every { port.search(any()) } answers { firstArg<CafeDrinkQuery>().let { repository.search(it, PageRequest.of(it.page, it.size)) } }
+    every { port.searchAll(any()) } answers { repository.search(firstArg(), Pageable.unpaged()).content }
     every { port.variants(any()) } answers { repository.variants(firstArg()) }
     every { port.sharedNames(any()) } answers { repository.sharedNames(firstArg()) }
     every { port.brands() } answers { repository.brands() }

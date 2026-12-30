@@ -91,14 +91,14 @@ class CafeDrinkServiceTest : BehaviorSpec({
             }
         }
     }
-    Given("grouped search spans raw pages and hidden nutrient minima") {
+    Given("grouped search over more rows than one page and hidden nutrient minima") {
         val port = mockk<CafeDrinkRepositoryPort>()
         val normal = CafeDrinkResponse.of(cafeItem("a", "라떼").copy(kcal = BigDecimal("200")).toDomain()).copy(drinkKey = "ice-small", drinkName = "라떼", temperature = "ICE", sizeLabel = "S", cupVolumeMl = BigDecimal("250"), sugarG = BigDecimal("20"))
         val rows = (1..201).map { normal.copy(drinkKey = "large-$it", sizeLabel = "L", cupVolumeMl = BigDecimal("500"), sugarG = BigDecimal.ONE) } + listOf(
             normal.copy(drinkKey = "decaf", caffeineStatus = CaffeineStatus.DECAF, sugarG = BigDecimal.ZERO), normal,
             normal.copy(drinkKey = "hot-small", temperature = "HOT", sugarG = BigDecimal("10")),
             normal.copy(brandSlug = "b", brandName = "B", drinkKey = "b-hot", temperature = "HOT", sugarG = BigDecimal("15")))
-        every { port.search(any()) } answers { val q = firstArg<CafeDrinkQuery>(); CafeDrinkPage(rows.drop(q.page * q.size).take(q.size), rows.size.toLong(), q.page, q.size) }
+        every { port.searchAll(any()) } returns rows
         every { port.variants("라떼") } returns rows
         val service = CafeDrinkService(port)
         Then("explicit HOT is a strict grouped scope with no ICE or unknown fallback") {
@@ -106,7 +106,7 @@ class CafeDrinkServiceTest : BehaviorSpec({
             result.brandGroups!!.flatMap { it.menus }.flatMap { it.variants }.map { it.temperature }.toSet() shouldBe setOf("HOT")
             result.content.map { it.drinkKey }.toSet() shouldBe setOf("hot-small", "b-hot")
             service.compare("라떼", CafeDrinkQuery(temperature = "HOT")).flatMap { it.variants }.map { it.temperature }.toSet() shouldBe setOf("HOT")
-            verify { port.search(match { it.temperature == "HOT" }) }
+            verify { port.searchAll(match { it.temperature == "HOT" }) }
         }
         Then("brand paging keeps all variants together and compare shares ICE/smallest/ordinary defaults with fallback") {
             val first = service.grouped(CafeDrinkQuery(size = 1))
@@ -122,6 +122,21 @@ class CafeDrinkServiceTest : BehaviorSpec({
         }
     }
 
+    Given("한 쪽에 다 담기지 않는 음료 목록") {
+        val port = mockk<CafeDrinkRepositoryPort>()
+        val base = CafeDrinkResponse.of(cafeItem("a", "라떼").toDomain())
+        val rows = listOf("a", "b", "c").flatMap { brand -> (1..150).map { base.copy(brandSlug = brand, brandName = brand, drinkName = "메뉴$it", drinkKey = "$brand-$it") } }
+        every { port.searchAll(any()) } returns rows
+        val service = CafeDrinkService(port)
+        Then("브랜드 하나만 골라도 저장소는 한 번만 읽고, 다른 브랜드의 메뉴 수는 그대로 센다") {
+            val result = service.grouped(CafeDrinkQuery(brands = listOf("b")))
+            result.menuCount shouldBe 150
+            result.brandCounts.associate { it.brandSlug to it.count } shouldBe mapOf("a" to 150, "b" to 150, "c" to 150)
+            verify(exactly = 1) { port.searchAll(match { it.brands.isEmpty() }) }
+            verify(exactly = 0) { port.search(any()) }
+        }
+    }
+
     Given("matching names and decaf availability across brands") {
         val port = mockk<CafeDrinkRepositoryPort>()
         val basic = CafeDrinkResponse.of(cafeItem("a", "라떼").toDomain()).copy(drinkName = "라떼", drinkKey = "exact")
@@ -129,7 +144,7 @@ class CafeDrinkServiceTest : BehaviorSpec({
             basic.copy(drinkName = "바닐라라떼", drinkKey = "contains"),
             basic.copy(drinkKey = "decaf", caffeineStatus = CaffeineStatus.DECAF),
             basic.copy(brandSlug = "b", drinkKey = "b"))
-        every { port.search(any()) } answers { val q = firstArg<CafeDrinkQuery>(); CafeDrinkPage(rows, rows.size.toLong(), q.page, q.size) }
+        every { port.searchAll(any()) } returns rows
         every { port.variants("라떼") } returns rows.filter { it.drinkName == "라떼" }
         val service = CafeDrinkService(port)
         Then("one best menu represents each brand and facets ignore brand selection") {
@@ -152,7 +167,7 @@ class CafeDrinkServiceTest : BehaviorSpec({
         val rows = listOf(base, base.copy(drinkName = "숏라떼", drinkKey = "a-short"),
             base.copy(brandSlug = "b", brandName = "B", drinkKey = "b-cafe"), base.copy(brandSlug = "b", brandName = "B", drinkName = "꿀라떼", drinkKey = "b-honey"),
             base.copy(brandSlug = "c", brandName = "C", drinkName = "곡물라떼", drinkKey = "c-grain"))
-        every { port.search(any()) } answers { val q = firstArg<CafeDrinkQuery>(); CafeDrinkPage(rows, rows.size.toLong(), q.page, q.size) }
+        every { port.searchAll(any()) } returns rows
         val service = CafeDrinkService(port)
         Then("the name most cafes share represents them and a cafe without it keeps its closest menu") {
             val result = service.grouped(CafeDrinkQuery(q = "라떼"))
@@ -169,6 +184,7 @@ class CafeDrinkServiceTest : BehaviorSpec({
         val lactose = variant("lactose", "verified", listOf("lactose-free"))
         val rows = listOf(oat, lactose, variant("low-fat", "verified", listOf("low-fat")), variant("native", "native", emptyList()).copy(milkOptions = CafeMilkOptions("native", emptyList(), "https://example.com/recipe", "2026-12-06", nativeMilk = "oat")), variant("unknown", null, emptyList()))
         every { port.search(any()) } returns CafeDrinkPage(rows, rows.size.toLong(), 0, 200)
+        every { port.searchAll(any()) } returns rows
         val service = CafeDrinkService(port)
         Then("typed named comparison does not use the unfiltered variant shortcut or leak negative options") {
             service.compare("라떼", CafeDrinkQuery(milkOption = "oat")).single().variants.map { it.drinkKey } shouldBe listOf("oat")
