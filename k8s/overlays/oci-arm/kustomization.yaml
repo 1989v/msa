@@ -429,7 +429,7 @@ images:
     newTag: f5ac03c
   - name: commerce/content
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/content
-    newTag: cdaf5fb
+    newTag: d21d6d6
   - name: commerce/engagement
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/engagement
     newTag: f5ac03c
