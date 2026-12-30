@@ -7,7 +7,7 @@ import { useReveal } from '../hooks/useReveal';
 import './PrivacyPage.css';
 
 /** 개정일 — 본문을 고치면 반드시 함께 올린다. 방침은 '언제부터의 약속인지'가 내용의 일부다. */
-const EFFECTIVE_DATE = '2026-12-29';
+const EFFECTIVE_DATE = '2026-12-30';
 const CONTACT_EMAIL = '1989v@naver.com';
 
 /**
@@ -115,6 +115,11 @@ export default function PrivacyPage() {
                     <td>지도에 내 위치를 표시하고 거리와 주변 해설을 계산합니다. 브라우저나 기기의 위치 서비스는 자체 제공업체에 접속할 수 있습니다.</td>
                   </tr>
                   <tr>
+                    <td>관광지 상세에서 ‘여행 기록’을 직접 켤 때</td>
+                    <td>기기 위치와 정확도를 잠시 확인합니다. 기기 좌표는 저장·전송하지 않고, 가까운 곳으로 확인된 관광지의 공개 식별자·표시 이름·공개 좌표·확인 시각만 이 기기의 브라우저 저장소에 남깁니다.</td>
+                    <td>이용자가 나중에 검토할 장소 후보를 남기기 위해. 실제 방문이나 체류 시간을 확인한 기록은 아닙니다.</td>
+                  </tr>
+                  <tr>
                     <td>카페 주변 매장 찾기에서 ‘현재 위치 사용’을 누를 때</td>
                     <td>권한을 허용한 경우 기기 위치 좌표를 한 번 읽어 주변 매장을 찾는 요청에 담아 서버로 보냅니다. 서버는 좌표를 저장하거나 기록에 남기지 않고, 이 요청에는 방문자 번호를 붙이지 않습니다. 화면을 벗어나면 브라우저에서도 지웁니다.</td>
                     <td>가까운 매장을 거리순으로 보여 주기 위해. 지역을 직접 고르면 기기 위치를 쓰지 않습니다.</td>
@@ -187,6 +192,29 @@ export default function PrivacyPage() {
               <h2>3. 쿠키</h2>
               <p>내 여행 일정은 이 브라우저의 localStorage에 장소 이름, 공개 관광지 식별자, 언어, 공개 장소 좌표와 방문 순서를 저장합니다. 브라우저 저장소를 지우면 삭제됩니다. 저장하지 못한 변경 내용은 화면에 잠시 남을 수 있습니다. ‘여행 일정 공유’를 누르면 공개 장소 식별자, 언어와 방문 순서만 담은 링크를 보냅니다. 받는 사람은 공개 장소 정보를 불러와 확인한 뒤 자신의 일정에 추가할 수 있습니다. 상세 링크가 없는 장소가 있거나 ‘여행 일정 복사’를 누르면 장소 이름과 공개 상세 링크를 텍스트로 보냅니다. 상세 링크가 없는 장소는 이름만 보냅니다. 현재 GPS 위치, 저장된 장소 좌표, 프로필, 세션과 추적 식별자는 공유 내용에 넣지 않습니다. 운영체제 공유창에서 설치된 앱을 직접 선택할 수 있습니다.</p>
               <p lang="en">My trip stores place names, public attraction IDs, languages, public place coordinates and visit order in this browser’s localStorage. Clearing browser storage removes it. Unsaved changes may remain temporarily on screen. Share trip sends a link containing only public place IDs, languages and visit order. Recipients can load public place details and explicitly append them to their trip. Copy trip text, or sharing a trip with unlinked stops, sends ordered names and public place.1989v.com attraction links as text. Stops without detail links include only their names. Shared text excludes current GPS location, saved coordinates, profiles, sessions and tracking identifiers. You choose an installed app in the system share sheet.</p>
+              <h3>여행 기록(선택 기능)</h3>
+              <p>
+                여행 기록은 기본으로 꺼져 있습니다. 직접 켜면 같은 탭에서 최대 4시간 동안 유지되며,
+                동의 만료 시각만 sessionStorage에 저장합니다. 관광지 상세가 화면에 보이는 동안
+                장소마다 위치를 한 번 확인하고, 다음 장소부터는 위치 권한이 이미 허용된 경우에만
+                확인합니다. 화면을 숨기거나 떠나면 진행 중인 확인 결과를 기록하지 않으며,
+                백그라운드에서 이동을 계속 추적하지 않습니다. 브라우저나 기기의 위치 서비스는
+                자체 제공업체에 접속할 수 있습니다.
+              </p>
+              <p>
+                확인된 관광지의 공개 식별자, 표시 이름, 공개 좌표와 확인 시각만 localStorage에
+                저장합니다. 실제 기기 좌표와 정확도는 보관하거나 서버로 보내지 않습니다.
+                위치가 오래되었거나 오차가 크거나 가까운 곳으로 확인되지 않으면 기록하지 않습니다.
+                이 기록은 방문 여부나 체류 시간을 확정하지 않으며, 분석 이벤트나 여행 일정 공유
+                링크에 넣지 않습니다. 같은 기기를 쓰는 사람이 기록을 볼 수 있습니다.
+              </p>
+              <p>
+                ‘내 여행 일정’에서 기록을 검토하고 내보낼 항목을 선택할 수 있습니다.
+                저장한 Markdown 파일에는 선택한 장소 이름, 공개 정보에서 확인한 시·도,
+                한국 시간 기준 확인 시각과 공개 장소의 지도 링크가 들어갑니다.
+                내려받은 파일은 별도 사본이므로 브라우저에서 기록을 지우거나 보관 기간이 지나도
+                자동 삭제되지 않습니다. 파일은 이용자가 따로 삭제해야 합니다.
+              </p>
               <p>쿠키는 세 가지 목적으로만 씁니다.</p>
               <ul>
                 <li>
@@ -305,6 +333,13 @@ export default function PrivacyPage() {
             <section className="privacy-section">
               <h2>5. 외부로 나가는 링크</h2>
               <p>
+                여행 기록의 ‘Google 지도 링크 보기’는 선택한 관광지의 공개 좌표로 만든
+                링크 텍스트를 보여 줍니다. 이 사이트는 링크 보기·복사·파일 저장만으로
+                Google에 접속하지 않습니다. 생성된 Google 지도 링크를 직접 열면 선택한
+                공개 장소 좌표가 Google에 전달됩니다. 링크에는 실제 기기 좌표나 확인 시각을
+                넣지 않으며, 실제 이동 이력이 아닌 공개 장소 사이의 경로를 Google이 계산합니다.
+              </p>
+              <p>
                 혜택 링크(deal) 화면의 일부 링크는 제휴 링크이며, 이동한 곳에서 구매가
                 일어나면 수수료를 받습니다. 해당 링크에는 그 사실이 링크 옆에 표시됩니다.
                 링크를 눌러 다른 사이트로 이동한 뒤의 개인정보 처리는 그 사이트의 방침을
@@ -315,6 +350,15 @@ export default function PrivacyPage() {
             <section className="privacy-section">
               <h2>6. 보관과 파기</h2>
               <ul>
+                <li>
+                  <strong>여행 기록</strong> — 이 기기에 최대 <strong>200건</strong>을 보관하며,
+                  확인 시각부터 <strong>7일</strong> 지난 기록은 다음 조회 때 정리합니다.
+                  브라우저가 닫혀 있는 동안 정확히 7일 후에 삭제되는 것은 아닙니다.
+                  개별 삭제와 전체 삭제는 즉시 적용됩니다. ‘여행 기록 중지’를 누르면 동의
+                  만료 설정을 지우고 이후 기록을 멈춥니다. 중지·삭제 뒤 늦게 도착한 위치 응답도
+                  저장하지 않습니다. 이미 남은 기록은 중지만으로 지워지지 않으므로 따로 삭제할 수
+                  있습니다. 브라우저 저장소를 지워도 삭제됩니다.
+                </li>
                 <li>
                   <strong>회원 정보</strong> — 탈퇴 시 지체 없이 파기합니다.
                 </li>
@@ -394,7 +438,7 @@ export default function PrivacyPage() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </p>
               <p className="privacy-note">
-                2026-12-29 변경: 3D 관광 안내와 카페 주변 매장 찾기의 위치 사용, 오디 음성 해설 연결 안내를 추가했습니다. 이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
+                2026-12-30 변경: 선택형 여행 기록의 위치 확인과 기기 내 보관·삭제, 파일 저장과 Google 지도 링크 안내를 추가했습니다. 이 방침이 바뀌면 시행일을 고쳐 이 페이지에 먼저 알립니다.
               </p>
             </section>
           </article>

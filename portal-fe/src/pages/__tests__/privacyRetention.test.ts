@@ -218,3 +218,53 @@ it('documents intentional trip sharing and market-only open maps', () => {
   expect(text).toContain('전통시장 전용 지도에는 사용하지 않음');
   expect(text).toContain('전통시장 전용 지도에 사용합니다');
 });
+
+describe('선택형 여행 기록 — 실제 저장·동의·내보내기와 일치한다', () => {
+  const recordSection = () => {
+    const text = privacyText();
+    const at = text.indexOf('<h3>여행 기록(선택 기능)</h3>');
+    expect(at).toBeGreaterThan(0);
+    return text.slice(at, text.indexOf('<p>쿠키는', at));
+  };
+
+  it('탭 동의 만료와 기기 기록 상한·보관 기간을 코드 상수와 맞춘다', () => {
+    const session = readFileSync(resolve(REPO, 'portal-fe/src/pages/place/travel-records/recordSession.ts'), 'utf8');
+    const records = readFileSync(resolve(REPO, 'portal-fe/src/pages/place/travel-records/records.ts'), 'utf8');
+    const hours = Number(session.match(/RECORD_OPT_IN_MS\s*=\s*(\d+)\s*\*\s*3600000/)![1]);
+    const days = Number(records.match(/RECORD_RETENTION_MS\s*=\s*(\d+)\s*\*\s*86400000/)![1]);
+    const limit = Number(records.match(/RECORD_LIMIT\s*=\s*(\d+)/)![1]);
+    expect(recordSection()).toContain(`같은 탭에서 최대 ${hours}시간`);
+    const text = privacyText();
+    const retention = text.slice(text.indexOf('<strong>여행 기록</strong>'));
+    expect(retention).toContain(`<strong>${limit}건</strong>`);
+    expect(retention).toMatch(new RegExp(`<strong>${days}일</strong> 지난 기록은 다음 조회 때 정리`));
+    expect(retention).toContain('브라우저가 닫혀 있는 동안 정확히 7일 후에 삭제되는 것은 아닙니다');
+  });
+
+  it('기본 꺼짐·화면이 보일 때만 확인·이후 권한 조건과 로컬 필드를 밝힌다', () => {
+    const text = recordSection().replace(/\s+/g, ' ');
+    expect(text).toContain('기본으로 꺼져 있습니다');
+    expect(text).toContain('동의 만료 시각만 sessionStorage');
+    expect(text).toContain('상세가 화면에 보이는 동안 장소마다 위치를 한 번');
+    expect(text).toContain('위치 권한이 이미 허용된 경우에만');
+    expect(text).toContain('백그라운드에서 이동을 계속 추적하지 않습니다');
+    expect(text).toContain('공개 식별자, 표시 이름, 공개 좌표와 확인 시각만 localStorage');
+    expect(text).toContain('실제 기기 좌표와 정확도는 보관하거나 서버로 보내지 않습니다');
+    expect(text).toContain('방문 여부나 체류 시간을 확정하지 않으며');
+    expect(text).toContain('분석 이벤트나 여행 일정 공유 링크에 넣지 않습니다');
+  });
+
+  it('중지·즉시 삭제·다운로드 사본 및 Google 지도 전달 범위를 구분한다', () => {
+    const text = privacyText().replace(/\s+/g, ' ');
+    expect(text).toContain('개별 삭제와 전체 삭제는 즉시 적용됩니다');
+    expect(text).toContain('중지·삭제 뒤 늦게 도착한 위치 응답도 저장하지 않습니다');
+    expect(text).toContain('이미 남은 기록은 중지만으로 지워지지 않으므로');
+    expect(text).toContain('내려받은 파일은 별도 사본');
+    expect(text).toContain('자동 삭제되지 않습니다. 파일은 이용자가 따로 삭제');
+    expect(text).toContain('링크 보기·복사·파일 저장만으로 Google에 접속하지 않습니다');
+    expect(text).toContain('Google 지도 링크를 직접 열면 선택한 공개 장소 좌표가 Google에 전달');
+    expect(text).toContain('링크에는 실제 기기 좌표나 확인 시각을 넣지 않으며');
+    const effective = privacyText().match(/EFFECTIVE_DATE = '([^']+)'/)![1];
+    expect(text).toContain(`${effective} 변경: 선택형 여행 기록`);
+  });
+});
