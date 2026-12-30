@@ -31,7 +31,7 @@ argument-hint: [--all | --file path/to/file.kt | 서비스명]
 
 ### 2. 개념 사전 로드
 
-`code-dictionary/app/src/main/resources/db/migration/V2__seed_concepts.sql`을 읽어서 현재 등록된 IT 개념 목록을 파악한다. 또는 서비스가 실행 중이면 `GET /api/v1/concepts?size=500` API로 조회한다.
+`code-dictionary/feature/src/main/resources/codedictionarydb/migration/V2__seed_concepts.sql`을 읽어서 현재 등록된 IT 개념 목록을 파악한다. 또는 서비스가 실행 중이면 `GET /api/v1/concepts?size=500` API로 조회한다.
 
 핵심은 **사전에 존재하는 개념만 태깅**하는 것. 사전에 없는 새로운 개념을 발견하면 별도 목록으로 리포트한다.
 
@@ -60,7 +60,7 @@ argument-hint: [--all | --file path/to/file.kt | 서비스명]
 [
   {
     "conceptId": "singleton-pattern",
-    "filePath": "product/app/src/main/kotlin/com/kgd/product/config/AppConfig.kt",
+    "filePath": "product/feature/src/main/kotlin/com/kgd/product/infrastructure/config/ProductDataSourceConfig.kt",
     "lineStart": 1,
     "lineEnd": 15,
     "codeSnippet": "object AppConfig { ... }",
@@ -78,7 +78,7 @@ code-dictionary 서비스가 실행 중인 경우 (`http://localhost:8089` 응�
 - 완료 후 `POST /api/v1/index/sync`로 OpenSearch 동기화
 
 서비스가 실행 중이 아닌 경우:
-- JSON 파일만 생성하고 안내: "서비스 기동 후 `/reindex --sync` 로 동기화 가능"
+- JSON 파일만 생성하고 안내: "서비스 기동 후 `POST /api/v1/index/sync` 로 동기화 가능"
 
 ### 6. 결과 리포트
 

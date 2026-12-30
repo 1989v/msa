@@ -33,18 +33,19 @@ docs/portfolio/
 
 ## 실행 단계
 
-### 1. 코드베이스 분석 (3개 병렬 에이전트)
+### 1. 코드베이스 분석
 
-3개 Explore 에이전트를 병렬로 실행하여 최신 코드베이스 상태를 파악:
+아래 세 묶음을 확인해 최신 상태를 파악한다. 서로 독립된 읽기는 한 번에 묶어 직접 하고, 한 묶음이 파일 수십 개로
+커질 때만 서브에이전트 하나에 넘긴다:
 
-**Agent A — Architecture & Patterns**:
+**A. Architecture & Patterns**:
 - `settings.gradle.kts` 서비스 목록 확인
 - `docs/adr/` 전체 ADR 목록 & 주요 결정 사항
 - `docs/architecture/` 아키텍처 문서
-- 각 서비스의 Clean Architecture 구조 확인 (domain/app 분리)
+- 각 서비스의 Clean Architecture 구조 확인 (domain/feature 분리)
 - 분산 시스템 패턴 적용 코드 탐색 (Circuit Breaker, Outbox, Idempotent Consumer 등)
 
-**Agent B — Infrastructure & DevOps**:
+**B. Infrastructure & DevOps**:
 - `k8s/` 디렉토리 구조 & Kustomize 설정
 - `buildSrc/` Convention Plugin
 - `.github/workflows/` CI/CD
@@ -52,10 +53,10 @@ docs/portfolio/
 - `scripts/` 유틸리티
 - `gradle/libs.versions.toml` 버전 카탈로그
 
-**Agent C — Services & Frontend**:
+**C. Services & Frontend**:
 - 각 서비스 CLAUDE.md, 주요 코드 패턴
-- 프론트엔드 서비스 (code-dictionary-fe, admin, charting-fe)
-- Python 서비스 (charting)
+- 프론트엔드 (`portal-fe`, `admin/frontend`, `quant/frontend`, `gifticon/frontend`, `agent-viewer/front`)
+- Python 수집기 (`quant/ingest`, `place/ingest`, `ranking/ingest`)
 - `common/` 공통 라이브러리
 - `docs/` AI 하네스
 - `ideabank/` 아이디어 파이프라인

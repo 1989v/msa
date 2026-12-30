@@ -3,14 +3,14 @@
 # Deal Service (혜택 링크 허브)
 
 `deal.1989v.com` — 카테고리별 혜택 링크 큐레이션 + 자체 리다이렉터 + 클릭 계측 (ADR-0069).
-신규 JVM 없이 **`code-dictionary:app` 에 폴드**된 라이브러리다 (ADR-0058 컨벤션).
+신규 JVM 없이 **`commerce:app` 에 폴드**된 라이브러리다 (ADR-0093).
 
 ## Modules
 
 | Gradle path | 역할 |
 |---|---|
 | `:deal:domain` | Pure Kotlin 도메인 (`DealCategory`, `Offer`, `DealEnums`) |
-| `:deal:feature` | 라이브러리(비-bootable) — 컨트롤러·UseCase·Port/Adapter·JPA. 스키마는 code-dictionary 와 공유 |
+| `:deal:feature` | 라이브러리(비-bootable) — 컨트롤러·UseCase·Port/Adapter·JPA. 전용 스키마 `deal_db` (`dealdb/migration`) |
 
 FE 는 portal-fe `deal.1989v.com` (같은 번들·호스트 분기).
 
@@ -26,7 +26,7 @@ FE 는 portal-fe `deal.1989v.com` (같은 번들·호스트 분기).
 ```bash
 ./gradlew :deal:domain:test              # 도메인 테스트 (Spring context 없음)
 ./gradlew :deal:feature:test             # 서비스 단위
-./gradlew :code-dictionary:app:build     # 호스트 앱 빌드 (deal 포함)
+./gradlew :commerce:app:build            # 호스트 앱 빌드 (deal 포함)
 ```
 
 ## Key Rules
@@ -41,11 +41,11 @@ FE 는 portal-fe `deal.1989v.com` (같은 번들·호스트 분기).
 - **링크 종류를 `AFFILIATE` / `PLAIN` 으로 가른다.** 고지 문구는 제휴에만 붙인다 —
   전부에 붙이면 고지가 배경이 되고, 안 붙이면 표시광고법 위반이다
 
-- **색인 대상이 아니다 (noindex).** 링크 모음만으로 색인되면 thin affiliate 판정이
-  **사이트 전체로 번진다.** blog·rank 와 반대 방향의 결정이고, `resume` 과 같은 기준이다
+- **색인되는 주소는 허브 `/` 하나다.** `/go/` 는 `noindex` 이고 크롤도 막는다. thin affiliate 판정은
+  `rel="sponsored nofollow"` 와 검색 가능한 카탈로그로 막는다 — 분류·오퍼별 주소를 만들지 않는다 (ADR-0069)
 
-- **폴드 서비스라 세 곳을 함께 고쳐야 한다** — `scanBasePackages` / EMF `packages` /
-  `@EnableJpaRepositories`. deal 출시 때 EMF 를 빠뜨렸다. 상세는 `code-dictionary/CLAUDE.md`
+- **호스트도 함께 고쳐야 한다** — `CommerceApplication` 의 `scanBasePackages` 와 `application.yml` 의
+  `spring.datasource.deal`. 상세는 `commerce/CLAUDE.md`
 
 - **출시 때 이미지가 안 구워진 채 배포된 적이 있다** — 같은 커밋의 다른 서비스 테스트가 깨져
   `images.yml` 잡 전체가 죽었고, 매니페스트만 전진해 200 이 뜨니 배포된 것처럼 보였다.

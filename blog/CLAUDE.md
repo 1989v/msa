@@ -8,12 +8,10 @@ ADR: `docs/adr/ADR-0072-blog-platform.md` · spec: `docs/specs/2026-08-21-blog-p
 | Gradle path | 역할 |
 |---|---|
 | `:blog:domain` | Pure Kotlin 도메인 (권한·소유권·상태 전이·카테고리 경로) |
-| `:blog:feature` | Spring 라이브러리 (비-bootable). **`code-dictionary:app` 이 흡수** |
+| `:blog:feature` | Spring 라이브러리 (비-bootable). **`content:app` 이 흡수** (ADR-0093) |
 
-무료 티어 단일 노드라 신규 상시 파드를 만들지 않는다 (ADR-0059 game, ADR-0069 deal 과 같은 폴드).
-스키마도 code-dictionary 것을 공유하고, 마이그레이션은 **스키마 주인 쪽**에 둔다
-(`code-dictionary/app/src/main/resources/db/migration/V14__blog.sql`) — Flyway 히스토리가 하나이므로
-버전 수열도 하나여야 한다.
+무료 티어 단일 노드라 신규 상시 파드를 만들지 않는다.
+스키마는 전용 `blog_db` 이고 마이그레이션은 이 모듈의 `feature/src/main/resources/blogdb/migration` 에 둔다.
 
 ## 구조 상태 (ADR-0083)
 
@@ -28,29 +26,26 @@ UseCase 인터페이스 31 · Port 6. 페이지네이션은 도메인 `Paging/Pa
 ```bash
 ./gradlew :blog:domain:test              # 도메인 테스트 (Spring context 없음)
 ./gradlew :blog:feature:test             # 서비스 단위 테스트 (MockK)
-./gradlew :code-dictionary:app:test      # 폴드 컨텍스트 로드 검증
+./gradlew :content:app:test              # 호스트 컨텍스트 로드 검증
 ```
 
-## 폴드 시 반드시 함께 고치는 세 곳
+## 호스트에서 함께 맞아야 하는 두 곳
 
 | 파일 | 무엇 | 빠뜨리면 |
 |---|---|---|
-| `code-dictionary/.../CodeDictionaryApplication.kt` | `scanBasePackages` 에 `com.kgd.blog` | **조용한 404** — 컨텍스트는 뜨고 Flyway 도 도는데 컨트롤러가 하나도 매핑되지 않는다 |
-| `code-dictionary/.../DataSourceConfig.kt` | `entityManagerFactory().packages(...)` | 기동 실패 (`not a managed type`) |
-| `code-dictionary/.../CodeDictionaryJpaConfig.kt` | `@EnableJpaRepositories` basePackages | 리포지토리 빈 없음 |
+| `content/.../ContentApplication.kt` | `scanBasePackages` 에 `com.kgd.blog` | **조용한 404** — 컨텍스트는 뜨는데 컨트롤러가 하나도 매핑되지 않는다 |
+| `content/app/src/main/resources/application.yml` | `spring.datasource.blog` 블록 | 기동 실패 (datasource 설정 없음) |
 
-`@EntityScan` 은 먹지 않는다 — 호스트가 EMF 를 명시 정의해 Boot 자동 구성이 back-off 한 상태다.
+EMF·리포지토리 스캔·Flyway 는 이 모듈의 `BlogDataSourceConfig` 가 갖는다. `@EntityScan` 은 먹지 않는다.
 
 **첫 줄이 가장 위험하다.** 기동 실패는 파드가 안 뜨니 즉시 보이지만, 스캔 누락은 앱이 건강하게
-뜬 채로 그 도메인만 404 라 배포가 성공한 것처럼 보인다. `CodeDictionaryContextLoadSpec` 의
-"폴드된 도메인의 컨트롤러가 전부 빈으로 등록된다" 케이스가 이걸 잡는다 — 새 도메인을 폴드하면
-거기에 한 줄을 더한다.
+뜬 채로 그 도메인만 404 라 배포가 성공한 것처럼 보인다. `ContentContextLoadSpec` 의 컨트롤러 빈 등록
+케이스가 이걸 잡는다 — 새 컨트롤러를 만들면 거기에 한 줄을 더한다.
 
 ## 마이그레이션은 불변이다
 
-`V14__blog.sql` 을 커밋한 뒤 고쳤다가 code-dictionary 전체가 CrashLoopBackOff 로 떨어졌다
-(2026-08-21). main 이 곧 배포 브랜치라 **커밋한 순간 이미 운영에 적용됐을 수 있다** —
-로컬 브랜치 감각으로 마이그레이션을 되고치면 안 된다. 바꿔야 하면 언제나 다음 번호(V15)다.
+main 이 곧 배포 브랜치라 **커밋한 순간 이미 운영에 적용됐을 수 있다.** 적용된 파일을 고치면 체크섬 검증이
+실패해 `content` 파드가 통째로 기동하지 못한다. 바꿔야 하면 `blogdb/migration` 에 다음 번호로 새로 만든다.
 
 ## 도메인 규칙 (도메인이 강제 — 서비스로 새지 않게)
 

@@ -61,7 +61,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 - **JPA 영속성 컨벤션**: enum STRING, FK-as-ID / 연관관계 정책, Flyway+validate, Querydsl 조회 → `docs/conventions/jpa-persistence.md`
 - **멱등성 패턴**: Kafka Consumer 중복 처리 방어 → `docs/conventions/idempotent-consumer.md` (실천 가이드, ADR-0012/0029)
 - **장애 대비 전략**: CircuitBreaker, DLQ, Rate Limiting, CQRS → `docs/adr/ADR-0015-resilience-strategy.md`
-- **백업/복구**: XtraBackup + Binlog PITR → `docker/backup/README.md` (스크립트) · `k8s/infra/prod/backup/` (CronJob 래퍼)
+- **백업/복구**: 운영은 `k8s/base/db-backup/` 의 MySQL 논리 백업 → `k8s/base/db-backup/README.md`
 - **K8s 전환**: 배포 모드 이원화, Eureka 제거, Jib → `docs/adr/ADR-0019-k8s-migration.md`
 - **FE 디자인 가드레일**: AI slop 방지, 타이포/색상/레이아웃/모션/접근성 → `docs/conventions/frontend-design.md`
 - **화면 문구**: 사람이 읽는 한국어(버튼·빈 상태·오류·aria-label·SEO·DB 전시 문구)는 쓰기 전에 그 버튼·상태가 하는 일을 코드에서 확인하고 방문자의 말로 쓴다 — 직역(skin→표피)·작업 용어(판·병풍)·구현 설명을 화면에 내보내지 않는다 → `docs/conventions/ui-copy.md`. **`node portal-fe/scripts/lint-ui-copy.mjs` 가 게이트**고 vitest(`uiCopy.test.ts`)가 CI 에서 막는다. 게이트는 문자열만 본다 — 「누르면 일어나는 일과 문구가 같은가」는 규약의 표와 동작 테스트 몫이다. 서브에이전트·Codex 에 화면 작업을 맡길 때는 이 경로를 지시문에 넣는다(그쪽은 `ko-humanizer` 스킬을 못 탄다)
@@ -95,8 +95,8 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
    - 코드베이스 질의: 탐색/분석/설명으로 바로 처리
    - 피처 개발: shape → write → review → tasks → implement → validate 파이프라인
    - 모호한 요청: 코드베이스 탐색 후 판단, 필요시 피처 파이프라인 전환 제안
-   - 병렬 분할 가능하면 Codex Teams + hns 조합
-2. **hns 단독** — 병렬 불가능한 단일 기능
+   - 서브에이전트는 서로 독립된 큰 일일 때만 쓴다. 호출 몇 번으로 끝나는 일은 직접 한다
+2. **hns 단독** — 단일 기능
 3. **superpowers 보조** — hns 부적합 시(아이디어 탐색, 비개발 논의)
 
 > 이 규칙은 superpowers Skill Priority보다 우선합니다.
@@ -118,48 +118,25 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | Conventions | `docs/conventions/` |
 | Standards | `docs/standards/` |
 | Product context | `docs/product/` |
-| Study notes (백엔드 시니어 학습 노트) | `study/` — 19 주제 / 355 파일 / ~107K 줄. entry: `study/AGENTS.md`, master index: `study/docs/00-INDEX.md`, ADR 후보: `study/docs/00-ADR-CANDIDATES.md` |
+| Study notes (백엔드 시니어 학습 노트) | `study/` — entry: `study/CLAUDE.md`, master index: `study/docs/00-INDEX.md`, ADR 후보: `study/docs/00-ADR-CANDIDATES.md` |
 
 ### 서비스별 문서
 
-각 서비스 디렉토리에 `AGENTS.md` + `docs/`가 있다. 서비스 작업 시 자동 로드됨.
-
-| 서비스 | AGENTS.md | 비고 |
-|--------|-----------|------|
-| product | `product/AGENTS.md` | SSOT, Kafka 발행 |
-| order | `order/AGENTS.md` | 결제 연동, 상태 전이 |
-| search | `search/AGENTS.md` | OpenSearch 인덱싱, 4개 모듈 |
-| gateway | `gateway/AGENTS.md` | 인증 필터, Rate Limiting, K8s DNS 라우팅 |
-| common | `common/AGENTS.md` | 공유 라이브러리 |
-| analytics | `analytics/AGENTS.md` | 이벤트 수집, 스코어 산출 (Kafka Streams + ClickHouse) |
-| experiment | `experiment/AGENTS.md` | A/B 테스트 플랫폼 |
-| member | `member/AGENTS.md` | 회원 식별, 프로필 관리 (최소 개인정보) |
-| wishlist | `wishlist/AGENTS.md` | 상품 위시리스트 (회원별) |
-| quant | `quant/AGENTS.md` | 통합 트레이딩 플랫폼 — sealed Strategy(Tranche/Signal/Hybrid) + 차트 분석 + 입문자 지표 학습 CMS + Phase 3 실매매 (ADR-0033/0036/0037, Phase 3 코어 구현 완료, 거래소 어댑터 4종 wire-up 후 Beta) |
-| auth | (AGENTS.md 미작성) | OAuth 인증, RBAC (ROLE_USER/SELLER/ADMIN) — 서비스 코드 존재 |
-| gifticon | (AGENTS.md 미작성) | 기프티콘 관리, 공유 그룹 — 서비스 코드 존재 |
-| code-dictionary | `code-dictionary/AGENTS.md` | IT 개념 사전, OpenSearch 검색, 트리맵/그래프 시각화, 어드민 CRUD + 포트폴리오 카드. FE 는 portal-fe 단일 SPA 의 메인 콘텐츠로 통합 (2026-05-05, scroll anchor 기반) |
-| inventory | (AGENTS.md 미작성) | 재고 관리, 예약 — 서비스 코드 존재 |
-| fulfillment | (AGENTS.md 미작성) | 주문 풀필먼트 — 서비스 코드 존재 |
-| warehouse | (AGENTS.md 미작성) | 창고 관리 — 서비스 코드 존재 |
-| chatbot | (AGENTS.md 미작성) | 대화형 AI — 서비스 코드 존재 |
-| admin | (AGENTS.md 미작성) | 백오피스 관리 도구 (FE only) — admin/ 디렉토리 존재 |
-| place | `place/AGENTS.md` | 행정 지리 계층(대륙/국가/광역/도시) + POI, OpenSearch geo_distance 근처검색. 오픈데이터(GeoNames/상가정보) 적재 (ADR-0056) |
-
-> charting 은 ADR-0036 P2-T20 에서 quant 로 통합 + Hard remove 완료 (2026-05-02). 서비스 특화 ADR 은 해당 서비스의 `docs/adr/`에 위치.
+각 서비스 디렉토리에 `CLAUDE.md` + `docs/`가 있다. 서비스 작업 전에 `{service}/CLAUDE.md` 를 읽는다.
+서비스 목록과 각 서비스가 접힌 호스트 앱은 루트 `CLAUDE.md` 의 「서비스별 문서」 표에 있다.
 
 ### Frontend 진입 구조 (2026-05-05 portal-fe 도입)
 
 | Path | FE | 비고 |
 |------|----|------|
-| `/` (root catch-all) | `portal-fe` | MSA 진입점 — 단일 SPA 에 코드딕셔너리(트리맵/그래프/검색) + 포트폴리오 + 서비스 카탈로그 + 어바웃 섹션이 scroll anchor 로 통합 |
+| `/` (root catch-all) | `portal-fe` | 서비스 런처 (ADR-0066). 개념 사전은 `/tech`, 서브도메인별 화면은 루트 `CLAUDE.md` 의 「Frontend 진입 구조」 표 |
 | `/admin/*` | `admin-fe` | 백오피스 |
 | `/quant/*` | `quant-fe` | 트레이딩 (Phase 3) |
 | `/gifticon/*` | `gifticon-fe` | 기프티콘 |
 | `/agent-viewer/*` | `agent-viewer-fe` | AI 에이전트 viewer |
 | `/api/v1/*`, `/sse/*`, `/ws/*`, `/actuator/*` | `gateway` | 백엔드 API (REST + SSE + WebSocket + actuator) |
 
-ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의 root catch-all 보다 우선. gateway 는 `/api`/`/sse`/`/ws`/`/actuator` specific path 만 받도록 좁힘 (이전: `/` catch-all).
+ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의 root catch-all 보다 우선. gateway 는 `/api`/`/sse`/`/ws`/`/actuator` specific path 만 받는다.
 
 ### 도구 / 별도 레포
 
@@ -167,7 +144,7 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
 
 | 레포 | 형태 | 위치 | 설명 |
 |------|------|------|------|
-| `ai` | submodule (`1989v/ai`) | `ai/` (msa 내부) | Codex 플러그인 모노레포 — hns / ai-debugger / private-repo / content-analyzer 4종 (`ai/AGENTS.md`) |
+| `ai` | submodule (`1989v/ai`) | `ai/` (msa 내부) | Codex 플러그인 모노레포 — 플러그인 목록은 `ai/CLAUDE.md` |
 | `muxbar` | sibling repo (`1989v/muxbar`) | `~/IdeaProjects/muxbar` | macOS menu bar 네이티브 앱 — tmux 세션 관리 + caffeinate 토글 (Swift 5.9+, macOS 13+) |
 
 ---
@@ -182,7 +159,7 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
   scripts/image-import.sh --all     # 빌드한 이미지 tar 주입
   ```
 - 인프라 최소 세트: MySQL/Redis/Kafka/OpenSearch/ClickHouse 단일 인스턴스 (k8s/infra/local/)
-- Redis는 standalone으로 배포되며, 클러스터 모드를 요구하는 5개 서비스(gateway, product, gifticon, analytics, experiment)는 overlay에서 `SPRING_APPLICATION_JSON`으로 standalone 전환됨
+- Redis는 standalone으로 배포된다. 클러스터 모드가 기본인 앱은 `k8s/overlays/k3s-lite/patches/` 의 `redis-standalone-*.yaml` · `sideapp-local.yaml` 이 `SPRING_APPLICATION_JSON`으로 standalone 전환한다
 
 ## Deployment Modes (ADR-0019)
 
@@ -194,8 +171,5 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
 
 ## Backup & Disaster Recovery
 
-- 백업 스크립트(source of truth): `docker/backup/scripts/` (Shell 기반, 변경은 여기서)
-- 스토리지 플러그인: `docker/backup/storage-providers/` (S3/GCS/Local 교체 가능)
-- 보관 정책: 풀백업 7일, binlog 2일
-- **K8s 실행**: `k8s/infra/prod/backup/` — Dockerfile로 이미지 빌드 + CronJob으로 스케줄
-- 상세 가이드: `docker/backup/README.md` (스크립트) · `k8s/infra/prod/backup/README.md` (K8s 배포)
+- 운영(`oci-arm`) 백업은 `k8s/base/db-backup/` 의 MySQL 논리 백업 하나다 — 보관·복구 절차는 `k8s/base/db-backup/README.md`
+- `docker/backup/` 와 `k8s/infra/prod/backup/` 은 `prod-k8s` 용 설계안이고 운영에 배선돼 있지 않다

@@ -8,7 +8,7 @@
 | Gradle path | 역할 |
 |---|---|
 | `:place:domain` | Pure Kotlin 도메인 (Region/Poi, 좌표 불변식, GeoMath haversine) |
-| `:place:app` | Spring Boot 앱 (port 8096) — MySQL SSOT + OpenSearch read model |
+| `:place:feature` | 비-bootable 라이브러리 — **`content:app`(port 8097) 이 폴드** (ADR-0093). MySQL SSOT + OpenSearch read model |
 
 ## 구조 상태 (ADR-0083)
 
@@ -17,7 +17,8 @@
 ## Commands
 
 ```bash
-./gradlew :place:app:build       # 빌드
+./gradlew :place:feature:build   # 빌드
+./gradlew :content:app:build     # 배포 단위(폴드 앱) 빌드
 ./gradlew :place:domain:test     # 도메인 테스트
 ```
 
@@ -63,7 +64,7 @@
   후자는 contentId 없이 목록으로 9,691건을 준다 — 약 100콜이면 전량이라 예산 인자가 없다.
 - 관광지의 지역 축은 `ldong_regn_cd`/`ldong_signgu_cd` 다. 기존 `area_code`/`sigungu_code` 는
   두 코드 체계가 섞여 있어(법정동 25,030행 + TourAPI 구코드 19,874행) **필터 축으로 쓰지 않는다.**
-- 스키마는 **Flyway+validate** 단독 책임. 단일 datasource (warehouse 의 routing 미사용).
+- 스키마는 **Flyway+validate** 단독 책임. 전용 datasource(`place_db`, `placedb/migration`)이고 `content:app` 에서 `@Primary` 다.
 - OpenSearch 클라이언트는 ADR-0055 패턴(opensearch-java + HttpClient5) 재사용.
 - 관광지의 파생 `category`·대표 사진·`google_place_id` 는 place 호스트 **핵심 sitemap**(티어 A) 판정 재료다 — 이 값이 비거나 색인에서 빠지면
   core 상세가 0이 되고 portal-fe 빌드가 선다(상세 1만 건 이상 · 티어 A 0 게이트, ADR-0062 §8 개정 2026-10-10).
@@ -168,7 +169,7 @@
 동기 색인하지 않는다** — search-batch `attractionApiReindexJob` 이 일괄 재색인 (ADR-0065).
 
 `place-ingest` 가 **외부 :443 을 부르는 유일한 place 계열 파드**다 (ADR-0070). 상시 파드인
-`place` 에는 egress 를 열지 않는다 — 배치의 외부 접근 때문에 상시 노출면을 늘리지 않기 위해서다.
+`content` 에는 egress 를 열지 않는다 — 배치의 외부 접근 때문에 상시 노출면을 늘리지 않기 위해서다.
 개요는 건당 1콜이라 매일 KST 04:00 에 언어별 1,000건씩 채우고, 06:30 에 재색인이 돈다(새벽 수집이 다 끝난 뒤).
 
 원천이 빈 개요를 주는 레코드는 `attraction_overview_probes` 로 제외한다. **429·네트워크 실패는

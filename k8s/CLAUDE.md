@@ -75,9 +75,8 @@ k8s/argocd/install.sh                                   # Argo + 워치독 (Argo
   배포 확인은 커밋이 아니라 **태그**로:
   `git show origin/main:k8s/overlays/oci-arm/kustomization.yaml | grep -A2 'name: commerce/<svc>$'`
 
-- **폴드된 모듈은 CI 경로 매핑에 명시해야 리빌드된다.** `images.yml` 은 변경 경로 → 이미지
-  매핑인데 ADR-0059 폴드(game → code-dictionary)처럼 소스 경로와 이미지 이름이 다르면 규칙을
-  추가해야 한다. 유사 폴드를 신설할 때마다 확인할 것
+- **변경 경로 → 이미지 매핑은 생성물이다** (`scripts/ci/topology.sh`). 원본은 `settings.gradle.kts` 의 `:{x}:app` 과
+  호스트 앱의 `scanBasePackages` 다. 폴드를 바꾸면 `./gradlew generateTopology` 를 돌려 결과를 커밋하고, 손으로 고치지 않는다
 
 - **Argo Application 의 인라인 패치는 인그레스 `rules` 인덱스에 결합돼 있다.** 인그레스에서
   host 를 빼면 클러스터의 Application(수동 apply, GitOps 밖)이 없는 인덱스를 치환하려다
@@ -108,8 +107,8 @@ k8s/argocd/install.sh                                   # Argo + 워치독 (Argo
 - **서브모듈은 본체보다 먼저 push 한다** — 원격에 없는 커밋을 포인터가 가리키면 CI 가
   `upload-pack: not our ref` 로 죽는다. 이미지가 **아예 생성되지 않으므로** 그 커밋의 변경분은
   다음 커밋이 같은 경로를 건드릴 때까지 운영에 반영되지 않는다 (2026-08-22·23 games 3회).
-  로컬 `pre-push` 훅이 7개 서브모듈 포인터를 원격 대조해 막지만, **훅은 레포에 없다** —
-  새 클론에서는 이 방어가 없다
+  `.githooks/pre-push` 가 7개 서브모듈 포인터를 원격 대조해 막는다 — 새 클론에서는
+  `scripts/install-hooks.sh` 를 먼저 돌려야 훅이 켜진다
 
 - **NetworkPolicy 는 default-deny 라 새 트래픽 경로마다 명시 허용이 필요하다.** 앱→Kafka 는
   9092 만 열려 있었는데 kubernetes 프로파일은 `kafka:29092`(INTERNAL)로 bootstrap 해서

@@ -2,14 +2,14 @@
 
 회원별 찜하기(다형 대상) 서비스 — 상품·게임·관광지·블로그 글 (ADR-0074).
 관광지는 **여행 묶음(컬렉션)** 으로 모을 수 있다 (ADR-0080). 묶음은 공유 링크로 로그인 없이 보여 줄 수 있다 (ADR-0107).
-commerce:app 에 폴드된 라이브러리 모듈 (ADR-0058 round 2).
+account:app 에 폴드된 라이브러리 모듈 (ADR-0093).
 
 ## Modules
 
 | Gradle path | 역할 |
 |---|---|
 | `:wishlist:domain` | Pure Kotlin 도메인 (WishlistItem, WishlistTargetType, WishlistCollection, CollectionShare) |
-| `:wishlist:feature` | 비-bootable 라이브러리 — commerce:app 이 폴드 (전용 datasource wishlist_db) |
+| `:wishlist:feature` | 비-bootable 라이브러리 — account:app 이 폴드 (전용 datasource wishlist_db) |
 
 ## 구조 상태 (ADR-0083)
 
@@ -21,7 +21,7 @@ commerce:app 에 폴드된 라이브러리 모듈 (ADR-0058 round 2).
 ```bash
 ./gradlew :wishlist:feature:build    # 빌드
 ./gradlew :wishlist:domain:test      # 도메인 테스트 (Spring context 없음)
-./gradlew :commerce:app:build        # 배포 단위(폴드 앱) 빌드
+./gradlew :account:app:build         # 배포 단위(폴드 앱) 빌드
 ```
 
 ## Key Rules

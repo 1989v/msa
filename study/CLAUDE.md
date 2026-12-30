@@ -1,6 +1,6 @@
 # study/ — MSA 학습 노트
 
-> 19개 주제 / 355개 파일 / ~107K 줄의 백엔드 시니어 학습 자료.
+> 백엔드 시니어 학습 자료. 주제 목록은 [docs/00-INDEX.md](docs/00-INDEX.md).
 
 본 폴더는 msa 코드베이스를 grounding 으로 삼아 작성한 백엔드 학습/면접 자료의 source of truth 다.
 `/study:*` skill 파이프라인이 산출하는 모든 결과물은 이 폴더 안에 위치한다.
@@ -9,11 +9,11 @@
 
 ## Quick Navigation
 
-- **Master Index**: [docs/00-INDEX.md](docs/00-INDEX.md) — 19 주제 entry point
+- **Master Index**: [docs/00-INDEX.md](docs/00-INDEX.md) — 주제 entry point
 - **Interview Index**: [docs/00-INTERVIEW-INDEX.md](docs/00-INTERVIEW-INDEX.md) — 면접 카드 통합
 - **Learning Guide**: [docs/00-LEARNING-GUIDE.md](docs/00-LEARNING-GUIDE.md) — 회독 전략
 - **ADR Candidates**: [docs/00-ADR-CANDIDATES.md](docs/00-ADR-CANDIDATES.md) — 학습 → ADR 후보 통합
-- **현재 진도/스코프**: [temp.md](temp.md) — 19 주제 진척 추적 표
+- **현재 진도/스코프**: [temp.md](temp.md) — 주제별 진척 추적 표
 
 ---
 
@@ -53,11 +53,10 @@ codebase-relevant: true | false
 |---|---|---|
 | `/study:init N` | 주제 초기화 | `docs/{N}-{slug}/00-plan.md` |
 | `/study:bs N` | 방향 다듬기 | plan.md 개정 + 미결사항 정리 |
-| `/study:exec N` | preview (소주제 지도) + 본격 심화 | `docs/{N}-{slug}/00-preview.md` + `NN-{subtopic}.md` |
+| `/study:exec N` | preview (소주제 지도) | `docs/{N}-{slug}/00-preview.md` |
+| `/study:start N {subtopic}` | 소주제 하나 본격 심화 | `docs/{N}-{slug}/NN-{subtopic}.md` |
 
-`/study:exec` 는 첫 호출 시 `00-preview.md` 를 생성하고, 이후 호출 (또는 자연어 지시) 로 `NN-{subtopic}.md` 본격 심화 파일을 순차 작성한다. 파이프라인은 partial 진입을 허용한다 — 이미 plan.md 가 있으면 `/study:bs` 부터, preview 까지 있으면 다음 deep file 부터 재개.
-
-> **Note**: 과거 문서에 `/study:start` 항목이 있었으나 실제 스킬로 등록되지 않았다. exec 가 preview + 심화 deep file 모두 처리하는 통합 entry 다 (2026-05-12 정정).
+파이프라인은 partial 진입을 허용한다 — 이미 plan.md 가 있으면 `/study:bs` 부터, preview 까지 있으면 `/study:start` 로 다음 심화 파일부터 재개.
 
 ---
 
@@ -75,6 +74,8 @@ codebase-relevant: true | false
 - **#9 Redis** — persistence, cluster, stampede, distributed lock, stream
 - **#15 Connection Pool** — HikariCP 튜닝, reader/writer 분리, Lettuce/Jedis
 - **#14 CRDT/MRDT** — eventual consistency, conflict-free 데이터 타입
+- **#19 검색엔진** — Lucene, BM25, nori, Vector/HNSW, RRF
+- **#20 추천 모델링** — `docs/20-recommendation-modeling/`
 
 ### 메시징
 - **#6 Kafka** — partition, consumer group, exactly-once, idempotency, DLQ
@@ -95,7 +96,7 @@ codebase-relevant: true | false
 
 ## 학습 진도
 
-`temp.md` 의 `학습 현황` 표를 참조. 모든 18주제 `completed + N deep files` 상태 (2026-05-02 기준).
+`temp.md` 의 `학습 현황` 표를 참조.
 
 진도 갱신은 수동:
 1. NN-{subtopic}.md 추가 시 `temp.md` 표의 deep files 카운트 갱신
@@ -125,7 +126,7 @@ codebase-relevant: true | false
 
 학습 자료의 Phase 3 (코드 grounding) 단계에서는 msa 코드베이스의 실제 구현/패턴을 인용한다.
 
-- 인용 시 **절대 경로** + 줄 번호 명시 (예: `product/app/src/main/.../ProductService.kt:42`)
+- 인용 시 **절대 경로** + 줄 번호 명시 (예: `product/feature/src/main/.../ProductService.kt:42`)
 - ADR 인용 시 ADR 번호로 (예: `ADR-0019`)
 - "이 코드의 약점" 발견 시 → `(NN-1)-improvements.md` 에 후보 기록 → `00-ADR-CANDIDATES.md` 에 통합
 
@@ -142,7 +143,7 @@ CLAUDE.md 루트의 Skill Routing Priority (`/hns:start` → hns → superpowers
 ## Source of Truth
 
 - 학습 진도 표 → `temp.md`
-- 19 주제 entry → `docs/00-INDEX.md`
+- 주제 entry → `docs/00-INDEX.md`
 - ADR 후보 → `docs/00-ADR-CANDIDATES.md`
 - 면접 통합 → `docs/00-INTERVIEW-INDEX.md`
 - 회독 전략 → `docs/00-LEARNING-GUIDE.md`

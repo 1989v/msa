@@ -12,7 +12,8 @@ scripts/install-hooks.sh                                # .githooks/ 를 core.ho
 
 # Build
 ./gradlew build                                         # 전체 빌드
-./gradlew :{service}:app:build                          # 단일 서비스 빌드
+./gradlew :{host}:app:build                             # 파드 단위 빌드 — account·atlas·commerce·content·engagement·sideapp, 독립 앱은 auth·analytics·search
+./gradlew :{service}:feature:build                      # 접힌 도메인 하나만 빌드
 ./gradlew :{service}:domain:test                        # 도메인 테스트 (Spring context 없음)
 ./gradlew jibBuildTar                                   # JVM 서비스 이미지 tar 생성 (Phase 2)
 
@@ -28,8 +29,7 @@ kubectl apply -k k8s/infra/prod                         # Operator CR + DB/계�
 kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB + TLS + DB 비밀번호 주입
 ```
 
-과거 `docker compose` 기반 경로는 ADR-0019 Phase 6에서 제거됨.
-레거시 참조가 필요하면 `backup/docker-compose-snapshot` 브랜치 사용.
+예전 `docker compose` 구성은 `backup/docker-compose-snapshot` 브랜치에만 있다.
 
 ---
 
@@ -112,10 +112,8 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
   캐시가 듣지 않고 호출 수가 사용자 수를 따라간다
 - **광고 수익화 (AdSense)**: 지면 4곳(블로그 글 끝·게임 목록 끝·관광지 상세 끝·혜택 목록 바깥)에 `AdSlot` — **자동 광고는 콘솔에서 끈 채로 둔다** → `docs/adr/ADR-0076-adsense-monetization.md`. `copy.mjs` 의 `ADSENSE_CLIENT` 한 줄이 로더·지면·`ads.txt` 셋을 동시에 켜고 끈다(빈 값 = 광고 없음이 정상 상태). **`/ads.txt` 는 nginx 명시 route 가 없으면 SPA 폴백이 index.html 을 내보내고, 그 응답은 '유효한 판매자 0줄'로 읽혀 도메인 전체 입찰이 끊긴다.** resume 는 제외 (ADR-0064 와 같은 기준)
 - **로그인 진입점**: **apex `/login` 한 곳**, 토큰은 `.1989v.com` 도메인 쿠키 → `docs/adr/ADR-0079-single-login-origin.md`. **토큰 쿠키는 HttpOnly — auth 가 내리고 게이트웨이가 읽는다. FE · 게임은 토큰을 보지도 헤더로 보내지도 않고, 로그인 여부는 표시 쿠키 `portal_user_id` 로 본다. 쿠키로 인증된 쓰기는 게이트웨이가 Origin 이 우리 도메인일 때만 받는다** → `docs/adr/ADR-0101-httponly-session-cookies.md`. 서브도메인에서 로그인을 그리면 OAuth 콜백이 그 호스트로 잡혀 `redirect_uri_mismatch` 가 난다(2026-08-22 game 호스트 실제 사고). **제공자 콘솔에 등록할 redirect_uri 는 `https://1989v.com/oauth/callback` 하나뿐**. `localStorage` 로 되돌리면 서브도메인 세션 공유가 깨져 로그인 화면도 다시 갈라야 한다.
-  **토큰을 읽는 곳을 늘리지 않는다** — 캔버스 게임 21곳이 각자 `localStorage` 읽기 한 줄을 복사해
-  갖고 있어서 쿠키 전환이 그곳들을 지나쳤고, 서버·게이트웨이의 회원 경로가 멀쩡한 채로
-  **로그인 사용자가 전 게임에서 게스트로 취급됐다**(2026-08-28 수정). 지금은
-  `portal-fe/public/games/lib/auth.js` 하나가 읽는다
+  **토큰을 읽는 곳을 늘리지 않는다** — 게임은 `portal-fe/public/games/lib/auth.js` 하나로 읽는다.
+  게임마다 따로 읽으면 토큰 저장 방식이 바뀔 때 그 게임만 빠져, 로그인 사용자가 오류 없이 게스트로 처리된다
 - **회원 식별 최소화**: 소셜에서 **이메일·실명을 받지 않는다**(스코프 `openid` 뿐), 제공자 `sub` 은 auth 가 HMAC 으로 가려 member 로 넘긴다 → `docs/adr/ADR-0078-identity-minimization.md`. **`AUTH_SUBJECT_HASH_KEY` 가 없으면 auth 가 기동하지 않고, 키를 잃으면 전 회원 로그인 불가**(해시 재생성 불가) — 백업 대상. 어드민 부트스트랩은 제거됐고 역할은 `member_roles` 행에만 있다(복구 절차: `auth/CLAUDE.md`)
 - **원장 보존기간**: 조회·클릭 90일 / 이력서 열람 365일, 주 1회 `retention` CronJob 이 정리 → `docs/adr/ADR-0077-ledger-retention.md`. **방침(`/privacy` §6)에 적은 숫자와 상수가 같아야 한다** — 한쪽만 고치면 개인정보처리방침이 거짓이 된다. `deal-linkcheck` 에 얹지 않는 이유는 그것이 외부 `:443` egress 가 열린 유일한 배치라서다
 - **아키텍처 드릴다운 (tech, 검색 · 추천 · 주문 · 광고 · 상품)**: 검색 · 추천 · 주문/결제 · 광고 · 상품/재고 기법이나 운영 상태를 바꾸면 온톨로지 `code-dictionary/feature/src/main/resources/ontology/{search,recommendation,commerce-order,ads,commerce-catalog}.yaml` 의 `applied`(적용 상태·서술·값)와 `flows_to` 를 같이 고치고 `DrillExportSpec` 으로 다시 내보낸다 — 그림은 온톨로지에서 규칙으로 그려지고 화면 쪽에 노드를 적지 않는다. 도메인별 드리프트 테스트가 `facts[].key` 를 코드와 대조한다. 도메인 목록은 `portal-fe/src/pages/tech/drillPages.mjs` 한 곳. 공개면은 `/tech/search` · `/tech/recommendation` · `/tech/order` · `/tech/ads` · `/tech/catalog` → `docs/adr/ADR-0108-tech-concept-drilldown.md`, `docs/architecture/search-overview.md`
@@ -143,8 +141,8 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
    - 코드베이스 질의: 탐색/분석/설명으로 바로 처리
    - 피처 개발: shape → write → review → tasks → implement → validate 파이프라인
    - 모호한 요청: 코드베이스 탐색 후 판단, 필요시 피처 파이프라인 전환 제안
-   - 병렬 분할 가능하면 Claude Teams + hns 조합
-2. **hns 단독** — 병렬 불가능한 단일 기능
+   - 서브에이전트는 서로 독립된 큰 일일 때만 쓴다. 호출 몇 번으로 끝나는 일은 직접 한다
+2. **hns 단독** — 단일 기능
 3. **superpowers 보조** — hns 부적합 시(아이디어 탐색, 비개발 논의)
 
 > 이 규칙은 superpowers Skill Priority보다 우선합니다.
@@ -162,7 +160,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 |------|------|
 | 배포 (K8s · GitOps) | `k8s/CLAUDE.md` — 실제로 터진 배포 함정 집약 |
 | 게임 제작 (캔버스) | `docs/standards/game-cleanroom-pipeline.md` — 가드레일·프리셋·게이트 |
-| 게임 제작 (클린룸 키트) | `docs/standards/game-forge/` — **레포 밖 빈 폴더**에서 프롬프트 한 번으로 상한 없이. `new.sh` 가 폴더·프롬프트를 만들고, Stop 훅이 17축 게이트 미통과면 세션을 안 끝낸다. 위 파이프라인과 독립(참조 0) |
+| 게임 제작 (클린룸 키트) | `docs/standards/game-forge/` — **레포 밖 빈 폴더**에서 프롬프트 한 번으로 상한 없이. `new.sh` 가 폴더·프롬프트를 만들고, Stop 훅이 18축 게이트 미통과면 세션을 안 끝낸다. 위 파이프라인과 독립(참조 0) |
 | 게임 제작 (유니티) | `docs/standards/unity-game-pipeline.md` — **「웹게임 유니티 베이스 OO 구축」은 §8**: 프레임워크 `unity/packages/com.kgd.webgame` 위에, 견본 `_src/nine-bells` 를 베껴서. **골격 무리 + 큰 3D 맵이 둘 다 필요할 때만** |
 | Architecture docs | `docs/architecture/` |
 | ADRs (플랫폼) | `docs/adr/` |
@@ -170,7 +168,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | Conventions | `docs/conventions/` |
 | Standards | `docs/standards/` |
 | Product context | `docs/product/` |
-| Study notes (백엔드 시니어 학습 노트) | `study/` — 19 주제 / 355 파일 / ~107K 줄. entry: `study/CLAUDE.md`, master index: `study/docs/00-INDEX.md`, ADR 후보: `study/docs/00-ADR-CANDIDATES.md` |
+| Study notes (백엔드 시니어 학습 노트) | `study/` — entry: `study/CLAUDE.md`, master index: `study/docs/00-INDEX.md`, ADR 후보: `study/docs/00-ADR-CANDIDATES.md` |
 
 ### 서비스별 문서
 
@@ -190,7 +188,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | quant | `quant/CLAUDE.md` | `:quant:feature` 로 sideapp:app 에 폴드 (ADR-0093). 통합 트레이딩 플랫폼 — sealed Strategy(Tranche/Signal/Hybrid) + 차트 분석 + 입문자 지표 학습 CMS + Phase 3 실매매 (ADR-0033/0036/0037, Phase 3 코어 구현 완료, 거래소 어댑터 4종 wire-up 후 Beta) |
 | auth | `auth/CLAUDE.md` | OAuth 인증, RBAC (ROLE_USER/SELLER/ADMIN) — 서비스 코드 존재 |
 | gifticon | `gifticon/CLAUDE.md` | `:gifticon:feature` 로 sideapp:app 에 폴드 (ADR-0093). 기프티콘 보관·공유·만료 알림. **별도 레포 서브모듈**(`1989v/msa-gifticon`) — 서브모듈 먼저 푸시 후 본체 |
-| code-dictionary | `code-dictionary/CLAUDE.md` | IT 개념 사전, OpenSearch 검색, 트리맵/그래프 시각화, 어드민 CRUD + 포트폴리오 카드. FE 는 portal-fe 단일 SPA 의 메인 콘텐츠로 통합 (2026-05-05, scroll anchor 기반). 파드는 `atlas` — game · blog · ranking 은 2026-09 에 content 로 옮겨 갔다 (ADR-0093) |
+| code-dictionary | `code-dictionary/CLAUDE.md` | IT 개념 사전, OpenSearch 검색, 트리맵/그래프 시각화, 어드민 CRUD + 포트폴리오 카드. FE 는 portal-fe `/tech`. `:code-dictionary:feature` 로 **atlas:app 에 폴드** (ADR-0093) |
 | game | `game/CLAUDE.md` | 게임 플랫폼 — 카탈로그(태그/큐레이션/평점) + 플레이 세션 + **개선 제안**(상태 있는 공개 피드백, ADR-0087). 광고는 ads 가 흡수(ADR-0098). `:game:domain`+`:game:feature` 라이브러리로 content:app 에 폴드(전용 `game_db`, ADR-0093), FE 는 portal-fe `/games/*` (ADR-0059) |
 | inventory | `inventory/CLAUDE.md` | 재고 예약/차감/복구 — **재고 SSOT** (ADR-0013). commerce:app 폴드. **레이어 표준 견본** (ADR-0083) |
 | fulfillment | `fulfillment/CLAUDE.md` | 출고 상태 머신 (FulfillmentOrder), 주문 사가의 이행 참여자(`fulfillment.command.*`). commerce:app 폴드 |
@@ -206,6 +204,8 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | account | — | **폴드 호스트** (ADR-0093) — member·wishlist. 사람에 관한 데이터 |
 | engagement | — | **폴드 호스트** (ADR-0093) — recommendation·experiment·ads |
 | sideapp | — | **폴드 호스트** (ADR-0093) — quant·chatbot·gifticon. 어느 축에도 안 붙는 사이드앱 |
+| content | — | **폴드 호스트** (ADR-0093) — place·game·ranking·blog. 공개 콘텐츠 |
+| atlas | — | **폴드 호스트** (ADR-0093) — code-dictionary |
 | admin | `admin/CLAUDE.md` | 백오피스 (**FE 전용** — 어드민 API 는 각 서비스가 `/api/v1/admin/**` 로 제공) |
 | place | `place/CLAUDE.md` | 행정 지리 계층(대륙/국가/광역/도시) + POI + **관광지(Attraction) SSOT**, OpenSearch geo_distance 근처검색. 오픈데이터(GeoNames/상가정보/TourAPI) 적재 (ADR-0056/0065). 수집은 `place/ingest` CronJob 이 매일 자동 (ADR-0070) — 외부 :443 을 부르는 유일한 place 계열 파드. 운영 활성 (2026-08-09) |
 | blog | `blog/CLAUDE.md` | 블로그 플랫폼 — 계층 카테고리(3단) + 다중 저자(등록제) + 댓글·평점·좋아요·조회수 + 글 상세 서버 meta 주입. `:blog:domain`+`:blog:feature` 라이브러리로 content:app 에 폴드(전용 `blog_db`, ADR-0093), FE 는 portal-fe `blog.1989v.com` (ADR-0072) |
@@ -233,7 +233,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | `/agent-viewer/*` | `agent-viewer-fe` | AI 에이전트 viewer |
 | `/api/v1/*`, `/sse/*`, `/ws/*`, `/actuator/*` | `gateway` | 백엔드 API (REST + SSE + WebSocket + actuator) |
 
-ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의 root catch-all 보다 우선. gateway 는 `/api`/`/sse`/`/ws`/`/actuator` specific path 만 받도록 좁힘 (이전: `/` catch-all).
+ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의 root catch-all 보다 우선. gateway 는 `/api`/`/sse`/`/ws`/`/actuator` specific path 만 받는다.
 
 ### 도구 / 별도 레포
 
@@ -241,7 +241,7 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
 
 | 레포 | 형태 | 위치 | 설명 |
 |------|------|------|------|
-| `ai` | submodule (`1989v/ai`) | `ai/` (msa 내부) | Claude Code 플러그인 모노레포 — hns / ai-debugger / private-repo / content-analyzer 4종 (`ai/CLAUDE.md`) |
+| `ai` | submodule (`1989v/ai`) | `ai/` (msa 내부) | Claude Code 플러그인 모노레포 — 플러그인 목록은 `ai/CLAUDE.md` |
 | `muxbar` | sibling repo (`1989v/muxbar`) | `~/IdeaProjects/muxbar` | macOS menu bar 네이티브 앱 — tmux 세션 관리 + caffeinate 토글 (Swift 5.9+, macOS 13+) |
 
 ---
@@ -256,7 +256,7 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
   scripts/image-import.sh --all     # 빌드한 이미지 tar 주입
   ```
 - 인프라 최소 세트: MySQL/Redis/Kafka/OpenSearch/ClickHouse 단일 인스턴스 (k8s/infra/local/)
-- Redis는 standalone으로 배포되며, 클러스터 모드를 요구하는 5개 서비스(gateway, product, gifticon, analytics, experiment)는 overlay에서 `SPRING_APPLICATION_JSON`으로 standalone 전환됨
+- Redis는 standalone으로 배포된다. 클러스터 모드가 기본인 앱은 `k8s/overlays/k3s-lite/patches/` 의 `redis-standalone-*.yaml` · `sideapp-local.yaml` 이 `SPRING_APPLICATION_JSON`으로 standalone 전환한다
 
 ## Deployment Modes (ADR-0019)
 
@@ -268,8 +268,5 @@ ingress-nginx 의 longer-prefix-first 매칭 → sub-FE prefix 가 portal-fe 의
 
 ## Backup & Disaster Recovery
 
-- 백업 스크립트(source of truth): `docker/backup/scripts/` (Shell 기반, 변경은 여기서)
-- 스토리지 플러그인: `docker/backup/storage-providers/` (S3/GCS/Local 교체 가능)
-- 보관 정책: 풀백업 7일, binlog 2일
-- **K8s 실행**: `k8s/infra/prod/backup/` — Dockerfile로 이미지 빌드 + CronJob으로 스케줄
-- 상세 가이드: `docker/backup/README.md` (스크립트) · `k8s/infra/prod/backup/README.md` (K8s 배포)
+- 운영(`oci-arm`) 백업은 `k8s/base/db-backup/` 의 MySQL 논리 백업 하나다 — 보관·복구 절차는 `k8s/base/db-backup/README.md`
+- `docker/backup/`(XtraBackup + binlog 스크립트)와 `k8s/infra/prod/backup/`(CronJob 래퍼)는 `prod-k8s` 용 설계안이고 운영에 배선돼 있지 않다

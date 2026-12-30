@@ -2,35 +2,31 @@
 
 IT 개념 사전 — 코드베이스에서 추출한 개념을 색인하고 OpenSearch 로 검색,
 트리맵/그래프로 시각화한다. 포트폴리오 카드(작업 이력 노출)도 이 서비스가 소유.
-FE 는 별도 앱이 아니라 **portal-fe 단일 SPA 의 메인 콘텐츠**로 통합돼 있다 (2026-05-05).
+FE 는 별도 앱이 아니라 portal-fe 의 `/tech` 다.
 
 ## Modules
 
 | Gradle path | 역할 |
 |---|---|
 | `:code-dictionary:domain` | Pure Kotlin 도메인 (concept, portfolio) |
-| `:code-dictionary:app` | Spring Boot 앱 (port 8089) — **game:feature 호스트** (ADR-0059 폴드, `game/CLAUDE.md` 참조) |
-
-> game 도메인은 전용 datasource(`game_db`)/EMF/TM/Flyway(`gamedb/migration`)를 갖는 별도 바운디드
-> 컨텍스트다. code-dictionary 리포지토리는 `CodeDictionaryJpaConfig` 가 명시 등록한다
-> (game 의 `@EnableJpaRepositories` 로 Boot 자동 구성이 back-off 하기 때문).
+| `:code-dictionary:feature` | 비-bootable 라이브러리 — **`atlas:app`(port 8089) 이 폴드** (ADR-0093) |
 
 ## 구조 상태 (ADR-0083)
 
-표준 준수 (2026-08-26, P7 완료) — UseCase 인터페이스 18(`application/{entity}/usecase`, P7 신설) · Port 12(`application/*/port`, 인덱스 alias 교체도 `IndexAliasPort`) · Adapter 9 · application → infrastructure import 0. P4 까지는 아웃바운드만 맞춰져 있었고 컨트롤러가 `*Service` 를 직접 주입했다 — 게이트 규칙 ④가 이걸 막는다. **폴드 호스트**로서 game·deal·blog·ranking 의 레이어 상태는 각자의 `CLAUDE.md` 에 있다 — 호스트가 준수해도 폴드된 모듈이 어기면 게이트가 호스트 빌드를 막는다.
+표준 준수 (2026-08-26, P7 완료) — UseCase 인터페이스 18(`application/{entity}/usecase`, P7 신설) · Port 12(`application/*/port`, 인덱스 alias 교체도 `IndexAliasPort`) · Adapter 9 · application → infrastructure import 0. P4 까지는 아웃바운드만 맞춰져 있었고 컨트롤러가 `*Service` 를 직접 주입했다 — 게이트 규칙 ④가 이걸 막는다.
 
 ## Commands
 
 ```bash
-./gradlew :code-dictionary:app:build       # 빌드
+./gradlew :atlas:app:build                 # 배포 단위(폴드 앱) 빌드
 ./gradlew :code-dictionary:domain:test     # 도메인 테스트 (Spring context 없음)
-./gradlew :code-dictionary:app:test        # 앱 테스트
+./gradlew :code-dictionary:feature:test    # 서비스 테스트
 ```
 
 ## Architecture
 
 - Clean Architecture: presentation → application(port) → infrastructure(adapter)
-- 영속성: MySQL + Flyway (`db/migration/V1~V5`), Querydsl 조회 (`{Entity}QueryRepository`)
+- 영속성: MySQL + Flyway (`codedictionarydb/migration`), Querydsl 조회 (`{Entity}QueryRepository`)
 - 검색: OpenSearch 색인 (`infrastructure/opensearch`, ADR-0055)
 - 캐시: `infrastructure/cache`
 
@@ -75,31 +71,17 @@ FE 는 별도 앱이 아니라 **portal-fe 단일 SPA 의 메인 콘텐츠**로 
 공개용 제목이 없는 회사 업무를 이력서용 제목으로 대신 내보내는 분기를 넣지 않는다(새 항목이 아무도 고르지 않은 채 공개된다).
 어드민의 프로젝트 저장은 전체 저장이라, `resume_project` 에 컬럼을 더하면 admin-fe 폼도 같이 보내야 다음 저장에서 지워지지 않는다.
 
-### ★ 도메인을 폴드할 때 고치는 곳은 **세 군데**다
+### 새 엔티티 패키지를 더할 때
 
-하나라도 빠지면 증상이 전부 다르고, **그중 하나는 배포가 성공한 것처럼 보인다.**
+`DataSourceConfig.kt` 의 `entityManagerFactory().packages(...)` 와 `CodeDictionaryJpaConfig.kt` 의
+`@EnableJpaRepositories` 에 넣는다. EMF 를 명시 정의해 `@EntityScan` 은 효과가 없다.
+새 컨트롤러는 `AtlasContextLoadSpec` 의 빈 등록 목록에 한 줄 더한다 — 스캔이 빠지면 파드는 Ready 인데 그 API 만 404 다.
 
-| 파일 | 무엇 | 빠뜨렸을 때 |
-|---|---|---|
-| `CodeDictionaryApplication.kt` | `@SpringBootApplication(scanBasePackages)` | **조용한 404** — 컨텍스트도 뜨고 Flyway 도 도는데 그 도메인 컨트롤러만 매핑 안 됨 |
-| `DataSourceConfig.kt` | `entityManagerFactory().packages(...)` | 기동 실패 `not a managed type` |
-| `CodeDictionaryJpaConfig.kt` | `@EnableJpaRepositories` basePackages | 리포지토리 빈 없음 |
-
-- **`@EntityScan` 은 아무 효과가 없다.** EMF 가 `DataSourceConfig` 에 명시 정의돼 Boot 자동
-  구성이 back-off 한 상태다. 붙여두면 다음 사람이 스캔되는 줄 믿는다
-- **game 은 예외** — 전용 datasource/EMF 를 `GameDataSourceConfig` 가 따로 갖는다
-- 실측: deal(ADR-0069) 때 EMF 를, blog(ADR-0072) 때 scanBasePackages 를 빠뜨렸다.
-  **스캔 누락은 파드가 Ready 로 뜨고 다른 도메인도 멀쩡해서 배포 성공으로 보이는데 그 도메인 API 만
-  전부 404 다. 기존 컨텍스트 로드 테스트도 통과한다**(엔티티·리포지토리만 봤으므로)
-- **막는 유일한 자동 장치**: `CodeDictionaryContextLoadSpec` 의 "폴드된 도메인의 컨트롤러가
-  전부 빈으로 등록된다" 케이스에 새 컨트롤러를 한 줄 추가한다
-
-### ★ 적용된 Flyway 마이그레이션은 편집하지 않는다
+### 적용된 Flyway 마이그레이션은 편집하지 않는다
 
 main 이 곧 배포 브랜치라 커밋 몇 분 뒤 **이미 운영 DB 에 적용된 상태**일 수 있다.
-편집하면 `validate` 가 EMF 생성 단계에서 실패해 서비스가 통째로 기동하지 못하고,
-**이 앱은 폴드 호스트라 개념사전·게임·전시·이력서·딜·블로그·랭킹이 전부 함께 죽는다**
-(2026-08-21 약 1시간). **이미지 태그 롤백이 안 듣는 것**이 이 사고의 특징이다 —
+편집하면 `validate` 가 EMF 생성 단계에서 실패해 `atlas` 파드가 기동하지 못하고, 개념사전·포트폴리오·전시·이력서가
+함께 죽는다. **이미지 태그 롤백도 듣지 않는다** —
 이미지가 아니라 파일과 DB 의 불일치라 옛 이미지도 같은 체크섬 오류로 죽는다.
 
 - 바꿔야 하면 **언제나 다음 번호**로 뺀다 (CHECK 제약이면 `DROP CHECK` → `ADD CONSTRAINT`)

@@ -7,7 +7,7 @@
 | Gradle path | 역할 |
 |---|---|
 | `:member:domain` | Pure Kotlin 도메인 (Member, MemberStatus, SsoProvider, Nickname) |
-| `:member:feature` | 비-bootable 라이브러리 — **commerce:app 이 폴드** (ADR-0058 round 2). 전용 datasource `member_db` |
+| `:member:feature` | 비-bootable 라이브러리 — **account:app 이 폴드** (ADR-0093). 전용 datasource `member_db` |
 
 ## 구조 상태 (ADR-0083)
 
@@ -18,7 +18,7 @@
 ```bash
 ./gradlew :member:feature:build   # 빌드
 ./gradlew :member:domain:test     # 도메인 테스트 (Spring context 없음)
-./gradlew :commerce:app:build     # 배포 단위(폴드 앱) 빌드
+./gradlew :account:app:build      # 배포 단위(폴드 앱) 빌드
 ```
 
 ## Key Rules
