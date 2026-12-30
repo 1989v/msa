@@ -202,11 +202,11 @@ describe('detail return', () => {
     renderPage();
     await screen.findByText('관광지 1');
     expect(mountPlaceMap).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    fireEvent.click(screen.queryByRole('button', { name: '지도 보기' }) ?? screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
     expect(vi.mocked(mountPlaceMap).mock.calls[0][1]).toMatchObject({ center: camera, zoom: camera.zoom });
     fireEvent.click(screen.getByRole('button', { name: '목록 보기' }));
-    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    fireEvent.click(screen.queryByRole('button', { name: '지도 보기' }) ?? screen.getByRole('button', { name: '지도에서 탐색' }));
     expect(mountPlaceMap).toHaveBeenCalledOnce();
   });
 
@@ -245,7 +245,7 @@ describe('detail return', () => {
     seedHubState(); renderPage();
     const card = (await screen.findByText('관광지 1')).closest('a')!;
     expect(mountPlaceMap).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    fireEvent.click(screen.queryByRole('button', { name: '지도 보기' }) ?? screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
     fireEvent.click(card);
     await screen.findByRole('complementary', { name: '관광지 1' });
@@ -285,7 +285,7 @@ describe('detail return', () => {
     seedHubState(); renderPage();
     const card = (await screen.findByText('관광지 1')).closest('a')!;
     expect(mountPlaceMap).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+    fireEvent.click(screen.queryByRole('button', { name: '지도 보기' }) ?? screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(mountPlaceMap).toHaveBeenCalledOnce());
     fireEvent.click(card);
     await screen.findByRole('complementary', { name: '관광지 1' });

@@ -247,7 +247,7 @@ function NearbyExploreContent({
         {drawMap ? (
           <div className="place-map-frame">
             <div ref={mapDivRef} className="place-map place-explore-map" role="application" aria-label={`${centerTitle} ${T.mapAria}`} />
-            <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
+            <MapWaitHint places={[...(center ? [{ title: centerTitle, latitude: center.lat, longitude: center.lng, current: true }] : []), ...visible]} lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />
           </div>
         ) : (
           <div className="place-map place-explore-map place-map-placeholder">{T.noMap}{mapFailed && <button type="button" className="place-btn" onClick={event => { if (!canRequestMap(event)) return; retryFree.current = true; setMapFailed(false); }}>{lang === 'ko' ? '지도 다시 불러오기' : 'Retry map'}</button>}</div>

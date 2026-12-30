@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NearbyExplore from '../NearbyExplore';
 import type { ExploreItem } from '../exploreItems';
@@ -22,43 +22,43 @@ beforeEach(() => { media.wide = false; });
 describe('NearbyExplore results', () => {
   it('shows eight mobile rows and announces the visible count', () => {
     render(<NearbyExplore {...props} />);
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(8);
     expect(screen.getByRole('status')).toHaveTextContent('주변 25곳 중 8곳 표시');
     expect(screen.getByRole('button', { name: '전체 25' })).toHaveAttribute('aria-controls', screen.getByRole('list').id);
   });
   it('adds eight at a time and focuses the first new place, including the final batch', () => {
     render(<NearbyExplore {...props} />);
     fireEvent.click(screen.getByRole('button', { name: '주변 장소 8곳 더 보기' }));
-    expect(screen.getAllByRole('link')).toHaveLength(16);
-    expect(screen.getAllByRole('link')[8]).toHaveFocus();
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(16);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')[8]).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: '주변 장소 8곳 더 보기' }));
-    expect(screen.getAllByRole('link')).toHaveLength(24);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(24);
     fireEvent.click(screen.getByRole('button', { name: '주변 장소 1곳 더 보기' }));
-    expect(screen.getAllByRole('link')).toHaveLength(25);
-    expect(screen.getAllByRole('link')[24]).toHaveFocus();
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(25);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')[24]).toHaveFocus();
     expect(screen.queryByRole('button', { name: /더 보기/ })).not.toBeInTheDocument();
   });
   it('resets the mobile limit when switching category', () => {
     render(<NearbyExplore {...props} />);
     fireEvent.click(screen.getByRole('button', { name: '주변 장소 8곳 더 보기' }));
     fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(8);
     expect(screen.getByRole('button', { name: '숙소 8' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('status')).toHaveTextContent('주변 8곳 중 8곳 표시');
     fireEvent.click(screen.getByRole('button', { name: '전체 25' }));
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(8);
   });
   it('falls back to all when refreshed data omits the selected category', () => {
     const { rerender } = render(<NearbyExplore {...props} />);
     fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
     rerender(<NearbyExplore {...props} items={items(4)} />);
-    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(4);
     expect(screen.getByRole('button', { name: '전체 4' })).toHaveAttribute('aria-pressed', 'true');
   });
   it('shows all rows on wide screens with English counts', () => {
     media.wide = true;
     render(<NearbyExplore {...props} lang="en" />);
-    expect(screen.getAllByRole('link')).toHaveLength(25);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(25);
     expect(screen.getByRole('status')).toHaveTextContent('Showing 25 of 25 nearby places');
     expect(screen.queryByRole('button', { name: /Show.*more/ })).not.toBeInTheDocument();
   });
@@ -88,6 +88,8 @@ describe('NearbyExplore map', () => {
     const view = render(<NearbyExplore {...mapProps} />);
     expect(screen.getByRole('application', { name: '기준 장소 주변 지도' })).toBeInTheDocument();
     expect(mountPlaceMap).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+    expect(screen.getByRole('link', { name: 'ODbL · 출처' })).toHaveAttribute('href', '/place-osm/README.txt');
     seen();
     expect(mountPlaceMap).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: '숙소 8' }));
@@ -103,18 +105,18 @@ describe('NearbyExplore map', () => {
     expect(fit.mock.lastCall![0]).toHaveLength(9);
     fireEvent.click(screen.getByRole('button', { name: '전체 25' }));
     act(() => pins.get('장소 20')!.onClick!());
-    expect(screen.getAllByRole('link')).toHaveLength(25);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(25);
     expect(pins.get('장소 20')!.current).toContain('is-active'); expect(pins.get('장소 1')!.current).not.toContain('is-active');
   });
   it('replaces a failed map with a sentence and keeps the list', () => {
     render(<NearbyExplore {...mapProps} />); seen(); act(() => fail());
     expect(screen.getByText('지도를 표시할 수 없어 목록만 보여 줍니다')).toBeInTheDocument();
     expect(screen.queryByRole('application')).toBeNull();
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(8);
     fireEvent.click(screen.getByRole('button', { name: '지도 다시 불러오기' }));
     expect(mountPlaceMap).toHaveBeenCalledTimes(2);
     expect(vi.mocked(mountPlaceMap).mock.calls[1][1].freeOnly).toBe(true);
-    expect(screen.getAllByRole('link')).toHaveLength(8);
+    expect(within(document.querySelector<HTMLElement>('.place-explore-list')!).getAllByRole('link')).toHaveLength(8);
   });
 });
 

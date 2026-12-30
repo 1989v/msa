@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { GripVertical, MoreHorizontal, ChevronDown, X, Share2, Copy, Undo2, ArrowUp, ArrowDown, Trash2, Route } from 'lucide-react';
 import { useTripDrag } from './useTripDrag';
 import { createPortal } from 'react-dom';
@@ -6,9 +6,12 @@ import type { Attraction } from '../../api/placeApi';
 import { tripCopy } from './tripCopy';
 import { replaceTripPlace, containsCourse, tripPresentation, tripTitle, type TripLanguage, sameTripStop, type TripLocalePair, coordinates, importedStops, TRIP_KEY, TRIP_LIMIT, tripShareText, tripDistance, validateTrip, type TripStop } from './tripPlan';
 import './TripPlanner.css';
+import { tripLink } from './tripLink';
+const TripLinkPreview = lazy(() => import('./TripLinkPreview').then(m => ({default: m.TripLinkPreview})));
 let memoryTrip: TripStop[] = [];
 let memoryUnsaved = false;
 let memoryStorageBase: string | null = null;
+function hasUnsavedTrip() { return memoryUnsaved; }
 const distanceLabel = (km: number) => km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, appendUnique = false, replaceAttraction }: { lang: TripLanguage; attraction?: Attraction; itinerary?: TripStop[]; autoOpen?: boolean; appendUnique?: boolean; replaceAttraction?: Attraction }) {
   const helpId = useId();
@@ -16,6 +19,8 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   useEffect(() => { if (autoOpen && !didAutoOpen.current) { didAutoOpen.current = true; open(); } });
   const en = lang === 'en';
   const t = (english: string, korean: string) => tripCopy(lang, english, korean);
+  const [hasTripLink, setHasTripLink] = useState(() => window.location.hash.startsWith('#trip='));
+  useEffect(() => { const changed = () => setHasTripLink(window.location.hash.startsWith('#trip=')); window.addEventListener('hashchange', changed); return () => window.removeEventListener('hashchange', changed); }, []);
   const [pairs, setPairs] = useState<TripLocalePair[]>([]);
   const [shareLang, setShareLang] = useState<TripLanguage>(lang);
   const currentShareLanguage = useRef(shareLang);
@@ -140,13 +145,13 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
     }
   }
   async function shareTrip() {
-    const verified = (await import('./tripLocalePairs.json')).default;
-    const text = tripShareText(stops, shareLang, verified);
+    const url = tripLink(stops, shareLang);
+    const text = url ?? tripShareText(stops, shareLang, (await import('./tripLocalePairs.json')).default);
     if (!text) return;
     setCopyFallback('');
     if (!navigator.share) { await copyTrip(text); return; }
     try {
-      await navigator.share({ title: tripTitle(shareLang), text });
+      await navigator.share(url ? { title: tripTitle(shareLang), url } : { title: tripTitle(shareLang), text });
       setNotice(t('Trip shared.', '여행 일정을 공유했습니다.'));
     } catch (error) {
       if (error != null && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
@@ -162,6 +167,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   const total = legs.reduce<number>((sum, d) => sum + (d ?? 0), 0);
   const dragFrom = drag.preview ? stops.findIndex(stop => identity(stop) === drag.preview?.key) : -1;
   return <>
+    {!attraction && !itinerary && hasTripLink && <Suspense fallback={null}><TripLinkPreview lang={lang} hasUnsavedTrip={hasUnsavedTrip} /></Suspense>}
     {!autoOpen && <button type="button" className="place-btn" onClick={open}>{replaceAttraction ? t('Swap current place / add to trip', '현재 장소 대신 일정에 담기') : attraction || itinerary ? itinerary || attraction?.contentTypeId === '25' ? (t('Add course stops to my trip', '코스 방문지를 내 일정에 추가')) : (t('Add to my trip', '내 일정에 추가')) : (t('My trip', '내 여행 일정'))}</button>}
     {typeof document !== 'undefined' && createPortal(<dialog ref={dialog} className="place-trip-dialog" onCancel={() => { drag.cancel(); setMore(null); }} onClose={() => drag.cancel()} aria-labelledby={`trip-title-${helpId}`}>
       <header className="place-trip-heading">
@@ -207,8 +213,9 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
         {copyFallback && <label className="place-trip-copy">{t('Trip text to copy', '복사할 여행 일정')}<textarea readOnly value={copyFallback} onFocus={event => event.currentTarget.select()} /></label>}
       </div>
       <footer className="place-trip-footer">
+        {stops.length > 0 && !tripLink(stops, shareLang) && <p className="place-trip-link-help">{lang === 'ja' ? '詳細リンクのないスポットが含まれるため、旅程をテキストで共有します。' : lang === 'zh-CN' ? '行程包含无详情链接的景点，将以文字分享。' : en ? 'Some stops have no detail link. Share this trip as text.' : '상세 링크가 없는 장소가 있어 일정 내용을 텍스트로 공유합니다.'}</p>}
         <label className="place-trip-share-language">{t('Share language', '공유 언어')} <select aria-label={t('Share language', '공유 언어')} value={shareLang} onChange={event => { setShareLang(event.target.value as TripLanguage); setCopyFallback(''); setNotice(''); }}><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option></select></label>
-        <div className="place-trip-share-actions"><button type="button" className="place-trip-primary" disabled={!stops.length} onClick={shareTrip}><Share2 size={18} />{t('Share trip', '여행 일정 공유')}</button><button type="button" disabled={!stops.length} onClick={async () => { setCopyFallback(''); const verified = (await import('./tripLocalePairs.json')).default; await copyTrip(tripShareText(stops, shareLang, verified)); }}><Copy size={18} />{t('Copy trip text', '여행 일정 복사')}</button></div>
+        <div className="place-trip-share-actions"><button type="button" disabled={!tripLink(stops, shareLang)} onClick={() => { const url = tripLink(stops, shareLang); if (url) void copyTrip(url); }}>{lang === "ja" ? "リンクをコピー" : lang === "zh-CN" ? "复制链接" : en ? "Copy link" : "링크 복사"}</button><button type="button" className="place-trip-primary" disabled={!stops.length} onClick={shareTrip}><Share2 size={18} />{t('Share trip', '여행 일정 공유')}</button><button type="button" disabled={!stops.length} onClick={async () => { setCopyFallback(''); const verified = (await import('./tripLocalePairs.json')).default; await copyTrip(tripShareText(stops, shareLang, verified)); }}><Copy size={18} />{t('Copy trip text', '여행 일정 복사')}</button></div>
       </footer>
     </dialog>, document.body)}
   </>;

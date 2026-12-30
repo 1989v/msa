@@ -1,0 +1,20 @@
+.place-amenities { margin-block: 1rem; color: var(--ko-text-primary); overflow-wrap: anywhere; }
+.place-amenities summary { min-height: 44px; cursor: pointer; padding-block: .75rem; }
+.place-amenities button, .place-amenities a { min-height: 44px; display: inline-flex; align-items: center; }
+.place-amenities button { padding: .5rem .75rem; color: inherit; background: var(--ko-surface-1); border: 1px solid var(--ko-border-subtle); border-radius: .5rem; font: inherit; cursor: pointer; }
+.place-amenities :is(button,a,summary):focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 2px; }
+.place-amenities li { padding-block: .75rem; border-bottom: 1px solid var(--ko-border-subtle); }
+.place-amenities p { line-height: 1.6; }
+.place-amenities dl div { display: flex; gap: .75rem; flex-wrap: wrap; }
+.place-amenities dd { margin: 0; }
+.place-amenities li a { display: flex; }
+.place-amenities > button { display: flex; width: 100%; text-align: start; margin-block: .5rem; }
+.place-amenities ul { margin-block: .5rem; padding-inline-start: 1.25rem; }
+.place-amenities p { margin-block: .5rem; }
+.place-amenities .place-amenities-note { color: var(--ko-text-secondary); font-size: .875rem; }
+.place-amenities dt { color: var(--ko-text-secondary); }
+.place-amenities dd { flex: 1; min-width: 4rem; }
+.place-amenities li a { padding-block: .5rem; }
+.place-amenities .place-amenities-actions { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.place-amenities .place-amenities-actions a { display: inline-flex; }
+.place-amenities dl { margin-block: .375rem; font-size: .875rem; }

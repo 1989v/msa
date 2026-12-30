@@ -21,7 +21,7 @@ function gaTagsLoaded(href: string, referrer = ''): number {
     head: { appendChild: (el: { src?: string }) => appended.push(el) },
   };
   const fakeWindow: Record<string, unknown> = {};
-  const fakeLocation = { hostname: url.hostname, pathname: url.pathname, search: url.search, href };
+  const fakeLocation = { hostname: url.hostname, pathname: url.pathname, search: url.search, hash: url.hash, href };
   new Function('location', 'document', 'window', loader)(fakeLocation, fakeDocument, fakeWindow);
   return appended.filter((el) => String(el.src).includes('googletagmanager')).length;
 }
@@ -49,4 +49,11 @@ describe('index.html GA 로더 — 공유 토큰이 GA 로 가는 문서', () =>
   it('resume 호스트 제외는 그대로다', () => {
     expect(gaTagsLoaded('https://resume.1989v.com/')).toBe(0);
   });
+});
+
+it('omits analytics for direct trip links in every language and retains normal place routes', () => {
+ for (const path of ['', '/en', '/ja', '/zh-cn']) {
+ expect(gaTagsLoaded('https://place.1989v.com' + path + '#trip=1.ko.k1')).toBe(0);
+ expect(gaTagsLoaded('https://place.1989v.com' + path)).toBe(1);
+ }
 });

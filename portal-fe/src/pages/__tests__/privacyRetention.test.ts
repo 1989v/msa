@@ -214,7 +214,7 @@ it('documents intentional trip sharing and market-only open maps', () => {
   const text = privacyText();
   expect(text).toContain('내 여행 일정은 이 브라우저의 localStorage');
   expect(text).toContain('현재 GPS 위치, 저장된 장소 좌표, 프로필, 세션과 추적 식별자는 공유 내용에 넣지 않습니다');
-  expect(text).toContain('Only selecting Share trip or Copy trip text');
+  expect(text).toContain('Share trip sends a link containing only public place IDs, languages and visit order');
   expect(text).toContain('전통시장 전용 지도에는 사용하지 않음');
   expect(text).toContain('전통시장 전용 지도에 사용합니다');
 });

@@ -1,3 +1,4 @@
+import PlaceAmenities from './PlaceAmenities';
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Attraction, PlaceLang } from "../../api/placeApi";
@@ -96,6 +97,7 @@ export default function PlaceVisitExtras({
       className="place-visit-extras"
       aria-label={en ? "Plan your visit" : "방문 전 확인"}
     >
+      <PlaceAmenities lang={lang} lat={y} lon={x} />
       <details>
         <summary className="place-visit-extras-title">
           {en ? "Plan your visit" : "방문 전 확인"}

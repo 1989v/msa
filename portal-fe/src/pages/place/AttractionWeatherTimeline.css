@@ -1,3 +1,7 @@
 .place-weather .weather-timeline-context { margin-top: 0.35rem; }
 .place-weather .weather-timeline-kind { color: var(--ko-text-secondary); font-size: 0.7rem; }
 .place-weather .weather-timeline-scroll:focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 2px; }
+.place-weather-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 6px; font-size: var(--ko-text-sm); }
+.place-weather-brief strong { color: var(--ko-text-primary); }
+.place-weather-expanded summary { cursor: pointer; padding-block: 10px; color: var(--ko-accent-text); font-size: var(--ko-text-sm); min-height: 44px; box-sizing: border-box; }
+.place-weather-expanded summary:focus-visible { outline: 2px solid var(--ko-accent-text); outline-offset: 2px; }

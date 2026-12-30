@@ -4,6 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdministrativeRegion, Attraction, AttractionQuery, AttributeFacets } from '../../../api/placeApi';
 
+// Market companion components have their own tests; keep this panel suite offline.
+vi.mock('../PlaceMarketMatches', () => ({ default: () => null }));
+vi.mock('../MarketPanelPreview', () => ({ default: () => null }));
+vi.mock('../MarketMapBadge', () => ({ default: () => null }));
 // 지도 없이 목록만 — 지도는 PlacePage.layout · placeMap 테스트가 본다
 vi.mock('../placeMap', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../placeMap')>()),
@@ -377,6 +381,20 @@ describe('PlacePage 개요 표시', () => {
     fireEvent.click(await screen.findByText('관광지 o1'));
     return screen.findByRole('complementary', { name: '관광지 o1' });
   };
+
+  it.each(['ko', 'en'] as const)('keeps detail and map links before the overview in %s', async lang => {
+    listWith(null);
+    vi.mocked(fetchAttraction).mockResolvedValue({ ...item('o1'), overview: 'A supplied description. '.repeat(25) });
+    renderPage(lang === 'en' ? '/en/place' : '/place');
+    const panel = await openPanel();
+    const overview = panel.querySelector('.place-detail-overview')!;
+    for (const name of [lang === 'en' ? 'Open detail page' : '상세 페이지 열기', lang === 'en' ? 'Open in Google Maps' : '구글맵에서 보기']) {
+      const links = within(panel).getAllByRole('link', { name });
+      expect(links).toHaveLength(1);
+      expect(links[0].compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    }
+    expect(within(panel).getByRole('button', { name: lang === 'en' ? 'Show full description' : '소개 더 보기' })).toHaveAttribute('aria-expanded', 'false');
+  });
 
   it('패널은 단건 원문의 엔티티·태그를 정리해 그린다', async () => {
     listWith(null);

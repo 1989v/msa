@@ -20,6 +20,7 @@
          page_view 로 집계되므로 앱 안에 /shared/ 로 가는 링크를 두지 않는다. -->
     <script>
       (function () {
+        if (location.hash.indexOf("#trip=") === 0) return;
         var host = location.hostname;
         // 개발 중 클릭이 실제 리포트에 섞이면 유입 분석이 흐려진다
         if (host === "localhost" || host === "127.0.0.1") return;

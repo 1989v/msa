@@ -25,3 +25,9 @@ it('preserves region aliases and avoids English detail URLs with Korean IDs', ()
   const unpaired = identities.find(site => site.attractionId && !site.alternateId);
   if (unpaired) expect(languagePath(`/ja/attractions/${unpaired.id}`,'en')).toBe('/en/place');
 });
+
+it('never treats national public IDs as internal Korean or English IDs', () => {
+  expect(languagePath('/ja/attractions/kto-912345','ja','?q=test')).toBe('/ja/attractions/kto-912345?q=test');
+  expect(languagePath('/ja/attractions/kto-912345','en')).toBe('/en/place');
+  expect(languagePath('/zh-cn/attractions/912345','ko')).toBe('/');
+});

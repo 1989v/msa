@@ -727,8 +727,6 @@ export default function AttractionPage() {
               {!shown && <p className="place-empty">{L.noPhotos}</p>}
               <div className="attraction-detail-visit">
                 <AttractionAddress key={attraction.id} address={attraction.address} modifiedAt={summary ? null : attraction.modifiedAt} lang={lang} />
-                {/* 가까운 역·정류장 — 길찾기 바로 아래(같은 「가는 법」 묶음). 보일 것이 없으면 절이 없다 */}
-                <AttractionAccess access={attraction.access} lang={lang} sectionId={secId('access')} />
                 {summary && (
                   <section
                     className="place-visit"
@@ -751,6 +749,7 @@ export default function AttractionPage() {
                     {summary.badgeLine}
                   </p>
                 )}
+                <AttractionAccess access={attraction.access} lang={lang} sectionId={secId('access')} />
                 {(siteSignals.length > 0 || trendLink) && (
                   <div className="place-visit-signals" data-place-section="visit-signals">
                     {siteSignals.map((line) => (

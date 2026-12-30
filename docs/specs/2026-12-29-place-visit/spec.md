@@ -166,3 +166,131 @@
 - 내보낼 때 각 페이지를 `ko-0.json`부터 차례로 준비한다. `total`은 전체 페이지 수, `items`는 페이지별 국문 문화시설 배열이다. `portal-fe`에서 `node scripts/build-indoor-alternatives.mjs <폴더>`로 변환한다. 자료를 갱신할 때는 수집일과 화면의 기준일도 갱신한다.
 - 선택한 날짜의 정기 휴무일과 현재 관광지를 제외하고 직선거리 5km 이내에서 가까운 세 곳까지 제안한다. 2026년 12월 29일 자료에서 후보는 239곳이었다. 105개 3D 지도 **중심 좌표** 중 82개에서 반경 안에 후보가 한 곳 이상 있었다. 실제 관광지 출입구, 날짜별 영업 여부, 예약 가능 여부에 따라 결과가 달라진다.
 - 같은 장소가 일정에 여러 번 있으면 처음 나온 한 곳만 바꾼다. 현재 장소가 없으면 마지막에 추가하고, 이미 들어 있는 대체 장소는 중복해서 넣지 않는다. 일정 편집 화면에서 교체 전 순서로 되돌릴 수 있다.
+
+## 한 링크로 일정 주고받기 (2026-12-30)
+
+<!-- source: portal-fe/src/pages/place/TripPlanner.tsx -->
+<!-- source: portal-fe/src/pages/place/tripPlan.ts -->
+<!-- source: portal-fe/src/pages/PrivacyPage.tsx -->
+<!-- source: portal-fe/public/place-courses/discovery.json -->
+
+### 공유 범위
+
+- 기존 일정 편집창에서 전체 방문 순서를 링크 하나로 보낸다. 링크를 가진 누구나 그 순서를 볼 수 있다. 공유 후 원래 일정을 편집해도 이미 보낸 링크의 순서는 바뀌지 않는다.
+- 링크에는 형식 버전, 언어, 공개 관광지 ID와 순서만 기록한다. 기기의 현재 위치, 장소 좌표와 이름, 방문 도장, 세션 값은 포함하지 않는다. 수신자는 공개 관광지 상세에서 최신 명칭을 읽는다. 위치 권한, 지도 호출, 로그인, 공유용 서버 저장소가 필요 없다.
+- 2026년 12월 29일 코스 자료 1,020개를 방문 순서대로 확인했다. 758개는 모든 방문지가 연결되며 261개는 335개 지점의 ID가 빠져 있다. 나머지 1개는 방문지가 없다. ID가 없는 방문지가 섞이면 해당 장소의 이름까지 포함하는 기존 텍스트 공유를 사용한다. 실제 링크를 열 때는 장소가 삭제되거나 접근이 제한될 수 있다.
+
+### 수신과 저장 기준
+
+- 네 언어에서 저장 전 전체 순서와 변경될 내용을 확인할 수 있어야 한다. 미리보기, 취소, 잘못된 주소, 불러오기 실패만으로 기존 일정을 변경하지 않는다. 주소 길이와 형식, 최대 50곳 제한을 확인한 뒤 필요한 ID만 조회한다.
+- 코스 70개에 같은 ID가 두 번 이상 등장했다. 출발지로 돌아오는 경로를 유지하도록 방문 횟수까지 비교한다. 목록 검색용으로 중복을 제거한 `placeIds`만으로는 순서를 복원할 수 없다.
+- 저장 직전에 현재 일정을 다시 읽고 기존 방문 순서를 보존한다. 같은 일정을 두 번 받아도 장소가 늘지 않아야 한다. 합친 결과가 50곳을 넘으면 일부만 저장하지 않는다. 추가한 직후에는 이전 상태로 되돌릴 수 있어야 한다.
+
+### 링크와 불러오기 검증
+
+<!-- source: portal-fe/src/pages/place/tripLink.ts -->
+<!-- source: portal-fe/src/pages/place/TripLinkPreview.tsx -->
+<!-- source: portal-fe/src/pages/place/__tests__/tripLink.test.tsx -->
+<!-- source: portal-fe/src/analytics/__tests__/gaLoader.test.ts -->
+
+- 링크로 처음 접속할 때 분석 스크립트를 불러오지 않는다. 잘못된 주소는 장소를 조회하기 전에 거절한다. 처음에 최대 다섯 곳을 조회하며 동시에 진행하는 요청은 두 개까지다. 긴 일정에서는 더 불러올 시점을 수신자가 정한다.
+- ID가 모두 있는 코스 758개를 한국어·영어·일본어·중국어 주소로 변환한 뒤 다시 읽었다. 3,032개 조합에서 원래 ID와 방문 순서를 복원했고 같은 일정을 재차 추가해도 결과가 같았다. 반복 방문이 있는 43개와 반나절 9개가 포함됐다. 이 검사는 링크와 병합 함수에 대한 로컬 검증이다. 모든 장소가 현재 공개 중인지, 모든 언어에 번역이 있는지는 보장하지 않는다.
+- 위 표본에서 가장 긴 주소는 138자였다. 19자리 ID 50개를 넣은 중국어 주소는 1,092자였다. 링크에는 목록 외에 조회한 장소명이나 좌표가 들어가지 않는다.
+
+| 자리 | 하는 일 | 문구 |
+| --- | --- | --- |
+| 일정 편집 | 일정 링크 하나를 클립보드에 복사한다 | 링크 복사 |
+| 일정 편집 | 기존의 장소명과 상세 주소를 텍스트로 복사한다 | 여행 일정 복사 |
+| 미리보기 | 아직 확인하지 않은 장소를 다섯 곳까지 조회한다 | 다음 장소 불러오기 |
+| 미리보기 | 조회에 성공한 방문지 중 부족한 횟수만 기존 일정 끝에 추가한다 | 확인된 장소만 내 일정에 추가 |
+| 추가 후 | 저장 이후 다른 변경이 없을 때 추가 전 일정으로 복원한다 | 되돌리기 |
+
+## 2026-12-30 · 방문 결정에 필요한 정보와 전국 검색
+
+<!-- source: portal-fe/src/pages/place/maps/MapPreview.tsx -->
+<!-- source: portal-fe/src/pages/place/maps/previewProjection.ts -->
+<!-- source: portal-fe/src/pages/place/maps/useMapNeeded.ts -->
+<!-- source: portal-fe/src/pages/place/AttractionWeather.tsx -->
+<!-- source: portal-fe/src/pages/place/AttractionPage.tsx -->
+<!-- source: portal-fe/src/pages/place/PanelOverview.tsx -->
+
+[비교한 장소 상세](https://picnici.zzxxccvv.com/place/699249)에서 길찾기, 이용시간, 주차를 한 흐름에서 볼 수 있었다. 우리 상세에서도 방문 요약을 역·정류장 목록보다 먼저 읽을 수 있게 한다. 검색 결과에서 장소를 고른 사람은 긴 소개를 다 읽지 않고도 상세와 지도로 이동할 수 있어야 한다.
+
+| 위치 | 동작과 기준 | 화면 문구 |
+| --- | --- | --- |
+| 검색과 주변 지도 | 가까운 장소는 도로·건물·공원·하천과 함께 표시한다. 지역이 멀리 떨어져 있고 선택한 곳이 없으면 전국 윤곽을 보여 준다. | 장소 위치 미리보기 |
+| 지도 안 | 직접 누르고 지도 영역이 보일 때 기존 지도 사용량 검사를 거친다. 이동한 뒤에는 보이는 범위에서 다시 검색할 수 있다. | 지도에서 탐색 · 이 지역 재검색 |
+| 검색 결과의 긴 소개 | 해당 장소의 소개만 펼치고 접는다. 장소나 언어를 바꾸면 다시 접힌다. | 소개 더 보기 · 소개 접기 |
+| 상세 날씨 | 남은 예보 중 첫 날짜의 기온, 하늘 상태와 제공된 강수확률을 먼저 보여 준다. 날짜별 오전·오후 예보는 펼쳐서 본다. | 날짜별 날씨 더 보기 |
+
+[네이버 클라우드 요금표](https://m.ncloud.com/charge/price/ko)에서 동적 지도와 정적 지도는 별도로 집계된다. 미리보기는 검색 결과 좌표와 자체 서버에서 제공하는 지역별 OSM 자료를 사용한다. 전국 윤곽에는 Natural Earth 해안선을 사용한다. 이 단계에서는 외부 지도 SDK, 네이버 정적 지도 API, 외부 지도 타일, 위치 권한을 요청하지 않는다. 모바일에서 목록을 지도로 바꾸면 미리보기가 먼저 열린다. 개별 점포의 배치가 필요한 시장 지도에는 전국 윤곽을 넣지 않는다.
+
+### 언어별 자료 범위
+
+<!-- source: portal-fe/scripts/travel-national/build.py -->
+<!-- source: portal-fe/scripts/travel-national/refresh.py -->
+<!-- source: portal-fe/scripts/tour3d-data/odii_national.py -->
+<!-- source: portal-fe/src/pages/place/travel/NationalSearch.tsx -->
+<!-- source: portal-fe/src/pages/place/travel/NationalDetail.tsx -->
+<!-- source: portal-fe/src/pages/place/travel/NationalParking.tsx -->
+<!-- source: portal-fe/src/pages/place/odii-site-stories.json -->
+
+12월 30일에 수집한 한국관광공사 [일문](https://www.data.go.kr/data/15101760/openapi.do)과 [중문 간체](https://www.data.go.kr/data/15101764/openapi.do) 목록에서 언어별 원본 ID 전체와 내보낸 ID를 대조했다. 한 장소가 두 언어에 실리기도 한다. 아래 합계는 고유 관광지 수로 쓰지 않는다.
+
+| 언어 | 전국 목록 | 관광·문화·레포츠 | 쇼핑 | 상세 연결 | 이용시간 | 문의처 | 사진 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 일본어 | 16,323 | 3,895 | 11,249 | 103 | 100 | 103 | 56 |
+| 중국어 간체 | 15,859 | 3,618 | 11,220 | 100 | 91 | 91 | 59 |
+
+- 기본 분류는 관광·문화다. 음식, 쇼핑, 행사, 숙박, 3D 해설을 따로 고를 수 있다. 한 번에 최대 12건을 보여 준다. 해설이 있는 명소와 나머지 장소가 충분하면 여섯 곳씩 섞는다. 다음 쪽으로 가면 결과 첫머리로 이동한다. 좌표가 유효하지 않은 28건은 검색에 남기되 좌표로 길찾기를 열지 않는다.
+- 기존 3D 명소 105곳 중 양쪽 언어에 모두 연결한 곳은 99곳이다. 경복궁은 일문 281736, 중문 331238을 같은 장소로 연결했다. 한국어 서비스의 내부 번호와 관광공사 번호를 혼용하지 않는다. 3D 모형 수는 그대로다.
+- 공식 자료에 있는 체험 안내 39건, 연령 안내 10건, 소요 시간 4건, 주차 요금 5건을 반영했다. 요금을 알 수 없을 때 무료라고 표시하지 않는다. 사진은 공공누리 제1유형과 허용한 공식 이미지 주소를 함께 확인했다.
+- [전국주차장정보표준데이터](https://www.data.go.kr/data/15012896/standard.do)에서 추린 공영주차장 17,567건을 재사용한다. 주차 정보를 펼칠 때 주변 자료만 읽고 직선거리 1km 이내에서 가까운 두 곳까지 보여 준다. 주차장 명칭과 주소는 한국어 원문이며 빈자리와 차량 진입 경로는 확인할 수 없다.
+- [오디](https://www.data.go.kr/data/15101971/openapi.do)는 명소 78곳에서 한국어 448편, 영어 431편, 일본어 409편, 중국어 간체 386편을 읽을 수 있다. 언어별 제공 장소는 각각 78곳, 68곳, 57곳, 59곳이다. 같은 명소와 언어 안에서 중복된 해설 ID는 한 번만 싣는다. 이 수치에는 건물별 좌표 연결을 새로 했다는 의미가 없다.
+
+### 확인한 범위
+
+<!-- source: portal-fe/src/pages/place/maps/MapPreview.test.tsx -->
+<!-- source: portal-fe/src/pages/place/travel/NationalSearch.test.tsx -->
+<!-- source: portal-fe/src/pages/place/__tests__/PanelOverview.test.tsx -->
+
+1. 일문·중문 각각 원본 ID 집합과 공개 목록을 비교했다. 상세 파일 203개와 색인의 연결, 양방향 이동 대상 99쌍, 등록한 사진 115개의 권리 구분과 주소를 검사했다.
+2. 오디 해설 파일 262개를 명소·언어별 목차와 대조했다. 이전 자료에서 다시 생성하면 20개 파일의 해설 순서가 달랐다. 해설 ID로 정렬한 뒤 제목과 본문을 포함한 전체 필드가 일치했다. 이번에는 기존 파일의 순서를 유지했다.
+3. 배포용 빌드에 들어간 전국 목록과 상세 파일 205개, 명소 해설 파일 262개를 로컬 원본과 바이트 단위로 비교했다. 실제 기기에서 창 크기별로 지도와 버튼이 겹치지 않는지, 한 손으로 조작하기 편한지는 별도 확인이 필요하다.
+
+### 갱신과 다음 자료
+
+- [전국 목록 갱신 절차](../../../portal-fe/scripts/travel-national/README.md)에서 기본 갱신 요청은 실행당 최대 여섯 번으로 제한한다. 목록 두 쪽과 상세 요청 네 번을 나눠 쓴다. [오디 수집 절차](../../../portal-fe/scripts/tour3d-data/odii-site-stories-README.md)는 별도 명령으로 네 언어의 주제와 해설을 검증한다. 방문자 검색으로 이 수집 작업을 실행하지 않는다. 자동 실행이나 운영 반영은 별도로 관리한다.
+
+### 실제 지형 미리보기와 지도 탐색
+
+<!-- source: portal-fe/scripts/place-osm/export.py -->
+<!-- source: portal-fe/scripts/place-osm/split_dense.py -->
+<!-- source: portal-fe/src/pages/place/maps/localBasemap.ts -->
+<!-- source: portal-fe/src/pages/place/maps/MapWaitHint.tsx -->
+<!-- source: portal-fe/src/pages/place/travel/TravelMap.tsx -->
+<!-- source: portal-fe/nginx.conf -->
+
+- [Geofabrik 한국 추출본](https://download.geofabrik.de/asia/south-korea.html)의 2026년 12월 29일 자료에서 도로·수계·녹지와 주요 건물을 추렸다. © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). 출처와 라이선스는 지도 하단 및 [배포 자료](../../../portal-fe/public/place-osm/README.txt)에 표시한다. [OSM 공용 타일 서버](https://operations.osmfoundation.org/policies/tiles/)에서 이미지를 내려받아 저장하지 않는다.
+- [생성 절차](../../../portal-fe/scripts/place-osm/README.md)에서 밀집 지역 73칸을 각각 16칸으로 나눴다. 압축 자료 3,176개는 총 61,054,333바이트다. 이 중 화면에 걸친 자료만 읽는다. 지도를 새로 생성하면 측정값도 다시 확인한다. 서버 비용은 파일 전송량과 캐시 적중률에 따라 달라진다.
+- 모바일 목록에서 지도 파일 요청은 0건이었다. 경복궁·경희궁·창경궁·덕수궁을 함께 표시한 예시에서 1360×890과 375×812 모두 12개 파일, 압축 본문 합계 390,300바이트였다. HTML과 앱 번들, 응답 헤더는 제외했다. 일문·중문 전국 목록에서 좌표가 있는 32,154건의 중심점을 포함하는 파일이 존재했다. 개별 건물의 실물 일치나 지도 정확도를 보증하는 수치는 아니다.
+- 임시 로컬 브라우저에서 위 두 크기로 버튼과 출처, 미리보기에서 모의 지도로 전환, 이동 후 재검색을 확인했다. 실제 네이버 SDK 및 운영 사용량 검사는 실행하지 않았다. 일본어·중국어 상세의 조작형 지도는 영어 SDK를 쓴다. 로컬 nginx에서 압축 파일 원본 일치, 24시간 캐시 헤더, 없는 파일의 404 응답을 확인했다.
+
+### 가까운 화장실과 무더위쉼터
+
+<!-- source: portal-fe/scripts/build-place-amenities.py -->
+<!-- source: portal-fe/scripts/place-osm/export_toilets.py -->
+<!-- source: portal-fe/src/pages/place/PlaceAmenities.tsx -->
+<!-- source: portal-fe/src/pages/place/PlaceOpenToilets.tsx -->
+<!-- source: portal-fe/src/pages/place/PlaceAmenitiesData.ts -->
+<!-- source: portal-fe/src/pages/place/__tests__/PlaceAmenitiesInteraction.test.tsx -->
+
+좌표가 포함된 [전국공중화장실](https://www.data.go.kr/data/15012892/standard.do) 33,820건과 [전국무더위쉼터](https://www.data.go.kr/data/15013199/standard.do) 42,226건은 기준일이 모두 2017~2020년이라 제외했다. 아래의 서로 다른 출처는 별개로 표시한다. 한 시설이 여러 자료에 실릴 수 있다.
+
+| 자리 | 실제 동작 | 화면 문구 |
+| --- | --- | --- |
+| 장소 상세 | 펼치면 OSM 화장실 5,537곳 중 해당 장소에서 직선거리 1km 안에 있는 가까운 두 곳을 찾는다. | 주변 화장실 |
+| 서울권 상세 | 요청할 때만 [서울교통공사 자료](https://data.seoul.go.kr/dataList/OA-22501/S/1/datasetView.do) 중 가까운 곳의 운영시간과 장애인·어린이용 설비 수 등을 확인한다. 좌표가 유효한 기록은 300건이다. | 2024년 서울 지하철 화장실 자료 보기 |
+| 여름철 서울권 상세 | 6~9월 중 자료 기준일에서 366일까지 [서울시 등록 자료](https://data.seoul.go.kr/dataList/OA-21065/S/1/datasetView.do) 4,961건에서 찾는다. | 여름 무더위쉼터 자료 보기 |
+
+운영 여부는 실시간으로 확인하지 않는다. 장애인용 위생시설 수만으로 무단차 접근을 보장할 수 없다. 시설명이 없는 경우 위치와 도보 경로를 확인할 수 있다. 서울시 무더위쉼터의 자료 기준일은 2026년 12월 29일이다. 2027년 7월과 겨울의 표시 차이를 로컬에서 검증했다. 여름마다 [시설 자료](../../../portal-fe/public/place-visit/amenities/README.txt)를 갱신하고 노출 기준 날짜도 함께 확인한다.

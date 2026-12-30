@@ -38,3 +38,15 @@
   .attraction-detail .place-detail-first > :not(.place-detail-lead, .place-detail-photos, .attraction-detail-visit, .place-detail-overview-box, .place-detail-side) { grid-column: 1 / -1; }
   .attraction-detail .place-detail-first:not(:has(> .place-detail-photos)) > .place-detail-lead { grid-column: 1 / -1; }
 }
+@media (max-width: 47.99rem) {
+  .attraction-detail .place-detail-first { gap: 1rem; }
+  .attraction-detail .place-detail-lead { gap: .6rem; }
+  .attraction-detail .place-detail-actions { gap: .5rem; }
+  .attraction-detail .place-detail-actions-main button { min-height: 44px; }
+  .attraction-detail .place-detail-actions-more { gap: .35rem; }
+  .attraction-detail .place-detail-photos .place-detail-hero { height: clamp(10rem, 42vw, 14rem); }
+  .attraction-detail .place-detail-photos { gap: .35rem; }
+  .attraction-detail .place-detail-tile { min-height: 44px; }
+  .attraction-detail-visit { gap: .65rem; }
+  .attraction-detail-address { padding-block: .5rem; }
+}

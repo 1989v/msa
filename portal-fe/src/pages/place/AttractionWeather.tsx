@@ -244,9 +244,20 @@ export default function AttractionWeather({
     days.some((d) => d.source === 'SHORT') && validIssue(outlook.shortBaseAt) && L.issued(L.shortLabel, issuedAt(outlook.shortBaseAt, lang)),
     days.some((d) => d.source === 'MID') && validIssue(outlook.midTmFc) && L.issued(L.midLabel, issuedAt(outlook.midTmFc, lang)),
   ].filter(Boolean);
+  const first = days[0];
+  const half = summaryHalf(first);
   return (
     <section className="place-detail-info place-weather" aria-label={L.title(place)} data-place-section="weather">
       {showTitle && <h2 className="place-detail-info-title">{L.title(place)}</h2>}
+      <div className="place-weather-brief">
+        <strong>{dayLabel(first.date, today, lang).main}</strong>
+        <span>{first.min != null ? `${first.min}°` : '–'} / {first.max != null ? `${first.max}°` : '–'}</span>
+        {half && <span>{skyLabel(half.sky, lang)}</span>}
+        {half?.pop != null && <Pop pop={half.pop} lang={lang} />}
+      </div>
+      <p className="place-weather-note">{lang === 'ko' ? `${place} 대표 지점 예보 · 실시간 날씨가 아닙니다` : `Forecast for ${place} · not live conditions`}</p>
+      <details className="place-weather-expanded">
+      <summary>{lang === 'ko' ? '날짜별 날씨 더 보기' : 'Show daily forecast'}</summary>
       <p className="place-weather-note">{L.note(place)}</p>
       <p className="place-weather-note weather-timeline-context">{L.timezone}</p>
       <ul className="place-weather-list weather-timeline-scroll" tabIndex={0} aria-label={L.scroll}>
@@ -254,6 +265,7 @@ export default function AttractionWeather({
           <Day key={d.date} day={d} today={today} lang={lang} />
         ))}
       </ul>
+      </details>
       <p className="place-weather-source">
         {L.source}
         {issued.length > 0 && ` · ${issued.join(' · ')}`}

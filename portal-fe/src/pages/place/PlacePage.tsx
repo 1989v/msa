@@ -1,3 +1,4 @@
+import PanelOverview from './PanelOverview';
 import VisitPassport from './VisitPassport';
 import VisitConditionDiscovery from './VisitConditionDiscovery';
 import './ContainingCourses.css';
@@ -46,6 +47,7 @@ import {
 import { googleMapsSearchUrl, nearestRegion } from './googleMaps';
 import { createPinClusterer, mountPlaceMap, placeMapEnabled, type MapPin, type PlaceMap } from './placeMap';
 import MapWaitHint from './maps/MapWaitHint';
+import { previewLayout } from './maps/previewProjection';
 import { canRequestMap, useMapIntent, useMapNeeded } from './maps/useMapNeeded';
 import AttractionLinks from './AttractionLinks';
 import RegionSheet from './RegionSheet';
@@ -2082,7 +2084,12 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           {hasMapKey && !mapFailed ? (
             <>
               <div ref={mapDivRef} className="place-map" role="application" aria-label={L.title} />
-              {(!listFirst || mobileView === 'map') && <MapWaitHint lang={lang} requested={mapIntent.requested} onRequest={mapIntent.request} />}
+              <MapWaitHint places={attractions.map(place => ({ ...place, current: place.id === selectedId }))} lang={lang} requested={mapIntent.requested} onRequest={event => {
+                if (!canRequestMap(event)) return;
+                const focus = attractions.find(place => place.id === selectedId) ?? attractions[0];
+                if (!savedCameraRef.current && focus && isPlottable(focus.latitude, focus.longitude) && !previewLayout(attractions.map(place => ({ ...place, current: place.id === selectedId }))).national) savedCameraRef.current = { lat: focus.latitude, lng: focus.longitude, zoom: 14 };
+                mapIntent.request(event);
+              }} />
               {mapMoved && (
                 <button className="place-btn primary place-search-area" onClick={searchThisArea}>
                   {L.searchArea}
@@ -2119,7 +2126,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
           <button
             type="button"
             className="place-btn primary place-view-toggle"
-            onClick={(event) => { if (mobileView === 'map') leaveMapView(); else { mapIntent.request(event); if (mapFailed && canRequestMap(event)) { retryFree.current = true; setMapFailed(false); } enterMapView(); } }}
+            onClick={(event) => { if (mobileView === 'map') leaveMapView(); else { if (mapFailed && canRequestMap(event)) { retryFree.current = true; setMapFailed(false); } enterMapView(); } }}
           >
             {mobileView === 'map' ? L.showListView : L.showMap}
           </button>
@@ -2208,10 +2215,6 @@ function AttractionDetailBody({
       <EventLine attraction={attraction} lang={lang} />
       {attraction.address && <p className="place-detail-addr">{attraction.address}</p>}
       {attraction.tel && <p className="place-detail-tel">{attraction.tel}</p>}
-      {/* 단건 조회는 원문이라 여기서 한 번 정리한다. 목록 카드는 서버가 정리한 요약이라 다시 정리하지 않는다 */}
-      {overview && <p className="place-detail-overview">{overview}</p>}
-      {/* 시장이면 지도 미리보기와 「시장 지도 보기」 — 장소 검색에서 시장을 찾아 바로 본다 */}
-      <MarketPanelPreview contentId={attraction.contentId} attractionId={attraction.id} lang={lang} />
       <a className="place-btn" href={attractionPath(lang, attraction.id)} onClick={(event) => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) onOpenDetail?.();
       }}>
@@ -2241,6 +2244,8 @@ function AttractionDetailBody({
       >
         {L.openInGoogleMaps}
       </a>
+      {overview && <PanelOverview key={`${attraction.id}:${lang}`} text={overview} lang={lang} />}
+      <MarketPanelPreview contentId={attraction.contentId} attractionId={attraction.id} lang={lang} />
     </>
   );
 }

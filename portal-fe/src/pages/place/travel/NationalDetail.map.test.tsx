@@ -1,0 +1,24 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import NationalDetail from './NationalDetail';
+import { loadNational } from './national';
+vi.mock('./national', async () => ({ ...await vi.importActual('./national'), loadNational: vi.fn() }));
+vi.mock('../PlaceAmenities', () => ({ default: () => <div data-testid="amenities" /> }));
+vi.mock('./NationalParking', () => ({ default: () => <div data-testid="parking" /> }));
+vi.mock('./TravelMap', () => ({ default: () => <div data-testid="map" /> }));
+afterEach(cleanup);
+it('retains one amenities, parking and map section when asynchronous visit facts appear above the map', async () => {
+ let complete!: (value: unknown) => void;
+ vi.mocked(loadNational).mockImplementation((_lang, file) => file === 'index' ? Promise.resolve({ asOf: '2026-12-30', items: [{ id: 'palace', title: 'Palace', address: 'Seoul', type: '12', region: '1', lat: 37.58, lon: 126.98, detail: true }] }) as never : new Promise(resolve => { complete = resolve; }) as never);
+ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+ render(<QueryClientProvider client={client}><MemoryRouter><NationalDetail lang="ja" id="palace" /></MemoryRouter></QueryClientProvider>);
+ await screen.findByTestId('map');
+ await act(async () => complete({ id: 'palace', hours: '09:00–18:00' }));
+ await screen.findByText('09:00–18:00');
+ expect(screen.getAllByTestId('amenities')).toHaveLength(1);
+ expect(screen.getAllByTestId('parking')).toHaveLength(1);
+ expect(screen.getAllByTestId('map')).toHaveLength(1);
+ expect(screen.getByText('09:00–18:00').compareDocumentPosition(screen.getByTestId('map')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

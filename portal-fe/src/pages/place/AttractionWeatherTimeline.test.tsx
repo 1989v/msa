@@ -1,7 +1,13 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render as renderView, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { WeatherDay, WeatherOutlook } from '../../api/placeApi';
 import AttractionWeather from './AttractionWeather';
+const render = (...args: Parameters<typeof renderView>) => {
+ const result = renderView(...args);
+ const summary = result.container.querySelector('summary');
+ if (summary) fireEvent.click(summary);
+ return result;
+};
 const day = (date: string, extra: Partial<WeatherDay> = {}): WeatherDay => ({ date, source: 'SHORT', min: null, max: 0, am: { sky: '맑음', pop: 0 }, pm: null, allDay: null, ...extra });
 const outlook = (days: WeatherDay[]): WeatherOutlook => ({ sigunguCode: '11110', shortBaseAt: '2026-12-31T05:00', midTmFc: '2026-12-31T06:00', days });
 afterEach(cleanup);
@@ -53,4 +59,12 @@ describe('AttractionWeather supplied timeline', () => {
     expect(screen.getByRole('listitem')).toHaveTextContent('All day: snow');
     expect(screen.getByRole('listitem')).toHaveTextContent('Chance of precipitation 0%');
   });
+});
+
+it('shows the forecast summary before opening the full timeline', () => {
+ const { container } = renderView(<AttractionWeather outlook={outlook([day('2026-12-31')])} today="2026-12-31" place="종로구" lang="ko" />);
+ expect(container.querySelector('details')).not.toHaveAttribute('open');
+ expect(container.querySelector('.place-weather-brief')).toHaveTextContent('오늘');
+ fireEvent.click(screen.getByText('날짜별 날씨 더 보기'));
+ expect(container.querySelector('details')).toHaveAttribute('open');
 });

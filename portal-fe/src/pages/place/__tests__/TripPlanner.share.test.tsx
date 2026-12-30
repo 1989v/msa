@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { TripPlanner } from '../TripPlanner';
 import { TRIP_KEY, tripShareText } from '../tripPlan';
+vi.mock('../../../api/placeApi', () => ({fetchAttraction: vi.fn().mockRejectedValue(new Error('Unavailable'))}));
 const stops = [
   { id: '1', name: '경복궁', lang: 'ko', latitude: 37, longitude: 127, token: 'secret' },
   { id: null, name: '연결 없는 곳', lang: 'ko' },
@@ -10,6 +11,7 @@ const stops = [
   { id: '2', name: 'Museum', lang: 'en' },
 ];
 beforeEach(() => {
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   localStorage.clear();
   localStorage.setItem(TRIP_KEY, JSON.stringify(stops));
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
@@ -80,4 +82,27 @@ it('uses one distance notice when all consecutive stops lack coordinates', () =>
   open();
   expect(screen.queryByText(/앞 장소부터 거리/)).toBeNull();
   expect(screen.getAllByText(/장소 위치 정보가 없어 직선거리를 계산할 수 없습니다/)).toHaveLength(1);
+});
+it('shares a compact URL natively and copies the link while retaining text copy', async () => {
+ const linked = [{ id:'1', name:'Place', lang:'ko',latitude:null,longitude:null }];
+ localStorage.setItem(TRIP_KEY,JSON.stringify(linked));
+ const share = vi.fn().mockResolvedValue(undefined), writeText = vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',{share,clipboard:{writeText}});
+ open(); fireEvent.click(screen.getByRole('button',{name:'여행 일정 공유'}));
+ await waitFor(()=>expect(share).toHaveBeenCalledWith({title:'내 여행 일정',url:'https://place.1989v.com#trip=1.ko.k1'}));
+ fireEvent.click(screen.getByRole('button',{name:'링크 복사'}));
+ await waitFor(()=>expect(writeText).toHaveBeenCalledWith('https://place.1989v.com#trip=1.ko.k1'));
+ fireEvent.click(screen.getByRole('button',{name:'여행 일정 복사'}));
+ await waitFor(()=>expect(writeText).toHaveBeenCalledWith(tripShareText(linked,'ko',pairs)));
+});
+it('opens the recipient preview through the root trip entry on a same-document link', async () => {
+ localStorage.setItem(TRIP_KEY,JSON.stringify([{id:'1',name:'Place',lang:'ko'}]));
+ const writeText=vi.fn().mockResolvedValue(undefined); vi.stubGlobal('navigator',{clipboard:{writeText}});
+ open(); fireEvent.click(screen.getByRole('button',{name:'링크 복사'}));
+ await waitFor(()=>expect(writeText).toHaveBeenCalled());
+ const copied = writeText.mock.calls[0][0] as string;
+ history.replaceState(null,'',new URL(copied).hash); fireEvent(window,new Event('hashchange'));
+ expect(await screen.findByRole('dialog',{name:'공유받은 여행 일정'})).toBeTruthy();
+ expect(screen.getByText('아직 내 일정은 바뀌지 않았습니다.')).toBeTruthy();
+ history.replaceState(null,'','/'); fireEvent(window,new Event('hashchange'));
 });

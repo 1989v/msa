@@ -1430,7 +1430,14 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
     expect(screen.getAllByRole('link', { name: '지도 보기' })).toHaveLength(1);
   });
 
-  it('가까운 역·정류장은 행동 줄 바로 아래·방문 요약 위 — 대중교통 길찾기를 누르면 CLICK DIRECTIONS(transit)', async () => {
+  it.each(['ko', 'en'] as const)('places visit facts before public transport in %s', async lang => {
+    vi.mocked(fetchAttraction).mockResolvedValue({ ...first, lang, access: { stops: [{ kind: 'RAIL', rank: 1, name: '경복궁', nameEn: 'Gyeongbokgung', lines: '3호선', distanceM: 420, baseDate: '2024-12-31' }], busCovered: false } });
+    renderAt(lang === 'en' ? '/en/attractions/100' : '/attractions/100');
+    await screen.findByRole('region', { name: lang === 'en' ? 'Visit summary' : '방문 요약' });
+    expect(isBefore(at('[data-place-section="visit-summary"]'), at('[data-place-section="access"]'))).toBe(true);
+  });
+
+  it('가까운 역·정류장은 방문 요약 아래 — 대중교통 길찾기를 누르면 CLICK DIRECTIONS(transit)', async () => {
     const a: Attraction = {
       ...first,
       googlePlaceId: 'ChIJgbg',
@@ -1445,7 +1452,7 @@ describe('AttractionPage 첫 화면 — 방문 요약 · 행동 줄', () => {
 
     expect(isBefore(actions(), access)).toBe(true);
     expect(isBefore(at('.place-detail-photos'), access)).toBe(true);
-    expect(isBefore(access, at('[data-place-section="visit-summary"]'))).toBe(true);
+    expect(isBefore(at('[data-place-section="visit-summary"]'), access)).toBe(true);
     expect([...access.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       '경복궁역 (3호선) 420m',
       '이 지역은 버스정류장 위치 자료가 없습니다',

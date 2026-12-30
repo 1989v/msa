@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "zoom": 12,
+  "extent": 4096,
+  "source": "south-korea-261229.osm.pbf",
+  "source_sha256": "835ac1cbc07a1c7280ceba66b46a0709faf14365033eecc7425439342ca4c36c",
+  "simplify_m": 4,
+  "building_min_m2": 250,
+  "features": {
+    "building": 674345,
+    "invalid_areas": 62,
+    "major": 276269,
+    "park": 108935,
+    "river": 33975,
+    "road": 960299,
+    "water": 29950
+  },
+  "cells": 2081,
+  "bytes": 61054333,
+  "largest_cell_bytes": 122316,
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "source_url": "https://download.geofabrik.de/asia/south-korea.html",
+  "landmark_cells": 787,
+  "dense_cells": 73,
+  "files": 3176,
+  "dense_grid": 4,
+  "dense_threshold_bytes": 122880
+}

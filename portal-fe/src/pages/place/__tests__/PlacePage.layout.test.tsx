@@ -14,6 +14,9 @@ vi.mock('../../../api/placeApi', async (importOriginal) => ({
   fetchAttraction: vi.fn(),
   suggestPlaces: vi.fn(),
 }));
+vi.mock('../PlaceMarketMatches', () => ({ default: () => null }));
+vi.mock('../MarketPanelPreview', () => ({ default: () => null }));
+vi.mock('../MarketMapBadge', () => ({ default: () => null }));
 // 지도 로더만 바꾼다 — 키가 비면 지도 effect 가 키 검사에서 빠져 「미호출」이 저절로 통과하므로 키는 값을 준다
 vi.mock('../placeMap', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../placeMap')>()),
@@ -106,7 +109,7 @@ const loads = () => vi.mocked(mountPlaceMap).mock.calls.length;
 const body = () => document.querySelector('.place-body')!;
 const listCol = () => document.querySelector('.place-list-col')!;
 const mapToggle = () => document.querySelector<HTMLButtonElement>('.place-view-toggle');
-const requestMap = () => fireEvent.click(screen.getByRole('button', { name: '지도 보기' }));
+const requestMap = () => { const toggle = screen.queryByRole('button', { name: '지도 보기' }); if (toggle) fireEvent.click(toggle); fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' })); };
 const filterSheet = () => screen.queryByRole('dialog', { name: '필터' });
 const openFilters = () => fireEvent.click(screen.getByRole('button', { name: /^필터( \d+)?$/ }));
 
@@ -186,6 +189,8 @@ describe('좁은 화면 listFirst (기본)', () => {
     vi.mocked(mountPlaceMap).mockImplementationOnce((_host, { onError }) => { onError(); return () => {}; });
     renderPage(); await screen.findByText('관광지 a-1');
     fireEvent.click(mapToggle()!);
+    expect(loads()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(loads()).toBe(1));
     expect(body()).toHaveClass('is-list-view');
     expect(screen.getByText('관광지 a-1')).toBeInTheDocument();
@@ -209,6 +214,8 @@ describe('좁은 화면 listFirst (기본)', () => {
     expect(loads()).toBe(0);
 
     fireEvent.click(mapToggle()!);
+    expect(loads()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(loads()).toBe(1));
     expect(body()).toHaveClass('is-map-view');
     expect(mapToggle()).toHaveTextContent('목록 보기');
@@ -248,6 +255,8 @@ describe('좁은 화면 listFirst (기본)', () => {
     const tracked = vi.mocked(track).mock.calls.length;
 
     fireEvent.click(mapToggle()!);
+    expect(loads()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(loads()).toBe(1));
     fireEvent.click(mapToggle()!);
     fireEvent.click(mapToggle()!);
@@ -313,6 +322,8 @@ describe('좁은 화면 listFirst (기본)', () => {
     renderPage();
     await screen.findByText('관광지 a-1');
     fireEvent.click(mapToggle()!);
+    expect(loads()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 탐색' }));
     await waitFor(() => expect(loads()).toBe(1));
 
     setMobile(false);

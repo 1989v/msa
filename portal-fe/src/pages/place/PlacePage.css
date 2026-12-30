@@ -3531,3 +3531,6 @@ html:has(.place-action-bar) .favorite-resume-notice {
 .place-course-intent { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .place-course-preview { color: var(--ko-text-secondary); font-size: 0.85rem; overflow-wrap: anywhere; }
 .place-course-preview p { margin: 0.25rem 0; }
+.place-panel-description { min-width: 0; }
+.place-panel-description .place-detail-overview[data-panel-collapsed] { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.place-panel-description .place-detail-more { min-height: 44px; width: 100%; }
