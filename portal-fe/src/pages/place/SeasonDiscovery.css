@@ -1,0 +1,11 @@
+.season-discovery { margin-block: .5rem; }
+.season-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.season-topics button { min-height: 44px; }
+.season-topics [aria-pressed="true"] { border-color: var(--ko-accent-primary); background: var(--ko-surface-2); }
+.season-discovery ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
+.season-discovery li { padding: 10px; border: 1px solid var(--ko-border-subtle); border-radius: 8px; background: var(--ko-surface-1); }
+.season-discovery li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.season-discovery li p, .season-discovery-note { font-size: .75rem; line-height: 1.6; color: var(--ko-text-secondary); margin: 4px 0; }
+.season-broaden { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; }
+.season-discovery li a { color: var(--ko-accent-text); text-decoration-color: var(--ko-border-default); text-underline-offset: .18em; }
+.season-discovery li a:hover { color: var(--ko-text-primary); }

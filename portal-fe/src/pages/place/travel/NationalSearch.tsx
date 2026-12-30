@@ -1,3 +1,4 @@
+import SeasonDiscovery from '../SeasonDiscovery';
 import { useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -49,6 +50,7 @@ export default function NationalSearch({lang, region}: {lang: NationalLang; regi
       <div className="travel-query-field"><label htmlFor="travel-query">{ja ? '行きたい場所を探す' : '查找目的地'}</label><div><input id="travel-query" name="q" type="search" defaultValue={query} key={query} placeholder={ja ? 'スポット名・住所' : '景点名称、地址'} /><button type="submit">{ja ? '検索' : '搜索'}</button></div></div>
       <div><label htmlFor="travel-region">{ja ? '地域' : '地区'}</label><select id="travel-region" value={activeRegion} onChange={event => update('region',event.target.value)}><option value="">{ja ? '韓国全域' : '韩国全境'}</option>{regions.map(code => <option key={code} value={code}>{code === '12' ? (ja ? '光州・全羅南道' : '光州与全罗南道') : regionLabel(code,lang)}</option>)}</select></div>
     </form>
+    <SeasonDiscovery lang={lang} region={activeRegion} />
     <div className="travel-categories" role="group" aria-label={ja ? 'カテゴリー' : '分类'}>{categories.map(item => <button key={item[0]} type="button" aria-pressed={selected[0] === item[0]} onClick={() => update('category',item[0])}>{item[ja ? 1 : 2]}</button>)}</div>
     {catalogue.isPending && <p role="status">{ja ? '全国の観光情報を読み込み中…' : '正在加载全国旅游信息…'}</p>}
     {catalogue.isError && <p role="alert">{ja ? '全国の観光情報を読み込めませんでした。' : '无法加载全国旅游信息。'} <button onClick={() => void catalogue.refetch()}>{ja ? '再試行' : '重试'}</button></p>}

@@ -525,7 +525,7 @@ export default function AttractionPage() {
                     <TripPlanner lang={lang} attraction={attraction} />
                   </div>
                   <div className="place-detail-actions-more">
-                    {attraction.contentTypeId !== '25' && attraction.category !== 'course' && <VisitPassport lang={lang} place={{ id: String(attraction.id), name: attraction.title, lang: attraction.lang === 'en' ? 'en' : 'ko', alternateId: attraction.alternateId }} />}
+                    {attraction.contentTypeId !== '25' && attraction.category !== 'course' && <details className="attraction-passport-menu"><summary>{lang==='ko'?'방문 기록':'Visit records'}</summary><VisitPassport lang={lang} place={{ id: String(attraction.id), name: attraction.title, lang: attraction.lang === 'en' ? 'en' : 'ko', alternateId: attraction.alternateId }} /></details>}
                     <a
                       className="place-btn"
                       href={googleMapsDirectionsUrl(attraction, 'transit')}

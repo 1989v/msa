@@ -1,3 +1,4 @@
+import SeasonDiscovery from './SeasonDiscovery';
 import PanelOverview from './PanelOverview';
 import VisitPassport from './VisitPassport';
 import VisitConditionDiscovery from './VisitConditionDiscovery';
@@ -1893,6 +1894,7 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         <div className={listFirst && mobileView === 'map' ? 'place-list-col place-results-panel' : 'place-list-col'}>
           {(isMobile || listOpen) && !(listFirst && mobileView === 'map') && <div className="place-hub-discoveries">
             <VisitPassport lang={lang} />
+            <SeasonDiscovery lang={lang} region={sidoCode ?? ''} free={shownAttributes.has('admissionFree')} onFree={!courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) ? () => toggleAttribute('admissionFree') : undefined} onBeforeNavigate={() => saveDetailReturn()} />
             <CourseDiscoveryDisclosure lang={lang} keyword={keyword} sidoCode={sidoCode} />
             {!courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) && <VisitConditionDiscovery lang={lang} selected={shownAttributes} onToggle={toggleAttribute} onShortcut={toggleAttributeShortcut} />}
           </div>}

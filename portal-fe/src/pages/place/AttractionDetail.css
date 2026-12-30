@@ -58,3 +58,21 @@
 .attraction-detail .place-detail-overview-box { padding: 1rem; border: 1px solid var(--ko-border-subtle); border-radius: var(--kh-radius); }
 .attraction-detail .attraction-detail-experiences { border-top: 1px solid var(--ko-border-subtle); padding-top: .75rem; }
 .attraction-detail .attraction-detail-experiences:not(:has(a, button, summary)) { display: none; }
+
+.attraction-detail .place-detail-actions { max-width: 34rem; width: 100%; }
+.attraction-detail .place-detail-lead { gap: .5rem; }
+.attraction-detail .attraction-detail-experiences { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.attraction-detail .attraction-detail-experiences > h2 { flex-basis: 100%; margin-bottom: 0; }
+.attraction-detail .attraction-detail-experiences > .place-tour-actions { height: auto; min-height: 0; margin: 0; padding: 0; flex: 1 1 200px; gap: 6px; justify-content: flex-start; }
+.attraction-detail .attraction-detail-experiences .place-tour-action { height: 44px; min-height: 44px; width: auto; padding: 6px 10px; font-size: .85rem; flex: 0 0 auto; }
+.attraction-detail .attraction-detail-experiences .place-tour-action-label { min-height: 32px; padding: 4px 8px; }
+.attraction-detail .place-tour-count { font-size: .75rem; color: var(--ko-text-secondary); }
+.attraction-detail .attraction-detail-experiences .place-odii { margin: 0; padding: 8px 12px; flex: 1 1 240px; }
+.attraction-detail .attraction-detail-experiences .place-odii > summary { padding: 4px 0; min-height: 32px; }
+.attraction-passport-menu { position: relative; }
+.attraction-passport-menu > summary { padding: 8px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--ko-border-default); border-radius: 8px; cursor: pointer; font-size: .8rem; }
+.attraction-passport-menu[open] { flex-basis: 100%; padding: 8px; border: 1px solid var(--ko-border-subtle); border-radius: 8px; }
+.attraction-detail .place-detail-actions-more { align-items: flex-start; gap: 6px; }
+.attraction-detail .place-detail-share { align-self: flex-start; }
+/* Card thumbnails reserve room only for their compact 3D launch badge. */
+.place-card-entry .place-tour-count { display: none; }

@@ -1,0 +1,552 @@
+[
+  {
+    "siteId": "tour-128611",
+    "topics": [
+      "spring"
+    ],
+    "region": "11",
+    "koId": "4666",
+    "enId": "13806",
+    "titles": {
+      "ko": "서울숲",
+      "en": "Seoul Forest",
+      "ja": "ソウルの森",
+      "zh-CN": "首尔林"
+    },
+    "reasons": {
+      "ko": "나무와 정원 공간을 둘러보는 공원",
+      "en": "A park with trees and garden spaces",
+      "ja": "木々と庭園を楽しむ公園",
+      "zh-CN": "可欣赏树木与庭园空间的公园"
+    }
+  },
+  {
+    "siteId": "tour-741658",
+    "topics": [
+      "spring"
+    ],
+    "region": "30",
+    "koId": "4677",
+    "enId": "1738",
+    "titles": {
+      "ko": "한밭수목원",
+      "en": "Hanbat Arboretum",
+      "ja": "ハンバッ樹木園",
+      "zh-CN": "韩田树木园"
+    },
+    "reasons": {
+      "ko": "식물과 정원을 둘러보는 수목원",
+      "en": "An arboretum with plants and gardens",
+      "ja": "植物と庭園を楽しむ樹木園",
+      "zh-CN": "可欣赏植物与庭园的树木园"
+    }
+  },
+  {
+    "siteId": "tour-129507",
+    "topics": [
+      "summer"
+    ],
+    "region": "11",
+    "koId": "4670",
+    "enId": "14418",
+    "titles": {
+      "ko": "청계천",
+      "en": "Cheonggyecheon Stream",
+      "ja": "清渓川",
+      "zh-CN": "清溪川"
+    },
+    "reasons": {
+      "ko": "도심 하천과 주변 산책 공간",
+      "en": "An urban stream and surrounding public spaces",
+      "ja": "都心の川と周辺の散策空間",
+      "zh-CN": "城市溪流及周边步行空间"
+    }
+  },
+  {
+    "siteId": "tour-126081",
+    "topics": [
+      "summer"
+    ],
+    "region": "26",
+    "koId": "6",
+    "enId": "1846",
+    "titles": {
+      "ko": "해운대해수욕장",
+      "en": "Haeundae Beach",
+      "ja": "海雲台海水浴場",
+      "zh-CN": "海云台海水浴场"
+    },
+    "reasons": {
+      "ko": "해수욕장과 바다 주변 경관",
+      "en": "A beach and coastal scenery",
+      "ja": "海水浴場と海辺の風景",
+      "zh-CN": "海水浴场与海滨景观"
+    }
+  },
+  {
+    "siteId": "tour-2654607",
+    "topics": [
+      "autumn"
+    ],
+    "region": "11",
+    "koId": "4690",
+    "enId": "14333",
+    "titles": {
+      "ko": "하늘공원",
+      "en": "Haneul Park",
+      "ja": "ハヌル公園",
+      "zh-CN": "天空公园"
+    },
+    "reasons": {
+      "ko": "억새로 알려진 공원",
+      "en": "A park known for silver grass",
+      "ja": "ススキで知られる公園",
+      "zh-CN": "以芒草闻名的公园"
+    }
+  },
+  {
+    "siteId": "tour-126509",
+    "topics": [
+      "autumn"
+    ],
+    "region": "11",
+    "koId": "5201",
+    "enId": "13816",
+    "titles": {
+      "ko": "덕수궁",
+      "en": "Deoksugung Palace",
+      "ja": "徳寿宮",
+      "zh-CN": "德寿宫"
+    },
+    "reasons": {
+      "ko": "전각과 정원을 함께 보는 궁궐",
+      "en": "Palace halls and gardens",
+      "ja": "殿閣と庭園を楽しむ宮殿",
+      "zh-CN": "可欣赏殿阁与庭园的宫殿"
+    }
+  },
+  {
+    "siteId": "tour-125586",
+    "topics": [
+      "autumn"
+    ],
+    "region": "51",
+    "koId": "7170",
+    "enId": null,
+    "titles": {
+      "ko": "설악산국립공원",
+      "en": "Seoraksan National Park",
+      "ja": "雪岳山国立公園",
+      "zh-CN": "雪岳山国立公园"
+    },
+    "reasons": {
+      "ko": "산 경관을 보는 국립공원",
+      "en": "A national park with mountain scenery",
+      "ja": "山の景観を楽しむ国立公園",
+      "zh-CN": "可欣赏山岳景观的国家公园"
+    }
+  },
+  {
+    "siteId": "tour-129703",
+    "topics": [
+      "winter",
+      "indoor",
+      "budget"
+    ],
+    "region": "11",
+    "koId": "16037",
+    "enId": "18049",
+    "titles": {
+      "ko": "국립중앙박물관",
+      "en": "National Museum of Korea",
+      "ja": "国立中央博物館",
+      "zh-CN": "国立中央博物馆"
+    },
+    "reasons": {
+      "ko": "전시를 중심으로 보는 국립박물관",
+      "en": "A national museum focused on exhibitions",
+      "ja": "展示を中心に楽しむ国立博物館",
+      "zh-CN": "以展览为主的国立博物馆"
+    }
+  },
+  {
+    "siteId": "tour-2589349",
+    "topics": [
+      "winter",
+      "indoor"
+    ],
+    "region": "11",
+    "koId": "4571",
+    "enId": "14181",
+    "titles": {
+      "ko": "서울식물원",
+      "en": "Seoul Botanic Park",
+      "ja": "ソウル植物園",
+      "zh-CN": "首尔植物园"
+    },
+    "reasons": {
+      "ko": "식물 전시를 둘러보는 식물원",
+      "en": "A botanical garden with plant displays",
+      "ja": "植物の展示を楽しむ植物園",
+      "zh-CN": "可参观植物展示的植物园"
+    }
+  },
+  {
+    "siteId": "tour-126535",
+    "topics": [
+      "night"
+    ],
+    "region": "11",
+    "koId": "4",
+    "enId": "13763",
+    "titles": {
+      "ko": "남산서울타워",
+      "en": "N Seoul Tower",
+      "ja": "Nソウルタワー",
+      "zh-CN": "N首尔塔"
+    },
+    "reasons": {
+      "ko": "도시 전망을 보는 타워",
+      "en": "A tower for city views",
+      "ja": "街を見渡すタワー",
+      "zh-CN": "可欣赏城市景观的高塔"
+    }
+  },
+  {
+    "siteId": "tour-2492348",
+    "topics": [
+      "night"
+    ],
+    "region": "11",
+    "koId": "7081",
+    "enId": null,
+    "titles": {
+      "ko": "롯데월드타워 서울스카이",
+      "en": "Seoul Sky, Lotte World Tower",
+      "ja": "ロッテワールドタワー・ソウルスカイ",
+      "zh-CN": "乐天世界塔首尔天空"
+    },
+    "reasons": {
+      "ko": "높은 곳에서 도시를 보는 전망대",
+      "en": "An elevated city observation deck",
+      "ja": "高層階から街を望む展望台",
+      "zh-CN": "可俯瞰城市的高层观景台"
+    }
+  },
+  {
+    "siteId": "tour-129501",
+    "topics": [
+      "scenic"
+    ],
+    "region": "11",
+    "koId": "7166",
+    "enId": "13703",
+    "titles": {
+      "ko": "낙산공원",
+      "en": "Naksan Park",
+      "ja": "駱山公園",
+      "zh-CN": "骆山公园"
+    },
+    "reasons": {
+      "ko": "성곽과 도심 경관을 보는 공원",
+      "en": "A park with city-wall and urban views",
+      "ja": "城郭と街並みを望む公園",
+      "zh-CN": "可欣赏城墙与城市景观的公园"
+    }
+  },
+  {
+    "siteId": "tour-126435",
+    "topics": [
+      "scenic"
+    ],
+    "region": "50",
+    "koId": "1579",
+    "enId": null,
+    "titles": {
+      "ko": "성산일출봉 [유네스코 세계자연유산]",
+      "en": "Seongsan Ilchulbong Peak",
+      "ja": "城山日出峰",
+      "zh-CN": "城山日出峰"
+    },
+    "reasons": {
+      "ko": "해안 지형과 분화구 경관",
+      "en": "Coastal landforms and crater scenery",
+      "ja": "海岸の地形と火口の景観",
+      "zh-CN": "海岸地形与火山口景观"
+    }
+  },
+  {
+    "siteId": "tour-129811",
+    "topics": [
+      "indoor",
+      "budget"
+    ],
+    "region": "11",
+    "koId": "16151",
+    "enId": "18083",
+    "titles": {
+      "ko": "국립고궁박물관",
+      "en": "National Palace Museum of Korea",
+      "ja": "国立古宮博物館",
+      "zh-CN": "国立古宫博物馆"
+    },
+    "reasons": {
+      "ko": "궁중 유물 전시를 보는 박물관",
+      "en": "A museum of royal artifacts",
+      "ja": "宮中の遺物を展示する博物館",
+      "zh-CN": "展示宫廷文物的博物馆"
+    }
+  },
+  {
+    "siteId": "tour-1115613",
+    "topics": [
+      "night"
+    ],
+    "region": "27",
+    "koId": "334",
+    "enId": null,
+    "titles": {
+      "ko": "수성못 유원지",
+      "en": "Suseongmot Lake",
+      "ja": "寿城池",
+      "zh-CN": "寿城池"
+    },
+    "reasons": {
+      "ko": "호수 주변 경관을 보는 수성못",
+      "en": "Lakeside scenery at Suseongmot",
+      "ja": "寿城池の湖畔の風景",
+      "zh-CN": "寿城池周边湖畔景观"
+    }
+  },
+  {
+    "siteId": "tour-2465107",
+    "topics": [
+      "night"
+    ],
+    "region": "28",
+    "koId": "195",
+    "enId": null,
+    "titles": {
+      "ko": "송도 센트럴파크",
+      "en": "Songdo Central Park",
+      "ja": "松島セントラルパーク",
+      "zh-CN": "松岛中央公园"
+    },
+    "reasons": {
+      "ko": "수변 공간과 도시 경관",
+      "en": "Waterfront spaces and city views",
+      "ja": "水辺の空間と街の景観",
+      "zh-CN": "滨水空间与城市景观"
+    }
+  },
+  {
+    "siteId": "tour-128526",
+    "topics": [
+      "night"
+    ],
+    "region": "47",
+    "koId": "8553",
+    "enId": "13735",
+    "titles": {
+      "ko": "경주 동궁과 월지",
+      "en": "Donggung Palace and Wolji Pond",
+      "ja": "慶州・東宮と月池",
+      "zh-CN": "庆州东宫与月池"
+    },
+    "reasons": {
+      "ko": "궁궐 터와 연못 경관",
+      "en": "Palace remains and pond scenery",
+      "ja": "宮殿跡と池の景観",
+      "zh-CN": "宫殿遗址与池塘景观"
+    }
+  },
+  {
+    "siteId": "tour-2009775",
+    "topics": [
+      "indoor"
+    ],
+    "region": "29",
+    "koId": "15629",
+    "enId": null,
+    "titles": {
+      "ko": "국립아시아문화전당",
+      "en": "Asia Culture Center",
+      "ja": "国立アジア文化殿堂",
+      "zh-CN": "国立亚洲文化殿堂"
+    },
+    "reasons": {
+      "ko": "전시와 문화공간을 둘러보는 문화전당",
+      "en": "Exhibitions and cultural spaces",
+      "ja": "展示と文化空間を楽しむ文化施設",
+      "zh-CN": "可参观展览及文化空间的文化殿堂"
+    }
+  },
+  {
+    "siteId": "tour-128202",
+    "topics": [
+      "spring"
+    ],
+    "region": "31",
+    "koId": "623",
+    "enId": "13737",
+    "titles": {
+      "ko": "태화강 국가정원",
+      "en": "Taehwagang National Garden",
+      "ja": "太和江国家庭園",
+      "zh-CN": "太和江国家庭园"
+    },
+    "reasons": {
+      "ko": "도심 강변의 국가정원",
+      "en": "A national garden beside an urban river",
+      "ja": "都心の川沿いにある国家庭園",
+      "zh-CN": "位于城市河岸的国家庭园"
+    }
+  },
+  {
+    "siteId": "tour-2675068",
+    "topics": [
+      "spring"
+    ],
+    "region": "36",
+    "koId": "4789",
+    "enId": "13899",
+    "titles": {
+      "ko": "국립세종수목원",
+      "en": "Sejong National Arboretum",
+      "ja": "国立世宗樹木園",
+      "zh-CN": "国立世宗树木园"
+    },
+    "reasons": {
+      "ko": "다양한 식물을 둘러보는 수목원",
+      "en": "An arboretum displaying diverse plants",
+      "ja": "さまざまな植物を楽しむ樹木園",
+      "zh-CN": "可观赏多种植物的树木园"
+    }
+  },
+  {
+    "siteId": "tour-125555",
+    "topics": [
+      "scenic"
+    ],
+    "region": "41",
+    "koId": "4641",
+    "enId": "13689",
+    "titles": {
+      "ko": "수원 화성 [유네스코 세계유산]",
+      "en": "Suwon Hwaseong Fortress",
+      "ja": "水原華城",
+      "zh-CN": "水原华城"
+    },
+    "reasons": {
+      "ko": "성문과 성곽을 살펴보는 유산",
+      "en": "Historic gates and fortress walls",
+      "ja": "城門と城郭を楽しむ文化遺産",
+      "zh-CN": "可参观城门与城墙的文化遗产"
+    }
+  },
+  {
+    "siteId": "tour-125913",
+    "topics": [
+      "scenic"
+    ],
+    "region": "43",
+    "koId": "2985",
+    "enId": "2059",
+    "titles": {
+      "ko": "도담삼봉",
+      "en": "Dodamsambong Peaks",
+      "ja": "嶋潭三峰",
+      "zh-CN": "岛潭三峰"
+    },
+    "reasons": {
+      "ko": "강 위 세 봉우리의 경관",
+      "en": "Three rock peaks in the river",
+      "ja": "川に浮かぶ三つの岩峰の景観",
+      "zh-CN": "江中三座岩峰的景观"
+    }
+  },
+  {
+    "siteId": "tour-125949",
+    "topics": [
+      "scenic"
+    ],
+    "region": "44",
+    "koId": "3127",
+    "enId": null,
+    "titles": {
+      "ko": "공주 공산성 [유네스코 세계유산]",
+      "en": "Gongju Gongsanseong Fortress",
+      "ja": "公州・公山城",
+      "zh-CN": "公州公山城"
+    },
+    "reasons": {
+      "ko": "성곽과 강 주변 경관",
+      "en": "Fortress walls and river scenery",
+      "ja": "城郭と川周辺の景観",
+      "zh-CN": "城墙与河流周边景观"
+    }
+  },
+  {
+    "siteId": "tour-264284",
+    "topics": [
+      "scenic"
+    ],
+    "region": "52",
+    "koId": "4454",
+    "enId": "13867",
+    "titles": {
+      "ko": "전북 전주 한옥마을 [슬로시티]",
+      "en": "Jeonju Hanok Village",
+      "ja": "全州韓屋村",
+      "zh-CN": "全州韩屋村"
+    },
+    "reasons": {
+      "ko": "한옥이 모인 마을 경관",
+      "en": "A neighborhood of traditional hanok houses",
+      "ja": "韓屋が集まる街並み",
+      "zh-CN": "韩屋聚集的传统村落景观"
+    }
+  },
+  {
+    "siteId": "tour-126833",
+    "topics": [
+      "scenic"
+    ],
+    "region": "48",
+    "koId": "5293",
+    "enId": "2212",
+    "titles": {
+      "ko": "진주성",
+      "en": "Jinjuseong Fortress",
+      "ja": "晋州城",
+      "zh-CN": "晋州城"
+    },
+    "reasons": {
+      "ko": "강변 성곽과 누각 경관",
+      "en": "Riverside fortress walls and pavilions",
+      "ja": "川沿いの城郭と楼閣の景観",
+      "zh-CN": "河畔城墙与楼阁景观"
+    }
+  },
+  {
+    "siteId": "tour-126730",
+    "topics": [
+      "autumn"
+    ],
+    "region": "46",
+    "koId": "2897",
+    "enId": "13524",
+    "titles": {
+      "ko": "순천만습지",
+      "en": "Suncheon Bay Wetland",
+      "ja": "順天湾湿地",
+      "zh-CN": "顺天湾湿地"
+    },
+    "reasons": {
+      "ko": "갈대와 갯벌 경관을 보는 습지",
+      "en": "A wetland with reeds and tidal flats",
+      "ja": "葦原と干潟の景観を楽しむ湿地",
+      "zh-CN": "可欣赏芦苇与滩涂景观的湿地"
+    }
+  }
+]
