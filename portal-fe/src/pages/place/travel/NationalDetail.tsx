@@ -1,3 +1,4 @@
+import {TripPlanner} from '../TripPlanner';
 import TravelRecordControl from '../travel-records/TravelRecordControl';
 import {useState} from 'react';
 import AttractionEvents from '../AttractionEvents';
@@ -38,7 +39,7 @@ export default function NationalDetail({lang,id}: {lang: NationalLang; id: strin
   const overrides: Partial<Record<TravelLang,string>> = {};
   if(place?.siteId) for(const target of ['ko','en'] as const) overrides[target]=languagePath(`${prefix(lang)}/attractions/${place.siteId}`,target);
   if(place?.otherId) overrides[ja ? 'zh-CN' : 'ja']=`${ja ? '/zh-cn' : '/ja'}/attractions/kto-${place.otherId}`;
-  return <article className="travel-national-detail"><TravelLanguages lang={lang} overrides={overrides} /><Link to={`${prefix(lang)}${params.size ? `?${params}` : ''}`}>← {ja ? '検索に戻る' : '返回搜索'}</Link>
+  return <article className="travel-national-detail"><div className="travel-detail-nav"><TravelLanguages lang={lang} overrides={overrides}/><TripPlanner lang={lang}/></div><Link to={`${prefix(lang)}${params.size ? `?${params}` : ''}`}>← {ja ? '検索に戻る' : '返回搜索'}</Link>
     {catalogue.isPending && <p role="status">{ja ? '読み込み中…' : '加载中…'}</p>}
     {catalogue.isError && <p role="alert">{ja ? '観光情報を読み込めませんでした。' : '无法加载旅游信息。'} <button onClick={() => void catalogue.refetch()}>{ja ? '再試行' : '重试'}</button></p>}
     {catalogue.data && !place && <h2>{ja ? 'スポットが見つかりません' : '未找到景点'}</h2>}

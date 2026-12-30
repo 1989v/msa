@@ -17,7 +17,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
-function open() { render(<TripPlanner lang="ko" />); fireEvent.click(screen.getByRole('button', { name: '내 여행 일정' })); }
+function open() { render(<TripPlanner lang="ko" />); fireEvent.click(screen.getByRole('button', { name: '내 여행' })); }
 it('shares only ordered public names and canonical links; preserves repeated and unlinked stops', () => {
   expect(tripShareText(stops, 'ko')).toBe('내 여행 일정\n1. 경복궁\nhttps://place.1989v.com/attractions/1\n2. 연결 없는 곳\n3. 경복궁\nhttps://place.1989v.com/attractions/1\n4. Museum\nhttps://place.1989v.com/en/attractions/2');
   expect(tripShareText([{ id: 'https://bad', name: 'bad', lang: 'ko' }], 'en')).toBe('');
@@ -49,13 +49,13 @@ it('clears in-memory copies when another tab deletes storage and does not resurr
   fireEvent(window, new StorageEvent('storage', { key: TRIP_KEY, newValue: null }));
   await waitFor(() => expect(screen.queryByRole('link', { name: 'Museum' })).toBeNull());
   expect(screen.getByRole('button', { name: '여행 일정 공유' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: '내 여행 일정' }));
+  fireEvent.click(screen.getByRole('button', { name: '내 여행' }));
   expect(screen.queryByRole('link', { name: 'Museum' })).toBeNull();
 });
 it('discards malformed storage rather than recovering an old in-memory itinerary', () => {
   open();
   localStorage.setItem(TRIP_KEY, '{bad');
-  fireEvent.click(screen.getByRole('button', { name: '내 여행 일정' }));
+  fireEvent.click(screen.getByRole('button', { name: '내 여행' }));
   expect(screen.queryByRole('link', { name: 'Museum' })).toBeNull();
 });
 it('shares the English itinerary and falls back to copying after native failure', async () => {

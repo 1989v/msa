@@ -1,6 +1,5 @@
 import SeasonDiscovery from './SeasonDiscovery';
 import PanelOverview from './PanelOverview';
-import VisitPassport from './VisitPassport';
 import VisitConditionDiscovery from './VisitConditionDiscovery';
 import './ContainingCourses.css';
 import { TravelLanguages } from './travel/TravelLanguages';
@@ -1893,7 +1892,6 @@ export default function PlacePage({ preset }: { preset?: PlacePreset } = {}) {
         {/* 지도 상태의 결과 패널은 같은 목록 칸을 지도 아래쪽에 앉힌 것이다 — 목록을 두 번 그리지 않는다 */}
         <div className={listFirst && mobileView === 'map' ? 'place-list-col place-results-panel' : 'place-list-col'}>
           {(isMobile || listOpen) && !(listFirst && mobileView === 'map') && <div className="place-hub-discoveries">
-            <VisitPassport lang={lang} />
             <SeasonDiscovery lang={lang} region={sidoCode ?? ''} free={shownAttributes.has('admissionFree')} onFree={!courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) ? () => toggleAttribute('admissionFree') : undefined} onBeforeNavigate={() => saveDetailReturn()} />
             <CourseDiscoveryDisclosure lang={lang} keyword={keyword} sidoCode={sidoCode} />
             {!courseIntent && (category == null || SIGHT_CATEGORIES.some(value => value === category)) && <VisitConditionDiscovery lang={lang} selected={shownAttributes} onToggle={toggleAttribute} onShortcut={toggleAttributeShortcut} />}

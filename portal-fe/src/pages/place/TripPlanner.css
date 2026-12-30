@@ -106,3 +106,12 @@ button.place-trip-waypoint { cursor: pointer; min-width: 44px; min-height: 44px;
 .place-trip-overview [role="button"] circle.place-trip-hit { fill: transparent; stroke: none; pointer-events: all; }
 .place-trip-overview [aria-pressed="true"] circle:not(.place-trip-hit) { fill: var(--ko-accent-primary); stroke: var(--ko-text-primary); }
 @media (max-width: 600px) { .place-trip-route .place-trip-overview svg { max-width: 18rem; } }
+
+.travel-hub-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--ko-border-subtle); }
+.travel-hub-tabs button { min-height: 44px; padding: 8px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ko-text-secondary); font: inherit; font-size: .85rem; cursor: pointer; }
+.travel-hub-tabs button[aria-selected="true"] { border-color: var(--ko-accent-primary); background: var(--ko-surface-2); color: var(--ko-text-primary); font-weight: 700; }
+.travel-hub-tabs span { margin-left: 4px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.travel-hub-tabs button:focus-visible { outline: 2px solid var(--ko-accent-primary); outline-offset: 1px; }
+.place-trip-dialog [hidden] { display: none !important; }
+.travel-hub-help { font-size: .8rem; line-height: 1.6; color: var(--ko-text-secondary); }
+.place-trip-dialog .visit-passport ul { padding: 0; list-style: none; }

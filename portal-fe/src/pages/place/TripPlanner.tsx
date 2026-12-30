@@ -1,3 +1,7 @@
+import VisitPassport from './VisitPassport';
+import {readVisits,VISIT_KEY} from './visitPassportStore';
+import {useTravelRecords} from './travel-records/useTravelRecords';
+import {travelHubCopy,type TravelHubSection} from './travelHubCopy';
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { GripVertical, MoreHorizontal, ChevronDown, X, Share2, Copy, Undo2, ArrowUp, ArrowDown, Trash2, Route } from 'lucide-react';
 import { useTripDrag } from './useTripDrag';
@@ -14,10 +18,14 @@ let memoryUnsaved = false;
 let memoryStorageBase: string | null = null;
 function hasUnsavedTrip() { return memoryUnsaved; }
 const distanceLabel = (km: number) => km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
-export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, appendUnique = false, replaceAttraction, singlePlace = false }: { lang: TripLanguage; attraction?: Attraction; itinerary?: TripStop[]; autoOpen?: boolean; appendUnique?: boolean; replaceAttraction?: Attraction; singlePlace?: boolean }) {
+export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, appendUnique = false, replaceAttraction, singlePlace = false, initialSection='schedule' }: { lang: TripLanguage; attraction?: Attraction; itinerary?: TripStop[]; autoOpen?: boolean; appendUnique?: boolean; replaceAttraction?: Attraction; singlePlace?: boolean; initialSection?:TravelHubSection }) {
   const helpId = useId();
   const didAutoOpen = useRef(false);
   useEffect(() => { if (autoOpen && !didAutoOpen.current) { didAutoOpen.current = true; open(); } });
+  const hub=travelHubCopy[lang];
+  const [section,setSection]=useState<TravelHubSection>(initialSection);
+  const sectionRef=useRef<TravelHubSection>(initialSection);
+  function chooseSection(next:TravelHubSection){sectionRef.current=next;setSection(next);drag.cancel();setMore(null);if(body.current)body.current.scrollTop=0;}
   const en = lang === 'en';
   const t = (english: string, korean: string) => tripCopy(lang, english, korean);
   const [hasTripLink, setHasTripLink] = useState(() => window.location.hash.startsWith('#trip='));
@@ -30,18 +38,21 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   useEffect(() => { setShareLang(lang); setCopyFallback(''); setNotice(''); }, [lang]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [editorOpen,setEditorOpen]=useState(false);
+  const recordState=useTravelRecords(editorOpen);
+  const [stampCount,setStampCount]=useState(0);
+  useEffect(()=>{if(!editorOpen)return;const sync=()=>setStampCount(readVisits().entries.length);const storage=(event:StorageEvent)=>{if(event.key===null||event.key===VISIT_KEY)sync();};sync();window.addEventListener('place-visits-changed',sync);window.addEventListener('storage',storage);return()=>{window.removeEventListener('place-visits-changed',sync);window.removeEventListener('storage',storage);};},[editorOpen]);
   const body = useRef<HTMLDivElement>(null);
   const identities = useRef(new WeakMap<TripStop, string>());
   const sequence = useRef(0);
   function identity(stop: TripStop) { let key = identities.current.get(stop); if (!key) { key = `visit-${++sequence.current}`; identities.current.set(stop, key); } return key; }
   const [more, setMore] = useState<string | null>(null);
   const [selectedVisit,setSelectedVisit]=useState<string|null>(null);
-  function selectVisit(index:number,focusRow=false) { const stop=stops[index];if(!stop)return;const key=identity(stop);setSelectedVisit(key);if(focusRow)requestAnimationFrame(()=>{const button=body.current?.querySelector<HTMLButtonElement>(`[data-trip-select="${key}"]`);button?.scrollIntoView?.({block:'nearest'});button?.focus({preventScroll:true});}); }
+  function selectVisit(index:number,focusRow=false) { const stop=stops[index];if(!stop)return;const key=identity(stop);setSelectedVisit(key);if(focusRow)requestAnimationFrame(()=>{if(sectionRef.current!=='schedule'||!dialog.current?.open)return;const button=body.current?.querySelector<HTMLButtonElement>(`[data-trip-select="${key}"]`);button?.scrollIntoView?.({block:'nearest'});button?.focus({preventScroll:true});}); }
   const undoFocus = useRef<string | null>(null);
   const [undo, setUndo] = useState<TripStop[] | null>(null);
   const drag = useTripDrag(body, moveTo);
   const cancelDrag = drag.cancel;
-  function focusVisit(key: string) { requestAnimationFrame(() => dialog.current?.querySelector<HTMLButtonElement>(`[data-trip-grip="${key}"]`)?.focus()); }
+  function focusVisit(key:string){requestAnimationFrame(()=>{if(sectionRef.current==='schedule'&&dialog.current?.open)dialog.current.querySelector<HTMLButtonElement>(`[data-trip-grip="${key}"]`)?.focus();});}
   function moveTo(key: string, target: number) {
     const index = stops.findIndex(stop => identity(stop) === key);
     if (index < 0 || target < 0 || target >= stops.length || index === target) return;
@@ -102,6 +113,7 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   }
   function open() {
     setEditorOpen(true);
+    chooseSection(attraction||itinerary?'schedule':initialSection);
     void import('./tripLocalePairs.json').then(data => setPairs(data.default));
     const localePairs = pairs;
     const current = read();
@@ -173,14 +185,18 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
   const dragFrom = drag.preview ? stops.findIndex(stop => identity(stop) === drag.preview?.key) : -1;
   return <>
     {!attraction && !itinerary && hasTripLink && <Suspense fallback={null}><TripLinkPreview lang={lang} hasUnsavedTrip={hasUnsavedTrip} /></Suspense>}
-    {!autoOpen && <button type="button" className="place-btn" onClick={open}>{replaceAttraction ? t('Swap current place / add to trip', '현재 장소 대신 일정에 담기') : attraction || itinerary ? (itinerary && !singlePlace) || attraction?.contentTypeId === '25' ? (t('Add course stops to my trip', '코스 방문지를 내 일정에 추가')) : (t('Add to my trip', '내 일정에 추가')) : (t('My trip', '내 여행 일정'))}</button>}
+    {!autoOpen && <button type="button" className="place-btn" onClick={open}>{replaceAttraction ? t('Swap current place / add to trip', '현재 장소 대신 일정에 담기') : attraction || itinerary ? (itinerary && !singlePlace) || attraction?.contentTypeId === '25' ? (t('Add course stops to my trip', '코스 방문지를 내 일정에 추가')) : (t('Add to my trip', '내 일정에 추가')) : hub.title}</button>}
     {typeof document !== 'undefined' && createPortal(<dialog ref={dialog} className="place-trip-dialog" onCancel={() => { setEditorOpen(false); drag.cancel(); setMore(null); }} onClose={() => { setEditorOpen(false); drag.cancel(); }} aria-labelledby={`trip-title-${helpId}`}>
       <header className="place-trip-heading">
-        <div><h2 id={`trip-title-${helpId}`}>{t('My trip', '내 여행 일정')} <span className="place-trip-count">{lang === 'ja' ? `${stops.length}件` : lang === 'zh-CN' ? `${stops.length}站` : en ? `${stops.length} stops` : `${stops.length}곳`}</span></h2>{legs.some(d => d != null) && <p className="place-trip-total"><span>{t('Straight line', '전체 직선거리')}</span><strong>{distanceLabel(total)}</strong>{incomplete && <small>{t('Known legs only', '확인된 구간만')}</small>}</p>}</div>
-        <div className="place-trip-heading-actions">{undo && <button type="button" className="trip-icon-button" aria-label={t('Undo', '되돌리기')} title={t('Undo', '되돌리기')} onClick={() => { drag.cancel(); const previous = undo; setUndo(null); save(previous); if (undoFocus.current) focusVisit(undoFocus.current); setNotice(t('Last change undone.', '마지막 변경을 되돌렸습니다.')); }}><Undo2 size={19} /></button>}
+        <div><h2 id={`trip-title-${helpId}`}>{hub.title}</h2>{section==='schedule'&&legs.some(d => d != null) && <p className="place-trip-total"><span>{t('Straight line', '전체 직선거리')}</span><strong>{distanceLabel(total)}</strong>{incomplete && <small>{t('Known legs only', '확인된 구간만')}</small>}</p>}</div>
+        <div className="place-trip-heading-actions">{section==='schedule'&&undo && <button type="button" className="trip-icon-button" aria-label={t('Undo', '되돌리기')} title={t('Undo', '되돌리기')} onClick={() => { drag.cancel(); const previous = undo; setUndo(null); save(previous); if (undoFocus.current) focusVisit(undoFocus.current); setNotice(t('Last change undone.', '마지막 변경을 되돌렸습니다.')); }}><Undo2 size={19} /></button>}
         <button type="button" data-trip-close className="trip-icon-button" aria-label={t('Close', '닫기')} onClick={close}><X size={22} /></button></div>
       </header>
+      <nav className="travel-hub-tabs" role="tablist" aria-label={hub.nav}>{(['schedule','stamps','records'] as const).map(value=><button type="button" role="tab" id={`travel-tab-${helpId}-${value}`} aria-controls={`travel-panel-${helpId}-${value}`} aria-selected={section===value} tabIndex={section===value?0:-1} key={value} onClick={()=>chooseSection(value)} onKeyDown={event=>{const values=['schedule','stamps','records'] as const;const index=values.indexOf(value);const next=event.key==='ArrowRight'?values[(index+1)%3]:event.key==='ArrowLeft'?values[(index+2)%3]:event.key==='Home'?values[0]:event.key==='End'?values[2]:undefined;if(next){event.preventDefault();chooseSection(next);document.getElementById(`travel-tab-${helpId}-${next}`)?.focus();}}}>{hub[value]} <span>{value==='schedule'?stops.length:value==='stamps'?stampCount:recordState.records.length}</span></button>)}</nav>
       <div ref={body} className="place-trip-body">
+        <div hidden={section!=='stamps'} role="tabpanel" id={`travel-panel-${helpId}-stamps`} aria-labelledby={`travel-tab-${helpId}-stamps`}>{editorOpen&&<VisitPassport lang={lang} mode="embedded"/>}<a className="place-btn" href={lang==='ko'?'/':lang==='en'?'/en/place':lang==='ja'?'/ja':'/zh-cn'}>{hub.explore}</a></div>
+        <div hidden={section!=='records'} role="tabpanel" id={`travel-panel-${helpId}-records`} aria-labelledby={`travel-tab-${helpId}-records`}>{!recordState.error&&!recordState.records.length&&<p className="travel-hub-help">{hub.emptyRecords}</p>}{editorOpen&&section==='records'&&<Suspense fallback={null}><TravelRecordReview lang={lang} embedded/></Suspense>}</div>
+        <div role="tabpanel" id={`travel-panel-${helpId}-schedule`} aria-labelledby={`travel-tab-${helpId}-schedule`} hidden={section!=='schedule'}>
         <div className="place-trip-feedback" role="status" aria-live="polite">{notice}</div>
         {storageFailed && <p role="alert">{t('This browser could not save your trip. Changes remain here until you leave.', '이 브라우저에 일정을 저장하지 못했습니다. 화면을 벗어나면 변경 내용이 사라질 수 있습니다.')}</p>}
         {!stops.length && <div className="place-trip-empty"><Route size={32} /><h3>{t('Where would you like to go?', '어디로 떠나볼까요?')}</h3><p>{t('Add places from their detail pages.', '장소 상세 화면에서 방문할 곳을 추가해 주세요.')}</p></div>}
@@ -213,12 +229,12 @@ export function TripPlanner({ lang, attraction, itinerary, autoOpen = false, app
           })}</ol>
           {stops.filter(stop => coordinates(stop.latitude, stop.longitude)).length > 1 && <details className="place-trip-route" open><summary><Route size={17} />{t('Route overview', '방문 순서 개요')}<ChevronDown className="place-trip-chevron" size={17} /></summary><TripOverview stops={stops} lang={lang} selected={stops.findIndex(stop=>identity(stop)===selectedVisit)} onSelect={index=>selectVisit(index,true)} /></details>}
         </div>
-        {editorOpen&&<Suspense fallback={null}><TravelRecordReview lang={lang}/></Suspense>}
         <p id={helpId} className="place-trip-sr">{t('Use up and down arrow keys to reorder. Escape cancels dragging.', '위아래 방향키로 순서를 바꿀 수 있습니다. Escape를 누르면 끌기를 취소합니다.')}</p>
         {stops.length > 1 && <p className="place-trip-summary">{allUnknown && (t('Known legs only: Unavailable because place coordinates are missing. ', '장소 위치 정보가 없어 직선거리를 계산할 수 없습니다. '))}{t('Travel routes and times may differ.', '실제 이동 경로와 소요 시간은 다릅니다.')}</p>}
         {copyFallback && <label className="place-trip-copy">{t('Trip text to copy', '복사할 여행 일정')}<textarea readOnly value={copyFallback} onFocus={event => event.currentTarget.select()} /></label>}
+        </div>
       </div>
-      <footer className="place-trip-footer">
+      <footer className="place-trip-footer" hidden={section!=='schedule'}>
         {stops.length > 0 && !tripLink(stops, shareLang) && <p className="place-trip-link-help">{lang === 'ja' ? '詳細リンクのないスポットが含まれるため、旅程をテキストで共有します。' : lang === 'zh-CN' ? '行程包含无详情链接的景点，将以文字分享。' : en ? 'Some stops have no detail link. Share this trip as text.' : '상세 링크가 없는 장소가 있어 일정 내용을 텍스트로 공유합니다.'}</p>}
         <label className="place-trip-share-language">{t('Share language', '공유 언어')} <select aria-label={t('Share language', '공유 언어')} value={shareLang} onChange={event => { setShareLang(event.target.value as TripLanguage); setCopyFallback(''); setNotice(''); }}><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option></select></label>
         <div className="place-trip-share-actions"><button type="button" disabled={!tripLink(stops, shareLang)} onClick={() => { const url = tripLink(stops, shareLang); if (url) void copyTrip(url); }}>{lang === "ja" ? "リンクをコピー" : lang === "zh-CN" ? "复制链接" : en ? "Copy link" : "링크 복사"}</button><button type="button" className="place-trip-primary" disabled={!stops.length} onClick={shareTrip}><Share2 size={18} />{t('Share trip', '여행 일정 공유')}</button><button type="button" disabled={!stops.length} onClick={async () => { setCopyFallback(''); const verified = (await import('./tripLocalePairs.json')).default; await copyTrip(tripShareText(stops, shareLang, verified)); }}><Copy size={18} />{t('Copy trip text', '여행 일정 복사')}</button></div>

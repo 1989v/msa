@@ -9,7 +9,7 @@ const copy = {
   ja: { undo: '元に戻す', title: '訪問記録', mark: '訪問スタンプを押す', unmark: '訪問スタンプを消す', local: 'この端末にのみ保存します。ブラウザのデータを消すと記録も消えます。', empty: '訪れたスポットの詳細画面でスタンプを押せます。', remove: '記録を削除', storage: '記録を読み込むか保存できませんでした。ブラウザの保存設定をご確認ください。', invalid: '保存された記録を読み込めません。既存の記録は変更していません。', full: `${VISIT_LIMIT}件まで保存できます。記録を削除してからお試しください。`, saved: '訪問を記録しました。', removed: '訪問記録を削除しました。' },
   'zh-CN': { undo: '撤销', title: '到访记录', mark: '盖上到访印章', unmark: '移除到访印章', local: '仅保存在此设备。清除浏览器数据也会删除记录。', empty: '可在已到访景点的详情页盖章。', remove: '删除记录', storage: '无法读取或保存记录，请检查浏览器存储设置。', invalid: '无法读取已保存的记录，原有记录未被更改。', full: `最多保存${VISIT_LIMIT}个景点，请删除记录后重试。`, saved: '已记录到访。', removed: '已删除到访记录。' },
 };
-export default function VisitPassport({ lang, place }: { lang: TravelLang; place?: VisitPlace }) {
+export default function VisitPassport({ lang, place, mode = 'default' }: { lang: TravelLang; place?: VisitPlace; mode?: 'default'|'embedded'|'action' }) {
   const t = copy[lang];
   const [state, setState] = useState<VisitResult>({ entries: [] });
   const [undo, setUndo] = useState<VisitStamp | null>(null);
@@ -29,9 +29,7 @@ export default function VisitPassport({ lang, place }: { lang: TravelLang; place
   }
   return <div className="visit-passport">
     {place && <button type="button" className="place-btn visit-stamp-button" aria-pressed={stamped} onClick={() => change(place, stamped)}>{stamped ? t.unmark : t.mark}</button>}
-    <details name="place-hub-discovery" className="place-hub-disclosure visit-passport-disclosure">
-      <summary>{t.title} · {state.entries.length}</summary>
-      <div className="place-hub-disclosure-content">
+    {mode==='embedded'?<section aria-label={t.title}>      <div className="place-hub-disclosure-content">
         <p className="visit-passport-local">{t.local}</p>
         {!state.entries.length && !state.error && <p>{t.empty}</p>}
         <ul>{state.entries.map(entry => {
@@ -40,7 +38,16 @@ export default function VisitPassport({ lang, place }: { lang: TravelLang; place
           return <li key={`${entry.lang}:${entry.id}`}><div><a href={href} lang={entry.lang}>{entry.name}</a><time dateTime={entry.visitedAt}>{new Date(entry.visitedAt).toLocaleDateString(lang === 'ko' ? 'ko-KR' : lang, { year: 'numeric', month: 'short', day: 'numeric' })}</time></div><button type="button" onClick={() => change(entry, true)} aria-label={`${t.remove}: ${entry.name}`}>{t.remove}</button></li>;
         })}</ul>
       </div>
-    </details>
+</section>:mode==='action'?null:(<details name="place-hub-discovery" className="place-hub-disclosure visit-passport-disclosure"><summary>{t.title} · {state.entries.length}</summary>      <div className="place-hub-disclosure-content">
+        <p className="visit-passport-local">{t.local}</p>
+        {!state.entries.length && !state.error && <p>{t.empty}</p>}
+        <ul>{state.entries.map(entry => {
+          const original = attractionPath(entry.lang, entry.id);
+          const href = (lang === 'ja' || lang === 'zh-CN') && hasTravelDestination(entry.id) ? languagePath(original, lang) : original;
+          return <li key={`${entry.lang}:${entry.id}`}><div><a href={href} lang={entry.lang}>{entry.name}</a><time dateTime={entry.visitedAt}>{new Date(entry.visitedAt).toLocaleDateString(lang === 'ko' ? 'ko-KR' : lang, { year: 'numeric', month: 'short', day: 'numeric' })}</time></div><button type="button" onClick={() => change(entry, true)} aria-label={`${t.remove}: ${entry.name}`}>{t.remove}</button></li>;
+        })}</ul>
+      </div>
+</details>)}
     {undo && <button type="button" onClick={() => { const result = changeVisit(undo, false, undo.visitedAt); setState(result); if (!result.error) { setUndo(null); setNotice(t.saved); } }}>{t.undo}</button>}
     {(state.error || notice) && <p className="visit-passport-notice" role="status">{state.error ? t[state.error] : notice}</p>}
   </div>;
