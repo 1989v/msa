@@ -62,6 +62,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `rampart.py` | 돌을 한 장씩 쌓은 성문과 성벽. `citygate`(육축, 홍예, 문짝, 용 그림 천장, 계단, 벽돌 여장, 문루, 현판), `rampart`(성벽, 돌 여장, 흙비탈, 계단식 끝), `kerbwall`(낮은 화강석 축대), `barbican`(안팎이 돌이고 위로 걸어 다니는 옹성. 벽돌 여장과 자갈 여장), `stepwall`(위가 계단처럼 낮아지는 돌벽), `palisade`(쇠창살 울타리). `landmarks.json` 의 `make` 에 적는다 |
 | `masonry.py` | 1900년대 벽돌 건물. 창 자리를 뚫은 벽, 색을 번갈아 쌓은 아치, 띠 장식, 오르내리창, 목조 현관 |
 | `prison.py` | 붉은 벽돌 옥사와 부속 건물. `cellblock`(쇠창살 옥사, 천창, 물받이), `guardhub`(옥사가 모이는 감시 건물), `office`(세 아치 현관 청사), `shed`(창과 문 자리를 받는 단층 벽돌집), `maingate`, `brick_lookout`(팔각 망루), `yardwall`(버팀벽이 있는 담장), `fanyard`(부채꼴 운동장), `gallows`(담 안의 목조 건물), `revet`(돌 축대와 계단), `poplar`, `flagpole`, `furnish`(가로등과 의자). 한글 글자판은 `letters` |
+| `memorial.py` | 독립기념관의 겨레의 집, 겨레의 탑, 전시관, 원형극장, 태극기 마당, 야외 전시물 |
+| `market.py` | 장터. `goods`(진열대와 간판, 칸막이, 등), `shades`(기둥에 맨 천 그늘막), `hipped_shop`(유리문 가게), `name_stone`(이름을 새긴 바위), `pedlar` `singer`(석상과 금빛 상), `network_arch`(두 색 아치교), `girder_bridge`(교각이 있는 도로 다리) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
