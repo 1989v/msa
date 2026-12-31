@@ -67,25 +67,6 @@
   "face": -90
  },
  {
-  "name": "화개장터",
-  "around": [
-   [
-    35.187629,
-    127.625,
-    170
-   ]
-  ],
-  "style": "minga",
-  "soil": false,
-  "village": {
-   "max": 420,
-   "share": 0.75,
-   "thatch": 0.35
-  },
-  "halls": {},
-  "face": -90
- },
- {
   "name": "동의보감촌",
   "around": [
    [
