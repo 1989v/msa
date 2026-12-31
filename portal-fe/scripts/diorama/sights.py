@@ -436,7 +436,7 @@ def windmill(h=9.):
     S=H.Scene(); g=S.g('b'); lathe(g,[(2.4,-.6),(1.6,h*.72)],8,I['pine'],smooth=False); lathe(g,[(1.9,h*.72),(.1,h)],8,I['tile'],smooth=False); [box(g,(0,-2.0,h*.7),(.5,.5,.5),0,I['wood'])]
     for k in range(4): W=T((0,-2.35,h*.7))@frame((0,0,0),(np.cos(k*np.pi/2+.4),0,np.sin(k*np.pi/2+.4)),(0,1,0),(-np.sin(k*np.pi/2+.4),0,np.cos(k*np.pi/2+.4))); box(g,(0,0,2.4),(.14,.12,4.6),0,I['pine'],T=W); [box(g,(.5,0,z),(.9,.05,.07),0,I['white'],T=W) for z in np.arange(1.2,4.6,.4)]
     return S,None,[]
-def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='basalt',turf=.70,block=(19.,10.),wash=14.):
+def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='basalt',turf=.70,block=(19.,10.),wash=14.,ribs=.26,inside=1.):
     """volcanic rim drawn as one surface that takes the place of the ground under it: cliffs with gullies outside, a broken crown of rock, a slope into the bowl. ring: for each bearing the crest x, y, z, the outer foot x, y, z and steepness 0-1, the inner foot x, y, z and steepness, and the share of the crown"""
     from scipy.interpolate import CubicSpline, PchipInterpolator; from scipy.spatial import cKDTree
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(ring,float); Q=np.r_[q,q[:1]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q[:,:2],axis=0),axis=1))]; n=int(L[-1]/cell); s=np.arange(n)/n*L[-1]
@@ -449,8 +449,8 @@ def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='bas
         for j in range(n): p=easy+(steep-easy)*share[j]; m=np.c_[p[:,0]*d[j],p[:,1]*(rim[j,2]-end[j,2])]; a=np.r_[0,np.cumsum(np.linalg.norm(np.diff(m,axis=0),axis=1))]; out[:,j]=np.c_[np.interp(x*a[-1],a,m[:,0]),end[j,2]+np.interp(x*a[-1],a,m[:,1])]
         return out,x[:,None]
     O,x=side(foot,st,rows[0],1.25); D,Z=O[...,0],O[...,1]; k=rows[0]; win=np.interp(x,[0,.12,.5,1],[.15,1,.9,.25])*(.25+.75*st); mx=np.clip(.5+.6*nz(1,0,14),0,1); gul=np.abs(nz(k,k*.35,3.6)*mx+nz(k,k*.3,8.)*(1-mx))**.65*(.65+.5*np.clip(nz(k,k*.4,10),-1,1.4)); rib=np.abs(nz(k,k*.16,1.4))**.7; bd=np.interp((Z+nz(1,0,30)[0]*6)%60,np.arange(61),np.r_[(w:=np.repeat(r.normal(size=20),3)),w[:1]])
-    D=D+win*(relief*(gul-gul.mean())+relief*.26*(rib-rib.mean())+bed*bd+.30*nz(k,.8,.8)); D[-1]=O[-1,:,0]
-    J,y=side(inn,si,rows[1],1.3); E,Y=J[...,0],J[...,1]; b=inn[:,:2]-rim[:,:2]; b/=np.linalg.norm(b,axis=1)[:,None]; E=E+np.interp(y,[0,.3,1],[0,1,0])*(1.6*nz(rows[1],3,3)+.4*nz(rows[1],1,1))
+    D=D+win*(relief*(gul-gul.mean())+relief*ribs*(rib-rib.mean())+bed*bd+.30*nz(k,.8,.8)); D[-1]=O[-1,:,0]
+    J,y=side(inn,si,rows[1],1.3); E,Y=J[...,0],J[...,1]; b=inn[:,:2]-rim[:,:2]; b/=np.linalg.norm(b,axis=1)[:,None]; E=E+np.interp(y,[0,.3,1],[0,1,0])*inside*(1.6*nz(rows[1],3,3)+.4*nz(rows[1],1,1))
     # the crown: blocks of rock with their own height and tilt, broken along joints
     m=int(L[-1]*40/(block[0]*block[1])); c=np.c_[r.uniform(0,L[-1],m),r.uniform(-20,20,m)]; hc=np.clip(r.normal(.5,.38,m),0,1.25); tl=r.normal(size=(m,2))*.10; K=cKDTree(np.concatenate([c+[o*L[-1],0] for o in(-1,0,1)])/block)
     def top(d): w=np.interp(np.abs(d),[0,5.5,11],[1,1,0]); p=np.c_[np.broadcast_to(s,d.shape).ravel(),d.ravel()]; t,i=K.query(p/block,2); a=i[:,0]%m; o=p-c[a]-np.c_[(i[:,0]//m-1)*L[-1],np.zeros(len(p))]; h=hc[a]+(tl[a]*o).sum(1)*.4-.30*np.clip(1-(t[:,1]-t[:,0])/.16,0,1); return np.clip(h,0,1.3).reshape(d.shape)*w*cr
