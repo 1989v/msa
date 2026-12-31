@@ -426,7 +426,7 @@
 {"id": "yi-fountain", "name": "", "make": "spouts", "from": ["tour-775394", -0.4, -194.2], "face": -90, "clear": false, "turn": -90, "lat": 37.5708926, "lon": 126.9769502},
 {"id": "sejong-instruments", "name": "혼천의 · 측우기 · 앙부일구", "make": "instruments", "from": ["tour-775394", -3.6, 3.1], "face": -90, "turn": -90, "lat": 37.572677, "lon": 126.976914},
 {"id": "sejong-center", "name": "세종문화회관", "make": "concerthall", "from": ["tour-775394", -57, -7.6], "face": -90, "flat": 44, "skip": ["way/223158436", "way/223158439", "way/543729862"], "turn": -90, "lat": 37.5725802, "lon": 126.9763087},
-{"id": "gratitude-blades", "name": "감사의 빛 23", "make": "blades", "from": ["tour-775394", -38, 54], "face": -90, "args": {"rise": 0.0075}, "turn": -90, "lat": 37.5731373, "lon": 126.9765241},
+{"id": "gratitude-blades", "name": "감사의 빛 23", "make": "bladerow", "from": ["tour-775394", -38, 54], "face": -90, "args": {"rise": 0.0075}, "turn": -90, "lat": 37.5731373, "lon": 126.9765241},
 {"id": "gwang-shelter-1", "name": "", "make": "busshelter", "from": ["tour-775394", 1.8, 72.8], "face": -90, "skip": ["way/1551642256"], "turn": -90, "lat": 37.5733073, "lon": 126.9769752},
 {"id": "gwang-shelter-2", "name": "", "make": "busshelter", "from": ["tour-775394", 1.3, 112.5], "face": -90, "skip": ["way/1551642257"], "turn": -90, "lat": 37.5736663, "lon": 126.9769695},
 {"id": "saheonbu-pit", "name": "사헌부 문 터", "make": "pitcanopy", "from": ["tour-775394", -37.6, 132], "face": -90, "flat": 13, "skip": ["way/1551642268"], "turn": -90, "lat": 37.5738427, "lon": 126.9765286},
