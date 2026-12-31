@@ -323,8 +323,8 @@ def reef(S,rel,gr,R,rings,seed=6,cell=1.05):
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
         for k,v in(('green',0),('forest',0),('meadow',0),('paved',0),('soil',1)): gr.M[k][land_>0]=v
     gr.planes()
-def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
-    """simplified buildings on built-up land outside the detailed square"""
+def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True):
+    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',m)
@@ -336,7 +336,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
         if len(keep)>=n: break
     keep=np.array(keep,int)
     if not len(keep): return 0
-    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
+    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers else k%2; an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
     for v in range(5):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])

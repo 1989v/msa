@@ -34,6 +34,7 @@
   "hapgak": ["합각", "合閣", "Gable", "팔작지붕 옆면에 생기는 삼각형 벽입니다.", "The triangular wall on the side of a hip-and-gable roof."],
   "pungpan": ["풍판", "風板", "Wind board", "맞배지붕 옆면에 붙여 비바람을 막는 널빤지입니다.", "Boards on the gable end that keep out wind and rain."],
   "chwidu": ["취두", "鷲頭", "Ridge-end ornament", "용마루 양 끝에 올린 큰 장식 기와입니다. 궁궐처럼 격이 높은 건물에 올립니다.", "The large ornament at each end of the main ridge, used on palace halls."],
+  "chimi": ["치미", "鴟尾", "Ridge-end tile", "용마루 양 끝에 세운 큰 장식 기와입니다. 통일신라의 큰 건물에 많이 올렸습니다.", "The tall ornament at each end of the main ridge, common on large halls of Unified Silla."],
   "ieong": ["이엉", "", "Thatch", "볏짚을 엮어 지붕에 덮은 것입니다. 해마다 가을걷이가 끝나면 새로 덮습니다.", "Rice straw tied in bundles and laid over the roof, renewed every year after the harvest."],
   "yongmareum": ["용마름", "", "Ridge thatch", "초가지붕 꼭대기에 얹는 ㅅ자 모양의 이엉입니다. 빗물이 지붕 양쪽으로 흐르게 합니다.", "The braid of straw that caps a thatched roof and sheds rain to both sides."],
   "mangwa": ["망와", "望瓦", "Ridge-end tile", "지붕마루 끝을 막아 세운 기와입니다.", "The upright tile that closes the end of a ridge."],
