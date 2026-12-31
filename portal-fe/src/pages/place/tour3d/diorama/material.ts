@@ -77,7 +77,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   const uniforms: SurfaceUniforms = {
     uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uTown: { value: 0 }, uSea: { value: 0 },
     uCut: { value: -1e9 }, uMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirL: { value: -1e9 },
-    uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky },
+    uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky }, uShot: { value: 0 },
   };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, metalness: 0, roughness: 0.8 });
   material.onBeforeCompile = (shader) => {

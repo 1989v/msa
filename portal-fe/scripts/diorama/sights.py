@@ -940,13 +940,13 @@ def outline(a,b,least=2000):
     q=np.r_[a,b[::-1]]
     if Polygon(q).is_valid: return [q]
     U=unary_union([Polygon(np.r_[a[j:j+2],b[j:j+2][::-1]]).convex_hull.buffer(.02) for j in range(len(a)-1)]); U=max(U.geoms,key=lambda g:g.area) if U.geom_type!='Polygon' else U; return [np.array(r.coords)[:-1] for r in(U.exterior,*[h for h in U.interiors if Polygon(h).area>least])]
-def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False,shelf=None,mantle=None,surf=0.,skirt=.16,arch=None,leaf=None,caves=(),ashore=None):
-    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model. shelf: material of the level steps in the face, the ground above it when left out. mantle: for each point of the path the share of the face, from the top down, that leans back under turf with the harder beds showing through. surf: width of the broken water along the foot. back: how far the strip of land reaches, one number or one for each point of the path. skirt: share of the outward reach that the rock below the turf takes, high for a face that spreads towards the water. arch: for each point of the path how high a sea cave opens there as a share of the face; the water then runs in under the roof as far as the hollow is deep leaf: thinnest and thickest bed of a face built of level beds, each one standing out or back by its own amount and broken into blocks. caves: x, y, width, height and depth of hollows the sea has cut into such a face. ashore: lengths at the start and the end of the path whose foot stands on dry ground"""
+def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False,shelf=None,mantle=None,surf=0.,skirt=.16,arch=None,leaf=None,caves=(),ashore=None,uneven=0.,seep=(),chunk=0.):
+    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model. shelf: material of the level steps in the face, the ground above it when left out. mantle: for each point of the path the share of the face, from the top down, that leans back under turf with the harder beds showing through. surf: width of the broken water along the foot. back: how far the strip of land reaches, one number or one for each point of the path. skirt: share of the outward reach that the rock below the turf takes, high for a face that spreads towards the water. arch: for each point of the path how high a sea cave opens there as a share of the face; the water then runs in under the roof as far as the hollow is deep leaf: thinnest and thickest bed of a face built of level beds, each one standing out or back by its own amount and broken into blocks. caves: x, y, width, height and depth of hollows the sea has cut into such a face. ashore: lengths at the start and the end of the path whose foot stands on dry ground. uneven: 0 for columns of much the same width, 1 for wide and narrow ones side by side with some of the joints closed. seep: x, y, reach and material of stretches where water keeps the rock wet. chunk: how far the blocks of a broken face stand in and out; the roof of the hollow is then uneven too"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1))]; fi=np.arange(0,L[-1]+.5,1.); sm=lambda i,w:gaussian_filter1d(np.interp(fi,L,q[:,i]),w,mode='nearest'); A=np.stack([sm(0,3),sm(1,3),sm(2,2),sm(3,2),sm(4,2),sm(5,4),sm(6,3)],1)
     s=[];of=[];br=[];ht=[]; x=0.
     while x<fi[-1]:   # three corners to a column, one sample for each length of broken rock
         c=np.interp(x,fi,A[:,4])
-        if c>.3: w=r.uniform(*col); o=r.normal()*.38; b=r.random(); h=r.normal()*.8; s+=[x,x+w*.2,x+w*.8]; of+=[o-.34,o+.08,o+.08]; br+=[b]*3; ht+=[h]*3; x+=w
+        if c>.3: w=r.uniform(*col); o=r.normal()*.38; b=r.random(); h=r.normal()*.8; w,o,j_=(w*np.exp(r.normal()*.55*uneven),o*(1+.7*uneven),.42*(r.random()**(1.5*uneven)*(1+.8*uneven))) if uneven else (w,o,.42); s+=[x,x+w*.2,x+w*.8]; of+=[o+.08-j_ if uneven else o-.34,o+.08,o+.08]; br+=[b]*3; ht+=[h]*3; x+=w
         else: s.append(x); of.append(0); br.append(r.random()); ht.append(r.normal()*.5); x+=cell
     if leaf:   # joints part a face of level beds into square buttresses; the sea has opened some of them into dark slots
         jn=[]; x=r.uniform(4,12)
@@ -961,7 +961,10 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
         while lo_+sum(th)<zt.max()+1+abs(dip)*fi[-1]: th.append(r.uniform(1,1.9)*leaf[0] if r.random()<.5 else r.uniform(.4,1)*leaf[1])
         k=2*len(th); zr=np.repeat(lo_-abs(dip)*fi[-1]*0+np.r_[0,np.cumsum(th)],2)[1:-1]; Z=np.clip(zr[:,None]+dip*(s-fi[-1]/2)+.30*nz(1,0,16)[0],a[:,3],zt); v=(Z-a[:,3])/hgt
     mt=np.zeros(n) if mantle is None else np.interp(s,fi,gaussian_filter1d(np.interp(fi,L,mantle),6,mode='nearest')); mt=mt if mantle is None else np.where(mt>.02,np.clip(mt+.10*nz(1,0,11)[0]+.05*nz(1,0,2.5)[0],0,.86),0); vb=1-mt; lean=np.clip(mt/.2,0,1)
-    D=a[:,5]*((1-lean)*(1-v)**1.7+lean*np.where(v<vb,1-skirt*(v/np.maximum(vb,.05))**(1 if arch is None else .8),(1-skirt)*(1-v)/np.maximum(mt,.05)))+rough*full*(1.5*nz(k,k*.4,9)+.55*nz(k,k*.12,2.6)+.22*nz(k,.8,1.))*(1-.55*cs)+of*cs*full+cs*full*(.55*(v<br*.9)+.45*(v<(br*7.3)%1*.7))-a[:,6]*(np.interp(v,[0,.35,.62,.8],[.8,1,.35,0]) if arch is None else 0)
+    D=a[:,5]*((1-lean)*(1-v)**1.7+lean*np.where(v<vb,1-skirt*(v/np.maximum(vb,.05))**(1 if arch is None else .8),(1-skirt)*(1-v)/np.maximum(mt,.05)))+rough*full*(1.5*nz(k,k*.4,9)+.55*nz(k,k*.12,2.6)+.22*nz(k,.8,1.))*(1-.55*cs)+of*cs*full+cs*full*(.55*(v<br*.9)+.45*(v<(br*7.3)%1*.7))-a[:,6]*(np.interp(v if not chunk else v+.09*nz(1,0,7)[0]+.05*nz(1,0,2.2)[0],[0,.35,.62,.8],[.8,1,.35,0]) if arch is None else 0)
+    if chunk:   # courses two or three rows high, each parted into blocks at its own places
+        i_=0
+        while i_<k: m_=int(r.integers(2,4)); cut_=np.cumsum(r.uniform(1.4,5.2,int(fi[-1]/1.4)+2)); D[i_:i_+m_]+=chunk*full*(r.normal(size=len(cut_))*.62)[np.searchsorted(cut_,s)]+chunk*r.normal()*.22; i_+=m_
     if bed: w=np.repeat(r.normal(size=80),2); t=(Z+dip*s)/bed; D=D+full*(.75*np.interp(t%158,np.arange(159),np.r_[w[:158],w[:1]])+.5*np.interp(v,[0,.15,.3],[-1.2,-.4,0]))
     if leaf:
         up_=Z-a[:,3]; cl=np.zeros((k,n)); bt=np.zeros(n)
@@ -981,9 +984,10 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
     sk0=np.stack([np.c_[f[:,:2]-e*4,f[:,2]-9],np.c_[f[:,:2]-e*1.5,f[:,2]-2.5]]); l=land_[-1]; sk1=np.stack([np.c_[l[:,:2]+e*1.5,l[:,2]-2.5],np.c_[l[:,:2]+e*4,l[:,2]-9]]); Q=np.concatenate([sk0,P_,land_,sk1]); R_=len(Q); V=Q.reshape(-1,3)
     F=np.array([[i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j] for i in range(R_-1) for j in range(n-1)]); w=V[F]; M_=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1])
     if np.median(M_[(np.arange(len(F))//(n-1))>k+2][:,2])<0: F=F[:,::-1]; M_=-M_
-    big_=np.linalg.norm(M_,axis=1)>2e-3; M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1)
+    big_=np.linalg.norm(M_,axis=1)>2e-3; M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1); wet_=np.full(len(F),I[mat]); mid_=V[F].mean(1)
+    for x_,y_,r_,m_ in seep: wet_[np.hypot(mid_[:,0]-x_,mid_[:,1]-y_)*(1+.12*np.sin(np.arange(len(F))%(n-1)*1.7))<r_]=I[m_]
     if leaf: g.add(V,F[big_].tolist(),[np.zeros((4,2))]*int(big_.sum()),np.where(up,I[top],I[mat])[big_],.5,True); g.sm=(up&(row<R_-3))[big_].tolist(); hf=np.zeros(len(V)); hf[2*n:(2+k)*n]=hol_.ravel(); g.rnd=(.5-.44*np.clip((hf[F].mean(1)-.5)/3.2,0,1))[big_].tolist()   # daylight does not reach the back of a slot
-    elif mantle is None: g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up,I[top],np.where(easy,I[shelf or top],I[mat])),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
+    elif mantle is None: g.add(V,F.tolist(),[np.array([[a_,0],[b_,0],[c_,0],[d_,0]]) for a_,b_,c_,d_ in s[F%n]/4] if mat in('colonnade','mossrock') else [np.zeros((4,2))]*len(F),np.where(up,I[top],np.where(easy,I[shelf or top],wet_)),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
     else:   # turf and rock part along the diagonal of a square, so that the edge between them is ragged
         fv=np.r_[0,0,v[:,0],np.ones(R_-2-k)][:,None]*np.ones(n); hi_=np.maximum((np.maximum(vb,.02)+.05*nz(R_,1.2,1.6)-fv)*3,(.30+.06*nz(R_,1.,1.4))*np.ones((R_,n))); mz=np.zeros(len(V)); ct=np.zeros(len(V)); [(np.add.at(mz,F[:,c],M_[:,2]),np.add.at(ct,F[:,c],1)) for c in range(4)]; mz/=np.maximum(ct,1); turf_=np.where(hi_.ravel()>.62,mz-.56,mz-hi_.ravel()); turf_=np.where(fv.ravel()<.12,-1,turf_); turf_[(k+2)*n:]=1
         t1=(turf_[F[:,0]]>0)==(turf_[F[:,2]]>0); T_=np.concatenate([np.where(t1[:,None],F[:,[0,1,2]],F[:,[0,1,3]]),np.where(t1[:,None],F[:,[0,2,3]],F[:,[1,2,3]])]); gr_=(turf_[T_].mean(1)>0)|np.r_[up,up]; roof=np.zeros((R_,n),bool)   # the ground picture shows the water of a cave where its roof stands
@@ -994,33 +998,40 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
         for lay,(b0_,b1_) in enumerate(((-1.5,.5),(.62,.8),(.95,1.02))):
             p0=np.c_[fx[:,:2]+ne*(b0_*wd if b0_>0 else 0*wd+b0_)[:,None],fx[:,2]+.93+.01*lay]; p1=np.c_[fx[:,:2]+ne*(b1_*wd+gap*(lay>0))[:,None],fx[:,2]+.93+.01*lay]; on=np.nonzero((wd[:-1]>.25)&(wd[1:]>.25)&((q_[:-1]>-.5+.5*lay)))[0]; W_=np.r_[p0,p1]; nn=len(p0); FF=np.c_[on,on+nn,on+nn+1,on+1]; z_=np.cross(W_[FF[:,1]]-W_[FF[:,0]],W_[FF[:,3]]-W_[FF[:,0]])[:,2]; FF=np.where((z_<0)[:,None],FF[:,::-1],FF); g.add(W_,FF.tolist(),[np.zeros((4,2))]*len(FF),I['foam'],.5,True)
     vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=outline(f[:,:2],l[:,:2],*(() if arch is None else (4,))),foot=f,**(dict(wet=(s>=ashore[0])&(s<=fi[-1]-ashore[1])) if ashore else {}),**({} if arch is None else dict(deep=a[:,6]*np.clip(op*6,0,1),tops=outline(np.where(a[:,5:6]<0,crest[:,:2],f[:,:2]),l[:,:2],4))),inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+np.maximum(a[:,5],0)+(0 if arch is None else 30.*np.clip(op*6,0,1)),hold=hold,lay=(k+2,(.06,.25,.6,.92,1.,1.)),seen=np.concatenate([np.ones((2,n),bool)&(a[:,5]>-.25),D>-.25,np.ones((len(Q)-2-k,n),bool)]).ravel()); return S,None,[]
-def falling(g,r,x,y,z1,z0,w,b,out,thin):
-    """one stream of a waterfall: threads a few centimetres wide, whole in the middle and torn at the sides, and churned water where they land"""
-    b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; low=out*.95
-    def thread(c,v0,v1,ww,far):
-        k=max(3,int((v1-v0)*h/1.3)); v=np.linspace(v0,v1,k); wob=np.cumsum(r.normal(size=k))*.018; o=(out+far)*v**.5; cc=c*(1+(.34 if thin<.5 else .10)*v**1.3)+wob; d=ww*np.sin(np.linspace(.35,np.pi-.12,k))**.5*(1+.5*v); P_=np.stack([np.c_[x+t[0]*(cc+d*u)+e[0]*o,y+t[1]*(cc+d*u)+e[1]*o,z1+.10-(h+.3)*v] for u in(-.5,.5)],1); q=r.random(); [grid(g,P_-np.r_[e,0]*.02*s_,I['steel' if q<thin*.62 else 'foam'],rnd=q,flip=bool(s_)) for s_ in(0,1)]
-    for j in range(int(w*(34-22*thin))):
-        c=np.clip(r.normal()*.27,-.5,.5)*w if thin<.5 else r.uniform(-.5,.5)*w; edge=min(1,abs(c)/w*2.1)*(1-thin)+thin; a=r.random()*.015*(thin<.5)+(r.random()*.5*thin); ww=r.uniform(.10,.42)*(1-.62*edge) if thin<.5 else r.uniform(.018,.055)
-        while a<.97:
-            l=r.uniform(.25,.9)*(1-.72*edge); b_=min(1.,a+l); thread(c,a,b_,ww*(1-.4*edge*a),r.uniform(-.25,.45)*(1-.6*thin)); a=b_+r.random()**2*(.03+(.22+.30*thin)*edge)
-    n=int(w*(95-60*thin)); c0=np.array([x,y])+e*low; k=np.arange(8)/8*2*np.pi
-    for j in range(n):   # flecks and low humps of white water, thick below the fall and scattered further out
-        d=r.exponential(.42)*(w*.62+.5); a=r.random()*2*np.pi; p=c0+(e*np.cos(a)*1.25+t*np.sin(a)*1.1)*d; q=np.exp(-d/(w*.55+.4)); s_=r.uniform(.10,.30)+.55*q*r.random()*(1-.6*thin); rr=s_*r.uniform(.55,1.2,8); up=.05+.34*q*r.random(); V=np.r_[np.c_[p[0]+np.cos(k)*rr*r.uniform(.8,1.5),p[1]+np.sin(k)*rr,np.full(8,z0+.02)],[[*p,z0+up]]]; g.add(V,[[i,(i+1)%8,8] for i in range(8)],None,I['foam'],r.random(),True)
-    for j in range(int(w*46*(1-.7*thin))):   # drops thrown up
-        p=c0+r.normal(size=2)*(w*.42+.2); zz=z0+r.exponential(.55); s_=r.uniform(.03,.085); a=r.random()*np.pi; u=np.array([np.cos(a),np.sin(a),0])*s_; V=np.array([[*p,zz]]*4)+[-u,[0,0,-s_],u,[0,0,s_]]; g.add(V,[[0,1,2,3],[3,2,1,0]],None,I['foam'],r.random())
-def cascade(streams,pool=None,seed=4,mist=1.):
-    """falling water in front of a cliff. streams: x, y, z of the lip, z of the pool, width, bearing it falls towards, how far it springs out. pool: outline and level. An eighth value draws the stream as loose threads that break up on the way down, 0 a full fall to 1 a few drops against the rock"""
+def flowing(half,thin): return 4*(int(np.clip(round(2*np.log2(max(half,.25)/.25)),0,7))+8*int(np.clip(round(thin*3),0,3)))
+def mistcloud(g,r,at,w,h,n=3):
+    """cloud of fine drops: upright sheets through one point, each thinning out towards its edge"""
+    for j in range(n):
+        a=np.pi*(j+r.uniform(-.2,.2))/n; d=np.array([np.cos(a),np.sin(a)]); u=np.linspace(-1,1,5); v=np.linspace(0,1,4); s_=r.uniform(.8,1.15); o=r.normal(size=2)*w*.10; P_=np.stack([np.c_[at[0]+o[0]+d[0]*u*w*s_,at[1]+o[1]+d[1]*u*w*s_,0*u+at[2]+k*h*s_] for k in v]); grid(g,P_,I['spray'],uv=np.stack([np.broadcast_to(u,(4,5)),np.broadcast_to(v[:,None],(4,5))],2),rnd=r.random())
+def falling(g,r,x,y,z1,z0,w,b,out,thin,hit=0.,back=1.):
+    """one stream of a waterfall: sheets of water one behind the other that widen and part on the way down, with the cloud and the churned water where they land. thin: 0 a full stream to 1 a few drops, hit: share of the drop at which a ledge throws it outwards, back: how far the stream is seen running up to the edge"""
+    b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; k=max(10,int(h*.75)); v=np.linspace(0,1,k); u=np.linspace(-1,1,7); sm=lambda a:gaussian_filter1d(r.normal(size=k),2.2)*a
+    for off,wd,lo in ((-.30,.92,thin),(.0,1.,thin),(.34,1.10,min(1,thin+.33)),(.62,1.25,min(1,thin+.67)),(-.12,.6,thin))[:5 if w>1.6 else 3]:
+        H=w/2*wd; far=out+off*min(1.2,w/2.4); kick=np.where(v>hit,1-np.exp(-(v-hit)*9),0) if hit else 0*v; o=far*v**.5+kick*(.55+.4*off)*min(1,w/2); wide=H*(1+(.42+.25*lo+.3*(w<1.6))*v**1.25+.24*kick)*(1+sm(.10 if w>1.6 else .22)*v**.5); c=np.cumsum(sm(.05))*(w*.3 if w>1.6 else .75)*v**.5; ph=r.uniform(0,6,2)
+        P_=np.stack([np.c_[x+t[0]*(c[i]+wide[i]*u)+e[0]*(o[i]+.22*H*(1-u*u)*v[i]**.3+.10*H*np.sin(u*3.1+ph[0]+v[i]*5)),y+t[1]*(c[i]+wide[i]*u)+e[1]*(o[i]+.22*H*(1-u*u)*v[i]**.3+.10*H*np.sin(u*3.1+ph[0]+v[i]*5)),0*u+z1-(h+.15)*v[i]] for i in range(k)])
+        lip=np.stack([np.c_[P_[0,:,:2]-np.r_[e*q],0*u+z1+dz] for q,dz in((back,.10),(back*.45,.08))]); P_=np.concatenate([lip,P_]); vv=np.r_[0,0,v]*100
+        grid(g,P_,I['falls'],uv=np.stack([np.broadcast_to(u+flowing(H,lo),(k+2,7)),np.broadcast_to(vv[:,None],(k+2,7))],2),rnd=r.random())
+    foot=np.array([x,y])+e*(out+(.5 if hit else 0)*min(1,w/2)); full=1-.6*thin
+    mistcloud(g,r,(*foot,z0-.1),(w*.75+1.)*full,(w*.75+1.3)*full,4 if w>1.6 else 3); w>1.6 and mistcloud(g,r,(*foot,z0-.1),w*1.3+1.5,w*.5+.9,4)
+    R_=min(9.,(1.6+w*1.75)*full+.3); a=np.linspace(0,2*np.pi,17); q=np.linspace(0.02,1,4)[:,None]; L_=np.stack([q*np.cos(a)*R_,q*np.sin(a)*R_*.86],2); c=foot+e*w*.25; grid(g,np.concatenate([L_[...,:1]*e[0]+L_[...,1:]*t[0]+c[0],L_[...,:1]*e[1]+L_[...,1:]*t[1]+c[1],0*L_[...,:1]+z0+.13],2),I['spray'],uv=L_,rnd=(R_-1)/9)
+def rill(g,r,line,w,wet=1.):
+    """water that keeps to the rock: narrow strands along a line of points from the edge down, which part and join and break off where the rock steps back"""
+    q=np.asarray(line,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; d=q[-1,:2]-q[0,:2]; e=d/(np.linalg.norm(d)+1e-6) if np.linalg.norm(d)>.2 else np.array([0,-1.]); t=np.array([-e[1],e[0]])
+    n=max(2,int(w*4.5)); runs=[]
+    for j in range(n):   # each strand comes down in two or three lengths, with rock showing between them
+        cut=np.sort(r.uniform(.18,.86,r.integers(1,3))); runs+=[(j,a,b) for a,b in zip(np.r_[0 if j<1 else r.uniform(0,.2),cut+r.uniform(.03,.10,len(cut))],np.r_[cut,1. if j<2 else r.uniform(.9,1.)]) if b-a>.08]
+    sway=np.cumsum(gaussian_filter1d(r.normal(size=(n,64)),2.5,axis=1),1)*.075
+    for j,a,b in runs:
+        k=max(6,int((b-a)*L[-1]*1.1)); v=np.linspace(a,b,k); p=np.stack([np.interp(v*L[-1],L,q[:,i]) for i in range(3)],1); c=((j+.5)/n-.5)*w*1.5*(.6+.4*v)+np.interp(v,np.linspace(0,1,64),sway[j]); s_=r.uniform(.17,.36)*(1+1.5*v)*np.interp(v-a,[0,.05],[.45,1]); u=np.array([-1,0,1.]); lo=(.67,1.,.67,1.)[j%4] if wet>.3 else (1.,.67)[j%2]
+        P_=np.stack([np.c_[p[i,0]+t[0]*(c[i]+s_[i]*u)+e[0]*(.06+.03*j),p[i,1]+t[1]*(c[i]+s_[i]*u)+e[1]*(.06+.03*j),0*u+p[i,2]] for i in range(k)]); grid(g,P_,I['falls'],uv=np.stack([np.broadcast_to(u+flowing(.35,lo),(k,3)),np.broadcast_to(v[:,None]*96,(k,3))],2),rnd=r.random())
+    f=q[-1]; mistcloud(g,r,(f[0],f[1],f[2]-.1),w*.5+.4,w*.4+.5,2); a=np.linspace(0,2*np.pi,13); R_=w*.8+1.2; s_=np.linspace(0.02,1,3)[:,None]; L_=np.stack([s_*np.cos(a)*R_,s_*np.sin(a)*R_],2); grid(g,np.concatenate([L_+f[:2],0*L_[...,:1]+f[2]+.12],2),I['spray'],uv=L_,rnd=(R_-1)/9)
+def cascade(streams,pool=None,seed=4,rills=()):
+    """falling water in front of a cliff. streams: x, y, z of the lip, z of the pool, width, bearing it falls towards, how far it springs out, how loose it is from 0 to 1, share of the drop at which it strikes a ledge. rills: line of points down the rock, width and how much water it carries. pool: outline and level"""
     from landmarks import prism
-    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
-    for x,y,z1,z0,w,b,out,*thin in streams:
-        if thin: falling(g,r,x,y,z1,z0,w,b,out,thin[0]); continue
-        b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; k=max(8,int(h*.7))
-        for j in range(int(w*5.5)):   # loose strands that cross each other and let the rock show between them
-            c=r.uniform(-.5,.5)*w*.94; ww=r.uniform(.22,.85)*min(1,w/2); far_=r.uniform(-.35,.45); v=np.linspace(0,1,k)[:,None]; wob=np.cumsum(gaussian_filter1d(r.normal(size=k),2))*.05; wd=ww*(1+.35*v[:,0]+.18*gaussian_filter1d(r.normal(size=k),1.5)); o=(out+far_)*v[:,0]**.5-.7*(v[:,0]<.02); cc=c*(1+.16*v[:,0])+wob
-            P_=np.stack([np.c_[x+t[0]*(cc+wd*u)+e[0]*(o+.10*(1-(2*u)**2)),y+t[1]*(cc+wd*u)+e[1]*(o+.10*(1-(2*u)**2)),z1+.12-(h+.4)*v[:,0]] for u in(-.5,0,.5)],1); [grid(g,P_-np.r_[e,0]*.05*s_,I['foam'],rnd=r.random(),flip=bool(s_)) for s_ in(0,1)]
-        for j in range(int(w*9*mist)):   # spray where it lands
-            a=r.uniform(0,2*np.pi); d=r.random()**.6*w*.75; s_=r.uniform(.35,1.0); c=np.array([x,y])+e*(out+.6)+np.array([np.cos(a),np.sin(a)])*d; lathe(q:=M(),[(s_,0),(s_*.8,s_*.45),(.04,s_*.7)],7,I['foam'],cap=False); g.merge(q,T((*c,z0-.05),rz=a))
-    if pool: q=np.asarray(pool[0],float); prism(g,q,pool[1]-1.6,pool[1],'water','water')
+    S=H.Scene(); g=S.g('falls'); r=np.random.default_rng(seed)
+    for x,y,z1,z0,w,b,out,*o in streams: falling(g,r,x,y,z1,z0,w,b,out,*(o or [0.]))
+    for q in rills: rill(g,r,*q)
+    if pool: prism(S.g('b'),np.asarray(pool[0],float),pool[1]-1.6,pool[1],'water','water')
     return S,None,[]
 def pavement(ring,shore,sea,rise=2.2,drop=.7,leaf=(.14,.42),strike=0.,cell=(2.3,.9),wave=.5,pools=.18,seed=6,mat='shale'):
     """floor of rock that the sea has planed off across thin beds: long low steps running with the beds, highest along the shore and under water at the outer edge. ring: outline, shore: the line at the foot of the cliff, sea: height of the water, strike: bearing the beds run in, pools: share of the floor that holds water"""
