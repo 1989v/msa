@@ -191,9 +191,10 @@ def stakedpine(S,lite,R):
         for _ in range(16 if lite else 150): t=R.uniform(0,6.283); k=np.sqrt(R.random()); needles(m,e+[np.cos(t)*k*w,np.sin(t)*k*w,.05+.20*(1-k*k)*R.random()],(0,0,.8),.34 if lite else .17,1,R,(.05,.05,.04))
     for a in(.5,2.6,4.7): rod(m,(np.cos(a)*1.0,np.sin(a)*1.0,-.1),(.05+np.cos(a)*.06,np.sin(a)*.06,1.75),.028,'pine',4)
     S.lib['stakedpine']=('works',m)
-def forecourt(lite=False):
+def forecourt(lite=False,planted=False):
     """lawn on two levels with a curved wall of boulders between them, two drives that climb to the porch, a path of flat stones, trained pines, the promenade along its foot"""
-    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(3); c=3. if lite else 1.; low=lambda X,Q:1.3*ease((np.abs(X)-31.)/5.); bushes(S,lite,R); stakedpine(S,lite,R)
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(3); c=3. if lite else 1.; low=lambda X,Q:1.3*ease((np.abs(X)-31.)/5.)
+    if planted: bushes(S,lite,R); stakedpine(S,lite,R); planting(S,g,lite,R); return S
     x=np.linspace(-19,19,3 if lite else 9); r=np.r_[-28.3,np.linspace(-26.,1.0,3 if lite else 9)]; X,Q=np.meshgrid(x,r); face(g,np.stack([X,y_(Q),FOOT-low(X,Q)],-1),'lawn',(0,0,1),smooth=True)
     r=np.r_[-28.3,np.arange(-27.,-.9,c),[-.5,0.,.5,.9,1.6,2.4],np.arange(3.,15.1,c),15.7,15.75,17.,18.,19.3]; t=np.linspace(0,1,8 if lite else 24)
     for s in(-1,1):
@@ -213,7 +214,9 @@ def forecourt(lite=False):
                 if z<.5 or R.random()<.92*k: B_.append([s*p[0],y_(p[1]),FOOT+z*(.6+.4*k),w*1.16,R.uniform(.7,1.05),R.uniform(.36,.50),np.degrees(np.arctan2(v[1],s*v[0]))+R.uniform(-14,14)])
                 u+=w*R.uniform(.92,1.04)
         for k in range(18): r0=-6+k*1.35; w=R.uniform(.7,1.3); s<0 and B_.append([s*(24.9+R.uniform(-.1,.3)),y_(r0),float(road(r0))-.12,w,R.uniform(.7,1.3),R.uniform(.45,.8),R.uniform(0,90)])
-    b=works.boulders(B_,5)[0 if lite else 1]; [g.merge(q_) for q_ in b.m.values()]
+    b=works.boulders(B_,5)[0 if lite else 1]; [g.merge(q_) for q_ in b.m.values()]; return S
+def planting(S,g,lite,R):
+    """azaleas and clipped box on the bank, trained pines on the lawn and the boxed pine at the top"""
     for s in(-1,1):
         for x_ in np.arange(6.6,13.4,.70):
             for r_ in np.arange(2.1,6.9,.68):
@@ -221,6 +224,6 @@ def forecourt(lite=False):
         [plant(S,'boxbush',s*x_,9.8+R.uniform(-.05,.05),.40,.78,R) for x_ in np.arange(7.8,14.9,.46)]
         dishpine(g,s*7.4,y_(23.5),-.08,2.2,3.5,lite,R)
     for x_,k in((-15.3,1.12),(-20.3,.95),(11.9,.90),(17.,1.0)): S.put('stakedpine',[T((x_,y_(26.2),-.04),rz=R.uniform(0,6.28),s=(k,k,k))])
-    boxpine(g,0,y_(.55),FOOT,lite,R); return S
-def forecourt_(): return forecourt(True),forecourt(),[pt('boxedpine',0,y_(.5),FOOT+1.8)]
+    boxpine(g,0,y_(.55),FOOT,lite,R)
+def forecourt_(planted=False): return forecourt(True,planted),forecourt(False,planted),[pt('boxedpine',0,y_(.5),FOOT+1.8)] if planted else []
 MAKE={'presidents_hall':hall_,'presidents_court':forecourt_}

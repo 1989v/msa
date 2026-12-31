@@ -91,13 +91,16 @@ def phoenix(S,g,at,lite,R):
         for i in range(n//4 if lite else n):
             u=R.uniform(0,L[-1]-.15); c=f(u)+R.normal(size=3)*[a*.5,a,b]; d=f(min(L[-1],u+.3))-f(max(0,u-.05)); d/=np.linalg.norm(d); v=d+R.normal(size=3)*.38; v/=np.linalg.norm(v); s=l*R.uniform(.6,1.2)*(1.4 if lite else 1); k=np.cross(v,R.normal(size=3)); k*=s*.16/np.linalg.norm(k); q=[c-v*s/2,c+k,c+v*s/2]; [rod(g,X(p),X(w),.030 if lite else .019,'zincwhite',3 if lite else 5) for p,w in zip(q[:-1],q[1:])]
     [rod(g,X(p),X(q),.02,'zincwhite',4) for p,q in(((-1.15,.05,5.5),(-1.62,0,5.42)),((-1.15,-.05,5.44),(-1.6,0,5.38)),((-1.1,0,5.6),(-.9,0,6.0)),((-1.05,0,5.6),(-.72,.08,5.92)),((-1.05,0,5.55),(-.6,-.08,5.8)))]
-def drive(lite,pines,court,posts,kerbs,gate_,lodge_,bird,quinces):
+def drive(lite,part,pines,court,posts,kerbs,gate_,lodge_,bird,quinces):
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(6); a=M(); lathe(a,[(.055,-.35),(.055,.50),(.045,.53),(0,.53)],6 if lite else 10,I['bogwood']); S.lib['stub']=('works',a)
-    for v in range(3): S.lib[f'domepine{v}']=('works',domepine(lite,v+2)); S.lib[f'redpine{v}']=('works',redpine(lite,v+3))
-    S.lib['quince']=('works',quince(lite))
-    for i,(x,y,z,w) in enumerate(pines): k=w/5.8; S.put(f'domepine{i%3}',[T((x,y,z),rz=i*1.7)@np.diag([k,k,k*(1.10,.94,1.02)[i%3],1.])]); lathe(g,[(w*.40,z-.10),(w*.39,z+.02),(w*.2,z+.07),(0,z+.08)],14,I['duff'],c=(x,y,0))
-    for i,(x,y,z,t,k) in enumerate(court): S.put(f'redpine{i%3}',[T((x,y,z),rz=np.radians(t),s=(k,k,k))])
-    [S.put('quince',[T((x,y,z),rz=t,s=(k,k,k))]) for x,y,z,t,k in quinces]
+    for v in range(3):
+        if part=='dome': S.lib[f'domepine{v}']=('works',domepine(lite,v+2))
+        if part=='red': S.lib[f'redpine{v}']=('works',redpine(lite,v+3))
+    if part=='red': S.lib['quince']=('works',quince(lite))
+    for i,(x,y,z,w) in enumerate(pines if part=='dome' else []): k=w/5.8; S.put(f'domepine{i%3}',[T((x,y,z),rz=i*1.7)@np.diag([k,k,k*(1.10,.94,1.02)[i%3],1.])]); lathe(g,[(w*.40,z-.10),(w*.39,z+.02),(w*.2,z+.07),(0,z+.08)],14,I['duff'],c=(x,y,0))
+    for i,(x,y,z,t,k) in enumerate(court if part=='red' else []): S.put(f'redpine{i%3}',[T((x,y,z),rz=np.radians(t),s=(k,k,k))]); lathe(g,[(1.3*k,z-.10),(1.25*k,z+.02),(.6*k,z+.06),(0,z+.07)],12,I['duff'],c=(x,y,0))
+    [S.put('quince',[T((x,y,z),rz=t,s=(k,k,k))]) for x,y,z,t,k in(quinces if part=='red' else [])]
+    if part!='built': return S
     for line_ in posts:
         S.put('stub',[T(p) for p in line_]); Q=np.array(line_)
         for p,q in zip(Q[:-1],Q[1:]): C=[p+(q-p)*u+[0,0,.42-.12*4*u*(1-u)] for u in((0,.5,1) if lite else (0,.25,.5,.75,1))]; [rod(g,a_,b_,.012,'canvas',3 if lite else 4) for a_,b_ in zip(C[:-1],C[1:])]
@@ -105,6 +108,6 @@ def drive(lite,pines,court,posts,kerbs,gate_,lodge_,bird,quinces):
         Q=np.array(line_)
         for p,q in zip(Q[:-1],Q[1:]): d=q-p; l=np.linalg.norm(d); n=max(1,int(round(l/(3. if lite else 1.)))); [box(g,(0,0,0),(l/n-.012,.16,.22),0,I['granite'],T=frame(p+d*(i+.5)/n,d/l,np.cross(UP,d/l),np.cross(d/l,np.cross(UP,d/l)))) for i in range(n)]
     gate(S,g,gate_,lite,R); lodge(g,lodge_,lite); phoenix(S,g,bird,lite,R); return S
-def drive_(**k):
-    p,b,q=k['pines'][k.get('tell',3)],k['bird'],k['gate_']; k.pop('tell',None); return drive(True,**k),drive(False,**k),[pt('domepine',p[0],p[1],p[2]+3.4),pt('phoenix',b[0],b[1],b[2]+4.6),pt('maingate',q[0],q[1],q[2]+3.6)]
+def drive_(part='built',**k):
+    p,b,q=k['pines'][k.get('tell',3)],k['bird'],k['gate_']; k.pop('tell',None); return drive(True,part,**k),drive(False,part,**k),{'dome':[pt('domepine',p[0],p[1],p[2]+3.4)],'built':[pt('phoenix',b[0],b[1],b[2]+4.6),pt('maingate',q[0],q[1],q[2]+3.6)]}.get(part,[])
 MAKE={'cheongnam_drive':drive_}
