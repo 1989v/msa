@@ -114,7 +114,11 @@ export function gableHouse(draw: Drawing, row: Int16Array) {
     if (framed) {
       for (const u of [0, length - 0.2]) beams.push([u, u + 0.2, z, eave]);
       beams.push([0, length, z, z + 0.2]);
-      for (const [u0, u1, h0, h1] of beams) if (h1 - h0 > 0.1 && u1 - u0 > 0.05) plain ? panel(u0, u1, h0, h1, dark, 0.03) : block(u0, u1, h0, h1, 0.035, dark);
+      for (const [u0, u1, h0, h1] of beams) {
+        if (h1 - h0 <= 0.1 || u1 - u0 <= 0.05) continue;
+        if (plain) panel(u0, u1, h0, h1, dark, 0.03);
+        else block(u0, u1, h0, h1, 0.035, dark);
+      }
       // Braces lean from the foot of the outer posts.
       for (let s = 0; s < storeys; s++) for (const [u, v] of [[0.2, 0.95], [length - 0.2, length - 0.95]]) if (s >= first) { const h = z + s * STOREY + 0.2, q: [number, number][] = [[u, h + 0.1], [u, h + 0.36], [v, h + 2.3], [v, h + 2.04]]; piece(v > u ? [q[0], q[3], q[2], q[1]] : q, dark, 0.03); }
     }

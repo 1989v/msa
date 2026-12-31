@@ -722,6 +722,16 @@ def pavedsquare(court=(),planters=(),step=5.2,seed=3):
         W=T((u,v,0),rz=float(r.uniform(-.2,.2))); box(g,(0,0,.42),(2.3,.95,.62),0,I['redroof'],T=W); [box(g,(0,0,h_),(2.42,1.07,.09),0,I['timber'],T=W) for h_ in(.14,.7)]; box(g,(0,0,.80),(2.1,.76,.22),0,I['lawn'],T=W)
         for _ in range(46): a_,b_=r.uniform(-1.02,1.02),r.uniform(-.36,.36); s_=float(r.uniform(.10,.2)); box(g,(a_,b_,.92+s_*.6),(s_,s_,s_*1.3),0,I['housepaint' if r.random()<.55 else 'lawn'],T=W@T(rz=float(r.uniform(0,3))),rnd=float((r.choice([2,5,11,15])+.5)/16))
     return S,None,[]
+def roundel(bands=(),n=56,z=.08):
+    """round paving on level ground, laid in rings with a granite kerb either side. bands: [inner radius, outer radius, material]"""
+    S=H.Scene(); g=S.g('b')
+    for a,b,m in bands:
+        r=np.linspace(a,b,max(2,int((b-a)/1.6)+1)); t=np.arange(n+1)/n*2*np.pi; P=[(q*np.cos(k),q*np.sin(k),z) for q in r for k in t]; w=n+1
+        F=[[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1] for i in range(len(r)-1) for j in range(n)]; g.add(P,F,[[(P[k][0],P[k][1]) for k in f] for f in F],I[m],.5)
+        for q in(a,b):
+            if q>.1:
+                E=[(c*np.cos(k),c*np.sin(k),h) for c,h in((q-.13,-.9),(q-.13,z+.05),(q+.13,z+.05),(q+.13,-.9)) for k in t]; g.add(E,[[c*w+j,(c+1)*w+j,(c+1)*w+j+1,c*w+j+1] for c in range(3) for j in range(n)],None,I['granite'],.5)
+    return S,None,[]
 def clockgate(w=8.5,d=8.3,eave=2.7,rise=6.1,tower=(2.6,-.7,3.3,14.2,4.3),arch_=(-10.2,1.4,7.2,8.0,4.9,5.3),brick='ocherbrick',seed=2):
     """brick arch and clock tower of a village square: a steep gabled shop with the tower rising through its roof, and an arched gate beside it joined by a wall. The square lies to the front (-y).
     tower: x, y, side, height, spire. arch_: x, y, width, height, width and height of its opening"""
@@ -1095,39 +1105,81 @@ def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=(
                     e0=P_[u_,t_]; m_=('leaf2','leaf')[int(r.random()<.35)]; s_=r.uniform(.3,.7)
                     for _ in range(int(14+34*s_)): tuft(G,e0+np.r_[s*B,0]*.10+r.normal(size=3)*[.55,.55,.34]*s_,r.uniform(.10,.19),m_,r)
     return S,None,[]
-def drowned(trees,stumps=(),reeds=(),seed=5,h=9.5):
-    """old broadleaf trees that stand in a pond: a short swollen trunk that is hollow and broken at the top, crooked limbs that turn sharply, one of them often reaching far out over the water, thin twigs with few leaves.
-    trees: [x, y, size, turn], stumps: [x, y, size, turn] of dead spikes, reeds: [x, y, number, spread]. The foot lies at the level of the water"""
+def hulk(m,R,top,snags,knots,hollows,seed=0,cell=.085,mat='bogwood',dead='oldbark',tip=.62):
+    """trunk of a very old tree cut out of a volume: stems grown together, burls, roots at the foot, broken leaders and hollows are one skin.
+    snags: [height it leaves the trunk, direction, lean, length, radius, bleached] of dead leaders, knots: [height, direction, radius, length] of rotten stubs with an open end, hollows: [height, direction, half width, half height]. Returns the axis of the trunk"""
+    unit_=lambda v:v/np.linalg.norm(v); r=np.random.default_rng(seed); up=max([top+.7]+[z+l*np.cos(q)+.6 for z,a,q,l,k,b in snags]); w=R*1.75+.5; w=max([w]+[abs(l*np.sin(q))+R+.4 for z,a,q,l,k,b in snags]); lo=np.array([-w,-w,-.9]); n=np.ceil((np.array([w,w,up])-lo)/cell).astype(int)+1; X,Y,Z=np.meshgrid(*[lo[k]+cell*np.arange(n[k]) for k in range(3)],indexing='ij')
+    nz=lambda a,b:(lambda v:(v/v.std()).astype(np.float32))(gaussian_filter(r.normal(size=n).astype(np.float32),(a/cell,a/cell,b/cell))); t=np.linspace(-1.,top+.6,12); ax=np.c_[gaussian_filter1d(r.normal(size=(12,2)),2.2,axis=0)*R*.55,t]; ax[:,:2]-=[np.interp(0,t,ax[:,k]) for k in(0,1)]; cx,cy=(np.interp(Z,t,ax[:,k]) for k in(0,1)); join=lambda a,b,k:np.maximum(a,b)+k*.25*np.maximum(1-np.abs(a-b)/k,0)**2
+    pr=R*np.interp(Z,[-.9,0,.45,1.2,top*.6,top*.85,top+.1],[1.20,1.14,1.02,.94,.92,1.02,.92]); F=pr*.80-np.hypot(X-cx,Y-cy); c=lambda a:np.array([np.cos(a),np.sin(a)]); near=lambda z:np.array([np.interp(z,t,ax[:,k]) for k in(0,1)])
+    for i in range(7):   # the stems it has grown together from
+        a=i/7*6.283+r.normal()*.22; k=r.uniform(.30,.46); tw=r.uniform(-.16,.22); F=join(F,pr*k*(1+.10*np.sin(Z*r.uniform(1.6,3.)+r.random()*6))-np.hypot(X-cx-pr*(1.03-k)*np.cos(a+tw*Z),Y-cy-pr*(1.03-k)*np.sin(a+tw*Z)),.16*R)
+    torn=nz(.075,.75); F=np.minimum(F,(top+(.26*nz(.22,.5)+.30*torn)*R-Z)*.8)
+    def bone(F,P_,rad,k):   # a limb of the same wood along the points P_
+        P_=np.asarray(P_,float); rad=np.asarray(rad,float); best=np.full(F.shape,-9.,np.float32)
+        for a,b,ra,rb in zip(P_[:-1],P_[1:],rad[:-1],rad[1:]): d=b-a; u=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1]+(Z-a[2])*d[2])/(d@d),0,1); best=np.maximum(best,ra+(rb-ra)*u-np.sqrt((X-a[0]-d[0]*u)**2+(Y-a[1]-d[1]*u)**2+(Z-a[2]-d[2]*u)**2))
+        return join(F,best,k) if k>0 else np.minimum(F,-best-k)
+    for i in range(6 if top>1 else 0):   # roots that run down into the water
+        a=i/6*6.283+r.normal()*.3; e=near(0); q=r.uniform(1.12,1.42)*R; F=bone(F,[[*(e+c(a)*R*.78),.95],[*(e+c(a+.12)*q*.86),.30],[*(e+c(a+r.normal()*.3)*q),-.25],[*(e+c(a+r.normal()*.4)*q*1.1),-.9]],np.array([.22,.27,.23,.2])*R,.20)
+    for i in range(9 if top>1 else 0): z=.4+(top*.95-.4)*r.random(); a=r.random()*6.283; k=r.uniform(.16,.34)*R; F=bone(F,[[*(near(z)+c(a)*R*.88),z],[*(near(z)+c(a)*R*.95),z+k]],[k,k*.8],.12)
+    holes=[]
+    for z,a,k,l in knots: a=np.radians(a); p=near(z); A=np.r_[p+c(a)*R*.50,z]; B=np.r_[p+c(a)*(R*.85+l*.75),z+l*.55]; F=bone(F,[A,A+(B-A)*.7,B],[k*1.10,k*.92,k*1.12],.20); u=(B-A)/np.linalg.norm(B-A); F=np.minimum(F,np.linalg.norm(B-A)-.05+.10*torn-((X-A[0])*u[0]+(Y-A[1])*u[1]+(Z-A[2])*u[2])); holes.append(([A+(B-A)*.45,B+u*.3],[k*.30,k*.78]))
+    tips=[]
+    for z,a,q,l,k,b in snags:
+        a=np.radians(a); p=np.r_[near(z)+c(a)*R*.35,z-.4]; d=np.r_[c(a)*np.sin(q),np.cos(q)]; P_=[p]; m_=6
+        for i in range(m_): d=d+np.r_[r.normal(size=2)*.16,0]; d/=np.linalg.norm(d); P_.append(P_[-1]+d*(l+.4)/m_)
+        P_=np.array(P_); u=unit_(P_[-1]-P_[-2]); o=P_[-1]-u*.45; keep=bone(np.full(F.shape,-9.,np.float32),np.r_[P_,[P_[-1]+u*.5]],k*np.interp(np.arange(m_+2),[0,1,m_-1,m_+1],[1.5,1.08,.86,tip]),.01); F=join(F,np.minimum(keep,.34*torn-((X-o[0])*u[0]+(Y-o[1])*u[1]+(Z-o[2])*u[2])),.22); s=np.r_[c(a+1.2),0]; holes.append((P_[3:]+s*k*.55+[0,0,.1],k*np.array([.03,.22,.34,.44]))); tips.append((P_,k,b))
+    for z,a,u,v in hollows: a=np.radians(a); p=near(z)+c(a)*R*.98; x=(X-p[0])*np.sin(a)-(Y-p[1])*np.cos(a); y=(X-p[0])*np.cos(a)+(Y-p[1])*np.sin(a); F=np.minimum(F,(np.sqrt((x/u)**2+(y/(R*.62))**2+((Z-z)/v)**2)-1)*u)
+    F=F+(.06-np.abs(nz(.10,.80))*.085)+nz(.26,.34)*.070+torn*.022
+    for P_,k in holes: F=bone(F,P_,k,0.)
+    from scipy.ndimage import label,binary_dilation
+    L,k_=label(F>.035); big=np.argmax(np.bincount(L.ravel())[1:])+1; F=np.where(binary_dilation(L==big,iterations=2),F,np.minimum(F,-.02)); L,k_=label(F>0); big=np.argmax(np.bincount(L.ravel())[1:])+1; F=np.where((L==big)|(L==0),F,-.02); V,Q=nets(F,lo,cell)   # chips that hang by a thread fall away
+    u_,inv=np.unique(Q,return_inverse=True); V=V[u_]; Q=inv.reshape(-1,4); C=V[Q].mean(1); e=np.array([near(z) for z in C[:,2]]); th=np.arctan2(C[:,1]-e[:,1],C[:,0]-e[:,0]); va=np.array([near(z) for z in V[:,2]]); tv=np.arctan2(V[:,1]-va[:,1],V[:,0]-va[:,0])[Q]; tv=tv+2*np.pi*np.round((th[:,None]-tv)/(2*np.pi)); uv=np.stack([V[Q][:,:,2],tv*R],2); kind=np.full(len(Q),I[mat])
+    G=np.full(len(V),-1.)   # how far a point lies inside the bleached wood of a dead leader; squares on its edge are cut along the edge
+    for P_,k,b in tips:
+        if b: d=np.min([np.linalg.norm(V-(p+(q-p)*u),axis=1) for p,q in zip(P_[:-1],P_[1:]) for u in(0,.25,.5,.75,1)],0); sl=nz(.13,.95)[tuple(np.clip(np.round((V-lo)/cell).astype(int),0,n-1).T)]; G=np.maximum(G,np.minimum(k*1.55-d,V[:,2]-top*1.10+.30*sl))
+    side=(G[Q]>0).sum(1); kind[side==4]=I[dead]; whole=(side==0)|(side==4); FQ=Q[whole].tolist(); FU=list(uv[whole]); FK=kind[whole].tolist(); new={}; more=[]
+    for q,t_ in zip(Q[~whole],uv[~whole]):
+        half={True:([],[]),False:([],[])}
+        for i in range(4):
+            a,b=int(q[i]),int(q[(i+1)%4]); ga,gb=G[a]>0,G[b]>0; half[bool(ga)][0].append(a); half[bool(ga)][1].append(t_[i])
+            if ga!=gb:
+                w_=G[a]/(G[a]-G[b]); key=(min(a,b),max(a,b))
+                if key not in new: new[key]=len(V)+len(more); more.append(V[a]+(V[b]-V[a])*w_)
+                for g in(True,False): half[g][0].append(new[key]); half[g][1].append(t_[i]+(t_[(i+1)%4]-t_[i])*w_)
+        for g,(f_,x_) in half.items():
+            if len(f_)>2: FQ.append(f_); FU.append(np.array(x_)); FK.append(I[dead] if g else I[mat])
+    m.add(np.r_[V,np.array(more).reshape(-1,3)],FQ,FU,FK,.5,True); return ax
+def drowned(trees,stumps=(),reeds=(),seed=5,h=10.5,near=27.):
+    """old broadleaf trees that stand in a pond: a gnarled trunk, hollow and broken, whose slender living limbs fork again and again into a high fan of twigs.
+    trees: [x, y, size, turn], stumps: [x, y, size, turn] of dead spikes, reeds: [x, y, number, spread]. The foot lies at the level of the water. Trees farther than `near` from the middle are lighter"""
     S=H.Scene(); rr=np.random.default_rng(seed)
-    def limb(m,r,p,d,l,rad,lv,mat):
-        n=(11,7,4)[lv]; P_=[np.asarray(p,float)]; d=np.asarray(d,float)/np.linalg.norm(d); w=r.normal(size=3)
-        for i in range(n):
-            w=w*.45+r.normal(size=3)*(.62,.60,.40)[lv]; d=d+w*[1,1,.75]*.62+[0,0,(.10,.12,.10)[lv]]; d/=np.linalg.norm(d); P_.append(P_[-1]+d*l/n)
-        P_=np.array(P_); t=np.linspace(0,1,n+1); branch(m,P_,rad*(1-(.80,.84,.75)[lv]*t**.8),(9,5,3)[lv],mat if lv<1 else 'bogwood',groove=(.10,.0,.0)[lv],seed=int(r.integers(1e6)),burl=(3,0,0)[lv])
-        return P_,d
-    def leaves(m,r,P_,n):   # leafy shoots that leave the twig along its length
-        for _ in range(n): u=r.uniform(.25,1.)*(len(P_)-1); j=min(int(u),len(P_)-2); q=P_[j]+(P_[j+1]-P_[j])*(u-j); d=P_[j+1]-P_[j]; d=d/np.linalg.norm(d)+r.normal(size=3)*.62; d/=np.linalg.norm(d); k=r.uniform(.17,.28); spray(m,q+d*k*[1,1,.6],d,k,r,'sprig',.8)
-    for v in range(5):
-        m,c=M(),M(); r=np.random.default_rng(seed*10+v); top=(3.6,2.9,4.5,3.2,4.0)[v]; R=(.62,.76,.50,.68,.56)[v]; n=15; t=np.linspace(0,1,n); z=-1.6+(top+1.6)*t; lean=r.normal(size=2)*.32
-        C=np.c_[lean[0]*np.clip(z,0,9)/3+gaussian_filter1d(r.normal(size=n),2.)*.55,lean[1]*np.clip(z,0,9)/3+gaussian_filter1d(r.normal(size=n),2.)*.55,z]; C[:,:2]-=np.array([np.interp(0,z,C[:,k]) for k in(0,1)]); rad=R*np.interp(z,[-1.6,-.2,.25,.8,1.6,top*.72,top*.93,top],[1.95,1.60,1.36,1.10,.96,1.08,1.0,.72]); branch(m,C,rad,19,'bogwood',groove=.20,seed=seed+v,burl=11); e=C[-1]
-        for i in range(9):   # the broken rim of the hollow trunk
-            a=i/9*6.283+r.random()*.4; o=np.array([np.cos(a),np.sin(a),0]); q=e+o*R*.66-[0,0,.35]; k=r.uniform(.5,1.35); branch(m,[q,q+o*r.uniform(-.05,.14)+[0,0,k*.55],q+o*r.uniform(-.12,.20)+[0,0,k]],[R*.34,R*.25,.03],5,'bogwood',seed=i)
-        for i in range((2,1,2,1,2)[v]):   # dead leaders bleached by the weather
-            a=r.random()*6.283; d=np.array([np.cos(a)*.42,np.sin(a)*.42,1.]); P_=[e-[0,0,.5]]
-            for j in range(5): P_.append(P_[-1]+(d+r.normal(size=3)*.22)*r.uniform(.42,.62)*(1.25 if i else .9))
-            branch(m,P_,R*np.array([.46,.40,.34,.27,.19,.03])*(1 if i else .85),7,'bogwood',groove=.22,seed=40+i,burl=2)
-        k=(5,4,4,5,4)[v]
-        for i in range(k):
-            a=i*6.283/k+r.normal()*.35; far=i==0 and v in(1,3,4); el=.18 if far else r.uniform(.55,1.15); q=C[int(n*(.70 if far else r.uniform(.74,.93)))]; o=np.array([np.cos(a),np.sin(a),0]); L=r.uniform(6.2,7.6) if far else r.uniform(3.9,5.6); P_,d=limb(m,r,q+o*R*.35,o*np.cos(el)+[0,0,np.sin(el)],L,R*(.46 if far else r.uniform(.32,.44)),0,'bogwood')
-            for u in np.linspace(.22,1.,8 if far else 7):   # side limbs, and twigs on those
-                j=min(int(u*(len(P_)-1)),len(P_)-1); b=r.random()*6.283; dd=np.array([np.cos(b),np.sin(b),r.uniform(.15,1.2)])+d*.5+o*.35; Q_,d1=limb(m,r,P_[j],dd,r.uniform(1.5,2.9)*(1.15-.35*u),R*.115*(1.2-.6*u),1,'bogwood')
-                for w in(.45,.7,1.):
-                    jj=min(int(w*(len(Q_)-1)),len(Q_)-1); T_,_=limb(m,r,Q_[jj],r.normal(size=3)*[1,1,.55]+[0,0,.45]+d1*.6,r.uniform(.7,1.5),.022,2,'bogwood'); full=r.random()>.22
-                    if full: leaves(c,r,T_,9)
-        S.lib[f'drowned{v}']=('m',m); S.lib[f'willowleaf{v}']=('m',c)
-    for v in range(3):   # what is left of trees that have gone
-        m=M(); r=np.random.default_rng(seed+90+v); lean=(.55,.18,.85)[v]; k=(2.1,2.6,1.3)[v]; t=np.linspace(0,1,8)[:,None]; P_=np.c_[t*lean*k,t*0,t*k*1.5-k*.5]+gaussian_filter1d(r.normal(size=(8,3)),1.,axis=0)*.12; branch(m,P_,.40*np.interp(t[:,0],[0,.35,.7,.9,1],[1.5,1.15,.75,.5,.06]),9,'bogwood',groove=.30,seed=v,burl=4); branch(m,P_[3:6]+[.18,.10,0],[.24,.17,.02],6,'bogwood',groove=.2,seed=v+5); S.lib[f'spike{v}']=('m',m)
-    for i,(x,y,k,a) in enumerate(trees): [S.put(f'{q}{i%5}',[T((x,y,0),rz=np.radians(a),s=k*h/9.5)]) for q in('drowned','willowleaf')]
+    FORM=[dict(R=.80,top=3.5,snags=[(3.2,150,.34,3.3,.30,1),(3.3,-20,.30,3.4,.34,0)],knots=[(2.75,150,.50,1.35),(2.7,-28,.44,1.05)],hollows=[(1.6,-100,.26,.62)],limbs=[(100,.95),(200,.70),(-60,.80),(20,.78),(-130,1.05)],far=None),
+          dict(R=.66,top=4.1,snags=[(3.9,60,.12,2.1,.30,0)],knots=[(3.2,190,.42,1.1)],hollows=[(2.2,-60,.20,.70)],limbs=[(80,1.15),(-20,.80),(-110,.85),(170,.95)],far=(150,.34,6.6)),
+          dict(R=.72,top=3.0,snags=[(2.7,-150,.42,2.6,.32,1)],knots=[(2.3,20,.45,1.15),(2.4,110,.38,.9)],hollows=[(1.3,70,.30,.50)],limbs=[(-70,.85),(60,.80),(170,.75),(-10,1.05),(120,1.1)],far=None),
+          dict(R=.62,top=4.4,snags=[(4.1,-90,.20,2.6,.26,1),(3.8,100,.55,1.5,.24,0)],knots=[(3.4,-30,.40,1.0)],hollows=[(2.5,160,.18,.80)],limbs=[(30,.90),(140,.85),(-60,1.0),(-160,.80)],far=(-20,.28,6.0))]
+    unit=lambda v:v/np.linalg.norm(v)
+    def grow(m,c,r,p,d,l,rad,lv,last,dome,leaf):   # a limb that forks again and again; past the skin of the dome (middle, half width, half height) it turns along it
+        n=(5,4,3,2,1,1,1)[lv]; P_=[np.asarray(p,float)]; ds=np.array([dome[3],dome[3],dome[4]])
+        for i in range(n): q=(P_[-1]-dome[:3])/ds; e=np.linalg.norm(q); d=unit(d+r.normal(size=3)*(.20,.22,.24,.24,.20,.2,.2)[lv]+[0,0,(.16,.10,.06,.03,0,0,0)[lv]]-(q/ds/np.linalg.norm(q/ds))*max(e-.86,0)*3.2); P_.append(P_[-1]+d*l/n)
+        two=lv<last; r1=max(rad*(.74 if two else .5),.0055); branch(m,P_,np.linspace(rad,r1,n+1),(7,6,4,3,3,3,3)[lv],'bogwood',groove=.06 if lv<2 else 0.,seed=int(r.integers(1e6)),burl=1 if lv<1 else 0)
+        if two:
+            x=unit(np.cross(d,r.normal(size=3))); a=r.uniform(.28,.46); b=r.uniform(.42,.76); grow(m,c,r,P_[-1],d*np.cos(a)+x*np.sin(a),l*r.uniform(.74,.88),r1*.88,lv+1,last,dome,leaf); grow(m,c,r,P_[-1],d*np.cos(b)-x*np.sin(b),l*r.uniform(.66,.84),r1*r.uniform(.66,.80),lv+1,last,dome,leaf)
+            for q in([P_[n//2]] if 0<lv<4 else [])+([P_[2]] if lv==1 else []): x=unit(np.cross(d,r.normal(size=3))); grow(m,c,r,q,d*.6+x*.8+[0,0,.15],l*.66,rad*.40,min(lv+2,last),last,dome,leaf)
+        if lv>=last-1:
+            for _ in range(leaf if lv==last else (leaf+1)//2): u=r.uniform(.1,1.)*n; j=min(int(u),n-1); q=P_[j]+(P_[j+1]-P_[j])*(u-j); e=unit(unit(P_[j+1]-P_[j])+r.normal(size=3)*.95); k=r.uniform(.11,.17)*(1 if last>4 else 2.0); spray(c,q+e*k*[1,1,.8],e,k,r,'sprig',.8)
+    for v,f in enumerate(FORM):
+        for hi in(1,0)[:2 if v<2 else 1]:
+            m,c=M(),M(); r=np.random.default_rng(seed*10+v); ax=hulk(m,f['R'],f['top'],f['snags'],f['knots'],f['hollows'],seed=seed*7+v,cell=.092 if hi else .19); at=lambda z:np.r_[[np.interp(z,ax[:,2],ax[:,k]) for k in(0,1)],z]; dome=np.r_[at(f['top'])[:2],f['top']+2.3,4.7,4.6]
+            for i,(a,el) in enumerate(f['limbs']): a=np.radians(a); o=np.array([np.cos(a),np.sin(a),0]); z=f['top']*r.uniform(.74,.97); grow(m,c,r,at(z)+o*f['R']*.62,o*np.cos(el)+[0,0,np.sin(el)],r.uniform(1.55,1.95),r.uniform(.14,.19),0,6 if hi else 4,dome,5 if hi else 6)
+            if f['far']:   # one bough reaches far out over the water and lifts its shoots from there
+                a,el,l=f['far']; a=np.radians(a); o=np.array([np.cos(a),np.sin(a),0]); d=o*np.cos(el)+[0,0,np.sin(el)+.35]; P_=[at(f['top']*.80)+o*f['R']*.4]
+                for i in range(9): d=unit(d+r.normal(size=3)*[.30,.30,.24]-[0,0,.07]+o*.12); P_.append(P_[-1]+d*l/9)
+                branch(m,P_,.25*np.linspace(1.1,.28,10),9,'bogwood',groove=.12,seed=v,burl=3)
+                for j in(3,4,5,6,7,8,9): e=unit(r.normal(size=3)*[.8,.8,.2]+[0,0,.85]+o*.3); grow(m,c,r,P_[j],e,r.uniform(.8,1.1),.070-.004*j,2,6 if hi else 4,np.r_[P_[j]+[0,0,.6],2.,2.2],5 if hi else 6)
+            S.lib[f'drowned{v}{"n" if hi else "f"}']=('m',m); S.lib[f'willowleaf{v}{"n" if hi else "f"}']=('m',c)
+    for v in range(3):   # what is left of trees that have gone: a leaning slab that ends in splinters
+        m=M(); hulk(m,(.34,.40,.30)[v],-.25,[(.05,0,(.48,.20,.75)[v],(2.3,2.7,1.8)[v],(.40,.46,.34)[v],0)],[],[],seed=seed+60+v,cell=.10,tip=.24); S.lib[f'spike{v}']=('m',m)
+    for i,(x,y,k,a) in enumerate(trees): [S.put(f'{q}{i%4}n' if np.hypot(x,y)<near else f'{q}{i%2}f',[T((x,y,0),rz=np.radians(a),s=k*h/10.5)]) for q in('drowned','willowleaf')]
     for i,(x,y,k,a) in enumerate(stumps): S.put(f'spike{i%3}',[T((x,y,0),rz=np.radians(a),s=k)])
     if len(reeds):
         m=M(); r=np.random.default_rng(seed+7)
@@ -1165,10 +1217,11 @@ def nets(F,o,c):
         for i,j in((1,1),(0,1),(0,0),(1,0)): k=ix.copy(); k[:,b]-=i; k[:,d]-=j; q.append(id_[tuple(k.T)])
         q=np.stack(q,1); Q.append(np.where(up[:,None],q,q[:,::-1]))
     return V,np.concatenate(Q)
-def skerry(ring,spots=(),h=10.,cell=1.5,size=3.,edge=(3.,9.),lean=.12,horns=(),pillars=(),holes=(),shafts=(),bed=1.2,thick=(2.4,6.5),dip=(.03,-.02),ribs=1.,turf=(.30,14.),mat='crag',green='turfcrag',seed=3,surf=.8,deep=2.5,tufts=0):
+def skerry(ring,spots=(),h=10.,cell=1.5,size=3.,edge=(3.,9.),lean=.12,horns=(),pillars=(),holes=(),shafts=(),bed=1.2,thick=(2.4,6.5),dip=(.03,-.02),ribs=1.,turf=(.30,14.),mat='crag',green='turfcrag',seed=3,surf=.8,deep=2.5,tufts=0,joints=None,sea=None):
     """island of rock inside a mapped shoreline, heights above the sea. spots: x, y, z that the ground passes through; horns: x, y, height, radius of broken teeth on a ridge; pillars: x, y, z, radius below, radius above of upright stacks;
-    holes: x0, y0, x1, y1, floor, width, height of passages; shafts: x, y, radius below, z below, radius above, z above of pits open to the sky; turf: the gentlest slope that stays bare and the height below which nothing grows"""
-    import fast_simplification as fs; from shapely.geometry import Polygon; from shapely import contains_xy,distance,points; from scipy.ndimage import map_coordinates,maximum_filter; from scipy.interpolate import RBFInterpolator
+    holes: x0, y0, x1, y1, floor, width, height of passages; shafts: x, y, radius below, z below, radius above, z above of pits open to the sky; turf: the gentlest slope that stays bare and the height below which nothing grows;
+    joints: width, height, lean east, lean north, push, groove of the upright blocks into which granite is split; sea: how far the sea lies below the site's zero, for materials that darken at the waterline"""
+    import fast_simplification as fs; from shapely.geometry import Polygon; from shapely import contains_xy,distance,points; from scipy.ndimage import map_coordinates,maximum_filter,binary_opening,binary_dilation; from scipy.interpolate import RBFInterpolator; from scipy.spatial import cKDTree
     r=np.random.default_rng(seed); P=Polygon(np.asarray(ring,float)).buffer(0); P=P if P.geom_type=='Polygon' else max(P.geoms,key=lambda g:g.area); q=np.array(P.exterior.coords)[:-1]; lat=gaussian_filter(r.normal(size=(64,64,64)),2.,mode='wrap'); lat/=lat.std()
     n3=lambda x,y,z,w,o=0.:map_coordinates(lat,[(np.asarray(x)*8/w+o*7.3)%64,(np.asarray(y)*8/w+o*3.1)%64,(np.asarray(z)*8/w+o*5.7)%64],order=1,mode='grid-wrap')
     L=P.length; k=max(12,int(L/(3.5*cell+4))); sh=np.array([P.exterior.interpolate(t).coords[0] for t in np.arange(k)*L/k]); e_=gaussian_filter1d(r.random(k),1.2,mode='wrap'); e_=(e_-e_.min())/np.ptp(e_); sp=np.array(spots if len(spots) else [[*P.representative_point().coords[0],h]],float); top=max(sp[:,2].max(),h if not len(spots) else 0)+6+max([t[2]*.6 for t in horns] or [0]); top=max([top]+[t[2]+5 for t in pillars])
@@ -1183,19 +1236,25 @@ def skerry(ring,spots=(),h=10.,cell=1.5,size=3.,edge=(3.,9.),lean=.12,horns=(),p
     i,j,l=np.nonzero(w_); x,y,zz=X[i,j],Y[i,j],z[l]; tk=[]
     while sum(tk)<top+80: tk.append(r.uniform(*thick)*(1.7 if r.random()<.2 else 1))
     zb=np.cumsum(tk)-40; hb=r.uniform(-1,1,len(tk)); tab=np.arange(-40,top+40,.25); bd=gaussian_filter1d(hb[np.minimum(np.searchsorted(zb,tab),len(hb)-1)],1.3); zq=zz+dip[0]*x+dip[1]*y+2.2*n3(x,y,0*x,70.,1); low=np.clip(1.25-zz/max(.45*top,1)*.7,.35,1); st=np.clip(S_[i,j]/1.2,.2,1)
-    rg=lambda w,o_:1-2*np.abs(n3(x,y,zz*.22,w,o_)); s_=min(1.,(top/60)**.5); a=bed*low*np.interp(zq,tab,bd)*st+ribs*s_*st*(3.0*rg(62.,2)+1.9*rg(27.,3)+1.0*rg(12.,4))+s_*(.8*n3(x,y,zz,15.,5)+.45*n3(x,y,zz,6.5,6))
+    rg=lambda w,o_:1-2*np.abs(n3(x,y,zz*.22,w,o_)); s_=min(1.,(top/60)**.5); a=bed*low*np.interp(zq,tab,bd)*st+ribs*s_*st*(3.0*rg(62.,2)+1.9*rg(27.,3)+1.0*rg(12.,4))+s_*(.35 if joints else 1.)*(.8*n3(x,y,zz,15.,5)+.45*n3(x,y,zz,6.5,6))
+    if joints:   # leaning blocks, each standing a little further out or in than its neighbours and facing its own way, with an open joint between them; small blocks inside the big ones
+        w0,h0,tx,ty,push,gv=joints; ax_=np.array([tx,ty,1.])/np.sqrt(tx*tx+ty*ty+1); e1=np.cross([0,1.,0],ax_); e1/=np.linalg.norm(e1); e2=np.cross(ax_,e1); P3=np.c_[x+.14*w0*n3(x,y,zz,w0*2.2,21),y+.14*w0*n3(x,y,zz,w0*2.2,22),zz]
+        for f_,p_ in((1.,1.),(.45,.42)):
+            q_=np.c_[P3@e1/(w0*f_),P3@e2/(w0*.62*f_),P3@ax_/(h0*f_)]; lo_=np.floor(q_.min(0)).astype(int)-1; n_=np.ceil(q_.max(0)).astype(int)+2-lo_; sd=np.stack(np.meshgrid(*[np.arange(v) for v in n_],indexing='ij'),-1).reshape(-1,3)+lo_+r.uniform(.08,.92,(int(np.prod(n_)),3)); dd,ii=cKDTree(sd).query(q_,k=2,workers=4); a=a+push*p_*(r.uniform(-1,1,len(sd))[ii[:,0]]+np.clip(((q_-sd[ii[:,0]])*(r.normal(size=(len(sd),3))*[1.5,1.,1.1])[ii[:,0]]).sum(1),-1.3,1.3)-1.1*gv*np.clip(1-(dd[:,1]-dd[:,0])/(.34 if f_==1 else .30),0,1)**1.6)
     for x_,y_,zt,r0,r1 in pillars: a=a*np.interp(np.hypot(x-x_,y-y_),[max(r0,r1)*.8,max(r0,r1)*1.5],[.45,1])   # a slim stack would be eaten through by the gullies of the big faces
-    fv=np.minimum(F[i,j,l]+a,maximum_filter(H_,footprint=np.hypot(*np.mgrid[-4:5,-4:5])*cell<=5.5)[i,j]+.8+.9*n3(x,y,0*x,9.,11)-zz)   # nothing grows higher than the ground beside it
+    fv=np.minimum(F[i,j,l]+a,maximum_filter(H_,footprint=np.hypot(*np.mgrid[-4:5,-4:5])*cell<=5.5)[i,j]+.8+(.7*joints[4] if joints else 0)+.9*n3(x,y,0*x,9.,11)-zz)   # nothing grows higher than the ground beside it
     rag=.7*n3(x,y,zz,7.,8)
     for x0,y0,x1,y1,zf,w,hh in holes: d_=np.array([x1-x0,y1-y0],float); L_=np.linalg.norm(d_); d_/=L_; t=(x-x0)*d_[0]+(y-y0)*d_[1]; u=(y-y0)*d_[0]-(x-x0)*d_[1]; v=np.maximum(zz-zf,0); fv=np.minimum(fv,np.where((t>-3)&(t<L_+3),np.maximum((np.hypot(u/(w/2),v/hh)-1)*min(w/2,hh),np.maximum(-t,t-L_)*.8)+rag*min(1,w/9),99))
     for x_,y_,r0,z0,r1,z1 in shafts: fv=np.minimum(fv,np.maximum(np.hypot(x-x_,y-y_)-np.interp(zz,[z0,z1],[r0,r1]),z0-zz)+rag*1.6)
     F[i,j,l]=fv
+    if joints:   # blades and needles left standing between two blocks: whatever reaches further than a cell past the thick part of the rock
+        m=F>0; k3=np.ones((3,3,1),bool); F=gaussian_filter(np.where(m&~binary_dilation(binary_opening(m,k3),np.ones((3,3,3),bool)),-.3*cell,F),.4)
     V,Q=nets(F,o,cell); f=np.r_[Q[:,[0,1,2]],Q[:,[0,2,3]]]; f=f[~(V[f][...,2]<-deep).all(1)]; w=V[f]; ar=np.linalg.norm(np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]),axis=1).sum()/2; goal=ar/(.43*size*size); v2,f2=fs.simplify(V.astype(np.float32),f.astype(np.int32),float(np.clip(1-goal/len(f),0,.98))) if goal<len(f)*.97 else (V,f)
     import trimesh; t_=trimesh.Trimesh(v2,f2,process=True); cc=trimesh.graph.connected_components(t_.face_adjacency,nodes=np.arange(len(t_.faces)),min_len=1); keep=np.concatenate([c for c in cc if len(c)>max(12,.004*len(t_.faces))]); v2,f2=np.asarray(t_.vertices),np.asarray(t_.faces)[keep]
     w=v2[f2]; fn=np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]); an=np.linalg.norm(fn,axis=1); f2=f2[an>1e-4]; fn=fn[an>1e-4]/an[an>1e-4][:,None]; c=v2[f2].mean(1); vn=np.zeros_like(v2); [np.add.at(vn,f2[:,a_],fn) for a_ in range(3)]; vn/=np.linalg.norm(vn,axis=1)[:,None]+1e-9
     big=n3(c[:,0],c[:,1],c[:,2],26.,9); fine=n3(c[:,0],c[:,1],c[:,2],7.,10); mz=vn[f2][...,2].mean(1)*.5+fn[:,2]*.5; gr=(mz>turf[0]+.12*big+.12*fine)&(c[:,2]>turf[1]*(1+.35*big)); kind=np.where(gr,I[green],I[mat])
     crease=(fn[:,None]*vn[f2]).sum(2)<.80; ax=np.abs(fn).argmax(1)*2+(np.take_along_axis(fn,np.abs(fn).argmax(1)[:,None],1)[:,0]>0); key=np.where(crease,1+ax[:,None],0); u_,inv=np.unique(np.c_[f2.ravel(),key.ravel()],axis=0,return_inverse=True); f3=inv.reshape(-1,3); S=H.Scene(); g=S.g('b')
-    g.add(v2[u_[:,0]],f3.tolist(),[np.zeros((3,2))]*len(f3),kind,.5,True)
+    g.add(v2[u_[:,0]],f3.tolist(),[np.zeros((3,2))]*len(f3),kind,.5 if sea is None else sea/20,True)
     if surf:   # water broken white along the foot, wide in some places and gone in others
         s=np.arange(0,L,1.6 if L<300 else 2.4); C=np.array([P.exterior.interpolate(t).coords[0] for t in s]); C=gaussian_filter1d(C,1.,axis=0,mode='wrap'); T_=np.roll(C,-1,0)-np.roll(C,1,0); T_/=np.linalg.norm(T_,axis=1)[:,None]+1e-9; N_=np.c_[T_[:,1],-T_[:,0]]*(1 if P.exterior.is_ccw else -1); q_=gaussian_filter1d(r.normal(size=len(s)),1.6,mode='wrap'); q_/=q_.std(); q2=gaussian_filter1d(r.normal(size=len(s)),7.,mode='wrap'); q2/=q2.std()+1e-9; wd=np.clip(surf*(.9+.8*q2+.6*q_),0,surf*3)
         for lay,(b0,b1) in enumerate(((-2.5,.55),(.72,.9))):
@@ -1227,6 +1286,50 @@ def quay(ring,top=2.6,t=1.2,piles=6.5,deep=2.5,kerb=.3,roads=(),gate=()):
             box(g,(0,0,0),(L/m-1.1,.42,kerb),.03,I['white' if i%2 else 'concrete'],T=T((*(c+n*.3),top+kerb/2),rz=rz)); box(g,(0,0,0),(.5,.3,t+.35),.05,I['blackmetal'],T=T((*(c-n*.13),top-t/2),rz=rz)); p=c+n*1.1; lathe(g,[(.22,top),(.18,top+.42),(.28,top+.5),(.26,top+.62),(.05,top+.66)],10,I['blackmetal'],c=(*p,0)) if i%2==0 else None
     for w_ in roads: s_,C,d,N=run(w_['path'],2.); w=w_.get('w',3.2); slab(g,C,N,w,float(C[:,2].max())+deep,'concrete'); [parapet(g,C+N*e*(w/2-.15),1.05,'white',1,(1.,.55),.035,4) for e in(-1,1)] if w_.get('rail',1) else None
     return S,None,[]
+def archspan(a,b,w=2.5,drop=4.6,camber=.8,foot=6.,color='white',rib='steel',deck='pine'):
+    """footbridge on two pipe arches that carry the deck from below through raking struts. a, b: ends of the deck in space; drop: depth of the springings under the deck; foot: depth of the abutments"""
+    S=H.Scene(); g=S.g('b'); a,b=np.asarray(a,float),np.asarray(b,float); L=np.hypot(*(b-a)[:2]); n=max(12,int(L/1.6)); u=np.linspace(0,1,n+1); C=a+(b-a)*u[:,None]; C[:,2]+=camber*4*u*(1-u); d=(b-a)*[1,1,0]/L; N=np.array([-d[1],d[0],0]); NN=np.broadcast_to(N,C.shape)
+    slab(g,C,NN,w,.16,deck,color); A=C.copy(); A[:,2]-=.75+(drop-.75)*(2*u-1)**2
+    for e in(-1,1):
+        E=C+N*e*(w/2+.06); [box(g,(0,0,0),(np.linalg.norm(q-p)+.02,.10,.52),0,I[color],T=frame((p+q)/2-[0,0,.24],(q-p)/np.linalg.norm(q-p),N,UP)) for p,q in zip(E[:-1],E[1:])]; R_=A+N*e*w*.33; [rod(g,p,q,.21,rib,8) for p,q in zip(R_[:-1],R_[1:])]
+        T_=C+N*e*w*.33-[0,0,.42]; [rod(g,p,q,.09,rib,5) for p,q in zip(T_[:-1],T_[1:])]
+        for i in range(2,n-1,2):
+            if A[i,2]<C[i,2]-1.15: rod(g,R_[i],T_[i],.075,rib,5); j=i+2 if u[i]<.5 else i-2; rod(g,R_[i],T_[j],.06,rib,4)
+        P_=C+N*e*(w/2-.08); parapet(g,P_,1.2,rib,1,(1.,.84,.68,.52,.36,.2),.022)
+    [rod(g,A[i]-N*w*.33,A[i]+N*w*.33,.09,rib,5) for i in range(2,n-1,2)]
+    for c,s_ in((C[0],1),(C[-1],-1)): W=frame(c,d*s_,np.cross(UP,d*s_),UP); box(g,(-.7,0,-foot/2-.2),(2.4,w+.9,foot),.06,I['concrete'],T=W); box(g,(.75,0,-drop-.9),(1.5,w+.7,1.9),.06,I['concrete'],T=W)
+    return S,None,[]
+def octagon(r,rot=np.pi/8): a=np.arange(8)*np.pi/4+rot; return np.c_[np.cos(a),np.sin(a)]*r
+def candle_tower(h=24.,door=0.):
+    """white octagonal lighthouse of the eighties: straight shaft on spreading buttresses, broad gallery like the dish of a candlestick, glazed lantern under a ribbed dome"""
+    from landmarks import window
+    S=H.Scene(); g=S.g('tower'); k=h/24.; e=lambda *P:lathe(g,[(r*k/np.cos(np.pi/8),z*k) for r,z in P],8,I['white'],smooth=False,rot=np.pi/8)
+    e((7.6,-1.),(7.6,.35)); e((5.45,.35),(5.2,4.),(4.75,18.2)); e((4.75,18.2),(5.5,18.7),(6.6,19.2),(6.6,19.6),(0.,19.6)); e((3.2,19.6),(3.2,20.2)); lathe(g,[(2.95*k,20.2*k),(2.95*k,22.1*k)],16,I['glass'],smooth=False); lathe(g,[(3.3*k,22.1*k),(3.3*k,22.3*k),(2.9*k,22.75*k),(1.9*k,23.3*k),(.7*k,23.65*k),(.35*k,23.75*k),(.3*k,24.2*k),(.05*k,24.4*k)],24,I['white'])
+    for a in np.arange(16)*np.pi/8: c=np.array([np.cos(a),np.sin(a)])*2.98*k; rod(g,(*c,20.2*k),(*c,22.1*k),.05,'white',4)
+    q=octagon(6.4*k/np.cos(np.pi/8)); [rod(g,(*(q[i]+(q[(i+1)%8]-q[i])*t),19.6*k),(*(q[i]+(q[(i+1)%8]-q[i])*t),20.65*k),.03,'steel',4) for i in range(8) for t in np.arange(4)/4]; [rod(g,(*q[i],z*k),(*q[(i+1)%8],z*k),.03,'steel',4) for i in range(8) for z in(20.,20.32,20.65)]; rod(g,(-2.6*k,2.6*k,19.6*k),(-2.6*k,2.6*k,25.4*k),.05,'steel',5)
+    for i in range(8):   # fins run out from the corners at the foot
+        a=np.pi/8+i*np.pi/4; W=frame((0,0,0),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),UP); extrude(g,np.array([(4.9,0),(8.3,0),(8.1,.5),(6.4,1.9),(5.6,4.2),(5.2,6.6),(4.9,6.6)])*k,.62*k,I['white'],T=W)
+    for i in range(0,8,2):
+        a=i*np.pi/4; W=frame((0,0,0),(-np.sin(a),np.cos(a),0),(-np.cos(a),-np.sin(a),0),UP)
+        for z in(5.6,8.2,10.8,13.4,16.): y=-(5.2-(z-4)*.45/14.2)*k; window(g,W,0,y-.02,z*k,1.05*k,.62*k,'glass','white','rect',.10,1); box(g,(0,y-.22,(z+.85)*k),(1.5*k,.45,.12),0,I['white'],T=W)
+        window(g,W,0,-5.35*k,.35*k,1.9*k,2.5*k,'dark' if i==0 else 'glass','white','arch',.2)
+    return H_turn(S,door),None,[]
+def H_turn(S,a):
+    if a:
+        for g in S.m.values(): g.v=[v@np.array([[np.cos(a),np.sin(a),0],[-np.sin(a),np.cos(a),0],[0,0,1]]) for v in g.v]
+    return S
+def octagon_beacon(h=9.2,door=0.):
+    """small white octagonal lighthouse of the 1900s: two storeys that step in, each with a railed gallery, an arched porch in front and a round lantern"""
+    from landmarks import window
+    S=H.Scene(); g=S.g('tower'); k=h/9.2; f=1/np.cos(np.pi/8); e=lambda *P:lathe(g,[(r*k*f,z*k) for r,z in P],8,I['white'],smooth=False,rot=np.pi/8)
+    e((2.15,-.8),(2.15,.25)); e((1.95,.25),(1.72,3.55),(1.86,3.7),(2.0,4.05),(2.35,4.25),(2.35,4.4),(0.,4.4)); e((1.38,4.4),(1.30,5.95),(1.42,6.1),(1.78,6.3),(1.78,6.42),(0.,6.42)); e((1.02,6.42),(1.02,6.8)); lathe(g,[(.92*k,6.8*k),(.92*k,7.75*k)],10,I['glass'],smooth=False); lathe(g,[(1.12*k,7.75*k),(1.12*k,7.85*k),(1.0*k,8.1*k),(.68*k,8.45*k),(.3*k,8.65*k),(.2*k,8.72*k),(.24*k,8.9*k),(.12*k,9.05*k),(.02*k,9.3*k)],16,I['white'])
+    for i in range(10): a=i*np.pi/5; rod(g,(np.cos(a)*.93*k,np.sin(a)*.93*k,6.8*k),(np.cos(a)*.93*k,np.sin(a)*.93*k,7.75*k),.035,'white',4)
+    for r_,z in((2.25,4.4),(1.70,6.42)):
+        q=octagon(r_*k*f)
+        for i in range(8): p,q_=q[i],q[(i+1)%8]; [rod(g,(*(p+(q_-p)*t),z*k),(*(p+(q_-p)*t),(z+.85)*k),.016,'blackmetal',4) for t in np.arange(7)/7]; [rod(g,(*p,(z+v)*k),(*q_,(z+v)*k),.022,'blackmetal',4) for v in(.12,.85)]
+    W=np.eye(4); q=np.r_[[(-.95,0)],[(np.cos(a)*.95,1.75+np.sin(a)*.95) for a in np.linspace(np.pi,0,11)],[(.95,0)]]*k; m=M(); extrude(m,q,1.15*k,I['white']); lo=np.concatenate(m.v)[:,1].min(); g.merge(m,T((0,-2.45*k,.25*k))); window(g,W,0,-3.04*k,.25*k,1.05*k,2.15*k,'white','white','arch',.12); window(g,W,0,-1.40*k,4.45*k,.62*k,1.25*k,'dark','white','rect',.06)
+    for i in range(1,8): a=i*np.pi/4-np.pi/2; W=frame((0,0,0),(-np.sin(a),np.cos(a),0),(-np.cos(a),-np.sin(a),0),UP); window(g,W,0,-1.90*k,1.35*k,.55*k,.95*k,'glass','white','rect',.10,1) if i%2==0 else None
+    return H_turn(S,door),None,[]
 def flag(g,x,y,z,w):
     """Korean flag flying to the right of the point, w wide, drawn on both sides"""
     h=w*2/3; t=np.arctan2(2,3); R_=np.array([[np.cos(t),-np.sin(t)],[np.sin(t),np.cos(t)]]); d=h/2; a=np.linspace(0,np.pi,13)
@@ -1263,12 +1366,14 @@ def station(blocks,towers=(),masts=(),walls=(),poles=()):
     for w_ in walls: s_,C,d,N=run(w_['path'],2.); slab(g,C,N,w_.get('w',.4),w_.get('h',3.),'concrete'); parapet(g,C,1.05,'white',1,(1.,.55),.03,3)
     for x,y,z,h in poles: rod(g,(x,y,z-1),(x,y,z+h),.07,'white',6); flag(g,x+.08,y,z+h-1.75,2.4)
     return S,None,[]
-def climb(paths,w=1.5,rise=.18,skirt=1.2,rail='steel'):
-    """concrete steps and walks laid over broken ground: each path is a list of x, y, z"""
+def climb(paths,w=1.5,rise=.18,skirt=1.2,rail='steel',mat='concrete',legs=0.,shut=False):
+    """steps and walks laid over broken ground: each path is a list of x, y, z. legs: how far posts go down under a light deck; shut: a rail across the far end"""
     S=H.Scene(); g=S.g('b')
     for P in paths:
         s,C,d,N=run(P,.5); z=C[:,2]; k=np.unique(np.r_[0,np.nonzero(np.diff(np.round(z/rise)))[0]+1,np.arange(0,len(z),8),len(z)-1])
-        for a,b in zip(k[:-1],k[1:]): h=round(max(z[a:b+1])/rise)*rise; A,B=C[a],C[b]; q=np.array([A+N[a]*w/2,B+N[b]*w/2,B-N[b]*w/2,A-N[a]*w/2]); q[:,2]=h; lo=q-[0,0,skirt]; V=np.r_[q,lo]; g.add(V,[[3,2,1,0],[0,1,5,4],[2,3,7,6],[1,2,6,5],[3,0,4,7]],[np.zeros((4,2))]*5,I['concrete'],.5)
+        for a,b in zip(k[:-1],k[1:]): h=round(max(z[a:b+1])/rise)*rise; A,B=C[a],C[b]; q=np.array([A+N[a]*w/2,B+N[b]*w/2,B-N[b]*w/2,A-N[a]*w/2]); q[:,2]=h; lo=q-[0,0,skirt]; V=np.r_[q,lo]; g.add(V,[[3,2,1,0],[0,1,5,4],[2,3,7,6],[1,2,6,5],[3,0,4,7]],[np.zeros((4,2))]*5,I[mat],.5)
         if rail: E=run(P,2.4); [parapet(g,E[1]+E[3]*e*(w/2-.08),1.05,rail,1,(1.,.5),.032,3) for e in(-1,1)]
+        if shut: parapet(g,np.array([C[-1]+N[-1]*(w/2-.08),C[-1],C[-1]-N[-1]*(w/2-.08)]),1.05,rail,1,(1.,.5),.032,3)
+        if legs: E=run(P,2.4); [rod(g,p-[0,0,legs],p-[0,0,skirt*.5],.07,rail,4) for e in(-1,1) for p in E[1]+E[3]*e*w*.38]
     return S,None,[]
-MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','outline','lathe_x','wheel_','cloth','horse','nets','flag')}
+MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','outline','lathe_x','wheel_','cloth','horse','nets','flag','octagon','H_turn')}
