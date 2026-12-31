@@ -21,7 +21,7 @@ it.each([390, 1280])('keeps independent source/action identity when ICE is selec
     render(<MemoryRouter><main className="cafe-page"><CafeCompactRows rows={[cards[0].representative]} temperatureCards={cards} basis="serving" /><SelectionProbe /></main></MemoryRouter>);
     expect(screen.getByText('현재 조건의 메뉴 1개')).toBeInTheDocument();
     expect(screen.getByText(/온도 옵션 2개 · ICE 1개 · HOT 1개/)).toBeInTheDocument();
-    expect(screen.getAllByText('수치 1개 · 비교 부족')).toHaveLength(3);
+    expect(screen.getAllByText('수치가 1개뿐이라 비교하지 않음')).toHaveLength(3);
     expect(screen.queryByRole('img', { name: '당류 최저' })).not.toBeInTheDocument();
     const hotButton = screen.getByRole('button', { name: 'HOT' });
     const iceButton = screen.getByRole('button', { name: 'ICE' });

@@ -130,10 +130,12 @@ export const fetchCafeDrinks = async (filters: CafeFilters): Promise<CafeDrinkPa
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
     else if (value !== undefined && value !== '') params.set(key, String(value));
   });
-  return (await api.get<ApiResponse<CafeDrinkPage>>('/api/v1/ranking/cafe/drinks', { params })).data.data;
+  // 조건은 주소에 직접 적는다. URLSearchParams 를 흉내 낸 실행 환경에서는 요청 도구가 조건 대신 객체 속을 풀어 보낸다.
+  return (await api.get<ApiResponse<CafeDrinkPage>>(`/api/v1/ranking/cafe/drinks?${params}`)).data.data;
 };
+/** 화면의 브랜드 목록은 어디서나 이름 가나다순이다. */
 export const fetchCafeBrands = async (): Promise<CafeBrand[]> =>
-  (await api.get<ApiResponse<CafeBrand[]>>('/api/v1/ranking/cafe/brands')).data.data;
+  [...(await api.get<ApiResponse<CafeBrand[]>>('/api/v1/ranking/cafe/brands')).data.data].sort((a, b) => a.brandName.localeCompare(b.brandName, 'ko'));
 export const fetchCafeGroups = async (): Promise<CafeGroup[]> =>
   (await api.get<ApiResponse<CafeGroup[]>>('/api/v1/ranking/cafe/groups')).data.data;
 
@@ -155,7 +157,7 @@ export const fetchCafeComparison = async (name: string, filters: CafeFilters): P
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
     else if (value !== undefined) params.set(key, String(value));
   });
-  return (await api.get<ApiResponse<CafeBrandVariants[]>>('/api/v1/ranking/cafe/drink-names/compare', { params })).data.data;
+  return (await api.get<ApiResponse<CafeBrandVariants[]>>(`/api/v1/ranking/cafe/drink-names/compare?${params}`)).data.data;
 };
 
 export interface CafeStoreSupplementSource {

@@ -69,8 +69,8 @@ export default function CafeSaved() {
         <h1>찜한 음료</h1>
       </header>
       <p className="cafe-note">
-        찜은 이 기기에만 저장됩니다. 저장소를 사용할 수 없으면 현재 세션 동안
-        유지됩니다. 페이지를 이동하며 비교 담기를 눌러 최대 4개를 함께 비교할 수 있습니다.
+        찜은 이 기기에만 저장됩니다. 시크릿 모드처럼 저장이 막힌 브라우저에서는
+        창을 닫으면 사라집니다. 비교 담기를 누르면 최대 4개까지 함께 비교할 수 있습니다.
       </p>
       {saved.length > 0 && (
         <div className="cafe-saved-search">
@@ -127,7 +127,7 @@ export default function CafeSaved() {
             </div>
           )}
           <CafeCompactRows
-            scope="찜한 음료 · 현재 페이지에서 불러온 레시피만 비교"
+            scope="찜한 음료 가운데 지금 화면에 나온 것만 비교"
             total={drinks.length}
             rows={drinks}
             basis="serving"

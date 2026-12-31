@@ -729,7 +729,7 @@ export default function CafeQuickCompare({
               aria-controls={suggestionOpen ? "cafe-search-suggestions" : undefined}
               aria-activedescendant={suggestionOpen && activeSuggestion >= 0 && activeSuggestion < suggestions.length ? `cafe-suggestion-${activeSuggestion}` : undefined}
               value={text}
-              placeholder={desktop ? "어떤 음료를 찾으세요? 예: 녹차라떼, 바닐라라떼" : "음료·브랜드 검색"}
+              placeholder="음료·브랜드 검색"
               aria-describedby={hasCriteria || scope ? undefined : "cafe-search-help"}
               onFocus={() => {
                 setSearchFocused(true);
