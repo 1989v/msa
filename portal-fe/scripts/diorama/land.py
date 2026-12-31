@@ -233,7 +233,7 @@ HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
 def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=()):
     """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. Returns x, y, z, scale, kind, surveyed"""
-    trees_lib(S,bool(len(bamboo))); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
+    trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
     clear=distance_transform_edt((occ_==0)&(gr.M['road']==0)&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['lane']==0))/f; house=distance_transform_edt(occ_==0)/f; n=int((2*R)**2/16); x,y=r.uniform(-R+1,R-1,(2,n)); i=((R-y)*f).astype(int).clip(0,gr.hi-1); j=((x+R)*f).astype(int).clip(0,gr.hi-1); fo=gr.M['forest'][i,j]>0; g=(gr.M['green'][i,j]>0)&~fo&(gr.M['meadow'][i,j]==0); known=len(singles)>30
     p=np.where(fo,16/46.,np.where(g,16/(420. if known else 170.),0)); ok=(r.random(n)<p)&(clear[i,j]>1.9)&(house[i,j]>np.where(q_[i,j]>0,6.5,3.2))&(bm[i,j]==0); x,y,fo=x[ok],y[ok],fo[ok]
@@ -241,7 +241,7 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
     if len(X)>cap*.8: X=[X[i] for i in r.permutation(len(X))[:int(cap*.8)]]; X=[(a,b,c*1.25,d) for a,b,c,d in X]
     for t in singles:
         a,b=t[:2]; k_=t[3] if len(t)>3 else 1.   # a drawn tree with its own size stands where it is put
-        if abs(a)<R-1 and abs(b)<R-1 and (len(t)>3 or keep(a,b)): X.append((a,b,k_,3.5 if t[2]=='needleleaved' else 2.5 if k_<.7 else -1.5))
+        if abs(a)<R-1 and abs(b)<R-1 and (len(t)>3 or keep(a,b)): X.append((a,b,k_,3.5 if t[2]=='needleleaved' else 4.5 if t[2]=='bamboo' else 2.5 if k_<.7 else -1.5))
     if len(bamboo):
         n=int((2*R)**2/7); a,b=r.uniform(-R+1,R-1,(2,n)); i=((R-b)*f).astype(int).clip(0,gr.hi-1); j=((a+R)*f).astype(int).clip(0,gr.hi-1); w=np.nonzero((bm[i,j]>0)&(clear[i,j]>1.2)&(house[i,j]>2))[0][:cap]; X+=[(a[i],b[i],1.,4) for i in w]
     if cover is not None: # the wood runs on past the detailed square
@@ -256,7 +256,7 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
                 t=c+np.array([-e[1],e[0]])*sd*(W_[kd]/2+1.6); i,j=int((R-t[1])*f),int((t[0]+R)*f)
                 if 0<=i<gr.hi and 0<=j<gr.hi and house[i,j]>2 and not gr.M['road'][i,j] and wet[i,j]>7 and keep(*t): X.append((*t,.9,-2))
     if not X: return np.zeros((0,6))
-    X=np.array(X,float); X=X[r.permutation(len(X))]; own_=X[:,3]%1!=0; X[:,3]=np.where(own_,np.trunc(X[:,3]),X[:,3]); kinds=np.where(X[:,3]>=3,X[:,3],np.where((X[:,3]==-1)&(r.random(len(X))<pine),3,r.integers(0,3,len(X)))).astype(int); z=edge_z(rel,R,X[:,0],X[:,1])-.15; sc=X[:,2]*r.uniform(.7,1.2,len(X))
+    X=np.array(X,float); X=X[r.permutation(len(X))]; own_=X[:,3]%1!=0; X[:,3]=np.where(own_,np.trunc(X[:,3]),X[:,3]); kinds=np.where(X[:,3]>=3,X[:,3],np.where((X[:,3]==-1)&(r.random(len(X))<pine),3,r.integers(0,3,len(X)))).astype(int); z=edge_z(rel,R,X[:,0],X[:,1])-.15; put={(t[0],t[1]):t[4] for t in singles if len(t)>4}; z=np.array([put.get((a,b),c) for a,b,c in zip(X[:,0],X[:,1],z)]); sc=X[:,2]*r.uniform(.7,1.2,len(X))
     for v in range(5):
         w=np.nonzero(kinds==v)[0]
         if len(w): S.put(f'tree{v}',[T((X[i,0],X[i,1],z[i]),rz=r.random()*6.28,s=sc[i]) for i in w])

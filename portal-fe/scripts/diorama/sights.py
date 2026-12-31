@@ -623,6 +623,55 @@ def lilypads(at,seed=4):
         for _ in range(int(R*R*np.pi*k/.42)):
             q,t=R*r.random()**.5,r.uniform(0,6.283); e=r.uniform(.26,.46); a=np.arange(7)/7*2*np.pi+t; c=np.array([x+q*np.cos(t)*r.uniform(.8,1.2),y+q*np.sin(t)*.72,.05+r.uniform(0,.03)]); g.add(np.c_[c[0]+np.cos(a)*e,c[1]+np.sin(a)*e,np.full(7,c[2])],[list(range(7))],None,I['leaf2' if r.random()<.04 else 'lawn'],r.random())
     return S,None,[]
+def riverwall(path,on,wall,top,foot,rock,door=None,water=0.,share=.6,seed=5,every=4.3,cut=None):
+    """fortress wall over a river bluff, running along +x with the water on the -y side. path and on: waterline, on being the stretch where the bank is too low to need the terrain cut back; wall: line of the outer wall face; top, foot, rock: [x, height] of the walk, the wall foot and the brow of the rocks; door: x of a postern with a stair down to the rocks; cut: line in front of which the terrain is lowered, longer than the rocks because the step fades out over 40 m at both ends"""
+    toe=np.array([*path,*on],float); wl=np.array(wall,float); y_=lambda q,X:np.interp(X,np.array(q,float)[:,0],np.array(q,float)[:,1]); X=np.arange(wl[0,0],wl[-1,0]+.1,1.25); X[-1]=wl[-1,0]; r=np.random.default_rng(seed)
+    a,b=y_(toe,X),y_(wl,X); m=a+(b-a)*share; zt,zf,zr=y_(top,X),y_(foot,X),y_(rock,X); S=H.Scene(); g=S.g('b')
+    v=np.linspace(0,1,9)[:,None]; w_=gaussian_filter(r.normal(size=(9,len(X))),(.8,1.4)); face(g,np.stack([np.broadcast_to(X,(9,len(X))),a+.5+(m-a+.4)*v+w_*.8,water-1.2+(zr-water+1.1)*v**.72+w_*.5],2),'cliff',(0,-1.,.6))
+    def block(c,w,d,h,rz,dip):   # one joint block: squared plan, worn edges, bedding planes that dip along the bank
+        e=np.linspace(0,2*np.pi,21); f=lambda q:np.sign(q)*np.abs(q)**.5; j=gaussian_filter1d(r.normal(size=(7,21)),1.2,axis=1,mode='wrap')*.055; j[:,-1]=j[:,0]; W=T(c,rz=rz)@T((0,0,0),ry=dip)
+        P_=np.stack([np.c_[f(np.cos(e))*w/2*(k+j[i]),f(np.sin(e))*d/2*(k+j[i]),np.full(21,z*h)+j[(i+3)%7]*h*(.5 if z>.5 else 0)] for i,(k,z) in enumerate(((1.02,-.5),(1.04,.2),(.97,.52),(1.0,.56),(.96,.88),(.80,1.),(0,1.03)))]); P_=P_@W[:3,:3].T+W[:3,3]; face(g,P_,'cliff',away(P_,(*c[:2],c[2]-h*.2)))
+    for k,(t,q,w0) in enumerate(((.02,.27,5.2),(.30,.52,5.8),(.56,.80,6.4),(.80,1.,7.4))):
+        x=X[0]+r.uniform(0,2)
+        while x<X[-1]:
+            w=w0*r.uniform(.5,1.35); A,B_,z=np.interp(x,X,a),np.interp(x,X,m),np.interp(x,X,zr)-water; hh=z*(.42 if k<3 else .56)
+            if z>1.6*k: block((x,A+(B_-A)*t+1.2+r.normal()*.45,water+z*q-hh+(-.25 if k==3 else r.normal()*.25)),w*1.10,min((B_-A)*.42+1.,5.2),hh,r.normal()*.10+np.arctan2(np.interp(x+1,X,a)-np.interp(x-1,X,a),2)*.7,r.uniform(.02,.12))
+            x+=w
+    for _ in range(int((X[-1]-X[0])/2.2)): x=r.uniform(X[0],X[-1]); w=r.uniform(.7,2.); block((x,np.interp(x,X,a)-r.uniform(-.4,1.0),water-.3),w,w*r.uniform(.6,1),w*r.uniform(.35,.7)+.3,r.random()*3,0)
+    n=lambda k:(lambda w:w/w.std())(gaussian_filter(r.normal(size=(7,len(X))),k)); u=np.linspace(0,1,7)[:,None]; bump=n((1.2,2.5))*.28*np.sin(np.pi*u); P_=np.stack([np.broadcast_to(X,(7,len(X))),m-1.9+(b+.6-m+1.9)*u,zr-.35+(zf-zr+.35)*u**.85+bump],2); face(g,P_,'lawn',UP,smooth=True)
+    L=np.r_[0,np.cumsum(np.hypot(np.diff(X),np.diff(b)))]
+    def sheet(y,z0,z1,mat,to): V=np.stack([np.c_[X,y,z0],np.c_[X,y,z1]]); face(g,V,mat,to,uv=np.stack([np.c_[L,z0],np.c_[L,z1]]),rnd=.5)
+    F=(0,-1.,0); lean=.05; sheet(b,zf-3.,zt,'ashlar',F); sheet(b+lean,zt,zt+.95,'fieldstone',F); sheet(b+.75,zt-1.6,zt+.95,'fieldstone',(0,1.,0)); face(g,np.stack([np.c_[X,b-.03,zt+.95],np.c_[X,b+.80,zt+.95]]),'slab',UP); face(g,np.stack([np.c_[X,b-.10,zt-.02],np.c_[X,b+.1,zt-.02]]),'slab',UP); face(g,np.stack([np.c_[X,b-.10,zt-.20],np.c_[X,b-.10,zt-.02]]),'stone',F)
+    at=lambda s:(lambda x:(x,y_(wl,x),y_(top,x),np.arctan2(y_(wl,x+.6)-y_(wl,x-.6),1.2)))(np.interp(s,L,X))
+    for s in np.arange(every/2,L[-1],every): x,y,z,t=at(s); box(g,(x,y+.34,z+.55),(.34,.92,1.75),t,I['stone'])
+    for k,s in enumerate(np.arange(.9,L[-1],1.08)): x,y,z,t=at(s); box(g,(x,y+.05,z+(.42 if k%2 else .60)),(.24,.10,.22),t,I['dark'])
+    if door is not None:
+        import landmarks as K; y,z,t=float(y_(wl,door)),float(y_(foot,door)),0.; yy,zz=float(np.interp(door,X,m))-1.4,float(y_(rock,door)); W=T((door,y,z)); extrude(g,K.arch(2.3,2.85),.5,I['stone'],T=W@T((0,.12,0))); extrude(g,K.arch(1.6,2.45),.56,I['plank'],T=W@T((0,.12,0))); box(g,(0,-.7,-.4),(3.2,1.5,.9),0,I['stone'],T=W)
+        k=max(4,int((z-zz)/.24)); q=np.linspace(0,1,k+1); run_=y-1.3-yy
+        for i in range(k): box(g,(door,y-1.3-run_*(q[i]+q[i+1])/2,z-(z-zz)*q[i+1]-.35),(2.1,run_/k+.04,.95),0,I['stone'])
+        for sx in(-1,1): extrude(g,np.array([(0,-.9),(run_,zz-z-.9),(run_,zz-z+.75),(0,.75)]),.32,I['stone'],T=frame((door+sx*1.22,y-1.3,z),(0,-1,0),(sx*1.,0,0),(0,0,1)))
+    return S,None,[]
+def flatrock(w=3.65,d=3.3,h=2.4,seed=4):
+    """squared rock with a level top standing in shallow water"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); a=np.linspace(0,2*np.pi,25); q=lambda k,j:np.c_[np.sign(np.cos(a))*np.abs(np.cos(a))**.55*w/2*k+j[:25],np.sign(np.sin(a))*np.abs(np.sin(a))**.55*d/2*k]; j=gaussian_filter1d(r.normal(size=25),1.5,mode='wrap')*.16; j[-1]=j[0]
+    P_=np.array([np.c_[q(k,j*e),np.full(25,z)+(.05*np.cos(a*2+1) if z>h*.8 else 0)] for k,z,e in((1.25,-1.4,2.),(1.14,h*.35,1.6),(1.10,h*.62,1.),(1.03,h*.90,1.),(.94,h,1.),(.5,h+.05,.4),(0,h+.05,0))]); face(g,P_,'cliff',away(P_,(0,0,-1.))); return S,None,[]
+def tiered_museum(ring,tiers,centre=(0.,0.),h=4.6,porch=(23.,7.),wall='fieldstone'):
+    """low museum of rubble walls under hipped tile roofs that step up to a skylight, after a timber pagoda. tiers: [width, depth, eave height, rise, inset]"""
+    S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); q=q if area(q)>0 else q[::-1]; import place as PL; from landmarks import prism; m=M(); prism(m,q,-2.5,h,wall,'slab'); PL.metric(m); g.merge(m); prism(g,q.mean(0)+(q-q.mean(0))*1.006,h-.35,h+.12,'concrete','concrete')
+    def hip(cx,cy,w,d,z,rise,inset,body=0.):
+        for k,(ex,ey) in enumerate(((1,0),(0,1),(-1,0),(0,-1))):
+            l,o=(w,d) if k%2==0 else (d,w); E=np.array([ex,ey,0.]); O=np.array([ey,-ex,0.]); n=max(2,int(l/3)); t=np.linspace(-.5,.5,n+1); lo=np.array([cx,cy,z])+E*(t*l)[:,None]+O*o/2; up=np.array([cx,cy,z+rise])+E*(t*(l-2*inset))[:,None]+O*(o/2-inset); sl=np.hypot(inset,rise)*1.1/.345
+            face(g,np.stack([lo,up]),'roofpat',O+UP,uv=np.stack([np.c_[t*0,t*l/.36],np.c_[t*0+sl,t*(l-2*inset)/.36]]),rnd=.5); face(g,np.stack([lo-UP*.42,lo]),'concrete',O); rod(g,lo[-1]+UP*.1,up[-1]+UP*.1,.17,'ridgetile',6)
+            for j,(e,dz) in enumerate(((.9,.42),(1.9,.92),(2.9,1.42))):   # stepped concrete bands below the eaves
+                c0,c1=np.array([cx,cy,z-dz])+E*(l/2-e)+O*(o/2-e),np.array([cx,cy,z-dz])-E*(l/2-e)+O*(o/2-e); face(g,np.array([[c0-UP*.5,c1-UP*.5],[c0,c1]]),'concrete',O); d0,d1=c0+(E+O)*1.,c1+(O-E)*1.; face(g,np.array([[c0,c1],[d0,d1]]),'concrete',-UP)
+        i_=(w-2*inset,d-2*inset); box(g,(cx,cy,z+rise),(i_[0],i_[1],.24),0,I['concrete'])
+        if body: box(g,(cx,cy,z-body/2-1.2),(w-6.,d-6.,body),0,I['concrete'])
+    x0,y0=centre; [hip(x0,y0,*t_[:5],body=3.2) for t_ in tiers]; w,d,z,rise,ins=tiers[-1][:5]; z=z+rise; w,d=w-2*ins,d-2*ins
+    P_=np.array([[(x0-w/2+.5,y0-d/2+.5,z),(x0+w/2-.5,y0-d/2+.5,z)],[(x0-w/5,y0,z+2.6),(x0+w/5,y0,z+2.6)],[(x0-w/2+.5,y0+d/2-.5,z),(x0+w/2-.5,y0+d/2-.5,z)]]); face(g,P_[:2],'glass',(0,-1,.6)); face(g,P_[1:],'glass',(0,1,.6)); [g.add([P_[0,i],P_[1,i],P_[2,i]],[[0,1,2] if i==0 else [2,1,0]],None,I['glass'],.5) for i in(0,1)]; [rod(g,P_[0,0]*(1-k)+P_[0,1]*k,P_[1,0]*(1-k)+P_[1,1]*k,.09,'concrete',4) for k in np.linspace(0,1,9)]
+    pw,pd=porch; f=q[:,1].min(); near=q[np.abs(q[:,0]-x0)<pw/2+3]; f=float(near[:,1].min()) if len(near) else f; hip(x0,f-pd/2+2.2,pw,pd+3.,3.9,1.9,2.6); box(g,(x0,f-.1,1.7),(pw-5,.3,3.4),0,I['glass']); [box(g,(x,f-.3,1.75),(.14,.2,3.5),0,I['steel']) for x in np.linspace(x0-pw/2+2.6,x0+pw/2-2.6,8)]; [box(g,(x0+s*(pw/2-1.9),f-pd/2-.2,1.6),(1.1,1.1,4.6),0,I['granite']) for s in(-1,1)]
+    [box(g,(x0,f-pd/2-1.8-.42*i,-.12-.17*i),(pw+4,.46,.40),0,I['stone']) for i in range(5)]
+    for s in(-1,1): m=M(); box(m,(x0+s*(pw/2+7.),f-6.5,1.2),(8.,1.2,4.4),0,I[wall]); PL.metric(m); g.merge(m)
+    return S,None,[]
 def cavemouth(w=9.,h=7.):
     """tunnel entrance in a masonry wall"""
     import landmarks as L; S=H.Scene(); g=S.g('b'); W=np.array([(-w*1.4,-1),(w*1.4,-1),(w*1.4,h*1.25),(w*.7,h*1.55),(-w*.7,h*1.55),(-w*1.4,h*1.25)]); extrude(g,W,3.,I['ashlar'],T=T((0,1.5,0))); extrude(g,L.arch(w*.72,h*.94)*[1.12,1.06],3.1,I['granite'],T=T((0,1.4,0))); extrude(g,L.arch(w*.72,h*.94),3.3,I['dark'],T=T((0,1.35,0))); return S,None,[]
