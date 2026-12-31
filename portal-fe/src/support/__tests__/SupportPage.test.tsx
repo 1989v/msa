@@ -507,6 +507,8 @@ it('clears the previous image when a replacement is rejected', async () => {
   api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
   render(view('/support'));
   const input = await screen.findByLabelText('이미지 첨부');
+  // 첨부 칸이 나타날 때의 effect 정리가 끝난 뒤에 고른다 — 그 정리는 읽고 있던 파일을 버린다
+  fireEvent.change(screen.getByLabelText('제목'), { target: { value: '이미지를 바꾸는 문의 제목' } });
   fireEvent.change(input, { target: { files: [new File(['image'], 'first.jpg')] } });
   await screen.findByAltText('첨부할 이미지 미리보기');
   fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
@@ -521,10 +523,11 @@ it('gives removable image retry guidance on SUPPORT_INVALID and preserves the dr
   api.capabilities.mockResolvedValue({ ...policy(), attachments: true });
   api.submit.mockRejectedValueOnce({ response: { status: 400, data: { error: { code: 'SUPPORT_INVALID' } } } });
   render(view('/support'));
-  fireEvent.change(await screen.findByLabelText('이미지 첨부'), { target: { files: [new File(['image'], 'first.jpg')] } });
-  await screen.findByAltText('첨부할 이미지 미리보기');
+  const input = await screen.findByLabelText('이미지 첨부');
   fireEvent.change(screen.getByLabelText('제목'), { target: { value: '보존할 문의 제목입니다' } });
   fireEvent.change(screen.getByLabelText('내용'), { target: { value: '보존할 문의 본문 내용입니다' } });
+  fireEvent.change(input, { target: { files: [new File(['image'], 'first.jpg')] } });
+  await screen.findByAltText('첨부할 이미지 미리보기');
   fireEvent.click(screen.getByLabelText('이미지에 보이는 이름, 연락처 등 개인정보를 지웠습니다'));
   fireEvent.click(screen.getByRole('button', { name: '문의 접수하기' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('이미지의 형식과 첨부 권한');
