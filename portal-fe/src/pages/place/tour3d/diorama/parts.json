@@ -138,5 +138,8 @@
   "yuri": ["삼각 유리", "", "Triangular panes", "세모난 유리 7,472장을 철골 그물에 끼워 돔 전체를 덮었습니다.", "The whole dome is covered with 7,472 triangular panes set in a net of steel."],
   "hwangi": ["환기창", "換氣窓", "Vents", "바깥으로 비스듬히 열리는 유리입니다. 지붕 등줄기와 아래쪽에 줄지어 있습니다.", "Panes that tilt outwards, set in rows along the ridge and near the foot."],
   "gimun": ["입구", "入口", "Entrance", "바위와 나무 그루터기를 본떠 만든 문입니다.", "A doorway moulded to look like rock and old tree stumps."],
-  "jeonggeul": ["정글타워", "", "Jungle Tower", "나무 밑동 모양 껍데기를 두른 놀이 탑입니다. 꼭대기에서 원통 미끄럼틀을 타고 내려옵니다.", "A play tower wrapped in a shell shaped like a tree trunk. Tube slides wind down from the top."]
+  "jeonggeul": ["정글타워", "", "Jungle Tower", "나무 밑동 모양 껍데기를 두른 놀이 탑입니다. 꼭대기에서 원통 미끄럼틀을 타고 내려옵니다.", "A play tower wrapped in a shell shaped like a tree trunk. Tube slides wind down from the top."],
+  "giwajibung": ["기와지붕", "", "Tiled roof", "흰 팔각 등탑 꼭대기에 전통 기와지붕을 얹었습니다. 등대는 1920년 3월에 처음 불을 켰고, 지금 등탑은 2001년에 새로 세웠습니다.", "A traditional tiled roof tops the white eight-sided tower. The light was first lit in March 1920; the present tower dates from 2001."],
+  "usutong": ["소망우체통", "所望郵遞筒", "Giant postbox", "1970년대에 쓰던 우체통을 본떠 2006년에 만들었습니다. 높이가 5 m, 너비가 2.4 m입니다.", "Made in 2006 after a postbox of the 1970s. It is 5 m high and 2.4 m wide."],
+  "pyoseok": ["표지석", "標識石", "Name stone", "간절곶 이름을 새긴 돌입니다.", "A stone carved with the name Ganjeolgot."]
 }

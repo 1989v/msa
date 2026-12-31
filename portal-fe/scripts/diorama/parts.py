@@ -9,6 +9,7 @@ MATS+=['roofpat','court','door_leaf','door_leafs','door_trans','door_win','ridge
 MATS+=['timber','stucco','oldbark','frond','fern','duff','paint','door','aggregate','slate','maroon','willow','petal','lotuspad']
 MATS+=['housepaint','sheetroof','limestone','karst','shale','claytile','ocherbrick','blockpaver','crag','turfcrag','gravel','sprig','bogwood','redcrag','redturf','darktile','brownbrick','greybrick','slatepaint','limewash','slateblue','roofbrown','sheetgrey','redpaver','rosebrick','ashbrick','patina','seamgrey','faience','paletile','mosaic','curtainglass','tilej','tilecj','roofpatj','zincsteel','ledline','stepgrate','greypaver','strata','strataturf','rustbed','oldcopper','churchbrick','lilacwood','leadroof','tilet','tilect','roofpatt','oldgranite']
 MATS+=['domeglass','whiteglass','palmblade','redblade','limepaint','skypaint','rosepaint']
+MATS+=['postgreen','postred','bluestone','redasphalt','cleanwhite','greygravel']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
