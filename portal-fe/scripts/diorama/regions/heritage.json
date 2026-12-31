@@ -516,34 +516,6 @@
   "face": -90
  },
  {
-  "name": "궁남지",
-  "around": [
-   [
-    36.269694,
-    126.912155,
-    16
-   ]
-  ],
-  "style": "sa",
-  "soil": false,
-  "halls": {
-   "포룡정": {
-    "bays": [
-     3,
-     1
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "orn": 3,
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "base": 0.8
-   }
-  },
-  "face": -90
- },
- {
   "name": "부소산성",
   "around": [
    [

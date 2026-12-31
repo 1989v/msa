@@ -341,7 +341,7 @@ def basins(d,RG,R,rel,inside):
         for a in d['areas']:
             if a['kind']!='water': continue
             q=land.ring(a['ring'])[:-1]
-            if 60<abs(area(q))<40000 and np.abs(q).max()<R-15 and any(inside(z,q.mean(0)) for z in r['z']): rel.level(q); out.append([q,[land.ring(h)[:-1] for h in a.get('holes',[])],r.get('bank',1.25),False])
+            if 60<abs(area(q))<40000 and np.abs(q).max()<R-15 and any(inside(z,q.mean(0)) for z in r['z']): rel.level(q); out.append([q,[land.ring(h)[:-1] for h in a.get('holes',[])]+[np.array(i,float)+r['o'] for i in r.get('isles',{}).get(a['osm'],[])],r.get('bank',1.25),False])
         for c in r.get('channels',[]):   # a ring, or the course of a mapped brook and its width
             if 'osm' in c:
                 from shapely.geometry import LineString
@@ -410,10 +410,16 @@ def decks(S,rel,specs):
                 if m_<0:   # the court stands above the ground outside
                     V=np.array([(*(c-o*(h0-.5)*lean+e0*(h0-.5)),z+h0-.5),(*(d-o*(h1-.5)*lean-e1*(h1-.5)),z+h1-.5),(*d,z),(*c,z)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0-.5),(s1,z+h1-.5),(s1,z),(s0,z)]],mat,.5); W=frame((*((c+d)/2),z+.02),(*t,0),(*-o,0),(0,0,1)); box(g,(0,.12,-.06),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
                 else: V=np.array([(*(c+o*h0*lean-e0*h0),z+h0+.15),(*(d+o*h1*lean+e1*h1),z+h1+.15),(*d,z-.3),(*c,z-.3)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0),(s1,z+h1),(s1,z-.3),(s0,z-.3)]],mat,.5); W=frame((*((c+d)/2+o*(h0+h1)/2*lean),z+(h0+h1)/2+.12),(*t,0),(*-o,0),(0,0,1)); box(g,(0,-.14,0),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
-def banks(S,rel,cuts):
-    """dressed stone walls round every pond, island and channel, with a coping at ground level"""
+def banks(S,rel,cuts,earth=False):
+    """dressed stone walls round every pond, island and channel, with a coping at ground level. earth: grassy slopes down to the water, and islands held by rubble"""
     g=S.g('banks')
     for q,hs,dp,lv,dry in cuts:
+        if earth and not dry:
+            for ring,s in [(q,1)]+[(h,-1) for h in hs]:
+                ring=np.asarray(ring,float); ring=ring if area(ring)>0 else ring[::-1]; ring=np.r_[ring,ring[:1]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ring,axis=0),axis=1))]; k=max(8,int(L[-1]/2.)); u=np.linspace(0,L[-1],k+1); p=np.c_[np.interp(u,L,ring[:,0]),np.interp(u,L,ring[:,1])]; t=np.roll(p[:-1],-1,0)-np.roll(p[:-1],1,0); t/=np.linalg.norm(t,axis=1)[:,None]; nn=np.c_[-t[:,1],t[:,0]]*s; nn=np.r_[nn,nn[:1]]; lz=np.full(k+1,float(lv)); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)
+                rows=[(-.15,top+.03),(.35,top-dp*.35),(1.0,lz-dp-.25)] if s>0 else [(-.45,top+.05),(.10,top+.08),(.22,lz-dp-.4)]
+                for (o0,z0),(o1,z1),m in zip(rows,rows[1:],('lawn','lawn') if s>0 else ('lawn','fieldstone')): A,B=p+nn*o0,p+nn*o1; grid(g,np.stack([np.c_[B,z1],np.c_[A,z0]],1),I[m],uv=np.stack([np.c_[u,z1-lz],np.c_[u,z0-lz]],1)*(2.2 if m=='fieldstone' else 1),smooth=False,flip=s<0)
+            continue
         for ring,s in [(q,1)]+[(h,-1) for h in hs]:
             ring=np.asarray(ring,float); ring=ring if area(ring)>0 else ring[::-1]; n=len(ring); L=0
             for i in range(n):
@@ -541,6 +547,26 @@ def stepped_pond(w=21.,d=12.,inset=(6.,6.,1.6,6.4),h=6.5,n=17,flight_=(1,-1),rai
             for q_,_ in along(c,2.2): box(g,q_+[0,0,.5],(.07,.07,1.1),0,I['blackmetal'])
             for a_,b_ in zip(c[:-1],c[1:]): [beam(g,a_+[0,0,z],b_+[0,0,z],.05,.05,'blackmetal') for z in(.14,.62,.98)]; fine and [box(g,q_+[0,0,.38],(.03,.03,.48),0,I['blackmetal']) for q_,_ in along(np.array([a_,b_]),.32)]
     return S,N,[]
+def park_bridge(l=60.,w=2.6,rise=.9,deep=1.6,bay=2.3):
+    """long timber footbridge on pairs of concrete posts, along y: red posts with green balls, green boards with cut-out lozenges between the rails"""
+    def make(fine):
+        S=H.Scene(); g=S.g('bridge' if fine else 'far'); n=33; Y=np.linspace(-l/2,l/2,n); z=lambda y:.12+rise*(1-(2*y/l)**2); P_=np.c_[Y*0,Y,z(Y)]
+        grid(g,np.stack([P_+[-w/2,0,0],P_+[w/2,0,0]],0),I['pine'],smooth=False); grid(g,np.stack([P_+[-w/2,0,-.12],P_+[w/2,0,-.12]],0),I['reddk'],smooth=False,flip=True)
+        if fine: [box(g,(0,y,z(y)+.012),(w-.16,.235,.03),0,I['pine'],rnd=(i*.618)%1) for i,y in enumerate(np.arange(-l/2+.14,l/2-.1,.25))]
+        for s in(-1,1):
+            for x,dz,a,h,m in((w/2+.02,-.26,.12,.42,'reddk'),(w/2,.20,.09,.12,'red'),(w/2,.76,.11,.10,'red')): sweep(g,[(-a,-h/2),(a,-h/2),(a,h/2),(-a,h/2)] if m=='reddk' else [(-a/2,-h/2),(a/2,-h/2),(a/2,h/2),(-a/2,h/2)],P_+[s*x,0,dz],I[m])
+            ys=np.linspace(-l/2+.1,l/2-.1,int(round(l/bay))+1)
+            for y in ys:
+                box(g,(s*w/2,y,z(y)+.36),(.17,.17,1.10),0,I['red']); lathe(g,[(.05,.90),(.09,.93),(.135,1.02),(.13,1.10),(.07,1.18),(0,1.20)],10 if fine else 6,I['green'],c=(s*w/2,y,z(y)))
+            for y0,y1 in zip(ys,ys[1:]):
+                k=2 if fine else 1
+                for j in range(k):
+                    a,b=y0+.09+(y1-y0-.18)*j/k,y0+.09+(y1-y0-.18)*(j+1)/k; c=(a+b)/2; hw,hh=((b-a)*.32,.10) if fine else ((b-a)*.24,.09); o=np.array([(a,.26),(c,.26),(b,.26),(b,.485),(b,.71),(c,.71),(a,.71),(a,.485)]); i=np.array([(c-hw*.55,.485-hh*.8),(c,.485-hh),(c+hw*.55,.485-hh*.8),(c+hw,.485),(c+hw*.55,.485+hh*.8),(c,.485+hh),(c-hw*.55,.485+hh*.8),(c-hw,.485)])
+                    for e in(-1,1): Q=np.r_[o,i]; V=np.c_[np.full(16,s*w/2+e*.018),Q[:,0],Q[:,1]+z(Q[:,0])]; g.add(V,[(f if e>0 else f[::-1]) for f in([t,(t+1)%8,8+(t+1)%8,8+t] for t in range(8))],None,I['green'],.5)
+                    fine and [g.add([[s*w/2-.018,*p0],[s*w/2+.018,*p0],[s*w/2+.018,*p1],[s*w/2-.018,*p1]],[[0,1,2,3],[3,2,1,0]],None,I['plaster'],.5) for p0,p1 in zip(np.c_[i[:,0],i[:,1]+z(i[:,0])],np.roll(np.c_[i[:,0],i[:,1]+z(i[:,0])],-1,0))]
+        for y in np.arange(-l/2+2.,l/2-1.9,(l-4)/round((l-4)/3.0)-1e-6): [lathe(g,[(.17,-deep-.6),(.17,z(y)-.58)],10 if fine else 6,I['concrete'],c=(s*w*.40,y,0),cap=False) for s in(-1,1)]; box(g,(0,y,z(y)-.50),(w+.35,.26,.22),0,I['reddk'])
+        return S
+    return make(False),make(True),[]
 def tablets(path,step=1.15,caps=4,seed=6):
     """a row of memorial stones set side by side along a path (x, y, z) on a low stone kerb; the last few wear roof stones"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); Q=along(np.array([[*q,0.][:3] for q in path],float),step); n=len(Q)
@@ -549,4 +575,4 @@ def tablets(path,step=1.15,caps=4,seed=6):
         if cap: box(g,(0,0,.25+h+.12),(.95,.62,.24),0,I['stone'],T=W); box(g,(0,0,.25+h+.33),(.62,.32,.2),0,I['stone'],T=W)
         elif r.random()<.5: box(g,(0,0,.25+h+.03),(w*.8,.17,.1),0,m,T=W)
     return S,None,[]
-MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets)
+MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge)

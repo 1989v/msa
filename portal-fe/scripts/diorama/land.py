@@ -277,6 +277,43 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def willows(S,rel,at,near=115.,seed=11):
+    """weeping willows along a bank: [x, y, scale]. Those far from the middle of the place are lighter"""
+    r=np.random.default_rng(seed)
+    for v in range(3):
+        for hi in(0,1):
+            m=M(); q=np.random.default_rng(60+v); lean=q.normal(size=2)*.35; top=np.array([*lean,3.0]); lathe(m,[(.42,-.4),(.30,.5),(.25,1.8),(.24,3.0)],8 if hi else 5,I['bark'],cap=False); m.v[:]=[np.asarray(p,float)+np.maximum(0,np.asarray(p,float)[...,2:])/3*[*lean,0] for p in m.v]; E_=[]
+            for i in range(9):   # limbs, each with a crown of its own from which the strands fall
+                a=i*2.4+q.random()*.5; R=q.uniform(.6,3.0); e=top+[np.cos(a)*R,np.sin(a)*R,q.uniform(3.6,6.6)-R*.55]; k=(top+e)/2+[0,0,.7]; E_.append((e,q.uniform(1.1,1.7)))
+                for p0,p1,w in((top-[0,0,.3],k,.10),(k,e,.055)): d=np.cross(p1-p0,[.3,.2,1.]); d/=np.linalg.norm(d); f=np.cross(p1-p0,d); f/=np.linalg.norm(f); c=[d,-d*.5+f*.87,-d*.5-f*.87]; m.add([p0+u*w for u in c]+[p1+u*w*.6 for u in c],[[j,(j+1)%3,3+(j+1)%3,3+j] for j in range(3)],None,I['bark'],.5)
+            tone=lambda:int(q.choice([1,2,3,4,10,11,12,18,19,20,21,27,28,29]))/31   # the shades that turn neither pink in spring nor red in autumn
+            for i in range(330 if hi else 84):
+                e,k=E_[i%9]; a=q.random()*6.2832; o=np.array([np.cos(a),np.sin(a),0]); g=q.random()**.5; c=e+o*k*g+[0,0,k*.75*np.sqrt(1-g*g)]; out=np.hypot(*(c-top)[:2])/3.6; L=max(1.2,(c[2]-q.uniform(.9,4.2))*(.35+.6*min(1,out))); b=a+q.normal()*1.2; w=q.uniform(.07,.12) if hi else q.uniform(.22,.36); u=np.array([-np.sin(b),np.cos(b),0])*w; n=2 if L<3.4 or not hi else 3; x=q.uniform(0,.6); t=tone(); s_=np.linspace(0,1,n+1); P_=[c+o*.55*np.sin(min(1,h*2.4)*1.57)-[0,0,L*h**1.3] for h in s_]
+                for j in range(n): m.add([P_[j]-u,P_[j]+u,P_[j+1]+u*.8,P_[j+1]-u*.8],[[0,1,2,3]],[[(x,0),(x+.36,0),(x+.36,1),(x,1)]],I['leaf'],t)
+            for i in range(80 if hi else 40):
+                e,k=E_[i%9]; d=q.normal(size=3); d[2]=abs(d[2])*.9; d/=np.linalg.norm(d); c=e+d*k*q.uniform(.6,1.05); nn=d+q.normal(size=3)*.5; nn/=np.linalg.norm(nn); u=np.cross(nn,q.normal(size=3)); u/=np.linalg.norm(u); w=np.cross(nn,u); z=q.uniform(.42,.62) if hi else q.uniform(.7,.95); m.add([c-u*z-w*z,c+u*z-w*z,c+u*z+w*z,c-u*z+w*z],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['leaf'],tone())
+            S.lib[f'willow{"n" if hi else "f"}{v}']=('m',m)
+    for x,y,k in at: S.put(f'willow{"n" if np.hypot(x,y)<near else "f"}{r.integers(3)}',[T((x,y,float(rel.at(x,y))-.05),rz=r.random()*6.28,s=k*r.uniform(.9,1.15))])
+def lotus(S,cuts,spots,near=125.,seed=12):
+    """leaves over the cut ponds that hold the spots [x, y, kind]: tall lotus, or lily pads that float"""
+    r=np.random.default_rng(seed)
+    def clump(n,rad,size,z,flowers,flat=False,k=7):
+        m=M()
+        for i in range(n):
+            a=i*2.4+r.random()*.6; q=rad*((i+.5)/n)**.5; s=r.uniform(*size); c=np.array([np.cos(a)*q,np.sin(a)*q,r.uniform(*z)]); t=r.normal(size=2)*(.02 if flat else .22); b=np.arange(k)/k*2*np.pi+r.random(); d=np.c_[np.cos(b),np.sin(b)]*s*r.uniform(.88,1.08,k)[:,None]; m.add(np.r_[[c-[0,0,0 if flat else s*.22]],np.c_[c[0]+d[:,0],c[1]+d[:,1],c[2]+d@t+(0 if flat else r.normal(size=k)*s*.07)]],[[0,1+j,1+(j+1)%k] for j in range(k)],None,I['lawn'],r.random())
+            if not flat and i%3==0: w=np.array([np.cos(b[0]),np.sin(b[0]),0])*.014; m.add([c-w,c+w,[c[0]+w[0],c[1]+w[1],-.2],[c[0]-w[0],c[1]-w[1],-.2]],[[0,1,2,3]],None,I['lawn'],.3)
+        for i in range(flowers): a=r.random()*6.28; q=rad*r.random()**.5; c=np.array([np.cos(a)*q,np.sin(a)*q,z[1]+(.03 if flat else r.uniform(.05,.3))]); [m.add([c+[-e,-g,-h],c+[e,-g,-h],c+[e,g,h],c+[-e,g,h]],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['bloomp'],r.random()) for e,g,h in((.20,.20,0),(.17,.02,.15),(.02,.17,.15))]
+        return m
+    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),int(v<2),k=9)); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=6)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.015,.03),1,True))
+    n_=0
+    for x,y,kind in spots:
+        w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
+        if not w: print('no pond for the lotus at',x,y); continue
+        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
+        for a,b,p in zip(X,Y,patch):
+            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<(.1 if kind=='lily' else -1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
+            S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
+    return n_
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=()):
     """ordinary low buildings for built-up blocks where the map has streets but few outlines. They stand for the missing ones and carry no name. large: outlines of big or tall buildings, whose open grounds stay open"""
     if cover is None: return []
