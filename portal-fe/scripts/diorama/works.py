@@ -308,7 +308,18 @@ def outcrop(l=14.,d=9.,h=2.4,seed=2,cut=True):
     for _ in range(4): t=r.uniform(0,np.pi); s=x*np.cos(t)+y*np.sin(t)-r.uniform(-.28,.28)*l; z+=np.where(s>0,.07,-.05)*np.clip((1-R)*4,0,1); z-=.10*np.exp(-(s/.22)**2)*np.clip((1-R)*4,0,1)
     if cut: z-=.16*np.exp(-((y-.35*np.sin(x*.5))/.28)**2)*np.clip((1-R)*3,0,1)
     grid(g,np.stack([x,y,z*h-.35],-1),I['stone'],smooth=True,flip=False); return S,None,[]
-MAKE=dict(red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
+def stream_floor(w=4.9,d=4.6,h=2.1):
+    """the raised wooden floor of a hall built over a stream: the open bays stand on one stone post, the water runs out below"""
+    S=H.Scene(); g=S.g('b'); t=.16
+    box(g,(0,d/2,-t/2),(w,d,t),0,I['pine'])
+    for z,k in((-.12,.30),(.34,.12)): box(g,(0,-.03,z),(w,.16,k),0,I['pine'])
+    n=max(2,int(round(w/.62)))
+    for i in range(n): box(g,((i+.5)*w/n-w/2,0,.14),(w/n-.09,.06,.24),0,I['plank'])
+    for x in np.linspace(-w/2+.3,w/2-.3,5): box(g,(x,d/2,-.28),(.16,d,.22),0,I['pine'])
+    c=h*.46; lathe(g,[(.46,-h-.3),(.36,-h+c),(0,-h+c)],4,I['stone'],c=(0,.18,0),rot=np.pi/4,smooth=False)
+    lathe(g,[(.17,-h+c),(.16,-.2)],12,I['pine'],c=(0,.18,0)); box(g,(0,d-.05,-h/2),(w,.1,h),0,I['dark'])
+    return S,None,[]
+MAKE=dict(stream_floor=stream_floor,red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
 def shore(S,rel,cuts,zones,seed=5):
     """rough stones set along the edge of a pond, wherever the edge runs through one of the zones"""
