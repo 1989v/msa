@@ -21,6 +21,7 @@ import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { saveNearbyOptIn } from "./cafeNearbyPreferences";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
+import { trackCafeSearch } from "./cafeTracking";
 import {
   compareCafeRows,
   cafePriorities,
@@ -180,6 +181,7 @@ export default function CafeQuickCompare({
     action: "SEARCH" | "SHORTCUT";
   } | null>(null);
   const countedCommit = useRef<typeof commit>(null);
+  const trackedCommit = useRef<typeof commit>(null);
   const names = useQuery({
     queryKey: ["cafe", "names", nameQuery],
     queryFn: () => fetchCafeDrinkNames(nameQuery),
@@ -384,6 +386,12 @@ export default function CafeQuickCompare({
     const term = resolveCafeShortcut(commit.query, shortcutEntries);
     if (term) countCommittedCafeShortcut(term, commit.action);
   }, [commit, filters.q, catalogue.isSuccess, catalogue.data, shortcutEntries]);
+  useEffect(() => {
+    if (!commit || commit === trackedCommit.current || commit.query !== filters.q || !catalogue.isSuccess) return;
+    trackedCommit.current = commit;
+    // 화면의 「전체 N」 과 같은 수.
+    trackCafeSearch(matchCounts.all);
+  }, [commit, filters.q, catalogue.isSuccess, matchCounts]);
   const clear = () => {
     scrollSelection.current = null;
     setText("");
