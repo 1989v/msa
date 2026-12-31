@@ -23,7 +23,7 @@ class Hall:
     col: float=3.4; base: float=.6            # column height, podium height
     over: float=0; ridge: str='tile'; orn: int=0; paint: str='dan'
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
-    upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; stone_col: float=0; podium: bool=True; rail: bool=False
+    upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; sink: float=.3; stone_col: float=0; podium: bool=True; rail: bool=False
     cr: float=0
     head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
@@ -236,6 +236,10 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         h1,h2=(z1-z0)*.40,(z1-z0)*.56; bx(a,b,co+.03,z0-.02,z0+h1,.30,'fieldstone'); bx(a,b,co+.02,z0+h1,z0+h2,.26,'brickwall'); bx(a,b,co,z0+h2,z0+h2+.13,.22,red); bx(a,b,co-.03,z0+h2+.13,z1,.10,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); u,v=a+(b-a)*.30,b-(b-a)*.30; p,q=z0+h2+.28,z1-.22
         if q-p>.25: bx(u,v,co+.025,p,q,.03,'dark'); bx(u-.06,v+.06,co+.03,p-.08,p,.12,red); bx(u-.06,v+.06,co+.03,q,q+.08,.12,red); [bx(x-.025,x+.025,co+.05,p,q,.05,red) for x in np.arange(u+.05,v,.15)]
         return
+    if c in 'AB':   # town house wall towards a lane: squared stones set in mortar, a band of brick, a row of slatted windows under the eaves
+        h=z1-z0; h0,h1,h2=(0,.46,.58) if c=='A' else (.14,.42,.58); h0 and bx(a,b,co+.05,z0-.02,z0+h*h0,.34,'stone'); bx(a,b,co+.03,z0+h*h0-.02,z0+h*h1,.30,'sagoe'); bx(a,b,co+.03,z0+h*h1,z0+h*h2,.30,'brickwall' if c=='A' else 'brickred'); bx(a,b,co+.05,z0+h*h2,z0+h*h2+.10,.34,red); bx(a,b,co-.03,z0+h*h2+.10,z1,.10,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); u,v=a+(b-a)*.16,b-(b-a)*.16; p,q=z0+h*h2+.20,z1-.14
+        bx(u,v,co+.025,p,q,.03,'dark'); bx(u-.06,v+.06,co+.03,p-.08,p,.12,red); bx(u-.06,v+.06,co+.03,q,q+.08,.12,red); [bx(x-.022,x+.022,co+.05,p,q,.05,red) for x in np.arange(u+.05,v,.17)]; bx((u+v)/2-.05,(u+v)/2+.05,co+.04,p,q,.09,red)
+        return
     if c=='G':
         bx(a,b,co,z0,z0+.18,.24,red); H=min(z1-z0-.2,3.6); n=2; w=(b-a)/n
         for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank')
@@ -384,7 +388,7 @@ def make(h):
     if h.paint!='dan':
         for n in('rafter','buyeon','ik'):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
-        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone')}
+        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone','sagoe','brickred')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
     return earthen(S) if h.roof=='cho' else S
 def earthen(S):
@@ -397,7 +401,7 @@ def far(h,lite=0):
     lo=tier(h,z,two,None if not two else (u.d/2+.30,u.w/2+.30) if h.sides==4 else (u.d/2+.28,u.d/2+.28)); T_=[lo]
     if two: A,Bc=dims(lo,0)[2:]; T_.append(tier(u,float(surf(lo,A,Bc,0,u.d/2+.30))-.25))
     if h.podium and h.base>0:
-        if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-.3,h.base)
+        if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-h.sink,h.base)
         else: lathe(g,[((h.d/2+1)/np.cos(np.pi/h.sides),0),((h.d/2+1)/np.cos(np.pi/h.sides),h.base)],h.sides,I['stone'],rot=np.pi/h.sides-np.pi/2,smooth=False)
     pm='plaster' if h.ridge in('plaster','none') else 'ridgetile'
     for ti,t in enumerate(T_):
@@ -435,6 +439,7 @@ def far(h,lite=0):
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
                 elif c=='G': quad(a,b,co-.02,zz,t.zc0,'plank',0,b-a)
                 elif c=='V': quad(a,b,co-.02,zz,t.zc0,'plaster' if dan else 'pinewall',0,b-a); [quad(a+(b-a)*.16,b-(b-a)*.16,co+.02,zz+(t.zc0-zz)*l,zz+(t.zc0-zz)*k,'dark',0,1) for l,k in((.12,.42),(.54,.92))]
+                elif c in 'SAB': hz=t.zc0-zz; k1,k2=(.40,.56) if c=='S' else (.46,.58) if c=='A' else (.42,.58); quad(a,b,co+.12,zz,zz+hz*k1,'fieldstone' if c=='S' else 'sagoe',0,b-a); quad(a,b,co+.12,zz+hz*k1,zz+hz*k2,'brickred' if c=='B' else 'brickwall',0,b-a); quad(a,b,co,zz+hz*k2,t.zc0,'plaster' if dan else 'pinewall',0,b-a); quad(a+(b-a)*.2,b-(b-a)*.2,co+.03,zz+hz*k2+.2,t.zc0-.14,'dark')
                 else: quad(a,b,co,zz,zz+1.1,'brickwall' if dan else 'pinewall',0,b-a); quad(a,b,co,zz+1.1,t.zc0,'plaster' if dan else 'pinewall',0,b-a)
             if ti==0 and t.h.floor:
                 zf=t.z0+t.h.floor; x=cu[-1]+BALC; quad(-x,x,co+BALC,zf-.05,zf+.12,'red' if dan else 'pine'); quad(-x,x,co+BALC,zf+.2,zf+.78,'green' if dan else 'pine'); g.add(np.array([(-x,-co-BALC,zf+.1),(x,-co-BALC,zf+.1),(cu[-1],-co,zf+.1),(cu[0],-co,zf+.1)])@R,[[0,1,2,3]],None,I['red' if dan else 'pine']); lw=letters(t.h,t.h.below or 'D')(k,len(cu)-1); [quad(cu[i]+t.cr,cu[i+1]-t.cr,co-.02,t.z0+(.3 if lw[i]=='D' else 0),zf-.05,{'D':'door_leaf' if dan else 'door_han','G':'plank'}.get(lw[i],'plaster' if dan else 'pinewall'),0,1 if lw[i]=='D' else cu[i+1]-cu[i]) for i in range(len(cu)-1) if lw[i]!='O']

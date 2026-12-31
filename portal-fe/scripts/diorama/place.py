@@ -61,7 +61,7 @@ class Out:
         q=[bake.soup(m) for m in S.m.values() if m.v]; s.batch.append((  {k:np.concatenate([v[k] for v in q]) for k in q[0]},(x,y,z,a)))
     def world(s): return [dict(L,p=L['p']@rot(a,x,y,z)[:3,:3].T+(x,y,z),n=L['n']@rot(a,x,y,z)[:3,:3].T) for L,(x,y,z,a) in s.batch]
 def spec_hall(v):
-    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','wood','modern','name','dae','wings','dapdo','gable')]; v['paint']='dan' if v.get('paint') in('red','stone') else v.get('paint','dan'); h=H.Hall(**v)
+    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','wood','modern','name','dae','wings','dapdo','gable','lite')]; v['paint']='dan' if v.get('paint') in('red','stone') else v.get('paint','dan'); h=H.Hall(**v)
     if u: h.upper=spec_hall(u)
     return h
 def metric(m):
@@ -114,6 +114,7 @@ def finish(S,v):
     if v.get('paint')=='red': m.update({k:'green' for k in P.MATS if k.startswith(('chang','dori','pyeong','ikg','pyend'))}); m.update(brband='green',wingband='green',eaveband='eavebandp',gaepan='green',raf='green',buy='green')
     if v.get('paint')=='stone': m.update({k:'granite' for k in P.MATS if k.startswith(('red','green','blue','chang','dori','pyeong','ikg','pyend','sal','arm','raf','buy','eaveband','pine'))}); m.update({k:'granite' for k in('gaepan','pobyeok','tongue','pink','bongdu','ancho','palm','chak','chunyeo','dorend','armtop','leaf','soro','armund','judu','chunside','brband','wingband','orange','plaster','wood')}); m.update(soffit='concrete',soffitpat='concrete',edgewhite='white',door_leaf='glass',door_leafs='glass',door_trans='glass',door_win='glass',paper='glass',plank='bark',brickwall='granite',brick='granite',wedge='granite',wood=v.get('gable') or 'granite')
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
+    if v.get('wood')=='new': m.update(plank='pine')
     if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
     if m:
@@ -248,8 +249,10 @@ def main(sid):
         if r is None and b['kind']=='roof': old=False
         x['old']=old; x['st']=st
         if r and nm in r.get('asrange',[]): continue
+        if key and not whole and key.startswith('extra/'): x['gone']=True; continue   # a hall drawn for the place next door, cut by the edge of this one
         if key and old and whole: x['v']=dict(hs[key]); used.add(key)
         elif old and whole and nm and any(r is o for o in own) and not x.get('thatch') and b['kind']!='roof' and a_>60 and not b.get('holes') and not MINOR.search(nm) and (HAN.search(nm) or not r.get('village')): x['v']={}; auto_.append((a_,x))
+    B=[x for x in B if not x.get('gone')]
     for a_,x in sorted(auto_,key=lambda t:-t[0])[NAMED:]: x['v']=None
     flat=[(x['c'][0]+f[0],x['c'][1]+f[1],f[2]) for x in B if x['v'] is not None and x['v'].get('flat') is not False for f in [x['v'].pop('flat',None) or (0,0,max([max(x['rect'][1])*.75+4]+[max(d[0],d[1])*1.35 for d in x['v'].get('dae',[])]))]]+[tuple(f) for f in sp.get('flat',[])]+[(f[0]+r['o'][0],f[1]+r['o'][1],*f[2:]) for r in RG for f in r.get('level',[])]+[l['flat'] for l in LM if l.get('flat')]; flat.sort(key=lambda f:-f[2]); rel=land.Relief(lat,lon,R,flat,[z for r in RG if r.get('soil',not r.get('village')) for z in r['z'] if np.ptp(z,0).max()<700],[(x+r['o'][0],y+r['o'][1],w,h) for r in RG for x,y,w,h in r.get('rise',[])],sp.get('hill',False)); dk_=[dict(v,ring=(lambda q:q if land.area(q)>0 else q[::-1])(np.array(v['ring'],float)+r['o'])) for r in RG for v in r.get('decks',[])]; rel.decks=[(v['ring'],float(v['z'])) for v in dk_]; cover=land.Cover(sid,lat,lon); soil=[z for r in RG if r.get('soil',not r.get('village')) for z in r['z']]; d_=dict(d,paths=[p for p in d['paths'] if p.get('osm') not in skip|cut_]); gr=land.Ground(d_,R,soil=soil,paved=[np.array(z,float)+(0,0) for z in sp.get('paved',[])]+[np.array(z,float)+r['o'] for r in RG for z in r.get('paved',[])],slab=[np.array(z,float)+r['o'] for r in RG for z in r.get('slab',[])],earth=[np.array(z,float)+r['o'] for r in RG for z in r.get('yard',[])],x=ex,cover=cover,forest=sp.get('forest',True),heritage=[z for r in RG if r.get('soil',True) for z in r['z']],grass=sp.get('grass') if sp.get('grass') is True else (sp.get('grass') or [])+[(np.array(z,float)+r['o']).tolist() for r in RG for z in r.get('lawn',[])],dirt=sp.get('dirt',False),bare=None if sp.get('infill',True) else [x['q'] for x in B]); [rel.crag(*z) for z in sp.get('crag',[])]; rel.water(gr,cover,[f[:3] for f in flat if len(f)>3] if 'sea' in ex else None); cuts=works.basins(d,RG,R,rel,inside); gr.basins([(q,h,dry) for q,h,_,_,dry in cuts]); [rel.cliff(*l['c'],l['a'],*l['cliff']) for l in LM if l.get('cliff')]; [rel.shelf(*l['shelf'],gr) for l in LM if l.get('shelf')]; rel.settle(); sea=cover.sea(rel); print('sea' if sea else 'inland','relief',rel.Z.min().round(1),rel.Z.max().round(1),round(time.time()-t0,1))
     quads=[x['rect'] for x in B if x['v'] is not None]; Q4=[cv2.boxPoints(r) for r in quads]; B=[x for x in B if x['v'] is not None or x['old'] or not any(covered(x['q'],q) for q in Q4)]; base=H.Scene(); occ=H.Scene(); city=[]; walls=[]; nodes=[]; o=Out(); cnt=dict(hall=0,wing=0,city=0); allr=[]
@@ -268,6 +271,7 @@ def main(sid):
                 if 'at' in v or 'also' in v:   # a main hall and its wings, each placed by its own centre
                     o_=r['o']; w0=specs[0][2]; put_=lambda u,a0:(u['at'][0]+o_[0],u['at'][1]+o_[1],a0+np.radians(u.get('turn',face)-face) if u is not v else a0,fit(u,1,1,x['st'])); specs=[put_(v,w0)]+[put_(dict(u,paint=u.get('paint',v.get('paint','dan'))),w0) for u in v.get('also',[])]
                 cx,cy,an=specs[0][:3]; fo,no=Out(),(None if os.path.exists(f"{WORK}/near/{id_.replace('/','-')}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out()); up=T((0,0,v['gate']['h'])) if v.get('gate') else T((0,0,sum(d[3] for d in v['dae']))) if v.get('dae') else np.eye(4); pts=[]
+                if (r or {}).get('village'): [setattr(k[3],'sink',1.2) for k in specs]   # town houses step down a steep lane
                 if not v.get('dae') and not v.get('gate') and not v.get('bespoke'):   # on a slope the steps go on down to the ground
                     for x_,y_,a_,hh in specs:
                         r_=hh.d/2+2.2+hh.base*1.7; hh.down=round(float(np.clip(rel.at(cx,cy)-rel.at(x_+np.sin(a_)*r_,y_-np.cos(a_)*r_)-.12,0,2.4)),2)
@@ -278,7 +282,7 @@ def main(sid):
                 if v.get('bespoke'): mod=__import__(v['bespoke']); S3,(lo3,la3,a3)=mod.scene(); fo.add(finish(H.far(specs[0][3]),v)); cx,cy=(lo3-lon)*111320*np.cos(np.radians(lat)),(la3-lat)*110574; an=np.radians(a3); no and no.add(S3); pts=mod.parts()
                 else:
                     for i,(x_,y_,a_,hh) in enumerate(specs):
-                        W=rot(-an,0,0,0)@T((x_-cx,y_-cy,0))@rot(a_,0,0,0)@up; fo.add(finish(H.far(hh),v),W); no and no.add(finish(H.make(hh),v),W)
+                        W=rot(-an,0,0,0)@T((x_-cx,y_-cy,0))@rot(a_,0,0,0)@up; fo.add(finish(H.far(hh,v.get('lite',0)),v),W); no and no.add(finish(H.make(hh),v),W)
                         if i==0 and hh.fore:
                             for Q,fine in((fo,False),(no,True)):
                                 if Q: gb=H.Scene(); more=works.fore(gb.g('fore'),hh,hh.fore,fine); Q.add(gb,W)
@@ -291,7 +295,7 @@ def main(sid):
             for (cx,cy,w,dp,an) in ws:
                 if dp<1.6 or w<1.6: continue
                 if r and not r.get('village') and dp<(12.5 if w>3*dp else 9.4) and not x.get('thatch') and x['st']!='minga': ranges.append((x,(cx,cy,w,dp,an))); continue
-                fr=np.radians(face)+np.pi/2; an=min([an,an+np.pi],key=lambda a:abs((a-fr+np.pi)%(2*np.pi)-np.pi)); hh=None if x.get('thatch') else auto(w,dp,x['st'] if x['st']!='sadang' else 'gung',bool(b.get('name'))); sc=thatch(w,dp,rs) if hh is None else finish(H.far(hh,lite=0 if any(r is o for o in own) and not (r or {}).get('village') else 1 if any(r is o for o in own) else 2),dict(paint='red' if x['st']=='sadang' else None,key='s')); o.put(sc,cx,cy,float(rel.at(cx,cy)),an); cnt['wing']+=1
+                fr=np.radians(face)+np.pi/2; an=min([an,an+np.pi],key=lambda a:abs((a-fr+np.pi)%(2*np.pi)-np.pi)); hh=None if x.get('thatch') else auto(w,dp,x['st'] if x['st']!='sadang' else 'gung',bool(b.get('name'))); hh is None or setattr(hh,'sink',1.2 if (r or {}).get('village') else .3); sc=thatch(w,dp,rs) if hh is None else finish(H.far(hh,lite=0 if any(r is o for o in own) and not (r or {}).get('village') else 1 if any(r is o for o in own) else 2),dict(paint='red' if x['st']=='sadang' else None,wood=((r or {}).get('village') or {}).get('wood'),key='s')); o.put(sc,cx,cy,float(rel.at(cx,cy)),an); cnt['wing']+=1
             continue
         if x['old'] and not ws: continue
         land.block(occ,city,rel,b,q,painted(c)); cnt['city']+=1
