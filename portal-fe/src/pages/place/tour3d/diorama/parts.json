@@ -167,5 +167,10 @@
   "lantern": ["지붕 채광창", "", "Roof lantern", "지붕 위로 한 단 솟은 창입니다. 창이 없는 가운데 복도에 햇빛과 바람을 들입니다.", "Windows raised above the roof. They bring light and air into the windowless corridor below."],
   "stair": ["현관 계단", "", "Front steps", "아치 세 개를 낸 현관으로 오르는 넓은 계단입니다.", "Broad steps up to the entrance with its three arches."],
   "chimney": ["굴뚝", "煙突", "Chimney", "벽돌로 쌓은 굴뚝입니다.", "A chimney built of brick."],
-  "masonry": ["벽돌 기둥", "", "Brick pier", "문 양옆으로 벽돌을 내어 쌓고 위에 화강석을 얹은 기둥입니다.", "Brick built forward on either side of the gate and topped with granite."]
+  "masonry": ["벽돌 기둥", "", "Brick pier", "문 양옆으로 벽돌을 내어 쌓고 위에 화강석을 얹은 기둥입니다.", "Brick built forward on either side of the gate and topped with granite."],
+  "sae-kki": ["새끼줄", "", "Straw rope", "짚이 바람에 날리지 않게 지붕을 빙 둘러 묶은 줄입니다.", "Rope of twisted straw tied round the roof to hold the thatch against the wind."],
+  "umjip-mun": ["출입구", "", "Doorway", "지붕 자락을 앞으로 내밀어 낮게 낸 출입구입니다.", "A low doorway under the skirt of the roof, which is carried forward over it."],
+  "jeonsisil": ["전시실", "展示室", "Exhibition hall", "두 단으로 올린 금속 지붕 아래에 전시실이 있습니다.", "The exhibition hall stands under a metal roof in two tiers."],
+  "chulipgu": ["박물관 입구", "", "Museum entrance", "깊게 내민 차양 아래 유리문으로 들어갑니다.", "Glass doors under a deep canopy lead into the museum."],
+  "kumeong-byeokdol": ["구멍 블록 벽", "", "Pierced block wall", "구멍 난 콘크리트 블록을 쌓은 벽입니다.", "A wall of concrete blocks with openings in them."]
 }
