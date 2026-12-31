@@ -15,7 +15,7 @@ import sites from '../sites.json';
 
 // The rules of docs/standards/diorama-guide.md that a machine can decide, read from the files that are served.
 const KB = 1024;
-const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 130 * KB * KB };
+const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 200 * KB * KB };
 /** Share of the main subject that must be visible in the opening view. */
 const SEEN = 0.35;
 

@@ -73,7 +73,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   table.needsUpdate = true;
   const { width, height } = textures.sky;
   const sky = new THREE.DataTexture(new Uint8Array(pixels(textures.sky, 0, 0, width, height)), width, height);
-  Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
+  Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const uniforms: SurfaceUniforms = {
     uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uTown: { value: 0 }, uSea: { value: 0 },
     uCut: { value: -1e9 }, uMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirL: { value: -1e9 },
