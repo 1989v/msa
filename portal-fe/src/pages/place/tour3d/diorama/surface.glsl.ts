@@ -26,7 +26,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vQ=aU*(vB.x>=0.?vec2(1./512.):k==1.||k==2.||k==20.?vec2(1./128.,1./512.):k==13.?vec2(1./128.,1./64.):k==21.?vec2(1./64.):vec2(1./256.)); }`;
 const fragmentHead = /* glsl */ `
 precision highp sampler2DArray;
-uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
+uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
 varying vec3 vP; varying vec3 vNw; varying vec2 vQ; flat varying vec4 vA; flat varying vec4 vB; varying vec2 vL;
 ${GRADE}
 #define R01(x,a,b) clamp(((x)-(a))/((b)-(a)),0.,1.)
@@ -62,12 +62,15 @@ vec3 sward(vec4 n0,vec4 n1,vec4 n2,float px){ vec3 gc=mix(L(vec3(66.,86.,40.)),L
 vec3 ground(vec3 N,vec4 n0,vec4 n1,vec4 n2){
   vec2 q=vec2(vP.x+uR,uR-vP.y)/(2.*uR); vec3 a=texture(uGa,q).rgb,b=texture(uGb,q).rgb; float px=max(fwidth(vP.x),fwidth(vP.y))*.7; vec3 da=(a*255.-128.)/127.*6., db=(b*255.-128.)/127.*6.; float j=(n1.y-.5)*.5; gSkyVis=b.b;
   vec2 bl=vP.xy/vec2(.6,.3); bl.x+=.5*mod(floor(bl.y),2.); float ba=1.-R01(max(fwidth(bl.x),fwidth(bl.y)),.10,.38); vec2 be=fract(bl); vec3 c=mix(L(vec3(150.,146.,138.)),L(vec3(170.,164.,154.)),n0.x)*mix(1.,mix(.84,1.08,h1(floor(bl)))*mix(.7,1.,step(.05,be.x)*step(.09,be.y)),ba);
-  vec3 so=mix(L(vec3(180.,165.,142.)),L(vec3(158.,143.,121.)),n0.x)*(.86+.28*mix(n2.z,.5,R01(px,.02,.2))); so=mix(so,L(vec3(120.,122.,74.)),R01(n0.y,.62,.82)*.35); c=mix(c,so,smoothstep(-px,px,db.g+j));
+  vec3 so=mix(L(vec3(180.,165.,142.)),L(vec3(158.,143.,121.)),n0.x)*(.86+.28*mix(n2.z,.5,R01(px,.02,.2))); so=mix(so,L(vec3(120.,122.,74.)),R01(n0.y,.62,.82)*.35); so*=mix(vec3(1.),vec3(.58,.57,.55),uTown); c=mix(c,so,smoothstep(-px,px,db.g+j));
   vec3 pq=db.g>0.?vec3(vP.xy/7.6,0.):vec3(vP.xy/9.,1.); vec4 sl=textureGrad(uPav,pq,dFdx(vP.xy)/10.,dFdy(vP.xy)/10.); sl.rgb=mix(sl.rgb,textureLod(uPav,vec3(pq.xy,pq.z),9.).rgb,R01(px,.08,.5)); sl.rgb*=mix(.86,1.12,R01(n0.x,.25,.8)); { float gl=dot(sl.rgb,vec3(.3,.59,.11)); if(db.g<=0.) sl.rgb=mix(sl.rgb,vec3(gl)*vec3(1.01,1.,.97),.65)*.88; } c=mix(c,sl.rgb*(db.g>0.?.80:.66),smoothstep(-px,px,db.r)); 
+  if(uTown>.5){ vec3 k=mix(L(vec3(104.,102.,98.)),L(vec3(128.,125.,119.)),n1.z)*(.80+.34*mix(n2.z,.5,R01(px,.03,.3))); k=mix(k,L(vec3(80.,79.,75.)),R01(n0.y,.52,.80)*.6); c=mix(c,k,max(smoothstep(-px,px,db.r),1.-smoothstep(-px,px,db.g))); }
   float gr=smoothstep(-px,px,da.g+j*1.4); vec3 gc=sward(n0,n1,n2,px); c=mix(c,gc,gr);
   float cu=smoothstep(.28+px,.28,abs(da.r+.28))*(1.-R01(px,.3,1.2)); c=mix(c,L(vec3(172.,168.,160.)),cu*.6); float ro=smoothstep(-px,px,da.r); vec3 as=mix(L(vec3(84.,84.,86.)),L(vec3(108.,106.,104.)),n0.y)*(.82+.36*mix(n2.z,.5,R01(px,.03,.3))); as=mix(as,L(vec3(64.,64.,66.)),R01(n1.x,.6,.8)*.4); c=mix(c,as,ro);
   float wild=max(gr,smoothstep(-px,px,db.g))*(1.-ro), ed=smoothstep(.34+px,.34,abs(da.b+.30+(n1.y-.5)*.9*wild))*(1.-R01(px,.4,1.4)); c=mix(c,mix(L(vec3(176.,170.,158.)),mix(L(vec3(96.,86.,64.)),L(vec3(128.,116.,92.)),n2.z)*.8,wild),ed*.8); float wa=smoothstep(-px,px,da.b); gWet=wa; if(wa>0.){ c=mix(c,mix(L(vec3(47.,55.,44.)),L(vec3(34.,60.,62.)),uSea),wa); gMirror=wa*.62; } gH=mix(n2.z*.012+n1.y*.03,(n1.w+n1.y)*.02*(1.-.75*R01(px,.05,.6)),wa); gHs=1.-R01(px,.2,1.5); gRough=mix(.94,.08,wa); float sp=smoothstep(.80-.14*gr,.64-.14*gr,N.z+(n0.x-.5)*.12)*(1.-wa)*(1.-ro); if(sp>.01){ float h0=gH,hs=gHs; vec3 k=cliff(L(vec3(120.,112.,100.)),N,n1,n2); c=mix(c,k,sp); gH=mix(h0,gH,sp); gHs=mix(hs,1.,sp); } return c*.92; }
 vec3 gN=vec3(0.,0.,1.);
+const vec3 HOUSE[16]=vec3[16](vec3(150.,182.,200.),vec3(156.,196.,180.),vec3(222.,184.,180.),vec3(226.,216.,196.),vec3(222.,222.,218.),vec3(204.,176.,104.),vec3(172.,168.,192.),vec3(214.,186.,162.),vec3(98.,160.,164.),vec3(74.,116.,162.),vec3(104.,158.,124.),vec3(196.,112.,140.),vec3(178.,134.,78.),vec3(158.,160.,162.),vec3(92.,68.,56.),vec3(118.,60.,54.));
+const vec3 SHEET[16]=vec3[16](vec3(86.,130.,166.),vec3(56.,56.,60.),vec3(82.,136.,122.),vec3(102.,94.,86.),vec3(186.,108.,72.),vec3(124.,160.,186.),vec3(100.,70.,58.),vec3(188.,188.,182.),vec3(76.,114.,92.),vec3(134.,131.,125.),vec3(96.,172.,132.),vec3(40.,96.,160.),vec3(84.,86.,92.),vec3(172.,60.,50.),vec3(214.,176.,70.),vec3(90.,110.,120.));
 vec3 dColor(vec3 N){
   int kd=int(vA.w+.5); float r=vB.w; vec3 aN=abs(N); vec2 q=aN.z>.6?vP.xy:aN.x>aN.y?vP.yz:vP.xz; vec2 qs=aN.z>.6?vP.xy:vec2(aN.x>aN.y?vP.y:vP.x,vP.z*.09);
   vec4 n0=texture(uNz,q*.021), n1=texture(uNz,q*.13+.37), n2=texture(uNz,q*.9+.11), st=texture(uNz,qs*.23); vec3 c=vA.rgb;
@@ -125,6 +128,8 @@ vec3 dColor(vec3 N){
   if(kd==37){ c=mix(c*1.05,c*.55,R01(n1.x,.32,.66)); c*=.55+.9*n2.z; c=mix(c,L(vec3(140.,112.,74.)),R01(n2.y,.62,.8)*.45); c=mix(c,L(vec3(66.,84.,38.)),R01(n1.y*.6+n0.y*.4,.52,.68)*.42); gH=n2.z*.022+n1.y*.03; gHs=1.; gRough=.97; return c; }
   if(kd==28){ vec4 f=texture(uNz,vQ*vec2(3.1,.22)), g=texture(uNz,vQ*vec2(9.7,.5)+.3); float n=1.-R01(fwidth(vQ.x),.02,.2); c*=mix(.86,mix(.55,1.25,f.z*.6+g.z*.4),n)*(.8+.4*n1.x); c=mix(c,L(vec3(112.,96.,74.)),R01(n0.y,.45,.8)*.5); gH=(f.z-.5)*.03*n; gHs=1.; gRough=.96; return c; }
   if(kd==29){ vec2 b=vec2(atan(N.y,N.x)*0.+dot(vP.xy,vec2(.8,.6)),vP.z+dot(vP.xy,vec2(-.6,.8))*.35)/vec2(2.4,1.3); vec2 e=fract(b); float f=1.-R01(max(fwidth(b.x),fwidth(b.y)),.12,.5); float j=smoothstep(0.,.02,min(e.x,1.-e.x))*smoothstep(0.,.035,min(e.y,1.-e.y)); c*=mix(1.,mix(.45,1.,j)*mix(.9,1.08,h1(floor(b))),f)*(.9+.2*n1.x)*.8; gMirror=.25; gRough=.42; return c; }
+  if(kd==38){ int i=int(r*16.); float s=fract(r*16.); c=L(HOUSE[i])*mix(.84,1.10,s); c=mix(c,c*vec3(.70,.67,.62),R01(st.y,.50,.82)*.55*(1.-aN.z)); c=mix(c,L(vec3(150.,144.,134.)),R01(n1.x,.62,.90)*.16); c*=.90+.20*n2.z; gH=n2.y*.003; gHs=1.; gRough=.86; return c*.76; }
+  if(kd==39){ int i=int(r*16.); float s=fract(r*16.), u=vQ.x/.22, e=abs(fract(u)-.5)*2., f=(1.-R01(fwidth(u),.25,.9))*step(.001,abs(vQ.x)+abs(vQ.y)); c=L(SHEET[i])*mix(.82,1.12,s); c*=mix(1.,mix(.72,1.10,smoothstep(.25,.55,e)),f); c=mix(c,L(vec3(120.,104.,90.)),R01(n1.x,.70,.92)*.32); c=mix(c,c*.72,R01(n0.y,.5,.8)*.3); gH=smoothstep(.25,.55,e)*.022*f; gHs=1.; gRough=.60; return c*.72*(.88+.24*n2.z); }
   gRough=.45; return c; }`;
 /** Coarse ground tilts a narrow river towards its banks, but water lies level: it takes an upright normal and shows one reflection from bank to bank. */
 const normal = /* glsl */ `if(gWet>0.) gN=normalize(mix(gN,vec3(0.,0.,1.),gWet)); if(gHs>0.) gN=normalize(mix(gN,dBump(gN,gH),gHs)); normal=normalize((viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)).xyz);`;

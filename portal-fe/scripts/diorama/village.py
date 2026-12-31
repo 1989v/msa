@@ -1,6 +1,6 @@
 """Hanok villages: houses of a few sizes that share fully built models, walls and gates along the streets, small trees in the yards."""
 import numpy as np, cv2
-from shapely import prepare, shortest_line
+from shapely import prepare, shortest_line, STRtree
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union, linemerge
 import hanok as H
@@ -137,3 +137,114 @@ def swept(quads,zones,out=3.4,close=2.2):
     for p in getattr(g,'geoms',[g]):
         holes=[h for h in p.interiors if Polygon(h).area>40]; cuts=[LineString([(h.centroid.x,-1e4),(h.centroid.x,1e4)]).buffer(.02) for h in holes]; k=Polygon(p.exterior,holes).difference(unary_union(cuts)) if cuts else Polygon(p.exterior); R+=[np.array(v.exterior.coords) for v in getattr(k,'geoms',[k])]
     return R
+HILL_WALLS=((0,.14),(1,.13),(2,.13),(3,.20),(4,.15),(5,.03),(6,.03),(7,.08),(8,.02),(10,.02),(11,.01),(12,.01),(13,.05),(15,.03),(16,.09))   # numbers of the painted walls in the shader; 16 is brick
+HILL_SHEETS=((0,.44),(1,.18),(3,.12),(2,.05),(5,.13),(4,.03),(6,.05))
+STOREY=2.65
+def hillhouse(rows,rel,q,seed,tree,polys,own,ways,full=True,walls=HILL_WALLS,sheets=HILL_SHEETS,flat=.36,as_=None,gallery=False,most=9):
+    """a small modern house of a village on a slope, drawn by hillside.ts from its outline. The door stands on the lane and sets the floor; storeys the slope hides have no openings there, nor have sides that touch a neighbour.
+    Appends one record and returns (ring, bottom, top) for the light bake, or None when the outline is no house"""
+    q=np.round(np.asarray(q,float)*10)/10; q=q[np.linalg.norm(q-np.roll(q,1,0),axis=1)>.25]; n=len(q)
+    if n<3: return
+    P=Polygon(q)
+    if not P.is_valid or P.area<7: return
+    if not P.exterior.is_ccw: q=q[::-1]
+    r=np.random.default_rng(seed); pick=lambda T:int(r.choice([k for k,_ in T],p=np.array([w for _,w in T])/sum(w for _,w in T))); nx=np.roll(q,-1,0); L=np.linalg.norm(nx-q,axis=1); e=np.c_[(nx-q)[:,1],-(nx-q)[:,0]]/L[:,None]; m=(q+nx)/2; g=rel.at(q[:,0],q[:,1]); gm=rel.at(*(m+e*.7).T)
+    party=[any(k!=own and polys[k].distance(LineString([q[i]*.8+nx[i]*.2,q[i]*.2+nx[i]*.8]))<.75 for k in tree.query(LineString([q[i],nx[i]]).buffer(.75))) for i in range(n)]
+    open_=[i for i in range(n) if not party[i] and L[i]>1.5]; lane=lambda i:(ways.distance(Point(m[i]+e[i])) if ways is not None else 30.)+3.*(gm[i]-gm.min())-min(L[i],6.)*.5
+    front=min(open_,key=lane) if open_ else int(np.argmax(L)); a=P.area; floor=gm[front]+.15; n_=int(1+(r.random()<np.clip((a-14)/55,.12,.75))+(a>75 and r.random()<.5)+(a>130 and r.random()<.6)); low=0
+    while floor-g.min()>2.3 and low<2: floor-=STOREY; low+=1
+    n_=as_[0]-low if as_ else min(n_,most); n_+=low; first=[min(n_-1,sum(max(gm[i],g[i],g[(i+1)%n])>floor+s*STOREY+.8 for s in range(n_))) for i in range(n)]; first[front]=min(low,n_-1)
+    box=P.minimum_rotated_rectangle.area; roof=(0 if r.random()<.6 else 1) if a/box<.88 or r.random()<flat or a>150 else 2 if r.random()<.62 else 3
+    code=as_[1] if as_ else roof|(pick(sheets) if roof>1 else 0 if r.random()<.66 else 9)<<3|pick(walls)<<7|int(gallery)<<12; d=np.round(q*10).astype(int)
+    rows+=[8 if full else 9,n_,int(round(floor*10)),int(r.integers(1,30000)),code,n,*d[0],*np.diff(d,axis=0).ravel(),*[(0 if party[i] else 2 if i==front else 1)|first[i]<<2 for i in range(n)],*np.round(g*10).astype(int)]
+    return q,float(g.min())-.6,float(floor+n_*STOREY+.45)
+def hillsteps(rows,rel,paths,R,near=lambda c:True,w=1.9):
+    """concrete steps and slabs on the footways of a village on a slope"""
+    for p in paths:
+        l=LineString(p); k=max(1,int(round(l.length/2.4)))
+        if l.length<3: continue
+        c=np.array([l.interpolate(v,normalized=True).coords[0] for v in np.linspace(0,1,k+1)]); z=rel.at(*c.T)+.07; ok=np.abs(c).max(1)<R
+        for s in np.split(np.arange(len(c)),np.nonzero(np.diff(ok.astype(int)))[0]+1):
+            if ok[s[0]] and len(s)>1: rows3(rows,c[s],z[s],7,int(not near(c[len(c)//2])),w)
+def steep(rel,q,by=.13):
+    c=np.asarray(q,float); L=np.linalg.norm(np.diff(c,axis=0),axis=1).sum(); return L>4 and np.abs(np.diff(rel.at(*c.T))).sum()/L>by
+def rows3(rows,c,z,kind,mark=0,wide=0.):
+    d=np.round(np.c_[c,z]*10).astype(int); rows+=[kind,int(round(wide*10)),0,mark,len(d),*d[0],*np.diff(d,axis=0).ravel()]
+def lots(ways,taken,open_,built,zones,near,small=.8,up=None,cell=.25,seed=31):
+    """houses for a hillside village whose streets are mapped but whose houses are not: rows along both sides of every way, then the ground behind them. They are estimates and carry no name.
+    ways: (line, half width, whether a painted wall stands on its upper side). taken: outlines of mapped buildings. open_: ground that stays clear. built(x,y): share of built land. up(x,y): height, to tell the upper side"""
+    r=np.random.default_rng(seed); Z=np.array([z[:3] for z in zones],float); lo=(Z[:,:2]-Z[:,2:]).min(0); n=np.ceil(((Z[:,:2]+Z[:,2:]).max(0)-lo)/cell).astype(int); P=lambda q:np.round((np.asarray(q,float)[:,:2]-lo)/cell*16).astype(np.int32); no=np.zeros((n[1],n[0]),np.uint8); X,Y=np.meshgrid(lo[0]+(np.arange(n[0])+.5)*cell,lo[1]+(np.arange(n[1])+.5)*cell)
+    in_=lambda c,V:any(np.hypot(c[0]-z[0],c[1]-z[1])<z[2] for z in V); no[~np.any([np.hypot(X-z[0],Y-z[1])<z[2] for z in Z],0)]=1; no[cv2.resize((built(X[::8,::8],Y[::8,::8])<.45).astype(np.uint8),(n[0],n[1]),interpolation=cv2.INTER_NEAREST)>0]=1
+    for q in [*taken,*open_]: cv2.fillPoly(no,[P(q)],1,cv2.LINE_8,4); cv2.polylines(no,[P(q)],True,1,int(2/cell),cv2.LINE_8,4)
+    for q,w,_ in ways: cv2.polylines(no,[P(q)],False,1,max(1,int(2*(w+.45)/cell)),cv2.LINE_8,4)
+    out=[]
+    def put(c,t,w,d,gap):
+        f=np.array([-t[1],t[0]]); g=np.array([c+t*a*w/2+f*b*d/2 for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]); a,b=np.floor((g.min(0)-lo)/cell).astype(int)-1,np.ceil((g.max(0)-lo)/cell).astype(int)+2
+        if a.min()<0 or b[0]>n[0] or b[1]>n[1]: return False
+        m=np.zeros((b[1]-a[1],b[0]-a[0]),np.uint8); cv2.fillPoly(m,[P(g)-(a*16).astype(np.int32)],1,cv2.LINE_8,4)
+        if (no[a[1]:b[1],a[0]:b[0]]&m).any(): return False
+        cv2.fillPoly(no,[P(g)],1,cv2.LINE_8,4); cv2.polylines(no,[P(g)],True,1,max(1,int(2*gap/cell)),cv2.LINE_8,4); out.append(g); return True
+    size=lambda c:(small*r.uniform(7,11.5),small*r.uniform(6.6,9.6),r.uniform(.4,1.3)) if in_(c,near) else (r.uniform(8,13),r.uniform(7.5,11),r.uniform(1.,2.4))
+    for q,hw,wall in ways:
+        l=LineString(q)
+        for side in(1,-1):
+            s=r.uniform(.5,2.)
+            while s<l.length-3:
+                w,d,gap=size(l.interpolate(s).coords[0]); a,b=(np.array(l.interpolate(v).coords[0]) for v in(s,min(l.length,s+w))); t=b-a
+                if np.linalg.norm(t)<3: break
+                t/=np.linalg.norm(t); f=np.array([-t[1],t[0]])*side; m=(a+b)/2; back=hw+r.uniform(.6,1.2)
+                if wall and up is not None and float(up(*(m+f*6)))>float(up(*(m-f*6))): back+=2.3
+                s+=w+gap if put(m+f*(back+d/2),t,w,d,gap) else 1.2
+    L=[LineString(q) for q,_,_ in ways]; T=STRtree(L); K=[]
+    for x,y in np.stack(np.meshgrid(np.arange(lo[0],lo[0]+n[0]*cell,1.7),np.arange(lo[1],lo[1]+n[1]*cell,1.7)),-1).reshape(-1,2)+r.uniform(-.5,.5,(1,2)):
+        i,j=int((y-lo[1])/cell),int((x-lo[0])/cell)
+        if 0<=i<n[1] and 0<=j<n[0] and not no[i,j]: p=Point(x,y); k=T.nearest(p); K.append((L[k].distance(p),x,y,k))
+    for u,x,y,k in sorted(K):
+        if u>48: break
+        v=L[k].project(Point(x,y)); a,b=(np.array(L[k].interpolate(max(0,min(L[k].length,v+e))).coords[0]) for e in(-2,2)); t=(b-a)/(np.linalg.norm(b-a)+1e-9); c=np.array([x,y])
+        for shrink in(1.,.78):
+            w,d,gap=size(c)
+            if put(c,t,w*shrink,d*shrink,gap): break
+    return out
+def edges(rows,rel,lines,houses,others,near,kind,mark=0,fall=.16,gap=1.3,least=2,up=False,wide=0.):
+    """fence or parapet on the side of a lane where the ground falls away, or with `up` a wall where it rises. lines: (path, distance from its middle). It stops at houses and where another way joins"""
+    T=STRtree(houses); O=[(id(o),LineString(o)) for o in others]; n=0
+    for q,off in lines:
+        l=LineString(q); k=max(1,int(round(l.length/1.5)))
+        if l.length<3: continue
+        v=np.linspace(0,1,k+1); c=np.array([l.interpolate(x,normalized=True).coords[0] for x in v]); t=np.gradient(c,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]+1e-9; f=np.c_[t[:,1],-t[:,0]]; a,b=rel.at(*(c+f*(off+1)).T),rel.at(*(c-f*(off+1)).T); s=1 if np.median(a-b)<0 else -1; p=c+f*off*(-s if up else s)
+        ok=((b-a)*s/(2*off+2)>fall)&np.array([near(x) and not any(houses[i].distance(Point(x))<.35 for i in T.query(Point(x).buffer(.4))) and not any(i!=id(q) and o.distance(Point(x))<gap for i,o in O) for x in p]); z=rel.at(*p.T)+.05
+        for w in np.split(np.arange(len(p)),np.nonzero(np.diff(ok.astype(int)))[0]+1):
+            if ok[w[0]] and len(w)>least: w_=w if not up or s>0 else w[::-1]; rows3(rows,p[w_],z[w_],kind,mark+n if up else mark,wide); n+=1
+    return n
+def gardens(houses,ways,seed=9,share=.6):
+    """overgrown plots between the houses of a hillside village: what lies away from every wall and way. Returns rings without holes and places for bushes and small trees"""
+    H_=unary_union([h.buffer(1.5) for h in houses]); near=unary_union([h.buffer(30,quad_segs=3) for h in houses]).buffer(-14); g=near.difference(H_).difference(unary_union([LineString(q).buffer(w,quad_segs=2) for q,w in ways])).buffer(-1.4,quad_segs=2).buffer(1.4,quad_segs=2); r=np.random.default_rng(seed); R=[]; X=[]
+    for p in getattr(g,'geoms',[g]):
+        if p.area<14 or (p.area<300 and r.random()>share): continue
+        cuts=[LineString([(h.centroid.x,-1e4),(h.centroid.x,1e4)]).buffer(.02) for h in map(Polygon,p.interiors)]; k=p.difference(unary_union(cuts)) if cuts else p; R+=[np.array(v.exterior.coords)[:-1] for v in getattr(k,'geoms',[k]) if v.area>3]; a,b,c,d=p.bounds; q=p.buffer(-.7)
+        for _ in range(min(900,int((c-a)*(d-b)/6)+2)):
+            x,y=r.uniform(a,c),r.uniform(b,d)
+            if q.contains(Point(x,y)): X.append([float(x),float(y),'broadleaved' if r.random()<.8 else 'needleleaved',float(r.uniform(.13,.30) if r.random()<.86 else r.uniform(.45,.8))])
+    return R,X
+def poles(g,I,rel,ways,taken,step=27.,h=8.6,off=2.6):
+    """concrete power poles beside the streets with three sagging wires between neighbours. taken(point) tells where none can stand"""
+    def tube(a,b,r0,r1,k,m):
+        a,b=np.array(a,float),np.array(b,float); u=(b-a)/np.linalg.norm(b-a); v=np.cross(u,[0,0,1.] if abs(u[2])<.9 else [1.,0,0]); v/=np.linalg.norm(v); w=np.cross(u,v); t=np.arange(k)/k*2*np.pi; c=np.cos(t)[:,None]*v+np.sin(t)[:,None]*w
+        g.add(np.r_[a+c*r0,b+c*r1],[[i,(i+1)%k,k+(i+1)%k,k+i] for i in range(k)],None,I[m],.5)
+    n=0
+    for l in ways:
+        l=LineString(l); last=None
+        for s in np.arange(step*.4,l.length,step):
+            c=np.array(l.interpolate(s).coords[0]); t=np.array(l.interpolate(min(l.length,s+1)).coords[0])-np.array(l.interpolate(max(0,s-1)).coords[0]); t/=np.hypot(*t)+1e-9; f=np.array([t[1],-t[0]]); at=next((c+f*k for k in(off,-off,off+1.2,-off-1.2) if not taken(c+f*k)),None)
+            if at is None: last=None; continue
+            z=float(rel.at(*at)); top=z+h; tube((*at,z-.3),(*at,top),.17,.10,7,'concrete'); n+=1
+            for k,wd in((h-.35,.8),(h-1.15,.55)): tube((*(at-f*wd),z+k),(*(at+f*wd),z+k),.05,.05,4,'metal')
+            if n%3==0: tube((*(at+t*.34),z+h-2.6),(*(at+t*.34),z+h-1.75),.24,.24,8,'metal')
+            wires=[np.array([*(at+f*o),z+k]) for o,k in((-.7,h-.28),(.7,h-.28),(0,h-1.1),(.45,h-1.1))]
+            if last is not None:
+                for a,b in zip(last,wires):
+                    v=np.linspace(0,1,7)[:,None]; p=a+(b-a)*v; p[:,2]-=(1-(2*v[:,0]-1)**2)*.55
+                    for x,y in zip(p[:-1],p[1:]): tube(x,y,.018,.018,3,'blackmetal')
+            last=wires
+    return n
