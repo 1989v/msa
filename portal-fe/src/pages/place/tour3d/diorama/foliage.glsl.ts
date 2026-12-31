@@ -45,12 +45,12 @@ vec4 tLook(){
     if(!found&&c.g>c.r*.82){ c.rgb*=.75; c.a=smoothstep(.5,.72,c.a); } }
   return c; }
 void tCut(float a){ if(a<=.04+.92*tRandom(2.)*mix(.75,1.,step(.5,uShot))) discard; }`;
-const colour = /* glsl */ `vec4 tc=tLook(); tCut(tc.a); { float ir=vWhich.w; vec3 c=tc.rgb; float leaf=uTree.z<0.?0.:smoothstep(.0,.035,c.g-c.r); c*=.40+.24*fract(ir*7.7); c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.45),0.);
+const colour = /* glsl */ `vec4 tc=tLook(); tCut(tc.a); { float ir=vWhich.w; vec3 c=tc.rgb; float leaf=uTree.z<0.?0.:smoothstep(.0,.035,c.g-c.r); c*=(uKind<2.5?.46:.80)+.26*fract(ir*7.7); c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.45),0.);
   if(uKind<2.5){ vec3 s=dSeason(fract(ir*3.7),vec3(dot(c,vec3(.25,.6,.15))*1.45)); if(uSeason>=.5&&uSeason<1.5) s=c*mix(vec3(.90,1.,.78),vec3(1.30,1.10,.66),pow(fract(ir*13.3),2.)); if(uSeason<2.5) c=mix(c,s,leaf); } else { float y=dot(c,vec3(.3,.6,.1)); c=mix(c*vec3(.86,.98,.92),y*vec3(.74,1.30,.46),.80*step(uTree.z*.12,tPoint.z)); } diffuseColor.rgb=c; }
  gN=normalize(mat3(vTo)*tNormal); vec4 tWorld=vTo*vec4(tPoint,1.); vP=vec3(tWorld.x,-tWorld.z,tWorld.y); vec4 tView=viewMatrix*tWorld; gl_FragDepth=clamp(vWhich.z>.5?(vDepth.x*tView.z+vDepth.y)*.5+.5:(vDepth.x*tView.z+vDepth.y)/(-tView.z)*.5+.5,0.,1.);`;
-/** Sky and bounce, thinner towards the inside and the underside of the crown. */
-const light = /* glsl */ `{ float up=clamp(tPoint.z/uTree.z,0.,1.); float open=.08+.80*up*up; irradiance+=(uSky*open*(1.-uRef)*(.62+.38*gN.y)+uGnd*(.45+.55*(1.-up))*(.6-.4*gN.y)+uSky*.05)*PI; }`;
+/** Sky and bounce, thinner towards the inside and the underside of the crown, and what the leaves pass on to one another. */
+const light = /* glsl */ `{ float up=clamp(tPoint.z/uTree.z,0.,1.); float open=.30+.66*up*up; irradiance+=(uSky*open*(1.-uRef)*(.62+.38*gN.y)+uGnd*(.75+.45*(1.-up))*(.6-.4*gN.y)+uSky*vec3(.13,.17,.09)*(uKind<2.5?1.4:2.6))*PI; }`;
 /** Light that comes through the leaves from behind. A leaf turned edge-on to the sun mirrors it in white all over, which a real crown does only in specks. */
-const through = /* glsl */ `reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.05,1.2,.45)*RECIPROCAL_PI*(uKind<2.5?.85:.25)*clamp(.55-dot(geometryNormal,directLight.direction),0.,1.); reflectedLight.directSpecular*=.12;`;
+const through = /* glsl */ `reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.05,1.2,.45)*RECIPROCAL_PI*(uKind<2.5?1.:.7)*clamp(.55-dot(geometryNormal,directLight.direction),0.,1.); reflectedLight.directSpecular*=.12;`;
 const depth = /* glsl */ `vec4 tc=tLook(); tCut(tc.a); vec4 tView=viewMatrix*vTo*vec4(tPoint,1.); gl_FragDepth=clamp(vWhich.z>.5?(vDepth.x*tView.z+vDepth.y)*.5+.5:(vDepth.x*tView.z+vDepth.y)/(-tView.z)*.5+.5,0.,1.);`;
 export const FOLIAGE_GLSL = { vertexHead, vertexBody, fragmentHead, colour, light, through, depth };
