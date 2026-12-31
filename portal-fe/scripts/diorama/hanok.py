@@ -27,7 +27,8 @@ class Hall:
     cr: float=0; arms: bool=True              # False leaves the wing brackets off, as on a farmhouse: only the beam ends show
     head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
-    crest: bool=True                          # False leaves the ends of a decorated ridge free for a finial made elsewhere
+    crest: object=True                        # False leaves the ends of a decorated ridge free for a finial made elsewhere; 'yongdu': small dragon heads instead of the great ridge-end ornament, on the ends of the descending ridges as well
+    pads: bool=True                           # False leaves out the base stones: columns that run on below the floor
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey (P: open right through, on posts); the upper floor is railed
     core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
     bend: float=0                             # fan-shaped plan: radius of the curved front, 0 = straight
@@ -150,13 +151,14 @@ def ridges(S,t):
         X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,13); z0=H(0,0); cz=lambda x:z0-.10+(.16+.012*X)*(np.abs(x)/X)**2.3; ridge_cap(g,np.c_[xs,xs*0,cz(xs)],w0,h0,m)
         for sx in(-1,1):
             if t.h.orn and not t.h.crest: continue
+            if t.h.crest=='yongdu': S.put('yongdu',[frame((sx*(X-.16),0,cz(X)+h0*.93),(0,sx,0),(-sx,0,0),(0,0,1))@T(s=1.05 if big else .86)]); S.put('mangwa',[frame((sx*(X+.02),0,cz(X)+h0*.5),(0,sx,0),(-sx,0,0),(0,0,1))@T(s=1.1 if big else .9)]); continue
             if t.h.orn: S.put('chwidu',[frame((sx*(X+.05),0,cz(X)+.2),(sx,0,0),(0,sx,0),(0,0,1))@T(s=.72 if not big else 1.)])
             else: S.put('mangwa',[frame((sx*(X+.02),0,cz(X)+h0*.62),(0,sx,0),(-sx,0,0),(0,0,1))@T(s=1.2 if big else .95)])
     if t.kind in('pal','mat'):
         xx=t.XG-.16 if t.kind=='pal' else A-.30; oe=Bc-(A-t.XG)-.25 if t.kind=='pal' else Bc-.55
         for sx in(-1,1):
             for sy in(-1,1):
-                os=np.linspace(.12,oe,7); ridge_cap(g,np.c_[np.full(7,sx*xx),-sy*os,H(xx,os)+.02],w0*.82,hs*(1 if t.kind=='pal' else .8),m); S.put('mangwa',[frame((sx*xx,-sy*(oe+.02),H(xx,oe)+hs*.62),(sy,0,0),(0,sy,0),(0,0,1))@T(s=.9)])
+                os=np.linspace(.12,oe,7); ridge_cap(g,np.c_[np.full(7,sx*xx),-sy*os,H(xx,os)+.02],w0*.82,hs*(1 if t.kind=='pal' else .8),m); S.put('mangwa',[frame((sx*xx,-sy*(oe+.02),H(xx,oe)+hs*.62),(sy,0,0),(0,sy,0),(0,0,1))@T(s=.9)]); t.h.crest=='yongdu' and S.put('yongdu',[frame((sx*xx,-sy*(oe-.22),H(xx,oe-.22)+hs*.96),(sy,0,0),(0,sy,0),(0,0,1))@T(s=.66)])
         gb=S.g('gable'); wd='wood' if t.h.paint=='dan' else 'pine'; oo=np.linspace(-oe-.35,oe+.35,21); zt=surf(t,A,Bc,xx,np.abs(oo))-.07; x0=t.XG-.72 if t.kind=='pal' else A-.62; zb=surf(t,*dims(t,1)[2:],0,x0)+.12 if t.kind=='pal' else None
         for sx in(-1,1):
             if t.kind=='pal': poly=np.r_[np.c_[oo,np.maximum(zt,zb-.2)],[(oe+.3,zb-.4),(-oe-.3,zb-.4)]]
@@ -172,6 +174,7 @@ def ridges(S,t):
         hd=np.array([t.tn,-1.]); hd/=np.linalg.norm(hd); y=-(R3@np.r_[hd,0]); x=np.cross(y,(0,0,1)); at=lambda q:R3@np.array([A-q*(t.tn if t.N!=4 else 1),-(Bc-q),float(surf(t,A,Bc,A-q*(t.tn if t.N!=4 else 1),Bc-q))+hs*.86+.05])
         for i in range(t.h.orn): S.put(f'jap{i%4}',[frame(at(.40+i*.42),x,y,(0,0,1))@T(s=.72)])
         S.put('mangwa',[frame(at(.14)-[0,0,.16],x,y,(0,0,1))@T(s=.8)])
+        if t.h.crest=='yongdu': S.put('yongdu',[frame(at(.40+t.h.orn*.42+.45 if t.h.orn else min(1.5,s0*.6)),x,y,(0,0,1))@T(s=.66)])
 def open_gable(S,t,A,Bc,sx,xx,oe):
     """gabled end without wind boards: ridge purlin, a row of short rafters over the barge board, the underside of the roof"""
     g=S.g('gable'); H=lambda x,o:surf(t,A,Bc,x,o); x0=t.cu[-1]; z=float(H(xx,0))-.62; box(g,(sx*(x0+A-.42)/2,0,z),(A-.42-x0,.24,.26),0,I['frame']); box(g,(sx*(x0+.06),0,z-.24),(.16,.52,.16),0,I['frame'])
@@ -202,8 +205,8 @@ def frame_of(S,t,face_letters):
         for u in cu[:-1]:
             zs=t.z0
             if h.stone_col and t.lower0: lathe(g,[(r*1.5,0),(r*1.25,h.stone_col)],4,I['stone'],c=q(u,co,t.z0),rot=np.pi/4+k*2*np.pi/t.N,smooth=False); zs=t.z0+h.stone_col
-            elif not t.up: lathe(g,[(r*1.75,-.02),(r*1.7,.05),(r*1.35,.12)],12,I['stone'],c=q(u,co,t.z0))
-            lathe(g,[(r*1.03,.1 if zs==t.z0 and not t.up else 0),(r*1.02,(t.zc0-zs)*.45),(r*.93,t.zc1-zs)],12,I[red],c=q(u,co,zs),cap=False)
+            elif not t.up and h.pads: lathe(g,[(r*1.75,-.02),(r*1.7,.05),(r*1.35,.12)],12,I['stone'],c=q(u,co,t.z0))
+            lathe(g,[(r*1.03,.1 if zs==t.z0 and not t.up and h.pads else 0),(r*1.02,(t.zc0-zs)*.45),(r*.93,t.zc1-zs)],12,I[red],c=q(u,co,zs),cap=False)
         for i in range(len(cu)-1):
             a,b=cu[i],cu[i+1]; w=b-a-2*r+.04; nm=next(n for m,n in CHB if w<=m+1.0 or n=='chang2') if dan else 'pine'
             if not h.jade: tbox(g,W,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.22,nm)
@@ -597,7 +600,7 @@ def parts(h):
     t=hi; cu,co,A,Bc=dims(t,0); H=lambda x,o:float(surf(t,A,Bc,x,o)); hs=.45
     if t.kind=='moim': add('jeolbyeongtong',(0,-.35,H(0,0)+.55),f)
     else:
-        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); t.h.crest and add('chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn else .5)),f)
+        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); t.h.crest and add('yongdu' if t.h.crest=='yongdu' else 'chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn or t.h.crest=='yongdu' else .5)),f)
     if t.kind in('pal','mat'): xx=t.XG-.16 if t.kind=='pal' else A-.30; add('naerimmaru',(xx+.2,-Bc*.42,H(xx,Bc*.42)+.25),(.5,-.8,.3)); (t.kind=='pal' or h.pung) and add('hapgak' if t.kind=='pal' else 'pungpan',(xx+.12,0,(H(xx,0)*.62+(H(xx,Bc*.6))*.38)-.2),(1,0,0))
     if t.kind!='mat':
         for q,k in(((2.6 if t.h.orn else 2.0),'chunyeomaru'),)+(((.40+.42*(t.h.orn//2)),'japsang'),)*bool(t.h.orn): add(k,(A-q*(t.tn if t.N!=4 else 1),-(Bc-q),H(A-q*(t.tn if t.N!=4 else 1),Bc-q)+(.75 if k=='japsang' else .3)),(.6,-.6,.5))

@@ -484,7 +484,7 @@ def far_house(i,w=11.,d=7.5,h=3.4,rise=1.9,o=.5):
     m=M(); a,b=w/2,d/2; q=np.array([(-a,-b),(a,-b),(a,b),(-a,b)]); m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],None,I['white'],.4); m.add([(-a,-b,h),(-a,b,h),(-a,0,h+rise),(a,-b,h),(a,b,h),(a,0,h+rise)],[[0,2,1],[3,4,5]],None,I['white'],.4)
     mt,r=(('sheetroof',.5/16),('claytile',.06),('sheetroof',4.5/16),('sheetroof',1.5/16),('claytile',.18))[i]; z=h-rise*o/b; V=[(-a-o,-b-o,z),(a+o,-b-o,z),(a+o,0,h+rise+.1),(-a-o,0,h+rise+.1),(a+o,b+o,z),(-a-o,b+o,z)]; m.add(V,[[0,1,2,3],[4,5,3,2]],None,I[mt],r); return m
 def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
-    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit; low: houses of a farming or fishing village under coloured pitched roofs"""
+    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit, or with a distance within which there are none; low: houses of a farming or fishing village under coloured pitched roofs"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',far_house(i) if low else m)
@@ -496,7 +496,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         if len(keep)>=n: break
     keep=np.array(keep,int)
     if not len(keep): return 0
-    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers else k%2; an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
+    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers is True else np.where(np.maximum(np.abs(x[keep]),np.abs(y[keep]))<R+float(towers or 1e9),k%2,k); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
     for v in range(5):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
