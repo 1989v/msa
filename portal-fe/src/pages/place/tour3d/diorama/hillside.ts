@@ -12,14 +12,14 @@ const random = (seed: number) => () => { seed = (seed * 48271 + 13) % 2147483647
 
 /**
  * One small house of a hillside village from
- * [8, storeys, floor dm, seed, roof | roof colour << 3 | wall colour << 7, corners, x0, y0, dx, dy, ..., openings per side, ground dm per corner].
+ * [8, storeys, floor dm, seed, roof | roof colour << 3 | wall colour << 7 | many wall pictures << 12, corners, x0, y0, dx, dy, ..., openings per side, ground dm per corner].
  * Openings: 0 a blank party wall, else 1 windows, 2 windows and the door, plus 4 for every storey the slope behind the house hides.
  */
 export function hillHouse(draw: Drawing, row: Int16Array) {
   const [, storeys, floor, seed, code, n] = row, ring: number[][] = [], next = random(seed * 977 + row[6] * 31 + row[7] * 17 + 1);
   for (let i = 0, x = 0, y = 0; i < n; i++) { x += row[6 + i * 2]; y += row[7 + i * 2]; ring.push([x / 10, y / 10]); }
   const sides = row.subarray(6 + n * 2, 6 + n * 3), ground = row.subarray(6 + n * 3, 6 + n * 4);
-  const roof = code & 7, sheetNumber = (code >> 3) & 15, colour = code >> 7, z = floor / 10, top = z + storeys * STOREY + 0.12, shade = next();
+  const roof = code & 7, sheetNumber = (code >> 3) & 15, colour = (code >> 7) & 31, gallery = code >> 12, z = floor / 10, top = z + storeys * STOREY + 0.12, shade = next();
   const painted = (number: number, tone = shade) => draw.paint('housepaint', (number + 0.08 + tone * 0.84) / WALLS), sheeted = (number: number, tone = shade) => draw.paint('sheetroof', (number + 0.08 + tone * 0.84) / SHEETS);
   const wall = colour === BRICK ? draw.paint('brickred', shade) : painted(colour), cement = draw.paint('concrete', 0.25 + shade * 0.5), glass = draw.paint('glass', next()), metal = draw.paint('metal', 0.6), leaf = draw.paint(next() < 0.66 ? 'white' : 'blackmetal', next()), floorPaint = sheeted(sheetNumber < 5 ? GREEN_FLOOR : GREY_FLOOR);
   const flat = roof <= RAILED, low = roof === RAILED ? 0.14 : 0.35 + shade * 0.4, plain = row[0] === PLAIN;
@@ -52,7 +52,7 @@ export function hillHouse(draw: Drawing, row: Int16Array) {
     for (let s = from; s < storeys; s++) {
       const h = floor / 10 + s * STOREY, up = s === storeys - 1 ? top : h + STOREY, places = !kind || s < first || length < 1.7 ? 0 : Math.max(1, Math.floor((length - 0.5) / 2.35));
       if (!places) { panel(0, length, h, up, wall); continue; }
-      if (!plain && kind === 1 && s === first && length > 3.4 && length < 9 && next() < 0.16) { panel(0, length, h, up, wall); picture(length, h, panel, at); continue; }
+      if (!plain && kind === 1 && s === first && length > 3.4 && length < 9 && next() < (gallery ? 0.6 : 0.16)) { panel(0, length, h, up, wall); picture(length, h, panel, at); continue; }
       const step = length / places, door = kind === 2 && s === first ? Math.floor(next() * places) : -1;
       let edge = 0;
       for (let k = 0; k < places; k++) {
@@ -238,6 +238,40 @@ export function hillFence(draw: Drawing, line: number[][], handrail: boolean) {
     strip(0, 1, -1.4, 0.12, 0.1, cement);
     strip(0, 0.07 / length, 0.12, 1.12, 0.035, paint); strip(0, 1, 0.98, 1.06, 0.03, paint); strip(0, 1, 0.24, 0.29, 0.02, paint);
     for (let k = 1; k < 7; k++) strip(k / 7, k / 7 + 0.022 / length, 0.29, 0.98, 0.011, paint, false);
+  });
+}
+/** Painted retaining wall on the upper side of a lane, a strip of grass behind it and a steel railing on top. The pictures are plain shapes: waves, discs, flowers, peaks, stripes and hills. */
+export function hillMural(draw: Drawing, line: number[][], high: number, seed: number) {
+  const next = random(seed * 7919 + 17), half = 0.14, deep = 1.3, metal = draw.paint('metal', 0.75), cement = draw.paint('concrete', 0.6), grass = draw.paint('lawn', 0.5);
+  const paint = (number: number, tone = next()) => draw.paint('housepaint', (number + 0.08 + tone * 0.84) / WALLS), pick = (list: number[]) => list[Math.floor(next() * list.length)];
+  const ground = [0, 9, 1, 4, 3, 5, 0, 8], tints = [0, 1, 2, 4, 5, 9, 10, 11, 12, 15];
+  along(line, 7, (point, length) => {
+    const base = pick(ground), plain = next() < 0.3, three = Array.from({ length: 3 }, () => pick(tints.filter((t) => t !== base))), kind = plain ? 6 : Math.floor(next() * 6), wall = paint(base), at = (u: number, h: number, layer: number) => point(u / length, half + 0.006 * layer, h);
+    const shape = (points: [number, number][], by: Paint, layer: number) => draw.face(points.map(([u, h]) => at(Math.max(0, Math.min(length, u)), Math.max(0.05, Math.min(high - 0.05, h)), layer)), by, [], [0.6]);
+    const disc = (u: number, h: number, r: number, by: Paint, layer: number) => shape(Array.from({ length: 12 }, (_, k) => [u + Math.cos((k / 6) * Math.PI) * r, h + Math.sin((k / 6) * Math.PI) * r]), by, layer);
+    const uv = [[0, 0], [length * UNIT, 0], [length * UNIT, high * UNIT], [0, high * UNIT]];
+    draw.face([point(0, half, -0.6), point(1, half, -0.6), point(1, half, high), point(0, half, high)], wall, uv, [0.4, 0.4, 0.75, 0.75]);
+    draw.face([point(1, -deep, -0.6), point(0, -deep, -0.6), point(0, -deep, high - 0.1), point(1, -deep, high - 0.1)], cement, uv, [0.5]);
+    for (const [u, s] of [[0, 1], [1, -1]]) { const end = [point(u, -deep, -0.6), point(u, half, -0.6), point(u, half, high), point(u, -deep, high - 0.1)]; draw.face(s === 1 ? end : end.reverse(), cement, [], [0.5]); }
+    draw.face([point(0, half, high), point(1, half, high), point(1, -half, high), point(0, -half, high)], cement, [], [1]);
+    draw.face([point(0, -half, high - 0.05), point(1, -half, high - 0.05), point(1, -deep, high - 0.1), point(0, -deep, high - 0.1)], grass, [], [0.95]);
+    if (kind === 0) for (let b = 0; b < 3; b++) {   // waves
+      const by = paint(pick(three)), h = high * (0.62 - b * 0.2), phase = next() * 6;
+      for (let k = 0; k < 10; k++) { const [u, v] = [(k * length) / 10, ((k + 1) * length) / 10], wave = (x: number) => h + Math.sin(x * 2.2 + phase) * 0.14; shape([[u, 0], [v, 0], [v, wave(v)], [u, wave(u)]], by, b + 1); }
+    }
+    else if (kind === 1) for (let b = 0; b < 6; b++) disc(0.5 + next() * (length - 1), 0.5 + next() * (high - 1), 0.2 + next() * 0.38, paint(pick(three)), 1 + b * 0.2);
+    else if (kind === 2) for (let b = 0; b < 3; b++) {   // flowers
+      const u = (length * (b + 0.5)) / 3, h = high * (0.5 + next() * 0.16), r = 0.2 + next() * 0.08, petal = paint(pick([2, 5, 11, 15, 4].filter((t) => t !== base)));
+      shape([[u - 0.03, 0.05], [u + 0.03, 0.05], [u + 0.03, h], [u - 0.03, h]], paint(10), 1);
+      for (let k = 0; k < 5; k++) disc(u + Math.cos(k * 1.2566) * r, h + Math.sin(k * 1.2566) * r, r * 0.72, petal, 2 + k * 0.1);
+      disc(u, h, r * 0.5, paint(5), 3);
+    }
+    else if (kind === 3) for (let b = 0; b < 3; b++) { const u = (length * (b + 0.5)) / 3, w = length / 4.4; shape([[u - w, 0.05], [u + w, 0.05], [u, high * (0.45 + next() * 0.42)]], paint(pick(three)), 1 + b * 0.2); }
+    else if (kind === 4) for (let b = 0; b < 3; b++) shape([[(length * b) / 3, 0.05], [(length * (b + 1)) / 3, 0.05], [(length * (b + 1)) / 3, high * (0.4 + next() * 0.5)], [(length * b) / 3, high * 0.25]], paint(three[b]), 1);
+    else if (kind === 5) for (let b = 0; b < 4; b++) disc((length * (b + 0.5)) / 4, 0.1, 0.55 + next() * 0.35, paint(pick(three)), 1 + b * 0.2);
+    // Railing.
+    for (let k = 0; k < 4; k++) draw.box(...(point(k / 4, 0, high) as [number, number, number]), 0.05, 0.05, 0.95, 0, metal);
+    for (const h of [0.35, 0.65, 0.93]) for (const s of [1, -1]) { const [p, q] = s === 1 ? [0, 1] : [1, 0]; draw.face([point(p, s * 0.02, high + h), point(q, s * 0.02, high + h), point(q, s * 0.02, high + h + 0.045), point(p, s * 0.02, high + h + 0.045)], metal, [], [0.8]); }
   });
 }
 /** Cuts a line into bays; `point` takes the share of the bay, metres to the right and metres up. */

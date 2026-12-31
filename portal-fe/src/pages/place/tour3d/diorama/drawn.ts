@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hillFence, hillHouse, hillParapet, hillSteps } from './hillside';
+import { hillFence, hillHouse, hillMural, hillParapet, hillSteps } from './hillside';
 
 /** Corner data in the layout of the shared surface: material index, random tint, sky and bounce light 0-1. */
 export interface Paint { material: number; random: number }
@@ -120,7 +120,7 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
 }
 
 /** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw. */
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9;
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10;
 /** Village walls have no straight edge: a point every `step` metres. */
 function finer(line: number[][], step: number) {
   return line.flatMap((p, i) => {
@@ -163,6 +163,7 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     at += 5 + count * 3;
     if (style === ALLEY) { hillSteps(drawing, read, high / 10, crest > 0); continue; }
     if (style === PARAPET) { hillParapet(drawing, read, crest); continue; }
+    if (style === MURAL) { hillMural(drawing, read, high / 10, crest); continue; }
     if (style === FENCE) { hillFence(drawing, read, crest > 0); continue; }
     const line = rough ? finer(read, 0.9) : read, n = line.length;
     const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
