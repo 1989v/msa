@@ -74,7 +74,7 @@ def metric(m):
 def gate_base(S,g,fine=False):
     """battered stone base with arched passages; the pavilion stands on top"""
     if g.get('rubble'): return works.castle_gate(S,g,fine)
-    w,d,h=g['w'],g['d'],g['h']; ar=g['arches']; pr=[(-w/2,0)]
+    w,d,h=g['w'],g['d'],g['h']; ar=sorted(g['arches']); pr=[(-w/2,0)]
     for x,aw,ah in ar: t=np.linspace(np.pi,0,11); pr+=[(x-aw/2,0)]+[(x+np.cos(a)*aw/2,ah-aw/2+np.sin(a)*aw/2) for a in t]+[(x+aw/2,0)]
     pr+=[(w/2,0),(w/2,h),(-w/2,h)]; m=S.g('gatebase'); extrude(m,np.array(pr),d,I['ashlar']); metric(m)
     p=S.g('gatetop'); 

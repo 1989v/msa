@@ -10,6 +10,7 @@ MATS+=['timber','stucco','oldbark','frond','fern','duff','paint','door','aggrega
 MATS+=['housepaint','sheetroof','limestone','karst','shale','claytile','ocherbrick','blockpaver','crag','turfcrag','gravel','sprig','bogwood','redcrag','redturf','darktile','brownbrick','greybrick','slatepaint','limewash','slateblue','roofbrown','sheetgrey','redpaver','rosebrick','ashbrick','patina','seamgrey','faience','paletile','mosaic','curtainglass','tilej','tilecj','roofpatj','zincsteel','ledline','stepgrate','greypaver','strata','strataturf','rustbed','oldcopper','churchbrick','lilacwood','leadroof','tilet','tilect','roofpatt','oldgranite','ledger','glazetile','cleanwall','flagstone','halltile','poolwater','redwoodtwig','decking','zincwhite','boomyellow','redwoodbark','pineblade','azaleasprig','boxsprig','needlefloor','pinetuft','oldstraw','slateflag','gatestone']
 MATS+=['domeglass','whiteglass','palmblade','redblade','limepaint','skypaint','rosepaint']
 MATS+=['postgreen','postred','bluestone','redasphalt','cleanwhite','greygravel','falls','spray','colonnade','mossrock','shingle','tidekarst','turftuff','lavastone','tuffbed','whitesett','tansett','resingravel','redpave','charbrick','jadeleaf','jadetrans','turfsett','ochrepanel','studplaster','pineneedle','cobaltglass','tealglass','crimsonglass','tanstone','wetpave','jadepaint','litter','flakebark','bottleglass','palewood','seongdol','jeondol','yeojang']
+MATS+=['warmbronze','plazastone','darkgranite','darkbronze']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

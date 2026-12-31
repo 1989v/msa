@@ -815,6 +815,7 @@ import hwaseong,rampart,prison,cathedral,playhouse,dongnim,jeondong,folk,oldstre
 import memorial; MAKE.update(memorial.MAKE)
 import market; MAKE.update(market.MAKE)
 import clinic; MAKE.update(clinic.MAKE)
+import square; MAKE.update(square.MAKE)
 import cheongnam,presidents,fishpond,drive; MAKE.update(cheongnam.MAKE); MAKE.update(drive.MAKE); MAKE.update(presidents.MAKE); MAKE.update(fishpond.MAKE)
 import garden; MAKE.update(garden.MAKE)
 import cape; MAKE.update(cape.MAKE)
