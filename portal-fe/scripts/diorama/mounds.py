@@ -56,7 +56,7 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
     """ring: [x, y, ground height] round the whole piece. field: {x, y, step, z: rows of centimetres} the lie of the land. humps: [x, y, radius, height] mounds that run out softly into it.
     ways: {line: [x, y, z], w, soft} level across their width; pads: {ring, plane: [a, b, c], soft} yards with the height a + b x + c y.
     floors: {ring | way, w, mat, turn, tile: [length, width]} paving, the later over the earlier; carpets: {way, from, n, half} ornamental paving along a way.
-    kerbs: {line, kind: cut | rough, in: point on the turf side}; drains: {way, u, from, to} stone-lined channels beside a way; doors: [x, y, floor, turn, width, courses, course height, step, passage, front, cheek, own] openings with stepped stone cheeks, own for one whose walls are another model"""
+    kerbs: {line, kind: cut | rough, in: point on the turf side, fade: ends of the line where the turf comes down to the ground}; drains: {way, u, from, to} stone-lined channels beside a way; doors: [x, y, floor, turn, width, courses, course height, step, passage, front, cheek, own] openings with stepped stone cheeks, own for one whose walls are another model"""
     from scipy.interpolate import RectBivariateSpline
     from scipy.spatial import cKDTree
     from shapely.geometry import Polygon,LineString,Point,MultiLineString,box as rect
@@ -71,10 +71,10 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
         for p,(a,b,c),so in pad: d=distance(p,points(q)); z=z+(a+b*x+c*y-z)*(1-ease((d-.8)/so))
         return z
     rim=LineString(np.r_[R[:,:2],R[:1,:2]]); rs=np.r_[0,np.cumsum(np.hypot(*np.diff(np.r_[R,R[:1]][:,:2],axis=0).T))]; rz=np.r_[R[:,2],R[0,2]]
-    rough=[(LineString(k['line']),k.get('rise',.20)) for k in kerbs if k['kind']=='rough']
+    rough=[(LineString([p[:2] for p in k['line']]),k.get('rise',.20),k.get('fade',())) for k in kerbs if k['kind']=='rough']
     def up(q,turf):
         q=np.atleast_2d(q); z=lie(q); s=line_locate_point(rim,points(q)); e=get_coordinates(line_interpolate_point(rim,s)); z=z+(np.interp(s,rs,rz)-lie(e))*(1-ease(np.hypot(*(q-e).T)/9.))
-        for l,h in rough: d=distance(l,points(q)); z=z+h*np.clip(d/.33,0,1)*np.exp(-np.clip(d-.33,0,None)/3.)*turf
+        for l,h,fade in rough: d=distance(l,points(q)); e=np.clip(np.min([distance(Point(l.coords[k]),points(q)) for k in fade],0)/5.,0,1) if fade else 1.; z=z+h*np.clip(d/.33,0,1)*np.exp(-np.clip(d-.33,0,None)/3.)*turf*e
         for (x,y,zf,tu,w,k,h,s,L,o,t),_,f,l,own in D:
             a,b=np.abs((q-(x,y))@l),(q-(x,y))@f; line=zf+h*np.clip(k-(b-o)/s,0,k)-(.22 if own else .02); line=line-.72*h*(b>=0)*(b<(k-.2)*s+o); line=np.where(b<-.1,zf+k*h+(.30 if own else .34),line); m=np.exp(-(np.clip(a-w/2-t,0,None)/((2.6 if own else 1.3)+.5*k*h))**2)*ease((b+5.)/4.6)*ease(((k*s+o+1.0 if own else L+1.2)-b)/1.3)*turf; z=z+(line-z)*m
         return z
@@ -128,7 +128,7 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
             w=1.0 if k['kind']=='cut' else r.uniform(.36,.80); w=min(w,L_-s) if L_-s-w>.25 else L_-s; a,b=[np.array(l.interpolate(v).coords[0]) for v in(s,s+w)]; d=(b-a)/np.linalg.norm(b-a); c=(a+b)/2; no=np.array([-d[1],d[0]]); s+=w
             if any(h.buffer(.04).contains(Point(c)) for h in holes): continue
             if k['kind']=='cut': o=k.get('off',0.); c=c+no*o; z0,z1=level(*(a+no*o)),level(*(b+no*o)); box(g,(0,0,-.10),(w-.008,k.get('w',.30),.32),0,I['oldgranite'],r.random(),jit=.006,T=T((*c,(z0+z1)/2),rz=np.arctan2(d[1],d[0]),ry=-np.arctan2(z1-z0,w)))
-            else: t=r.uniform(.28,.36); h=k.get('rise',.20)+r.uniform(.01,.05); z0,z1=level(*a),level(*b); c=c+no*side*(t/2-.03); box(g,(0,0,h/2-.16),(w+.012,t,h+.32),0,I[r.choice(['oldgranite','basalt','slate'],p=[.66,.18,.16])],r.random(),jit=.035,T=T((*c,(z0+z1)/2),rz=np.arctan2(d[1],d[0]),ry=-np.arctan2(z1-z0,w)))
+            else: t=r.uniform(.28,.36); h=k.get('rise',.20)+r.uniform(.01,.05); z0,z1=level(*a),level(*b); c=c+no*side*(t/2-.03); box(g,(0,0,h/2-.16),(w+.012,t,h+.32),0,I[r.choice(['oldgranite','stone','slate'],p=[.66,.18,.16])],r.random(),jit=.035,T=T((*c,(z0+z1)/2),rz=np.arctan2(d[1],d[0]),ry=-np.arctan2(z1-z0,w)))
     for w,v,p in trench:   # channel: a bed of earth between two courses of rough stone
         t=np.linspace(v['from'],v['to'],int((v['to']-v['from'])/1.2)+2); a,b=[w.at(t,np.full(len(t),v['u']+e)) for e in(-.18,.18)]; z=up((a+b)/2,np.ones(len(t)))-.34; n=len(t); g.add(np.r_[np.c_[a,z],np.c_[b,z]],[[i,i+1,n+i+1,n+i] for i in range(n-1)],None,I['duff'],.5)
         for e in(-1,1):
@@ -168,22 +168,49 @@ def wedges(at,w=.95,d=.55,h=.34):
         W=T((x,y,z),rz=np.radians(t)); q=np.array([(-d/2,-.2),(d/2,-.2),(d/2,h),(d/2-.16,h),(-d/2,.10)]); V=np.array([(sx*w/2,a,b) for sx in(-1,1) for a,b in q]); g.add(V@W[:3,:3].T+W[:3,3],[[4,3,2,1,0],[5,6,7,8,9],*[[i,(i+1)%5,5+(i+1)%5,5+i] for i in range(5)]],None,I['slate'],.5)
         a=np.array([-d/2,.10]); e=np.array([d/2-.16,h])-a; e/=np.linalg.norm(e); [box(g,(0,0,0),(w*(.62 if i==0 else .44),.03 if i==0 else .016,.006),0,I['white'],.5,T=W@frame((-w*(.12 if i==0 else .21),*(a+e*(.31-.07*i-(.04 if i else 0))+np.array([-e[1],e[0]])*.004)),(1,0,0),(0,*e),(0,-e[1],e[0]))) for i in range(4)]
     return S,None,[]
-def umbrellapines(at,h=2.1,reach=1.75,seed=6):
-    """garden pines clipped into low domes over a fan of stems: [x, y, z, turn, size]"""
+def umbrellapines(at,h=2.05,reach=2.12,seed=6):
+    """garden pines trained into broad flat crowns: layered pads of needles on a fan of bare branches one can see through: [x, y, z, turn, size]"""
     from sights import rod,spray
-    S=H.Scene(); r=np.random.default_rng(seed); m=M(); dome=lambda q:h*(.52+.48*np.clip(1-q*q,0,1)**.62)
-    for k in range(7):
-        a=k*2*np.pi/7+r.uniform(-.3,.3); e=np.array([np.cos(a),np.sin(a),0]); q=r.uniform(.45,.78); P=[e*(.05+.95*t**1.25)*reach*q+[0,0,h*.62*t**.8+.02] for t in np.linspace(0,1,6)]; [rod(m,p,w,.075*(1-.13*j),'bark',6) for j,(p,w) in enumerate(zip(P[:-1],P[1:]))]
-    lumps=[(q*np.cos(a),q*np.sin(a),w) for q,n,w in((0,1,.45),(.48,6,.36),(.82,11,.26)) for a in np.arange(n)*2*np.pi/n+q]
-    for x,y,w in lumps:
-        for _ in range(int(4200*w*w)):
-            v=r.normal(size=2)*.55; v/=max(1,np.hypot(*v)); p=np.array([x,y])+v*w; q=np.hypot(*p); p=p/max(1,q); k=r.random(); spray(m,[*(p*reach),dome(min(q,1))+h*.14*(1-v@v)-.04-.16*k],[*(p+v*.5+1e-3),1.5*(1-min(q,1))+.5],.082,r,'fern' if k<.2 else 'frond',1.1)
+    S=H.Scene(); r=np.random.default_rng(seed); m=M(); top=lambda q:h*(.58+.34*np.clip(1-q*q,0,1)**.6); pads=[(q*np.cos(a),q*np.sin(a),w) for q,n,w in((0,1,.30),(.42,6,.28),(.79,11,.22)) for a in np.arange(n)*2*np.pi/n+q*2+r.uniform(-.12,.12,n)]
+    stems=[np.array([np.cos(a)*.30,np.sin(a)*.30,0])*reach+[0,0,h*.36] for a in np.arange(6)*np.pi/3+.3]; bow=lambda a,b,l,n=4:[a+(b-a)*t+[0,0,l*np.sin(np.pi*t)] for t in np.linspace(0,1,n)]
+    for s in stems: P=bow(np.zeros(3)-[0,0,.05],s,-.10); [rod(m,p,w,k*.075,'bogwood',6) for p,w,k in zip(P[:-1],P[1:],(1.25,1.,.8))]
+    for x,y,w in pads:
+        c=np.array([x*reach,y*reach,top(min(np.hypot(x,y),1))]); s=min(stems,key=lambda s:np.hypot(*(s[:2]-c[:2]*.55))); P=bow(s,c-[0,0,.06],-.09); [rod(m,p,q,k,'bogwood',5) for p,q,k in zip(P[:-1],P[1:],(.045,.032,.02))]; [rod(m,P[2],c+np.array([np.cos(b),np.sin(b),0])*w*reach*.6-[0,0,.05],.014,'bogwood',4) for b in r.uniform(0,6.28,3)]
+        for _ in range(int(13500*w*w)):
+            v=r.normal(size=2)*.5; v/=max(1,np.hypot(*v)); e=np.hypot(*v); k=r.random(); spray(m,[c[0]+v[0]*w*reach,c[1]+v[1]*w*reach,c[2]+h*(.13*(1-e*e)-.15*k)],[v[0]*.8+1e-3,v[1]*.8,1.7-.6*e],.095,r,'pineneedle' if k<.78 else 'frond',1.1)
     g=S.g('b'); [plate(g,[(x+np.cos(b)*.16*k,y+np.sin(b)*.16*k) for b in np.arange(8)*np.pi/4],z-.05,.02,'duff') for x,y,z,_,k in at]
     S.lib['umbrella']=('m',m); S.put('umbrella',[T((x,y,z-.05),rz=np.radians(t),s=(k,k,k)) for x,y,z,t,k in at]); return S,None,[]
+def whorldoors(bays):
+    """plank doors of a shrine gate, a red and blue whorl across each pair of leaves, facing -y: [x, width, height of the leaves, radius, height of the middle, height of the beam]"""
+    S=H.Scene(); g=S.g('b'); m=M(); box(m,(0,0,0),(.045,.03,.03),0,I['dark']); S.lib['stud']=('m',m); a=np.linspace(0,np.pi,15); half=np.r_[np.c_[np.cos(a),np.sin(a)],np.c_[-.5-.5*np.cos(a),-.5*np.sin(a)][1:],np.c_[.5-.5*np.cos(a),.5*np.sin(a)][1:-1]]; Q=[]
+    for x,w,h,r,z,b in bays:
+        bx=lambda x0,x1,y,z0,z1,d,n:box(g,(x+(x0+x1)/2,y,(z0+z1)/2),(x1-x0,d,z1-z0),0,I[n],.95); e=w/2; bx(-e,e,0,0,.16,.22,'red'); bx(-e,e,0,h,h+.16,.20,'red'); bx(-e,e,0,b-.12,b,.18,'red'); bx(-e,e,.03,h+.16,b-.12,.05,'ochrepanel')
+        for s in(-1,1): c=s*(e-.07); bx(c-.07,c+.07,0,.16,b,.18,'red'); bx(*sorted((s*.003,s*(e-.14))),.02,.16,h,.07,'red'); [bx(s*(e-.14)*k-.006,s*(e-.14)*k+.006,-.017,.18,h,.01,'dark') for k in(.34,.67)]; Q+=[T((x+s*u,-.03,y)) for y in(h*.24,z+r*.52) for u in np.linspace(.09,e-.22,7)]; bx(*sorted((s*(e-.16),s*(e-.52))),-.02,h*.17,h*.17+.05,.03,'dark')
+        for k,n in((1,'orange'),(-1,'blue')): extrude(g,half*k*r,.012,I[n],T=T((x,-.024,z)))
+    S.put('stud',Q); return S,None,[pt('panmun',0,-.1,1.2)]
+def studwall(line,h=1.65,t=.44,ends=True):
+    """garden wall of a shrine under a tiled coping: cobbles in white plaster, courses of dark brick, white-filled tile ends. line: x, y, z on the ground; ends: red boards close both ends"""
+    S=H.Scene(); g=S.g('b'); P=[np.asarray(line[0],float)]
+    for a,b in zip(line[:-1],line[1:]): a,b=np.asarray(a,float),np.asarray(b,float); n=max(1,int(np.ceil(np.hypot(*(b-a)[:2])/4.))); P+=[a+(b-a)*(i+1)/n for i in range(n)]
+    P=np.array(P); d=np.diff(P[:,:2],axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[d[:,1],-d[:,0]]; N=np.r_[n[:1],n[:-1]+n[1:],n[-1:]]; N/=np.linalg.norm(N,axis=1)[:,None]; N/=np.r_[1,np.einsum('ij,ij->i',N[1:-1],n[1:]),1][:,None]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P[:,:2],axis=0),axis=1))]; body=h-.42; at=lambda i,o,z:np.r_[P[i,:2]+N[i]*o,P[i,2]+z]
+    def strip(i,s,o0,z0,o1,z1,mat,uv): a,b=(i,i+1) if s>0 else (i+1,i); u=lambda k:L[i]%60+(L[i+1]-L[i])*(k>i); g.add([at(a,s*o0,z0),at(b,s*o0,z0),at(b,s*o1,z1),at(a,s*o1,z1)],[[0,1,2,3]],[[uv(u(a),0),uv(u(b),0),uv(u(b),1),uv(u(a),1)]],I[mat],.5)
+    for i in range(len(P)-1):
+        for s in(1,-1):
+            strip(i,s,t/2,-.6,t/2,body,'studplaster',lambda u,k:(u,0. if k else -body-.6)); strip(i,s,t/2,body,t/2+.2,body+.05,'slab',lambda u,k:(u,k*.2)); strip(i,s,t/2+.2,body+.05,t/2+.22,body+.20,'studplaster',lambda u,k:(u,.15 if k else .002)); strip(i,s,t/2+.22,body+.20,.08,body+.50,'roofpat',lambda u,k:(k*.62,u/.30))
+    sweep(g,[(-.10,.44),(.10,.44),(.09,.66),(-.09,.66)],P+[0,0,body],I['ridgetile'],cap=True)
+    if ends:
+        for i,j in((0,1),(len(P)-1,len(P)-2)): u=(P[j]-P[i])[:2]; u/=np.hypot(*u); box(g,(0,0,h*.40),(.08,t+.10,h*.92),0,I['red'],T=T((*(P[i,:2]-u*.04),P[i,2]),rz=np.arctan2(u[1],u[0]))); g.add([at(i,-t/2-.2,body+.05),at(i,t/2+.2,body+.05),at(i,0,body+.54)][::(1 if i else -1)],[[0,1,2]],None,I['tile'],.4)
+    return S,None,[]
+def tablet(at,plates=()):
+    """standing board with columns of fine writing [x, y, z, turn, width, height] and low stone plates [x, y, z, turn, width, depth]"""
+    S=H.Scene(); g=S.g('b')
+    for x,y,z,a,w,h in at: q=T((x,y,z),rz=np.radians(a)); extrude(g,np.array([(-w/2,-.3),(w/2,-.3),(w/2,h*.96),(-w/2,h)]),.14,I['stone'],T=q); [box(g,(u,-.074,h*.52),(.007,.004,h*l),0,I['clay'],T=q) for u,l in zip(np.linspace(-w*.38,w*.38,11),(.80,.78,.80,.72,.80,.80,.66,.80,.76,.80,.40))]
+    for x,y,z,a,w,d in plates: q=T((x,y,z),rz=np.radians(a)); box(g,(0,0,.02),(w,d,.28),0,I['granite'],T=q); box(g,(0,0,.165),(w*.72,d*.62,.02),0,I['dark'],T=q)
+    return S,None,[]
 def sungdeok():
     """name board of the shrine, white characters on black, read from right to left"""
     import clinic
     clinic.WORDS['sungdeok']=('sung','deok','jeon'); clinic.INK.update(sung=((.5,1,.5,.77),(.26,.93,.26,.77),(.74,.93,.74,.77),(.26,.77,.74,.77),(.5,.73,.5,.66),(.12,.65,.88,.65),(.12,.65,.10,.55),(.88,.65,.90,.55),(.30,.51,.70,.51),(.14,.37,.86,.37),(.5,.37,.5,.02),(.30,.26,.16,.08),(.70,.26,.84,.08)),
      deok=((.26,1,.08,.80),(.28,.78,.06,.54),(.19,.62,.19,.02),(.40,.90,.96,.90),(.68,1,.68,.78),(.42,.76,.94,.76),(.42,.76,.42,.58),(.94,.76,.94,.58),(.42,.58,.94,.58),(.59,.76,.59,.58),(.77,.76,.77,.58),(.40,.48,.96,.48),(.42,.32,.36,.12),(.54,.36,.58,.06),(.58,.06,.84,.06),(.84,.06,.86,.18),(.70,.36,.74,.24),(.88,.34,.96,.20)))
     return clinic.nameplate('sungdeok',w=1.75,h=.62,ink='white')
-MAKE=dict(grounds=grounds,lecterns=lecterns,wedges=wedges,sungdeok=sungdeok,umbrellapines=umbrellapines)
+MAKE=dict(grounds=grounds,lecterns=lecterns,wedges=wedges,sungdeok=sungdeok,umbrellapines=umbrellapines,whorldoors=whorldoors,studwall=studwall,tablet=tablet)
