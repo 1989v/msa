@@ -30,9 +30,10 @@ vec4 tLook(){
   vec3 C=vec3(0.,0.,uTree.z*.5), o=vWhich.z>.5?vQ3+vEye*uTree.z*2.:vEye, w=normalize(vQ3-o); float facing=min(dot(w,d),-.15); vec3 p=o+w*(dot(C-o,d)/facing)-C;
   vec2 gx=dFdx(vCorner)/VIEWS, gy=dFdy(vCorner)/VIEWS; float big=max(length(gx),length(gy)), most=1./VIEWS/12.; if(big>most){ gx*=most/big; gy*=most/big; }
   vec2 cell=vec2(g.x,VIEWS-1.-g.y);
-  #define AT(q) ((cell+clamp(vec2(dot(q,u)/h.x*.5+.5,.5-dot(q,v)/h.y*.5),.006,.994))/VIEWS)
+  #define ON(q) vec2(dot(q,u)/h.x*.5+.5,.5-dot(q,v)/h.y*.5)
+  #define AT(q) ((cell+clamp(ON(q),.006,.994))/VIEWS)
   float deep=(textureGrad(uShape,AT(p),gx,gy).b-.5)*2.*uTree.x*uTree.z; p+=w*(deep/facing);
-  vec2 at=AT(p); vec4 c=textureGrad(uPicture,at,gx,gy); vec3 s=textureGrad(uShape,at,gx,gy).rgb; tPoint=p+C; tFrame=d; vec2 n=s.rg*2.-1.; tNormal=vec3(n,sqrt(max(0.,1.-dot(n,n)))); if(dot(tNormal,d)<-.25) tNormal.z*=-1.; tNormal=normalize(tNormal); return c; }
+  vec2 at=AT(p); vec4 c=textureGrad(uPicture,at,gx,gy); vec2 on=ON(p); if(on.y<0.||abs(on.x-.5)>.5) c.a=0.; vec3 s=textureGrad(uShape,at,gx,gy).rgb; tPoint=p+C; tFrame=d; vec2 n=s.rg*2.-1.; tNormal=vec3(n,sqrt(max(0.,1.-dot(n,n)))); if(dot(tNormal,d)<-.25) tNormal.z*=-1.; tNormal=normalize(tNormal); return c; }
 void tCut(float a){ if(a<=.04+.92*tRandom(2.)*mix(.75,1.,step(.5,uShot))) discard; }`;
 const colour = /* glsl */ `vec4 tc=tLook(); tCut(tc.a); { float ir=vWhich.w; vec3 c=tc.rgb; float leaf=uTree.z<0.?0.:smoothstep(.0,.035,c.g-c.r); c*=.40+.24*fract(ir*7.7); c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.45),0.);
   if(uKind<2.5){ vec3 s=dSeason(fract(ir*3.7),vec3(dot(c,vec3(.25,.6,.15))*1.45)); if(uSeason>=.5&&uSeason<1.5) s=c*mix(vec3(.90,1.,.78),vec3(1.30,1.10,.66),pow(fract(ir*13.3),2.)); if(uSeason<2.5) c=mix(c,s,leaf); } else { float y=dot(c,vec3(.3,.6,.1)); c=mix(c*vec3(.86,.98,.92),y*vec3(.74,1.30,.46),.80*step(uTree.z*.12,tPoint.z)); } diffuseColor.rgb=c; }

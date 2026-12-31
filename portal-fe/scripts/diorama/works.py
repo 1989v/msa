@@ -321,6 +321,25 @@ def stream_floor(w=4.9,d=4.6,h=2.1):
     return S,None,[]
 MAKE=dict(stream_floor=stream_floor,red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
+def hedges(S,rel,specs,seed=4):
+    """belts of low shrubs that follow the ground along a line"""
+    from sights import tuft
+    r=np.random.default_rng(seed); X=[]
+    if 'hedge' not in S.lib:
+        m=M()
+        for _ in range(64): tuft(m,np.clip(r.normal(size=3)*[.32,.32,.26],-.55,.55)+[0,0,.45],.24,'leaf2',r)
+        S.lib['hedge']=('m',m)
+    for v in specs:
+        w,h=v.get('w',1.4),v.get('h',.9); n=max(1,int(round(w/.7)))
+        for q,d in along(v['line'],.6):
+            for j in range(n): x,y=q[:2]+np.array([-d[1],d[0]])*(j-(n-1)/2)*.7+r.normal(size=2)*.1; X.append(T((x,y,float(rel.at(x,y))-.08),rz=r.random()*6.28,s=(1.05,1.05,h*r.uniform(.85,1.15))))
+    S.put('hedge',X)
+def ribs(S,rel,specs):
+    """concrete ribs laid over a slope to hold its soil"""
+    g=S.g('rails')
+    for v in specs:
+        p=along(v['line'],1.6); q=[np.array([*c[:2],float(rel.at(*c[:2]))+.04]) for c,_ in p]
+        for a,b in zip(q[:-1],q[1:]): beam(g,a,b,v.get('w',.34),.22,v.get('mat','concrete'))
 def shore(S,rel,cuts,zones,seed=5):
     """rough stones set along the edge of a pond, wherever the edge runs through one of the zones"""
     from shapely.geometry import Polygon, Point; from shapely.ops import unary_union
