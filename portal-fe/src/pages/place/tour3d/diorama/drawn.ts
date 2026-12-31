@@ -116,7 +116,8 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
   if (ring.length <= 8) ring.forEach((a) => drawing.box(a[0] + (cx - a[0]) * 0.08, a[1] + (cy - a[1]) * 0.08, z, 0.22, 0.22, h + 0.3, 0, paint));
 }
 
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3;
+/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. */
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4;
 /** Walls from [style, height dm, thickness cm, parapet dm, points, x0, y0, z0, dx, dy, dz, ...]. */
 export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometry | null {
   const drawing = new Drawing(mats);
@@ -128,7 +129,7 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     // Offset direction at every point, so that the faces of neighbouring lengths meet.
     const side = line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
     const point = (i: number, out: number, up: number): P3 => [line[i][0] + side[i][0] * out, line[i][1] + side[i][1] * out, line[i][2] + up];
-    const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : 256, body = style === HERITAGE ? h - 0.42 : h, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
+    const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : 256, tiled = style === HERITAGE || style === EARTH, body = tiled ? h - 0.42 : h, footing = Math.min(0.5, body * 0.4), mud = style === EARTH ? drawing.paint('mud', 0.35 + (n % 5) * 0.1) : stone, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
     let run = 0;
     for (let i = 0; i + 1 < n; i++) {
       const length = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]), u0 = (run % 40) * grain / 4, u1 = u0 + length * grain / 4;
@@ -139,8 +140,12 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
       const faceUv = (z0: number, z1: number) => [[u0, z0 * grain], [u1, z0 * grain], [u1, z1 * grain], [u0, z1 * grain]].map(([u, v]) => [u * 4 > 32000 ? 32000 : u * 4, v]);
       const metres = length / 0.3, row = (run / 0.3) % 1;
       for (const s of [1, -1] as const) {
-        strip(s, half + batter, -0.5, half, body, stone, faceUv(-0.5, body), [0.38, 0.38, 0.62, 0.62]);
-        if (style === HERITAGE) {
+        if (style === EARTH) {
+          strip(s, half + 0.05, -0.5, half + 0.03, footing, stone, faceUv(-0.5, footing), [0.38, 0.38, 0.5, 0.5]);
+          strip(s, half + 0.03, footing, half, footing + 0.02, slab, [], [0.5]);
+          strip(s, half, footing, half, body, mud, faceUv(footing, body), [0.45, 0.45, 0.62, 0.62]);
+        } else strip(s, half + batter, -0.5, half, body, stone, faceUv(-0.5, body), [0.38, 0.38, 0.62, 0.62]);
+        if (tiled) {
           strip(s, half, body, half + 0.2, body + 0.1, slab, [], [0.4]);
           strip(s, half + 0.24, body + 0.08, half + 0.24, body + 0.16, drawing.paint('tile', 0.4), [], [0.6]);
           strip(s, half + 0.24, body + 0.16, 0.09, body + 0.5, tile, [[0, row * 64], [0, (row + metres) * 64], [3.2 * 128, (row + metres) * 64], [3.2 * 128, row * 64]], [0.95]);
@@ -154,14 +159,14 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
           }
         }
       }
-      if (style === HERITAGE) drawing.face([point(i, 0.07, body + 0.68), point(i + 1, 0.07, body + 0.68), point(i + 1, -0.07, body + 0.68), point(i, -0.07, body + 0.68)], tile, [], [1]);
+      if (tiled) drawing.face([point(i, 0.07, body + 0.68), point(i + 1, 0.07, body + 0.68), point(i + 1, -0.07, body + 0.68), point(i, -0.07, body + 0.68)], tile, [], [1]);
       else drawing.face([point(i, half, body), point(i + 1, half, body), point(i + 1, -half, body), point(i, -half, body)], slab, [], [0.95]);
       run += length;
     }
     for (const end of [0, n - 1]) {
       const s = end ? 1 : -1, outline = [[-half - batter, -0.5], [half + batter, -0.5], [half, body], [-half, body]].map(([o, z]) => point(end, o * -s, z));
       drawing.face(outline, stone, [], [0.5]);
-      if (style === HERITAGE) drawing.face([point(end, (half + 0.24) * -s * -1, body + 0.1), point(end, (half + 0.24) * -s, body + 0.1), point(end, 0, body + 0.66)], drawing.paint('tile', 0.4), [], [0.7]);
+      if (tiled) drawing.face([point(end, (half + 0.24) * -s * -1, body + 0.1), point(end, (half + 0.24) * -s, body + 0.1), point(end, 0, body + 0.66)], drawing.paint('tile', 0.4), [], [0.7]);
     }
   }
   return drawing.geometry();

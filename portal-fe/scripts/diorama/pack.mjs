@@ -48,6 +48,7 @@ const hoursPath = path.join(path.dirname(manifestPath), 'hours.json'), hours = f
 const near = new Map(); const nearOf = id => { if (!near.has(id)) near.set(id, write(`hall-${id}`, encode(`${work}/near/${id}`), true)); return near.get(id) };
 for (const id of sites) {
   const base = encode(`${work}/${id}/base`), H = base.header; H.near = {}; let sum = 0; const bare = new Set(H.bare); delete H.bare; for (const n of H.nodes) if (!bare.has(n.id)) { const [f, l] = nearOf(n.id); H.near[n.id] = f; sum += l }
+  for (const k of H.homes?.types ?? []) { const [f, l] = nearOf(k); H.near[k] = f; sum += l }
   const g = await sharp(`${work}/${id}/ground.png`).avif({ quality: 55, effort: 6 }).toBuffer(); H.ground = `ground-${id}.${hash(g)}.avif`; for (const old of fs.readdirSync(out)) if (old.startsWith(`ground-${id}.`)) fs.rmSync(path.join(out, old)); fs.writeFileSync(path.join(out, H.ground), g);
   const [f, l] = write(`base-${id}`, base); manifest[id] = f; hours[id] = openingHour(H.view); console.log(id, 'base', kb(l), 'KB + ground', kb(g.length), 'KB | halls', H.nodes.length, kb(sum), 'KB');
 }
