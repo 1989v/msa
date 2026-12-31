@@ -916,7 +916,7 @@ export default function CafeQuickCompare({
                 {!noResults && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
               </div>
             : <>
-                {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
+                {!scope && hasCriteria && <CafeMilkFilter filters={filters} update={update} grouped />}
                 {!scope && milkGrouped && <CafeMilkNavigation />}
                 {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
                 {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
@@ -945,6 +945,7 @@ export default function CafeQuickCompare({
               )}
               <CafeNearby
                 embedded
+                afterHeading={<CafeMilkFilter filters={filters} update={update} nearby grouped />}
                 onFiltersChange={update}
                 selectionError={catalogue.isError}
                 onRequestDrinkSearch={() => { requestAnimationFrame(() => searchInput.current?.focus()); }}

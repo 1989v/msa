@@ -1285,6 +1285,13 @@ it('keeps a brand address that is not in the brand list out of the index', async
   expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹');
 });
 
+it('places the milk choice under the nearby heading', async () => {
+  setup('/cafe?view=nearby&q=라떼');
+  const heading = screen.getByRole('heading', { level: 1, name: '내 주변 카페' });
+  expect(heading.compareDocumentPosition(screen.getByRole('combobox', { name: '우유 종류' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getAllByRole('combobox', { name: '우유 종류' })).toHaveLength(1);
+});
+
 it('links the detail brand row and the home brand list to the brand page', async () => {
   setup('/cafe/drinks/key');
   expect(await screen.findByRole('link', { name: '브랜드 음료 전체' })).toHaveAttribute('href', '/cafe/brand/a');

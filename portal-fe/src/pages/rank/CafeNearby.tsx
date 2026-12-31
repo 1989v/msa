@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchCafeBrands, fetchCafeDrinkNames, searchCafeNearby } from "../../api/rankingApi";
@@ -57,6 +57,7 @@ export default function CafeNearby({
   quickRanking,
   selectionReady = true,
   embedded = false,
+  afterHeading,
   onSelectionChange,
   onOpenDrink,
   onFiltersChange,
@@ -79,6 +80,8 @@ export default function CafeNearby({
   quickRanking?: string;
   selectionReady?: boolean;
   embedded?: boolean;
+  /** 제목 바로 아래에 놓을 조건 선택. 제목과 한 칸으로 묶여 아래 배치는 그대로다. */
+  afterHeading?: ReactNode;
   onSelectionChange?: (brandSlug: string, drinkKey: string) => void;
   onOpenDrink?: () => void;
   onFiltersChange?: (patch: Partial<CafeFilters>) => void;
@@ -571,6 +574,7 @@ export default function CafeNearby({
   };
   return (
     <section className={`cafe-nearby-inline cafe-nearby-inline--${view}${sharedRecipes ? " cafe-nearby-inline--recipes" : ""}`} aria-label="주변 검색 결과">
+      <div className="cafe-nearby-head">
       <header className="cafe-nearby-toolbar">
         <button
           className="cafe-icon-button"
@@ -591,6 +595,8 @@ export default function CafeNearby({
           <ChevronDown size={14} />
         </button>
       </header>
+      {afterHeading}
+      </div>
       {located && <nav className="cafe-map-tabs" aria-label="주변 보기">
         <button aria-pressed={view === "map"} onClick={() => { setView("map"); requestAnimationFrame(() => { mapSection.current?.focus({ preventScroll: true }); mapSection.current?.scrollIntoView?.({ block: "start", behavior: "auto" }); }); }}>
           지도

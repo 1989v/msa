@@ -47,6 +47,20 @@ describe('visible nearby coordinate map', () => {
     expect(vi.mocked(mountPlaceMap).mock.calls[0][1].legacyProvider).toBe(true);
     expect(view.container.textContent).not.toContain('37.51234567');
   });
+  it('keeps the numbers of stores in one building apart and each number above every touch area', () => {
+    offline();
+    const select = vi.fn();
+    const building = Array.from({ length: 12 }, (_, index) => ({ ...branches[0], storeKey: `same-${index}`, displayName: `같은 건물 ${index + 1}호점`, latitude: 37.48 + (index % 3) * 0.000001, longitude: 126.824 }));
+    const view = render(<CafeNearbyMap stores={[...building, branches[1]]} onSelect={select} />);
+    const centres = [...view.container.querySelectorAll('.cafe-map-pin circle')].map(circle => [Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy'))]);
+    expect(centres).toHaveLength(13);
+    const closest = Math.min(...centres.flatMap(([x, y], index) => centres.slice(index + 1).map(([otherX, otherY]) => Math.hypot(x - otherX, y - otherY))));
+    expect(closest).toBeGreaterThanOrEqual(22);
+    const drawn = [...view.container.querySelector('.cafe-coordinate-map')!.children].map(node => node.getAttribute('class') ?? '');
+    expect(drawn.lastIndexOf('cafe-map-hit-area')).toBeLessThan(drawn.indexOf('cafe-map-pin'));
+    fireEvent.click(view.container.querySelectorAll('.cafe-map-hit-area')[3]);
+    expect(select).toHaveBeenLastCalledWith(building[3]);
+  });
   it('shows public branch pins immediately while the street-map SDK is unavailable', async () => {
     offline();
     const view = render(<CafeNearbyMap stores={branches} />);

@@ -794,7 +794,7 @@
  .cafe-home-intro h2 { font-size:32px; }
  .cafe-home-intro p { font-size:18px; }
  .cafe-page .cafe-nearby-inline { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); column-gap:24px; align-items:start; }
- .cafe-nearby-toolbar,.cafe-map-tabs { grid-column:1/-1; }
+ .cafe-nearby-head,.cafe-map-tabs { grid-column:1/-1; }
  .cafe-nearby-map-pair { grid-column:1; grid-row:3/span 5; position:sticky; top:24px; }
  .cafe-page .cafe-nearby-inline .cafe-coordinate-frame { aspect-ratio:1; }
  .cafe-nearby-quick-sort { grid-column:2; grid-row:3; margin-top:0; }
