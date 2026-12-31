@@ -263,7 +263,8 @@ def main(sid):
         f=f'{WORK}/near/{k}.pkl'; old=dict(wood='old',key='old',foot=('fieldstone','brickwall','plaster')[zlib.crc32(k.encode())%3])
         hh.sink=1.2   # the base goes on down where a lane is steep
         if k not in HM: HM[k]=None if os.path.exists(f) and not os.environ.get('DIORAMA_FORCE') else Out(); HM[k] and HM[k].add(finish(H.make(hh),old))
-        if lite and sp.get('main') and np.hypot(x-sp['main']['at'][0],y-sp['main']['at'][1])>160: lite=2   # houses far from the subject
+        m=sp.get('main'); cx,cy=m['at'] if isinstance(m,dict) and 'at' in m else (0,0)
+        if lite and np.hypot(x-cx,y-cy)>160: lite=2   # houses far from the subject, or from the middle of the scene when it is given by name
         o.put(finish(H.far(hh,lite),old),x,y,float(rel.at(x,y)),a,k); cnt['home']=cnt.get('home',0)+1
     for r in [r for r in RG if r.get('homes')]:
         l_,g_,t_=village.plots([x['q'] for x in B if x['r'] is r and x['old']],d_['paths'],r['z'],r.get('walks',{}),[np.array(w['line'],float)+r['o'] for w in r.get('walls',[])]); ex['lines']+=[dict(kind='wall',osm=f"{r['name']}-plot-{i}",line=q,h=1.75) for i,q in enumerate(l_)]; ex['trees']+=t_; [home(*village.gate(),*g,r.get('village',{}).get('lite',0)) for g in g_]; r['ways']=village.unary_union([l for _,l in village.streets(d_['paths'])])

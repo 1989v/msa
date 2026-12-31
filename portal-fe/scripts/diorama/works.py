@@ -497,7 +497,7 @@ def cabin(w=7.,d=5.,h=2.6,foot=1.8,wall='bark',windows=2,door=True,over=.7):
     a,b,z=w/2+over,d/2+over,foot+h; r=b*.42; extrude(g,np.array([(-b,z-.10),(0,z+r-.02),(b,z-.10),(b,z+.10),(0,z+r+.18),(-b,z+.10)]),2*a,I['blackmetal'],T=T(rz=np.pi/2)); extrude(g,np.array([(-d/2,z-.05),(d/2,z-.05),(0,z+r*d/2/b-.05)]),w-.05,I['bark' if wall=='bark' else wall],T=T(rz=np.pi/2))
     return S,None,[]
 MAKE['cabin']=cabin
-def bell(h=2.1):
+def temple_bell(h=2.1):
     """great bronze bell under its beam: dragon loop, bands at the shoulder and the lip, four panels of studs, two lotus seats; a striking log beside it"""
     S=H.Scene(); g=S.g('bell'); m=I['bronze']; r=h*.30; lathe(g,[(.02,h*.86),(r*.55,h*.86),(r*.80,h*.80),(r*.87,h*.72),(r*.90,h*.70),(r*.90,h*.66),(r*.90,h*.40),(r*1.0,h*.20),(r*1.03,h*.10),(r*1.06,h*.09),(r*1.04,0),(r*.92,0),(r*.86,h*.3)],28,m)
     for k in range(4):
@@ -507,7 +507,7 @@ def bell(h=2.1):
         a=k*np.pi/2; box(g,(0,0,0),(.05,.34,.34),0,m,T=frame((np.cos(a)*r*.96,np.sin(a)*r*.96,h*.30),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)))
     lathe(g,[(.10,h*.84),(.12,h*.95),(.09,h*1.04),(.05,h*1.10)],8,m); [box(g,(s*.17,0,h*.92),(.10,.12,h*.13),0,m) for s in(-1,1)]; box(g,(0,0,h*1.0),(.44,.13,.10),0,m)
     octo(g,(r+.35,0,h*.28),(r+2.0,0,h*.28),.11,'bark'); [box(g,(r+x,0,h*.28+.7),(.03,.03,1.3),0,I['iron']) for x in(.7,1.6)]; return S,None,[]
-MAKE['bell']=bell
+MAKE['temple_bell']=temple_bell
 def gutter(g,p,rel,w=.55):
     """granite gutter down the side of a lane: a band of flat slabs with a low kerb on its left, following the ground along a path (x, y)"""
     q=np.array([(*(a+(b-a)*t),) for a,b in zip(p[:-1],p[1:]) for t in np.arange(0,1,1/max(1,int(np.ceil(np.linalg.norm(b-a)/1.5))))]+[tuple(p[-1])]); d=np.gradient(q,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
