@@ -86,10 +86,12 @@ def screen(w=3.81,d=.65,h=2.36):
     """wide brick chimney standing out of a wall, its face a picture in clay"""
     S=H.Scene(); g=S.g('far'); H.ashlar(g,np.eye(4),-w/2-.1,w/2+.1,-d-.1,.1,-.8,.28); H.ashlar(g,np.eye(4),-w/2,w/2,-d,0,.28,h,'brickred','brickred'); q=lambda x0,x1,z0,z1,o,m:g.add([(x0,-d-o,z0),(x1,-d-o,z0),(x1,-d-o,z1),(x0,-d-o,z1)],[[0,1,2,3]],[[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]],I[m]); q(-w*.42,w*.42,.75,1.85,.02,'plaster'); q(-w*.40,w*.40,.79,1.81,.03,'orange')
     import landmarks as L; L.pitched(g,w,d,h,.34,'tile',.22,T((0,-d/2,0))); [smoke(g,(-w*.40+w*.8*i/9,-d/2,h+.30),.12) for i in range(10)]; return S,None,[pt('gulttuk',0,-d,1.3)]
-def steps_garden(w=30.,rows=((2.2,.75),(2.2,.7),(2.3,.7),(4.,.65)),chimneys=()):
-    """planted stone terraces climbing to the back"""
+def steps_garden(w=30.,rows=((2.2,.75),(2.2,.7),(2.3,.7),(4.,.65)),chimneys=(),behind=0.,fall=0.):
+    """planted stone terraces climbing to the back, and the bank behind them easing down to the ground over `behind` metres by `fall`"""
     S=H.Scene(); g=S.g('far'); y=z=0; at=[]
     for d,h in rows: at.append((y+d*.62,z+h)); H.ashlar(g,np.eye(4),-w/2,w/2,y,y+d+.4,-.8,z+h-.02,'ashlar','lawn'); H.ashlar(g,np.eye(4),-w/2-.04,w/2+.04,y-.05,y+.38,z+h-.18,z+h+.02,'stone','stone'); y+=d; z+=h
+    if behind:
+        u=np.linspace(-1,1,13); t=np.linspace(0,1,7); X,Tt=np.meshgrid(u,t,indexing='ij'); e=np.clip((np.abs(X)-.8)/.2,0,1); k=(1-(3*Tt**2-2*Tt**3))*(1-(3*e**2-2*e**3)*Tt**.5); grid(g,np.stack([X*(w/2+behind*.5*Tt),y+.35+behind*Tt,z-.03-fall*(1-k)-.25*(1-k)],-1),I['lawn'])
     P=[pt('hwagye',w*.3,0,rows[0][1]*.6)]
     for x,i in chimneys:
         c=chimney(); g.merge(c[0].g('far'),T((x,*at[i]))); P=P if len(P)>1 else P+[pt('gulttuk',x,at[i][0]-.8,at[i][1]+1.6)]
@@ -121,8 +123,70 @@ def court(w=29.7,l=48.7,h=.62,way=7.):
         for s in(-1,1): rail(g,[(s*(w/2-e),-.6,h),(s*(w/2-e),-l+e,h),(s*(w*.32+2.1),-l+e,h)],1.05,1.95,'stone',fine); rail(g,[(s*(w*.32-2.1),-l+e,h),(s*(way/2+.5),-l+e,h)],1.05,1.95,'stone',fine)
         return S
     return make(False),make(True),[pt('woldae',w*.42,-l,h*.6),pt('dongjaseokju',w/2-.35,-l*.6,h+.7,(1,0,0))]
-MAKE=dict(bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
+def straw(w=2.4,col=2.3,base=.35,r=2.35,h=1.75):
+    """round straw roof on four posts, an eight-sided frame under it"""
+    def make(fine):
+        S=H.Scene(); g=S.g('far' if not fine else 'straw'); a=w/2; H.ashlar(g,np.eye(4),-a-.55,a+.55,-a-.55,a+.55,-.8,base,'stone','slab'); z=base+col; n=28 if fine else 16
+        for x in(-a,a):
+            for y in(-a,a): lathe(g,[(.15,0),(.14,.12)],8,I['stone'],c=(x,y,base)); lathe(g,[(.11,.1),(.10,col)],10 if fine else 6,I['red'],c=(x,y,base),cap=False)
+        for t in range(4): W=T(rz=t*np.pi/2); box(g,(0,-a,z-.10),(w,.13,.22),0,I['green'],T=W); box(g,(0,-a,base+.52),(w,.07,.07),0,I['green'],T=W); box(g,(0,-a,base+.30),(w,.04,.26),0,I['green'],T=W); [box(g,(x,-a,base+.28),(.06,.06,.5),0,I['red'],T=W) for x in np.linspace(-a,a,6)[1:-1]]
+        for t in range(8): W=T(rz=t*np.pi/4); box(g,(0,-a*1.12,z+.08),(a*.95,.13,.16),0,I['greendk'],T=W)
+        for t in range(n if fine else 0): b=2*np.pi*t/n; beam(g,(np.cos(b)*.3,np.sin(b)*.3,z+.62),(np.cos(b)*(r-.12),np.sin(b)*(r-.12),z+.04),.08,.08,'pine')
+        lathe(g,[(.25,z+.55),(r-.05,z-.02)],n,I['pine'],cap=False); lathe(g,[(r-.06,z-.05),(r,z+.10),(r*.985,z+.30),(r*.90,z+.52),(r*.66,z+h*.62),(r*.38,z+h*.86),(.16,z+h)],n,I['thatch']); lathe(g,[(.20,z+h-.06),(.17,z+h+.16),(.02,z+h+.30)],10,I['thatch']); return S
+    return make(False),make(True),[pt('choga',0,-r*.8,base+col+h*.4),pt('gidung',w/2,-w/2-.12,base+1.2),pt('gyeja',0,-w/2-.05,base+.5)]
+def awning(w=14.,d=2.6,h=3.1,drop=.5,n=6):
+    """sheet-copper shade on slender posts along the front of a hall; its back edge meets the eaves"""
+    S=H.Scene(); g=S.g('far'); a=w/2
+    for x in np.linspace(-a+.2,a-.2,n): lathe(g,[(.14,0),(.11,.16)],8,I['stone'],c=(x,-d+.25,0)); lathe(g,[(.075,.1),(.07,h-drop)],8,I['pine'],c=(x,-d+.25,0),cap=False); beam(g,(x,-d,h-drop+.05),(x,0,h),.07,.10,'pine')
+    for y,z in((-d+.25,h-drop),(-.1,h-.05)): box(g,(0,y,z),(w,.10,.14),0,I['pine'])
+    m=int(w/.55); X=np.linspace(-a,a,m+1); grid(g,np.stack([np.c_[X,np.full(m+1,-d-.15),np.full(m+1,h-drop+.12)],np.c_[X,0*X+.1,np.full(m+1,h+.13)]]),I['copper'],smooth=False,flip=False); grid(g,np.stack([np.c_[X,np.full(m+1,-d-.15),np.full(m+1,h-drop+.08)],np.c_[X,0*X+.1,np.full(m+1,h+.09)]]),I['pine'],smooth=False,flip=True); [beam(g,(x,-d-.15,h-drop+.13),(x,.1,h+.14),.05,.05,'copper') for x in X]; box(g,(0,-d-.15,h-drop+.05),(w,.05,.16),0,I['copper'])
+    return S,None,[pt('chayang',w*.2,-d,h-drop+.1)]
+def stone_gate(w=2.3,h=2.35,t=.62,d=.42):
+    """a doorway cut from one slab, rounded at its upper corners, set in a wall"""
+    S=H.Scene(); g=S.g('far'); a=np.linspace(0,np.pi/2,6); r=.28; o=[(-w/2,-.2),(-w/2,h-r)]+[(-w/2+r-r*np.cos(b),h-r+r*np.sin(b)) for b in a[1:]]+[(w/2-r+r*np.sin(b),h-r+r*np.cos(b)) for b in a]+[(w/2,-.2)]; e=w/2-t*.62; k=.16
+    p=o+[(e,-.2),(e,h-t-k)]+[(e-k+k*np.cos(b),h-t-k+k*np.sin(b)) for b in a[1:]]+[(-e+k-k*np.sin(b),h-t-k+k*np.cos(b)) for b in a]+[(-e,-.2)]; extrude(g,np.array(p),d,I['granite']); return S,None,[pt('dolmun',0,-d/2,h-t/2)]
+def octagon(rows,g,mat,W=np.eye(4)):
+    """eight-sided stone turned from (radius, height) pairs"""
+    m=M(); lathe(m,[(r/np.cos(np.pi/8),z) for r,z in rows],8,I[mat],rot=np.pi/8,smooth=False); g.merge(m,W)
+def tower8(h=6.5):
+    """octagonal seven-storey stone pagoda on a tall moulded foot, its first storey swelling like a jar"""
+    S=H.Scene(); g=S.g('far'); octagon([(0,0),(1.62,0),(1.62,.22),(1.30,.24),(1.30,.62),(1.42,.64),(1.42,.76),(1.02,.80),(1.02,1.16),(1.20,1.20),(1.24,1.34),(1.02,1.42),(.80,1.50),(.92,1.62),(1.00,1.86),(.98,2.16),(.80,2.42),(.66,2.50)],g,'stone'); z=2.46; r=.66
+    for i in range(7):
+        k=1-.075*i; b=.30*k+.06; octagon([(r*k*.93,z),(r*k*.93,z+b),(r*k*1.05,z+b+.04),(r*k*1.46,z+b+.07),(r*k*1.50,z+b+.13),(r*k*1.12,z+b+.24),(r*k*.80,z+b+.30)],g,'stone'); z+=b+.28
+    octagon([(.36,z),(.40,z+.10),(.16,z+.16),(.24,z+.36),(.10,z+.56),(.03,z+.78),(0,z+.80)],g,'stone')
+    return S,None,[pt('tapsin',.8,-.4,2.0),pt('okgaeseok',.9,-.35,2.9),pt('sangnyun',.1,-.1,z+.3)]
+def observatory(w=2.9,d=2.3,h=2.2):
+    """palace observatory: a square granite stand with steps on one side, a stone railing and a block for the instrument on top"""
+    S=H.Scene(); g=S.g('far'); H.ashlar(g,np.eye(4),-w/2-.25,w/2+.25,-d/2-.25,d/2+.25,-.8,.16,'stone','stone'); H.ashlar(g,np.eye(4),-w/2,w/2,-d/2,d/2,.16,h,'ashlar','slab'); H.ashlar(g,np.eye(4),-w/2-.06,w/2+.06,-d/2-.06,d/2+.06,h,h+.16,'stone','slab'); top=h+.16
+    for x,y in((-1,-1),(1,-1),(1,1),(-1,1),(0,-1),(0,1),(1,0)): box(g,(x*(w/2-.08),y*(d/2-.08),top+.36),(.16,.16,.72),0,I['stone'])
+    for a,b in(((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1))): a,b=np.array(a)*(w/2-.08,d/2-.08),np.array(b)*(w/2-.08,d/2-.08); beam(g,(*a,top+.52),(*b,top+.52),.10,.12,'stone')
+    box(g,(.1,0,top+.42),(.62,.52,.84),0,I['stone']); n=8
+    for i in range(n): z=top*(1-(i+.5)/n); box(g,(-w/2-.16-.30*i,0,z/2-.2),(.34,1.0,z+.4),0,I['stone'])
+    return S,None,[pt('gwancheondae',w/2-.3,-d/2,h*.6),pt('dongjaseokju',w/2-.1,-d/2,top+.5)]
+def windstone(h=2.28):
+    """stone stand for a wind streamer: a square table base carrying an eight-sided shaft, with its pole and pennant"""
+    S=H.Scene(); g=S.g('far'); H.ashlar(g,np.eye(4),-.75,.75,-.75,.75,-.5,.10,'stone','stone'); box(g,(0,0,.52),(.80,.80,.84),.03,I['stone']); box(g,(0,0,.92),(.94,.94,.12),.02,I['stone']); octagon([(.27,.96),(.25,h),(0,h)],g,'stone'); m=M(); lathe(m,[(.045,h-.1),(.03,h+3.4),(0,h+3.42)],6,I['wood']); g.merge(m)
+    n=9; u=np.linspace(0,1,n); P=np.stack([np.stack([.04+1.5*u,.10*np.sin(u*7),h+3.2-.30*u**1.5+s*(.14-.06*u)],-1) for s in(-1,1)],0); grid(g,P,I['canvas']); grid(g,P,I['canvas'],flip=True); return S,None,[pt('punggidae',.3,-.3,1.5)]
+def placenta():
+    """royal placenta chamber: a stone jar under an eight-sided roof inside an eight-sided railing, and its stele on a stone tortoise"""
+    S=H.Scene(); g=S.g('far'); octagon([(0,.02),(2.35,.02),(2.35,.30),(0,.30)],g,'stone'); octagon([(.95,.30),(.95,.55),(.62,.60),(.80,.95),(.86,1.25),(.70,1.62),(.60,1.70)],g,'stone'); octagon([(1.12,1.66),(1.16,1.80),(.70,2.10),(.24,2.30),(.20,2.44),(.27,2.56),(.10,2.74),(0,2.78)],g,'stone')
+    c=np.array([[2.08*np.cos(np.pi/4*i),2.08*np.sin(np.pi/4*i)] for i in range(8)])
+    for i in range(8): a,b=c[i],c[(i+1)%8]; box(g,(*a,.78),(.22,.22,1.0),0,I['stone']); beam(g,(*a,1.02),(*b,1.02),.14,.16,'stone'); beam(g,(*a,.62),(*b,.62),.10,.12,'stone')
+    x=4.1; m=M(); lathe(m,[(0,-.2),(1.0,-.2),(1.05,.25),(.80,.55),(.45,.72),(0,.76)],14,I['stone'],sy=1.35); g.merge(m,T((x,0,0))); box(g,(x,-1.45,.52),(.42,.52,.40),.08,I['stone']); box(g,(x,0,1.62),(.95,.24,1.80),.02,I['marble']); box(g,(x,0,2.72),(1.12,.36,.52),.12,I['marble'])
+    return S,None,[pt('taesil',.6,-.6,1.2),pt('bisin',x,-.13,1.7),pt('guibu',x,-1.2,.5)]
+def boulder(r=2.6,h=1.9,seed=3):
+    """a smooth rock whose top has been cut level, a channel worked round it"""
+    g_=np.random.default_rng(seed); S=H.Scene(); g=S.g('far'); n=20; b=np.linspace(0,2*np.pi,n+1); k=1+.16*np.interp(b,np.linspace(0,2*np.pi,8),np.r_[(q:=g_.normal(size=7)),q[:1]]); V=np.array([np.c_[np.cos(b)*r*k*f*1.25,np.sin(b)*r*k*f*.85,np.full(n+1,h*z)] for f,z in((1.05,-.25),(1.,.25),(.93,.62),(.80,.90),(.56,1.),(.30,1.),(.02,1.))]); V[1:4,:,2]+=g_.normal(size=(3,n+1))*.05*h; V[:,-1]=V[:,0]; grid(g,V,I['granite'],smooth=True,flip=False)
+    return S,None,[pt('soyoam',0,-r*.8,h*.5)]
+MAKE=dict(tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
+def course(rel,q,step=6.):
+    """height of the bank along a brook: its bed runs down with the ground instead of lying level"""
+    from scipy.ndimage import gaussian_filter1d; q=np.asarray(q,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; a=np.linspace(0,L[-1],max(2,int(L[-1]/step)+1)); c=np.c_[np.interp(a,L,q[:,0]),np.interp(a,L,q[:,1])]; z=[]
+    def at(v):
+        if not z: z.append(gaussian_filter1d(rel.at(c[:,0],c[:,1]),2,mode='nearest'))
+        v=np.asarray(v,float)[:,:2]; D=1/(np.linalg.norm(v[:,None]-c[None],axis=2)+.2)**4; return (D*z[0]).sum(1)/D.sum(1)
+    return at
 def basins(d,RG,R,rel,inside):
     """ponds of the precincts and drawn channels: [outline, islands, depth, level, dry]"""
     import land; out=[]
@@ -131,27 +195,27 @@ def basins(d,RG,R,rel,inside):
         for a in d['areas']:
             if a['kind']!='water': continue
             q=land.ring(a['ring'])[:-1]
-            if 60<abs(area(q))<40000 and np.abs(q).max()<R-15 and any(inside(z,q.mean(0)) for z in r['z']): out.append([q,[land.ring(h)[:-1] for h in a.get('holes',[])],r.get('bank',1.25),False])
+            if 60<abs(area(q))<40000 and np.abs(q).max()<R-15 and any(inside(z,q.mean(0)) for z in r['z']): rel.level(q); out.append([q,[land.ring(h)[:-1] for h in a.get('holes',[])],r.get('bank',1.25),False])
         for c in r.get('channels',[]):   # a ring, or the course of a mapped brook and its width
             if 'osm' in c:
                 from shapely.geometry import LineString
                 q=next((land.ring(p['line']) for p in d['paths'] if p.get('osm')==c['osm']),None)
                 if q is None: continue   # a neighbouring site shows only part of the precinct
-                q=q if 'keep' not in c else q[c['keep'][0]:c['keep'][1]]; q=np.array(LineString(q).simplify(.6).buffer(c['w']/2,cap_style='flat',join_style='mitre').exterior.coords)[:-1]
-            else: q=np.array(c['ring'],float)+r['o']
-            if np.abs(q).max()<R-5: out.append([q,[],c.get('depth',1.6),c.get('dry',False)])
+                q=q if 'keep' not in c else q[c['keep'][0]:c['keep'][1]]; bed=course(rel,q); q=np.array(LineString(q).simplify(.6).buffer(c['w']/2,cap_style='flat',join_style='mitre').exterior.coords)[:-1]
+            else: q=np.array(c['ring'],float)+r['o']; bed=None
+            if np.abs(q).max()<R-5: out.append([q,[],c.get('depth',1.6),c.get('dry',False),bed])
     done=[]
-    for q,h,dp,dry in out:
+    for q,h,dp,dry,*bed in out:
         if any(np.hypot(*(q.mean(0)-p[0].mean(0)))<2 for p in done): continue
-        done.append((q,h,dp,float(np.min(rel.at(q[:,0],q[:,1]))),dry))
+        done.append((q,h,dp,bed[0] if bed and bed[0] else float(np.min(rel.at(q[:,0],q[:,1]))),dry))
     return done
 def ground(S,rel,R,cuts,cell=12.):
     """the ground sheet with the ponds and channels cut out of it exactly along their outlines and laid in below"""
     n=int(2*R/cell)+1; ax=np.linspace(-R,R,n); X,Y=np.meshgrid(ax,ax,indexing='ij'); Z=rel.at(X,Y); g=S.g('ground'); m=I['ground']
     if not cuts: grid(g,np.stack([X,Y,Z],-1),m,uv=np.stack([X,Y],-1)*0); return
     from shapely.geometry import Polygon, box as rect; from shapely.ops import unary_union; from shapely.prepared import prep
-    P_=[(Polygon(q,h).buffer(0),lv-dp) for q,h,dp,lv,dry in cuts]; U=unary_union([p for p,_ in P_]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
-    def lay(p,z):
+    pond=S.g('pond'); P_=[(Polygon(q,h).buffer(0),(lambda v,lv=lv,dp=dp:lv(v)-dp) if callable(lv) else lv-dp,g if dry else pond,m if dry else I['water']) for q,h,dp,lv,dry in cuts]; U=unary_union([p[0] for p in P_]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
+    def lay(p,z,g=g,m=m):
         for q in getattr(p,'geoms',[p]):
             if q.geom_type!='Polygon' or q.area<1e-3: continue
             o=np.array(q.exterior.coords)[:-1]; hs=[np.array(h.coords)[:-1] for h in q.interiors]; t,v=tri(o,hs); v=np.asarray(v,float)[:,:2]; zz=z(v) if callable(z) else np.full(len(v),z)
@@ -161,7 +225,7 @@ def ground(S,rel,R,cuts,cell=12.):
         for j in range(n-1):
             c=rect(ax[i],ax[j],ax[i+1],ax[j+1])
             if not pu.intersects(c): a=i*n+j; F.append([a,a+n,a+n+1,a+1]); continue
-            lay(c.difference(U),lambda v,i=i,j=j:flat(v,i,j)); [lay(c.intersection(p),z) for p,z in P_ if p.intersects(c)]
+            lay(c.difference(U),lambda v,i=i,j=j:flat(v,i,j)); [lay(c.intersection(p),*a) for p,*a in P_ if p.intersects(c)]
     g.add(V,F,None,m,.5,True)
 def banks(S,rel,cuts):
     """dressed stone walls round every pond, island and channel, with a coping at ground level"""
@@ -172,7 +236,7 @@ def banks(S,rel,cuts):
             for i in range(n):
                 a,b=ring[i],ring[(i+1)%n]; l=np.linalg.norm(b-a)
                 if l<.05: continue
-                t=(b-a)/l; nn=np.array([-t[1],t[0]])*s; k=max(1,int(l/12)); u=np.linspace(0,1,k+1); p=a+(b-a)*u[:,None]; top=np.maximum(rel.at(p[:,0],p[:,1]),lv)+.14; o=p-nn*.02; face=np.stack([np.c_[o,np.full(k+1,lv-dp-.3)],np.c_[o,top-.16]],1); uu=L+l*u
-                grid(g,face,I['ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lv],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
+                t=(b-a)/l; nn=np.array([-t[1],t[0]])*s; k=max(1,int(l/12)); u=np.linspace(0,1,k+1); p=a+(b-a)*u[:,None]; lz=lv(p) if callable(lv) else np.full(k+1,lv); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)+.14; o=p-nn*.02; face=np.stack([np.c_[o,lz-dp-.3],np.c_[o,top-.16]],1); uu=L+l*u
+                grid(g,face,I['ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
                 for A,B in((0,1),(1,2),(2,3)): grid(g,np.stack([c_[A],c_[B]],1),I['stone'],smooth=False,flip=s<0,uv=np.stack([np.stack([uu,uu*0+A*.5],1),np.stack([uu,uu*0+A*.5+.5],1)],1))
                 L+=l

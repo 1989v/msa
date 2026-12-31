@@ -1,0 +1,37 @@
+{
+ "name": "덕수궁",
+ "origin": {"lat": 37.56505, "lon": 126.97657},
+ "precinct": ["way/26658458"],
+ "style": "gung",
+ "face": -90,
+ "modern": ["덕수궁 미술관", "국립현대미술관 덕수궁관", "돈덕전", "석조전 서단 통로", "석조전 정문 패디먼트", "석조전", "석조전 지붕 단", "석조전 지붕단", "정관헌", "덕수궁 석조전 대한제국역사관", "way/381941859", "way/381941852", "way/181574565", "way/181574575", "way/181574576", "way/181574579", "way/181574581"],
+ "ranges": [
+  {"in": [[-146, 2], [-126, 2], [-126, 26], [-146, 26]], "inner": "O", "outer": "O"},
+  {"in": [[-112, 60], [-20, 40], [-10, 130], [-100, 130]], "inner": "DWDP", "outer": "WS"}
+ ],
+ "paved": [[[-174.3, 62.9], [-179.8, 27.3], [-154.4, 21.9], [-144.9, 56.7]]],
+ "slab": [[[-157.36, 57.34], [-164.16, 25.54], [-169.44, 26.66], [-162.64, 58.46]]],
+ "yard": [[[-174.2, 101.8], [-130.2, 92.4], [-146.0, 18.1], [-190.0, 27.4]], [[-105, 88], [-100, 112], [-76, 116], [-73, 96], [-42, 88], [-36, 112], [-30, 111], [-46, 64], [-100, 80]]],
+ "works": [
+  {"id": "dsg-ranks", "name": "품계석", "make": "ranks", "at": [-163.4, 41.7], "turn": -102, "args": {"a": 5.4, "l": 27.0, "n": 12}},
+  {"id": "dsg-hwagye", "name": "함녕전 화계", "make": "steps_garden", "at": [-82.0, 121.0], "turn": -103, "args": {"w": 34.0, "rows": [[1.8, 0.7], [1.8, 0.7], [1.9, 0.65]], "chimneys": [[-9, 1], [4, 1]], "behind": 7, "fall": 2.05}},
+  {"id": "dsg-yuhyeon", "name": "유현문", "make": "moongate", "at": [-76.6, 107.2], "turn": -103, "args": {"w": 9.4}},
+  {"id": "dsg-fountain", "name": "석조전 분수대", "make": "fountain", "at": [-207.5, 92.6], "turn": -90, "args": {}}
+ ],
+ "trees": [[-112, 108, "", 0.75], [-133, 112, "", 0.6], [-196, 120, "", 0.5], [-219, 120, "", 0.5], [-150, 8, "", 0.8], [-100, 58, "", 0.8], [-88, 30, "", 0.85], [-28, 20, "", 0.9]],
+ "halls": {
+  "대한문": {"bays": [3, 2], "roof": "woo", "steps": 2, "orn": 5, "turn": 0, "dae": [[8.6, 11.5, 5.6, 0.45]], "ridge": "plaster", "front": "GGG", "back": "GGG", "side": "W"},
+  "중화문": {"bays": [3, 2], "roof": "pal", "steps": 2, "orn": 5, "ridge": "plaster", "front": "GGG", "back": "GGG", "side": "W"},
+  "중화전": {"bays": [5, 4], "roof": "pal", "steps": 3, "orn": 7, "front": "DDDDD", "back": "DDDDD", "side": "D", "base": 1.0, "col": 4.6, "flat": [0, -20, 42], "dae": [[20, 26, 12.5, 1.0], [17, 21, 11, 1.0]]},
+  "광명문": {"bays": [3, 2], "front": "GGG", "back": "GGG", "side": "W", "roof": "pal", "steps": 0, "orn": 3, "ridge": "plaster"},
+  "석어당": {"bays": [8, 3], "roof": "woo", "steps": 0, "paint": "plain", "front": "NNDDDDNN", "back": "N", "side": "N", "base": 0.7, "upper": {"w": 13.6, "d": 2.6, "nx": 6, "ny": 1, "roof": "woo", "steps": 0, "col": 2.0, "over": 1.15, "paint": "plain", "front": "N", "back": "N", "side": "N"}},
+  "즉조당": {"bays": [7, 4], "roof": "pal", "orn": 3, "ridge": "plaster", "front": "NNDDDNN", "back": "N", "side": "N", "base": 0.9},
+  "준명당": {"wings": [{"bays": [6, 3], "roof": "pal", "orn": 3, "front": "NNDDNN", "back": "N", "side": "N", "base": 0.9}, {"bays": [4, 2], "roof": "pal", "front": "N", "back": "N", "side": "N", "base": 0.9, "stair": 0}]},
+  "함녕전": {"wings": [{"bays": [9, 3], "roof": "pal", "orn": 3, "ridge": "plaster", "front": "NNNOOONNN", "back": "N", "side": "N", "base": 0.9}, {"bays": [4, 3], "roof": "pal", "front": "N", "back": "N", "side": "N", "base": 0.9, "stair": 0}]},
+  "덕홍전": {"bays": [3, 4], "roof": "pal", "steps": 0, "orn": 3, "ridge": "plaster", "front": "DDD", "back": "N", "side": "N", "base": 0.9, "turn": -90},
+  "way/181574566": {"name": "함녕전 남행각 문", "bays": [3, 1], "roof": "mat", "front": "WGW", "back": "WGW", "side": "W", "base": 0.5},
+  "way/836895121": {"name": "덕수궁 휴게소", "bays": [5, 2], "roof": "pal", "paint": "plain", "front": "NDDDN", "back": "N", "side": "N", "base": 0.35, "stair": 0, "turn": -90},
+  "포덕문": {"bays": [3, 2], "front": "GGG", "back": "GGG", "side": "W", "roof": "mat", "turn": 180, "stair": 0},
+  "월곡문": {"bays": [3, 2], "front": "GGG", "back": "GGG", "side": "W", "roof": "mat", "turn": -133, "stair": 0}
+ }
+}

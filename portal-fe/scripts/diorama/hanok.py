@@ -26,6 +26,10 @@ class Hall:
     upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; stone_col: float=0; podium: bool=True; rail: bool=False
     cr: float=0
     fore: dict=None                           # platform in front, see works.fore
+    floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey; the upper floor is railed
+    core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
+    bend: float=0                             # fan-shaped plan: radius of the curved front, 0 = straight
+    down: float=0                             # how far the ground at the foot of the steps lies below the ground under the hall
 
 class Tier: pass
 def spans(w,n,mid):
@@ -174,12 +178,20 @@ def frame_of(S,t,face_letters):
             elif not t.up: lathe(g,[(r*1.75,-.02),(r*1.7,.05),(r*1.35,.12)],12,I['stone'],c=q(u,co,t.z0))
             lathe(g,[(r*1.03,.1 if zs==t.z0 and not t.up else 0),(r*1.02,(t.zc0-zs)*.45),(r*.93,t.zc1-zs)],12,I[red],c=q(u,co,zs),cap=False)
         for i in range(len(cu)-1):
-            a,b=cu[i],cu[i+1]; w=b-a-2*r+.04; nm=next(n for m,n in CHB if w<=m+1.0 or n=='chang2') if dan else 'pine'; tbox(g,W,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.22,nm); bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan)
+            a,b=cu[i],cu[i+1]; w=b-a-2*r+.04; nm=next(n for m,n in CHB if w<=m+1.0 or n=='chang2') if dan else 'pine'; tbox(g,W,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.22,nm); 
+            if h.floor and t.lower0: zf=t.z0+h.floor; bay(S,t,W,g,bx,a+r,b-r,co,letters(h,h.below or 'D')(k,len(cu)-1)[i],dan,(t.z0,zf-.08)); bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan,(zf+.14,t.zc0))
+            else: bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan)
             if big: dn=['dori0','dori1','dori2','dori3','dori4'][int(np.argmin([abs(x-(b-a)) for x in(5.27,6.40,6.85,3.5,3.8)]))] if dan else 'pine'
             else: dn='doriS' if dan else 'pine'
             ex=(t.n*CH+.35 if t.N==4 else t.n*CH*t.tn) if t.kind!='mat' else (t.verge-.75 if k%2==0 else 0)
             if not(t.kind=='mat' and k%2): tbox(g,W,a-(ex if i==0 else 0),b+(ex if i==len(cu)-2 else 0),co+t.n*CH,t.zb,t.pur,.20 if big else .24,dn)
         e=(.45 if t.N==4 else 0)
+        if h.floor and t.lower0:   # the upper floor runs out past the columns and is railed
+            zf=t.z0+h.floor; o=co+BALC; x=cu[-1]+BALC; bx(cu[0]-.2,cu[-1]+.2,co+.02,zf-.10,zf+.14,.26,'green' if dan else 'pine'); bx(-x,x,co+BALC/2,zf+.02,zf+.12,BALC+.1,red); bx(-x,x,o,zf-.06,zf+.16,.10,red); bx(-x,x,o,zf+.72,zf+.80,.09,'green' if dan else 'pine'); bx(-x,x,o,zf+.24,zf+.50,.04,'green' if dan else 'pine')
+            for u in np.linspace(-x,x,max(3,int(2*x/.62))): bx(u-.035,u+.035,o+.03,zf+.1,zf+.74,.06,red)
+        if h.core and t.lower0 and t.N==4 and len(cu)>3 and h.ny>2:
+            ci=-dims(t,k+1)[0][1]; zf=t.z0+h.floor+(.14 if h.floor else 0); n=len(cu)-3; [bay(S,t,W,g,bx,cu[i+1]+(r if i else 0),cu[i+2]-(r if i<n-1 else 0),ci,(h.core*n)[i],dan,(zf,t.zc0)) for i in range(n)]
+            for u in cu[1:-2]: lathe(g,[(r,0),(r*.95,t.zc0-zf)],10,I[red],c=q(u,ci,zf),cap=False)
         if big: tbox(g,W,cu[0]-e,cu[-1]+e,co+.03,t.zc1,t.zp,.38,'pyeong' if dan else 'pine',2.4)
         if t.kind=='mat' and k%2:   # gable wall above the tie beam
             bx(cu[0],cu[-1],co-.05,t.zc1,t.pur+.2,.06,'plaster' if dan else 'pinewall'); continue
@@ -201,9 +213,10 @@ def frame_of(S,t,face_letters):
             for i in range(len(cu)-1):     # flower block in the middle of each bay
                 u=(cu[i]+cu[i+1])/2; bx(u-.22,u+.22,co+.03,t.zc1,t.zb,.12,'greendk' if dan else 'pine')
     bx=None
-def bay(S,t,W,g,bx,a,b,co,c,dan):
-    z0,z1=t.z0,t.zc0; red='red' if dan else 'pine'; gr='green' if dan else 'pine'
-    if t.h.stone_col and t.lower0: z0+=t.h.stone_col; 
+BALC=.62   # how far the railed floor of a two-storey pavilion stands out
+def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
+    z0,z1=z or (t.z0,t.zc0); red='red' if dan else 'pine'; gr='green' if dan else 'pine'
+    if t.h.stone_col and t.lower0 and z is None: z0+=t.h.stone_col
     if c=='O': return
     if c=='R':   # open bay with a railing
         bx(a,b,co+.02,z0+.62,z0+.70,.10,gr); bx(a,b,co,z0,z0+.10,.14,red); bx(a,b,co,z0+.12,z0+.40,.05,gr)
@@ -240,19 +253,28 @@ def ashlar(g,W,x0,x1,y0,y1,z0,z1,mat='ashlar',top='slab'):
 def podium(S,t,h,W=np.eye(4)):
     g=S.g('podium'); ex=t.cor-.55 if h.sides==4 else 1.0; X,Y=h.w/2+(ex if h.roof!='mat' else 1.0),h.d/2+ex; b=h.base
     if h.sides!=4:
-        n=h.sides; lathe(g,[((Y)/np.cos(np.pi/n),0),((Y)/np.cos(np.pi/n),b)],n,I['stone'],rot=np.pi/n-np.pi/2,smooth=False); return
+        n=h.sides; lathe(g,[((Y)/np.cos(np.pi/n),0),((Y)/np.cos(np.pi/n),b)],n,I['stone'],rot=np.pi/n-np.pi/2,smooth=False); lathe(g,[(Y/np.cos(np.pi/n),-1.6),(Y/np.cos(np.pi/n),0)],n,I['stone'],rot=np.pi/n-np.pi/2,smooth=False); return
     ashlar(g,W,-X+.05,X-.05,-Y+.05,Y-.05,-2.6,b-.16); 
     for a0,a1,b0,b1 in((-X,X,-Y,Y),): ashlar(g,W,a0,a1,b0,b1,b-.16,b,'stone','slab')
     if h.stair and b>.25:
-        m=max(1,int(round(b/.19))); wd=(t.cu[-1]*2/len(t.cu[:-1]))*1.02; pos=[0] if h.stair==1 else [-t.cu[-1]*.62,0,t.cu[-1]*.62]
+        lo=h.down; m=max(1,int(round((b+lo)/.19))); wd=(t.cu[-1]*2/len(t.cu[:-1]))*1.02; pos=[0] if h.stair==1 else [-t.cu[-1]*.62,0,t.cu[-1]*.62]
         for sg in((-1,) if h.stair<4 else (-1,1)):
             for u in pos:
-                for i in range(m): z=b*(1-(i+1)/(m+1)); box(g,(u,sg*(Y+.16+.33*i),z/2-.1),(wd,.36,z+.2),0,I['stone'],T=W)
-                for s in(-1,1): Q=np.array([(0,-.1),(.33*(m+.7),-.1),(.33*(m+.7),.10),(0,b)]); extrude(g,Q,.26,I['stone'],T=W@frame((u+s*(wd/2+.14),sg*Y,0),(0,sg,0),(1,0,0),(0,0,1)))
-def letters(h):
+                for i in range(m): z=(b+lo)*(1-(i+1)/(m+1)); box(g,(u,sg*(Y+.16+.33*i),z/2-.1-lo),(wd,.36,z+.2),0,I['stone'],T=W)
+                for s in(-1,1): Q=np.array([(0,-.1-lo),(.33*(m+.7),-.1-lo),(.33*(m+.7),.10-lo),(0,b)]); extrude(g,Q,.26,I['stone'],T=W@frame((u+s*(wd/2+.14),sg*Y,0),(0,sg,0),(1,0,0),(0,0,1)))
+def letters(h,all_=''):
     f=h.front or 'D'*h.nx; b=h.back or 'W'*h.nx; s=h.side or 'W'*h.ny
+    if all_: f=b=s=all_
     def get(k,n): v={0:f,2:b}.get(k,s) if h.sides==4 else f; return (v*n)[:n]
     return get
+def curve(S,h):
+    """lay a straight hall round an arc, its front on the outer side"""
+    c=h.bend-h.d/2
+    def to(p): a=p[...,0]/c; r=c-p[...,1]; return np.stack([r*np.sin(a),c-r*np.cos(a),p[...,2]],-1),a
+    for m in S.m.values(): m.v=[to(np.asarray(v,float))[0] for v in m.v]
+    for n,Ts in S.inst.items():
+        A=np.concatenate(Ts); o,a=to(A[:,:3,3]); R=np.zeros((len(a),3,3)); R[:,0,0]=R[:,1,1]=np.cos(a); R[:,0,1]=-np.sin(a); R[:,1,0]=np.sin(a); R[:,2,2]=1; A[:,:3,:3]=R@A[:,:3,:3]; A[:,:3,3]=o; S.inst[n]=[A]
+    return S
 def build(h):
     S=Scene(); T_=tiers(h); lo=T_[0]
     if h.podium and h.base>0: podium(S,lo,h)
@@ -260,10 +282,12 @@ def build(h):
     g=S.g('inner')
     for t in T_:
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
-        if 'O' not in letters(t.h)(0,1) and 'R' not in letters(t.h)(0,1): 
+        if t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
+        elif t.h.core and t.lower0: pass
+        elif 'O' not in letters(t.h)(0,1) and 'R' not in letters(t.h)(0,1): 
             for sx,sy in((1,0),(0,1)): 
                 for s in(-1,1): t.N==4 and box(g,(sx*s*(t.h.w/2-.5),sy*s*(t.h.d/2-.5),(t.z0+t.zc1)/2),(t.h.w-1 if sy else .05,t.h.d-1 if sx else .05,t.h.col),0,I['dark'])
-    S.tiers=T_; libs(S); return S
+    S.tiers=T_; libs(S); return curve(S,h) if h.bend else S
 def cend(n=8):
     m=M(); a=np.arange(n)/n*2*np.pi; R=RT*1.06; V=np.r_[[[0,-.03,0]],np.c_[R*np.cos(a),np.full(n,-.028),R*np.sin(a)],np.c_[R*np.cos(a),np.full(n,.05),R*np.sin(a)]]; F=[[0,1+j,1+(j+1)%n] for j in range(n)]+[[1+j,1+n+j,1+n+(j+1)%n,1+(j+1)%n] for j in range(n)]; return m.add(V,F,None,I['tile'],.5)
 def kend():
@@ -368,16 +392,20 @@ def far(h,lite=0):
             for i in range(len(cu)-1):
                 a,b=cu[i],cu[i+1]; c=lets[i]; quad(a,b,co+.06,t.zc0,t.zc1,'chang0' if dan else 'pine')
                 if c=='O': continue
-                zz=t.z0
+                zz=t.z0+(t.h.floor if ti==0 else 0)
                 if c in'DN': n=1 if lite else max(2,int(round((b-a)/1.05))); s=.3 if c=='D' else 1.; quad(a,b,co,zz,zz+s,('red' if c=='D' else 'brickwall') if dan else 'pinewall',0,(b-a)); [quad(a+(b-a)*j/n,a+(b-a)*(j+1)/n,co,zz+s,t.zc0,'door_leaf' if dan else 'door_han') for j in range(n)]
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
                 elif c=='G': quad(a,b,co-.02,zz,t.zc0,'plank',0,b-a)
                 elif c=='V': quad(a,b,co-.02,zz,t.zc0,'plaster' if dan else 'pinewall',0,b-a); [quad(a+(b-a)*.16,b-(b-a)*.16,co+.02,zz+(t.zc0-zz)*l,zz+(t.zc0-zz)*k,'dark',0,1) for l,k in((.12,.42),(.54,.92))]
                 else: quad(a,b,co,zz,zz+1.1,'brickwall' if dan else 'pinewall',0,b-a); quad(a,b,co,zz+1.1,t.zc0,'plaster' if dan else 'pinewall',0,b-a)
+            if ti==0 and t.h.floor:
+                zf=t.z0+t.h.floor; x=cu[-1]+BALC; quad(-x,x,co+BALC,zf-.05,zf+.12,'red' if dan else 'pine'); quad(-x,x,co+BALC,zf+.2,zf+.78,'green' if dan else 'pine'); g.add(np.array([(-x,-co-BALC,zf+.1),(x,-co-BALC,zf+.1),(cu[-1],-co,zf+.1),(cu[0],-co,zf+.1)])@R,[[0,1,2,3]],None,I['red' if dan else 'pine']); lw=letters(t.h,t.h.below or 'D')(k,len(cu)-1); [quad(cu[i]+t.cr,cu[i+1]-t.cr,co-.02,t.z0+(.3 if lw[i]=='D' else 0),zf-.05,{'D':'door_leaf' if dan else 'door_han','G':'plank'}.get(lw[i],'plaster' if dan else 'pinewall'),0,1 if lw[i]=='D' else cu[i+1]-cu[i]) for i in range(len(cu)-1) if lw[i]!='O']
+            if ti==0 and t.h.core and len(cu)>3 and t.h.ny>2:
+                ci=-dims(t,k+1)[0][1]; n=len(cu)-3; [quad(cu[i+1],cu[i+2],ci,t.z0+t.h.floor,t.zc0,('door_leaf' if dan else 'door_han') if (t.h.core*n)[i] in'DN' else 'plaster' if dan else 'pinewall') for i in range(n)]
             w=cu[-1]-cu[0]; quad(cu[0],cu[-1],co+.1,t.zc1,t.pur+.05,('brband' if t.n else 'wingband') if dan else 'pine',0,round(w/1.6) or 1)
             if 'O' in lets or 'R' in lets: continue
         if t.N==4: box(g,(0,0,t.zc1-.1),(t.h.w-.1,t.h.d-.1,.1),0,I['dark'])
-    return S
+    return curve(S,h) if h.bend else S
 def parts(h):
     """[(term id, point, outward direction)] for the named members of a hall, one marker per member, in hall axes"""
     lo,hi=(lambda T_:(T_[0],T_[-1]))(tiers(h)); O=[]; add=lambda n,p,d:O.append((n,[round(float(v),2) for v in p],[round(float(v),2) for v in d])); f=(0,-1,0)
@@ -391,7 +419,7 @@ def parts(h):
     if big: add('pyeongbang',(mid(n-1),-co-.23,(lo.zc1+lo.zp)/2),f); add('gongpo',(mid(n//2) if h.between else cu[n//2],-co-lo.n*CH-.1,lo.zp+(lo.zb-lo.zp)*.45),f); add('oemokdori',(mid(min(1,n-1)),-co-lo.n*CH-.12,(lo.zb+lo.pur)/2),f)
     else: add('ikgong',(cu[n//2],-co-.55,lo.zc1-.02),f); add('dori',(mid(min(1,n-1)),-co-.14,(lo.zb+lo.pur)/2),f)
     for c,k in(('D','bunhammun'),('G','panmun'),('O','daecheong'),('R','gyeja')):
-        if c in let: i=[j for j,x in enumerate(let) if x==c]; i=i[len(i)//3]; add(k,(mid(i),-co-.08,lo.z0+(h.stone_col+.75 if c=='R' else min(1.7,h.col*.5))),f)
+        if c in let: i=[j for j,x in enumerate(let) if x==c]; i=i[len(i)//3]; add(k,(mid(i),-co-.08,lo.z0+h.floor+(h.stone_col+.75 if c=='R' else min(1.7,h.col*.5))),f)
     t=lo; o,z=lip(t,A,Bc)(np.array(A*.30)); add('seokkarae',(A*.30,-(o-t.E-.35),z-t.rd[0]-.05),(0,-.6,-.8)); o,z=lip(t,A,Bc)(np.array(A*.46)); add('buyeon',(A*.46,-(o-.22),z-.36),(0,-.8,-.6)); o,z=lip(t,A,Bc)(np.array(-A*.34)); add('sumaksae',(-A*.34,-o-.04,z),f)
     if t.kind!='mat': o,z=lip(t,A,Bc)(np.array(A-1.1)); add('chunyeo',(-(A-1.5),-(Bc-1.5),z-t.rd[0]-.18),(-.6,-.6,-.5))
     t=hi; cu,co,A,Bc=dims(t,0); H=lambda x,o:float(surf(t,A,Bc,x,o)); hs=.45
@@ -402,6 +430,7 @@ def parts(h):
     if t.kind!='mat':
         for q,k in(((2.6 if t.h.orn else 2.0),'chunyeomaru'),)+(((.40+.42*(t.h.orn//2)),'japsang'),)*bool(t.h.orn): add(k,(A-q*(t.tn if t.N!=4 else 1),-(Bc-q),H(A-q*(t.tn if t.N!=4 else 1),Bc-q)+(.75 if k=='japsang' else .3)),(.6,-.6,.5))
         if t.n>0: add('tosu',(A+.05,-(Bc+.05),H(A,Bc)-.15),(.6,-.6,-.2))
+    if h.bend: c=h.bend-h.d/2; O=[(k,[round((c-y)*np.sin(x/c),2),round(c-(c-y)*np.cos(x/c),2),z],[round(u*np.cos(x/c)-v*np.sin(x/c),2),round(u*np.sin(x/c)+v*np.cos(x/c),2),w]) for k,(x,y,z),(u,v,w) in O]
     return O
 def tiers(h):
     u=h.upper; lo=tier(h,h.base,u is not None,None if u is None else (u.d/2+.30,u.w/2+.30) if h.sides==4 else (u.d/2+.28,u.d/2+.28)); lo.up=False; lo.lower0=True

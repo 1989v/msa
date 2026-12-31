@@ -321,10 +321,10 @@ def greenhouse(w=36.,d=14.,h=10.):
     """white timber and iron glasshouse with a raised middle"""
     S=H.Scene(); g=S.g('b')
     for x0,x1,dd,hh in((-w/2,w/2,d*.78,h*.55),(-w*.17,w*.17,d,h*.72)):
-        blk(g,x0,x1,-dd/2,dd/2,-.4,.7,'brickred','stone'); blk(g,x0+.1,x1-.1,-dd/2+.1,dd/2-.1,.7,hh,'glass'); n=int((x1-x0)/1.25); X=np.linspace(x0,x1,n+1); m=int(dd/1.25); Y=np.linspace(-dd/2,dd/2,m+1); rise=dd*.30; z=hh
+        blk(g,x0,x1,-dd/2,dd/2,-.4,.7,'brickred','stone'); blk(g,x0+.1,x1-.1,-dd/2+.1,dd/2-.1,.7,hh,'pane'); n=int((x1-x0)/1.25); X=np.linspace(x0,x1,n+1); m=int(dd/1.25); Y=np.linspace(-dd/2,dd/2,m+1); rise=dd*.30; z=hh
         for s in(-1,1):
-            [box(g,(x,s*dd/2,(.7+hh)/2),(.13,.13,hh-.7),0,I['white']) for x in X]; [box(g,((x0+x1)/2,s*dd/2,zz),(x1-x0,.15,.13),0,I['white']) for zz in(.75,1.7,hh*.72,hh)]; xx=x0 if s<0 else x1; [box(g,(xx,y,(.7+hh)/2),(.13,.13,hh-.7),0,I['white']) for y in Y]; [box(g,(xx,0,zz),(.15,dd,.13),0,I['white']) for zz in(.75,1.7,hh*.72,hh)]; [bar(g,(x,s*(dd/2+.2),z-.05),(x,0,z+rise),.06,'white',4) for x in X]; extrude(g,np.array([(-dd/2,z),(dd/2,z),(0,z+rise)]),.08,I['glass'],T=frame((xx,0,0),(0,1,0),(-1,0,0),(0,0,1))); [bar(g,(xx,s*(dd/2+.2),z),(xx,0,z+rise),.10,'white',4)]
-        pitched(g,x1-x0,dd,z,rise,'glass',.2)
+            [box(g,(x,s*dd/2,(.7+hh)/2),(.13,.13,hh-.7),0,I['white']) for x in X]; [box(g,((x0+x1)/2,s*dd/2,zz),(x1-x0,.15,.13),0,I['white']) for zz in(.75,1.7,hh*.72,hh)]; xx=x0 if s<0 else x1; [box(g,(xx,y,(.7+hh)/2),(.13,.13,hh-.7),0,I['white']) for y in Y]; [box(g,(xx,0,zz),(.15,dd,.13),0,I['white']) for zz in(.75,1.7,hh*.72,hh)]; [bar(g,(x,s*(dd/2+.2),z-.05),(x,0,z+rise),.06,'white',4) for x in X]; extrude(g,np.array([(-dd/2,z),(dd/2,z),(0,z+rise)]),.08,I['pane'],T=frame((xx,0,0),(0,1,0),(-1,0,0),(0,0,1))); [bar(g,(xx,s*(dd/2+.2),z),(xx,0,z+rise),.10,'white',4)]
+        pitched(g,x1-x0,dd,z,rise,'pane',.2)
         blk(g,x0,x1,-.5,.5,z+rise-.2,z+rise+.7,'white')
     window(g,np.eye(4),0,-d/2-.1,.1,2.2,3.2,'dark','white','arch',.2); return S,None,[]
 def museum(w,d,h,gap=.12,drum=0,mat='granite'):
@@ -412,6 +412,75 @@ def villa(ring,h=8.,floors=2,wall='granite',bay=3.6,rise=3.2,roof='tile',over=1.
     for i,(cx,cy,w,d,an) in enumerate(K):
         up=rise*(d/dm)**.8; W=T((cx,cy,h+.95-.03*i),rz=an); a,b=w/2+over,d/2+over; e=max(.1,a-b); f=lambda P,m:g.add(np.array(P)@W[:3,:3].T+W[:3,3],[list(range(len(P)))],[[(p[0],np.hypot(p[1],p[2]*1.2)) if abs(P[0][1]-P[1][1])<1e-6 else (p[1],np.hypot(p[0]-a,p[2]*1.2)) for p in P]],I[m],.4)
         f([(-a,-b,0),(a,-b,0),(e,0,up),(-e,0,up)],roof); f([(a,b,0),(-a,b,0),(-e,0,up),(e,0,up)],roof); f([(a,-b,0),(a,b,0),(e,0,up)],roof); f([(-a,b,0),(-a,-b,0),(-e,0,up)],roof); f([(-a,b,-.02),(a,b,-.02),(a,-b,-.02),(-a,-b,-.02)],'white'); box(g,(0,0,-.16),(2*a,2*b,.26),0,I['white'],T=W); box(g,(0,0,up+.05),(2*e+.4,.45,.35),0,I[roof],T=W)
+    return S,None,[]
+def mansion(ring,h=9.6,floors=2,wall='brickred',trim='stone',roof='roof_grey',rise=3.4,bay=2.9,kind='arch',over=.7,towers=(),arcade=(),porch=3.6,pane='glass'):
+    """brick house of the 1900s: arched windows in stone surrounds, string courses, corner stones, hipped roofs. arcade: directions (degrees) whose sides are open arches; towers: [x, y, radius, wall height, spire height]; porch: width of the entrance porch on the longest front side"""
+    from place import wings
+    S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); q=q if area(q)>0 else q[::-1]; n=len(q); fh=(h-.7)/floors; prism(g,q,-1.6,h,wall,'roof_grey'); d_=np.roll(q,-1,0)-q; best=int(np.argmax(np.maximum(d_[:,0],0)**2/(np.linalg.norm(d_,axis=1)+1e-9)))
+    for i in range(n):
+        a,b=q[i],q[(i+1)%n]; L=np.linalg.norm(b-a); 
+        if L<.4: continue
+        e=(b-a)/L; o=np.array([e[1],-e[0]]); W=frame((*a,0),(*e,0),(*-o,0),(0,0,1)); box(g,(L/2,-.06,.15),(L+.2,.22,1.1),0,I['granite'],T=W); [box(g,(L/2,-.07,.5+k*fh),(L+.22,.24,.26),0,I[trim],T=W) for k in range(1,floors)]; box(g,(L/2,-.16,h-.12),(L+.5,.42,.34),0,I[trim],T=W); box(g,(L/2,-.08,h-.5),(L+.3,.24,.16),0,I[trim],T=W)
+        if L<1.7: continue
+        [box(g,(x,-.03,h/2),(.42,.14,h-.4),0,I[trim],T=W) for x in(.2,L-.2)]; m=max(1,int(round((L-.8)/bay))); w=(L-.8)/m; op=any(abs((np.degrees(np.arctan2(o[1],o[0]))-t+180)%360-180)<35 for t in arcade) and L>4
+        for k in range(floors):
+            for j in range(m):
+                x=.4+w*(j+.5); z=.5+k*fh
+                if i==best and porch and k==0 and abs(x-L/2)<w*.51: continue
+                if op: window(g,W,x,-.02,z+(.75 if k else .1),w*.70,fh*(.70 if k else .78),pane,trim,'arch',.2,3); box(g,(x,-.13,z+(.75 if k else .1)+fh*.44),(w*.70,.06,.09),0,I['white'],T=W); box(g,(x,-.12,z+.42),(w*.8,.10,.10),0,I['white'],T=W); [box(g,(x+u*w*.8,-.12,z+.05),(.07,.07,.74),0,I['white'],T=W) for u in np.linspace(-.5,.5,6)]
+                else: window(g,W,x,-.02,z+.75,min(1.25,w*.46),fh*.60,pane,trim,kind if k==floors-1 or kind=='rect' else 'arch',.15,1); box(g,(x,-.12,z+.66),(min(1.6,w*.6),.24,.14),0,I[trim],T=W); box(g,(x,-.17,z+.75+fh*.36),(min(1.25,w*.46),.05,.07),0,I['white'],T=W)
+        if i==best and porch:
+            pd=2.6; P_=W@T((L/2,0,0)); box(g,(0,-pd/2,-.1),(porch+.8,pd+.6,1.2),0,I['granite'],T=P_); box(g,(0,-pd/2,fh+.42),(porch+.5,pd+.3,.42),0,I[trim],T=P_); [lathe(g,[(.24,.5),(.24,.62),(.17,.72),(.15,fh-.05),(.24,fh+.08),(.24,fh+.22)],10,I[trim],c=tuple((P_@np.array([s*porch/2,-pd+.3,0,1]))[:3])) for s in(-1,1)]; window(g,P_,0,-.03,.5,1.7,fh*.78,'plank',trim,'arch',.24)
+            for s in(-1,1): box(g,(s*porch/2,-pd/2,fh+1.45),(.10,pd,.10),0,I['white'],T=P_); [box(g,(s*porch/2,y,fh+1.05),(.07,.07,.86),0,I['white'],T=P_) for y in np.linspace(-pd+.1,-.2,7)]
+            box(g,(0,-pd+.05,fh+1.45),(porch+.1,.10,.10),0,I['white'],T=P_); [box(g,(x,-pd+.05,fh+1.05),(.07,.07,.86),0,I['white'],T=P_) for x in np.linspace(-porch/2,porch/2,11)]; [box(g,(0,-pd-.42-.32*k,.30-.16*k-.4),(porch*.8,.36,.8),0,I['stone'],T=P_) for k in range(3)]
+    K=wings(q,mind=3.6,minw=3.6) or [(*cv2.minAreaRect(q.astype(np.float32))[0],*sorted(cv2.minAreaRect(q.astype(np.float32))[1])[::-1],0)]; dm=max(k[3] for k in K)
+    for i,(cx,cy,w,d,an) in enumerate(K):
+        up=rise*(d/dm)**.8; W=T((cx,cy,h+.06-.02*i),rz=an); a,b=w/2+over,d/2+over; e=max(.1,a-b); f=lambda P,m:g.add(np.array(P)@W[:3,:3].T+W[:3,3],[list(range(len(P)))],[[(p[0]+p[1],p[2]) for p in P]],I[m],.45)
+        f([(-a,-b,0),(a,-b,0),(e,0,up),(-e,0,up)],roof); f([(a,b,0),(-a,b,0),(-e,0,up),(e,0,up)],roof); f([(a,-b,0),(a,b,0),(e,0,up)],roof); f([(-a,b,0),(-a,-b,0),(-e,0,up)],roof); f([(-a,b,-.02),(a,b,-.02),(a,-b,-.02),(-a,-b,-.02)],'white'); box(g,(0,0,up+.03),(2*e+.3,.26,.2),0,I[trim],T=W)
+    for x,y,r,ht,sp in towers:
+        W=T((x,y,0)); lathe(g,[(r,-1.),(r,ht)],20,I[wall],c=(x,y,0),smooth=False); [lathe(g,[(r+.02,z-.2),(r+.16,z-.1),(r+.16,z+.1),(r+.02,z+.2)],20,I[trim],c=(x,y,0),cap=False) for z in(.5,.5+fh,ht-.2)]; lathe(g,[(r+.45,ht-.02),(r+.40,ht+.12),(r*.62,ht+sp*.42),(r*.16,ht+sp*.9),(.04,ht+sp)],20,I[roof],c=(x,y,0)); bar(g,(x,y,ht+sp-.1),(x,y,ht+sp+1.1),.05,'goldleaf')
+        for k in range(floors): [window(g,W@T(rz=t),0,-r-.01,1.25+k*fh,.95,fh*.58,pane,trim,'arch',.13,1) for t in np.arange(8)*np.pi/4]
+    return S,None,[]
+def jeonggwanheon(w=21.,d=14.6,h=4.2,rise=3.3):
+    """royal garden pavilion of 1900: stone columns round a brick room, and a wide veranda on slender timber posts with carved valances and iron railings under a copper roof"""
+    S=H.Scene(); g=S.g('hall'); a,b=w/2,d/2; z=.95; blk(g,-a-.35,a+.35,-b-.35,b+.35,-.8,z-.16,'ashlar','slab'); blk(g,-a-.45,a+.45,-b-.45,b+.45,z-.16,z,'stone','slab'); v=2.5; ia,ib=a-v,b-v
+    blk(g,-ia,ia,b-v-.35,b-.2,z,z+h,'brickred'); [blk(g,*sorted((s*ia,s*(ia-.35))),0.,b-v,z,z+h,'brickred') for s in(-1,1)]; g.add(np.array([(-ia,b-v-.4,z),(ia,b-v-.4,z),(ia,b-v-.4,z+h),(-ia,b-v-.4,z+h)]),[[0,1,2,3]],None,I['brickred'],.4); [window(g,np.eye(4),x,b-v-.44,z+.1 if x==0 else z+.9,1.5,2.6 if x==0 else 1.7,'plank' if x==0 else 'glass','stone','arch',.16,1) for x in(-5.2,0,5.2)]
+    for s in(-1,1): W=frame((s*ia,0,0),(0,s,0),(-s,0,0),(0,0,1)); window(g,W,s*(b-v)*.5,-.03,z+.7,1.3,2.0,'glass','stone','arch',.16,1)
+    def post(x,y): lathe(g,[(.42,z),(.42,z+.22),(.29,z+.34),(.27,z+h-.72),(.30,z+h-.66),(.46,z+h-.28),(.50,z+h-.10),(.50,z+h)],14,I['marble'],c=(x,y,0))
+    [post(x,-ib) for x in np.linspace(-ia+.3,ia-.3,6)]; [post(s*(ia-.3),y) for s in(-1,1) for y in np.linspace(-ib,0,3)[1:]]
+    box(g,(0,-ib,z+h+.2),(2*ia,.6,.5),0,I['stone']); [box(g,(s*(ia-.3),0,z+h+.2),(.6,2*ib,.5),0,I['stone']) for s in(-1,1)]; box(g,(0,0,z+h+.12),(w-.4,d-.4,.12),0,I['white'])
+    P0=[(-a,b),(-a,-b),(a,-b),(a,b)]
+    for (x0,y0),(x1,y1),m in((P0[0],P0[1],5),(P0[1],P0[2],7),(P0[2],P0[3],5)):
+        A,B=np.array([x0,y0]),np.array([x1,y1]); L=np.linalg.norm(B-A); e=(B-A)/L; W=frame((*A,z),(*e,0),(-e[1],e[0],0),(0,0,1)); s=L/m
+        for j in range(m+1): box(g,(j*s,0,h/2),(.17,.17,h),0,I['green'],T=W); box(g,(j*s,0,.32),(.24,.24,.64),0,I['greendk'],T=W); box(g,(j*s,0,h-1.02),(.30,.30,.16),0,I['gold'],T=W); box(g,(j*s,0,h-.86),(.24,.24,.14),0,I['orange'],T=W)
+        for j in range(m):
+            c=(j+.5)*s; t=np.linspace(np.pi,0,11); r=s/2-.09; arc=[(np.cos(u)*r,h-1.0+np.sin(u)*.52) for u in t]; extrude(g,np.array([(-r,h-.18)]+arc[:1]+arc[1:-1]+arc[-1:]+[(r,h-.18)])[::-1],.07,I['green'],T=W@T((c,0,0)))
+            [box(g,(c+x,-.05,h-.36+y),(.20,.04,.13),0,I[k],T=W) for x,y,k in((0,0,'gold'),(-r*.62,-.10,'gold'),(r*.62,-.10,'gold'),(-r*.86,-.34,'orange'),(r*.86,-.34,'orange'))]
+            gate=m==7 and j==3
+            if not gate: [box(g,(c,0,y),(s-.17,.06,.06),0,I['green'],T=W) for y in(.14,.92)]; [box(g,(c+x,0,.53),(.03,.03,.76),0,I['green'],T=W) for x in np.linspace(-s/2+.25,s/2-.25,9)]; [box(g,(c+x,-.03,.55),(.30,.03,.22),0,I['gold'],T=W) for x in(-s*.22,s*.22)]
+        box(g,(L/2,0,h+.02),(L+.3,.26,.36),0,I['green'],T=W); box(g,(L/2,-.14,h+.02),(L+.3,.04,.10),0,I['gold'],T=W)
+    zt=z+h+.18; ev=1.25; R=[(a+ev,b+ev,0),(a+ev,b+ev,.16),(a-1.5,b-1.5,.16+rise*.30),(a-b+.6,.3,.16+rise)]
+    for i in range(3):
+        (x0,y0,z0),(x1,y1,z1)=R[i],R[i+1]; p=[(-x0,-y0),(x0,-y0),(x0,y0),(-x0,y0)]; t=[(-x1,-y1),(x1,-y1),(x1,y1),(-x1,y1)]
+        for k in range(4): k2=(k+1)%4; V=np.array([(*p[k],zt+z0),(*p[k2],zt+z0),(*t[k2],zt+z1),(*t[k],zt+z1)]); m_=I['copper'] if i else I['white']; L=np.linalg.norm(V[1]-V[0]); g.add(V,[[0,1,2,3]],None,m_,.4)
+        if i:   # standing seams of the sheet copper, running straight up the slope and ending on the hip
+            for s in(-1,1):
+                for X0,Y0,X1,Y1,sw in((x0,y0,x1,y1,0),(y0,x0,y1,x1,1)):
+                    for x in np.arange(-X0+.45,X0,.9): f=min(1.,(X0-abs(x))/max(1e-6,X0-X1)) if abs(x)>X1 else 1.; p0,p1=(x,s*Y0),(x,s*(Y0+(Y1-Y0)*f)); bar(g,((p0[1],p0[0]) if sw else p0)+(zt+z0+.02,),((p1[1],p1[0]) if sw else p1)+(zt+z0+(z1-z0)*f+.02,),.025,'copper',4)
+    V=np.array([(-a-ev,b+ev,zt-.02),(a+ev,b+ev,zt-.02),(a+ev,-b-ev,zt-.02),(-a-ev,-b-ev,zt-.02)]); g.add(V,[[0,1,2,3]],None,I['white'],.4); box(g,(0,0,zt+.2+rise),(2*(a-b)+1.6,.5,.24),0,I['copper'])
+    for k in range(5): box(g,(0,-b-.5-.32*k,(z*(1-(k+1)/6))/2-.2),(3.0,.36,z*(1-(k+1)/6)+.4),0,I['stone'])
+    return S,None,[]
+def moongate(w=11.,h=3.1,t=.75,gate=2.1):
+    """patterned brick wall with a tile coping and an arched gateway under its own small roof"""
+    S=H.Scene(); g=S.g('wall'); u=np.linspace(np.pi,0,15); r=gate/2; m=M(); extrude(m,np.array([(-w/2,-.5),(-r,-.5),(-r,1.5)]+[(np.cos(a)*r,1.5+np.sin(a)*r) for a in u[1:-1]]+[(r,1.5),(r,-.5),(w/2,-.5),(w/2,h-.5),(gate*.95,h-.5),(gate*.95,h+.35),(-gate*.95,h+.35),(-gate*.95,h-.5),(-w/2,h-.5)]),t,I['sagoe']); import place as PL; PL.metric(m); g.merge(m)
+    for s in(-1,1): extrude(g,np.array([(np.cos(a)*(r+.30),1.5+np.sin(a)*(r+.30)) for a in u]+[(np.cos(a)*r,1.5+np.sin(a)*r) for a in u[::-1]]),.08,I['brickred'],T=T((0,s*(t/2+.03),0))); [box(g,(x*s2,s*(t/2+.02),1.55),(1.7,.05,1.1),0,I['pinkwall']) for x in(w*.32,) for s2 in(-1,1)]; [box(g,(x*s2,s*(t/2+.05),1.55),(1.2,.05,.62),0,I['plaster']) for x in(w*.32,) for s2 in(-1,1)]
+    for x0,x1,z in((-w/2,-gate*.95,h-.5),(gate*.95,w/2,h-.5),(-gate*.95-.1,gate*.95+.1,h+.35)): pitched(g,x1-x0,t,z,.36,'tile',.28,T(((x0+x1)/2,0,0)))
+    return S,None,[]
+def fountain(r=3.2,jet=True):
+    """round stone basin with a raised bowl, and spouting seals of bronze round it"""
+    S=H.Scene(); g=S.g('b'); lathe(g,[(r,-.4),(r,.42),(r+.14,.46),(r+.14,.62),(r-.22,.62),(r-.22,.30),(0,.30)],28,I['granite'],smooth=False); lathe(g,[(0,.5),(r-.24,.5)][::-1],28,I['water'],cap=False); lathe(g,[(.5,.3),(.34,.6),(.26,1.3),(.40,1.5),(1.2,1.72),(1.25,1.84),(1.05,1.80),(0,1.74)],20,I['granite'])
+    for k in range(4): a=np.pi/4+k*np.pi/2; c=(np.cos(a)*(r-.7),np.sin(a)*(r-.7),0); lathe(g,[(.30,.42),(.34,.62),(.24,1.0),(.16,1.3),(.17,1.42),(.06,1.56)],10,I['bronze'],c=c)
+    if jet: [lathe(g,[(.05,1.7),(.09,2.5),(.14,2.9),(.05,3.1)],8,I['foam'])]
     return S,None,[]
 def lookout(r=5.6,h=28.,deck=2):
     """round viewing tower: plain shaft with slit windows, glazed decks under a flat cap"""
@@ -548,7 +617,7 @@ def hanbit():
     S=H.Scene(); g=S.g('b'); lathe(g,[(10.5,-1),(10.5,.7)],40,I['granite'],smooth=False); lathe(g,[(8.2,.6),(6.6,5.2),(5.1,11.),(4.2,18),(3.7,26),(3.6,33.5)],28,I['ashlar'],cap=False); lathe(g,[(3.6,33.2),(6.4,35.6),(9.0,36.8)],36,I['white'],cap=False); lathe(g,[(9.0,36.8),(9.5,38.),(9.5,40.6)],36,I['glass'],cap=False,smooth=False); lathe(g,[(9.8,40.5),(9.9,41.2),(8.2,42.6),(5.2,43.8),(3.5,44.6)],36,I['white'],cap=False); lathe(g,[(3.4,44.4),(2.9,56),(2.0,70),(1.0,83),(.18,93)],24,I['metal'],cap=False)
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
-RINGS=('ddp','lens','ring_wall','mass','gallery','villa','tube','rotunda')
+RINGS=('ddp','lens','ring_wall','mass','gallery','villa','mansion','tube','rotunda')
 import works,sights
 MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE,**sights.MAKE}
 def resolve(path,sites,maps):

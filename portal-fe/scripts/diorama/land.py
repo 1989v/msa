@@ -6,13 +6,14 @@ from parts import I
 DEM=os.environ.get('DIORAMA_DEM','dem')
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
-    def __init__(s,lat,lon,R,flat=(),court=()):
-        import tifffile; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+    def __init__(s,lat,lon,R,flat=(),court=(),rise=()):
+        import tifffile; s.drawn=None; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
             m=np.zeros(Z.shape,np.uint8); c=np.round((np.asarray(q,float)-ax[0])/step*16).astype(np.int32)[:,::-1]; cv2.fillPoly(m,[c],1,cv2.LINE_8,4); m=m.astype(float); lo=np.minimum(s.Z,op); a=gaussian_filter(m,48/step); w=np.clip(gaussian_filter(m,10/step)*2-.7,0,1); s.Z=s.Z*(1-w)+gaussian_filter(lo*m,48/step)/np.maximum(a,1e-3)*w
         s.z0=float(s.at(0,0,False)); s.Z=s.Z-s.z0
+        for x,y,r,h in rise: s.Z=s.Z+h*np.exp(-(np.hypot(E-x,N-y)/r)**4)   # steps in the ground that a 30 m surface model has lost
         for x,y,r in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+float(s.at(x,y))*f
     def raw(s,E,N):
         la=s.lat+N/110574.; lo=s.lon+E/s.ml; out=np.zeros(np.shape(la)); 
@@ -23,12 +24,23 @@ class Relief:
             im=s.img[key]; r=(key[0]+1-la[m])*im.shape[0]-.5; c=(lo[m]-key[1])*im.shape[1]-.5; out[m]=map_coordinates(im,[r,c],order=1,mode='nearest')
         return out
     def at(s,x,y,_=True):
-        x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest'); return r.reshape(x.shape) if x.ndim else r[0]
+        x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest').reshape(x.shape)
+        if s.drawn is not None:
+            ax,Z=s.drawn; e=ax[1]-ax[0]; m=np.maximum(np.abs(x),np.abs(y))<s.R-1; i=((x-ax[0])/e).astype(int).clip(0,len(ax)-2); j=((y-ax[0])/e).astype(int).clip(0,len(ax)-2); u,v=(x-ax[i])/e,(y-ax[j])/e; a,b,c,d=Z[i,j],Z[i+1,j],Z[i+1,j+1],Z[i,j+1]; r=np.where(m,np.where(u>=v,a+u*(b-a)+v*(c-b),a+u*(c-d)+v*(d-a)),r)
+        return r if x.ndim else float(r)
+    def settle(s,cell=12.):
+        """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
+        ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij')))
     def water(s,gr,cover):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)
         if not w.any(): return
         lo=minimum_filter(np.where(w,s.Z,1e6),max(3,int(110/s.step)|1)); q=np.where(w,lo,0); g=55/s.step; s.Z=np.where(w,gaussian_filter(q,g)/np.maximum(gaussian_filter(w.astype(float),g),1e-3),s.Z)
+    def level(s,q,near=20.,far=42.):
+        """the bank of a dressed pond is level: bring the ground round its outline to one height"""
+        q=np.asarray(q,np.float32); z=float(np.percentile(s.at(q[:,0],q[:,1]),35)); i0,j0=np.searchsorted(s.ax,q.min(0)-far); i1,j1=np.searchsorted(s.ax,q.max(0)+far)
+        for i in range(i0,i1):
+            for j in range(j0,j1): d=-cv2.pointPolygonTest(q.reshape(-1,1,2),(float(s.ax[i]),float(s.ax[j])),True); w=np.clip((far-d)/(far-near),0,1); w=w*w*(3-2*w); s.Z[i,j]+=(z-s.Z[i,j])*w
     def cliff(s,x,y,t,half,h):
         """ground behind and beside a modelled rock face stands at its top, ground in front lies at its foot"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); u=(E-x)*np.cos(t)+(N-y)*np.sin(t); v=-(E-x)*np.sin(t)+(N-y)*np.cos(t)+np.minimum(np.abs(u)/half,1)**2*half*.44; S=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1)); side=1-S((np.abs(u)-half)/75); near=(np.abs(u)<half)&(np.abs(v+18)<18); z=float(np.percentile(s.Z[near],10)); front=side*S((v+110)/40)*(v<8); s.Z=s.Z*(1-front)+np.minimum(s.Z,z)*front; s.Z=np.where(v>=8,np.maximum(s.Z,z+h*1.06*side*(1-S((v-90)/170))),s.Z)
@@ -86,8 +98,8 @@ F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
 class Ground:
     """signed distances of road, planting, water, paving and bare soil, plus open-sky visibility"""
-    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=()):
-        s.px,s.R=px,R; hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane')}
+    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=()):
+        s.px,s.R=px,R; hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane','pond')}
         for q in soil: cv2.fillPoly(M['soil'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         yard=M['soil'].copy(); ex=(x or {}).get('areas',[])   # a walk across an earthen yard leaves no mark; on grass it is bare earth
         for a in ex:
@@ -120,10 +132,11 @@ class Ground:
         M['soil']|=M['lane']; M['green'][(M['road']>0)|(M['paved']>0)|(M['lane']>0)]=0; M['forest'][(M['road']>0)|(M['paved']>0)]=0; M['soil'][M['road']>0]=0; sand=np.zeros_like(M['soil']); [cv2.fillPoly(sand,[P(np.array(a['ring']))],1,cv2.LINE_8,4) for a in ex if a['kind'] in('sand','beach')]; M['green'][sand>0]=0; M['soil'][M['green']>0]=0
         for q in(grass if isinstance(grass,list) else ()):   # a drawn lawn holds even where the map calls the whole yard sand
             z=np.zeros_like(sand); cv2.fillPoly(z,[P(circle(*q) if len(q)==3 and np.ndim(q)==1 else np.array(q,float))],1,cv2.LINE_8,4); z=(z>0)&(sand>0)&(M['lane']==0)&(M['paved']==0)&(M['road']==0); M['green'][z]=1; M['soil'][z]=0
+        for q in earth: z=[P(np.asarray(q,float))]; [cv2.fillPoly(M[k],z,v,cv2.LINE_8,4) for k,v in(('green',0),('forest',0),('meadow',0),('soil',1))]   # swept earth where woodland seen from space covers a courtyard
         for q in slab: z=[P(np.asarray(q,float))]; [cv2.fillPoly(M[k],z,v,cv2.LINE_8,4) for k,v in(('paved',1),('soil',0),('green',0),('forest',0))]   # paving on earth shows field stones, here cut slabs
         s.M=M; s.f=f; s.hi=hi; s.planes()
     def planes(s):
-        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]) for k in('road','green','water','paved','soil')]
+        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]&(1-s.M['pond']) if k=='water' else s.M[k]) for k in('road','green','water','paved','soil')]   # a dressed pond has a surface of its own
     def hit(s,k,x,y): i=np.clip(((s.R-np.asarray(y))*s.f).astype(int),0,s.hi-1); j=np.clip(((np.asarray(x)+s.R)*s.f).astype(int),0,s.hi-1); return s.M[k][i,j]>0
     def basins(s,L):
         """a cut pond is water right up to its wall; a dry channel shows its earthen bed"""
@@ -131,8 +144,8 @@ class Ground:
         for q,h,dry in L:
             m=np.zeros((s.hi,s.hi),np.uint8); cv2.fillPoly(m,[P(np.asarray(v)) for v in [q]+list(h)],1,cv2.LINE_8,4)
             near=distance_transform_edt(m==0)/f; s.M['water'][near<(3 if dry else 14)]=0   # land cover seen from space spills over the edge
-            if dry: s.M['soil'][m>0]=1; s.M['paved'][m>0]=0; s.M['green'][m>0]=0; s.M['lane'][near<.5]=1
-            else: s.M['water'][near<.4]=1; [s.M[k].__setitem__(m>0,0) for k in('green','soil','paved')]
+            if not dry: s.M['water'][near<.4]=s.M['pond'][near<.4]=1
+            else: s.M['soil'][m>0]=1; s.M['paved'][m>0]=0; s.M['green'][m>0]=0; s.M['lane'][near<.5]=1
         s.planes()
     def save(s,vis,path,cover=None):
         v=cv2.resize(vis.astype(np.float32),(s.px,s.px),interpolation=cv2.INTER_CUBIC); a=[*s.pl,np.clip(v*255,0,255)]; 

@@ -543,7 +543,7 @@
     "sidoCode": "11",
     "lat": 37.5776507425,
     "lon": 126.990230631,
-    "radius": 450,
+    "radius": 600,
     "aliases": [
       "창덕궁과 후원"
     ],
@@ -736,7 +736,11 @@
     ],
     "level": "map",
     "titleEn": "Changdeokgung Palace and Secret Garden",
-    "attractionId": "4490"
+    "attractionId": "4490",
+    "center": {
+      "lat": 37.5826,
+      "lon": 126.9909
+    }
   },
   {
     "id": "tour-126511",
@@ -745,7 +749,7 @@
     "sidoCode": "11",
     "lat": 37.5789336838,
     "lon": 126.9964634775,
-    "radius": 450,
+    "radius": 500,
     "aliases": [
       "창경궁"
     ],
@@ -913,7 +917,11 @@
     "level": "map",
     "titleEn": "Changgyeonggung Palace",
     "attractionId": "8654",
-    "alternateId": "13865"
+    "alternateId": "13865",
+    "center": {
+      "lat": 37.5806,
+      "lon": 126.995
+    }
   },
   {
     "id": "tour-126509",

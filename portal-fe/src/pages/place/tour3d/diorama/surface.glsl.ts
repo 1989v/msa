@@ -6,7 +6,7 @@ vec3 dGrade(vec3 a){
   a=max(a*1.42,0.); vec3 y=mix(1.055*pow(max(a,1e-7),vec3(1./2.4))-.055,a*12.92,step(a,vec3(.0031308))); y=clamp(y,0.,1.2);
   const float p=.47; y=mix(1.-(1.-p)*pow(max(1.-y,0.)/(1.-p),vec3(1.48)),p*pow(max(y,0.)/p,vec3(1.92)),step(y,vec3(p)));
   float l=dot(y,vec3(.299,.587,.114)); return clamp(l+(y-l)*1.16,0.,1.); }
-vec3 dSky(vec3 n){ float v=asin(clamp(n.z,0.,1.))/1.5708; float u=atan(n.x,n.y)/6.28318+.62; vec3 c=pow(textureGrad(uSkyMap,vec2(u,1.-v),vec2(.0004,0.),vec2(0.,.001)).rgb,vec3(2.2))*3.2; c*=uSky/vec3(.175,.215,.335); return mix(c,uHaze,exp(-v*22.)*.55); }`;
+vec3 dSky(vec3 n){ float v=asin(clamp(n.z,0.,1.))/1.5708; float u=atan(n.x,n.y)/6.28318+.62; vec3 c=pow(textureGrad(uSkyMap,vec2(u,1.-v),vec2(.0004,0.),vec2(0.,.001)).rgb,vec3(2.2))*3.2; c*=uSky/vec3(.175,.215,.335); float dark=smoothstep(.10,.03,uSky.r); c=mix(c,mix(vec3(.0085,.0085,.0125),vec3(.0010,.0021,.0062),smoothstep(0.,.36,v))+c*.018,dark); return mix(c,uHaze,exp(-v*22.)*.55*(1.-dark)); }`;
 const TINT = /* glsl */ `vec3 L(vec3 c){ return pow(c/255.,vec3(2.2)); }`;
 const SEASON = /* glsl */ `vec3 dSeason(float r,vec3 c){ // leaf colour through the year: spring, summer, autumn, winter
   vec3 sp=mix(L(vec3(142.,164.,82.)),L(vec3(236.,196.,206.)),step(.80,r)), au=mix(L(vec3(196.,120.,40.)),L(vec3(170.,56.,30.)),step(.55,r)); au=mix(au,L(vec3(206.,168.,52.)),step(.80,r)); vec3 wi=L(vec3(100.,87.,73.)); float l=dot(c,vec3(.333))/.055;

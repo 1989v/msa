@@ -6,7 +6,7 @@
 
 ```bash
 python3 -m venv venv && . venv/bin/activate
-pip install numpy scipy opencv-python-headless trimesh embreex skia-python osmium rasterio tifffile imagecodecs scikit-image fast-simplification mapbox-earcut pillow
+pip install numpy scipy opencv-python-headless trimesh embreex skia-python osmium rasterio tifffile imagecodecs scikit-image fast-simplification mapbox-earcut pillow shapely
 mkdir -p sc tex && python sdf.py && python tex.py     # 잡상, 난간 조각, 단청 무늬를 만든다 (약 20초)
 
 export DIORAMA_WORK=<작업 폴더>          # 구운 중간 결과. 1 GB 안팎
@@ -16,6 +16,7 @@ export DIORAMA_NODE=<node_modules 가 있는 폴더>   # sharp, meshoptimizer
 ```
 
 - 지도: `https://download.geofabrik.de/asia/south-korea-latest.osm.pbf`
+- 준비한 것과 `$DIORAMA_WORK` 는 재부팅 때 지워지지 않는 폴더에 둔다. 임시 폴더에 두면 다음에 전부 다시 받고 다시 굽는다.
 - 표고 타일은 장소가 있는 칸을 모두 받는다. 동해안에는 `n37e129` 도 필요하다. 없는 칸은 경고 없이 높이 0 이 된다.
 - 표고: `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E126_00_DEM/…_DEM.tif`
 
@@ -53,7 +54,7 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
 
-공용 재질(`src/pages/place/tour3d/diorama/kit/`)을 다시 구울 때만 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
+공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
 ## 장소별 설정 `sites/<장소>.json`
 
@@ -68,8 +69,22 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `clear` `trees` `pine` `forest` | 나무를 비울 곳, 심는 수, 소나무 비율, 숲 자료를 쓸지 |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
-
 | `rock` | 지도에 그려진 바위 면의 외곽선. 산비탈에 드러난 바위를 만든다 |
 | `plant` | 직접 심는 나무. `[동, 북, 잎 종류, 크기]` 또는 가로수 `{line, off, step, leaf, scale}` |
 
 좌표는 지도 중심에서 잰 미터다. 동쪽과 북쪽이 양수다.
+
+## 구역 설정 `regions/*.json`
+
+궁궐, 절, 마을처럼 담장이나 경내로 묶이는 곳이다. 겹치는 장소가 모두 함께 쓴다.
+
+| 키 | 뜻 |
+|---|---|
+| `precinct` `zones` `around` | 구역의 범위. 지도에 있는 경계, 직접 그린 고리, `[위도, 경도, 반지름]` |
+| `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다 |
+| `style` `face` `soil` `modern` `skip` | 궁궐·절·사당·민가, 건물이 보는 쪽(도, 남쪽이 -90), 흙마당인지, 현대 건물, 뺄 것 |
+| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
+| `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
+| `works` | 다리, 굴뚝, 품계석, 월대 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다 |
+| `channels` `bank` `rails` | 물길, 연못 벽 높이, 난간 |
+| `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무 |
