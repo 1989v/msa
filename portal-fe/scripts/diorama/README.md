@@ -138,8 +138,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `rampart` `merlons` | 성벽 높이와 두께, 모양. `merlons` 를 적으면 바깥쪽 끝에 총안이 뚫린 여장을 얹는다. 이때 `rampart` 의 `parapet` 은 0 으로 둔다. `gaps`(`[x, y, 반지름]`)는 성문처럼 비울 곳 |
 | `yard` | 숲이나 잔디로 잡힌 흙마당. 물가 바위 모형 뒤처럼 땅이 잔디로 덮인 곳은 `sites` 파일에 `relay` 를 `true` 로 적어야 흙마당과 어도가 다시 깔린다 |
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다. 산비탈을 덮는 바위처럼 넓은 것은 나무를 비울 반지름을 `keep` 으로 줄인다 |
-| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`)이나 수련(`lily`)을 띄울 연못 안의 한 점, `willows` 는 늘어진 버드나무의 자리와 크기 |
-| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`), 연못 벽 높이, 난간 |
+| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`), 수련(`lily`), 잎이 작은 수련(`nymph`)을 띄울 연못 안의 한 점, `willows` 는 늘어진 버드나무의 자리와 크기 |
+| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`. `top` 은 물길 둘레 땅의 높이), 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무(`[x, y, 종류, 크기, 밑동 높이]`. 종류는 `needleleaved` `broadleaved` `bamboo`, 밑동 높이는 모형 비탈 위에 심을 때만 적는다) |
 | `woods` `rubble` | 숲으로 덮을 고리와 물길 벽을 막돌로 쌓을 고리. `woods` 가 `true` 면 구역 전체가 숲이고 마당과 길, 건물 둘레는 비운다 |
 | `village` `homes` | 마을 집. `village` 는 `{max, share, thatch}` 로 집으로 볼 가장 큰 넓이, 한옥으로 바꿀 비율, 초가 비율이다. `homes` 가 `true` 면 집마다 부재까지 만든 모델을 쓴다. 칸 크기가 같은 집끼리 모델 하나를 나눠 쓰고, 길을 따라 담장과 대문, 마당 나무를 넣는다(`village.py`). `tie` 가 `true` 면 지도에 있는 담장 옆에는 겹쳐 넣지 않고, 새 담장 끝을 가까운 집이나 담장까지 잇는다(숫자를 적으면 이을 거리, 기본 11 m) `village` 의 `lite` 를 `1` 로 주면 멀리서 보는 집을 가볍게 하고, 주인공에서 멀리 떨어진 집은 더 줄인다. `walls` 로 적은 담장 둘레에는 마을 담장을 겹쳐 세우지 않는다 |

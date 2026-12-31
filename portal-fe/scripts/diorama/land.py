@@ -291,7 +291,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern','sprig')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
@@ -396,14 +396,14 @@ def lotus(S,cuts,spots,near=125.,seed=12):
             m.add(V,[[0,1+j,1+(j+1)%k] for j in range(k)],[[(.5,.5),tuple(e[j]*.5+.5),tuple(e[(j+1)%k]*.5+.5)] for j in range(k)],I['lotuspad'],r.uniform(*tone),True); flat or i%3 or stalk(m,V[0])
         for i in range(flowers): a=r.random()*6.28; q=rad*r.random()**.5; flower(m,np.array([np.cos(a)*q,np.sin(a)*q,.03 if flat else z[1]+r.uniform(.02,.26)]),r.uniform(.10,.13) if flat else r.uniform(.15,.20),not flat and i%3==2)
         return m
-    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
+    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'nymph{v}']=('m',clump(16,.95,(.075,.155),(.05,.075),int(v<1),True,8)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
     n_=0
     for x,y,kind in spots:
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
-        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind=='pads' else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
+        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads','nymph':'nymph'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind in('pads','nymph') else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
-            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
+            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=(),town=0):
