@@ -1,6 +1,6 @@
 """Stonework of a precinct: sunken ponds and channels with their banks, railings, bridges, platforms in front of halls, chimneys, court stones.
 Makers follow landmarks.py: local axes front = -Y, x right, z up, metres, returning (far, near, parts)."""
-import numpy as np, hanok as H
+import cv2, numpy as np, hanok as H
 from kit import *
 from parts import I
 FR=(0,-1.,0)
@@ -334,6 +334,21 @@ def hedges(S,rel,specs,seed=4):
         for q,d in along(v['line'],.6):
             for j in range(n): x,y=q[:2]+np.array([-d[1],d[0]])*(j-(n-1)/2)*.7+r.normal(size=2)*.1; X.append(T((x,y,float(q[2] if len(q)>2 else rel.at(x,y))-.08),rz=r.random()*6.28,s=(1.05,1.05,h*r.uniform(.85,1.15))))
     S.put('hedge',X)
+def merlons(S,rows,zones,gaps=(),every=4.1,h=1.05,t=.72,style=1):
+    """battlement on the outer edge of fortress walls drawn without a parapet: blocks under a coping, three loopholes in each, an open slot between two. zones: ground inside the walls; gaps: (x, y, r) kept free for gates"""
+    if 'merlon' not in S.lib:
+        m=M(); H.ashlar(m,np.eye(4),-.5,.5,-t/2,t/2,-1.1,h-.14,top='stone'); box(m,(0,0,h-.07),(1.03,t+.16,.14),0,I['slab'])
+        for x in(-.31,0,.31): box(m,(x,0,.42 if x else .30),(.062,t+.03,.26),0,I['dark'])
+        S.lib['merlon']=('m',m)
+    inside=lambda p:any(cv2.pointPolygonTest(np.asarray(z,np.float32).reshape(-1,1,2),tuple(map(float,p)),False)>=0 for z in zones); X=[]; i=0
+    while i<len(rows):
+        st,hh,th,cr,n=rows[i:i+5]; p=np.cumsum(np.array(rows[i+5:i+5+3*n],float).reshape(-1,3),0)/10; i+=5+3*n
+        if st!=style or cr or n<2: continue
+        l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p[:,:2],axis=0),axis=1))]; k=max(1,int(round(l[-1]/every))); w=l[-1]/k; at=lambda s:np.array([np.interp(s,l,p[:,j]) for j in range(3)])
+        for j in range(k):
+            a,b=at(j*w),at((j+1)*w); c=(a+b)/2; d=b[:2]-a[:2]; L=np.linalg.norm(d); d=d/L; o=np.array([d[1],-d[0]]); o=-o if inside(c[:2]+o*3.5) else o; q=c[:2]+o*(th/200-t/2+.02)
+            if L>1 and not any(np.hypot(*(q-g[:2]))<g[2] for g in np.asarray(gaps,float)): X.append(T((*q,max(a[2],b[2])*.5+c[2]*.5+hh/10),rz=np.arctan2(d[1],d[0]),s=(L-.34,1,1)))
+    S.put('merlon',X)
 def ribs(S,rel,specs):
     """concrete ribs laid over a slope to hold its soil"""
     g=S.g('rails')

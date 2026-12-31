@@ -1,6 +1,6 @@
 """Hanok villages: houses of a few sizes that share fully built models, walls and gates along the streets, small trees in the yards."""
 import numpy as np, cv2
-from shapely import prepare
+from shapely import prepare, shortest_line
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union, linemerge
 import hanok as H
@@ -38,17 +38,33 @@ def look(c,w,d,a,ways,side):
 def walks(widths,paths):
     """pavements on both sides of the streets named by id: the outline of each street with its pavements"""
     return [np.array(LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+widths[p['osm']],cap_style='flat',join_style='mitre').exterior.coords) for p in paths if p['osm'] in widths and p['kind'] in W_]
-def plots(quads,paths,zones,walks={},seed=5,open_=()):
-    """street sides where a plot lies open between its houses: ([wall lines], [(x, y, angle) of gates], [trees in the yards])"""
+def tie(lines,quads,drawn,way,gates,reach=11.):
+    """plot walls run on: a free end goes to the nearest house or other wall on its side of the street. What still stands alone is left out"""
+    B=[Polygon(q).buffer(-.25) for q in quads]; G=[Point(g[:2]).buffer(1.6) for g in gates]; L=[np.asarray(l,float) for l in lines]; way=way.buffer(-.12); prepare(way); D=[LineString(l) for l in drawn]; out=[]
+    for i,l in enumerate(L):
+        own=LineString(l); near=[g for g in [*B,*D,*[LineString(k) for j,k in enumerate(L) if j!=i]] if g.distance(own)<reach]; ends=[]
+        for p,q in((l[0],l[1]),(l[-1],l[-2])):
+            P_=Point(p)
+            if any(g.contains(P_) for g in G) or any(g.distance(P_)<.45 for g in near): ends.append(True); continue
+            best=None
+            for g in near:
+                e=g.boundary if g.geom_type=='Polygon' else g; t=e.interpolate(e.project(P_)); s=LineString([P_,t]); k=s.length*(1. if np.dot(np.array([t.x,t.y])-p,p-q)>-.2*s.length else 1.8)
+                if s.length<reach and s.intersection(way).length<.3 and (best is None or k<best[0]): best=(k,[t.x,t.y])
+            ends.append(best[1] if best else False)
+        if not any(ends) or (not all(ends) and own.length<6): continue
+        l=l if ends[0] in(True,False) else np.vstack([ends[0],l]); l=l if ends[1] in(True,False) else np.vstack([l,ends[1]]); out.append(l)
+    return out
+def plots(quads,paths,zones,walks={},seed=5,open_=(),drawn=None,reach=11.):
+    """street sides where a plot lies open between its houses: ([wall lines], [(x, y, angle) of gates], [trees in the yards]). drawn: walls of the map, which are not doubled and to which the new ones run on"""
     r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]).buffer(0).difference(unary_union([Polygon(z).buffer(0) for z in open_])); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]
-    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot])); e=[g for g in getattr(e,'geoms',[e]) if g.geom_type=='LineString']; e=linemerge(e) if len(e)>1 else e[0] if e else LineString(); lines=[]; gates=[]
+    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); wide=drawn is not None and reach>12.2; core=way.buffer(-.25); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot,*[LineString(l).buffer(2.6) for l in drawn or ()]])); e=[g for g in getattr(e,'geoms',[e]) if g.geom_type=='LineString']; e=linemerge(e) if len(e)>1 else e[0] if e else LineString(); lines=[]; gates=[]
     for g in getattr(e,'geoms',[e]):
         n=int(g.length); 
         if g.length<2: continue
-        s=np.linspace(0,g.length,max(2,n)+1); P=[g.interpolate(v) for v in s]; ok=np.array([B.distance(p)<8.5 for p in P])
+        s=np.linspace(0,g.length,max(2,n)+1); P=[g.interpolate(v) for v in s]; ok=np.array([B.distance(p)<(reach*.7 if wide else 8.5) and not (wide and shortest_line(p,B).intersection(core).length>.3) for p in P])
         for run in np.split(np.arange(len(s)),np.nonzero(np.diff(ok.astype(int)))[0]+1):
             if not ok[run[0]] or s[run[-1]]-s[run[0]]<2: continue
-            a,b=s[run[0]],s[run[-1]]; m=int((b-a)//17) or int(b-a>6.5); cuts=[a+(b-a)*(k+.5)/m for k in range(m)] if m else []; stops=[a]
+            a,b=s[run[0]],s[run[-1]]; m=int((b-a)//(28 if wide else 17)) or int(b-a>6.5); cuts=[a+(b-a)*(k+.5)/m for k in range(m)] if m else []; stops=[a]
             for c in cuts:
                 p=g.interpolate(c); q=mid.interpolate(mid.project(p)); f=np.array([q.x-p.x,q.y-p.y]); t=np.array([g.interpolate(c+1).x-g.interpolate(c-1).x,g.interpolate(c+1).y-g.interpolate(c-1).y]); t/=np.hypot(*t)+1e-9
                 if np.hypot(t[0],t[1])<.9: continue
@@ -57,6 +73,7 @@ def plots(quads,paths,zones,walks={},seed=5,open_=()):
             for u,v in zip(stops[::2],stops[1::2]):
                 if v-u<.8: continue
                 l=LineString([g.interpolate(w) for w in np.linspace(u,v,max(2,int(v-u)+1))]).simplify(.2); lines.append(np.array(l.coords))
+    if drawn is not None: lines=tie(lines,quads,drawn,way,gates,reach); gates=[g for g in gates if any(LineString(l).distance(Point(g[:2]))<1.6 for l in lines)]
     trees=[]
     for q in quads:
         if Polygon(q).area<45 or r.random()<.35: continue
@@ -65,6 +82,7 @@ def plots(quads,paths,zones,walks={},seed=5,open_=()):
             p=o.interpolate(float(r.random()),normalized=True)
             if B.distance(p)>1.5 and way.distance(p)>1.1 and Z.contains(p) and all((p.x-t[0])**2+(p.y-t[1])**2>20 for t in trees): trees.append([p.x,p.y,'needleleaved' if r.random()<.3 else 'broadleaved',float(r.uniform(.32,.62))]); break
     return lines,gates,trees
+
 def earth(lanes,quads,zones):
     """bare ground of a village on grass: the lanes, and the yards round the houses that run together"""
     Z=unary_union([Polygon(z) for z in zones]).buffer(0); B=unary_union([Polygon(q).buffer(4.2,join_style='round') for q in quads if Z.contains(Point(np.mean(q,0)))]).buffer(3).buffer(-3); L=unary_union([LineString(l).buffer(W_['lane']/2) for l in lanes]); e=unary_union([B,L]).simplify(.4)
