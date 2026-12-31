@@ -438,7 +438,8 @@ describe('owner image attachments', () => {
     expect(api.submit).toHaveBeenCalledWith(expect.objectContaining({ screenshotBase64: '/9j/AA==', screenshotExtension: 'jpg' }));
     expect(JSON.stringify(api.submit.mock.calls)).not.toContain('private.jpg');
     expect(persist).not.toHaveBeenCalled(); persist.mockRestore();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:private-image');
+    // 미리보기 주소는 접수 화면이 그려진 뒤의 effect 정리에서 풀린다
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:private-image'));
   });
   it('ignores stale file reads, keeps the draft on rejection and permits removal', async () => {
     await compose();
