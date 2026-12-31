@@ -440,9 +440,10 @@ def decks(S,rel,specs):
                 if m_<0:   # the court stands above the ground outside
                     V=np.array([(*(c-o*(h0-.5)*lean+e0*(h0-.5)),z+h0-.5),(*(d-o*(h1-.5)*lean-e1*(h1-.5)),z+h1-.5),(*d,z),(*c,z)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0-.5),(s1,z+h1-.5),(s1,z),(s0,z)]],mat,.5); W=frame((*((c+d)/2),z+.02),(*t,0),(*-o,0),(0,0,1)); box(g,(0,.12,-.06),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
                 else: V=np.array([(*(c+o*h0*lean-e0*h0),z+h0+.15),(*(d+o*h1*lean+e1*h1),z+h1+.15),(*d,z-.3),(*c,z-.3)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0),(s1,z+h1),(s1,z-.3),(s0,z-.3)]],mat,.5); W=frame((*((c+d)/2+o*(h0+h1)/2*lean),z+(h0+h1)/2+.12),(*t,0),(*-o,0),(0,0,1)); box(g,(0,-.14,0),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
-def banks(S,rel,cuts):
-    """dressed stone walls round every pond, island and channel, with a coping at ground level"""
-    g=S.g('banks')
+def banks(S,rel,cuts,rubble=()):
+    """dressed stone walls round every pond, island and channel, with a coping at ground level. Inside the rubble zones the wall is field stone"""
+    from shapely.geometry import Polygon, Point
+    g=S.g('banks'); Z_=[Polygon(z) for z in rubble]
     for q,hs,dp,lv,dry in cuts:
         for ring,s in [(q,1)]+[(h,-1) for h in hs]:
             ring=np.asarray(ring,float); ring=ring if area(ring)>0 else ring[::-1]; n=len(ring); L=0
@@ -450,7 +451,7 @@ def banks(S,rel,cuts):
                 a,b=ring[i],ring[(i+1)%n]; l=np.linalg.norm(b-a)
                 if l<.05: continue
                 t=(b-a)/l; nn=np.array([-t[1],t[0]])*s; k=max(1,int(l/12)); u=np.linspace(0,1,k+1); p=a+(b-a)*u[:,None]; lz=lv(p) if callable(lv) else np.full(k+1,lv); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)+.14; o=p-nn*.02; face=np.stack([np.c_[o,lz-dp-.3],np.c_[o,top-.16]],1); uu=L+l*u
-                grid(g,face,I['ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
+                grid(g,face,I['fieldstone' if any(z.contains(Point((a+b)/2)) for z in Z_) else 'ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
                 for A,B in((0,1),(1,2),(2,3)): grid(g,np.stack([c_[A],c_[B]],1),I['stone'],smooth=False,flip=s<0,uv=np.stack([np.stack([uu,uu*0+A*.5],1),np.stack([uu,uu*0+A*.5+.5],1)],1))
                 L+=l
 def stack(h=3.,w=.95,mat='brickwall'):
@@ -486,7 +487,7 @@ MAKE['storeys']=storeys
 def cabin(w=7.,d=5.,h=2.6,foot=1.8,wall='bark',windows=2,door=True,over=.7):
     """small meditation house: rubble foot, log or plastered walls, framed windows, a low gabled roof of flat shingles"""
     S=H.Scene(); g=S.g('works'); H.ashlar(g,np.eye(4),-w/2-.06,w/2+.06,-d/2-.06,d/2+.06,-1.6,foot,'fieldstone','stone')
-    if wall=='bark': n=int(h/.22); [box(g,(0,0,foot+(k+.5)*h/n),(w-(.0 if k%2 else .07),d-(.0 if k%2 else .07),h/n),0,I['bark']) for k in range(n)]
+    if wall in('bark','timber'): n=int(h/.22); [box(g,(0,0,foot+(k+.5)*h/n),(w-(.0 if k%2 else .07),d-(.0 if k%2 else .07),h/n),0,I[wall]) for k in range(n)]
     else: box(g,(0,0,foot+h/2),(w,d,h),0,I[wall])
     for s in(-1,1):
         X=np.linspace(-w/2,w/2,windows+2)[1:-1]
@@ -494,7 +495,7 @@ def cabin(w=7.,d=5.,h=2.6,foot=1.8,wall='bark',windows=2,door=True,over=.7):
             if s<0 and door and i==len(X)//2: box(g,(x,s*(d/2+.03),foot+1.0),(1.0,.08,2.0),0,I['dark']); box(g,(x,s*(d/2+.35),foot-.1),(1.5,.7,.2),0,I['stone']); continue
             box(g,(x,s*(d/2+.02),foot+h*.56),(1.5,.10,1.05),0,I['white']); [box(g,(x+q*.34,s*(d/2+.045),foot+h*.56),(.60,.10,.85),0,I['pane']) for q in(-1,1)]
     for s in(-1,1): box(g,(s*(w/2+.02),0,foot+h*.56),(.10,1.2,.95),0,I['white']); box(g,(s*(w/2+.045),0,foot+h*.56),(.10,1.02,.77),0,I['pane'])
-    a,b,z=w/2+over,d/2+over,foot+h; r=b*.42; extrude(g,np.array([(-b,z-.10),(0,z+r-.02),(b,z-.10),(b,z+.10),(0,z+r+.18),(-b,z+.10)]),2*a,I['blackmetal'],T=T(rz=np.pi/2)); extrude(g,np.array([(-d/2,z-.05),(d/2,z-.05),(0,z+r*d/2/b-.05)]),w-.05,I['bark' if wall=='bark' else wall],T=T(rz=np.pi/2))
+    a,b,z=w/2+over,d/2+over,foot+h; r=b*.42; extrude(g,np.array([(-b,z-.10),(0,z+r-.02),(b,z-.10),(b,z+.10),(0,z+r+.18),(-b,z+.10)]),2*a,I['blackmetal'],T=T(rz=np.pi/2)); extrude(g,np.array([(-d/2,z-.05),(d/2,z-.05),(0,z+r*d/2/b-.05)]),w-.05,I[wall],T=T(rz=np.pi/2))
     return S,None,[]
 MAKE['cabin']=cabin
 def temple_bell(h=2.1):
@@ -514,3 +515,14 @@ def gutter(g,p,rel,w=.55):
     R=[]
     for o,h in((-w/2,-.1),(-w/2,.05),(w/2,.05),(w/2,.17),(w/2+.16,.17),(w/2+.16,-.1)): c=q+n*o; R.append(np.c_[c,rel.at(c[:,0],c[:,1])+h])
     for a,b,v0,v1 in((0,1,0,.1),(1,2,0,w),(2,3,0,.12),(3,4,0,.16),(4,5,0,.27)): grid(g,np.stack([R[a],R[b]]),I['ashlar'],uv=np.stack([np.c_[s,s*0+v0],np.c_[s,s*0+v1]]),flip=True)
+def rubble_bridge(l=12.,w=2.6,deep=2.4,arches=3,h=.95,cap='sand'):
+    """narrow garden bridge along y: field stone sides pierced by round arches, carried up as parapets under a plastered coping"""
+    def make(fine):
+        import place as PL
+        S=H.Scene(); g=S.g('far' if not fine else 'bridge'); W=T(rz=np.pi/2); a_=(l-1.6)/arches; aw=a_*.72; pr=[(-l/2,-deep)]
+        for i in range(arches): c=-l/2+.8+a_*(i+.5); t=np.linspace(np.pi,0,13 if fine else 7); pr+=[(c+np.cos(q)*aw/2,-deep+.35+np.sin(q)*min(aw/2,deep*.72)) for q in t]
+        for s in(-1,1): m=M(); extrude(m,np.array(pr+[(l/2,-deep),(l/2,h),(-l/2,h)]),.34,I['fieldstone'],T=T((s*(w/2-.17),0,0))@W); PL.metric(m); g.merge(m); box(g,(s*(w/2-.17),0,h+.07),(.50,l+.12,.15),0,I[cap])
+        m=M(); extrude(m,np.array(pr+[(l/2,-deep),(l/2,.05),(-l/2,.05)]),w-.7,I['fieldstone'],T=W); PL.metric(m); g.merge(m); box(g,(0,0,.06),(w-.68,l,.06),0,I[cap])
+        return S
+    return make(False),make(True),[pt('hongye',w/2,0,-.3,(1,0,0))]
+MAKE['rubble_bridge']=rubble_bridge
