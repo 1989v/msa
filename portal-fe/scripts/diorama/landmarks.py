@@ -119,6 +119,18 @@ def figure(kind,h,mat,pedestal,tris=16000):
         s.two(lambda q:L((q*.13,.06,.60),(q*.18,-.30,.585),.135,.125,.06)); s.two(lambda q:L((q*.185,-.31,.57),(q*.195,-.35,.12),.128,.165,.06)); E((0,-.24,.34),(.24,.12,.27),.09); m=(y<-.2)&(z<.6); s.d-=np.where(m,.010*np.abs(np.cos(x*46)),0).astype(np.float32); s.two(lambda q:E((q*.155,-.47,.085),(.062,.10,.040),.02))
         s.two(lambda q:L((q*.20,.06,1.10),(q*.33,-.02,.86),.088,.105,.05)); L((-.33,-.02,.86),(-.20,-.30,.80),.105,.080,.05); L((-.30,-.10,.78),(-.24,-.27,.62),.075,.10,.05); L((.33,-.02,.86),(.33,-.34,.95),.105,.075,.05); L((.35,-.10,.84),(.36,-.27,.70),.07,.10,.05); hand((.33,-.42,.99),1,1); bx((-.13,-.37,.84),(.105,.075,.016),.006,.006); [bx((-.13+q*.054,-.372,.858),(.048,.068,.006),.003,.004) for q in(-1,1)]
         E((0,-.06,1.06),(.075,.03,.075),.01); visage(s,1.345,.100,-.03); E((0,-.115,1.225),(.045,.03,.075),.02); L((0,-.02,1.40),(0,-.015,1.44),.112,.110,.015); E((0,.035,1.50),(.092,.078,.085),.02); s.two(lambda q:L((q*.04,.10,1.52),(q*.055,.115,1.63),.020,.012,.015)); s.u(np.maximum(np.abs(np.hypot(x,y+.02)-.70*0-.0)-.118,np.abs(z-1.40)-.018),.008)
+    elif kind=='seated':
+        # crossed legs, the right hand on the knee with its fingers down, the left hand open in the lap
+        E((0,-.06,.10),(.40,.29,.115),.05); s.two(lambda q:L((q*.16,-.02,.15),(q*.375,-.17,.115),.135,.112,.04)); L((.385,-.19,.105),(-.12,-.335,.085),.100,.066,.04); L((-.385,-.19,.105),(.10,-.30,.125),.100,.070,.035); E((-.02,-.365,.075),(.13,.042,.045),.02)
+        loft(s,[.06,.20,.34,.50,.66,.76,.84,.89],[.27,.235,.205,.215,.245,.250,.150,.070],[.21,.185,.155,.158,.170,.140,.095,.062],[.03,.02,.02,.012,.0,.0,.005,.0],0,.04); s.two(lambda q:E((q*.105,-.092,.635),(.115,.060,.075),.05)); s.two(lambda q:E((q*.245,.0,.745),(.092,.092,.082),.05))
+        L((-.27,0,.73),(-.345,-.03,.46),.074,.062,.03); L((-.345,-.03,.46),(-.300,-.285,.275),.060,.042,.03); E((-.300,-.318,.232),(.046,.024,.050),.015); [L((-.300+(i-1.5)*.021,-.334,.205),(-.300+(i-1.5)*.022,-.352,.112+.006*abs(i-1.4)),.0125,.0095,.006) for i in range(4)]; L((-.258,-.322,.225),(-.246,-.345,.165),.0125,.0095,.008)
+        L((.27,0,.73),(.350,-.02,.45),.082,.078,.03); L((.350,-.02,.45),(.105,-.265,.255),.068,.046,.03); E((.040,-.287,.234),(.090,.050,.026),.012); [L((-.02,-.258-.021*i,.243),(-.105+.008*abs(i-1.4),-.262-.020*i,.241),.0125,.0095,.006) for i in range(4)]; L((.02,-.245,.250),(-.045,-.250,.262),.012,.009,.008)
+        # the robe leaves the right shoulder bare: a band from the left shoulder across the chest, cloth over the left arm, a fan of folds between the legs
+        q=(z-.50)-(x+.215)*.62; w=np.clip((.86-z)/.05,0,1)*np.clip((z-.27)/.04,0,1)*np.clip((x+.235)/.02,0,1)*(y<.06); s.d-=(.011*w*np.clip(1-np.abs(q)/.022,0,1)).astype(np.float32); low=np.clip(-q/.02,0,1)*w; s.d-=(.0060*low*np.abs(np.cos(np.pi*(z-.62*x+.35*np.abs(x))/.046))**1.8).astype(np.float32)
+        m=np.clip((x-.23)/.03,0,1)*np.clip((.74-z)/.05,0,1)*np.clip((z-.24)/.04,0,1); s.d-=(.0075*m*np.abs(np.cos(np.pi*(z*.8+.55*y)/.050))**1.8).astype(np.float32); m=np.clip((np.abs(x)-.10)/.06,0,1)*np.clip((.235-z)/.03,0,1)*np.clip((z-.02)/.03,0,1)*(y<.05); s.d-=(.0070*m*np.abs(np.cos(np.pi*(z*.55+.30*np.abs(x)+.12*y)/.036))**1.8).astype(np.float32)
+        a=np.arctan2(x,-(y+.24)); r_=np.hypot(x,y+.24); E((0,-.365,.018),(.20,.115,.020),.012); m=(z<.06)*np.clip((.26-r_)/.03,0,1)*np.clip((r_-.05)/.03,0,1)*(y<-.30); s.d-=(.0080*m*np.abs(np.cos(a*7))**1.4).astype(np.float32); s.d=np.maximum(s.d,.002-z)
+        L((0,.0,.82),(0,-.006,.935),.076,.070,.025); [s.cut(np.maximum(np.abs(np.hypot(x,y+.004)-.076)-.006,np.abs(z-c+.10*y)-.003),.006) for c in(.868,.888,.908)]; visage(s,1.040,.121,-.022,1.4); s.two(lambda q:E((q*.048,-.112,1.040),(.030,.020,.013),.010)); E((0,-.092,.985),(.066,.040,.045),.03)
+        E((0,.006,1.108),(.127,.132,.088),.012); E((0,.016,1.203),(.064,.064,.050),.018); m=np.clip((z-1.080)/.012,0,1)+np.clip((y-.02)/.02,0,1)*np.clip((z-1.0)/.03,0,1); s.d-=(.0060*np.clip(m,0,1)*np.cos(x*170)*np.cos(y*170)*np.cos(z*170)).astype(np.float32)
     elif kind=='admiral':
         s.two(lambda q:loft(s,[.02,.14,.40,.66],[.085,.080,.105,.125],[.105,.085,.115,.135],[-.01,0,0,0],[q*.125,q*.12,q*.105,q*.085],.03)); s.two(lambda q:E((q*.13,-.085,.035),(.066,.125,.038),.02)); loft(s,[.30,.46,.66,.80,1.0,1.14,1.20],[.265,.245,.215,.195,.225,.205,.08],[.20,.185,.17,.155,.155,.13,.07],0,0,.04)
         w=np.clip((z-.32)/.03,0,1)*np.clip((1.10-z)/.03,0,1); s.d-=(.0065*w*np.clip(np.cos(z*150)*np.cos(np.arctan2(y,x)*22+np.floor(z*150/np.pi)*np.pi),0,1)).astype(np.float32); s.u(np.maximum(np.abs(np.hypot(x/.205,y/.165)-1)*.17-.014,np.abs(z-.80)-.026),.01); s.cut(np.maximum(np.maximum(np.abs(x)-.008,y),np.abs(z-.45)-.2),.01)
@@ -137,6 +149,7 @@ def figure(kind,h,mat,pedestal,tris=16000):
         S=H.Scene(); g=S.g('figure'); zz=0
         for w,d,hh,mt,sh in pedestal:
             if sh=='box': blk(g,-w/2,w/2,-d/2,d/2,zz-(2.5 if zz==0 else 0),zz+hh,mt,'slab' if mt=='granite' else mt)
+            elif sh=='octa': prism(g,ring_(8,w/2,np.pi/8),zz,zz+hh,mt,mt); [prism(g,ring_(6,.13)+c,zz,zz+hh,mt,mt) for c in ring_(8,w*.56,np.pi/8)]
             else: # lotus seat: two rows of petals
                 n=16; lathe(g,[(w*.36,zz),(w*.42,zz+hh*.5),(w*.42,zz+hh)],24,I['stone'])
                 for r0,r1,z0,z1,up in((.40,.50,.0,.46,-1),(.41,.52,.98,.50,1)):
@@ -146,7 +159,7 @@ def figure(kind,h,mat,pedestal,tris=16000):
                         grid(g,np.array(P_),I['stone'],flip=up<0)
             zz+=hh
         g.merge(body,T((0,0,zz),s=k)); out.append(S)
-    P=[pt('daejwa',pedestal[-1][0]*.2,-pedestal[-1][1]/2,zz-pedestal[-1][2]*.4)] if kind in('buddha','gwaneum') else [pt('jwadae',pedestal[-1][0]*.2,-pedestal[-1][1]/2,zz-pedestal[-1][2]*.4)]
+    P=[pt('daejwa',pedestal[-1][0]*.2,-pedestal[-1][1]/2,zz-pedestal[-1][2]*.4)] if kind in('buddha','gwaneum','seated') else [pt('jwadae',pedestal[-1][0]*.2,-pedestal[-1][1]/2,zz-pedestal[-1][2]*.4)]
     return out[0],out[1],P
 # ------------------------------------------------------------------ towers
 def lattice(g,r,z0,z1,n,step,mats,b=.2,c=.12):
@@ -282,6 +295,35 @@ def brickhall(w,d,h,rise=None,wall='brickred',roof='tile',bay=3.4,kind='arch',ww
 def watch(h=10.,r=1.9):
     S=H.Scene(); g=S.g('hall'); lathe(g,[(r,0),(r,h*.68)],8,I['brickred'],smooth=False,rot=np.pi/8); lathe(g,[(r*1.25,h*.68),(r*1.25,h*.72)],8,I['stone'],smooth=False,rot=np.pi/8); lathe(g,[(r*1.05,h*.72),(r*1.05,h*.9)],8,I['facade_glass'],smooth=False,rot=np.pi/8); lathe(g,[(r*1.5,h*.9),(.05,h*1.08)],8,I['tile'],smooth=False,rot=np.pi/8); return S,None,[]
 # ------------------------------------------------------------------ contemporary buildings
+def grotto(r=3.55,h=7.9,buddha=3.35,rx=9.4,ry=8.8,top=9.6,reach=7.2,gate=1.72):
+    """domed stone chamber under a grass mound, entered through a short passage (toward -y): the main image on its lotus seat, slabs round the wall, niches above them, a dome tied with projecting stones, a lotus halo behind the head"""
+    fr,ne,_=figure('seated',buddha,'stone',[[3.5,3.5,.42,'granite','lotus'],[2.3,2.3,.50,'granite','octa'],[2.9,2.9,.62,'granite','lotus']],16000); out=[]; seat=1.54
+    for S in(fr,ne):
+        g=S.g('cave'); a0=np.arcsin(gate/r); A=np.linspace(-np.pi/2+a0,1.5*np.pi-a0,31); arc=lambda R,z:np.c_[np.cos(A)*R,np.sin(A)*R,np.full(len(A),z)]; st=I['granite']
+        for z0,z1,R in((0,.95,r-.10),(.95,3.55,r),(3.55,3.8,r-.14),(3.8,5.3,r+.05)):
+            for i in range(0,30,2): grid(g,np.stack([arc(R,z0)[i:i+3],arc(R,z1)[i:i+3]]),st,smooth=False,rnd=rng.random(),flip=False)
+        for z,R0,R1 in((.95,r-.10,r),(3.55,r-.14,r),(3.8,r+.05,r-.14)): grid(g,np.stack([arc(R0,z),arc(R1,z)]),st,smooth=False,flip=z<1)
+        full_=np.linspace(-np.pi/2,1.5*np.pi,33); D=np.linspace(0,1,7); dome=[np.c_[np.cos(full_)*(r+.05)*np.cos(t*np.pi/2*.93),np.sin(full_)*(r+.05)*np.cos(t*np.pi/2*.93),np.full(33,5.3+(h-5.3)*np.sin(t*np.pi/2*.93)/np.sin(np.pi/2*.93))] for t in D]
+        for k in range(6):
+            for i in range(0,32,2): grid(g,np.stack([dome[k][i:i+3],dome[k+1][i:i+3]]),st,smooth=False,rnd=rng.random())
+            if k in(1,2,3):
+                for i in range(0,32,3): c=dome[k+1][i]; w=M(); plain_box(w,(0,0,0),(.34,.62,.30),st,rng.random(),0,frame(c*[.965,.965,1],(-np.sin(full_[i]),np.cos(full_[i]),0),(np.cos(full_[i]),np.sin(full_[i]),0),(0,0,1))); g.merge(w)
+        m=M(); lathe(m,[(1.12,0),(1.12,.10),(.80,.13),(.76,.08),(.0,.09)],24,st); q=T((0,r-.12,seat+buddha*.86),rx=np.pi/2); g.merge(m,q)
+        for i in range(16): t=i*np.pi/8; n=M(); lathe(n,[(.17,0),(.13,.05),(.0,.07)],7,st); g.merge(n,q@T((np.cos(t)*.97,np.sin(t)*.97,.10),rz=t,s=(1,.8,1)))
+        m=M(); lathe(m,[(.0,-.10),(.75,-.06),(.95,.06),(.95,.3)],16,st); g.merge(m,T((0,0,h-.02)))
+        for q_ in(-1,1): blk(g,min(q_*gate,q_*(gate+.5)),max(q_*gate,q_*(gate+.5)),-reach,-np.sqrt(r*r-gate*gate)+.12,-.6,4.35,'granite','slab'); octagon_(g,q_*(gate-.32),-r+.35,3.85,st)
+        blk(g,-gate-.5,gate+.5,-reach,-np.sqrt(r*r-gate*gate)+.3,4.35,4.8,'granite','slab'); blk(g,-gate,gate,-r+.02,-r+.68,3.85,4.35,'granite','slab'); prism(g,np.r_[ring_(24,r+.2)],-.6,.0,'granite','slab'); blk(g,-gate,gate,-reach,-r+.3,-.6,.0,'granite','slab')
+        a=np.linspace(0,2*np.pi,49); Pz=[np.c_[np.cos(a)*rx*u,np.sin(a)*ry*u,np.full(49,-.8+(top+.8)*max(0.,1-min(u,1)**2.05)**.92-(3.4 if u>1.1 else 0))] for u in np.r_[1.3,np.linspace(1.04,0,15)]]; V=np.array(Pz); n=49; F=[]
+        for i in range(len(V)-1):
+            for j in range(n-1):
+                c=(V[i,j]+V[i+1,j]+V[i,j+1]+V[i+1,j+1])/4
+                if not(c[1]<-r*.7 and abs(c[0])<gate+.45 and c[2]<4.6): F.append([i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j])
+        S.g('mound').add(V.reshape(-1,3),F,None,I['lawn'],.5,True); out.append(S)
+    P=[pt('bonjonbul',.25,-.75,seat+buddha*.52),pt('daejwa',.4,-1.35,seat-.3),pt('gwangbae',.9,r-.3,seat+buddha*.86+.6),pt('bongto',2.6,-ry*.62,5.6)]
+    return out[0],out[1],P
+def octagon_(g,x,y,h,mat):
+    """eight-sided stone pillar with a lotus band at mid height"""
+    m=M(); lathe(m,[(.44,0),(.44,.22),(.27,.30),(.27,h*.44),(.36,h*.47),(.36,h*.53),(.27,h*.56),(.27,h-.22),(.42,h-.08),(.42,h)],8,mat,rot=np.pi/8,smooth=False); g.merge(m,T((x,y,0)))
 def field(ring,cell,f,mat,bottom=0.,rnd=.3,under=None):
     """height field over an outline: f(distance to the edge / largest distance, x, y) -> z"""
     q=np.asarray(ring,np.float32); lo=q.min(0)-cell*2; n=np.ceil((q.max(0)-lo)/cell).astype(int)+3; m=np.zeros((n[1],n[0]),np.uint8); cv2.fillPoly(m,[np.round((q-lo)/cell*16).astype(np.int32)],1,cv2.LINE_8,4); D=distance_transform_edt(m)*cell; t=D/D.max(); X,Y=np.meshgrid(lo[0]+np.arange(n[0])*cell,lo[1]+np.arange(n[1])*cell); Z=f(t,X,Y,D); g=M(); ix=np.full(m.shape,-1); k=D>0; e=cv2.dilate(k.astype(np.uint8),np.ones((3,3),np.uint8))>0; ix[e]=np.arange(e.sum()); V=np.c_[X[e],Y[e],np.where(k,Z,bottom)[e]]; F=[]; o=~k[e]; A_=q.astype(float); B_=np.roll(A_,-1,0); d=B_-A_; pp=V[o][:,None,:2]; t_=np.clip(((pp-A_)*d).sum(2)/np.maximum((d*d).sum(1),1e-9),0,1); c_=A_+d*t_[...,None]; j_=np.argmin(((pp-c_)**2).sum(2),1); V[o,:2]=c_[np.arange(len(j_)),j_]

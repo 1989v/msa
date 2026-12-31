@@ -38,10 +38,14 @@ class Relief:
     def settle(s,cell=12.):
         """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
         ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
-    def water(s,gr,cover):
+    def water(s,gr,cover,sea=None):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)
         if not w.any(): return
+        if sea is not None:   # the sea lies at zero, and so does the shore next to it, unless a height was given for it
+            hold=np.zeros(w.shape,bool)
+            for x,y,r_ in sea: hold|=np.hypot(E-x,N-y)<r_
+            s.Z=np.where(w|(maximum_filter(w,3)&~hold),-s.z0,s.Z); return
         lo=minimum_filter(np.where(w,s.Z,1e6),max(3,int(110/s.step)|1)); q=np.where(w,lo,0); g=55/s.step; s.Z=np.where(w,gaussian_filter(q,g)/np.maximum(gaussian_filter(w.astype(float),g),1e-3),s.Z)
     def level(s,q,near=20.,far=42.):
         """the bank of a dressed pond is level: bring the ground round its outline to one height"""
@@ -103,10 +107,18 @@ def horizon(S,rel,R,far=FAR,seed=1):
 W_=dict(motorway=14,trunk=14,primary=13,primary_link=6,secondary=11,secondary_link=6,tertiary=8.5,tertiary_link=5,residential=5.5,living_street=5,unclassified=5.5,service=4,construction=5,track=3)
 F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
+def sea_side(lines,R):
+    """outlines of the sea in the detailed square: whatever lies to the right of the mapped coastline"""
+    from shapely.geometry import LineString,Point,box; from shapely.ops import unary_union,polygonize
+    C=[LineString(l['line']) for l in lines if l['kind']=='coastline']; sq=box(-R-60,-R-60,R+60,R+60); out=[]
+    for g in polygonize(unary_union([sq.exterior]+[c.intersection(sq) for c in C])):
+        p=g.representative_point(); c=min(C,key=p.distance); s=c.project(p); a,b=np.array(c.interpolate(max(0,s-.5)).coords[0]),np.array(c.interpolate(min(c.length,s+.5)).coords[0]); d,v=b-a,np.array(p.coords[0])-(a+b)/2
+        if d[0]*v[1]-d[1]*v[0]<0: out.append(np.array(g.exterior.coords)[:-1])
+    return out
 class Ground:
     """signed distances of road, planting, water, paving and bare soil, plus open-sky visibility"""
     def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=()):
-        s.px,s.R=px,R; hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane','pond')}
+        s.px,s.R,s.sea=px,R,'sea' in (x or {}); hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane','pond')}
         for q in soil: cv2.fillPoly(M['soil'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         yard=M['soil'].copy(); ex=(x or {}).get('areas',[])   # a walk across an earthen yard leaves no mark; on grass it is bare earth
         for a in ex:
@@ -120,6 +132,7 @@ class Ground:
             if grass is True: t=big(up('tree',1.6))>.5; M['meadow']|=t.astype(np.uint8); M['green']|=t.astype(np.uint8)
             M['soil']|=(big(up('built',2.4))<.36).astype(np.uint8)  # open country is bare earth, not paving
             M['soil']|=(big(up('bare',2))>.6).astype(np.uint8)
+            if 'sea' in (x or {}): M['water'][:]=0; [cv2.fillPoly(M['water'],[P(np.asarray(q,float))],1,cv2.LINE_8,4) for q in x['sea']]
             M['forest'][M['water']>0]=0; M['green'][M['water']>0]=0
         for a in sorted(d['areas'],key=lambda a:a['kind']=='water'):
             k='soil' if a['kind']=='plaza' and any(cv2.pointPolygonTest(np.asarray(z,np.float32).reshape(-1,1,2),tuple(map(float,ring(a['ring']).mean(0))),False)>=0 for z in heritage) else dict(grass='green',forest='green',park='green',garden='green',wood='green',water='water',plaza='paved',parking='road',sand='soil',beach='soil').get(a['kind'],'green'); q=[P(ring(a['ring']))]+[P(ring(h)) for h in a.get('holes',[])]; cv2.fillPoly(M[k],q,1,cv2.LINE_8,4)
@@ -150,7 +163,7 @@ class Ground:
         f=s.f; P=lambda q:np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*f*16).astype(np.int32)
         for q,h,dry in L:
             m=np.zeros((s.hi,s.hi),np.uint8); cv2.fillPoly(m,[P(np.asarray(v)) for v in [q]+list(h)],1,cv2.LINE_8,4)
-            near=distance_transform_edt(m==0)/f; s.M['water'][near<(3 if dry else 14)]=0   # land cover seen from space spills over the edge
+            near=distance_transform_edt(m==0)/f; s.M['water'][near<(0 if s.sea else 3 if dry else 14)]=0   # land cover seen from space spills over the edge
             if not dry: s.M['water'][near<.4]=s.M['pond'][near<.4]=1
             else: s.M['soil'][m>0]=1; s.M['paved'][m>0]=0; s.M['green'][m>0]=0; s.M['lane'][near<.5]=1
         s.planes()
@@ -289,6 +302,25 @@ def outcrops(S,rel,gr,R,rings,seed=4):
         m=field(q,cell,f,'slabrock',-9999.)
         for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.6
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*f_*16).astype(np.int32)]; [cv2.fillPoly(gr.M[k],z,v,cv2.LINE_8,4) for k,v in(('green',0),('forest',0),('meadow',0),('soil',1))]
+    gr.planes()
+def reef(S,rel,gr,R,rings,seed=6,cell=1.05):
+    """shore rock broken along its joints: blocks of two sizes, each with its own height and tilt, sinking into the water at the rim. The outline comes from the coastline, the blocks are not surveyed"""
+    from landmarks import field
+    from scipy.spatial import cKDTree
+    r=np.random.default_rng(seed)
+    for q in rings:
+        q=np.clip(np.asarray(q,float),-R+5,R-5); a=abs(area(q)); lo,hi=q.min(0)-3,q.max(0)+3
+        if a<20: continue
+        P_=[r.uniform(lo,hi,(max(3,int(np.prod(hi-lo)/s)),2)) for s in(46.,7.5)]; K=[cKDTree(p) for p in P_]; up=[r.normal(0,1,len(p)) for p in P_]; tilt=[r.normal(0,1,(len(p),2)) for p in P_]
+        def f(t,X,Y,D):
+            z=rel.at(X,Y); e=np.clip(D/6.5,0,1)**.7; c=np.c_[X.ravel(),Y.ravel()]; h=0
+            for k,p,u,g,w,sl,gap in zip(K,P_,up,tilt,(.95,.42),(.10,.16),(1.1,.38)): d,i=k.query(c,2); o=c-p[i[:,0]]; h=h+w*u[i[:,0]]+sl*(g[i[:,0]]*o).sum(1)-w*.8*np.clip(1-(d[:,1]-d[:,0])/gap,0,1)
+            return z-.9*(1-e)+e*np.maximum(.3,1.25+np.reshape(h,X.shape))
+        q=q+[1e-3,0]; m=field(q,cell,f,'searock',-9999.); m.sm=[False]*len(m.sm)
+        for p in m.v: k=p[:,2]!=-9999.; p[k]+=r.uniform(-.42,.42,(int(k.sum()),3))*[cell,cell,.12]   # the grid must not show in the breaks
+        for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.8
+        S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
+        for k,v in(('green',0),('forest',0),('meadow',0),('paved',0),('soil',1)): gr.M[k][land_>0]=v
     gr.planes()
 def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
     """simplified buildings on built-up land outside the detailed square"""

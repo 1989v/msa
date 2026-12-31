@@ -19,7 +19,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vec3 f=d; f.z=max(f.z,0.); f=normalize(f); vec3 u,v; tBasis(d,u,v); vec2 h=tHalf(abs(d.z))*1.04; vQ3=C+u*position.x*h.x+v*position.y*h.y; vCorner=position.xy*.5+.5;
  float r=fract(sin(dot(im[3].xyz,vec3(12.99,78.23,37.7)))*4375.5); vWhich=vec4(tGrid(f),flatView?1.:0.,r); vTo=im; vDepth=flatView?vec2(projectionMatrix[2][2],projectionMatrix[3][2]):vec2(projectionMatrix[2][2],projectionMatrix[3][2]); transformed=vQ3;
  // A picture holds no detail for an eye among the leaves: a crown this near is left out.
- if(!flatView&&length((vEye-C)/vec3(uTree.yy,.5))<1.25*uTree.z) transformed=vec3(0.); }`;
+ if(!flatView&&length((vEye-C)/vec3(uTree.yy,.5))<1.8*uTree.z) transformed=vec3(0.); }`;
 const fragmentHead = /* glsl */ `
 uniform vec3 uTree; uniform sampler2D uPicture,uShape; uniform float uShot; varying vec3 vQ3; flat varying vec3 vEye; flat varying vec4 vWhich; flat varying mat4 vTo; flat varying vec2 vDepth; varying vec2 vCorner;
 ${FRAMES}

@@ -21,46 +21,6 @@
   "face": -90
  },
  {
-  "name": "조계사",
-  "precinct": [
-   "way/223157537"
-  ],
-  "style": "sa",
-  "modern": [
-   "한국불교역사문화기념관"
-  ],
-  "halls": {
-   "대웅전": {
-    "bays": [
-     7,
-     4
-    ],
-    "roof": "pal",
-    "steps": 3,
-    "orn": 3,
-    "front": "DDDDDDD",
-    "back": "DDDDDDD",
-    "side": "D",
-    "base": 1.4,
-    "col": 6.2
-   },
-   "일주문": {
-    "bays": [
-     3,
-     1
-    ],
-    "roof": "mat",
-    "steps": 3,
-    "front": "O",
-    "back": "O",
-    "side": "O",
-    "base": 0.2,
-    "col": 4.6
-   }
-  },
-  "face": -90
- },
- {
   "name": "남산골한옥마을",
   "precinct": [
    "relation/5498014"
@@ -86,28 +46,6 @@
     "base": 1.0
    }
   },
-  "face": -90
- },
- {
-  "name": "해동용궁사",
-  "precinct": [
-   "way/382701819"
-  ],
-  "style": "sa",
-  "halls": {
-   "해동용궁사": {
-    "bays": [
-     5,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "front": "DDDDD",
-    "back": "W",
-    "side": "W"
-   }
-  },
-  "soil": false,
   "face": -90
  },
  {
@@ -696,36 +634,6 @@
   "face": -90
  },
  {
-  "name": "동화사",
-  "around": [
-   [
-    35.9931,
-    128.7037,
-    210
-   ]
-  ],
-  "style": "sa",
-  "soil": false,
-  "halls": {
-   "대웅전": {
-    "bays": [
-     3,
-     3
-    ]
-   },
-   "봉서루": {
-    "bays": [
-     5,
-     3
-    ]
-   }
-  },
-  "modern": [
-   "Dongwhasa Templestay Lodging"
-  ],
-  "face": -90
- },
- {
   "name": "신흥사",
   "around": [
    [
@@ -1167,34 +1075,6 @@
     "back": "W",
     "side": "W",
     "base": 1.0
-   }
-  },
-  "face": -90
- },
- {
-  "name": "석굴암",
-  "around": [
-   [
-    35.794789,
-    129.349253,
-    24
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "석굴암": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "mat",
-    "steps": 2,
-    "orn": 0,
-    "front": "WDW",
-    "back": "N",
-    "side": "W",
-    "base": 0.9
    }
   },
   "face": -90

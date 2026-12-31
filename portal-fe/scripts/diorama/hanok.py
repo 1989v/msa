@@ -294,7 +294,7 @@ def build(h):
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
         if t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
         elif t.h.core and t.lower0: pass
-        elif 'O' not in letters(t.h)(0,1) and 'R' not in letters(t.h)(0,1): 
+        elif 'O' not in letters(t.h)(0,1)+(t.h.front or '') and 'R' not in letters(t.h)(0,1): 
             for sx,sy in((1,0),(0,1)): 
                 for s in(-1,1): t.N==4 and box(g,(sx*s*(t.h.w/2-.5),sy*s*(t.h.d/2-.5),(t.z0+t.zc1)/2),(t.h.w-1 if sy else .05,t.h.d-1 if sx else .05,t.h.col),0,I['dark'])
     S.tiers=T_; libs(S); return curve(S,h) if h.bend else S

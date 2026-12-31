@@ -1,0 +1,26 @@
+{
+ "name": "조계사",
+ "origin": {"lat": 37.5739784579, "lon": 126.9827509785},
+ "precinct": ["way/223157537"],
+ "zones": [[[-22, 40], [0, 42], [2, 64], [-24, 62]]],
+ "style": "sa",
+ "soil": false,
+ "modern": ["한국불교역사문화기념관"],
+ "face": -87,
+ "slab": [[[-110.35, -55.62], [-46.43, -52.27], [-48.27, -17.31], [-112.18, -20.66]]],
+ "yard": [[[-120.02, -62.13], [-40.13, -57.94], [-44.0, 15.95], [-123.89, 11.77]]],
+ "works": [
+  {"id": "jgs-stupa", "name": "진신사리탑", "make": "tower9", "at": [-83.09, -31.16], "turn": -87, "args": {"h": 15.0, "n": 10, "r": 1.25}},
+  {"id": "jgs-lan1", "name": "석등", "make": "lantern", "at": [-90.24, -28.53], "turn": -87, "args": {"h": 3.0, "base": 1.4}},
+  {"id": "jgs-stele", "name": "사적비", "make": "stele", "at": [-51.53, -31.51], "turn": -87, "args": {"h": 2.6}}
+ ],
+ "trees": [[-65.51, -32.24, "broadleaved", 2.3], [-54.9, -7.7, "needleleaved", 1.35], [-104, -46, "broadleaved", 1.0], [-44, -20, "broadleaved", 0.8], [4, 38, "broadleaved", 1.4]],
+ "halls": {
+  "way/432721256": {"bays": [7, 4], "name": "대웅전", "roof": "pal", "steps": 3, "orn": 5, "turn": -87, "front": "DDDDDDD", "back": "DDDDDDD", "side": "D", "base": 1.5, "col": 6.0},
+  "way/446665399": {"bays": [9, 3], "name": "극락전", "roof": "pal", "two": true, "steps": 2, "orn": 2, "turn": -12, "front": "DDDDDDDDD", "back": "W", "side": "W", "base": 0.9, "col": 4.0},
+  "way/446665401": {"bays": [3, 1], "name": "일주문", "roof": "mat", "steps": 3, "turn": 3, "front": "O", "back": "O", "side": "O", "base": 0.3, "col": 5.0, "stair": 0},
+  "way/446665397": {"bays": [8, 2], "roof": "mat", "turn": 98, "front": "DDDDDDDD", "back": "W", "side": "W", "paint": "plain"},
+  "way/1556525671": {"bays": [3, 3], "roof": "pal", "turn": -12, "front": "DDD", "back": "W", "side": "W", "paint": "plain"},
+  "way/471352768": {"bays": [5, 3], "name": "우정총국", "roof": "pal", "steps": 1, "turn": -85, "front": "DDDDD", "back": "D", "side": "D", "base": 1.0}
+ }
+}
