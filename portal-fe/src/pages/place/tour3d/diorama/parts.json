@@ -52,6 +52,7 @@
   "sangnyun": ["상륜부", "相輪部", "Finial", "탑 꼭대기의 장식 부분입니다.", "The finial at the top of a pagoda."],
   "daejwa": ["대좌", "臺座", "Lotus pedestal", "불상을 올려놓는 받침입니다. 연꽃잎을 둘러 새기는 경우가 많습니다.", "The base a Buddha image stands on, often ringed with carved lotus petals."],
   "jwadae": ["좌대", "座臺", "Pedestal", "동상을 올려놓는 돌 받침입니다.", "The stone base that carries the statue."],
+  "skydeck": ["전망대", "展望臺", "Observatory", "98층부터 100층까지 이어진 전망대입니다. 맨 위층은 바다에서 384미터쯤 되는 높이에 있습니다.", "The observatory on floors 98 to 100. The top floor lies about 384 metres above the sea."],
   "jeonmang": ["전망층", "展望層", "Observation level", "바깥을 내려다보는 층입니다. 둘레를 유리로 둘렀습니다.", "The floor for looking out over the city, glazed all the way around."],
   "jeonpatap": ["송신탑", "送信塔", "Broadcast mast", "방송 전파를 내보내는 철탑입니다. 전망대 위에 서 있습니다.", "The steel mast above the observation levels that sends out broadcast signals."],
   "deungnong": ["등롱", "燈籠", "Lantern room", "등대 꼭대기에서 등명기를 감싸는 유리 방입니다.", "The glazed room at the top of a lighthouse that houses the light."],
