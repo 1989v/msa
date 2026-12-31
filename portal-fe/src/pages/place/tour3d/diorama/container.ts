@@ -50,6 +50,8 @@ export interface PackHeader {
   town?: boolean;
   /** The grass is left to grow in tufts, as on a windy hill by the sea. */
   meadow?: boolean;
+  /** The turf is mown lawn: it varies less from place to place than a meadow. */
+  mown?: boolean;
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: Int16Array };
   /** Lengths of the drawing records of ordinary buildings and of walls, see drawn.ts. */

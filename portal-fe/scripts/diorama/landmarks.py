@@ -818,6 +818,7 @@ import clinic; MAKE.update(clinic.MAKE)
 import cheongnam,presidents,fishpond,drive; MAKE.update(cheongnam.MAKE); MAKE.update(drive.MAKE); MAKE.update(presidents.MAKE); MAKE.update(fishpond.MAKE)
 import garden; MAKE.update(garden.MAKE)
 import cape; MAKE.update(cape.MAKE)
+import mounds; MAKE.update(mounds.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))

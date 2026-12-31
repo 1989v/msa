@@ -98,7 +98,7 @@ def nation_hall(flags=True):
         # ridges
         S_=np.array([(-.80,-1.0),(.80,-1.0),(.80,1.55),(1.0,1.60),(1.0,2.35),(-1.0,2.35),(-1.0,1.60),(-.80,1.55)]); C=skin(np.linspace(-44.5,44.5,15),1.)*[1,0,1]; sweep(g,S_,C,I['white']); [face(g,np.stack([C+[0,e*1.35,-.95],C+[0,e*1.35,-.15],C+[0,e*.7,.05]]),'tilecj',(0,e,.4)) for e in(-1,1)]
         for e in(-1,1):
-            c=skin(e*48.6,1.); box(g,(c[0],0,c[2]+1.1),(9.0,2.3,5.2),0,I['white']); box(g,(c[0]-e*.2,0,c[2]+3.85),(8.0,1.5,.35),0,I['white']); lathe_m=M(); lathe(lathe_m,[(1.15,0),(1.15,.35)],14,I['concrete']); g.merge(lathe_m,frame((e*53.0,0,c[2]+2.5),(0,1,0),(0,0,1),(1,0,0)) if e>0 else frame((e*53.0-.35,0,c[2]+2.5),(0,1,0),(0,0,1),(1,0,0)))
+            c=skin(e*48.6,1.); box(g,(c[0],0,c[2]+.7),(9.0,2.3,4.4),0,I['white']); box(g,(c[0]-e*.2,0,c[2]+3.03),(8.0,1.5,.30),0,I['white']); lathe_m=M(); lathe(lathe_m,[(1.15,0),(1.15,.35)],14,I['concrete']); g.merge(lathe_m,frame((e*53.0,0,c[2]+1.7),(0,1,0),(0,0,1),(1,0,0)) if e>0 else frame((e*53.0-.35,0,c[2]+1.7),(0,1,0),(0,0,1),(1,0,0)))
             for s in(-1,1):
                 k=np.array([1,-s,1.]) if s>0 else np.ones(3); q=np.linspace(.085,.985,12); C=skin(e*SPAN,q)*k; sweep(g,np.array([(-.72,-.5),(.72,-.5),(.72,1.35),(.88,1.42),(.88,1.95),(-.88,1.95),(-.88,1.42),(-.72,1.35)]),C,I['white'],smooth=False); a=C[0]; box(g,(a[0],a[1]+s*.45,a[2]+.85),(1.9,1.5,2.5),0,I['white']); box(g,(a[0],a[1]+s*1.5,a[2]+.35),(1.5,.9,1.3),0,I['white'])
         # gables: a dark board with a window high under the ridge, open below
@@ -347,20 +347,4 @@ def museum_office(w=30.,d=12.,h=4.,floors=1,wall='white',door=0.,plant=1):
         for k in range(floors): z=h*k+h*.56; box(g,(0,-y-.01,z),(L-1.6,.08,h*.42),0,I['glass'],T=W); [box(g,(-L/2+.8+st*i,-y-.05,z),(.12,.16,h*.42),0,I[wall],T=W) for i in range(n+1)]; box(g,(0,-y-.08,z-h*.22),(L-1.3,.24,.12),0,I['concrete'],T=W)
     box(g,(door,-d/2-.10,1.35),(3.4,.24,2.7),0,I['dark']); [box(g,(door+u,-d/2-.26,1.35),(.10,.10,2.7),0,I['steel']) for u in(-1.65,-.55,.55,1.65)]; box(g,(door,-d/2-1.1,3.05),(5.2,2.4,.30),0,I['concrete']); [rod(g,(door+u,-d/2-2.1,0),(door+u,-d/2-2.1,2.95),.09,'steel',6) for u in(-2.3,2.3)]; box(g,(door,-d/2-1.2,-.4),(5.4,2.6,1.),0,I['slab'])
     [box(g,(w*(-.3+.32*i),d*.12,z1+1.25),(w*.13,d*.26,1.3),0,I['concrete']) for i in range(plant)]; return S,None,[]
-def stone_lawn(w=40.,l=150.,n=1200,seed=5,keep=()):
-    """dark flat stones let into a lawn, no two alike in size. keep: x0, x1, y0, y1 of patches without stones"""
-    F,N=H.Scene(),H.Scene(); r=np.random.default_rng(seed); at=[]
-    while len(at)<n:
-        x,y=r.uniform(-w/2,w/2),r.uniform(-l/2,l/2)
-        if not any(a<x<b and c<y<d for a,b,c,d in keep): at.append((x,y,r.uniform(.55,1.25),r.uniform(.6,1.),r.uniform(0,6.28)))
-    for S,fine in((F,False),(N,True)):
-        q=np.random.default_rng(seed)
-        for k in range(5):
-            m=M(); c=9 if fine else 6; a=np.sort((np.arange(c)+q.uniform(-.3,.3,c))/c*2*np.pi); R=q.uniform(.40,.58,c); P_=np.c_[R*np.cos(a),R*np.sin(a)]
-            if fine: prism(m,P_,-.10,.035,'slate','slate')
-            else: poly3(m,np.c_[P_,np.full(c,.035)],'slate')
-            S.lib[f'st{k}']=('m',m)
-        S.g('b').add(np.array([(0,0,-.5),(.01,0,-.5),(0,.01,-.5)]),[[0,1,2]],None,I['slate'],.5)
-        for i,(x,y,k,e,t) in enumerate(at): A_=T((x,y,0),rz=t); A_[:3,0]*=k; A_[:3,1]*=k*e; S.put(f'st{i%5}',A_)
-    return F,N,[]
-MAKE=dict(nation_hall=nation_hall,nation_tower=nation_tower,exhibition=exhibition,domed_theatre=domed_theatre,open_theatre=open_theatre,flag_field=flag_field,taegeuk_bridge=taegeuk_bridge,sails=sails,long_gate=long_gate,transport=transport,museum_office=museum_office,stone_lawn=stone_lawn,glass_way=glass_way,ruin=ruin,broken_columns=broken_columns)
+MAKE=dict(nation_hall=nation_hall,nation_tower=nation_tower,exhibition=exhibition,domed_theatre=domed_theatre,open_theatre=open_theatre,flag_field=flag_field,taegeuk_bridge=taegeuk_bridge,sails=sails,long_gate=long_gate,transport=transport,museum_office=museum_office,glass_way=glass_way,ruin=ruin,broken_columns=broken_columns)

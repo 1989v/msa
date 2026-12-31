@@ -70,6 +70,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uSea.value = header.sea ? 1 : 0;
   surface.uniforms.uTown.value = header.town ? 1 : 0;
   surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
+  surface.uniforms.uMown.value = header.mown ? 1 : 0;
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();

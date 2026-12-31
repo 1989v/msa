@@ -123,6 +123,7 @@ def finish(S,v):
     if v.get('paint')=='stone': m.update({k:'granite' for k in P.MATS if k.startswith(('red','green','blue','chang','dori','pyeong','ikg','pyend','sal','arm','raf','buy','eaveband','pine'))}); m.update({k:'granite' for k in('gaepan','pobyeok','tongue','pink','bongdu','ancho','palm','chak','chunyeo','dorend','armtop','leaf','soro','armund','judu','chunside','brband','wingband','orange','plaster','wood')}); m.update(soffit='concrete',soffitpat='concrete',edgewhite='white',door_leaf='glass',door_leafs='glass',door_trans='glass',door_win='glass',paper='glass',plank='bark',brickwall='granite',brick='granite',wedge='granite',wood=v.get('gable') or 'granite')
     if v.get('wood')=='old': m.update(pine='timber',pinewall='plaster',plank='timber',brickwall=v.get('foot','brickwall'))
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
+    if v.get('leaf')=='jade': m.update(door_leaf='jadeleaf',door_leafs='jadeleaf',door_trans='jadetrans')
     if v.get('wood')=='new': m.update(plank='pine',pinewall='plaster')
     if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
@@ -242,7 +243,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade','pineneedle')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]
