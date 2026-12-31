@@ -229,6 +229,9 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         bx(a,b,co+.02,z0+.62,z0+.70,.10,gr); bx(a,b,co,z0,z0+.10,.14,red); bx(a,b,co,z0+.12,z0+.40,.05,gr)
         for x in np.arange(a+.1,b,.55): bx(x-.03,x+.03,co+.03,z0+.1,z0+.64,.06,red)
         return
+    if c=='J':   # window of a modern hall in stone: a masonry wall, two bronze lattice leaves in its middle and a transom above them
+        h=z1-z0; u,v=a+(b-a)*.17,b-(b-a)*.17; p,m,q=z0+max(.3,h*.09),z0+h*.72,z1-h*.07; bx(a,b,co,z0,p,.30,'granite'); bx(a,u,co,p,z1,.26,'granite'); bx(v,b,co,p,z1,.26,'granite'); bx(u,v,co,q,z1,.26,'granite'); bx(u,v,co,m,m+h*.05,.28,'granite'); w=(v-u)/2
+        S.put('grille',[W@frame((u+(i+.5)*w,-co-.02,l),(w,0,0),(0,1,0),(0,0,k-l)) for i in(0,1) for l,k in((p,m),)]); S.put('transom',[W@frame(((u+v)/2,-co-.02,m+h*.05),(v-u,0,0),(0,1,0),(0,0,q-m-h*.05))]); return
     if c=='V':   # library wall: slatted openings in two rows for air
         bx(a,b,co,z0,z0+.16,.2,red); H=z1-z0-.16
         for lo,hi in((.10,.40),(.52,.92)):
@@ -376,6 +379,17 @@ def cluster(n,col):
 def panel(mat):
     """unit door leaf: x -0.5..0.5, z 0..1"""
     m=M(); m.add([(-.5,-.035,0),(.5,-.035,0),(.5,-.035,1),(-.5,-.035,1)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.5); m.add([(-.5,.035,0),(.5,.035,0),(.5,.035,1),(-.5,.035,1)],[[3,2,1,0]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.5); return m
+def grille(cells=5,ratio=2.7):
+    """window leaf with a slanting lattice of thin bars in front of the glass: x -0.5..0.5, z 0..1. ratio: height over width once it is placed"""
+    m=M(); e=.05; f=e/ratio; m.add([(-.5,.02,0),(.5,.02,0),(.5,.02,1),(-.5,.02,1)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['glass'],.5)
+    for x0,x1,z0,z1 in((-.5,-.5+e,0,1),(.5-e,.5,0,1),(-.5+e,.5-e,0,f),(-.5+e,.5-e,1-f,1)): box(m,((x0+x1)/2,-.01,(z0+z1)/2),(x1-x0,.07,z1-z0),0,I['bronze'])
+    d=1/cells/ratio; X,t=.5-e,.011*1.414/ratio*1.6
+    for s in(-1,1):
+        for c in np.arange(-.5/ratio,1+.5/ratio,d):
+            x=np.array([-X,X]); z=c+s*x/ratio; k=[(f-c)*ratio*s,(1-f-c)*ratio*s]; x=np.clip(x,max(-X,min(k)),min(X,max(k)))
+            if x[1]-x[0]<.04: continue
+            z=c+s*x/ratio; m.add([(x[0],-.012,z[0]-t),(x[1],-.012,z[1]-t),(x[1],-.012,z[1]+t),(x[0],-.012,z[0]+t)],[[0,1,2,3]],[[(0,0),(1,0),(1,.05),(0,.05)]],I['bronze'],.5)
+    return m
 def sago():
     """squared stones standing out of a mortared wall, two courses with broken joints: x -0.5..0.5, z 0..1"""
     m=M(); e,f,o=.016,.045,.03
@@ -407,7 +421,7 @@ def straw(g,t,fine):
         for i in range(0,m,2): sweep(g,rope,A[:,i],I['thatch'])
     x=np.linspace(-e-.45,e+.45,11 if fine else 3); sweep(g,[(-.46,-.20),(-.24,.10),(0,.20),(.24,.10),(.46,-.20)],P2(np.c_[x,x*0],hh(1)-.03-.22*(abs(x)/(e+.45))**4),I['thatch'])
 def libs(S):
-    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'),sago=sago,meander=meander)
+    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'),sago=sago,meander=meander,grille=grille,transom=lambda:grille(12,.2))
     for n in(1,2,3): mk[f'cl{n}']=lambda n=n:cluster(n,False); mk[f'cl{n}c']=lambda n=n:cluster(n,True)
     pl=getattr(S,'plain',False)
     for n in S.inst:
@@ -466,6 +480,7 @@ def far(h,lite=0):
                 if c=='O': continue
                 zz=t.z0+(t.h.floor if ti==0 else 0)
                 if c in'DN': n=1 if lite else max(2,int(round((b-a)/1.05))); s=.3 if c=='D' else 1.; quad(a,b,co,zz,zz+s,('red' if c=='D' else 'brickwall') if dan else 'brickwall' if t.h.bare and c=='N' else 'pinewall',0,(b-a)); [quad(a+(b-a)*j/n,a+(b-a)*(j+1)/n,co,zz+s,t.zc0,'door_leaf' if dan else 'door_han') for j in range(n)]
+                elif c=='J': hz=t.zc0-zz; u,v=a+(b-a)*.17,b-(b-a)*.17; quad(a,b,co,zz,t.zc0,'granite',0,b-a); quad(u,v,co+.03,zz+max(.3,hz*.09),zz+hz*.72,'bronze',0,v-u); quad(u,v,co+.03,zz+hz*.77,zz+hz*.93,'bronze',0,v-u)
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
                 elif c in'GBQ': quad(a,b,co-.02,zz,t.zc0,'pine' if c=='B' else 'plank' if t.h.arms else 'pine',0,b-a)
                 elif c=='V': quad(a,b,co-.02,zz,t.zc0,'plaster' if dan else 'pinewall',0,b-a); [quad(a+(b-a)*.16,b-(b-a)*.16,co+.02,zz+(t.zc0-zz)*l,zz+(t.zc0-zz)*k,'dark',0,1) for l,k in((.12,.42),(.54,.92))]
