@@ -103,7 +103,10 @@ def seated(h):
     import works; q=works.haetae(h,1.45)[0].m['far']; V=q.v[-1]; o=q.n-len(V); m=M(); return m.add(V-[0,0,1.45],[[i-o for i in f] for f in q.f if f[0]>=o],None,I['granite'],.5,True)
 SIGN=dict(jeong=((.02,.80,.40,.80),(.21,1,.21,0),(.05,.96,.11,.86),(.37,.96,.31,.86),(.19,.62,.02,.36),(.23,.62,.38,.44),(.48,.92,.98,.92),(.52,.80,.94,.80),(.46,.67,1,.67),(.73,1,.73,.67),(.54,.55,.54,.02),(.54,.55,.92,.55),(.92,.55,.92,.02),(.56,.38,.90,.38),(.56,.22,.90,.22)),
  wol=((.26,1,.26,.30),(.26,.30,.12,.0),(.26,1,.78,1),(.78,1,.78,.0),(.28,.70,.76,.70),(.28,.42,.76,.42)),
- gyo=((.02,.76,.36,.76),(.19,1,.19,0),(.18,.68,.02,.38),(.21,.66,.36,.48),(.48,.97,.92,1),(.42,.82,1,.82),(.70,.98,.44,.62),(.72,.82,.98,.62),(.58,.68,.84,.68),(.58,.68,.58,.52),(.84,.68,.84,.52),(.58,.52,.84,.52),(.46,.42,.46,0),(.46,.42,.96,.42),(.96,.42,.96,0),(.60,.30,.82,.30),(.60,.30,.60,.10),(.82,.30,.82,.10),(.60,.10,.82,.10)))
+ gyo=((.02,.76,.36,.76),(.19,1,.19,0),(.18,.68,.02,.38),(.21,.66,.36,.48),(.48,.97,.92,1),(.42,.82,1,.82),(.70,.98,.44,.62),(.72,.82,.98,.62),(.58,.68,.84,.68),(.58,.68,.58,.52),(.84,.68,.84,.52),(.58,.52,.84,.52),(.46,.42,.46,0),(.46,.42,.96,.42),(.96,.42,.96,0),(.60,.30,.82,.30),(.60,.30,.60,.10),(.82,.30,.82,.10),(.60,.10,.82,.10)),
+ dae=((.06,.66,.94,.66),(.50,1,.50,.62),(.50,.64,.34,.26),(.34,.26,.06,.0),(.50,.60,.66,.28),(.66,.28,.96,.0)),
+ reung=((.04,1,.04,0),(.04,.98,.28,.98),(.28,.98,.16,.70),(.16,.70,.30,.48),(.30,.48,.08,.38),(.44,.90,.90,.90),(.67,1,.67,.72),(.36,.72,.98,.72),(.56,.70,.42,.54),(.74,.70,.94,.54),(.58,.50,.38,.26),(.54,.42,.86,.42),(.86,.42,.40,.0),(.54,.32,.96,.0)),
+ won=((.04,.86,.96,.86),(.32,1,.32,.76),(.68,1,.68,.76),(.26,.72,.06,.38),(.22,.60,.46,.60),(.46,.60,.36,.24),(.36,.24,.06,.0),(.18,.40,.34,.26),(.58,.62,.90,.62),(.90,.62,.90,.36),(.90,.36,.70,.36),(.58,.62,.58,.06),(.58,.06,.98,.06),(.98,.06,.98,.20)))
 def signboard(g,W,o,z,w=2.5,h=1.0,words=('gyo','jeong','wol')):
     """name board under the eaves, read from right to left, leaning forward"""
     M_=W@frame((0,-o,z),(1,0,0),(0,np.cos(.16),-np.sin(.16)),(0,np.sin(.16),np.cos(.16))); box(g,(0,0,0),(w,.10,h),0,I['blackmetal'],T=M_); [box(g,(0,-.02,s*h/2),(w+.16,.16,.12),0,I['reddk'],T=M_) for s in(-1,1)]; [box(g,(s*w/2,-.02,0),(.12,.16,h),0,I['reddk'],T=M_) for s in(-1,1)]
@@ -486,6 +489,22 @@ def beds(at,seed=6,step=.62):
                 if rd and q>1: continue
                 k=int(np.clip((q if rd else (b/d+.5+.10*np.sin(a/w*7)))*n,0,n-1)); m=cs[k]; h=r.uniform(.28,.5); tuft(g,(x+a*c-b*s,y+a*s+b*c,h),st*.62,m if r.random()<.74 else 'leaf',r)
     return S,None,[]
+def oldtree(at,seed=3):
+    """broad old zelkovas with a forked trunk and buttressed roots: [x, y, z of the foot, height, crown radius, trunk radius]"""
+    S=H.Scene(); g=S.g('b')
+    for k,(x,y,z,h,R,t) in enumerate(at):
+        r=np.random.default_rng(seed+k); o=np.array([x,y,z],float); fork=h*r.uniform(.16,.22); tips=[]; lathe(g,[(t*1.55,-1.2),(t*1.25,.15),(t*1.0,.8),(t*.92,fork*.7),(t*.98,fork)],11,I['bark'],c=tuple(o),cap=False)
+        for i in range(int(6+t*2)): a=i/(6+t*2)*6.283+r.normal()*.2; d=np.array([np.cos(a),np.sin(a),0]); rod(g,o+d*t*.8+[0,0,.55],o+d*t*r.uniform(1.8,2.6)+[0,0,-.25],t*.24,'bark',5)
+        n=int(np.clip(4+t*1.6,4,7))
+        for i in range(n):
+            a=i/n*6.283+r.normal()*.22; d=np.array([np.cos(a),np.sin(a),0]); p=o+d*t*.42+[0,0,fork-.15]; e=o+d*R*r.uniform(.36,.52)+[0,0,h*r.uniform(.42,.56)]; rod(g,p,e,t*r.uniform(.36,.46),'bark',7)
+            for j in range(4):
+                b=a+(j-1.5)*.42+r.normal()*.1; d2=np.array([np.cos(b),np.sin(b),0]); f=e+d2*R*r.uniform(.24,.50)+[0,0,h*r.uniform(.02,.30)]; rod(g,e,f,t*.15,'bark',5); tips.append(f); tips.append((e+f)/2+[0,0,h*.07])
+        tips+=[o+[r.normal()*R*.22,r.normal()*R*.22,h*r.uniform(.72,.86)] for _ in range(5)]; C=o+[0,0,h*.56]
+        for f in tips:
+            for _ in range(int(20+R*1.2)):
+                q=r.normal(size=3); q/=np.linalg.norm(q); c=f+q*[1,1,.62]*R*.33*r.random()**.45; v=(c-C)/[R*1.02,R*1.02,h*.44]; L=np.linalg.norm(v); c=C+(c-C)/max(1,L); tuft(g,c,.16+R*r.uniform(.045,.075),'leaf',r)
+    return S,None,[]
 def grove(at,kind='birch',seed=9,h=(15,21)):
     """slender trunks standing close together: [x, y, z of the foot]. kind: birch, or willow for old trunks that stand in water"""
     S=H.Scene(); r=np.random.default_rng(seed)
@@ -570,6 +589,40 @@ def bankside(path,n=7,rise=.62,tread=1.35,long=(1.5,2.7),seed=3,back=1.6):
                 l=min(r.uniform(*long)*(1 if fine else 2.6),L[-1]-x); p=np.array([np.interp(x+l/2,L,q[:,i]) for i in(0,1)]); e=np.array([np.interp(min(x+l/2+.4,L[-1]),L,q[:,i]) for i in(0,1)])-np.array([np.interp(x+l/2-.4,L,q[:,i]) for i in(0,1)]); h=rise*(k+1)+r.uniform(-.05,.05); d=tread+(back if k==n-1 else .35)
                 box(g,(0,(d-tread)/2+r.uniform(-.06,.06),h-rise),(l-.05,d,rise*2),.09 if fine else 0,I['granite'],r.uniform(.1,.95),T=T((p[0],p[1],0),rz=np.arctan2(e[1],e[0])+r.normal(0,.012))); x+=l
     return F,N,[]
+def bell(q): return (1-np.clip(q/1.08,0,1)**2.0)**1.28
+def nameboard(words,z=3.6,w=2.6,h=.95):
+    """name board hung by itself under the eaves of a gate, facing -Y"""
+    S=H.Scene(); signboard(S.g('b'),np.eye(4),0,z,w,h,words); return S,None,[]
+def tumuli(at,mat='lawn',ring=48,rows=11):
+    """burial mounds of turf with a rounded crown and a foot that runs out into the lawn: [x, y, half length, half width, turn in degrees, height]"""
+    S=H.Scene(); g=S.g('b'); a=np.linspace(0,2*np.pi,ring+1)
+    for x,y,rx,ry,tu,h in at:
+        c,s=np.cos(np.radians(tu)),np.sin(np.radians(tu)); n=ring if rx>20 else 28; a=np.linspace(0,2*np.pi,n+1); P_=[]
+        for u in np.r_[1.24,1.12,np.linspace(1.04,0,rows if rx>14 else 8)]: X,Y=np.cos(a)*rx*u,np.sin(a)*ry*u; P_.append(np.c_[x+X*c-Y*s,y+X*s+Y*c,np.full(n+1,h*bell(u)+(.10 if u<1.1 else -.25 if u<1.2 else -2.6))])
+        P_=np.array(P_); face(g,P_,mat,away(P_,(x,y,-h*2)),smooth=True)
+    x,y,rx,ry,tu,h=max(at,key=lambda t:t[5]); return S,None,[pt('bongbun',x,y-ry*.55,h*.62,(0,-.7,.7))]
+def twin_mound(l=120.,w=80.,h=(23.,22.),gap=34.):
+    """two round mounds joined into the outline of a gourd: x runs along the pair, the first height is at +x"""
+    S=H.Scene(); g=S.g('b'); r=np.array([(l-gap)/2,w/2]); f=lambda x,y,s,k:h[k]*bell(np.hypot((x-s*gap/2)/r[0],y/r[1])); F_=lambda x,y:(f(x,y,1,0)**4+f(x,y,-1,1)**4)**.25
+    a=np.linspace(0,2*np.pi,73); lim=[]
+    for t in a[:-1]:
+        q=np.linspace(0,l*.7,400); z=F_(q*np.cos(t),q*np.sin(t)); lim.append(q[np.nonzero(z>.012)[0][-1]])
+    lim=np.array(lim); lim=(np.roll(lim,1)+2*lim+np.roll(lim,-1))/4; lim=np.r_[lim,lim[:1]]; P_=[]
+    for u in np.r_[1.16,1.07,np.linspace(1,0,20)]: X,Y=np.cos(a)*lim*u,np.sin(a)*lim*u; P_.append(np.c_[X,Y,F_(X,Y)+(.10 if u<1.02 else -.25 if u<1.1 else -2.6)])
+    P_=np.array(P_); face(g,P_,'lawn',away(P_,(0,0,-60)),smooth=True); return S,None,[pt('pyohyeong',0,-w*.20,F_(0,-w*.20)+.2,(0,-.6,.8))]
+def tomb_door(r=23.5,h=12.7,w=8.6,top=4.1):
+    """round mound with a concrete doorway of two openings let into its foot, facing -Y"""
+    S,_,P_=tumuli([[0,0,r,r,0,h]]); g=S.g('b'); y=-r*1.055; [box(g,(x,y+2.6,(top-.75)/2-.3),(d,6.4,top-.15),.02,I['concrete']) for x,d in((-w/2+.42,.84),(w/2-.42,.84),(0,.42))]; box(g,(0,y+2.6,top-.42),(w,6.4,.84),.02,I['concrete']); box(g,(0,y+3.4,top/2-.2),(w-.5,4.,top-.4),0,I['dark'])
+    for s in(-1,1): c=s*(w/4-.1); box(g,(c,y+.75,(top-.85)/2),(w/2-1.15,.10,top-.85),0,I['glass']); [box(g,(c+q,y+.68,(top-.85)/2),(.07,.10,top-.85),0,I['steel']) for q in(-(w/4-.6),0,w/4-.6)]; box(g,(s*(w/2+.9),y+1.1,.35),(1.8,.4,1.1),.02,I['stone'])
+    box(g,(0,y+.3,.12),(w-.3,2.6,.62),.02,I['stone']);
+    [box(g,(x,y-.64,top-.42),(.86,.08,.70),.01,I['stone']) for x in(-2.1,0,2.1)]; box(g,(0,y-1.6,-.12),(w+.6,2.0,.34),.02,I['stone']); return S,None,P_
+def lilypads(at,seed=4):
+    """leaves of water lilies in patches on a pond: [x, y, radius, share covered]"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for x,y,R,k in at:
+        for _ in range(int(R*R*np.pi*k/.42)):
+            q,t=R*r.random()**.5,r.uniform(0,6.283); e=r.uniform(.26,.46); a=np.arange(7)/7*2*np.pi+t; c=np.array([x+q*np.cos(t)*r.uniform(.8,1.2),y+q*np.sin(t)*.72,.05+r.uniform(0,.03)]); g.add(np.c_[c[0]+np.cos(a)*e,c[1]+np.sin(a)*e,np.full(7,c[2])],[list(range(7))],None,I['leaf2' if r.random()<.04 else 'lawn'],r.random())
+    return S,None,[]
 def cavemouth(w=9.,h=7.):
     """tunnel entrance in a masonry wall"""
     import landmarks as L; S=H.Scene(); g=S.g('b'); W=np.array([(-w*1.4,-1),(w*1.4,-1),(w*1.4,h*1.25),(w*.7,h*1.55),(-w*.7,h*1.55),(-w*1.4,h*1.25)]); extrude(g,W,3.,I['ashlar'],T=T((0,1.5,0))); extrude(g,L.arch(w*.72,h*.94)*[1.12,1.06],3.1,I['granite'],T=T((0,1.4,0))); extrude(g,L.arch(w*.72,h*.94),3.3,I['dark'],T=T((0,1.35,0))); return S,None,[]
