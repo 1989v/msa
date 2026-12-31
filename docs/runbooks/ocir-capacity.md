@@ -60,7 +60,8 @@ on every later run, asks the registry which of them still exist. The report line
 cache (`ocir-pending-*`) and saves it even when cleanup fails halfway.
 
 The limit is **8.8 GiB** (`--stored-budget-gib`): the free 10 GB is shared with Object Storage, and
-the bucket holds up to three database dumps plus the market images, about 1.1 GiB. OCI reports and
+the bucket holds up to three database dumps, one copy of the embedding table and the market images,
+about 0.65 GiB. OCI reports and
 charges this quantity in GiB (past invoices match the GiB sum minus 10), so no decimal conversion
 applies. Recheck the number when a dump grows.
 
