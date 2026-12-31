@@ -1011,67 +1011,21 @@ def pond_wall(rings,h=1.):
         for a,b in zip(q,np.roll(q,-1,0)): L=np.linalg.norm(b-a); d=(a-b)/L; n=np.array([d[1],-d[0]]); laid(g,lambda s,z,out,b=b,d=d,n=n:(*(b+d*s+n*(.07+out)),z),L,lambda s:-h-.25,lambda s:.10,r,size=(.21,.55),mat='fieldstone',deep=.13)
     return S,None,[]
 MAKE.update(pond_wall=pond_wall)
-def sod(ring,spots=(),humps=(),kerb=(),doors=(),cell=2.2,fine=1.0,rise=.3,hue='stone'):
-    """turfed hill with burial mounds on it, a piece of land drawn finer than the ground and in the same turf. ring: [x, y, ground height] round its foot; spots: [x, y, height] the turf passes through; humps: [x, y, radius, height, sharpness] domes added on top;
-    kerb: [first, last] points of the ring edged with a row of rough stones; doors: [x, y, floor, turn, width, courses, course height, step] openings with stepped stone cheeks that the turf comes down to"""
-    from scipy.interpolate import RBFInterpolator
-    from scipy.spatial import Delaunay
-    from shapely.geometry import Polygon,Point,LineString
-    from shapely import contains_xy,distance,points
-    S=H.Scene(); g=S.g('b'); R=np.array(ring,float); n=len(R); K=np.zeros(n,bool); r=np.random.default_rng(17)
-    for a,b in kerb: K[[i%n for i in range(a,b+1 if b>=a else b+n+1)]]=True
-    base=np.r_[np.c_[R[:,:2],R[:,2]+np.where(K,rise-.05,0.)],np.array(spots,float).reshape(-1,3)]; f=RBFInterpolator(base[:,:2],base[:,2],kernel='thin_plate_spline',smoothing=np.r_[np.zeros(n),np.full(len(base)-n,.4)],neighbors=min(60,len(base)))
-    D=[]; P=Polygon(R[:,:2]); edge=P.exterior
-    for x,y,z,tu,w,k,h,s,*own in doors: t=np.radians(tu); d=np.array([np.cos(t),np.sin(t)]); l=np.array([-d[1],d[0]]); L_=max(float(np.hypot(*(np.array(p.coords[0])-(x,y)))) for a in(-w/2,0,w/2) for p in[LineString([np.array([x,y])+l*a,np.array([x,y])+l*a+d*(k*s+7)]).intersection(edge)] for p in[p if p.geom_type=='Point' else getattr(p,'geoms',[Point(np.array([x,y])+d*(k*s+1.2))])[0]])+.9; D.append((np.array([x,y]),z,d,l,w,int(k),h,s,L_)); q=[np.array([x,y])+l*a+d*b for a,b in((-w/2-.02,-.12),(w/2+.02,-.12),(w/2+.02,L_),(-w/2-.02,L_))]; P=P.difference(Polygon(q))
-    P=max(getattr(P,'geoms',[P]),key=lambda p:p.area)
-    def up(q):
-        q=np.atleast_2d(q); z=f(q); rim=np.clip(distance(edge,points(q))/1.5,0,1)
-        for x,y,ra,h,e in humps: z=z+h*np.clip(1-((q[:,0]-x)**2+(q[:,1]-y)**2)/ra**2,0,1)**e
-        for o,zf,d,l,w,k,h,s,_ in D:
-            a,b=(q-o)@l,(q-o)@d; c=np.clip(k-np.clip(b-.1,0,None)/s,.7,k); m=np.exp(-(np.clip(np.abs(a)-w/2-.35,0,None)/(1.2+.45*k*h))**2)*np.clip((b+1.2)/1.0,0,1)*np.clip((k*s+2.6-b)/1.6,0,1)*rim; z=z+(zf+c*h-.06-z)*m; b_=np.exp(-(np.clip(np.abs(a)-w/2,0,None)/2.4)**2)*np.clip((b+4.5)/3.3,0,1)*(b<=-.1); z=z+(np.maximum(z,zf+k*h+.40)-z)*b_
-        return z
-    B=np.array(P.exterior.coords)[:-1]; L=np.linalg.norm(np.roll(B,-1,0)-B,axis=1); E=np.concatenate([[a+(c-a)*i/m for i in range(m)] for a,c,m in zip(B,np.roll(B,-1,0),np.maximum(1,np.ceil(L/.7)).astype(int))]); x0,y0,x1,y1=P.bounds; I_=P.buffer(-.55); near=lambda q,k_:np.any([np.hypot(q[:,0]-x,q[:,1]-y)<ra*k_ for x,y,ra,*_ in humps]+[np.hypot(*(q-o-d*np.clip((q-o)@d,0,k*s)[:,None]).T)<4.4 for o,_,d,_,_,k,_,s,_ in D]+[np.zeros(len(q),bool)],0)
-    def net(c): X,Y=np.meshgrid(np.arange(x0,x1,c),np.arange(y0,y1,c*.87)); X=X+(np.arange(len(X))%2*c/2)[:,None]; q=np.c_[X.ravel(),Y.ravel()]; q=q+r.uniform(-.12,.12,q.shape)*c; return q[contains_xy(I_,q[:,0],q[:,1])]
-    by=lambda q:near(q,0); A,C,G=net(cell),net(fine),net(.62); Q=np.r_[E,A[~near(A,1.12)],C[near(C,1.08)&~by(C)],G[by(G)]]; F=Delaunay(Q).simplices; c=Q[F].mean(1); a2=np.cross(Q[F[:,1]]-Q[F[:,0]],Q[F[:,2]]-Q[F[:,0]]); ok=contains_xy(P,c[:,0],c[:,1])&(np.abs(a2)>1e-4); F=[[int(i) for i in (t if s>0 else t[::-1])] for t,s in zip(F[ok],a2[ok])]; Z=up(Q); on=[i for i,p in enumerate(E) if edge.distance(Point(p))<.05]; s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[R[:,:2],R[:1,:2]],axis=0),axis=1))]; hz=base[:n,2]; Z[on]=np.interp([edge.project(Point(E[i])) for i in on],s_,np.r_[hz,hz[0]])
-    V=np.c_[Q,Z]; g.add(V,F,[np.zeros((3,2))]*len(F),I['ground'],.5,True); S.over=dict(rings=[R[:,:2]],foot=V+0,inner=V+0,w=(np.zeros(len(V)),)*2,n=len(V)); m=len(E); zb=Z[:m]-.55; o=[(i,(i+1)%m) for i in range(m)]; g.add(np.r_[np.c_[E,Z[:m]],np.c_[E,zb]],[[i+m,j+m,j,i] for i,j in o],[[(0,0),(1,0),(1,.5),(0,.5)]]*m,I['lawn'],.5)
-    J=[(R[i],R[(i+1)%n]) for i in range(n) if K[i] and K[(i+1)%n]]
-    def free(a,d,e):   # the parts of an edge that no doorway cuts
-        out=[(0.,e)]
-        for o_,_,d_,l,w,k,h,s,_ in D:
-            if not -.5<(a+d*e/2-o_)@d_<k*s+4 or abs(d@l)<.2: continue
-            t=sorted((u-(a-o_)@l)/(d@l) for u in(-w/2-.03,w/2+.03)); out=[(p,q) for x,y in out for p,q in((x,min(y,t[0])),(max(x,t[1]),y)) if q-p>.12]
-        return out
-    for a,b in J:
-        d=b[:2]-a[:2]; e=np.linalg.norm(d); d=d/e
-        for x,y in free(a[:2],d,e):
-          while x<y-.05:
-            w=min(r.uniform(.42,1.05),y-x); w=y-x if y-x-w<.25 else w; p=a[:2]+d*(x+w/2); z=a[2]+(b[2]-a[2])*(x+w/2)/e; h=rise+r.uniform(-.05,.07); box(g,(0,0,h/2-.14),(w-.03,.36,h+.28),0,I[hue],r.random(),jit=.075,T=T((*p,z),rz=np.arctan2(d[1],d[0])+r.normal(0,.05),rx=r.normal(0,.05)))
-            x+=w
-    for (o_,zf,d,l,w,k,h,s,L_),q in zip(D,doors):
-        if len(q)>8: continue   # a cutting whose walls are another model
-        W=np.eye(4); W[:3,0]=[-l[0],-l[1],0]; W[:3,1]=[-d[0],-d[1],0]; W[:3,3]=[*o_,zf]; b_=lambda c,z,mat,j=.012,q=None: box(g,c,z,0,I[mat],r.random() if q is None else q,jit=j,T=W)   # local: front -y
-        for sx in(-1,1):
-            for i in range(k):
-                e=(k-i-1)*s+r.uniform(.42,.58); y=.35; m=max(1,round((e+y)/.95)); c=np.r_[0,np.sort(np.linspace(0,1,m+1)[1:-1]+r.uniform(-.08,.08,m-1)),1]*(e+y); t=.50+r.uniform(-.03,.05)
-                for u,v in zip(c[:-1],c[1:]): b_((sx*(w/2+t/2),y-(u+v)/2,h*(i+.5)-(.1 if i==0 else 0)),(t,v-u-.014,h-.014+(.2 if i==0 else 0)),'granite')
-        b_((0,-.02,k*h+.19),(w+1.75,.62,.38),'granite'); b_((0,.62,k*h*.5),(w+.1,.08,k*h),'dark',0); b_((0,.42,.08),(w,.3,.16),'granite',0)
-        for sx in(-1,1): b_((sx*(w/2-.05),.44,k*h/2),(.09,.10,k*h),'blackmetal',0)
-        b_((0,.44,k*h-.05),(w,.10,.10),'blackmetal',0); b_((0,.46,k*h*.5+.05),(w-.2,.05,k*h-.32),'bronze',0,.4)
-        m=max(1,round((L_-.5)/.85)); u=(L_-.5)/m
-        for j in range(m): b_((0,.3-(j+.5)*u,-.04),(w-.02,u-.02,.12),'slab')
-    q=max(humps,key=lambda u:u[2]) if len(humps) else (*R[:,:2].mean(0),1,0,1); return S,None,[pt('bongbun',q[0],q[1],float(up([[q[0],q[1]]])[0])-.2,(0,-.6,.8))]
-def cut_entry(w=4.2,h=3.5,l=9.,n=8,step=.95,flare=0.,arch=True):
+def cut_entry(w=4.2,h=3.5,l=9.,n=8,step=.95,flare=0.,arch=True,sign='',wall='granite'):
     """way into a hall under a hill: a paved cutting between granite walls whose tops step down toward the front, a slab roof over the doorway. origin: middle of the doorway floor, front -y"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(6); c=(h+1.1)/n
     for s in(-1,1):
         for i in range(n):
             e=min(l,(n-i-1)*step+1.1); y=1.6; m=max(1,round((e+y)/1.25)); q=np.linspace(0,e+y,m+1); q[1:-1]+=(.31 if i%2 else 0)+r.uniform(-.05,.05,m-1)
-            for u,v in zip(q[:-1],q[1:]): k=max(0,((u+v)/2-y))/l*flare; box(g,(s*(w/2+.24+k),y-(u+v)/2,c*(i+.5)-(.15 if i==0 else 0)),(.48,v-u-.012,c-.012+(.3 if i==0 else 0)),0,I['granite'],r.random(),jit=.012)
-    H.ashlar(g,np.eye(4),-w/2-.62,w/2+.62,-1.1,1.6,h+1.1,h+1.42,'granite','granite')
+            for u,v in zip(q[:-1],q[1:]): k=max(0,((u+v)/2-y))/l*flare; box(g,(s*(w/2+.24+k),y-(u+v)/2,c*(i+.5)-(.15 if i==0 else 0)),(.48,v-u-.012,c-.012+(.3 if i==0 else 0)),0,I[wall],r.random(),jit=.012)
+    H.ashlar(g,np.eye(4),-w/2-.62,w/2+.62,-1.1,1.6,h+1.1,h+1.42,wall,wall)
     if arch:
         a=np.linspace(0,np.pi,15); R_=w/2-.35; z0=h-R_*.55; P=np.r_[[(-w/2,0),(-w/2,h+1.1),(w/2,h+1.1),(w/2,0),(R_,0)],np.c_[np.cos(a)*R_,z0+np.sin(a)*R_*.62],[(-R_,0)]]; extrude(g,P,.22,I['slate'],T=T((0,.5,0)))
         for u in range(15): t=np.pi*(u+.5)/15; box(g,(0,0,0),(.12,.26,.36),0,I['tile'],r.random(),T=T((np.cos(t)*(R_+.2),.44,z0+np.sin(t)*(R_*.62+.2)),ry=np.pi/2-t))
     else: box(g,(0,.1,h+.55),(w,.5,.42),0,I['blackmetal']); box(g,(0,.5,h+.2),(w,.3,.2),0,I['blackmetal'])
+    if sign:
+        from prison import letters
+        k=(w-.5)/len(sign); letters(g,np.eye(4),sign,lambda i:((i-(len(sign)-1)/2)*k,h+.55,0),k*.80,-.18,'edgewhite',.13)
     box(g,(0,1.55,h/2),(w,.1,h+1),0,I['dark']); y=1.25; [box(g,(x,y,h/2-.1),(.07,.08,h-.2),0,I['bronze']) for x in np.linspace(-w/2+.4,w/2-.4,5)]; [box(g,(0,y,z),(w-.8,.08,.07),0,I['bronze']) for z in(.08,2.25)]; [box(g,(x,y+.02,1.15),((w-.8)/4-.07,.03,2.1),0,I['glass']) for x in np.linspace(-w/2+.4,w/2-.4,5)[:-1]+(w-.8)/8]
     m=max(3,round(w/.62)); t=np.linspace(-w/2,w/2,m+1); k=int((l+2)/1.05)
     for i in range(m):
@@ -1087,23 +1041,34 @@ def taegeuk(at=((0,0,1.5),),r=.42):
     S=H.Scene(); g=S.g('b'); a=np.linspace(0,np.pi,11); P=r*np.r_[np.c_[-np.cos(a),np.sin(a)],np.c_[.5+.5*np.cos(a),-.5*np.sin(a)][1:],np.c_[-.5+.5*np.cos(a),.5*np.sin(a)][1:-1]]
     for x,y,z in at: [extrude(g,P[::-1]*k,.02,I[m],T=T((x,y,z))) for k,m in((1,'orangered'),(-1,'navy'))]
     return S,None,[]
-def brick_bow(line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5):
-    """low hall behind a bowed wall of dark brick with a pattern of holes, a metal parapet and a railed terrace on top. line: points along the front, seen from outside left to right; back: points that close the terrace; door: from and to along the front; dome: [x, y, radius, height] timber lattice with climbers"""
+ease_=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+def brick_bow(**k): return _bow(True,**k),_bow(False,**k),[]
+def _bow(lite,line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5,sign='',sign_at=14.):
+    """low hall behind a bowed wall of dark brick: one brick in two is left out of every other course and the one beside it stands forward. A metal parapet and a railed terrace on top. line: points along the front, seen from outside left to right; back: points that close the terrace; door: from and to along the front; dome: [x, y, radius, height] timber lattice with climbers; sign: raised letters"""
     from scipy.interpolate import splprep,splev
+    from sights import tuft
+    from prison import letters
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.array(line,float); c,_=splprep(q.T,s=0); f=np.array(splev(np.linspace(0,1,600),c)).T; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(f,axis=0),axis=1))]; L=d[-1]; at=lambda s:np.array([np.interp(s,d,f[:,0]),np.interp(s,d,f[:,1])]); n=int(L/1.2); e=np.r_[0,door[0],door[1],np.linspace(door[1],L,n)[1:]]
-    def face(a,b,z0,z1,o,m,uv=True): A,B=at(a),at(b); t=(B-A)/np.linalg.norm(B-A); w_=np.array([t[1],-t[0]])*o; g.add(np.array([(*(A+w_),z0),(*(B+w_),z0),(*(B+w_),z1),(*(A+w_),z1)]),[[0,1,2,3]],[[(a,z0),(b,z0),(b,z1),(a,z1)]],I[m],.5)
+    def on(s): A,B=at(max(0,s-.3)),at(min(L,s+.3)); t=(B-A)/np.linalg.norm(B-A); return frame((*at(s),0),(*t,0),(-t[1],t[0],0),(0,0,1.))   # local: x along the wall, front -y
+    def face(a,b,z0,z1,o,m): A,B=at(a),at(b); t=(B-A)/np.linalg.norm(B-A); w_=np.array([t[1],-t[0]])*o; g.add(np.array([(*(A+w_),z0),(*(B+w_),z0),(*(B+w_),z1),(*(A+w_),z1)]),[[0,1,2,3]],[[(a,z0),(b,z0),(b,z1),(a,z1)]],I[m],.5)
     for a,b in zip(e[:-1],e[1:]):
-        if a==door[0]: face(a,b,2.9,h,0,'slate'); face(a,b,-.4,2.9,-1.6,'dark'); face(a,b,2.75,2.9,.02,'blackmetal'); A,B=at(a),at(b); [box(g,(*(p+(at(b)-at(a))/np.linalg.norm(at(b)-at(a))*.06*s),1.3),(.12,.5,3.2),0,I['blackmetal']) for p,s in((A,1),(B,-1))]
-        else: face(a,b,-.8,h,0,'slate')
-        face(a,b,h-.55,h+.12,.10,'blackmetal'); face(a,b,-.8,.12,.05,'stone')
-    # holes one brick wide in every third course, thinning out upward and at the ends
-    k=0; z=.75
-    while z<h-.75:
-        for s in np.arange(.5+(k%2)*.21,L-.4,.42):
-            if door[0]-.35<s<door[1]+.35 and z<3.15: continue
-            if r.random()<.93-.5*max(0,(z-2.6)/(h-3.3))*(.5+.5*np.sin(s*.45+z)): face(s-.075,s+.075,z,z+.075,.006,'dark')
-        z+=.15; k+=1
-    for s in np.arange(door[1]+1.2,L-3,4.4): z=.95+.5*r.random(); [box(g,(*(at(s+j*.23)+(lambda t:np.array([t[1],-t[0]]))((at(s+j*.23+.1)-at(s+j*.23))/.1)*.12),z),(.23,.2,.13),0,I['white']) for j in range(int(r.integers(9,15)))]
+        if a==door[0]: face(a,b,2.9,h,0,'charbrick'); face(a,b,-.4,2.9,-1.6,'dark'); face(a,b,2.75,2.9,.02,'blackmetal'); A,B=at(a),at(b); [box(g,(*(p+(at(b)-at(a))/np.linalg.norm(at(b)-at(a))*.06*s),1.3),(.12,.5,3.2),0,I['blackmetal']) for p,s in((A,1),(B,-1))]
+        else: face(a,b,-.8,h,0,'charbrick')
+        face(a,b,h-.55,h+.12,.10,'blackmetal'); face(a,b,-.8,.12,.05,'oldgranite')
+    bx,bz=.235,.072; X,Y,Q=[],[],[]
+    for k,row in enumerate(range(8,int((h-.75)/bz),2)):   # the gaps thin out upward and toward the ends
+        for i in range(k%2+2,int(L/bx)-3,2):
+            s,z=(i+.5)*bx,(row+.5)*bz
+            if door[0]-.35<s<door[1]+.35 and z<3.15 or r.random()>1.02-.62*ease_((z-2.2)/(h-3.))*(.6+.4*np.sin(s*.45+z)) or sign and abs(s-sign_at)<len(sign)*.31+.1 and abs(z-h+1.45)<.42: continue
+            if lite: (i//2+k)%2 or face(s-.10,s+.10,z-.032,z+.032,.006,'dark')
+            else: X.append(on(s)@T((0,-.005,z))); (Q if r.random()<.10*(1+np.sin(z*5.)) else Y).append(on(s+bx)@T((0,0,z)))
+    if not lite:
+        m=M(); m.add(np.array([(-.106,0,-.031),(.106,0,-.031),(.106,0,.031),(-.106,0,.031)]),[[0,1,2,3]],None,I['dark'],.5); S.lib['gap']=('m',m); S.put('gap',X)
+        for k_,mat,P_ in(('header','charbrick',Y),('header2','brownbrick',Q)): m=M(); box(m,(0,-.02,0),(.222,.056,.064),0,I[mat],.5); S.lib[k_]=('m',m); S.put(k_,P_)
+    if sign: letters(g,on(sign_at),sign,lambda i:((i-(len(sign)-1)/2)*.60,h-1.45,0),.50,-.07,'yellow',.13)
+    for s in np.arange(door[1]+1.2,L-3,4.4):
+        z=.95+.5*r.random(); n_=int(r.integers(9,15)); [box(g,(0,-.12,z),(.23,.2,.13),0,I['white'],T=on(s+j*.23)) for j in range(n_)]
+        if not lite: [tuft(g,(on(s+j*.23+.1)@np.array([0,-.16,z-.10-.12*r.random(),1]))[:3],.07,'leaf2' if r.random()<.7 else 'bloomp',r) for j in range(n_)]
     P=np.r_[f[::12],np.array(back,float)]; t_,V=tri(P); g.add(np.c_[V,np.full(len(V),h)],[list(u) if np.cross(V[u[1]]-V[u[0]],V[u[2]]-V[u[0]])>0 else list(u[::-1]) for u in t_],None,I['slab'],.5)
     B=np.r_[[f[-1]],np.array(back,float),[f[0]]]; [g.add(np.array([(*a,-1.5),(*b,-1.5),(*b,h),(*a,h)]),[[0,1,2,3]],[[(0,0),(6,0),(6,h),(0,h)]],I['slate'],.5) for a,b in zip(B[:-1],B[1:])]
     U=np.linspace(.4,L-.4,int(L/1.5)); [box(g,(*at(u),h+.6),(.05,.05,1.1),0,I['iron']) for u in U]; [beam(g,(*at(a),h+z),(*at(b),h+z),.03,.03,'iron') for a,b in zip(U[:-1],U[1:]) for z in(.35,.6,.85,1.12)]
@@ -1113,5 +1078,5 @@ def brick_bow(line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5):
             for j in range(m):
                 a=pt_(i,j); o=(0,-1) if i%2==0 else (0,1); [beam(g,a,pt_(i+1,j+u),.13,.10,'timber') for u in(o if i<rows-1 else (0,))]; i and beam(g,a,pt_(i,j+1),.13,.10,'timber')
                 if r.random()<(.75,.6,.35,.15,0,0)[i]: b=pt_(i,j+1); g.add(np.array([a,b,pt_(i+1,j+(0 if i%2==0 else 1))])+[0,0,.1],[[0,1,2]],None,I['grass'],r.random())
-    return S,None,[]
-MAKE.update(brick_bow=brick_bow,sod=sod,cut_entry=cut_entry,rust_boards=rust_boards,taegeuk=taegeuk)
+    return S
+MAKE.update(brick_bow=brick_bow,cut_entry=cut_entry,rust_boards=rust_boards,taegeuk=taegeuk)

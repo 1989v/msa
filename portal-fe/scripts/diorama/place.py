@@ -123,6 +123,7 @@ def finish(S,v):
     if v.get('paint')=='stone': m.update({k:'granite' for k in P.MATS if k.startswith(('red','green','blue','chang','dori','pyeong','ikg','pyend','sal','arm','raf','buy','eaveband','pine'))}); m.update({k:'granite' for k in('gaepan','pobyeok','tongue','pink','bongdu','ancho','palm','chak','chunyeo','dorend','armtop','leaf','soro','armund','judu','chunside','brband','wingband','orange','plaster','wood')}); m.update(soffit='concrete',soffitpat='concrete',edgewhite='white',door_leaf='glass',door_leafs='glass',door_trans='glass',door_win='glass',paper='glass',plank='bark',brickwall='granite',brick='granite',wedge='granite',wood=v.get('gable') or 'granite')
     if v.get('wood')=='old': m.update(pine='timber',pinewall='plaster',plank='timber',brickwall=v.get('foot','brickwall'))
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
+    if v.get('leaf')=='jade': m.update(door_leaf='jadeleaf',door_leafs='jadeleaf',door_trans='jadetrans')
     if v.get('wood')=='new': m.update(plank='pine',pinewall='plaster')
     if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
