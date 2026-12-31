@@ -819,6 +819,8 @@ import cheongnam,presidents,fishpond,drive; MAKE.update(cheongnam.MAKE); MAKE.up
 import garden; MAKE.update(garden.MAKE)
 import cape; MAKE.update(cape.MAKE)
 import moor; MAKE.update(moor.MAKE)
+import seabridge; MAKE.update(seabridge.MAKE)
+import seafront; MAKE.update(seafront.MAKE)
 import mounds; MAKE.update(mounds.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))

@@ -243,7 +243,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade','pineneedle')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]
@@ -251,7 +251,7 @@ def standing(l):
     return [[float(x),float(y),l.get('leaf','needleleaved'),l.get('scale',1.4)] for e in(-1,1) for x,y in c+n*e]
 def main(sid):
     t0=time.time(); f=f'{ROOT}/sites/{sid}.json'; sp=json.load(open(f)) if os.path.exists(f) else {}; sp['id']=sid; d=json.load(open(f'{MAPS}/{sid}.json')); R=float(sp.get('radius',d['radius'])); d={**d,**{k:d[k]+v for k,v in sp.get('more',{}).items()}}; lat,lon=d['origin']['lat'],d['origin']['lon']; out=f'{WORK}/{sid}'; os.makedirs(out,exist_ok=True); [os.remove(f'{out}/{f}') for f in os.listdir(out)]
-    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); ex.update(sea=land.sea_side(ex['lines'],R)+(sp['coast'] if isinstance(sp['coast'],list) else [])) if sp.get('coast') else None; P.bracket_textures(); RG=raised(regions(lat,lon,R,ex),lat,lon,R); ex['lines']+=[dict(kind=w.get('kind','wall'),osm=f"{r['name']}-wall-{i}",line=np.array(w['line'],float)+r['o'],h=w.get('h'),style=w.get('style'),t=w.get('t')) for r in RG for i,w in enumerate(r.get('walls',[]))]+[dict(kind='wall',osm=f'field-{i}',line=np.array(q,float),h=None) for i,q in enumerate(sp.get('walls',[]))]
+    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); ex['lines']+=sp.get('lines',[]); ex.update(sea=land.sea_side(ex['lines'],R)+(sp['coast'] if isinstance(sp['coast'],list) else [])) if sp.get('coast') else None; P.bracket_textures(); RG=raised(regions(lat,lon,R,ex),lat,lon,R); ex['lines']+=[dict(kind=w.get('kind','wall'),osm=f"{r['name']}-wall-{i}",line=np.array(w['line'],float)+r['o'],h=w.get('h'),style=w.get('style'),t=w.get('t')) for r in RG for i,w in enumerate(r.get('walls',[]))]+[dict(kind='wall',osm=f'field-{i}',line=np.array(q,float),h=None) for i,q in enumerate(sp.get('walls',[]))]
     inside=lambda q,c:cv2.pointPolygonTest(np.asarray(q,np.float32).reshape(-1,1,2),(float(c[0]),float(c[1])),False)>=0
     def where(c):
         return next((r for r in RG if any(inside(z,c) for z in r['z'])),None)

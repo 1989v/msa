@@ -178,5 +178,9 @@
   "umjip-mun": ["출입구", "", "Doorway", "지붕 자락을 앞으로 내밀어 낮게 낸 출입구입니다.", "A low doorway under the skirt of the roof, which is carried forward over it."],
   "jeonsisil": ["전시실", "展示室", "Exhibition hall", "두 단으로 올린 금속 지붕 아래에 전시실이 있습니다.", "The exhibition hall stands under a metal roof in two tiers."],
   "chulipgu": ["박물관 입구", "", "Museum entrance", "깊게 내민 차양 아래 유리문으로 들어갑니다.", "Glass doors under a deep canopy lead into the museum."],
-  "kumeong-byeokdol": ["구멍 블록 벽", "", "Pierced block wall", "구멍 난 콘크리트 블록을 쌓은 벽입니다.", "A wall of concrete blocks with openings in them."]
+  "kumeong-byeokdol": ["구멍 블록 벽", "", "Pierced block wall", "구멍 난 콘크리트 블록을 쌓은 벽입니다.", "A wall of concrete blocks with openings in them."],
+  "jutap": ["주탑", "主塔", "Main tower", "현수 케이블을 떠받치는 강철 탑입니다. 두 기둥을 위와 아래에서 아치 모양으로 이었습니다.", "Steel tower that carries the main cables. Its two legs are joined by arches above and below the roads."],
+  "topgicho": ["주탑 기초", "", "Tower foundation", "바다 위로 윗면만 드러난 콘크리트 기초입니다.", "Concrete foundation in the sea. Only its top shows above the water."],
+  "truss": ["트러스", "", "Truss", "강철 부재를 세모꼴로 이은 뼈대입니다. 위층과 아래층에 찻길이 있습니다.", "Steel members joined in triangles. The frame carries one road on top and another inside."],
+  "jeongchak": ["앵커리지", "", "Anchorage", "현수 케이블의 끝을 붙잡고 있는 콘크리트 구조물입니다.", "Concrete block that holds the ends of the main cables."]
 }
