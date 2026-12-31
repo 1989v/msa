@@ -134,5 +134,9 @@
   "seokgyeong": ["석경", "石鏡", "Stone mirror", "동쪽을 바라보는 둥근 돌입니다. 무게는 60톤이고 천부경 81자를 새겼습니다.", "A round stone that faces due east. It weighs 60 tonnes and carries the 81 characters of the Cheonbugyeong."],
   "gwigamseok": ["귀감석", "龜鑑石", "Tortoise stone", "거북을 닮아 이 이름이 붙은 127톤짜리 바위입니다. 손이나 이마를 대고 기운을 받는다고 합니다.", "A boulder of 127 tonnes named for its likeness to a tortoise. Visitors lay their hands or forehead on it."],
   "bokseokjeong": ["복석정", "", "Stone basin", "커다란 돌 윗면을 파서 만든 물그릇입니다. 석경, 귀감석과 함께 세 바위로 꼽습니다.", "A water basin hollowed into the top of a great stone, one of the three stones of the precinct."],
-  "yeontap": ["연탑", "煙塔", "Chimney tower", "전각전 가마의 굴뚝입니다. 구운 벽돌을 한 단씩 쌓아 탑처럼 만들었습니다.", "The chimney of the kilns in Jeongakjeon, built up course by course of fired brick like a pagoda."]
+  "yeontap": ["연탑", "煙塔", "Chimney tower", "전각전 가마의 굴뚝입니다. 구운 벽돌을 한 단씩 쌓아 탑처럼 만들었습니다.", "The chimney of the kilns in Jeongakjeon, built up course by course of fired brick like a pagoda."],
+  "yuri": ["삼각 유리", "", "Triangular panes", "세모난 유리 7,472장을 철골 그물에 끼워 돔 전체를 덮었습니다.", "The whole dome is covered with 7,472 triangular panes set in a net of steel."],
+  "hwangi": ["환기창", "換氣窓", "Vents", "바깥으로 비스듬히 열리는 유리입니다. 지붕 등줄기와 아래쪽에 줄지어 있습니다.", "Panes that tilt outwards, set in rows along the ridge and near the foot."],
+  "gimun": ["입구", "入口", "Entrance", "바위와 나무 그루터기를 본떠 만든 문입니다.", "A doorway moulded to look like rock and old tree stumps."],
+  "jeonggeul": ["정글타워", "", "Jungle Tower", "나무 밑동 모양 껍데기를 두른 놀이 탑입니다. 꼭대기에서 원통 미끄럼틀을 타고 내려옵니다.", "A play tower wrapped in a shell shaped like a tree trunk. Tube slides wind down from the top."]
 }
