@@ -116,8 +116,8 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
   if (ring.length <= 8) ring.forEach((a) => drawing.box(a[0] + (cx - a[0]) * 0.08, a[1] + (cy - a[1]) * 0.08, z, 0.22, 0.22, h + 0.3, 0, paint));
 }
 
-/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw. */
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6;
+/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw, RUBBLE the same wall under tiles. */
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, RUBBLE = 7;
 /** Village walls have no straight edge: a point every `step` metres. */
 function finer(line: number[][], step: number) {
   return line.flatMap((p, i) => {
@@ -159,11 +159,11 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     for (let i = 0, x = 0, y = 0, z = 0; i < count; i++) { x += rows[at + 5 + i * 3]; y += rows[at + 6 + i * 3]; z += rows[at + 7 + i * 3]; read.push([x / 10, y / 10, z / 10]); }
     at += 5 + count * 3;
     const line = rough ? finer(read, 0.9) : read, n = line.length;
-    const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
+    const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : style === RUBBLE ? 'fieldstone' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
     // Offset direction at every point, so that the faces of neighbouring lengths meet.
     const side = line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
     const point = (i: number, out: number, up: number): P3 => [line[i][0] + side[i][0] * out, line[i][1] + side[i][1] * out, line[i][2] + up];
-    const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : 256, tiled = style === HERITAGE || style === EARTH, body = tiled ? h - 0.42 : h, footing = Math.min(0.5, body * 0.4), mud = style === EARTH ? drawing.paint('mud', 0.35 + (n % 5) * 0.1) : stone, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
+    const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : style === RUBBLE ? 460 : 256, tiled = style === HERITAGE || style === EARTH || style === RUBBLE, body = tiled ? h - 0.42 : h, footing = Math.min(0.5, body * 0.4), mud = style === EARTH ? drawing.paint('mud', 0.35 + (n % 5) * 0.1) : stone, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
     if (rough) { roughWall(drawing, line, point, h, half, style === STRAW); continue; }
     let run = 0;
     for (let i = 0; i + 1 < n; i++) {

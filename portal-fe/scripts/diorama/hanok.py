@@ -242,6 +242,14 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         bx(a,b,co,z0+H,z0+H+.16,.20,red)
         for x in np.arange(a+.12,b-.05,.24): bx(x-.03,x+.03,co,z0+H+.16,z1,.06,red)
         return
+    if c in'SE':   # S: a barred window high in a limewashed wall, E: an open doorway framed in the same wall
+        H=z1-z0; u,v=(a+(b-a)*.09,b-(b-a)*.09) if c=='S' else (a+(b-a)*.17,b-(b-a)*.17); p=z0+(H*.46 if c=='S' else 0); q=z1-H*(.10 if c=='S' else .09); pl=lambda x0,x1,za,zb:bx(x0,x1,co-.04,za,zb,.12,'stucco')
+        pl(a,u,z0,z1); pl(v,b,z0,z1); pl(u,v,q,z1); bx(u-.02,u+.12,co,p,q,.20,red); bx(v-.12,v+.02,co,p,q,.20,red); bx(u,v,co,q-.13,q+.02,.20,red)
+        if c=='S':
+            pl(u,v,z0+.1,p); bx(a,b,co,z0,z0+.14,.22,red); bx(u,v,co,p-.02,p+.12,.20,red); bx(u,v,co-.13,p,q,.03,'dark')
+            for x in np.linspace(u+.2,v-.2,max(4,round((v-u)/.17))): bx(x-.032,x+.032,co-.02,p,q,.06,red)
+        else: bx(u,v,co,z0,z0+.12,.24,red); bx(u,v,co-.05,q-.62,q-.13,.05,'plank')
+        return
     s=.30 if c=='D' else min(1.0,(z1-z0)*.30); bx(a,b,co,z0,z0+.14,.22,red)
     if c=='N': bx(a,b,co-.02,z0+.14,z0+s,.16,'brickwall' if dan or t.h.bare else 'pinewall')
     elif s>.2: bx(a,b,co-.01,z0+.14,z0+s-.02,.08,gr)
@@ -300,7 +308,7 @@ def build(h):
         if t.h.floor and t.lower0 and set(t.h.below)=={'O'}: pass
         elif t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
         elif t.h.core and t.lower0: pass
-        elif 'O' not in letters(t.h)(0,1)+(t.h.front or '') and 'R' not in letters(t.h)(0,1): 
+        elif not set('OE')&set(letters(t.h)(0,1)+(t.h.front or '')) and 'R' not in letters(t.h)(0,1): 
             for sx,sy in((1,0),(0,1)): 
                 for s in(-1,1): t.N==4 and box(g,(sx*s*(t.h.w/2-.5),sy*s*(t.h.d/2-.5),(t.z0+t.zc1)/2),(t.h.w-1 if sy else .05,t.h.d-1 if sx else .05,t.h.col),0,I['dark'])
     S.tiers=T_; libs(S); return curve(S,h) if h.bend else S

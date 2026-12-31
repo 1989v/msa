@@ -316,21 +316,21 @@ def lotus(S,cuts,spots,near=125.,seed=12):
         if not shut: b=np.arange(8)/8*2*np.pi; m.add(np.r_[[c+[0,0,.36*s]],np.c_[c[0]+np.cos(b)*.17*s,c[1]+np.sin(b)*.17*s,np.full(8,c[2]+.34*s)],np.c_[c[0]+np.cos(b)*.07*s,c[1]+np.sin(b)*.07*s,np.full(8,c[2])]],[[0,1+i,1+(i+1)%8] for i in range(8)]+[[9+i,9+(i+1)%8,1+(i+1)%8,1+i] for i in range(8)],None,I['lotuspad'],.9)
         stalk(m,c)
     def stalk(m,c): b=r.random()*3.14; w=np.array([np.cos(b),np.sin(b),0])*.012; m.add([c-w,c+w,[c[0]+w[0],c[1]+w[1],-.2],[c[0]-w[0],c[1]-w[1],-.2]],[[0,1,2,3]],[[(.5,.5)]*4],I['lotuspad'],.3)
-    def clump(n,rad,size,z,flowers,flat=False,k=14):
+    def clump(n,rad,size,z,flowers,flat=False,k=14,tilt=.02,tone=(0,1)):
         m=M()
         for i in range(n):
-            a=i*2.4+r.random()*.6; q=rad*((i+.5)/n)**.5; s=r.uniform(*size); c=np.array([np.cos(a)*q,np.sin(a)*q,r.uniform(*z)]); t=r.normal(size=2)*(.02 if flat else .20); b=np.arange(k)/k*2*np.pi+r.random(); wave=0 if flat else (np.sin(b*2+r.random()*6)*.07+np.sin(b*3+r.random()*6)*.05)*s; e=np.c_[np.cos(b),np.sin(b)]; d=e*s*(1+.03*np.sin(b*5+r.random()*6))[:,None]; V=np.r_[[c-[0,0,0 if flat else s*.20]],np.c_[c[0]+d[:,0],c[1]+d[:,1],c[2]+d@t+wave]]
-            m.add(V,[[0,1+j,1+(j+1)%k] for j in range(k)],[[(.5,.5),tuple(e[j]*.5+.5),tuple(e[(j+1)%k]*.5+.5)] for j in range(k)],I['lotuspad'],r.random(),True); flat or i%3 or stalk(m,V[0])
+            a=i*2.4+r.random()*.6; q=rad*((i+.5)/n)**.5; s=r.uniform(*size); c=np.array([np.cos(a)*q,np.sin(a)*q,r.uniform(*z)]); t=r.normal(size=2)*(tilt if flat else .20); b=np.arange(k)/k*2*np.pi+r.random(); wave=0 if flat else (np.sin(b*2+r.random()*6)*.07+np.sin(b*3+r.random()*6)*.05)*s; e=np.c_[np.cos(b),np.sin(b)]; d=e*s*(1+.03*np.sin(b*5+r.random()*6))[:,None]; V=np.r_[[c-[0,0,0 if flat else s*.20]],np.c_[c[0]+d[:,0],c[1]+d[:,1],c[2]+d@t+wave]]
+            m.add(V,[[0,1+j,1+(j+1)%k] for j in range(k)],[[(.5,.5),tuple(e[j]*.5+.5),tuple(e[(j+1)%k]*.5+.5)] for j in range(k)],I['lotuspad'],r.uniform(*tone),True); flat or i%3 or stalk(m,V[0])
         for i in range(flowers): a=r.random()*6.28; q=rad*r.random()**.5; flower(m,np.array([np.cos(a)*q,np.sin(a)*q,.03 if flat else z[1]+r.uniform(.02,.26)]),r.uniform(.10,.13) if flat else r.uniform(.15,.20),not flat and i%3==2)
         return m
-    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.015,.03),1,True))
+    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
     n_=0
     for x,y,kind in spots:
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
-        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
+        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind=='pads' else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
-            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<(.1 if kind=='lily' else -1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
+            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=(),town=0):
@@ -405,7 +405,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw']   # field: piled rough stones; straw: mud and stone under a straw coping
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','rubble']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]
