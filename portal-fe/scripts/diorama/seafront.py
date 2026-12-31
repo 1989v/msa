@@ -68,9 +68,9 @@ def rooftop(g,q,z,back,fine,r,top,mat):
     if top=='tank' or r.random()<.35: t=c+bx*w*.05+np.array([np.cos(a),np.sin(a)])*w*.24; lathe(g,[(1.05,0),(1.05,1.9),(.55,2.3),(0,2.35)],10,I['yellow' if r.random()<.5 else 'skypaint'],c=(*t,z+.3)); box(g,(*t,z+.15),(2.2,2.2,.3),0,I['concrete'],.4)
     for _ in range(int(w/4) if fine else 0): u=c+(q[r.integers(len(q))]-c)*r.uniform(.3,.72); box(g,(0,0,.55),(1.0,.45,1.1),0,I['sheetgrey'],r.random(),T=T((*u,z),rz=a))
 # walls towards the sea, their glass, how they are divided; walls at the side and how those are divided; roof
-STYLES=dict(whitegreen=('wallwhite','greenglass','ribbon','wallwhite','punch','roof_green'),mint=('mintpaint','tealglass','ribbon','mintpaint','blind','roof_grey'),beige=('beigepaint','smokeglass','punch','beigepaint','punch','roof_grey'),beigegreen=('beigepaint','greenglass','grid','beigepaint','blind','roof_green'),cream=('stucco','smokeglass','punch','stucco','blind','roof_green'),
- brick=('rosebrick','smokeglass','punch','rosebrick','blind','roof_green'),redbrick=('brownbrick','smokeglass','grid','brownbrick','blind','roof_grey'),white=('wallwhite','smokeglass','grid','wallwhite','blind','roof_grey'),blueband=('wallwhite','tealglass','stripe','wallwhite','ribbon','roof_grey'),greenglass=('zincsteel','greenglass','curtain','wallwhite','blind','roof_grey'),
- dark=('slatepaint','smokeglass','grid','slatepaint','blind','roof_grey'),grey=('sheetgrey','smokeglass','frame','concrete','punch','roof_grey'),teal=('zincsteel','tealglass','curtain','zincsteel','ribbon','roof_grey'),bluegrid=('wallwhite','tealglass','grid','wallwhite','punch','roof_grey'),balcony=('wallwhite','greenglass','deep','concrete','punch','roof_grey'),stone=('stonepanel','smokeglass','frame','stonepanel','punch','roof_grey'))
+STYLES=dict(whitegreen=('wallwhite','greenglass','ribbon','wallwhite','punch','roof_green'),mint=('mintpaint','aquaglass','ribbon','mintpaint','blind','roof_grey'),beige=('beigepaint','smokeglass','punch','beigepaint','punch','roof_grey'),beigegreen=('beigepaint','greenglass','grid','beigepaint','blind','roof_green'),cream=('stucco','smokeglass','punch','stucco','blind','roof_green'),
+ brick=('rosebrick','smokeglass','punch','rosebrick','blind','roof_green'),redbrick=('brownbrick','smokeglass','grid','brownbrick','blind','roof_grey'),white=('wallwhite','smokeglass','grid','wallwhite','blind','roof_grey'),blueband=('wallwhite','aquaglass','stripe','wallwhite','ribbon','roof_grey'),greenglass=('zincsteel','greenglass','curtain','wallwhite','blind','roof_grey'),
+ dark=('slatepaint','smokeglass','grid','slatepaint','blind','roof_grey'),grey=('sheetgrey','smokeglass','frame','concrete','punch','roof_grey'),teal=('zincsteel','aquaglass','curtain','zincsteel','ribbon','roof_grey'),bluegrid=('wallwhite','aquaglass','grid','wallwhite','punch','roof_grey'),balcony=('wallwhite','greenglass','deep','concrete','punch','roof_grey'),stone=('stonepanel','smokeglass','frame','stonepanel','punch','roof_grey'))
 def house(g,ring,z,n,fh,style,face,fine,r,top='',shop=4.4,colour=None):
     """one building of the row on its mapped outline"""
     q=np.asarray(ring,float); q=q if area(q)>0 else q[::-1]; w,gl,k,ws,ks,rf=STYLES[style]; w,ws=(colour,colour) if colour else (w,ws); fd=np.array([np.cos(np.radians(face)),np.sin(np.radians(face))]); rnd=float(r.uniform(.25,.75)); m=len(q); up=z+shop; quads=[]
@@ -106,7 +106,7 @@ def holetower(flip=1,w=24.4,d=22.8,band='winepaint',link=0.):
         Z=np.unique(np.r_[np.linspace(P0,G1,21),hz0,hz1]); X=x1-flare(Z)
         for za,zb,xa,xb in zip(Z[:-1],Z[1:],X[:-1],X[1:]):
             u=lambda x:(x-bx)/1.36; v=lambda z:(z-P0)/fh*2
-            for a,b,c,e in(((bx,bx,hx0,hx0),(hx1,hx1,xb,xa)) if hz0-.01<za<hz1-.01 else ((bx,bx,xb,xa),)): quad(g,[(a,y0,za),(e,y0,za),(c,y0,zb),(b,y0,zb)],'tealglass',[(u(a),v(za)),(u(e),v(za)),(u(c),v(zb)),(u(b),v(zb))],.3)
+            for a,b,c,e in(((bx,bx,hx0,hx0),(hx1,hx1,xb,xa)) if hz0-.01<za<hz1-.01 else ((bx,bx,xb,xa),)): quad(g,[(a,y0,za),(e,y0,za),(c,y0,zb),(b,y0,zb)],'aquaglass',[(u(a),v(za)),(u(e),v(za)),(u(c),v(zb)),(u(b),v(zb))],.3)
         F=[(hx0,hz0),(hx1,hz0),(hx1,hz1),(hx0,hz1)]; D=4.2
         for i in range(4): (xa,za),(xb,zb)=F[i],F[(i+1)%4]; quad(g,[(xb,y0,zb),(xa,y0,za),(xa,y0+D,za),(xb,y0+D,zb)][::-1],'wallwhite',rnd=.45)
         quad(g,[(hx0,y0+D,hz0),(hx1,y0+D,hz0),(hx1,y0+D,hz1),(hx0,y0+D,hz1)],'floodwhite',rnd=.35)
@@ -125,18 +125,18 @@ def holetower(flip=1,w=24.4,d=22.8,band='winepaint',link=0.):
         # rounded corner: white bands with windows
         a=np.linspace(np.pi,1.5*np.pi,7); R=5.0; C=np.r_[[(x0-.35,y0+8.6)],np.c_[x0-.35+R+R*np.cos(a),y0-.35+R+R*np.sin(a)],[(bx,y0-.35)]]; z0=15.2; n=9; f=(G1-z0)/n
         for p,q in zip(C[:-1],C[1:]):
-            pane(g,p,q,z0,G1,'tealglass',2,n*2,.6); fine and [bar(g,c-e,c+e,z0,G1,.09,'wallwhite',0,.6) for e in[(q-p)/np.linalg.norm(q-p)*.045] for c in((p+q)/2,q-e)]
+            pane(g,p,q,z0,G1,'aquaglass',2,n*2,.6); fine and [bar(g,c-e,c+e,z0,G1,.09,'wallwhite',0,.6) for e in[(q-p)/np.linalg.norm(q-p)*.045] for c in((p+q)/2,q-e)]
             for k in range(n+1): bar(g,p,q,z0+k*f-(.9 if k else .5),z0+k*f+(.65 if k<n else 1.1),.20,'wallwhite',fine,.62)
         cap(g,np.r_[C,[(bx,y0+8.6)]],G1+.3,'roof_grey'); quad(g,[(bx,y0-.35,z0-.5),(bx,y0,z0-.5),(bx,y0,G1+1),(bx,y0-.35,G1+1)],'wallwhite'); f_,_=tri(np.r_[C,[(bx,y0+8.6)]]); V=np.c_[np.r_[C,[(bx,y0+8.6)]],np.full(len(C)+1,z0-.5)]; g.add(V,[list(t)[::-1] for t in f_],None,I['concrete'],.3)
         # left side: glass behind the rounded corner, then a plain clad wall with small windows; the other two sides are clad
-        pane(g,(x0,y0+16.5),(x0,y0+8.6),P0,G1-1.2,'tealglass',6,20,.35); L=[((x0,y1),(x0,y0+16.5),Z1),((x1,y1),(x0,y1),Z1)]
+        pane(g,(x0,y0+16.5),(x0,y0+8.6),P0,G1-1.2,'aquaglass',6,20,.35); L=[((x0,y1),(x0,y0+16.5),Z1),((x1,y1),(x0,y1),Z1)]
         for a_,b_,z in L:
             a_,b_=np.array(a_),np.array(b_); quad(g,[(*a_,P0),(*b_,P0),(*b_,z),(*a_,z)],'wallpale',rnd=.55); Ln=np.linalg.norm(b_-a_); t=(b_-a_)/Ln; c_=max(1,int(Ln/4.6))
             for k in range(11):
                 for i in range(c_): u=Ln*(i+.5+(.12 if k%2 else -.12))/c_; pane(g,a_+t*(u-.5),a_+t*(u+.5),P0+k*fh+1.1,P0+k*fh+2.3,'smokeglass',1,.5,.5,.03,.4)
             if fine: [bar(g,a_,b_,P0+k*fh/2-.02,P0+k*fh/2+.02,.012,'seamgrey',0,.4) for k in range(1,24)]
         quad(g,[(x0,y0+16.5,G1-1.2),(x0,y0+8.6,G1-1.2),(x0,y0+8.6,Z1),(x0,y0+16.5,Z1)],'wallpale',rnd=.55); quad(g,[(x1,y0+float(flare(G1)),G1),(x1,y1,G1),(x1,y1,Z1-3),(x1,y0+float(flare(Z1-3)),Z1-3)],'wallpale',rnd=.55); Z=np.linspace(P0,G1,21); Y=y0+flare(Z)
-        for za,zb,ya,yb in zip(Z[:-1],Z[1:],Y[:-1],Y[1:]): u=lambda y:(y-y0)/1.36; quad(g,[(x1,ya,za),(x1,y1,za),(x1,y1,zb),(x1,yb,zb)],'tealglass',[(u(ya),(za-P0)/fh*2),(u(y1),(za-P0)/fh*2),(u(y1),(zb-P0)/fh*2),(u(yb),(zb-P0)/fh*2)],.35)
+        for za,zb,ya,yb in zip(Z[:-1],Z[1:],Y[:-1],Y[1:]): u=lambda y:(y-y0)/1.36; quad(g,[(x1,ya,za),(x1,y1,za),(x1,y1,zb),(x1,yb,zb)],'aquaglass',[(u(ya),(za-P0)/fh*2),(u(y1),(za-P0)/fh*2),(u(y1),(zb-P0)/fh*2),(u(yb),(zb-P0)/fh*2)],.35)
         if fine:
             [bar(g,(x1,float(y0+flare(z))),(x1,y1),z-.05,z+.05,.07,'zincsteel',0,.5) for z in Z[1:-1]]; [bar(g,(x1,y-.035),(x1,y+.035),P0,G1,.09,'zincsteel',0,.5) for y in np.arange(y0+6.8,y1-.5,1.36)]
             for _ in range(44):   # sashes that stand open
@@ -179,16 +179,16 @@ def turretblock(ring,corner,face=196.,h=52.,n=12):
         for i in range(m):
             a,b=q[i],q[(i+1)%m]; L=np.linalg.norm(b-a); t=(b-a)/L; nn=np.array([t[1],-t[0]]); k=nn@fd
             if k>.35:
-                pane(g,a,b,0,fh*3,'smokeglass',max(1,round(L/1.5)),6,.4); pane(g,a,b,fh*3,h,'tealglass',max(1,round(L/1.5)),(n-3)*2,.4); bar(g,a,b,fh*3-.12,fh*3+.12,.15,'zincsteel',1)
+                pane(g,a,b,0,fh*3,'smokeglass',max(1,round(L/1.5)),6,.4); pane(g,a,b,fh*3,h,'aquaglass',max(1,round(L/1.5)),(n-3)*2,.4); bar(g,a,b,fh*3-.12,fh*3+.12,.15,'zincsteel',1)
                 if fine: [bar(g,a,b,z-.05,z+.05,.06,'zincsteel',0) for z in np.arange(fh/2,h,fh/2)]; [bar(g,a+t*(u-.03),a+t*(u+.03),0,h,.08,'zincsteel',0) for u in np.arange(1.5,L-.5,1.5)]
                 if L>10:
-                    for u,z in((.62,10.2),(.55,8.1),(.70,6.4),(.62,4.6)): c=a+t*L*u+nn*.45; bar(g,c-t*2.2,c+t*2.2,z*fh,z*fh+2.7,.45,'tealglass',1,.7,True,.5); 
+                    for u,z in((.62,10.2),(.55,8.1),(.70,6.4),(.62,4.6)): c=a+t*L*u+nn*.45; bar(g,c-t*2.2,c+t*2.2,z*fh,z*fh+2.7,.45,'aquaglass',1,.7,True,.5); 
                     for _ in range(34 if fine else 16): u,z=r.uniform(.04,.96)*L,r.integers(2,24)*.52; bar(g,a+t*(u-.55),a+t*(u+.55),z,z+.16,.10,'orangered',0,.7)
             else:
                 half=.5 if k>-.35 and L>15 else 0.; c=a+(b-a)*(1-half) if nn@np.array([-fd[1],fd[0]])<0 else a+(b-a)*half; e=[(a,c,0),(c,b,1)] if nn@np.array([-fd[1],fd[0]])<0 else [(c,b,0),(a,c,1)]
                 for p,s,gl in(e if half else [(a,b,0)]):
                     l=np.linalg.norm(s-p); v=(s-p)/max(l,.1)
-                    if gl: pane(g,p,s,0,h,'tealglass',max(1,round(l/1.5)),n*2,.4)
+                    if gl: pane(g,p,s,0,h,'aquaglass',max(1,round(l/1.5)),n*2,.4)
                     else:
                         quad(g,[(*p,0),(*s,0),(*s,h+2.6),(*p,h+2.6)],'wallpale',rnd=.45); w=max(1,int(l/6))
                         for j in range(w):
@@ -196,8 +196,8 @@ def turretblock(ring,corner,face=196.,h=52.,n=12):
             quad(g,[(*a,-3),(*b,-3),(*b,0),(*a,0)],'concrete')
         cap(g,q,h,'roof_grey'); x,y,R=corner
         for z0,z1 in((0,13.6),(14.6,23.4),(24.4,33.2),(34.2,43.),(44.,51.6)):
-            a=np.linspace(0,2*np.pi,25 if fine else 17); lo,hi=(R*.93,R*1.06) if z0 else (R*.98,R*.98); P=np.stack([np.c_[x+lo*np.cos(a),y+lo*np.sin(a),np.full(len(a),z0)],np.c_[x+hi*np.cos(a),y+hi*np.sin(a),np.full(len(a),z1)]],1); u=a/(2*np.pi)*26; k=(z1-z0)/fh*2; grid(g,P,I['tealglass'],uv=np.stack([np.c_[u,0*u],np.c_[u,0*u+k]],1),smooth=True,rnd=.55,flip=False); lathe(g,[(hi+.12,z1-.3),(hi+.12,z1+.1),(0,z1+.1)],len(a)-1,I['zincsteel'],c=(x,y,0),rnd=.5); lathe(g,[(0,z0),(lo+.1,z0),(lo+.1,z0+.3)],len(a)-1,I['zincsteel'],c=(x,y,0),rnd=.4)
-        lathe(g,[(R*.72,13),(R*.72,51)],14,I['smokeglass'],c=(x,y,0),cap=False,rnd=.3); i=max(range(m),key=lambda i:np.linalg.norm(q[(i+1)%m]-q[i])*(((q[(i+1)%m]-q[i])[1]*fd[0]-(q[(i+1)%m]-q[i])[0]*fd[1])/np.linalg.norm(q[(i+1)%m]-q[i])>.8)); a,b=q[i],q[(i+1)%m]; L=np.linalg.norm(b-a); t=(b-a)/L; nn=np.array([t[1],-t[0]]); bar(g,a+nn*.6,b+nn*.6,h-1.6,h+1.2,.5,'tealglass',1,.6,True,.6)
+            a=np.linspace(0,2*np.pi,25 if fine else 17); lo,hi=(R*.93,R*1.06) if z0 else (R*.98,R*.98); P=np.stack([np.c_[x+lo*np.cos(a),y+lo*np.sin(a),np.full(len(a),z0)],np.c_[x+hi*np.cos(a),y+hi*np.sin(a),np.full(len(a),z1)]],1); u=a/(2*np.pi)*26; k=(z1-z0)/fh*2; grid(g,P,I['aquaglass'],uv=np.stack([np.c_[u,0*u],np.c_[u,0*u+k]],1),smooth=True,rnd=.55,flip=False); lathe(g,[(hi+.12,z1-.3),(hi+.12,z1+.1),(0,z1+.1)],len(a)-1,I['zincsteel'],c=(x,y,0),rnd=.5); lathe(g,[(0,z0),(lo+.1,z0),(lo+.1,z0+.3)],len(a)-1,I['zincsteel'],c=(x,y,0),rnd=.4)
+        lathe(g,[(R*.72,13),(R*.72,51)],14,I['smokeglass'],c=(x,y,0),cap=False,rnd=.3); i=max(range(m),key=lambda i:np.linalg.norm(q[(i+1)%m]-q[i])*(((q[(i+1)%m]-q[i])[1]*fd[0]-(q[(i+1)%m]-q[i])[0]*fd[1])/np.linalg.norm(q[(i+1)%m]-q[i])>.8)); a,b=q[i],q[(i+1)%m]; L=np.linalg.norm(b-a); t=(b-a)/L; nn=np.array([t[1],-t[0]]); bar(g,a+nn*.6,b+nn*.6,h-1.6,h+1.2,.5,'aquaglass',1,.6,True,.6)
         for u in np.linspace(.03,.97,6): p=a+t*L*u; box(g,(0,2.6,h+2.8),(.7,6.,.7),0,I['concrete'],.6,T=T((*p,0),rz=np.arctan2(t[1],t[0]))); [box(g,(0,v,h+1.3),(.7,.7,2.9),0,I['concrete'],.5,T=T((*p,0),rz=np.arctan2(t[1],t[0]))) for v in(0,5.2)]
         [box(g,(*(q.mean(0)+d_),h+2.2),(7.5,6.,4.4),0,I['wallpale'],.5) for d_ in((3.,2.),)]; lathe(g,[(3.,h),(3.,h+5.2)],14,I['wallpale'],c=(x+1.4,y+1.4,0),rnd=.5); disc(g,(x+1.4,y+1.4),h+5.6,3.4,fine=fine); out.append(S)
     return out[0],out[1],[]
@@ -208,7 +208,7 @@ def drumhotel(ring,centre,face=-51.,r0=10.,n=17,low=8,fh=3.55):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(4); house(g,q,0.,low,fh,'blueband',face,fine,r); k=36 if fine else 20; a=np.arange(k+1)/k*2*np.pi; c=np.c_[np.cos(a),np.sin(a)]
         z0=(low-1)*fh+4.4; Z=n*fh+.8
         def ring_(R0,R1,za,zb,mat,uv=None,rnd=.6): P=np.stack([np.c_[c*R0+[x,y],np.full(k+1,za)],np.c_[c*R1+[x,y],np.full(k+1,zb)]],1); grid(g,P,I[mat],uv=uv,smooth=True,rnd=rnd)
-        u=a/(2*np.pi)*44; ring_(r0,r0,z0,Z,'tealglass',np.stack([np.c_[u,0*u],np.c_[u,0*u+(n-low)]],1))
+        u=a/(2*np.pi)*44; ring_(r0,r0,z0,Z,'aquaglass',np.stack([np.c_[u,0*u],np.c_[u,0*u+(n-low)]],1))
         for j in range(n-low+1): z=z0+j*fh; ring_(r0+.32,r0+.32,z-.95,z+.75,'wallwhite'); ring_(r0+.32,r0,z+.75,z+.75,'wallwhite') if fine else None; ring_(r0,r0+.32,z-.95,z-.95,'wallwhite') if fine else None
         lathe(g,[(r0+.9,Z-.2),(r0+.9,Z+.7),(r0+.3,Z+.7),(r0+.3,Z+.1),(0,Z+.1)],k,I['wallwhite'],c=(x,y,0),rnd=.7); lathe(g,[(4.4,Z),(4.4,Z+2.6),(3.4,Z+3.2),(3.4,Z+7.6),(5.6,Z+8.7),(5.6,Z+9.3),(0,Z+9.6)],20,I['wallwhite'],c=(x,y,0),rnd=.65); rod(g,(x,y,Z+9.5),(x,y,Z+13),.06,'wallwhite',4); out.append(S)
     return out[0],out[1],[]
