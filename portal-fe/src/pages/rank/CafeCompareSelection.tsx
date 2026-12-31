@@ -53,7 +53,7 @@ function NonemptyCafeComparisonTray({ rows, basis, showMax, onShowMax }: {
         <thead><tr><th scope="col">영양소</th>{rows.map(drink => <th scope="col" key={drink.drinkKey}>{drink.brandName} · {drink.menuName}<small>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</small></th>)}</tr></thead>
         <tbody>{comparisonMetrics.map(metric => <tr key={metric}><th scope="row">{metricNames[metric]}</th>{rows.map(drink => { const value = cafeMetric(drink, metric, basis); return <td key={drink.drinkKey}>{value.amount}{value.unit}{value.status && <small>{value.status}</small>}</td>; })}</tr>)}</tbody>
       </table>
-      <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={onShowMax} scope="직접 선택한 레시피만 비교 · 검색·페이지와 별도" total={rows.length} />
+      <CafeComparisonSummary comparison={comparison} basis={basis} showMax={showMax} onShowMax={onShowMax} scope="직접 담은 음료만 비교 · 검색 조건과 상관없음" total={rows.length} />
       <div className="cafe-pick-list">{rows.map(drink => <article className="cafe-pick-row" key={drink.drinkKey}>
         <h3>{drink.brandName} · {drink.menuName}</h3><p>{drink.temperature ?? '온도 미표시'} · {volumeLabel(drink)}</p>
         <dl>{comparisonMetrics.map(metric => {

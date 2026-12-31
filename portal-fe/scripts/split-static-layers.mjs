@@ -6,15 +6,30 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, utimesSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliDecompressSync } from 'node:zlib';
+
+/** 관광지 모형은 장소 번호로 나눈다. 한 묶음이면 장소 하나만 고쳐도 모형 전체가 다시 올라간다. */
+const PACKS = 'dioramas/packs', SHARDS = 24;
+const shardOf = id => createHash('sha256').update(id).digest().readUInt32BE(0) % SHARDS;
+const PACK_LAYERS = Array.from({ length: SHARDS }, (_, shard) => ({
+  name: `diorama-packs-${String(shard).padStart(2, '0')}`, root: PACKS, includes: (path, shardOfPack) => shardOfPack(path) === shard,
+}));
+/** 모형 파일의 묶음을 정한다. 건물과 바닥 파일은 그것을 쓰는 첫 장소를 따라간다 — 장소와 함께 바뀌기 때문이다. */
+export function packShards(dist) {
+  const folder = join(dist, PACKS), shards = new Map();
+  for (const base of readdirSync(folder).filter(name => name.startsWith('base-')).sort()) {
+    const shard = shardOf(base.slice(0, base.indexOf('.'))), names = brotliDecompressSync(readFileSync(join(folder, base))).toString('latin1').match(/(?:hall|ground)-[\w-]+\.[0-9a-f]{12}\.[a-z.]+/g) ?? [];
+    for (const name of [base, ...names]) if (!shards.has(name)) shards.set(name, shard);
+  }
+  return path => shards.get(path.slice(PACKS.length + 1)) ?? shardOf(path);
+}
 
 /** 묶음의 기준은 폴더가 아니라 바뀌는 빈도다. 파일은 먼저 맞는 묶음으로 간다.
  * 한 줄을 더하면 Dockerfile 의 COPY 와 nginx 의 Cache-Control 도 함께 둔다 — 테스트가 확인한다. */
 export const STATIC_LAYERS = [
   // 뷰어 둘은 화면을 고칠 때마다 바뀌어 지형과 떼어 둔다.
   { name: 'diorama-regional', root: 'dioramas/gyeongju/regional', includes: path => path.endsWith('.bin') && !/\/(viewer|exhibits)\.[^/]+$/.test(path) },
-  // 건물 모델은 여러 장소가 함께 쓰고, 장소를 고쳐도 그대로다.
-  { name: 'diorama-halls', root: 'dioramas/packs', includes: path => /\/hall-[^/]+$/.test(path) },
-  { name: 'diorama-sites', root: 'dioramas/packs' },
+  ...PACK_LAYERS,
   { name: 'dioramas', root: 'dioramas' },
   { name: 'place-osm', root: 'place-osm' },
   // Foreign-language tourism snapshots change independently from the application shell.
@@ -44,9 +59,9 @@ export function splitStaticLayers(distDir, stagingDir, layers = STATIC_LAYERS) {
   }
   if (existsSync(staging) && readdirSync(staging).length) throw new Error('staging tree must be empty; refusing stale payloads');
   // 옮기기 전에 묶음을 전부 정한다 — 중간에 멈추면 파일이 두 트리에 나뉜 채 남는다.
-  const taken = new Set();
+  const taken = new Set(), shardOfPack = packShards(dist);
   const plan = layers.map(({ name, root, includes = () => true }) => {
-    const files = filesUnder(dist, root).filter(path => !taken.has(path) && includes(path));
+    const files = filesUnder(dist, root).filter(path => !taken.has(path) && includes(path, shardOfPack));
     if (!files.length) throw new Error(`Layer ${name} has no files under ${root}`);
     files.forEach(path => taken.add(path));
     return { name, files };

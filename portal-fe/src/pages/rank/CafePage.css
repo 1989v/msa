@@ -52,6 +52,13 @@
 .cafe-search > svg { flex-shrink: 0; width: 18px; }
 .cafe-search input { color: var(--cafe-text); width: 100%; min-width: 0; min-height: 48px; background: transparent; border: 0; font-size: 14px; }
 .cafe-search input::placeholder { color: var(--cafe-muted); opacity: 1; }
+/* 지우기는 이름이 붙은 버튼 하나만 둔다. 브라우저가 검색 입력란에 넣는 지우기 표시는 숨긴다. */
+.cafe-search input[type='search']::-webkit-search-cancel-button, .cafe-search input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+/* 검색창의 초점 표시는 입력란의 네모가 아니라 둥근 틀을 따라 그린다. */
+@supports selector(:has(*)) {
+  .cafe-search:has(input[type='search']:focus-visible) { outline: 2px solid var(--cafe-cta); outline-offset: 2px; }
+  .cafe-page .cafe-search input[type='search']:focus-visible { outline: none; }
+}
 .cafe-search button { border: 0; background: transparent; min-width: 44px; display: grid; place-items: center; padding: 8px; }
 .cafe-groups { display: flex; flex-wrap: nowrap; gap: 6px; margin-block: 16px; overflow-x: auto; padding-block: 4px; padding-inline-end: 32px; scrollbar-width: thin; }
 .cafe-groups::after { content: ""; flex: 0 0 24px; }
@@ -710,11 +717,12 @@
 .cafe-detail-facts>div { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:6px 0; min-height:34px; border-bottom:1px solid var(--cafe-line); font-size:13px; }
 .cafe-detail-facts dt { flex-shrink:0; font-weight:600; }
 .cafe-detail-facts dd { text-align:right; margin:0; }
-.cafe-detail-facts a { display:inline-flex; align-items:center; gap:4px; }
+.cafe-detail-facts a { display:inline-flex; align-items:center; gap:4px; min-height:44px; }
 .cafe-detail .cafe-detail-shop-cta { margin:28px 0 10px; min-height:50px; border-radius:10px; font-size:18px; }
 .cafe-detail-more { margin-top:20px; font-size:13px; }
 .cafe-detail-more>summary { font-size:12px; color:var(--cafe-muted); }
-.cafe-detail-more>label { display:flex; justify-content:space-between; margin:10px 0; }
+.cafe-detail-more>label { display:flex; justify-content:space-between; align-items:center; margin:10px 0; }
+.cafe-detail-more>label select { padding:8px 12px; border:1px solid var(--cafe-line); border-radius:999px; background:var(--cafe-surface); color:var(--cafe-text); }
 .cafe-sheet-backdrop { position:fixed; inset:0; z-index:500; display:flex; justify-content:center; align-items:flex-end; background:color-mix(in srgb,var(--cafe-text) 35%,transparent); padding:0; }
 .cafe-sheet { width:100%; max-width:480px; max-height:85dvh; overflow:auto; background:var(--cafe-surface); color:var(--cafe-text); padding:20px 20px calc(20px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; box-shadow:var(--ko-shadow-lg); }
 .cafe-sheet>header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
@@ -974,3 +982,12 @@
 .cafe-brand-links { display: flex; flex-wrap: wrap; gap: var(--ko-space-2); }
 .cafe-brand-links a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--ko-space-2) var(--ko-space-3); border: 1px solid var(--cafe-line); border-radius: 999px; background: var(--cafe-surface); color: var(--cafe-text); font-size: .875rem; text-decoration: none; }
 .cafe-page .cafe-detail-facts dd a { color: var(--cafe-cta); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 마우스로 가리키는 기기에서는 누를 수 있는 칩이 올렸을 때 테두리로 반응한다. */
+@media (hover: hover) {
+  .cafe-page :is(.cafe-shortcut-rail, .cafe-curation-conditions, .cafe-quick-chips, .cafe-presets) > button:not([aria-pressed='true']):hover,
+  .cafe-page .cafe-detail-options button:not([aria-pressed='true']):hover,
+  .cafe-page .cafe-compare-toggle:not([aria-pressed='true']):hover,
+  .cafe-page .cafe-location-cta:hover,
+  .cafe-brand-links a:hover { border-color: var(--cafe-cta); }
+}

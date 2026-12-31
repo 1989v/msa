@@ -23,14 +23,17 @@ class Hall:
     col: float=3.4; base: float=.6            # column height, podium height
     over: float=0; ridge: str='tile'; orn: int=0; paint: str='dan'
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
-    upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; stone_col: float=0; podium: bool=True; rail: bool=False
-    cr: float=0
+    upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; sink: float=.3; stone_col: float=0; podium: bool=True; rail: bool=False
+    cr: float=0; arms: bool=True              # False leaves the wing brackets off, as on a farmhouse: only the beam ends show
+    head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey (P: open right through, on posts); the upper floor is railed
     core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
     bend: float=0                             # fan-shaped plan: radius of the curved front, 0 = straight
     down: float=0                             # how far the ground at the foot of the steps lies below the ground under the hall
     gap: tuple=()                             # opening in the railing of the upper floor where the stairs arrive: (side counted from the front, width)
+    drop: float=0; squat: float=0             # eaves hanging lower than usual under a steep roof, vertical scale of the brackets
+    along: tuple=(); across: tuple=()         # measured widths of the bays on the long and the short side, where they are uneven
     bare: bool=False                          # farmhouse and town house: the eaves beam rests on the columns without brackets
 
 class Tier: pass
@@ -40,14 +43,14 @@ def spans(w,n,mid):
 def tier(h,z0,lower=False,inner=None):
     t=Tier(); t.h=h; t.N=h.sides; t.tn=np.tan(np.pi/h.sides); t.n=h.steps; t.kind='lower' if lower else h.roof
     if h.sides==4:
-        t.cu=list(np.r_[0,np.cumsum(spans(h.w,h.nx,h.mid))]-h.w/2); t.cv=list(np.r_[0,np.cumsum(spans(h.d,h.ny,1.))]-h.d/2)
+        t.cu=list(np.r_[0,np.cumsum(h.along or spans(h.w,h.nx,h.mid))]-h.w/2); t.cv=list(np.r_[0,np.cumsum(h.across or spans(h.d,h.ny,1.))]-h.d/2)
     else: a=h.d/2*t.tn; t.cu=t.cv=[-a,a]; t.co=h.d/2
-    big=h.steps>0; t.cr=h.cr or float(np.clip(.13+h.col*.028+(.02 if big else 0),.15,.33)); t.kz=float(np.clip(.78+h.w*.007,.80,1.05)) if big else 1.
+    big=h.steps>0; t.cr=h.cr or float(np.clip(.13+h.col*.028+(.02 if big else 0),.15,.33)); t.kz=h.squat or (float(np.clip(.78+h.w*.007,.80,1.05)) if big else 1.)
     t.z0=z0; t.zc1=z0+h.col; t.zc0=t.zc1-(.44 if big else .20 if h.bare else .30); t.zp=t.zc1+(.30 if big else 0)
     hb=t.kz*(.12+(t.n+1)*TH) if big else .06 if h.bare else .42; t.zb=t.zp+hb; t.pt=.50 if big else .26 if h.bare else .34; t.pur=t.zb+t.pt
-    t.cor=h.over or (1.65+t.n*.80 if big else 1.0 if t.kind=='cho' else 1.55); t.ye=t.pur+.26+.19*(3.53-(t.cor-t.n*CH))*.62; t.rd=(.42 if big else .34,.12)
+    t.cor=h.over or (1.65+t.n*.80 if big else 1.0 if t.kind=='cho' else 1.55); t.ye=t.pur+.26+.19*(3.53-(t.cor-t.n*CH))*.62-h.drop; t.rd=(.42 if big else .34,.12)
     t.L=h.lift or (.30 if t.kind=='mat' else .55+.045*(h.w/2+t.cor)); t.B=0 if t.kind=='mat' else min(.75,.30+.02*h.w); t.R=max(4.,h.w/2+t.cor-1.5) if t.kind!='mat' else h.w/2+1.; t.q=1.6
-    t.p1=h.pitch or .44; t.p2=.016; t.D=5.; t.E=.62 if not big else .74; t.oin=.75
+    t.p1=h.pitch or .44; t.p2=.016; t.D=5.; t.E=.62 if not big else .74; t.oin=.75; t.rs=.19+h.drop/max(.6,t.cor-t.B-t.E-t.n*CH)
     t.co_=lambda k:t.co if t.N!=4 else (t.cv[-1] if k%2==0 else t.cu[-1])
     t.verge=1.25; t.inner=inner
     hw=h.w/2; t.XG=hw-float(np.clip(h.d*.10,.5,1.9)) if t.kind=='pal' else 0
@@ -97,7 +100,7 @@ def lip(t,A,Bc): return lambda u:(Bc-bulge(t,A-np.abs(u)),t.ye+t.L*bf(t,A-np.abs
 def eaves(S,t):
     g=S.g('eave'); big=t.n>0
     for k in faces(t):
-        cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; lp=lip(t,A,Bc); mat=t.kind=='mat'; E=t.E; oin=co-t.oin; ue=A-(.10 if mat else (E+.12)*(t.tn if t.N!=4 else 1)); uf=ue if mat else ue-(Bc-E-.12-oin)*(t.tn if t.N!=4 else 1); zin=t.ye-t.rd[0]+.19*(Bc-t.B-E-oin)
+        cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; lp=lip(t,A,Bc); mat=t.kind=='mat'; E=t.E; oin=co-t.oin; ue=A-(.10 if mat else (E+.12)*(t.tn if t.N!=4 else 1)); uf=ue if mat else ue-(Bc-E-.12-oin)*(t.tn if t.N!=4 else 1); zin=t.ye-t.rd[0]+t.rs*(Bc-t.B-E-oin)
         def ends(u,ins,dz): o,z=lp(u); return np.stack([u,-(o-ins),z-t.rd[0]-t.rd[1]*bf(t,A-np.abs(u))],-1)
         def inner(u): a=np.abs(u); return np.stack([np.sign(u)*np.where(a<uf,a,uf+(a-uf)*.06),np.full_like(a,-oin),np.full_like(a,zin)],-1)
         n=int(ue/PITCH); us=np.arange(-n,n+1)*PITCH; us=us[np.abs(us)<ue-.08]; e=ends(us,E,-.24); q=inner(us); dr=q-e; dr/=np.linalg.norm(dr,axis=1)[:,None]; Rf=[];B=[]
@@ -204,10 +207,10 @@ def frame_of(S,t,face_letters):
         L=lambda u,m=1:W@frame((u,-co,t.zp),(1,0,0),(0,1,0),(0,0,t.kz))@T(s=(m,1,1)); C=[];CC=[]
         for i in range(len(cu)-1):
             a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/1.55))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
-        CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'ik'
+        CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'bh' if h.head=='beam' else 'ik'
         if C: S.put(nm,[L(u) for u in C])
-        S.put(nm+('c' if big else ''),[L(u) for u in CC]); 
-        if t.N==4 or 1: hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
+        arm=big or h.arms; arm and S.put(nm+('c' if big else ''),[L(u) for u in CC]); [bx(u-.09,u+.09,co+.16,t.zp-.06,t.zp+.20,.62,'pine') for u in CC if not arm]
+        if arm and nm!='bh': hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
         # panels between the brackets
         ap=sorted(C+CC)
         for a,b in zip(ap[:-1],ap[1:]):
@@ -228,6 +231,13 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         bx(a,b,co+.02,z0+.62,z0+.70,.10,gr); bx(a,b,co,z0,z0+.10,.14,red); bx(a,b,co,z0+.12,z0+.40,.05,gr)
         for x in np.arange(a+.1,b,.55): bx(x-.03,x+.03,co+.03,z0+.1,z0+.64,.06,red)
         return
+    if c=='J':   # window of a modern hall in stone: a masonry wall, two bronze lattice leaves in its middle and a transom above them
+        h=z1-z0; u,v=a+(b-a)*.17,b-(b-a)*.17; p,m,q=z0+max(.3,h*.09),z0+h*.72,z1-h*.07; bx(a,b,co,z0,p,.30,'granite'); bx(a,u,co,p,z1,.26,'granite'); bx(v,b,co,p,z1,.26,'granite'); bx(u,v,co,q,z1,.26,'granite'); bx(u,v,co,m,m+h*.05,.28,'granite'); w=(v-u)/2
+        S.put('grille',[W@frame((u+(i+.5)*w,-co-.02,l),(w,0,0),(0,1,0),(0,0,k-l)) for i in(0,1) for l,k in((p,m),)]); S.put('transom',[W@frame(((u+v)/2,-co-.02,m+h*.05),(v-u,0,0),(0,1,0),(0,0,q-m-h*.05))]); return
+    if c=='T':   # board shutters of a gate tower, a white comma on a dark roundel in the middle of each leaf
+        n=max(1,int(round((b-a)/.92))); w=(b-a)/n; bx(a,b,co,z0,z0+.12,.20,red); bx(a,b,co,z1-.10,z1,.20,red); bx(a,b,co-.02,z0+.12,z1-.10,.07,red)
+        for i in range(n+1): bx(max(a,a+i*w-.05),min(b,a+i*w+.05),co+.02,z0+.12,z1-.10,.10,'reddk' if dan else 'pine')
+        S.put('comma',[W@frame((a+(i+.5)*w,-co-.075,z0+(z1-z0)*.68),(1,0,0),(0,1,0),(0,0,1))@T(s=min(w*.40,(z1-z0)*.25)) for i in range(n)]); return
     if c=='V':   # library wall: slatted openings in two rows for air
         bx(a,b,co,z0,z0+.16,.2,red); H=z1-z0-.16
         for lo,hi in((.10,.40),(.52,.92)):
@@ -236,9 +246,24 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         bx(a,b,co-.06,z0+.16,z1,.06,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); return
     if c=='W':
         d=min(1.15,(z1-z0)*.36); bx(a,b,co,z0,z0+.16,.22,red); bx(a,b,co-.02,z0+.16,z0+d,.20,'brickwall' if dan or t.h.bare else 'pinewall'); bx(a,b,co,z0+d,z0+d+.14,.20,red); bx(a,b,co-.03,z0+d+.14,z1,.10,'plaster' if dan else 'pinewall'); bx((a+b)/2-.07,(a+b)/2+.07,co,z0+d+.14,z1,.15,red); return
+    if c=='S':   # fireproof wall towards a lane: field stones, brick courses above them, a slatted window high up
+        h1,h2=(z1-z0)*.40,(z1-z0)*.56; bx(a,b,co+.03,z0-.02,z0+h1,.30,'fieldstone'); bx(a,b,co+.02,z0+h1,z0+h2,.26,'brickwall'); bx(a,b,co,z0+h2,z0+h2+.13,.22,red); bx(a,b,co-.03,z0+h2+.13,z1,.10,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); u,v=a+(b-a)*.30,b-(b-a)*.30; p,q=z0+h2+.28,z1-.22
+        if q-p>.25: bx(u,v,co+.025,p,q,.03,'dark'); bx(u-.06,v+.06,co+.03,p-.08,p,.12,red); bx(u-.06,v+.06,co+.03,q,q+.08,.12,red); [bx(x-.025,x+.025,co+.05,p,q,.05,red) for x in np.arange(u+.05,v,.15)]
+        return
+    if c in 'AK':   # town house wall towards a lane: squared stones in white mortar, a meander on brick above them, windows under the eaves
+        h=z1-z0; h0,h1,h2=(0,.46,.60) if c=='A' else (.14,.44,.60); u,v=a+(b-a)*.12,b-(b-a)*.12; p,q=z0+h*h2+.18,z1-.12
+        h0 and bx(a,b,co+.05,z0-.02,z0+h*h0,.34,'stone'); bx(a,b,co+.02,z0+h*h0-.02,z0+h*h1,.30,'plaster'); bx(a,b,co+.03,z0+h*h1,z0+h*h2,.30,'brickwall' if c=='A' else 'brickred'); bx(a,b,co+.05,z0+h*h2,z0+h*h2+.09,.34,'stone'); bx(a,b,co-.03,z0+h*h2+.09,z1,.10,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red)
+        n,m=max(1,int(round((b-a)/1.05))),max(1,int(round(h*(h1-h0)/.42))); w,k=(b-a)/n,h*(h1-h0)/m; S.put('sago',[W@frame((a+(i+.5)*w,-co-.17,z0+h*h0+j*k),(w,0,0),(0,1,0),(0,0,k)) for i in range(n) for j in range(m)])
+        n=max(1,int(round((b-a-.1)/.5))); w=(b-a-.1)/n; S.put('meander',[W@frame((a+.05+(i+.5)*w,-co-.18,z0+h*h1+.03),(w,0,0),(0,1,0),(0,0,h*(h2-h1)-.06)) for i in range(n)])
+        bx(u-.06,v+.06,co+.03,p-.08,p,.12,red); bx(u-.06,v+.06,co+.03,q,q+.08,.12,red); n=max(2,int(round((v-u)/.62))); w=(v-u)/n; [bx(u+i*w-.04,u+i*w+.04,co+.03,p,q,.12,red) for i in range(n+1)]
+        if c=='K': S.put('leafh',[W@frame((u+(i+.5)*w,-co-.03,p),(w-.08,0,0),(0,1,0),(0,0,q-p)) for i in range(n)])
+        else: bx(u,v,co+.025,p,q,.03,'dark'); [bx(x-.02,x+.02,co+.05,p,q,.05,red) for x in np.arange(u+.05,v,.17)]
+        return
+    if c=='Q':   # street gate with two stone steps down to the lane
+        o=co+t.cor-.55; [bx((a+b)/2-w/2,(a+b)/2+w/2,o+.17+.30*i,z0-1.9,z0-.24*(i+1),.34,'stone') for i,w in enumerate((1.7,1.9))]; c='G'
     if c in'GB':   # B is the unpainted plank gate of a dwelling
         bx(a,b,co,z0,z0+.18,.24,red); H=min(z1-z0-.2,3.6); n=2; w=(b-a)/n
-        for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank' if c=='G' else 'pine')
+        for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank' if c=='G' and t.h.arms else 'pine')
         bx(a,b,co,z0+H,z0+H+.16,.20,red)
         for x in np.arange(a+.12,b-.05,.24): bx(x-.03,x+.03,co,z0+H+.16,z1,.06,red)
         return
@@ -297,7 +322,8 @@ def build(h):
     g=S.g('inner')
     for t in T_:
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
-        if t.h.floor and t.lower0 and 'P' in (t.h.below or ''):   # posts under the whole floor
+        if t.h.floor and t.lower0 and set(t.h.below or '')=={'O'}: pass
+        elif t.h.floor and t.lower0 and 'P' in (t.h.below or ''):   # posts under the whole floor
             h=t.h; box(g,(0,0,t.z0+h.floor-.06),(h.w-.2,h.d-.2,.12),0,I['pine']); cu,cv=dims(t,0)[0],dims(t,1)[0]
             for x in cu[1:-1]:
                 for y in cv[1:-1]:
@@ -323,6 +349,9 @@ def wing():
     box(m,(0,0,.06),(.34,.34,.13),0,I['blue']); extrude(m,P.arm_profile(.42),.10,I['ikg'],T=T((0,0,.12))); 
     for i in range(len(m.f)): m.uv[i]=np.clip(m.uv[i],-4,4)
     return m
+def beamhead():
+    """plain dwelling: a small capital and the squared end of the cross beam"""
+    m=M(); box(m,(0,0,.05),(.30,.30,.10),0,I['pine']); extrude(m,[(-.30,.10),(.30,.10),(.36,.17),(.36,.33),(.30,.39),(-.30,.39)],.17,I['pine'],T=P.out_T(0)); return m
 CL={}
 def cluster(n,col):
     """bracket set with n outward steps"""
@@ -356,6 +385,34 @@ def cluster(n,col):
 def panel(mat):
     """unit door leaf: x -0.5..0.5, z 0..1"""
     m=M(); m.add([(-.5,-.035,0),(.5,-.035,0),(.5,-.035,1),(-.5,-.035,1)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.5); m.add([(-.5,.035,0),(.5,.035,0),(.5,.035,1),(-.5,.035,1)],[[3,2,1,0]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.5); return m
+def comma():
+    """white comma of unit radius curling round a dark one, front at y=0"""
+    m=M(); a=np.radians(np.linspace(38,352,20)); u=np.linspace(0,1,20); r=.96-.60*u**.8; q=np.c_[np.cos(a),np.sin(a)]; o=q*.96; n=q*r[:,None]; m.add([(x,0,z) for x,z in o]+[(x,0,z) for x,z in n],[[i,i+1,21+i,20+i][::-1] for i in range(19)],None,I['white'],.5)
+    c=(o[-1]+n[-1])/2; w=np.linalg.norm(o[-1]-n[-1])/2; t=np.radians(-8)+np.linspace(0,np.pi,8); m.add([(c[0]+np.cos(x)*w,0,c[1]+np.sin(x)*w) for x in t],[list(range(8))],None,I['white'],.5)
+    p=np.r_[n[4:],[(.30,.34),(.52,.62)]]; k,_=tri(p); m.add(np.c_[p[:,0],np.full(len(p),.04),p[:,1]],[[int(x) for x in (f if np.cross(p[f[1]]-p[f[0]],p[f[2]]-p[f[0]])>0 else f[::-1])] for f in k],None,I['dark'],.5); return m
+def grille(cells=5,ratio=2.7):
+    """window leaf with a slanting lattice of thin bars in front of the glass: x -0.5..0.5, z 0..1. ratio: height over width once it is placed"""
+    m=M(); e=.05; f=e/ratio; m.add([(-.5,.02,0),(.5,.02,0),(.5,.02,1),(-.5,.02,1)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['glass'],.5)
+    for x0,x1,z0,z1 in((-.5,-.5+e,0,1),(.5-e,.5,0,1),(-.5+e,.5-e,0,f),(-.5+e,.5-e,1-f,1)): box(m,((x0+x1)/2,-.01,(z0+z1)/2),(x1-x0,.07,z1-z0),0,I['bronze'])
+    d=1/cells/ratio; X,t=.5-e,.011*1.414/ratio*1.6
+    for s in(-1,1):
+        for c in np.arange(-.5/ratio,1+.5/ratio,d):
+            x=np.array([-X,X]); z=c+s*x/ratio; k=[(f-c)*ratio*s,(1-f-c)*ratio*s]; x=np.clip(x,max(-X,min(k)),min(X,max(k)))
+            if x[1]-x[0]<.04: continue
+            z=c+s*x/ratio; m.add([(x[0],-.012,z[0]-t),(x[1],-.012,z[1]-t),(x[1],-.012,z[1]+t),(x[0],-.012,z[0]+t)],[[0,1,2,3]],[[(0,0),(1,0),(1,.05),(0,.05)]],I['bronze'],.5)
+    return m
+def sago():
+    """squared stones standing out of a mortared wall, two courses with broken joints: x -0.5..0.5, z 0..1"""
+    m=M(); e,f,o=.016,.045,.03
+    for z,xs in((0.,(-.5,-.3,-.1,.1,.3,.5)),(.5,(-.5,-.4,-.2,0.,.2,.4,.5))):
+        for l,r in zip(xs[:-1],xs[1:]):
+            l,r,p,q=l+e,r-e,z+f,z+.5-f; V=[(l,0,p),(r,0,p),(r,0,q),(l,0,q),(l+.012,-o,p+.03),(r-.012,-o,p+.03),(r-.012,-o,q-.03),(l+.012,-o,q-.03)]; uv=lambda k:[(V[i][0]*1.05+(0 if z else .4),V[i][2]*.42) for i in k]
+            F=[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]; m.add(V,F,[uv(k) for k in F],I['granite'],.5)
+    return m
+def meander():
+    """one turn of the key pattern laid in white on a band of brick: x -0.5..0.5, z 0..1"""
+    m=M(); t=.045; bar=lambda x0,x1,z0,z1:box(m,((x0+x1)/2,-.006,(z0+z1)/2),(x1-x0,.016,z1-z0),0,I['plaster'])
+    bar(-.5,.5,.02,.13); bar(-.45,-.45+2*t,.13,.98); bar(-.45,.33,.87,.98); bar(.33-2*t,.33,.30,.87); bar(-.18,.33,.30,.41); bar(-.18,-.18+2*t,.41,.70); bar(-.18,.10,.59,.70); return m
 PLAIN={}
 def plain(m):
     """same member in bare timber"""
@@ -375,7 +432,7 @@ def straw(g,t,fine):
         for i in range(0,m,2): sweep(g,rope,A[:,i],I['thatch'])
     x=np.linspace(-e-.45,e+.45,11 if fine else 3); sweep(g,[(-.46,-.20),(-.24,.10),(0,.20),(.24,.10),(.46,-.20)],P2(np.c_[x,x*0],hh(1)-.03-.22*(abs(x)/(e+.45))**4),I['thatch'])
 def libs(S):
-    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'))
+    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'),comma=comma,sago=sago,meander=meander,grille=grille,transom=lambda:grille(12,.2))
     for n in(1,2,3): mk[f'cl{n}']=lambda n=n:cluster(n,False); mk[f'cl{n}c']=lambda n=n:cluster(n,True)
     pl=getattr(S,'plain',False)
     for n in S.inst:
@@ -386,7 +443,7 @@ def make(h):
     if h.paint!='dan':
         for n in('rafter','buyeon','ik'):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
-        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch')}
+        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone','sagoe','brickred')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
     return earthen(S) if h.roof=='cho' else S
 def earthen(S):
@@ -399,7 +456,7 @@ def far(h,lite=0):
     lo=tier(h,z,two,None if not two else (u.d/2+.30,u.w/2+.30) if h.sides==4 else (u.d/2+.28,u.d/2+.28)); T_=[lo]
     if two: A,Bc=dims(lo,0)[2:]; T_.append(tier(u,float(surf(lo,A,Bc,0,u.d/2+.30))-.25))
     if h.podium and h.base>0:
-        if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-.3,h.base)
+        if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-h.sink,h.base)
         else: lathe(g,[((h.d/2+1)/np.cos(np.pi/h.sides),0),((h.d/2+1)/np.cos(np.pi/h.sides),h.base)],h.sides,I['stone'],rot=np.pi/h.sides-np.pi/2,smooth=False)
     pm='plaster' if h.ridge in('plaster','none') else 'ridgetile'
     for ti,t in enumerate(T_):
@@ -434,9 +491,12 @@ def far(h,lite=0):
                 if c=='O': continue
                 zz=t.z0+(t.h.floor if ti==0 else 0)
                 if c in'DN': n=1 if lite else max(2,int(round((b-a)/1.05))); s=.3 if c=='D' else 1.; quad(a,b,co,zz,zz+s,('red' if c=='D' else 'brickwall') if dan else 'brickwall' if t.h.bare and c=='N' else 'pinewall',0,(b-a)); [quad(a+(b-a)*j/n,a+(b-a)*(j+1)/n,co,zz+s,t.zc0,'door_leaf' if dan else 'door_han') for j in range(n)]
+                elif c=='T': n=max(1,int(round((b-a)/.92))); w=(b-a)/n; quad(a,b,co,zz,t.zc0,'red'); e=min(w*.40,(t.zc0-zz)*.25); zm=zz+(t.zc0-zz)*.68; [quad(a+(j+.5)*w-e*(.80 if u==0 else .30),a+(j+.5)*w+e*(.05 if u==0 else .40),co+.03,zm-e*(.80 if u==0 else .72),zm+e*(.80 if u==0 else .05),'white') for j in range(n) for u in(0,1)]
+                elif c=='J': hz=t.zc0-zz; u,v=a+(b-a)*.17,b-(b-a)*.17; quad(a,b,co,zz,t.zc0,'granite',0,b-a); quad(u,v,co+.03,zz+max(.3,hz*.09),zz+hz*.72,'bronze',0,v-u); quad(u,v,co+.03,zz+hz*.77,zz+hz*.93,'bronze',0,v-u)
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
-                elif c in'GB': quad(a,b,co-.02,zz,t.zc0,'plank' if c=='G' else 'pine',0,b-a)
+                elif c in'GBQ': quad(a,b,co-.02,zz,t.zc0,'pine' if c=='B' else 'plank' if t.h.arms else 'pine',0,b-a)
                 elif c=='V': quad(a,b,co-.02,zz,t.zc0,'plaster' if dan else 'pinewall',0,b-a); [quad(a+(b-a)*.16,b-(b-a)*.16,co+.02,zz+(t.zc0-zz)*l,zz+(t.zc0-zz)*k,'dark',0,1) for l,k in((.12,.42),(.54,.92))]
+                elif c in 'SAK': hz=t.zc0-zz; k1,k2=(.40,.56) if c=='S' else (.46,.60) if c=='A' else (.44,.60); quad(a,b,co+.12,zz,zz+hz*k1,'fieldstone' if c=='S' else 'granite',0,b-a); quad(a,b,co+.12,zz+hz*k1,zz+hz*k2,'brickred' if c=='K' else 'brickwall',0,b-a); quad(a,b,co,zz+hz*k2,t.zc0,'plaster' if dan else 'pinewall',0,b-a); quad(a+(b-a)*.2,b-(b-a)*.2,co+.03,zz+hz*k2+.2,t.zc0-.14,'dark')
                 else: quad(a,b,co,zz,zz+(.8 if t.h.bare else 1.1),'brickwall' if dan or t.h.bare else 'pinewall',0,b-a); quad(a,b,co,zz+(.8 if t.h.bare else 1.1),t.zc0,'plaster' if dan else 'pinewall',0,b-a)
             if ti==0 and t.h.floor:
                 zf=t.z0+t.h.floor; x=cu[-1]+BALC; quad(-x,x,co+BALC,zf-.05,zf+.12,'red' if dan else 'pine'); [quad(x0,x1,co+BALC,zf+.2,zf+.78,'green' if dan else 'pine') for x0,x1 in(((-x,-t.h.gap[1]/2),(t.h.gap[1]/2,x)) if t.h.gap and t.h.gap[0]==k else ((-x,x),))]; g.add(np.array([(-x,-co-BALC,zf+.1),(x,-co-BALC,zf+.1),(cu[-1],-co,zf+.1),(cu[0],-co,zf+.1)])@R,[[0,1,2,3]],None,I['red' if dan else 'pine']); lw=letters(t.h,t.h.below or 'D')(k,len(cu)-1); [quad(cu[i]+t.cr,cu[i+1]-t.cr,co-.02,t.z0+(.3 if lw[i]=='D' else 0),zf-.05,{'D':'door_leaf' if dan else 'door_han','G':'plank'}.get(lw[i],'plaster' if dan else 'pinewall'),0,1 if lw[i]=='D' else cu[i+1]-cu[i]) for i in range(len(cu)-1) if lw[i] not in'OP']

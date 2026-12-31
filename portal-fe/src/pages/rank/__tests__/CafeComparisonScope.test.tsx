@@ -12,7 +12,7 @@ it('does not decorate singleton metrics, preserves zero, and does not render a c
   expect(cafeExtremaKeys(cafeComparison([single, single], 'serving')).sugar.min.size).toBe(0);
   render(<MemoryRouter><CafeCompactRows rows={[single]} basis="serving" /></MemoryRouter>);
   expect(screen.queryByLabelText('당류 최저')).toBeNull();
-  expect(screen.getAllByText('수치 1개 · 비교 부족')).toHaveLength(3);
+  expect(screen.getAllByText('수치가 1개뿐이라 비교하지 않음')).toHaveLength(3);
   expect(document.querySelector('.lucide-crown')).toBeNull();
 });
 it('compares hidden off-page recipes and same-brand HOT variants globally, without duplicate recipe rows', () => {

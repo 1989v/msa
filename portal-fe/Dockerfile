@@ -76,8 +76,30 @@ RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-stati
 
 FROM nginx:1.27-alpine
 COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
-COPY --from=builder /static-layers/diorama-halls /usr/share/nginx/html
-COPY --from=builder /static-layers/diorama-sites /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-00 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-01 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-02 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-03 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-04 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-05 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-06 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-07 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-08 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-09 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-10 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-11 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-12 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-13 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-14 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-15 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-16 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-17 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-18 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-19 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-20 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-21 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-22 /usr/share/nginx/html
+COPY --from=builder /static-layers/diorama-packs-23 /usr/share/nginx/html
 COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
 COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
 COPY --from=builder /static-layers/travel-national /usr/share/nginx/html
