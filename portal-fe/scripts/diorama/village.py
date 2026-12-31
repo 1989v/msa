@@ -37,10 +37,26 @@ def look(c,w,d,a,ways,side):
 def walks(widths,paths):
     """pavements on both sides of the streets named by id: the outline of each street with its pavements"""
     return [np.array(LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+widths[p['osm']],cap_style='flat',join_style='mitre').exterior.coords) for p in paths if p['osm'] in widths and p['kind'] in W_]
-def plots(quads,paths,zones,walks={},seed=5):
-    """street sides where a plot lies open between its houses: ([wall lines], [(x, y, angle) of gates], [trees in the yards])"""
+def tie(lines,quads,drawn,way,gates,reach=11.):
+    """plot walls run on: a free end goes to the nearest house or other wall on its side of the street. What still stands alone is left out"""
+    B=[Polygon(q).buffer(-.25) for q in quads]; G=[Point(g[:2]).buffer(1.6) for g in gates]; L=[np.asarray(l,float) for l in lines]; way=way.buffer(-.12); prepare(way); D=[LineString(l) for l in drawn]; out=[]
+    for i,l in enumerate(L):
+        own=LineString(l); near=[g for g in [*B,*D,*[LineString(k) for j,k in enumerate(L) if j!=i]] if g.distance(own)<reach]; ends=[]
+        for p,q in((l[0],l[1]),(l[-1],l[-2])):
+            P_=Point(p)
+            if any(g.contains(P_) for g in G) or any(g.distance(P_)<.45 for g in near): ends.append(True); continue
+            best=None
+            for g in near:
+                e=g.boundary if g.geom_type=='Polygon' else g; t=e.interpolate(e.project(P_)); s=LineString([P_,t]); k=s.length*(1. if np.dot(np.array([t.x,t.y])-p,p-q)>-.2*s.length else 1.8)
+                if s.length<reach and s.intersection(way).length<.3 and (best is None or k<best[0]): best=(k,[t.x,t.y])
+            ends.append(best[1] if best else False)
+        if not any(ends) or (not all(ends) and own.length<6): continue
+        l=l if ends[0] in(True,False) else np.vstack([ends[0],l]); l=l if ends[1] in(True,False) else np.vstack([l,ends[1]]); out.append(l)
+    return out
+def plots(quads,paths,zones,walks={},seed=5,drawn=None):
+    """street sides where a plot lies open between its houses: ([wall lines], [(x, y, angle) of gates], [trees in the yards]). drawn: walls of the map, which are not doubled and to which the new ones run on"""
     r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]
-    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot])); e=linemerge(e) if e.geom_type!='LineString' else e; lines=[]; gates=[]
+    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot,*[LineString(l).buffer(2.6) for l in drawn or ()]])); e=linemerge(e) if e.geom_type!='LineString' else e; lines=[]; gates=[]
     for g in getattr(e,'geoms',[e]):
         n=int(g.length); 
         if g.length<2: continue
@@ -56,6 +72,7 @@ def plots(quads,paths,zones,walks={},seed=5):
             for u,v in zip(stops[::2],stops[1::2]):
                 if v-u<.8: continue
                 l=LineString([g.interpolate(w) for w in np.linspace(u,v,max(2,int(v-u)+1))]).simplify(.2); lines.append(np.array(l.coords))
+    if drawn is not None: lines=tie(lines,quads,drawn,way,gates)
     trees=[]
     for q in quads:
         if Polygon(q).area<45 or r.random()<.35: continue
