@@ -141,6 +141,10 @@ def woljeonggyo(l=76.1,bays=23,w=10.6,at=44.45,gate=(16.8,9.4),piers=(-19.86,-6.
             face(g,np.array([[(-x,s*e1,zb-.16),(-x,s*e1,zb+.06)],[(x,s*e1,zb-.16),(x,s*e1,zb+.06)]]),'green',(0,s,0)); box(g,(0,s*(e0-.03),za+.12),(2*x,.26,.20),0,I['ridgetile'])
             if not fine: face(g,np.array([[(-shore-4,s*(w/2+.3),-1.92),(-shore-4,s*(w/2+.7),-1.2)],[(shore+4,s*(w/2+.3),-1.92),(shore+4,s*(w/2+.7),-1.2)]]),'greendk',(0,s,-.4))
             box(g,(0,s*(w/2+.02),-2.18),(2*shore+9,.46,.52),0,I['reddk'])
+        if fine:   # painted ceiling of the walk: cross beams on every column, beams along both inner rows, rafters between
+            box(g,(0,0,3.19),(l-.3,w-.5,.06),0,I['green']); [box(g,(0,s*2.6,2.96),(l-.3,.26,.38),0,I['green']) for s in(-1,1)]
+            for x in X: box(g,(x,0,3.0),(.24,w-.5,.32),0,I['green']); box(g,(x,0,2.82),(.18,w-.6,.05),0,I['red'])
+            for y in(-3.95,-1.3,0,1.3,3.95): box(g,(0,y,3.11),(l-.4,.12,.14),0,I['green'])
         for x in np.arange(-shore-3,shore+3.1,1.655): box(g,(x,0,-2.18),(.34,w,.44),0,I['reddk'])
         # corbels: beams along the bridge, longer in each course, with the ends of cross beams between them
         for cx in(*piers,-shore-2.7,shore+2.7):
