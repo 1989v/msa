@@ -61,7 +61,7 @@ class Out:
         q=[bake.soup(m) for m in S.m.values() if m.v]; s.batch.append((  {k:np.concatenate([v[k] for v in q]) for k in q[0]},(x,y,z,a)))
     def world(s): return [dict(L,p=L['p']@rot(a,x,y,z)[:3,:3].T+(x,y,z),n=L['n']@rot(a,x,y,z)[:3,:3].T) for L,(x,y,z,a) in s.batch]
 def spec_hall(v):
-    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','modern','name','dae','wings','dapdo')]; v['paint']='dan' if v.get('paint')=='red' else v.get('paint','dan'); h=H.Hall(**v)
+    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','wood','modern','name','dae','wings','dapdo')]; v['paint']='dan' if v.get('paint')=='red' else v.get('paint','dan'); h=H.Hall(**v)
     if u: h.upper=spec_hall(u)
     return h
 def metric(m):
@@ -113,6 +113,7 @@ def finish(S,v):
     m={}
     if v.get('paint')=='red': m.update({k:'green' for k in P.MATS if k.startswith(('chang','dori','pyeong','ikg','pyend'))}); m.update(brband='green',wingband='green',eaveband='eavebandp',gaepan='green',raf='green',buy='green')
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
+    if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
     if m:
         t=np.arange(len(P.MATS)); [t.__setitem__(I[a],I[b]) for a,b in m.items() if a in I and b in I]

@@ -695,6 +695,55 @@ def place(L,lat,lon,R,d):
         hull=lambda:cv2.convexHull((np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v])@np.array([[np.cos(t),np.sin(t)],[-np.sin(t),np.cos(t)]])+[x,y]).astype(np.float32))[:,0].astype(float)
         out.append(dict(id=l['id'],make=l['make'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,up=l.get('up',0),z=l.get('z'),on=l.get('on'),skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=([hull()] if l['make']=='arcade' else [ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]]) if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
     return out
+def loggia(g,W,w,z0,z1,n,mat='granite',trim='stone',t=.7,rail=True):
+    """wall of a storey opened by a row of round arches, with a balustrade between the piers; W: x along the wall, y inwards"""
+    s=w/n; aw=s*.66; H_=(z1-z0)*.80; pr=[(-w/2,z0)]
+    for i in range(n): c=-w/2+s*(i+.5); u=np.linspace(np.pi,0,9); pr+=[(c-aw/2,z0)]+[(c+np.cos(a)*aw/2,z0+H_-aw/2+np.sin(a)*aw/2) for a in u]+[(c+aw/2,z0)]
+    m=M(); extrude(m,np.array(pr+[(w/2,z0),(w/2,z1),(-w/2,z1)]),t,I[mat],T=T((0,t/2,0))); import place as PL; PL.metric(m); g.merge(m,W)
+    for i in range(n):
+        c=-w/2+s*(i+.5); box(g,(c,-.05,z0+H_+.10),(.34,.20,.55),0,I[trim],T=W)
+        if rail: box(g,(c,t*.4,z0+.92),(aw,.26,.16),0,I[trim],T=W); box(g,(c,t*.4,z0+.10),(aw,.26,.20),0,I[trim],T=W); [box(g,(c+x,t*.4,z0+.5),(.15,.15,.7),0,I[trim],T=W) for x in np.linspace(-aw/2+.16,aw/2-.16,max(3,int(aw/.36)))]
+    for i in range(n+1): x=-w/2+s*i; x=np.clip(x,-w/2+.25,w/2-.25); box(g,(x,-.05,z0+H_-aw/2),(s-aw+.12 if 0<i<n else (s-aw)/2+.1,.16,.22),0,I[trim],T=W)
+def mansard(g,x0,x1,y0,y1,z,h,inset,mat='steel',trim='blackmetal',cap=.9,dormers=()):
+    """steep slate roof with a flat curb and a low hipped top; dormers: sides (0 front, 1 right, 2 back, 3 left) that carry a round window"""
+    a,b,c=(x1-x0)/2,(y1-y0)/2,((x0+x1)/2,(y0+y1)/2); o=.55; box(g,(*c,z+.12),(2*a+2*o,2*b+2*o,.34),0,I[trim]); k=np.linspace(0,1,5); lv=[(o*.6-(inset+o*.6)*(1-(1-t)**1.5),z+.28+h*t) for t in k]
+    for (e0,z0),(e1,z2) in zip(lv[:-1],lv[1:]):
+        p=[(-a-e0,-b-e0),(a+e0,-b-e0),(a+e0,b+e0),(-a-e0,b+e0)]; q=[(-a-e1,-b-e1),(a+e1,-b-e1),(a+e1,b+e1),(-a-e1,b+e1)]
+        for i in range(4): j=(i+1)%4; V=np.array([(*p[i],z0),(*p[j],z0),(*q[j],z2),(*q[i],z2)])+(*c,0); L=np.linalg.norm(V[1]-V[0]); g.add(V,[[0,1,2,3]],[[(0,z0),(L,z0),(L,z2),(0,z2)]],I[mat],.5)
+    ta,tb,tz=a-inset,b-inset,z+.28+h; [bar(g,(c[0]+sx*(a+.2),c[1]+sy*(b+.2),z+.4),(c[0]+sx*(ta+.02),c[1]+sy*(tb+.02),tz),.13,trim,5) for sx in(-1,1) for sy in(-1,1)]; box(g,(*c,tz+.06),(2*ta+.7,2*tb+.7,.36),0,I[trim]); e=max(ta,tb)-min(ta,tb)
+    P=[(-ta-.2,-tb-.2),(ta+.2,-tb-.2),(ta+.2,tb+.2),(-ta-.2,tb+.2)]; r=[(-e,0),(e,0)] if ta>=tb else [(0,-e),(0,e)]; V=np.r_[np.c_[P,np.full(4,tz+.24)],np.c_[r,np.full(2,tz+.24+cap)]]+(*c,0); g.add(V,[[0,1,5,4],[2,3,4,5],[1,2,5],[3,0,4]] if ta>=tb else [[0,1,4],[2,3,5],[1,2,5,4],[3,0,4,5]],None,I[mat],.5); bar(g,V[4]+[0,0,.05],V[5]+[1e-3,1e-3,.05],.12,trim,5)
+    for k in dormers:
+        W=T((*c,0),rz=k*np.pi/2); d=b if k%2==0 else a; box(g,(0,-d+.35,z+h*.42),(1.7,1.5,h*.55),0,I[trim],T=W); m=M(); lathe(m,[(.85,0),(.85,1.5)],14,I[trim]); g.merge(m,W@frame((0,-d-.40,z+h*.66),(1,0,0),(0,0,-1),(0,1,0))); m=M(); lathe(m,[(.55,0),(.55,.1)],14,I['glass']); g.merge(m,W@frame((0,-d-.45,z+h*.66),(1,0,0),(0,0,-1),(0,1,0)))
+def chateau(w=24.,d=22.,h=11.6,wing=8.2,out=1.3,depth=8.5,porch=(6.6,5.6),px=0.,mat='granite',roof='steel'):
+    """two-storey stone house in the French Renaissance manner: corner pavilions with arcaded loggias under mansard roofs, a middle bay with paired columns and a carved gable, and a carriage porch with a balustrade"""
+    S=H.Scene(); g=S.g('hall'); P=[]; b0=1.; f=(h-b0-1.5)/2; y0=-d/2+out; E_=np.eye(4); blk(g,-w/2,w/2,y0,d/2,-.8,h,mat,'roof_grey'); win=lambda W,x,z,ww,wh,k='rect':window(g,W,x,-.02,z,ww,wh,'glass','stone',k,.2,1)
+    ms=lambda x0,x1,ya,yb:[blk(g,x0-e,x1+e,ya-e,yb+e,z,z+t,'stone','stone') for z,e,t in((b0-.25,.14,.25),(b0+f-.14,.16,.30),(b0+f+.55,.08,.12),(h-1.25,.10,.16),(h-.42,.30,.24),(h-.18,.52,.24))]; ms(-w/2,w/2,y0,d/2)
+    for s in(-1,1):
+        a,b=sorted((s*w/2,s*(w/2-wing))); c=(a+b)/2; yb=y0+depth; blk(g,a-.12,b+.12,-d/2+2.4,yb,-.8,h+.5,mat,'roof_grey'); blk(g,a-.12,b+.12,-d/2,-d/2+2.5,-.8,b0,mat,'slab'); blk(g,a-.12,b+.12,-d/2,-d/2+2.5,b0+f-.25,b0+f,mat,'slab'); blk(g,a-.12,b+.12,-d/2,-d/2+2.5,h-1.4,h+.5,mat,'roof_grey')
+        W=T((c,-d/2,0))
+        for k in range(2):
+            z=b0+k*f; loggia(g,W,wing+.24,z,z+f-.2,2,mat); [win(T((c,-d/2+2.4,0)),x,z+.15,1.25,f*.66,'arch') for x in(-wing/4,wing/4)]
+            for q in(-1,1): blk(g,*sorted((c+q*(wing/2+.12),c+q*(wing/2-.55))),-d/2+.4,-d/2+2.5,z,z+f-.2,mat)
+        for z,e,t in((b0-.25,.26,.25),(b0+f-.14,.28,.30),(h-1.1,.22,.16),(h-.62,.24,.12),(h+.1,.42,.2),(h+.3,.66,.24)): blk(g,a-e,b+e,-d/2-e+.1,yb+e*.6,z,z+t,'stone','stone')
+        [box(g,(x,-d/2-.02,h-.18),(.5,.12,.34),0,I['stone']) for x in np.linspace(a+.4,b-.4,7)]; mansard(g,a,b,-d/2,yb,h+.5,3.5,1.7,roof,dormers=(0,1 if s>0 else 3))
+        Ws=frame((s*w/2,0,0),(0,s,0),(-s,0,0),(0,0,1)); ys=-d/2+depth*.55
+        for k in range(2): [win(frame((s*(w/2+.13),ys,0),(0,s,0),(-s,0,0),(0,0,1)),x,b0+.95+k*f,1.0 if x==0 else .55,f*.52) for x in(-1.05,0,1.05)]; [win(Ws,s*y,b0+.95+k*f,1.05,f*.52) for y in np.linspace(y0+depth+1.6,d/2-1.6,4)]
+    m0=w-2*wing; W=T((0,y0,0)); [win(W,x,b0+f+.95,1.05,f*.50) for x in(-m0*.38,m0*.38)]; window(g,W,0,-.03,b0+f+.35,1.9,f*.68,'glass','stone','arch',.3,2); r=.24
+    [extrude(g,np.array([(x-.95,b0+f+.95+f*.56),(x+.95,b0+f+.95+f*.56),(x,b0+f+.95+f*.56+.62)]),.34,I['stone'],T=T((0,y0-.08,0))) for x in(-m0*.38,m0*.38)]; [order(g,x,y0-.42,b0+f+.35,f-.55,r,'stone') for x in(-2.25,-1.6,1.6,2.25)]; blk(g,-2.8,2.8,y0-.85,y0,h-1.15,h-.1,mat,'stone'); [window(g,W,x,-.03,b0+.15,1.1,f*.6,'glass','stone','arch',.2,1) for x in(-m0*.38,m0*.38)]; window(g,W,0,-.03,b0+.05,1.9,f*.72,'plank','stone','arch',.3)
+    u=np.linspace(np.pi,0,13); extrude(g,np.array([(np.cos(a)*2.9,h+.1+np.sin(a)*1.7) for a in u]),.7,I['blackmetal'],T=T((0,y0-.4,0))); box(g,(0,y0-.5,h+1.3),(2.0,.9,2.5),0,I['blackmetal']); [box(g,(x,y0-.98,h+1.3),(.72,.06,1.6),0,I['glass']) for x in(-.42,.42)]; extrude(g,np.array([(np.cos(a)*1.25,h+2.5+np.sin(a)*.8) for a in u]),1.,I['blackmetal'],T=T((0,y0-.5,0)))
+    mansard(g,-w/2+.2,w/2-.2,y0+2.2,d/2,h,4.2,3.2,roof,cap=1.3)
+    pw,pd=porch; ya=-d/2-pd+out; z=b0+f-.1
+    for s in(-1,1):
+        for y in(ya+.55,y0-.55): blk(g,px+s*(pw/2-.55)-.55,px+s*(pw/2-.55)+.55,y-.55,y+.55,-.5,z,mat,'stone'); blk(g,px+s*(pw/2-.55)-.68,px+s*(pw/2-.55)+.68,y-.68,y+.68,-.5,.9,mat,'stone')
+        loggia(g,frame((px+s*pw/2,(ya+y0)/2,0),(0,s,0),(-s,0,0),(0,0,1)),y0-ya,0.,z,1,mat,rail=False)
+    loggia(g,T((px,ya,0)),pw,0.,z,1,mat,rail=False)
+    for zz,e,t in((z-.75,.06,.14),(z-.1,.16,.22),(z+.12,.34,.22)): blk(g,px-pw/2-e,px+pw/2+e,ya-e,y0,zz,zz+t,'stone','slab')
+    zt=z+.34
+    for (xa,yb_),(xb,yc) in(((-pw/2,ya),(pw/2,ya)),((-pw/2,ya),(-pw/2,y0)),((pw/2,ya),(pw/2,y0))):
+        A,B=np.array([px+xa,yb_+.15]),np.array([px+xb,yc]); L=np.linalg.norm(B-A); c=(A+B)/2; al=np.arctan2(*(B-A)[::-1]); [box(g,(0,0,zt+q),(L,.26,.16),0,I['stone'],T=T((*c,0),rz=al)) for q in(.08,.92)]; [lathe(g,[(.07,.16),(.12,.36),(.06,.62),(.09,.86)],6,I['stone'],c=(*(A+(B-A)*k),zt)) for k in np.linspace(.12,.88,max(3,int(L/.42)))]; [box(g,(*(A+(B-A)*k),zt+.55),(.62,.62,1.15),0,I['stone']) for k in(0,1)]
+    for k in range(3): box(g,(px,ya-.25-.36*k,.25-.17*k-.3),(pw*.8,.4,.6),0,I['stone'])
+    return S,None,[pt('arch',px,ya,z*.6),pt('ionic',2.25,y0-.6,h-1.6),pt('yeolju',-w/2+wing/2,-d/2,b0+f*1.4)]
+MAKE['chateau']=chateau
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))

@@ -423,3 +423,9 @@ def banks(S,rel,cuts):
                 grid(g,face,I['ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
                 for A,B in((0,1),(1,2),(2,3)): grid(g,np.stack([c_[A],c_[B]],1),I['stone'],smooth=False,flip=s<0,uv=np.stack([np.stack([uu,uu*0+A*.5],1),np.stack([uu,uu*0+A*.5+.5],1)],1))
                 L+=l
+def stack(h=3.,w=.95,mat='brickwall'):
+    """square brick chimney of a tiled house: stone foot, corbelled head, small hipped cap and a clay pot"""
+    S=H.Scene(); g=S.g('far'); r=w/2; H.ashlar(g,np.eye(4),-r-.12,r+.12,-r-.12,r+.12,-.6,.3,'ashlar','stone'); H.ashlar(g,np.eye(4),-r,r,-r,r,.3,h-.3,mat,mat)
+    for z,e in((h-.42,.05),(h-.28,.11),(h-.14,.17)): H.ashlar(g,np.eye(4),-r-e,r+e,-r-e,r+e,z,z+.15,mat,mat)
+    c=np.pi/4; lathe(g,[((r+.34)*2**.5,h),((r+.36)*2**.5,h+.09),((r*.62)*2**.5,h+.32),(r*.4,h+.46)],4,I['tile'],smooth=False,rot=c); smoke(g,(0,0,h+.42),.16); return S,None,[pt('gulttuk',0,-r,h*.6)]
+MAKE['stack']=stack

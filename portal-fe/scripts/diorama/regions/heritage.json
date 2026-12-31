@@ -1,17 +1,5 @@
 [
  {
-  "name": "운현궁",
-  "precinct": [
-   "way/771236312"
-  ],
-  "style": "minga",
-  "halls": {},
-  "modern": [
-   "유물전시관"
-  ],
-  "face": -90
- },
- {
   "name": "길상사",
   "precinct": [
    "way/779522133"
