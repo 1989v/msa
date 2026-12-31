@@ -216,7 +216,11 @@ class Ground:
             for q in Q: [cv2.fillPoly(M[k],[P(np.asarray(q,float))],int(k==on),cv2.LINE_8,4) for k in('green','forest','meadow','soil','paved')]
         s.planes()
     def planes(s):
-        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]&(1-s.M['pond']) if k=='water' else s.M[k]) for k in('road','green','water','paved','soil')]   # a dressed pond has a surface of its own
+        sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]&(1-s.M['pond']) if k=='water' else s.M[k]|s.under if k=='soil' and hasattr(s,'under') else s.M[k]) for k in('road','green','water','paved','soil')]   # a dressed pond has a surface of its own
+    def soften(s,zones,worn=.09,seed=7):
+        """turf of a village: it wears through to earth in patches, and the earth runs on beneath its edge so that no strip of paving shows between the two"""
+        f=s.f; z=np.zeros((s.hi,s.hi),np.uint8); [cv2.fillPoly(z,[np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in(np.asarray(v,float) for v in zones)]
+        n=np.random.default_rng(seed).normal(size=z.shape); n=sum(k*(lambda a:a/a.std())(gaussian_filter(n,g*f)) for k,g in((1.,2.2),(.8,6.))); y,x=np.nonzero(z); t=np.quantile(n[y[::7],x[::7]],1-worn); w=(n>t)&(z>0)&(s.M['green']>0); s.M['green'][w]=0; s.M['meadow'][w]=0; s.M['soil'][w]=1; s.under=((distance_transform_edt(s.M['soil']==0)/f<1.4)&(s.M['green']>0)&(z>0)).astype(np.uint8); s.planes()
     def hit(s,k,x,y): i=np.clip(((s.R-np.asarray(y))*s.f).astype(int),0,s.hi-1); j=np.clip(((np.asarray(x)+s.R)*s.f).astype(int),0,s.hi-1); return s.M[k][i,j]>0
     def dry(s,L):
         """rings of land that the map or the land cover draws as water"""

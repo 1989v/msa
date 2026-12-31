@@ -49,7 +49,7 @@ def tie(lines,quads,drawn,way,gates,reach=11.):
             best=None
             for g in near:
                 e=g.boundary if g.geom_type=='Polygon' else g; t=e.interpolate(e.project(P_)); s=LineString([P_,t]); k=s.length*(1. if np.dot(np.array([t.x,t.y])-p,p-q)>-.2*s.length else 1.8)
-                if s.length<reach and s.intersection(way).length<.3 and (best is None or k<best[0]): best=(k,[t.x,t.y])
+                if s.length<reach and s.intersection(way).length<.3 and (best is None or k<best[0]) and s.intersection(own.buffer(.9)).length<1.6: best=(k,[t.x,t.y])
             ends.append(best[1] if best else False)
         if not any(ends) or (not all(ends) and own.length<6): continue
         l=l if ends[0] in(True,False) else np.vstack([ends[0],l]); l=l if ends[1] in(True,False) else np.vstack([l,ends[1]]); out.append(l)
@@ -87,3 +87,53 @@ def earth(lanes,quads,zones):
     """bare ground of a village on grass: the lanes, and the yards round the houses that run together"""
     Z=unary_union([Polygon(z) for z in zones]).buffer(0); B=unary_union([Polygon(q).buffer(4.2,join_style='round') for q in quads if Z.contains(Point(np.mean(q,0)))]).buffer(3).buffer(-3); L=unary_union([LineString(l).buffer(W_['lane']/2) for l in lanes]); e=unary_union([B,L]).simplify(.4)
     return [np.array(g.exterior.coords) for g in getattr(e,'geoms',[e])]
+
+def closed(lines,quads,paths,gates,walks={},keep=(),reach=(11.,20.),gap=6.):
+    """walls that all arrive somewhere: a free end runs on to a house, a gate or another wall of its side of the street, two ends that face each other over a doorway get a gate between them, and what still stops in the open is cut back.
+    A gate stands only between two walls, or a wall and a house. keep: [(x, y, radius)] where nothing is added. Returns ([line or None for each given], [new lines], [gates])"""
+    from shapely import STRtree
+    way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8)-.45,cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); foot=unary_union([LineString(q).buffer(.6) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]); no=unary_union([way,foot]); prepare(no)
+    B=[Polygon(q).buffer(0) for q in quads]; T=STRtree(B); G=[tuple(g) for g in gates]; L=[LineString(l) for l in lines]; K=[Point(x,y).buffer(r) for x,y,r in keep]
+    solid=lambda s,skip:any(k!=skip and B[k].intersection(s).length>.25 for k in T.query(s))
+    def held(p,i): return L[i].is_ring or any(B[k].distance(p)<.4 for k in T.query(p.buffer(.4))) or any(np.hypot(g[0]-p.x,g[1]-p.y)<1.7 for g in G) or any(j!=i and g is not None and g.distance(p)<.45 for j,g in enumerate(L))
+    ends=lambda:[(i,e) for i,l in enumerate(L) if l is not None for e in(0,-1) if not held(Point(l.coords[e]),i)]
+    def lone(g):   # a gate with a wall on one side only
+        u=np.array([np.cos(g[2]),np.sin(g[2])]); return not all(any(l is not None and l.distance(q)<.7 for l in L) or any(B[k].distance(q)<1. for k in T.query(q.buffer(1.))) for q in(Point(np.array(g[:2])+u*1.4),Point(np.array(g[:2])-u*1.4)))
+    for turn in range(24):
+        for R in reach:
+            for i,e in ends():
+                c=np.array(L[i].coords); p,q=(c[0],c[1]) if e==0 else (c[-1],c[-2]); P=Point(p); best=None
+                if held(P,i) or any(k.contains(P) for k in K): continue
+                for j,h in enumerate(L):   # a doorway: two free ends that face each other
+                    if h is None or j==i: continue
+                    for f in(0,-1):
+                        t=np.array(h.coords[f]); s=float(np.hypot(*(t-p)))
+                        if 2.<s<gap and not held(Point(t),j) and not no.intersects(LineString([p,t])) and not solid(LineString([p,t]),-1): best=best if best and best[0]<s*.5 else (s*.5,t,True)
+                for k,g in [(k,B[k].boundary) for k in T.query(P.buffer(R))]+[(-1-j,h) for j,h in enumerate(L) if h is not None and j!=i and h.distance(P)<R]:
+                    t=g.interpolate(g.project(P)); t=np.array([t.x,t.y]); s=float(np.hypot(*(t-p))); w=s*(1. if np.dot(t-p,p-q)>-.2*s*np.hypot(*(p-q)) else 1.8)
+                    if s<R and (best is None or w<best[0]) and not no.intersects(LineString([p,t])) and LineString([p,t]).intersection(L[i].buffer(.9)).length<1.6 and not solid(LineString([p,t]),k): best=(w,t,False)
+                if best is None: continue
+                t=best[1]
+                if best[2]:
+                    m=(p+t)/2; u=(t-p)/np.hypot(*(t-p)); f=np.array([u[1],-u[0]]); w=way.boundary; z=w.interpolate(w.project(Point(m))); f=f if f@(np.array([z.x,z.y])-m)>0 else -f; G.append((m[0],m[1],float(np.arctan2(f[1],f[0])+np.pi/2))); L+=[LineString(a) for a in((p,m-u*1.15),(t,m+u*1.15)) if np.hypot(*(a[1]-a[0]))>.3]; continue
+                L[i]=LineString(np.vstack([t,c]) if e==0 else np.vstack([c,t]))
+        while True:   # what still stops in the open goes back to the last place where it met something
+            E=ends()
+            if not E: break
+            i,e=E[0]; l=L[i] if e==-1 else LineString(np.array(L[i].coords)[::-1]); s=[v for v in np.arange(l.length-.5,1.5,-.4) if held(l.interpolate(v),i)]; L[i]=LineString([l.interpolate(v).coords[0] for v in np.linspace(0,s[0],max(2,int(s[0])+1))]).simplify(.1) if s else None
+        n=len(G); G=[g for g in G if not lone(g)]
+        if len(G)==n: break
+    for i,l in enumerate(L):   # an outline is that of the eaves: the wall goes in beneath them to the wall of the house
+        if l is None or l.is_ring: continue
+        c=np.array(l.coords)
+        for e,f in((0,1),(-1,-2)):
+            d=c[e]-c[f]; d=d/(np.hypot(*d)+1e-9); P=Point(c[e])
+            if any(B[k].distance(P)<.45 and B[k].contains(Point(c[e]+d*1.5)) for k in T.query(P.buffer(.45))): c[e]=c[e]+d*1.15
+        L[i]=LineString(c)
+    n=len(lines); return L[:n],[l for l in L[n:] if l is not None],G
+def swept(quads,zones,out=3.4,close=2.2):
+    """bare yards round the houses of a village that lies on grass: yards of houses close together run into one. Rings without holes"""
+    Z=unary_union([Polygon(z) for z in zones]).buffer(0); g=unary_union([Polygon(q).buffer(out,join_style='round') for q in quads if Z.contains(Point(np.mean(q,0)))]).buffer(close).buffer(-close).simplify(.25); R=[]
+    for p in getattr(g,'geoms',[g]):
+        holes=[h for h in p.interiors if Polygon(h).area>40]; cuts=[LineString([(h.centroid.x,-1e4),(h.centroid.x,1e4)]).buffer(.02) for h in holes]; k=Polygon(p.exterior,holes).difference(unary_union(cuts)) if cuts else Polygon(p.exterior); R+=[np.array(v.exterior.coords) for v in getattr(k,'geoms',[k])]
+    return R
