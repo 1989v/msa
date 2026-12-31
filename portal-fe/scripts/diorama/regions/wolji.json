@@ -1,0 +1,24 @@
+{
+ "name": "동궁과 월지",
+ "origin": {"lat": 35.8352023996, "lon": 129.2283747104},
+ "precinct": ["way/477417220"],
+ "style": "gung",
+ "soil": false,
+ "face": -90,
+ "bank": 1.7,
+ "rocks": [[[-150, 60], [-20, 60], [-20, -180], [-128, -150], [-110, -128], [-112, -100], [-132, -74], [-132, -36], [-150, 20]]],
+ "works": [
+  {"id": "wol-imhae", "name": "임해전 터 주춧돌", "make": "footing", "at": [-186, -88], "turn": -94, "args": {"w": 31.0, "d": 19.0, "nx": 8, "ny": 5, "h": 0.6}},
+  {"id": "wol-site2", "name": "월지 서쪽 건물 터", "make": "footing", "at": [-183, -122], "turn": -94, "args": {"w": 27.0, "d": 15.0, "nx": 7, "ny": 4, "h": 0.5}},
+  {"id": "wol-site3", "name": "2호 건물 터", "make": "footing", "at": [-151.5, -71], "turn": -4, "args": {"w": 11.5, "d": 9.0, "nx": 4, "ny": 3, "h": 0.5}},
+  {"id": "wol-site4", "name": "4호 건물 터", "make": "footing", "at": [-199, -45], "turn": -90, "args": {"w": 7.6, "d": 7.6, "nx": 3, "ny": 3, "h": 0.5}}
+ ],
+ "trees": [[-222, 20, "needleleaved", 1.5], [-224, 6, "needleleaved", 1.4], [-226, -34, "needleleaved", 1.5], [-216, -54, "needleleaved", 1.3], [-160, -100, "needleleaved", 1.5], [-157, -116, "needleleaved", 1.4], [-152, -140, "needleleaved", 1.5], [-208, -104, "needleleaved", 1.3], [-140, 34, "needleleaved", 1.6], [-118, 36, "needleleaved", 1.5], [-86, 34, "needleleaved", 1.6], [-62, 30, "needleleaved", 1.5], [-76, -8, "needleleaved", 1.6], [-92, -18, "needleleaved", 1.5], [-70, -40, "needleleaved", 1.6], [-62, -70, "needleleaved", 1.5], [-72, -100, "needleleaved", 1.6], [-90, -104, "needleleaved", 1.5]],
+ "halls": {
+  "way/477417217": {"bays": [5, 4], "name": "1호 건물", "front": "O", "back": "O", "side": "O", "roof": "pal", "steps": 1, "orn": 0},
+  "way/477417218": {"bays": [5, 4], "name": "3호 건물", "front": "O", "back": "O", "side": "O", "roof": "pal", "steps": 1, "orn": 0},
+  "way/477417219": {"bays": [3, 3], "name": "5호 건물", "front": "O", "back": "O", "side": "O", "roof": "pal", "steps": 1, "orn": 0},
+  "way/712570856": {"bays": [5, 2], "roof": "mat", "steps": 0, "turn": -90, "front": "DDDDD", "back": "W", "side": "W", "paint": "plain", "name": "매표소"},
+  "way/712570857": {"bays": [3, 2], "roof": "mat", "steps": 0, "turn": -90, "front": "GGG", "back": "GGG", "side": "W", "paint": "plain", "name": "출입문"}
+ }
+}

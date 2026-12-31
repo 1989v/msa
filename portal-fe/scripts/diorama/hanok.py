@@ -43,7 +43,7 @@ def tier(h,z0,lower=False,inner=None):
     big=h.steps>0; t.cr=h.cr or float(np.clip(.13+h.col*.028+(.02 if big else 0),.15,.33)); t.kz=float(np.clip(.78+h.w*.007,.80,1.05)) if big else 1.
     t.z0=z0; t.zc1=z0+h.col; t.zc0=t.zc1-(.44 if big else .30); t.zp=t.zc1+(.30 if big else 0)
     hb=t.kz*(.12+(t.n+1)*TH) if big else .42; t.zb=t.zp+hb; t.pt=.50 if big else .34; t.pur=t.zb+t.pt
-    t.cor=h.over or (1.65+t.n*.80 if big else 1.55); t.ye=t.pur+.26+.19*(3.53-(t.cor-t.n*CH))*.62; t.rd=(.42 if big else .34,.12)
+    t.cor=h.over or (1.65+t.n*.80 if big else 1.0 if t.kind=='cho' else 1.55); t.ye=t.pur+.26+.19*(3.53-(t.cor-t.n*CH))*.62; t.rd=(.42 if big else .34,.12)
     t.L=h.lift or (.30 if t.kind=='mat' else .55+.045*(h.w/2+t.cor)); t.B=0 if t.kind=='mat' else min(.75,.30+.02*h.w); t.R=max(4.,h.w/2+t.cor-1.5) if t.kind!='mat' else h.w/2+1.; t.q=1.6
     t.p1=h.pitch or .44; t.p2=.016; t.D=5.; t.E=.62 if not big else .74; t.oin=.75
     t.co_=lambda k:t.co if t.N!=4 else (t.cv[-1] if k%2==0 else t.cu[-1])
@@ -183,7 +183,7 @@ def frame_of(S,t,face_letters):
             else: bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan)
             if big: dn=['dori0','dori1','dori2','dori3','dori4'][int(np.argmin([abs(x-(b-a)) for x in(5.27,6.40,6.85,3.5,3.8)]))] if dan else 'pine'
             else: dn='doriS' if dan else 'pine'
-            ex=(t.n*CH+.35 if t.N==4 else t.n*CH*t.tn) if t.kind!='mat' else (t.verge-.75 if k%2==0 else 0)
+            ex=(t.n*CH+.35 if t.N==4 else t.n*CH*t.tn) if t.kind not in('mat','cho') else (t.verge-.75 if t.kind=='mat' and k%2==0 else 0)
             if not(t.kind=='mat' and k%2): tbox(g,W,a-(ex if i==0 else 0),b+(ex if i==len(cu)-2 else 0),co+t.n*CH,t.zb,t.pur,.20 if big else .24,dn)
         e=(.45 if t.N==4 else 0)
         if h.floor and t.lower0:   # the upper floor runs out past the columns and is railed
@@ -193,6 +193,7 @@ def frame_of(S,t,face_letters):
             ci=-dims(t,k+1)[0][1]; zf=t.z0+h.floor+(.14 if h.floor else 0); cw=inner(h,k,cu); n=len(cw)-1; [bay(S,t,W,g,bx,cw[i]+(r if i else 0),cw[i+1]-(r if i<n-1 else 0),ci,(h.core*n)[i],dan,(zf,t.zc0)) for i in range(n)]
             for u in cw[1:-1] if len(cw)==len(cu) else cu[1:-2]: lathe(g,[(r,0),(r*.95,t.zc0-zf)],10,I[red],c=q(u,ci,zf),cap=False)
         if big: tbox(g,W,cu[0]-e,cu[-1]+e,co+.03,t.zc1,t.zp,.38,'pyeong' if dan else 'pine',2.4)
+        if t.kind=='cho': bx(cu[0],cu[-1],co-.03,t.zc1,t.pur+.1,.10,'pinewall'); continue
         if t.kind=='mat' and k%2:   # gable wall above the tie beam
             bx(cu[0],cu[-1],co-.05,t.zc1,t.pur+.2,.06,'plaster' if dan else 'pinewall'); continue
         L=lambda u,m=1:W@frame((u,-co,t.zp),(1,0,0),(0,1,0),(0,0,t.kz))@T(s=(m,1,1)); C=[];CC=[]
@@ -284,7 +285,10 @@ def curve(S,h):
 def build(h):
     S=Scene(); T_=tiers(h); lo=T_[0]
     if h.podium and h.base>0: podium(S,lo,h)
-    for t in T_: tiles(S,t); eaves(S,t); ridges(S,t); frame_of(S,t,letters(t.h))
+    for t in T_:
+        if t.kind=='cho': straw(S.g('tiles'),t,True)
+        else: tiles(S,t); eaves(S,t); ridges(S,t)
+        frame_of(S,t,letters(t.h))
     g=S.g('inner')
     for t in T_:
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
@@ -346,6 +350,20 @@ PLAIN={}
 def plain(m):
     """same member in bare timber"""
     q=M(); q.__dict__.update({k:list(v) if isinstance(v,list) else v for k,v in m.__dict__.items()}); q.mat=[I['pine'] if a not in(I['tile'],I['tilec'],I['stone']) else a for a in m.mat]; return q
+def straw(g,t,fine):
+    """thatched roof: bundles of straw laid thick over a low dome, tied down with rope, a braided ridge on top"""
+    X,Y=t.h.w/2+t.cor,t.h.d/2+t.cor; X,Y,turn=(X,Y,False) if X>=Y else (Y,X,True); r=np.random.default_rng(int(t.h.w*100+t.h.d*7)); H=Y*.62; z0=t.pur+.26-H*1.42*(t.cor/Y); e=max(0.,X-Y*.80)
+    c,p=min(1.0,Y*.45),(.30 if fine else 1.1); arc=np.linspace(0,np.pi/2,8 if fine else 4); side=lambda L:max(2,int(round(L/p))); xs=np.linspace(-(X-c),X-c,side(2*(X-c))+1)[1:-1]; ys=np.linspace(-(Y-c),Y-c,side(2*(Y-c))+1)[1:-1]
+    q=lambda cx,cy,a0:np.c_[cx+c*np.cos(a0+arc),cy+c*np.sin(a0+arc)]; edge=np.vstack([q(X-c,Y-c,0),np.c_[xs[::-1],xs*0+Y],q(-X+c,Y-c,np.pi/2),np.c_[ys*0-X,ys[::-1]],q(-X+c,-Y+c,np.pi),np.c_[xs,xs*0-Y],q(X-c,-Y+c,-np.pi/2),np.c_[ys*0+X,ys]]); m=len(edge); n=11 if fine else 4
+    top=np.c_[np.clip(edge[:,0],-e,e),edge[:,1]*.03]; P2=lambda q,z:np.c_[q[:,1],q[:,0],z] if turn else np.c_[q,z]; wob=(r.normal(0,.018,(n,m)) if fine else np.zeros((n,m))); wob[-1]=0
+    L=np.r_[0,np.cumsum(np.linalg.norm(np.roll(edge,-1,0)-edge,axis=1))]; at=lambda u:edge*(1-u)+top*u; hh=lambda u:z0+H*(1.42*u-.42*u*u); cl=lambda q:np.vstack([q,q[:1]]); U=np.linspace(0,1,n); Z=np.stack([cl(P2(at(u),hh(u)+wob[i])) for i,u in enumerate(U)]); uv=np.stack([np.stack([L,np.full(m+1,u*Y*1.2)],1) for u in U]); grid(g,Z,I['thatch'],uv=uv,flip=turn)
+    k=lambda d:edge*np.array([1-d/X,1-d/Y]); drop=r.uniform(-.04,.04,m) if fine else np.zeros(m); Q=np.stack([Z[0],cl(P2(k(-.05),z0-.12+wob[0])),cl(P2(k(.08),z0-.30+drop)),cl(P2(k(t.cor*.94),np.full(m,t.pur-.04)))]); grid(g,Q[:3],I['thatch'],uv=np.stack([np.stack([L,np.full(m+1,-.13*i)],1) for i in range(3)]),flip=not turn); grid(g,Q[2:],I['pine'],flip=not turn)
+    if fine:
+        rope=[(-.011,-.01),(.011,-.01),(.011,.016),(-.011,.016)]
+        for u in np.arange(.06,.93,.115): sweep(g,rope,cl(P2(at(u),np.full(m,hh(u)+.016))),I['thatch'])
+        V=np.linspace(0,.97,9); A=np.stack([P2(at(v),np.full(m,hh(v)+.018)) for v in V])
+        for i in range(0,m,2): sweep(g,rope,A[:,i],I['thatch'])
+    x=np.linspace(-e-.45,e+.45,11 if fine else 3); sweep(g,[(-.46,-.20),(-.24,.10),(0,.20),(.24,.10),(.46,-.20)],P2(np.c_[x,x*0],hh(1)-.03-.22*(abs(x)/(e+.45))**4),I['thatch'])
 def libs(S):
     mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'))
     for n in(1,2,3): mk[f'cl{n}']=lambda n=n:cluster(n,False); mk[f'cl{n}c']=lambda n=n:cluster(n,True)
@@ -358,8 +376,12 @@ def make(h):
     if h.paint!='dan':
         for n in('rafter','buyeon','ik'):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
-        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay')}
+        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
+    return earthen(S) if h.roof=='cho' else S
+def earthen(S):
+    """farmhouse walls are plain mud"""
+    for m in S.m.values(): m.mat=[I['mud'] if a in(I['pinewall'],I['plaster'],I['brickwall']) else a for a in m.mat]
     return S
 # ------------------------------------------------------------------ distant version
 def far(h,lite=0):
@@ -371,14 +393,16 @@ def far(h,lite=0):
         else: lathe(g,[((h.d/2+1)/np.cos(np.pi/h.sides),0),((h.d/2+1)/np.cos(np.pi/h.sides),h.base)],h.sides,I['stone'],rot=np.pi/h.sides-np.pi/2,smooth=False)
     pm='plaster' if h.ridge in('plaster','none') else 'ridgetile'
     for ti,t in enumerate(T_):
-        for k in faces(t):
+        if t.kind=='cho': straw(g,t,False)
+        for k in () if t.kind=='cho' else faces(t):
             cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; top=top_of(t,k); br=sorted({-A+.02,A-.02,*([-t.XG,t.XG,-t.XG-.02,t.XG+.02] if t.kind=='pal' and k%2==0 else []),*np.linspace(-A+.02,A-.02,(5 if lite>1 else 7 if lite else 13) if t.kind!='mat' else (3 if lite else 7))}); us=np.array(br); K=2 if lite>1 else 3 if lite else 4; Q=np.zeros((len(us),K,3)); UV=np.zeros((len(us),K,2))
             for i,x in enumerate(us): o0=Bc-bulge(t,A-abs(x)); o=np.linspace(o0,min(top(x),o0),K); zz=surf(t,A,Bc,x,o); Q[i]=np.c_[np.full(K,x),-o,zz+.07]; UV[i]=np.c_[(o0-o)*1.1/.345,np.full(K,x/PITCH)]
             grid(g,Q@R,I['roofpat'],uv=UV,flip=False); lp=lip(t,A,Bc); ne=3 if lite>1 else 5 if lite else 9; U=np.linspace(-A+.05,A-.05,ne); o,zz=lp(U); e1=np.c_[U,-(o-.02),zz+.10]; e0=np.c_[U*(1-.25/A),-(o-.30),zz-.36]; L=U/2.88; grid(g,np.stack([e0,e1],1)@R,I['eaveband' if dan else 'eavebandp'],uv=np.stack([np.stack([L,L*0],1),np.stack([L,L*0+1],1)],1),flip=True)
             if lite>1: continue
             ob=co+.05; e2=np.c_[np.clip(U,-A+t.cor*(1 if t.N==4 else t.tn),A-t.cor*(1 if t.N==4 else t.tn)) if t.kind!='mat' else U,np.full(ne,-ob),np.full(ne,t.pur+.1)]; grid(g,np.stack([e2,e0],1)@R,I['soffitpat' if dan else 'pine'],uv=np.stack([np.stack([U/PITCH,U*0],1),np.stack([U/PITCH,U*0+1],1)],1),flip=True)
         rg=lambda p,w,hh:sweep(g,[(-w/2,0),(w/2,0),(w/2,hh),(-w/2,hh)],p,I[pm]); cu,co,A,Bc=dims(t,0); H=lambda x,o:surf(t,A,Bc,x,o); big=h.w>14; hr=(.8 if pm=='plaster' else .6)*(1 if big else .8)
-        if h.ridge=='none' and t.kind=='pal': saddle(g,t,A,Bc,'roofpat')
+        if t.kind=='cho': pass
+        elif h.ridge=='none' and t.kind=='pal': saddle(g,t,A,Bc,'roofpat')
         elif t.kind in('pal','mat','woo'): X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,3 if lite else 5); rg(np.c_[xs,xs*0,H(0,0)-.1+(.16+.012*X)*(np.abs(xs)/X)**2.3],.38,hr)
         if t.kind=='moim': lathe(g,[(.5,H(0,0)-.1),(.3,H(0,0)+.5),(.05,H(0,0)+1.3)],6,I['clay'])
         if t.kind in('pal','mat'):
@@ -386,7 +410,7 @@ def far(h,lite=0):
             for sx in(-1,1):
                 for sy in() if lite>1 else (-1,1): o=np.linspace(.1,oe,2 if lite else 3); rg(np.c_[np.full(len(o),sx*xx),-sy*o,H(xx,o)+.03],.3,hr*.7)
                 oo=np.linspace(-oe-.2,oe+.2,3 if lite else 7); extrude(g,np.r_[np.c_[oo,H(xx,np.abs(oo))-.02],[(oe*.9,zb-.3),(-oe*.9,zb-.3)]],.05,I['wood' if dan else 'pine'],T=frame((sx*x0,0,0),(0,1,0),(-1,0,0),(0,0,1)))
-        if t.kind!='mat':
+        if t.kind not in('mat','cho'):
             for k in range(t.N): cu,co,A,Bc=dims(t,k); f=1 if t.N==4 else t.tn; s0=(A-t.XG if k%2==0 else Bc-t.XG) if t.kind=='pal' else Bc-t.inner[k%2] if t.kind=='lower' else min(A,Bc)-.05; s=np.linspace(max(1.2,s0),.15,2 if lite>1 else 3 if lite else 4); rg(np.c_[A-s*f,-(Bc-s),surf(t,A,Bc,A-s*f,Bc-s)+.03]@rz(t,k)[:3,:3].T,.28,hr*.7)
         for k in range(t.N):
             cu,co,A,Bc=dims(t,k); W=rz(t,k); R=W[:3,:3].T; lets=letters(t.h)(k,len(cu)-1); q=lambda x,o,z:np.array([x,-o,z])@R
@@ -411,6 +435,7 @@ def far(h,lite=0):
             w=cu[-1]-cu[0]; quad(cu[0],cu[-1],co+.1,t.zc1,t.pur+.05,('brband' if t.n else 'wingband') if dan else 'pine',0,round(w/1.6) or 1)
             if 'O' in lets or 'R' in lets: continue
         if t.N==4: box(g,(0,0,t.zc1-.1),(t.h.w-.1,t.h.d-.1,.1),0,I['dark'])
+    if h.roof=='cho': earthen(S)
     return curve(S,h) if h.bend else S
 def parts(h):
     """[(term id, point, outward direction)] for the named members of a hall, one marker per member, in hall axes"""
@@ -426,6 +451,7 @@ def parts(h):
     else: add('ikgong',(cu[n//2],-co-.55,lo.zc1-.02),f); add('dori',(mid(min(1,n-1)),-co-.14,(lo.zb+lo.pur)/2),f)
     for c,k in(('D','bunhammun'),('G','panmun'),('O','daecheong'),('R','gyeja')):
         if c in let: i=[j for j,x in enumerate(let) if x==c]; i=i[len(i)//3]; add(k,(mid(i),-co-.08,lo.z0+h.floor+(h.stone_col+.75 if c=='R' else min(1.7,h.col*.5))),f)
+    if h.roof=='cho': Y=h.d/2+lo.cor; H=Y*.62; z0=lo.pur+.26-H*1.42*(lo.cor/Y); add('ieong',(cu[-1]*.4,-Y*.62,z0+H*.50),(0,-.7,.7)); add('yongmareum',(0,-.3,z0+H+.12),f); return O
     t=lo; o,z=lip(t,A,Bc)(np.array(A*.30)); add('seokkarae',(A*.30,-(o-t.E-.35),z-t.rd[0]-.05),(0,-.6,-.8)); o,z=lip(t,A,Bc)(np.array(A*.46)); add('buyeon',(A*.46,-(o-.22),z-.36),(0,-.8,-.6)); o,z=lip(t,A,Bc)(np.array(-A*.34)); add('sumaksae',(-A*.34,-o-.04,z),f)
     if t.kind!='mat': o,z=lip(t,A,Bc)(np.array(A-1.1)); add('chunyeo',(-(A-1.5),-(Bc-1.5),z-t.rd[0]-.18),(-.6,-.6,-.5))
     t=hi; cu,co,A,Bc=dims(t,0); H=lambda x,o:float(surf(t,A,Bc,x,o)); hs=.45

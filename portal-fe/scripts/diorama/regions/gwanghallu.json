@@ -1,0 +1,41 @@
+{
+ "name": "광한루원",
+ "origin": {"lat": 35.403321, "lon": 127.379445},
+ "precinct": ["way/555876424"],
+ "style": "sa",
+ "modern": ["광한루원 관리사무소"],
+ "skip": ["way/666037082", "way/666037085", "way/546241680"],
+ "face": -90,
+ "bank": 1.3,
+ "extra": [{"id": "extra/ghr-main", "rect": [28.3, 68.2, 19.2, 15.4, -6.5]}, {"id": "extra/ghr-wing", "rect": [42.2, 62.9, 9.2, 8.2, -6.5]}, {"id": "extra/ghr-porch", "rect": [29.5, 78.6, 4.6, 6.4, -6.5]}, {"id": "extra/wwj-main", "rect": [10.1, -43.7, 17.7, 8.1, 87]}, {"id": "extra/wwj-fore", "rect": [16.4, -44.2, 7.2, 5.0, 87]}, {"id": "extra/csd-gate", "rect": [96.6, 79.5, 4.2, 2.8, -4]}],
+ "works": [
+  {"id": "ghr-ojak", "name": "오작교", "make": "bridge", "at": [-7.5, 36.4], "turn": -106.4, "args": {"l": 57.0, "w": 2.8, "deep": 1.7, "arches": 4, "arch": 3.8, "camber": 0.5, "railing": null}},
+  {"id": "ghr-st1", "name": "삼신섬 다리", "make": "footbridge", "at": [26.5, 20.9], "turn": 0, "args": {"l": 10.0, "w": 1.8, "rise": 0.9, "deep": 1.0, "mat": "pine"}},
+  {"id": "ghr-st2", "name": "삼신섬 다리", "make": "footbridge", "at": [51.0, 16.6], "turn": -50, "args": {"l": 7.0, "w": 1.8, "rise": 0.7, "deep": 1.0, "mat": "pine"}},
+  {"id": "ghr-st3", "name": "영주각 다리", "make": "footbridge", "at": [77.0, 10.6], "turn": -7, "args": {"l": 12.0, "w": 1.8, "rise": 0.9, "deep": 1.0, "mat": "pine"}}
+ ],
+ "rocks": [[[0, 40], [60, 40], [60, 14], [72, 14], [76, -6], [45, -6], [40, 12], [0, 14]]],
+ "yard": [[[-98, -72], [-52, -76], [-50, -116], [-98, -118]], [[86, 96], [108, 96], [108, 72], [86, 72]], [[8, 62], [52, 58], [52, 54], [8, 57]]],
+ "walls": [{"line": [[122.2, -82.8], [120.8, -86.1], [90.1, -108.4]], "h": 2.3}, {"line": [[82.7, -113.5], [34.4, -145.2], [-42.4, -188.4], [-51.5, -164.4], [-74.5, -164.2], [-75.1, -151.5], [-106.5, -151.5], [-104.6, -24.6]], "h": 2.3}, {"line": [[86, 95], [86, 79], [94, 79]], "h": 1.7}, {"line": [[99, 79], [108, 79], [108, 95], [86, 95]], "h": 1.7}, {"line": [[-99, -73], [-52, -73], [-52, -114], [-99, -116]], "h": 1.5}],
+ "trees": [[4, 56, "broadleaved", 1.5], [60, 50, "broadleaved", 1.5], [-22, 68, "broadleaved", 1.4], [-46, 44, "broadleaved", 1.3], [88, 22, "broadleaved", 1.4], [45, 27, "broadleaved", 1.1], [38, 30, "broadleaved", 1.0], [36, 22, "broadleaved", 1.0], [40, -28, "needleleaved", 1.4], [-30, -40, "needleleaved", 1.4], [60, -60, "needleleaved", 1.4], [-80, 40, "needleleaved", 1.4], [78, 60, "needleleaved", 1.4]],
+ "halls": {
+  "extra/ghr-main": {"bays": [5, 4], "name": "광한루", "roof": "pal", "steps": 1, "orn": 3, "turn": -96.5, "front": "R", "back": "R", "side": "R", "col": 6.0, "stone_col": 2.5, "base": 0.5, "stair": 0},
+  "extra/ghr-wing": {"bays": [3, 2], "name": "광한루 익루", "roof": "pal", "turn": -96.5, "front": "D", "back": "D", "side": "D", "col": 5.2, "stone_col": 2.5, "base": 0.5, "stair": 0},
+  "extra/ghr-porch": {"bays": [1, 2], "name": "광한루 월랑", "roof": "pal", "turn": 83.5, "front": "O", "back": "O", "side": "O", "col": 4.6, "stone_col": 1.6, "base": 0.5},
+  "extra/wwj-main": {"bays": [5, 2], "name": "완월정", "roof": "pal", "steps": 1, "turn": -3, "front": "R", "back": "R", "side": "R", "col": 5.4, "stone_col": 2.4, "base": 0.5, "stair": 0},
+  "extra/wwj-fore": {"bays": [1, 1], "name": "완월정 앞채", "roof": "pal", "turn": -3, "front": "R", "back": "O", "side": "R", "col": 5.0, "stone_col": 2.4, "base": 0.5, "stair": 0},
+  "way/747948006": {"bays": [3, 2], "name": "영주각", "roof": "pal", "turn": 167, "front": "R", "back": "R", "side": "R", "col": 3.2, "base": 0.6},
+  "way/747948013": {"name": "방장정", "sides": 6, "roof": "moim", "w": 4.4, "d": 4.4, "nx": 1, "ny": 1, "front": "O", "col": 3.0, "base": 0.4, "turn": -32},
+  "way/747948014": {"bays": [3, 2], "name": "춘향사당", "roof": "mat", "steps": 0, "turn": -94, "front": "DDD", "back": "W", "side": "W", "base": 0.9},
+  "extra/csd-gate": {"bays": [1, 1], "name": "단심문", "roof": "mat", "turn": -94, "front": "G", "back": "G", "side": "W", "col": 2.6},
+  "way/747948005": {"name": "춘향관", "wings": [{"bays": [9, 4], "roof": "pal", "steps": 1, "front": "D", "back": "W", "side": "W", "turn": -97, "col": 4.2, "base": 0.9}, {"bays": [5, 3], "roof": "pal", "steps": 1, "front": "D", "back": "D", "side": "W", "turn": 83, "col": 4.2, "base": 0.9}]},
+  "way/747948011": {"bays": [5, 3], "name": "월매집 안채", "turn": 2, "front": "DDOOD", "back": "W", "side": "W", "roof": "cho", "col": 2.1, "base": 0.4, "paint": "plain"},
+  "way/747948012": {"bays": [4, 2], "name": "월매집 행랑채", "turn": 183, "front": "DDGO", "back": "W", "side": "W", "roof": "cho", "col": 2.1, "base": 0.4, "paint": "plain"},
+  "way/747948010": {"bays": [3, 2], "name": "월매집 별채", "turn": 2, "front": "DOD", "back": "W", "side": "W", "roof": "cho", "col": 2.1, "base": 0.4, "paint": "plain"},
+  "way/747948016": {"bays": [3, 2], "name": "청허부", "roof": "pal", "steps": 1, "turn": -57, "front": "GGG", "back": "GGG", "side": "W", "col": 3.6, "base": 0.5},
+  "way/747948015": {"bays": [4, 2], "roof": "mat", "turn": -2, "front": "DGGD", "back": "W", "side": "W"},
+  "way/747948007": {"bays": [5, 2], "roof": "pal", "turn": 120, "front": "DDDDD", "back": "W", "side": "W", "paint": "plain"},
+  "way/747948008": {"bays": [4, 2], "roof": "pal", "turn": 5, "front": "DDDD", "back": "W", "side": "W", "paint": "plain"},
+  "way/747948009": {"bays": [6, 2], "roof": "mat", "turn": 91, "front": "DDDDDD", "back": "W", "side": "W", "paint": "plain"}
+ }
+}

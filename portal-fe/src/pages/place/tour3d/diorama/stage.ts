@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TREES, loadDiorama, type Diorama, type DioramaUrls } from './scene';
 import { relayGestures } from './gestures';
+import { Mirror } from './mirror';
 import { EXPOSURES, Refiner } from './refine';
 
 export interface ScreenPoint { x: number; y: number; shown: boolean }
@@ -31,6 +32,8 @@ export class Stage {
   private settle = 0;
   private readonly refiner: Refiner;
   private refining = 0;
+  private readonly mirror: Mirror;
+  private drawn = 0;
   private prepared: Promise<unknown> | null = null;
   private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; rise: number } | null = null;
   private readonly depth = { target: new THREE.WebGLRenderTarget(1, 1), material: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), pixels: new Uint8Array(4), fresh: false, view: new THREE.Matrix4() };
@@ -66,6 +69,7 @@ export class Stage {
     const canvas = renderer.domElement, { eye, target } = diorama.view;
     this.scene.add(diorama.root);
     this.refiner = new Refiner(renderer, diorama, options.small ? EXPOSURES.small : EXPOSURES.large);
+    this.mirror = new Mirror(renderer, diorama);
     this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: CLOSEST, maxDistance: diorama.radius * 3, maxPolarAngle: Math.PI * 0.56, screenSpacePanning: true });
     this.camera.position.copy(eye);
@@ -178,6 +182,8 @@ export class Stage {
     camera.updateMatrixWorld(true);
     diorama.update(camera, controls.target);
     this.pace(now);
+    // A small device redraws the reflection every other frame while the view moves.
+    if (!this.options.small || this.drawn++ % 2 === 0) this.mirror.draw(this.scene, camera, this.options.small ? 0.3 : 0.5);
     this.renderer.render(this.scene, camera);
     this.options.onFrame(this);
     window.clearTimeout(this.settle);
@@ -206,6 +212,7 @@ export class Stage {
     this.anchor();
     this.options.onFrame(this);
     await this.prepare();
+    if (depth.fresh && !this.frame) this.mirror.draw(this.scene, this.camera, 0.6);
     if (depth.fresh && !this.frame) { this.last = performance.now(); this.refining = requestAnimationFrame((now) => this.refine(now)); }
   }
 
@@ -339,6 +346,7 @@ export class Stage {
     cancelAnimationFrame(this.refining);
     window.clearTimeout(this.settle);
     this.refiner.dispose();
+    this.mirror.dispose();
     this.stop.forEach((stop) => stop());
     this.controls.dispose();
     this.diorama.dispose();

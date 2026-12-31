@@ -76,6 +76,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   const uniforms: SurfaceUniforms = {
     uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uSea: { value: 0 },
+    uCut: { value: -1e9 }, uMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirL: { value: -1e9 },
     uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky },
   };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, metalness: 0, roughness: 0.8 });
@@ -98,6 +99,8 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   dome.renderOrder = -1; dome.frustumCulled = false;
   return {
     material, uniforms, dome,
+    /** Whether the map shows water at a point given as shares of the ground picture, from the west and from the north. */
+    wet: (u: number, v: number) => planes[0].data[(Math.min(cell - 1, Math.floor(v * cell)) * cell + Math.min(cell - 1, Math.floor(u * cell))) * 4 + 2] > 136,
     dispose() { [memberArray, pavingArray, groundA, groundB, region, noise, table, sky].forEach((t) => t.dispose()); material.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); },
   };
 }

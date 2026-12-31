@@ -26,7 +26,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vQ=aU*(vB.x>=0.?vec2(1./512.):k==1.||k==2.||k==20.?vec2(1./128.,1./512.):k==13.?vec2(1./128.,1./64.):k==21.?vec2(1./64.):vec2(1./256.)); }`;
 const fragmentHead = /* glsl */ `
 precision highp sampler2DArray;
-uniform float uEV,uR,uSeason,uNight,uRef,uSea; uniform sampler2DArray uTex,uPav; uniform sampler2D uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
+uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
 varying vec3 vP; varying vec3 vNw; varying vec2 vQ; flat varying vec4 vA; flat varying vec4 vB; varying vec2 vL;
 ${GRADE}
 #define R01(x,a,b) clamp(((x)-(a))/((b)-(a)),0.,1.)
@@ -111,12 +111,12 @@ vec3 dColor(vec3 N){
   gRough=.45; return c; }`;
 const normal = /* glsl */ `if(gHs>0.) gN=normalize(mix(gN,dBump(gN,gH),gHs)); normal=normalize((viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)).xyz);`;
 const light = /* glsl */ `{ int kq=int(vA.w+.5); vec2 e=vL; if(kq==23) e=vec2(gSkyVis,.02); vec3 amb=uSky*e.x*(1.-uRef)+uGnd*e.y+(uSky*.28+uGnd*.55)*.20*max(0.,1.-e.x-e.y); if(kq==0) amb*=.86; if(uRef<.5&&(kq==10||kq==33)) amb=amb*1.7+uSky*vec3(.10,.13,.03); if(uNight>0.){ float lit=kq==23||kq==9||kq==10||kq==27||kq==30?.10:kq==21?.08:kq==22?.20:1.; amb+=uNight*lit*vec3(.50,.31,.145)*(e.y+.05); } irradiance+=amb*PI;
- vec3 V=normalize(cameraPosition-vec3(vP.x,vP.z,-vP.y)); V=vec3(V.x,-V.z,V.y); float F=.04+.96*pow(1.-max(dot(V,gN),0.),5.); vec3 Rr=reflect(-V,gN); vec3 sk=Rr.z>0.?dSky(normalize(Rr)):uHaze*.35; float open=clamp(e.x*1.6,0.,1.); if(kq!=10) reflectedLight.indirectSpecular+=mix(uSky,sk,step(.01,gMirror))*F*mix((1.-gRough)*1.1*e.x,open*min(1.,gMirror*1.35),step(.01,gMirror)); reflectedLight.indirectSpecular+=gMetal*mix(uGnd*1.5,dSky(normalize(vec3(Rr.xy,max(Rr.z,.02))))*.75+uSky*.35,smoothstep(-.25,.35,Rr.z))*(.35+.65*open); reflectedLight.indirectDiffuse+=gGlow*vec3(.30,.175,.075); }`;
+ vec3 V=normalize(cameraPosition-vec3(vP.x,vP.z,-vP.y)); V=vec3(V.x,-V.z,V.y); float F=.04+.96*pow(1.-max(dot(V,gN),0.),5.); vec3 Rr=reflect(-V,gN); vec3 sk=Rr.z>0.?dSky(normalize(Rr)):uHaze*.35; float open=clamp(e.x*1.6,0.,1.); if(gMirror>.01&&uMirL>-1e8&&abs(vP.z-uMirL)<.4){ vec4 m=uMirM*vec4(vP.x,vP.z,-vP.y,1.); vec2 q=m.xy/m.w, w=(viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)-viewMatrix[1]).xy*vec2(.10,.42); vec3 s=vec3(0.); float n=0.; for(int i=-2;i<3;i++){ float k=1.-abs(float(i))*.3; s+=k*texture(uMir,clamp(q+w+vec2(0.,float(i)*.0035),.001,.999)).rgb; n+=k; } vec2 b=min(q,1.-q); float in_=smoothstep(-.02,.02,min(b.x,b.y)); sk=mix(sk,s/n,in_); open=mix(open,1.,in_); } if(kq!=10) reflectedLight.indirectSpecular+=mix(uSky,sk,step(.01,gMirror))*F*mix((1.-gRough)*1.1*e.x,open*min(1.,gMirror*1.35),step(.01,gMirror)); reflectedLight.indirectSpecular+=gMetal*mix(uGnd*1.5,dSky(normalize(vec3(Rr.xy,max(Rr.z,.02))))*.75+uSky*.35,smoothstep(-.25,.35,Rr.z))*(.35+.65*open); reflectedLight.indirectDiffuse+=gGlow*vec3(.30,.175,.075); }`;
 const output = /* glsl */ `#ifdef OPAQUE
  diffuseColor.a=1.;
 #endif
- { float d=length(vViewPosition); outgoingLight=mix(uHaze*.8,outgoingLight,exp(-d/11000.)); gl_FragColor=vec4(uRef>.5?outgoingLight:dGrade(outgoingLight),1.); }`;
-const dome = /* glsl */ `varying vec3 d; uniform float uEV,uRef; uniform vec3 uSky,uHaze; uniform sampler2D uSkyMap; ${GRADE} void main(){ vec3 n=normalize(d), c=dSky(vec3(n.x,-n.z,n.y)); gl_FragColor=vec4(uRef>.5?c:dGrade(c),1.); }`;
+ { if(vP.z<uCut) discard; float d=length(vViewPosition); outgoingLight=mix(uHaze*.8,outgoingLight,exp(-d/11000.)); gl_FragColor=vec4(uRef>.5||uCut>-1e8?outgoingLight:dGrade(outgoingLight),1.); }`;
+const dome = /* glsl */ `varying vec3 d; uniform float uEV,uRef,uCut; uniform vec3 uSky,uHaze; uniform sampler2D uSkyMap; ${GRADE} void main(){ vec3 n=normalize(d), c=dSky(vec3(n.x,-n.z,n.y)); gl_FragColor=vec4(uRef>.5||uCut>-1e8?c:dGrade(c),1.); }`;
 /** The mean of the exposures, graded and sharpened the way a camera does. */
 const show = /* glsl */ `varying vec2 vUv; uniform sampler2D t; uniform float uEV,uCount; uniform vec3 uSky,uHaze; uniform sampler2D uSkyMap; ${GRADE}
 vec3 at(vec2 o){ return dGrade(texture2D(t,vUv+o/vec2(textureSize(t,0))).rgb/uCount); }

@@ -43,12 +43,12 @@ def fore(g,h,f,fine=False):
         for a,b in st: q.append((a,y0-d+e,z)); runs.append(q); q=[(b,y0-d+e,z)]
         q+=[(w-e,y0-d+e,z),(w-e,y0-d*.02,z)]; runs.append(q); [rail(g,r_,.72 if f['rail']!='stone' else .95,1.5,f['rail'],fine) for r_ in runs if np.linalg.norm(np.subtract(r_[-1],r_[0]))>.4]
     return [('woldae',np.array([w*.55,y0-d,z*.55]),np.array(FR))]
-def bridge(l=13.,w=10.,deep=1.7,arches=2,camber=.35,railing='stone',thick=.6,lanes=True):
+def bridge(l=13.,w=10.,deep=1.7,arches=2,camber=.35,railing='stone',thick=.6,lanes=True,arch=None):
     """deck along y. With arches the sides are solid masonry; without, a slab on stone piers"""
     def make(fine):
         S=H.Scene(); g=S.g('far' if not fine else 'bridge'); n=9; Y=np.linspace(-l/2,l/2,n); Z=.06+camber*(1-(2*Y/l)**2); W=T(rz=np.pi/2)   # profile axis u runs along +y
         if arches:
-            pr=[(-l/2,-deep)]; a_=(l-2.4)/arches; aw=a_*.80
+            pr=[(-l/2,-deep)]; a_=(l-2.4)/arches; aw=arch or a_*.80
             for i in range(arches): c=-l/2+1.2+a_*(i+.5); hh=min(aw/2,deep*.86); t=np.linspace(np.pi,0,9); pr+=[(c+np.cos(t_)*aw/2,-deep+np.sin(t_)*hh) for t_ in t]
             pr+=[(l/2,-deep)]+[(y,z-.02) for y,z in zip(Y[::-1],Z[::-1])]; m=M(); extrude(m,np.array(pr),w,I['ashlar'],T=W); import place as PL; PL.metric(m); g.merge(m)
         else:
@@ -58,9 +58,9 @@ def bridge(l=13.,w=10.,deep=1.7,arches=2,camber=.35,railing='stone',thick=.6,lan
         for a,b,up in [(X[i],X[i+1],.10 if len(X)==4 and i==1 else 0) for i in range(len(X)-1)]:
             grid(g,np.stack([np.c_[np.full(n,a),Y,Z+up],np.c_[np.full(n,b),Y,Z+up]],0),I['slab'],uv=np.stack([np.c_[np.full(n,a),Y],np.c_[np.full(n,b),Y]]),smooth=False,flip=False)
             if up: [grid(g,np.stack([np.c_[np.full(n,x),Y,Z],np.c_[np.full(n,x),Y,Z+up]],0),I['stone'],smooth=False,flip=x>0) for x in(a,b)]
-        for s in(-1,1): rail(g,np.c_[np.full(n,s*(w/2-.2)),Y,Z],1.0,1.25 if n<3 else 1.6,railing,fine)
+        for s in(-1,1) if railing else (): rail(g,np.c_[np.full(n,s*(w/2-.2)),Y,Z],1.0,1.25 if n<3 else 1.6,railing,fine)
         return S
-    F=make(False); return F,make(True),[pt('dongjaseokju',w/2-.2,-l*.2,.75+camber*.8,(1,0,0))]+([pt('hongye',w/2,-l/2+1.2+(l-2.4)/arches*.5,-.3,(1,0,0))] if arches else [])
+    F=make(False); return F,make(True),[pt('dongjaseokju',w/2-.2,-l*.2,.75+camber*.8,(1,0,0))]*bool(railing)+([pt('hongye',w/2,-l/2+1.2+(l-2.4)/arches*.5,-.3,(1,0,0))] if arches else [])
 def footbridge(l=32.,w=1.65,rise=1.9,deep=1.2,mat='white'):
     """arched timber bridge along y"""
     def make(fine):
@@ -289,6 +289,22 @@ def outcrop(l=14.,d=9.,h=2.4,seed=2,cut=True):
     grid(g,np.stack([x,y,z*h-.35],-1),I['stone'],smooth=True,flip=False); return S,None,[]
 MAKE=dict(tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
+def shore(S,rel,cuts,zones,seed=5):
+    """rough stones set along the edge of a pond, wherever the edge runs through one of the zones"""
+    from shapely.geometry import Polygon, Point; from shapely.ops import unary_union
+    r=np.random.default_rng(seed); Z_=unary_union([Polygon(z) for z in zones]); g=S.g('banks'); u=np.linspace(0,2*np.pi,9)[:-1]
+    for q,hs,dp,lv,dry in cuts:
+        for ring,s in [(q,1)]+[(h,-1) for h in hs]:
+            ring=np.asarray(ring,float); ring=ring if area(ring)>0 else ring[::-1]
+            for a,b in zip(ring,np.roll(ring,-1,0)):
+                L=np.linalg.norm(b-a); t=(b-a)/max(L,1e-6); nn=np.array([-t[1],t[0]])*s; x=r.uniform(0,1.6)
+                while x<L:
+                    big=r.random()<.22; k=r.uniform(.8,1.35) if big else r.uniform(.28,.7); c=a+t*x+nn*r.uniform(-.7,.12); x+=k*r.uniform(1.3,2.4)+(r.uniform(0,4) if r.random()<.3 else 0)
+                    if not Z_.contains(Point(c)): continue
+                    z=float(rel.at(*c)); h=k*r.uniform(.45,1.05)+.12; th=np.arctan2(t[1],t[0])+r.normal(0,.35); R_=np.array([[np.cos(th),-np.sin(th)],[np.sin(th),np.cos(th)]]); lean=r.normal(0,.16,2)*k; V=[]
+                    for f,e in((-.8,.92),(.12,1.),(.62,.86),(.95,.45)): V.append(np.c_[(np.c_[np.cos(u)*k*1.45,np.sin(u)*k*.85]*(e*r.uniform(.82,1.14,(len(u),1))))@R_.T+c+lean*max(f,0),np.full(len(u),z+(f*h if f>0 else -.9))+r.uniform(-.09,.09,len(u))*(f>0)*k])
+                    n=len(u); V=np.vstack(V+[np.r_[c+lean*1.1,z+h]]); F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(3) for j in range(n)]+[[3*n+j,3*n+(j+1)%n,4*n] for j in range(n)]
+                    g.add(V,F,None,I['stone'],r.random(),True)
 def course(rel,q,step=6.):
     """height of the bank along a brook: its bed runs down with the ground instead of lying level"""
     from scipy.ndimage import gaussian_filter1d; q=np.asarray(q,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; a=np.linspace(0,L[-1],max(2,int(L[-1]/step)+1)); c=np.c_[np.interp(a,L,q[:,0]),np.interp(a,L,q[:,1])]; z=[]

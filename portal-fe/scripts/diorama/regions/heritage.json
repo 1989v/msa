@@ -447,54 +447,6 @@
   "face": -90
  },
  {
-  "name": "광한루원",
-  "precinct": [
-   "way/555876424"
-  ],
-  "style": "sa",
-  "modern": [
-   "광한루원 관리사무소"
-  ],
-  "halls": {
-   "광한루": {
-    "bays": [
-     5,
-     4
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "orn": 3,
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "col": 6.2,
-    "stone_col": 2.7
-   },
-   "영주각": {
-    "bays": [
-     3,
-     3
-    ],
-    "front": "O",
-    "back": "O",
-    "side": "O"
-   },
-   "완월정": {
-    "bays": [
-     4,
-     3
-    ],
-    "two": false,
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "col": 5.4,
-    "stone_col": 2.4
-   }
-  },
-  "face": -90
- },
- {
   "name": "진주성",
   "precinct": [
    "way/560496516"
@@ -626,53 +578,6 @@
    "죽향문화체험마을 화장실"
   ],
   "halls": {},
-  "face": -90
- },
- {
-  "name": "동궁과 월지",
-  "precinct": [
-   "way/477417220"
-  ],
-  "style": "gung",
-  "soil": false,
-  "halls": {
-   "way/477417217": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "front": "O",
-    "back": "O",
-    "side": "O",
-    "name": "동궁과 월지 1호 건물 터"
-   },
-   "way/477417218": {
-    "bays": [
-     5,
-     3
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "front": "O",
-    "back": "O",
-    "side": "O",
-    "name": "동궁과 월지 3호 건물 터"
-   },
-   "way/477417219": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "front": "O",
-    "back": "O",
-    "side": "O",
-    "name": "동궁과 월지 5호 건물 터"
-   }
-  },
   "face": -90
  },
  {
