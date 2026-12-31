@@ -31,7 +31,7 @@ import AppInstallMenu from "../../components/shell/AppInstallMenu";
 import { useHeritageSurface } from "../../hooks/useHeritageSurface";
 import { useSeo } from "../../seo/useSeo";
 import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeBrandPath, cafeMeta } from "../../seo/copy.mjs";
-import { cafeMenuName, cafeMetric, cafeNutrientValue, formatCafeNumber, metricNames, volumeLabel } from "./cafeView";
+import { cafeMenuName, cafeMetric, cafeNutrientValue, formatCafeNumber, metricNames, verifiedCafeVolume, volumeLabel, weightEstimateNote } from "./cafeView";
 import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
 import CafeSaved from "./CafeSaved";
@@ -367,7 +367,7 @@ export default function CafePage({
             <Link
               key={item.view}
               to={`/cafe?${query}`}
-              aria-current={(view ?? (desktop && (hasCriteria || drinkKey || pathname === "/cafe/filter") ? "compare" : "home")) === item.view ? "page" : undefined}
+              aria-current={activeView === item.view ? "page" : undefined}
             >
               {item.label}
             </Link>
@@ -502,6 +502,7 @@ export default function CafePage({
                     );
                   })}
                 </div>
+                {basis === "100ml" && !verifiedCafeVolume(nutritionDrink!) && <p className="cafe-note">{weightEstimateNote}</p>}
                 {nutritionDrink!.sugarDoubtful && <p className="cafe-note">공식 자료의 당류 {formatCafeNumber(nutritionDrink!.sugarG ?? 0)}g은 칼로리 {formatCafeNumber(nutritionDrink!.kcal ?? 0)}kcal와 맞지 않아 비교에서 뺐습니다. 정확한 값은 공식 홈페이지에서 확인해 주세요.</p>}
                 {nutritionDrink!.multiServing && <p className="cafe-note">여러 잔으로 나눠 마시는 제품이라 한 잔 기준 비교에서 뺐습니다. 수치는 공식 자료에 적힌 그대로입니다.</p>}
                 <CafeDailyReference drink={nutritionDrink!} />

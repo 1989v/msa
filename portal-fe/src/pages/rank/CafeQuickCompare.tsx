@@ -131,8 +131,13 @@ export default function CafeQuickCompare({
     if (current.get("view")) value.set("view", current.get("view") === "home" ? "compare" : current.get("view")!);
     return value;
   };
-  const update = (patch: Partial<CafeFilters>, replace = false) =>
-    setParams(filterParams({ ...readCafeFilters(latestParams.current), ...patch, page: 0 }), { replace });
+  const sortedQuery = (query: URLSearchParams) => { const copy = new URLSearchParams(query); copy.sort(); return copy.toString(); };
+  const update = (patch: Partial<CafeFilters>, replace = false) => {
+    const current = readCafeFilters(latestParams.current);
+    const next = filterParams({ ...current, ...patch, page: 0 });
+    // 같은 조건을 다시 확정하면 뒤로 가기에 같은 화면이 한 번 더 쌓이지 않도록 지금 이력을 바꿔 쓴다.
+    setParams(next, { replace: replace || sortedQuery(next) === sortedQuery(filterParams(current)) });
+  };
   const latest = useRef({ setParams });
   useLayoutEffect(() => { latest.current = { setParams }; }, [setParams]);
   useEffect(() => {
@@ -450,8 +455,8 @@ export default function CafeQuickCompare({
   const suggestions = [...brandSuggestions.map(brand => ({ label: `${brand.brandName} · 브랜드`, hint: undefined, select: () => chooseBrand(brand.brandSlug) })), ...chips.map(name => ({ label: name.drinkName, hint: cafeSearchMatchLabel(name), select: () => {
     if (name.brandSlug) { chooseBrand(name.brandSlug); return; }
     setSearchFocused(false);
-    setCommit({ query: text.trim(), action: "SEARCH" });
-    update({ q: text.trim(), drinkName: name.drinkName });
+    setCommit({ query: name.drinkName, action: "SEARCH" });
+    update({ q: name.drinkName, drinkName: name.drinkName });
   } }))];
   const suggestionOpen = searchFocused && suggestions.length > 0;
   const advancedControls = (

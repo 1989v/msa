@@ -8,7 +8,7 @@ export const caffeineLabel = (drink: Pick<CafeDrink, 'caffeineMg' | 'caffeineSta
 };
 
 export const volumeExplanation = '공식 브랜드 사이즈표 기준 컵 용량입니다. 실제 음료량은 다를 수 있습니다.';
-export const weightEstimateNote = '중량(g)은 용량(ml)으로 환산하지 않습니다. 공식 용량이 없는 음료의 100ml당 값은 산출하지 않습니다.';
+export const weightEstimateNote = '공식 자료에 컵 용량(ml)이 없어 100ml 기준 수치를 계산하지 못했습니다. 중량(g)은 용량으로 바꿔 계산하지 않습니다.';
 export const verifiedCafeVolume = (drink: Pick<CafeDrink, 'cupVolumeMl'> & Partial<Pick<CafeDrink, 'volumeSource' | 'volumeMl'>>) => ((drink.volumeSource === undefined && drink.volumeMl === drink.cupVolumeMl) || drink.volumeSource === 'ROW' || drink.volumeSource === 'ADMIN_VERIFIED') && drink.cupVolumeMl != null && Number.isFinite(drink.cupVolumeMl) && drink.cupVolumeMl > 0;
 export const volumeLabel = (drink: Pick<CafeDrink, 'sizeLabel' | 'cupVolumeMl' | 'servingBasis'> & Partial<Pick<CafeDrink, 'volumeSource' | 'volumeMl'>>): string => {
   const weight = drink.servingBasis?.match(/제공량\s*\(g\)\s*(\d+(?:\.\d+)?)/i)?.[1] ?? drink.servingBasis?.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*g(?:$|[^a-z])/i)?.[1];

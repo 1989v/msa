@@ -14,7 +14,7 @@
   --ko-surface-0: var(--cafe-bg); --ko-surface-1: var(--cafe-surface); --ko-surface-2: var(--cafe-soft); --ko-text-primary: var(--cafe-text); --ko-text-secondary: var(--cafe-muted); --ko-border-subtle: var(--cafe-line); --ko-border-default: var(--cafe-line); --ko-accent-primary: var(--cafe-cta); --ko-accent-text: var(--cafe-active-text);
 }
 .cafe-page {
-  box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 20px 20px calc(var(--kh-shell-bottom, 0px) + 32px); min-height: 80dvh; background: var(--cafe-bg); color: var(--cafe-text); font-variant-numeric: tabular-nums; line-height: 1.5;
+  box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 20px 20px calc(var(--kh-shell-bottom, 0px) + 32px); min-height: calc(100dvh - var(--kh-shell-bottom, 0px)); background: var(--cafe-bg); color: var(--cafe-text); font-variant-numeric: tabular-nums; line-height: 1.5;
 }
 :root[data-theme='dark'] .cafe-page, :root[data-theme='dark'] .kh-tabbar--cafe {
   --cafe-bg: #182125; --cafe-surface: #202d32; --cafe-soft: #2b383d; --cafe-text: #f3f4ed; --cafe-muted: #bdc8c9; --cafe-line: #425257;
@@ -772,12 +772,15 @@
 .cafe-branch-nutrition>span { font-size:11px; padding:8px 4px; text-align:center; border-radius:8px; }
 .cafe-branch-nutrition strong { display:block; }
 .cafe-desktop-nav { display:none; }
-@media(min-width:900px){
- .cafe-page { max-width:1000px; padding:28px 28px 48px; }
- .cafe-page.cafe-landing { max-width:680px; }
+/* 아래 탭 막대가 사라지는 폭부터 이 메뉴가 화면 사이 이동을 맡는다. */
+@media(min-width:768px){
  .cafe-desktop-nav { display:flex; align-items:center; justify-content:center; gap:28px; margin:0 0 28px; padding-bottom:14px; border-bottom:1px solid var(--cafe-line); }
  .cafe-desktop-nav>a { min-height:44px; display:flex; align-items:center; font-size:14px; color:var(--cafe-muted); }
  .cafe-desktop-nav>a[aria-current='page'] { color:var(--cafe-active-text); font-weight:700; border-bottom:2px solid currentColor; }
+}
+@media(min-width:900px){
+ .cafe-page { max-width:1000px; padding:28px 28px 48px; }
+ .cafe-page.cafe-landing { max-width:680px; }
  .cafe-compact-table { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
  .cafe-detail,.cafe-filter-page,.cafe-my,.cafe-saved { max-width:620px; margin-inline:auto; }
  .cafe-home-intro h2 { font-size:32px; }
@@ -936,7 +939,7 @@
   .cafe-page .cafe-summary-metric p,
   .cafe-page .cafe-summary-metric > small,
   .cafe-page .cafe-summary-max > small,
-  .cafe-page .cafe-summary-context > summary,
+  .cafe-page .cafe-summary-context[open] > summary,
   .cafe-page .cafe-metric small,
   .cafe-page .cafe-metric .cafe-caffeine-state,
   .cafe-page .cafe-compact-metric .cafe-metric small,

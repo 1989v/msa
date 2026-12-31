@@ -781,6 +781,7 @@ it('scales only disclosed extra nutrients with 100ml and keeps daily caffeine ba
   setup('/cafe/drinks/key?basis=100ml');
   await screen.findByRole('heading', { name: '바닐라라떼' });
   expect(screen.getByText('10mg')).toBeInTheDocument();
+  expect(screen.queryByText(/컵 용량\(ml\)이 없어/)).not.toBeInTheDocument();
   expect(screen.queryByText('단백질')).not.toBeInTheDocument();
   expect(screen.getByText(/한 잔 전체 200mg/)).toHaveTextContent('성인 최대량의 50%');
   expect(screen.getByText(/2025 한국인/)).toHaveTextContent('총당류이므로 이 기준의 비율로 환산하지 않습니다');
@@ -1289,3 +1290,44 @@ it('links the detail brand row and the home brand list to the brand page', async
   expect(await screen.findByRole('link', { name: '브랜드 음료 전체' })).toHaveAttribute('href', '/cafe/brand/a');
 });
 
+
+it('keeps a typed search as one history entry when Enter confirms it', async () => {
+  const router = setup('/cafe');
+  const input = screen.getByRole('combobox', { name: '메뉴 검색' });
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: '라떼' } });
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('q')).toBe('라떼'));
+  fireEvent.submit(input.closest('form')!);
+  act(() => { void router.navigate(-1); });
+  await waitFor(() => expect(router.state.location.search).toBe(''));
+});
+
+it('searches for the suggested drink itself when a suggestion is picked', async () => {
+  vi.mocked(api.fetchCafeDrinkNames).mockResolvedValue([{ drinkName: '바닐라라떼', brandCount: 16, rowCount: 16 }]);
+  const router = setup('/cafe');
+  const input = screen.getByRole('combobox', { name: '메뉴 검색' });
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: '바닐' } });
+  fireEvent.click(await screen.findByRole('option', { name: '바닐라라떼' }));
+  await waitFor(() => {
+    const query = new URLSearchParams(router.state.location.search);
+    expect(query.get('q')).toBe('바닐라라떼');
+    expect(query.get('drinkName')).toBe('바닐라라떼');
+  });
+  expect(screen.getByRole('combobox', { name: '메뉴 검색' })).toHaveValue('바닐라라떼');
+});
+
+it('marks drink comparison as the current place in the cafe menu on a result list', async () => {
+  setup('/cafe?q=라떼');
+  const menu = screen.getByLabelText('카페 메뉴');
+  expect(within(menu).getByRole('link', { name: '음료 비교', hidden: true })).toHaveAttribute('aria-current', 'page');
+  expect(within(menu).getByRole('link', { name: '홈', hidden: true })).not.toHaveAttribute('aria-current');
+});
+
+it('says why 100ml values are missing when the official data has no cup volume', async () => {
+  vi.mocked(api.fetchCafeDrink).mockResolvedValue(fixture({ cupVolumeMl: null, volumeMl: null, volumeSource: undefined, servingBasis: '355g' }));
+  setup('/cafe/drinks/key?basis=100ml');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  expect(screen.getAllByText('산출 불가').length).toBeGreaterThan(0);
+  expect(screen.getByText(/컵 용량\(ml\)이 없어 100ml 기준 수치를 계산하지 못했습니다/)).toBeInTheDocument();
+});

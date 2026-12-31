@@ -3,7 +3,7 @@
 /* Grouping must not alter the existing mobile/tablet composition. */
 .cafe-home-popular, .cafe-home-actions { display: contents; }
 @media (min-width: 1024px) {
-  .cafe-page, .cafe-page.cafe-landing { max-width: 1240px; padding: 1.5rem 2rem 4rem; }
+  .cafe-page, .cafe-page.cafe-landing { max-width: 1240px; min-height: 80dvh; padding: 1.5rem 2rem 4rem; }
   .cafe-home-header { display: none; }
   .cafe-quick-compare { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); column-gap: 3rem; row-gap: 1rem; align-items: start; }
   .cafe-home-intro { grid-column: 1; grid-row: 1; margin: 1rem 0; }
@@ -112,7 +112,7 @@
   .cafe-filter-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
   .cafe-filter-page > .cafe-toolbar, .cafe-filter-page > .cafe-tabs, .cafe-decaf-option, .cafe-filter-dock { grid-column: 1 / -1; }
   .cafe-condition { margin: 0; padding: 1.5rem; background: var(--cafe-surface); border: 1px solid var(--cafe-line); border-radius: .5rem; }
-  .cafe-filter-dock { position: static; padding: 1rem 0; background: transparent; display: flex; justify-content: flex-end; }
+  .cafe-filter-dock { position: static; transform: none; width: auto; padding: 1rem 0; background: transparent; display: flex; justify-content: flex-end; }
   .cafe-my { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 2rem 4rem; }
   .cafe-my > .cafe-toolbar { grid-column: 1 / -1; }
   .cafe-my-profile { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
