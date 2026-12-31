@@ -259,7 +259,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','bloomr','bloomp','bloomv','bloomy','bloomw','blossom')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
@@ -416,7 +416,11 @@ def elders(S,rel,spots):
         P_=spots[v::3]
         if not P_: continue
         for nm in('wood','crown'): S.lib[f'elder{v}{nm}']=('m',M())
-        old_tree(S.lib[f'elder{v}wood'][1],S.lib[f'elder{v}crown'][1],h,w,girth,stems,limbs,seed=50+v,cards=14,size=.85,n=8); q=[T((x,y,float(rel.at(x,y))-.1),rz=t,s=a/h) for x,y,a,t in P_]; [S.put(f'elder{v}{nm}',q) for nm in('wood','crown')]
+        old_tree(S.lib[f'elder{v}wood'][1],S.lib[f'elder{v}crown'][1],h,w,girth,stems,limbs,seed=50+v,cards=42,size=.46,n=9,burl=3); q=[T((x,y,float(rel.at(x,y))-.1),rz=t,s=a/h) for x,y,a,t in P_]; [S.put(f'elder{v}{nm}',q) for nm in('wood','crown')]
+LUMP=[[8,0,1],[8,1,3],[8,3,2],[8,2,0],[9,4,6],[9,6,7],[9,7,5],[9,5,4],[10,0,4],[10,4,5],[10,5,1],[10,1,0],[11,2,3],[11,3,7],[11,7,6],[11,6,2],[12,0,2],[12,2,6],[12,6,4],[12,4,0],[13,1,5],[13,5,7],[13,7,3],[13,3,1]]
+def lump(r):
+    """a rough field stone about two units across: corners drawn in, faces swollen"""
+    q=np.array([(i,j,l) for i in(-1,1) for j in(-1,1) for l in(-1,1)],float)*.70; f=np.array([(-1,0,0),(1,0,0),(0,-1,0),(0,1,0),(0,0,-1),(0,0,1)],float); return np.r_[q,f]*(1-.26*r.random((14,1)))+r.normal(size=(14,3))*.05
 def dyke(S,rel,line,off=0.,h=.45,w=.5,mat='basalt',near=None,gap=.0,seed=4):
     """dry wall of loose lava stones beside a way, following the ground. off: distance to the left of the line, near: x, y, r of the stretch that is built"""
     from sights import run
@@ -427,7 +431,7 @@ def dyke(S,rel,line,off=0.,h=.45,w=.5,mat='basalt',near=None,gap=.0,seed=4):
         while z<h-.02:
             s=r.uniform(.26,.36) if h>.5 else r.uniform(.24,.40); x=-L/2-r.random()*.2
             while x<L/2:
-                a=s*r.uniform(.9,1.7); W_2=w*(1-.22*z/h); q=np.array([(i,j,l) for i in(-1,1) for j in(-1,1) for l in(-1,1)],float)*[a/2,W_2/2*r.uniform(.8,1.1),s/2*r.uniform(.85,1.2)]; q*=1-.34*r.random((8,1)); q+=r.normal(size=(8,3))*.022; t=r.normal()*.12; q=q@np.array([[np.cos(t),0,np.sin(t)],[0,1,0],[-np.sin(t),0,np.cos(t)]]); m.add(q+[x+a/2,r.normal()*.03,z+s*.42],[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],None,I[mat],r.random()); x+=a*1.0
+                a=s*r.uniform(.9,1.7); t=r.normal()*.2; q=lump(r)*[a*.56,w*(1-.22*z/h)*.55,s*.60]@np.array([[np.cos(t),0,np.sin(t)],[0,1,0],[-np.sin(t),0,np.cos(t)]]); m.add(q+[x+a/2,r.normal()*.05,z+s*.42],LUMP,None,I[mat],r.random()); x+=a*.94
             z+=s*.84; row+=1
         S.lib[k+str(v)]=('m',m)
     s,C,d,N=run(line,L); P_=C[:,:2]+N[:,:2]*off; ok=np.ones(len(P_),bool) if near is None else np.hypot(P_[:,0]-near[0],P_[:,1]-near[1])<near[2]; ok&=r.random(len(P_))>=gap; ok&=np.abs(P_).max(1)<rel.R-2
@@ -435,3 +439,18 @@ def dyke(S,rel,line,off=0.,h=.45,w=.5,mat='basalt',near=None,gap=.0,seed=4):
     for v in range(3):
         i=np.nonzero(ok&(kd==v))[0]
         if len(i): S.put(k+str(v),[T((*P_[j],(e[j]+f[j])/2-.06),rz=a[j],ry=-np.arctan2(e[j]-f[j],2.),s=(1.03,1,1)) for j in i])
+def ferns(S,rel,zones,seed=12):
+    """ferns on a shaded forest floor, each a rosette of arching fronds: [outline or x, y, r; number; length of a frond]"""
+    r=np.random.default_rng(seed); K=4
+    for v in range(K):
+        m=M()
+        for a in np.arange(7+v%2)/(7+v%2)*2*np.pi+r.random():
+            b=a+r.normal()*.2; L=r.uniform(.7,1.05); t=np.array([0,.45,1.]); u=np.array([np.cos(b),np.sin(b),0]); w=np.array([-u[1],u[0],r.normal()*.25])*.17; C=u*(L*(.06+.94*t))[:,None]+np.array([0,0,1.])*(L*(r.uniform(.95,1.35)*t-r.uniform(.85,1.15)*t*t))[:,None]; c=.3+.7*r.random()
+            for i in range(2): m.add([C[i]-w,C[i+1]-w,C[i+1]+w,C[i]+w],[[0,1,2,3]],[[(t[i],0),(t[i+1],0),(t[i+1],1),(t[i],1)]],I['fern'],c)
+        S.lib[f'fern{v}']=('m',m)
+    P_=[]
+    for z,n,size in zones:
+        q=circle(*z) if len(z)==3 and np.ndim(z)==1 else np.asarray(z,float); lo,hi=q.min(0),q.max(0); p=r.uniform(lo,hi,(int(n*3*np.prod(hi-lo)/max(abs(area(q)),1))+9,2)); a=map_coordinates(gaussian_filter(r.random((64,64)),1.6),((p-lo)/(hi-lo)*63).T,order=1); p=p[a>np.quantile(a,.33)]
+        p=p[[cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0 for x,y in p]][:n]; P_+=[(x,y,size*s) for (x,y),s in zip(p,r.uniform(.65,1.25,len(p)))]
+    for v in range(K): S.put(f'fern{v}',[T((x,y,float(rel.at(x,y))+.05),rz=r.random()*6.28,s=s) for x,y,s in P_[v::K]])
+    print('ferns',len(P_))

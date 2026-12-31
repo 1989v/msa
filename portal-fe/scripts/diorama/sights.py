@@ -507,7 +507,7 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
     def nz(k,p,w): # noise with an even grain in metres along the path
         m=int(fi[-1]/1.)+2; v=gaussian_filter(r.normal(size=(k,m)),(p,w),mode='nearest'); v/=v.std()+1e-9; return np.stack([np.interp(s,np.arange(m),t) for t in v])
     k=rows; v=np.linspace(0,1,k)[:,None]; cs=a[:,4]; zt=a[:,2]+ht*np.clip(cs,.25,1); hgt=np.maximum(zt-a[:,3],.4); Z=a[:,3]+hgt*v; full=np.clip(hgt/9,0,1)
-    mt=np.zeros(n) if mantle is None else np.interp(s,fi,gaussian_filter1d(np.interp(fi,L,mantle),6,mode='nearest')); mt=np.where(mt>.02,np.clip(mt+.10*nz(1,0,11)[0]+.05*nz(1,0,2.5)[0],0,.86),0); vb=1-mt; lean=np.clip(mt/.2,0,1)
+    mt=np.zeros(n) if mantle is None else np.interp(s,fi,gaussian_filter1d(np.interp(fi,L,mantle),6,mode='nearest')); mt=mt if mantle is None else np.where(mt>.02,np.clip(mt+.10*nz(1,0,11)[0]+.05*nz(1,0,2.5)[0],0,.86),0); vb=1-mt; lean=np.clip(mt/.2,0,1)
     D=a[:,5]*((1-lean)*(1-v)**1.7+lean*np.where(v<vb,1-.16*v/np.maximum(vb,.05),.84*(1-v)/np.maximum(mt,.05)))+rough*full*(1.5*nz(k,k*.4,9)+.55*nz(k,k*.12,2.6)+.22*nz(k,.8,1.))*(1-.55*cs)+of*cs*full+cs*full*(.55*(v<br*.9)+.45*(v<(br*7.3)%1*.7))-a[:,6]*np.interp(v,[0,.35,.62,.8],[.8,1,.35,0])
     if bed: w=np.repeat(r.normal(size=80),2); t=(Z+dip*s)/bed; D=D+full*(.75*np.interp(t%158,np.arange(159),np.r_[w[:158],w[:1]])+.5*np.interp(v,[0,.15,.3],[-1.2,-.4,0]))
     if mantle is not None: D=D*np.clip((1-v)*5,0,1)   # the edge itself stays where the strip behind it begins
@@ -555,29 +555,36 @@ def cascade(streams,pool=None,seed=4,mist=1.):
     if pool: q=np.asarray(pool[0],float); prism(g,q,pool[1]-1.6,pool[1],'water','water')
     return S,None,[]
 # old trees
-def branch(g,C,R_,n=9,mat='bark',groove=0.,seed=0):
-    """a crooked limb along the points C with radii R_. groove: how deep the furrows run between the ribs of an old trunk"""
+def branch(g,C,R_,n=9,mat='oldbark',groove=0.,seed=0,burl=0):
+    """a crooked limb along the points C with radii R_. groove: how deep the furrows run between the ribs of an old trunk, burl: number of swellings on it"""
     C=np.asarray(C,float); R_=np.asarray(R_,float); r=np.random.default_rng(seed); d=np.gradient(C,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; x=np.cross(d[0],(0,1.,0) if abs(d[0][1])<.8 else (1.,0,0)); X=[]
     for t in d: x=x-t*(x@t); x/=np.linalg.norm(x); X.append(x)
-    X=np.array(X); Y=np.cross(d,X); a=np.arange(n+1)/n*2*np.pi; w=1+groove*(np.sin(a*3+r.random()*6)*.6+np.sin(a*5+r.random()*6+np.linspace(0,1.3,len(C))[:,None])*.5)+groove*.55*np.c_[(lambda q:np.c_[q,q[:,:1]])(gaussian_filter(r.normal(size=(len(C),n)),(.8,.6),mode=('nearest','wrap'))*2)]; P_=C[:,None]+(X[:,None]*np.cos(a)[None,:,None]+Y[:,None]*np.sin(a)[None,:,None])*(R_[:,None]*w)[...,None]; grid(g,P_,I[mat],smooth=True,flip=False)
-def spray(g,c,out,s,r,mat='leaf2'):
-    """a flat twig with needles in two ranks, lying nearly level and pointing outwards"""
-    u=np.asarray(out,float)*[1,1,.25]+r.normal(size=3)*[.45,.45,.16]; u/=np.linalg.norm(u)+1e-9; n=UP+r.normal(size=3)*.42; w=np.cross(n,u); w/=np.linalg.norm(w)+1e-9; u=u*s; w=w*s*.42; o,v=r.random(2); g.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(o,v),(o+2.6,v),(o+2.6,v+1.1),(o,v+1.1)]],I[mat],.45+.55*r.random())
-def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=26,size=.62,n=12):
+    X=np.array(X); Y=np.cross(d,X); a=np.arange(n+1)/n*2*np.pi; turn=np.linspace(0,1.3,len(C))[:,None]; w=1+groove*(np.sin(a*3+r.random()*6+turn*.8)*.6+np.sin(a*5+r.random()*6+turn)*.5)+groove*.55*np.c_[(lambda q:np.c_[q,q[:,:1]])(gaussian_filter(r.normal(size=(len(C),n)),(.8,.6),mode=('nearest','wrap'))*2)]
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))][:,None]
+    for _ in range(burl): u,b=r.uniform(.12,.8)*s[-1,0],r.random()*2*np.pi; k=R_[int(np.argmin(np.abs(s[:,0]-u)))]; w=w+r.uniform(.14,.34)*np.exp(-((s-u)/(k*r.uniform(.45,.8)))**2-((np.abs(a-b+np.pi)%(2*np.pi)-np.pi)/.55)**2)
+    grid(g,C[:,None]+(X[:,None]*np.cos(a)[None,:,None]+Y[:,None]*np.sin(a)[None,:,None])*(R_[:,None]*w)[...,None],I[mat],smooth=True,flip=False)
+def spray(g,c,out,s,r,mat='frond',flat=.42):
+    """a flat twig with needles in two ranks, lying nearly level, pointing outwards and hanging a little at its tip"""
+    u=np.asarray(out,float)*[1,1,.25]+r.normal(size=3)*[.45,.45,.16]-[0,0,.16]; u/=np.linalg.norm(u)+1e-9; n=UP+r.normal(size=3)*flat; w=np.cross(n,u); w/=np.linalg.norm(w)+1e-9; u=u*s; w=w*s*.62; g.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.25+.75*r.random())
+def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=26,size=.62,n=12,rings=9,burl=0):
     """an aged tree whose stems have grown together: a fluted trunk that forks low, crooked limbs that reach out level and flat sprays of needles at their ends"""
-    r=np.random.default_rng(seed); rb=girth/2/np.pi; ends=[]; c0=np.array([0,0,h*.55]); ex=np.array([spread/2,spread/2,h*.45])
+    from scipy.ndimage import gaussian_filter1d
+    r=np.random.default_rng(seed); rb=girth/2/np.pi; ends=[]; c0=np.array([0,0,h*.52]); ex=np.array([spread/2,spread/2,h*.48])
     for i in range(stems):
-        a=i/stems*2*np.pi+r.random()*.7; o=np.array([np.cos(a),np.sin(a),0]); fork=h*r.uniform(.15,.24); k=rb*(.70 if stems>1 else 1.); t=np.linspace(0,1,9)[:,None]; foot=o*rb*(.42 if stems>1 else 0.); top=o*(rb*1.05+h*.035)+[0,0,fork]
-        C=foot+(top-foot)*t+np.cumsum(r.normal(size=(9,3))*[.05,.05,0],0)*rb; C[0,2]=-.5; branch(wood,C,k*np.interp(t[:,0],[0,.09,.25,.7,1],[1.75,1.28,1.,.86,.80]),n+5,groove=.13,seed=seed+i)
+        a=i/stems*2*np.pi+r.random()*.7; o=np.array([np.cos(a),np.sin(a),0]); fork=h*r.uniform(.17,.27); k=rb*(.70*r.uniform(.82,1.12) if stems>1 else 1.); t=np.linspace(0,1,rings)[:,None]; foot=o*rb*(.42 if stems>1 else 0.); top=o*(rb*1.05+h*.035)+[0,0,fork]
+        C=foot+(top-foot)*t+gaussian_filter1d(np.cumsum(r.normal(size=(rings,3))*[.10,.10,0],0),rings/9,axis=0)*rb; C[0,2]=-.5; prof=k*np.interp(t[:,0],[0,.09,.25,.7,1],[1.85,1.34,1.,.88,.80])
         for j in range(limbs):
-            b=a+(j-(limbs-1)/2)*(2*np.pi/stems/limbs*1.15)+r.normal()*.16; el=(.18,.95,.45,1.25,.7)[j%5]+r.normal()*.08; e=c0+np.array([np.cos(b)*np.cos(el),np.sin(b)*np.cos(el),np.sin(el)-.18])*ex*r.uniform(.70,.84); s=C[-1] if j==1 else C[int(r.integers(5,8))]; t2=np.linspace(0,1,8)[:,None]; bow=np.sin(np.pi*t2)*(np.array([0,0,h*.055*(1.4-el)])+r.normal(size=3)*h*.035); L=s+(e-s)*t2+bow+np.cumsum(r.normal(size=(8,3)),0)*h*.008*np.sin(np.pi*t2)
-            branch(wood,L,k*(.80 if j==1 else .50)*(1-.86*t2[:,0]**(.55 if j==1 else .7)),n-1,groove=.07,seed=seed+31*i+j); ends.append((L[-1],1.))
-            for q in range(5):
-                u=(.30,.44,.58,.74,.88)[q]; m=L[int(u*7)]; v=(e-s)/np.linalg.norm(e-s); sd=np.cross(v,UP); sd/=np.linalg.norm(sd)+1e-9; f=m+(sd*(1 if q%2 else -1)*r.uniform(.6,1.)+v*.55+UP*r.uniform(.05,.45))*spread*.135; branch(wood,[m,(m+f)/2+r.normal(size=3)*.12+[0,0,.12],f],k*np.array([.20,.12,.04]),5,seed=q); ends.append((f,.86))
+            lead=j==1; b=a+(j-(limbs-1)/2)*(2*np.pi/stems/limbs*1.15)+r.normal()*.16; el=(.06,.95,.36,1.25,.66)[j%5]+r.normal()*.08; e=c0+np.array([np.cos(b)*np.cos(el),np.sin(b)*np.cos(el),np.sin(el)-.18])*ex*r.uniform(.74,.90); s=C[-1] if lead else C[int(r.integers(rings//2,rings-1))]; t2=np.linspace(0,1,10)[:,None]
+            bow=np.sin(np.pi*t2)*(np.array([0,0,h*.055*(1.4-el)])+r.normal(size=3)*h*.045); L=s+(e-s)*t2+bow+np.cumsum(r.normal(size=(10,3)),0)*h*.009*np.sin(np.pi*t2); rad=k*(.80 if lead else .50*r.uniform(.8,1.2))*(1-.88*t2[:,0]**(.55 if lead else .7))
+            if lead: q=np.r_[C,L[1:]]; f=gaussian_filter1d(q,1.1,axis=0,mode='nearest'); f[0]=q[0]; branch(wood,f,np.r_[prof,rad[1:]],n+5,groove=.17,seed=seed+i,burl=burl); L=f[-10:]
+            else: branch(wood,L,rad*np.r_[1.3,1.1,np.ones(8)],n-1,groove=.10,seed=seed+31*i+j,burl=burl//3)
+            ends.append((L[-1],1.))
+            for q in range(6):
+                u=(.22,.34,.48,.62,.76,.90)[q]; m=L[int(u*9)]; v=(e-s)/np.linalg.norm(e-s); sd=np.cross(v,UP); sd/=np.linalg.norm(sd)+1e-9; f=m+(sd*(1 if q%2 else -1)*r.uniform(.6,1.)+v*.55+UP*r.uniform(-.05,.40))*spread*.135; branch(wood,[m,(m+f)/2+r.normal(size=3)*.16+[0,0,.12],f],k*np.array([.17,.10,.03]),5,seed=q); ends.append((f,.85))
     for p,s in ends:
-        q=r.normal(size=(cards,3)); q/=np.linalg.norm(q,axis=1)[:,None]; q*=r.random(cards)[:,None]**.33; rad=spread*.112*s
-        for d in q: spray(crown,p+d*[rad,rad,rad*.42],d+[p[0]/spread,p[1]/spread,0],size*r.uniform(.7,1.15),r)
-def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55):
+        q=r.normal(size=(cards,3)); q/=np.linalg.norm(q,axis=1)[:,None]; q*=r.random(cards)[:,None]**.33; rad=spread*.118*s
+        for d in q: spray(crown,p+d*[rad,rad,rad*.34],d+[p[0]/spread,p[1]/spread,0],size*r.uniform(.7,1.15),r)
+def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55,burl=9):
     """one great old tree standing by itself, near enough to walk round"""
-    S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size); return S,None,[]
+    S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size,n=19,rings=17,burl=burl); return S,None,[]
 MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','outline','lathe_x','wheel_')}

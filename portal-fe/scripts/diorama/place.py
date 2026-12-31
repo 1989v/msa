@@ -196,7 +196,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','bloomr','bloomp','bloomv','bloomy','bloomw','blossom')]
+LEAFY=[I[k] for k in('leaf','leaf2','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]
@@ -325,6 +325,7 @@ def main(sid):
     for t in sp.get('trails',[]): t=dict(t); q=t.pop('line'); works.trail(base,rel,way_[q] if isinstance(q,str) else np.array(q,float),**t)
     for t in sp.get('dykes',[]): t=dict(t); q=t.pop('line'); land.dyke(base,rel,way_[q] if isinstance(q,str) else np.array(q,float),**t)
     land.elders(base,rel,sp['elders']) if sp.get('elders') else None
+    land.ferns(base,rel,sp['ferns']) if sp.get('ferns') else None
     sea_rock=[np.asarray(q,float)+r['o'] for r in RG for q in r.get('reef',[])]+[np.array(next(a['ring'] for a in ex['areas'] if a['osm']==q) if isinstance(q,str) else q,float) for q in sp.get('reef',[])]; land.reef(base,rel,gr,R,sea_rock,**sp.get('reefs',{})) if sea_rock else None
     n_r=land.reeds(base,rel,gr,R,out_(sp['reeds']),size=sp.get('reed',1.35)) if sp.get('reeds') else 0; X_=land.plant(base,rel,gr,R,allr,cap=sp.get('trees',6500),pine=sp.get('pine',.35),keep=lambda x,y:all(np.hypot(x-c[0],y-c[1])>r for c,r in boxes) and not any(np.hypot(x-a,y-b)<r for a,b,r in sp.get('clear',[])),singles=ex['trees']+[t for l in sp.get('plant',[]) for t in standing(l)]+land.scrub(rel,gr,sp.get('scrub',[]))+[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('trees',[])],cover=cover if sp.get('forest',True) else None,quiet=[z for r in RG if not r.get('village') for z in r['z']],bamboo=out_(sp.get('bamboo',[]))); o.add(base); print('built',cnt,'trees',len(X_),'reeds',n_r,'suburbs',n_s,round(time.time()-t0,1))
     # light: everything standing in the place occludes, the ground plane included

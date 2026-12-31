@@ -88,7 +88,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
       .replace('#include <begin_vertex>', SURFACE_GLSL.vertexBody);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_GLSL.fragmentHead}`)
-      .replace('#include <map_fragment>', 'gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10||int(vA.w+.5)==33?1.:-1.); diffuseColor.rgb=dColor(gN);')
+      .replace('#include <map_fragment>', 'gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10||int(vA.w+.5)==33||int(vA.w+.5)==36?1.:-1.); diffuseColor.rgb=dColor(gN);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
       .replace('#include <normal_fragment_maps>', SURFACE_GLSL.normal)
       .replace('#include <lights_fragment_begin>', `${LIGHTS}\n${SURFACE_GLSL.light}`)
