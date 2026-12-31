@@ -758,7 +758,7 @@ def chips(q,size,depth,r,ratio=1.,tilt=.5,step=.5):
     from scipy.spatial import cKDTree
     p=np.asarray(q,float)/[size,size*ratio]; P_=p.reshape(-1,2); lo,hi=P_.min(0)-1.2,P_.max(0)+1.2; n=int(np.prod(hi-lo)*1.15)+6; c=r.uniform(lo,hi,(n,2)); a=r.normal(0,.4,n); u=r.normal(0,step,n); g=r.normal(0,tilt,(n,2)); i=cKDTree(c).query(P_,6)[1]; e=P_[:,None]-c[i]; ca,sa=np.cos(a[i]),np.sin(a[i])
     m=np.maximum(np.abs(e[...,0]*ca+e[...,1]*sa),np.abs(e[...,1]*ca-e[...,0]*sa))*1.25; return (depth*(u[i]+(g[i]*e).sum(-1)-np.clip(m,0,1.25)**4)).max(1).reshape(p.shape[:-1])
-def bluff(path,rows,lean=36.,relief=2.1,seed=5,cell=.95,spots=None):
+def rockface(path,rows,lean=36.,relief=2.1,seed=5,cell=.95,spots=None):
     """rock face on a steep wooded slope: a sheet over the ground from the path along its top to `lean` metres out on its right-hand side, broken into blocks at two sizes. rows: ground heights, one row per station of the path, spread evenly from its top to its foot. The rock goes under the ground at its rim and outside `spots`, the bare parts [along, down, half width, half height] as shares of the sheet, so that the wood grows between them"""
     from sights import run
     from scipy.ndimage import gaussian_filter as G,map_coordinates
@@ -817,7 +817,7 @@ def tablets(path,step=1.15,caps=4,seed=6):
         if cap: box(g,(0,0,.25+h+.12),(.95,.62,.24),0,I['stone'],T=W); box(g,(0,0,.25+h+.33),(.62,.32,.2),0,I['stone'],T=W)
         elif r.random()<.5: box(g,(0,0,.25+h+.03),(w*.8,.17,.1),0,m,T=W)
     return S,None,[]
-MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge,trace=trace,stones=stones,ribbed_hall=ribbed_hall,pontoon=pontoon,bluff=bluff,boulders=boulders,mudwall=mudwall,straw_shed=straw_shed,gable_hall=gable_hall)
+MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge,trace=trace,stones=stones,ribbed_hall=ribbed_hall,pontoon=pontoon,rockface=rockface,boulders=boulders,mudwall=mudwall,straw_shed=straw_shed,gable_hall=gable_hall)
 def rubble_bridge(l=12.,w=2.6,deep=2.4,arches=3,h=.95,cap='sand'):
     """narrow garden bridge along y: field stone sides pierced by round arches, carried up as parapets under a plastered coping"""
     def make(fine):

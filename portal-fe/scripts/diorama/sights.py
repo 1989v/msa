@@ -846,7 +846,7 @@ def monolith(rocks,mat='basalt',seed=5,ivy=.5):
         X=np.cos(a)*sq*w/2*prof*bump; Y=np.sin(a)*sq*t/2*prof*bump+(v**1.6)*np.sin(ln)*h; Z=np.clip(v*1.04,0,1)*h*np.cos(ln*.6)*(1+.06*np.sin(a*2+seed)*v)-1.8*(1-v); c,s_=np.cos(tu),np.sin(tu); P_=np.stack([x+X*c-Y*s_,y+X*s_+Y*c,z+Z],2); P_=np.concatenate([P_,P_[:,:1]],1); face(g,P_,mat,away(P_,(x,y,z+h*.4)))
         for i in range(int(ivy*w*h*2.2)): j=int(r.integers(n//2+1,n-1)); q=int(k*r.random()**1.5*.9); tuft(g,P_[q,j],r.uniform(.35,.75),'leaf2',r)
     return S,None,[]
-def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark',planks=0.):
+def viewdeck(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark',planks=0.):
     """timber viewing stand: long steps to sit on, going down towards the view, with a railing round it"""
     S=H.Scene(); g=S.g('b'); D=tiers*d
     r=np.random.default_rng(3); m=int(round(d/planks)) if planks else 0
