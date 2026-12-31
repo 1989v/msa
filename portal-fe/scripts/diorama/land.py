@@ -59,7 +59,7 @@ class Relief:
         from scipy.interpolate import LinearNDInterpolator
         o,c=l['far'].over,np.array(l['c'],float); V=l['far'].m['b'].v[0]; i=np.arange(len(V))%o['n']; e=2.
         for p,w in zip((o['foot'],o['inner']),o['w']): V[:,2]+=w*(s.at(*(p[:,:2]+c).T,False)+.07-p[:,2])[i]
-        lo=V[:,:2].min(0)-e; f=LinearNDInterpolator(V[:,:2]+0,V[:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.over.append(([q+c for q in o['rings']],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
+        lo=V[:,:2].min(0)-e; u=o.get('seen',np.ones(len(V),bool)); f=LinearNDInterpolator(V[u][:,:2]+0,V[u][:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.over.append(([q+c for q in o['rings']],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
     def water(s,gr,cover,sea=None):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)

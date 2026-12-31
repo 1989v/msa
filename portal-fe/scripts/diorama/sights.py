@@ -477,8 +477,8 @@ def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark'):
     x=np.linspace(-w/2,w/2,int(w/2)+1); parapet(g,np.c_[x,0*x-D/2,0*x+.95],1.15,mat,1,(1.,.68,.36),.05); parapet(g,np.c_[x,0*x+D/2,0*x+.95+rise*(tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
     for e in(-1,1): y=np.linspace(-D/2,D/2,tiers+1); parapet(g,np.c_[0*y+e*w/2,y,.95+rise*np.clip(np.arange(tiers+1),0,tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
     return S,None,[]
-def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False):
-    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model"""
+def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False,shelf=None):
+    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model. shelf: material of the level steps in the face, the ground above it when left out"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1))]; fi=np.arange(0,L[-1]+.5,1.); sm=lambda i,w:gaussian_filter1d(np.interp(fi,L,q[:,i]),w,mode='nearest'); A=np.stack([sm(0,3),sm(1,3),sm(2,2),sm(3,2),sm(4,2),sm(5,4),sm(6,3)],1)
     s=[];of=[];br=[];ht=[]; x=0.
     while x<fi[-1]:   # three corners to a column, one sample for each length of broken rock
@@ -496,13 +496,28 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
     sk0=np.stack([np.c_[f[:,:2]-e*4,f[:,2]-9],np.c_[f[:,:2]-e*1.5,f[:,2]-2.5]]); l=land_[-1]; sk1=np.stack([np.c_[l[:,:2]+e*1.5,l[:,2]-2.5],np.c_[l[:,:2]+e*4,l[:,2]-9]]); Q=np.concatenate([sk0,P_,land_,sk1]); R_=len(Q); V=Q.reshape(-1,3)
     F=np.array([[i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j] for i in range(R_-1) for j in range(n-1)]); w=V[F]; M_=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1])
     if np.median(M_[(np.arange(len(F))//(n-1))>k+2][:,2])<0: F=F[:,::-1]; M_=-M_
-    M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1); g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up|easy,I[top],I[mat]),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
-    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=[np.r_[f[:,:2],l[::-1,:2]]],foot=f,inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+a[:,5],hold=hold); return S,None,[]
+    M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1); g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up,I[top],np.where(easy,I[shelf or top],I[mat])),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
+    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=[np.r_[f[:,:2],l[::-1,:2]]],foot=f,inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+a[:,5],hold=hold,seen=np.concatenate([np.ones((2,n),bool),D>-.25,np.ones((len(Q)-2-k,n),bool)]).ravel()); return S,None,[]
+def falling(g,r,x,y,z1,z0,w,b,out,thin):
+    """one stream of a waterfall: threads a few centimetres wide, whole in the middle and torn at the sides, and churned water where they land"""
+    b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; low=out*.95
+    def thread(c,v0,v1,ww,far):
+        k=max(3,int((v1-v0)*h/1.3)); v=np.linspace(v0,v1,k); wob=np.cumsum(r.normal(size=k))*.018; o=(out+far)*v**.5; cc=c*(1+(.34 if thin<.5 else .10)*v**1.3)+wob; d=ww*np.sin(np.linspace(.35,np.pi-.12,k))**.5*(1+.5*v); P_=np.stack([np.c_[x+t[0]*(cc+d*u)+e[0]*o,y+t[1]*(cc+d*u)+e[1]*o,z1+.10-(h+.3)*v] for u in(-.5,.5)],1); q=r.random(); [grid(g,P_-np.r_[e,0]*.02*s_,I['steel' if q<thin*.62 else 'foam'],rnd=q,flip=bool(s_)) for s_ in(0,1)]
+    for j in range(int(w*(34-22*thin))):
+        c=np.clip(r.normal()*.27,-.5,.5)*w if thin<.5 else r.uniform(-.5,.5)*w; edge=min(1,abs(c)/w*2.1)*(1-thin)+thin; a=r.random()*.015*(thin<.5)+(r.random()*.5*thin); ww=r.uniform(.10,.42)*(1-.62*edge) if thin<.5 else r.uniform(.018,.055)
+        while a<.97:
+            l=r.uniform(.25,.9)*(1-.72*edge); b_=min(1.,a+l); thread(c,a,b_,ww*(1-.4*edge*a),r.uniform(-.25,.45)*(1-.6*thin)); a=b_+r.random()**2*(.03+(.22+.30*thin)*edge)
+    n=int(w*(95-60*thin)); c0=np.array([x,y])+e*low; k=np.arange(8)/8*2*np.pi
+    for j in range(n):   # flecks and low humps of white water, thick below the fall and scattered further out
+        d=r.exponential(.42)*(w*.62+.5); a=r.random()*2*np.pi; p=c0+(e*np.cos(a)*1.25+t*np.sin(a)*1.1)*d; q=np.exp(-d/(w*.55+.4)); s_=r.uniform(.10,.30)+.55*q*r.random()*(1-.6*thin); rr=s_*r.uniform(.55,1.2,8); up=.05+.34*q*r.random(); V=np.r_[np.c_[p[0]+np.cos(k)*rr*r.uniform(.8,1.5),p[1]+np.sin(k)*rr,np.full(8,z0+.02)],[[*p,z0+up]]]; g.add(V,[[i,(i+1)%8,8] for i in range(8)],None,I['foam'],r.random(),True)
+    for j in range(int(w*46*(1-.7*thin))):   # drops thrown up
+        p=c0+r.normal(size=2)*(w*.42+.2); zz=z0+r.exponential(.55); s_=r.uniform(.03,.085); a=r.random()*np.pi; u=np.array([np.cos(a),np.sin(a),0])*s_; V=np.array([[*p,zz]]*4)+[-u,[0,0,-s_],u,[0,0,s_]]; g.add(V,[[0,1,2,3],[3,2,1,0]],None,I['foam'],r.random())
 def cascade(streams,pool=None,seed=4,mist=1.):
-    """falling water in front of a cliff. streams: x, y, z of the lip, z of the pool, width, bearing it falls towards, how far it springs out. pool: outline and level"""
+    """falling water in front of a cliff. streams: x, y, z of the lip, z of the pool, width, bearing it falls towards, how far it springs out. pool: outline and level. An eighth value draws the stream as loose threads that break up on the way down, 0 a full fall to 1 a few drops against the rock"""
     from landmarks import prism
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
-    for x,y,z1,z0,w,b,out in streams:
+    for x,y,z1,z0,w,b,out,*thin in streams:
+        if thin: falling(g,r,x,y,z1,z0,w,b,out,thin[0]); continue
         b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; k=max(8,int(h*.7))
         for j in range(int(w*5.5)):   # loose strands that cross each other and let the rock show between them
             c=r.uniform(-.5,.5)*w*.94; ww=r.uniform(.22,.85)*min(1,w/2); far_=r.uniform(-.35,.45); v=np.linspace(0,1,k)[:,None]; wob=np.cumsum(gaussian_filter1d(r.normal(size=k),2))*.05; wd=ww*(1+.35*v[:,0]+.18*gaussian_filter1d(r.normal(size=k),1.5)); o=(out+far_)*v[:,0]**.5-.7*(v[:,0]<.02); cc=c*(1+.16*v[:,0])+wob
@@ -537,4 +552,4 @@ def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=2
 def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55):
     """one great old tree standing by itself, near enough to walk round"""
     S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size); return S,None,[]
-MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','lathe_x','wheel_')}
+MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','lathe_x','wheel_')}
