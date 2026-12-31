@@ -436,8 +436,8 @@ def windmill(h=9.):
     S=H.Scene(); g=S.g('b'); lathe(g,[(2.4,-.6),(1.6,h*.72)],8,I['pine'],smooth=False); lathe(g,[(1.9,h*.72),(.1,h)],8,I['tile'],smooth=False); [box(g,(0,-2.0,h*.7),(.5,.5,.5),0,I['wood'])]
     for k in range(4): W=T((0,-2.35,h*.7))@frame((0,0,0),(np.cos(k*np.pi/2+.4),0,np.sin(k*np.pi/2+.4)),(0,1,0),(-np.sin(k*np.pi/2+.4),0,np.cos(k*np.pi/2+.4))); box(g,(0,0,2.4),(.14,.12,4.6),0,I['pine'],T=W); [box(g,(.5,0,z),(.9,.05,.07),0,I['white'],T=W) for z in np.arange(1.2,4.6,.4)]
     return S,None,[]
-def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='basalt',turf=.70,block=(19.,10.),wash=14.,ribs=.26,inside=1.):
-    """volcanic rim drawn as one surface that takes the place of the ground under it: cliffs with gullies outside, a broken crown of rock, a slope into the bowl. ring: for each bearing the crest x, y, z, the outer foot x, y, z and steepness 0-1, the inner foot x, y, z and steepness, and the share of the crown"""
+def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='basalt',turf=.70,block=(19.,10.),wash=14.,ribs=.26,inside=1.,rills=0.,scree=0.,loose='scoria',lawn=0.):
+    """volcanic rim drawn as one surface that takes the place of the ground under it: cliffs with gullies outside, a broken crown of rock, a slope into the bowl. ring: for each bearing the crest x, y, z, the outer foot x, y, z and steepness 0-1, the inner foot x, y, z and steepness, and the share of the crown. rills: depth of the runnels down the inner slope, scree: share of it worn down to loose rock of the material `loose`, lawn: how much steeper turf holds inside the bowl than outside"""
     from scipy.interpolate import CubicSpline, PchipInterpolator; from scipy.spatial import cKDTree
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(ring,float); Q=np.r_[q,q[:1]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q[:,:2],axis=0),axis=1))]; n=int(L[-1]/cell); s=np.arange(n)/n*L[-1]
     A=np.stack([CubicSpline(L,Q[:,i],bc_type='periodic')(s) if i in(0,1,3,4,7,8) else PchipInterpolator(np.r_[L[:-1]-L[-1],L,L[1:]+L[-1]],np.r_[q[:,i],Q[:,i],Q[1:,i]])(s) for i in range(12)],1)
@@ -451,6 +451,8 @@ def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='bas
     O,x=side(foot,st,rows[0],1.25); D,Z=O[...,0],O[...,1]; k=rows[0]; win=np.interp(x,[0,.12,.5,1],[.15,1,.9,.25])*(.25+.75*st); mx=np.clip(.5+.6*nz(1,0,14),0,1); gul=np.abs(nz(k,k*.35,3.6)*mx+nz(k,k*.3,8.)*(1-mx))**.65*(.65+.5*np.clip(nz(k,k*.4,10),-1,1.4)); rib=np.abs(nz(k,k*.16,1.4))**.7; bd=np.interp((Z+nz(1,0,30)[0]*6)%60,np.arange(61),np.r_[(w:=np.repeat(r.normal(size=20),3)),w[:1]])
     D=D+win*(relief*(gul-gul.mean())+relief*ribs*(rib-rib.mean())+bed*bd+.30*nz(k,.8,.8)); D[-1]=O[-1,:,0]
     J,y=side(inn,si,rows[1],1.3); E,Y=J[...,0],J[...,1]; b=inn[:,:2]-rim[:,:2]; b/=np.linalg.norm(b,axis=1)[:,None]; E=E+np.interp(y,[0,.3,1],[0,1,0])*inside*(1.6*nz(rows[1],3,3)+.4*nz(rows[1],1,1))
+    worn=np.zeros_like(E)
+    if rills: ru=nz(rows[1],rows[1]*.5,2.6)*.75+nz(rows[1],rows[1]*.35,6.)*.55; ru=np.abs(ru)**.6; ru-=ru.mean(); big=nz(rows[1],rows[1]*.3,16.); fall_=np.interp(y,[0,.06,.35,.8,1],[0,.5,1,.55,0]); E=E+rills*fall_*ru; worn=np.interp(y,[0,.1,.5,.85,1],[1.3,1.1,.75,.25,-1])-1.1*ru+.42*big
     # the crown: blocks of rock with their own height and tilt, broken along joints
     m=int(L[-1]*40/(block[0]*block[1])); c=np.c_[r.uniform(0,L[-1],m),r.uniform(-20,20,m)]; hc=np.clip(r.normal(.5,.38,m),0,1.25); tl=r.normal(size=(m,2))*.10; K=cKDTree(np.concatenate([c+[o*L[-1],0] for o in(-1,0,1)])/block)
     def top(d): w=np.interp(np.abs(d),[0,5.5,11],[1,1,0]); p=np.c_[np.broadcast_to(s,d.shape).ravel(),d.ravel()]; t,i=K.query(p/block,2); a=i[:,0]%m; o=p-c[a]-np.c_[(i[:,0]//m-1)*L[-1],np.zeros(len(p))]; h=hc[a]+(tl[a]*o).sum(1)*.4-.30*np.clip(1-(t[:,1]-t[:,0])/.16,0,1); return np.clip(h,0,1.3).reshape(d.shape)*w*cr
@@ -458,7 +460,12 @@ def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='bas
     out=lambda D_,Z_,e_:np.concatenate([rim[None,:,:2]+D_[...,None]*e_,Z_[...,None]],2); a,i_=out(D,Z,e),out(E,Y,b); f=foot[:,:2]; sk=lambda p,e_:np.stack([np.c_[p[:,:2]+e_*1.5,p[:,2]-2.5],np.c_[p[:,:2]+e_*4,p[:,2]-9]]); P_=np.concatenate([sk(a[-1],e)[::-1],a[::-1],i_[1:],sk(i_[-1],b)]); R_=len(P_); V=P_.reshape(-1,3)
     F=np.array([[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(R_-1) for j in range(n)]); w=V[F]; N=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1]); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
     if np.median(N[:,2])<0: F=F[:,::-1]; N=-N
-    bare=np.concatenate([np.zeros((2,n)),to[::-1],ti[1:],np.zeros((2,n))])[:-1].ravel(); no=nz(R_,1.5,1.5)[:-1].ravel(); wet=np.concatenate([np.zeros((2,n)),((a[...,2]-foot[:,2])<wash*np.clip(st*4-3.2,0,1)+2*nz(k,2,3))[::-1]*(st>.85),np.zeros((R_-2-k,n))])[:-1].ravel()>0; rock=(N[:,2]<turf+.05*no)|(bare>.22+.05*no)|wet; g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(rock,I[mat],I['ground']),.5,True); hem=(np.arange(len(F))//n<2)|(np.arange(len(F))//n>=R_-3); g.sm=(~hem).tolist()
+    bare=np.concatenate([np.zeros((2,n)),to[::-1],ti[1:],np.zeros((2,n))])[:-1].ravel(); no=nz(R_,1.5,1.5)[:-1].ravel(); wet=np.concatenate([np.zeros((2,n)),((a[...,2]-foot[:,2])<wash*np.clip(st*4-3.2,0,1)+2*nz(k,2,3))[::-1]*(st>.85),np.zeros((R_-2-k,n))])[:-1].ravel()>0; rock=(N[:,2]<turf+.05*no)|(bare>.22+.05*no)|wet; hem=(np.arange(len(F))//n<2)|(np.arange(len(F))//n>=R_-3)
+    if scree:   # each square is cut along the line between its two most alike corners, so that rock, loose stone and turf meet in a ragged edge
+        def corner(f): q=np.zeros(len(V)); m=np.zeros(len(V)); [(np.add.at(q,F[:,c],f),np.add.at(m,F[:,c],1)) for c in range(4)]; return q/m
+        tf=turf-lawn*np.repeat(np.arange(R_-1)>=2+rows[0],n); a_=corner(np.where(hem,-.3,np.maximum(np.maximum(tf+.05*no-N[:,2],(bare-.22-.05*no)*.6),wet*.2))); b_c=corner(np.concatenate([np.full((2+rows[0],n),-9.),worn[1:]-np.quantile(worn,1-scree),np.full((2,n),-9.)])[:-1].ravel().clip(-1,1)); kind_=np.where(a_>0,2,np.where(b_c>0,1,0)); t1=kind_[F[:,0]]==kind_[F[:,2]]; T_=np.concatenate([np.where(t1[:,None],F[:,[0,1,2]],F[:,[0,1,3]]),np.where(t1[:,None],F[:,[0,2,3]],F[:,[1,2,3]])]); rk,lo_=a_[T_].mean(1)>0,b_c[T_].mean(1)>0
+        g.add(V,T_.tolist(),[np.zeros((3,2))]*len(T_),np.where(rk,I[mat],np.where(lo_,I[loose],I['ground'])),.5,True); g.sm=(~np.r_[hem,hem]).tolist()
+    else: g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(rock,I[mat],I['ground']),.5,True); g.sm=(~hem).tolist()
     row=np.repeat(np.arange(R_),n); wt=np.clip(1-np.abs(row-2)/9,0,1); wt[row<2]=1; wi=np.clip(1-np.abs(row-(R_-3))/7,0,1); wi[row>R_-3]=1
     S.over=dict(rings=[a[-1][:,:2],i_[-1][:,:2]],foot=foot[:,:3],inner=inn[:,:3],w=(wt,wi),n=n,out=e,reach=np.full(n,45.)); return S,None,[]
 def monolith(rocks,mat='basalt',seed=5,ivy=.5):
@@ -469,10 +476,15 @@ def monolith(rocks,mat='basalt',seed=5,ivy=.5):
         X=np.cos(a)*sq*w/2*prof*bump; Y=np.sin(a)*sq*t/2*prof*bump+(v**1.6)*np.sin(ln)*h; Z=np.clip(v*1.04,0,1)*h*np.cos(ln*.6)*(1+.06*np.sin(a*2+seed)*v)-1.8*(1-v); c,s_=np.cos(tu),np.sin(tu); P_=np.stack([x+X*c-Y*s_,y+X*s_+Y*c,z+Z],2); P_=np.concatenate([P_,P_[:,:1]],1); face(g,P_,mat,away(P_,(x,y,z+h*.4)))
         for i in range(int(ivy*w*h*2.2)): j=int(r.integers(n//2+1,n-1)); q=int(k*r.random()**1.5*.9); tuft(g,P_[q,j],r.uniform(.35,.75),'leaf2',r)
     return S,None,[]
-def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark'):
+def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark',planks=0.):
     """timber viewing stand: long steps to sit on, going down towards the view, with a railing round it"""
     S=H.Scene(); g=S.g('b'); D=tiers*d
-    for i in range(tiers): z=rise*i+.9; box(g,(0,-D/2+d*(i+.5),z),(w,d,.14),0,I[mat]); box(g,(0,-D/2+d*i,z-rise/2),(w,.08,rise),0,I[mat])
+    r=np.random.default_rng(3); m=int(round(d/planks)) if planks else 0
+    for i in range(tiers):
+        z=rise*i+.9; box(g,(0,-D/2+d*i,z-rise/2),(w,.08,rise),0,I[mat])
+        if not m: box(g,(0,-D/2+d*(i+.5),z),(w,d,.14),0,I[mat])
+        for j in range(m): [box(g,(x*w/5,-D/2+d*(i+(j+.5)/m),z+.045+r.normal()*.006),(w/5-.02,d/m-.022,.05),0,I[mat],r.random()) for x in range(-2,3)]
+        if m: box(g,(0,-D/2+d*(i+.5),z-.03),(w-.1,d,.05),0,I['dark'])
     for x in np.linspace(-w/2+.2,w/2-.2,7): [rod(g,(x,y,.9+rise*max(0,(y+D/2)/d-1)-legs),(x,y,.9+rise*max(0,(y+D/2)/d-1)),.13,mat,5) for y in(-D/2+.2,D/2-.2)]
     x=np.linspace(-w/2,w/2,int(w/2)+1); parapet(g,np.c_[x,0*x-D/2,0*x+.95],1.15,mat,1,(1.,.68,.36),.05); parapet(g,np.c_[x,0*x+D/2,0*x+.95+rise*(tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
     for e in(-1,1): y=np.linspace(-D/2,D/2,tiers+1); parapet(g,np.c_[0*y+e*w/2,y,.95+rise*np.clip(np.arange(tiers+1),0,tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
