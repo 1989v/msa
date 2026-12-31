@@ -176,6 +176,11 @@ vec3 dColor(vec3 N){
     vec2 u=vQ.yx; float n=1.-R01(max(fwidth(u.x),fwidth(u.y)),.02,.22); vec4 k=texture(uNz,u*vec2(.31,.17)+r*7.), f=texture(uNz,vec2(u.x*.74+k.y*.10,u.y*.105)+r*3.), g=texture(uNz,vec2(u.x*1.9+k.z*.12,u.y*.34)); float cr=smoothstep(.34,.52,f.y*.62+g.z*.38);
     bool wet=vB.y>.5; c=mix(c,L(wet?vec3(122.,111.,92.):vec3(188.,179.,160.)),R01(k.x,.46,.70)*(wet?.55:.75)); c=mix(c,L(wet?vec3(50.,40.,31.):vec3(94.,84.,72.)),R01(k.w,wet?.44:.52,.78)*(wet?.8:.6)); c*=mix(.80,mix(.36,1.08,cr)*(.72+.56*n2.z),n);
     float mo=R01(k.z*.55+n1.y*.45,.44,.62)*clamp(.62+.75*N.z,0.,1.); c=mix(c,mix(L(vec3(62.,78.,34.)),L(vec3(116.,126.,66.)),n2.x)*(wet?.55:1.),mo*(wet?.40:.72)); gH=(cr*.034+n2.z*.010)*n; gHs=1.; gRough=.95; return c; }
+  if(kd==36&&vB.y>6.5){ // stiff blade of an evergreen, folded along its middle and paler towards the tip
+    if(vQ.x>2.9){ // palm fan: blades joined near the stalk, cut apart and pointed beyond it
+      vec2 q=vec2(vQ.x-4.,vQ.y); float d=length(q), s=atan(q.y,q.x)*7.6, e=abs(fract(s)-.5)*2., h=h1(vec2(floor(s),floor(r*31.))), t=(d-.36)/(.48+.16*h), px=length(fwidth(q))*7.6/max(d,.08), w=t<0.?1.:.94*(1.-t)*(1.+.5*t); if(t>1.||e>max(w,R01(px,.5,1.8)*.62)) discard;
+      c*=(.50+.62*r)*(.74+.44*mix(fract(s),.5,R01(px,.3,.9)))*(.84+.32*n0.x); c=mix(c,L(vec3(150.,140.,92.)),R01(t,.72,1.)*step(.35,h)*.7); if(uRef<.5) c*=vec3(1.05,1.02,.86); gRough=.55; return c; }
+    float f=abs(vQ.y*2.-1.); c*=(.52+.74*r)*(.80+.36*f)*(.80+.40*n0.x); c=mix(c,L(vec3(168.,150.,96.)),R01(vQ.x,.82,1.02)*step(.55,fract(r*9.1))*.8); if(uRef<.5) c*=vec3(1.05,1.02,.86); gRough=.55; return c; }
   if(kd==36&&vB.y>5.5){ // a shoot of pine: long thin needles in three ranks that lean forward along the twig
     vec2 q=vec2(vQ.x*2.,abs(vQ.y*2.-1.)*.62); float sd=vQ.y>.5?1.:0., px=fwidth(vQ.x)*2., sh=-1.;
     for(int j=0;j<3;j++){ float an=.40+.30*float(j), s=(q.x-q.y/tan(an))*14.+float(j)*.37+sd*.5, id=floor(s), h=h1(vec2(id+float(j)*31.+sd*7.,floor(r*53.))); if(s<0.||s>20.||q.y/sin(an)>.30+.40*h) continue; if(abs(fract(s)-.5+(h-.5)*.55)*sin(an)/14.<.0075+px*.55) sh=max(sh,h); }
