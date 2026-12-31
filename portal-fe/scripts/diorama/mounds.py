@@ -78,7 +78,7 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
         for (x,y,zf,tu,w,k,h,s,L,o,t),_,f,l,own in D:
             a,b=np.abs((q-(x,y))@l),(q-(x,y))@f; line=zf+h*np.clip(k-(b-o)/s,0,k)-(.22 if own else .02); line=line-.72*h*(b>=0)*(b<(k-.2)*s+o); line=np.where(b<-.1,zf+k*h+(.30 if own else .34),line); m=np.exp(-(np.clip(a-w/2-t,0,None)/((2.6 if own else 1.3)+.5*k*h))**2)*ease((b+5.)/4.6)*ease(((k*s+o+1.0 if own else L+1.2)-b)/1.3)*turf; z=z+(line-z)*m
         return z
-    way=lambda i:W[i]; tile=lambda t,mat:np.array([(1.5,.62) if mat in('rosepave','redpave','oldgranite','granite') else (.224,.068)])[0]/np.array(t)
+    way=lambda i:W[i]; tile=lambda t,mat:np.array([(1.5,.62) if mat in('resingravel','redpave','oldgranite','granite') else (.224,.068)])[0]/np.array(t)
     A=[]   # paving: outline, material, uv from the map
     for v in floors:
         k=tile(v.get('tile',(.2,.1)),v['mat'])
@@ -151,7 +151,7 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
         b_((0,.44,k*h-.05),(w,.10,.10),'blackmetal',0); b_((0,.46,k*h*.5+.05),(w-.2,.05,k*h-.32),'maroon',0,.4); [b_((0,.425,.42+.055*i),((w-.5)*(1 if i%3 else .7),.012,.016),'white',0,.5) for i in range(5)]
         v=(k-1)*s+o; [b_((e*(w/2+.07),-(v+L_)/2-.05,-.02),(.18,L_-v+.16,.34),'oldgranite') for e in(-1,1)]
         n=max(1,round((L_+.3)/.9)); u=(L_+.3)/n
-        for j in range(n): b_((0,.3-(j+.5)*u,-.05),(w-.01,u-.012,.12),'rosepave',0)
+        for j in range(n): b_((0,.3-(j+.5)*u,-.05),(w-.01,u-.012,.12),'resingravel',0)
     q=np.array(main) if main else np.array([*R[:,:2].mean(0)]); return S,None,[pt('bongbun',*q,level(*q)-.2,(0,-.6,.8))] if len(humps) else []
 def lecterns(at,w=1.0,d=.66):
     """slanted notice boards on two grey posts: [x, y, z, turn]"""
