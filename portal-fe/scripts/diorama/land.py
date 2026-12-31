@@ -291,11 +291,12 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern','sprig')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
-def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=()):
+def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None):
     """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. Returns x, y, z, scale, kind, surveyed"""
     trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
@@ -309,7 +310,7 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
     if len(bamboo):
         n=int((2*R)**2/7); a,b=r.uniform(-R+1,R-1,(2,n)); i=((R-b)*f).astype(int).clip(0,gr.hi-1); j=((a+R)*f).astype(int).clip(0,gr.hi-1); w=np.nonzero((bm[i,j]>0)&(clear[i,j]>1.2)&(house[i,j]>2))[0][:cap]; X+=[(a[i],b[i],1.,4) for i in w]
     if cover is not None: # the wood runs on past the detailed square
-        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); w=np.nonzero(m)[0][:int(cap*.35)]; X+=[(a[i],b[i],1.3,-1) for i in w]
+        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); w=np.nonzero(m)[0][:int(cap*.35) if rim is None else rim]; X+=[(a[i],b[i],1.3,-1) for i in w]
     wet=distance_transform_edt(gr.M['water']==0)/f
     for kd,q in gr.lines: # rows along wide streets, never on a bridge
         if W_[kd]<8: continue

@@ -139,7 +139,7 @@ export function gableHouse(draw: Drawing, row: Int16Array) {
     side.block(u0 + 0.05, u1 - 0.05, roof(-o) - 0.16, roof(-o) - 0.04, o + 0.12, gutter, o + 0.01);
     const cap = [at(u0 - 0.02, half - 0.15), at(u1 + 0.02, half - 0.15), side.at(u1 + 0.02, roof(half) + 0.09, -half), side.at(u0 - 0.02, roof(half) + 0.09, -half)];
     draw.face([side.at(u0 - 0.02, roof(half - 0.15) + 0.05, -half + 0.15), side.at(u1 + 0.02, roof(half - 0.15) + 0.05, -half + 0.15), cap[2], cap[3]], tile, [], [1]);
-    if (i === ((sides[2] & 3) === DOOR ? 2 : 0)) for (let k = 0; k < dormers; k++) dormer(side, long * ((k + 0.5) / dormers), at, roof);
+    if (i === ((sides[2] & 3) === DOOR ? 2 : 0)) for (let k = 0; k < dormers; k++) dormer(side, long * ((k + 0.5) / dormers), roof);
   }
   if (chimney && !plain) {
     const p = sideAt(0).at(long * (0.24 + next() * 0.1), 0, -half + 0.7), q = ring[1], turn = Math.atan2(q[1] - ring[0][1], q[0] - ring[0][0]), brick = next() < 0.4 ? draw.paint('brickred', 0.6) : wall;
@@ -147,7 +147,7 @@ export function gableHouse(draw: Drawing, row: Int16Array) {
   }
 
   /** A window that stands out of the slope under its own small gable. */
-  function dormer(side: ReturnType<typeof sideAt>, u: number, at: (u: number, q: number, down?: number) => P3, roof: (q: number) => number) {
+  function dormer(side: ReturnType<typeof sideAt>, u: number, roof: (q: number) => number) {
     const w = 1.5, q0 = half * 0.3, base = roof(q0), head = base + 1.2, top = Math.min(head + 0.62, roof(half) - 0.05), a = u - w / 2, b = u + w / 2, back = (h: number) => Math.min(half, q0 + (h - base) / pitch), put = (p: number, q: number, h: number): P3 => side.at(p, h, -q);
     if (top < head + 0.2) return;
     draw.face([put(a, q0, base), put(b, q0, base), put(b, q0, head), put(u, q0, top), put(a, q0, head)], wall, [], [0.8]);
