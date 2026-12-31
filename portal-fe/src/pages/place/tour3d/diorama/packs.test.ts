@@ -1,29 +1,31 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { brotliDecompressSync } from 'node:zlib';
+import { Material } from 'three';
 import { describe, expect, it } from 'vitest';
 import kit from './kit.json';
 import hours from './hours.json';
 import packs from './packs.json';
 import { COLOUR } from './palette';
 import terms from './parts.json';
-import type { PackHeader } from './container';
+import { openPack, type Pack, type PackHeader } from './container';
+import { packObject } from './geometry';
 import sites from '../sites.json';
 
 // The rules of docs/standards/diorama-guide.md that a machine can decide, read from the files that are served.
 const KB = 1024;
-const LIMIT = { base: 3400 * KB, ground: 700 * KB, hall: 900 * KB, total: 165 * KB * KB };
+const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 100 * KB * KB };
 /** Share of the main subject that must be visible in the opening view. */
 const SEEN = 0.35;
 
 const folder = join(process.cwd(), 'public/dioramas/packs'), files = readdirSync(folder), size = (file: string) => statSync(join(folder, file)).size;
-const header = (file: string): PackHeader & { seen?: number } => {
-  const raw = gunzipSync(readFileSync(join(folder, file)));
-  expect(raw.toString('latin1', 0, 4), file).toBe('DIO3');
+const open = (file: string): Pack => {
+  const raw = brotliDecompressSync(readFileSync(join(folder, file)));
   expect(file.split('.').at(-3), file).toBe(createHash('sha256').update(raw).digest('hex').slice(0, 12));
-  return JSON.parse(raw.toString('utf8', 8, 8 + raw.readUInt32LE(4)));
+  return openPack(new Uint8Array(raw).buffer);
 };
+const header = (file: string) => open(file).header as PackHeader & { seen?: number };
 const manifest: Record<string, string> = packs, bases = Object.entries(manifest).map(([id, file]) => ({ id, file, head: header(file) }));
 
 describe('diorama packs', () => {
@@ -41,6 +43,35 @@ describe('diorama packs', () => {
     expect([...wanted].filter((file) => !files.includes(file)), 'missing').toEqual([]);
     expect(files.filter((file) => !wanted.has(file)), 'left over').toEqual([]);
   });
+
+  it('reads every model back whole', () => {
+    const broken = files.filter((file) => file.endsWith('.bin')).filter((file) => {
+      const pack = open(file), limit = pack.header.mats?.length ?? 256;
+      return pack.header.meshes.some((mesh) => {
+        if (mesh.grid) return false;
+        const { position } = pack.corners(mesh), last = [...pack.indices(mesh)].reduce((top, i) => Math.max(top, i), 0);
+        return last !== mesh.v - 1 || position.some((value, i) => i % 4 === 3 && (value & 255) >= limit) || (mesh.inst && pack.placed(mesh).some((value) => !Number.isFinite(value)));
+      });
+    });
+    expect(broken).toEqual([]);
+  }, 120_000);
+
+  it('draws the land where the buildings expect it', () => {
+    // `relief` is worked out apart from the land, on a grid of its own. The hills start at the edge of the ground.
+    const off = bases.flatMap(({ id, file }) => {
+      const pack = open(file), { R, relief } = pack.header, n = relief!.n, cell = (2 * R!) / (n - 1), z = (p: number, q: number) => relief!.z[p * n + q] / 10;
+      return pack.header.meshes.filter((mesh) => mesh.grid).flatMap((mesh) => {
+        const position = packObject(pack, mesh, new Material()).geometry.getAttribute('position').array, count = mesh.grid!.far ? mesh.grid!.columns : position.length / 4, gap: number[] = [];
+        for (let k = 0; k < count; k++) {
+          const [x, y, height] = position.slice(k * 4, k * 4 + 3), u = Math.max(0, (x + R!) / cell), v = Math.max(0, (y + R!) / cell), a = Math.min(n - 2, u | 0), b = Math.min(n - 2, v | 0);
+          gap.push(Math.abs(height - ((z(a, b) * (1 - u + a) + z(a + 1, b) * (u - a)) * (1 - v + b) + (z(a, b + 1) * (1 - u + a) + z(a + 1, b + 1) * (u - a)) * (v - b))));
+        }
+        gap.sort((p, q) => p - q);
+        return gap[gap.length >> 1] < 0.3 ? [] : [`${id} ${mesh.name} ${gap[gap.length >> 1].toFixed(2)} m`];
+      });
+    });
+    expect(off).toEqual([]);
+  }, 60_000);
 
   it('stays inside the download budget', () => {
     const over = files.filter((file) => size(file) > LIMIT[file.split('-')[0] as 'base' | 'ground' | 'hall']);

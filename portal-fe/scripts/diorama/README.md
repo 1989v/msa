@@ -48,7 +48,8 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
 | `shot.py` | 무엇이 가려지는지 계산한다 |
 | `bake.py` `layers.py` | 하늘빛 굽기, 공용 재질 굽기 |
-| `pack.py` `pack.mjs` | 압축해서 묶는다 |
+| `pack.py` `pack.mjs` | 정점을 정리하고 압축해서 묶는다 |
+| `container.mjs` | 파일에 담는 순서와 배경을 얼마나 거칠게 담을지 정한다. 읽는 쪽은 `src/pages/place/tour3d/diorama/container.ts` 다 |
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
 

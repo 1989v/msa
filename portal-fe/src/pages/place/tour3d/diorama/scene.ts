@@ -79,7 +79,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       if (/^tree/.test(mesh.name) && isPictured(mesh.name.slice(0, 5))) {
         if (mesh.name.endsWith('h')) continue;
         const kind = mesh.name.slice(0, 5);
-        pictured.set(kind, [...(pictured.get(kind) ?? []), packPlaces(pack, mesh.inst!)]);
+        pictured.set(kind, [...(pictured.get(kind) ?? []), packPlaces(pack, mesh)]);
         continue;
       }
       const object = packObject(pack, mesh, surface.material);
@@ -100,7 +100,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const frames = nodes.map((node) => new THREE.Matrix4().makeRotationZ(node.a).setPosition(...node.c));
   const settle = (group: THREE.Group, i: number) => { group.userData.node = i; group.matrixAutoUpdate = false; group.matrix.copy(frames[i]); world.add(group); };
   far.forEach(settle);
-  for (const [name, geometry] of [['city', header.city && drawBuildings(base.rows(header.city), header.mats!)], ['walls', header.walls && drawWalls(base.rows(header.walls), header.mats!)]] as const) {
+  for (const [name, geometry] of [['city', header.city && drawBuildings(base.rows('city'), header.mats!)], ['walls', header.walls && drawWalls(base.rows('walls'), header.mats!)]] as const) {
     if (!geometry) continue;
     const object = new THREE.Mesh(geometry, surface.material);
     Object.assign(object, { name, castShadow: true, receiveShadow: true, customDepthMaterial: alphaDepth });
@@ -137,8 +137,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     for (const pair of wood) {
       const all = pair.all!, light = pair.light!.instanceMatrix.array as Float32Array, close = pair.close!.instanceMatrix.array as Float32Array;
       let far = 0, near = 0;
-      const count = Math.floor((all.length / 16) * (small ? 0.6 : 1));
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < all.length / 16; i++) {
+        if (small && i % 5 > 2) continue;
         const o = i * 16, dx = all[o + 12] - camera.x, dy = -all[o + 13] - camera.z, dz = all[o + 14] - camera.y, row = all.subarray(o, o + 16);
         if (near < CLOSE_TREES && dx * dx + dy * dy + dz * dz < CLOSE_RANGE ** 2) close.set(row, near++ * 16);
         else light.set(row, far++ * 16);

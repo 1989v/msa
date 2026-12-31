@@ -14,9 +14,9 @@ const SAMPLE = {
   'dioramas/gyeongju/regional/notice.txt': 'license',
   'dioramas/gyeongju/index.html': 'entry',
   'dioramas/jeju/compact-data.mjs': 'jeju',
-  'dioramas/packs/hall-1.abc.dio.gz': 'hall',
-  'dioramas/packs/base-1.abc.dio.gz': 'site',
-  'dioramas/packs/ground-1.abc.webp': 'ground',
+  'dioramas/packs/hall-1.abc.dio.bin': 'hall',
+  'dioramas/packs/base-1.abc.dio.bin': 'site',
+  'dioramas/packs/ground-1.abc.avif': 'ground',
   'dioramas/tours/tour-1.json': 'open map data',
   'place-osm/v1/3494/1590-2-0.bin': 'roads',
   'travel-national/ja/index.json': '{"asOf":"2026-12-30","items":[]}',
@@ -58,8 +58,8 @@ test('each file goes to the first matching layer and the overlay restores every 
   const f = fixture(t), before = contents(f.dist);
   assert.deepEqual(splitStaticLayers(f.dist, f.staging).map(({ name }) => name), names);
   assert.deepEqual(paths(join(f.staging, 'diorama-regional')), ['dioramas/gyeongju/regional/data.abc.bin']);
-  assert.deepEqual(paths(join(f.staging, 'diorama-halls')), ['dioramas/packs/hall-1.abc.dio.gz']);
-  assert.deepEqual(paths(join(f.staging, 'diorama-sites')), ['dioramas/packs/base-1.abc.dio.gz', 'dioramas/packs/ground-1.abc.webp']);
+  assert.deepEqual(paths(join(f.staging, 'diorama-halls')), ['dioramas/packs/hall-1.abc.dio.bin']);
+  assert.deepEqual(paths(join(f.staging, 'diorama-sites')), ['dioramas/packs/base-1.abc.dio.bin', 'dioramas/packs/ground-1.abc.avif']);
   assert.equal(paths(join(f.staging, 'dioramas')).length, 6);
   assert.deepEqual(paths(join(f.staging, 'games')), ['games/site/Build/site.wasm.gz', 'games/site/main.js']);
   assert.deepEqual(paths(f.dist), ['assets/app.js', 'dioramas/tours/link.js', 'games/site/index.html', 'index.html']);
@@ -80,7 +80,7 @@ test('a rebuild that changes only the app produces identical layers', t => {
 
 test('an edit changes only its own layer', t => {
   const before = build(t);
-  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['dioramas/packs/hall-1.abc.dio.gz', 'diorama-halls'], ['dioramas/packs/base-1.abc.dio.gz', 'diorama-sites'], ['dioramas/tours/tour-1.json', 'dioramas'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
+  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['dioramas/packs/hall-1.abc.dio.bin', 'diorama-halls'], ['dioramas/packs/base-1.abc.dio.bin', 'diorama-sites'], ['dioramas/tours/tour-1.json', 'dioramas'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
     const after = build(t, { [path]: 'edited' });
     assert.deepEqual(names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name])), [owner], path);
   }

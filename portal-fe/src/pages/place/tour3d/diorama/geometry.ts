@@ -1,28 +1,16 @@
 import * as THREE from 'three';
 import type { Pack, PackMesh } from './container';
 
-/**
- * Splits the 16-byte vertex into three tight GPU buffers:
- * aP position + (material, random), aN octahedral normal + baked sky and bounce light, aU uv.
- */
+/** Three tight GPU buffers: aP position + (material, random), aN octahedral normal + baked sky and bounce light, aU uv. */
 export function packGeometry(pack: Pack, mesh: PackMesh): THREE.BufferGeometry {
-  const bytes = pack.vertices(mesh.v);
-  const n = mesh.v.n;
-  const position = new Uint16Array(n * 4), normal = new Uint8Array(n * 4), uv = new Int16Array(n * 2);
-  const words = new Uint16Array(bytes.buffer), signed = new Int16Array(bytes.buffer), small = new Int8Array(bytes.buffer);
-  for (let i = 0; i < n; i++) {
-    const w = i * 8, b = i * 16;
-    position[i * 4] = words[w]; position[i * 4 + 1] = words[w + 1]; position[i * 4 + 2] = words[w + 2]; position[i * 4 + 3] = words[w + 3];
-    normal[i * 4] = small[b + 8] + 128; normal[i * 4 + 1] = small[b + 9] + 128; normal[i * 4 + 2] = bytes[b + 10]; normal[i * 4 + 3] = bytes[b + 11];
-    uv[i * 2] = signed[w + 6]; uv[i * 2 + 1] = signed[w + 7];
-  }
+  const { position, normal, uv } = pack.corners(mesh);
   const geometry = new THREE.BufferGeometry();
   const p = new THREE.BufferAttribute(position, 4, true);
   geometry.setAttribute('position', p);
   geometry.setAttribute('aP', p);
   geometry.setAttribute('aN', new THREE.BufferAttribute(normal, 4, true));
   geometry.setAttribute('aU', new THREE.BufferAttribute(uv, 2, false));
-  geometry.setIndex(new THREE.BufferAttribute(pack.indices(mesh.i), 1));
+  geometry.setIndex(new THREE.BufferAttribute(pack.indices(mesh), 1));
   geometry.boundingBox = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 1, 1));
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0.5, 0.5, 0.5), 0.87);
   return geometry;
@@ -54,9 +42,50 @@ function joinedGeometry(pack: Pack, mesh: PackMesh): THREE.BufferGeometry {
   geometry.computeBoundingSphere();
   return geometry;
 }
+/** Land drawn from its heights. The formulas for x and y are those of land.py `ground_mesh` and `horizon`. */
+function terrainGeometry(pack: Pack, mesh: PackMesh, radius: number): THREE.BufferGeometry {
+  const { rows, columns, far } = mesh.grid!, steps = pack.heights(mesh), n = rows * columns;
+  const position = new Float32Array(n * 4), normal = new Float32Array(n * 4), sum = new Float32Array(n * 3), index = new Uint16Array((rows - 1) * (columns - 1) * 6);
+  for (let row = 0, k = 0; row < rows; row++) for (let column = 0; column < columns; column++, k++) {
+    const o = k * 4, turn = (column / (columns - 1)) * 2 * Math.PI - Math.PI, out = far ? (far / radius) ** (row / (rows - 1)) : 1;
+    const reach = far ? (radius / Math.max(Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn)))) * out : 0;
+    position[o] = far ? reach * Math.sin(turn) : (row / (rows - 1)) * 2 * radius - radius;
+    position[o + 1] = far ? reach * Math.cos(turn) : (column / (columns - 1)) * 2 * radius - radius;
+    position[o + 2] = steps[k] * mesh.s * out + mesh.lo[2];
+    position[o + 3] = mesh.paint! / 65535;
+  }
+  for (let row = 0, at = 0; row < rows - 1; row++) for (let column = 0; column < columns - 1; column++) {
+    const a = row * columns + column, b = a + columns;
+    // Hills wind the other way round, as land.py builds them; the surface is drawn from both sides.
+    for (const corner of far ? [b, b + 1, a + 1, b, a + 1, a] : [a, b, b + 1, a, b + 1, a + 1]) index[at++] = corner;
+  }
+  // Smooth normals as the generator makes them: every square adds the cross product of its diagonals to its four corners.
+  const span = (from: number, to: number) => [0, 1, 2].map((j) => position[to * 4 + j] - position[from * 4 + j]);
+  for (let row = 0; row < rows - 1; row++) for (let column = 0; column < columns - 1; column++) {
+    const a = row * columns + column, b = a + columns, u = span(a, b + 1), v = span(b, a + 1);
+    for (const corner of [a, b, b + 1, a + 1]) for (let j = 0; j < 3; j++) sum[corner * 3 + j] += u[(j + 1) % 3] * v[(j + 2) % 3] - u[(j + 2) % 3] * v[(j + 1) % 3];
+  }
+  for (let k = 0; k < n; k++) {
+    const x = sum[k * 3], y = sum[k * 3 + 1], z = sum[k * 3 + 2], l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+    let nx = x / l, ny = y / l;
+    if (z < 0) [nx, ny] = [(1 - Math.abs(ny)) * (nx >= 0 ? 1 : -1), (1 - Math.abs(nx)) * (ny >= 0 ? 1 : -1)];
+    // The layout of the byte normals without their rounding.
+    normal.set([(nx * 127 + 128) / 255, (ny * 127 + 128) / 255, 1, 0], k * 4);
+  }
+  const geometry = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(position, 4);
+  geometry.setAttribute('position', p);
+  geometry.setAttribute('aP', p);
+  geometry.setAttribute('aN', new THREE.BufferAttribute(normal, 4));
+  geometry.setAttribute('aU', new THREE.BufferAttribute(new Int16Array(n * 2), 2, false));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
 const local = (mesh: PackMesh) => new THREE.Matrix4().makeScale(mesh.s, mesh.s, mesh.s).setPosition(...mesh.lo);
 
 export function packObject(pack: Pack, mesh: PackMesh, material: THREE.Material): THREE.Mesh {
+  if (mesh.grid) return new THREE.Mesh(terrainGeometry(pack, mesh, pack.header.R!), material);
   if (mesh.runs) return new THREE.Mesh(joinedGeometry(pack, mesh), material);
   const geometry = packGeometry(pack, mesh);
   if (!mesh.inst) {
@@ -65,22 +94,16 @@ export function packObject(pack: Pack, mesh: PackMesh, material: THREE.Material)
     object.matrix.copy(local(mesh));
     return object;
   }
-  const offset = local(mesh), matrix = new THREE.Matrix4(), places = packPlaces(pack, mesh.inst);
+  const offset = local(mesh), matrix = new THREE.Matrix4(), places = packPlaces(pack, mesh);
   const object = new THREE.InstancedMesh(geometry, material, places.length / 16);
   for (let i = 0; i < object.count; i++) object.setMatrixAt(i, matrix.fromArray(places, i * 16).multiply(offset));
   object.computeBoundingSphere();
   return object;
 }
 /** Where the copies of a mesh stand, as one 4 x 4 matrix each. */
-export function packPlaces(pack: Pack, { b, lo, s }: NonNullable<PackMesh['inst']>): Float32Array {
-  const bytes = pack.vertices(b), view = new DataView(bytes.buffer), places = new Float32Array(b.n * 16);
-  const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), turn = new THREE.Quaternion(), scale = new THREE.Vector3(), half = THREE.DataUtils.fromHalfFloat;
-  for (let i = 0; i < b.n; i++) {
-    const at = i * 20;
-    position.set(view.getUint16(at, true) / 65535 * s + lo[0], view.getUint16(at + 2, true) / 65535 * s + lo[1], view.getUint16(at + 4, true) / 65535 * s + lo[2]);
-    scale.set(half(view.getUint16(at + 6, true)), half(view.getUint16(at + 8, true)), half(view.getUint16(at + 10, true)));
-    turn.set(view.getInt16(at + 12, true), view.getInt16(at + 14, true), view.getInt16(at + 16, true), view.getInt16(at + 18, true)).normalize();
-    matrix.compose(position, turn, scale).toArray(places, i * 16);
-  }
+export function packPlaces(pack: Pack, mesh: PackMesh): Float32Array {
+  const placed = pack.placed(mesh), n = placed.length / 10, places = new Float32Array(n * 16);
+  const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), turn = new THREE.Quaternion(), scale = new THREE.Vector3();
+  for (let i = 0; i < n; i++) matrix.compose(position.fromArray(placed, i * 10), turn.fromArray(placed, i * 10 + 6), scale.fromArray(placed, i * 10 + 3)).toArray(places, i * 16);
   return places;
 }
