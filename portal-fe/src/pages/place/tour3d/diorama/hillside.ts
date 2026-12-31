@@ -3,8 +3,8 @@ import type { Drawing, Paint, P3 } from './drawn';
 /** Colours of painted walls and sheet roofs stand in the shader (families 38 and 39): the tint of a face is its number there plus a shade 0-1. */
 const WALLS = 16, SHEETS = 16;
 const BRICK = 16, FRONT_DOORS = [9, 10, 14, 15, 13], TANKS = [9, 9, 9, 5], GREEN_FLOOR = 8, GREY_FLOOR = 9;
-/** Roofs: flat with a parapet, flat with a railing, sheet metal with a ridge, sheet metal falling to one side. */
-const RAILED = 1, RIDGED = 2, LEANING = 3;
+/** Roofs: 0 flat with a parapet, flat with a railing, sheet metal with a ridge, 3 sheet metal falling to one side. */
+const RAILED = 1, RIDGED = 2;
 /** Houses away from the middle: openings lie flat on the wall. */
 const PLAIN = 9;
 const STOREY = 2.65, UNIT = 256;
