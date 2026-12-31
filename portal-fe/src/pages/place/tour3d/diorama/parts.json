@@ -118,5 +118,12 @@
   "giwa": ["청기와", "靑기와", "Blue-glazed tile", "푸른 유약을 발라 구운 기와입니다. 청와대라는 이름이 이 지붕에서 나왔습니다.", "A tile fired with a blue glaze. Cheong Wa Dae, the Blue House, is named after this roof."],
   "medallion": ["타원 장식", "", "Medallion", "볼록한 타원을 위아래로 줄지어 붙인 장식입니다. 구슬을 꿴 듯한 테두리가 둘레를 두릅니다.", "Raised ovals set one above another, each ringed with a row of small beads."],
   "oculus": ["타원창", "", "Oval window", "벽 위쪽에 낸 타원 모양 창입니다. 둘레에 덩굴 무늬를 도드라지게 새겼습니다.", "An oval window high in the wall, with scrolls in low relief around it."],
-  "parapet": ["난간벽", "", "Parapet", "지붕이나 난간뜰 가장자리에 낮게 두른 벽입니다. 이 극장은 꽃무늬 판을 이어 붙였습니다.", "A low wall along the edge of a roof or balcony. Here it is faced with panels of flowers."]
+  "parapet": ["난간벽", "", "Parapet", "지붕이나 난간뜰 가장자리에 낮게 두른 벽입니다. 이 극장은 꽃무늬 판을 이어 붙였습니다.", "A low wall along the edge of a roof or balcony. Here it is faced with panels of flowers."],
+  "cupola": ["둥근 지붕", "", "Dome", "좁은 금속판 열두 폭을 위에서 모아 만든 지붕입니다. 꼭대기에 쇠 십자가를 세웠습니다.", "A roof of twelve narrow metal panels that meet at the top, where an iron cross stands."],
+  "lantern12": ["열두 모 창탑", "", "Twelve-sided lantern", "종탑 위에 얹은 열두 모 탑입니다. 면마다 좁은 창을 내고 모서리에 붉은 벽돌 기둥을 세웠습니다.", "The twelve-sided stage above the bell tower, with a narrow window in each side and red brick columns at the corners."],
+  "louvre": ["비늘살 창", "", "Louvred opening", "비스듬한 널을 층층이 끼운 창입니다. 비는 막고 종소리는 밖으로 내보냅니다.", "An opening filled with sloping boards. They keep out the rain and let the sound of the bells through."],
+  "balustrade4": ["네 잎 난간", "", "Quatrefoil parapet", "네 잎 무늬를 뚫은 벽돌 난간입니다. 가운데 문 위에 있습니다.", "A brick parapet pierced with four-leaf openings, above the main door."],
+  "stairturret": ["계단탑", "", "Stair turret", "위층으로 오르는 계단이 든 탑입니다. 네모난 몸체가 위에서 여덟 모로 바뀝니다.", "The tower that holds the stairs. Its square shaft turns eight-sided near the top."],
+  "veranda": ["베란다", "", "Veranda", "아치 뒤로 난 바깥 복도입니다. 비와 햇볕을 막으면서 바람이 통하게 했습니다.", "An outer passage behind the arches. It keeps off rain and sun but lets the air through."],
+  "balcony": ["발코니", "", "Balcony", "현관 지붕을 바닥으로 쓴 난간뜰입니다. 벽돌을 엇갈려 쌓아 구멍을 낸 난간을 둘렀습니다.", "A platform on the roof of the porch, with a parapet of bricks laid apart to leave a chequer of holes."]
 }

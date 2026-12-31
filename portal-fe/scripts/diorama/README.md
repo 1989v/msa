@@ -61,6 +61,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `geunjeongjeon.py` `gjj_hall.py` `gjj_yard.py` | 근정전과 월대. 하한선이 되는 모형 |
 | `rampart.py` | 돌을 한 장씩 쌓은 성문과 성벽. `citygate`(육축, 홍예, 문짝, 용 그림 천장, 계단, 벽돌 여장, 문루, 현판), `rampart`(성벽, 돌 여장, 흙비탈, 계단식 끝), `kerbwall`(낮은 화강석 축대), `barbican`(안팎이 돌이고 위로 걸어 다니는 옹성. 벽돌 여장과 자갈 여장), `stepwall`(위가 계단처럼 낮아지는 돌벽), `palisade`(쇠창살 울타리). `landmarks.json` 의 `make` 에 적는다 |
 | `masonry.py` | 1900년대 벽돌 건물. 창 자리를 뚫은 벽, 색을 번갈아 쌓은 아치, 띠 장식, 오르내리창, 목조 현관 |
+| `cathedral.py` `playhouse.py` `jeondong.py` | 명동대성당, 명동예술극장, 전동성당과 사제관. 사진에서 잰 치수로 한 채씩 만든다 |
 | `prison.py` | 붉은 벽돌 옥사와 부속 건물. `cellblock`(쇠창살 옥사, 천창, 물받이), `guardhub`(옥사가 모이는 감시 건물), `office`(세 아치 현관 청사), `shed`(창과 문 자리를 받는 단층 벽돌집), `maingate`, `brick_lookout`(팔각 망루), `yardwall`(버팀벽이 있는 담장), `fanyard`(부채꼴 운동장), `gallows`(담 안의 목조 건물), `revet`(돌 축대와 계단), `poplar`, `flagpole`, `furnish`(가로등과 의자). 한글 글자판은 `letters` |
 | `dongnim.py` | 독립문과 공원 시설: 돌을 한 장씩 쌓은 아치문(`arch1897`), 문기둥 주초, 계단식 못(`pools`), 디딤돌과 발자국 동판, 갓등, 줄 말뚝, 인물 동상과 부조 벽, 목조 안내소, 상자 다리 고가도로(`viaduct`), 벌어진 정원 소나무(`spreadpine`), 경계석(`kerbs`), 비탈길(`ramp`), 넓은 돌계단(`broadsteps`) |
 | `memorial.py` | 독립기념관의 겨레의 집, 겨레의 탑, 전시관, 원형극장, 태극기 마당, 야외 전시물 |
