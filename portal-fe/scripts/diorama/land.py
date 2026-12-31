@@ -392,3 +392,29 @@ def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
         p=P[w]; z=rel.at(p[:,0],p[:,1]); d=np.round(np.c_[p,z]*10).astype(int); rows+=[WALLS.index(style),int(round(h*10)),int(round(t*100)),int(round(parapet*10)),len(d),*d[0],*np.diff(d,axis=0).ravel()]
         m=occ.g('walls')
         for a,b,za,zb in zip(p[:-1],p[1:],z[:-1],z[1:]): m.add([(*a,za-.5),(*b,zb-.5),(*b,zb+h),(*a,za+h)],[[0,1,2,3]],None,I['stone'],.5)
+def elders(S,rel,spots):
+    """old spreading trees that stand among the planted ones: [x, y, height, turn]"""
+    from sights import old_tree
+    for v,(h,w,girth,stems,limbs) in enumerate(((11.,12.,3.0,2,4),(12.,11.,2.6,1,6),(10.,13.,3.4,3,3))):
+        P_=spots[v::3]
+        if not P_: continue
+        for nm in('wood','crown'): S.lib[f'elder{v}{nm}']=('m',M())
+        old_tree(S.lib[f'elder{v}wood'][1],S.lib[f'elder{v}crown'][1],h,w,girth,stems,limbs,seed=50+v,cards=14,size=.85,n=8); q=[T((x,y,float(rel.at(x,y))-.1),rz=t,s=a/h) for x,y,a,t in P_]; [S.put(f'elder{v}{nm}',q) for nm in('wood','crown')]
+def dyke(S,rel,line,off=0.,h=.45,w=.5,mat='basalt',near=None,gap=.0,seed=4):
+    """dry wall of loose lava stones beside a way, following the ground. off: distance to the left of the line, near: x, y, r of the stretch that is built"""
+    from sights import run
+    r=np.random.default_rng(seed); L=2.; k=f'dyke{mat}{h:.2f}'
+    for v in range(3):
+        if k+str(v) in S.lib: continue
+        m=M(); z=0.; row=0
+        while z<h-.02:
+            s=r.uniform(.26,.36) if h>.5 else r.uniform(.24,.40); x=-L/2-r.random()*.2
+            while x<L/2:
+                a=s*r.uniform(.9,1.7); W_2=w*(1-.22*z/h); q=np.array([(i,j,l) for i in(-1,1) for j in(-1,1) for l in(-1,1)],float)*[a/2,W_2/2*r.uniform(.8,1.1),s/2*r.uniform(.85,1.2)]; q*=1-.34*r.random((8,1)); q+=r.normal(size=(8,3))*.022; t=r.normal()*.12; q=q@np.array([[np.cos(t),0,np.sin(t)],[0,1,0],[-np.sin(t),0,np.cos(t)]]); m.add(q+[x+a/2,r.normal()*.03,z+s*.42],[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],None,I[mat],r.random()); x+=a*1.0
+            z+=s*.84; row+=1
+        S.lib[k+str(v)]=('m',m)
+    s,C,d,N=run(line,L); P_=C[:,:2]+N[:,:2]*off; ok=np.ones(len(P_),bool) if near is None else np.hypot(P_[:,0]-near[0],P_[:,1]-near[1])<near[2]; ok&=r.random(len(P_))>=gap; ok&=np.abs(P_).max(1)<rel.R-2
+    ok&=np.array([np.hypot(*(C[:,:2]-p).T).min()>abs(off)*.86 for p in P_]); a=np.arctan2(d[:,1],d[:,0]); e=rel.at(*(P_+d[:,:2]).T); f=rel.at(*(P_-d[:,:2]).T); kd=r.integers(0,3,len(P_))
+    for v in range(3):
+        i=np.nonzero(ok&(kd==v))[0]
+        if len(i): S.put(k+str(v),[T((*P_[j],(e[j]+f[j])/2-.06),rz=a[j],ry=-np.arctan2(e[j]-f[j],2.),s=(1.03,1,1)) for j in i])

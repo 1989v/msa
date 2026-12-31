@@ -511,4 +511,30 @@ def cascade(streams,pool=None,seed=4,mist=1.):
             a=r.uniform(0,2*np.pi); d=r.random()**.6*w*.75; s_=r.uniform(.35,1.0); c=np.array([x,y])+e*(out+.6)+np.array([np.cos(a),np.sin(a)])*d; lathe(q:=M(),[(s_,0),(s_*.8,s_*.45),(.04,s_*.7)],7,I['foam'],cap=False); g.merge(q,T((*c,z0-.05),rz=a))
     if pool: q=np.asarray(pool[0],float); prism(g,q,pool[1]-1.6,pool[1],'water','water')
     return S,None,[]
-MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','lathe_x','wheel_')}
+# old trees
+def branch(g,C,R_,n=9,mat='bark',groove=0.,seed=0):
+    """a crooked limb along the points C with radii R_. groove: how deep the furrows run between the ribs of an old trunk"""
+    C=np.asarray(C,float); R_=np.asarray(R_,float); r=np.random.default_rng(seed); d=np.gradient(C,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; x=np.cross(d[0],(0,1.,0) if abs(d[0][1])<.8 else (1.,0,0)); X=[]
+    for t in d: x=x-t*(x@t); x/=np.linalg.norm(x); X.append(x)
+    X=np.array(X); Y=np.cross(d,X); a=np.arange(n+1)/n*2*np.pi; w=1+groove*(np.sin(a*3+r.random()*6)*.6+np.sin(a*5+r.random()*6+np.linspace(0,1.3,len(C))[:,None])*.5)+groove*.55*np.c_[(lambda q:np.c_[q,q[:,:1]])(gaussian_filter(r.normal(size=(len(C),n)),(.8,.6),mode=('nearest','wrap'))*2)]; P_=C[:,None]+(X[:,None]*np.cos(a)[None,:,None]+Y[:,None]*np.sin(a)[None,:,None])*(R_[:,None]*w)[...,None]; grid(g,P_,I[mat],smooth=True,flip=False)
+def spray(g,c,out,s,r,mat='leaf2'):
+    """a flat twig with needles in two ranks, lying nearly level and pointing outwards"""
+    u=np.asarray(out,float)*[1,1,.25]+r.normal(size=3)*[.45,.45,.16]; u/=np.linalg.norm(u)+1e-9; n=UP+r.normal(size=3)*.42; w=np.cross(n,u); w/=np.linalg.norm(w)+1e-9; u=u*s; w=w*s*.42; o,v=r.random(2); g.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(o,v),(o+2.6,v),(o+2.6,v+1.1),(o,v+1.1)]],I[mat],.45+.55*r.random())
+def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=26,size=.62,n=12):
+    """an aged tree whose stems have grown together: a fluted trunk that forks low, crooked limbs that reach out level and flat sprays of needles at their ends"""
+    r=np.random.default_rng(seed); rb=girth/2/np.pi; ends=[]; c0=np.array([0,0,h*.55]); ex=np.array([spread/2,spread/2,h*.45])
+    for i in range(stems):
+        a=i/stems*2*np.pi+r.random()*.7; o=np.array([np.cos(a),np.sin(a),0]); fork=h*r.uniform(.15,.24); k=rb*(.70 if stems>1 else 1.); t=np.linspace(0,1,9)[:,None]; foot=o*rb*(.42 if stems>1 else 0.); top=o*(rb*1.05+h*.035)+[0,0,fork]
+        C=foot+(top-foot)*t+np.cumsum(r.normal(size=(9,3))*[.05,.05,0],0)*rb; C[0,2]=-.5; branch(wood,C,k*np.interp(t[:,0],[0,.09,.25,.7,1],[1.75,1.28,1.,.86,.80]),n+5,groove=.13,seed=seed+i)
+        for j in range(limbs):
+            b=a+(j-(limbs-1)/2)*(2*np.pi/stems/limbs*1.15)+r.normal()*.16; el=(.18,.95,.45,1.25,.7)[j%5]+r.normal()*.08; e=c0+np.array([np.cos(b)*np.cos(el),np.sin(b)*np.cos(el),np.sin(el)-.18])*ex*r.uniform(.70,.84); s=C[-1] if j==1 else C[int(r.integers(5,8))]; t2=np.linspace(0,1,8)[:,None]; bow=np.sin(np.pi*t2)*(np.array([0,0,h*.055*(1.4-el)])+r.normal(size=3)*h*.035); L=s+(e-s)*t2+bow+np.cumsum(r.normal(size=(8,3)),0)*h*.008*np.sin(np.pi*t2)
+            branch(wood,L,k*(.80 if j==1 else .50)*(1-.86*t2[:,0]**(.55 if j==1 else .7)),n-1,groove=.07,seed=seed+31*i+j); ends.append((L[-1],1.))
+            for q in range(5):
+                u=(.30,.44,.58,.74,.88)[q]; m=L[int(u*7)]; v=(e-s)/np.linalg.norm(e-s); sd=np.cross(v,UP); sd/=np.linalg.norm(sd)+1e-9; f=m+(sd*(1 if q%2 else -1)*r.uniform(.6,1.)+v*.55+UP*r.uniform(.05,.45))*spread*.135; branch(wood,[m,(m+f)/2+r.normal(size=3)*.12+[0,0,.12],f],k*np.array([.20,.12,.04]),5,seed=q); ends.append((f,.86))
+    for p,s in ends:
+        q=r.normal(size=(cards,3)); q/=np.linalg.norm(q,axis=1)[:,None]; q*=r.random(cards)[:,None]**.33; rad=spread*.112*s
+        for d in q: spray(crown,p+d*[rad,rad,rad*.42],d+[p[0]/spread,p[1]/spread,0],size*r.uniform(.7,1.15),r)
+def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55):
+    """one great old tree standing by itself, near enough to walk round"""
+    S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size); return S,None,[]
+MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','lathe_x','wheel_')}
