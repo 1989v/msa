@@ -518,11 +518,14 @@ AssemblyScript 우선 — TS 문법이라 클린룸 세션이 그대로 다룰 �
 2. 점수와 저장. 게임 스크립트보다 앞에 순서대로 넣는다.
 
    ```html
+   <script src="../lib/auth.js"></script>
    <script src="../lib/rank.js"></script>
    <script src="../lib/platform.js"></script>
    <script>PlatformAdapter.init({ slug: '(슬러그)', title: '(한글 이름)', saveKeys: ['(localStorage 키)'] });</script>
    ```
 
+   - `auth.js` 가 빠지면 `GameAuth is not defined` 로 `init` 이 도중에 멈춰 순위 단추가 생기지 않는다. 게임은 그대로 돌아가서
+     눈에 띄지 않으므로 우하단에 🏆 단추가 있는지 본다.
    - 한 판을 끝내고 `POST /api/v1/games/(슬러그)/scores` 의 본문을 본다. `score` 가 0보다 크고 `board` 가 그 모드의 키여야 한다.
      닉네임이 없으면 요청이 아예 나가지 않으므로 아래 「점수 요청」의 방법으로 본다.
      개발용 지름길로 시작한 판은 점수가 0이라 결함이 가려진다.
