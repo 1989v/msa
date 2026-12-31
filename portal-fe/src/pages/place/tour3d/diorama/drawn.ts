@@ -124,8 +124,8 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
   if (ring.length <= 8) ring.forEach((a) => drawing.box(a[0] + (cx - a[0]) * 0.08, a[1] + (cy - a[1]) * 0.08, z, 0.22, 0.22, h + 0.3, 0, paint));
 }
 
-/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw, RUBBLE the same wall under tiles, BRICK a red brick wall under a stone coping. */
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10, PICKET = 11, RUBBLE = 12, BRICK = 13;
+/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw, RUBBLE the same wall under tiles, BRICK a red brick wall under a stone coping, LAVA a FIELD wall of dark lava stones. */
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10, PICKET = 11, RUBBLE = 12, BRICK = 13, LAVA = 14;
 /** Village walls have no straight edge: a point every `step` metres. */
 function finer(line: number[][], step: number) {
   return line.flatMap((p, i) => {
@@ -135,8 +135,8 @@ function finer(line: number[][], step: number) {
 }
 const noise = (p: number[], k: number) => { const s = Math.sin(p[0] * 12.99 + p[1] * 78.23 + k * 37.7) * 43758.5; return s - Math.floor(s); };
 /** Wall of rough stones: battered faces, an uneven top, and for STRAW a thick rounded coping. */
-function roughWall(drawing: Drawing, line: number[][], point: (i: number, out: number, up: number) => P3, h: number, half: number, straw: boolean) {
-  const stone = drawing.paint('fieldstone', 0.5), thatch = drawing.paint('thatch', 0.5), body = straw ? h - 0.3 : h;
+function roughWall(drawing: Drawing, line: number[][], point: (i: number, out: number, up: number) => P3, h: number, half: number, straw: boolean, lava: boolean) {
+  const stone = drawing.paint(lava ? 'lavastone' : 'fieldstone', 0.5), thatch = drawing.paint('thatch', 0.5), body = straw ? h - 0.3 : h;
   const top = line.map((p) => body + (straw ? 0 : (noise(p, 1) - 0.5) * 0.24)), bulge = (i: number, s: number) => half * (0.86 + 0.2 * noise(line[i], s + 3));
   const arc = [[half + 0.2, body - 0.1], [half + 0.24, body + 0.02], [half * 0.72, body + 0.22], [0, body + 0.3]], sag = (i: number) => (noise(line[i], 7) - 0.5) * 0.07;
   let run = 0;
@@ -163,7 +163,7 @@ function roughWall(drawing: Drawing, line: number[][], point: (i: number, out: n
 export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometry | null {
   const drawing = new Drawing(mats);
   for (let at = 0; at < rows.length;) {
-    const [style, high, thick, crest, count] = rows.subarray(at, at + 5), read: number[][] = [], rough = style === FIELD || style === STRAW;
+    const [style, high, thick, crest, count] = rows.subarray(at, at + 5), read: number[][] = [], rough = style === FIELD || style === STRAW || style === LAVA;
     for (let i = 0, x = 0, y = 0, z = 0; i < count; i++) { x += rows[at + 5 + i * 3]; y += rows[at + 6 + i * 3]; z += rows[at + 7 + i * 3]; read.push([x / 10, y / 10, z / 10]); }
     at += 5 + count * 3;
     if (style === ALLEY) { hillSteps(drawing, read, high / 10, crest > 0); continue; }
@@ -177,7 +177,7 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     const side = line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
     const point = (i: number, out: number, up: number): P3 => [line[i][0] + side[i][0] * out, line[i][1] + side[i][1] * out, line[i][2] + up];
     const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : style === RUBBLE ? 460 : 256, tiled = style === HERITAGE || style === EARTH || style === RUBBLE, body = tiled ? h - 0.42 : h, footing = Math.min(0.5, body * 0.4), mud = style === EARTH ? drawing.paint('mud', 0.35 + (n % 5) * 0.1) : stone, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
-    if (rough) { roughWall(drawing, line, point, h, half, style === STRAW); continue; }
+    if (rough) { roughWall(drawing, line, point, h, half, style === STRAW, style === LAVA); continue; }
     let run = 0;
     for (let i = 0; i + 1 < n; i++) {
       const length = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]), u0 = (run % 40) * grain / 4, u1 = u0 + length * grain / 4;

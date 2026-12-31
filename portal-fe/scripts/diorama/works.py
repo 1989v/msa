@@ -343,13 +343,13 @@ def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2
         q=np.stack([E-[0,0,.55],E-[0,0,.05]],1); grid(g,q,I[mat],smooth=False,flip=k<0)
         if given: h_=rel.at(E[:,0],E[:,1]); [rod(g,(*p[:2],min(b,p[2])-.5),p,.09,rails,4) for p,b in zip(E[::3],h_[::3])]
 
-def bed(S,rel,q,mat,cell=3.,up=.14,swell=0.,seed=8):
-    """loose ground of another kind inside an outline: beach sand, cinder, shingle. It follows the land and thins out at its edge"""
+def bed(S,rel,q,mat,cell=3.,up=.14,swell=0.,seed=8,shore=None):
+    """loose ground of another kind inside an outline: beach sand, cinder, shingle. It follows the land and thins out at its edge. shore: height of the edge and rise towards the middle, for a beach that has its own slope"""
     from landmarks import field
     from scipy.ndimage import gaussian_filter, map_coordinates
     w=gaussian_filter(np.random.default_rng(seed).normal(size=(64,64)),1.2,mode='wrap'); w/=w.std(); q=np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)
-    m=field(q,cell,lambda t,X,Y,D:rel.at(X,Y)+up*np.clip(D/cell,0,1)+swell*np.clip(D/6,0,1)*map_coordinates(w,[(X/7)%63,(Y/7)%63],order=1,mode='wrap'),mat,-9999.)
-    for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-.25
+    m=field(q,cell,lambda t,X,Y,D:(rel.at(X,Y)+up*np.clip(D/cell,0,1) if shore is None else shore[0]+shore[1]*(1-np.exp(-np.reshape([max(cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),True),0) for x,y in zip(np.ravel(X),np.ravel(Y))],np.shape(X))/6)))+swell*np.clip(D/6,0,1)*map_coordinates(w,[(X/7)%63,(Y/7)%63],order=1,mode='wrap'),mat,-9999.)
+    for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-.25 if shore is None else shore[0]-.1
     S.g('beds').merge(m,np.eye(4))
 
 MAKE=dict(stream_floor=stream_floor,red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)

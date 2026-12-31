@@ -154,9 +154,10 @@ def offshore(L):
     def under(p): return np.array([sum(cv2.pointPolygonTest((q+np.array(l['c'],float)).astype(np.float32).reshape(-1,1,2),(float(a),float(b)),False)>0 for q in l['far'].over['rings'])%2 for l in L for a,b in p],bool).reshape(len(L),-1).any(0)
     def sea(x,y): P_=np.c_[x.ravel(),y.ravel()]; q=[(a.query(P_)[0],*b.query(P_),b.n) for a,b in T_]; return (np.any([(b<a)&(b<220)&(i>1)&(i<n-2) for a,b,i,n in q],0)|under(P_)).reshape(x.shape)
     return sea
-def horizon(S,rel,R,far=FAR,seed=1,sea=None):
+def horizon(S,rel,R,far=FAR,seed=1,sea=None,river=None):
+    """the land beyond the detailed square. river: water mask and height of a river that runs on past the edge, its banks start from the same height"""
     th=np.radians(np.linspace(-180,180,241)); sq=lambda a:R/np.maximum(np.abs(np.sin(a)),np.abs(np.cos(a))); t=np.geomspace(1,far/R,46); TH,Tt=np.meshgrid(th,t,indexing='ij'); r=sq(TH)*Tt; X=r*np.sin(TH); Y=r*np.cos(TH); raw=rel.raw(X,Y)-rel.z0; k=np.clip((Tt-1)/.12,0,1); near=rel.at(np.clip(X,-R-480,R+480),np.clip(Y,-R-480,R+480)); Z=near*(1-k)+np.where((raw>45)|(raw<0),raw,raw*.9)*k
-    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
+    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); Z=Z if river is None else np.where(cv2.dilate(river[0](X,Y).astype(np.uint8),np.ones((3,3),np.uint8))>0,np.minimum(Z,river[1]),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
 W_=dict(motorway=14,trunk=14,primary=13,primary_link=6,secondary=11,secondary_link=6,tertiary=8.5,tertiary_link=5,residential=5.5,living_street=5,unclassified=5.5,service=4,construction=5,track=3)
 F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
@@ -342,6 +343,24 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def tufts(S,rel,gr,R,ways,seed=15):
+    """tufts of rough grass beside paths, thick at the edge and thinner farther off. ways: line, dict(n for each metre, reach to either side, size, share of dry ones)"""
+    r=np.random.default_rng(seed)
+    for v in range(4):
+        m=M(); n_=(10,12,9,12)[v]
+        for i in range(n_):
+            a=(i+r.random())/n_*6.28; o=np.array([np.cos(a),np.sin(a),0]); b=o*r.uniform(.02,.17); h=r.uniform(.55,1.); l=o*r.uniform(.10,.46)+[r.normal()*.05,r.normal()*.05,0]; w=np.array([-o[1],o[0],0])*r.uniform(.020,.038); c=b+l*.38+[0,0,h*.66]; e=b+l+[0,0,h*(1-.25*np.linalg.norm(l))]
+            m.add([b-w,b+w,c+w*.75,c-w*.75],[[0,1,2,3]],None,I['reed' if v==3 else 'culm'],r.uniform(.1,.9)); m.add([c-w*.75,c+w*.75,e],[[0,1,2]],None,I['reed' if v==3 or v==2 and i%2 else 'culm'],r.uniform(.4,1.))
+        S.lib[f'tuft{v}']=('m',m)
+    P_=[]
+    for q,t in ways:
+        d=np.linalg.norm(np.diff(q,axis=0),axis=1); L=np.r_[0,np.cumsum(d)]; k=int(L[-1]*t.get('n',3)); s=r.uniform(0,L[-1],k); j=np.clip(np.searchsorted(L,s)-1,0,len(d)-1); u=(q[j+1]-q[j])/np.maximum(d[j],1e-6)[:,None]; o=(t.get('off',1.25)+t.get('reach',9.)*r.random(k)**1.8)*r.choice([-1,1],k); P_.append(np.c_[q[j]+u*(s-L[j])[:,None]+np.c_[-u[:,1],u[:,0]]*o[:,None],t.get('size',.45)*r.uniform(.7,1.45,k),r.random(k)<t.get('dry',.1)])
+    P_=np.concatenate(P_); P_=P_[np.abs(P_[:,:2]).max(1)<R-2]; c=np.clip(((P_[:,0]+R)*gr.f).astype(int),0,gr.hi-1); i=np.clip(((R-P_[:,1])*gr.f).astype(int),0,gr.hi-1); far=np.ones(len(P_),bool)
+    for q,t in ways: far&=np.array([_away(q,p)>t.get('off',1.25)*.9 for p in P_[:,:2]])
+    P_=P_[far&(gr.M['green'][i,c]>0)&(gr.M['road'][i,c]==0)&(gr.M['paved'][i,c]==0)&(gr.M['water'][i,c]==0)]; z=rel.at(P_[:,0],P_[:,1]); kd=np.where(P_[:,3]>0,3,r.choice(3,len(P_),p=[.42,.36,.22])); a=r.random(len(P_))*6.28
+    for v in range(4): S.put(f'tuft{v}',[T((P_[i,0],P_[i,1],z[i]-.04),rz=a[i],s=P_[i,2]) for i in np.nonzero(kd==v)[0]])
+    return len(P_)
+def _away(q,p): a,b=q[:-1],np.diff(q,axis=0); t=np.clip(((p-a)*b).sum(1)/np.maximum((b*b).sum(1),1e-9),0,1); return np.linalg.norm(a+b*t[:,None]-p,axis=1).min()
 def stones(S,rel,zones,seed=12):
     """rounded boulders lying in an outline: [outline or x, y, r; number; smallest; largest; material; how deep they sit]"""
     r=np.random.default_rng(seed); lib={}
@@ -482,7 +501,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick','lava']   # field: piled rough stones; lava: the same of dark lava; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]

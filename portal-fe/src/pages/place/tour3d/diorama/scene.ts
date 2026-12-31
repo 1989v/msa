@@ -69,6 +69,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const surface = createSurface(textures, header.mats!, radius, small);
   surface.uniforms.uSea.value = header.sea ? 1 : 0;
   surface.uniforms.uTown.value = header.town ? 1 : 0;
+  surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();
@@ -89,7 +90,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       }
       const object = packObject(pack, mesh, surface.material);
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
-      object.castShadow = !backdrop && !/^leaf/.test(mesh.name);
+      object.castShadow = !backdrop && !/^(leaf|falls)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
       object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
@@ -286,6 +287,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     expose(k) {
       vault.visible = k >= 0;
       surface.uniforms.uRef.value = k >= 0 ? 1 : 0;
+      surface.uniforms.uShot.value = Math.max(k, -1) + 1;
       foliage.expose(k);
       if (k < 0) { aim(sun, direction, span, centre); renderer.shadowMap.needsUpdate = true; return; }
       const a = k * 2.399963, r = Math.sqrt((k * 0.618034 + 0.5) % 1), east = new THREE.Vector3(0, 1, 0).cross(direction).normalize(), up = direction.clone().cross(east);
