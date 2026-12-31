@@ -4,6 +4,7 @@ from scipy.ndimage import map_coordinates, gaussian_filter, grey_opening, distan
 from kit import *
 from parts import I
 DEM=os.environ.get('DIORAMA_DEM','dem')
+from scipy.spatial import cKDTree
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
@@ -15,6 +16,7 @@ class Relief:
         s.z0=float(s.at(0,0,False)); s.Z=s.Z-s.z0
         for x,y,r,h in rise: s.Z=s.Z+h*np.exp(-(np.hypot(E-x,N-y)/r)**4)   # steps in the ground that a 30 m surface model has lost
         for x,y,r,*h in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+(h[0] if h else float(s.at(x,y)))*f
+        s.first=s.Z
     def raw(s,E,N):
         la=s.lat+N/110574.; lo=s.lon+E/s.ml; out=np.zeros(np.shape(la)); 
         for key in {(int(a),int(b)) for a,b in zip(np.floor(la).ravel(),np.floor(lo).ravel())}:
@@ -43,11 +45,15 @@ class Relief:
         """a 30 m surface model smears a sea cliff over the rocks at its foot: outside a piece of land that ends in the sea the ground lies just above the water"""
         o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
         P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=((P_-f[::4][i])*o['out'][::4][i]).sum(1)>-o['reach'][::4][i]; low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
-    def strand(s,q,up=1.4,z=None,reach=7.):
-        """a beach under a sea cliff or the floor of a gorge, which a 30 m surface model has filled with the slope behind it. up: height over the sea, z: height over the site centre instead, reach: how far past the outline it goes on"""
+    def hold(s,l,deep=13.):
+        """the shore level laid along the water has eaten into the land behind a sea cliff: from a step behind the foot on, the drawn ground stands at the height of the surface model again"""
+        o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][::4,:2]+c; ax,Z=s.drawn; E,N=np.meshgrid(ax,ax,indexing='ij'); P_=np.c_[E.ravel(),N.ravel()]; d,i=cKDTree(f).query(P_); m=((d<130)&(-((P_-f[i])*o['out'][::4][i]).sum(1)>deep)).reshape(Z.shape)
+        Z[m]=np.maximum(Z[m],map_coordinates(s.first,[(E[m]-s.ax[0])/s.step,(N[m]-s.ax[0])/s.step],order=1,mode='nearest'))
+    def strand(s,q,up=1.4,z=None,reach=7.,fill=False):
+        """a beach under a sea cliff or the floor of a gorge, which a 30 m surface model has filled with the slope behind it. up: height over the sea, z: height over the site centre instead, reach: how far past the outline it goes on, fill: lift lower ground as well"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-reach-13,q.max((0,1))+reach+13
         for i,j in zip(*np.nonzero((E>lo[0])&(E<hi[0])&(N>lo[1])&(N<hi[1]))):
-            if cv2.pointPolygonTest(q,(float(s.ax[i]),float(s.ax[j])),True)>-reach: s.Z[i,j]=min(s.Z[i,j],up-s.z0 if z is None else z)
+            if cv2.pointPolygonTest(q,(float(s.ax[i]),float(s.ax[j])),True)>-reach: s.Z[i,j]=z if fill else min(s.Z[i,j],up-s.z0 if z is None else z)
     def adopt(s,l):
         """a landmark that is a piece of land: its feet are brought to the ground they meet, and heights inside its outline are read off it from here on"""
         from scipy.interpolate import LinearNDInterpolator

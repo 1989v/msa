@@ -477,8 +477,8 @@ def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark'):
     x=np.linspace(-w/2,w/2,int(w/2)+1); parapet(g,np.c_[x,0*x-D/2,0*x+.95],1.15,mat,1,(1.,.68,.36),.05); parapet(g,np.c_[x,0*x+D/2,0*x+.95+rise*(tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
     for e in(-1,1): y=np.linspace(-D/2,D/2,tiers+1); parapet(g,np.c_[0*y+e*w/2,y,.95+rise*np.clip(np.arange(tiers+1),0,tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
     return S,None,[]
-def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.):
-    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path"""
+def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False):
+    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1))]; fi=np.arange(0,L[-1]+.5,1.); sm=lambda i,w:gaussian_filter1d(np.interp(fi,L,q[:,i]),w,mode='nearest'); A=np.stack([sm(0,3),sm(1,3),sm(2,2),sm(3,2),sm(4,2),sm(5,4),sm(6,3)],1)
     s=[];of=[];br=[];ht=[]; x=0.
     while x<fi[-1]:   # three corners to a column, one sample for each length of broken rock
@@ -497,7 +497,7 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
     F=np.array([[i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j] for i in range(R_-1) for j in range(n-1)]); w=V[F]; M_=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1])
     if np.median(M_[(np.arange(len(F))//(n-1))>k+2][:,2])<0: F=F[:,::-1]; M_=-M_
     M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1); g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up|easy,I[top],I[mat]),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
-    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=[np.r_[f[:,:2],l[::-1,:2]]],foot=f,inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+a[:,5]); return S,None,[]
+    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=[np.r_[f[:,:2],l[::-1,:2]]],foot=f,inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+a[:,5],hold=hold); return S,None,[]
 def cascade(streams,pool=None,seed=4,mist=1.):
     """falling water in front of a cliff. streams: x, y, z of the lip, z of the pool, width, bearing it falls towards, how far it springs out. pool: outline and level"""
     from landmarks import prism
