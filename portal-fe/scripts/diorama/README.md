@@ -65,7 +65,6 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `dongnim.py` | 독립문과 공원 시설: 돌을 한 장씩 쌓은 아치문(`arch1897`), 문기둥 주초, 계단식 못(`pools`), 디딤돌과 발자국 동판, 갓등, 줄 말뚝, 인물 동상과 부조 벽, 목조 안내소, 상자 다리 고가도로(`viaduct`), 벌어진 정원 소나무(`spreadpine`), 경계석(`kerbs`), 비탈길(`ramp`), 넓은 돌계단(`broadsteps`) |
 | `memorial.py` | 독립기념관의 겨레의 집, 겨레의 탑, 전시관, 원형극장, 태극기 마당, 야외 전시물 |
 | `market.py` | 장터. `goods`(진열대와 간판, 칸막이, 등), `shades`(기둥에 맨 천 그늘막), `hipped_shop`(유리문 가게), `name_stone`(이름을 새긴 바위), `pedlar` `singer`(석상과 금빛 상), `network_arch`(두 색 아치교), `girder_bridge`(교각이 있는 도로 다리) |
-| `herbal.py` | 산청 동의보감촌. `railed_terrace`(돌난간 두른 월대), `dry_walls`(높이가 변하는 돌벽), `turtle_stone` `mirror_stone`(귀감석, 석경), `hexagon_bridge` `painted_gate`(붉은 고리 출렁다리와 문), `golden_turtle` `bear_head` `zodiac_ring`(공원 조형물), `thatch_walk`(볏짚 지붕 데크길), `rattan_walk` `flower_rows` `hedge_rows`(등나무 길, 꽃밭, 미로), `theme_hall`(엑스포주제관) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
