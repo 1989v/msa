@@ -865,21 +865,39 @@ def outline(a,b,least=2000):
     q=np.r_[a,b[::-1]]
     if Polygon(q).is_valid: return [q]
     U=unary_union([Polygon(np.r_[a[j:j+2],b[j:j+2][::-1]]).convex_hull.buffer(.02) for j in range(len(a)-1)]); U=max(U.geoms,key=lambda g:g.area) if U.geom_type!='Polygon' else U; return [np.array(r.coords)[:-1] for r in(U.exterior,*[h for h in U.interiors if Polygon(h).area>least])]
-def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False,shelf=None,mantle=None,surf=0.,skirt=.16,arch=None):
-    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model. shelf: material of the level steps in the face, the ground above it when left out. mantle: for each point of the path the share of the face, from the top down, that leans back under turf with the harder beds showing through. surf: width of the broken water along the foot. back: how far the strip of land reaches, one number or one for each point of the path. skirt: share of the outward reach that the rock below the turf takes, high for a face that spreads towards the water. arch: for each point of the path how high a sea cave opens there as a share of the face; the water then runs in under the roof as far as the hollow is deep"""
+def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basalt',top='ground',bed=0.,dip=0.,hold=False,shelf=None,mantle=None,surf=0.,skirt=.16,arch=None,leaf=None,caves=(),ashore=None):
+    """cliff along a path with the land on its left, drawn as one surface with the strip of land behind it. path: x, y, z of the crest, z of the foot, share of standing columns 0-1, how far the foot stands out, how deep the lower part is hollowed. bed: thickness of the layers in a face of ash, dip: their slope along the path. hold: keep the land behind it at the height of the surface model. shelf: material of the level steps in the face, the ground above it when left out. mantle: for each point of the path the share of the face, from the top down, that leans back under turf with the harder beds showing through. surf: width of the broken water along the foot. back: how far the strip of land reaches, one number or one for each point of the path. skirt: share of the outward reach that the rock below the turf takes, high for a face that spreads towards the water. arch: for each point of the path how high a sea cave opens there as a share of the face; the water then runs in under the roof as far as the hollow is deep leaf: thinnest and thickest bed of a face built of level beds, each one standing out or back by its own amount and broken into blocks. caves: x, y, width, height and depth of hollows the sea has cut into such a face. ashore: lengths at the start and the end of the path whose foot stands on dry ground"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1))]; fi=np.arange(0,L[-1]+.5,1.); sm=lambda i,w:gaussian_filter1d(np.interp(fi,L,q[:,i]),w,mode='nearest'); A=np.stack([sm(0,3),sm(1,3),sm(2,2),sm(3,2),sm(4,2),sm(5,4),sm(6,3)],1)
     s=[];of=[];br=[];ht=[]; x=0.
     while x<fi[-1]:   # three corners to a column, one sample for each length of broken rock
         c=np.interp(x,fi,A[:,4])
         if c>.3: w=r.uniform(*col); o=r.normal()*.38; b=r.random(); h=r.normal()*.8; s+=[x,x+w*.2,x+w*.8]; of+=[o-.34,o+.08,o+.08]; br+=[b]*3; ht+=[h]*3; x+=w
         else: s.append(x); of.append(0); br.append(r.random()); ht.append(r.normal()*.5); x+=cell
+    if leaf:   # joints part a face of level beds into square buttresses; the sea has opened some of them into dark slots
+        jn=[]; x=r.uniform(4,12)
+        while x<fi[-1]: big=r.random()<.42; jn.append((x,r.uniform(1.2,2.6) if big else r.uniform(.35,.8),r.uniform(3.6,6.5) if big else r.uniform(.8,2.),r.uniform(.35,1.15),r.normal()*.10,r.normal()*1.1)); x+=r.uniform(6,20)
+        s=np.sort(np.r_[s,[x+sw*q_ for x,sw,*_ in jn for q_ in(-1.12,-.86,.86,1.12)]]); s=s[(s>=0)&np.r_[True,np.diff(s)>.05]]; of=[0]*len(s); br=r.random(len(s)); ht=gaussian_filter1d(r.normal(size=len(s)),.7)*.6
     s=np.array([v for v in s if v<=fi[-1]]); n=len(s); of,br,ht=(np.array(v)[:n] for v in(of,br,ht)); a=np.stack([np.interp(s,fi,A[:,j]) for j in range(7)],1); d=np.gradient(np.stack([gaussian_filter1d(A[:,j],5,mode='nearest') for j in(0,1)],1),axis=0); d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; N=np.stack([np.interp(s,fi,-d[:,1]),np.interp(s,fi,d[:,0])],1); N/=np.linalg.norm(N,axis=1)[:,None]
     def nz(k,p,w): # noise with an even grain in metres along the path
         m=int(fi[-1]/1.)+2; v=gaussian_filter(r.normal(size=(k,m)),(p,w),mode='nearest'); v/=v.std()+1e-9; return np.stack([np.interp(s,np.arange(m),t) for t in v])
     k=rows; v=np.linspace(0,1,k)[:,None]; cs=a[:,4]; zt=a[:,2]+ht*np.clip(cs,.25,1); hgt=np.maximum(zt-a[:,3],.4); Z=a[:,3]+hgt*v; full=np.clip(hgt/9,0,1)
+    if leaf:   # two rows to a bed, so that its upper and lower edges are sharp
+        lo_=a[:,3].min()-.1; th=[]
+        while lo_+sum(th)<zt.max()+1+abs(dip)*fi[-1]: th.append(r.uniform(1,1.9)*leaf[0] if r.random()<.5 else r.uniform(.4,1)*leaf[1])
+        k=2*len(th); zr=np.repeat(lo_-abs(dip)*fi[-1]*0+np.r_[0,np.cumsum(th)],2)[1:-1]; Z=np.clip(zr[:,None]+dip*(s-fi[-1]/2)+.30*nz(1,0,16)[0],a[:,3],zt); v=(Z-a[:,3])/hgt
     mt=np.zeros(n) if mantle is None else np.interp(s,fi,gaussian_filter1d(np.interp(fi,L,mantle),6,mode='nearest')); mt=mt if mantle is None else np.where(mt>.02,np.clip(mt+.10*nz(1,0,11)[0]+.05*nz(1,0,2.5)[0],0,.86),0); vb=1-mt; lean=np.clip(mt/.2,0,1)
     D=a[:,5]*((1-lean)*(1-v)**1.7+lean*np.where(v<vb,1-skirt*(v/np.maximum(vb,.05))**(1 if arch is None else .8),(1-skirt)*(1-v)/np.maximum(mt,.05)))+rough*full*(1.5*nz(k,k*.4,9)+.55*nz(k,k*.12,2.6)+.22*nz(k,.8,1.))*(1-.55*cs)+of*cs*full+cs*full*(.55*(v<br*.9)+.45*(v<(br*7.3)%1*.7))-a[:,6]*(np.interp(v,[0,.35,.62,.8],[.8,1,.35,0]) if arch is None else 0)
     if bed: w=np.repeat(r.normal(size=80),2); t=(Z+dip*s)/bed; D=D+full*(.75*np.interp(t%158,np.arange(159),np.r_[w[:158],w[:1]])+.5*np.interp(v,[0,.15,.3],[-1.2,-.4,0]))
+    if leaf:
+        up_=Z-a[:,3]; cl=np.zeros((k,n)); bt=np.zeros(n)
+        for i_,(x_,sw,dp,hh,sl,o_) in enumerate(jn):
+            w_=(jn[i_+1][0] if i_+1<len(jn) else fi[-1])-x_; in_=(s>=x_)&(s<x_+w_); bt[in_]=o_-.5*np.abs(2*(s[in_]-x_)/w_-1)**6; cl=np.maximum(cl,dp*np.exp(-np.abs((s-x_+(up_-4)*sl)/sw)**9)*np.clip((hh*hgt-up_)/2+.5,0,1))
+        bw=np.full(n,float(back)) if np.isscalar(back) else np.interp(s,fi,np.interp(fi,L,back)); cl=np.minimum(cl,.55*bw); hol_=cl.copy(); D=np.maximum(D+bt+np.clip(1-up_/2.8,0,1)**1.3*np.clip(1.7+1.1*nz(1,0,5)[0],0,4),-.9)-cl; D=np.maximum(D,-np.minimum(1.+7*np.clip(1-v,0,1)**.7,.6*bw)); D=np.repeat((D[0::2]+D[1::2])/2,2,0)
+        for i_,t_ in enumerate(th):   # soft thin beds are worn back between the hard ones
+            cut_=np.cumsum(r.uniform(1.3,7.,int(fi[-1]/1.3)+2)); D[2*i_:2*i_+2]+=np.clip(hgt/5,.3,1)*(r.normal()*.17-.34*(t_<leaf[0]*1.6)*(r.random()<.7)+(r.normal(size=len(cut_))*.21)[np.searchsorted(cut_,s)])
+        for x_,y_,w_,h_,d_ in caves:
+            u_=(s-s[np.hypot(a[:,0]-x_,a[:,1]-y_).argmin()])/(w_/2); cv_=np.minimum(d_,.55*bw)*np.clip(1.5*(1-np.abs(u_)**2.6),0,1)*np.clip((h_*np.clip(1-np.abs(u_)**3,0,1)**.5-(Z-a[:,3]))/.9+.35*nz(k,2,1.5),0,1); D-=cv_; hol_+=cv_
+        last=np.maximum((zr[:,None]+dip*(s-fi[-1]/2)<zt-.02).sum(0)-1,0); D=np.take_along_axis(D,np.minimum(np.arange(k)[:,None],last),0)
     if mantle is not None: D=D*np.clip((1-v)*5,0,1)   # the edge itself stays where the strip behind it begins
     if arch is not None:   # the back wall of a cave stands far in, its roof comes forward again within a few metres
         op=np.interp(s,fi,gaussian_filter1d(np.interp(fi,L,arch),2.,mode='nearest')); w=np.interp(v/np.maximum(op,.02),[0,.6,.86,1.,1.1],[1,1,.86,.22,0])*np.clip(op*6,0,1); D=D*(1-w)+(a[:,5]-a[:,6]+(D-a[:,5])*.12)*w; a[:,5]-=a[:,6]*np.clip(op*6,0,1)
@@ -888,8 +906,9 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
     sk0=np.stack([np.c_[f[:,:2]-e*4,f[:,2]-9],np.c_[f[:,:2]-e*1.5,f[:,2]-2.5]]); l=land_[-1]; sk1=np.stack([np.c_[l[:,:2]+e*1.5,l[:,2]-2.5],np.c_[l[:,:2]+e*4,l[:,2]-9]]); Q=np.concatenate([sk0,P_,land_,sk1]); R_=len(Q); V=Q.reshape(-1,3)
     F=np.array([[i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j] for i in range(R_-1) for j in range(n-1)]); w=V[F]; M_=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1])
     if np.median(M_[(np.arange(len(F))//(n-1))>k+2][:,2])<0: F=F[:,::-1]; M_=-M_
-    M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1)
-    if mantle is None: g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up,I[top],np.where(easy,I[shelf or top],I[mat])),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
+    big_=np.linalg.norm(M_,axis=1)>2e-3; M_/=np.linalg.norm(M_,axis=1)[:,None]+1e-9; row=np.arange(len(F))//(n-1); up=row>=k+1; easy=~up&(M_[:,2]>.78)&(row>1)
+    if leaf: g.add(V,F[big_].tolist(),[np.zeros((4,2))]*int(big_.sum()),np.where(up,I[top],I[mat])[big_],.5,True); g.sm=(up&(row<R_-3))[big_].tolist(); hf=np.zeros(len(V)); hf[2*n:(2+k)*n]=hol_.ravel(); g.rnd=(.5-.44*np.clip((hf[F].mean(1)-.5)/3.2,0,1))[big_].tolist()   # daylight does not reach the back of a slot
+    elif mantle is None: g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(up,I[top],np.where(easy,I[shelf or top],I[mat])),.5,True); g.sm=((up&(row<R_-3))|(easy)).tolist()
     else:   # turf and rock part along the diagonal of a square, so that the edge between them is ragged
         fv=np.r_[0,0,v[:,0],np.ones(R_-2-k)][:,None]*np.ones(n); hi_=np.maximum((np.maximum(vb,.02)+.05*nz(R_,1.2,1.6)-fv)*3,(.30+.06*nz(R_,1.,1.4))*np.ones((R_,n))); mz=np.zeros(len(V)); ct=np.zeros(len(V)); [(np.add.at(mz,F[:,c],M_[:,2]),np.add.at(ct,F[:,c],1)) for c in range(4)]; mz/=np.maximum(ct,1); turf_=np.where(hi_.ravel()>.62,mz-.56,mz-hi_.ravel()); turf_=np.where(fv.ravel()<.12,-1,turf_); turf_[(k+2)*n:]=1
         t1=(turf_[F[:,0]]>0)==(turf_[F[:,2]]>0); T_=np.concatenate([np.where(t1[:,None],F[:,[0,1,2]],F[:,[0,1,3]]),np.where(t1[:,None],F[:,[0,2,3]],F[:,[1,2,3]])]); gr_=(turf_[T_].mean(1)>0)|np.r_[up,up]; roof=np.zeros((R_,n),bool)   # the ground picture shows the water of a cave where its roof stands
@@ -899,7 +918,7 @@ def bluff(path,cell=2.2,rows=13,back=24.,col=(1.0,1.8),rough=1.,seed=5,mat='basa
         q_=gaussian_filter1d(np.arange(int(fi[-1]))*0+r.normal(size=int(fi[-1])),2.2); q_/=q_.std(); q2=gaussian_filter1d(r.normal(size=len(q_)),9.); q2/=q2.std(); m_=np.arange(len(q_)); wd=np.clip(surf*(.5+.45*q2+.45*q_),0,surf*1.5); fx=np.stack([np.interp(m_,s,f[:,j]) for j in range(3)],1); ne=np.stack([np.interp(m_,s,-N[:,j]) for j in(0,1)],1); ne/=np.linalg.norm(ne,axis=1)[:,None]; gap=.35*np.abs(q_)
         for lay,(b0_,b1_) in enumerate(((-1.5,.5),(.62,.8),(.95,1.02))):
             p0=np.c_[fx[:,:2]+ne*(b0_*wd if b0_>0 else 0*wd+b0_)[:,None],fx[:,2]+.93+.01*lay]; p1=np.c_[fx[:,:2]+ne*(b1_*wd+gap*(lay>0))[:,None],fx[:,2]+.93+.01*lay]; on=np.nonzero((wd[:-1]>.25)&(wd[1:]>.25)&((q_[:-1]>-.5+.5*lay)))[0]; W_=np.r_[p0,p1]; nn=len(p0); FF=np.c_[on,on+nn,on+nn+1,on+1]; z_=np.cross(W_[FF[:,1]]-W_[FF[:,0]],W_[FF[:,3]]-W_[FF[:,0]])[:,2]; FF=np.where((z_<0)[:,None],FF[:,::-1],FF); g.add(W_,FF.tolist(),[np.zeros((4,2))]*len(FF),I['foam'],.5,True)
-    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=outline(f[:,:2],l[:,:2],*(() if arch is None else (4,))),foot=f,**({} if arch is None else dict(deep=a[:,6]*np.clip(op*6,0,1),tops=outline(np.where(a[:,5:6]<0,crest[:,:2],f[:,:2]),l[:,:2],4))),inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+np.maximum(a[:,5],0)+(0 if arch is None else 30.*np.clip(op*6,0,1)),hold=hold,lay=(k+2,(.06,.25,.6,.92,1.,1.)),seen=np.concatenate([np.ones((2,n),bool)&(a[:,5]>-.25),D>-.25,np.ones((len(Q)-2-k,n),bool)]).ravel()); return S,None,[]
+    vr=np.repeat(np.arange(R_),n); wt=np.clip(1-(vr-2)/3,0,1); wt[vr<2]=1; b0=k+1; wi=np.clip((vr-b0-1)/(R_-3-b0-1),0,1); S.over=dict(rings=outline(f[:,:2],l[:,:2],*(() if arch is None else (4,))),foot=f,**(dict(wet=(s>=ashore[0])&(s<=fi[-1]-ashore[1])) if ashore else {}),**({} if arch is None else dict(deep=a[:,6]*np.clip(op*6,0,1),tops=outline(np.where(a[:,5:6]<0,crest[:,:2],f[:,:2]),l[:,:2],4))),inner=l,w=(wt,wi),n=n,out=-N,reach=np.full(n,3.)+np.maximum(a[:,5],0)+(0 if arch is None else 30.*np.clip(op*6,0,1)),hold=hold,lay=(k+2,(.06,.25,.6,.92,1.,1.)),seen=np.concatenate([np.ones((2,n),bool)&(a[:,5]>-.25),D>-.25,np.ones((len(Q)-2-k,n),bool)]).ravel()); return S,None,[]
 def falling(g,r,x,y,z1,z0,w,b,out,thin):
     """one stream of a waterfall: threads a few centimetres wide, whole in the middle and torn at the sides, and churned water where they land"""
     b=np.radians(b); e=np.array([np.cos(b),np.sin(b)]); t=np.array([-e[1],e[0]]); h=z1-z0; low=out*.95
@@ -927,6 +946,31 @@ def cascade(streams,pool=None,seed=4,mist=1.):
         for j in range(int(w*9*mist)):   # spray where it lands
             a=r.uniform(0,2*np.pi); d=r.random()**.6*w*.75; s_=r.uniform(.35,1.0); c=np.array([x,y])+e*(out+.6)+np.array([np.cos(a),np.sin(a)])*d; lathe(q:=M(),[(s_,0),(s_*.8,s_*.45),(.04,s_*.7)],7,I['foam'],cap=False); g.merge(q,T((*c,z0-.05),rz=a))
     if pool: q=np.asarray(pool[0],float); prism(g,q,pool[1]-1.6,pool[1],'water','water')
+    return S,None,[]
+def pavement(ring,shore,sea,rise=2.2,drop=.7,leaf=(.14,.42),strike=0.,cell=(2.3,.9),wave=.5,pools=.18,seed=6,mat='shale'):
+    """floor of rock that the sea has planed off across thin beds: long low steps running with the beds, highest along the shore and under water at the outer edge. ring: outline, shore: the line at the foot of the cliff, sea: height of the water, strike: bearing the beds run in, pools: share of the floor that holds water"""
+    from shapely.geometry import Polygon,LineString; from shapely import contains_xy,distance,points; from scipy.ndimage import binary_opening,label
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(ring,float); P_=Polygon(q).buffer(0); b=np.radians(strike); e=np.array([np.cos(b),np.sin(b)]); f=np.array([-e[1],e[0]]); uv=np.c_[q@e,q@f]; lo,hi=uv.min(0)-3,uv.max(0)+3; nu,nv=(np.ceil((hi-lo)/cell).astype(int)+1)
+    G=np.stack(np.meshgrid(lo[0]+np.arange(nu)*cell[0],lo[1]+np.arange(nv)*cell[1],indexing='ij'),-1)+r.uniform(-.36,.36,(nu,nv,2))*cell; XY=G[...,:1]*e+G[...,1:]*f; pt=points(XY[...,0],XY[...,1]); ln=LineString(shore); rim=P_.exterior.difference(ln.buffer(6.)); di,do=distance(pt,ln),distance(pt,rim); t=di/np.maximum(di+do,.1); in_=binary_opening(contains_xy(P_,XY[...,0],XY[...,1]),np.ones((3,3)))
+    def nz(a,c): v=gaussian_filter(r.normal(size=(nu,nv)),(a/cell[0],c/cell[1])); return v/v.std()
+    h=sea+rise-(rise+drop)*t**1.25+wave*(.62*nz(17,3.2)+.36*nz(7,1.3)+.42*nz(22,16)+.22*r.normal(size=(nu,nv))); h=np.where(in_,h,sea-9); lb,m_=label(h>sea-.3); h=np.where((h>sea-.3)&(np.bincount(lb.ravel(),minlength=m_+1)[lb]<14),sea-9,h); lv=[sea-drop-.5]
+    while lv[-1]<h.max(): lv.append(lv[-1]+(r.uniform(1,1.8)*leaf[0] if r.random()<.5 else r.uniform(.45,1)*leaf[1]))
+    id_=np.arange(nu*nv).reshape(nu,nv); a_,b_,c_,d_=(x.ravel() for x in(id_[:-1,:-1],id_[1:,:-1],id_[1:,1:],id_[:-1,1:])); T_=np.r_[np.c_[a_,b_,c_],np.c_[a_,c_,d_]]; xy=XY.reshape(-1,2); h=h.ravel()
+    def cutter(T_,w,z0,z1,m,wall=True):   # the part of each triangle where w is positive, laid flat at z1, with a riser down to z0
+        p=w[T_]>0; c=p.sum(1); full=T_[c==3]; add=lambda V,k,m_:len(V) and g.add(V.reshape(-1,3),np.arange(len(V)*k).reshape(-1,k).tolist(),[np.zeros((k,2))]*len(V),I[m_],.5)
+        add(np.dstack([xy[full],np.full((len(full),3,1),z1)]),3,m)
+        for n_ in(1,2):
+            q_=T_[c==n_]; o=np.argmax((p[c==n_]==(n_==1)),1); q_=np.stack([np.take_along_axis(q_,((o+i)%3)[:,None],1)[:,0] for i in range(3)],1); A,B,C=(xy[q_[:,i]] for i in range(3)); wa,wb,wc=(w[q_[:,i]] for i in range(3)); X=A+(B-A)*(wa/(wa-wb+1e-12))[:,None]; Y=A+(C-A)*(wa/(wa-wc+1e-12))[:,None]; Z=lambda v,z:np.c_[v,np.full(len(v),z)]
+            if n_==1: add(np.stack([Z(A,z1),Z(X,z1),Z(Y,z1)],1),3,m); L_,R_=X,Y
+            else: add(np.stack([Z(X,z1),Z(B,z1),Z(C,z1),Z(Y,z1)],1),4,m); L_,R_=Y,X
+            if wall: add(np.stack([Z(L_,z0),Z(R_,z0),Z(R_,z1),Z(L_,z1)],1),4,m)
+    lv=np.array(lv); at=np.searchsorted(lv,h,'right')-1
+    for i in range(1,len(lv)):
+        top_=h[T_].min(1)<(lv[i+1] if i+1<len(lv) else 1e9); cutter(T_[(h[T_].max(1)>lv[i])&top_],h-lv[i],lv[i-1]-.02,lv[i],mat)
+    if pools:   # sea water left standing on the lower beds
+        w=nz(6,1.8).ravel(); w=w-np.quantile(w,1-pools)
+        for i in range(1,len(lv)):
+            if sea+.25<lv[i]<sea+rise*.75: cutter(T_[(at[T_]==i).all(1)],w,0,lv[i]+.025,'water',False)
     return S,None,[]
 # old trees
 def branch(g,C,R_,n=9,mat='oldbark',groove=0.,seed=0,burl=0):
@@ -961,4 +1005,29 @@ def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=2
 def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55,burl=9):
     """one great old tree standing by itself, near enough to walk round"""
     S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size,n=19,rings=17,burl=burl); return S,None,[]
+def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=('karst','tuff'),wide=(1.0,5.2),cut=1.,bush=.5):
+    """rock fins of steeply standing beds: a crest that breaks into leaning splinters, ribs and clefts down both faces, washed pale up to the flood line.
+    at=[dict(c=(x,y), turn=degrees the crest runs, line=[(along, crest height, half thickness, power of the section)])]; a high power gives a flat top"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for f in at:
+        L=np.array([(*q,2.2)[:4] for q in f['line']],float); a,b=L[0,0],L[-1,0]; n=max(12,int((b-a)/cell)); t=np.linspace(a,b,n+1); top=np.interp(t,L[:,0],L[:,1]); w=np.interp(t,L[:,0],L[:,2]); p=np.interp(t,L[:,0],L[:,3]); hm=L[:,1].max(); k=int(np.clip((hm+3)/cell*.8,10,64))
+        def beds_():   # every bed has its own width, stands out or back by its own amount and ends in its own point
+            e=[a]; 
+            while e[-1]<b: e.append(e[-1]+(wide[0]+(wide[1]-wide[0])*r.random()**1.4)*min(1.,.45+hm/24))
+            e=np.array(e); i=np.clip(np.searchsorted(e,t,side='right')-1,0,len(e)-2); ph=(t-e[i])/(e[i+1]-e[i])*2-1; return i,ph,r.normal(size=len(e)),r.random(len(e))**1.6
+        i,ph,o,am=beds_(); sharp=np.clip((8-p)/5,0,1); nick=gaussian_filter1d(r.normal(size=n+1),.8); crest=top*(1-sharp*((.03+.17*am[i])*np.abs(ph-.55*np.sign(o[i]))**1.5+.045*np.clip(-o[i],0,2)))+sharp*.45*nick*(top>1); crest=np.maximum(crest,.0)
+        v=np.linspace(0,1,k)[:,None]; z=-3+(crest+3)*v**.92; u=np.clip(z/np.maximum(crest,.3),0,1); body=(1-u**p)**.72; foot=1+.16*np.clip(1-z/2.5,0,2.2); sk=np.tan(np.radians(lean+f.get('lean',0.))); tl=np.radians(f.get('turn',0.)); A=np.array([np.cos(tl),np.sin(tl)]); B=np.array([-A[1],A[0]]); ends=np.clip(np.minimum(t-a,b-t)/2.2,0,1)**.5
+        for s in(1.,-1.):
+            i,ph,o,am=beds_(); j,qh,o2,_=beds_(); fine=gaussian_filter(r.normal(size=(k,n+1)),(1.6,.55)); fine/=fine.std(); tone=gaussian_filter(r.normal(size=(k,n+1)),(4,3)); tone/=tone.std(); wob=gaussian_filter(r.normal(size=(k,n+1)),(3.5,1.3)); wob/=wob.std(); ledge=gaussian_filter(r.normal(size=(k,n+1)),(1.0,3.2)); ledge/=ledge.std(); step=np.round(gaussian_filter(r.normal(size=(k,n+1)),(5,1.0))*14)/14*2.2
+            rib=(.40*o[i]-.95*np.abs(ph)**5+.16*o2[j]-.42*np.abs(qh)**6)*min(1.,hm/13)*cut; y=np.maximum(w*body*foot+(rib+.24*wob+.13*ledge+.34*step+.05*fine)*np.minimum(1,.12+body*3.2)*ends*(.45+.55*np.clip(sharp+.35,0,1)),.0); x=t+np.clip(z,0,None)*sk+.10*wob*ends
+            P_=np.stack([f['c'][0]+A[0]*x+s*B[0]*y,f['c'][1]+A[1]*x+s*B[1]*y,z+.05*ledge*(v>.05)*(v<.97)],2); P_[-1,:,:2]=np.stack([f['c'][0]+A[0]*x[-1],f['c'][1]+A[1]*x[-1]],1)
+            V=P_.reshape(-1,3); q=np.arange((k-1)*(n+1)).reshape(k-1,n+1)[:,:-1].ravel(); T_=np.r_[np.c_[q,q+1,q+n+2],np.c_[q,q+n+2,q+n+1]]; T_=T_[:,::-1] if s>0 else T_; e1,e2=V[T_[:,1]]-V[T_[:,0]],V[T_[:,2]]-V[T_[:,0]]; T_=T_[np.linalg.norm(np.cross(e1,e2),axis=1)>1e-3]
+            q_=T_.min(1); zc=(z+1.0*tone+.7*o[i]+1.0*fine).ravel()[q_]; dark=(am[i]+.45*tone+.2*fine>.62).ravel()[q_]; hs=(high,)*2 if isinstance(high,str) else high
+            kind=np.select([zc<tide,zc<tide*1.5,dark],[I[low],I[mid],I[hs[1]]],I[hs[0]]); g.add(V,T_.tolist(),[np.zeros((3,2))]*len(T_),kind,.5,False)
+            if bush:   # scrub that has taken hold in the clefts above the flood line
+                G=S.g('leaf'); c_=np.argwhere((np.abs(ph)>.6)&(z>tide*1.35)&(v<.985)); c_=c_[r.random(len(c_))<bush*.05]
+                for u_,t_ in c_:
+                    e0=P_[u_,t_]; m_=('leaf2','leaf')[int(r.random()<.35)]; s_=r.uniform(.3,.7)
+                    for _ in range(int(14+34*s_)): tuft(G,e0+np.r_[s*B,0]*.10+r.normal(size=3)*[.55,.55,.34]*s_,r.uniform(.10,.19),m_,r)
+    return S,None,[]
 MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','outline','lathe_x','wheel_','cloth','horse')}
