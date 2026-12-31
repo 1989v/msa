@@ -429,3 +429,12 @@ def stack(h=3.,w=.95,mat='brickwall'):
     for z,e in((h-.42,.05),(h-.28,.11),(h-.14,.17)): H.ashlar(g,np.eye(4),-r-e,r+e,-r-e,r+e,z,z+.15,mat,mat)
     c=np.pi/4; lathe(g,[((r+.34)*2**.5,h),((r+.36)*2**.5,h+.09),((r*.62)*2**.5,h+.32),(r*.4,h+.46)],4,I['tile'],smooth=False,rot=c); smoke(g,(0,0,h+.42),.16); return S,None,[pt('gulttuk',0,-r,h*.6)]
 MAKE['stack']=stack
+def boards(w=13.8,d=8.6,h=1.0,steps=2.4):
+    """open timber stage: a board floor on a beam frame and short posts, a kerb beam round it and steps at one end"""
+    S=H.Scene(); g=S.g('works'); box(g,(0,0,h-.06),(w,d,.12),0,I['bark']); [box(g,(0,s*(d/2-.12),h-.24),(w,.24,.26),0,I['bark']) for s in(-1,1)]; [box(g,(s*(w/2-.12),0,h-.24),(.24,d-.48,.26),0,I['bark']) for s in(-1,1)]
+    for x in np.linspace(-w/2+.2,w/2-.2,max(3,int(w/2.6))):
+        for y in np.linspace(-d/2+.2,d/2-.2,max(3,int(d/2.6))): box(g,(x,y,(h-.36)/2-.2),(.26,.26,h-.36+.4),0,I['bark'])
+    for y in(d/2-.3,-d/2+.3): box(g,(0,y,(h-.3)/2-.1),(w-.6,.06,h-.3+.2),0,I['dark'])
+    n=max(1,int(round(h/.2))); [box(g,(w/2+.16+.3*i,0,h*(1-(i+1)/(n+1))-.05),(.34,steps,.1),0,I['bark']) for i in range(n)]
+    return S,None,[]
+MAKE['boards']=boards

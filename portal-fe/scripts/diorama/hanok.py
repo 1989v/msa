@@ -25,6 +25,7 @@ class Hall:
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
     upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; stone_col: float=0; podium: bool=True; rail: bool=False
     cr: float=0
+    head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey; the upper floor is railed
     core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
@@ -199,10 +200,10 @@ def frame_of(S,t,face_letters):
         L=lambda u,m=1:W@frame((u,-co,t.zp),(1,0,0),(0,1,0),(0,0,t.kz))@T(s=(m,1,1)); C=[];CC=[]
         for i in range(len(cu)-1):
             a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/1.55))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
-        CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'ik'
+        CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'bh' if h.head=='beam' else 'ik'
         if C: S.put(nm,[L(u) for u in C])
         S.put(nm+('c' if big else ''),[L(u) for u in CC]); 
-        if t.N==4 or 1: hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
+        if nm!='bh': hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
         # panels between the brackets
         ap=sorted(C+CC)
         for a,b in zip(ap[:-1],ap[1:]):
@@ -231,6 +232,10 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         bx(a,b,co-.06,z0+.16,z1,.06,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); return
     if c=='W':
         d=min(1.15,(z1-z0)*.36); bx(a,b,co,z0,z0+.16,.22,red); bx(a,b,co-.02,z0+.16,z0+d,.20,'brickwall' if dan else 'pinewall'); bx(a,b,co,z0+d,z0+d+.14,.20,red); bx(a,b,co-.03,z0+d+.14,z1,.10,'plaster' if dan else 'pinewall'); bx((a+b)/2-.07,(a+b)/2+.07,co,z0+d+.14,z1,.15,red); return
+    if c=='S':   # fireproof wall towards a lane: field stones, brick courses above them, a slatted window high up
+        h1,h2=(z1-z0)*.40,(z1-z0)*.56; bx(a,b,co+.03,z0-.02,z0+h1,.30,'fieldstone'); bx(a,b,co+.02,z0+h1,z0+h2,.26,'brickwall'); bx(a,b,co,z0+h2,z0+h2+.13,.22,red); bx(a,b,co-.03,z0+h2+.13,z1,.10,'plaster' if dan else 'pinewall'); bx(a,b,co,z1-.05,z1,.16,red); u,v=a+(b-a)*.30,b-(b-a)*.30; p,q=z0+h2+.28,z1-.22
+        if q-p>.25: bx(u,v,co+.025,p,q,.03,'dark'); bx(u-.06,v+.06,co+.03,p-.08,p,.12,red); bx(u-.06,v+.06,co+.03,q,q+.08,.12,red); [bx(x-.025,x+.025,co+.05,p,q,.05,red) for x in np.arange(u+.05,v,.15)]
+        return
     if c=='G':
         bx(a,b,co,z0,z0+.18,.24,red); H=min(z1-z0-.2,3.6); n=2; w=(b-a)/n
         for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank')
@@ -313,6 +318,9 @@ def wing():
     box(m,(0,0,.06),(.34,.34,.13),0,I['blue']); extrude(m,P.arm_profile(.42),.10,I['ikg'],T=T((0,0,.12))); 
     for i in range(len(m.f)): m.uv[i]=np.clip(m.uv[i],-4,4)
     return m
+def beamhead():
+    """plain dwelling: a small capital and the squared end of the cross beam"""
+    m=M(); box(m,(0,0,.05),(.30,.30,.10),0,I['pine']); extrude(m,[(-.30,.10),(.30,.10),(.36,.17),(.36,.33),(.30,.39),(-.30,.39)],.17,I['pine'],T=P.out_T(0)); return m
 CL={}
 def cluster(n,col):
     """bracket set with n outward steps"""
@@ -365,7 +373,7 @@ def straw(g,t,fine):
         for i in range(0,m,2): sweep(g,rope,A[:,i],I['thatch'])
     x=np.linspace(-e-.45,e+.45,11 if fine else 3); sweep(g,[(-.46,-.20),(-.24,.10),(0,.20),(.24,.10),(.46,-.20)],P2(np.c_[x,x*0],hh(1)-.03-.22*(abs(x)/(e+.45))**4),I['thatch'])
 def libs(S):
-    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'))
+    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'))
     for n in(1,2,3): mk[f'cl{n}']=lambda n=n:cluster(n,False); mk[f'cl{n}c']=lambda n=n:cluster(n,True)
     pl=getattr(S,'plain',False)
     for n in S.inst:
@@ -376,7 +384,7 @@ def make(h):
     if h.paint!='dan':
         for n in('rafter','buyeon','ik'):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
-        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch')}
+        keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
     return earthen(S) if h.roof=='cho' else S
 def earthen(S):

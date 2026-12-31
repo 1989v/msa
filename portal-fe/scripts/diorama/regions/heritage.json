@@ -9,34 +9,6 @@
   "face": -90
  },
  {
-  "name": "남산골한옥마을",
-  "precinct": [
-   "relation/5498014"
-  ],
-  "style": "minga",
-  "modern": [
-   "서울남산국악당",
-   "남산골한옥마을 운영사무소",
-   "서울천년타임캡슐광장"
-  ],
-  "halls": {
-   "남산골한옥마을 천우각": {
-    "bays": [
-     5,
-     4
-    ],
-    "roof": "pal",
-    "steps": 0,
-    "paint": "dan",
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "base": 1.0
-   }
-  },
-  "face": -90
- },
- {
   "name": "공산성",
   "precinct": [
    "way/157482752"
