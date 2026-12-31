@@ -339,7 +339,7 @@ def glass_way(l=52.,w=9.,h=4.2,step=4.):
     P_=np.array([[(x,p[0],p[1]) for p in arc] for x in X]); face(g,P_,'pane',(0,0,1.),smooth=True); face(g,P_-[0,0,.05],'pane',(0,0,-1.),smooth=True)
     for x in X: [rod(g,(x,p[0],p[1]),(x,q[0],q[1]),.09,'white',5) for p,q in zip(arc[:-1],arc[1:])]; [rod(g,(x,s*w/2,-.3),(x,s*w/2,h),.12,'white',6) for s in(-1,1)]
     [rod(g,(-l/2,s*w/2,h),(l/2,s*w/2,h),.10,'white',5) for s in(-1,1)]; H.ashlar(g,np.eye(4),-l/2-.4,l/2+.4,-w/2-.4,w/2+.4,-1.5,.10,'granite','slab'); return S,None,[]
-def office(w=30.,d=12.,h=4.,floors=1,wall='white',door=0.,plant=1):
+def museum_office(w=30.,d=12.,h=4.,floors=1,wall='white',door=0.,plant=1):
     """flat-roofed service building with a band of windows to each storey, a glazed entrance under a slab and a parapet. front = -y"""
     S=H.Scene(); g=S.g('b'); z1=h*floors; E_=np.eye(4); H.ashlar(g,E_,-w/2,w/2,-d/2,d/2,-1.5,z1+.7,wall,'concrete')
     for a,b,L,y in((0,0,w,d/2),(np.pi,0,w,d/2),(np.pi/2,0,d,w/2),(-np.pi/2,0,d,w/2)):
@@ -363,4 +363,4 @@ def stone_lawn(w=40.,l=150.,n=1200,seed=5,keep=()):
         S.g('b').add(np.array([(0,0,-.5),(.01,0,-.5),(0,.01,-.5)]),[[0,1,2]],None,I['slate'],.5)
         for i,(x,y,k,e,t) in enumerate(at): A_=T((x,y,0),rz=t); A_[:3,0]*=k; A_[:3,1]*=k*e; S.put(f'st{i%5}',A_)
     return F,N,[]
-MAKE=dict(nation_hall=nation_hall,nation_tower=nation_tower,exhibition=exhibition,domed_theatre=domed_theatre,open_theatre=open_theatre,flag_field=flag_field,taegeuk_bridge=taegeuk_bridge,sails=sails,long_gate=long_gate,transport=transport,office=office,stone_lawn=stone_lawn,glass_way=glass_way,ruin=ruin,broken_columns=broken_columns)
+MAKE=dict(nation_hall=nation_hall,nation_tower=nation_tower,exhibition=exhibition,domed_theatre=domed_theatre,open_theatre=open_theatre,flag_field=flag_field,taegeuk_bridge=taegeuk_bridge,sails=sails,long_gate=long_gate,transport=transport,museum_office=museum_office,stone_lawn=stone_lawn,glass_way=glass_way,ruin=ruin,broken_columns=broken_columns)
