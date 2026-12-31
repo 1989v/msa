@@ -31,7 +31,17 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 (cd ../.. && npx vitest run src/pages/place/tour3d)
 ```
 
-전통 건물의 세부 모형은 `$DIORAMA_WORK/near` 에 남겨 다음에 다시 쓴다. 생성기를 고쳤으면 `DIORAMA_FORCE=1` 로 다시 굽는다.
+전통 건물과 시설물의 세부 모형은 `$DIORAMA_WORK/near` 에 남겨 다음에 다시 쓴다. 생성기나 칸 수, 시설물의 `args` 를 고쳤으면 `DIORAMA_FORCE=1` 로 다시 굽는다.
+
+세부 모형은 여러 장소가 함께 쓴다. 한 곳을 강제로 다시 구웠으면 그 건물이 보이는 다른 장소도 다시 묶는다. 굽지 않고 묶기만 하면 된다.
+
+```bash
+node stale.mjs ../../public/dioramas/packs ../../src/pages/place/tour3d/diorama/packs.json
+```
+
+`repack` 에 나온 장소는 `pack.py` 와 `pack.mjs` 를 다시 돌리고, `unused` 에 나온 파일은 지운다. 둘 다 `-` 가 되면 끝이다.
+
+구역을 새로 적을 때는 `python plan.py <장소> <그림.png> <서> <남> <동> <북>` 으로 외곽선과 번호를 그려 보며 적는다.
 
 ## 파일
 
@@ -47,9 +57,11 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `works.py` | 다리, 굴뚝, 품계석, 해치, 월대, 난간, 연못과 물길 |
 | `trees.py` `trees.mjs` | 나무 모델을 여러 방향에서 찍어 그림으로 만든다. 파이썬 `bpy` 와 Poly Haven 모델이 필요하고, 나무를 바꿀 때만 돌린다 |
 | `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
+| `plan.py` | 지도에 있는 외곽선, 길, 표시된 지점을 번호와 함께 그린다. 구역을 적을 때 쓴다 |
 | `shot.py` | 무엇이 가려지는지 계산한다 |
 | `bake.py` `layers.py` | 하늘빛 굽기, 공용 재질 굽기 |
 | `pack.py` `pack.mjs` | 정점을 정리하고 압축해서 묶는다 |
+| `stale.mjs` | 다시 묶어야 하는 장소와 아무도 쓰지 않는 파일을 찾는다 |
 | `container.mjs` | 파일에 담는 순서와 배경을 얼마나 거칠게 담을지 정한다. 읽는 쪽은 `src/pages/place/tour3d/diorama/container.ts` 다 |
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
@@ -83,8 +95,12 @@ node pack.mjs $DIORAMA_WORK ../../public/dioramas/packs ../../src/pages/place/to
 | `precinct` `zones` `around` | 구역의 범위. 지도에 있는 경계, 직접 그린 고리, `[위도, 경도, 반지름]` |
 | `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다 |
 | `style` `face` `soil` `modern` `skip` | 궁궐·절·사당·민가, 건물이 보는 쪽(도, 남쪽이 -90), 흙마당인지, 현대 건물, 뺄 것 |
-| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
-| `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
-| `works` | 다리, 굴뚝, 품계석, 월대 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다 |
+| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `floor` `below`(누마루와 그 아래), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
+| `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림, W 벽, V 살창). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
+| `corridor` | `true` 면 좁은 외곽선을 짧아도 회랑으로 그린다. `ranges` 의 `to` 는 안쪽이 바라볼 점이다 |
+| `decks` | 높이가 다른 마당. `{ring, z, wall, edges, ledge}` 로 고리와 높이, 축대 모양(`ashlar` 다듬은 돌, `field` 막돌, `framed` 기둥돌 사이 막돌, `none`)을 적는다. 고리는 반시계 방향이고 `edges` 로 변마다 다르게 한다 |
+| `level` `rise` | 땅을 평평하게 할 곳 `[동, 북, 반지름, 높이]`, 언덕을 더할 곳 |
+| `walls` | 지도에 없는 담장. `{line, h}` |
+| `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다 |
 | `channels` `bank` `rails` | 물길, 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무 |
