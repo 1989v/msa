@@ -67,12 +67,12 @@ k8s/argocd/install.sh                                   # Argo + 워치독 (Argo
   1TB 를 넘으면 내보내는 속도를 묶는다 — `journalctl -u egress-guard.service -n 3 -o cat`. 공개 버킷은 노드를 거치지 않아
   세지 못하므로 만들지 않는다 (ADR-0121)
 
-- **테스트 게이트 한 번 실패 = 그 커밋의 모든 이미지 미생성.** `images.yml` 은 변경된 JVM
-  서비스의 `./gradlew test` 를 이미지 빌드보다 **먼저 한 잡 안에서** 돌린다. 한 서비스가 깨지면
-  잡이 exit 1 로 끝나 다른 서비스 이미지도 하나도 안 구워진다. 조용한 함정은 그 다음이다 —
-  나중 커밋이 그 경로를 안 건드리면 **그 서비스는 영원히 옛 태그로 남는다.** 매니페스트는 Argo 가
-  즉시 반영하므로 ingress·CronJob 은 새것인데 앱만 옛 코드이고, 겉으로는 200 이 떠서 배포된 것처럼 보인다
-  (ADR-0069 deal 출시에서 겪음). **실패한 런의 재실행은 소용없다** — 그 시점 코드에 버그가 그대로다.
+- **테스트 게이트 한 번 실패 = 그 커밋의 어떤 서비스도 배포되지 않는다.** `images.yml` 은 변경된 JVM
+  서비스의 `./gradlew test` 를 이미지 빌드보다 먼저 돌리고, portal-fe 가 대상이면 태그를 올리기 직전에 같은 커밋의
+  화면 검사(`ci.yml` `frontend-gate`)를 기다린다. 막힌 변경은 사라지지 않는다 — 변경 범위를 직전 푸시가 아니라
+  **마지막으로 성공한 배포**와 비교하므로 고친 푸시가 함께 싣는다(ADR-0073 §4). 대신 고치기 전의 푸시도 그 서비스를
+  다시 대상으로 삼아 같이 막힌다. 급하면 `gh workflow run images.yml --ref main -f services="<svc>"` 로 그 서비스만 낸다.
+  매니페스트는 Argo 가 즉시 반영하므로 막힌 동안 ingress·CronJob 은 새것인데 앱만 옛 코드일 수 있다.
   배포 확인은 커밋이 아니라 **태그**로:
   `git show origin/main:k8s/overlays/oci-arm/kustomization.yaml | grep -A2 'name: commerce/<svc>$'`
 

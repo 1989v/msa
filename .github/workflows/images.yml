@@ -29,6 +29,8 @@ concurrency:
 
 permissions:
   contents: write      # manifest commit-back
+  actions: read        # 마지막으로 성공한 배포 찾기
+  checks: read         # 같은 커밋의 화면 검사 결과 읽기
 
 jobs:
   publish:
@@ -81,13 +83,24 @@ jobs:
 
       - name: Require explicit publication and catalog registration for new game uploads
         run: |
-          node --test scripts/game-publication.test.mjs scripts/ci/game-image-changes.test.mjs
+          node --test scripts/game-publication.test.mjs scripts/ci/game-image-changes.test.mjs scripts/ci/deploy-gate.test.mjs
           node portal-fe/scripts/game-publication.mjs
+
+      - name: Find the last deployed commit
+        id: base
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(scripts/ci/publish-base.sh)
+          echo "마지막으로 성공한 배포: $SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Classify first public game declarations from pinned revisions
         id: first-publications
         env:
-          BEFORE: ${{ github.event.before }}
+          BEFORE: ${{ steps.base.outputs.sha || github.event.before }}
         run: |
           set -euo pipefail
           FIRST_PUBLICATIONS='[]'
@@ -102,7 +115,7 @@ jobs:
           echo "slugs=$FIRST_PUBLICATIONS" >> "$GITHUB_OUTPUT"
 
       # ───── 변경된 서비스 감지 ──────────────────────────────────────────────
-      # 입력값: git diff HEAD~1..HEAD (직전 commit 대비) 또는 force rebuild.
+      # 입력값: git diff <마지막으로 성공한 배포>..HEAD 또는 force rebuild.
       # 출력: jvm_services, docker_services, kustomize_services 의 space-separated 목록.
       # 공유 의존성(common/buildSrc/gradle 등) 변경 시 모든 backend 강제 rebuild.
       - name: Detect changed services
@@ -110,7 +123,7 @@ jobs:
         env:
           REBUILD_ALL: ${{ github.event.inputs.rebuild_all }}
           SERVICES_INPUT: ${{ github.event.inputs.services }}
-          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_EVENT_BEFORE: ${{ steps.base.outputs.sha || github.event.before }}
         run: |
           set -euo pipefail
 
@@ -504,6 +517,14 @@ jobs:
 
       # ───── kustomization.yaml 의 images: 섹션 부분 갱신 ─────────────────────
       # 변경된 서비스의 newTag 만 새 sha 로 update. 나머지 image entry 는 그대로.
+      # 화면 검사(ci.yml frontend-gate)가 떨어진 커밋은 태그를 올리지 않는다. 이미지는 이미 올라가 있지만
+      # 운영은 태그를 따라가므로 그대로다. 막힌 변경은 다음 성공한 푸시가 함께 싣는다(위 base).
+      - name: Require the portal-fe checks of this commit to pass
+        if: ${{ contains(steps.changes.outputs.docker_services, 'portal-fe') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/await-frontend-gate.sh
+
       - name: Update oci-arm manifest image tags (부분)
         if: ${{ steps.changes.outputs.kustomize_services != '' }}
         env:

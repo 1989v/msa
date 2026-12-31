@@ -26,8 +26,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# PR 은 새 푸시가 앞 실행을 취소한다. main 은 커밋마다 따로 끝까지 돈다 — images.yml 이 그 커밋의
+# 화면 검사 결과를 기다리므로, 취소되면 배포할 커밋의 결과가 없어진다.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:

@@ -10,9 +10,11 @@ PR 머지 전 + main push 시 빠른 게이트.
 | Job | 역할 | runner | 소요 |
 |---|---|---|---|
 | `compile-gate` | `./gradlew compileKotlin compileJava` — 컴파일만 (test 없음) | arm64 | ~5분 |
+| `frontend-gate` | portal-fe 타입체크 + 테스트 + 골든 픽스처. **portal-fe 배포가 이 결과를 기다린다** | arm64 | ~12분 |
 | `kustomize-validate` | 모든 overlay 의 `kubectl kustomize` 렌더 검증 | x86 | ~30초 |
 
 test 와 jib 빌드는 images.yml 이 main push 시 수행 (중복 방지).
+main 에서는 새 푸시가 앞 커밋의 실행을 취소하지 않는다 — 배포가 커밋별 결과를 읽는다.
 
 ## images.yml — main push / version tag
 
@@ -25,14 +27,16 @@ test 와 jib 빌드는 images.yml 이 main push 시 수행 (중복 방지).
    ↓
 1. GitHub App token 발급 (msa + msa-auth + msa-gifticon scope)
 2. checkout (submodule auth, gifticon 만 init)
-3. 변경 감지: git diff HEAD~1..HEAD → 경로 → 서비스 매핑
+3. 변경 감지: git diff <마지막으로 성공한 배포>..HEAD → 경로 → 서비스 매핑 (scripts/ci/publish-base.sh)
+   • 막히거나 취소된 푸시의 변경은 다음 성공한 푸시가 함께 싣는다
    • 공유 의존성(common/buildSrc/gradle) 변경 시 전체 JVM rebuild
    • submodule pointer (auth, gifticon bare name) 도 감지 — gifticon 포인터는 sideapp 과 gifticon-fe 를 함께 굽는다
    • k8s/, docs/ 만 변경 시 조기 종료
 4. JVM 변경 서비스: ./gradlew :svc:app:jib --max-workers=1 (직렬, OCIR 충돌 회피)
 5. Docker 변경 서비스: docker buildx --platform linux/arm64 --push
-6. k8s/overlays/oci-arm/kustomization.yaml 의 변경 service entry 만 newTag 갱신
-7. main branch 일 때만 commit-back [skip ci]
+6. portal-fe 가 대상이면 같은 커밋의 frontend-gate 통과를 기다린다. 통과가 아니면 여기서 멈춘다 (scripts/ci/await-frontend-gate.sh)
+7. k8s/overlays/oci-arm/kustomization.yaml 의 변경 service entry 만 newTag 갱신
+8. main branch 일 때만 commit-back [skip ci]
    • tag push 는 detached HEAD 라 commit 불가 — 이미지 push 만 수행
 ```
 
