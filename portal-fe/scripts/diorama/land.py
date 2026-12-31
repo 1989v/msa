@@ -481,7 +481,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw','rubble']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]

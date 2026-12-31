@@ -10,7 +10,7 @@
  "only": ["named"],
  "skip": ["way/860922355", "way/860922356", "way/860922354"],
  "halls": {
-  "way/860922352": {"name": "부여 정림사지 석조여래좌상", "w": 26.4, "d": 8.4, "nx": 7, "ny": 3, "mid": 1.12, "roof": "mat", "steps": 0, "turn": -89, "front": "SESESES", "back": "SSSESSS", "side": "SSS", "base": 0.45, "col": 3.5, "over": 1.75, "orn": 0},
+  "way/860922352": {"name": "부여 정림사지 석조여래좌상", "w": 26.4, "d": 8.4, "nx": 7, "ny": 3, "mid": 1.12, "roof": "mat", "steps": 0, "turn": -89, "front": "YEYEYEY", "back": "YYYEYYY", "side": "YYY", "base": 0.45, "col": 3.5, "over": 1.75, "orn": 0},
   "way/1187606887": {"w": 4.6, "d": 3.2, "nx": 1, "ny": 2, "roof": "pal", "steps": 0, "turn": -95, "front": "G", "back": "O", "side": "O", "base": 0.12, "col": 2.7, "over": 1.25, "stair": 0, "orn": 0},
   "extra/jr-mus1": {"bays": [8, 3], "turn": 0, "front": "WNWDDWNW", "back": "WNWWWWNW", "side": "WDW", "name": "정림사지박물관", "roof": "mat", "steps": 0, "arms": false, "bare": true, "stair": 0, "base": 0.45, "col": 4.0, "over": 1.5, "paint": "plain", "wood": "old"},
   "extra/jr-mus2": {"bays": [7, 3], "turn": 90, "front": "WNWWWNW", "back": "WNWWWNW", "side": "WNW", "roof": "mat", "steps": 0, "arms": false, "bare": true, "stair": 0, "base": 0.45, "col": 4.0, "over": 1.5, "paint": "plain", "wood": "old"},
