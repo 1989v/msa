@@ -4,7 +4,8 @@ from shapely import prepare
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union, linemerge
 import hanok as H
-from land import W_
+from land import W_ as ROADS
+W_=dict(ROADS,lane=4.2)
 def house(w,d,thatch=False,gable=False):
     """name and hall for a roof plan. Sizes go down to a step, so houses of one size share one model"""
     w=round(max(3.,int((w+.5)/1.2)*1.2),1); d=round(float(np.clip(int((d+.35)/.9)*.9,2.7,11.7)),1); gable=not thatch and (gable or d<4.4 or w>2.6*d); r=np.random.default_rng(int(w*10)*4000+int(d*10)*2+gable)
@@ -37,10 +38,10 @@ def look(c,w,d,a,ways,side):
 def walks(widths,paths):
     """pavements on both sides of the streets named by id: the outline of each street with its pavements"""
     return [np.array(LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+widths[p['osm']],cap_style='flat',join_style='mitre').exterior.coords) for p in paths if p['osm'] in widths and p['kind'] in W_]
-def plots(quads,paths,zones,walks={},walls=(),seed=5):
+def plots(quads,paths,zones,walks={},walls=(),seed=5,open_=()):
     """street sides where a plot lies open between its houses and no wall of the region stands: ([wall lines], [(x, y, angle) of gates], [trees in the yards])"""
-    r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]+[LineString(q).buffer(2.5) for q in walls]
-    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot])); e=linemerge(e) if e.geom_type!='LineString' else e; lines=[]; gates=[]
+    r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]).buffer(0).difference(unary_union([Polygon(z).buffer(0) for z in open_])); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]+[LineString(q).buffer(2.5) for q in walls]
+    B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot])); e=[g for g in getattr(e,'geoms',[e]) if g.geom_type=='LineString']; e=linemerge(e) if len(e)>1 else e[0] if e else LineString(); lines=[]; gates=[]
     for g in getattr(e,'geoms',[e]):
         n=int(g.length); 
         if g.length<2: continue
@@ -64,3 +65,7 @@ def plots(quads,paths,zones,walks={},walls=(),seed=5):
             p=o.interpolate(float(r.random()),normalized=True)
             if B.distance(p)>1.5 and way.distance(p)>1.1 and Z.contains(p) and all((p.x-t[0])**2+(p.y-t[1])**2>20 for t in trees): trees.append([p.x,p.y,'needleleaved' if r.random()<.3 else 'broadleaved',float(r.uniform(.32,.62))]); break
     return lines,gates,trees
+def earth(lanes,quads,zones):
+    """bare ground of a village on grass: the lanes, and the yards round the houses that run together"""
+    Z=unary_union([Polygon(z) for z in zones]).buffer(0); B=unary_union([Polygon(q).buffer(4.2,join_style='round') for q in quads if Z.contains(Point(np.mean(q,0)))]).buffer(3).buffer(-3); L=unary_union([LineString(l).buffer(W_['lane']/2) for l in lanes]); e=unary_union([B,L]).simplify(.4)
+    return [np.array(g.exterior.coords) for g in getattr(e,'geoms',[e])]

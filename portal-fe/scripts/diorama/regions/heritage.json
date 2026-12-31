@@ -264,25 +264,6 @@
   "face": -90
  },
  {
-  "name": "한국민속촌",
-  "precinct": [
-   "way/392288060"
-  ],
-  "style": "minga",
-  "soil": true,
-  "modern": [
-   "컨벤션센터",
-   "매표소"
-  ],
-  "village": {
-   "max": 420,
-   "share": 1,
-   "thatch": 0.55
-  },
-  "halls": {},
-  "face": -90
- },
- {
   "name": "죽녹원 한옥",
   "precinct": [
    "way/513330739"
