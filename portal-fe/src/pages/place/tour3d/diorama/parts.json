@@ -34,6 +34,9 @@
   "hapgak": ["합각", "合閣", "Gable", "팔작지붕 옆면에 생기는 삼각형 벽입니다.", "The triangular wall on the side of a hip-and-gable roof."],
   "pungpan": ["풍판", "風板", "Wind board", "맞배지붕 옆면에 붙여 비바람을 막는 널빤지입니다.", "Boards on the gable end that keep out wind and rain."],
   "chwidu": ["취두", "鷲頭", "Ridge-end ornament", "용마루 양 끝에 올린 큰 장식 기와입니다. 궁궐처럼 격이 높은 건물에 올립니다.", "The large ornament at each end of the main ridge, used on palace halls."],
+  "bongbun": ["봉분", "封墳", "Burial mound", "흙을 둥글게 쌓아 올리고 잔디를 입힌 무덤입니다.", "A round tomb of heaped earth covered with turf."],
+  "pyohyeong": ["표형분", "瓢形墳", "Gourd-shaped tomb", "두 봉분을 이어 붙여 표주박처럼 보이는 무덤입니다. 남쪽을 먼저 만들고 북쪽을 덧붙였습니다.", "Two joined mounds in the outline of a gourd. The southern one was built first."],
+  "chimi": ["치미", "鴟尾", "Ridge-end tile", "용마루 양 끝에 세운 큰 장식 기와입니다. 통일신라의 큰 건물에 많이 올렸습니다.", "The tall ornament at each end of the main ridge, common on large halls of Unified Silla."],
   "ieong": ["이엉", "", "Thatch", "볏짚을 엮어 지붕에 덮은 것입니다. 해마다 가을걷이가 끝나면 새로 덮습니다.", "Rice straw tied in bundles and laid over the roof, renewed every year after the harvest."],
   "yongmareum": ["용마름", "", "Ridge thatch", "초가지붕 꼭대기에 얹는 ㅅ자 모양의 이엉입니다. 빗물이 지붕 양쪽으로 흐르게 합니다.", "The braid of straw that caps a thatched roof and sheds rain to both sides."],
   "mangwa": ["망와", "望瓦", "Ridge-end tile", "지붕마루 끝을 막아 세운 기와입니다.", "The upright tile that closes the end of a ridge."],
@@ -92,5 +95,11 @@
   "gwangbae": ["광배", "光背", "Halo", "부처의 머리에서 나는 빛을 나타낸 둥근 돌입니다. 석굴암에서는 불상에서 떨어진 뒷벽에 붙였습니다.", "A round stone for the light behind the Buddha's head. At Seokguram it is set in the back wall, apart from the image."],
   "bongto": ["봉토", "封土", "Earth mound", "돌로 쌓은 돔 위를 흙으로 덮은 부분입니다.", "The earth heaped over the stone dome."],
   "seokchuk": ["석축", "石築", "Stone retaining wall", "비탈에 평평한 마당을 만들려고 돌로 쌓은 축대입니다.", "A stone wall that holds up a level court on sloping ground."],
- "sinro": ["신로", "神路", "Spirit way", "모신 왕과 왕비의 혼령이 다니는 길입니다. 어두운 벽돌을 깔아 사람이 걷는 길과 구분했습니다.", "The path kept for the enshrined spirits, laid in dark brick to set it apart from the way people walk."]
+ "sinro": ["신로", "神路", "Spirit way", "모신 왕과 왕비의 혼령이 다니는 길입니다. 어두운 벽돌을 깔아 사람이 걷는 길과 구분했습니다.", "The path kept for the enshrined spirits, laid in dark brick to set it apart from the way people walk."],
+  "pediment": ["페디먼트", "", "Pediment", "지붕 앞에 세운 삼각형 박공입니다. 그리스 신전에서 온 모양으로, 정면 가운데를 돋보이게 합니다.", "A triangular gable over the front. The form comes from Greek temples and marks the middle of the façade."],
+  "voussoir": ["아치 벽돌", "", "Arch bricks", "창과 문 위를 둥글게 받치는 벽돌입니다. 흰 벽돌과 붉은 벽돌을 번갈아 쌓아 무늬를 냈습니다.", "The bricks that curve over a window or door, here laid in alternating red and white."],
+  "dentil": ["톱니 장식띠", "", "Dentil course", "벽돌을 하나씩 걸러 내밀어 톱니처럼 보이게 쌓은 띠입니다. 층과 층 사이를 나눕니다.", "A band of bricks set forward one by one like teeth, dividing one storey from the next."],
+  "porch": ["현관 포치", "", "Entrance porch", "현관 앞에 기둥을 세우고 지붕을 덮은 곳입니다. 비를 피해 드나들 수 있습니다.", "A roof on columns in front of the door, giving shelter on the way in."],
+  "keystone": ["이맛돌", "", "Keystone", "아치 꼭대기에 끼우는 돌입니다. 양쪽에서 밀어 주는 힘을 받아 아치를 고정합니다.", "The stone at the top of an arch, which locks the two sides in place."],
+  "sash": ["오르내리창", "", "Sash window", "창짝을 위아래로 밀어 여는 창입니다.", "A window that opens by sliding its panels up and down."]
 }

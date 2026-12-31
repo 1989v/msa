@@ -661,8 +661,8 @@ def hanbit():
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
 RINGS=('ddp','lens','ring_wall','mass','gallery','villa','mansion','tube','rotunda')
-import works,sights
-MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE,**sights.MAKE}
+import works,sights,masonry
+MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE,**sights.MAKE,**masonry.MAKE}
 def resolve(path,sites,maps):
     """fill position, direction, size and outline of entries that name their source: from=[site, osm id] or [site, east, north]; face = rough direction of the front in degrees"""
     import json; from_=json.load; L=from_(open(path)); C={s['id']:s for s in from_(open(sites))}; D={}
