@@ -1,4 +1,4 @@
-"""site.pkl / near/*.pkl -> welded, quantised buffers for pack.mjs. Vertex 16 B: position u16x3, material u8, random u8, octahedral normal i8x2, sky u8, bounce u8, uv i16x2"""
+"""site.pkl / near/*.pkl -> welded, quantised buffers for pack.mjs. Vertex 16 B: position u16x3, material id in 11 bits, random in the 5 above them, octahedral normal i8x2, sky u8, bounce u8, uv i16x2"""
 import pickle, json, sys, os, glob, numpy as np
 from scipy.spatial.transform import Rotation as Ro
 from parts import MATS
@@ -25,7 +25,7 @@ class Pack:
             elif nm.startswith('facade'): U[w]=x*64
         U3=U.reshape(-1,3,2); q=per[::3]; U3[q]-=(np.floor(U3.min(1)/512)*512)[q][:,None]; U=np.clip(np.round(U3.reshape(-1,2)),-32768,32767).astype(np.int16)
         a=n/np.maximum(np.abs(n).sum(1),1e-9)[:,None]; o=np.where(a[:,2:3]<0,(1-np.abs(a[:,1::-1]))*np.where(a[:,:2]>=0,1,-1),a[:,:2]); g=lambda x:np.clip(np.round(x*63.75)*4,0,255)
-        V=np.zeros(len(p),dtype=[('p','<u2',3),('m','u1'),('r','u1'),('n','i1',2),('a','u1'),('b','u1'),('u','<i2',2)]); V['p']=np.round((p-lo)/k*65535); V['m']=m; V['r']=np.clip(np.round(L['r']*31)*8,0,255); V['n']=np.clip(np.round(o*127),-127,127); V['a']=g(L['vs']); V['b']=g(L['vg']); V['u']=U; return V
+        V=np.zeros(len(p),dtype=[('p','<u2',3),('m','u1'),('r','u1'),('n','i1',2),('a','u1'),('b','u1'),('u','<i2',2)]); V['p']=np.round((p-lo)/k*65535); m=np.asarray(m).astype(int); V['m']=m&255; V['r']=np.clip(np.round(L['r']*31),0,31).astype(int)*8|m>>8; V['n']=np.clip(np.round(o*127),-127,127); V['a']=g(L['vs']); V['b']=g(L['vg']); V['u']=U; return V
     def weld(s,V): w,iv=np.unique(V,return_inverse=True); ix=iv.ravel().astype(np.uint32).reshape(-1,3); return w,ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])]
     def scale(s,e): return 65.535*2 if 20<e<130 else float(max(e*1.0001,1e-4))   # 2 mm steps for a building, finer for a single member
     def mesh(s,name,L,T=None,node=None):

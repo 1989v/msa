@@ -21,7 +21,7 @@ export class Drawing {
     const a = Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2]) || 1;
     let x = n[0] / a, y = n[1] / a;
     if (n[2] < 0) [x, y] = [(1 - Math.abs(y)) * (x >= 0 ? 1 : -1), (1 - Math.abs(x)) * (y >= 0 ? 1 : -1)];
-    this.position.push(p[0], p[1], p[2], (Math.round(paint.random * 255) * 256 + paint.material) / 65535);
+    this.position.push(p[0], p[1], p[2], ((Math.round(paint.random * 255) >> 3) * 2048 + paint.material) / 65535);
     this.normal.push(Math.round(x * 127) + 128, Math.round(y * 127) + 128, Math.round(sky * 255), Math.round(bounce * 255));
     this.uv.push(u, v);
     return this.position.length / 4 - 1;

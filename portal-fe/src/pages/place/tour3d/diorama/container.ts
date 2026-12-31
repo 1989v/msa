@@ -56,7 +56,7 @@ export interface PackHeader {
   city?: number;
   walls?: number;
 }
-/** position: x, y, z and material + random * 256. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
+/** position: x, y, z and the material in the low 11 bits with a random number above it. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
 export interface Corners { position: Uint16Array; normal: Uint8Array; uv: Int16Array }
 /** Per copy: position x, y, z; scale x, y, z; quaternion x, y, z, w. */
 export type Placed = Float32Array;
