@@ -154,9 +154,10 @@ def offshore(L):
     def under(p): return np.array([sum(cv2.pointPolygonTest((q+np.array(l['c'],float)).astype(np.float32).reshape(-1,1,2),(float(a),float(b)),False)>0 for q in l['far'].over['rings'])%2 for l in L for a,b in p],bool).reshape(len(L),-1).any(0)
     def sea(x,y): P_=np.c_[x.ravel(),y.ravel()]; q=[(a.query(P_)[0],*b.query(P_),b.n) for a,b in T_]; return (np.any([(b<a)&(b<220)&(i>1)&(i<n-2) for a,b,i,n in q],0)|under(P_)).reshape(x.shape)
     return sea
-def horizon(S,rel,R,far=FAR,seed=1,sea=None):
+def horizon(S,rel,R,far=FAR,seed=1,sea=None,river=None):
+    """the land beyond the detailed square. river: water mask and height of a river that runs on past the edge, its banks start from the same height"""
     th=np.radians(np.linspace(-180,180,241)); sq=lambda a:R/np.maximum(np.abs(np.sin(a)),np.abs(np.cos(a))); t=np.geomspace(1,far/R,46); TH,Tt=np.meshgrid(th,t,indexing='ij'); r=sq(TH)*Tt; X=r*np.sin(TH); Y=r*np.cos(TH); raw=rel.raw(X,Y)-rel.z0; k=np.clip((Tt-1)/.12,0,1); near=rel.at(np.clip(X,-R-480,R+480),np.clip(Y,-R-480,R+480)); Z=near*(1-k)+np.where((raw>45)|(raw<0),raw,raw*.9)*k
-    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
+    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); Z=Z if river is None else np.where(cv2.dilate(river[0](X,Y).astype(np.uint8),np.ones((3,3),np.uint8))>0,np.minimum(Z,river[1]),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
 def dress(S,mat):
     """gives the mountains round about another material, where a place asks for one"""
     if mat: m=S.g('mount'); m.mat=[I[mat]]*len(m.mat)
@@ -294,7 +295,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern','sprig','palmblade','redblade')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
@@ -345,6 +346,24 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def tufts(S,rel,gr,R,ways,seed=15):
+    """tufts of rough grass beside paths, thick at the edge and thinner farther off. ways: line, dict(n for each metre, reach to either side, size, share of dry ones)"""
+    r=np.random.default_rng(seed)
+    for v in range(4):
+        m=M(); n_=(10,12,9,12)[v]
+        for i in range(n_):
+            a=(i+r.random())/n_*6.28; o=np.array([np.cos(a),np.sin(a),0]); b=o*r.uniform(.02,.17); h=r.uniform(.55,1.); l=o*r.uniform(.10,.46)+[r.normal()*.05,r.normal()*.05,0]; w=np.array([-o[1],o[0],0])*r.uniform(.020,.038); c=b+l*.38+[0,0,h*.66]; e=b+l+[0,0,h*(1-.25*np.linalg.norm(l))]
+            m.add([b-w,b+w,c+w*.75,c-w*.75],[[0,1,2,3]],None,I['reed' if v==3 else 'culm'],r.uniform(.1,.9)); m.add([c-w*.75,c+w*.75,e],[[0,1,2]],None,I['reed' if v==3 or v==2 and i%2 else 'culm'],r.uniform(.4,1.))
+        S.lib[f'tuft{v}']=('m',m)
+    P_=[]
+    for q,t in ways:
+        d=np.linalg.norm(np.diff(q,axis=0),axis=1); L=np.r_[0,np.cumsum(d)]; k=int(L[-1]*t.get('n',3)); s=r.uniform(0,L[-1],k); j=np.clip(np.searchsorted(L,s)-1,0,len(d)-1); u=(q[j+1]-q[j])/np.maximum(d[j],1e-6)[:,None]; o=(t.get('off',1.25)+t.get('reach',9.)*r.random(k)**1.8)*r.choice([-1,1],k); P_.append(np.c_[q[j]+u*(s-L[j])[:,None]+np.c_[-u[:,1],u[:,0]]*o[:,None],t.get('size',.45)*r.uniform(.7,1.45,k),r.random(k)<t.get('dry',.1)])
+    P_=np.concatenate(P_); P_=P_[np.abs(P_[:,:2]).max(1)<R-2]; c=np.clip(((P_[:,0]+R)*gr.f).astype(int),0,gr.hi-1); i=np.clip(((R-P_[:,1])*gr.f).astype(int),0,gr.hi-1); far=np.ones(len(P_),bool)
+    for q,t in ways: far&=np.array([_away(q,p)>t.get('off',1.25)*.9 for p in P_[:,:2]])
+    P_=P_[far&(gr.M['green'][i,c]>0)&(gr.M['road'][i,c]==0)&(gr.M['paved'][i,c]==0)&(gr.M['water'][i,c]==0)]; z=rel.at(P_[:,0],P_[:,1]); kd=np.where(P_[:,3]>0,3,r.choice(3,len(P_),p=[.42,.36,.22])); a=r.random(len(P_))*6.28
+    for v in range(4): S.put(f'tuft{v}',[T((P_[i,0],P_[i,1],z[i]-.04),rz=a[i],s=P_[i,2]) for i in np.nonzero(kd==v)[0]])
+    return len(P_)
+def _away(q,p): a,b=q[:-1],np.diff(q,axis=0); t=np.clip(((p-a)*b).sum(1)/np.maximum((b*b).sum(1),1e-9),0,1); return np.linalg.norm(a+b*t[:,None]-p,axis=1).min()
 def stones(S,rel,zones,seed=12):
     """rounded boulders lying in an outline: [outline or x, y, r; number; smallest; largest; material; how deep they sit]"""
     r=np.random.default_rng(seed); lib={}
@@ -399,14 +418,14 @@ def lotus(S,cuts,spots,near=125.,seed=12):
             m.add(V,[[0,1+j,1+(j+1)%k] for j in range(k)],[[(.5,.5),tuple(e[j]*.5+.5),tuple(e[(j+1)%k]*.5+.5)] for j in range(k)],I['lotuspad'],r.uniform(*tone),True); flat or i%3 or stalk(m,V[0])
         for i in range(flowers): a=r.random()*6.28; q=rad*r.random()**.5; flower(m,np.array([np.cos(a)*q,np.sin(a)*q,.03 if flat else z[1]+r.uniform(.02,.26)]),r.uniform(.10,.13) if flat else r.uniform(.15,.20),not flat and i%3==2)
         return m
-    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
+    for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'nymph{v}']=('m',clump(16,.95,(.075,.155),(.05,.075),int(v<1),True,8)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
     n_=0
     for x,y,kind in spots:
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
-        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind=='pads' else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
+        q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads','nymph':'nymph'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind in('pads','nymph') else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
-            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
+            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=(),town=0):
@@ -485,7 +504,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick','lava']   # field: piled rough stones; lava: the same of dark lava; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]

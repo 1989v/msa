@@ -225,7 +225,7 @@ def plaza(ring,slope,along,fences=(),steps=(),drop=1.1,ground=LAY0):
             for s in(a,b): c=s+o*tr*n/2; box(g,(0,0,0),(.06,tr*n,.30),0,I['deckwood'],.35,T=frame((*c,z-ri*(n+1)/2-.10),(*d,0),unit(np.array([-o[0]*tr*n,-o[1]*tr*n,ri*n])),unit(np.cross((*d,0),np.array([-o[0]*tr*n,-o[1]*tr*n,ri*n])))))
         out.append(S)
     return out[0],out[1],[]
-def boardwalk(rows,ground=LAY0,w=1.7,up=.30,fence=(1,1),tie=()):
+def decktrail(rows,ground=LAY0,w=1.7,up=.30,fence=(1,1),tie=()):
     """narrow timber walks laid over the moor, with a fence on both sides. tie: heights given for the first and last point of each walk, or null"""
     from scipy.ndimage import gaussian_filter1d
     out=[]; zg=lay(ground)
@@ -280,7 +280,7 @@ def stonecairn(r=3.1,h=6.1,text='간월재'):
         box(g,(.03,.02,h+.16),(.22,.17,.46),.03,I['stone'],.8,T=T(rx=.05,ry=-.06)); y=-r*.985
         A=T((.35,y-.14,.86),rx=-.18); q_=np.array([(-.37,-.86),(.37,-.86),(.39,.10),(.34,.42),(.20,.60),(-.04,.63),(-.26,.52),(-.38,.22)]); sheet(g,A,q_,'cleanwhite',.55); n=len(q_); g.add(np.r_[np.c_[q_[:,0],np.zeros(n),q_[:,1]],np.c_[q_[:,0],np.full(n,.5),q_[:,1]]]@A[:3,:3].T+A[:3,3],[[(j+1)%n,j,n+j,n+(j+1)%n] for j in range(n)],None,I['stone'],.7); fine and write(g,A,text,lambda i:(0,.30-.34*i,0.),.27,'blackmetal',.14,.02); out.append(S)
     return out[0],out[1],[pt('cairnstone',.35,-r-.2,.9),pt('cairn',0,-r*.8,h*.55)]
-def rubble(at,ground=LAY0,seed=4,mats=('limestone','limestone','limestone','stone','stucco','bluestone')):
+def loosestones(at,ground=LAY0,seed=4,mats=('limestone','limestone','limestone','stone','stucco','bluestone')):
     """broken stones strewn on the ground: outlines with a number, a smallest and a largest size"""
     from scipy.spatial import ConvexHull
     from shapely.geometry import Polygon,Point
@@ -292,8 +292,8 @@ def rubble(at,ground=LAY0,seed=4,mats=('limestone','limestone','limestone','ston
             if not A.contains(Point(p)): continue
             k+=1; e=a*(b/a)**(r.random()**1.8); V=r.normal(size=(11,3)); V/=np.linalg.norm(V,axis=1)[:,None]; V=V*r.uniform(.8,1.1,(11,1))*[e*.62,e*.45,e*.34]; t=r.random()*6.28; V=V@np.array([[np.cos(t),np.sin(t),0],[-np.sin(t),np.cos(t),0],[0,0,1]])+[*p,float(z(*p))+e*.12]; q=ConvexHull(V); c=V.mean(0); mt=I[mats[int(r.integers(len(mats)))]]; g.add(V,[[int(i) for i in (f if (np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])@(V[f].mean(0)-c))>0 else f[::-1])] for f in q.simplices],None,mt,float(r.uniform(.1,.95)))
     return S,None,[]
-def pillars(stones,seed=5,mat='crag'):
-    """outcrop split into upright columns: x, y, z of the foot, width, depth, height, turn in degrees. Each block falls apart into a handful of leaning pillars of unequal height"""
+def stoneposts(stones,seed=5,mat='crag'):
+    """outcrop split into upright columns: x, y, z of the foot, width, depth, height, turn in degrees. Each block falls apart into a handful of leaning stoneposts of unequal height"""
     from scipy.spatial import Voronoi
     from shapely.geometry import Polygon,box as rect
     out=[]
@@ -349,4 +349,4 @@ def shelter(w=17.,d=10.6,h=7.4):
         if fine: [box(g,(x,-d/2+.485,4.98),(.018,.012,4.0),0,I['timber'],.3) for x in np.arange(-2.2+1.2,x1-3.3,1.2)]; [box(g,((-2.2+x1-3.2)/2,-d/2+.485,z),(x1-1.0,.012,.018),0,I['timber'],.3) for z in(4.2,5.6)]
         out.append(S)
     return out[0],out[1],[pt('refuge',1.5,-d/2-.2,4.6)]
-MAKE=dict(rubble=rubble,alpinerest=alpinerest,restdeck=restdeck,round_tables=round_tables,benches=benches,plaza=plaza,boardwalk=boardwalk,sleepers=sleepers,stonecairn=stonecairn,pillars=pillars,noticeboards=noticeboards,windarch=windarch,shelter=shelter)
+MAKE=dict(loosestones=loosestones,alpinerest=alpinerest,restdeck=restdeck,round_tables=round_tables,benches=benches,plaza=plaza,decktrail=decktrail,sleepers=sleepers,stonecairn=stonecairn,stoneposts=stoneposts,noticeboards=noticeboards,windarch=windarch,shelter=shelter)
