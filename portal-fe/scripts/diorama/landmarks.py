@@ -816,6 +816,7 @@ import memorial; MAKE.update(memorial.MAKE)
 import market; MAKE.update(market.MAKE)
 import clinic; MAKE.update(clinic.MAKE)
 import mounds; MAKE.update(mounds.MAKE)
+import expo; MAKE.update(expo.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))

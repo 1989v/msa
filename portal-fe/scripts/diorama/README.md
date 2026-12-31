@@ -66,6 +66,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `dongnim.py` | 독립문과 공원 시설: 돌을 한 장씩 쌓은 아치문(`arch1897`), 문기둥 주초, 계단식 못(`pools`), 디딤돌과 발자국 동판, 갓등, 줄 말뚝, 인물 동상과 부조 벽, 목조 안내소, 상자 다리 고가도로(`viaduct`), 벌어진 정원 소나무(`spreadpine`), 경계석(`kerbs`), 비탈길(`ramp`), 넓은 돌계단(`broadsteps`) |
 | `memorial.py` | 독립기념관의 겨레의 집, 겨레의 탑, 전시관, 원형극장, 태극기 마당, 야외 전시물 |
 | `market.py` | 장터. `goods`(진열대와 간판, 칸막이, 등), `shades`(기둥에 맨 천 그늘막), `hipped_shop`(유리문 가게), `name_stone`(이름을 새긴 바위), `pedlar` `singer`(석상과 금빛 상), `network_arch`(두 색 아치교), `girder_bridge`(교각이 있는 도로 다리) |
+| `expo.py` | 엑스포과학공원. 한빛탑(`science_tower`), 원형 마당, 유리 용마루 전시장, 엑스포기념관, 유리 돛, 물결 지붕 전시관, 얇은 물막이 덮인 줄무늬 광장(`stripe_plaza`, 비치는 면은 `wetpave` 와 구역의 `channels`), 천 그늘막, 전시장, 태양광 주차장, 엑스포다리 |
 | `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
 | `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
