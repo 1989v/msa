@@ -16,5 +16,6 @@
  "face": -90,
  "mud": true,
  "homes": true,
- "tie": true
+ "tie": true,
+ "shut": true
 }
