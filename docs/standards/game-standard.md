@@ -111,7 +111,7 @@
 | G 번호가 가리키는 세부 규칙, 폰 발열, 가상패드 치수, 기술 도입 | `docs/standards/game-cleanroom-pipeline.md` 에서 그 번호만 |
 | 장르가 정해졌다 | `docs/standards/game-cleanroom-presets.md` 에서 그 장르만 |
 | 증상은 보이는데 원인을 모르겠다 | `docs/standards/game-cleanroom-pitfalls.md` 의 표 |
-| 그림을 직접 그리거나 에셋을 고른다 | `docs/conventions/game-art-baseline.md` |
+| 그림·에셋을 고른다 | `docs/conventions/game-art-baseline.md`. 3D 배경 재질·소품은 [Fab 무료 여부·사용권·웹 배포](fab-assets.md) 확인 |
 | 키보드와 가상패드 배치 | `docs/conventions/game-input-standard.md` |
 | 3D 야외 지형, 물, 동굴 | `docs/standards/game-terrain-generation.md` |
 | 다른 사람과 온라인으로 붙는다 | `docs/standards/online-versus-lobby.md` |
