@@ -820,7 +820,7 @@ import garden; MAKE.update(garden.MAKE)
 import cape; MAKE.update(cape.MAKE)
 import mounds; MAKE.update(mounds.MAKE)
 import expo; MAKE.update(expo.MAKE)
-import namisum; MAKE.update(namisum.MAKE)
+import namisum,namivillage; MAKE.update(namisum.MAKE); MAKE.update(namivillage.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))
