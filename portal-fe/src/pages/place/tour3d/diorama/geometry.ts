@@ -44,8 +44,8 @@ function joinedGeometry(pack: Pack, mesh: PackMesh): THREE.BufferGeometry {
 }
 /** Land drawn from its heights. The formulas for x and y are those of land.py `ground_mesh` and `horizon`. */
 function terrainGeometry(pack: Pack, mesh: PackMesh, radius: number): THREE.BufferGeometry {
-  const { rows, columns, far } = mesh.grid!, steps = pack.heights(mesh), n = rows * columns;
-  const position = new Float32Array(n * 4), normal = new Float32Array(n * 4), sum = new Float32Array(n * 3), index = new Uint16Array((rows - 1) * (columns - 1) * 6);
+  const { rows, columns, far } = mesh.grid!, steps = pack.heights(mesh), land = rows * columns, n = land + (far ? columns : 0);
+  const position = new Float32Array(n * 4), normal = new Float32Array(n * 4), sum = new Float32Array(n * 3), index = new Uint16Array((rows - (far ? 0 : 1)) * (columns - 1) * 6);
   for (let row = 0, k = 0; row < rows; row++) for (let column = 0; column < columns; column++, k++) {
     const o = k * 4, turn = (column / (columns - 1)) * 2 * Math.PI - Math.PI, out = far ? (far / radius) ** (row / (rows - 1)) : 1;
     const reach = far ? (radius / Math.max(Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn)))) * out : 0;
@@ -54,8 +54,10 @@ function terrainGeometry(pack: Pack, mesh: PackMesh, radius: number): THREE.Buff
     position[o + 2] = steps[k] * mesh.s * out + mesh.lo[2];
     position[o + 3] = mesh.paint! / 65535;
   }
-  for (let row = 0, at = 0; row < rows - 1; row++) for (let column = 0; column < columns - 1; column++) {
-    const a = row * columns + column, b = a + columns;
+  // One more ring under the edge of the ground, so that no sky shows through the seam from either side.
+  for (let k = land; k < n; k++) position.set([position[(k - land) * 4] * 0.985, position[(k - land) * 4 + 1] * 0.985, position[(k - land) * 4 + 2] - 0.3, mesh.paint! / 65535], k * 4);
+  for (let row = far ? -1 : 0, at = 0; row < rows - 1; row++) for (let column = 0; column < columns - 1; column++) {
+    const b = (row + 1) * columns + column, a = row < 0 ? land + column : b - columns;
     // Hills wind the other way round, as land.py builds them; the surface is drawn from both sides.
     for (const corner of far ? [b, b + 1, a + 1, b, a + 1, a] : [a, b, b + 1, a, b + 1, a + 1]) index[at++] = corner;
   }
