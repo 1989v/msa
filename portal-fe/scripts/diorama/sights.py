@@ -553,10 +553,10 @@ def fences(paths,h=1.2,mat='pine'):
     S=H.Scene(); g=S.g('b')
     for p in paths: s,C,d,N=run(p,2.6); parapet(g,C,h,mat,1,(.92,.5),.06,4)
     return S,None,[]
-def sailboat(l=9.,sail=True):
-    """flat-bottomed river boat with a brown cloth sail"""
+def sailboat(l=9.,sail=True,cloth='mud'):
+    """flat-bottomed river boat with a cloth sail"""
     S=H.Scene(); g=S.g('b'); u=np.linspace(-1,1,13); w=lambda q:1.25*(1-np.abs(q)**3.2*.62); z=lambda q:.25+.55*np.abs(q)**2.4; A=np.array([[(q*l/2,s*w(q)*k,z(q)*(1 if k==1 else 0)+(-.25 if k<1 else .35)) for q in u] for s,k in((-1,1),(-1,.72),(1,.72),(1,1))]); [face(g,A[i:i+2],'pine',(0,a,b)) for i,a,b in((0,-1,-.2),(1,0,-1),(2,1,-.2))]; face(g,A[1:3]+[0,0,.16],'wood',UP); [box(g,(x,0,.42),(.3,2.1,.08),0,I['pine']) for x in(-2.6,0,2.6)]
-    if sail: rod(g,(.4,0,0),(.4,0,7.2),.09,'pine',8); P_=np.array([[(.4+.10*np.sin(v*3.1)+(.55*np.sin(v*np.pi)),y,1.5+v*5.2) for y in np.linspace(-1.9,1.9,6)] for v in np.linspace(0,1,8)]); face(g,P_,'mud',(1,0,0)); face(g,P_-[.03,0,0],'mud',(-1,0,0)); [rod(g,(.42+.55*np.sin(v*np.pi),-2.,1.5+v*5.2),(.42+.55*np.sin(v*np.pi),2.,1.5+v*5.2),.05,'pine',5) for v in np.linspace(0,1,6)]
+    if sail: rod(g,(.4,0,0),(.4,0,7.2),.09,'pine',8); P_=np.array([[(.4+.10*np.sin(v*3.1)+(.55*np.sin(v*np.pi)),y,1.5+v*5.2) for y in np.linspace(-1.9,1.9,6)] for v in np.linspace(0,1,8)]); face(g,P_,cloth,(1,0,0)); face(g,P_-[.03,0,0],cloth,(-1,0,0)); [rod(g,(.42+.55*np.sin(v*np.pi),-2.,1.5+v*5.2),(.42+.55*np.sin(v*np.pi),2.,1.5+v*5.2),.05,'pine',5) for v in np.linspace(0,1,6)]
     return S,None,[]
 def skypath(path,legs=9.,w=3.,color='white',ring=0.):
     """viewing walk on tall steel legs; path points carry their height. ring: radius of the round deck at its end"""
@@ -623,7 +623,7 @@ def lilypads(at,seed=4):
         for _ in range(int(R*R*np.pi*k/.42)):
             q,t=R*r.random()**.5,r.uniform(0,6.283); e=r.uniform(.26,.46); a=np.arange(7)/7*2*np.pi+t; c=np.array([x+q*np.cos(t)*r.uniform(.8,1.2),y+q*np.sin(t)*.72,.05+r.uniform(0,.03)]); g.add(np.c_[c[0]+np.cos(a)*e,c[1]+np.sin(a)*e,np.full(7,c[2])],[list(range(7))],None,I['leaf2' if r.random()<.04 else 'lawn'],r.random())
     return S,None,[]
-def riverwall(path,on,wall,top,foot,rock,door=None,water=0.,share=.6,seed=5,every=4.3,cut=None):
+def riverwall(path,on,wall,top,foot,rock,door=None,water=0.,share=.6,seed=5,every=4.3,cut=None,tiers=((.02,.27,5.2),(.30,.52,5.8),(.56,.80,6.4),(.80,1.,7.4)),dip=(.02,.12)):
     """fortress wall over a river bluff, running along +x with the water on the -y side. path and on: waterline, on being the stretch where the bank is too low to need the terrain cut back; wall: line of the outer wall face; top, foot, rock: [x, height] of the walk, the wall foot and the brow of the rocks; door: x of a postern with a stair down to the rocks; cut: line in front of which the terrain is lowered, longer than the rocks because the step fades out over 40 m at both ends"""
     toe=np.array([*path,*on],float); wl=np.array(wall,float); y_=lambda q,X:np.interp(X,np.array(q,float)[:,0],np.array(q,float)[:,1]); X=np.arange(wl[0,0],wl[-1,0]+.1,1.25); X[-1]=wl[-1,0]; r=np.random.default_rng(seed)
     a,b=y_(toe,X),y_(wl,X); m=a+(b-a)*share; zt,zf,zr=y_(top,X),y_(foot,X),y_(rock,X); S=H.Scene(); g=S.g('b')
@@ -631,11 +631,11 @@ def riverwall(path,on,wall,top,foot,rock,door=None,water=0.,share=.6,seed=5,ever
     def block(c,w,d,h,rz,dip):   # one joint block: squared plan, worn edges, bedding planes that dip along the bank
         e=np.linspace(0,2*np.pi,21); f=lambda q:np.sign(q)*np.abs(q)**.5; j=gaussian_filter1d(r.normal(size=(7,21)),1.2,axis=1,mode='wrap')*.055; j[:,-1]=j[:,0]; W=T(c,rz=rz)@T((0,0,0),ry=dip)
         P_=np.stack([np.c_[f(np.cos(e))*w/2*(k+j[i]),f(np.sin(e))*d/2*(k+j[i]),np.full(21,z*h)+j[(i+3)%7]*h*(.5 if z>.5 else 0)] for i,(k,z) in enumerate(((1.02,-.5),(1.04,.2),(.97,.52),(1.0,.56),(.96,.88),(.80,1.),(0,1.03)))]); P_=P_@W[:3,:3].T+W[:3,3]; face(g,P_,'cliff',away(P_,(*c[:2],c[2]-h*.2)))
-    for k,(t,q,w0) in enumerate(((.02,.27,5.2),(.30,.52,5.8),(.56,.80,6.4),(.80,1.,7.4))):
+    for k,(t,q,w0) in enumerate(tiers):
         x=X[0]+r.uniform(0,2)
         while x<X[-1]:
             w=w0*r.uniform(.5,1.35); A,B_,z=np.interp(x,X,a),np.interp(x,X,m),np.interp(x,X,zr)-water; hh=z*(.42 if k<3 else .56)
-            if z>1.6*k: block((x,A+(B_-A)*t+1.2+r.normal()*.45,water+z*q-hh+(-.25 if k==3 else r.normal()*.25)),w*1.10,min((B_-A)*.42+1.,5.2),hh,r.normal()*.10+np.arctan2(np.interp(x+1,X,a)-np.interp(x-1,X,a),2)*.7,r.uniform(.02,.12))
+            if z>1.6*k: block((x,A+(B_-A)*t+1.2+r.normal()*.45,water+z*q-hh+(-.25 if k==3 else r.normal()*.25)),w*1.10,min((B_-A)*.42+1.,5.2),hh,r.normal()*.10+np.arctan2(np.interp(x+1,X,a)-np.interp(x-1,X,a),2)*.7,r.uniform(*dip))
             x+=w
     for _ in range(int((X[-1]-X[0])/2.2)): x=r.uniform(X[0],X[-1]); w=r.uniform(.7,2.); block((x,np.interp(x,X,a)-r.uniform(-.4,1.0),water-.3),w,w*r.uniform(.6,1),w*r.uniform(.35,.7)+.3,r.random()*3,0)
     n=lambda k:(lambda w:w/w.std())(gaussian_filter(r.normal(size=(7,len(X))),k)); u=np.linspace(0,1,7)[:,None]; bump=n((1.2,2.5))*.28*np.sin(np.pi*u); P_=np.stack([np.broadcast_to(X,(7,len(X))),m-1.9+(b+.6-m+1.9)*u,zr-.35+(zf-zr+.35)*u**.85+bump],2); face(g,P_,'lawn',UP,smooth=True)

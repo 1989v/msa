@@ -162,7 +162,13 @@ class Ground:
             z=np.zeros_like(sand); cv2.fillPoly(z,[P(circle(*q) if len(q)==3 and np.ndim(q)==1 else np.array(q,float))],1,cv2.LINE_8,4); z=(z>0)&(sand>0)&(M['lane']==0)&(M['paved']==0)&(M['road']==0); M['green'][z]=1; M['soil'][z]=0
         for q in earth: z=[P(np.asarray(q,float))]; [cv2.fillPoly(M[k],z,v,cv2.LINE_8,4) for k,v in(('green',0),('forest',0),('meadow',0),('soil',1))]   # swept earth where woodland seen from space covers a courtyard
         for q in slab: z=[P(np.asarray(q,float))]; [cv2.fillPoly(M[k],z,v,cv2.LINE_8,4) for k,v in(('paved',1),('soil',0),('green',0),('forest',0))]   # paving on earth shows field stones, here cut slabs
-        s.M=M; s.f=f; s.hi=hi; s.planes()
+        s.M=M; s.laid=(earth,slab); s.f=f; s.hi=hi; s.planes()
+    def relay(s):
+        """swept earth and paving laid again where a modelled cliff has turned the ground behind it to grass"""
+        P=lambda q:np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*s.f*16).astype(np.int32); M=s.M
+        for Q,on in zip(s.laid,('soil','paved')):
+            for q in Q: [cv2.fillPoly(M[k],[P(np.asarray(q,float))],int(k==on),cv2.LINE_8,4) for k in('green','forest','meadow','soil','paved')]
+        s.planes()
     def planes(s):
         sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]&(1-s.M['pond']) if k=='water' else s.M[k]) for k in('road','green','water','paved','soil')]   # a dressed pond has a surface of its own
     def hit(s,k,x,y): i=np.clip(((s.R-np.asarray(y))*s.f).astype(int),0,s.hi-1); j=np.clip(((np.asarray(x)+s.R)*s.f).astype(int),0,s.hi-1); return s.M[k][i,j]>0

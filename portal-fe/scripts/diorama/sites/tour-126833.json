@@ -11,5 +11,6 @@
  "still": true,
  "skip": [
   "way/458958229"
- ]
+ ],
+ "relay": true
 }
