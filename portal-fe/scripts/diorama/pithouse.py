@@ -2,7 +2,8 @@
 palisades, bronze people at work, a low museum under seamed metal roofs, plastic greenhouses.
 Makers follow landmarks.py: local axes front = -Y, x right, z up, metres, returning (far, near, parts)."""
 import numpy as np, hanok as H
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter,map_coordinates
+from scipy.interpolate import PchipInterpolator
 from kit import *
 from parts import I
 from masonry import poly,quad,bump,wall,hole
@@ -11,11 +12,11 @@ pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 E4=np.eye(4); UP3=np.array([0,0,1.])
 turned=lambda x,y,a,z=0:T((x,y,z),rz=np.radians(a))
 # ---------------------------------------------------------------- straw
-def straws(w=.62,l=.42,n=21,lift=.05,seed=1,mat='thatch',wide=(.014,.029)):
+def straws(w=.62,l=.42,n=21,lift=.05,seed=1,mat='thatch',wide=(.014,.029),tone=(.04,.96)):
     """ends of straw along the lower edge of a course: root on the line y=0, hanging down -Z, standing off along +Y"""
     r=np.random.default_rng(seed); m=M()
     for x in np.linspace(-w/2,w/2,n):
-        x+=r.normal()*w/n; a=r.uniform(*wide); L=l*r.uniform(.45,1.12); d=r.normal()*.055; o=lift*r.uniform(.15,1.25); k=r.uniform(.04,.96)
+        x+=r.normal()*w/n; a=r.uniform(*wide); L=l*r.uniform(.45,1.12); d=r.normal()*.055; o=lift*r.uniform(.15,1.25); k=r.uniform(*tone)
         m.add([(x+a,.012,.05),(x-a,.012,.05),(x+d*.5-a*.8,o*.75,-L*.55),(x+d*.5+a*.8,o*.75,-L*.55),(x+d,o*.8,-L)],[[0,1,2,3],[3,2,4]],[[(x,0),(x+2*a,0),(x+2*a,.3),(x,.3)],[(x,.3),(x+2*a,.3),(x+a,.6)]],I[mat],k)
     return m
 def bundle(g,a,b,r,ties=4,n=9,seed=1,lite=False):
@@ -33,103 +34,96 @@ def twigdoor(g,W,x,z0,w,h,y,seed=2,lite=False):
     for u in V: rod(g,tr((u,y+.01,z0)),tr((u+r.normal()*.01,y+.01,z0+h)),.018,'oldbark',4)
     for i,z in enumerate(np.arange(z0+.05,z0+h-.03,.062)):
         P=[(u,y-.018*(-1)**(i+k),z+r.normal()*.008) for k,u in enumerate(np.r_[x-w/2,(V[1:]+V[:-1])/2,x+w/2])]; [rod(g,tr(p),tr(q),r.uniform(.011,.017),'oldbark' if r.random()<.7 else 'bark',3) for p,q in zip(P[:-1],P[1:])]
-class Cone:
-    """round straw roof that comes down to the ground: r and h as built, a slight belly, dents left by the thatcher"""
-    def __init__(s,r,h,seed,belly=.07,n=64,k=40):
-        s.r,s.h=r,h; s.belly=belly; q=np.random.default_rng(seed); f=lambda a,b:(lambda v:v/v.std())(gaussian_filter(q.normal(size=(k,n)),(a,b),mode=('nearest','wrap'))); s.N=f(5,5)*.030*r/3.5+f(1.6,2.)*.012; s.n=n; s.k=k
-    def rad(s,t): return s.r*((1-t)+s.belly*4*t*(1-t)*.5)
-    def at(s,a,t,off=0.):
-        """points at angle a and share t of the height, off metres out of the slope"""
-        a,t=np.broadcast_arrays(np.asarray(a,float),np.asarray(t,float)); i=np.clip(t,0,.999)*(s.k-1); j=(a/(2*np.pi)*s.n)%s.n; i0,j0=i.astype(int),j.astype(int); u,v=i-i0,j-j0; N=s.N; i1=np.minimum(i0+1,s.k-1); j1=(j0+1)%s.n; w=(N[i0,j0%s.n]*(1-u)+N[i1,j0%s.n]*u)*(1-v)+(N[i0,j1]*(1-u)+N[i1,j1]*u)*v
-        sl=np.arctan2(s.h,s.r); o=w+off; R=s.rad(t)+o*np.sin(sl); return np.stack([R*np.cos(a),R*np.sin(a),s.h*t+o*np.cos(sl)],-1)
-    def frame(s,a,t,off=0.):
-        p=s.at(a,t,off); up=s.at(a,min(t+.02,1.),off)-s.at(a,max(t-.02,0.),off); up/=np.linalg.norm(up); x=np.array([np.sin(a),-np.cos(a),0]); return frame(p,x,np.cross(up,x),up)
 def mottled(g,n,q,lo=.12,hi=.88):
     """give each of the last n faces its own tone, as clumps of old and new straw have"""
     g.rnd[-n:]=[float(v) for v in q.uniform(lo,hi,n)]
-def thatched(S,g,c,top=.86,step=.33,lite=False,seed=1,skip=None):
-    """courses of straw with loose lower edges, each tied down by a rope that sags between its knots. skip(p): leave out loose ends there"""
-    q=np.random.default_rng(seed); L=np.hypot(c.r,c.h); n=9 if lite else max(6,int(round(L*top/step))); step=L*top/n; K=np.linspace(0,top,n+1); A=np.linspace(0,2*np.pi,c.n+1); R=c.r*.6; free=skip or (lambda p:False)
+class Roof:
+    """straw thrown over a ring of poles down to the ground. The foot is a circle that runs forward and lifts over the door, so cone and hood are one skin.
+    p: angle from the door, t: share of the way from the foot to the tip"""
+    def __init__(s,r,h,out,wo,zc,seed,belly=.05):
+        x=1.50*wo; y=np.sqrt((r+out*.4)**2-x*x); e=1.55; A0,R0=np.arctan2(x,y),r+out*.4
+        F=[(0,0,-(r+out),zc),(.17,.52*wo,-(r+out)+.01,zc*.985),(.35,.92*wo,-(r+out)+.05,zc*.90),(.52,1.16*wo,-(r+out)*.6-.4*y+.02,zc*.55),(.70,x,-y,-.06)]
+        for v in(.25,.5,.75): k=A0+(e-A0)*v; R=R0+(r-R0)*v; F+=[(.70+(e-.70)*v,R*np.sin(k),-R*np.cos(k),-.06)]
+        F+=[(p,r*np.sin(p),-r*np.cos(p),-.06) for p in np.linspace(e,np.pi,14)]
+        F=np.array(F); s.f=[PchipInterpolator(F[:,0],F[:,i]) for i in(1,2,3)]; s.r,s.h,s.belly,s.edge=r,h,belly,.70
+        q=np.random.default_rng(seed); f=lambda a,b:(lambda v:v/v.std())(gaussian_filter(q.normal(size=(40,64)),(a,b),mode=('nearest','wrap'))); s.N=f(5,5)*.026*r/3.5+f(1.6,2.)*.012
+    def foot(s,p):
+        p=(np.asarray(p,float)+np.pi)%(2*np.pi)-np.pi; q=np.abs(p); return np.stack([s.f[0](q)*np.where(p<0,-1,1),s.f[1](q),s.f[2](q)],-1)
+    def at(s,p,t,off=0.):
+        p,t=np.broadcast_arrays(np.asarray(p,float),np.asarray(t,float)); B=s.foot(p); C=np.stack([.05*np.sin(p),-.05*np.cos(p),p*0+s.h],-1); sl=np.arctan2(s.h,s.r); n=np.stack([np.sin(p)*np.sin(sl),-np.cos(p)*np.sin(sl),p*0+np.cos(sl)],-1)
+        w=map_coordinates(s.N,[np.atleast_1d(np.clip(t,0,1)*39),np.atleast_1d((p/(2*np.pi)*64)%64)],order=1,mode='wrap').reshape(p.shape)+off+s.belly*s.r*4*np.clip(t,0,1)*(1-np.clip(t,0,1))
+        k=np.clip(t/.75,0,1); B[...,2]=-.06+(B[...,2]+.06)*(1-k*k*(3-2*k)); return B*(1-t[...,None])+C*t[...,None]+n*w[...,None]   # the hood runs nearly level into the cone and is lost in it higher up
+    def level(s,z,off=0.,sag=.03,n=96):
+        """line round the roof at one height, between its knots a little lower; below the brow it stops at the door"""
+        p=np.linspace(0,2*np.pi,n+1); T_=np.linspace(0,1,40); out=[]
+        for i,a in enumerate(p):
+            Z=s.at(T_*0+a,T_,off)[:,2]; k=z-sag*abs(np.sin(i*np.pi/6))
+            out.append(s.at(a,float(np.interp(k,Z,T_)),off) if k>Z[0]+.02 else None)
+        q=[v for v in out if v is not None]; return np.array(q)
+    def frame(s,p,t,off=0.,yaw=0.):
+        """x across the slope, y out of it, z up it"""
+        o=s.at(p,t,off); up=s.at(p,min(t+.03,1.),off)-s.at(p,max(t-.03,0.),off); up/=np.linalg.norm(up); x=s.at(p-.03,t,off)-s.at(p+.03,t,off); x-=up*(x@up); x/=np.linalg.norm(x); y=np.cross(up,x); return frame(o,x*np.cos(yaw)+up*np.sin(yaw),y,up*np.cos(yaw)-x*np.sin(yaw))
+def strewn(S,g,c,top,step=.36,lite=False,seed=1):
+    """long straw laid down the slope, held by ropes that run round it one above the other"""
+    q=np.random.default_rng(seed); L=np.hypot(c.r,c.h); n=6 if lite else int(round(L*top/step)); K=np.linspace(0,top,n+1); e=c.edge*1.15; A=np.r_[np.linspace(-e,e,13 if lite else 33),np.linspace(e,2*np.pi-e,24 if lite else 58)[1:]]; m=len(A)-1; R=c.r*.6
     for k,(u,v) in enumerate(zip(K[:-1],K[1:])):
-        jag=q.normal(size=c.n+1)*(.022 if lite else .012); jag[-1]=jag[0]; low=np.full(c.n+1,-.10/c.h) if k==0 else u-(.07+np.abs(jag)*2)/L; rows=[c.at(A,low,.052+jag),c.at(A,np.full_like(A,u+.05/L),.060+jag*.5),c.at(A,np.full_like(A,(u+v)/2),.030),c.at(A,np.full_like(A,v+.02),.004)]; U=(0,.1,.1+step/2,.1+step)
-        if lite: low=low if k==0 else low-(np.arange(c.n+1)%2)*.11/L; rows,U=[c.at(A,low,.050+jag),c.at(A,np.full_like(A,v+.02),.0)],(0,step)
-        uv=np.stack([np.stack([A*R,np.full(len(A),x)],1) for x in U])+[q.random()*3,q.random()*3]; grid(g,np.stack(rows),I['oldstraw'],uv=uv,rnd=.55 if lite else q.uniform(.30,.62),smooth=not lite,flip=True); lite and mottled(g,c.n,q)
-        if k: grid(g,np.stack([c.at(A,low+.01,-.03),rows[0]]),I['oldstraw'],uv=np.stack([np.stack([A*R,A*0+x],1) for x in(0,.05)]),rnd=.3 if lite else .02,flip=True)
+        jag=q.normal(size=m+1)*.012; jag[-1]=jag[0]; low=A*0+(0 if k==0 else u-.05/L); T_=[low,A*0+(u+v)/2,A*0+v+.012]; d=c.at(A,A*0+u+.02)-c.at(A,A*0+u); lip=np.clip((d[:,2]/np.linalg.norm(d,axis=1)-.25)/.35,.12,1); O=[(.032+jag)*lip,(.026+jag*.5)*lip,.004*lip]   # where the hood is level a raised edge would show the gap under it
+        if lite: T_,O=[T_[0],T_[2]],[O[0],O[2]]
+        uv=np.stack([np.stack([A*R,np.full(m+1,x)],1) for x in(0,step/2,step)[:len(T_)]])+[q.random()*3,q.random()*3]; grid(g,np.stack([c.at(A,t,o) for t,o in zip(T_,O)]),I['oldstraw'],uv=uv,rnd=.55 if lite else q.uniform(.38,.62),smooth=not lite,flip=True); lite and mottled(g,m,q,.25,.8)
         if lite: continue
-        m=max(6,int(round(2*np.pi*c.rad((u+v)/2)/.50))); X=[W for i in range(m) for W in(c.frame((i+q.random()*.6)/m*2*np.pi,max(u+q.uniform(-.05,.09)/L,.02),.055)@T(rz=0,s=(1,q.uniform(.7,1.5),q.uniform(.8,1.25))),) if not free(W[:3,3])]; [S.put(f'straw{j}',X[j::3]) for j in range(3) if X[j::3]]
-        # the rope lies in the middle of the course
-        B=np.linspace(0,2*np.pi,max(24,int(c.rad(u)*2*np.pi/.26))+1); kn=4; sag=np.abs(np.sin(np.arange(len(B))*np.pi/kn))*.035; sag[-1]=sag[0]; P=c.at(B,np.full_like(B,(u*.45+v*.55))-sag/L,.066); sweep(g,[(-.010,-.010),(.010,-.010),(.0,.012)],P,I['bark'],up=(0,0,1),cap=False,rnd=.55)
-def capped(S,g,z,r,h,lite,seed=1):
-    """hat of straw tied over the smoke hole: a steeper little cone whose brim stands off the roof, gathered into a tip"""
-    N=9 if lite else 30; q=np.random.default_rng(seed); pr=[(r*.45,z+.12),(r*.98,z-.14),(r*1.05,z-.02),(r*.66,z+h*.32),(r*.36,z+h*.60),(r*.15,z+h*.82),(r*.18,z+h*.90),(r*.04,z+h)]; lathe(g,pr,N,I['oldstraw'],rnd=.40)
-    if lite: return
-    sl=np.arctan2(h*.60,r*.66)
-    for t,k in((-.04,1.07),(.08,.95),(.22,.79),(.38,.61),(.54,.43),(.92,.19)):
-        R=r*k; n=max(6,int(2*np.pi*R/.26)); X=[]
-        for i in range(n): a=(i+q.random()*.5)/n*2*np.pi; up=np.array([-np.cos(a)*np.cos(sl),-np.sin(a)*np.cos(sl),np.sin(sl)]); x=np.array([np.sin(a),-np.cos(a),0]); f=q.uniform(.75,1.2)*(.45 if t>.9 else 1); X.append(frame((R*np.cos(a),R*np.sin(a),z+h*t+.02),x,np.cross(up,x),up)@T(s=(.62*f,1.6,.72*f)))
+        sweep(g,[(-.011,-.012),(.011,-.012),(.0,.014)],c.level(c.h*(u*.5+v*.5),.078),I['oldstraw'],up=(0,0,1),cap=False,rnd=.0)
+        w=np.linalg.norm(np.diff(c.at(A,A*0+(u+v)/2),axis=0),axis=1); w=np.r_[0,np.cumsum(w)]; N=max(6,int(w[-1]/.17)); X=[c.frame(float(np.interp((i+q.random())/N*w[-1],w,A)),max(u+q.uniform(-.02,.9)*(v-u),.05),.040,q.normal()*.30)@T(s=(q.uniform(.6,1.1),q.uniform(.5,1.7),q.uniform(.5,1.2))) for i in range(N)]; X=[W for W in X if W[2,2]>.42]   # the hood is nearly level: loose ends would stand off it
+        if k==0: w0=np.linalg.norm(np.diff(c.at(A,A*0),axis=0),axis=1); w0=np.r_[0,np.cumsum(w0)]; N=int(w0[-1]/.20); X+=[c.frame(float(np.interp((i+.5)/N*w0[-1],w0,A)),.075,.05,q.normal()*.10)@T(s=(.8,q.uniform(.9,1.9),q.uniform(.62,.90))) for i in range(N)]
         [S.put(f'straw{j}',X[j::3]) for j in range(3) if X[j::3]]
-    for t,k in((.16,.88),(.36,.65),(.60,.40),(.84,.18),(.87,.18)): B=np.linspace(0,2*np.pi,25); sweep(g,[(-.010,-.010),(.010,-.010),(.0,.012)],np.c_[np.cos(B)*r*k,np.sin(B)*r*k,B*0+z+h*t+.03],I['bark'],cap=False,rnd=.5)
+def hat(S,g,z,r,h,lite,seed=1):
+    """small second roof tied over the smoke hole: its brim hangs clear of the roof below, its tip is bound"""
+    q=np.random.default_rng(seed); pr=[(r*.40,z+.10),(r*.98,z-.09),(r*1.05,z+.01),(r*.76,z+h*.26),(r*.46,z+h*.54),(r*.21,z+h*.82),(r*.15,z+h*.88),(r*.17,z+h*.93),(r*.05,z+h)]; lathe(g,pr,9 if lite else 28,I['oldstraw'],rnd=.42)
+    if lite: return
+    sl=np.arctan2(h*.80,r*.80)
+    for t,k in((-.02,1.05),(.12,.95),(.26,.83),(.42,.69),(.58,.51),(.95,.18)):
+        R=r*k; n=max(6,int(2*np.pi*R/.24)); X=[]
+        for i in range(n): a=(i+q.random()*.5)/n*2*np.pi; up=np.array([-np.cos(a)*np.cos(sl),-np.sin(a)*np.cos(sl),np.sin(sl)]); x=np.array([np.sin(a),-np.cos(a),0]); f=q.uniform(.75,1.2)*(.45 if t>.9 else 1); X.append(frame((R*np.cos(a),R*np.sin(a),z+h*t+.05),x,np.cross(up,x),up)@T(s=(.6*f,1.3,.50*f)))
+        [S.put(f'straw{j}',X[j::3]) for j in range(3) if X[j::3]]
+    for t,k in((.20,.90),(.44,.67),(.66,.44),(.88,.17)): B=np.linspace(0,2*np.pi,25); sweep(g,[(-.013,-.010),(.013,-.010),(.0,.014)],np.c_[np.cos(B)*r*k,np.sin(B)*r*k,B*0+z+h*t+.05],I['oldstraw'],cap=False,rnd=.0)
 def _hut(r,h,out,w,dh,door,seed,sign,lite):
-    S=H.Scene(); g=S.g('b'); c=Cone(r,h*.90,seed,n=34 if lite else 72); q=np.random.default_rng(seed+5); yb=-(r+out); a=w/2+.50; zc=dh+.60   # face of the porch, half width and height of its hood
-    back=-c.rad(min(.86,(zc*1.32+.05)/c.h))+.30; st=I['oldstraw']
-    # half outline of the hood from the ground to its crown; it spreads towards the cone, as straw thrown over poles does
-    n=5 if lite else 13; from_=lambda k:np.array([(a*(1.14+.62*k),-.08),(a*(1.10+.46*k),zc*.24),(a*(1.02+.26*k),zc*.52),(a*(.86+.12*k),zc*.78),(a*.52,zc*.95),(0,zc)])
-    def outline(k,scale=1.,rise=0.):
-        P=from_(k); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; t=np.linspace(0,d[-1],n); P=np.c_[np.interp(t,d,P[:,0]),np.interp(t,d,P[:,1])]; P=np.vstack([P,(P[:-1]*[-1,1])[::-1]]); P=np.c_[P[:,0]*scale,(P[:,1]+.08)*scale**.5*(1+rise)-.08]
-        for _ in range(0 if lite else 2): P[1:-1]=(P[:-2]+2*P[1:-1]+P[2:])/4
-        return P
-    Y=np.r_[yb-.38,yb-.16,np.linspace(yb+.12,back,2 if lite else 6)]; ks=np.clip((Y-yb)/(back-yb),0,1); rs=ks*.32-.03*(ks==0); J=np.zeros((len(Y),2*n-1)) if lite else gaussian_filter(q.normal(size=(len(Y),2*n-1)),(.7,1.2))*.07
-    Z=np.stack([np.c_[P[:,0]*(1+J[i]),np.full(len(P),y)+J[i]*.8,P[:,1]*(1+J[i])] for i,(y,P) in enumerate((y,outline(k,1.05 if y<yb-.2 else 1.,z)) for y,k,z in zip(Y,ks,rs))]); mid=n-1; ls=np.r_[0,np.cumsum(np.linalg.norm(np.diff(outline(0),axis=0),axis=1))]; ls=np.abs(ls-ls[mid])
-    if lite: thatched(S,g,c,lite=True,seed=seed)
-    else:
-        for j in range(3): S.lib[f'straw{j}']=('m',straws(l=.52,n=23,lift=.085,seed=j+1,mat='oldstraw',wide=(.012,.026)))
-        wide=lambda y:float(np.interp(y,[yb,back],[a*1.0,a*1.45])); thatched(S,g,c,seed=seed,skip=lambda p:p[1]<back and abs(p[0])<wide(p[1])*(1-.55*max(0,p[2])/zc) and p[2]<zc*1.2)
-        for i in range(70):   # straw that has come loose and lies about
-            t=q.random()*2*np.pi; R=r+abs(q.normal())*.40+.05; p=np.array([np.cos(t)*R,np.sin(t)*R,.02]); d=q.random()*np.pi; l=q.uniform(.10,.26); u=np.array([np.cos(d),np.sin(d),0])*l; v=np.array([-np.sin(d),np.cos(d),0])*.012; g.add([p-u-v,p+u-v,p+u+v,p-u+v],[[0,1,2,3]],None,st,q.random())
-    capped(S,g,h*.725,max(.72,r*.275),h*.31,lite,seed)
-    grid(g,Z,st,uv=np.stack([np.stack([np.full(len(ls),y),ls],1) for y in Y]),rnd=.46,smooth=not lite,flip=False); lite and mottled(g,(len(Y)-1)*(2*n-2),q,.25,.8)
-    # the thick front edge, the straw behind it and the cheeks down to the door posts
-    inner=lambda k,y,kz:np.c_[outline(0)[:,0]*k,np.full(2*n-1,y),(outline(0)[:,1]+.08)*kz-.08]; F=np.stack([Z[0],inner(.90,yb-.34,.86),inner(.84,yb-.02,.80)]); grid(g,F,st,uv=np.stack([np.stack([ls,np.full(len(ls),x)],1) for x in(0,.3,.6)]),rnd=.22,flip=False)
-    lin=F[-1]; k=mid; o=np.array([(w/2,yb+.0,z) for z in np.linspace(-.08,dh,k)]+[(0,yb+.0,dh)]+[(-w/2,yb+.0,z) for z in np.linspace(dh,-.08,k)]); grid(g,np.stack([lin,o]),st,uv=np.stack([np.stack([ls,np.full(len(ls),x)],1) for x in(0,.4)]),rnd=.30,flip=False)
-    for s in(-1,1): quad(g,E4,*[(s*w/2,y,z) for y,z in((yb+.0,-.05),(yb+.45,-.05),(yb+.45,dh),(yb+.0,dh))][::-s],'dark')
-    quad(g,E4,(-w/2,yb+.0,dh),(w/2,yb+.0,dh),(w/2,yb+.45,dh),(-w/2,yb+.45,dh),'dark')
-    for s in(-1,1): bundle(g,(s*(w/2+.13),yb-.12,-.05),(s*(w/2+.11),yb-.12,dh+.02),.15,4,6 if lite else 11,seed+s,lite)
-    bundle(g,(-w/2-.30,yb-.13,dh+.12),(w/2+.30,yb-.13,dh+.12),.12,5,6 if lite else 11,seed+9,lite)
-    if door=='open': poly(g,E4,[(-w/2,-.05),(w/2,-.05),(w/2,dh),(-w/2,dh)],yb+.45,'dark')
-    else: twigdoor(g,E4,0,-.04,w,dh+.04,yb+.10,seed,lite)
+    S=H.Scene(); g=S.g('b'); q=np.random.default_rng(seed+5); st=I['oldstraw']; yb=-(r+out); wo=w/2+.32; zc=dh+.24; hh=h*.23; rc=max(.56,r*.185); zb=h-hh; c=Roof(r,(zb-.20)*r/(r-rc*.60),out,wo,zc,seed)   # rc, hh: brim and height of the hat
     if not lite:
-        X=[]
-        def lay(p,o,down,sc):
-            down=np.asarray(down,float); down/=np.linalg.norm(down); o=np.asarray(o,float); o=o-down*(o@down); o/=np.linalg.norm(o); up=-down; x_=np.cross(o,up); X.append(frame(p,x_,o,up)@T(s=sc))
-        yy=np.arange(yb-.36,back-.05,.34)
-        for y in yy:   # over the hood: forward along the crown, down along the sides
-            k_=float(np.clip((y-yb)/(back-yb),0,1)); P=outline(k_,1.03,k_*.32); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
-            for t in np.arange(.16,d[-1]-.1,.33):
-                t=min(d[-1]-.1,t+q.uniform(-.09,.09)); j=int(np.searchsorted(d,t))-1; f=(t-d[j])/(d[j+1]-d[j]); p2=P[j]*(1-f)+P[j+1]*f; e=P[j+1]-P[j]; e/=np.linalg.norm(e); nrm=np.array([e[1],0,-e[0]]); s=1 if p2[0]>0 else -1; dn=np.array([-e[0],0,-e[1]])*s; m=min(1.,abs(p2[0])/(a*.95)); fw=np.array([0,-1.,-.12]); lay((p2[0]+nrm[0]*.02,y+q.uniform(-.1,.1),p2[1]+nrm[2]*.02),nrm,dn*m+fw*(1.15-m),(.72,q.uniform(.7,1.4),q.uniform(.7,1.05)))
-        P=outline(0,1.04)
-        for j in range(2,2*n-3):   # the brow over the door
-            for i in range(2): p2=P[j]*(1-i*.5)+P[j+1]*i*.5; e=P[j+1]-P[j]; e/=np.linalg.norm(e); lay((p2[0]*.98,yb-.36+q.uniform(-.03,.05),p2[1]*.98),(e[1]*.4,-1.,-e[0]*.4),(0,-.45,-1.),(.42,q.uniform(.6,1.1),q.uniform(.42,.66)))
+        for j in range(3): S.lib[f'straw{j}']=('m',straws(w=.55,l=.60,n=17,lift=.055,seed=j+1,mat='oldstraw',wide=(.006,.015),tone=[(.04,.96),(.0,.45),(.55,1.)][j]))
+        for i in range(60):   # straw that has come loose and lies about
+            t=q.random()*2*np.pi; R=r+abs(q.normal())*.40+.05; p=np.array([np.cos(t)*R,np.sin(t)*R,.02]); d=q.random()*np.pi; l=q.uniform(.10,.26); u=np.array([np.cos(d),np.sin(d),0])*l; v=np.array([-np.sin(d),np.cos(d),0])*.012; g.add([p-u-v,p+u-v,p+u+v,p-u+v],[[0,1,2,3]],None,st,q.random())
+    strewn(S,g,c,1-rc*.40/r,lite=lite,seed=seed); hat(S,g,zb,rc,hh,lite,seed)
+    # brow: the cut edge of the straw, a hand thick, then the lining back to the wall
+    p=np.linspace(-c.edge,c.edge,9 if lite else 25); B=c.at(p,p*0,.03); m=len(p); ls=np.r_[0,np.cumsum(np.linalg.norm(np.diff(B,axis=0),axis=1))]; back=yb+.32; E=lambda k,kz,y:np.c_[B[:,0]*k,(np.full(m,y) if np.isscalar(y) else y),(B[:,2]+.06)*kz-.06]
+    F=[B,E(.95,.93,B[:,1]-.05),E(.86,.83,B[:,1]+.02),E(.84,.80,back)]; grid(g,np.stack(F[:3]),st,uv=np.stack([np.stack([ls,np.full(m,x)],1) for x in(0,.12,.26)]),rnd=.0,flip=False); grid(g,np.stack(F[2:]),st,uv=np.stack([np.stack([ls,np.full(m,x)],1) for x in(0,.6)]),rnd=.03,flip=False)
+    L_=F[-1]; g.add(np.r_[L_,[(0,back,-.06)]],[[i,i+1,m] for i in range(m-1)],None,st,.12)
+    y=back-.10; top=min(dh,float(np.interp(w/2,np.abs(L_[:m//2+1,0])[::-1],L_[:m//2+1,2][::-1]))-.02)
+    for s in(-1,1): bundle(g,(s*(w/2+.12),y,-.05),(s*(w/2+.10),y,top+.10),.13,4,6 if lite else 12,seed+s,lite)
+    bundle(g,(-w/2-.22,y,top+.07),(w/2+.22,y,top+.07),.085,5,6 if lite else 10,seed+9,lite)
+    if door=='open': poly(g,E4,[(-w/2,-.05),(w/2,-.05),(w/2,top),(-w/2,top)],y+.02,'dark')
+    else: twigdoor(g,E4,0,-.04,w,top+.04,y+.03,seed,lite)
+    if not lite:   # ends of straw hanging over the edge
+        X=[]; P=c.at(p,p*0,.05)
+        for i in range(2,m-2):
+            for f in(0,.33,.67): o=P[i]*(1-f)+P[i+1]*f+[0,.10*(f==.33),0]; dn=np.array([0,-.35,-1.]); dn/=np.linalg.norm(dn); n=np.array([0,-1.,0]); n-=dn*(n@dn); n/=np.linalg.norm(n); X.append(frame(o+[0,-.01,.02],np.cross(n,-dn),n,-dn)@T(s=(.34,q.uniform(.4,1.4),q.uniform(.30,.62))))
         [S.put(f'straw{j}',X[j::3]) for j in range(3)]
-        for y in np.arange(yb+.05,back-.25,.42): k_=float(np.clip((y-yb)/(back-yb),0,1)); P=outline(k_,1.035,k_*.32); sweep(g,[(-.010,-.010),(.010,-.010),(.0,.012)],np.c_[P[:,0],np.full(len(P),y),P[:,1]+.02],I['bark'],up=(0,1.,0),cap=False,rnd=.55)
-    if sign:
-        x,y=w/2-.10,yb-.72; rod(g,(x,y,-.2),(x,y,.62),.02,'timber',5); W=T((x,y-.01,.62),rx=-.35); box(g,(0,0,.12),(.30,.025,.24),0,I['maroon'],.5,T=W); lite or [box(g,(0,-.016,z),(l,.006,.024),0,I['edgewhite'],.5,T=W) for z,l in((.18,.20),(.13,.16),(.06,.22))]
+    if sign: x,y=.12,yb-.35; rod(g,(x,y,-.2),(x,y,.80),.018,'edgewhite',5); W=T((x,y-.02,.66)); box(g,(0,0,.17),(.40,.02,.30),0,I['edgewhite'],.5,T=W); lite or [box(g,(0,-.013,z),(l,.006,.022),0,I['maroon'],.5,T=W) for z,l in((.27,.30),(.09,.22))]+[box(g,(0,-.013,.18),(.09,.006,.09),0,I['maroon'],.5,T=W)]
     return S
-def pithut(r=3.5,h=3.6,out=.25,w=.86,dh=1.30,door='twigs',seed=1,sign=False):
-    """pit house: a cone of straw down to the ground under a tied hat, a low porch with a hood. out: how far the porch stands before the foot of the cone"""
-    return _hut(r,h,out,w,dh,door,seed,sign,True),_hut(r,h,out,w,dh,door,seed,sign,False),[pt('ieong',r*.42,-r*.42,h*.42,(.5,-.5,.6)),pt('sae-kki',-r*.52,-r*.30,h*.40,(-.6,-.4,.6)),pt('umjip-mun',0,-(r+out)-.2,dh*.7)]
+def pithut(r=3.5,h=3.2,out=.2,w=1.05,dh=1.15,door='twigs',seed=1,sign=False):
+    """pit house: a wide cone of straw down to the ground, a second small roof on its tip, the skirt carried forward over a low door. h: height to the tip; out: how far the brow stands before the foot of the cone"""
+    return _hut(r,h,out,w,dh,door,seed,sign,True),_hut(r,h,out,w,dh,door,seed,sign,False),[pt('ieong',r*.42,-r*.42,h*.52,(.5,-.5,.6)),pt('sae-kki',-r*.52,-r*.30,h*.45,(-.6,-.4,.6)),pt('umjip-mun',0,-(r+out)+.1,dh*.7)]
 def hutframe(r=2.9,h=3.3,n=24,seed=2):
     """the logs of a pit house before the straw goes on"""
     out=[]
     for lite in(1,0):
         S=H.Scene(); g=S.g('b'); q=np.random.default_rng(seed); k=5 if lite else 7; tip=lambda a,t,o=0.:np.array([np.cos(a)*(r*(1-t)+.10+o),np.sin(a)*(r*(1-t)+.10+o),h*.94*t]); m=n//2 if lite else n
-        for i in range(m): a=(i+q.uniform(-.22,.22))/m*2*np.pi; t=q.uniform(.86,1.) if i%3 else 1.02; rod(g,tip(a,-.05),tip(a+q.normal()*.03,t),q.uniform(.045,.068),'timber',k)
+        for i in range(m): a=(i+q.uniform(-.22,.22))/m*2*np.pi; t=q.uniform(.86,1.) if i%3 else 1.02; rod(g,tip(a,-.05),tip(a+q.normal()*.03,t),q.uniform(.055,.082),'bogwood',k)
         for z in np.linspace(.10,.88,4 if lite else 10):
-            P=[tip(a,z+q.normal()*.010,.075) for a in np.linspace(0,2*np.pi,13 if lite else 25)]; P[-1]=P[0]; [rod(g,u,v,.022,'oldbark',3 if lite else 5) for u,v in zip(P[:-1],P[1:])]
+            P=[tip(a,z+q.normal()*.010,.075) for a in np.linspace(0,2*np.pi,13 if lite else 25)]; P[-1]=P[0]; [rod(g,u,v,.022,'bark',3 if lite else 5) for u,v in zip(P[:-1],P[1:])]
         for sx in(-1,1):
-            for sy in(-1,1): rod(g,(sx*r*.34,sy*r*.34,-.2),(sx*r*.34,sy*r*.34,h*.60),.09,'timber',k)
-            rod(g,(sx*r*.34,-r*.42,h*.60),(sx*r*.34,r*.42,h*.60),.07,'timber',k); rod(g,(-r*.42,sx*r*.34,h*.655),(r*.42,sx*r*.34,h*.655),.07,'timber',k)
-        for i in range(6): a=i*np.pi/3; rod(g,(np.cos(a)*.38,np.sin(a)*.38,h*.84),(-np.cos(a)*.03,-np.sin(a)*.03,h*1.06),.028,'timber',4)
-        P=[(np.cos(a)*.40,np.sin(a)*.40,h*.85) for a in np.linspace(0,2*np.pi,9)]; [rod(g,u,v,.025,'timber',4) for u,v in zip(P[:-1],P[1:])]; out.append(S)
+            for sy in(-1,1): rod(g,(sx*r*.26,sy*r*.26,-.2),(sx*r*.26,sy*r*.26,h*.60),.09,'bogwood',k)
+            rod(g,(sx*r*.26,-r*.26,h*.60),(sx*r*.26,r*.26,h*.60),.07,'bogwood',k); rod(g,(-r*.26,sx*r*.26,h*.64),(r*.26,sx*r*.26,h*.64),.07,'bogwood',k)
+        for i in range(8): a=i*np.pi/4; rod(g,(np.cos(a)*.56,np.sin(a)*.56,h*.88),(-np.cos(a)*.03,-np.sin(a)*.03,h*1.10),.030,'bogwood',4)
+        P=[(np.cos(a)*.54,np.sin(a)*.54,h*.885) for a in np.linspace(0,2*np.pi,9)]; [rod(g,u,v,.025,'bogwood',4) for u,v in zip(P[:-1],P[1:])]; out.append(S)
     return out[0],out[1],[pt('seokkarae',r*.4,-r*.4,h*.45,(.5,-.5,.6))]
 # ---------------------------------------------------------------- tunnel of made rock
 def _tunnel(path,w,h,sign,gate,seed,lite):
@@ -350,7 +344,7 @@ def _porch(S,g,x0,x1,y0,floor,head,lite,sign,ramp,steps=5):
     if not lite: [bump(g,G,(p+q)/2+e*.09-.018,(p+q)/2+e*.09+.018,floor+.8,floor+1.35,.14,'steel') for p,q in zip(X[1:-1:2],X[2::2]) for e in(-1,1)]
     screenblock(S,g,T((0,y0+.3,0)),b+.05,x1-.02,floor,head,lite); O=.75; A=[(x0-O,y0-1.1),(x1+O,y0-1.1),(x1+O,.3),(x0-O,.3)]; lo,hi=head,head+.78; e=.32
     for i in range(4):
-        p,q=A[i],A[(i+1)%4]; c=np.array([(x0+x1)/2,(y0+.2)/2]); f=lambda t:tuple(np.array(t)+np.sign(c-np.array(t))*e); g.add([(*f(p),lo),(*f(q),lo),(*q,hi),(*p,hi)],[[0,1,2,3]],None,I['blackmetal'],.5)
+        p,q=A[i],A[(i+1)%4]; c=np.array([(x0+x1)/2,(y0+.2)/2]); f=lambda t:tuple(np.array(t)+np.sign(c-np.array(t))*e); g.add([(*f(p),lo),(*f(q),lo),(*q,hi),(*p,hi)],[[0,1,2,3]],None,I['signbg'],.5)
         if not lite and i<3: L=np.linalg.norm(np.array(q)-p); [g.add([(*(np.array(f(p))+(np.array(f(q))-f(p))*t+s_*(np.array(q)-p)/L*.014),lo) for s_ in(-1,1)]+[(*(np.array(p)+(np.array(q)-p)*t+s_*(np.array(q)-p)/L*.014),hi+.0) for s_ in(1,-1)],[[0,1,2,3]],None,I['slate'],.2) for t in np.arange(.6,L,.6)/L]
     g.add([(*p,hi) for p in A],[[0,1,2,3]],None,I['seamgrey'],.5); g.add([(p[0]+np.sign(c[0]-p[0])*e,p[1]+np.sign(c[1]-p[1])*e,lo) for p in A[::-1]],[[0,1,2,3]],None,I['slate'],.4)
     r0,r1=ramp[0],ramp[1]; sx1=r0-.05; t=.34; h=floor/steps
@@ -372,14 +366,14 @@ def _museum(sign,lite):
     skirt(g,0,32.5,0,34,e,(5.5,30.5,4.5,29.5),6.35,lite,'frbl'); [w(p,q,5.6,7.5) for p,q in(((5.5,4.5),(30.5,4.5)),((30.5,4.5),(30.5,29.5)),((30.5,29.5),(5.5,29.5)),((5.5,29.5),(5.5,4.5)))]; hipped(g,5.5,30.5,4.5,29.5,7.5,12.0,lite,.95,.36)
     # rooms along the front under two slopes, a square garden behind them
     f=e+.34; c=(36.9,45.3,14.1,21.7); seams(g,(33.3,-.8,f),(73.8,-.8,f),(73.8,7.6,6.7),(30.,7.6,6.7),lite); seams(g,(73.8,c[2],f+.5),(32.6,c[2],f+.5),(30.,7.6,6.7),(73.8,7.6,6.7),lite)   # runs into the slope of the west hall along a valley
-    g.add([(33.3,-.8,f-.34),(73.8,-.8,f-.34),(73.8,-.8,f+.02),(33.3,-.8,f+.02)],[[0,1,2,3]],None,I['blackmetal'],.5); g.add([(33.3,.3,f-.34),(73.8,.3,f-.34),(73.8,-.8,f-.34),(33.3,-.8,f-.34)],[[0,1,2,3]],None,I['slate'],.4)
-    P=[(-.8,f-.34),(-.8,f),(7.6,6.7),(c[2],f+.5),(c[2],f-.34)]; F=frame((73.8,0,0),(0,1.,0),(-1.,0,0),UP3); poly(g,F,[(p,z) for p,z in P[1:4]]+[(c[2],e),(-.7,e)],.9,br); [poly(g,F,[(a,z-.34),(b,y-.34),(b,y+.02),(a,z+.02)],0,'blackmetal') for (a,z),(b,y) in zip(P[1:3],P[2:4])]
+    g.add([(33.3,-.8,f-.34),(73.8,-.8,f-.34),(73.8,-.8,f+.02),(33.3,-.8,f+.02)],[[0,1,2,3]],None,I['signbg'],.5); g.add([(33.3,.3,f-.34),(73.8,.3,f-.34),(73.8,-.8,f-.34),(33.3,-.8,f-.34)],[[0,1,2,3]],None,I['slate'],.4)
+    P=[(-.8,f-.34),(-.8,f),(7.6,6.7),(c[2],f+.5),(c[2],f-.34)]; F=frame((73.8,0,0),(0,1.,0),(-1.,0,0),UP3); poly(g,F,[(p,z) for p,z in P[1:4]]+[(c[2],e),(-.7,e)],.9,br); [poly(g,F,[(a,z-.34),(b,y-.34),(b,y+.02),(a,z+.02)],0,'signbg') for (a,z),(b,y) in zip(P[1:3],P[2:4])]
     for p,q in(((c[0],c[2]),(c[0],c[3])),((c[0],c[3]),(c[1],c[3])),((c[1],c[3]),(c[1],c[2])),((c[1],c[2]),(c[0],c[2]))): W=frame((*p,0),(*(np.array(q)-p)/np.linalg.norm(np.array(q)-p),0),(-(q[1]-p[1])/np.linalg.norm(np.array(q)-p),(q[0]-p[0])/np.linalg.norm(np.array(q)-p),0),UP3); L=float(np.linalg.norm(np.array(q)-p)); quad(g,W,(0,0,-.2),(L,0,-.2),(L,0,3.2),(0,0,3.2),'glass'); bump(g,W,0,L,3.2,5.0,.05,'blackmetal'); lite or [bump(g,W,x-.04,x+.04,-.2,3.2,.08,'blackmetal') for x in np.linspace(0,L,6)]
     # two curved roofs behind, one across the other; a lean-to along the east side
     for p,q in(((47,10.5),(66,10.5)),((66,10.5),(66,34)),((66,34),(47,34)),((47,34),(47,10.5))): w(p,q,3.6,6.1)
     U=np.linspace(-1,1,13); [poly(g,W,[(u*9.5,6.0+3.3*(1-u*u)) for u in U],.0,br) for W in(T((56.5,10.5,0)),frame((56.5,34,0),(-1.,0,0),(0,-1.,0),UP3))]
     barrel(g,47,66,10.5,34,6.1,3.9,lite,'y',.8); w((33,34),(47,34),3.6,5.0); w((47,21.9),(33,21.9),3.6,5.0); poly(g,frame((33,27.95,0),(0,-1.,0),(1.,0,0),UP3),[(u*6.05,4.9+2.3*(1-u*u)) for u in U],0,br); barrel(g,33.4,46.6,21.9,34,5.0,2.9,lite,'x',.7)
-    seams(g,(74.,11.4,f),(74.,34.6,f),(66,34.6,6.1),(66,11.4,6.1),lite); g.add([(74.,11.4,f-.34),(74.,34.6,f-.34),(74.,34.6,f+.02),(74.,11.4,f+.02)],[[0,1,2,3]],None,I['blackmetal'],.5); poly(g,frame((74.,34.6,0),(-1.,0,0),(0,-1.,0),UP3),[(0,e-.1),(8,e-.1),(8,6.1),(0,f)],.5,br); poly(g,T((66,11.4,0)),[(0,e-.1),(8,e-.1),(8,f),(0,6.1)],.3,br)
+    seams(g,(74.,11.4,f),(74.,34.6,f),(66,34.6,6.1),(66,11.4,6.1),lite); g.add([(74.,11.4,f-.34),(74.,34.6,f-.34),(74.,34.6,f+.02),(74.,11.4,f+.02)],[[0,1,2,3]],None,I['signbg'],.5); poly(g,frame((74.,34.6,0),(-1.,0,0),(0,-1.,0),UP3),[(0,e-.1),(8,e-.1),(8,6.1),(0,f)],.5,br); poly(g,T((66,11.4,0)),[(0,e-.1),(8,e-.1),(8,f),(0,6.1)],.3,br)
     _porch(S,g,14.,24.2,-4.1,.75,3.75,lite,sign,(22.6,25.4,6.4)); _porch(S,g,50.8,63.9,-3.,.75,3.75,lite,None,(61.6,64.2,5.6))
     for m in S.m.values(): m.v=[np.asarray(v,float)-MID for v in m.v]
     return S
