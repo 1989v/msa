@@ -158,6 +158,59 @@ def hillhouse(rows,rel,q,seed,tree,polys,own,ways,full=True,walls=HILL_WALLS,she
     code=as_[1] if as_ else roof|(pick(sheets) if roof>1 else 0 if r.random()<.66 else 9)<<3|pick(walls)<<7|int(gallery)<<12; d=np.round(q*10).astype(int)
     rows+=[8 if full else 9,n_,int(round(floor*10)),int(r.integers(1,30000)),code,n,*d[0],*np.diff(d,axis=0).ravel(),*[(0 if party[i] else 2 if i==front else 1)|first[i]<<2 for i in range(n)],*np.round(g*10).astype(int)]
     return q,float(g.min())-.6,float(floor+n_*STOREY+.45)
+def rects(q,least=5.,join=.7):
+    """rectangles that make up a rectilinear outline, the largest first: [centre, axis, half length along it, half width]"""
+    q=np.asarray(q,float); e=np.roll(q,-1,0)-q; L=np.hypot(*e.T); a=np.arctan2(e[:,1],e[:,0]); a0=np.angle((L*np.exp(4j*a)).sum())/4; c,s=np.cos(a0),np.sin(a0); M=np.array([[c,s],[-s,c]]); p=q@M.T
+    def marks(v):
+        o=[]; 
+        for x in np.sort(v):
+            if o and x-o[-1][-1]<join: o[-1].append(x)
+            else: o.append([x])
+        return np.array([np.mean(g) for g in o])
+    X,Y=marks(p[:,0]),marks(p[:,1]); ct=np.ascontiguousarray(p,np.float32); I=np.array([[cv2.pointPolygonTest(ct,(float((X[i]+X[i+1])/2),float((Y[j]+Y[j+1])/2)),False)>0 for j in range(len(Y)-1)] for i in range(len(X)-1)]); out=[]
+    while I.any():
+        best=max(((X[b]-X[a])*(Y[d]-Y[c_]),a,b,c_,d) for a in range(len(X)-1) for b in range(a+1,len(X)) for c_ in range(len(Y)-1) for d in range(c_+1,len(Y)) if I[a:b,c_:d].all())
+        A,a,b,c_,d=best; I[a:b,c_:d]=False
+        if A>least: out.append((X[a],X[b],Y[c_],Y[d]))
+    return a0,M,out
+GABLE_WALLS=((4,.74),(3,.15),(5,.05),(7,.06)); GABLE_TILES=((0,.5),(1,.3),(3,.1),(2,.07),(4,.03))
+def gablehouse(rows,rel,q,seed,ways,full=True,timber=False,most=2,tower=None,walls=GABLE_WALLS,tiles=GABLE_TILES,look=None):
+    """a house under a steep tiled gable, drawn by gable.ts: the outline is cut into rectangles, the largest is the house and the others are wings with a gable of their own. tower: [x, y, radius, storeys]. look: (wall, tile) colours that are known.
+    Appends the records and returns the prisms for the light bake"""
+    r=np.random.default_rng(seed); pick=lambda t:int(t[int(np.searchsorted(np.cumsum([w for _,w in t])/sum(w for _,w in t),r.random()))][0]); a0,M,B=rects(q); G=[]
+    if not B: return G
+    wall,tile=look or (pick(walls),pick(tiles)); shutters,balcony,dormers,chimney=int(r.random()<.6),int(r.random()<.5),int(r.choice([0,1,2],p=[.45,.3,.25])),int(r.random()<.55)
+    if timber: wall,tile,balcony,dormers,most=4,0,0,0,1   # a half-timbered hall of one storey under a high roof
+    x0,x1,y0,y1=B[0]; at=lambda x,y:np.array([x,y])@M; g_=lambda c:float(rel.at(*c))
+    def emit(box,along,inside,big,n_,floor,low,door):
+        X0,X1,Y0,Y1=box; c=[(X0,Y0),(X1,Y0),(X1,Y1),(X0,Y1)]; c=c if along else c[1:]+c[:1]; c=np.array([at(*p) for p in c]); d=np.round(c*10).astype(int); m=(c+np.roll(c,-1,0))/2; gr=np.array([g_(p) for p in c]); gm=np.array([g_(p) for p in m])
+        first=[min(n_-1,sum(max(gm[i],gr[i],gr[(i+1)%4])>floor+s*2.75+.8 for s in range(n_))) for i in range(4)]
+        side=[3 if i==inside else 1 for i in range(4)]
+        if door is not None:
+            k=min((i for i in range(4) if i!=inside),key=lambda i:(ways.distance(Point(m[i])) if ways is not None else 30.)+3.*(gm[i]-gm.min())-min(np.linalg.norm(c[(i+1)%4]-c[i]),8.)*.4); side[k]=2; first[k]=min(low,n_-1)
+        L_=np.linalg.norm(c[1]-c[0]); code=tile|wall<<3|shutters<<8|(balcony if big else 0)<<9|(dormers if big and L_>7 else 0)<<10|int(timber)<<12|(chimney if big else 0)<<13
+        rows.extend([10 if full else 11,n_,int(round(floor*10)),int(r.integers(1,30000)),code,4,*d[0],*np.diff(d,axis=0).ravel(),*[side[i] if side[i]==3 else side[i]|first[i]<<2 for i in range(4)],*np.round(gr*10).astype(int)]); G.append((c,float(gr.min())-.6,float(floor+n_*2.75+.35*np.linalg.norm(c[2]-c[1]))))
+    w,d=x1-x0,y1-y0; along=w>d if abs(w-d)>2.2 else abs(g_(at(x0,(y0+y1)/2))-g_(at(x1,(y0+y1)/2)))>abs(g_(at((x0+x1)/2,y0))-g_(at((x0+x1)/2,y1)))   # a square house turns its gable down the slope
+    C=[at(x,y) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))]; m=[(C[i]+C[(i+1)%4])/2 for i in range(4)]; k=min(range(4),key=lambda i:(ways.distance(Point(m[i])) if ways is not None else 30.)); g0=min(map(g_,C)); floor=g_(m[k])+.25; low=0; n_=min(most,1+int(w*d>58 and r.random()<.62))
+    while floor-g0>2.2 and low<2: floor-=2.75; low+=1
+    n_+=low; emit(B[0],along,None,True,n_,floor,low,True)
+    for X0,X1,Y0,Y1 in B[1:]:
+        gaps=[abs(X0-x1),abs(X1-x0),abs(Y0-y1),abs(Y1-y0)]; j=int(np.argmin(gaps))
+        if gaps[j]>.8 or min(X1-X0,Y1-Y0)<1.2: continue
+        reach=min(((Y1-Y0) if j<2 else (X1-X0))/2+.3,((x1-x0) if j<2 else (y1-y0))/2); box=[(X0-reach,X1,Y0,Y1),(X0,X1+reach,Y0,Y1),(X0,X1,Y0-reach,Y1),(X0,X1,Y0,Y1+reach)][j]
+        # sides of a rectangle run south, east, north, west; with the ridge across they start from the east
+        emit(box,j<2,[3,1,3,1][j],False,max(1,n_-int(n_-low>1 and r.random()<.5)),floor,low,None)
+    if tower:
+        x,y,t,s=tower; c=np.array([[x+t*np.cos(v),y+t*np.sin(v)] for v in np.arange(8)*np.pi/4+np.pi/8]); e=np.round(c*10).astype(int); gr=np.array([g_(p) for p in c]); rows.extend([10 if full else 11,s+low,int(round(floor*10)),int(r.integers(1,30000)),tile|wall<<3,8,*e[0],*np.diff(e,axis=0).ravel(),*[1]*8,*np.round(gr*10).astype(int)]); G.append((c,float(gr.min())-.6,float(floor+(s+low)*2.75+t)))
+    return G
+def turf(houses,out=13.):
+    """grass round the houses of a village in woodland, one ring for every cluster"""
+    g=unary_union([Polygon(q).buffer(out,quad_segs=3) for q in houses]).simplify(.6); return [np.array(p.exterior.coords)[:-1].tolist() for p in getattr(g,'geoms',[g])]
+def fronts(rows,rel,ways,houses,near,reach=17.,high=1.25,seed=5):
+    """front gardens along the lanes of a village on a slope: a wall of rough stones where the ground rises from the lane, a white picket fence on part of the other side. ways: (line, half width). Returns their numbers"""
+    T=STRtree(houses); by=lambda c:near(c) and any(houses[i].distance(Point(c))<reach for i in T.query(Point(c).buffer(reach))); L=[q for q,_ in ways]; W_=[(q,w+1.15) for q,w in ways]; t=[]; n=edges(t,rel,W_,houses,L,by,5,0,.10,4.2,3,True,high); i=0
+    while i<len(t): t[i+2]=55; t[i+3]=0; i+=5+3*t[i+4]
+    rows+=t; t=[]; r=np.random.default_rng(seed); m=edges(t,rel,[(np.array([LineString(q).interpolate(v).coords[0] for v in np.linspace(a,a+14,8)]),w) for q,w in W_ for a in np.arange(3,LineString(q).length-16,18) if r.random()<.55],houses,L,by,11,0,-.05,4.2,3); rows+=t; return n,m
 def hillsteps(rows,rel,paths,R,near=lambda c:True,w=1.9):
     """concrete steps and slabs on the footways of a village on a slope"""
     for p in paths:
