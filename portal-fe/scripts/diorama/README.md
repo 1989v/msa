@@ -113,5 +113,5 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `level` `rise` | 땅을 평평하게 할 곳 `[동, 북, 반지름, 높이]`, 언덕을 더할 곳 |
 | `walls` | 지도에 없는 담장. `{line, h}` |
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다 |
-| `channels` `bank` `rails` | 물길, 연못 벽 높이, 난간 |
+| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`), 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무 |

@@ -342,10 +342,10 @@ def basins(d,RG,R,rel,inside):
             if a['kind']!='water': continue
             q=land.ring(a['ring'])[:-1]
             if 60<abs(area(q))<40000 and np.abs(q).max()<R-15 and any(inside(z,q.mean(0)) for z in r['z']): rel.level(q); out.append([q,[land.ring(h)[:-1] for h in a.get('holes',[])],r.get('bank',1.25),False])
-        for c in r.get('channels',[]):   # a ring, or the course of a mapped brook and its width
-            if 'osm' in c:
+        for c in r.get('channels',[]):   # a ring, or the course of a mapped or drawn brook and its width
+            if 'osm' in c or 'line' in c:
                 from shapely.geometry import LineString
-                q=next((land.ring(p['line']) for p in d['paths'] if p.get('osm')==c['osm']),None)
+                q=np.array(c['line'],float)+r['o'] if 'line' in c else next((land.ring(p['line']) for p in d['paths'] if p.get('osm')==c['osm']),None)
                 if q is None: continue   # a neighbouring site shows only part of the precinct
                 q=q if 'keep' not in c else q[c['keep'][0]:c['keep'][1]]; bed=course(rel,q); q=np.array(LineString(q).simplify(.6).buffer(c['w']/2,cap_style='flat',join_style='mitre').exterior.coords)[:-1]
             else: q=np.array(c['ring'],float)+r['o']; bed=None
@@ -438,3 +438,43 @@ def boards(w=13.8,d=8.6,h=1.0,steps=2.4):
     n=max(1,int(round(h/.2))); [box(g,(w/2+.16+.3*i,0,h*(1-(i+1)/(n+1))-.05),(.34,steps,.1),0,I['bark']) for i in range(n)]
     return S,None,[]
 MAKE['boards']=boards
+def storeys(w=20.,d=16.,floors=((3.6,0.),(3.6,2.6)),bays=5,stair=0,mat='concrete',slab=.32):
+    """concrete storeys against a slope: a glazed front between piers under a railed terrace on every floor, solid sides.
+    floors: (height, setback of its front); stair = 1 or -1 puts an open flight up to the roof along that side. Origin: foot of the front, middle"""
+    S=H.Scene(); g=S.g('works'); m=I[mat]; z=0; X=np.linspace(-w/2,w/2,bays+1); top=sum(h for h,_ in floors)
+    for i,(h,y) in enumerate(floors):
+        zf=z-.8 if i==0 else z; box(g,(0,(y+.7+d)/2,(zf+z+h-slab)/2),(w-.02,d-y-.7,z+h-slab-zf),0,m); [box(g,(x,y+.36,(zf+z+h-slab)/2),(.42,.72,z+h-slab-zf),0,m) for x in np.r_[X[0]+.21,X[1:-1],X[-1]-.21]]
+        for a,b in zip(X[:-1],X[1:]):
+            u,v=a+.21,b-.21; box(g,((u+v)/2,y+.62,z+.2),(v-u,.2,.5),0,m); box(g,((u+v)/2,y+.66,z+(h-slab+.45)/2),(v-u,.06,h-slab-.45),0,I['glass']); [box(g,(x,y+.60,z+(h-slab+.45)/2),(.07,.08,h-slab-.45),0,I['reddk']) for x in np.linspace(u+.04,v-.04,4)]; box(g,((u+v)/2,y+.60,z+h-slab-.75),(v-u,.08,.07),0,I['reddk'])
+        z+=h; e=.75; box(g,(0,(y-e+d)/2,z-slab/2),(w+.5,d-y+e,slab),0,I['stone'])
+        back=floors[i+1][1] if i+1<len(floors) else min(d*.5,y+5); rail(g,[(-w/2-.1,back,z),(-w/2-.1,y-e+.15,z),(w/2+.1,y-e+.15,z),(w/2+.1,back,z)],1.0,1.5)
+    if stair:
+        n=int(round(top/.17)); run=.30; x=stair*(w/2+1.3); y0=max(0,min(1.5,d-n*run)); [box(g,(x,y0+(k+.5)*run,(top*(k+1)/n-.8)/2-.0),(2.0,run+.01,top*(k+1)/n+.8),0,I['stone']) for k in range(n)]
+        for s in(-1,1): beam(g,(x+s*1.0,y0,.95),(x+s*1.0,y0+n*run,top+.95),.12,.12,'stone'); [box(g,(x+s*1.0,y0+k*run,top*k/n+.45),(.1,.1,1.0),0,I['stone']) for k in range(0,n+1,5)]
+    return S,None,[]
+MAKE['storeys']=storeys
+def cabin(w=7.,d=5.,h=2.6,foot=1.8,wall='bark',windows=2,door=True,over=.7):
+    """small meditation house: rubble foot, log or plastered walls, framed windows, a low gabled roof of flat shingles"""
+    S=H.Scene(); g=S.g('works'); H.ashlar(g,np.eye(4),-w/2-.06,w/2+.06,-d/2-.06,d/2+.06,-1.6,foot,'fieldstone','stone')
+    if wall=='bark': n=int(h/.22); [box(g,(0,0,foot+(k+.5)*h/n),(w-(.0 if k%2 else .07),d-(.0 if k%2 else .07),h/n),0,I['bark']) for k in range(n)]
+    else: box(g,(0,0,foot+h/2),(w,d,h),0,I[wall])
+    for s in(-1,1):
+        X=np.linspace(-w/2,w/2,windows+2)[1:-1]
+        for i,x in enumerate(X):
+            if s<0 and door and i==len(X)//2: box(g,(x,s*(d/2+.03),foot+1.0),(1.0,.08,2.0),0,I['dark']); box(g,(x,s*(d/2+.35),foot-.1),(1.5,.7,.2),0,I['stone']); continue
+            box(g,(x,s*(d/2+.02),foot+h*.56),(1.5,.10,1.05),0,I['white']); [box(g,(x+q*.34,s*(d/2+.045),foot+h*.56),(.60,.10,.85),0,I['pane']) for q in(-1,1)]
+    for s in(-1,1): box(g,(s*(w/2+.02),0,foot+h*.56),(.10,1.2,.95),0,I['white']); box(g,(s*(w/2+.045),0,foot+h*.56),(.10,1.02,.77),0,I['pane'])
+    a,b,z=w/2+over,d/2+over,foot+h; r=b*.42; extrude(g,np.array([(-b,z-.10),(0,z+r-.02),(b,z-.10),(b,z+.10),(0,z+r+.18),(-b,z+.10)]),2*a,I['blackmetal'],T=T(rz=np.pi/2)); extrude(g,np.array([(-d/2,z-.05),(d/2,z-.05),(0,z+r*d/2/b-.05)]),w-.05,I['bark' if wall=='bark' else wall],T=T(rz=np.pi/2))
+    return S,None,[]
+MAKE['cabin']=cabin
+def bell(h=2.1):
+    """great bronze bell under its beam: dragon loop, bands at the shoulder and the lip, four panels of studs, two lotus seats; a striking log beside it"""
+    S=H.Scene(); g=S.g('bell'); m=I['bronze']; r=h*.30; lathe(g,[(.02,h*.86),(r*.55,h*.86),(r*.80,h*.80),(r*.87,h*.72),(r*.90,h*.70),(r*.90,h*.66),(r*.90,h*.40),(r*1.0,h*.20),(r*1.03,h*.10),(r*1.06,h*.09),(r*1.04,0),(r*.92,0),(r*.86,h*.3)],28,m)
+    for k in range(4):
+        t=k*np.pi/2+np.pi/4
+        for i in range(3):
+            for j in range(3): a=t+(i-1)*.20; z=h*(.52+.055*j); box(g,(np.cos(a)*r*.92,np.sin(a)*r*.92,z),(.07,.07,.05),0,m)
+        a=k*np.pi/2; box(g,(0,0,0),(.05,.34,.34),0,m,T=frame((np.cos(a)*r*.96,np.sin(a)*r*.96,h*.30),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)))
+    lathe(g,[(.10,h*.84),(.12,h*.95),(.09,h*1.04),(.05,h*1.10)],8,m); [box(g,(s*.17,0,h*.92),(.10,.12,h*.13),0,m) for s in(-1,1)]; box(g,(0,0,h*1.0),(.44,.13,.10),0,m)
+    octo(g,(r+.35,0,h*.28),(r+2.0,0,h*.28),.11,'bark'); [box(g,(r+x,0,h*.28+.7),(.03,.03,1.3),0,I['iron']) for x in(.7,1.6)]; return S,None,[]
+MAKE['bell']=bell

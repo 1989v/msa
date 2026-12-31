@@ -1,14 +1,5 @@
 [
  {
-  "name": "길상사",
-  "precinct": [
-   "way/779522133"
-  ],
-  "style": "sa",
-  "halls": {},
-  "face": -90
- },
- {
   "name": "공산성",
   "precinct": [
    "way/157482752"
