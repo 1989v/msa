@@ -1,0 +1,13 @@
+{
+ "name": "주산지",
+ "origin": {"lat": 36.362647, "lon": 129.190145},
+ "precinct": [],
+ "zones": [[[-200, -110], [190, -110], [190, 120], [-200, 120]]],
+ "style": "sa",
+ "soil": false,
+ "only": ["named"],
+ "face": -90,
+ "halls": {},
+ "edge": "earth",
+ "bank": 0.9
+}
