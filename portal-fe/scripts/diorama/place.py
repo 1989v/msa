@@ -359,7 +359,7 @@ def main(sid):
     for l in LM:   # the top of a sea cliff overhangs the shoreline of the map: it is land, and the water comes right up to its foot
         o_=getattr(l['far'],'over',None) or {}
         if o_.get('hold'):
-            f_=lambda q:[np.round(np.c_[q[:,0]+l['c'][0]+R,R-q[:,1]-l['c'][1]]*gr.f*16).astype(np.int32)]; m_=np.zeros_like(gr.M['green']); cv2.polylines(m_,f_(o_['foot'][:,:2]),False,1,int(9*gr.f),cv2.LINE_8,4); n_=np.zeros_like(m_); [cv2.fillPoly(n_,f_(q),k==0,cv2.LINE_8,4) for k,q in enumerate(o_['rings'])]; n_=n_>0; m_=(m_>0)&~n_
+            f_=lambda q:[np.round(np.c_[q[:,0]+l['c'][0]+R,R-q[:,1]-l['c'][1]]*gr.f*16).astype(np.int32)]; m_=np.zeros_like(gr.M['green']); cv2.polylines(m_,f_(o_['foot'][:,:2]),False,1,int(9*gr.f),cv2.LINE_8,4); d_=o_.get('deep',np.zeros(len(o_['foot']))); [cv2.fillPoly(m_,f_(np.array([o_['foot'][i,:2],o_['foot'][i+1,:2],o_['foot'][i+1,:2]+o_['out'][i+1]*(d_[i+1]+4),o_['foot'][i,:2]+o_['out'][i]*(d_[i]+4)])),1,cv2.LINE_8,4) for i in np.nonzero((d_[:-1]>.5)&(d_[1:]>.5))[0]]; n_=np.zeros_like(m_); [cv2.fillPoly(n_,f_(q),k==0,cv2.LINE_8,4) for k,q in enumerate(o_['rings'])]; n_=n_>0; m_=(m_>0)&~n_
             for k,v in(('water',0),('soil',0),('green',1)): gr.M[k][n_&(gr.M['road']==0)&(gr.M['lane']==0)&(gr.M['forest']==0)&(gr.M['paved']==0)]=v
             for k,v in(('water',1),('green',0),('forest',0),('meadow',0),('soil',0)): gr.M[k][m_]=v
             gr.planes()
