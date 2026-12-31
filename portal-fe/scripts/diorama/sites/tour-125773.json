@@ -1,13 +1,31 @@
 {
- "main": "naksan-gwaneum",
+ "main": "extra/wontong",
+ "view": [
+  60,
+  -62,
+  34,
+  2,
+  2,
+  0
+ ],
  "infill": false,
+ "coast": true,
+ "hill": true,
  "clear": [
   [
-   93,
-   213,
-   40
+   100,
+   175,
+   30
+  ],
+  [
+   0,
+   -178,
+   15
+  ],
+  [
+   12,
+   -156,
+   9
   ]
- ],
- "dist": 62,
- "low": true
+ ]
 }

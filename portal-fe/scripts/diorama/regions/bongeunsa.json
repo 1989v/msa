@@ -19,7 +19,7 @@
  "halls": {
   "봉은사 대웅전": {"bays": [5, 3], "roof": "pal", "steps": 3, "orn": 3, "turn": -61.6, "front": "DDDDD", "back": "W", "side": "W", "base": 1.2, "col": 4.4},
   "봉은사 법왕루": {"bays": [7, 4], "roof": "pal", "steps": 2, "turn": -61.6, "front": "DDDDDDD", "back": "DDDDDDD", "side": "W", "col": 6.2, "stone_col": 2.6},
-  "봉은사 선불당": {"bays": [5, 4], "roof": "pal", "steps": 1, "turn": -61.6, "front": "DDDDD", "back": "W", "side": "W", "base": 0.7},
+  "봉은사 선불당": {"bays": [8, 3], "roof": "pal", "steps": 0, "turn": -61.6, "front": "DDDDDDDD", "back": "W", "side": "W", "base": 0.7},
   "봉은사 심검당": {"bays": [5, 3], "roof": "pal", "steps": 0, "turn": 28.4, "front": "DDDDD", "back": "W", "side": "W", "base": 0.7},
   "봉은사 운하당": {"bays": [3, 2], "roof": "mat", "steps": 0, "turn": -61.6, "front": "DDD", "back": "W", "side": "W"},
   "봉은사 지장전": {"bays": [5, 4], "roof": "pal", "steps": 2, "orn": 3, "turn": -66, "front": "DDDDD", "back": "W", "side": "W", "base": 1.1},

@@ -6,10 +6,10 @@ from parts import I
 DEM=os.environ.get('DIORAMA_DEM','dem')
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
-    def __init__(s,lat,lon,R,flat=(),court=(),rise=()):
+    def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
         import tifffile; s.drawn=None; s.decks=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
-        s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
+        s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=np.ones_like(Z) if hill else gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
             m=np.zeros(Z.shape,np.uint8); c=np.round((np.asarray(q,float)-ax[0])/step*16).astype(np.int32)[:,::-1]; cv2.fillPoly(m,[c],1,cv2.LINE_8,4); m=m.astype(float); lo=np.minimum(s.Z,op); a=gaussian_filter(m,48/step); w=np.clip(gaussian_filter(m,10/step)*2-.7,0,1); s.Z=s.Z*(1-w)+gaussian_filter(lo*m,48/step)/np.maximum(a,1e-3)*w
         s.z0=float(s.at(0,0,False)); s.Z=s.Z-s.z0
@@ -144,7 +144,8 @@ class Ground:
         s.lines=[]
         for p in d['paths']:
             q=ring(p['line']); k=p['kind']
-            if dirt and W_.get(k,9)<=5.5: cv2.polylines(M['lane'],[P(q)],False,1,max(1,int(round(W_[k]*.7*f))),cv2.LINE_8,4)
+            if k=='living_street' and len(q)>3 and np.allclose(q[0],q[-1]): cv2.fillPoly(M['paved'],[P(q)],1,cv2.LINE_8,4)   # the outline of a stone way, not a street
+            elif dirt and W_.get(k,9)<=5.5: cv2.polylines(M['lane'],[P(q)],False,1,max(1,int(round(W_[k]*.7*f))),cv2.LINE_8,4)
             elif k in W_: cv2.polylines(M['road'],[P(q)],False,1,max(1,int(round(W_[k]*f))),cv2.LINE_8,4); s.lines.append((k,q))
             elif k in F_: t=np.zeros_like(yard); cv2.polylines(t,[P(q)],False,1,max(1,int(round(F_[k]*f))),cv2.LINE_8,4); M['paved']|=t&(1-yard); M['lane']|=t&yard
             elif k in('stream','river','drain'): cv2.polylines(M['water'],[P(q)],False,1,max(1,int(round((8 if k=='river' else 2.4)*f))),cv2.LINE_8,4)

@@ -41,6 +41,15 @@ node stale.mjs ../../public/dioramas/packs ../../src/pages/place/tour3d/diorama/
 
 `repack` 에 나온 장소는 `pack.py` 와 `pack.mjs` 를 다시 돌리고, `unused` 에 나온 파일은 지운다. 둘 다 `-` 가 되면 끝이다.
 
+구역을 새로 적기 전에 국가유산청 목록에서 근처 문화유산의 자리와 설명(칸 수, 지붕, 공포)을 읽는다.
+
+```bash
+python heritage.py fetch                          # 목록을 받는다. 처음 한 번
+python heritage.py tour-126504                    # 장소의 원점에서 잰 (동, 북) 미터와 이름, 설명
+```
+
+`~address` 가 붙은 항목은 주소의 좌표라 자리로 쓰지 않는다.
+
 구역을 새로 적을 때는 `python plan.py <장소> <그림.png> <서> <남> <동> <북>` 으로 외곽선과 번호를 그려 보며 적는다.
 
 ## 파일
@@ -57,6 +66,7 @@ node stale.mjs ../../public/dioramas/packs ../../src/pages/place/tour3d/diorama/
 | `works.py` | 다리, 굴뚝, 품계석, 해치, 월대, 난간, 연못과 물길 |
 | `trees.py` `trees.mjs` | 나무 모델을 여러 방향에서 찍어 그림으로 만든다. 파이썬 `bpy` 와 Poly Haven 모델이 필요하고, 나무를 바꿀 때만 돌린다 |
 | `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
+| `heritage.py` | 국가유산청 목록에서 근처 문화유산의 자리와 설명을 읽는다 |
 | `plan.py` | 지도에 있는 외곽선, 길, 표시된 지점을 번호와 함께 그린다. 구역을 적을 때 쓴다 |
 | `shot.py` | 무엇이 가려지는지 계산한다 |
 | `bake.py` `layers.py` | 하늘빛 굽기, 공용 재질 굽기 |

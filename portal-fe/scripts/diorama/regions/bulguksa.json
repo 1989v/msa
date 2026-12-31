@@ -30,8 +30,8 @@
   {"id": "bgs-ld", "name": "대웅전 앞 석등", "make": "lantern", "at": [33.25, -253.7], "turn": -80.6, "args": {"h": 3.1}},
   {"id": "bgs-lg", "name": "극락전 앞 석등", "make": "lantern", "at": [-10.86, -270.13], "turn": -80.6, "args": {"h": 2.9, "base": 1.4}},
   {"id": "bgs-sari", "name": "불국사 사리탑", "make": "stupa", "at": [-8.8, -181.8], "turn": -80.6, "args": {"h": 2.1, "kind": "eight", "r": 0.55}},
-  {"id": "bgs-dang1", "name": "불국사 당간지주", "make": "flagstones", "at": [-20.24, -295.5], "turn": -80.6, "args": {"h": 3.9}},
-  {"id": "bgs-dang2", "name": "", "make": "flagstones", "at": [-16.71, -295.42], "turn": -80.6, "args": {"h": 3.7}},
+  {"id": "bgs-dang1", "name": "불국사 당간지주", "make": "flagstones", "at": [-1.6, -318.4], "turn": -80.6, "args": {"h": 3.9}},
+  {"id": "bgs-dang2", "name": "", "make": "flagstones", "at": [1.9, -318.4], "turn": -80.6, "args": {"h": 3.7}},
   {"id": "bgs-beophwa", "name": "법화전 터", "make": "footing", "at": [-11.5, -222.3], "turn": -80.6, "args": {"w": 16.4, "d": 10.6, "nx": 5, "ny": 4}},
   {"id": "bgs-pil0", "name": "", "make": "cross_pillar", "at": [11.49, -280.87], "turn": -80.6, "z": -3.5, "clear": false, "args": {"h": 2.75, "w": 1.5, "narrow": 0.7}},
   {"id": "bgs-pil1", "name": "", "make": "cross_pillar", "at": [14.85, -280.31], "turn": -80.6, "z": -3.5, "clear": false, "args": {"h": 2.75, "w": 1.5, "narrow": 0.7}}

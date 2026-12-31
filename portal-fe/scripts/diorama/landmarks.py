@@ -53,13 +53,14 @@ def roofstone(g,z,w,wi,t,rise,steps=4,wt=None,lift=.06,mat='granite'):
         W=T(rz=k*np.pi/2); L=lift*w*np.abs(u)**3; e0=np.c_[u*w/2,np.full(n,-w/2),z+L*.55]; e1=np.c_[u*w/2,np.full(n,-w/2),z+t+L]; m=np.c_[u*(w*.6+wt*.4)/2,np.full(n,-(w*.6+wt*.4)/2),z+t+rise*.33+L*.35]; tp=np.c_[u*wt/2,np.full(n,-wt/2),np.full(n,z+t+rise)]; inn=np.c_[u*wi/2,np.full(n,-wi/2),np.full(n,z)]
         grid(g,np.stack([inn,e0,e1,m,tp],1)@W[:3,:3].T,I[mat],smooth=False,rnd=.5)
     box(g,(0,0,z+t+rise+.02),(wt,wt,.05),0,I[mat]); return z+t+rise+.045
-def pagoda(base=((3.6,.3),(3.2,.9),(3.4,.18)),body=((1.95,1.75),(1.7,.55),(1.5,.45),(1.3,.4),(1.1,.36)),roof=(3.3,2.9,2.5,2.1,1.75),t=.18,rise=.34,steps=4,finial=1.,mat='granite'):
+def pagoda(base=((3.6,.3),(3.2,.9),(3.4,.18)),body=((1.95,1.75),(1.7,.55),(1.5,.45),(1.3,.4),(1.1,.36)),roof=(3.3,2.9,2.5,2.1,1.75),t=.18,rise=.34,steps=4,finial=1.,mat='granite',foot=()):
     S=H.Scene(); g=S.g('pagoda'); z=0; P=[]
+    for r_,h,k in foot: lathe(g,[(r_,z),(r_,z+h)],k,I[mat],rot=np.pi/k,smooth=k>8); z+=h; P=P or [pt('gidan',r_*.3,-r_*.95,z+.5)]   # round and eight-sided courses under the body
     for w,h in base:
         box(g,(0,0,z+h/2),(w,w,h),0,I[mat])
         if h>.5: [box(g,(sx*(w/2-.02) if ax else x,sx*(w/2-.02) if not ax else x,z+h/2),(.06,.24,h) if ax else (.24,.06,h),0,I['stone']) for ax in(0,1) for sx in(-1,1) for x in(-w/2+.13,-w/6,w/6,w/2-.13)]
         z+=h
-    P.append(pt('gidan',base[1][0]*.2,-base[1][0]/2,base[0][1]+base[1][1]*.5))
+    if len(base)>1: P.append(pt('gidan',base[1][0]*.2,-base[1][0]/2,base[0][1]+base[1][1]*.5))
     for i,((w,h),r) in enumerate(zip(body,roof)):
         for sx in(-1,1):
             for sy in(-1,1): box(g,(sx*(w/2-w*.07),sy*(w/2-w*.07),z+h/2),(w*.16,w*.16,h),0,I['stone'])

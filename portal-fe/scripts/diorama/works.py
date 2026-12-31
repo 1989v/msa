@@ -182,6 +182,27 @@ def placenta():
     for i in range(8): a,b=c[i],c[(i+1)%8]; box(g,(*a,.78),(.22,.22,1.0),0,I['stone']); beam(g,(*a,1.02),(*b,1.02),.14,.16,'stone'); beam(g,(*a,.62),(*b,.62),.10,.12,'stone')
     x=4.1; m=M(); lathe(m,[(0,-.2),(1.0,-.2),(1.05,.25),(.80,.55),(.45,.72),(0,.76)],14,I['stone'],sy=1.35); g.merge(m,T((x,0,0))); box(g,(x,-1.45,.52),(.42,.52,.40),.08,I['stone']); box(g,(x,0,1.62),(.95,.24,1.80),.02,I['marble']); box(g,(x,0,2.72),(1.12,.36,.52),.12,I['marble'])
     return S,None,[pt('taesil',.6,-.6,1.2),pt('bisin',x,-.13,1.7),pt('guibu',x,-1.2,.5)]
+def red_gate(w=4.6,h=6.4):
+    """gate without leaves before a sacred place: two tall red posts on stone feet, two bars, a row of red arrows and a trident at the middle"""
+    S=H.Scene(); g=S.g('far'); r=.17
+    for s in(-1,1): lathe(g,[(.36,-.3),(.36,.18),(.27,.34)],8,I['stone'],c=(s*w/2,0,0),rot=np.pi/8,smooth=False); lathe(g,[(r,.3),(r*.86,h),(r*.5,h+.08),(0,h+.14)],14,I['red'],c=(s*w/2,0,0))
+    for z in(h-.42,h-1.42): beam(g,(-w/2-.42,0,z),(w/2+.42,0,z),.13,.17,'red')
+    n=int(round((w-.5)/.31))|1
+    for i in range(n):
+        x=(i-(n-1)/2)*(w-.5)/(n-1); t=h+.62 if i!=n//2 else h+.95; lathe(g,[(.030,h-1.72),(.030,t)],6,I['red'],c=(x,0,0)); lathe(g,[(.062,t-.02),(.02,t+.10),(0,t+.24)],6,I['red'],c=(x,0,0))
+    for s in(-1,1): octo(g,(0,0,h+.40),(s*.24,0,h+.62),.028,'red',6); lathe(g,[(.026,h+.60),(.026,h+.95)],6,I['red'],c=(s*.24,0,0)); lathe(g,[(.055,h+.93),(0,h+1.14)],6,I['red'],c=(s*.24,0,0))
+    a=np.linspace(0,2*np.pi,25)[:-1]
+    for k,m in((1,'red'),(-1,'blue')): extrude(g,np.r_[[(np.cos(t)*.27,np.sin(t)*.27) for t in np.linspace(0 if k>0 else np.pi,np.pi if k>0 else 2*np.pi,13)]],.09,I[m],T=frame((0,0,h-.92),(1,0,0),(0,1,0),(0,0,1)))
+    return S,None,[pt('hongsal',w*.22,-.05,h+.1)]
+def dismount(h=1.35,w=.62):
+    """stone that bids riders dismount, borne on the backs of two crouching beasts"""
+    S=H.Scene(); g=S.g('far'); box(g,(0,0,.04),(1.7,1.15,.24),0,I['stone'])
+    for s in(-1,1):
+        x=s*.40; ball(g,(x,.10,.42),.33,'granite',(.82,1.25,.86),14); ball(g,(x,-.34,.62),.23,'granite',(1,.95,1),12); ball(g,(x,-.55,.55),.12,'granite',(1.1,.8,.7),10)
+        for y in(-.36,.38): octo(g,(x-.13,y,.16),(x-.11,y*.9,.42),.075,'granite',8); octo(g,(x+.13,y,.16),(x+.11,y*.9,.42),.075,'granite',8)
+        [ball(g,(x+e*.14,-.30,.80),.06,'granite',n=8) for e in(-1,1)]
+    box(g,(0,.05,.80),(1.42,.72,.20),0,I['stone']); box(g,(0,.05,.90+h/2),(w,.20,h),.02,I['granite']); box(g,(0,.05,.90+h+.04),(w*.86,.18,.10),0,I['granite'])
+    return S,None,[pt('hamabi',0,-.08,.9+h*.55)]
 def boulder(r=2.6,h=1.9,seed=3):
     """a smooth rock whose top has been cut level, a channel worked round it"""
     g_=np.random.default_rng(seed); S=H.Scene(); g=S.g('far'); n=20; b=np.linspace(0,2*np.pi,n+1); k=1+.16*np.interp(b,np.linspace(0,2*np.pi,8),np.r_[(q:=g_.normal(size=7)),q[:1]]); V=np.array([np.c_[np.cos(b)*r*k*f*1.25,np.sin(b)*r*k*f*.85,np.full(n+1,h*z)] for f,z in((1.05,-.25),(1.,.25),(.93,.62),(.80,.90),(.56,1.),(.30,1.),(.02,1.))]); V[1:4,:,2]+=g_.normal(size=(3,n+1))*.05*h; V[:,-1]=V[:,0]; grid(g,V,I['granite'],smooth=True,flip=False)
@@ -287,7 +308,7 @@ def outcrop(l=14.,d=9.,h=2.4,seed=2,cut=True):
     for _ in range(4): t=r.uniform(0,np.pi); s=x*np.cos(t)+y*np.sin(t)-r.uniform(-.28,.28)*l; z+=np.where(s>0,.07,-.05)*np.clip((1-R)*4,0,1); z-=.10*np.exp(-(s/.22)**2)*np.clip((1-R)*4,0,1)
     if cut: z-=.16*np.exp(-((y-.35*np.sin(x*.5))/.28)**2)*np.clip((1-R)*3,0,1)
     grid(g,np.stack([x,y,z*h-.35],-1),I['stone'],smooth=True,flip=False); return S,None,[]
-MAKE=dict(tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
+MAKE=dict(red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
 def shore(S,rel,cuts,zones,seed=5):
     """rough stones set along the edge of a pond, wherever the edge runs through one of the zones"""
