@@ -970,10 +970,10 @@ it('groups alternative milk cards before national pagination while preserving gl
 
 it('groups keyword menus before brand pagination without milk evidence requests', async () => {
   const rows = [
-    fixture({ drinkKey: 'keyword-a-low', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sugarG: 0 }),
-    fixture({ drinkKey: 'keyword-b', brandSlug: 'b', brandName: 'B', menuName: '아메리카노', sugarG: 1 }),
-    fixture({ drinkKey: 'keyword-a-large', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sizeLabel: 'L', volumeMl: 600, sugarG: 2 }),
-    fixture({ drinkKey: 'keyword-a-decaf', brandSlug: 'a', brandName: 'A', menuName: '디카페인 아메리카노', sugarG: 3 }),
+    fixture({ drinkKey: 'keyword-a-low', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sugarG: 0 }),
+    fixture({ drinkKey: 'keyword-b', brandSlug: 'b', brandName: 'B', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sugarG: 1 }),
+    fixture({ drinkKey: 'keyword-a-large', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sizeLabel: 'L', volumeMl: 600, sugarG: 2 }),
+    fixture({ drinkKey: 'keyword-a-decaf', brandSlug: 'a', brandName: 'A', menuName: '디카페인 아메리카노', drinkName: '아메리카노', sugarG: 3 }),
   ];
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
   const router = setup('/cafe?q=아메리카노&size=1&sort=sugar&temperature=ICE');
