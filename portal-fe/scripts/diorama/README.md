@@ -69,6 +69,9 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `expo.py` | 엑스포과학공원. 한빛탑(`science_tower`), 원형 마당, 유리 용마루 전시장, 엑스포기념관, 유리 돛, 물결 지붕 전시관, 얇은 물막이 덮인 줄무늬 광장(`stripe_plaza`, 비치는 면은 `wetpave` 와 구역의 `channels`), 천 그늘막, 전시장, 태양광 주차장, 엑스포다리 |
 | `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
 | `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
+| `pithouse.py` | 선사 유적: `pithut`(땅까지 내려온 넓은 짚 원뿔, 꼭대기의 덧지붕, 앞으로 나온 짚 치마 아래의 낮은 문. 높이는 지름의 절반쯤), `hutframe`(뼈대만 세운 움집), `rocktunnel`(바위 모양 터널), `loggate`(통나무 울타리와 안내판), `logarch`(통나무 입구 문), `logposts`(밧줄을 맨 말뚝), `bronzes`(가죽옷 입은 청동 인물: `net` `carry` `hearth` `hunter` `sit`), `brook`(돌을 놓은 마른 물길), `lowmuseum`(금속 지붕 전시관), `classroom`, `lodge`, `shade`, `vinyl`(비닐 온실) |
+| `garden.py` | 식물원과 온실: `glassdome`(외곽선 위에 삼각 유리망을 씌운 돔, 열린 환기창), `glassrows`(지붕이 여러 줄 이어진 온실), `palms`(종려나무, 깃꼴 야자, 낮은 부채 야자), `waterplants`(수련, 부들, 칸나, 작은 분수), `rubble`(못가에 쌓은 돌), `basin`(돌벽 못), `archbridge`, `slidetower`(원통 미끄럼틀 탑), `starball`(공 모양 천막), `flowerbeds` |
+| `cape.py` | 바닷가 곶과 등대 공원: `capelight`(기와지붕을 얹은 팔각 등대), `lighthall`, `lensroom`, `radartower`, `ringmast`, `drumhall`, `postbox`(큰 우체통), `dragonstele`(거북 받침 돌기둥), `capestone`(이름 돌), `stonemound`, `crags`(둥근 바위), `windpines`(해송), `breakwater`(테트라포드 방파제와 등대), `flagpaving`(판석 마당), `deckstairs`, `ringarch`, `ropefence`, `railfence`, `barsfence`, `hoops`, `winglamps`, `bollards`, `flowerbank`, `whitemill` |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
@@ -139,8 +142,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `rampart` `merlons` | 성벽 높이와 두께, 모양. `merlons` 를 적으면 바깥쪽 끝에 총안이 뚫린 여장을 얹는다. 이때 `rampart` 의 `parapet` 은 0 으로 둔다. `gaps`(`[x, y, 반지름]`)는 성문처럼 비울 곳 |
 | `yard` | 숲이나 잔디로 잡힌 흙마당. 물가 바위 모형 뒤처럼 땅이 잔디로 덮인 곳은 `sites` 파일에 `relay` 를 `true` 로 적어야 흙마당과 어도가 다시 깔린다 |
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다. 산비탈을 덮는 바위처럼 넓은 것은 나무를 비울 반지름을 `keep` 으로 줄인다 |
-| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`)이나 수련(`lily`)을 띄울 연못 안의 한 점, `willows` 는 늘어진 버드나무의 자리와 크기 |
-| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`), 연못 벽 높이, 난간 |
+| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`), 수련(`lily`), 잎이 작은 수련(`nymph`)을 띄울 연못 안의 한 점, `willows` 는 늘어진 버드나무의 자리와 크기 |
+| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`. `top` 은 물길 둘레 땅의 높이), 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무(`[x, y, 종류, 크기, 밑동 높이]`. 종류는 `needleleaved` `broadleaved` `bamboo`, 밑동 높이는 모형 비탈 위에 심을 때만 적는다) |
 | `woods` `rubble` | 숲으로 덮을 고리와 물길 벽을 막돌로 쌓을 고리. `woods` 가 `true` 면 구역 전체가 숲이고 마당과 길, 건물 둘레는 비운다 |
 | `village` `homes` | 마을 집. `village` 는 `{max, share, thatch}` 로 집으로 볼 가장 큰 넓이, 한옥으로 바꿀 비율, 초가 비율이다. `homes` 가 `true` 면 집마다 부재까지 만든 모델을 쓴다. 칸 크기가 같은 집끼리 모델 하나를 나눠 쓰고, 길을 따라 담장과 대문, 마당 나무를 넣는다(`village.py`). `tie` 가 `true` 면 지도에 있는 담장 옆에는 겹쳐 넣지 않고, 새 담장 끝을 가까운 집이나 담장까지 잇는다(숫자를 적으면 이을 거리, 기본 11 m) `village` 의 `lite` 를 `1` 로 주면 멀리서 보는 집을 가볍게 하고, 주인공에서 멀리 떨어진 집은 더 줄인다. `walls` 로 적은 담장 둘레에는 마을 담장을 겹쳐 세우지 않는다 |

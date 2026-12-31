@@ -48,6 +48,8 @@ export interface PackHeader {
   sea?: boolean;
   /** The open ground between the houses is concrete, as in a village of steps and alleys. */
   town?: boolean;
+  /** The grass is left to grow in tufts, as on a windy hill by the sea. */
+  meadow?: boolean;
   /** The turf is mown lawn: it varies less from place to place than a meadow. */
   mown?: boolean;
   /** Ground height in decimetres, columns west to east, each south to north. */
@@ -56,7 +58,7 @@ export interface PackHeader {
   city?: number;
   walls?: number;
 }
-/** position: x, y, z and material + random * 256. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
+/** position: x, y, z and the material in the low 11 bits with a random number above it. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
 export interface Corners { position: Uint16Array; normal: Uint8Array; uv: Int16Array }
 /** Per copy: position x, y, z; scale x, y, z; quaternion x, y, z, w. */
 export type Placed = Float32Array;
