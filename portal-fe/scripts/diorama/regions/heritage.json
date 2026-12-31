@@ -529,28 +529,6 @@
   "face": -90
  },
  {
-  "name": "신흥사",
-  "around": [
-   [
-    38.1756,
-    128.4846,
-    75
-   ]
-  ],
-  "style": "sa",
-  "soil": false,
-  "halls": {
-   "way/518257306": {
-    "name": "보제루",
-    "bays": [
-     7,
-     2
-    ]
-   }
-  },
-  "face": -120
- },
- {
   "name": "청와대",
   "around": [
    [
@@ -608,61 +586,6 @@
    }
   },
   "face": -90
- },
- {
-  "name": "삼화사",
-  "around": [
-   [
-    37.463542,
-    129.014249,
-    125
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "way/1474023073": {
-    "bays": [
-     3,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "orn": 3,
-    "front": "DDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.4,
-    "name": "적광전"
-   },
-   "way/1474023064": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "mat",
-    "steps": 0,
-    "front": "WGW",
-    "back": "WGW",
-    "side": "W",
-    "name": "천왕문"
-   },
-   "way/1474023063": {
-    "bays": [
-     3,
-     3
-    ],
-    "roof": "pal",
-    "steps": 1,
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "col": 5.4,
-    "stone_col": 2.2,
-    "name": "범종각"
-   }
-  },
-  "face": -100
  },
  {
   "name": "청풍문화유산단지",
@@ -898,126 +821,6 @@
   "face": -90
  },
  {
-  "name": "마이산 탑사",
-  "around": [
-   [
-    35.758573,
-    127.411619,
-    52
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "마이산탑사": {
-    "bays": [
-     3,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "front": "DDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.0,
-    "name": "탑사 대웅전"
-   }
-  },
-  "face": -50
- },
- {
-  "name": "은수사",
-  "around": [
-   [
-    35.7594,
-    127.414608,
-    62
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "은수사": {
-    "bays": [
-     5,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "orn": 3,
-    "front": "DDDDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.4,
-    "name": "은수사 대적광전"
-   }
-  },
-  "face": -90
- },
- {
-  "name": "강천사",
-  "around": [
-   [
-    35.398246,
-    127.055703,
-    85
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "way/1577405714": {
-    "bays": [
-     3,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "front": "DDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.0,
-    "name": "대웅전"
-   }
-  },
-  "face": -90
- },
- {
-  "name": "대전사",
-  "around": [
-   [
-    36.396866,
-    129.14578,
-    75
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "보광전": {
-    "bays": [
-     3,
-     3
-    ],
-    "roof": "pal",
-    "steps": 3,
-    "front": "DDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.0
-   },
-   "대전사": {
-    "bays": [
-     7,
-     2
-    ],
-    "roof": "mat",
-    "steps": 0
-   }
-  },
-  "face": -100
- },
- {
   "name": "오성한옥마을",
   "around": [
    [
@@ -1114,60 +917,6 @@
     ],
     "roof": "mat",
     "name": "행각"
-   }
-  },
-  "face": -90
- },
- {
-  "name": "내장사",
-  "around": [
-   [
-    35.4897,
-    126.901923,
-    105
-   ],
-   [
-    35.488676,
-    126.906502,
-    16
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "내장사일주문": {
-    "bays": [
-     1,
-     1
-    ],
-    "roof": "mat",
-    "steps": 3,
-    "front": "O",
-    "back": "O",
-    "side": "O",
-    "base": 0.2,
-    "name": "일주문"
-   },
-   "way/376265858": {
-    "bays": [
-     5,
-     3
-    ],
-    "roof": "pal",
-    "steps": 2,
-    "orn": 3,
-    "front": "DDDDD",
-    "back": "W",
-    "side": "W",
-    "base": 1.4
-   },
-   "way/787318149": {
-    "bays": [
-     7,
-     4
-    ],
-    "roof": "pal",
-    "steps": 0
    }
   },
   "face": -90

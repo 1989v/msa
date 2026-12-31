@@ -686,7 +686,7 @@ def place(L,lat,lon,R,d):
     for l in L:
         if 'lat' not in l: continue
         x,y=(l['lon']-lon)*k,(l['lat']-lat)*110574
-        if max(abs(x),abs(y))>R-(4 if l['make'] in('namsan','lotte') else 40): continue
+        if max(abs(x),abs(y))>R+l.get('beyond',-4 if l['make'] in('namsan','lotte') else -40): continue   # beyond: metres past the detailed square, for a peak that belongs to the view
         a=dict(l.get('args',{})); w=l.get('ring'); 
         if w and l['make'] in RINGS: a['ring']=np.array(w,float)
         F,N,P=MAKE[l['make']](**a); t=np.radians(l.get('turn',-90))+np.pi/2; r=l.get('r') or max(float(np.abs(np.concatenate(m.v)[:,:2]).max()) for m in F.m.values() if m.v)

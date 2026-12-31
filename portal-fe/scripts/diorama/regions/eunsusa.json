@@ -1,0 +1,17 @@
+{
+ "name": "은수사",
+ "origin": {"lat": 35.76028, "lon": 127.413446},
+ "around": [[35.7594, 127.414608, 62]],
+ "style": "sa",
+ "soil": true,
+ "face": -130,
+ "halls": {
+  "way/158176942": {"bays": [5, 3], "front": "DDDDD", "back": "W", "side": "W", "name": "은수사", "steps": 2, "orn": 0, "turn": -130, "roof": "pal", "base": 0.9},
+  "way/158176937": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "turn": -131, "roof": "pal", "steps": 1, "base": 0.9},
+  "way/1525217593": {"bays": [3, 3], "front": "DDD", "back": "W", "side": "W", "turn": -135, "roof": "pal", "steps": 1, "base": 0.9},
+  "way/158176941": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "turn": -113, "roof": "mat", "steps": 1, "base": 0.9},
+  "way/1525217590": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "turn": -121, "roof": "mat", "steps": 1, "base": 0.9},
+  "way/1525217591": {"bays": [3, 3], "front": "DDD", "back": "W", "side": "W", "turn": -63, "roof": "mo", "steps": 1, "base": 0.9, "square": true},
+  "way/158176938": {"bays": [6, 3], "front": "DDDDDD", "back": "W", "side": "W", "turn": -80, "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain"}
+ }
+}
