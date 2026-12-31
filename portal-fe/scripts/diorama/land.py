@@ -170,7 +170,7 @@ def sea_side(lines,R):
     return out
 class Ground:
     """signed distances of road, planting, water, paving and bare soil, plus open-sky visibility"""
-    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=()):
+    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=(),dry=()):
         s.px,s.R,s.sea=px,R,'sea' in (x or {}); hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane','pond')}
         for q in soil: cv2.fillPoly(M['soil'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         yard=M['soil'].copy(); ex=(x or {}).get('areas',[])   # a walk across an earthen yard leaves no mark; on grass it is bare earth
@@ -179,7 +179,7 @@ class Ground:
             elif a['kind'] in('farmland','orchard','pitch','cemetery','scrub','wetland'): cv2.fillPoly(M['green'],[P(np.array(a['ring']))],1,cv2.LINE_8,4)
         if cover:
             ax=(np.arange(hi)+.5)/hi*2*R-R; X,Y=np.meshgrid(ax,ax[::-1]); up=lambda k,sg:gaussian_filter(cover.at(k,X[::4,::4],Y[::4,::4]),sg); big=lambda a:cv2.resize(a.astype(np.float32),(hi,hi),interpolation=cv2.INTER_CUBIC)
-            M['water']|=(big(up('water',2.4))>.55).astype(np.uint8)
+            M['water']|=(big(up('water',2.4))>.55).astype(np.uint8); [cv2.fillPoly(M['water'],[P(np.asarray(q,float))],0,cv2.LINE_8,4) for q in dry]   # rock in the shade of a cliff that the land cover takes for water
             if forest: t=big(up('tree',1.6)); M['forest']|=(t>.62).astype(np.uint8); M['green']|=(t>.62).astype(np.uint8); M['green']|=(big(up('crop',2))>.55).astype(np.uint8)
             M['meadow']=(big(up('grass',2))>.55).astype(np.uint8); M['meadow'][M['forest']>0]=0; M['green']|=M['meadow']
             if grass is True: t=big(up('tree',1.6))>.5; M['meadow']|=t.astype(np.uint8); M['green']|=t.astype(np.uint8)
