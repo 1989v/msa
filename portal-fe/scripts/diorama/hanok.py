@@ -37,6 +37,7 @@ class Hall:
     along: tuple=(); across: tuple=()         # measured widths of the bays on the long and the short side, where they are uneven
     bare: bool=False                          # farmhouse and town house: the eaves beam rests on the columns without brackets
     pung: bool=True                           # False leaves the wind boards off a gabled roof: purlin end, short rafters and the wall under the roof show
+    jade: bool=False                          # beams and beam ends in one jade tone between thin bands, no wing brackets: the gates of small shrines
     keep: tuple=()                            # from and to along the front: the end of a low roof that would run on inside a taller bay next to it is cut off there
 
 class Tier: pass
@@ -183,6 +184,16 @@ def tbox(g,W,x0,x1,o,z0,z1,d,mat,uvw=None):
     for j in range(4):
         q=(j+1)%4; F.append([j,4+j,4+q,q]); a,b=((0,1) if j==1 else (.02,.02) if j==0 else (.98,.98)); e=(x1-x0)/uvw if uvw else 1; U.append([(0,a),(e,a),(e,b),(0,b)])
     F+=[[0,3,2,1][::-1],[4,5,6,7]]; F[-2]=[3,2,1,0]; U+=[[(0,.5)]*4]*2; g.add(V@W[:3,:3].T,F,U,I[mat])
+def jade_beam(bx,a,b,o,z0,z1,d,end=.36):
+    """jade panels in dark green borders: one in the middle, one at each end, pale bands between them"""
+    e=min(end,(b-a)*.2); bx(a,b,o,z0,z1,d,'greendk'); f=d/2+.004
+    for u,v,m,k in((a,a+e,'jadepaint',.035),(b-e,b,'jadepaint',.035),(a+e+.17,b-e-.17,'jadepaint',.05),(a+e+.02,a+e+.05,'edgewhite',0),(b-e-.05,b-e-.02,'edgewhite',0),(a+e+.065,a+e+.115,'pink',0),(b-e-.115,b-e-.065,'pink',0),(a+e+.13,a+e+.15,'edgewhite',0),(b-e-.15,b-e-.13,'edgewhite',0)):
+        for s in(-1,1): bx(u+k,v-k,o+s*f,z0+k,z1-k,.012,m)
+def jade_ends(g,W,u,co,levels,out=.52,back=.40,th=.17):
+    """beam ends that pass through a corner column, one above the other, each cut in two lobes with a white edge"""
+    for z0,z1 in levels:
+        h=z1-z0; lobe=lambda c,r:[(out+r*.62*np.cos(q),c+r*np.sin(q)) for q in np.linspace(-np.pi/2,np.pi/2,6)]; P_=[(-back,z0),*lobe(z0+h*.25,h*.25),*lobe(z0+h*.75,h*.25),(-back,z1)]
+        extrude(g,P_,th,I['jadepaint'],edgef=lambda mid,n:I['edgewhite'] if n[0]>.05 else I['greendk'],T=W@frame((u,-co,0),(0,-1,0),(1,0,0),(0,0,1)))
 CHB=((2.0,'chang4'),(3.18,'chang3'),(4.65,'chang0'),(5.78,'chang1'),(9,'chang2'))
 def frame_of(S,t,face_letters):
     h=t.h; dan=h.paint=='dan'; g=S.g('frame'); red='red' if dan else 'pine'; r=t.cr; big=t.n>0
@@ -194,11 +205,14 @@ def frame_of(S,t,face_letters):
             elif not t.up: lathe(g,[(r*1.75,-.02),(r*1.7,.05),(r*1.35,.12)],12,I['stone'],c=q(u,co,t.z0))
             lathe(g,[(r*1.03,.1 if zs==t.z0 and not t.up else 0),(r*1.02,(t.zc0-zs)*.45),(r*.93,t.zc1-zs)],12,I[red],c=q(u,co,zs),cap=False)
         for i in range(len(cu)-1):
-            a,b=cu[i],cu[i+1]; w=b-a-2*r+.04; nm=next(n for m,n in CHB if w<=m+1.0 or n=='chang2') if dan else 'pine'; tbox(g,W,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.22,nm); 
+            a,b=cu[i],cu[i+1]; w=b-a-2*r+.04; nm=next(n for m,n in CHB if w<=m+1.0 or n=='chang2') if dan else 'pine'
+            if not h.jade: tbox(g,W,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.22,nm)
+            elif k%2==0: jade_beam(bx,a+r-.02,b-r+.02,co+.02,t.zc0,t.zc1,.20)
+            else: bx(a+r,b-r,co-.05,t.zc0,t.zc1,.05,'ochrepanel')
             if h.floor and t.lower0: zf=t.z0+h.floor; bay(S,t,W,g,bx,a+r,b-r,co,letters(h,h.below or 'D')(k,len(cu)-1)[i],dan,(t.z0,zf-.08)); bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan,(zf+.14,t.zc0))
             else: bay(S,t,W,g,bx,a+r,b-r,co,lets[i],dan)
             if big: dn=['dori0','dori1','dori2','dori3','dori4'][int(np.argmin([abs(x-(b-a)) for x in(5.27,6.40,6.85,3.5,3.8)]))] if dan else 'pine'
-            else: dn='doriS' if dan else 'pine'
+            else: dn='green' if h.jade else 'doriS' if dan else 'pine'
             ex=(t.n*CH+.35 if t.N==4 else t.n*CH*t.tn) if t.kind not in('mat','cho') else (t.verge-.75 if t.kind=='mat' and k%2==0 else 0)
             if not(t.kind=='mat' and k%2): tbox(g,W,a-(ex if i==0 else 0),b+(ex if i==len(cu)-2 else 0),co+t.n*CH,t.zb,t.pur,.20 if big else .24,dn)
         e=(.45 if t.N==4 else 0)
@@ -214,7 +228,9 @@ def frame_of(S,t,face_letters):
         if t.kind=='cho': bx(cu[0],cu[-1],co-.03,t.zc1,t.pur+.1,.10,'pinewall'); continue
         if t.kind=='mat' and k%2 and not h.pung:   # the same wall in sight: yellow panels on both sides of a short post
             A0,B0=dims(t,0)[2:]; top=lambda u:surf(t,A0,B0,co,np.abs(u))-.16; U=np.linspace(cu[0],cu[-1],9); V=np.r_[np.c_[U,np.full(9,-co+.05),np.full(9,t.zc1)],np.c_[U[::-1],np.full(9,-co+.05),top(U[::-1])]]; g.add(V@R3,[[i,i+1,16-i,17-i] for i in range(8)],None,I['ochrepanel' if dan else 'pinewall'],.5)
-            z1=t.pur+.12; bx(cu[0],cu[-1],co,z1-.13,z1,.16,red); bx(-.1,.1,co+.01,t.zc1,float(top(0)),.18,red); continue
+            z1=t.pur+.12
+            if h.jade: jade_beam(bx,cu[0],cu[-1],co,t.zc1+.06,t.zb,.17,.44); bx(-.09,.09,co+.01,t.zc0,t.zc1+.06,.18,red); bx(-.08,.08,co,t.zb,float(top(0)),.15,red); continue
+            bx(cu[0],cu[-1],co,z1-.13,z1,.16,red); bx(-.1,.1,co+.01,t.zc1,float(top(0)),.18,red); continue
         if t.kind=='mat' and k%2:   # gable wall above the tie beam
             bx(cu[0],cu[-1],co-.05,t.zc1,t.pur+.2,.06,'plaster' if dan else 'pinewall'); continue
         if h.bare: bx(cu[0],cu[-1],co-.02,t.zc1-.01,t.zb+.01,.14,'pine'); continue
@@ -223,18 +239,18 @@ def frame_of(S,t,face_letters):
             a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/1.55))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
         CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'bh' if h.head=='beam' else 'ik'
         if C: S.put(nm,[L(u) for u in C])
-        arm=big or h.arms; arm and S.put(nm+('c' if big else ''),[L(u) for u in CC]); [bx(u-.09,u+.09,co+.16,t.zp-.06,t.zp+.20,.62,'pine') for u in CC if not arm]
+        arm=(big or h.arms) and not h.jade; h.jade and [jade_ends(g,W,u,co,((t.zc0,t.zc1),(t.zc1+.05,t.zb))) for u in CC]; arm and S.put(nm+('c' if big else ''),[L(u) for u in CC]); [bx(u-.09,u+.09,co+.16,t.zp-.06,t.zp+.20,.62,'pine') for u in CC if not(arm or h.jade)]
         if arm and nm!='bh': hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
         # panels between the brackets
         ap=sorted(C+CC)
         for a,b in zip(ap[:-1],ap[1:]):
-            w=b-a; V=np.array([(a,-co+.05,t.zp),(b,-co+.05,t.zp),(b,-co+.05,t.zb+.02),(a,-co+.05,t.zb+.02)]); g.add(V@R3,[[0,1,2,3]],[[(.5-w/2/1.36,0),(.5+w/2/1.36,0),(.5+w/2/1.36,1),(.5-w/2/1.36,1)]] if big else None,I[('pobyeok' if big else 'plaster') if dan else 'pinewall'])
+            w=b-a; V=np.array([(a,-co+.05,t.zp),(b,-co+.05,t.zp),(b,-co+.05,t.zb+.02),(a,-co+.05,t.zb+.02)]); g.add(V@R3,[[0,1,2,3]],[[(.5-w/2/1.36,0),(.5+w/2/1.36,0),(.5+w/2/1.36,1),(.5-w/2/1.36,1)]] if big else None,I['greendk' if h.jade else ('pobyeok' if big else 'plaster') if dan else 'pinewall'])
         if big:
             for lv in range(2,t.n+1): bx(cu[0],cu[-1],co,t.zp+(.13+lv*TH)*t.kz,t.zp+(.13+lv*TH)*t.kz+.13,.10,'green' if dan else 'pine')
             for j in range(t.n): bx(cu[0]-j*CH-.2,cu[-1]+j*CH+.2,co+(j+.5)*CH,t.zp+t.kz*(.13+(j+1.75)*TH),t.zp+t.kz*(.13+(j+1.75)*TH)+.015,CH,'armtop' if dan else 'pine')
         elif not t.kind=='mat' or 1:
             for i in range(len(cu)-1):     # flower block in the middle of each bay
-                u=(cu[i]+cu[i+1])/2; bx(u-.22,u+.22,co+.03,t.zc1,t.zb,.12,'greendk' if dan else 'pine')
+                u=(cu[i]+cu[i+1])/2; bx(u-.22,u+.22,co+.03,t.zc1,t.zb,.12,'jadepaint' if h.jade else 'greendk' if dan else 'pine')
     bx=None
 BALC=.62   # how far the railed floor of a two-storey pavilion stands out
 def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):

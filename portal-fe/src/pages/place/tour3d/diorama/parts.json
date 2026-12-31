@@ -194,5 +194,18 @@
   "umjip-mun": ["출입구", "", "Doorway", "지붕 자락을 앞으로 내밀어 낮게 낸 출입구입니다.", "A low doorway under the skirt of the roof, which is carried forward over it."],
   "jeonsisil": ["전시실", "展示室", "Exhibition hall", "두 단으로 올린 금속 지붕 아래에 전시실이 있습니다.", "The exhibition hall stands under a metal roof in two tiers."],
   "chulipgu": ["박물관 입구", "", "Museum entrance", "깊게 내민 차양 아래 유리문으로 들어갑니다.", "Glass doors under a deep canopy lead into the museum."],
-  "kumeong-byeokdol": ["구멍 블록 벽", "", "Pierced block wall", "구멍 난 콘크리트 블록을 쌓은 벽입니다.", "A wall of concrete blocks with openings in them."]
+  "kumeong-byeokdol": ["구멍 블록 벽", "", "Pierced block wall", "구멍 난 콘크리트 블록을 쌓은 벽입니다.", "A wall of concrete blocks with openings in them."],
+  "laneredwood": ["메타세쿼이아", "", "Dawn redwood", "곧게 자라는 바늘잎나무입니다. 가을에 잎이 붉게 물들고 겨울에는 가지만 남습니다.", "A conifer with a straight trunk. Its needles turn russet in autumn and fall before winter."],
+  "lanepath": ["흙길", "", "Earth lane", "나무 사이로 난 흙길입니다. 길가에는 떨어진 잎이 쌓입니다.", "A lane of bare earth between the trees, with fallen needles along its edges."],
+  "koreanpine": ["잣나무", "", "Korean pine", "바늘잎이 다섯 개씩 모여 나는 나무입니다. 섬 한가운데 길을 따라 줄지어 서 있습니다.", "A pine whose needles grow in bundles of five. The trees line the lane through the middle of the island."],
+  "tombmound": ["봉분", "封墳", "Burial mound", "흙을 둥글게 쌓고 풀을 입힌 무덤입니다. 밑동에는 돌을 둘렀습니다.", "A round mound of earth under grass, with a ring of stone round its foot."],
+  "tombtable": ["상석", "床石", "Offering table", "제사 음식을 올리는 돌상입니다. 북 모양 받침돌이 떠받칩니다.", "A stone table for offerings, held up on drum-shaped stones."],
+  "mangjuseok": ["망주석", "望柱石", "Tomb pillar", "무덤 앞 양쪽에 세우는 여덟모 돌기둥입니다. 꼭대기는 꽃봉오리 모양입니다.", "One of a pair of eight-sided stone pillars before a tomb, topped with a bud."],
+  "muninseok": ["문인석", "文人石", "Civil officer statue", "무덤을 지키는 문신의 돌조각입니다. 두 손으로 홀을 들고 있습니다.", "A stone figure of a civil officer who guards the tomb, a tablet held in both hands."],
+  "ferryramp": ["뱃머리 발판", "", "Bow ramp", "배가 닿으면 앞으로 내려 사람이 건너다니는 발판입니다.", "A ramp lowered from the bow so that people can walk ashore."],
+  "wheelhouse": ["조타실", "操舵室", "Wheelhouse", "배를 모는 방입니다. 위에 여러 나라 깃발을 답니다.", "The room from which the ferry is steered, under a mast of flags."],
+  "archbridge": ["무지개 나무다리", "", "Arched timber bridge", "연꽃이 핀 못 위로 둥글게 놓인 나무다리입니다.", "A timber footbridge that arches over the lotus pond."],
+  "bottleglass": ["소주병 유리벽", "", "Bottle glass screen", "투명한 유리에 초록 소주병을 붙여 다리 양옆에 세웠습니다.", "Green soju bottles are fixed to clear glass on both sides of the bridge."],
+  "bottletree": ["소주병 나무", "", "Bottle tree", "초록 소주병을 층층이 꽂아 만든 나무 모양 장식입니다.", "A tree-shaped ornament made of green soju bottles set tier upon tier."],
+  "shingleroof": ["너와지붕", "", "Shingle roof", "얇게 켠 널을 겹쳐 덮은 지붕입니다.", "A roof of thin split boards laid over one another."]
 }
