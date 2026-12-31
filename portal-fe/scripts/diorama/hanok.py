@@ -27,6 +27,7 @@ class Hall:
     cr: float=0; arms: bool=True              # False leaves the wing brackets off, as on a farmhouse: only the beam ends show
     head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
+    crest: bool=True                          # False leaves the ends of a decorated ridge free for a finial made elsewhere
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey (P: open right through, on posts); the upper floor is railed
     core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
     bend: float=0                             # fan-shaped plan: radius of the curved front, 0 = straight
@@ -145,6 +146,7 @@ def ridges(S,t):
     elif t.kind in('pal','mat','woo'):
         X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,13); z0=H(0,0); cz=lambda x:z0-.10+(.16+.012*X)*(np.abs(x)/X)**2.3; ridge_cap(g,np.c_[xs,xs*0,cz(xs)],w0,h0,m)
         for sx in(-1,1):
+            if t.h.orn and not t.h.crest: continue
             if t.h.orn: S.put('chwidu',[frame((sx*(X+.05),0,cz(X)+.2),(sx,0,0),(0,sx,0),(0,0,1))@T(s=.72 if not big else 1.)])
             else: S.put('mangwa',[frame((sx*(X+.02),0,cz(X)+h0*.62),(0,sx,0),(-sx,0,0),(0,0,1))@T(s=1.2 if big else .95)])
     if t.kind in('pal','mat'):
@@ -547,7 +549,7 @@ def parts(h):
     t=hi; cu,co,A,Bc=dims(t,0); H=lambda x,o:float(surf(t,A,Bc,x,o)); hs=.45
     if t.kind=='moim': add('jeolbyeongtong',(0,-.35,H(0,0)+.55),f)
     else:
-        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); add('chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn else .5)),f)
+        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); t.h.crest and add('chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn else .5)),f)
     if t.kind in('pal','mat'): xx=t.XG-.16 if t.kind=='pal' else A-.30; add('naerimmaru',(xx+.2,-Bc*.42,H(xx,Bc*.42)+.25),(.5,-.8,.3)); add('hapgak' if t.kind=='pal' else 'pungpan',(xx+.12,0,(H(xx,0)*.62+(H(xx,Bc*.6))*.38)-.2),(1,0,0))
     if t.kind!='mat':
         for q,k in(((2.6 if t.h.orn else 2.0),'chunyeomaru'),)+(((.40+.42*(t.h.orn//2)),'japsang'),)*bool(t.h.orn): add(k,(A-q*(t.tn if t.N!=4 else 1),-(Bc-q),H(A-q*(t.tn if t.N!=4 else 1),Bc-q)+(.75 if k=='japsang' else .3)),(.6,-.6,.5))
