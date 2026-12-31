@@ -55,14 +55,15 @@ def pleats(t,at,wide,deep):
 def head(s,c,r,beard=1.,smile=0.,tilt=0.):
     """face of a grown man, r = half the width of the skull; c between the eyes"""
     x,y,z=c; k=r*.2; E=lambda p,q,k=k,cut=False:dab(s,(x+p[0]*r,y+p[1]*r,z+p[2]*r),tuple(v*r for v in q),k*r if k<1 and k!=r*.2 else k,cut=cut)
-    E((0,.95,.25),(1.0,1.12,1.18)); E((0,.62,-.50),(.80,.76,.78)); E((0,.30,-1.05),(.46+.14*smile,.40+.04*smile,.34)); smile and E((0,.55,-.74),(.76,.62,.52),.10)              # skull, cheeks, chin
-    for q in(-1,1): E((q*.50,.20,-.40),(.34+.05*smile,.28+.05*smile,.30)); E((q*1.0,.95,-.10),(.10,.28,.44),.04); E((q*.99,.93,-.52),(.09,.15,.18),.04)
-    E((0,.02,.30),(.62,.26,.16),.12); [limb(s,(x+q*a*r,y+b*r,z+c_*r),(x+q*d*r,y+e*r,z+f*r),g*r,o*r,.05*r) for q in(-1,1) for a,b,c_,d,e,f,g,o in((.14,-.15,.20,.42,-.08,.29+.03*smile,.055,.055),(.42,-.08,.29+.03*smile,.78,.16,.18,.055,.030))]
-    [E((q*.38,-.04,.0),(.28,.17,.12),.06,True) for q in(-1,1)]; [E((q*.38,.13,-.01),(.22,.20,.10),.02) for q in(-1,1)]; [limb(s,(x+q*.20*r,y-.085*r,z-.045*r),(x+q*.56*r,y-.045*r,z-.045*r),.024*r,.020*r,.02*r,True) for q in(-1,1)]; [near(s,(x+q*.38*r,y-.04*r,z+(.055+.02*u)*r),.35*r,lambda f:np.maximum(np.abs(f.ell((x+q*.38*r,y+.13*r,z-.01*r),(.23*r,.215*r,.12*r)))-.018*r,(z+.045*r-f.P[...,2])),.01*r) for q in(-1,1) for u in(0,)]
+    E((0,.95,.25),(1.0,1.12,1.18)); E((0,.62,-.50),(.80,.76,.78)); E((0,.30,-1.05),(.46+.14*smile,.40+.04*smile,.34)); smile and E((0,.56,-.74),(.84,.64,.54),.12)              # skull, cheeks, chin
+    for q in(-1,1): E((q*(.50-.02*smile),.20+.05*smile,-.40-.04*smile),(.34+.05*smile,.28+.05*smile,.30+.04*smile),k+smile*.10); E((q*1.0,.95,-.10),(.10,.28,.44),.04); E((q*.99,.93,-.52),(.09,.15,.18),.04)
+    E((0,.02+.05*smile,.30+.06*smile),(.62,.26-.03*smile,.16),.12); [limb(s,(x+q*a*r,y+b*r,z+(c_+.08*smile)*r),(x+q*d*r,y+e*r,z+(f+.10*smile)*r),g*r*(1-.35*smile),o*r*(1-.35*smile),(.05+.05*smile)*r) for q in(-1,1) for a,b,c_,d,e,f,g,o in((.14,-.15,.20,.42,-.08,.29+.03*smile,.055,.055),(.42,-.08,.29+.03*smile,.78,.16,.18,.055,.030))]
+    [E((q*.38,-.04,.0),(.28,.17,.12),.06,True) for q in(-1,1)]; [E((q*.38,.13,-.01),(.22,.20,.10+.03*smile),.02) for q in(-1,1)]; [limb(s,(x+q*.20*r,y-.085*r,z-.045*r),(x+q*.56*r,y-.045*r,z-.045*r),.024*r,.020*r,.02*r,True) for q in(-1,1)]; [near(s,(x+q*.38*r,y-.04*r,z+(.055+.02*u)*r),.35*r,lambda f:np.maximum(np.abs(f.ell((x+q*.38*r,y+.13*r,z-.01*r),(.23*r,.215*r,.12*r)))-.018*r,(z+.045*r-f.P[...,2])),.01*r) for q in(-1,1) for u in(0,)]
     [near(s,(x+q*.385*r,y-.10*r,z-.005*r),.32*r,lambda f:f.ell((x+q*.385*r,y-.10*r,z-.005*r),(.17*r,.06*r,.040*r)),.01*r,True) for q in(-1,1)]
-    limb(s,(x,y-.12*r,z+.12*r),(x,y-(.36-.03*smile)*r,z-(.36-.03*smile)*r),.085*r,.13*r,.08*r); [E((q*.13,-.26,-.42),(.10,.12,.08),.04) for q in(-1,1)]
+    limb(s,(x,y-.12*r,z+.12*r),(x,y-(.36-.06*smile)*r,z-(.36-.03*smile)*r),(.085+.02*smile)*r,(.13+.03*smile)*r,(.08+.06*smile)*r); [E((q*(.13+.05*smile),-.26+.05*smile,-.42),(.10+.02*smile,.12,.08+.015*smile),.04) for q in(-1,1)]
     E((0,-.13,-.72),(.27,.12,.055),.04); E((0,-.10,-.83),(.22,.12,.06),.04); limb(s,(x-.24*r,y-.20*r,z-.775*r),(x+.24*r,y-.20*r,z-.775*r),.022*r,.022*r,.02*r,True)
     for q in(-1,1): limb(s,(x+q*.05*r,y-.22*r,z-.60*r),(x+q*.44*r,y-.02*r,z-(.84-.06*smile)*r),.065*r,.035*r,.03*r)
+    if smile: [(E((q*.40,-.10,-.010),(.215,.20,.075),.012,True),E((q*.40,.17,-.012),(.20,.185,.12),.004),E((q*.39,-.012,-.012),(.055,.03,.055),.004)) for q in(-1,1)]
     if beard: E((0,.10,-1.22),(.36,.24,.24),.05); limb(s,(x,y+.06*r,z-1.34*r),(x,y-.04*r,z-(1.3+.75*beard)*r),.24*r,.05*r,.08*r); [limb(s,(x+u*r,y-.18*r,z-1.15*r),(x+u*.45*r,y-.14*r,z-(1.25+.65*beard)*r),.018*r,.012*r,.02*r,True) for u in(-.18,-.06,.07,.19)]
 def fist(s,c,axis,r,side=1.,k=.02,to=(0,-1.,0)):
     """hand closed round a shaft that runs along `axis`; `to`: where the knuckles point"""
@@ -183,7 +184,7 @@ def write(g,W,text,x,z,e,mat,w=.12,t=.05,y=0.,down=False,pitch=1.4):
         o=np.array([x-e/2,z-e-i*e*pitch]) if down else np.array([x+i*e*pitch-e/2,z])
         for s in INK[c]: ribbon(g,W,o+np.array(s)*e,(w*e*1.15,w*e*.75) if len(s)<8 else (w*e*.9,)*2,t,mat,y)
 # ---------------------------------------------------------------- the admiral's pedestal
-def turtleship(g,W,mat='bronze'):
+def turtleship(g,W,mat='blackmetal'):
     """iron-backed warship: bluff bow with a dragon's head, planked sides with gun ports, a ridged roof set with spikes, eight oars a side. Bow at -Y, 2.9 m long, keel at z=0"""
     m=M(); ys=np.array([-1.32,-.9,-.3,.4,1.0,1.36]); wb=np.array([.40,.47,.50,.50,.46,.38]); wt=np.array([.60,.68,.72,.72,.68,.58]); rise=np.array([.10,.03,0,0,.05,.16])
     lo=np.stack([np.c_[-wb,ys,.10+rise],np.c_[-wt,ys*1.03,.46+rise*.6]],1); hi=np.stack([np.c_[wt,ys*1.03,.46+rise*.6],np.c_[wb,ys,.10+rise]],1); grid(m,lo,I[mat],smooth=False,flip=True); grid(m,hi,I[mat],smooth=False,flip=True)
@@ -213,7 +214,7 @@ def turtleship(g,W,mat='bronze'):
     for y in(-.45,.55): rod(m,(0,y,1.15),(0,y,1.46),.035,mat,6)
     rod(m,(-.66,-1.45,1.02),(-.18,-1.45,.72),.020,mat,5); rod(m,(-.52,-1.47,1.10),(-.66,-1.45,1.02),.018,mat,5); rod(m,(-.74,-1.47,.92),(-.66,-1.45,1.02),.018,mat,5); [rod(m,(-.30+.05*k,-1.46,.80-.03*(k%2)),(-.25+.05*k,-1.46,.80-.03*((k+1)%2)),.012,mat,4) for k in range(5)]
     [box(m,(0,y,.05),(1.5,.30,.13),0,I[mat],.3) for y in(-.85,.85)]; g.merge(m,W)
-def drum(g,W,mat='bronze',L=1.55,r=.62):
+def drum(g,W,mat='blackmetal',L=1.55,r=.62):
     """barrel drum lying on its side on a low cradle, its skins nailed round the rim; axis along X"""
     m=M(); B=frame((0,0,0),(0,1,0),(0,0,1),(1,0,0)); q=M(); a=np.linspace(-1,1,9); lathe(q,[(0,-L/2)]+[(r*(1-.17*v*v),v*L/2) for v in a]+[(0,L/2)],24,I[mat],cap=False)
     for s in(-1,1):
@@ -234,14 +235,13 @@ def surge(n=(46,96),seed=0,W=2.7,H_=6.2):
     for k in range(26): h=np.maximum(h,B(R.uniform(.2,W-.2),R.uniform(4.7,H_-.1),R.uniform(.12,.30),R.uniform(.06,.12),.13))
     edge=np.minimum(np.minimum(x,W-x)/.10,np.minimum(z,H_-z)/.10).clip(0,1); return gaussian_filter(h,(.45,.45))*edge*.85
 def jet(h,seed=0):
-    """one spout of a plaza fountain: a thin rising stem that opens into falling threads and beads"""
-    R=np.random.default_rng(seed); m=M(); F=I['foam']; lathe(m,[(.030,0),(.026,h*.4),(.042,h*.72),(.030,h*.9),(.0,h)],5,F,cap=False)
-    for k in range(7):
-        a=k/7*2*np.pi+R.uniform(-.3,.3); d=R.uniform(.10,.24); u=np.linspace(0,1,5); z0=h*R.uniform(.62,.86); z=z0+(h*R.uniform(.92,1.05)-z0)*4*u*(1-u)*.9-u*u*h*R.uniform(.25,.55); P=np.c_[np.cos(a)*d*u,np.sin(a)*d*u,z]; w=.020*(1-.55*u); e=np.array([-np.sin(a),np.cos(a),0]); grid(m,np.stack([P-e*w[:,None],P+[0,0,.016],P+e*w[:,None]],1),F); grid(m,np.stack([P-e*w[:,None],P-[0,0,.016],P+e*w[:,None]],1),F,flip=True)
-    for k in range(12): a=R.uniform(0,6.3); t_=R.uniform(.2,1.); d=.05+.24*t_; s=R.uniform(.010,.022); lathe(m,[(0,-s*1.8),(s,0),(0,s*1.4)],4,F,cap=False,c=(np.cos(a)*d,np.sin(a)*d,h*(1.0-.8*t_**1.5)))
-    for k in range(6): a=k*1.05; lathe(m,[(R.uniform(.05,.11),.008),(0,R.uniform(.05,.10))],5,F,cap=False,c=(np.cos(a)*.10,np.sin(a)*.10,0))
+    """one spout of a plaza fountain: an uneven rope of water that swells and breaks into drops, in a thin veil of spray"""
+    R=np.random.default_rng(seed); m=M(); F=I['foam']; z=np.linspace(0,1,9); r=(.012+.030*z**1.5)*R.uniform(.6,1.35,9); r[-1]=.004; o=np.cumsum(R.normal(0,.006,(9,2)),0); a=np.linspace(0,2*np.pi,6); grid(m,np.stack([np.stack([o[i,0]+r[i]*np.cos(a),o[i,1]+r[i]*np.sin(a),0*a+z[i]*h],-1) for i in range(9)]),F,smooth=True,flip=True)
+    for k in range(20): a=R.uniform(0,6.3); t_=R.uniform(0,1.); d=.03+.17*t_; s=R.uniform(.007,.017); lathe(m,[(0,-s*1.8),(s,0),(0,s*1.4)],3,F,cap=False,c=(np.cos(a)*d,np.sin(a)*d,h*(1.06-.75*t_**1.6)))
+    u,v=np.linspace(-1,1,5),np.linspace(0,1,4)
+    for a in(.3,1.9): c,s=np.cos(a),np.sin(a); grid(m,np.stack([np.stack([c*u*.20,s*u*.20,0*u+k*h*1.02],-1) for k in v]),I['spray'],uv=np.stack([np.broadcast_to(u,(4,5)),np.broadcast_to(v[:,None],(4,5))],2),rnd=R.random())
     return m
-def plinth(g,lite=False,top=11.,foot=.45,mat='granite'):
+def plinth(g,lite=False,top=11.,foot=.45,mat='oldgranite'):
     """tall granite shaft with chamfered corners that sweeps forward at its foot onto a round-fronted block"""
     hw=lambda z:1.875+.16*(top-z)/(top-foot); hd=lambda z:1.62+.10*(top-z)/(top-foot); zb,zs,out,nose=2.95,5.35,1.45,2.95; c=.30
     yf=lambda z:-hd(z)-out*np.clip((zs-z)/(zs-zb),0,1)**2.1
@@ -255,48 +255,75 @@ def plinth(g,lite=False,top=11.,foot=.45,mat='granite'):
         J=lambda k,o:list(np.unique(np.clip((np.arange(k+1)+o)/k,0,1))); stones(g,nose_,[J(7,0),J(7,.5)],zz[:4],mat,n=(3,1)); P=shaft(*np.meshgrid(np.arange(9.),np.linspace(foot,top,24),indexing='ij')); N=P-np.array([0,.0,0]); N[...,:2]*=.985; grid(g,N,I['stone'],smooth=False)
     t=np.linspace(0,1,17); r=nose_(t,np.full(17,zb)); fr=[(p[0],p[1]) for p in r]+[(hw(zb),0.),(-hw(zb),0.)]; deck(g,fr,zb-.03,zb,mat)
     e=shaft(np.arange(8.),np.full(8,top)); deck(g,[(p[0],p[1]) for p in e],top-.03,top,mat); return hw,hd,yf,zb
-def yi(lite=False,row=(9,24),jets=True):
-    """the admiral on his pedestal, with the turtle ship at his feet, two drums, the stepped platform and the fountain before him"""
+def yi(lite=False):
+    """the admiral on his pedestal, with the turtle ship at his feet, two drums, and the stepped platform"""
     S=H.Scene(); g=S.g('p'); top=11.; foot=.45; hw,hd,yf,zb=plinth(g,lite,top,foot)
     a=np.linspace(0,2*np.pi,33)[:-1]; sq=lambda r,p=3.2:np.c_[r*np.sign(np.cos(a))*np.abs(np.cos(a))**(2/p),r*np.sign(np.sin(a))*np.abs(np.sin(a))**(2/p)-.9]
-    for r,z0,z1 in((5.15,-.6,.225),(4.80,0.,foot)): deck(g,sq(r),z0,z1,'granite')
-    if lite: s,_=admiral(.045); f=S.g('figure'); f.merge(cast(s,'bronze',3000),T((0,0,top))); box(g,(0,-3.1,zb+.5),(1.4,2.7,.9),0,I['bronze'],.5); return S
-    s,fc=admiral(); f=S.g('figure'); f.merge(cast(s,'bronze',72000),T((0,0,top))); f.merge(cast(fc,'bronze',8000),T((0,0,top)))
-    b=S.g('bronze'); turtleship(b,T((0,-3.0,zb+.02))); [drum(b,T((q*3.05,-3.0,foot))) for q in(-1,1)]
+    for r,z0,z1 in((5.15,-.6,.225),(4.80,0.,foot)): deck(g,sq(r),z0,z1,'oldgranite')
+    if lite: s,_=admiral(.045); f=S.g('figure'); f.merge(cast(s,'darkbronze',9000),T((0,0,top))); turtleship(f,T((0,-3.0,zb+.02)),'darkbronze'); [box(f,(q*3.05,-3.0,foot+.75),(1.5,1.1,1.1),0,I['darkbronze'],.5) for q in(-1,1)]; return S
+    s,fc=admiral(); f=S.g('figure'); f.merge(cast(s,'darkbronze',72000),T((0,0,top))); f.merge(cast(fc,'darkbronze',8000),T((0,0,top)))
+    b=S.g('blackmetal'); turtleship(b,T((0,-3.0,zb+.02)),'darkbronze'); [drum(b,T((q*3.05,-3.0,foot)),'darkbronze') for q in(-1,1)]
     B=S.g('gilt'); write(B,E4,'忠武公李舜臣將軍像',0,top-1.45,.40,'goldleaf',.13,.06,-hd(top-3)-.015,True,1.36)
     for q in(-1,1):          # relief on the two flanks
-        n=(54,112); h=surge(n,3+q); y=np.linspace(1.25,-1.45,n[0]); z=np.linspace(2.6,8.8,n[1]); Y,Z=np.meshgrid(y,z,indexing='ij'); X=q*(hw(Z)-.03+h*1.15); P=np.stack([X,Y*q*-1 if q>0 else Y,Z],-1); grid(g,P,I['granite'],smooth=True)
-    for z,w,h_ in((5.05,1.55,1.15),(3.35,.90,.70)): q=T((0,hd(z),z))@T(rz=np.pi); bump(b,q,-w/2,w/2,0,h_,.05,'bronze'); [bump(b,q,-w/2+.10,w/2-.10,h_-.12-.11*k,h_-.075-.11*k,.062,'bronze',cap=False) for k in range(int((h_-.15)/.11))]
-    if jets:
-        J=S.lib; [J.__setitem__(f'jet{k}',jet(hh,k)) for k,hh in enumerate((.75,1.0,1.3))]; R=np.random.default_rng(2); put=lambda x,y,s=1.:S.put(f'jet{R.integers(3)}',[T((x,y,0),rz=R.uniform(0,6),s=s*R.uniform(.8,1.2))])
-        for i in range(row[0]): put((i-(row[0]-1)/2)*1.18,-8.2)
-        for q in(-1,1):
-            for i in range(row[1]): put(q*6.6,-9.4-i*1.25)
-            for i in range(int(row[1]*1.25/1.9)): box(S.g('bench'),(q*9.0,-10.2-i*1.9,.20),(.55,1.25,.52),0,I['blackmetal'],.4+.02*(i%5),T=np.eye(4))
+        n=(54,112); h=surge(n,3+q); y=np.linspace(1.25,-1.45,n[0]); z=np.linspace(2.6,8.8,n[1]); Y,Z=np.meshgrid(y,z,indexing='ij'); X=q*(hw(Z)-.03+h*1.15); P=np.stack([X,Y*q*-1 if q>0 else Y,Z],-1); grid(g,P,I['oldgranite'],smooth=True)
+    for z,w,h_ in((5.05,1.55,1.15),(3.35,.90,.70)): q=T((0,hd(z),z))@T(rz=np.pi); bump(b,q,-w/2,w/2,0,h_,.05,'blackmetal'); [bump(b,q,-w/2+.10,w/2-.10,h_-.12-.11*k,h_-.075-.11*k,.062,'blackmetal',cap=False) for k in range(int((h_-.15)/.11))]
     return S
-def yi_(**k): return yi(True,**k),yi(**k),[pt('admiral',-.1,-1.,15.4),pt('turtleship',0,-4.6,4.2),pt('hanja',0,-1.75,7.4),pt('wardrum',3.05,-3.7,1.1),pt('jets',0,-8.4,1.0)]
+def spouts(front=9,side=24,half=6.6,step=1.25,bench=9.):
+    """fountain in the paving: a row of jets across the head at y=0 and one down each side towards -Y, with low dark benches outside them at +-bench"""
+    S=H.Scene(); J=S.lib; g=S.g('bench'); [J.__setitem__(f'jet{k}',jet(hh,k)) for k,hh in enumerate((.75,1.0,1.3))]; R=np.random.default_rng(2); put=lambda x,y,s=1.:S.put(f'jet{R.integers(3)}',[T((x,y,0),rz=R.uniform(0,6),s=s*R.uniform(.8,1.2))])
+    for i in range(front): put((i-(front-1)/2)*1.18,0,1.25)
+    for q in(-1,1):
+        for i in range(side): put(q*half,-1.2-i*step)
+        for i in range(int(side*step/1.9)): box(g,(q*bench,-2.-i*1.9,.20),(.55,1.25,.52),0,I['blackmetal'],.4+.02*(i%5))
+    return S,None,[pt('jets',0,-.3,1.0)]
+def yi_(): return yi(True),yi(),[pt('admiral',-.1,-1.,15.4),pt('turtleship',0,-4.6,4.2),pt('hanja',0,-1.75,7.4),pt('wardrum',3.05,-3.7,1.1)]
 # ---------------------------------------------------------------- the king on his throne
-def coil(n=48,seed=1,square=True,cloud=30):
-    """(n,n) heights 0..1 of a dragon winding among clouds, its head in the middle; u right and v up"""
-    R=np.random.default_rng(seed); u,v=np.meshgrid(np.linspace(-1,1,n),np.linspace(-1,1,n),indexing='ij'); h=np.zeros((n,n)); K=np.array([(.10,.16),(.34,.36),(.30,.66),(-.10,.76),(-.56,.62),(-.74,.20),(-.52,-.16),(-.10,-.22),(.30,-.20),(.70,-.06),(.80,-.42),(.52,-.76),(.06,-.72),(-.40,-.62),(-.74,-.80)]); s_=np.linspace(0,len(K)-1,150); Q=np.stack([PchipInterpolator(range(len(K)),gaussian_filter(K[:,i],.25,mode='nearest'))(s_) for i in(0,1)],-1); w=np.interp(np.linspace(0,1,150),[0,.08,.35,.7,1],[.085,.115,.135,.10,.025])
-    D=np.hypot(u[...,None]-Q[:,0],v[...,None]-Q[:,1])/w; i=D.argmin(-1); d=D.min(-1); b=np.sqrt(np.clip(1-d**2,0,1)); h=b*(.84+.16*np.cos(i*1.9)); far=d>1.15
-    def L(p,q,r0,k): e=np.subtract(q,p); f=np.clip(((u-p[0])*e[0]+(v-p[1])*e[1])/(e@e),0,1); return np.sqrt(np.clip(1-((u-p[0]-e[0]*f)**2+(v-p[1]-e[1]*f)**2)/r0**2,0,1))*k
-    c=np.array([.02,.12]); P=[np.sqrt(np.clip(1-((u-c[0])/.20)**2-((v-c[1])/.15)**2,0,1)),L(c+[-.10,-.04],c+[-.26,-.08],.075,.9),L(c+[.06,.10],c+[.24,.24],.03,.9),L(c+[-.02,.12],c+[.10,.30],.03,.9),L(c+[-.20,.02],c+[-.36,.12],.022,.7),L(c+[-.20,-.10],c+[-.34,-.22],.022,.7)]
-    for k,g_ in((52,1),(74,-1),(104,1),(122,-1)):      # legs with spread claws
-        e=np.gradient(Q,axis=0)[k]; e/=np.hypot(*e); m=np.array([-e[1],e[0]])*g_; p0=Q[k]; q=p0+m*.24+e*.06; P+=[L(p0,q,.055,.85)]+[L(q,q+.13*np.array([np.cos(f),np.sin(f)]),.024,.75) for f in np.arctan2(m[1],m[0])+np.array([-.9,-.3,.3,.9])]
-    h=np.maximum.reduce([h]+P)
-    for _ in range(cloud):
-        c=R.uniform(-.95,.95,2); r0=R.uniform(.05,.10); q=np.hypot(u-c[0],v-c[1]); h=np.where(far,np.maximum(h,np.exp(-((q-r0)/.030)**2)*.42+np.exp(-(q/.035)**2)*.38),h)
-    m=np.minimum(1-np.abs(u),1-np.abs(v))/.06 if square else (1-np.hypot(u,v))/.06; return h*np.clip(m,0,1)
-def relief(w,z,mat,n=26,deep=.062,seed=1,rim=.07,cut=.16):
-    """framed panel w by z metres with a coiled dragon, corners cut; front = -Y, origin at its lower middle"""
-    m=M(); h=coil(56,seed); k=max(w,z)/min(w,z); a,b=(n,int(n*k*.8)) if z>w else (int(n*k*.8),n); u=np.linspace(-1,1,a); v=np.linspace(-1,1,b); from scipy.ndimage import map_coordinates as mc; U,V=np.meshgrid(u,v,indexing='ij'); H_=mc(h,[(U+1)/2*55,(V+1)/2*55],order=1); x=(U*(w/2-rim)); y=(V*(z/2-rim))
-    grid(m,np.stack([x,.03-H_*deep,y+z/2],-1),I[mat]); X,Z=w/2,z/2; c=cut*min(w,z)
-    out=np.array([(-X,-Z),(X,-Z),(X,Z),(-X,Z)]); r=rim
-    for i in range(4): p,q=out[i],out[(i+1)%4]; ip=p*np.array([(X-r)/X,(Z-r)/Z]); iq=q*np.array([(X-r)/X,(Z-r)/Z]); V4=lambda e,o:(e[0],o,e[1]+Z); quad(m,E4,V4(p,0),V4(q,0),V4(q*.985,-.028),V4(p*.985,-.028),mat); quad(m,E4,V4(p*.985,-.028),V4(q*.985,-.028),V4(iq,-.028),V4(ip,-.028),mat); quad(m,E4,V4(ip,-.028),V4(iq,-.028),V4(iq,.03),V4(ip,.03),mat)
+# dragon reliefs: ridges drawn in the plane of a panel and laid on any surface
+DRG=np.array([(.10,.05),(.33,.08),(.50,.32),(.35,.60),(.02,.58),(-.24,.72),(-.57,.62),(-.67,.32),(-.45,.13),(-.42,-.09),(-.66,-.22),(-.76,-.50),(-.50,-.68),(-.25,-.48),(-.10,-.25),(.15,-.22),(.27,-.45),(.10,-.72),(.35,-.85),(.60,-.65),(.56,-.32),(.74,-.06),(.80,.24),(.68,.50),(.76,.74)])
+def ridge(m,W,P,w,h,mat,n=5):
+    """raised cord along the points P of the plane, w wide and h high at each point, laid on the surface W(x, z, height)"""
+    P=np.asarray(P,float); w,h=np.broadcast_to(np.asarray(w,float),len(P)),np.broadcast_to(np.asarray(h,float),len(P)); e=np.gradient(P,axis=0); e/=np.hypot(*e.T)[:,None]+1e-9; s=np.linspace(-1,1,n); o=np.c_[-e[:,1],e[:,0]]; X=P[:,None]+o[:,None]*(s[None,:,None]*w[:,None,None])
+    Q=W(X[...,0],X[...,1],h[:,None]*(1-s**2)**.6-.012*(np.abs(s)>.99)); far=np.linalg.norm(np.diff(Q,axis=1),axis=-1).max(-1)>2.6*w*2/(n-1)+.03+1.3*h; bad=np.isnan(Q).any((1,2))|far; cut=np.r_[-1,np.nonzero(bad)[0],len(P)]
+    if bad.any(): [ridge(m,W,P[i+1:j],w[i+1:j],h[i+1:j],mat,n) for i,j in zip(cut[:-1],cut[1:]) if j-i>2]; return
+    a=np.cross(Q[1,0]-Q[0,0],Q[0,-1]-Q[0,0]); up=W(X[0,2,0],X[0,2,1],1.)-W(X[0,2,0],X[0,2,1],0.); grid(m,Q,I[mat],smooth=True,flip=bool(a@up>0)!=GRIDUP)
+def _gridup(): m=M(); grid(m,np.array([[(0,0,0),(0,1,0)],[(1,0,0),(1,1,0)]],float),0); v=np.concatenate(m.v); f=m.f[0]; return bool(np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])[2]>0)
+GRIDUP=_gridup()
+def dragon(m,W,a,b,deep,mat,seed=1,clouds=12,fine=1.,fins=True):
+    """a dragon winding among curled clouds, in relief over 2a by 2b metres; fine: how closely the cords are divided"""
+    R=np.random.default_rng(seed); g=-1 if seed%2 else 1; k=np.sqrt(a*b); S_=np.array([a*g,b]); n=int(128*fine); f=np.linspace(0,1,n); s_=f*(len(DRG)-1); Q=np.stack([PchipInterpolator(range(len(DRG)),gaussian_filter(DRG[:,i],.45,mode='nearest'))(s_) for i in(0,1)],-1)*S_; w=np.interp(f,[0,.05,.28,.7,1],[.050,.062,.074,.056,.014])*k
+    line=lambda P,w_,h_,n=3:ridge(m,W,P,np.asarray(w_)*k,np.asarray(h_)*deep,mat,n); line(Q,w/k*(1-.05*(np.arange(n)%3)),np.interp(f,[0,.8,1],[1,.85,.4])*np.array([1.,.86,.56])[np.arange(n)%3],5); e=np.gradient(Q,axis=0); e/=np.hypot(*e.T)[:,None]; o=np.c_[-e[:,1],e[:,0]]*g
+    if fins: [line([Q[i]+o[i]*w[i]*.7,Q[i]+o[i]*(w[i]+.045*k)-e[i]*.03*k],[.022,.004],[.6,.25],3) for i in range(6,n-6,max(2,int(n/34)))]
+    c=Q[0]; H_=lambda *p:[c+np.array([x*g,z])*k for x,z in p]
+    line(H_((.10,.0),(.0,.02),(-.10,.0)),[.07,.12,.07],[.8,1.25,1.0],5); line(H_((-.04,-.02),(-.16,-.02),(-.25,.0),(-.28,.0)),[.075,.055,.062,.02],[1.1,1.1,1.15,.5],5); line(H_((-.05,-.09),(-.16,-.12),(-.22,-.10)),[.04,.032,.012],[.8,.8,.5],3); line(H_((-.05,.05),(-.09,.055)),[.028,.028],[1.5,1.4],3)
+    line(H_((.02,.09),(.12,.19),(.24,.22),(.30,.30)),[.022,.02,.016,.006],[.9,.9,.8,.5]); line(H_((-.03,.11),(.02,.22),(.11,.29)),[.022,.018,.006],[.9,.9,.5]); line(H_((-.24,.02),(-.34,.10),(-.32,.20),(-.24,.22)),[.012,.012,.010,.004],[.8,.7,.6,.4]); line(H_((-.20,-.10),(-.28,-.18),(-.24,-.26)),[.012,.010,.004],[.7,.6,.4]); [line(H_((.06,-.02-.05*i),(.18,-.08-.07*i),(.28,-.06-.085*i)),[.026,.02,.004],[.8,.7,.3]) for i in range(3)]
+    for t,z in((.17,1),(.37,-1),(.60,1),(.78,-1)):      # legs with spread claws
+        i=int(t*n); p1=Q[i]+(o[i]*z*.15+e[i]*.07)*k; p2=p1+(o[i]*z*.11-e[i]*.10)*k; line([Q[i],p1,p2],[.050,.045,.030],[.9,.95,.9],5); f0=np.arctan2(*(p2-p1)[::-1]); [line([p2,p2+np.array([np.cos(f0+d),np.sin(f0+d)])*.055*k,p2+np.array([np.cos(f0+d*1.35),np.sin(f0+d*1.35)])*.10*k],[.018,.016,.004],[.9,.85,.3]) for d in(-1.2,-.4,.4,1.2)]
+    C=[]; full=lambda p:min([np.min(np.hypot(*(Q-p).T)-w),np.hypot(*(p-c+[.12*g*k,0]))-.17*k,(a-abs(p[0])),(b-abs(p[1]))]+[np.hypot(*(p-q))-r for q,r in C])
+    for r1,r0,num in((.135,.085,clouds),(.085,.048,clouds)):      # curled clouds and small flames in the gaps
+        for _ in range(500):
+            if num<=0: break
+            p=R.uniform(-.95,.95,2)*[a,b]; r=full(p)
+            if r<r0*k: continue
+            r=min(r,r1*k); C.append((p,r)); num-=1; d=R.choice([-1,1])
+            if r0>.06: t=np.linspace(0,1,max(8,int(13*fine))); u=-np.pi/2+d*t*3.2*np.pi; q=p+np.c_[np.cos(u),np.sin(u)]*(r*.92*(1-.84*t))[:,None]; q=np.r_[[p+[-d*r*1.5,-r*.86]],q]; line(q,np.r_[.004,np.full(len(t),.020)],np.r_[.2,np.interp(t,[0,1],[.6,.85])])
+            else: u=R.uniform(-.5,.5)+(0 if d>0 else np.pi); e1=np.array([np.cos(u),np.sin(u)]); e2=np.array([-e1[1],e1[0]]); line([p-e1*r*1.1,p-e1*r*.4+e2*r*.45,p+e1*r*.3+e2*r*.1,p+e1*r*1.1+e2*r*.5],[.004,.022,.020,.004],[.3,.75,.7,.3])
+    return m
+def relief(w,z,mat,deep=.05,seed=1,rim=.07,cut=.16,clouds=10,fine=.7):
+    """framed panel w by z metres with a dragon among clouds, corners cut; front = -Y, origin at its lower middle"""
+    m=M(); X,Z=w/2,z/2; c=cut*min(w,z); r=rim; V4=lambda e,o:(e[0],o,e[1]+Z); quad(m,E4,V4((-X+r,-Z+r),.03),V4((X-r,-Z+r),.03),V4((X-r,Z-r),.03),V4((-X+r,Z-r),.03),mat)
+    dragon(m,lambda x,y,h:np.stack(np.broadcast_arrays(np.asarray(x,float),.03-np.asarray(h,float),np.asarray(y,float)+Z),-1),X-r-.02,Z-r-.02,deep,mat,seed,clouds,fine)
+    out=np.array([(-X,-Z),(X,-Z),(X,Z),(-X,Z)])
+    for i in range(4): p,q=out[i],out[(i+1)%4]; ip=p*np.array([(X-r)/X,(Z-r)/Z]); iq=q*np.array([(X-r)/X,(Z-r)/Z]); quad(m,E4,V4(p,0),V4(q,0),V4(q*.985,-.028),V4(p*.985,-.028),mat); quad(m,E4,V4(p*.985,-.028),V4(q*.985,-.028),V4(iq,-.028),V4(ip,-.028),mat); quad(m,E4,V4(ip,-.028),V4(iq,-.028),V4(iq,.03),V4(ip,.03),mat)
     for sx in(-1,1):
         for sz in(-1,1): P=[(sx*(X-r),sz*(Z-r)),(sx*(X-r-c),sz*(Z-r)),(sx*(X-r),sz*(Z-r-c))]; poly(m,E4,[(p[0],p[1]+Z) for p in P],-.018,mat)
     return m
+def skin(s,c,n,reach=.9):
+    """the surface of a field seen from the side n of the point c: W(x, z, height) -> points, x and z metres across and up from c"""
+    from scipy.ndimage import map_coordinates as mc
+    c,n=np.asarray(c,float),np.asarray(n,float)/np.linalg.norm(n); r=np.cross((0,0,1.),n); r/=np.linalg.norm(r); u=np.cross(n,r); T_=np.linspace(reach,-reach,90)
+    def W(x,z,h):
+        x,z,h=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float),np.asarray(h,float)); b=c+x[...,None]*r+z[...,None]*u; P=b[...,None,:]+T_[:,None]*n; D=mc(s.d,np.moveaxis((P-s.lo)/s.h,-1,0),order=1,mode='nearest'); i=np.clip((D<0).argmax(-1),1,None); d1=np.take_along_axis(D,i[...,None],-1)[...,0]; d0=np.take_along_axis(D,i[...,None]-1,-1)[...,0]; t=T_[i-1]+(T_[i]-T_[i-1])*np.clip(d0/(d0-d1+1e-9),0,1); t=np.where((D<0).any(-1)&(D[...,0]>0),t,np.nan); return b+n*(t+h)[...,None]
+    return W
 def king(h=.021):
     """seated king, 6.3 m with the seat: right hand raised, an open book on the left forearm. Heights and widths were read off a level telephoto of the front"""
     from scipy.ndimage import map_coordinates as mc
@@ -316,24 +343,24 @@ def king(h=.021):
     s.u(np.maximum(td-.055,np.abs(z-3.27)-.095).astype(np.float32),.012)
     for i in range(9): a=(i-4)*.30; c=torso.at(a,3.27,.06); near(s,c,.25,lambda f:np.maximum(np.maximum(np.abs(f.P[...,0]-c[0])-(.15 if i==4 else .085),np.abs(f.P[...,2]-c[2])-.070),np.abs(f.P[...,1]-c[1])-.045) if i%2==0 else f.ell(c,(.055,.04,.055)),.008)
     arm=lambda *A:[s.u(s.cap(a,b,ra,rb),.10) for a,b,ra,rb in A]
-    arm(((-.74,.24,4.34),(-1.16,-.10,3.76),.43,.45),((-1.16,-.10,3.76),(-1.47,-.92,4.02),.43,.34),((-1.10,-.12,3.60),(-1.32,-.70,3.62),.40,.30)); arm(((.74,.24,4.34),(1.22,.06,3.66),.43,.45),((1.22,.06,3.66),(1.30,-.74,3.16),.40,.30),((1.30,.0,3.4),(1.46,-.30,2.78),.36,.24),((1.26,-.5,3.2),(1.46,-.42,2.72),.28,.18))
-    for c,ax,off,w,dp,m in((V3(-1.18,-.10,3.72),V3(.45,.10,.62),(-.22,.06,.36),.070,.042,ease((-.62-x)/.15)),(V3(1.22,.06,3.66),V3(-.50,.12,.68),(-.20,.08,.38),.070,.042,ease((x-.70)/.15)),(V3(-1.34,-.55,3.85),V3(-.22,-.80,.36),(-.12,.16),.060,.035,ease((-.9-x)/.1)*ease((-.2-y)/.1)),(V3(1.50,-.20,3.0),V3(.95,-.1,.15),(-.14,.04,.20),.045,.04,ease((x-1.1)/.1)*ease((3.4-z)/.2))):
+    arm(((-.74,.24,4.34),(-1.16,-.10,3.76),.43,.45),((-1.16,-.10,3.76),(-1.47,-.92,4.02),.43,.34),((-1.10,-.12,3.60),(-1.32,-.70,3.62),.40,.30)); arm(((.74,.24,4.34),(1.22,.06,3.66),.43,.45),((1.22,.06,3.66),(1.28,-.40,3.36),.41,.33))
+    T0,T1,B0,B1=(np.array(v,float) for v in((1.24,.10,3.60),(1.16,-1.30,3.20),(1.50,.10,3.02),(1.56,-1.10,2.72))); hull=np.minimum.reduce([s.cap(T0+(B0-T0)*t,T1+(B1-T1)*t,.30-.08*t,.25-.09*t) for t in np.linspace(0,1,6)]); wv=(P-T0.astype(np.float32))@V3(.05,-.35,-.94); hull+=(.022*np.cos(wv*13+y*2.2+x*1.5)*ease((-.05-y)/.3)).astype(np.float32); nm=np.array([-.10,-.95,.30]); nm/=np.linalg.norm(nm); pl=((P-V3(1.36,-.86,2.98))@nm.astype(np.float32)).astype(np.float32); s.u(np.maximum(hull,pl),.05); s.cut(np.maximum(hull+.065,-pl-.42),.015); s.u(np.maximum(np.maximum(hull-.012,hull*-1-.055),np.abs(pl+.045)-.035),.01)
+    limb(s,(1.27,-.40,3.27),(1.24,-1.02,3.17),.15,.115,.03); dab(s,(1.22,-1.16,3.20),(.15,.14,.075),.04,None); [limb(s,(1.32-.02*i,-1.10-.105*i+.05,3.25-.012*i),(1.02-.03*i,-1.10-.115*i,3.20-.02*i),.046,.034,.02) for i in range(4)]; limb(s,(1.30,-1.22,3.24),(1.36,-1.50,3.36),.050,.038,.02); limb(s,(1.36,-1.50,3.36),(1.32,-1.58,3.48),.038,.030,.015)
+    for c,ax,off,w,dp,m in((V3(-1.18,-.10,3.72),V3(.45,.10,.62),(-.22,.06,.36),.070,.042,ease((-.62-x)/.15)),(V3(1.22,.06,3.66),V3(-.50,.12,.68),(-.20,.08,.38),.070,.042,ease((x-.70)/.15)),(V3(-1.34,-.55,3.85),V3(-.22,-.80,.36),(-.12,.16),.060,.035,ease((-.9-x)/.1)*ease((-.2-y)/.1))):
         n=ax/np.linalg.norm(ax); v=(P-c)@n; bend=v+.15*np.sin(3.1*y+1.7*z); s.d-=(sum(dp*(1-.25*i)*np.exp(-((bend-o)/w)**2) for i,o in enumerate(off))*m*ease((5.0-z)/.4)*ease((z-2.62)/.15)).astype(np.float32)
     # mouth of the raised sleeve, hollow, with a turned edge
     e=np.array([-1.47,-.92,4.02]); n=np.array([-.20,-.72,.55]); n/=np.linalg.norm(n); s.cut(s.cap(e+n*.12,e+n*.70,.25,.36),.05); limb(s,e-n*.1,(-1.51,-1.08,4.32),.17,.135,.02); a1=np.cross(n,[0,0,1.]); a1/=np.linalg.norm(a1); a2=np.cross(a1,n)
     for i,(r0,z0) in enumerate(((.42,4.90),(.37,4.98))): a=np.linspace(0,2*np.pi,30); chain(s,np.stack([r0*np.sin(a),.20-r0*.86*np.cos(a),z0-.17*np.cos(a)],-1),.036,.03)
-    C=coil(120,4,False); m=(z>3.42)&(z<4.66)&(np.abs(td)<.25)&(y<.3); U=(tt[m]*.86/.62+1)/2*119; V=((z[m]-4.02)/.62+1)/2*119; s.d[m]-=.034*mc(C,[U,V],order=1,cval=0)     # dragon roundels on the breast and both shoulders
-    for g_ in(-1,1): m=(z>3.75)&(z<4.85)&(g_*x>.60)&(g_*x<1.5)&(np.abs(s.d)<.2)&(y<.6); U=((y[m]-.05)/.50+1)/2*119; V=((z[m]-4.34)/.46+1)/2*119; s.d[m]-=.030*mc(C,[U,V],order=1,cval=0)
     s.d[...,0]=np.maximum(s.d[...,0],.01); return s
-def crowned(h=.0115):
+def crowned(h=.009):
     """the king's head: calm full face, trimmed beard, stepped cap with two upright wings behind"""
-    s=Field((-.50,-.52,4.50),(.50,.66,6.30),h); z=s.P[...,2]; x=s.P[...,0]; y=s.P[...,1]
+    s=Field((-.50,-.52,4.50),(.50,.66,6.24),h); z=s.P[...,2]; x=s.P[...,0]; y=s.P[...,1]
     limb(s,(0,.18,4.70),(0,.12,5.05),.24,.23,.05); head(s,(0,-.235,5.36),.325,.0,1.)
-    for q in(-1,1): dab(s,(q*.332,.10,5.33),(.036,.085,.120),.02); dab(s,(q*.332,.07,5.225),(.030,.045,.050),.02)
-    dab(s,(0,-.20,4.985),(.125,.085,.085),.03); [limb(s,(u,-.255-.03*(1-abs(u)/.1),4.98),(u*.55+.012*np.sin(u*90),-.285-.02*(1-abs(u)/.1),4.62+.9*abs(u)),.030,.011,.012) for u in(-.095,-.065,-.035,-.008,.022,.05,.08)]
-    cap=Body([5.52,5.60,5.72,5.84,5.93],[.352,.355,.345,.30,.20],[.40,.402,.39,.34,.23],0,[.13,.13,.13,.14,.16]); s.u(cap.field(s.P),.01); s.u(np.maximum(cap.field(s.P)-.018,np.abs(z-5.545)-.028),.006)
-    up=Body([5.66,5.86,6.00,6.08],[.30,.265,.20,.08],[.20,.19,.15,.07],0,[.30,.30,.31,.32]); s.u(up.field(s.P),.015); [limb(s,(0,.10-.0*i,5.915+.0*i),(0,.12,6.02),.03,.028,.02) for i in(0,)]; dab(s,(0,-.12,5.86),(.05,.05,.05),.03)
-    for q in(-1,1): e=np.hypot((x-q*.105)/.092,(z-5.90)/.335); s.u((np.maximum((e-1)*.09,np.abs(y-.50-.10*(z-5.9)-.25*(x-q*.105)**2)-.020)).astype(np.float32),.01); s.u(np.maximum(np.abs((e-1)*.09+.012)-.012,np.abs(y-.50-.10*(z-5.9))-.030).astype(np.float32),.006)
+    for q in(-1,1): dab(s,(q*.322,.09,5.265),(.045,.085,.105),.015); dab(s,(q*.322,.065,5.160),(.034,.045,.052),.02); dab(s,(q*.366,.065,5.275),(.022,.040,.062),.008,cut=True); dab(s,(q*.345,.055,5.262),(.016,.022,.030),.006)
+    dab(s,(0,-.20,4.985),(.135,.085,.085),.03); [limb(s,(u,-.262-.035*(1-abs(u)/.13),4.99-.25*abs(u)),(u*.42+.010*np.sin(u*90),-.300-.02*(1-abs(u)/.13)+.05*abs(u),4.70+.75*abs(u)+.012*np.sin(u*200)),.021,.008,.003) for u in(-.118,-.088,-.060,-.030,0.,.030,.060,.088,.118)]
+    cap=Body([5.52,5.60,5.70,5.79,5.855],[.352,.355,.338,.275,.13],[.40,.402,.385,.32,.17],0,[.13,.13,.13,.14,.16]); s.u(cap.field(s.P),.008); s.u(np.maximum(cap.field(s.P)-.016,np.abs(z-5.545)-.022),.006)
+    up=Body([5.58,5.72,5.86,5.96,6.03],[.335,.318,.265,.205,.10],[.25,.245,.21,.16,.07],0,[.26,.27,.28,.29,.30]); s.u(up.field(s.P),.010); [limb(s,(q*.026,.055,5.835),(q*.022,.17,6.02),.015,.015,.006) for q in(-1,1)]; [limb(s,(0,-.075,5.835),(q*.085,-.02,5.90),.014,.008,.008) for q in(-1,1)]
+    for q in(-1,1): e=np.hypot((x-q*.128)/.092,(z-5.90)/.262); s.u((np.maximum((e-1)*.09,np.abs(y-.50-.10*(z-5.9)-.25*(x-q*.128)**2)-.016)).astype(np.float32),.008); s.u(np.maximum(np.abs((e-1)*.09+.010)-.010,np.abs(y-.50-.10*(z-5.9))-.024).astype(np.float32),.005)
     s.d[...,0]=np.maximum(s.d[...,0],.01); return s
 def openhand(h=.0105):
     """raised right hand, palm turned inward, the fingers easily bent"""
@@ -351,7 +378,7 @@ def book(g,mat,W=E4):
             for i in range(n): a,b=S_(i/n)[:,k],S_((i+.72)/n)[:,k]; o=np.array([0,-.012 if k==0 else .012,0]); grid(g,np.stack([a+o,b+o],1),I[mat],smooth=False,flip=k==1); c,d_=S_((i+.72)/n)[:,k],S_((i+1)/n)[:,k]; grid(g,np.stack([c,d_],1),I[mat],smooth=False,flip=k==1)
         for i,s_ in((0,-1),(-1,1)): a,b=lo[i],hi[i]; quad(g,W,*((a[1],a[0],b[0],b[1]) if s_<0 else (a[0],a[1],b[1],b[0])),mat)
         return hi
-    u=np.linspace(0,1,9); L=leaves(.36+1.22*u,2.98+.60*u+.10*np.sin(u*np.pi),.17-.06*u**3); R=leaves(1.60+.90*u,3.60+.30*np.sin(u*np.pi*.78)-.16*u**2,.085-.045*u)
+    u=np.linspace(0,1,9); L=leaves(.36+1.22*u,2.98+.60*u+.10*np.sin(u*np.pi),.17-.06*u**3); R=leaves(1.60+.86*u,3.60+.20*np.sin(u*np.pi*.78)-.14*u**2,.085-.045*u); leaves(1.60+.80*u,3.70+.25*np.sin(u*np.pi*.72)-.05*u**2,.014-.004*u,1)
     for Q in(L,):            # columns of characters on the open page
         for i in range(1,8): p,q=Q[i,0],Q[i,1]; [box(g,(0,0,0),(.075,.055,.012),0,I[mat],.2,T=frame(p+(q-p)*(j+.7)/11+[0,0,.004],(1,0,.5),(0,1,0),(-.5,0,1))) for j in range(10)]
     return g
@@ -359,7 +386,7 @@ KZ=4.35
 def throne(S,mat):
     """dragon throne: panelled box seat with a foot stage before it, high arms and a crested back; the panels are shared by instances"""
     g=S.g('throne'); X,y0,y1=2.40,-.45,1.95; sx,sy=1.68,-2.18; L=S.lib
-    L['drgsq']=relief(.74,.66,mat,34,seed=3); L['drgsm']=relief(.70,.44,mat,28,seed=5); L['drgtall']=relief(.66,1.36,mat,30,seed=7); L['drgwide']=relief(2.10,1.36,mat,38,seed=9); L['drgarm']=relief(1.90,.98,mat,34,seed=11); L['drgback']=relief(1.08,1.10,mat,30,seed=13)
+    L['drgsq']=relief(.74,.66,mat,seed=3,clouds=7); L['drgsm']=relief(.70,.44,mat,seed=5,clouds=6,fine=.6); L['drgtall']=relief(.66,1.36,mat,seed=7,clouds=9); L['drgwide']=relief(2.10,1.36,mat,seed=9,clouds=16,fine=.9); L['drgarm']=relief(1.90,.98,mat,seed=11,clouds=14,fine=.8); L['drgback']=relief(1.08,1.10,mat,seed=14,clouds=10,fine=.8)
     bx=lambda x0,x1,a,b,z0,z1:box(g,((x0+x1)/2,(a+b)/2,(z0+z1)/2),(x1-x0,b-a,z1-z0),0,I[mat],.5)
     bx(-X,X,y0,y1,0,2.10); bx(-X-.05,X+.05,y0-.05,y1+.05,2.10,2.24); bx(-X-.03,X+.03,y0-.03,y1+.03,.52,.60); bx(-X-.04,X+.04,y0-.04,y1+.04,0,.05); bx(-sx,sx,sy,y0,0,.74); bx(-sx-.04,sx+.04,sy-.04,y0,.74,.82); bx(-sx-.03,sx+.03,sy-.03,y0,0,.05)
     F=lambda x,z:T((x,0,z)); face_=lambda k,x,y,z,rz:S.put(k,[T((x,y,z),rz=rz)])
@@ -374,7 +401,7 @@ def throne(S,mat):
     crest=[(-X,2.24),(X,2.24),(X,3.30),(2.12,3.36),(1.92,3.74),(1.62,3.92),(1.30,3.96),(1.02,4.26),(-1.02,4.26),(-1.30,3.96),(-1.62,3.92),(-1.92,3.74),(-2.12,3.36),(-X,3.30)]; extrude(g,crest,.20,I[mat],T=T((0,1.72,0)))
     rim=np.array([(-X,3.30)]+crest[3:][:1]*0+[(-2.12,3.36),(-1.92,3.74),(-1.62,3.92),(-1.30,3.96),(-1.02,4.26),(1.02,4.26),(1.30,3.96),(1.62,3.92),(1.92,3.74),(2.12,3.36),(X,3.30)]); sweep(g,[(-.14,-.05),(.14,-.05),(.14,.05),(-.14,.05)],np.c_[rim[:,0],np.full(len(rim),1.82),rim[:,1]],I[mat])
     for i in range(4): x=(i-1.5)*1.17; face_('drgback',x,1.605,2.32,0); face_('drgback',x,1.955,2.34,np.pi); face_('drgback',x,1.955,.76,np.pi); face_('drgsm',x,1.955,.06,np.pi)
-def podium(S,lite=False,mat='granite'):
+def podium(S,lite=False,mat='oldgranite'):
     """truncated pyramid of dressed granite with the king's name before it, the old letters along both flanks, and a glazed way down at the back"""
     g=S.g('podium'); b,tp,h=(6.35,5.9),(4.85,4.4),3.42; c=.55
     def surf(u,z):
@@ -391,12 +418,12 @@ def podium(S,lite=False,mat='granite'):
 OLD=['ㄱ','ㅋ','ㆁ','ㄷ','ㅌ','ㄴ','ㅂ','ㅍ','ㅁ','ㅈ','ㅊ','ㅅ','ㆆ','ㅎ','ㅇ','ㄹ','ㅿ','ㆍ','ㅡ','ㅣ','ㅗ','ㅏ','ㅜ','ㅓ','ㅛ','ㅑ','ㅠ','ㅕ']
 _o=lambda cx,cy,r:[(cx+r*np.sin(a),cy+r*np.cos(a)) for a in np.linspace(0,2*np.pi,13)]
 INK.update({'ㄱ':[[(.1,.85),(.85,.85),(.85,.1)]],'ㅋ':[[(.1,.85),(.85,.85),(.85,.1)],[(.1,.5),(.85,.5)]],'ㆁ':[_o(.5,.40,.36),[(.5,1.02),(.5,.76)]],'ㄷ':[[(.88,.85),(.12,.85),(.12,.15),(.88,.15)]],'ㅌ':[[(.88,.85),(.12,.85),(.12,.15),(.88,.15)],[(.12,.5),(.85,.5)]],'ㄴ':[[(.15,.9),(.15,.15),(.88,.15)]],'ㅂ':[[(.15,.9),(.15,.1),(.85,.1),(.85,.9)],[(.15,.5),(.85,.5)]],'ㅍ':[[(.08,.85),(.92,.85)],[(.08,.15),(.92,.15)],[(.32,.85),(.32,.15)],[(.68,.85),(.68,.15)]],'ㅁ':[[(.15,.85),(.85,.85),(.85,.15),(.15,.15),(.15,.85)]],'ㅈ':[[(.1,.88),(.9,.88)],[(.5,.88),(.1,.1)],[(.5,.88),(.9,.1)]],'ㅊ':[[(.1,.76),(.9,.76)],[(.5,.76),(.1,.05)],[(.5,.76),(.9,.05)],[(.5,1.02),(.5,.86)]],'ㅅ':[[(.5,.92),(.1,.1)],[(.5,.92),(.9,.1)]],'ㆆ':[_o(.5,.36,.33),[(.1,.86),(.9,.86)]],'ㅎ':[_o(.5,.32,.30),[(.1,.74),(.9,.74)],[(.5,1.02),(.5,.86)]],'ㅇ':[_o(.5,.5,.40)],'ㄹ':[[(.12,.88),(.88,.88),(.88,.52),(.12,.52),(.12,.12),(.88,.12)]],'ㅿ':[[(.5,.9),(.1,.12),(.9,.12),(.5,.9)]],'ㆍ':[_o(.5,.5,.10)],'ㅡ':[[(.05,.5),(.95,.5)]],'ㅣ':[[(.5,1.),(.5,.0)]],'ㅗ':[[(.05,.3),(.95,.3)],[(.5,.85),(.5,.3)]],'ㅏ':[[(.4,1.),(.4,.0)],[(.4,.5),(.85,.5)]],'ㅜ':[[(.05,.7),(.95,.7)],[(.5,.7),(.5,.15)]],'ㅓ':[[(.6,1.),(.6,.0)],[(.15,.5),(.6,.5)]],'ㅛ':[[(.05,.3),(.95,.3)],[(.33,.85),(.33,.3)],[(.67,.85),(.67,.3)]],'ㅑ':[[(.4,1.),(.4,.0)],[(.4,.66),(.85,.66)],[(.4,.34),(.85,.34)]],'ㅠ':[[(.05,.7),(.95,.7)],[(.33,.7),(.33,.15)],[(.67,.7),(.67,.15)]],'ㅕ':[[(.6,1.),(.6,.0)],[(.15,.66),(.6,.66)],[(.15,.34),(.6,.34)]]})
-def sejong(lite=False,mat='goldleaf'):
+def sejong(lite=False,mat='warmbronze'):
     """the king on his throne, on a battered granite podium"""
-    S=H.Scene(); surf,sl=podium(S,lite); H_=T((0,0,KZ)); hd=T((0,0,4.95*(1-1.18)),s=(1.10,1.06,1.18))
+    S=H.Scene(); surf,sl=podium(S,lite); H_=T((0,0,KZ)); hd=T((0,0,5.70-5.545*1.33),s=(1.15,1.08,1.33))
     if lite:
         g=S.g('king'); g.merge(cast(king(.045),mat,2600),H_); g.merge(cast(crowned(.026),mat,700),H_@hd); m=M(); box(m,(0,.75,1.12),(4.8,2.4,2.24),0,I[mat],.5); [box(m,(q*2.33,.75,2.8),(.14,2.4,1.1),0,I[mat],.5) for q in(-1,1)]; box(m,(0,1.82,3.2),(3.6,.2,1.9),0,I[mat],.5); box(m,(0,-1.3,.41),(3.4,1.75,.82),0,I[mat],.5); book(m,mat); g.merge(m,H_); return S
-    g=S.g('king'); g.merge(cast(king(),mat,56000),H_); g.merge(cast(crowned(),mat,12000),H_@hd); g.merge(cast(openhand(),mat,4000),H_); book(S.g('book'),mat); S.m['book'].v=[v+[0,0,KZ] for v in S.m['book'].v]
+    g=S.g('king'); K=king(); g.merge(cast(K,mat,50000),H_); m=M(); dragon(m,skin(K,(0,-.40,4.0),(0,-1,.10)),.62,.58,.017,mat,4,22,1.5); [dragon(m,skin(K,(q*1.02,-.02,4.36),(q*.62,-.62,.48)),.42,.40,.016,mat,5 if q>0 else 6,10,.9) for q in(-1,1)]; g.merge(m,H_); g.merge(cast(crowned(),mat,14000),H_@hd); g.merge(cast(openhand(),mat,4000),H_); book(S.g('book'),mat); S.m['book'].v=[v+[0,0,KZ] for v in S.m['book'].v]
     N=H.Scene(); throne(N,mat); S.g('throne').merge(N.m['throne'],H_); S.lib.update(N.lib); [S.put(k,[H_@w for q in v for w in q]) for k,v in N.inst.items()]
     L=S.g('letters'); D=T((0,-surf(np.array([.5]),np.array([1.35]))[0,1]*-1,1.35))@T(rx=-sl); write(L,D,'세종대왕',-1.95,-.40,.86,'blackmetal',.13,.05,0.,False,1.5)
     for q in(-1,1):          # the twenty-eight letters, in one line on each flank
@@ -410,16 +437,16 @@ def sejong_(**k): return sejong(True,**k),sejong(**k),[pt('sejong',0,-.6,KZ+4.),
 def post_(S,at,h=3.2,r=.31):
     """round granite posts, each with a band of bronze relief: a coiled dragon among clouds on two sides"""
     for v in(0,1):
-        g=M(); deck(g,[(-.75,-.75),(.75,-.75),(.75,.75),(-.75,.75)],-.3,.10,'granite'); lathe(g,[(r,.1),(r,1.52),(r*.97,1.54)],14,I['granite'],cap=False); lathe(g,[(r*.97,2.62),(r,2.64),(r,h-.03),(r-.03,h)],14,I['granite']); n=38; e=coil(n,seed=11+v,square=True); e=(e-e.min())/np.ptp(e); H_=np.concatenate([e,e[::-1],e[:1]],0)*.045; A,Z=np.meshgrid(np.linspace(0,2*np.pi,len(H_)),np.linspace(0,1,n),indexing='ij'); R=r+.008+np.where((Z<.05)|(Z>.95),.030,H_); grid(g,np.stack([R*np.cos(A),R*np.sin(A),1.53+Z*1.10],-1),I['goldleaf'],smooth=True); S.lib[f'post{v}']=g; S.put(f'post{v}',[T((x,y,0),rz=a) for x,y,a in at[v::2]])
+        g=M(); deck(g,[(-.75,-.75),(.75,-.75),(.75,.75),(-.75,.75)],-.3,.10,'oldgranite'); lathe(g,[(r,.1),(r,1.52),(r*.97,1.54)],14,I['oldgranite'],cap=False); lathe(g,[(r*.97,2.62),(r,2.64),(r,h-.03),(r-.03,h)],14,I['oldgranite']); q=r+.012; lathe(g,[(q,1.53),(q,2.63)],22,I['warmbronze'],cap=False); [lathe(g,[(q,z0),(q+.035,z0+.01),(q+.035,z0+.05),(q,z0+.06)],22,I['warmbronze'],cap=False) for z0 in(1.53,2.57)]; [dragon(g,lambda x,z,h,f=f:np.stack(np.broadcast_arrays((q+np.asarray(h))*np.sin(np.asarray(x)/q+f),-(q+np.asarray(h))*np.cos(np.asarray(x)/q+f),np.asarray(z)+2.08),-1),.46,.46,.045,'warmbronze',11+v+i,8,.7) for i,f in enumerate((0,np.pi))]; S.lib[f'post{v}']=g; S.put(f'post{v}',[T((x,y,0),rz=a) for x,y,a in at[v::2]])
 # ---------------------------------------------------------------- instruments before the king
 def hoop(g,c,ax,R,w,t,mat,n=36,a0=0.,a1=2*np.pi):
     """flat ring of radius R about the axis ax: w wide along the axis, t thick"""
     ax=np.asarray(ax,float)/np.linalg.norm(ax); u=np.cross(ax,(0,0,1.) if abs(ax[2])<.9 else (1.,0,0)); u/=np.linalg.norm(u); v=np.cross(ax,u); a=np.linspace(a0,a1,n+1); d=np.cos(a)[:,None]*u+np.sin(a)[:,None]*v; c=np.asarray(c,float)
     S_=[c+d*(R-t/2)-ax*w/2,c+d*(R+t/2)-ax*w/2,c+d*(R+t/2)+ax*w/2,c+d*(R-t/2)+ax*w/2]
     for i in range(4): grid(g,np.stack([S_[i],S_[(i+1)%4]],1),I[mat],smooth=False,flip=False)
-def instruments(mat='goldleaf',at=((0,-3.9),(0,0),(-.2,4.2))):
+def instruments(mat='warmbronze',at=((0,-3.9),(0,0),(-.2,4.2))):
     """armillary sphere, rain gauge and hemispherical sundial of bronze, each on a dark slab; `at`: their places in that order"""
-    S=H.Scene(); g=S.g('b'); base='basalt'
+    S=H.Scene(); g=S.g('b'); base='seamgrey'
     def slab_(c,a,b,h=.34): deck(g,[(c[0]-a+.10,c[1]-b+.10),(c[0]+a-.10,c[1]-b+.10),(c[0]+a-.10,c[1]+b-.10),(c[0]-a+.10,c[1]+b-.10)],-.2,.06,base); deck(g,[(c[0]-a,c[1]-b),(c[0]+a,c[1]-b),(c[0]+a,c[1]+b),(c[0]-a,c[1]+b)],.06,h,base)
     def legs(c,R,z0,z1,k=4,ph=.785,bow=.16):
         for i in range(k):       # dragon legs: an outward curve, a claw below and a head under the ring
@@ -440,7 +467,7 @@ def instruments_(**k): S=instruments(**k); a=k.get('at',((0,-3.9),(0,0),(-.2,4.2
 def copies(name,m,W):
     """the two ends as plain meshes, which give the group its outline, and the rest as copies"""
     S=H.Scene(); g=S.g(name); [g.merge(m,w) for w in(W[0],W[-1])]; S.lib[name]=m; S.put(name,W[1:-1]); return S
-def blades(n=23,step=2.2,h=6.25,run=7.,mat='basalt',rise=0.):
+def blades(n=23,step=2.2,h=6.25,run=7.,mat='seamgrey',rise=0.):
     """row of dark granite blades along +Y: each rises plumb, curves over at its foot and runs out low along +X; the top of the foot slopes to one side. rise: how much the ground climbs per metre along the row"""
     m=M(); r,z1=2.3,.56; u=np.linspace(0,np.pi/2,11); top=z1+r*1.15; inn=np.array([(.30,h),(.33,h*.72)]+[(.36+r-r*np.cos(a),z1+r*1.15*(1-np.sin(a))) for a in u]+[(run*.7,.55),(run,.52)])
     out=np.array([(0,h),(0,h*.72)]+[(0,top*(1-i/5)) for i in range(6)]+[((.36+r)*i/5,0) for i in range(1,6)]+[(run*.7,0),(run,0)]); f=np.linspace(0,1,11); w=np.r_[.17,.19,np.interp(f,[0,.35,1],[.21,.33,.50]),.52,.52]; k=np.r_[0,0,np.interp(f,[0,.45,1],[0,.02,.16]),.20,.22]; P=lambda q,s:np.c_[q[:,0],s*w,q[:,1]]; L,C,Q=P(inn,-1),np.c_[inn[:,0],w*.45,inn[:,1]],P(inn,1); L[:,2]-=k; Q[:,2]-=k*.25
@@ -491,13 +518,24 @@ def spray(r=9.6,seed=5):
     return S
 def watertunnel(L=30.,w=4.2,h=3.3,step=.72):
     """walk under thin arcs of water thrown from both sides so that they cross overhead; it runs along Y, with a dark wet pavement below"""
-    S=H.Scene(); g=S.g('b'); deck(g,[(-w/2-.5,-L/2-1),(w/2+.5,-L/2-1),(w/2+.5,L/2+1),(-w/2-.5,L/2+1)],-.1,.07,'stepgrate'); u=np.linspace(0,1,19); R=np.random.default_rng(1); n=int((L-4)/step)
+    S=H.Scene(); g=S.g('b'); deck(g,[(-w/2-.5,-L/2-1),(w/2+.5,-L/2-1),(w/2+.5,L/2+1),(-w/2-.5,L/2+1)],-.1,.07,'darkgranite'); u=np.linspace(0,1,19); R=np.random.default_rng(1); n=int((L-4)/step)
     for k in(-1,1):
         P=np.c_[-w/2+w*u,k*(-1.9+3.8*u),.08+h*4*u*(1-u)]; m=M(); [rod(m,p,q,.014-.004*t,'foam',3) for p,q,t in zip(P[:-1],P[1:],u)]; [lathe(m,[(0,-.035),(.022,0),(0,.03)],4,I['foam'],cap=False,c=tuple(p+R.normal(0,.03,3))) for p in P[2::3]]; S.lib[f'arc{k}']=m; S.put(f'arc{k}',[T((0,-L/2+2+i*step,0),s=(1,1,R.uniform(.94,1.05))) for i in range(n+1)])
     return S
 def pots(at):
-    """dark square planters with a clipped little tree each; at: points (x, y, z)"""
-    m=M(); q=lambda a,z:np.array([(-a,-a,z),(a,-a,z),(a,a,z),(-a,a,z)]); A,B=q(.62,0),q(.95,1.0); [quad(m,E4,A[i],A[(i+1)%4],B[(i+1)%4],B[i],'slate') for i in range(4)]; C=q(.85,1.0); [quad(m,E4,B[i],B[(i+1)%4],C[(i+1)%4],C[i],'slate') for i in range(4)]; quad(m,E4,*q(.85,.94),'soil'); return copies('pot',m,[T(tuple(p)) for p in at])
+    """round concrete planters, wide at the rim; at: points (x, y, z)"""
+    m=M(); lathe(m,[(.56,0),(.62,.03),(.86,.62),(.96,.94),(.96,1.0),(.88,1.0),(.86,.90)],20,I['sheetgrey'],cap=False); a=np.linspace(0,2*np.pi,20,endpoint=False); m.add(np.c_[.87*np.cos(a),.87*np.sin(a),np.full(20,.91)],[list(range(20))],None,I['soil'],.5); return copies('pot',m,[T(tuple(p)) for p in at])
+def roadmarks(solid=(),dashed=(),yellow=(),zebra=(),w=.15):
+    """painted lines on a carriageway. solid, dashed, yellow (a double line): polylines of [x, y, height]; zebra: [start, end, width, heights] of each crossing, bars across the way one walks; heights: of the ground at the right and the left of the start, then of the end"""
+    S=H.Scene(); g=S.g('b'); up=np.array([0,0,.035])
+    def strip(P,o,w_,mat,on=None):
+        P=np.array(P,float); d=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; at=lambda t:np.array([np.interp(t,d,P[:,k]) for k in range(3)]); L=[(a,min(a+on[0],d[-1])) for a in np.arange(0,d[-1]-1,on[1])] if on else list(zip(d[:-1],d[1:]))
+        for a,b in L: p,q=at(a),at(b); u=(q-p)/(np.linalg.norm(q-p)+1e-9); n=np.array([-u[1],u[0],0]); quad(g,E4,*(v+up for v in(p-n*(o+w_/2)*-1-n*w_,q-n*(o+w_/2)*-1-n*w_,q+n*(o+w_/2),p+n*(o+w_/2))),mat)
+    [strip(P,0,w,'white') for P in solid]; [strip(P,0,w,'white',(3.,8.)) for P in dashed]; [strip(P,o,.12,'yellow') for P in yellow for o in(-.16,.16)]
+    for p,q,b,(z0,z1,z2,z3) in zebra:
+        p,q=np.array([*p,0],float),np.array([*q,0],float); lie=lambda x,y:np.array([0,0,(z0*(1-x/L)+z2*x/L)*(.5-y/b)+(z1*(1-x/L)+z3*x/L)*(.5+y/b)]); L=np.linalg.norm((q-p)[:2]); u=(q-p)/L; n=np.array([-u[1],u[0],0]); rows=[(-b/2,-.12),(.12,b/2)] if b>7 else [(-b/2,b/2)]
+        for t in np.arange(.4,L-.5,.95): [quad(g,E4,*(p+u*x+n*y+lie(x,y)+up for x,y in((t,a),(t+.48,a),(t+.48,c),(t,c))),'white') for a,c in rows]
+    return S
 # ---------------------------------------------------------------- concert hall
 def around(r,d,z): x0,x1,y0,y1=r; return np.array([(x0-d,y0-d,z),(x1+d,y0-d,z),(x1+d,y1+d,z),(x0-d,y1+d,z)],float)
 def skirt4(g,r,prof,mat,sides=(0,1,2,3),rnd=.5):
@@ -505,12 +543,12 @@ def skirt4(g,r,prof,mat,sides=(0,1,2,3),rnd=.5):
     for (d0,z0),(d1,z1) in zip(prof[:-1],prof[1:]):
         A,B=around(r,d0,z0),around(r,d1,z1)
         for i in sides: j=(i+1)%4; quad(g,E4,A[i],A[j],B[j],B[i],mat,rnd)
-def eaves(S,g,r,z,out,rise,lite,sides=(0,1,2,3),beams=1.7,tile='sheetgrey',lip=.55,back=.26):
+def eaves(S,g,r,z,out,rise,lite,sides=(0,1,2,3),beams=1.7,tile='seamgrey',lip=.55,back=.26):
     """great flat eave: beams that reach out from the wall to a dark soffit, and a tiled fascia that leans back; z: its lower lip"""
-    skirt4(g,r,[(0,z-.15),(out,z)],'concrete',sides); n=2 if lite else 13; zz=np.linspace(z,z+rise,n+1); k=lambda v:out-back*(v-z)
+    skirt4(g,r,[(0,z-.15),(out,z)],'seamgrey',sides); n=2 if lite else 13; zz=np.linspace(z,z+rise,n+1); k=lambda v:out-back*(v-z)
     if lite: skirt4(g,r,[(k(v),v) for v in zz],tile,sides)
     else:
-        skirt4(g,r,[(k(z),z),(k(z)+.02,z+.16)],'concrete',sides)
+        skirt4(g,r,[(k(z),z),(k(z)+.02,z+.16)],'seamgrey',sides)
         for i,(a,b) in enumerate(zip(zz[:-1],zz[1:])): skirt4(g,r,[(k(a)+.05,a+.02),(k(b)-.01,b+.02)],tile,sides,.35+.3*((i*7)%5)/4); skirt4(g,r,[(k(a)-.02,a+.02),(k(a)+.05,a+.02)],tile,sides,.3)
     T_=around(r,k(z+rise),z+rise+.02); quad(g,E4,*T_,'sheetgrey'); return k(z+rise)
 def screen(n=1.2):
@@ -519,17 +557,17 @@ def screen(n=1.2):
     for a,b in(((0,0),(.5,.5)),((.5,.5),(1,1)),((0,.5),(.25,.75)),((.25,.75),(0,1)),((.5,0),(.75,.25)),((.75,.25),(1,0)),((.25,.25),(.5,0)),((.75,.75),(1,.5)),((.0,.5),(.25,.25)),((.5,1),(.75,.75)),((.25,.75),(.5,1)),((.75,.25),(1,.5)),((0,0),(0,1)),((0,0),(1,0))):
         a,b=np.array(a)*n,np.array(b)*n; d=b-a; L=np.hypot(*d); d/=L; bump(m,frame((a[0],0,a[1]),(d[0],0,d[1]),(0,1,0),(-d[1],0,d[0])),0,L,-q/2,q/2,.05,'oldbark',cap=False)
     return m
-def hallpost(h=16.9,a=.66,mat='granite'):
+def hallpost(h=16.9,a=.66,mat='oldgranite'):
     """square granite column with cut corners; above a pale band it opens into a cross-shaped head"""
     m=M(); O=lambda s,c,z:np.array([(-s+c,-s,z),(s-c,-s,z),(s,-s+c,z),(s,s-c,z),(s-c,s,z),(-s+c,s,z),(-s,s-c,z),(-s,-s+c,z)]); rows=[(a*1.06,.16,0,mat),(a,.16,h*.97,mat),(a*.98,.16,h*.97,'white'),(a*.98,.16,h*1.0,'white'),(a*1.0,.16,h*1.0,mat),(a*1.10,.24,h+.7,mat),(a*1.50,.62,h+1.45,mat),(a*1.95,1.05,h+2.0,mat),(a*1.95,1.05,h+2.35,mat)]
     for (s0,c0,z0,_),(s1,c1,z1,mt) in zip(rows[:-1],rows[1:]): A,B=O(s0,c0,z0),O(s1,c1,z1); [quad(m,E4,A[i],A[(i+1)%8],B[(i+1)%8],B[i],mt) for i in range(8)]
     return m
-def ashlarwall(g,p,q,z0,z1,holes=(),step=(1.75,.92),mat='granite',R=None):
+def ashlarwall(g,p,q,z0,z1,holes=(),step=(1.75,.92),mat='oldgranite',R=None):
     """stone-faced wall from p to q (plan), facing right of p->q ... outward normal = (dy,-dx); holes: (s0,s1,z0,z1) glazed slots"""
     p,q=np.array(p,float),np.array(q,float); d=q-p; L=np.hypot(*d); d/=L; surf=lambda u,z:np.stack([p[0]+d[0]*u,p[1]+d[1]*u,z],-1); nz=max(1,round((z1-z0)/step[1])); nu=max(1,round(L/step[0])); a=[i*L/nu for i in range(nu+1)]; b=[0.]+[(i+.5)*L/nu for i in range(nu)]+[L]; stones(g,surf,[a,b],list(np.linspace(z0,z1,nz+1)),mat,.010,.014,R=R)
     n=np.array([d[1],-d[0]]); quad(g,E4,(*(p-n*.02),z0),(*(q-n*.02),z0),(*(q-n*.02),z1),(*(p-n*.02),z1),'stone'); W=frame((p[0],p[1],0),(d[0],d[1],0),(-n[0],-n[1],0),(0,0,1))
     for a0,a1,h0,h1 in holes: bump(g,W,a0-.10,a1+.10,h0-.10,h1+.10,.05,mat); quad(g,W,(a0,-.055,h0),(a1,-.055,h0),(a1,-.055,h1),(a0,-.055,h1),'glass')
-def flyer(g,W,s=1.,mat='granite'):
+def flyer(g,W,s=1.,mat='oldgranite'):
     """shallow carving of a flying figure with streaming scarves"""
     C=lambda P,w0,w1:ribbon(g,W,np.stack([PchipInterpolator(range(len(P)),np.array(P)[:,i])(np.linspace(0,len(P)-1,14)) for i in(0,1)],-1)*s,(w0*s,w1*s),.05*s,mat)
     for P,a,b in(([(-.3,.9),(-.9,1.6),(-.6,2.6),(.4,2.9),(1.2,2.2)],.16,.05),([(.0,.7),(.8,1.2),(1.5,.9),(2.0,1.5)],.16,.05),([(-1.8,-.6),(-1.0,-.2),(-.2,.1),(.5,.4)],.60,.34),([(-2.4,-1.3),(-1.7,-1.0),(-1.0,-.5)],.10,.45),([(.4,.4),(.9,.1),(1.3,.4)],.22,.12),([(-1.9,-.1),(-2.5,.5),(-2.2,1.2)],.14,.04),([(.3,.2),(.2,-.6),(.9,-1.1),(1.8,-.7)],.14,.04),([(-1.0,-.8),(-.5,-1.5),(.4,-1.7)],.14,.04)): C(P,a,b)
@@ -538,15 +576,15 @@ def concerthall(lite=False):
     """performing arts centre of three linked halls. Local axes are the compass (x east, y north); the origin is the middle of the great hall's east front at street level.
     Great hall: granite corner blocks, tall columns before latticed walls, a leaning cornice, then a wide tiled eave carried on beams. Broad steps climb between it and the south hall"""
     S=H.Scene(); g=S.g('hall'); X0,X1,Y0,Y1=-75.,0.,-36.4,36.4; R=np.random.default_rng(3); zc=19.25; st=(3.4,1.9) if lite else (1.75,.92); lat='bogwood'
-    wall=(lambda p,q,a,b,holes=():(quad(g,E4,(*p,a),(*q,a),(*q,b),(*p,b),'granite'))) if lite else (lambda p,q,a,b,holes=():ashlarwall(g,p,q,a,b,holes,st,R=R))
+    wall=(lambda p,q,a,b,holes=():(quad(g,E4,(*p,a),(*q,a),(*q,b),(*p,b),'oldgranite'))) if lite else (lambda p,q,a,b,holes=():ashlarwall(g,p,q,a,b,holes,st,R=R))
     # corner blocks, cut away at the foot
     for sy in(-1,1):
         ya,yb=sorted((sy*26.4,sy*36.4)); wall((0,ya),(0,yb),3.6,zc); lo=np.array([(-1.6,ya+.0),(-1.6,yb-.0)]); 
         if sy>0: wall((0,Y1),(-15.5,Y1),3.6,zc); wall((-15.5,Y1),(-15.5,Y1-3.2),0,zc)
         else: wall((-15.5,Y0),(0,Y0),3.6,zc); wall((-15.5,Y0+3.2),(-15.5,Y0),0,zc)
         yo=sy*36.4; yi_n=sy*26.4; e=sy*34.8; B=[(0,yi_n),(0,yo),(-15.5,yo)]; C=[(-1.6,yi_n),(-1.6,e),(-15.5,e)]
-        for i in range(2): q=[(*C[i],1.9),(*C[i+1],1.9),(*B[i+1],3.6),(*B[i],3.6)]; quad(g,E4,*(q if sy>0 else [q[1],q[0],q[3],q[2]]),'granite'); q=[(*C[i],-.6),(*C[i+1],-.6),(*C[i+1],1.9),(*C[i],1.9)]; quad(g,E4,*(q if sy>0 else [q[1],q[0],q[3],q[2]]),'basalt')
-        q=[(0,yi_n,zc),(0,yi_n,3.6),(-1.6,yi_n,1.9),(-1.6,yi_n,-.6),(-3.2,yi_n,-.6),(-3.2,yi_n,zc)]; P=[(-p[0]*sy,p[2]) for p in q]; poly(g,frame((0,yi_n,0),(-sy,0,0),(0,sy,0),(0,0,1)),P,0,'granite')
+        for i in range(2): q=[(*C[i],1.9),(*C[i+1],1.9),(*B[i+1],3.6),(*B[i],3.6)]; quad(g,E4,*(q if sy>0 else [q[1],q[0],q[3],q[2]]),'oldgranite'); q=[(*C[i],-.6),(*C[i+1],-.6),(*C[i+1],1.9),(*C[i],1.9)]; quad(g,E4,*(q if sy>0 else [q[1],q[0],q[3],q[2]]),'seamgrey')
+        q=[(0,yi_n,zc),(0,yi_n,3.6),(-1.6,yi_n,1.9),(-1.6,yi_n,-.6),(-3.2,yi_n,-.6),(-3.2,yi_n,zc)]; P=[(-p[0]*sy,p[2]) for p in q]; poly(g,frame((0,yi_n,0),(-sy,0,0),(0,sy,0),(0,0,1)),P,0,'oldgranite')
         if not lite: flyer(g,frame((0,sy*31.4,12.2),(0,1,0),(-1,0,0),(0,0,1)),1.25); flyer(g,frame((-7.7,sy*36.4,12.2),(-sy,0,0),(0,-sy,0),(0,0,1)),1.25) if sy>0 else None
     # columns before the lattice: six on the east, three on the north and south
     if not lite: S.lib['hallpost']=hallpost(); S.lib['screen']=screen(1.2)
@@ -555,7 +593,7 @@ def concerthall(lite=False):
         d=3.0; quad(g,W,(0,d+.12,z0),(L,d+.12,z0),(L,d+.12,zc),(0,d+.12,zc),'glass'); quad(g,W,(0,0,zc),(L,0,zc),(L,d,zc),(0,d,zc),'concrete')
         for i in range(n):
             x=(i+1)*L/(n+1)
-            if lite: bump(g,W,x-.66,x+.66,z0,zc,1.32,'granite',1.3)
+            if lite: bump(g,W,x-.66,x+.66,z0,zc,1.32,'oldgranite',1.3)
             else: S.put('hallpost',[W@T((x,.66,0))])
         for z,h in((3.5,.5),(8.7,1.15)): bump(g,W,0,L,z,z+h,.16,'blackmetal',d)
         if lite: quad(g,W,(0,d,4),(L,d,4),(L,d,zc),(0,d,zc),lat); return
@@ -563,7 +601,7 @@ def concerthall(lite=False):
         for i in range(int(L/1.9)+1): x=i*L/int(L/1.9); bump(g,W,x-.05,x+.05,z0,3.5,.10,'blackmetal',d+.05)
     bay(frame((0,-26.4,0),(0,1,0),(-1,0,0),(0,0,1)),52.8,6); bay(frame((-15.5,Y1,0),(-1,0,0),(0,-1,0),(0,0,1)),25.,3); bay(frame((-40.5,Y0,0),(1,0,0),(0,1,0),(0,0,1)),25.,3,0)
     slots=lambda L,xs,zs,w=.28,h=1.15,n=3:[(x+i*.55,x+i*.55+w,z,z+h) for x in xs for z in zs for i in range(n) if x+i*.55+w<L]
-    wall((-40.5,Y1),(X0,Y1),0,zc,slots(34.5,(3.,8.,16.,22.,28.),(5.6,10.4,14.4))); wall((X0,Y0),(-40.5,Y0),0,zc,slots(34.5,(4.,12.,20.,28.),(10.4,14.4))); wall((-40.5,Y1-3.2),(-40.5,Y1),0,zc); wall((-40.5,Y0),(-40.5,Y0+3.2),0,zc); quad(g,E4,(X0,Y1,0),(X0,Y0,0),(X0,Y0,30),(X0,Y1,30),'granite')
+    wall((-40.5,Y1),(X0,Y1),0,zc,slots(34.5,(3.,8.,16.,22.,28.),(5.6,10.4,14.4))); wall((X0,Y0),(-40.5,Y0),0,zc,slots(34.5,(4.,12.,20.,28.),(10.4,14.4))); wall((-40.5,Y1-3.2),(-40.5,Y1),0,zc); wall((-40.5,Y0),(-40.5,Y0+3.2),0,zc); quad(g,E4,(X0,Y1,0),(X0,Y0,0),(X0,Y0,30),(X0,Y1,30),'oldgranite')
     r=(X0,X1,Y0,Y1); sd=(0,1,2); skirt4(g,r,[(0,zc),(1.35,zc+.05),(2.35,zc+2.35),(1.9,zc+2.35),(1.9,zc+2.15),(-.4,zc+2.15)],'concrete',sd); skirt4(g,r,[(-.4,zc+2.1),(-.4,zc+4.9)],'glass',sd); top=eaves(S,g,r,zc+4.75,10.3,5.3,lite,sd)
     if not lite:          # beams under the eave
         b=M(); q=[(.0,-.75),(.0,.0),(5.6,.0),(5.6,-.22)]; [quad(b,E4,*( [(s*.17,-x,z) for x,z in(q if s>0 else q[::-1])]),'concrete') for s in(-1,1)]; quad(b,E4,(-.17,0,-.75),(.17,0,-.75),(.17,-5.6,-.22),(-.17,-5.6,-.22),'concrete'); quad(b,E4,(-.17,-5.6,-.22),(.17,-5.6,-.22),(.17,-5.6,0),(-.17,-5.6,0),'concrete'); S.lib['outrig']=b; z=zc+4.68
@@ -578,19 +616,72 @@ def concerthall(lite=False):
         q=(x0,x1,y0,y1); skirt4(g,q,[(0,h),(.9,h+.05),(1.5,h+1.35),(.0,h+1.35),(-.3,h+1.35),(-.3,h+2.6)],'concrete',sides); eaves(S,g,q,h+2.6,out,rise,lite,sides)
     block(-123,X0,-44.,29.,14.5,3.6,3.4,(0,2,3),(3.2,7.4,11.)); block(-72.,-38.,-101.,-37.2,13.6,3.4,3.0,(0,1,3),(9.6,)); block(-28.,.6,-100.,-71.,12.2,4.6,3.2,(0,1,2),None)
     if not lite: bay_=lambda W,L,n,h:[S.put('hallpost',[W@T(((i+1)*L/(n+1),-.9,0),s=(.72,.72,h/19.3))]) for i in range(n)]; bay_(frame((.6,-96.,0),(0,1,0),(-1,0,0),(0,0,1)),21.,4,12.2); [quad(g,frame((.62,-96+i*4.2+.9,0),(0,1,0),(-1,0,0),(0,0,1)),(0,0,.3),(2.4,0,.3),(2.4,0,10.6),(0,0,10.6),'glass') for i in range(5)]
-    quad(g,E4,(-38,-101,.02),(-28,-101,.02),(-28,-71,12.),(-38,-71,12.),'granite') if False else box(g,(-33,-86,6.),(10,29.6,12.),0,I['granite'],.5)
+    quad(g,E4,(-38,-101,.02),(-28,-101,.02),(-28,-71,12.),(-38,-71,12.),'oldgranite') if False else box(g,(-33,-86,6.),(10,29.6,12.),0,I['oldgranite'],.5)
     # broad steps between the halls, in two flights with a landing, rails and cheek walls
     y0,y1=-71.,-36.4; n=12 if lite else 44; run=26.; hh=7.4; xs=lambda i:.6-run*i/n-(2.2 if i>n//2 else 0.)
-    for i in range(n): a,b=xs(i),xs(i+1); z=hh*(i+1)/n; quad(g,E4,(a,y0,z-hh/n),(a,y1,z-hh/n),(a,y1,z),(a,y0,z),'granite',.4+.2*(i%2)); quad(g,E4,(a,y0,z),(a,y1,z),(b,y1,z),(b,y0,z),'granite',.55)
-    quad(g,E4,(xs(n),y0,hh),(xs(n),y1,hh),(-38.,y1,hh),(-38.,y0,hh),'granite')
-    for y in(y0+.35,y1-.0): deck(g,[(.9,y-.35),(.9,y+.35),(-3,y+.35),(-3,y-.35)],-.5,1.3,'granite')
+    for i in range(n): a,b=xs(i),xs(i+1); z=hh*(i+1)/n; quad(g,E4,(a,y0,z-hh/n),(a,y1,z-hh/n),(a,y1,z),(a,y0,z),'oldgranite',.4+.2*(i%2)); quad(g,E4,(a,y0,z),(a,y1,z),(b,y1,z),(b,y0,z),'oldgranite',.55)
+    quad(g,E4,(xs(n),y0,hh),(xs(n),y1,hh),(-38.,y1,hh),(-38.,y0,hh),'oldgranite')
+    for y in(y0+.35,y1-.0): deck(g,[(.9,y-.35),(.9,y+.35),(-3,y+.35),(-3,y-.35)],-.5,1.3,'oldgranite')
     if not lite:
         for f in(.33,.67): y=y0+(y1-y0)*f; [rod(g,(xs(i),y,hh*i/n+.95),(xs(j),y,hh*j/n+.95),.035,'steel',5) for i,j in((0,n//2),(n//2+1,n))]; [rod(g,(xs(i),y,hh*i/n),(xs(i),y,hh*i/n+.95),.03,'steel',5) for i in range(0,n+1,5)]
         for x in(-9.,-5.5,-2.): rod(g,(x,Y0-1.6,0),(x,Y0-1.6,9.),.05,'steel',6)
     return S
 def concerthall_(**k): return concerthall(True,**k),concerthall(**k),[pt('hallposts',.5,-3.8,12.,(1,0,0)),pt('halleave',9.,0,26.,(1,0,0)),pt('lattice',-2.8,3.8,12.,(1,0,0)),pt('widesteps',-8.,-54.,2.4,(1,0,0))]
+# ---------------------------------------------------------------- towers along the avenue
+def bay_(kind,b,n,fh,lite,c):
+    """one bay of a tower front, b wide and n storeys high: x along the wall from 0, outward -y, z up from the first typical floor. c: colours"""
+    m=M(); wall,glaz=c['wall'],c['glass']; H_=n*fh; q=lambda x0,x1,z0,z1,y,mat,r=.5:quad(m,E4,(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1),mat,r)
+    if kind=='fins':         # two ribs of ribbed concrete to a bay, dark glass between them, an open slot under the crown
+        w=b*.40; q(w,b,0,H_,0,glaz)
+        if lite: q(0,w,0,H_+4.6,-.5,wall); q(w,b,H_,H_+4.6,-.05,wall); return m
+        for x in(0,w*.56): bump(m,E4,x+.04,x+w*.44,0,H_+5.0,.95,wall)
+        bump(m,E4,0,w,0,H_+4.4,.55,wall); [q(w,b,i*fh,i*fh+.55,-.03,'blackmetal') for i in range(1,n)]; [bump(m,E4,w+(b-w)*t-.05,w+(b-w)*t+.05,0,H_,.12,'blackmetal',cap=False) for t in(.33,.66)]; bump(m,E4,w,b,H_+1.5,H_+4.4,.35,wall); bump(m,E4,w,b,H_-.5,H_,.30,wall); q(w,b,H_,H_+1.5,.0,'sheetgrey')
+    elif kind=='grid':       # square windows set into a precast wall
+        w,h=b*.50,fh*.56; x0=(b-w)/2
+        if lite: q(0,b,0,H_,0,wall); [q(x0,x0+w,i*fh+fh*.24,i*fh+fh*.24+h,-.03,glaz) for i in range(n)]; return m
+        for i in range(n):
+            z=i*fh; a,e=z+fh*.24,z+fh*.24+h; t=.5+.05*(i%3); q(0,x0,z,z+fh,0,wall,t); q(x0+w,b,z,z+fh,0,wall,t); q(x0,x0+w,z,a,0,wall,t); q(x0,x0+w,e,z+fh,0,wall,t); y=.42; q(x0,x0+w,a,e,y,glaz,.3+.1*(i*7%5)); [quad(m,E4,*p,wall,.3) for p in([(x0,0,a),(x0+w,0,a),(x0+w,y,a),(x0,y,a)],[(x0,y,e),(x0+w,y,e),(x0+w,0,e),(x0,0,e)],[(x0,0,a),(x0,y,a),(x0,y,e),(x0,0,e)],[(x0+w,y,a),(x0+w,0,a),(x0+w,0,e),(x0+w,y,e)])]; q(x0,x0+w,a+h*.60,a+h*.68,y-.06,'white'); q(x0+w*.62,x0+w*.70,a,a+h*.62,y-.06,'white'); q(0,b,z-.06,z+.06,-.03,'stone')
+        q(-.04,.04,0,H_,-.03,'stone')
+    elif kind=='decks':      # floor slabs that jut out, with fins and deep windows between them
+        q(0,b,0,H_,.0,glaz)
+        for i in range(n):
+            z=i*fh
+            if lite: q(0,b,z,z+fh*.40,-.4,wall); continue
+            bump(m,E4,0,b,z,z+fh*.34,.42,wall,cap=True); bump(m,E4,0,b,z+fh*.93,z+fh,.75,wall)
+        if not lite: bump(m,E4,0,b*.10,0,H_,.62,wall); [bump(m,E4,b*t-.04,b*t+.04,0,H_,.10,'white',cap=False) for t in(.32,.55,.78)]
+    elif kind=='veil':       # glass wall behind thin upright blades, a pale line at every second floor
+        q(0,b,0,H_,0,glaz)
+        for i in range(0,n+1):
+            z=i*fh; r=.16 if i%2 else .30
+            if lite: q(0,b,z-r,z+r,-.05,wall)
+            else: bump(m,E4,0,b,z-r,z+r,.22 if i%2 else .40,wall)
+        if not lite: [bump(m,E4,b*t-.05,b*t+.05,0,H_,.34,wall,cap=False) for t in(.04,.29,.54,.79)]
+    elif kind=='piers':      # pilasters the whole height, paired windows between, spandrels a little behind them
+        q(0,b,0,H_,0,glaz)
+        if lite: q(0,b*.34,0,H_+1.6,-.3,wall); [q(b*.34,b,i*fh,i*fh+fh*.36,-.1,wall) for i in range(n+1)]; return m
+        bump(m,E4,0,b*.34,0,H_+1.8,.50,wall); [bump(m,E4,b*.34,b,i*fh-.02,i*fh+fh*.36,.18,wall) for i in range(n+1)]; bump(m,E4,b*.64,b*.70,0,H_,.12,wall,cap=False)
+    return m
+def tower(w,d,n,kind='grid',fh=3.7,bay=4.,base=5.,wall='granite',glass='pane',corner=0.,foot='glass',roof=(.5,.4,5.),lite=False,sides=(0,1,2,3),wings=(),lined=.5):
+    """city tower of n storeys over a taller ground floor on a w x d rectangle. kind: see bay_; corner: width of a glazed strip at each corner; roof: share of width and depth, height of the plant room; wings: lower blocks (x0,x1,y0,y1,height)"""
+    S=H.Scene(); g=S.g('b'); c=dict(wall=wall,glass=glass); H_=base+n*fh; F_=[(-w/2,-d/2,1,0,w),(w/2,-d/2,0,1,d),(w/2,d/2,-1,0,w),(-w/2,d/2,0,-1,d)]; top=H_+(4.6 if kind=='fins' else 0)
+    for i,(x,y,dx,dy,L) in enumerate(F_):
+        W=frame((x,y,0),(dx,dy,0),(-dy,dx,0),(0,0,1)); u=L-2*corner; k=max(1,round(u/bay)); b=u/k; nm=f'bay{i%2}'
+        if lite: m=bay_(kind,b,n,fh,True,c); [g.merge(m,W@T((corner+j*b,0,base))) for j in range(k)]
+        else:
+            if nm not in S.lib: S.lib[nm]=bay_(kind,b,n,fh,False,c)
+            S.put(nm,[W@T((corner+j*b,0,base)) for j in range(k)])
+        if corner:
+            for a in(0,L-corner): quad(g,W,(a,.05,base),(a+corner,.05,base),(a+corner,.05,H_),(a,.05,H_),'pane'); [] if lite else [bump(g,W,a,a+corner,base+j*fh-.22,base+j*fh+.22,.08,'steel',.05) for j in range(n+1)]+[bump(g,W,a+corner*t-.05,a+corner*t+.05,base,H_,.10,'steel',.05,cap=False) for t in(.33,.66)]
+        quad(g,W,(0,.35,-1.5),(L,.35,-1.5),(L,.35,base),(0,.35,base),foot); bump(g,W,0,L,base-.7,base,.30,wall,.35)
+        if not lite: [bump(g,W,corner*0+j*L/max(2,round(L/bay/1.5))-.35,corner*0+j*L/max(2,round(L/bay/1.5))+.35,-1.5,base-.7,.10,wall,.35) for j in range(max(2,round(L/bay/1.5))+1)]
+        if kind!='fins': bump(g,W,-.0,L,H_,H_+1.3,.12,wall)
+    deck(g,[(-w/2+.05,-d/2+.05),(w/2-.05,-d/2+.05),(w/2-.05,d/2-.05),(-w/2+.05,d/2-.05)],top-.6 if kind=='fins' else H_,(top-.6 if kind=='fins' else H_)+.02,'concrete')
+    if roof: box(g,(0,0,top+roof[2]/2-.5),(w*roof[0],d*roof[1],roof[2]+1),0,I['concrete'],lined); [] if lite else [box(g,(w*a,d*b,top+1.2),(2.6,2.,2.4),0,I['zincsteel'],.5) for a,b in((-.36,.3),(-.36,.14),(.36,-.3),(.34,.2))]
+    for x0,x1,y0,y1,h in wings: r=(x0,x1,y0,y1); k=max(1,int(h//4)); [skirt4(g,r,[(0,-1.5 if i==0 else i*h/k),(0,i*h/k+h/k*.40)],wall) or skirt4(g,r,[(-.25,i*h/k+h/k*.38),(-.25,(i+1)*h/k)],glass) for i in range(k)]; skirt4(g,r,[(.1,h-.3),(.1,h+.8),(-.3,h+.8)],wall); quad(g,E4,*around(r,0,h),'concrete')
+    return S
+def tower_(**k): return tower(lite=True,**k),tower(**k),[]
 plain=lambda f:lambda **k:(f(**k),None,[])
-MAKE=dict(admiralstand=yi_,kingstand=sejong_,instruments=instruments_,blades=lambda **k:(blades(**k),None,[pt('blades',.3,0,3.4,(1,0,0))]),busshelter=plain(shelter),pitcanopy=lambda **k:(canopy(**k),None,[pt('pitcanopy',0,-9.6,4.5)]),runnel=lambda **k:(runnel(**k),None,[pt('runnel',*np.array(k['at'][len(k['at'])//2],float)+[0,0,.5])]),letterjets=lambda **k:(spray(**k),None,[pt('letterjets',0,-5.9,1.)]),watertunnel=lambda **k:(watertunnel(**k),None,[pt('watertunnel',0,0,3.4)]),planterpots=plain(pots),concerthall=concerthall_)
+MAKE=dict(admiralstand=yi_,kingstand=sejong_,instruments=instruments_,blades=lambda **k:(blades(**k),None,[pt('blades',.3,0,3.4,(1,0,0))]),busshelter=plain(shelter),pitcanopy=lambda **k:(canopy(**k),None,[pt('pitcanopy',0,-9.6,4.5)]),runnel=lambda **k:(runnel(**k),None,[pt('runnel',*np.array(k['at'][len(k['at'])//2],float)+[0,0,.5])]),letterjets=lambda **k:(spray(**k),None,[pt('letterjets',0,-5.9,1.)]),watertunnel=lambda **k:(watertunnel(**k),None,[pt('watertunnel',0,0,3.4)]),planterpots=plain(pots),roadmarks=plain(roadmarks),spouts=spouts,avenuetower=tower_,concerthall=concerthall_)
 def ready(f):
     """copies are stored with the kind of their source, as the packer reads them"""
     def g(**k):
