@@ -66,9 +66,12 @@ function terrain({ name, node, lo, s, vertices, inst }, R, put) {
   }
   if (z.some(Number.isNaN)) return null;
   const step = ring ? 0.125 : 0.02, bottom = Math.floor(z.reduce((a, b) => Math.min(a, b)));
-  // Rings grow outward, and so does the step: a step looks equally small from the middle of the place.
-  table(Array.from(z, (h, k) => Math.round((h - (ring ? 0 : bottom)) / (step * (ring ? Math.exp(growth * Math.floor(k / columns)) : 1)))), columns, put);
-  return { name, v: 0, i: 0, lo: [0, 0, ring ? 0 : bottom], s: step, grid: ring ? { rows, columns, far } : { rows, columns }, paint };
+  // Heights of the hills are counted from open water, or its rings would each round to a level of their own and show as bands.
+  const often = new Map();
+  if (ring) for (const h of z) often.set(h, (often.get(h) ?? 0) + 1);
+  const [level, times] = [...often].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]), sheet = times > z.length * 0.02 ? level : 0;
+  table(Array.from(z, (h, k) => Math.round((h - (ring ? sheet : bottom)) / (step * (ring ? Math.exp(growth * Math.floor(k / columns)) : 1)))), columns, put);
+  return { name, v: 0, i: 0, lo: [0, 0, ring ? sheet : bottom], s: step, grid: ring ? { rows, columns, far } : { rows, columns }, paint };
 }
 
 /**
