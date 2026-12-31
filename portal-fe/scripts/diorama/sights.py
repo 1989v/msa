@@ -961,7 +961,7 @@ def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=2
 def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55,burl=9):
     """one great old tree standing by itself, near enough to walk round"""
     S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size,n=19,rings=17,burl=burl); return S,None,[]
-def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='slabrock',mid='cliff',high=('searock','tuff'),wide=(1.0,5.2),cut=1.,bush=.5):
+def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=('karst','tuff'),wide=(1.0,5.2),cut=1.,bush=.5):
     """rock fins of steeply standing beds: a crest that breaks into leaning splinters, ribs and clefts down both faces, washed pale up to the flood line.
     at=[dict(c=(x,y), turn=degrees the crest runs, line=[(along, crest height, half thickness, power of the section)])]; a high power gives a flat top"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
@@ -978,8 +978,8 @@ def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='slabrock',mid='cliff',high=('
             rib=(.40*o[i]-.95*np.abs(ph)**5+.16*o2[j]-.42*np.abs(qh)**6)*min(1.,hm/13)*cut; y=np.maximum(w*body*foot+(rib+.24*wob+.13*ledge+.34*step+.05*fine)*np.minimum(1,.12+body*3.2)*ends*(.45+.55*np.clip(sharp+.35,0,1)),.0); x=t+np.clip(z,0,None)*sk+.10*wob*ends
             P_=np.stack([f['c'][0]+A[0]*x+s*B[0]*y,f['c'][1]+A[1]*x+s*B[1]*y,z+.05*ledge*(v>.05)*(v<.97)],2); P_[-1,:,:2]=np.stack([f['c'][0]+A[0]*x[-1],f['c'][1]+A[1]*x[-1]],1)
             V=P_.reshape(-1,3); q=np.arange((k-1)*(n+1)).reshape(k-1,n+1)[:,:-1].ravel(); T_=np.r_[np.c_[q,q+1,q+n+2],np.c_[q,q+n+2,q+n+1]]; T_=T_[:,::-1] if s>0 else T_; e1,e2=V[T_[:,1]]-V[T_[:,0]],V[T_[:,2]]-V[T_[:,0]]; T_=T_[np.linalg.norm(np.cross(e1,e2),axis=1)>1e-3]
-            q_=T_.min(1); zc=(z+1.0*tone+.7*o[i]+.45*fine).ravel()[q_]; dark=(am[i]+.45*tone+.2*fine>.62).ravel()[q_]; hs=(high,)*2 if isinstance(high,str) else high
-            kind=np.select([zc<tide,zc<tide*1.5,dark],[I[low],I[mid],I[hs[1]]],I[hs[0]]); g.add(V,T_.tolist(),[np.zeros((3,2))]*len(T_),kind,3.6,False)   # broken faces, but the grain is laid along the map so that it runs on from one to the next
+            q_=T_.min(1); zc=(z+1.0*tone+.7*o[i]+1.0*fine).ravel()[q_]; dark=(am[i]+.45*tone+.2*fine>.62).ravel()[q_]; hs=(high,)*2 if isinstance(high,str) else high
+            kind=np.select([zc<tide,zc<tide*1.5,dark],[I[low],I[mid],I[hs[1]]],I[hs[0]]); g.add(V,T_.tolist(),[np.zeros((3,2))]*len(T_),kind,.5,False)
             if bush:   # scrub that has taken hold in the clefts above the flood line
                 G=S.g('leaf'); c_=np.argwhere((np.abs(ph)>.6)&(z>tide*1.35)&(v<.985)); c_=c_[r.random(len(c_))<bush*.05]
                 for u_,t_ in c_:
