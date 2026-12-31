@@ -232,37 +232,6 @@
   "face": -90
  },
  {
-  "name": "전주 한옥마을",
-  "around": [
-   [
-    35.8149,
-    127.153,
-    330
-   ]
-  ],
-  "style": "minga",
-  "soil": false,
-  "village": {
-   "max": 330,
-   "share": 0.92,
-   "thatch": 0
-  },
-  "halls": {
-   "오목대": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "pal",
-    "paint": "dan",
-    "front": "R",
-    "back": "R",
-    "side": "R"
-   }
-  },
-  "face": -90
- },
- {
   "name": "북촌",
   "around": [
    [
