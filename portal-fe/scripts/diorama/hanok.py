@@ -27,6 +27,7 @@ class Hall:
     cr: float=0; arms: bool=True              # False leaves the wing brackets off, as on a farmhouse: only the beam ends show
     head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
+    crest: bool=True                          # False leaves the ends of a decorated ridge free for a finial made elsewhere
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey (P: open right through, on posts); the upper floor is railed
     core: str=''                              # letters of the walls one bay behind the outer columns, for halls with an open gallery
     bend: float=0                             # fan-shaped plan: radius of the curved front, 0 = straight
@@ -35,6 +36,7 @@ class Hall:
     drop: float=0; squat: float=0             # eaves hanging lower than usual under a steep roof, vertical scale of the brackets
     along: tuple=(); across: tuple=()         # measured widths of the bays on the long and the short side, where they are uneven
     bare: bool=False                          # farmhouse and town house: the eaves beam rests on the columns without brackets
+    keep: tuple=()                            # from and to along the front: the end of a low roof that would run on inside a taller bay next to it is cut off there
 
 class Tier: pass
 def spans(w,n,mid):
@@ -145,6 +147,7 @@ def ridges(S,t):
     elif t.kind in('pal','mat','woo'):
         X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); xs=np.linspace(-X,X,13); z0=H(0,0); cz=lambda x:z0-.10+(.16+.012*X)*(np.abs(x)/X)**2.3; ridge_cap(g,np.c_[xs,xs*0,cz(xs)],w0,h0,m)
         for sx in(-1,1):
+            if t.h.orn and not t.h.crest: continue
             if t.h.orn: S.put('chwidu',[frame((sx*(X+.05),0,cz(X)+.2),(sx,0,0),(0,sx,0),(0,0,1))@T(s=.72 if not big else 1.)])
             else: S.put('mangwa',[frame((sx*(X+.02),0,cz(X)+h0*.62),(0,sx,0),(-sx,0,0),(0,0,1))@T(s=1.2 if big else .95)])
     if t.kind in('pal','mat'):
@@ -464,7 +467,16 @@ def make(h):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
         keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone','sagoe','brickred')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
-    return earthen(S) if h.roof=='cho' else S
+    return earthen(S) if h.roof=='cho' else kept(S,h)
+def kept(S,h):
+    if not h.keep: return S
+    a,b=h.keep
+    for m in S.m.values():
+        if not m.v: continue
+        V=np.concatenate(m.v); i=[k for k,f in enumerate(m.f) if V[f,0].max()>a and V[f,0].min()<b]; V[:,0]=V[:,0].clip(a,b); m.v=[V]
+        for n in('f','uv','mat','rnd','sm'): q=getattr(m,n); setattr(m,n,[q[k] for k in i])
+    for n,L in S.inst.items(): L=np.concatenate(L); S.inst[n]=[L[(L[:,0,3]>a)&(L[:,0,3]<b)]]
+    S.inst={n:L for n,L in S.inst.items() if len(L[0])}; return S
 def earthen(S):
     """farmhouse walls are plain mud"""
     for m in S.m.values(): m.mat=[I['mud'] if a in(I['pinewall'],I['plaster'],I['brickwall']) else a for a in m.mat]
@@ -526,7 +538,7 @@ def far(h,lite=0):
             if 'O' in lets or 'R' in lets: continue
         if t.N==4: box(g,(0,0,t.zc1-.1),(t.h.w-.1,t.h.d-.1,.1),0,I['dark'])
     if h.roof=='cho': earthen(S)
-    return curve(S,h) if h.bend else S
+    return curve(S,h) if h.bend else kept(S,h)
 def parts(h):
     """[(term id, point, outward direction)] for the named members of a hall, one marker per member, in hall axes"""
     lo,hi=(lambda T_:(T_[0],T_[-1]))(tiers(h)); O=[]; add=lambda n,p,d:O.append((n,[round(float(v),2) for v in p],[round(float(v),2) for v in d])); f=(0,-1,0)
@@ -547,7 +559,7 @@ def parts(h):
     t=hi; cu,co,A,Bc=dims(t,0); H=lambda x,o:float(surf(t,A,Bc,x,o)); hs=.45
     if t.kind=='moim': add('jeolbyeongtong',(0,-.35,H(0,0)+.55),f)
     else:
-        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); add('chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn else .5)),f)
+        X=t.XG-.35 if t.kind=='pal' else A-.12 if t.kind=='mat' else max(.6,A-Bc); add('yongmaru',(X*.3,-.22,H(0,0)+.25),f); t.h.crest and add('chwidu' if t.h.orn else 'mangwa',(-X,-.2,H(0,0)+(1.0 if t.h.orn else .5)),f)
     if t.kind in('pal','mat'): xx=t.XG-.16 if t.kind=='pal' else A-.30; add('naerimmaru',(xx+.2,-Bc*.42,H(xx,Bc*.42)+.25),(.5,-.8,.3)); add('hapgak' if t.kind=='pal' else 'pungpan',(xx+.12,0,(H(xx,0)*.62+(H(xx,Bc*.6))*.38)-.2),(1,0,0))
     if t.kind!='mat':
         for q,k in(((2.6 if t.h.orn else 2.0),'chunyeomaru'),)+(((.40+.42*(t.h.orn//2)),'japsang'),)*bool(t.h.orn): add(k,(A-q*(t.tn if t.N!=4 else 1),-(Bc-q),H(A-q*(t.tn if t.N!=4 else 1),Bc-q)+(.75 if k=='japsang' else .3)),(.6,-.6,.5))
