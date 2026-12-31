@@ -205,7 +205,7 @@ class Ground:
             if k=='living_street' and len(q)>3 and np.allclose(q[0],q[-1]): cv2.fillPoly(M['paved'],[P(q)],1,cv2.LINE_8,4)   # the outline of a stone way, not a street
             elif dirt and W_.get(k,9)<=5.5: cv2.polylines(M['lane'],[P(q)],False,1,max(1,int(round(W_[k]*.7*f))),cv2.LINE_8,4)
             elif k in W_: cv2.polylines(M['road'],[P(q)],False,1,max(1,int(round(W_[k]*f))),cv2.LINE_8,4); s.lines.append((k,q))
-            elif k in F_: t=np.zeros_like(yard); cv2.polylines(t,[P(q)],False,1,max(1,int(round(F_[k]*f))),cv2.LINE_8,4); M['paved']|=t&(1-yard); M['lane']|=t&yard
+            elif k in F_: t=np.zeros_like(yard); cv2.polylines(t,[P(q)],False,1,max(1,int(round(F_[k]*f))),cv2.LINE_8,4); y=np.ones_like(yard) if dirt=='paths' else yard; M['paved']|=t&(1-y); M['lane']|=t&y
             elif k in('stream','river','drain'): cv2.polylines(M['water'],[P(q)],False,1,max(1,int(round((8 if k=='river' else 2.4)*f))),cv2.LINE_8,4)
         for q in paved: cv2.fillPoly(M['paved'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         M['soil']|=M['lane']; M['green'][(M['road']>0)|(M['paved']>0)|(M['lane']>0)]=0; M['forest'][(M['road']>0)|(M['paved']>0)]=0; M['soil'][M['road']>0]=0; sand=np.zeros_like(M['soil']); [cv2.fillPoly(sand,[P(np.array(a['ring']))],1,cv2.LINE_8,4) for a in ex if a['kind'] in('sand','beach')]; M['green'][sand>0]=0; M['soil'][M['green']>0]=0
@@ -419,13 +419,13 @@ def lotus(S,cuts,spots,near=125.,seed=12):
         for i in range(flowers): a=r.random()*6.28; q=rad*r.random()**.5; flower(m,np.array([np.cos(a)*q,np.sin(a)*q,.03 if flat else z[1]+r.uniform(.02,.26)]),r.uniform(.10,.13) if flat else r.uniform(.15,.20),not flat and i%3==2)
         return m
     for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'nymph{v}']=('m',clump(16,.95,(.075,.155),(.05,.075),int(v<1),True,8)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
-    n_=0
-    for x,y,kind in spots:
+    n_=0; off=[s for s in spots if s[2]=='off']
+    for x,y,kind in (s[:3] for s in spots if s[2]!='off'):
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
         q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads','nymph':'nymph'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind in('pads','nymph') else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
-            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h): continue
+            if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h) or any(np.hypot(a-s[0],b-s[1])<s[3] for s in off): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=(),town=0):
