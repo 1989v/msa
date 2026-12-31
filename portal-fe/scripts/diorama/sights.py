@@ -31,40 +31,169 @@ def mast(g,x,y,z0,z1,w,mat='steel',n=None,top=.55):
 
 # Gyeongju
 def cheomseongdae():
-    """observatory of 27 rings of dressed stone, about 9.2 m high, on a square base with a well-shaped frame on top"""
-    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(3); sq=lambda c,s,z,h,k: [box(g,(c-s/2+s*(i+.5)/k,y*(s/2-s/k/2),z+h/2),(s/k-.03,s/k,h),.03,I['granite'],r.uniform(.15,.85)) for i in range(k) for y in(-1,1)]+[box(g,(x*(s/2-s/k/2),c-s/2+s*(i+.5)/k,z+h/2),(s/k,s/k-.03,h),.03,I['granite'],r.uniform(.15,.85)) for i in range(1,k-1) for x in(-1,1)]
-    sq(0,5.36,-.25,.62,6); sq(0,5.20,.37,.40,5); box(g,(0,0,.3),(4,4,.7),0,I['granite']); z0,h=.77,7.76; n=27; Z=np.linspace(0,1,n+1); R=lambda u:np.interp(u,[0,.15,.35,.55,.72,.85,1],[2.47,2.36,2.13,1.82,1.55,1.46,1.44])
+    """observatory of 27 rings of dressed granite, 9.17 m high in all: 4.93 m across at the foot, 2.85 m under the well-shaped frame, on a square base. The window faces -Y"""
+    F,N=H.Scene(),H.Scene(); r=np.random.default_rng(31); n=27; z0,h=.475,8.08; Z=np.r_[0,np.cumsum(1+r.uniform(-.09,.09,n))]; Z=Z/Z[-1]*h+z0
+    R=lambda z:np.interp((z-z0)/h,[0,.08,.17,.29,.41,.50,.60,.69,.81,.90,1],[2.465,2.45,2.40,2.22,2.00,1.84,1.65,1.51,1.43,1.41,1.425]); W0,W1=12,15; jamb=.74
+    two=((F,False),(N,True)); one=lambda:(np.array([r.integers(-60,60)+.5,r.integers(-60,60)+.5])*[1.15,.48])
+    def stone(S,fine,t0,t1,za,zb,q,uv,out=0.,k=None):
+        """one block of a ring: a dressed face that swells a little and rolls off into the joints"""
+        w=np.r_[0,.05,.30,.70,.95,1] if fine else np.array([0,.5,1]); v=np.r_[0,.13,.5,.87,1] if fine else np.array([0,1]); T_=t0+(t1-t0)*w; P_=np.empty((len(v),len(w),3)); e=lambda x:np.clip(np.minimum(x,1-x)/.05,0,1)**.5; e2=lambda x:np.clip(np.minimum(x,1-x)/.13,0,1)**.5
+        for i,y in enumerate(v):
+            zz=za+(zb-za)*y; b_=np.minimum(e(w),e2(np.full(len(w),y))) if fine else np.ones(len(w)); rr=R((za+zb)/2)+out-.052*(1-b_)+(k[i] if fine else 0); P_[i]=np.c_[np.cos(T_)*rr,np.sin(T_)*rr,np.full(len(w),zz)]
+        g=S.g('b'); U_=np.broadcast_to(uv,(*P_.shape[:2],2)); face(g,P_,'ashlar',away(P_,(0,0,(za+zb)/2)),uv=U_,smooth=fine,rnd=q)
+        c=np.array([1,1,0.]); 
+        for i,s_ in((-1,1),(0,-1)): Q=np.stack([P_[i],P_[i]*[.80,.80,1]]); face(g,Q,'ashlar',UP*s_,uv=np.broadcast_to(uv,(2,len(w),2)),rnd=q)
+        if fine:
+            for j,s_ in((0,-1),(-1,1)): Q=np.stack([P_[:,j],P_[:,j]*[.84,.84,1]]); face(g,Q,'ashlar',np.array([-np.sin(T_[j]),np.cos(T_[j]),0])*s_,uv=np.broadcast_to(uv,(2,len(v),2)),rnd=q)
     for k in range(n):
-        m=16 if k<9 else 14 if k<18 else 12; a0=r.random(); za,zb=z0+h*Z[k]+.006,z0+h*Z[k+1]-.006; ra,rb=R(Z[k]),R(Z[k+1])
+        za,zb=Z[k]+.007,Z[k+1]-.007; rm=R((za+zb)/2); m=16 if k<8 else 15 if k<12 else 14 if k<18 else 12 if k<23 else 15; win=W0<=k<W1
+        if win: a=np.arcsin(jamb/rm); lo,hi=-np.pi/2+a,1.5*np.pi-a; m-=2
+        elif k==W1: a=np.arcsin(.72/rm); lo,hi=-np.pi/2-a,1.5*np.pi-a
+        else: lo=r.uniform(0,2*np.pi); hi=lo+2*np.pi
+        w=r.uniform(.72,1.30,m); w=w/w.sum(); 
+        if k==W1: w=np.r_[2*a/(2*np.pi),w[1:]/w[1:].sum()*(1-2*a/(2*np.pi))]
+        t=lo+(hi-lo)*np.r_[0,np.cumsum(w)]
         for i in range(m):
-            t=(np.linspace(i,i+1,4)+a0+[.02,0,0,-.02])/m*2*np.pi; mid=t.mean(); c=np.cos(mid+np.pi/2); j=r.uniform(-.018,.018)
-            if 12<=k<=14 and np.sin(mid)<0 and abs(np.cos(mid)*(ra+rb)/2)<.42: continue
-            A=np.c_[np.cos(t)*(ra+j),np.sin(t)*(ra+j),np.full(4,za)]; B=np.c_[np.cos(t)*(rb+j),np.sin(t)*(rb+j),np.full(4,zb)]; q=r.uniform(.1,.9); face(g,np.stack([A,B]),'granite',A[:-1]*[1,1,0],rnd=q)
-            for P_,s in((B,1),(A,-1)): face(g,np.stack([P_,P_*[.86,.86,1]]),'granite',UP*s,rnd=q)
-            for e in(0,-1): f=np.array([-np.sin(t[e]),np.cos(t[e]),0])*(1 if e else -1); face(g,np.stack([[A[e],A[e]*[.86,.86,1]],[B[e],B[e]*[.86,.86,1]]]),'granite',f,rnd=q)
-    lathe(g,[(2.05,.5),(2.0,2.5),(1.5,6),(1.2,8.8)],20,I['dark'],cap=False); zw=z0+h*12/27; w=.5
-    box(g,(0,-1.45,zw+.45),(.9,.7,.9),0,I['dark']); [box(g,(s*w,-1.73,zw+.45),(.12,.42,.94),.01,I['granite']) for s in(-1,1)]; [box(g,(0,-1.73,zw+z),(1.12,.42,.12),.01,I['granite']) for z in(-.04,.94)]
-    for k in(18.5,24.5): [box(g,(x*.62,s*(R(k/27)+.02),z0+h*k/27),(.26,.42,.26),.02,I['granite']) for x in(-1,1) for s in(-1,1)]
-    for i,z in enumerate((z0+h+.16,z0+h+.48)):
-        bar=lambda u,v,L,q: box(g,(u,v,z) if i else (v,u,z),(L,.32,.315) if i else (.32,L,.315),.02,I['granite'],q)
-        for s in(-1,1): a,b=r.random(2); bar(0,s*1.25,3.06,a); box(g,(s*1.25,0,z) if i else (0,s*1.25,z),(.32,2.18,.315) if i else (2.18,.32,.315),.02,I['granite'],b); [box(g,(s*1.25,e*1.47,z) if i else (e*1.47,s*1.25,z),(.32,.12,.315) if i else (.12,.32,.315),.02,I['granite'],b) for e in(-1,1)]
-    return S,None,[pt('gidan',2.0,-2.68,.4),pt('namchang',0,-1.95,zw+.45),pt('jeongjaseok',.9,-1.6,z0+h+.3)]
-def woljeonggyo(l=66.,w=9.,at=44.5,gate=(17.4,8.2),deep=5.4):
-    """stone piers under a roofed walkway with a gatehouse of two storeys at each end. x runs along the bridge"""
-    import landmarks as L; F,N=H.Scene(),H.Scene(); P_=[]
-    def add(K,T_):
+            q=r.uniform(.1,.9); uv=one(); out=r.normal(0,.013); kk=r.normal(0,.006,5); g_=.008/rm; dz=r.uniform(-.004,.004)
+            for S,fine in two: stone(S,fine,t[i]+g_,t[i+1]-g_,za+dz,zb+dz,q,uv,out,kk)
+    for S,fine in two:
+        g=S.g('b'); lathe(g,[(2.36,z0),(2.34,1.8),(2.08,2.9),(1.72,4.2),(1.55,Z[W0])],20,I['dark'],cap=True); lathe(g,[(1.44,Z[W1]),(1.36,6.6),(1.28,z0+h-.1)],20,I['dark'],cap=False); a=np.linspace(-np.pi/2+.42,1.5*np.pi-.42,24); P_=np.array([np.c_[np.cos(a)*(R(z)-.12),np.sin(a)*(R(z)-.12),np.full(24,z)] for z in(Z[W0],Z[W1])]); face(g,P_,'dark',away(P_,(0,0,5))); box(g,(0,.25,(Z[W0]+Z[W1])/2),(2.2,1.9,Z[W1]-Z[W0]+.02),0,I['dark'])
+    def cut(c,s,rz=0,bev=.035,ry=0.):
+        q=r.uniform(.15,.85); u=one()
+        for S,fine in two:
+            m=M(); box(m,c if rz==0 else (0,0,0),s,bev if fine else 0,I['ashlar'],q,T=None if rz==0 else T(c,rz=rz)); m.uv=[np.broadcast_to(u,(len(f),2)) for f in m.f]; S.g('b').merge(m)
+    # window frame: one tall stone each side, a wide sill and lintel belong to the rings
+    y=-R((Z[W0]+Z[W1])/2); [cut((x*.605,y+.31,(Z[W0]+Z[W1])/2),(.25,.52,Z[W1]-Z[W0]-.012)) for x in(-1,1)]
+    # ends of the two pairs of long stones that tie the inside
+    for k,s in((18,1),(18,-1),(19,1),(19,-1)): z=(Z[k]+Z[k+1])/2; yy=(.72 if k==18 else -.72); [cut((s*(np.sqrt(R(z)**2-yy**2)+.06),yy,z),(.42,.30,.27))]
+    # square base, two courses
+    for s_,za,zb,k in((5.36,-.35,.085,5),(5.18,.085,z0,4)):
+        for e in range(4):
+            w=np.r_[0,np.cumsum(r.uniform(.6,1.5,k))]; w=w/w[-1]*(s_-.75); 
+            for i in range(k): u=-s_/2+(w[i]+w[i+1])/2; c=T(rz=e*np.pi/2)@[u,-s_/2+.375,(za+zb)/2,1]; cut(tuple(c[:3]),(w[i+1]-w[i]-.014,.75,zb-za-.006),rz=e*np.pi/2 or 1e-6)
+    for S,_ in two: box(S.g('b'),(0,0,.2),(3.9,3.9,.53),0,I['ashlar'])
+    # frame in the shape of the letter for well, two layers whose ends cross
+    for i,z in enumerate((z0+h+.155,z0+h+.465)):
+        for s in(-1,1):
+            c=(0,s*1.22,z) if i==0 else (s*1.22,0,z); d=(3.06,.33,.305) if i==0 else (.33,3.06,.305); cut(c,d); c2=(s*1.22,0,z) if i==0 else (0,s*1.22,z); d2=(.33,2.09,.30) if i==0 else (2.09,.33,.30); cut(c2,d2)
+            for e in(-1,1): cut((s*1.22,e*1.455,z) if i==0 else (e*1.455,s*1.22,z),(.31,.13,.27) if i==0 else (.13,.31,.27))
+    return F,N,[pt('gidan',2.0,-2.68,.3),pt('namchang',0,y-.1,(Z[W0]+Z[W1])/2),pt('jeongjaseok',.9,-1.5,z0+h+.3)]
+def paling(ring,h=.95,step=.19,mat='bark',post=2.2):
+    """low fence of pointed pales on a kerb, along a line"""
+    S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); s,C,d,n=run(q,post); m=M(); box(m,(0,0,h*.46),(.075,.028,h*.92),0,I[mat]); extrude(m,np.array([(-.0375,h*.92),(.0375,h*.92),(0,h)]),.028,I[mat]); S.lib['pale']=('m',m)
+    for a,b in zip(C[:-1],C[1:]):
+        t=(b-a)[:2]; L=np.linalg.norm(t); rz=np.arctan2(t[1],t[0]); c=(a+b)/2; [box(g,(0,0,0),(L+.02,.05,.07),0,I[mat],T=T((c[0],c[1],z),rz=rz)) for z in(h*.26,h*.72)]; box(g,(0,0,0),(L+.05,.30,.36),0,I['stone'],T=T((c[0],c[1],-.08),rz=rz)); box(g,(0,0,0),(.11,.11,h+.1),0,I[mat],T=T((a[0],a[1],(h+.1)/2),rz=rz)); k=max(1,int(L/step)); S.put('pale',[T((a[0]+t[0]*(i+.5)/k,a[1]+t[1]*(i+.5)/k,.06),rz=rz) for i in range(k)])
+    return S,None,[]
+def upturn(g,at,way,h=1.3,mat='ridgetile'):
+    """ridge-end tile of the Silla kind: a tall fin whose head curls back over the ridge. way points along the ridge, inwards"""
+    k=h/1.32; p=np.array([(.44,-.12),(.36,.34),(.33,.72),(.42,.98),(.62,1.14),(.60,1.27),(.38,1.32),(.10,1.24),(-.08,1.02),(-.16,.66),(-.15,.30),(-.10,-.12)])*k; w=np.asarray(way,float); w=w/np.linalg.norm(w); extrude(g,p,.30*k,I[mat],T=frame(at,w,np.cross(UP,w),UP))
+    c=np.array([(-.17,.0),(-.21,.36),(-.22,.70),(-.13,1.06),(.08,1.30),(.0,1.0),(-.10,.68),(-.09,.32),(-.06,.0)])*k; extrude(g,c,.42*k,I[mat],T=frame(at,w,np.cross(UP,w),UP))
+def fret(g,W,x0,x1,o,z0,z1,mat='copper',unit=.92,t=.055):
+    """railing panel of key-shaped bars, each unit turned round against the last"""
+    n=max(1,int(round((x1-x0)/unit))); u=(x1-x0)/n; H_=z1-z0; b=lambda a,c,p,q:box(g,((a+c)/2,-o,(p+q)/2),(abs(c-a)+t,t,abs(q-p)+t),0,I[mat],T=W)
+    for i in range(n):
+        x=x0+u*i; f=(lambda z:z) if i%2 else (lambda z:H_-z); q=lambda k,z:(x+u*k,z0+f(H_*z)); 
+        for (a,p),(c,r) in((q(0,0),q(.72,0)),(q(.72,0),q(.72,.62)),(q(.24,.40),q(.24,1.)),(q(.24,1.),q(1,1.)),(q(.24,.40),q(.50,.40)),(q(.72,.62),q(1.,.62))): b(a,c,p,r)
+def strut(g,W,x,o,z,h=.62,w=.98,fine=True):
+    """brace shaped like the letter for person that carries the purlin between two columns"""
+    q=np.array([(-w/2,0),(-w/2+.20,0),(0,h-.24),(w/2-.20,0),(w/2,0),(.09,h),(-.09,h)]); extrude(g,q,.13,I['green'],T=W@frame((x,-o,z),(1,0,0),(0,1,0),(0,0,1)))
+    if fine: q=np.array([(-w/2+.10,.05),(-w/2+.17,.05),(0,h-.15),(w/2-.17,.05),(w/2-.10,.05),(0,h-.07)]); extrude(g,q,.15,I['orange'],T=W@frame((x,-o,z),(1,0,0),(0,1,0),(0,0,1)))
+def seated(h):
+    """the guardian beast of works.py without its pedestal"""
+    import works; q=works.haetae(h,1.45)[0].m['far']; V=q.v[-1]; o=q.n-len(V); m=M(); return m.add(V-[0,0,1.45],[[i-o for i in f] for f in q.f if f[0]>=o],None,I['granite'],.5,True)
+SIGN=dict(jeong=((.02,.80,.40,.80),(.21,1,.21,0),(.05,.96,.11,.86),(.37,.96,.31,.86),(.19,.62,.02,.36),(.23,.62,.38,.44),(.48,.92,.98,.92),(.52,.80,.94,.80),(.46,.67,1,.67),(.73,1,.73,.67),(.54,.55,.54,.02),(.54,.55,.92,.55),(.92,.55,.92,.02),(.56,.38,.90,.38),(.56,.22,.90,.22)),
+ wol=((.26,1,.26,.30),(.26,.30,.12,.0),(.26,1,.78,1),(.78,1,.78,.0),(.28,.70,.76,.70),(.28,.42,.76,.42)),
+ gyo=((.02,.76,.36,.76),(.19,1,.19,0),(.18,.68,.02,.38),(.21,.66,.36,.48),(.48,.97,.92,1),(.42,.82,1,.82),(.70,.98,.44,.62),(.72,.82,.98,.62),(.58,.68,.84,.68),(.58,.68,.58,.52),(.84,.68,.84,.52),(.58,.52,.84,.52),(.46,.42,.46,0),(.46,.42,.96,.42),(.96,.42,.96,0),(.60,.30,.82,.30),(.60,.30,.60,.10),(.82,.30,.82,.10),(.60,.10,.82,.10)),
+ dae=((.06,.66,.94,.66),(.50,1,.50,.62),(.50,.64,.34,.26),(.34,.26,.06,.0),(.50,.60,.66,.28),(.66,.28,.96,.0)),
+ reung=((.04,1,.04,0),(.04,.98,.28,.98),(.28,.98,.16,.70),(.16,.70,.30,.48),(.30,.48,.08,.38),(.44,.90,.90,.90),(.67,1,.67,.72),(.36,.72,.98,.72),(.56,.70,.42,.54),(.74,.70,.94,.54),(.58,.50,.38,.26),(.54,.42,.86,.42),(.86,.42,.40,.0),(.54,.32,.96,.0)),
+ won=((.04,.86,.96,.86),(.32,1,.32,.76),(.68,1,.68,.76),(.26,.72,.06,.38),(.22,.60,.46,.60),(.46,.60,.36,.24),(.36,.24,.06,.0),(.18,.40,.34,.26),(.58,.62,.90,.62),(.90,.62,.90,.36),(.90,.36,.70,.36),(.58,.62,.58,.06),(.58,.06,.98,.06),(.98,.06,.98,.20)))
+def signboard(g,W,o,z,w=2.5,h=1.0,words=('gyo','jeong','wol')):
+    """name board under the eaves, read from right to left, leaning forward"""
+    M_=W@frame((0,-o,z),(1,0,0),(0,np.cos(.16),-np.sin(.16)),(0,np.sin(.16),np.cos(.16))); box(g,(0,0,0),(w,.10,h),0,I['blackmetal'],T=M_); [box(g,(0,-.02,s*h/2),(w+.16,.16,.12),0,I['reddk'],T=M_) for s in(-1,1)]; [box(g,(s*w/2,-.02,0),(.12,.16,h),0,I['reddk'],T=M_) for s in(-1,1)]
+    e=h*.70; n=len(words)
+    for i,k in enumerate(words):
+        x=(i-(n-1)/2)*w/n*.92
+        for a,b,c,d in SIGN[k]: p,q=np.array([x+(a-.5)*e,(b-.5)*e]),np.array([x+(c-.5)*e,(d-.5)*e]); L=np.linalg.norm(q-p); box(g,(0,0,0),(L+.05,.03,.055),0,I['edgewhite'],T=M_@frame((*((p+q)/2)[:1],-.06,((p+q)/2)[1]),((q-p)[0]/L,0,(q-p)[1]/L),(0,1,0),(-(q-p)[1]/L,0,(q-p)[0]/L)))
+def woljeonggyo(l=76.1,bays=23,w=10.6,at=44.45,gate=(16.8,9.4),piers=(-19.86,-6.62,6.62,19.86),shore=31.5,water=8.6,plat=13.6,ground=1.35):
+    """roofed bridge on four boat-shaped stone piers with a gatehouse of two storeys at each end. x runs along the bridge, z = 0 is the floor"""
+    import landmarks as L, works; F,N=H.Scene(),H.Scene(); P_=[]; two=((F,False),(N,True)); lion=seated(1.15)
+    def add(K,T_,keep):
         for Q,k in zip((F,N),K[:2]):
             for nm,m in L.full(k): Q.g(nm+'_p').merge(m,T_)
             for nm,q in k.inst.items(): Q.put(nm,T_@np.concatenate(q))
             Q.lib.update(k.lib)
-        P_.extend((a,(T_@np.r_[np.asarray(p_,float),1])[:3],T_[:3,:3]@np.asarray(n_,float)) for a,p_,n_ in K[2])
-    add(L.hall(dict(w=l+2,d=w-1.6,nx=19,ny=3,roof='mat',steps=0,col=3.5,base=.1,over=1.9,front='R',back='R',side='O',podium=False)),T((0,0,.55))); P_=P_[:4]
-    for s in(-1,1): add(L.hall(dict(w=gate[0],d=gate[1],nx=5,ny=2,roof='pal',steps=1,col=4.3,base=.3,over=2.1,front='WWOWW',back='WWOWW',side='W',podium=False,upper=dict(w=gate[0]-2.6,d=gate[1]-2.4,nx=5,ny=2,roof='pal',steps=1,col=2.6,over=2.1,front='R',back='R',side='R'))),T((s*at,0,.9),rz=s*np.pi/2))
-    for S in(F,N):
-        g=S.g('piers'); box(g,(0,0,.25),(l+4,w+.8,.6),0,I['pine']); [H.ashlar(g,np.eye(4),*sorted((s*(l/2+1),s*(at+8.4))),-gate[0]/2-2.6,gate[0]/2+2.6,-deep-1,.9,'ashlar','slab') for s in(-1,1)]
-        for x in np.linspace(-l/2,l/2,6)[1:-1]:
-            q=np.array([(-1.5,-w/2-.4),(0,-w/2-3.),(1.5,-w/2-.4),(1.5,w/2+.4),(0,w/2+3.),(-1.5,w/2+.4)])+[x,0]; L.prism(g,q,-deep-1,-.9,'ashlar','slab'); [box(g,(x,0,-.62+.3*k),(3.8+1.9*k,w-.02*k,.28),0,I['pine']) for k in(0,1)]
-    return F,N,P_+[pt('gyogak',float(np.linspace(-l/2,l/2,6)[2]),-w/2-2.6,-deep*.45)]
+        P_.extend((a,(T_@np.r_[np.asarray(p_,float),1])[:3],T_[:3,:3]@np.asarray(n_,float)) for a,p_,n_ in K[2] if a in keep)
+    # roofed walk: outer columns with railings, two inner rows, a lean-to roof along each edge of the deck
+    c=dict(w=l,d=w,nx=bays,ny=3,roof='mat',steps=0,col=2.9,base=0.,over=2.2,front='O',back='O',side='O',podium=False); add(L.hall(c),np.eye(4),('seokkarae','sumaksae','yongmaru')); X=np.r_[0,np.cumsum(H.spans(l,bays,1.16))]-l/2; e0,e1=w/2+.22,w/2+2.0; za,zb=-.12,-1.16; m=(X[:-1]+X[1:])/2
+    for S,fine in two:
+        g=S.g('walk'); S.lib.update(ik=('m',H.wing())) if fine else None; box(g,(0,0,-.10),(2*(at-gate[1]/2),w,.2),0,I['slab']); box(g,(0,0,-1.0),(2*shore+9,w-.5,1.7),0,I['dark']); [box(g,(0,s*(w/2-.02),-.16),(2*shore+13,.34,.34),0,I['red']) for s in(-1,1)]
+        for s in(-1,1):
+            W=T(rz=0 if s<0 else np.pi); [lathe(g,[(.25,0),(.235,3.9)],12 if fine else 6,I['red'],c=(x,s*2.6,0),cap=False) for x in X]; box(g,(0,s*2.6,3.55),(l,.24,.40),0,I['green']); [strut(g,W,x,w/2+.05,2.94,.52,.90,fine) for x in m]
+            for x0,x1 in zip(X[:-1],X[1:]):
+                a,b=x0+.2,x1-.2; [box(g,((a+b)/2,s*w/2,z),(b-a,d,h_),0,I['red']) for z,d,h_ in((.10,.16,.16),(.52,.09,.09),(.86,.11,.10))]; box(g,((a+b)/2,s*w/2,.68),(.09,.09,.34),0,I['red']); [fret(g,W,p+.05,q-.05,w/2,.21,.44,unit=.78,t=.045) for p,q in((a,(a+b)/2),((a+b)/2,b))] if fine else box(g,((a+b)/2,s*w/2,.32),(b-a,.04,.24),0,I['green'])
+            x=l/2+1.1; sl=np.array([0,s*(e1-e0),zb-za]); sl/=np.linalg.norm(sl); nz=np.cross((s*1.,0,0),sl)*-1; nz*=np.sign(nz[2]); ln=np.hypot(e1-e0,zb-za)
+            if fine:
+                n=int(2*x/.36); S.put('cend',[frame((-x+.36*i+.18,s*e1,zb+.04),(1.,0,0) if s<0 else (-1.,0,0),-sl,nz) for i in range(n)]); S.put('kend',[frame((-x+.36*i,s*e1,zb),(1.,0,0) if s<0 else (-1.,0,0),-sl,nz) for i in range(n+1)])
+                for i in range(n): H.strip(g,[(-x+.36*i+.18,s*e1,zb+.04),(-x+.36*i+.18,s*(e0+e1)/2,(za+zb)/2+.01),(-x+.36*i+.18,s*e0,za+.04)],None,H.RT,I['tile'],.345,4)
+                S.put('rafter',[frame((-x+.36*i+.1,s*(e1-.10),zb-.16),(1.,0,0) if s<0 else (-1.,0,0),(-sl+[0,0,-.12])/np.linalg.norm(-sl+[0,0,-.12]),nz)@T(s=(.72,.55,.72)) for i in range(n)])
+                S.put('ik',[W@frame((-s*u if s>0 else u,-(w/2+.10),-1.92),(1,0,0),(0,1,0),(0,0,1))@T(s=(.95,1.15,1.05)) for u in np.arange(-shore-2,shore+2.1,.8275)])
+            q=np.array([(-x,s*e1,zb),(x,s*e1,zb),(x,s*e0,za),(-x,s*e0,za)]); ff=[[0,1,2,3]] if s<0 else [[3,2,1,0]]; uv=[(0,-x/.36),(0,x/.36),(ln*1.1/.345,x/.36),(ln*1.1/.345,-x/.36)]; g.add(q+[0,0,0 if fine else .07],ff,[uv if s<0 else uv[::-1]],I['tilec' if fine else 'roofpat'],.5); lo=np.array([(-x,s*e1,zb-.02),(x,s*e1,zb-.02),(x,s*e0,zb-.02),(-x,s*e0,zb-.02)])+[0,0,-.05]; g.add(lo,[f_[::-1] for f_ in ff],None,I['green'],.5)
+            face(g,np.array([[(-x,s*e1,zb-.16),(-x,s*e1,zb+.06)],[(x,s*e1,zb-.16),(x,s*e1,zb+.06)]]),'green',(0,s,0)); box(g,(0,s*(e0-.03),za+.12),(2*x,.26,.20),0,I['ridgetile'])
+            if not fine: face(g,np.array([[(-shore-4,s*(w/2+.3),-1.92),(-shore-4,s*(w/2+.7),-1.2)],[(shore+4,s*(w/2+.3),-1.92),(shore+4,s*(w/2+.7),-1.2)]]),'greendk',(0,s,-.4))
+            box(g,(0,s*(w/2+.02),-2.18),(2*shore+9,.46,.52),0,I['reddk'])
+        for x in np.arange(-shore-3,shore+3.1,1.655): box(g,(x,0,-2.18),(.34,w,.44),0,I['reddk'])
+        # corbels: beams along the bridge, longer in each course, with the ends of cross beams between them
+        for cx in(*piers,-shore-2.7,shore+2.7):
+            for k,(hl,z) in enumerate(((2.75,-3.72),(3.55,-2.94))):
+                h_=.50; r=np.array([(-hl,.16),(-hl+.10,.02),(-hl+.34,-.10),(-hl+.62,-.10),(-hl+.74,0),(hl-.74,0),(hl-.62,-.10),(hl-.34,-.10),(hl-.10,.02),(hl,.16),(hl,h_-.06),(hl-.08,h_),(-hl+.08,h_),(-hl,h_-.06)]) if fine else np.array([(-hl,.1),(-hl+.4,-.08),(hl-.4,-.08),(hl,.1),(hl,h_),(-hl,h_)])
+                for y in np.linspace(-w/2+.1,w/2-.1,7 if fine else 3): extrude(g,r,.42,I['reddk'],T=frame((cx,y,z),(1,0,0),(0,1,0),(0,0,1)))
+                for u in np.arange(-hl+.75,hl-.7,.80): box(g,(cx+u,0,z-.14),(.32,w+.62,.28),0,I['reddk'])
+                box(g,(cx,0,z+.2),(2*hl-1.6,w-.5,.6),0,I['dark'])
+            for u in np.arange(-3.,3.1,1.): box(g,(cx+u,0,-2.50),(.32,w+.62,.26),0,I['reddk'])
+        g=S.g('piers')
+        for x in piers:
+            hull=lambda e,z0,z1,mat,top:L.prism(g,np.array([(-1.55-e,-w/2-.6),(0,-w/2-3.3-e*1.5),(1.55+e,-w/2-.6),(1.55+e,w/2+.6),(0,w/2+3.3+e*1.5),(-1.55-e,w/2+.6)])+[x,0],z0,z1,mat,top); hull(.10,-water-2.6,-water+.9,'ashlar','slab'); hull(0,-water+.8,-4.42,'ashlar','slab'); hull(.13,-4.44,-3.98,'stone','slab')
+        for s in(-1,1):
+            x0,x1,xe=s*shore,s*(at-gate[1]/2-3.9),s*(at+gate[1]/2+3.6); L.prism(g,[(x0,-w/2-.9),(x0+s*2.2,-w/2-3.2),(x1+s*1.,-w/2-3.2),(x1+s*1.,w/2+3.2),(x0+s*2.2,w/2+3.2),(x0,w/2+.9)],-water-2.6,-4.0,'ashlar','slab')
+            H.ashlar(g,np.eye(4),*sorted((x1,xe)),-plat+.12,plat-.12,-water-2.6,-.30,'ashlar','slab'); H.ashlar(g,np.eye(4),*sorted((x1-s*.1,xe+s*.1)),-plat,plat,-.32,0.,'stone','slab')
+            for y in (-1,1): r=[(xe-s*.15,y*6.6,0),(xe-s*.15,y*(plat-.2),0),(x1+s*.2,y*(plat-.2),0),(x1+s*.2,y*(w/2+2.2),0)]; works.rail(g,r,1.0,1.55,'stone',fine); box(g,(xe-s*.05,y*6.45,.62),(.36,.36,1.3),.04,I['stone'])
+            W=frame((xe,0,0),(0,s*1.,0),(-s*1.,0,0),UP); run=8.2; q=lambda y0,y1:np.array([(y0,y1)]); g.add(np.array([(-2.6,0,.0),(-2.6,-run,-ground),(2.6,-run,-ground),(2.6,0,.0)])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],None,I['slab'],.5)
+            for y in(-1,1):
+                extrude(g,np.array([(.05,-ground-.4),(-run-.1,-ground-.4),(-run-.1,-ground+.10),(.05,.16)]),.34,I['stone'],T=W@frame((y*2.72,0,0),(0,1,0),(-1,0,0),UP)); n=7
+                for k in range(n): z=-ground*(k+1)/(n+1); box(g,(y*4.6,-(k+.5)*.36,z-.30),(3.5,.39,.60),0,I['stone'],T=W)
+                extrude(g,np.array([(.05,-ground-.4),(-n*.36-.5,-ground-.4),(-n*.36-.5,-ground+.14),(.05,.20)]),.36,I['stone'],T=W@frame((y*6.5,0,0),(0,1,0),(-1,0,0),UP))
+                # stone post with a lion on its capital
+                p=W@np.array([y*4.7,-run-2.2,-ground,1.]); b=S.g('lions'); box(b,(*p[:2],p[2]+.06),(2.0,2.0,.44),.05,I['granite']); lathe(b,[(.40,.26),(.36,1.2),(.33,3.86)],8,I['granite'],c=p[:3],rot=np.pi/8,smooth=False); lathe(b,[(.34,3.84),(.54,3.96),(.54,4.20),(.44,4.26)],8,I['granite'],c=p[:3],rot=np.pi/8,smooth=False)
+                b.merge(lion,W@T((y*4.7,-run-2.2,-ground+4.24)))
+    # gatehouses: an open lower storey between plastered corner bays, a railed gallery on brackets, one roof over both
+    gw,gd=gate; lo,fl,rim=4.4,5.86,1.5; up=dict(w=gw,d=gd,nx=5,ny=3,roof='pal',steps=2,between=False,col=2.75,base=0.,over=3.6,mid=1.35,front='O',back='O',side='O',podium=False); hh=H.Hall(**up); K=L.hall(up); t=H.tiers(hh)[0]; A,Bc=H.dims(t,0)[2:]; rz_=lambda s:T((s*at,0,0),rz=s*np.pi/2)
+    for s in(-1,1): add(K,rz_(s)@T((0,0,fl)),('changbang','gongpo','oemokdori','buyeon','chunyeo') if s<0 else ())
+    Hz=lambda x,o:float(H.surf(t,A,Bc,x,o)); 
+    for S,fine in two:
+        for s in(-1,1):
+            B=rz_(s); g=S.g('gates'); G=B@T((0,0,fl)); R=t.XG-.35; [upturn(g,(G@[y*(R+.02),0,Hz(0,0)-.1+.16+.012*R+.46,1])[:3],G[:3,:3]@[-y,0,0],1.42) for y in(-1,1)]
+            for y in(-1,1):
+                for v in(-1,1): upturn(g,(G@[y*(A-.42),v*(Bc-.42),Hz(A-.42,Bc-.42)+.36,1])[:3],G[:3,:3]@(np.array([-y,-v,0.])/2**.5),.58); oe=Bc-(A-t.XG)-.25; upturn(g,(G@[y*(t.XG-.16),v*(oe-.05),Hz(t.XG-.16,oe)+.26,1])[:3],G[:3,:3]@[0,-v*1.,0],.50)
+            box(g,(0,0,fl-.12),(gw+2*rim-.1,gd+2*rim-.1,.22),0,I['red'],T=B); box(g,(0,0,fl-.45),(gw+.4,gd+.4,.5),0,I['dark'],T=B); cu,cv=t.cu,t.cv
+            for x in cu[1:-1]: [lathe(g,[(.27,0),(.25,lo+.4)],10 if fine else 6,I['red'],c=(B@[x,y,0,1])[:3],cap=False) for y in cv[1:-1]]; box(g,(x,0,lo-.1),(.26,gd,.42),0,I['green'],T=B)
+            for k in range(4):
+                W=B@T(rz=k*np.pi/2); U,o,ov=(cu,gd/2,gw/2) if k%2==0 else (cv,gw/2,gd/2); bx=lambda x0,x1,o_,z0,z1,d,mat_:box(g,((x0+x1)/2,-o_,(z0+z1)/2),(x1-x0,d,z1-z0),0,I[mat_],T=W); n=len(U)-1
+                for x in U[:-1]: lathe(g,[(.44,-.02),(.42,.06),(.32,.12)],10,I['stone'],c=(W@[x,-o,0,1])[:3]) if fine else None; lathe(g,[(.285,.02),(.28,1.9),(.255,lo)],12 if fine else 6,I['red'],c=(W@[x,-o,0,1])[:3],cap=False)
+                if fine: S.put('cl2c',[W@frame((x,-o,lo),(1,0,0),(0,1,0),(0,0,.86)) for x in U]); S.put('cl2c',[W@frame((U[-1],-o,lo),(2**-.5,2**-.5,0),(-1.36*2**-.5,1.36*2**-.5,0),(0,0,.86))])
+                else: bx(U[0],U[-1],o+.42,lo+.28,fl-.62,.55,'greendk')
+                e=ov+rim; bx(-e,e,o+rim,fl-.66,fl+.04,.22,'red'); bx(-e-.3,e+.3,o+rim+.02,fl+.54,fl+.63,.10,'red'); bx(-e-.3,e+.3,o+rim+.04,fl+.90,fl+1.0,.10,'red'); ps=[-e,*U,e]; [bx(x-.06,x+.06,o+rim+.02,fl,fl+.92,.12,'red') for x in ps[:-1]]
+                for x0,x1 in zip(ps[:-1],ps[1:]): (fret(g,W,x0+.10,x1-.10,o+rim+.01,fl+.12,fl+.46) if fine else bx(x0+.06,x1-.06,o+rim,fl+.08,fl+.50,.04,'green'))
+                for i in range(n):
+                    a,b=U[i]+.24,U[i+1]-.24; c_=(a+b)/2; nm=next(q for m_,q in H.CHB if b-a<=m_+1. or q=='chang2'); q=M(); H.tbox(q,np.eye(4),a-.04,b+.04,o+.02,lo-.42,lo,.24,nm); g.merge(q,W); strut(g,W,c_,o+.05,lo+.06,.66,1.0,fine); strut(g,W,c_,o+.24,fl+2.80,.62,.96,fine)
+                    # upper storey: red panels with a barred window
+                    z0,z1=fl+.02,fl+2.33; bx(a,b,o-.06,z0,z1,.06,'red'); u,v=a+(b-a)*.10,b-(b-a)*.10; p_,q_=fl+1.02,fl+2.02; two_=k%2==0 and i==n//2
+                    for x0,x1 in(((u,c_-.10),(c_+.10,v)) if two_ else ((u,v),)):
+                        bx(x0,x1,o-.02,p_,q_,.03,'dark'); [bx(x0-.10,x1+.10,o+.02,z-.06,z+.06,.12,'red') for z in(p_-.06,q_+.06)]; [bx(z-.06,z+.06,o+.02,p_,q_,.12,'red') for z in(x0-.04,x1+.04)]; [bx(z-.028,z+.028,o+.02,p_,q_,.06,'red') for z in np.arange(x0+.12,x1-.04,.15 if fine else .30)]
+                    if k%2==0 and 0<i<n-1: continue
+                    # lower storey: plaster above and below a barred window
+                    zs=(.10,.34,1.42,1.62,2.72,2.92,lo-.60,lo-.42); [bx(a,b,o,zs[j],zs[j+1],.20,'red') for j in(0,2,4,6)]; bx(a,b,o-.03,zs[1],zs[2],.10,'white'); bx(a,b,o-.03,zs[5],zs[6],.10,'white'); [bx(x0,x1,o,zs[3],zs[4],.18,'red') for x0,x1 in((a,a+.18),(b-.18,b))]; [bx(z-.03,z+.03,o,zs[3],zs[4],.07,'red') for z in np.arange(a+.30,b-.2,.17 if fine else .34)]
+                if k==0: signboard(g,W,o+1.15,fl+3.35)
+    y=-w/2; return F,N,P_+[pt('gyogak',piers[1],y-2.6,-water*.75),pt('chimi',*(rz_(-1)@[t.XG,-.2,fl+Hz(0,0)+1.2,1])[:3]),pt('seokju',*(rz_(-1)@[4.7,-gd/2-14.4,1.,1])[:3],(-1.,0,0))]
 def mounds(at,mat='lawn'):
     """grassed burial mounds: [x, y, half length, half width, turn in degrees, height]"""
     S=H.Scene(); g=S.g('b'); a=np.linspace(0,2*np.pi,41)
@@ -360,6 +489,22 @@ def beds(at,seed=6,step=.62):
                 if rd and q>1: continue
                 k=int(np.clip((q if rd else (b/d+.5+.10*np.sin(a/w*7)))*n,0,n-1)); m=cs[k]; h=r.uniform(.28,.5); tuft(g,(x+a*c-b*s,y+a*s+b*c,h),st*.62,m if r.random()<.74 else 'leaf',r)
     return S,None,[]
+def oldtree(at,seed=3):
+    """broad old zelkovas with a forked trunk and buttressed roots: [x, y, z of the foot, height, crown radius, trunk radius]"""
+    S=H.Scene(); g=S.g('b')
+    for k,(x,y,z,h,R,t) in enumerate(at):
+        r=np.random.default_rng(seed+k); o=np.array([x,y,z],float); fork=h*r.uniform(.16,.22); tips=[]; lathe(g,[(t*1.55,-1.2),(t*1.25,.15),(t*1.0,.8),(t*.92,fork*.7),(t*.98,fork)],11,I['bark'],c=tuple(o),cap=False)
+        for i in range(int(6+t*2)): a=i/(6+t*2)*6.283+r.normal()*.2; d=np.array([np.cos(a),np.sin(a),0]); rod(g,o+d*t*.8+[0,0,.55],o+d*t*r.uniform(1.8,2.6)+[0,0,-.25],t*.24,'bark',5)
+        n=int(np.clip(4+t*1.6,4,7))
+        for i in range(n):
+            a=i/n*6.283+r.normal()*.22; d=np.array([np.cos(a),np.sin(a),0]); p=o+d*t*.42+[0,0,fork-.15]; e=o+d*R*r.uniform(.36,.52)+[0,0,h*r.uniform(.42,.56)]; rod(g,p,e,t*r.uniform(.36,.46),'bark',7)
+            for j in range(4):
+                b=a+(j-1.5)*.42+r.normal()*.1; d2=np.array([np.cos(b),np.sin(b),0]); f=e+d2*R*r.uniform(.24,.50)+[0,0,h*r.uniform(.02,.30)]; rod(g,e,f,t*.15,'bark',5); tips.append(f); tips.append((e+f)/2+[0,0,h*.07])
+        tips+=[o+[r.normal()*R*.22,r.normal()*R*.22,h*r.uniform(.72,.86)] for _ in range(5)]; C=o+[0,0,h*.56]
+        for f in tips:
+            for _ in range(int(20+R*1.2)):
+                q=r.normal(size=3); q/=np.linalg.norm(q); c=f+q*[1,1,.62]*R*.33*r.random()**.45; v=(c-C)/[R*1.02,R*1.02,h*.44]; L=np.linalg.norm(v); c=C+(c-C)/max(1,L); tuft(g,c,.16+R*r.uniform(.045,.075),'leaf',r)
+    return S,None,[]
 def grove(at,kind='birch',seed=9,h=(15,21)):
     """slender trunks standing close together: [x, y, z of the foot]. kind: birch, or willow for old trunks that stand in water"""
     S=H.Scene(); r=np.random.default_rng(seed)
@@ -427,6 +572,56 @@ def slab_tower(ring,h,mat='facade_glass',fins=0.,taper=.0,crown=8.,step=4.2):
     for z in Z: k=1-taper*z/h; L.prism(g,c+(q-c)*k*.985,z,z+step-.7,'glass'); L.prism(g,c+(q-c)*k,z+step-.7,z+step,'white')
     k=1-taper; L.prism(g,c+(q-c)*k*.97,h-crown,h-1,'glass','roof_grey'); m=max(1,len(q)//24)
     for a in q[::m]: a=c+(a-c)*1.004; rod(g,(*a,0),(*(c+(a-c)*k),h),.32,'white',4)
+    return S,None,[]
+def stepstones(path,step=1.12,size=(1.7,.66),h=.55,deep=1.6,seed=2):
+    """row of dressed blocks to cross a shallow river on, their tops h above the water"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,n=run(path,step)
+    for c,t in zip(C,d): k=r.uniform(.92,1.06,2); box(g,(0,0,(h-deep)/2+r.uniform(-.03,.03)),(size[1]*k[0],size[0]*k[1],h+deep),.05,I['granite'],r.uniform(.2,.8),T=T((c[0],c[1],0),rz=np.arctan2(t[1],t[0])+r.normal(0,.02)))
+    return S,None,[]
+def bankside(path,n=7,rise=.62,tread=1.35,long=(1.5,2.7),seed=3,back=1.6):
+    """river bank laid in steps of large rough blocks. The path runs along the foot with the water on its right"""
+    F,N=H.Scene(),H.Scene(); r=np.random.default_rng(seed)
+    for S,fine in((F,False),(N,True)):
+        g=S.g('b')
+        for k in range(n):
+            q=run(path,2.)[1]+run(path,2.)[3]*tread*(k+.5); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1))]; x=0.
+            while x<L[-1]-.4:
+                l=min(r.uniform(*long)*(1 if fine else 2.6),L[-1]-x); p=np.array([np.interp(x+l/2,L,q[:,i]) for i in(0,1)]); e=np.array([np.interp(min(x+l/2+.4,L[-1]),L,q[:,i]) for i in(0,1)])-np.array([np.interp(x+l/2-.4,L,q[:,i]) for i in(0,1)]); h=rise*(k+1)+r.uniform(-.05,.05); d=tread+(back if k==n-1 else .35)
+                box(g,(0,(d-tread)/2+r.uniform(-.06,.06),h-rise),(l-.05,d,rise*2),.09 if fine else 0,I['granite'],r.uniform(.1,.95),T=T((p[0],p[1],0),rz=np.arctan2(e[1],e[0])+r.normal(0,.012))); x+=l
+    return F,N,[]
+def bell(q): return (1-np.clip(q/1.08,0,1)**2.0)**1.28
+def nameboard(words,z=3.6,w=2.6,h=.95):
+    """name board hung by itself under the eaves of a gate, facing -Y"""
+    S=H.Scene(); signboard(S.g('b'),np.eye(4),0,z,w,h,words); return S,None,[]
+def tumuli(at,mat='lawn',ring=48,rows=11):
+    """burial mounds of turf with a rounded crown and a foot that runs out into the lawn: [x, y, half length, half width, turn in degrees, height]"""
+    S=H.Scene(); g=S.g('b'); a=np.linspace(0,2*np.pi,ring+1)
+    for x,y,rx,ry,tu,h in at:
+        c,s=np.cos(np.radians(tu)),np.sin(np.radians(tu)); n=ring if rx>20 else 28; a=np.linspace(0,2*np.pi,n+1); P_=[]
+        for u in np.r_[1.24,1.12,np.linspace(1.04,0,rows if rx>14 else 8)]: X,Y=np.cos(a)*rx*u,np.sin(a)*ry*u; P_.append(np.c_[x+X*c-Y*s,y+X*s+Y*c,np.full(n+1,h*bell(u)+(.10 if u<1.1 else -.25 if u<1.2 else -2.6))])
+        P_=np.array(P_); face(g,P_,mat,away(P_,(x,y,-h*2)),smooth=True)
+    x,y,rx,ry,tu,h=max(at,key=lambda t:t[5]); return S,None,[pt('bongbun',x,y-ry*.55,h*.62,(0,-.7,.7))]
+def twin_mound(l=120.,w=80.,h=(23.,22.),gap=34.):
+    """two round mounds joined into the outline of a gourd: x runs along the pair, the first height is at +x"""
+    S=H.Scene(); g=S.g('b'); r=np.array([(l-gap)/2,w/2]); f=lambda x,y,s,k:h[k]*bell(np.hypot((x-s*gap/2)/r[0],y/r[1])); F_=lambda x,y:(f(x,y,1,0)**4+f(x,y,-1,1)**4)**.25
+    a=np.linspace(0,2*np.pi,73); lim=[]
+    for t in a[:-1]:
+        q=np.linspace(0,l*.7,400); z=F_(q*np.cos(t),q*np.sin(t)); lim.append(q[np.nonzero(z>.012)[0][-1]])
+    lim=np.array(lim); lim=(np.roll(lim,1)+2*lim+np.roll(lim,-1))/4; lim=np.r_[lim,lim[:1]]; P_=[]
+    for u in np.r_[1.16,1.07,np.linspace(1,0,20)]: X,Y=np.cos(a)*lim*u,np.sin(a)*lim*u; P_.append(np.c_[X,Y,F_(X,Y)+(.10 if u<1.02 else -.25 if u<1.1 else -2.6)])
+    P_=np.array(P_); face(g,P_,'lawn',away(P_,(0,0,-60)),smooth=True); return S,None,[pt('pyohyeong',0,-w*.20,F_(0,-w*.20)+.2,(0,-.6,.8))]
+def tomb_door(r=23.5,h=12.7,w=8.6,top=4.1):
+    """round mound with a concrete doorway of two openings let into its foot, facing -Y"""
+    S,_,P_=tumuli([[0,0,r,r,0,h]]); g=S.g('b'); y=-r*1.055; [box(g,(x,y+2.6,(top-.75)/2-.3),(d,6.4,top-.15),.02,I['concrete']) for x,d in((-w/2+.42,.84),(w/2-.42,.84),(0,.42))]; box(g,(0,y+2.6,top-.42),(w,6.4,.84),.02,I['concrete']); box(g,(0,y+3.4,top/2-.2),(w-.5,4.,top-.4),0,I['dark'])
+    for s in(-1,1): c=s*(w/4-.1); box(g,(c,y+.75,(top-.85)/2),(w/2-1.15,.10,top-.85),0,I['glass']); [box(g,(c+q,y+.68,(top-.85)/2),(.07,.10,top-.85),0,I['steel']) for q in(-(w/4-.6),0,w/4-.6)]; box(g,(s*(w/2+.9),y+1.1,.35),(1.8,.4,1.1),.02,I['stone'])
+    box(g,(0,y+.3,.12),(w-.3,2.6,.62),.02,I['stone']);
+    [box(g,(x,y-.64,top-.42),(.86,.08,.70),.01,I['stone']) for x in(-2.1,0,2.1)]; box(g,(0,y-1.6,-.12),(w+.6,2.0,.34),.02,I['stone']); return S,None,P_
+def lilypads(at,seed=4):
+    """leaves of water lilies in patches on a pond: [x, y, radius, share covered]"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for x,y,R,k in at:
+        for _ in range(int(R*R*np.pi*k/.42)):
+            q,t=R*r.random()**.5,r.uniform(0,6.283); e=r.uniform(.26,.46); a=np.arange(7)/7*2*np.pi+t; c=np.array([x+q*np.cos(t)*r.uniform(.8,1.2),y+q*np.sin(t)*.72,.05+r.uniform(0,.03)]); g.add(np.c_[c[0]+np.cos(a)*e,c[1]+np.sin(a)*e,np.full(7,c[2])],[list(range(7))],None,I['leaf2' if r.random()<.04 else 'lawn'],r.random())
     return S,None,[]
 def cavemouth(w=9.,h=7.):
     """tunnel entrance in a masonry wall"""

@@ -1,7 +1,11 @@
 {
  "main": "cheomseongdae",
- "dist": 42,
- "round": true,
+ "dist": 27,
+ "sides": [
+  -24,
+  24,
+  -38
+ ],
  "grass": [
   [
    20,
@@ -10,7 +14,15 @@
   ]
  ],
  "rises": [
-  0.22,
-  0.32
+  0.1,
+  0.16
+ ],
+ "infill": false,
+ "towers": false,
+ "low": true,
+ "suburbs": 3200,
+ "skip": [
+  "way/854319624",
+  "way/372148535"
  ]
 }
