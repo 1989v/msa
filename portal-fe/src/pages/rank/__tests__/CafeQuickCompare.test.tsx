@@ -264,3 +264,18 @@ it('keeps keyboard sort focus inside the control through asynchronous result rel
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
   expect(screen.getByRole('button', { name: '정렬: 당류 낮은 순' })).toHaveFocus();
 });
+it('draws the first cards of a long brand row and the rest as the row is scrolled, and a short row at once', async () => {
+  const menus = (slug: string, name: string, length: number) => Array.from({ length }, (_, index) => recipe(`${slug}${index}`, { brandSlug: slug, brandName: name, menuName: `라떼 ${index + 1}` }));
+  const long = menus('a', 'A브랜드', 14), short = menus('b', 'B브랜드', 6);
+  const group = (drinks: CafeDrink[]) => ({ brandSlug: drinks[0].brandSlug, brandName: drinks[0].brandName, menus: drinks.map(drink => ({ brandSlug: drink.brandSlug, brandName: drink.brandName, representative: drink, variants: [drink] })) });
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [...long, ...short], totalElements: 20, page: 0, size: 200, brandGroups: [group(long), group(short)] });
+  setup('/cafe?q=라떼');
+  const rail = await screen.findByRole('group', { name: 'A브랜드 음료' });
+  expect(within(rail).getAllByRole('table')).toHaveLength(4);
+  expect(screen.getByText('음료 14개')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'A브랜드 다음 음료' })).toBeEnabled();
+  expect(within(screen.getByRole('group', { name: 'B브랜드 음료' })).getAllByRole('table')).toHaveLength(6);
+  Object.defineProperties(rail, { clientWidth: { value: 300, configurable: true }, scrollWidth: { value: 1200, configurable: true }, scrollLeft: { value: 700, writable: true, configurable: true } });
+  fireEvent.scroll(rail);
+  await waitFor(() => expect(within(rail).getAllByRole('table')).toHaveLength(8));
+});

@@ -72,7 +72,7 @@ export default function CafeCompactRows({ collapseSummary = false, singleBrand, 
       {drink && <div className="cafe-compact-actions" role="row"><div role="cell" aria-colspan={4}><details open={!!sources[drink.drinkKey]} onToggle={event=>{const open=event.currentTarget.open;setSources(previous=>({...previous,[drink.drinkKey]:open}));}}><summary>출처 · {cafeSurveyDate(drink.notes) ? `자료 기준일 ${cafeSurveyDate(drink.notes)}` : drink.checkedAt}</summary>{sources[drink.drinkKey] && <><CafeSources drink={drink} />{renderCards && <p>{drink.allergens ? `공식 알레르기 표시: ${drink.allergens}` : '공식 알레르기 표시 자료가 없습니다.'}</p>}</>}</details></div></div>}
       {details && <div role="row" className={`cafe-compact-secondary ${!collapseDetails ? 'cafe-compact-secondary--expanded' : ''}`}><div role="cell" aria-colspan={4}>{collapseDetails ? <details><summary>메뉴 · 레시피 선택</summary>{details}</details> : details}</div></div>}
       </CardFooter>
-    </CafeCompactCard>; return { entry, node: withControls(), withControls }; });
+    </CafeCompactCard>; return { entry, get node() { return withControls(); }, withControls }; });
   return <>
     {(!renderCards || minimumRows.length > 0) && <CafeComparisonSummary countLabel={renderCards ? "레시피" : "메뉴"} comparison={comparison} basis={basis} showMax={showMax} onShowMax={setShowMax} scope={scope} total={total ?? comparison.rows.length} temperatureRows={hasTemperaturePairs ? optionRows : undefined} hideBrand={!!singleBrand} collapsible={collapseSummary} />}
     {(!renderCards || minimumRows.length > 0) && beforeCards}

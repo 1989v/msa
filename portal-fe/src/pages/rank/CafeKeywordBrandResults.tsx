@@ -24,7 +24,7 @@ export default function CafeKeywordBrandResults({ page: requestedPage, size, onP
           });
           return <section className="cafe-keyword-brand-section" key={slug} aria-label={`${name} 검색 결과`}>
             <CafeBrandCarousel section="keyword" name={name} slug={slug} count={menus.size}>
-              <CafeBrandMenuCards slug={slug} name={name} menus={menus} />
+              {shown => <CafeBrandMenuCards slug={slug} name={name} menus={menus} limit={shown} />}
             </CafeBrandCarousel>
           </section>;
         })}

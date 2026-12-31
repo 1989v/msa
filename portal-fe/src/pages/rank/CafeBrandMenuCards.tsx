@@ -6,9 +6,9 @@ type Card = Parameters<NonNullable<ComponentProps<typeof CafeCompactRows>['rende
 const menuVariants = new Map<string, string>();
 
 /** Exact menu names share a card; size and nutrition variants remain selectable. */
-export default function CafeBrandMenuCards({ slug, name, menus }: { slug: string; name: string; menus: Map<string, Card[]> }) {
+export default function CafeBrandMenuCards({ slug, name, menus, limit }: { slug: string; name: string; menus: Map<string, Card[]>; /** 앞에서부터 그릴 메뉴 수. 없으면 전부 그린다. */ limit?: number }) {
   const [variants, setVariants] = useState<Record<string, string>>({});
-  return <>{[...menus].map(([menuName, recipes]) => {
+  return <>{[...menus].slice(0, limit).map(([menuName, recipes]) => {
     const key = JSON.stringify([slug, menuName]);
     const variantKey = (card: typeof recipes[number]) => card.entry.temperatureCard?.key ?? card.entry.drink?.drinkKey ?? slug;
     const selected = recipes.find(card => variantKey(card) === (variants[key] ?? menuVariants.get(key))) ?? recipes[0];
