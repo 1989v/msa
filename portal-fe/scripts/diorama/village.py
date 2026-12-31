@@ -54,9 +54,9 @@ def tie(lines,quads,drawn,way,gates,reach=11.):
         if not any(ends) or (not all(ends) and own.length<6): continue
         l=l if ends[0] in(True,False) else np.vstack([ends[0],l]); l=l if ends[1] in(True,False) else np.vstack([l,ends[1]]); out.append(l)
     return out
-def plots(quads,paths,zones,walks={},seed=5,open_=(),drawn=None,reach=11.):
+def plots(quads,paths,zones,walks={},walls=(),seed=5,open_=(),drawn=None,reach=11.):
     """street sides where a plot lies open between its houses: ([wall lines], [(x, y, angle) of gates], [trees in the yards]). drawn: walls of the map, which are not doubled and to which the new ones run on"""
-    r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]).buffer(0).difference(unary_union([Polygon(z).buffer(0) for z in open_])); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]
+    r=np.random.default_rng(seed); W=streets(paths); Z=unary_union([Polygon(z) for z in zones]).buffer(0).difference(unary_union([Polygon(z).buffer(0) for z in open_])); way=unary_union([LineString(np.asarray(p['line'],float).reshape(-1,2)*[1,-1]).buffer(W_[p['kind']]/2+walks.get(p['osm'],.8),cap_style='flat',join_style='mitre') for p in paths if p['kind'] in W_ and len(p['line'])>3]); mid=unary_union([l for _,l in W]); foot=[LineString(q).buffer(1.3) for p in paths if p['kind'] not in W_ for q in[np.asarray(p['line'],float).reshape(-1,2)*[1,-1]] if len(q)>1]+[LineString(q).buffer(2.5) for q in walls]
     B=unary_union([Polygon(q).buffer(0) for q in quads]); prepare(B); prepare(way); wide=drawn is not None and reach>12.2; core=way.buffer(-.25); e=way.boundary.intersection(Z).difference(unary_union([B.buffer(.3),*foot,*[LineString(l).buffer(2.6) for l in drawn or ()]])); e=[g for g in getattr(e,'geoms',[e]) if g.geom_type=='LineString']; e=linemerge(e) if len(e)>1 else e[0] if e else LineString(); lines=[]; gates=[]
     for g in getattr(e,'geoms',[e]):
         n=int(g.length); 
