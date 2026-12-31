@@ -529,11 +529,11 @@ def suspension(path,w=3.,tower=24.,h=8.):
     return S,None,[]
 def stair_bridge(h=6.4,w=5.2,run=13.,wall=(-24,24)):
     """stone stairs in two flights over arches, set against the retaining wall of the court"""
-    S=H.Scene(); g=S.g('b'); import place as PL; g0=S.g('terrace'); blk(g0,wall[0],-w/2-.3,0,2.,-3,h,'ashlar','slab'); blk(g0,w/2+.3,wall[1],0,2.,-3,h,'ashlar','slab'); blk(g0,wall[0]-.15,wall[1]+.15,-.2,2.2,h,h+.35,'stone','slab'); m=int(round(h/.19)); half=m//2; y=0; step=run/(m+6)
+    S=H.Scene(); g=S.g('b'); import place as PL; g0=S.g('terrace'); wall and [blk(g0,wall[0],-w/2-.3,0,2.,-3,h,'ashlar','slab'),blk(g0,w/2+.3,wall[1],0,2.,-3,h,'ashlar','slab'),blk(g0,wall[0]-.15,wall[1]+.15,-.2,2.2,h,h+.35,'stone','slab')]; m=int(round(h/.19)); half=m//2; y=0; step=run/(m+6)
     for i in range(m+6): k=min(i,half) if i<=half+6 else i-6; zz=h*(1-k/m); box(g,(0,-(i+.5)*step,zz/2-1.2 if zz<1.2 else zz-.6),(w,step+.02,zz+2.4 if zz<1.2 else 1.2),0,I['stone'])
     for s in(-1,1): q=np.array([(0,h-1.2),(-run*.42,h*.5-1.2),(-run*.58,h*.5-1.2),(-run,-.6),(-run,.5),(-run*.58,h*.5+.5),(-run*.42,h*.5+.5),(0,h+.5)]); W=frame((s*(w/2+.18),0,0),(0,1,0),(-1,0,0),(0,0,1)); extrude(g,q,.36,I['granite'],T=W); o=np.array([(0,-3),(0,h-1.2),(-run*.42,h*.5-1.2),(-run*.42,-3)]); e=arch(3.0,min(h*.52,3.6)); extrude(g,np.r_[[(-run*.42,-1),(-run*.42,h*.5-1.2),(0,h-1.2),(0,-1)]],.3,I['ashlar'],T=W); extrude(g,e-[run*.2,0],.44,I['dark'],T=W)
     for s in(-1,1): [box(g,(s*(w/2+.18),-run*t,h*(1-t)+.9 if t not in(.42,.58) else h*.5+.9),(.3,.3,1.1),0,I['granite']) for t in(.02,.42,.58,.98)]
-    return S,None,[pt('hongye',w/2+.4,-run*.2,h*.3,(1,0,0)),pt('gyedan',0,-run*.8,h*.25)]
+    return S,None,[pt('hongye',w/2+.4,-run*.2,h*.3,(1,0,0)),pt('gyedan',0,-run*.8,h*.25)]+([] if wall else [pt('seokchuk',w/2+3.3,-1.7,h*.3)])
 def ring_wall(ring,h,t=1.2,mat='ashlar',cap='brickwall'):
     """curved barbican wall that follows its mapped strip"""
     S=H.Scene(); g=S.g('b'); prism(g,ring,-1.,h,mat,'slab'); q=np.asarray(ring); 
@@ -650,7 +650,7 @@ def place(L,lat,lon,R,d):
         foot=None
         if l['make'] not in('arcade','boardwalk','suspension','ring_wall','fall','rocks','stair_bridge','bridge','footbridge','ranks','court') and l.get('clear',True): v=np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v]); c_,s_=np.cos(t),np.sin(t); foot=cv2.convexHull((v@np.array([[c_,s_],[-s_,c_]])+[x,y]).astype(np.float32))
         hull=lambda:cv2.convexHull((np.concatenate([np.concatenate(m.v)[:,:2] for m in F.m.values() if m.v])@np.array([[np.cos(t),np.sin(t)],[-np.sin(t),np.cos(t)]])+[x,y]).astype(np.float32))[:,0].astype(float)
-        out.append(dict(id=l['id'],make=l['make'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=([hull()] if l['make']=='arcade' else [ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]]) if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
+        out.append(dict(id=l['id'],make=l['make'],name=l['name'],foot=foot,c=(x,y),a=t,r=min(r,60) if not l.get('r') else r,far=F,near=N,parts=P,up=l.get('up',0),z=l.get('z'),on=l.get('on'),skip=l.get('skip',[]),flat=(x,y,l['flat']) if l.get('flat') else None,rings=([hull()] if l['make']=='arcade' else [ring_(16,min(r,50) if l['make']!='fall' else a['pool'])+[x,y]]) if l.get('clear',True) else [],keep=a['pool']*1.5 if l['make']=='fall' else None,cliff=(a['cliff']/2,a['h']) if l['make']=='fall' else None,shelf=(np.array(a['path'],float)[:,:2]+[x,y],*l['shelf']) if l.get('shelf') else None))
     return out
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))

@@ -58,6 +58,7 @@ def far(w):
             if c in'DHN':
                 s=t.z0+(.35 if c!='N' else H_*.36); q(x0,x1,t.co,t.z0,s,red if c!='N' else 'pinkwall' if dan else 'pinewall',0,x1-x0,0,s-t.z0); m=3 if x1-x0>2.6 else 2; f0,f1=x0+.16,x1-.16; q(x0,x1,t.co-.005,s,t.zc0,red); [q(f0+(f1-f0)*j/m,f0+(f1-f0)*(j+1)/m,t.co+.02,s,t.zc0-.05,'door_han' if c=='H' or not dan else 'door_leaf') for j in range(m)]
             elif c=='G': q(x0,x1,t.co-.02,t.z0,t.zc0,'plank',0,x1-x0)
+            elif c=='V': s=t.z0+H_*.30; q(x0,x1,t.co,t.z0,s,'pinkwall' if dan else 'pinewall',0,x1-x0,0,s-t.z0); q(x0,x1,t.co-.02,s,t.zc0,'dark'); [q(x0+(x1-x0)*j/7-.04,x0+(x1-x0)*j/7+.04,t.co+.03,s,t.zc0,red) for j in range(1,7)]
             elif c=='P': q(x0,x1,t.co,t.z0,t.zc0,'pinkwall' if dan else 'pinewall',0,x1-x0,0,H_); xm=(x0+x1)/2; q(xm-.45,xm+.45,t.co+.03,t.z0+H_*.42,t.z0+H_*.86,'door_han')
             else: q(x0,x1,t.co,zs,t.zc0,'pinkwall' if dan else 'pinewall',0,x1-x0,0,t.zc0-zs)
         # masonry covers the posts of an outer wall
@@ -118,6 +119,7 @@ def near(w):
             if c in'DHN':
                 t.h.paint='dan' if dan and c!='H' else 'plain'; H.bay(S,t,W,g,bx,x0+r,x1-r,t.co,'D' if c!='N' else 'N',dan) if c!='H' else H.bay(S,t,W,g,lambda a_,b_,o,z0,z1,d,m:bx(a_,b_,o,z0,z1,d,{'pine':red,'pinewall':'pinkwall' if dan else 'pinewall'}.get(m,m)),x0+r,x1-r,t.co,'D',False)
             elif c=='G': H.bay(S,t,W,g,bx,x0+r,x1-r,t.co,'G',dan)
+            elif c=='V': s=t.z0+H_*.30; m=max(5,int((x1-x0-2*r)/.19)); bx(x0+r,x1-r,t.co-.03,t.z0,s,.10,'pinkwall' if dan else 'pinewall'); [bx(x0+r,x1-r,t.co,zz,zz+.12,.16,red) for zz in(t.z0,s,t.zc0-.12)]; 'O' in w.front+w.back or bx(x0+r,x1-r,t.co-.10,s,t.zc0,.02,'dark'); [bx(x0+r+(x1-x0-2*r)*j/m-.03,x0+r+(x1-x0-2*r)*j/m+.03,t.co,s+.1,t.zc0-.1,.06,red) for j in range(1,m)]
             elif c=='P': bx(x0+r,x1-r,t.co-.03,t.z0,t.zc0,.10,'pinkwall' if dan else 'pinewall'); xm=(x0+x1)/2; S.put('leafh',[W@frame((xm,-t.co-.03,t.z0+H_*.42),(.9,0,0),(0,1,0),(0,0,H_*.44))]); [bx(xm-.52,xm+.52,t.co+.03,z,z+.09,.12,red) for z in(t.z0+H_*.40,t.z0+H_*.86)]
             elif c=='S': bx(x0+r,x1-r,t.co-.03,zs,t.zc0,.10,'pinkwall' if dan else 'pinewall'); bx(x0+r,x1-r,t.co,zs+.08,zs+.20,.16,red); bx((x0+x1)/2-.06,(x0+x1)/2+.06,t.co,zs+.2,t.zc0,.14,red)
         i=0
@@ -127,7 +129,7 @@ def near(w):
             if j>i: x0,x1=cu[i]-r*(i==0),cu[j]+r*(j==len(L)); gs=S.g('podium'); quad(gs,R,x0,x1,t.co+.24,t.z0-.02,zs,'sagoe',x0,x1,0,zs-t.z0); gs.add(np.array([(x0,-t.co-.24,zs),(x1,-t.co-.24,zs),(x1,-t.co+.05,zs+.10),(x0,-t.co+.05,zs+.10)])@R,[[0,1,2,3]],None,I['stone'],.5)
             i=max(j,i+1)
         ik=[W@frame((u,-t.co,t.zp),(1,0,0),(0,1,0),(0,0,t.kz)) for u in cu]; S.put('ik',ik); [quad(g,R,cu[i],cu[i+1],t.co-.05,t.zp,t.zb+.02,'plaster' if dan else 'pinewall') for i in range(len(L))]
-        if 'O' not in L: a_,b_=float(cu[0]),float(cu[-1]); quad(S.g('inner'),R,a_,b_,t.co-.5,t.z0,t.zc1,'dark')
+        if 'O' not in L and not ('V' in L and 'O' in w.front+w.back): a_,b_=float(cu[0]),float(cu[-1]); quad(S.g('inner'),R,a_,b_,t.co-.5,t.z0,t.zc1,'dark')
     H.libs(S)
     if not dan:
         for n in('rafter','buyeon','ik'):

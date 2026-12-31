@@ -1,5 +1,12 @@
 {
  "main": "way/593076591",
- "dist": 120,
- "infill": false
+ "infill": false,
+ "view": [
+  -62,
+  -32,
+  22,
+  -95,
+  14,
+  1
+ ]
 }

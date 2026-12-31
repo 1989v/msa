@@ -61,7 +61,7 @@ class Out:
         q=[bake.soup(m) for m in S.m.values() if m.v]; s.batch.append((  {k:np.concatenate([v[k] for v in q]) for k in q[0]},(x,y,z,a)))
     def world(s): return [dict(L,p=L['p']@rot(a,x,y,z)[:3,:3].T+(x,y,z),n=L['n']@rot(a,x,y,z)[:3,:3].T) for L,(x,y,z,a) in s.batch]
 def spec_hall(v):
-    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','modern','name','dae','wings')]; v['paint']='dan' if v.get('paint')=='red' else v.get('paint','dan'); h=H.Hall(**v)
+    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','modern','name','dae','wings','dapdo')]; v['paint']='dan' if v.get('paint')=='red' else v.get('paint','dan'); h=H.Hall(**v)
     if u: h.upper=spec_hall(u)
     return h
 def metric(m):
@@ -98,7 +98,7 @@ def regions(lat,lon,R,ex):
     return out
 def fit(v,w,d,style):
     """full hall spec from a documented bay count and the mapped roof plan. A spec that already has its column grid is used as it is"""
-    v=dict(v); two=v.pop('two',False); nb=v.pop('bays',None); [v.pop(k,None) for k in('name','turn','flat','dae','wings')]
+    v=dict(v); two=v.pop('two',False); nb=v.pop('bays',None); [v.pop(k,None) for k in('name','turn','flat','dae','wings','dapdo')]
     if 'nx' in v: return spec_hall(v)
     n=v.get('steps',2 if d>=13 and style in('gung','sa') else 0); ov=v.pop('over',None) or min((1.25+.68*n) if style!='minga' else .95,d*.21); cw,cd=max(1.8,w-2*ov),max(1.5,d-2*ov); nx,ny=nb or (max(1,int(round(cw/(2.6 if style=='minga' else 3.0)))),max(1,int(round(cd/2.5))))
     if not nb and nx%2==0: nx+=1
@@ -131,7 +131,7 @@ def thatch(w,d,r):
     t=np.linspace(0,1,6); A=np.arange(20)/20*2*np.pi; ry=min(w,d)/2; ex=max(0,(w-d)/2); Pz=[]
     for u in t: q=(1-u)**.5 if u<1 else 0; q=np.cos(u*np.pi/2)**.72; c=np.c_[np.sign(np.cos(A))*np.abs(np.cos(A))**.62*ry*q+np.sign(np.cos(A))*ex*(.55+.45*q),np.sign(np.sin(A))*np.abs(np.sin(A))**.62*ry*q,np.full(20,h-.05+u*ry*.62)]; Pz.append(np.r_[c,c[:1]])
     Z=np.array(Pz); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Z[0],axis=0),axis=1))]; grid(g,Z,I['thatch'],uv=np.stack([np.stack([L,np.full(21,u*ry*1.2)],1) for u in t]),flip=True); under=np.stack([Z[0]*[.86,.84,1]+[0,0,.12],Z[0]]); grid(g,under,I['pine'],flip=True); return S
-def terrace(S,D,rail=False):
+def terrace(S,D,rail=False,carved=True):
     """stone terraces under a throne hall, lowest first: [half width, front, back, height] from the hall centre. Returns the total height"""
     z=0; g=S.g('terrace'); n=len(D)
     for i,(x,f,b,h) in enumerate(D):
@@ -139,7 +139,7 @@ def terrace(S,D,rail=False):
         for c,wd in((0,5.4),(-x*.62,2.6),(x*.62,2.6)) if x>12 else ((0,3.6),):
             for k in range(m): zz=h*(1-(k+1)/(m+1)); box(g,(c,-f-.17-.33*k,z+zz/2-.1),(wd,.35,zz+.2),0,I['stone'])
             for s in(-1,1): extrude(g,np.array([(0,-.1),(.33*(m+.7),-.1),(.33*(m+.7),.12),(0,h+.05)]),.34,I['stone'],T=T((0,0,z))@frame((c+s*(wd/2+.17),-f,0),(0,-1,0),(1,0,0),(0,0,1)))
-            if c==0 and wd>5: extrude(g,np.array([(0,-.1),(.33*(m+.7),-.1),(.33*(m+.7),.16),(0,h+.08)]),1.5,I['stone'],T=T((0,0,z))@frame((0,-f,0),(0,-1,0),(1,0,0),(0,0,1)))
+            if c==0 and wd>5 and carved: extrude(g,np.array([(0,-.1),(.33*(m+.7),-.1),(.33*(m+.7),.16),(0,h+.08)]),1.5,I['stone'],T=T((0,0,z))@frame((0,-f,0),(0,-1,0),(1,0,0),(0,0,1)))
         z+=h
     return z
 def stop_at_gates(q,gates):
@@ -157,7 +157,7 @@ def stop_at_gates(q,gates):
             if 0<=j<len(p) and hit[j]>=0: c,e,a,b=gates[hit[j]]; m=c+e*a*np.sign(side[j] or 1); k=[m]+k if end==0 else k+[m]
         if len(k)>1: out.append(np.array(k))
     return out
-def dae_parts(D): x,f,b,h=D[-1]; z=sum(d[3] for d in D[:-1]); return [('woldae',np.array([x*.45,-f,z+h*.55]),np.array([0,-1.,.3])),('dapdo',np.array([0,-f-.7,z+h*.6]),np.array([0,-.8,.6]))]
+def dae_parts(D,carved=True): x,f,b,h=D[-1]; z=sum(d[3] for d in D[:-1]); return [('woldae',np.array([x*.45,-f,z+h*.55]),np.array([0,-1.,.3]))]+([('dapdo',np.array([0,-f-.7,z+h*.6]),np.array([0,-.8,.6]))] if carved else [])
 def gate_parts(g):
     """markers of a stone gate base"""
     o=[('yukchuk',np.array([g['w']*.40,-g['d']/2,g['h']*.45]),np.array([0,-1.,0])),('yeojang',np.array([-g['w']*.40,-g['d']/2,g['h']+.6]),np.array([0,-1.,0]))]
@@ -202,7 +202,7 @@ def standing(l):
     return [[float(x),float(y),l.get('leaf','needleleaved'),l.get('scale',1.4)] for e in(-1,1) for x,y in c+n*e]
 def main(sid):
     t0=time.time(); f=f'{ROOT}/sites/{sid}.json'; sp=json.load(open(f)) if os.path.exists(f) else {}; sp['id']=sid; d=json.load(open(f'{MAPS}/{sid}.json')); R=float(d['radius']); lat,lon=d['origin']['lat'],d['origin']['lon']; out=f'{WORK}/{sid}'; os.makedirs(out,exist_ok=True); [os.remove(f'{out}/{f}') for f in os.listdir(out)]
-    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); P.bracket_textures(); RG=regions(lat,lon,R,ex)
+    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); P.bracket_textures(); RG=regions(lat,lon,R,ex); ex['lines']+=[dict(kind='wall',osm=f"{r['name']}-wall-{i}",line=np.array(w['line'],float)+r['o'],h=w.get('h')) for r in RG for i,w in enumerate(r.get('walls',[]))]
     inside=lambda q,c:cv2.pointPolygonTest(np.asarray(q,np.float32).reshape(-1,1,2),(float(c[0]),float(c[1])),False)>=0
     def where(c):
         return next((r for r in RG if any(inside(z,c) for z in r['z'])),None)
@@ -247,7 +247,7 @@ def main(sid):
         if key and old and whole: x['v']=dict(hs[key]); used.add(key)
         elif old and whole and nm and any(r is o for o in own) and not x.get('thatch') and b['kind']!='roof' and a_>60 and not b.get('holes') and not MINOR.search(nm) and (HAN.search(nm) or not r.get('village')): x['v']={}; auto_.append((a_,x))
     for a_,x in sorted(auto_,key=lambda t:-t[0])[NAMED:]: x['v']=None
-    flat=[(x['c'][0]+f[0],x['c'][1]+f[1],f[2]) for x in B if x['v'] is not None and x['v'].get('flat') is not False for f in [x['v'].pop('flat',None) or (0,0,max([max(x['rect'][1])*.75+4]+[max(d[0],d[1])*1.35 for d in x['v'].get('dae',[])]))]]+[tuple(f) for f in sp.get('flat',[])]+[l['flat'] for l in LM if l.get('flat')]; flat.sort(key=lambda f:-f[2]); rel=land.Relief(lat,lon,R,flat,[z for r in RG if r.get('soil',not r.get('village')) for z in r['z'] if np.ptp(z,0).max()<700],[(x+r['o'][0],y+r['o'][1],w,h) for r in RG for x,y,w,h in r.get('rise',[])]); cover=land.Cover(sid,lat,lon); soil=[z for r in RG if r.get('soil',not r.get('village')) for z in r['z']]; d_=dict(d,paths=[p for p in d['paths'] if p.get('osm') not in skip|cut_]); gr=land.Ground(d_,R,soil=soil,paved=[np.array(z,float)+(0,0) for z in sp.get('paved',[])]+[np.array(z,float)+r['o'] for r in RG for z in r.get('paved',[])],slab=[np.array(z,float)+r['o'] for r in RG for z in r.get('slab',[])],earth=[np.array(z,float)+r['o'] for r in RG for z in r.get('yard',[])],x=ex,cover=cover,forest=sp.get('forest',True),heritage=[z for r in RG if r.get('soil',True) for z in r['z']],grass=sp.get('grass') if sp.get('grass') is True else (sp.get('grass') or [])+[(np.array(z,float)+r['o']).tolist() for r in RG for z in r.get('lawn',[])],dirt=sp.get('dirt',False),bare=None if sp.get('infill',True) else [x['q'] for x in B]); [rel.crag(*z) for z in sp.get('crag',[])]; rel.water(gr,cover); cuts=works.basins(d,RG,R,rel,inside); gr.basins([(q,h,dry) for q,h,_,_,dry in cuts]); [rel.cliff(*l['c'],l['a'],*l['cliff']) for l in LM if l.get('cliff')]; [rel.shelf(*l['shelf'],gr) for l in LM if l.get('shelf')]; rel.settle(); sea=cover.sea(rel); print('sea' if sea else 'inland','relief',rel.Z.min().round(1),rel.Z.max().round(1),round(time.time()-t0,1))
+    flat=[(x['c'][0]+f[0],x['c'][1]+f[1],f[2]) for x in B if x['v'] is not None and x['v'].get('flat') is not False for f in [x['v'].pop('flat',None) or (0,0,max([max(x['rect'][1])*.75+4]+[max(d[0],d[1])*1.35 for d in x['v'].get('dae',[])]))]]+[tuple(f) for f in sp.get('flat',[])]+[(f[0]+r['o'][0],f[1]+r['o'][1],*f[2:]) for r in RG for f in r.get('level',[])]+[l['flat'] for l in LM if l.get('flat')]; flat.sort(key=lambda f:-f[2]); rel=land.Relief(lat,lon,R,flat,[z for r in RG if r.get('soil',not r.get('village')) for z in r['z'] if np.ptp(z,0).max()<700],[(x+r['o'][0],y+r['o'][1],w,h) for r in RG for x,y,w,h in r.get('rise',[])]); dk_=[dict(v,ring=(lambda q:q if land.area(q)>0 else q[::-1])(np.array(v['ring'],float)+r['o'])) for r in RG for v in r.get('decks',[])]; rel.decks=[(v['ring'],float(v['z'])) for v in dk_]; cover=land.Cover(sid,lat,lon); soil=[z for r in RG if r.get('soil',not r.get('village')) for z in r['z']]; d_=dict(d,paths=[p for p in d['paths'] if p.get('osm') not in skip|cut_]); gr=land.Ground(d_,R,soil=soil,paved=[np.array(z,float)+(0,0) for z in sp.get('paved',[])]+[np.array(z,float)+r['o'] for r in RG for z in r.get('paved',[])],slab=[np.array(z,float)+r['o'] for r in RG for z in r.get('slab',[])],earth=[np.array(z,float)+r['o'] for r in RG for z in r.get('yard',[])],x=ex,cover=cover,forest=sp.get('forest',True),heritage=[z for r in RG if r.get('soil',True) for z in r['z']],grass=sp.get('grass') if sp.get('grass') is True else (sp.get('grass') or [])+[(np.array(z,float)+r['o']).tolist() for r in RG for z in r.get('lawn',[])],dirt=sp.get('dirt',False),bare=None if sp.get('infill',True) else [x['q'] for x in B]); [rel.crag(*z) for z in sp.get('crag',[])]; rel.water(gr,cover); cuts=works.basins(d,RG,R,rel,inside); gr.basins([(q,h,dry) for q,h,_,_,dry in cuts]); [rel.cliff(*l['c'],l['a'],*l['cliff']) for l in LM if l.get('cliff')]; [rel.shelf(*l['shelf'],gr) for l in LM if l.get('shelf')]; rel.settle(); sea=cover.sea(rel); print('sea' if sea else 'inland','relief',rel.Z.min().round(1),rel.Z.max().round(1),round(time.time()-t0,1))
     quads=[x['rect'] for x in B if x['v'] is not None]; Q4=[cv2.boxPoints(r) for r in quads]; B=[x for x in B if x['v'] is not None or x['old'] or not any(covered(x['q'],q) for q in Q4)]; base=H.Scene(); occ=H.Scene(); city=[]; walls=[]; nodes=[]; o=Out(); cnt=dict(hall=0,wing=0,city=0); allr=[]
     rp_=np.random.default_rng(5); painted=lambda c:any(np.hypot(c[0]-x,c[1]-y)<r for x,y,r in sp.get('paint',[])) and rp_.random()<.62
     ranges=[]
@@ -268,7 +268,7 @@ def main(sid):
                     for x_,y_,a_,hh in specs:
                         r_=hh.d/2+2.2+hh.base*1.7; hh.down=round(float(np.clip(rel.at(cx,cy)-rel.at(x_+np.sin(a_)*r_,y_-np.cos(a_)*r_)-.12,0,2.4)),2)
                 if v.get('dae'):
-                    gb=H.Scene(); terrace(gb,v['dae']); fo.add(gb); no and no.add(gb); pts+=dae_parts(v['dae'])
+                    gb=H.Scene(); terrace(gb,v['dae'],carved=v.get('dapdo',True)); fo.add(gb); no and no.add(gb); pts+=dae_parts(v['dae'],v.get('dapdo',True))
                 if v.get('gate'):
                     gb=H.Scene(); gate_base(gb,v['gate']); fo.add(gb); no and no.add(gb); pts+=gate_parts(v['gate'])
                 if v.get('bespoke'): mod=__import__(v['bespoke']); S3,(lo3,la3,a3)=mod.scene(); fo.add(finish(H.far(specs[0][3]),v)); cx,cy=(lo3-lon)*111320*np.cos(np.radians(lat)),(la3-lat)*110574; an=np.radians(a3); no and no.add(S3); pts=mod.parts()
@@ -297,14 +297,14 @@ def main(sid):
     halls_=[(n['c'][0],n['c'][1],n['r']) for n in nodes if n['r']>9]; NW=gallery.network([q for _,q in ranges],rel.at,[(q_[0][0],q_[0][1],min(q_[1])/2) for q_ in quads]) if ranges else []
     for (x,q),g in zip(ranges,NW):
         r=x['r']; long_=q[2]>2.3*q[3]
-        if not (g.joined and q[3]<8.8 or long_): single(x,q); continue
-        no_=np.array([-np.sin(g.a),np.cos(g.a)]); c=np.array([g.x,g.y]); hall=min(halls_,key=lambda h:np.hypot(h[0]-g.x,h[1]-g.y)-h[2],default=None); way=np.sign(g.vote) or (np.sign((np.array(hall[:2])-c)@no_) if hall else 0) or (1 if no_@np.array([np.cos(np.radians(r.get('face',-90))),np.sin(np.radians(r.get('face',-90)))])>0 else -1); rule=next((u for u in r.get('ranges',[]) if inside(np.array(u['in'],float)+r['o'],c)),{}); yard,rear=rule.get('inner',r.get('inner','DDDP')),rule.get('outer',r.get('outer','S')); g.front,g.back=(yard,rear) if way<0 else (rear,yard); g.dan=rule.get('paint','dan')=='dan' and x['st']!='minga'; g.tall=rule.get('tall',0)
+        if not ((g.joined or r.get('corridor')) and q[3]<9.2 or long_): single(x,q); continue
+        no_=np.array([-np.sin(g.a),np.cos(g.a)]); c=np.array([g.x,g.y]); hall=min(halls_,key=lambda h:np.hypot(h[0]-g.x,h[1]-g.y)-h[2],default=None); way=np.sign(g.vote) or (np.sign((np.array(hall[:2])-c)@no_) if hall else 0) or (1 if no_@np.array([np.cos(np.radians(r.get('face',-90))),np.sin(np.radians(r.get('face',-90)))])>0 else -1); rule=next((u for u in r.get('ranges',[]) if inside(np.array(u['in'],float)+r['o'],c)),{}); way=float(np.sign((np.array(rule['to'],float)+r['o']-c)@no_)) or way if 'to' in rule else way; yard,rear=rule.get('inner',r.get('inner','DDDP')),rule.get('outer',r.get('outer','S')); g.front,g.back=(yard,rear) if way<0 else (rear,yard); g.dan=rule.get('paint','dan')=='dan' and x['st']!='minga'; g.tall=rule.get('tall',0)
         if min(-g.ends[0].c,g.ends[1].c)>0 or g.ends[0].c+g.ends[1].c<1.2: continue
-        z0,z1=g.zz; mine=any(r is o_ for o_ in own); F=gallery.tilt(finish(gallery.far(g),dict(paint='red' if x['st']=='sadang' else None,key='s')),g,z0,z1); cnt['range']=cnt.get('range',0)+1
+        z0,z1=next(((z,z) for q_,z in rel.decks if inside(q_,c)),g.zz); mine=any(r is o_ for o_ in own); F=gallery.tilt(finish(gallery.far(g),dict(paint='red' if x['st']=='sadang' else None,key='s')),g,z0,z1); cnt['range']=cnt.get('range',0)+1
         if not mine: o.put(F,g.x,g.y,(z0+z1)/2,g.a); continue
         id_=f"{x['b']['osm'].replace('/','-')}-{zlib.crc32(repr([round(v,1) for v in(g.x,g.y,g.d,g.a,z1-z0)]+[(e.kind,round(e.c,1),e.way,e.own) for e in g.ends]+[g.front,g.back,g.dan]).encode())&0xffffff:06x}"; fo=Out(); fo.add(F); no=None if os.path.exists(f'{WORK}/near/{id_}.pkl') and not os.environ.get('DIORAMA_FORCE') else Out(); no and no.add(gallery.tilt(finish(gallery.near(g),dict(paint='red' if x['st']=='sadang' else None,key='s')),g,z0,z1)); L_=(g.ends[0].c+g.ends[1].c)/2; node(id_,(x['b'].get('name') or '') if q[2]==max(k[2] for y,k in ranges if y is x) and x['b'].get('holes') else '',g.x,g.y,g.a,L_+2,fo,no,[],(z0+z1)/2,plain=[round(L_,1),round(g.d/2,1),round((g.ends[1].c-g.ends[0].c)/2,1)])
     for l in LM:
-        fo,no=Out(),Out(); fo.add(l['far']); no.add(l['near'] or l['far']); node(l['id'],l['name'],*l['c'],l['a'],l['r'],fo,no if l['near'] is not None else False,l['parts'],l.get('z'),l.get('keep')); cnt['landmark']=cnt.get('landmark',0)+1; allr+=l['rings']
+        fo=Out(); fo.add(l['far']); no=None if os.path.exists(f"{WORK}/near/{l['id']}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out(); no and no.add(l['near'] or l['far']); node(l['id'],l['name'],*l['c'],l['a'],l['r'],fo,no if l['near'] is not None else False,l['parts'],l.get('z') if not l.get('up') else next((n['c'][2] for n in nodes if n['name']==l['on']),float(rel.at(*l['c'])))+l['up'],l.get('keep')); cnt['landmark']=cnt.get('landmark',0)+1; allr+=l['rings']
     gates=[(np.array(r[0]),np.array([np.cos(t),np.sin(t)]),max(r[1])/2-1.3,min(r[1])/2+.5) for x in B if x['v'] is not None and 'G' in str(x['v'].get('front','')) for r in[x['rect']] for t in[np.radians(r[2]+(90 if r[1][0]<r[1][1] else 0))]]
     for l,q in((l,q) for l in ex['lines'] if l['kind'] in('wall','city_wall') and l['osm'] not in skip for q in stop_at_gates(l['line'],gates if l['kind']=='wall' else [])):
         k=l['kind']
@@ -315,7 +315,7 @@ def main(sid):
         elif r: land.wall(occ,walls,rel,q,h or r.get('wall',2.3),.75,'heritage',0,R)
         else: land.wall(occ,walls,rel,q,h or 1.7,.25,'plain',0,R)
     along={l['id'] for l in LM if l.get('make')=='arcade'}   # a roofed market street stands among its shops
-    works.ground(base,rel,R,cuts); works.banks(base,rel,cuts); [works.rail(base.g('rails'),np.array([(x+r['o'][0],y+r['o'][1],float(rel.at(x+r['o'][0],y+r['o'][1]))+.12) for x,y in l['line']]),l.get('h',1.),l.get('step',1.9),l.get('mat','stone')) for r in RG for l in r.get('rails',[])]; land.horizon(base,rel,R); out_=lambda Z:[land.circle(*z) if np.ndim(z)==1 and len(z)==3 else np.array(z,float) for z in Z]; fresh=land.infill(gr,cover,R,allr,[z for r in RG if not r.get('village') for z in r['z']]+[np.array(n['c'][:2])+land.circle(0,0,n['r']+10) for n in nodes if n['id'] not in along]+out_(sp.get('empty',[])),large=[x['q'] for x in B if abs(land.area(x['q']))>700 or float(x['b'].get('height') or 0)>22]) if sp.get('infill',True) else []; [x['b'].update(height=min(x['b']['height'],float(z[3]))) for x in fresh for z in low if len(z)>3 and np.hypot(*(x['q'].mean(0)-z[:2]))<z[2]]; [(land.block(occ,city,rel,x['b'],x['q'],painted(x['q'].mean(0))),allr.append(x['q'])) for x in fresh]; cnt['fill']=len(fresh); n_s=land.suburbs(base,rel,R,cover,n=sp.get('suburbs',4200)); boxes=[(n['c'],n['keep'] or n['r']*(1.6 if n['name']=='근정전' else 1.)+3) for n in nodes]
+    works.ground(base,rel,R,cuts); works.banks(base,rel,cuts); works.decks(base,rel,dk_); [works.rail(base.g('rails'),np.array([(x+r['o'][0],y+r['o'][1],float(rel.at(x+r['o'][0],y+r['o'][1]))+.12) for x,y in l['line']]),l.get('h',1.),l.get('step',1.9),l.get('mat','stone')) for r in RG for l in r.get('rails',[])]; land.horizon(base,rel,R); out_=lambda Z:[land.circle(*z) if np.ndim(z)==1 and len(z)==3 else np.array(z,float) for z in Z]; fresh=land.infill(gr,cover,R,allr,[z for r in RG if not r.get('village') for z in r['z']]+[np.array(n['c'][:2])+land.circle(0,0,n['r']+10) for n in nodes if n['id'] not in along]+out_(sp.get('empty',[])),large=[x['q'] for x in B if abs(land.area(x['q']))>700 or float(x['b'].get('height') or 0)>22]) if sp.get('infill',True) else []; [x['b'].update(height=min(x['b']['height'],float(z[3]))) for x in fresh for z in low if len(z)>3 and np.hypot(*(x['q'].mean(0)-z[:2]))<z[2]]; [(land.block(occ,city,rel,x['b'],x['q'],painted(x['q'].mean(0))),allr.append(x['q'])) for x in fresh]; cnt['fill']=len(fresh); n_s=land.suburbs(base,rel,R,cover,n=sp.get('suburbs',4200)); boxes=[(n['c'],n['keep'] or n['r']*(1.6 if n['name']=='근정전' else 1.)+3) for n in nodes]
     land.outcrops(base,rel,gr,R,sp['rock']) if sp.get('rock') else None
     n_r=land.reeds(base,rel,gr,R,out_(sp['reeds']),size=sp.get('reed',1.35)) if sp.get('reeds') else 0; X_=land.plant(base,rel,gr,R,allr,cap=sp.get('trees',6500),pine=sp.get('pine',.35),keep=lambda x,y:all(np.hypot(x-c[0],y-c[1])>r for c,r in boxes) and not any(np.hypot(x-a,y-b)<r for a,b,r in sp.get('clear',[])),singles=ex['trees']+[t for l in sp.get('plant',[]) for t in standing(l)]+[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('trees',[])],cover=cover if sp.get('forest',True) else None,quiet=[z for r in RG if not r.get('village') for z in r['z']],bamboo=out_(sp.get('bamboo',[]))); o.add(base); print('built',cnt,'trees',len(X_),'reeds',n_r,'suburbs',n_s,round(time.time()-t0,1))
     # light: everything standing in the place occludes, the ground plane included

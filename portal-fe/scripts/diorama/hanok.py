@@ -189,9 +189,9 @@ def frame_of(S,t,face_letters):
         if h.floor and t.lower0:   # the upper floor runs out past the columns and is railed
             zf=t.z0+h.floor; o=co+BALC; x=cu[-1]+BALC; bx(cu[0]-.2,cu[-1]+.2,co+.02,zf-.10,zf+.14,.26,'green' if dan else 'pine'); bx(-x,x,co+BALC/2,zf+.02,zf+.12,BALC+.1,red); bx(-x,x,o,zf-.06,zf+.16,.10,red); bx(-x,x,o,zf+.72,zf+.80,.09,'green' if dan else 'pine'); bx(-x,x,o,zf+.24,zf+.50,.04,'green' if dan else 'pine')
             for u in np.linspace(-x,x,max(3,int(2*x/.62))): bx(u-.035,u+.035,o+.03,zf+.1,zf+.74,.06,red)
-        if h.core and t.lower0 and t.N==4 and len(cu)>3 and h.ny>2:
-            ci=-dims(t,k+1)[0][1]; zf=t.z0+h.floor+(.14 if h.floor else 0); n=len(cu)-3; [bay(S,t,W,g,bx,cu[i+1]+(r if i else 0),cu[i+2]-(r if i<n-1 else 0),ci,(h.core*n)[i],dan,(zf,t.zc0)) for i in range(n)]
-            for u in cu[1:-2]: lathe(g,[(r,0),(r*.95,t.zc0-zf)],10,I[red],c=q(u,ci,zf),cap=False)
+        if h.core and t.lower0 and t.N==4 and len(cu)>3 and h.ny>2 and opened(h,k,cu):
+            ci=-dims(t,k+1)[0][1]; zf=t.z0+h.floor+(.14 if h.floor else 0); cw=inner(h,k,cu); n=len(cw)-1; [bay(S,t,W,g,bx,cw[i]+(r if i else 0),cw[i+1]-(r if i<n-1 else 0),ci,(h.core*n)[i],dan,(zf,t.zc0)) for i in range(n)]
+            for u in cw[1:-1] if len(cw)==len(cu) else cu[1:-2]: lathe(g,[(r,0),(r*.95,t.zc0-zf)],10,I[red],c=q(u,ci,zf),cap=False)
         if big: tbox(g,W,cu[0]-e,cu[-1]+e,co+.03,t.zc1,t.zp,.38,'pyeong' if dan else 'pine',2.4)
         if t.kind=='mat' and k%2:   # gable wall above the tie beam
             bx(cu[0],cu[-1],co-.05,t.zc1,t.pur+.2,.06,'plaster' if dan else 'pinewall'); continue
@@ -262,6 +262,12 @@ def podium(S,t,h,W=np.eye(4)):
             for u in pos:
                 for i in range(m): z=(b+lo)*(1-(i+1)/(m+1)); box(g,(u,sg*(Y+.16+.33*i),z/2-.1-lo),(wd,.36,z+.2),0,I['stone'],T=W)
                 for s in(-1,1): Q=np.array([(0,-.1-lo),(.33*(m+.7),-.1-lo),(.33*(m+.7),.10-lo),(0,b)]); extrude(g,Q,.26,I['stone'],T=W@frame((u+s*(wd/2+.14),sg*Y,0),(0,sg,0),(1,0,0),(0,0,1)))
+def opened(h,k,cu):
+    """is this side of the hall an open or railed gallery?"""
+    return any(c in 'OR' for c in letters(h)(k,len(cu)-1))
+def inner(h,k,cu):
+    """columns the wall behind a gallery spans: up to the outer walls when the sides next to it are closed"""
+    return cu[1:-1] if any(c in 'OR' for c in letters(h)(k+1,1)) else cu
 def letters(h,all_=''):
     f=h.front or 'D'*h.nx; b=h.back or 'W'*h.nx; s=h.side or 'W'*h.ny
     if all_: f=b=s=all_
@@ -400,8 +406,8 @@ def far(h,lite=0):
                 else: quad(a,b,co,zz,zz+1.1,'brickwall' if dan else 'pinewall',0,b-a); quad(a,b,co,zz+1.1,t.zc0,'plaster' if dan else 'pinewall',0,b-a)
             if ti==0 and t.h.floor:
                 zf=t.z0+t.h.floor; x=cu[-1]+BALC; quad(-x,x,co+BALC,zf-.05,zf+.12,'red' if dan else 'pine'); quad(-x,x,co+BALC,zf+.2,zf+.78,'green' if dan else 'pine'); g.add(np.array([(-x,-co-BALC,zf+.1),(x,-co-BALC,zf+.1),(cu[-1],-co,zf+.1),(cu[0],-co,zf+.1)])@R,[[0,1,2,3]],None,I['red' if dan else 'pine']); lw=letters(t.h,t.h.below or 'D')(k,len(cu)-1); [quad(cu[i]+t.cr,cu[i+1]-t.cr,co-.02,t.z0+(.3 if lw[i]=='D' else 0),zf-.05,{'D':'door_leaf' if dan else 'door_han','G':'plank'}.get(lw[i],'plaster' if dan else 'pinewall'),0,1 if lw[i]=='D' else cu[i+1]-cu[i]) for i in range(len(cu)-1) if lw[i]!='O']
-            if ti==0 and t.h.core and len(cu)>3 and t.h.ny>2:
-                ci=-dims(t,k+1)[0][1]; n=len(cu)-3; [quad(cu[i+1],cu[i+2],ci,t.z0+t.h.floor,t.zc0,('door_leaf' if dan else 'door_han') if (t.h.core*n)[i] in'DN' else 'plaster' if dan else 'pinewall') for i in range(n)]
+            if ti==0 and t.h.core and len(cu)>3 and t.h.ny>2 and opened(t.h,k,cu):
+                ci=-dims(t,k+1)[0][1]; cw=inner(t.h,k,cu); n=len(cw)-1; [quad(cw[i],cw[i+1],ci,t.z0+t.h.floor,t.zc0,('door_leaf' if dan else 'door_han') if (t.h.core*n)[i] in'DN' else 'plaster' if dan else 'pinewall') for i in range(n)]
             w=cu[-1]-cu[0]; quad(cu[0],cu[-1],co+.1,t.zc1,t.pur+.05,('brband' if t.n else 'wingband') if dan else 'pine',0,round(w/1.6) or 1)
             if 'O' in lets or 'R' in lets: continue
         if t.N==4: box(g,(0,0,t.zc1-.1),(t.h.w-.1,t.h.d-.1,.1),0,I['dark'])

@@ -77,5 +77,13 @@
   "pumgyeseok": ["품계석", "品階石", "Rank stone", "관리들이 품계에 따라 설 자리를 표시한 돌입니다. 큰 의식 때 이 돌에 맞춰 줄을 섰습니다.", "Marks where officials of each rank stood during state ceremonies."],
   "namchang": ["남창", "南窓", "South window", "첨성대 가운데 높이에 남쪽으로 낸 네모난 창입니다. 사다리를 걸치고 이곳으로 드나들었다고 전합니다.", "A square opening halfway up Cheomseongdae, facing south. People are said to have climbed a ladder and entered through it."],
   "jeongjaseok": ["정자석", "井字石", "Interlocking top stones", "첨성대 꼭대기에 두 단으로 얹은 긴 돌입니다. 네 돌이 맞물린 모양이 우물 정(井) 자와 같아 붙은 이름입니다.", "Long stones laid in two tiers at the top of Cheomseongdae. The four stones interlock in the shape of the character 井, meaning a well."],
-  "gyogak": ["교각", "橋脚", "Bridge pier", "다리 상판을 받치는 기둥입니다. 월정교에서는 물살을 가르도록 배 모양으로 쌓은 돌 교각을 볼 수 있습니다.", "A pier that carries the deck of a bridge. At Woljeonggyo the stone piers are shaped like boats to part the current."]
+  "gyogak": ["교각", "橋脚", "Bridge pier", "다리 상판을 받치는 기둥입니다. 월정교에서는 물살을 가르도록 배 모양으로 쌓은 돌 교각을 볼 수 있습니다.", "A pier that carries the deck of a bridge. At Woljeonggyo the stone piers are shaped like boats to part the current."],
+  "seokdeung": ["석등", "石燈", "Stone lantern", "절 마당에 불을 밝히던 돌 등입니다. 가운데 불 켜는 칸에 창을 냈습니다.", "A lantern of stone that lit the temple court, with windows cut in the chamber that held the flame."],
+  "danggan": ["당간지주", "幢竿支柱", "Flagpole supports", "절에서 깃발을 걸던 긴 장대를 양옆에서 붙잡아 세운 돌기둥입니다.", "A pair of stone pillars that held up the tall pole of a temple banner."],
+  "seungtap": ["승탑", "僧塔", "Stupa", "승려의 사리나 유골을 모신 돌탑입니다. 부도라고도 합니다.", "A stone monument that holds the relics or ashes of a monk."],
+  "ssangsaja": ["쌍사자", "雙獅子", "Pair of lions", "두 마리 사자가 가슴을 맞대고 서서 앞발로 등을 받치는 모습입니다.", "Two lions standing breast to breast, holding up the lantern with their forepaws."],
+  "cheoldang": ["철당간", "鐵幢竿", "Iron banner pole", "절에서 깃발을 걸던 장대입니다. 쇠로 만든 통을 여러 개 이어 세웠습니다.", "A pole for temple banners, built of iron drums stacked one on another."],
+  "geumgang": ["금강계단", "金剛戒壇", "Ordination platform", "스님이 계율을 받는 의식을 치르는 돌단입니다. 통도사에서는 이 단에 부처의 사리를 모셨다고 전합니다.", "A stone platform where monks take their vows. At Tongdosa it is said to enshrine relics of the Buddha."],
+  "seokchuk": ["석축", "石築", "Stone retaining wall", "비탈에 평평한 마당을 만들려고 돌로 쌓은 축대입니다.", "A stone wall that holds up a level court on sloping ground."],
+ "sinro": ["신로", "神路", "Spirit way", "모신 왕과 왕비의 혼령이 다니는 길입니다. 어두운 벽돌을 깔아 사람이 걷는 길과 구분했습니다.", "The path kept for the enshrined spirits, laid in dark brick to set it apart from the way people walk."]
 }

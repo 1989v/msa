@@ -7,14 +7,14 @@ DEM=os.environ.get('DIORAMA_DEM','dem')
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=()):
-        import tifffile; s.drawn=None; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+        import tifffile; s.drawn=None; s.decks=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
             m=np.zeros(Z.shape,np.uint8); c=np.round((np.asarray(q,float)-ax[0])/step*16).astype(np.int32)[:,::-1]; cv2.fillPoly(m,[c],1,cv2.LINE_8,4); m=m.astype(float); lo=np.minimum(s.Z,op); a=gaussian_filter(m,48/step); w=np.clip(gaussian_filter(m,10/step)*2-.7,0,1); s.Z=s.Z*(1-w)+gaussian_filter(lo*m,48/step)/np.maximum(a,1e-3)*w
         s.z0=float(s.at(0,0,False)); s.Z=s.Z-s.z0
         for x,y,r,h in rise: s.Z=s.Z+h*np.exp(-(np.hypot(E-x,N-y)/r)**4)   # steps in the ground that a 30 m surface model has lost
-        for x,y,r in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+float(s.at(x,y))*f
+        for x,y,r,*h in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+(h[0] if h else float(s.at(x,y)))*f
     def raw(s,E,N):
         la=s.lat+N/110574.; lo=s.lon+E/s.ml; out=np.zeros(np.shape(la)); 
         for key in {(int(a),int(b)) for a,b in zip(np.floor(la).ravel(),np.floor(lo).ravel())}:
@@ -23,14 +23,21 @@ class Relief:
             if key not in s.img: s.img[key]=s.tf.imread(s.t[key]).astype(np.float32)
             im=s.img[key]; r=(key[0]+1-la[m])*im.shape[0]-.5; c=(lo[m]-key[1])*im.shape[1]-.5; out[m]=map_coordinates(im,[r,c],order=1,mode='nearest')
         return out
-    def at(s,x,y,_=True):
+    def at(s,x,y,deck=True):
         x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest').reshape(x.shape)
         if s.drawn is not None:
             ax,Z=s.drawn; e=ax[1]-ax[0]; m=np.maximum(np.abs(x),np.abs(y))<s.R-1; i=((x-ax[0])/e).astype(int).clip(0,len(ax)-2); j=((y-ax[0])/e).astype(int).clip(0,len(ax)-2); u,v=(x-ax[i])/e,(y-ax[j])/e; a,b,c,d=Z[i,j],Z[i+1,j],Z[i+1,j+1],Z[i,j+1]; r=np.where(m,np.where(u>=v,a+u*(b-a)+v*(c-b),a+u*(c-d)+v*(d-a)),r)
+        for q,z in s.decks if deck else ():
+            m=(x>=q[:,0].min())&(x<=q[:,0].max())&(y>=q[:,1].min())&(y<=q[:,1].max())
+            if not m.any(): continue
+            px,py=x[m],y[m]; c=np.zeros(px.shape,bool)
+            for (x0,y0),(x1,y1) in zip(q,np.roll(q,-1,0)):
+                if y0!=y1: c^=((y0>py)!=(y1>py))&(px<x0+(py-y0)*(x1-x0)/(y1-y0))
+            r=np.array(r); r[m]=np.where(c,z,r[m])
         return r if x.ndim else float(r)
     def settle(s,cell=12.):
         """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
-        ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij')))
+        ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
     def water(s,gr,cover):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)

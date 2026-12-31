@@ -1,0 +1,43 @@
+{
+ "name": "종묘",
+ "origin": {"lat": 37.5745, "lon": 126.994},
+ "precinct": ["relation/19286505"],
+ "style": "sadang",
+ "face": -90,
+ "modern": ["관리소"],
+ "extra": [{"id": "extra/gongmin", "name": "공민왕신당", "rect": [99.5, -181.5, 5.4, 5.0, 12]}],
+ "slab": [[[51.44, -263.67], [48.44, -256.67], [51.56, -255.33], [54.56, -262.33]], [[48.43, -256.65], [43.43, -244.65], [46.57, -243.35], [51.57, -255.35]], [[43.42, -244.63], [27.42, -204.63], [30.58, -203.37], [46.58, -243.37]], [[27.44, -204.67], [-16.56, -102.67], [-13.44, -101.33], [30.56, -203.33]], [[-16.4, -102.96], [-46.4, -58.96], [-43.6, -57.04], [-13.6, -101.04]], [[-46.58, -57.36], [-32.08, -21.36], [-28.92, -22.64], [-43.42, -58.64]], [[-46.25, -58.83], [-64.25, -31.83], [-61.75, -30.17], [-43.75, -57.17]], [[-64.16, -31.95], [-103.16, 16.05], [-100.84, 17.95], [-61.84, -30.05]], [[-103.46, 16.66], [-116.46, 72.66], [-113.54, 73.34], [-100.54, 17.34]], [[-116.32, 72.28], [-135.32, 107.28], [-132.68, 108.72], [-113.68, 73.72]], [[44.08, -243.08], [52.08, -235.08], [53.92, -236.92], [45.92, -244.92]], [[51.75, -235.63], [63.75, -194.63], [66.25, -195.37], [54.25, -236.37]], [[63.7, -195.0], [63.7, -176.0], [66.3, -176.0], [66.3, -195.0]], [[63.7, -176.06], [61.7, -131.06], [64.3, -130.94], [66.3, -175.94]], [[61.7, -131.0], [61.7, -117.0], [64.3, -117.0], [64.3, -131.0]], [[61.76, -116.61], [67.76, -97.61], [70.24, -98.39], [64.24, -117.39]], [[67.74, -97.68], [69.74, -89.68], [72.26, -90.32], [70.26, -98.32]], [[70.56, -91.22], [48.56, -83.22], [49.44, -80.78], [71.44, -88.78]], [[27.89, -73.55], [36.89, -51.55], [39.11, -52.45], [30.11, -74.45]], [[36.81, -51.82], [45.31, 3.18], [47.69, 2.82], [39.19, -52.18]]],
+ "works": [
+  {"id": "jm-sinro", "name": "정전 신로", "make": "spirit_way", "at": [-15.82, 12.75], "turn": -113, "on": "정전", "up": 0.77, "args": {"l": 46.6, "w": 2.4}},
+  {"id": "jm-sinro2", "name": "영녕전 신로", "make": "spirit_way", "at": [-122.8, 136.51], "turn": -119, "on": "영녕전", "up": 0.67, "args": {"l": 27.0, "w": 2.2}}
+ ],
+ "halls": {
+  "정전": {"w": 70.3, "d": 10.9, "nx": 19, "ny": 4, "at": [-1.7, 44.35], "turn": -113, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "col": 4.3, "base": 0.6, "over": 1.9, "orn": 0, "dapdo": false, "flat": [0, -34, 78], "dae": [[54.5, 58, 10, 0.75], [50, 10.8, 8.8, 0.5]], "also": [{"w": 7.4, "d": 8.7, "nx": 2, "ny": 3, "at": [33.55, 27.97], "turn": -90, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "col": 3.7, "base": 0.6, "over": 1.5, "stair": 0, "lift": 0.06}, {"w": 7.4, "d": 8.7, "nx": 2, "ny": 3, "at": [-37.97, 58.33], "turn": -90, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "col": 3.7, "base": 0.6, "over": 1.5, "stair": 0, "lift": 0.06}]},
+  "영녕전": {"w": 14.4, "d": 13.8, "nx": 4, "ny": 4, "at": [-110.0, 159.6], "turn": -119, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "lift": 0.06, "col": 4.5, "base": 0.6, "over": 1.8, "orn": 0, "dapdo": false, "dae": [[42, 40, 10.5, 0.65], [33, 12.6, 9.6, 0.45]], "also": [{"w": 21.4, "d": 11.8, "nx": 6, "ny": 4, "at": [-94.34, 150.92], "turn": -90, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "col": 3.6, "base": 0.6, "over": 1.7, "stair": 0, "lift": 0.06}, {"w": 21.4, "d": 11.8, "nx": 6, "ny": 4, "at": [-125.66, 168.28], "turn": -90, "roof": "mat", "steps": 0, "front": "O", "back": "W", "side": "W", "core": "D", "ridge": "plaster", "paint": "red", "col": 3.6, "base": 0.6, "over": 1.7, "stair": 0, "lift": 0.06}]},
+  "way/382428476": {"bays": [5, 2], "name": "정전 서월랑", "turn": -23, "front": "W", "roof": "mat", "back": "W", "side": "W", "base": 1.75, "stair": 0, "paint": "red"},
+  "way/382428479": {"bays": [5, 2], "name": "정전 동월랑", "turn": 157, "roof": "mat", "back": "O", "side": "O", "base": 1.75, "stair": 0, "front": "O", "paint": "red"},
+  "way/382428474": {"bays": [5, 2], "name": "영녕전 서월랑", "turn": -29, "front": "W", "roof": "mat", "back": "W", "side": "W", "base": 1.5, "stair": 0, "paint": "red"},
+  "way/382428480": {"bays": [5, 2], "name": "영녕전 동월랑", "turn": 151, "roof": "mat", "back": "O", "side": "O", "base": 1.5, "stair": 0, "front": "O", "paint": "red"},
+  "공신당": {"bays": [16, 1], "roof": "mat", "front": "DWDWDWDWDWDWDWDW", "back": "W", "side": "W", "base": 0.6, "paint": "red"},
+  "칠사당": {"bays": [3, 1], "roof": "mat", "front": "DDD", "back": "W", "side": "W", "base": 0.6, "paint": "red"},
+  "외대문": {"bays": [3, 2], "roof": "mat", "front": "GGG", "back": "GGG", "side": "W", "paint": "red", "base": 0.6},
+  "way/170403786": {"bays": [3, 2], "roof": "mat", "front": "GGG", "back": "GGG", "side": "W", "paint": "red", "name": "정전 남신문"},
+  "way/170403796": {"bays": [3, 2], "roof": "mat", "front": "GGG", "back": "GGG", "side": "W", "paint": "red", "name": "영녕전 남신문"},
+  "way/170403781": {"bays": [3, 2], "roof": "mat", "front": "GGG", "back": "GGG", "side": "W", "paint": "red", "name": "정전 동문", "turn": -23},
+  "way/382428482": {"bays": [1, 1], "roof": "mat", "front": "G", "back": "G", "side": "W", "paint": "red", "name": "정전 서문", "turn": 157},
+  "way/382428477": {"bays": [3, 1], "roof": "mat", "front": "GGG", "back": "GGG", "side": "W", "paint": "red", "name": "영녕전 동문", "turn": -29},
+  "way/382428478": {"bays": [1, 1], "roof": "mat", "front": "G", "back": "G", "side": "W", "paint": "red", "name": "영녕전 서문", "turn": 151},
+  "way/170403806": {"bays": [4, 2], "name": "수복방", "roof": "mat", "turn": 157, "front": "DDDD", "back": "W", "side": "W", "base": 0.6, "paint": "red"},
+  "way/382428481": {"bays": [3, 2], "name": "영녕전 제기고", "roof": "mat", "turn": 151, "front": "GGG", "back": "W", "side": "W", "base": 0.6, "paint": "red"},
+  "way/170403813": {"bays": [3, 2], "name": "어재실", "roof": "pal", "front": "DOD", "back": "N", "side": "N", "base": 0.8, "paint": "red"},
+  "way/382428475": {"bays": [4, 2], "name": "세자재실", "roof": "pal", "turn": 161, "front": "DDOD", "back": "N", "side": "N", "base": 0.6, "paint": "red"},
+  "way/170403783": {"bays": [4, 2], "name": "어목욕청", "roof": "pal", "turn": -20, "front": "DDDD", "back": "W", "side": "W", "base": 0.6, "paint": "red"},
+  "way/382428484": {"bays": [1, 1], "roof": "mat", "name": "재궁 정문", "front": "G", "back": "G", "side": "W", "stair": 0, "paint": "red"},
+  "전사청": {"name": "전사청", "wings": [{"bays": [7, 2], "roof": "pal", "turn": 162, "front": "DDDOODD", "back": "W", "side": "W", "base": 0.6, "paint": "red"}, {"bays": [5, 1], "roof": "mat", "turn": 72, "front": "GGGGG", "back": "W", "side": "W", "base": 0.5, "paint": "red"}, {"bays": [5, 1], "roof": "mat", "turn": -108, "front": "DDDDD", "back": "W", "side": "W", "base": 0.5, "paint": "red"}], "paint": "red"},
+  "way/170403785": {"bays": [3, 2], "name": "전사청 안채", "roof": "mat", "front": "DDD", "back": "W", "side": "W", "base": 0.5, "turn": -18, "paint": "red"},
+  "향대청": {"bays": [9, 2], "roof": "pal", "turn": -168, "front": "DDDOOODDD", "back": "N", "side": "N", "base": 0.7, "paint": "red"},
+  "way/170403799": {"bays": [11, 1], "name": "향대청 행각", "roof": "mat", "turn": -168, "front": "WWWWWGWWWWW", "back": "DDDDDGDDDDD", "side": "W", "base": 0.5, "paint": "red"},
+  "공민왕신당": {"name": "망묘루", "wings": [{"bays": [7, 2], "roof": "pal", "front": "DDDOORR", "back": "D", "side": "D", "base": 0.6, "paint": "red"}], "paint": "red"},
+  "extra/gongmin": {"bays": [1, 1], "roof": "mat", "front": "D", "back": "W", "side": "W", "base": 0.5, "paint": "red"}
+ }
+}

@@ -1,0 +1,58 @@
+[{
+ "name": "해인사",
+ "origin": {"lat": 35.8005261029, "lon": 128.0970984167},
+ "precinct": ["way/404193034"],
+ "style": "sa",
+ "soil": true,
+ "face": -148.0,
+ "level": [[152.6, 122.84, 44, 21.4], [10.13, 14.94, 16, 0.8]],
+ "decks": [{"ring": [[7.69, 40.54], [28.89, 6.62], [40.76, 14.04], [19.57, 47.96]], "z": 3.6, "wall": "field"}, {"ring": [[2.87, 74.68], [49.51, 0.05], [89.36, 24.95], [42.73, 99.58]], "z": 5.8, "wall": "field"}, {"ring": [[42.73, 99.58], [90.69, 22.83], [125.46, 44.56], [77.5, 121.31]], "z": 9.6, "wall": "field"}, {"ring": [[74.59, 125.97], [124.4, 46.26], [155.01, 65.39], [105.2, 145.1]], "z": 14.6, "wall": "field"}, {"ring": [[109.44, 138.32], [147.59, 77.26], [192.88, 105.56], [154.73, 166.62]], "z": 20.2, "wall": "field"}],
+ "walls": [{"line": [[127.65, 110.31], [110.27, 138.13], [154.54, 165.79], [192.05, 105.75], [147.79, 78.09], [130.3, 106.07]], "h": 1.9}],
+ "works": [
+  {"id": "his-s0", "name": "", "make": "stairs", "at": [18.84, 22.51], "turn": -148.0, "z": 3.6, "clear": false, "args": {"w": 4.0, "h": 2.6}},
+  {"id": "his-s1", "name": "", "make": "stairs", "at": [30.71, 29.93], "turn": -148.0, "z": 5.8, "clear": false, "args": {"w": 4.0, "h": 2.2}},
+  {"id": "his-s2", "name": "", "make": "stairs", "at": [55.89, 78.33], "turn": -148.0, "z": 9.6, "clear": false, "args": {"w": 3.2, "h": 3.8}},
+  {"id": "his-s3", "name": "", "make": "stairs", "at": [76.03, 46.1], "turn": -148.0, "z": 9.6, "clear": false, "args": {"w": 3.2, "h": 3.8}},
+  {"id": "his-s4", "name": "", "make": "stairs", "at": [99.73, 85.55], "turn": -148.0, "z": 14.6, "clear": false, "args": {"w": 4.2, "h": 5.0}},
+  {"id": "his-s5", "name": "", "make": "stairs", "at": [88.81, 103.02], "turn": -148.0, "z": 14.6, "clear": false, "args": {"w": 2.6, "h": 5.0}},
+  {"id": "his-s6", "name": "", "make": "stairs", "at": [112.13, 65.71], "turn": -148.0, "z": 14.6, "clear": false, "args": {"w": 2.6, "h": 5.0}},
+  {"id": "his-s7", "name": "팔만대장경으로 오르는 계단", "make": "stairs", "at": [128.33, 107.91], "turn": -148.0, "z": 20.2, "clear": false, "args": {"w": 2.8, "h": 5.6}},
+  {"id": "his-pagoda", "name": "해인사 정중삼층석탑", "make": "pagoda", "at": [82.43, 74.74], "turn": -148.0, "args": {"base": [[4.3, 0.3], [3.6, 0.7], [3.8, 0.15], [3.0, 1.0], [3.2, 0.16]], "body": [[1.7, 1.35], [1.42, 0.5], [1.2, 0.45]], "roof": [2.9, 2.5, 2.1], "t": 0.2, "rise": 0.4, "steps": 5, "finial": 1.15}},
+  {"id": "his-lantern", "name": "해인사 석등", "make": "lantern", "at": [75.22, 70.24], "turn": -148.0, "args": {"h": 3.1}}
+ ],
+ "halls": {
+  "대적광전": {"bays": [5, 4], "roof": "pal", "steps": 3, "orn": 3, "front": "DDDDD", "back": "W", "side": "N", "base": 1.0, "col": 4.8},
+  "대비로전": {"bays": [3, 3], "roof": "pal", "steps": 2, "front": "DDD", "back": "W", "side": "W", "base": 0.9, "square": true},
+  "명부전": {"bays": [3, 2], "roof": "mat", "steps": 0, "front": "DDD", "back": "W", "side": "W", "base": 0.7},
+  "구광루": {"bays": [7, 3], "roof": "pal", "steps": 0, "front": "D", "back": "D", "side": "W", "floor": 2.9, "below": "W", "col": 6.2, "base": 0.4, "stair": 0},
+  "해탈문": {"bays": [3, 2], "roof": "mat", "front": "WOW", "back": "WOW", "side": "W", "base": 0.4},
+  "봉황문": {"bays": [3, 2], "roof": "mat", "front": "WOW", "back": "WOW", "side": "W", "base": 0.3, "square": true},
+  "일주문": {"bays": [1, 1], "roof": "mat", "steps": 3, "front": "O", "back": "O", "side": "O", "podium": false, "base": 0.2, "col": 4.2, "over": 1.5, "stair": 0},
+  "종각": {"bays": [3, 2], "name": "범종각", "roof": "pal", "steps": 1, "front": "R", "back": "R", "side": "R", "col": 3.8},
+  "way/1512014366": {"bays": [15, 2], "name": "장경판전 수다라장", "roof": "woo", "steps": 0, "paint": "plain", "front": "V", "back": "V", "side": "W", "base": 0.6},
+  "way/1512014367": {"bays": [15, 2], "name": "장경판전 법보전", "roof": "woo", "steps": 0, "paint": "plain", "front": "V", "back": "V", "side": "W", "base": 0.6},
+  "way/1512014368": {"bays": [2, 1], "name": "장경판전 서사간판전", "roof": "mat", "steps": 0, "paint": "plain", "front": "V", "back": "W", "side": "W", "base": 0.4},
+  "way/1512014369": {"bays": [2, 1], "name": "장경판전 동사간판전", "roof": "mat", "steps": 0, "paint": "plain", "front": "V", "back": "W", "side": "W", "base": 0.4},
+  "way/1512014375": {"bays": [1, 1], "name": "장경판전 보안문", "roof": "mat", "steps": 0, "front": "O", "back": "O", "side": "W", "podium": false, "base": 0.1, "stair": 0},
+  "독성각": {"bays": [3, 1], "roof": "mat", "front": "DDD", "back": "W", "side": "W"},
+  "보경당": {"turn": 122},
+  "관음전": {"turn": 122},
+  "궁현당": {"turn": -58},
+  "way/377549964": {"turn": 122},
+  "way/377549973": {"turn": 122}
+ }
+}
+,{
+ "name": "해인사 암자",
+ "origin": {"lat": 35.8005261029, "lon": 128.0970984167},
+ "around": [[35.8005261029, 128.0970984167, 330]],
+ "style": "sa",
+ "soil": false,
+ "halls": {
+  "일주문": {"bays": [1, 1], "roof": "mat", "steps": 3, "front": "O", "back": "O", "side": "O", "podium": false, "base": 0.2, "col": 4.2, "over": 1.5, "stair": 0},
+  "용탑선원": {"bays": [5, 3], "roof": "pal", "steps": 1, "front": "DDDDD", "back": "W", "side": "W"},
+  "칠불보궁": {"bays": [5, 2], "roof": "pal", "steps": 1, "front": "DDDDD", "back": "W", "side": "W"}
+ },
+ "face": -148.0
+}
+]

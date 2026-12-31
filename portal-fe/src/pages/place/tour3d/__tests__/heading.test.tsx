@@ -188,7 +188,7 @@ it('prioritizes Geunjeongjeon over nearby terraces when facing north in the pala
 it('keeps Changgyeonggung greenhouse guidance active inside a square crop corner', async () => {
   const { sites, matchingSite } = await import('../catalogue');
   const { insideMap, distanceBearing, localMeters } = await import('../location');
-  const palace = sites.find((site) => site.title === '창경궁')!;
+  const palace = { ...sites.find((site) => site.title === '창경궁')!, radius: 450, center: undefined };
   const greenhouse = palace.points.find((point) => point.title.includes('대온실'))!;
   expect(greenhouse).toBeDefined();
   expect(distanceBearing(greenhouse, palace).distance).toBeGreaterThan(palace.radius);
