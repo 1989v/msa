@@ -93,17 +93,20 @@ def newel(h=1.02,w=.36,beast=True,mat='granite'):
     if beast: box(m,(0,0,h+.04),(w*1.1,w*1.1,.08),0,I[mat],.5); [ball(m,c,r,mat,k,8) for c,r,k in(((0,.05,h+.24),.16,(.95,1.1,1.1)),((0,-.05,h+.33),.13,(.95,.9,1.1)),((0,-.12,h+.49),.125,(1.,1.,.95)),((0,-.24,h+.46),.06,(1.1,1.,.8)),((-.09,-.18,h+.13),.055,(1,1,1.6)),((.09,-.18,h+.13),.055,(1,1,1.6)))]
     else: q=np.array([(sx*w*.45,sy*w*.45,h) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]+[(0,0,h+.17)]); m.add(q,[[i,(i+1)%4,4] for i in range(4)],None,I[mat],.6)
     return m
+def stump(g,x,y,z,w,h,m,top=None):
+    """plain four-sided post for the far models"""
+    k=w/2; V=np.array([(sx*k+x,sy*k+y,z+q) for q in(0,h) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]); g.add(V,[[i,(i+1)%4,4+(i+1)%4,4+i] for i in range(4)]+[[4,5,6,7]],None,I[m],.5)
 def balustrade(S,g,path,ends=(True,True),step=1.95,group=5,lite=False,mat='granite',beast=True,flip=False):
     """round stone rail on lotus stubs between posts with beasts on them. path: [x, y, z], outside on the right hand of its direction"""
     from sights import rod
     path=np.asarray(path,float)
     for n,f in(('lotus',lambda:stub(mat)),('beastpost',lambda:newel(mat=mat))): S.lib.setdefault(n+mat,('m',f()))
     for i,(p,q) in enumerate(zip(path[:-1],path[1:])):
-        L=np.linalg.norm(q-p); u=(q-p)/L; k=max(1,int(round(L/(step*group)))); n=k*group if L>step*group*.6 else max(1,int(round(L/step))); X=np.linspace(0,1,n+1); o=np.array([-u[1],u[0],0]); W=lambda c:frame(c,u,o,(0,0,1)); rod(g,p+[0,0,.67],q+[0,0,.67],.095,mat,5 if lite else 8)
+        L=np.linalg.norm(q-p); u=(q-p)/L; k=max(1,int(round(L/(step*group)))); n=k*group if L>step*group*.6 else max(1,int(round(L/step))); X=np.linspace(0,1,n+1); o=np.array([-u[1],u[0],0]); W=lambda c:frame(c,u,o,(0,0,1)); rod(g,p+[0,0,.67],q+[0,0,.67],.095,mat,4 if lite else 8)
         for j,x in enumerate(X):
             post=j%group==0 and (0<j<n or j==0 and (i>0 or ends[0]) or j==n and i==len(path)-2 and ends[1])
             if j==n and i<len(path)-2: continue
-            if post and beast: S.put('beastpost'+mat,[W(p+(q-p)*x)]) if not lite else box(g,(*(p+(q-p)*x)[:2],(p+(q-p)*x)[2]+.72),(.36,.36,1.44),0,I[mat],.5)
+            if post and beast: S.put('beastpost'+mat,[W(p+(q-p)*x)]) if not lite else stump(g,*(p+(q-p)*x),.36,1.44,mat)
             elif 0<j<n and not lite: S.put('lotus'+mat,[W(p+(q-p)*x)])
             elif 0<j<n: box(g,(*(p+(q-p)*x)[:2],(p+(q-p)*x)[2]+.29),(.32,.26,.58),0,I[mat],.5)
 def course(g,W,x0,x1,z0,z1,p,mat,R,unit=1.9,y=0.):
@@ -160,13 +163,13 @@ def clad(g,W,P,y=-.012,h=.44,ln=(.75,1.35),mat='oldgranite',seed=1,gap=.007,hole
 def cheek(g,x,w,P,lo,mat='oldgranite',cap='granite',lift=.14,face=0,seed=1):
     """solid side of a stair under the line P [(y, z)] with a sloping coping, w thick and centred on x; face: the side (-1 or 1) that shows its blocks"""
     P=np.asarray(P,float); W=frame((x,0,0),(0,1,0),(-1,0,0),(0,0,1)); B=np.r_[[(P[0,0],lo)],[(P[-1,0],lo)],P[::-1]+[0,lift-.12]]; extrude(g,B,w,I[mat],T=W); face and clad(g,frame((x+face*w/2,0,0),(0,face,0),(-face,0,0),(0,0,1)),(B*[face,1])[::face],seed=seed)
-    for a,b in zip(P[:-1],P[1:]): L=np.linalg.norm(b-a); c,s=(b-a)/L; n=max(1,int(round(L/1.7))); [box(g,(0,0,0),(w+.10,L/n-.008,.14),0,I[cap],.3+.5*((i*7)%5)/5,T=frame((x,*(a+(b-a)*(i+.5)/n+np.array([-s,c])*(lift-.07))),(1,0,0),(0,c,s),(0,-s,c))) for i in range(n)]
+    for a,b in zip(P[:-1],P[1:]): L=np.linalg.norm(b-a); c,s=(b-a)/L; n=max(1,int(round(L/1.7))) if face else 1; [box(g,(0,0,0),(w+.10,L/n-.008,.14),0,I[cap],.3+.5*((i*7)%5)/5,T=frame((x,*(a+(b-a)*(i+.5)/n+np.array([-s,c])*(lift-.07))),(1,0,0),(0,c,s),(0,-s,c))) for i in range(n)]
 def handrail(S,g,x,P,lite=False,posts=(True,True),mat='granite',lift=.14,tall=1.28):
     """sloping round rail over a stair side on leaning lotus stubs, square posts with pointed heads at its ends"""
     from sights import rod
-    a,b=(np.array([x,y,z+lift]) for y,z in P); S.lib.setdefault('stairpost'+mat,('m',newel(tall,.40,False,mat))); L=np.linalg.norm(b-a); rod(g,a+[0,0,.70],b+[0,0,.70],.10,mat,5 if lite else 8); k=max(1,int(round(L/1.35)))-1
+    a,b=(np.array([x,y,z+lift]) for y,z in P); S.lib.setdefault('stairpost'+mat,('m',newel(tall,.40,False,mat))); L=np.linalg.norm(b-a); rod(g,a+[0,0,.70],b+[0,0,.70],.10,mat,4 if lite else 8); k=max(1,int(round(L/1.35)))-1
     for p,o in zip((a,b),posts):
-        if o: S.put('stairpost'+mat,[T((p[0],p[1],p[2]-.06))]) if not lite else box(g,(p[0],p[1],p[2]+tall/2),(.4,.4,tall),0,I[mat],.5)
+        if o: S.put('stairpost'+mat,[T((p[0],p[1],p[2]-.06))]) if not lite else stump(g,*p,.4,tall,mat)
     if lite: return
     m=stub(mat,8); s=(b-a)[2]/(b-a)[1]
     for i in range(k): c=a+(b-a)*(i+1)/(k+1); W=np.array([[0,1.05,0,c[0]],[1.,0,0,c[1]],[s,0,1.03,c[2]],[0,0,0,1.]]); W[:,0]*=-1; g.merge(m,W)
@@ -215,6 +218,10 @@ def middlestair(S,g,lite,y1,z0,z1,n,half=2.72,side=.40,run=.33):
     R=np.random.default_rng(9); h=(z1-z0)/n; y0=y1-run*(n-1); treads(g,-half+side,half-side,y0,z0,n,h,run,R,lite)
     for s in(-1,1): x=s*(half-side/2); cheek(g,x,side,[(y0-.05,z0+.10),(y1+.1,z1+.10)],z0-.2,face=0 if lite else s,seed=3+s); handrail(S,g,x,((y0+.05,z0+.12),(y1,z1+.10)),lite)
 # ---------------------------------------------------------------- the terraces
+def pinerow(at,**k):
+    """garden pines that share one trained form. at: [x, y, height, turn, size]"""
+    from dongnim import spreadpine
+    S=H.Scene(); S.lib['lowpine']=('works',spreadpine([[0,0,.05,0,1]],**k)[0].m['b']); S.put('lowpine',[T((x,y,z-.05),rz=np.radians(t),s=(q,q,q)) for x,y,z,t,q in at]); x,y,z=at[0][:3]; stump(S.g('b'),x,y,z-.3,.05,.05,'bark'); return S,None,[]
 def drape(S,rel,q,mat,cell=2.,up=.06):
     """thin cover over the land whose outline is cut exactly along the ring, with a skirt down into the ground; for lawns and paving that meet at a kerb"""
     from shapely.geometry import Polygon,box as rect
@@ -326,4 +333,4 @@ def _blocks(lite,blocks,teeth,words,rails):
 def wings(blocks,teeth=(),words=(),rails=()):
     """group of flat-roofed blocks with slab walls, saw-tooth roof lights, raised lettering and tube rails"""
     return _blocks(True,blocks,teeth,words,rails),_blocks(False,blocks,teeth,words,rails),[]
-MAKE=dict(highhall=highhall,terraces=terraces,westwing=westwing,wings=wings)
+MAKE=dict(pinerow=pinerow,highhall=highhall,terraces=terraces,westwing=westwing,wings=wings)
