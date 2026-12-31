@@ -211,9 +211,8 @@ def villa_main(lite=False):
     lite or [lathe(g,[(.06,zt-.60),(.06,zt-.575)],8,I['bloomw'],c=(x,y,0)) for x in np.linspace(a+1.8,b-1.8,4) for y in np.linspace(c+.8,e-1.4,5)]
     # steps, beds, stair and fountain
     for i in range(4): block(g,-17.9+.28*i,-11.8-.28*i,-14.15+.36*i,-11.9,LAWN-.2+.125*i,LAWN+.125*(i+1),G,G)
-    planter(g,-22.6,-16.75,-13.1,-12.02,.27,lite,R); planter(g,-12.9,-6.9,-13.1,-12.02,.27,lite,R); planter(g,3.5,11.4,-11.95,-10.32,.30,lite,R,size=(.38,.58),seed_mix=.3); planter(g,-24.3,-23.10,-6.,2.,.27,lite,R)
     block(g,-5.2,3.4,-12.4,-7.5,LAWN-.3,.0,G,G); [block(g,-5.0,3.3,-12.4-.36*(3-i),-12.3,LAWN-.2,LAWN+.125*(i+1),G,G) for i in range(3)]
-    stair(S,g,lite); fountain_(S,g,lite); A=np.radians(np.linspace(196,338,12 if lite else 30)); hedge(g,np.c_[-.6+np.cos(A)*5.75,-17.2+np.sin(A)*5.75],1.15,.72,lite,R); hedge(g,[(-8.9,-15.2),(-7.6,-15.35),(-6.3,-15.6),(-5.6,-16.4)],1.5,.85,lite,R)
+    stair(S,g,lite); fountain_(S,g,lite)
     return S
 def crazy(g,line_,w,lite,seed=4,size=.62,z=LAWN,bed='sand'):
     """path of irregular flat stones with narrow joints on a bed of sand"""
@@ -288,17 +287,24 @@ def court(S,g,lite,R):
     for a in(.6,1.5,2.5,3.5,5.6): e=m0+np.array([np.cos(a)*1.0,np.sin(a)*1.0])*6.; q=np.array(B.exterior.interpolate(B.exterior.project(__import__('shapely').Point(e))).coords[0]); d=(m0-q)/np.linalg.norm(m0-q); bench(g,*(q-d*.75),np.arctan2(d[1],d[0])+np.pi/2,LAWN+.05)
     for x0,y0,a in((20.6,20.4,.5),(-13.4,34.,1.)):
         for j in range(16 if lite else 46): b=R.uniform(0,6.283); s=np.sqrt(R.random()); w=R.uniform(.34,.60); S.put('azalea' if j%4 else 'azalea2',[T((x0+np.cos(a)*np.cos(b)*s*3.4-np.sin(a)*np.sin(b)*s*1.3,y0+np.sin(a)*np.cos(b)*s*3.4+np.cos(a)*np.sin(b)*s*1.3,LAWN-.03),rz=b)@np.diag([w,w,w*1.25,1.])])
-def garden(lite=False):
-    """paths round the lawn: irregular paving between roped posts, stepping stones to the arcade, lanterns, and the paved ring at the entrance"""
+def beds(lite,porch=False):
+    """what is planted along the front, or round the porch: files of their own beside the villa"""
     from presidents import bushes
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(7)
+    if porch: bushes(S,lite,R); court(S,g,lite,R); return S
+    planter(g,-22.6,-16.75,-13.1,-12.02,.27,lite,R); planter(g,-12.9,-6.9,-13.1,-12.02,.27,lite,R); planter(g,3.5,11.4,-11.95,-10.32,.30,lite,R,size=(.38,.58),seed_mix=.3); planter(g,-24.3,-23.10,-6.,2.,.27,lite,R)
+    A=np.radians(np.linspace(196,338,12 if lite else 30)); hedge(g,np.c_[-.6+np.cos(A)*5.75,-17.2+np.sin(A)*5.75],1.15,.72,lite,R); hedge(g,[(-8.9,-15.2),(-7.6,-15.35),(-6.3,-15.6),(-5.6,-16.4)],1.5,.85,lite,R); return S
+def garden(lite=False):
+    """paths round the lawn: irregular paving between roped posts, stepping stones to the arcade and lanterns"""
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(12); a=M(); lathe(a,[(.058,-.25),(.058,.70)],6 if lite else 9,I['bogwood']); lathe(a,[(.064,.66),(.064,.72),(.045,.735),(0,.74)],6 if lite else 9,I['metal']); S.lib['stake']=('works',a)
     for i,w in enumerate(WAYS):
         p=smooth(w,2); crazy(g,p,2.3,lite,4+i); [stakes(S,g,p,lite,off=s*1.65) for s in(-1,1)]
     q=smooth([(3.,-13.2),(9.,-13.6),(15.,-15.2),(21.,-17.2),(25.5,-18.)],2); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
     crazy(g,q,1.25,lite,21,.56,LAWN,None); myrtle(S,g,(-7.2,-16.7),lite)
     for _ in range(260 if lite else 2600): a=R.uniform(0,6.283); s=np.sqrt(R.random())*2.7; tuft(g,(-23.6+np.cos(a)*s,-16.3+np.sin(a)*s*.85,LAWN+.07+.05*R.random()),.17 if lite else .075,'sprig',R)   # ground cover round the quince
-    bushes(S,lite,R); court(S,g,lite,R); [snow_lantern(g,x,y) for x,y in((-37.4,9.5),(-40.6,24.0),(-29.6,-6.0))]; return S
+    [snow_lantern(g,x,y) for x,y in((-37.4,9.5),(-40.6,24.0),(-29.6,-6.0))]; return S
 def garden_(): return garden(True),garden(),[]
+def beds_(porch=False): return beds(True,porch),beds(False,porch),[]
 PARTS=lambda:[pt('dressedarch',-14.81,-12.1,4.33),pt('ledgerstone',-9.6,-12.05,3.5),pt('glazedtile',-13,-10.6,7.95),pt('stonetower',2.05,-10.35,9.2),pt('roundcolumns',18.8,-10.25,1.5),pt('portecochere',-.4,20.95,3.3,(0,1.,0)),pt('fountain',-.6,-17.6,2.6)]
 def villa_(): return villa_main(True),villa_main(),PARTS()
-MAKE={'cheongnam_villa':villa_,'cheongnam_garden':garden_}
+MAKE={'cheongnam_villa':villa_,'cheongnam_garden':garden_,'cheongnam_beds':beds_}
