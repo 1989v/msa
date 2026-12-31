@@ -92,7 +92,9 @@ def regions(lat,lon,R,ex):
     for f in sorted(os.listdir(f'{ROOT}/regions')):
         r=json.load(open(f'{ROOT}/regions/{f}'))
         for r in(r if isinstance(r,list) else [r]):
-            o=r.get('origin') or dict(lat=lat,lon=lon); dx,dy=(o['lon']-lon)*k,(o['lat']-lat)*110574; r['o']=(dx,dy); z=[np.array(q,np.float32)+np.float32([dx,dy]) for q in r.get('zones',[])]; z+=[q for i in r.get('precinct',[]) for q in own.get(i,[])]
+            o=r.get('origin') or dict(lat=lat,lon=lon); dx,dy=(o['lon']-lon)*k,(o['lat']-lat)*110574; r['o']=(dx,dy)
+            if 1<np.hypot(dx,dy)<100: raise ValueError(f"{r['name']}: origin is {dx:.1f},{dy:.1f} m away from this place; copy it from tours/<site id>.json")
+            z=[np.array(q,np.float32)+np.float32([dx,dy]) for q in r.get('zones',[])]; z+=[q for i in r.get('precinct',[]) for q in own.get(i,[])]
             for la,lo,rad in r.get('around',[]): t=np.linspace(0,2*np.pi,33)[:-1]; z.append(np.float32(np.c_[(lo-lon)*k+rad*np.cos(t),(la-lat)*110574+rad*np.sin(t)]))
             if any((q.max(0)>-R).all() and (q.min(0)<R).all() for q in z): r['z']=z; out.append(r)
     return out

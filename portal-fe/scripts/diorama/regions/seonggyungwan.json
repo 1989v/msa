@@ -1,0 +1,28 @@
+{
+ "name": "성균관",
+ "origin": {"lat": 37.58549, "lon": 126.99671},
+ "precinct": ["way/430182901"],
+ "style": "sadang",
+ "soil": true,
+ "face": -77.5,
+ "level": [[-76, 42, 40, 3.4], [-58, -28, 46, 1.0], [-27, 58, 18, 2.6]],
+ "decks": [{"ring": [[-87.42, 57.19], [-71.6, 60.69], [-73.72, 70.26], [-89.54, 66.75]], "z": 4.35, "wall": "ashlar"}],
+ "walls": [{"line": [[-125, 76.9], [-62, 90.1], [-58.8, 78.9], [-22.4, 87.4], [-11.5, 37], [-33.3, 31.8], [-9, -63.1], [-72.8, -72.4], [-88.1, -64.9], [-128.9, 2.8], [-111.3, 8.9], [-125, 76.9]], "h": 2.6}, {"line": [[-103.54, 3.18], [-37.15, 17.9]], "h": 2.4}],
+ "slab": [[[-61.44, -21.29], [-59.1, -20.77], [-51.61, -54.56], [-53.95, -55.08]]],
+ "works": [
+  {"id": "skk-st1", "name": "명륜당 앞 계단", "make": "stairs", "at": [-83.81, 57.99], "turn": -77.5, "args": {"w": 2.2, "h": 0.95}, "z": 4.35},
+  {"id": "skk-st2", "name": "명륜당 앞 계단", "make": "stairs", "at": [-75.21, 59.89], "turn": -77.5, "args": {"w": 2.2, "h": 0.95}, "z": 4.35}
+ ],
+ "trees": [[-73, -47, "broadleaved", 1.6], [-46, -41, "broadleaved", 1.6], [-80, -14, "needleleaved", 1.1], [-47, -8, "needleleaved", 1.1], [-118, 22, "broadleaved", 1.1], [-56, 84, "broadleaved", 1.2]],
+ "halls": {
+  "명륜당": {"w": 12.9, "d": 10.2, "nx": 3, "ny": 3, "at": [-83.06, 74.95], "turn": -77.5, "roof": "mat", "steps": 1, "over": 1.7, "orn": 0, "front": "DDD", "back": "DDD", "side": "W", "base": 1.25, "col": 4.1, "also": [{"w": 13.2, "d": 7.2, "nx": 3, "ny": 2, "at": [-96.09, 72.06], "turn": -77.5, "roof": "pal", "steps": 0, "over": 1.4, "orn": 0, "front": "DDD", "back": "W", "side": "W", "base": 1.0, "col": 3.2}, {"w": 13.2, "d": 7.2, "nx": 3, "ny": 2, "at": [-70.03, 77.84], "turn": -77.5, "roof": "pal", "steps": 0, "over": 1.4, "orn": 0, "front": "DDD", "back": "W", "side": "W", "base": 1.0, "col": 3.2}]},
+  "대성전": {"bays": [5, 4], "roof": "pal", "steps": 2, "orn": 3, "front": "O", "back": "W", "side": "W", "core": "D", "base": 0.8, "col": 4.3, "dapdo": false, "flat": [0, -22, 46], "dae": [[14.6, 19.5, 10.6, 1.35]]},
+  "동재": {"bays": [18, 2], "paint": "red", "roof": "mat", "steps": 0, "turn": 12.5, "front": "DDDDDDDDDDDDDDDDDD", "back": "NNNNNNNNNNNNNNNNNN", "side": "W", "base": 0.7},
+  "서재": {"bays": [18, 2], "paint": "red", "roof": "mat", "steps": 0, "turn": -167.5, "front": "DDDDDDDDDDDDDDDDDD", "back": "NNNNNNNNNNNNNNNNNN", "side": "W", "base": 0.7},
+  "동무": {"bays": [11, 2], "roof": "mat", "steps": 0, "paint": "red", "turn": -167.5, "front": "O", "back": "W", "side": "W", "core": "D", "base": 0.8},
+  "서무": {"bays": [11, 2], "roof": "mat", "steps": 0, "paint": "red", "turn": 12.5, "front": "O", "back": "W", "side": "W", "core": "D", "base": 0.8},
+  "신삼문": {"bays": [3, 2], "roof": "mat", "steps": 0, "front": "GGG", "back": "GGG", "side": "W", "base": 0.6},
+  "way/430187807": {"bays": [5, 1], "name": "동삼문", "roof": "mat", "steps": 0, "turn": 12.5, "front": "WGGGW", "back": "WGGGW", "side": "W", "base": 0.4},
+  "진사식당": {"paint": "red", "wings": [{"bays": [11, 2], "front": "DDDDDDDDDDD", "back": "W", "side": "W", "turn": 192.5}, {"bays": [11, 2], "front": "DDDDDDDDDDD", "back": "W", "side": "W", "turn": 12.5}]}
+ }
+}

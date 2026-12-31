@@ -16,7 +16,7 @@ def main(sid,out=None,box=None):
     for l in ex['lines']:
         if l['kind'] in('wall','city_wall'): cv2.polylines(im,[px(l['line'])],False,(90,90,200),2)
         elif l['kind'] in('stream','bridge'): cv2.polylines(im,[px(l['line'])],False,(230,150,40),2)
-    n=0; rows=[]
+    print('origin',json.dumps(d['origin'])); n=0; rows=[]
     for b in sorted(d['buildings'],key=lambda b:(-land.ring(b['ring'])[:,1].mean())):
         q=land.ring(b['ring'])[:-1]; c=q.mean(0); r=next((r for r in RG if any(inside(z,c) for z in r['z'])),None)
         if not(x0<c[0]<x1 and y0<c[1]<y1): continue

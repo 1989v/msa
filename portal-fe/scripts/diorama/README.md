@@ -93,7 +93,7 @@ node stale.mjs ../../public/dioramas/packs ../../src/pages/place/tour3d/diorama/
 | 키 | 뜻 |
 |---|---|
 | `precinct` `zones` `around` | 구역의 범위. 지도에 있는 경계, 직접 그린 고리, `[위도, 경도, 반지름]` |
-| `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다 |
+| `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다. `plan.py` 가 출력하는 값을 그대로 쓴다. `sites.json` 의 좌표와 다를 수 있다 |
 | `style` `face` `soil` `modern` `skip` | 궁궐·절·사당·민가, 건물이 보는 쪽(도, 남쪽이 -90), 흙마당인지, 현대 건물, 뺄 것 |
 | `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `floor` `below`(누마루와 그 아래), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
 | `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림, W 벽, V 살창). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |

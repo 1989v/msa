@@ -1,0 +1,36 @@
+{
+ "name": "내소사",
+ "origin": {"lat": 35.617207, "lon": 126.587255},
+ "around": [[35.617746, 126.587366, 135]],
+ "style": "sa",
+ "soil": true,
+ "face": -63.0,
+ "yard": [[[36, -44], [8, -58], [-22, -24], [-36, -6], [-58, 6], [-66, 34], [-88, 48], [-86, 64], [-46, 60], [-34, 72], [-12, 82], [4, 84], [14, 124], [36, 126], [50, 112], [48, 60], [66, 46], [80, -4], [72, -22], [50, -36]]],
+ "level": [[6, 46, 17, 2.6], [-39, 16, 14, 3.2], [-6, 16, 13, 1.0], [4, -8, 16, -0.3], [41, 34, 12, -2.2], [25, 18, 10, -1.4], [43, -40, 14, -4.5], [-56, 37, 10, 8.2]],
+ "decks": [{"ring": [[-19.86, 15.82], [0.64, 26.26], [-9.58, 46.31], [-30.07, 35.87]], "z": 3.2, "wall": "field"}, {"ring": [[-29.18, 36.32], [-8.69, 46.77], [-17.54, 64.14], [-38.03, 53.7]], "z": 6.4, "wall": "field"}],
+ "walls": [{"line": [[36.5, -44.4], [10, -59], [-20, -64]], "h": 2.0}, {"line": [[49.7, -36.6], [78, -20], [86, 4]], "h": 2.0}],
+ "slab": [[[49, -31], [46.5, -32.5], [22, -12], [24, -10]]],
+ "works": [
+  {"id": "nss-st1", "name": "대웅보전 앞 계단", "make": "stairs", "at": [-18.93, 41.54], "turn": -63.0, "args": {"w": 3.2, "h": 3.2}, "z": 6.4},
+  {"id": "nss-st2", "name": "봉래루 뒤 계단", "make": "stairs", "at": [-8.72, 21.5], "turn": -63.0, "args": {"w": 3.2, "h": 2.0}, "z": 3.2},
+  {"id": "nss-pagoda", "name": "내소사 삼층석탑", "make": "pagoda", "at": [-18.63, 31.04], "turn": -63.0, "args": {"base": [[1.7, 0.2], [1.3, 0.55], [1.45, 0.12]], "body": [[0.78, 0.62], [0.66, 0.36], [0.56, 0.3]], "roof": [1.3, 1.12, 0.96], "t": 0.11, "rise": 0.18, "steps": 4, "finial": 0.35}}
+ ],
+ "trees": [[8, -8, "broadleaved", 2.0], [14, 4, "broadleaved", 1.0], [-22, 2, "broadleaved", 1.3], [30, 2, "needleleaved", 1.4], [60, -52, "needleleaved", 1.5], [30, -60, "needleleaved", 1.5]],
+ "halls": {
+  "way/786430905": {"bays": [3, 3], "name": "대웅보전", "roof": "pal", "steps": 4, "orn": 0, "turn": -63.0, "front": "DDD", "back": "W", "side": "W", "base": 1.3, "col": 4.0, "paint": "plain"},
+  "way/786430906": {"bays": [5, 3], "name": "봉래루", "roof": "mat", "steps": 1, "turn": -63.0, "front": "R", "back": "R", "side": "R", "col": 5.2, "stone_col": 2.0, "base": 0.3, "paint": "plain"},
+  "way/786430915": {"name": "무설당", "wings": [{"bays": [6, 3], "roof": "pal", "front": "DDDDDD", "back": "D", "side": "D", "turn": 27.0, "paint": "plain"}, {"bays": [2, 2], "roof": "pal", "front": "DD", "back": "D", "side": "D", "turn": 27.0, "paint": "plain"}]},
+  "way/786430902": {"bays": [3, 2], "name": "천왕문", "roof": "mat", "steps": 0, "turn": -60, "front": "WGW", "back": "WGW", "side": "W", "base": 0.4},
+  "way/786430916": {"bays": [5, 2], "roof": "mat", "steps": 1, "turn": -61, "front": "DDDDD", "back": "W", "side": "W", "base": 0.8},
+  "way/786430917": {"bays": [3, 2], "roof": "mat", "steps": 0, "turn": -65, "front": "DDD", "back": "W", "side": "W", "base": 0.7},
+  "way/786430918": {"bays": [3, 2], "roof": "pal", "steps": 1, "turn": -61, "front": "DDD", "back": "W", "side": "W", "base": 0.9},
+  "way/786430919": {"bays": [1, 1], "roof": "mat", "steps": 0, "turn": -75, "front": "D", "back": "W", "side": "W"},
+  "way/786430908": {"bays": [1, 1], "roof": "moim", "steps": 0, "turn": -60, "front": "R", "back": "R", "side": "R", "col": 3.0, "base": 0.6, "square": true},
+  "way/786430907": {"bays": [3, 2], "roof": "pal", "steps": 0, "turn": 27.0, "front": "DDD", "back": "W", "side": "W"},
+  "way/786430909": {"bays": [5, 3], "roof": "pal", "steps": 0, "turn": -153.0, "front": "DDDDD", "back": "W", "side": "W"},
+  "extra/sd0": {"bays": [7, 2], "roof": "mat", "paint": "plain", "name": "설선당", "turn": -63.0},
+  "extra/sd1": {"bays": [7, 2], "roof": "mat", "paint": "plain", "turn": -63.0},
+  "extra/sd2": {"bays": [3, 2], "roof": "mat", "paint": "plain", "turn": -153.0},
+  "extra/sd3": {"bays": [3, 2], "roof": "mat", "paint": "plain", "turn": 27.0}
+ }
+}
