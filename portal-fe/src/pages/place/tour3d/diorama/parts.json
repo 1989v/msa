@@ -101,5 +101,6 @@
   "dentil": ["톱니 장식띠", "", "Dentil course", "벽돌을 하나씩 걸러 내밀어 톱니처럼 보이게 쌓은 띠입니다. 층과 층 사이를 나눕니다.", "A band of bricks set forward one by one like teeth, dividing one storey from the next."],
   "porch": ["현관 포치", "", "Entrance porch", "현관 앞에 기둥을 세우고 지붕을 덮은 곳입니다. 비를 피해 드나들 수 있습니다.", "A roof on columns in front of the door, giving shelter on the way in."],
   "keystone": ["이맛돌", "", "Keystone", "아치 꼭대기에 끼우는 돌입니다. 양쪽에서 밀어 주는 힘을 받아 아치를 고정합니다.", "The stone at the top of an arch, which locks the two sides in place."],
-  "sash": ["오르내리창", "", "Sash window", "창짝을 위아래로 밀어 여는 창입니다.", "A window that opens by sliding its panels up and down."]
+  "sash": ["오르내리창", "", "Sash window", "창짝을 위아래로 밀어 여는 창입니다.", "A window that opens by sliding its panels up and down."],
+  "giwa": ["청기와", "靑기와", "Blue-glazed tile", "푸른 유약을 발라 구운 기와입니다. 청와대라는 이름이 이 지붕에서 나왔습니다.", "A tile fired with a blue glaze. Cheong Wa Dae, the Blue House, is named after this roof."]
 }

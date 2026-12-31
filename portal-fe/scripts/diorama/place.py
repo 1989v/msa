@@ -333,6 +333,7 @@ def main(sid):
                     o_=r['o']; w0=specs[0][2]; put_=lambda u,a0:(u['at'][0]+o_[0],u['at'][1]+o_[1],a0+np.radians(u.get('turn',face)-face) if u is not v else a0,fit(u,1,1,x['st'])); specs=[put_(v,w0)]+[put_(dict(u,paint=u.get('paint',v.get('paint','dan'))),w0) for u in v.get('also',[])]
                 cx,cy,an=specs[0][:3]; fo,no=Out(),(None if os.path.exists(f"{WORK}/near/{id_.replace('/','-')}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out()); up=T((0,0,v['gate']['h'])) if v.get('gate') else T((0,0,sum(d[3] for d in v['dae']))) if v.get('dae') else np.eye(4); pts=[]
                 if (r or {}).get('village'): [setattr(k[3],'sink',1.2) for k in specs]   # town houses step down a steep lane
+                away=bool(own) and r is not None and not any(r is o_ for o_ in own) and np.hypot(cx,cy)>320   # a neighbouring precinct seen across the scene; its close model stays whole
                 if not v.get('dae') and not v.get('gate') and not v.get('bespoke'):   # on a slope the steps go on down to the ground
                     for x_,y_,a_,hh in specs:
                         r_=hh.d/2+2.2+hh.base*1.7; hh.down=round(float(np.clip(rel.at(cx,cy)-rel.at(x_+np.sin(a_)*r_,y_-np.cos(a_)*r_)-.12,0,2.4)),2)
@@ -343,7 +344,7 @@ def main(sid):
                 if v.get('bespoke'): mod=__import__(v['bespoke']); S3,(lo3,la3,a3)=mod.scene(); fo.add(finish(H.far(specs[0][3]),v)); cx,cy=(lo3-lon)*111320*np.cos(np.radians(lat)),(la3-lat)*110574; an=np.radians(a3); no and no.add(S3); pts=mod.parts()
                 else:
                     for i,(x_,y_,a_,hh) in enumerate(specs):
-                        W=rot(-an,0,0,0)@T((x_-cx,y_-cy,0))@rot(a_,0,0,0)@up; fo.add(finish(H.far(hh,v.get('lite',0)),v),W); no and no.add(finish(H.make(hh),v),W)
+                        W=rot(-an,0,0,0)@T((x_-cx,y_-cy,0))@rot(a_,0,0,0)@up; fo.add(finish(H.far(hh,v.get('lite',0) if not away else 2),v),W); no and no.add(finish(H.make(hh),v),W)
                         if i==0 and hh.fore:
                             for Q,fine in((fo,False),(no,True)):
                                 if Q: gb=H.Scene(); more=works.fore(gb.g('fore'),hh,hh.fore,fine); Q.add(gb,W)
