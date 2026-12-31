@@ -1,3 +1,12 @@
 {
- "main": "seoul-art-museum"
+ "main": "seoul-art-museum",
+ "view": [
+  -4,
+  60,
+  1.6,
+  12.5,
+  20,
+  7.4
+ ],
+ "low": true
 }

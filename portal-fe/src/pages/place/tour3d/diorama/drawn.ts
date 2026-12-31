@@ -63,6 +63,10 @@ export class Drawing {
 }
 const generator = (seed: number) => () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
 
+/** Height of a storey in the shader and the plain strip under its window, for each facade. */
+const STOREY = [2.9, 3.3, 3.9, 3.3, 3.3, 3.3, 3.3], SILL = [0.5, 0.9, 0.18, 0.95, 0.95, 0.95, 0.95];
+/** Wall height in the shader's metres that ends just above a whole number of storeys, so that no window is cut by the parapet. */
+const storeys = (facade: number, height: number) => Math.max(1, Math.round((height - SILL[facade]) / STOREY[facade])) * STOREY[facade] + SILL[facade];
 /** Ordinary buildings from [facade, height, base, random, green roof, corners, x0, y0, dx, dy, ...] in decimetres. A record that starts with 8 is a house of hillside.ts. */
 export function drawBuildings(rows: Int16Array, mats: string[]): THREE.BufferGeometry | null {
   const drawing = new Drawing(mats);
@@ -78,7 +82,7 @@ export function drawBuildings(rows: Int16Array, mats: string[]): THREE.BufferGeo
     let run = 0, area = 0;
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % n], length = Math.hypot(b[0] - a[0], b[1] - a[1]), e = [(b[1] - a[1]) / (length || 1), (a[0] - b[0]) / (length || 1)];
-      const s = [run * 64, (run + length) * 64], t = (h + 0.6 + parapet) * 64;
+      const s = [run * 64, (run + length) * 64], t = storeys(facade, h + 0.6 + parapet) * 64;
       area += a[0] * b[1] - a[1] * b[0];
       drawing.face([[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], top + parapet], [a[0], a[1], top + parapet]], wall, [[s[0], 0], [s[1], 0], [s[1], t], [s[0], t]], [0.42, 0.42, 0.72, 0.72], 0.26);
       // Parapet: inner face and coping.
@@ -120,8 +124,8 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
   if (ring.length <= 8) ring.forEach((a) => drawing.box(a[0] + (cx - a[0]) * 0.08, a[1] + (cy - a[1]) * 0.08, z, 0.22, 0.22, h + 0.3, 0, paint));
 }
 
-/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw, RUBBLE the same wall under tiles. */
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10, PICKET = 11, RUBBLE = 12;
+/** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw, RUBBLE the same wall under tiles, BRICK a red brick wall under a stone coping. */
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10, PICKET = 11, RUBBLE = 12, BRICK = 13;
 /** Village walls have no straight edge: a point every `step` metres. */
 function finer(line: number[][], step: number) {
   return line.flatMap((p, i) => {
@@ -168,7 +172,7 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     if (style === PICKET) { picketFence(drawing, read); continue; }
     if (style === FENCE) { hillFence(drawing, read, crest > 0); continue; }
     const line = rough ? finer(read, 0.9) : read, n = line.length;
-    const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : style === RUBBLE ? 'fieldstone' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
+    const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : style === RUBBLE ? 'fieldstone' : style === BRICK ? 'brickred' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
     // Offset direction at every point, so that the faces of neighbouring lengths meet.
     const side = line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
     const point = (i: number, out: number, up: number): P3 => [line[i][0] + side[i][0] * out, line[i][1] + side[i][1] * out, line[i][2] + up];
@@ -204,7 +208,10 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
         }
       }
       if (tiled) drawing.face([point(i, 0.07, body + 0.68), point(i + 1, 0.07, body + 0.68), point(i + 1, -0.07, body + 0.68), point(i, -0.07, body + 0.68)], tile, [], [1]);
-      else drawing.face([point(i, half, body), point(i + 1, half, body), point(i + 1, -half, body), point(i, -half, body)], slab, [], [0.95]);
+      else if (style === BRICK) {
+        for (const s of [1, -1] as const) { strip(s, half + 0.05, body, half + 0.05, body + 0.1, slab, [], [0.7]); strip(s, half, body, half + 0.05, body, slab, [], [0.4]); }
+        drawing.face([point(i, half + 0.05, body + 0.1), point(i + 1, half + 0.05, body + 0.1), point(i + 1, -half - 0.05, body + 0.1), point(i, -half - 0.05, body + 0.1)], slab, [], [0.95]);
+      } else drawing.face([point(i, half, body), point(i + 1, half, body), point(i + 1, -half, body), point(i, -half, body)], slab, [], [0.95]);
       run += length;
     }
     for (const end of [0, n - 1]) {
