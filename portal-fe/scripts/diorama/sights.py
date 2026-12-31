@@ -1105,39 +1105,81 @@ def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=(
                     e0=P_[u_,t_]; m_=('leaf2','leaf')[int(r.random()<.35)]; s_=r.uniform(.3,.7)
                     for _ in range(int(14+34*s_)): tuft(G,e0+np.r_[s*B,0]*.10+r.normal(size=3)*[.55,.55,.34]*s_,r.uniform(.10,.19),m_,r)
     return S,None,[]
-def drowned(trees,stumps=(),reeds=(),seed=5,h=9.5):
-    """old broadleaf trees that stand in a pond: a short swollen trunk that is hollow and broken at the top, crooked limbs that turn sharply, one of them often reaching far out over the water, thin twigs with few leaves.
-    trees: [x, y, size, turn], stumps: [x, y, size, turn] of dead spikes, reeds: [x, y, number, spread]. The foot lies at the level of the water"""
+def hulk(m,R,top,snags,knots,hollows,seed=0,cell=.085,mat='bogwood',dead='oldbark',tip=.62):
+    """trunk of a very old tree cut out of a volume: stems grown together, burls, roots at the foot, broken leaders and hollows are one skin.
+    snags: [height it leaves the trunk, direction, lean, length, radius, bleached] of dead leaders, knots: [height, direction, radius, length] of rotten stubs with an open end, hollows: [height, direction, half width, half height]. Returns the axis of the trunk"""
+    unit_=lambda v:v/np.linalg.norm(v); r=np.random.default_rng(seed); up=max([top+.7]+[z+l*np.cos(q)+.6 for z,a,q,l,k,b in snags]); w=R*1.75+.5; w=max([w]+[abs(l*np.sin(q))+R+.4 for z,a,q,l,k,b in snags]); lo=np.array([-w,-w,-.9]); n=np.ceil((np.array([w,w,up])-lo)/cell).astype(int)+1; X,Y,Z=np.meshgrid(*[lo[k]+cell*np.arange(n[k]) for k in range(3)],indexing='ij')
+    nz=lambda a,b:(lambda v:(v/v.std()).astype(np.float32))(gaussian_filter(r.normal(size=n).astype(np.float32),(a/cell,a/cell,b/cell))); t=np.linspace(-1.,top+.6,12); ax=np.c_[gaussian_filter1d(r.normal(size=(12,2)),2.2,axis=0)*R*.55,t]; ax[:,:2]-=[np.interp(0,t,ax[:,k]) for k in(0,1)]; cx,cy=(np.interp(Z,t,ax[:,k]) for k in(0,1)); join=lambda a,b,k:np.maximum(a,b)+k*.25*np.maximum(1-np.abs(a-b)/k,0)**2
+    pr=R*np.interp(Z,[-.9,0,.45,1.2,top*.6,top*.85,top+.1],[1.20,1.14,1.02,.94,.92,1.02,.92]); F=pr*.80-np.hypot(X-cx,Y-cy); c=lambda a:np.array([np.cos(a),np.sin(a)]); near=lambda z:np.array([np.interp(z,t,ax[:,k]) for k in(0,1)])
+    for i in range(7):   # the stems it has grown together from
+        a=i/7*6.283+r.normal()*.22; k=r.uniform(.30,.46); tw=r.uniform(-.16,.22); F=join(F,pr*k*(1+.10*np.sin(Z*r.uniform(1.6,3.)+r.random()*6))-np.hypot(X-cx-pr*(1.03-k)*np.cos(a+tw*Z),Y-cy-pr*(1.03-k)*np.sin(a+tw*Z)),.16*R)
+    torn=nz(.075,.75); F=np.minimum(F,(top+(.26*nz(.22,.5)+.30*torn)*R-Z)*.8)
+    def bone(F,P_,rad,k):   # a limb of the same wood along the points P_
+        P_=np.asarray(P_,float); rad=np.asarray(rad,float); best=np.full(F.shape,-9.,np.float32)
+        for a,b,ra,rb in zip(P_[:-1],P_[1:],rad[:-1],rad[1:]): d=b-a; u=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1]+(Z-a[2])*d[2])/(d@d),0,1); best=np.maximum(best,ra+(rb-ra)*u-np.sqrt((X-a[0]-d[0]*u)**2+(Y-a[1]-d[1]*u)**2+(Z-a[2]-d[2]*u)**2))
+        return join(F,best,k) if k>0 else np.minimum(F,-best-k)
+    for i in range(6 if top>1 else 0):   # roots that run down into the water
+        a=i/6*6.283+r.normal()*.3; e=near(0); q=r.uniform(1.12,1.42)*R; F=bone(F,[[*(e+c(a)*R*.78),.95],[*(e+c(a+.12)*q*.86),.30],[*(e+c(a+r.normal()*.3)*q),-.25],[*(e+c(a+r.normal()*.4)*q*1.1),-.9]],np.array([.22,.27,.23,.2])*R,.20)
+    for i in range(9 if top>1 else 0): z=.4+(top*.95-.4)*r.random(); a=r.random()*6.283; k=r.uniform(.16,.34)*R; F=bone(F,[[*(near(z)+c(a)*R*.88),z],[*(near(z)+c(a)*R*.95),z+k]],[k,k*.8],.12)
+    holes=[]
+    for z,a,k,l in knots: a=np.radians(a); p=near(z); A=np.r_[p+c(a)*R*.50,z]; B=np.r_[p+c(a)*(R*.85+l*.75),z+l*.55]; F=bone(F,[A,A+(B-A)*.7,B],[k*1.10,k*.92,k*1.12],.20); u=(B-A)/np.linalg.norm(B-A); F=np.minimum(F,np.linalg.norm(B-A)-.05+.10*torn-((X-A[0])*u[0]+(Y-A[1])*u[1]+(Z-A[2])*u[2])); holes.append(([A+(B-A)*.45,B+u*.3],[k*.30,k*.78]))
+    tips=[]
+    for z,a,q,l,k,b in snags:
+        a=np.radians(a); p=np.r_[near(z)+c(a)*R*.35,z-.4]; d=np.r_[c(a)*np.sin(q),np.cos(q)]; P_=[p]; m_=6
+        for i in range(m_): d=d+np.r_[r.normal(size=2)*.16,0]; d/=np.linalg.norm(d); P_.append(P_[-1]+d*(l+.4)/m_)
+        P_=np.array(P_); u=unit_(P_[-1]-P_[-2]); o=P_[-1]-u*.45; keep=bone(np.full(F.shape,-9.,np.float32),np.r_[P_,[P_[-1]+u*.5]],k*np.interp(np.arange(m_+2),[0,1,m_-1,m_+1],[1.5,1.08,.86,tip]),.01); F=join(F,np.minimum(keep,.34*torn-((X-o[0])*u[0]+(Y-o[1])*u[1]+(Z-o[2])*u[2])),.22); s=np.r_[c(a+1.2),0]; holes.append((P_[3:]+s*k*.55+[0,0,.1],k*np.array([.03,.22,.34,.44]))); tips.append((P_,k,b))
+    for z,a,u,v in hollows: a=np.radians(a); p=near(z)+c(a)*R*.98; x=(X-p[0])*np.sin(a)-(Y-p[1])*np.cos(a); y=(X-p[0])*np.cos(a)+(Y-p[1])*np.sin(a); F=np.minimum(F,(np.sqrt((x/u)**2+(y/(R*.62))**2+((Z-z)/v)**2)-1)*u)
+    F=F+(.06-np.abs(nz(.10,.80))*.085)+nz(.26,.34)*.070+torn*.022
+    for P_,k in holes: F=bone(F,P_,k,0.)
+    from scipy.ndimage import label,binary_dilation
+    L,k_=label(F>.035); big=np.argmax(np.bincount(L.ravel())[1:])+1; F=np.where(binary_dilation(L==big,iterations=2),F,np.minimum(F,-.02)); L,k_=label(F>0); big=np.argmax(np.bincount(L.ravel())[1:])+1; F=np.where((L==big)|(L==0),F,-.02); V,Q=nets(F,lo,cell)   # chips that hang by a thread fall away
+    u_,inv=np.unique(Q,return_inverse=True); V=V[u_]; Q=inv.reshape(-1,4); C=V[Q].mean(1); e=np.array([near(z) for z in C[:,2]]); th=np.arctan2(C[:,1]-e[:,1],C[:,0]-e[:,0]); va=np.array([near(z) for z in V[:,2]]); tv=np.arctan2(V[:,1]-va[:,1],V[:,0]-va[:,0])[Q]; tv=tv+2*np.pi*np.round((th[:,None]-tv)/(2*np.pi)); uv=np.stack([V[Q][:,:,2],tv*R],2); kind=np.full(len(Q),I[mat])
+    G=np.full(len(V),-1.)   # how far a point lies inside the bleached wood of a dead leader; squares on its edge are cut along the edge
+    for P_,k,b in tips:
+        if b: d=np.min([np.linalg.norm(V-(p+(q-p)*u),axis=1) for p,q in zip(P_[:-1],P_[1:]) for u in(0,.25,.5,.75,1)],0); sl=nz(.13,.95)[tuple(np.clip(np.round((V-lo)/cell).astype(int),0,n-1).T)]; G=np.maximum(G,np.minimum(k*1.55-d,V[:,2]-top*1.10+.30*sl))
+    side=(G[Q]>0).sum(1); kind[side==4]=I[dead]; whole=(side==0)|(side==4); FQ=Q[whole].tolist(); FU=list(uv[whole]); FK=kind[whole].tolist(); new={}; more=[]
+    for q,t_ in zip(Q[~whole],uv[~whole]):
+        half={True:([],[]),False:([],[])}
+        for i in range(4):
+            a,b=int(q[i]),int(q[(i+1)%4]); ga,gb=G[a]>0,G[b]>0; half[bool(ga)][0].append(a); half[bool(ga)][1].append(t_[i])
+            if ga!=gb:
+                w_=G[a]/(G[a]-G[b]); key=(min(a,b),max(a,b))
+                if key not in new: new[key]=len(V)+len(more); more.append(V[a]+(V[b]-V[a])*w_)
+                for g in(True,False): half[g][0].append(new[key]); half[g][1].append(t_[i]+(t_[(i+1)%4]-t_[i])*w_)
+        for g,(f_,x_) in half.items():
+            if len(f_)>2: FQ.append(f_); FU.append(np.array(x_)); FK.append(I[dead] if g else I[mat])
+    m.add(np.r_[V,np.array(more).reshape(-1,3)],FQ,FU,FK,.5,True); return ax
+def drowned(trees,stumps=(),reeds=(),seed=5,h=10.5,near=27.):
+    """old broadleaf trees that stand in a pond: a gnarled trunk, hollow and broken, whose slender living limbs fork again and again into a high fan of twigs.
+    trees: [x, y, size, turn], stumps: [x, y, size, turn] of dead spikes, reeds: [x, y, number, spread]. The foot lies at the level of the water. Trees farther than `near` from the middle are lighter"""
     S=H.Scene(); rr=np.random.default_rng(seed)
-    def limb(m,r,p,d,l,rad,lv,mat):
-        n=(11,7,4)[lv]; P_=[np.asarray(p,float)]; d=np.asarray(d,float)/np.linalg.norm(d); w=r.normal(size=3)
-        for i in range(n):
-            w=w*.45+r.normal(size=3)*(.62,.60,.40)[lv]; d=d+w*[1,1,.75]*.62+[0,0,(.10,.12,.10)[lv]]; d/=np.linalg.norm(d); P_.append(P_[-1]+d*l/n)
-        P_=np.array(P_); t=np.linspace(0,1,n+1); branch(m,P_,rad*(1-(.80,.84,.75)[lv]*t**.8),(9,5,3)[lv],mat if lv<1 else 'bogwood',groove=(.10,.0,.0)[lv],seed=int(r.integers(1e6)),burl=(3,0,0)[lv])
-        return P_,d
-    def leaves(m,r,P_,n):   # leafy shoots that leave the twig along its length
-        for _ in range(n): u=r.uniform(.25,1.)*(len(P_)-1); j=min(int(u),len(P_)-2); q=P_[j]+(P_[j+1]-P_[j])*(u-j); d=P_[j+1]-P_[j]; d=d/np.linalg.norm(d)+r.normal(size=3)*.62; d/=np.linalg.norm(d); k=r.uniform(.17,.28); spray(m,q+d*k*[1,1,.6],d,k,r,'sprig',.8)
-    for v in range(5):
-        m,c=M(),M(); r=np.random.default_rng(seed*10+v); top=(3.6,2.9,4.5,3.2,4.0)[v]; R=(.62,.76,.50,.68,.56)[v]; n=15; t=np.linspace(0,1,n); z=-1.6+(top+1.6)*t; lean=r.normal(size=2)*.32
-        C=np.c_[lean[0]*np.clip(z,0,9)/3+gaussian_filter1d(r.normal(size=n),2.)*.55,lean[1]*np.clip(z,0,9)/3+gaussian_filter1d(r.normal(size=n),2.)*.55,z]; C[:,:2]-=np.array([np.interp(0,z,C[:,k]) for k in(0,1)]); rad=R*np.interp(z,[-1.6,-.2,.25,.8,1.6,top*.72,top*.93,top],[1.95,1.60,1.36,1.10,.96,1.08,1.0,.72]); branch(m,C,rad,19,'bogwood',groove=.20,seed=seed+v,burl=11); e=C[-1]
-        for i in range(9):   # the broken rim of the hollow trunk
-            a=i/9*6.283+r.random()*.4; o=np.array([np.cos(a),np.sin(a),0]); q=e+o*R*.66-[0,0,.35]; k=r.uniform(.5,1.35); branch(m,[q,q+o*r.uniform(-.05,.14)+[0,0,k*.55],q+o*r.uniform(-.12,.20)+[0,0,k]],[R*.34,R*.25,.03],5,'bogwood',seed=i)
-        for i in range((2,1,2,1,2)[v]):   # dead leaders bleached by the weather
-            a=r.random()*6.283; d=np.array([np.cos(a)*.42,np.sin(a)*.42,1.]); P_=[e-[0,0,.5]]
-            for j in range(5): P_.append(P_[-1]+(d+r.normal(size=3)*.22)*r.uniform(.42,.62)*(1.25 if i else .9))
-            branch(m,P_,R*np.array([.46,.40,.34,.27,.19,.03])*(1 if i else .85),7,'bogwood',groove=.22,seed=40+i,burl=2)
-        k=(5,4,4,5,4)[v]
-        for i in range(k):
-            a=i*6.283/k+r.normal()*.35; far=i==0 and v in(1,3,4); el=.18 if far else r.uniform(.55,1.15); q=C[int(n*(.70 if far else r.uniform(.74,.93)))]; o=np.array([np.cos(a),np.sin(a),0]); L=r.uniform(6.2,7.6) if far else r.uniform(3.9,5.6); P_,d=limb(m,r,q+o*R*.35,o*np.cos(el)+[0,0,np.sin(el)],L,R*(.46 if far else r.uniform(.32,.44)),0,'bogwood')
-            for u in np.linspace(.22,1.,8 if far else 7):   # side limbs, and twigs on those
-                j=min(int(u*(len(P_)-1)),len(P_)-1); b=r.random()*6.283; dd=np.array([np.cos(b),np.sin(b),r.uniform(.15,1.2)])+d*.5+o*.35; Q_,d1=limb(m,r,P_[j],dd,r.uniform(1.5,2.9)*(1.15-.35*u),R*.115*(1.2-.6*u),1,'bogwood')
-                for w in(.45,.7,1.):
-                    jj=min(int(w*(len(Q_)-1)),len(Q_)-1); T_,_=limb(m,r,Q_[jj],r.normal(size=3)*[1,1,.55]+[0,0,.45]+d1*.6,r.uniform(.7,1.5),.022,2,'bogwood'); full=r.random()>.22
-                    if full: leaves(c,r,T_,9)
-        S.lib[f'drowned{v}']=('m',m); S.lib[f'willowleaf{v}']=('m',c)
-    for v in range(3):   # what is left of trees that have gone
-        m=M(); r=np.random.default_rng(seed+90+v); lean=(.55,.18,.85)[v]; k=(2.1,2.6,1.3)[v]; t=np.linspace(0,1,8)[:,None]; P_=np.c_[t*lean*k,t*0,t*k*1.5-k*.5]+gaussian_filter1d(r.normal(size=(8,3)),1.,axis=0)*.12; branch(m,P_,.40*np.interp(t[:,0],[0,.35,.7,.9,1],[1.5,1.15,.75,.5,.06]),9,'bogwood',groove=.30,seed=v,burl=4); branch(m,P_[3:6]+[.18,.10,0],[.24,.17,.02],6,'bogwood',groove=.2,seed=v+5); S.lib[f'spike{v}']=('m',m)
-    for i,(x,y,k,a) in enumerate(trees): [S.put(f'{q}{i%5}',[T((x,y,0),rz=np.radians(a),s=k*h/9.5)]) for q in('drowned','willowleaf')]
+    FORM=[dict(R=.80,top=3.5,snags=[(3.2,150,.34,3.3,.30,1),(3.3,-20,.30,3.4,.34,0)],knots=[(2.75,150,.50,1.35),(2.7,-28,.44,1.05)],hollows=[(1.6,-100,.26,.62)],limbs=[(100,.95),(200,.70),(-60,.80),(20,.78),(-130,1.05)],far=None),
+          dict(R=.66,top=4.1,snags=[(3.9,60,.12,2.1,.30,0)],knots=[(3.2,190,.42,1.1)],hollows=[(2.2,-60,.20,.70)],limbs=[(80,1.15),(-20,.80),(-110,.85),(170,.95)],far=(150,.34,6.6)),
+          dict(R=.72,top=3.0,snags=[(2.7,-150,.42,2.6,.32,1)],knots=[(2.3,20,.45,1.15),(2.4,110,.38,.9)],hollows=[(1.3,70,.30,.50)],limbs=[(-70,.85),(60,.80),(170,.75),(-10,1.05),(120,1.1)],far=None),
+          dict(R=.62,top=4.4,snags=[(4.1,-90,.20,2.6,.26,1),(3.8,100,.55,1.5,.24,0)],knots=[(3.4,-30,.40,1.0)],hollows=[(2.5,160,.18,.80)],limbs=[(30,.90),(140,.85),(-60,1.0),(-160,.80)],far=(-20,.28,6.0))]
+    unit=lambda v:v/np.linalg.norm(v)
+    def grow(m,c,r,p,d,l,rad,lv,last,dome,leaf):   # a limb that forks again and again; past the skin of the dome (middle, half width, half height) it turns along it
+        n=(5,4,3,2,1,1,1)[lv]; P_=[np.asarray(p,float)]; ds=np.array([dome[3],dome[3],dome[4]])
+        for i in range(n): q=(P_[-1]-dome[:3])/ds; e=np.linalg.norm(q); d=unit(d+r.normal(size=3)*(.20,.22,.24,.24,.20,.2,.2)[lv]+[0,0,(.16,.10,.06,.03,0,0,0)[lv]]-(q/ds/np.linalg.norm(q/ds))*max(e-.86,0)*3.2); P_.append(P_[-1]+d*l/n)
+        two=lv<last; r1=max(rad*(.74 if two else .5),.0055); branch(m,P_,np.linspace(rad,r1,n+1),(7,6,4,3,3,3,3)[lv],'bogwood',groove=.06 if lv<2 else 0.,seed=int(r.integers(1e6)),burl=1 if lv<1 else 0)
+        if two:
+            x=unit(np.cross(d,r.normal(size=3))); a=r.uniform(.28,.46); b=r.uniform(.42,.76); grow(m,c,r,P_[-1],d*np.cos(a)+x*np.sin(a),l*r.uniform(.74,.88),r1*.88,lv+1,last,dome,leaf); grow(m,c,r,P_[-1],d*np.cos(b)-x*np.sin(b),l*r.uniform(.66,.84),r1*r.uniform(.66,.80),lv+1,last,dome,leaf)
+            for q in([P_[n//2]] if 0<lv<4 else [])+([P_[2]] if lv==1 else []): x=unit(np.cross(d,r.normal(size=3))); grow(m,c,r,q,d*.6+x*.8+[0,0,.15],l*.66,rad*.40,min(lv+2,last),last,dome,leaf)
+        if lv>=last-1:
+            for _ in range(leaf if lv==last else (leaf+1)//2): u=r.uniform(.1,1.)*n; j=min(int(u),n-1); q=P_[j]+(P_[j+1]-P_[j])*(u-j); e=unit(unit(P_[j+1]-P_[j])+r.normal(size=3)*.95); k=r.uniform(.11,.17)*(1 if last>4 else 2.0); spray(c,q+e*k*[1,1,.8],e,k,r,'sprig',.8)
+    for v,f in enumerate(FORM):
+        for hi in(1,0)[:2 if v<2 else 1]:
+            m,c=M(),M(); r=np.random.default_rng(seed*10+v); ax=hulk(m,f['R'],f['top'],f['snags'],f['knots'],f['hollows'],seed=seed*7+v,cell=.092 if hi else .19); at=lambda z:np.r_[[np.interp(z,ax[:,2],ax[:,k]) for k in(0,1)],z]; dome=np.r_[at(f['top'])[:2],f['top']+2.3,4.7,4.6]
+            for i,(a,el) in enumerate(f['limbs']): a=np.radians(a); o=np.array([np.cos(a),np.sin(a),0]); z=f['top']*r.uniform(.74,.97); grow(m,c,r,at(z)+o*f['R']*.62,o*np.cos(el)+[0,0,np.sin(el)],r.uniform(1.55,1.95),r.uniform(.14,.19),0,6 if hi else 4,dome,5 if hi else 6)
+            if f['far']:   # one bough reaches far out over the water and lifts its shoots from there
+                a,el,l=f['far']; a=np.radians(a); o=np.array([np.cos(a),np.sin(a),0]); d=o*np.cos(el)+[0,0,np.sin(el)+.35]; P_=[at(f['top']*.80)+o*f['R']*.4]
+                for i in range(9): d=unit(d+r.normal(size=3)*[.30,.30,.24]-[0,0,.07]+o*.12); P_.append(P_[-1]+d*l/9)
+                branch(m,P_,.25*np.linspace(1.1,.28,10),9,'bogwood',groove=.12,seed=v,burl=3)
+                for j in(3,4,5,6,7,8,9): e=unit(r.normal(size=3)*[.8,.8,.2]+[0,0,.85]+o*.3); grow(m,c,r,P_[j],e,r.uniform(.8,1.1),.070-.004*j,2,6 if hi else 4,np.r_[P_[j]+[0,0,.6],2.,2.2],5 if hi else 6)
+            S.lib[f'drowned{v}{"n" if hi else "f"}']=('m',m); S.lib[f'willowleaf{v}{"n" if hi else "f"}']=('m',c)
+    for v in range(3):   # what is left of trees that have gone: a leaning slab that ends in splinters
+        m=M(); hulk(m,(.34,.40,.30)[v],-.25,[(.05,0,(.48,.20,.75)[v],(2.3,2.7,1.8)[v],(.40,.46,.34)[v],0)],[],[],seed=seed+60+v,cell=.10,tip=.24); S.lib[f'spike{v}']=('m',m)
+    for i,(x,y,k,a) in enumerate(trees): [S.put(f'{q}{i%4}n' if np.hypot(x,y)<near else f'{q}{i%2}f',[T((x,y,0),rz=np.radians(a),s=k*h/10.5)]) for q in('drowned','willowleaf')]
     for i,(x,y,k,a) in enumerate(stumps): S.put(f'spike{i%3}',[T((x,y,0),rz=np.radians(a),s=k)])
     if len(reeds):
         m=M(); r=np.random.default_rng(seed+7)
