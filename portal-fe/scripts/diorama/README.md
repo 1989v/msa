@@ -106,7 +106,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `precinct` `zones` `around` | 구역의 범위. 지도에 있는 경계, 직접 그린 고리, `[위도, 경도, 반지름]` |
 | `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다. `plan.py` 가 출력하는 값을 그대로 쓴다. `sites.json` 의 좌표와 다를 수 있다 |
 | `style` `face` `soil` `modern` `skip` | 궁궐·절·사당·민가, 건물이 보는 쪽(도, 남쪽이 -90), 흙마당인지, 현대 건물, 뺄 것 |
-| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `floor` `below`(누마루와 그 아래. `P` 는 기둥만 있고 트인 아래층), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
+| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `floor` `below`(누마루와 그 아래. `P` 는 기둥만 있고 트인 아래층), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌), `bare`(공포 없는 민가), `wood`(`old` 면 묵은 나무색과 흰 회벽), `gap`(누마루 난간에서 계단 자리를 비운다. 앞에서부터 센 면과 너비). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
 | `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림, W 벽, V 살창). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
 | `corridor` | `true` 면 좁은 외곽선을 짧아도 회랑으로 그린다. `ranges` 의 `to` 는 안쪽이 바라볼 점이다 |
 | `decks` | 높이가 다른 마당. `{ring, z, wall, edges, ledge}` 로 고리와 높이, 축대 모양(`ashlar` 다듬은 돌, `field` 막돌, `framed` 기둥돌 사이 막돌, `none`)을 적는다. 고리는 반시계 방향이고 `edges` 로 변마다 다르게 한다 |
@@ -115,3 +115,5 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다 |
 | `channels` `bank` `rails` | 물길, 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무(`[x, y, 종류, 크기, 밑동 높이]`. 종류는 `needleleaved` `broadleaved` `bamboo`, 밑동 높이는 모형 비탈 위에 심을 때만 적는다) |
+| `village` `homes` | 마을 집. `village` 는 `{max, share, thatch}` 로 집으로 볼 가장 큰 넓이, 한옥으로 바꿀 비율, 초가 비율이다. `homes` 가 `true` 면 집마다 부재까지 만든 모델을 쓴다. 칸 크기가 같은 집끼리 모델 하나를 나눠 쓰고, 길을 따라 담장과 대문, 마당 나무를 넣는다(`village.py`) |
+| `walks` | 길 번호마다 양옆 보도의 너비(미터). 담장은 보도 밖으로 물러난다 |

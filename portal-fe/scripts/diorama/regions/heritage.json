@@ -232,37 +232,6 @@
   "face": -90
  },
  {
-  "name": "전주 한옥마을",
-  "around": [
-   [
-    35.8149,
-    127.153,
-    330
-   ]
-  ],
-  "style": "minga",
-  "soil": false,
-  "village": {
-   "max": 330,
-   "share": 0.92,
-   "thatch": 0
-  },
-  "halls": {
-   "오목대": {
-    "bays": [
-     3,
-     2
-    ],
-    "roof": "pal",
-    "paint": "dan",
-    "front": "R",
-    "back": "R",
-    "side": "R"
-   }
-  },
-  "face": -90
- },
- {
   "name": "북촌",
   "around": [
    [
@@ -297,26 +266,6 @@
   "face": -90
  },
  {
-  "name": "우암사적공원",
-  "precinct": [
-   "way/30758011"
-  ],
-  "style": "minga",
-  "soil": false,
-  "modern": [
-   "유물관"
-  ],
-  "halls": {
-   "이직당": {
-    "bays": [
-     7,
-     3
-    ]
-   }
-  },
-  "face": -90
- },
- {
   "name": "한국민속촌",
   "precinct": [
    "way/392288060"
@@ -347,33 +296,6 @@
    "죽향문화체험마을 화장실"
   ],
   "halls": {},
-  "face": -90
- },
- {
-  "name": "경포대",
-  "around": [
-   [
-    37.7953,
-    128.8966,
-    40
-   ]
-  ],
-  "style": "sa",
-  "soil": true,
-  "halls": {
-   "경포대": {
-    "bays": [
-     5,
-     5
-    ],
-    "roof": "pal",
-    "steps": 0,
-    "front": "R",
-    "back": "R",
-    "side": "R",
-    "base": 0.8
-   }
-  },
   "face": -90
  },
  {
