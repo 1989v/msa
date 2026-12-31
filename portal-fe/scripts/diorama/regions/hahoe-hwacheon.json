@@ -1,0 +1,10 @@
+{
+ "name": "화천서원",
+ "zones": [[[-348, 198], [-290, 198], [-290, 262], [-348, 262]]],
+ "village": {"max": 460, "share": 1, "thatch": 0},
+ "origin": {"lat": 36.5425, "lon": 128.5215},
+ "style": "minga",
+ "soil": true,
+ "face": -90,
+ "mud": true
+}

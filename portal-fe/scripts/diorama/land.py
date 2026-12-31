@@ -79,6 +79,13 @@ class Relief:
             for x,y,r_ in sea: hold|=np.hypot(E-x,N-y)<r_
             s.Z=np.where(w|(maximum_filter(w,3)&~hold),-s.z0,s.Z); return
         lo=minimum_filter(np.where(w,s.Z,1e6),max(3,int(110/s.step)|1)); q=np.where(w,lo,0); g=55/s.step; s.Z=np.where(w,gaussian_filter(q,g)/np.maximum(gaussian_filter(w.astype(float),g),1e-3),s.Z)
+    def still(s,gr,cover):
+        """a slow river stands at one height from bend to bend: every connected stretch of water takes its own middle height"""
+        from scipy.ndimage import label
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w); L,n=label(w,np.ones((3,3)))
+        for k in range(1,n+1):
+            c=L==k
+            if c.sum()*s.step**2>20000: s.Z[c]=np.median(s.Z[c&(np.maximum(np.abs(E),np.abs(N))<s.R)] if (c&(np.maximum(np.abs(E),np.abs(N))<s.R)).any() else s.Z[c])
     def level(s,q,near=20.,far=42.):
         """the bank of a dressed pond is level: bring the ground round its outline to one height"""
         q=np.asarray(q,np.float32); z=float(np.percentile(s.at(q[:,0],q[:,1]),35)); i0,j0=np.searchsorted(s.ax,q.min(0)-far); i1,j1=np.searchsorted(s.ax,q.max(0)+far)
@@ -87,7 +94,7 @@ class Relief:
     def cliff(s,x,y,t,half,h):
         """ground behind and beside a modelled rock face stands at its top, ground in front lies at its foot"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); u=(E-x)*np.cos(t)+(N-y)*np.sin(t); v=-(E-x)*np.sin(t)+(N-y)*np.cos(t)+np.minimum(np.abs(u)/half,1)**2*half*.44; S=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1)); side=1-S((np.abs(u)-half)/75); near=(np.abs(u)<half)&(np.abs(v+18)<18); z=float(np.percentile(s.Z[near],10)); front=side*S((v+110)/40)*(v<8); s.Z=s.Z*(1-front)+np.minimum(s.Z,z)*front; s.Z=np.where(v>=8,np.maximum(s.Z,z+h*1.06*side*(1-S((v-90)/170))),s.Z)
-    def shelf(s,path,w,sea,gr,back=16.,band=46.):
+    def shelf(s,path,w,sea,gr,wood=False,back=16.,band=46.):
         """ground behind a modelled cliff that follows a path (land on its left). A 30 m surface model turns the drop into a slope that would show in front of the rock, so the step moves inland, under the top of the model. The foot lies at the lowest height in front of the rock, or at the water when the cliff stands in the sea"""
         out=110. if sea else 34.; q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; a=np.arange(0,L[-1]+.1,6.); c=np.c_[np.interp(a,L,q[:,0]),np.interp(a,L,q[:,1])]; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]
         f=gaussian_filter(np.min([s.at(*(c-n*k).T) for k in(6,14,22,30)],0),2); f=np.full(len(f),f.min()) if sea else f; top=gaussian_filter(s.at(*(c+n*w).T),3); E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=band+out; m=(E>q[:,0].min()-g)&(E<q[:,0].max()+g)&(N>q[:,1].min()-g)&(N<q[:,1].max()+g); P_=np.c_[E[m],N[m]]; D=np.linalg.norm(P_[:,None]-c[None],axis=2); i=D.argmin(1); dist=D[np.arange(len(i)),i]; land_=((P_-c[i])*n[i]).sum(1)>=0; fade=np.clip(np.minimum(a[i],L[-1]-a[i])/40,0,1); Z=s.Z[m]
@@ -99,7 +106,7 @@ class Relief:
             for o in('road','green','water','paved','soil','forest','lane'): gr.M[o][b>0]=0
             gr.M[k][b>0]=1
         if sea: paint(-out*.8,0,'water')
-        paint(0,band,'green'); paint(0,back+8,'paved'); gr.planes()
+        paint(0,band,'green'); wood or paint(0,back+8,'paved'); gr.planes()
     def crag(s,x,y,r,amp,seed=7):
         """broken rock along a rim that a 30 m surface model has rounded off. The spacing of the teeth is not surveyed"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=np.random.default_rng(seed); n=gaussian_filter(g.normal(size=s.Z.shape),.75); n=np.abs(n/n.std()); rim=np.clip((s.Z-gaussian_filter(s.Z,80/s.step))/14,0,1); s.Z=s.Z+amp*rim*(n-.55)*np.exp(-(np.hypot(E-x,N-y)/r)**8)
@@ -298,12 +305,13 @@ def thin(o,X,gone):
     for v in range(5):
         w=np.nonzero(X[:,4]==v)[0]
         if len(w): o.inst[f'tree{v}']=o.inst[f'tree{v}'][~gone[w]]
-def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
-    """clumps of silver grass or reed on green ground inside the given outlines"""
+def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
+    """clumps of silver grass or reed on green ground inside the given outlines; fresh: green stalks of early summer"""
     r=np.random.default_rng(seed); m=M()
     for i in range(15):
         a=r.random()*6.28; b=np.array([np.cos(a),np.sin(a),0])*r.random()**.5*.75; h=r.uniform(1.25,1.95); l=np.array([np.cos(a+.6),np.sin(a+.6),0])*r.uniform(.12,.5); w=np.array([-np.sin(a),np.cos(a),0])*.075; c=b+l*.45+[0,0,h*.72]; e=b+l+[0,0,h]
         m.add([b-w,b+w,c+w*.8,c-w*.8],[[0,1,2,3]],[[(0,0),(.2,0),(.2,1),(0,1)]],I['reed'],r.uniform(.1,.5)); m.add([c-w*1.5,c+w*1.5,e],[[0,1,2]],[[(0,0),(.2,0),(.1,.6)]],I['reed'],r.uniform(.75,1.))
+    if fresh: m.mat=[np.full_like(np.asarray(q),I['culm']) for q in m.mat]
     S.lib['reed']=('m',m); z_=np.zeros((gr.hi,gr.hi),np.uint8); [cv2.fillPoly(z_,[np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*gr.f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in zones]
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
@@ -380,8 +388,8 @@ def reef(S,rel,gr,R,rings,seed=6,cell=1.05,mat='searock'):
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
         for k,v in(('green',0),('forest',0),('meadow',0),('paved',0),('soil',1)): gr.M[k][land_>0]=v
     gr.planes()
-def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,high=True):
-    """simplified buildings on built-up land outside the detailed square"""
+def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True):
+    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',m)
@@ -393,12 +401,12 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,high=True):
         if len(keep)>=n: break
     keep=np.array(keep,int)
     if not len(keep): return 0
-    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if high else np.where(k>2,1,k); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
+    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers else k%2; an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
     for v in range(5):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining']
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw']   # field: piled rough stones; straw: mud and stone under a straw coping
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]

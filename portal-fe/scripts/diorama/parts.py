@@ -6,7 +6,7 @@ MATS=['stone','tile','red','reddk','green','greendk','blue','plaster','iron','pa
  'arm_s','arm_l','sal0','sal1','sal2','sal3','tongue','pink','gold','signbg','h_scroll','h_phoenix','disc','bronze','soil','slab','grass','dark','wood','cap','bongdu','ancho','terrace','frame','orange','edgewhite','soffit','chak','chunyeo','palm','signfr','dorend','wedge','brick','tilec','plasterd','ornament','tip','rock','armtop','leaf','soro','armund','judu','pyend','chunside','clay','bark']
 MATS+=['roofpat','court','door_leaf','door_leafs','door_trans','door_win','ridgetile','pine','pinewall','door_han','brickwall','plank','ashlar','doriS','ikg','eaveband','eavebandp','soffitpat','brband','wingband',
  'tileb','tilecb','roofpatb','thatch','mud','granite','marble','brickred','copper','goldleaf','tower','navy','orangered','blackmetal','panel','reed','facade_apt','facade_office','facade_glass','facade_shop','facade_brick','facade_house','roof_green','roof_grey','roof_tilemod','concrete','metal','glass','white','water','asphalt','lawn','ground','sand','cliff','leaf2','rail','canvas','steel','facade_paint','culm','foam','sagoe','pinkwall','purple','yellow','redroof','birch','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','pane','slabrock','fieldstone','searock','basalt','tuff','scoria','blacksand']
-MATS+=['timber']
+MATS+=['timber','stucco']
 MATS+=['oldbark','frond','fern','duff']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
