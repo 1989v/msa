@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { hillFence, hillHouse, hillMural, hillParapet, hillSteps } from './hillside';
 
 /** Corner data in the layout of the shared surface: material index, random tint, sky and bounce light 0-1. */
-interface Paint { material: number; random: number }
-type P3 = readonly [number, number, number];
+export interface Paint { material: number; random: number }
+export type P3 = readonly [number, number, number];
+const HILL_HOUSE = 8;
 const FACADE = ['facade_apt', 'facade_office', 'facade_glass', 'facade_shop', 'facade_brick', 'facade_house', 'facade_paint'];
 
 /** Collects plain faces and turns them into one mesh of the shared surface. Axes: x east, y north, z up. */
-class Drawing {
+export class Drawing {
   private position: number[] = [];
   private normal: number[] = [];
   private uv: number[] = [];
@@ -60,12 +62,13 @@ class Drawing {
 }
 const generator = (seed: number) => () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
 
-/** Ordinary buildings from [facade, height, base, random, green roof, corners, x0, y0, dx, dy, ...] in decimetres. */
+/** Ordinary buildings from [facade, height, base, random, green roof, corners, x0, y0, dx, dy, ...] in decimetres. A record that starts with 8 is a house of hillside.ts. */
 export function drawBuildings(rows: Int16Array, mats: string[]): THREE.BufferGeometry | null {
   const drawing = new Drawing(mats);
   for (let at = 0; at < rows.length;) {
     const [facade, high, base, tint, green, n] = rows.subarray(at, at + 6), ring: number[][] = [];
     for (let i = 0, x = 0, y = 0; i < n; i++) { x += rows[at + 6 + i * 2]; y += rows[at + 7 + i * 2]; ring.push([x / 10, y / 10]); }
+    if (facade >= HILL_HOUSE) { hillHouse(drawing, rows.subarray(at, at + 6 + n * 4)); at += 6 + n * 4; continue; }
     at += 6 + n * 2;
     const h = high / 10, z = base / 10, random = tint / 255, next = generator(tint * 7919 + high * 31 + n + 1);
     if (facade >= FACADE.length) { canopy(drawing, ring, z, h, random); continue; }
@@ -117,7 +120,7 @@ function canopy(drawing: Drawing, ring: number[][], z: number, h: number, random
 }
 
 /** EARTH is a courtyard wall of rammed earth on a stone footing under the same tiled coping. FIELD is piled up from rough stones, STRAW is a mud and stone wall under a coping of straw. */
-const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6;
+const HERITAGE = 0, FORTRESS = 1, RETAINING = 3, EARTH = 4, FIELD = 5, STRAW = 6, ALLEY = 7, PARAPET = 8, FENCE = 9, MURAL = 10;
 /** Village walls have no straight edge: a point every `step` metres. */
 function finer(line: number[][], step: number) {
   return line.flatMap((p, i) => {
@@ -158,6 +161,10 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     const [style, high, thick, crest, count] = rows.subarray(at, at + 5), read: number[][] = [], rough = style === FIELD || style === STRAW;
     for (let i = 0, x = 0, y = 0, z = 0; i < count; i++) { x += rows[at + 5 + i * 3]; y += rows[at + 6 + i * 3]; z += rows[at + 7 + i * 3]; read.push([x / 10, y / 10, z / 10]); }
     at += 5 + count * 3;
+    if (style === ALLEY) { hillSteps(drawing, read, high / 10, crest > 0); continue; }
+    if (style === PARAPET) { hillParapet(drawing, read, crest); continue; }
+    if (style === MURAL) { hillMural(drawing, read, high / 10, crest); continue; }
+    if (style === FENCE) { hillFence(drawing, read, crest > 0); continue; }
     const line = rough ? finer(read, 0.9) : read, n = line.length;
     const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
     // Offset direction at every point, so that the faces of neighbouring lengths meet.

@@ -29,7 +29,7 @@ export function CafeCompactMenuMetrics({ drink, basis }: { drink?: CafeDrink; ba
       <span className="cafe-metric-label">{metricNames[metric]}</span>
       <span className="cafe-metric" aria-label={`${metricNames[metric]} ${value?.amount ?? '미확인'}${value?.unit ?? ''}${basis === '100ml' ? ' / 100ml' : ''} ${value?.status ?? ''}`}>
         <span className="cafe-metric-amount"><b>{value?.amount ?? '미확인'}</b>{value?.unit && <small>{value.unit}</small>}</span>
-        {value?.status && <small className="cafe-caffeine-state">{value.status}</small>}
+        {value?.status && ' '}{value?.status && <small className="cafe-caffeine-state">{value.status}</small>}
       </span>
     </span>;
   });

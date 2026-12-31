@@ -1331,3 +1331,11 @@ it('says why 100ml values are missing when the official data has no cup volume',
   expect(screen.getAllByText('산출 불가').length).toBeGreaterThan(0);
   expect(screen.getByText(/컵 용량\(ml\)이 없어 100ml 기준 수치를 계산하지 못했습니다/)).toBeInTheDocument();
 });
+
+it('names the detail back button after where it goes when the drink was opened directly', async () => {
+  const router = setup('/cafe/drinks/key');
+  await screen.findByRole('heading', { name: '바닐라라떼' });
+  expect(screen.queryByRole('button', { name: '비교로 돌아가기' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '카페 홈으로' }));
+  await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/cafe'));
+});

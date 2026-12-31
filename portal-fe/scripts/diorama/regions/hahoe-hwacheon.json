@@ -6,5 +6,8 @@
  "style": "minga",
  "soil": true,
  "face": -90,
- "mud": true
+ "mud": true,
+ "homes": true,
+ "tie": true,
+ "shut": true
 }

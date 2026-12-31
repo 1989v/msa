@@ -381,7 +381,7 @@ export default function CafePage({
           <header className="cafe-toolbar">
             <button
               className="cafe-icon-button"
-              aria-label="비교로 돌아가기"
+              aria-label={context?.returnTo ? "비교로 돌아가기" : "카페 홈으로"}
               onClick={() =>
                 context?.returnTo
                   ? navigate(context.returnTo)
