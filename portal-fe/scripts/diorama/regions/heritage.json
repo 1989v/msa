@@ -492,43 +492,6 @@
   "face": -90
  },
  {
-  "name": "하회마을",
-  "around": [
-   [
-    36.5388,
-    128.5184,
-    340
-   ]
-  ],
-  "style": "minga",
-  "soil": true,
-  "village": {
-   "max": 420,
-   "share": 1,
-   "thatch": 0.5
-  },
-  "modern": [
-   "하회교회"
-  ],
-  "halls": {
-   "양진당": {
-    "bays": [
-     4,
-     3
-    ],
-    "roof": "pal"
-   },
-   "충효당": {
-    "bays": [
-     6,
-     3
-    ],
-    "roof": "pal"
-   }
-  },
-  "face": -90
- },
- {
   "name": "청와대",
   "around": [
    [

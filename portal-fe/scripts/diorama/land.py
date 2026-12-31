@@ -47,6 +47,13 @@ class Relief:
             for x,y,r_ in sea: hold|=np.hypot(E-x,N-y)<r_
             s.Z=np.where(w|(maximum_filter(w,3)&~hold),-s.z0,s.Z); return
         lo=minimum_filter(np.where(w,s.Z,1e6),max(3,int(110/s.step)|1)); q=np.where(w,lo,0); g=55/s.step; s.Z=np.where(w,gaussian_filter(q,g)/np.maximum(gaussian_filter(w.astype(float),g),1e-3),s.Z)
+    def still(s,gr,cover):
+        """a slow river stands at one height from bend to bend: every connected stretch of water takes its own middle height"""
+        from scipy.ndimage import label
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w); L,n=label(w,np.ones((3,3)))
+        for k in range(1,n+1):
+            c=L==k
+            if c.sum()*s.step**2>20000: s.Z[c]=np.median(s.Z[c&(np.maximum(np.abs(E),np.abs(N))<s.R)] if (c&(np.maximum(np.abs(E),np.abs(N))<s.R)).any() else s.Z[c])
     def level(s,q,near=20.,far=42.):
         """the bank of a dressed pond is level: bring the ground round its outline to one height"""
         q=np.asarray(q,np.float32); z=float(np.percentile(s.at(q[:,0],q[:,1]),35)); i0,j0=np.searchsorted(s.ax,q.min(0)-far); i1,j1=np.searchsorted(s.ax,q.max(0)+far)
@@ -55,7 +62,7 @@ class Relief:
     def cliff(s,x,y,t,half,h):
         """ground behind and beside a modelled rock face stands at its top, ground in front lies at its foot"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); u=(E-x)*np.cos(t)+(N-y)*np.sin(t); v=-(E-x)*np.sin(t)+(N-y)*np.cos(t)+np.minimum(np.abs(u)/half,1)**2*half*.44; S=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1)); side=1-S((np.abs(u)-half)/75); near=(np.abs(u)<half)&(np.abs(v+18)<18); z=float(np.percentile(s.Z[near],10)); front=side*S((v+110)/40)*(v<8); s.Z=s.Z*(1-front)+np.minimum(s.Z,z)*front; s.Z=np.where(v>=8,np.maximum(s.Z,z+h*1.06*side*(1-S((v-90)/170))),s.Z)
-    def shelf(s,path,w,sea,gr,back=16.,band=46.):
+    def shelf(s,path,w,sea,gr,wood=False,back=16.,band=46.):
         """ground behind a modelled cliff that follows a path (land on its left). A 30 m surface model turns the drop into a slope that would show in front of the rock, so the step moves inland, under the top of the model. The foot lies at the lowest height in front of the rock, or at the water when the cliff stands in the sea"""
         out=110. if sea else 34.; q=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; a=np.arange(0,L[-1]+.1,6.); c=np.c_[np.interp(a,L,q[:,0]),np.interp(a,L,q[:,1])]; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]
         f=gaussian_filter(np.min([s.at(*(c-n*k).T) for k in(6,14,22,30)],0),2); f=np.full(len(f),f.min()) if sea else f; top=gaussian_filter(s.at(*(c+n*w).T),3); E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=band+out; m=(E>q[:,0].min()-g)&(E<q[:,0].max()+g)&(N>q[:,1].min()-g)&(N<q[:,1].max()+g); P_=np.c_[E[m],N[m]]; D=np.linalg.norm(P_[:,None]-c[None],axis=2); i=D.argmin(1); dist=D[np.arange(len(i)),i]; land_=((P_-c[i])*n[i]).sum(1)>=0; fade=np.clip(np.minimum(a[i],L[-1]-a[i])/40,0,1); Z=s.Z[m]
@@ -67,7 +74,7 @@ class Relief:
             for o in('road','green','water','paved','soil','forest','lane'): gr.M[o][b>0]=0
             gr.M[k][b>0]=1
         if sea: paint(-out*.8,0,'water')
-        paint(0,band,'green'); paint(0,back+8,'paved'); gr.planes()
+        paint(0,band,'green'); wood or paint(0,back+8,'paved'); gr.planes()
     def crag(s,x,y,r,amp,seed=7):
         """broken rock along a rim that a 30 m surface model has rounded off. The spacing of the teeth is not surveyed"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); g=np.random.default_rng(seed); n=gaussian_filter(g.normal(size=s.Z.shape),.75); n=np.abs(n/n.std()); rim=np.clip((s.Z-gaussian_filter(s.Z,80/s.step))/14,0,1); s.Z=s.Z+amp*rim*(n-.55)*np.exp(-(np.hypot(E-x,N-y)/r)**8)
@@ -341,7 +348,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining']
+WALLS=['heritage','fortress','plain','retaining','earth']
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]
