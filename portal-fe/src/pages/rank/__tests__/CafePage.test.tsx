@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -1282,7 +1283,33 @@ it('keeps a brand address that is not in the brand list out of the index', async
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 20 });
   setup('/cafe/brand/unknown-cafe');
   await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow'));
-  expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹');
+  expect(document.title).toBe('조건별 음료 비교 · 카페 음료 성분 비교 | 1989v 랭킹');
+});
+
+it('puts the screen heading first in the tab title on screens that are kept out of the index', async () => {
+  const router = setup('/cafe?q=초콜릿');
+  await waitFor(() => expect(document.title).toBe('초콜릿 비교 · 카페 음료 성분 비교 | 1989v 랭킹'));
+  for (const [path, heading] of [['/cafe?view=saved', '찜한 음료'], ['/cafe?view=my', '마이'], ['/cafe/filter', '조건으로 찾기'], ['/cafe?view=nearby&q=라떼', '내 주변 카페']]) {
+    await act(async () => router.navigate(path));
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(`${heading} · 카페 음료 성분 비교 | 1989v 랭킹`));
+  }
+  await act(async () => router.navigate('/cafe'));
+  await waitFor(() => expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹'));
+});
+
+it('lets a keyboard user go past the desktop menu straight to the content, and shows no such link without that menu', async () => {
+  setup('/cafe');
+  expect(screen.queryByRole('link', { name: '본문 바로가기' })).not.toBeInTheDocument();
+  cleanup();
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  try {
+    setup('/cafe');
+    const skip = screen.getByRole('link', { name: '본문 바로가기' });
+    expect(skip.compareDocumentPosition(screen.getAllByRole('navigation')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(skip);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  } finally { vi.unstubAllGlobals(); }
 });
 
 it('places the milk choice under the nearby heading', async () => {

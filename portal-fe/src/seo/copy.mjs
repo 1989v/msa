@@ -1645,10 +1645,10 @@ const cafeTrail = (...rest) => breadcrumbJsonLd('ko', [{ name: RANK_SITE_NAME, u
 
 /** Cafe owns its canonical entry; query combinations and individual variants stay out of the index.
  * `detailName` 은 상세 화면의 브랜드와 메뉴 이름이다. 상세는 색인하지 않고 탭 제목과 공유 제목만 음료에 맞춘다.
- * `brand` 는 한 브랜드의 음료 목록(`/cafe/brand/:slug`)이다. 이름을 아직 모르면 제목은 그대로 두고 대표 주소만 브랜드 주소로 둔다.
- * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number, detailName?: string, brand?: { slug: string, name?: string } }} options
+ * `brand` 는 한 브랜드의 음료 목록(`/cafe/brand/:slug`)이다. 이름을 아직 모르면 제목은 그대로 두고 대표 주소만 브랜드 주소로 둔다. `screen` 은 색인하지 않는 화면(검색 결과·내 주변·찜 등)의 제목이고 탭 제목 앞에 놓는다.
+ * @param {{ filtered?: boolean, detail?: boolean, drinkKey?: string, drinkName?: string, brandCount?: number, detailName?: string, brand?: { slug: string, name?: string }, screen?: string }} options
  */
-export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0, detailName = undefined, brand = undefined } = {}) {
+export function cafeMeta({ filtered = false, detail = false, drinkKey = undefined, drinkName = undefined, brandCount = 0, detailName = undefined, brand = undefined, screen = undefined } = {}) {
   if (drinkName) {
     const canonical = rankUrl(`/cafe/drink/${encodeURIComponent(drinkName)}`);
     return {
@@ -1672,7 +1672,7 @@ export function cafeMeta({ filtered = false, detail = false, drinkKey = undefine
     };
   }
   return {
-    title: detail && detailName ? `${detailName} 카페인·당류·칼로리 | 1989v 랭킹` : '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
+    title: detail && detailName ? `${detailName} 카페인·당류·칼로리 | 1989v 랭킹` : filtered && screen ? `${screen} · 카페 음료 성분 비교 | 1989v 랭킹` : '카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹',
     description: detail && detailName
       ? `${detailName} 한 잔의 카페인·당류·칼로리를 브랜드와 식약처가 공개한 영양정보로 확인하세요.`
       : '메가MGC커피·컴포즈커피·빽다방·투썸플레이스 등 카페 음료와 커피의 카페인·당류·칼로리 성분을 브랜드와 식약처가 공개한 영양정보로 비교합니다. 1회 제공량과 100ml 기준, 디카페인과 미공개를 구분합니다.',

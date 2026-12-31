@@ -205,8 +205,14 @@ export default function CafePage({
     !!listedSlug &&
     sortedQuery(writeCafeFilters(filters)) !==
       sortedQuery(writeCafeFilters({ ...readCafeFilters(new URLSearchParams()), brand: [listedSlug] }));
+  // 색인하지 않는 화면도 탭과 방문 기록에서 구분되도록 화면 제목을 탭 제목 앞에 둔다.
+  const screenTitle = drinkKey ? undefined
+    : view === "nearby" ? "내 주변 카페" : view === "saved" ? "찜한 음료" : view === "my" ? "마이"
+    : pathname === "/cafe/filter" ? "조건으로 찾기"
+    : filters.q ? `${filters.q} 비교` : hasCriteria ? "조건별 음료 비교" : undefined;
   useSeo(
     cafeMeta({
+      screen: screenTitle,
       detail: !!drinkKey,
       drinkKey,
       detailName: detail.data ? `${detail.data.brandName} ${cafeMenuName(detail.data)}` : undefined,
@@ -336,6 +342,7 @@ export default function CafePage({
   });
   return (
     <>
+      {desktop && <a className="cafe-skip-link" href="#cafe-main" onClick={(event) => { event.preventDefault(); root.current?.focus({ preventScroll: true }); }}>본문 바로가기</a>}
       {desktop && (
         <GNB
           showProfileLinks={false}
@@ -350,6 +357,8 @@ export default function CafePage({
         />
       )}
     <main
+      id="cafe-main"
+      tabIndex={-1}
       className={`cafe-page ${isHome ? "cafe-landing" : ""} ${drinkKey ? "cafe-detail-page" : ""} ${view === "nearby" ? "cafe-map-page" : ""}`}
       ref={root}
     >

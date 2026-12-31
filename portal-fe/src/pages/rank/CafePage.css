@@ -991,3 +991,7 @@
   .cafe-page .cafe-location-cta:hover,
   .cafe-brand-links a:hover { border-color: var(--cafe-cta); }
 }
+/* 키보드로 들어온 사람이 상단 메뉴를 지나 본문으로 바로 간다. 초점을 받을 때만 보인다. */
+.cafe-skip-link { position: fixed; top: 8px; left: 8px; z-index: 200; padding: 12px 16px; border-radius: 8px; background: var(--ko-surface-0); color: var(--ko-text-primary); font-weight: 700; transform: translateY(-200%); }
+.cafe-skip-link:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
+.cafe-page:focus { outline: none; }
