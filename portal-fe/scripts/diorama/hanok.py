@@ -292,7 +292,8 @@ def build(h):
     g=S.g('inner')
     for t in T_:
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
-        if t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
+        if t.h.floor and t.lower0 and set(t.h.below)=={'O'}: pass
+        elif t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
         elif t.h.core and t.lower0: pass
         elif 'O' not in letters(t.h)(0,1)+(t.h.front or '') and 'R' not in letters(t.h)(0,1): 
             for sx,sy in((1,0),(0,1)): 

@@ -38,9 +38,13 @@ class Relief:
     def settle(s,cell=12.):
         """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
         ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
-    def water(s,gr,cover,sea=None):
+    def bench(s,x,y,r,h):
+        """a terrace that stands over the water beside it"""
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); f=np.exp(-(np.hypot(E-x,N-y)/r)**4); s.Z=s.Z*(1-f)+h*f
+    def water(s,gr,cover,sea=None,wide=False):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)
+        if wide: w=maximum_filter(w,3)   # the shore cells too, so that no water is drawn up the slope of the bank
         if not w.any(): return
         if sea is not None:   # the sea lies at zero, and so does the shore next to it, unless a height was given for it
             hold=np.zeros(w.shape,bool)
@@ -159,6 +163,10 @@ class Ground:
     def planes(s):
         sd=lambda m:np.clip(cv2.resize((distance_transform_edt(m)-distance_transform_edt(1-m)).astype(np.float32)/s.f,(s.px,s.px),interpolation=cv2.INTER_AREA)/6*127+128,0,255); s.pl=[sd(s.M[k]&(1-s.M['pond']) if k=='water' else s.M[k]) for k in('road','green','water','paved','soil')]   # a dressed pond has a surface of its own
     def hit(s,k,x,y): i=np.clip(((s.R-np.asarray(y))*s.f).astype(int),0,s.hi-1); j=np.clip(((np.asarray(x)+s.R)*s.f).astype(int),0,s.hi-1); return s.M[k][i,j]>0
+    def dry(s,L):
+        """rings of land that the map or the land cover draws as water"""
+        for q in L: m=np.zeros((s.hi,s.hi),np.uint8); cv2.fillPoly(m,[np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*s.f*16).astype(np.int32)],1,cv2.LINE_8,4); s.M['water'][m>0]=0; s.M['green'][m>0]=1
+        s.planes()
     def basins(s,L):
         """a cut pond is water right up to its wall; a dry channel shows its earthen bed"""
         f=s.f; P=lambda q:np.round((np.c_[q[:,0]+s.R,s.R-q[:,1]])*f*16).astype(np.int32)

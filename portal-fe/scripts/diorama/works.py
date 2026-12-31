@@ -446,7 +446,7 @@ def rampart(path,t=1.1,crest=.8,walk=2.2,bank=9.,lean=.07,ends=(False,False),fla
     P_=np.array(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P_[:,:2],axis=0),axis=1))]; S=float(L[-1]); f=lambda k:(lambda s:np.interp(s,L,P_[:,k])); X,Y,G,Z,Q,NX,NY=[f(k) for k in range(7)]; F=H.Scene(); N=H.Scene(); r=np.random.default_rng(seed); foot=lambda s:min(float(G(s)),float(Z(s))-.4)-.35
     def out(s,z,o): d=t/2+max(0.,float(Z(s))-z)*lean+o; return (float(X(s))+float(NX(s))*d,float(Y(s))+float(NY(s))*d,z)
     def inn(s,z,o): s=S-s; d=-t/2-o; return (float(X(s))+float(NX(s))*d,float(Y(s))+float(NY(s))*d,z)
-    row=lambda d,z:np.stack([P_[:,0]+P_[:,5]*d,P_[:,1]+P_[:,6]*d,z],1); fl=P_[:,3]-crest; lo_=np.minimum(P_[:,2],P_[:,3]-.4)-.35; UV=lambda a,b:np.stack([np.stack([L,a],1),np.stack([L,b],1)])
+    row=lambda d,z:np.stack([P_[:,0]+P_[:,5]*d,P_[:,1]+P_[:,6]*d,z],1); fl=P_[:,3]-crest; lo_=np.minimum(P_[:,2],P_[:,3]-.4)-.35; UV=lambda a,b:1.7*np.stack([np.stack([L,a],1),np.stack([L,b],1)])   # the far face shows stones of the size laid near by
     g=F.g('wall'); grid(g,np.stack([row(t/2+(P_[:,3]-lo_)*lean,lo_),row(t/2,P_[:,3])]),I['fieldstone'],uv=UV(lo_,P_[:,3]),smooth=False,flip=True); crest>.05 and grid(g,np.stack([row(-t/2,P_[:,3]),row(-t/2,fl-.15)]),I['fieldstone'],uv=UV(P_[:,3],fl-.15),smooth=False,flip=True); grid(g,np.stack([row(t/2,P_[:,3]),row(-t/2,P_[:,3])]),I['stone'],smooth=False,flip=True)
     n=N.g('wall'); laid(n,out,S,foot,lambda s:float(Z(s))-.16,r,size,mat); crest>.3 and laid(n,inn,S,lambda s:float(Z(S-s))-crest-.1,lambda s:float(Z(S-s))-.16,r,(.36,.8),mat); s=0.
     grid(n,np.stack([row(t/2+(P_[:,3]-lo_)*lean-.05,lo_),row(t/2-.05,P_[:,3]-.1)]),I['fieldstone'],uv=UV(lo_,P_[:,3]),smooth=False,flip=True); grid(n,np.stack([row(t/2-.05,P_[:,3]-.1),row(-t/2+.05,P_[:,3]-.1)]),I['stone'],smooth=False,flip=True); crest>.05 and grid(n,np.stack([row(-t/2+.05,P_[:,3]-.1),row(-t/2+.05,fl-.15)]),I['fieldstone'],uv=UV(P_[:,3],fl-.15),smooth=False,flip=True)
@@ -470,7 +470,7 @@ def rampart(path,t=1.1,crest=.8,walk=2.2,bank=9.,lean=.07,ends=(False,False),fla
     return F,N,[]
 def banner(g,p,color,a,r,fine=False,h=4.6,w=1.25,d=1.05):
     """a garrison flag on a pole, its cloth in one colour with a border of another"""
-    x,y,z=p; lathe(g,[(.045,0),(.035,h)],6 if fine else 4,I['blackmetal'],c=p,cap=False); lathe(g,[(.02,h),(.06,h+.08),(.01,h+.3)],6 if fine else 4,I['goldleaf'],c=p); rim={'orangered':'navy','yellow':'orangered','white':'yellow','navy':'white','blackmetal':'orangered'}[color]; ph=r.uniform(0,6.3); n=9 if fine else 4
+    x,y,z=p; lathe(g,[(.045,0),(.035,h)],6 if fine else 4,I['blackmetal'],c=p,cap=False); lathe(g,[(.02,h),(.06,h+.08),(.01,h+.3)],6 if fine else 4,I['goldleaf'],c=p); rim={'orangered':'navy','yellow':'orangered','white':'yellow','navy':'white','blackmetal':'orangered'}.get(color,'yellow'); color='yellow' if color=='plain' else color; ph=r.uniform(0,6.3); n=9 if fine else 4
     def cloth(u,v,o=0): k=.13*u*np.sin(u*5+ph+v)+o; q=np.array([.05+u*w*.96,k]); c,s=np.cos(a),np.sin(a); return (x+q[0]*c-q[1]*s,y+q[0]*s+q[1]*c,z+h-.1-v*d-u*u*.34)
     for sd,fl in((.006,False),(-.006,True)):
         for u0,u1,v0,v1,m,dz in((0,1,0,1,rim,0),(.12,.88,.13,.87,color,.004)): grid(g,np.array([[cloth(u0+(u1-u0)*i/n,v,(sd+np.sign(sd)*dz)) for v in(v0,v1)] for i in range(n+1)]),I[m],smooth=True,flip=fl)
@@ -499,15 +499,15 @@ def castle_gate(S,g,fine=False):
         if W_<.2: continue
         for y in(-1,1):
             at=lambda a,z,o,y=y,x0=x0,x1=x1:((x1-a if y>0 else x0+a),y*(d/2+(h+cr-z)*.03+o),z); H_=h+cr
-            if fine: laid(b,at,W_,lambda s_:-.5,lambda s_:H_,r)
+            if fine: laid(b,at,W_,lambda s_:-.5,lambda s_:H_,r,g.get('size',(.5,.95)))
             q=np.array([at(0,-.5,-.04),at(W_,-.5,-.04),at(W_,H_,-.04),at(0,H_,-.04)]); b.add(q,[[0,1,2,3]],[[(0,-.5),(W_,-.5),(W_,H_),(0,H_)]],I['fieldstone'],.5)
             for k in range(max(1,int(round(W_/.9)))): n_=max(1,int(round(W_/.9))); box(top,(x0+W_*(k+.5)/n_,y*(d/2-.36),H_-.06+.03*np.sin(k*2.3+s)),(W_/n_-.02,.86,.2),0,I['stone'])
             q=np.array([(x0,y*(d/2-.78),h),(x1,y*(d/2-.78),h),(x1,y*(d/2-.78),H_),(x0,y*(d/2-.78),H_)]); b.add(q if y>0 else q[::-1],[[0,1,2,3]],[[(0,0),(W_,0),(W_,cr),(0,cr)]],I['fieldstone'],.5)
         for e,xx in((-1,x0),(1,x1)):   # the sides of the pier, towards the passage recess and towards the wall
             q=np.array([(xx,-d/2-(h+cr+.5)*.03,-.5),(xx,d/2+(h+cr+.5)*.03,-.5),(xx,d/2,h+cr),(xx,d/2-.78,h+cr),(xx,d/2-.78,h),(xx,-d/2+.78,h),(xx,-d/2+.78,h+cr),(xx,-d/2,h+cr)]); u=q[:,1:]; tr,_=tri(u); fs=[[int(v) for v in k] for k in tr]; fs=[k if np.cross(q[k[1]]-q[k[0]],q[k[2]]-q[k[0]])[0]*e>0 else k[::-1] for k in fs]; b.add(q,fs,[u[k] for k in fs],I['fieldstone'],.5)
             if fine and solid and e*s>0: laid(b,lambda a,z,o,e=e,xx=xx:(xx+e*((h+cr-z)*.03+o),(-d/2+a)*e,z),d,lambda s_:-.5,lambda s_:h+cr,r)
-    top.add(np.array([(-w/2,-d/2+.3,h+.02),(w/2,-d/2+.3,h+.02),(w/2,d/2-.3,h+.02),(-w/2,d/2-.3,h+.02)]),[[0,1,2,3]],None,I['pine'],.4)
-    for s in(-1,1) if not solid else (): box(top,(x+s*(aw/2-.08),.75,ah*.44),(.10,aw*.48,ah*.88),0,I['plank'])   # leaves standing open against the sides
+    top.add(np.array([(-w/2,-d/2+.3,h+.02),(w/2,-d/2+.3,h+.02),(w/2,d/2-.3,h+.02),(-w/2,d/2-.3,h+.02)]),[[0,1,2,3]],None,I[g.get('floor','pine')],.4)
+    for s in(-1,1) if not solid and g.get('leaves',True) else (): box(top,(x+s*(aw/2-.08),.75,ah*.44),(.10,aw*.48,ah*.88),0,I['plank'])   # leaves standing open against the sides
 def brushwood(paths,h=1.3,seed=4):
     """farmyard fence of bundled twigs held by two rails, its top uneven: paths of (x, y) or (x, y, z)"""
     S=H.Scene(); N=H.Scene(); r=np.random.default_rng(seed)
@@ -518,4 +518,35 @@ def brushwood(paths,h=1.3,seed=4):
         for a,b,t0 in zip(c[:-1],c[1:],top):   # single twigs standing out of the bundle
             for _ in range(5): q=a+(b-a)*r.random(); o=r.normal(0,.05,2); z=t0*r.uniform(.9,1.18); beam(g,q+[*o,-.1],q+[*(o+r.normal(0,.05,2)),z],.022,.022,'pine')
     return S,N,[]
-MAKE.update(rampart=rampart,brushwood=brushwood)
+def wall_gate(**g):
+    """an opening through a rubble wall with no hall over it"""
+    F=H.Scene(); N=H.Scene(); castle_gate(F,g); castle_gate(N,g,True); return F,N,[]
+def stepped_pond(w=21.,d=12.,inset=(6.,6.,1.6,6.4),h=6.5,n=17,flight_=(1,-1),rail_=True):
+    """a pond walled with courses of rubble, each set back from the one below, and a flight of stairs down to the water. The rim is z 0, the bottom -h; inset is how far the foot of the right, left, back and front sides stands in from the rim"""
+    S=H.Scene(); N=H.Scene(); r=np.random.default_rng(8); k=h/n; ir,il,ib,if_=inset; w2=w-ir-il; d2=d-ib-if_; mx,my=(il-ir)/2,(if_-ib)/2
+    for G,fine in((S,False),(N,True)):
+        g=G.g('b')
+        for i in range(n):
+            u0,u1=i/n,(i+1)/n; z1,z0=-k*i,-k*(i+1); X0,X1,Y0,Y1=-w/2+il*u0,w/2-ir*u0,-d/2+if_*u0,d/2-ib*u0; x0,x1,y0,y1=-w/2+il*u1,w/2-ir*u1,-d/2+if_*u1,d/2-ib*u1
+            for a,b,a2,b2,ax in(((X0,Y0),(X1,Y0),(x0,y0),(x1,y0),0),((X1,Y1),(X0,Y1),(x1,y1),(x0,y1),0),((X1,Y0),(X1,Y1),(x1,y0),(x1,y1),1),((X0,Y1),(X0,Y0),(x0,y1),(x0,y0),1)):
+                a,b,a2,b2=[np.array([*v,0.]) for v in(a,b,a2,b2)]; L=float(np.linalg.norm(b-a)); t=(b-a)/L; o=np.array([-t[1],t[0],0.]); up=np.array([0,0,1.]); q=np.array([b+up*z0,a+up*z0,a+up*z1,b+up*z1]); g.add(q[::-1],[[0,1,2,3]],[[(0,z1),(L,z1),(L,z0),(0,z0)]],I['fieldstone'],.5); q=np.array([a+up*z0,b+up*z0,b2+up*z0,a2+up*z0]); g.add(q,[[0,1,2,3]],[[(v[ax],v[1-ax]) for v in q]],I['fieldstone'],.4)
+                if fine:
+                    s=0.; run=float(np.linalg.norm((a2-a)*(1-abs(t))))
+                    while s<L-.05:
+                        e=min(L,s+r.uniform(.3,.95)); e=L if L-e<.25 else e; hh=k*r.uniform(.8,1.06); c=a+t*(s+e)/2+o*(.02+r.uniform(-.03,.05)); box(g,(*c[:2],z0+hh/2),(e-s-.02,.34,hh) if ax==0 else (.34,e-s-.02,hh),0,I['stone']); s=e
+        st=int(n*.55)
+        for i in range(st): z=-h+k*(st-i); box(g,(mx-w2/2+.2+i*.36,my-d2/2-.75,z-k*2),(.40,1.6,k*4),0,I['stone'])   # stairs along the front from a ledge down to the water
+        if rail_:
+            c=np.array([(-w/2-1.1,-d/2-1.1,0),(w/2+1.1,-d/2-1.1,0),(w/2+1.1,d/2+1.1,0),(-w/2-1.1,d/2+1.1,0),(-w/2-1.1,-d/2-1.1,0)],float)
+            for q_,_ in along(c,2.2): box(g,q_+[0,0,.5],(.07,.07,1.1),0,I['blackmetal'])
+            for a_,b_ in zip(c[:-1],c[1:]): [beam(g,a_+[0,0,z],b_+[0,0,z],.05,.05,'blackmetal') for z in(.14,.62,.98)]; fine and [box(g,q_+[0,0,.38],(.03,.03,.48),0,I['blackmetal']) for q_,_ in along(np.array([a_,b_]),.32)]
+    return S,N,[]
+def tablets(path,step=1.15,caps=4,seed=6):
+    """a row of memorial stones set side by side along a path (x, y, z) on a low stone kerb; the last few wear roof stones"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); Q=along(np.array([[*q,0.][:3] for q in path],float),step); n=len(Q)
+    for i,(q,d) in enumerate(Q):
+        a=float(np.arctan2(d[1],d[0])); W=T(q,rz=a); cap=i>=n-caps; h=r.uniform(1.15,1.75) if not cap else 1.9; w=r.uniform(.42,.6); m=I['marble' if r.random()<.35 else 'stone'] if not cap else I['dark']; box(g,(0,0,.0),(step+.04,.95,.5),0,I['granite'],T=W); box(g,(0,0,.25+h/2),(w,.17,h),0,m,T=W)
+        if cap: box(g,(0,0,.25+h+.12),(.95,.62,.24),0,I['stone'],T=W); box(g,(0,0,.25+h+.33),(.62,.32,.2),0,I['stone'],T=W)
+        elif r.random()<.5: box(g,(0,0,.25+h+.03),(w*.8,.17,.1),0,m,T=W)
+    return S,None,[]
+MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets)
