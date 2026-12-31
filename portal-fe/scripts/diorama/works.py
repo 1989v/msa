@@ -547,10 +547,11 @@ def straw_shed(r=4.2,n=8,col=2.5,base=.5,mill=True):
     if mill: lathe(g,[(1.30,base),(1.26,base+.42),(1.10,base+.50)],20,I['stone']); m_=M(); lathe(m_,[(.70,0),(.74,.24),(.70,.48)],20,I['stone']); g.merge(m_,frame((.32,0,base+1.24),(0,0,-1),(0,1,0),(1,0,0))); lathe(g,[(.09,base+.4),(.08,base+2.0)],8,I['pine']); beam(g,(-.1,0,base+1.22),(2.3,0,base+1.22),.10,.10,'pine')
     return S,None,[]
 def gable_hall(w=11.8,d=36.4,h=3.7,rise=2.7,roof='reddk'):
-    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, white frame, glazed entrance set back"""
+    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, white frame, glazed entrance set back, a plain door and two windows at the far end"""
     S=H.Scene(); g=S.g('b'); a,b=w/2,d/2; box(g,(0,1.1,h/2-.3),(w-.8,d-2.2,h+.6),0,I['white']); box(g,(0,-b+2.12,h/2),(w-1.4,.10,h-.3),0,I['glass']); box(g,(0,-b+2.05,1.15),(2.2,.10,2.3),0,I['pane'])
     for x in(-a+.35,-a*.42,a*.42,a-.35): box(g,(x,-b+(.35 if abs(x)>a*.6 else 2.0),h/2-.2),(.42 if abs(x)>a*.6 else .12,.42 if abs(x)>a*.6 else .12,h+.4),0,I['white' if abs(x)>a*.6 else 'blackmetal'])
     for s in(-1,1): [box(g,(s*(a-.38),y,h*.62),(.10,2.6,1.1),0,I['pane']) for y in np.arange(-b+6,b-3,4.4)]
+    box(g,(0,b+.02,1.1),(1.9,.10,2.2),0,I['blackmetal']); box(g,(0,b+.05,1.1),(1.7,.10,2.0),0,I['pane']); [box(g,(s*a*.55,b+.02,h*.6),(2.2,.10,1.3),0,I['blackmetal']) for s in(-1,1)]; [box(g,(s*a*.55,b+.05,h*.6),(2.0,.10,1.1),0,I['pane']) for s in(-1,1)]
     e,f=a+.55,b+.45; box(g,(0,0,h+.28),(2*e,2*f,.62),0,I['white']); z=h+.6; R=[(-e,-f,z),(e,-f,z),(0,-f,z+rise),(-e,f,z),(e,f,z),(0,f,z+rise)]
     g.add(np.array(R),[[0,1,2],[4,3,5]],None,I[roof],.4); L=np.hypot(e,rise); g.add(np.array(R),[[1,4,5,2],[3,0,2,5]],[[(-f,0),(f,0),(f,L),(-f,L)]]*2,I[roof],.4); [box(g,(0,-f-.03,z+rise*.5),(.06,.05,rise*.9),0,I['white']) for _ in(0,)]
     [box(g,(s*1.5,-b-2.0,.95),(.08,4.0,.08),0,I['pine']) for s in(-1,1)]; [box(g,(s*1.5,y,.45),(.09,.09,1.0),0,I['pine']) for s in(-1,1) for y in(-b-3.9,-b-2.,-b-.2)]; box(g,(0,-b-1.4,.02),(2.9,5.2,.16),0,I['pine']); return S,None,[]
