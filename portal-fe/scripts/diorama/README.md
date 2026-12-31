@@ -69,6 +69,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
 | `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
 | `pithouse.py` | 선사 유적: `pithut`(짚 한 가닥씩 이은 움집과 짚 지붕 문간), `hutframe`(뼈대만 세운 움집), `rocktunnel`(바위 모양 터널), `loggate`(통나무 울타리와 안내판), `logarch`(통나무 입구 문), `logposts`(밧줄을 맨 말뚝), `bronzes`(가죽옷 입은 청동 인물: `net` `carry` `hearth` `hunter` `sit`), `brook`(돌을 놓은 마른 물길), `lowmuseum`(금속 지붕 전시관), `classroom`, `lodge`, `shade`, `vinyl`(비닐 온실) |
+| `garden.py` | 식물원과 온실: `glassdome`(외곽선 위에 삼각 유리망을 씌운 돔, 열린 환기창), `glassrows`(지붕이 여러 줄 이어진 온실), `palms`(종려나무, 깃꼴 야자, 낮은 부채 야자), `waterplants`(수련, 부들, 칸나, 작은 분수), `rubble`(못가에 쌓은 돌), `basin`(돌벽 못), `archbridge`, `slidetower`(원통 미끄럼틀 탑), `starball`(공 모양 천막), `flowerbeds` |
+| `cape.py` | 바닷가 곶과 등대 공원: `capelight`(기와지붕을 얹은 팔각 등대), `lighthall`, `lensroom`, `radartower`, `ringmast`, `drumhall`, `postbox`(큰 우체통), `dragonstele`(거북 받침 돌기둥), `capestone`(이름 돌), `stonemound`, `crags`(둥근 바위), `windpines`(해송), `breakwater`(테트라포드 방파제와 등대), `flagpaving`(판석 마당), `deckstairs`, `ringarch`, `ropefence`, `railfence`, `barsfence`, `hoops`, `winglamps`, `bollards`, `flowerbank`, `whitemill` |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
