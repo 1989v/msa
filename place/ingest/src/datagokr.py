@@ -8,7 +8,7 @@
   - **한 단위가 실패해도 다음 단위는 받는다**(`run_units`). 실패한 단위는 이름을 남기고 이전 값은 지우지 않는다.
   - 호출 수를 센다 — 잡 로그에 API · 호출 수 · 적재 건수 · 실패 단위를 남긴다.
   - **원천 시간 초과는 그 자리에서 다시 부를 수 있다**(`Client.retries`, 기본 0). 에어코리아는 `SERVICETIMEOUT_ERROR`(결과코드 05)를
-    자주 준다. 다시 부른 것도 호출이라 예산에서 뺀다.
+    자주 준다. 도중에 끊긴 응답도 같이 다시 부른다. 다시 부른 것도 호출이라 예산에서 뺀다.
 
 키는 Encoding 키다. 이미 URL 인코딩돼 있으므로 그대로 붙인다(다시 인코딩하면 401).
 """
@@ -18,7 +18,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
-from http.client import RemoteDisconnected
+from http.client import IncompleteRead, RemoteDisconnected
 from typing import Callable, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -60,10 +60,18 @@ class SourceTimeout(SourceTransientError):
     """원천 시간 초과(결과코드 05 · HTTP 504 · 소켓 시간 초과). `Client.retries` 만큼 다시 부른다."""
 
 
+class SourceTruncated(SourceTransientError):
+    """본문이 도중에 끊겼다 — JSON 으로 시작했는데 끝까지 읽히지 않는다."""
+
+
 def _http_get(url: str, timeout: float = 60) -> tuple[int, str]:
     try:
         with urlopen(url, timeout=timeout) as res:
             return res.status, res.read().decode("utf-8")
+    except IncompleteRead as e:
+        raise SourceTruncated(f"본문을 {len(e.partial):,}바이트까지만 받았다") from e
+    except UnicodeDecodeError as e:
+        raise SourceTruncated(f"본문 {len(e.object):,}바이트 중 {e.start:,}바이트째 글자가 깨졌다") from e
     except HTTPError as e:
         return e.code, e.read().decode("utf-8", errors="replace")
     except (TimeoutError, RemoteDisconnected, URLError) as e:
@@ -99,6 +107,9 @@ def parse(status: int, text: str, label: str) -> dict:
     try:
         data = json.loads(stripped)
     except json.JSONDecodeError as e:
+        if stripped.startswith("{"):
+            # 끊긴 것인지 중간이 깨진 것인지는 깨진 자리와 끝부분을 봐야 갈린다.
+            raise SourceTruncated(f"[{label}] JSON 이 깨졌다 — {len(stripped)}자 중 {e.pos}자째 {e.msg}, 끝부분 {stripped[-80:]}") from e
         raise DataGoKrError(f"[{label}] JSON 이 아니다: {stripped[:160]}") from e
 
     fault = (data.get("OpenAPI_ServiceResponse") or {}).get("cmmMsgHeader")

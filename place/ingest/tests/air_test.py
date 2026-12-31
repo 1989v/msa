@@ -92,6 +92,17 @@ def test_source_timeout_is_retried_within_budget_then_loads(monkeypatch):
     assert len(fake.sent) == 3 and summary["calls"] == 3 and summary["applied"] == 5
 
 
+def test_truncated_response_is_retried_and_only_the_full_one_is_pushed(monkeypatch):
+    pushed: list[list[dict]] = []
+    monkeypatch.setattr(place_client, "put_air_measurements",
+                        lambda recs: pushed.append(recs) or {"applied": len(recs), "sigungu": 0})
+    whole = airkorea_body(MEASUREMENTS)
+    client, fake = _client([(200, whole[:len(whole) // 2]), (200, whole)])
+    summary = air.run_measurements("K", client=client)
+    assert len(fake.sent) == 2 and not summary["failed"]
+    assert [len(p) for p in pushed] == [len(MEASUREMENTS)]
+
+
 def test_timeouts_beyond_retries_fail_without_pushing(monkeypatch):
     pushed = []
     monkeypatch.setattr(place_client, "put_air_measurements", lambda recs: pushed.append(recs))

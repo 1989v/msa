@@ -185,3 +185,41 @@ def test_enabling_transient_retries_does_not_retry_quota_or_malformed_reply(repl
     with pytest.raises(error):
         client.get("p", {})
     assert client.calls == len(fake.sent) == 1
+
+
+TRUNCATED = ok_body([{"stationName": "중구", "pm10Value": "35"}])[:-40]
+
+
+def test_body_cut_midway_is_retried_then_returned():
+    fake = Recorder([(200, TRUNCATED), (200, ok_body([]))])
+    client = datagokr.Client(key="K", api="X", budget=3, retries=2, gap_sec=0, retry_wait_sec=0, fetch=fake)
+    assert client.get("p", {})["totalCount"] == 0
+    assert client.calls == len(fake.sent) == 2
+
+
+def test_body_cut_every_time_fails_after_the_allowed_retries_and_says_where_it_broke():
+    fake = Recorder([(200, TRUNCATED)] * 3)
+    client = datagokr.Client(key="K", api="X", budget=3, retries=2, gap_sec=0, retry_wait_sec=0, fetch=fake)
+    with pytest.raises(datagokr.SourceTruncated, match=f"{len(TRUNCATED)}자"):
+        client.get("p", {})
+    assert client.calls == len(fake.sent) == 3
+
+
+def _cut_connection():
+    from http.client import IncompleteRead
+
+    return IncompleteRead(b'{"resp', 100)
+
+
+@pytest.mark.parametrize("first", [_cut_connection(), '{"stationName": "중'.encode()[:-1]],
+                         ids=["connection closed early", "cut inside a Korean character"])
+def test_body_cut_on_the_wire_is_retried(monkeypatch, first):
+    from unittest.mock import MagicMock
+
+    response = MagicMock()
+    response.__enter__.return_value.status = 200
+    response.__enter__.return_value.read.side_effect = [first, ok_body([]).encode()]
+    monkeypatch.setattr(datagokr, "urlopen", lambda url, timeout: response)
+    client = datagokr.Client(key="K", api="X", budget=2, retries=1, gap_sec=0, retry_wait_sec=0)
+    assert client.get("p", {})["totalCount"] == 0
+    assert client.calls == 2
