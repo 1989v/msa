@@ -547,6 +547,47 @@ def stepped_pond(w=21.,d=12.,inset=(6.,6.,1.6,6.4),h=6.5,n=17,flight_=(1,-1),rai
             for q_,_ in along(c,2.2): box(g,q_+[0,0,.5],(.07,.07,1.1),0,I['blackmetal'])
             for a_,b_ in zip(c[:-1],c[1:]): [beam(g,a_+[0,0,z],b_+[0,0,z],.05,.05,'blackmetal') for z in(.14,.62,.98)]; fine and [box(g,q_+[0,0,.38],(.03,.03,.48),0,I['blackmetal']) for q_,_ in along(np.array([a_,b_]),.32)]
     return S,N,[]
+def trace(w=35.,d=18.,h=.35,nx=8,ny=5,kind='pad',size=2.4,skip=(),edge=2.,slope=.9):
+    """where a lost building stood: a turfed platform with its footings shown by pads, round stones or posts. skip: grid places that hold none"""
+    S=H.Scene(); g=S.g('b'); a=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); b=a+np.sign(a)*slope; A=np.r_[np.c_[b,np.full(4,-.15)],np.c_[a,np.full(4,h)]]; g.add(A,[[4,5,6,7]]+[[i,(i+1)%4,4+(i+1)%4,4+i] for i in range(4)],None,I['lawn'],.5)
+    for i,x in enumerate(np.linspace(-w/2+edge,w/2-edge,nx)):
+        for j,y in enumerate(np.linspace(-d/2+edge,d/2-edge,ny)):
+            if [i,j] in [list(k) for k in skip]: continue
+            if kind=='pad': box(g,(x,y,h-.02),(size,size,.10),.01,I['granite'],rnd=((i*7+j*3)%10)/10)
+            else: k=1+.18*np.sin(i*5+j*3); lathe(g,[(size*.55*k,h-.1),(size*.52*k,h+(.06 if kind=='stone' else .34)),(size*.40*k,h+(.13 if kind=='stone' else .36))],9,I['stone' if kind=='stone' else 'bark'],c=(x,y,0))
+    return S,None,[]
+def stones(paths,size=.42,seed=3):
+    """rough stones laid end to end along paths, half sunk in the ground"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for p in paths:
+        q=np.array([[*v,0.][:3] for v in p],float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; u=0.
+        while u<L[-1]:
+            l=size*r.uniform(.75,1.6); c=np.array([np.interp(u+l/2,L,q[:,k]) for k in range(3)]); e=np.array([np.interp(min(u+l/2+.3,L[-1]),L,q[:,k])-np.interp(max(u+l/2-.3,0),L,q[:,k]) for k in range(2)]); box(g,c+[*r.normal(0,.04,2),.02],(l*.95,size*r.uniform(.7,1.),size*r.uniform(.45,.75)),.06,I['stone'],rnd=r.random(),T=None if False else T(c+[0,0,0],rz=float(np.arctan2(e[1],e[0]))+r.normal(0,.08))@T(-c)); u+=l
+    return S,None,[]
+def ribbed_hall(w=41.,d=20.,h=3.4,rise=5.2,n=8):
+    """exhibition hall of bare concrete: ribs that rise from the ground, carry dark roof slopes between them and meet at a glazed ridge"""
+    S=H.Scene(); g=S.g('b'); xs=np.linspace(-w/2,w/2,n+1); prof=np.array([(d/2+3.4,-.3),(d/2+2.7,1.6),(d/2+1.2,h+.2),(d/4+.8,h+rise*.52),(1.7,h+rise)]); box(g,(0,0,h/2-.2),(w-1.2,d-1.,h+.4),0,I['concrete'])
+    for s in(-1,1):
+        for x in xs: sweep(g,[(-.28,-.45),(.28,-.45),(.28,.45),(-.28,.45)],np.c_[np.full(5,x),s*prof[:,0],prof[:,1]+.25],I['white'])
+        P_=np.c_[prof[2:],]; [grid(g,np.stack([np.c_[np.full(3,x0+.28),s*P_[:,0],P_[:,1]],np.c_[np.full(3,x1-.28),s*P_[:,0],P_[:,1]]],0),I['roof_grey' if False else 'blackmetal'],smooth=False,flip=s<0) for x0,x1 in zip(xs,xs[1:])]
+        [box(g,((x0+x1)/2,s*(d/2-.45),h*.52),(x1-x0-1.4,.12,h*.62),0,I['glass']) for x0,x1 in zip(xs,xs[1:])]; V=np.array([(-1.7,h+rise),(0,h+rise+1.),(1.7,h+rise)]) if s>0 else None
+    for i,j in((0,1),(1,2)): grid(g,np.array([[(-w/2,V[i][0],V[i][1]),(w/2,V[i][0],V[i][1])],[(-w/2,V[j][0],V[j][1]),(w/2,V[j][0],V[j][1])]]),I['pane'],smooth=False,flip=True)
+    for s in(-1,1):
+        o=np.array([(-d/2-1.2,h),(-d/4-.8,h+rise*.52),(-1.7,h+rise),(0,h+rise+1.),(1.7,h+rise),(d/4+.8,h+rise*.52),(d/2+1.2,h)]); q=np.c_[np.full(7,s*(w/2-.3)),o]; g.add(q,[list(range(7)) if s>0 else list(range(7))[::-1]],None,I['concrete'],.5)
+    return S,None,[]
+def bluff(path,rows,lean=36.,relief=2.4,seed=5,cell=1.25):
+    """rock that shows through a steep wooded slope: a sheet over the ground from the path along its top to `lean` metres out on its right-hand side. rows: ground heights, one row per station of the path, spread evenly from its top to its foot. The rock dips under the ground in places, so that the slope shows between the bare parts"""
+    from sights import run,face
+    from scipy.ndimage import gaussian_filter as G,map_coordinates
+    rows=np.array(rows,float); S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,N=run(path,cell); n=len(s); k=int(np.hypot(lean,np.ptp(rows))/cell); v=np.linspace(0,1,k)[:,None]; f=lambda q:(lambda w:w/w.std())(G(r.normal(size=(k,n)),q))
+    e=np.clip(np.minimum(s,s[-1]-s)/(.28*s[-1]),0,1)**.7; steps=(np.floor(v*lean/4.6+f((5,6))*.45)-v*lean/4.6)*1.5; joint=np.round(f((2.6,1.1))*1.2)/1.2; o=relief*(.95*f((7,6))+.35*joint+.12*f((.7,.7)))+steps-(1-e)*5.5-1.2*(v<.04)
+    z=map_coordinates(rows,np.meshgrid(np.linspace(0,rows.shape[1]-1,k),np.linspace(0,len(rows)-1,n),indexing='ij')[::-1],order=1); a=np.array([.55,.83]); P_=np.stack([C[:,0]-N[:,0]*(lean*v+o*a[0]),C[:,1]-N[:,1]*(lean*v+o*a[0]),z+o*a[1]],2); face(g,P_,'cliff',(0,0,1)); return S,None,[]
+def pontoon(l=60.,w=7.):
+    """floating landing stage with a railing and a shelter over the middle"""
+    S=H.Scene(); g=S.g('b'); box(g,(0,0,.15),(l,w,.9),0,I['steel']); box(g,(0,0,.64),(l-.2,w-.2,.08),0,I['plank' if False else 'pine']); [(box(g,(0,s*(w/2-.15),1.62),(l,.06,.06),0,I['white']),box(g,(0,s*(w/2-.15),1.15),(l,.04,.04),0,I['white'])) for s in(-1,1)]
+    for x in np.arange(-l/2+.3,l/2,2.4): [box(g,(x,s*(w/2-.15),1.12),(.07,.07,1.),0,I['white']) for s in(-1,1)]
+    for x in(-l*.16,-l*.05,l*.05,l*.16): [box(g,(x,s*w*.33,2.05),(.16,.16,2.8),0,I['white']) for s in(-1,1)]
+    box(g,(0,0,3.5),(l*.36,w*.86,.18),0,I['navy']); return S,None,[]
 def park_bridge(l=60.,w=2.6,rise=.9,deep=1.6,bay=2.3):
     """long timber footbridge on pairs of concrete posts, along y: red posts with green balls, green boards with cut-out lozenges between the rails"""
     def make(fine):
@@ -575,4 +616,4 @@ def tablets(path,step=1.15,caps=4,seed=6):
         if cap: box(g,(0,0,.25+h+.12),(.95,.62,.24),0,I['stone'],T=W); box(g,(0,0,.25+h+.33),(.62,.32,.2),0,I['stone'],T=W)
         elif r.random()<.5: box(g,(0,0,.25+h+.03),(w*.8,.17,.1),0,m,T=W)
     return S,None,[]
-MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge)
+MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge,trace=trace,stones=stones,ribbed_hall=ribbed_hall,pontoon=pontoon,bluff=bluff)

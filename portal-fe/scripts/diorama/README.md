@@ -94,6 +94,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
 | `rock` | 지도에 그려진 바위 면의 외곽선. 산비탈에 드러난 바위를 만든다 |
 | `plant` | 직접 심는 나무. `[동, 북, 잎 종류, 크기]` 또는 가로수 `{line, off, step, leaf, scale}` |
+| `radius` `more` | 자세히 만드는 반지름을 관광지 자료보다 넓히고, 그 바깥 띠의 건물 · 길 · 땅(`buildings` `paths` `areas`, 관광지 자료와 같은 꼴)을 더한다 |
 
 좌표는 지도 중심에서 잰 미터다. 동쪽과 북쪽이 양수다.
 
@@ -112,6 +113,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `decks` | 높이가 다른 마당. `{ring, z, wall, edges, ledge}` 로 고리와 높이, 축대 모양(`ashlar` 다듬은 돌, `field` 막돌, `framed` 기둥돌 사이 막돌, `none`)을 적는다. 고리는 반시계 방향이고 `edges` 로 변마다 다르게 한다 |
 | `level` `rise` | 땅을 평평하게 할 곳 `[동, 북, 반지름, 높이]`, 언덕을 더할 곳 |
 | `walls` | 지도에 없는 담장. `{line, h}` |
-| `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다 |
+| `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다. 산비탈을 덮는 바위처럼 넓은 것은 나무를 비울 반지름을 `keep` 으로 줄인다 |
+| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`)이나 수련(`lily`)을 띄울 연못 안의 한 점, `willows` 는 늘어진 버드나무의 자리와 크기 |
 | `channels` `bank` `rails` | 물길, 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무 |
