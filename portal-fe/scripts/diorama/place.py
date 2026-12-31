@@ -391,7 +391,7 @@ def main(sid):
         try: h=float(l['h'])
         except(TypeError,ValueError): h=None
         if k=='city_wall': land.wall(occ,walls,rel,q,h or rp.get('h',4.),rp.get('t',1.2),rp.get('style','heritage'),rp.get('parapet',0),R)
-        elif r: ws_=l.get('style') or r.get('walling') or ('earth' if r.get('mud') else 'heritage'); land.wall(occ,walls,rel,q,h or r.get('wall',2.3),l.get('t') or dict(earth=.5,field=.7,straw=.6).get(ws_,.75),ws_,0,R)
+        elif r: ws_=l.get('style') or r.get('walling') or ('earth' if r.get('mud') else 'heritage'); land.wall(occ,walls,rel,q,h or r.get('wall',2.3),l.get('t') or dict(earth=.5,field=.7,straw=.6,rubble=.5).get(ws_,.75),ws_,0,R)
         else: land.wall(occ,walls,rel,q,h or 1.7,.25,'plain',0,R)
     if hill:
         murals=village.edges(walls,rel,[(np.asarray(p['line'],float).reshape(-1,2)*[1,-1],village.ROADS[p['kind']]/2+.5) for p in d_['paths'] if p['osm'] in hill.get('murals',{}).get('ways',[])],hp_,[],lambda c:near_(c) and not spot(c,hill['murals'].get('not',[])),10,1,hill.get('murals',{}).get('fall',.1),1.3,3,True,hill.get('murals',{}).get('h',1.9)); print('murals',murals)

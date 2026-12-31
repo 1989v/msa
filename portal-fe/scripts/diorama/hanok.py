@@ -137,7 +137,7 @@ def saddle(g,t,A,Bc,mat):
     X=t.XG-.1; us=np.linspace(-X,X,9); o=np.linspace(-.75,.75,9); Q=np.stack([np.c_[np.full(9,x),-o,surf(t,A,Bc,np.full(9,x),np.abs(o))+.075+.16*(1-(o/.75)**2)] for x in us]); grid(g,Q,I[mat],uv=np.stack([np.c_[o*1.1/.345,np.full(9,x/PITCH)] for x in us]),flip=False)
 def ridges(S,t):
     if t.kind=='lower': pass
-    g=S.g('ridge'); pl=t.h.ridge in('plaster','none'); m='plaster' if pl else 'ridgetile'; big=t.h.w>14; h0=(.72 if pl else .52)*(1 if big else .8); w0=.42 if big else .32
+    g=S.g('ridge'); pl=t.h.ridge in('plaster','white','none'); m='edgewhite' if t.h.ridge=='white' else 'plaster' if pl else 'ridgetile'; big=t.h.w>14; h0=(.72 if pl else .52)*(1 if big else .8); w0=.42 if big else .32
     cu,co,A,Bc=dims(t,0); H=lambda x,o:surf(t,A,Bc,x,o); hs=(.52 if pl else .34)*(1 if big else .82)
     if t.kind=='moim':
         z=H(0,0); lathe(g,[(.52,z-.15),(.50,z+.12),(.30,z+.22),(.24,z+.42),(.34,z+.62),(.36,z+.80),(.22,z+1.02),(.08,z+1.18),(.03,z+1.36)],12,I['clay'])
@@ -238,6 +238,11 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         n=max(1,int(round((b-a)/.92))); w=(b-a)/n; bx(a,b,co,z0,z0+.12,.20,red); bx(a,b,co,z1-.10,z1,.20,red); bx(a,b,co-.02,z0+.12,z1-.10,.07,red)
         for i in range(n+1): bx(max(a,a+i*w-.05),min(b,a+i*w+.05),co+.02,z0+.12,z1-.10,.10,'reddk' if dan else 'pine')
         S.put('comma',[W@frame((a+(i+.5)*w,-co-.075,z0+(z1-z0)*.68),(1,0,0),(0,1,0),(0,0,1))@T(s=min(w*.40,(z1-z0)*.25)) for i in range(n)]); return
+    if c=='U':   # square panels of a gate tower, a three-armed swirl on a green ground in each
+        n=max(1,int(round((b-a)/1.3))); w=(b-a)/n; e=min(w*.77,(z1-z0)*.53); m=z0+(z1-z0)*.66; bx(a,b,co,z0,z0+.12,.20,red); bx(a,b,co-.02,z0+.12,z1,.07,red); bx(a,b,co+.01,m-e/2-.14,m-e/2-.03,.12,red); bx(a,b,co+.01,m+e/2+.03,m+e/2+.14,.12,red)
+        for i in range(n+1): bx(max(a,a+i*w-.06),min(b,a+i*w+.06),co+.02,z0+.12,z1,.12,'reddk' if dan else 'pine')
+        for i in range(n): bx(a+(i+.5)*w-e/2,a+(i+.5)*w+e/2,co+.01,m-e/2,m+e/2,.03,'copper' if dan else 'pine')
+        S.put('swirl',[W@frame((a+(i+.5)*w,-co-.045,m),(1,0,0),(0,1,0),(0,0,1))@T(s=e*.42) for i in range(n)]); return
     if c=='V':   # library wall: slatted openings in two rows for air
         bx(a,b,co,z0,z0+.16,.2,red); H=z1-z0-.16
         for lo,hi in((.10,.40),(.52,.92)):
@@ -266,6 +271,14 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank' if c=='G' and t.h.arms else 'pine')
         bx(a,b,co,z0+H,z0+H+.16,.20,red)
         for x in np.arange(a+.12,b-.05,.24): bx(x-.03,x+.03,co,z0+H+.16,z1,.06,red)
+        return
+    if c in'YE':   # Y: a barred window high in a limewashed wall, E: an open doorway framed in the same wall
+        H=z1-z0; u,v=(a+(b-a)*.09,b-(b-a)*.09) if c=='Y' else (a+(b-a)*.17,b-(b-a)*.17); p=z0+(H*.46 if c=='Y' else 0); q=z1-H*(.10 if c=='Y' else .09); pl=lambda x0,x1,za,zb:bx(x0,x1,co-.04,za,zb,.12,'stucco')
+        pl(a,u,z0,z1); pl(v,b,z0,z1); pl(u,v,q,z1); bx(u-.02,u+.12,co,p,q,.20,red); bx(v-.12,v+.02,co,p,q,.20,red); bx(u,v,co,q-.13,q+.02,.20,red)
+        if c=='Y':
+            pl(u,v,z0+.1,p); bx(a,b,co,z0,z0+.14,.22,red); bx(u,v,co,p-.02,p+.12,.20,red); bx(u,v,co-.13,p,q,.03,'dark')
+            for x in np.linspace(u+.2,v-.2,max(4,round((v-u)/.17))): bx(x-.032,x+.032,co-.02,p,q,.06,red)
+        else: bx(u,v,co,z0,z0+.12,.24,red); bx(u,v,co-.05,q-.62,q-.13,.05,'plank')
         return
     s=.30 if c=='D' else min(1.0,(z1-z0)*.30); bx(a,b,co,z0,z0+.14,.22,red)
     if c=='N': bx(a,b,co-.02,z0+.14,z0+s,.16,'brickwall' if dan or t.h.bare else 'pinewall')
@@ -330,7 +343,7 @@ def build(h):
                     k=min(h.stone_col,h.floor-.1); k and lathe(g,[(t.cr*1.5,0),(t.cr*1.25,k)],4,I['stone'],c=(x,y,t.z0),rot=np.pi/4,smooth=False); h.floor-k>.3 and lathe(g,[(t.cr,0),(t.cr,h.floor-k)],10,I['red' if h.paint=='dan' else 'pine'],c=(x,y,t.z0+k),cap=False)
         elif t.h.floor and t.lower0: box(g,(0,0,t.z0+t.h.floor/2),(t.h.w-1,t.h.d-1,t.h.floor-.2),0,I['dark'])
         elif t.h.core and t.lower0: pass
-        elif 'O' not in letters(t.h)(0,1)+(t.h.front or '') and 'R' not in letters(t.h)(0,1): 
+        elif not set('OE')&set(letters(t.h)(0,1)+(t.h.front or '')) and 'R' not in letters(t.h)(0,1): 
             for sx,sy in((1,0),(0,1)): 
                 for s in(-1,1): t.N==4 and box(g,(sx*s*(t.h.w/2-.5),sy*s*(t.h.d/2-.5),(t.z0+t.zc1)/2),(t.h.w-1 if sy else .05,t.h.d-1 if sx else .05,t.h.col),0,I['dark'])
     S.tiers=T_; libs(S); return curve(S,h) if h.bend else S
@@ -390,6 +403,12 @@ def comma():
     m=M(); a=np.radians(np.linspace(38,352,20)); u=np.linspace(0,1,20); r=.96-.60*u**.8; q=np.c_[np.cos(a),np.sin(a)]; o=q*.96; n=q*r[:,None]; m.add([(x,0,z) for x,z in o]+[(x,0,z) for x,z in n],[[i,i+1,21+i,20+i][::-1] for i in range(19)],None,I['white'],.5)
     c=(o[-1]+n[-1])/2; w=np.linalg.norm(o[-1]-n[-1])/2; t=np.radians(-8)+np.linspace(0,np.pi,8); m.add([(c[0]+np.cos(x)*w,0,c[1]+np.sin(x)*w) for x in t],[list(range(8))],None,I['white'],.5)
     p=np.r_[n[4:],[(.30,.34),(.52,.62)]]; k,_=tri(p); m.add(np.c_[p[:,0],np.full(len(p),.04),p[:,1]],[[int(x) for x in (f if np.cross(p[f[1]]-p[f[0]],p[f[2]]-p[f[0]])>0 else f[::-1])] for f in k],None,I['dark'],.5); return m
+def swirl():
+    """three commas of white, red and blue chasing each other round a centre, front at y=0"""
+    m=M(); u=np.linspace(0,1,9)
+    for k,c in enumerate(('edgewhite','orangered','navy')):
+        a=np.radians(90+120*k)+u*2.5; r=.96-.62*u**1.4; w=.03+.44*np.sin(np.pi*np.minimum(u*.62+.0,1)); o=np.c_[np.cos(a)*r,np.sin(a)*r]; i=np.c_[np.cos(a)*(r-w),np.sin(a)*(r-w)]; m.add([(x,-.004*k,z) for x,z in o]+[(x,-.004*k,z) for x,z in i],[[j,9+j,10+j,j+1] for j in range(8)],None,I[c],.5)
+    return m
 def grille(cells=5,ratio=2.7):
     """window leaf with a slanting lattice of thin bars in front of the glass: x -0.5..0.5, z 0..1. ratio: height over width once it is placed"""
     m=M(); e=.05; f=e/ratio; m.add([(-.5,.02,0),(.5,.02,0),(.5,.02,1),(-.5,.02,1)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['glass'],.5)
@@ -432,7 +451,7 @@ def straw(g,t,fine):
         for i in range(0,m,2): sweep(g,rope,A[:,i],I['thatch'])
     x=np.linspace(-e-.45,e+.45,11 if fine else 3); sweep(g,[(-.46,-.20),(-.24,.10),(0,.20),(.24,.10),(.46,-.20)],P2(np.c_[x,x*0],hh(1)-.03-.22*(abs(x)/(e+.45))**4),I['thatch'])
 def libs(S):
-    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'),comma=comma,sago=sago,meander=meander,grille=grille,transom=lambda:grille(12,.2))
+    mk=dict(cend=cend,kend=kend,mangwa=mangwa,rafter=P.rafter,buyeon=P.buyeon,ik=wing,bh=beamhead,leaf1=lambda:panel('door_leaf'),trans1=lambda:panel('door_trans'),leafh=lambda:panel('door_han'),comma=comma,swirl=swirl,sago=sago,meander=meander,grille=grille,transom=lambda:grille(12,.2))
     for n in(1,2,3): mk[f'cl{n}']=lambda n=n:cluster(n,False); mk[f'cl{n}c']=lambda n=n:cluster(n,True)
     pl=getattr(S,'plain',False)
     for n in S.inst:
@@ -458,7 +477,7 @@ def far(h,lite=0):
     if h.podium and h.base>0:
         if h.sides==4: ex=lo.cor-.55; ashlar(g,np.eye(4),-h.w/2-ex,h.w/2+ex,-h.d/2-ex,h.d/2+ex,-h.sink,h.base)
         else: lathe(g,[((h.d/2+1)/np.cos(np.pi/h.sides),0),((h.d/2+1)/np.cos(np.pi/h.sides),h.base)],h.sides,I['stone'],rot=np.pi/h.sides-np.pi/2,smooth=False)
-    pm='plaster' if h.ridge in('plaster','none') else 'ridgetile'
+    pm='edgewhite' if h.ridge=='white' else 'plaster' if h.ridge in('plaster','none') else 'ridgetile'
     for ti,t in enumerate(T_):
         if t.kind=='cho': straw(g,t,False)
         for k in () if t.kind=='cho' else faces(t):
@@ -492,6 +511,7 @@ def far(h,lite=0):
                 zz=t.z0+(t.h.floor if ti==0 else 0)
                 if c in'DN': n=1 if lite else max(2,int(round((b-a)/1.05))); s=.3 if c=='D' else 1.; quad(a,b,co,zz,zz+s,('red' if c=='D' else 'brickwall') if dan else 'brickwall' if t.h.bare and c=='N' else 'pinewall',0,(b-a)); [quad(a+(b-a)*j/n,a+(b-a)*(j+1)/n,co,zz+s,t.zc0,'door_leaf' if dan else 'door_han') for j in range(n)]
                 elif c=='T': n=max(1,int(round((b-a)/.92))); w=(b-a)/n; quad(a,b,co,zz,t.zc0,'red'); e=min(w*.40,(t.zc0-zz)*.25); zm=zz+(t.zc0-zz)*.68; [quad(a+(j+.5)*w-e*(.80 if u==0 else .30),a+(j+.5)*w+e*(.05 if u==0 else .40),co+.03,zm-e*(.80 if u==0 else .72),zm+e*(.80 if u==0 else .05),'white') for j in range(n) for u in(0,1)]
+                elif c=='U': n=max(1,int(round((b-a)/1.3))); w=(b-a)/n; quad(a,b,co,zz,t.zc0,'red'); e=min(w*.80,(t.zc0-zz)*.52)/2; zm=zz+(t.zc0-zz)*.64; [quad(a+(j+.5)*w-e*k,a+(j+.5)*w+e*k,co+.02+.01*(k<1),zm-e*k,zm+e*k,m_) for j in range(n) for k,m_ in((1,'copper'),(.5,'wedge'))]
                 elif c=='J': hz=t.zc0-zz; u,v=a+(b-a)*.17,b-(b-a)*.17; quad(a,b,co,zz,t.zc0,'granite',0,b-a); quad(u,v,co+.03,zz+max(.3,hz*.09),zz+hz*.72,'bronze',0,v-u); quad(u,v,co+.03,zz+hz*.77,zz+hz*.93,'bronze',0,v-u)
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
                 elif c in'GBQ': quad(a,b,co-.02,zz,t.zc0,'pine' if c=='B' else 'plank' if t.h.arms else 'pine',0,b-a)
