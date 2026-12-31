@@ -163,6 +163,7 @@ kubectl apply -k k8s/overlays/prod-k8s                  # 서비스 + HPA + PDB 
 | 게임 제작 | `docs/standards/game-standard.md` — 새로 만들거나 크게 고칠 때 이것부터. 시작 전 여섯 줄, 통과 조건 12개, 올리는 순서. 실제 화면 검사는 `node scripts/check-game.mjs <슬러그>`, 배포 뒤에는 `--live` |
 | 게임 제작 (클린룸 키트) | `docs/standards/game-forge/` — **레포 밖 빈 폴더**에서 프롬프트 한 번으로 상한 없이. `new.sh` 가 폴더·프롬프트를 만들고, Stop 훅이 18축 게이트 미통과면 세션을 안 끝낸다. 끝나면 `check-game.mjs` 를 한 번 더 돌린다 |
 | 게임 제작 (유니티) | `docs/standards/unity-game-pipeline.md` — **「웹게임 유니티 베이스 OO 구축」은 §8**: 프레임워크 `unity/packages/com.kgd.webgame` 위에, 견본 `_src/nine-bells` 를 베껴서. **골격 무리 + 큰 3D 맵이 둘 다 필요할 때만** |
+| 3D 게임·관광지 디오라마 재질·소품 | [Fab 에셋 선정과 표면 제작](docs/standards/fab-assets.md)을 읽는다. 웨더링·요철 기법 용어는 3장 |
 | Architecture docs | `docs/architecture/` |
 | ADRs (플랫폼) | `docs/adr/` |
 | Feature specs | `docs/specs/` |

@@ -61,10 +61,13 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `geunjeongjeon.py` `gjj_hall.py` `gjj_yard.py` | 근정전과 월대. 하한선이 되는 모형 |
 | `rampart.py` | 돌을 한 장씩 쌓은 성문과 성벽. `citygate`(육축, 홍예, 문짝, 용 그림 천장, 계단, 벽돌 여장, 문루, 현판), `rampart`(성벽, 돌 여장, 흙비탈, 계단식 끝), `kerbwall`(낮은 화강석 축대), `barbican`(안팎이 돌이고 위로 걸어 다니는 옹성. 벽돌 여장과 자갈 여장), `stepwall`(위가 계단처럼 낮아지는 돌벽), `palisade`(쇠창살 울타리). `landmarks.json` 의 `make` 에 적는다 |
 | `masonry.py` | 1900년대 벽돌 건물. 창 자리를 뚫은 벽, 색을 번갈아 쌓은 아치, 띠 장식, 오르내리창, 목조 현관 |
+| `cathedral.py` `playhouse.py` `jeondong.py` | 명동대성당, 명동예술극장, 전동성당과 사제관. 사진에서 잰 치수로 한 채씩 만든다 |
 | `prison.py` | 붉은 벽돌 옥사와 부속 건물. `cellblock`(쇠창살 옥사, 천창, 물받이), `guardhub`(옥사가 모이는 감시 건물), `office`(세 아치 현관 청사), `shed`(창과 문 자리를 받는 단층 벽돌집), `maingate`, `brick_lookout`(팔각 망루), `yardwall`(버팀벽이 있는 담장), `fanyard`(부채꼴 운동장), `gallows`(담 안의 목조 건물), `revet`(돌 축대와 계단), `poplar`, `flagpole`, `furnish`(가로등과 의자). 한글 글자판은 `letters` |
 | `dongnim.py` | 독립문과 공원 시설: 돌을 한 장씩 쌓은 아치문(`arch1897`), 문기둥 주초, 계단식 못(`pools`), 디딤돌과 발자국 동판, 갓등, 줄 말뚝, 인물 동상과 부조 벽, 목조 안내소, 상자 다리 고가도로(`viaduct`), 벌어진 정원 소나무(`spreadpine`), 경계석(`kerbs`), 비탈길(`ramp`), 넓은 돌계단(`broadsteps`) |
 | `memorial.py` | 독립기념관의 겨레의 집, 겨레의 탑, 전시관, 원형극장, 태극기 마당, 야외 전시물 |
 | `market.py` | 장터. `goods`(진열대와 간판, 칸막이, 등), `shades`(기둥에 맨 천 그늘막), `hipped_shop`(유리문 가게), `name_stone`(이름을 새긴 바위), `pedlar` `singer`(석상과 금빛 상), `network_arch`(두 색 아치교), `girder_bridge`(교각이 있는 도로 다리) |
+| `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
+| `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
