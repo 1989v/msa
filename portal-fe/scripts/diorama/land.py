@@ -43,11 +43,11 @@ class Relief:
         """a 30 m surface model smears a sea cliff over the rocks at its foot: outside a piece of land that ends in the sea the ground lies just above the water"""
         o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
         P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=((P_-f[::4][i])*o['out'][::4][i]).sum(1)>-o['reach'][::4][i]; low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
-    def strand(s,q,up=1.4):
-        """a beach under a sea cliff, which a 30 m surface model has filled with the slope behind it"""
-        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-20,q.max((0,1))+20
+    def strand(s,q,up=1.4,z=None,reach=7.):
+        """a beach under a sea cliff or the floor of a gorge, which a 30 m surface model has filled with the slope behind it. up: height over the sea, z: height over the site centre instead, reach: how far past the outline it goes on"""
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-reach-13,q.max((0,1))+reach+13
         for i,j in zip(*np.nonzero((E>lo[0])&(E<hi[0])&(N>lo[1])&(N<hi[1]))):
-            if cv2.pointPolygonTest(q,(float(s.ax[i]),float(s.ax[j])),True)>-7: s.Z[i,j]=min(s.Z[i,j],up-s.z0)
+            if cv2.pointPolygonTest(q,(float(s.ax[i]),float(s.ax[j])),True)>-reach: s.Z[i,j]=min(s.Z[i,j],up-s.z0 if z is None else z)
     def adopt(s,l):
         """a landmark that is a piece of land: its feet are brought to the ground they meet, and heights inside its outline are read off it from here on"""
         from scipy.interpolate import LinearNDInterpolator
