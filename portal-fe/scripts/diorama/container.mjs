@@ -60,6 +60,7 @@ function terrain({ name, node, lo, s, vertices, inst }, R, put) {
     if (w[i * 8 + 3] !== paint || vertices[i * 16 + 10] !== 255 || vertices[i * 16 + 11]) return null;
     const [x, y, h] = [0, 1, 2].map((j) => (w[i * 8 + j] / 65535) * s + lo[j]);
     if (!ring) { const cell = (2 * R) / (across - 1), a = (x + R) / cell, b = (y + R) / cell; if (Math.abs(a - Math.round(a)) + Math.abs(b - Math.round(b)) > 0.02) return null; z[Math.round(a) * columns + Math.round(b)] = h; continue; }
+    if (Math.max(Math.abs(x), Math.abs(y)) < R * 0.995) continue;   // the ring under the edge of the ground is drawn by the viewer; stored, it would take the place of the edge itself
     const turn = Math.atan2(x, y), out = Math.log(Math.max(Math.abs(x), Math.abs(y)) / R) / growth, ray = Math.round(((turn / Math.PI + 1) * (rays - 1)) / 2) % (rays - 1);
     z[Math.round(out) * columns + ray] = h;
     if (!ray) z[Math.round(out) * columns + rays - 1] = h;

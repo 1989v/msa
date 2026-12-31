@@ -99,6 +99,12 @@ def regions(lat,lon,R,ex):
             for la,lo,rad in r.get('around',[]): t=np.linspace(0,2*np.pi,33)[:-1]; z.append(np.float32(np.c_[(lo-lon)*k+rad*np.cos(t),(la-lat)*110574+rad*np.sin(t)]))
             if any((q.max(0)>-R).all() and (q.min(0)<R).all() for q in z): r['z']=z; out.append(r)
     return out
+def raised(RG,lat,lon,R):
+    """heights written in a precinct with `datum` count from its own origin: move them to this place, whose centre is the zero of its heights"""
+    G=[r for r in RG if r.get('datum') and np.hypot(*r['o'])>100]; rel=land.Relief(lat,lon,R) if G else None
+    for r in G:
+        z=float(rel.at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update(z=w['z']+z) for w in r.get('works',[]) if 'z' in w]
+    return RG
 def fit(v,w,d,style):
     """full hall spec from a documented bay count and the mapped roof plan. A spec that already has its column grid is used as it is"""
     v=dict(v); two=v.pop('two',False); nb=v.pop('bays',None); [v.pop(k,None) for k in('name','turn','flat','dae','wings','dapdo')]
@@ -242,7 +248,7 @@ def standing(l):
     return [[float(x),float(y),l.get('leaf','needleleaved'),l.get('scale',1.4)] for e in(-1,1) for x,y in c+n*e]
 def main(sid):
     t0=time.time(); f=f'{ROOT}/sites/{sid}.json'; sp=json.load(open(f)) if os.path.exists(f) else {}; sp['id']=sid; d=json.load(open(f'{MAPS}/{sid}.json')); R=float(sp.get('radius',d['radius'])); d={**d,**{k:d[k]+v for k,v in sp.get('more',{}).items()}}; lat,lon=d['origin']['lat'],d['origin']['lon']; out=f'{WORK}/{sid}'; os.makedirs(out,exist_ok=True); [os.remove(f'{out}/{f}') for f in os.listdir(out)]
-    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); ex.update(sea=land.sea_side(ex['lines'],R)+(sp['coast'] if isinstance(sp['coast'],list) else [])) if sp.get('coast') else None; P.bracket_textures(); RG=regions(lat,lon,R,ex); ex['lines']+=[dict(kind=w.get('kind','wall'),osm=f"{r['name']}-wall-{i}",line=np.array(w['line'],float)+r['o'],h=w.get('h'),style=w.get('style'),t=w.get('t')) for r in RG for i,w in enumerate(r.get('walls',[]))]
+    xf=f"{os.environ.get('DIORAMA_OSMX','osmx')}/{sid}.json"; ex=json.load(open(xf)) if os.path.exists(xf) else dict(lines=[],trees=[],areas=[],parts=[],tags={},points=[]); ex.update(sea=land.sea_side(ex['lines'],R)+(sp['coast'] if isinstance(sp['coast'],list) else [])) if sp.get('coast') else None; P.bracket_textures(); RG=raised(regions(lat,lon,R,ex),lat,lon,R); ex['lines']+=[dict(kind=w.get('kind','wall'),osm=f"{r['name']}-wall-{i}",line=np.array(w['line'],float)+r['o'],h=w.get('h'),style=w.get('style'),t=w.get('t')) for r in RG for i,w in enumerate(r.get('walls',[]))]
     inside=lambda q,c:cv2.pointPolygonTest(np.asarray(q,np.float32).reshape(-1,1,2),(float(c[0]),float(c[1])),False)>=0
     def where(c):
         return next((r for r in RG if any(inside(z,c) for z in r['z'])),None)
@@ -255,7 +261,7 @@ def main(sid):
         h_=sp['hillside']; c0,r0=land.Cover(sid,lat,lon),land.Relief(lat,lon,R,hill=True); P_=[(p,np.asarray(p['line'],float).reshape(-1,2)*[1,-1]) for p in d['paths'] if len(p['line'])>2 and p['kind'] not in('stream','river','drain')]
         d['buildings']+=[dict(osm=f'lot/{i}',kind='house',ring=(np.r_[q,q[:1]]*[1,-1]).ravel().tolist()) for i,q in enumerate(village.lots([(q,land.W_.get(p['kind'],2.4)/2,p['osm'] in h_.get('murals',{}).get('ways',[])) for p,q in P_],[land.ring(b['ring']) for b in d['buildings']],[land.ring(a['ring']) for a in d['areas']]+[np.asarray(a['ring'],float) for a in ex['areas'] if a['kind']!='precinct']+[z for r in RG for z in r['z']]+[land.circle(*z) for z in h_.get('open',[])],lambda x,y:c0.at('built',x,y),h_['lots'],h_['near'],h_.get('small',.8),r0.at))]
     low=[(0,0,1e6)] if sp.get('low') is True else sp.get('low',[]); big=lambda a:cv2.contourArea(land.ring(a['ring']).astype(np.float32)); parks=[land.ring(a['ring']) for a in d['areas'] if a['kind'] in('grass','park','garden','forest','wood') and big(a)>4000]; ponds=[land.ring(a['ring']) for a in d['areas'] if a['kind']=='water']
-    seen_=[]; cut_={c['osm'] for r in RG for c in r.get('channels',[]) if 'osm' in c}; skip|={i for r in RG for i in r.get('skip',[])}; tall={k:v for r in RG for k,v in r.get('height',{}).items()}
+    seen_=[]; cut_={c['osm'] for r in RG for c in r.get('channels',[]) if 'osm' in c}; skip|={i for r in RG for i in r.get('skip',[])}; d['paths']=[p for p in d['paths'] if p['osm'] not in skip]; tall={k:v for r in RG for k,v in r.get('height',{}).items()}; clad={k:v for r in RG for k,v in r.get('facade',{}).items()}
     for b in sorted(d['buildings'],key=lambda b:not b.get('name')):
         q=land.ring(b['ring']); q=q[:-1] if np.allclose(q[0],q[-1]) else q
         if len(q)<3 or b['osm'] in skip or b.get('name') in skip: continue
@@ -264,6 +270,7 @@ def main(sid):
         if any(covered(q,l['foot']) for l in LM if l['foot'] is not None): continue
         c=cv2.minAreaRect(q.astype(np.float32)); m_=q.mean(0)
         if b['osm'] in sp.get('height',{}): b['height']=sp['height'][b['osm']]
+        if b['osm'] in clad: b['facade']=clad[b['osm']]
         if b['osm'] in tall or b.get('name') in tall: b['height']=tall.get(b['osm'],tall.get(b.get('name')))
         if not b.get('height') and not b.get('levels') and b['kind'] not in('apartments','roof'):
             wet=any(inside(g,m_) for g in ponds); top=next((z[3] if len(z)>3 else 7.2 for z in low if np.hypot(m_[0]-z[0],m_[1]-z[1])<z[2]),None)
@@ -391,7 +398,7 @@ def main(sid):
         try: h=float(l['h'])
         except(TypeError,ValueError): h=None
         if k=='city_wall': land.wall(occ,walls,rel,q,h or rp.get('h',4.),rp.get('t',1.2),rp.get('style','heritage'),rp.get('parapet',0),R)
-        elif r: ws_=l.get('style') or r.get('walling') or ('earth' if r.get('mud') else 'heritage'); land.wall(occ,walls,rel,q,h or r.get('wall',2.3),l.get('t') or dict(earth=.5,field=.7,straw=.6,rubble=.5).get(ws_,.75),ws_,0,R)
+        elif r: ws_=l.get('style') or r.get('walling') or ('earth' if r.get('mud') else 'heritage'); land.wall(occ,walls,rel,q,h or r.get('wall',2.3),l.get('t') or dict(earth=.5,field=.7,straw=.6,rubble=.5,brick=.4).get(ws_,.75),ws_,0,R)
         else: land.wall(occ,walls,rel,q,h or 1.7,.25,'plain',0,R)
     if hill:
         murals=village.edges(walls,rel,[(np.asarray(p['line'],float).reshape(-1,2)*[1,-1],village.ROADS[p['kind']]/2+.5) for p in d_['paths'] if p['osm'] in hill.get('murals',{}).get('ways',[])],hp_,[],lambda c:near_(c) and not spot(c,hill['murals'].get('not',[])),10,1,hill.get('murals',{}).get('fall',.1),1.3,3,True,hill.get('murals',{}).get('h',1.9)); print('murals',murals)

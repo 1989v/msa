@@ -21,10 +21,13 @@ def head(w,spring,rise,n=12):
     """arch from the right springing to the left one: a half circle when rise is half the width, a flat rect when 0"""
     if rise<=0: return np.array([(w/2,spring),(-w/2,spring)])
     r=(w*w/4+rise*rise)/(2*rise); a=np.arcsin(min(1.,w/2/r)); a=np.pi-a if rise>w/2+1e-6 else a; t=np.linspace(a,-a,n+1); return np.c_[np.sin(t)*r,spring+rise-r+np.cos(t)*r]
-def hole(x,sill,w,top,rise=0): return dict(x=x,s=sill,w=w,t=top,r=rise)
+def ogive(w,spring,rise,n=8):
+    """pointed arch: two arcs meeting over the middle"""
+    R=(rise*rise+w*w/4)/w; a=np.linspace(0,np.arctan2(rise,R-w/2),n+1); q=np.c_[w/2-R+R*np.cos(a),spring+R*np.sin(a)]; return np.r_[q,(q[:-1]*[-1,1])[::-1]]
+def hole(x,sill,w,top,rise=0,pointed=False): return dict(x=x,s=sill,w=w,t=top,r=rise,p=pointed)
 def shape(o,grow=0.):
     """outline of an opening, counter-clockwise from the lower left"""
-    h=head(o['w'],o['t']-o['r'],o['r']); q=np.r_[[(-o['w']/2,o['s']),(o['w']/2,o['s'])],h if o['r']>0 else h]
+    h=(ogive if o.get('p') else head)(o['w'],o['t']-o['r'],o['r']); q=np.r_[[(-o['w']/2,o['s']),(o['w']/2,o['s'])],h if o['r']>0 else h]
     if grow: c=np.array([0,(o['s']+o['t'])/2]); q=(q-c)*[1+2*grow/o['w'],1+2*grow/(o['t']-o['s'])]+c
     return q+[o['x'],0]
 def wall(g,W,x0,x1,z0,z1,holes=(),mat='brickred',deep=.26,y=0.):

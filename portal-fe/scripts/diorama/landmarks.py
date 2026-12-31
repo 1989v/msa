@@ -670,9 +670,9 @@ def waysign(boards=((1.75,.16),(1.35,-.5)),h=2.2,seed=1):
         for y,o in((-.025,1),(.025,-1)): V=np.c_[q[:,0],np.full(k,y),q[:,1]]; t,_=tri(q); g.add(V@m[:3,:3].T+m[:3,3],[[int(i) for i in f][::o] for f in t],None,I['housepaint'],tint)
         V=np.r_[np.c_[q[:,0],np.full(k,-.025),q[:,1]],np.c_[q[:,0],np.full(k,.025),q[:,1]]]; g.add(V@m[:3,:3].T+m[:3,3],[[i,k+i,k+(i+1)%k,(i+1)%k] for i in range(k)],None,I['timber'],.5)
     return S,None,[]
-import works,sights,masonry
+import works,sights,masonry,brickhalls
 MAKE={}
-for made in({k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},works.MAKE,sights.MAKE,masonry.MAKE):
+for made in({k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},works.MAKE,sights.MAKE,masonry.MAKE,brickhalls.MAKE):
     twice=MAKE.keys()&made.keys()
     if twice: raise SystemExit(f'two makers share a name, so one would build the other\'s places: {sorted(twice)}')
     MAKE.update(made)
@@ -811,7 +811,7 @@ def irongate(w=24.,gap=8.6,h=3.4,post=1.5,mat='granite'):
             for x in np.linspace(x0,x1,max(4,int((x1-x0)/.21)))[1:-1]: box(g,(x,0,top/2+.12),(.045,.045,top),0,I['white']); lathe(g,[(.05,top+.14),(.03,top+.26),(0,top+.36)],5,I['gold'],c=(float(x),0,0))
     return S,None,[]
 MAKE['irongate']=irongate
-import rampart; MAKE.update(rampart.MAKE)
+import rampart,prison; MAKE.update(rampart.MAKE); MAKE.update(prison.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))
