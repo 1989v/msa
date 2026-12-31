@@ -392,11 +392,18 @@ def ground(S,rel,R,cuts,cell=12.):
             o=np.array(q.exterior.coords)[:-1]; hs=[np.array(h.coords)[:-1] for h in q.interiors]; t,v=tri(o,hs); v=np.asarray(v,float)[:,:2]; zz=z(v) if callable(z) else np.full(len(v),z)
             f=[[int(i) for i in (x if np.cross(v[x[1]]-v[x[0]],v[x[2]]-v[x[0]])>0 else x[::-1])] for x in t]; g.add(np.c_[v,zz],f,None,m,.5,True)
     def flat(v,i,j): u,w=(v[:,0]-ax[i])/e,(v[:,1]-ax[j])/e; return Z[i,j]*(1-u)*(1-w)+Z[i+1,j]*u*(1-w)+Z[i,j+1]*(1-u)*w+Z[i+1,j+1]*u*w
+    def half(v,i,j,G): u,w=(v[:,0]-ax[i])/e,(v[:,1]-ax[j])/e; a,b,c,d=G[i,j],G[i+1,j],G[i+1,j+1],G[i,j+1]; return np.where(u>=w,a+u*(b-a)+w*(c-b),a+u*(c-d)+w*(d-a))
     for i in range(n-1):
         for j in range(n-1):
             c=rect(ax[i],ax[j],ax[i+1],ax[j+1])
             if not pu.intersects(c): a=i*n+j; F.append([a,a+n,a+n+1,a+1]); continue
-            lay(c.difference(U),lambda v,i=i,j=j:flat(v,i,j)); [lay(c.intersection(p),*a) for p,*a in P_ if p.intersects(c)]
+            if rel.split is None: lay(c.difference(U),lambda v,i=i,j=j:flat(v,i,j))
+            else:   # each half of the square is a plane, so that the cut meets what was seated on it
+                for h in((0,1,2),(0,2,3)):
+                    q4=[(ax[i],ax[j]),(ax[i+1],ax[j]),(ax[i+1],ax[j+1]),(ax[i],ax[j+1])]; rest=Polygon([q4[k] for k in h]).difference(U)
+                    for q in getattr(rest,'geoms',[rest]):
+                        if q.geom_type=='Polygon' and q.area>1e-3: G=rel.split[1] if rel.seaward(*q.representative_point().coords[0]) else rel.drawn[1]; lay(q,lambda v,i=i,j=j,G=G:half(v,i,j,G))
+            [lay(c.intersection(p),*a) for p,*a in P_ if p.intersects(c)]
     g.add(V,F,None,m,.5,True)
 def grow(q,k):
     """the ring moved outward by k, its corners mitred"""

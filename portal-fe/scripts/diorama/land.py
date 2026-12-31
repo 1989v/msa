@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
-        import tifffile; s.drawn=None; s.decks=[]; s.over=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+        import tifffile; s.drawn=s.split=None; s.decks=[]; s.over=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=np.ones_like(Z) if hill else gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
@@ -28,7 +28,7 @@ class Relief:
     def at(s,x,y,deck=True):
         x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest').reshape(x.shape)
         if s.drawn is not None:
-            ax,Z=s.drawn; e=ax[1]-ax[0]; m=np.maximum(np.abs(x),np.abs(y))<s.R-1; i=((x-ax[0])/e).astype(int).clip(0,len(ax)-2); j=((y-ax[0])/e).astype(int).clip(0,len(ax)-2); u,v=(x-ax[i])/e,(y-ax[j])/e; a,b,c,d=Z[i,j],Z[i+1,j],Z[i+1,j+1],Z[i,j+1]; r=np.where(m,np.where(u>=v,a+u*(b-a)+v*(c-b),a+u*(c-d)+v*(d-a)),r)
+            ax,Z=s.drawn; e=ax[1]-ax[0]; m=np.maximum(np.abs(x),np.abs(y))<s.R-1; i=((x-ax[0])/e).astype(int).clip(0,len(ax)-2); j=((y-ax[0])/e).astype(int).clip(0,len(ax)-2); u,v=(x-ax[i])/e,(y-ax[j])/e; a,b,c,d=(Z[i+p,j+q] if s.split is None else np.where(s.seaward(x,y),s.split[1][i+p,j+q],Z[i+p,j+q]) for p,q in((0,0),(1,0),(1,1),(0,1))); r=np.where(m,np.where(u>=v,a+u*(b-a)+v*(c-b),a+u*(c-d)+v*(d-a)),r)
         for Q,z in [*(([q],z) for q,z in s.decks),*s.over] if deck else ():
             q=Q[0]; m=(x>=q[:,0].min())&(x<=q[:,0].max())&(y>=q[:,1].min())&(y<=q[:,1].max())
             if not m.any(): continue
@@ -45,10 +45,15 @@ class Relief:
         """a 30 m surface model smears a sea cliff over the rocks at its foot: outside a piece of land that ends in the sea the ground lies just above the water"""
         o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
         P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=((P_-f[::4][i])*o['out'][::4][i]).sum(1)>-o['reach'][::4][i]; low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
-    def hold(s,l,deep=13.):
-        """the shore level laid along the water has eaten into the land behind a sea cliff: from a step behind the foot on, the drawn ground stands at the height of the surface model again"""
-        o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][::4,:2]+c; ax,Z=s.drawn; E,N=np.meshgrid(ax,ax,indexing='ij'); P_=np.c_[E.ravel(),N.ravel()]; d,i=cKDTree(f).query(P_); m=((d<130)&(-((P_-f[i])*o['out'][::4][i]).sum(1)>deep)).reshape(Z.shape)
-        Z[m]=np.maximum(Z[m],map_coordinates(s.first,[(E[m]-s.ax[0])/s.step,(N[m]-s.ax[0])/s.step],order=1,mode='nearest'))
+    def hold(s,l):
+        """a sea cliff parts the drawn ground in two: on the land side it stands at the height of the surface model right up to the edge, on the sea side it keeps the shore level. One grid for both would climb from one to the other inside a square"""
+        o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; ax,Z=s.drawn; ti,to=cKDTree(o['inner'][:,:2]+c),cKDTree(f)
+        def land_(E,N): P_=np.c_[E.ravel(),N.ravel()]; a,(b,i)=ti.query(P_)[0],to.query(P_); e=(i<2)|(i>len(f)-3); a=np.where(e,1e4,a); b=np.where(e,1e4,b); return (a<b).reshape(E.shape),np.minimum(a,b).reshape(E.shape)   # past the two ends of the cliff there are no sides
+        E,N=np.meshgrid(ax,ax,indexing='ij'); u,d=land_(E,N); m=d<130; up=np.array(Z); up[m]=np.maximum(Z[m],map_coordinates(s.first,[(E[m]-s.ax[0])/s.step,(N[m]-s.ax[0])/s.step],order=1,mode='nearest'))
+        g=np.arange(-s.R,s.R+1.,1.); u,d=land_(*np.meshgrid(g,g,indexing='ij')); s.split=(~u&(d<130),Z); s.drawn=(ax,up)
+    def seaward(s,x,y):
+        """whether points lie on the sea side of a cliff that parts the ground"""
+        M_=s.split[0]; return M_[np.clip(np.round(np.asarray(x)+s.R).astype(int),0,len(M_)-1),np.clip(np.round(np.asarray(y)+s.R).astype(int),0,len(M_)-1)]
     def strand(s,q,up=1.4,z=None,reach=7.,fill=False):
         """a beach under a sea cliff or the floor of a gorge, which a 30 m surface model has filled with the slope behind it. up: height over the sea, z: height over the site centre instead, reach: how far past the outline it goes on, fill: lift lower ground as well"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-reach-13,q.max((0,1))+reach+13
@@ -58,7 +63,12 @@ class Relief:
         """a landmark that is a piece of land: its feet are brought to the ground they meet, and heights inside its outline are read off it from here on"""
         from scipy.interpolate import LinearNDInterpolator
         o,c=l['far'].over,np.array(l['c'],float); V=l['far'].m['b'].v[0]; i=np.arange(len(V))%o['n']; e=2.
-        for p,w in zip((o['foot'],o['inner']),o['w']): V[:,2]+=w*(s.at(*(p[:,:2]+c).T,False)+.07-p[:,2])[i]
+        low,s.split=s.split,None   # the land side of the parted ground first
+        V[:,2]+=o['w'][1]*(s.at(*(o['inner'][:,:2]+c).T,False)+(.07 if low is None else .01)-o['inner'][:,2])[i]
+        if 'lay' in o and low is not None:   # behind the edge the strip settles onto the lie of the land
+            r0,w=o['lay']; n=o['n']
+            for k,a in enumerate(w): q=slice((r0+k)*n,(r0+k+1)*n); V[q,2]+=a*(s.at(*(V[q,:2]+c).T,False)+.01-V[q,2])
+        s.split=low; V[:,2]+=o['w'][0]*(s.at(*(o['foot'][:,:2]+c+(0 if low is None else o['out']*3)).T,False)+.07-o['foot'][:,2])[i]   # the foot stands on the shore side
         lo=V[:,:2].min(0)-e; u=o.get('seen',np.ones(len(V),bool)); f=LinearNDInterpolator(V[u][:,:2]+0,V[u][:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.over.append(([q+c for q in o['rings']],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
     def water(s,gr,cover,sea=None):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
@@ -123,9 +133,16 @@ def edge_z(rel,R,x,y):
     x,y=np.asarray(x,float),np.asarray(y,float); t=np.maximum(np.abs(x),np.abs(y))/R; k=np.clip((t-1)/.12,0,1); return rel.at(np.clip(x,-R-480,R+480),np.clip(y,-R-480,R+480))*(1-k)+(lambda h:h*k*np.where((h>45)|(h<0),1,.9))(rel.raw(x,y)-rel.z0)
 def ground_mesh(S,rel,R,cell=12.):
     n=int(2*R/cell)+1; ax=np.linspace(-R,R,n); X,Y=np.meshgrid(ax,ax,indexing='ij'); grid(S.g('ground'),np.stack([X,Y,rel.at(X,Y)],-1),I['ground'],uv=np.stack([X,Y],-1)*0)
-def horizon(S,rel,R,far=FAR,seed=1):
+def offshore(L):
+    """test for points off the foot of the sea cliffs L or under the land drawn with them, out of the detailed square as well. None without such a cliff"""
+    if not L: return None
+    T_=[[cKDTree(l['far'].over[k][:,:2]+np.array(l['c'],float)) for k in('inner','foot')] for l in L]
+    def under(p): return np.array([sum(cv2.pointPolygonTest((q+np.array(l['c'],float)).astype(np.float32).reshape(-1,1,2),(float(a),float(b)),False)>0 for q in l['far'].over['rings'])%2 for l in L for a,b in p],bool).reshape(len(L),-1).any(0)
+    def sea(x,y): P_=np.c_[x.ravel(),y.ravel()]; q=[(a.query(P_)[0],*b.query(P_),b.n) for a,b in T_]; return (np.any([(b<a)&(b<220)&(i>1)&(i<n-2) for a,b,i,n in q],0)|under(P_)).reshape(x.shape)
+    return sea
+def horizon(S,rel,R,far=FAR,seed=1,sea=None):
     th=np.radians(np.linspace(-180,180,241)); sq=lambda a:R/np.maximum(np.abs(np.sin(a)),np.abs(np.cos(a))); t=np.geomspace(1,far/R,46); TH,Tt=np.meshgrid(th,t,indexing='ij'); r=sq(TH)*Tt; X=r*np.sin(TH); Y=r*np.cos(TH); raw=rel.raw(X,Y)-rel.z0; k=np.clip((Tt-1)/.12,0,1); near=rel.at(np.clip(X,-R-480,R+480),np.clip(Y,-R-480,R+480)); Z=near*(1-k)+np.where((raw>45)|(raw<0),raw,raw*.9)*k
-    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); grid(S.g('mount'),np.stack([X,Y,Z],-1),I['rock'],uv=np.stack([X,Y],-1)*0,flip=True)
+    rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); grid(S.g('mount'),np.stack([X,Y,Z],-1),I['rock'],uv=np.stack([X,Y],-1)*0,flip=True)
 W_=dict(motorway=14,trunk=14,primary=13,primary_link=6,secondary=11,secondary_link=6,tertiary=8.5,tertiary_link=5,residential=5.5,living_street=5,unclassified=5.5,service=4,construction=5,track=3)
 F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
