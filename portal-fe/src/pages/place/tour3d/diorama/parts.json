@@ -115,5 +115,8 @@
   "rosewindow": ["장미창", "", "Rose window", "꽃잎처럼 돌을 둥글게 돌려 나눈 창입니다. 고딕 성당에서 문이나 큰 벽 위에 둡니다.", "A round window divided into petals of stone. Gothic churches place it above a door or in a large wall."],
   "pinnacle": ["작은 첨탑", "", "Pinnacle", "버팀벽이나 모서리 위에 세운 뾰족한 장식탑입니다. 아래 벽을 눌러 주는 무게 노릇도 합니다.", "A small pointed turret on top of a buttress or corner. Its weight also presses down on the wall below."],
   "clerestory": ["높은 창", "高窓", "Clerestory", "양옆 낮은 지붕 위로 솟은 가운데 벽에 낸 창입니다. 성당 한가운데까지 빛이 들게 합니다.", "Windows in the part of the central wall that rises above the lower side roofs. They bring light into the middle of the church."],
-  "giwa": ["청기와", "靑기와", "Blue-glazed tile", "푸른 유약을 발라 구운 기와입니다. 청와대라는 이름이 이 지붕에서 나왔습니다.", "A tile fired with a blue glaze. Cheong Wa Dae, the Blue House, is named after this roof."]
+  "giwa": ["청기와", "靑기와", "Blue-glazed tile", "푸른 유약을 발라 구운 기와입니다. 청와대라는 이름이 이 지붕에서 나왔습니다.", "A tile fired with a blue glaze. Cheong Wa Dae, the Blue House, is named after this roof."],
+  "medallion": ["타원 장식", "", "Medallion", "볼록한 타원을 위아래로 줄지어 붙인 장식입니다. 구슬을 꿴 듯한 테두리가 둘레를 두릅니다.", "Raised ovals set one above another, each ringed with a row of small beads."],
+  "oculus": ["타원창", "", "Oval window", "벽 위쪽에 낸 타원 모양 창입니다. 둘레에 덩굴 무늬를 도드라지게 새겼습니다.", "An oval window high in the wall, with scrolls in low relief around it."],
+  "parapet": ["난간벽", "", "Parapet", "지붕이나 난간뜰 가장자리에 낮게 두른 벽입니다. 이 극장은 꽃무늬 판을 이어 붙였습니다.", "A low wall along the edge of a roof or balcony. Here it is faced with panels of flowers."]
 }
