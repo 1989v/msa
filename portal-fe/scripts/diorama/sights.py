@@ -1156,10 +1156,10 @@ def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=2
 def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55,burl=9):
     """one great old tree standing by itself, near enough to walk round"""
     S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size,n=19,rings=17,burl=burl); return S,None,[]
-def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=('karst','tuff'),wide=(1.0,5.2),cut=1.,bush=.5):
+def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=('karst','tuff'),wide=(1.0,5.2),cut=1.,bush=.5,crown=0.):
     """rock fins of steeply standing beds: a crest that breaks into leaning splinters, ribs and clefts down both faces, washed pale up to the flood line.
-    at=[dict(c=(x,y), turn=degrees the crest runs, line=[(along, crest height, half thickness, power of the section)])]; a high power gives a flat top"""
-    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    at=[dict(c=(x,y), turn=degrees the crest runs, line=[(along, crest height, half thickness, power of the section)])]; a high power gives a flat top. crown: share of the crest that carries shrubs"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); rc=np.random.default_rng(seed+77)
     for f in at:
         L=np.array([(*q,2.2)[:4] for q in f['line']],float); a,b=L[0,0],L[-1,0]; n=max(12,int((b-a)/cell)); t=np.linspace(a,b,n+1); top=np.interp(t,L[:,0],L[:,1]); w=np.interp(t,L[:,0],L[:,2]); p=np.interp(t,L[:,0],L[:,3]); hm=L[:,1].max(); k=int(np.clip((hm+3)/cell*.8,10,64))
         def beds_():   # every bed has its own width, stands out or back by its own amount and ends in its own point
@@ -1180,6 +1180,11 @@ def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='limestone',mid='karst',high=(
                 for u_,t_ in c_:
                     e0=P_[u_,t_]; m_=('leaf2','leaf')[int(r.random()<.35)]; s_=r.uniform(.3,.7)
                     for _ in range(int(14+34*s_)): tuft(G,e0+np.r_[s*B,0]*.10+r.normal(size=3)*[.55,.55,.34]*s_,r.uniform(.10,.19),m_,r)
+            if crown:   # shrubs along the crest and on the shoulders just below it, thicker where the crest is low between two points
+                G=S.g('leaf'); c_=np.argwhere((v>.60)&(z>tide*1.6)&(v>.60+.3*rc.random((k,n+1)))); c_=c_[rc.random(len(c_))<crown*.05*(cell/.42)**2*np.where(v[c_[:,0],0]>.93,2.6,1.)]
+                for u_,t_ in c_:
+                    e0=P_[u_,t_]; m_=('leaf2','leaf')[int(rc.random()<.4)]; s_=rc.uniform(.35,.95)
+                    for _ in range(int(12+44*s_)): tuft(G,e0+np.r_[s*B*.12,.18*s_]+rc.normal(size=3)*[.46,.46,.32]*s_,rc.uniform(.10,.20),m_,rc)
     return S,None,[]
 def hulk(m,R,top,snags,knots,hollows,seed=0,cell=.085,mat='bogwood',dead='oldbark',tip=.62):
     """trunk of a very old tree cut out of a volume: stems grown together, burls, roots at the foot, broken leaders and hollows are one skin.
