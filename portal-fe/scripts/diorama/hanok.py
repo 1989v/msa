@@ -35,6 +35,7 @@ class Hall:
     drop: float=0; squat: float=0             # eaves hanging lower than usual under a steep roof, vertical scale of the brackets
     along: tuple=(); across: tuple=()         # measured widths of the bays on the long and the short side, where they are uneven
     bare: bool=False                          # farmhouse and town house: the eaves beam rests on the columns without brackets
+    keep: tuple=()                            # from and to along the front: the end of a low roof that would run on inside a taller bay next to it is cut off there
 
 class Tier: pass
 def spans(w,n,mid):
@@ -464,7 +465,16 @@ def make(h):
             if n in S.inst: S.inst[n+'_p']=S.inst.pop(n); S.lib[n+'_p']=('m',plain(S.lib.pop(n)[1]))
         keep={I[x] for x in('tile','tilec','stone','ashlar','slab','ridgetile','plaster','pine','pinewall','dark','brickwall','plank','clay','thatch','fieldstone','sagoe','brickred')}
         for m in S.m.values(): m.mat=[a if a in keep else I['pine'] for a in m.mat]
-    return earthen(S) if h.roof=='cho' else S
+    return earthen(S) if h.roof=='cho' else kept(S,h)
+def kept(S,h):
+    if not h.keep: return S
+    a,b=h.keep
+    for m in S.m.values():
+        if not m.v: continue
+        V=np.concatenate(m.v); i=[k for k,f in enumerate(m.f) if V[f,0].max()>a and V[f,0].min()<b]; V[:,0]=V[:,0].clip(a,b); m.v=[V]
+        for n in('f','uv','mat','rnd','sm'): q=getattr(m,n); setattr(m,n,[q[k] for k in i])
+    for n,L in S.inst.items(): L=np.concatenate(L); S.inst[n]=[L[(L[:,0,3]>a)&(L[:,0,3]<b)]]
+    S.inst={n:L for n,L in S.inst.items() if len(L[0])}; return S
 def earthen(S):
     """farmhouse walls are plain mud"""
     for m in S.m.values(): m.mat=[I['mud'] if a in(I['pinewall'],I['plaster'],I['brickwall']) else a for a in m.mat]
@@ -526,7 +536,7 @@ def far(h,lite=0):
             if 'O' in lets or 'R' in lets: continue
         if t.N==4: box(g,(0,0,t.zc1-.1),(t.h.w-.1,t.h.d-.1,.1),0,I['dark'])
     if h.roof=='cho': earthen(S)
-    return curve(S,h) if h.bend else S
+    return curve(S,h) if h.bend else kept(S,h)
 def parts(h):
     """[(term id, point, outward direction)] for the named members of a hall, one marker per member, in hall axes"""
     lo,hi=(lambda T_:(T_[0],T_[-1]))(tiers(h)); O=[]; add=lambda n,p,d:O.append((n,[round(float(v),2) for v in p],[round(float(v),2) for v in d])); f=(0,-1,0)
