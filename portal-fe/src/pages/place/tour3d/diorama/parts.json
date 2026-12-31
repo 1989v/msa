@@ -184,6 +184,12 @@
   "giwajibung": ["기와지붕", "", "Tiled roof", "흰 팔각 등탑 꼭대기에 전통 기와지붕을 얹었습니다. 등대는 1920년 3월에 처음 불을 켰고, 지금 등탑은 2001년에 새로 세웠습니다.", "A traditional tiled roof tops the white eight-sided tower. The light was first lit in March 1920; the present tower dates from 2001."],
   "usutong": ["소망우체통", "所望郵遞筒", "Giant postbox", "1970년대에 쓰던 우체통을 본떠 2006년에 만들었습니다. 높이가 5 m, 너비가 2.4 m입니다.", "Made in 2006 after a postbox of the 1970s. It is 5 m high and 2.4 m wide."],
   "pyoseok": ["표지석", "標識石", "Name stone", "간절곶 이름을 새긴 돌입니다.", "A stone carved with the name Ganjeolgot."],
+  "alpineroof": ["세모 지붕", "", "Steep gable roof", "양쪽 지붕이 땅 가까이까지 내려옵니다. 앞벽에는 「영남알프스 바람도 쉬어가는 간월재휴게소」라고 적혀 있습니다.", "The two roof slopes come down almost to the ground. The front wall carries the name of the rest house."],
+  "restwindow": ["매점 창", "", "Shop window", "휴게소 매점은 해발 900 m에 있고, 컵라면과 음료를 팝니다.", "The shop in the rest house, 900 m above sea level, sells cup noodles and drinks."],
+  "dotpanel": ["구멍 무늬 벽", "", "Perforated wall", "크고 작은 둥근 구멍을 흩어 놓은 황토색 벽입니다.", "An ochre wall scattered with round holes of many sizes."],
+  "cairnstone": ["이름 돌", "", "Name stone", "돌탑 앞에 세운 돌로, 간월재 이름을 세로로 새겼습니다.", "A stone in front of the cairn, carved from top to bottom with the name Ganwoljae."],
+  "cairn": ["돌탑", "", "Stone cairn", "막돌을 쌓아 올린 탑입니다. 신불산(1,159 m)과 간월산(1,069 m)을 잇는 안부에 서 있습니다.", "A tower of rough stones on the saddle between Sinbulsan (1,159 m) and Ganwolsan (1,069 m)."],
+  "refuge": ["대피소", "待避所", "Shelter", "억새밭 아래쪽에 있는 2층 건물입니다.", "A two-storey building below the silver grass field."],
   "nangan": ["돌난간", "欄干", "Stone railing", "계단과 단 가장자리에 두른 돌난간입니다.", "A stone railing along the steps and the edge of the terraces."],
   "bars": ["쇠창살", "", "Window bars", "감방 창마다 쇠창살을 끼웠습니다.", "Iron bars set in the window of every cell."],
   "lantern": ["지붕 채광창", "", "Roof lantern", "지붕 위로 한 단 솟은 창입니다. 창이 없는 가운데 복도에 햇빛과 바람을 들입니다.", "Windows raised above the roof. They bring light and air into the windowless corridor below."],
@@ -229,5 +235,9 @@
   "banghwa": ["방화수류정", "訪花隨柳亭", "Banghwasuryujeong", "동북각루의 다른 이름입니다. 군사 시설이면서 용연을 내려다보는 정자로도 썼습니다.", "Another name for the northeast corner pavilion, a military post that also served as a pavilion above Yongyeon Pond."],
   "sumun": ["수문", "水門", "Water gate", "성을 가로지르는 수원천이 흘러 나가는 아치입니다.", "An arch through which Suwoncheon Stream passes under the wall."],
   "meander": ["무늬 벽돌담", "", "Patterned brick wall", "벽돌과 흰 줄눈으로 꺾인 무늬를 이어 만든 벽입니다.", "A wall with a continuous angular pattern in brick and white mortar."],
-  "mulmagi": ["돌 층계", "", "Stone cascade", "수문을 지난 물이 층층이 떨어지도록 쌓은 돌입니다. 바닥이 파이는 것을 막습니다.", "Stone steps below the water gate that break the fall of the water and protect the stream bed."]
+  "mulmagi": ["돌 층계", "", "Stone cascade", "수문을 지난 물이 층층이 떨어지도록 쌓은 돌입니다. 바닥이 파이는 것을 막습니다.", "Stone steps below the water gate that break the fall of the water and protect the stream bed."],
+  "jutap": ["주탑", "主塔", "Main tower", "현수 케이블을 떠받치는 강철 탑입니다. 두 기둥을 위와 아래에서 아치 모양으로 이었습니다.", "Steel tower that carries the main cables. Its two legs are joined by arches above and below the roads."],
+  "topgicho": ["주탑 기초", "", "Tower foundation", "바다 위로 윗면만 드러난 콘크리트 기초입니다.", "Concrete foundation in the sea. Only its top shows above the water."],
+  "truss": ["트러스", "", "Truss", "강철 부재를 세모꼴로 이은 뼈대입니다. 위층과 아래층에 찻길이 있습니다.", "Steel members joined in triangles. The frame carries one road on top and another inside."],
+  "jeongchak": ["앵커리지", "", "Anchorage", "현수 케이블의 끝을 붙잡고 있는 콘크리트 구조물입니다.", "Concrete block that holds the ends of the main cables."]
 }

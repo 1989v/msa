@@ -158,6 +158,9 @@ def horizon(S,rel,R,far=FAR,seed=1,sea=None,river=None):
     """the land beyond the detailed square. river: water mask and height of a river that runs on past the edge, its banks start from the same height"""
     th=np.radians(np.linspace(-180,180,241)); sq=lambda a:R/np.maximum(np.abs(np.sin(a)),np.abs(np.cos(a))); t=np.geomspace(1,far/R,46); TH,Tt=np.meshgrid(th,t,indexing='ij'); r=sq(TH)*Tt; X=r*np.sin(TH); Y=r*np.cos(TH); raw=rel.raw(X,Y)-rel.z0; k=np.clip((Tt-1)/.12,0,1); near=rel.at(np.clip(X,-R-480,R+480),np.clip(Y,-R-480,R+480)); Z=near*(1-k)+np.where((raw>45)|(raw<0),raw,raw*.9)*k
     rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); Z=Z if river is None else np.where(cv2.dilate(river[0](X,Y).astype(np.uint8),np.ones((3,3),np.uint8))>0,np.minimum(Z,river[1]),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
+def dress(S,mat):
+    """gives the mountains round about another material, where a place asks for one"""
+    if mat: m=S.g('mount'); m.mat=[I[mat]]*len(m.mat)
 W_=dict(motorway=14,trunk=14,primary=13,primary_link=6,secondary=11,secondary_link=6,tertiary=8.5,tertiary_link=5,residential=5.5,living_street=5,unclassified=5.5,service=4,construction=5,track=3)
 F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
@@ -292,7 +295,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
