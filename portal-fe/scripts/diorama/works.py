@@ -438,7 +438,7 @@ def ground(S,rel,R,cuts,cell=12.):
     n=int(2*R/cell)+1; ax=np.linspace(-R,R,n); X,Y=np.meshgrid(ax,ax,indexing='ij'); Z=rel.at(X,Y,False); cuts=[*cuts,*((q,[],0.,z,True) for q,z in rel.decks)]; g=S.g('ground'); m=I['ground']
     if not cuts and not rel.over: grid(g,np.stack([X,Y,Z],-1),m,uv=np.stack([X,Y],-1)*0); return
     from shapely.geometry import Polygon, box as rect; from shapely.ops import unary_union; from shapely.prepared import prep
-    pond=S.g('pond'); P_=[(Polygon(q,h).buffer(0),(lambda v,lv=lv,dp=dp:lv(v)-dp) if callable(lv) else lv-dp,g if dry else pond,m if dry else I['water']) for q,h,dp,lv,dry in cuts]; U=unary_union([p[0] for p in P_]+[Polygon(q[0],q[1:]).buffer(0 if rel.split is None else -.35) for q,_ in rel.over]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
+    pond=S.g('pond'); P_=[(Polygon(q,h).buffer(0),(lambda v,lv=lv,dp=dp:lv(v)-dp) if callable(lv) else lv-dp,g if dry else pond,m if dry else I['water']) for q,h,dp,lv,dry in cuts]; U=unary_union([p[0] for p in P_]+[Polygon(q[0],q[1:]).buffer(0 if rel.split is None else -.35) for q in rel.holes]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
     def lay(p,z,g=g,m=m):
         for q in getattr(p,'geoms',[p]):
             if q.geom_type!='Polygon' or q.area<1e-3: continue

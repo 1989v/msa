@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
-        import tifffile; s.drawn=s.split=None; s.decks=[]; s.over=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+        import tifffile; s.drawn=s.split=None; s.decks=[]; s.over=[]; s.holes=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=np.ones_like(Z) if hill else gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
@@ -16,7 +16,7 @@ class Relief:
         s.z0=float(s.at(0,0,False)); s.Z=s.Z-s.z0
         for x,y,r,h in rise: s.Z=s.Z+h*np.exp(-(np.hypot(E-x,N-y)/r)**4)   # steps in the ground that a 30 m surface model has lost
         for x,y,r,*h in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+(h[0] if h else float(s.at(x,y)))*f
-        s.first=s.Z
+        s.first=s.Z.copy()
     def raw(s,E,N):
         la=s.lat+N/110574.; lo=s.lon+E/s.ml; out=np.zeros(np.shape(la)); 
         for key in {(int(a),int(b)) for a,b in zip(np.floor(la).ravel(),np.floor(lo).ravel())}:
@@ -52,6 +52,7 @@ class Relief:
         o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; ax,Z=s.drawn; ti,to=cKDTree(o['inner'][:,:2]+c),cKDTree(f)
         def land_(E,N): P_=np.c_[E.ravel(),N.ravel()]; a,(b,i)=ti.query(P_)[0],to.query(P_); e=(i<2)|(i>len(f)-3); a=np.where(e,1e4,a); b=np.where(e,1e4,b); return (a<b).reshape(E.shape),np.minimum(a,b).reshape(E.shape)   # past the two ends of the cliff there are no sides
         E,N=np.meshgrid(ax,ax,indexing='ij'); u,d=land_(E,N); m=d<130; up=np.array(Z); up[m]=np.maximum(Z[m],map_coordinates(s.first,[(E[m]-s.ax[0])/s.step,(N[m]-s.ax[0])/s.step],order=1,mode='nearest'))
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); u,d=land_(E,N); m=u&(d<130)&(np.maximum(np.abs(E),np.abs(N))>s.R-1-s.step); s.Z[m]=np.maximum(s.Z[m],s.first[m])   # land that runs out of the detailed square
         g=np.arange(-s.R,s.R+1.,1.); u,d=land_(*np.meshgrid(g,g,indexing='ij')); s.split=(~u&(d<130),Z); s.drawn=(ax,up)
     def seaward(s,x,y):
         """whether points lie on the sea side of a cliff that parts the ground"""
@@ -71,7 +72,7 @@ class Relief:
             r0,w=o['lay']; n=o['n']
             for k,a in enumerate(w): q=slice((r0+k)*n,(r0+k+1)*n); V[q,2]+=a*(s.at(*(V[q,:2]+c).T,False)+.01-V[q,2])
         s.split=low; V[:,2]+=o['w'][0]*(s.at(*(o['foot'][:,:2]+c+(0 if low is None else o['out']*3)).T,False)+.07-o['foot'][:,2])[i]   # the foot stands on the shore side
-        lo=V[:,:2].min(0)-e; u=o.get('seen',np.ones(len(V),bool)); f=LinearNDInterpolator(V[u][:,:2]+0,V[u][:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.over.append(([q+c for q in o['rings']],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
+        lo=V[:,:2].min(0)-e; u=o.get('seen',np.ones(len(V),bool)); f=LinearNDInterpolator(V[u][:,:2]+0,V[u][:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.holes.append([q+c for q in o['rings']]); s.over.append(([q+c for q in o.get('tops',o['rings'])],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
     def bench(s,x,y,r,h):
         """a terrace that stands over the water beside it"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); f=np.exp(-(np.hypot(E-x,N-y)/r)**4); s.Z=s.Z*(1-f)+h*f
