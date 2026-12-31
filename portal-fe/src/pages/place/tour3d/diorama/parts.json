@@ -125,5 +125,14 @@
   "balustrade4": ["네 잎 난간", "", "Quatrefoil parapet", "네 잎 무늬를 뚫은 벽돌 난간입니다. 가운데 문 위에 있습니다.", "A brick parapet pierced with four-leaf openings, above the main door."],
   "stairturret": ["계단탑", "", "Stair turret", "위층으로 오르는 계단이 든 탑입니다. 네모난 몸체가 위에서 여덟 모로 바뀝니다.", "The tower that holds the stairs. Its square shaft turns eight-sided near the top."],
   "veranda": ["베란다", "", "Veranda", "아치 뒤로 난 바깥 복도입니다. 비와 햇볕을 막으면서 바람이 통하게 했습니다.", "An outer passage behind the arches. It keeps off rain and sun but lets the air through."],
-  "balcony": ["발코니", "", "Balcony", "현관 지붕을 바닥으로 쓴 난간뜰입니다. 벽돌을 엇갈려 쌓아 구멍을 낸 난간을 둘렀습니다.", "A platform on the roof of the porch, with a parapet of bricks laid apart to leave a chequer of holes."]
+  "balcony": ["발코니", "", "Balcony", "현관 지붕을 바닥으로 쓴 난간뜰입니다. 벽돌을 엇갈려 쌓아 구멍을 낸 난간을 둘렀습니다.", "A platform on the roof of the porch, with a parapet of bricks laid apart to leave a chequer of holes."],
+  "somaetdol": ["소맷돌", "", "Stair cheek stone", "돌계단 양옆을 막아 세운 돌입니다. 앞 끝을 둥글게 말아 올렸습니다.", "The slab that closes each side of a stone stair, its front end rolled upward."],
+  "samjogo": ["삼족오", "三足烏", "Three-legged crow", "해 안에 산다는 다리 셋 달린 까마귀입니다. 높이 2m, 너비 1.6m이고 가마에서 구워 금색을 입혔습니다.", "The three-legged crow said to live in the sun: two metres tall, 1.6 metres wide, fired in a kiln and gilded."],
+  "hyeonpan": ["현판", "懸板", "Name board", "건물 이름을 적어 처마 아래에 건 널입니다.", "The board under the eaves that carries the name of the building."],
+  "taegeuk": ["삼태극", "三太極", "Three-colour swirl", "빨강, 파랑, 노랑 세 갈래가 맞물려 도는 무늬입니다.", "A disc in which red, blue and yellow commas turn into one another."],
+  "dukkeobi": ["두꺼비", "", "Stone toad", "계단 옆에 놓인 돌 두꺼비입니다. 두꺼비는 복을 부르는 동물로 여겼습니다.", "A stone toad beside the stair. Toads were thought to bring good fortune."],
+  "seokgyeong": ["석경", "石鏡", "Stone mirror", "동쪽을 바라보는 둥근 돌입니다. 무게는 60톤이고 천부경 81자를 새겼습니다.", "A round stone that faces due east. It weighs 60 tonnes and carries the 81 characters of the Cheonbugyeong."],
+  "gwigamseok": ["귀감석", "龜鑑石", "Tortoise stone", "거북을 닮아 이 이름이 붙은 127톤짜리 바위입니다. 손이나 이마를 대고 기운을 받는다고 합니다.", "A boulder of 127 tonnes named for its likeness to a tortoise. Visitors lay their hands or forehead on it."],
+  "bokseokjeong": ["복석정", "", "Stone basin", "커다란 돌 윗면을 파서 만든 물그릇입니다. 석경, 귀감석과 함께 세 바위로 꼽습니다.", "A water basin hollowed into the top of a great stone, one of the three stones of the precinct."],
+  "yeontap": ["연탑", "煙塔", "Chimney tower", "전각전 가마의 굴뚝입니다. 구운 벽돌을 한 단씩 쌓아 탑처럼 만들었습니다.", "The chimney of the kilns in Jeongakjeon, built up course by course of fired brick like a pagoda."]
 }

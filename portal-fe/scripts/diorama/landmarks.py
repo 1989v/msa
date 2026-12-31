@@ -814,6 +814,7 @@ MAKE['irongate']=irongate
 import rampart,prison,cathedral,playhouse,dongnim,jeondong,folk,oldstreet; MAKE.update(rampart.MAKE); MAKE.update(prison.MAKE); MAKE.update(cathedral.MAKE); MAKE.update(playhouse.MAKE); MAKE.update(dongnim.MAKE); MAKE.update(jeondong.MAKE); MAKE.update(folk.MAKE); MAKE.update(oldstreet.MAKE)
 import memorial; MAKE.update(memorial.MAKE)
 import market; MAKE.update(market.MAKE)
+import clinic; MAKE.update(clinic.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))
