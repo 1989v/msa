@@ -170,7 +170,7 @@ def sea_side(lines,R):
     return out
 class Ground:
     """signed distances of road, planting, water, paving and bare soil, plus open-sky visibility"""
-    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=(),turf=False,dry=()):
+    def __init__(s,d,R,soil=(),paved=(),px=1024,x=None,cover=None,forest=True,heritage=(),grass=None,dirt=False,bare=None,slab=(),earth=(),dry=(),turf=False):
         s.px,s.R,s.sea=px,R,'sea' in (x or {}); hi=px*2; f=hi/(2*R); P=lambda q:np.round((np.c_[q[:,0]+R,R-q[:,1]])*f*16).astype(np.int32); M={k:np.zeros((hi,hi),np.uint8) for k in('road','green','water','paved','soil','forest','meadow','lane','pond')}
         for q in soil: cv2.fillPoly(M['soil'],[P(np.asarray(q,float))],1,cv2.LINE_8,4)
         yard=M['soil'].copy(); ex=(x or {}).get('areas',[])   # a walk across an earthen yard leaves no mark; on grass it is bare earth

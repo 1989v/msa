@@ -13,7 +13,7 @@ export const KIND: Record<string, number> = {
   oldbark: 35, frond: 36, fern: 36, duff: 37, sprig: 36, bogwood: 35,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
-export const VARIANT: Record<string, number> = { ocherbrick: 1, blockpaver: 2, sprig: 2, bogwood: 1, willow: 2, petal: 2, lotuspad: 3, facade_apt: 0, facade_office: 1, facade_glass: 2, facade_shop: 3, facade_brick: 4, facade_house: 5, facade_paint: 6, raf_end: 1, gold: 1, eaveband: 1, eavebandp: 1, brband: 1, wingband: 1, door_han: 1, metal: 1, leaf2: 1, brickred: 1, goldleaf: 2, granite: 1, blackmetal: 1, navy: 1, thatch: 0, sagoe: 2, blossom: 1, pane: 1, slabrock: 1, searock: 2, basalt: 3, tuff: 5, limestone: 5, karst: 4, shale: 7, fern: 1 };
+export const VARIANT: Record<string, number> = { willow: 2, petal: 2, lotuspad: 3, ocherbrick: 1, blockpaver: 2, sprig: 2, bogwood: 1, facade_apt: 0, facade_office: 1, facade_glass: 2, facade_shop: 3, facade_brick: 4, facade_house: 5, facade_paint: 6, raf_end: 1, gold: 1, eaveband: 1, eavebandp: 1, brband: 1, wingband: 1, door_han: 1, metal: 1, leaf2: 1, brickred: 1, goldleaf: 2, granite: 1, blackmetal: 1, navy: 1, thatch: 0, sagoe: 2, blossom: 1, pane: 1, slabrock: 1, searock: 2, basalt: 3, tuff: 5, limestone: 5, karst: 4, shale: 7, fern: 1 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
 export const COLOUR: Record<string, [number, number, number]> = {
   armtop: [30, 46, 38], armund: [44, 62, 140], red: [104, 29, 18], reddk: [80, 26, 18], green: [44, 96, 72], greendk: [46, 74, 56], blue: [34, 56, 170], dark: [14, 12, 11], pink: [226, 160, 134], orange: [186, 82, 50],
