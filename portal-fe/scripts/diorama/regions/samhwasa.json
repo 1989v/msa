@@ -1,0 +1,42 @@
+{
+ "name": "삼화사",
+ "origin": {"lat": 37.463542, "lon": 129.014294},
+ "around": [[37.463542, 129.014249, 125]],
+ "style": "sa",
+ "soil": false,
+ "face": -84,
+ "extra": [{"id": "extra/yk0", "rect": [1.1, 1.09, 9.41, 18.01, 7.47]}, {"id": "extra/yk1", "rect": [-9.42, -0.3, 9.41, 18.01, 7.47]}],
+ "skip": ["way/1474023073"],
+ "level": [[18, 0, 24, -0.6], [-6, -6, 18, -0.4], [45, 2, 16, -0.8], [18, -21, 16, -1.4], [-14, -24, 9, -1.0], [38, -11, 10, -1.5], [86, 34, 20, 0.4], [5, 33, 13.1, -0.6], [28, 36, 13.1, -0.6], [47, 36, 13.1, -0.6], [-19, 19, 6, 1.2], [-14, 54, 12, 6.5], [8, 56, 12, 6.0], [30, 56, 12, 5.5], [52, 52, 12, 4.5], [-32, 38, 10, 6.0], [-82, -28, 18, 18.0], [-102, -51, 9, 20.0]],
+ "decks": [{"ring": [[-23.88, 19.58], [61.65, 28.57], [59.4, 49.95], [-26.13, 40.96]], "z": 2.2, "wall": "field"}],
+ "walls": [{"line": [[27.2, -18.6], [29.8, -16.8]], "h": 2.2}, {"line": [[41.4, -12.4], [43, -9.4]], "h": 2.2}, {"line": [[49.4, -5.2], [62, -1.6], [63.6, 14], [60, 21]], "h": 2.2}, {"line": [[14.4, -20.6], [9.4, -21.8]], "h": 2.2}, {"line": [[-5.8, -24.4], [-10.8, -23.6]], "h": 2.2}],
+ "yard": [[[-14, -21], [14, -20], [30, -15], [50, -3], [60, 0], [60, 22], [-14, 20]], [[66, 14], [98, 18], [104, 50], [70, 52]], [[-94, -52], [-66, -50], [-64, -10], [-92, -8]]],
+ "slab": [[[18.23, -13.7], [21.41, -13.36], [17.75, 21.44], [14.57, 21.11]]],
+ "works": [
+  {"id": "shs-pagoda", "name": "삼화사 삼층석탑", "make": "pagoda", "at": [18.5, 3.6], "turn": -84, "args": {"base": [[2.2, 0.2], [1.8, 0.55], [1.95, 0.12], [1.4, 0.8], [1.55, 0.12]], "body": [[0.86, 0.86], [0.74, 0.33], [0.62, 0.28]], "roof": [1.45, 1.26, 1.06], "t": 0.11, "rise": 0.2, "steps": 4, "finial": 0.45}},
+  {"id": "sw-st", "name": "적광전 앞 계단", "make": "stairs", "at": [15.9, 23.76], "turn": -84, "args": {"w": 4.6, "h": 2.8}, "z": 2.2},
+  {"id": "sw-lan1", "name": "석등", "make": "lantern", "at": [10.82, 14.68], "turn": -84, "args": {"h": 2.8, "base": 1.3}},
+  {"id": "sw-lan2", "name": "석등", "make": "lantern", "at": [22.76, 15.94], "turn": -84, "args": {"h": 2.8, "base": 1.3}}
+ ],
+ "trees": [[8.31, 19.45, "broadleaved", 0.4], [24.22, 21.12, "broadleaved", 0.4], [-12, 50, "needleleaved", 1.5], [8, 54, "needleleaved", 1.6], [30, 54, "needleleaved", 1.5], [52, 50, "needleleaved", 1.5], [70, 60, "needleleaved", 1.4], [6, -34, "broadleaved", 1.3], [34, -28, "broadleaved", 1.1], [66, -10, "broadleaved", 1.2], [-36, 36, "broadleaved", 1.4]],
+ "halls": {
+  "way/479403899": {"bays": [5, 3], "front": "DDDDD", "back": "W", "side": "W", "name": "적광전", "roof": "pal", "steps": 2, "orn": 3, "turn": -84, "base": 1.2, "col": 4.2, "flat": false, "tile": "blue"},
+  "way/1474023068": {"bays": [3, 2], "front": "WOW", "back": "WOW", "side": "W", "name": "천왕문", "roof": "mat", "steps": 1, "turn": -81, "base": 0.5, "col": 3.4},
+  "extra/yk0": {"bays": [5, 2], "turn": 7, "front": "DDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 1, "base": 0.6},
+  "extra/yk1": {"bays": [5, 2], "turn": 7, "front": "DDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 1, "base": 0.6},
+  "way/1474023074": {"bays": [4, 3], "front": "DDDD", "back": "W", "side": "W", "roof": "pal", "steps": 1, "turn": -172, "base": 0.7},
+  "way/1474023075": {"bays": [4, 2], "front": "DDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 8, "base": 0.6, "paint": "plain"},
+  "way/1474023077": {"bays": [3, 3], "front": "DDD", "back": "W", "side": "W", "roof": "mat", "steps": 1, "turn": -174, "base": 0.9},
+  "way/1474023071": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "roof": "mat", "steps": 1, "turn": -85, "base": 0.8},
+  "way/1474023072": {"bays": [3, 1], "front": "DDD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": 4, "base": 0.7},
+  "way/1474023070": {"bays": [4, 1], "front": "DDDD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": 9, "base": 0.5, "paint": "plain"},
+  "way/1474023069": {"bays": [4, 2], "front": "DDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 100, "base": 0.6, "paint": "plain"},
+  "way/1474023067": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 98, "base": 0.7},
+  "way/1474023066": {"bays": [2, 1], "front": "DD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": 101, "base": 0.5, "paint": "plain"},
+  "way/1474023076": {"bays": [5, 3], "front": "DDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": -80, "base": 0.7, "paint": "plain"},
+  "way/1474023065": {"bays": [8, 3], "front": "DDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": -79, "base": 0.7, "paint": "plain"},
+  "way/1474023064": {"bays": [5, 3], "front": "DDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": -72, "base": 0.6, "paint": "plain"},
+  "way/1474023062": {"bays": [4, 2], "front": "DDDD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": -76, "base": 0.6, "paint": "plain"},
+  "way/1474023063": {"wings": [{"bays": [6, 2], "roof": "pal", "steps": 0, "front": "DDDDDD", "back": "W", "side": "W", "turn": 106, "paint": "plain"}, {"bays": [3, 2], "roof": "pal", "steps": 0, "front": "DDD", "back": "W", "side": "W", "turn": 16, "paint": "plain"}]}
+ }
+}

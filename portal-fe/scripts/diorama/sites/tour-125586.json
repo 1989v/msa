@@ -1,4 +1,12 @@
 {
  "main": "sinheungsa-buddha",
- "infill": false
+ "infill": false,
+ "view": [
+  -64,
+  -58,
+  8,
+  -95,
+  -8,
+  1
+ ]
 }
