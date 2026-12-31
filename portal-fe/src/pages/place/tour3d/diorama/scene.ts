@@ -68,6 +68,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const textures: SurfaceTextures = { layers, court, slab, sky, ground: await image(folder + header.ground, signal) };
   const surface = createSurface(textures, header.mats!, radius, small);
   surface.uniforms.uSea.value = header.sea ? 1 : 0;
+  surface.uniforms.uTown.value = header.town ? 1 : 0;
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();

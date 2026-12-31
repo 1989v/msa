@@ -661,6 +661,15 @@ def hanbit():
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
 RINGS=('ddp','lens','ring_wall','mass','gallery','villa','mansion','tube','rotunda')
+def waysign(boards=((1.75,.16),(1.35,-.5)),h=2.2,seed=1):
+    """post with blank fish-shaped wooden boards that point the way, as in the painted villages on the hills. boards: (height, turn)"""
+    S=H.Scene(); g=S.g('sign'); r=np.random.default_rng(seed); box(g,(0,0,h/2-.2),(.11,.11,h+.4),0,I['timber']); box(g,(0,0,h+.03),(.17,.17,.06),0,I['timber'])
+    q=np.array([(-.62,.0),(-.46,.17),(-.10,.21),(.26,.12),(.42,.05),(.62,.19),(.56,0),(.62,-.19),(.42,-.05),(.26,-.12),(-.10,-.21),(-.46,-.17)])
+    for z,a in boards:
+        m=T((0,-.09,z),rz=a); k=len(q); tint=float((r.choice([0,2,5,8,12])+.5)/16)
+        for y,o in((-.025,1),(.025,-1)): V=np.c_[q[:,0],np.full(k,y),q[:,1]]; t,_=tri(q); g.add(V@m[:3,:3].T+m[:3,3],[[int(i) for i in f][::o] for f in t],None,I['housepaint'],tint)
+        V=np.r_[np.c_[q[:,0],np.full(k,-.025),q[:,1]],np.c_[q[:,0],np.full(k,.025),q[:,1]]]; g.add(V@m[:3,:3].T+m[:3,3],[[i,k+i,k+(i+1)%k,(i+1)%k] for i in range(k)],None,I['timber'],.5)
+    return S,None,[]
 import works,sights,masonry
 MAKE={**{k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__},**works.MAKE,**sights.MAKE,**masonry.MAKE}
 def resolve(path,sites,maps):

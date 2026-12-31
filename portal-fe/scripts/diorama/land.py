@@ -216,6 +216,9 @@ def block(occ,rows,rel,b,q,paint=False):
     z=float(rel.at(q[:,0],q[:,1]).min())-.6; k=b['kind']; rn=float(r.random())
     f=7 if k=='roof' else 6 if paint and h<13 else 0 if k=='apartments' else 5 if k in('house','detached','terrace','residential') and h<11 else 2 if h>38 and rn<.55 else 1 if h>17 else (4 if rn<.42 else 3); g=int(r.random()<.38 and h<34); d=np.round(q*10).astype(int); e=np.diff(d,axis=0); rows+=[f,int(round(h*10)),int(round(z*10)),int(rn*255),g,n,*d[0],*e.ravel()]
     V=np.r_[np.c_[q,np.full(n,z+(h-.3 if f==7 else 0))],np.c_[q,np.full(n,z+h+.6)]]; m=occ.g('city'); m.add(V,[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I['concrete'],.5); t,_=tri(q); m.add(np.c_[q,np.full(n,z+h+.6)],[[int(i) for i in x] for x in t],None,I['concrete'],.5)
+def prism(occ,q,z0,z1):
+    """plain body that only casts shade in the light bake"""
+    n=len(q); m=occ.g('city'); m.add(np.r_[np.c_[q,np.full(n,z0)],np.c_[q,np.full(n,z1)]],[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I['concrete'],.5); t,_=tri(q); m.add(np.c_[q,np.full(n,z1)],[[int(i) for i in x] for x in t],None,I['concrete'],.5)
 def trees_lib(S,bamboo=False):
     """four species, each as a light version and a close-up version ('tree0' / 'tree0h')"""
     for v,(Hh,mat,tr,sp) in enumerate(((9.5,'leaf',.30,.34),(12.5,'leaf',.30,.30),(6.8,'leaf',.26,.40),(12,'leaf2',.52,.24))):

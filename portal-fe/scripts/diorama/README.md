@@ -88,6 +88,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `view` | 첫 화면을 직접 정한다. 자동으로 안 될 때만 쓴다 |
 | `low` | `[동, 북, 반지름, 최대 높이]` 안의 높이 없는 건물을 낮게 둔다. `true` 면 전체 |
 | `skip` `extra` | 빼는 건물, 지도에 없는 건물 |
+| `hillside` | 비탈 마을. `{z, near, parapet, as, not, max, walls, sheets, flat}`. `z`(원이나 다각형) 안의 외곽선마다 문, 창, 지붕, 옥상이 있는 집을 세우고, `near` 안에서는 창틀, 난간, 계단, 전봇대까지 만든다. `parapet` 은 노란 난간벽을 세울 길의 OSM 번호, `as` 는 층수와 모양을 정해 둔 건물(`{번호: [층수, 지붕 + 지붕 색*8 + 벽 색*128]}`)이다. 땅은 풀과 흙이 없는 곳을 콘크리트로 칠한다. 기록은 `village.hillhouse`, 그리기는 `hillside.ts` 가 맡는다 |
+| `hill` | `true` 면 지형 자료의 비탈을 다듬지 않고 그대로 쓴다 |
 | `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
 | `clear` `trees` `pine` `forest` | 나무를 비울 곳, 심는 수, 소나무 비율, 숲 자료를 쓸지 |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳 |
