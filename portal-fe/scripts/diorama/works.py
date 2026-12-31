@@ -677,19 +677,31 @@ def chips(q,size,depth,r,ratio=1.,tilt=.5,step=.5):
     from scipy.spatial import cKDTree
     p=np.asarray(q,float)/[size,size*ratio]; P_=p.reshape(-1,2); lo,hi=P_.min(0)-1.2,P_.max(0)+1.2; n=int(np.prod(hi-lo)*1.15)+6; c=r.uniform(lo,hi,(n,2)); a=r.normal(0,.4,n); u=r.normal(0,step,n); g=r.normal(0,tilt,(n,2)); i=cKDTree(c).query(P_,6)[1]; e=P_[:,None]-c[i]; ca,sa=np.cos(a[i]),np.sin(a[i])
     m=np.maximum(np.abs(e[...,0]*ca+e[...,1]*sa),np.abs(e[...,1]*ca-e[...,0]*sa))*1.25; return (depth*(u[i]+(g[i]*e).sum(-1)-np.clip(m,0,1.25)**4)).max(1).reshape(p.shape[:-1])
-def bluff(path,rows,lean=36.,relief=2.1,seed=5,cell=.95,spots=None):
-    """rock face on a steep wooded slope: a sheet over the ground from the path along its top to `lean` metres out on its right-hand side, broken into blocks at two sizes. rows: ground heights, one row per station of the path, spread evenly from its top to its foot. The rock goes under the ground at its rim and outside `spots`, the bare parts [along, down, half width, half height] as shares of the sheet, so that the wood grows between them"""
-    from sights import run
+def bluff(path,rows,lean=36.,seed=5,cell=.62,spots=None,wide=(2.4,6.2),drop=(3.6,8.5),stand=1.5,shrubs=.07):
+    """broken rock face on a steep slope. Upright joints part it into columns `wide` metres across, and each column falls in walls `drop` metres high with a ledge at the foot of each; shrubs grow on the ledges. path runs along the top with the open side on its right; rows are the ground heights, one row per station of the path, spread evenly from it to `lean` metres out. The rock stands `stand` metres out of the ground on average, so that soil shows on the ledges, and goes under it at its rim and outside `spots`, the bare parts [along, down, half width, half height] as shares of the face"""
+    from sights import run,tuft
+    from scipy.spatial import cKDTree
     from scipy.ndimage import gaussian_filter as G,map_coordinates
-    rows=np.array(rows,float); out=[]; big=np.random.default_rng(seed+1).normal(size=(160,40)); big=G(big,.8); big/=big.std()
-    for cell_ in(cell*1.9,cell):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,N=run(path,cell_); n=len(s); W=float(np.hypot(lean,np.ptp(rows))); k=int(W/cell_); v=np.linspace(0,1,k)[:,None]; q=np.stack(np.broadcast_arrays(s[None],v*W),-1); w=lambda a,b,l:np.sin(s/l+a)*np.cos(v*W/l*1.3+b)
-        m=np.clip((np.max([1-np.hypot((q[...,0]/s[-1]-a)/c_,(v-b)/d_) for a,b,c_,d_ in spots],0) if spots else 1.)*3.4+.42*map_coordinates(big,[4+q[...,0]/2.9,4+q[...,1]/3.7],order=1),0,1); e=np.clip(np.minimum(np.minimum(s,s[-1]-s)[None],np.minimum(v,1-v)*W)/3.+.25*w(1.,.4,5.3)+.18*w(2.,3.,2.1),0,1)*m
-        o=1.3+.9*w(.3,1.2,9.)+chips(q,6.5,relief*1.14,r,1.7,.9,.8)+chips(q,2.6,relief*.52,r,1.5,.9,.8)+chips(q,1.3,relief*.14,r,1.2,.9,.8)*(cell_==cell); o=np.maximum(o,-.4)*e-2.6*(1-e)
-        z=map_coordinates(rows,np.meshgrid(np.linspace(0,rows.shape[1]-1,k),np.linspace(0,len(rows)-1,n),indexing='ij')[::-1],order=1); a=(.62,.78); P_=np.stack([C[:,0]-N[:,0]*(lean*v+o*a[0]),C[:,1]-N[:,1]*(lean*v+o*a[0]),z+o*a[1]],2); t=np.cross(P_[1:,:-1]-P_[:-1,:-1],P_[:-1,1:]-P_[:-1,:-1]); show=o>-1.7; show=show[1:,1:]|show[:-1,1:]|show[1:,:-1]|show[:-1,:-1]
-        V=P_.reshape(-1,3); a_,b_=np.nonzero(show); F=np.stack([a_*n+b_,(a_+1)*n+b_,(a_+1)*n+b_+1,a_*n+b_+1],1); F=F if t[...,2].sum()>0 else F[:,::-1]; u,F=np.unique(F,return_inverse=True); F=F.reshape(-1,4); k0=len(g.mat); g.add(V[u],F.tolist(),None,I['stone'],.03,False)
-        tone=map_coordinates(big,[40+q[...,0]/3.1,4+q[...,1]/4.3],order=1)[a_,b_]   # two stones, so that no grain repeats over the whole face
-        for i,x in enumerate(tone): g.mat[k0+i]=I['stone' if x>.1 else 'plasterd']; g.rnd[k0+i]=float(np.clip(.08+.05*np.round(x*1.5),0,.2))
+    rows=np.array(rows,float); out=[]; big=np.random.default_rng(seed+1).normal(size=(160,90)); big=G(big,.9); big/=big.std(); noise=lambda q,a,b,o=4:map_coordinates(big,[o+q[...,0]/a,40+q[...,1]/b],order=1,mode='wrap')
+    for cell_ in(cell*2,cell):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,N=run(path,cell_); n=len(s); fine=np.linspace(0,lean,160); K=np.linspace(0,len(rows)-1,n); Z=map_coordinates(rows,np.meshgrid(K,np.linspace(0,rows.shape[1]-1,160),indexing='ij'),order=1); Z=np.minimum.accumulate(Z,1)-fine*1e-3; low=Z.min(); k=int((Z[:,0]-low).max()/cell_)+2
+        u=np.linspace(0,1,k)[:,None]; z=Z[:,0]+(low-Z[:,0])*u; j=r.uniform(-.36,.36,(2,k,n))*cell_; j[:,[0,-1]]=0; j[:,:,[0,-1]]=0; z=z+j[1]; q=np.stack([s+j[0],z],-1);   # shaken, so that no row of squares shows
+        T_=lambda i,h:np.interp(-h,-Z[i],fine); t=np.stack([T_(i,z[:,i]) for i in range(n)],1); L=s[-1]
+        B=np.r_[-3,-3+np.cumsum(r.uniform(*wide,int((L+16)/wide[0])+4))]; x=q[...,0]+.55*noise(q,6.,5.)+.25*noise(q,2.2,2.6,50); col=np.clip(np.searchsorted(B,x)-1,0,len(B)-2); gap=np.minimum(x-B[col],B[col+1]-x); o=np.zeros_like(t)
+        for e in np.unique(col):
+            W=np.r_[Z.max()+r.uniform(0,drop[1]),0]; W=np.r_[W[0],W[0]-np.cumsum(r.uniform(*drop,60))]; hang,own=r.uniform(.55,1.,61),r.normal(0,.55,61); w=col==e; y=z[w]+.35*noise(q[w],1.7,3.,20); a=np.clip(np.searchsorted(-W,-y),1,60); foot=np.maximum(W[a],low); ii=np.nonzero(w)[1]; tf=np.array([T_(i,h) for i,h in zip(ii,foot)]); o[w]=(tf-t[w])*hang[a]+own[a]-(tf-np.array([T_(i,h) for i,h in zip(ii,np.minimum(W[a-1],Z[ii,0]))]))*.42
+        o+=stand-1.7*np.clip(1-gap/.5,0,1)+chips(q,2.7,.62,r,2.3,.42,.9)+chips(q,1.3,.07,r,1.8,.5,.8)*(cell_==cell)
+        m=np.clip((np.max([1-np.hypot((q[...,0]/L-a)/c_,(u-b)/d_) for a,b,c_,d_ in spots],0) if spots else 1.)*3.2+.55*noise(q,3.1,3.6,80),0,1); e=np.clip(np.minimum(np.minimum(s,L-s)[None],(np.minimum(u,1-u) if spots else u+.1)*(Z.max()-low))/2.2+.4*noise(q,2.4,2.4,110),0,1)*m; o=np.maximum(o,.25)*e-3.4*(1-e); X=t+o
+        Cj,Nj=(np.stack([np.interp(q[...,0],s,A[:,i]) for i in range(2)],-1) for A in(C,N))   # each block between joints is of one stone
+        cut=q/[2.6,5.4]+.35*np.stack([noise(q,2.,2.,10),noise(q,2.,2.,130)],-1); seeds=r.uniform(cut.reshape(-1,2).min(0)-1,cut.reshape(-1,2).max(0)+1,(int(np.prod(np.ptp(cut.reshape(-1,2),axis=0)+2)*1.1)+4,2)); block=cKDTree(seeds).query(cut.reshape(-1,2))[1].reshape(z.shape); hue=r.normal(size=len(seeds))
+        P_=np.stack([Cj[...,0]-Nj[...,0]*X,Cj[...,1]-Nj[...,1]*X,z],2); f=o>-2.3; show=f[1:,1:]|f[:-1,1:]|f[1:,:-1]|f[:-1,:-1]; a_,b_=np.nonzero(show); F=np.stack([a_*n+b_,(a_+1)*n+b_,(a_+1)*n+b_+1,a_*n+b_+1],1); V=P_.reshape(-1,3); nn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]]); nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-9
+        if (nn@-np.array([N[:,0].mean(),N[:,1].mean(),0])).sum()<0: F=F[:,::-1]; nn=-nn
+        U,Q=np.unique(F,return_inverse=True); Q=Q.reshape(-1,4); k0=len(g.mat); g.add(V[U],Q.tolist(),None,I['stone'],.03,False); soil=noise(q,2.6,3.0,20)[a_,b_]; tone=hue[block[a_,b_]]
+        for i,(v,up,m_) in enumerate(zip(tone,nn[:,2],soil)): x='duff' if up>.60 or m_<-1.15 else 'plasterd' if v>-.25 else 'stone'; g.mat[k0+i]=I[x]; g.rnd[k0+i]=(0.,.161,.194)[int(v*50)%3] if x=='stone' else float(v*7%1)
+        r=np.random.default_rng(seed+2); w=np.nonzero((np.abs(o[a_,b_])<4)&(e[a_,b_]>.3))[0]; c=V[F[w]].mean(1); p=np.where((nn[w,2]>.5)|(soil[w]<-1.15),1.,.10); A=np.linalg.norm(np.cross(V[F[w,2]]-V[F[w,0]],V[F[w,3]]-V[F[w,1]]),axis=1)/2; h=r.choice(len(w),int(A.sum()*shrubs),p=p*A/(p*A).sum()) if len(w) else []
+        for v in range(3):
+            b=M(); [tuft(b,np.clip(r.normal(size=3)*[.42,.42,.26],-.8,.8)+[0,0,.34],.27,'leaf',r) for _ in range(30)]; b.rnd=[.3*v+.1*y for y in b.rnd]; S.lib[f'scrub{v}']=('m',b)
+        for y in h: S.put(f'scrub{r.integers(3)}',[T(c[y]-[0,0,.1],rz=r.random()*6.28,s=(1,1,r.uniform(.8,1.3)))@np.diag([*[r.uniform(.7,1.9)]*3,1])])
         out.append(S)
     return out[0],out[1],[]
 def boulders(stones,seed=3):
