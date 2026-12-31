@@ -687,7 +687,7 @@ export function siteFooter(lang = 'ko', services = footerServices) {
 }
 
 function shellBody(inner, lang = 'ko') {
-  return `<div style="max-width:1080px;margin:0 auto;padding:32px 20px;color:#dce4f5;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif">${inner}${siteFooter(lang)}</div>`;
+  return `<div style="max-width:1080px;margin:0 auto;padding:32px 20px;color:var(--ko-text-primary,#dce4f5);font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif">${inner}${siteFooter(lang)}</div>`;
 }
 
 function gameLinkList(lang, games) {
