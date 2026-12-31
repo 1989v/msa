@@ -24,7 +24,7 @@ class Hall:
     over: float=0; ridge: str='tile'; orn: int=0; paint: str='dan'
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
     upper: 'Hall'=None; sides: int=4; stair: int=1; pitch: float=0; mid: float=1.16; lift: float=0; sink: float=.3; stone_col: float=0; podium: bool=True; rail: bool=False
-    cr: float=0
+    cr: float=0; arms: bool=True              # False leaves the wing brackets off, as on a farmhouse: only the beam ends show
     head: str=''                              # 'beam': plain beam ends on the columns instead of wing brackets, as in dwellings
     fore: dict=None                           # platform in front, see works.fore
     floor: float=0; below: str=''             # two storeys under one roof: height of the upper floor, letters of the lower storey (P: open right through, on posts); the upper floor is railed
@@ -207,8 +207,8 @@ def frame_of(S,t,face_letters):
             a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/1.55))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
         CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'bh' if h.head=='beam' else 'ik'
         if C: S.put(nm,[L(u) for u in C])
-        S.put(nm+('c' if big else ''),[L(u) for u in CC]); 
-        if nm!='bh': hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
+        arm=big or h.arms; arm and S.put(nm+('c' if big else ''),[L(u) for u in CC]); [bx(u-.09,u+.09,co+.16,t.zp-.06,t.zp+.20,.62,'pine') for u in CC if not arm]
+        if arm and nm!='bh': hd=np.array([t.tn,-1.,0]); hd/=np.linalg.norm(hd); S.put(nm+('c' if big else ''),[W@frame((cu[-1],-co,t.zp),np.array([-hd[1],hd[0],0]),-hd*1.38,(0,0,t.kz))])
         # panels between the brackets
         ap=sorted(C+CC)
         for a,b in zip(ap[:-1],ap[1:]):
@@ -254,7 +254,7 @@ def bay(S,t,W,g,bx,a,b,co,c,dan,z=None):
         o=co+t.cor-.55; [bx((a+b)/2-w/2,(a+b)/2+w/2,o+.17+.30*i,z0-1.9,z0-.24*(i+1),.34,'stone') for i,w in enumerate((1.7,1.9))]; c='G'
     if c in'GB':   # B is the unpainted plank gate of a dwelling
         bx(a,b,co,z0,z0+.18,.24,red); H=min(z1-z0-.2,3.6); n=2; w=(b-a)/n
-        for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank' if c=='G' else 'pine')
+        for j in range(n): bx(a+j*w+.02,a+(j+1)*w-.02,co-.02,z0+.18,z0+H,.08,'plank' if c=='G' and t.h.arms else 'pine')
         bx(a,b,co,z0+H,z0+H+.16,.20,red)
         for x in np.arange(a+.12,b-.05,.24): bx(x-.03,x+.03,co,z0+H+.16,z1,.06,red)
         return
@@ -313,7 +313,8 @@ def build(h):
     g=S.g('inner')
     for t in T_:
         if t.N==4: box(g,(0,0,t.zb-.05),(t.h.w-.2,t.h.d-.2,.08),0,I['dark'])
-        if t.h.floor and t.lower0 and 'P' in (t.h.below or ''):   # posts under the whole floor
+        if t.h.floor and t.lower0 and set(t.h.below or '')=={'O'}: pass
+        elif t.h.floor and t.lower0 and 'P' in (t.h.below or ''):   # posts under the whole floor
             h=t.h; box(g,(0,0,t.z0+h.floor-.06),(h.w-.2,h.d-.2,.12),0,I['pine']); cu,cv=dims(t,0)[0],dims(t,1)[0]
             for x in cu[1:-1]:
                 for y in cv[1:-1]:
@@ -466,7 +467,7 @@ def far(h,lite=0):
                 zz=t.z0+(t.h.floor if ti==0 else 0)
                 if c in'DN': n=1 if lite else max(2,int(round((b-a)/1.05))); s=.3 if c=='D' else 1.; quad(a,b,co,zz,zz+s,('red' if c=='D' else 'brickwall') if dan else 'brickwall' if t.h.bare and c=='N' else 'pinewall',0,(b-a)); [quad(a+(b-a)*j/n,a+(b-a)*(j+1)/n,co,zz+s,t.zc0,'door_leaf' if dan else 'door_han') for j in range(n)]
                 elif c=='R': quad(a,b,co,zz,zz+.65,'green' if dan else 'pine')
-                elif c in'GBQ': quad(a,b,co-.02,zz,t.zc0,'pine' if c=='B' else 'plank',0,b-a)
+                elif c in'GBQ': quad(a,b,co-.02,zz,t.zc0,'pine' if c=='B' else 'plank' if t.h.arms else 'pine',0,b-a)
                 elif c=='V': quad(a,b,co-.02,zz,t.zc0,'plaster' if dan else 'pinewall',0,b-a); [quad(a+(b-a)*.16,b-(b-a)*.16,co+.02,zz+(t.zc0-zz)*l,zz+(t.zc0-zz)*k,'dark',0,1) for l,k in((.12,.42),(.54,.92))]
                 elif c in 'SAK': hz=t.zc0-zz; k1,k2=(.40,.56) if c=='S' else (.46,.60) if c=='A' else (.44,.60); quad(a,b,co+.12,zz,zz+hz*k1,'fieldstone' if c=='S' else 'granite',0,b-a); quad(a,b,co+.12,zz+hz*k1,zz+hz*k2,'brickred' if c=='K' else 'brickwall',0,b-a); quad(a,b,co,zz+hz*k2,t.zc0,'plaster' if dan else 'pinewall',0,b-a); quad(a+(b-a)*.2,b-(b-a)*.2,co+.03,zz+hz*k2+.2,t.zc0-.14,'dark')
                 else: quad(a,b,co,zz,zz+(.8 if t.h.bare else 1.1),'brickwall' if dan or t.h.bare else 'pinewall',0,b-a); quad(a,b,co,zz+(.8 if t.h.bare else 1.1),t.zc0,'plaster' if dan else 'pinewall',0,b-a)
