@@ -308,8 +308,38 @@ def outcrop(l=14.,d=9.,h=2.4,seed=2,cut=True):
     for _ in range(4): t=r.uniform(0,np.pi); s=x*np.cos(t)+y*np.sin(t)-r.uniform(-.28,.28)*l; z+=np.where(s>0,.07,-.05)*np.clip((1-R)*4,0,1); z-=.10*np.exp(-(s/.22)**2)*np.clip((1-R)*4,0,1)
     if cut: z-=.16*np.exp(-((y-.35*np.sin(x*.5))/.28)**2)*np.clip((1-R)*3,0,1)
     grid(g,np.stack([x,y,z*h-.35],-1),I['stone'],smooth=True,flip=False); return S,None,[]
-MAKE=dict(red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
+def stream_floor(w=4.9,d=4.6,h=2.1):
+    """the raised wooden floor of a hall built over a stream: the open bays stand on one stone post, the water runs out below"""
+    S=H.Scene(); g=S.g('b'); t=.16
+    box(g,(0,d/2,-t/2),(w,d,t),0,I['pine'])
+    for z,k in((-.12,.30),(.34,.12)): box(g,(0,-.03,z),(w,.16,k),0,I['pine'])
+    n=max(2,int(round(w/.62)))
+    for i in range(n): box(g,((i+.5)*w/n-w/2,0,.14),(w/n-.09,.06,.24),0,I['plank'])
+    for x in np.linspace(-w/2+.3,w/2-.3,5): box(g,(x,d/2,-.28),(.16,d,.22),0,I['pine'])
+    c=h*.46; lathe(g,[(.46,-h-.3),(.36,-h+c),(0,-h+c)],4,I['stone'],c=(0,.18,0),rot=np.pi/4,smooth=False)
+    lathe(g,[(.17,-h+c),(.16,-.2)],12,I['pine'],c=(0,.18,0)); box(g,(0,d-.05,-h/2),(w,.1,h),0,I['dark'])
+    return S,None,[]
+MAKE=dict(stream_floor=stream_floor,red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
+def hedges(S,rel,specs,seed=4):
+    """belts of low shrubs along a line. They follow the ground, or the heights given as a third number of each point"""
+    from sights import tuft
+    r=np.random.default_rng(seed); X=[]
+    if 'hedge' not in S.lib:
+        m=M()
+        for _ in range(64): tuft(m,np.clip(r.normal(size=3)*[.32,.32,.26],-.55,.55)+[0,0,.45],.24,'leaf2',r)
+        S.lib['hedge']=('m',m)
+    for v in specs:
+        w,h=v.get('w',1.4),v.get('h',.9); n=max(1,int(round(w/.7)))
+        for q,d in along(v['line'],.6):
+            for j in range(n): x,y=q[:2]+np.array([-d[1],d[0]])*(j-(n-1)/2)*.7+r.normal(size=2)*.1; X.append(T((x,y,float(q[2] if len(q)>2 else rel.at(x,y))-.08),rz=r.random()*6.28,s=(1.05,1.05,h*r.uniform(.85,1.15))))
+    S.put('hedge',X)
+def ribs(S,rel,specs):
+    """concrete ribs laid over a slope to hold its soil"""
+    g=S.g('rails')
+    for v in specs:
+        p=along(v['line'],1.6); q=[np.array([*c[:2],float(rel.at(*c[:2]))+.04]) for c,_ in p]
+        for a,b in zip(q[:-1],q[1:]): beam(g,a,b,v.get('w',.34),.22,v.get('mat','concrete'))
 def shore(S,rel,cuts,zones,seed=5):
     """rough stones set along the edge of a pond, wherever the edge runs through one of the zones"""
     from shapely.geometry import Polygon, Point; from shapely.ops import unary_union
@@ -349,7 +379,7 @@ def basins(d,RG,R,rel,inside):
                 if q is None: continue   # a neighbouring site shows only part of the precinct
                 q=q if 'keep' not in c else q[c['keep'][0]:c['keep'][1]]; bed=course(rel,q); q=np.array(LineString(q).simplify(.6).buffer(c['w']/2,cap_style='flat',join_style='mitre').exterior.coords)[:-1]
             else: q=np.array(c['ring'],float)+r['o']; bed=None
-            if np.abs(q).max()<R-5: out.append([q,[],c.get('depth',1.6),c.get('dry',False),bed])
+            if np.abs(q).max()<R-5: out.append([q,[np.array(h,float)+r['o'] for h in c.get('holes',[])],c.get('depth',1.6),c.get('dry',False),bed])
     done=[]
     for q,h,dp,dry,*bed in out:
         if any(np.hypot(*(q.mean(0)-p[0].mean(0)))<2 for p in done): continue

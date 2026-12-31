@@ -41,6 +41,8 @@ export interface PackHeader {
   /** Opening camera, east/north/up: eye then target. */
   view?: [number, number, number, number, number, number];
   near?: Record<string, string>;
+  /** Village houses joined in the mesh `halls`: the model each one shares nearby, by its place in `runs`, -1 for none. */
+  homes?: { types: string[]; of: number[] };
   ground?: string;
   /** The open water here is sea rather than a pond or a river. */
   sea?: boolean;
