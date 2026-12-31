@@ -35,9 +35,11 @@ class Relief:
                 if y0!=y1: c^=((y0>py)!=(y1>py))&(px<x0+(py-y0)*(x1-x0)/(y1-y0))
             r=np.array(r); r[m]=np.where(c,z,r[m])
         return r if x.ndim else float(r)
-    def settle(s,cell=12.):
-        """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
-        ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
+    def settle(s,cell=12.,pins=()):
+        """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in. pins: [x, y, height] given to the nearest corner of those triangles"""
+        ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); Z=s.at(*np.meshgrid(ax,ax,indexing='ij'),False)
+        for x,y,h in pins: Z[np.abs(ax-x).argmin(),np.abs(ax-y).argmin()]=h
+        s.drawn=(ax,Z)
     def water(s,gr,cover,sea=None):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)
@@ -287,8 +289,8 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
-def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=()):
-    """ordinary low buildings for built-up blocks where the map has streets but few outlines. They stand for the missing ones and carry no name. large: outlines of big or tall buildings, whose open grounds stay open"""
+def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=(),town=0):
+    """ordinary low buildings for built-up blocks where the map has streets but few outlines. They stand for the missing ones and carry no name. large: outlines of big or tall buildings, whose open grounds stay open. town: radius round the middle that is filled before the rest"""
     if cover is None: return []
     cap=cap or int(1500*max(1,(R/450)**2)); r=np.random.default_rng(seed); f=gr.f; hi=gr.hi; P=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); occ=np.zeros((hi,hi),np.uint8); no=np.zeros((hi,hi),np.uint8)
     for q in rings: cv2.fillPoly(occ,[P(q)],1,cv2.LINE_8,4)
@@ -297,7 +299,7 @@ def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=()):
     land_=built&~street&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['green']==0)&(gr.M['soil']==0)&(no==0); s=34*f/4; small=lambda a:cv2.resize(a.astype(np.float32),(hi//4,hi//4),interpolation=cv2.INTER_AREA); cov=gaussian_filter(small(occ),s)/np.maximum(gaussian_filter(small(built&~street),s),.05); wideb=np.zeros((hi,hi),np.uint8); [cv2.fillPoly(wideb,[P(q)],1,cv2.LINE_8,4) for q in large]; near=small(distance_transform_edt(wideb==0)/f)<38 if len(large) else np.zeros(cov.shape,bool); empty=cv2.resize((cov<np.where(near,.13,.27)).astype(np.float32),(hi,hi))>.5
     way=distance_transform_edt(~street)/f; gy,gx=np.gradient(gaussian_filter(way,3*f)); free=land_&(distance_transform_edt(occ==0)/f>1.6)&(way>1.4); w=np.nonzero(free&empty&(way>4)&(way<46)); out=[]
     if not len(w[0]): return out
-    k=r.permutation(len(w[0]))[:60000]; i,j=w[0][k],w[1][k]; o=np.argsort(np.round(way[i,j]/9)+r.random(len(k))*.3); wide=np.zeros((hi,hi),np.uint8)
+    k=r.permutation(len(w[0]))[:60000]; i,j=w[0][k],w[1][k]; o=np.argsort(np.round(way[i,j]/9)+r.random(len(k))*.3+(99*(np.hypot(j/f-R,R-i/f)>town) if town else 0)); wide=np.zeros((hi,hi),np.uint8)
     for kd,q in gr.lines:
         if W_[kd]>=11: cv2.polylines(wide,[P(q)],False,1,max(1,int(26*2*f)),cv2.LINE_8,4)
     u=np.linspace(-.5,.5,7); U,V=map(np.ravel,np.meshgrid(u,u))
