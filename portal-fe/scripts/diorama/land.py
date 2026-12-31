@@ -342,6 +342,24 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def tufts(S,rel,gr,R,ways,seed=15):
+    """tufts of rough grass beside paths, thick at the edge and thinner farther off. ways: line, dict(n for each metre, reach to either side, size, share of dry ones)"""
+    r=np.random.default_rng(seed)
+    for v in range(4):
+        m=M(); n_=(10,12,9,12)[v]
+        for i in range(n_):
+            a=(i+r.random())/n_*6.28; o=np.array([np.cos(a),np.sin(a),0]); b=o*r.uniform(.02,.17); h=r.uniform(.55,1.); l=o*r.uniform(.10,.46)+[r.normal()*.05,r.normal()*.05,0]; w=np.array([-o[1],o[0],0])*r.uniform(.020,.038); c=b+l*.38+[0,0,h*.66]; e=b+l+[0,0,h*(1-.25*np.linalg.norm(l))]
+            m.add([b-w,b+w,c+w*.75,c-w*.75],[[0,1,2,3]],None,I['reed' if v==3 else 'culm'],r.uniform(.1,.9)); m.add([c-w*.75,c+w*.75,e],[[0,1,2]],None,I['reed' if v==3 or v==2 and i%2 else 'culm'],r.uniform(.4,1.))
+        S.lib[f'tuft{v}']=('m',m)
+    P_=[]
+    for q,t in ways:
+        d=np.linalg.norm(np.diff(q,axis=0),axis=1); L=np.r_[0,np.cumsum(d)]; k=int(L[-1]*t.get('n',3)); s=r.uniform(0,L[-1],k); j=np.clip(np.searchsorted(L,s)-1,0,len(d)-1); u=(q[j+1]-q[j])/np.maximum(d[j],1e-6)[:,None]; o=(t.get('off',1.25)+t.get('reach',9.)*r.random(k)**1.8)*r.choice([-1,1],k); P_.append(np.c_[q[j]+u*(s-L[j])[:,None]+np.c_[-u[:,1],u[:,0]]*o[:,None],t.get('size',.45)*r.uniform(.7,1.45,k),r.random(k)<t.get('dry',.1)])
+    P_=np.concatenate(P_); P_=P_[np.abs(P_[:,:2]).max(1)<R-2]; c=np.clip(((P_[:,0]+R)*gr.f).astype(int),0,gr.hi-1); i=np.clip(((R-P_[:,1])*gr.f).astype(int),0,gr.hi-1); far=np.ones(len(P_),bool)
+    for q,t in ways: far&=np.array([_away(q,p)>t.get('off',1.25)*.9 for p in P_[:,:2]])
+    P_=P_[far&(gr.M['green'][i,c]>0)&(gr.M['road'][i,c]==0)&(gr.M['paved'][i,c]==0)&(gr.M['water'][i,c]==0)]; z=rel.at(P_[:,0],P_[:,1]); kd=np.where(P_[:,3]>0,3,r.choice(3,len(P_),p=[.42,.36,.22])); a=r.random(len(P_))*6.28
+    for v in range(4): S.put(f'tuft{v}',[T((P_[i,0],P_[i,1],z[i]-.04),rz=a[i],s=P_[i,2]) for i in np.nonzero(kd==v)[0]])
+    return len(P_)
+def _away(q,p): a,b=q[:-1],np.diff(q,axis=0); t=np.clip(((p-a)*b).sum(1)/np.maximum((b*b).sum(1),1e-9),0,1); return np.linalg.norm(a+b*t[:,None]-p,axis=1).min()
 def stones(S,rel,zones,seed=12):
     """rounded boulders lying in an outline: [outline or x, y, r; number; smallest; largest; material; how deep they sit]"""
     r=np.random.default_rng(seed); lib={}
@@ -482,7 +500,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick','lava']   # field: piled rough stones; lava: the same of dark lava; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]
