@@ -263,7 +263,7 @@ def block(occ,rows,rel,b,q,paint=False):
     if a<6 or n<3: return
     if area(q)<0: q=q[::-1]
     z=float(rel.at(q[:,0],q[:,1]).min())-.6; k=b['kind']; rn=float(r.random())
-    f=7 if k=='roof' else 6 if paint and h<13 else 0 if k=='apartments' else 5 if k in('house','detached','terrace','residential') and h<11 else 2 if h>38 and rn<.55 else 1 if h>17 else (4 if rn<.42 else 3); g=int(r.random()<.38 and h<34); d=np.round(q*10).astype(int); e=np.diff(d,axis=0); rows+=[f,int(round(h*10)),int(round(z*10)),int(rn*255),g,n,*d[0],*e.ravel()]
+    f=7 if k=='roof' else 6 if paint and h<13 else 0 if k=='apartments' else 5 if k in('house','detached','terrace','residential') and h<11 else 2 if h>38 and rn<.55 else 1 if h>17 else (4 if rn<.42 else 3); g=int(r.random()<.38 and h<34); f,rn=(FACADES.index('facade_'+b['facade'][0]),b['facade'][1]) if b.get('facade') else (f,rn); d=np.round(q*10).astype(int); e=np.diff(d,axis=0); rows+=[f,int(round(h*10)),int(round(z*10)),int(rn*255),g,n,*d[0],*e.ravel()]
     V=np.r_[np.c_[q,np.full(n,z+(h-.3 if f==7 else 0))],np.c_[q,np.full(n,z+h+.6)]]; m=occ.g('city'); m.add(V,[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I['concrete'],.5); t,_=tri(q); m.add(np.c_[q,np.full(n,z+h+.6)],[[int(i) for i in x] for x in t],None,I['concrete'],.5)
 def prism(occ,q,z0,z1):
     """plain body that only casts shade in the light bake"""
@@ -482,7 +482,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw','alley','parapet','fence','mural','picket','rubble','brick']   # field: piled rough stones; straw: mud and stone under a straw coping; rubble: the same under tiles
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]
