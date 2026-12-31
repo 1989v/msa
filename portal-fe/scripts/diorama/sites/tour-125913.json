@@ -1,3 +1,7 @@
 {
- "infill": false
+ "main": "dodam",
+ "still": true,
+ "infill": false,
+ "height": {"way/988015817": 10},
+ "view": [-150, -66, 8, -83, -25, 7.6]
 }

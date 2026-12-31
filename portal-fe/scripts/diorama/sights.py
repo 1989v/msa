@@ -908,4 +908,29 @@ def old_tree(wood,crown,h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=2
 def veteran(h=14.,spread=15.,girth=6.,stems=3,limbs=4,seed=3,cards=30,size=.55,burl=9):
     """one great old tree standing by itself, near enough to walk round"""
     S=H.Scene(); old_tree(S.g('wood'),S.g('crown'),h,spread,girth,stems,limbs,seed,cards,size,n=19,rings=17,burl=burl); return S,None,[]
+def blades(at,seed=4,cell=.42,lean=6.,tide=4.,low='slabrock',mid='cliff',high=('searock','tuff'),wide=(1.0,5.2),cut=1.,bush=.5):
+    """rock fins of steeply standing beds: a crest that breaks into leaning splinters, ribs and clefts down both faces, washed pale up to the flood line.
+    at=[dict(c=(x,y), turn=degrees the crest runs, line=[(along, crest height, half thickness, power of the section)])]; a high power gives a flat top"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for f in at:
+        L=np.array([(*q,2.2)[:4] for q in f['line']],float); a,b=L[0,0],L[-1,0]; n=max(12,int((b-a)/cell)); t=np.linspace(a,b,n+1); top=np.interp(t,L[:,0],L[:,1]); w=np.interp(t,L[:,0],L[:,2]); p=np.interp(t,L[:,0],L[:,3]); hm=L[:,1].max(); k=int(np.clip((hm+3)/cell*.8,10,64))
+        def beds_():   # every bed has its own width, stands out or back by its own amount and ends in its own point
+            e=[a]; 
+            while e[-1]<b: e.append(e[-1]+(wide[0]+(wide[1]-wide[0])*r.random()**1.4)*min(1.,.45+hm/24))
+            e=np.array(e); i=np.clip(np.searchsorted(e,t,side='right')-1,0,len(e)-2); ph=(t-e[i])/(e[i+1]-e[i])*2-1; return i,ph,r.normal(size=len(e)),r.random(len(e))**1.6
+        i,ph,o,am=beds_(); sharp=np.clip((8-p)/5,0,1); nick=gaussian_filter1d(r.normal(size=n+1),.8); crest=top*(1-sharp*((.03+.17*am[i])*np.abs(ph-.55*np.sign(o[i]))**1.5+.045*np.clip(-o[i],0,2)))+sharp*.45*nick*(top>1); crest=np.maximum(crest,.0)
+        v=np.linspace(0,1,k)[:,None]; z=-3+(crest+3)*v**.92; u=np.clip(z/np.maximum(crest,.3),0,1); body=(1-u**p)**.72; foot=1+.16*np.clip(1-z/2.5,0,2.2); sk=np.tan(np.radians(lean+f.get('lean',0.))); tl=np.radians(f.get('turn',0.)); A=np.array([np.cos(tl),np.sin(tl)]); B=np.array([-A[1],A[0]]); ends=np.clip(np.minimum(t-a,b-t)/2.2,0,1)**.5
+        for s in(1.,-1.):
+            i,ph,o,am=beds_(); j,qh,o2,_=beds_(); fine=gaussian_filter(r.normal(size=(k,n+1)),(1.6,.55)); fine/=fine.std(); tone=gaussian_filter(r.normal(size=(k,n+1)),(4,3)); tone/=tone.std(); wob=gaussian_filter(r.normal(size=(k,n+1)),(3.5,1.3)); wob/=wob.std(); ledge=gaussian_filter(r.normal(size=(k,n+1)),(1.0,3.2)); ledge/=ledge.std(); step=np.round(gaussian_filter(r.normal(size=(k,n+1)),(5,1.0))*14)/14*2.2
+            rib=(.40*o[i]-.95*np.abs(ph)**5+.16*o2[j]-.42*np.abs(qh)**6)*min(1.,hm/13)*cut; y=np.maximum(w*body*foot+(rib+.24*wob+.13*ledge+.34*step+.05*fine)*np.minimum(1,.12+body*3.2)*ends*(.45+.55*np.clip(sharp+.35,0,1)),.0); x=t+np.clip(z,0,None)*sk+.10*wob*ends
+            P_=np.stack([f['c'][0]+A[0]*x+s*B[0]*y,f['c'][1]+A[1]*x+s*B[1]*y,z+.05*ledge*(v>.05)*(v<.97)],2); P_[-1,:,:2]=np.stack([f['c'][0]+A[0]*x[-1],f['c'][1]+A[1]*x[-1]],1)
+            V=P_.reshape(-1,3); q=np.arange((k-1)*(n+1)).reshape(k-1,n+1)[:,:-1].ravel(); T_=np.r_[np.c_[q,q+1,q+n+2],np.c_[q,q+n+2,q+n+1]]; T_=T_[:,::-1] if s>0 else T_; e1,e2=V[T_[:,1]]-V[T_[:,0]],V[T_[:,2]]-V[T_[:,0]]; T_=T_[np.linalg.norm(np.cross(e1,e2),axis=1)>1e-3]
+            q_=T_.min(1); zc=(z+1.0*tone+.7*o[i]+.45*fine).ravel()[q_]; dark=(am[i]+.45*tone+.2*fine>.62).ravel()[q_]; hs=(high,)*2 if isinstance(high,str) else high
+            kind=np.select([zc<tide,zc<tide*1.5,dark],[I[low],I[mid],I[hs[1]]],I[hs[0]]); g.add(V,T_.tolist(),[np.zeros((3,2))]*len(T_),kind,3.6,False)   # broken faces, but the grain is laid along the map so that it runs on from one to the next
+            if bush:   # scrub that has taken hold in the clefts above the flood line
+                G=S.g('leaf'); c_=np.argwhere((np.abs(ph)>.6)&(z>tide*1.35)&(v<.985)); c_=c_[r.random(len(c_))<bush*.05]
+                for u_,t_ in c_:
+                    e0=P_[u_,t_]; m_=('leaf2','leaf')[int(r.random()<.35)]; s_=r.uniform(.3,.7)
+                    for _ in range(int(14+34*s_)): tuft(G,e0+np.r_[s*B,0]*.10+r.normal(size=3)*[.55,.55,.34]*s_,r.uniform(.10,.19),m_,r)
+    return S,None,[]
 MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','branch','spray','old_tree','falling','outline','lathe_x','wheel_','cloth','horse')}
