@@ -71,8 +71,9 @@ def metric(m):
         p=V[list(f)]; n=np.zeros(3)
         for a,b in zip(p,np.roll(p,-1,0)): n+=np.cross(a,b)
         n/=max(np.linalg.norm(n),1e-9); m.uv[i]=[(float(q[0]),float(q[1])) for q in p] if abs(n[2])>.8 else [(float(-n[1]*q[0]+n[0]*q[1])/max(np.hypot(n[0],n[1]),1e-6),float(q[2])) for q in p]
-def gate_base(S,g):
+def gate_base(S,g,fine=False):
     """battered stone base with arched passages; the pavilion stands on top"""
+    if g.get('rubble'): return works.castle_gate(S,g,fine)
     w,d,h=g['w'],g['d'],g['h']; ar=g['arches']; pr=[(-w/2,0)]
     for x,aw,ah in ar: t=np.linspace(np.pi,0,11); pr+=[(x-aw/2,0)]+[(x+np.cos(a)*aw/2,ah-aw/2+np.sin(a)*aw/2) for a in t]+[(x+aw/2,0)]
     pr+=[(w/2,0),(w/2,h),(-w/2,h)]; m=S.g('gatebase'); extrude(m,np.array(pr),d,I['ashlar']); metric(m)
@@ -159,6 +160,36 @@ def stop_at_gates(q,gates):
             if 0<=j<len(p) and hit[j]>=0: c,e,a,b=gates[hit[j]]; m=c+e*a*np.sign(side[j] or 1); k=[m]+k if end==0 else k+[m]
         if len(k)>1: out.append(np.array(k))
     return out
+def ramparts(lines,B,rel,R,where,skip,seg=36.,step=3.):
+    """fortress walls of a region whose `rampart` asks for `stones`: lengths of rubble wall with a walk and an earth bank, cut at the gates and bastions. Returns their placements and the map lines they replace"""
+    from scipy.ndimage import gaussian_filter1d; out=[]; built=set(); gates=[(x['c'],np.array([np.cos(t),np.sin(t)]),g['w']/2,g['d']/2+3) for x in B if x['v'] is not None and x['v'].get('gate') for g,t in[(x['v']['gate'],np.radians(x['v'].get('turn',(x['r'] or {}).get('face',-90))+90))]]
+    def even(q): q=q[np.r_[True,np.linalg.norm(np.diff(q,axis=0),axis=1)>.05]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; s=np.linspace(0,L[-1],max(2,int(round(L[-1]/step))+1)); return np.c_[np.interp(s,L,q[:,0]),np.interp(s,L,q[:,1])]
+    for l in lines:
+        if l['kind']!='city_wall' or l['osm'] in skip: continue
+        q=np.asarray(l['line'],float); r=where(q.mean(0)) or next((r for r in map(where,q) if r),None); rp=(r or {}).get('rampart',{})
+        if not rp.get('stones'): continue
+        built.add(l['osm']); o=np.array(r['o']); h,t,walk,bank=rp.get('h',4.),rp.get('t',1.1),rp.get('walk',2.2),rp.get('bank',6.); closed=np.allclose(q[0],q[-1]); P_=stop_at_gates(q,gates)
+        if closed and len(P_)>1 and np.allclose(P_[0][0],P_[-1][-1]): P_=[np.r_[P_[-1],P_[0][1:]]]+P_[1:-1]
+        for w in P_:
+            p=even(np.asarray(w,float)); loop=np.allclose(p[0],p[-1]); inside_=lambda Q:np.mean([any(cv2.pointPolygonTest(z.reshape(-1,1,2),(float(a),float(b)),False)>=0 for z in r['z']) for a,b in Q])
+            for turn in(0,1):   # the path runs with the outside on its right
+                d=gaussian_filter1d(np.gradient(p,axis=0),1.,axis=0,mode='wrap' if loop else 'nearest')
+                if loop: d[0]=d[-1]=d[0]+d[-1]
+                d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[d[:,1],-d[:,0]]
+                if turn or inside_(p-n*9)>=inside_(p+n*9): break
+                p=p[::-1]
+            at=lambda k:rel.at(*(p+n*k).T,False); G=at(t/2+h*.07+.5); top=gaussian_filter1d(np.maximum(G,at(0)-.6),rp.get('smooth',2.5),mode='wrap' if loop else 'nearest')+h; Q=at(-t/2-walk-bank); k=max(1,int(round((len(p)-1)/(seg/step)))); cut=np.round(np.linspace(0,len(p)-1,k+1)).astype(int)
+            for a,b in zip(cut[:-1],cut[1:]):
+                i=np.arange(a,b+1); c=(p[a]+p[b])/2
+                if len(i)<2 or np.abs(p[i]).max()>R-6: continue
+                an=float(np.arctan2(*(p[b]-p[a])[::-1])); M_=np.array([[np.cos(an),np.sin(an)],[-np.sin(an),np.cos(an)]]); z=round(float(G[i].mean()),2); e=(p[i]-c)@M_.T; m=n[i]@M_.T; rows=np.c_[e,G[i]-z,top[i]-z,Q[i]-z,m].round(3); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p[i],axis=0),axis=1))]; fl=[]
+                for f in rp.get('flags',[]):
+                    for s in np.arange(f.get('step',3.)/2,L[-1],f.get('step',3.)):
+                        x=np.array([np.interp(s,L,p[i,0]),np.interp(s,L,p[i,1])])-o
+                        if np.hypot(*(x-f['at']))<f['r'] and all(np.hypot(*(x-v['at']))>=v['r'] for v in rp['flags'][:rp['flags'].index(f)]): fl.append((float(s),f['colors'][len(fl)%len(f['colors'])]))
+                near=any(np.hypot(*(c-o-v[:2]))<v[2] for v in rp.get('fine',[[0,0,1e9]])); a_=dict(path=rows.tolist(),t=t,walk=walk,bank=bank,crest=rp.get('crest',.8),ends=(a==0 and not loop,b==len(p)-1 and not loop),flags=fl,size=rp.get('size',(.5,.95)),floor=rp.get('floor','soil'),seed=int(abs(c[0])*7+abs(c[1])*3)); F,N,_=works.rampart(**a_); key=zlib.crc32(repr(a_).encode())&0xffffff; strip=np.r_[p[i]+n[i]*(t/2+h*.07),(p[i]-n[i]*(t/2+walk+bank))[::-1]]
+                out.append(dict(id=f"{l['osm'].replace('/','-')}-{key:06x}",make='rampart',name='',foot=None,c=(float(c[0]),float(c[1])),a=an,r=float(np.linalg.norm(p[b]-p[a])/2+3),far=F,near=N if near else None,parts=[],up=0,z=z,on=None,skip=[],flat=None,rings=[strip],keep=1.,cliff=None,shelf=None,plain=[round(float(np.linalg.norm(p[b]-p[a])/2),1),round((t+walk+bank)/2,1),0.]))
+    return out,built
 def dae_parts(D,carved=True): x,f,b,h=D[-1]; z=sum(d[3] for d in D[:-1]); return [('woldae',np.array([x*.45,-f,z+h*.55]),np.array([0,-1.,.3]))]+([('dapdo',np.array([0,-f-.7,z+h*.6]),np.array([0,-.8,.6]))] if carved else [])
 def gate_parts(g):
     """markers of a stone gate base"""
@@ -250,6 +281,7 @@ def main(sid):
         elif old and whole and nm and any(r is o for o in own) and not x.get('thatch') and b['kind']!='roof' and a_>60 and not b.get('holes') and not MINOR.search(nm) and (HAN.search(nm) or not r.get('village')): x['v']={}; auto_.append((a_,x))
     for a_,x in sorted(auto_,key=lambda t:-t[0])[NAMED:]: x['v']=None
     flat=[(x['c'][0]+f[0],x['c'][1]+f[1],f[2]) for x in B if x['v'] is not None and x['v'].get('flat') is not False for f in [x['v'].pop('flat',None) or (0,0,max([max(x['rect'][1])*.75+4]+[max(d[0],d[1])*1.35 for d in x['v'].get('dae',[])]))]]+[tuple(f) for f in sp.get('flat',[])]+[(f[0]+r['o'][0],f[1]+r['o'][1],*f[2:]) for r in RG for f in r.get('level',[])]+[l['flat'] for l in LM if l.get('flat')]; flat.sort(key=lambda f:-f[2]); rel=land.Relief(lat,lon,R,flat,[z for r in RG if r.get('soil',not r.get('village')) for z in r['z'] if np.ptp(z,0).max()<700],[(x+r['o'][0],y+r['o'][1],w,h) for r in RG for x,y,w,h in r.get('rise',[])],sp.get('hill',False)); dk_=[dict(v,ring=(lambda q:q if land.area(q)>0 else q[::-1])(np.array(v['ring'],float)+r['o'])) for r in RG for v in r.get('decks',[])]; rel.decks=[(v['ring'],float(v['z'])) for v in dk_]; cover=land.Cover(sid,lat,lon); soil=[z for r in RG if r.get('soil',not r.get('village')) for z in r['z']]; d_=dict(d,paths=[p for p in d['paths'] if p.get('osm') not in skip|cut_]); gr=land.Ground(d_,R,soil=soil,paved=[np.array(z,float)+(0,0) for z in sp.get('paved',[])]+[np.array(z,float)+r['o'] for r in RG for z in r.get('paved',[])],slab=[np.array(z,float)+r['o'] for r in RG for z in r.get('slab',[])],earth=[np.array(z,float)+r['o'] for r in RG for z in r.get('yard',[])],x=ex,cover=cover,forest=sp.get('forest',True),heritage=[z for r in RG if r.get('soil',True) for z in r['z']],grass=sp.get('grass') if sp.get('grass') is True else (sp.get('grass') or [])+[(np.array(z,float)+r['o']).tolist() for r in RG for z in r.get('lawn',[])],dirt=sp.get('dirt',False),bare=None if sp.get('infill',True) else [x['q'] for x in B]); [rel.crag(*z) for z in sp.get('crag',[])]; rel.water(gr,cover,[f[:3] for f in flat if len(f)>3] if 'sea' in ex else None); cuts=works.basins(d,RG,R,rel,inside); gr.basins([(q,h,dry) for q,h,_,_,dry in cuts]); [rel.cliff(*l['c'],l['a'],*l['cliff']) for l in LM if l.get('cliff')]; [rel.shelf(*l['shelf'],gr) for l in LM if l.get('shelf')]; rel.settle(); sea=cover.sea(rel); print('sea' if sea else 'inland','relief',rel.Z.min().round(1),rel.Z.max().round(1),round(time.time()-t0,1))
+    more,built=ramparts(ex['lines'],B,rel,R,where,skip); LM+=more
     quads=[x['rect'] for x in B if x['v'] is not None]; Q4=[cv2.boxPoints(r) for r in quads]; B=[x for x in B if x['v'] is not None or x['old'] or not any(covered(x['q'],q) for q in Q4)]; base=H.Scene(); occ=H.Scene(); city=[]; walls=[]; nodes=[]; o=Out(); cnt=dict(hall=0,wing=0,city=0); allr=[]
     rp_=np.random.default_rng(5); painted=lambda c:any(np.hypot(c[0]-x,c[1]-y)<r for x,y,r in sp.get('paint',[])) and rp_.random()<.62
     ranges=[]
@@ -272,7 +304,7 @@ def main(sid):
                 if v.get('dae'):
                     gb=H.Scene(); terrace(gb,v['dae'],carved=v.get('dapdo',True)); fo.add(gb); no and no.add(gb); pts+=dae_parts(v['dae'],v.get('dapdo',True))
                 if v.get('gate'):
-                    gb=H.Scene(); gate_base(gb,v['gate']); fo.add(gb); no and no.add(gb); pts+=gate_parts(v['gate'])
+                    gb=H.Scene(); gate_base(gb,v['gate']); fo.add(gb); gc=H.Scene(); gate_base(gc,v['gate'],True); no and no.add(gc); pts+=gate_parts(v['gate'])
                 if v.get('bespoke'): mod=__import__(v['bespoke']); S3,(lo3,la3,a3)=mod.scene(); fo.add(finish(H.far(specs[0][3]),v)); cx,cy=(lo3-lon)*111320*np.cos(np.radians(lat)),(la3-lat)*110574; an=np.radians(a3); no and no.add(S3); pts=mod.parts()
                 else:
                     for i,(x_,y_,a_,hh) in enumerate(specs):
@@ -306,9 +338,9 @@ def main(sid):
         if not mine: o.put(F,g.x,g.y,(z0+z1)/2,g.a); continue
         id_=f"{x['b']['osm'].replace('/','-')}-{zlib.crc32(repr([round(v,1) for v in(g.x,g.y,g.d,g.a,z1-z0)]+[(e.kind,round(e.c,1),e.way,e.own) for e in g.ends]+[g.front,g.back,g.dan]).encode())&0xffffff:06x}"; fo=Out(); fo.add(F); no=None if os.path.exists(f'{WORK}/near/{id_}.pkl') and not os.environ.get('DIORAMA_FORCE') else Out(); no and no.add(gallery.tilt(finish(gallery.near(g),dict(paint='red' if x['st']=='sadang' else None,key='s')),g,z0,z1)); L_=(g.ends[0].c+g.ends[1].c)/2; node(id_,(x['b'].get('name') or '') if q[2]==max(k[2] for y,k in ranges if y is x) and x['b'].get('holes') else '',g.x,g.y,g.a,L_+2,fo,no,[],(z0+z1)/2,plain=[round(L_,1),round(g.d/2,1),round((g.ends[1].c-g.ends[0].c)/2,1)])
     for l in LM:
-        fo=Out(); fo.add(l['far']); no=None if os.path.exists(f"{WORK}/near/{l['id']}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out(); no and no.add(l['near'] or l['far']); node(l['id'],l['name'],*l['c'],l['a'],l['r'],fo,no if l['near'] is not None else False,l['parts'],l.get('z') if not l.get('up') else next((n['c'][2] for n in nodes if n['name']==l['on']),float(rel.at(*l['c'])))+l['up'],l.get('keep')); cnt['landmark']=cnt.get('landmark',0)+1; allr+=l['rings']
+        fo=Out(); fo.add(l['far']); no=None if os.path.exists(f"{WORK}/near/{l['id']}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out(); no and no.add(l['near'] or l['far']); node(l['id'],l['name'],*l['c'],l['a'],l['r'],fo,no if l['near'] is not None else False,l['parts'],l.get('z') if not l.get('up') else next((n['c'][2] for n in nodes if n['name']==l['on']),float(rel.at(*l['c'])))+l['up'],l.get('keep'),l.get('plain')); cnt['landmark']=cnt.get('landmark',0)+1; allr+=l['rings']
     gates=[(np.array(r[0]),np.array([np.cos(t),np.sin(t)]),max(r[1])/2-1.3,min(r[1])/2+.5) for x in B if x['v'] is not None and 'G' in str(x['v'].get('front','')) for r in[x['rect']] for t in[np.radians(r[2]+(90 if r[1][0]<r[1][1] else 0))]]
-    for l,q in((l,q) for l in ex['lines'] if l['kind'] in('wall','city_wall') and l['osm'] not in skip for q in stop_at_gates(l['line'],gates if l['kind']=='wall' else [])):
+    for l,q in((l,q) for l in ex['lines'] if l['kind'] in('wall','city_wall') and l['osm'] not in skip|built for q in stop_at_gates(l['line'],gates if l['kind']=='wall' else [])):
         k=l['kind']
         r=where(q.mean(0)) or where(q[0]) or where(q[-1]); rp=(r or {}).get('rampart',{})
         try: h=float(l['h'])
