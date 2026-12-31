@@ -141,5 +141,11 @@
   "jeonggeul": ["정글타워", "", "Jungle Tower", "나무 밑동 모양 껍데기를 두른 놀이 탑입니다. 꼭대기에서 원통 미끄럼틀을 타고 내려옵니다.", "A play tower wrapped in a shell shaped like a tree trunk. Tube slides wind down from the top."],
   "giwajibung": ["기와지붕", "", "Tiled roof", "흰 팔각 등탑 꼭대기에 전통 기와지붕을 얹었습니다. 등대는 1920년 3월에 처음 불을 켰고, 지금 등탑은 2001년에 새로 세웠습니다.", "A traditional tiled roof tops the white eight-sided tower. The light was first lit in March 1920; the present tower dates from 2001."],
   "usutong": ["소망우체통", "所望郵遞筒", "Giant postbox", "1970년대에 쓰던 우체통을 본떠 2006년에 만들었습니다. 높이가 5 m, 너비가 2.4 m입니다.", "Made in 2006 after a postbox of the 1970s. It is 5 m high and 2.4 m wide."],
-  "pyoseok": ["표지석", "標識石", "Name stone", "간절곶 이름을 새긴 돌입니다.", "A stone carved with the name Ganjeolgot."]
+  "pyoseok": ["표지석", "標識石", "Name stone", "간절곶 이름을 새긴 돌입니다.", "A stone carved with the name Ganjeolgot."],
+  "alpineroof": ["세모 지붕", "", "Steep gable roof", "양쪽 지붕이 땅 가까이까지 내려옵니다. 앞벽에는 「영남알프스 바람도 쉬어가는 간월재휴게소」라고 적혀 있습니다.", "The two roof slopes come down almost to the ground. The front wall carries the name of the rest house."],
+  "restwindow": ["매점 창", "", "Shop window", "휴게소 매점은 해발 900 m에 있고, 컵라면과 음료를 팝니다.", "The shop in the rest house, 900 m above sea level, sells cup noodles and drinks."],
+  "dotpanel": ["구멍 무늬 벽", "", "Perforated wall", "크고 작은 둥근 구멍을 흩어 놓은 황토색 벽입니다.", "An ochre wall scattered with round holes of many sizes."],
+  "cairnstone": ["이름 돌", "", "Name stone", "돌탑 앞에 세운 돌로, 간월재 이름을 세로로 새겼습니다.", "A stone in front of the cairn, carved from top to bottom with the name Ganwoljae."],
+  "cairn": ["돌탑", "", "Stone cairn", "막돌을 쌓아 올린 탑입니다. 신불산(1,159 m)과 간월산(1,069 m)을 잇는 안부에 서 있습니다.", "A tower of rough stones on the saddle between Sinbulsan (1,159 m) and Ganwolsan (1,069 m)."],
+  "refuge": ["대피소", "待避所", "Shelter", "억새밭 아래쪽에 있는 2층 건물입니다.", "A two-storey building below the silver grass field."]
 }

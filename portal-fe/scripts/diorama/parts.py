@@ -10,6 +10,7 @@ MATS+=['timber','stucco','oldbark','frond','fern','duff','paint','door','aggrega
 MATS+=['housepaint','sheetroof','limestone','karst','shale','claytile','ocherbrick','blockpaver','crag','turfcrag','gravel','sprig','bogwood','redcrag','redturf','darktile','brownbrick','greybrick','slatepaint','limewash','slateblue','roofbrown','sheetgrey','redpaver','rosebrick','ashbrick','patina','seamgrey','faience','paletile','mosaic','curtainglass','tilej','tilecj','roofpatj','zincsteel','ledline','stepgrate','greypaver','strata','strataturf','rustbed','oldcopper','churchbrick','lilacwood','leadroof','tilet','tilect','roofpatt','oldgranite']
 MATS+=['domeglass','whiteglass','palmblade','redblade','limepaint','skypaint','rosepaint']
 MATS+=['postgreen','postred','bluestone','redasphalt','cleanwhite','greygravel']
+MATS+=['moor','moorbed','umber','honeypanel','honeyroof','deckwood','agedwood','agedgrey','brake','brakebed','farwood']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
