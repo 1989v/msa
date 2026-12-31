@@ -470,7 +470,7 @@ AssemblyScript 우선 — TS 문법이라 클린룸 세션이 그대로 다룰 �
 
 - `scripts/check-game.mjs` 와 `scripts/lint-game-mobile.py` 는 돌려도 된다.
 - 열어도 되는 것: 자기 결과 폴더, `game-standard.md`, 이 문서, 고른 장르의 프리셋, 함정 목록, 표에서 해당하는 문서
-  (`online-versus-lobby.md`, `game-terrain-generation.md`), 클로드 디자인 프로젝트.
+  (`online-versus-lobby.md`, `game-terrain-generation.md`, [Fab 에셋 선정과 표면 제작](fab-assets.md)), 클로드 디자인 프로젝트.
 - 열지 않는 것: 다른 게임 폴더, `lib/`, `game/` 백엔드, 그 밖의 게임 문서. 지형 문서가 예로 드는 `windwake/` 코드도 열지 않는다.
 - 커밋은 자기 폴더만 한다. 본체 레포에는 커밋하지 않는다.
 
@@ -507,7 +507,7 @@ AssemblyScript 우선 — TS 문법이라 클린룸 세션이 그대로 다룰 �
 - 캔버스는 비율을 지켜 늘리고 `flex` 나 `grid` 의 자식으로 두지 않는다. `body { display: block }`,
   `canvas { margin: 0 auto }` 가 전제다. 어기면 화면이 계속 줄어든다.
 - 내려가는 파일에는 다른 회사의 게임 이름을 쓰지 않는다. 참조작 이야기는 `DESIGN.md` 에만 적는다.
-- 에셋은 라이선스 원문을 확인하고 `CREDITS.md` 에 출처와 라이선스를 적는다.
+- 에셋은 라이선스 원문을 확인하고 `CREDITS.md` 에 출처와 라이선스를 적는다. [Fab 지침](fab-assets.md)에 따라 무료 표시와 웹 배포 권한을 구분하고, 원본을 재사용할 수 있는 공개 파일은 조건 확인 전 제외한다. CC0 전용 게임은 그 제약을 지킨다.
 
 ---
 
