@@ -417,14 +417,14 @@ def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
         p=P[w]; z=rel.at(p[:,0],p[:,1]); d=np.round(np.c_[p,z]*10).astype(int); rows+=[WALLS.index(style),int(round(h*10)),int(round(t*100)),int(round(parapet*10)),len(d),*d[0],*np.diff(d,axis=0).ravel()]
         m=occ.g('walls')
         for a,b,za,zb in zip(p[:-1],p[1:],z[:-1],z[1:]): m.add([(*a,za-.5),(*b,zb-.5),(*b,zb+h),(*a,za+h)],[[0,1,2,3]],None,I['stone'],.5)
-def elders(S,rel,spots):
-    """old spreading trees that stand among the planted ones: [x, y, height, turn]"""
+def elders(S,rel,spots,light=False):
+    """old spreading trees that stand among the planted ones: [x, y, height, turn]. light: fewer limbs and sprays, for trees seen from farther off"""
     from sights import old_tree
     for v,(h,w,girth,stems,limbs) in enumerate(((11.,12.,3.0,2,4),(12.,11.,2.6,1,6),(10.,13.,3.4,3,3))):
-        P_=spots[v::3]
+        P_=spots[v::3]; k_='grove' if light else 'elder'
         if not P_: continue
-        for nm in('wood','crown'): S.lib[f'elder{v}{nm}']=('m',M())
-        old_tree(S.lib[f'elder{v}wood'][1],S.lib[f'elder{v}crown'][1],h,w,girth,stems,limbs,seed=50+v,cards=42,size=.46,n=9,burl=3); q=[T((x,y,float(rel.at(x,y))-.1),rz=t,s=a/h) for x,y,a,t in P_]; [S.put(f'elder{v}{nm}',q) for nm in('wood','crown')]
+        for nm in('wood','crown'): S.lib[f'{k_}{v}{nm}']=('m',M())
+        old_tree(S.lib[f'{k_}{v}wood'][1],S.lib[f'{k_}{v}crown'][1],h,w,girth*(.8 if light else 1),*((2,2) if light and stems>1 else (1,4) if light else (stems,limbs)),seed=(60 if light else 50)+v,**(dict(cards=21,size=.66,n=6,rings=5) if light else dict(cards=44,size=.42,n=9,burl=3))); q=[T((x,y,float(rel.at(x,y))-.1),rz=t,s=a/h) for x,y,a,t in P_]; [S.put(f'{k_}{v}{nm}',q) for nm in('wood','crown')]
 LUMP=[[8,0,1],[8,1,3],[8,3,2],[8,2,0],[9,4,6],[9,6,7],[9,7,5],[9,5,4],[10,0,4],[10,4,5],[10,5,1],[10,1,0],[11,2,3],[11,3,7],[11,7,6],[11,6,2],[12,0,2],[12,2,6],[12,6,4],[12,4,0],[13,1,5],[13,5,7],[13,7,3],[13,3,1]]
 def lump(r):
     """a rough field stone about two units across: corners drawn in, faces swollen"""

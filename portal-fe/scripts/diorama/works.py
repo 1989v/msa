@@ -319,8 +319,8 @@ def stream_floor(w=4.9,d=4.6,h=2.1):
     c=h*.46; lathe(g,[(.46,-h-.3),(.36,-h+c),(0,-h+c)],4,I['stone'],c=(0,.18,0),rot=np.pi/4,smooth=False)
     lathe(g,[(.17,-h+c),(.16,-.2)],12,I['pine'],c=(0,.18,0)); box(g,(0,d-.05,-h/2),(w,.1,h),0,I['dark'])
     return S,None,[]
-def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2.):
-    """walk laid over the land: a surface on the ground, or with rail a stepped timber way on posts with a railing on both sides"""
+def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2.,boards=0.,square=0.):
+    """walk laid over the land: a surface on the ground, or with rail a stepped timber way on posts with a railing on both sides. boards: width of the planks laid across it, square: thickness of squared posts that carry three flat rails"""
     from sights import run,slab,parapet,rod
     from scipy.ndimage import gaussian_filter1d
     g=S.g('trail'); s,C,d,N=run(line,2.2); e=lambda k:rel.at(*(C[:,:2]+N[:,:2]*w*k).T)
@@ -330,9 +330,17 @@ def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2
     for i in range(len(C)-1):   # each length is cut into level treads with a face under the edge
         n=int(np.clip(round(abs(z[i+1]-z[i])/.3),1,5)); t=np.linspace(0,1,n+1)
         for u,v in zip(t[:-1],t[1:]): h=max(z[i]+(z[i+1]-z[i])*u,z[i]+(z[i+1]-z[i])*v); lo=u if z[i+1]>z[i] else v; p=lambda q,k:np.r_[(q[i]+(q[i+1]-q[i])*k)[:2],h]; dn=np.array([0,0,.42]); o=len(V); V+=[p(A,u),p(B,u),p(B,v),p(A,v),p(A,lo)-dn,p(B,lo)-dn,p(A,lo),p(B,lo)]; F+=[[o,o+1,o+2,o+3],[o+4,o+5,o+7,o+6] if lo==u else [o+5,o+4,o+6,o+7]]
-    g.add(np.array(V),F,None,I[mat],.5)
+    if boards:   # planks with an open joint between them over a dark underside
+        V=np.array(V); V[:,2]-=.05; r=np.random.default_rng(7); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C[:,:2],axis=0),axis=1))]; at=lambda u,k:np.array([np.interp(u,L,(C+N*w/2*k)[:,i]) for i in range(3)])
+        for u in np.arange(0,L[-1]-boards/2,boards): v=min(u+boards-.016,L[-1]); q=[at(u,1.),at(u,-1.),at(v,-1.),at(v,1.)]; g.add(np.array(q+[p-[0,0,.05] for p in(q[0],q[1])]),[[0,1,2,3],[4,5,1,0]],[[(0,0),(w,0),(w,boards),(0,boards)]]*2,I[mat],r.random())
+    g.add(np.array(V),F,None,I['dark' if boards else mat],.5)
     for k in(-1,1):
-        E=C+N*k*(w/2-.05); parapet(g,E,rail,rails,1,(1.,.55),.05,3); q=np.stack([E-[0,0,.55],E-[0,0,.05]],1); grid(g,q,I[mat],smooth=False,flip=k<0)
+        E=C+N*k*(w/2-.05)
+        if square:
+            for p,t in zip(E,d): box(g,(0,0,(rail-.18)/2),(square,square,rail+.42),0,I[rails],T=frame(p,(*t[:2],0),(-t[1],t[0],0),(0,0,1)))
+            for z_ in(rail-.02,rail*.66,rail*.34): t=square*.32; grid(g,np.stack([E+N*t+[0,0,z_-.06],E+N*t+[0,0,z_+.06],E-N*t+[0,0,z_+.06],E-N*t+[0,0,z_-.06],E+N*t+[0,0,z_-.06]],1),I[rails],smooth=False,flip=False)
+        else: parapet(g,E,rail,rails,1,(1.,.55),.05,3)
+        q=np.stack([E-[0,0,.55],E-[0,0,.05]],1); grid(g,q,I[mat],smooth=False,flip=k<0)
         if given: h_=rel.at(E[:,0],E[:,1]); [rod(g,(*p[:2],min(b,p[2])-.5),p,.09,rails,4) for p,b in zip(E[::3],h_[::3])]
 
 def bed(S,rel,q,mat,cell=3.,up=.14,swell=0.,seed=8):
