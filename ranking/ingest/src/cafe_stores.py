@@ -190,6 +190,7 @@ def run(fetch=None, send=None, areas=None, source_as_of=None):
  if not key and fetch is None:
   print('[RANKING] Cafe stores not enabled: SOHO_API_KEY required; apply https://www.data.go.kr/data/15012005/openapi.do')
   return 0
+ step = 'source date'
  try:
   # SOHO storeListInUpjong exposes no dataset-as-of field in its published schema.
   # Accept the operator's verified source release date explicitly; never use fetchedAt
@@ -197,8 +198,11 @@ def run(fetch=None, send=None, areas=None, source_as_of=None):
   source_date = date.fromisoformat(source_as_of) if source_as_of else None
   if source_date and source_date > datetime.now(timezone.utc).date():
    raise ValueError('Future source date')
+  step = 'category list'
   categories = CATEGORIES if fetch else discover_categories(key)
+  step = 'store pages'
   stores, total = collect(fetch or (lambda category,page: http_page(key,category,page)), budget=999, categories=categories)
+  step = 'area list'
   if areas is None:
    areas = json.loads((Path(__file__).parent / 'data' / 'cafe_areas.json').read_text())
   # Only show regions whose code actually occurs in this SOHO snapshot. Source vintages may differ.
@@ -210,10 +214,12 @@ def run(fetch=None, send=None, areas=None, source_as_of=None):
   snapshot = dict(version=now.replace(':','-').replace('+','-'), complete=True, sourceAsOf=source_date.isoformat() if source_date else None,
    fetchedAt=now, mappingRuleVersion=RULE_VERSION, sourceTotal=total, receivedTotal=total,
    stores=stores, areas=areas or [])
+  step = 'publish'
   (send or ranking_client._post)('/internal/ranking/cafe/stores/bulk', snapshot)
- except Exception:
-  # urllib exceptions can include authentication URL: keep exception details out of batch logs.
-  print('[RANKING] Cafe store batch rejected; previous complete snapshot retained')
+ except Exception as error:
+  # urllib exceptions can include authentication URL: log the step, the exception type and an HTTP status, never the message.
+  status = f' {error.code}' if isinstance(error, HTTPError) else ''
+  print(f'[RANKING] Cafe store batch rejected at {step} ({type(error).__name__}{status}); previous complete snapshot retained')
   return 1
  print(f'[RANKING] Cafe store snapshot published: {len(stores)} candidates, {total} source rows')
  return 0

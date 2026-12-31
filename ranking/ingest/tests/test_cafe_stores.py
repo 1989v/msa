@@ -60,6 +60,18 @@ class CafeStoreTests(unittest.TestCase):
   for fetch in (lambda cat,page:(0,[]), lambda cat,page:(1001,[self.row()]),lambda cat,page:(2,[self.row(),self.row()])):
    self.assertEqual(1,c.run(fetch=fetch,send=lambda *_:self.fail('must not publish')))
   with self.assertRaises(RuntimeError): c.collect(lambda *_:(1,[self.row()]),budget=1)
+ def test_rejection_names_the_step_and_error_type_without_the_message(self):
+  import io
+  from contextlib import redirect_stdout
+  from urllib.error import HTTPError
+  def said(**kwargs):
+   out=io.StringIO()
+   with redirect_stdout(out): self.assertEqual(1,c.run(**kwargs))
+   return out.getvalue()
+  self.assertIn('rejected at store pages (ValueError)',said(fetch=lambda cat,page:(0,[]),send=lambda *_:None))
+  def refuse(*_): raise HTTPError('https://internal.example/secret-key',400,'secret-key',{},None)
+  text=said(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=refuse)
+  self.assertIn('rejected at publish (HTTPError 400)',text); self.assertNotIn('secret-key',text)
  def test_complete_snapshot_only_one_write_and_unknown_date(self):
   calls=[]
   self.assertEqual(0,c.run(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=lambda path,body:calls.append(body)))
