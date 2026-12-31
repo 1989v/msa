@@ -112,5 +112,8 @@
   "tracery": ["창살 장식", "", "Tracery", "뾰족한 아치 안을 나무로 나눈 장식입니다. 유럽 성당에서는 같은 무늬를 돌로 만듭니다.", "Carved woodwork that divides the head of the window. In European churches the same pattern is cut in stone."],
   "buttress": ["버팀벽", "", "Buttress", "벽이 바깥으로 벌어지지 않게 모서리에 덧댄 기둥 모양 벽입니다.", "A thick pier built against the corner to keep the wall from leaning out."],
   "dormer": ["지붕창", "", "Dormer window", "지붕 밑 방에 빛과 바람을 들이려고 지붕면에서 앞으로 내민 창입니다. 도머창이라고도 합니다.", "A window that stands out of the roof slope to bring light and air into the attic."],
+  "rosewindow": ["장미창", "", "Rose window", "꽃잎처럼 돌을 둥글게 돌려 나눈 창입니다. 고딕 성당에서 문이나 큰 벽 위에 둡니다.", "A round window divided into petals of stone. Gothic churches place it above a door or in a large wall."],
+  "pinnacle": ["작은 첨탑", "", "Pinnacle", "버팀벽이나 모서리 위에 세운 뾰족한 장식탑입니다. 아래 벽을 눌러 주는 무게 노릇도 합니다.", "A small pointed turret on top of a buttress or corner. Its weight also presses down on the wall below."],
+  "clerestory": ["높은 창", "高窓", "Clerestory", "양옆 낮은 지붕 위로 솟은 가운데 벽에 낸 창입니다. 성당 한가운데까지 빛이 들게 합니다.", "Windows in the part of the central wall that rises above the lower side roofs. They bring light into the middle of the church."],
   "giwa": ["청기와", "靑기와", "Blue-glazed tile", "푸른 유약을 발라 구운 기와입니다. 청와대라는 이름이 이 지붕에서 나왔습니다.", "A tile fired with a blue glaze. Cheong Wa Dae, the Blue House, is named after this roof."]
 }

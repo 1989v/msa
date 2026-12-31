@@ -811,7 +811,7 @@ def irongate(w=24.,gap=8.6,h=3.4,post=1.5,mat='granite'):
             for x in np.linspace(x0,x1,max(4,int((x1-x0)/.21)))[1:-1]: box(g,(x,0,top/2+.12),(.045,.045,top),0,I['white']); lathe(g,[(.05,top+.14),(.03,top+.26),(0,top+.36)],5,I['gold'],c=(float(x),0,0))
     return S,None,[]
 MAKE['irongate']=irongate
-import rampart,prison; MAKE.update(rampart.MAKE); MAKE.update(prison.MAKE)
+import rampart,prison,cathedral; MAKE.update(rampart.MAKE); MAKE.update(prison.MAKE); MAKE.update(cathedral.MAKE)
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))
