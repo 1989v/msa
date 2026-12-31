@@ -207,10 +207,17 @@ def tablet(at,plates=()):
     for x,y,z,a,w,h in at: q=T((x,y,z),rz=np.radians(a)); extrude(g,np.array([(-w/2,-.3),(w/2,-.3),(w/2,h*.96),(-w/2,h)]),.14,I['stone'],T=q); [box(g,(u,-.074,h*.52),(.007,.004,h*l),0,I['clay'],T=q) for u,l in zip(np.linspace(-w*.38,w*.38,11),(.80,.78,.80,.72,.80,.80,.66,.80,.76,.80,.40))]
     for x,y,z,a,w,d in plates: q=T((x,y,z),rz=np.radians(a)); box(g,(0,0,.02),(w,d,.28),0,I['granite'],T=q); box(g,(0,0,.165),(w*.72,d*.62,.02),0,I['dark'],T=q)
     return S,None,[]
+def low_steps(w=4.8,h=.83,run=1.6,edge=.30,rise=.07,land=0,down=.5):
+    """granite steps under a kerb flush with the landing, a flat sloping stone along each side that stands only a hand's breadth above the treads; land: length of the landing paved in dark brick between edging stones"""
+    S=H.Scene(); g=S.g('b'); n=max(2,int(round(h/.14))); d=run/(n-1); m=I['granite']; r=h/n; box(g,(0,edge/2-.02,-.285),(w+.60,edge+.04,.60),0,m); [box(g,(s*(w/2+.21),(land+edge)/2,-.285),(.18,land-edge,.60),0,m) for s in(-1,1) if land]
+    if land: X=w/2+.13; Q=np.array([(-X,edge),(X,edge),(X,land+.1),(-X,land+.1)]); g.add(np.c_[Q,np.zeros(4)],[[0,1,2,3]],[Q*(1.12,.68)],I['greybrick'])
+    for i in range(1,n): z=-r*i; box(g,(0,-(i-.5)*d,z-.30),(w,d+.03,.60),0,m); box(g,(0,-(i-1)*d-.006,z+.006),(w,.014,.012),0,I['dark'])
+    for s in(-1,1): extrude(g,np.array([(edge,.01),(edge,-h-down),(-run-.10,-h-down),(-run-.10,-h+.10),(-run+.02,-h+r+rise-.02),(-.02,rise),(.10,.0)]),.30,m,T=frame((s*(w/2+.15),0,0),(0,1,0),(-1,0,0),(0,0,1)))
+    return S,None,[pt('gyedan',0,-run*.5,-h*.5)]
 def sungdeok():
     """name board of the shrine, white characters on black, read from right to left"""
     import clinic
     clinic.WORDS['sungdeok']=('sung','deok','jeon'); clinic.INK.update(sung=((.5,1,.5,.77),(.26,.93,.26,.77),(.74,.93,.74,.77),(.26,.77,.74,.77),(.5,.73,.5,.66),(.12,.65,.88,.65),(.12,.65,.10,.55),(.88,.65,.90,.55),(.30,.51,.70,.51),(.14,.37,.86,.37),(.5,.37,.5,.02),(.30,.26,.16,.08),(.70,.26,.84,.08)),
      deok=((.26,1,.08,.80),(.28,.78,.06,.54),(.19,.62,.19,.02),(.40,.90,.96,.90),(.68,1,.68,.78),(.42,.76,.94,.76),(.42,.76,.42,.58),(.94,.76,.94,.58),(.42,.58,.94,.58),(.59,.76,.59,.58),(.77,.76,.77,.58),(.40,.48,.96,.48),(.42,.32,.36,.12),(.54,.36,.58,.06),(.58,.06,.84,.06),(.84,.06,.86,.18),(.70,.36,.74,.24),(.88,.34,.96,.20)))
     return clinic.nameplate('sungdeok',w=1.75,h=.62,ink='white')
-MAKE=dict(grounds=grounds,lecterns=lecterns,wedges=wedges,sungdeok=sungdeok,umbrellapines=umbrellapines,whorldoors=whorldoors,studwall=studwall,tablet=tablet)
+MAKE=dict(grounds=grounds,lecterns=lecterns,wedges=wedges,sungdeok=sungdeok,low_steps=low_steps,umbrellapines=umbrellapines,whorldoors=whorldoors,studwall=studwall,tablet=tablet)

@@ -119,6 +119,7 @@ def finish(S,v):
     """painted differently from the usual court pattern: plain red-and-green shrines, coloured tiles"""
     m={}
     if v.get('paint')=='red': m.update({k:'green' for k in P.MATS if k.startswith(('chang','dori','pyeong','ikg','pyend'))}); m.update(brband='green',wingband='green',eaveband='eavebandp',gaepan='green',raf='green',buy='green')
+    if v.get('jade'): m.update({k:'jadepaint' for k in P.MATS if k.startswith(('chang','dori','wingband'))}); m.update(frame='jadepaint',raf='green',buy='jadepaint',raf_end='pink',buy_end='cap',stone='granite',ashlar='granite')
     if v.get('wall')=='mud': m.update(pinewall='mud',plaster='mud')
     if v.get('paint')=='stone': m.update({k:'granite' for k in P.MATS if k.startswith(('red','green','blue','chang','dori','pyeong','ikg','pyend','sal','arm','raf','buy','eaveband','pine'))}); m.update({k:'granite' for k in('gaepan','pobyeok','tongue','pink','bongdu','ancho','palm','chak','chunyeo','dorend','armtop','leaf','soro','armund','judu','chunside','brband','wingband','orange','plaster','wood')}); m.update(soffit='concrete',soffitpat='concrete',edgewhite='white',door_leaf='glass',door_leafs='glass',door_trans='glass',door_win='glass',paper='glass',plank='bark',brickwall='granite',brick='granite',wedge='granite',wood=v.get('gable') or 'granite')
     if v.get('wood')=='old': m.update(pine='timber',pinewall='plaster',plank='timber',brickwall=v.get('foot','brickwall'))
