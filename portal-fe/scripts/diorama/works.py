@@ -483,7 +483,7 @@ def banner(g,p,color,a,r,fine=False,h=4.6,w=1.25,d=1.05):
 def passage(b,g,x,aw,ah,fw,y0,r):
     """the dressed stretch of a gate between its rubble piers: vault or lintels, wedge stones and jambs"""
     h,d=g['h'],g['d']
-    t=np.linspace(np.pi,0,17); arc=[(x+np.cos(a)*aw/2,ah-aw/2+np.sin(a)*aw/2) for a in t] if not g.get('flat') else [(x-aw/2,ah),(x+aw/2,ah)]; pr=[(x-fw/2,-.6),(x-aw/2,-.6)]+arc+[(x+aw/2,-.6),(x+fw/2,-.6),(x+fw/2,h),(x-fw/2,h)]; m=M(); extrude(m,np.array(pr),2*y0,I['ashlar']); V=np.concatenate(m.v)
+    t=np.linspace(np.pi,0,17); arc=[(x+np.cos(a)*aw/2,ah-aw/2+np.sin(a)*aw/2) for a in t] if not g.get('flat') else [(x-aw/2,ah),(x+aw/2,ah)]; lo=-g.get('foot',.5)-.1; pr=[(x-fw/2,lo),(x-aw/2,lo)]+arc+[(x+aw/2,lo),(x+fw/2,lo),(x+fw/2,h),(x-fw/2,h)]; m=M(); extrude(m,np.array(pr),2*y0,I['ashlar']); V=np.concatenate(m.v)
     for i,f in enumerate(m.f):   # metres on the wall and along the vault
         q=V[list(f)]; k=np.cross(q[1]-q[0],q[2]-q[0]); m.uv[i]=[(float(p[0]),float(p[2])) for p in q] if abs(k[1])>max(abs(k[0]),abs(k[2])) else [(float(p[1]),float(p[2])) for p in q] if abs(k[0])>abs(k[2]) else [(float(p[1]),float(p[0])) for p in q]
     b.merge(m)
@@ -497,21 +497,21 @@ def passage(b,g,x,aw,ah,fw,y0,r):
             for y in(-1,1):
                 for k in range(max(1,int(round((ah-aw/2)/.62)))): z=(ah-aw/2)*k/max(1,int(round((ah-aw/2)/.62))); box(b,(x+s*(aw/2+.33),y*(y0+.01),z+.29),(.68,.09,.57),0,I['stone'])
 def castle_gate(S,g,fine=False):
-    """gate in a rubble wall: piers of rough stone on both sides of a passage, spanned by a dressed arch set a little back or by long lintels. g: w, d, h of the whole, arches [[x, width, height]], flat for a lintel, crest height of the piers over the floor"""
-    w,d,h=g['w'],g['d'],g['h']; solid=not g['arches']; x,aw,ah=(g['arches'] or [(0.,0.,0.)])[0]; fw=0. if solid else g.get('panel',aw+1.9); rc=g.get('recess',.45); cr=g.get('crest',.7); r=np.random.default_rng(7); b=S.g('gatebase'); top=S.g('gatetop'); y0=d/2-rc
+    """gate in a rubble wall: piers of rough stone on both sides of a passage, spanned by a dressed arch set a little back or by long lintels. g: w, d, h of the whole, arches [[x, width, height]], flat for a lintel, crest height of the piers over the floor, foot how far the stones go below it on a slope"""
+    w,d,h=g['w'],g['d'],g['h']; solid=not g['arches']; x,aw,ah=(g['arches'] or [(0.,0.,0.)])[0]; fw=0. if solid else g.get('panel',aw+1.9); rc=g.get('recess',.45); cr=g.get('crest',.7); ft=g.get('foot',.5); r=np.random.default_rng(7); b=S.g('gatebase'); top=S.g('gatetop'); y0=d/2-rc
     if not solid: passage(b,g,x,aw,ah,fw,y0,r)
     for s in(-1,1):
         x0,x1=sorted((x+s*fw/2,s*w/2)); W_=x1-x0
         if W_<.2: continue
         for y in(-1,1):
             at=lambda a,z,o,y=y,x0=x0,x1=x1:((x1-a if y>0 else x0+a),y*(d/2+(h+cr-z)*.03+o),z); H_=h+cr
-            if fine: laid(b,at,W_,lambda s_:-.5,lambda s_:H_,r,g.get('size',(.5,.95)))
-            q=np.array([at(0,-.5,-.04),at(W_,-.5,-.04),at(W_,H_,-.04),at(0,H_,-.04)]); b.add(q,[[0,1,2,3]],[[(0,-.5),(W_,-.5),(W_,H_),(0,H_)]],I['fieldstone'],.5)
+            if fine: laid(b,at,W_,lambda s_:-ft,lambda s_:H_,r,g.get('size',(.5,.95)))
+            q=np.array([at(0,-ft,-.04),at(W_,-ft,-.04),at(W_,H_,-.04),at(0,H_,-.04)]); b.add(q,[[0,1,2,3]],[[(0,-ft),(W_,-ft),(W_,H_),(0,H_)]],I['fieldstone'],.5)
             for k in range(max(1,int(round(W_/.9)))): n_=max(1,int(round(W_/.9))); box(top,(x0+W_*(k+.5)/n_,y*(d/2-.36),H_-.06+.03*np.sin(k*2.3+s)),(W_/n_-.02,.86,.2),0,I['stone'])
             q=np.array([(x0,y*(d/2-.78),h),(x1,y*(d/2-.78),h),(x1,y*(d/2-.78),H_),(x0,y*(d/2-.78),H_)]); b.add(q if y>0 else q[::-1],[[0,1,2,3]],[[(0,0),(W_,0),(W_,cr),(0,cr)]],I['fieldstone'],.5)
         for e,xx in((-1,x0),(1,x1)):   # the sides of the pier, towards the passage recess and towards the wall
-            q=np.array([(xx,-d/2-(h+cr+.5)*.03,-.5),(xx,d/2+(h+cr+.5)*.03,-.5),(xx,d/2,h+cr),(xx,d/2-.78,h+cr),(xx,d/2-.78,h),(xx,-d/2+.78,h),(xx,-d/2+.78,h+cr),(xx,-d/2,h+cr)]); u=q[:,1:]; tr,_=tri(u); fs=[[int(v) for v in k] for k in tr]; fs=[k if np.cross(q[k[1]]-q[k[0]],q[k[2]]-q[k[0]])[0]*e>0 else k[::-1] for k in fs]; b.add(q,fs,[u[k] for k in fs],I['fieldstone'],.5)
-            if fine and solid and e*s>0: laid(b,lambda a,z,o,e=e,xx=xx:(xx+e*((h+cr-z)*.03+o),(-d/2+a)*e,z),d,lambda s_:-.5,lambda s_:h+cr,r)
+            q=np.array([(xx,-d/2-(h+cr+ft)*.03,-ft),(xx,d/2+(h+cr+ft)*.03,-ft),(xx,d/2,h+cr),(xx,d/2-.78,h+cr),(xx,d/2-.78,h),(xx,-d/2+.78,h),(xx,-d/2+.78,h+cr),(xx,-d/2,h+cr)]); u=q[:,1:]; tr,_=tri(u); fs=[[int(v) for v in k] for k in tr]; fs=[k if np.cross(q[k[1]]-q[k[0]],q[k[2]]-q[k[0]])[0]*e>0 else k[::-1] for k in fs]; b.add(q,fs,[u[k] for k in fs],I['fieldstone'],.5)
+            if fine and solid and e*s>0: laid(b,lambda a,z,o,e=e,xx=xx:(xx+e*((h+cr-z)*.03+o),(-d/2+a)*e,z),d,lambda s_:-ft,lambda s_:h+cr,r)
     top.add(np.array([(-w/2,-d/2+.3,h+.02),(w/2,-d/2+.3,h+.02),(w/2,d/2-.3,h+.02),(-w/2,d/2-.3,h+.02)]),[[0,1,2,3]],None,I[g.get('floor','pine')],.4)
     for s in(-1,1) if not solid and g.get('leaves',True) else (): box(top,(x+s*(aw/2-.08),.75,ah*.44),(.10,aw*.48,ah*.88),0,I['plank'])   # leaves standing open against the sides
 def brushwood(paths,h=1.3,seed=4):
