@@ -45,12 +45,15 @@ describe('diorama packs', () => {
   });
 
   it('reads every model back whole', () => {
+    // A building names its materials by their place in the list of every scene that shows it.
+    const limits = new Map<string, number>();
+    for (const { head } of bases) for (const file of Object.values(head.near ?? {})) limits.set(file, Math.min(limits.get(file) ?? Infinity, head.mats!.length));
     const broken = files.filter((file) => file.endsWith('.bin')).filter((file) => {
-      const pack = open(file), limit = pack.header.mats?.length ?? 256;
+      const pack = open(file), limit = pack.header.mats?.length ?? limits.get(file) ?? 0;
       return pack.header.meshes.some((mesh) => {
         if (mesh.grid) return false;
         const { position } = pack.corners(mesh), last = [...pack.indices(mesh)].reduce((top, i) => Math.max(top, i), 0);
-        return last !== mesh.v - 1 || position.some((value, i) => i % 4 === 3 && (value & 255) >= limit) || (mesh.inst && pack.placed(mesh).some((value) => !Number.isFinite(value)));
+        return last !== mesh.v - 1 || position.some((value, i) => i % 4 === 3 && (value & 2047) >= limit) || (mesh.inst && pack.placed(mesh).some((value) => !Number.isFinite(value)));
       });
     });
     expect(broken).toEqual([]);
