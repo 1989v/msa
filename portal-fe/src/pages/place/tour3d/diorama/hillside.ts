@@ -275,7 +275,7 @@ export function hillMural(draw: Drawing, line: number[][], high: number, seed: n
   });
 }
 /** Cuts a line into bays; `point` takes the share of the bay, metres to the right and metres up. */
-function along(line: number[][], step: number, bay: (point: Point, length: number) => void) {
+export function along(line: number[][], step: number, bay: (point: Point, length: number) => void) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i], line[i + 1]], whole = Math.hypot(b[0] - a[0], b[1] - a[1]), count = Math.max(1, Math.round(whole / step));
     if (whole < 0.2) continue;
