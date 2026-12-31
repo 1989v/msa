@@ -436,4 +436,45 @@ def windmill(h=9.):
     S=H.Scene(); g=S.g('b'); lathe(g,[(2.4,-.6),(1.6,h*.72)],8,I['pine'],smooth=False); lathe(g,[(1.9,h*.72),(.1,h)],8,I['tile'],smooth=False); [box(g,(0,-2.0,h*.7),(.5,.5,.5),0,I['wood'])]
     for k in range(4): W=T((0,-2.35,h*.7))@frame((0,0,0),(np.cos(k*np.pi/2+.4),0,np.sin(k*np.pi/2+.4)),(0,1,0),(-np.sin(k*np.pi/2+.4),0,np.cos(k*np.pi/2+.4))); box(g,(0,0,2.4),(.14,.12,4.6),0,I['pine'],T=W); [box(g,(.5,0,z),(.9,.05,.07),0,I['white'],T=W) for z in np.arange(1.2,4.6,.4)]
     return S,None,[]
+def crater(ring,seed=11,cell=2.3,rows=(46,16),relief=7.,crown=8.,bed=.7,mat='basalt',turf=.70,block=(19.,10.),wash=14.):
+    """volcanic rim drawn as one surface that takes the place of the ground under it: cliffs with gullies outside, a broken crown of rock, a slope into the bowl. ring: for each bearing the crest x, y, z, the outer foot x, y, z and steepness 0-1, the inner foot x, y, z and steepness, and the share of the crown"""
+    from scipy.interpolate import CubicSpline, PchipInterpolator; from scipy.spatial import cKDTree
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=np.asarray(ring,float); Q=np.r_[q,q[:1]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q[:,:2],axis=0),axis=1))]; n=int(L[-1]/cell); s=np.arange(n)/n*L[-1]
+    A=np.stack([CubicSpline(L,Q[:,i],bc_type='periodic')(s) if i in(0,1,3,4,7,8) else PchipInterpolator(np.r_[L[:-1]-L[-1],L,L[1:]+L[-1]],np.r_[q[:,i],Q[:,i],Q[1:,i]])(s) for i in range(12)],1)
+    def nz(k,a,b): w=gaussian_filter(r.normal(size=(k,n)),(a,b),mode=('nearest','wrap')); return w/w.std()
+    rim,foot,st,inn,si,cr=A[:,:3].copy(),A[:,3:6],A[:,6],A[:,7:10],A[:,10],A[:,11]; e=foot[:,:2]-rim[:,:2]; e/=np.linalg.norm(e,axis=1)[:,None]; rim[:,:2]+=e*(nz(1,0,4.)[0]*2.6)[:,None]
+    u=np.array([0,.08,.55,.72,1.]); steep=np.array([(0,1.),(.05,.95),(.34,.30),(.50,.15),(1,0)]); easy=np.c_[u,1-u]
+    def side(end,share,k,pw):   # rows from the crest to the foot, spaced along the slope
+        d=np.linalg.norm(end[:,:2]-rim[:,:2],axis=1); out=np.zeros((k,n,2)); x=np.linspace(0,1,k)**pw
+        for j in range(n): p=easy+(steep-easy)*share[j]; m=np.c_[p[:,0]*d[j],p[:,1]*(rim[j,2]-end[j,2])]; a=np.r_[0,np.cumsum(np.linalg.norm(np.diff(m,axis=0),axis=1))]; out[:,j]=np.c_[np.interp(x*a[-1],a,m[:,0]),end[j,2]+np.interp(x*a[-1],a,m[:,1])]
+        return out,x[:,None]
+    O,x=side(foot,st,rows[0],1.25); D,Z=O[...,0],O[...,1]; k=rows[0]; win=np.interp(x,[0,.12,.5,1],[.15,1,.9,.25])*(.25+.75*st); mx=np.clip(.5+.6*nz(1,0,14),0,1); gul=np.abs(nz(k,k*.35,3.6)*mx+nz(k,k*.3,8.)*(1-mx))**.65*(.65+.5*np.clip(nz(k,k*.4,10),-1,1.4)); rib=np.abs(nz(k,k*.16,1.4))**.7; bd=np.interp((Z+nz(1,0,30)[0]*6)%60,np.arange(61),np.r_[(w:=np.repeat(r.normal(size=20),3)),w[:1]])
+    D=D+win*(relief*(gul-gul.mean())+relief*.26*(rib-rib.mean())+bed*bd+.30*nz(k,.8,.8)); D[-1]=O[-1,:,0]
+    J,y=side(inn,si,rows[1],1.3); E,Y=J[...,0],J[...,1]; b=inn[:,:2]-rim[:,:2]; b/=np.linalg.norm(b,axis=1)[:,None]; E=E+np.interp(y,[0,.3,1],[0,1,0])*(1.6*nz(rows[1],3,3)+.4*nz(rows[1],1,1))
+    # the crown: blocks of rock with their own height and tilt, broken along joints
+    m=int(L[-1]*40/(block[0]*block[1])); c=np.c_[r.uniform(0,L[-1],m),r.uniform(-20,20,m)]; hc=np.clip(r.normal(.5,.38,m),0,1.25); tl=r.normal(size=(m,2))*.10; K=cKDTree(np.concatenate([c+[o*L[-1],0] for o in(-1,0,1)])/block)
+    def top(d): w=np.interp(np.abs(d),[0,5.5,11],[1,1,0]); p=np.c_[np.broadcast_to(s,d.shape).ravel(),d.ravel()]; t,i=K.query(p/block,2); a=i[:,0]%m; o=p-c[a]-np.c_[(i[:,0]//m-1)*L[-1],np.zeros(len(p))]; h=hc[a]+(tl[a]*o).sum(1)*.4-.30*np.clip(1-(t[:,1]-t[:,0])/.16,0,1); return np.clip(h,0,1.3).reshape(d.shape)*w*cr
+    to,ti=top(-O[...,0]),top(E); Z=Z+crown*to+.25*nz(k,1,1)*win; Y=Y+crown*ti+.22*nz(rows[1],1.2,1.2)*np.minimum(1,(1-y)*4); ti[0]=to[0]; Y[0]=Z[0]; Z[-1]=foot[:,2]; Y[-1]=inn[:,2]
+    out=lambda D_,Z_,e_:np.concatenate([rim[None,:,:2]+D_[...,None]*e_,Z_[...,None]],2); a,i_=out(D,Z,e),out(E,Y,b); f=foot[:,:2]; sk=lambda p,e_:np.stack([np.c_[p[:,:2]+e_*1.5,p[:,2]-2.5],np.c_[p[:,:2]+e_*4,p[:,2]-9]]); P_=np.concatenate([sk(a[-1],e)[::-1],a[::-1],i_[1:],sk(i_[-1],b)]); R_=len(P_); V=P_.reshape(-1,3)
+    F=np.array([[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(R_-1) for j in range(n)]); w=V[F]; N=np.cross(w[:,2]-w[:,0],w[:,3]-w[:,1]); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
+    if np.median(N[:,2])<0: F=F[:,::-1]; N=-N
+    bare=np.concatenate([np.zeros((2,n)),to[::-1],ti[1:],np.zeros((2,n))])[:-1].ravel(); no=nz(R_,1.5,1.5)[:-1].ravel(); wet=np.concatenate([np.zeros((2,n)),((a[...,2]-foot[:,2])<wash*np.clip(st*4-3.2,0,1)+2*nz(k,2,3))[::-1]*(st>.85),np.zeros((R_-2-k,n))])[:-1].ravel()>0; rock=(N[:,2]<turf+.05*no)|(bare>.22+.05*no)|wet; g.add(V,F.tolist(),[np.zeros((4,2))]*len(F),np.where(rock,I[mat],I['ground']),.5,True); hem=(np.arange(len(F))//n<2)|(np.arange(len(F))//n>=R_-3); g.sm=(~hem).tolist()
+    row=np.repeat(np.arange(R_),n); wt=np.clip(1-np.abs(row-2)/9,0,1); wt[row<2]=1; wi=np.clip(1-np.abs(row-(R_-3))/7,0,1); wi[row>R_-3]=1
+    S.over=dict(rings=[a[-1][:,:2],i_[-1][:,:2]],foot=foot[:,:3],inner=inn[:,:3],w=(wt,wi),n=n); return S,None,[]
+def monolith(rocks,mat='basalt',seed=5,ivy=.5):
+    """standing slabs of rock that lean, with a broken top and creepers up one side: [x, y, z of the foot, width, thickness, height, turn, lean]"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for x,y,z,w,t,h,tu,ln in rocks:
+        n,k=30,22; a=np.arange(n)/n*2*np.pi; v=np.linspace(0,1,k)[:,None]; f=lambda p,q:(lambda m:m/m.std())(gaussian_filter(r.normal(size=(k,n)),(p,q),mode=('nearest','wrap'))); sq=1/np.maximum(np.abs(np.cos(a)),np.abs(np.sin(a)))**.72; prof=np.interp(v,[0,.12,.55,.8,.93,1],[1.12,1.,.95,.80,.55,.05]); bump=1+.16*f(4,2.6)+.07*f(1.6,1.)+.05*np.round(f(1.,3)*1.2)
+        X=np.cos(a)*sq*w/2*prof*bump; Y=np.sin(a)*sq*t/2*prof*bump+(v**1.6)*np.sin(ln)*h; Z=np.clip(v*1.04,0,1)*h*np.cos(ln*.6)*(1+.06*np.sin(a*2+seed)*v)-1.8*(1-v); c,s_=np.cos(tu),np.sin(tu); P_=np.stack([x+X*c-Y*s_,y+X*s_+Y*c,z+Z],2); P_=np.concatenate([P_,P_[:,:1]],1); face(g,P_,mat,away(P_,(x,y,z+h*.4)))
+        for i in range(int(ivy*w*h*2.2)): j=int(r.integers(n//2+1,n-1)); q=int(k*r.random()**1.5*.9); tuft(g,P_[q,j],r.uniform(.35,.75),'leaf2',r)
+    return S,None,[]
+def lookout(w=24.,tiers=4,d=2.4,rise=.55,legs=7.,mat='bark'):
+    """timber viewing stand: long steps to sit on, going down towards the view, with a railing round it"""
+    S=H.Scene(); g=S.g('b'); D=tiers*d
+    for i in range(tiers): z=rise*i+.9; box(g,(0,-D/2+d*(i+.5),z),(w,d,.14),0,I[mat]); box(g,(0,-D/2+d*i,z-rise/2),(w,.08,rise),0,I[mat])
+    for x in np.linspace(-w/2+.2,w/2-.2,7): [rod(g,(x,y,.9+rise*max(0,(y+D/2)/d-1)-legs),(x,y,.9+rise*max(0,(y+D/2)/d-1)),.13,mat,5) for y in(-D/2+.2,D/2-.2)]
+    x=np.linspace(-w/2,w/2,int(w/2)+1); parapet(g,np.c_[x,0*x-D/2,0*x+.95],1.15,mat,1,(1.,.68,.36),.05); parapet(g,np.c_[x,0*x+D/2,0*x+.95+rise*(tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
+    for e in(-1,1): y=np.linspace(-D/2,D/2,tiers+1); parapet(g,np.c_[0*y+e*w/2,y,.95+rise*np.clip(np.arange(tiers+1),0,tiers-1)],1.15,mat,1,(1.,.68,.36),.05)
+    return S,None,[]
 MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','lathe_x','wheel_')}

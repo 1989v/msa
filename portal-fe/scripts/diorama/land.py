@@ -7,7 +7,7 @@ DEM=os.environ.get('DIORAMA_DEM','dem')
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
-        import tifffile; s.drawn=None; s.decks=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+        import tifffile; s.drawn=None; s.decks=[]; s.over=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=np.ones_like(Z) if hill else gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
@@ -27,17 +27,33 @@ class Relief:
         x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest').reshape(x.shape)
         if s.drawn is not None:
             ax,Z=s.drawn; e=ax[1]-ax[0]; m=np.maximum(np.abs(x),np.abs(y))<s.R-1; i=((x-ax[0])/e).astype(int).clip(0,len(ax)-2); j=((y-ax[0])/e).astype(int).clip(0,len(ax)-2); u,v=(x-ax[i])/e,(y-ax[j])/e; a,b,c,d=Z[i,j],Z[i+1,j],Z[i+1,j+1],Z[i,j+1]; r=np.where(m,np.where(u>=v,a+u*(b-a)+v*(c-b),a+u*(c-d)+v*(d-a)),r)
-        for q,z in s.decks if deck else ():
-            m=(x>=q[:,0].min())&(x<=q[:,0].max())&(y>=q[:,1].min())&(y<=q[:,1].max())
+        for Q,z in [*(([q],z) for q,z in s.decks),*s.over] if deck else ():
+            q=Q[0]; m=(x>=q[:,0].min())&(x<=q[:,0].max())&(y>=q[:,1].min())&(y<=q[:,1].max())
             if not m.any(): continue
             px,py=x[m],y[m]; c=np.zeros(px.shape,bool)
-            for (x0,y0),(x1,y1) in zip(q,np.roll(q,-1,0)):
-                if y0!=y1: c^=((y0>py)!=(y1>py))&(px<x0+(py-y0)*(x1-x0)/(y1-y0))
-            r=np.array(r); r[m]=np.where(c,z,r[m])
+            for q in Q:
+                for (x0,y0),(x1,y1) in zip(q,np.roll(q,-1,0)):
+                    if y0!=y1: c^=((y0>py)!=(y1>py))&(px<x0+(py-y0)*(x1-x0)/(y1-y0))
+            r=np.array(r); r[m]=np.where(c,z(px,py) if callable(z) else z,r[m])
         return r if x.ndim else float(r)
     def settle(s,cell=12.):
         """from here on heights are read off the triangles that are drawn, so that nothing floats over them or sinks in"""
         ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
+    def shore(s,l):
+        """a 30 m surface model smears a sea cliff over the rocks at its foot: outside a piece of land that ends in the sea the ground lies just above the water"""
+        o,c=l['far'].over,np.array(l['c'],float); q=(o['rings'][0]+c).astype(np.float32).reshape(-1,1,2); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
+        P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=np.array([cv2.pointPolygonTest(q,(float(x),float(y)),True)<45 for x,y in P_]); low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
+    def strand(s,q,up=1.4):
+        """a beach under a sea cliff, which a 30 m surface model has filled with the slope behind it"""
+        E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-20,q.max((0,1))+20
+        for i,j in zip(*np.nonzero((E>lo[0])&(E<hi[0])&(N>lo[1])&(N<hi[1]))):
+            if cv2.pointPolygonTest(q,(float(s.ax[i]),float(s.ax[j])),True)>-7: s.Z[i,j]=min(s.Z[i,j],up-s.z0)
+    def adopt(s,l):
+        """a landmark that is a piece of land: its feet are brought to the ground they meet, and heights inside its outline are read off it from here on"""
+        from scipy.interpolate import LinearNDInterpolator
+        o,c=l['far'].over,np.array(l['c'],float); V=l['far'].m['b'].v[0]; i=np.arange(len(V))%o['n']; e=2.
+        for p,w in zip((o['foot'],o['inner']),o['w']): V[:,2]+=w*(s.at(*(p[:,:2]+c).T,False)+.07-p[:,2])[i]
+        lo=V[:,:2].min(0)-e; f=LinearNDInterpolator(V[:,:2]+0,V[:,2]); X,Y=np.meshgrid(*(np.arange(a,b+e,e) for a,b in zip(lo,V[:,:2].max(0))),indexing='ij'); Z=np.nan_to_num(f(X,Y),nan=float(V[:,2].min())); s.over.append(([q+c for q in o['rings']],lambda x,y:map_coordinates(Z,[(x-c[0]-lo[0])/e,(y-c[1]-lo[1])/e],order=1,mode='nearest')))
     def water(s,gr,cover,sea=None):
         """water lies level: the surface model smears banks and sea cliffs over it, so every water cell takes the lowest height nearby"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); w=cover.at('water',E,N)>.5; m=cv2.boxFilter(gr.M['water'].astype(np.float32),-1,(max(3,int(s.step*gr.f)),)*2); i=((s.R-N)*gr.f).astype(int).clip(0,gr.hi-1); j=((E+s.R)*gr.f).astype(int).clip(0,gr.hi-1); w=np.where(np.maximum(np.abs(E),np.abs(N))<s.R,m[i,j]>.10,w)
@@ -269,6 +285,13 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def scrub(rel,gr,zones,seed=17):
+    """bushes and low trees on open land, as trees that stand by themselves: [outline or x, y, r; number; size; leaf; steepest slope]"""
+    r=np.random.default_rng(seed); out=[]
+    for z,n,size,leaf,*st in zones:
+        q=circle(*z) if len(z)==3 and np.ndim(z)==1 else np.asarray(z,float); lo,hi=q.min(0),q.max(0); p=r.uniform(lo,hi,(int(n*3*np.prod(hi-lo)/max(abs(area(q)),1))+9,2)); a=map_coordinates(gaussian_filter(r.random((64,64)),1.6),((p-lo)/(hi-lo)*63).T,order=1); p=p[(a>np.quantile(a,.33))&np.array([cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0 for x,y in p])]
+        sl=np.hypot(rel.at(p[:,0]+1.5,p[:,1])-rel.at(p[:,0]-1.5,p[:,1]),rel.at(p[:,0],p[:,1]+1.5)-rel.at(p[:,0],p[:,1]-1.5))/3; i=((gr.R-p[:,1])*gr.f).astype(int).clip(0,gr.hi-1); j=((p[:,0]+gr.R)*gr.f).astype(int).clip(0,gr.hi-1); ok=(sl<(st[0] if st else 1.2))&(gr.M['lane'][i,j]==0)&(gr.M['paved'][i,j]==0)&(gr.M['water'][i,j]==0)&(gr.M['road'][i,j]==0); out+=[[float(x),float(y),leaf,float(size*k)] for (x,y),k in zip(p[ok][:n],r.uniform(.6,1.35,n))]
+    return out
 def infill(gr,cover,R,rings,avoid=(),cap=None,seed=21,large=()):
     """ordinary low buildings for built-up blocks where the map has streets but few outlines. They stand for the missing ones and carry no name. large: outlines of big or tall buildings, whose open grounds stay open"""
     if cover is None: return []
@@ -304,7 +327,7 @@ def outcrops(S,rel,gr,R,rings,seed=4):
         for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.6
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*f_*16).astype(np.int32)]; [cv2.fillPoly(gr.M[k],z,v,cv2.LINE_8,4) for k,v in(('green',0),('forest',0),('meadow',0),('soil',1))]
     gr.planes()
-def reef(S,rel,gr,R,rings,seed=6,cell=1.05):
+def reef(S,rel,gr,R,rings,seed=6,cell=1.05,mat='searock'):
     """shore rock broken along its joints: blocks of two sizes, each with its own height and tilt, sinking into the water at the rim. The outline comes from the coastline, the blocks are not surveyed"""
     from landmarks import field
     from scipy.spatial import cKDTree
@@ -314,16 +337,16 @@ def reef(S,rel,gr,R,rings,seed=6,cell=1.05):
         if a<20: continue
         P_=[r.uniform(lo,hi,(max(3,int(np.prod(hi-lo)/s)),2)) for s in(46.,7.5)]; K=[cKDTree(p) for p in P_]; up=[r.normal(0,1,len(p)) for p in P_]; tilt=[r.normal(0,1,(len(p),2)) for p in P_]
         def f(t,X,Y,D):
-            z=rel.at(X,Y); e=np.clip(D/6.5,0,1)**.7; c=np.c_[X.ravel(),Y.ravel()]; h=0
+            z=rel.at(X,Y,not rel.over); z=np.minimum(z,.8-rel.z0) if rel.over and gr.sea else z; e=np.clip(D/6.5,0,1)**.7; c=np.c_[X.ravel(),Y.ravel()]; h=0
             for k,p,u,g,w,sl,gap in zip(K,P_,up,tilt,(.95,.42),(.10,.16),(1.1,.38)): d,i=k.query(c,2); o=c-p[i[:,0]]; h=h+w*u[i[:,0]]+sl*(g[i[:,0]]*o).sum(1)-w*.8*np.clip(1-(d[:,1]-d[:,0])/gap,0,1)
             return z-.9*(1-e)+e*np.maximum(.3,1.25+np.reshape(h,X.shape))
-        q=q+[1e-3,0]; m=field(q,cell,f,'searock',-9999.); m.sm=[False]*len(m.sm)
+        q=q+[1e-3,0]; m=field(q,cell,f,mat,-9999.); m.sm=[False]*len(m.sm)
         for p in m.v: k=p[:,2]!=-9999.; p[k]+=r.uniform(-.42,.42,(int(k.sum()),3))*[cell,cell,.12]   # the grid must not show in the breaks
         for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.8
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
         for k,v in(('green',0),('forest',0),('meadow',0),('paved',0),('soil',1)): gr.M[k][land_>0]=v
     gr.planes()
-def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
+def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,high=True):
     """simplified buildings on built-up land outside the detailed square"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
@@ -336,7 +359,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200):
         if len(keep)>=n: break
     keep=np.array(keep,int)
     if not len(keep): return 0
-    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
+    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if high else np.where(k>2,1,k); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
     for v in range(5):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])

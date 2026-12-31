@@ -308,6 +308,30 @@ def outcrop(l=14.,d=9.,h=2.4,seed=2,cut=True):
     for _ in range(4): t=r.uniform(0,np.pi); s=x*np.cos(t)+y*np.sin(t)-r.uniform(-.28,.28)*l; z+=np.where(s>0,.07,-.05)*np.clip((1-R)*4,0,1); z-=.10*np.exp(-(s/.22)**2)*np.clip((1-R)*4,0,1)
     if cut: z-=.16*np.exp(-((y-.35*np.sin(x*.5))/.28)**2)*np.clip((1-R)*3,0,1)
     grid(g,np.stack([x,y,z*h-.35],-1),I['stone'],smooth=True,flip=False); return S,None,[]
+def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2.):
+    """walk laid over the land: a surface on the ground, or with rail a stepped timber way on posts with a railing on both sides"""
+    from sights import run,slab,parapet,rod
+    from scipy.ndimage import gaussian_filter1d
+    g=S.g('trail'); s,C,d,N=run(line,2.2); e=lambda k:rel.at(*(C[:,:2]+N[:,:2]*w*k).T)
+    if not rail:
+        P_=np.stack([np.c_[C[:,:2]+N[:,:2]*w*k,e(k)+up*(1 if abs(k)<.49 else -.6)] for k in(-.5,-.42,0,.42,.5)],1); grid(g,P_,I[mat],smooth=True,flip=True); return
+    z=np.max([e(k) for k in(-.5,0,.5)],0); z=np.maximum(gaussian_filter1d(z,ease),z-.25)+.35; C[:,2]=z; A,B=C+N*w/2,C-N*w/2; V=[];F=[]
+    for i in range(len(C)-1):   # each length is cut into level treads with a face under the edge
+        n=int(np.clip(round(abs(z[i+1]-z[i])/.3),1,5)); t=np.linspace(0,1,n+1)
+        for u,v in zip(t[:-1],t[1:]): h=max(z[i]+(z[i+1]-z[i])*u,z[i]+(z[i+1]-z[i])*v); lo=u if z[i+1]>z[i] else v; p=lambda q,k:np.r_[(q[i]+(q[i+1]-q[i])*k)[:2],h]; dn=np.array([0,0,.42]); o=len(V); V+=[p(A,u),p(B,u),p(B,v),p(A,v),p(A,lo)-dn,p(B,lo)-dn,p(A,lo),p(B,lo)]; F+=[[o,o+1,o+2,o+3],[o+4,o+5,o+7,o+6] if lo==u else [o+5,o+4,o+6,o+7]]
+    g.add(np.array(V),F,None,I[mat],.5)
+    for k in(-1,1):
+        E=C+N*k*(w/2-.05); parapet(g,E,rail,rails,1,(1.,.55),.05,3); q=np.stack([E-[0,0,.55],E-[0,0,.05]],1); grid(g,q,I[mat],smooth=False,flip=k<0)
+
+def bed(S,rel,q,mat,cell=3.,up=.14,swell=0.,seed=8):
+    """loose ground of another kind inside an outline: beach sand, cinder, shingle. It follows the land and thins out at its edge"""
+    from landmarks import field
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    w=gaussian_filter(np.random.default_rng(seed).normal(size=(64,64)),1.2,mode='wrap'); w/=w.std(); q=np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)
+    m=field(q,cell,lambda t,X,Y,D:rel.at(X,Y)+up*np.clip(D/cell,0,1)+swell*np.clip(D/6,0,1)*map_coordinates(w,[(X/7)%63,(Y/7)%63],order=1,mode='wrap'),mat,-9999.)
+    for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-.25
+    S.g('beds').merge(m,np.eye(4))
+
 MAKE=dict(red_gate=red_gate,dismount=dismount,tower9=tower9,stele=stele,lion_lantern=lion_lantern,lotus_basin=lotus_basin,iron_pole=iron_pole,ordination=ordination,alms_bowl=alms_bowl,footing=footing,stairs=stairs,lantern=lantern,flagstones=flagstones,stupa=stupa,cross_pillar=cross_pillar,outcrop=outcrop,spirit_way=spirit_way,tower8=tower8,observatory=observatory,windstone=windstone,placenta=placenta,straw=straw,awning=awning,stone_gate=stone_gate,boulder=boulder,bridge=bridge,footbridge=footbridge,chimney=chimney,screen=screen,steps_garden=steps_garden,ranks=ranks,haetae=haetae,court=court)
 # ------------------------------------------------------------------ ponds and channels cut into the ground
 def shore(S,rel,cuts,zones,seed=5):
@@ -358,9 +382,9 @@ def basins(d,RG,R,rel,inside):
 def ground(S,rel,R,cuts,cell=12.):
     """the ground sheet with the ponds and channels cut out of it exactly along their outlines and laid in below"""
     n=int(2*R/cell)+1; ax=np.linspace(-R,R,n); X,Y=np.meshgrid(ax,ax,indexing='ij'); Z=rel.at(X,Y,False); cuts=[*cuts,*((q,[],0.,z,True) for q,z in rel.decks)]; g=S.g('ground'); m=I['ground']
-    if not cuts: grid(g,np.stack([X,Y,Z],-1),m,uv=np.stack([X,Y],-1)*0); return
+    if not cuts and not rel.over: grid(g,np.stack([X,Y,Z],-1),m,uv=np.stack([X,Y],-1)*0); return
     from shapely.geometry import Polygon, box as rect; from shapely.ops import unary_union; from shapely.prepared import prep
-    pond=S.g('pond'); P_=[(Polygon(q,h).buffer(0),(lambda v,lv=lv,dp=dp:lv(v)-dp) if callable(lv) else lv-dp,g if dry else pond,m if dry else I['water']) for q,h,dp,lv,dry in cuts]; U=unary_union([p[0] for p in P_]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
+    pond=S.g('pond'); P_=[(Polygon(q,h).buffer(0),(lambda v,lv=lv,dp=dp:lv(v)-dp) if callable(lv) else lv-dp,g if dry else pond,m if dry else I['water']) for q,h,dp,lv,dry in cuts]; U=unary_union([p[0] for p in P_]+[Polygon(q[0],q[1:]).buffer(0) for q,_ in rel.over]); pu=prep(U); V=np.stack([X,Y,Z],-1).reshape(-1,3); F=[]; e=ax[1]-ax[0]
     def lay(p,z,g=g,m=m):
         for q in getattr(p,'geoms',[p]):
             if q.geom_type!='Polygon' or q.area<1e-3: continue
