@@ -394,7 +394,7 @@ def basins(d,RG,R,rel,inside):
                 if q is None: continue   # a neighbouring site shows only part of the precinct
                 q=q if 'keep' not in c else q[c['keep'][0]:c['keep'][1]]; bed=course(rel,q); q=np.array(LineString(q).simplify(.6).buffer(c['w']/2,cap_style='flat',join_style='mitre').exterior.coords)[:-1]
             else: q=np.array(c['ring'],float)+r['o']; bed=None
-            if np.abs(q).max()<R-5: out.append([q,[],c.get('depth',1.6),c.get('dry',False),bed])
+            if np.abs(q).max()<R-5: out.append([q,[np.array(h,float)+r['o'] for h in c.get('holes',[])],c.get('depth',1.6),c.get('dry',False),bed])
     done=[]
     for q,h,dp,dry,*bed in out:
         if any(np.hypot(*(q.mean(0)-p[0].mean(0)))<2 for p in done): continue

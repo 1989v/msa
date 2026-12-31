@@ -679,9 +679,131 @@ def tiered_museum(ring,tiers,centre=(0.,0.),h=4.6,porch=(23.,7.),wall='fieldston
 def cavemouth(w=9.,h=7.):
     """tunnel entrance in a masonry wall"""
     import landmarks as L; S=H.Scene(); g=S.g('b'); W=np.array([(-w*1.4,-1),(w*1.4,-1),(w*1.4,h*1.25),(w*.7,h*1.55),(-w*.7,h*1.55),(-w*1.4,h*1.25)]); extrude(g,W,3.,I['ashlar'],T=T((0,1.5,0))); extrude(g,L.arch(w*.72,h*.94)*[1.12,1.06],3.1,I['granite'],T=T((0,1.4,0))); extrude(g,L.arch(w*.72,h*.94),3.3,I['dark'],T=T((0,1.35,0))); return S,None,[]
+def cottage(w=14.,d=9.,h=3.5,rise=None,wall='stucco',trim='blue',roof='roof_grey',cloth_=('white','yellow'),turret='',gables=1,dormers=2,arched=False,seed=1):
+    """storybook shop of one storey under a steep roof: gabled porch with trim boards, shop windows, dormers, an awning and perhaps a round turret (its roof colour)"""
+    import landmarks as L; S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); rise=rise or d*.36; TR=lambda q,W=None:box(g,q[0],q[1],0,I[trim],T=W)
+    box(g,(0,0,h/2-.6),(w,d,h+1.2),0,I[wall]); box(g,(0,0,-.35),(w+.24,d+.24,1.5),0,I['stone']); L.pitched(g,w,d,h,rise,roof,.55); k=rise/(d/2)
+    ribs=lambda W,l,dd,z,ri: [rod(g,(W@np.r_[x,s_*(dd/2+.5),z-.5*ri/(dd/2)+.03,1])[:3],(W@np.r_[x,s_*.05,z+ri+.02,1])[:3],.05,roof,4) for x in np.arange(-l/2-.2,l/2+.3,.42) for s_ in(-1,1)]; ribs(np.eye(4),w,d,h,rise)
+    for e in(-1,1):
+        g.add([(e*w/2,-d/2,h),(e*w/2,d/2,h),(e*w/2,0,h+rise)],[[0,1,2] if e>0 else [0,2,1]],[[(0,0),(d,0),(d/2,rise)]],I[wall]); [beam(g,np.eye(4),(e*(w/2+.36),s_*(d/2+.52),h-.52*k),(e*(w/2+.36),0,h+rise),.20,trim) for s_ in(-1,1)]; rod(g,(e*(w/2+.03),0,h+.2),(e*(w/2+.03),0,h+rise-.1),.09,trim,4); rod(g,(e*(w/2+.03),-d*.22,h+rise*.5),(e*(w/2+.03),d*.22,h+rise*.5),.09,trim,4)
+        box(g,(e*w*.32,d*.22,h+rise*.78),(.75,.75,1.7),0,I['brickred']); box(g,(e*w*.32,d*.22,h+rise*.78+.9),(.95,.95,.16),0,I['stone'])
+    box(g,(0,0,h-.06),(w+.10,d+.10,.18),0,I[trim]); [box(g,(a*w/2,b*d/2,h/2),(.30,.30,h),0,I[trim]) for a in(-1,1) for b in(-1,1)]
+    def glazed(W,x,y,z,a,b,n=3):
+        box(g,(x,y,z),(a+.26,.16,b+.26),0,I[trim],T=W); box(g,(x,y-.05,z),(a,.16,b),0,I['glass'],T=W); [box(g,(x+a*(i/n-.5),y-.10,z),(.07,.12,b),0,I['white'],T=W) for i in range(1,n)]; box(g,(x,y-.10,z+b*.18),(a,.12,.07),0,I['white'],T=W); box(g,(x,y-.16,z-b/2-.16),(a+.4,.34,.10),0,I['stone'],T=W)
+        if arched: m=M(); t=np.linspace(0,np.pi,9); extrude(m,np.c_[(a/2+.13)*np.cos(t),(a/2+.13)*np.sin(t)*.62],.16,I[trim]); extrude(m,np.c_[a/2*np.cos(t),a/2*np.sin(t)*.55],.24,I['glass']); g.merge(m,W@T((x,y,z+b/2+.08)))
+    for sd,l,o in((0,w,d),(np.pi,w,d),(np.pi/2,d,w),(-np.pi/2,d,w)):
+        W=T(rz=sd); n=max(2,int(l/3.3)); 
+        for i in range(n):
+            x=(i+.5-n/2)*l/n
+            if sd==0 and any(abs(x-c)<2.5 for c in [(j+.5-gables/2)*w/gables for j in range(gables)]): continue
+            glazed(W,x,-o/2-.02,1.62,min(2.3,l/n-.75),1.45); i and box(g,((i-n/2)*l/n,-o/2-.02,h/2),(.18,.12,h),0,I[trim],T=W)
+    for j in range(gables):   # porch: a gable of its own that stands out of the front and cuts into the roof
+        c=(j+.5-gables/2)*w/gables; gw=min(5.6,w/gables*.62); gr=gw*.62; dp=(gr+.35)/k+.9; y0=-d/2-.9; W=T((c,y0+dp/2,0),rz=np.pi/2); box(g,(c,y0+dp/2,h/2),(gw,dp,h+.6),0,I[wall]); L.pitched(g,dp,gw,h+.35,gr,roof,.5,W); ribs(W,dp-.6,gw,h+.35,gr); g.add([(c-gw/2,y0-.01,h+.3),(c+gw/2,y0-.01,h+.3),(c,y0-.01,h+.35+gr)],[[0,1,2]],[[(0,0),(gw,0),(gw/2,gr)]],I[wall])
+        for e in(-1,1): beam(g,np.eye(4),(c+e*(gw/2+.45),y0-.34,h+.35-.5*gr/(gw/2)),(c,y0-.34,h+.35+gr),.26,trim); box(g,(c+e*gw/2,y0,h/2),(.28,.28,h+.3),0,I[trim])
+        m=M(); lathe(m,[(.42,0),(.42,.12)],16,I[trim]); lathe(m,[(.30,.12),(.30,.16)],16,I['glass']); g.merge(m,frame((c,y0-.02,h+.35+gr*.42),(1,0,0),(0,0,1),(0,-1,0))); glazed(np.eye(4),c,y0-.02,1.30,min(3.2,gw-1.),2.35,4)
+        n=9; aw=gw+.3; [face(g,[[(c-aw/2+aw*i/n,y0-.1,h-.35),(c-aw/2+aw*(i+1)/n,y0-.1,h-.35)],[(c-aw/2+aw*i/n,y0-1.5,h-.95),(c-aw/2+aw*(i+1)/n,y0-1.5,h-.95)],[(c-aw/2+aw*i/n,y0-1.52,h-1.2),(c-aw/2+aw*(i+1)/n,y0-1.52,h-1.2)]],cloth_[i%2],(0,-1,1)) for i in range(n)]
+    for i in range(dormers):
+        x=w*(-.36+.72*i/max(1,dormers-1)) if dormers>1 else -w*.3; yy=-d*.27; z=h+rise*.40; W=T((x,yy,0)); box(g,(x,yy,z+.3),(1.5,1.7,1.5),0,I[wall]); L.pitched(g,2.0,1.5,z+1.05,.85,roof,.28,W@T((0,.2,0),rz=np.pi/2)); glazed(W,0,-.86,z+.45,.85,.85,2)
+    if turret:
+        c=(w/2-.4,-d/2+.6,0); lathe(g,[(1.9,-1),(1.85,h+1.6),(2.15,h+1.8),(2.15,h+2.2),(1.75,h+2.3),(1.75,h+4.1),(2.3,h+4.2)],20,I[wall],c=c); lathe(g,[(2.35,h+4.15),(1.1,h+6.3),(.05,h+8.2)],20,I[turret],c=c); [box(g,(0,-1.80,h+3.2),(.7,.16,1.0),0,I['glass'],T=T(c,rz=a)) for a in np.arange(6)*np.pi/3]; [lathe(g,[(1.93,z),(1.98,z+.1),(1.93,z+.2)],20,I[trim],c=c) for z in(.4,h*.5,h)]
+    return S,None,[]
+def cloth(g,a,b,drop,mat,r,sway=.18):
+    """strip of cloth hung between two points of a pole or a line: a to b is its upper edge, drop its length"""
+    a,b=np.asarray(a,float),np.asarray(b,float); u=(b-a)/np.linalg.norm(b-a); n=np.cross(u,UP); ph=r.random()*6; V,U_=np.linspace(0,1,8),np.linspace(0,1,5)
+    P_=np.array([[a+(b-a)*k-UP*drop*v+n*sway*np.sin(ph+v*4.2+k*2.2)*v**.7*(1+drop*.12) for k in U_] for v in V]); face(g,P_,mat,n); face(g,P_-n*.015,mat,-n)
+FLAGS=('orangered','yellow','blue','pink','green','white','purple')
+def trestle(l=40.,w=3.6,deep=3.6,rise=.35,step=3.6,poles=8,seed=3):
+    """timber bridge along y on crossed trestles, with a railing and tall poles that carry coloured cloths"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); Y=np.linspace(-l/2,l/2,max(3,int(l/1.2))); z=lambda y:.25+rise*(1-(2*y/l)**2); m='timber'
+    for a,b in zip(Y[:-1],Y[1:]): box(g,(0,(a+b)/2,z((a+b)/2)-.06),(w,(b-a)*.985,.12),0,I[m],r.random())
+    for x in(-w*.38,0,w*.38): [rod(g,(x,a,z(a)-.28),(x,b,z(b)-.28),.16,m,6) for a,b in zip(Y[:-1:2],Y[2::2])]
+    for y in np.arange(-l/2+step*.6,l/2-step*.4,step):
+        for s_ in(-1,1): rod(g,(s_*w*.40,y,z(y)-.2),(s_*w*.52,y,-deep),.13,m,7)
+        rod(g,(0,y,z(y)-.2),(0,y,-deep),.12,m,7); rod(g,(-w*.55,y,z(y)-.42),(w*.55,y,z(y)-.42),.13,m,6); rod(g,(-w*.46,y+.1,z(y)-.6),(w*.50,y+.1,-deep*.62),.07,m,5); rod(g,(w*.46,y-.1,z(y)-.6),(-w*.50,y-.1,-deep*.62),.07,m,5)
+    for s_ in(-1,1):
+        q=np.arange(-l/2,l/2+.1,1.5); [box(g,(s_*(w/2-.08),y,z(y)+.5),(.12,.12,1.05),0,I[m]) for y in q]
+        for h_,t_ in((1.0,.055),(.62,.035),(.28,.035)): [rod(g,(s_*(w/2-.08),a,z(a)+h_),(s_*(w/2-.08),b,z(b)+h_),t_,m,6) for a,b in zip(q[:-1],q[1:])]
+        for i,y in enumerate(np.linspace(-l/2+1.2,l/2-1.2,poles)):
+            x=s_*(w/2+.22); rod(g,(x,y,z(y)-1.),(x,y,7.4),.06,m,6); rod(g,(x,y-1.0,6.7),(x,y+1.0,6.7),.035,m,5)
+            for e in(-1,1): c=FLAGS[(i*2+(e>0)+(s_>0)*3)%7]; k=FLAGS[(i*2+(e>0)+(s_>0)*3+2)%7]; cloth(g,(x,y+e*.95,6.66),(x,y+e*.35,6.66),.75,c,r,.08); cloth(g,(x,y+e*.95,5.93),(x,y+e*.35,5.93),.75,k,r,.08)
+    return S,None,[]
+def streamers(at,h=7.5,drop=5.4,w=1.1,seed=5):
+    """long dyed cloths hung from tall poles: [x, y, z of the foot, turn in degrees]"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for i,(x,y,z,t) in enumerate(at):
+        c,s_=np.cos(np.radians(t)),np.sin(np.radians(t)); k=r.uniform(.85,1.1); rod(g,(x,y,z-.4),(x,y,z+h*k),.07,'timber',6); rod(g,(x,y,z+h*k-.15),(x+c*(w+.25),y+s_*(w+.25),z+h*k-.15),.04,'timber',5); cloth(g,(x+c*.12,y+s_*.12,z+h*k-.2),(x+c*(w+.12),y+s_*(w+.12),z+h*k-.2),drop*k,FLAGS[i%7],r,.34)
+    return S,None,[]
+def tables(nx=8,ny=4,dx=3.4,dy=3.0,seed=4,off=()):
+    """yard of heavy timber tables with benches; `off` lists the places that stay empty"""
+    S=H.Scene(); r=np.random.default_rng(seed); m=M(); box(S.g('b'),(0,0,-.6),(nx*dx,ny*dy,.1),0,I['soil'])
+    for x in(-.28,0,.28): box(m,(x,0,.74),(.26,2.0,.07),0,I['pine'])
+    for y in(-.7,.7): box(m,(0,y,.36),(.62,.09,.72),0,I['timber'])
+    for x in(-.78,.78): box(m,(x,0,.43),(.30,1.9,.07),0,I['pine']); [box(m,(x,y,.2),(.24,.08,.42),0,I['timber']) for y in(-.7,.7)]
+    S.lib['table']=('m',m); S.put('table',[T(((i-(nx-1)/2)*dx+r.uniform(-.15,.15),(j-(ny-1)/2)*dy+r.uniform(-.15,.15),.03),rz=r.uniform(-.05,.05)) for i in range(nx) for j in range(ny) if [i,j] not in [list(o) for o in off]]); return S,None,[]
+def ropeswing(h=6.2,w=3.0):
+    """tall swing of two slanting timber posts with long ropes and a board"""
+    S=H.Scene(); g=S.g('b')
+    for s_ in(-1,1): [rod(g,(s_*(w/2+.5),e*1.3,-.3),(s_*w/2,0,h),.11,'timber',8) for e in(-1,1)]; rod(g,(s_*(w/2+.32),-.82,h*.36),(s_*(w/2+.32),.82,h*.36),.06,'timber',6); rod(g,(s_*.3,0,h),(s_*.26,-.35,.62),.025,'thatch',5)
+    rod(g,(-w/2-.5,0,h),(w/2+.5,0,h),.12,'timber',8); box(g,(0,-.35,.6),(.62,.24,.05),0,I['pine']); return S,None,[]
+def totems(at,h=6.4):
+    """carved and painted poles of the northwest coast of America: [x, y, z]"""
+    S=H.Scene(); g=S.g('b')
+    for n,(x,y,z) in enumerate(at):
+        for i,(c,rr,hh) in enumerate([('white',.42,1.0),('pine',.40,.9),('white',.44,1.1),('blackmetal',.40,.5),('pine',.42,1.0),('white',.40,1.2),('blackmetal',.44,.5)]): z0=z+sum([1.0,.9,1.1,.5,1.0,1.2,.5][:i]); lathe(g,[(rr*.94,0),(rr*1.04,hh*.25),(rr*1.04,hh*.7),(rr*.9,hh)],14,I[c],c=(x,y,z0)); [box(g,(x+e*rr*.42,y-rr*.94,z0+hh*.62),(.16,.10,.12),0,I['blackmetal' if c!='blackmetal' else 'white']) for e in(-1,1)]; hh>.6 and box(g,(x,y-rr*.98,z0+hh*.28),(.34,.12,.10),0,I['orangered'])
+        box(g,(x,y,z+4.6),(2.0,.16,.42),0,I['white']); [box(g,(x+e*.95,y,z+4.6),(.3,.18,.44),0,I['blackmetal']) for e in(-1,1)]
+    return S,None,[]
+def horse(saddle='orangered',coat='white'):
+    """horse of a carousel at the gallop, facing +x; the pole goes through its back"""
+    m=M(); ax=lambda x0,z0,x1,z1:frame((x0,0,z0),(0,1,0),(np.array([-(z1-z0),0,x1-x0])/np.hypot(x1-x0,z1-z0)),np.array([x1-x0,0,z1-z0])/np.hypot(x1-x0,z1-z0))
+    def limb(x0,z0,x1,z1,pr,mat=coat,y=0,sx=1.): q=M(); l=np.hypot(x1-x0,z1-z0); lathe(q,[(r_,u*l) for r_,u in pr],12,I[mat],sx=sx); W=ax(x0,z0,x1,z1); W[1,3]+=y; m.merge(q,W)
+    limb(-.62,-.02,.60,.06,((.02,0),(.17,.06),(.23,.24),(.20,.5),(.23,.76),(.16,.95),(.02,1.))); limb(.44,.04,.78,.60,((.17,0),(.13,.45),(.09,.95),(.03,1.)),sx=.7); limb(.70,.62,1.10,.40,((.06,0),(.11,.18),(.09,.45),(.06,.85),(.02,1.)),sx=.8)
+    for s_ in(-1,1):
+        limb(.46,-.02,.74,-.34,((.09,0),(.05,.9),(.03,1.)),y=s_*.12); limb(.74,-.32,.60,-.66,((.05,0),(.035,.8),(.05,.95),(.03,1.)),y=s_*.12); limb(-.48,-.02,-.62,-.36,((.11,0),(.055,.9),(.03,1.)),y=s_*.12); limb(-.62,-.34,-.92,-.58,((.05,0),(.035,.8),(.05,.95),(.03,1.)),y=s_*.12); limb(.72,.60,.70,.76,((.035,0),(.01,1.)),y=s_*.06)
+    limb(-.60,.08,-.90,-.30,((.05,0),(.09,.4),(.02,1.)),'yellow'); limb(.38,.24,.70,.74,((.05,0),(.07,.5),(.03,1.)),'yellow',sx=.4)
+    box(m,(-.04,0,.23),(.46,.36,.07),0,I[saddle]); box(m,(-.26,0,.30),(.09,.32,.16),0,I[saddle]); [box(m,(-.04,s_*.215,.05),(.36,.03,.32),0,I['goldleaf']) for s_ in(-1,1)]; return m
+def fairground(at,seed=6):
+    """small rides: [kind, x, y, z, turn in degrees, radius or length]. Kinds: carousel, chairs, pendulum, ship, drop, cups"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); C2=('white','orangered'); col=('orangered','yellow','blue','white','pink','green')
+    def tent(W,R,z,h,n=24,a='white',b='orangered',skirt=.7):
+        t=np.linspace(0,2*np.pi,n+1); ring=lambda q,zz:np.c_[q*np.cos(t),q*np.sin(t),t*0+zz]; A=[ring(R,z),ring(R*.55,z+h*.48),ring(R*.12,z+h)]
+        for i in range(n):
+            c=(a,b)[i%2]; P_=np.array([q[i:i+2] for q in A]); m=(t[i]+t[i+1])/2; tp=lambda q:(np.c_[q.reshape(-1,3),np.ones(q.size//3)]@W.T)[:,:3].reshape(q.shape); face(g,tp(P_),c,(np.cos(m)*.4,np.sin(m)*.4,1)); face(g,tp(np.array([A[0][i:i+2]-[0,0,skirt],A[0][i:i+2]])),(b,a)[i%2],(np.cos(m),np.sin(m),0))
+        face(g,(np.c_[np.array([ring(R,z-.05),ring(.1,z-.05)]).reshape(-1,3),np.ones(2*n+2)]@W.T)[:,:3].reshape(2,n+1,3),'white',(0,0,-1))
+    for kind,x,y,z,tu,R in at:
+        W=T((x,y,z),rz=np.radians(tu)); pt=lambda *q:(W@np.r_[q,1])[:3]
+        if kind=='carousel':
+            m=M(); lathe(m,[(R,0),(R,.45)],32,I['white']); lathe(m,[(1.1,.45),(1.1,4.2)],16,I['goldleaf']); g.merge(m,W); t=np.linspace(0,2*np.pi,33); rg=lambda q,z_:np.array([pt(q*np.cos(v),q*np.sin(v),z_) for v in t])
+            for n,(q0,z0,q1,z1,c) in enumerate(((R+.5,4.7,R+.5,4.95,'goldleaf'),(R+.5,4.95,R+.5,6.15,'white'),(R+.62,6.15,R+.62,6.45,'blue'),(R+.62,6.45,1.,7.6,'white'),(1.1,4.7,R+.5,4.7,'yellow'),(R+1.3,-.4,R+1.3,.34,'yellow'))): cc=np.stack([np.cos(t[:-1]),np.sin(t[:-1]),0*t[:-1]],1); Q=np.array([rg(q0,z0),rg(q1,z1)]); [face(g,Q[:,m_:m_+2],c,((0,0,1) if n==3 else (0,0,-1) if n==4 else W[:3,:3]@cc[m_])) for m_ in range(32)]
+            [face(g,np.array([rg(R+1.3,.34),rg(R*.98,.46)])[:,m_:m_+2],'yellow',UP) for m_ in range(32)]
+            for m_ in range(12): a=2*np.pi*m_/12; lathe(g,[(.24,0),(.24,.3),(.16,.42),(.16,4.3),(.26,4.5),(.26,4.75)],10,I[('yellow','blue')[m_%2]],c=pt((R+.35)*np.cos(a),(R+.35)*np.sin(a),.2)); lathe(g,[(.16,0),(.20,.2),(.05,.5),(0,1.)],8,I['goldleaf'],c=pt((R+.6)*np.cos(a),(R+.6)*np.sin(a),6.45)); box(g,(R+.52,0,5.55),(.10,1.5,.85),0,I[('pink','orangered','green','purple')[m_%4]],T=W@T(rz=a+np.pi/12))
+            for k,(q,n) in enumerate(((R*.82,16),(R*.55,11))):
+                for i in range(n):
+                    a=2*np.pi*(i+.5*k)/n; b=1.15+.32*np.sin(i*2.1); V=W@T((q*np.cos(a),q*np.sin(a),b),rz=a+np.pi/2); p2=lambda *e:(V@np.r_[e,1])[:3]; rod(g,p2(0,0,-b+.45),p2(0,0,4.7-b),.035,'goldleaf',6); g.merge(horse(col[(i*3+k)%6],'white' if i%3 else 'pine'),V)
+        elif kind=='chairs':
+            m=M(); lathe(m,[(R*.62,0),(R*.62,.35)],28,I['blue']); lathe(m,[(.8,.35),(.55,6.4)],14,I['white']); g.merge(m,W); tent(W,R*.7,6.6,1.5,20,'yellow','blue',.8)
+            for i in range(20): a=2*np.pi*i/20; p,q=pt(R*.66*np.cos(a),R*.66*np.sin(a),6.5),pt(R*.86*np.cos(a),R*.86*np.sin(a),2.6); rod(g,p,q,.02,'steel',4); box(g,q-UP*.1,(.5,.5,.08),0,I[col[i%6]]); box(g,q+UP*.2,(.5,.08,.5),0,I[col[i%6]])
+        elif kind=='pendulum':
+            for s_ in(-1,1): [rod(g,pt(e_*R*.55,s_*2.6,0),pt(0,s_*2.2,R),.34,'orangered' if e_>0 else 'yellow',10) for e_ in(-1,1)]; lathe_=M(); lathe(lathe_,[(1.1,0),(1.1,.5)],18,I['yellow']); g.merge(lathe_,W@frame((0,s_*2.45,R),(1,0,0),(0,0,-1),(0,1,0)))
+            a=.85; q=lambda l,y_=0:pt(np.sin(a)*l,y_,R-np.cos(a)*l); rod(g,pt(0,-2.4,R),pt(0,2.4,R),.42,'steel',12); rod(g,q(-R*.22),q(R*.68),.42,'orangered',12); m=M(); lathe(m,[(.4,-.5),(1.2,-.3),(1.2,.3),(.4,.5)],18,I['yellow']); u_=np.array([np.cos(a),0,np.sin(a)]); n_=np.array([np.sin(a),0,-np.cos(a)]); g.merge(m,W@frame((np.sin(a)*R*.70,0,R-np.cos(a)*R*.70),u_,np.cross(n_,u_),n_))
+            for i in range(16): b=2*np.pi*i/16; o_=np.array([np.sin(a)*R*.70,0,R-np.cos(a)*R*.70]); v=u_*np.cos(b)+np.array([0,1,0])*np.sin(b); rod(g,pt(*(o_+v)),pt(*(o_+v*2.3)),.10,'steel',5); box(g,(0,0,0),(.62,.62,.95),0,I['blackmetal'],T=W@frame(o_+v*2.4-n_*.2,np.cross(n_,v),v,n_)); box(g,(0,.18,0),(.40,.40,.8),0,I[col[i%6]],T=W@frame(o_+v*2.4-n_*.2,np.cross(n_,v),v,n_))
+            box(g,(0,0,.12),(R*1.5,8.4,.5),0,I['steel'],T=W); parapet(g,np.array([pt(*v,.36) for v in((-R*.8,-4.4),(R*.8,-4.4),(R*.8,4.4),(-R*.8,4.4),(-R*.8,-4.4))]),1.1,'yellow',1,(1.,.5))
+        elif kind=='ship':
+            u=np.linspace(-1,1,13); f=lambda v,s_,k:(v*R,s_*1.35*(1-abs(v)**3*.55)*k,1.5+R*.34*abs(v)**2.2+(1.15 if k==1 else 0)); tr=lambda q:(np.c_[q.reshape(-1,3),np.ones(q.size//3)]@W.T)[:,:3].reshape(q.shape)
+            for s_ in(-1,1): face(g,tr(np.array([[f(v,s_,.5) for v in u],[f(v,s_,1) for v in u]])),'wood',tuple(W[:3,1]*s_-UP*.3)); face(g,tr(np.array([[f(v,s_,1) for v in u],[np.array(f(v,s_,1))+[0,0,.28] for v in u]])),'goldleaf',tuple(W[:3,1]*s_)); [rod(g,pt(e*R*.42,s_*2.3,0),pt(0,s_*2.0,R*1.75),.26,'white',10) for e in(-1,1)]; [rod(g,pt(e*R*.42,s_*1.1,2.6),pt(0,s_*.9,R*1.72),.09,'steel',6) for e in(-1,1)]
+            face(g,tr(np.array([[f(v,-1,.5) for v in u],[f(v,1,.5) for v in u]])),'wood',(0,0,-1)); face(g,tr(np.array([[np.array(f(v,s_,.92))+[0,0,.75] for v in u] for s_ in(-1,1)])),'wood',UP); rod(g,pt(0,-2.3,R*1.73),pt(0,2.3,R*1.73),.24,'steel',10); [box(g,(e*R*.1*k,0,2.6+R*.34*(.1*k)**2.2),(.16,2.0,.7),0,I['yellow'],T=W) for e in(-1,1) for k in range(2,8,2)]
+            [box(g,(e*(R+.2),0,2.4+R*.42),(.5,.34,1.6),0,I['goldleaf'],T=W) for e in(-1,1)]; [rod(g,pt(e*R*.9,0,2.2+R*.3),pt(e*R*.9,0,5.4+R*.3),.07,'wood',6) for e in(-1,1)]; box(g,(0,0,.3),(R*1.7,3.4,.7),0,I['pine'],T=W)
+        elif kind=='drop':
+            [rod(g,pt(a,b,0),pt(a,b,R),.22,'steel',8) for a in(-.55,.55) for b in(-.55,.55)]; [box(g,(0,0,q),(1.5,1.5,.14),0,I['white'],T=W) for q in np.arange(1.2,R,1.5)]; z_=R*.46; m=M(); lathe(m,[(1.0,z_-.5),(1.9,z_-.3),(1.9,z_+.2),(1.0,z_+.3)],18,I['purple']); lathe(m,[(.9,z_+1.9),(3.4,z_+2.5),(3.4,z_+2.6),(.9,z_+2.4)],22,I['white']); lathe(m,[(2.9,0),(2.9,.6),(1.1,.7)],22,I['blue']); g.merge(m,W); [rod(g,pt(.9*np.cos(a),.9*np.sin(a),z_+2.2),pt(3.4*np.cos(a),3.4*np.sin(a),z_+2.62),.05,'goldleaf',4) for a in np.arange(12)*np.pi/6]
+            for i in range(16): V=W@T((0,0,z_),rz=2*np.pi*i/16); box(g,(2.35,0,.1),(.55,.62,1.15),0,I['purple'],T=V); box(g,(2.6,0,-.15),(.5,.5,.45),0,I['blackmetal'],T=V)
+            for z0,q in((R,1.1),(R+.9,1.5),(R+1.8,1.75),(R+2.6,1.7)): P_=[pt(q*np.cos(a),q*np.sin(a),z0) for a in np.linspace(0,2*np.pi,17)]; [rod(g,a,b,.06,'orangered',5) for a,b in zip(P_[:-1],P_[1:])]
+            [rod(g,pt(1.1*np.cos(a),1.1*np.sin(a),R),pt(1.7*np.cos(a),1.7*np.sin(a),R+2.6),.05,'orangered',4) for a in np.arange(8)*np.pi/4]
+        elif kind=='cups':
+            m=M(); lathe(m,[(R,0),(R,.35)],32,I['purple']); g.merge(m,W); lathe(g,[(.25,.3),(.7,.6),(.75,1.5),(.35,1.9),(.1,2.3)],16,I['white'],c=pt(0,0,0))
+            for i in range(7): a=2*np.pi*i/7; lathe(g,[(.5,.38),(.95,.62),(1.12,1.25),(1.06,1.28),(.9,.75)],18,I[col[i%6]],c=pt(R*.68*np.cos(a),R*.68*np.sin(a),0))
+    return S,None,[]
 def windmill(h=9.):
     """timber mill on a pasture"""
     S=H.Scene(); g=S.g('b'); lathe(g,[(2.4,-.6),(1.6,h*.72)],8,I['pine'],smooth=False); lathe(g,[(1.9,h*.72),(.1,h)],8,I['tile'],smooth=False); [box(g,(0,-2.0,h*.7),(.5,.5,.5),0,I['wood'])]
     for k in range(4): W=T((0,-2.35,h*.7))@frame((0,0,0),(np.cos(k*np.pi/2+.4),0,np.sin(k*np.pi/2+.4)),(0,1,0),(-np.sin(k*np.pi/2+.4),0,np.cos(k*np.pi/2+.4))); box(g,(0,0,2.4),(.14,.12,4.6),0,I['pine'],T=W); [box(g,(.5,0,z),(.9,.05,.07),0,I['white'],T=W) for z in np.arange(1.2,4.6,.4)]
     return S,None,[]
-MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','lathe_x','wheel_')}
+MAKE={k:v for k,v in globals().items() if callable(v) and getattr(v,'__module__','')==__name__ and k not in('pt','rod','face','away','run','slab','parapet','mast','beam','tuft','lathe_x','wheel_','cloth','horse')}

@@ -242,13 +242,15 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     return Math.hypot(Math.max(0, u - e![0]), Math.max(0, w - e![1]), Math.max(0, from.y - c[2] - h));
   };
   /** Ponds cut into the ground are meshes of their own; other water is painted on the ground. */
+  /** Wet ground on a bank slopes. Only level ground carries a reflection. */
+  const lies = (x: number, z: number, reach: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => Math.abs(heightAt(x + a * reach, z + b * reach) - heightAt(x, z)) < 0.2);
   const wetPoints = () => {
     const points: Water['spots'] = [], steps = 72, side = (2 * radius) / steps;
     world.getObjectsByProperty('name', 'pond').forEach((object) => {
       const { geometry, matrixWorld } = object as THREE.Mesh, at = geometry.getAttribute('position'), index = geometry.getIndex(), corner = (i: number) => new THREE.Vector3().fromBufferAttribute(at, index ? index.getX(i) : i).applyMatrix4(matrixWorld);
       for (let i = 0; i < (index?.count ?? at.count); i += 3) { const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)], area = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2; points.push({ at: a.add(b).add(c).divideScalar(3), area }); }
     });
-    for (let i = 0; i < steps * steps; i++) { const u = ((i % steps) + 0.5) / steps, v = (Math.floor(i / steps) + 0.5) / steps, x = u * 2 * radius - radius, z = v * 2 * radius - radius; if (surface.wet(u, v)) points.push({ at: new THREE.Vector3(x, heightAt(x, z), z), area: side * side }); }
+    for (let i = 0; i < steps * steps; i++) { const u = ((i % steps) + 0.5) / steps, v = (Math.floor(i / steps) + 0.5) / steps, x = u * 2 * radius - radius, z = v * 2 * radius - radius; if (surface.wet(u, v) && lies(x, z, side / 2)) points.push({ at: new THREE.Vector3(x, heightAt(x, z), z), area: side * side }); }
     return points;
   };
   const v = header.view ?? [-0.32 * radius, -0.95 * radius, 0.42 * radius, 0, 0, 0];

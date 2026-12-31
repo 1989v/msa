@@ -272,12 +272,13 @@ def thin(o,X,gone):
     for v in range(5):
         w=np.nonzero(X[:,4]==v)[0]
         if len(w): o.inst[f'tree{v}']=o.inst[f'tree{v}'][~gone[w]]
-def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
-    """clumps of silver grass or reed on green ground inside the given outlines"""
+def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
+    """clumps of silver grass or reed on green ground inside the given outlines; fresh: green stalks of early summer"""
     r=np.random.default_rng(seed); m=M()
     for i in range(15):
         a=r.random()*6.28; b=np.array([np.cos(a),np.sin(a),0])*r.random()**.5*.75; h=r.uniform(1.25,1.95); l=np.array([np.cos(a+.6),np.sin(a+.6),0])*r.uniform(.12,.5); w=np.array([-np.sin(a),np.cos(a),0])*.075; c=b+l*.45+[0,0,h*.72]; e=b+l+[0,0,h]
         m.add([b-w,b+w,c+w*.8,c-w*.8],[[0,1,2,3]],[[(0,0),(.2,0),(.2,1),(0,1)]],I['reed'],r.uniform(.1,.5)); m.add([c-w*1.5,c+w*1.5,e],[[0,1,2]],[[(0,0),(.2,0),(.1,.6)]],I['reed'],r.uniform(.75,1.))
+    if fresh: m.mat=[np.full_like(np.asarray(q),I['culm']) for q in m.mat]
     S.lib['reed']=('m',m); z_=np.zeros((gr.hi,gr.hi),np.uint8); [cv2.fillPoly(z_,[np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*gr.f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in zones]
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
@@ -354,7 +355,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])
     return len(keep)
-WALLS=['heritage','fortress','plain','retaining','earth']
+WALLS=['heritage','fortress','plain','retaining','earth','field','straw']   # field: piled rough stones; straw: mud and stone under a straw coping
 def wall(occ,rows,rel,q,h,t,style,parapet=0,R=1e9,step=9.):
     """wall that follows the ground. record = [style, height dm, thickness cm, parapet dm, points, x0,y0,z0,dx,dy,dz,...] in decimetres"""
     q=np.asarray(q,float); P=[q[0]]
