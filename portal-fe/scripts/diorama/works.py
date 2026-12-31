@@ -554,37 +554,73 @@ def brushwood(paths,h=1.3,seed=4):
         for a,b,t0 in zip(c[:-1],c[1:],top):   # single twigs standing out of the bundle
             for _ in range(5): q=a+(b-a)*r.random(); o=r.normal(0,.05,2); z=t0*r.uniform(.9,1.18); beam(g,q+[*o,-.1],q+[*(o+r.normal(0,.05,2)),z],.022,.022,'pine')
     return S,N,[]
+def cobbles(w,h,seed=5,joint=.013):
+    """a stretch of fieldstones set in mud, w long and h high: round stones of 12 to 35 cm, no two alike, that stand 3 to 6 cm out of the face (y 0). Its two ends fit together"""
+    from scipy.spatial import Voronoi
+    from shapely.geometry import Polygon,box as rect
+    r=np.random.default_rng(seed); m=M(); P=[]
+    for k in range(9000):
+        q=max(.056,.225*max(0,1-k/6500)**1.5*r.uniform(.75,1.)); u,v=r.uniform(0,w),r.uniform(q*.6,h-q*.6)
+        if all(min(abs(u-a),w-abs(u-a))**2+((v-b)*1.12)**2>((q+g)*.93)**2 for a,b,g in P): P.append((u,v,q))
+    Q=np.array([(a+s*w,b) for a,b,_ in P for s in(0,-1,1)]+[(a+s*w,2*e-b) for e in(0,h) for a,b,_ in P for s in(0,-1,1)]); V=Voronoi(Q)
+    for i in range(len(P)):
+        g=Polygon(V.vertices[V.regions[V.point_region[i*3]]]).intersection(rect(-w,0,2*w,h)).buffer(-joint); k=min(.05,g.area**.5*.24); g=g.buffer(-k).buffer(k)
+        if g.is_empty or g.geom_type!='Polygon' or g.area<.004: continue
+        e=g.exterior; n=int(np.clip(round(e.length/.065),8,14)); o=np.array([e.interpolate((j+.5)/n,True).coords[0] for j in range(n)]); o=o if g.exterior.is_ccw else o[::-1]; c=o.mean(0); up=float(np.clip(g.area**.5*.22,.03,.06))*r.uniform(.85,1.); t=r.normal(size=2)*.07
+        ring=lambda s,y:np.c_[c[0]+(o[:,0]-c[0])*s,np.full(n,y)+((o-c)@t)*(s<1),c[1]+(o[:,1]-c[1])*s]
+        m.add(np.r_[ring(1.,-.012),ring(.90,up*.62),ring(.58,up*.95),[[c[0],up,c[1]]]],[[b*n+j,b*n+(j+1)%n,(b+1)*n+(j+1)%n,(b+1)*n+j][::-1] for b in(0,1) for j in range(n)]+[[2*n+(j+1)%n,2*n+j,3*n] for j in range(n)],None,I['stone'],float(r.random()),True)
+    return m
 def mudwall(paths,h=1.55,t=.42,top='thatch'):
-    """yard wall of mud and field stones under a ridge of straw, along paths (x, y)"""
-    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(5)
+    """yard wall of fieldstones in mud under a ridge of straw or tiles, along paths (x, y)"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(5); W_=3.2
+    if top=='tile': k=M(); sweep(k,[(np.cos(u)*.065,np.sin(u)*.075) for u in np.linspace(np.pi,0,5)],[np.array([0,t*.90,.0]),np.array([0,t*.12,.225])],I['ridgetile'],smooth=True); S.lib['capt']=('m',k)
+    for v in range(3): S.lib[f'cobbles{v}']=('m',cobbles(W_,h-.16,5+v))
     for p in paths:
         q=np.array([[*v,0.][:3] for v in p],float)
         for a,b in zip(q[:-1],q[1:]):
-            L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([d[1],-d[0],0]); sweep(g,[(-t/2,-.5),(t/2,-.5),(t*.42,h),(-t*.42,h)],[a-d*t/2,b+d*t/2],I['mud']); sweep(g,[(-t*.95,h-.10),(t*.95,h-.10),(t*.80,h+.12),(t*.30,h+.34),(-t*.30,h+.34),(-t*.80,h+.12)],[a-d*t*.7,b+d*t*.7],I[top])
-            for u in np.arange(.2,L-.1,.36):
-                for j,z in enumerate(np.arange(.12,h-.24,.27)):
-                    for s in(-1,1): ball(g,a+d*(u+.18*(j%2)+r.uniform(-.09,.09))+n*s*t*.42+(0,0,z+r.uniform(-.06,.06)),r.uniform(.11,.17),('granite','sand')[int(r.random()<.4)],(1.15,1.15,.8),7)
+            L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([d[1],-d[0],0]); sweep(g,[(-t/2,-.5),(t/2,-.5),(t/2,h),(-t/2,h)],[a-d*t/2,b+d*t/2],I['aggregate']); tiled=top=='tile'; sweep(g,[(-t*.86,h-.06),(t*.86,h-.06),(t*.86,h),(t*.16,h+.21),(-t*.16,h+.21),(-t*.86,h)] if tiled else [(-t*.95,h-.10),(t*.95,h-.10),(t*.80,h+.12),(t*.30,h+.34),(-t*.30,h+.34),(-t*.80,h+.12)],[a-d*t*(.5 if tiled else .7),b+d*t*(.5 if tiled else .7)],I['ridgetile' if tiled else top])
+            if tiled:
+                sweep(g,[(-.085,h+.16),(.085,h+.16),(.10,h+.30),(0,h+.35),(-.10,h+.30)],[a-d*t*.62,b+d*t*.62],I['ridgetile']); j=max(1,round((L+t)/.29))
+                for i in range(j):
+                    for e in(-1,1): S.put('capt',[H.frame(a-d*t/2+d*(L+t)*(i+.5)/j+(0,0,h),d*e,n*-e,(0,0,1))])
+            k=max(1,round((L+t)/W_)); s=(L+t)/k/W_
+            for i in range(k):
+                for e in(-1,1): S.put(f'cobbles{r.integers(3)}',[H.frame(a-d*t/2+d*(L+t)/k*(i if e>0 else i+1)+n*-e*t/2,d*e*s,n*-e,(0,0,1))])
     return S,None,[]
 def straw_shed(r=4.2,n=8,col=2.5,base=.5,mill=True):
     """round straw roof on a ring of plain posts over a stone floor; an ox-driven grindstone under it"""
     S=H.Scene(); g=S.g('b'); z=base+col; k=r*.70; lathe(g,[(k+1.05,-.6),(k+.95,base-.08),(k+.85,base)],24,I['fieldstone'],smooth=False); m=32
-    for i in range(n): b=2*np.pi*(i+.5)/n; c=(np.cos(b)*k,np.sin(b)*k,base); lathe(g,[(.26,0),(.20,.24)],8,I['stone'],c=c); lathe(g,[(.13,.2),(.11,col+.12)],8,I['pine'],c=c,cap=False); e=2*np.pi*(i+1.5)/n; beam(g,(c[0],c[1],z-.05),(np.cos(e)*k,np.sin(e)*k,z-.05),.14,.18,'pine')
+    for i in range(n): b=2*np.pi*(i+.5)/n; c=(np.cos(b)*k,np.sin(b)*k,base); lathe(g,[(.26,0),(.20,.24)],8,I['stone'],c=c); lathe(g,[(.13,.2),(.11,col+.12)],8,I['timber'],c=c,cap=False); e=2*np.pi*(i+1.5)/n; beam(g,(c[0],c[1],z-.05),(np.cos(e)*k,np.sin(e)*k,z-.05),.14,.18,'pine')
     for i in range(m): b=2*np.pi*i/m; beam(g,(np.cos(b)*.3,np.sin(b)*.3,z+r*.36),(np.cos(b)*(r-.15),np.sin(b)*(r-.15),z-.12),.08,.08,'pine')
-    lathe(g,[(.25,z+r*.38),(r-.05,z-.14)],m,I['pine'],cap=False); lathe(g,[(r-.06,z-.18),(r,z-.02),(r*.985,z+.20),(r*.90,z+.46),(r*.66,z+r*.26),(r*.38,z+r*.40),(.24,z+r*.48),(.16,z+r*.56)],m,I['thatch'])
+    lathe(g,[(.25,z+r*.38),(r-.05,z-.14)],m,I['timber'],cap=False); lathe(g,[(r-.06,z-.18),(r,z-.02),(r*.985,z+.20),(r*.90,z+.46),(r*.66,z+r*.26),(r*.38,z+r*.40),(.24,z+r*.48),(.16,z+r*.56)],m,I['thatch'])
     prof=np.array([(r+.02,z+.02),(r*.985+.03,z+.22),(r*.90+.03,z+.49),(r*.66+.03,z+r*.26+.03),(r*.38+.02,z+r*.40+.03),(.26,z+r*.48+.02)])
-    for i in range(14): b=2*np.pi*i/14; sweep(g,[(-.03,-.02),(.03,-.02),(.03,.02),(-.03,.02)],np.c_[prof[:,0]*np.cos(b),prof[:,0]*np.sin(b),prof[:,1]],I['pine'])
-    for k_,zk in prof[1:5]: b=np.linspace(0,2*np.pi,m+1); sweep(g,[(-.03,-.02),(.03,-.02),(.03,.02),(-.03,.02)],np.c_[k_*np.cos(b),k_*np.sin(b),np.full(m+1,zk)],I['pine'],cap=False)
-    if mill: lathe(g,[(1.30,base),(1.26,base+.42),(1.10,base+.50)],20,I['stone']); m_=M(); lathe(m_,[(.70,0),(.74,.24),(.70,.48)],20,I['stone']); g.merge(m_,frame((.32,0,base+1.24),(0,0,-1),(0,1,0),(1,0,0))); lathe(g,[(.09,base+.4),(.08,base+2.0)],8,I['pine']); beam(g,(-.1,0,base+1.22),(2.3,0,base+1.22),.10,.10,'pine')
+    for i in range(14): b=2*np.pi*i/14; sweep(g,[(-.03,-.02),(.03,-.02),(.03,.02),(-.03,.02)],np.c_[prof[:,0]*np.cos(b),prof[:,0]*np.sin(b),prof[:,1]],I['timber'])
+    for k_,zk in prof[1:5]: b=np.linspace(0,2*np.pi,m+1); sweep(g,[(-.03,-.02),(.03,-.02),(.03,.02),(-.03,.02)],np.c_[k_*np.cos(b),k_*np.sin(b),np.full(m+1,zk)],I['timber'],cap=False)
+    if mill: lathe(g,[(1.30,base),(1.26,base+.42),(1.10,base+.50)],20,I['stone']); m_=M(); lathe(m_,[(.70,0),(.74,.24),(.70,.48)],20,I['stone']); g.merge(m_,frame((.32,0,base+1.24),(0,0,-1),(0,1,0),(1,0,0))); lathe(g,[(.09,base+.4),(.08,base+2.0)],8,I['timber']); beam(g,(-.1,0,base+1.22),(2.3,0,base+1.22),.10,.10,'pine')
     return S,None,[]
 def gable_hall(w=11.8,d=36.4,h=3.7,rise=2.7,roof='reddk'):
-    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, white frame, glazed entrance set back, a plain door and two windows at the far end"""
-    S=H.Scene(); g=S.g('b'); a,b=w/2,d/2; box(g,(0,1.1,h/2-.3),(w-.8,d-2.2,h+.6),0,I['white']); box(g,(0,-b+2.12,h/2),(w-1.4,.10,h-.3),0,I['glass']); box(g,(0,-b+2.05,1.15),(2.2,.10,2.3),0,I['pane'])
-    for x in(-a+.35,-a*.42,a*.42,a-.35): box(g,(x,-b+(.35 if abs(x)>a*.6 else 2.0),h/2-.2),(.42 if abs(x)>a*.6 else .12,.42 if abs(x)>a*.6 else .12,h+.4),0,I['white' if abs(x)>a*.6 else 'blackmetal'])
-    for s in(-1,1): [box(g,(s*(a-.38),y,h*.62),(.10,2.6,1.1),0,I['pane']) for y in np.arange(-b+6,b-3,4.4)]
-    box(g,(0,b+.02,1.1),(1.9,.10,2.2),0,I['blackmetal']); box(g,(0,b+.05,1.1),(1.7,.10,2.0),0,I['pane']); [box(g,(s*a*.55,b+.02,h*.6),(2.2,.10,1.3),0,I['blackmetal']) for s in(-1,1)]; [box(g,(s*a*.55,b+.05,h*.6),(2.0,.10,1.1),0,I['pane']) for s in(-1,1)]
-    e,f=a+.55,b+.45; box(g,(0,0,h+.28),(2*e,2*f,.62),0,I['white']); z=h+.6; R=[(-e,-f,z),(e,-f,z),(0,-f,z+rise),(-e,f,z),(e,f,z),(0,f,z+rise)]
-    g.add(np.array(R),[[0,1,2],[4,3,5]],None,I[roof],.4); L=np.hypot(e,rise); g.add(np.array(R),[[1,4,5,2],[3,0,2,5]],[[(-f,0),(f,0),(f,L),(-f,L)]]*2,I[roof],.4); [box(g,(0,-f-.03,z+rise*.5),(.06,.05,rise*.9),0,I['white']) for _ in(0,)]
-    [box(g,(s*1.5,-b-2.0,.95),(.08,4.0,.08),0,I['pine']) for s in(-1,1)]; [box(g,(s*1.5,y,.45),(.09,.09,1.0),0,I['pine']) for s in(-1,1) for y in(-b-3.9,-b-2.,-b-.2)]; box(g,(0,-b-1.4,.02),(2.9,5.2,.16),0,I['pine']); return S,None,[]
+    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, a glazed front set back behind a porch with an entrance box in the middle, screens of upright fins along the porch, a timber ramp"""
+    S=H.Scene(); g=S.g('b'); a,b=w/2,d/2; q=3.0; y0=-b+q; box(g,(0,q/2,h/2-.3),(w-.8,d-q,h+.6),0,I['white']); box(g,(0,-b+q/2,.02),(w-.2,q,.20),0,I['concrete'])
+    W_=w-2.6; box(g,(0,y0-.04,h/2),(W_,.06,h),0,I['glass']); X=np.linspace(-W_/2,W_/2,9)
+    for x in X: box(g,(x,y0-.10,h/2),(.07,.10,h),0,I['blackmetal'])
+    for z in(.12,.95,1.75,2.55,h-.06): box(g,(0,y0-.10,z),(W_,.09,.06),0,I['blackmetal'])
+    box(g,(0,y0-.5,2.50),(3.0,.95,.72),0,I['sand']); [box(g,(s*1.42,y0-.5,1.08),(.16,.95,2.16),0,I['sand']) for s in(-1,1)]; box(g,(0,y0-.60,1.07),(2.68,.05,2.14),0,I['pane'])
+    for x in(-1.30,-.66,-.03,.03,.66,1.30): box(g,(x,y0-.65,1.07),(.05,.06,2.14),0,I['steel'])
+    [box(g,(s*.12,y0-.72,1.05),(.03,.03,.9),0,I['steel']) for s in(-1,1)]; [box(g,(0,y0-.65,z),(2.68,.06,.07),0,I['steel']) for z in(.05,2.10)]
+    for s in(-1,1):
+        box(g,(s*(a-.85),y0-.35,h/2),(.75,.8,h),0,I['white']); [box(g,(s*(a-.12),y,h/2),(.24,.24,h+.2),0,I['maroon']) for y in(-b+.2,y0+.2)]
+        for y in np.arange(-b+.55,y0,.22): box(g,(s*(a-.10),y,h/2+.1),(.16,.05,h-.2),0,I['maroon'])
+        for y in np.arange(y0+3.2,b-2,4.4): box(g,(s*(a-.38),y,h*.62),(.08,2.6,1.15),0,I['pane']); [box(g,(s*(a-.35),y+o,h*.62),(.08,.07,1.2),0,I['white']) for o in(-1.3,0,1.3)]; [box(g,(s*(a-.35),y,h*.62+o),(.10,2.67,.07),0,I['white']) for o in(-.6,.6)]
+    box(g,(0,b+.02,1.1),(1.9,.10,2.2),0,I['blackmetal']); box(g,(0,b+.05,1.1),(1.7,.10,2.0),0,I['steel'])
+    for s in(-1,1): box(g,(s*a*.55,b+.02,h*.6),(2.2,.10,1.3),0,I['white']); box(g,(s*a*.55,b+.05,h*.6),(2.0,.10,1.1),0,I['pane']); box(g,(s*a*.55,b+.08,h*.6),(.06,.08,1.1),0,I['white'])
+    e,f=a+.55,b+.45; box(g,(0,0,h+.32),(2*e,2*f,.70),0,I['white']); z=h+.67; R=[(-e+.25,-f+.2,z),(e-.25,-f+.2,z),(0,-f+.2,z+rise),(-e+.25,f-.2,z),(e-.25,f-.2,z),(0,f-.2,z+rise)]
+    g.add(np.array(R),[[0,1,2],[4,3,5]],None,I[roof],.4); L=np.hypot(e,rise); g.add(np.array(R),[[1,4,5,2],[3,0,2,5]],[[(-f,0),(f,0),(f,L),(-f,L)]]*2,I[roof],.4)
+    for x in np.arange(-e+.65,e-.4,.42): u=rise*(1-abs(x)/(e-.25)); box(g,(x,-f+.17,z+u/2),(.05,.07,u),0,I[roof]); box(g,(x,f-.17,z+u/2),(.05,.07,u),0,I[roof])
+    k=np.hypot(e-.25,rise)
+    for y in np.arange(-f+.5,f-.3,.6):
+        for s in(-1,1): q_=np.array([(e-.25)/k,0,-s*rise/k]); box(g,(0,0,0),(k,.05,.07),0,I[roof],T=H.frame((s*(e-.25)/2,y,z+rise/2),q_,(0,1,0),np.cross(q_,(0,1,0))))
+    box(g,(0,0,z+rise+.02),(.34,2*f-.3,.10),0,I[roof])
+    [box(g,(s*1.5,-b-2.0,.95),(.08,4.0,.08),0,I['timber']) for s in(-1,1)]; [box(g,(s*1.5,-b-2.0,.55),(.05,4.0,.06),0,I['timber']) for s in(-1,1)]; [box(g,(s*1.5,y,.45),(.09,.09,1.0),0,I['timber']) for s in(-1,1) for y in(-b-3.9,-b-2.,-b-.2)]; box(g,(0,-b-1.4,.02),(2.9,5.2,.16),0,I['timber']); return S,None,[]
 def wall_gate(**g):
     """an opening through a rubble wall with no hall over it"""
     F=H.Scene(); N=H.Scene(); castle_gate(F,g); castle_gate(N,g,True); return F,N,[]
