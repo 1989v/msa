@@ -321,6 +321,7 @@ def main(sid):
     land.outcrops(base,rel,gr,R,sp['rock']) if sp.get('rock') else None
     way_={p['osm']:land.ring(p['line']) for p in d['paths']}
     for t in sp.get('beds',[]): t=dict(t); t.pop('low',0); works.bed(base,rel,ring_(t.pop('ring')),**t)
+    land.stones(base,rel,sp.get('stones',[]))
     for t in sp.get('trails',[]): t=dict(t); q=t.pop('line'); works.trail(base,rel,way_[q] if isinstance(q,str) else np.array(q,float),**t)
     sea_rock=[np.asarray(q,float)+r['o'] for r in RG for q in r.get('reef',[])]+[np.array(next(a['ring'] for a in ex['areas'] if a['osm']==q) if isinstance(q,str) else q,float) for q in sp.get('reef',[])]; land.reef(base,rel,gr,R,sea_rock,**sp.get('reefs',{})) if sea_rock else None
     n_r=land.reeds(base,rel,gr,R,out_(sp['reeds']),size=sp.get('reed',1.35)) if sp.get('reeds') else 0; X_=land.plant(base,rel,gr,R,allr,cap=sp.get('trees',6500),pine=sp.get('pine',.35),keep=lambda x,y:all(np.hypot(x-c[0],y-c[1])>r for c,r in boxes) and not any(np.hypot(x-a,y-b)<r for a,b,r in sp.get('clear',[])),singles=ex['trees']+[t for l in sp.get('plant',[]) for t in standing(l)]+land.scrub(rel,gr,sp.get('scrub',[]))+[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('trees',[])],cover=cover if sp.get('forest',True) else None,quiet=[z for r in RG if not r.get('village') for z in r['z']],bamboo=out_(sp.get('bamboo',[]))); o.add(base); print('built',cnt,'trees',len(X_),'reeds',n_r,'suburbs',n_s,round(time.time()-t0,1))

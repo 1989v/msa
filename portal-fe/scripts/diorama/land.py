@@ -41,8 +41,8 @@ class Relief:
         ax=np.linspace(-s.R,s.R,int(2*s.R/cell)+1); s.drawn=(ax,s.at(*np.meshgrid(ax,ax,indexing='ij'),False))
     def shore(s,l):
         """a 30 m surface model smears a sea cliff over the rocks at its foot: outside a piece of land that ends in the sea the ground lies just above the water"""
-        o,c=l['far'].over,np.array(l['c'],float); q=(o['rings'][0]+c).astype(np.float32).reshape(-1,1,2); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
-        P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=np.array([cv2.pointPolygonTest(q,(float(x),float(y)),True)<45 for x,y in P_]); low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
+        o,c=l['far'].over,np.array(l['c'],float); f=o['foot'][:,:2]+c; z=o['foot'][:,2]; E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); m=(E>f[:,0].min()-130)&(E<f[:,0].max()+130)&(N>f[:,1].min()-130)&(N<f[:,1].max()+130)
+        P_=np.c_[E[m],N[m]]; d=np.linalg.norm(P_[:,None]-f[None,::4],axis=2); i=d.argmin(1); away_=((P_-f[::4][i])*o['out'][::4][i]).sum(1)>-o['reach'][::4][i]; low=(z[::4][i]<-s.z0+4)&(d.min(1)<130)&away_; s.Z[m]=np.where(low,np.minimum(s.Z[m],-s.z0+.7),s.Z[m])
     def strand(s,q,up=1.4):
         """a beach under a sea cliff, which a 30 m surface model has filled with the slope behind it"""
         E,N=np.meshgrid(s.ax,s.ax,indexing='ij'); q=np.asarray(q,np.float32).reshape(-1,1,2); lo,hi=q.min((0,1))-20,q.max((0,1))+20
@@ -285,6 +285,17 @@ def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35):
     ok=(z_>0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['water']==0); i,j=np.nonzero(ok)
     if not len(i): return 0
     k=r.choice(len(i),min(cap,int(len(i)/gr.f**2/2.2)),replace=False); x=(j[k]+r.random(len(k)))/gr.f-R; y=R-(i[k]+r.random(len(k)))/gr.f; z=rel.at(x,y); S.put('reed',[T((a,b,c-.1),rz=q*6.28,s=(size,size,s*(size/1.35)**.4)) for a,b,c,q,s in zip(x,y,z,r.random(len(k)),r.uniform(.8,1.25,len(k)))]); return len(k)
+def stones(S,rel,zones,seed=12):
+    """rounded boulders lying in an outline: [outline or x, y, r; number; smallest; largest; material; how deep they sit]"""
+    r=np.random.default_rng(seed); lib={}
+    for z,n,a,b,mt,*dp in zones:
+        q=circle(*z) if len(z)==3 and np.ndim(z)==1 else np.asarray(z,float); p=r.uniform(q.min(0),q.max(0),(int(n*2.2*np.prod(np.ptp(q,0))/max(abs(area(q)),1))+9,2)); p=p[np.array([cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0 for x,y in p])][:n]; s=a*(b/a)**(r.random(len(p))**2.2); k=r.integers(0,4,len(p)); h=rel.at(p[:,0],p[:,1])
+        for v in range(4):
+            nm=f'stone{v}{mt}'
+            if nm not in S.lib:
+                m=M(); u=np.arange(10)/9*2*np.pi; t=np.linspace(-1.25,np.pi/2,6)[:,None]; w=1+.20*gaussian_filter(r.normal(size=(6,9)),(.7,.8),mode=('nearest','wrap'))*2; w=np.c_[w,w[:,:1]]; w[-1]=w[-1,0]; grid(m,np.stack([np.cos(u)*np.cos(t)*w,np.sin(u)*np.cos(t)*w*.82,np.sin(t)*w*.62+0*u],2),I[mt],smooth=True); m=m if v%2 else m; S.lib[nm]=('m',m)
+            w=np.nonzero(k==v)[0]
+            if len(w): S.put(nm,[T((p[i,0],p[i,1],h[i]+s[i]*(.30-(dp[0] if dp else 0))),rz=r.random()*6.28,rx=r.normal()*.2,ry=r.normal()*.2,s=(s[i],s[i]*r.uniform(.8,1.1),s[i]*r.uniform(.75,1.15))) for i in w])
 def scrub(rel,gr,zones,seed=17):
     """bushes and low trees on open land, as trees that stand by themselves: [outline or x, y, r; number; size; leaf; steepest slope]"""
     r=np.random.default_rng(seed); out=[]

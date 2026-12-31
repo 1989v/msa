@@ -53,7 +53,8 @@ vec2 crowns(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 best=vec2(0.); for(int y=-
 vec3 cliff(vec3 c,vec3 N,vec4 n1,vec4 n2){ // bedrock: vertical joints, tilted beds, moss on ledges, dark damp streaks
   vec2 h=normalize(N.xy+1e-4), u=vec2(dot(vP.xy,vec2(-h.y,h.x)),vP.z); float ls=vB.y; vec4 a,b,e,d=texture(uNz,vP.xy*.021+vP.z*.017);
   if(ls>2.5){ // a rounded face: its normal turns from point to point, so the pattern is laid along the two map axes instead
-    ls-=3.; float w=smoothstep(.3,.7,h.y*h.y); vec2 p=vP.yz, q=vP.xz; a=mix(texture(uNz,p*vec2(.095,.012)+.13),texture(uNz,q*vec2(.095,.012)+.13),w); b=mix(texture(uNz,vec2(p.x*.017,p.y*.11+p.x*.012)),texture(uNz,vec2(q.x*.017,q.y*.11+q.x*.012)),w); e=mix(texture(uNz,p*vec2(.045,.006)),texture(uNz,q*vec2(.045,.006)),w); u=vP.xy;
+    ls-=3.; float w=smoothstep(.3,.7,h.y*h.y); vec2 p=vP.yz, q=vP.xz; a=mix(texture(uNz,p*vec2(.095,.012)+.13),texture(uNz,q*vec2(.095,.012)+.13),w); b=mix(texture(uNz,vec2(p.x*.017,p.y*.11+p.x*.012)),texture(uNz,vec2(q.x*.017,q.y*.11+q.x*.012)),w); e=mix(texture(uNz,p*vec2(.045,.006)),texture(uNz,q*vec2(.045,.006)),w);
+    float fl=smoothstep(.5,.8,N.z); if(fl>0.){ a=mix(a,texture(uNz,vP.xy*.053+.31),fl); b=mix(b,texture(uNz,vP.yx*.071),fl); e=mix(e,texture(uNz,vP.xy*.02),fl); } u=vP.xy;
   } else { a=texture(uNz,u*vec2(.095,.012)+.13); b=texture(uNz,vec2(u.x*.017,u.y*.11+u.x*.012)); e=texture(uNz,u*vec2(.045,.006)); } float jt=smoothstep(.30,.46,a.y), bd=smoothstep(.34,.48,b.y); float f=1.-R01(max(fwidth(u.x),fwidth(u.y)),.5,4.);
   c=mix(c*.74,c*1.16,R01(d.x,.3,.7)); c=mix(c,L(vec3(146.,136.,118.)),R01(d.y,.55,.8)*.5); c*=mix(1.,mix(.46,1.,jt)*mix(.66,1.,bd),f*.85+.15)*(.72+.56*n2.z); c=mix(c,L(vec3(58.,56.,52.)),R01(e.x,.56,.78)*.5); c=mix(c,L(vec3(70.,82.,44.)),smoothstep(.35,.75,N.z)*R01(d.z,.35,.6)*(ls>1.5?0.:ls>.5?.22:.85));
   gH=(jt*.30+bd*.18)*f+n1.y*.12+n2.z*.02; gHs=1.; gRough=.95; return c; }

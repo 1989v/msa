@@ -315,13 +315,14 @@ def trail(S,rel,line,w=2.,mat='pine',side=None,up=.12,rail=0,rails='pine',ease=2
     g=S.g('trail'); s,C,d,N=run(line,2.2); e=lambda k:rel.at(*(C[:,:2]+N[:,:2]*w*k).T)
     if not rail:
         P_=np.stack([np.c_[C[:,:2]+N[:,:2]*w*k,e(k)+up*(1 if abs(k)<.49 else -.6)] for k in(-.5,-.42,0,.42,.5)],1); grid(g,P_,I[mat],smooth=True,flip=True); return
-    z=np.max([e(k) for k in(-.5,0,.5)],0); z=np.maximum(gaussian_filter1d(z,ease),z-.25)+.35; C[:,2]=z; A,B=C+N*w/2,C-N*w/2; V=[];F=[]
+    given=np.shape(line)[1]==3; z=C[:,2].copy() if given else np.max([e(k) for k in(-.5,0,.5)],0); z=z if given else np.maximum(gaussian_filter1d(z,ease),z-.25)+.35; C[:,2]=z; A,B=C+N*w/2,C-N*w/2; V=[];F=[]
     for i in range(len(C)-1):   # each length is cut into level treads with a face under the edge
         n=int(np.clip(round(abs(z[i+1]-z[i])/.3),1,5)); t=np.linspace(0,1,n+1)
         for u,v in zip(t[:-1],t[1:]): h=max(z[i]+(z[i+1]-z[i])*u,z[i]+(z[i+1]-z[i])*v); lo=u if z[i+1]>z[i] else v; p=lambda q,k:np.r_[(q[i]+(q[i+1]-q[i])*k)[:2],h]; dn=np.array([0,0,.42]); o=len(V); V+=[p(A,u),p(B,u),p(B,v),p(A,v),p(A,lo)-dn,p(B,lo)-dn,p(A,lo),p(B,lo)]; F+=[[o,o+1,o+2,o+3],[o+4,o+5,o+7,o+6] if lo==u else [o+5,o+4,o+6,o+7]]
     g.add(np.array(V),F,None,I[mat],.5)
     for k in(-1,1):
         E=C+N*k*(w/2-.05); parapet(g,E,rail,rails,1,(1.,.55),.05,3); q=np.stack([E-[0,0,.55],E-[0,0,.05]],1); grid(g,q,I[mat],smooth=False,flip=k<0)
+        if given: h_=rel.at(E[:,0],E[:,1]); [rod(g,(*p[:2],min(b,p[2])-.5),p,.09,rails,4) for p,b in zip(E[::3],h_[::3])]
 
 def bed(S,rel,q,mat,cell=3.,up=.14,swell=0.,seed=8):
     """loose ground of another kind inside an outline: beach sand, cinder, shingle. It follows the land and thins out at its edge"""
