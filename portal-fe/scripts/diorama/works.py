@@ -693,10 +693,11 @@ def straw_shed(r=4.2,n=8,col=2.5,base=.5,mill=True):
     if mill: lathe(g,[(1.30,base),(1.26,base+.42),(1.10,base+.50)],20,I['stone']); m_=M(); lathe(m_,[(.70,0),(.74,.24),(.70,.48)],20,I['stone']); g.merge(m_,frame((.32,0,base+1.24),(0,0,-1),(0,1,0),(1,0,0))); lathe(g,[(.09,base+.4),(.08,base+2.0)],8,I['pine']); beam(g,(-.1,0,base+1.22),(2.3,0,base+1.22),.10,.10,'pine')
     return S,None,[]
 def gable_hall(w=11.8,d=36.4,h=3.7,rise=2.7,roof='reddk'):
-    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, white frame, glazed entrance set back"""
+    """long single-storey exhibition hall: ribbed metal roof with its gable to the front, white frame, glazed entrance set back, a plain door and two windows at the far end"""
     S=H.Scene(); g=S.g('b'); a,b=w/2,d/2; box(g,(0,1.1,h/2-.3),(w-.8,d-2.2,h+.6),0,I['white']); box(g,(0,-b+2.12,h/2),(w-1.4,.10,h-.3),0,I['glass']); box(g,(0,-b+2.05,1.15),(2.2,.10,2.3),0,I['pane'])
     for x in(-a+.35,-a*.42,a*.42,a-.35): box(g,(x,-b+(.35 if abs(x)>a*.6 else 2.0),h/2-.2),(.42 if abs(x)>a*.6 else .12,.42 if abs(x)>a*.6 else .12,h+.4),0,I['white' if abs(x)>a*.6 else 'blackmetal'])
     for s in(-1,1): [box(g,(s*(a-.38),y,h*.62),(.10,2.6,1.1),0,I['pane']) for y in np.arange(-b+6,b-3,4.4)]
+    box(g,(0,b+.02,1.1),(1.9,.10,2.2),0,I['blackmetal']); box(g,(0,b+.05,1.1),(1.7,.10,2.0),0,I['pane']); [box(g,(s*a*.55,b+.02,h*.6),(2.2,.10,1.3),0,I['blackmetal']) for s in(-1,1)]; [box(g,(s*a*.55,b+.05,h*.6),(2.0,.10,1.1),0,I['pane']) for s in(-1,1)]
     e,f=a+.55,b+.45; box(g,(0,0,h+.28),(2*e,2*f,.62),0,I['white']); z=h+.6; R=[(-e,-f,z),(e,-f,z),(0,-f,z+rise),(-e,f,z),(e,f,z),(0,f,z+rise)]
     g.add(np.array(R),[[0,1,2],[4,3,5]],None,I[roof],.4); L=np.hypot(e,rise); g.add(np.array(R),[[1,4,5,2],[3,0,2,5]],[[(-f,0),(f,0),(f,L),(-f,L)]]*2,I[roof],.4); [box(g,(0,-f-.03,z+rise*.5),(.06,.05,rise*.9),0,I['white']) for _ in(0,)]
     [box(g,(s*1.5,-b-2.0,.95),(.08,4.0,.08),0,I['pine']) for s in(-1,1)]; [box(g,(s*1.5,y,.45),(.09,.09,1.0),0,I['pine']) for s in(-1,1) for y in(-b-3.9,-b-2.,-b-.2)]; box(g,(0,-b-1.4,.02),(2.9,5.2,.16),0,I['pine']); return S,None,[]
@@ -751,13 +752,36 @@ def ribbed_hall(w=41.,d=20.,h=3.4,rise=5.2,n=8):
     for s in(-1,1):
         o=np.array([(-d/2-1.2,h),(-d/4-.8,h+rise*.52),(-1.7,h+rise),(0,h+rise+1.),(1.7,h+rise),(d/4+.8,h+rise*.52),(d/2+1.2,h)]); q=np.c_[np.full(7,s*(w/2-.3)),o]; g.add(q,[list(range(7)) if s>0 else list(range(7))[::-1]],None,I['concrete'],.5)
     return S,None,[]
-def bluff(path,rows,lean=36.,relief=2.4,seed=5,cell=1.25):
-    """rock that shows through a steep wooded slope: a sheet over the ground from the path along its top to `lean` metres out on its right-hand side. rows: ground heights, one row per station of the path, spread evenly from its top to its foot. The rock dips under the ground in places, so that the slope shows between the bare parts"""
-    from sights import run,face
+def chips(q,size,depth,r,ratio=1.,tilt=.5,step=.5):
+    """how far broken rock stands out at the points q (.., 2): blocks about `size` metres wide with nearly flat faces, each at its own depth and tilt, parted by joints. ratio: height of a block over its width"""
+    from scipy.spatial import cKDTree
+    p=np.asarray(q,float)/[size,size*ratio]; P_=p.reshape(-1,2); lo,hi=P_.min(0)-1.2,P_.max(0)+1.2; n=int(np.prod(hi-lo)*1.15)+6; c=r.uniform(lo,hi,(n,2)); a=r.normal(0,.4,n); u=r.normal(0,step,n); g=r.normal(0,tilt,(n,2)); i=cKDTree(c).query(P_,6)[1]; e=P_[:,None]-c[i]; ca,sa=np.cos(a[i]),np.sin(a[i])
+    m=np.maximum(np.abs(e[...,0]*ca+e[...,1]*sa),np.abs(e[...,1]*ca-e[...,0]*sa))*1.25; return (depth*(u[i]+(g[i]*e).sum(-1)-np.clip(m,0,1.25)**4)).max(1).reshape(p.shape[:-1])
+def bluff(path,rows,lean=36.,relief=2.1,seed=5,cell=.95,spots=None):
+    """rock face on a steep wooded slope: a sheet over the ground from the path along its top to `lean` metres out on its right-hand side, broken into blocks at two sizes. rows: ground heights, one row per station of the path, spread evenly from its top to its foot. The rock goes under the ground at its rim and outside `spots`, the bare parts [along, down, half width, half height] as shares of the sheet, so that the wood grows between them"""
+    from sights import run
     from scipy.ndimage import gaussian_filter as G,map_coordinates
-    rows=np.array(rows,float); S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,N=run(path,cell); n=len(s); k=int(np.hypot(lean,np.ptp(rows))/cell); v=np.linspace(0,1,k)[:,None]; f=lambda q:(lambda w:w/w.std())(G(r.normal(size=(k,n)),q))
-    e=np.clip(np.minimum(s,s[-1]-s)/(.28*s[-1]),0,1)**.7; steps=(np.floor(v*lean/4.6+f((5,6))*.45)-v*lean/4.6)*1.5; joint=np.round(f((2.6,1.1))*1.2)/1.2; o=relief*(.95*f((7,6))+.35*joint+.12*f((.7,.7)))+steps-(1-e)*5.5-1.2*(v<.04)
-    z=map_coordinates(rows,np.meshgrid(np.linspace(0,rows.shape[1]-1,k),np.linspace(0,len(rows)-1,n),indexing='ij')[::-1],order=1); a=np.array([.55,.83]); P_=np.stack([C[:,0]-N[:,0]*(lean*v+o*a[0]),C[:,1]-N[:,1]*(lean*v+o*a[0]),z+o*a[1]],2); face(g,P_,'cliff',(0,0,1)); return S,None,[]
+    rows=np.array(rows,float); out=[]; big=np.random.default_rng(seed+1).normal(size=(160,40)); big=G(big,.8); big/=big.std()
+    for cell_ in(cell*1.9,cell):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); s,C,d,N=run(path,cell_); n=len(s); W=float(np.hypot(lean,np.ptp(rows))); k=int(W/cell_); v=np.linspace(0,1,k)[:,None]; q=np.stack(np.broadcast_arrays(s[None],v*W),-1); w=lambda a,b,l:np.sin(s/l+a)*np.cos(v*W/l*1.3+b)
+        m=np.clip((np.max([1-np.hypot((q[...,0]/s[-1]-a)/c_,(v-b)/d_) for a,b,c_,d_ in spots],0) if spots else 1.)*3.4+.42*map_coordinates(big,[4+q[...,0]/2.9,4+q[...,1]/3.7],order=1),0,1); e=np.clip(np.minimum(np.minimum(s,s[-1]-s)[None],np.minimum(v,1-v)*W)/3.+.25*w(1.,.4,5.3)+.18*w(2.,3.,2.1),0,1)*m
+        o=1.3+.9*w(.3,1.2,9.)+chips(q,6.5,relief*1.14,r,1.7,.9,.8)+chips(q,2.6,relief*.52,r,1.5,.9,.8)+chips(q,1.3,relief*.14,r,1.2,.9,.8)*(cell_==cell); o=np.maximum(o,-.4)*e-2.6*(1-e)
+        z=map_coordinates(rows,np.meshgrid(np.linspace(0,rows.shape[1]-1,k),np.linspace(0,len(rows)-1,n),indexing='ij')[::-1],order=1); a=(.62,.78); P_=np.stack([C[:,0]-N[:,0]*(lean*v+o*a[0]),C[:,1]-N[:,1]*(lean*v+o*a[0]),z+o*a[1]],2); t=np.cross(P_[1:,:-1]-P_[:-1,:-1],P_[:-1,1:]-P_[:-1,:-1]); show=o>-1.7; show=show[1:,1:]|show[:-1,1:]|show[1:,:-1]|show[:-1,:-1]
+        V=P_.reshape(-1,3); a_,b_=np.nonzero(show); F=np.stack([a_*n+b_,(a_+1)*n+b_,(a_+1)*n+b_+1,a_*n+b_+1],1); F=F if t[...,2].sum()>0 else F[:,::-1]; u,F=np.unique(F,return_inverse=True); F=F.reshape(-1,4); k0=len(g.mat); g.add(V[u],F.tolist(),None,I['stone'],.03,False)
+        tone=map_coordinates(big,[40+q[...,0]/3.1,4+q[...,1]/4.3],order=1)[a_,b_]   # two stones, so that no grain repeats over the whole face
+        for i,x in enumerate(tone): g.mat[k0+i]=I['stone' if x>.1 else 'plasterd']; g.rnd[k0+i]=float(np.clip(.08+.05*np.round(x*1.5),0,.2))
+        out.append(S)
+    return out[0],out[1],[]
+def boulders(stones,seed=3):
+    """rocks with broken, worn faces, half sunk in the ground: [x, y, z of the foot, width, depth, height, turn in degrees]"""
+    out=[]
+    for m,k in((14,8),(30,17)):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for x,y,z,w,d,h,a in stones:
+            n=r.normal(size=(15,3)); n[:,2]=np.abs(n[:,2])*.7; n/=np.linalg.norm(n,axis=1)[:,None]; q=np.r_[n,[[1,.1,.12],[-1,.06,.10],[.08,1,.16],[-.1,-1,.10],[.12,-.08,1],[0,0,-1]]]; e=np.r_[r.uniform(.84,1.12,15),r.uniform(.80,.95,4),.86,1.4]; t=np.linspace(0,2*np.pi,m+1); f=np.linspace(-.42,np.pi/2,k)[:,None]; U=np.stack([np.cos(f)*np.cos(t),np.cos(f)*np.sin(t),np.broadcast_to(np.sin(f),(k,m+1))],2)
+            R=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**22).sum(2)**(-1/22); w_=np.sin(U@r.normal(0,5,3)+r.uniform(0,6))+np.sin(U@r.normal(0,8,3)+r.uniform(0,6)); R=R*(1+.022*w_); R[:,-1]=R[:,0]; b=np.radians(a); L=U*R[...,None]*[w/2,d/2,h]; P_=np.stack([x+L[...,0]*np.cos(b)-L[...,1]*np.sin(b),y+L[...,0]*np.sin(b)+L[...,1]*np.cos(b),z+L[...,2]],2); grid(g,P_,I['stone'],smooth=True,rnd=float(r.uniform(.0,.16)),flip=True)
+        out.append(S)
+    return out[0],out[1],[]
 def pontoon(l=60.,w=7.):
     """floating landing stage with a railing and a shelter over the middle"""
     S=H.Scene(); g=S.g('b'); box(g,(0,0,.15),(l,w,.9),0,I['steel']); box(g,(0,0,.64),(l-.2,w-.2,.08),0,I['plank' if False else 'pine']); [(box(g,(0,s*(w/2-.15),1.62),(l,.06,.06),0,I['white']),box(g,(0,s*(w/2-.15),1.15),(l,.04,.04),0,I['white'])) for s in(-1,1)]
@@ -792,4 +816,4 @@ def tablets(path,step=1.15,caps=4,seed=6):
         if cap: box(g,(0,0,.25+h+.12),(.95,.62,.24),0,I['stone'],T=W); box(g,(0,0,.25+h+.33),(.62,.32,.2),0,I['stone'],T=W)
         elif r.random()<.5: box(g,(0,0,.25+h+.03),(w*.8,.17,.1),0,m,T=W)
     return S,None,[]
-MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge,trace=trace,stones=stones,ribbed_hall=ribbed_hall,pontoon=pontoon,bluff=bluff,mudwall=mudwall,straw_shed=straw_shed,gable_hall=gable_hall)
+MAKE.update(rampart=rampart,brushwood=brushwood,wall_gate=wall_gate,stepped_pond=stepped_pond,tablets=tablets,park_bridge=park_bridge,trace=trace,stones=stones,ribbed_hall=ribbed_hall,pontoon=pontoon,bluff=bluff,boulders=boulders,mudwall=mudwall,straw_shed=straw_shed,gable_hall=gable_hall)
