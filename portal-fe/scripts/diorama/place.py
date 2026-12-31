@@ -103,7 +103,7 @@ def raised(RG,lat,lon,R):
     """heights written in a precinct with `datum` count from its own origin: move them to this place, whose centre is the zero of its heights"""
     G=[r for r in RG if r.get('datum') and np.hypot(*r['o'])>100]; rel=land.Relief(lat,lon,R) if G else None
     for r in G:
-        z=float(rel.at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update(z=w['z']+z) for w in r.get('works',[]) if 'z' in w]
+        z=float(rel.at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update({k:w[k]+z}) for q,k in(('works','z'),('channels','top')) for w in r.get(q,[]) if k in w]
     return RG
 def fit(v,w,d,style):
     """full hall spec from a documented bay count and the mapped roof plan. A spec that already has its column grid is used as it is"""
@@ -242,7 +242,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','fern','sprig')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]
