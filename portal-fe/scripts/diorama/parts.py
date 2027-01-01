@@ -13,7 +13,7 @@ MATS+=['postgreen','postred','bluestone','redasphalt','cleanwhite','greygravel',
 MATS+=['warmbronze','plazastone','darkgranite','darkbronze']
 MATS+=['moor','moorbed','umber','honeypanel','honeyroof','deckwood','agedwood','agedgrey','brake','brakebed','farwood']
 MATS+=['floodwhite','floodblue','floodstone','tideconcrete','aquaglass','greenglass','smokeglass','mintpaint','winepaint','beigepaint','wallwhite','wallpale','surffroth','reefrock','blackpine','tarmac','stonepanel']
-MATS+=['rustiron','milkroof','camopaint','ribbons','brownsteel','postdark','netting','railstone','corten','whitenet','trestle','bridgeboard','pierstone','postgrey','walkwood','slatepanel','plumpanel','tubegrey','rawgranite','blackstone','palestone','pavewash','pavecast','pavesand','jetgrey','jetbelly','paveblock','creamstone','creampaint','ivorypaint','sunsetpaint','duskpaint','whitewalk','tealdeck','tubeblue','ironbrown','slatestone','rosestone','millblue','solarblue','millgreen']
+MATS+=['rustiron','milkroof','camopaint','ribbons','brownsteel','postdark','netting','railstone','corten','whitenet','trestle','bridgeboard','pierstone','postgrey','walkwood','slatepanel','plumpanel','tubegrey','rawgranite','blackstone','palestone','pavewash','pavecast','pavesand','jetgrey','jetbelly','paveblock','creamstone','creampaint','ivorypaint','sunsetpaint','duskpaint','whitewalk','tealdeck','tubeblue','ironbrown','slatestone','rosestone','millblue','solarblue','millgreen','tilebrick','tileorange','tilegold','tilelime','tilegreen','tileaqua','tileblue','tilemauve','tilesky','hedgegold','hedgered','hedgegreen','goldsprig','redsprig','bloomm']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
