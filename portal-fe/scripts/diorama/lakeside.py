@@ -95,7 +95,7 @@ def railing(g,E,fine,mat='brownsteel',bars=(.22,.42,.62,.82),h=1.1,lean=0.):
     for p in Q: box(g,p+UP*h/2,(.07,.07,h),0,I[mat],.5)
     for a,b in zip(Q[:-1],Q[1:]):
         bar(g,a+UP*h,b+UP*h,.10,.06,mat); [bar(g,a+UP*k,b+UP*k,.03,.035,mat) for k in (bars if fine else bars[1::2])]
-def posts(g,Q,z0,z1,r=.45,n=10,mat='pierstone'):
+def posts(g,Q,z0,z1,r=.45,n=10,mat='rawgranite'):
     for p in Q: m=M(); lathe(m,[(r,z0),(r,z1)],n,I[mat],cap=False); g.merge(m,T((p[0],p[1],0)))
 def deckfill(g,q,z,mat='lakedeck',ang=0.,t=.5,under='concrete'):
     """boarded floor of any outline with a plain underside"""
@@ -175,7 +175,7 @@ def lake_walk(path,w=5.4,bays=(),lamps=18.):
         for E,o in((A,1),(B,-1)): skirt(g,E,o,fine); railing(g,E-left(E)*o*.12,fine)
         at_=lambda u:np.array([np.interp(u,s,C[:,k]) for k in range(3)]); nr=lambda u:(lambda v:v/np.linalg.norm(v))(np.array([np.interp(u,s,N[:,k]) for k in range(3)]))
         for u in np.arange(6.,s[-1]-3,12.):
-            p,n=at_(u),nr(u); bar(g,p-UP*.72+n*w*.46,p-UP*.72-n*w*.46,.7,.5,'pierstone')
+            p,n=at_(u),nr(u); bar(g,p-UP*.72+n*w*.46,p-UP*.72-n*w*.46,.7,.5,'rawgranite')
             for o in(-1,1): q=p+n*o*w*.30; posts(g,[q],WATER-2.5,q[2]-.9,.36,10 if fine else 5)
         for i,u in enumerate(np.arange(8.,s[-1]-4,lamps)):
             p,n=at_(u),nr(u); o=1 if i%2 else -1; q=p+n*o*(w/2-.3); rod(g,q,q+UP*4.3,.055,'blackmetal',5); box(g,q+UP*4.36,(.34,.34,.14),0,I['blackmetal'],.5); box(g,q+UP*4.22,(.20,.20,.16),0,I['frostpanel'],.9)
@@ -346,4 +346,19 @@ def water_steps(line,top=0.,n=6,rise=.27,tread=.55):
         for i in range(k): z=top-i*rise*f+.03; a,b=E+N*i*tread*f,E+N*(i+1)*tread*f; face(g,np.stack([a+UP*z,b+UP*z],1),'palegranite',rnd=.35+.3*(i%2)) if i else None; c=a if i else E; i and face(g,np.stack([c+UP*(z+rise*f),c+UP*z],1),'palegranite',N[:-1,None])
         b=E+N*k*tread*f; z=top-(k-1)*rise*f+.03; face(g,np.stack([b+UP*z,b+UP*(z-2.)],1),'palegranite',N[:-1,None]); return S
     return make(False),make(True),[]
-MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps)
+def lakebank(path,top=1.15,kind='grass',seed=1):
+    """edge of a lake with the land on the left of the line. z=0 is the water. kind: a grass slope with boulders at its foot, a sand beach or a low stone quay"""
+    def make(fine):
+        S=H.Scene(); g=S.g('b'); q=np.asarray(path,float); C=np.c_[q,0*q[:,0]]; C=C if fine else C[sorted({*range(0,len(C),3),len(C)-1})]; N=left(C); n=len(C); r=np.random.default_rng(seed); w=np.interp(np.arange(n),np.linspace(0,n-1,max(2,n//4)),r.uniform(-1,1,max(2,n//4))) if kind!='quay' else np.zeros(n); w[[0,-1]]=0
+        rows=dict(grass=[(1.6,top+.10),(.45,top+.02),(-.5,top*.55),(-1.5,.02),(-2.9,-.5)],sand=[(4.,top+.16),(1.,top*.72),(-1.8,.16),(-4.,-.10),(-7.,-.6)],quay=[(.55,top-.1),(.55,top+.16),(-.05,top+.16),(-.05,-.8)])[kind]; mats=dict(grass=['lawn','lawn','gravel','gravel'],sand=['sand']*4,quay=['palegranite','palegranite','concrete'])[kind]
+        P=[C+N*(o+(.45*w if 0<k<len(rows) else 0*w))[:,None]+UP*z for k,(o,z) in enumerate(rows)]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; W_=0.
+        for A,B,m in zip(P[:-1],P[1:],mats):
+            d=float(np.linalg.norm(B[0]-A[0])); to=None if kind!='quay' or abs(A[0,2]-B[0,2])<.05 else (N if A[0,2]<B[0,2] else -N)[:-1,None]; face(g,np.stack([A,B],1),m,UP if to is None else to,uv=np.stack([np.stack([s,0*s+W_+d],1),np.stack([s,0*s+W_],1)],1),smooth=kind!='quay'); W_+=d
+        if fine and kind=='grass':
+            for v in range(3):
+                from trimesh.creation import icosphere
+                b=icosphere(subdivisions=1); e=np.random.default_rng(70+v); V=np.asarray(b.vertices)*(1+e.uniform(-.22,.22,(len(b.vertices),1)))*np.array([1.,.72,.55]); m=M(); m.add(V,[list(map(int,f)) for f in b.faces],None,I['searock' if v else 'mossrock'],.5); S.lib[f'boulder{v}']=('m',m)
+            u=np.arange(.6,s[-1],1.25); u=u[r.random(len(u))<.72]; L_=[T((*(np.array([np.interp(x,s,C[:,k])+np.interp(x,s,N[:,k])*o for k in(0,1)])),.02+.10*a),rz=float(a*9),s=float(.28+.55*a**2)) for x,o,a in zip(u,r.uniform(-1.9,-1.1,len(u)),r.random(len(u)))]; [S.put(f'boulder{v}',L_[v::3]) for v in range(3) if L_[v::3]]
+        return S
+    return make(False),make(True),[]
+MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps,lakebank=lakebank)
