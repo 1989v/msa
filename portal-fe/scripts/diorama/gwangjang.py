@@ -764,15 +764,15 @@ def mouth(a,b,w=8.,h=6.3,rise=2.2,text='광장시장에 오신 것을 환영합�
     a,b=A_([*a,0.]),A_([*b,0.]); L=float(np.linalg.norm(b-a)); u=(b-a)/L; n=A_([-u[1],u[0],0.]); out=[]
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); K=Shop(S); F=np.linspace(0,np.pi,17 if fine else 9); hx=w/2+.10; R=np.r_[[b+u*.10-n*hx+UP*.06],[b+u*.10-n*hx*np.cos(f)+UP*(h+rise*np.sin(f)**.88) for f in F],[b+u*.10+n*hx+UP*.06]]; c=b+u*.10+UP*3.4; m=len(R); S.g('clearglass').add(np.r_[R,[c]],[[i,m,(i+1)%m] for i in range(m)],None,I['mouthshade'],.5)
-        t0,t1=-4.9,6.35; zt=lambda t:6.46-.20*np.sin(np.pi*(t-t0)/(t1-t0))-.10*np.clip(t,0,9)/6; tail=lambda t:np.clip((t-4.5)/(t1-4.5),0,1)
+        t0,t1=-6.7,6.9; zt=lambda t:6.46-.16*np.sin(np.pi*(t-t0)/(t1-t0))-.10*np.clip(t,0,9)/6-.60*np.clip((-t-2.6)/3.6,0,1.15); tail=lambda t:np.clip((t-5.0)/(t1-5.0),0,1)
         cloth=lambda t,v,o=0.:b+u*(.55+.055*np.sin(t*4.3+v*1.6)*(.35+v)+.030*np.sin(t*9.7-v*2.)+.10*v+o)+n*(t+.22*tail(t)*v)+UP*(zt(t)-1.30*v*(1-.16*tail(t))-.62*tail(t)**1.6*v+.018*np.sin(t*6.1))
-        T_=np.linspace(t0,t1,64 if fine else 12); V_=np.linspace(0,1,7 if fine else 2); sheet2(g,[[cloth(t,v) for v in V_] for t in T_],'cleanwhite',u,.6)
-        for t,z in((t0,6.9),(t1,7.2)): rod(g,cloth(t,0.),b+n*(t+(-.5 if t<0 else .5))+UP*z,.010,'mutewhite',3); rod(g,cloth(t,1.),b-u*.2+n*(t+(-.3 if t<0 else .5))+UP*4.6,.010,'mutewhite',3)
+        T_=np.linspace(t0,t1,76 if fine else 14); V_=np.linspace(0,1,7 if fine else 2); sheet2(g,[[cloth(t,v) for v in V_] for t in T_],'cleanwhite',u,.6)
+        for t,z in((t0,6.05),(t1,7.2)): rod(g,cloth(t,0.),b+n*(t+(-.5 if t<0 else .5))+UP*z,.010,'mutewhite',3); rod(g,cloth(t,1.),b-u*.2+n*(t+(-.3 if t<0 else .5))+UP*4.6,.010,'mutewhite',3)
         if fine:
-            e=.56; p=.585; l=len(text); red=text.find(' ')
+            e=.65; p=.715; l=len(text); red=text.find(' ')
             for i,ch in enumerate(text):
                 if ch==' ': continue
-                tc=.42+(i-(l-1)/2)*p
+                tc=-.20+(i-(l-1)/2)*p
                 for s in letter(ch):
                     Q_=(A_(s)-.5)*[e*.92,e]; D=[Q_[0]]
                     for q in Q_[1:]: k=max(1,int(np.ceil(np.linalg.norm(q-D[-1])/.11))); q0=D[-1]; D+=[q0+(q-q0)*j/k for j in range(1,k+1)]
@@ -812,7 +812,7 @@ def roadside(E,walk,lanes,fronts,patches=(),trench=(),lids=(),dash=3.,skip=()):
     S=H.Scene(); g=S.g('b'); E=A_(E); d=np.gradient(E,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]; off=lambda k:E+n*k; z=.05
     def band(k0,k1,z,mat,rnd=.5): A,B=off(k0),off(k1); face(g,np.stack([np.c_[A,np.full(len(A),z)],np.c_[B,np.full(len(B),z)]]),mat,UP,rnd=rnd)
     for q,m in lanes: lid(g,q,z,m)
-    band(.10,walk-.16,.17,'brickpave'); band(walk-.16,walk,.18,'granite'); A=off(walk); face(g,np.stack([np.c_[A,np.full(len(A),0.)],np.c_[A,np.full(len(A),.18)]]),'granite',(0,1,0))
+    band(.10,walk-.16,.17,'walkbrick'); band(walk-.16,walk,.18,'granite'); A=off(walk); face(g,np.stack([np.c_[A,np.full(len(A),0.)],np.c_[A,np.full(len(A),.18)]]),'granite',(0,1,0))
     band(walk+.42,walk+.57,z+.012,'muteyellow'); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; C=off(walk+.5+3.3); at=lambda s:A_([np.interp(s,l,C[:,k]) for k in(0,1)])
     for s in np.arange(4.,l[-1]-dash,dash+5.): p,q=at(s),at(s+dash); v=(q-p)/dash; v=A_([-v[1],v[0]])*.075; quad(g,[(*(p-v),z+.012),(*(q-v),z+.012),(*(q+v),z+.012),(*(p+v),z+.012)],'mutewhite')
     for q in fronts: body(g,q,-.05,.17,'granite',None); lid(g,q,.17,'slabpave')
