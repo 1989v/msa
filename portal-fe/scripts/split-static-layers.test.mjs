@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync } from 'node:zlib';
-import { splitStaticLayers, STATIC_LAYERS } from './split-static-layers.mjs';
+import { gameOf, isGameCode, LARGE_GAMES, splitStaticLayers, STATIC_LAYERS } from './split-static-layers.mjs';
 
 const names = STATIC_LAYERS.map(({ name }) => name);
 /** 장소 파일은 압축돼 있고, 안에 자기 건물과 바닥 파일의 이름이 있다. */
@@ -60,6 +60,8 @@ function layer(root, prefix = '') {
 }
 const contents = root => layer(root).filter(([, , , content]) => content !== null).map(([path, , , content]) => [path, content]);
 const paths = root => contents(root).map(([path]) => path);
+/** 나눈 뒤 파일이 놓인 묶음의 이름 */
+const ownerOf = (f, path) => names.find(name => existsSync(join(f.staging, name, path)));
 const build = (t, changes) => { const f = fixture(t, changes); splitStaticLayers(f.dist, f.staging); return Object.fromEntries(names.map(name => [name, layer(join(f.staging, name))])); };
 
 test('each file goes to the first matching layer and the overlay restores every path and byte', t => {
@@ -67,7 +69,8 @@ test('each file goes to the first matching layer and the overlay restores every 
   assert.deepEqual(splitStaticLayers(f.dist, f.staging).map(({ name }) => name), names);
   assert.deepEqual(paths(join(f.staging, 'diorama-regional')), ['dioramas/gyeongju/regional/data.abc.bin']);
   assert.equal(paths(join(f.staging, 'dioramas')).length, 6);
-  assert.deepEqual(paths(join(f.staging, 'games')), ['games/site/Build/site.wasm.gz', 'games/site/main.js']);
+  assert.deepEqual(paths(join(f.staging, 'games-code')), ['games/site/main.js']);
+  assert.match(ownerOf(f, 'games/site/Build/site.wasm.gz'), /^games-rest-/);
   assert.deepEqual(paths(f.dist), ['assets/app.js', 'dioramas/tours/link.js', 'games/site/index.html', 'index.html']);
   const html = join(f.root, 'html');
   for (const source of [...names.map(name => join(f.staging, name)), f.dist]) cpSync(source, html, { recursive: true, verbatimSymlinks: true });
@@ -86,7 +89,7 @@ test('a rebuild that changes only the app produces identical layers', t => {
 
 test('an edit changes only its own layer', t => {
   const before = build(t);
-  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['dioramas/tours/tour-1.json', 'dioramas'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games']]) {
+  for (const [path, owner] of [['dioramas/gyeongju/regional/data.abc.bin', 'diorama-regional'], ['dioramas/gyeongju/regional/viewer.abc.bin', 'dioramas'], ['dioramas/tours/tour-1.json', 'dioramas'], ['place-osm/v1/3494/1590-2-0.bin', 'place-osm'], ['travel-national/ja/index.json', 'travel-national'], ['travel-national/ja/places/08.json', 'travel-national'], ['travel-national/zh-CN/details/281736.json', 'travel-national'], ['games/site/main.js', 'games-code']]) {
     const after = build(t, { [path]: 'edited' });
     assert.deepEqual(names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name])), [owner], path);
   }
@@ -103,11 +106,36 @@ test('a building and a ground go with the first place that shows them, and a new
   assert.equal(names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name])).length, 1);
 });
 
+test('game code shares one layer, and art goes with its own game including the thumbnail', t => {
+  const [large] = LARGE_GAMES, small = Array.from({ length: 40 }, (_, k) => `game-${k}`);
+  const art = game => [`games/${game}/art/a.avif`, `games/thumbs/shots/${game}.jpg`];
+  const files = Object.fromEntries([large, ...small].flatMap(game => [`games/${game}/js/main.js`, ...art(game)]).map(path => [path, path]));
+  const f = fixture(t, files);
+  splitStaticLayers(f.dist, f.staging);
+  for (const game of [large, ...small]) {
+    assert.equal(ownerOf(f, `games/${game}/js/main.js`), 'games-code');
+    assert.equal(...art(game).map(path => ownerOf(f, path)), game);
+  }
+  assert.equal(ownerOf(f, art(large)[0]), `games-${large}`);
+  assert.deepEqual(paths(join(f.staging, `games-${large}`)), art(large));
+  assert.ok(new Set(small.map(game => ownerOf(f, art(game)[0]))).size > 3);
+  const before = build(t, files), changed = after => names.filter(name => JSON.stringify(after[name]) !== JSON.stringify(before[name]));
+  for (const game of [large, 'game-7']) {
+    assert.deepEqual(changed(build(t, { ...files, [art(game)[0]]: 'edited' })), [ownerOf(f, art(game)[0])]);
+    assert.deepEqual(changed(build(t, { ...files, [`games/${game}/js/main.js`]: 'edited' })), ['games-code']);
+  }
+  // 게임을 내리면 그 게임의 묶음과 코드만 바뀐다. 큰 게임이면 빈 묶음이 남고 빌드는 계속된다.
+  for (const game of [large, 'game-7']) {
+    const rest = Object.fromEntries(Object.entries(files).filter(([path]) => gameOf(path) !== game));
+    assert.deepEqual(changed(build(t, rest)).sort(), ['games-code', ownerOf(f, art(game)[0])].sort());
+  }
+});
+
 test('an edit that keeps the file size still changes the modification time nginx puts in the ETag', t => {
   const [before, after] = ['speed=1', 'speed=2'].map(code => {
     const f = fixture(t, { 'games/site/main.js': code });
     splitStaticLayers(f.dist, f.staging);
-    return lstatSync(join(f.staging, 'games/games/site/main.js'));
+    return lstatSync(join(f.staging, ownerOf(f, 'games/site/main.js'), 'games/site/main.js'));
   });
   assert.equal(before.size, after.size);
   assert.notEqual(before.mtimeMs, after.mtimeMs);
@@ -169,5 +197,18 @@ test('a large public folder is declared as a layer', () => {
   for (const name of readdirSync(root).filter(entry => !declared.has(entry) && existsSync(join(root, entry)))) {
     const bytes = size(join(root, name));
     assert.ok(bytes <= limit, `public/${name} 이 ${(bytes / 2 ** 20).toFixed(1)} MiB 다. 빌드마다 통째로 다시 올라가므로 split-static-layers.mjs 의 STATIC_LAYERS 에 묶음으로 넣는다. 파일 하나면 폴더에 담는다 (ADR-0122).`);
+  }
+});
+
+test('a game with a lot of art has its own layer', () => {
+  const games = fileURLToPath(new URL('../public/games/', import.meta.url)), limit = 10 * 2 ** 20, sizes = {};
+  const walk = path => readdirSync(join(games, path), { withFileTypes: true }).forEach(entry => {
+    const child = `${path}/${entry.name}`, name = `games${child}`;
+    if (entry.isDirectory()) return entry.name.startsWith('_') || walk(child);
+    if (!name.endsWith('.html') && !isGameCode(name)) sizes[gameOf(name)] = (sizes[gameOf(name)] ?? 0) + lstatSync(join(games, child)).size;
+  });
+  if (existsSync(games)) walk('');
+  for (const [game, bytes] of Object.entries(sizes)) {
+    assert.ok(bytes <= limit || LARGE_GAMES.includes(game), `게임 ${game} 의 그림 · 소리 · 모델이 ${(bytes / 2 ** 20).toFixed(1)} MiB 다. 다른 게임을 고칠 때 함께 올라가지 않게 split-static-layers.mjs 의 LARGE_GAMES 와 Dockerfile 의 COPY 에 넣는다 (ADR-0122).`);
   }
 });
