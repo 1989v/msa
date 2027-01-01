@@ -10,12 +10,12 @@ from museumgrounds import along
 from bamboogrove import hangul
 from ddp import ccw,pt,normals,GLASS
 from ddpground import centred,kerb,lev,PO,big,cut,sheet,ramp,slope,lay,sized,stones,CAST,MOSAIC,parapet
-from ddppark import G11,G13,BANK,H9,H10,H12,POND,GROVE,YARD,EARTH,TRAIL,normals_
+from ddppark import G11,G13,H9,H10,H12,POND,GROVE,YARD,EARTH,TRAIL,normals_
 def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1.6):
     """low hall of cast concrete: walls that fold inwards at a crease and a roof behind a rounded edge. top(P): height along the wall; gaps: (from, to, height of the head) where dark glass stands back under the concrete"""
     o=ccw(cut(PO(R).buffer(-soft).buffer(soft),step)); n=len(o); N=normals(o); l=LinearRing(o); zt=top(o); zc=z0+(zt-z0)*fold; L=l.length; s=np.array([l.project(Point(p)) for p in o]); head=np.full(n,np.nan)
     for a,b,h in gaps:
-        sa,sb=l.project(Point(a)),l.project(Point(b)); m=(s>=sa-.01)&(s<=sb+.01) if sa<=sb else (s>=sa-.01)|(s<=sb+.01); head[m]=np.minimum(h,zc[m]-.25)
+        sa,sb=l.project(Point(a)),l.project(Point(b)); sa,sb=(sa,sb) if (sb-sa)%L<L/2 else (sb,sa); m=(s>=sa-.01)&(s<=sb+.01) if sa<=sb else (s>=sa-.01)|(s<=sb+.01); head[m]=np.minimum(h,zc[m]-.25)
     at=lambda z,i:lean*.38*(z-z0)/(zc[i]-z0); P=lambda i,d,z:np.array([*(o[i]+N[i]*d),z]); q=lambda v,m,t=None:g.add(np.array(v),[[0,1,2,3]],t,I[m],.5)
     for i in range(n):
         j=(i+1)%n; w=np.linalg.norm(o[j]-o[i]); U=lambda za,zb,zc_,zd:[[(s[i],za),(s[i]+w,zb),(s[i]+w,zc_),(s[i],zd)]]; gi,gj=head[i],head[j]; k=not(np.isnan(gi) or np.isnan(gj)); hi,hj=(gi,gj) if k else (z0,z0)
@@ -24,11 +24,11 @@ def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1
             d=.75; q([P(i,d*.55,z0),P(j,d*.55,z0),P(j,at(hj,j)+d,hj),P(i,at(hi,i)+d,hi)],GLASS,[[(s[i]/1.4,0),((s[i]+w)/1.4,0),((s[i]+w)/1.4,1),(s[i]/1.4,1)]]); q([P(i,at(hi,i)+d,hi),P(j,at(hj,j)+d,hj),P(j,at(hj,j),hj),P(i,at(hi,i),hi)],CAST); a,b=P(i,d*.55-.03,z0),P(i,at(hi,i)+d-.03,hi); tube(g,[a,b],.035,'blackmetal',4,cap=False)
         for e,f in((i,j),(j,i)):
             if not np.isnan(head[e]) and np.isnan(head[f]): h=head[e]; v=[P(e,0,z0),P(e,.42,z0),P(e,at(h,e)+.75,h),P(e,at(h,e),h)]; q(v if e==i else v[::-1],CAST)
-    i_=o+N*(lean+rim); F=Polygon(i_).buffer(0); f=ramp_(o,zt); sheet(g,F,lambda V:f(V)-.02,roof,6.,smooth=True,edge=4.)
+    i_=o+N*(lean+rim); F=Polygon(i_).buffer(0); f=ramp_(i_,zt); sheet(g,F,lambda V:f(V)-.02,roof,6.,smooth=True,edge=4.)
 def ramp_(o,z):
     """height of the nearest point of a ring"""
     from scipy.spatial import cKDTree
-    t=cKDTree(o); return lambda V:(lambda d,i:(z[i]/np.maximum(d,.05)).sum(1)/(1/np.maximum(d,.05)).sum(1))(*t.query(np.atleast_2d(V)[:,:2],k=6))
+    t=cKDTree(o); return lambda V:(lambda d,i:(z[i]/np.maximum(d,.03)**2).sum(1)/(1/np.maximum(d,.03)**2).sum(1))(*t.query(np.atleast_2d(V)[:,:2],k=6))
 def drop(g,p,za,zb,mat):
     """low upright edge round a cut in the lawn, seen from inside the cut"""
     r=ccw(cut(p,4.)); 
@@ -125,10 +125,10 @@ def _gardens(lite):
     a,b,z=slope(g,[(150.4,84.),(150.3,77.4),(153.9,63.2),(160.2,47.2),(167.3,40.8)],[(153.3,84.3),(153.3,78),(156.9,64),(162.2,51),(164.6,48.2)],(1.05,.6,-.1,-.7,YARD),MOSAIC,n=8 if lite else 30); q=a; parapet(w,q,z-.15,lev(q)+1.05)
     t10=lambda P:np.interp((P-[140.,175.])@[.74,-.67],[0,5,11,30],[.9,2.7,4.1,4.3]); shell(h,H10,GROVE-.1,t10,1.9,.62,gaps=[((149.9,161.2),(161.4,160.6),1.45),((163.4,167.3),(174.8,171.2),1.2)],step=5. if lite else 2.3)
     shell(h,H12,GROVE-.1,lambda P:np.maximum(lev(P)+.95,3.1),1.3,.75,gaps=[((149.6,92.8),(158.6,105.),2.6),((183.6,116.6),(165.5,115.9),.9)],step=5. if lite else 2.5,roof=MOSAIC)
-    t9=lambda P:np.interp(P[:,0],[88,93,101,112,134,145],[.8,1.5,3.6,4.7,4.6,2.9]); shell(h,np.array(big(PO(H9).difference(LineString(BANK).buffer(2.5,cap_style='flat')).buffer(-.8).buffer(.8)).simplify(.15).exterior.coords)[:-1],-1.2,t9,2.6,.55,gaps=[((116.,221.4),(131,212.2),2.3),((112.,187.9),(127.,191.2),1.9)],step=5. if lite else 2.5)
+    t9=lambda P:np.interp(P[:,0],[88,93,101,112,134,145],[.8,1.5,3.6,4.7,4.6,2.9]); shell(h,H9,-1.2,t9,2.6,.55,gaps=[((116.,221.4),(131,212.2),2.3),((112.,187.9),(127.,191.2),1.9)],step=5. if lite else 2.5)
     S.lib['ddptower']=('m',tower(lite)); S.put('ddptower',[T((*p,float(lev([p])[0])),np.arctan2(d[0],-d[1])) for p,d in TOWERS])
     if not lite:
-        for p,d,t,l,k in(((143.2,166.6),(-.74,-.67),'동대문운동장기념관','Dongdaemun Stadium Memorial',8.2),((142.,128.),(-.98,.12),'동대문역사관','Dongdaemun History Museum',5.9)): sign(S,T((*p,float(lev([p])[0])),np.arctan2(d[0],-d[1])),t,l,k)
+        for p,d,t,l,k in(((142.0,167.9),(-.74,-.67),'동대문운동장기념관','Dongdaemun Stadium Memorial',8.2),((142.,128.),(-.98,.12),'동대문역사관','Dongdaemun History Museum',5.9)): sign(S,T((*p,float(lev([p])[0])),np.arctan2(d[0],-d[1])),t,l,k)
         m=M(); t='동대문운동장기념관'; e=.40
         for i,c in enumerate(t): hangul(m,c,(i-(len(t)-1)/2)*e*.98,0,e,-.02,'cleanwhite',.05)
         S.lib['ddpname']=('m',m); S.put('ddpname',[T((154.65+.406*.34,157.5+.914*.34,-.1),np.arctan2(-.406,.914))])
