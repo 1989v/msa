@@ -109,7 +109,7 @@ YARDRING=[(-73.,-102.),(-142.,-110.),(-137.,-119.),(-133.,-119.),(-132.,-122.),(
 BEDWALLS=[([(-44.4,-72.),(-49.8,-82.8),(-57.6,-104.6),(-61.8,-104.6)],LOW-.2,-2.55),([(-20.,-52.6),(-33.6,-61.4),(-34.6,-50.),(-27.,-46.)],-3.2,-1.7),([(3.4,-40.7),(-12.3,-47.6),(-19.9,-51.6),(-19.9,-46.05),(-27.,-46.05)],[-.1,-1.6,-1.9,-1.9,-1.9],.50)]
 def stairs(): return _stairs(True),_stairs(False),[pt('broadstair',-38.,-80.,-3.2),pt('stairlamps',-57.,-92.9,4.2)]
 # ---------------------------------------------------------------- banks over the pond and the tea house
-def creeper(S,g,P,z0,z1,lite,R,cover=.62,step=.52,tag='bankivy'):
+def creeper(S,g,P,z0,z1,lite,R,cover=.62,step=.52,tag='bankivy',out=0.):
     """creeper on a wall face: leafy clumps, thick in places and bare in others"""
     from steelmuseum import clump
     if lite: return
@@ -121,7 +121,7 @@ def creeper(S,g,P,z0,z1,lite,R,cover=.62,step=.52,tag='bankivy'):
         for x in np.arange(.2,L,step):
             k+=1; f=.5+.5*np.sin(k*.21+1.7*np.sin(k*.053)); top=z1[i]+(z1[i+1]-z1[i])*x/L; bot=z0[i]+(z0[i+1]-z0[i])*x/L
             for z in np.arange(top-.15,bot+.2,-step):
-                if R.random()<cover*(.35+f): S.put(f'{tag}{R.integers(3)}',W@T((x+R.normal()*.12,-.07,z+R.normal()*.12))@frame((0,0,0),*(lambda a:((np.cos(a),0,np.sin(a)),(0,1,0),(-np.sin(a),0,np.cos(a))))(R.uniform(0,6.28))))
+                if R.random()<cover*(.35+f): S.put(f'{tag}{R.integers(3)}',W@T((x+R.normal()*.12,-.07-out,z+R.normal()*.12))@frame((0,0,0),*(lambda a:((np.cos(a),0,np.sin(a)),(0,1,0),(-np.sin(a),0,np.cos(a))))(R.uniform(0,6.28))))
 def bench(S,lite):
     if 'quaybench' in S.lib: return
     m=M(); [box(m,(0,-.16+.11*i,.43),(1.7,.09,.04),0,I['bark'],rnd=.5) for i in range(4)]; [box(m,(0,.24+.02*i,.58+.13*i),(1.7,.035,.10),0,I['bark'],rnd=.5) for i in range(3)]
@@ -135,7 +135,7 @@ def _bank(lite):
     C=np.array(CURVE); along(g,C[:-1][::-1],PROM-.25,MID+.05,.45,WALL,over=.05,ch=.12); along(g,[C[-1],C[-2]],PROM-.3,MID+.05,.45,WALL,over=.05,ch=.12)
     creeper(S,g,C[6:36][::-1],PROM,MID-.1,lite,R,.24)
     along(g,[(-43.6,-103.2),(-37.5,-114.),(-31.3,-124.2)],LOW-.3,MID+.02,.4,WALL)
-    Y=np.array(QUAY); along(g,Y,WATER-1.,MID+.06,.5,'darkgranite','oldgranite',over=.06,ch=.12,out=.16); creeper(S,g,Y,MID-.9,MID+.25,lite,R,.55)
+    Y=np.array(QUAY); along(g,Y,WATER-1.,MID+.06,.5,'darkgranite','oldgranite',over=.06,ch=.12,out=.16); creeper(S,g,Y,MID-.9,MID+.25,lite,R,.55,out=.18)
     for x0,y0,x1,y1 in TEABOX:
         along(g,[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],PROM-.15,PROM+.38,.34,'longgranite',over=.02,ch=.08)
     _pines(S,lite); bench(S,lite)
@@ -158,14 +158,14 @@ def _pines(S,lite):
 def sheetpoly(g,P,z,mat): deck(g,np.array(P),z-.04,z,mat)
 def _stones(g,P,lite,h=.225):
     """courses of squared grey stones laid dry round the island"""
-    R=np.random.default_rng(41); P=np.array(P); mats=('oldgranite','darkgranite','pierstone'); along(g,np.r_[P,P[:1]],WATER-.4,PROM+.26,.44,'darkgranite','darkgranite',over=0.,ch=.01,out=.12)
+    R=np.random.default_rng(41); P=np.array(P); mats=('seamgrey','oldgranite','darkgranite'); along(g,np.r_[P,P[:1]],WATER-.4,PROM+.26,.44,'darkgranite','darkgranite',over=0.,ch=.01,out=.12)
     if lite: return
     for i in range(len(P)):
         W,L=side(P[i],P[(i+1)%len(P)])
         for j in range(6):
             x=-R.uniform(0,.3); z=WATER-.06+h*j
             while x<L:
-                w=R.uniform(.34,.95); a,b=max(x,-.1)+.008,min(x+w,L+.1)-.008; x+=w; y=-.14-R.uniform(.0,.05); m=mats[R.choice(3,p=(.5,.36,.14))]; r=R.random()
+                w=R.uniform(.28,.72); a,b=max(x,-.1)+.008,min(x+w,L+.1)-.008; x+=w; y=-.14-R.uniform(.0,.05); m=mats[R.choice(3,p=(.56,.28,.16))]; r=R.random()
                 if b-a<.08: continue
                 quad(g,W,(a,y,z+.008),(b,y,z+.008),(b,y,z+h-.008),(a,y,z+h-.008),m,r); quad(g,W,(a,y,z+h-.008),(b,y,z+h-.008),(b,.46 if j==5 else -.10,z+h-.008),(a,.46 if j==5 else -.10,z+h-.008),m,r)
 def _kerb(S,g,lite,R):
@@ -314,13 +314,13 @@ def _celadon(lite,leg=2.75):
             extrude(f,[(-.62,0),(-.50,.14),(-.34,.20),(-.20,.38),(0,.50),(.20,.38),(.34,.20),(.50,.14),(.62,0)],.08,I['tealpaint'],I['mintpaint'],T=W@frame((L/2,0,z+.12),(1,0,0),(0,1,0),(0,0,1)),rnd=.6)
     b=M(); _bracket(b,lite); S.lib['celadonarms']=('m',b); S.put('celadonarms',[T((*C_[i],z+.12),rz=np.arctan2(C_[i][1],C_[i][0])+np.pi/2) for i in range(8)]); top=z+.12+1.43
     for i in range(8):
-        W,L=edge(octa(5.8),i); box(f,(L/2,0,z+.12+.72),(L,.07,1.30),0,I['jadepaint'],rnd=.25,T=W)   # boards behind the brackets
+        W,L=edge(octa(5.8),i); box(f,(L/2,0,z+.12+.72),(L,.07,1.30),0,I['tealdeck'],rnd=.25,T=W)   # boards behind the brackets
         for d in(.27,.54,.81): W2,L2=edge(octa(5.8+2*d),i); tube(f,[(W2@np.array([x,0,z+.12+.30*(d/.27)+.62 if d<.8 else top+.05,1]))[:3] for x in(0,L2)],.07 if d<.8 else .12,'tealpaint',5 if lite else 8)
     # eaves: a board ceiling, round rafters and square ones over them
     r=S.g('eaves'); soff=lambda s,w:_tiles(1.,w)-.24+(EAVE-s)*.24-.20*(1-np.minimum(w*w,1.))*0
     for i in range(8):
         p,q=np.array(octa(2.)[i]),np.array(octa(2.)[(i+1)%8]); m_=(p+q)/2; n_=m_/np.linalg.norm(m_); t_=(q-p)/np.linalg.norm(q-p); at=lambda s,u,zz:np.r_[n_*s+t_*u,zz]
-        U=np.linspace(-1,1,5 if lite else 11); SS=(3.3,4.6,5.95); grid(r,np.array([[at(s,w*s*TAN,soff(s,w)+.10) for s in SS] for w in U]),I['jadepaint'],smooth=False,rnd=.3,flip=False)
+        U=np.linspace(-1,1,5 if lite else 11); SS=(3.3,4.6,5.95); grid(r,np.array([[at(s,w*s*TAN,soff(s,w)+.10) for s in SS] for w in U]),I['tealdeck'],smooth=False,rnd=.3,flip=False)
         fr=lambda o,z0,z1,mat:[r.add(np.array([at(_eave(a*EAVE*TAN)+o,a*(EAVE+o)*TAN,_tiles(1.,a)+z0),at(_eave(b_*EAVE*TAN)+o,b_*(EAVE+o)*TAN,_tiles(1.,b_)+z0),at(_eave(b_*EAVE*TAN)+o,b_*(EAVE+o)*TAN,_tiles(1.,b_)+z1),at(_eave(a*EAVE*TAN)+o,a*(EAVE+o)*TAN,_tiles(1.,a)+z1)]),[[0,1,2,3]],None,I[mat],.4) for a,b_ in zip(U[:-1],U[1:])]
         fr(-.08,-.20,-.02,'jadepaint')
         if not lite:
@@ -349,7 +349,7 @@ def _celadon(lite,leg=2.75):
     # collar of pierced tiles and the gilt lotus bud
     k=S.g('tiles'); q_=12 if lite else 28; turn(k,[(.66,APEX-.16),(.66,APEX-.06),(.60,APEX-.04),(.60,APEX+.34),(.66,APEX+.36),(.66,APEX+.44),(.30,APEX+.46)],q_,'tilev')
     if not lite: [box(k,(.60,0,APEX+h),(.05,.10,.10),0,I['dark'],rnd=.5,T=T(rz=a+o)) for h,o in((.04,0),(.17,.131),(.29,0)) for a in np.arange(24)*np.pi/12]; [box(k,(.615,0,APEX+h),(.05,.158,.028),0,I['tilev'],rnd=.7,T=T(rz=a)) for h in(-.02,.105,.23) for a in np.arange(24)*np.pi/12]
-    turn(S.g('gilt'),[(r_,APEX+.44+h) for r_,h in((.46,0),(.46,.18),(.42,.23),(.30,.27),(.29,.33),(.35,.38),(.35,.45),(.27,.51),(.20,.58),(.24,.64),(.35,.76),(.38,.86),(.33,.89),(.35,.98),(.36,1.10),(.32,1.26),(.23,1.40),(.11,1.51),(.01,1.56))],12 if lite else 30,'goldleaf')
+    turn(S.g('gilt'),[(r_,APEX+.44+h) for r_,h in((.46,0),(.46,.18),(.42,.23),(.30,.27),(.29,.33),(.35,.38),(.35,.45),(.27,.51),(.20,.58),(.24,.64),(.35,.76),(.38,.86),(.33,.89),(.35,.98),(.36,1.10),(.32,1.26),(.23,1.40),(.11,1.51),(.01,1.56))],12 if lite else 30,'goldpaint')
     return S
 def celadon(): return _celadon(True),_celadon(False),[pt('celadonroof',0,-4.,5.9),pt('stonelegs',-1.2,-3.3,-1.6)]
 GAP=2

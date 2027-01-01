@@ -29,6 +29,7 @@ D_['terrace']=([(-94.9,-30.2),(-.9,-27.4),(-.8,-25.2),(-4.3,-25.2),(-4.3,-19.8),
 for n,(a,b,c,e) in enumerate(MG.TEABOX): D_[f'box{n}']=([(a+.3,b+.3),(c-.3,b+.3),(c-.3,e-.3),(a+.3,e-.3)],MG.PROM+.33)
 D_['longbed']=([(122.4,-13.2),(221.6,-13.2),(221.6,-3.8),(122.4,-3.8)],.40)
 WD=Polygon([*MG.CURVE,(52.,-84.),(40.,-110.),(0.,-125.),(-20.,-124.)]).buffer(0).union(PL_.buffer(7.5).intersection(Polygon([(-42,-128),(-31.1,-124.05),(-20,-122),(20,-140),(60,-150),(90,-140),(112,-126),(112,-178),(-50,-178)]))).difference(PL_.buffer(.3)); WD=max(WD.geoms,key=lambda q:q.area) if hasattr(WD,'geoms') else WD; D_['walk']=(list(WD.exterior.coords)[:-1],MG.PROM)
+LC=Polygon([(-82,-121.4),(-60,-113.3),(-43.5,-103.1),(-41.8,-94),(-38.7,-86.5),(-49.1,-81.7),(-49.95,-82.8),(-57.6,-104.5),(-61.7,-105.),(-55.6,-91),(-50,-77.6),(-55.2,-75.),(-62.2,-71.1),(-75,-71),(-76,-100)]).buffer(0).difference(unary_union([Polygon(D_[k][0]).buffer(.02) for k in('roof','tubs','landing','bank')])); LC=max(LC.geoms,key=lambda q:q.area) if hasattr(LC,'geoms') else LC; D_['lowcourt']=([tuple(p) for p in LC.exterior.coords][:-1],MG.LOW)
 WK={'court':{'wall':'ashlar'}}
 PO={k:gl(Polygon(p).buffer(0)) for k,(p,_) in D_.items()}; up=PO['court']
 rel=land.Relief(d['origin']['lat'] if isinstance(d['origin'],dict) else d['origin'][0],d['origin']['lon'] if isinstance(d['origin'],dict) else d['origin'][1],450.)
@@ -69,7 +70,7 @@ loc=lambda P:affine_transform(P,(lambda M:[M[0,0],M[0,1],M[1,0],M[1,1],*(-M@O)])
 pl=loc(pond); bed(gl(WD.buffer(-.02)),'courtpave')
 path=LineString([(-37.8,-106.),(-34.6,-94.5),(-27.,-80.6),(-18.,-71.6),(-9.,-65.2),(2.,-60.9),(16.,-57.6),(32.,-57.),(51.,-57.9),(56.,-59.5),(66.,-62.5),(84.,-83.5),(90.,-85.5),(103.,-78.)]).buffer(1.25,join_style='mitre')
 mid=Polygon(D_['bank'][0]).buffer(-.3); bed(gl(mid.difference(path).buffer(0)) if 0 else gl(Polygon(D_['bank'][0]).buffer(-.35)),'duff'); bed(gl(path.intersection(mid).buffer(0)),'courtpave',up=.10); bed([(68.,-61.5),(88.6,-83.),(98.,-75.6),(98.5,-79.),(88.,-87.5),(80.,-91.),(68.5,-78.5),(62.,-76.),(61.5,-66.)],'courtpave',up=.12)
-bed([(-84,-122),(-60,-113),(-43.8,-103.2),(-41.6,-94),(-38.6,-86.5),(-49.,-81.8),(-50.2,-83.),(-57.8,-104.9),(-77,-104.9)],'courtpave')
+bed(gl(LC.buffer(-.02)),'courtpave')
 bed(Polygon(D_['landing'][0]).buffer(-.02) and gl(Polygon(D_['landing'][0])),'courtpave')
 for k in('tubs','lowbed','highbed','terrace','box0','box1'): bed(gl(Polygon(D_[k][0]).buffer(-.05)),'duff')
 bed([(-94.,-14.),(-34.5,-14.6),(-5.,-15.),(-5.,-.3),(-23.,-.3),(-23.,2.2),(-94.,2.2)],'courtpave',up=.10); bed([(-46.5,-26.),(-34.5,-25.6),(-4.4,-24.9),(-4.4,-20.1),(-34.,-19.),(-46.5,-19.)],'courtpave',up=.10)

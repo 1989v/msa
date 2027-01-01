@@ -106,7 +106,7 @@ def _ceiling(S,g,lite):
     if lite: return
     def spans(c,lo,hi,mid):   # a blade is broken where it meets the drum
         d=r*r-(c-mid[0])**2; return [(lo,hi)] if d<=0 else [(lo,mid[1]-d**.5),(mid[1]+d**.5,hi)]
-    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I['postdark'],rnd=.8)
+    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I['seamgrey'],rnd=.5)
     for x in np.arange(x0+.45,x1,.90): [b((x,p),(x,q),.07,.34) for p,q in spans(x,y0,y1,DC) if q-p>.3]
     for y in np.arange(y0+.30,y1,.60): [b((p,y),(q,y),.05,.30) for p,q in spans(y,x0,x1,DC[::-1]) if q-p>.3]
     for x in np.arange(65.3-3*18,x1-2,3.):
