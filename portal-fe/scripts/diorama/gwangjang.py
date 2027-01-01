@@ -473,8 +473,8 @@ def southgate(name='광장시장',mark='남1문',half=9.):
         fine and boxline(g,np.c_[x*k,0*x,hi(x)],.10,.62,'postgrey')
         for s in(1,-1): solid(g,T(rz=0 if s>0 else np.pi),name,0,8.02,1.02 if fine else 1.0,'letterdark',y=-.26,deep=.24,t=.19,pitch=1.34,wide=.96)
         for x in(-5.4,-3.6,3.6,5.4): zt=5.72+1.42*(1-(x/8.75)**2); [rod(g,(x*k,y,zt),(x*k,y,lo(x)),.05,'postgrey',5 if fine else 3) for y in(-.4,.4)]
-        if fine:   # steel stubs on the posts, a seam where the beam is joined
-            [rod(g,(s*x*k-.34*s*0,y-.20,z),(s*x*k,y-.34,z),.055,'satinsteel',7) for s in(-1,1) for y in(-.52,) for x,z in((9.16,1.1),(9.12,2.3),(9.08,4.35))]
+        if fine:   # steel stubs on the posts
+            [rod(g,(s*x*k,-.72,z),(s*x*k,-.86,z),.055,'satinsteel',7) for s in(-1,1) for x,z in((9.16,1.1),(9.12,2.3),(9.08,4.35))]
         out.append(S)
     return out[0],out[1],[pt('gwangjang_south',0,-.5,8.5)]
 def eastgate(w=10.2,name='광장시장',latin='KWANGJANG MARKET',mark='동문'):
@@ -787,7 +787,7 @@ def mouth(a,b,w=8.,h=6.3,rise=2.2,text='광장시장에 오신 것을 환영합�
             for x in(np.arange(1.0,l-.25,.56) if l>1.6 else ()):   # sheets of paper pasted on the wall
                 for z in(1.35,2.15): v,q_=k.uniform(-.05,.05,2); m_=('mutewhite','packcream','muteyellow','muteblue')[int(k.integers(4))]; bx(g,(x+v,-.058,z+q_),(.42,.012,.60),m_,W); [bx(g,(x+v,-.066,z+q_+.20-.10*i),(.30-.06*(i%2),.006,.05 if i else .10),('mutered','mutenavy','gatebrown')[int(k.integers(3))],W) for i in range(4)]
         for j,(x,y,cols) in enumerate(shades):
-            sunshade(g,x,y,cols,fine,2.12+.12*(j%2),1.32,.3*j); W=T((x,y,0),rz=-np.radians(0)+np.arctan2(u[1],u[0])+np.pi/2)
+            sunshade(g,x,y,cols,fine,2.12+.12*(j%2),1.32,.3*j); W=T((x,y,0),rz=np.arctan2(u[1],u[0])+np.pi/2)
             bx(g,(0,.35,.36),(1.75,.80,.72),'lanewood',W)
             if fine: [K.put('w_'+k,W@T((-.62+.42*i,.18,.725),s=(.86,.80,1.))) for i,k in enumerate((('basins','packs','salad','packs'),('packs','sweets','packs','basins'))[j%2])]; [K.put('w_packs',W@T((-.62+.42*i,.52,.84),s=(.86,.70,1.))) for i in range(4)]; carton(g,-1.15,.2,0,.44,.36,.34,.3,W=W); carton(g,-1.12,.24,.34,.38,.32,.26,.7,W=W); carton(g,1.16,.3,0,.40,.38,.30,.5,W=W)
         for x,y,h_ in racks:
