@@ -10,6 +10,12 @@
   - 재질 361~368: pebbleglass pebbledark frostpanel lakedeck azurecloth bookglass innerglass umberboard (361~365 는 앞에 적은 순서)
   - 호수 물가처럼 12 m 바닥 격자보다 정확해야 하는 선은 구역의 `decks`(wall='none') 로 자르고 `lakebank` 로 잇는다
   - 사진과 시점을 맞출 때는 `FOV=화각 shoot-free.sh <out> <site> 이름=!ex,ey,ez,tx,ty,tz:1:10`. 화각은 작업 문자열이 아니라 환경 변수로만 먹는다
-- 하는 곳: 국립세종수목원 tour-2675068
+- 끝난 것: 국립세종수목원 tour-2675068 커밋 `6e7e14fc2`. 생성기 `python $S/chung.py arboretum`, 모양 `glasshouse.py`, 나란히 `q/na/photo_vs_model.jpg`
+  - 사진 여섯 장의 카메라를 풀어 두었다: `fitna2.npz`(a~d) `vc_ce.npy`(e) `vc_h.npy`(h). `nashoot.sh <out> c d e h a:19 b:19` 가 그 자리에서 찍는다. 임의 시점은 `nafree.sh <out> 이름=ex,ey,ez,tx,ty,tz`
+  - 재질은 목록 맨 끝에 hothouse hothousefar hotroof hotvent inkmetal tawnymetal parkblock guideblock
+  - 메시 이름 `clearglass` 는 빛이 지나는 유리다. 굽기에서 가림막으로 치지 않고 그림자도 만들지 않는다
+  - 못은 메시 이름이 `pond` 여야 비친다. 바닥재 무늬는 `vQ` 대신 `vP.xy` 를 쓴다(중심에서 128 m 를 넘으면 `vQ` 가 잘려 줄무늬가 된다)
+  - 남은 결함: 밤에 유리벽이 위까지 고르게 밝다(사진은 아래쪽만 밝다), 사방 들판이 민무늬다
+- 충청 갈래에 맡은 다섯 곳을 모두 마쳤다
 - 나란한 시트: `python $S/pair.py out.jpg 사진=렌더 ...` (뒤집힌 사진은 `사진|m`)
 - 함정: 셰이더 오류가 나도 shoot.sh 는 `ok 0` 이다. 바닥이 사라진 사진이면 셰이더부터 본다
