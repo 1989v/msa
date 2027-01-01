@@ -39,12 +39,12 @@ def weed(seed,lite=False):
         a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); k=r.random()**.6; b=o*.56*k+[0,0,r.uniform(.05,.62)*(1-.55*k*k)]; d=o*r.uniform(.3,1.)+[0,0,r.uniform(.1,1.)]; d/=np.linalg.norm(d); L=r.uniform(.12,.25)*(3.2 if lite else 1); w=np.cross(d,[0,0,1]); w/=np.linalg.norm(w)+1e-9; w*=L*(.34 if lite else .22); e=b+d*L-[0,0,.10*L]; c=b+d*L*.5; m.add([b,c+w,e,c-w],[[0,1,2,3]],None,I['culm'],r.uniform(.1,.9))
     return m
 def reedclump(seed,h=1.75,lite=False,mat='culm'):
-    """reed or reed mace: blades that rise and bend over, a few brown heads"""
+    """reed or reed mace: blades that rise and bend over, on one clump in four a pair of slim brown heads"""
     m=M(); r=np.random.default_rng(seed)
-    for i in range(5 if lite else 14):
-        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=o*r.uniform(.0,.42); k=h*r.uniform(.62,1.12); c=b+o*.10*k+[0,0,k*.62]; e=c+o*k*r.uniform(.08,.30)+[0,0,k*r.uniform(.14,.36)]; w=np.cross(o,[0,0,1])*(.055 if lite else .024); q=r.uniform(.05,.95)
+    for i in range(5 if lite else 27):
+        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=o*r.uniform(.0,.42); k=h*r.uniform(.62,1.12); c=b+o*.10*k+[0,0,k*.62]; e=c+o*k*r.uniform(.08,.30)+[0,0,k*r.uniform(.14,.36)]; w=np.cross(o,[0,0,1])*(.055 if lite else .0155); q=r.uniform(.05,.95)
         m.add([b-w,b+w,c+w*.8,c-w*.8,e],[[0,1,2,3],[3,2,4]],None,I[mat],q)
-    for i in range(0 if lite else 2): a=r.uniform(0,6.28); p=A_([np.cos(a)*.2,np.sin(a)*.2,0]); rod(m,p,p+[0,0,h*.96],.008,mat,3); rod(m,p+[0,0,h*.80],p+[0,0,h*.94],.026,'brownsteel',5)
+    for i in range(0 if lite or seed%4 else 2): a=r.uniform(0,6.28); p=A_([np.cos(a)*.2,np.sin(a)*.2,0]); rod(m,p,p+[0,0,h*1.02],.006,mat,3); rod(m,p+[0,0,h*(.84-.05*i)],p+[0,0,h*(.95-.05*i)],.013,'umber',5)
     return m
 def lakebank(rows,at,bands,rails=(),clumps=(),lamps=(),seats=(),seed=4):
     """ground that rises from the water to a walk and falls or runs on behind it. rows: [x, y of the water's edge, way out from the lake in degrees, a height for every distance in `at`]; at: distances from the edge, one list for all rows or one list per row; bands: [from, to, material] over the numbers of those distances; rails: [number of the distance, kind]; clumps: [x, y, z, size, kind] plants; lamps, seats: [x, y, z, heading]"""
@@ -123,27 +123,34 @@ def lakefountain(line,rings,fan,pods=(),seed=4):
     """show fountain on a floating gangway: line of the gangway, rings [x, y, radius, height of the jets] at its ends, fan [x, y, heading of its plane in degrees, [[how far to the side a jet turns over, how high], ...]], pods [x, y, width, heading] moored beside it"""
     out=[]; P=A_(line); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); u=np.linspace(0,l[-1],max(4,int(l[-1]/(2.4 if fine else 5.)))); C=np.c_[np.interp(u,l,P[:,0]),np.interp(u,l,P[:,1])]; C=np.c_[[np.convolve(np.pad(C[:,k],3,'edge'),np.ones(7)/7,'valid') if fine else C[:,k] for k in(0,1)]].T; sweep(g,A_([(-.62,-.30),(.62,-.30),(.62,.22),(-.62,.22)]),np.c_[C,0*u+.06],I['zincsteel'],rnd=.45)
+        S=H.Scene(); g=S.g('b'); mist=S.g('falls'); r=np.random.default_rng(seed); u=np.linspace(0,l[-1],max(4,int(l[-1]/(2.4 if fine else 5.)))); C=np.c_[np.interp(u,l,P[:,0]),np.interp(u,l,P[:,1])]; C=np.c_[[np.convolve(np.pad(C[:,k],3,'edge'),np.ones(7)/7,'valid') if fine else C[:,k] for k in(0,1)]].T; sweep(g,A_([(-.62,-.30),(.62,-.30),(.62,.22),(-.62,.22)]),np.c_[C,0*u+.06],I['zincsteel'],rnd=.45)
         if fine:
             t=np.gradient(C,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; N=np.c_[-t[:,1],t[:,0]]
             for s in(-.50,.50): [rod(g,(*a,.40),(*b,.40),.055,'sheetgrey',5) for a,b in zip((C+N*s)[:-1],(C+N*s)[1:])]
             for p,n in zip(C,N): [rod(g,(*(p+n*s),.28),(*(p+n*s),.66),.035,'steel',5) for s in(-.50,.50)]; lathe(g,[(.13,.28),(.13,.44),(.09,.47)],7,I['blackmetal'],c=(*p,0),smooth=False)
-        def strand(Q,r0,r1,seg):   # one jet: a thread that thickens and frays
-            Q=A_(Q); k=np.linspace(0,1,len(Q)); rr=r0+(r1-r0)*k; n=3 if not fine else 5; a=np.arange(n)*2*np.pi/n; sweep(g,np.c_[np.cos(a),np.sin(a)],Q,I['foam'],up=(0,.02,1) if abs(Q[-1][2]-Q[0][2])<abs(Q[-1][0]-Q[0][0]) else (0,1,.02),smooth=True,scale=rr,rnd=r.random())
-        def drop(p,v,w,L): v=A_(v); v=v/np.linalg.norm(v); a=np.cross(v,(.3,.2,.9)); a/=np.linalg.norm(a)+1e-9; b=np.cross(v,a); g.add(A_([p+a*w,p-a*w*.5+b*w*.87,p-a*w*.5-b*w*.87,p-v*L,p+v*L*.6]),[[1,0,3],[2,1,3],[0,2,3],[0,1,4],[1,2,4],[2,0,4]],None,I['foam'],float(r.random()),True)
-        def veil(Q,low,d,k=1.,v0=0.,up=.25):   # drops that leave a jet: a sheet from it that thins out with the distance; up: how far above the jet it begins
-            Q=A_(Q); m=len(Q); v=np.linspace(0,1,4); w=np.linspace(-1,1,m); V=np.stack([np.c_[Q[:,0]+d[0]*.16*t*(Q[:,2]-low),Q[:,1]+d[1]*.16*t*(Q[:,2]-low),Q[:,2]+up*(1-t)-(Q[:,2]-low)*t*k] for t in v]); uv=np.stack([np.broadcast_to(w,(4,m)),np.broadcast_to(v0+(.97-v0)*v[:,None],(4,m))],2); grid(g,V,I['spray'],uv=uv,rnd=float(r.random())); grid(g,V+[.25*d[1],-.25*d[0],0],I['spray'],uv=uv,rnd=float(r.random()),flip=True)
+        def ribbon(Q,w0,w1,v,sides):   # a stream of water as soft bands that cross along its middle
+            Q=A_(Q); t=np.gradient(Q,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; w=np.linspace(w0,w1,len(Q))*(1. if fine else 1.8)
+            for d in sides: b=np.cross(t,d); b/=np.linalg.norm(b,axis=1)[:,None]+1e-9; grid(mist,np.stack([Q-b*w[:,None],Q+b*w[:,None]]),I['spray'],uv=np.stack([np.broadcast_to([[-1.],[1.]],(2,len(Q))),np.broadcast_to(v,(2,len(Q)))],2),rnd=float(r.random()))
+        def rain(p,L,w,lean,v=.30):   # threads of falling drops, each a narrow upright band
+            a=r.uniform(-.5,.5); b=(e*np.cos(a)+n_*np.sin(a))*w*(1. if fine else 1.9); q=p+[*(lean*L),-L]; mist.add(A_([p-[*b,0],p+[*b,0],q+[*b,0],q-[*b,0]]),[[0,1,2,3]],[[(-1,v),(1,v),(1,.86),(-1,.86)]],I['spray'],float(r.random()))
+        def curtain(Q,low,lean,v0):   # what hangs below a stream: fine spray that thins out downwards
+            Q=A_(Q); m=len(Q); v=np.linspace(0,1,4); w=np.linspace(-1,1,m); grid(mist,np.stack([np.c_[Q[:,0]+lean[0]*t*(Q[:,2]-low),Q[:,1]+lean[1]*t*(Q[:,2]-low),Q[:,2]-(Q[:,2]-low)*t] for t in v]),I['spray'],uv=np.stack([np.broadcast_to(w,(4,m)),np.broadcast_to(v0+(.97-v0)*v[:,None],(4,m))],2),rnd=float(r.random()))
         x0,y0,a,J=fan; e=A_([np.cos(np.radians(a)),np.sin(np.radians(a))]); n_=A_([-e[1],e[0]]); box(g,(x0,y0,.25),(3.4,2.6,.5),0,I['zincsteel'],.5,T=None)
+        E_,N_=A_([*e,0]),A_([*n_,0]); drift=-e*.42
         for i,(dx,h) in enumerate(J):
-            o=(i-(len(J)-1)/2)*.24; s=np.linspace(0,1.72,12 if not fine else 26); w=o+dx*s+.0*s; z=.5+h*(1-(s-1)**2); z=np.maximum(z,.05); Q=np.c_[x0+e[0]*w,y0+e[1]*w,z]; j=s<=1.02; strand(Q[j],.045 if fine else .09,.10 if fine else .17,0); q=Q[(s>=.50)&(s<=1.46)]; lo=q[:,2]*.42; veil(q,lo,e*np.sign(dx),v0=.34,up=0.); veil(q,q[:,2]+.9,e*np.sign(dx)*.0,v0=.50,up=0.); q=Q[(s>=.86)&(s<=1.62)]; veil(q,q[:,2]*.10,e*np.sign(dx),v0=.52,up=0.)
-            for _ in range(70 if not fine else 420):
-                t=.45+1.10*r.random(); c=A_([x0,y0])+e*(o+dx*t); zz=max(.1,.5+h*(1-(t-1)**2)); k=max(0,t-.5); fall=abs(r.normal())*k*.9; p=A_([*c,zz-min(fall,zz-.1)])+r.normal(size=3)*[.16,.16,.20]*(.2+k); drop(p,(e[0]*dx,e[1]*dx,-2*h*(t-1)-2*fall),r.uniform(.018,.040) if fine else r.uniform(.05,.09),r.uniform(.10,.30) if fine else .35)
+            o=((len(J)-1)/2-i)*-.24 if J[0][0]<J[-1][0] else ((len(J)-1)/2-i)*.24; arc=lambda s_,dx=dx,h=h,o=o,y=0.:np.c_[x0+e[0]*(o+dx*s_)+n_[0]*y*s_,y0+e[1]*(o+dx*s_)+n_[1]*y*s_,np.maximum(.5+h*(1-(s_-1)**2),.05)]; flat=abs(dx)>6; K=9 if not fine else 20
+            # the stream stays whole nearly up to where it turns over, tears there, and the wind carries the spray off to one side
+            lee=dx*drift@e>0; end=(1.16 if flat else 1.05) if lee else 1.02
+            ribbon(arc(np.linspace(0,.84,K)),.05,.15,np.linspace(.0,.10,K),(N_,E_)); ribbon(arc(np.linspace(.82,end,K//2)),.15,.62,np.linspace(.08,.90,K//2),(N_,E_))
+            if fine: ribbon(arc(np.linspace(0,.93,K),dx=dx+.10+.005*h,h=h*.975,y=.05),.03,.12,np.linspace(.15,.70,K),(N_,))
+            q=arc(np.linspace(.60,1.34 if lee else 1.10,K)); curtain(q,q[:,2]*(.16 if flat else .30),drift,.56 if lee else .66)
+            if fine and lee: q=arc(np.linspace(.84,1.60,K)); curtain(q+[*(n_*.5),.2],q[:,2]*.10,drift*1.4,.66)
+            for _ in range(80 if fine else 20): u=(.60+.80*r.beta(1.5,1.7)) if lee else .55+.50*r.beta(1.5,1.5); p=arc(np.array([u]))[0]; f=r.random()**1.5*.6; L=min(r.uniform(.6,2.2),p[2]*(1-f)*.7); rain(p+[*(drift*p[2]*f+n_*r.normal(0,.28)+e*r.normal(0,.16)),-p[2]*f],L,r.uniform(.03,.07),drift,.50+.30*f)
         for x,y,R,h in rings:
             m_=16 if fine else 8; t=np.arange(m_+1)*2*np.pi/m_; grid(g,np.stack([np.c_[x+R*np.cos(t),y+R*np.sin(t),0*t+.30],np.c_[x+(R-1.3)*np.cos(t),y+(R-1.3)*np.sin(t),0*t+.30]]),I['zincsteel'],smooth=False,rnd=.5); [grid(g,np.stack([np.c_[x+q*np.cos(t),y+q*np.sin(t),0*t-.3],np.c_[x+q*np.cos(t),y+q*np.sin(t),0*t+.30]]),I['zincsteel'],smooth=True,rnd=.4,flip=f) for q,f in((R,True),(R-1.3,False))]
             for i in range(6):
-                c=A_([x,y])+e*(i-2.5)*1.25; H_=h*(1-.05*abs(i-2.5)); z=np.linspace(.4,H_,6); strand(np.c_[c[0]+.02*z,0*z+c[1],z],.06 if fine else .11,.16 if fine else .24,0); k=np.linspace(-1,1,5)
-                for b in(e,n_): v=np.linspace(0,1,4); grid(g,np.stack([np.c_[c[0]+b[0]*k*(.34+.55*(1-t_)),c[1]+b[1]*k*(.34+.55*(1-t_)),0*k+.2+t_*(H_+.3)] for t_ in v]),I['spray'],uv=np.stack([np.broadcast_to(k,(4,5)),np.broadcast_to(v[:,None]*.72,(4,5))],2),rnd=float(r.random()))
-                for _ in range(24 if not fine else 150): q=r.random(); f=abs(r.normal())*.30*(1.1-q*.7); b=r.uniform(0,6.28); drop(A_([c[0]+np.cos(b)*f,c[1]+np.sin(b)*f,.2+H_*q]),(np.cos(b)*.2,np.sin(b)*.2,1 if f<.1 else -1),.022 if fine else .06,r.uniform(.08,.26))
+                c=A_([x,y])+e*(i-2.5)*1.25; H_=h*(1-.05*abs(i-2.5)); z=np.linspace(.4,H_,8); tip=np.c_[c[0]+e[0]*.05*(i-2.5)*z/H_*4,c[1]+e[1]*.05*(i-2.5)*z/H_*4,z]; ribbon(tip,.05,.20,np.r_[np.full(6,.02),.14,.40],(N_,E_))
+                for _ in range(20 if fine else 7): f=r.random(); rain(A_([*(c+drift*H_*.5*f*f+r.normal(0,.20,2)),H_*(1-.75*f*f)]),r.uniform(.6,1.9),r.uniform(.035,.08),drift*.5,.34+.4*f)
         for x,y,w,a_ in pods: W=T((x,y,0),rz=np.radians(a_)); box(g,(0,0,.18),(w,w*.8,.62),0,I['zincsteel'],.5,T=W); box(g,(w*.1,0,.95),(w*.42,w*.36,.9),0,I['sheetgrey'],.5,T=W); [rod(g,(W@[a*w*.46,b*w*.37,.45,1])[:3],(W@[a*w*.46,b*w*.37,1.35,1])[:3],.03 if fine else .05,'steel',4) for a in(-1,1) for b in(-1,1)]
         out.append(S)
     return out[0],out[1],[pt('lakefountain',x0,y0,max(h for _,h in J)+1.)]
@@ -211,4 +218,64 @@ def monorail(line,top=12.,foot=0.,every=30.,gap=3.7):
 def lathe_wheel(g,c,r,w,fine):
     """wheel whose axle lies along X"""
     n=12 if fine else 6; a=np.arange(n)*2*np.pi/n; P=lambda x,k:np.c_[np.full(n,c[0]+x),c[1]+r*k*np.cos(a),c[2]+r*k*np.sin(a)]; loft(g,[P(-w/2,.82),P(-w/2*.8,1),P(w/2*.8,1),P(w/2,.82)],'blackmetal',.4,smooth=False)
-MAKE=dict(lakebank=lakebank,deckway=deckway,boatstage=boatstage,lakefountain=lakefountain,airliner=airliner,townhouses=townhouses,golfnet=golfnet,wallsign=wallsign,monorail=monorail)
+# ---------------------------------------------------------------- houses behind the landing stage
+def lakecafe():
+    """glass house of three storeys beside a blind tower of pale concrete with one tall slit: dark glass between black bands below, a storey set back behind a terrace above it under a hipped roof of seamed metal. The middle of the front lies at the origin, the tower at the right"""
+    out=[]; x0,x1,x2=-9.9,3.3,9.9; f1,f2,ev,rd,tt,D=4.3,8.8,11.7,13.7,15.8,10.8; xs=-6.4
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); P=lambda *a:[tuple(map(float,p)) for p in a]
+        # tower with a deep slit
+        s0,s1,z0,z1=7.28,8.72,3.9,11.6; w='fairface'; [quad(g,P((a,0,b),(c,0,b),(c,0,d),(a,0,d)),w,uv=[(a,b),(c,b),(c,d),(a,d)]) for a,c,b,d in((x1,s0,-3,tt),(s1,x2,-3,tt),(s0,s1,-3,z0),(s0,s1,z1,tt))]; pane(g,(s0,.32),(s1,.32),z0,z1,'smokeglass',1,6,.3); quad(g,P((s0,0,z0),(s0,0,z1),(s0,.32,z1),(s0,.32,z0))[::-1],w); quad(g,P((s1,0,z0),(s1,0,z1),(s1,.32,z1),(s1,.32,z0)),w); quad(g,P((s0,0,z1),(s1,0,z1),(s1,.32,z1),(s0,.32,z1))[::-1],w); quad(g,P((s0,0,z0),(s1,0,z0),(s1,.32,z0),(s0,.32,z0)),w); fine and [bar(g,(s0,.32),(s1,.32),z-.04,z+.04,.05,'postdark',1) for z in np.arange(z0+1.28,z1-.5,1.28)]
+        quad(g,P((x2,0,-3),(x2,7.4,-3),(x2,7.4,tt),(x2,0,tt)),w,uv=[(0,-3),(7.4,-3),(7.4,tt),(0,tt)]); quad(g,P((x2,7.4,-3),(x1,7.4,-3),(x1,7.4,tt),(x2,7.4,tt)),w,uv=[(0,-3),(6.6,-3),(6.6,tt),(0,tt)]); quad(g,P((x1,7.4,f2),(x1,0,f2),(x1,0,tt),(x1,7.4,tt)),w,uv=[(0,f2),(7.4,f2),(7.4,tt),(0,tt)]); cap(g,A_([(x1,0),(x2,0),(x2,7.4),(x1,7.4)]),tt-.5,'concrete')
+        for a,b in(((x1,0),(x2,0)),((x2,0),(x2,7.4)),((x2,7.4),(x1,7.4)),((x1,7.4),(x1,0))): bar(g,a,b,tt-.02,tt+.10,.05,'sheetgrey',1,.5,True,.30); t=A_(b)-A_(a); q=np.array([-t[1],t[0]])/np.linalg.norm(t)*.25; quad(g,[(*(A_(b)+q),tt-.5),(*(A_(a)+q),tt-.5),(*(A_(a)+q),tt),(*(A_(b)+q),tt)],w)
+        # two glazed storeys
+        bk='postdark'; quad(g,P((x0,.5,-3),(x1,.5,-3),(x1,.5,.35),(x0,.5,.35)),'concrete'); pane(g,(x0,.5),(x1,.5),.35,f1,'smokeglass',8,1,.3); pane(g,(x0,0),(x1,0),f1,f2,'smokeglass',8,2,.6); pane(g,(x0,D),(x0,0),f1,f2,'smokeglass',7,2,.5); quad(g,P((x0,D,-3),(x0,0,-3),(x0,0,f1),(x0,D,f1)),'sheetgrey')
+        for a,b in(((x0,0),(x1,0)),((x0,D),(x0,0))):
+            bar(g,a,b,f1-.25,f1+.30,.16,bk,1,.5,True,.55); bar(g,a,b,f2-.45,f2+.18,.16,bk,1,.5,True,.3); L=float(np.linalg.norm(A_(b)-A_(a))); t=(A_(b)-A_(a))/L; m=int(round(L/1.65))
+            if fine: [bar(g,A_(a)+t*(L*i/m-.035),A_(a)+t*(L*i/m+.035),f1+.3,f2-.45,.07,bk,1) for i in range(1,m)]; bar(g,a,b,f1+1.35,f1+1.41,.06,bk,1)
+        for i in range(5): x=x0+.25+(x1-x0-.5)*i/4; box(g,(x,.30,f1/2-.1),(.34,.34,f1+.1),0,I[bk],.5)
+        if fine: box(g,(-1.5,.46,1.45),(2.2,.10,2.3),0,I[bk],.5); pane(g,(-2.5,.40),(-.5,.40),.45,2.5,'smokeglass',2,1,.8)
+        # terrace and the storey behind it
+        cap(g,A_([(x0,0),(x1,0),(x1,D),(x0,D)]),f2+.10,'pavecast'); y=1.7; pane(g,(xs,y),(x1,y),f2+.1,ev,'smokeglass',6,1,.4); quad(g,P((xs,D,f2),(xs,y,f2),(xs,y,ev),(xs,D,ev)),'wallwhite'); bar(g,(xs,y),(xs+.45,y),f2+.1,ev,.08,'wallwhite',1,.6,True); bar(g,(xs,y),(x1,y),ev-.30,ev,.06,bk,1)
+        for i in range(1,6): u=xs+(x1-xs)*i/6; bar(g,(u-.06,y),(u+.06,y),f2+.1,ev,.08,bk,1)
+        for a,b,m in(((x0+.1,.12),(x1,.12),8),): [rod(g,(a[0]+(b[0]-a[0])*i/m,a[1],f2+.1),(a[0]+(b[0]-a[0])*i/m,a[1],f2+1.15),.03 if fine else .05,bk,4) for i in range(m+1)]; [rod(g,(*a,f2+h),(*b,f2+h),.03 if fine else .05,bk,4) for h in((1.15,.80,.45) if fine else (1.15,.6))]
+        box(g,(x0+.1,D/2,f2+.62),(.16,D-.2,1.05),0,I['wallwhite'],.6)
+        # seamed roof: one slope to the front, a hip at the left, flat behind the ridge
+        m_='plumpanel'; a,b,c,d=(xs-.8,y-.9,ev),(x1,y-.9,ev),(x1,y+2.1,rd),(xs+1.7,y+2.1,rd); q=(xs-.8,D+.3,ev); k=(xs+1.7,D+.3,rd); quad(g,P(a,b,c,d),m_); quad(g,P(q,a,d,k),m_); bar(g,a[:2],b[:2],ev-.28,ev+.02,.03,'roofbrown',1,.4,True,.4); bar(g,q[:2],a[:2],ev-.28,ev+.02,.03,'roofbrown',1,.4,True,.4); quad(g,P(a,(xs-.8,D+.3,ev),(x1,D+.3,ev),b),'wallpale'); cap(g,A_([(d[0],d[1]),(x1,d[1]),(x1,D),(d[0],D)]),rd-.12,'milkroof')
+        A,B,C,D_=map(A_,(a,b,c,d)); n=int((x1-a[0])/(.48 if fine else .96))
+        for i in range(1,n): u=a[0]+(x1-a[0])*i/n; f=min(1.,(u-a[0])/(d[0]-a[0])); rod(g,(u,a[1],ev+.03),(u,a[1]+(d[1]-a[1])*f,ev+(rd-ev)*f+.03),.022 if fine else .04,'roofbrown',3)
+        rod(g,d,c,.07,'roofbrown',5); rod(g,a,d,.07,'roofbrown',5)
+        quad(g,P((x1+4.,D,-3),(x0,D,-3),(x0,D,f2),(x1+4.,D,f2)),'wallpale'); quad(g,P((x1+4.,D,f2),(xs,D,f2),(xs,D,rd+.3),(x1+4.,D,rd+.3)),'wallpale'); quad(g,P((x1+4.,7.4,-3),(x1+4.,D,-3),(x1+4.,D,rd+.3),(x1+4.,7.4,rd+.3)),'wallpale'); cap(g,A_([(x1,7.4),(x1+4.,7.4),(x1+4.,D),(x1,D)]),rd-.1,'roof_grey')
+        for h in(1.3,5.3,9.6): [pane(g,(x+1.5,D),(x,D),h,h+1.4,'smokeglass',1,1,.5,.04) for x in(-6.,-2.5,1.)]
+        out.append(S)
+    return out[0],out[1],[]
+def terracehall(L=62.,step=18.,back=2.,D=10.5,n=3,fh=3.2,top=3.,set_=3.2):
+    """long hall beside the lake road: glass between white piers and floor edges, its first bays (from the left) set back, and a glazed storey behind a terrace under a thin grey roof. The middle of the front lies at the origin"""
+    out=[]; x0,x1=-L/2,L/2; xm=x0+step; zt=n*fh; w='wallwhite'; gl='smokeglass'
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b')
+        for a,b,y in((x0,xm,back),(xm,x1,0.)):
+            m=max(1,int(round((b-a)/5.2))); quad(g,[(a,y,-3),(b,y,-3),(b,y,.15),(a,y,.15)],'concrete'); pane(g,(a,y),(b,y),.15,zt,gl,m*3,n,.4)
+            for k in range(1,n): bar(g,(a,y),(b,y),k*fh-.22,k*fh+.22,.28,w,1,.5,True)
+            bar(g,(a,y),(b,y),zt-.30,zt+1.05,.34,w,1,.5,True,.16); quad(g,[(b,y+.16,zt),(a,y+.16,zt),(a,y+.16,zt+1.05),(b,y+.16,zt+1.05)],w)
+            for i in range(m+1): u=a+(b-a)*i/m; u=np.clip(u,a+.22,b-.22); bar(g,(u-.22,y),(u+.22,y),0,zt,.24,w,1,.5,True)
+            if fine: [bar(g,(a+(b-a)*i/(m*3)-.03,y),(a+(b-a)*i/(m*3)+.03,y),.15,zt,.06,'zincsteel',1) for i in range(m*3) if i%3]
+        for x,y0,s in((x0,back,1),(xm,0.,1),(x1,0.,0)):
+            y1=back if x==xm else D; p,q=((x,y1),(x,y0)) if s else ((x,y0),(x,y1)); quad(g,[(*p,-3),(*q,-3),(*q,zt+1.05),(*p,zt+1.05)],w)
+        cap(g,A_([(x0,back),(xm,back),(xm,0),(x1,0),(x1,D),(x0,D)]),zt+.04,'pavecast'); q=A_([(x0+2.6,set_+back*.5),(x1-4.2,set_+back*.5),(x1-4.2,D),(x0+2.6,D)]); z1=zt+top
+        for i in range(4): a,b=q[i],q[(i+1)%4]; (pane(g,a,b,zt,z1,gl,max(2,int(np.linalg.norm(b-a)/1.7)),1,.5) if i!=2 else quad(g,[(*a,zt),(*b,zt),(*b,z1),(*a,z1)],'wallpale')); i!=2 and [bar(g,a+(b-a)*u-(b-a)/np.linalg.norm(b-a)*.09,a+(b-a)*u+(b-a)/np.linalg.norm(b-a)*.09,zt,z1,.08,w,1) for u in np.linspace(.01,.99,max(2,int(np.linalg.norm(b-a)/5.2)))]
+        box(g,((q[0]+q[2])[0]/2,(q[0]+q[2])[1]/2-.5,z1+.16),(q[1][0]-q[0][0]+1.4,D-q[0][1]+1.6,.34),0,I['sheetgrey'],.5); bar(g,(q[0][0]-.7,q[0][1]-1.3),(q[1][0]+.7,q[0][1]-1.3),z1-.05,z1+.38,.03,w,1,.5,True)
+        quad(g,[(x1,D,-3),(x0,D,-3),(x0,D,zt+.1),(x1,D,zt+.1)],'wallpale')
+        for k in range(n): [pane(g,(x+1.5,D),(x,D),k*fh+1.,k*fh+2.3,gl,1,1,.5,.04) for x in np.arange(x0+2,x1-3,3.6 if fine else 7.2)]
+        if fine: [pane(g,(x+2.2,D),(x,D),zt+.9,zt+2.2,gl,2,1,.5,.04) for x in np.arange(q[0][0]+1.5,q[1][0]-3,4.4)]; [box(g,(x,D-2.,z1+.85),(1.6,.8,1.1),0,I['sheetgrey'],.6) for x in(-12.,-9.,6.,14.)]
+        out.append(S)
+    return out[0],out[1],[]
+def groundseam(rows,wide=9.,lift=.5,out_=4.):
+    """low swell of the same ground over the line where the detailed square meets the land beyond it: that land is stored in coarser steps and comes up through the edge in places. rows: for every side [[x, y, height at the edge, inward x, inward y, height `wide` metres in], ...]"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b')
+        for q in rows: q=A_(q); o=q[:,:2]; n=q[:,3:5]; z,zi=q[:,2],q[:,5]; grid(g,np.stack([np.c_[o-n*out_,z-.55],np.c_[o-n*.3,z+lift],np.c_[o+n*wide*.5,(z+zi)/2+lift*.62],np.c_[o+n*wide,zi-.03]]),I['ground'],uv=np.zeros((4,len(q),2)),smooth=True,rnd=.5)
+        out.append(S)
+    return out[0],out[1],[]
+MAKE=dict(lakebank=lakebank,deckway=deckway,boatstage=boatstage,lakefountain=lakefountain,airliner=airliner,townhouses=townhouses,golfnet=golfnet,wallsign=wallsign,monorail=monorail,lakecafe=lakecafe,terracehall=terracehall,groundseam=groundseam)
