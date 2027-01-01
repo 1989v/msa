@@ -87,12 +87,15 @@ HAN=re.compile(r'(루|정|각|당|전|문|대|헌|재|암|사|누|원)$')
 MODERN=re.compile(r'(빌딩|센터|박물관|미술관|호텔|아파트|학교|교회|은행|파출소|모텔|카페|식당|마트|주차장|Lodging|Hotel)$')
 def regions(lat,lon,R,ex):
     """heritage precincts that overlap this place, in its axes. The outline is a hand-drawn ring, a mapped precinct or a circle"""
-    out=[]; k=111320*np.cos(np.radians(lat)); own={}
+    out=[]; k=111320*np.cos(np.radians(lat)); own={}; named={}
     for a in ex.get('areas',[]):
         if a['kind']=='precinct': own.setdefault(a['osm'],[]).append(np.array(a['ring'],np.float32))
     for f in sorted(os.listdir(f'{ROOT}/regions')):
         r=json.load(open(f'{ROOT}/regions/{f}'))
         for r in(r if isinstance(r,list) else [r]):
+            for w in r.get('works',[]):   # the detailed model is stored under its name alone: a second model of that name would replace it everywhere
+                s=(f,w.get('make'),json.dumps(w.get('args',{}),sort_keys=True)); q=named.setdefault(w['id'],s)
+                if q[0]!=f and q[1:]!=s[1:]: raise ValueError(f"{w['id']} names two models, in {q[0]} and {f}: rename one")
             o=r.get('origin') or dict(lat=lat,lon=lon); dx,dy=(o['lon']-lon)*k,(o['lat']-lat)*110574; r['o']=(dx,dy)
             if 1<np.hypot(dx,dy)<100: raise ValueError(f"{r['name']}: origin is {dx:.1f},{dy:.1f} m away from this place; copy it from tours/<site id>.json")
             z=[np.array(q,np.float32)+np.float32([dx,dy]) for q in r.get('zones',[])]; z+=[q for i in r.get('precinct',[]) for q in own.get(i,[])]
@@ -245,7 +248,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun','bambooshade')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun','bambooshade','zelkleaf')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]

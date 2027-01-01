@@ -58,6 +58,8 @@ export interface PackHeader {
   pinetone?: number | [number, number, number];
   /** Brightness of unmown grass against the usual one. */
   turf?: number;
+  /** How bright the leaves turn in autumn, 1 being the usual yellow and red. Lower down they are dull brown and some stay green. */
+  autumn?: number;
   /** Colour of ponds and rivers against the usual olive green, for red, green and blue. */
   pondtone?: [number, number, number];
   /** Ground height in decimetres, columns west to east, each south to north. */
