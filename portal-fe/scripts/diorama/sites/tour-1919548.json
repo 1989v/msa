@@ -1,16 +1,19 @@
 {
- "main": "suncheon-hills",
- "dist": 300,
- "round": true,
+ "main": "sc-bonghwa",
+ "view": [
+  -130,
+  289,
+  115,
+  20,
+  80,
+  0
+ ],
+ "mown": true,
  "grass": [
   [
    60,
    -20,
    180
   ]
- ],
- "rises": [
-  0.42,
-  0.55
  ]
 }
