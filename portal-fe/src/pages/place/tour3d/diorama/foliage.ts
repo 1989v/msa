@@ -47,7 +47,7 @@ export function createFoliage(sources: { name: string; matrices: Float32Array }[
       Object.assign(shader.uniforms, surface);
       shape(shader, FOLIAGE_GLSL.colour);
       shader.fragmentShader = shader.fragmentShader
-        .replace(FOLIAGE_GLSL.fragmentHead, `uniform float uEV,uSeason,uNight,uRef,uCut,uKind; uniform sampler2D uSkyMap; uniform vec3 uSky,uGnd,uHaze; vec3 vP,gN;\n${SURFACE_GLSL.grade}\n${SURFACE_GLSL.tint}\n${SURFACE_GLSL.season}\n${FOLIAGE_GLSL.fragmentHead}`)
+        .replace(FOLIAGE_GLSL.fragmentHead, `uniform float uEV,uSeason,uNight,uRef,uCut,uKind,uPine; uniform sampler2D uSkyMap; uniform vec3 uSky,uGnd,uHaze; vec3 vP,gN;\n${SURFACE_GLSL.grade}\n${SURFACE_GLSL.tint}\n${SURFACE_GLSL.season}\n${FOLIAGE_GLSL.fragmentHead}`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')
         .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
