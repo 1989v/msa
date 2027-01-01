@@ -25,32 +25,40 @@ def side(k,z=0.): a=(k-1)*np.pi/2; o=np.array([np.cos(a),np.sin(a),0]); return f
 BODY=lambda z:10.19-.0787*np.asarray(z,float); CONE=lambda z:.108*(93.-np.asarray(z,float)); TOP=33.8
 WIDE=[(3.7,.86),(8.,1.2),(12.3,1.5),(16.6,1.9),(20.9,2.28),(25.2,2.72),(29.5,3.15)]     # half width of the smooth band beside the red strip, by the height where it begins
 FACES=[(3.7,8.,10.08),(8.,16.6,9.30),(16.6,25.2,8.42),(25.2,39.9,7.62)]                  # the band stands upright and steps back every other course group
-HULL=np.array([(12.0,44.2),(13.6,44.15),(14.9,43.55),(15.8,42.4),(16.15,40.9),(16.1,39.4),(15.65,38.0)])[::-1]; HN=np.gradient(HULL,axis=0); HN=np.stack([HN[:,1],-HN[:,0]],1); HN/=np.linalg.norm(HN,axis=1)[:,None]
+HULL=np.array([(15.28,43.1),(15.72,42.45),(16.02,41.6),(16.15,40.7),(16.15,39.7),(16.0,38.8),(15.65,38.0)])[::-1]; HN=np.gradient(HULL,axis=0); HN=np.stack([HN[:,1],-HN[:,0]],1); HN/=np.linalg.norm(HN,axis=1)[:,None]
+ROOF=[(15.34,43.1),(14.75,43.6),(13.7,43.98),(12.2,44.2),(9.6,44.25)]; BOWL=[(10.7,36.08),(12.2,36.12),(13.4,36.3),(14.4,36.66),(15.15,37.22),(15.65,38.0)]
 def red_strip(g,W,d,z0,z1,cols,w,row=.86,lite=False,tilt=0.):
     """red-framed glazing d out from the axis between two heights"""
     if tilt: c=np.cos(tilt); W=W@frame((0,-d,z0),(1.,0,0),(0,np.cos(tilt),-np.sin(tilt)),(0,np.sin(tilt),np.cos(tilt))); d,z1,z0=0.,(z1-z0)/c,0.
-    h=z1-z0; box(g,(0,-d-.03,(z0+z1)/2),(w,.10,h),0,I['wineglass'],T=W)
+    h=z1-z0; tilt and [box(g,(s*(w/2+.12),-d-.09,(z0+z1)/2),(.12,.28,h),0,I[SKIN],T=W) for s in(-1,1)]
+    box(g,(0,-d-.03,(z0+z1)/2),(w,.10,h),0,I['wineglass'],T=W)
     if lite: return
     for x in np.linspace(-w/2,w/2,cols+1): box(g,(x,-d-.09,(z0+z1)/2),(.10,.16,h),0,I['wineframe'],0.,T=W)
     n=max(1,int(round(h/row))); [box(g,(0,-d-.10,z0+h*i/n),(w+.10,.16,.10),0,I['wineframe'],0.,T=W) for i in range(n+1)]
 def _stone(u):
     m=M(); b,e,o=.045,.022,.05; V=[(-.5+b,0,-.5+b),(.5-b,0,-.5+b),(.5-b,0,.5-b),(-.5+b,0,.5-b),(-.5+e/2,o,-.5+e/2),(.5-e/2,o,-.5+e/2),(.5-e/2,o,.5-e/2),(-.5+e/2,o,.5-e/2)]
     F=[(0,1,2,3),(4,5,1,0),(5,6,2,1),(6,7,3,2),(7,4,0,3)]; m.add(V,[list(f) for f in F],[[(u*1.5+.75,.31)]*4 for _ in F],I['palegranite'],.5); return m
-def _ring_quarter():
-    """a quarter of the observation ring: the plain plate with two portholes over the front, then eight ribs with glass between"""
-    g=M(); D=np.radians; f0=-90.; pl=14.5; end=75.5; polar=lambda a,r,z:(r*np.cos(a),r*np.sin(a),z); at=lambda a,k,o:(HULL[k]+HN[k]*o)
-    turn(g,HULL+HN*-.10,'glass',D(f0+pl),D(f0+end),18); turn(g,HULL+HN*.10,'polishsteel',D(f0-pl),D(f0+pl),6)
-    for h in(1.55,4.75): p=np.array([np.interp(h,np.arange(7),HULL[:,i]+HN[:,i]*.02) for i in(0,1)]); turn(g,[(p[0]-.05,p[1]-.09),(p[0]+.06,p[1]-.09),(p[0]+.06,p[1]+.09),(p[0]-.05,p[1]+.09)],'polishsteel',D(f0+pl),D(f0+end),18,smooth=False)
-    v=np.array([-.40,-.27,0,.27,.40]); b=np.array([-.05,.25,.36,.25,-.05]); step=(end-pl)/9
-    for i in range(10):
-        a=D(f0+pl+step*i); r0=HULL+0*HN; P=np.array([[(lambda q,t:(q[0]*np.cos(t),q[0]*np.sin(t),q[1]))(HULL[k]+HN[k]*o,a+s/HULL[k,0]) for s,o in zip(v,b)] for k in range(7)]); to=np.array([[(np.cos(a)*(HN[k,0]),np.sin(a)*HN[k,0],HN[k,1]) for _ in range(4)] for k in range(6)]); face(g,P,'polishsteel',to,smooth=True)
-    for s in(-1,1):   # portholes
-        a=D(f0+s*7.8); p=np.array([np.interp(2.75,np.arange(7),HULL[:,i]) for i in(0,1)]); n=np.array([np.interp(2.75,np.arange(7),HN[:,i]) for i in(0,1)]); n/=np.linalg.norm(n); z=np.array([n[0]*np.cos(a),n[0]*np.sin(a),n[1]]); x=np.array([-np.sin(a),np.cos(a),0]); W=frame(polar(a,p[0],p[1]),x,np.cross(z,x),z)
-        m=M(); lathe(m,[(1.16,.0),(1.16,.24),(.96,.26),(.92,.10)],12,I['polishsteel'],cap=False); g.merge(m,W); t=np.arange(12)/12*TAU; m=M(); m.add(np.c_[np.cos(t)*.94,np.sin(t)*.94,0*t+.14],[[0,i,i+1] for i in range(1,11)],None,I['glass'],.4); g.merge(m,W)
-    a0,a1=D(f0-pl),D(f0+end); turn(g,[(12.3,36.1),(13.2,36.1),(14.1,36.24),(14.85,36.66),(15.35,37.26),(15.65,38.0)],'polishsteel',a0,a1,18); turn(g,[(12.0,44.2),(9.6,43.75),(9.45,41.5),(9.9,39.2),(11.2,36.9),(12.3,36.1)],'polishsteel',a0,a1,12,smooth=False)
-    turn(g,[(15.55,37.85),(15.85,37.95),(15.85,38.2),(15.6,38.25)],'polishsteel',a0,a1,18,smooth=False)
-    for i in range(6): a=D(f0-pl+7.5+15*i); lathe(g,[(.44,36.02),(.44,36.28)],8,I['blackmetal'],c=polar(a,13.4,0),cap=True); lathe(g,[(.50,36.0),(.50,36.2)],8,I['polishsteel'],c=polar(a,13.4,0),cap=False); lathe(g,[(.24,35.98),(.24,36.1)],8,I['white'],c=polar(a,13.4,0))
-    for a in(f0,): W=side(0); box(g,(0,-13.,44.25),(1.8,6.2,.42),0,I['satinsteel'],T=W); box(g,(0,-16.24,41.75),(1.8,.40,5.4),0,I['satinsteel'],T=W); box(g,(0,-16.46,42.0),(1.84,.06,.09),0,I['steel'],T=W); box(g,(0,-7.6,42.0),(4.4,4.6,3.6),0,I['polishsteel'],T=W); [box(g,(e*2.24,-7.6,42.0),(.10,3.4,1.9),0,I['glass'],T=W) for e in(-1,1)]
+def _half_ring():
+    """half of the observation ring round its front: the plain plate with two portholes and the upright box, ribs with glass to both sides as far as the narrow plates of the two other sides, a smooth roof, a bowl with round lights below, the wall of the opening in the middle and the bridges to the tower"""
+    g=M(); D=np.radians; f0=-90.; pl=12.2; step=65.6/9; end=pl+10*step; polar=lambda a,r,z:(r*np.cos(a),r*np.sin(a),z); on=lambda h,o:np.array([np.interp(h,np.arange(7),HULL[:,i]+HN[:,i]*o) for i in(0,1)]); a0,a1=D(f0-90),D(f0+90)
+    turn(g,HULL+HN*.10,'polishsteel',D(f0-pl),D(f0+pl),6); [turn(g,HULL+HN*.14,SKIN,D(f0+min(s*end,s*90)),D(f0+max(s*end,s*90)),2) for s in(-1,1)]
+    v=np.array([-.38,-.26,0,.26,.38]); b=np.array([-.05,.25,.36,.25,-.05])
+    for s0 in(-1,1):
+        b0,b1=sorted((D(f0+s0*pl),D(f0+s0*end))); turn(g,HULL+HN*-.10,'glass',b0,b1,20)
+        for h in(1.2,2.15,4.0): p=on(h,.02); turn(g,[(p[0]-.05,p[1]-.06),(p[0]+.06,p[1]-.06),(p[0]+.06,p[1]+.06),(p[0]-.05,p[1]+.06)],'polishsteel',b0,b1,20,smooth=False)
+        for i in range(11):
+            a=D(f0+s0*(pl+step*i)); P=np.array([[(lambda q,t:(q[0]*np.cos(t),q[0]*np.sin(t),q[1]))(HULL[k]+HN[k]*o*(.45 if k==6 else 1),a+s/HULL[k,0]) for s,o in zip(v,b)] for k in range(7)]); to=np.array([[(np.cos(a)*(HN[k,0]),np.sin(a)*HN[k,0],HN[k,1]) for _ in range(4)] for k in range(6)]); face(g,P,'polishsteel',to,smooth=True)
+        a=D(f0+s0*7.8); p=on(3.0,0.); n=on(3.0,1.)-p; n/=np.linalg.norm(n); z=np.array([n[0]*np.cos(a),n[0]*np.sin(a),n[1]]); x=np.array([-np.sin(a),np.cos(a),0]); W=frame(polar(a,p[0],p[1]),x,np.cross(z,x),z)   # porthole
+        m=M(); lathe(m,[(1.02,.0),(1.02,.22),(.86,.25),(.82,.10)],16,I['polishsteel'],cap=False); g.merge(m,W); t=np.arange(16)/16*TAU; m=M(); m.add(np.c_[np.cos(t)*.84,np.sin(t)*.84,0*t+.14],[[0,i,i+1] for i in range(1,15)],None,I['glass'],.4); g.merge(m,W)
+    turn(g,ROOF[::-1],SKIN,a0,a1,36); turn(g,[(15.24,43.02),(15.50,43.04),(15.50,43.16),(15.30,43.2)],SKIN,a0,a1,36,smooth=False)
+    turn(g,BOWL,SKIN,a0,a1,36); [turn(g,[(r,z-.012),(r+.05,z-.004)],'blackmetal',a0,a1,36) for r,z in((14.72,36.86),)]; turn(g,[(9.6,44.25),(9.6,39.4),(10.0,37.6),(10.45,36.5)],'metal',a0,a1,18,smooth=False)
+    for r,z,w in((10.58,36.06,.17),(11.5,36.07,.11)): turn(g,[(r+w,z+.06),(r+.5*w,z-.5*w),(r-.5*w,z-.5*w),(r-w,z+.10 if r>11 else z+.5)][::-1],'polishsteel',a0,a1,36)
+    turn(g,[(13.95,36.43),(14.12,36.50)],'blackmetal',a0,a1,36); turn(g,[(15.55,37.85),(15.82,37.95),(15.82,38.16),(15.6,38.22)],'polishsteel',a0,a1,36,smooth=False)
+    for i in range(-5,5):   # round lights let into the bowl
+        a=D(f0+18*i); z=float(np.interp(12.95,[q[0] for q in BOWL],[q[1] for q in BOWL])); lathe(g,[(.47,z-.09),(.47,z+.15)],12,I['blackmetal'],c=polar(a,12.95,0),cap=True); lathe(g,[(.66,z+.06),(.62,z-.12),(.50,z-.13),(.46,z+.06)],12,I['polishsteel'],c=polar(a,12.95,0),cap=False)
+    W=side(0); box(g,(0,-13.1,43.0),(1.7,6.5,2.5),0,I[SKIN],T=W); box(g,(0,-16.2,42.55),(1.7,.5,3.4),.02,I[SKIN],T=W); box(g,(0,-16.47,42.0),(1.66,.02,.05),0,I['steel'],T=W)
+    box(g,(0,-7.9,41.7),(6.3,5.0,4.4),0,I[SKIN],T=W); [box(g,(e*3.17,-7.7,41.8),(.06,2.6,1.9),0,I['glass'],T=W) for e in(-1,1)]
+    W=side(1); box(g,(0,-7.7,42.0),(2.5,5.4,3.6),0,I[SKIN],T=W); [box(g,(e*1.27,-7.9,42.1),(.06,2.6,1.9),0,I['glass'],T=W) for e in(-1,1)]
     return g
 def science_tower():
     F,N=H.Scene(),H.Scene(); D=np.radians
@@ -67,40 +75,44 @@ def science_tower():
             turn(g,[(CONE(86.)-.04,86.),(CONE(86.04),86.04),(CONE(89.)+.02,89.),(CONE(89.05)-.04,89.05),(.07,92.4),(.03,93.)],SKIN,n=12)
         else: turn(g,[(CONE(49.6),49.6),(CONE(75.),75.),(.05,93.)],SKIN,n=16)
         for k in range(4):
-            W=side(k)
+            W=side(k); red=k%2==0   # the two other sides have a band of plain coursed stone and plain sheets
             for i,(z0,w) in enumerate(WIDE):   # upright band of smooth stone, one slab to each side of the strip
                 z1=z0+4.3; d=next(q for a,b,q in FACES if a-.1<=z0<b-.1)
-                if fine: [box(g,(s*(w+.86)/2,-d+.9,(z0+z1)/2),(w-.86-.02,1.8,4.28),.02,I['palegranite'],T=W) for s in(-1,1) if w>.9]; box(g,(0,-d+.95,(z0+z1)/2),(1.72,1.76,4.3),0,I['palegranite'],T=W)
-                else: box(g,(0,-d+.9,(z0+z1)/2),(2*w,1.8,4.3),0,I['palegranite'],T=W)
+                if not red:
+                    m=max(1,int(round(w*2/1.5))) if fine else 1; c_=4 if fine else 1; [box(g,(-w+(q_+.5)*2*w/m,-d+.9+.008*((q_*7+e_*3)%3),z0+(e_+.5)*4.3/c_),(2*w/m-.02*fine,1.8,4.3/c_-.02*fine),.02*fine,I['palegranite'],T=W) for q_ in range(m) for e_ in range(c_)]
+                elif fine: [box(g,(s*(w+.86)/2,-d+.9,(z0+z1)/2),(w-.86-.02,1.8,4.28),.02,I['palegranite'],T=W) for s in(-1,1) if w>.9]; box(g,(0,-d+1.18,(z0+z1)/2),(1.72,1.76,4.3),0,I['palegranite'],T=W); w<.9 and [box(g,(s*.69,-d+.4,(z0+z1)/2),(.34,.8,4.3),0,I['palegranite'],T=W) for s in(-1,1)]
+                else: box(g,(0,-d+1.18,(z0+z1)/2),(2*w-.02,1.76,4.3),0,I['palegranite'],T=W); [box(g,(s*(w+.52+.34*(w>.9))/2,-d+.9,(z0+z1)/2),(w-.52-.34*(w>.9),1.8,4.3),0,I['palegranite'],T=W) for s in(-1,1)]
                 for s_ in(-1,1):   # cheek of the stones where the band lies deeper than they do
                     q=[(z,np.sqrt(BODY(z)**2-w*w)) for z in np.linspace(z0,z1,5)]; [poly3(g,(lambda v:[(W@np.r_[p,1.])[:3] for p in(v if s_<0 else v[::-1])])([(s_*w,-d+.2,za),(s_*w,-ra,za),(s_*w,-rb,zb),(s_*w,-d+.2,zb)]),'palegranite') for (za,ra),(zb,rb) in zip(q[:-1],q[1:]) if min(ra,rb)>d-.15]
-                if z0>5: red_strip(g,W,d-.03,z0,z1,2,1.72,lite=not fine)
-                else: red_strip(g,W,d-.03,z0,z1-.05,1,.95,lite=not fine)
-            box(g,(0,-6.7,36.9),(6.3,1.8,6.2),0,I[SKIN],T=W); red_strip(g,W,7.6,TOP,35.7,2,1.72,lite=not fine); red_strip(g,W,7.6,37.2,39.8,2,1.72,lite=not fine)
-            for zt,r,w in((83.4,1.55,.42),(74.6,2.51,.74),(65.6,3.5,.80),(56.8,4.4,1.22),(48.2,5.45,1.22)):   # upright boxes that stand proud of the cone at their head
-                zb=max(93-r/.108,43.); box(g,(0,-r/2,(zt+zb)/2),(2*w,r,zt-zb),0,I[SKIN],T=W)
-            for z0,z1,box_,w,c in((79.0,83.3,1.55,.46,1),(70.2,74.5,2.51,1.0,2),(61.0,65.5,3.5,1.0,2),(52.4,56.7,4.4,1.8,2)):
-                red_strip(g,W,box_,z0,z1,c,w,row=.62,lite=not fine)
-            for z0,z1,w,c in((74.7,78.9,.46,1),(65.7,70.1,1.0,2),(56.9,60.9,1.0,2),(51.2,52.3,1.8,2)): red_strip(g,W,CONE(z0)+.02,z0,z1,c,w,row=.62,lite=not fine,tilt=np.arctan(.108))
-            box(g,(0,-5.2,48.),(1.8,1.6,6.2),0,I['satinsteel'],T=W)
+                if not red: continue
+                if z0>5: red_strip(g,W,d-.27,z0,z1,2,1.66,lite=not fine)
+                else: red_strip(g,W,d-.27,z0,z1-.05,1,.95,lite=not fine)
+            if red:
+                box(g,(0,-6.45,36.9),(6.3,1.8,6.2),0,I[SKIN],T=W); [box(g,(s*2.02,-6.7,36.9),(2.26,1.8,6.2),0,I[SKIN],T=W) for s in(-1,1)]; box(g,(0,-6.72,36.45),(1.8,1.8,1.5),0,I[SKIN],T=W); red_strip(g,W,7.36,TOP,35.7,2,1.66,lite=not fine); red_strip(g,W,7.36,37.2,39.5,2,1.66,lite=not fine); [box(g,(s*2.98,-7.2,38.2),(.72,1.7,10.4),0,I[SKIN],T=W) for s in(-1,1)]
+            else: box(g,(0,-5.35,38.6),(5.6,1.7,9.8),0,I[SKIN],T=W); [box(g,(s*2.6,-5.5,38.6),(.5,1.8,9.8),0,I['polishsteel'],T=W) for s in(-1,1)]
+            for zt,r,w,u in((83.4,1.55,.42,.27),(74.6,2.51,.80,.55),(65.6,3.5,.86,.55),(56.8,4.4,1.26,.96),(48.2,5.45,1.26,.96)):   # pairs of upright sheets beside the glazing that stand proud of the cone at their head
+                zb=max(93-r/.108,43.); [box(g,(s*(w+u)/2,-r/2,(zt+zb)/2),(w-u,r,zt-zb),0,I[SKIN],T=W) for s in(-1,1)] if red else box(g,(0,-r/2,(zt+zb)/2),(2*w,r,zt-zb),0,I[SKIN],T=W)
+            for z0,z1,w,c in((74.7,83.3,.46,1),(57.0,74.5,1.0,2),(44.5,56.8,1.8,2)) if red else (): red_strip(g,W,CONE(z0)+.03,z0,z1,c,w,row=.62,lite=not fine,tilt=np.arctan(.108))   # lies on the cone and runs on between the sheets
             for a in(22.5,45.,67.5):   # the small upper observatory
                 t=D(a+90*k); r=float(CONE(55.65)); o=np.array([np.cos(t),np.sin(t),0]); q=np.arctan(.108); up=np.array([0,0,np.cos(q)])-o*np.sin(q); y=np.cross(up,(-o[1],o[0],0)); Q=frame(o*r+[0,0,55.65],(-o[1],o[0],0),y,up); box(g,(0,-.02,0),(1.16,.14,2.0),0,I['glass'],T=Q); fine and [box(g,(x,-.06,z),(a_,.18,b_),0,I['metal'],T=Q) for x,z,a_,b_ in((-.62,0,.12,2.2),(.62,0,.12,2.2),(0,1.04,1.3,.12),(0,-1.04,1.3,.12))]
             for s in(-1,):   # fins that carry the ring
                 t=D(22.5+90*k); 
-                for t_ in(t,t+D(45)): o=np.array([np.cos(t_),np.sin(t_),0]); x=np.array([-o[1],o[0],0]); q=[(o*(5.9-1.9 if z>48 else 5.6)+[0,0,z],o*(5.9+.15*(49.5-z))+[0,0,z]) for z in(49.5,32.5)]; A=[q[1][0]-x*.38,q[1][0]+x*.38,q[1][1]+x*.38,q[1][1]-x*.38]; B=[q[0][0]-x*.38,q[0][0]+x*.38,q[0][1]+x*.38,q[0][1]-x*.38]; A,B=(A[::-1],B[::-1]); taper(g,A,B,SKIN,SKIN); poly3(g,A[::-1],SKIN)
+                for t_ in(t,t+D(45)): o=np.array([np.cos(t_),np.sin(t_),0]); x=np.array([-o[1],o[0],0]); q=[(o*3.6+[0,0,z],o*(6.05+.17*(48.2-z))+[0,0,z]) for z in(48.2,43.9)]; A=[q[1][0]-x*.38,q[1][0]+x*.38,q[1][1]+x*.38,q[1][1]-x*.38]; B=[q[0][0]-x*.38,q[0][0]+x*.38,q[0][1]+x*.38,q[0][1]-x*.38]; A,B=(A[::-1],B[::-1]); taper(g,A,B,SKIN,SKIN); poly3(g,A[::-1],SKIN)
             # way in: a deep porch cut through the lowest courses
             d=float(BODY(1.3)); box(g,(0,-d+1.45,1.3),(3.9,.2,3.9),0,I['dark'],T=W); [box(g,(s*2.05,-d+.62,1.2),(.24,1.5,3.6),0,I['palegranite'],T=W) for s in(-1,1)]; box(g,(0,-d+.62,2.80),(4.3,1.5,.34),0,I['palegranite'],T=W); box(g,(0,-d+.4,-.35),(4.0,2.2,.74),0,I['slab'],T=W); box(g,(0,-d+.55,3.36),(4.3,1.3,.70),0,I['palegranite'],T=W)
             box(g,(0,-d+1.30,1.10),(2.3,.10,2.2),0,I['pane'],T=W)
             if fine: [box(g,(x,-d+1.22,1.10),(.10,.12,2.2),0,I['steel'],T=W) for x in(-1.15,-.02,1.15)]; [box(g,(0,-d+1.22,z),(2.4,.12,.10),0,I['steel'],T=W) for z in(.08,2.2)]
             if k==0: box(g,(0,-d+.95,2.38),(2.6,.12,.44),0,I['navy'],T=W); fine and words(g,W,'한빛탑',lambda i:((i-1)*.62,2.38,0),.32,-d+.87,'white',.12)
             if k==3: [box(g,(x,-d-1.,1.25),(.10,2.6,2.5),0,I['pane'],T=W) for x in(-1.7,1.7)]; box(g,(0,-d-2.3,1.25),(3.4,.10,2.5),0,I['pane'],T=W); box(g,(0,-d-1.,2.62),(3.9,3.0,.22),0,I['satinsteel'],T=W); [box(g,(x,-d-2.3,1.25),(.10,.14,2.5),0,I['satinsteel'],T=W) for x in(-1.7,-.6,.6,1.7)]
-        S.lib['hring']=('m',_ring_quarter()) if fine else None; 
-        if fine: S.put('hring',[T((0,0,0),rz=k*np.pi/2) for k in range(4)])
+        S.lib['hring']=('m',_half_ring()) if fine else None
+        if fine: S.put('hring',[T((0,0,0),rz=k*np.pi) for k in range(2)])
         else:
-            del S.lib['hring']; turn(g,HULL,'glass',n=36); turn(g,[(12.3,36.1),(14.4,36.3),(15.65,38.)],'polishsteel',n=24); turn(g,[(12.0,44.2),(9.6,43.75),(9.6,39.2),(12.3,36.1)],'polishsteel',n=24)
+            del S.lib['hring']; turn(g,HULL,'glass',n=36); turn(g,ROOF[::-1],SKIN,n=24); turn(g,BOWL,SKIN,n=24); turn(g,[(9.6,44.25),(9.6,39.4),(10.0,37.6),(10.7,36.08)],'metal',n=24)
             for k in range(4):
-                W=side(k); turn(g,HULL+HN*.1,'polishsteel',D(-90+90*k-14.5),D(-90+90*k+14.5),3); box(g,(0,-13.,44.25),(1.8,6.2,.42),0,I['satinsteel'],T=W); box(g,(0,-16.24,41.75),(1.8,.40,5.4),0,I['satinsteel'],T=W); box(g,(0,-7.6,42.),(4.4,4.6,3.6),0,I['polishsteel'],T=W)
-                for i in range(10): a=D(-90+90*k+14.5+61/9*i); q=[np.array([r*np.cos(a),r*np.sin(a),z]) for r,z in (HULL+HN*.2)[[0,2,3,4,5,6]]]; [beam(g,u,v,.72,.3,'metal') for u,v in zip(q[:-1],q[1:])]
+                W=side(k); pl_=12.2 if k%2==0 else 4.9; turn(g,HULL+HN*.1,'polishsteel',D(-90+90*k-pl_),D(-90+90*k+pl_),3)
+                if k%2==0: box(g,(0,-13.1,43.0),(1.7,6.5,2.5),0,I[SKIN],T=W); box(g,(0,-16.2,42.55),(1.7,.5,3.4),0,I[SKIN],T=W); box(g,(0,-7.9,41.7),(6.3,5.0,4.4),0,I[SKIN],T=W)
+                else: box(g,(0,-7.7,42.0),(2.5,5.4,3.6),0,I[SKIN],T=W)
+                for i in range(11): a=D(-90+90*k+(12.2+65.6/9*i if k%2==0 else 4.9+65.6/9*i)); q=[np.array([r*np.cos(a),r*np.sin(a),z]) for r,z in (HULL+HN*.2)[[0,2,3,4,5,6]]]; [beam(g,u,v,.72,.3,'metal') for u,v in zip(q[:-1],q[1:])]
         if fine:   # the granite, stone by stone
             for v in range(4): S.lib[f'hstone{v}']=('m',_stone(v))
             r3=np.random.default_rng(93); bed=[-.6,.475,1.55,2.625]+[3.7+1.075*i for i in range(29)]; Q=[[],[],[],[]]; half=TAU/64/2
