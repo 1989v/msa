@@ -33,11 +33,12 @@ def block(id,rows,seed,name=''):
 sl=['slate','concrete']; fl=['flat','greenroof']; gy=['flat','concrete']
 ZR=z_
 put('ct-gate','street_gate',(-114.0,-9.8),180.,'인천 차이나타운 제1패루',r=11)
+way('231020897'); put('ct-station','incheonstation',(-154.5,20.5),-6.4,'인천역',r=34); SKIP|={'way/79500428','way/1524054330'}
 put('ct-hillgate','hill_gate',(148.0,6.2),180.,'선린문',r=8)
 put('ct-dragongate','dragon_gate',(-26.,-262.),-120.,'인화문',r=8)
 # the corner where the street meets the square
-q=way(6325); m=(q[np.argmin(q[:,0])]+q[np.argmax(q[:,1])])/2; put('ct-gonghwachun','gonghwachun',m,-90+180-47.,'공화춘',r=16)
-put('ct-chunggwan','chunggwan',(74.6,-17.6),152.,'청관',r=14)
+q=way(6325); m=(q[np.argmin(q[:,0])]+q[np.argmax(q[:,1])])/2; put('ct-gonghwachun','gonghwachun',m,137.,'공화춘',r=16)
+put('ct-chunggwan','chunggwan',(73.8,-17.0),150.,'청관',r=14)
 way(1965); put('ct-yanjing','yanjing',(76.4,-4.6),180-1.7,'연경대반점',r=26)
 PZ=10.5; E0=75.6; DP=10.6
 prof=[[float(y),round(max(0.,min(z_(E0+y,5.9),z_(146,6)-.1)-PZ+.1*(y>DP)),2)] for y in np.r_[DP,np.arange(DP+4,69,4),69.]]; prof[0][1]=0.; print('stairs',prof[-1])
@@ -67,7 +68,7 @@ bl=lambda id,rows,seed:block(id,rows,seed)
 def foot(at,turn,w,d,front=3.5):
     th=np.radians(turn+90); x,y=A([np.cos(th),np.sin(th)]),A([-np.sin(th),np.cos(th)]); FP.append(A([A(at)+x*a+y*b for a,b in((-w/2,-front),(w/2,-front),(w/2,d),(-w/2,d))]))
 SIZE=dict(teahouse=(16,10.5),canopyhouse=(23,23.5),chinatemple=(14,17.5),noodlemuseum=(24,25),culturehall=(32,26),historyhall=(38,12),gildedgate=(15.5,11),chunggwan=(14,12),gonghwachun=(20,16),yanjing=(22,30))
-[foot(w['at'],w['turn'],*SIZE[w['make']]) for w in W if w['make'] in SIZE]; FP+=[A([(74,1.5),(154,1.5),(154,11),(90,11),(90,18),(74,18)])]; foot(a,float(np.degrees(np.arctan2(*-(b-a)[::-1]))),13,64,4)
+[foot(w['at'],w['turn'],*SIZE[w['make']],front=dict(culturehall=17,historyhall=12,noodlemuseum=7,canopyhouse=6).get(w['make'],3.5)) for w in W if w['make'] in SIZE]; FP+=[A([(-172,-48),(-121,-48),(-119,52),(-166,52)])]; FP+=[A([(74,1.5),(154,1.5),(154,11),(90,11),(90,18),(74,18)])]; foot(a,float(np.degrees(np.arctan2(*-(b-a)[::-1]))),13,64,4)
 bl('ct-n1',[([(-113.5,-1),(-107.5,-1.3),(-107.2,11),(-113.2,11.5)],7.2,2,'paint','paint','pinkrender',gy,'中華料理',[0]),([(-107,-2.5),(-99.8,-3),(-99.4,10),(-106.6,10)],10.2,3,'slate','lattice','gatered',sl,'大昌',[0]),([(-99.2,-3.5),(-92,-4),(-91.6,7),(-98.8,7.5)],7.,2,'paint','brick','charbrick',fl,'福聚',[0]),([(-91.4,-5),(-82,-5.5),(-81.6,5),(-91,5.5)],10.4,3,'paint','paint','orangerender',fl,'神力',[0])],11)
 bl('ct-n2',[([(-74.5,-5.2),(-62.5,-5.8),(-62,7),(-74,7.6)],10.6,3,'paint','paint','redrender',fl,'太和',[0]),([(-62,-5.8),(-50,-6.4),(-49.4,6),(-61.4,6.6)],7.4,2,'yellow','boards','agedwood',gy,'風味',[0]),([(-43.5,-4.5),(-32.5,-5.2),(-32,8),(-43,8.7)],10.2,3,'slate','lattice','gatered',sl,'中華園',[0])],12)
 bl('ct-n3',[([(-32,-6.5),(-25,-7),(-24.6,4),(-31.5,4.5)],7.2,2,'paint','brick','charbrick',gy,'香園',[0]),([(-24.5,-7.5),(-17.5,-8),(-17,4),(-24,4.5)],10.4,3,'paint','paint','creamrender',gy,'福祿壽',[0]),([(-17,-8.3),(-10,-8.8),(-9.5,3),(-16.5,3.5)],7.,2,'slate','stone','ashbrick',sl,'東門',[0]),([(-9.5,-9),(0,-9.6),(.6,5),(-9,5.6)],10.2,3,'paint','paint','pinkrender',fl,'新東海',[0])],13)
@@ -81,6 +82,7 @@ g=A([13.3,-59.5]); put('ct-gilded','gildedgate',g,-48.,'',r=13); foot(g,-48.,*SI
 row('ct-w',A1,A2,-1,14.,41.,31,deep=8.2); row('ct-wb',A1,A2,-1,58.5,76.,32); row('ct-e',A1,A2,1,3.5,76.,33)
 row('ct-e2',A2,A3,1,7.,40.,34); row('ct-e3',A3,A4,1,6.,24.,35); row('ct-b',A2,(-55,-72),-1,9.,48.,36,off=4.6); row('ct-bn',(-55,-72),(-99,-61),-1,5.,42.,37,off=4.6); row('ct-bs',(-55,-72),(-99,-61),1,22.,42.,38,off=4.6)
 way('555992727'); way('555992728'); way('555992729'); block('ct-annex',[([(-44,-113),(-36,-118),(-27.5,-105),(-35.5,-99.5)],7.4,2,'stone','brick','ashbrick',gy,'萬福',[1]),([(-35.3,-99.2),(-27.3,-104.7),(-16,-89),(-26,-85)],10.2,3,'paint','paint','redrender',gy,'龍門',[1,2])],39)
+block('ct-redneighbour',[([(-76.1,-94.8),(-70.,-85.),(-78.9,-79.4),(-85.,-89.2)],12.8,4,'paint','paint','redrender',gy,'東海')],41)
 # street lamps along the kerbs
 def lampline(pts,off,gap,start,end,sd0=1):
     P=A(pts); l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; o=[]; sd=sd0
@@ -96,13 +98,13 @@ for w in D['ways']:
     if not w['t'].get('building') or f"way/{w['id']}" in SKIP: continue
     q=Polygon(w['q']).buffer(0)
     if q.area>1 and (q.intersection(U).area>.15*q.area): SKIP.add(f"way/{w['id']}"); print('hidden under ours',w['id'],w['t'].get('name'),round(q.area),round(q.intersection(U).area/q.area,2))
-ST=unary_union([LineString([(-123,-11),(-76,-12),(-14,-18),(63,-22)]).buffer(6.5,cap_style='flat'),LineString([A1,A2,A3,A4]).buffer(6.5),LineString([(63,-22),(70,-10),(71,5),(70,19),(67,32)]).buffer(7.)]); V=unary_union([U.buffer(1.2),ST]).simplify(.6); V=list(V.geoms) if V.geom_type=='MultiPolygon' else [V]
+ST=unary_union([LineString([(-123,-11),(-76,-12),(-14,-18),(63,-22)]).buffer(6.5,cap_style='flat'),LineString([A1,A2,A3,A4]).buffer(6.5),LineString([(63,-22),(70,-10),(71,5),(70,19),(67,32)]).buffer(7.)]); PW=unary_union([LineString(l).buffer(7.) for l in([(140.5,50.),(152.5,25.),(158.8,11.5)],[(160.,1.),(157.,-4.),(139.,-19.5)])]); PV=unary_union([U.buffer(1.5),ST.buffer(1.5)]).simplify(.5); V=unary_union([U.buffer(1.2),ST,PW]).simplify(.6); V=list(V.geoms) if V.geom_type=='MultiPolygon' else [V]
 O=[[[round(float(x-31),1),round(float(y+211),1)] for x,y in g.exterior.coords[:-1]] for g in V]; CL=[]
 for g in V:
     x0,y0,x1,y1=g.bounds
     for x in np.arange(x0,x1+4,6.5):
         for y in np.arange(y0,y1+4,6.5):
             if g.intersection(box(x-3.2,y-3.2,x+3.2,y+3.2)).area>10: CL.append([round(float(x-31),1),round(float(y+211),1),5.2])
-R=dict(name='인천 차이나타운',origin=dict(lat=37.4757,lon=126.6188),datum='hill',zones=[[[-60,-20],[-20,-22],[-20,-60],[-60,-60]]],style='sa',soil=False,face=0,skip=sorted(SKIP|{'way/79500447'}),level=[[80,9,8.5,PZ]],works=W)
+R=dict(name='인천 차이나타운',origin=dict(lat=37.4757,lon=126.6188),datum='hill',zones=[[[-60,-20],[-20,-22],[-20,-60],[-60,-60]]],style='sa',soil=False,face=0,skip=sorted(SKIP|{'way/79500447'}),paved=[[[round(float(x),1),round(float(y),1)] for x,y in g.exterior.coords[:-1]] for g in(PV.geoms if PV.geom_type=='MultiPolygon' else [PV])],level=[[79,10,11.5,PZ-.25]],works=W)
 json.dump(R,open('regions/chinatown.json','w'),ensure_ascii=False,indent=1)
-json.dump(dict(main='ct-gate',dist=70,hill=True,hour=10,clear=CL,low=[[-20,250,230,9]],hillside=dict(z=[[-25,225,255],[60,20,260]],lots=[[-25,225,250],[60,20,250]],near=[[-10,215,125]],small=.9,max=2000,flat=.72,walls=[[3,.20],[4,.18],[13,.16],[7,.10],[16,.18],[5,.03],[14,.05],[2,.03],[0,.03]],sheets=[[0,.14],[11,.16],[1,.18],[12,.16],[13,.14],[3,.1],[8,.12]],open=O)),open('sites/tour-264512.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',os.path.getsize('regions/chinatown.json'))
+json.dump(dict(main='ct-gate',dist=46,sides=[-14,0,14],rises=[.2,.26,.32],hill=True,hour=10,clear=CL,low=[[-20,250,230,9]],hillside=dict(z=[[-25,225,255],[60,20,260]],lots=[[-25,225,250],[60,20,250]],near=[[-10,215,125]],small=.9,max=2000,flat=.72,walls=[[3,.20],[4,.18],[13,.16],[7,.10],[16,.18],[5,.03],[14,.05],[2,.03],[0,.03]],sheets=[[0,.14],[11,.16],[1,.18],[12,.16],[13,.14],[3,.1],[8,.12]],open=O)),open('sites/tour-264512.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',os.path.getsize('regions/chinatown.json'))

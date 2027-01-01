@@ -491,5 +491,6 @@
   "ct_censer": ["향로", "香爐", "Incense Burner", "사당 앞에서 향을 피우는 그릇입니다.", "The vessel in which incense is burned before the shrine."],
   "ct_warrior": ["병마용", "兵馬俑", "Terracotta Warrior", "만다복 문 양쪽에 선 흙빛 병사상입니다.", "Clay-coloured soldiers standing on either side of the door of Mandabok."],
   "ct_corbelgate": ["벽돌 내쌓기", "", "Corbelled Brick", "문기둥 위쪽의 벽돌을 한 단씩 앞으로 내밀어 지붕을 받쳤습니다.", "Bricks at the head of each pier step forward course by course to carry the roof."],
-  "ct_teagallery": ["2층 난간", "", "Upper Gallery", "광장 건너 찻집의 2층 툇마루입니다. 붉은 난간을 둘렀습니다.", "The upstairs gallery of the teahouse across from the square, edged with a red railing."]
+  "ct_teagallery": ["2층 난간", "", "Upper Gallery", "광장 건너 찻집의 2층 툇마루입니다. 붉은 난간을 둘렀습니다.", "The upstairs gallery of the teahouse across from the square, edged with a red railing."],
+  "ct_station": ["인천역", "仁川驛", "Incheon Station", "1899년에 문을 연 경인선의 종점입니다. 흰 건물 지붕에 파란 글씨로 역 이름을 세웠습니다.", "The terminus of the Gyeongin Line, opened in 1899. Its name stands in blue letters on the white roof."]
 }
