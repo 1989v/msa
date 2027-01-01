@@ -96,9 +96,13 @@ def crown(g,c,r,fine,R,mat='boxsprig'):
     from works import ball
     c=A_(c); top=c+[0,0,r*1.30]; M_=[(top,.74)]+[(top+A_([np.cos(a)*r*.48,np.sin(a)*r*.48,r*R.uniform(-.26,.08)]),R.uniform(.46,.56)) for a in np.arange(6)*np.pi/3+R.uniform(-.2,.2,6)]
     for m,_ in M_[1:]: rod(g,c+[*R.normal(0,.05*r,2),-.1],m,.035*r,'bark',6 if fine else 4)
-    for m,k in M_: ball(g,m,r*k*.86,'pineblade',(1,1,.80),10 if fine else 8)
+    for m,k in M_: ball(g,m,r*k*(.74 if fine else .86),'pineblade',(1,1,.80),10 if fine else 8)
     for m,k in M_:
-        for _ in range(int((620 if fine else 60)*k*k*(r/1.2)**2)): n=R.normal(size=3); n/=np.linalg.norm(n); n[2]=abs(n[2])*1.2-.35; tuft(g,m+n*r*k*[1,1,.84]*R.uniform(.9,1.06),(.13 if fine else .30)*R.uniform(.8,1.2),mat,R)
+        for _ in range(int((1000 if fine else 60)*k*k*(r/1.2)**2)): n=R.normal(size=3); n/=np.linalg.norm(n); n[2]=abs(n[2])*1.2-.35; tuft(g,m+n*r*k*[1,1,.84]*R.uniform(.9,1.06),(.13 if fine else .30)*R.uniform(.8,1.2),mat,R)
+def tops(g,c,e,R,mat):
+    """loose shoots over the clipped head of a shrub"""
+    from sights import tuft
+    for _ in range(int(300*(e/.45)**2)): n=R.normal(size=3); n/=np.linalg.norm(n); n[2]=abs(n[2]); tuft(g,A_(c)+n*e*[1,1,.88]*R.uniform(.90,1.08),.10*R.uniform(.8,1.25),mat,R)
 def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=(),shrubs=(),fronts=(),studies=(),revets=(),leaves=(),crowns=()):
     """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size, tall] of brown earthen pots, with water lilies lying on the water or with lotus standing above the rim; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them; shrubs: [x, y, z, radius] of clipped or low bushes; fronts: [x, y, z of the wall foot, heading, widths of the bays, bays with a window, boarded bays] of a priests' house, where every other bay holds a dark latticed door between two panels of ochre plaster; studies: [x, y, z of the wall foot, heading, widths of the bays] of a study hall: in every bay a pair of green latticed doors, two ochre panels in black outline on either side and a long one above; revets: [x0, y0, x1, y1, z of the foot, height] of a terrace front of field stones, seen from the right hand side of the line; leaves: [x, y, z of the foot, heading, [[middle, width], ...], height] of old latticed doors whose green has faded to grey; crowns: [x, y, z, radius] of low evergreens with a round head"""
     out=[]
@@ -164,7 +168,7 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
             for j in range(k): p=A_([x0_,y0_])+d*L*j/k; n=A_([d[1],-d[0]]); S.put(f'revet{i}{j%2}',[frame((*(p+n*.03),z),(*(d*L/k/3.2),0),(*n,0),(0,0,1))])
         from cheongnam import shrub
         for x,y,z,e in crowns: crown(g,(x,y,z),e,fine,r)
-        for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.30),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig')
+        for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.30),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig'); tops(g,(x,y,z+e*.30),e,r,'boxsprig' if i%3 else 'azaleasprig') if fine else None
         n=14 if fine else 8; m=M(); lathe(m,[(.25,0),(.34,.10),(.43,.30),(.47,.50),(.52,.55),(.52,.62),(.45,.62),(.44,.50),(0,.50)],n,I['umber']); S.lib['tub']=('m',m)
         def pad(d,e,w,tip,c,tone):   # one round leaf: a shallow dish tipped to one side
             i=np.arange(8)*np.pi/4+c; f=np.c_[np.cos(i),np.sin(i)]; V=np.r_[[e],np.c_[e[:2]+f*w,e[2]+w*(.16+tip*np.cos(i-c*1.7))]]; d.add(V,[[0,1+j,1+(j+1)%8] for j in range(8)],[[(.5,.5),tuple(f[j]*.5+.5),tuple(f[(j+1)%8]*.5+.5)] for j in range(8)],I['lotuspad'],tone,True)
@@ -188,4 +192,11 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
                 c=A_([np.interp(l,L,q[:,k]) for k in range(3)]); j=min(np.searchsorted(L,l,'right'),len(q)-1); h=np.arctan2(*(q[j]-q[j-1])[1::-1]); u=np.linspace(0,2*np.pi,7)[:-1]; w,d,e=s*r.uniform(.46,.72),s*r.uniform(.38,.56),s*r.uniform(.30,.58); lay=[(1.,-.25),(1.02,.35),(.84,.80),(.42,1.)] if fine else [(1.,-.25),(.8,.9)]; V=np.concatenate([np.c_[np.cos(u)*w*k,np.sin(u)*d*k,np.full(6,z*e)]+r.normal(0,.055*s,(6,3))*[1,1,z>0] for k,z in lay]); V=V@T(rz=h+r.normal(0,.2))[:3,:3].T+c; N=len(lay); g.add(V,[[6*n_+i,6*n_+(i+1)%6,6*n_+6+(i+1)%6,6*n_+6+i] for n_ in range(N-1) for i in range(6)]+[[6*(N-1)+i for i in range(6)]],None,I['stone'],float(r.uniform(0,.3)))
         out.append(S)
     return out[0],out[1],[]
+def outer(S,X,trees,seed=17):
+    """trees set by hand on the slopes beyond the square, which land.plant leaves out: [x, y, leaf type, scale, height of the foot]. X: the table of planted trees, which gets a row for each, so that the trees in a line of sight can still be taken out"""
+    r=np.random.default_rng(seed); K=np.array([3 if t[2]=='needleleaved' else int(r.integers(0,3)) for t in trees]); rows=[]
+    for v in range(4):
+        t=[t for t,k in zip(trees,K) if k==v]; c=[t_[3]*r.uniform(.85,1.15) for t_ in t]
+        if t: S.put(f'tree{v}',[T((a[0],a[1],a[4]),rz=r.random()*6.28,s=s_) for a,s_ in zip(t,c)]); rows+=[[a[0],a[1],a[4],s_,v,1] for a,s_ in zip(t,c)]
+    return np.r_[X,np.array(rows,float)]
 MAKE=dict(tuffwall=tuffwall,templeyard=templeyard)
