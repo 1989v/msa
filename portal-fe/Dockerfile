@@ -72,7 +72,7 @@ RUN node --test scripts/precompress-assets.test.mjs && node scripts/precompress-
 
 # 안 바뀌는 큰 파일을 묶음별로 떼어 화면만 바뀐 빌드가 같은 레이어를 다시 쓰게 한다 (ADR-0122).
 # dist 를 고치는 단계는 모두 이 앞에 둔다.
-RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-static-layers.mjs dist /static-layers
+RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-static-layers.mjs dist /static-layers dist-releases
 
 FROM nginx:1.27-alpine
 COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
@@ -117,6 +117,22 @@ COPY --from=builder /static-layers/games-rest-3 /usr/share/nginx/html
 COPY --from=builder /static-layers/games-rest-4 /usr/share/nginx/html
 COPY --from=builder /static-layers/games-rest-5 /usr/share/nginx/html
 COPY --from=builder /static-layers/games-code /usr/share/nginx/html
+COPY --from=builder /static-layers/fonts /usr/share/nginx/html
+COPY --from=builder /static-layers/place-visit /usr/share/nginx/html
+COPY --from=builder /static-layers/destination-stories /usr/share/nginx/html
+COPY --from=builder /static-layers/place-courses /usr/share/nginx/html
+COPY --from=builder /static-layers/images /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-media /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-0 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-1 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-2 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-3 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-4 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-5 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-6 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-7 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-8 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-9 /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases
 # 설정은 템플릿으로 넣는다. 관광지 서버 렌더 프록시는 search 이름을 요청 때 풀어서 resolver

@@ -7,6 +7,7 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync } from 'node:zlib';
+import { KEEP } from './retain-assets.mjs';
 
 /** 관광지 모형은 장소 번호로 나눈다. 한 묶음이면 장소 하나만 고쳐도 모형 전체가 다시 올라간다. */
 const PACKS = 'dioramas/packs', SHARDS = 24;
@@ -31,6 +32,23 @@ const GAME_LAYERS = [
   ...Array.from({ length: GAME_SHARDS }, (_, shard) => gameAssets(`games-rest-${shard}`, owner => shardOf(owner, GAME_SHARDS) === shard)),
   { name: 'games-code', root: 'games', mayBeEmpty: true, includes: isGameCode },
 ];
+/** 화면 코드는 이름에 해시가 있고, 이미지에는 최근 배포 KEEP 번 몫이 함께 들어 있다(retain-assets.mjs). 처음 나온 배포끼리 묶으면
+ * 배포마다 이번에 생긴 코드와 가장 오래된 묶음만 새로 올라간다. 그림은 거의 안 바뀌어 코드와 떼어 둔다. */
+const isAppCode = path => /\.(?:js|css)(?:\.br)?$/.test(path);
+const ASSET_LAYERS = [
+  { name: 'assets-media', root: 'assets', includes: path => !isAppCode(path) },
+  ...Array.from({ length: KEEP }, (_, release) => ({
+    name: `assets-release-${release}`, root: 'assets', mayBeEmpty: true, includes: (path, _shardOfPack, releaseOf) => releaseOf(path) === release,
+  })),
+];
+/** 코드 파일이 처음 나온 배포의 순번. 0 이 가장 오래된 배포다. 목록에는 원본 이름만 있어 br 사본은 원본을 따라간다. */
+function firstReleases(releasesDir) {
+  const first = new Map(), lists = readdirSync(releasesDir).filter(name => name.endsWith('.txt')).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  lists.forEach((list, release) => {
+    for (const name of readFileSync(join(releasesDir, list), 'utf8').split('\n')) if (name && !first.has(name)) first.set(name, release);
+  });
+  return path => first.get(path.slice('assets/'.length).replace(/\.br$/, ''));
+}
 /** 모형 파일의 묶음을 정한다. 건물과 바닥 파일은 그것을 쓰는 첫 장소를 따라간다 — 장소와 함께 바뀌기 때문이다. */
 export function packShards(dist) {
   const folder = join(dist, PACKS), shards = new Map();
@@ -52,6 +70,12 @@ export const STATIC_LAYERS = [
   // Foreign-language tourism snapshots change independently from the application shell.
   { name: 'travel-national', root: 'travel-national' },
   ...GAME_LAYERS,
+  { name: 'fonts', root: 'fonts' },
+  { name: 'place-visit', root: 'place-visit' },
+  { name: 'destination-stories', root: 'destination-stories' },
+  { name: 'place-courses', root: 'place-courses' },
+  { name: 'images', root: 'images' },
+  ...ASSET_LAYERS,
 ];
 
 /** nginx ETag 는 수정 시각과 크기로 만들어진다. 시각을 상수로 두면 이름에 해시가 없는 파일은 크기가 같은
@@ -68,16 +92,16 @@ function filesUnder(root, path) {
   });
 }
 
-export function splitStaticLayers(distDir, stagingDir, layers = STATIC_LAYERS) {
+export function splitStaticLayers(distDir, stagingDir, releasesDir, layers = STATIC_LAYERS) {
   const dist = resolve(distDir), staging = resolve(stagingDir);
   if (dist === staging || dist.startsWith(staging + sep) || staging.startsWith(dist + sep)) {
     throw new Error('dist and staging trees must be separate');
   }
   if (existsSync(staging) && readdirSync(staging).length) throw new Error('staging tree must be empty; refusing stale payloads');
   // 옮기기 전에 묶음을 전부 정한다 — 중간에 멈추면 파일이 두 트리에 나뉜 채 남는다.
-  const taken = new Set(), shardOfPack = packShards(dist);
+  const taken = new Set(), shardOfPack = packShards(dist), releaseOf = firstReleases(releasesDir);
   const plan = layers.map(({ name, root, mayBeEmpty = false, includes = () => true }) => {
-    const files = filesUnder(dist, root).filter(path => !taken.has(path) && includes(path, shardOfPack));
+    const files = filesUnder(dist, root).filter(path => !taken.has(path) && includes(path, shardOfPack, releaseOf));
     if (!files.length && !mayBeEmpty) throw new Error(`Layer ${name} has no files under ${root}`);
     files.forEach(path => taken.add(path));
     return { name, files };
@@ -105,7 +129,7 @@ export function splitStaticLayers(distDir, stagingDir, layers = STATIC_LAYERS) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dist, staging] = process.argv.slice(2);
-  if (!dist || !staging) throw new Error('Usage: split-static-layers.mjs DIST STAGING');
-  for (const layer of splitStaticLayers(dist, staging)) console.log(JSON.stringify(layer));
+  const [dist, staging, releases] = process.argv.slice(2);
+  if (!dist || !staging || !releases) throw new Error('Usage: split-static-layers.mjs DIST STAGING RELEASES');
+  for (const layer of splitStaticLayers(dist, staging, releases)) console.log(JSON.stringify(layer));
 }
