@@ -342,5 +342,18 @@
   "swordtower": ["6·25탑", "", "Korean War Monument", "청동검과 생명나무를 본뜬 탑입니다. 둘로 갈라진 틈으로 하늘이 보입니다.", "A monument shaped after a bronze sword and the tree of life. Sky shows through the slit between its two halves."],
   "bronzetroops": ["호국군상", "護國群像", "Bronze soldiers", "전쟁을 함께 겪은 사람들을 청동으로 만든 군상입니다. 탑 양옆에 나누어 세웠습니다.", "Bronze figures of the people who went through the war together, in two groups beside the tower."],
   "brothers": ["형제의 상", "兄弟의 像", "Statue of Brothers", "국군 형과 인민군 아우가 싸움터에서 만나 끌어안은 모습입니다. 돌 받침의 갈라진 틈은 남북 분단을 뜻합니다.", "An older brother from the South and a younger one from the North embrace on the battlefield. The crack in the mound stands for the divided country."],
-  "boat357": ["참수리 357호정", "", "Patrol boat Chamsuri 357", "2002년 제2연평해전에서 침몰한 고속정을 실제 크기로 재현한 전시물입니다.", "A full-size replica of the patrol boat that sank after the Second Battle of Yeonpyeong in 2002."]
+  "boat357": ["참수리 357호정", "", "Patrol boat Chamsuri 357", "2002년 제2연평해전에서 침몰한 고속정을 실제 크기로 재현한 전시물입니다.", "A full-size replica of the patrol boat that sank after the Second Battle of Yeonpyeong in 2002."],
+  "greatwall": ["성벽 모양 외벽", "", "Fortress-like front wall", "연못을 바라보는 긴 화강암 벽입니다. 성벽처럼 창을 거의 내지 않았습니다.", "The long granite front facing the pond. Like a fortress wall, it has almost no windows."],
+  "openyard": ["열린마당", "", "Open plaza", "지붕은 있고 벽은 없는 마당입니다. 벽이 크게 뚫린 자리로 남산이 보입니다.", "A plaza with a roof but no walls. Namsan shows through the great opening."],
+  "glassdrum": ["둥근 유리벽", "", "Round glass wall", "전시관 입구가 있는 둥근 유리벽입니다. 위로 갈수록 안쪽으로 좁아집니다.", "The round glass wall with the entrance to the galleries. It narrows towards the top."],
+  "slantwindow": ["비스듬히 파낸 창", "", "Splayed window", "두꺼운 벽을 비스듬히 깎아 낸 자리 끝에 창이 있습니다.", "A window set at the end of a recess cut aslant into the thick wall."],
+  "grandsteps": ["열린마당 계단", "", "Plaza steps", "열린마당에서 뒤쪽 높은 마당으로 오르는 넓은 계단입니다.", "Broad steps from the open plaza up to the higher court behind."],
+  "glasswing": ["서쪽 유리 건물", "", "West glass wing", "푸른 유리를 가로로 길게 두른 서쪽 건물입니다. 창 위로 화단이 이어집니다.", "The west wing, banded with blue-green glass. A planted ledge runs above the windows."],
+  "broadstair": ["큰 계단", "", "Grand stairway", "아래 마당에서 박물관 앞 광장으로 오르는 계단입니다. 가운데에 꽃 화분이 줄지어 있습니다.", "The stairway from the lower court to the plaza in front of the museum, with a row of flower bowls down the middle."],
+  "stairlamps": ["기둥 모양 등", "", "Pillar lamps", "계단 옆에 줄지어 선 네모난 등입니다. 윗부분에서 불이 켜집니다.", "Square lamps in a row beside the stairway. The top section lights up."],
+  "ivybank": ["담쟁이 벽과 소나무", "", "Ivy wall and pines", "연못가 언덕을 받치는 벽입니다. 담쟁이가 덮고 앞에는 소나무가 줄지어 있습니다.", "The wall behind the bank over the pond, covered with ivy, with a row of pines in front."],
+  "teahouse": ["연못가 유리 건물", "", "Glass pavilion by the pond", "광장 끝의 지붕 아래에 낮게 들어앉은 유리 건물입니다. 앞마당이 연못과 맞닿습니다.", "A low glazed building under the edge of the plaza. Its terrace reaches the pond."],
+  "courtlamps": ["광장 등", "", "Plaza lamps", "박물관 앞 광장을 따라 늘어선 높은 등입니다.", "Tall lamps along the plaza in front of the museum."],
+  "celadonroof": ["청자정 지붕", "靑瓷亭", "Roof of Cheongjajeong", "푸른 청자 기와를 얹은 여덟 모 지붕입니다. 고려 양이정을 청자 기와로 덮었다는 『고려사』 기록을 바탕으로 2009년에 지었습니다.", "An eight-sided roof of celadon tiles. The pavilion was built in 2009 after Yangijeong, a Goryeo pavilion that the History of Goryeo says was roofed with celadon."],
+  "stonelegs": ["돌기둥 다리", "", "Stone legs", "정자를 물 위로 받치는 화강암 기둥입니다.", "Granite legs that hold the pavilion above the water."]
 }
