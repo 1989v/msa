@@ -81,7 +81,7 @@ def dish(m,x,y,z,w,d,h,mat,floor=None):
     """open tray with a rim"""
     Q=[(.47*w,.46*d,0),(.5*w,.5*d,h),(.475*w,.472*d,h),(.45*w,.44*d,.3*h)]; V=A_([(x+a*u,y+b*v,z+e) for a,b,e in Q for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]); F=[[i*4+j,i*4+(j+1)%4,(i+1)*4+(j+1)%4,(i+1)*4+j] for i in range(3) for j in range(4)]; m.add(V,F,None,I[mat],.5); m.add(V[12:],[[0,1,2,3]],None,I[floor or mat],.5)
 def basin(m,x,y,z,r,h,mat,n=20): turned(m,[(.74*r,0),(.93*r,.72*h),(r,h),(1.04*r,1.02*h),(1.02*r,1.08*h),(.95*r,1.02*h),(.86*r,.60*h),(0,.56*h)],n,mat,c=(x,y,z))
-def cake(m,x,y,z,r,t,mat,n=16,top=True): turned(m,[(.90*r,0),(r,.45*t),(.92*r,t)]+([(0,1.08*t)] if top else []),n,mat,c=(x,y,z))
+def cake(m,x,y,z,r,t,mat,n=16): turned(m,[(.90*r,-.12*t),(r,.45*t),(.92*r,t),(0,1.08*t)],n,mat,c=(x,y,z))
 def rolled(m,x,y,z,L,r,core,n=12): turned(m,[(0,0),(.40*r,0),(.40*r,0),(.86*r,0),(.86*r,0),(r,.02),(r,.02),(r,L),(r,L),(0,L)],n,[core,core,'ricewhite','ricewhite','laverblack','laverblack','laverblack','laverblack','laverblack'],T_=T((x,y,z),rx=-np.pi/2))
 CORE=('sauceglow','packyellow','herbgreen')
 def rollpile(m,x,y,z,L,r,rows,k):
@@ -97,7 +97,7 @@ def ware(v):
     """what lies on .46 by .50 m of a counter; the lane is towards -y"""
     m=M(); k=np.random.default_rng(WARE.index(v)+40)
     if v=='jeon':
-        dish(m,0,.11,0,.44,.25,.04,'stallsteel'); [cake(m,x+k.uniform(-.008,.008),.11+k.uniform(-.008,.008),.014+.021*j,.092,.021,'friedgold' if (j+i)%3 else 'friedbrown',14,j==n-1) for i,(x,n) in enumerate(((-.108,7),(.108,5))) for j in range(n)]
+        dish(m,0,.11,0,.44,.25,.04,'stallsteel'); [cake(m,x+k.uniform(-.008,.008),.11+k.uniform(-.008,.008),.014+.021*j,.092,.021,'friedgold' if (j+i)%3 else 'friedbrown',14) for i,(x,n) in enumerate(((-.108,7),(.108,5))) for j in range(n)]
         dish(m,0,-.13,0,.44,.22,.035,'stallsteel')
         for i in range(11): t=k.uniform(-.5,.5); e=A_([np.sin(t),np.cos(t),0])*.05; c=A_([-.16+.032*i,-.13+k.uniform(-.02,.02),.030+.026*(i%2)]); stick(m,c-e,c+e,.019,'friedgold' if i%4 else 'kraftboard',7)
     elif v=='gimbap': dish(m,0,0,0,.45,.46,.025,'stallsteel'); rollpile(m,0,-.20,.010,.38,.033,(6,5,4),k)
@@ -178,7 +178,9 @@ def stallfront(g,W,L,low,fine,r,cloth=False,unit=3.5,K=None):
                 for z in((.32,.68,1.04,1.38) if fine else (.6,1.2)):
                     if fine: bx(g,(u,-.475,z-.01),(bw*.80,.07,.015),'zincsteel',W); K.put(f'sh{int(k.integers(5,8))}',W@T((u,-.505,z),s=(bw*.80,.62,1.))); continue
                     col=c(DRINK); [bx(g,(u+bw*.76*((f+.5)/2-.5),-.485,z+.13),(bw*.76/2*.72,.03,.4),col,W,k.random()) for f in range(2)]
-            for e in range(5 if fine else 1): bx(g,(x+h*.33+k.uniform(-.04,.04),-.34,.16+.31*e if fine else .7),(h*.30,.46,.30 if fine else 1.4),c(('ricewhite','kraftboard','kraftboard','packcream')),W,k.random())
+            for e in range(5 if fine else 1):
+                u=x+h*.33+k.uniform(-.04,.04); z=.16+.31*e if fine else .7; o=c(('ricewhite','kraftboard','kraftboard','packcream')); bx(g,(u,-.34,z),(h*.30,.46,.30 if fine else 1.4),o,W,k.random())
+                if fine: pane(g,W,u-h*.15,u+h*.15,z+.118,z+.146,'agedpanel',y=-.574); pane(g,W,u-h*.10,u+h*.02,z-.07,z+.06,c(('packred','packgreen','packblue')),y=-.574); [pane(g,W,u+h*.045,u+h*.12,z+v,z+v+.022,'laverblack',y=-.574) for v in(.03,-.01,-.05)]
         else:   # crates in two steps
             for lv,(y,z) in enumerate(((-.24,.78),(-.62,.40))):
                 bx(g,(x,y,z/2),(h,.38,z),'honeypine',W); m=int(h/.40) if fine else 2
@@ -258,7 +260,7 @@ def counter(v,fine):
         k=kinds[(v+(3 if s>0 else 0))%6]; z=.89; X=np.linspace(-1.05,1.05,5)
         if k=='jeon':
             bx(m,(-.62,s*.98,z+.03),(1.15,.62,.07),'blackmetal'); [cake(m,-.98+.36*(i%3),s*(.84+.28*(i//3)),z+.066,.15,.026,'friedgold' if i%3 else 'friedbrown',20 if fine else 5) for i in range(6 if fine else 2)]
-            for i,(x,n) in enumerate(((.25,7),(.62,5),(1.0,8))): [cake(m,x+r.uniform(-.02,.02),s*.95+r.uniform(-.02,.02),z+.036*j,.16,.036,'friedbrown' if (i+j)%3==0 else 'friedgold',18,j==n-1) for j in range(n)] if fine else heap(m,x,s*.95,z,'friedgold',.16,.28,5)
+            for i,(x,n) in enumerate(((.25,7),(.62,5),(1.0,8))): [cake(m,x+r.uniform(-.02,.02),s*.95+r.uniform(-.02,.02),z+.036*j,.16,.036,'friedbrown' if (i+j)%3==0 else 'friedgold',18) for j in range(n)] if fine else heap(m,x,s*.95,z,'friedgold',.16,.28,5)
         elif k=='gimbap':
             if fine: [rollpile(m,x,s*.95-.15,z,.30,.030,(5,4,3),r) for x in(-1.0,-.66,-.32)]; redpan(m,.45,s*.98,z,.60,.46,r,26); pan(m,1.04,s*.98,z,.22,'friedgold',fine)
             else: [rod(m,(x-.14,s*.95+(j-.5)*.055,z+.03),(x+.14,s*.95+(j-.5)*.055,z+.03),.027,'laverblack',6) for x in(-1.0,-.62,-.24) for j in range(2)]; pan(m,.42,s*.98,z,.29,'sauceglow',fine); pan(m,.98,s*.98,z,.22,'friedgold',fine)
@@ -280,8 +282,8 @@ def counter(v,fine):
     for x in((-.9,0,.9) if fine else (0,)):
         for s in(-1,1): zb=1.92+.06*((int(x*10)+v)%3); lamp(m,(x,s*1.02,zb),16,2.24-zb) if fine else turned(m,[(0,-.11),(.095,0),(.035,.13)],5,'hotbulb',c=(x,s*1.02,zb))
     if fine:
-        for s,t in((-1,FOOD[(v*3)%16]),(1,FOOD[(v*3+5)%16])): W=T((.1,s*1.24,2.20),rz=0 if s<0 else np.pi); mt,ink=(('signgreen','signwhite'),('signwhite','signred'),('signwhite','signblack'))[(v+(s>0))%3]; bx(m,(0,0,0),(1.25,.03,.42),mt,W); flat(m,W,t,0,0,min(.30,1.1/len(t)),ink,y=-.02,t=.14)
-        s=1 if v%2 else -1; W=T((-.98,s*1.25,2.02),rz=0 if s<0 else np.pi); bx(m,(0,0,0),(.26,.02,.80),'signyellow',W); flat(m,W,('칼국수','수제비','비빔밥','빈대떡','떡볶이','모듬전')[v%6],0,0,.20,'signblack',y=-.014,t=.15,up=True,pitch=1.15)
+        for s,t in((-1,FOOD[(v*3)%16]),(1,FOOD[(v*3+5)%16])): W=T((.1,s*1.24,2.20),rz=0 if s<0 else np.pi); mt,ink=(('signgreen','signwhite'),('signwhite','signred'),('signwhite','signblack'))[(v+(s>0))%3]; bx(m,(0,0,0),(1.25,.03,.42),mt,W); [flat(m,X,t,0,0,min(.30,1.1/len(t)),ink,y=-.02,t=.14) for X in(W,W@T(rz=np.pi))]
+        s=1 if v%2 else -1; W=T((-.98,s*1.25,2.02),rz=0 if s<0 else np.pi); bx(m,(0,0,0),(.26,.02,.80),'signyellow',W); [flat(m,X,('칼국수','수제비','비빔밥','빈대떡','떡볶이','모듬전')[v%6],0,0,.20,'signblack',y=-.014,t=.15,up=True,pitch=1.15) for X in(W,W@T(rz=np.pi))]
     return m
 def foodrow(rows,mark=False):
     """islands of food counters along a street. rows: [[x, y], [x, y], share left out, seed]"""
@@ -574,7 +576,7 @@ def tentbridge(x=42.5,w=4.6):
         S=H.Scene(); g=S.g('b'); n=17 if fine else 7; u=np.linspace(-1,1,n); Y=u*(E+1.2); Z=.10+.55*(1-u*u)
         bd=lambda e,dz:np.c_[np.full(n,e),Y,Z+dz]; grid(g,np.stack([bd(-w/2,0),bd(w/2,0)],1),I['deckwood'],smooth=False,flip=False); grid(g,np.stack([bd(-w/2,-.5),bd(w/2,-.5)],1),I['fairface'],smooth=False,flip=True)
         for s in(-1,1):
-            grid(g,np.stack([bd(s*w/2,-.5),bd(s*w/2,0)],1),I['sheetgrey'],smooth=False,flip=s<0); [[rod(g,p,q,r_,'stallsteel',5 if fine else 3) for p,q in zip(bd(s*w/2,k)[:-1],bd(s*w/2,k)[1:])] for k,r_ in((1.1,.035),(.75,.014),(.42,.014))]; [rod(g,p,p+UP*1.1,.03,'postgrey',4) for p in bd(s*w/2,0)[::2]]
+            grid(g,np.stack([bd(s*w/2,-.5),bd(s*w/2,0)],1),I['sheetgrey'],smooth=False,flip=s<0); [[rod(g,p,q,r_,'polishsteel',5 if fine else 3) for p,q in zip(bd(s*w/2,k)[:-1],bd(s*w/2,k)[1:])] for k,r_ in((1.1,.035),(.75,.014),(.42,.014))]; [rod(g,p,p+UP*1.1,.03,'postgrey',4) for p in bd(s*w/2,0)[::2]]
         M0=A_([6.4,E-1.,.0]); T_=A_([9.6,-E*.55,9.4]); B=bez(M0,(7.0,E*.2,10.5),T_,n=15 if fine else 7); [rod(g,p,q,.17,'cleanwhite',8 if fine else 5) for p,q in zip(B[:-1],B[1:])]
         NW,NE,TIP=A_([-5.2,E+1.0,4.4]),A_([5.0,E+1.0,5.6]),A_([1.4,-E*.35,4.0]); [rod(g,(p[0],p[1],0),p,.09,'cleanwhite',6) for p in(NW,NE)]; rod(g,TIP,T_,.03,'cleanwhite',4); rod(g,NE,B[len(B)//2],.03,'cleanwhite',4)
         k=9 if fine else 4; V=np.stack([[(NW*(1-a)+NE*a)*(1-b)+TIP*b+UP*(2.1*np.sin(np.pi*a)*(1-b)**1.5-1.2*np.sin(np.pi*b)*(.4+.6*abs(2*a-1))) for a in np.linspace(0,1,k)] for b in np.linspace(0,.985,k)]); grid(g,V,I['milkroof'],smooth=True,rnd=.7); grid(g,V-[0,0,.03],I['milkroof'],smooth=True,rnd=.7,flip=True); out.append(S)
