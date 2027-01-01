@@ -383,5 +383,6 @@
   "towerentrance": ["전망대 입구", "", "Tower entrance", "돌벽을 따라 계단을 내려가면 나오는 입구입니다. 벽에 ‘TOWER ENTRANCE’라고 적혀 있습니다.", "The way in, down the steps beside the stone wall marked TOWER ENTRANCE."],
   "glasslift": ["유리 승강기", "", "Glass lift", "건물 동쪽 마당과 위쪽 데크를 잇는 승강기입니다. 유리벽 밖으로 흰 철골이 드러나 있습니다.", "The lift between the east court and the deck above, a glass shaft in a white steel frame."],
   "relaymast": ["송신 철탑", "", "Transmission mast", "네 다리로 선 주황색과 흰색 철탑입니다. 둥근 접시 안테나가 여러 개 달려 있습니다.", "An orange and white mast on four legs, with round dish antennas."],
-  "beaconmound": ["봉수대 굴뚝", "", "Beacon chimney", "불과 연기를 피워 소식을 알리던 봉수대의 굴뚝입니다. 남산에 있던 봉수대 다섯 곳 가운데 한 곳을 1993년에 복원했습니다.", "A chimney of the beacon station that sent news by fire and smoke. Namsan had five such stations. This one was rebuilt in 1993."]
+  "beaconmound": ["봉수대 굴뚝", "", "Beacon chimney", "불과 연기를 피워 소식을 알리던 봉수대의 굴뚝입니다. 남산에 있던 봉수대 다섯 곳 가운데 한 곳을 1993년에 복원했습니다.", "A chimney of the beacon station that sent news by fire and smoke. Namsan had five such stations. This one was rebuilt in 1993."],
+  "namsanstation": ["남산케이블카 위쪽 승강장", "", "Upper cable car station", "산 아래에서 올라온 케이블카가 도착하는 곳입니다. 승강장 옆에 나무 널을 깐 마당이 있습니다.", "Where the cable cars from the foot of the hill arrive. A boarded terrace lies beside the station."]
 }

@@ -270,5 +270,5 @@ def gondola(S):
     for x in np.linspace(-l/2,l/2,5):
         for s in(-1,1): box(m,(x*.985,s*w/2*.985,1.45),(.12,.08,1.15),0,I[PALE],rnd=.5)
     bar(m,(0,0,2.3),(0,0,3.9),.16,'sheetgrey',4); box(m,(0,0,3.95),(1.9,.3,.28),0,I['postdark'],rnd=.5); S.lib['gondola']=('m',m)
-def station(): return _station(True),_station(False),[pt('cablestation',5.2,16.,17.4,(1.,0,0))]
+def station(): return _station(True),_station(False),[pt('namsanstation',5.2,16.,17.4,(1.,0,0))]
 MAKE={'namsanpavilion':pavilion,'towerplaza':plaza,'relaymast':relay,'beaconmounds':beacons,'namsancablecar':station}
