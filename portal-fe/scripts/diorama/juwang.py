@@ -81,14 +81,17 @@ INK={'普':[[(.28,1),(.37,.89)],[(.72,1),(.63,.89)],[(.08,.87),(.92,.87)],[(.38,
  '光':[[(.5,1),(.5,.58)],[(.2,.93),(.31,.68)],[(.8,.93),(.69,.68)],[(.03,.56),(.97,.56)],[(.38,.56),(.33,.25),(.05,0)],[(.62,.56),(.62,.06),(.96,.06),(.96,.20)]],
  '殿':[[(.50,.80),(.08,.80),(.08,.96),(.50,.96),(.50,.80)],[(.08,.80),(.06,.35),(0,0)],[(.14,.60),(.54,.60)],[(.24,.70),(.24,.36)],[(.43,.70),(.43,.36)],[(.10,.36),(.57,.36)],[(.24,.27),(.14,.06)],[(.42,.27),(.52,.06)],[(.56,.56),(.65,.74),(.65,.95),(.86,.95),(.86,.68),(.99,.66)],[(.61,.45),(.92,.45),(.60,0)],[(.66,.34),(.99,0)]],
  '觀':[[(.02,.93),(.52,.93)],[(.15,1),(.15,.85)],[(.38,1),(.38,.85)],[(.04,.79),(.23,.79),(.23,.65),(.04,.65),(.04,.79)],[(.31,.79),(.50,.79),(.50,.65),(.31,.65),(.31,.79)],[(.16,.58),(.02,.38)],[(.11,.47),(.11,0),(.53,0)],[(.11,.47),(.51,.47)],[(.11,.31),(.49,.31)],[(.11,.16),(.49,.16)],[(.31,.58),(.31,0)],[(.63,.35),(.63,.95),(.94,.95),(.94,.35),(.63,.35)],[(.63,.75),(.94,.75)],[(.63,.55),(.94,.55)],[(.71,.35),(.57,0)],[(.83,.35),(.83,.03),(1,.03),(1,.15)]],
- '音':[[(.5,1),(.5,.89)],[(.12,.87),(.88,.87)],[(.31,.82),(.38,.66)],[(.69,.82),(.62,.66)],[(0,.62),(1,.62)],[(.25,.49),(.75,.49),(.75,0),(.25,0),(.25,.49)],[(.25,.25),(.75,.25)]]}
+ '音':[[(.5,1),(.5,.89)],[(.12,.87),(.88,.87)],[(.31,.82),(.38,.66)],[(.69,.82),(.62,.66)],[(0,.62),(1,.62)],[(.25,.49),(.75,.49),(.75,0),(.25,0),(.25,.49)],[(.25,.25),(.75,.25)]],
+ '堂':[[(.5,1),(.5,.82)],[(.25,.97),(.32,.84)],[(.75,.97),(.68,.84)],[(.06,.66),(.06,.80),(.94,.80),(.94,.66)],[(.30,.68),(.70,.68),(.70,.46),(.30,.46),(.30,.68)],[(.5,.40),(.5,.02)],[(.20,.24),(.80,.24)],[(.04,.02),(.96,.02)]],
+ '禪':[[(.08,.94),(.36,.94)],[(.02,.72),(.42,.72)],[(.22,.72),(.22,0)],[(.12,.50),(.03,.22)],[(.32,.50),(.41,.26)],[(.52,.98),(.70,.98),(.70,.80),(.52,.80),(.52,.98)],[(.78,.98),(.96,.98),(.96,.80),(.78,.80),(.78,.98)],[(.55,.70),(.93,.70),(.93,.36),(.55,.36),(.55,.70)],[(.55,.53),(.93,.53)],[(.74,.70),(.74,0)],[(.48,.20),(1,.20)]],
+ '修':[[(.22,1),(.02,.60)],[(.13,.76),(.13,0)],[(.32,.80),(.32,.22)],[(.56,1),(.44,.70)],[(.50,.84),(.92,.84)],[(.84,.84),(.46,.40)],[(.56,.70),(.96,.42)],[(.82,.48),(.52,.28)],[(.88,.34),(.50,.12)],[(.96,.20),(.46,0)]]}
 def ink(g,W,c,x,z,e,mat,y,t=.085):
     """one character e high: middle at x, foot at z, on the plane y of W"""
     for s in INK[c]:
         P=(A_(s)-[.5,0])*[e*.92,e]+[x,z]
         for p,q in zip(P[:-1],P[1:]): L=float(np.linalg.norm(q-p)); u=(q-p)/max(L,1e-6); m=(p+q)/2; box(g,(0,0,0),(L+t*e*.6,.016,t*e),0,I[mat],.9,T=W@frame((m[0],y,m[1]),(u[0],0,u[1]),(0,1,0),(-u[1],0,u[0])))
-def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=(),shrubs=(),fronts=()):
-    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size, tall] of brown earthen pots, with water lilies lying on the water or with lotus standing above the rim; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them; shrubs: [x, y, z, radius] of clipped or low bushes; fronts: [x, y, z of the wall foot, heading, width, bays, bays with a window] of a priests' house, where every bay holds a dark latticed door between two panels of ochre plaster"""
+def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=(),shrubs=(),fronts=(),studies=(),revets=(),leaves=()):
+    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size, tall] of brown earthen pots, with water lilies lying on the water or with lotus standing above the rim; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them; shrubs: [x, y, z, radius] of clipped or low bushes; fronts: [x, y, z of the wall foot, heading, widths of the bays, bays with a window, boarded bays] of a priests' house, where every other bay holds a dark latticed door between two panels of ochre plaster; studies: [x, y, z of the wall foot, heading, widths of the bays] of a study hall: in every bay a pair of green latticed doors, two ochre panels in black outline on either side and a long one above; revets: [x0, y0, x1, y1, z of the foot, height] of a terrace front of field stones, seen from the right hand side of the line; leaves: [x, y, z of the foot, heading, [[middle, width], ...], height] of old latticed doors whose green has faded to grey"""
     out=[]
     for fine in(False,True):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(4); up=lambda x,y,z,t:T((x,y,z),rz=np.radians(t+90))
@@ -106,22 +109,53 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
             d=A_([x1_-x0_,y1_-y0_]); L=float(np.hypot(*d)); W=T(((x0_+x1_)/2,(y0_+y1_)/2,z),rz=np.arctan2(d[1],d[0])); sp_=.14 if fine else .42; [box(g,(u,0,h/2),(.05 if fine else .20,.02,h),0,I['maroon'],float(r.uniform(.2,.8)),T=W) for u in np.arange(-L/2,L/2,sp_)]; [box(g,(0,.03,h*f),(L,.04,.06),0,I['maroon'],.4,T=W) for f in(.12,.55,.95)]
             from sights import tuft
             for _ in range(int(L*(74 if fine else 12))): u=r.uniform(-L/2,L/2); q=(W@np.r_[u,r.normal()*.14,h*(1.04-.50*r.random()**2*(1+np.sin(u*1.7)))+.42*r.random()**2*(1+np.sin(u*1.1+.6)),1])[:3]; tuft(g,q,.17 if fine else .36,'azaleasprig',r)
-        for x,y,z,t,w,n,wins in fronts:
-            W=up(x,y,z,t); b=w/n; fr_=lambda u0,u1,z0,z1,k=.07:[box(g,((u0+u1)/2,-.05,q),(u1-u0,.07,k),0,I['maroon'],.4,T=W) for q in(z0,z1)]+[box(g,(q,-.05,(z0+z1)/2),(k,.07,z1-z0),0,I['maroon'],.5,T=W) for q in(u0,u1)]
-            box(g,(0,-.07,2.80),(w,.10,.22),0,I['maroon'],.35,T=W); box(g,(0,-.08,.22),(w,.14,.26),0,I['maroon'],.3,T=W)
-            for i in range(n):
-                u=-w/2+b*(i+.5); e=b*.5-.20
-                if i in wins:
-                    box(g,(u,-.05,1.32),(2*e,.08,.10),0,I['maroon'],.4,T=W); [box(g,(u+q*(e*.5+.30),-.03,2.03),(e-.62,.04,1.24),0,I['edgewhite'],.5,T=W) for q in(-1,1)]; a,z0,z1=.56,1.42,2.66
+        for x,y,z,t,bays,wins,porch in fronts:
+            W=up(x,y,z,t)@np.diag([1,1,.94,1]); w=sum(bays); E=np.r_[0,np.cumsum(bays)]-w/2; fr_=lambda u0,u1,z0,z1,k=.07:[box(g,((u0+u1)/2,-.05,q),(u1-u0,.07,k),0,I['maroon'],.4,T=W) for q in(z0,z1)]+[box(g,(q,-.05,(z0+z1)/2),(k,.07,z1-z0),0,I['maroon'],.5,T=W) for q in(u0,u1)]
+            box(g,(0,-.07,2.80),(w,.10,.22),0,I['maroon'],.35,T=W); box(g,(0,-.08,.22),(w,.14,.26),0,I['maroon'],.3,T=W); box(g,(0,-.03,3.22),(w,.05,.62),0,I['armtop'],.5,T=W)
+            for i,b in enumerate(bays):
+                u=(E[i]+E[i+1])/2; e=b*.5-.20; c='timber'
+                if i in porch: a,z0,z1=b*.27,.42,2.1; box(g,(u,-.03,1.5),(b-.1,.05,2.5),0,I['timber'],.25,T=W)   # boarded, with a narrow door
+                elif i in wins:
+                    c='green'; box(g,(u,-.05,1.32),(2*e,.08,.10),0,I['maroon'],.4,T=W); [box(g,(u+q*(e*.5+.30),-.03,2.03),(e-.62,.04,1.24),0,I['edgewhite'],.5,T=W) for q in(-1,1)]; a,z0,z1=.56,1.42,2.66
                 else: a,z0,z1=b*.235,.38,2.66
-                box(g,(u,-.025,(z0+z1)/2),(2*a,.03,z1-z0),0,I['dark'],.5,T=W); fr_(u-a,u+a,z0,z1,.09)
+                box(g,(u,-.055 if i in porch else -.025,(z0+z1)/2),(2*a,.03,z1-z0),0,I['dark'],.5,T=W); fr_(u-a,u+a,z0,z1,.09)
                 if not fine: continue
-                if i not in wins: [fr_(u+q*(a+e)/2-(e-a)/2+.07,u+q*(a+e)/2+(e-a)/2-.07,.46,2.60,.05) for q in(-1,1)]; box(g,(u,-.05,2.12),(2*a,.06,.06),0,I['maroon'],.4,T=W); box(g,(u,-.05,.62),(2*a-.1,.05,.44),0,I['maroon'],.6,T=W); box(g,(u,-.055,1.4),(.07,.06,2.0),0,I['maroon'],.5,T=W)
-                for q in np.arange(-a+.10,a-.04,.095): box(g,(u+q,-.045,(z0+z1)/2),(.022,.03,z1-z0),0,I['timber' if i not in wins else 'green'],.35,T=W)
-                for q in np.arange(z0+.3,z1-.1,.30): box(g,(u,-.045,q),(2*a,.03,.022),0,I['timber' if i not in wins else 'green'],.35,T=W)
+                if i not in wins and i not in porch: [fr_(u+q*(a+e)/2-(e-a)/2+.07,u+q*(a+e)/2+(e-a)/2-.07,.46,2.60,.05) for q in(-1,1)]; box(g,(u,-.05,2.12),(2*a,.06,.06),0,I['maroon'],.4,T=W); box(g,(u,-.05,.62),(2*a-.1,.05,.44),0,I['maroon'],.6,T=W); box(g,(u,-.055,1.4),(.07,.06,2.0),0,I['maroon'],.5,T=W)
+                y_=-.075 if i in porch else -.045
+                for q in np.arange(-a+.10,a-.04,.095): box(g,(u+q,y_,(z0+z1)/2),(.022,.03,z1-z0),0,I[c],.35,T=W)
+                for q in np.arange(z0+.3,z1-.1,.30): box(g,(u,y_,q),(2*a,.03,.022),0,I[c],.35,T=W)
+        for x,y,z,t,bays in studies:
+            W=up(x,y,z,t); w=sum(bays); E=np.r_[0,np.cumsum(bays)]-w/2; box(g,(0,-.06,.08),(w,.10,.18),0,I['jadepaint'],.35,T=W); box(g,(0,-.07,.21),(w,.12,.10),0,I['maroon'],.4,T=W)
+            def panel(u0,u1,z0,z1,k=.055):   # a plastered field between timbers, with a thin black outline
+                box(g,((u0+u1)/2,-.085,(z0+z1)/2),(u1-u0,.05,z1-z0),0,I['ochrepanel'],.5,T=W); [box(g,((u0+u1)/2,-.10,q),(u1-u0+k,.07,k),0,I['maroon'],.4,T=W) for q in(z0,z1)]; [box(g,(q,-.10,(z0+z1)/2),(k,.07,z1-z0),0,I['maroon'],.4,T=W) for q in(u0,u1)]
+                if fine: e=.085; [box(g,((u0+u1)/2,-.112,q),(u1-u0-2*e,.008,.014),0,I['dark'],.5,T=W) for q in(z0+e,z1-e)]; [box(g,(q,-.112,(z0+z1)/2),(.014,.008,z1-z0-2*e),0,I['dark'],.5,T=W) for q in(u0+e,u1-e)]
+            for i,b in enumerate(bays):
+                u=(E[i]+E[i+1])/2; e=b/2-.15; a=b*.222; panel(u-e,u+e,2.20,2.60)
+                for q in(-1,1): u0,u1=sorted((u+q*(a+.07),u+q*e)); panel(u0,u1,.32,1.06); panel(u0,u1,1.14,2.10)
+                box(g,(u,-.09,1.20),(2*a,.05,1.84),0,I['paper' if fine else 'jadepaint'],.35,T=W); [box(g,(u+q*a,-.11,1.20),(.09,.09,1.9),0,I['maroon'],.4,T=W) for q in(-1,1)]; box(g,(u,-.11,2.14),(2*a+.1,.09,.08),0,I['maroon'],.4,T=W)
+                if not fine: continue
+                for q in(-1,1):
+                    v=u+q*a/2; L=a-.05; box(g,(v,-.12,.50),(L,.035,.42),0,I['jadepaint'],.4,T=W); [box(g,(v+k*(L/2-.035),-.125,1.20),(.07,.04,1.84),0,I['jadepaint'],.5,T=W) for k in(-1,1)]; [box(g,(v,-.125,k),(L,.04,.07),0,I['jadepaint'],.5,T=W) for k in(.74,2.08)]
+                    for k in np.arange(-L/2+.10,L/2-.07,.055): box(g,(v+k,-.12,1.41),(.013,.02,1.30),0,I['jadepaint'],.35,T=W)
+                    for k in(.90,.96,1.38,1.44,1.86,1.92): box(g,(v,-.12,k),(L,.02,.013),0,I['jadepaint'],.35,T=W)
+                    box(g,(v,-.141,.50),(.24,.008,.13),0,I['dark'],.5,T=W); box(g,(v,-.146,.50),(.15,.008,.07),0,I['pink'],.5,T=W)
+        for x,y,z,t,row,h in leaves:
+            W=up(x,y,z,t)
+            for v,b in row:
+                b-=.03; box(g,(v,0,h/2),(b,.03,h),0,I['paper' if fine else 'verdigris'],.15,T=W)
+                if not fine: continue
+                [box(g,(v+k*(b/2-.04),-.03,h/2),(.08,.045,h),0,I['verdigris'],.6,T=W) for k in(-1,1)]; [box(g,(v,-.03,k),(b,.045,.08),0,I['verdigris'],.6,T=W) for k in(.04,h*.24,h*.30,h-.04)]; box(g,(v,-.022,h*.14),(b-.1,.02,h*.2),0,I['verdigris'],.3,T=W)
+                [box(g,(v+k,-.026,h*.645),(.016,.02,h*.69),0,I['verdigris'],.7,T=W) for k in np.arange(-b/2+.12,b/2-.09,.062)]; [box(g,(v,-.026,k),(b-.1,.02,.016),0,I['verdigris'],.7,T=W) for k in np.arange(h*.30+.075,h-.08,.075)]
+                n_=10; o=np.linspace(0,2*np.pi,n_+1)[:-1]; [g.add(A_([(v+np.cos(q)*b*c,-.034-j*.003,h*.14+np.sin(q)*h*e) for q in o])@W[:3,:3].T+W[:3,3],[list(range(n_))],None,I[k],.5) for j,(c,e,k) in enumerate(((.33,.066,'dark'),(.21,.042,'pink'),(.09,.02,'edgewhite')))]
+        for i,(x0_,y0_,x1_,y1_,z,h) in enumerate(revets):
+            if not fine: break
+            from works import cobbles
+            d=A_([x1_-x0_,y1_-y0_]); L=float(np.hypot(*d)); k=max(1,round(L/3.2)); d/=L
+            for v in range(2): m=cobbles(3.2,h,11+v); m.mat=[I['rosestone'] if t_<.6 else I['stone'] for t_ in m.rnd]; S.lib[f'revet{i}{v}']=('m',m)
+            for j in range(k): p=A_([x0_,y0_])+d*L*j/k; n=A_([d[1],-d[0]]); S.put(f'revet{i}{j%2}',[frame((*(p+n*.03),z),(*(d*L/k/3.2),0),(*n,0),(0,0,1))])
         from cheongnam import shrub
         for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.55),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig')
-        n=14 if fine else 8; m=M(); lathe(m,[(.30,0),(.40,.10),(.47,.34),(.46,.52),(.49,.58),(.49,.63),(.43,.63),(.42,.50),(0,.50)],n,I['maroon']); S.lib['tub']=('m',m)
+        n=14 if fine else 8; m=M(); lathe(m,[(.25,0),(.34,.10),(.43,.30),(.47,.50),(.52,.55),(.52,.62),(.45,.62),(.44,.50),(0,.50)],n,I['umber']); S.lib['tub']=('m',m)
         def pad(d,e,w,tip,c,tone):   # one round leaf: a shallow dish tipped to one side
             i=np.arange(8)*np.pi/4+c; f=np.c_[np.cos(i),np.sin(i)]; V=np.r_[[e],np.c_[e[:2]+f*w,e[2]+w*(.16+tip*np.cos(i-c*1.7))]]; d.add(V,[[0,1+j,1+(j+1)%8] for j in range(8)],[[(.5,.5),tuple(f[j]*.5+.5),tuple(f[(j+1)%8]*.5+.5)] for j in range(8)],I['lotuspad'],tone,True)
         for v in range(6):
