@@ -116,8 +116,8 @@ def onewave(a=(-2.,84.),b=(-37.,-58.),lamellas=108,plaza=6.4,east=((-1,85),(8,70
     def make(S,g,fine):
         n=lamellas; E=np.linspace(0,1,n+1); ns=9 if fine else 6
         for i in range(n):
-            t0,t1=E[i],E[i+1]; (r0,s0),(r1,s1)=sec(t0,ns),sec(t1,ns); R0,R1,Q0,Q1=P(t0,r0),P(t1,r1),P(t0,s0),P(t1,s1); k=.13*np.minimum(1,np.linspace(0,3,len(Q0)))[:,None]*np.r_[o_,0]; grid(g,np.stack([R0,R1]),I['satinsteel'],smooth=True,rnd=.5+.12*(i%2),flip=True)
-            grid(g,np.stack([Q0+k,Q1-k*.3]),I['gillsteel' if 'gillsteel' in I else 'satinsteel'],smooth=True,rnd=.35+.3*((i*7)%5)/5,flip=True)
+            t0,t1=E[i],E[i+1]; (r0,s0),(r1,s1)=sec(t0,ns),sec(t1,ns); R0,R1,Q0,Q1=P(t0,r0),P(t1,r1),P(t0,s0),P(t1,s1); k=.13*np.minimum(1,np.linspace(0,3,len(Q0)))[:,None]*np.r_[o_,0]; grid(g,np.stack([R0,R1]),I['hullskin'],smooth=True,rnd=.5+.12*(i%2),flip=True)
+            grid(g,np.stack([Q0+k,Q1-k*.3]),I['hullskin'],smooth=True,rnd=.35+.3*((i*7)%5)/5,flip=True)
             if fine: grid(g,np.stack([Q1-k*.3,Q1+k]),I['postgrey'],smooth=False,rnd=.2)
             grid(g,np.stack([R0[-1:],R1[-1:]]).repeat(2,1)*1.-np.array([[[0,0,0],[0,0,.16]]]),I['postdark'],smooth=False,rnd=.3) if t0>.26 else None
         # the south end, cut off and dark inside
@@ -139,24 +139,24 @@ def onewave(a=(-2.,84.),b=(-37.,-58.),lamellas=108,plaza=6.4,east=((-1,85),(8,70
         m_=(T_<=.46)&(T_>=.03); X=EE[m_]; c=np.array([-4.,30.]); inn=np.array([(*(p[:2]+(np.array([A_[0]+u[0]*L*t,A_[1]+u[1]*L*t])-p[:2])*.34),0.) for p,t in zip(X,T_[m_])]); R=[]
         for f,z in((0,0),(.02,-.9),(.18,-2.4),(.45,-4.2),(.72,-6.),(.86,None)): R.append(np.array([(*(p[:2]+(q[:2]-p[:2])*f),p[2]+z if z is not None else 1.4) for p,q in zip(X,inn)]))
         for r_ in R: r_[:,2]=np.maximum(r_[:,2],1.4)
-        grid(g,np.stack(R,1),I['satinsteel'],smooth=True,rnd=.45,flip=True); grid(g,np.stack([R[-1],R[-1]*[1,1,0]+[0,0,-2.]],1),I['tideconcrete'],smooth=False,rnd=.4)
+        grid(g,np.stack(R,1),I['hullskin'],smooth=True,rnd=.45,flip=True); grid(g,np.stack([R[-1],R[-1]*[1,1,0]+[0,0,-2.]],1),I['tideconcrete'],smooth=False,rnd=.4)
         # solar panels in nine rows
         for i in range(9):
             y=45.8-4.78*i; x=-.6-1.18*i+.0; zl,zr,zn=onroof(x-3.,y),onroof(x+3.,y),onroof(x,y+1.5); z=(zl+zr)/2+.12; W1=T((x,y,z),rz=-.17)@T(ry=-np.arctan2(zr-zl,6.))@T(rx=np.arctan2(zn-onroof(x,y-1.5),3.)); box(g,(0,0,.28),(9.6,3.5,.07),0,I['solarblue'],.35,T=W1); [box(g,(a_,0,.33),(.05,3.5,.03),0,I['satinsteel'],.5,T=W1) for a_ in np.linspace(-4.8,4.8,9)]; [box(g,(a_,0,.1),(.06,3.2,.3),0,I['postgrey'],.5,T=W1) for a_ in(-4,0,4)]
     return make
 def seacones(g,fine,plaza=6.4):
     """the cluster of leaning concrete cones in the sea. base and top outlines, heights from the sea"""
-    C=[dict(b=(10.5,-16,22.5,21.5),t=(6.,-15,17.8,17.3),h=33.,tilt=(-.05,.07),rows=(10.,25.),a=(-50,75)),
-       dict(b=(20.,-46,14.,13.6),t=(15.,-43,9.6,8.1),h=23.5,tilt=(.03,.05),rows=(5.,17.),a=(-60,40)),
-       dict(b=(6.,-60,14.2,12.),t=(2.,-57,10.2,7.7),h=21.5,tilt=(.0,.06),rows=(5.,17.),a=(-110,-20)),
+    C=[dict(b=(10.5,-16,22.5,21.5),t=(6.,-15,20.8,20.),h=33.,tilt=(-.05,.07),rows=(10.,25.),a=(-50,75)),
+       dict(b=(20.,-46,14.,13.6),t=(15.,-43,11.4,10.2),h=23.5,tilt=(.03,.05),rows=(5.,17.),a=(-60,40)),
+       dict(b=(6.,-60,14.2,12.),t=(2.,-57,11.6,9.4),h=21.5,tilt=(.0,.06),rows=(5.,17.),a=(-110,-20)),
        dict(b=(17.5,24,12.5,12.),t=(15.,26,11.,9.2),h=20.5,tilt=(-.03,.02),rows=(4.,14.),a=(-40,60)),
-       dict(b=(5.,10,9.5,9.),t=(4.,13,7.8,7.6),h=26.,tilt=(.02,-.10),rows=None,a=(0,0))]
+       dict(b=(5.,10,9.5,9.),t=(4.,13,9.2,8.8),h=26.,tilt=(.02,-.10),rows=None,a=(0,0))]
     n=28 if fine else 20; nz=7
     for c in C:
         (bx,by,ba,bb),(tx,ty,ta,tb)=c['b'],c['t']; A=np.arange(n)*TAU/n; f=np.linspace(0,1,nz); q=f**.72; R=[]
         def at(a,f_): q_=f_**.72; return np.array([bx+(tx-bx)*q_+(ba+(ta-ba)*q_)*np.cos(a),by+(ty-by)*q_+(bb+(tb-bb)*q_)*np.sin(a),0.])
         def up(p,f_): z=-3.+(c['h']+3.)*f_; p=p.copy(); p[2]=z+f_**2*((p[0]-tx)*c['tilt'][0]+(p[1]-ty)*c['tilt'][1]); return p
-        R=[[up(at(a,f_),f_) for a in A] for f_ in f]; loft(g,R,'tideconcrete',smooth=True,rnd=.5); top=np.array(R[-1]); m=top.mean(0); inn=(top-m)*[.955,.955,1]+m; Q=lambda r:np.r_[r,r[:1]]; grid(g,np.stack([Q(top),Q(inn)],1),I['precast' if False else 'tideconcrete'],smooth=False,rnd=.62); low=inn-[0,0,1.7]; grid(g,np.stack([Q(inn),Q(low)],1),I['tideconcrete'],smooth=False,rnd=.35); face_(g,low,'concrete',(0,0,1),.5)
+        R=[[up(at(a,f_),f_) for a in A] for f_ in f]; loft(g,R,'conestone',smooth=True,rnd=.5); top=np.array(R[-1]); m=top.mean(0); inn=(top-m)*[.955,.955,1]+m; Q=lambda r:np.r_[r,r[:1]]; grid(g,np.stack([Q(top),Q(inn)],1),I['precast' if False else 'conestone'],smooth=False,rnd=.62); low=inn-[0,0,1.7]; grid(g,np.stack([Q(inn),Q(low)],1),I['conestone'],smooth=False,rnd=.35); face_(g,low,'concrete',(0,0,1),.5)
         if c['rows']:   # triangular openings in a hexagonal net
             lo,hi=c['rows']; r=(ba+ta)/2; st=1.15; a0,a1=np.radians(c['a'])
             for j,z in enumerate(np.arange(lo,hi,st*.5)):
@@ -352,7 +352,7 @@ def slab2d(p):
     return [f if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])>0 else f[::-1] for f in F],V
 def gableribs(g,a,b,w,z,t,fine):
     """one white blade leaning over a flat roof: low along one edge, high and open along the other"""
-    d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]])*w/2; P=lambda q,o,h_:(*(q+n*o),z+h_); pro=[(-1,.10),(.72,t),(1,t*.90),(.92,t*.80),(.66,t*.90),(-.98,0)]; A,B=([P(q,o,k) for o,k in pro] for q in(a,b)); grid(g,np.array([A+A[:1],B+B[:1]]),I['cleanwhite'],smooth=False,rnd=.5)
+    d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]])*w/2; P=lambda q,o,h_:(*(q+n*o),z+h_); pro=[(-1,.10),(.72,t),(1,t*.90),(.92,t*.80),(.66,t*.90),(-.98,0)]; A,B=([P(q,o,k) for o,k in pro] for q in(a,b)); grid(g,np.array([A+A[:1],B+B[:1]]),I['shellwhite'],smooth=False,rnd=.5)
     for q,f in((a,1),(b,0)): V=[P(q,o,k) for o,k in((-1,.1),(.72,t),(.72,-.15),(-1,-.15))]; g.add(V,[[0,1,2,3][::1 if f else -1]],None,I['hallpanel'],.5)
     L=np.linalg.norm(b-a)
     if fine: [rod(g,P(a+d*s,.72,0),P(a+d*s,.72,t*.9),.05,'satinsteel',4) for s in np.arange(1.,L,4.2)]
@@ -361,7 +361,7 @@ def ribbonroof(g,ring,z,k,fine):
     from shapely.geometry import LineString
     A,B=(LineString(q) for q in ring); m=30 if fine else 18; s=np.linspace(0,1,m); P=np.array([A.interpolate(t,normalized=True).coords[0] for t in s]); Q=np.array([B.interpolate(t,normalized=True).coords[0] for t in s]); zz=z+1.5*np.sin(s*np.pi)**.5; f=_hand(P,Q)
     for i in range(k):
-        pr=[(i+.04,.05),(i+.56,1.55),(i+.64,1.42),(i+.14,-.10),(i+.04,.05)]; G=np.stack([np.c_[P*(1-u/k)+Q*u/k,zz+o] for u,o in pr],1); grid(g,G,I['cleanwhite'],smooth=False,rnd=.5,flip=f)
+        pr=[(i+.04,.05),(i+.56,1.55),(i+.64,1.42),(i+.14,-.10),(i+.04,.05)]; G=np.stack([np.c_[P*(1-u/k)+Q*u/k,zz+o] for u,o in pr],1); grid(g,G,I['shellwhite'],smooth=False,rnd=.5,flip=f)
         for j,e in((0,1),(-1,0)): g.add(G[j,:4],[[0,1,2,3][::-1 if bool(e)^f else 1]],None,I['hallpanel'],.5)
     for t in range(0,m,2 if fine else 3): q=[(*(P[t]*(1-u)+Q[t]*u),zz[t]-.05) for u in(0,1)]; rod(g,*q,.13,'cleanwhite',5 if fine else 4)
     if fine:
@@ -385,7 +385,7 @@ def humproof(g,ring,z,rise,fine):
 def arcade(S,g,a,b,w,h,z0,fine):
     """wide shallow vault over the walk between the halls: a grey metal skin, a field of white trusses on top of it, and a deep curved fascia at both mouths. z0: springing, h: crown"""
     L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([-d[1],d[0]]); f=h-z0; R=((w/2)**2+f*f)/(2*f); A0=np.arcsin(w/2/R); k=17 if fine else 11; A=np.linspace(-A0,A0,k); pos=lambda s,t,o=0.:np.r_[a+d*s+n*(R+o)*np.sin(t),h-R+(R+o)*np.cos(t)]
-    half=lambda o,s0=0.,s1=L:np.array([[pos(s,t,o) for t in A] for s in(s0,s1)]); grid(g,half(0.),I['satinsteel'],smooth=True,rnd=.5,flip=True); grid(g,half(-1.1),I['postdark'],smooth=True,rnd=.3)
+    half=lambda o,s0=0.,s1=L:np.array([[pos(s,t,o) for t in A] for s in(s0,s1)]); grid(g,half(0.),I['satinsteel'],smooth=True,rnd=.5,flip=True); grid(g,half(-1.1),I['hallpanel'],smooth=True,rnd=.3); [tube(g,[pos(s,t,-1.25) for t in A],.16,'cleanwhite',4) for s in np.arange(3,L,6.5 if fine else 13.)]; [tube(g,[pos(s,t,-1.25) for s in(0.,L)],.09,'cleanwhite',4) for t in A[2:-1:3]]
     for s in np.arange(4,L,7.5 if fine else 15.): tube(g,[pos(s,t,.05) for t in A],.09,'hallpanel',4)
     # the white trusses: one length made once and set many times
     m=M(); q=5.2; r=.085 if fine else .11; e=4; H1=1.75
@@ -496,13 +496,27 @@ def hotelbase(ring,h=14.):
             if fine: [rod(g,np.r_[a+t*s+n*.06,.1],np.r_[a+t*s+n*.06,h],.05,'satinsteel',4) for s in np.arange(1,l,1.6)]
     F,N=both(make); return F,N,[]
 def tentrow(path,w=6.,bay=6.4,h=4.2):
-    """row of white pointed canopies along a walk, each on four thin posts. path in place axes"""
+    """row of white pointed canopies along a walk, each bay drawn up to a point between four thin posts, with a hanging hem. path in place axes"""
     def make(S,g,fine):
-        C,D,N=_along(path,bay); Q=(C[1:]+C[:-1])/2; k=5 if fine else 3; u=np.linspace(-1,1,k*2-1)
+        C,D,N=_along(path,bay); Q=(C[1:]+C[:-1])/2; k=6 if fine else 4; u=np.linspace(-1,1,k*2-1)
         for c,d,n in zip(Q,D[:-1],N[:-1]):
-            G=np.array([[np.r_[c+d*x*bay/2*.97+n*y*w/2*(1-.07*(1-x*x)),h-.9+1.9*(1-max(abs(x),abs(y)))**1.35] for y in u] for x in u]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True)
-            for x,y in((-1,-1),(1,-1),(1,1),(-1,1)): q=c+d*x*bay/2*.94+n*y*w/2*.94; rod(g,(*q,0),(*q,h-.85),.07,'cleanwhite',5 if fine else 3)
+            at=lambda x,y,z:np.r_[c+d*x*bay/2*.985+n*y*w/2*(1-.09*(1-x*x)),z]; lip=lambda x,y:h-1.-.42*(1-(x if abs(x)<abs(y) else y)**2)*-1.*.55
+            G=np.array([[at(x,y,lip(x,y)+2.9*(1-max(abs(x),abs(y)))**1.75+.25*(1-max(abs(x),abs(y)))) for y in u] for x in u]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True)
+            for e in (G[0],G[-1],G[:,0],G[:,-1]): tube(g,e,.045,'cleanwhite',3)
+            for x,y in((-1,-1),(1,-1),(1,1),(-1,1)): q=at(x*.96,y*.96,0.); rod(g,q,q+[0,0,h-.95],.08,'cleanwhite',5 if fine else 3)
+            top=at(0,0,h+2.1); rod(g,top-[0,0,.35],top+[0,0,.55],.07,'satinsteel',4)
+            if fine: [tube(g,[G[i,i2] for i,i2 in zip(range(k-1,-1 if sx<0 else 2*k-1,sx),range(k-1,-1 if sy<0 else 2*k-1,sy))],.03,'satinsteel',3) for sx in(-1,1) for sy in(-1,1)]
     F,N_=both(make); return F,N_,[]
+def expolamps(at,benches=(),h=9.):
+    """tall dark street lamps with stepped heads, and plain benches. at, benches: x, y, heading in degrees"""
+    def make(S,g,fine):
+        m=M(); e=6 if fine else 4; rod(m,(0,0,0),(0,0,h),.085,'postdark',e); rod(m,(0,0,0),(0,0,.9),.15,'postdark',e)
+        for z,l,s in((h-.15,1.5,1),(h-1.1,1.1,-1),(h-2.0,.8,1)): rod(m,(0,0,z-.25),(s*l,0,z),.05,'postdark',4); box(m,(s*(l-.05),0,z+.02),(.72,.26,.10),0,I['postdark'],.5); box(m,(s*(l-.05),0,z-.045),(.62,.20,.03),0,I['cleanwhite'],.9)
+        S.lib['expolamp']=('m',m); S.put('expolamp',[T((x,y,0),rz=np.radians(a)) for x,y,a in at])
+        if benches:
+            b=M(); [box(b,(0,y,.45),(2.2,.11,.05),0,I['deckwood'],.5) for y in(-.20,-.06,.08,.22)]; [box(b,(x,0,.21),(.10,.48,.42),0,I['concrete'],.5) for x in(-.8,.8)]; S.lib['expobench']=('m',b); S.put('expobench',[T((x,y,0),rz=np.radians(a)) for x,y,a in benches])
+        rod(g,(*at[0][:2],0),(*at[0][:2],.12),.22,'postdark',6)
+    F,N=both(make); return F,N,[]
 def bigsail(pts,mast=9.):
     """one large white sail stretched between tall leaning masts. pts: corners [x,y,z]"""
     def make(S,g,fine):
@@ -569,12 +583,20 @@ def drape(spots,layers=(),walls=(),stools=(),step=2.6):
                 m=M(); lathe(m,[(.30,0),(.32,.36),(.26,.43)],8,I[mat],smooth=True); S.lib['expostool_'+mat]=('m',m); S.put('expostool_'+mat,[T((*p,z+.05)) for p,z in zip(C,Z)])
             else: [lathe(g,[(.30,0),(.32,.42)],4,I[mat],c=(*p,z)) for p,z in zip(C[::1],Z[::1])]
     F,N_=both(make); return F,N_,[]
-def expofloor(layers):
-    """paving laid edge to edge on level ground. layers: [outline, material, holes]"""
-    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon
-    S=H.Scene(); g=S.g('b')
+def expofloor(layers,at=None):
+    """paving laid edge to edge on level ground. layers: [outline, material, holes]. at: place of the piece; the plain paving is then ruled with dark joints every nine metres and slanting bands that run on from piece to piece"""
+    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon,box as rect; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); L=[]
     for ring,mat,holes in layers:
-        P_=segmentize(Polygon(ring,holes).buffer(0),9.); V=[]; F=[]
+        P=Polygon(ring,holes).buffer(0)
+        if at is None or mat!='ashpaver': L.append((P,mat)); continue
+        d=np.array([.6104,.7921]); n=np.array([-d[1],d[0]]); o=np.asarray(at,float); q=lambda u,v:tuple(d*u+n*v-o); u0,v0=o@d,o@n; W=78.; near=lambda a,step:np.arange(np.floor((a-W)/step)*step,a+W,step)
+        J=unary_union([Polygon([q(u-.2,v0-W),q(u+.2,v0-W),q(u+.2,v0+W),q(u-.2,v0+W)]) for u in near(u0,9.)]+[Polygon([q(u0-W,v-.2),q(u0+W,v-.2),q(u0+W,v+.2),q(u0-W,v+.2)]) for v in near(v0,9.)])
+        slant=lambda a,w:unary_union([Polygon([q(k+a+(v0-W)*.05,v0-W),q(k+a+w+(v0-W)*.05,v0-W),q(k+a+w+(v0+W)*.05,v0+W),q(k+a+(v0+W)*.05,v0+W)]) for k in near(u0,36.)])
+        b=slant(0.,5.); c=slant(13.,1.6); dark=unary_union([J,b]); L+=[(P.intersection(dark),'darkpaver'),(P.intersection(c).difference(dark),'ashstone'),(P.difference(dark).difference(c),'ashpaver')]
+    for P,mat in L:
+        if P.is_empty: continue
+        P_=segmentize(P,9.); V=[]; F=[]
         for t in constrained_delaunay_triangles(P_).geoms: F.append([len(V),len(V)+1,len(V)+2]); V+=list(t.exterior.coords)[:3]
         V,k=np.unique(np.round(np.array(V),2),axis=0,return_inverse=True); k=k.ravel(); F=[[int(k[i]) for i in f] for f in F]; F=[f for f in F if len(set(f))==3]
         V=np.asarray(V,float)[:,:2]; F=[k if np.cross(V[k[1]]-V[k[0]],V[k[2]]-V[k[0]])>0 else k[::-1] for k in F]; g.add(np.c_[V,np.zeros(len(V))],F,[V[k] for k in F],I[mat],.55)
@@ -644,4 +666,4 @@ def platforms(roofs,h=6.2):
             for s in(-1,1): V=[a+n*s*.5,b+n*s*.5,b+n*s*w/2,a+n*s*w/2]; V=V if s<0 else V; q=np.array(V); prism(g,q,h,h+.35,'cleanwhite',top='roofpaint' if 'roofpaint' in I else 'milkroof',under='satinsteel')
             for t in np.arange(5,L-2,11.): c=a+d*t; rod(g,(*c,1.),(*c,h-1.6),.18,'cleanwhite',6); [rod(g,(*c,h-1.6),(*(c+n*s*w*.33),h),.11,'cleanwhite',5) for s in(-1,1)]
     F,N_=both(make); return F,N_,[]
-MAKE=dict(expobigo=bigo,expofountain=fountainarcs,expowave=onewave_,expostagedeck=stagedeck,expogangway=striped_gangway,expocanopy=ribboncanopy,exposilos=silotower,expohall=intlhall,expoaqua=aquarium,expowhorl=whorlhall,exposail=sailtower,exposailbase=hotelbase,expotents=tentrow,expobigsail=bigsail,expotentarc=tentarc,expopeaks=peakfield,rockshore=rockshore,expodrape=drape,expofloor=expofloor,waterwalk=waterwalk,pilebridge=pilebridge,lowarch=lowarch,roundpier=roundpier,expostation=roundstation,expoplatforms=platforms)
+MAKE=dict(expolamps=expolamps,expobigo=bigo,expofountain=fountainarcs,expowave=onewave_,expostagedeck=stagedeck,expogangway=striped_gangway,expocanopy=ribboncanopy,exposilos=silotower,expohall=intlhall,expoaqua=aquarium,expowhorl=whorlhall,exposail=sailtower,exposailbase=hotelbase,expotents=tentrow,expobigsail=bigsail,expotentarc=tentarc,expopeaks=peakfield,rockshore=rockshore,expodrape=drape,expofloor=expofloor,waterwalk=waterwalk,pilebridge=pilebridge,lowarch=lowarch,roundpier=roundpier,expostation=roundstation,expoplatforms=platforms)

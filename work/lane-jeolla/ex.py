@@ -46,15 +46,16 @@ ROADS=[(ML,4.6),(XR[0],5.),(XR[1],5.5),(SR,4.4),(NR,6.),(HR,3.6)]
 TENTS=[[(80.7,236.3),(62,211)],[(58.7,207.7),(40,183.5)],[(37.8,180),(19,156)],[(17,151.6),(-3,128.5)],[(-5,125),(-25,101)],[(-73.8,27),(-92.5,2.9)],[(-97,-.4),(-114.5,-23.5)],[(-139.8,-55.4),(-157.4,-78.5)],[(-160.7,-83),(-178.3,-107)],[(-181.6,-110.4),(-200.3,-134.6)]]
 Q1,Q2,Q3,Q4=(-81.7,79.),(54.3,267.5),(24.6,246.),(106.,353.); LAY=[]; L_=lambda q,m:LAY.append((Polygon(q).buffer(0),m))
 L_([(-900,-900),(900,-900),(900,900),(-900,900)],'ashpaver')
+DU=np.array([.6104,.7921]); DV=np.array([-DU[1],DU[0]]); rot=lambda u,v:tuple(DU*u+DV*v)   # along the street, across it
 GROUND=[[(-119,-36),(-78,17),(-64,22),(-58,-32),(-64,-46),(-109,-54),(-118,-47)],[(-177,358),(-167,372),(-158,374),(-127,361),(-75,350),(-69,334),(-95,299),(-108,301),(-175,346)],[(-60,327),(-55,323),(-43,340),(-37,342),(54,324),(51,305),(43,291),(14,273),(-1,254),(2,223),(-80,280),(-81,290)],[(144,-358),(148,-352),(174,-340),(198,-350),(165,-358)],[(-52,-258),(-38,-251),(-28,-255),(-23,-265),(-28,-278)],[(-166,-98),(-145,-71),(-137,-76),(-157,-104)],[(-39,-12),(-36,11),(-21,17),(-14,-9),(-35,-15)],[(8,134),(-2,126),(-16,100),(-20,88),(-6,80),(4,96),(14,118)],[(38,152),(52,159),(66,184),(66,194),(58,190),(36,163)],[(-281,-116),(-266,-71),(-277,-36),(-262,-30),(-248,-62),(-258,-80),(-249,-100)],[(-196,-118),(-150,-60),(-136,-64),(-132,-84),(-160,-118),(-186,-146)],[(-44,104),(-28,122),(-36,126),(-52,110)]]
 for q in GROUND: L_(q,None)
-for a,b in((Q1,(25,'slatestone')),(Q1,(21,'ashstone')),(Q1,(15,'slatestone')),(Q1,(12,'ashstone')),(Q1,(7,'slatestone')),(Q1,(4.5,'ashstone')),(Q2,(18,'slatestone')),(Q2,(13,'pavewash')),(Q2,(5,'deckwood')),(Q3,(16,'ashstone')),(Q3,(11,'pavewash')),(Q3,(4.6,'deckwood')),(Q4,(20,'ashstone')),(Q4,(13,'redpaver')),(Q4,(9,'ashstone')),(Q4,(4,'redpaver'))): L_(ell(a,b[0]),b[1])
+for a,b in((Q1,(25,'darkpaver')),(Q1,(21,'ashstone')),(Q1,(15,'darkpaver')),(Q1,(12,'ashstone')),(Q1,(7,'darkpaver')),(Q1,(4.5,'ashstone')),(Q2,(18,'darkpaver')),(Q2,(13,'pavewash')),(Q2,(5,'deckwood')),(Q3,(16,'ashstone')),(Q3,(11,'pavewash')),(Q3,(4.6,'deckwood')),(Q4,(20,'ashstone')),(Q4,(13,'redpaver')),(Q4,(9,'ashstone')),(Q4,(4,'redpaver'))): L_(ell(a,b[0]),b[1])
 for q in TENTS: L_(band([q[0],q[1]],5.6),'ashstone')
-for k in range(7): L_([(30+k*14,282-k*5),(37+k*14,279-k*5),(24+k*14,232-k*3),(17+k*14,235-k*3)],'slatestone') if k<1 else None
+for k in range(7): L_([(30+k*14,282-k*5),(37+k*14,279-k*5),(24+k*14,232-k*3),(17+k*14,235-k*3)],'darkpaver') if k<1 else None
 L_([(-70,408),(60,402),(44,360),(-58,378)],'redpaver')
 for k in range(8): L_([(-60+k*13,404-k*.5),(-55+k*13,404-k*.5),(-46+k*12,366-k*1.5),(-51+k*12,367-k*1.5)],'ashstone')
 L_([(28,150),(33.4,146.8),(48.8,150.4),(61.5,159),(55,162),(44,156),(33,153)],'deckwood'); L_([(69,181),(81,198),(84,205),(76,205),(66,190)],'deckwood'); L_([(20,126),(26.5,128),(27,137),(21,140)],'deckwood')
-L_(band([(27,132),(25.6,112),(21.6,101),(15.6,90),(7.6,74)],3.),'wallpale')
+L_(band([(27,132),(25.6,112),(21.6,101),(15.6,90),(7.6,74)],3.),'ashstone')
 for q,w in ROADS: L_(band(q,w+2.6),'ashstone')
 for q,w in ROADS: L_(band(q,w),'tarmac')
 for q,w in ROADS[:3]: [L_(band(off(q,s),.08),'yellow') for s in(-.14,.14)]
@@ -62,7 +63,7 @@ for c,a in(((22,181),37.5),((36.5,199.5),37.5),((24,196.5),127.5),((-155,-49.5),
     d=np.array([math.cos(math.radians(a+15)),math.sin(math.radians(a+15))]); n=np.array([-d[1],d[0]])
     for k in range(-5,6): p=np.array(c)+n*k*.9; L_([p-d*1.6-n*.22,p+d*1.6-n*.22,p+d*1.6+n*.22,p-d*1.6+n*.22],'cleanwhite')
 for k in range(6): a=np.array([178.+k*5,-372+k*1.2]); L_([a,a+[2.6,.6],a+[9,-43],a+[6.4,-43.6]],'deckwood')
-for k in range(15): a=np.array([176.7,-446.7])+(np.array([329,-405])-[176.7,-446.7])*(k+.5)/15; n=np.array([-.264,.9645]); d=np.array([.9645,.264]); L_([a,a+d*.9,a+d*.9+n*24,a+n*24],'slatestone')
+for k in range(15): a=np.array([176.7,-446.7])+(np.array([329,-405])-[176.7,-446.7])*(k+.5)/15; n=np.array([-.264,.9645]); d=np.array([.9645,.264]); L_([a,a+d*.9,a+d*.9+n*24,a+n*24],'darkpaver')
 L_([(118,-347),(146,-339),(156,-337),(150,-347),(128,-352)],'paleaqua' if True else ''); L_(band([(103,-345),(126,-347),(147,-337),(160,-336),(181,-342),(204,-352)],2.2),'deckwood')
 STACK=[]; rest=box(-500,-500,500,500).intersection(MAIN).difference(DRAPE)
 for q,m in LAY[::-1]:
@@ -80,9 +81,9 @@ for k,m in STACK:
                     for w in ([p] if not p.interiors else [z for s in np.linspace(c[0]-50,c[0]+50,5)[:-1] for z in getattr(p.intersection(box(s,c[1]-50,s+25,c[1]+50)),'geoms',[p.intersection(box(s,c[1]-50,s+25,c[1]+50))])]):
                         if w.geom_type!='Polygon' or w.area<.05: continue
                         TILE.setdefault((x,y),[]).append([rel(list(w.simplify(.06).exterior.coords)[:-1],c),m,[rel(list(h.coords)[:-1],c) for h in w.interiors if Polygon(h).area>.05]])
-for (x,y),L in sorted(TILE.items()): it(f'expo-floor-{x+5}{y+5}',x*100+50,y*100+50,'expofloor',PD+.05,72,dict(layers=L),note='바닥 무늬는 항공 사진을 눈으로 읽은 것')
+for (x,y),L in sorted(TILE.items()): it(f'expo-floor-{x+5}{y+5}',x*100+50,y*100+50,'expofloor',PD+.05,72,dict(layers=L,**(dict(at=[x*100+50,y*100+50]) if any(l[1]=='ashpaver' for l in L) else {})),note='바닥 무늬는 항공 사진을 눈으로 읽은 것')
 IL=[(IS,'ashstone')]; i_=lambda q,m:IL.append((Polygon(q).buffer(0) if not hasattr(q,'area') else q,m))
-i_(IS.difference(IS.buffer(-2.6)),'deckwood'); i_(band([(84,-20),(92,-60),(90,-110),(95,-150),(120,-186),(205,-252)],2.6),'deckwood'); i_(band([(104,14),(118,42),(127,80)],2.2),'deckwood'); i_(band([(99,-4),(100,-60),(99,-100),(104,-140)],.5),'slatestone'); i_(band([(96,-30),(106,-20),(120,0),(128,30)],1.6),'ashpaver'); i_(band([(108,-112),(122,-128),(112,-146)],1.8),'redpaver')
+i_(IS.difference(IS.buffer(-2.6)),'deckwood'); i_(band([(84,-20),(92,-60),(90,-110),(95,-150),(120,-186),(205,-252)],2.6),'deckwood'); i_(band([(104,14),(118,42),(127,80)],2.2),'deckwood'); i_(band([(99,-4),(100,-60),(99,-100),(104,-140)],.5),'darkpaver'); i_(band([(96,-30),(106,-20),(120,0),(128,30)],1.6),'ashpaver'); i_(band([(108,-112),(122,-128),(112,-146)],1.8),'redpaver')
 rest=IS; n=0; TI={}
 for q,m in IL[::-1]:
     k=q.intersection(rest); rest=rest.difference(q)
@@ -90,7 +91,7 @@ for q,m in IL[::-1]:
         c=((120,15),(120,-110),(165,-215))[a]; z=k.intersection(bx)
         for p in getattr(z,'geoms',[z]):
             if p.geom_type=='Polygon' and p.area>.05: TI.setdefault((a,c),[]).append([rel(list(p.simplify(.06).exterior.coords)[:-1],c),m,[rel(list(h.coords)[:-1],c) for h in p.interiors if Polygon(h).area>.05]])
-for (a,c),L in TI.items(): it(f'expo-isle-floor-{a+1}',*c,'expofloor',IZ+.05,75,dict(layers=L),note='바닥 무늬는 항공 사진을 눈으로 읽은 것')
+for (a,c),L in TI.items(): it(f'expo-isle-floor-{a+1}',*c,'expofloor',IZ+.05,75,dict(layers=L,**(dict(at=[x*100+50,y*100+50]) if any(l[1]=='ashpaver' for l in L) else {})),note='바닥 무늬는 항공 사진을 눈으로 읽은 것')
 # ---- edges
 def quay(id_,line,z,rail=1,top='concrete',w=2.2,**k):
     """the sea lies to the right of the line"""
@@ -130,7 +131,7 @@ c=(255.,-375.); it('expo-hotel-base',*c,'exposailbase',PD,62,dict(ring=rel(X.HOT
 it('expo-station',-35.,428.,'expostation',PD,76,name='여수엑스포역',note=EST,skip=['way/541900373'])
 it('expo-platforms',0.,540.,'expoplatforms',PD,120,dict(roofs=[[[-35,-80],[-10,90],9.],[[-14,-82],[14,90],9.],[[26,-80],[48,60],16.]]),note=EST,skip=['way/541900372'],beyond=300)
 # ---- tents
-for k,(a,b) in enumerate(TENTS): c=((a[0]+b[0])/2,(a[1]+b[1])/2); it(f'expo-tents-{k+1}',*c,'expotents',PD+.05,19,dict(path=rel([a,b],c),w=8.,bay=7.6,h=4.6),note='자리는 항공 사진, 높이는 사진 비례')
+for k,(a,b) in enumerate(TENTS): c=((a[0]+b[0])/2,(a[1]+b[1])/2); it(f'expo-tents-{k+1}',*c,'expotents',PD+.05,19,dict(path=rel([a,b],c),w=7.,bay=6.2,h=4.6),note='자리는 항공 사진, 높이는 사진 비례')
 def small(id_,c,at): it(id_,*c,'gardentents',PD+.05,26,dict(at=[[round(x-c[0],1),round(y-c[1],1),0,a] for x,y,a in at],w=5.2,h=4.6,low=2.8),note='자리는 항공 사진, 모양은 사진')
 ln=lambda a,b,n,t:[(a[0]+(b[0]-a[0])*i/(n-1),a[1]+(b[1]-a[1])*i/(n-1),t) for i in range(n)]
 small('expo-stalls-1',(67.,253.),ln((52,234),(83,272.6),10,51)); small('expo-stalls-2',(-118.,4.),ln((-130,-10),(-105.7,18),8,49)); small('expo-stalls-3',(-15.,150.),[(-24+i*4.6*.72+j*4.*.7,140+i*4.6*.72-j*4.*.0+j*3.2,45) for i in range(5) for j in range(-1,2)]); small('expo-stalls-4',(3.,183.),[(0,182,20),(4.5,188,20),(8,181,20),(3,176,20),(6,194,20)]); small('expo-stalls-5',(-140.,-12.),[(-142,-10,45),(-136,-9,45),(-139,-16,45),(-144,-4,45)])
@@ -140,6 +141,17 @@ it('expo-ring-tents',*Q1,'expotentarc',PD,38,dict(c=[0,0],r0=26,r1=35,a0=62,a1=2
 STAR=[(148+(19 if i%2==0 else 12.5)*math.cos(math.radians(10+i*18)),-398+(25 if i%2==0 else 17)*math.sin(math.radians(10+i*18))) for i in range(20)]; c=(148.,-398.); it('expo-star-tent',*c,'expopeaks',PD,28,dict(ring=rel(STAR,c),peaks=[[1,11,12,11],[3,-2,10.5,10],[-2,-13,9.5,9]],low=3.4),note=EST,skip=['way/1368040684','way/1368040685'])
 RG_=ROADS=[]
 LAMPS=[]
+def street_lamps(id_,q,w,step=26.):
+    for s in(-1,1):
+        L=LineString(off(q,s*(w+1.1))); P=[]
+        for t_ in np.arange(8,L.length,step):
+            a=np.array(L.interpolate(t_).coords[0]); b=np.array(L.interpolate(t_+1).coords[0])
+            if LAND.contains(Point(a)) and EXPO.buffer(4).contains(Point(a)): P.append((a[0],a[1],math.degrees(math.atan2(b[1]-a[1],b[0]-a[0]))+90*s))
+        for k in range(0,len(P),8):
+            z=P[k:k+8]; c=(float(np.mean([p[0] for p in z])),float(np.mean([p[1] for p in z])))
+            it(f'{id_}-{"a" if s<0 else "b"}{k//8+1}',*c,'expolamps',PD+.05,max(math.dist(c,p[:2]) for p in z)+5,dict(at=[[round(p[0]-c[0],2),round(p[1]-c[1],2),round(p[2],1)] for p in z]),note='간격은 사진을 보고 정한 것')
+street_lamps('expo-lamps-main',[(-219,-178),(-227,-150),(-216,-129),(-148,-40),(30,191),(88,271),(112,326)],4.6); street_lamps('expo-lamps-x',[(30,191),(-80,273),(-189,354)],5.); street_lamps('expo-lamps-y',[(-148,-40),(-258,38),(-368,117)],5.5)
+WALK=[(70,186),(58,166),(36,152),(22,128),(14,98),(2,74)]; c=(36.,128.); LW=LineString(off(WALK,2.4)); it('expo-lamps-walk',*c,'expolamps',PD+.05,80,dict(at=[[*rel([LW.interpolate(t_).coords[0]],c)[0],20] for t_ in np.arange(4,LW.length,18)],benches=[[*rel([LW.interpolate(t_).coords[0]],c)[0],60] for t_ in np.arange(10,LW.length,12)],h=5.5),note='간격은 사진을 보고 정한 것')
 # ---- float and small boats
 it('expo-float',62.,-279.,'slabs',0,34,dict(floors=[[[[-32,4],[-32,-3],[8,-4],[8,2],[-14,3],[-18,7]],.55,'tubeblue','tubeblue'],[[[8,1],[8,-3],[26,-4],[26,0]],.5,'cleanwhite','cleanwhite']],down=.8),note='윤곽은 항공 사진')
 it('expo-float-2',183.,-484.,'slabs',0,24,dict(floors=[[[[-16,-4],[6,-18],[9,-14],[-13,0]],.5,'postred','postred'],[[[-1,-6],[3,-9],[14,8],[10,11]],.5,'postred','postred']],down=.8),note='윤곽은 항공 사진')
@@ -153,12 +165,12 @@ def tree(x,y,leaf,s,gap=3.):
 for q,w in ((ML,4.6),(XR[0],5.),(XR[1],5.5),(NR,6.)):
     for s in(-1,1):
         L=LineString(off(q,s*(w+2.2)))
-        for t in np.arange(4,L.length,8.5): tree(*L.interpolate(t).coords[0],'broadleaved',rg.uniform(.36,.5),5)
+        for t in np.arange(4,L.length,8.5): tree(*L.interpolate(t).coords[0],'broadleaved',rg.uniform(.70,.84),5)
 for q in GROUND:
     P=Polygon(q).buffer(-1.5); a,b,c_,d_=P.bounds
     for _ in range(int(P.area/22)):
         x,y=rg.uniform(a,c_),rg.uniform(b,d_)
-        if P.contains(Point(x,y)) and not Polygon([(-78,-38),(-66,-46),(-58,-30),(-64,14),(-76,4),(-92,-22)]).contains(Point(x,y)) and not Polygon([(-36,11),(-39,-3),(-33,-11),(-16,-8),(-22,15)]).contains(Point(x,y)): tree(x,y,'needleleaved' if rg.random()<.22 else 'broadleaved',rg.uniform(.34,.62),3.4)
+        if P.contains(Point(x,y)) and not Polygon([(-78,-38),(-66,-46),(-58,-30),(-64,14),(-76,4),(-92,-22)]).contains(Point(x,y)) and not Polygon([(-36,11),(-39,-3),(-33,-11),(-16,-8),(-22,15)]).contains(Point(x,y)): tree(x,y,'needleleaved' if rg.random()<.22 else 'broadleaved',rg.uniform(.5,.9),3.8)
 print('trees',len(PL)); print('floors',len(TILE))
 REG=dict(name='엑스포해양공원',datum=True,origin=dict(lat=LAT,lon=LON),skip=['way/529495025','way/1349748735'],zones=[[[-3.,-3.],[3.,-3.],[3.,3.],[-3.,3.]]],style='sa',soil=False,face=0,pins=PINS); dump(REG,'regions/yeosuexpo.json')
 SEA_=[]; ROCK=unary_union([LineString(q).buffer(5,cap_style=2) for q in(NORTH,LAWNSIDE,COVE)])

@@ -1,21 +1,38 @@
-p='jeondong.py'; t=open(p).read()
-a=t.index("def saint(open_=True):"); b=t.index("def yard(lite,W1,W2):")
-t=t[:a]+'''def saint(open_=True):
-    """robed standing figure, arms stretched out to both sides or hands joined"""
-    from sdf import S as D_; from dongnim import person; from landmarks import folds,loft
-    s=D_((-1.02,-.32,-.02),(1.02,.32,1.86),.0125) if open_ else D_((-.42,-.32,-.02),(.42,.32,1.86),.0115)
-    if open_:
-        person(s,right=((.50,.0,1.37),(.86,-.03,1.43)),left=((-.50,.0,1.37),(-.86,-.03,1.43)),coat='jacket')
-        x,y,z=s.P[...,0],s.P[...,1],s.P[...,2]; ax=np.abs(x); u=np.clip((ax-.17)/.60,0,1); top=1.425-.005*u+.03*u*u; low=1.18-.02*np.sin(u*np.pi)-.03*u; th=.075-.035*u   # wide sleeves that hang from the arms
-        d=np.maximum(np.maximum(z-top,low-z),np.maximum(np.abs(y-.005)-th*(1-.45*np.clip((top-z)/.25,0,1)),np.maximum(ax-.78,.10-ax))); d=d-.012*np.cos((z-1.1)*0+ax*42+(top-z)*9)*np.clip((top-z)/.12,0,1)*np.clip((.76-ax)/.05,0,1); s.u(d.astype(np.float32),.03)
-    else: person(s,right=((.25,-.03,1.12),(.05,-.20,1.20)),left=((-.25,-.03,1.12),(-.05,-.20,1.20)),coat='robe'); s.E((0,.03,1.60),(.125,.13,.18),.03); s.E((0,.06,1.30),(.20,.12,.26),.05)
-    loft(s,[.02,.10,.30,.60,.90,1.15,1.36],[.265,.255,.23,.205,.18,.185,.19],[.215,.205,.185,.165,.14,.14,.11],k=.03); s.two(lambda q:s.E((q*.078,.03,1.59),(.040,.070,.150),.03)); s.E((0,.075,1.60),(.095,.055,.17),.03); x,y,z=s.P[...,0],s.P[...,1],s.P[...,2]
-    s.L((0,-.095,1.565),(0,-.10,1.50),.040,.022,.02); w=np.clip((1.08-z)/.30,0,1)*(np.abs(x)<.33); s.d-=(.013*w*np.cos(np.arctan2(x,-y)*13+np.sin(z*4)*.5)).astype(np.float32)   # the skirt hangs in upright pleats
-    q=np.clip((.30-np.abs(z-1.02-.75*x))/.05,0,1)*np.clip((.21-np.abs(x))/.04,0,1)*(y<0); s.d-=(.016*q+.006*q*np.cos((z-.75*x)*62)).astype(np.float32)   # cloak drawn across the chest
-    s.u(s.box((0,0,.0),(.29,.25,.035),.01),.004); return s
-'''+t[b:]
-t=t.replace("M_='seamgrey'; o=.32;","M_='leadroof'; o=.32;",1).replace("(.075,.045,l),0,I['seamgrey']","(.075,.045,l),0,I['leadroof']")
-open(p,'w').write(t)
-P='../../src/pages/place/tour3d/diorama/'
-q=open('parts.py').read(); q=q.replace("'churchbrick','lilacwood']","'churchbrick','lilacwood','leadroof']"); open('parts.py','w').write(q)
-q=open(P+'palette.ts').read(); q=q.replace("lilacwood: [138, 144, 158],","lilacwood: [138, 144, 158], leadroof: [70, 74, 80],",1); open(P+'palette.ts','w').write(q)
+import os
+R='~/IdeaProjects/msa-diorama-jeolla/portal-fe/'
+p=R+'scripts/diorama/yeosuexpo.py'; s=open(p).read()
+def sub(a,b):
+    global s
+    assert s.count(a)>=1,a[:70]; s=s.replace(a,b)
+i=s.index('def onewave('); j=s.index('\ndef seacones(')
+s=s[:i]+s[i:j].replace("I['gillsteel' if 'gillsteel' in I else 'satinsteel']","I['hullskin']").replace("grid(g,np.stack([R0,R1]),I['satinsteel']","grid(g,np.stack([R0,R1]),I['hullskin']").replace("grid(g,np.stack(R,1),I['satinsteel'],smooth=True,rnd=.45,flip=True)","grid(g,np.stack(R,1),I['hullskin'],smooth=True,rnd=.45,flip=True)")+s[j:]
+sub("grid(g,half(-1.1),I['postdark'],smooth=True,rnd=.3)","grid(g,half(-1.1),I['hallpanel'],smooth=True,rnd=.3); [tube(g,[pos(s,t,-1.25) for t in A],.16,'cleanwhite',4) for s in np.arange(3,L,6.5 if fine else 13.)]; [tube(g,[pos(s,t,-1.25) for s in(0.,L)],.09,'cleanwhite',4) for t in A[2:-1:3]]")
+sub('''def expofloor(layers):
+    """paving laid edge to edge on level ground. layers: [outline, material, holes]"""
+    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon
+    S=H.Scene(); g=S.g('b')
+    for ring,mat,holes in layers:
+        P_=segmentize(Polygon(ring,holes).buffer(0),9.); V=[]; F=[]''','''def expofloor(layers,at=None):
+    """paving laid edge to edge on level ground. layers: [outline, material, holes]. at: place of the piece; the plain paving is then ruled with dark joints every nine metres and slanting bands that run on from piece to piece"""
+    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon,box as rect; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); L=[]
+    for ring,mat,holes in layers:
+        P=Polygon(ring,holes).buffer(0)
+        if at is None or mat!='ashpaver': L.append((P,mat)); continue
+        d=np.array([.6104,.7921]); n=np.array([-d[1],d[0]]); o=np.asarray(at,float); q=lambda u,v:tuple(d*u+n*v-o); u0,v0=o@d,o@n; W=78.; near=lambda a,step:np.arange(np.floor((a-W)/step)*step,a+W,step)
+        J=unary_union([Polygon([q(u-.2,v0-W),q(u+.2,v0-W),q(u+.2,v0+W),q(u-.2,v0+W)]) for u in near(u0,9.)]+[Polygon([q(u0-W,v-.2),q(u0+W,v-.2),q(u0+W,v+.2),q(u0-W,v+.2)]) for v in near(v0,9.)])
+        slant=lambda a,w:unary_union([Polygon([q(k+a+(v0-W)*.05,v0-W),q(k+a+w+(v0-W)*.05,v0-W),q(k+a+w+(v0+W)*.05,v0+W),q(k+a+(v0+W)*.05,v0+W)]) for k in near(u0,36.)])
+        b=slant(0.,5.); c=slant(13.,1.6); dark=unary_union([J,b]); L+=[(P.intersection(dark),'darkpaver'),(P.intersection(c).difference(dark),'ashstone'),(P.difference(dark).difference(c),'ashpaver')]
+    for P,mat in L:
+        if P.is_empty: continue
+        P_=segmentize(P,9.); V=[]; F=[]''')
+open(p,'w').write(s)
+p=R+'scripts/diorama/parts.py'; s=open(p).read(); sub("'ashrock','conestone']","'ashrock','conestone','hullskin','darkpaver']"); open(p,'w').write(s)
+p=R+'scripts/diorama/pack.py'; s=open(p).read(); sub("'shale','ashpaver','ashstone'","'shale','ashpaver','ashstone','darkpaver'"); open(p,'w').write(s)
+p=R+'src/pages/place/tour3d/diorama/palette.ts'; s=open(p).read()
+sub("conestone: 24,","conestone: 24, hullskin: 24, darkpaver: 17,"); sub("conestone: 11,","conestone: 11, hullskin: 15, darkpaver: 3,"); sub("conestone: [178, 168, 148],","conestone: [178, 168, 148], hullskin: [166, 168, 168], darkpaver: [92, 94, 96],"); open(p,'w').write(s)
+p=os.path.expanduser('~/.cache/msa-diorama/lane-jeolla/ex.py'); s=open(p).read()
+a=s.index("JOINT=["); b=s.index("LAY.append((unary_union(JOINT),'slatestone'))\n")+len("LAY.append((unary_union(JOINT),'slatestone'))\n"); s=s[:a]+s[b:]
+i=s.index('# ---- paving'); j=s.index('# ---- edges'); s=s[:i]+s[i:j].replace("'slatestone'","'darkpaver'").replace("3.),'wallpale')","3.),'ashstone')").replace("dict(layers=L),note='바닥","dict(layers=L,**(dict(at=[x*100+50,y*100+50]) if any(l[1]=='ashpaver' for l in L) else {})),note='바닥")+s[j:]
+sub("rg.uniform(.46,.62),5)","rg.uniform(.70,.84),5)"); sub("rg.uniform(.42,.72),3.4)","rg.uniform(.5,.9),3.8)")
+open(p,'w').write(s)
