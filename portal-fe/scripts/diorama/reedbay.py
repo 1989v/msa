@@ -123,8 +123,8 @@ def stalks(S,lite=False):
                 t=.16+.82*j/(n_-1); p=f(t); a=az+np.pi*j+r.normal()*.35; o=np.array([np.cos(a),np.sin(a),0]); w=np.array([-o[1],o[0],0]); L=r.uniform(.34,.60)*(1.15-.5*abs(t-.55)); rise=r.uniform(.55,1.25); T_=np.array([0,.20,.44,.70,1.]); wd=np.array([.45,.95,1.,.66,.03])*r.uniform(.0085,.0145)
                 C=p+np.outer(T_*L*(1-.18*T_),o)+np.outer(L*(rise*T_-.80*rise*T_**2.3-.16*T_**3),[0,0,1.]); P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(T_[:,None],2,1),np.repeat(np.array([[2.,3.]]),5,0)],2),smooth=True,rnd=float(r.uniform(.05,.95)))
             p=f(1.); o=unit(np.append(q[:2],0)+np.append(r.normal(size=2)*.1,0)); l=r.uniform(.22,.33)
-            for j in range(2):
-                e=j*np.pi/2+r.uniform(0,.5); w=np.array([np.cos(e),np.sin(e),0]); C=np.array([p+[0,0,-.02],p+[0,0,l*.36]+o*l*.08,p+[0,0,l*.72]+o*l*.30,p+[0,0,l*.94]+o*l*.66]); wd=np.array([.02,.085,.075,.02])*l/.28; P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(np.array([0,.36,.72,1.])[:,None],2,1),np.repeat(np.array([[6.,7.]]),4,0)],2),smooth=True,rnd=float(r.random()))
+            for j in range(3):
+                e=j*np.pi/3+r.uniform(0,.4); w=np.array([np.cos(e),np.sin(e),0]); C=np.array([p+[0,0,-.02],p+[0,0,l*.36]+o*l*.08,p+[0,0,l*.72]+o*l*.30,p+[0,0,l*.94]+o*l*.66]); wd=np.array([.052,.060,.056,.036])*l/.28; P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(np.array([0,.36,.72,1.])[:,None],2,1),np.repeat(np.array([[6.,7.]]),4,0)],2),smooth=True,rnd=float(r.random()))
         S.lib[f'reedn{v}']=('m',m)
 def scatter(P,each,seed,jit=.36):
     """points over an outline, one for each so many square metres"""
@@ -140,8 +140,8 @@ def clumps(S,bay,P,walks,rims=(),near=(3.0,17.,2.1),far=(17.,70.,7.5),seed=7):
         for j,nm in enumerate(names): k=v==j; S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for x,y,z,t,h in zip(X[k],Y[k],Z[k],q[k],s[k])])
     for i,p in enumerate(rims):
         for l in rings(p):
-            q=even(l,2.6); d=np.roll(q,-1,0)-np.roll(q,1,0); u=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; r=np.random.default_rng(seed+90+i); u*=1 if bay.sh.contains_xy(p,*(q+u*.5).T).mean()>.5 else -1
-            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-.55,.9,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); S.put('leafreedr',[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q,Z,a,s)])
+            q=even(l,1.6); d=np.roll(q,-1,0)-np.roll(q,1,0); u=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; r=np.random.default_rng(seed+90+i); u*=1 if bay.sh.contains_xy(p,*(q+u*.5).T).mean()>.5 else -1
+            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-.75,.7,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); v=r.integers(0,2,len(q)); [S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q[v==j],Z[v==j],a[v==j],s[v==j])]) for j,nm in enumerate(('leafreed0','leafreed1'))]
     return n
 def litter(S,bay,l,wide=5.2):
     """dark floor of dead stalks under the reeds beside a walk, rising to meet the bed"""
@@ -168,12 +168,12 @@ def lowrail(S,g,l,z,fine,every=1.86,h=.50,mat='umber',top='agedwood'):
     """the low rail of the boardwalk: stout square posts on the edge and one broad beam along their outer faces. The deck lies to the left of the line"""
     C,N,L=course(l,every); C[:,2]+=z; d=np.c_[N[:,1],-N[:,0]]; a=np.arctan2(d[:,1],d[:,0])
     if 'railpost' not in S.lib:
-        m=M(); w=.165; box(m,(0,0,h/2-.20),(w,w,h+.40),.008 if fine else 0,I[mat],.5); box(m,(0,0,h+.012),(w+.03,w+.03,.035),.006 if fine else 0,I['bogwood'],.4); S.lib['railpost']=('m',m)
+        m=M(); w=.165; box(m,(0,0,h/2-.20),(w,w,h+.40),.008 if fine else 0,I[mat],.5); box(m,(0,0,h+.012),(w+.03,w+.03,.035),.006 if fine else 0,I['postdark'],.4); S.lib['railpost']=('m',m)
     S.put('railpost',[T((*(c[:2]+n*.10),c[2]),rz=t) for c,n,t in zip(C,N,a)])
     D,K,_=course(l,.93 if fine else 3.7); D[:,2]+=z; o,i=-.085,.012; zt,zb=h-.055,h-.195
     strip(g,D,K,o,i,zt,zt,top,rnd=.75,flip=False); strip(g,D,K,o,o,zb,zt,mat,rnd=.55); strip(g,D,K,i,i,zt,zb,mat,rnd=.55); fine and strip(g,D,K,i,o,zb,zb,mat,rnd=.3)
     for e,w_ in((0,1),(-1,-1)): c,k=D[e],np.r_[K[e],0]; q=[c+k*o+[0,0,zb],c+k*i+[0,0,zb],c+k*i+[0,0,zt],c+k*o+[0,0,zt]]; g.add(np.array(q if w_<0 else q[::-1]),[[0,1,2,3]],[[(0,0),(.1,0),(.1,.14),(0,.14)]],I[mat],.3)
-def boards(g,l,z,w,fine,seed,mat='agedgrey',pitch=.146):
+def boards(g,l,z,w,fine,seed,mat='walkwood',pitch=.146):
     """deck of boards laid across the walk, with a dark beam under each edge"""
     r=np.random.default_rng(seed)
     if fine:
@@ -205,8 +205,8 @@ def deckplate(ring,rails=(),z=.45,along=0.,seats=(),seed=5):
     import moor; out=[]
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); q=np.asarray(ring,float); q=q if area(q)>0 else q[::-1]
-        if fine: moor.planks(g,q,lambda a,b:np.full(np.shape(a),z-.012),along,'agedgrey',.146,3.4,np.random.default_rng(seed),.008)
-        else: g.add(np.c_[q,np.full(len(q),z-.012)],[list(range(len(q)))],[q.tolist()],I['agedgrey'],.5)
+        if fine: moor.planks(g,q,lambda a,b:np.full(np.shape(a),z-.012),along,'walkwood',.146,3.4,np.random.default_rng(seed),.008)
+        else: g.add(np.c_[q,np.full(len(q),z-.012)],[list(range(len(q)))],[q.tolist()],I['walkwood'],.5)
         moor.skirt(g,q,lambda a,b:z-.014,.24,'umber')
         for l in rails: lowrail(S,g,l,z,fine)
         for x,y,a in seats:
@@ -298,18 +298,18 @@ def observatory(body,r=10.8,h=20.,seed=3):
     """round observatory: four storeys of glass held between two belts of timber louvres, a silver dome beside a dark drum on the roof, and the long exhibition hall in a white frame behind it. body: outlines of the hall"""
     out=[]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); n=48 if fine else 24; ring=lambda R,z0,z1,mat,k=n,rnd=.5,c=(0,0,0):lathe(g,[(R,z0),(R,z1)],k,I[mat],c=c,cap=False,rnd=rnd)
+        S=H.Scene(); g=S.g('b'); n=48 if fine else 40; ring=lambda R,z0,z1,mat,k=n,rnd=.5,c=(0,0,0):lathe(g,[(R,z0),(R,z1)],k,I[mat],c=c,cap=False,rnd=rnd)
         lathe(g,[(r-1.3,0),(r-1.3,h-4)],16,I['plaster'],cap=False); ring(r,0.,10.2,'smokeglass'); ring(r,13.2,16.4,'smokeglass')
         for z0,z1 in((10.0,13.2),(16.4,20.4)):
             k=int((z1-z0)/.29) if fine else 1
-            if fine: lathe(g,[(r+.20,z0),(r+.20,z1)],n,I['umber'],cap=False,rnd=.2); [lathe(g,[(r+.20,z0+(i+.1)*(z1-z0)/k),(r+.52,z0+(i+.2)*(z1-z0)/k),(r+.52,z0+(i+.72)*(z1-z0)/k),(r+.20,z0+(i+.82)*(z1-z0)/k)],n,I['honeypanel'],cap=False,smooth=False,rnd=.3+.1*(i%5)) for i in range(k)]
-            else: lathe(g,[(r+.50,z0),(r+.50,z1)],n,I['honeypanel'],cap=False,rnd=.4)
+            if fine: lathe(g,[(r+.20,z0),(r+.20,z1)],n,I['umber'],cap=False,rnd=.2); [lathe(g,[(r+.20,z0+(i+.1)*(z1-z0)/k),(r+.52,z0+(i+.2)*(z1-z0)/k),(r+.52,z0+(i+.72)*(z1-z0)/k),(r+.20,z0+(i+.82)*(z1-z0)/k)],n,I['palewood'],cap=False,smooth=False,rnd=.3+.1*(i%5)) for i in range(k)]
+            else: lathe(g,[(r+.50,z0),(r+.50,z1)],n,I['palewood'],cap=False,rnd=.4)
         lathe(g,[(0,h+.35),(r+.5,h+.35)],n,I['concrete'],cap=False); lathe(g,[(0,10.),(r+.4,10.)][::-1],n,I['plaster'],cap=False)
         for a in np.linspace(0,2*np.pi,30 if fine else 12,endpoint=False):
             c,s=np.cos(a),np.sin(a); big=int(round(a/(2*np.pi)*30))%6==0
             for z0,z1 in((0,10.),(13.2,16.4)): box(g,(0,0,0),(.55 if big else .09,.50 if big else .09,z1-z0),0,I['cleanwhite'],.5,T=T(((r+.02)*c,(r+.02)*s,(z0+z1)/2),rz=a))
         if fine: [lathe(g,[(r+.03,z),(r+.09,z),(r+.09,z+.10),(r+.03,z+.10)],n,I['cleanwhite'],cap=False,smooth=False) for z in(2.6,5.1,7.6,14.3)]
-        c=(-4.2,-2.,0); lathe(g,[(5.3,h),(5.3,h+3.0)],28,I['honeypanel'],c=c,cap=False,rnd=.9); a=np.linspace(0,np.pi/2,9); R=4.75; lathe(g,[(R+.5,h+3.),(R,h+3.05)]+[(R*np.cos(v),h+3.05+R*np.sin(v)) for v in a],28,I['steel'],c=c,cap=False)
+        c=(-4.2,-2.,0); lathe(g,[(5.3,h),(5.3,h+3.0)],28,I['palewood'],c=c,cap=False,rnd=.9); a=np.linspace(0,np.pi/2,9); R=4.75; lathe(g,[(R+.5,h+3.),(R,h+3.05)]+[(R*np.cos(v),h+3.05+R*np.sin(v)) for v in a],28,I['steel'],c=c,cap=False)
         for s in(-.62,.62):
             P=np.array([[np.array([c[0],c[1],h+3.05])+(R+e)*np.array([np.cos(v)*np.cos(.5),np.cos(v)*np.sin(.5),np.sin(v)])+np.array([-np.sin(.5),np.cos(.5),0])*(s+w) for e,w in((-.1,-.07),(.28,-.07),(.28,.07),(-.1,.07))] for v in np.linspace(.0,1.9,13)]); grid(g,P,I['postgrey'],smooth=False); grid(g,P,I['postgrey'],smooth=False,flip=True)
         lathe(g,[(4.6,h),(4.6,h+4.6),(0,h+4.6)],28,I['seamgrey'],c=(5.6,1.5,0),cap=False); box(g,(.6,2.2,h+1.5),(7.,6.,3.),0,I['ochrepanel'])
