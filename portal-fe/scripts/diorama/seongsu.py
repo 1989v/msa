@@ -142,7 +142,7 @@ def warehouserow(name='대림창고'):
         a,b,c,d=P(w0,1.5),P(w0,11.8),P(-10.,11.8),P(-10.,1.5); slopes(g,a,b,c,d,e+.1,rz,12); side(g,d,a,-.2,e+.1,'brickred'); side(g,b,c,-.2,e+.1,'brickred'); face(g,wall_(c,d),[(0,-.2),(L,-.2),(L,e),(L/2,e+rz),(0,e)],'brickred')
         a,b,c,d=P(-10.,2.5),P(-10.,10.8),P(-5.4,10.8),P(-5.4,2.5); lid(g,[a,b,c,d],4.6,'fairface'); [side(g,p,q_,-.2,4.7,'brickred') for p,q_ in((b,c),(c,d),(d,a))]; [bx(g,(*P(u,v),5.5+2.),(.5,.5,1.1),'sheetgrey') for u,v in((-26.,4.),(-16.,9.4))]
         # two halls joined into one shop
-        W=west(12.,34.); e,rz=4.9,2.15; M_='oldbrick'; face(g,W,[(0,-.2),(22,-.2),(22,e),(16.5,e+rz),(11,e),(5.5,e+rz),(0,e)],M_,[rect(.6,3.9,.12,4.),rect(4.5,7.5,.06,2.55),rect(8.,10.7,.12,4.),rect(11.7,16.,.02,4.),rect(17.1,21.3,.12,4.)],.5)
+        W=west(12.,34.); e,rz=4.9,2.15; M_='fawnbrick'; face(g,W,[(0,-.2),(22,-.2),(22,e),(16.5,e+rz),(11,e),(5.5,e+rz),(0,e)],M_,[rect(.6,3.9,.12,4.),rect(4.5,7.5,.06,2.55),rect(8.,10.7,.12,4.),rect(11.7,16.,.02,4.),rect(17.1,21.3,.12,4.)],.5)
         picture(g,W,.6,3.9,.12,4.,0,fine); picture(g,W,8.,10.7,.12,4.,1,fine); picture(g,W,17.1,21.3,.12,4.,2,fine); sash(g,W,4.5,7.5,.06,2.55,3,1,fine,mat='coatedglass',bar='postdark',y=.35); bx(g,(6.,-.03,2.68),(3.1,.12,.30),'sheetgrey',W)
         quad(g,put_(W,[(11.7,.34,.02),(16.,.34,.02),(16.,.34,4.),(11.7,.34,4.)]),'coatedglass',[(.05,.05),(.95,.05),(.95,.95),(.05,.95)]); [bx(g,(x,.30,2.),(.09,.12,4.),'satinsteel',W) for x in(11.75,12.5,14.,15.2,15.95)]; [bx(g,(13.85,.30,z),(4.3,.12,.09),'satinsteel',W) for z in(.06,2.74,3.95)]; fine and [bx(g,(x,.22,1.3),(.03,.05,.9),'satinsteel',W) for x in(13.85,14.15)]
         bx(g,(11.,-.03,4.06),(21.9,.10,.12),'sootmetal',W); fine and [solid(g,W,name,x,5.35,.50,'ivorypaint',deep=.05,t=.15,pitch=1.22) for x in(5.5,16.5)]; fine and bx(g,(11.35,-.05,.35),(.5,.06,.5),'ivorypaint',W)
@@ -180,10 +180,10 @@ def archbox(w=24.,d=24.,h=7.6,arches=(4.4,7.9,11.4)):
         out.append(S)
     return out[0],out[1],[pt('yeonmujang',-X-9.,-Y-4.,1.2)]
 # ---------------------------------------------------------------- yard between two brick wings
-def pillars(g,x,y0,y1,h,w=.55,d=.9,mat='bandstone'): bx(g,(x,(y0+y1)/2,h/2-.1),(w,abs(y1-y0),h+.2),mat)
+def pillars(g,x,y0,y1,h,w=.55,d=.9,mat='rosecast'): bx(g,(x,(y0+y1)/2,h/2-.1),(w,abs(y1-y0),h+.2),mat)
 def courtcomplex():
     """two long brick wings of an old chemical works with a planted yard between them: fins and balconies of painted concrete, a concrete frame across the way in from the west, parasols on the terrace of the northern wing, a shield on the head of the southern one"""
-    out=[]; P=lambda u,v:(u-28.,7.-v); O_='bandstone'; B_='burntbrick'
+    out=[]; P=lambda u,v:(u-28.,7.-v); O_='rosecast'; B_='burntbrick'
     for fine in(0,1):
         S=H.Scene(); g=S.g('b')
         # heads of the two wings towards the lane
@@ -299,7 +299,7 @@ def cornercafe(mark='onion'):
         for i in range(N):
             a,b=A_(q[i]),A_(q[(i+1)%N]); L=float(np.linalg.norm(b-a)); W=wall_(a,b); B_='brickred'
             if i==0:
-                face(g,W,rect(0,L,-.2,h),B_,[rect(.9,6.2,.05,2.55)],.3,'agedplaster'); sash(g,W,.9,4.2,.05,2.55,3,1,fine,mat='coatedglass',bar='sheetgrey',y=.2); sash(g,W,4.2,6.2,.05,2.55,2,1,fine,mat='coatedglass',bar='ivorypaint',y=.2); [bx(g,(x,-.04,1.35),(.34,.12,2.7),'agedplaster',W) for x in(.72,6.38)]; bx(g,(3.55,-.04,2.68),(6.,.12,.20),'agedplaster',W); fine and solid(g,W,mark,3.5,2.66,.66,'ivorypaint',deep=.07,t=.17,pitch=.92,wide=.72)
+                face(g,W,rect(0,L,-.2,h),B_,[rect(.9,6.2,.05,2.55)],.3,'agedplaster'); sash(g,W,.9,4.2,.05,2.55,3,1,fine,mat='coatedglass',bar='sheetgrey',y=.2); sash(g,W,4.2,6.2,.05,2.55,2,1,fine,mat='coatedglass',bar='ivorypaint',y=.2); [bx(g,(x,-.04,1.35),(.34,.12,2.7),'agedplaster',W) for x in(.72,6.38)]; bx(g,(3.55,-.04,2.68),(6.,.12,.20),'agedplaster',W); fine and solid(g,W@T((0,-.10,0)),mark,3.5,2.62,.58,'ivorypaint',deep=.07,t=.17,pitch=.92,wide=.72)
             elif i==N-1:   # along the lane to the north
                 hs=[rect(1.6,2.8,.9,2.4),rect(5.,6.3,1.1,2.5),rect(9.2,10.5,1.1,2.5),rect(13.2,14.2,.02,2.3),rect(15.6,16.9,1.1,2.5)]; face(g,W,rect(0,L,-.2,h),B_,hs,.25); [sash(g,W,x0,x1,z0,z1,3,3,fine,mat='bayglass' if z0>.5 else 'blackstone') for (x0,z0),_,(x1,z1),_ in hs]; [bx(g,((x0+x1)/2,-.03,z0-.07),(x1-x0+.3,.10,.14),'ivorypaint',W) for (x0,z0),_,(x1,z1),_ in hs if z0>.5]
             elif i==1:
@@ -384,7 +384,7 @@ def streetwires(lines,drops=(),h=11.):
                 bx(g,(0,-.22,6.4),(.5,.22,.34),'postdark',W); [lathe(g,[(.20,z),(.20,z+.22)],9 if fine else 5,I['hazardpaint' if j%2 else 'signblack'],c=(x,y,0),cap=False) for j,z in enumerate(np.arange(.5,2.0,.22))]; fine and bx(g,(0,-.23,3.1),(.5,.03,.75),'signyellow',W)
             for p,q in zip(l[:-1],l[1:]):
                 A,B=[T((v[0],v[1],0),rz=np.radians(v[2])) for v in(p,q)]
-                for e,z,r_,d in((-.85,h-.3,.011,.45),(.3,h-.3,.011,.5),(.85,h-.3,.011,.42),(-.85,h-1.1,.011,.55),(.85,h-1.1,.011,.5),(.0,6.9,.035,.6),(-.14,6.5,.05,.75),(.12,6.25,.03,.95),(.05,5.9,.022,.7)):
+                for e,z,r_,d in((-.85,h-.3,.011,.45),(.3,h-.3,.011,.5),(.85,h-.3,.011,.42),(-.85,h-1.1,.011,.55),(.85,h-1.1,.011,.5),(.0,6.9,.020,.6),(-.14,6.5,.030,.75),(.12,6.25,.016,.95)):
                     if not fine and r_<.03: continue
                     K=sag(put_(A,(e,-.14,z)),put_(B,(e,-.14,z)),d,n); [rod(g,u,v,r_ if fine else r_*1.4,'blackmetal',3) for u,v in zip(K[:-1],K[1:])]
         for l,i,x,y,z in drops: p=lines[l][i]; K=sag((p[0],p[1],6.6),(x,y,z),.5,7 if fine else 4); [rod(g,u,v,.016 if fine else .022,'blackmetal',3) for u,v in zip(K[:-1],K[1:])]
@@ -399,11 +399,84 @@ def streetlamps(lamps=(),signals=(),boards=()):
             W=T((x,y,0),rz=np.radians(a)); lathe(g,[(.12,0),(.10,1.2),(.065,8.2)],n,I['blackmetal'],c=(x,y,0),cap=False); K=[put_(W,p) for p in((0,0,8.),(0,-.5,8.5),(0,-2.1,8.75))]; [rod(g,p,q,.045,'blackmetal',5 if fine else 3) for p,q in zip(K[:-1],K[1:])]; bx(g,(0,-2.3,8.72),(.24,.75,.10),'blackmetal',W); bx(g,(0,-2.3,8.66),(.16,.55,.03),'ledline',W)
         for x,y,a,l in signals:
             W=T((x,y,0),rz=np.radians(a)); lathe(g,[(.14,0),(.11,6.4)],n,I['sheetgrey'],c=(x,y,0),cap=False); rod(g,put_(W,(0,0,6.)),put_(W,(0,-l,6.5)),.06,'sheetgrey',6 if fine else 4); V=W@T((0,-l+.9,6.35),rz=np.pi/2); bx(g,(0,0,0),(1.5,.24,.42),'blackmetal',V)
-            [lathe_(g,V,(e,-.13,0),.13,m,10 if fine else 6) for e,m in((-.52,'signred'),(-.17,'hazardpaint'),(.17,'signgreen'),(.52,'signgreen'))]; bx(g,(.18,0,2.7),(.24,.3,.75),'blackmetal',W); lathe_(g,W@T((.18,0,0)),(0,-.16,2.88),.10,'signred',8); lathe_(g,W@T((.18,0,0)),(0,-.16,2.56),.10,'signgreen',8)
+            [lathe_(g,V,(e,-.13,0),.13,m,10 if fine else 6) for e,m in((-.52,'signred'),(-.17,'agedwood'),(.17,'postgreen'),(.52,'postgreen'))]; bx(g,(.18,0,2.7),(.24,.3,.75),'blackmetal',W); lathe_(g,W@T((.18,0,0)),(0,-.16,2.88),.10,'signred',8); lathe_(g,W@T((.18,0,0)),(0,-.16,2.56),.10,'postgreen',8)
         for x,y,a,t in boards:
             W=T((x,y,0),rz=np.radians(a)); rod(g,(x,y,0),(x,y,3.5),.04,'sheetgrey',6 if fine else 4); w=.34*len(t)+.5
             for s in(0,1): V=W@T(rz=np.pi*s); sheet(g,V,[(0,3.0),(w,3.0),(w+.22,3.22),(w,3.44),(0,3.44)] if not s else [(0,3.0),(0,3.44),(-w,3.44),(-w-.22,3.22),(-w,3.0)],'signnavy',-.02); fine and flat(g,V,t,(w/2 if not s else -w/2),3.22,.27,'signwhite',y=-.03,t=.13,pitch=1.1)
         out.append(S)
     return out[0],out[1],[]
 def lathe_(g,W,c,r,mat,n): a=np.linspace(0,2*np.pi,n+1)[:-1]; g.add(put_(W,[(c[0]+r*np.cos(t),c[1],c[2]+r*np.sin(t)) for t in a]),[list(range(n))],None,I[mat],.5)
-MAKE=dict(warehouserow=warehouserow,archbox=archbox,courtcomplex=courtcomplex,glasstower=glasstower,stationviaduct=stationviaduct,cornercafe=cornercafe,starhouse=starhouse,lanefloor=lanefloor,streetwires=streetwires,streetlamps=streetlamps)
+# ---------------------------------------------------------------- houses and trees of the lanes
+TRADES_=(('수제화','구두','가죽','신발'),('커피','카페','빵','찻집'),('옷','모자','안경','가방'),('공방','목공','금형','자수'),('꽃','향수','사진','책방'))
+INKS=(('ivorypaint','blackmetal'),('blackmetal','discream'),('cleanwhite','navy'),('postdark','cleanwhite'),('discream','maroon'),('signnavy','cleanwhite'),('honeypine','discream'))
+def shopfront(g,W,L,low,fine,r,awn=.3,signs=True,unit=4.4):
+    """ground storey of a workshop house: cafes behind glass in thin black frames, plastered walls with one wide window, workshops with the shutter half down. A narrow name board, now and then a plain awning or a steel ledge"""
+    n=max(1,int(round(L/unit))); w=L/n; pane(g,W,0,L,0,low,'postdark',y=.30)
+    for i in range(n):
+        x=w*(i+.5); k=np.random.default_rng(r.integers(1<<30)); q=k.random(); tr=TRADES_[int(k.integers(5))]; m,ink=INKS[int(k.integers(len(INKS)))]; a,b=x-w/2,x+w/2; wall=('agedplaster','paintslate','ivorypaint','postdark','fawnbrick','paintcream')[int(k.integers(6))]; top=low-.62
+        if q<.42:
+            h=[rect(a+.3,b-.3,.12,top)]; face(g,W,rect(a,b,-.2,low),wall,h,.24); sash(g,W,a+.3,b-.3,.12,top,max(2,int(round((w-.6)/1.15))),2 if k.random()<.5 else 1,fine,mat='coatedglass')
+        elif q<.74:
+            c=a+w*(.64 if k.random()<.5 else .36); d=b-.95 if c<x else a+.95; c=c if c<x else c; h=[rect(c-w*.25,c+w*.25,.75,top-.05),rect(d-.5,d+.5,.02,2.2)]
+            face(g,W,rect(a,b,-.2,low),wall,h,.22); sash(g,W,c-w*.25,c+w*.25,.75,top-.05,3,2,fine); bx(g,(d,.14,1.1),(1.,.06,2.2),('doorpine','postdark','postgreen','sheetgrey')[int(k.integers(4))],W); bx(g,(c,-.06,.68),(w*.5+.2,.20,.10),'fairface',W)
+        else:
+            z=k.choice([.0,.9,2.1]); h=[rect(a+.25,b-.25,.02,top)]; face(g,W,rect(a,b,-.2,low),wall,h,.16); N=int((top-z)/.16) if fine else 1; z<.1 or pane(g,W,a+.25,b-.25,.02,z,'blackstone',y=.28); [bx(g,(x,.10,z+(top-z)*(j+.5)/N),(w-.5,.05,(top-z)/N*.90),'zincsteel' if i%2 else 'sheetgrey',W) for j in range(N)]
+        t=tr[int(k.integers(len(tr)))]; bx(g,(x,-.07,low-.30),(w*.90,.13,.46),m,W); fine and flat(g,W,t,x-(w*.25 if k.random()<.4 else 0),low-.30,.30,ink,y=-.145,t=.14,pitch=1.25)
+        if k.random()<awn: c=('discream','postgreen','blackmetal','navy','discream')[int(k.integers(5))]; V=put_(W,[(a+.15,-.08,top+.02),(b-.15,-.08,top+.02),(b-.15,-1.15,top-.42),(a+.15,-1.15,top-.42)]); twin(g,V,c); fine and twin(g,put_(W,[(a+.15,-1.15,top-.42),(b-.15,-1.15,top-.42),(b-.15,-1.15,top-.60),(a+.15,-1.15,top-.60)]),c)
+        elif fine and k.random()<.4: bx(g,(x,-.45,top+.03),(w-.3,.9,.07),'blackmetal',W)
+        if k.random()<.55:
+            for j in range(2): u=a+.45+j*.62; bx(g,(u,-.38,.28),(.46,.34,.46),('brownsteel','fairface','postdark')[int(k.integers(3))],W); fine and [tuftball(g,put_(W,(u+e,-.38,.66)),.26,k) for e in(-.12,.12)]
+def tuftball(g,c,r,k,n=10):
+    from cheongnam import tuft
+    for _ in range(n): d=k.normal(size=3); d/=np.linalg.norm(d); d[2]=abs(d[2])*1.1-.2; tuft(g,A_(c)+d*r,.10,'boxsprig',k)
+def lanehouses(rows,seed=5):
+    """houses of an old workshop quarter, built like the blocks of a market (seomun.shop) but with the fronts of cafes and workshops. rows: [outline, height, storeys, wall, top, sides with fronts]"""
+    old=Q.front,Q.TRADES,Q.SIGN; Q.front,Q.TRADES,Q.SIGN=shopfront,TRADES_,INKS
+    try: return Q.shops(rows,seed)
+    finally: Q.front,Q.TRADES,Q.SIGN=old
+def roadtree(fine,v,leaf):
+    """young street tree: one slim stem, limbs that rise steeply from two metres up and end in loose bunches of leaves"""
+    from sights import spray
+    m=M(); r=np.random.default_rng(70+v); H_=(6.6,7.4,5.9)[v%3]; X=np.cumsum(r.normal(size=(8,2))*.045,0); S_=[A_([X[i][0],X[i][1],H_*.90*t]) for i,t in enumerate(np.linspace(0,1,8))]; rad=lambda t:.085*(1-t)**.8+.012; ends=[]
+    S_[0]=A_([0,0,-.15]); [rod(m,a,b,rad(i/7),'bark',(8 if fine else 4) if i<4 else (5 if fine else 3)) for i,(a,b) in enumerate(zip(S_[:-1],S_[1:]))]; lathe(m,[(.15,-.1),(.10,.12),(.085,.35)],8 if fine else 4,I['bark'],cap=False)
+    at=lambda t:S_[min(int(t*7),6)]+(S_[min(int(t*7),6)+1]-S_[min(int(t*7),6)])*(t*7-min(int(t*7),6))
+    def bough(p,d,l,q,deep):
+        for i in range(3):
+            d=d+r.normal(size=3)*[.16,.16,.06]+[0,0,.10]; d=d/np.linalg.norm(d); e=p+d*l/3
+            (fine or deep==0) and rod(m,p,e,q*(1-.22*i),'bark',(5 if fine else 3) if deep==0 else 3); p=e
+            if deep==0 and i>=(0 if l>1.4 else 1):
+                for s in(-1,1): a=np.arctan2(d[1],d[0])+s*r.uniform(.6,1.2); bough(p,A_([np.cos(a)*.8,np.sin(a)*.8,r.uniform(.25,.75)]),l*r.uniform(.30,.44),q*.45,1)
+            elif deep and i: ends.append((p,d))
+        ends.append((p,d))
+    for j,t in enumerate(np.linspace(.34,.94,9)): a=j*2.4+r.uniform(-.3,.3)+v; k=(1-abs(t-.52)*1.25)*H_*.33*r.uniform(.85,1.12); bough(at(t),A_([np.cos(a),np.sin(a),.75+.5*t]),max(k,.55),.036*(1.1-t*.6),0)
+    for p,d in ends:
+        for _ in range(4 if fine else 1): spray(m,p+r.normal(size=3)*(.15 if fine else .10),d+r.normal(size=3)*.7,(.20 if fine else .46)*r.uniform(.8,1.3),r,leaf,.85)
+    return m
+def roadtrees(at,poles=True):
+    """street trees, each held by three short posts joined by a frame. at: [x, y, z of the foot, turn in degrees, size, leaf]"""
+    out=[]; names=sorted({a[5] for a in at})
+    for fine in(0,1):
+        S=H.Scene(); m=M()
+        for v in range(3):
+            for n in names: S.lib[f'rt{v}{n}']=('m',roadtree(fine,v,n))
+        for i in range(3): a=i*2*np.pi/3; b=a+2*np.pi/3; c=lambda t,k,z:(k*np.cos(t),k*np.sin(t),z); rod(m,c(a,.62,-.1),c(a,.30,1.35),.038,'trestle',5 if fine else 3); rod(m,c(a,.34,1.22),c(b,.34,1.22),.034,'trestle',5 if fine else 3)
+        S.lib['rtp']=('m',m)
+        for i,(x,y,z,a,k,n) in enumerate(at): S.put(f'rt{i%3}{n}',[T((x,y,z),rz=np.radians(a),s=(k,k,k))]); poles and S.put('rtp',[T((x,y,z),rz=np.radians(a))])
+        out.append(S)
+    return out[0],out[1],[]
+def hedgedlawn(rings,lawn=(),path=()):
+    """narrow gardens: a low clipped hedge along each line [[x, y], ...], grass and flower beds on each outline, a paved path"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); [lid(g,q,.10,'grass') for q in lawn]; [lid(g,q,.14,'ashpaver') for q in path]; r=np.random.default_rng(3); at=[]
+        for l in rings:
+            for a,b in zip(l[:-1],l[1:]): a,b=A_(a),A_(b); n=max(1,int(np.linalg.norm(b-a)/(.55 if fine else .9))); at+=[(*(a+(b-a)*(i+.5)/n),.08,.42,.62) for i in range(n)]
+        shrubs(S,at,fine,7,('boxsprig','boxsprig')); bed=[]
+        for q in lawn:
+            P=Polygon(q); x0,y0,x1,y1=P.bounds
+            for x,y in r.uniform((x0,y0),(x1,y1),(60,2)):
+                from shapely.geometry import Point
+                P.buffer(-.7).contains(Point(x,y)) and bed.append((x,y,.08,r.uniform(.3,.6),r.uniform(.4,1.1)))
+        shrubs(S,bed[:70 if fine else 40],fine,8,('boxsprig','azaleasprig','sprig','boxsprig')); out.append(S)
+    return out[0],out[1],[]
+MAKE=dict(warehouserow=warehouserow,archbox=archbox,courtcomplex=courtcomplex,glasstower=glasstower,stationviaduct=stationviaduct,cornercafe=cornercafe,starhouse=starhouse,lanefloor=lanefloor,streetwires=streetwires,streetlamps=streetlamps,lanehouses=lanehouses,roadtrees=roadtrees,hedgedlawn=hedgedlawn)

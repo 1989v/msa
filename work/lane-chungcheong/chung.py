@@ -1408,6 +1408,7 @@ def seongsu():
     """성수동: 대림창고 줄, 성수연방, 연무장길 네거리, 성수역 고가, 어니언, 디올. 자리는 2025년 위성 사진을 길 격자(u 동남동, v 남남서)로 돌려 읽었다"""
     from shapely.geometry import LineString,Polygon,box as bx0
     from shapely.ops import unary_union
+    from shapely import Point as ShP,points as shp_points
     from sayuwon import ccw
     S_='tour-2930901'; LA,LO=37.5431984051,127.0565978295; A=np.array; d=json.load(open(f'../../public/dioramas/tours/{S_}.json')); ca,sa=np.cos(np.radians(18.4)),np.sin(np.radians(18.4))
     XY=lambda u,v:(round(float(10+ca*u-sa*v),2),round(float(-170-sa*u-ca*v),2)); UV=lambda p:np.c_[(p[:,0]-10)*ca-(p[:,1]+170)*sa,-((p[:,0]-10)*sa+(p[:,1]+170)*ca)]
@@ -1424,6 +1425,10 @@ def seongsu():
     x=-154.-25*U/2; W_('via4','','stationviaduct',(x-9*U,cv(x-9*U)),turn=tn,far=dict(r=74,beyond=10),n=18,station=False)
     W_('onion','어니언 성수','cornercafe',(19.5,-363.),far=dict(r=16))
     oct_=[(-455.6,-124.4),(-444.1,-117.3),(-445.,-101.),(-461.8,-89.3),(-472.9,-96.8),(-472.7,-107.3),(-463.2,-120.9)]; c=(-458.,-107.); W_('dior','디올 성수','starhouse',c,far=dict(r=18,beyond=10),ring=L_(c)(oct_),door=6)
+    # 디올 둘레 정원: 산울타리와 잔디, 들머리 길
+    O8=Polygon(oct_); out=O8.buffer(4.6,join_style=2); gate=Polygon([(-463.,-121.),(-455.8,-124.6),(-459.,-134.),(-468.,-130.)]); G_=out.difference(O8.buffer(.25,join_style=2)).difference(gate); c=(-458.,-107.); l=L_(c)
+    half=[g for k in(bx0(-500,-200,-459.5,0),bx0(-459.5,-200,-400,0)) for g in [G_.intersection(k)] for g in (g.geoms if hasattr(g,'geoms') else [g]) if g.area>6]; line=O8.buffer(4.3,join_style=2).exterior.difference(gate); line=list(line.geoms) if hasattr(line,'geoms') else [line]
+    W_('garden','','hedgedlawn',c,far=dict(r=18,beyond=10),rings=[l(list(x.coords)) for x in line],lawn=[l(list(g.exterior.coords)[:-1]) for g in half],path=[l(list(gate.exterior.coords)[:-1])])
     # 길
     yl=LineString([(-245,-45),(-160,-43.6),(-114,-43),(-90,-42.5),(-56,-40.5),(-20,-40),(6,-40.5),(40,-41),(110,-39),(250,-33)]); l14=LineString([(5,-266),(5,-212),(5,-124),(5.4,-38),(5.4,48),(6,84)]); l20=LineString([(-116,-220),(-56,-215),(5,-212),(119,-208)]); l7=LineString([(-117,187),(-115.5,45),(-115,-40),(-116,-131),(-116,-216)]); l16=LineString([(-44,55.5),(6,56),(77,54),(110,55)])
     main=bx0(-62.5,-268,-48.5,246); lanes=unary_union([yl.buffer(4.,cap_style=2),l14.buffer(3.6,cap_style=2),l20.buffer(3.4,cap_style=2),l7.buffer(3.4,cap_style=2),l16.buffer(3.,cap_style=2)]); road=unary_union([main,lanes]); pol=lambda g:[p for p in (g.geoms if hasattr(g,'geoms') else [g]) if p.area>1]
@@ -1441,12 +1446,12 @@ def seongsu():
     c=(-20.,-38.); l=L_(c); pole=lambda *q:[[*l([(u,v)])[0],a,k] for u,v,a,k in q]
     W_('wires','','streetwires',c,far=dict(r=90),lines=[pole((-157.,-47.4,92,0),(-127.,-47.8,92,1),(-97.,-46.4,92,0),(-67.,-45.9,90,1),(-47.2,-36.1,110,0),(-17.,-36.3,90,1),(9.9,-36.7,90,0),(40.,-37.2,90,1),(70.,-36.6,90,0),(100.,-35.7,90,1),(130.,-34.6,90,0)),pole((9.9,-36.7,0,0),(9.3,-9.,0,0),(9.4,20.,0,1),(9.4,48.,0,0)),pole((1.,-45.2,0,0),(1.,-74.,0,1),(1.,-103.,0,0),(1.,-134.,0,0))],
        drops=[[0,5,*l([(-20.,-30.)])[0],5.],[0,5,*l([(-12.,-47.)])[0],5.5],[0,4,*l([(-45.,-31.)])[0],5.6],[0,3,*l([(-70.,-36.)])[0],9.],[0,6,*l([(16.,-34.)])[0],10.],[1,1,*l([(1.,-4.)])[0],5.],[1,1,*l([(14.,-9.)])[0],9.],[1,2,*l([(1.,24.)])[0],5.]])
-    c=(-55.,-10.); l=L_(c); W_('lamps','','streetlamps',c,far=dict(r=60),lamps=[[*l([(-48.1,v)])[0],-90] for v in(11.4,43.,-62.,-92.,-122.,-152.)]+[[*l([(-62.9,v)])[0],90] for v in(-8.,26.,58.,-78.,-108.,-138.)],signals=[[*l([(-47.9,-34.)])[0],-90,6.],[*l([(-63.1,-48.6)])[0],90,6.]],boards=[[*l([(-47.6,-34.9)])[0],8,'연무장길'],[*l([(-63.6,-33.8)])[0],98,'성수이로']])
-    # 가로수: 가지가 여럿인 작은 나무와 받침목
-    r=np.random.default_rng(12); E_=[(-47.7,v) for v in(-27.,-16.8,-8.6,-2.4,14.6,35.,43.8,53.)]+[(-47.7,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+215)>7]+[(-47.7,v) for v in np.arange(64.,240.,8.6)]; Wt=[(-63.2,v) for v in(-25.,-13.,-4.,13.,24.,37.,48.,58.)]+[(-63.2,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+218)>7]+[(-63.2,v) for v in np.arange(68.,240.,8.6)]
+    c=(-55.,-10.); l=L_(c); W_('lamps','','streetlamps',c,far=dict(r=60),lamps=[[*l([(-48.1,v)])[0],-90] for v in(11.4,43.,-62.,-92.,-122.,-152.)]+[[*l([(-62.9,v)])[0],90] for v in(-8.,26.,58.,-78.,-108.,-138.)],signals=[[*l([(-47.9,-34.)])[0],-90,6.],[*l([(-63.1,-31.2)])[0],90,6.]],boards=[[*l([(-47.6,-34.9)])[0],8,'연무장길'],[*l([(-63.6,-33.8)])[0],98,'성수이로']])
+    # 가로수: 줄기가 하나인 어린 나무와 받침목
+    r=np.random.default_rng(12); E_=[(-47.7,v) for v in(-27.,-16.8,-7.4,1.0,13.4,35.,43.8,53.)]+[(-47.7,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+215)>7]+[(-47.7,v) for v in np.arange(64.,240.,8.6)]; Wt=[(-63.2,v) for v in(-25.,-13.,-4.,13.,24.,37.,48.,58.)]+[(-63.2,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+218)>7]+[(-63.2,v) for v in np.arange(68.,240.,8.6)]
     for id,T_ in(('tr1',[t for t in E_+Wt if -75<t[1]<70]),('tr2',[t for t in E_+Wt if t[1]<=-75]),('tr3',[t for t in E_+Wt if t[1]>=70])):
-        m=(-55.5,float(np.mean([t[1] for t in T_]))); l=L_(m); W_(id,'','bushtrees',m,far=dict(r=60 if id=='tr1' else 90),at=[[*l([t])[0],.1,int(r.integers(360)),round(float(r.uniform(1.25,1.65)),2),1 if r.random()<.75 else 0,'sprig'] for t in T_],poles=[[*l([t])[0],.15,.55,1.7,3] for t in T_ if id=='tr1'])
-    m=(28.,7.); l=L_(m); W_('ctrees','','bushtrees',m,far=dict(r=18),at=[[*l([(u,v)])[0],.05,int(r.integers(360)),k,kd,n] for u,v,k,kd,n in((18.6,2.6,1.5,1,'maplesprig'),(22.6,11.5,1.35,0,'sprig'),(24.6,2.2,1.3,0,'sprig'),(31.2,2.7,1.55,1,'maplesprig'),(34.,11.4,1.4,1,'sprig'),(38.4,2.4,1.3,0,'maplesprig'),(39.4,11.4,1.4,0,'sprig'),(19.,12.2,1.2,1,'maplesprig'))])
+        m=(-55.5,float(np.mean([t[1] for t in T_]))); l=L_(m); W_(id,'','roadtrees',m,far=dict(r=60 if id=='tr1' else 90),at=[[*l([t])[0],.15,int(r.integers(360)),round(float(r.uniform(.84,1.14)),2),'sprig'] for t in T_])
+    m=(28.,7.); l=L_(m); W_('ctrees','','roadtrees',m,far=dict(r=18),poles=False,at=[[*l([(u,v)])[0],.05,int(r.integers(360)),k,n] for u,v,k,n in((18.6,2.6,.98,'maplesprig'),(22.6,11.5,.9,'sprig'),(24.6,2.2,.86,'sprig'),(31.2,2.7,1.0,'maplesprig'),(34.,11.4,.95,'sprig'),(38.4,2.4,.85,'maplesprig'),(39.4,11.4,.9,'sprig'),(19.,12.2,.8,'maplesprig'))])
     # 세운 차, 가는 차, 자전거와 오토바이
     m=(-40.,0.); l=L_(m); car=lambda u,v,h,k:[*l([(u,v)])[0],.07,h,k]
     at=[car(-61.1,v,90+(i%3-1),k) for i,(v,k) in enumerate(((-7.,'c'),(-1.,'c'),(5.,'v'),(17.,'c'),(23.,'c'),(35.,'c'),(47.,'t'),(53.,'c'),(66.,'c'),(74.,'c'),(-62.,'c'),(-69.,'v'),(-83.,'c'),(-96.,'c'),(-118.,'c'),(-140.,'v')))]+[car(-51.9,v,-90 if 1 else 90,k) for v,k in((-24.,'t'),(4.,'c'),(41.,'c'),(-72.,'c'),(-128.,'c'),(88.,'c'))]+[car(-57.6,v,90,k) for v,k in((27.,'c'),(70.,'v'),(-88.,'c'),(-160.,'c'))]+[car(1.9,v,90,k) for v,k in((9.,'c'),(36.,'v'),(-60.,'c'),(-84.,'c'))]+[car(-26.,-52.,8,'c'),car(56.,-52.,90,'c'),car(61.,-52.,90,'v'),car(8.2,-44.6,150,'c'),car(18.,45.,90,'v'),car(23.,45.,90,'c'),car(29.,45.,90,'c'),car(-88.,-40.2,2,'c')]
@@ -1463,14 +1468,30 @@ def seongsu():
     def blocks(id,rows,seed,r=24):
         m=np.mean([np.mean(A(q,float),0) for q,*_ in rows],0); l=L_(m); out=[]
         for q,h,n,w,t,f in rows: q=l(q); out.append([q,h,n,w,t,faces(q,f)])
-        W_(id,'','shops',m,far=dict(r=r),rows=out,seed=seed)
+        W_(id,'','lanehouses',m,far=dict(r=r),rows=out,seed=seed)
     blocks('w1',[[R(-82.,-66.4,-38.4,-30.),10.2,3,'stonepanel',wh,'ne'],[R(-73.,-66.4,-29.6,-9.4),15.6,5,'greybrick',gy,'e'],[R(-73.6,-66.4,-4.4,9.4),6.4,2,'wallwhite',gy,'e'],[R(-83.,-66.4,10.,24.),6.2,1,'brickred',gb(7,2.2),'e'],[R(-84.,-74.,25.,38.),4.6,1,'wallwhite',gb(7,1.),'e'],[R(-77.,-66.8,34.,45.),4.4,1,'postdark',fl('sheetgrey'),'e'],[R(-85.,-66.6,46.6,65.),9.6,3,'rosebrick',gn,'e']],41,30)
     blocks('w2',[[[(-111.,-34.),(-107.,-39.),(-103.8,-39.),(-103.8,-28.),(-111.,-28.)],10.4,3,'creampaint',gn,'nw'],[R(-103.4,-95.4,-38.4,-29.),7.2,2,'brickred',fl('sheetgrey'),'n'],[R(-95.,-82.4,-38.4,-29.),7.,2,'wallpale',wh,'n'],[R(-111.,-103.2,-27.,-16.),10.,3,'rosebrick',gy,'w'],[R(-102.8,-95.4,-26.4,-15.6),10.,3,'wallpale',gy,''],[R(-95.,-88.4,-25.4,-16.),7.2,2,'brickred',pt_,''],[R(-87.6,-79.,-26.,-14.4),9.2,3,'oldbrick',pt_,''],[R(-111.,-100.,-12.4,-6.4),9.2,3,'creampaint',gy,'w'],[R(-99.,-91.,-12.,-3.4),9.,3,'brickred',gy,''],[R(-87.6,-78.,-13.6,-4.4),9.4,3,'rosebrick',gn,'']],42,26)
     blocks('w3',[[R(-109.6,-99.8,-5.,6.4),10.,3,'brickred',gn,'w'],[R(-99.4,-90.2,-2.,6.4),9.,3,'greybrick',pt_,''],[R(-88.6,-78.6,-2.,7.),8.2,2,'brickred',pt_,''],[R(-102.4,-92.,7.,21.6),12.4,4,'creampaint',gn,'w'],[R(-102.,-91.,22.,33.6),12.,4,'stonepanel',gy,'w'],[R(-102.4,-92.,34.,41.),9.4,3,'wallpale',gy,'w'],[R(-103.,-91.4,42.,53.6),10.2,3,'creampaint',gn,'w'],[R(-102.6,-91.,54.,66.),9.8,3,'rosebrick',gn,'w'],[R(-87.,-67.,70.,90.),13.,4,'creampaint',gy,'e']],43,34)
     blocks('n1',[[R(-74.,-66.6,-52.4,-45.8),4.6,1,'wallpale',gy,'se'],[R(-74.,-66.6,-63.,-52.8),5.2,1,'brickred',gb(11,1.2),'e'],[R(-82.6,-74.4,-66.,-53.6),5.4,1,'wallwhite',gb(0,1.1),''],[R(-93.,-74.4,-53.,-47.2),4.4,1,'wallwhite',sh(0,.8),'s'],[[(-111.,-55.6),(-97.6,-55.6),(-97.6,-47.),(-106.6,-47.),(-111.,-51.)],7.4,2,'stonepanel',wh,'s'],[R(-111.,-100.,-66.,-56.),5.2,1,'brickred',gb(5,1.),'w'],[R(-90.,-67.,-84.,-68.),9.4,3,'creampaint',gy,'e']],44,26)
     blocks('m1',[[R(-7.6,1.2,-34.6,-26.4),7.6,2,'brickred',gn,'ne'],[R(-6.6,1.2,-21.4,-2.4),7.2,2,'wallwhite',wh,'e'],[R(-24.,-10.6,-34.4,-24.),4.6,1,'brickred',sh(9,.7),'n'],[R(-26.,1.4,35.4,45.8),6.,1,'brickred',gb(11,2.),'e'],[R(-29.6,1.,51.,62.),6.2,1,'wallpale',gb(11,2.),'e'],[R(-10.,1.2,-60.,-47.4),6.8,2,'wallpale',gb(11,1.5),'e'],[R(-21.,1.,-46.8,-44.4),3.8,1,'wallwhite',sh(7,.5),'s'],[R(-20.6,-9.,-75.,-66.),8.,2,'creampaint',gy,'']],45,34)
     blocks('m2',[[R(11.4,37.6,-36.4,-25.6),11.6,3,'postdark',fl('sheetgrey'),'nw'],[R(11.4,31.,-25.4,-14.4),10.4,3,'wallwhite',gy,'w'],[R(10.,47.,27.,37.),6.4,2,'brickred',gb(13,2.),'w'],[R(36.,47.,37.4,46.),6.4,2,'brickred',gb(13,1.7),'s'],[R(7.8,15.6,-64.,-50.6),4.6,1,'wallpale',gb(5,1.),'w'],[R(9.,16.,-50.,-45.4),3.6,1,'wallwhite',sh(7,.5),'s'],[R(49.,70.,2.6,15.),12.,3,'creampaint',gy,''],[R(50.,70.,17.,37.),14.,4,'brickred',wh,'s'],[R(66.6,76.,-72.,-44.4),8.6,2,'wallwhite',wh,'s'],[R(50.,65.6,-78.,-60.),10.4,3,'ribmetal' if 0 else 'wallpale',wh,'s']],46,40)
-    gone=['way/1208474993'][:0]+[O[k][0] for k in('9175','9176','9177','9178','9179','9180','9181','9182','9183','9188','9189','9190','9191','9192','9193','7344','7347','7348','6021','4156') if k in O]
-    D_=dict(name='성수동 카페거리',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=[],zones=[[list(XY(*p)) for p in R(-46.,-40.,-34.,-28.)]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[],works=works); save('성수동카페거리','seongsu',D_)
-    e,t=XY(-64.5,-51.5),XY(-37.,-4.); site(S_,main='ssu-row',view=[*e,8.6,*t,4.4],hour=15,thin=['milkroof','whiteglass'],clear=[[*XY(-55.5,v),11.] for v in(-52.,-36.,-18.,0.,18.,36.)]+[[*XY(28.,7.),16.]],infill=True)
+    gone=['way/1208474993'][:0]+[O[k][0] for k in('1837','9175','9176','9177','9178','9179','9180','9181','9182','9183','9188','9189','9190','9191','9192','9193','7344','7347','7348','6021','4156') if k in O]
+    # 지도에 윤곽이 없는 집: 길과 기존 건물 사이의 빈 땅을 길 방향에 맞춘 낮은 집으로 채운다. 위성 사진에서 이 동네는 빈터 없이 이어진다
+    import land
+    N_=lambda r_:Polygon(A(r_,float).reshape(-1,2)*[1,-1]).buffer(0); ways=unary_union([LineString(A(p['line'],float).reshape(-1,2)*[1,-1]).buffer(land.W_.get(p['kind'],2.4)/2+1.4,cap_style=2) for p in d['paths'] if p['kind'] not in('footway','cycleway','stream','river') and len(p['line'])>3])
+    V=lambda g:Polygon([XY(*q) for q in g]); mine=[V(R(-82.5,-44.,-300,246))]+[V(R(-116.,-64.,-88.,120.)),V(R(-46.,110.,-82.,64.)),V(R(-420.,420.,-308.,-268.)),V(R(8.,48.,-378.,-348.)),V(list(out.exterior.coords)).buffer(3)]+[V(q_.exterior.coords) for q_ in pol(lanes.buffer(1.5,join_style=2))]
+    taken=unary_union([N_(b['ring']).buffer(1.1,join_style=2) for b in d['buildings']]+[N_(a['ring']) for a in d['areas']]+[ways]+mine); free=bx0(-436,-436,436,436).difference(taken); more=[]; r=np.random.default_rng(31); homes=[N_(b['ring']) for b in d['buildings']]
+    from shapely import STRtree,prepare,contains
+    from shapely.affinity import rotate,translate
+    tr=STRtree(homes); near_=STRtree([LineString(A(p['line'],float).reshape(-1,2)*[1,-1]) for p in d['paths'] if p['kind'] not in('footway','cycleway') and len(p['line'])>3]); lin=near_.geometries
+    for size in((11.,15.,10.,14.),(8.5,11.,8.,10.5),(6.2,8.,6.,7.6)):
+        C=r.uniform(-430,430,(26000,2)); D=A([near_.query_nearest(ShP(p),return_distance=True)[1][0] for p in C]); C=C[np.argsort(D//7+r.random(len(D))*.4)]
+        prepare(free); ok=free.contains(shp_points(C))
+        for p in C[ok]:
+            g=lin[near_.nearest(ShP(p))]; s_=g.project(ShP(p)); q0,q1=(A(g.interpolate(max(0,s_+k)).coords[0]) for k in(-2.,2.)); an=float(np.degrees(np.arctan2(*(q1-q0)[::-1]))); w,h_=r.uniform(*size[:2]),r.uniform(*size[2:]); bx=translate(rotate(bx0(-w/2,-h_/2,w/2,h_/2),an,origin=(0,0)),*p)
+            if not free.contains(bx): continue
+            more.append(dict(rect=[round(float(p[0]),1),round(float(p[1]),1),round(w,1),round(h_,1),round(an,1)],kind='yes' if w>11 and r.random()<.5 else 'house',height=round(float(r.choice([6.8,9.6,12.8,16.],p=[.2,.4,.3,.1] if w>8 else [.4,.45,.15,0]))+float(r.uniform(-.4,.5)),1))); free=free.difference(bx.buffer(.9,join_style=2)); prepare(free)
+    print('fill',len(more))
+    D_=dict(name='성수동 카페거리',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=more,zones=[[list(XY(*p)) for p in R(-46.,-40.,-34.,-28.)]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[],works=works); save('성수동카페거리','seongsu',D_)
+    e,t=XY(-60.5,-54.),XY(-41.,-10.); site(S_,main='ssu-row',view=[*e,7.4,*t,4.6],hour=15,thin=['milkroof','whiteglass'],clear=[[*XY(-55.5,v),11.] for v in(-52.,-36.,-18.,0.,18.,36.)]+[[*XY(28.,7.),16.]],infill=True)
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]
