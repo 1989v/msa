@@ -23,6 +23,13 @@ describe('game browser controls', () => {
     await enterGameFullscreen(target,'PORTRAIT',{lock});expect(lock).toHaveBeenCalledWith('portrait');lock.mockClear();
     await enterGameFullscreen(target,'BOTH',{lock});expect(lock).not.toHaveBeenCalled();await enterGameFullscreen(target,'LANDSCAPE',{lock});expect(lock).toHaveBeenCalledWith('landscape');
   });
+  it('휴대폰에서 전체화면과 방향 고정이 되면 알릴 말이 없다', async () => {
+    pointer('coarse');
+    const lock = vi.fn().mockResolvedValue(undefined), target = { requestFullscreen: async () => {} };
+    for (const orientation of ['LANDSCAPE', 'PORTRAIT', 'BOTH', null]) expect(await enterGameFullscreen(target, orientation, { lock })).toBe('');
+    expect(lock.mock.calls).toEqual([['landscape'], ['portrait']]);
+    expect(await enterGameFullscreen(target, 'LANDSCAPE', {})).toContain('지원되지 않습니다');
+  });
   it('PC 는 전체화면만 하고 방향을 잠그지도 회전 안내를 띄우지도 않는다', async () => {
     pointer('fine');
     const lock = vi.fn().mockRejectedValue(new Error()), requestFullscreen = vi.fn().mockResolvedValue(undefined);
