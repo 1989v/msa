@@ -17,7 +17,7 @@ def upright(g,P,lo,hi,mat,flip=False,t=0.,rnd=.5):
     for i in range(0,len(P)-1,20): u=U[i:i+21]; grid(g,X[i:i+21],I[mat],uv=u-[np.round(u[:,:,0].mean()/16)*16,0],smooth=False,rnd=rnd,flip=flip)
 def coping(g,P,z,w,h,mat,side):
     """flat stones along the top of a wall; they reach over it by 6 cm. side: +1 when the land lies to the left"""
-    l=LineString(P); a=l.buffer(w,single_sided=True) if side>0 else l.buffer(-w,single_sided=True); a=G_(a,l.buffer(.06,cap_style=2)); sheet(g,a,lambda q:np.full(len(q),z+h),mat,30.,edge=8.); upright(g,np.asarray(l.parallel_offset(.06,'right' if side>0 else 'left').coords),z,z+h,mat)
+    l=LineString(P); q=Polygon(P).buffer(0) if l.is_ring else None; a=(q.difference(q.buffer(-w,join_style=2)) if (side>0)==bool(shapely.is_ccw(l)) else q.buffer(w,join_style=2).difference(q)) if l.is_ring else l.buffer(w if side>0 else -w,single_sided=True); a=G_(a,l.buffer(.06,cap_style=2)); sheet(g,a,lambda q:np.full(len(q),z+h),mat,30.,edge=8.); upright(g,np.asarray(l.parallel_offset(.06,'right' if side>0 else 'left').coords),z,z+h,mat)
 def closed(m,g,path,z):
     """parapet of render, open only in a low row under its rail"""
     path=np.asarray(path,float); rails(m,g,path,z+.60,h=.46,pitch=.40)
@@ -31,7 +31,7 @@ def _ground(fine,outer,islet,walks,quay,spans,beds,tubs=(),lamps=()):
     from steelmuseum import clump
     S=H.Scene(); S.BL=[]; g=S.g('a'); A=Polygon(outer).buffer(0); C=Polygon(islet).buffer(0); ring=LineString(list(outer)+[outer[0]]); i0,i1=quay; qx=np.array(outer[i0:i1+1] if i0<i1 else outer[i0:]+outer[:i1+1],float); wall=LineString(qx); soft=ring.difference(wall.buffer(.05)); rng=np.random.default_rng(5)
     def h(P): return TOP-(TOP-WATER+.5)*(1-sm(shapely.distance(shapely.points(P[:,0],P[:,1]),soft)/5.2))
-    rim=A.intersection(soft.buffer(5.4)); inner=A.difference(soft.buffer(5.4)); sheet(g,rim,h,BANK,2.6 if fine else 4.,edge=2.6 if fine else 5.)
+    rim=A.intersection(soft.buffer(5.4)); inner=A.difference(soft.buffer(5.4)); sheet(g,rim,h,'roofmoss',2.6 if fine else 4.,edge=2.6 if fine else 5.)
     way=unary_union([LineString(q).buffer(w/2) if k=='way' else Polygon(q).buffer(0) for k,w,q in walks]).intersection(inner); flat_=lambda P,m,z=TOP:sheet(g,P,lambda q:np.full(len(q),z),m,9.,edge=7.); sq=unary_union([Polygon(q).buffer(0) for k,w,q in walks if k=='area']).intersection(inner)
     if not fine or sq.is_empty: flat_(way,WALK)
     else:       # the squares are laid in panels between pale bands; the bands are cut where they meet, so that no piece has a hole
@@ -41,7 +41,7 @@ def _ground(fine,outer,islet,walks,quay,spans,beds,tubs=(),lamps=()):
     for p in tubs: turn(g,p,[(1.45,TOP-.1),(1.45,TOP+.42),(1.55,TOP+.42),(1.55,TOP+.56),(1.15,TOP+.56),(1.15,TOP+.4)],'granite',14 if fine else 8); turn(g,p,[(1.15,TOP+.44),(.0,TOP+.50)],BANK,14 if fine else 8)
     if fine and lamps: from lotteworld import lantern; S.lib['isle_lamp']=('m',lantern()); S.put('isle_lamp',[T((*p,TOP)) for p in lamps])
     sheet(g,inner.difference(way),lambda P:np.full(len(P),TOP),SOIL,9.,edge=7.)   # level with the paving: a corner that lies under another sheet gets no light
-    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP+.07),YARD,9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
+    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP),YARD,9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
     for p in(bed.geoms if hasattr(bed,'geoms') else [bed]): q=np.array(p.exterior.coords); upright(g,q if not p.exterior.is_ccw else q[::-1],TOP,TOP+.24,'granite',flip=True)
     # walls of the moat round the castle
     ci=np.array(islet+[islet[0]],float); ci=ci if Polygon(islet).exterior.is_ccw else ci[::-1]; qo=qx if Polygon(outer).exterior.is_ccw else qx[::-1]; gap=unary_union([LineString([a,b]).buffer(w/2-.1,cap_style=2) for a,b,w in spans])

@@ -225,7 +225,7 @@ vec3 arcade(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ // wh
   c=mix(c,c*.66,R01(b.w*.55+n2.y*.45,.56,.68)*.55); c=mix(c,L(vec3(168.,163.,154.)),R01(b.z*.5+n1.y*.5,.56,.74)*.22); c*=mix(1.,.90+.20*n2.z,fn); gH=n2.z*.003; gHs=1.; gRough=mix(.78,.50,R01(a.w*.5+b.x*.5,.48,.64)); return c; }
 vec3 storybook(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ // walls and roofs of a storybook castle: lime-washed render, sawn stone, a chimney of many-coloured bricks, shingles with white flecks, shingles of mixed blues, painted timber
   float px=max(fwidth(q.x),fwidth(q.y)), up=R01(N.z,.35,.85), v=vB.y;
-  if(v<80.5){ c*=.94+.10*n1.x; c=mix(c,c*vec3(.74,.72,.68),R01(st.y,.52,.86)*.36*(1.-up)); c*=mix(vec3(1.),vec3(.84,.83,.79),up*.8); gH=n2.x*.004; gHs=1.; gRough=.9; return c; }
+  if(v<80.5){ c*=.94+.10*n1.x; c=mix(c,c*vec3(.74,.72,.68),R01(st.y,.52,.86)*.36*(1.-up)); c*=mix(vec3(1.),vec3(.84,.83,.79),up*.8); if(v>80.12&&v<80.18) c=mix(c,c*mix(vec3(.66,.72,.70),vec3(1.34,1.24,1.22),R01(n0.x,.30,.70))*mix(1.,.62,R01(n1.y,.70,.84)*R01(n2.x,.45,.62)),up*.55); gH=n2.x*.004; gHs=1.; gRough=.9; return c; }
   if(v>85.5){ // glass of a great barrel roof: dark panes in a thin pale net, a shade of their own each
     vec2 i=floor(q), f=fract(q), aa=max(fwidth(q),vec2(1e-4)), h=max(vec2(.032),aa*.55), e=min(f,1.-f); float far=R01(max(aa.x,aa.y),.35,1.1), k=h1(i+r*31.); vec2 b=mix((1.-smoothstep(h-aa*.5,h+aa*.5,e))*(.032/h),vec2(.064),far); float ln=b.x+b.y-b.x*b.y;
     c*=mix(mix(.72,1.24,k),1.,far)*(.90+.18*n1.x); bool y=v>86.15; c=mix(c,y?L(vec3(52.,60.,60.)):L(vec3(128.,136.,136.)),ln*.80); gMirror=.10*(1.-ln); gRough=mix(.16,.6,ln); return c; }

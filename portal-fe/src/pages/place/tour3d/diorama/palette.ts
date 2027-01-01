@@ -106,6 +106,6 @@ export const COLOUR: Record<string, [number, number, number]> = {
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [2, 11, 108], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
   castlelime: [217, 211, 200], pinkashlar: [192, 176, 162], motleybrick: [214, 188, 172], fleckshingle: [116, 137, 162], fleckhip: [112, 143, 176], patchshingle: [84, 138, 186], taupetimber: [128, 115, 106],
-  theatrestone: [174, 155, 131], arenagreen: [62, 104, 80], arenared: [184, 78, 74], arenacoral: [220, 104, 98], terraceblue: [108, 152, 184], netteal: [22, 112, 96], arenaglass: [34, 44, 50], walkglass: [92, 104, 102], walkpaver: [150, 126, 104],
+  theatrestone: [174, 155, 131], arenagreen: [62, 104, 80], arenared: [184, 78, 74], arenacoral: [220, 104, 98], terraceblue: [108, 152, 184], netteal: [22, 112, 96], arenaglass: [34, 44, 50], walkglass: [92, 104, 102], walkpaver: [136, 117, 104],
   cityasphalt: [52, 53, 56], towerglass: [62, 84, 108], hotelglass: [15, 16, 19], hotelfin: [70, 70, 72], goldpane: [150, 128, 66], goldspandrel: [206, 168, 84],
 };
