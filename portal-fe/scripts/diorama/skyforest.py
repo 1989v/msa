@@ -291,6 +291,9 @@ def pond_margin(ring,deck,marsh=(),shrubs=(),stones=(),open_=(),bank=.26,cell=.6
             for _ in range(int(b.area*1.5)):
                 p=(r.uniform(X0,X1),r.uniform(Y0,Y1)); 
                 if b.contains(Point(p)) and edge.distance(Point(p))<.9 and clear(p): s=r.uniform(.28,.72); g.add(lump(r)*[s,s*r.uniform(.7,1.1),s*.62]@np.array([[np.cos(a:=r.uniform(0,6.28)),np.sin(a),0],[-np.sin(a),np.cos(a),0],[0,0,1]])+[*p,.06],LUMP,None,I['mossrock'],float(r.random()))
+        # needles and leaves drift over the outer line of the bank, which the ground draws as straight cuts
+        V=np.array(edge.segmentize(1.1).coords)[:-1]; V=V if edge.is_ccw else V[::-1]; t_=np.roll(V,-2,0)-np.roll(V,2,0); t_/=np.linalg.norm(t_,axis=1)[:,None]; out_=np.c_[t_[:,1],-t_[:,0]]; wob=np.convolve(np.tile(r.normal(size=len(V)),3),np.ones(4)/2,'same')[len(V):2*len(V)]; off=(.5,1.5,2.3,3.4,4.6); cov=(-.45,.35,.86,.80,-.45); rows=[np.c_[V+out_*(o+(.35*wob if 0<j<4 else 0*wob))[:,None],np.full(len(V),bank+.05+.02*min(j,2))] for j,o in enumerate(off)]; n=len(V)
+        g.add(np.concatenate(rows),[[j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n] for j in range(4) for i in range(n)],[[(0,cov[j]),(0,cov[j+1]),(0,cov[j+1]),(0,cov[j])] for j in range(4) for i in range(n)],I['litter'],.5,True)
         x,y=ring[0]; box(g,(x,y,-.6),(.2,.2,.2),0,I['lawn']); return S
     return make(True),make(False),[]
 def pond_deck(path,plaza,water,w=1.9,pads=(),jets=(),high=.75):

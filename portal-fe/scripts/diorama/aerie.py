@@ -109,4 +109,56 @@ def skywalk_tower():
         return S
     F,N=make(True),make(False); far=polar(D(12.))*33.6; rib=shell(OUT+D(140),14.); ramp=shell(START-.9,11.)
     return F,N,[pt('skyarm',far[0],far[1],TOP+.6,(0,0,1)),pt('spiralramp',*ramp[:2],ramp[2]+.4),pt('eggribs',*rib)]
-MAKE=dict(skywalk_tower=skywalk_tower)
+def timberwalk(path,feet,w=2.0,roof=(),mat='decking',brace=False):
+    """boardwalk of reddish timber on posts, over a slope or along the foot of a cliff. path: centre line with heights, feet: ground height under every point of it, roof: stretches [from, to] in metres under a sheet roof, brace: struts back to the rock on its left"""
+    from sights import run
+    P=np.asarray(path,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P[:,:2],axis=0),axis=1))]; gz=lambda u:np.interp(u,L,feet)
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); ro=np.random.default_rng(5); at=lambda u:np.array([np.interp(u,L,P[:,k]) for k in range(3)])
+        def nrm(u): d=at(min(u+.6,L[-1]))-at(max(u-.6,0)); n=np.array([-d[1],d[0],0]); return n/(np.linalg.norm(n)+1e-9)
+        st=1.5 if lite else .30; U=np.arange(0,L[-1]-1e-6,st); F=[(at(u),nrm(u)) for u in np.r_[U,L[-1]]]
+        for i in range(len(U)):
+            (p,n),(q,m)=F[i],F[i+1]; q_=p+(q-p)*(1. if lite else .95); V=np.array([p+n*w/2,p-n*w/2,q_-m*w/2,q_+m*w/2]); g.add(V,[[0,1,2,3]],[[(0,0),(0,w),(.3,w),(.3,0)]],I[mat],float(ro.uniform(.2,.9)))
+            lite or g.add(V-UP*.05,[[3,2,1,0]],None,I[mat],.2)
+        sp=3. if lite else 2.; K=np.linspace(0,L[-1],max(2,int(round(L[-1]/sp))+1)); Q=[(at(u),nrm(u),float(gz(u))) for u in K]
+        for (p,n,z0),(q,m,z1) in zip(Q[:-1],Q[1:]):
+            for s in(-1,1):
+                a,b=p+n*s*w/2,q+m*s*w/2
+                if np.linalg.norm(b-a)<.05: continue
+                bar(g,a-UP*.17,b-UP*.17,UP,.09,.26,mat); bar(g,a+UP*1.12,b+UP*1.12,UP,.11,.06,mat)
+                for h in((.58,) if lite else (.30,.57,.84)): bar(g,a+UP*h,b+UP*h,UP,.04,.10,mat)
+        for p,n,z in Q:
+            for s in(-1,1): a=p+n*s*w/2; bar(g,np.r_[a[:2],min(z-.5,a[2]-.6)],a+UP*1.18,n,.11,.11,mat)
+            bar(g,p+n*w/2-UP*.28,p-n*w/2-UP*.28,UP,.10,.16,mat)
+            if brace and not lite: bar(g,p-n*w/2-UP*.3,p+n*(w/2+.9)-UP*2.1,n if abs(n[2])<.9 else UP,.10,.12,mat)
+        for r0,r1 in roof:
+            k=max(2,int(round((r1-r0)/(4. if lite else 2.)))+1); R_=[(at(u),nrm(u)) for u in np.linspace(r0,r1,k)]; h=lambda p,n,e:p+n*e*(w/2+.45)+UP*(2.75+.35*e)
+            for (p,n),(q,m) in zip(R_[:-1],R_[1:]): V=np.array([h(p,n,1),h(p,n,-1),h(q,m,-1),h(q,m,1)]); g.add(np.r_[V,V-UP*.07],[[0,1,2,3],[7,6,5,4],[1,5,6,2],[4,0,3,7]],None,I['zincsteel'],.5)
+            for p,n in R_: [bar(g,p+n*s*w/2+UP*1.1,p+n*s*w/2+UP*(2.66+.3*s),n,.09,.09,mat) for s in(-1,1)]; bar(g,h(p,n,1)-UP*.12,h(p,n,-1)-UP*.12,UP,.08,.12,mat)
+        return S
+    a,b=make(True),make(False); return a,b,[]
+def bowtruss(l=466.,spans=5,drop=22.,w=6.4,rise=15.,sag=8.5,slim=1.):
+    """white railway bridge whose trusses bow up over the track and hang below it by turns, on tall twin piers"""
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); e=l/spans; n=10; C=TUBE
+        for m in range(spans):
+            x0=-l/2+m*e+1.; p=(e-2.)/n; up=m%2==0; arc=lambda i:(rise*(1-(2*i/n-1)**2)**.85 if up else -sag*(1-(2*i/n-1)**2)**.9); base=-1.3
+            for s in(-1,1):
+                y=s*w/2; B=[np.array([x0+i*p,y,base]) for i in range(n+1)]; A=[np.array([x0+i*p,y,base+arc(i)]) for i in range(n+1)]
+                for i in range(n):
+                    bar(g,B[i],B[i+1],UP,.7*slim,1.3*slim,C); bar(g,A[i],A[i+1],np.array([0,1.,0]),.95*slim,.8*slim,C)
+                    i and bar(g,B[i],A[i],np.array([1.,0,0]),.5*slim,.5*slim,C)
+                    if 0<i<n-1: a,b=(A[i],B[i+1]) if i<n/2 else (B[i],A[i+1]); bar(g,a,b,np.array([0,1.,0]),.34*slim,.34*slim,C)
+            for i in range(1,n):
+                h=arc(i)
+                if h>6.5 or h<-2: bar(g,np.array([x0+i*p,-w/2,base+h]),np.array([x0+i*p,w/2,base+h]),UP,.4*slim,.45*slim,C); i<n-1 and abs(arc(i+1))>2 and not lite and (bar(g,np.array([x0+i*p,-w/2,base+h]),np.array([x0+(i+1)*p,w/2,base+arc(i+1)]),UP,.2,.2,C),bar(g,np.array([x0+i*p,w/2,base+h]),np.array([x0+(i+1)*p,-w/2,base+arc(i+1)]),UP,.2,.2,C))
+                box(g,(x0+i*p,0,-.75),(.5,w,.9),0,I[C])
+            for y in(-1.6,1.6): box(g,(x0+(e-2)/2,y,-.5),(e-2.,.4,.7),0,I['postgrey'])
+        box(g,(0,0,-.18),(l,w-1.5,.16),0,I['concrete'])
+        for y in(-.72,.72): box(g,(0,y,0),(l,.09,.17),0,I['steel'])
+        lite or [box(g,(x,0,-.06),(.24,2.5,.16),0,I['concrete'],.5) for x in np.arange(-l/2,l/2,1.4)]
+        for s in(-1,1): box(g,(0,s*(w/2-.7),.9),(l,.05,.06),0,I['zincsteel']); [box(g,(x,s*(w/2-.7),.35),(.06,.06,1.1),0,I['zincsteel']) for x in np.arange(-l/2,l/2,12. if lite else 3.)]
+        for m in range(spans+1): x=-l/2+m*e; box(g,(x,0,-3.),(4.4,w+3.2,2.2),.1,I['concrete']); [box(g,(x,s*(w/2-.6),-(drop+8)/2-3.5),(3.,2.9,drop+5),.2,I['concrete']) for s in(-1,1)]; box(g,(x,0,-drop-.2),(4.,w+2.4,1.6),.1,I['concrete'])
+        return S
+    a,b=make(True),make(False); return a,b,[pt('bowtruss',0,-w/2,rise*.6)]
+MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss)
