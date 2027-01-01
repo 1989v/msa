@@ -176,6 +176,14 @@ vec3 wetAshlar(vec3 c,vec2 w,vec4 n0,vec4 n2,vec4 st,float r){
   gRough=mix(.86,.42,wet); gH=(j*.030+a.y*.026+b.y*.010+(h-.5)*.02)*f; gHs=1.; return c; }
 // green shade cloth hung over a scaffold. w metres along and up: widths sewn together every 1.8 m, pipes that show through, pin holes with the sky in them
 // hemp sail: w.x metres across, w.y counts the battens. Cloth sewn from upright widths, creased under the lacing
+vec3 arcade(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ // what stands beneath the white sails of a covered market, the sails, and the paint of cars
+  if(vB.y>45.5){ int i=int(r*8.); c=L(i==0?vec3(228.,229.,226.):i==1?vec3(150.,154.,158.):i==2?vec3(66.,69.,74.):i==3?vec3(30.,31.,35.):i==4?vec3(38.,52.,84.):i==5?vec3(138.,30.,32.):i==6?vec3(38.,72.,132.):vec3(196.,188.,172.)); gRough=.30; gMirror=.14; gCoat=.05; return c*.92; }
+  if(vB.y>44.5){ gRough=.5; float k=texture(uNz,vP.xy*.21).x; return c*mix(.90,1.03,R01(k*.6+n1.x*.4,.34,.62)); }
+  if(vB.y>43.5){ gRough=.62; gH=n2.x*.006; gHs=1.; return c*(.90+.20*n1.x); }
+  if(vB.y>42.5){ c*=mix(.92,1.06,r)*(.94+.10*n2.x); c=mix(c,c*vec3(.74,.70,.64),R01(st.y,.52,.86)*.42*(1.-R01(abs(N.z),.3,.8))); gRough=.8; return c; }
+  float px=max(fwidth(vP.x),fwidth(vP.y)), fn=1.-R01(px,.02,.16); vec4 a=texture(uNz,vP.xy*.031+.2), b=texture(uNz,vP.xy*.17+.6); bool road=vB.y>42.2;   // floor of worn tar: patches of other years, dark seams, pale wear, spots of grease and gum
+  c*=mix(.86,1.12,R01(a.x*.6+b.y*.4,.36,.64)); vec2 w=vP.xy/vec2(5.2,3.4)+(a.zw-.5)*.5, i=floor(w), f=abs(fract(w)-.5); float pt=h1(i+3.), seam=max(smoothstep(.492-px*.15,.497,f.x),smoothstep(.489-px*.2,.496,f.y)); c*=mix(1.,pt>.72?.80:pt<.2?1.13:1.,road?.5:.9); c=mix(c,c*.52,seam*step(.35,h1(i+9.))*(1.-R01(px,.03,.25))*.8);
+  c=mix(c,c*.66,R01(b.w*.55+n2.y*.45,.56,.68)*.55); c=mix(c,L(vec3(168.,163.,154.)),R01(b.z*.5+n1.y*.5,.56,.74)*.22); c*=mix(1.,.90+.20*n2.z,fn); gH=n2.z*.003; gHs=1.; gRough=mix(.78,.50,R01(a.w*.5+b.x*.5,.48,.64)); return c; }
 vec3 sailCloth(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
   float px=max(fwidth(w.x),fwidth(w.y)*.43), near=1.-R01(px,.006,.03), f=fract(w.y), s=abs(fract(w.x/.62+.3)-.5)*.62; vec4 a=texture(uNz,w*vec2(.31,.13)+.2), b=texture(uNz,w*vec2(2.1,.33)), d=texture(uNz,w*vec2(17.,7.));
   c*=(.86+.26*a.x)*mix(1.,.80+.40*b.y,.7)*mix(1.,.80+.40*d.z,near); c*=1.-.20*(1.-smoothstep(.006,.016+px,s))-.26*(1.-smoothstep(.0,.07+px*2.,min(f,1.-f))); c=mix(c,c*vec3(.80,.76,.72),R01(a.w,.54,.74)*.5); gH=b.y*.02; gHs=1.-R01(px,.03,.2); gRough=.92; return c; }
@@ -282,6 +290,7 @@ vec3 dColor(vec3 N){
     c=mix(f,u*.8,bu); c=mix(c,t,tr); gH=mix(b.y*5.,cr.x*5.5,pf)*tr; if(wa>0.){ c=mix(c,openWater(),wa); gMirror=wa*.62; gH=mix(gH,(n1.w+n1.y)*.02*(1.-.75*R01(max(fwidth(vP.x),fwidth(vP.y))*.7,.05,.6)),wa); } gHs=1.; gRough=mix(1.,.08,wa); return c; }
   if(kd==11){ gRough=.5; return c*(.7+.6*n2.x); }
   if(kd==12){ c=mix(c,L(vec3(62.,61.,57.)),R01(n2.x,.4,.7)); c=mix(c,L(vec3(132.,128.,106.)),R01(n2.y,.62,.8)*.6); gH=n2.z*.006; gHs=1.; gRough=.88; return c; }
+  if(kd==24&&vB.y>41.5) return arcade(c,N,vQ,n0,n1,n2,st,r);
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }
   if(kd==23) return ground(N,n0,n1,n2);
@@ -516,10 +525,12 @@ const light = /* glsl */ `{ int kq=int(vA.w+.5); vec2 e=vL; if(kq==23) e=vec2(gS
  if(kq==26&&uAroAt.w>0.){ vec3 o=vec3(vP.x,vP.z,-vP.y)-uAroAt.xyz, w=normalize(vec3(Rr.x,Rr.z,-Rr.y)); float b=dot(o,w), q=dot(o,o)-uAroAt.w*uAroAt.w; if(q<0.) w=o+w*(sqrt(b*b-q)-b); sk=textureLod(uAro,w,0.).rgb; open=1.; }   // glass shows the surroundings, taken to stand on a ball about the point they were drawn from
  if(gMirror>.01&&uMirL>-1e8&&abs(vP.z-uMirL)<mix(.4,2.5,gWet)){ vec4 m=uMirM*vec4(vP.x,vP.z,-vP.y,1.); vec2 q=m.xy/m.w, w=(viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)-viewMatrix[1]).xy*vec2(.10,.42); vec3 s=vec3(0.); float n=0.; float st=mix(.0035,.016,sea); w.y+=(h1(gl_FragCoord.xy)-.5)*st*sea; for(int i=-2;i<3;i++){ float k=1.-abs(float(i))*.3; s+=k*texture(uMir,clamp(q+w+vec2(0.,float(i)*st),.001,.999)).rgb; n+=k; } vec2 b=min(q,1.-q); float in_=smoothstep(-.02,.02,min(b.x,b.y)); sk=mix(mix(sk,s/n,in_),wide,.62*sea); open=mix(open,1.,in_); } if((gWet>.5||kq==25&&vB.y<.5)&&sea==0.) sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11)))*vec3(1.,1.,.94),.38); if(kq==36&&vB.y>1.5) reflectedLight.directSpecular=vec3(0.); if(kq!=10&&kq!=36) reflectedLight.indirectSpecular+=mix(uSky,sk,step(.01,gMirror))*F*mix((1.-gRough)*1.1*e.x,open*min(1.,gMirror*1.35),step(.01,gMirror)); reflectedLight.indirectSpecular+=gMetal*(mix(uGnd*1.5,dSky(normalize(vec3(Rr.xy,max(Rr.z,.02))))*.75+uSky*.35,smoothstep(-.25,.35,Rr.z))*(.35+.65*open)+(vB.y<2.5?uNight*vec3(.115,.095,.07)*(e.y+.15):vec3(0.))); reflectedLight.indirectDiffuse+=gGlow*vec3(.30,.175,.075); if(kq==24&&vB.y>3.5&&vB.y<4.5) reflectedLight.indirectDiffuse+=uNight*vec3(2.2,2.35,2.6);
  if(kq==24&&vB.y>14.5&&vB.y<15.5&&gN.z<0.) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*1.35;   // daylight through a milky roof
- if(kq==24&&vB.y>34.5) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*.50;   // and through shade cloth
+ if(kq==24&&vB.y>41.5&&vB.y<45.5){ // under white sails the whole roof gives light, and at night a violet line runs along the gutter below them
+  float k=vB.y<42.2?1.25:vB.y<42.5?.45:vB.y<43.5?.55:vB.y<44.5?.45:gN.z<0.?1.75:0.; reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*k; vec3 n=vB.y<42.5?vec3(.30,.25,.13):vB.y<43.5?vec3(.13,.09,.08):vec3(.05); if(vB.y>45.2&&gN.z<0.) n=mix(vec3(.66,.26,.92),vec3(.22,.16,.44),smoothstep(.2,4.6,vQ.y)); reflectedLight.indirectDiffuse+=uNight*diffuseColor.rgb*n; }
+ if(kq==24&&vB.y>34.5&&vB.y<36.5) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*.50;   // and through shade cloth
  if(kq==42&&(vB.y>4.5&&vB.y<9.5||vB.y>11.5&&vB.y<12.5&&vQ.y>3.3)) reflectedLight.directSpecular=vec3(0.); if(kq==33&&vB.y>3.15&&vB.y<3.5) reflectedLight.directSpecular*=.22;   // crowns and dusty pads scatter the low sun
  #if NUM_DIR_LIGHTS>0
- if(kq==24&&vB.y>35.5){ float b=dot(normal,directionalLights[0].direction); reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,reflectedLight.directDiffuse*vec3(1.08,1.28,1.42),smoothstep(.1,.6,b)); reflectedLight.indirectDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.155,.045,.045)*smoothstep(.02,-.45,b); }   // hemp glows red against the sun and bleaches in front of it
+ if(kq==24&&vB.y>35.5&&vB.y<36.5){ float b=dot(normal,directionalLights[0].direction); reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,reflectedLight.directDiffuse*vec3(1.08,1.28,1.42),smoothstep(.1,.6,b)); reflectedLight.indirectDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.155,.045,.045)*smoothstep(.02,-.45,b); }   // hemp glows red against the sun and bleaches in front of it
  #endif
  if(kq==26&&vB.y>6.5&&vB.y<7.5){ float u=vQ.y/max(floor(vB.w*31.+.5),1.); reflectedLight.indirectDiffuse+=uNight*mix(vec3(.050,.060,.006),vec3(.005,.030,.072),smoothstep(.40,.56,u))*(.75+.25*step(.12,fract(vQ.y))); }   // a crown washed in two colours
  if(kq==24&&vB.y>6.5&&vB.y<9.5) reflectedLight.indirectDiffuse+=uNight*diffuseColor.rgb*(vB.y<7.5?vec3(.34,.35,.44):vB.y<8.5?vec3(.05,.22,.62):vec3(.13,.13,.17))*(.62+.38*abs(gN.y*.8+gN.x*.6)); }`;   // painted steel and slabs under floodlights
