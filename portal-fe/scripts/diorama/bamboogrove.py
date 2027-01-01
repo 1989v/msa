@@ -95,7 +95,7 @@ def nearfirst(S,eye,rings=()):
     for k,v in list(S.inst.items()):
         q=np.concatenate(v); d=np.hypot(q[:,0,3]-eye[0],q[:,1,3]-eye[1]); o=np.argsort(d,kind='stable'); q,d=q[o],d[o]; S.inst.pop(k)
         for i,(a,b) in enumerate(zip((0,*rings),(*rings,np.inf))):
-            w=(d>=a)&(d<b); n=f'{k}r{i}' if rings else k
+            w=(d>=a)&(d<b); n=f'{k}@{i}' if rings else k
             if w.any(): S.lib[n]=S.lib[k]; S.inst[n]=[q[w]]
     return S
 def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None,eye=None,**kw): return nearfirst(grove(ring,z,lanes,step,seed,h,**kw),eye),None,([pt('bamboogrove',*name)] if name else [])
