@@ -1,5 +1,7 @@
 {
  "main": "halmi",
+ "pine": 1.0,
+ "pinetone": [0.52,0.43,0.46],
  "dist": 170,
  "round": true,
  "rises": [0.16,0.24],
