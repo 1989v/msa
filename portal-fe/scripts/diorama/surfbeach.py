@@ -182,14 +182,14 @@ def brokenrock(at,mats=('searock','searock','searock','crag'),seed=3,kinds=8):
         S.lib[f'brokenrock{k}']=('m',m)
     for i,(x,y,z,w,d,h,a,l) in enumerate(at): W[int(r.integers(kinds))].append(T((x,y,z),rz=np.radians(a))@T(rx=np.radians(l),ry=np.radians(l*.6*(1 if i%2 else -1)))@np.diag([w/2,d/2,h,1.]))
     [S.put(f'brokenrock{k}',v) for k,v in enumerate(W) if v]; return S,None,[]
-def undergrowth(at,seed=5):
+def undergrowth(at,seed=5,mats=('boxsprig','azaleasprig')):
     """evergreen shrubs and bushy young trees, dense down to the ground: [x, y, z of the foot, turn in degrees, width, height]"""
     from cheongnam import tuft
     out=[]
     for fine in(0,1):
         S=H.Scene()
         for v in range(4):
-            r=np.random.default_rng(seed+v); m=M(); lob=[(r.uniform(-.22,.22),r.uniform(-.22,.22),r.uniform(.30,.66),r.uniform(.20,.32)) for _ in range(6)]+[(0,0,.42,.34)]; mt=('boxsprig','azaleasprig')[v%2]
+            r=np.random.default_rng(seed+v); m=M(); lob=[(r.uniform(-.22,.22),r.uniform(-.22,.22),r.uniform(.30,.66),r.uniform(.20,.32)) for _ in range(6)]+[(0,0,.42,.34)]; mt=mats[v%len(mats)]
             for cx,cy,cz,k in lob:
                 for _ in range(46 if fine else 9): n=r.normal(size=3); n/=np.linalg.norm(n); n[2]=abs(n[2])*1.25-.35; tuft(m,A_([cx,cy,cz])+n*k*[1,1,.95],.085 if fine else .19,mt,r)
             for _ in range(0 if not fine else 4): a=r.uniform(0,6.28); rod(m,(0,0,-.05),(.16*np.cos(a),.16*np.sin(a),.45),.012,'bark',4)
@@ -302,7 +302,7 @@ def tramcar(m,upper,lower,l=10.6,w=2.45,cab=0,fine=1):
         for i in range(n+1): x=-e+.6+(l-1.2)*i/n; box(m,(x,sy*(y+.005),(z1+z2)/2),(.17 if i%3 else .26,.05,z2-z1),0,I[upper],.6)
         fine and [box(m,(x,sy*(y+.01),(z0+z2)/2+.05),(.92,.04,z2-z0-.1),0,I['cleanwhite'],.35) or box(m,(x,sy*(y+.02),(z1+z2)/2),(.66,.05,.9),0,I['smokeglass'],.3) for x in(-l*.27,l*.27)]
     for sx in(-1,1): [box(m,(sx*(e-.02),v,(z1+z2)/2),(.07,.12,z2-z1),0,I[upper],.6) for v in(-.62,.62)]; (sx>0 and cab or sx<0 and cab<0) and ([lathe(m,[(.14,0),(.13,.05),(.02,.06)],8,I['cleanwhite'],c=(0,0,0)) for _ in ()] or [box(m,(sx*(e+.01),v,1.02),(.06,.26,.2),.02,I['cleanwhite'],.95) for v in(-.7,.7)])
-    a=np.linspace(0,np.pi,7); X=[-e+.12,-e+.45,e-.45,e-.12]; k=[.84,1.,1.,.84]; grid(m,np.array([[(x,-np.cos(t)*(y+.07)*c,z3+.48*np.sin(t)*c) for t in a] for x,c in zip(X,k)]),I['slatepaint'],smooth=True,rnd=.45)
+    a=np.linspace(0,np.pi,7); X=[-e+.12,-e+.45,e-.45,e-.12]; k=[.84,1.,1.,.84]; grid(m,np.array([[(x,-np.cos(t)*(y+.07)*c,z3+.48*np.sin(t)*c) for t in a] for x,c in zip(X,k)]),I['seamgrey'],smooth=True,rnd=.45)
     for x,c,f in((X[0],k[0],1),(X[-1],k[-1],0)): P=[(x,-np.cos(t)*(y+.07)*c,z3+.48*np.sin(t)*c) for t in a]; m.add(P,[list(range(7))[::-1] if not f else list(range(7))],None,I['slatepaint'],.3)
     fine and [box(m,(x,0,z3+.56),(1.9,1.2,.26),0,I['sheetgrey'],.5) for x in(-l*.22,l*.22)]
     for x in(-l*.30,l*.30):
@@ -398,4 +398,64 @@ def smallholes_(g,a,b,fine,mat,top):
     from hotelfront import smallholes
     n=int(top/3.5); fh=top/n; a,b=A_(a),A_(b); smallholes(g,a,b,0.,n,fh,mat,'greenglass',bay=3.0,w=1.9,h=1.9,fine=fine,rail=0.); t=(b-a)/np.linalg.norm(b-a); L=np.linalg.norm(b-a)
     for k in range(2,n): bar(g,a+t*.6,a+t*(L-.6),k*fh-.10,k*fh+.10,.95,'cleanwhite',1,.6,True,.1); bar(g,a+t*.6,a+t*(L-.6),k*fh+.85,k*fh+.95,.95,'rosecloth',1,.5,True,.1); fine and [bar(g,a+t*v,a+t*(v+.06),k*fh+.1,k*fh+.85,.95,'rosecloth',0,.5) for v in np.arange(.6,L-.6,.5)]
-MAKE=dict(arcadehotel=arcadehotel,seapavilion=seapavilion,capwall=capwall,slabwalk=slabwalk,globelamps=globelamps,headland=headland,brokenrock=brokenrock,undergrowth=undergrowth,slidetowers=slidetowers,peaktents=peaktents,surfracks=surfracks,parkedcars=parkedcars,pilehouse=pilehouse,pilepier=pilepier,railtrack=railtrack,beachtrams=beachtrams,stationshed=stationshed,stationhouse=stationhouse,meshshelter=meshshelter,screenviaduct=screenviaduct)
+def nettunnels(runs,seed=3):
+    """growing tunnels under black shade net that sags between its hoops, with rolled pipes and boxes left along one side. runs: [[x, y] of one end, [x, y] of the other, width, height, z, net, hoops, 1 where old tyres hold the net down]"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for a,b,w,h,z,net,hoop,tyres in runs:
+            a,b=A_(a),A_(b); L=np.linalg.norm(b-a); t=(b-a)/L; n=np.array([-t[1],t[0]]); k=max(2,int(round(L/2.2))); m=k*(4 if fine else 1)+1; u=np.linspace(0,1,m); th=np.linspace(0,np.pi,13 if fine else 7); sag=1-.045*np.abs(np.sin(u*k*np.pi))+r.normal(0,.006,m); c=np.cos(th)*w/2; s_=np.sin(th)**.72*h
+            P=np.stack([np.c_[a[0]+t[0]*L*v+n[0]*c*q,a[1]+t[1]*L*v+n[1]*c*q,z-.1+s_*q] for v,q in zip(u,sag)]); grid(g,P,I[net],smooth=True,rnd=.16,flip=True)
+            for e,f in((0,-1),(-1,1)): poly(g,P[e][::f],net,.1)
+            if fine:
+                for v in np.linspace(0,1,k+1): q=[(a[0]+t[0]*L*v+n[0]*x*1.01,a[1]+t[1]*L*v+n[1]*x*1.01,z-.1+y*1.01) for x,y in zip(c,s_)]; [rod(g,i,j,.03,hoop,4) for i,j in zip(q[:-1],q[1:])]
+                for _ in range(int(L/1.5)): v=r.uniform(.04,.96); p=a+t*L*v-n*(w/2+r.uniform(.4,1.2)); e=r.uniform(.3,.9,3); box(g,(0,0,z+e[2]/2),tuple(e),.0,I[('cleanwhite','wallpale','sheetroof','brownsteel')[int(r.integers(4))]],r.random(),T=T((*p,0),rz=r.uniform(0,3)))
+            if fine and tyres:
+                for v in np.arange(.8,L-.5,1.25):
+                    for f_ in(.24,.36): p=np.interp(np.pi*f_,th,c)*.955; q=np.interp(np.pi*f_,th,s_)*.955-.12; o=np.array([a[0]+t[0]*v+n[0]*p,a[1]+t[1]*v+n[1]*p,z+q]); k_=np.array([n[0]*np.cos(np.pi*f_)*h,n[1]*np.cos(np.pi*f_)*h,np.sin(np.pi*f_)*w/2]); k_/=np.linalg.norm(k_); e1=np.array([*t,0.]); e2=np.cross(k_,e1); an=np.arange(9)/8*2*np.pi; ring=lambda ra,up:[o+(e1*np.cos(x)+e2*np.sin(x))*ra+k_*up for x in an]; grid(g,np.stack([ring(.34,0),ring(.34,.16),ring(.18,.16),ring(.18,.03)]),I['blackmetal'],smooth=False,rnd=.2,flip=True)
+        out.append(S)
+    return out[0],out[1],[]
+def yardsheds(sheds,seed=3):
+    """low sheds of a seaside yard: plain walls with a door, sliding windows and an awning, a roof of ribbed sheets in two slopes that stand out past the walls, gas bottles and crates outside. sheds: {q: outline, front side first, z: foot, h: height of the walls, rise: of the ridge, wall, roof, under: band along the foot of the wall, eaves: how far the roof stands out}"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for b in sheds:
+            q=A_(b['q']); q=q if sum(q[i][0]*q[(i+1)%4][1]-q[(i+1)%4][0]*q[i][1] for i in range(4))>0 else q[::-1]; z,h=b['z'],b['h']; wm=b.get('wall','wallwhite')
+            if np.linalg.norm(q[1]-q[0])<np.linalg.norm(q[2]-q[1]): q=np.roll(q,-1,0)   # the ridge runs along the longer side
+            for i in range(4):
+                A,B=q[i],q[(i+1)%4]; L=np.linalg.norm(B-A); t=(B-A)/L; quad(g,[(*A,z-2),(*B,z-2),(*B,z+h),(*A,z+h)],wm)
+                if b.get('under'): bar(g,A,B,z-.2,z+.75,.03,b['under'],0)
+                if i%2: M_=(A+B)/2; poly(g,[(*A,z+h),(*B,z+h),(*M_,z+h+b['rise'])],wm)
+                m=max(1,int(L/3.1))
+                for k in range(m):
+                    c=A+t*L*(k+.5)/m
+                    if r.random()<.16: continue
+                    if r.random()<.25: pane(g,c-t*.48,c+t*.48,z+.05,z+2.05,'smokeglass',1,1,.4,.04)
+                    else: pane(g,c-t*.85,c+t*.85,z+.95,z+2.05,'smokeglass',2,1,r.random(),.04); fine and bar(g,c-t*.95,c+t*.95,z+.86,z+.94,.10,'zincsteel',1)
+                if i==0 and L>6 and b.get('awning',1): n=np.array([t[1],-t[0]]); c=A+t*L*.35; w=L*.24; quad(g,[(*(c-t*w+n*1.5),z+2.15),(*(c+t*w+n*1.5),z+2.15),(*(c+t*w),z+2.65),(*(c-t*w),z+2.65)],b.get('awning','skycloth')); quad(g,[(*(c-t*w),z+2.63),(*(c+t*w),z+2.63),(*(c+t*w+n*1.5),z+2.13),(*(c-t*w+n*1.5),z+2.13)],b.get('awning','skycloth'))
+            e=b.get('eaves',.45); t=(q[1]-q[0])/np.linalg.norm(q[1]-q[0]); m0,m1=(q[0]+q[3])/2-t*e,(q[1]+q[2])/2+t*e; rz=z+h+b['rise']+.06
+            for i,(A,B) in enumerate(((q[0]-t*e,q[1]+t*e),(q[2]+t*e,q[3]-t*e))):
+                p,s=(m1,m0) if i==0 else (m0,m1); o=(A-s)/np.linalg.norm(A-s)*e; d=b['rise']/np.linalg.norm(A-s)*e; P=[(*(A+o),z+h-d+.06),(*(B+o),z+h-d+.06),(*p,rz),(*s,rz)]; W=np.linalg.norm(A_(P[1])-A_(P[0])); K=np.linalg.norm(A_(P[3])-A_(P[0])); g.add(A_(P),[[0,1,2,3]],[[(0,0),(W,0),(W,K),(0,K)]],I[b.get('roof','sheetroof')],r.uniform(.3,.7)); g.add(A_(P)-[0,0,.07],[[3,2,1,0]],None,I['seamgrey'],.3); bar(g,A+o,B+o,z+h-d-.08,z+h-d+.07,.02,'zincsteel',0)
+            if fine:
+                rod(g,(*m0,rz+.03),(*m1,rz+.03),.09,b.get('ridge','zincsteel'),5)
+                for _ in range(7): i=int(r.integers(4)); A,B=q[i],q[(i+1)%4]; L=np.linalg.norm(B-A); tt=(B-A)/L; n=np.array([tt[1],-tt[0]]); p=A+tt*L*r.uniform(.05,.95)+n*r.uniform(.4,1.1); s=r.uniform(.3,.8,3); box(g,(0,0,z+s[2]/2),tuple(s),0,I[('cleanwhite','postred','skycloth','brownsteel','wallpale')[int(r.integers(5))]],r.random(),T=T((*p,0),rz=np.arctan2(tt[1],tt[0])))
+        out.append(S)
+    return out[0],out[1],[]
+def linkfence(rows,h=1.8,every=2.4,post='blackmetal'):
+    """fence of woven wire between steel posts, a rail along its top and another at half height. rows: lines of x, y, z of the ground"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b')
+        for row in rows:
+            Q=A_(row); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q[:,:2],axis=0),axis=1))]; n=max(1,int(round(s[-1]/every))); u=np.unique(np.r_[np.linspace(0,s[-1],n+1),s]); P=np.c_[[np.interp(u,s,Q[:,k]) for k in range(3)]].T
+            for a,b in zip(P[:-1],P[1:]):
+                L=np.linalg.norm(b-a)
+                if L<.05: continue
+                V=A_([a+[0,0,.06],b+[0,0,.06],b+[0,0,h],a+[0,0,h]])
+                for e in(1,-1): g.add(V,[[0,1,2,3][::e]],[[(0,0),(L,0),(L,h),(0,h)][::e]],I['netting'],.5)
+                [rod(g,a+[0,0,k],b+[0,0,k],.022 if fine else .035,post,4) for k in((h,h*.5) if fine else (h,))]
+            [rod(g,p-[0,0,.2],p+[0,0,h+.08],.03 if fine else .045,post,5 if fine else 4) for p in P]
+        out.append(S)
+    return out[0],out[1],[]
+MAKE=dict(linkfence=linkfence,nettunnels=nettunnels,yardsheds=yardsheds,arcadehotel=arcadehotel,seapavilion=seapavilion,capwall=capwall,slabwalk=slabwalk,globelamps=globelamps,headland=headland,brokenrock=brokenrock,undergrowth=undergrowth,slidetowers=slidetowers,peaktents=peaktents,surfracks=surfracks,parkedcars=parkedcars,pilehouse=pilehouse,pilepier=pilepier,railtrack=railtrack,beachtrams=beachtrams,stationshed=stationshed,stationhouse=stationhouse,meshshelter=meshshelter,screenviaduct=screenviaduct)
