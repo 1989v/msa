@@ -858,3 +858,4 @@ if __name__=='__main__':
 more('coast')
 more('lakepark')
 more('sayuwon')
+more('seomun')
