@@ -1,13 +1,16 @@
 // 도심 옥상의 보이는 형상. 충돌 상자는 shared 의 맵 정의가 원본이다.
-// 상자 순서: 가운데 옥상, 무대, 서쪽 절반 스무 개, 동쪽 절반 스무 개, 방 둘의 벽과 지붕.
+// 상자 순서: 가운데 옥상, 무대, 서쪽 절반 스무 개, 동쪽 절반 스무 개, 방 둘의 벽과 지붕, 앞뒤의 넓은 건물 둘(annex.ts).
 // 절반의 순서: 건물, 널빤지, 난간 다섯(바깥 둘·끝 둘·지붕), 가운데 옥상의 난간, 설비함, 옥탑, 계단 열 단.
 import * as THREE from 'three/webgpu';
 import { MAPS } from '@amp/shared';
 import type { Box } from '@amp/shared';
 import { loadProp, loadSurface } from './assets.ts';
+import { WIDE, buildAnnex } from './annex.ts';
 import { boxMesh, coverMesh, fixAirconGrille, onWall, pick, placed } from './build.ts';
 
 const HALF = 20;
+/** 간판을 세우는 자리. 난간 곁에 선 사람의 뒤로 물러난 카메라(4.9m)보다 밖이라야 기둥이 화면을 가리지 않는다. */
+const SIGN_X = 24.5, SIGN_Z = 31.5;
 
 /** 노랑·검정 빗금. 무대 가장자리와 환풍구 테두리에 두른다. */
 function hazard(): THREE.MeshStandardMaterial {
@@ -114,10 +117,11 @@ function vent(radius: number, stripes: THREE.Material): THREE.Group {
 export async function buildDowntown(): Promise<THREE.Group> {
   const map = MAPS.downtown;
   const group = new THREE.Group();
-  const [roof, concrete, brick, plate, shutter, planks, rust, aircon, pipes, extinguisher, gate] = await Promise.all([
+  const [roof, concrete, brick, plate, shutter, planks, rust, ribs, aircon, pipes, extinguisher, gate, car, bag] = await Promise.all([
     loadSurface('concrete_floor_worn_001'), loadSurface('concrete_wall_008'), loadSurface('red_brick_03'),
-    loadSurface('metal_plate'), loadSurface('painted_metal_shutter'), loadSurface('weathered_brown_planks'), loadSurface('rusty_metal_02'),
+    loadSurface('metal_plate'), loadSurface('painted_metal_shutter'), loadSurface('weathered_brown_planks'), loadSurface('rusty_metal_02'), loadSurface('container_side'),
     loadProp('exterior_aircon_unit'), loadProp('modular_industrial_pipes_01'), loadProp('korean_fire_extinguisher_01'), loadProp('rollershutter_door'),
+    loadProp('covered_car'), loadProp('cement_bag'),
   ]);
   const stripes = hazard();
   /** 건물: 윗면은 4m 마다 반복하는 바닥 재질, 옆·아랫면은 외벽. */
@@ -160,15 +164,24 @@ export async function buildDowntown(): Promise<THREE.Group> {
     const tower = parts[7]!, leaf = pick(gate, side > 0 ? 'rollershutter_door' : 'rollershutter_door_graffiti');
     group.add(placed(leaf, (tower.minX + tower.maxX) / 2, 0, side > 0 ? tower.maxZ + 0.12 : tower.minZ - 0.12, side > 0 ? 0 : 180, 0.85));
 
-    const pad = map.pads[index]!, fan = vent(pad.r, stripes);
-    fan.position.set(pad.x, pad.y, pad.z);
-    group.add(fan);
-
     const board = side > 0 ? sign('AMP', '#19e0c8') : sign('ARENA', '#ff7a2a');
-    board.position.set(-side * 21.5, 6.4, side * 0.5);
+    board.position.set(-side * SIGN_X, 6.4, side * 0.5);
     board.rotation.y = (side * Math.PI) / 2;
     group.add(board);
   }
-  group.add(windows([center, map.boxes[2]!, map.boxes[2 + HALF]!]));
+  const wide = map.boxes.slice(2 + HALF * 2).filter((b) => b.room === undefined);
+  for (const [index, side] of [[0, 1], [1, -1]] as const) {
+    group.add(buildAnnex(side, wide.slice(index * WIDE, (index + 1) * WIDE), { roof, concrete, plate, planks, rust, ribs, stripes, car, bag, building }));
+  }
+  for (const pad of map.pads) {
+    const fan = vent(pad.r, stripes);
+    fan.position.set(pad.x, pad.y, pad.z);
+    group.add(fan);
+  }
+  const parking = sign('PARKING', '#58a8ff');
+  parking.position.set(-3, 6.8, SIGN_Z);
+  parking.rotation.y = Math.PI;
+  group.add(parking);
+  group.add(windows([center, map.boxes[2]!, map.boxes[2 + HALF]!, wide[0]!]));
   return group;
 }

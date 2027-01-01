@@ -1,5 +1,5 @@
 // 실사판. 뒤에서 보는 시점이 기본이고 1인칭으로 바꿀 수 있다.
-//   (기본)       직업과 악세서리를 고르고 봇과 싸운다 (도심 옥상). ?map=rooftop · ?bots=3 · ?tune=1 은 손맛 조절판
+//   (기본)       직업과 악세서리를 고르고 봇과 싸운다 (도심 옥상). ?map=rooftop · ?bots=7 · ?tune=1 은 손맛 조절판
 //                ?style=heavy&acc=hammer 는 고른 것을 주소로 정한다(검사용)
 //                ?still=1 은 상대가 가만히 서 있다(연타 연습) · ?cam=first 는 1인칭, ?cam=back 은 뒤에서 보는 시점(판 안에서는 T) · ?auto=1 은 봇이 내 몸을 몬다(검사용) · ?cam=chase 는 내 몸을 뒤에서, ?cam=over 는 맵을 위에서 본다
 //   ?view=fight  옥상에서 상대와 마주 선 1인칭 정지 장면 (목표 그림)
@@ -74,7 +74,7 @@ async function start(): Promise<void> {
     const style = STYLE_IDS.find((id) => id === params.get('style'));
     const acc = ACCESSORY_IDS.find((id) => id === params.get('acc'));
     const match = new Match(scene, camera, layer, makers, props, {
-      mapId, bots: Number(params.get('bots') ?? 3), seconds: 120, auto: params.get('auto') === '1', still: params.get('still') === '1',
+      mapId, bots: Number(params.get('bots') ?? 7), seconds: 120, auto: params.get('auto') === '1', still: params.get('still') === '1',
       cam: (['first', 'back', 'chase', 'over'] as const).find((c) => c === params.get('cam')), style, acc,
     });
     ownBody = () => match.eyes;

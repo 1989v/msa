@@ -45,6 +45,10 @@
     {
       "id": "brown_leather",
       "res": "1k"
+    },
+    {
+      "id": "container_side",
+      "res": "1k"
     }
   ],
   "models": [
@@ -133,6 +137,14 @@
     },
     {
       "id": "rollershutter_door",
+      "res": "1k"
+    },
+    {
+      "id": "covered_car",
+      "res": "1k"
+    },
+    {
+      "id": "cement_bag",
       "res": "1k"
     }
   ]

@@ -1,5 +1,5 @@
 // 혼자 하는 판: 규칙(shared)을 이 탭에서 돌리고 상대는 봇이다. 서버가 없다.
-import { BARREL_HIT, BOMB_HIT, CRATE_HIT, EMPTY_INPUT, MOVES, World, botInput, newBotMemory, randomLoadout, tuneMoves, tuneRules, tuneShots } from '@amp/shared';
+import { BARREL_HIT, BOMB_HIT, CRATE_HIT, EMPTY_INPUT, MOVES, World, botInput, navOf, newBotMemory, randomLoadout, tuneMoves, tuneRules, tuneShots } from '@amp/shared';
 import type { AccessoryId, BotMemory, Input, MapId, ModeId, RankEntry, StyleId, WorldEvent } from '@amp/shared';
 
 import { BLAST, FP_RULES, SHOTS, movePatch } from './tuning.ts';
@@ -28,6 +28,7 @@ export class Session {
   constructor(options: SessionOptions) {
     this.options = options;
     this.world = new World({ mapId: options.mapId, modeId: options.modeId, seconds: options.seconds, seed: (Math.random() * 0xffffffff) >>> 0 });
+    navOf(this.world.map); // 봇의 길 지도는 처음 한 번 만드는 데 오래 걸려서 판이 시작되기 전에 만들어 둔다
     this.world.addPlayer(0, options.name, 0, options.acc, false, options.style);
     for (let i = 1; i <= Math.max(1, Math.min(7, options.bots)); i++) {
       const { style, acc } = randomLoadout(this.world.rng);
