@@ -1294,7 +1294,7 @@ def kkotji():
     dem=land.Relief(LA,LO,450,hill=True); ax=np.arange(-450,451,12.); X,Y=np.meshgrid(ax,ax,indexing='ij'); q=np.c_[X.ravel(),Y.ravel()]
     wet=Polygon(K.LAND.tolist()+K.OPEN.tolist()).buffer(0); z=K.shape(*q.T)[0]; inside=contains_xy(wet,*q.T); lo=np.min([K.shape(q[:,0]+a,q[:,1]+b)[0] for a in(-9,0,9) for b in(-9,0,9)],0); up=dem.at(*q.T); shore=LineString(K.LAND); d=distance(shore,points(q)); big=Polygon(K.BIG).buffer(0)
     h=np.where(inside,np.maximum(np.minimum(lo,z)-.8,0.),np.maximum(up+2.6,np.where(d<70,7.4,6.6))); land_=~inside&(q[:,0]>-260); h=np.where(~inside&(q[:,0]<K.LAND[0,0]-4),0.,h)
-    on=contains_xy(big,*q.T); h=np.where(on,K.BAT[2]+K.dome(*q.T)-2.4,h); pins=[[float(a),float(b),round(float(c),2)] for (a,b),c in zip(q,h)]
+    on=contains_xy(big,*q.T); h=np.where(on,1.2,h); pins=[[float(a),float(b),round(float(c),2)] for (a,b),c in zip(q,h)]
     # 바다: 바닥이 수면보다 낮은 곳. 물가의 선은 바닥과 수면이 만나는 데서 저절로 생긴다
     g=np.arange(-510,511,6.); GX,GY=np.meshgrid(g,g,indexing='ij'); gz=K.shape(GX,GY)[0].reshape(GX.shape); far_=~contains_xy(wet.buffer(1),GX.ravel(),GY.ravel()).reshape(GX.shape); gz=np.where(far_,np.where((GX<-330)|(GY<-360)&(GX<10)|(GX<K.LAND[0,0]+6)&(GY>120),-2.,5.),gz); gz=np.pad(gz,1,constant_values=9.); sea=[]
     for c in measure.find_contours(gz,.45):
@@ -1303,19 +1303,23 @@ def kkotji():
     print('sea',[int(s.area) for s in sea])
     works=[]; W_=lambda id,name,make,at_,zz,turn=-90,far={},**a:works.append(dict(far,id='kj-'+id,name=name,make=make,at=[round(float(v),2) for v in at_],turn=round(float(turn),2),z=zz,args=a,clear=False))
     for i,(c,r) in enumerate((((-296.,20.),62),((-195.,20.),62),((-86.,20.),70))): W_(f'reef{i}','','tideflat',c,0.,far=dict(r=r),piece=i,at=list(c))
-    W_('flats','','tideflat',(0.,0.),0.,piece=3)
-    r=np.random.default_rng(5); tr=[]
-    for a in np.arange(-34,35,3.9):
-        for b in np.arange(-34,35,3.9):
-            x,y=K.BAT[0]+a+r.uniform(-1.3,1.3),K.BAT[1]+b+r.uniform(-1.3,1.3)
-            if not big.buffer(-2.4).contains(Point(x,y)): continue
-            k=np.hypot(a,b); pine=r.random()<np.interp(k,[0,12,20,27],[.95,.7,.42,.2]); tr.append([round(float(x),1),round(float(y),1),'needleleaved' if pine else 'broadleaved',round(float(r.uniform(.62,.80) if pine else r.uniform(.42,.58)),2)])
-    print('pins',len(pins),'trees',len(tr))
+    W_('flats','','tideflat',(0.,0.),0.,piece=3); W_('bridge','꽃다리','rustarch',(294.3,273.),0.,turn=42.,far=dict(r=40)); W_('mole','','bangpomole',(-250.,330.),0.,far=dict(r=90,beyond=60),at=[-250.,330.]); W_('terrace','','seaside',(160.,130.),0.,far=dict(r=90),at=[160.,130.]); W_('port','','bangpo',(230.,340.),0.,far=dict(r=80),at=[230.,340.]); W_('skerry','','farreef',(-760.,70.),0.,far=dict(r=80,beyond=420))
+    B_=[(355,430,5,'orangepaint'),(355,418,4,'bluepaint'),(353,406,8,'cleanwhite'),(347,392,-16,'bluepaint'),(337,374,-34,'mintpaint'),(329,366,-36,'orangepaint')]; W_('boats','','fishingboats',(345.,398.),0.,far=dict(r=30),at=[[x-345.,y-398.,round(float(K.shape(x,y)[0][0])+.35,2),a,10.5,c] for x,y,a,c in B_]); W_('offing','','fishingboats',(-410.,-20.),0.,far=dict(r=60,beyond=60),at=[[15.,-58.,0.,200.,9.,'bluepaint'],[-25.,62.,0.,20.,9.,'cleanwhite']])
+    # 물가: 바닥이 수면과 만나는 선을 따라 잔물결
+    g2=np.arange(-444,445,4.); AX,AY=np.meshgrid(g2,g2,indexing='ij'); az=K.shape(AX,AY)[0].reshape(AX.shape); az=np.where(contains_xy(wet,AX.ravel(),AY.ravel()).reshape(AX.shape),az,-2.); lines=[]
+    for c in measure.find_contours(az,.06):
+        p=-444+c*4.; ok=distance(shore,points(p))>25; k=np.flatnonzero(np.diff(np.r_[0,ok,0])); runs=[p[a:b] for a,b in zip(k[::2],k[1::2]) if b-a>40]
+        for p in runs:
+            p=np.array(LineString(p).simplify(1.).coords); u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; n=max(8,int(u[-1]/9)); p=np.c_[np.interp(np.linspace(0,u[-1],n),u,p[:,0]),np.interp(np.linspace(0,u[-1],n),u,p[:,1])]; d=np.gradient(p,axis=0); N=np.c_[d[:,1],-d[:,0]]; N/=np.linalg.norm(N,axis=1)[:,None]
+            if np.median(K.shape(*(p+N*8).T)[0]-K.shape(*(p-N*8).T)[0])>0: p=p[::-1]; N=-N[::-1]; N=-np.c_[np.gradient(p,axis=0)[:,1],-np.gradient(p,axis=0)[:,0]]*-1; N/=np.linalg.norm(N,axis=1)[:,None]
+            lines.append(dict(p=rr(p+N*.5),w=1.5,z=.10,bow=1.6)); lines.append(dict(p=rr(p+N*9),w=2.2,z=.12,bow=3.,len=60,gap=34)); lines.append(dict(p=rr(p+N*21),w=3.0,z=.14,bow=4.,len=70,gap=90))
+    print('surf',[len(l['p']) for l in lines]); W_('surf','','swash',(0.,0.),0.,lines=lines)
+    print('pins',len(pins))
     L=open('landmarks.json').read().split('\n'); k=111320*np.cos(np.radians(LA))   # 한 줄에 한 항목인 파일이라 두 줄만 바꾼다
     for n,l in enumerate(L):
         for id_,name,c,r_ in(('halmi','할미바위',K.SAT,26),('harabi','할아비바위',K.BAT,38)):
             if l.startswith('{"id": "%s"'%id_): L[n]=json.dumps({'id':id_,'name':name,'make':id_,'args':{},'r':r_,'turn':-90,'flat':0,'z':0.,'clear':False,'lat':round(LA+c[1]/110574,7),'lon':round(LO+c[0]/k,7)},ensure_ascii=False)+(',' if l.endswith(',') else '')
     open('landmarks.json','w').write('\n'.join(L))
-    D_=dict(name='꽃지해수욕장',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],skip=[],halls={},extra=[],zones=[[[330,-300],[336,-300],[336,-294],[330,-294]]],pins=pins,lawn=[],slab=[],woods=[],trees=tr,works=works); save('꽃지해수욕장','kkotji',D_)
-    site(S_,main='halmi',view=[52.,92.,27.,-150.,22.,4.],infill=False,hill=True,ebb=True,coast=[rr(s.exterior.coords[:-1]) for s in sea])
+    D_=dict(name='꽃지해수욕장',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],skip=[],halls={},extra=[],zones=[[[330,-300],[336,-300],[336,-294],[330,-294]]],pins=pins,lawn=[],slab=[],woods=[],trees=[],works=works); save('꽃지해수욕장','kkotji',D_)
+    site(S_,main='halmi',view=[52.,92.,27.,-150.,22.,4.],infill=False,hill=True,ebb=True,silt=.8,lay=[[[[-900.,-2600.],[2600.,-2600.],[2600.,2600.],[-900.,2600.]],99,0]],coast=[rr(s.exterior.coords[:-1]) for s in sea])
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]

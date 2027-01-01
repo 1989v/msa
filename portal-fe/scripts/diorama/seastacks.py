@@ -12,6 +12,8 @@ from kit import *
 from parts import I
 from sights import rod,pt
 from coast import block
+from garden import tube
+from seafront import quad
 A_=lambda q:np.asarray(q,float)
 near_=lambda q:np.c_[-450+.604*A_(q)[...,0],450-.6*A_(q)[...,1]]             # picture of the whole bay, pixel to metre
 reef_=lambda q:np.c_[-360+.30667*A_(q)[...,0],200-.30457*A_(q)[...,1]]       # picture of the reef
@@ -31,15 +33,23 @@ OPEN=near_([(740,1496),(690,1330),(620,1120),(560,980),(470,960),(330,930),(200,
 RING=Polygon(np.r_[LAND,OPEN]).buffer(0)
 BOXES=[(-352.,-240.),(-240.,-150.),(-150.,-22.)]; LOW,HIGH=-90.,136.   # pieces of the reef that carry fine detail
 NORTH=near_([(570,455),(640,440),(700,430),(790,408),(850,404),(800,432),(740,466),(690,497),(640,497),(600,482)]); WEED=near_([(290,335),(420,235),(520,200),(680,190),(760,240),(900,262),(905,330),(800,372),(600,385),(420,390),(320,392)])   # stones and weed on the flats towards the harbour
-RIDGED=reef_([(250,640),(330,590),(420,560),(520,520),(620,500),(700,500),(760,520),(810,560),(780,620),(800,670),(900,680),(1000,700),(1000,722),(900,765),(800,805),(700,842),(600,870),(480,900),(330,830),(300,720)]); WORN=reef_([(70,420),(160,390),(290,340),(330,420),(330,520),(300,560),(170,600),(90,560)]); KNOLL=reef_([(700,400),(830,386),(925,402),(930,440),(860,452),(760,446)])
+RIDGED=reef_([(250,640),(330,590),(420,560),(520,520),(620,500),(700,500),(760,520),(800,560),(800,600),(850,640),(940,640),(1030,640),(1045,660),(1010,715),(900,765),(800,805),(700,842),(600,870),(480,900),(330,830),(300,720)]); WORN=reef_([(70,420),(160,390),(290,340),(330,420),(330,520),(300,560),(170,600),(90,560)]); KNOLL=reef_([(700,400),(830,386),(925,402),(930,440),(860,452),(760,446)])
+CREEK=near_([(1393,40),(1313,133),(1267,200),(1227,280),(1140,303),(1047,307),(987,333),(893,363),(727,383),(560,407),(400,402),(332,455),(262,452),(215,440)]); CREEKZ=A_([1.9,1.75,1.65,1.55,1.4,1.3,1.2,1.05,.75,.5,.25,.1,.05,.0])   # the stream that runs out of the harbour, and the height of its water
 def noise(seed,n=128): r=np.random.default_rng(seed); w=gaussian_filter(r.normal(size=(n,n)),1.3,mode='wrap'); return w/w.std()
 _W=[noise(k) for k in range(6)]
 def wave(x,y,k,i=0): return map_coordinates(_W[i],[(A_(x)/k+17*i)%128,(A_(y)/k+31*i)%128],order=1,mode='grid-wrap')
+def creek(step=6.):
+    """middle line of the stream, the height of its water and half its width"""
+    from scipy.ndimage import gaussian_filter1d as soft
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(CREEK,axis=0),axis=1))]; u=np.linspace(0,s[-1],int(s[-1]/step)); return soft(np.c_[np.interp(u,s,CREEK[:,0]),np.interp(u,s,CREEK[:,1])],3.,axis=0,mode='nearest'),np.interp(u,s,CREEKZ),5.5+2.2*wave(u,0*u,40.,2)
+def dig(Z,q):
+    """the bed the stream has cut into the sand, a little deeper than its water"""
+    c,h,w=creek(); d,i=cKDTree(c).query(q); k=np.clip(1-(d/(w[i]*1.9))**2,0,1).reshape(Z.shape); return Z*(1-k)+np.minimum(Z,(h[i]-.45).reshape(Z.shape))*k
 @lru_cache(1)
 def field():
     """grids of 3 m: height of the flats without beds, distance across the beds, share of ridged rock, distance inside the reef"""
     from scipy.interpolate import RBFInterpolator; from scipy.sparse import coo_matrix; from scipy.sparse.linalg import lsqr
-    ax,ay=np.arange(-456,457,3.),np.arange(-456,457,3.); X,Y=np.meshgrid(ax,ay,indexing='ij'); q=np.c_[X.ravel(),Y.ravel()]; Z=RBFInterpolator(TOPS[:,:2],TOPS[:,2],kernel='thin_plate_spline',smoothing=.6,neighbors=28)(q).reshape(X.shape); Z=gaussian_filter(Z,.8)
+    ax,ay=np.arange(-456,457,3.),np.arange(-456,457,3.); X,Y=np.meshgrid(ax,ay,indexing='ij'); q=np.c_[X.ravel(),Y.ravel()]; Z=RBFInterpolator(TOPS[:,:2],TOPS[:,2],kernel='thin_plate_spline',smoothing=.6,neighbors=28)(q).reshape(X.shape); Z=gaussian_filter(Z,.8); Z=dig(Z,q)
     m,D=[],[]
     for l in BEDS:
         s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))]; u=np.arange(0,s[-1],4.); p=np.c_[np.interp(u,s,l[:,0]),np.interp(u,s,l[:,1])]; d=np.gradient(p,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; m.append(p); D.append(d)
@@ -49,7 +59,7 @@ def field():
         g=(n[:-1,:,0]+n[1:,:,0])/2 if j==0 else (n[:,:-1,1]+n[:,1:,1])/2; c0=p.size; rr=np.arange(t,t+c0); r+=[rr,rr]; c+=[p.ravel(),o.ravel()]; v+=[np.full(c0,-1/6.),np.full(c0,1/6.)]; y.append(g.ravel()); t+=c0
     r+=[np.array([t])]; c+=[np.array([0])]; v+=[np.array([1.])]; y.append(np.array([0.])); s=lsqr(coo_matrix((np.concatenate(v),(np.concatenate(r),np.concatenate(c))),shape=(t+1,a*b)).tocsr(),np.concatenate(y),iter_lim=4000)[0].reshape(a,b); s-=s.mean()
     P=points(q); ins=lambda g,f:np.where(contains_xy(Polygon(g).buffer(0),q[:,0],q[:,1]),1,-1)*distance(Polygon(g).exterior,P); sh=lambda d_,w_:np.clip(.5+d_/w_,0,1)
-    R=np.maximum(ins(REEF,0),ins(NORTH,0)).reshape(X.shape); G_=gaussian_filter(sh(ins(WEED,0),30.).reshape(X.shape),1.); K=np.maximum.reduce([sh(ins(RIDGED,0),16.),.75*sh(ins(WORN,0),14.),.7*sh(ins(KNOLL,0),8.)]).reshape(X.shape)
+    R=np.maximum(ins(REEF,0),ins(NORTH,0)).reshape(X.shape); G_=gaussian_filter(sh(ins(WEED,0),30.).reshape(X.shape),1.); K=np.maximum.reduce([sh(ins(RIDGED,0),16.),.92*sh(ins(WORN,0),14.),.7*sh(ins(KNOLL,0),8.),.34*sh(ins(REEF,0)-3.,8.)]).reshape(X.shape)
     return dict(ax=ax,Z=Z,R=R,G=G_,K=gaussian_filter(K,.7),gx=gx,gy=gy,s=s)
 def at_(G,x,y,x0=-456.,y0=-456.,d=3.): return map_coordinates(G,[(A_(x)-x0)/d,(A_(y)-y0)/d],order=1,mode='nearest')
 def across(x,y): f=field(); return map_coordinates(f['s'],[(A_(x)+372)/6,(A_(y)+114)/6],order=1,mode='nearest')
@@ -57,14 +67,21 @@ def across(x,y): f=field(); return map_coordinates(f['s'],[(A_(x)+372)/6,(A_(y)+
 def beds():
     """profile across the beds: place, height from 0 to 1. Each bed climbs slowly and breaks off on its seaward side"""
     r=np.random.default_rng(8); s=-170.; P=[]
-    while s<170.: w=r.uniform(2.6,7.2); h=r.uniform(.35,1.) if r.random()<.72 else r.uniform(.05,.3); P+=[(s,0.),(s+w*r.uniform(.10,.22),h),(s+w*r.uniform(.40,.62),h*r.uniform(.55,.95))]; s+=w
+    while s<170.: w=r.uniform(2.,4.) if r.random()<.45 else r.uniform(4.,8.5); h=r.uniform(.35,1.) if r.random()<.72 else r.uniform(.05,.3); P+=[(s,0.),(s+w*r.uniform(.10,.22),h),(s+w*r.uniform(.40,.62),h*r.uniform(.55,.95))]; s+=w
     return A_(P)
+@lru_cache(1)
+def masses():
+    """beds so hard that a whole band of bare, broken rock is left of them: first and last metre across the beds"""
+    b=beds()[::3,0]; r=np.random.default_rng(4); w=np.diff(b); i=np.flatnonzero((w>3.4)&(r.random(len(w))<.62)); return np.c_[b[i]+.10*w[i],b[i]+.92*w[i]]
+def massive(x,y,s):
+    """how much of a place belongs to such a band, from 0 to 1. A band ends and starts again along its run"""
+    m=masses(); return np.clip(np.minimum(s[:,None]-m[None,:,0],m[None,:,1]-s[:,None]).max(1)/.5+.5,0,1)*np.clip(.5+1.5*(wave(x+1.7*s,y-2.3*s,12.,1)+.15)+.5*wave(x,y,3.5,2),0,1)
 def shape(x,y):
     """height, way across the beds, and what lies there: -1 broken shells, 0 sand, 1 stones, 2 bare rock"""
     f=field(); x,y=np.ravel(x),np.ravel(y); z=at_(f['Z'],x,y); R=at_(f['R'],x,y); K=at_(f['K'],x,y); s=across(x,y)+.9*wave(x,y,9.,0)+.35*wave(x,y,3.,1); b=beds(); h=np.interp(s,b[:,0],b[:,1]); l=np.clip(.62+.42*wave(x,y,11.,2)+.22*wave(x,y,4.,3),0.,1.25)   # a bed is broken along its run
-    low=np.clip((z+.2)/1.4,.35,1.); up=K*h*l*low; z=z+.95*up-.16*K*low+np.clip(R/8,0,1)*(.10*wave(x,y,5.,4)+.05*wave(x,y,2.2,5))
-    k=np.clip(.5+(R+2.2*wave(x,y,8.,1)+1.2*wave(x,y,3.,2))/7.,0,1)+np.clip(K*(.62+1.3*h*l)-.34+.26*wave(x,y,7.,3),0,1)*np.clip(R/4,0,1); k=np.maximum(k,at_(f['G'],x,y)*np.clip(.34+.42*wave(x,y,13.,5)+.22*wave(x,y,4.,0),0,1))
-    d=distance(LineString(PATH),points(np.c_[x,y])); w=1.9+.5*wave(x,y,7.,4); on=np.clip((w+.8-d)/1.2,0,1); k=k*(1-on)-on; z=np.where(d<w+1,z+.08*on,z)
+    low=np.clip((z+.9)/1.7,.35,1.); ms=massive(x,y,s)*np.clip(K*1.9-.55,0,1); rug=np.clip(1.+.34*wave(x,y,2.6,5)+.2*wave(x,y,1.3,1),.3,1.8); up=K*h*l*low*rug+.42*ms*low*rug; z=z+1.55*up-.34*K*low+np.clip(R/8,0,1)*(.12*wave(x,y,5.,4)+.05*wave(x,y,2.2,5))
+    k=np.clip(.5+(R+2.2*wave(x,y,8.,1)+1.2*wave(x,y,3.,2))/7.,0,1)+np.clip(np.maximum(K*(.62+1.3*h*l)-.44+.26*wave(x,y,7.,3),1.3*ms),0,1)*np.clip(R/4,0,1); k=np.maximum(k,at_(f['G'],x,y)*np.clip(.34+.42*wave(x,y,13.,5)+.22*wave(x,y,4.,0),0,1))
+    d=distance(LineString(PATH),points(np.c_[x,y])); w=np.interp(x,[-195,-140,-60,40],[.7,.9,1.3,1.5])+.55*wave(x,y,7.,4); on=np.clip((w+.7-d)/1.2,0,1)*np.clip(.95+.35*wave(x,y,5.,2),0,1); k=k*(1-on)-on; z=np.where(d<w+1,z-.5*up*on+.06*on,z)
     return z,s,k
 def scatter(P,cell,seed,snap=False):
     """points spread evenly over an area, pulled on to the edges of the beds where they lie close"""
@@ -93,17 +110,27 @@ def tideflat(piece=0,at=(0.,0.),stones=True):
         S=H.Scene(); g=S.g('b')
         if piece==3:
             if not lite: out.append(None); continue
-            for i,P in enumerate(rest): sheet(g,P,scatter(P.buffer(-2.),9.,40+i),rim_of(P,4.),0)
+            u=np.arange(0,LineString(PATH).length,2.2); c=np.array([LineString(PATH).interpolate(v).coords[0] for v in u]); n=np.gradient(c,axis=0); n=np.c_[-n[:,1],n[:,0]]/np.linalg.norm(n,axis=1)[:,None]; fine=np.concatenate([c+n*o for o in(-9.,-5.5,-3.2,-2.,-1.,0.,1.,2.,3.2,5.5,9.)]); b,_,w=creek(5.); m=np.gradient(b,axis=0); m=np.c_[-m[:,1],m[:,0]]/np.linalg.norm(m,axis=1)[:,None]; fine=np.r_[fine,np.concatenate([b+m*(w*o)[:,None] for o in(-1.9,-1.,0.,1.,1.9)])]
+            for i,P in enumerate(rest): q=scatter(P.buffer(-2.),9.,40+i); near=scatter(P.buffer(-2.),3.4,60+i); R=at_(field()['R'],*near.T); near=near[(R>-9)&(R<14)]; f=fine[contains_xy(P.buffer(-1.5),*fine.T)]; q=q[cKDTree(np.r_[f,near,[[1e5,1e5]]]).query(q)[0]>4.]; near=near[cKDTree(np.r_[f,[[1e5,1e5]]]).query(near)[0]>1.8]; sheet(g,P,np.r_[q,near,f],rim_of(P,4.),0)
         else:
             P=B[piece]; K=field(); hard=scatter(P.buffer(-.8),2.9 if lite else 1.3,7,True); w=at_(K['K'],*hard.T); R=at_(K['R'],*hard.T); r=np.random.default_rng(3); keep=r.random(len(hard))<np.where(w>.12,1.,np.where(R>-3,.42 if not lite else .6,.10 if not lite else .25)); sheet(g,P,hard[keep],rim_of(P,4.))
-            if stones: pebbles(S,P,lite,piece)
+            if stones: pebbles(S,P,lite,piece); ribs(S,P,lite)
         out.append(S)
     return home((out[0],out[1],[]),(*at,0.))
+def ribs(S,P,lite):
+    """what the sea has left of each bed along its crest: a row of slabs, tipped the way the bed dips"""
+    r=np.random.default_rng(17); n=5; b=beds(); top,ht=b[1::3,0],b[1::3,1]; q=scatter(P,3.1 if lite else 1.75,19); s=shape(*q.T)[1]; e=.3; g=np.c_[across(q[:,0]+e,q[:,1])-across(q[:,0]-e,q[:,1]),across(q[:,0],q[:,1]+e)-across(q[:,0],q[:,1]-e)]/(2*e); i=np.abs(s[:,None]-top[None]).argmin(1); d=top[i]-s; q=q+g*(d/np.maximum((g**2).sum(1),.3))[:,None]; z,_,k=shape(*q.T); f=field(); K=at_(f['K'],*q.T); w=K*ht[i]; ok=(np.abs(d)<(2.2 if lite else 1.3))&(w*(.55+.9*r.random(len(q)))>.27)&(k>.9)&(at_(f['R'],*q.T)>-3)
+    for v in range(n): m=M(); a=np.random.default_rng(30+v); V,t=block(a,1.,(1.,.62,.72)); m.add(V,t,[np.c_[V[list(c)][:,1]*.5+v*3.1,np.full(3,2.)] for c in t],I['reefbed'],0.); S.lib[f'rib{v}']=('m',m)
+    L=[[] for _ in range(n)]; a=scatter(P,2.9 if lite else 1.55,23); sa=shape(*a.T)[1]; ka=at_(f['K'],*a.T); ma=massive(*a.T,sa)*np.clip(ka*1.9-.55,0,1)*(at_(f['R'],*a.T)>0); a=a[ma>.45]; az=shape(*a.T)[0]; ga=np.c_[across(a[:,0]+e,a[:,1])-across(a[:,0]-e,a[:,1]),across(a[:,0],a[:,1]+e)-across(a[:,0],a[:,1]-e)]
+    for j,(p,h) in enumerate(zip(a,az)): l=(.8+1.1*r.random()**1.6)*(1.6 if lite else 1.); L[j%n].append(T((*p,h+.12*l),rz=np.arctan2(ga[j,0],-ga[j,1])+r.normal()*.38,rx=.35+r.normal()*.4,s=(l,l*r.uniform(.55,.95),l*r.uniform(.45,1.))))
+    q=q+(g/np.maximum(np.linalg.norm(g,axis=1),.3)[:,None])*r.normal(size=len(q))[:,None]*.38; z=shape(*q.T)[0]
+    for j in np.flatnonzero(ok): h=np.clip(w[j],.25,1.)*r.uniform(.75,1.25); l=r.uniform(1.1,2.5)*(1.45 if lite else 1.); L[j%n].append(T((*q[j],z[j]+.10*h),rz=np.arctan2(g[j,0],-g[j,1])+r.normal()*.14,rx=.42+r.normal()*.16,s=(l,r.uniform(.8,1.5)*(1.2 if lite else 1.),h*1.35)))
+    for v,t in enumerate(L): t and S.put(f'rib{v}',t)
 def pebbles(S,P,lite,seed):
     """loose stones on the reef, the large ones seen from afar as well"""
     r=np.random.default_rng(90+seed); n=5; f=field()
     for v in range(n): m=M(); q=np.random.default_rng(v); V,t=block(q,1.,(1.,.8,.55)); m.add(V,t,[np.array([[.0,1.4]]*3)]*len(t),I['reefbed'],0.); S.lib[f'peb{v}']=('m',m)
-    x0,y0,x1,y1=P.bounds; c=int(P.area/(60 if lite else 9)); q=np.c_[r.uniform(x0,x1,c),r.uniform(y0,y1,c)]; q=q[contains_xy(P,*q.T)]; z,_,k=shape(*q.T); R=at_(f['R'],*q.T); ok=(k>.55)&(z>.1)&(R>1.); q,z=q[ok],z[ok]; s=(.55 if not lite else 1.0)+1.3*r.random(len(q))**4; L=[[] for _ in range(n)]
+    x0,y0,x1,y1=P.bounds; c=int(P.area/(70 if lite else 11)); q=np.c_[r.uniform(x0,x1,c),r.uniform(y0,y1,c)]; q=q[contains_xy(P,*q.T)]; z,_,k=shape(*q.T); R=at_(f['R'],*q.T); ok=(k>.55)&(z>.1)&(R>1.); q,z=q[ok],z[ok]; s=(.38 if not lite else .9)+1.3*r.random(len(q))**6; L=[[] for _ in range(n)]
     for i,(p,h,e) in enumerate(zip(q,z,s)): L[i%n].append(T((*p,h+.05*e),rz=r.random()*6.28,rx=r.normal()*.25,s=(e,e*r.uniform(.7,1.),e*r.uniform(.5,.9))))
     for v,t in enumerate(L): t and S.put(f'peb{v}',t)
 def home(r,at):
@@ -135,6 +162,16 @@ def crag_(g,rows,turn,at,cell,mat,chip,tone,fresh,p=2.9,top=True,seed=3,count=20
 def needle(m,c,o_,k,r,sp,mat='blackpine'):
     d=unit_(r.normal(size=3)); d[2]=abs(d[2]); o=c+d*sp*r.uniform(.45,1.); u=unit_(d*.8+o_); v=unit_(np.cross(u,r.normal(size=3))); k=k*r.uniform(.75,1.25)
     for w in(v,np.cross(u,v)): w=w*k*.62; e=u*k; m.add([o-e*.5-w,o+e*1.5-w,o+e*1.5+w,o-e*.5+w],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.25+.75*float(r.random()))
+def mound(m,c,rad,n,size,mat,r,low=.04):
+    """a rounded mass of leaves: cards that face outwards, darker underneath"""
+    for _ in range(n): d=unit_(r.normal(size=3)+[0,0,.35]); o=A_(c)+d*A_(rad)*r.uniform(.62,1.); w=unit_(d+r.normal(size=3)*.45); u=unit_(np.cross(w,r.normal(size=3))); v=np.cross(w,u); k=size*r.uniform(.75,1.3); m.add([o-u*k-v*k,o+u*k-v*k,o+u*k+v*k,o-u*k+v*k],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],float(np.clip(low+(.25+.27*d[2])*r.uniform(.4,1.5),0,.99)))
+def thicket(S,fine):
+    """what grows on the two rocks: three kinds of bush, a metre in reach, and three pines, a metre tall"""
+    for v,mat in enumerate(('boxsprig','boxsprig','blackpine')): m=M(); mound(m,(0,0,0),(1.,1.,.72),112 if fine else 17,.165 if fine else .42,mat,np.random.default_rng(80+v)); S.lib[f'bush{v}']=('m',m)
+    for v in range(3):
+        m=M(); r=np.random.default_rng(90+v); lean=A_([.10*np.cos(v*2.),.10*np.sin(v*2.),0]); rod(m,(0,0,-.12),tuple(lean*.8+[0,0,.72]),.022,'bark',5 if fine else 3)
+        for i in range(6): z=.42+.54*(i+.4)/6; a=i*2.4+v; w=.30*(1.18-z)*r.uniform(.85,1.2)+.05; c=lean*z+[np.cos(a)*w*.95,np.sin(a)*w*.95,z]; mound(m,c,(w*.95,w*.95,w*.52),26 if fine else 5,.060 if fine else .125,'blackpine',r,.05)
+        S.lib[f'wp{v}']=('m',m)
 def cliffpine(S,fine,name,v,seed=2):
     """a pine bent by the wind: the trunk leaves the rock sideways along +x, flat plates of needles sit one above another at the ends of its limbs. The size given to a copy is the reach of the tree in metres"""
     from sights import branch
@@ -144,7 +181,7 @@ def cliffpine(S,fine,name,v,seed=2):
         for _ in range(int((62 if fine else 10)*(w/.15)**2)): b=r.uniform(0,6.283); k=np.sqrt(r.random()); needle(m,e+[np.cos(b)*k*w*1.25,np.sin(b)*k*w,.030*(1-k*k)*r.random()],A_([np.cos(b)*.45,np.sin(b)*.45,.75]),.036 if fine else .080,r,A_([.010,.010,.006]))
     S.lib[name]=('m',m)
 # reach of the small rock at each height over its foot: towards the land, towards the sea, north, south. Axis points to the land; long side from the picture taken on its north side, short side from the beach
-SMALL=[(-1.2,18.2,18.6,9.2,9.6),(0.,17.6,17.9,8.0,8.6),(1.2,16.9,17.2,7.0,7.5),(2.4,16.5,16.9,6.5,7.0),(5.,16.3,16.5,6.3,6.6),(8.,15.9,14.8,6.0,6.3),(9.6,15.0,12.2,5.6,6.1),(11.6,13.6,9.6,4.8,5.9),(13.4,12.2,6.6,3.5,5.5),(15.2,10.7,3.4,2.0,4.9),(16.6,9.0,.6,.6,4.3),(17.8,7.4,-1.2,-.7,3.8),(18.8,5.8,-2.4,-1.6,3.3),(19.3,5.0,-3.2,-2.0,2.9)]
+SMALL=[(-1.2,18.2,18.6,8.2,8.6),(0.,17.6,17.9,7.1,7.6),(1.2,16.9,17.2,6.2,6.6),(2.4,16.5,16.9,5.7,6.1),(5.,16.3,16.5,5.5,5.6),(8.,15.9,14.8,5.3,5.3),(9.6,15.0,12.2,5.1,5.1),(11.6,13.6,9.6,4.7,4.8),(13.4,12.2,6.6,4.1,4.5),(15.2,10.7,3.4,3.4,4.1),(16.6,9.0,.6,2.5,3.6),(17.8,7.4,-1.2,1.5,3.2),(18.8,5.8,-2.4,.6,2.8),(19.3,5.0,-3.2,.2,2.4)]
 SAT=(-98.2,6.6,2.9); SAX=19.6   # middle of its foot, heading of its long axis
 def facet(g,P,count,mat,uv,loop=True):
     """a finely broken face drawn with few triangles: flat parts grow together and the edges between them stay sharp. uv: what the shader is told, asked at each corner that is left"""
@@ -181,13 +218,24 @@ def halmi():
         for v in range(3):
             mm=M(); q=np.random.default_rng(70+v); [needle(mm,q.normal(size=3)*[.34,.34,.18],A_([0,0,.9]),.20 if fine else .34,q,A_([.05,.05,.03]),'boxsprig') for _ in range(46 if fine else 9)]; S.lib[f'tuft{v}']=('m',mm)
         S.put('tuft0',[T(tuple(onrock(W,P,z,b)),rz=i*1.1,s=(s_,)*3) for i,(z,b,s_) in enumerate(((4.6,-28,1.5),(4.1,-20,1.2),(9.,-5,1.1),(11.2,12,1.2),(12.8,-10,1.),(7.6,5,.9),(13.6,70,1.1),(10.,90,1.),(6.2,-60,1.1),(11.,-120,1.2)))]); S.put('tuft1',[T(tuple(onrock(W,P,z,b)),rz=i*.7,s=(s_,)*3) for i,(z,b,s_) in enumerate(((5.,-35,1.3),(10.4,-15,1.),(14.6,40,1.1),(15.6,10,.9),(8.8,-45,1.),(12.,140,1.1)))])
+        thicket(S,fine); r=np.random.default_rng(14); X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
+        for z in np.arange(8.,19.,1.45):
+            for b in np.arange(-150,20,17.):
+                if r.random()>np.interp(z,[8,11,14,18.5],[.18,.42,.80,.95])*np.interp(b,[-150,-115,-40,20],[.35,1,1,.35]): continue
+                p=onrock(W,P,z+r.uniform(-.6,.6),b+r.uniform(-7,7)); s_=r.uniform(.7,1.25); X[r.choice(3,p=(.5,.4,.1))].append(T((*p[:2],p[2]+.1),rz=r.random()*6.28,s=(s_,s_,s_*.85)))
+        for z,b,l in((18.9,-60,4.4),(18.4,-110,4.8),(17.6,-150,4.2),(16.2,-70,3.8),(15.2,-110,4.2),(18.6,30,3.4),(14.4,-50,3.4),(12.6,-95,3.6),(13.2,-135,3.4)): p=onrock(W,P,z,b); Y[int(z*7)%3].append(T((*p[:2],p[2]-.25),rz=b,s=(l,)*3))
+        for v in range(3): X[v] and S.put(f'bush{v}',X[v]); Y[v] and S.put(f'wp{v}',Y[v])
         out.append(S)
     return home((out[0],out[1],[pt('halmi',SAT[0]+3.4,SAT[1]-1.3,24.)]),(SAT[0],SAT[1],0.))
 # foot of the large rock, read from the reef picture and moved back by the lean of that picture
 BIG=reef_([(343,478),(350,440),(368,402),(398,384),(440,378),(482,390),(516,406),(540,434),(552,462),(545,488),(520,506),(494,520),(460,528),(424,522),(404,530),(374,514),(352,500)]); BAT=(-223.,58.4,2.9)
+@lru_cache(1)
+def girth():
+    """reach of the large rock from its middle, by heading"""
+    a=np.radians(np.arange(-180,181,4.)); c=A_(BAT[:2]); e=Polygon(BIG).buffer(0).exterior; return np.degrees(a),gaussian_filter(np.array([max(np.hypot(*(A_(p)-c)) for p in np.concatenate([np.array(g.coords) for g in getattr(h,'geoms',[h])])) for h in(e.intersection(LineString([c,c+60*A_([np.cos(b),np.sin(b)])])) for b in a)]),1.,mode='wrap')
 def dome(x,y):
     """height of the large rock's own ground over its foot, under the wood"""
-    c=A_(BAT[:2]); d=np.hypot(A_(x)-c[0]-1.5,(A_(y)-c[1]+.5)*1.06); return np.interp(d,[0,4,9,14,19,23.5,27.5],[24.8,24.2,21.4,16.8,11.4,7.2,5.2])
+    c=A_(BAT[:2]); u,v=A_(x)-c[0],A_(y)-c[1]; d=np.hypot(u,v)/np.interp(np.degrees(np.arctan2(v,u)),*girth()); return np.interp(d,[0,.15,.33,.51,.69,.85,1.],[24.8,24.2,21.4,17.2,12.4,8.6,6.2])
 def harabi():
     """the large rock: grey stone with upright joints at its foot, a patch of ochre on the landward side and a wood that covers the rest down to the cliff"""
     from shapely.geometry import LinearRing
@@ -203,13 +251,12 @@ def harabi():
         m=9 if fine else 5; U=[]; keep=np.r_[np.arange(0,len(q)-1,4),len(q)-1]
         for i in range(m+1): f=i/m; xy=R_[-1,:,:2]*(1-f)+c*f; z=BAT[2]+dome(*xy.T); z=np.where(i==0,R_[-1,:,2],np.maximum(z,0)+.5*wave(xy[:,0],xy[:,1],4.,2)*(f<.95)); U.append(np.c_[xy,z])
         grid(g,np.stack(U)[:,keep],I['duff'],smooth=True,rnd=.4,flip=True)
-        # bushes hang over the top of the cliff
-        for v in range(3):
-            mm=M(); r=np.random.default_rng(80+v); [needle(mm,unit_(r.normal(size=3))*[1.,1.,.62]*r.random()**.4,unit_(r.normal(size=3))*.5+[0,0,.5],.24 if fine else .48,r,A_([.05,.05,.03]),'boxsprig') for _ in range(150 if fine else 22)]; S.lib[f'bush{v}']=('m',mm)
-        r=np.random.default_rng(9); X=[[] for _ in range(3)]
-        for i in range(0,len(q)-1,int(1.9/cell)):
-            for back in(.2,2.6,5.2): p=R_[-1,i,:2]-o[i]*(back+r.uniform(-.6,.6)); s_=r.uniform(1.2,2.1)*(1.15 if back>1 else 1.); z=BAT[2]+float(dome(*p)) if back>1 else R_[-1,i,2]; r.random()<.9 and X[r.integers(3)].append(T((p[0]+r.normal()*.4,p[1]+r.normal()*.4,z+.35*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
-        for v,t_ in enumerate(X): S.put(f'bush{v}',t_)
+        # bushes cover the slope and hang over the top of the cliff, pines stand over them
+        thicket(S,fine); r=np.random.default_rng(9); X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
+        for i in range(0,len(q)-1,int(2.1/cell)): p=R_[-1,i,:2]-o[i]*r.uniform(-.1,.7); s_=r.uniform(1.1,1.9); r.random()<.92 and X[r.choice(3,p=(.28,.27,.45))].append(T((*p,R_[-1,i,2]+.25*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.15))))
+        for p in scatter(P.buffer(-2.6),2.7 if fine else 3.9,31): s_=r.uniform(1.7,2.7)*(1. if fine else 1.35); X[r.choice(3,p=(.28,.27,.45))].append(T((*p,BAT[2]+float(dome(*p))+.2*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+        for p in scatter(P.buffer(-4.),5.2,33): d=np.hypot(*(p-c)); r.random()<np.interp(d,[0,14,24],[1.,.8,.35]) and Y[r.integers(3)].append(T((*p,BAT[2]+float(dome(*p))),rz=r.random()*6.28,s=(r.uniform(6.2,8.6)*np.interp(d,[0,10,24],[1.,.95,.75]),)*3))
+        for v in range(3): S.put(f'bush{v}',X[v]); S.put(f'wp{v}',Y[v])
         # blocks standing free at the seaward end of the cliff
         for v in range(4): mm=M(); V,f=block(np.random.default_rng(60+v),1.,(.8,.7,1.)); mm.add(V,f,[np.array([[.95,.12]]*3)]*len(f),I['stackrock'],0.); S.lib[f'slab{v}']=('m',mm)
         L=[[] for _ in range(4)]; r=np.random.default_rng(12)
@@ -222,4 +269,89 @@ def harabi():
         for v,t_ in enumerate(X): t_ and S.put(f'cp{v}',t_)
         out.append(S)
     return home((out[0],out[1],[pt('harabi',BAT[0],BAT[1],35.)]),(BAT[0],BAT[1],0.))
-MAKE=dict(tideflat=tideflat,halmi=halmi,harabi=harabi)
+# ------------------------------------------------------------------ the harbour side
+def both(make,*a):
+    out=[]
+    for fine in(0,1): S=H.Scene(); make(S,S.g('b'),fine,*a); out.append(S)
+    return out
+def rustarch(l=62.,deck=76.,w=3.6,foot=-6.4,top=9.6,z=10.2):
+    """arched footbridge over the harbour mouth, along x: two rust-red ribs spring from below the deck, rise past it near either end and carry it on slanting cables. z: height of the deck at its ends; foot and top: springing and crown of the ribs from there"""
+    def make(S,g,fine):
+        m='ruststeel'; n=49 if fine else 25; x=np.linspace(-l/2,l/2,n); u=2*x/l; rise=z+foot+(top-foot)*(1-u**2)**.94; zd=lambda x:z+.9*(1-(2*A_(x)/deck)**2); X=np.linspace(-deck/2,deck/2,39 if fine else 15); D=zd(X)
+        P=np.stack([np.c_[X,0*X-w/2,D],np.c_[X,0*X+w/2,D]],1); grid(g,P,I['deckwood'],smooth=False,rnd=.5,flip=False); grid(g,P-[0,0,.5],I[m],smooth=False,rnd=.3,flip=True)
+        for s in(-1,1):
+            y=s*(w/2+.75); tube(g,np.c_[x,0*x+y,rise],.44,m,10 if fine else 6); grid(g,np.stack([np.c_[X,0*X+s*w/2,D+.06],np.c_[X,0*X+s*w/2,D-.5]],1),I[m],smooth=False,rnd=.5,flip=s>0); tube(g,np.c_[X,0*X+s*(w/2-.06),D+1.2],.05,m,5)
+            if fine:
+                for h in(.3,.6,.9): tube(g,np.c_[X,0*X+s*(w/2-.06),D+h],.018,'boomyellow',3,cap=False)
+            for k in np.linspace(-deck/2,deck/2,39 if fine else 13): h=float(zd(k)); rod(g,(k,s*(w/2-.06),h),(k,s*(w/2-.06),h+1.2),.035,m,4)
+            for k in np.linspace(-17.5,17.5,8):   # two cables leave each point of the rib and part on the way down
+                a=(k,y,float(np.interp(k,x,rise))-.3)
+                for d in(-2.3,2.3): rod(g,a,(k+d,s*w/2,float(zd(k+d))),.035 if fine else .05,'steel',4)
+            for e in(-1,1): box(g,(e*(l/2+.2),y,z+foot-1.6),(3.2,2.2,4.2),0,I['tideconcrete'],.4)
+        for k in(-1,1):
+            for q in(.79,.90): a=k*q*l/2; h=float(np.interp(a,x,rise)); rod(g,(a,-w/2-.75,h),(a,w/2+.75,h),.16,m,6)
+        for e in(-1,1): box(g,(e*(deck/2+1.5),0,z/2-.2),(4.,w+2.4,z-.1),0,I['tideconcrete'],.5)
+    F,N=both(make); return F,N,[pt('kkotdari',0,-w/2-.8,z+top)]
+def rubble(S,name,rows,size,seed,mat=('stackrock',.9,.1),fine=True):
+    """broken stones thrown on a bank. rows: x, y, z of the places; each stone lies near one of them"""
+    r=np.random.default_rng(seed); L=[[] for _ in range(4)]
+    for v in range(4): m=M(); V,f=block(np.random.default_rng(seed*7+v),1.,(1.,.82,.7)); m.add(V,f,[np.array([mat[1:]]*3)]*len(f),I[mat[0]],0.); S.lib[f'{name}{v}']=('m',m)
+    for i,p in enumerate(rows): e=size*r.uniform(.65,1.35); L[i%4].append(T(tuple(p+r.normal(size=3)*[.35*size,.35*size,.10*size]),rz=r.random()*6.28,rx=r.normal()*.6,s=(e,e*r.uniform(.7,1.),e*r.uniform(.6,.95))))
+    for v,t in enumerate(L): t and S.put(f'{name}{v}',t)
+def along(line,step):
+    """points at even steps along a line and the way to its left there"""
+    q=A_(line); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; u=np.linspace(0,s[-1],max(2,int(s[-1]/step)+1)); c=np.c_[np.interp(u,s,q[:,0]),np.interp(u,s,q[:,1])]; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; return c,np.c_[-d[:,1],d[:,0]]
+MOLE=near_([(614,3),(440,150),(322,238),(262,284),(238,302)]); QUAY=near_([(251,293),(246,313),(213,345),(192,352),(168,318),(120,272),(86,243),(77,225),(80,195),(112,188),(119,190),(104,234),(150,247),(175,257),(174,268),(215,282),(240,290)]); WALLED=near_([(80,233),(108,266),(150,312),(190,350)]); BANK=near_([(75,188),(62,205),(54,225),(56,262),(78,298),(114,334),(160,364),(210,379),(236,350),(256,328)]); LAMP=near_([(208,330)])[0]
+def bangpomole(at=(0.,0.),top=7.5):
+    """the harbour mole: a road on a stone bank, a quay at its end behind a thick parapet, rough stones on the sea side and a white light at the corner"""
+    def make(S,g,fine):
+        c,n=along(MOLE,9.); o=[(-13.5,-1.),(-3.7,top),(3.7,top),(13.5,-1.)]; P=[np.c_[c+n*a,np.full(len(c),h)] for a,h in o]; side=lambda a,b:grid(g,np.stack([a,b],1),I['stackrock'],uv=np.tile(np.array([.8,.1]),(len(a),2,1)),smooth=False,rnd=0.,flip=True); side(P[0],P[1]); side(P[2],P[3]); grid(g,np.stack([P[1],P[2]],1),I['tideconcrete'],smooth=False,rnd=.5,flip=True)
+        from landmarks import prism
+        prism(g,QUAY,-1.,top,'tideconcrete'); w,m=along(WALLED,6.); sec=[(-1.5,0.),(-1.5,1.5),(1.5,1.5),(1.5,0.)]; grid(g,np.stack([np.c_[w+m*a,np.full(len(w),top+h)] for a,h in sec],1),I['cleanwhite'],smooth=False,rnd=.5,flip=True); [quad(g,[(*(w[e]+m[e]*a),top+h) for a,h in sec][::1 if e else -1],'cleanwhite') for e in(0,-1)]
+        r=np.random.default_rng(3); R=[]
+        for s in(-1,1):
+            for k in range(4 if fine else 2): q,m_=along(MOLE,2.6 if fine else 6.); f=(k+.5)/(4 if fine else 2); R.append(np.c_[q+m_*(s*(4.2+9.*f)),np.full(len(q),top-.5-(top+.3)*f)])
+        rubble(S,'bank',np.concatenate(R),1.5 if fine else 2.9,5); B,m_=along(BANK,2.4 if fine else 5.); B2,_=along(BANK,2.4 if fine else 5.); cn=QUAY.mean(0); inw=cn-B; inw/=np.linalg.norm(inw,axis=1)[:,None]; rows=5 if fine else 3; rubble(S,'arm',np.concatenate([np.c_[B+inw*(1.+9.5*k/rows),np.full(len(B),.1+(top-.1)*k/rows)] for k in range(rows+1)]),2.1 if fine else 3.6,6,('tideconcrete',0.,0.))
+        C_,_=along(BANK,6.); i_=cn-C_; i_/=np.linalg.norm(i_,axis=1)[:,None]; grid(g,np.stack([np.c_[C_-i_*1.5,0*C_[:,0]-1.2],np.c_[C_+i_*10.,0*C_[:,0]+top-.3]],1),I['stackrock'],uv=np.tile(np.array([1.,.1]),(len(C_),2,1)),smooth=False,rnd=0.,flip=True)
+        x,y=LAMP; z=top; n_=16 if fine else 8; lathe(g,[(2.4,z),(2.4,z+.8),(1.25,z+.8),(1.02,z+6.6),(1.5,z+6.9),(1.5,z+7.1),(.0,z+7.1)],n_,I['cleanwhite'],c=(x,y,0),smooth=False,rnd=.7); lathe(g,[(.62,z+7.1),(.62,z+8.2)],8,I['glass'],c=(x,y,0),smooth=False); lathe(g,[(.85,z+8.2),(.7,z+8.45),(.05,z+8.9)],n_,I['cleanwhite'],c=(x,y,0))
+        if fine: a=np.linspace(0,2*np.pi,13); tube(g,np.c_[x+np.cos(a)*1.42,y+np.sin(a)*1.42,0*a+z+8.05],.03,'cleanwhite',4); [rod(g,(x+np.cos(t)*1.42,y+np.sin(t)*1.42,z+7.1),(x+np.cos(t)*1.42,y+np.sin(t)*1.42,z+8.05),.025,'cleanwhite',4) for t in a[:-1]]
+    F,N=both(make); return home((F,N,[]),(*at,0.))
+def farreef(red=(38.,22.)):
+    """a low reef off the shore that the sea covers at high water, with a red beacon on a round base. Round its own middle"""
+    def make(S,g,fine):
+        r=np.random.default_rng(8); n=34; a=np.linspace(-1,1,n); X,Y=np.meshgrid(a*82,a*58,indexing='ij'); d=np.hypot(X/76,Y/50)+.16*wave(X,Y,22.,3)+.10*wave(X,Y,9.,1); Z=np.clip(1-d,-.3,1)*4.2+.5*wave(X,Y,6.,2)*(d<1)+.35*wave(X*.3+Y,X,4.,4)*(d<1); P=np.stack([X,Y,Z-.35],2); grid(g,P,I['reefbed'],uv=np.stack([(X*.5+Y*.85)/2,np.full(X.shape,2.)],2),smooth=True,rnd=0.,flip=False)
+        q=np.c_[r.uniform(-70,70,900),r.uniform(-48,48,900)]; i=np.round((q/[82,58]+1)/2*(n-1)).astype(int); z=P[i[:,0],i[:,1],2]; k=z>.25; rubble(S,'skerry',np.c_[q,z][k][:520 if fine else 190],1.7 if fine else 2.6,4,('reefbed',0.,2.))
+        x,y=red; z=1.2; lathe(g,[(3.4,-1.),(3.2,z+2.2),(2.5,z+2.4),(2.5,z+4.),(1.3,z+4.2),(1.05,z+10.4),(1.5,z+10.7),(1.5,z+10.9),(0.,z+10.9)],14 if fine else 8,I['postred'],c=(x,y,0),smooth=False,rnd=.6); lathe(g,[(.6,z+10.9),(.6,z+12.),(.05,z+12.7)],8,I['postred'],c=(x,y,0),smooth=False,rnd=.5)
+    return both(make)[0],None,[]
+DECK=near_([(1030,500),(1005,515),(985,535),(970,560),(972,580),(975,595),(960,602),(948,610),(950,620),(958,632),(955,648),(946,662),(947,675),(960,687),(975,698),(985,720),(997,755),(1010,780),(1030,800),(1038,800),(1030,770),(1015,740),(1005,700),(1000,660),(1000,610),(1010,570),(1030,535),(1050,515),(1040,503)]); BASINS=[near_(q) for q in([(953,607),(975,605),(977,618),(965,625),(955,620)],[(950,672),(962,655),(977,650),(980,690),(965,688),(952,680)])]; ISLES=near_([(1014,527),(1003,548),(996,566),(992,668),(1003,706),(1012,733),(1022,764)])
+WALLS=[near_(q) for q in([(795,232),(856,196),(907,160),(933,183),(1027,220),(1090,247),(1147,270),(1180,268),(1204,252)],[(1262,322),(1250,347),(1202,372),(1113,440),(1062,474),(1028,500)])]; TIP=near_([(632,4),(662,42),(702,100),(730,158),(764,192),(795,228)])
+def seaside(at=(0.,0.)):
+    """the made shore: a white terrace with two basins over the beach, low sea walls on either side of the harbour mouth and the stony edge of the filled ground"""
+    def make(S,g,fine):
+        from landmarks import prism
+        from shapely.geometry import Polygon as Q
+        d=Q(DECK).buffer(0); prism(g,DECK,2.5,8.,'cleanwhite')
+        for k,b in enumerate(BASINS): c=b.mean(0); prism(g,c+(b-c)*1.10,7.9,8.28,'cleanwhite'); q=b; t,_=tri(q); g.add(np.c_[q,np.full(len(q),8.31)],[[int(i) for i in(x if np.cross(q[x[1]]-q[x[0]],q[x[2]]-q[x[0]])>0 else x[::-1])] for x in t],None,I['resortpool'],.3+.3*k)
+        r=np.random.default_rng(5)
+        for p in ISLES: a=np.linspace(0,2*np.pi,11)[:-1]; e=p+np.c_[np.cos(a)*1.5,np.sin(a)*3.6]; prism(g,e,7.9,8.45,'cleanwhite','turfgrass' if 'turfgrass' in I else 'lawn')
+        edge=rim_of(Q(DECK),2.4 if fine else 6.); [rod(g,(*p,8.),(*p,9.05),.03,'satinsteel',4) for p in edge[:int(len(edge)*.58)]]; tube(g,np.c_[edge[:int(len(edge)*.58)],np.full(int(len(edge)*.58),9.05)],.035,'satinsteel',4)
+        for l in WALLS: c,n=along(l,5.); lo=shape(*c.T)[0]-1.; sec=[(-.9,None),(-.35,7.9),(.35,7.9),(.35,5.5)]; grid(g,np.stack([np.c_[c+n*a,lo if h is None else np.full(len(c),h)] for a,h in sec],1),I['tideconcrete'],smooth=False,rnd=.5,flip=False); grid(g,np.stack([np.c_[c-n*.0+n*a,lo if h is None else np.full(len(c),h)] for a,h in[(.9,None),(.35,7.9)]],1),I['tideconcrete'],smooth=False,rnd=.5,flip=True)
+        c,n=along(TIP,2.6 if fine else 5.5); rubble(S,'tip',np.concatenate([np.c_[c+n*(k*2.1-1.),7.2-k*1.35+0*c[:,0]] for k in range(5)]),1.5 if fine else 2.8,9,('tideconcrete',0.,0.))
+        b,h,w=creek(5.); m=np.gradient(b,axis=0); m=np.c_[-m[:,1],m[:,0]]/np.linalg.norm(m,axis=1)[:,None]; u=np.linspace(-1,1,5); grid(g,np.stack([np.c_[b+m*(w*1.55*k)[:,None],h] for k in u],1),I['siltwater'],uv=np.stack([np.repeat((np.arange(len(b))*.35)[:,None],5,1),np.repeat(u[None],len(b),0)],2),smooth=True,rnd=.5,flip=True)
+    F,N=both(make); return home((F,N,[]),(*at,0.))
+# roofs by the harbour, read from the satellite picture: middle, width, depth, turn, height of the eaves, roof, wall
+SHEDS=[((1197,152),27.,26.,41.,7.,'tarpblue','sheetgrey'),((1166,177),20.,13.,41.,5.5,'tarpblue','sheetgrey'),((1217,126),30.,8.,-50.,4.5,'greendk','sheetgrey'),((1073,167),19.,18.,-20.,6.5,'terracotta','wallwhite'),((1053,160),9.,16.,-20.,7.5,'cleanwhite','wallwhite'),((1037,148),11.,9.,-20.,4.,'tarpblue','wallwhite'),((943,143),25.,19.,-5.,7.5,'sheetgrey','cleanwhite'),((897,120),16.,8.,0.,3.6,'cleanwhite','cleanwhite'),((868,153),17.,15.,35.,4.,'tarpblue','wallwhite'),((1203,37),14.,10.,10.,4.,'tileorange','wallwhite'),((1223,65),15.,9.,50.,4.,'tileorange','wallwhite'),((1245,83),19.,12.,-25.,4.5,'orangered','wallwhite'),((1262,105),13.,20.,-30.,5.,'slateblue','wallwhite'),((1177,12),14.,9.,15.,4.,'tarpblue','wallwhite'),((1235,30),11.,10.,20.,5.,'sheetgrey','wallwhite'),((1277,20),12.,10.,40.,4.5,'tileblue','wallwhite'),((1113,724),48.,9.,10.,3.6,'orangered','wallwhite'),((1130,752),44.,7.,10.,3.4,'greendk','wallwhite'),((1100,772),40.,9.,15.,3.6,'orangered','wallwhite'),((1253,884),66.,9.,17.,4.6,'reddk','cleanwhite')]
+def bangpo(at=(0.,0.)):
+    """market halls, eating houses and the inn on the harbour side, and boats lying on the mud of the harbour"""
+    def make(S,g,fine):
+        for k,(c,w,d,a,h,roof,wall) in enumerate(SHEDS):
+            W=T((*near_(c)[0],7.2),rz=np.radians(a)); up=min(w,d)*.16; box(g,(0,0,h/2-1),(w,d,h+2),0,I[wall],.4+.05*(k%5),T=W); e=.5; w_,d_=w/2+e,d/2+e; f=lambda P,m:g.add(A_(P)@W[:3,:3].T+W[:3,3],[list(range(len(P)))],None,I[m],.5); f([(-w_,-d_,h),(w_,-d_,h),(w_,0,h+up),(-w_,0,h+up)],roof); f([(w_,d_,h),(-w_,d_,h),(-w_,0,h+up),(w_,0,h+up)],roof); f([(w_,-d_,h),(w_,d_,h),(w_,0,h+up)],wall); f([(-w_,d_,h),(-w_,-d_,h),(-w_,0,h+up)],wall)
+            n=max(2,int(w/4.5))
+            for s in(-1,1):
+                for i in range(n): x=-w/2+w*(i+.5)/n; y=s*(d/2+.04); q=[(x-1.3,y,.9),(x+1.3,y,.9),(x+1.3,y,min(h-.6,2.9)),(x-1.3,y,min(h-.6,2.9))]; f(q if s<0 else q[::-1],'smokeglass')
+        W=T((*near_((1130,208))[0],7.2),rz=np.radians(-26)); box(g,(0,0,4.4),(33,15,12.8),0,I['cleanwhite'],.5,T=W); box(g,(9,1,11.9),(8,7,2.6),0,I['wallwhite'],.5,T=W); box(g,(-15.4,0,5.1),(2.6,15.3,14.),0,I['tileblue'],.5,T=W)   # the inn
+        for z in(1.,4.3,7.6):
+            for s in(-1,1):
+                for i in range(7): x=-11.6+i*4.3; y=s*7.55; q=[(x-1.4,y,z),(x+1.4,y,z),(x+1.4,y,z+1.9),(x-1.4,y,z+1.9)]; g.add(A_(q if s<0 else q[::-1])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],None,I['smokeglass'],.5)
+    F,N=both(make); return home((F,N,[]),(*at,0.))
+MAKE=dict(tideflat=tideflat,halmi=halmi,harabi=harabi,rustarch=rustarch,bangpomole=bangpomole,farreef=farreef,seaside=seaside,bangpo=bangpo)
