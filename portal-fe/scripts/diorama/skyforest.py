@@ -192,21 +192,20 @@ def sky_walk(path,feet,gate=None,w=1.85,stub=()):
 CORE=[(.4918,.455)]*4   # a spot inside a leaf, so that the shaded heart of a crown shows no gaps
 def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
     """dawn redwood of an old plantation: a straight fluted trunk under a full, narrow cone of feathery twigs that point up and out. From afar the heart of the crown is a dark solid"""
-    from sights import branch
+    from namisum import fluted
     m=M(); R=np.random.default_rng(seed); z=np.array([-.3,.25,.9,2.2,6,11,16,21,24.6,tall])[::3 if lite else 1]; rr=np.interp(z,[-.3,.3,1.2,3,12,21,tall],[.50,.37,.29,.25,.165,.065,.010]); C=np.c_[np.sin(z*.21+seed)*.05,np.cos(z*.17+seed)*.05,z]
-    if lite: [rod(m,p,q,r,'redwoodbark',4) for p,q,r in zip(C[:-1],C[1:],rr)]
-    elif part!='crown': branch(m,C,rr,13,'redwoodbark',.20,seed)
+    if part!='crown': fluted(m,z,rr*[1.,1.12][not lite],seed,5 if lite else 15,flute=.26,sway=.05)
     if part=='trunk': return m
     env=lambda t:wide*np.clip((1-t)*1.24,0,1)**.96*np.interp(t,[bare,bare+.10],[.55,1.])
     if lite:
-        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.62,np.sin(a)*env(t)*.62,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
+        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.66,np.sin(a)*env(t)*.66,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
         for i,(a,b) in enumerate(zip(K[:-1],K[1:])): m.add(np.r_[a,b],[[k,(k+1)%6,6+(k+1)%6,6+k] for k in range(6)],[CORE]*6,I['redwoodtwig'],.02+.05*i)
     n=78 if lite else 108
     for i in range(n):
         t=bare+(1-bare)*((i+.5)/n)**.96*.99; a=i*2.399+R.normal()*.3; l=env(t)*R.uniform(.82,1.14); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); h=t*tall
         if lite:   # broad plumes that stand on the cone and lean out, seen from the side
             k=(.43+1.12*(1-t)**.8)*R.uniform(.85,1.2)
-            for q in(-1,1): c=o*l*.74+s_*q*l*.34*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
+            for q in(-1,1): c=o*l*.84+s_*q*l*.36*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
             continue
         up=R.uniform(.55,1.0); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; rod(m,p,e,.028*(1-t)+.007,'redwoodbark',3)
         for k in(.22,.40,.56,.72,.88,1.02):
@@ -215,7 +214,7 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
 def redwoods(at,seed=0,tall=26.,mark=False,lift=0.):
     """dawn redwoods planted in rows: [x, y, height of the foot, size]"""
     def make(lite):
-        S=H.Scene(); r=np.random.default_rng(seed+5); more={} if lite else dict(part='crown'); [S.lib.__setitem__(f'rw{seed}{v}{int(lift*100)}',('works',giant(lite,seed*3+v+2,tall,(.09,.15,.12)[v]+lift,(3.7,3.4,4.0)[v],**more))) for v in range(3)]
+        S=H.Scene(); r=np.random.default_rng(seed+5); more={} if lite else dict(part='crown'); [S.lib.__setitem__(f'rw{seed}{v}{int(lift*100)}',('works',giant(lite,seed*3+v+2,tall,(.09,.15,.12)[v]+lift,(4.3,3.9,4.6)[v],**more))) for v in range(3)]
         lite or [S.lib.__setitem__(f'bole{seed}{v}',('works',giant(False,seed*3+v+2,tall,part='trunk'))) for v in range(3)]
         for v in range(3):
             q=at[v::3]

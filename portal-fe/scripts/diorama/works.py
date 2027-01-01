@@ -496,11 +496,11 @@ def decks(S,rel,specs):
                     V=np.array([(*(c-o*(h0-.5)*lean+e0*(h0-.5)),z+h0-.5),(*(d-o*(h1-.5)*lean-e1*(h1-.5)),z+h1-.5),(*d,z),(*c,z)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0-.5),(s1,z+h1-.5),(s1,z),(s0,z)]],mat,.5); W=frame((*((c+d)/2),z+.02),(*t,0),(*-o,0),(0,0,1)); box(g,(0,.12,-.06),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
                 else: V=np.array([(*(c+o*h0*lean-e0*h0),z+h0+.15),(*(d+o*h1*lean+e1*h1),z+h1+.15),(*d,z-.3),(*c,z-.3)]); g.add(V,[[0,1,2,3]],[[(s0,z+h0),(s1,z+h1),(s1,z-.3),(s0,z-.3)]],mat,.5); W=frame((*((c+d)/2+o*(h0+h1)/2*lean),z+(h0+h1)/2+.12),(*t,0),(*-o,0),(0,0,1)); box(g,(0,-.14,0),(s1-s0+.02,.46,.28),0,I['stone'],T=W)
 def banks(S,rel,cuts,earth=False,rubble=()):
-    """dressed stone walls round every pond, island and channel, with a coping at ground level. earth: grassy slopes down to the water, and islands held by rubble. Inside the rubble zones the wall is field stone"""
+    """dressed stone walls round every pond, island and channel, with a coping at ground level. earth: grassy slopes down to the water, and islands held by rubble; 'pond': only round the shallow basins. Inside the rubble zones the wall is field stone"""
     from shapely.geometry import Polygon, Point
-    g=S.g('banks'); Z_=[Polygon(z) for z in rubble]
-    for q,hs,dp,lv,dry in cuts:
-        if earth and not dry:
+    g=S.g('banks'); Z_=[Polygon(z) for z in rubble]; bed=[(Polygon(q).buffer(.3),lv-dp) if not callable(lv) else (None,0) for q,hs,dp,lv,dry in cuts]
+    for me,(q,hs,dp,lv,dry) in enumerate(cuts):
+        if (earth is True or earth=='pond' and dp<1.5) and not dry:
             for ring,s in [(q,1)]+[(h,-1) for h in hs]:
                 ring=np.asarray(ring,float); ring=ring if area(ring)>0 else ring[::-1]; ring=np.r_[ring,ring[:1]]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ring,axis=0),axis=1))]; k=max(8,int(L[-1]/2.)); u=np.linspace(0,L[-1],k+1); p=np.c_[np.interp(u,L,ring[:,0]),np.interp(u,L,ring[:,1])]; t=np.roll(p[:-1],-1,0)-np.roll(p[:-1],1,0); t/=np.linalg.norm(t,axis=1)[:,None]; nn=np.c_[-t[:,1],t[:,0]]*s; nn=np.r_[nn,nn[:1]]; lz=np.full(k+1,float(lv)); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)
                 rows=[(-.15,top+.03),(.35,top-dp*.35),(1.0,lz-dp-.25)] if s>0 else [(-.45,top+.05),(.10,top+.08),(.22,lz-dp-.4)]
@@ -511,8 +511,13 @@ def banks(S,rel,cuts,earth=False,rubble=()):
             for i in range(n):
                 a,b=ring[i],ring[(i+1)%n]; l=np.linalg.norm(b-a)
                 if l<.05: continue
-                t=(b-a)/l; nn=np.array([-t[1],t[0]])*s; k=max(1,int(l/12)); u=np.linspace(0,1,k+1); p=a+(b-a)*u[:,None]; lz=lv(p) if callable(lv) else np.full(k+1,lv); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)+.14; o=p-nn*.02; face=np.stack([np.c_[o,lz-dp-.3],np.c_[o,top-.16]],1); uu=L+l*u
-                grid(g,face,I['fieldstone' if any(z.contains(Point((a+b)/2)) for z in Z_) else 'ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0); w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
+                over=next((h for j,(p,h) in enumerate(bed) if j!=me and p is not None and p.contains(Point((a+b)/2))),None)   # water runs on into the next basin: only the drop between the two is a wall
+                t=(b-a)/l; nn=np.array([-t[1],t[0]])*s; k=max(1,int(l/12)); u=np.linspace(0,1,k+1); p=a+(b-a)*u[:,None]; lz=lv(p) if callable(lv) else np.full(k+1,lv); top=np.maximum(rel.at(p[:,0],p[:,1]),lz)+.14 if over is None else np.full(k+1,over+.16); o=p-nn*.02
+                if over is not None and over<=lz[0]-dp+.02: L+=l; continue
+                face=np.stack([np.c_[o,lz-dp-.3],np.c_[o,top-.16]],1); uu=L+l*u; uu=uu-(L+l/2)*(uu[-1]>120)   # texture coordinates are kept within 128 m
+                grid(g,face,I['fieldstone' if any(z.contains(Point((a+b)/2)) for z in Z_) else 'ashlar'],uv=np.stack([np.stack([uu,np.full(k+1,-dp)],1),np.stack([uu,top-lz],1)],1),smooth=False,flip=s<0)
+                if over is not None: L+=l; continue
+                w0,w1=p+nn*.10,p-nn*.42; T_=lambda q_,dz:np.c_[q_,top+dz]; c_=[T_(w0,-.18),T_(w0,0),T_(w1,0),T_(w1,-.18)]; e=t*.12*0
                 for A,B in((0,1),(1,2),(2,3)): grid(g,np.stack([c_[A],c_[B]],1),I['stone'],smooth=False,flip=s<0,uv=np.stack([np.stack([uu,uu*0+A*.5],1),np.stack([uu,uu*0+A*.5+.5],1)],1))
                 L+=l
 def stack(h=3.,w=.95,mat='brickwall'):
@@ -1080,3 +1085,17 @@ def _bow(lite,line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5,sign='',sign_at=14
                 if r.random()<(.75,.6,.35,.15,0,0)[i]: b=pt_(i,j+1); g.add(np.array([a,b,pt_(i+1,j+(0 if i%2==0 else 1))])+[0,0,.1],[[0,1,2]],None,I['grass'],r.random())
     return S
 MAKE.update(brick_bow=brick_bow,cut_entry=cut_entry,rust_boards=rust_boards,taegeuk=taegeuk)
+def strewn(S,rel,q,mat='litter',cell=1.6,edge=2.6,most=.90,least=-.45,up=.085):
+    """fallen needles and leaves over the floor inside a ring, thinning out towards its outline. The cover of the ground goes along with the corners"""
+    from shapely.geometry import Polygon,Point,box as rect
+    from shapely.prepared import prep
+    A=Polygon(np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)).buffer(0); P=prep(A); B=A.boundary; m=M(); x0,y0,x1,y1=A.bounds; seen={}
+    def at(i,j):
+        if (i,j) not in seen: p=Point(i*cell,j*cell); seen[i,j]=(least+(most-least)*min(B.distance(p)/edge,1.)) if P.contains(p) else least
+        return seen[i,j]
+    for i in range(int(np.floor(x0/cell)),int(np.ceil(x1/cell))):
+        for j in range(int(np.floor(y0/cell)),int(np.ceil(y1/cell))):
+            k=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]; c=[at(*a) for a in k]
+            if max(c)<-.2: continue
+            V=np.array(k,float)*cell; m.add(np.c_[V,rel.at(V[:,0],V[:,1])+up],[[0,1,2,3]],[[(0.,a) for a in c]],I[mat],.5,True)
+    S.g('beds').merge(m,np.eye(4))
