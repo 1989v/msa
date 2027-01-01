@@ -33,7 +33,11 @@ POSES=dict(
 def _soldier(pose,lite):
     from sdf import S as D
     from landmarks import solid
-    p=dict(POSES[pose]); gun=p.pop('gun'); s=D((-.80,-1.15,-.03),(.75,1.0,2.14),.030 if lite else .019); trooper(s,**p); gun and rifle(s,*gun); return solid(s,1.,'bronze',330 if lite else 2600)
+    p=dict(POSES[pose]); gun=p.pop('gun'); s=D((-.80,-1.15,-.03),(.75,1.0,2.14),.030 if lite else .019); trooper(s,**p); gun and rifle(s,*gun); return folds(solid(s,1.,'brownbronze',330 if lite else 3400)) if not lite else solid(s,1.,'brownbronze',330)
+def folds(m,amp=.011,size=1.):
+    """creases of cloth pressed into the smooth skin of a figure: steep at the joints, none on the face"""
+    V=np.concatenate(m.v)/size; F=np.array(m.f); n=np.zeros_like(V); c=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); [np.add.at(n,F[:,k],c) for k in range(3)]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+    w=np.sin(V[:,2]*46+4*np.sin(V[:,0]*9+V[:,2]*5)+3*np.sin(V[:,1]*11-V[:,2]*4))+.6*np.sin(V[:,2]*27+V[:,0]*31-V[:,1]*23); k=np.clip((1.46-V[:,2])/.12,0,1)*np.clip((V[:,2]-.12)/.1,0,1); m.v=[(V+n*(amp*w*k)[:,None])*size]; return m
 ROWS=(('lead',0,-1.5,0,1.08),('rush',-1.1,-1.15,-8,1.),('kneel',1.05,-1.3,10,1.),('march',.35,-.25,4,1.),('rush',1.5,-.15,12,1.),('haul',-1.25,.25,-6,1.),('march',-.35,.85,0,1.),('rush',.85,1.15,6,1.),('kneel',-1.5,1.55,-14,1.),('lead',.15,2.1,-4,1.),('haul',1.45,2.3,8,1.),('march',-.95,2.75,-6,1.),('rush',.3,3.3,2,1.),('haul',-.5,4.2,0,1.),('march',1.0,4.1,10,1.))
 def bronzes(S,g,lite,X,mirror=False,size=1.86):
     """a column of soldiers pressing forward over broken ground"""
@@ -42,16 +46,16 @@ def bronzes(S,g,lite,X,mirror=False,size=1.86):
         n='trooper_'+pose+k
         if n not in S.lib: S.lib[n]=('m',_soldier(pose,lite))
         h=.10+.10*((i*7)%4)+(.35 if pose=='lead' else 0); S.put(n,X@T(((-x if mirror else x)*1.78,y*1.62,h),rz=np.radians(a),s=size*z))
-    R=np.random.default_rng(6); nx,ny=5 if lite else 11,8 if lite else 20; U=np.linspace(-3.6,3.6,nx); V=np.linspace(-4.2,8.4,ny); A,B=np.meshgrid(U,V,indexing='ij'); e=np.clip(np.minimum(1-abs(A)/3.6,np.minimum(B+4.2,8.4-B)/2.)*3,0,1); Z=.55*e*(.62+.38*R.random(A.shape))-.05; M_=M(); grid(M_,np.stack([A,B,Z],-1),I['bronze'],smooth=True,rnd=.5); g.merge(M_,X)
+    R=np.random.default_rng(6); nx,ny=5 if lite else 11,8 if lite else 20; U=np.linspace(-3.6,3.6,nx); V=np.linspace(-4.2,8.4,ny); A,B=np.meshgrid(U,V,indexing='ij'); e=np.clip(np.minimum(1-abs(A)/3.6,np.minimum(B+4.2,8.4-B)/2.)*3,0,1); Z=.55*e*(.62+.38*R.random(A.shape))-.05; M_=M(); grid(M_,np.stack([A,B,Z],-1),I['brownbronze'],smooth=False,rnd=.5); g.merge(M_,X)
 def blade(w0=.27):
     """heights and half-plan of one half of the tower, a bronze sword split down the middle"""
-    Z=np.array([0,1.2,4.0,4.9,6.6,8.4,10.9,11.7,12.2,12.8,13.5,17.,21.,24.6,27.4,29.3,30.5,31.]); K=np.array([.58,.52,.52,.74,.94,.97,.95,.90,.81,.80,.87,.88,.82,.70,.55,.38,.20,.04]); return Z,K
+    Z=np.array([0,1.2,4.0,4.9,6.6,8.4,10.9,11.7,12.2,12.8,13.5,17.,21.,24.6,27.4,29.3,30.5,31.]); K=np.array([.62,.58,.58,.76,.93,.96,.945,.90,.825,.815,.88,.895,.85,.74,.58,.41,.22,.04]); return Z,K
 PLAN=np.array([(0,-.55),(1.30,-.80),(3.25,-1.15),(3.42,-.75),(3.05,.72),(2.05,1.95),(.75,2.6),(0,2.72)]); PMAT=('rustsheet','ochresheet','verdsheet','verdsheet','verdsheet','verdsheet','verdsheet','rustsheet')
 def _tower(lite):
     S=H.Scene(); g=S.g('b'); Z,K=blade(); MAT=dict(rustsheet='brownsteel',ochresheet='ochrebronze',verdsheet='verdigris')
     half=M(); n=len(PLAN); ring=lambda k:np.c_[-.26-PLAN[:,0]*k,PLAN[:,1]*k**.75]
     for i in range(n):
-        j=(i+1)%n; A=np.array([[(*ring(k)[q],z) for q in(i,j)] for z,k in zip(Z,K)]); L=np.linalg.norm(PLAN[j]-PLAN[i]); grid(half,A,I[MAT[PMAT[i]]],uv=np.array([[(0,z),(L,z)] for z in Z]),smooth=False,rnd=.5,flip=True)
+        j=(i+1)%n; A=np.array([[(*ring(k)[q],z) for q in(i,j)] for z,k in zip(Z,K)]); L=np.linalg.norm(PLAN[j]-PLAN[i]); uv=np.array([[(0,z),(L,z)] for z in Z]); [grid(half,A[q],I[mm],uv=uv[q],smooth=False,rnd=.5,flip=True) for q,mm in((slice(0,4),'brownbronze' if PMAT[i]!='ochresheet' else 'ochrebronze'),(slice(3,None),MAT[PMAT[i]]))]
     if not lite:
         for z in(2.4,6.6,9.2,12.3,16.,19.6,23.2,26.6):     # seams of the cast sheets
             k=np.interp(z,Z,K); q=ring(k*1.004); [tube(half,[(*q[i],z),(*q[i+1],z)],.028,MAT[PMAT[i]],4,.2,cap=False) for i in range(1,n-1)]
@@ -99,22 +103,22 @@ def _brothers(lite):
     trooper(s,hip=(.30,0,.80),chest=(.24,.0,1.20),head=(.17,.07,1.475),feet=((.66,-.17,0),(.74,.20,.02)),knees=((.44,-.15,.44),(.50,.16,.42)),hands=((-.28,-.12,1.16),(-.26,.12,1.06)),elbows=((.0,-.31,1.10),(.02,.30,1.02)),look=(-1.,.10,0),helmet=False,pack=False)
     s.E((.18,.07,1.555),(.098,.098,.062),.008); s.E((.10,.07,1.535),(.10,.085,.014),.008); rifle(s,(-.36,.10,.86),(-.30,.24,1.96)); s.L((-.28,.18,1.62),(.10,-.15,1.42),.016,.016,.006); s.u(s.box((-.44,-.10,.90),(.055,.085,.10),.03),.012)
     for z,x in((.78,.34),(.66,.40)): s.L((x-.12,-.16,z),(x+.10,-.13,z+.03),.020,.020,.015)
-    g.merge(solid(s,1.,'bronze',1500 if lite else 15000),T((0,0,h0+.2),s=3.5)); return S
+    b=solid(s,1.,'verdigris' if 0 else 'bronze',1500 if lite else 15000); g.merge(b if lite else folds(b,.008),T((0,0,h0+.2),s=3.5)); return S
 # ---------------------------------------------------------------- patrol boat 357
 def _boat(lite):
     """high-speed patrol boat on red posts over the water. bow to -y; z=0 is the water"""
-    S=H.Scene(); g=S.g('b'); HG,DK,RD='jetgrey','slatepaint','oxidesteel'; zk=1.15; Y=np.array([18.5,12.,4.,-4.,-10.,-14.,-17.,-19.2]); hw=np.array([3.05,3.3,3.45,3.35,2.95,2.25,1.25,.12]); wl=np.array([2.75,2.95,2.95,2.6,1.9,1.15,.5,.04]); dk=np.array([4.35,4.35,4.4,4.6,4.95,5.3,5.65,5.95]); kl=np.array([1.35,1.2,1.15,1.15,1.2,1.5,2.3,3.6]); wz=np.array([2.35,2.3,2.3,2.35,2.45,2.65,3.1,4.0])
+    S=H.Scene(); g=S.g('b'); HG,DK,RD='jetbelly','slatepaint','oxidesteel'; zk=1.15; Y=np.array([18.5,12.,4.,-4.,-9.,-12.5,-15.,-17.2,-19.,-20.6]); hw=np.array([3.05,3.3,3.45,3.4,3.1,2.6,2.05,1.35,.68,.05]); wl=np.array([2.8,3.0,3.05,2.75,2.1,1.35,.78,.34,.12,.02]); dk=np.array([4.55,4.55,4.6,4.75,5.0,5.25,5.5,5.75,5.98,6.2]); kl=np.array([1.75,1.6,1.55,1.55,1.6,1.75,2.15,3.05,4.35,6.0]); wz=np.array([2.45,2.4,2.4,2.45,2.6,2.85,3.2,3.85,4.85,6.08])
     for s in(-1,1):
-        q=lambda X,Z:np.c_[s*X,Y,Z]; K=q(hw*0,kl); C=q(wl*.72,kl+(wz-kl)*.55); W_=q(wl,wz); D_=q(hw,dk)
+        q=lambda X,Z:np.c_[s*X,Y,Z]; K=q(hw*0,kl); C=q(wl*.72,kl+(wz-kl)*.62); W_=q(wl,wz); D_=q(hw,dk)
         for a,b,mat in((K,C,RD),(C,W_,RD),(W_,D_,HG)): grid(g,np.array([a,b]),I[mat],uv=np.array([np.c_[Y,a[:,2]],np.c_[Y,b[:,2]]]),smooth=False,rnd=.5,flip=s<0)
         T_=np.array([D_,D_+[0,0,.10],D_-[s*.12,0,-.10]]); grid(g,T_[:2],I[HG],smooth=False,rnd=.4,flip=s<0); tube(g,D_[::1]+[0,0,.02],.07,HG,5,.3,cap=False)
     grid(g,np.array([np.c_[-hw,Y,dk],np.c_[hw,Y,dk]]),I[DK],smooth=False,rnd=.5,flip=True); V=np.array([(0,18.5,1.35),(1.98,18.5,1.9),(2.75,18.5,2.35),(3.05,18.5,4.35),(-3.05,18.5,4.35),(-2.75,18.5,2.35),(-1.98,18.5,1.9)]); g.add(V,[[0,1,2,3,4,5,6]],None,I[HG],.5)
     zd=lambda y:float(np.interp(-y,-Y,dk))
     def house(y0,y1,w0,w1,h,mat=HG,lean=(.5,.15),z=None):      # y0 forward
         z=zd((y0+y1)/2)-.05 if z is None else z; a,b=lean; V=np.array([(-w0,y0,z),(w0,y0,z),(w0,y1,z),(-w0,y1,z),(-w1,y0+a,z+h),(w1,y0+a,z+h),(w1,y1-b,z+h),(-w1,y1-b,z+h)]); g.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],None,I[mat],.5); return z+h,V
-    z1,_=house(-5.4,9.,2.45,2.2,2.25); z2,V=house(-3.9,3.2,2.0,1.72,2.2,lean=(.75,.3),z=z1)
-    for s in(-1,1): F=lambda y,t:(s*(2.0-.28*t+.02),y,z1+2.2*t); [quad(g,E4,*([F(y,.45),F(y+.85,.45),F(y+.85,.82),F(y,.82)][::-s]),'smokeglass') for y in(-3.1,-2.05,-1.,.05)]; [quad(g,E4,*([(s*2.37,y,z1-1.45),(s*2.37,y+.45,z1-1.45),(s*2.31,y+.45,z1-1.),(s*2.31,y,z1-1.)][::-s]),'smokeglass') for y in(-3.,-.8,1.4,5.,6.8)]
-    f=lambda x,t:(x,-3.9+.75*t-.02,z1+2.2*t); [quad(g,E4,f(x,.45),f(x+.72,.45),f(x+.70,.82),f(x+.02,.82),'smokeglass') for x in(-1.72,-.86,0,.86+.02)]
+    z1,_=house(-6.2,9.,2.7,2.4,2.3); z2,V=house(-4.6,3.4,2.3,1.95,2.45,lean=(.8,.3),z=z1)
+    for s in(-1,1): F=lambda y,t:(s*(2.3-.35*t+.02),y,z1+2.45*t); [quad(g,E4,*([F(y,.45),F(y+.85,.45),F(y+.85,.82),F(y,.82)][::-s]),'smokeglass') for y in(-3.5,-2.4,-1.3,-.2,.9)]; [quad(g,E4,*([(s*2.62,y,z1-1.5),(s*2.62,y+.45,z1-1.5),(s*2.56,y+.45,z1-1.05),(s*2.56,y,z1-1.05)][::-s]),'smokeglass') for y in(-3.,-.8,1.4,5.,6.8)]
+    f=lambda x,t:(x,-4.6+.8*t-.02,z1+2.45*t); [quad(g,E4,f(x,.45),f(x+.72,.45),f(x+.70,.82),f(x+.02,.82),'smokeglass') for x in(-1.86,-.92,.02,.96)]
     box(g,(0,-.4,z2+.5),(2.6,3.,1.0),0,I[HG],.5); box(g,(0,-.4,z2+1.06),(2.9,3.3,.12),0,I[DK],.5)
     # mast with its radars
     zm=z2+1.1; legs=[(-.8,.5),(.8,.5),(0,-.7)]; [tube(g,[(x,y+.4,zm),(x*.3,y*.3+.4,zm+5.)],.09,HG,6) for x,y in legs]; tube(g,[(0,.4,zm+4.8),(0,.4,zm+8.4)],.07,HG,6); box(g,(0,-.1,zm+3.1),(1.7,1.3,.12),0,I[HG],.5); box(g,(0,-.4,zm+3.75),(3.0,.35,.40),.3,I['cleanwhite'],.5); box(g,(0,.4,zm+5.5),(2.4,.25,.28),-.5,I[HG],.5); lathe(g,[(.0,zm+4.95),(.42,zm+5.05),(.5,zm+5.3),(.3,zm+5.6),(0,zm+5.68)],10,I['cleanwhite'],c=(.9,.4,0))
@@ -127,21 +131,21 @@ def _boat(lite):
         d=1 if back else -1; lathe(g,[(r*1.05,z),(r*1.05,z+.25)],12 if lite else 24,I[HG],c=(0,y,0)); P=[(r,z+.25),(r*.99,z+r*.75),(r*.86,z+r*1.25),(r*.52,z+r*1.58),(0,z+r*1.66)]; lathe(g,P,12 if lite else 24,I[HG],c=(0,y,0),cap=False)
         for o in((0,) if n==1 else (-.16,.16)): tube(g,[(o,y+d*r*.6,z+r*.95),(o,y+d*(r+l*.35),z+r*.95+l*.06)],.13,HG,8); tube(g,[(o,y+d*(r+l*.3),z+r*.95+l*.05),(o,y+d*(r+l),z+r*.95+l*.17)],.055,'postdark',7)
         box(g,(0,y+d*r*.93,z+r*.98),(r*.5,.30,r*.8),0,I['postdark'],.5)
-    turret(-10.2,1.35,3.0,zd(-10.2)); turret(5.9,.95,1.9,z1,True,2); turret(13.6,1.2,2.4,zd(13.6),True)
+    turret(-9.6,1.62,3.4,zd(-9.6)); turret(6.3,1.1,2.0,z1,True,2); turret(13.6,1.2,2.4,zd(13.6),True)
     for s in(-1,1): box(g,(s*1.5,10.6,zd(10.6)+.55),(.9,1.8,1.1),0,I[HG],.5); lathe(g,[(.30,0),(.30,1.15)],10,I['cleanwhite'],c=(s*2.6,7.6,zd(7.)))
     # number, ties, rails, posts
     from steelmuseum import GLYPH
     for s in(-1,1):
         for i,c in enumerate('357'):
-            yb=-10.8-i*.95 if s<0 else -13.3+i*.95
+            yb=-13.2-i*.95 if s<0 else -15.7+i*.95
             seg={'3':[((0,1.2),(.6,1.2)),((.6,1.2),(.6,0)),((.15,.6),(.6,.6)),((0,0),(.6,0))],'5':[((.6,1.2),(0,1.2)),((0,1.2),(0,.6)),((0,.6),(.6,.6)),((.6,.6),(.6,0)),((.6,0),(0,0))],'7':[((0,1.2),(.6,1.2)),((.6,1.2),(.25,0))]}[c]
             for (a,b),(c1,d1) in seg:
-                def on(u,v): y=yb+(-u if s<0 else u); z=3.75+v; w0,w1,d0,k0=(float(np.interp(-y,-Y,q)) for q in(wl,hw,dk,wz)); return (s*(w0+(w1-w0)*(z-k0)/(d0-k0)+.03),y,z)
-                tube(g,[on(a,b),on(c1,d1)],.085,'cleanwhite',5 if not lite else 3,.5)
+                def on(u,v): y=yb+(-u if s<0 else u); z=4.0+v*.92; w0,w1,d0,k0=(float(np.interp(-y,-Y,q)) for q in(wl,hw,dk,wz)); return (s*(w0+(w1-w0)*(z-k0)/(d0-k0)+.03),y,z)
+                tube(g,[on(a,b),on(c1,d1)],.075,'cleanwhite',5 if not lite else 3,.5)
         if not lite:
             E=[(s*(float(np.interp(-y,-Y,hw))-.12),y,zd(y)) for y in np.linspace(18.,-18.6,23)]; [tube(g,[p,(p[0],p[1],p[2]+1.)],.022,HG,4) for p in E]; [tube(g,[(p[0],p[1],p[2]+z) for p in E],.014,HG,4,cap=False) for z in(.5,1.)]
-    for y in np.linspace(-13.,16.5,9):
-        for s in(-1,1): k0=float(np.interp(-y,-Y,kl)); x=min(1.45,float(np.interp(-y,-Y,wl))*.55); tube(g,[(s*x,y,-1.3),(s*x,y,k0+.45)],.17,RD,6 if lite else 10)
+    for y in np.linspace(-14.,16.5,11):
+        for s in(-1,1): k0=float(np.interp(-y,-Y,kl)); x=min(1.45,float(np.interp(-y,-Y,wl))*.55); tube(g,[(s*x,y,-1.3),(s*x,y,k0+.45)],.15,RD,6 if lite else 10)
         box(g,(0,y,float(np.interp(-y,-Y,kl))-.05),(.5,.5,.5),0,I[RD],.5); tube(g,[(0,y,-1.3),(0,y,float(np.interp(-y,-Y,kl)))],.20,RD,6 if lite else 10)
     # gangway from the land in the north
     box(g,(0,20.6,4.2),(1.7,4.4,.14),0,I['plazastone'],.5); [tube(g,[(s*.85,y,4.2),(s*.85,y,5.3)],.03,'steel',5) for s in(-1,1) for y in(18.6,20.6,22.6)]; [tube(g,[(s*.85,18.6,5.3),(s*.85,22.7,5.3)],.03,'steel',5) for s in(-1,1)]; [tube(g,[(s*.7,22.3,-1.),(s*.7,22.3,4.2)],.12,'steel',6) for s in(-1,1)]; return S

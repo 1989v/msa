@@ -20,11 +20,11 @@ for x in np.arange(-6-12*18,60,12.):
         elif -212<x<48 and -275<y<=-205: z=low
         else: continue
         pins.append([float(x),float(y),round(float(z),2)])
-EAST_=[b for b in d["buildings"] if (lambda c:60<c[0]<330 and -330<c[1]<60)(np.array(b["ring"],float).reshape(-1,2).mean(0)*[1,-1])]; print("east",len(EAST_))
-json.dump({"name":"전쟁기념관","origin":{"lat":d['origin']['lat'],"lon":d['origin']['lon']} if isinstance(d['origin'],dict) else {"lat":d['origin'][0],"lon":d['origin'][1]},"zones":[ring(gl(box(-80,-131,80,0)))],"only":["-"],"skip":["way/229995724","way/378466667"],"style":"gung","soil":False,"face":-88,"pins":pins,"height":{b["osm"]:7.5 for b in EAST_},"facade":{b["osm"]:["brick",[.13,.27,.41][i%3]] for i,b in enumerate(EAST_)},"channels":[{"ring":ring(pond),"top":-4.0,"depth":.66}]},open(SC+'regions/war-memorial.json','w'),ensure_ascii=False,indent=1)
+HEDGE=[{"line":[[x,y] for x,y in l],"w":.9,"h":.75} for l in ([(-16.8,-205.2),(3.2,-205.2),(3.2,-183.2)],[(3.2,-177.3),(3.2,-137.7)],[(3.2,-131.8),(3.2,-108.2)],[(3.2,-101.8),(3.2,-73.7)],[(43,-205.2),(12.3,-205.2),(12.3,-176.8)],[(12.3,-172.3),(12.3,-128.8)],[(12.3,-124.3),(12.3,-64.8)],[(-16.8,-205.2),(-16.8,-183.2)])]; EAST_=[b for b in d["buildings"] if (lambda c:60<c[0]<330 and -330<c[1]<60)(np.array(b["ring"],float).reshape(-1,2).mean(0)*[1,-1])]; print("east",len(EAST_))
+json.dump({"name":"전쟁기념관","origin":{"lat":d['origin']['lat'],"lon":d['origin']['lon']} if isinstance(d['origin'],dict) else {"lat":d['origin'][0],"lon":d['origin'][1]},"zones":[ring(gl(box(-80,-131,80,0)))],"only":["-"],"skip":["way/229995724","way/378466667"],"style":"gung","soil":False,"face":-88,"pins":pins,"hedges":HEDGE,"height":{b["osm"]:7.5 for b in EAST_},"facade":{b["osm"]:["brick",[.13,.27,.41][i%3]] for i,b in enumerate(EAST_)},"channels":[{"ring":ring(pond),"top":-4.0,"depth":.66}]},open(SC+'regions/war-memorial.json','w'),ensure_ascii=False,indent=1)
 V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2]+Z0,*G(t[:2]),t[2]+Z0)]
 B=lambda x0,y0,x1,y1:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]; oval=next(ring(Polygon(np.array(x['ring'],float).reshape(-1,2)*[1,-1])) for x in d['areas'] if x['osm']=='way/363982574')
-BEDS=[{"ring":[[-204,-213.5],[-204,-274],[44,-264],[44,-211],[6,-210.5],[-20,-209]],"mat":"ashbrick"},{"ring":oval,"mat":"plazastone"},{"ring":B(-21.5,-209.5,46,-60),"mat":"ashbrick"}]
+BEDS=[{"ring":oval,"mat":"plazastone"}]
 WEST=[(-178,-137),(-132.5,-107.5),(-102.5,-73)]; BEDS+=[{"ring":B(-17.5,-206,4,-182.5),"mat":"lawn"}]+[{"ring":B(-17.5,a,4,b),"mat":"lawn"} for a,b in WEST]+[{"ring":B(11.5,a,44,b),"mat":"lawn"} for a,b in((-206,-176),(-173,-128),(-125,-64))]
 BEDS+=[{"ring":r,"mat":"lawn"} for r in([[-203,-217],[-203,-229],[-160,-227],[-135,-223.5],[-131,-217]],[[-94,-216],[-90,-222.5],[-45,-219.5],[-24,-219],[-24,-213]],[[-38,-262],[-40,-247],[-28,-236],[-10,-224],[42,-222],[42,-259]],[[-216,-231],[-184,-231],[-172,-250],[-190,-271],[-214,-271]])]
 def apart(B_):
@@ -39,7 +39,14 @@ def apart(B_):
             else: out.append({"ring":ring(x.simplify(.02)),"mat":b['mat']})
     return out[::-1]
 BEDS=apart(BEDS); print('beds',len(BEDS))
-site={"main":"war-memorial","skip":["way/229995726","way/229995728","way/229995732","way/229891122"],"empty":[ring(gl(box(-62,-129,62,0))),[[-206,-64],[-206,-214],[-232,-216],[-222,-262],[-222,-286],[46,-276],[47,-60],[47,50],[-36,50],[-36,-64]]],"view":V((-34,-160,17),(2,-50,7)),"hour":10.6,"beds":BEDS}
+R_=lambda a,b,w:(lambda a,b:(lambda q:[list(a+q),list(b+q),list(b-q),list(a-q)])(np.array([a[1]-b[1],b[0]-a[0]])/np.linalg.norm(b-a)*w))(np.array(a,float),np.array(b,float))
+LINES=[((-16,-209.),(46,-207.3)),((7.7,-206),(7.7,-62))]+[((-18.9,y),(-17.7,y)) for y in(-200,-180,-160,-140,-120,-100,-80)]+[((4.2,y),(7.2,y)) for y in(-195,-180,-165,-150,-135,-120,-105,-90,-75)]+[((8.2,y),(11.3,y)) for y in(-195,-180,-165,-150,-135,-120,-105,-90,-75)]
+BEDS+=[{"ring":R_(a,b,.28),"mat":"darkgranite","sharp":1} for a,b in LINES]
+INNER=[p["osm"] for p in d["paths"] if (lambda q:((q[:,0]>-216)&(q[:,0]<49)&(q[:,1]<-58)&(q[:,1]>-262)).mean()>.6)(np.array(p["line"],float).reshape(-1,2)*[1,-1]) and p.get("osm")]; print("inner",len(INNER))
+PINE=[G(q) for s in(-1,1) for q in((s*53.,-72.),(s*56.,-79.),(s*52.,-86.),(s*57.,-90.),(s*47.,-90.))]; r_=np.random.default_rng(5)
+PLANT=[[round(float(x),1),round(float(y),1),"pine",.72] for x,y in PINE]+[[round(x+r_.uniform(-1,1),1),round(-226+abs(x+108)*-.01+r_.uniform(0,4),1),"pine",round(r_.uniform(.75,1.05),2)] for x in(-199,-193,-186,-180,-173,-166,-160,-60,-54,-47,-41,-34)]
+PLANT+=[[x,y,"broadleaved" if i%3 else "pine",round(z*.095,2)] for i,(x,y,z) in enumerate(((-213,-262,8),(-206,-269,7),(-213,-237,8),(-186,-268,7),(-214,-249,9),(-33,-256,8),(-25,-243,7),(0,-250,9),(15,-241,8),(30,-230,8),(36,-252,9),(10,-227,7),(-18,-257,8),(24,-257,8)))]
+site={"main":"war-memorial","skip":["way/229995726","way/229995728","way/229995732","way/229891122","way/229995740","way/229995737",*INNER],"empty":[ring(gl(box(-62,-129,62,0))),[[-206,-64],[-206,-214],[-232,-216],[-222,-262],[-222,-286],[46,-276],[47,-60],[47,50],[-36,50],[-36,-64]]],"view":V((-34,-160,17),(2,-50,7)),"hour":10.6,"beds":BEDS,"plant":PLANT}
 old=json.load(open(SC+'sites/tour-130431.json')) if os.path.exists(SC+'sites/tour-130431.json') else {}
 site.update({k:v for k,v in old.items() if k in('plant','hour')}); json.dump(site,open(SC+'sites/tour-130431.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,args={},at=(0,0),clear=None,r=None,turn=0,z=0.,**k):
