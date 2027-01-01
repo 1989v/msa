@@ -192,21 +192,20 @@ def sky_walk(path,feet,gate=None,w=1.85,stub=()):
 CORE=[(.4918,.455)]*4   # a spot inside a leaf, so that the shaded heart of a crown shows no gaps
 def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
     """dawn redwood of an old plantation: a straight fluted trunk under a full, narrow cone of feathery twigs that point up and out. From afar the heart of the crown is a dark solid"""
-    from sights import branch
+    from namisum import fluted
     m=M(); R=np.random.default_rng(seed); z=np.array([-.3,.25,.9,2.2,6,11,16,21,24.6,tall])[::3 if lite else 1]; rr=np.interp(z,[-.3,.3,1.2,3,12,21,tall],[.50,.37,.29,.25,.165,.065,.010]); C=np.c_[np.sin(z*.21+seed)*.05,np.cos(z*.17+seed)*.05,z]
-    if lite: [rod(m,p,q,r,'redwoodbark',4) for p,q,r in zip(C[:-1],C[1:],rr)]
-    elif part!='crown': branch(m,C,rr,13,'redwoodbark',.20,seed)
+    if part!='crown': fluted(m,z,rr*[1.,1.12][not lite],seed,5 if lite else 15,flute=.26,sway=.05)
     if part=='trunk': return m
     env=lambda t:wide*np.clip((1-t)*1.24,0,1)**.96*np.interp(t,[bare,bare+.10],[.55,1.])
     if lite:
-        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.62,np.sin(a)*env(t)*.62,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
-        for i,(a,b) in enumerate(zip(K[:-1],K[1:])): m.add(np.r_[a,b],[[k,(k+1)%6,6+(k+1)%6,6+k] for k in range(6)],[CORE]*6,I['redwoodtwig'],.02+.05*i)
+        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.52,np.sin(a)*env(t)*.52,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
+        for i,(a,b) in enumerate(zip(K[:-1],K[1:])): m.add(np.r_[a,b],[[k,(k+1)%6,6+(k+1)%6,6+k] for k in range(6)],[[(4,0),(5,0),(5,1),(4,1)]]*6,I['redwoodspray'],.10+.05*i)
     n=78 if lite else 108
     for i in range(n):
         t=bare+(1-bare)*((i+.5)/n)**.96*.99; a=i*2.399+R.normal()*.3; l=env(t)*R.uniform(.82,1.14); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); h=t*tall
         if lite:   # broad plumes that stand on the cone and lean out, seen from the side
             k=(.43+1.12*(1-t)**.8)*R.uniform(.85,1.2)
-            for q in(-1,1): c=o*l*.74+s_*q*l*.34*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
+            for q in(-1,1): c=o*l*.84+s_*q*l*.36*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
             continue
         up=R.uniform(.55,1.0); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; rod(m,p,e,.028*(1-t)+.007,'redwoodbark',3)
         for k in(.22,.40,.56,.72,.88,1.02):
@@ -215,7 +214,7 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
 def redwoods(at,seed=0,tall=26.,mark=False,lift=0.):
     """dawn redwoods planted in rows: [x, y, height of the foot, size]"""
     def make(lite):
-        S=H.Scene(); r=np.random.default_rng(seed+5); more={} if lite else dict(part='crown'); [S.lib.__setitem__(f'rw{seed}{v}{int(lift*100)}',('works',giant(lite,seed*3+v+2,tall,(.09,.15,.12)[v]+lift,(3.7,3.4,4.0)[v],**more))) for v in range(3)]
+        S=H.Scene(); r=np.random.default_rng(seed+5); more={} if lite else dict(part='crown'); [S.lib.__setitem__(f'rw{seed}{v}{int(lift*100)}',('works',giant(lite,seed*3+v+2,tall,(.09,.15,.12)[v]+lift,(4.3,3.9,4.6)[v],**more))) for v in range(3)]
         lite or [S.lib.__setitem__(f'bole{seed}{v}',('works',giant(False,seed*3+v+2,tall,part='trunk'))) for v in range(3)]
         for v in range(3):
             q=at[v::3]
@@ -292,6 +291,9 @@ def pond_margin(ring,deck,marsh=(),shrubs=(),stones=(),open_=(),bank=.26,cell=.6
             for _ in range(int(b.area*1.5)):
                 p=(r.uniform(X0,X1),r.uniform(Y0,Y1)); 
                 if b.contains(Point(p)) and edge.distance(Point(p))<.9 and clear(p): s=r.uniform(.28,.72); g.add(lump(r)*[s,s*r.uniform(.7,1.1),s*.62]@np.array([[np.cos(a:=r.uniform(0,6.28)),np.sin(a),0],[-np.sin(a),np.cos(a),0],[0,0,1]])+[*p,.06],LUMP,None,I['mossrock'],float(r.random()))
+        # needles and leaves drift over the outer line of the bank, which the ground draws as straight cuts
+        V=np.array(edge.segmentize(1.1).coords)[:-1]; V=V if edge.is_ccw else V[::-1]; t_=np.roll(V,-2,0)-np.roll(V,2,0); t_/=np.linalg.norm(t_,axis=1)[:,None]; out_=np.c_[t_[:,1],-t_[:,0]]; wob=np.convolve(np.tile(r.normal(size=len(V)),3),np.ones(4)/2,'same')[len(V):2*len(V)]; off=(.5,1.5,2.3,3.4,4.6); cov=(-.45,.35,.86,.80,-.45); rows=[np.c_[V+out_*(o+(.35*wob if 0<j<4 else 0*wob))[:,None],np.full(len(V),bank+.05+.02*min(j,2))] for j,o in enumerate(off)]; n=len(V)
+        g.add(np.concatenate(rows),[[j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n] for j in range(4) for i in range(n)],[[(0,cov[j]),(0,cov[j+1]),(0,cov[j+1]),(0,cov[j])] for j in range(4) for i in range(n)],I['litter'],.5,True)
         x,y=ring[0]; box(g,(x,y,-.6),(.2,.2,.2),0,I['lawn']); return S
     return make(True),make(False),[]
 def pond_deck(path,plaza,water,w=1.9,pads=(),jets=(),high=.75):
