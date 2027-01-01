@@ -195,7 +195,7 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
     from sights import branch
     m=M(); R=np.random.default_rng(seed); z=np.array([-.3,.25,.9,2.2,6,11,16,21,24.6,tall])[::3 if lite else 1]; rr=np.interp(z,[-.3,.3,1.2,3,12,21,tall],[.50,.37,.29,.25,.165,.065,.010]); C=np.c_[np.sin(z*.21+seed)*.05,np.cos(z*.17+seed)*.05,z]
     if lite: [rod(m,p,q,r,'redwoodbark',4) for p,q,r in zip(C[:-1],C[1:],rr)]
-    elif part!='crown': branch(m,C,rr,8,'redwoodbark',.16,seed)
+    elif part!='crown': branch(m,C,rr,13,'redwoodbark',.20,seed)
     if part=='trunk': return m
     env=lambda t:wide*np.clip((1-t)*1.24,0,1)**.96*np.interp(t,[bare,bare+.10],[.55,1.])
     if lite:
@@ -206,11 +206,11 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
         t=bare+(1-bare)*((i+.5)/n)**.96*.99; a=i*2.399+R.normal()*.3; l=env(t)*R.uniform(.82,1.14); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); h=t*tall
         if lite:   # broad plumes that stand on the cone and lean out, seen from the side
             k=(.43+1.12*(1-t)**.8)*R.uniform(.85,1.2)
-            for q in(-1,1): c=o*l*.74+s_*q*l*.34*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodtwig'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
+            for q in(-1,1): c=o*l*.74+s_*q*l*.34*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
             continue
         up=R.uniform(.55,1.0); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; rod(m,p,e,.028*(1-t)+.007,'redwoodbark',3)
         for k in(.22,.40,.56,.72,.88,1.02):
-            c=p+(e-p)*k+R.normal(size=3)*[.13,.13,.10]; s=(.60-.18*t)*R.uniform(.8,1.25); u=o*(1 if R.random()<.55 else .25)+s_*R.normal()*.8+UP*R.uniform(.05,.6); u/=np.linalg.norm(u); nn=UP*.8+R.normal(size=3)*.55; w=np.cross(nn,u); w/=np.linalg.norm(w)+1e-9; m.add([c-u*s-w*s*.64,c+u*s-w*s*.64,c+u*s+w*s*.64,c-u*s+w*s*.64],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodtwig'],float(np.clip(.25+.5*k*R.random()+.3*t,.05,1)))
+            c=p+(e-p)*k+R.normal(size=3)*[.13,.13,.10]; s=(.60-.18*t)*R.uniform(.8,1.25); u=o*(1 if R.random()<.55 else .25)+s_*R.normal()*.8+UP*R.uniform(.05,.6); u/=np.linalg.norm(u); nn=UP*.8+R.normal(size=3)*.55; w=np.cross(nn,u); w/=np.linalg.norm(w)+1e-9; m.add([c-u*s-w*s*.64,c+u*s-w*s*.64,c+u*s+w*s*.64,c-u*s+w*s*.64],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.25+.5*k*R.random()+.3*t,.05,1)))
     return m
 def redwoods(at,seed=0,tall=26.,mark=False,lift=0.):
     """dawn redwoods planted in rows: [x, y, height of the foot, size]"""
@@ -225,6 +225,75 @@ def redwoods(at,seed=0,tall=26.,mark=False,lift=0.):
     x,y,z,k=at[len(at)//2]; return make(True),make(False),[pt('redwoodrows',x,y,z+15)] if mark else []
 
 # pond
+def heart_gate(g,W,lite):
+    """two curved halves of timber slats in red frames that lean together and leave a heart open between them, on two legs"""
+    from shapely.geometry import Polygon,box as rect
+    from masonry import tri
+    u=np.linspace(0,2*np.pi,16 if lite else 44)[:-1]; heart=Polygon(np.c_[16*np.sin(u)**3*.0215,1.46+(13*np.cos(u)-5*np.cos(2*u)-2*np.cos(3*u)-np.cos(4*u))*.0238])
+    half=curl([(.93,0),(.86,.62),(.66,1.45),(.50,2.08),(.33,2.24),(.16,2.16),(0,1.98)],2); out=Polygon(np.r_[half,half[::-1]*[-1,1]]).buffer(0)
+    gap=curl([(.56,-.1),(.55,.45),(.44,.80),(.26,.92),(.10,.82),(0,.70)],2); A=out.difference(heart).difference(Polygon(np.r_[gap,gap[::-1]*[-1,1]]).buffer(0)); B=A.buffer(-.055)
+    def sheet(P,y,mat,rnd=.5):
+        for q in getattr(P,'geoms',[P]):
+            if q.geom_type!='Polygon' or q.area<1e-4: continue
+            o=np.array(q.exterior.coords)[:-1]; F,v=tri(o,[np.array(h.coords)[:-1] for h in q.interiors]); v=np.asarray(v,float)[:,:2]
+            for s in(-1,1): V=np.c_[v[:,0],np.full(len(v),s*y),v[:,1]]@W[:3,:3].T+W[:3,3]; g.add(V,[[int(k) for k in (f if (np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0)==(s<0) else f[::-1])] for f in F],[[(v[k][0],v[k][1]) for k in (f if (np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0)==(s<0) else f[::-1])] for f in F],I[mat],rnd)
+    sheet(A.difference(B),.19,'postred'); rn=np.random.default_rng(2); sheet(B,.13,'decking') if lite else [sheet(B.intersection(rect(-2,z,2,z+.086)),.15,'pine',float(rn.random())) for z in np.arange(0,2.3,.096)]; lite or sheet(B,.13,'blackmetal')
+    for P in(A,B):
+        for q in getattr(P,'geoms',[P]):
+            for ring in [q.exterior,*q.interiors]:
+                o=np.array(ring.coords); o=o if (ring.is_ccw==(ring is q.exterior)) else o[::-1]
+                for a,b in zip(o[:-1],o[1:]): V=np.array([(a[0],-.19,a[1]),(b[0],-.19,b[1]),(b[0],.19,b[1]),(a[0],.19,a[1])])@W[:3,:3].T+W[:3,3]; g.add(V,[[0,1,2,3] if P is A else [3,2,1,0]],None,I['postred'],.5)
+def drops(m,P,V,w,l,r):
+    for p,v,a,b in zip(P,V,w,l): v=v/(np.linalg.norm(v)+1e-9); x=np.cross(v,(.3,.2,.9)); x/=np.linalg.norm(x); y=np.cross(v,x); m.add(np.array([p+x*a,p-x*a*.5+y*a*.87,p-x*a*.5-y*a*.87,p-v*b,p+v*b*.6]),[[1,0,3],[2,1,3],[0,2,3],[0,1,4],[1,2,4],[2,0,4]],None,I['foam'],float(r.random()),True)
+def bubbler(h,lite,seed=0):
+    """low fountain: a bell of white water that boils up and falls back on itself, with froth round its foot"""
+    m=M(); r=np.random.default_rng(seed+40); n=7 if lite else 11; z=np.array([-.02,.10,.26,.42,.62,.82,1.])[::2 if lite else 1]; q=np.array([.23,.20,.155,.13,.115,.08,.015])[::2 if lite else 1]; a=np.arange(n+1)/n*2*np.pi
+    k=1+r.normal(size=(len(z),n))*.16; k=np.c_[k,k[:,:1]]; grid(m,np.stack([np.cos(a)*q[:,None]*k,np.sin(a)*q[:,None]*k,np.broadcast_to((z*h)[:,None],k.shape)+np.c_[(lambda e:np.c_[e,e[:,:1]])(r.normal(size=(len(z),n))*.02)]],-1),I['foam'],smooth=True)
+    n=40 if lite else 260; t=r.random(n); b=r.uniform(0,6.283,n); o=.06+.30*t**1.3; drops(m,np.c_[np.cos(b)*o,np.sin(b)*o,h*(1.04-t**1.7)+r.normal(size=n)*.03],np.c_[np.cos(b),np.sin(b),.6-2.6*t],r.uniform(.006,.013,n)*(2.4 if lite else 1),r.uniform(.02,.06,n)*(2 if lite else 1),r)
+    n=12 if lite else 90; b=r.uniform(0,6.283,n); o=.22+.34*r.random(n)**.8; drops(m,np.c_[np.cos(b)*o,np.sin(b)*o,np.full(n,.012)],np.c_[np.cos(b),np.sin(b),np.full(n,.05)],r.uniform(.012,.035,n)*(2 if lite else 1),r.uniform(.03,.08,n),r); return m
+def spurt(h,lite):
+    """tall fountain: thin streams that rise together from one nozzle and bend over as they fall"""
+    m=M(); r=np.random.default_rng(51); lathe(m,[(.30,-.05),(.30,.06),(.07,.10),(.05,.34)],8 if lite else 14,I['blackmetal'],smooth=False)
+    for i in range(7):
+        a=i/7*2*np.pi+r.normal()*.1; top=h*r.uniform(.86,1.); out=r.uniform(.9,1.5); n=26 if lite else 190; t=np.sort(r.random(n)); x=out*t; z=.3+(top-.3)*(1-((t-.46)/.46)**2)*(t<.46)+(t>=.46)*top*(1-((t-.46)/.54)**2); s=.006+.05*t**1.5; P=np.c_[np.cos(a)*x,np.sin(a)*x,z]+r.normal(size=(n,3))*s[:,None]; V=np.c_[np.full(n,np.cos(a)*out),np.full(n,np.sin(a)*out),np.where(t<.46,(.46-t)*9*top/2,-(t-.46)*7*top/2)]; drops(m,P,V,r.uniform(.006,.014,n)*(2.6 if lite else 1),r.uniform(.05,.15,n)*(2.4 if lite else 1),r)
+    n=16 if lite else 200; b=r.uniform(0,6.283,n); o=1.15+r.normal(size=n)*.28; drops(m,np.c_[np.cos(b)*o,np.sin(b)*o,abs(r.normal(size=n))*.05],np.c_[np.cos(b)*.4,np.sin(b)*.4,np.ones(n)],r.uniform(.01,.03,n)*(2 if lite else 1),r.uniform(.03,.09,n),r); return m
+def pond_margin(ring,deck,marsh=(),shrubs=(),stones=(),open_=(),bank=.26,cell=.60,seed=11):
+    """what grows round a pond, seen from its water level: sedge that stands in the shallows and on the bank, low shrubs behind it, boulders. ring: outline, deck: [line, half width] to keep free, marsh: outlines where the sedge closes over the water, shrubs and stones: outlines of the stretches that have them, open_: x, y, r without plants"""
+    from shapely.geometry import LineString,Point,Polygon
+    from presidents import bushes
+    from land import lump,LUMP
+    Q=Polygon(ring); edge=Q.exterior; free=LineString(deck[0]).buffer(deck[1]); M_=[Polygon(q) for q in marsh]; B_=[Polygon(q) for q in shrubs]; R_=[Polygon(q) for q in stones]; x0,y0,x1,y1=Q.buffer(4.5).bounds
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); bushes(S,lite,np.random.default_rng(seed+1)); clear=lambda p:not any(np.hypot(p[0]-a,p[1]-b)<c for a,b,c in open_) and not free.contains(Point(p))
+        for v,(n,h,lean,w) in enumerate(((52,.78,.55,.010),(40,1.05,.40,.013),(64,.50,.85,.008))):
+            m=M(); n=n//5 if lite else n; w=w*(2.6 if lite else 1)
+            for i in range(n):
+                a=r.uniform(0,6.283); o=np.array([np.cos(a),np.sin(a),0]); b=o*np.sqrt(r.random())*.26; k=h*r.uniform(.55,1.1); l=o*lean*k*r.uniform(.25,1.1); q=np.array([-np.sin(a),np.cos(a),0])*w; c=b+l*.30+UP*k*.66; e=b+l+UP*k*(1-.28*lean*r.random()); mt=I['reed' if r.random()<.12 else 'culm']; rn=float(np.clip(r.normal(.5,.22),.05,1))
+                m.add([b-q-UP*.3,b+q-UP*.3,c+q*.8,c-q*.8],[[0,1,2,3],[3,2,1,0]],None,mt,rn); m.add([c-q*.8,c+q*.8,e],[[0,1,2],[2,1,0]],None,mt,min(1.,rn+.18))
+            S.lib[f'sedge{v}']=('works',m)
+        put={v:[] for v in range(3)}
+        for x in np.arange(x0,x1,cell):
+            for y in np.arange(y0,y1,cell):
+                p=(x+r.uniform(-.5,.5)*cell,y+r.uniform(-.5,.5)*cell); P=Point(p); d=edge.distance(P); u=r.random(); wet=Q.contains(P)
+                if d>4.5 and not wet or not clear(p): continue
+                wild=any(q.contains(P) for q in M_); k=(.92 if wild else .72-.62*d) if wet else (.62-.34*d)
+                if u<k: put[1 if wild and u<.4 else 0 if wet or u<.3 else 2].append(T((*p,0. if wet else bank),rz=r.uniform(0,6.28),s=(s:=r.uniform(.75,1.25),s,s*r.uniform(.8,1.15))))
+        [S.put(f'sedge{v}',q) for v,q in put.items() if q]
+        for key in('azalea','azalea2','boxbush'):
+            T_=[]
+            for b in B_:
+                a=b.area; X0,Y0,X1,Y1=b.bounds
+                for _ in range(int(a*.42)):
+                    p=(r.uniform(X0,X1),r.uniform(Y0,Y1))
+                    if b.contains(Point(p)) and not Q.buffer(.7).contains(Point(p)) and clear(p): s=r.uniform(.55,1.0); T_.append(T((*p,bank-.06),rz=r.uniform(0,6.28))@np.diag([s,s,s*r.uniform(1.0,1.5),1.]))
+            T_ and S.put(key,T_)
+        for b in R_:
+            X0,Y0,X1,Y1=b.bounds
+            for _ in range(int(b.area*1.5)):
+                p=(r.uniform(X0,X1),r.uniform(Y0,Y1)); 
+                if b.contains(Point(p)) and edge.distance(Point(p))<.9 and clear(p): s=r.uniform(.28,.72); g.add(lump(r)*[s,s*r.uniform(.7,1.1),s*.62]@np.array([[np.cos(a:=r.uniform(0,6.28)),np.sin(a),0],[-np.sin(a),np.cos(a),0],[0,0,1]])+[*p,.06],LUMP,None,I['mossrock'],float(r.random()))
+        x,y=ring[0]; box(g,(x,y,-.6),(.2,.2,.2),0,I['lawn']); return S
+    return make(True),make(False),[]
 def pond_deck(path,plaza,water,w=1.9,pads=(),jets=(),high=.75):
     """timber deck that bends across a lily pond, wide in the middle, on short posts. path: centre line, plaza: x, y, r of the wide part, water: height of the water"""
     from shapely.geometry import LineString,Point,Polygon
@@ -243,13 +312,10 @@ def pond_deck(path,plaza,water,w=1.9,pads=(),jets=(),high=.75):
             if min(np.linalg.norm(m_-P[0]),np.linalg.norm(m_-P[-1]))<.8: continue
             for h_ in((.45,.95) if lite else (.20,.42,.64,.92)): box(g,(0,0,h_),(l+.03,.035 if h_<.9 else .10,.11 if h_<.9 else .05),0,I['decking'],T=W)
             for k in range(max(1,int(round(l/1.7)))): x=-l/2+l*k/max(1,int(round(l/1.7))); box(g,(x,0,.42),(.09,.09,1.12),0,I['decking'],T=W); box(g,(x,0,-.9),(.12,.12,1.6),0,I['decking'],T=W)
-        # heart on the wide part
-        x,y,r_=plaza; t=np.linspace(0,2*np.pi,14 if lite else 40); q=np.c_[16*np.sin(t)**3,13*np.cos(t)-5*np.cos(2*t)-2*np.cos(3*t)-np.cos(4*t)]*.055; F=np.array([d[0],d[1]]); C=np.array([x,y])+n_*(r_-.55); V=np.c_[C[0]+F[0]*q[:,0],C[1]+F[1]*q[:,0],zt+1.12+q[:,1]]; tube(g,V,.075,'orangered',4 if lite else 8); box(g,(*C,zt+.1),(.5,.5,.2),0,I['orangered'])
+        x,y,r_=plaza; C=np.array([x,y])+n_*(r_-.55); heart_gate(g,frame((*C,zt),(*d,0),(*-n_,0),UP),lite)
         r=np.random.default_rng(6); m=M(); e=np.linspace(.25,2*np.pi-.25,6 if lite else 10); m.add(np.r_[[(0,0,0)],np.c_[np.cos(e),np.sin(e),0*e]],[[0,i+1,i+2] for i in range(len(e)-1)],None,I['lotuspad'],.5); S.lib['pad']=('works',m)
         for x,y,R_,n in pads: n=n//5 if lite else n; q=np.c_[r.normal(size=(n,2))*R_*.5+[x,y],np.full(n,water+.025)]; S.put('pad',[T((*p[:2],p[2]+r.uniform(0,.02)),rz=r.uniform(0,6.28),s=(r.uniform(.12,.24)*(2.1 if lite else 1),)*3) for p in q])
-        for x,y,h_ in jets:
-            m=M(); lathe(m,[(.16,0),(.13,h_*.35),(.08,h_*.7),(.02,h_)],5 if lite else 9,I['foam']); g.merge(m,T((x,y,water)))
-            for _ in range(0 if lite else 60): v=r.uniform(0,6.28); u=r.random(); o=.10+.38*u; box(g,(x+np.cos(v)*o,y+np.sin(v)*o,water+h_*(1-u*u)*.9),(.035,.035,.07),0,I['foam'])
+        for i,(x,y,h_) in enumerate(jets): g.merge(bubbler(h_,lite,i) if h_<1.5 else spurt(h_,lite),T((x,y,water)))
         return S
     return make(True),make(False),[pt('ponddeck',plaza[0],plaza[1],zt+1.6)]
 
@@ -324,8 +390,8 @@ def rest_places(tables=(),lamps=(),wall=(),hut=None):
             x,y,z,t=hut; W=T((x,y,z),rz=np.radians(t)); H.ashlar(g,W,-1.9,1.9,-1.5,1.5,-.6,2.5,'decking','decking'); [g.add((np.array([(-2.4,s*2.1,2.45),(2.4,s*2.1,2.45),(2.4,0,3.5),(-2.4,0,3.5)])@W[:3,:3].T+W[:3,3]),[[0,1,2,3],[3,2,1,0]],None,I['roofbrown'],.5) for s in(-1,1)]; box(g,(0,-1.52,1.05),(.95,.06,2.1),0,I['bogwood'],T=W)
         return S
     x,y,z=lamps[len(lamps)//2] if lamps else tables[0][:3]; return make(True),make(False),[]
-def rock_weirs(l=26.,w=6.4,n=5,fall=2.6,seed=8):
-    """stream between walls of rough stone that drops over sills of flat rock from pool to pool, running along +y down to -y"""
+def rock_weirs(l=26.,w=6.4,n=5,fall=2.6,seed=8,top=0.):
+    """stream between walls of rough stone that drops over sills of flat rock from pool to pool, running along +y down to -y. top: height of the banks over the water, where boulders lie along the edge"""
     from land import lump,LUMP
     from sights import flowing
     def make(lite):
@@ -339,7 +405,8 @@ def rock_weirs(l=26.,w=6.4,n=5,fall=2.6,seed=8):
         for s in(-1,1):
             for y in np.arange(-l/2,l/2+st,k*.92):
                 z=fall*np.clip((y+l/2)/l,0,1)
+                if top: [stone((s*(w/2+.10+.62*i+r.normal()*.12),y+r.normal()*.25,z+top+r.uniform(-.16,.10)),(r.uniform(.42,.62),k*r.uniform(.44,.62),r.uniform(.30,.44))) for i in(0,1)]
                 if r.random()<.55: stone((s*(w/2-.15+r.normal()*.12),y+r.normal()*.2,z-.05),(r.uniform(.3,.55),k*r.uniform(.35,.6),r.uniform(.22,.4)))
         return S
     return make(True),make(False),[pt('rockweirs',0,0,2.)]
-MAKE=dict(sky_tower=sky_tower,sky_span=sky_span,sky_walk=sky_walk,redwoods=redwoods,pond_deck=pond_deck,white_hall=_fine(_white_hall),rest_house=_fine(_rest_house),snack_bar=_fine(_snack_bar),rest_places=rest_places,rock_weirs=rock_weirs)
+MAKE=dict(sky_tower=sky_tower,sky_span=sky_span,sky_walk=sky_walk,redwoods=redwoods,pond_deck=pond_deck,white_hall=_fine(_white_hall),rest_house=_fine(_rest_house),snack_bar=_fine(_snack_bar),rest_places=rest_places,rock_weirs=rock_weirs,pond_margin=pond_margin)
