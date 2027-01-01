@@ -45,17 +45,17 @@ ML=[(-219,-178),(-227,-150),(-216,-129),(-148,-40),(30,191),(88,271),(112,326),(
 ROADS=[(ML,4.6),(XR[0],5.),(XR[1],5.5),(SR,4.4),(NR,6.),(HR,3.6)]
 TENTS=[[(80.7,236.3),(62,211)],[(58.7,207.7),(40,183.5)],[(37.8,180),(19,156)],[(17,151.6),(-3,128.5)],[(-5,125),(-25,101)],[(-73.8,27),(-92.5,2.9)],[(-97,-.4),(-114.5,-23.5)],[(-139.8,-55.4),(-157.4,-78.5)],[(-160.7,-83),(-178.3,-107)],[(-181.6,-110.4),(-200.3,-134.6)]]
 Q1,Q2,Q3,Q4=(-81.7,79.),(54.3,267.5),(24.6,246.),(106.,353.); LAY=[]; L_=lambda q,m:LAY.append((Polygon(q).buffer(0),m))
-L_([(-900,-900),(900,-900),(900,900),(-900,900)],'greypaver')
+L_([(-900,-900),(900,-900),(900,900),(-900,900)],'ashpaver')
 GROUND=[[(-119,-36),(-78,17),(-64,22),(-58,-32),(-64,-46),(-109,-54),(-118,-47)],[(-177,358),(-167,372),(-158,374),(-127,361),(-75,350),(-69,334),(-95,299),(-108,301),(-175,346)],[(-60,327),(-55,323),(-43,340),(-37,342),(54,324),(51,305),(43,291),(14,273),(-1,254),(2,223),(-80,280),(-81,290)],[(144,-358),(148,-352),(174,-340),(198,-350),(165,-358)],[(-52,-258),(-38,-251),(-28,-255),(-23,-265),(-28,-278)],[(-166,-98),(-145,-71),(-137,-76),(-157,-104)],[(-39,-12),(-36,11),(-21,17),(-14,-9),(-35,-15)],[(8,134),(-2,126),(-16,100),(-20,88),(-6,80),(4,96),(14,118)],[(38,152),(52,159),(66,184),(66,194),(58,190),(36,163)],[(-281,-116),(-266,-71),(-277,-36),(-262,-30),(-248,-62),(-258,-80),(-249,-100)],[(-196,-118),(-150,-60),(-136,-64),(-132,-84),(-160,-118),(-186,-146)],[(-44,104),(-28,122),(-36,126),(-52,110)]]
 for q in GROUND: L_(q,None)
-for a,b in((Q1,(25,'slatestone')),(Q1,(21,'plazastone')),(Q1,(15,'slatestone')),(Q1,(12,'plazastone')),(Q1,(7,'slatestone')),(Q1,(4.5,'plazastone')),(Q2,(18,'slatestone')),(Q2,(13,'pavewash')),(Q2,(5,'deckwood')),(Q3,(16,'plazastone')),(Q3,(11,'pavewash')),(Q3,(4.6,'deckwood')),(Q4,(20,'plazastone')),(Q4,(13,'redpaver')),(Q4,(9,'plazastone')),(Q4,(4,'redpaver'))): L_(ell(a,b[0]),b[1])
-for q in TENTS: L_(band([q[0],q[1]],5.6),'plazastone')
+for a,b in((Q1,(25,'slatestone')),(Q1,(21,'ashstone')),(Q1,(15,'slatestone')),(Q1,(12,'ashstone')),(Q1,(7,'slatestone')),(Q1,(4.5,'ashstone')),(Q2,(18,'slatestone')),(Q2,(13,'pavewash')),(Q2,(5,'deckwood')),(Q3,(16,'ashstone')),(Q3,(11,'pavewash')),(Q3,(4.6,'deckwood')),(Q4,(20,'ashstone')),(Q4,(13,'redpaver')),(Q4,(9,'ashstone')),(Q4,(4,'redpaver'))): L_(ell(a,b[0]),b[1])
+for q in TENTS: L_(band([q[0],q[1]],5.6),'ashstone')
 for k in range(7): L_([(30+k*14,282-k*5),(37+k*14,279-k*5),(24+k*14,232-k*3),(17+k*14,235-k*3)],'slatestone') if k<1 else None
 L_([(-70,408),(60,402),(44,360),(-58,378)],'redpaver')
-for k in range(8): L_([(-60+k*13,404-k*.5),(-55+k*13,404-k*.5),(-46+k*12,366-k*1.5),(-51+k*12,367-k*1.5)],'plazastone')
+for k in range(8): L_([(-60+k*13,404-k*.5),(-55+k*13,404-k*.5),(-46+k*12,366-k*1.5),(-51+k*12,367-k*1.5)],'ashstone')
 L_([(28,150),(33.4,146.8),(48.8,150.4),(61.5,159),(55,162),(44,156),(33,153)],'deckwood'); L_([(69,181),(81,198),(84,205),(76,205),(66,190)],'deckwood'); L_([(20,126),(26.5,128),(27,137),(21,140)],'deckwood')
 L_(band([(27,132),(25.6,112),(21.6,101),(15.6,90),(7.6,74)],3.),'wallpale')
-for q,w in ROADS: L_(band(q,w+2.6),'plazastone')
+for q,w in ROADS: L_(band(q,w+2.6),'ashstone')
 for q,w in ROADS: L_(band(q,w),'tarmac')
 for q,w in ROADS[:3]: [L_(band(off(q,s),.08),'yellow') for s in(-.14,.14)]
 for c,a in(((22,181),37.5),((36.5,199.5),37.5),((24,196.5),127.5),((-155,-49.5),37.5),((-140.5,-30.5),37.5),((-156,-34),127.5)):
@@ -71,7 +71,7 @@ for q,m in LAY[::-1]:
     if k.area>.05: STACK.append((k,m))
 skipzone=unary_union([Polygon([(-700,640),(-700,-700),(-20,-700)]),]) ; TILE={}
 for k,m in STACK:
-    if m=='greypaver': k=k.intersection(EXPO.buffer(4).difference(Polygon([(60,300),(135,300),(250,420),(520,700),(60,700)])).union(CUT))
+    if m=='ashpaver': k=k.intersection(EXPO.buffer(4).difference(Polygon([(60,300),(135,300),(250,420),(520,700),(60,700)])).union(CUT))
     for x in range(-5,5):
         for y in range(-5,5):
             c=(x*100+50.,y*100+50.); q=k.intersection(box(c[0]-50,c[1]-50,c[0]+50,c[1]+50))
@@ -81,8 +81,8 @@ for k,m in STACK:
                         if w.geom_type!='Polygon' or w.area<.05: continue
                         TILE.setdefault((x,y),[]).append([rel(list(w.simplify(.06).exterior.coords)[:-1],c),m,[rel(list(h.coords)[:-1],c) for h in w.interiors if Polygon(h).area>.05]])
 for (x,y),L in sorted(TILE.items()): it(f'expo-floor-{x+5}{y+5}',x*100+50,y*100+50,'expofloor',PD+.05,72,dict(layers=L),note='바닥 무늬는 항공 사진을 눈으로 읽은 것')
-IL=[(IS,'plazastone')]; i_=lambda q,m:IL.append((Polygon(q).buffer(0) if not hasattr(q,'area') else q,m))
-i_(IS.difference(IS.buffer(-2.6)),'deckwood'); i_(band([(84,-20),(92,-60),(90,-110),(95,-150),(120,-186),(205,-252)],2.6),'deckwood'); i_(band([(104,14),(118,42),(127,80)],2.2),'deckwood'); i_(band([(99,-4),(100,-60),(99,-100),(104,-140)],.5),'slatestone'); i_(band([(96,-30),(106,-20),(120,0),(128,30)],1.6),'greypaver'); i_(band([(108,-112),(122,-128),(112,-146)],1.8),'redpaver')
+IL=[(IS,'ashstone')]; i_=lambda q,m:IL.append((Polygon(q).buffer(0) if not hasattr(q,'area') else q,m))
+i_(IS.difference(IS.buffer(-2.6)),'deckwood'); i_(band([(84,-20),(92,-60),(90,-110),(95,-150),(120,-186),(205,-252)],2.6),'deckwood'); i_(band([(104,14),(118,42),(127,80)],2.2),'deckwood'); i_(band([(99,-4),(100,-60),(99,-100),(104,-140)],.5),'slatestone'); i_(band([(96,-30),(106,-20),(120,0),(128,30)],1.6),'ashpaver'); i_(band([(108,-112),(122,-128),(112,-146)],1.8),'redpaver')
 rest=IS; n=0; TI={}
 for q,m in IL[::-1]:
     k=q.intersection(rest); rest=rest.difference(q)
@@ -123,10 +123,10 @@ c=(-80.,-120.); it('expo-canopy',*c,'expocanopy',PD,165,dict(ring=rel(X.RIB,c),f
 it('expo-theme',140.,-40.,'expowave',0,85,dict(plaza=IZ),name='주제관',note='평면은 지도, 높이와 물결 벽은 사진 비례',skip=['way/1347914889'])
 it('sky-tower',94.5,384.5,'exposilos',PD,42,turn=-125.8,name='스카이타워',note='높이 67 m 는 안내 자료, 모양은 사진')
 c=(-180.,180.); sh=lambda q:rel(q,c)
-it('expo-hall',*c,'expohall',PD,235,dict(blocks=[[sh(r),h] for r,h in X.BLOCKS],bands=[[[sh(a),sh(b)],z,n] for (a,b),z,n in X.BANDS],domes=[[d[0]-c[0],d[1]-c[1],*d[2:]] for d in X.DOMES],shells=[sh(q) for q in X.SHELLS],street=[*sh(X.STREET[:2]),*X.STREET[2:]]),name='국제관',note=EST,skip=['relation/18491920'])
+it('expo-hall',*c,'expohall',PD,235,dict(blocks=[[sh(r),h] for r,h in X.BLOCKS],bands=[[[sh(a),sh(b)],z,n] for (a,b),z,n in X.BANDS],domes=[[d[0]-c[0],d[1]-c[1],*d[2:]] for d in X.DOMES],shells=[sh(q) for q in X.SHELLS],street=[*sh(X.STREET[:2]),*X.STREET[2:]],podiums=[[sh(r),h] for r,h in X.PODIUMS],glaze=[7],open_=[8]),name='국제관',note=EST,skip=['relation/18491920'])
 c=(-55.,-325.); sh=lambda q:rel(q,c); it('expo-aqua',*c,'expoaqua',PD,85,dict(blocks=[[sh(r),h,d,[[p[0]-c[0],p[1]-c[1],*p[2:]] for p in pv]] for r,h,d,pv in X.AQ],slots=X.AQS),name='아쿠아플라넷 여수',note=EST,skip=['way/1368040661','way/1368040662','way/1368040663'])
 c=(-220.,-45.); it('expo-korea',*c,'expowhorl',PD,62,dict(ring=rel(X.KR,c),curl=[[q[0]-c[0],q[1]-c[1],*q[2:]] for q in X.CURL]),name='한국관',note=EST,skip=['way/1368102898','way/1368102897'])
-c=(255.,-375.); it('expo-hotel-base',*c,'exposailbase',PD,62,dict(ring=rel(X.HOTEL,c),h=14.),note=EST,skip=['way/910689233']); it('expo-hotel',272.,-366.,'exposail',PD,44,turn=-90+195.7,name='소노캄 여수',note='높이는 사진 비례로 어림한 추정')
+c=(255.,-375.); it('expo-hotel-base',*c,'exposailbase',PD,62,dict(ring=rel(X.HOTEL,c),h=14.),note=EST,skip=['way/910689233']); it('expo-hotel',279.,-361.,'exposail',PD,44,turn=135,name='소노캄 여수',note='26층이라는 안내와 사진 두 장의 비례로 높이를 어림했다')
 it('expo-station',-35.,428.,'expostation',PD,76,name='여수엑스포역',note=EST,skip=['way/541900373'])
 it('expo-platforms',0.,540.,'expoplatforms',PD,120,dict(roofs=[[[-35,-80],[-10,90],9.],[[-14,-82],[14,90],9.],[[26,-80],[48,60],16.]]),note=EST,skip=['way/541900372'],beyond=300)
 # ---- tents
