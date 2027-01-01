@@ -1,7 +1,8 @@
 questions:
   - id: OQ1
-    status: open
+    status: closed
     question: 목표 그림의 분위기, 카메라 거리, 결정 색이 맞는가
+    answer: 사용자 「좋아 진행 해」
     owner: user
   - id: OQ2
     status: open
@@ -12,6 +13,7 @@ questions:
     question: 온라인 2인 협동을 첫 공개에 넣는가. 지금 제안은 혼자 하는 판을 먼저 내고, 두 사람 몫의 자리만 규칙에 남겨 두는 것이다
     owner: user
   - id: OQ4
-    status: open
+    status: closed
     question: 본편은 다른 게임의 코드를 연 적 없는 새 세션이 만든다(제작 기준 3절). 이 세션은 목표 그림까지만 만든다
+    answer: 레포 밖 ~/IdeaProjects/deadline 에서 새 에이전트가 첫 2분을 만든다. 지시서는 그 폴더의 BRIEF.md, 저장은 비공개 게임 저장소의 deadline/rebuild 브랜치
     owner: claude
