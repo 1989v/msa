@@ -131,6 +131,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `aerie.py` | 벼랑 위 전망대와 철교: `skywalk_tower`(나선길이 도는 달걀 모양 골조), `timberwalk`(벼랑 밑 나무 길), `bowtruss` · `greentruss` · `girderbridge`(강을 건너는 다리), `limestone` · `greycliff`(석회암 벼랑), `ledgeshore`(바위 물가), `railbank` |
 | `chinatown.py` `chinastreet.py` `chinahill.py` `chinamuseum.py` | 차이나타운: 채색한 패루 세 가지(`street_gate` `hill_gate` `dragon_gate`), 지도 외곽선을 따라 세우는 가게 줄(`chinahouses`: 1층 가게 모양, 위층 벽, 한자 간판을 건물마다 고른다)과 이름 있는 식당, 등불 가로등, 계단길과 삼국지 그림 벽, 회색 벽돌 박물관, 문화관, 역 건물 |
 | `sealift.py` | 바다를 건너는 케이블카: `liftpylon`(강관 철탑), `sealine`(줄 두 가닥과 두 색 캐빈), `shorestation` · `islestation`(승강장), `oceanhall`(콘크리트 벽과 주황 창, 고래 뼈가 있는 수족관), `darkhall`, `straitbridge`(사장교), `archroad`(붉은 아치 도로교), `archwalk`(흰 아치 보행교), `giantwheel`(대관람차), `shipdeck`(배 모양 전망대), `seastage`(바다 위 무대), `armour`(물가 막돌), `rockery`, `yards`(옹벽 위 마당), `castwall`, `slopewalk`(비탈 나무 계단길), `roadpaint`(차선 · 건널목 · 빗금), `artmuseum` · `orangeroof` · `harbourcafe` · `terraceshop` · `glasshouses`, `citysign`(글자 조형물) |
+| `cheonggye.py` | 도심 하천: 물길을 따라 이어지는 낮은 벽과 산책로, 꽃 화분, 풀 비탈, 난간을 `bank` 가 만들고 구간마다 `cgformal`(돌로 다듬은 구간) · `cgnatural`(풀과 갯버들이 있는 구간) · `cgfalls`(두 단 폭포와 물가 돌판)로 나눈다. 다리는 `cgarched`(돌 아치) · `cgbeamed`(돌기둥과 널돌) · `cgroadbridge`, 조형물은 `cgspring`. 물길 가운데 선은 `MID(x)` 하나다 |
+| `cheongtower.py` | 물길 양쪽 업무용 건물: `outlinetower` 가 지도 외곽선의 면마다 외벽 종류(`ribbon` 띠창, `net` 격자, `louvre` 차양, `strips` 세로 돌기둥, `curtain` 유리, `spots` 흩어진 창, `slots`, `blank`)를 골라 세운다. 모서리 둥글리기 `round_`, 전광판 `screen`, 세로 간판 `sign` |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
@@ -197,7 +199,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `yard` | 숲이나 잔디로 잡힌 흙마당. 물가 바위 모형 뒤처럼 땅이 잔디로 덮인 곳은 `sites` 파일에 `relay` 를 `true` 로 적어야 흙마당과 어도가 다시 깔린다 |
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다. 산비탈을 덮는 바위처럼 넓은 것은 나무를 비울 반지름을 `keep` 으로 줄인다 |
 | `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `pond` 는 얕은 못에만 적용하고 깊은 물길은 돌벽으로 둔다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`), 수련(`lily`), 잎이 작은 수련(`nymph`)을 띄울 연못 안의 한 점(한 점이 연못 전체를 덮는다. 중심에서 멀어도 잎을 제 크기로 만들려면 `tall`, 다리 밑처럼 비울 곳은 `[x, y, "off", 반지름]`, 한 무리만 띄우려면 네 번째 값으로 반지름을 적는다), `willows` 는 늘어진 버드나무의 자리와 크기 |
-| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`. `top` 은 물 표면의 높이이고, 둘레 땅은 여기에 `depth` 를 더한 높이에 맞춘다), 연못 벽 높이, 난간 |
+| `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`. `ring` 에 `floor` 로 산책로 높이를 적으면 둘러볼 때 그 안으로 내려갈 수 있다. `top` 은 물 표면의 높이이고, 둘레 땅은 여기에 `depth` 를 더한 높이에 맞춘다), 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무(`[x, y, 종류, 크기, 밑동 높이]`. 종류는 `needleleaved` `broadleaved` `bamboo`, 밑동 높이는 모형 비탈 위에 심을 때만 적는다) |
 | `woods` `rubble` | 숲으로 덮을 고리와 물길 벽을 막돌로 쌓을 고리. `woods` 가 `true` 면 구역 전체가 숲이고 마당과 길, 건물 둘레는 비운다 |
 | `village` `homes` | 마을 집. `village` 는 `{max, share, thatch}` 로 집으로 볼 가장 큰 넓이, 한옥으로 바꿀 비율, 초가 비율이다. `homes` 가 `true` 면 집마다 부재까지 만든 모델을 쓴다. 칸 크기가 같은 집끼리 모델 하나를 나눠 쓰고, 길을 따라 담장과 대문, 마당 나무를 넣는다(`village.py`). `tie` 가 `true` 면 지도에 있는 담장 옆에는 겹쳐 넣지 않고, 새 담장 끝을 가까운 집이나 담장까지 잇는다(숫자를 적으면 이을 거리, 기본 11 m) `village` 의 `lite` 를 `1` 로 주면 멀리서 보는 집을 가볍게 하고, 주인공에서 멀리 떨어진 집은 더 줄인다. `walls` 로 적은 담장 둘레에는 마을 담장을 겹쳐 세우지 않는다 |

@@ -66,6 +66,8 @@ export interface PackHeader {
   pondtone?: [number, number, number];
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: Int16Array };
+  /** Floors below the ground where one can stand, such as the walk along a sunken stream: height, then the outline as x, y pairs. */
+  sunk?: number[][];
   /** Lengths of the drawing records of ordinary buildings and of walls, see drawn.ts. */
   city?: number;
   walls?: number;

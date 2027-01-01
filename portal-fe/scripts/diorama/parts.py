@@ -34,6 +34,7 @@ MATS+=['bamboosun','bambooshade','gatepaint','freshpine','hilllitter','hillpath'
 MATS+=['parkglass','parkdeep','parkdark','parktall','waveglass','waveband','parksoffit','panelivory','bowlconcrete','seamslate','ribwall','paperwall','bronzeglass','goldband','panelwhite','brownpier','taxiyellow','vaultglass','palefacet','midnight','bluepaint','orangepaint','beigepaver','granitewall','plumdeck','redwood','pebblegrey','sandpaver']
 MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen','gatered','slatetile','glazegold','redtile','orangetile','amberwood','greenroof','redrender','orangerender','pinkrender','ochrerender','creamrender','greyrender']
+MATS+=['streamgrass','streampaver','streamband','pinkpath','peachpanel','brownpanel','streamwall','steelglass']
 MATS+=['stackrock','reefbed']   # broken rock of a sea stack, tidal flat of bent beds, stones, shells and sand
 MATS+=['bandstone','agedpanel','tealboard']   # rose stone in bands on a front, ribbed panel under a market roof, dark green ground of a picture board
 I={n:i for i,n in enumerate(MATS)}
