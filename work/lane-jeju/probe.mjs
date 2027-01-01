@@ -16,6 +16,6 @@ const body=`(async()=>{ const gl=S.renderer.getContext(),px=new Uint8Array(4),sl
  const vis=o=>{ for(let p=o;p;p=p.parent) if(!p.visible) return false; return true };
  const groups={}; for(const m of M){ if(!vis(m)) continue; const g=m.geometry, t=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1); const k=(m.name||'?').replace(/[0-9]+.*/,''); (groups[k]??={t:0,n:0,m:[]}); groups[k].t+=t; groups[k].n++; groups[k].m.push(m); }
  out.groups={}; for(const [k,g] of Object.entries(groups).sort((a,b)=>b[1].t-a[1].t).slice(0,9)){ g.m.forEach(m=>m.visible=false); out.groups[k]=[Math.round(g.t/1000)+'k',g.n,run(30)]; g.m.forEach(m=>m.visible=true); }
- const d=S.renderer.domElement,w=d.width,h=d.height; S.renderer.setSize(w/4,h/4,false); out.sixteenth=run(); return JSON.stringify(out)})()`;
+ out.combo={}; for(const ks of [['bambn','bambl'],['bambe','bambi','bplumes'],['bambn','bambl','bambe','bambi','bplumes'],Object.keys(groups)]){ ks.forEach(k=>groups[k]?.m.forEach(m=>m.visible=false)); out.combo[ks.slice(0,5).join('+')+ks.length]=run(30); ks.forEach(k=>groups[k]?.m.forEach(m=>m.visible=true)); } const d=S.renderer.domElement,w=d.width,h=d.height; S.renderer.setSize(w/4,h/4,false); out.sixteenth=run(); return JSON.stringify(out)})()`;
 console.log(site,await ev(body));
 ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`);

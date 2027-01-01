@@ -47,12 +47,12 @@ def sunny(S):
     for k,(_,m) in S.lib.items():
         if k.startswith('bamb'): m.mat=[b if x==a else x for x in m.mat]
 def crowns(S):
-    """patches of a wood seen from outside, of few cards, each a tuft of many small blades. bambe and bambo: three metres of its edge with culms and crowns down to the knee, bambi: only the tops, for the middle where nothing else shows"""
+    """patches of a wood seen from outside, of few cards, each a tuft of many small blades. bambe: three metres of its edge with culms and crowns down to the knee, bambi: only the tops, for the middle where nothing else shows"""
     for v in range(3):
         r=np.random.default_rng(140+v); m=M(); ring=lambda i,n,q:(np.cos(i*2.4+v)*q*((i+.5)/n)**.5,np.sin(i*2.4+v)*q*((i+.5)/n)**.5)
         for i in range(4): plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.)
         for i in range(4): x,y=ring(i+.5,4.5,1.7); pole(m,(x,y,-.1),(x+r.normal()*.2,y+r.normal()*.2,r.uniform(5.,7.)),.05,r,3,False,"bambooculm")
-        S.lib[f'bambe{v}']=S.lib[f'bambo{v}']=('m',m); m=M()
+        S.lib[f'bambe{v}']=('m',m); m=M()
         for i in range(22):
             x,y=ring(i,22,2.1); u=r.random()**.7; z=8.4+5.2*u*(1-.07*(x*x+y*y)); s=r.uniform(1.7,2.3); d=unit(np.array([x,y,.0])*.7+r.normal(size=3)*.5+[0,0,-.1]); w=unit(np.cross(d,unit(np.array([x,y,1.2])+r.normal(size=3)*.45)))*s*.5; c=np.array([x,y,z]); a_,b_=c-d*s*.45,c+d*s*.55; l=.10+.80*u+r.normal()*.08
             m.add([a_-w,b_-w,b_+w,a_+w],[[0,1,2,3]],[[(6.,0),(7.,0),(7.,1),(6.,1)]],I['bambooshade' if l<.42 else 'bamboosun'],float(np.clip(l*1.9+.05 if l<.42 else (l-.40)*1.25+.20,.03,.97)))
@@ -98,8 +98,8 @@ def hilllane(line,net,u0,u1,half=1.9,deep=11.,at=(0,0),avoid=(),ring=None,lite=F
     C,u_,v_,d,hi=C[keep],u_[keep],v_[keep],d[keep],hi[keep]; z=c.top(C[:,0],C[:,1],(u_,v_)); lean=c.g.wave(C[:,0],C[:,1],13.,5.)
     for p,u,v,e_,h_,z_,l_ in zip(C,u_,v_,d,hi,z,lean):
         s=R.uniform(*k); o=w.at(u,0)[:2]-p; a=np.arctan2(o[1],o[0]); i=int(np.clip(l_*6.6+R.normal()*1.2,0,7)); a+=R.normal()*.4 if i>5 else R.choice((-1,1))*R.uniform(.6,2.) if e_<5 else R.uniform(-3.14,3.14)
-        if lite: S.put(f'{"bambe" if e_<4.5 else "bambi"}{R.integers(3)}',[T((*p,z_-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
-        else: S.put(f'bambn{i}' if e_<3.4 else f'bambl{R.integers(4)}',[T((*p,z_-.06),rz=a,s=(s,s,s*R.uniform(.94,1.08)))])
+        if lite: S.put(f'{"bambe" if e_<2.6 else "bambi"}{seed%3}',[T((*p,z_-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
+        else: S.put(f'bambn{i}' if e_<1.9 else f'bambl{R.integers(4)}',[T((*p,z_-.06),rz=a,s=(s,s,s*R.uniform(.94,1.08)))])
     if lite: return S
     for v in range(3): m=M(); sprout(m,np.random.default_rng(90+v)); S.lib[f'bsprout{v}']=('m',m)
     for u in np.arange(u0,u1,.42):
@@ -130,7 +130,7 @@ def hillgrove(ring,net,at=(0,0),lanes=(),holes=(),step=2.9,seed=3,h=1.1,floor=Tr
     for o in holes: w=_inside(o,X,Y)<-.7; X,Y,d=X[w],Y[w],np.minimum(d[w],99.)
     Z=G(X,Y); size=h*(.84+.34*G.wave(X,Y,37.)+.10*G.wave(X,Y,11.,3.))
     ox=_inside(q,X-1.,Y)-_inside(q,X+1.,Y); oy=_inside(q,X,Y-1.)-_inside(q,X,Y+1.); rim=_inside(q,X,Y)
-    for x,y,c,e,s,a,b,k in zip(X,Y,Z,d,size,ox,oy,rim): s*=R.uniform(.9,1.12); hang=k<3.2 and R.random()<.55; S.put(('bambo' if hang else 'bambe' if e<5.2 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=np.arctan2(b,a)+R.normal()*.35 if hang else R.uniform(0,6.28),s=(s,s,s))])
+    for x,y,c,e,s,a,b,k in zip(X,Y,Z,d,size,ox,oy,rim): s*=R.uniform(.9,1.12); hang=k<3.2 and R.random()<.55; S.put(('bambe' if hang or e<3.4 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=np.arctan2(b,a)+R.normal()*.35 if hang else R.uniform(0,6.28),s=(s,s,s))])
     if floor:
         e=6.; X,Y=np.meshgrid(np.arange(x0-e,x1+2*e,e),np.arange(y0-e,y1+2*e,e)); D=_inside(q,X.ravel(),Y.ravel()).reshape(X.shape); E_=np.max([_inside(o,X.ravel(),Y.ravel()) for o in holes],0).reshape(X.shape) if len(holes) else np.full(X.shape,-9.); Z=G(X,Y)+.02; g=S.g('b'); ix=np.arange(X.size).reshape(X.shape); f=[[ix[i,j],ix[i,j+1],ix[i+1,j+1],ix[i+1,j]] for i in range(len(X)-1) for j in range(len(X[0])-1) if max(D[i,j],D[i,j+1],D[i+1,j+1],D[i+1,j])>-.6 and min(E_[i,j],E_[i,j+1],E_[i+1,j+1],E_[i+1,j])<1.]; used=np.unique(f); re=np.full(X.size,-1); re[used]=np.arange(len(used)); uv_=np.clip(.6+D.ravel()*.3,-.4,1.6); g.add(np.c_[X.ravel(),Y.ravel(),Z.ravel()][used],[[int(re[a]) for a in t] for t in f],[[(0.,float(uv_[a])) for a in t] for t in f],I['hilllitter'],.5,smooth=True)
     return S
