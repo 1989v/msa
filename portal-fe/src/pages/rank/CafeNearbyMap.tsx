@@ -26,14 +26,25 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
     const xs = stores.map(store => store.longitude * cos); const ys = stores.map(store => store.latitude);
     const xMin = Math.min(...xs); const xMax = Math.max(...xs); const yMin = Math.min(...ys); const yMax = Math.max(...ys);
     const scale = Math.max((xMax - xMin) / 312, (yMax - yMin) / 192, 0.00001);
-    const overlaps = new Map<string, number>();
-    return stores.map((store, index) => {
-      const x = 180 + (xs[index] - (xMin + xMax) / 2) / scale;
-      const y = 120 - (ys[index] - (yMin + yMax) / 2) / scale;
-      const key = `${Math.round(x)},${Math.round(y)}`; const overlap = overlaps.get(key) ?? 0; overlaps.set(key, overlap + 1);
-      const angle = overlap * 2.4; const offset = overlap ? Math.min(18, 9 + Math.sqrt(overlap) * 4) : 0;
-      return { store, x: Math.max(30, Math.min(330, x + Math.cos(angle) * offset)), y: Math.max(30, Math.min(210, y + Math.sin(angle) * offset)), index };
-    });
+    const points = stores.map((store, index) => ({ store, index, x: 180 + (xs[index] - (xMin + xMax) / 2) / scale, y: 120 - (ys[index] - (yMin + yMax) / 2) / scale }));
+    // 가까운 매장끼리 번호를 가리지 않도록 원이 닿는 쌍을 서로 반대쪽으로 조금씩 민다. 위치도는 방향과 대략의 거리만 보여 준다.
+    const apart = 23;
+    for (let round = 0; round < 60; round++) {
+      let moved = false;
+      for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+        const a = points[i], b = points[j];
+        const gap = Math.hypot(b.x - a.x, b.y - a.y);
+        if (gap >= apart) continue;
+        // 같은 자리에 있으면 밀 방향이 없어 순번으로 정한다.
+        const [ux, uy] = gap < 0.01 ? [Math.cos((i + j) * 2.4), Math.sin((i + j) * 2.4)] : [(b.x - a.x) / gap, (b.y - a.y) / gap];
+        const push = (apart - gap) / 2;
+        a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+        moved = true;
+      }
+      for (const point of points) { point.x = Math.max(30, Math.min(330, point.x)); point.y = Math.max(30, Math.min(210, point.y)); }
+      if (!moved) break;
+    }
+    return points;
   }, [stores]);
   useEffect(() => {
     const first = storesRef.current[0];
@@ -111,7 +122,7 @@ export default function CafeNearbyMap({ stores, limited = false, status, selecte
 
     {selectedStore && <p role="status" className="cafe-map-selection">선택: {stores.indexOf(selectedStore) + 1}. {selectedStore.displayName}</p>}
     <div className="cafe-coordinate-frame"><button className="cafe-map-recenter" type="button" aria-label="매장 전체 다시 보기" disabled={!stores.length} onClick={() => { fitAll(); onRecenter?.(); }}>◎</button>
-      {(!ready || failed) && <svg viewBox="0 0 360 240" role="group" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="button" tabIndex={0} aria-pressed={selectedStoreKey === store.storeKey} aria-label={`${index + 1}. ${store.displayName} 카드 보기`} onClick={() => choose.current?.(store)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose.current?.(store); } }} className={selectedStoreKey === store.storeKey ? "cafe-map-pin cafe-map-pin--selected" : "cafe-map-pin"}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><rect className="cafe-map-hit-area" x={x - 30} y={y - 30} width="60" height="60" /><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}
+      {(!ready || failed) && <svg viewBox="0 0 360 240" role="group" aria-label="매장 좌표 위치도" className="cafe-coordinate-map"><text x="12" y="18" className="cafe-coordinate-north">N ↑</text>{/* 넓은 터치 영역을 번호보다 먼저 그린다. 뒤에 그리면 옆 매장의 영역이 번호를 덮어 다른 매장이 선택된다. */}{pins.map(({ store, x, y }) => <rect key={store.storeKey} aria-hidden="true" className="cafe-map-hit-area" x={x - 30} y={y - 30} width="60" height="60" onClick={() => choose.current?.(store)} />)}{pins.map(({ store, x, y, index }) => <g key={store.storeKey} role="button" tabIndex={0} aria-pressed={selectedStoreKey === store.storeKey} aria-label={`${index + 1}. ${store.displayName} 카드 보기`} onClick={() => choose.current?.(store)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose.current?.(store); } }} className={selectedStoreKey === store.storeKey ? "cafe-map-pin cafe-map-pin--selected" : "cafe-map-pin"}><title>{store.displayName} · {store.address}{store.supplementSource ? ` · ${store.supplementSource.label} · ${store.supplementSource.sourceAsOf}` : ''}</title><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} textAnchor="middle">{index + 1}</text></g>)}</svg>}
       <div className={`cafe-nearby-map ${ready && !failed ? 'cafe-nearby-map--ready' : ''}`} ref={host} aria-hidden={!ready || failed} />
     </div>
     {(!ready || failed) && <p className="cafe-map-fallback-label">좌표 위치도 · 실제 도로 지도가 아닙니다.</p>}

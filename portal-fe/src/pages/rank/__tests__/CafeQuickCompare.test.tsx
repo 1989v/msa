@@ -279,3 +279,20 @@ it('draws the first cards of a long brand row and the rest as the row is scrolle
   fireEvent.scroll(rail);
   await waitFor(() => expect(within(rail).getAllByRole('table')).toHaveLength(8));
 });
+it('keeps one card for a menu whose name carries its size and temperature, and a separate card for its decaf', async () => {
+  const variants = [['(L) ICED 초콜릿', 'ICE', 'L'], ['(EX) ICED 초콜릿', 'ICE', 'EX'], ['(L) HOT 초콜릿', 'HOT', 'L'], ['(EX) HOT 초콜릿', 'HOT', 'EX']].map(([menuName, temperature, sizeLabel], index) => recipe(`choco${index}`, { menuName, drinkName: '초콜릿', temperature, sizeLabel, sugarG: 35 + index }));
+  const decaf = recipe('decaf', { menuName: '(L) ICED 초콜릿', drinkName: '초콜릿', sizeLabel: 'L', caffeineStatus: 'DECAF', sugarG: 50 });
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [...variants, decaf], totalElements: 5, page: 0, size: 200, brandGroups: [{ brandSlug: 'a', brandName: 'A브랜드', menus: [{ brandSlug: 'a', brandName: 'A브랜드', representative: variants[0], variants: [...variants, decaf] }] }] });
+  setup('/cafe?q=초콜릿');
+  const rail = await screen.findByRole('group', { name: 'A브랜드 음료' });
+  expect(within(rail).getAllByRole('table')).toHaveLength(2);
+  expect(screen.getByText('음료 2개')).toBeInTheDocument();
+  const choice = within(rail).getByRole('combobox', { name: 'A브랜드 초콜릿 레시피 선택' }) as HTMLSelectElement;
+  expect(choice.options).toHaveLength(4);
+  const other = [...choice.options].find(option => option.value !== choice.value)!.value;
+  choice.focus();
+  fireEvent.change(choice, { target: { value: other } });
+  await waitFor(() => expect(within(rail).getAllByRole('table')[0].querySelector('a.cafe-compact-name')?.getAttribute('href')).toMatch(/^\/cafe\/drinks\/choco[1-3]\?basis=serving$/));
+  // 선택지를 바꿔도 같은 선택 상자에 초점이 남는다.
+  expect(within(rail).getByRole('combobox', { name: 'A브랜드 초콜릿 레시피 선택' })).toHaveFocus();
+});

@@ -76,11 +76,17 @@ export function cafeTradeoffGroups(rows: CafeDrink[], basis: 'serving' | '100ml'
   return { groups, incomplete: unique.filter(row => !complete.includes(row)) };
 }
 
-/** Extrema decorations require at least two known recipes; zero remains valid. */
+/** 같은 수치의 레시피가 이보다 많으면 카드에 최저·최고를 붙이지 않는다. */
+export const cafeExtremaMarkLimit = 5;
+/**
+ * 카드에 붙이는 최저·최고 표시. 수치가 2개 이상 확인되어야 하고 0 도 유효한 수치다.
+ * 수치가 모두 같거나 같은 수치가 많으면 표시가 거의 모든 카드에 붙어 고르는 데 쓸 수 없으므로 붙이지 않는다. 개수는 요약이 알려 준다.
+ */
 export function cafeExtremaKeys(comparison: ReturnType<typeof cafeComparison>) {
+  const marked = (rows: { drinkKey: string }[], known: number) => new Set(known >= 2 && rows.length < known && rows.length <= cafeExtremaMarkLimit ? rows.map(row => row.drinkKey) : []);
   return Object.fromEntries(comparisonMetrics.map(metric => [metric, {
-    min: new Set(comparison.metrics[metric].known >= 2 ? comparison.metrics[metric].minima.map(row => row.drinkKey) : []),
-    max: new Set(comparison.metrics[metric].known >= 2 ? comparison.metrics[metric].maxima.map(row => row.drinkKey) : []),
+    min: marked(comparison.metrics[metric].minima, comparison.metrics[metric].known),
+    max: marked(comparison.metrics[metric].maxima, comparison.metrics[metric].known),
   }])) as Record<CafeMetric, { min: Set<string>; max: Set<string> }>;
 }
 

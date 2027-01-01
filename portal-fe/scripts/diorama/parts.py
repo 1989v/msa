@@ -13,6 +13,7 @@ MATS+=['postgreen','postred','bluestone','redasphalt','cleanwhite','greygravel',
 MATS+=['warmbronze','plazastone','darkgranite','darkbronze']
 MATS+=['moor','moorbed','umber','honeypanel','honeyroof','deckwood','agedwood','agedgrey','brake','brakebed','farwood']
 MATS+=['floodwhite','floodblue','floodstone','tideconcrete','aquaglass','greenglass','smokeglass','mintpaint','winepaint','beigepaint','wallwhite','wallpale','surffroth','reefrock','blackpine','tarmac','stonepanel']
+MATS+=['rustiron','milkroof','camopaint','ribbons','brownsteel','postdark','netting','railstone','corten','whitenet','trestle','bridgeboard','pierstone','postgrey','walkwood','slatepanel','plumpanel','tubegrey','rawgranite','blackstone','palestone','pavewash','pavecast','pavesand','jetgrey','jetbelly','paveblock','creamstone','creampaint','ivorypaint','sunsetpaint','duskpaint']
 MATS+=['deepglass','crownglass','resortpool','frostglass','farsand']
 MATS+=['burntbrick','iceglass','paleaqua','leafred','discream','slateviolet','rosecloth','indigocloth','ringorange','facade_blue','facade_tan','facade_white','azureglass','precast','goldsand','wetsand','skycloth','stormglass']
 MATS+=['blushpaint']

@@ -91,6 +91,11 @@ def test_status_classes(status, expected):
     assert crawl_stats.parse_line(line(status=status)).status_class == expected
 
 
+def test_cafe_search_keeps_only_the_screen_and_drops_the_query():
+    hit = crawl_stats.parse_line(line(path="/cafe?q=%EC%B4%88%EC%BD%9C%EB%A6%BF&brand=starbucks", host="rank.1989v.com"))
+    assert (hit.host, hit.path_type) == ("rank.1989v.com", "cafe_hub")
+
+
 def test_path_types_match_shared_fixture():
     rows = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert len(rows) > 20

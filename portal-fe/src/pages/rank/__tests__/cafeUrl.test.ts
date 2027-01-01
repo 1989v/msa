@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { readCafeFilters, writeCafeFilters } from '../cafeUrl';
 describe('cafe comparison URL state', () => {
   it('restores shared query, comparison group and repeated brands', () => {
@@ -92,4 +93,23 @@ it('round trips typed milk filters and preserves legacy any-alternative links wh
   expect(readCafeFilters(new URLSearchParams('verifiedAlternativeMilk=true'))).toMatchObject({ verifiedAlternativeMilk: true, milkOption: undefined });
   expect(readCafeFilters(new URLSearchParams('milkOption=low-fat')).milkOption).toBeUndefined();
   expect(readCafeFilters(new URLSearchParams('milkOption=brand-default')).milkOption).toBeUndefined();
+});
+
+it('leaves the values the reader fills in by itself out of the address and keeps every chosen one', () => {
+  const filters = readCafeFilters(new URLSearchParams('q=초콜릿'));
+  expect(writeCafeFilters(filters).toString()).toBe(new URLSearchParams({ q: '초콜릿' }).toString());
+  expect(readCafeFilters(new URLSearchParams('match=all&includeRelated=false&direction=asc&q=초콜릿&basis=serving&page=0&size=20'))).toEqual(filters);
+  const chosen = 'q=초콜릿&match=exact&includeRelated=true&basis=100ml&page=2&size=50&sort=sugar&direction=desc';
+  expect(Object.fromEntries(writeCafeFilters(readCafeFilters(new URLSearchParams(chosen))))).toEqual(Object.fromEntries(new URLSearchParams(chosen)));
+});
+
+it('reads a search saved with the long address as the same search as the short one', async () => {
+  const long = '/cafe?match=all&includeRelated=false&direction=asc&q=%EC%B4%88%EC%BD%9C%EB%A6%BF&basis=serving&page=0&size=20';
+  const short = `/cafe?${writeCafeFilters(readCafeFilters(new URLSearchParams('q=초콜릿')))}`;
+  localStorage.setItem('cafe.saved-searches.v1', JSON.stringify([{ query: '초콜릿', href: long }, { query: '라떼', href: '/cafe?q=latte&basis=100ml' }, { query: '초콜릿', href: short }]));
+  vi.resetModules();
+  try {
+    const { useCafeSavedSearches } = await import('../cafeSavedSearches');
+    expect(renderHook(() => useCafeSavedSearches()).result.current.saved).toEqual([{ query: '초콜릿', href: short }, { query: '라떼', href: '/cafe?q=latte&basis=100ml' }]);
+  } finally { localStorage.removeItem('cafe.saved-searches.v1'); vi.resetModules(); }
 });

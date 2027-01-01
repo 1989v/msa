@@ -308,7 +308,7 @@ CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  #
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
 def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None):
-    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. Returns x, y, z, scale, kind, surveyed"""
+    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. Returns x, y, z, scale, kind, surveyed"""
     trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
     clear=distance_transform_edt((occ_==0)&(gr.M['road']==0)&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['lane']==0))/f; house=distance_transform_edt(occ_==0)/f; n=int((2*R)**2/16); x,y=r.uniform(-R+1,R-1,(2,n)); i=((R-y)*f).astype(int).clip(0,gr.hi-1); j=((x+R)*f).astype(int).clip(0,gr.hi-1); fo=gr.M['forest'][i,j]>0; g=(gr.M['green'][i,j]>0)&~fo&(gr.M['meadow'][i,j]==0); known=len(singles)>30
@@ -321,7 +321,7 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
     if len(bamboo):
         n=int((2*R)**2/7); a,b=r.uniform(-R+1,R-1,(2,n)); i=((R-b)*f).astype(int).clip(0,gr.hi-1); j=((a+R)*f).astype(int).clip(0,gr.hi-1); w=np.nonzero((bm[i,j]>0)&(clear[i,j]>1.2)&(house[i,j]>2))[0][:cap]; X+=[(a[i],b[i],1.,4) for i in w]
     if cover is not None: # the wood runs on past the detailed square
-        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); w=np.nonzero(m)[0][:int(cap*.35) if rim is None else rim]; X+=[(a[i],b[i],1.3,-1) for i in w]
+        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); bald=rim if isinstance(rim,list) else []; m&=np.all([np.hypot(a-x_,b-y_)>r_ for x_,y_,r_ in bald],0) if bald else True; w=np.nonzero(m)[0][:int(cap*.35) if rim is None or bald else rim]; X+=[(a[i],b[i],1.3,-1) for i in w]
     wet=distance_transform_edt(gr.M['water']==0)/f
     for kd,q in gr.lines: # rows along wide streets, never on a bridge
         if W_[kd]<8: continue
@@ -483,7 +483,7 @@ def reef(S,rel,gr,R,rings,seed=6,cell=1.05,mat='searock'):
             z=rel.at(X,Y,not rel.over); z=np.minimum(z,.8-rel.z0) if rel.over and gr.sea else z; e=np.clip(D/6.5,0,1)**.7; c=np.c_[X.ravel(),Y.ravel()]; h=0
             for k,p,u,g,w,sl,gap in zip(K,P_,up,tilt,(.95,.42),(.10,.16),(1.1,.38)): d,i=k.query(c,2); o=c-p[i[:,0]]; h=h+w*u[i[:,0]]+sl*(g[i[:,0]]*o).sum(1)-w*.8*np.clip(1-(d[:,1]-d[:,0])/gap,0,1)
             return z-.9*(1-e)+e*np.maximum(.3,1.25+np.reshape(h,X.shape))
-        q=q+[1e-3,0]; m=field(q,cell,f,mat,-9999.); m.sm=[False]*len(m.sm)
+        q=q+[1e-3,0]; m=field(q,cell,f,mat,-9999.); m.sm=[False]*len(m.sm); m.uv=[np.zeros((len(f_),2)) for f_ in m.f] if mat=='tuffbed' else m.uv
         for p in m.v: k=p[:,2]!=-9999.; p[k]+=r.uniform(-.42,.42,(int(k.sum()),3))*[cell,cell,.12]   # the grid must not show in the breaks
         for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.8
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
