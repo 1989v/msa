@@ -71,6 +71,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uTown.value = header.town ? 1 : 0;
   surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
   surface.uniforms.uMown.value = header.mown ? 1 : 0;
+  surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
+  header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();
@@ -91,7 +93,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       }
       const object = packObject(pack, mesh, surface.material);
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
-      object.castShadow = !backdrop && !/^(leaf|falls)/.test(mesh.name);
+      object.castShadow = !backdrop && !/^(leaf|falls|clear)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
       object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
