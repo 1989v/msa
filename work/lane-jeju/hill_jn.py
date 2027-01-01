@@ -8,7 +8,7 @@ WANT=[(66,-284,-41),(74,-291,-41),(58,-276,-41),(52,-286,-41.6),(82,-284,-41),(6
 HOLD=[(40,-265),(36,-250),(36,-228),(47,-190),(60,-172),(30,-280),(44,-300),(60,-312),(75,-322),(88,-318),(104,-306),(120,-294),(136,-283),(150,-273),(160,-262),(160,-240),(164,-222),(152,-196),(146,-180),(136,-168),(136,-150),(96,-130),(76,-140),(60,-150),(118,-140),(90,-300),(110,-290),(130,-276)]
 W=np.array(WANT,float); A=np.array(HOLD,float); P=np.r_[W[:,:2],A]; D=np.r_[W[:,2]-base.at(W[:,0],W[:,1]),np.zeros(len(A))]; f=RBFInterpolator(P,D,kernel='linear',smoothing=.5)
 u_=np.array([-.337,.9415]); FOOT=np.array([80.1,-314.4]); HEAD=FOOT+u_*15; GATE=HEAD+u_*1.3; PH=np.array([109.2,-256.9]); e1=np.array([.8973,.4415]); e2=np.array([-.4415,.8973])   # steps, gate, pavilion and its axes
-YARDS=[(-41.,[(66.6,-303.3),(83.5,-297.3),(84.5,-284),(72,-270.5),(57,-262),(46,-266),(49,-284),(56,-298)]),(-33.,[(PH+e1*a+e2*b).round(1).tolist() for a,b in((-16,5.),(14,5.),(16.5,10.),(15.5,15.5),(8,18.),(-6,18.5),(-15,17.),(-18,11.))])]
+YARDS=[(-41.,[(66.6,-303.3),(83.5,-297.3),(84.5,-284),(72,-270.5),(57,-262),(46,-266),(49,-284),(56,-298)]),(-33.,[(PH+e1*a+e2*b).round(1).tolist() for a,b in((-16,5.),(14,5.),(16.5,10.),(15.5,15.5),(8,18.),(-5,18.),(-12.5,16.),(-15.5,11.))])]
 ax,Z=base.drawn; E,N=np.meshgrid(ax,ax,indexing='ij'); from shapely.geometry import MultiPoint; from shapely import contains_xy
 ins=contains_xy(MultiPoint(P).convex_hull,E,N); dz=np.where(ins,f(np.c_[E.ravel(),N.ravel()]).reshape(E.shape),0); from shapely.geometry import Polygon,Point
 for z_,q in YARDS:

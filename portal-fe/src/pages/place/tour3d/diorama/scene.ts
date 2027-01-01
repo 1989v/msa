@@ -95,7 +95,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   world.rotation.x = -Math.PI / 2;
   root.add(world, surface.dome);
   const alphaDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(['bambooleaf', 'bamboosun'].map((name) => header.mats!.indexOf(name)), surface.uniforms.uShot);
+  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(['bambooleaf', 'bamboosun', 'bambooshade'].map((name) => header.mats!.indexOf(name)), surface.uniforms.uShot);
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
   /** What stands outdoors only on summer days, such as the parasols of a bathing beach: its names start with `summer`. */
