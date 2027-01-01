@@ -42,21 +42,21 @@ for i,x in enumerate(ax):
         p=Point(x,y); z=G[i,j]
         if ISL.contains(p) and not FLAT_.contains(p):
             d=rim.distance(p)
-            if d<8.5: z=-3.
-            elif d<20: z=z-2.6*(20-d)/11.5-.4
-        if max(abs(x),abs(y))<449: PINS.append([round(float(x),1),round(float(y),1),round(float(z)+Z0,2)])
+            if d<15: z=-3.
+            elif d<27: z=z-4.*(27-d)/12-.4
+        if 1: PINS.append([round(float(x),1),round(float(y),1),round(float(z)+Z0,2)])
 # ---- rocks
 TG=json.load(open(os.environ['S']+'/od/gz.json')) if os.path.exists(os.environ['S']+'/od/gz.json') else None
-def rock(id_,name,line,c,w=21.,note='윤곽은 항공 사진, 높이는 사진 비례로 어림한 추정',extra=(),**k):
+def rock(id_,name,line,c,w=32.,note='윤곽은 항공 사진, 높이는 사진 비례로 어림한 추정',extra=(),**k):
     L=LineString(line); P=big(L.buffer(w,cap_style=2,join_style=1).intersection(ISL).union(Polygon(line).buffer(0).intersection(ISL) if k.pop('full',0) else Point(line[0]).buffer(.01)).buffer(.2)); r=np.random.default_rng(k.get('seed',1)); sp=[]
-    for d,f in((2.6,.30),(5.,.62),(8.2,1.),(12.5,None),(17.,None)):
+    for d,f in((2.6,.30),(5.,.62),(8.2,1.),(12.5,None),(17.,None),(22.5,None),(28.5,None)):
         q=P.buffer(-.3).intersection(rim.buffer(d).boundary); 
         for g in getattr(q,'geoms',[q]):
             if g.is_empty or 'Line' not in g.geom_type: continue
             for t in np.arange(r.uniform(1,4),g.length,5.5 if d<9 else 8.):
-                x,y=g.interpolate(t).coords[0]; cz=cliff(x,y); z=cz*(f*r.uniform(.72,1.22) if f<1 else r.uniform(.86,1.14)) if f else max(hg(x,y)+(.6 if d<14 else -.9),cz*.8); sp.append((x,y,z))
+                x,y=g.interpolate(t).coords[0]; cz=cliff(x,y); z=cz*(f*r.uniform(.72,1.22) if f<1 else r.uniform(.86,1.14)) if f else max(hg(x,y)+(.6 if d<14 else .35),cz*.8); sp.append((x,y,z))
     sp+=list(extra); rel=lambda q:[[round(float(v[0]-c[0]),1),round(float(v[1]-c[1]),1),*[round(float(e),2) for e in v[2:]]] for v in q]
-    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.8,size=1.5,edge=[1.2,3.6],lean=.06,bed=.9,thick=[1.3,3.6],dip=[.10,-.05],ribs=.75,turf=[.62,6.5],courses=[2.7,.75,.75],zones=[[1.9,'reefrock']],deep=2.5); a.update(k)
+    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.8,size=1.5,edge=[1.2,3.6],lean=.06,bed=.9,thick=[1.3,3.6],dip=[.10,-.05],ribs=.75,turf=[.62,6.5],courses=[2.7,.75,.75],zones=[[2.2,'tidestone']],deep=2.5); a.update(k)
     for q in('horns','pillars'):
         if q in a: a[q]=rel(a[q])
     if 'holes' in a: a['holes']=[[*rel([h[:2]])[0],*rel([h[2:4]])[0],*h[4:]] for h in a['holes']]
@@ -66,12 +66,12 @@ ROCK=[rock('odongdo-cliff-w','서쪽 벼랑',R1,(-255,-115),seed=11,turf=[.62,8]
  rock('odongdo-cliff-s','',R4,(-75,-200),seed=13,turf=[.62,8]),
  rock('odongdo-yonggul','용굴',R5+R6[1:6],(-2,-160),seed=14,full=1,turf=[.62,8],holes=[[-.5,-129,-11.5,-117.5,-1.2,4.4,9.]],extra=[(-6,-122,15),(-12,-116,16),(-2,-118,15),(4,-120,13),(-8,-130,14),(8,-126,12)]),
  rock('odongdo-rocks-s','바람골',R6[5:]+R7[1:5],(62,-145),seed=15),
- rock('odongdo-rocks-se','',R7[4:],(135,-147),seed=16,full=1,w=19),
+ rock('odongdo-rocks-se','',R7[4:],(135,-147),seed=16,full=1,w=30),
  rock('odongdo-rocks-e','',R8,(190,-115),seed=17),
  rock('odongdo-rocks-e2','',R9,(232,-58),seed=18),
  rock('odongdo-rocks-e3','',R10,(252,2),seed=19),
- rock('odongdo-rocks-ne','',R11,(208,92),seed=20,w=17,cell=1.,size=2.),
- rock('odongdo-shore-n','',R12,(85,168),seed=21,w=15,cell=1.,size=2.,thick=[.7,1.9])]
+ rock('odongdo-rocks-ne','',R11,(208,92),seed=20,w=28,cell=1.,size=2.),
+ rock('odongdo-shore-n','',R12,(85,168),seed=21,w=24,cell=1.,size=2.,thick=[.7,1.9])]
 # ---- the lighthouse and its yard
 import landmarks as LM
 def it(id_,x,y,make,z,r,args=None,turn=-90,name='',note='',**k): put(sid,x,y,dict(id=id_,name=name,make=make,z=round(z,2),r=r,keep=1,clear=False,turn=turn,note=note,**({'args':args} if args else {}),**k))
@@ -162,20 +162,30 @@ os.environ['SID']=sid; V,F,_=prev.load(NAMES); ray=RayMeshIntersector(trimesh.Tr
 def rz(P):
     O=np.c_[np.asarray(P,float),np.full(len(P),90.)]; loc,ir,_=ray.intersects_location(O,np.repeat([[0,0,-1.]],len(O),0),multiple_hits=False); z=np.full(len(O),np.nan); z[ir]=loc[:,2]; return z
 if not RayMeshIntersector: raise SystemExit
-PL=[]; rg=np.random.default_rng(12); C_=np.c_[rg.uniform(-312,285,42000),rg.uniform(-226,245,42000)]; Zc=np.array([rz(C_+o) for o in((0,0),(1.4,0),(-1.4,0),(0,1.4),(0,-1.4))]); grid_={}
+TJ=json.load(open(f'../../public/dioramas/tours/{sid}.json')); PATHS=[[(p['line'][i],-p['line'][i+1]) for i in range(0,len(p['line'])-1,2)] for p in TJ['paths'] if len(p['line'])>3]; PL=[]; rg=np.random.default_rng(12); C_=np.c_[rg.uniform(-312,285,42000),rg.uniform(-226,245,42000)]; Zc=np.array([rz(C_+o) for o in((0,0),(1.4,0),(-1.4,0),(0,1.4),(0,-1.4))]); grid_={}
 DECK=[Point(52,-136).buffer(7),Point(210,-89).buffer(7.5),YARD.buffer(1.5),FLAT_.buffer(1.5)]
 for (x,y),z in zip(C_,Zc.T):
     q=Point(x,y)
     if np.isnan(z).any() or z[0]<(Z0+3.5 if y>120 else Z0+6.5) or np.ptp(z)>2.6 or not ISL.contains(q): continue
     d=rim.distance(q); lim=6.5 if y>120 else 10.5+2.5*math.sin(x*.11+y*.07)
     if d<lim or any(k.contains(q) for k in DECK): continue
-    s=float(np.clip(.24+(d-lim)*.05,.24,.72)*rg.uniform(.85,1.2)); key=(int(x//4),int(y//4)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
+    s=float(np.clip(.24+(d-lim)*.035,.24,.8)*rg.uniform(.85,1.2)); key=(int(x//4),int(y//4)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
     if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<1.5+s*2.6: continue
     grid_.setdefault(key,[]).append((x,y)); PL.append([round(float(x),1),round(float(y),1),'needleleaved' if rg.random()<(.5 if d<lim+4 else .28) else 'broadleaved',round(s,2),round(float(z.min())-.25,2)])
-print('trees on the rocks',len(PL))
+nr=len(PL); CC=np.c_[rg.uniform(-300,280,60000),rg.uniform(-215,235,60000)]
+WALK=[LineString([(a,b) for a,b in l]) for l in PATHS]
+for x,y in CC:
+    q=Point(x,y)
+    if not ISL.contains(q) or any(k.contains(q) for k in DECK): continue
+    d=rim.distance(q)
+    if d<24 or min(w_.distance(q) for w_ in WALK)<2.3: continue
+    west=float(np.clip((40-x)/220,0,1)); s=float(rg.uniform(.55,1.)); key=(int(x//5),int(y//5)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
+    if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<3.3+s*1.3: continue
+    grid_.setdefault(key,[]).append((x,y)); PL.append([round(float(x),1),round(float(y),1),'needleleaved' if rg.random()<.16+.42*west else 'broadleaved',round(s,2)])
+print('trees on the rocks',nr,'in the wood',len(PL)-nr)
 # ---- the region with the ground pins, and the place itself
 REG=dict(name='오동도',datum=True,origin=dict(lat=LAT,lon=LON),skip=['way/375057120','way/1380218127'],zones=[[[-3.,-3.],[3.,-3.],[3.,3.],[-3.,3.]]],style='sa',soil=False,face=0,pins=PINS); dump(REG,'regions/odongdo.json')
-LAND=ISL; TL=[box(a,b,a+75.,b+75.) for a in np.arange(-525,525,75.) for b in np.arange(-525,525,75.)]; ROCKS=unary_union([p.buffer(-.5) for p in ROCK]).intersection(rim.buffer(17.5)); SEA_=[]
+LAND=ISL; TL=[box(a,b,a+75.,b+75.) for a in np.arange(-525,525,75.) for b in np.arange(-525,525,75.)]; ROCKS=unary_union([p.buffer(-.5) for p in ROCK]).intersection(rim.buffer(24.)); SEA_=[]
 for q in TL:
     k=q.difference(LAND).union(q.intersection(ROCKS))
     for g in getattr(k,'geoms',[k]):
@@ -183,5 +193,5 @@ for q in TL:
             if g.interiors: g=Polygon(g.exterior) if all(Polygon(h).area<30 for h in g.interiors) else g
             SEA_.append([[round(float(a),1),round(float(b),1)] for a,b in g.simplify(.6).exterior.coords])
 print('sea tiles',len(SEA_),sum(len(q) for q in SEA_))
-site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.62,trees=15000,plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
+site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.66,forest=False,trees=15000,lay=[[[[30,455],[230,455],[300,820],[30,820]],-8,60]],plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
 dump(site,f'sites/{sid}.json'); print('ok')
