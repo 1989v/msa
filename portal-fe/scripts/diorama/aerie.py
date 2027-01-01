@@ -1,5 +1,5 @@
 """Mancheonha Skywalk, Danyang: an egg-shaped lookout of white steel tubes on a cliff above the Namhan river. A timber ramp winds up inside the ribs to a round deck, and three glass walks reach out from it over the river.
-The outline of the deck and of the three walks comes from the map, heights and the lean of the ribs from two photographs scaled by it.
+The outline of the deck and of the three walks comes from the map, heights and the lean of the ribs from photographs scaled by it. The tower is drawn the wrong way round and turned over at the end: three of the aerial photographs in circulation are printed mirrored, which the map and press photographs give away.
 Makers follow landmarks.py: x east, y north, z up, metres, z=0 the ground at the foot. They return (far, near, parts)."""
 import numpy as np, hanok as H
 from kit import *
@@ -20,6 +20,12 @@ def bar(g,p,q,up,w,h,mat):
     """straight bar of w by h between two points, its height along up"""
     L=np.linalg.norm(q-p); x=(q-p)/L; y=np.cross(up,x); y/=np.linalg.norm(y); box(g,(0,0,0),(L,w,h),0,I[mat],T=frame((p+q)/2,x,y,np.cross(x,y)))
 RIB=[15,45,76,108,140,153,-176,-146,-113,-77,-46,-15]
+def mirrored(S):
+    """turns a finished scene over the axis of the long arm"""
+    c,s=np.cos(2*OUT),np.sin(2*OUT); A=np.array([[c,s,0],[s,-c,0],[0,0,1.]])
+    for m in S.m.values(): m.v=[np.asarray(v,float).reshape(-1,3)@A.T for v in m.v]; m.f=[list(f)[::-1] for f in m.f]; m.uv=[None if u is None else list(u)[::-1] for u in m.uv]
+    return S
+def over(p): c,s=np.cos(2*OUT),np.sin(2*OUT); return np.array([c*p[0]+s*p[1],s*p[0]-c*p[1],p[2]])
 START=D(160.); TURNS=4; LOW=2.9
 def skywalk_tower():
     def make(lite):
@@ -42,12 +48,12 @@ def skywalk_tower():
             if not lite and n%2: rod(g,shell(q,TOP+4.7),shell(p,TOP+.3),.065,TUBE,n_-2)
             if n%2==0: rod(g,shell(p,TOP+4.7),shell(q,TOP+8.9),.065,TUBE,n_-2)
         # columns round the well
-        C=[D(18+36*i) for i in range(10)]; zc=np.linspace(-.3,TOP-.3,4 if lite else 7)
-        for i,a in enumerate(C):
-            P=[heart(a,z,-.2) for z in zc]; tube(g,P,.21,TUBE,n_-1); p=P[0]; box(g,(p[0],p[1],-.5),(.9,.9,1.5),0,I['concrete'])
-            b=C[(i+1)%10]
-            for j,(z0,z1) in enumerate(zip(zc[:-1],zc[1:])):
-                if (i+j)%2==0 or not lite and j%3==1: u,v=(a,b) if (i+j)%2==0 else (b,a); rod(g,heart(u,z0,-.2),heart(v,z1,-.2),.11,TUBE,n_-2)
+        zc=np.linspace(-.3,TOP-.3,5 if lite else 9); tri=lambda z:1-abs(z/(TOP/2)-1)   # they lean towards each other in pairs and meet half way up
+        for i in range(10):
+            a=D(18+36*i); P=[heart(a+(1 if i%2 else -1)*D(16.5)*tri(z),z,-.2) for z in zc]; tube(g,P,.25,TUBE,n_-1); p=P[0]; box(g,(p[0],p[1],-.5),(1.,1.,1.5),0,I['concrete'])
+            b=a+D(36); lite or rod(g,heart(a,TOP*.06,-.2),heart(b,TOP*.06,-.2),.10,TUBE,n_-2)
+            if i%2==0: m=a-D(18); [rod(g,heart(m,TOP/2,-.2),heart(m+k*D(36),TOP*.98,-.2),.15,TUBE,n_-2) for k in(-1,1)]
+        ring(TOP/2,.16,lambda a,z:heart(a,z,-.2))
         # the ramp: boards fanned round the well, joists, edge beams, rails
         W=2*np.pi*TURNS; zr=lambda t:LOW+(TOP-LOW)*t/W; st=D(9. if lite else 1.); T_=np.arange(0,W-1e-6,st); ro=np.random.default_rng(3)
         inn=lambda t,o=0.,h=0.:heart(START+t,zr(min(t,W)),.12+o)+UP*h
@@ -70,12 +76,12 @@ def skywalk_tower():
                     rod(g,q+UP*.02,q1+UP*.02,.036,'decking',4 if lite else 6)
                     for h in((.5,) if lite else (.12,.30,.48,.66,.84)): rod(g,p+(q-p)*h,p1+(q1-p1)*h,.010 if lite else .0055,'zincsteel',3)
         # the glass walk round the river side and its three arms
-        a0,a1=D(-68.),D(64.); n=14 if lite else 44; az=np.linspace(a0,a1,n+1); c=lambda a,r,h=0.:polar(a)*r+UP*(TOP+h)
+        a0,a1=D(-38.4),D(93.6); n=14 if lite else 44; az=np.linspace(a0,a1,n+1); c=lambda a,r,h=0.:polar(a)*r+UP*(TOP+h)
         for a,b in zip(az[:-1],az[1:]):
             L0,L1=a*14.6,b*14.6; g.add(np.array([c(a,R0+.15),c(a,RW),c(b,RW),c(b,R0+.15)]),[[0,1,2,3],[3,2,1,0]],[[(0,L0),(RW-R0,L0),(RW-R0,L1),(0,L1)]]*2,I['stepgrate'],.5)
         for a,b in zip(az[:-1],az[1:]): [bar(g,c(a,r,-.16),c(b,r,-.16),UP,.14,.34,TUBE) for r in(RW,(R0+RW)/2)]
         for a in az[::1 if lite else 2]: bar(g,c(a,R0),c(a,RW),UP,.09,.02,TUBE); bar(g,c(a,R0,-.14),c(a,RW,-.14),UP,.10,.22,TUBE)
-        arms=[(D(12.0),34.25,1.5),(D(-30.6),23.8,1.0),(D(39.8),27.2,1.0)]
+        arms=[(D(13.6),34.25,1.5),(D(56.2),23.8,1.0),(D(-14.2),27.2,1.0)]
         def panes(p,q,lit=lite):
             """glass railing between two points of the floor"""
             L=np.linalg.norm(q-p); k=max(1,int(round(L/1.35))); x=(q-p)/L; y=np.cross(UP,x)
@@ -94,7 +100,7 @@ def skywalk_tower():
             for i in range(k):
                 u,v=s0+L*i/k,s0+L*(i+1)/k; glassy=i>=k*.3; V=np.array([o+x*u-y*hw,o+x*v-y*hw,o+x*v+y*hw,o+x*u+y*hw])+UP*.01; g.add(V,[[0,1,2,3],[3,2,1,0]],[[(0,-hw),(v-u,-hw),(v-u,hw),(0,hw)]]*2,I['aquaglass' if glassy else 'stepgrate'],.5)
             for s in(-1,1): p=o+x*(s0+L*.52)+y*s*(hw-.1)-UP*.36; a=e+s*D(5); rod(g,p,shell(a,TOP-5.2),.13,TUBE,n_-2); rod(g,o+x*(s0-.3)+y*s*(hw-.1)-UP*.34,shell(a,TOP-5.2),.10,TUBE,n_-2)
-        for d in(-60,-12,26,58): a=D(d); rod(g,c(a,RW-.4,-.3),shell(a,TOP-3.6),.10,TUBE,n_-2)
+        for d in(-34,0,38,80): a=D(d); rod(g,c(a,RW-.4,-.3),shell(a,TOP-3.6),.10,TUBE,n_-2)
         # stairs of reddish timber from the slope up into the well
         SB=D(137.); x=polar(SB); y=polar(SB+np.pi/2); base=lambda u:-polar(OUT)*2.1+x*u; n=17; u0,u1=10.2,18.; w=1.25; z0=LOW-.02
         for i in range(n): u=u0+(u1-u0)*(i+.5)/n; z=z0*(1-(i+.5)/n); bar(g,base(u)-y*w+UP*z,base(u)+y*w+UP*z,UP,.50,.06,'decking'); lite or bar(g,base(u+.24)-y*w+UP*(z-.09),base(u+.24)+y*w+UP*(z-.09),UP,.03,.15,'decking')
@@ -106,8 +112,8 @@ def skywalk_tower():
         for a in A_: b=a+(A_[1]-A_[0])*.93; V=np.array([heart(a,LOW,.1)-UP*.02,far_(a),far_(b),heart(b,LOW,.1)-UP*.02]); g.add(np.r_[V,V-UP*.06],[[0,1,2,3],[7,6,5,4]],[[(0,0),(0,3.2),(.2,3.2),(.2,0)]]*2,I[WOOD],float(ro.random()))
         for a,b in zip(A_[:-1],A_[1:]): bar(g,far_(a,-.2),far_(b,-.2),UP,.12,.26,TUBE); bar(g,heart(a,LOW,.1)-UP*.2,heart(b,LOW,.1)-UP*.2,UP,.12,.26,TUBE)
         for a in A_[::4 if not lite else 1]: p=heart(a,LOW,.18); bar(g,p,p+UP*1.12,polar(a),.07,.045,'postdark')
-        return S
-    F,N=make(True),make(False); far=polar(D(12.))*33.6; rib=shell(OUT+D(140),14.); ramp=shell(START-.9,11.)
+        return mirrored(S)
+    F,N=make(True),make(False); far=polar(D(12.))*33.6; rib=over(shell(OUT+D(140),14.)); ramp=over(shell(START-.9,11.))
     return F,N,[pt('skyarm',far[0],far[1],TOP+.6,(0,0,1)),pt('spiralramp',*ramp[:2],ramp[2]+.4),pt('eggribs',*rib)]
 def timberwalk(path,feet,w=2.0,roof=(),mat='decking',brace=False):
     """boardwalk of reddish timber on posts, over a slope or along the foot of a cliff. path: centre line with heights, feet: ground height under every point of it, roof: stretches [from, to] in metres under a sheet roof, brace: struts back to the rock on its left"""
@@ -161,4 +167,20 @@ def bowtruss(l=466.,spans=5,drop=22.,w=6.4,rise=15.,sag=8.5,slim=1.):
         for m in range(spans+1): x=-l/2+m*e; box(g,(x,0,-3.),(4.4,w+3.2,2.2),.1,I['concrete']); [box(g,(x,s*(w/2-.6),-(drop+8)/2-3.5),(3.,2.9,drop+5),.2,I['concrete']) for s in(-1,1)]; box(g,(x,0,-drop-.2),(4.,w+2.4,1.6),.1,I['concrete'])
         return S
     a,b=make(True),make(False); return a,b,[pt('bowtruss',0,-w/2,rise*.6)]
-MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss)
+def greentruss(l=466.,spans=9,drop=22.,w=5.,h=6.2,mat='postgreen'):
+    """the older line beside it: level trusses of light green steel with crossing diagonals"""
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); e=l/spans; n=8
+        for m in range(spans):
+            x0=-l/2+m*e+.4; p=(e-.8)/n
+            for s in(-1,1):
+                y=s*w/2
+                for z in(-1.,h-1.): box(g,(x0+(e-.8)/2,y,z),(e-.8,.36,.46),0,I[mat])
+                for i in range(n+1): box(g,(x0+i*p,y,h/2-1.),(.26,.28,h),0,I[mat])
+                for i in range(n): a,b=(-1.,h-1.) if i%2 else (h-1.,-1.); bar(g,np.array([x0+i*p,y,a]),np.array([x0+(i+1)*p,y,b]),np.array([0,1.,0]),.26,.24,mat)
+            for i in range(n+1): box(g,(x0+i*p,0,h-1.),(.24,w,.30),0,I[mat]); box(g,(x0+i*p,0,-1.1),(.3,w,.5),0,I[mat])
+        box(g,(0,0,-.5),(l,2.6,.5),0,I['postgrey']); [box(g,(0,y,0),(l,.09,.17),0,I['steel']) for y in(-.72,.72)]
+        for m in range(spans+1): x=-l/2+m*e; box(g,(x,0,-1.9),(2.6,w+1.6,1.),.1,I['concrete']); box(g,(x,0,-(drop+8)/2-2.4),(1.9,w+.4,drop+8),.2,I['concrete'])
+        return S
+    a,b=make(True),make(False); return a,b,[]
+MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss,greentruss=greentruss)
