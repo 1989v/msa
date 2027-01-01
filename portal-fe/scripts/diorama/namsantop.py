@@ -12,10 +12,10 @@ from nationalmuseum import rail
 from seoultower import bar,at,spin,dish,section,baluster
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 GLYPH.setdefault('W',(1.06,[[(0,1),(.22,0),(.46,.78),(.70,0),(.92,1)]]))
-E4=np.eye(4); BOARD,TIMBER,PALE,DARK,STEEL,GREEN='deckwood','decking','cleanwhite','postdark','tubegrey','jadepaint'
+E4=np.eye(4); BOARD,TIMBER,PALE,DARK,STEEL,GREEN='deckwood','decking','cleanwhite','postdark','tubegrey','frame'
 MAIN,LOWER,HIGH,GROUND=14.2,13.68,18.2,-5.       # main deck, deck below its three steps, raised deck on the west, court at the foot of the east front
 F1,F2=10.7,6.9                                   # floors behind the east front
-LDECK=[(-7.6,36.2),(-15.5,36.2),(-15.6,10.9),(-28.4,6.4),(-28.9,-13.),(-28.9,-15.2),(-19.6,-15.2),(-20.2,-6.6),(-15.8,3.6),(-12.9,9.4),(-7.9,14.)]
+LDECK=[(-7.6,36.2),(-15.5,36.2),(-15.6,10.9),(-28.4,6.4),(-28.9,-13.),(-28.9,-21.3),(-19.4,-21.3),(-20.2,-6.6),(-15.8,3.6),(-12.9,9.4),(-7.9,14.)]
 MDECK=[(-15.6,-15.1),(23.4,-15.1),(23.4,-10.6),(30.1,-10.6),(30.1,-1.2),(26.9,-1.2),(20.3,-1.),(20.2,22.4),(17.7,22.4),(14.6,22.9),(14.6,25.4),(7.,25.4),(7.,27.5),(-7.7,27.5),(-7.9,10.),(-15.7,10.)]
 def slats(g,W,x0,x1,z0,z1,lite,mat='ironbrown',step=.42,p=.09,y=0.,back='umber'):
     """upright boards with a gap between them"""
@@ -54,7 +54,7 @@ def locktree(S,name,h=3.1,r=.95,n=950,seed=3):
 # ---------------------------------------------------------------- building under the tower
 def _south(g,lite):
     """white front to the south: bands of wall and window that step out a little on the way down, on columns"""
-    y=lambda z:np.interp(z,(1.5,17.),(-24.6,-21.4)); xa=lambda z:np.interp(z,(1.5,17.),(-19.8,-18.6)); xb=lambda z:np.interp(z,(1.5,17.),(25.6,24.))
+    y=lambda z:np.interp(z,(1.5,17.),(-25.2,-24.5)); xa=lambda z:np.interp(z,(1.5,17.),(-19.8,-18.6)); xb=lambda z:np.interp(z,(1.5,17.),(25.6,24.))
     Z=[(1.5,4.4,PALE),(4.4,7.5,'duskglass'),(7.5,10.1,PALE),(10.1,11.3,'duskglass'),(11.3,13.7,PALE),(13.7,14.9,'duskglass'),(14.9,16.9,PALE)]
     for a,b,mat in Z:
         gl=mat!=PALE; d=.35 if gl else 0.
@@ -64,6 +64,9 @@ def _south(g,lite):
             L=np.linalg.norm(B-A); k=int(L/1.5)
             if not lite and gl: [bar(g,A+(B-A)*t+o+n*.04,D+(C_-D)*t+o+n*.04,.07,STEEL,4) for t in np.linspace(0,1,k+1)]
             if not lite and not gl: m_=(a+b)/2; bar(g,f(p,m_)+n*.005,f(q,m_)+n*.005,.03,'seamgrey',4); [bar(g,A+(B-A)*t+n*.005,D+(C_-D)*t+n*.005,.025,'seamgrey',4) for t in np.linspace(0,1,max(2,k//3)+1)]
+    deck(g,[(-18.4,-24.3),(23.8,-24.3),(23.8,-21.),(-18.4,-21.)],15.4,15.8,'sheetgrey')
+    R=np.random.default_rng(12)
+    for i in range(7 if lite else 17): x=-17.+i*(35./(6 if lite else 16))*.62; h=R.uniform(.8,1.5); box(g,(x,-22.8+.4*(i%2),15.8+h/2),(R.uniform(.9,1.5),R.uniform(1.,1.6),h),0,I[('cleanwhite','cleanwhite','sheetgrey')[i%3]],rnd=.5); lite or box(g,(x,-22.8+.4*(i%2),15.84+h),(.7,.7,.08),0,I['postdark'],rnd=.5)
     deck(g,[(xa(1.5),-24.6),(xb(1.5),-24.6),(xb(1.5),-15.1),(xa(1.5),-15.1)],1.2,1.5,PALE)
     for x in np.linspace(-18.6,24.4,9): box(g,(x,-23.6,(GROUND-3+1.3)/2),(.8,.8,1.3-GROUND+3),0,I[PALE],rnd=.5)
     W,L=side((-19.,-19.),(25.,-19.)); glazed(g,W,0,L,-7.6,1.3,lite,2.2,mat='coatedglass',rows=3); deck(g,[(-19.8,-26.4),(25.6,-26.4),(25.6,-19.),(-19.8,-19.)],-8.6,-5.2,'concrete')
@@ -72,7 +75,7 @@ def _strip(S,g,lite):
     """long glass room along the south edge of the main deck"""
     x0,x1,y0,y1,e0,e1=-15.4,30.2,-21.1,-15.1,19.65,19.35
     W,L=side((x1,y1),(x0,y1)); glazed(g,W,0,L,MAIN,e1-.25,lite,1.52,mat='coatedglass',rows=2); W,L=side((x0,y0),(x1,y0)); glazed(g,W,0,L,16.9,e0-.25,lite,1.5,mat='coatedglass')
-    V=np.array([(x0-.3,y0-.35,e0),(x1+.3,y0-.35,e0),(x1+.3,y1+.5,e1),(x0-.3,y1+.5,e1)]); quad(g,E4,*V,'curtainglass'); quad(g,E4,*(V[::-1]-[0,0,.28]),'sheetgrey'); [quad(g,E4,a-[0,0,.28],b-[0,0,.28],b,a,PALE) for a,b in zip(V,np.roll(V,-1,0))]
+    V=np.array([(x0-.3,y0-.35,e0),(x1+.3,y0-.35,e0),(x1+.3,y1+.5,e1),(x0-.3,y1+.5,e1)]); quad(g,E4,*V,'sheetgrey'); quad(g,E4,*(V[::-1]-[0,0,.28]),'sheetgrey'); [quad(g,E4,a-[0,0,.28],b-[0,0,.28],b,a,PALE) for a,b in zip(V,np.roll(V,-1,0))]
     if not lite:
         for t in np.linspace(0,1,19): a,b=V[0]+(V[1]-V[0])*t,V[3]+(V[2]-V[3])*t; bar(g,a+[0,0,.03],b+[0,0,.03],.09,STEEL,4)
         for t in(.0,.25,.5,.75,1.): a,b=V[0]+(V[3]-V[0])*t,V[1]+(V[2]-V[1])*t; bar(g,a+[0,0,.03],b+[0,0,.03],.08,STEEL,4)
@@ -129,24 +132,26 @@ def _west(S,g,lite):
     parapet(g,[LDECK[i] for i in(0,1)],HIGH,lite); parapet(g,[LDECK[i] for i in(1,2)],HIGH,lite); parapet(g,[LDECK[i] for i in(2,3,4,5,6)],HIGH,lite,mat='ochrepanel',base=15.2); parapet(g,[LDECK[i] for i in(6,7,8,9,10,0)],HIGH,lite)
     V=np.array([(-20.6,-6.,17.3),(-16.,4.1,17.3),(-13.6,8.9,17.3),(-12.6,8.2,17.1),(-14.9,3.4,17.1),(-19.5,-6.4,17.1)]); g.add(V,[[0,5,4,1],[1,4,3,2]],None,I['curtainglass'],.5); g.add(V-[0,0,.06],[[1,4,5,0],[2,3,4,1]],None,I['sheetgrey'],.5)
     # white floors with small windows under the orange boards
-    for p,q,ws in(((-28.4,6.4),(-28.9,-15.2),((1.,11.6),(4.2,11.6),(8.,11.6),(12.,11.6),(16.,11.6),(2.,8.),(6.4,8.),(10.,8.),(15.,8.),(2.,4.),(8.,4.),(14.,4.),(3.,.4),(11.,.4))),((-28.9,-15.2),(-19.2,-15.2),((.8,11.6),(4.2,11.6),(7.2,11.6),(1.2,8.),(5.,8.),(1.2,4.),(5.,4.))),((-15.6,10.9),(-28.4,6.4),((1.5,11.6),(5.,11.6),(9.,11.6),(2.4,8.),(8.,8.),(4.,4.)))):
+    for p,q,ws in(((-28.4,6.4),(-28.9,-21.3),((1.,11.6),(4.2,11.6),(8.,11.6),(12.,11.6),(16.,11.6),(20.,11.6),(24.,11.6),(21.,8.),(22.,4.),(2.,8.),(6.4,8.),(10.,8.),(15.,8.),(2.,4.),(8.,4.),(14.,4.),(3.,.4),(11.,.4))),((-28.9,-21.3),(-19.2,-21.3),((.8,11.6),(4.2,11.6),(7.2,11.6),(1.2,8.),(5.,8.),(1.2,4.),(5.,4.))),((-15.6,10.9),(-28.4,6.4),((1.5,11.6),(5.,11.6),(9.,11.6),(2.4,8.),(8.,8.),(4.,4.)))):
         W,L=side(p,q); wallface(g,W,0,L,-7.,15.2,PALE,0.,[(x,z,1.9,1.5) for x,z in ws],lite); lite or [bump(g,W,0,L,z,z+.12,.06,'sheetgrey') for z in(-.8,3.,6.8,10.6)]
+    box(g,(-14.4,37.5,HIGH-2.1),(3.2,2.4,4.4),0,I['crimsonglass'],rnd=.5); box(g,(-14.4,37.5,HIGH+.2),(3.5,2.7,.2),0,I['postred'],rnd=.5); box(g,(-14.,38.72,HIGH-1.1),(1.9,.06,1.3),0,I['cleanwhite'],rnd=.5); box(g,(-18.,38.,HIGH-3.),(3.4,2.6,3.),0,I['blackmetal'],rnd=.5)
     # lower green roof with its hut beside the long arm, a pale flue and the annexe at the foot
-    deck(g,[(-20.5,36.2),(-20.3,7.5),(-15.6,7.5),(-15.6,36.2)],5.,13.7,GREEN,PALE); parapet(g,[(-20.5,36.2),(-20.3,7.5)],13.7,lite,.5,PALE)
-    for c,s,z0,mat in(((-18.,15.6),(3.2,5.4,2.4),13.7,'sheetgrey'),((-18.2,25.),(2.4,3.,1.9),13.7,PALE)): box(g,(*c,z0+s[2]/2),s,0,I[mat],rnd=.5); box(g,(*c,z0+s[2]+.06),(s[0]+.3,s[1]+.3,.12),0,I[GREEN],rnd=.5); lite or [box(g,(c[0]+dx,c[1]+dy,z0+s[2]+.4),(.7,.9,.6),0,I['cleanwhite'],rnd=.5) for dx,dy in((-.6,-1.),(.6,.6))]
-    turn(g,[(1.25,-6.),(1.25,16.6),(1.05,16.8),(.1,16.85)],12 if lite else 24,PALE,c=(-30.6,-4.,0)); deck(g,[(-37.6,5.),(-37.4,-26.4),(-19.9,-26.4),(-19.9,-15.2),(-28.9,-15.2),(-28.4,5.)],-9.,3.2,'seamgrey','mintpaint')
+    deck(g,[(-20.5,36.2),(-20.3,7.5),(-15.6,7.5),(-15.6,36.2)],3.,12.2,BOARD,PALE); rail(g,[(-20.4,36.,12.2),(-20.3,14.2,12.2)],lite); deck(g,[(-29.3,8.2),(-23.2,8.2),(-23.2,13.6),(-29.3,13.6)],-7.,10.2,GREEN,'sheetgrey'); [(parapet(g,[a,b],10.2,True,.35,PALE)) for a,b in(((-29.3,8.2),(-23.2,8.2)),((-23.2,8.2),(-23.2,13.6)),((-23.2,13.6),(-29.3,13.6)),((-29.3,13.6),(-29.3,8.2)))]; [turn(g,[(.62,10.2),(.62,11.5),(.3,11.75),(.05,11.8)],10 if lite else 16,'cleanwhite',c=(x,y,0)) for x,y in((-24.4,9.6),(-24.6,12.4),(-27.6,9.4))]
+    for c,s,z0,mat in(((-18.,15.6),(3.2,5.4,2.4),12.2,'sheetgrey'),((-18.2,25.),(2.4,3.,1.9),12.2,PALE)): box(g,(*c,z0+s[2]/2),s,0,I[mat],rnd=.5); box(g,(*c,z0+s[2]+.06),(s[0]+.3,s[1]+.3,.12),0,I[GREEN],rnd=.5); lite or [box(g,(c[0]+dx,c[1]+dy,z0+s[2]+.4),(.7,.9,.6),0,I['cleanwhite'],rnd=.5) for dx,dy in((-.6,-1.),(.6,.6))]
+    turn(g,[(1.25,-6.),(1.25,19.4),(1.05,19.6),(.1,19.65)],12 if lite else 24,PALE,c=(-30.6,-4.,0)); deck(g,[(-37.6,5.),(-37.4,-26.4),(-19.9,-26.4),(-19.9,-21.3),(-28.9,-21.3),(-28.4,5.)],-9.,3.2,'seamgrey','mintpaint')
     for p,q in(((-37.6,5.),(-37.4,-26.4)),((-37.4,-26.4),(-19.9,-26.4))): W,L=side(p,q); parapet(g,[p,q],3.2,lite,.6,PALE); glazed(g,W,1.,L-1.,-1.,1.9,lite,1.8,y=-.03)
     R=np.random.default_rng(6)
     for i in range(6 if lite else 15): x,y=R.uniform(-36.4,-30.4),R.uniform(-25.,3.6); w,d,h=R.uniform(.9,2.6),R.uniform(.8,1.9),R.uniform(.8,2.1); box(g,(x,y,3.2+h/2),(w,d,h),0,I[('cleanwhite','sheetgrey','tubegrey')[i%3]],rnd=.5)
     if not lite:
-        [battens(g,a,b,HIGH) for a,b in(((-15.3,30.5),(-7.8,30.3)),((-15.3,24.),(-7.9,23.8)),((-15.3,17.5),(-7.9,17.3)),((-15.4,11.2),(-9.6,12.6)),((-28.2,0.),(-18.,-.9)),((-28.5,-7.),(-20.4,-7.2)),((-22.,8.2),(-18.9,-3.)))]
+        [battens(g,a,b,HIGH) for a,b in(((-22.5,-6.3),(-28.8,-6.1)),((-20.7,-1.5),(-28.3,-.8)),((-22.5,-6.3),(-18.6,2.4)),((-15.3,30.5),(-7.8,30.3)),((-15.3,24.),(-7.9,23.8)),((-15.3,17.5),(-7.9,17.3)),((-15.4,11.2),(-9.6,12.6)),((-28.5,-12.),(-20.2,-12.)))]
+        box(g,(-9.9,34.4,HIGH+1.2),(2.6,2.2,2.4),0,I['blackmetal'],rnd=.5); box(g,(-9.9,34.4,HIGH+2.46),(3.2,2.8,.14),0,I['cleanwhite'],rnd=.5); box(g,(-9.9,35.55,HIGH+1.5),(1.9,.08,1.2),0,I['hedgegreen'],rnd=.5)
         for i in range(5): lockmesh(S,f'lockrail{i}',seed=20+i)
         k=0
         for p,q in((1,2),(2,3),(3,4),(10,0)):
             W,L=side(LDECK[p],LDECK[q]); n=int((L-.8)/1.2)
             for i in range(n): S.put(f'lockrail{k%5}',W@T((.4+1.2*i,.36,HIGH+.06))); k+=1
         for i in range(2): locktree(S,f'locktree{i}',seed=30+i)
-        for i,(x,y) in enumerate([(-9.1,34.8-2.3*j) for j in range(6)]+[(-26.9,4.3-2.5*j) for j in range(7)]): S.put(f'locktree{i%2}',T((x,y,HIGH),rz=i*1.7,s=(.92,.92,.9)))
+        for i,(x,y) in enumerate([(-27.,-19.6+2.6*j) for j in range(4)]+[(-23.6,-19.8+2.7*j) for j in range(3)]): S.put(f'locktree{i%2}',T((x,y,HIGH),rz=i*1.7,s=(.92,.92,.9)))
 def _deck(S,g,lite):
     """main deck between the glass room and the plaza, with what stands on it"""
     deck(g,MDECK,MAIN-.35,MAIN,BOARD,TIMBER); R=np.random.default_rng(8)
@@ -154,13 +159,13 @@ def _deck(S,g,lite):
     r=np.array([(-15.5,29.9,LOWER),(7.,29.9,LOWER),(7.,34.,LOWER),(9.4,34.5,LOWER-.1),(3.2,39.4,12.3),(-15.5,39.4,12.75)]); g.add(r,[[0,1,2],[0,2,3],[0,3,4],[0,4,5]],[[tuple(r[i][:2]) for i in f] for f in([0,1,2],[0,2,3],[0,3,4],[0,4,5])],I[BOARD],.5)
     for a,b in zip(r[2:],r[3:]): quad(g,E4,(*a[:2],a[2]-4),(*a[:2],a[2]),(*b[:2],b[2]),(*b[:2],b[2]-4),TIMBER); quad(g,E4,(*b[:2],b[2]-4),(*b[:2],b[2]),(*a[:2],a[2]),(*a[:2],a[2]-4),TIMBER)
     # way down to the entrance: stair, slanted wall under a tilted roof, round glass shaft
-    n=17; [deck(g,[(7.,33.8-.42*(i+1)),(14.6,33.8-.42*(i+1)),(14.6,33.8-.42*i),(7.,33.8-.42*i)],LOWER-.175*(i+1)-.3,LOWER-.175*(i+1),TIMBER) for i in range(n)]
+    n=17; [deck(g,[(7.,33.8-.42*(i+1)),(14.6,33.8-.42*(i+1)),(14.6,33.8-.42*i),(7.,33.8-.42*i)],LOWER-.175*(i+1)-.3,LOWER-.175*(i+1),'plazastone') for i in range(n)]
     if not lite:
         for x in(7.25,10.8,14.3): tube(g,[(x,33.8,LOWER+.9),(x,26.66,F1+.95)],.03,'polishsteel',5); [tube(g,[(x,33.8-.42*i,LOWER-.175*i),(x,33.8-.42*i,LOWER-.175*i+.9)],.022,'polishsteel',4) for i in range(0,18,3)]
     deck(g,[(7.,22.),(14.6,22.),(14.6,26.7),(7.,26.7)],F1-.3,F1,TIMBER); deck(g,[(7.,33.8),(14.6,33.8),(17.6,36.),(9.4,36.3),(7.,34.)],LOWER-4.,LOWER,BOARD,TIMBER); quad(g,E4,(14.6,25.38,F1),(7.,25.38,F1),(7.,25.38,MAIN-.3),(14.6,25.38,MAIN-.3),'blackmetal',.5); quad(g,E4,(7.,25.4,F1),(7.,34.,F1),(7.,34.,LOWER),(7.,27.5,MAIN),'plazastone',.5)
     W=side((14.6,25.42),(7.,25.42))[0]; bump(g,W,0,7.6,MAIN-.95,MAIN+.02,.16,PALE); lite or latin(g,W,'ENTRANCE',1.4,4.2,MAIN-.66,.40,'postdark',-.17)
     A=[(14.6,36.2),(14.6,22.6)]; z=lambda y,t:np.interp(y,(22.6,36.4),(16.9,17.9))+t; lean=lambda zz:-.085*(zz-F1)
-    f=lambda y,zz:(14.75+lean(zz),y,zz); quad(g,E4,f(36.2,F1),f(22.6,F1),f(22.6,z(22.6,-.3)),f(36.2,z(36.2,-.3)),'shadegranite',.5); quad(g,E4,(17.6,22.6,8.),(17.6,36.2,8.),(17.6,36.2,z(36.2,-.3)),(17.6,22.6,z(22.6,-.3)),'shadegranite',.5); quad(g,E4,(17.6,36.2,8.),(14.75,36.2,8.),f(36.2,z(36.2,-.3)),(17.6,36.2,z(36.2,-.3)),'shadegranite',.5)
+    f=lambda y,zz:(15.3+lean(zz),y,zz); quad(g,E4,f(36.2,F1),f(22.6,F1),f(22.6,z(22.6,-.3)),f(36.2,z(36.2,-.3)),'shadegranite',.5); quad(g,E4,(18.6,23.2,8.),(18.6,36.2,8.),(18.6,36.2,z(36.2,-.3)),(18.6,23.2,z(23.2,-.3)),'shadegranite',.5); quad(g,E4,(18.6,36.2,8.),(15.3,36.2,8.),f(36.2,z(36.2,-.3)),(18.6,36.2,z(36.2,-.3)),'shadegranite',.5)
     if not lite:
         for zz in np.arange(F1+.9,17.,.9): a,b=36.1,(22.7 if zz<16.7 else 30.); bar(g,f(a,zz+.0),f(b,zz),.022,'seamgrey',4)
         for i,y in enumerate(np.arange(24.,36.,1.9)): bar(g,f(y,F1),f(y-.9,16.5),.02,'seamgrey',4)
@@ -168,8 +173,8 @@ def _deck(S,g,lite):
         quad(g,E4,q(35.6,15.1),q(29.6,14.6),q(29.6,15.35),q(35.6,15.9),'hedgegreen',.5)
         for a,b,c_ in((28.6,26.,14.9),(28.,25.6,13.9),(30.,27.,13.2),(27.,24.,15.7)): quad(g,E4,q(a,c_),q(b,c_-.25),q(b,c_),q(a,c_+.25),'postdark',.5)
         Wl=np.eye(4); Wl[:3,0]=(0,-1,-.083); Wl[:3,1]=(1,0,0); Wl[:3,2]=(-.085,0,1); Wl[:3,3]=q(35.3,15.28,.05); latin(g,Wl,'TOWER',0,2.3,0,.42,'cleanwhite'); latin(g,Wl,'ENTRANCE',2.6,5.5,0,.42,'cleanwhite')
-    B=np.array([(17.9,22.3,z(22.3,-.05)),(17.9,36.8,z(36.8,-.05)),(13.2,36.8,z(36.8,.25)),(13.2,22.3,z(22.3,.25))]); quad(g,E4,*B,'cleanwhite',.5); quad(g,E4,*(B[::-1]-[0,0,.35]),'sheetgrey',.5); [quad(g,E4,a-[0,0,.35],b-[0,0,.35],b,a,PALE) for a,b in zip(B,np.roll(B,-1,0))]
-    G=np.array([B[3],B[2],B[2]+[-1.5,0,.12],B[3]+[-1.5,0,.12]])-[0,0,.1]; g.add(G,[[0,1,2,3],[3,2,1,0]],None,I['curtainglass'],.5)
+    B=np.array([(19.3,23.2,z(23.2,-.25)),(19.1,36.6,z(36.6,-.25)),(16.8,36.3,z(36.3,.1)),(17.,23.5,z(23.5,.1))]); quad(g,E4,*B,'cleanwhite',.5); quad(g,E4,*(B[::-1]-[0,0,.35]),'sheetgrey',.5); [quad(g,E4,a-[0,0,.35],b-[0,0,.35],b,a,PALE) for a,b in zip(B,np.roll(B,-1,0))]
+    G=np.array([B[3],B[2],B[2]+[-1.7,-.3,.16],B[3]+[-1.5,0,.16]])-[0,0,.1]; g.add(G,[[0,1,2,3],[3,2,1,0]],None,I['curtainglass'],.5)
     if not lite: [bar(g,B[0]+(B[1]-B[0])*t+[0,0,.03],B[3]+(B[2]-B[3])*t+[0,0,.03],.05,'sheetgrey',4) for t in np.linspace(0,1,11)]; bar(g,(B[0]+B[3])/2+[0,0,.03],(B[1]+B[2])/2+[0,0,.03],.05,'sheetgrey',4)
     k=14 if lite else 40; turn(g,[(1.5,F1),(1.5,17.1),(1.62,17.15),(1.62,17.45),(.05,17.55)],k,'aquaglass',c=(11.1,25.6,0)); turn(g,[(1.56,17.1),(1.66,17.16),(1.66,17.48),(.05,17.6)],k,PALE,c=(11.1,25.6,0)); [turn(g,[(1.53,a),(1.57,a+.03),(1.57,a+.10),(1.53,a+.13)],k,STEEL,c=(11.1,25.6,0)) for a in np.arange(F1+.6,17.,.95 if not lite else 2.)]
     # big N beside the stair
@@ -178,11 +183,11 @@ def _deck(S,g,lite):
     # lawn with flowers, white bird cage, tents, planters along the edge
     poly_=[(10.3,14.),(4.6,14.9),(4.6,20.8),(10.,19.4)]; deck(g,poly_,MAIN,MAIN+.07,'lawn'); cage_(S); S.put('birdcage',T((3.9,23.3,MAIN)))
     for c,mat,w in(((12.6,16.9),'cleanwhite',3.0),((12.3,20.2),'blushpaint',3.0)): tent(S,f'tent{mat}',mat); S.put(f'tent{mat}',T((*c,MAIN),rz=.06))
-    tent(S,'tentblushpaint','blushpaint'); S.put('tentblushpaint',T((-17.6,6.2,HIGH),rz=.35,s=.8)); S.put('tentcleanwhite',T((-16.4,9.,HIGH),rz=.35,s=.55))
+    tent(S,'tentblushpaint','blushpaint'); S.put('tentblushpaint',T((-20.4,8.9-1.6,HIGH),rz=.35,s=.9)); S.put('tentcleanwhite',T((-21.,5.,HIGH),rz=.35,s=.5))
     globes(S,lite); [S.put('globepot',T((19.55+.35*np.sin(i*2.3),.6+.52*i,MAIN),rz=i*1.3,s=.85+.3*((i*7)%5)/5)) for i in range(0,31,2 if lite else 1)]; lite or [S.put('globepot',T((R.uniform(5.2,9.8),R.uniform(15.3,19.3),MAIN-.25),rz=i,s=.62)) for i in range(11)]
     if not lite:
         [battens(g,a,b,MAIN) for a,b in(((7.1,25.5),(7.1,27.5)),((14.6,22.9),(14.6,25.4)),((-7.,20.),(3.,24.8)))]; rail(g,[(7.,27.5,MAIN),(7.,25.45,MAIN),(14.6,25.45,MAIN)],lite); rail(g,[(17.7,22.3,MAIN),(20.2,22.4,MAIN)],lite)
-        table(S); [S.put('picnicset',T((x,y,z),rz=a)) for x,y,z,a in((1.8,33.4,LOWER-.2,.5),(-4.,34.,LOWER-.25,.1),(21.9,-8.6,MAIN,.3),(25.8,-7.8,MAIN,.0),(27.6,-4.,MAIN,.7),(-11.6,20.6,HIGH,.2),(-24.6,-10.6,HIGH,.4))]; bench(S); [S.put('deckbench',T((x,y,z),rz=a)) for x,y,z,a in((-10.4,28.2,HIGH,1.5),(-13.6,26.4,HIGH,1.6),(-9.4,18.4,HIGH,1.5),(-23.,2.6,HIGH,.2),(-26.,-3.4,HIGH,1.5),(0.,16.2,MAIN,.3),(-5.,20.5,MAIN,1.4),(15.6,10.,MAIN,1.5),(16.2,-3.,MAIN,1.6))]
+        table(S); [S.put('picnicset',T((x,y,z),rz=a)) for x,y,z,a in((1.8,33.4,LOWER-.2,.5),(-24.6,-10.6,HIGH,.4))]; bench(S); [S.put('deckbench',T((x,y,z),rz=a)) for x,y,z,a in((-10.4,28.2,HIGH,1.5),(-13.6,26.4,HIGH,1.6),(-9.4,18.4,HIGH,1.5),(-23.,2.6,HIGH,.2),(-26.,-3.4,HIGH,1.5),(0.,16.2,MAIN,.3),(-5.,20.5,MAIN,1.4),(15.6,10.,MAIN,1.5),(16.2,-3.,MAIN,1.6))]
 def tent(S,name,mat):
     if name in S.lib: return
     m=M(); [tube(m,[(x,y,0),(x,y,2.1)],.04,'cleanwhite',5) for x in(-1.45,1.45) for y in(-1.45,1.45)]; E=[(-1.55,-1.55),(1.55,-1.55),(1.55,1.55),(-1.55,1.55)]

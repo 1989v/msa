@@ -8,7 +8,7 @@ from masonry import quad,bump
 from steam import tube
 from museumgrounds import turn
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); CLAD,FIN,WHITE,RED,GREEN,STEEL='stonepanel','precast','tower','postred','jadepaint','tubegrey'
+E4=np.eye(4); CLAD,FIN,WHITE,RED,GREEN,STEEL='stonepanel','precast','cleanwhite','postred','frame','tubegrey'
 BAYS=48; LOW,UP=11.95,9.27           # radius of the two drums of floors
 at=lambda r,a,z:np.array([r*np.cos(np.radians(a)),r*np.sin(np.radians(a)),z]); spin=lambda a:np.radians(a)+np.pi/2     # azimuth a: degrees from x towards y; spin turns a part whose front is -Y to look outward
 def bar(g,a,b,w,mat,n=4):
@@ -62,7 +62,7 @@ def fan(S,name,n,a0=0.,a1=360.,skip=None,z=0.):
 # ---------------------------------------------------------------- shaft and floors
 def _shaft(g,lite):
     R=np.random.default_rng(5); r=lambda z:np.interp(z,(20,55,92,99),(4.32,4.20,4.10,4.10)); Z=np.linspace(21.,98.3,9 if lite else 65); n=24 if lite else 44
-    for a,b in zip(Z[:-1],Z[1:]): turn(g,[(r(a),a),(r(b),b-.03),(r(b)-.022,b-.03),(r(b)-.022,b)] if not lite else [(r(a),a),(r(b),b)],n,WHITE,rnd=float(R.uniform(.32,.68)) if not lite else .5)
+    for a,b in zip(Z[:-1],Z[1:]): turn(g,[(r(a),a),(r(b),b-.03),(r(b)-.022,b-.03),(r(b)-.022,b)] if not lite else [(r(a),a),(r(b),b)],n,WHITE,rnd=float(R.uniform(.44,.56)) if not lite else .5)
     turn(g,[(4.1,98.3),(4.14,99.),(4.84,100.45),(4.88,100.85),(4.6,100.9)],n,WHITE)
 def _under(g,lite):
     """open steel cone below the lowest floor: dark inside, with its ribs and rings showing"""
@@ -162,7 +162,7 @@ FLOOR,TOP,RIM=14.2,21.35,12.62
 def basebay(lite,hatch=False):
     """one bay of the glass drum at the foot: tall panes, a slim transom, small panes under the roof"""
     n=52; m=M(); h=RIM*np.tan(np.pi/n); y=-RIM; Z=(14.55,17.1,19.55,20.35,21.35)
-    for k,(a,b) in enumerate(zip(Z[:-1],Z[1:])): quad(m,E4,(-h,y,a),(h,y,a),(h,y,b),(-h,y,b),'coatedglass' if hatch and k==0 else 'tealglass' if k!=2 else 'paleaqua',.5)
+    for k,(a,b) in enumerate(zip(Z[:-1],Z[1:])): quad(m,E4,(-h,y,a),(h,y,a),(h,y,b),(-h,y,b),'coatedglass' if hatch and k==0 else 'crownglass' if k!=2 else 'paleaqua',.5)
     if not lite:
         bump(m,E4,-h-.045,-h+.045,14.5,21.35,.14,STEEL,y,cap=False); [bump(m,E4,-h,h,z-.035,z+.035,.09,STEEL,y) for z in Z[1:-1]]; bump(m,E4,-.02,.02,14.55,19.55,.05,STEEL,y,cap=False)
         if hatch: quad(m,E4,(-h,y-.02,15.5),(h,y-.02,15.5),(h,y-.02,16.35),(-h,y-.02,16.35),'blackmetal')

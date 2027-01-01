@@ -16,18 +16,19 @@ d=json.load(open(D+f'public/dioramas/tours/{SID}.json')); xy=lambda r:np.array(r
 AREA={a['osm']:Polygon([L(p) for p in xy(a['ring'])]).buffer(0) for a in d['areas'] if len(a['ring'])>6}; BLD={b['osm']:Polygon([L(p) for p in xy(b['ring'])]).buffer(0) for b in d['buildings']}
 POD=BLD['relation/16474080'].buffer(0); PLZ=AREA['way/1214950319']
 ST=NR.STEPS; lev=[13.30-NR.DROP*i for i in range(len(ST)+1)]; us=[-20.2]+[s[0]-.3 for s in ST]+[64.]
-south=Polygon([(-20.2,36.2),(3.2,39.4),(9.4,36.4),(17.6,36.3),(19.8,36.),(15.8,45.2),(45.3,44.7),(52,47.5),(61.5,45.5),(69,47),(69,60),(61,66),(47,63.2),(30,68.5),(8,68.9),(-4.5,65.7),(-10.6,59.7),(-15.3,57.7),(-18.6,64.),(-18.7,45.8),(-20.4,45.6)]).buffer(0)
+south=Polygon([(-20.2,36.2),(3.2,39.4),(9.4,36.4),(17.6,36.3),(19.8,36.),(15.8,45.2),(45.3,44.7),(52,47.5),(61.5,45.5),(69,47),(69,60),(61,66),(47,63.2),(30,68.5),(8,68.9),(-4.5,65.7),(-10.6,59.7),(-15.3,57.7),(-19.5,57.),(-20.1,42.4),(-20.4,42.4)]).buffer(0)
 D_=[]      # name, outline, level, paving, wall
 for k in range(len(lev)):
-    q=south.intersection(box(us[k],30,us[k+1],75)); q=max(q.geoms,key=lambda a:a.area) if hasattr(q,'geoms') else q; D_.append((f's{k}',q,lev[k],'greypaver','ashlar'))
-D_.append(('court',Polygon([(-23.8,45.6),(-24.3,64.2),(-26.5,71.),(-29,68.4),(-32,67.1),(-38.2,67.1),(-46.1,66),(-47,60.3),(-46.3,53.5),(-41.5,50.7),(-35.9,50.7),(-25.6,49.2),(-25.4,45.6)]),14.8,'courtpave','ashlar'))
+    q=south.intersection(box(us[k],30,us[k+1],75)); q=max(q.geoms,key=lambda a:a.area) if hasattr(q,'geoms') else q; D_.append((f's{k}',q,lev[k],'blockpaver','ashlar'))
+D_.append(('court',Polygon([(-23.75,42.2),(-23.2,57.2),(-25.,66.),(-26.5,71.),(-29,68.4),(-32,67.1),(-38.2,67.1),(-46.1,66),(-47,60.3),(-46.3,53.5),(-41.5,50.7),(-35.9,50.7),(-25.6,49.2),(-25.4,42.2)]),14.8,'asphalt','ashlar'))
 D_.append(('walk',Polygon([(-3.,76.2),(9.1,85.2),(11.4,82.8),(14.3,79.5),(10.,75.8),(0.,73.)]),8.2,'deckwood','ashlar'))
 D_.append(('terrace',Polygon([(11.4,82.8),(9.3,85.4),(17.8,89),(28.5,88.4),(57.,73.6),(56.1,68.4),(62.4,65.4),(61.,66.6),(50.,68.),(30.,74.8),(14.3,79.5)]).buffer(0),6.7,'deckwood','ashlar'))
-D_.append(('eastyard',Polygon([(30.3,-22.8),(30.3,2.),(34.,3.),(51.,.9),(50.4,-7.8),(50.3,-21.9)]),-5.,'greypaver','ashlar'))
-D_.append(('lowyard',Polygon([(50.3,-21.9),(50.4,-7.8),(73.,-8.2),(72.5,-21.9)]),-6.2,'greypaver','ashlar'))
-D_.append(('steps',Polygon([(23.5,-27.5),(23.5,-31.8),(72,-31.9),(72,-22.1),(30.3,-22.9),(30.3,-27.5)]),-6.2,'greypaver','ashlar'))
+D_.append(('eastyard',Polygon([(30.3,-18.5),(30.3,4.),(50.4,4.),(50.4,-18.5)]),-5.,'blockpaver','ashlar'))
+D_.append(('lowyard',Polygon([(50.6,-18.5),(50.6,-3.),(73.,-5.),(73.,-18.5)]),-6.9,'courtpave','ashlar'))
+D_.append(('steps',Polygon([(30.2,-28.8),(30.2,-18.7),(73.,-18.7),(73.,-26.8),(47.,-26.8),(47.,-28.8)]),-7.5,'blockpaver','ashlar'))
 D_.append(('parking',Polygon([(-37.4,-27.),(-16,-27.),(-16,-43),(-37.4,-43)]),-5.6,'asphalt','ashlar'))
-D_.append(('yard',Polygon([(-84,24.5),(-40.,14.),(-38.,5.2),(-38.,-20.),(-84,-10.)]),-3.2,'asphalt','none'))
+D_.append(('yard',Polygon([(-66.6,-8.),(-49.7,-10.2),(-38.3,-8.5),(-38.3,5.),(-42.,8.),(-43.,17.),(-58.,22.),(-58.,2.),(-68.,2.)]),-3.2,'courtpave','none'))
+D_.append(('grass',Polygon([(-38.4,-24.),(-58,-20.5),(-72,-18),(-77,-7.5),(-66.8,-8.2),(-49.7,-10.4),(-38.4,-8.7)]),-2.9,'lawn','none'))
 rel=land.Relief(d['origin']['lat'],d['origin']['lon'],450.)
 # path in front of the beacon mounds and the yards of the cable car
 bea=BLD['way/378371654']; bc=np.array(bea.centroid.coords[0]); m=np.array(bea.minimum_rotated_rectangle.exterior.coords); e=m[1:]-m[:-1]; e=e[np.argmax(np.hypot(*e.T))]; BA=float(np.degrees(np.arctan2(e[1],e[0])))%180; BA=BA-180 if BA>90 else BA; print('beacon uv',bc.round(1),'angle',round(BA,1),'size',np.hypot(*(m[1:]-m[:-1]).T).round(1))
@@ -49,20 +50,25 @@ BEDS=[{"ring":ring(gl(q.buffer(-.01))),"mat":mat,"sharp":1} for _,q,z,mat,_ in D
 PLANT=[]; TAKEN=[]
 def put(u,v,kind,s): q=G((u,v)); PLANT.append([round(float(q[0]),1),round(float(q[1]),1),kind,round(float(s),2)]); TAKEN.append((u,v))
 def scatter(P,n,kind,s,gap=2.6,seed=1,keep=None):
-    r=np.random.default_rng(seed); q=P if isinstance(P,Polygon) else Polygon(P); x0,y0,x1,y1=q.bounds; k=0
+    r=np.random.default_rng(seed); q=P if hasattr(P,'contains') else Polygon(P); x0,y0,x1,y1=q.bounds; k=0
     for _ in range(n*40):
         u,v=r.uniform(x0,x1),r.uniform(y0,y1)
         if q.contains(Point(u,v)) and (keep is None or not keep.contains(Point(u,v))) and all(np.hypot(u-a,v-b)>gap for a,b in TAKEN): put(u,v,kind,r.uniform(*s)); k+=1
         if k==n: break
-KEEP=unary_union([q.buffer(1.6) for _,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
+KEEP=unary_union([q.buffer(4. if n in('court','s0','s1') else 2.) for n,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
 scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(60,68),(30,73),(12,77),(-1,71.5),(-16,64.)],20,'broadleaved',(.5,.8),3.6,1); scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(56,66.5),(30,72),(12,76),(-1,71.)],30,'broadleaved',(.2,.32),1.8,2)
-scatter([(20,38),(26,34),(34,6),(56,4),(70,30),(68,43),(46,43),(17,43.6)],46,'broadleaved',(.6,1.),4.2,3,KEEP); scatter([(20,38),(26,34),(34,6),(56,4),(70,30),(68,43),(46,43),(17,43.6)],12,'pine',(.7,.95),4.6,4,KEEP)
-scatter([(-60,20),(-40,18),(-22,10),(-21.5,44),(-26,48),(-47,49),(-62,40)],26,'broadleaved',(.7,1.1),4.6,5,KEEP); scatter([(-60,62),(-48,68),(-28,73),(-4,78),(-14,92),(-60,92)],34,'broadleaved',(.65,1.05),4.6,6,KEEP)
-scatter([(-90,30),(-62,30),(-62,130),(-90,130)],30,'broadleaved',(.8,1.1),5.5,7,KEEP); scatter([(-26,95),(30,92),(40,130),(-20,150),(-26,120)],44,'broadleaved',(.75,1.1),5.4,8,KEEP)
-scatter([(-84,-12),(-40,-22),(-40,-44),(-84,-44)],14,'broadleaved',(.7,1.),5.2,9,KEEP); scatter([(-40,-45),(74,-34),(74,-60),(-40,-60)],32,'broadleaved',(.7,1.),5.4,10,KEEP)
+def big(u,v,R_,z=None):       # one broad crown made of four trees
+    a0=(u*7+v*3)%6.28
+    for i in range(4): q=G((u+R_*.46*np.cos(a0+i*1.571),v+R_*.46*np.sin(a0+i*1.571))); PLANT.append([round(float(q[0]),2),round(float(q[1]),2),"broadleaved",round(R_*.172+.06*(i%2),2)]+([z] if z is not None else []))
+    TAKEN.append((u,v))
+big(-1.1,40.3,6.,12.4); big(17.1,43.4,5.6,10.6); big(19.,21.5,2.6,14.2)
+for u,v,R_ in((-14.,66.5,6.),(-3.,70.5,6.),(11.,73.,5.5),(27.,71.6,5.5),(40.,66.5,6.),(31.,44.,7.),(29.,33.,6.),(-23.,30.,6.),(-29.5,41.5,5.5),(-30.,36.,6.5),(3.,88.,6.)): big(u,v,R_)
+ROUND=unary_union([Point(0,0).buffer(73),Point(L((-38.,11.1))).buffer(36),Point(CO).buffer(38),Point(bc).buffer(17)])
+SOUTH=box(-40,-46,30,-26); BIG=unary_union([Point(u,v).buffer(4.6) for u,v in TAKEN[-15:]])
+scatter(ROUND.difference(SOUTH),420,'broadleaved',(.85,1.25),4.1,21,unary_union([KEEP,BIG])); scatter(ROUND.difference(SOUTH),60,'pine',(.8,1.1),3.6,22,KEEP); scatter(box(-15,-46,30,-31),16,'broadleaved',(.5,.75),3.6,23,KEEP)
 PATHS=[f'way/{i}' for i in(383097726,394102602,1363800363,1363800364,1555991260,1555991259,1555991258,394102604)]
 V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2],*G(t[:2]),t[2])]
-site={"main":"namsan-tower","skip":PATHS,"empty":[ring(gl(unary_union([POD.buffer(4),south.buffer(3),*[q.buffer(2.5) for _,q,_,_,_ in D_]]).convex_hull.intersection(box(-48,-46,76,92)))),ring(gl(box(-86,-12,-36,26))),ring(gl(fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA))),ring(gl(fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA)))],"view":V((118,150,118),(0,8,62)),"hour":10.2,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
+site={"main":"namsan-tower","skip":PATHS,"low_suburbs":True,"view":V((118,150,118),(0,8,62)),"hour":10.2,"trees":17000,"pine":.14,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e_(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,**({"z":round(z,2)} if z is not None else {}),**k}
 K=dict(clear=False); pc=np.array(BLD['way/1555991263'].centroid.coords[0]); mc=L((-38.,11.1))
