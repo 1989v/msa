@@ -158,7 +158,7 @@ def sack(m,x,y,z,a,b,h,mat,k,n=11):
 def carton(m,x,y,z,w,d,h,rnd=.5,mat='lanecard'): bx(m,(x,y,z+h/2),(w,d,h),mat,None,rnd)
 def tongs(m,p,q): p,q=A_(p),A_(q); v=np.cross(q-p,UP); v/=np.linalg.norm(v); [rod(m,p,q+v*e*.026,.0045,'lanepot',4) for e in(-1,1)]
 def kit(n,k):
-    """one small group of things, front towards -y. k_: on a counter, c_: on the cook's table, f_: .9 m of the front of a counter, h_: hanging, u_: below a counter"""
+    """one small group of things, front towards -y. k_: on a counter, c_: on the cook's table, f_: .9 m of the front of a counter, h_: hanging, sp_: a metre of stock on a shelf"""
     m=M(); O=np.eye(4)
     if n=='k_cond':   # sauces, salt and sticks in a tray
         dish(m,0,0,0,.34,.17,.022,'lanepot'); bottle(m,-.13,.19,.027,'gatebrown','packred',10,.02); bottle(m,-.07,.17,.024,'packred','ricewhite',10,-.03); turned(m,[(.034,.006),(.036,.075),(.038,.078),(.020,.092),(.009,.096),(.011,.108),(0,.112)],12,'lanepot',c=(.005,.01,0)); turned(m,[(.034,.006),(.036,.12),(.031,.12),(.030,.06),(0,.06)],12,'lanewood',c=(.10,.0,0))
@@ -209,19 +209,21 @@ def kit(n,k):
         [sack(m,x,0,-.34-.03*i,.065,.045,.26,c,k,9) for i,(x,c) in enumerate(((-.17,'mutewhite'),(-.02,'lanetarp'),(.13,'packblue')))]; turned(m,[(0,0),(.055,0),(.055,0),(.055,.11),(.055,.11),(0,.11)],12,'ricewhite',T_=T((.24,.0,-.16),ry=np.pi/2)); rod(m,(-.26,0,-.01),(.38,0,-.01),.007,'lanepot',4)
     elif n=='h_menu': card(m,O,0,-.30,.62,.46,.2,-.012); card(m,T(rz=np.pi),0,-.30,.62,.46,.2,-.012); bx(m,(0,0,-.30),(.64,.018,.48),'mutewhite'); [rod(m,(x,0,-.07),(x,0,.02),.004,'blackmetal',3) for x in(-.25,.25)]
     elif n=='h_strip': card(m,O,0,-.42,.24,.78,.5,-.008); card(m,T(rz=np.pi),0,-.42,.24,.78,.5,-.008); rod(m,(-.13,0,-.03),(.13,0,-.03),.007,'lanewood',4)
-    elif n=='u_gas': turned(m,[(.14,.02),(.155,.05),(.155,.50),(.11,.60),(.05,.63),(.05,.70),(0,.70)],13,'muteblue'); rod(m,(0,0,.66),(.10,.0,.50),.010,'packred',4)
     elif n[:3]=='sp_':   # a metre of shelf packed with goods in printed wrappers, two deep in places
-        x=-.5
+        x=-.5; w=0.
+        if int(n[3:])>3:   # cartons, tubs and tied bags in place of packets
+            while x<.44: j=int(k.integers(4)); w=min((.30,.24,.20,.26)[j],.5-x); u=x+w/2; h=k.uniform(.16,.24); carton(m,u,0,0,w*.97,.22,h,float(k.random()),'lanecrate' if j else 'lanestock') if j<2 else basin(m,u,0,0,w*.46,.13,('packblue','packgreen')[j%2],9) if j==2 else sack(m,u,0,0,w*.48,.11,.19,'lanestock',k,8); x+=w+.01
+            return m
         while x<.46:
             j=int(k.integers(5)); c=float(k.random()); w=(.125,.075,.085,.16,.10)[j]; q=min(int(k.integers(2,5)),max(1,int((.5-x)/w)))
             for i in range(q):
                 u=x+w*(i+.5); rr=(c+.004*i)%1.
                 if u+w/2>.52: break
-                if j==0: bag(m,u,w*.97,.21,'lanepack',.055,'lanepack',rr)
-                elif j==1: turned(m,[(.032,0),(.034,.14),(.013,.19),(.013,.20),(.016,.20),(.016,.225),(0,.225)],9,['lanepack','lanepack','lanepack','packred','packred','packred'],c=(u,0,0),rnd=rr)
-                elif j==2: [turned(m,[(.039,.105*s),(.039,.105*s+.10),(0,.105*s+.10)],10,['lanepack','lanepot'],c=(u,0,0),rnd=(rr+.3*s)%1) for s in(0,1)]
-                elif j==3: [bx(m,(u+k.uniform(-.006,.006),0,.035+.07*s),(w*.96,.13,.066),'lanepack',None,(rr+.23*(s%2))%1) for s in range(3)]
-                else: bx(m,(u,0,.115),(w*.95,.12,.23),'lanepack',None,rr)
+                if j==0: bag(m,u,w*.97,.21,'lanestock',.055,'lanestock',rr)
+                elif j==1: turned(m,[(.032,0),(.034,.14),(.013,.19),(.013,.20),(.016,.20),(.016,.225),(0,.225)],9,['lanestock','lanestock','lanestock','packred','packred','packred'],c=(u,0,0),rnd=rr)
+                elif j==2: [turned(m,[(.039,.105*s),(.039,.105*s+.10),(0,.105*s+.10)],10,['lanestock','lanepot'],c=(u,0,0),rnd=(rr+.3*s)%1) for s in(0,1)]
+                elif j==3: [bx(m,(u+k.uniform(-.006,.006),0,.035+.07*s),(w*.96,.13,.066),'lanestock',None,(rr+.23*(s%2))%1) for s in range(3)]
+                else: bx(m,(u,0,.115),(w*.95,.12,.23),'lanestock',None,rr)
             x+=w*q+.006
     elif n=='w_packs':   # open carton of sweets
         dish(m,0,0,0,.45,.48,.10,'lanecard'); [bx(m,(-.165+.066*i+k.uniform(-.006,.006),-.15+.15*j,.10+.02*k.random()),(.060,.135,.055),'lanepack',T((0,0,0),rz=k.uniform(-.06,.06)),float(k.random())) for i in range(6) for j in range(3)]
@@ -283,8 +285,8 @@ def stallfront(g,W,L,low,fine,r,cloth=False,unit=3.5,K=None):
         while u<x+h/2-.35:
             b_=k.uniform(.36,.8); b_=min(b_,x+h/2-u); m_,ink=(('signwhite','signblack'),('signyellow','signred'),('signwhite','signred'),('signred','signwhite'))[int(k.integers(4))]; k.random()<.78 and menu(g,W,u+b_/2,low-.38-k.uniform(0,.08),b_*.94,k.uniform(.34,.52),m_,ink,k); u+=b_
 FRONTS=('f_steel','f_print','f_menu','f_sheet','f_cloth','f_open')
-ONTOP=('k_cond','k_cups','k_sign','k_sauce','k_tissue','k_bowls','k_plates','k_foil')
-BEHIND=('c_pots','c_oil','c_boxes','c_basins','c_cooker','c_bundle','k_bowls','k_plates')
+ONTOP=('k_cond','k_cups','k_sign','k_sauce','k_tissue','k_bowls','k_plates','k_foil','k_board')
+BEHIND=('c_pots','c_oil','c_boxes','c_basins','c_cooker','c_bundle','k_bowls','k_plates','k_pans')
 def laneshop(g,W,L,low,fine,r,K,deep=1.05,unit=3.5):
     """shops of a food street seen from the lane: each a dark room with a wall of goods at its back, a steel counter in front whose face is sheet metal, printed vinyl or a curtain, price sheets hung over it. deep: how far back the room goes"""
     n=max(1,int(round(L/unit))); w=L/n; pane(g,W,0,L,0,low,'laneshade',y=deep); quad(g,put_(W,[(0,deep,low-.02),(L,deep,low-.02),(L,0,low-.02),(0,0,low-.02)]),'laneshade'); quad(g,put_(W,[(0,0,.05),(L,0,.05),(L,deep,.05),(0,deep,.05)]),'laneshade')
@@ -296,10 +298,10 @@ def laneshop(g,W,L,low,fine,r,K,deep=1.05,unit=3.5):
             bx(g,(x,-.36,.42),(h,.60,.80),'lanesteel',W); [pane(g,W,x0+h*(e+.1)/3,x0+h*(e+.9)/3,.90,1.06,c(HEAPS),y=-.60) for e in range(3)]; [pane(g,W,x0,x0+h,z,z+.2,'lanepack',y=deep-.1,rnd=float(k.random())) for z in(.95,1.4,1.85)]; [card(g,W,x0+h*(e+.5)/3,low-.45,h*.28,.5,float(k.random()),-.30) for e in range(3)]; continue
         m=max(1,int(round(h/1.05)))
         for z in(.90,1.18,1.46,1.74,2.02,2.30):   # goods up the back wall
-            bx(g,(x,deep-.15,z-.015),(h+.3,.28,.022),'lanewood',W); [K.put(f'sp_{int(k.integers(4))}',W@T((x0+h*(e+.5)/m,deep-.17,z),s=(h/m,1.,1.))) for e in range(m) if k.random()<.95]
+            bx(g,(x,deep-.15,z-.015),(h+.3,.28,.022),'lanewood',W); [K.put(f'sp_{int(k.integers(7))}',W@T((x0+h*(e+.5)/m,deep-.17,z),s=(h/m,1.,1.))) for e in range(m) if k.random()<.95]
         if q<.72:   # counter of sheet steel
             f=max(1,int(round(h/.92))); s=h/f/.90; steeltop(g,W,x0,x0+h,-.74,-.06,.875); quad(g,put_(W,[(x0,-.06,0),(x0+h,-.06,0),(x0+h,-.06,.81),(x0,-.06,.81)][::-1]),'laneshade'); [quad(g,put_(W,[(v,-.70,.12),(v,-.06,.12),(v,-.06,.82),(v,-.70,.82)][::o]),'lanesteel') for v,o in((x0,-1),(x0+h,1))]
-            [K.put(FRONTS[int(k.choice(6,p=(.24,.22,.22,.10,.08,.14)))],W@T((x0+h*(e+.5)/f,-.70,0),s=(s,1.,1.))) for e in range(f)]; u=x0+.02; goods=[c(WARE[:6]) for _ in range(3)]; e=0
+            [K.put(FRONTS[int(k.choice(6,p=(.30,.22,.22,.07,.05,.14)))],W@T((x0+h*(e+.5)/f,-.70,0),s=(s,1.,1.))) for e in range(f)]; u=x0+.02; goods=[c(WARE[:6]) for _ in range(3)]; e=0
             while u<x0+h-.40:
                 if k.random()<.62: K.put('l_'+goods[min(2,int((u-x0)/h*3))],W@T((u+.24,-.44,.875+.035*(e%2)))); u+=.49
                 else: K.put(c(ONTOP),W@T((u+.20,-.58+k.uniform(-.02,.03),.875),rz=k.uniform(-.2,.2))); K.put(c(BEHIND),W@T((u+.20,-.24,.875),s=.82)); u+=.43
@@ -413,7 +415,7 @@ def counter(v,fine):
     for y in(-1.18,1.18): rod(m,(0,y,0),(0,y,2.42),.024,'lanepot',8 if fine else 3)
     for x in((-L/2,0,L/2) if fine else (0,)): rod(m,(x,-1.48,2.42),(x,1.48,2.42),.018,'lanepot',5 if fine else 3)
     [rod(m,(-L/2,y,2.42),(L/2,y,2.42),.016,'lanepot',4 if fine else 3) for y in((-1.48,-1.18,-.4,.4,1.18,1.48) if fine else (-1.18,1.18))]
-    nx,ny=(12,13) if fine else (2,3); X=np.linspace(-L/2,L/2,nx); Y=np.linspace(-1.60,1.60,ny); hang=lambda x,y:2.445+.14*(1-(y/1.6)**2)+((-.050*abs(np.sin((x+L/2)*np.pi/.675))*abs(np.cos(y*np.pi/.8))+.016*np.sin(x*9+y*5+v)) if fine else 0); P=A_([[(x,y,hang(x,y)) for y in Y] for x in X]); grid(m,P,I['lanetarp'],smooth=True,rnd=.5); grid(m,P-[0,0,.012],I['lanetarp'],smooth=True,rnd=.5,flip=True)
+    nx,ny=(12,13) if fine else (2,3); X=np.linspace(-L/2,L/2,nx); Y=np.linspace(-1.60,1.60,ny); hang=lambda x,y:2.445+.14*(1-(y/1.6)**2)+((-.050*abs(np.sin((x+L/2)*np.pi/.675))*abs(np.cos(y*np.pi/.8))+.016*np.sin(x*9+y*5+v)) if fine else 0); P=A_([[(x,y,hang(x,y)) for y in Y] for x in X]); grid(m,P,I['lanetarp'],smooth=True,rnd=.5); grid(m,P-[0,0,.035],I['lanetarp'],smooth=True,rnd=.5,flip=True)
     if fine:
         for s in(-1,1):   # its edge hangs over the pipe in an uneven fringe
             x=np.linspace(-L/2,L/2,19); d=.13+.05*np.sin(x*5+v)+.05*r.random(19); G=np.stack([np.c_[x,np.full(19,s*1.60),[hang(a_,s*1.6) for a_ in x]],np.c_[x,s*(1.60+.03*np.sin(x*11)),2.445-d]],1); grid(m,G,I['lanetarp'],smooth=True,rnd=.5); grid(m,G,I['lanetarp'],smooth=True,rnd=.5,flip=True)
@@ -429,7 +431,7 @@ def counter(v,fine):
 def setout(K,X,k):
     """what stands about one counter: the fronts, small things along the lane side, pots and boxes behind, a fan and price sheets overhead"""
     for s in(0,np.pi):
-        W=X@T(rz=s); [K.put(FRONTS[int(k.choice(6,p=(.26,.24,.20,.12,.10,.08)))],W@T((x,-1.24,0))) for x in(-.895,0,.895)]
+        W=X@T(rz=s); [K.put(FRONTS[int(k.choice(6,p=(.32,.24,.20,.08,.06,.10)))],W@T((x,-1.24,0))) for x in(-.895,0,.895)]
         for x in(-1.10,-.66,-.22,.22,.66,1.10):
             if k.random()<.90: K.put(ONTOP[int(k.integers(len(ONTOP)))],W@T((x+k.uniform(-.03,.03),-1.32+k.uniform(-.015,.02),.89),rz=k.uniform(-.25,.25)))
         for x in(-.92,-.30,.32,.94): k.random()<.92 and K.put(BEHIND[int(k.integers(len(BEHIND)))],W@T((x+k.uniform(-.04,.04),-.13,.66),rz=k.uniform(-.2,.2),s=.92))
@@ -657,6 +659,11 @@ FADED=dict(yellow='muteyellow',boomyellow='muteyellow',postred='mutered',rosepai
 def faded(g,make,*a,**k):
     """draws with make and exchanges the strong paints for ones that have hung in the sun"""
     m=M(); make(m,*a,**k); S={I[x]:I[y] for x,y in FADED.items()}; m.mat=[S.get(x,x) for x in m.mat]; m.v and g.merge(m)
+def marketshops(*a,**k):
+    """blocks of shops around the market, built as at the other market, their boards and awnings in faded paint"""
+    keep=Q.front,Q.board; Q.front,Q.board=[(lambda f:lambda g,*b,**c:faded(g,f,*b,**c))(f) for f in keep]
+    try: return Q.shops(*a,**k)
+    finally: Q.front,Q.board=keep
 def officeblock(rows,seed=3):
     """old brick houses at the mouth of a market street. rows: dicts of q outline, h height, n storeys, wall, low height of the ground storey, win sides with long windows, glass sides closed by glazed doors, shop sides with open shops, signs [side, place along it 0..1, height, width, height of the board, words, ground, ink], post sides that end in a plastered pier, mast [x, y, turn], units [side, place, height], hat height of a tiled slope above the wall"""
     out=[]
@@ -734,4 +741,4 @@ def tentbridge(x=42.5,w=4.6):
         NW,NE,TIP=A_([-5.2,E+1.0,4.4]),A_([5.0,E+1.0,5.6]),A_([1.4,-E*.35,4.0]); [rod(g,(p[0],p[1],0),p,.09,'cleanwhite',6) for p in(NW,NE)]; rod(g,TIP,T_,.03,'cleanwhite',4); rod(g,NE,B[len(B)//2],.03,'cleanwhite',4)
         k=9 if fine else 4; V=np.stack([[(NW*(1-a)+NE*a)*(1-b)+TIP*b+UP*(2.1*np.sin(np.pi*a)*(1-b)**1.5-1.2*np.sin(np.pi*b)*(.4+.6*abs(2*a-1))) for a in np.linspace(0,1,k)] for b in np.linspace(0,.985,k)]); grid(g,V,I['milkroof'],smooth=True,rnd=.7); grid(g,V-[0,0,.03],I['milkroof'],smooth=True,rnd=.7,flip=True); out.append(S)
     return out[0],out[1],[]
-MAKE=dict(streamreach=streamreach,streamplain=streamplain,streamdeck=streamdeck,tentbridge=tentbridge,greenarcade=greenarcade,foodrow=foodrow,southgate=southgate,eastgate=eastgate,westgate=westgate,courthall=courthall,officeblock=officeblock,bikes=bikes,lanesheds=lanesheds)
+MAKE=dict(marketshops=marketshops,streamreach=streamreach,streamplain=streamplain,streamdeck=streamdeck,tentbridge=tentbridge,greenarcade=greenarcade,foodrow=foodrow,southgate=southgate,eastgate=eastgate,westgate=westgate,courthall=courthall,officeblock=officeblock,bikes=bikes,lanesheds=lanesheds)

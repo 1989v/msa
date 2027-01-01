@@ -1372,7 +1372,7 @@ def gwangjang():
         return out
     def blocks(id,rows,seed,r=24):
         rows=[[*r_[:5],faces(r_[0],r_[5]) if isinstance(r_[5],str) else r_[5]] for r_ in rows]
-        m=np.mean([np.mean(A(r_[0],float),0) for r_ in rows],0); W_(id,'','shops',m,far=dict(r=r),rows=[[lo(m)(r_[0]),*r_[1:]] for r_ in rows],seed=seed)
+        m=np.mean([np.mean(A(r_[0],float),0) for r_ in rows],0); W_(id,'','marketshops',m,far=dict(r=r),rows=[[lo(m)(r_[0]),*r_[1:]] for r_ in rows],seed=seed)
     o=lambda k_:O[k_].tolist(); bx_=lambda x0,x1,y0,y1:[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]; fl=lambda m_:['flat',m_]; sh=lambda i,r_=1.:['shed',i,r_]; gb=lambda i,r_=1.3:['gable',i,r_]
     blocks('blk1',[[o('1124654274'),11.2,3,'brickred',fl('roof_grey'),[]],[o('1011328233'),12.6,4,'creampaint',fl('roofpaint'),[]],[o('1011328234'),7.5,2,'wallpale',fl('roof_grey'),[]],[o('1011328232'),11.,3,'wallwhite',fl('roof_grey'),[]],[o('1011328230'),12.,3,'brownbrick',fl('sheetgrey'),[]],[o('1011328231'),10.,3,'brickred',fl('roof_grey'),[]]],11)
     blocks('blk2',[[o('1125230920'),11.6,3,'rosebrick',fl('roof_green'),[]],[o('1125230921'),15.,4,'wallpale',fl('roof_grey'),[]],[o('1125230922'),9.,3,'creampaint',fl('roof_grey'),[]],[o('1125230923'),10.,3,'brickred',fl('roof_green'),[]],[o('1125230924'),9.4,3,'wallwhite',fl('cleanwhite'),[]],[o('1125230925'),7.5,2,'creampaint',fl('roof_grey'),[]],[o('1125230926'),9.,3,'wallpale',fl('roof_green'),[]],[o('1125230928'),8.2,2,'creampaint',fl('roof_grey'),[]],[o('1126192708'),8.6,2,'wallpale',fl('roof_green'),[]],[[(141,27.6),(167,29.6),(166,43.5),(141,42)],11.4,3,'stonepanel',fl('roof_grey'),[]],[[(167.4,30.6),(182,31.3),(181.4,44),(166.6,43.5)],14.,4,'stonepanel',fl('roofpaint'),'e']],12)
