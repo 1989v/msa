@@ -226,12 +226,15 @@ vec3 arcade(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ // wh
 vec3 storybook(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ // walls and roofs of a storybook castle: lime-washed render, sawn stone, a chimney of many-coloured bricks, shingles with white flecks, shingles of mixed blues, painted timber
   float px=max(fwidth(q.x),fwidth(q.y)), up=R01(N.z,.35,.85), v=vB.y;
   if(v<80.5){ c*=.94+.10*n1.x; c=mix(c,c*vec3(.74,.72,.68),R01(st.y,.52,.86)*.36*(1.-up)); c*=mix(vec3(1.),vec3(.84,.83,.79),up*.8); gH=n2.x*.004; gHs=1.; gRough=.9; return c; }
+  if(v>85.5){ // glass of a great barrel roof: dark panes in a thin pale net, a shade of their own each
+    vec2 i=floor(q), f=fract(q), aa=max(fwidth(q),vec2(1e-4)), h=max(vec2(.032),aa*.55), e=min(f,1.-f); float far=R01(max(aa.x,aa.y),.35,1.1), k=h1(i+r*31.); vec2 b=mix((1.-smoothstep(h-aa*.5,h+aa*.5,e))*(.032/h),vec2(.064),far); float ln=b.x+b.y-b.x*b.y;
+    c*=mix(mix(.72,1.24,k),1.,far)*(.90+.18*n1.x); c=mix(c,L(vec3(128.,136.,136.)),ln*.80); gMirror=.10*(1.-ln); gRough=mix(.16,.6,ln); return c; }
   if(v>84.5){ c*=.86+.26*n2.y; gH=n2.y*.003; gHs=1.; gRough=.7; return c; }
   if(v<82.5){ bool m=v>81.5; vec2 s=m?vec2(.27,.105):vec2(.66,.31), g=q/s; g.x+=.5*mod(floor(g.y),2.)+.13*h1(vec2(floor(g.y),7.)); vec2 i=floor(g), f=fract(g); float far=R01(px/s.y,.22,.8), a=h1(i+3.7), b=h1(i*1.7+9.1), d=min(min(f.x,1.-f.x)*s.x,min(f.y,1.-f.y)*s.y), j=(1.-smoothstep(.004,.012+px,d))*(1.-far);
     if(m){ vec3 k=a<.46?mix(L(vec3(116.,80.,64.)),L(vec3(152.,112.,92.)),b):c*(.90+.16*b); c=mix(k,c*.80,far); } else c*=mix(mix(.84,1.10,a)*mix(vec3(1.),vec3(.95,.97,1.),step(.62,b)),vec3(1.),far*.7);
     c=mix(c,L(vec3(226.,216.,202.)),j*.62); c*=.93+.13*n2.x; c=mix(c,c*vec3(.74,.72,.69),R01(st.y,.52,.86)*.34*(1.-up)); gH=-j*.008+n2.x*.003; gHs=1.-far; gRough=.88; return c; }
-  bool big=v>83.9; vec2 s=big?vec2(.44,.40):vec2(.26,.17), g=q/s; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g), f=fract(g); float far=R01(px/s.y,.25,.9), a=h1(i+5.3), b=h1(i*1.9+2.2), e=(1.-smoothstep(.0,.10+px/s.y,f.y))*(1.-far), u=(1.-smoothstep(.0,.05+px/s.x,f.x))*(1.-far);
-  if(big){ vec3 k=a<.34?L(vec3(44.,112.,184.)):a<.70?L(vec3(74.,150.,210.)):a<.90?L(vec3(112.,182.,224.)):L(vec3(164.,212.,236.)); c=mix(k*(.90+.2*b),c,far*.85); c*=1.-.46*e-.22*u; }
+  bool big=v>83.9; vec2 s=big?vec2(.24,.21):vec2(.26,.17), g=q/s; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g), f=fract(g); float far=R01(px/s.y,.25,.9), a=h1(i+5.3), b=h1(i*1.9+2.2), e=(1.-smoothstep(.0,.10+px/s.y,f.y))*(1.-far), u=(1.-smoothstep(.0,.05+px/s.x,f.x))*(1.-far);
+  if(big){ vec3 k=a<.30?L(vec3(38.,92.,148.)):a<.72?L(vec3(54.,116.,170.)):a<.94?L(vec3(78.,142.,188.)):L(vec3(114.,172.,208.)); c=mix(k*(.90+.2*b),c,far*.85); c*=1.-.46*e-.22*u; }
   else { c*=mix(.94+.12*a,1.,far); c*=1.-.24*e-.10*u; bool hip=v>83.2; vec2 t=hip?vec2(.96,.84):vec2(1.30,.78), w=q/t; w.x+=.5*mod(floor(w.y),2.); vec2 o=floor(w); float k=h1(o+11.); vec2 p=(fract(w)-.28-.44*vec2(k,h1(o*1.3+4.)))*t, z=hip?vec2(.085,.085):vec2(.15,.05);
     float h=hip?1.-smoothstep(z.x-px*.5,z.x+px*.7+.01,length(p)):(1.-smoothstep(z.x-px*.5,z.x+px*.6+.01,abs(p.x)))*(1.-smoothstep(z.y-px*.3,z.y+px*.5+.01,abs(p.y))); c=mix(c,L(vec3(238.,242.,244.)),h*(k>.12?.72:0.)*(1.-R01(px,.05,.22)*(hip?.55:.9))); }
   c*=.94+.11*n1.y; gH=(f.y*-.010)*(1.-far); gHs=1.-far; gRough=.55; return c; }
@@ -346,7 +349,7 @@ vec3 dColor(vec3 N){
   if(kd==11&&vB.y>6.5) return rainBronze(c,N,n1,n2,vQ);
   if(kd==11){ gRough=.5; return c*(.7+.6*n2.x); }
   if(kd==12){ c=mix(c,L(vec3(62.,61.,57.)),R01(n2.x,.4,.7)); c=mix(c,L(vec3(132.,128.,106.)),R01(n2.y,.62,.8)*.6); gH=n2.z*.006; gHs=1.; gRough=.88; return c; }
-  if(kd==24&&vB.y>79.5&&vB.y<85.5) return storybook(c,N,vQ,n0,n1,n2,st,r);
+  if(kd==24&&vB.y>79.5&&vB.y<86.5) return storybook(c,N,vQ,n0,n1,n2,st,r);
   if(kd==24&&vB.y>49.5){ // asphalt of a busy city road: dark, with broad worn and mended patches and a fine grain
     float px=max(fwidth(vP.x),fwidth(vP.y)); vec4 a=texture(uNz,vP.xy*.019+.2), b=texture(uNz,vP.xy*.11+.6); c*=mix(.86,1.16,R01(a.x*.6+b.y*.4,.34,.66)); c=mix(c,c*.74,R01(a.w*.6+b.z*.4,.56,.64)*.55); c*=mix(1.,.84+.32*n2.z,1.-R01(px,.03,.3)); gRough=.84; return c; }
   if(kd==24&&vB.y>41.95&&vB.y<47.5) return arcade(c,N,vQ,n0,n1,n2,st,r);
