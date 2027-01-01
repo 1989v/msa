@@ -38,7 +38,7 @@ def saddle(ya,yb,sa,sb,h,n=24):
 def liftpylon(h=43.,base=(5.4,5.4),rings=(.25,.51),collar=.78,saddles=(13.,11.,.22,.085),off=5.3,leg=(.62,.50),decks=((.78,1),(.64,0)),stair=True,ladder=False,foot=0.):
     """pylon on four splayed tubes tied by rings and inverted V braces. h: rope over the foot, base: half the spacing of the legs across and along, rings: places of the ties, collar: where the legs meet the head, saddles: how far the rope rests run out on the front and the back and how steeply the rope leaves there, off: from the middle to a rope, decks: galleries (place, 1 on both sides or 0 behind only). foot: how far the legs go on below"""
     def make(S,g,lite):
-        zc=h*collar; neck=A_([1.45,1.75]); B=A_(base); st='zincsteel'; lv=[0,*[r*h for r in rings],zc]; n_=7 if lite else 14; c4=[(-1,-1),(1,-1),(1,1),(-1,1)]
+        zc=h*collar; neck=A_([1.45,1.75]); B=A_(base); st='postgrey'; lv=[0,*[r*h for r in rings],zc]; n_=7 if lite else 14; c4=[(-1,-1),(1,-1),(1,1),(-1,1)]
         at=lambda k,z:A_([*(A_(k)*(B+(neck-B)*z/zc)),z]); R=lambda z:leg[0]+(leg[1]-leg[0])*max(z,0)/zc
         for k in c4:
             tube(g,[at(k,-foot),at(k,zc)],[R(-foot),R(zc)],st,n_); lathe(g,[(R(0)+.35,-foot-.3),(R(0)+.35,.28),(R(0),.28)],n_,I['concrete'],c=(*at(k,0)[:2],0),smooth=False)
@@ -283,7 +283,7 @@ def ribwall(g,W,x0,x1,z0,z1,lite,mat='jetblack_',y=0.,every=.42):
 def oceanhall(rear=True):
     """aquarium cut into the slope: a long wall of board-marked concrete with the name on it and a whale skeleton before it, a dark glazed middle, an orange frame thrust out over the entrance, and a garden on the roof with sloping sheets of blue glass. x runs along the front from its left corner, z=0 the yard"""
     def make(S,g,lite):
-        F=E4; H1=13.9; rf=11.7; W0=31.5; W1=40.5; E1=66.; fc='boardcast'
+        F=E4; H1=13.9; rf=11.7; W0=31.5; W1=40.5; E1=66.; fc='fairface'
         # concrete wall with its openings: outline in x, z
         holes=[[(1.1,.02),(5.2,.02),(5.2,8.6),(1.1,8.6)],[(7.2,5.5),(10.4,5.5),(10.4,8.2),(7.2,8.2)],[(18.1,10.4),(18.9,10.4),(18.9,12.6),(18.1,12.6)],[(18.1,5.0),(18.9,5.0),(18.9,7.2),(18.1,7.2)],[(22.6,2.2),(30.3,2.2),(30.3,7.6),(22.6,7.6)]]
         facet_(g,(0,0,0),[(0,0),(W0,0),(W0,H1),(0,H1)],holes,fc); g.add(A_([(0,.55,0),(0,.55,H1),(W0,.55,H1),(W0,.55,0)]),[[0,1,2,3]],None,I[fc],.45); quad(g,[(0,0,H1),(W0,0,H1),(W0,.55,H1),(0,.55,H1)],'concrete'); side(g,(W0,0),(W0,.55),0,H1,fc); side(g,(0,15.),(0,0),0,(8.,H1),fc)
@@ -299,8 +299,8 @@ def oceanhall(rear=True):
         for x in(5.4,8.2): bx(g,(x,10.6,rf+1.),(2.0,1.1,1.9),'wallpale'); lite or [disc(g,(x+a,10.0,rf+1.),(0,1.,0),.42,.06,'sheetgrey',10) for a in(-.5,.5)]
         # dark middle and the orange frame
         glassband(g,F,W0+.1,W1,0.,8.6,lite,7,(1.2,2.4,3.6,4.8,6.,7.2),'bayglass','blackmetal',y=.95); ribwall(g,T((0,1.,0)),W0,W1,8.6,rf,lite); quad(g,[(W0,1.,rf),(W1,1.,rf),(W1,3.,rf),(W0,3.,rf)],'millsteel'); bx(g,(W1+.3,.6,2.4),(.7,.9,4.9),'fairface')
-        x0,x1,z0,z1,o=40.8,65.,4.7,11.25,3.; og='orange'; rim=[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]; hole=[[(41.9,6.45),(61.6,6.45),(61.6,9.1),(41.9,9.1)],[(63.0,7.0),(63.5,7.0),(63.5,9.3),(63.0,9.3)]]; facet_(g,(0,-o,0),rim,hole,'ringorange'); side(g,(x0,2.),(x0,-o),z0,z1,'ringorange'); side(g,(x1,-o),(x1,6.),z0,z1,'ringorange'); quad(g,[(x0,-o,z1),(x1,-o,z1),(x1,3.,z1),(x0,3.,z1)],'ringorange',rnd=.7); quad(g,[(x0,3.,z0),(x1,3.,z0),(x1,-o,z0),(x0,-o,z0)],'millsteel',rnd=.3)
-        for (a,z),_,(b,c),_ in hole: d=3.4 if b-a>2 else .6; [quad(g,q,m_,rnd=.45) for q,m_ in(([(a,-o,z),(a,-o+d,z),(a,-o+d,c),(a,-o,c)],'ringorange'),([(b,-o+d,z),(b,-o,z),(b,-o,c),(b,-o+d,c)],'ringorange'),([(a,-o+d,c),(b,-o+d,c),(b,-o,c),(a,-o,c)],'blackmetal'),([(a,-o,z),(b,-o,z),(b,-o+d,z),(a,-o+d,z)],'decking'))]; d>1 and glassband(g,T((0,.38,0)),a,b,z,c,lite,14,(7.8,),'bayglass','blackmetal')
+        x0,x1,z0,z1,o=40.8,65.,4.7,11.25,3.; og='orange'; rim=[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]; hole=[[(41.9,6.45),(61.6,6.45),(61.6,9.1),(41.9,9.1)],[(63.0,7.0),(63.5,7.0),(63.5,9.3),(63.0,9.3)]]; facet_(g,(0,-o,0),rim,hole,'skysteel'); side(g,(x0,2.),(x0,-o),z0,z1,'skysteel'); side(g,(x1,-o),(x1,6.),z0,z1,'skysteel'); quad(g,[(x0,-o,z1),(x1,-o,z1),(x1,3.,z1),(x0,3.,z1)],'skysteel',rnd=.7); quad(g,[(x0,3.,z0),(x1,3.,z0),(x1,-o,z0),(x0,-o,z0)],'millsteel',rnd=.3)
+        for (a,z),_,(b,c),_ in hole: d=3.4 if b-a>2 else .6; [quad(g,q,m_,rnd=.45) for q,m_ in(([(a,-o,z),(a,-o+d,z),(a,-o+d,c),(a,-o,c)],'skysteel'),([(b,-o+d,z),(b,-o,z),(b,-o,c),(b,-o+d,c)],'skysteel'),([(a,-o+d,c),(b,-o+d,c),(b,-o,c),(a,-o,c)],'blackmetal'),([(a,-o,z),(b,-o,z),(b,-o+d,z),(a,-o+d,z)],'decking'))]; d>1 and glassband(g,T((0,.38,0)),a,b,z,c,lite,14,(7.8,),'bayglass','blackmetal')
         railing(g,[(41.9,-2.8,6.47),(61.6,-2.8,6.47)],1.05,'blackmetal',1.9,(.25,.45,.65,.85),.02,0 if lite else 1)
         if not lite: [pane(g,T((0,-o,0)),x-.01,x+.01,a,b,'rosestone',-.008) for x in np.arange(x0+2.2,x1,2.2) for a,b in((z0,6.45),(9.1,z1))]; [pane(g,T((0,-o,0)),x0,x1,z-.01,z+.01,'rosestone',-.008) for z in(5.6,10.2)]
         for x in(52.6,58.6,64.4): bx(g,(x,-1.6,z0/2),(.7,.7,z0),'postdark'); pane(g,T((0,2.9,0)),W1,E1,0.,z0,'millsteel',0.,.1)
@@ -723,4 +723,29 @@ def slopewalk(path,w=2.2,foot=(),mat='brownsteel',steep=.24):
                 p,q=a+n*e*(w/2),b+n*e*(w/2); m=max(1,int(np.ceil(L/(5. if lite else 1.5)))); T_=[p+(q-p)*t for t in np.linspace(0,1,m+1)]; [beam(g,v,v+UP*1.12,.09,.09,mat) for v in T_]; [beam(g,p+UP*z,q+UP*z,.05,.07,mat) for z in((1.1,) if lite else (.35,.62,.88,1.12))]
                 for t in np.linspace(0,1,max(2,int(L/3.2)+1)): v=p+(q-p)*t; lo=f[i]+(f[i+1]-f[i])*t-.4; v[2]-lo>.7 and beam(g,(v[0],v[1],lo),(v[0],v[1],v[2]-.1),.13,.13,mat,.4)
     F,N=both(make); return F,N,[]
-MAKE=dict(liftpylon=liftpylon,sealine=sealine,shorestation=shorestation,islestation=islestation,oceanhall=oceanhall,darkhall=darkhall,raisedroad=raisedroad,straitbridge=straitbridge,archroad=redarch,archwalk=archwalk,giantwheel=giantwheel,shipdeck=shipdeck,signtower=signtower,lacefence=lacefence,rockery=rockery,castwall=yardwall,pylonpad=pylonpad,seastage=seastage,railrun=railrun,floatdock=floatdock,artmuseum=artmuseum,orangeroof=orangeroof,harbourcafe=cafeblock,glasshouses=glasshouses,terraceshop=terraceshop,citysign=citysign,brickbank=brickbank,bluewalk=bluewalk,whitestone=whitestone,yards=yards,slopewalk=slopewalk)
+def armour(at,under=(),mats=('slabrock','oldgranite','buffcrag','slabrock','crag','oldgranite'),seed=3):
+    """quarried blocks laid tight on a slope, with the darker bed that shows between them. at: [x, y, z, size, flatness]; under: pairs of lines of equal length, upper and lower edge of the bed"""
+    from seafront import rockarmour
+    F,N,P=rockarmour(at,mats,seed)
+    for S in(F,N):
+        g=S.g('bed')
+        for a,b in under: a,b=A_(a),A_(b); [quad(g,[a[k],a[k+1],b[k+1],b[k]],'greygravel') for k in range(len(a)-1)]
+    return F,N,P
+def roadpaint(rows):
+    """paint on a road that lies on the ground. rows: [kind, points, width]: solid, twin, dash follow the line; zebra lays bars along it, width = length of a bar; ring is a circle round the first point, width = its radius. points: [x, y, z]"""
+    def make(S,g,lite):
+        for kind,path,w,*m in rows:
+            P=A_(path); m=m[0] if m else 'cleanwhite'
+            if kind=='ring':
+                n=9 if lite else 25; a=np.linspace(0,2*np.pi,n); d=np.c_[np.cos(a),np.sin(a),0*a]; [quad(g,[P[0]+d[k]*(w-.16),P[0]+d[k]*w,P[0]+d[k+1]*w,P[0]+d[k+1]*(w-.16)],m) for k in range(n-1)]; continue
+            s=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; at=lambda v:A_([np.interp(v,s,P[:,k]) for k in range(3)])
+            def strip(a,b,o,h):
+                c=np.r_[a,s[(s>a+.01)&(s<b-.01)],b]; q=[at(v) for v in c]; n=[]
+                for k in range(len(c)): u=(q[min(k+1,len(q)-1)]-q[max(k-1,0)])[:2]; u/=max(np.hypot(*u),1e-6); n.append(A_([-u[1],u[0],0]))
+                [quad(g,[q[k]+n[k]*(o-h),q[k+1]+n[k+1]*(o-h),q[k+1]+n[k+1]*(o+h),q[k]+n[k]*(o+h)],m) for k in range(len(c)-1)]
+            if kind=='solid': strip(0,s[-1],0,w/2)
+            elif kind=='twin': [strip(0,s[-1],o,w/2) for o in(-.16,.16)]
+            elif kind=='dash': [strip(v,min(v+3.,s[-1]),0,w/2) for v in np.arange(0,s[-1]-1,8.)]
+            elif kind=='zebra': [strip(v,min(v+.45,s[-1]),0,w/2) for v in np.arange(0,s[-1]-.2,.95)]
+    F,N=both(make); return F,N,[]
+MAKE=dict(liftpylon=liftpylon,sealine=sealine,shorestation=shorestation,islestation=islestation,oceanhall=oceanhall,darkhall=darkhall,raisedroad=raisedroad,straitbridge=straitbridge,archroad=redarch,archwalk=archwalk,giantwheel=giantwheel,shipdeck=shipdeck,signtower=signtower,lacefence=lacefence,rockery=rockery,castwall=yardwall,pylonpad=pylonpad,seastage=seastage,railrun=railrun,floatdock=floatdock,artmuseum=artmuseum,orangeroof=orangeroof,harbourcafe=cafeblock,glasshouses=glasshouses,terraceshop=terraceshop,citysign=citysign,brickbank=brickbank,bluewalk=bluewalk,whitestone=whitestone,yards=yards,slopewalk=slopewalk,armour=armour,roadpaint=roadpaint)

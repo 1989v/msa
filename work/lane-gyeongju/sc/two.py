@@ -1,0 +1,3 @@
+"""two.py out photo render x0 y0 x1 y1 [zoom] : the same part of both pictures, one over the other (photo scaled to the size of the render)"""
+import sys; from PIL import Image
+o,a,b,*v=sys.argv[1:]; x0,y0,x1,y1=map(int,v[:4]); k=float(v[4]) if len(v)>4 else 1; B=Image.open(b).convert('RGB'); A=Image.open(a).convert('RGB'); s=A.width/B.width; c=A.crop([round(t*s) for t in(x0,y0,x1,y1)]).resize((round((x1-x0)*k),round((y1-y0)*k)),Image.LANCZOS); d=B.crop((x0,y0,x1,y1)).resize(c.size,Image.LANCZOS); m=Image.new('RGB',(c.width,c.height*2)) if c.width>c.height*1.1 else Image.new('RGB',(c.width*2,c.height)); m.paste(c,(0,0)); m.paste(d,(0,c.height) if c.width>c.height*1.1 else (c.width,0)); m.save(o,quality=90)
