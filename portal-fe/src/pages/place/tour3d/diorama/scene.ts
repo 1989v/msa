@@ -7,6 +7,7 @@ import { daylight } from './daylight';
 import { createFoliage, isPictured, type TreePictures } from './foliage';
 import { gatherHomes } from './homes';
 import { gatherWaters, type Water } from './mirror';
+import { KIND } from './palette';
 
 export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string }; trees: TreePictures }
 export interface DioramaPart { term: string; at: THREE.Vector3; out: THREE.Vector3 }
@@ -24,6 +25,8 @@ export interface Diorama {
   uniforms: SurfaceUniforms;
   /** Still water, for reflections. */
   waters: Water[];
+  /** Whether any building has glass that shows its surroundings. */
+  glass: boolean;
   detailed(i: number): boolean;
   view: { eye: THREE.Vector3; target: THREE.Vector3 };
   radius: number;
@@ -291,7 +294,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
         if (!near.has(i) && !pending.has(i) && header.near?.[sites[i].id]) void detail(i);
       }
     },
-    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()),
+    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()), glass: header.mats!.some((name) => KIND[name] === 26),
     expose(k) {
       vault.visible = k >= 0;
       surface.uniforms.uRef.value = k >= 0 ? 1 : 0;

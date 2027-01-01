@@ -21,7 +21,7 @@ MATS+=['breaker','tidestone','bayglass']
 MATS+=['buffcrag']
 MATS+=['brownrail']
 MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe']
-MATS+=['oxidesteel','umberbrick','trampaint']
+MATS+=['oxidesteel','umberbrick','trampaint','coatedglass']
 MATS+=['tealpaint','goldpaint','verdigris','ochrebronze','brownbronze','unitpurple','unitrose','olivedrab']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
