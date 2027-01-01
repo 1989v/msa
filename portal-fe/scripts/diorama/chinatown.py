@@ -24,7 +24,7 @@ def post_(c,r,z0,W=E4,turn=0.):
     def f(x,z,h): x,z,h=np.broadcast_arrays(A_(x),A_(z),A_(h)); a=z/r+turn; return put_(W,np.stack([c[0]+(r+h)*np.sin(a),c[1]-(r+h)*np.cos(a),z0+x],-1).reshape(-1,3)).reshape(*x.shape,3)
     return f
 # ---------------------------------------------------------------- swept roofs
-def eaves(g,fine,x,z,w,d,h,up=(.8,.8),tile='claytile',end=.72,y=0.,W=E4,under='greendk',ends=(1,1),beasts=True,disc='goldpaint',bare=False):
+def eaves(g,fine,x,z,w,d,h,up=(.8,.8),tile='orangetile',end=.72,y=0.,W=E4,under='greendk',ends=(1,1),beasts=True,disc='goldpaint',bare=False):
     """roof whose corners sweep up. x, z: middle of the eaves; w, d: eaves; h: rise of the ridge; up: lift of the left and right corners; end: length of the ridge against the eaves; ends: 0 where that end stands against a post; bare: only the slope in front, for a canopy on a wall"""
     step=.26; nu=(max(6,int(w/step))*4+1) if fine else 11; U=np.linspace(-1,1,nu); lift=lambda u:up[0]*np.clip(-u,0,1)**3.2+up[1]*np.clip(u,0,1)**3.2; rib=(.045*np.abs(np.cos(np.pi*np.arange(nu)/4))) if fine else np.zeros(nu); V=np.linspace(0,1,5 if fine else 3)
     sq=lambda u:np.where(u<0,np.where(ends[0],end,1.),np.where(ends[1],end,1.))
@@ -178,10 +178,12 @@ def dragon_gate():
         for s in(-1,1): extrude(g,[(s*(X-.45),4.04),(s*(X-1.45),4.04),(s*(X-1.30),3.86),(s*(X-.95),3.80),(s*(X-.80),3.60),(s*(X-.45),3.55)],.34,I['jadepaint'],rnd=.5); S=lambda a,b,h,s=s:np.stack(np.broadcast_arrays(A_(a)*s+s*1.72,-.02-A_(h),A_(b)+6.34),-1); dragon(g,S,1.25,.33,.16,'goldpaint',2,0,.7 if fine else .35,bool(fine)); dragon(g,lambda a,b,h,s=s:np.stack(np.broadcast_arrays(A_(a)*s+s*1.72,.02+A_(h),A_(b)+6.34),-1),1.25,.33,.16,'goldpaint',2,0,.7 if fine else .35,bool(fine))
         lathe(g,[(.50,6.0),(.42,6.12),(.22,6.26),(.16,6.36)],12,I['goldpaint'],cap=False); lathe(g,[(.0,6.30),(.20,6.38),(.29,6.58),(.20,6.80),(0,6.88)],12,I['ochrebronze'],cap=False)
     F,N=both(make); return F,N,[pt('ct_dragongate',0,-.5,5.05),pt('ct_dragonhead',4.9,-.3,5.9),pt('ct_pearl',0,-.3,6.6)]
+_G=None
 def board_ink(g,W,words,e,pitch,mat):
     """characters without a board, from left to right"""
-    import json,os; G=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hanja.json')))
+    global _G
+    if _G is None: import json,os; _G=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hanja.json')))
     for i,c in enumerate(words):
-        for part in G[c]:
+        for part in _G[c]:
             t,A=tri(A_(part[0]),[A_(q) for q in part[1:]]); V=np.c_[A[:,0]*e+(i-(len(words)-1)/2)*pitch,np.zeros(len(A)),A[:,1]*e]; up=lambda t:t if np.cross(A[t[1]]-A[t[0]],A[t[2]]-A[t[0]])>0 else t[::-1]; g.add(put_(W,V),[[int(k) for k in up(x)] for x in t],None,I[mat],.5)
 MAKE=dict(street_gate=street_gate,hill_gate=hill_gate,dragon_gate=dragon_gate)
