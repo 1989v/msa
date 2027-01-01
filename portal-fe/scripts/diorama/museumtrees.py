@@ -6,7 +6,7 @@ from kit import *
 from parts import I
 from drive import fan,rod,branch
 from steelmuseum import clump
-from museumgrounds import MID,PROM,CURVE,RIGHT,TEABOX
+from museumgrounds import MID,PROM,CURVE,RIGHT,TEABOX,IVY,IVYTOP,side
 A_=lambda *v:np.array(v,float)
 WALLFOOT=LineString([(-43.,-99.),(-41.6,-94.),*map(tuple,RIGHT),(67.8,-46.5)]); EDGE=LineString([tuple(p) for p in CURVE[:-2]])
 WALK=LineString([(-37.8,-106.),(-34.6,-94.5),(-27.,-80.6),(-18.,-71.6),(-9.,-65.2),(2.,-60.9),(16.,-57.6),(32.,-57.),(51.,-57.9),(56.,-59.5)])
@@ -49,9 +49,9 @@ def _along(line,start,stop,step,off,R,jit=.5):
     while s<stop:
         p,q=A_(*line.interpolate(s-.3).coords[0]),A_(*line.interpolate(s+.3).coords[0]); d=(q-p)/np.linalg.norm(q-p); yield (p+q)/2+A_(d[1],-d[0])*(off+R.uniform(-jit,jit)); s+=step*R.uniform(.72,1.3)
 def _trees(lite):
-    S=H.Scene(); pads(S,lite); R=np.random.default_rng(31); k_=1 if lite else 3; X=WALLFOOT.project(Point(22.,-50.8)); E=WALLFOOT.project(Point(66.,-46.6)); W0=EDGE.project(Point(22.8,-60.7))
+    S=H.Scene(); pads(S,lite); R=np.random.default_rng(31); k_=1 if lite else 3; X=WALLFOOT.project(Point(10.5,-51.8)); E=WALLFOOT.project(Point(66.,-46.6)); W0=EDGE.project(Point(22.8,-60.7))
     for j in range(k_):
-        for n,mix in(('bright',('sprig','boxsprig',.80)),('deep',('boxsprig','sprig',.80))): clump(S,f'{n}leaf{j}',15 if lite else 84,.27 if lite else .125,(.66,.66,.46),mix,R)
+        for n,mix in(('bright',('boxsprig','sprig',.66)),('deep',('boxsprig','pinetuft',.86))): clump(S,f'{n}leaf{j}',15 if lite else 84,.27 if lite else .125,(.66,.66,.46),mix,R)
     wood={}
     def setpine(x,y,z,kind,seed,h,*a,**k):
         key=(kind,seed)
@@ -64,18 +64,32 @@ def _trees(lite):
     clear=lambda p,d=1.5:WALK.distance(Point(p))>d and not STEPS.contains(Point(p)); DONE=[]
     free=lambda p,d:all(np.hypot(*(p-q))>d for q in DONE)
     # two rows of tall pines, those at the back the taller
-    for off,step,sizes in((1.9,3.5,(13.4,12.2,14.3,11.4)),(4.3,4.3,(10.6,12.,9.2,11.2))):
+    for off,step,sizes in((1.9,5.0,(13.4,11.6,14.3,12.4)),(4.4,7.4,(10.2,12.,8.8))):
         for i,p in enumerate(_along(WALLFOOT,4.,X,step,off,R)):
-            if clear(p,1.4) and free(p,2.0): h=sizes[i%4]; DONE.append(p); setpine(*p,MID,'tallpine',int(h*10),h,(.40,.34,.44)[i%3],.185,19,(.5,.9,.3,1.2)[i%4])
+            if clear(p,1.4) and free(p,2.0): h=sizes[i%len(sizes)]; DONE.append(p); setpine(*p,MID,'tallpine',int(h*10),h,(.40,.34,.44)[i%3],.19,21,(.5,.9,.3,1.2)[i%4],size=1.13)
     # spreading pines over the edge of the bank and in the beds by the walk
     for i,(x,y,z,h) in enumerate([(-30.6,-97.4,MID,4.6),(-24.6,-80.4,MID,4.2),(-9.4,-68.4,MID,4.8),(6.6,-61.4,MID,4.4),(13.6,-60.6,MID,5.4),(19.4,-54.6,MID,6.2),(24.4,-59.4,MID,4.8),(28.6,-54.8,MID,5.8),(44.6,-59.6,MID,4.2)]+[(x,y,PROM+.33,k*6.6) for x,y,k in((7.6,-68.8,.60),(13.4,-66.4,.5),(20.6,-67.6,.64),(31.2,-67.6,.60),(38.4,-66.4,.52),(44.6,-67.6,.62))]):
         h_=(4.4,5.6)[h>4.9]; DONE.append(A_(x,y)); setpine(x,y,z,'lowpine',int(h_*10)+i%2,h_,.34,.44,11,1.5,flat=.74,size=1.05)
     # round trees and bushes in front of the wall, closer together towards the east
     for i,p in enumerate(_along(WALLFOOT,X-2.,E,4.0,2.1,R)):
-        if clear(p,1.2) and free(p,1.6): DONE.append(p); k=i%3; setcrown(*p,MID,'roundtree',k,(6.0,5.2,6.8)[k],(1.9,1.7,2.1)[k],5,30,.28,'bright' if i%4 else 'deep')
-    for a,b,step,off,line,z in((3.,X,3.3,3.0,WALLFOOT,MID),(X,E,2.5,4.2,WALLFOOT,MID),(6.,W0,4.6,-2.0,EDGE,MID),(W0,EDGE.length-3.,2.9,-1.7,EDGE,MID)):
+        if clear(p,1.2) and free(p,1.6): DONE.append(p); k=i%3; setcrown(*p,MID,'roundtree',k,(6.0,5.2,6.8)[k],(1.9,1.7,2.1)[k],5,30,.28,'bright' if i%4 else 'deep',(1.22,1.06,1.34,1.12)[i%4])
+    for i,p in enumerate(_along(WALLFOOT,7.,X,6.2,3.1,R,.9)):
+        if clear(p,1.3) and free(p,1.3): DONE.append(p); k=i%3; setcrown(*p,MID,'roundtree',k,(6.0,5.2,6.8)[k],(1.9,1.7,2.1)[k],5,30,.28,'deep',.9)
+    for a,b,step,off,line,z in((3.,X,1.9,1.1,WALLFOOT,MID),(3.,X,2.3,3.4,WALLFOOT,MID),(X,E,2.5,4.2,WALLFOOT,MID),(6.,W0,4.6,-2.0,EDGE,MID),(W0,EDGE.length-3.,2.9,-1.7,EDGE,MID)):
         for i,p in enumerate(_along(line,a,b,step,off,R)):
             if clear(p,1.35) and free(p,1.15): DONE.append(p); k=i%3; setcrown(*p,z,'bankbush',k,(2.9,2.3,3.4)[k],(1.15,1.05,1.3)[k],5,13,.10,('bright','deep','bright','deep','deep')[i%5],R.uniform(.72,1.1))
+    for x0,y0,x1,y1 in TEABOX:
+        for _ in range(max(2,int(abs(x1-x0)/3.2))):
+            p=A_(R.uniform(min(x0,x1)+.9,max(x0,x1)-.9),R.uniform(min(y0,y1)+.7,max(y0,y1)-.7))
+            if free(p,1.1): DONE.append(p); k=int(R.integers(3)); setcrown(*p,PROM+.33,'bankbush',k,(2.9,2.3,3.4)[k],(1.15,1.05,1.3)[k],5,13,.10,'deep',R.uniform(.42,.62))
+    # creeper over the whole face of the wall and a clipped hedge along its top
+    P,top,st=np.array(IVY)[::-1][:-2],np.array(IVYTOP)[::-1][:-2],1.0 if lite else .56
+    for p,q,a,b in zip(P[:-1],P[1:],top[:-1],top[1:]):
+        W,L=side(p,q)
+        for x in np.arange(.1,L,st):
+            z1=a+(b-a)*x/L
+            for z in np.r_[np.arange(z1+.05,MID-.2,-st)]: S.put(f'{"bright" if R.random()<.34 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.14,-.14,z+R.normal()*.12),s=(.74*st/.56,.34,1.0*st/.56)))
+            for y in(.12,.55): S.put(f'{"bright" if R.random()<.4 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.06,y,z1+.34+R.normal()*.03),s=(.9*st/.56,.72,.95)))
     return S
 def trees(): return _trees(True),_trees(False),[]
 # ---------------------------------------------------------------- the peak to the north

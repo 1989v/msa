@@ -132,7 +132,6 @@ def _bank(lite):
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(7); P=np.array(IVY); top=np.array(IVYTOP); n=len(P)
     foot=np.array([LOW-.2]*2+[MID-.2]*(n-2)); low=np.minimum(top-.95,np.array([LOW,LOW,LOW,-3.,-3.,-1.5,-1.5,0,0,0])+.05)
     Q=P[::-1]; along(g,Q,foot[::-1],low[::-1],.55,'seongdol',None); along(g,Q,low[::-1],top[::-1],.45,WALL,over=.04)
-    creeper(S,g,Q[:-2],np.r_[[MID]*(n-2)],top[::-1][:-2]+.14,lite,R,1.5,out=.05)
     C=np.array(CURVE); along(g,C[:-1][::-1],PROM-.25,MID+.05,.45,WALL,over=.05,ch=.12); along(g,[C[-1],C[-2]],PROM-.3,MID+.05,.45,WALL,over=.05,ch=.12)
     creeper(S,g,C[6:36][::-1],PROM,MID-.1,lite,R,.24)
     along(g,[(-43.6,-103.2),(-37.5,-114.),(-31.3,-124.2)],LOW-.3,MID+.02,.4,WALL)
