@@ -19,7 +19,7 @@ off=lambda P,o:[tuple(p) for p in np.array(LineString(P).parallel_offset(o,'left
 # level pieces of ground in the frame of the wall: outline and height above the upper court
 D_={}
 D_['court']=([(7.5,-52.1),(67.8,-46.5),(67.8,-52.4),(72.,-55.5),(152.,-49.),(158.,-44.),(296.,-41.),(300.,-36.),(300.,112.),(-112.,112.),(-112.,2.4),(-95.4,2.4),(-95.4,-30.7),(-60.,-29.6),(-60.,-41.),(-27.,-41.),(-27.,-40.9),(3.4,-40.9)],0.)
-D_['bank']=([*MG.CURVE[:-1],(51.2,-77.1),(59.2,-79.1),(65.4,-82.1),(67.1,-81.),(79.6,-94.3),(87.3,-90.6),(94.9,-86.1),(103.,-81.6),(113.,-71.),(98.3,-74.5),(89.,-81.5),(69.,-60.8),(72.,-55.6),(67.6,-52.5),(67.6,-46.9),(7.5,-52.4),(-7.7,-57.5),(-12.9,-59.4),(-26.8,-70.8),(-31.5,-76.9),(-38.8,-86.6),(-40.5,-90.7),(-41.8,-94.),(-43.4,-102.9),(-37.3,-113.8)],MG.MID)
+D_['bank']=([*MG.CURVE[:-1],(51.2,-77.1),(59.2,-79.1),(65.4,-82.1),(67.1,-81.),(79.6,-94.3),(87.3,-90.6),(94.9,-86.1),(103.,-81.6),(113.,-71.),(98.3,-74.5),(89.,-81.5),(69.,-60.8),(72.,-55.6),(67.6,-52.5),(67.6,-46.9),(7.5,-52.4),(-7.7,-57.5),(-12.9,-59.4),(-26.8,-70.8),(-31.5,-76.9),(-38.3,-86.7),(-40.,-90.8),(-41.3,-94.1),(-43.1,-102.9),(-37.2,-113.7)],MG.MID)
 D_['roof']=([(-73,-102),(-77,-115),(-132,-122),(-133,-119),(-137,-119),(-142,-110)],-3.25)
 D_['landing']=([(-42.8,-70.4),(-33.4,-61.2),(-34.6,-50.),(-27.,-46.2),(-75.,-46.),(-75.,-71.),(-62.,-71.),(-55.2,-75.),(-44.6,-71.6)],-3.)
 D_['tubs']=([(-44.9,-72.),(-50.,-82.8),(-57.7,-104.4),(-61.5,-104.4),(-55.6,-91.),(-50.,-77.6)],-2.62)
@@ -29,7 +29,7 @@ D_['terrace']=([(-94.9,-30.2),(-.9,-27.4),(-.8,-25.2),(-4.3,-25.2),(-4.3,-19.8),
 for n,(a,b,c,e) in enumerate(MG.TEABOX): D_[f'box{n}']=([(a+.3,b+.3),(c-.3,b+.3),(c-.3,e-.3),(a+.3,e-.3)],MG.PROM+.33)
 D_['longbed']=([(122.4,-13.2),(221.6,-13.2),(221.6,-3.8),(122.4,-3.8)],.40)
 WD=Polygon([*MG.CURVE,(52.,-84.),(40.,-110.),(0.,-125.),(-20.,-124.)]).buffer(0).union(PL_.buffer(7.5).intersection(Polygon([(-42,-128),(-31.1,-124.05),(-20,-122),(20,-140),(60,-150),(90,-140),(112,-126),(112,-178),(-50,-178)]))).difference(PL_.buffer(.3)); WD=max(WD.geoms,key=lambda q:q.area) if hasattr(WD,'geoms') else WD; D_['walk']=(list(WD.exterior.coords)[:-1],MG.PROM)
-LC=Polygon([(-82,-121.4),(-60,-113.3),(-43.5,-103.1),(-41.8,-94),(-38.7,-86.5),(-49.1,-81.7),(-49.95,-82.8),(-57.6,-104.5),(-61.7,-105.),(-55.6,-91),(-50,-77.6),(-55.2,-75.),(-62.2,-71.1),(-75,-71),(-76,-100)]).buffer(0).difference(unary_union([Polygon(D_[k][0]).buffer(.02) for k in('roof','tubs','landing','bank')])); LC=max(LC.geoms,key=lambda q:q.area) if hasattr(LC,'geoms') else LC; D_['lowcourt']=([tuple(p) for p in LC.exterior.coords][:-1],MG.LOW)
+LC=Polygon([(-82,-121.4),(-60,-113.3),(-43.2,-103.),(-41.3,-94.),(-38.2,-86.5),(-49.1,-81.7),(-49.95,-82.8),(-57.6,-104.5),(-61.7,-105.),(-55.6,-91),(-50,-77.6),(-55.2,-75.),(-62.2,-71.1),(-75,-71),(-76,-100)]).buffer(0).difference(unary_union([Polygon(D_[k][0]).buffer(.02) for k in('roof','tubs','landing','bank')])); LC=max(LC.geoms,key=lambda q:q.area) if hasattr(LC,'geoms') else LC; D_['lowcourt']=([tuple(p) for p in LC.exterior.coords][:-1],MG.LOW)
 WK={'court':{'wall':'ashlar'}}
 PO={k:gl(Polygon(p).buffer(0)) for k,(p,_) in D_.items()}; up=PO['court']
 rel=land.Relief(d['origin']['lat'] if isinstance(d['origin'],dict) else d['origin'][0],d['origin']['lon'] if isinstance(d['origin'],dict) else d['origin'][1],450.)
@@ -44,6 +44,7 @@ for x in np.arange(-150-12*3,420,12.):
         if q>0 and (u>125 or v>0): z=(U-.05)+(z-U+.05)*sm(q,13,60)
         if up.contains(p): z=U-.06 if v>-34 else PROM
         if v>-36 and v<-26 and u<-60: z=U-.05+(n-U+.05)*sm(-u,62,112)
+        if dp<15 and not PL_.contains(Point(u,v)) and v<-20: z=PROM
         if isle.contains(p) or isle.distance(p)<9 and pond.contains(p): z=.15
         if abs(z-n)>.04: pins.append([float(x),float(y),round(float(z),2)])
 inner=unary_union([gl(box(-114,-130,300,114)),box(-140,95,110,260)])

@@ -152,9 +152,10 @@ LOWPINES=[(7.6,-68.8,.62),(11.6,-65.9,.5),(16.,-68.6,.66),(20.8,-66.2,.56),(31.,
 def _pines(S,lite):
     """tall red pines in a row on the bank, low spreading ones in the beds by the water"""
     from steelmuseum import _tall; from drive import redpine
-    for k in range(3): S.lib[f'bankpine{k}']=('m',_tall(lite,seed=k+11)); m=redpine(lite,seed=k+3); m.mat=[I['bark'] if q==I['pine'] else q for q in m.mat]; S.lib[f'quaypine{k}']=('m',m)
+    for k in range(3): S.lib[f'bankpine{k}']=('m',_tall(lite,seed=k+11))
+    m=redpine(lite,seed=4); m.mat=[I['bark'] if q==I['pine'] else q for q in m.mat]; S.lib['quaypine']=('m',m)
     for i,(x,y,s) in enumerate(PINES): S.put(f'bankpine{i%3}',T((x,y,MID),rz=i*2.1,s=(s*1.08,s*1.08,s)))
-    for i,(x,y,s) in enumerate(LOWPINES): S.put(f'quaypine{i%3}',T((x,y,PROM+.33),rz=i*1.7,s=(s,s,s*.9)))
+    for i,(x,y,s) in enumerate(LOWPINES): S.put('quaypine',T((x,y,PROM+.33),rz=i*1.7,s=(s,s,s*.9)))
 def sheetpoly(g,P,z,mat): deck(g,np.array(P),z-.04,z,mat)
 def _stones(g,P,lite,h=.225):
     """courses of squared grey stones laid dry round the island"""
