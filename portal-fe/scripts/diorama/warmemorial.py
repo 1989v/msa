@@ -109,10 +109,10 @@ def _entrance(S,g,lite):
     front(g,W,-hx,hx,zl,top); bump(g,W,-hx,hx,top-.20,top,.07,'oldgranite'); lite or bump(g,W,-hx,hx,top-.97,top-.93,.02,'ledger'); sheet(g,-hx,hx,f,14.,top,ROOF); quad(g,E4,(-o2,f,zl),(-o2,back,zl),(o2,back,zl),(o2,f,zl),'oldgranite')
     sheet(g,-hx,hx,f-1.9,back,FLOOR,'plazastone')
     # curtain wall
-    B=frame((0,back,0),(1,0,0),(0,1,0),(0,0,1)); front(g,B,-o,o,FLOOR,zl,'bayglass'); nx,nz=(5,4) if lite else (13,9)
+    B=frame((0,back,0),(1,0,0),(0,1,0),(0,0,1)); front(g,B,-o,o,FLOOR,zl,'dark'); nx,nz=(5,4) if lite else (13,9)
     for x in np.linspace(-o,o,nx+1): bump(g,B,x-.045,x+.045,FLOOR,zl,.12,'slatepaint')
     for z in np.linspace(FLOOR,zl,nz+1)[1:-1]: bump(g,B,-o,o,z-.045,z+.045,.10,'slatepaint')
-    D=frame((0,back-2.2,0),(1,0,0),(0,1,0),(0,0,1)); G='goldpaint'; bump(g,D,-7.9,7.9,8.05,8.45,.35,G,.20); front(g,D,-7.9,7.9,FLOOR,8.05,'bayglass',.12); sheet(g,-7.9,7.9,back-2.,back,8.44,G)
+    D=frame((0,back-2.2,0),(1,0,0),(0,1,0),(0,0,1)); G='goldpaint'; bump(g,D,-7.9,7.9,8.05,8.45,.35,G,.20); front(g,D,-7.9,7.9,FLOOR,8.05,'dark',.12); sheet(g,-7.9,7.9,back-2.,back,8.44,G)
     for i,x in enumerate(np.linspace(-7.85,7.85,6 if lite else 21)): bump(g,D,x-.05,x+.05,FLOOR,8.05,.14,G,.12)
     if not lite: bump(g,D,-7.9,7.9,FLOOR,FLOOR+.14,.10,G,.12); bump(g,D,-7.9,7.9,6.5,6.6,.05,G,.12)
     chevrons(g,W,0,23.42)

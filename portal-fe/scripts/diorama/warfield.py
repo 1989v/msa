@@ -12,15 +12,20 @@ pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 E4=np.eye(4)
 def both(make,parts=()): return lambda **k:(make(True,**k),make(False,**k),list(parts))
 # ---------------------------------------------------------------- bronze soldiers
-def trooper(s,hip,chest,head,feet,knees,hands,elbows,look=(0,-1.,0),helmet=True,pack=True,k=.03,leg=1.):
+def trooper(s,hip,chest,head,feet,knees,hands,elbows,look=(0,-1.,0),helmet=True,pack=True,k=.03,leg=1.24,arm=1.14):
     """soldier of natural size in a distance field. Points are given in metres; left comes before right"""
     V=lambda p:np.asarray(p,float); hip,chest,head=V(hip),V(chest),V(head); up=chest-hip; up/=np.linalg.norm(up); rt=np.cross(V(look),[0,0,1.]); rt/=np.linalg.norm(rt); fw=np.cross([0,0,1.],rt)*1.; fw=V(look)/np.linalg.norm(look)
     s.L(hip,chest,.150,.175,.05); s.E(chest+up*.02,(.205,.165,.19),.05); s.E(hip+up*.02,(.185,.16,.13),.05); s.L(hip-rt*.15+up*.09,hip+rt*.15+up*.09,.062,.062,.01)
+    if pack:
+        hem=hip-up*.07; s.E(hem,(.222,.196,.085),.02); s.L(hip-rt*.16+up*.085,hip+rt*.16+up*.085,.100,.100,.01); s.L(chest+up*.155+fw*.02,chest+up*.205+fw*.035,.092,.082,.012)
+        for q in(-1,1):
+            s.u(s.box(chest+rt*q*.095+fw*.150+up*.015,(.055,.030,.062),.014),.008); s.u(s.box(hip+rt*q*.105+fw*.165+up*.075,(.044,.030,.050),.012),.006); s.L(chest+rt*q*.10+up*.17+fw*.05,hip+rt*q*.12+up*.11+fw*.145,.021,.019,.006); s.L(chest+rt*q*.10+up*.17-fw*.03,chest+rt*q*.10-fw*.20,.021,.021,.006)
+        s.L(chest-fw*.20+up*.185-rt*.15,chest-fw*.20+up*.185+rt*.15,.058,.058,.01); s.u(s.box(hip-rt*.21-fw*.02+up*.02,(.045,.07,.07),.02),.008)
     for i,q in enumerate((-1,1)):
-        sh=chest+rt*q*.205+up*.13; e,h_=V(elbows[i]),V(hands[i]); s.E(sh,(.088,.088,.085),.04); s.L(sh,e,.080,.066,k); s.L(e,h_,.066,.046,k); s.E(h_,(.050,.056,.056),.015); s.L(e+(h_-e)*.80,e+(h_-e)*.88,.056,.056,.008)
+        sh=chest+rt*q*.205+up*.13; e,h_=V(elbows[i]),V(hands[i]); s.E(sh,(.088,.088,.085),.04); s.L(sh,e,.080*arm,.070*arm,k); s.L(e,e+(h_-e)*.80,.070*arm,.056*arm,k); s.L(e,h_,.050,.042,.01); s.E(h_,(.050,.056,.056),.015); s.L(e+(h_-e)*.74,e+(h_-e)*.84,.060*arm,.062*arm,.006)
         hp=hip+rt*q*.10-up*.03; kn,ft=V(knees[i]),V(feet[i]); s.L(hp,kn,.118*leg,.082*leg,k); s.E(kn,(.085*leg,.085*leg,.09*leg),.03); s.L(kn,ft+[0,0,.10],.084*leg,.060*leg,k); d=ft-kn; d=np.array([look[0],look[1],0.]); d/=np.linalg.norm(d); s.L(ft+[0,0,.06]-d*.05,ft+[0,0,.045]+d*.17,.060,.048,.02); an=ft+[0,0,.10]; s.L(an+(kn-an)*.20,an+(kn-an)*.42,.076*leg,.086*leg,.012)
-    s.L(chest+up*.17,head-[0,0,.07],.066,.060,.03); s.E(head,(.080,.098,.118),.02); f=head+fw*.085; s.E(f+[0,0,-.01],(.018,.022,.026),.012); s.E(f+[0,0,-.07]-fw*.012,(.045,.036,.032),.02)
-    if helmet: s.E(head+[0,0,.050],(.128,.142,.108),.006); s.E(head+[0,0,.022]+fw*.02,(.146,.168,.022),.010)
+    s.L(chest+up*.17,head-[0,0,.07],.064,.058,.02); s.E(head,(.080,.098,.118),.02); f=head+fw*.085; s.E(f+[0,0,-.01],(.018,.022,.026),.012); s.E(f+[0,0,-.07]-fw*.012,(.045,.036,.032),.02)
+    if helmet: s.E(head+[0,0,.050],(.128,.142,.108),.006); s.E(head+[0,0,.022]+fw*.02,(.150,.172,.020),.006); [s.L(head+rt*q*.088+[0,0,.02],head-[0,0,.105]+fw*.05,.011,.011,.004) for q in(-1,1)]
     if pack: b=chest-fw*.20-up*.02; s.u(s.box(b,(.13,.13,.17),.05),.02); s.E(hip+rt*.20-fw*.05,(.06,.06,.085),.015); s.L(chest+rt*.16+up*.16+fw*.10,hip-rt*.12+up*.12+fw*.13,.020,.020,.008)
 def rifle(s,a,b):
     a,b=np.asarray(a,float),np.asarray(b,float); d=(b-a)/np.linalg.norm(b-a); s.L(a,a+d*.28,.042,.026,.01); s.L(a+d*.25,a+d*.72,.030,.024,.01); s.L(a+d*.70,b,.013,.011,.005); s.L(a+d*.42-np.array([0,0,.02]),a+d*.44-np.array([0,0,.13]),.020,.016,.005)
@@ -33,8 +38,8 @@ POSES=dict(
 def _soldier(pose,lite):
     from sdf import S as D
     from landmarks import solid
-    p=dict(POSES[pose]); gun=p.pop('gun'); s=D((-.80,-1.15,-.03),(.75,1.0,2.14),.030 if lite else .019); trooper(s,**p); gun and rifle(s,*gun); return folds(solid(s,1.,'brownbronze',330 if lite else 3400)) if not lite else solid(s,1.,'brownbronze',330)
-def folds(m,amp=.011,size=1.):
+    p=dict(POSES[pose]); gun=p.pop('gun'); s=D((-.80,-1.15,-.03),(.75,1.0,2.14),.030 if lite else .0135); trooper(s,**p); gun and rifle(s,*gun); return folds(solid(s,1.,'brownbronze',330 if lite else 6200)) if not lite else solid(s,1.,'brownbronze',330)
+def folds(m,amp=.0125,size=1.):
     """creases of cloth pressed into the smooth skin of a figure: steep at the joints, none on the face"""
     V=np.concatenate(m.v)/size; F=np.array(m.f); n=np.zeros_like(V); c=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); [np.add.at(n,F[:,k],c) for k in range(3)]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
     w=np.sin(V[:,2]*46+4*np.sin(V[:,0]*9+V[:,2]*5)+3*np.sin(V[:,1]*11-V[:,2]*4))+.6*np.sin(V[:,2]*27+V[:,0]*31-V[:,1]*23); k=np.clip((1.46-V[:,2])/.12,0,1)*np.clip((V[:,2]-.12)/.1,0,1); m.v=[(V+n*(amp*w*k)[:,None])*size]; return m
@@ -112,7 +117,7 @@ def _pylon(lite):
         for i in range(4): w=.34-.055*abs(1-i); z=3.50-.115*i; quad(g,W,*[(x,-.008,y) for x,y in((-w,z+.10*w/.34),(0,z-.10),(0,z-.18),(-w,z+.02*w/.34))],'orangered'); quad(g,W,*[(x,-.008,y) for x,y in((0,z-.10),(w,z+.10*w/.34),(w,z+.02*w/.34),(0,z-.18))],'orangered')
         if not lite:
             from prison import letters
-            letters(g,W,'전쟁기념관',lambda i:(-.52+.26*i,2.72,0),.23,-.012,'cleanwhite',.045)
+            letters(g,W,'전쟁기념관',lambda i:(-.52+.26*i,2.72,0),.25,-.012,'cleanwhite',.12)
     return S
 # ---------------------------------------------------------------- patrol boat 357
 def _boat(lite):
