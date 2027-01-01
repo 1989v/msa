@@ -83,7 +83,7 @@ many('ss-reed','lakebank',RD,key='clumps',cut=8,r=22.,rows=[[0,0,90,-1,-1],[.5,0
 def rect(a,b,d): a,b=np.array(a,float),np.array(b,float); t=(b-a)/np.linalg.norm(b-a); m=np.array([t[1],-t[0]])*d; return ccw([a,b,b+m,a+m])
 BK=json.load(open(H_+'/blocks.json')); taken=[]
 for b in BK:
-    q=ccw(b['q']); c=q.mean(0); z=max(low(q),0.)+b.get('dz',0); d={k:v for k,v in b.items() if k not in('q','id','name','dz')}; P0('ss-'+b['id'],b.get('name',''),'hotelblocks',*c,r=round(float(np.linalg.norm(q-c,axis=1).max()),1),args=dict(blocks=[dict(q=r2(q-c),z=round(z,2),**d)])); taken.append(Polygon(q)); EMPTY.append(r2(np.array(Polygon(q).buffer(4,join_style=2).exterior.coords)[:-1]))
+    q=ccw(b['q']); c=q.mean(0); z=max(low(q),0.)+b.get('dz',0); d={k:v for k,v in b.items() if k not in('q','id','name','dz','more')}; more=[dict(m_,q=r2(ccw(m_['q'])-c)) for m_ in b.get('more',())]; P0('ss-'+b['id'],b.get('name',''),'hotelblocks',*c,r=round(float(np.linalg.norm(q-c,axis=1).max()),1),args=dict(blocks=[dict(q=r2(q-c),z=round(z,2),**d)]+more)); taken.append(Polygon(q)); EMPTY.append(r2(np.array(Polygon(q).buffer(4,join_style=2).exterior.coords)[:-1]))
 # the glass house with the tower and the long hall built beside it on the empty ground to the west; the road runs 4.9 degrees off east
 u_=np.array([math.cos(math.radians(4.9)),math.sin(math.radians(4.9))]); v_=np.array([-u_[1],u_[0]])
 for id,mk,c,hw,d_,ar in(('ss-cafe3','lakecafe',(-158.1,-164.8),9.9,10.8,{}),('ss-hall3','terracehall',(-202.5,-175.2),31.,10.5,{})):
@@ -96,7 +96,7 @@ th=np.radians(np.linspace(-180,180,241)); sq=R_/np.maximum(np.abs(np.sin(th)),np
 for ax_,sg in((0,1),(0,-1),(1,1),(1,-1)):
     m=np.abs((HX if ax_==0 else HY)-sg*R_)<1e-6; u=(HY if ax_==0 else HX)[m]; o_=np.argsort(u); w_=np.linspace(-R_,R_,151); far_=np.interp(w_,u[o_],HZ[m][o_]); row=[]
     for t_,f_ in zip(w_,far_):
-        p=(sg*R_,t_) if ax_==0 else (t_,sg*R_); n_=(-sg,0) if ax_==0 else (0,-sg); z_=G(*p); q=(p[0]+n_[0]*5,p[1]+n_[1]*5); row.append([*np.round(p,2).tolist(),round(max(z_,f_)+.10,2),*n_,round(G(*q)+.03,2)])
+        p=(sg*R_,t_) if ax_==0 else (t_,sg*R_); n_=(-sg,0) if ax_==0 else (0,-sg); z_=G(*p); q=(p[0]+n_[0]*9,p[1]+n_[1]*9); row.append([*np.round(p,2).tolist(),round(max(z_,f_),2),*n_,round(G(*q),2)])
     SE.append(row if (ax_==0)==(sg>0) else row[::-1]); print('seam',ax_,sg,'farther land above ours by',round(float((far_-np.array([G(*((sg*R_,t) if ax_==0 else (t,sg*R_))) for t in w_])).max()),2))
 P0('ss-seam','','groundseam',0,0,r=10.,beyond=6000,args=dict(rows=SE)); works[-1]['turn']=-90.
 # ---- the airliner west of the dam

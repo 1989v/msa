@@ -136,18 +136,21 @@ def lakefountain(line,rings,fan,pods=(),seed=4):
         def curtain(Q,low,lean,v0):   # what hangs below a stream: fine spray that thins out downwards
             Q=A_(Q); m=len(Q); v=np.linspace(0,1,4); w=np.linspace(-1,1,m); grid(g,np.stack([np.c_[Q[:,0]+lean[0]*t*(Q[:,2]-low),Q[:,1]+lean[1]*t*(Q[:,2]-low),Q[:,2]-(Q[:,2]-low)*t] for t in v]),I['spray'],uv=np.stack([np.broadcast_to(w,(4,m)),np.broadcast_to(v0+(.97-v0)*v[:,None],(4,m))],2),rnd=float(r.random()))
         x0,y0,a,J=fan; e=A_([np.cos(np.radians(a)),np.sin(np.radians(a))]); n_=A_([-e[1],e[0]]); box(g,(x0,y0,.25),(3.4,2.6,.5),0,I['zincsteel'],.5,T=None)
-        E_,N_=A_([*e,0]),A_([*n_,0]); drift=-e*.14
+        E_,N_=A_([*e,0]),A_([*n_,0]); drift=-e*.42
         for i,(dx,h) in enumerate(J):
             o=((len(J)-1)/2-i)*-.24 if J[0][0]<J[-1][0] else ((len(J)-1)/2-i)*.24; arc=lambda s_,dx=dx,h=h,o=o,y=0.:np.c_[x0+e[0]*(o+dx*s_)+n_[0]*y*s_,y0+e[1]*(o+dx*s_)+n_[1]*y*s_,np.maximum(.5+h*(1-(s_-1)**2),.05)]; flat=abs(dx)>6; K=9 if not fine else 20
-            ribbon(arc(np.linspace(0,1.,K)),.05,.17,.02,(N_,E_)); ribbon(arc(np.linspace(.97,1.34 if flat else 1.10,K//2)),.17,.55,np.linspace(.03,.62,K//2),(N_,))
-            for c in(-1,1) if fine else (1,): ribbon(arc(np.linspace(0,.93,K),dx=dx+c*(.30+.02*h),h=h*(.95-.03*c),y=c*.22),.03,.10,.10,(N_,))
-            q=arc(np.linspace(.38,1.46,K)); curtain(q,q[:,2]*(.30 if flat else .22),drift,.50); fine and curtain(q+[*(n_*.5),-.2],q[:,2]*.12,drift*1.3,.66)
-            for _ in range(95 if fine else 26): u=.42+1.10*r.beta(1.6,1.5); p=arc(np.array([u]))[0]; f=r.random()**1.6*.62*min(1,(u-.2)); L=min(r.uniform(.7,2.6),p[2]*(1-f)*.7); rain(p+[*(drift*p[2]*f+n_*r.normal(0,.28)+e*r.normal(0,.16)),-p[2]*f],L,r.uniform(.035,.085),drift,.16+.45*f)
+            # the stream stays whole nearly up to where it turns over, tears there, and the wind carries the spray off to one side
+            lee=dx*drift@e>0; end=(1.16 if flat else 1.05) if lee else 1.02
+            ribbon(arc(np.linspace(0,.84,K)),.05,.15,np.linspace(.0,.10,K),(N_,E_)); ribbon(arc(np.linspace(.82,end,K//2)),.15,.62,np.linspace(.08,.90,K//2),(N_,E_))
+            if fine: ribbon(arc(np.linspace(0,.93,K),dx=dx+.10+.005*h,h=h*.975,y=.05),.03,.12,np.linspace(.15,.70,K),(N_,))
+            q=arc(np.linspace(.60,1.34 if lee else 1.10,K)); curtain(q,q[:,2]*(.16 if flat else .30),drift,.56 if lee else .66)
+            if fine and lee: q=arc(np.linspace(.84,1.60,K)); curtain(q+[*(n_*.5),.2],q[:,2]*.10,drift*1.4,.66)
+            for _ in range(80 if fine else 20): u=(.60+.80*r.beta(1.5,1.7)) if lee else .55+.50*r.beta(1.5,1.5); p=arc(np.array([u]))[0]; f=r.random()**1.5*.6; L=min(r.uniform(.6,2.2),p[2]*(1-f)*.7); rain(p+[*(drift*p[2]*f+n_*r.normal(0,.28)+e*r.normal(0,.16)),-p[2]*f],L,r.uniform(.03,.07),drift,.50+.30*f)
         for x,y,R,h in rings:
             m_=16 if fine else 8; t=np.arange(m_+1)*2*np.pi/m_; grid(g,np.stack([np.c_[x+R*np.cos(t),y+R*np.sin(t),0*t+.30],np.c_[x+(R-1.3)*np.cos(t),y+(R-1.3)*np.sin(t),0*t+.30]]),I['zincsteel'],smooth=False,rnd=.5); [grid(g,np.stack([np.c_[x+q*np.cos(t),y+q*np.sin(t),0*t-.3],np.c_[x+q*np.cos(t),y+q*np.sin(t),0*t+.30]]),I['zincsteel'],smooth=True,rnd=.4,flip=f) for q,f in((R,True),(R-1.3,False))]
             for i in range(6):
                 c=A_([x,y])+e*(i-2.5)*1.25; H_=h*(1-.05*abs(i-2.5)); z=np.linspace(.4,H_,8); tip=np.c_[c[0]+e[0]*.05*(i-2.5)*z/H_*4,c[1]+e[1]*.05*(i-2.5)*z/H_*4,z]; ribbon(tip,.05,.20,np.r_[np.full(6,.02),.14,.40],(N_,E_))
-                for _ in range(20 if fine else 7): f=r.random(); rain(A_([c[0]+r.normal(0,.20),c[1]+r.normal(0,.20),H_*(1-.75*f*f)]),r.uniform(.6,1.9),r.uniform(.035,.08),drift,.20+.4*f)
+                for _ in range(20 if fine else 7): f=r.random(); rain(A_([*(c+drift*H_*.5*f*f+r.normal(0,.20,2)),H_*(1-.75*f*f)]),r.uniform(.6,1.9),r.uniform(.035,.08),drift*.5,.34+.4*f)
         for x,y,w,a_ in pods: W=T((x,y,0),rz=np.radians(a_)); box(g,(0,0,.18),(w,w*.8,.62),0,I['zincsteel'],.5,T=W); box(g,(w*.1,0,.95),(w*.42,w*.36,.9),0,I['sheetgrey'],.5,T=W); [rod(g,(W@[a*w*.46,b*w*.37,.45,1])[:3],(W@[a*w*.46,b*w*.37,1.35,1])[:3],.03 if fine else .05,'steel',4) for a in(-1,1) for b in(-1,1)]
         out.append(S)
     return out[0],out[1],[pt('lakefountain',x0,y0,max(h for _,h in J)+1.)]
@@ -242,7 +245,7 @@ def lakecafe():
         A,B,C,D_=map(A_,(a,b,c,d)); n=int((x1-a[0])/(.48 if fine else .96))
         for i in range(1,n): u=a[0]+(x1-a[0])*i/n; f=min(1.,(u-a[0])/(d[0]-a[0])); rod(g,(u,a[1],ev+.03),(u,a[1]+(d[1]-a[1])*f,ev+(rd-ev)*f+.03),.022 if fine else .04,'roofbrown',3)
         rod(g,d,c,.07,'roofbrown',5); rod(g,a,d,.07,'roofbrown',5)
-        quad(g,P((x1+4.,D,-3),(x0,D,-3),(x0,D,f2),(x1+4.,D,f2)),'wallpale'); quad(g,P((x1+4.,D,f2),(xs,D,f2),(xs,D,rd+.3),(x1+4.,D,rd+.3)),'wallpale'); quad(g,P((x1+4.,7.4,-3),(x1+4.,D,-3),(x1+4.,D,rd+.3),(x1+4.,7.4,rd+.3)),'wallpale'); cap(g,A_([(x1,7.4),(x1+4.,7.4),(x1+4.,D),(x1,D)]),rd-.1,'milkroof')
+        quad(g,P((x1+4.,D,-3),(x0,D,-3),(x0,D,f2),(x1+4.,D,f2)),'wallpale'); quad(g,P((x1+4.,D,f2),(xs,D,f2),(xs,D,rd+.3),(x1+4.,D,rd+.3)),'wallpale'); quad(g,P((x1+4.,7.4,-3),(x1+4.,D,-3),(x1+4.,D,rd+.3),(x1+4.,7.4,rd+.3)),'wallpale'); cap(g,A_([(x1,7.4),(x1+4.,7.4),(x1+4.,D),(x1,D)]),rd-.1,'roof_grey')
         for h in(1.3,5.3,9.6): [pane(g,(x+1.5,D),(x,D),h,h+1.4,'smokeglass',1,1,.5,.04) for x in(-6.,-2.5,1.)]
         out.append(S)
     return out[0],out[1],[]
@@ -267,12 +270,12 @@ def terracehall(L=62.,step=18.,back=2.,D=10.5,n=3,fh=3.2,top=3.,set_=3.2):
         if fine: [pane(g,(x+2.2,D),(x,D),zt+.9,zt+2.2,gl,2,1,.5,.04) for x in np.arange(q[0][0]+1.5,q[1][0]-3,4.4)]; [box(g,(x,D-2.,z1+.85),(1.6,.8,1.1),0,I['sheetgrey'],.6) for x in(-12.,-9.,6.,14.)]
         out.append(S)
     return out[0],out[1],[]
-def groundseam(rows,wide=5.,lip=1.2):
-    """strip of the same ground over the line where the detailed square meets the land beyond it, which lies a little higher in places. rows: for every side [[x, y, height at the edge, inward x, inward y, height `wide` metres in], ...]"""
+def groundseam(rows,wide=9.,lift=.5,out_=4.):
+    """low swell of the same ground over the line where the detailed square meets the land beyond it: that land is stored in coarser steps and comes up through the edge in places. rows: for every side [[x, y, height at the edge, inward x, inward y, height `wide` metres in], ...]"""
     out=[]
     for fine in(0,1):
         S=H.Scene(); g=S.g('b')
-        for q in rows: q=A_(q); o=q[:,:2]; n=q[:,3:5]; grid(g,np.stack([np.c_[o-n*.5,q[:,2]-lip],np.c_[o-n*.4,q[:,2]],np.c_[o+n*wide,q[:,5]]]),I['ground'],uv=np.zeros((3,len(q),2)),smooth=True,rnd=.5)
+        for q in rows: q=A_(q); o=q[:,:2]; n=q[:,3:5]; z,zi=q[:,2],q[:,5]; grid(g,np.stack([np.c_[o-n*out_,z-.55],np.c_[o-n*.3,z+lift],np.c_[o+n*wide*.5,(z+zi)/2+lift*.62],np.c_[o+n*wide,zi-.03]]),I['ground'],uv=np.zeros((4,len(q),2)),smooth=True,rnd=.5)
         out.append(S)
     return out[0],out[1],[]
 MAKE=dict(lakebank=lakebank,deckway=deckway,boatstage=boatstage,lakefountain=lakefountain,airliner=airliner,townhouses=townhouses,golfnet=golfnet,wallsign=wallsign,monorail=monorail,lakecafe=lakecafe,terracehall=terracehall,groundseam=groundseam)
