@@ -35,6 +35,7 @@ MATS+=['parkglass','parkdeep','parkdark','parktall','waveglass','waveband','park
 MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen','gatered','slatetile','glazegold','redtile','orangetile','amberwood','greenroof','redrender','orangerender','pinkrender','ochrerender','creamrender','greyrender']
 MATS+=['stackrock','reefbed']   # broken rock of a sea stack, tidal flat of bent beds, stones, shells and sand
+MATS+=['bandstone','agedpanel','tealboard']   # rose stone in bands on a front, ribbed panel under a market roof, dark green ground of a picture board
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
