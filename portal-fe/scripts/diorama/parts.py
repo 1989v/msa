@@ -28,6 +28,7 @@ MATS+=['tealpaint','goldpaint','verdigris','ochrebronze','brownbronze','unitpurp
 MATS+=['boardcast','weathersteel','millsteel','wetashlar']
 MATS+=['shadenet','mintglass','terracotta','rosepanel','roofpaint','tarpblue','newpine','maplesprig','sunpine','fairface']
 MATS+=['reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy']
+MATS+=['longgranite','duskglass','tilev','tilecv','courtpave','shadegranite']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

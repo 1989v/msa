@@ -398,5 +398,18 @@
   "yongsanlookout": ["용산전망대", "", "Yongsan Observatory", "용산 위에 있는 나무 전망대입니다. S자 물길과 둥근 갈대 군락이 내려다보입니다.", "A timber lookout on Yongsan hill, above the S-shaped channel and the round reed islands."],
   "tourboat": ["생태체험선", "", "Excursion boat", "강을 따라 갈대밭과 철새를 둘러보는 배입니다.", "A boat that follows the river past the reeds and the migratory birds."],
   "marshobservatory": ["순천만천문대", "", "Suncheonman Observatory", "둥근 지붕 안에 천체망원경을 갖춘 천문대입니다. 옆으로 자연생태관이 이어집니다.", "An observatory with a telescope under its dome. The ecology museum adjoins it."],
-  "seablite": ["칠면초", "", "Seablite", "갯벌에서 자라는 한해살이풀입니다. 여름부터 가을까지 줄기와 잎이 붉게 물듭니다.", "An annual plant of the mudflats. Its stems and leaves turn red from summer into autumn."]
+  "seablite": ["칠면초", "", "Seablite", "갯벌에서 자라는 한해살이풀입니다. 여름부터 가을까지 줄기와 잎이 붉게 물듭니다.", "An annual plant of the mudflats. Its stems and leaves turn red from summer into autumn."],
+  "greatwall": ["긴 외벽", "", "Long front wall", "연못을 바라보는 긴 돌벽입니다. 창이 거의 없습니다.", "The long stone front facing the pond. It has almost no windows."],
+  "openyard": ["열린마당", "", "Open plaza", "지붕은 있고 벽은 없는 마당입니다. 벽이 크게 뚫린 자리로 남산이 보입니다.", "A plaza with a roof but no walls. Namsan shows through the great opening."],
+  "glassdrum": ["둥근 유리벽", "", "Round glass wall", "전시관 입구가 있는 둥근 유리벽입니다. 위로 갈수록 안쪽으로 좁아집니다.", "The round glass wall with the entrance to the galleries. It narrows towards the top."],
+  "slantwindow": ["비스듬히 파낸 창", "", "Splayed window", "두꺼운 벽을 비스듬히 깎아 낸 안쪽에 창이 있습니다.", "A window set deep in the thick wall, at the end of a recess cut aslant."],
+  "grandsteps": ["열린마당 계단", "", "Plaza steps", "열린마당에서 뒤쪽 높은 마당으로 오르는 넓은 계단입니다.", "Broad steps from the open plaza up to the higher court behind."],
+  "glasswing": ["서쪽 유리 건물", "", "West glass wing", "푸른 유리를 가로로 길게 두른 서쪽 건물입니다. 창 위로 화단이 이어집니다.", "The west wing, banded with blue-green glass. A planted ledge runs above the windows."],
+  "broadstair": ["큰 계단", "", "Grand stairway", "아래 마당에서 박물관 앞 광장으로 오르는 계단입니다. 가운데에 꽃 화분이 줄지어 있습니다.", "The stairway from the lower court to the plaza in front of the museum, with a row of flower bowls down the middle."],
+  "stairlamps": ["기둥 모양 등", "", "Pillar lamps", "계단 옆에 줄지어 선 네모난 등입니다. 윗부분에서 불이 켜집니다.", "Square lamps in a row beside the stairway. The top section lights up."],
+  "ivybank": ["담쟁이 벽과 소나무", "", "Ivy wall and pines", "연못가 언덕을 받치는 벽입니다. 담쟁이로 덮여 있고 앞에는 소나무가 줄지어 있습니다.", "The wall behind the bank over the pond, covered with ivy, with a row of pines in front."],
+  "teahouse": ["연못가 유리 건물", "", "Glass pavilion by the pond", "광장 끝의 지붕 아래에 낮게 들어앉은 유리 건물입니다. 앞마당이 연못과 맞닿습니다.", "A low glazed building under the edge of the plaza. Its terrace reaches the pond."],
+  "courtlamps": ["광장 등", "", "Plaza lamps", "박물관 앞 광장을 따라 늘어선 높은 등입니다.", "Tall lamps along the plaza in front of the museum."],
+  "celadonroof": ["청자정 지붕", "靑瓷亭", "Roof of Cheongjajeong", "푸른 청자 기와를 얹은 여덟 모 지붕입니다. 고려 양이정을 청자 기와로 덮었다는 『고려사』 기록을 바탕으로 2009년에 지었습니다.", "An eight-sided roof of celadon tiles. The pavilion was built in 2009 after Yangijeong, a Goryeo pavilion that the History of Goryeo says was roofed with celadon."],
+  "stonelegs": ["돌기둥 다리", "", "Stone legs", "정자를 물 위로 받치는 돌기둥입니다.", "Stone legs that hold the pavilion above the water."]
 }
