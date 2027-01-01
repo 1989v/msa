@@ -189,6 +189,14 @@ for f in json.load(open(os.environ['S']+'/sd/far.json')):
     if d>3600 or (d>2400 and h<55): continue
     r_=q.minimum_rotated_rectangle; o_=(r_ if q.area/r_.area>.62 else q.simplify(3.)); o_=max(getattr(o_,'geoms',[o_]),key=lambda g:g.area); k=zlib.crc32(str(f['q'][0]).encode())%5
     FAR.append([[[round(a,1),round(b,1)] for a,b in list(o_.exterior.coords)[:-1]],round(h,1),('facade_white','facade_apt','facade_white','facade_apt','facade_white')[k] if f['b'] in('apartments','residential') or f['b']=='yes' and h>60 else 'facade_glass',0,0])
+LOWS=dict(industrial=11.,commercial=17.,school=17.,house=8.,retail=12.,university=20.,roof=6.,church=14.)
+for f in json.load(open(os.environ['S']+'/sd/far.json')):
+    h=max(num2(f['h']),num2(f['l'])*3.4); q=Polygon(f['q']).buffer(0)
+    if q.is_empty or h>=36: continue
+    c=q.centroid; d=math.hypot(c.x,c.y)
+    if q.area<(350 if d<1500 else 700 if d<2400 else 1800) or d>3600 or OWN.intersects(q) or max(abs(c.x),abs(c.y))<R+25 or (abs(c.x-522)<60 and abs(c.y+405)<60): continue
+    k=zlib.crc32(str(f['q'][0]).encode()); h=h or LOWS.get(f['b'],13.)*(.8+.5*(k%7)/6); o_=q.minimum_rotated_rectangle
+    FAR.append([[[round(a),round(b)] for a,b in list(o_.exterior.coords)[:-1]],round(h),('facade_white','facade_apt','facade_glass','facade_white')[k%4],0,0])
 it('sd-far',(0.,0.),'skyline',60,dict(towers=FAR),name='',note='자리와 층수는 지도'); print('far',len(FAR))
 # ---- the town
 FAC={}; HGT={}; LMS={str(x) for x in()}
@@ -199,5 +207,5 @@ for b in T0['buildings']+more['buildings']:
 cv=(560.,-380.); th=math.radians(-31.3); dv=np.array([128.,-22.]); it('sd-convensia',cv,'waveroofs',170,dict(l=150.,w=158.,h=[17.,23.,20.,15.],low=6.5,at=[round(float(dv@[math.cos(th),math.sin(th)]),1),round(float(dv@[-math.sin(th),math.cos(th)]),1)]),turn=-121.3,name='송도컨벤시아',note='자리는 지도, 지붕 물결은 사진을 보고 어림',skip=way(228781845))
 REG=dict(name='송도 센트럴파크',origin=dict(lat=LAT,lon=LON),zones=[[[-150,-60],[-60,-30],[10,-40],[30,-120],[170,-195],[175,-290],[60,-290],[-60,-200],[-150,-110]]],style='sa',soil=False,face=0,channels=CH,level=[[0.,0.,1300.,0.]],bank=0.,skip=['relation/18142289',*HSKIP],extra=EXTRA,halls=HALL,yard=YARD,walls=WALLS,facade=FAC,height=HGT); dump(REG,'regions/songdo.json')
 VIEW=[-330.,334.,128.,-46.,57.,46.]
-site=dict(main='sd-park-a',towers=False,dist=560,view=VIEW,radius=R,more=more,infill=False,fresh=True,turf=True,mown=True,pine=.35,skip=PSKIP,plant=PLANT,scrub=SCRUB,hour=13.6,pondtone=[.14,.40,.66])
+site=dict(main='sd-park-a',towers=False,dist=560,view=VIEW,radius=R,more=more,infill=False,fresh=True,turf=True,suburbs=0,pine=.35,skip=PSKIP,plant=PLANT,scrub=SCRUB,hour=13.6,pondtone=[.15,.34,.46])
 dump(site,f'sites/{sid}.json'); print('ok')
