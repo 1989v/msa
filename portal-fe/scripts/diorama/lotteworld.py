@@ -39,7 +39,7 @@ def _hall(lite):
         else: quad(g,W,(0,0,-.6),(l,0,-.6),(l,0,12.9),(0,0,12.9),WHITE)
         for x in win.get((a,b),()): slot(g,W,x,lite)
         if lake and l>20:
-            for x in np.arange(3.,l-3,6.2): bump(g,W,x,x+4.6,1.2,10.6,.06,'parkdark',y=.5) if not lite else quad(g,W,(x,.4,1.2),(x+4.6,.4,1.2),(x+4.6,.4,10.6),(x,.4,10.6),'parkdark')
+            for x in np.arange(3.,l-3,6.2): bump(g,W,x,x+4.6,6.2,11.4,.06,'parkdark',y=.5) if not lite else quad(g,W,(x,.4,6.2),(x+4.6,.4,6.2),(x+4.6,.4,11.4),(x,.4,11.4),'parkdark')
         if not lite and l>12: joints(g,W,l,13.1,TOP-.4)
     for i in range(0,len(south)-2,2):       # low down the next fold runs on across the recess, its edge cut at a slant
         W,l=face(south[i+2],south[i+3]); u_,h_=9.6,10.6; poly(g,W,[(-u_,12.9),(0,12.9),(0,12.9+h_)],0.,WHITE); g.add(np.array([(0,0,12.9+h_),(-u_,0,12.9),(-u_,4.2,12.9),(0,4.2,12.9+h_)])@W[:3,:3].T+W[:3,3],[[0,1,2,3],[3,2,1,0]],None,I[WHITE],.5)
@@ -145,6 +145,12 @@ def _store(lite):
         if not lite and top=='paleslab': [box(g,(x_,y_,h+.8),(3.,2.,1.6),0,I['cleanwhite'],.5,T=M_) for x_ in(-a/4,a/4) for y_ in(-b/4,0,b/4)]
     # parking deck on the roof of the west block
     K=[(-263.4,16.3),(-252.9,30.2),(-218.7,40.1),(-205.,28.3),(-169.4,-92.),(-174.1,-102.4),(-212.6,-113.1),(-233.6,-102.5),(-267.3,3.3)]; K=mass(K,24.6,roof='cityasphalt',rim=1.2)
+    if not lite:
+        kp=Polygon(K).buffer(-2.2); ka=np.array((.2755,-.9613)); kn=np.array((.9613,.2755)); ko=np.array((-236.,-36.))
+        for v0,v1,sl in((-7.5,1.5,1),(13.5,21.2,-1),(21.2,29.,1)):
+            for u in np.arange(-70,72,3.3):
+                a_,b_=ko+ka*(u+3.3*sl)+kn*v0,ko+ka*(u-3.3*sl)+kn*v1
+                if kp.contains(LineString([a_,b_])): e_=(b_-a_)/np.hypot(*(b_-a_)); m_=np.array([-e_[1],e_[0]])*.13; g.add(np.array([(*a_-m_,24.63),(*b_-m_,24.63),(*b_+m_,24.63),(*a_+m_,24.63)]),[[3,2,1,0]],None,I['cleanwhite'],.5)
     for i in range(len(K)):
         W,l=face(K[i],K[(i+1)%len(K)])
         if l>30: [quad(g,W,(2.,-.06,z),(l-2.,-.06,z),(l-2.,-.06,z+1.9),(2.,-.06,z+1.9),'parkdark') for z in(4.,8.,12.,16.,20.)]
@@ -223,10 +229,18 @@ def _theatre(lite):
         W,l=face(a,b); st=6.28 if ends else l/5
         for i in range(nw):
             x=(l-3.1-st*(nw-i)) if ends else st*(i+.5); arch(W,x,17.6,3.,23.7,1.5)
-            if not ends: arch(W,x,1.,3.2,10.4,1.6)
+            if not ends: arch(W,x,6.8,3.2,11.8,1.4)
             for e in(-1,1) if not lite else (): raised(g,W,x+e*st*.5-.45,x+e*st*.5+.45,12.7,25.,.24,STONE); raised(g,W,x+e*st*.5-.6,x+e*st*.5+.6,24.5,25.1,.36,STONE)
             if not lite: raised(g,W,x-.3,x+.3,23.6,24.4,.34,STONE); [raised(g,W,x+u-.3,x+u+.3,26.55,27.05,.64,STONE) for u in(-2.1,0,2.1)]
-        if ends: raised(g,W,l-4.9,l-1.3,17.3,23.5,.16,STONE); quad(g,W,(l-4.6,-.2,17.6),(l-1.6,-.2,17.6),(l-1.6,-.2,23.2),(l-4.6,-.2,23.2),D); [arch(W,l-3.1-st*i,3.,3.,10.,1.4) for i in range(0,6)]
+        if ends: raised(g,W,l-4.9,l-1.3,17.3,23.5,.16,STONE); quad(g,W,(l-4.6,-.2,17.6),(l-1.6,-.2,17.6),(l-1.6,-.2,23.2),(l-4.6,-.2,23.2),D);
+        if ends:       # street door: three arches between paired columns, a deep opening at the corner by the road, paving in squares
+            for i in(2,3,4): arch(W,l-3.1-st*i,5.5,3.3,11.3,1.5)
+            quad(g,W,(2.6,-.05,5.5),(l-3.1-st*4-3.6,-.05,5.5),(l-3.1-st*4-3.6,-.05,11.5),(2.6,-.05,11.5),'parksoffit'); raised(g,W,5.6,6.5,5.5,11.7,.3,STONE); quad(g,W,(l-6.,-.05,9.2),(l-4.6,-.05,9.2),(l-4.6,-.05,10.6),(l-6.,-.05,10.6),'parksoffit')
+            if not lite:
+                for i in(1,2,3,4): [raised(g,W,l-3.1-st*(i+.5)+e*.62-.42,l-3.1-st*(i+.5)+e*.62+.42,5.5,12.1,.75,STONE) for e in(-1,1)]
+            g.add(np.array([(0,.1,5.62),(0,-11.5,5.55),(l,-11.5,5.55),(l,.1,5.62)])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],[[(0,0),(0,11.6),(l,11.6),(l,0)]],I['blockpaver'],.5)
+            for x in np.arange(1.2,l,5.3): g.add(np.array([(x,.1,5.645),(x,-11.5,5.575),(x+.5,-11.5,5.575),(x+.5,.1,5.645)])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],None,I['darkpaver'],.5)
+            for y in(-1.4,-6.7): g.add(np.array([(0,y,5.637+y*.006),(0,y-.5,5.634+y*.006),(l,y-.5,5.634+y*.006),(l,y,5.637+y*.006)])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],None,I['darkpaver'],.5)
     for a,b,nb in((up[0],up[1],5),(up[1],up[2],4)):
         W,l=face(a,b); st=l/nb
         for i in range(nb): arch(W,st*(i+.5),28.9,st*.62,33.6,1.9,blind=True)
@@ -261,7 +275,12 @@ def _bridge(lite):
         p=c(p); turn(g,p,[(2.1,-.6),(2.1,.5),(1.95,.6),(1.95,6.3),(2.12,6.4),(2.12,6.9),(1.95,7.),(1.95,9.2),(2.06,9.25),(2.06,9.45),(1.95,9.5),(1.95,11.)],ST,12 if lite else 22); turn(g,p,[(1.95,11.),(2.15,11.2),(2.15,11.7)],CL,12 if lite else 22); cone(g,p,2.45,11.95,17.3,RT,14 if lite else 26,bell=.55); [bump(g,on(p,1.95,t),-.22,.22,9.7,11.3,.42,CL) for t in np.radians([45,135,225,315])+.3] if fine else None; [bump(g,on(p,2.1,t),-.35,.35,8.3,10.,.06,'parkdark') for t in np.radians([-120,-30,60,150])] if fine else None
     for p,zt in [(p,10.8) for p in IN2]+[(p,17.3) for p in OUT2]: S.put('lw_finial' if fine else 'lw_finial_far',[T((*p,zt-.15),s=(.95,.95,.62))])
     # upper walk: from the covered bridge over the road down to the balcony
-    D=np.array([(117.,-154.5),(122.5,-160.5),(129.1,-168.7),(136.3,-180.2),(142.4,-190.4)]); zu=np.array([9.6,9.2,8.3,7.2,6.5]); band(D,9.4,zu,zu-1.4,CL,'beigepaver'); mid=(c(OUT2[0])+c(OUT2[1]))/2; dr=c(IN2[0])+c(IN2[1])-c(OUT2[0])-c(OUT2[1]); th=np.arctan2(dr[1],dr[0]); turn(g,mid,[(5.,4.7),(5.7,5.),(6.4,5.3),(6.6,5.4),(6.6,5.9),(6.35,6.),(6.35,7.3),(6.65,7.3),(6.65,7.6),(6.0,7.6),(6.0,6.5)],CL,14 if lite else 30,th-1.62,th+1.62); t=np.linspace(th-1.62,th+1.62,19); flat(g,np.r_[np.c_[mid[0]+np.cos(t)*6.2,mid[1]+np.sin(t)*6.2]],6.5,'beigepaver'); flat(g,np.r_[np.c_[mid[0]+np.cos(t)*6.2,mid[1]+np.sin(t)*6.2]],4.95,CL,False)
+    M0,d=np.array((123.45,-148.2)),np.array((-.3051,.9523)); D=np.array([M0+d*.6,(125.,-151.9),(127.2,-158.9),(129.6,-165.8),(132.7,-172.7),(136.1,-179.),(139.8,-185.8),(143.1,-192.2)]); s=np.r_[0,np.cumsum(np.hypot(*np.diff(D,axis=0).T))]; zu=11.6-5.1*s/s[-1]; A_,B_,_=band(D,9.7,zu,zu-1.5,CL,'walkpaver')
+    if fine:       # pierced band along the parapets
+        for Q in(A_*.964+B_*.036-0,B_*.964+A_*.036):
+            l=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]
+            for v in np.arange(.5,l[-1]-.3,.44): p=np.array([np.interp(v,l,Q[:,k]) for k in(0,1)]); k=min(int(np.searchsorted(l,v)),len(l)-1); dd=Q[k]-Q[k-1]; box(g,(0,0,0),(.17,.357,.15),0,I['darkpaver'],.5,T=T((*p,np.interp(v,l,zu)+.80),rz=np.arctan2(dd[1],dd[0])))
+    mid=(c(OUT2[0])+c(OUT2[1]))/2; dr=c(IN2[0])+c(IN2[1])-c(OUT2[0])-c(OUT2[1]); th=np.arctan2(dr[1],dr[0]); turn(g,mid,[(5.,4.7),(5.7,5.),(6.4,5.3),(6.6,5.4),(6.6,5.9),(6.35,6.),(6.35,7.3),(6.65,7.3),(6.65,7.6),(6.0,7.6),(6.0,6.5)],CL,14 if lite else 30,th-1.62,th+1.62); t=np.linspace(th-1.62,th+1.62,19); flat(g,np.r_[np.c_[mid[0]+np.cos(t)*6.2,mid[1]+np.sin(t)*6.2]],6.5,'beigepaver'); flat(g,np.r_[np.c_[mid[0]+np.cos(t)*6.2,mid[1]+np.sin(t)*6.2]],4.95,CL,False)
     for q in np.radians([-34,34]): p=mid+np.array([np.cos(th+q),np.sin(th+q)])*4.9; turn(g,p,[(.55,.1),(.42,.5),(.38,4.2),(.6,4.8)],CL,8 if lite else 14)
     if fine:       # raised triangles along the parapets of the balcony and of the two bastions
         for c_,rr,z_,a0,a1,n_ in((mid,6.37,6.65,th-1.5,th+1.5,26),(c(IN2[0]),3.27,.75,0,2*np.pi,24),(c(IN2[1]),3.27,.75,0,2*np.pi,24)):
@@ -271,23 +290,36 @@ def _bridge(lite):
         quad(g,M_,(-hw_,y0,0),(hw_,y0,0),(hw_,y0,gh),(-hw_,y0,gh),CL); bump(g,M_,-hw_-.15,hw_+.15,gh-.5,gh,.22,CL,y0); n_=5 if hw_==gw else 4; [bump(g,M_,-hw_-.1+(2*hw_+.2)*(i+.2)/n_,-hw_-.1+(2*hw_+.2)*(i+.8)/n_,gh,gh+.55,.2,CL,y0) for i in range(n_)]
         if hw_==gw: [quad(g,M_,(x-.14,y0-.03,2.45),(x+.14,y0-.03,2.45),(x+.14,y0-.03,3.35),(x-.14,y0-.03,3.35),'dark') for x in(-1.1,0,1.1)]; q=np.r_[[(-.55,.0),(.55,.0)],head(1.1,1.35,.55,8)]; poly(g,M_,q,y0-.03,'bronze'); ring(g,M_,0,1.35,.55,.75,-90,90,7,[ST],.08,y0)
     flat(g,[(W@np.array([x,y,0,1]))[:2] for x,y in((-gw,-gdp),(gw,-gdp),(gw,gdp),(-gw,gdp))],6.5+gh-.3,'sandpaver')
-    a_,b_=c((138.,-189.9)),c((141.7,-188.4)); y=np.linspace(-1,1,7 if lite else 13); q0=c((142.,-193.8)); q1=c((136.9,-186.)); dd=(q1-q0)/np.hypot(*(q1-q0)); nn=np.array([-dd[1],dd[0]])
-    X=np.array([[(*(q0+dd*(2.6+x)+nn*(-.2+2.4*v)),7.0+.5*x/7.+1.3*(1-v*v)) for v in y] for x in(0,7.)]); grid(g,X,I[PANE],uv=np.array([[(x/1.1,v*2.7) for v in y] for x in(0,7.)]),smooth=True,rnd=.5); [tube(g,X[i],.09,'cleanwhite',4,cap=False) for i in(0,1)]
-    s=np.r_[0,np.cumsum(np.hypot(*np.diff(D,axis=0).T))]
-    for v in np.arange(5.,s[-1]-6,7.5): p=np.array([np.interp(v,s,D[:,i]) for i in(0,1)]); h=np.interp(v,s,zu)-1.5; e=D[3]-D[1]; n=np.array([-e[1],e[0]])/np.hypot(*e); [turn(g,p+n*k*3.,[(.75,-1.),(.6,h-.8),(1.1,h)],ST,8 if lite else 12) for k in(-1,1)]
-    # glass vault over the road
-    A,B=c((117.,-154.5)),c((110.3,-102.4)); d=(B-A)/np.hypot(*(B-A)); n=np.array([-d[1],d[0]]); L=np.hypot(*(B-A)); W=frame((*A,0),(*d,0),(*n,0),(0,0,1)); hw,zs,ri=6.1,18.9,3.7; r=(hw*hw+ri*ri)/(2*ri); f=np.linspace(-np.arcsin(hw/r),np.arcsin(hw/r),9 if lite else 17); y,zz=np.sin(f)*r,zs+ri-r+np.cos(f)*r; X=np.linspace(0,L,9); G=np.array([[(*(A+d*x+n*v),h) for v,h in zip(y,zz)] for x in X]); grid(g,G,I[PANE],uv=np.array([[(x/2.1,a*r/1.4) for a in f] for x in X]),smooth=True,rnd=.5)
-    for x in X: tube(g,np.array([(*(A+d*x+n*v),h+.08) for v,h in zip(y,zz)]),.16 if 0<x<L-.1 else .34,'cleanwhite',4,cap=False)
-    for e in(-1,1):
-        for z0,z1,m,p in((16.,18.9,'silverpanel',0.),(10.2,11.2,'beigepaver',.05),(14.6,16.,'beigepaver',.05)): box(g,(L/2,e*(hw+p),(z0+z1)/2),(L,.25,z1-z0),0,I[m],.5,T=W)
-        for x in np.linspace(.3,L-.3,8 if lite else 16): box(g,(x,e*hw,12.9),(.3,.3,3.5),0,I['beigepaver'],.5,T=W)
-    box(g,(L/2,0,9.9),(L,2*hw,.9),0,I['beigepaver'],.5,T=W); box(g,(L/2,0,15.4),(L,2*hw-.3,.5),0,I['alupanel'],.5,T=W)
-    for x in(.16*L,.80*L): [turn(g,A+d*x+n*k*3.4,[(.7,-.6),(.7,9.5)],'rawgranite',8 if lite else 14) for k in(-1,1)]
+    y=np.linspace(-1,1,7 if lite else 13); q0=c((142.9,-194.)); q1=c((136.5,-186.6)); dd=(q1-q0)/np.hypot(*(q1-q0)); nn=np.array([-dd[1],dd[0]])       # low glass hood over the stairs
+    X=np.array([[(*(q0+dd*(1.4+x)+nn*(.9+1.75*v)),7.+.45*x/7.+1.1*(1-v*v)) for v in y] for x in(0,7.6)]); grid(g,X,I['walkglass'],uv=np.array([[(x/1.1,v*1.9) for v in y] for x in(0,7.6)]),smooth=True,rnd=.5); [tube(g,X[i],.09,'cleanwhite',4,cap=False) for i in(0,1)]
+    for v in(13.2,26.4,39.): p=np.array([np.interp(v,s,D[:,i]) for i in(0,1)]); h=np.interp(v,s,zu)-1.5; k_=int(np.searchsorted(s,v)); e=D[k_]-D[k_-1]; n=np.array([-e[1],e[0]])/np.hypot(*e); [turn(g,p+n*k*3.6,[(.55,-1.),(.55,h-.7),(.95,h)],CL,8 if lite else 14) for k in(-1,1)]
+    # covered part over the road: a walk below, a platform above it under half a cylinder of glass, flat eaves on both sides
+    w_=np.array([-d[1],d[0]]); W=frame((*M0,0),(*d,0),(*w_,0),(0,0,1)); L=50.; RV,ZV=5.35,15.9; HO=np.arange(.2,L,8.05); BE='castlelime'
+    box(g,(L/2,0,11.),(L,11.5,1.2),0,I[BE],.5,T=W); g.add(np.array([(.05,-5.6,11.63),(L,-5.6,11.63),(L,5.6,11.63),(.05,5.6,11.63)])@W[:3,:3].T+W[:3,3],[[0,1,2,3]],[[(0,0),(L/1.,0),(L/1.,11.2),(0,11.2)]],I['walkpaver'],.5)
+    box(g,(L/2,0,15.25),(L-.3,11.3,.7),0,I['parksoffit'],.5,T=W); box(g,(.0,0,15.3),(.3,9.9,.9),0,I['terraceblue'],.5,T=W)
+    a=np.linspace(0,np.pi,13 if lite else 25); ga=np.linspace(np.arcsin(2.25/RV),np.pi-np.arcsin(2.25/RV),11 if lite else 21); xs=np.linspace(0,L,8)
+    for fl in(False,True): grid(g,np.array([[(x,np.cos(b)*RV,ZV+np.sin(b)*RV) for b in ga] for x in xs])@W[:3,:3].T+W[:3,3],I['walkglass'],uv=np.array([[((x-.2)/2.0125,b*RV/1.05) for b in ga] for x in xs]),smooth=True,rnd=.5,flip=fl)
+    for x in HO[1:]: tube(g,np.array([(x,np.cos(b)*(RV+.06),ZV+np.sin(b)*(RV+.06)) for b in ga])@W[:3,:3].T+W[:3,3],.2,'cleanwhite',4,cap=False)
+    def hoop(x0,x1,r0,r1,foot,mat):       # flat band in the shape of the vault, with legs
+        q=[(r0,foot)]+[(np.cos(b)*r0,ZV+np.sin(b)*r0) for b in a]+[(-r0,foot)]; o=[(r1,foot)]+[(np.cos(b)*r1,ZV+np.sin(b)*r1) for b in a]+[(-r1,foot)]; f=lambda P,x:np.array([(x,*p) for p in P])@W[:3,:3].T+W[:3,3]
+        for P,Q,x,y_,fl in((q,o,x0,x0,False),(o,o,x0,x1,False),(q,q,x0,x1,True)): grid(g,np.stack([f(P,x),f(Q,y_)],1),I[mat],smooth=False,rnd=.5,flip=fl)
+    hoop(-.28,.3,RV-.18,RV+.42,15.,'cleanwhite')
+    for k in(-1,1):
+        box(g,(L/2,k*5.75,18.2),(L,1.9,.2),0,I['slatealu'],.5,T=W); box(g,(-.12,k*5.8,18.16),(.3,2.,.42),0,I['cleanwhite'],.5,T=W); box(g,(L/2,k*6.72,18.16),(L,.1,.34),0,I['cleanwhite'],.5,T=W); box(g,(L/2,k*4.86,16.9),(L-.4,.06,2.5),0,I['parksoffit'],.5,T=W)
+        box(g,(L/2,k*5.6,15.25),(L,.34,.8),0,I[BE],.5,T=W); box(g,(L/2,k*5.68,11.85),(L,.2,.34),0,I['beigepaver'],.5,T=W); [box(g,(L/2,k*5.68,z),(L,.07,.07),0,I[BE],.5,T=W) for z in(12.35,12.7)]
+        for x in HO: box(g,(x,k*5.6,14.85),(.34,.34,6.5),0,I[BE],.5,T=W)
+        for x0 in HO[:-1]:
+            tt=np.linspace(0,1,7 if lite else 15); lo=14.95-1.35*np.abs(2*tt-1)**2.6; P=np.array([[(x0+.15+7.75*u,k*5.6,z),(x0+.15+7.75*u,k*5.6,14.95)] for u,z in zip(tt,lo)]); [grid(g,P@W[:3,:3].T+W[:3,3],I[BE],smooth=False,rnd=.5,flip=f_) for f_ in(False,True)]
+            if fine: [box(g,(x,k*5.68,12.3),(.05,.05,.8),0,I[BE],.5,T=W) for x in np.arange(x0+.5,x0+8.,.55)]
+    for x in(4.,27.2): [turn(g,M0+d*x+w_*k*4.4,[(.62,-.6),(.62,9.7),(.9,10.45)],'rawgranite',8 if lite else 14) for k in(-1,1)]
+    Wh,_=face((99.6,-105.),(130.3,-95.5)); q=np.linalg.solve(np.c_[d,-Wh[:2,0]],Wh[:2,3]-M0); x_=q[1]; o=[(x_+np.cos(b)*r,ZV+np.sin(b)*r) for r,bb in((6.5,a),(5.5,a[::-1])) for b in bb]; poly(g,Wh,o,-.42,BE); R_=[(x_+np.cos(b)*6.5,ZV+np.sin(b)*6.5) for b in a]; grid(g,np.array([[(u,-.42,z),(u,0,z)] for u,z in R_])@Wh[:3,:3].T+Wh[:3,3],I[BE],smooth=False,rnd=.5)
     # the two smaller bridges east and west of it
     u=np.linspace(0,1,13 if fine else 7)
     for P,w in((((101.5,-219.7),(119.1,-247.)),4.6),(((182.7,-165.5),(199.5,-197.6)),4.6)): a,b=c(P[0]),c(P[1]); C=a+(b-a)*u[:,None]; z=-1.9+1.5*(1-(2*u-1)**2); band(C,w,z,np.minimum(-2.9-3.4*np.abs(2*u-1)**2.4+.9,z-.5),CL,'pavesand',cap=.8); dd=(b-a)/np.hypot(*(b-a)); nn=np.array([-dd[1],dd[0]]); k=5 if lite else 11; [box(g,(0,0,.5),(.34,.46,1.05),0,I[ST],.5,T=T((*(a+(b-a)*v+nn*e*(w/2-.1)),-1.9+1.5*(1-(2*v-1)**2)),rz=np.arctan2(dd[1],dd[0]))) for v in np.linspace(.01,.99,k) for e in(-1,1)]
     if fine:
         for v in np.arange(.06,.97,.13): p=a_=np.array((141.6,-187.6))+(np.array((175.3,-246.2))-np.array((141.6,-187.6)))*v; e=np.array((33.7,-58.6))/67.6; n=np.array([-e[1],e[0]]); z=.6-2.6*max(0,(v-.42)/.58)**1.5; [S.put('lw_lamp',[T((*(p+n*k*3.7),z))]) for k in(-1,1)]
+        for v in np.arange(3.5,s[-1]-5.,5.3):
+            p=np.array([np.interp(v,s,D[:,i]) for i in(0,1)]); k_=int(np.searchsorted(s,v)); e=D[k_]-D[k_-1]; n=np.array([-e[1],e[0]])/np.hypot(*e); [S.put('lw_lamp',[T((*(p+n*k*4.15),np.interp(v,s,zu)))]) for k in(-1,1)]
         S.lib['lw_lamp']=('m',lantern()); S.lib['lw_finial']=('m',finialmesh(True))
     else: S.lib['lw_finial_far']=('m',finialmesh(False))
     del S.BL; return S
@@ -302,7 +334,7 @@ TENT=[(9.2,-178.5),(21.2,-192.3),(28.3,-186.1),(41.,-190.2),(49.2,-197.2),(53.,-
 def _tent(lite):
     S=H.Scene(); g=S.g('tent'); O_=Polygon(TENT[1:-1]).buffer(0); ax=np.array((.63,-.777)); nx=np.array((-ax[1],ax[0])); c=np.array((26.,-212.)); A=np.array(O_.exterior.coords)[:-1]-c; s0,s1=(A@ax).min()+1.2,(A@ax).max()-.4; n=17 if lite else 33; m=9 if lite else 17; G=[]; R=[]
     for s in np.linspace(s0,s1,n):
-        q=LineString([c+ax*s-nx*60,c+ax*s+nx*60]).intersection(O_); e=np.array(q.coords if q.geom_type=='LineString' else max(q.geoms,key=lambda a:a.length).coords); v=(e-c)@nx; v=np.sort(v); u=(s-s0)/(s1-s0); ph=(u*4.6+.25)%1.; fold=abs(2*ph-1)*1.5-.75; w=np.linspace(0,1,m); hgt=7.8*np.sqrt(max(.0,1-((u-.42)/.585)**2)); R.append(ph); G.append([(*(c+ax*s+nx*(v[0]+(v[1]-v[0])*k)),9.2+hgt*(1-(2*k-1)**2)+fold*(.25+.75*(1-(2*k-1)**2))) for k in w])
+        q=LineString([c+ax*s-nx*60,c+ax*s+nx*60]).intersection(O_); e=np.array(q.coords if q.geom_type=='LineString' else max(q.geoms,key=lambda a:a.length).coords); v=(e-c)@nx; v=np.sort(v); u=(s-s0)/(s1-s0); ph=(u*4.6+.25)%1.; fold=abs(2*ph-1)*1.5-.75; w=np.linspace(0,1,m); hgt=7.8*max(.0,1-abs(2*u-.94)**2.5); R.append(ph); G.append([(*(c+ax*s+nx*(v[0]+(v[1]-v[0])*k)),9.2+hgt*(1-(2*k-1)**2)+fold*(.25+.75*(1-(2*k-1)**2))) for k in w])
     G=np.array(G); grid(g,G,I['cleanwhite'],smooth=False,rnd=.5,flip=True); grid(g,G-[0,0,.12],I['panelivory'],smooth=False,rnd=.5)
     K=[i for i in range(1,n-1) if min(R[i],1-R[i])<=min(min(R[i-1],1-R[i-1]),min(R[i+1],1-R[i+1]))]
     for i in K: tube(g,G[i]+[0,0,.12],.20,'silverpanel',4,cap=False); [tube(g,np.array([(*G[i][j][:2],0),G[i][j]+[0,0,5.5]]),.24,'cleanwhite',5,cap=False) for j in(0,-1)]

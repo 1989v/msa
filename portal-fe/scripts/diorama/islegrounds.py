@@ -7,8 +7,8 @@ from kit import *
 from parts import I
 from masonry import pt
 from ddpground import sheet,cut,centred
-from magicisland import rails,balustermesh,lampmesh,CL
-O=(186.,-267.5); TOP=-2.; WATER=-6.08; BANK,SOIL,WALK,YARD,PATH='lawn','lawn','rosestone','ashpaver','redpaver'
+from magicisland import rails,balustermesh,lampmesh,turn,CL
+O=(186.,-267.5); TOP=-2.; WATER=-6.08; BANK,SOIL,WALK,YARD,PATH='lawn','lawn','rosestone','darkpaver','redpaver'
 G_=lambda *a:unary_union([x.buffer(0) for x in a])
 sm=lambda v:(lambda w:w*w*(3-2*w))(np.clip(v,0,1))
 def upright(g,P,lo,hi,mat,flip=False,t=0.,rnd=.5):
@@ -18,18 +18,30 @@ def upright(g,P,lo,hi,mat,flip=False,t=0.,rnd=.5):
 def coping(g,P,z,w,h,mat,side):
     """flat stones along the top of a wall; they reach over it by 6 cm. side: +1 when the land lies to the left"""
     l=LineString(P); a=l.buffer(w,single_sided=True) if side>0 else l.buffer(-w,single_sided=True); a=G_(a,l.buffer(.06,cap_style=2)); sheet(g,a,lambda q:np.full(len(q),z+h),mat,30.,edge=8.); upright(g,np.asarray(l.parallel_offset(.06,'right' if side>0 else 'left').coords),z,z+h,mat)
+def closed(m,g,path,z):
+    """parapet of render, open only in a low row under its rail"""
+    path=np.asarray(path,float); rails(m,g,path,z+.60,h=.46,pitch=.40)
+    for a,b in zip(path,path[1:]): L=np.hypot(*(b-a)); box(g,(L/2,0,.32),(L+.1,.24,.66),0,I[CL],.5,T=frame((*a,z),(*(b-a)/L,0),(-(b-a)[1]/L,(b-a)[0]/L,0),(0,0,1)))
 def span(S,g,a,b,w,fine,z=TOP,rise=.9):
     """small footbridge: a shallow arch of render between two walls, balustrades on both sides"""
     a,b=np.asarray(a,float),np.asarray(b,float); L=np.hypot(*(b-a)); d=(b-a)/L; n=np.array([-d[1],d[0]]); W=frame((*a,z),(*d,0),(*n,0),(0,0,1)); t=np.linspace(0,1,13 if fine else 7); arch=[(L*(.06+.88*u),-.55-(1.25)*(2*u-1)**2) for u in t]; q=np.array([(-.3,0),(-.3,-2.6),(L*.06,-2.6)]+arch[:]+[(L*.94,-2.6),(L+.3,-2.6),(L+.3,0)]); extrude(g,q,w,I[CL],T=W@T((0,0,0)))
     box(g,(L/2,0,.02),(L+.6,w-.5,.06),0,I[YARD],.5,T=W)
-    for e in(-1,1): p=[a+n*e*(w/2-.15)-d*.2,b+n*e*(w/2-.15)+d*.2]; rails(S.BL,g,p,z,h=1.05,pitch=.42) if fine else box(g,(L/2,e*(w/2-.15),.52),(L+.4,.18,1.04),0,I[CL],.5,T=W)
-def _ground(fine,outer,islet,walks,quay,spans,beds):
+    for e in(-1,1): p=[a+n*e*(w/2-.15)-d*.2,b+n*e*(w/2-.15)+d*.2]; closed(S.BL,g,p,z) if fine else box(g,(L/2,e*(w/2-.15),.52),(L+.4,.18,1.04),0,I[CL],.5,T=W)
+def _ground(fine,outer,islet,walks,quay,spans,beds,tubs=(),lamps=()):
     from steelmuseum import clump
     S=H.Scene(); S.BL=[]; g=S.g('a'); A=Polygon(outer).buffer(0); C=Polygon(islet).buffer(0); ring=LineString(list(outer)+[outer[0]]); i0,i1=quay; qx=np.array(outer[i0:i1+1] if i0<i1 else outer[i0:]+outer[:i1+1],float); wall=LineString(qx); soft=ring.difference(wall.buffer(.05)); rng=np.random.default_rng(5)
     def h(P): return TOP-(TOP-WATER+.5)*(1-sm(shapely.distance(shapely.points(P[:,0],P[:,1]),soft)/5.2))
     rim=A.intersection(soft.buffer(5.4)); inner=A.difference(soft.buffer(5.4)); sheet(g,rim,h,BANK,2.6 if fine else 4.,edge=2.6 if fine else 5.)
-    way=unary_union([LineString(q).buffer(w/2) if k=='way' else Polygon(q).buffer(0) for k,w,q in walks]).intersection(inner); sheet(g,way,lambda P:np.full(len(P),TOP),WALK,9.,edge=7.); sheet(g,inner.difference(way),lambda P:np.full(len(P),TOP),SOIL,9.,edge=7.)   # level with the paving: a corner that lies under another sheet gets no light
-    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP),YARD,9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
+    way=unary_union([LineString(q).buffer(w/2) if k=='way' else Polygon(q).buffer(0) for k,w,q in walks]).intersection(inner); flat_=lambda P,m,z=TOP:sheet(g,P,lambda q:np.full(len(q),z),m,9.,edge=7.); sq=unary_union([Polygon(q).buffer(0) for k,w,q in walks if k=='area']).intersection(inner)
+    if not fine or sq.is_empty: flat_(way,WALK)
+    else:       # the squares are laid in panels between pale bands; the bands are cut where they meet, so that no piece has a hole
+        c0=np.array(sq.centroid.coords[0]); ax=np.array([np.cos(.5),np.sin(.5)]); ay=np.array([-ax[1],ax[0]]); one,two=[unary_union([LineString([c0-u*90+k*8.*v,c0+u*90+k*8.*v]).buffer(.22,cap_style=2) for k in range(-9,10)]) for u,v in((ax,ay),(ay,ax))]; rim_=sq.difference(sq.buffer(-.8))
+        flat_(way.difference(sq).buffer(-.06,join_style=2).buffer(.06,join_style=2),WALK); flat_(sq,'sandpaver',TOP-.05); flat_(sq.difference(unary_union([one,two,rim_])),WALK)
+        for P in(one.intersection(sq),two.intersection(sq).difference(one),rim_.difference(unary_union([one,two]))): flat_(P,'sandpaver')
+    for p in tubs: turn(g,p,[(1.45,TOP-.1),(1.45,TOP+.42),(1.55,TOP+.42),(1.55,TOP+.56),(1.15,TOP+.56),(1.15,TOP+.4)],'granite',14 if fine else 8); turn(g,p,[(1.15,TOP+.44),(.0,TOP+.50)],BANK,14 if fine else 8)
+    if fine and lamps: from lotteworld import lantern; S.lib['isle_lamp']=('m',lantern()); S.put('isle_lamp',[T((*p,TOP)) for p in lamps])
+    sheet(g,inner.difference(way),lambda P:np.full(len(P),TOP),SOIL,9.,edge=7.)   # level with the paving: a corner that lies under another sheet gets no light
+    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP+.07),YARD,9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
     for p in(bed.geoms if hasattr(bed,'geoms') else [bed]): q=np.array(p.exterior.coords); upright(g,q if not p.exterior.is_ccw else q[::-1],TOP,TOP+.24,'granite',flip=True)
     # walls of the moat round the castle
     ci=np.array(islet+[islet[0]],float); ci=ci if Polygon(islet).exterior.is_ccw else ci[::-1]; qo=qx if Polygon(outer).exterior.is_ccw else qx[::-1]; gap=unary_union([LineString([a,b]).buffer(w/2-.1,cap_style=2) for a,b,w in spans])
@@ -39,7 +51,7 @@ def _ground(fine,outer,islet,walks,quay,spans,beds):
         for l in(line.geoms if hasattr(line,'geoms') else [line]):
             if l.length<1.2: continue
             q=np.array(l.simplify(.05).coords)
-            if fine: rails(S.BL,g,q,TOP+.18,h=.98,pitch=.42); [box(g,(*p,TOP+.72),(.34,.34,1.12),0,I[CL],.5) for p in q]
+            if fine: closed(S.BL,g,q,TOP+.12); [box(g,(*p,TOP+.72),(.34,.34,1.12),0,I[CL],.5) for p in q]
             else: upright(g,q,TOP+.18,TOP+1.16,CL); upright(g,q,TOP+.18,TOP+1.16,CL,flip=True)
     for a,b,w in spans: span(S,g,a,b,w,fine)
     # bushes down the bank

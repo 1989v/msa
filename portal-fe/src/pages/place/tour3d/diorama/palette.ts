@@ -39,7 +39,7 @@ export const KIND: Record<string, number> = {
   arcfloor: 24, arcroad: 24, arcwall: 24, arcwhite: 24, arcsteel: 24, awnnavy: 24, arcsail: 24, nightsail: 24, autopaint: 24, nightlamp: 24, boardyellow: 24, carglass: 24,
   museumslab: 24, museumstrip: 24, bankgranite: 16,
   castlelime: 24, pinkashlar: 24, motleybrick: 24, fleckshingle: 24, fleckhip: 24, patchshingle: 24, taupetimber: 24,
-  theatrestone: 24, arenagreen: 24, arenared: 24, arenacoral: 24, terraceblue: 24, netteal: 24, arenaglass: 24,
+  theatrestone: 24, arenagreen: 24, arenared: 24, arenacoral: 24, terraceblue: 24, netteal: 24, arenaglass: 24, walkglass: 24, walkpaver: 24,
   cityasphalt: 24, towerglass: 26, hotelglass: 26, hotelfin: 24, goldpane: 26, goldspandrel: 24,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
@@ -64,7 +64,7 @@ export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   arcfloor: 42, arcroad: 42.3, arcwall: 43, arcwhite: 43, arcsteel: 43, awnnavy: 44, arcsail: 45, nightsail: 45.4, autopaint: 46, nightlamp: 47, boardyellow: 6, carglass: 46.4,
   museumslab: 11, museumstrip: 11, bankgranite: 1.25,
   castlelime: 80, pinkashlar: 81, motleybrick: 82, fleckshingle: 83, fleckhip: 83.5, patchshingle: 84, taupetimber: 85,
-  theatrestone: 80.1, arenagreen: 80.15, arenared: 80.2, arenacoral: 80.25, terraceblue: 80.3, netteal: 80.35, arenaglass: 86,
+  theatrestone: 80.1, arenagreen: 80.15, arenared: 80.2, arenacoral: 80.25, terraceblue: 80.3, netteal: 80.35, arenaglass: 86, walkglass: 86.3, walkpaver: 80.4,
   cityasphalt: 50, towerglass: 15, hotelglass: 6, hotelfin: 11, goldpane: 9.2, goldspandrel: 2 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
 export const COLOUR: Record<string, [number, number, number]> = {
@@ -105,7 +105,7 @@ export const COLOUR: Record<string, [number, number, number]> = {
   seapine: [38, 46, 20], pineshade: [18, 23, 12], coastleaf: [28, 32, 12], quaypave: [184, 174, 156], woodfloor: [20, 25, 15],
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [2, 11, 108], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
-  castlelime: [216, 208, 194], pinkashlar: [192, 176, 162], motleybrick: [214, 188, 172], fleckshingle: [104, 136, 168], fleckhip: [96, 144, 192], patchshingle: [70, 140, 200], taupetimber: [128, 115, 106],
-  theatrestone: [174, 155, 131], arenagreen: [62, 104, 80], arenared: [184, 78, 74], arenacoral: [220, 104, 98], terraceblue: [108, 152, 184], netteal: [22, 112, 96], arenaglass: [34, 44, 50],
+  castlelime: [217, 211, 200], pinkashlar: [192, 176, 162], motleybrick: [214, 188, 172], fleckshingle: [116, 137, 162], fleckhip: [112, 143, 176], patchshingle: [84, 138, 186], taupetimber: [128, 115, 106],
+  theatrestone: [174, 155, 131], arenagreen: [62, 104, 80], arenared: [184, 78, 74], arenacoral: [220, 104, 98], terraceblue: [108, 152, 184], netteal: [22, 112, 96], arenaglass: [34, 44, 50], walkglass: [92, 104, 102], walkpaver: [150, 126, 104],
   cityasphalt: [52, 53, 56], towerglass: [62, 84, 108], hotelglass: [15, 16, 19], hotelfin: [70, 70, 72], goldpane: [150, 128, 66], goldspandrel: [206, 168, 84],
 };

@@ -1,6 +1,6 @@
 import re
 D='../../src/pages/place/tour3d/diorama/'
-M=dict(theatrestone=(24,80.1,(174,155,131)),arenagreen=(24,80.15,(62,104,80)),arenared=(24,80.2,(184,78,74)),arenacoral=(24,80.25,(220,104,98)),terraceblue=(24,80.3,(108,152,184)),netteal=(24,80.35,(22,112,96)),arenaglass=(24,86,(34,44,50)))
+M=dict(theatrestone=(24,80.1,(174,155,131)),arenagreen=(24,80.15,(62,104,80)),arenared=(24,80.2,(184,78,74)),arenacoral=(24,80.25,(220,104,98)),terraceblue=(24,80.3,(108,152,184)),netteal=(24,80.35,(22,112,96)),arenaglass=(24,86,(34,44,50)),walkglass=(24,86.3,(92,104,102)),walkpaver=(24,80.4,(150,126,104)))
 p=open('parts.py').read(); t=open(D+'palette.ts').read()
 if 'theatrestone' not in p: assert not [k for k in M if re.search(r'\b'+k+r'\b',p+t)],'a name is taken'
 if 'theatrestone' not in p:
