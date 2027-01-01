@@ -31,6 +31,7 @@ def grove(k,P,lanes=(),name=None,**kw):
 grove('grove-0',wood,ways,seed=20)
 west=area('way/1414018516')
 grove('grove-1',west,[],seed=21)
+q=np.array(bike)[1:-1]; c=q[len(q)//2].round(1); node('bikeway',c,'bikeway',dict(path=loc(q[::2],c)),r=60)
 # chrysanthemums between the grove and the stream
 b0,b1=np.array([268,-180.]),np.array([372,-184.]); u=(b1-b0)/np.linalg.norm(b1-b0); v=np.array([u[1],-u[0]]); side=LineString(way(285603397)); field=Polygon([b0,b1,b1+v*62,b0+v*62]).difference(side.buffer(5)).difference(wood.buffer(5)); field=max(field.geoms,key=lambda g:g.area) if hasattr(field,'geoms') else field
 rows=[]; R=np.random.default_rng(5); k=0
@@ -53,7 +54,7 @@ l=LineString([(150,-60),(128,-150)]); k=l.intersection(stream); k=max(k.geoms,ke
 node('stones',c,'streamstones',dict(path=np.round(np.c_[np.array([a+(b-a)*t for t in np.linspace(0,1,9)])-c,np.full(9,water-.05)],2).tolist()),name='징검다리',r=14)
 # sign arch, pavilion, tower
 p0=at(4.5); t0=at(7)-at(2); node('sign',p0.round(1),'signarch',{},name='은하수길 입구',r=6,turn=round(float(np.degrees(np.arctan2(-t0[1],-t0[0]))),1)); put(sid,-70.8,-4.9,dict(id=ID+'pavilion',name='만회정',make='hall',face=50,turn=50,flat=9,note='칸 수와 크기는 사진에서 어림한 추정',args=dict(spec=dict(w=8.4,d=5.4,nx=3,ny=2,roof='pal',paint='plain',col=2.9,base=.95,over=1.35,front='ROR',back='RRR',side='RR'))))
-wz=float(rel.at(200,-330)); print('river',wz); node('tower',(239.,-410.),'intaketower',{},name='태화강전망대',r=22,turn=18,note='층의 높이와 폭은 강 건너에서 찍은 사진의 비례로 쟀고 전체 높이는 안내 자료의 값에 맞췄다',skip=['way/827162211'])
+wz=float(rel.at(200,-330)); print('river',wz); node('tower',(239.,-410.),'intaketower',{},name='태화강전망대',r=22,turn=18,note='층의 높이와 폭은 강 건너에서 찍은 사진의 비례로 쟀고 전체 높이는 안내 자료의 값에 맞췄다',skip=['way/827162211'],beyond=40)
 L=open('landmarks.json').read(); L=L.replace('"id": "taehwa-tower", "name": "태화강전망대", "make": "intaketower", "z": 0',f'"id": "taehwa-tower", "name": "태화강전망대", "make": "intaketower", "z": {wz:.2f}'); open('landmarks.json','w').write(L)
 def split(P,m):
     from shapely.geometry import box as B; x0,y0,x1,y1=P.bounds
@@ -62,5 +63,5 @@ def split(P,m):
 hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-360,80,15.5)) for x in np.arange(-450,450,18) if unary_union([wood,west,field,pf]).buffer(3).contains(Point(x+(j%2)*9,y))]
 bank=off(bike,-6.5); reedy=stream.union(pond).buffer(7).difference(stream.union(pond).buffer(.4)); reedy=[np.round(np.array(g.exterior.coords)[:-1],1).tolist() for g in split(Polygon(reedy.exterior).buffer(0) if not hasattr(reedy,'geoms') else unary_union([Polygon(g.exterior) for g in reedy.geoms]),90)]
 V=at(150); W=at(170); view=[*at(146).round(1).tolist(),round(float(Z([V])[0])+1.9,1),*at(163).round(1).tolist(),round(float(Z([W])[0])+3.2,1)]
-dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],reeds=reedy,reed=1.5,trees=3200,pine=.25,dirt='paths',tufts=[dict(line=np.round(bank[::4],1).tolist(),n=9,off=.4,reach=4.5,size=.62,dry=.25),dict(line=np.round(off(bike,2.7)[::4],1).tolist(),n=3,off=.3,reach=1.2,size=.4,dry=.3)],
+dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],moor=dict(near=[reedy,1.5],far=[reedy,70.]),trees=3200,pine=.25,dirt='paths',tufts=[dict(line=np.round(bank[::4],1).tolist(),n=9,off=.4,reach=4.5,size=.62,dry=.25),dict(line=np.round(off(bike,2.7)[::4],1).tolist(),n=3,off=.3,reach=1.2,size=.4,dry=.3)],
  plant=[[*(bank[i]+R.normal(size=2)*.8).round(1).tolist(),'broadleaved',round(float(R.uniform(.55,.95)),2)] for i in range(14,len(bank)-8,13)]),f'sites/{sid}.json')

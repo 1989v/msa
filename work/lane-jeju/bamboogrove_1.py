@@ -1,0 +1,180 @@
+"""Bamboo grove by a river and the garden beside it: tall culms on both sides of a sand path, the low fence of crossed bamboo, dead leaves underfoot, rows of mounded chrysanthemums, poppies, stepping stones in a reedy stream, the sign arch of the path and the lookout tower that was a water intake.
+Lines come from the map, looks and sizes from photographs with people in them.
+x east, y north, z up, metres. Makers return (far, near, parts)."""
+import numpy as np, hanok as H
+from kit import *
+from parts import I
+from masonry import pt
+from cheongnam import rod
+from namisum import Way, floor as leaffall
+unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-9)
+# ------------------------------------------------------------------ bamboo
+def leaves(m,R,c,d,s,mat='bambooleaf',lo=.2):
+    """a card of narrow leaves on a thin twig that points along d"""
+    d=unit(d); w=unit(np.cross(d,R.normal(size=3)))*s*.42; a,b=c-d*s*.12,c+d*s*.88; m.add([a-w,b-w,b+w,a+w],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],R.uniform(lo,1))
+def culm(m,R,h,lean,bend,r0=.037,k=6,rings=9,low=.40,twigs=15,size=.66,at=(0,0),stem=True,tip=5,az=None):
+    """one culm. It rises straight for two thirds of its height and bows towards +x under its leaves; the lower part is bare"""
+    side=R.normal()*.35; f=lambda t:np.array([at[0]+h*lean*t+bend*t**4,at[1]+side*t**3,h*t-.10*bend*t**5]); t_=np.r_[-.012,np.linspace(.0,1,rings)[1:]**.9]; C=np.array([f(t) for t in t_]); rad=r0*(1-.28*t_)*(1-.90*np.clip(t_,0,1)**5)
+    if stem: a=np.arange(k+1)/k*2*np.pi; grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
+    for i in range(twigs):
+        t=low+(.985-low)*((i+.5)/twigs)**.86; b=(i*2.399963+R.normal()*.5) if az is None else az+R.normal()*.9; o=np.array([np.cos(b),np.sin(b),0]); l=h*.082*(1.32-t)*R.uniform(.65,1.3); p=f(t); q=p+(o*.72+[0,0,.55])*l; e=q+(o*.75-[0,0,.10+.35*R.random()])*l*.8
+        if stem and k>4: rod(m,p,q,.0085,'bambooculm',3); rod(m,q,e,.005,'bambooculm',3)
+        for c,s in(((q*.4+p*.6),.62),(q,.9),((q+e)/2,1.),(e,.95)) if k>4 else((q,1.25),(e,1.35)): leaves(m,R,c+R.normal(size=3)*.08,o+R.normal(size=3)*.45-[0,0,.55],size*s*R.uniform(.8,1.25))
+    p=f(1.)
+    for _ in range(tip): d=np.array([1.,0,0])*.5+R.normal(size=3)*.5-[0,0,.7]; leaves(m,R,p-[R.uniform(0,.5),0,R.uniform(0,.7)]+R.normal(size=3)*.15,d,size*1.1)
+def culms(S,lite=False):
+    """the culms that stand one by one beside a path: n detailed for the first rows, l lighter behind them"""
+    for v in range(6):
+        R=np.random.default_rng(300+v); m=M(); h=(13.6,12.4,14.6,11.6,13.0,9.6)[v]; culm(m,R,h,(.030,.055,.075,.020,.095,.045)[v],(1.5,2.3,2.9,1.1,2.6,1.9)[v],(.040,.036,.043,.032,.038,.026)[v]); S.lib[f'bambn{v}']=('m',m)
+    for v in range(4):
+        R=np.random.default_rng(320+v); m=M(); culm(m,R,(13.2,14.2,12.2,11.0)[v],(.03,.06,.015,.08)[v],(1.6,2.4,1.2,2.0)[v],(.040,.042,.036,.031)[v],4,6,.46,11,.82,tip=4); S.lib[f'bambl{v}']=('m',m)
+def clumps(S):
+    """patches of a grove seen from outside. e: three metres of its edge with culms and leaves down to the knee, i: only the tops, for the middle where nothing else shows"""
+    for v in range(3):
+        R=np.random.default_rng(340+v); m=M()
+        for i in range(7):
+            a=i*2.4+v; q=1.45*((i+.5)/7)**.5; culm(m,R,R.uniform(10.6,14.4),R.uniform(.01,.06),R.uniform(.8,2.4),.045,3,4,.30,7,1.25,(np.cos(a)*q,np.sin(a)*q),tip=3)
+        S.lib[f'bambe{v}']=('m',m)
+        m=M()
+        for i in range(5): a=i*2.4+v; q=1.6*((i+.5)/5)**.5; culm(m,R,R.uniform(11.,14.4),.03,R.uniform(.8,2.4),.045,3,4,.62,6,1.55,(np.cos(a)*q,np.sin(a)*q),stem=False,tip=3)
+        S.lib[f'bambi{v}']=('m',m)
+def _inside(ring,x,y):
+    import cv2; q=np.asarray(ring,np.float32).reshape(-1,1,2); return np.array([cv2.pointPolygonTest(q,(float(a),float(b)),True) for a,b in zip(x,y)])
+def _apart(q,x,y):
+    a,b=q[:-1,:2],np.diff(q[:,:2],axis=0); p=np.c_[x,y][:,None]; t=np.clip(((p-a)*b).sum(2)/np.maximum((b*b).sum(1),1e-9),0,1); return np.linalg.norm(a+b*t[:,:,None]-p,axis=2).min(1)
+def grove(ring,z,lanes=(),step=2.7,seed=3,h=1.,tall=(.88,1.12)):
+    """the whole wood from outside. ring: its outline, z: [x, y, height] samples of the ground, lanes: [line, half width] left open"""
+    S=H.Scene(); clumps(S); R=np.random.default_rng(seed); q=np.asarray(ring,float); z=np.asarray(z,float); x0,y0=q.min(0); x1,y1=q.max(0); X,Y=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step)); X=(X+R.uniform(-.42,.42,X.shape)*step).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step).ravel(); d=_inside(q,X,Y); w=d>.9; X,Y,d=X[w],Y[w],d[w]
+    for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
+    Z=heights(z,X,Y)
+    for x,y,c,e in zip(X,Y,Z,d): s=R.uniform(*tall)*h*(.90 if e<2 else 1.); S.put(('bambe' if e<5.2 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
+    return S
+def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None): return grove(ring,z,lanes,step,seed,h),None,([pt('bamboogrove',*name)] if name else [])
+def fenceunit(m,R):
+    """half a metre of the fence: two slanted poles that cross near the top, a pair of rails lying in the fork, a rail below, twine at the crossing"""
+    for s in(-1,1): a,b=np.array([-.27*s,.018*s,-.03]),np.array([.115*s,.018*s,.72+R.uniform(-.03,.04)]); pole(m,a,b,.021,R)
+    for y,z,r in((.034,.545,.022),(-.034,.56,.020),(.05,.21,.019)): pole(m,(-.27,y,z+R.normal()*.008),(.27,y,z+R.normal()*.008),r,R,cap=False)
+    box(m,(0,0,.52),(.055,.115,.075),0,I['bogwood'])
+def pole(m,a,b,r,R,k=5,cap=True,mat='bamboopole'):
+    a,b=np.asarray(a,float),np.asarray(b,float); d=b-a; L=np.linalg.norm(d); d/=L; u=unit(np.cross(d,[0,1.,0] if abs(d[1])<.9 else [1.,0,0])); w=np.cross(d,u); t=np.arange(k+1)/k*2*np.pi; o=np.cos(t)[:,None]*u*r+np.sin(t)[:,None]*w*r; c=R.uniform(0,9); grid(m,np.stack([a+o,b+o]),I[mat],np.stack([np.c_[t*.05,np.full(k+1,c)],np.c_[t*.05,np.full(k+1,c+L)]]),smooth=True,rnd=R.random())
+    if cap: m.add(b+o[:-1]*.98,[list(range(k))],None,I['bamboopole'],.95)
+def fence(S,w,u0,u1,v,R,pitch=.54,gaps=()):
+    for i in range(4):
+        if f'bfence{i}' not in S.lib: m=M(); fenceunit(m,np.random.default_rng(60+i)); S.lib[f'bfence{i}']=('m',m)
+    n=max(1,int(round((u1-u0)/pitch)))
+    for i in range(n):
+        u=u0+(i+.5)*(u1-u0)/n
+        if any(a<u<b for a,b in gaps): continue
+        a,b=w.at(u-.27,v),w.at(u+.27,v); d=b-a; l=np.linalg.norm(d[:2]); S.put(f'bfence{R.integers(4)}',[T(tuple((a+b)/2),rz=np.arctan2(d[1],d[0]),s=(max(l/.54,.2),1,R.uniform(.94,1.06)))])
+def walk(g,w,u0,u1,half,mat='pavesand',step=1.2,crown=.05,up=.05):
+    """surface of a path, a little higher along its middle"""
+    U=np.linspace(u0,u1,max(2,int((u1-u0)/step)+1)); V=np.linspace(-half,half,7); P=np.array([[w.at(u,v,up+crown*(1-(v/half)**2)-(.10 if abs(v)>half-1e-6 else 0)) for v in V] for u in U]); grid(g,P,I[mat],np.stack([np.repeat(U[:,None],7,1),np.repeat(V[None],len(U),0)],2),smooth=True,flip=True)
+def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),avoid=()):
+    """a stretch of the path through the grove between two lines of fence"""
+    S=H.Scene(); g=S.g('b'); w=Way(line); R=np.random.default_rng(seed); walk(g,w,u0,u1,half+.25,step=3. if lite else 1.1); leaffall(g,w,u0,u1,half+.75,deep,lite,seed,ends,.98)
+    if lite: clumps(S)
+    else: culms(S); fence(S,w,u0,u1,half+.28,R); fence(S,w,u0,u1,-half-.28,R)
+    st=2.6 if lite else .74; q=np.asarray(line,float); rows=np.arange(half+(1.9 if lite else .78),deep,st); P=[]
+    for s in(1,-1):
+        for v in rows:
+            for u in np.arange(u0+st*.5,u1,st): P.append((u+R.uniform(-.46,.46)*st,s*(v+R.uniform(-.42,.42)*st),v))
+    P=np.array(P); P=P[lite or R.random(len(P))<np.interp(P[:,2],[half,half+1.5,deep],[.80,.86,.70])] if not lite else P; C=np.array([w.at(u,v) for u,v,_ in P]); d=_apart(q,C[:,0],C[:,1]); k=d>half+(1.5 if lite else .52)
+    if ring is not None: k&=_inside(ring,C[:,0],C[:,1])>(.9 if lite else .3)
+    for l,a in avoid: k&=_apart(np.asarray(l,float),C[:,0],C[:,1])>a
+    for (u,v,_),c,e in zip(P[k],C[k],d[k]):
+        o=w.at(u,0)-c; a=np.arctan2(o[1],o[0]); a+=R.normal()*.75 if e<half+4 else R.uniform(-3.14,3.14); s=R.uniform(.86,1.12)
+        if lite: S.put(f'bambe{R.integers(3)}',[T((c[0],c[1],c[2]-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
+        else: S.put(f'bambn{R.integers(6)}' if e<half+3.4 else f'bambl{R.integers(4)}',[T((c[0],c[1],c[2]-.05),rz=a,s=(s,s,s))])
+    return S
+def lane_(line,u0,u1,half=1.55,deep=12.,ring=None,seed=5,ends=(0,0),avoid=(),label=True):
+    w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
+# ------------------------------------------------------------------ flowers
+def mumlib(S,lite):
+    """a metre of a mounded row of chrysanthemums: a dark leafy mound all but hidden by small flowers"""
+    for c in('y','w','p'):
+        for v in range(1 if lite else 3):
+            R=np.random.default_rng(400+v+ord(c)); m=M(); n=26 if lite else 120
+            a=np.linspace(0,np.pi,7); P=np.array([[(x,np.cos(t)*.50,.05+np.sin(t)**.8*.50) for t in a] for x in(-.56,0,.56)]); grid(m,P,I['duff'],smooth=True,rnd=.2)
+            for i in range(n):
+                t=R.uniform(.05,.95)*np.pi; x=R.uniform(-.56,.56); k=1+.07*np.sin(x*9+v*2)+R.normal()*.045; o=np.array([0,np.cos(t),np.sin(t)]); p=np.array([x,np.cos(t)*.56*k,.03+np.sin(t)**.8*.56*k]); d=unit(o+R.normal(size=3)*.35); u=unit(np.cross(d,(1.,.3,.2))); w=np.cross(d,u); s=(.25 if lite else .135)*R.uniform(.8,1.2); m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['bloom'+c],R.random())
+                if i%3==0: p=p-o*.03; s*=.8; m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['boxsprig'],R.random())
+            S.lib[f'mum{c}{v}']=('m',m)
+def mums(rows,lite=False,seed=4):
+    """rows: [colour, x0, y0, z0, x1, y1, z1]"""
+    S=H.Scene(); mumlib(S,lite); R=np.random.default_rng(seed)
+    for c,*q in rows:
+        a,b=np.array(q[:3],float),np.array(q[3:],float); d=b-a; L=np.linalg.norm(d); n=max(1,int(L/1.02)); t=np.arctan2(d[1],d[0])
+        for i in range(n): p=a+d*(i+.5)/n; k=R.uniform(.86,1.14); S.put(f'mum{c}{0 if lite else R.integers(3)}',[T(tuple(p+[0,0,-.03]),rz=t+(np.pi if R.random()<.5 else 0)+R.normal()*.03,s=(1,k,k*R.uniform(.92,1.08)))])
+    return S
+def mums_(rows,seed=4,label=True): q=np.array(rows[len(rows)//2][1:],float); c=(q[:3]+q[3:])/2; return mums(rows,True,seed),mums(rows,False,seed),([pt('mumfield',c[0],c[1],c[2]+.7)] if label else [])
+def heights(z,X,Y):
+    """ground height at points from samples [x, y, height]"""
+    from scipy.interpolate import griddata; z=np.asarray(z,float); a=griddata(z[:,:2],z[:,2],(X,Y),'linear'); b=griddata(z[:,:2],z[:,2],(X,Y),'nearest'); return np.where(np.isfinite(a),a,b)
+def poppies(ring,z,pitch=1.06,lite=False,seed=6):
+    """a meadow of poppies inside an outline"""
+    S=H.Scene(); R=np.random.default_rng(seed); q=np.asarray(ring,float); (x0,y0),(x1,y1)=q.min(0),q.max(0); X,Y=[a.ravel() for a in np.meshgrid(np.arange(x0,x1,pitch),np.arange(y0,y1,pitch))]; X=X+R.uniform(-.3,.3,len(X)); Y=Y+R.uniform(-.3,.3,len(Y)); w=_inside(q,X,Y)>.3; spots=np.c_[X[w],Y[w],heights(z,X[w],Y[w])]
+    for v in range(2 if lite else 4):
+        m=M(); r=np.random.default_rng(70+v)
+        for i in range(10 if lite else 34): a=r.random()*6.28; b=np.append(r.uniform(-.62,.62,2),-.04); h=r.uniform(.22,.46); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*(.07 if lite else .030); c=b+o*h*.35+[0,0,h]; m.add([b-k,b+k,c+k*.5,c-k*.5],[[0,1,2,3]],[[(0,0),(.1,0),(.1,1),(0,1)]],I['culm'],r.uniform(.1,.9))
+        for i in range(3 if lite else 7):
+            b=np.append(r.uniform(-.6,.6,2),0); h=r.uniform(.46,.72); c=b+[*r.normal(size=2)*.05,h]
+            if not lite: rod(m,b,c,.004,'culm',3)
+            for j in range(1 if lite else 4): a=j*1.571+r.random()*.3; o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*.045; s=.062; e=c+o*s+[0,0,.030]; m.add([c,c+o*s*.55-k,e,c+o*s*.55+k] if not lite else [c+[-.09,-.09,0],c+[.09,-.09,0],c+[.09,.09,0],c+[-.09,.09,0]],[[0,1,2,3]],None,I['postred'],r.uniform(.3,1.))
+        S.lib[f'poppy{v}']=('m',m)
+    for x,y,z in spots: S.put(f'poppy{R.integers(2 if lite else 4)}',[T((x,y,z),rz=R.uniform(0,6.28),s=R.uniform(.85,1.2))])
+    return S
+def poppies_(ring,z,pitch=1.06,seed=6,at=(0,0)): return poppies(ring,z,pitch,True,seed),poppies(ring,z,pitch,False,seed),[pt('poppyfield',*at,float(heights(z,np.array([at[0]]),np.array([at[1]]))[0])+.6)]
+# ------------------------------------------------------------------ stream
+def steps(path,seed=8,gap=1.02):
+    """stepping stones: flat slabs a stride apart"""
+    S=H.Scene(); g=S.g('b'); w=Way(path); R=np.random.default_rng(seed)
+    for u in np.arange(.4,w.L,gap):
+        p=w.at(u); q=w.at(u+.1)-p; t=np.arctan2(q[1],q[0]); l,b,h=R.uniform(.66,.80),R.uniform(1.0,1.35),R.uniform(.34,.44); a=np.arange(8)/8*2*np.pi+.39; e=np.c_[np.sign(np.cos(a))*np.abs(np.cos(a))**.35*l/2,np.sign(np.sin(a))*np.abs(np.sin(a))**.35*b/2]*R.uniform(.93,1.05,(8,1)); W=T(tuple(p),rz=t+R.normal()*.05)
+        for k,(s0,z0,s1,z1) in enumerate(((1.04,-.3,1.02,h*.8),(1.02,h*.8,.94,h))): P=np.stack([np.c_[e*s0,np.full(8,z0)],np.c_[e*s1,np.full(8,z1)]]); P=np.concatenate([P,P[:,:1]],1); grid(g,P@W[:3,:3].T+W[:3,3],I['oldgranite'],smooth=False)
+        g.add(np.c_[e*.94,np.full(8,h)]@W[:3,:3].T+W[:3,3],[list(range(8))],None,I['oldgranite'])
+    return S,None,[pt('steppingstones',*w.at(w.L/2)[:2],w.at(w.L/2)[2]+.5)]
+# ------------------------------------------------------------------ signs, tower
+def hangul(g,c,x,z,e,y,mat,t=.05):
+    """one raised Korean letter e high; letters that end in a letter the shared table leaves out are put together here"""
+    from prison import syllable, JAMO
+    P=[(x0+(x1-x0)*p,z0+(z1-z0)*q,x0+(x1-x0)*r,z0+(z1-z0)*t_) for k,(x0,z0,x1,z1) in(('ㅅ',(.12,.70,.88,1)),('ㅜ',(0,.38,1,.68)),('ㅍ',(.12,0,.88,.32))) for p,q,r,t_ in JAMO[k]] if c=='숲' else syllable(c)
+    for s in P: p,q=(np.array(s).reshape(2,2)-.5)*e+[x,z]; L=np.linalg.norm(q-p); u=(q-p)/L; box(g,(0,0,0),(L+t*.8,.05,t),0,I[mat],.5,T=frame(((p+q)[0]/2,y,(p+q)[1]/2),(u[0],0,u[1]),(0,1,0),(-u[1],0,u[0])))
+def signarch(text='십리대숲 은하수길',w=4.5,h=3.05):
+    """thin green frame over the mouth of the path with white letters along its top, a round map sign and two boards"""
+    S=H.Scene(); g=S.g('b')
+    for s in(-1,1): box(g,(s*w/2,0,h/2),(.11,.11,h),0,I['postgreen']); box(g,(s*w/2,0,.02),(.3,.3,.05),0,I['metal'])
+    X=np.linspace(-w/2,w/2,13); top=lambda x:h+.16*(1-(2*x/w)**2)
+    for a,b in zip(X[:-1],X[1:]): rod(g,(a,0,top(a)),(b,0,top(b)),.032,'postgreen',5)
+    k=text.replace(' ','  '); n=len(k); [hangul(g,c,(j-(n-1)/2)*.24,top((j-(n-1)/2)*.24)+.19,.27,-.03,'cleanwhite') for j,c in enumerate(k) if c!=' ']
+    c=(-w/2-1.5,-.35); a=np.linspace(0,2*np.pi,25); ring_=np.stack([np.c_[c[0]+np.cos(a)*r,np.full(25,c[1]+y),1.12+np.sin(a)*r] for r,y in((.93,-.07),(1.02,-.07),(1.02,.07),(.93,.07),(.93,-.07))]); grid(g,ring_,I['zincsteel'],smooth=False)
+    b=np.linspace(0,2*np.pi,24,endpoint=False); extrude(g,np.c_[np.cos(b)*.80,np.sin(b)*.80],.05,I['sunsetpaint'],T=T((c[0],c[1],1.12))); box(g,(c[0],c[1],.06),(1.1,.5,.16),0,I['stone']); box(g,(c[0]-.1,c[1]-.032,1.22),(1.0,.012,.34),0,I['cleanwhite']); box(g,(c[0]+.1,c[1]-.032,.80),(.8,.012,.18),0,I['cleanwhite'])
+    for x,y,bw,bh,z,m_ in((-w/2+.95,.45,.72,1.0,1.55,'postgreen'),(w/2+.9,.35,.82,.52,1.25,'cleanwhite')): box(g,(x,y,z/2),(.07,.07,z),0,I['metal']); box(g,(x,y-.05,z),(bw,.04,bh),0,I[m_]); box(g,(x,y-.073,z-.04),(bw*.84,.01,bh*.66),0,I['cleanwhite' if m_=='postgreen' else 'jadepaint'])
+    return S,None,[pt('signarch',0,-.1,h+.2)]
+def band(g,a,z0,b,z1,mat,flip=False):
+    """wall between two outlines of the same number of points"""
+    P=np.stack([np.c_[a,np.full(len(a),z0)],np.c_[b,np.full(len(b),z1)]]); grid(g,np.concatenate([P,P[:,:1]],1),I[mat],smooth=False,flip=flip)
+def slab(g,q,z0,z1,mat,top=None):
+    band(g,q,z0,q,z1,mat); n=len(q); g.add(np.c_[q,np.full(n,z1)],[list(range(n))],None,I[top or mat],.5); g.add(np.c_[q,np.full(n,z0)],[list(range(n))[::-1]],None,I[mat],.5)
+def shape(x0,x1,d,n=18):
+    """outline that is flat on the land side and round towards the river"""
+    t=np.linspace(-np.pi/2,np.pi/2,n); k=x1-max(0.,x1-d*.9); c=np.c_[x1-k+k*np.cos(t)**.62,np.sign(np.sin(t))*np.abs(np.sin(t))**.72*d]; return np.r_[[(x0,-d)],c,[(x0,d)]]
+def intaketower():
+    """lookout made from a water intake: a white pier in the river, floors that lean outwards, a green glass gallery, an open deck under a blue disc and a tall slanted wall on the land side, with a footbridge to the bank. z=0 is the water"""
+    S=H.Scene(); g=S.g('b'); W,Gl='cleanwhite','tealglass'
+    slab(g,shape(-3.4,3.5,3.0),-3.,6.5,W); slab(g,shape(-7.2,6.1,5.6),6.5,8.2,W,'plazastone'); rail=lambda q,z,h,m_=Gl:band(g,q*.985,z,q*.985,z+h,m_)
+    slab(g,shape(-5.,4.7,4.2),8.2,10.5,Gl); rail(shape(-4.9,5.9,5.3),8.2,1.05); a=shape(-5.,5.2,4.7); b=shape(-5.2,5.75,5.1); c=shape(-5.3,6.0,5.3); d=shape(-5.7,7.0,6.1)
+    for t in np.arange(-3.6,4.4,1.6): box(g,(t,-4.32,9.35),(.16,.16,2.3),0,I[W])
+    slab(g,a,10.5,12.3,W); band(g,a*.985,12.3,b*.975,13.4,Gl); slab(g,b,13.4,15.0,W)
+    for t in np.linspace(-4.4,3.,7): box(g,(t,-4.78,12.85),(.5,.14,1.1),0,I[W])
+    band(g,c,15.0,d,18.3,Gl); slab(g,d*1.01,18.3,18.55,W,'plazastone'); band(g,d,18.55,d*1.01,19.65,Gl)
+    for i in range(1,len(c)-1,2): rod(g,(*c[i]*1.004,15.),(*d[i]*1.004,18.3),.055,W,4)
+    for i in range(1,len(d)-1,3): box(g,(*d[i]*.80,20.1),(.34,.34,3.2),0,I[W])
+    slab(g,shape(-4.6,2.4,3.2),18.55,21.4,W); r=shape(-5.6,7.2,6.2); slab(g,r,21.7,22.05,'skypaint'); slab(g,r*.93,21.45,21.7,W)
+    q=np.array([(-7.5,6.5),(-4.9,6.5),(-4.7,15.),(-5.2,20.),(-2.2,22.7),(-7.1,24.1)]); extrude(g,q,9.6,I[W]); extrude(g,np.array([(-7.2,24.15),(-2.1,22.72),(-2.1,22.95),(-7.2,24.4)]),9.8,I['honeypanel'])
+    for z in(10.2,13.2,16.3,19.): extrude(g,np.array([(-6.9,z),(-6.3,z),(-6.3,z+.6),(-6.9,z+.6)]),9.66,I['iron'])
+    box(g,(-13.3,0,7.35),(12.4,3.2,1.5),0,I[W]); [box(g,(-13.3,s*1.55,8.65),(12.4,.14,1.1),0,I[W]) for s in(-1,1)]
+    for x in(-13.0,-18.4): [box(g,(x+s*1.05,t*1.2,3.1),(.42,.42,7.2),0,I[W]) for s in(-1,1) for t in(-1,1)]; [box(g,(x,t*1.2,z),(2.5,.36,.40),0,I[W]) for t in(-1,1) for z in(1.0,4.0)]
+    for x in np.arange(-17.,-8.,2.7): [box(g,(x,s*1.4,10.1),(.16,.16,2.9),0,I[W]) for s in(-1,1)]
+    [box(g,(-12.9,s*1.4,11.1),(11.,.12,.16),0,I['metal']) for s in(-1,1)]
+    return S,None,[pt('lookout',0,-6.,17.)]
+MAKE=dict(bamboogrove=grove_,bamboolane=lane_,mumfield=mums_,poppyfield=poppies_,streamstones=steps,signarch=signarch,intaketower=intaketower)
