@@ -42,7 +42,7 @@ def bay(kind,b,n,fh,lite,c,seed=0):
                 q(x-w/2,x+w/2,z+fh*.18,z+fh*.84,-.03 if lite else -.02,glaz,r.uniform(.2,.9))
                 if not lite: [q(x+s*w/2-.05,x+s*w/2+.05,z+fh*.18,z+fh*.84,-.05,'seamgrey') for s in(-1,1)]; q(x-w/2,x+w/2,z+fh*.50,z+fh*.53,-.05,'seamgrey')
             if not lite: q(0,b,z-.025,z+.025,-.015,'sheetgrey')
-        if seed%3==0: x=b*r.uniform(.2,.8); z=H_*r.uniform(.05,.7); bump(m,E4,x-.16,x+.16,z,z+fh*r.integers(3,6),.5,('boomyellow','rosepaint','yellow')[seed%2+(seed%5==0)],cap=True)
+        if seed==3: x=b*r.uniform(.2,.8); bump(m,E4,x-.14,x+.14,H_*.02,H_*.02+fh*4,.5,'boomyellow',cap=True)
     elif kind=='slots':      # blank wall with one column of small windows
         q(0,b,0,H_,0,wall)
         for i in range(n):
@@ -92,8 +92,8 @@ def tower(ring,n,kind='ribbon',fh=3.8,base=6.,bay_w=4.5,wall='limewash',glass='d
         R=np.array(Polygon(P).minimum_rotated_rectangle.exterior.coords)[:4]; c=A_(Polygon(P).representative_point().coords[0])*.4+R.mean(0)*.6; u,v_=R[1]-R[0],R[2]-R[1]; a=np.arctan2(u[1],u[0]); w,d=np.hypot(*u)*plant[0],np.hypot(*v_)*plant[0]; W=T((*c,0),rz=a); bx(g,(0,0,top+plant[1]/2),(w,d,plant[1]),'sheetgrey',W); r=np.random.default_rng(len(q)+n); [bx(g,(x,y,top+1.1),(r.uniform(1.6,3.4),r.uniform(1.4,2.6),2.1),'zincsteel',W) for x,y in((-w*.72,d*.3),(w*.70,-d*.3),(w*.1,d*.72),(-w*.3,-d*.72)) if not lite and Polygon(P).buffer(-2.).contains(__import__('shapely.geometry',fromlist=['Point']).Point(*(W@A_([x,y,0,1]))[:2]))]
     side=lambda i:(lambda a,b:(frame((*a,0),(*((b-a)/np.hypot(*(b-a))),0),(-(b-a)[1]/np.hypot(*(b-a)),(b-a)[0]/np.hypot(*(b-a)),0),(0,0,1)),float(np.hypot(*(b-a)))))(q[i],q[(i+1)%m_])
     if screen: i,x0,x1,a,b=screen; W,L=side(int(i)); bump(g,W,x0-.5,x1+.5,a-.5,b+.5,1.2,'bluepaint'); quad(g,W,(x0,-1.22,a),(x1,-1.22,a),(x1,-1.22,b),(x0,-1.22,b),'blackstone')
-    if sign and not lite:     # letters one above the other on a side: [side, along, height of the lowest, letter size, text, colour]
-        i,x,z,e,text,mat=sign; W,L=side(int(i)); [word(g,W,t,x,z+(len(text)-1-j)*e*1.15,e,mat,.17,.12,y=-.05) for j,t in enumerate(text)]
+    if sign and not lite:     # letters one above the other on a side: [side, along, height of the lowest, letter size, text, colour, distance from one to the next]
+        i,x,z,e,text,mat,step=sign; W,L=side(int(i)); x=x if x>=0 else L+x; [word(g,W,t,x,z+(len(text)-1-j)*step,e,mat,.17,.12,y=-.05) for j,t in enumerate(text)]
     return S
 def tower_(**k): k['ring']=tidy(k['ring']); return tower(lite=True,**k),tower(**k),[]
 # ------------------------------------------------------------------ two fronts that repeat nothing
@@ -101,13 +101,13 @@ def steppedfront(w=36.,d=52.,n=18,fh=4.1,base=8.,seed=3,lite=False):
     """block of pale bands that reach different distances into a wall of green and gold glass, a tall plain band at the head"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); top=base+n*fh
     for i,(x,y,dx,dy,L) in enumerate([(-w/2,-d/2,1,0,w),(w/2,-d/2,0,1,d),(w/2,d/2,-1,0,w),(-w/2,d/2,0,-1,d)]):
-        W=frame((x,y,0),(dx,dy,0),(-dy,dx,0),(0,0,1)); quad(g,W,(0,0,base),(L,0,base),(L,0,top),(0,0,top),'aquaglass'); quad(g,W,(0,.4,-.6),(L,.4,-.6),(L,.4,base),(0,.4,base),'deepglass'); bump(g,W,0,L,base-1.,base,.4,'precast',.4); bump(g,W,0,L,top,top+6.2,.25,'precast')
-        [bump(g,W,a-.5,a+.5,-.6,base-1.,.1,'precast',.4) for a in np.linspace(.5,L-.5,7)]
+        W=frame((x,y,0),(dx,dy,0),(-dy,dx,0),(0,0,1)); quad(g,W,(0,0,base),(L,0,base),(L,0,top),(0,0,top),'aquaglass'); quad(g,W,(0,.4,-.6),(L,.4,-.6),(L,.4,base),(0,.4,base),'deepglass'); bump(g,W,0,L,base-1.,base,.4,'limewash',.4); bump(g,W,0,L,top,top+6.2,.25,'limewash')
+        [bump(g,W,a-.5,a+.5,-.6,base-1.,.1,'limewash',.4) for a in np.linspace(.5,L-.5,7)]
         if not lite: [quad(g,W,(0,-.03,base+k*fh/3-.04),(L,-.03,base+k*fh/3-.04),(L,-.03,base+k*fh/3+.04),(0,-.03,base+k*fh/3+.04),'seamgrey') for k in range(1,3*n)]; [quad(g,W,(a-.04,-.03,base),(a+.04,-.03,base),(a+.04,-.03,top),(a-.04,-.03,top),'seamgrey') for a in np.linspace(0,L,int(L/1.6)+1)]
         for k in range(n):
             for h,t in((0,.0),(.5,.5)):
-                e=L*(.26+.06*np.sin(k*.8)+r.uniform(-.05,.05)) if i%2 else L*(.5+r.uniform(-.04,.04)); z=base+(k+h)*fh; lo,hi=z+fh*.10,z+fh*.36; (quad(g,W,(0,-.35,lo),(e,-.35,lo),(e,-.35,hi),(0,-.35,hi),'precast') if lite else bump(g,W,0,e,lo,hi,.38,'precast')); 
-                if i==0: e=L*.3; bump(g,W,L-e,L,lo,hi,.38,'precast')
+                e=L*(.26+.06*np.sin(k*.8)+r.uniform(-.05,.05)) if i%2 else L*(.5+r.uniform(-.04,.04)); z=base+(k+h)*fh; lo,hi=z+fh*.10,z+fh*.36; (quad(g,W,(0,-.35,lo),(e,-.35,lo),(e,-.35,hi),(0,-.35,hi),'limewash') if lite else bump(g,W,0,e,lo,hi,.38,'limewash')); 
+                if i==0: e=L*.3; bump(g,W,L-e,L,lo,hi,.38,'limewash')
     quad(g,E4,(-w/2,-d/2,top+5.6),(w/2,-d/2,top+5.6),(w/2,d/2,top+5.6),(-w/2,d/2,top+5.6),'sheetgrey'); bx(g,(0,0,top+7.5),(w*.45,d*.4,4.),'sheetgrey')
     return S
 MAKE=dict(outlinetower=tower_,steppedfront=lambda **k:(steppedfront(lite=True,**k),steppedfront(**k),[]))
