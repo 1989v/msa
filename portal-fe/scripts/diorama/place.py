@@ -126,6 +126,7 @@ def finish(S,v):
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
     if v.get('leaf')=='jade': m.update(door_leaf='jadeleaf',door_leafs='jadeleaf',door_trans='jadetrans')
     if v.get('wood')=='new': m.update(plank='pine',pinewall='plaster')
+    if v.get('wood')=='fresh': m.update(pine='freshpine',plank='freshpine',pinewall='limewash')
     if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
     if v.get('bracket')=='green': m.update(arm_s='cap',arm_l='cap',armund='green',armtop='cap',pyeong='green',pobyeok='wedge')

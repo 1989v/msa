@@ -134,10 +134,10 @@ def plumegrove(ring,net,tall,at=(0,0),edge=None,seed=7):
     def make(fine):
         S=H.Scene(); G,Q=Ground(net,at),Ground(tall,at); R=np.random.default_rng(seed); q=np.asarray(ring,float); l=np.asarray(edge,float); x0,y0=q.min(0); x1,y1=q.max(0)
         for v in range(5):
-            r_=np.random.default_rng(70+v); ft=(.18,.24,.21,.27,.15)[v]
+            r_=np.random.default_rng(70+v); ft=(.23,.29,.26,.31,.21)[v]
             if fine:
                 for name,n,z in(('bplume',200,.070),('bplumb',105,.095)): m=M(); plume(m,r_,r_.uniform(.9,1.1)*6.,n,z,foot=ft,tuft=2. if n>150 else 4.,mix=.72); S.lib[f'{name}{v}']=('m',m)
-            else: m=M(); [plume(m,r_,r_.uniform(.82,1.1)*6.,24,.17,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),tuft=6.) for i in range(3)]; S.lib[f'bplumes{v}']=('m',m)
+            else: m=M(); [plume(m,r_,r_.uniform(.82,1.1)*6.,24,.17,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),foot=.28,tuft=6.) for i in range(3)]; S.lib[f'bplumes{v}']=('m',m)
         def ground(x,y):
             d=_apart(l,np.ravel(x),np.ravel(y)).reshape(np.shape(x)); i=np.argmin(np.hypot(np.ravel(x)[:,None]-l[:,0],np.ravel(y)[:,None]-l[:,1]),1); t=l[i,2].reshape(np.shape(x)); z=G(x,y); return np.maximum(z,t+(z-t)*ease(d/12.))
         e=.5 if fine else 1.; X,Y=np.meshgrid(np.arange(x0,x1,e),np.arange(y0,y1,e)); X=(X+R.uniform(-.45,.45,X.shape)*e).ravel(); Y=(Y+R.uniform(-.45,.45,Y.shape)*e).ravel(); d=_inside(q,X,Y); t=_apart(l,X,Y); h=Q(X,Y)*(.80+.34*G.wave(X,Y,9.)+R.normal(size=len(X))*.07); gap=np.interp(t,[0,3,12],[.66,1.05,1.45])*np.clip(h/6.,.7,1.6)*(1. if fine else 1.55); w=(d>.25)&(h>1.)&(R.random(len(X))<(e/gap)**2); X,Y,h,t=X[w],Y[w],h[w],t[w]; Z=ground(X,Y)
@@ -187,27 +187,27 @@ def planksteps(path,w=14.,n=30,mat='agedwood'):
     for s in(-1,1):   # the sides are closed by low stone walls
         q=np.array([(-.5,A[2]-1.2),(L+.4,A[2]-1.2),(L+.4,B[2]+.16),(-.5,A[2]+.34)]); extrude(g,q,.36,I['palegranite'],T=W@frame((s*(w/2+.20),0,0),(0,1,0),(-1,0,0),(0,0,1)),rnd=.5)
     return S,None,[pt('planksteps',*((A+B)/2)[:2],(A+B)[2]/2+.3)]
-def crazywall(S,key,l,h,seed,mats=('creamstone','palestone','rawgranite','creamstone','oldgranite'),size=.30,deep=.07):
+def crazywall(S,key,l,h,seed,mats=('creamstone','palestone','palestone','creamstone','rawgranite','oldgranite'),size=.27,deep=.07,soft=True):
     """a panel of roughly broken stones fitted together, every one a little different in depth and tone; its face lies at y=0 and looks to -y"""
     from scipy.spatial import Voronoi
     from shapely.geometry import Polygon,box as rect
-    m=M(); R=np.random.default_rng(seed); nx,nz=int(l/size/1.25),int(h/size*1.12); P=np.array([((i+.5*(j%2)+R.uniform(-.34,.34))*l/nx,(j+.5+R.uniform(-.32,.32))*h/nz) for j in range(-1,nz+1) for i in range(nx)]); P=np.r_[P-[l,0],P,P+[l,0],[(-9*l,-9),(9*l,-9),(0,40)]]; V=Voronoi(P); box_=rect(-.3,-.05,l+.3,h)
+    m=M(); R=np.random.default_rng(seed); nx,nz=int(l/size/1.06),int(h/size*1.34); P=np.array([((i+.5*(j%2)+R.uniform(-.40,.40))*l/nx,(j+.5+R.uniform(-.34,.34))*h/nz) for j in range(-1,nz+1) for i in range(nx)]); P=np.r_[P-[l,0],P,P+[l,0],[(-9*l,-9),(9*l,-9),(0,40)]]; V=Voronoi(P); box_=rect(-.3,-.05,l+.3,h)
     for k,i in enumerate(V.point_region):
         f=V.regions[i]
         if -1 in f or not f or not 0<=P[k,0]<l: continue
         q=Polygon(V.vertices[f]).intersection(box_)
         if q.is_empty or q.area<.008: continue
-        a=q.buffer(-.016,join_style=2); b=q.buffer(-.055,join_style=2)
+        a=q.buffer(-.045).buffer(.038,quad_segs=1) if soft else q.buffer(-.012,join_style=2); b=a.buffer(-.03,join_style=2); a=a.simplify(.006)   # knocked-off corners
         if a.is_empty or b.is_empty or b.geom_type!='Polygon' or a.geom_type!='Polygon': continue
         A=np.array(a.exterior.coords)[:-1]; A=A if area(A)>0 else A[::-1]; n=len(A); c=A.mean(0); e=deep*R.uniform(.35,1.3); r=R.random(); mt=I[mats[R.integers(len(mats))]]; B=c+(A-c)*.80; tilt=R.normal(size=2)*.05; yb=-e-(B-c)@tilt
         v=np.r_[np.c_[A[:,0],np.full(n,.03),A[:,1]],np.c_[c+(A-c)*.97,][:,[0]].repeat(1,1).reshape(-1,1)*0+np.c_[(c+(A-c)*.96)[:,0],np.full(n,-e*.55),(c+(A-c)*.96)[:,1]],np.c_[B[:,0],yb,B[:,1]]]
         m.add(v,[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]+[[n+i,n+(i+1)%n,2*n+(i+1)%n,2*n+i] for i in range(n)]+[list(range(2*n,3*n))],None,mt,r)
-    m.add(np.array([(0,0,-.05),(l,0,-.05),(l,0,h-.03),(0,0,h-.03)]),[[0,1,2,3]],None,I['umber'],.3); S.lib[key]=('m',m)
+    m.add(np.array([(0,0,-.05),(l,0,-.05),(l,0,h-.03),(0,0,h-.03)]),[[0,1,2,3]],None,I['postdark'],.3); S.lib[key]=('m',m)
 def roadwall(line,h=1.55,back=.55,seats=(),panel=3.6):
     """rough pale stone wall that holds the foot of the grove above the pavement, and seats made of bundled bamboo in front of it. line: [x, y, foot] with the road on its right; seats: metres along it"""
     def make(lite):
         S=H.Scene(); g=S.g('b'); w=Way(line); n=max(1,int(round(w.L/panel))); R=np.random.default_rng(6); k=4
-        for i in range(k): crazywall(S,f'crazy{i}',panel,h,20+i,size=.44 if lite else .29)
+        for i in range(k): crazywall(S,f'crazy{i}',panel,h,20+i,size=.40 if lite else .27,soft=not lite)
         for i in range(n):
             a,b=w.at(w.L*i/n),w.at(w.L*(i+1)/n); d=b-a; L=np.linalg.norm(d[:2]); z=min(a[2],b[2]); W=T((a[0],a[1],z),rz=np.arctan2(d[1],d[0])); S.put(f'crazy{R.integers(k)}',[W@T(s=(L/panel,1,1))]); t=[(0,.0),(L,.0),(L,back),(0,back)]; rim=h+.02
             c=np.r_[0,np.sort(R.uniform(.25,L-.25,6 if lite else 9)),L]
