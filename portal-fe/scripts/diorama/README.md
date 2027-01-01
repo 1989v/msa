@@ -105,6 +105,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `container.mjs` | 파일에 담는 순서와 배경을 얼마나 거칠게 담을지 정한다. 읽는 쪽은 `src/pages/place/tour3d/diorama/container.ts` 다 |
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
+| `sayuwon.py` | 산자락 사유정원: `forkhouse`(노출 콘크리트 통로가 두 갈래로 갈라지는 전시 공간), `leantower`(기운 콘크리트 전망탑), `steelhouse`(벼랑 밖으로 유리방을 내민 녹슨 강판 집), `steelway`(연못을 따라 굽은 강판 통로), `sunkcourt`(땅속으로 판 마당과 얕은 못), `pondhall`(못가의 검은 강판 건물), `birdtower`(새집 탑), `foldchapel`(접은 흰 지붕의 작은 예배당), `slabcube`(콘크리트 판을 겹친 상자), `glasscafe`(얇은 지붕의 유리 카페), `raft`(못 위 평상), `foldframe`(접은 강판 정자), `gardenwalls`(강판 흙막이), `entrycourt`(들머리 마당) |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
