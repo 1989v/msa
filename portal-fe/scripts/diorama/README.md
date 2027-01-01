@@ -125,6 +125,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `glasshouse.py` | 큰 유리온실과 정원: `iris_petal`(기운 지붕을 얹은 휜 유리벽 온실), `iris_hall`(온실 사이 둥근 홀), `crescent_hall`(금속 지붕 두 장이 만나는 낮은 건물), `palace_garden`(둥근 섬이 있는 네모 못과 마당), `palace_gate`(한 칸 문과 쪽문), `crossed_pavilion`(지붕이 십자로 만나는 정자), `leaning_pine`(한쪽으로 기운 정원 소나무), `bedding`(한 철 꽃을 무리 지어 심은 꽃밭), `mixed_border`, `floating_leaves`(물에 뜬 잎), `stone_wall`(기와를 얹은 자연석 담), `solarpark`(태양광 지붕 주차장) |
 | `lakeside.py` | 호수공원: `pebble_stage`(조약돌 모양 유리 공연장), `lake_walk`(물 위 산책로), `water_garden`(물에 띄운 풀밭), `open_book`(펼친 책 모양 도서관), `glass_casket` · `silver_hall` · `facet_hall`(유리와 금속 공공 건물), `turf_seats`(잔디 비탈 객석), `water_steps` · `meadowbank`(물가), `play_yard`, `marquees`, `sunshades`, `flag_mast` |
 | `aerie.py` | 벼랑 위 전망대와 철교: `skywalk_tower`(나선길이 도는 달걀 모양 골조), `timberwalk`(벼랑 밑 나무 길), `bowtruss` · `greentruss` · `girderbridge`(강을 건너는 다리), `limestone` · `greycliff`(석회암 벼랑), `ledgeshore`(바위 물가), `railbank` |
+| `chinatown.py` `chinastreet.py` `chinahill.py` `chinamuseum.py` | 차이나타운: 채색한 패루 세 가지(`street_gate` `hill_gate` `dragon_gate`), 지도 외곽선을 따라 세우는 가게 줄(`chinahouses`: 1층 가게 모양, 위층 벽, 한자 간판을 건물마다 고른다)과 이름 있는 식당, 등불 가로등, 계단길과 삼국지 그림 벽, 회색 벽돌 박물관, 문화관, 역 건물 |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
@@ -138,7 +139,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `low` | `[동, 북, 반지름, 최대 높이]` 안의 높이 없는 건물을 낮게 둔다. `true` 면 전체 |
 | `thin` | 빛을 들이는 재질 이름. 얇은 막 지붕이나 그물이 빛 굽기에서 아래를 어둡게 가리지 않는다 |
 | `skip` `extra` | 빼는 건물과 길과 담장, 지도에 없는 건물 |
-| `hillside` | 비탈 마을. `{z, near, parapet, as, not, max, walls, sheets, flat}`. `z`(원이나 다각형) 안의 외곽선마다 문, 창, 지붕, 옥상이 있는 집을 세우고, `near` 안에서는 창틀, 난간, 계단, 전봇대까지 만든다. `parapet` 은 노란 난간벽을 세울 길의 OSM 번호, `as` 는 층수와 모양을 정해 둔 건물(`{번호: [층수, 지붕 + 지붕 색*8 + 벽 색*128]}`)이다. 지도에 집이 없는 마을은 `lots`(원)를 적는다. 길 양옆과 그 뒤에 집터를 어림해 채우고, `near` 안의 집 크기는 `small` 배로 줄이고, `open`(원)은 비우고, `cap`(`[동, 북, 반지름, 층수]`)은 층수를 막는다. `murals` 는 `{ways, h}` 로 적은 길의 높은 쪽에 색면을 칠한 낮은 옹벽을 세우고, `gallery` 가 `true` 면 집 벽 그림도 늘린다 땅은 풀과 흙이 없는 곳을 콘크리트로 칠한다. 기록은 `village.hillhouse`, 그리기는 `hillside.ts` 가 맡는다. `gable`(원) 안의 집은 흰 벽에 기와 박공을 얹은 집이 된다. 외곽선을 사각형으로 나누어 큰 것을 본채, 나머지를 날개채로 짓고, `timber` 는 목조 뼈대를 드러낼 건물의 OSM 번호, `tower` 는 원뿔 지붕 탑이 붙은 건물(`{번호: [동, 북, 반지름, 층수]}`), `look` 은 색을 아는 건물(`{번호: [벽, 기와]}`)이다. 이때 땅은 집 둘레가 풀밭, 그 밖이 숲이 되고 길가에 막돌 담과 흰 나무 울타리가 선다(`village.gablehouse`, `village.fronts`, `gable.ts`) |
+| `hillside` | 비탈 마을. `{z, near, parapet, as, not, max, walls, sheets, flat}`. `z`(원이나 다각형) 안의 외곽선마다 문, 창, 지붕, 옥상이 있는 집을 세우고, `near` 안에서는 창틀, 난간, 계단, 전봇대까지 만든다. `parapet` 은 노란 난간벽을 세울 길의 OSM 번호, `as` 는 층수와 모양을 정해 둔 건물(`{번호: [층수, 지붕 + 지붕 색*8 + 벽 색*128]}`)이다. 지도에 집이 없는 마을은 `lots`(원)를 적는다. 길 양옆과 그 뒤에 집터를 어림해 채우고, `near` 안의 집 크기는 `small` 배로 줄이고, `open`(원)은 비우고, `cap`(`[동, 북, 반지름, 층수]`)은 층수를 막는다. `murals` 는 `{ways, h}` 로 적은 길의 높은 쪽에 색면을 칠한 낮은 옹벽을 세우고, `gallery` 가 `true` 면 집 벽 그림도 늘린다 땅은 풀과 흙이 없는 곳을 콘크리트로 칠한다. 기록은 `village.hillhouse`, 그리기는 `hillside.ts` 가 맡는다. `gable`(원) 안의 집은 흰 벽에 기와 박공을 얹은 집이 된다. 외곽선을 사각형으로 나누어 큰 것을 본채, 나머지를 날개채로 짓고, `timber` 는 목조 뼈대를 드러낼 건물의 OSM 번호, `tower` 는 원뿔 지붕 탑이 붙은 건물(`{번호: [동, 북, 반지름, 층수]}`), `look` 은 색을 아는 건물(`{번호: [벽, 기와]}`)이다. 이때 땅은 집 둘레가 풀밭, 그 밖이 숲이 되고 길가에 막돌 담과 흰 나무 울타리가 선다(`village.gablehouse`, `village.fronts`, `gable.ts`). `open`(원 `[x,y,r]` 이나 다각형) 안에는 집을 세우지 않는다. 직접 만든 건물의 터와 앞마당을 적는다 |
 | `hill` | `true` 면 지형 자료의 비탈을 다듬지 않고 그대로 쓴다 |
 | `low_suburbs` | `true` 면 상세 구역 밖의 집을 색 지붕을 얹은 낮은 집으로 세운다. 농어촌 마을에 쓴다 |
 | `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
@@ -181,7 +182,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림, W 벽, V 살창). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
 | `corridor` | `true` 면 좁은 외곽선을 짧아도 회랑으로 그린다. `ranges` 의 `to` 는 안쪽이 바라볼 점이다 |
 | `decks` | 높이가 다른 마당. `{ring, z, wall, edges, ledge}` 로 고리와 높이, 축대 모양(`ashlar` 다듬은 돌, `field` 막돌, `framed` 기둥돌 사이 막돌, `none`)을 적는다. 고리는 반시계 방향이고 `edges` 로 변마다 다르게 한다 |
-| `datum` | `true` 면 `level` `pins` `works` 의 높이를 구역 원점의 땅에서 잰 값으로 읽는다. 중심이 다른 두 장소가 한 구역을 함께 쓸 때 적는다 |
+| `datum` | `true` 면 `level` `pins` `works` 의 높이를 구역 원점의 땅에서 잰 값으로 읽는다. 중심이 다른 두 장소가 한 구역을 함께 쓸 때 적는다. 장소가 `hill: true` 로 실제 경사를 쓰면 `"hill"` 로 적는다. `true` 로 두면 고르게 편 땅에서 재어 모형이 떠오른다 |
 | `level` `rise` | 땅을 평평하게 할 곳 `[동, 북, 반지름, 높이]`, 언덕을 더할 곳 |
 | `walls` | 지도에 없는 담장. `{line, h, t, style}` 로 선, 높이, 두께, 종류. 종류는 `land.py` 의 `WALLS` 에 있다(`brick` 은 돌을 얹은 붉은 벽돌담) |
 | `gutters` | 골목 가의 화강석 측구. `{line, w}` 로 적고 경계석은 선의 왼쪽에 선다. 땅의 기울기를 따라간다 |
