@@ -34,13 +34,13 @@ def gold(g,lite):
     for a,b in(((-176.,175.),(-168.,170.)),((-138.,156.),(-130.,157.))): W,l=face(a,b); bump(g,W,0,l,-1,27.,1.6,'cleanwhite')
 def dark(g,lite):
     """hotel and office block of dark glass with a lit band of shops at their foot, standing on white columns to the south"""
-    P=[(344.8,176.1),(366.9,123.9),(338.4,112.),(316.3,164.2)]; block(g,P,24.,126.,'coatedglass',1.5,3.5,'inkmetal',1,'inkmetal',lite=lite,gap=1.5,p=.3); A=ccw(np.array(P)); n=len(A)
+    P=[(344.8,176.1),(366.9,123.9),(338.4,112.),(316.3,164.2)]; block(g,P,24.,126.,'parkdark',1.5,3.5,'inkmetal',1,'inkmetal',lite=lite,gap=1.5,p=.3); A=ccw(np.array(P)); n=len(A)
     for i in range(n):
         W,l=face(A[i],A[(i+1)%n]); south=abs((A[i]+A[(i+1)%n])[1]/2-118)<4
-        if south: glaze(g,W,0,l,9.,24.,'milkglass',1.6,3.,.2); [bump(g,W,0,l,z,z+.8,.5,'panelwhite') for z in(8.6,13.4,18.2,23.4)]; [bump(g,W,x-.5,x+.5,-1,8.6,.2,'cleanwhite') for x in np.linspace(1.,l-1,6)]; glaze(g,W,0,l,-1,8.6,'coatedglass',1.6,4,5.); [bump(g,W,0,l,z,z+1.1,.16,'slatepanel') for z in np.arange(28.,122.,3.5*(3 if lite else 1))]
-        else: glaze(g,W,0,l,-1,24.,'coatedglass',2.,4.); [bump(g,W,0,l,z,z+.5,.35,'slatepanel') for z in(7.,13.,19.,24.)]
+        if south: glaze(g,W,0,l,9.,24.,'milkglass',1.6,3.,.2); [bump(g,W,0,l,z,z+.8,.5,'panelwhite') for z in(8.6,13.4,18.2,23.4)]; [bump(g,W,x-.5,x+.5,-1,8.6,.2,'cleanwhite') for x in np.linspace(1.,l-1,6)]; glaze(g,W,0,l,-1,8.6,'parkdark',1.6,4,5.); [bump(g,W,0,l,z,z+1.1,.16,'slatepanel') for z in np.arange(28.,122.,3.5*(3 if lite else 1))]
+        else: glaze(g,W,0,l,-1,24.,'parkdark',2.,4.); [bump(g,W,0,l,z,z+.5,.35,'slatepanel') for z in(7.,13.,19.,24.)]
     k=int(np.argmax(((A+np.roll(A,-1,0))/2)@np.array([np.cos(np.radians(203.)),np.sin(np.radians(203.))]))); W,l=face(A[k],A[(k+1)%n]); bump(g,W,l*.42,l+.3,52.,66.,1.4,'stormglass')      # glass lounge that stands out of the side towards the tower
-    parapet(g,P,125.6,'inkmetal',2.4,.5); Q=[(397.9,196.2),(414.6,156.1),(383.5,143.3),(366.7,183.4)]; block(g,Q,-1.,130.,'deepglass',1.5,3.6,'slatepanel',1,None,lite=lite); parapet(g,Q,129.6,'inkmetal',2.,.5); block(g,[(368.6,179.),(375.6,162.2),(354.1,153.6),(347.3,170.4)],-1.,30.,'coatedglass',2.,4.,'slatepanel',1,None,lite=lite)
+    parapet(g,P,125.6,'inkmetal',2.4,.5); Q=[(397.9,196.2),(414.6,156.1),(383.5,143.3),(366.7,183.4)]; block(g,Q,-1.,130.,'parkdark',1.5,3.6,'slatepanel',1,None,lite=lite); parapet(g,Q,129.6,'inkmetal',2.,.5); block(g,[(368.6,179.),(375.6,162.2),(354.1,153.6),(347.3,170.4)],-1.,30.,'coatedglass',2.,4.,'slatepanel',1,None,lite=lite)
 def west(g,lite):
     """white hotel slab with rounded ends, the department store beside it and the long low roof of the indoor park with its dome"""
     a=np.radians(-38.); u,v=np.array([np.cos(a),np.sin(a)]),np.array([-np.sin(a),np.cos(a)]); c=np.array((-237.,-116.)); t=np.linspace(0,2*np.pi,13 if lite else 33)[:-1]; P=np.array([c+u*27*np.sign(np.cos(x))*abs(np.cos(x))**.55+v*9.5*np.sign(np.sin(x))*abs(np.sin(x))**.75 for x in t]); P=ccw(P); R=np.r_[P,P[:1]]

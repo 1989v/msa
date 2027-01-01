@@ -12,7 +12,7 @@ from tilemuseum import latin,GLYPH
 from ddpground import centred
 [GLYPH.setdefault(k,v) for k,v in dict(W=(1.06,[[(0,1),(.22,0),(.46,.78),(.70,0),(.92,1)]]),D=(.76,[[(.08,0),(.08,1),(.36,1),(.60,.78),(.66,.5),(.60,.22),(.36,0),(.08,0)]])).items()]
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','tanboard','slabmosaic','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP='stormglass','coatedglass','milkglass','lampglass'
+LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','tanboard','silverpanel','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP='stormglass','coatedglass','milkglass','lampglass'
 AVE=[(-45.2,-50.2),(-36.4,-44.4),(-6.7,-25.6),(.3,-20.2),(-8.,-8.),(-12.,2.),(-14.6,14.),(-16.6,26.),(-17.8,37.3),(-14.8,42.4),(-10,49.6),(-4,57.8),(4.1,65.3),(12.1,72.2),(20.6,77.9),(29,82),(25.9,92.8),(23.3,102.3),(18.8,118.2),(14.4,116.3),(-37.8,93.9),(-45.8,90.5),(-54.7,85.2),(-62.5,78.3),(-70.2,69.4),(-76.4,57.7),(-79.8,47.5),(-81.8,37.2),(-82.8,26.7),(-82.5,20.7),(-81.6,14.7),(-80.2,9.4),(-78.6,4.6),(-76.9,.1),(-74.3,-4.7),(-71.2,-10.3)]
 COURT=[(63.3,96.2),(71.5,98.5),(80.2,98.9),(92.6,97.6),(106.7,93),(120.2,84.8),(132.6,71.8),(137.3,63.8),(139.3,58.6)]
 SOUTH=[(139.3,58.6),(206.6,84.)]; NORTH=[(172.7,185.),(55.7,135.5)]
@@ -42,9 +42,10 @@ def parapet(g,P,z,mat=PALE,h=.9,t=.35):
         k=np.argmin(np.hypot(*(B-A[0]).T)); B=np.roll(B,-k,0); n=len(A); V=np.r_[np.c_[A,np.full(n,z+h)],np.c_[B,np.full(n,z+h)]]; g.add(V,[[i,(i+1)%n,(i+1)%n+n,i+n] for i in range(n)],None,I[mat],.5)
 # ---------------------------------------------------------------- the department store
 def star(g,W,x,z,l,w,stand,mat):
-    """slit between four panels: a long thin lozenge, set back, with the folds of the panels round it"""
-    a=np.array([(l/2,0),(0,w/2),(-l/2,0),(0,-w/2)]); a=a[:,::-1]*[1,-1] if stand else a; n=4; V=np.array([(x+p,.28,z+q) for p,q in a*.96]+[(x+p,-.012,z+q) for p,q in a]); V=V@W[:3,:3].T+W[:3,3]
-    F=[[0,1,2,3]] if area(a)>0 else [[3,2,1,0]]; g.add(V[:4],F,None,I[mat],.5); s=1 if area(a)>0 else -1; g.add(V,[[i+4,(i+1)%4+4,(i+1)%4,i][::s] for i in range(4)],None,I[DARK],.5)
+    """slit between four folded panels: a long thin lozenge that follows the folds, lying or standing"""
+    s=np.array([0,.5,.81]); y=np.array([-.03,-.225,-.10]); b=w/2*(1-s/.83)
+    for sg in(-1,1):
+        u=sg*s*l; V=[(x+(p if not stand else q),y_,z+(q if not stand else p)) for p,y_,h in zip(u,y,b) for q in(-h,h)]; g.add(np.array(V)@W[:3,:3].T+W[:3,3],[[a,a+2,a+3,a+1] if (sg>0)!=stand else [a,a+1,a+3,a+2] for a in(0,2)],None,I[mat],.5)
 def quilt(g,P,z0,z1,lite,cell=4.45,lean=.05,mat=None):
     """wall of folded panels: between every four corners a slit, lying and standing in turn"""
     L=LineString(P); nx=int(round(L.length/cell)); nz=int(round((z1-z0)/4.6)); mat=mat or 'quiltpanel'
@@ -55,7 +56,7 @@ def quilt(g,P,z0,z1,lite,cell=4.45,lean=.05,mat=None):
         for j in range(nz):
             a,b=z0+hz*j,z0+hz*(j+1); k=(i+j)%2; d=.20; C=np.array([(0,0,a),(w,0,a),(w,0,b),(0,0,b),(w/2,-d,(a+b)/2)])     # the panel rises to a crease that turns from cell to cell
             E=np.array([(w/2,-d,a),(w,-d*.0,(a+b)/2),(w/2,-d,b),(0,0,(a+b)/2)]) if k else np.array([(w/2,0,a),(w,-d,(a+b)/2),(w/2,0,b),(0,-d,(a+b)/2)]); V=np.r_[C,E]@W[:3,:3].T+W[:3,3]; g.add(V,[[0,5,4,8],[5,1,6,4],[4,6,2,7],[8,4,7,3]],None,I[mat],.35+.3*((i*5+j*3)%7)/7)
-        for j in range(1,nz): (star(g,W,0,z0+hz*j,w*.86,.62,False,'slitlamp') if (i+j)%2 else star(g,W,0,z0+hz*j,hz*.92,.46,True,'slitlamp')) if i else None
+        for j in range(1,nz): (star(g,W,0,z0+hz*j,w,.95,False,'slitlamp') if (i+j)%2 else star(g,W,0,z0+hz*j,hz,.80,True,'slitlamp')) if i else None
 def _store(lite):
     S=H.Scene(); g=S.g('a'); c=Polygon(AVE); a,b=AVE[0],AVE[2]
     west=[AVE[i%len(AVE)] for i in range(25,37)]; north=AVE[15:26]                  # from the north-west round to the south corner, and the long side to the road
@@ -99,11 +100,11 @@ def louvres(g,W,x0,x1,z0,z1,lite,pitch=.78,mat=COPPER,joint=6.6):
     """horizontal boards, each leaning out over the one below"""
     if lite: quad(g,W,(x0,0,z0),(x1,0,z0),(x1,0,z1),(x0,0,z1),mat); return
     n=max(1,round((z1-z0)/pitch)); h=(z1-z0)/n
-    for i in range(n): z=z0+h*i; quad(g,W,(x0,-.20,z),(x1,-.20,z),(x1,0,z+h),(x0,0,z+h),mat,.35+.3*((i*7)%5)/5); quad(g,W,(x0,0,z),(x1,0,z),(x1,-.20,z),(x0,-.20,z),mat,.3)
-    for x in np.arange(x0+joint,x1-1.,joint): bump(g,W,x-.05,x+.05,z0,z1,.24,'umberboard')
+    for i in range(n): z=z0+h*i; quad(g,W,(x0,-.20,z),(x1,-.20,z),(x1,0,z+h),(x0,0,z+h),mat if i%3 or mat!=COPPER else 'honeyroof',.35+.3*((i*7)%5)/5); quad(g,W,(x0,0,z),(x1,0,z),(x1,-.20,z),(x0,-.20,z),mat,.3)
+    for x in np.arange(x0+joint,x1-1.,joint): bump(g,W,x-.03,x+.03,z0,z1,.23,'honeyroof')
 def slab(g,W,x0,x1,z0,z1,p,lite):
     """large field of stone that stands off the wall, a dark gap along one edge"""
-    bump(g,W,x0,x1,z0,z1,p,STONE); lite or bump(g,W,x0-.55,x0,z0+.3,z1-.3,p*.35,'inkmetal')
+    bump(g,W,x0,x1,z0,z1,p,'postgrey'); glaze(g,W,x0+.04,x1-.04,z0+.04,z1-.04,STONE,1.3,.52,-p-.03); lite or bump(g,W,x0-.55,x0,z0+.3,z1-.3,p*.35,'inkmetal')
 def shops(g,W,l,z1,lite,can=5.4,step=6.,out=2.6):
     """glazed ground floor: lit shop windows between white posts, a canopy over them"""
     glaze(g,W,0,l,-1.,can,SHOP,1.5,3.2,1.1); glaze(g,W,0,l,can+.5,z1,MILK,1.5,2.,.6); bump(g,W,0,l,can,can+.5,out,WHITE,y=1.1); bump(g,W,0,l,z1-.7,z1,.45,WHITE)
@@ -118,23 +119,24 @@ def shell(u,a,k=1.):
     """point of the barrel roof: u along it, a = angle from the south eave over the ridge"""
     v=HALL['v']-HALL['a']*k*np.cos(a); z=LOW+HALL['h']*(1-(1-k)*.55)*np.sin(a)**.94; return np.r_[C0+U0*u+V0*v,z]
 def barrel(S,g,lite):
-    n=14 if lite else 54; A=np.linspace(0,np.pi,n+1); e,s=HALL['e'],HALL['s']; CU=(42.,19.); HW,HH=15.6,11.4       # the half-round windows
+    n=14 if lite else 54; A=np.linspace(0,np.pi,n+1); e,s=HALL['e'],HALL['s']; cu=42.; HW,HH=15.6,11.4       # the half-round windows
     def row(a0,a1,us,out=0.):
         o=0 if lite else .26; nrm=lambda a:np.r_[V0*-np.cos(a),np.sin(a)]; lo=[shell(u(a0),a0)+nrm(a0)*o for u in us]; hi=[shell(u(a1),a1) for u in us]; grid(g,np.array([lo,hi]),I['silverskin'],smooth=False,rnd=.35+.3*((round(a0*50)*7)%9)/9,flip=True)
         if not lite: grid(g,np.array([[shell(u(a0),a0) for u in us],lo]),I['seamgrey'],smooth=False,rnd=.5,flip=True)
     edge=lambda a:near(HALL['v']-HALL['a']*np.cos(a))-.3+(0 if 0<a<np.pi else 0)
     def half(a):      # half width of the window opening at the height of the barrel angle a
         z=HALL['h']*np.sin(a)**.94; return HW*np.sqrt(max(0.,1-(z/HH)**2))
+    TALL=8.2; rise=lambda a:HALL['h']*np.sin(a)**.94; slot_=lambda a:a>np.pi/2 and rise(a)<TALL-.01; slot=lambda a:34.-6.*(1-np.sqrt(max(0.,1-(min(rise(a),TALL)/TALL)**2)))      # the long low window on the side of the road: open to the arch, round at its far end
     for a0,a1 in zip(A[:-1],A[1:]):
         m=min(np.sin(a0),np.sin(a1)); low=HALL['h']*m**.94<HH-.01 and not(a0<np.pi/2<a1)
-        cu=CU[int(a0>np.pi/2)]
-        if low and not lite: row(a0,a1,[edge,lambda a:cu-half(a)]); row(a0,a1,[lambda a:cu+half(a),lambda a:e-s])
+        if slot_(a1) and not lite: row(a0,a1,[slot,lambda a:e-s])
+        elif low and a0<np.pi/2 and not lite: row(a0,a1,[edge,lambda a:cu-half(a)]); row(a0,a1,[lambda a:cu+half(a),lambda a:e-s])
         else: row(a0,a1,[edge,lambda a:e-s])
     K=np.linspace(0,np.pi/2,3 if lite else 7); Q=np.array([[shell(e-s+s*np.sin(k),a,1-.16*(1-np.cos(k))) for a in A[::2]] for k in K]); grid(g,Q,I['silverskin'],smooth=True,rnd=.5,flip=False); E=Q[-1]; g.add(E,[list(range(len(E)))[::-1]],None,I['silverskin'],.5)
     if not lite:
         for side in(0,1):
-            cu=CU[side]; f=lambda a:a if side==0 else np.pi-a; B=[a for a in np.linspace(0,np.arcsin((HH/HALL['h'])**(1/.94)),11)]; L=[shell(cu-half(a),f(a)) for a in B]; R=[shell(cu+half(a),f(a)) for a in B][::-1][1:]; P=np.array(L+R); v=HALL['v']-HALL['a']*.86 if side==0 else HALL['v']+HALL['a']*.86; D=P.copy(); d=(P[:,:2]-C0)@V0; D[:,:2]+=V0*(v-d)[:,None]
-            grid(g,np.array([P,D]),I[WHITE],smooth=False,rnd=.5,flip=side==0); uu=((D[:,:2]-C0)@U0)/1.5; U_=np.c_[uu,(D[:,2]-LOW)/1.5]; t,_=tri(U_); F=[list(map(int,x)) if (area(U_[x])>0)==(side==0) else list(map(int,x[::-1])) for x in t]; g.add(D,F,[U_[f] for f in F],I[MILK],.5); tube(g,P+[0,0,.05],.16,WHITE,5)
+            f=lambda a:a if side==0 else np.pi-a; B=[a for a in np.linspace(0,np.arcsin(((HH,TALL)[side]/HALL['h'])**(1/.94)),11)]; L=[shell(cu-half(a) if side==0 else edge(f(a))+.2,f(a)) for a in B]; R=[shell(cu+half(a) if side==0 else slot(f(a)),f(a)) for a in B][::-1][1-side:]; P=np.array(L+R); v=HALL['v']-HALL['a']*.86 if side==0 else HALL['v']+HALL['a']*.86; D=P.copy(); d=(P[:,:2]-C0)@V0; D[:,:2]+=V0*(v-d)[:,None]
+            grid(g,np.array([P,D]),I[WHITE],smooth=False,rnd=.5,flip=side==0); uu=((D[:,:2]-C0)@U0)/1.5; U_=np.c_[uu,(D[:,2]-LOW)/1.5]; t,_=tri(U_); F=[list(map(int,x)) if (area(U_[x])>0)==(side==0) else list(map(int,x[::-1])) for x in t]; g.add(D,F,[U_[f] for f in F],I['mallglass'],.5); tube(g,P+[0,0,.05],.16,WHITE,5)
     # great arched window over the court, in a white rim
     k=15 if lite else 41; A=np.linspace(0,np.pi,k); rim=np.array([shell(edge(a),a) for a in A]); tube(g,rim,.62,WHITE,5 if lite else 8); G=[]
     for t in np.linspace(0,1,2 if lite else 9): r=rim.copy(); r[:,2]=LOW+(rim[:,2]-LOW)*t; r[:,:2]+=U0*.35; G.append(r)
@@ -192,7 +194,7 @@ def _drum(lite):
     nb=3 if lite else 6; bays=n//nb; E=[round(i*n/bays) for i in range(bays+1)]; mid=lambda b:R[((E[b]+E[b+1])//2)%n]; C=R.mean(0)
     def dirof(b): m=mid(b)-C; return np.degrees(np.arctan2(m[1],m[0]))%360
     def wall_(b0,b1,z0,z1,mat,o=0.,uv=(1.5,2.),rnd=.5,smooth=True,k=None):
-        idx=[(i)%n for i in range(E[b0],E[b1]+1)]; Z=np.linspace(z0,z1,max(2,(k or (3 if lite else max(2,int((z1-z0)/5)+1))))); V=np.array([ring(z,o)[idx] for z in Z]); u=np.arange(len(idx))*step; grid(g,V,I[mat],uv=np.array([np.c_[u/uv[0]+b0*7,np.full(len(idx),z/uv[1])] for z in Z]),smooth=smooth,rnd=rnd,flip=True)
+        idx=[(i)%n for i in range(E[b0],E[b1]+1)]; Z=np.linspace(z0,z1,max(2,(k or (3 if lite else max(2,int((z1-z0)/5)+1))))); V=np.array([ring(z,o)[idx] for z in Z]); u=np.arange(len(idx))*step; grid(g,V,I[mat],uv=np.array([np.c_[u/uv[0]+(b0%15)*7-52,np.full(len(idx),z/uv[1])] for z in Z]),smooth=smooth,rnd=rnd,flip=True)
     # two great windows: towards the road and towards the lake
     def span(az,w): b=min(range(bays),key=lambda b:abs((dirof(b)-az+180)%360-180)); return [(b+i)%bays for i in range(-(w//2),w-w//2)]
     road=span(114.,3); lake=span(296.,2); boxes=[(lake[0]-1)%bays,(lake[0]-2)%bays]; strip_=span(342.,1); r=np.random.default_rng(11)
@@ -219,7 +221,7 @@ def _drum(lite):
         i=E[b]%n
         for o0,o1,s0,s1 in((.26,.26,-.09,.09),(0,.26,-.09,-.09),(.26,0,.09,.09)):
             Z=np.linspace(-1.,ALL+.3,13); V=np.array([[(*(R[i]+N[i]*(DEEP(q)+o0)+t[i]*s0),q),(*(R[i]+N[i]*(DEEP(q)+o1)+t[i]*s1),q)] for q in Z]); grid(g,V,I['slatepanel'],smooth=False,rnd=.5,flip=True)
-    Q=soft(DRUM,step,2.6); Q=(Q if area(Q)>0 else Q[::-1]); Q=np.r_[Q,Q[:1]]; u=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]; d=np.c_[np.gradient(Q[:,1]),-np.gradient(Q[:,0])]; d/=np.hypot(*d.T)[:,None]; Q=Q-d*1.4; grid(g,np.array([np.c_[Q,np.full(len(Q),z)] for z in(-1.,7.6)]),I[SHOP],uv=np.array([np.c_[u/1.6,np.full(len(u),z/2.8)] for z in(-1.,7.6)]),smooth=True,rnd=.5,flip=True); flat(g,ring(7.4)[:,:2],7.4,'sheetgrey',up=False)
+    Q=soft(DRUM,step,2.6); Q=(Q if area(Q)>0 else Q[::-1]); Q=np.r_[Q,Q[:1]]; u=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]; d=np.c_[np.gradient(Q[:,1]),-np.gradient(Q[:,0])]; d/=np.hypot(*d.T)[:,None]; Q=Q-d*1.4; grid(g,np.array([np.c_[Q,np.full(len(Q),z)] for z in(-1.,7.6)]),I[SHOP],uv=np.array([np.c_[u/1.6-u[-1]/3.2,np.full(len(u),z/2.8)] for z in(-1.,7.6)]),smooth=True,rnd=.5,flip=True); flat(g,ring(7.4)[:,:2],7.4,'sheetgrey',up=False)
     if not lite:      # posts under the edge that hangs out
         for b in range(bays):
             if b not in road+lake+strip_ and Point(*R[E[b]%n]).distance(Polygon(DRUM))>2.5: bar(g,(*(R[E[b]%n]-N[E[b]%n]*1.6),-1),(*(R[E[b]%n]-N[E[b]%n]*1.6),7.4),.7,'inkmetal')

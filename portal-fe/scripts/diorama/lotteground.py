@@ -190,4 +190,14 @@ def _pavilion(lite):
             tube(g,[np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3] for x in(x0-.9,x1+.9)],.03,'blackmetal',5); [bar(g,np.array((x,-1.7,0))@W[:3,:3].T+W[:3,3],np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3],.04,'blackmetal') for x in np.arange(x0-.9,x1+1.,1.45)]
     return S
 def pavilion(): c=np.mean(PAV,0); return centred(c,_pavilion(True),_pavilion(False),[])
-MAKE=dict(lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)
+def _tip(lite):
+    """southern end of the island in the lake: a low green shelf behind a quay of stone"""
+    S=H.Scene(); g=S.g('a'); P=[(-264,-447),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-146,-447)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,12. if lite else 5.)]+[P[-1]]); top=-1.02
+    edged(g,Polygon(P),top-.1,TURF,lite,h=.1,t=.5); along(g,q[::-1],-6.6,top+.12,.5,'seamgrey','granite'); return S if lite else _tiptrees(S,top)
+def _tiptrees(S,z):
+    R=np.random.default_rng(8)
+    for k in range(4): S.lib[f'tippine{k}']=('m',_pine(False,60+k))
+    for i,x in enumerate(np.linspace(-250,-160,9)): s=R.uniform(.6,.95); S.put(f'tippine{i%4}',[T((x+R.normal()*2,-452.5-4.*np.sin((x+264)/118*np.pi)*R.uniform(.2,1.),z),rz=R.uniform(0,6.3),s=(s,s,s))])
+    return S
+def tip(): return centred((-204.,-454.),_tip(True),_tip(False),[])
+MAKE=dict(islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)

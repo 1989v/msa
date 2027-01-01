@@ -28,14 +28,16 @@ def at(z,S,out=0.):
     P,N,u,_=line(z); S=np.atleast_1d(S); f=lambda a:np.interp(S,u,a); n=np.c_[f(N[:,0]),f(N[:,1])]; p=np.c_[f(P[:,0]),f(P[:,1])]+n*out; return p,n
 def levels(a,b,step,stops=()): return sorted({round(float(z),2) for z in [*np.linspace(a,b,max(1,round((b-a)/step))+1),*[s for s in stops if a<s<b]]})
 M2=np.diag([1.,-1.,1.])
-def both(g,add,*a,**k):
-    """run a builder for the half at positive y and mirror it across the x axis"""
-    m=M(); add(m,*a,**k); g.merge(m); W=np.eye(4); W[1,1]=-1; g.merge(m,W)
-def glass(m,lite):
+def both(g,add,*a,other=None,**k):
+    """run a builder for the half at positive y and mirror it across the x axis; other: builder of the mirrored half where it differs"""
+    m=M(); add(m,*a,**k); g.merge(m);
+    if other: m=M(); other(m,*a,**k)
+    W=np.eye(4); W[1,1]=-1; g.merge(m,W)
+def glass(m,lite,far=False):
     Z=levels(0,CROWN,42 if lite else 17); nf,nc=(3,3) if lite else (6,7); P=[];U=[]
     for z in Z:
         L,F_=line(z)[2][-1],line(z)[3]; S=np.r_[np.linspace(0,F_,nf+1),np.linspace(F_,L,nc+1)[1:]]; p,_=at(z,S); P.append(np.c_[p,np.full(len(p),z)]); U.append(np.c_[S/(float(STEP(z))/2),np.full(len(p),float(FLOOR(z)))])
-    P,U=np.array(P),np.array(U); k=nf+1; grid(m,P[:,:k],I[GLASS],uv=U[:,:k],smooth=True,rnd=.5); V=U[:,k-1:].copy(); V[:,:,0]+=-V[:,-1:,0]+.5+60; grid(m,P[:,k-1:],I[GLASS],uv=V,smooth=True,rnd=.5)
+    P,U=np.array(P),np.array(U); k=nf+1; grid(m,P[:,:k],I[GLASS],uv=U[:,:k]*([-1,1] if far else 1),smooth=True,rnd=.5); V=U[:,k-1:].copy(); V[:,:,0]+=-V[:,-1:,0]+.5+60; V[:,:,0]=121-V[:,:,0] if far else V[:,:,0]; grid(m,P[:,k-1:],I[GLASS],uv=V,smooth=True,rnd=.5)
 def mullions(m):
     """thin white bars on the rounded corner, one to a pane, counted from its middle"""
     Z=levels(0,CROWN-.6,17)
@@ -193,7 +195,7 @@ def foot(g,lite):
     for s in(1,-1):
         L=line(0.)[2][-1]; n=5 if lite else 16; S=np.linspace(0,L,n); a=at(0.,S,.28)[0]*[1,s]; W=np.stack([np.c_[a,np.full(n,-1.5)],np.c_[a,np.full(n,.42)]]); grid(g,W,I['slatestone'],smooth=False,rnd=.5,flip=s<0); b=at(0.,S,-.1)[0]*[1,s]; grid(g,np.stack([np.c_[a,np.full(n,.42)],np.c_[b,np.full(n,.42)]]),I['slatestone'],smooth=False,rnd=.5,flip=s<0)
 def _tower(lite):
-    S=H.Scene(); s=M(); both(s,glass,lite); both(s,fins,lite); lite or both(s,mullions); both(s,plant,lite); both(s,pier,lite); both(s,lattice,lite); both(s,lambda m,l:crownfins(S,m,l),lite); foot(s,lite); S.lib['lotteshell']=('m',s)
+    S=H.Scene(); s=M(); both(s,glass,lite,other=lambda m,l:glass(m,l,True)); both(s,fins,lite); lite or both(s,mullions); both(s,plant,lite); both(s,pier,lite); both(s,lattice,lite); both(s,lambda m,l:crownfins(S,m,l),lite); foot(s,lite); S.lib['lotteshell']=('m',s)
     e=M(); ear(S,e,lite); S.lib['lotteear']=('m',e); r=M(); recess(r,lite); skydeck(r,lite); S.lib['lotteseam']=('m',r)
     for k in(0,1): S.put('lotteshell',T(rz=np.pi*k)); S.put('lotteseam',T(rz=np.pi*k))
     S.put('lotteear',np.eye(4)); S.put('lotteear',T(rz=np.pi)); g=S.g('g'); bridge(g,lite); gaproof(g,lite); return S

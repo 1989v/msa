@@ -80,7 +80,7 @@ for s in np.arange(0,EDGE.length,8.5):
     if max(abs(p.x),abs(p.y))>440 or KEEP.contains(p) or not NEARMAIN.contains(p) or any(np.hypot(p.x-q[0],p.y-q[1])<6 for q in GREEN): continue
     PLANT.append([round(p.x,1),round(p.y,1),'broadleaved',round(float(r_.uniform(.5,.68)),2)]); GREEN.append((p.x,p.y))
 print('street trees',len(PLANT)-n0,'lamps',len(LAMPS)); print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
-site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
+site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"river_in":[[[-300,-448],[-300,-560],[-60,-560],[-60,-448]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)
@@ -90,6 +90,7 @@ ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=200,ski
  e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,without=[ring(BL.exterior.coords[:-1]),G.DECK,*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=CROSS,islands=ISLE)),
  *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
  e("lotte-lamps","","citylamps",(0.,0.),r=420,clear=False,args=dict(at=LAMPS)),
+ e("lotte-isletip","","islandtip",(-204.,-454.),r=70,clear=False,z=0.,note="네모 밖으로 나간 섬의 끝. 모양은 남쪽에서 찍은 사진으로 어림했다"),
  e("lotte-bridge","","lakebridge",c,r=60,clear=False,z=G.BRIDGE,note="다리의 난간과 밑의 뼈대는 남서쪽에서 찍은 사진 한 장을 보고 만들었다"),e("lotte-neighbours","","lotteneighbours",(0.,40.),r=480,clear=False,skip=["way/1417968061","way/503503952","way/1423917781","way/1459210410","way/606461832","way/26281660"],note="둘레의 큰 건물은 사진 한 장과 지도 윤곽으로 만든 배경 모형이다"),
  e("lotte-pavilion","송파관광정보센터","lakepavilion",v,r=40,clear=False,skip=["way/802071228"])]
 f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "lotte-tower"' in l); T=[l for l in T if '"id": "lotte-' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))
