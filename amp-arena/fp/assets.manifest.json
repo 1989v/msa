@@ -1,0 +1,139 @@
+{
+  "note": "전부 Poly Haven (https://polyhaven.com) 의 CC0 에셋이다. 바이너리는 레포에 넣지 않고 `npm -w fp run assets` 로 assets-raw/ph 에 받아 public/assets/ph 로 줄인다. still 은 정지 장면에서만 쓰는 것이라 출시본에 넣지 않는다.",
+  "hdris": [
+    {
+      "id": "sunset_jhbcentral",
+      "res": [
+        "4k",
+        "1k"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "id": "concrete_floor_worn_001",
+      "res": "4k"
+    },
+    {
+      "id": "concrete_wall_008",
+      "res": "2k"
+    },
+    {
+      "id": "red_brick_03",
+      "res": "2k"
+    },
+    {
+      "id": "metal_plate",
+      "res": "1k"
+    },
+    {
+      "id": "painted_metal_shutter",
+      "res": "1k"
+    },
+    {
+      "id": "weathered_brown_planks",
+      "res": "2k"
+    },
+    {
+      "id": "rusty_metal_02",
+      "res": "1k"
+    },
+    {
+      "id": "oak_veneer_01",
+      "res": "1k"
+    },
+    {
+      "id": "brown_leather",
+      "res": "1k"
+    }
+  ],
+  "models": [
+    {
+      "id": "exterior_aircon_unit",
+      "res": "1k",
+      "extra": [
+        "rusted_02_diff"
+      ]
+    },
+    {
+      "id": "utility_box_01",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "utility_box_02",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "power_box_01",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "modular_industrial_pipes_01",
+      "res": "1k"
+    },
+    {
+      "id": "Barrel_01",
+      "res": "1k"
+    },
+    {
+      "id": "wooden_crate_01",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "concrete_road_barrier",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "korean_fire_extinguisher_01",
+      "res": "1k"
+    },
+    {
+      "id": "cardboard_box_01",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "old_tyre",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "plastic_monobloc_chair_01",
+      "res": "1k",
+      "still": true
+    },
+    {
+      "id": "sledgehammer_01",
+      "res": "1k"
+    },
+    {
+      "id": "ornate_medieval_dagger",
+      "res": "1k"
+    },
+    {
+      "id": "service_pistol",
+      "res": "1k"
+    },
+    {
+      "id": "kite_shield",
+      "res": "1k"
+    },
+    {
+      "id": "baseball_bat",
+      "res": "1k"
+    },
+    {
+      "id": "life_jacket",
+      "res": "1k"
+    },
+    {
+      "id": "rollershutter_door",
+      "res": "1k"
+    }
+  ]
+}

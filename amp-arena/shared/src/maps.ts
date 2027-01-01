@@ -1,4 +1,5 @@
 // 맵 정의 — 기획서 §9. 단위 m, 아레나 중심 (0,0), y 는 높이.
+import type { ItemKind } from './items.ts';
 export interface Box { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number; room?: number; part?: 'wall' | 'roof' }
 /** 들어갈 수 있는 방: 벽 4면(문 하나) + 지붕. 시뮬은 벽·지붕을 보통 상자로 보고, 화면은 안에 있을 때 벽·지붕을 비친다. */
 export interface Room { minX: number; maxX: number; minZ: number; maxZ: number; floor: number; height: number; door: { side: 'n' | 's' | 'e' | 'w'; center: number; width: number } }
@@ -7,8 +8,10 @@ export interface Spawn { x: number; z: number; y: number; team: number } // team
 export interface CrateSpot { x: number; z: number; y: number } // 상자·드럼통 자리
 /** 점프대: 밟으면 위로 튕긴다 (power = 상승 m/s). 2026-09-11 2차 소감 「번지 가능한 맵」 */
 export interface Pad { x: number; z: number; y: number; r: number; power: number }
+/** 정해진 간격으로 물건이 놓이는 자리. 놓인 것이 그대로 있으면 새로 놓지 않는다. */
+export interface PickupSpot { /** 놓을 물건. 여럿이면 놓을 때마다 그중 하나를 고른다. */ kind: ItemKind | ItemKind[]; x: number; y: number; z: number; everySec: number; /** 첫 번째를 놓는 시각(초). 적지 않으면 everySec. */ firstSec?: number }
 
-export type MapId = 'colosseum' | 'skydock' | 'rooftop' | 'icelake';
+export type MapId = 'colosseum' | 'skydock' | 'rooftop' | 'icelake' | 'downtown';
 export type MapTheme = 'colosseum' | 'sky' | 'rooftop' | 'ice';
 
 export interface MapDef {
@@ -27,6 +30,9 @@ export interface MapDef {
   barrels: CrateSpot[];   // 드럼통 자리 — 맞거나 던져지면 터지는 오브젝트
   pads: Pad[];            // 점프대
   rooms: Room[];          // 들어갈 수 있는 방 (벽·지붕 상자는 boxes 에 이미 펼쳐져 있다)
+  pickups?: PickupSpot[]; // 정해진 간격으로 물건이 놓이는 자리
+  /** 봇이 길을 찾아 다닌다 (nav.ts). 끄면 상대 쪽으로 곧장 간다. */
+  nav?: boolean;
   fallY: number;
 }
 
@@ -159,5 +165,69 @@ export const ICELAKE: MapDef = {
   fallY: -8,
 };
 
-export const MAPS: Record<MapId, MapDef> = { colosseum: COLOSSEUM, skydock: SKYDOCK, rooftop: ROOFTOP, icelake: ICELAKE };
+/**
+ * 도심 옥상: 가운데의 낮은 옥상과, 2.4m 틈 너머 양옆의 높은 건물 둘. 가운데를 기준으로 반 바퀴 돌린 대칭이다.
+ *   가운데(16×18) 싸우는 곳. 비스듬히 마주 보는 엄폐물 두 벌과, 좋은 물건이 놓이는 한 단 높은 무대
+ *   양옆(8×18)    틈 쪽 발코니 → 문 하나짜리 방(체력약) → 방 지붕(폭탄 셋). 지붕에서 가운데로 폭탄을 던질 수 있다
+ * 틈은 뛰어 건너거나, 건물마다 하나뿐인 널빤지로 걸어서 건넌다. 지붕은 계단으로 걸어 오르거나 반대쪽 환풍구를 밟아 튀어 오른다.
+ * 바깥 변은 난간이 막는다. 걸어서는 못 넘고 뛰면 넘으며, 맞아서 날아갈 때는 가장자리로 몰렸을 때만 넘어간다. 떨어지는 곳은 두 틈이다.
+ */
+const DOWNTOWN_ROOM_W: Room = { minX: -18.4, maxX: -12.8, minZ: -3.5, maxZ: 4.5, floor: 0, height: 2.7, door: { side: 'e', center: -1, width: 1.9 } };
+const DOWNTOWN_ROOM_E: Room = { minX: 12.8, maxX: 18.4, minZ: -4.5, maxZ: 3.5, floor: 0, height: 2.7, door: { side: 'w', center: 1, width: 1.9 } };
+/** 방 지붕의 높이. */
+const DECK = 3;
+/** 양옆 건물과 가운데의 절반에 하나씩 있는 것. side 1 이 서쪽이고, -1 은 반 바퀴 돌린 것이다. */
+const half = (side: 1 | -1): Box[] => {
+  const at = (x: number, z: number, w: number, d: number, bottom: number, top: number): Box => box(x * side, z * side, w, d, bottom, top);
+  return [
+    at(-14.4, 0, 8, 18, -6, 0),             // 건물
+    at(-9.2, 7.4, 3.2, 1.2, -0.12, 0),     // 틈에 걸친 널빤지
+    at(-18.25, -6.25, 0.3, 5.5, 0, 0.9),   // 바깥 난간: 테라스 쪽, 계단 쪽
+    at(-18.25, 6.75, 0.3, 4.5, 0, 0.9),
+    at(-14.4, -8.85, 8, 0.3, 0, 0.9),
+    at(-14.4, 8.85, 8, 0.3, 0, 0.9),
+    at(-18.25, 0.5, 0.3, 8, DECK, DECK + 0.9), // 방 지붕의 바깥 난간
+    at(0, -8.85, 16, 0.3, 0, 0.9),         // 가운데 옥상의 난간
+    at(-4.6, -5.6, 2.2, 1.6, 0, 1.2),      // 엄폐물: 낮은 설비함과 거기서 뛰어오르는 높은 물탱크 받침
+    at(-2.3, -5.6, 2.4, 2.4, 0, 2.3),
+    // 발코니에서 방 지붕으로 오르는 계단: 0.3m 씩 열 단. 끝에서 옆으로 꺾으면 지붕이다
+    ...Array.from({ length: 10 }, (_, i) => at(-11.85 - 0.62 * (i + 0.5), 5.25, 0.62, 1.5, 0, 0.3 * (i + 1))),
+  ];
+};
+/** 같은 것을 반 바퀴 돌려 두 군데에 놓는다. */
+const both = <T extends { x: number; z: number }>(...spots: T[]): T[] => spots.flatMap((s) => [s, { ...s, x: -s.x, z: -s.z }]);
+
+export const DOWNTOWN: MapDef = {
+  id: 'downtown', name: '도심 옥상', theme: 'rooftop', desc: '세 옥상 · 뛰어 건너는 틈 · 방 안 체력약 · 지붕 위 폭탄 · 환풍구',
+  groundRadius: 0, wallRadius: 0, wallHeight: 0, ice: false, nav: true,
+  boxes: [
+    box(0, 0, 16, 18, -6, 0),        // 가운데 옥상
+    box(0, 0, 5, 5, 0, 0.3),         // 무대
+    ...half(1),
+    ...half(-1),
+    ...roomBoxes(DOWNTOWN_ROOM_W, 0),
+    ...roomBoxes(DOWNTOWN_ROOM_E, 1),
+  ],
+  rooms: [DOWNTOWN_ROOM_W, DOWNTOWN_ROOM_E],
+  cylinders: [],
+  spawns: both<Spawn>({ x: -15.9, z: 7.4, y: 0, team: 0 }, { x: -12.4, z: -6.5, y: 0, team: 0 }, { x: -6, z: 1.5, y: 0, team: 0 }, { x: -3, z: 7, y: 0, team: 0 }).map((s, i) => ({ ...s, team: i % 2 })),
+  crates: both({ x: -7, z: 5, y: 0 }, { x: -11.4, z: -5.6, y: 0 }, { x: -17.4, z: 7.8, y: 0 }),
+  barrels: both({ x: -6.8, z: -3, y: 0 }),
+  pads: both<Pad>({ x: -16.6, z: -5.2, y: 0, r: 0.8, power: 11.6 }),
+  pickups: both<PickupSpot>(
+    { kind: 'heart', x: -16.6, y: 0, z: 0.5, everySec: 25, firstSec: 15 },
+    { kind: 'bomb', x: -13.6, y: DECK, z: -2.3, everySec: 22, firstSec: 6 },
+    { kind: 'bomb', x: -13.6, y: DECK, z: 0.5, everySec: 22, firstSec: 6 },
+    { kind: 'bomb', x: -13.6, y: DECK, z: 3.3, everySec: 22, firstSec: 6 },
+    { kind: ['bat', 'spray', 'drink', 'pistol'], x: -5.6, y: 0, z: 3, everySec: 16, firstSec: 2 },
+    { kind: ['molotov', 'flash', 'mine', 'bat'], x: -11.6, y: 0, z: 2.6, everySec: 18, firstSec: 4 },
+    { kind: ['mine', 'flash', 'molotov', 'spray'], x: -13.9, y: 0, z: -7, everySec: 20, firstSec: 8 },
+    { kind: ['vest', 'drink'], x: -16.6, y: 0, z: 3, everySec: 30, firstSec: 10 },
+    { kind: ['pistol', 'vest'], x: -2.3, y: 2.3, z: -5.6, everySec: 28, firstSec: 10 },
+  ).concat({ kind: ['sledge', 'pistol', 'sledge', 'molotov'], x: 0, y: 0.3, z: 0, everySec: 24, firstSec: 12 }),
+  fallY: -8,
+};
+
+export const MAPS: Record<MapId, MapDef> = { colosseum: COLOSSEUM, skydock: SKYDOCK, rooftop: ROOFTOP, icelake: ICELAKE, downtown: DOWNTOWN };
+/** 기존 아레나의 맵 고르기에 나오는 목록. 도심 옥상은 1인칭판의 맵이라 여기 넣지 않는다. */
 export const MAP_IDS: MapId[] = ['colosseum', 'skydock', 'rooftop', 'icelake'];

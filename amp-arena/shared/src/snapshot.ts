@@ -28,6 +28,14 @@ const r3 = (v: number): number => (Number.isInteger(v) ? v : Math.round(v * 1000
 const stateIndex = new Map<PState, number>(STATE_IDS.map((s, i) => [s, i]));
 const moveIndex = new Map<MoveId, number>(MOVE_IDS.map((m, i) => [m, i]));
 
+/** 물건과 악세서리 특성에 걸린 상태. 아무것도 없으면 보내지 않는다. */
+function tail(p: Player): number[] {
+  const gauges = p.charge > 0 || p.power > 0 ? [p.charge, p.power] : [];
+  const marked = gauges.length > 0 || p.burn > 0 || p.slow > 0 || p.bound > 0 || p.open > 0 || p.heat > 0;
+  if (!marked) return p.haste > 0 || p.vest > 0 ? [p.haste, p.vest] : [];
+  return [p.haste, p.vest, p.burn, p.burnBy, ACCESSORY_IDS.indexOf(p.burnFrom), p.slow, p.slowMult, p.bound, p.open, p.openMult, p.heat, p.heatLeft, ...gauges];
+}
+
 export function encodePlayer(p: Player): PlayerSnap {
   return [
     p.id, p.pos.x, p.pos.y, p.pos.z, p.yaw,
@@ -39,6 +47,7 @@ export function encodePlayer(p: Player): PlayerSnap {
     p.vel.x, p.vel.y, p.vel.z,
     p.chain, p.switchHeavy ? 1 : 0, p.counterT,
     ACCESSORY_IDS.indexOf(p.acc), // 악세서리는 KO 로 떨어지고 주워서 바뀐다 (2026-09-12)
+    ...tail(p),
   ];
 }
 
@@ -55,13 +64,17 @@ export function decodePlayer(p: Player, s: PlayerSnap): void {
   p.vel.x = s[i++]; p.vel.y = s[i++]; p.vel.z = s[i++];
   p.chain = s[i++] ?? 0; p.switchHeavy = s[i++] === 1; p.counterT = s[i++] ?? 0;
   const ai = s[i++]; if (ai !== undefined && ai >= 0 && ACCESSORY_IDS[ai]) p.acc = ACCESSORY_IDS[ai];
+  p.haste = s[i++] ?? 0; p.vest = s[i++] ?? 0;
+  p.burn = s[i++] ?? 0; p.burnBy = s[i++] ?? -1; p.burnFrom = ACCESSORY_IDS[s[i++] ?? 0] ?? 'none';
+  p.slow = s[i++] ?? 0; p.slowMult = s[i++] ?? 1; p.bound = s[i++] ?? 0; p.open = s[i++] ?? 0; p.openMult = s[i++] ?? 1; p.heat = s[i++] ?? 0; p.heatLeft = s[i++] ?? 0;
+  p.charge = s[i++] ?? 0; p.power = s[i++] ?? 0;
 }
 
 export function encodeSnapshot(w: World): Snapshot {
   return {
     tick: w.tick, phase: w.phase, phaseT: w.phaseT, timeLeft: w.timeLeft, score: [w.score[0], w.score[1]],
     p: w.players.filter((p): p is Player => !!p).map((p) => encodePlayer(p).map(r3)),
-    pr: w.projectiles.map((pr) => [pr.id, pr.owner, moveIndex.get(pr.move) ?? 0, r3(pr.x), r3(pr.y), r3(pr.z), r3(pr.vx), r3(pr.vz), pr.life, pr.radius, pr.hitMask, pr.pierce ? 1 : 0]),
+    pr: w.projectiles.map((pr) => [pr.id, pr.owner, moveIndex.get(pr.move) ?? 0, r3(pr.x), r3(pr.y), r3(pr.z), r3(pr.vx), r3(pr.vz), pr.life, pr.radius, pr.hitMask, pr.pierce ? 1 : 0, ...(pr.boost ? [pr.back ? 1 : 0, 1] : pr.back ? [1] : [])]),
     it: w.items.map((it) => [it.id, ITEM_KINDS.indexOf(it.kind), r3(it.x), r3(it.y), r3(it.z), r3(it.vx), r3(it.vy), r3(it.vz), it.hp, it.heldBy, it.fuse, it.airborne ? 1 : 0, it.thrownBy, it.spot, it.lastHitBy, it.lastHitTick, ACCESSORY_IDS.indexOf(it.acc)]),
     w: [w.nextProjId, w.nextItemId, w.wave, ...w.crateTimers, ...w.barrelTimers], // 물결은 **세 번째 칸** — 뒤에 붙이면 타이머 자르기가 깨진다
   };
@@ -75,7 +88,7 @@ export function applySnapshot(w: World, s: Snapshot): void {
     if (p) decodePlayer(p, ps);
   }
   w.projectiles = s.pr.map((a): Projectile => ({
-    id: a[0], owner: a[1], move: MOVE_IDS[a[2]] ?? 'gunShot', x: a[3], y: a[4], z: a[5], vx: a[6], vz: a[7], life: a[8], radius: a[9], hitMask: a[10], pierce: a[11] === 1,
+    id: a[0], owner: a[1], move: MOVE_IDS[a[2]] ?? 'gunShot', x: a[3], y: a[4], z: a[5], vx: a[6], vz: a[7], life: a[8], radius: a[9], hitMask: a[10], pierce: a[11] === 1, ...(a[12] === 1 ? { back: true } : {}), ...(a[13] === 1 ? { boost: true } : {}),
   }));
   w.items = (s.it ?? []).map((a): Item => ({
     id: a[0], kind: ITEM_KINDS[a[1]] ?? 'crate', x: a[2], y: a[3], z: a[4], vx: a[5], vy: a[6], vz: a[7], hp: a[8], heldBy: a[9], fuse: a[10], airborne: a[11] === 1, thrownBy: a[12], spot: a[13], lastHitBy: a[14], lastHitTick: a[15], acc: ACCESSORY_IDS[a[16]] ?? 'none',
