@@ -79,6 +79,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `moor.py` | 억새 평원과 산마루 쉼터: `alpinerest`(지붕이 땅까지 내려오는 세모꼴 휴게소), `restdeck`, `plaza`(기울기를 따르는 넓은 나무 데크), `decktrail`, `sleepers`(침목 계단길), `round_tables`, `benches`, `stonecairn`(막돌 탑과 이름 돌), `loosestones`(바닥에 흩어진 막돌), `stoneposts`, `noticeboards`, `windarch`, `shelter`. `field` 는 장소 파일의 `moor` 를 받아 억새 포기와 산비탈의 낮은 나무를 심는다 |
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
+| `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |

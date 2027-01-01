@@ -287,5 +287,14 @@
   "pinwheel": ["바람개비", "", "Pinwheels", "언덕을 덮은 색색의 바람개비입니다.", "The colourful pinwheels that cover the hill."],
   "membrane": ["막 지붕", "", "Membrane roof", "기둥 두 개에 흰 막을 걸고 가장자리를 당겨 만든 지붕입니다.", "A white membrane hung from two masts and pulled tight at its edges."],
   "tentmast": ["지붕 기둥", "", "Roof mast", "막의 꼭대기를 매단 강철 기둥입니다.", "The steel mast that holds the peak of the membrane."],
-  "pondcafe": ["물 위 카페", "", "Café on the pond", "연못에 기둥을 박고 그 위에 지은 카페입니다. 다리로 건너갑니다.", "A café built on posts in the pond and reached by footbridges."]
+  "pondcafe": ["물 위 카페", "", "Café on the pond", "연못에 기둥을 박고 그 위에 지은 카페입니다. 다리로 건너갑니다.", "A café built on posts in the pond and reached by footbridges."],
+  "bamboogrove": ["대숲", "", "Bamboo grove", "강가를 따라 길게 이어진 대나무 숲입니다. 길이가 십 리에 이른다고 해서 십리대숲이라고 부릅니다.", "The bamboo grove that runs along the river. Its name, Simni, means ten ri, an old measure of about four kilometres."],
+  "bambooculm": ["대나무 줄기", "", "Bamboo culm", "속이 빈 마디가 이어진 줄기입니다. 마디 아래에 흰 가루가 묻어 있습니다.", "The hollow, jointed stem of the bamboo. A white bloom gathers below each joint."],
+  "bamboolane": ["대숲길", "", "Grove path", "대숲 사이로 난 산책로입니다.", "The walking path through the grove."],
+  "bamboofence": ["대나무 울타리", "", "Bamboo fence", "대나무를 엇갈려 묶은 낮은 울타리입니다. 사람이 숲 안으로 들어가지 않게 막습니다.", "A low fence of crossed bamboo poles that keeps visitors on the path."],
+  "mumfield": ["국화밭", "", "Chrysanthemum field", "가을에 피는 국화를 이랑마다 심은 꽃밭입니다.", "Rows of chrysanthemums that bloom in autumn."],
+  "poppyfield": ["양귀비 꽃밭", "", "Poppy meadow", "봄에 피는 꽃양귀비를 심은 꽃밭입니다.", "A meadow of corn poppies that bloom in spring."],
+  "steppingstones": ["징검다리", "", "Stepping stones", "실개천을 건너도록 넓적한 돌을 한 걸음 간격으로 놓았습니다.", "Flat stones set a stride apart for crossing the stream."],
+  "signarch": ["입구 표지", "", "Entrance sign", "은하수길이 시작되는 곳에 세운 표지입니다.", "The sign at the start of the path known as the Milky Way Road."],
+  "lookout": ["전망층", "", "Viewing floor", "강과 대숲이 내려다보이는 층입니다. 물을 퍼 올리던 취수탑을 고쳐 전망대로 만들었습니다.", "The floor that overlooks the river and the grove. The tower was once a water intake."]
 }

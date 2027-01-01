@@ -14,6 +14,7 @@ MATS+=['warmbronze','plazastone','darkgranite','darkbronze']
 MATS+=['moor','moorbed','umber','honeypanel','honeyroof','deckwood','agedwood','agedgrey','brake','brakebed','farwood']
 MATS+=['floodwhite','floodblue','floodstone','tideconcrete','aquaglass','greenglass','smokeglass','mintpaint','winepaint','beigepaint','wallwhite','wallpale','surffroth','reefrock','blackpine','tarmac','stonepanel']
 MATS+=['rustiron','milkroof','camopaint','ribbons','brownsteel','postdark','netting','railstone','corten','whitenet','trestle','bridgeboard','pierstone','postgrey','walkwood','slatepanel','plumpanel','tubegrey','rawgranite','blackstone','palestone','pavewash','pavecast','pavesand','jetgrey','jetbelly','paveblock','creamstone','creampaint','ivorypaint','sunsetpaint','duskpaint']
+MATS+=['bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

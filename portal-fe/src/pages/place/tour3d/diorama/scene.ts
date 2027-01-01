@@ -58,6 +58,17 @@ const leafDepthMaterial = () => {
   return material;
 };
 
+/** Bamboo leaves let about half of the light through: their shade is cut into blades and thinned by a pattern that changes with every exposure. */
+const bambooDepthMaterial = (leaf: number, shot: THREE.IUniform<number>) => {
+  const material = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uShot = shot;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; attribute vec4 aP; varying vec3 vLeaf;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvLeaf=vec3(aU/256.,step(abs(mod(floor(aP.w*65535.+.5),2048.)-${leaf}.),.5));`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf; uniform float uShot;').replace('#include <map_fragment>', '#include <map_fragment>\nif(vLeaf.z>.5){ float e=abs(vLeaf.y-.5), n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uShot*.61803399); if(abs(fract(vLeaf.x*3.4-e*3.)-.5)>.30-.34*e||n<.5) discard; }');
+  };
+  return material;
+};
+
 export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRenderer, options: { small: boolean; signal?: AbortSignal; invalidate: () => void }): Promise<Diorama> {
   const { small, signal, invalidate } = options;
   const folder = urls.base.slice(0, urls.base.lastIndexOf('/') + 1);
@@ -79,7 +90,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   world.rotation.x = -Math.PI / 2;
   root.add(world, surface.dome);
   const alphaDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-  const leafDepth = leafDepthMaterial();
+  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(header.mats!.indexOf('bambooleaf'), surface.uniforms.uShot);
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
   const woods: Record<string, { light?: THREE.InstancedMesh; close?: THREE.InstancedMesh; all?: Float32Array }> = {};
@@ -95,7 +106,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
       object.castShadow = !backdrop && !/^(leaf|falls|clear)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
-      object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
+      object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : /^bamb/.test(mesh.name) ? bambooDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
       object.name = mesh.name;
       object.userData.node = mesh.node;
@@ -312,7 +323,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     dispose() {
       abort.abort();
       root.traverse((object) => { if (object instanceof THREE.Mesh && object !== surface.dome) object.geometry.dispose(); if (object instanceof THREE.InstancedMesh) object.dispose(); });
-      alphaDepth.dispose(); leafDepth.dispose(); sun.shadow.dispose(); vault.shadow.dispose(); foliage.dispose(); surface.dispose();
+      alphaDepth.dispose(); leafDepth.dispose(); bambooDepth.dispose(); sun.shadow.dispose(); vault.shadow.dispose(); foliage.dispose(); surface.dispose();
     },
   };
 }
