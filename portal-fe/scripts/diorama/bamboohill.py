@@ -47,14 +47,19 @@ def sunny(S,far=True):
     for k,(_,m) in S.lib.items():
         if k.startswith('bamb'): z=np.concatenate(m.v)[:,2]; h=z.max(); m.mat=[x if x!=a else c if far and z[list(f)].mean()/h+R.normal()*.06<.70 else b for x,f in zip(m.mat,m.f)]   # seen from outside, the crowns are dark below their tops
     if not far: return
+    for k,(_,m) in S.lib.items():
+        if k.startswith('bamb'): m.uv=[np.asarray(u)+[6.,0] if x in(a,b,c) else u for u,x in zip(m.uv,m.mat)]   # a card of a crown is a tuft of many small blades
     for v in range(3):   # the edge of a wood, where every culm shows
-        m=M(); r=np.random.default_rng(140+v); [plume(m,r,r.uniform(.84,1.08)*12.6,34,.082,(np.cos(i*2.4+v)*1.5*((i+.5)/5)**.5,np.sin(i*2.4+v)*1.5*((i+.5)/5)**.5),r.uniform(.24,.34)) for i in range(5)]; S.lib[f'bambo{v}']=S.lib[f'bambe{v}']=('m',m)
-def plume(m,R,h,n=128,size=.066,at=(0,0),foot=.22):
-    """a young culm in the open: bare at the foot, then a dense feather of leaves, dark inside and below, bright at its nodding tip. n sprays of the given share of its height"""
+        m=M(); r=np.random.default_rng(140+v); [plume(m,r,r.uniform(.84,1.08)*12.6,36,.105,(np.cos(i*2.4+v)*1.5*((i+.5)/5)**.5,np.sin(i*2.4+v)*1.5*((i+.5)/5)**.5),r.uniform(.24,.34),6.) for i in range(5)]; S.lib[f'bambo{v}']=S.lib[f'bambe{v}']=('m',m)
+def plume(m,R,h,n=128,size=.066,at=(0,0),foot=.22,tuft=2.,mix=1.):
+    """a young culm in the open: bare at the foot, then puffs of leaves one over the other, each lit above and dark beneath, the lowest in the shade of the rest. n cards of the given share of its height; tuft: how fine their blades are (2, 4 or 6), mix: the share of cards that are tufts, the others are single sprays"""
     az=R.random()*6.28; bend=h*R.uniform(.05,.13); f=lambda t:np.array([at[0]+np.cos(az)*bend*t**3,at[1]+np.sin(az)*bend*t**3,h*t]); fine=n>50; t_=np.linspace(-.01,.62,4 if fine else 3); C=np.array([f(t) for t in t_]); k=4 if fine else 3; a=np.arange(k+1)/k*2*np.pi; rad=.0036*h*(1-.75*np.clip(t_,0,1)); grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
-    for i in range(n):
-        t=foot+(1.-foot)*((i+.5)/n)**.92; r=.135*h*np.sqrt(np.clip((t-foot)/.22,0,1))*np.clip(1.04-t,0,1)**.62*1.45; b=i*2.399963+R.normal()*.4; o=np.array([np.cos(b),np.sin(b),0]); e=R.uniform(.3,1.); l=.95*(t-foot)/(1-foot)+.45*(e-.62)+R.normal()*.13; x=unit(unit(o*.8+[0,0,R.uniform(-.75,.05)+1.1*t**2])+R.normal(size=3)*.24); y=unit(np.cross(x,R.normal(size=3)))*size*h*.42*R.uniform(.85,1.2); c=f(t)+o*r*e; L=size*h*R.uniform(.85,1.3); A,B=c-x*L*.35,c+x*L*.65
-        m.add([A-y,B-y,B+y,A+y],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['bambooshade' if l<.34 else 'bamboosun'],float(np.clip(l*2.2 if l<.34 else (l-.2)*1.15,.02,.98)))
+    q=5 if fine else 3; N=max(3,n//q); own=R.normal()*.10
+    for i in range(N):
+        t=foot+(.985-foot)*((i+.5)/N)**.9; r=.135*h*np.sqrt(np.clip((t-foot)/.22,0,1))*np.clip(1.04-t,0,1)**.62*1.45; b=i*2.399963+R.normal()*.4; o=np.array([np.cos(b),np.sin(b),0]); s=np.array([-o[1],o[0],0]); p=f(t)+o*r*R.uniform(.45,.95); u=(t-foot)/(1-foot); w_=size*h*(1.15-.45*u)
+        for j in range(q):
+            v=1-2*j/max(q-1,1); c=p+np.array([0,0,1.])*v*w_*.42+s*R.normal()*w_*.34+o*(R.normal()*.16-.18*v)*w_; x=unit(o*.9+s*R.normal()*.45+[0,0,-.55+.75*max(v,0)+.9*u**2]); y=unit(np.cross(x,unit(s*.9+R.normal(size=3)*.5)) if R.random()<.35 else np.cross(x,unit(np.array([0,0,1.])+o*.7+R.normal(size=3)*.35)))*w_*.5*R.uniform(.85,1.2); L=w_*R.uniform(.9,1.25); A,B=c-x*L*.42,c+x*L*.58; l=.06+.68*u**.9+.34*v+own+R.normal()*.09; d=l<.42; z=tuft if R.random()<mix else 0.
+            m.add([A-y,B-y,B+y,A+y],[[0,1,2,3]],[[(z,0),(z+1,0),(z+1,1),(z,1)]],I['bambooshade' if d else 'bamboosun'],float(np.clip(l*1.9+.05 if d else (l-.40)*1.25+.20,.03,.97)))
 def sprout(m,R,n=9,s=.30):
     """low leafy shoots on the open edge of the bank"""
     for i in range(n): a=R.random()*6.28; r=R.uniform(.05,.42); o=np.array([np.cos(a),np.sin(a),0]); c=o*r+[0,0,R.uniform(.04,.34)]; leaves(m,R,c,o*.7+[0,0,.8]+R.normal(size=3)*.3,s*R.uniform(.7,1.3),lo=.1)
@@ -131,8 +136,8 @@ def plumegrove(ring,net,tall,at=(0,0),edge=None,seed=7):
         for v in range(5):
             r_=np.random.default_rng(70+v); ft=(.18,.24,.21,.27,.15)[v]
             if fine:
-                for name,n,z in(('bplume',230,.048),('bplumb',112,.066)): m=M(); plume(m,r_,r_.uniform(.9,1.1)*6.,n,z,foot=ft); S.lib[f'{name}{v}']=('m',m)
-            else: m=M(); [plume(m,r_,r_.uniform(.82,1.1)*6.,20,.155,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5)) for i in range(3)]; S.lib[f'bplumes{v}']=('m',m)
+                for name,n,z in(('bplume',200,.070),('bplumb',105,.095)): m=M(); plume(m,r_,r_.uniform(.9,1.1)*6.,n,z,foot=ft,tuft=2. if n>150 else 4.,mix=.72); S.lib[f'{name}{v}']=('m',m)
+            else: m=M(); [plume(m,r_,r_.uniform(.82,1.1)*6.,24,.17,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),tuft=6.) for i in range(3)]; S.lib[f'bplumes{v}']=('m',m)
         def ground(x,y):
             d=_apart(l,np.ravel(x),np.ravel(y)).reshape(np.shape(x)); i=np.argmin(np.hypot(np.ravel(x)[:,None]-l[:,0],np.ravel(y)[:,None]-l[:,1]),1); t=l[i,2].reshape(np.shape(x)); z=G(x,y); return np.maximum(z,t+(z-t)*ease(d/12.))
         e=.5 if fine else 1.; X,Y=np.meshgrid(np.arange(x0,x1,e),np.arange(y0,y1,e)); X=(X+R.uniform(-.45,.45,X.shape)*e).ravel(); Y=(Y+R.uniform(-.45,.45,Y.shape)*e).ravel(); d=_inside(q,X,Y); t=_apart(l,X,Y); h=Q(X,Y)*(.80+.34*G.wave(X,Y,9.)+R.normal(size=len(X))*.07); gap=np.interp(t,[0,3,12],[.66,1.05,1.45])*np.clip(h/6.,.7,1.6)*(1. if fine else 1.55); w=(d>.25)&(h>1.)&(R.random(len(X))<(e/gap)**2); X,Y,h,t=X[w],Y[w],h[w],t[w]; Z=ground(X,Y)
