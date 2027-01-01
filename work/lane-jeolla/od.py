@@ -208,5 +208,5 @@ for q in TL:
             if g.interiors: g=Polygon(g.exterior) if all(Polygon(h).area<30 for h in g.interiors) else g
             SEA_.append([[round(float(a),1),round(float(b),1)] for a,b in g.simplify(.6).exterior.coords])
 print('sea tiles',len(SEA_),sum(len(q) for q in SEA_))
-site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.78,turf=True,pinetone=.72,forest=False,trees=15000,lay=[[[[-60,455],[260,455],[260,960],[-60,960]],-.6,60]],plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
+site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.78,turf=True,pinetone=.72,forest=False,trees=15000,lay=[[[[-60,455],[260,455],[260,960],[-60,960]],0,60]],openwater=[[[-60,455],[260,455],[260,960],[-60,960]]],plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
 dump(site,f'sites/{sid}.json'); print('ok')
