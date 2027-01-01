@@ -406,5 +406,7 @@
   "sailmast": ["돛 모양 천막", "", "Sail canopy", "배 모양 전망대 위에 돛처럼 세운 흰 천막입니다.", "The white canopy set up like a sail over the ship-shaped deck."],
   "shiphull": ["배 모양 전망대", "", "Ship-shaped deck", "바다를 내려다보는 배 모양의 나무 전망대입니다.", "A timber viewing deck in the shape of a ship, looking out over the sea."],
   "signtower": ["초양도휴게소 표지탑", "", "Choyangdo Rest Area sign", "휴게소 들머리에 세운 이름 표지입니다.", "The sign at the entrance to the Choyangdo rest area."],
-  "seastage": ["바다 위 무대", "", "Stage on the water", "대방 바닷가에서 바다 쪽으로 내어 지은 공연 마당입니다.", "A performance stage built out over the water on the Daebang shore."]
+  "seastage": ["바다 위 무대", "", "Stage on the water", "대방 바닷가에서 바다 쪽으로 내어 지은 공연 마당입니다.", "A performance stage built out over the water on the Daebang shore."],
+  "weldtuff": ["용결응회암", "熔結凝灰岩", "Welded tuff", "뜨거운 화산재가 두껍게 쌓이면서 서로 눌어붙어 굳은 돌입니다. 단단한 부분이 깎이지 않고 남아 절벽이 됐습니다.", "Hot volcanic ash that piled up thick and welded together into rock. The hard parts outlasted the rest and stand as cliffs."],
+  "cooljoint": ["수직절리", "垂直節理", "Upright joints", "화산재가 식으면서 세로로 갈라진 틈입니다. 이 틈을 따라 바위가 떨어져 나가 봉우리 사이가 벌어졌습니다.", "Cracks that opened upright as the ash cooled. Rock fell away along them and set the peaks apart."]
 }
