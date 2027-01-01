@@ -8,16 +8,17 @@ from kit import *
 from parts import I
 from works import pt
 from sights import rod,nets
+from lakegarden import both,lib,_stone,tube
 unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-9)
 # ------------------------------------------------------------------ zelkova
-def puffs(lobes,gap,each,r,flat=.55,shell=.50):
+def puffs(lobes,gap,each,r,flat=.55,shell=.40):
     """points for the twigs to reach: loose cushions spread over the skin of a crown made of rounded masses [x, y, z, rx, ry, rz], with sky between them"""
     L=np.array([l[:6] for l in lobes],float); vol=L[:,3]*L[:,4]*L[:,5]; C=[]
     for k in range(6000):
         l=L[r.choice(len(L),p=vol/vol.sum())]; d=unit(r.normal(size=3)); q=(shell**3+(1-shell**3)*r.random())**(1/3); p=l[:3]+l[3:]*d*q
         if (np.linalg.norm((p-L[:,:3])/L[:,3:],axis=1)<shell*.92).any() or (C and np.min(np.linalg.norm(np.array(C)-p,axis=1))<gap): continue
         C.append(p)
-    C=np.array(C); q=r.normal(size=(len(C),each,3)); q/=np.linalg.norm(q,axis=2)[...,None]; q*=r.random((len(C),each,1))**.4; k=gap*r.uniform(.42,.66,(len(C),1,1)); return (C[:,None]+q*k*[1,1,flat]).reshape(-1,3)
+    C=np.array(C); q=r.normal(size=(len(C),each,3)); q/=np.linalg.norm(q,axis=2)[...,None]; q*=r.random((len(C),each,1))**.4; k=gap*r.uniform(.46,.74,(len(C),1,1)); return (C[:,None]+q*k*[1,1,flat]).reshape(-1,3)
 def reach(N,P,A,step=.44,kill=.60,up=.05,keep=.45,turns=120):
     """a skeleton that grows from the points N (each with the number of its parent) towards the points A, a step at a time, and forks where they pull apart"""
     N=[np.asarray(n,float) for n in N]; P=list(P); A=np.asarray(A,float); D=[unit(N[i]-N[p]) if p>=0 else np.array([0,0,1.]) for i,p in enumerate(P)]
@@ -102,7 +103,7 @@ def bole(g,stems,roots,cell,mat='zelkbark',seed=3,join=.30,top=99.):
         k=join if j<len(stems) else .22; F=np.maximum(F,best)+k*.25*np.maximum(1-np.abs(F-best)/k,0)**2
     F=F+nz(.10,1.1)*.030+nz(.28,.40)*.035; F=np.minimum(F,(top-Z)); L,m=label(F>0); big=np.argmax(np.bincount(L.ravel())[1:])+1; F=np.where((L==big)|(L==0),F,-.02); V,q=nets(F,lo,cell); u_,inv=np.unique(q,return_inverse=True); V=V[u_]; q=inv.reshape(-1,4); S0=[np.array(s,float) for s in stems]
     ax=np.stack([np.stack([np.interp(V[:,2],s[:,2],s[:,k]) for k in(0,1)],1) for s in S0]); w=np.argmin(np.linalg.norm(V[None,:,:2]-ax,axis=2)-np.array([[s[0,3]] for s in S0]),0); o=ax[w,np.arange(len(V))]; th=np.arctan2(V[:,1]-o[:,1],V[:,0]-o[:,0]); tq=th[q]; tq=tq+2*np.pi*np.round((tq[:,:1]-tq)/(2*np.pi)); uv=np.stack([V[q][:,:,2],tq*.62],2); g.add(V,q.tolist(),list(uv),I[mat],.5,True)
-def zelkova(stems,lobes,roots=(),low=(),seed=5,gap=2.05,each=17,twig=1.0,cell=.10,skin=.30,label=None,step=.44,kill=.60,join=.16):
+def zelkova(stems,lobes,roots=(),low=(),seed=5,gap=1.55,each=15,twig=1.0,cell=.10,skin=.30,label=None,step=.44,kill=.52,join=.16):
     """an old zelkova: stems [x, y, z, radius] from the foot up through the crown, lobes of its crown, low limbs that carry leaves but no part of the bole. The twigs grow from the stems towards the crown by themselves"""
     from scipy.interpolate import PchipInterpolator
     def fine(s,d=.44): s=np.array(s,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(s[:,:3],axis=0),axis=1))]; t=np.linspace(0,L[-1],max(3,int(round(L[-1]/d))+1)); return np.c_[[PchipInterpolator(L,s[:,k])(t) for k in range(4)]].T
@@ -119,16 +120,208 @@ def zelkova(stems,lobes,roots=(),low=(),seed=5,gap=2.05,each=17,twig=1.0,cell=.1
         else: sprays(S,'zelkf',3,7,'zelkleaf',far=True); n=leafage(S,N,P,R,'zelkf',3,twig*1.12,lobes,q,every=3)
         out.append(n)
     print('zelkova joints',len(N),'boughs',out); return F_,Ne,label or []
-GREAT=dict(stems=[[(-.45,1.00,-.4,.86),(-.42,.98,1.3,.52),(-.55,1.35,3,.47),(-.75,2.1,5.2,.41),(-.6,2.9,8.2,.32),(-.4,3.6,12,.22),(.1,4.3,15.5,.13),(.3,4.8,18,.06)],
-    [(.20,.30,-.4,.90),(.28,.30,1.3,.56),(.40,.42,3,.52),(.55,.55,5.4,.47),(.7,.7,9,.37),(.7,.9,13,.25),(.4,.8,17,.15),(.4,1.0,20.4,.06)],
-    [(.55,-.85,-.4,.84),(.62,-.85,1.3,.50),(.85,-1.0,3,.45),(1.25,-1.35,5.4,.39),(1.7,-1.9,9,.30),(2.1,-2.6,13,.19),(2.6,-3.2,16.6,.08)],
-    [(-.75,-.60,-.4,.84),(-.82,-.62,1.3,.50),(-1.15,-.85,3,.45),(-1.75,-1.15,5.4,.38),(-2.5,-1.5,9,.28),(-3.3,-1.8,13,.17),(-3.9,-2.0,16.4,.07)],
-    [(1.05,.35,-.4,.76),(1.15,.42,1.3,.45),(1.5,.65,3,.40),(2.2,1.0,5.2,.34),(3.2,1.6,8,.26),(4.3,2.3,12,.15),(5.0,2.7,14.8,.07)],
-    [(-1.05,.35,-.4,.78),(-1.15,.42,1.3,.46),(-1.55,.75,3,.41),(-2.3,1.3,5.2,.35),(-3.3,2.0,8,.27),(-4.7,2.9,11.5,.16),(-6.0,3.6,14.6,.07)],
-    [(.95,-1.95,-.4,.74),(1.0,-2.30,1.,.50),(1.05,-3.4,3.0,.47),(1.15,-5.0,6,.40),(1.0,-6.2,9,.27),(.8,-6.8,11.4,.15),(.7,-7.0,13.0,.06)],
-    [(4.3,-3.5,-.4,.58),(4.3,-4.0,.8,.44),(4.35,-5.5,2.6,.39),(4.3,-7.1,4.4,.33),(4.2,-8.5,6.1,.22),(4.0,-9.8,7.8,.09)]],
+GREAT=dict(stems=[[(-.45,1.00,-.4,.86),(-.42,.98,1.3,.52),(-.55,1.35,3,.47),(-.75,2.1,5.2,.41),(-.6,2.9,8.2,.32),(-.4,3.6,12,.22),(.1,4.3,15.5,.09),(.3,4.8,17.4,.03)],
+    [(.20,.30,-.4,.90),(.28,.30,1.3,.56),(.40,.42,3,.52),(.55,.55,5.4,.47),(.7,.7,9,.37),(.7,.9,13,.24),(.4,.8,16.6,.10),(.4,1.0,19.6,.03)],
+    [(.55,-.85,-.4,.84),(.62,-.85,1.3,.50),(.85,-1.0,3,.45),(1.25,-1.35,5.4,.39),(1.7,-1.9,9,.30),(2.1,-2.6,12.6,.15),(2.5,-3.0,15.2,.04)],
+    [(-.75,-.60,-.4,.84),(-.82,-.62,1.3,.50),(-1.15,-.85,3,.45),(-1.75,-1.15,5.4,.38),(-2.5,-1.5,9,.28),(-3.3,-1.8,12.6,.14),(-3.8,-1.9,15.2,.04)],
+    [(1.05,.35,-.4,.76),(1.15,.42,1.3,.45),(1.5,.65,3,.40),(2.2,1.0,5.2,.34),(3.2,1.6,8,.26),(4.2,2.2,11.4,.13),(4.7,2.5,13.4,.04)],
+    [(-1.05,.35,-.4,.78),(-1.15,.42,1.3,.46),(-1.55,.75,3,.41),(-2.3,1.3,5.2,.35),(-3.3,2.0,8,.27),(-4.5,2.8,11.,.14),(-5.4,3.3,13.2,.04)],
+    [(.95,-1.95,-.4,.74),(1.0,-2.30,1.,.50),(1.05,-3.4,3.0,.47),(1.15,-5.0,6,.40),(1.0,-6.2,9,.27),(.8,-6.8,10.8,.13),(.7,-7.0,12.2,.04)],
+    [(4.3,-3.5,-.4,.58),(4.3,-4.0,.8,.44),(4.35,-5.5,2.6,.39),(4.3,-7.1,4.4,.33),(4.2,-8.4,5.9,.20),(4.0,-9.4,7.2,.05)]],
   low=[[(-.6,1.6,3.9,.24),(-.5,2.9,5.2,.21),(-.5,4.5,6.0,.15),(-.5,6.2,7.0,.08)],[(1.15,-4.8,5.8,.28),(2.2,-6.6,7.9,.20),(3.1,-8.3,10.,.09)],[(4.3,-6.4,3.6,.20),(5.4,-7.9,5.0,.13),(6.3,-9.2,6.2,.06)],[(1.8,.8,4.2,.22),(3.4,.2,6.0,.16),(5.2,-.5,7.8,.07)],[(-1.8,.2,4.4,.22),(-3.5,-.4,6.2,.16),(-5.3,-.6,8.0,.07)]],
   roots=[[(-1.1,1.3,.35,.30),(-2.0,2.1,.0,.20),(-2.9,2.8,-.35,.12)],[(1.3,1.0,.35,.28),(2.2,1.6,.0,.18),(3.0,2.0,-.35,.10)],[(-1.4,-1.0,.35,.30),(-2.4,-1.4,.0,.20),(-3.3,-1.5,-.35,.12)],[(-.3,1.8,.32,.26),(-.2,2.7,.0,.17),(.1,3.4,-.35,.10)],[(1.7,-.4,.35,.28),(2.6,-.6,.0,.18),(3.4,-.9,-.35,.10)]],
   lobes=[(-.5,1.1,16.0,5.4,5.0,5.2),(-4.6,2.8,12.6,3.7,3.7,4.0),(3.7,1.4,11.6,4.3,4.3,4.2),(-.5,1.2,9.0,5.6,4.6,2.7),(1.2,-6.9,9.7,3.9,3.6,3.7),(4.3,-9.4,6.6,2.9,3.0,2.5)])
 def greattree(seed=5): return zelkova(**GREAT,seed=seed,label=[pt('zelkovabark',-1.1,-1.3,2.0,(-.6,-.8,0)),pt('zelkovacrown',-2.,-2.,13.5)])
-MAKE=dict(greatzelkova=greattree)
+def fan(h,w,girth,fork,n=6,lean=(0.,0.),seed=3,low=.34,high=.95):
+    """stems and crown masses of a zelkova whose trunk parts low down into a fan of limbs: h high, w wide"""
+    r=np.random.default_rng(seed); st=[]; lobes=[]; l=np.array(lean,float); H_=h-fork; c=l*fork
+    for i in range(n):
+        a=2*np.pi*i/n+r.uniform(-.28,.28)+seed*.7; d=np.array([np.cos(a),np.sin(a)]); mid=i==n-1 and n>4; q=w/2*(r.uniform(.12,.22) if mid else r.uniform(.52,.74)); e=girth*(.10 if mid else .44); k=girth*(.62 if n>4 else .70); top=fork+H_*(high-.05 if mid else r.uniform(.60,.80)); p=lambda u,z,rad:(*(c*min(z/fork,1.)+l*max(z-fork,0)*.5+d*u),z,rad)
+        st.append([p(e*1.25,-.4,k*1.10),p(e,fork*.35,k*.84),p(e+.04,fork*.92,k*.76),p(e+(q-e)*.24,fork+H_*.16,k*.58),p(e+(q-e)*.56,fork+H_*.36,k*.38),p(q*.86,fork+(top-fork)*.78,k*.17),p(q,top,.03)])
+        if not mid: lobes.append((*(c+l*H_*.25+d*w*.27),fork+H_*r.uniform(low+.06,low+.24),w*.235,w*.235,H_*r.uniform(.24,.30)))
+    m=c+l*H_*.3; lobes+=[(*m,fork+H_*.62,w*.33,w*.33,H_*.36),(*(m+r.normal(size=2)*w*.05),fork+H_*.80,w*.20,w*.20,H_*.19)]; return dict(stems=st,lobes=lobes)
+def fantree(h=13.,w=13.,girth=.62,fork=1.6,n=6,lean=(0.,0.),seed=3,low=.34,label=None,**k): return zelkova(**fan(h,w,girth,fork,n,lean,seed,low),seed=seed,cell=max(.06,min(.10,girth*.16)),label=[pt('zelkovacrown',w*.2,-w*.2,h*.7)] if label else [],**k)
+def treerow(at,seed=2):
+    """younger zelkovas that stand about: [x, y, z, height, width]. Three forms, each one mesh"""
+    def make(S,g,fine):
+        for v in range(3):
+            A=fan(9.,8.6,.17,1.7,5,(0,0),seed+v); r=np.random.default_rng(seed+v); m=M(); N=[];P=[];own=[]
+            for s in A['stems']:
+                k=len(N); s=np.array(s,float); [(N.append(q[:3]),P.append(-1 if i==0 else k+i-1),own.append(q[3])) for i,q in enumerate(s)]
+            N,P=reach(N,P,puffs(A['lobes'],1.45 if fine else 1.7,11 if fine else 7,r),.50 if fine else .66,.62 if fine else .85); R=girths(N,P,own); limbs(m,N,P,R,'zelkbark',.02 if fine else .035,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=np.array([0,0,5.2]); n=0
+            for i in range(len(N)):
+                if P[i]<0 or R[i]>.05 or (kids[i] and (i%2 if fine else i%3)): continue
+                for _ in range(3 if fine else 2): k=r.uniform(.46,.70) if fine else r.uniform(.66,.98); o=unit(N[i]-c0); z=unit(o*.5+r.normal(size=3)*.55+[0,0,.55]); u=unit(np.cross(z,r.normal(size=3))); w=np.cross(z,u)*k*.5; c=N[i]+r.normal(size=3)*[.30,.30,.20]+o*.15; m.add([c-u*k*.5-w,c+u*k*.5-w,c+u*k*.5+w,c-u*k*.5+w],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['zelkleaf'],float(r.uniform(.05,.95))); n+=1
+            S.lib[f'zyoung{v}']=('m',m)
+        r=np.random.default_rng(seed); [S.put(f'zyoung{i%3}',[T((x,y,z),rz=r.uniform(0,6.28),s=(w/8.6,w/8.6,h/9.))]) for i,(x,y,z,h,w) in enumerate(at)]
+    return (*both(make),[])
+# ------------------------------------------------------------------ the ferry and its landing stage
+def ferry(turn=0.,yard=40.,l=11.2,b=2.3,seed=4):
+    """flat-bottomed river boat with one tall sail of hemp on many battens. z=0 is the water; the bow points along +x before `turn`, `yard`: degrees the sail is swung from the line of the keel"""
+    def make(S,g,fine):
+        r=np.random.default_rng(seed); W=T(rz=np.radians(turn)); m=M(); n=17 if fine else 9; u=np.linspace(0,1,n); X=(u-.5)*l; w=b/2*(.60+.40*np.sin(np.pi*np.clip(u*.90+.08,0,1))**.8)*np.where(u>.80,1-.42*np.clip((u-.80)/.20,0,1)**1.5,1.); k=-.30+.62*np.clip((u-.72)/.28,0,1)**1.7+.24*np.clip((.16-u)/.16,0,1)**1.4; s=.52+.52*np.clip((u-.45)/.55,0,1)**2+.20*np.clip((.35-u)/.35,0,1)**2; f=w*.66
+        for e in(-1,1):
+            for j in range(3):   # three broad strakes to a side, each lapped over the one below
+                a,c=j/3,(j+1)/3; y=lambda q,o:e*(f+(w-f)*q+o); z=lambda q:k+(s-k)*q; P=np.stack([np.c_[X,y(a,.03),z(a)-.02],np.c_[X,y(c,.015),z(c)]]); grid(g,P,I['umber'],smooth=True,rnd=.3+.2*j,flip=e>0); Q=np.stack([np.c_[X,y(c,.015),z(c)],np.c_[X,y(c,-.05),z(c)]]); grid(g,Q,I['umber'],smooth=False,rnd=.6,flip=e>0); fine and grid(g,np.stack([np.c_[X,y(a,-.05),z(a)],np.c_[X,y(c,-.05),z(c)]]),I['umber'],smooth=True,rnd=.2+.2*j,flip=e<0)
+            sweep(g,np.array([(-.05,-.06),(.05,-.06),(.05,.05),(-.05,.05)]),np.c_[X,e*(w-.01),s+.02],I['umber'],rnd=.55)
+        grid(g,np.stack([np.c_[X,-f-.02,k],np.c_[X,f+.02,k]]),I['umber'],smooth=False,rnd=.2,flip=False); grid(g,np.stack([np.c_[X,-f,np.maximum(k+.10,-.08)],np.c_[X,f,np.maximum(k+.10,-.08)]]),I['agedwood'],smooth=False,rnd=.4,flip=True)
+        for i in(0,-1): V=[(X[i],-f[i],k[i]),(X[i],f[i],k[i]),(X[i],w[i],s[i]),(X[i],-w[i],s[i])]; g.add(V,[[0,1,2,3],[3,2,1,0]],None,I['umber'],.35)
+        for q,t in((.30,.16),(.47,.18),(.66,.16),(.86,.20)): i=np.interp(q,u,w); box(g,((q-.5)*l,0,np.interp(q,u,s)-.07),(t,2*i+.24,.11),0,I['umber'],.7)   # thwarts that stick out past the sides
+        for j in range(7 if fine else 1): a=(.005+.135*(j+.5)/(7 if fine else 1)-.5)*l; box(g,(a,0,np.interp(a/l+.5,u,s)+.07),(.135*l/(7 if fine else 1)-.012,2*np.interp(a/l+.5,u,w)+.30,.05),0,I['agedwood'],float(r.uniform(.2,.9)))
+        for j in range(4 if fine else 1): a=(.88+.10*(j+.5)/(4 if fine else 1)-.5)*l; box(g,(a,0,np.interp(a/l+.5,u,s)-.02),(.10*l/(4 if fine else 1)-.012,2*np.interp(a/l+.5,u,w)-.06,.05),0,I['agedwood'],float(r.uniform(.2,.9)))
+        mx=(.53-.5)*l; top=7.0; C=np.array([(mx,0,-.1),(mx,0,3.),(mx-.03,0,5.4),(mx-.05,0,top)]); tubes(g,C,np.array([.105,.095,.078,.06]),9 if fine else 5,'umber'); rod(g,(mx-.05,0,top-.02),(mx-.05,0,top+.07),.085,'umber',7)
+        K=T((mx,0,0),rz=np.radians(yard)); q=M(); nb=12; lo,hi=.95,6.15; wd=lambda t:2.55-.30*t; off=lambda t:-.10-.12*t; zz=lambda t:lo+(hi-lo)*t; cloth=M()
+        for j in range(nb):   # cloth between two battens bellies a little and creases where it is laced
+            t=np.linspace(j/nb,(j+1)/nb,5 if fine else 3); h_=np.linspace(-.5,.5,9 if fine else 3); G=np.stack([np.c_[h_*wd(v)+off(v),np.full(len(h_),.10+.10*np.sin(np.pi*(v*nb-j))*1.)+.05*np.cos(h_*9+j),zz(v)+h_*(.10+.10*v)+(-.035*np.abs(np.sin(h_*19+j))*(1-abs(2*(v*nb-j)-1)) if fine else 0)] for v in t]); uv=np.stack([np.c_[(h_+.5)*wd(v),np.full(len(h_),v*nb)] for v in t]); grid(cloth,G,I['ferrysail'],uv,smooth=True,rnd=float(r.uniform(.2,.8)))
+        q.merge(cloth)
+        for j in range(nb+1): v=j/nb; a=wd(v)/2+(.22 if j==nb else .11); e=.10+.10*v; rod(q,(-a+off(v),.07,zz(v)-e*a/wd(v)),(a+off(v),.07,zz(v)+e*a/wd(v)),.030 if j==nb else .019,'umber',5 if fine else 3)
+        for e in(-1,1): rod(q,(e*wd(0)/2+off(0),.09,lo),(e*wd(1)/2+off(1),.09,hi),.012,'umber',3)
+        g.merge(q,K)
+        if fine:
+            for a,bz in(((.97-.5)*l,np.interp(.97,u,s)),((.08-.5)*l,np.interp(.08,u,s)+.1)): tubes(g,np.array([(mx-.05,0,top-.25),((mx+a)/2,0,(top+bz)/2-.10),(a,0,bz)]),np.full(3,.010),3,'bark')
+            for y,a0 in((.45,-3.9),(-.35,-3.6)): tubes(g,np.array([(a0,y,.62),(a0+2.5,y*.6,.66),(a0+4.4,y*.3,.72)]),np.array([.035,.03,.028]),5,'agedwood')   # sculls laid along the thwarts
+            for i in range(3): a=np.linspace(0,2*np.pi,13); tubes(g,np.c_[3.6+np.cos(a)*(.24-.03*i),np.sin(a)*(.24-.03*i),np.full(13,.98+.035*i)],np.full(13,.022),4,'canvas')
+        X_=[]
+        for o in(g,): V=np.concatenate(o.v); o.v=[V@W[:3,:3].T]
+    F,N=both(make); c,s_=np.cos(np.radians(turn)),np.sin(np.radians(turn)); return F,N,[pt('ferrysail',.34*c-.5*s_,.34*s_+.5*c,4.2)]
+def landing(l=10.5,w=5.6,turn=0.,gang=((5.25,0,.45),(12.5,3.,1.2)),pole=(1.,-3.3),seed=6):
+    """stage of planks on rows of floats with a black rail round it, a gangway to the bank and the pole it rides on. z=0 is the water, x along the stage, rail open on the side +y"""
+    def make(S,g,fine):
+        r=np.random.default_rng(seed); W=T(rz=np.radians(turn)); m=M(); k=.45
+        def fl(b): box(b,(0,0,.02),(.96,.96,.50),0,I['postdark'],.4); [box(b,(x,y,.30),(.22,.22,.07),0,I['postdark'],.6) for x in(-.48,.48) for y in(-.48,.48)]
+        lib(S,'float_',fl); X=[(x,s*(w/2-.1)) for x in np.arange(-l/2+.5,l/2,1.0) for s in(-1,1)]+[(s*(l/2-.1),y) for y in np.arange(-w/2+1.1,w/2-.9,1.0) for s in(-1,1)]; S.put('float_',[W@T((x,y,0)) for x,y in X])
+        nn=int(w/.145) if fine else 6; [box(m,(0,-w/2+w*(i+.5)/nn,k-.03),(l,w/nn-.008,.06),0,I['deckwood'],float(r.uniform(.25,.8))) for i in range(nn)]
+        h=1.02; runs_=[[(-l/2,w/2),(-l/2,-w/2),(l/2,-w/2),(l/2,-1.15)],[(l/2,1.15),(l/2,w/2),(1.6,w/2)],[(-1.2,w/2),(-l/2,w/2)]]
+        for q in runs_:
+            for a,b in zip(q[:-1],q[1:]):
+                a,b=np.array(a,float),np.array(b,float); L=np.hypot(*(b-a)); n=max(1,round(L/1.75))
+                for z in(h,.70,.38): rod(m,(*a,k+z),(*b,k+z),.026 if z==h else .015,'blackmetal',5 if fine else 3)
+                for i in range(n+1): p=a+(b-a)*i/n; box(m,(*p,k+h/2),(.055,.055,h),0,I['blackmetal'],.4)
+        a,b=np.array(gang[0],float),np.array(gang[1],float); d=b-a; L=np.linalg.norm(d); x=d/L; y=unit(np.cross((0,0,1.),x)); G=frame(a,x,y,np.cross(x,y)); nb=int(L/.15) if fine else 1; [box(m,(L*(i+.5)/nb,0,.0),(L/nb-.01,1.9,.05),0,I['deckwood'],float(r.uniform(.25,.8)),T=G) for i in range(nb)]
+        for s in(-1,1):
+            box(m,(L/2,s*.96,-.06),(L,.10,.20),0,I['umber'],.4,T=G); [rod(m,*[(G@[u,s*.96,z,1])[:3] for u in(L-1.9,L)],.022,'brownrail',5) for z in(h,.12)]; [box(m,(L-1.9+i*.19,s*.96,h/2),(.04 if i%5 else .07,.03 if i%5 else .07,h),0,I['brownrail'],.5,T=G) for i in range(11)]
+        [box(m,(u,0,-.34),(.86,1.7,.50),0,I['tubeblue'],.4,T=G) for u in np.arange(.7,L*.62,1.1)]
+        g.merge(m,W); px,py=pole; q=M(); tubes(q,np.array([(px,py,-1.2),(px+.06,py-.05,2.6),(px+.20,py-.12,5.9)]),np.array([.10,.085,.06]),7,'umber'); tubes(q,np.array([(px+.17,py-.1,5.2),(px-.5,py+1.,2.8),(px-.9,py+1.4,1.2)]),np.full(3,.012),3,'canvas'); g.merge(q,W)
+        if fine:
+            t=np.linspace(0,2*np.pi,15); [tubes(q2,np.c_[np.cos(t)*.27,np.full(15,0.),np.sin(t)*.27],np.full(15,.09),7,'blackmetal') or g.merge(q2,W@T((x,-w/2-.52,.28))) for x in(l/2-.5,l/2-1.6) for q2 in[M()]]
+    return (*both(make),[])
+# ------------------------------------------------------------------ stones, mound, fences
+def _block(m,r,mat,n=13):
+    """a split field stone in the unit box: flat faces that meet at blunt edges"""
+    from scipy.spatial import ConvexHull
+    c=np.array([(x,y,z) for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*r.uniform(.55,.98,(8,3)); e=r.normal(size=(n,3)); e/=np.abs(e).max(1)[:,None]; V=np.r_[c,e*r.uniform(.80,1.0,(n,1))]*.5; q=ConvexHull(V); o=V.mean(0); rn=float(r.uniform(.15,.9)); fs={}
+    for f,eq in zip(q.simplices,q.equations): fs.setdefault(tuple(np.round(eq,3)),[]).append(f)
+    for eq,F in fs.items():
+        for f in F: a,b,d=V[f]; f=f if np.cross(b-a,d-a)@np.array(eq[:3])>0 else f[::-1]; m.add(V[f],[[0,1,2]],None,I[mat],rn)
+def boulders(at,mats=('oldgranite','fieldstone','limestone'),seed=3):
+    """blocks of field stone: [x, y, z of the foot, length, depth, height, turn in degrees]"""
+    def make(S,g,fine):
+        r=np.random.default_rng(seed)
+        for i,m in enumerate(mats):
+            for k in range(3): lib(S,f'bld{i}{k}',lambda b:_block(b,np.random.default_rng(seed*7+10*i+k),m,15 if fine else 5))
+        for x,y,z,l,d,h,t in at: S.put(f'bld{r.choice(len(mats),p=[.46,.30,.24])}{r.integers(3)}',[T((x,y,z+h*.34),rz=np.radians(t),rx=r.normal(0,.07),ry=r.normal(0,.07),s=(l,d,h*1.36))])
+    return (*both(make),[])
+def mound(r0=8.,h=.45,soft=1.6,mat='gravel',n=40):
+    """low swelling of gravel round the foot of the old trees"""
+    def make(S,g,fine):
+        a=np.linspace(0,2*np.pi,n+1); R_=np.array([0,.25,.5,.7,.82,.90,.96,1.02]); z=h*(1-np.clip((R_*r0-(r0-soft))/soft,0,1)**2)+.02; z[-1]=-.25; rr=np.random.default_rng(4); wob=1+gaussian_filter1d(rr.normal(size=n),2.,mode='wrap')*.10; wob=np.r_[wob,wob[0]]; P=np.stack([np.c_[np.cos(a)*q*r0*(1+(wob-1)*q),np.sin(a)*q*r0*(1+(wob-1)*q),np.full(n+1,v)] for q,v in zip(R_,z)]); grid(g,P,I[mat],uv=P[...,:2],smooth=True,rnd=.5,flip=True)
+    return (*both(make),[])
+def roped(rows,lamps=True,h=.95,every=2.3):
+    """square timber posts with two white ropes between them: rows of [x, y, z]. lamps: a lantern on each post, otherwise a green foot"""
+    def make(S,g,fine):
+        def post_(b):
+            box(b,(0,0,h/2-.15),(.15,.15,h+.3),0,I['ironbrown'],.5)
+            if lamps: box(b,(0,0,h+.03),(.185,.185,.06),0,I['blackmetal'],.4); box(b,(0,0,h+.19),(.145,.145,.26),0,I['edgewhite'],.7); [box(b,(x*.078,y*.078,h+.19),(.022,.022,.27),0,I['blackmetal'],.4) for x in(-1,1) for y in(-1,1)]; box(b,(0,0,h+.35),(.20,.20,.07),0,I['blackmetal'],.5)
+            else: box(b,(0,0,.11),(.165,.165,.26),0,I['postgreen'],.6)
+        nm='lamppost_' if lamps else 'ropepost_'; lib(S,nm,post_); X=[]; n=5 if fine else 3
+        for l in rows:
+            l=np.asarray(l,float); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))]; k=max(1,round(s[-1]/every)); q=np.linspace(0,s[-1],k+1); P=np.stack([np.interp(q,s,l[:,c]) for c in range(3)],1); d=np.gradient(P,axis=0); X+=[T(tuple(p),rz=float(np.arctan2(v[1],v[0]))) for p,v in zip(P,d)]
+            for a,b in zip(P[:-1],P[1:]):
+                t=np.linspace(0,1,n)[:,None]
+                for z in(h-.10,h-.46): tubes(g,a+(b-a)*t+np.c_[np.zeros((n,2)),z-.20*np.sin(np.pi*t[:,0])],np.full(n,.020 if fine else .026),5 if fine else 3,'edgewhite')
+        S.put(nm,X)
+    return (*both(make),[])
+# ------------------------------------------------------------------ things that stand about
+def pictureframe(w=3.95,h=2.6,turn=0.,text='두물머리'):
+    """empty picture frame on a boulder that bears the name of the place; front -y before `turn`"""
+    from bamboogrove import hangul
+    def make(S,g,fine):
+        m=M(); t=.23; z0=.62; prof=[(0,-.13),(.05,-.16),(.15,-.16),(t,-.07),(t,.10),(0,.13)]
+        for a,b,x,y in(((-w/2,z0),(w/2,z0),(1,0),(0,1)),((w/2,z0),(w/2,z0+h),(0,1),(-1,0)),((w/2,z0+h),(-w/2,z0+h),(-1,0),(0,-1)),((-w/2,z0+h),(-w/2,z0),(0,-1),(1,0))):   # four mitred mouldings
+            x,y,a,b=(np.array(v,float) for v in(x,y,a,b)); A=np.array([[*(a+x*i+y*i)[:1],o,(a+x*i+y*i)[1]] for i,o in prof]); B=np.array([[*(b-x*i+y*i)[:1],o,(b-x*i+y*i)[1]] for i,o in prof]); P=np.stack([np.r_[A,A[:1]],np.r_[B,B[:1]]]); grid(m,P,I['umberboard'],smooth=False,rnd=.45,flip=False)
+        q=M(); _stone(q,np.random.default_rng(8),'buffcrag',19 if fine else 11,11 if fine else 7,cut=10,pow_=22); m.merge(q,T((.0,.02,.30),s=(1.75,.80,.86))); box(m,(0,0,.0),(2.3,1.1,.10),0,I['oldgranite'],.5)
+        if fine: [hangul(m,c,(i-1.5)*.24,.18,.21,-.42,'blackmetal',.035) for i,c in enumerate(text)]
+        g.merge(m,T(rz=np.radians(turn)))
+    F,N=both(make); a=np.radians(turn); return F,N,[pt('pictureframe',np.cos(a)*1.8,np.sin(a)*1.8,2.)]
+def namepillar(text='두물머리나루터',h=1.85,turn=0.,sign=(-2.4,.3)):
+    """tapered granite pillar cut with the name of the old ferry landing, and a glass notice beside it; front -y"""
+    from bamboogrove import hangul
+    def make(S,g,fine):
+        m=M(); V=[(x*w,y*d,z) for z,w,d in((.14,.40,.27),(h,.235,.19)) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]; m.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],None,I['oldgranite'],.55); box(m,(0,0,.03),(1.10,.82,.26),0,I['oldgranite'],.4)
+        if fine: n=len(text); [hangul(m,c,0,h-.22-i*(h-.42)/n,.175,-(.19+(.08*(h-.22-i*(h-.42)/n-h)/(.14-h)))-.012,'darkgranite',.028) for i,c in enumerate(text)]
+        x,y=sign; box(m,(x,y,.16),(.74,.10,.34),0,I['blackmetal'],.4); [box(m,(x+s*.34,y,1.05),(.05,.07,1.75),0,I['blackmetal'],.4) for s in(-1,1)]; box(m,(x,y,1.92),(.74,.07,.06),0,I['blackmetal'],.4); box(m,(x,y,1.10),(.63,.02,1.55),0,I['skysteel'],.6)
+        if fine: [box(m,(x-.03*(i%3),y-.018,1.62-.07*i),(.46-.06*(i%3),.006,.022),0,I['cleanwhite'],.6) for i in range(12)]; box(m,(x-.14,y-.018,1.76),(.24,.006,.16),0,I['umber'],.5)
+        g.merge(m,T(rz=np.radians(turn)))
+    F,N=both(make); return F,N,[pt('ferrystone',0,0,1.5)]
+def ringseat(r0=2.35,r1=2.95,h=.46,gaps=((-64,14),(66,14),(180,12)),mat='rosestone',lean=.0):
+    """low granite seat in arcs round a young tree"""
+    def make(S,g,fine):
+        c=sorted((a%360,w/2) for a,w in gaps); n=len(c)
+        for i in range(n):
+            a,b=c[i][0]+c[i][1],c[(i+1)%n][0]-c[(i+1)%n][1]; b+=360 if b<a else 0; k=max(2,round((b-a)/34))
+            for j in range(k):
+                t=np.radians(np.linspace(a+(b-a)*j/k+.25,a+(b-a)*(j+1)/k-.25,7 if fine else 4)); sec=[(r0,-.2),(r0,h-.02),(r0+.02,h),(r1-.02,h),(r1,h-.02),(r1,-.2)]; P=np.stack([np.c_[np.cos(t)*q,np.sin(t)*q,np.full(len(t),z)] for q,z in sec]); rn=float(.35+.3*((i*3+j*5)%7)/7); grid(g,P,I[mat],smooth=False,rnd=rn,flip=True)
+                for e in(0,-1): V=P[:,e]; g.add(V,[[0,1,2,3,4,5][::1 if e else -1],[5,4,3,2,1,0][::1 if e else -1]],None,I[mat],rn)
+    return (*both(make),[])
+def redwoods(at,tall=19.,seed=12):
+    """dawn redwoods with full crowns down to the height of a man: [x, y, z of the ground, height]"""
+    from fishpond import spray,branch
+    def tree(v,fine):
+        m=M(); r=np.random.default_rng(seed+v); z=np.array([-.3,.3,1.1,2.6,6.,10.,14.,tall]); rr=np.array([.44,.34,.27,.235,.18,.12,.07,.012]); C=np.c_[np.sin(z*.2+v)*.06,np.cos(z*.17+v)*.06,z]; branch(m,C,rr,8 if fine else 5,'redwoodbark',.16,v) if fine else [rod(m,p,q,a,'redwoodbark',5) for p,q,a in zip(C[:-1],C[1:],rr)]; n=250 if fine else 120
+        for i in range(n):
+            t=.09+.91*((i+.5)/n)**.95; h=t*tall*.985; a=i*2.399+r.normal()*.3; l=(3.0*(1-t)**.80+.12)*min(1.,.62+(t-.09)*3.)*r.uniform(.72,1.12); o=np.array([np.cos(a),np.sin(a),0]); up=r.uniform(.18,.52); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; fine and rod(m,p,e,.030*(1-t)+.008,'redwoodbark',3)
+            for k in((.30,.46,.62,.78,.92,1.05) if fine else (.45,.72,1.0)): spray(m,p+(e-p)*k+r.normal(size=3)*[.14,.14,.12],o*(1 if r.random()<.6 else .3)+r.normal(size=3)*[.6,.6,.10],(.60 if fine else .95)*r.uniform(.75,1.2)*(1-.45*t),r,'redwoodtwig',.50)
+        return m
+    def make(S,g,fine):
+        q=np.random.default_rng(seed)
+        for v in range(2): S.lib[f'dawn{v}']=('works',tree(v,fine))
+        for i,(x,y,z,h) in enumerate(at): k=h/tall; S.put(f'dawn{i%2}',[T((x,y,z),rz=q.uniform(0,6.28),s=(k,k,k))])
+    return (*both(make),[])
+def snag(h=6.8,r=.30,seed=5,arms=((.52,40,1.9,.35),(.66,200,1.5,.55),(.80,120,1.0,.9),(.43,290,.8,.3)),lean=(.05,.02)):
+    """dead tree standing in the water: a split stem and the stumps of its limbs, arms: [share of the height, direction, length, rise]"""
+    def make(S,g,fine):
+        q=np.random.default_rng(seed); t=np.linspace(0,1,9 if fine else 5); w=gaussian_filter1d(q.normal(size=(9 if fine else 5,2)),1.2,axis=0)*.16; C=np.c_[lean[0]*h*t+w[:,0]*t,lean[1]*h*t+w[:,1]*t,-.8+(h+.8)*t]; tubes(g,C,r*(1-.72*t)+.02,9 if fine else 5,'bogwood',.16)
+        for f,a,l,up in arms: p=np.array([np.interp(f,t,C[:,k]) for k in range(3)]); a=np.radians(a); d=np.array([np.cos(a),np.sin(a),up]); tubes(g,np.array([p,p+d*l*.45,p+d*l*.8+[0,0,l*.10],p+d*l+[0,0,l*.28]]),np.array([.42,.34,.24,.10])*r*(1-.5*f)+.01,6 if fine else 4,'bogwood',.12)
+    return (*both(make),[])
+def thin(S,keep=('lotus2','nymph0')):
+    """leave the flowers on one clump in three"""
+    for k,(t,m) in list(S.lib.items()):
+        if t!='m' or k in keep: continue
+        j=[i for i,a in enumerate(m.mat) if a!=I['petal']]
+        for n in('f','uv','mat','rnd','sm'): setattr(m,n,[getattr(m,n)[i] for i in j])
+def lotusbay(beds,z=0.,near=70.,seed=12,kind='lotus'):
+    """lotus over stretches of water given by their outlines"""
+    import land
+    def make(S,g,fine): cuts=[(np.array(q,float),(),0.,z,False) for q in beds]; land.lotus(S,cuts,[(*np.mean(q,0),kind) for q in beds],near if fine else 0.,seed); thin(S)
+    F,N=H.Scene(),H.Scene(); make(F,0,False); make(N,0,True); return F,N,[]
+def rushes(beds,seed=4,each=1.7,h=(.62,.86)):
+    """reed mace and sedge along the water: [outline, z, scale]"""
+    from shapely.geometry import Polygon
+    from reedbay import cards,scatter
+    def make(S,g,fine):
+        cards('rush0',S,5 if fine else 3,1.5,2.0,41); cards('rush1',S,5 if fine else 3,1.5,1.9,42); X=([],[])
+        for j,(q,z,k) in enumerate(beds):
+            x,y,r=scatter(Polygon(q).buffer(0),each if fine else each*1.5,seed+j); [X[int(r.integers(2))].append(T((a,b,z),rz=r.uniform(0,3.14),s=(1,1,k*r.uniform(*h)))) for a,b in zip(x,y)]
+        for j in(0,1): X[j] and S.put(f'rush{j}',X[j])
+    return (*both(make),[])
+def tilewall(line,h=1.0,t=.38):
+    """earthen wall with courses of old tiles in it, under a tiled coping"""
+    from clinic import layered_wall
+    S,_,_=layered_wall(line,h,t,'mud','darktile',5); return S,None,[]
+def seats(at):
+    """plain wooden benches: [x, y, z, turn in degrees]"""
+    def make(S,g,fine):
+        def b_(b): [box(b,(0,-.20+.10*i,.43),(1.7,.085,.045),0,I['brownrail'],.3+.1*i) for i in range(5)]; [box(b,(0,.29+.03*i,.60+.13*i),(1.7,.035,.10),0,I['brownrail'],.4+.1*i) for i in range(3)]; [box(b,(x,0,.20),(.07,.46,.42),0,I['brownrail'],.3) for x in(-.7,.7)]; [box(b,(x,.30,.62),(.07,.05,.55),0,I['brownrail'],.3) for x in(-.7,.7)]
+        lib(S,'bench_',b_); S.put('bench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at])
+    return (*both(make),[])
+MAKE=dict(dawnredwoods=redwoods,greatzelkova=greattree,fantree=fantree,treerow=treerow,sailferry=ferry,ferrylanding=landing,fieldblocks=boulders,gravelmound=mound,ropedpath=roped,pictureframe=pictureframe,namepillar=namepillar,ringseat=ringseat,deadsnag=snag,lotusbay=lotusbay,rushes=rushes,tilewall=tilewall,woodseats=seats)
