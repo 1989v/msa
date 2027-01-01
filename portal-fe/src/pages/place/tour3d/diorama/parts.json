@@ -431,5 +431,9 @@
   "expohotel": ["소노캄 여수", "", "Sono Calm Yeosu", "돛 모양의 바닷가 호텔입니다.", "A waterside hotel shaped like a sail."],
   "expobridge": ["여니교", "", "Yeoni Bridge", "박람회장과 주제관이 있는 섬을 잇는 다리입니다.", "This bridge joins the Expo grounds to the island with the theme pavilion."],
   "expoarch": ["수니교", "", "Suni Bridge", "섬의 남쪽 끝과 호텔 앞을 잇는 다리입니다.", "This bridge joins the south end of the island to the square in front of the hotel."],
-  "expostation": ["여수엑스포역", "", "Yeosu-Expo Station", "전라선의 종점입니다. 역을 나서면 바로 박람회장입니다.", "The last stop of the Jeolla Line. The Expo grounds begin right outside."]
+  "expostation": ["여수엑스포역", "", "Yeosu-Expo Station", "전라선의 종점입니다. 역을 나서면 바로 박람회장입니다.", "The last stop of the Jeolla Line. The Expo grounds begin right outside."],
+  "skyarm": ["유리 전망길", "", "Glass Walkway", "바닥이 유리인 길 세 개가 강 위로 뻗어 있습니다.", "Three walks with glass floors reach out over the river."],
+  "spiralramp": ["나선 경사로", "螺旋傾斜路", "Spiral Ramp", "나무를 깐 길이 골조 안쪽을 돌며 꼭대기 전망대까지 올라갑니다.", "A timber path winds up inside the frame to the deck at the top."],
+  "eggribs": ["달걀 모양 골조", "", "Egg-shaped Frame", "흰 강관이 전망대를 둘러싸고 꼭대기에서 한 점으로 모입니다.", "White steel tubes wrap the lookout and meet at a single point above it."],
+  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."]
 }
