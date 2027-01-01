@@ -46,6 +46,8 @@ export interface PackHeader {
   ground?: string;
   /** The open water here is sea rather than a pond or a river. */
   sea?: boolean;
+  /** Dark blue sea: height of its surface, and up to four shallow places as x, y, radius and how clearly the bed shows through, 0-1. */
+  deep?: { z: number; shoals: [number, number, number, number][] };
   /** The open ground between the houses is concrete, as in a village of steps and alleys. */
   town?: boolean;
   /** The grass is left to grow in tufts, as on a windy hill by the sea. */
