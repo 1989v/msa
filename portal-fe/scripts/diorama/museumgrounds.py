@@ -1,0 +1,228 @@
+"""The grounds of the National Museum of Korea at Yongsan: the paved upper court with its square lamps, the broad stair and the ramp that lead up to it, the walled banks over the pond,
+the tea house under the edge of the court and the eight-sided pavilion on stone legs.
+Makers follow landmarks.py: local axes front = -Y, x right, z up, metres. They share the origin of nationalmuseum.py, the foot of the great wall; z=0 is the upper court."""
+import numpy as np, hanok as H
+from kit import *
+from parts import I
+from masonry import quad,bump
+from steam import tube
+from square import deck
+from tilemuseum import side,sheet
+from nationalmuseum import WALL,STEEL,DIM,face,flank,glaze,rail,under
+pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
+E4=np.eye(4); LOW,MID,PROM,WATER=-4.5,-3.55,-5.2,-5.92     # lower court, bank under the ivy wall, walk beside the pond, water
+RIGHT=np.array([(-38.6,-86.4),(-31.3,-76.7),(-26.6,-70.6),(-12.9,-59.1),(-7.7,-57.2),(7.5,-52.1)]); LEFT=np.array([(-49.,-81.8),(-42.8,-70.4),(-33.2,-60.8),(-19.8,-51.9),(-12.2,-47.9),(3.4,-40.9)]); LEVEL=(-4.5,-3.,-3.,-1.5,-1.5,0.)   # the two edges of the stair at the foot and head of its three flights
+IVY=[(-43.6,-102.9),(-41.6,-94.),*map(tuple,RIGHT),(67.8,-46.5),(67.8,-52.5)]; IVYTOP=[-3.45,-3.45,-3.45,-1.95,-1.95,-.45,-.45,1.05,1.05,1.05]
+CURVE=[(-37.,-108.),(-33.6,-98.),(-29.5,-89.5),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(53.,-62.8),(51.,-77.3)]
+QUAY=[(51.,-77.3),(59.2,-79.4),(65.3,-82.4),(66.9,-81.4),(79.5,-94.8),(87.3,-90.9),(94.9,-86.4),(103.,-82.)]
+ROOF=[(72.,-55.5),(68.5,-60.8),(89.,-82.2),(98.3,-75.),(152.,-49.)]
+TEABOX=[(5.,-71.2,24.,-63.9),(28.,-70.6,47.,-63.9)]         # low stone beds beside the walk
+DARK=((-67.6,-105.3),(-55.6,-75.5))                         # the dark wall between ramp and stair
+STAIRLAMPS=[(-63.6,-105.6,LOW),(-57.,-92.7,-3.6),(-51.2,-79.2,-3.1),(-45.2,-65.,-3.)]
+COURTLAMPS=[(7.6,-28.,0.),(66.,-28.,0.),(121.,-28.,0.),(147.,-28.,0.),(171.,-28.,0.),(222.,-26.,0.)]
+def along(g,P,z0,z1,t,mat,cap='seamgrey',back=None,over=.05,ch=.10,open_=()):
+    """wall along a line, its face on the right-hand side as one walks: z0 and z1 may differ from point to point"""
+    P=np.asarray(P,float); n=len(P); z0=np.broadcast_to(np.asarray(z0,float),n); z1=np.broadcast_to(np.asarray(z1,float),n); d=np.diff(P,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; nn=np.c_[-d[:,1],d[:,0]]; o=np.r_[nn[:1],(nn[1:]+nn[:-1])/np.maximum(1+np.sum(nn[1:]*nn[:-1],1),.3)[:,None],nn[-1:]]; Q=P+o*t; F=P-o*over; B=Q+o*over; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
+    v=lambda p,z:(p[0],p[1],z); uvs=(1.5/1.7,.62/1.015) if mat==WALL else (1.,1.)
+    for i in range(n-1):
+        if i in open_: continue
+        for A,a,b,m in((P,i,i+1,mat),(Q,i+1,i,back or mat)): g.add(np.array([v(A[a],z0[a]),v(A[b],z0[b]),v(A[b],z1[b]),v(A[a],z1[a])]),[[0,1,2,3]],[[(s[a]*uvs[0],z0[a]*uvs[1]),(s[b]*uvs[0],z0[b]*uvs[1]),(s[b]*uvs[0],z1[b]*uvs[1]),(s[a]*uvs[0],z1[a]*uvs[1])] if A is P else [(-s[a]*uvs[0],z0[a]*uvs[1]),(-s[b]*uvs[0],z0[b]*uvs[1]),(-s[b]*uvs[0],z1[b]*uvs[1]),(-s[a]*uvs[0],z1[a]*uvs[1])]],I[m],.5)
+        if cap:
+            lo,hi=z1-.005,z1+ch
+            for A,a,b in((F,i,i+1),(B,i+1,i)): g.add(np.array([v(A[a],lo[a]),v(A[b],lo[b]),v(A[b],hi[b]),v(A[a],hi[a])]),[[0,1,2,3]],[[(s[a],.1),(s[b],.1),(s[b],.1+ch),(s[a],.1+ch)]],I[cap],.5)
+            g.add(np.array([v(F[i],hi[i]),v(F[i+1],hi[i+1]),v(B[i+1],hi[i+1]),v(B[i],hi[i])]),[[0,1,2,3]],[[(s[i],.1),(s[i+1],.1),(s[i+1],.55),(s[i],.55)]],I[cap],.5)
+    for i,e in((0,0),(n-1,1)):
+        a,b=(Q[i],P[i]) if e==0 else (P[i],Q[i]); g.add(np.array([v(a,z0[i]),v(b,z0[i]),v(b,z1[i]+(ch if cap else 0)),v(a,z1[i]+(ch if cap else 0))]),[[0,1,2,3]],None,I[mat],.5)
+    return s
+def handrail(g,P,lite,h=.95,step=1.6,r=.028,double=False):
+    P=np.asarray(P,float); up=np.array([0,0,h])
+    if lite: return
+    tube(g,P+up,r,STEEL,6); double and tube(g,P+up*.62,r*.8,STEEL,5)
+    for p,q in zip(P[:-1],P[1:]): n=max(1,int(np.linalg.norm(q-p)/step)); [tube(g,[p+(q-p)*t,p+(q-p)*t+up],r*.85,STEEL,5,cap=False) for t in np.linspace(0,1,n+1)]
+def lamp(S,name,h,w,foot):
+    """square post of fluted steel with a lit glass head, on a block of stone"""
+    m=M(); box(m,(0,0,foot/2),(w*1.62,w*1.62,foot),0,I['oldgranite'],rnd=.5); z0,z1=foot,h*.735
+    for s in(-1,1):
+        for a in(0,1):   # four corner posts with a sunk strip between each pair
+            box(m,(s*w*.34,(a*2-1)*w*.34,(z0+z1)/2),(w*.30,w*.30,z1-z0),0,I['sheetgrey'],rnd=.55)
+        box(m,(0,s*w*.30,(z0+z1)/2),(w*.40,w*.16,z1-z0),0,I['tubegrey'],rnd=.3); box(m,(s*w*.30,0,(z0+z1)/2),(w*.16,w*.40,z1-z0),0,I['tubegrey'],rnd=.3)
+    box(m,(0,0,z1+.04),(w*1.06,w*1.06,.08),0,I['tubegrey'],rnd=.5); hh=h*.955; box(m,(0,0,(z1+hh)/2),(w*.94,w*.94,hh-z1-.08),0,I['whiteglass'],rnd=.5)
+    for sx in(-1,1):
+        for sy in(-1,1): box(m,(sx*w*.49,sy*w*.49,(z1+hh)/2),(.05,.05,hh-z1),0,I['tubegrey'],rnd=.5)
+    box(m,(0,0,(hh+h)/2),(w*1.08,w*1.08,h-hh),0,I['sheetgrey'],rnd=.6); S.lib[name]=('m',m)
+def horns(S):
+    m=M(); lathe(m,[(.05,0),(.09,.10),(.20,.30),(.21,.33)],8,I['postdark'],cap=False); S.lib['courthorn']=('m',m)
+# ---------------------------------------------------------------- stair, ramp and planted banks on the west
+def flight(g,a0,b0,a1,b1,z0,z1,n,lite,mat='oldgranite'):
+    """steps between two edges that need not run parallel: a on the left, b on the right, foot first"""
+    a0,b0,a1,b1=(np.asarray(v,float) for v in(a0,b0,a1,b1)); P=lambda t,z:(np.r_[a0+(a1-a0)*t,z],np.r_[b0+(b1-b0)*t,z]); W=np.linalg.norm(b0-a0); D=np.linalg.norm((a1+b1-a0-b0)/2)
+    for i in range(n):
+        za,zb=z0+(z1-z0)*i/n,z0+(z1-z0)*(i+1)/n; t,u=i/n,(i+1)/n; l,r=P(t,za); l2,r2=P(t,zb); l3,r3=P(u,zb); g.add(np.array([l,r,r2,l2]),[[0,1,2,3]],[[(0,.06),(W,.06),(W,.06+zb-za),(0,.06+zb-za)]],I[mat],.25); g.add(np.array([l2,r2,r3,l3]),[[0,1,2,3]],[[(0,D*t),(W,D*t),(W,D*u),(0,D*u)]],I['plazastone'],.5)
+def bowls(S):
+    """flower bowl of pale concrete, heaped with pansies in the warm months"""
+    from sights import tuft
+    R=np.random.default_rng(9); m=M(); lathe(m,[(.30,0),(.36,.05),(.62,.26),(.74,.44),(.76,.50),(.70,.50),(.66,.44)],20,I['cleanwhite'],cap=False); lathe(m,[(.66,.45),(.01,.52)],14,I['duff'],cap=False); S.lib['courtbowl']=('m',m)
+    for k,mat in enumerate(('bloomv','bloomp')):
+        m=M()
+        for _ in range(60): r=.66*R.random()**.5; a=R.random()*6.283; tuft(m,(r*np.cos(a),r*np.sin(a),.52+.16*(1-(r/.68)**2)),.10,mat if R.random()<.68 else 'leaf2',R)
+        S.lib[f'pansy{k}']=('m',m)
+def _stairs(lite):
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(12)
+    for k in range(0,6,2): flight(g,LEFT[k],RIGHT[k],LEFT[k+1],RIGHT[k+1],LEVEL[k],LEVEL[k+1],10,lite)
+    for k in(1,3): deck(g,np.array([LEFT[k],RIGHT[k],RIGHT[k+1],LEFT[k+1]]),LEVEL[k]-.1,LEVEL[k],'plazastone')
+    along(g,[tuple(p) for p in LEFT[::-1]],[LOW-.3]*6,[z+.02 for z in LEVEL[::-1]],.35,WALL,None)
+    along(g,[tuple(p) for p in LEFT[2:][::-1]],[z-.1 for z in LEVEL[2:][::-1]],[z+.55 for z in LEVEL[2:][::-1]],.45,WALL)        # kerb of the beds on the left of the upper flights
+    IN=[np.r_[p+(q-p)/np.linalg.norm(q-p)*.12,z] for p,q,z in zip(RIGHT,LEFT,LEVEL)]; handrail(g,IN,lite,.85,2.2)
+    bowls(S); lamp(S,'stairlamp',8.65,.90,.75)
+    if not lite:
+        m=M(); box(m,(0,0,.34),(.17,.17,.68),0,I['postdark'],rnd=.5); box(m,(0,0,.56),(.18,.11,.17),0,I['ledline'],rnd=.5); S.lib['stepbollard']=('m',m)
+        C_=(LEFT+RIGHT)/2
+        for k in range(0,6,2):
+            d=C_[k+1]-C_[k]; u=d/np.linalg.norm(d)
+            for i in range(10): p=C_[k]+d*(i+.5)/10; z=LEVEL[k]+.15*(i+1); S.put('courtbowl',T((*p,z),s=(.92,)*3)); S.put(f'pansy{(i+k)//3%2}',T((*p,z),rz=R.random()*6.28,s=(.92,)*3)); i%2==0 and S.put('stepbollard',T((*(p-u*.72),z),rz=np.arctan2(u[1],u[0])+np.pi/2))
+    for x,y,z in STAIRLAMPS: S.put('stairlamp',T((x,y,z),rz=np.radians(66)))
+    # ramp beside a dark wall, a narrow stair on the other side of it
+    (ax,ay),(bx,by)=DARK; u=np.array([bx-ax,by-ay]); L=np.hypot(*u); u/=L; n=np.array([-u[1],u[0]]); a=np.array([ax,ay]); at=lambda s,o,z:np.r_[a+u*s+n*o,z]
+    g.add(np.array([at(0,7.2,LOW),at(0,.0,LOW),at(L,.0,-3.),at(L,7.2,-3.)]),[[0,1,2,3]],[[(0,0),(7,0),(7,L),(0,L)]],I['plazastone'],.5); along(g,[tuple(at(L,7.5,0)[:2]),tuple(at(0,7.5,0)[:2])],[LOW-.4]*2,[-2.6,-4.1],.35,WALL)
+    along(g,[tuple(at(0,-.55,0)[:2]),tuple(at(L,-.55,0)[:2])],LOW-.3,-1.35,.55,'darkgranite','darkgranite',over=.02,ch=.06)
+    handrail(g,[at(.3,3.6,LOW),at(L-.3,3.6,-3.)],lite,.9,.62,double=True); lite or tube(g,[at(.6,.10,LOW+.9),at(L-.5,.10,-3.+.9)],.03,STEEL,6)
+    for i in range(3): s=5.+i*9.; flight(g,at(s,-.55,0)[:2],at(s,-3.2,0)[:2],at(s+1.6,-.55,0)[:2],at(s+1.6,-3.2,0)[:2],LOW+.5*i,LOW+.5*(i+1),4,lite); t=s+1.6; e=L if i==2 else s+9.; z=LOW+.5*(i+1); g.add(np.array([at(t,-.55,z),at(t,-3.2,z),at(e,-3.2,z),at(e,-.55,z)]),[[0,1,2,3]],[[(0,0),(2.6,0),(2.6,e-t),(0,e-t)]],I['plazastone'],.5)
+    # four walls of split granite stepping up behind the landing
+    for i in range(4): y=-46.+1.25*i; z0,z1=-3.1+1.1*i,-3.+1.1*(i+1); along(g,[(-75.,y),(-27.,y)],z0,z1,.35,WALL); sheet(g,-75.,-27.,y+.3,y+1.3,z1-.02,'duff' if i%2 else 'plazastone')
+    for x,o in((-75.,-1),(-27.,1)): flank(g,x,-46.,-40.5,-3.1,1.4,o)
+    along(g,[(-27.,-41.),(-75.,-41.)],-.3,1.4,.4,WALL)
+    # beds: their retaining walls, tubs of bamboo on the landing
+    for P,z0,z1 in BEDWALLS: along(g,P,z0,z1,.40,WALL)
+    for x,y,a in((-37.6,-63.6,.78),(-35.,-61.2,.78),(-44.4,-52.,.1),(-49.,-52.4,.1)): box(g,(0,0,.5),(3.,1.5,1.),0,I['bark'],rnd=.5,T=T((x,y,-3.),rz=a))
+    return S
+BEDWALLS=[([(-44.4,-72.),(-49.8,-82.8),(-57.6,-104.6),(-61.8,-104.6)],LOW-.2,-2.55),([(-20.,-52.6),(-33.6,-61.4),(-34.6,-50.),(-27.,-46.)],-3.2,-1.7)]
+def stairs(): return _stairs(True),_stairs(False),[pt('broadstair',-38.,-80.,-3.2),pt('stairlamps',-57.,-92.9,4.2)]
+# ---------------------------------------------------------------- banks over the pond and the tea house
+def creeper(S,g,P,z0,z1,lite,R,cover=.62,step=.52,tag='bankivy'):
+    """creeper on a wall face: leafy clumps, thick in places and bare in others"""
+    from steelmuseum import clump
+    if lite: return
+    if tag+'0' not in S.lib:
+        for i in range(3): clump(S,f'{tag}{i}',56,.115,(.48,.09,.46),('boxsprig','sprig',.85),R)
+    P=np.asarray(P,float); z0=np.broadcast_to(z0,len(P)).astype(float); z1=np.broadcast_to(z1,len(P)).astype(float); k=0
+    for i in range(len(P)-1):
+        W,L=side(P[i],P[i+1])
+        for x in np.arange(.2,L,step):
+            k+=1; f=.5+.5*np.sin(k*.21+1.7*np.sin(k*.053)); top=z1[i]+(z1[i+1]-z1[i])*x/L; bot=z0[i]+(z0[i+1]-z0[i])*x/L
+            for z in np.arange(top-.15,bot+.2,-step):
+                if R.random()<cover*(.35+f): S.put(f'{tag}{R.integers(3)}',W@T((x+R.normal()*.12,-.07,z+R.normal()*.12))@frame((0,0,0),*(lambda a:((np.cos(a),0,np.sin(a)),(0,1,0),(-np.sin(a),0,np.cos(a))))(R.uniform(0,6.28))))
+def bench(S,lite):
+    if 'quaybench' in S.lib: return
+    m=M(); [box(m,(0,-.16+.11*i,.43),(1.7,.09,.04),0,I['bark'],rnd=.5) for i in range(4)]; [box(m,(0,.24+.02*i,.58+.13*i),(1.7,.035,.10),0,I['bark'],rnd=.5) for i in range(3)]
+    for s in(-1,1): box(m,(s*.72,.02,.21),(.06,.42,.42),0,I['postdark'],rnd=.5); box(m,(s*.72,.27,.62),(.05,.05,.5),0,I['postdark'],rnd=.5)
+    S.lib['quaybench']=('m',m)
+def _bank(lite):
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(7); P=np.array(IVY); top=np.array(IVYTOP); n=len(P)
+    foot=np.array([LOW-.2]*2+[MID-.2]*(n-2)); low=np.minimum(top-.95,np.array([LOW,LOW,LOW,-3.,-3.,-1.5,-1.5,0,0,0])+.05)
+    Q=P[::-1]; along(g,Q,foot[::-1],low[::-1],.55,'seongdol',None); along(g,Q,low[::-1],top[::-1],.45,WALL,over=.04)
+    creeper(S,g,Q[2:-2],MID,low[2:-2][::-1]*0+np.array(low[::-1][2:-2])+.55,lite,R,.66)
+    C=np.array(CURVE); along(g,C[:-1][::-1],PROM-.25,MID+.05,.45,WALL,over=.05,ch=.12); along(g,[C[-1],C[-2]],PROM-.3,MID+.05,.45,WALL,over=.05,ch=.12)
+    creeper(S,g,C[1:8][::-1],PROM,MID-.1,lite,R,.20)
+    along(g,[(-43.6,-103.2),(-37.,-108.)],LOW-.3,MID+.02,.4,WALL)
+    Y=np.array(QUAY); along(g,Y,WATER-1.,MID+.06,.5,'darkgranite','oldgranite',over=.06,ch=.12); creeper(S,g,Y,MID-.9,MID+.25,lite,R,.55)
+    for x0,y0,x1,y1 in TEABOX:
+        along(g,[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],PROM-.15,PROM+.38,.34,'longgranite',over=.02,ch=.08)
+    bench(S,lite)
+    if not lite:
+        D=np.cumsum(np.r_[0,np.linalg.norm(np.diff(C,axis=0),axis=1)]); pos=lambda s:np.array([np.interp(s,D,C[:,i]) for i in(0,1)])
+        for s in(23.,28.5,34.,39.5,45.,50.5,92.,104.): p,q=pos(s-.5),pos(s+.5); u=(q-p)/np.linalg.norm(q-p); m=np.array([u[1],-u[0]]); c=pos(s)+m*.85; S.put('quaybench',T((*c,PROM+.02),rz=np.arctan2(u[1],u[0])))
+    # steps from the bank up to the court beside the tea house, and from the lower court on to the bank
+    flight(g,(55.4,-52.4),(55.4,-56.6),(67.4,-52.4),(67.4,-56.6),MID,0.,23,lite); along(g,[(68.,-56.9),(55.4,-56.9)],[MID-.2]*2,[1.,MID+1.],.3,WALL); handrail(g,[(55.4,-52.7,MID+.1),(67.4,-52.7,.05)],lite,.9,1.5)
+    _teahouse(S,g,lite,R); return S
+def _teahouse(S,g,lite,R):
+    """low glazed room under a broad slab that carries the edge of the court, its terrace on a dark stone quay"""
+    K=np.array(ROOF); z1,z0=.06,-1.05; V=np.c_[K,np.full(5,z1)]; o,_=tri(K); up=lambda f:f if np.cross(K[f[1]]-K[f[0]],K[f[2]]-K[f[0]])>0 else f[::-1]; g.add(V,[[int(i) for i in up(f)] for f in o],[[tuple(K[int(i)]) for i in up(f)] for f in o],I['plazastone'],.5); g.add(np.c_[K,np.full(5,z0)],[[int(i) for i in up(f)[::-1]] for f in o],None,I['sheetgrey'],.5)
+    for p,q in zip(K[:-1],K[1:]): W,L=side(p,q); face(g,W,0,L,z0,z1,0.,WALL); bump(g,W,0,L,z0-.02,z0+.10,.05,'sheetgrey'); bump(g,W,0,L,z1-.06,z1+.06,.06,'seamgrey')
+    in_=lambda p,q,d:(lambda a,b,n:(a+n*d,b+n*d))(np.array(p),np.array(q),np.array([-(q[1]-p[1]),q[0]-p[0]])/np.hypot(q[0]-p[0],q[1]-p[1]))
+    A,B,C=np.array((75.,-56.5)),np.array((94.2,-76.2)),np.array((150.,-49.9))
+    for p,q in((A,B),(B,C)): W,L=side(p,q); glaze(g,W,0,L,MID,z0,3.6 if p is A else 3.4,2.6,lite,bold=1,p=.09,mat='smokeglass',frame_='tubegrey')
+    if not lite:
+        for p,q in((K[1],K[2]),(K[2],K[3])):
+            a,b=in_(p,q,.9); L=np.linalg.norm(b-a); [lathe(g,[(.13,MID),(.13,z0)],10,I['cleanwhite'],c=(*(a+(b-a)*t),0),cap=False) for t in np.linspace(.04,.96,max(2,int(L/5.4)+1))]
+        rail(g,[(*in_(K[1],K[2],.35)[0],z1),(*in_(K[1],K[2],.35)[1],z1),(*in_(K[2],K[3],.35)[1],z1),(*in_(K[3],K[4],.35)[1],z1)],lite,1.05,2.2)
+        from steelmuseum import clump
+        for i in range(2): clump(S,f'eaveshrub{i}',70,.12,(.55,.42,.40),('boxsprig','sprig',.8),R)
+        for p,q,d in((K[1],K[2],1.3),(K[2],K[3],1.3),(K[3],K[4],1.3)):
+            a,b=in_(p,q,d); L=np.linalg.norm(b-a); [S.put(f'eaveshrub{R.integers(2)}',T((*(a+(b-a)*t/L+R.normal(size=2)*.1),z1+.28),rz=R.random()*6.28,s=(1,1,R.uniform(.7,1.4)))) for t in np.arange(1.2,L-1,.85)]
+        u=np.array([.726,-.688]); v=np.array([.688,.726]); o=np.array((80.5,-60.5)); pos=lambda a,b,z:np.r_[o+u*a+v*b,z]      # pergola of dark timber
+        for a in np.arange(0,20.1,3.33):
+            for b in(0.,5.): box(g,(0,0,1.4),(.16,.16,2.8),0,I['bark'],rnd=.4,T=T(pos(a,b,z1),rz=np.arctan2(u[1],u[0])))
+            box(g,(0,0,2.8),(.12,6.4,.22),0,I['bark'],rnd=.4,T=T(pos(a,2.5,z1),rz=np.arctan2(u[1],u[0])))
+        for b in np.arange(-.6,5.7,.42): box(g,(0,0,2.96),(21.4,.07,.12),0,I['bark'],rnd=.6,T=T(pos(10.,b,z1),rz=np.arctan2(u[1],u[0])))
+        for _ in range(46): S.put(f'eaveshrub{R.integers(2)}',T(pos(R.uniform(0,20),R.uniform(-.4,5.4),z1+3.05),rz=R.random()*6.28,s=(1.2,1.2,.55)))
+def bank(): return _bank(True),_bank(False),[pt('ivybank',24.,-50.8,-1.8),pt('teahouse',79.5,-72.6,-.5)]
+# ---------------------------------------------------------------- the upper court
+def _court(lite):
+    """paving of long grey runs, lamps, the low walls of the children's wing and the row of tubs and sunshades below the great wall"""
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(31); z=.045
+    for x0,x1,y0,y1 in((-.4,300.,-40.5,-.0),(8.9,70.,0.,37.9),(-60.,-.4,-40.5,-31.)): g.add(np.array([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)]),[[0,1,2,3]],[[((x0-c)*.9,y0),((x1-c)*.9,y0),((x1-c)*.9,y1),((x0-c)*.9,y1)] for c in[(x0+x1)/2]],I['plazastone'],.5)
+    if not lite:
+        for _ in range(1500):
+            x=R.uniform(0,262); y=-.62*R.integers(1,64); w=.833*R.integers(2,10); m=('oldgranite','granite','oldgranite','pierstone')[R.integers(4)]; c=np.round(x); g.add(np.array([(x,y-.60,z+.008),(x+w,y-.60,z+.008),(x+w,y,z+.008),(x,y,z+.008)]),[[0,1,2,3]],[[(.02,.01),(w*.9,.01),(w*.9,.60),(.02,.60)]],I[m],R.uniform(.2,.8))
+        for _ in range(420):
+            x=R.uniform(9.2,60); y=.62*R.integers(0,60); w=.833*R.integers(2,9); m=('oldgranite','granite')[R.integers(2)]
+            if np.hypot(x+w-77.4,y-33.3)<31.5 or y>37. or x<24. and y>35.: continue
+            g.add(np.array([(x,y,z+.008),(x+w,y,z+.008),(x+w,y+.60,z+.008),(x,y+.60,z+.008)]),[[0,1,2,3]],[[(.02,.01),(w*.9,.01),(w*.9,.60),(.02,.60)]],I[m],R.uniform(.2,.8))
+    lamp(S,'courtlamp',15.6,1.06,.55); horns(S)
+    for k,(x,y,zz) in enumerate(COURTLAMPS):
+        S.put('courtlamp',T((x,y,zz)))
+        if k in(0,1,2) and not lite: [S.put('courthorn',T((x+.53,y,h))@frame((0,0,0),(0,1,0),(0,0,1),(1,0,0))) for h in(8.6,9.25,9.9,10.5)]
+    # terrace in front of the glass wing
+    H_=1.3; along(g,[(-.3,-.1),(-.3,-14.8),(-.6,-20.)],-.2,H_,.45,WALL); along(g,[(-.6,-25.),(-.7,-27.8),(-95.4,-30.7),(-95.4,2.)],[-.2,-.2,-2.9,-2.9],H_,.45,WALL); flight(g,(-.6,-20.),(-.6,-25.),(-4.2,-20.),(-4.2,-25.),0.,H_-.02,8,lite)
+    for y,f in((-20.,1),(-25.,-1)): W,L=side((-4.2,y),(-.6,y)) if f<0 else side((-.6,y),(-4.2,y)); face(g,W,0,L,-.2,H_,0.,WALL)
+    handrail(g,[(-.8,-22.5,.1),(-4.2,-22.5,H_)],lite)
+    along(g,[(-34.,-18.4),(-4.6,-15.6),(-4.6,-.1)],H_-.1,H_+.55,.4,WALL); along(g,[(-90.,-19.),(-47.,-18.4),(-47.,-26.6),(-34.,-26.),(-34.,-18.4)],H_-.1,H_+.55,.4,WALL)
+    # glass shelter over the way down to the children's museum
+    for x in np.linspace(-45.6,-35.4,5): lite or [box(g,(x,y,H_+1.6),(.10,.10,3.2),0,I[STEEL],rnd=.5) for y in(-24.6,-20.2)]
+    sheet(g,-46.2,-34.8,-25.2,-19.6,H_+3.25,'glass'); F=frame((0,-25.2,0),(1,0,0),(0,1,0),(0,0,1)); bump(g,F,-46.2,-34.8,H_+3.1,H_+3.3,.05,STEEL); lite or [box(g,(x,-22.4,H_+3.3),(.06,5.6,.10),0,I[STEEL],rnd=.5) for x in np.linspace(-46.2,-34.8,9)]
+    # row below the great wall: a long low bed, tubs of bamboo, sunshades with tables, blocks to sit on
+    along(g,[(122.,-13.6),(222.,-13.6),(222.,-3.4),(122.,-3.4),(122.,-13.6)],-.1,.46,.42,WALL,ch=.08); sheet(g,122.3,221.7,-13.3,-3.7,.40,'duff')
+    for x in TUBS: box(g,(x,-5.4,.42),(1.9,1.1,.84),0,I['bark'],rnd=.45); box(g,(x,-5.4,.85),(1.7,.9,.06),0,I['duff'],rnd=.5)
+    shade(S,lite); [S.put('sunshade',T((x,y,0),rz=a)) for x,y,a in SHADES]
+    for x in(72.,76.,98.,104.,110.,230.,236.,242.): box(g,(x,-3.2,.24),(2.2,.6,.42),0,I['granite'],rnd=.5)
+    return S
+TUBS=[74.5,81.,95.,101.5,108.5,115.]; SHADES=[(70.5,-9.6,.2),(77.,-9.9,.5),(84.5,-9.4,.1),(91.5,-9.8,.4),(98.,-9.5,.0),(105.,-9.9,.6),(112.,-9.5,.3)]
+def shade(S,lite):
+    """green sunshade over a round table with three stools"""
+    m=M(); k=8; a=np.arange(k)/k*2*np.pi; r,z=1.45,2.35; V=np.r_[[(0,0,2.95)],np.c_[r*np.cos(a),r*np.sin(a),np.full(k,z)]]; m.add(V,[[0,1+i,1+(i+1)%k] for i in range(k)]+[[0,1+(i+1)%k,1+i] for i in range(k)],None,I['greendk'],.5); tube(m,[(0,0,0),(0,0,3.05)],.03,'postdark',6)
+    if not lite:
+        for i in range(k): p,q=V[1+i],V[1+(i+1)%k]; m.add(np.array([p,q,q-[0,0,.16],p-[0,0,.16]]),[[0,1,2,3],[3,2,1,0]],None,I['greendk'],.4)
+        lathe(m,[(.45,.72),(.46,.75),(.01,.75)],14,I['cleanwhite'],cap=False); lathe(m,[(.01,.72),(.45,.72)],14,I['cleanwhite'],cap=False); [lathe(m,[(.17,0),(.17,.43),(.01,.44)],10,I['bark'],c=(.85*np.cos(t),.85*np.sin(t),0),cap=False) for t in(.4,2.5,4.6)]; lathe(m,[(.30,0),(.28,.10),(.01,.11)],12,I['postdark'],cap=False)
+    S.lib['sunshade']=('m',m)
+def court(): return _court(True),_court(False),[pt('courtlamps',66.,-28.6,11.6)]
+# ---------------------------------------------------------------- the pavilion over the water
+def celadon(leg=2.55):
+    """eight-sided pavilion on legs of white stone: red deck with a railing, painted brackets, roof of green glazed tiles and a gilt finial"""
+    from landmarks import hall
+    from folk import glazed
+    F,N,P=hall(dict(w=5.7,d=5.7,nx=1,ny=1,sides=8,roof='moim',steps=1,col=2.9,base=.02,over=2.35,front='O',podium=False,pads=False)); G_=dict(tile='tilev',tilec='tilecv',roofpat='roofpatv',ridgetile='tilev',clay='tilev'); F,N=glazed(F,'celadon',G_),glazed(N,'celadon',G_)
+    k=np.tan(np.pi/8); ring=lambda f:[(x*f/2,y*f/2) for x,y in((-k,-1),(k,-1),(1,-k),(1,k),(k,1),(-k,1),(-1,k),(-1,-k))]
+    for S,fine in((F,False),(N,True)):
+        g=S.g('deck'); deck(g,ring(8.0),-.10,0.,'plank'); O=ring(8.0)
+        for i in range(8):
+            p,q=np.array(O[i]),np.array(O[(i+1)%8]); W,L=side(p,q); bump(g,W,0,L,-.62,.02,.05,'red'); quad(g,W,(0,.0,-.62),(0,.9,-.62),(L,.9,-.62),(L,.0,-.62),'red')
+            if fine: [bump(g,W,x-.20,x+.20,-.14,-.02,.075,'edgewhite') for x in np.linspace(.3,L-.3,5)]
+            c=np.array(ring(6.9)[i]); e=.27; box(g,(0,0,-.62-leg/2),(.62,.62,leg),.03,I['palegranite'],rnd=.5,T=T((*c,0),rz=np.arctan2(c[1],c[0]))); fine and box(g,(0,0,-.62-leg+.18),(.86,.86,.5),.03,I['palegranite'],rnd=.5,T=T((*c,0),rz=np.arctan2(c[1],c[0])))
+            if i==GAP: continue
+            bump(g,W,.06,L-.06,.84,.93,.03,'red',.09); bump(g,W,.06,L-.06,.56,.62,.02,'red',.08); bump(g,W,.06,L-.06,.10,.16,.02,'red',.08)
+            if fine:
+                for x in np.linspace(.08,L-.08,7): box(g,(x,.08,.47),(.07,.07,.94),0,I['red'],rnd=.5,T=W)
+                for a,b in zip(np.linspace(.08,L-.08,7)[:-1],np.linspace(.08,L-.08,7)[1:]): m_=(a+b)/2; box(g,(m_,.08,.36),(.035,.035,.42),0,I['red'],rnd=.5,T=W); box(g,(m_,.08,.36),(b-a,.035,.035),0,I['red'],rnd=.5,T=W); box(g,(m_,.08,.74),(.16,.05,.12),0,I['greendk'],rnd=.5,T=W)
+        # stair down to the island on the far side
+        W,L=side(O[GAP],O[(GAP+1)%8]); n=9
+        for i in range(n): box(g,(L/2,-.16-.28*i,-.17*(i+1)),(L-1.0,.32,.05),0,I['plank'],rnd=.5,T=W)
+        for s in(.42,L-.42): a,b=(W@np.array([s,0,-.1,1]))[:3],(W@np.array([s,-.28*n,-.17*n-.1,1]))[:3]; h=np.array([0,0,1.]); g.add(np.array([a-h*.25,b-h*.25,b+h*.12,a+h*.12]),[[0,1,2,3],[3,2,1,0]],None,I['red'],.5); tube(g,[a+h*.98,b+h*.98],.045,'red',6); fine and [tube(g,[a+(b-a)*t,a+(b-a)*t+h*.98],.035,'red',5,cap=False) for t in(0,.33,.66,1.)]
+    return F,N,P
+GAP=2
+def oldbell():
+    """open hall over the great bell that once hung at Bosingak"""
+    from landmarks import hall; from peacepark import grandbell
+    F,N,P=hall(dict(w=7.2,d=7.2,nx=1,ny=1,roof='pal',steps=1,col=3.8,base=.5,over=1.7,front='O',back='O',side='O'))
+    for S,lite in((F,True),(N,False)): m=M(); grandbell(m,3.18,lite); S.g('bell').merge(m,T((0,0,1.15)))
+    return F,N,P
+MAKE=dict(museumbell=oldbell,museumstairs=stairs,museumbank=bank,museumcourt=court,celadonpavilion=celadon)

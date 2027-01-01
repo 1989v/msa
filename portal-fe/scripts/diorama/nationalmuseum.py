@@ -9,7 +9,7 @@ from steam import tube
 from square import deck
 from tilemuseum import side,sheet
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); WALL,PANE,STEEL,DIM,PAVE='palegranite','greenglass','tubegrey','postdark','plazastone'
+E4=np.eye(4); WALL,PANE,STEEL,DIM,PAVE='longgranite','duskglass','tubegrey','postdark','plazastone'
 X0,X1,TOP,T_=-23.,273.5,27.62,2.48           # the wall: its ends, its height and its thickness
 OPEN=(7.67,66.18,-.3,21.3)                   # the great opening
 WINDOW=(79.9,91.7,2.25,15.2)                 # the window with the slanting sill
@@ -51,7 +51,7 @@ def _rough():
     S_=[]
     for k in range(3):
         R=np.random.default_rng(40+k); m=M(); nx,nz=4,6; x=np.linspace(-.5,.5,nx); z=np.linspace(0,1,nz); d=-.085-.035*R.random((nx,nz)); d[0,:]=d[-1,:]=-.075; d[:,0]=d[:,-1]=-.075
-        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I['rawgranite'],uv=P[...,[0,2]]*[1.,1.],smooth=False,rnd=.3+.2*k,flip=False)
+        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I['plazastone'],uv=P[...,[0,2]]*[.5,.45]+[.7,.08],smooth=False,rnd=.3+.2*k,flip=False)
         for A,B in((P[0],P[0]*[1,0,1]),(P[-1]*[1,0,1],P[-1]),(P[:,-1]*[1,0,1],P[:,-1]),(P[:,0],P[:,0]*[1,0,1])): m.add(np.array([A[0],A[-1],B[-1],B[0]]),[[3,2,1,0]],None,I['oldgranite'],.5)
         S_.append(m)
     return S_
@@ -65,7 +65,7 @@ def _relief(S,g,holes):
             w=(.40 if j<2 else R.choice([.42,.60,.78],p=[.5,.32,.18])) if low else .40
             if clear(x,x+w,z0,z1) and (R.random()<(.96 if j<9 else .86-.05*(j-9))):
                 if low: S.put(f'splitslab{R.integers(3)}',T((x+w/2,0,z0+.01),s=(w,R.uniform(.7,1.15),1.0)))
-                else: u=x; V=np.array([(u,-.006,z0+.012),(u+w,-.006,z0+.012),(u+w,-.006,z1-.012),(u,-.006,z1-.012)]); g.add(V,[[0,1,2,3]],[[(.1,.06),(.1+w,.06),(.1+w,.56),(.1,.56)]],I['granite'],R.random())
+                else: u=x; V=np.array([(u,-.006,z0+.012),(u+w,-.006,z0+.012),(u+w,-.006,z1-.012),(u,-.006,z1-.012)]); g.add(V,[[0,1,2,3]],[[(.1,.06),(.1+w,.06),(.1+w,.56),(.1,.56)]],I['plazastone'],R.random())
             x+=step*R.uniform(.92,1.08)
 def _wall(S,g,lite):
     X=(140.3-4.3,140.3,.4,23.5); HO=[OPEN,WINDOW,DOOR,X,*SLITS,*([] if lite else NOTCH)]; slabbed(g,E4,X0,X1,-.3,TOP,0.,HO)
@@ -93,30 +93,33 @@ def _annexe(g,lite):
     quad(g,E4,(158,-.05,0),(204.5,-.05,0),(204.5,-.05,4.5),(158,-.05,4.5),'wineglass'); F=E4; bump(g,F,158,204.5,4.4,7.0,2.6,'darkbronze'); lite or [bump(g,F,x-.06,x+.06,0,4.4,.12,DIM,-.05) for x in np.linspace(158.1,204.4,20)]
     bump(g,F,204.5,212.,-.3,9.3,4.2,'pierstone'); quad(g,frame((0,-4.23,0),(1,0,0),(0,1,0),(0,0,1)),(206.2,0,.1),(210.,0,.1),(210.,0,3.1),(206.2,0,3.1),'smokeglass'); lite or [bump(g,F,158,204.5,v,v+.08,2.64,DIM) for v in(4.36,6.96)]
 # ---------------------------------------------------------------- the yard behind it: ceiling, drum, entrance, steps
+def hoop(g,r0,r1,z0,z1,mat,k=64,outer=None):
+    """ring round the drum: underside, outer face and top"""
+    a=np.linspace(0,2*np.pi,k+1); c,s=np.cos(a),np.sin(a); R_=[(r0,z0),(r1,z0),(outer or r1,z1),(r0,z1)]; P=np.array([[(DC[0]+r*c[i],DC[1]+r*s[i],z) for r,z in R_] for i in range(k+1)]); grid(g,P,I[mat],smooth=False,rnd=.5,flip=True)
 def _ceiling(S,g,lite):
     """dark ceiling of crossed blades with square lamps, hung between the two halls; light falls in along its front edge"""
     x0,x1,y0,y1=8.8,101.5,4.7,61.6; r=radius(CEIL)+.3
     from shapely.geometry import Polygon,Point; Z_=Polygon([(x0,y0),(x1,y0),(x1,y1),(x0,y1)]).difference(Point(*DC).buffer(r-1.2,24)); o=np.array(Z_.exterior.coords)[:-1]; hs=[np.array(h.coords)[:-1] for h in Z_.interiors]; t,v=tri(o,hs); v=np.asarray(v,float)[:,:2]
-    dn=lambda f:f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])<0 else f[::-1]; g.add(np.c_[v,np.full(len(v),CEIL+(.0 if lite else .36))],[[int(i) for i in dn(f)] for f in t],None,I['postgrey' if lite else 'blackstone'],.4)
+    dn=lambda f:f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])<0 else f[::-1]; g.add(np.c_[v,np.full(len(v),CEIL+(.0 if lite else .36))],[[int(i) for i in dn(f)] for f in t],None,I['postgrey' if lite else 'postdark'],.4)
     fr=frame((0,y0,0),(1,0,0),(0,1,0),(0,0,1)); bump(g,fr,x0,x1,CEIL-.15,CEIL+1.1,.05,'sheetgrey'); bk=side((x1,y1),(x0,y1))[0]; bump(g,bk,0,x1-x0,CEIL-.35,ROOF+.3,.05,'sheetgrey'); W,L=side((x0,y0),(x1,y0)); quad(g,W,(0,0,CEIL+1.1),(L,0,CEIL+1.1),(L,0,ROOF),(0,0,ROOF),'sheetgrey')
     [box(g,(x,(T_+y0)/2,22.0),(1.5,y0-T_,1.3),0,I['sheetgrey']) for x in(16.4,29.1,41.8,54.5)]
     if lite: return
     def spans(c,lo,hi,mid):   # a blade is broken where it meets the drum
         d=r*r-(c-mid[0])**2; return [(lo,hi)] if d<=0 else [(lo,mid[1]-d**.5),(mid[1]+d**.5,hi)]
-    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I[DIM],rnd=.5)
+    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I['postgrey'],rnd=.5)
     for x in np.arange(x0+.45,x1,.90): [b((x,p),(x,q),.07,.34) for p,q in spans(x,y0,y1,DC) if q-p>.3]
     for y in np.arange(y0+.30,y1,.60): [b((p,y),(q,y),.05,.30) for p,q in spans(y,x0,x1,DC[::-1]) if q-p>.3]
     for x in np.arange(65.3-3*18,x1-2,3.):
         for y in np.arange(5.55,y1-1,4.75):
-            if np.hypot(x-DC[0],y-DC[1])>r+.6: box(g,(x,y,CEIL-.02),(.92,.92,.10),0,I['creampaint'],rnd=.5); box(g,(x,y,CEIL-.08),(.30,.30,.04),0,I['postdark'],rnd=.5)
+            if np.hypot(x-DC[0],y-DC[1])>r+.6: box(g,(x,y,CEIL-.01),(.66,.66,.10),0,I['cleanwhite'],rnd=.5); box(g,(x,y,CEIL-.07),(.26,.26,.04),0,I['postdark'],rnd=.5)
 ROWS=(0.,2.75,5.45,RING,11.3,14.8,18.2,CEIL)
 def _drum(S,g,lite,n=64):
     """leaning drum of glass: sixty-four sheets round, a double rail at a third of its height, a collar under the ceiling, and a dark dish over the roof"""
     k=32 if lite else n; A=np.linspace(0,2*np.pi,k+1); P=np.array([[at(radius(z),a,z) for z in(0.,CEIL)] for a in A]); grid(g,P,I[PANE],uv=np.array([[(a/2/np.pi*n,0.),(a/2/np.pi*n,7.)] for a in A]),smooth=False,rnd=.5,flip=True)
-    rim=lambda r0,r1,z0,z1,mat:lathe(g,[(r0,z0),(r1,z0),(r1,z1),(r0,z1)],k,I[mat],c=(*DC,0),smooth=False,cap=False)
+    rim=lambda r0,r1,z0,z1,mat:hoop(g,r0,r1,z0,z1,mat,k)
     rim(radius(CEIL)-.5,22.25,CEIL-.55,CEIL+.02,'sheetgrey'); rim(20.6,20.9,ROOF-.2,ROOF+.8,'sheetgrey')
     P=np.array([[at(20.6,a,z) for z in(ROOF,32.4)] for a in A]); grid(g,P,I[PANE],uv=np.array([[(a/2/np.pi*n,0.),(a/2/np.pi*n,2.)] for a in A]),smooth=False,rnd=.4,flip=True)
-    m=48 if lite else 96; lathe(g,[(20.4,32.35),(25.15,33.15),(25.35,33.35),(25.3,33.6),(22.,34.1),(12.,34.7),(.01,34.95)],m,I['darkbronze'],c=(*DC,0),smooth=True,cap=False)
+    Q=[(20.4,32.35),(25.15,33.15),(25.35,33.35),(25.3,33.6),(22.,34.1),(12.,34.7),(.01,34.95)]; m=32 if lite else 96; a_=np.linspace(0,2*np.pi,m+1); grid(g,np.array([[at(r,a,z) for r,z in Q] for a in a_]),I['sheetgrey'],smooth=False,rnd=.5,flip=True)
     for a in np.arange(16)/16*2*np.pi+.1: p=at(23.2,a,ROOF-.2); lathe(g,[(.30,0),(.30,7.1)],6 if lite else 10,I['cleanwhite'],c=p,cap=False)
     if lite: return
     L=CEIL-.5; m=M(); le=np.hypot(L,TILT*L); box(m,(-.06,0,le/2),(.24,.085,le),0,I[STEEL],rnd=.5); S.lib['drumpost']=('m',m)

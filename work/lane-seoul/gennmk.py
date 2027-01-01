@@ -12,38 +12,92 @@ r2=lambda P:[[round(float(x),2),round(float(y),2)] for x,y in P]; ring=lambda P:
 d=json.load(open(D+f'public/dioramas/tours/{SID}.json')); xy=lambda r:np.array(r,float).reshape(-1,2)*[1,-1]
 AREA={a['osm']:Polygon(xy(a['ring'])).buffer(0) for a in d['areas'] if len(a['ring'])>6}; BLD={b['osm']:Polygon(xy(b['ring'])).buffer(0) for b in d['buildings']}
 pond=AREA['relation/5685380']; pond=Polygon(pond.exterior).buffer(2).buffer(-2); isle=AREA['way/382079364'].buffer(3,join_style='round').buffer(-3).buffer(.6)
-# the upper plaza, in the frame of the wall: ivy wall and steps on its south side, terrace front of the west wing
-EDGE=np.array([(6.3,-52.4),(68.,-46.2),(72.,-48.3),(152.,-40.8)]); PL=[(-96.,-29.),(0.,-29.),(-1.5,-40.5),*map(tuple,EDGE),(156.,-33.),(290.,-20.),(297.,-2.),(297.,112.),(-112.,112.),(-112.,16.),(-96.,16.)]
-up=gl(Polygon(PL)); cliff=gl(LineString([(-96.,16.),(-96.,-29.),(0.,-29.),(-1.5,-40.5),*map(tuple,EDGE)]))
+import museumgrounds as MG
+RI,LE=[tuple(p) for p in MG.RIGHT],[tuple(p) for p in MG.LEFT]
+off=lambda P,o:[tuple(p) for p in np.array(LineString(P).parallel_offset(o,'left').coords)]
+# level pieces of ground in the frame of the wall: outline and height above the upper court
+D_={}
+D_['court']=([(7.5,-52.1),(67.8,-46.5),(67.8,-52.4),(72.,-55.5),(152.,-49.),(158.,-44.),(296.,-41.),(300.,-36.),(300.,112.),(-112.,112.),(-112.,2.4),(-95.4,2.4),(-95.4,-30.7),(-60.,-29.6),(-60.,-41.),(-27.,-41.),(-27.,-40.9),(3.4,-40.9)],0.)
+D_['bank']=([(-37.2,-107.7),(-33.6,-98.),(-29.5,-89.5),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(52.8,-62.9),(51.2,-77.1),(59.2,-79.1),(65.4,-82.1),(67.1,-81.),(79.6,-94.3),(87.3,-90.6),(94.9,-86.1),(103.,-81.6),(113.,-71.),(98.3,-74.5),(89.,-81.5),(69.,-60.8),(72.,-55.6),(67.6,-52.5),(67.6,-46.9),(7.5,-52.4),(-7.7,-57.5),(-12.9,-59.4),(-26.8,-70.8),(-31.5,-76.9),(-38.8,-86.6),(-40.5,-90.7),(-41.8,-94.),(-43.4,-102.9)],MG.MID)
+D_['landing']=([(-42.8,-70.4),(-33.4,-61.2),(-34.6,-50.),(-27.,-46.2),(-75.,-46.),(-75.,-71.),(-62.,-71.),(-55.2,-75.),(-44.6,-71.6)],-3.)
+D_['tubs']=([(-45.,-72.2),(-50.,-82.8),(-57.7,-104.4),(-61.5,-104.4),(-55.6,-91.),(-50.,-77.6)],-2.62)
+D_['lowbed']=([(-33.3,-60.9),(-20.2,-52.2),(-19.8,-46.5),(-26.8,-46.2),(-34.3,-50.2)],-1.78)
+D_['highbed']=([(-19.8,-51.9),(-12.2,-47.9),(3.2,-41.1),(-26.8,-41.1),(-26.8,-45.9),(-19.8,-46.2)],.42)
+D_['terrace']=([(-94.9,-30.2),(-.9,-27.4),(-.8,-25.2),(-4.3,-25.2),(-4.3,-19.8),(-.8,-19.8),(-.5,-14.9),(-.5,-.2),(-23.,-.2),(-23.,2.3),(-94.9,2.3)],1.3)
+for n,(a,b,c,e) in enumerate(MG.TEABOX): D_[f'box{n}']=([(a+.3,b+.3),(c-.3,b+.3),(c-.3,e-.3),(a+.3,e-.3)],MG.PROM+.33)
+D_['longbed']=([(122.4,-13.2),(221.6,-13.2),(221.6,-3.8),(122.4,-3.8)],.40)
+PO={k:gl(Polygon(p).buffer(0)) for k,(p,_) in D_.items()}; up=PO['court']
 rel=land.Relief(d['origin']['lat'] if isinstance(d['origin'],dict) else d['origin'][0],d['origin']['lon'] if isinstance(d['origin'],dict) else d['origin'][1],450.)
-pins=[]
+lowcourt=gl(Polygon([(-84,-122),(-60,-113),(-44,-107),(-38,-90),(-26,-62),(0,-48),(-26,-44),(-76,-44),(-77,-100)])); stairs_=gl(Polygon(RI+LE[::-1]))
+sm=lambda v,a,b:(lambda w:w*w*(3-2*w))(np.clip((v-a)/(b-a),0,1)); pins=[]
 for x in np.arange(-150-12*3,420,12.):
     for y in np.arange(30,450,12.):
-        p=Point(x,y); u,v=L((x,y)); n=float(rel.at(x,y)); dp=pond.distance(p); dc=cliff.distance(p); inside=up.contains(p)
-        if inside: z=LOW-.05 if dc<17 else U-.06
-        else:
-            z=n
-            if u<66 and v<-20 and y>95 and x>-150: w=np.clip((x+150)/30,0,1)*np.clip((y-60)/40,0,1); z=n*(1-w)+LOW*w
-            if u>=66 and v<0 and v>-60: w=np.clip((u-118)/40,0,1); z=LOW+(U-.06-LOW)*w
-            elif u>=66 and v<=-60: w=np.clip((dp-16)/55,0,1); w=w*w*(3-2*w); z=PROM+(max(n,1.)-PROM)*w
-            if dp<14: z=PROM+(.35 if v>-90 and dp>7 and u<60 else 0)
-            if not inside and up.distance(p)<26 and (v>0 or u>200): w=np.clip((up.distance(p)-13)/13,0,1); z=(U-.06)*(1-w)+n*w
+        p=Point(x,y); u,v=L((x,y)); n=float(rel.at(x,y)); dp=pond.distance(p); z=n
+        if v<20: z=LOW+(n-LOW)*sm(lowcourt.distance(p),8,60) if u<30 else n
+        w=sm(dp,15,70 if u>100 else 46); z=PROM+(z-PROM)*w if dp<75 and up.distance(p)>.01 and lowcourt.distance(p)>6 else z
+        q=up.distance(p)
+        if q>0 and (u>125 or v>0): z=(U-.05)+(z-U+.05)*sm(q,13,60)
+        if up.contains(p): z=U-.06 if v>-34 else PROM
+        if v>-36 and v<-26 and u<-60: z=U-.05+(n-U+.05)*sm(-u,62,112)
         if isle.contains(p) or isle.distance(p)<9 and pond.contains(p): z=.15
         if abs(z-n)>.04: pins.append([float(x),float(y),round(float(z),2)])
-print('pins',len(pins))
 inner=unary_union([gl(box(-114,-130,300,114)),box(-140,95,110,260)])
-PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and (lambda q:LineString(q).intersection(inner).length>.45*LineString(q).length)(xy(p['line']))]; print('paths',len(PATHS))
-region={"name":"국립중앙박물관","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(gl(box(-112,-50,296,112)))],"only":["-"],"skip":["relation/5685380","way/382079364","way/168364800","way/382079395","way/382079397","way/382079399","way/1591327876","way/1591327875","way/1591327878","way/1136701068","way/1214947852"],"style":"gung","soil":False,"face":-94,"pins":pins,"height":{"way/306203111":4.2,"way/307680462":17.,"way/680353177":9.},"facade":{"way/307680462":["glass",.35],"way/680353177":["glass",.2]},"decks":[{"ring":ring(up),"z":U-.02,"wall":"none"}],"channels":[{"ring":ring(pond.simplify(.12)),"holes":[ring(isle.simplify(.1))],"top":WATER,"depth":.7}]}
+PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and (lambda q:LineString(q).intersection(inner).length>.45*LineString(q).length)(xy(p['line']))]
+WALLS=["way/1148427374","way/1148427375","way/1148427376","way/382079376"]
+region={"name":"국립중앙박물관","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(gl(box(-112,-50,296,112)))],"only":["-"],"skip":["relation/5685380","way/382079364","way/168364800","way/382079395","way/382079397","way/382079399","way/382079393","way/1591327876","way/1591327875","way/1591327878","way/1136701068","way/1214947852","way/1148427377",*WALLS],"style":"gung","soil":False,"face":-94,"pins":pins,"height":{"way/306203111":4.2,"way/307680462":17.,"way/680353177":9.},"facade":{"way/307680462":["glass",.35],"way/680353177":["glass",.2]},
+ "decks":[{"ring":ring(p),"z":round(U+D_[k][1]-.02,2),"wall":"none"} for k,p in PO.items() if k not in('lowbed','highbed','terrace','longbed')]+[{"ring":ring(PO[k]),"z":round(U+D_[k][1]-.02,2),"wall":"none"} for k in('lowbed','highbed','terrace','longbed')],
+ "channels":[{"ring":ring(pond.simplify(.12)),"holes":[ring(isle.simplify(.1))],"top":WATER,"depth":.7}]}
 json.dump(region,open(SC+'regions/museum-yongsan.json','w'),ensure_ascii=False,indent=1)
-B=lambda x0,y0,x1,y1:r2([G(q) for q in((x0,y0),(x1,y0),(x1,y1),(x0,y1))])
-BEDS=[]; PLANT=[]
-V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2]+U,*G(t[:2]),t[2]+U)]
-site={"main":"nmk","skip":PATHS,"empty":[ring(gl(box(-112,-62,298,112)))],"view":V((-22,-176,6.),(62,-10,8)),"hour":10.6,"beds":BEDS,"plant":PLANT}
+BEDS=[]; PLANT=[]; rg=np.random.default_rng(17); TAKEN=[]
+def bed(P,mat,**k):
+    P=P if isinstance(P,Polygon) else gl(Polygon(P).buffer(0))
+    for q in(P.geoms if hasattr(P,'geoms') else [P]):
+        if q.area>2: BEDS.append({"ring":ring(q.simplify(.05)),"mat":mat,"sharp":1,**k})
+def put(u,v,kind,s): q=G((u,v)); PLANT.append([round(float(q[0]),1),round(float(q[1]),1),kind,round(float(s),2)]); TAKEN.append((u,v))
+def scatter(P,n,kind,s,gap=2.6,seed=1):
+    r=np.random.default_rng(seed); q=Polygon(P); x0,y0,x1,y1=q.bounds; k=0
+    for _ in range(n*40):
+        u,v=r.uniform(x0,x1),r.uniform(y0,y1)
+        if q.contains(Point(u,v)) and all(np.hypot(u-a,v-b)>gap for a,b in TAKEN): put(u,v,kind,r.uniform(*s)); k+=1
+        if k==n: break
+loc=lambda P:affine_transform(P,(lambda M:[M[0,0],M[0,1],M[1,0],M[1,1],*(-M@O)])(np.array([X_,Y_])))
+pl=loc(pond); walk=Polygon([(-37.,-108.),*MG.CURVE[1:-1],(51.,-77.),(51,-84),(20,-90),(-20,-112)]).difference(pl.buffer(.02))
+bed(gl(walk),'plazastone')                                                                   # walk beside the water
+path=LineString([(-36.5,-101.),(-33.,-91.5),(-27.,-80.6),(-18.,-71.6),(-9.,-65.2),(2.,-60.9),(16.,-57.6),(32.,-57.),(51.,-57.9),(56.,-59.5),(66.,-62.5),(84.,-83.5),(90.,-85.5),(103.,-78.)]).buffer(1.25,join_style='mitre')
+mid=Polygon(D_['bank'][0]).buffer(-.3); bed(gl(mid.difference(path).buffer(0)) if 0 else gl(Polygon(D_['bank'][0]).buffer(-.35)),'duff'); bed(gl(path.intersection(mid).buffer(0)),'plazastone',up=.10); bed([(68.,-61.5),(88.6,-83.),(98.,-75.6),(98.5,-79.),(88.,-87.5),(80.,-91.),(68.5,-78.5),(62.,-76.),(61.5,-66.)],'plazastone',up=.12)
+bed([(-84,-122),(-60,-113),(-43.8,-103.2),(-41.6,-94),(-38.6,-86.5),(-49.,-81.8),(-50.2,-83.),(-57.8,-104.9),(-77,-104.9)],'plazastone')
+bed(Polygon(D_['landing'][0]).buffer(-.02) and gl(Polygon(D_['landing'][0])),'plazastone')
+for k in('tubs','lowbed','highbed','terrace','box0','box1'): bed(gl(Polygon(D_[k][0]).buffer(-.05)),'duff')
+bed([(-94.,-14.),(-34.5,-14.6),(-5.,-15.),(-5.,-.3),(-23.,-.3),(-23.,2.2),(-94.,2.2)],'plazastone',up=.10); bed([(-46.5,-26.),(-34.5,-25.6),(-4.4,-24.9),(-4.4,-20.1),(-34.,-19.),(-46.5,-19.)],'plazastone',up=.10)
+bed([(156,-29),(272,-16.4),(290,-17),(294,-23),(289,-27),(285,-34),(141,-35)],'lawn')
+bed([(296.5,-5.),(222.5,-.3),(262.,-.3),(296.5,6.)],'plazastone') if 0 else None
+# pines stand in a line on the bank, smaller trees and bushes between them
+for u,v,s in((-33.5,-88.8,1.0),(-27.2,-76.2,1.05),(-20.,-66.6,.95),(-14.2,-64.2,1.1),(-8.6,-60.4,1.0),(-3.,-58.6,1.12),(1.6,-56.6,.92),(6.4,-55.8,1.05),(13.,-54.3,1.1),(19.,-54.6,.72)): put(u,v,'pine',s)
+for u,v,s in((25.,-54.2,.50),(33.,-53.4,.55),(38.5,-53.2,.46),(45.,-52.6,.52),(50.5,-51.6,.5),(60.,-50.6,.46)): put(u,v,'broadleaved',s)
+for u,v,s in((8.,-67.8,.46),(13.,-66.2,.5),(18.,-68.4,.44),(21.6,-66.,.4),(31.,-67.6,.46),(37.,-66.4,.5),(43.,-68.2,.42)): put(u,v,'pine',s)
+scatter([(-22,-79),(-12,-71.2),(0,-64),(20,-59.6),(20,-58.8),(0,-62.6),(-12,-68.6),(-24,-78.4)],6,'broadleaved',(.24,.34),2.2,3); scatter([(20,-55.6),(52,-55.8),(52,-50.4),(20,-52.6)],9,'broadleaved',(.26,.42),2.4,4); scatter([(2,-52.9),(20,-52.1),(20,-55.8),(2,-58.8)],5,'broadleaved',(.24,.36),2.2,5)
+for u,v,s in((-52.4,-83.6,.42),(-55.3,-91.5,.44),(-58.,-100.4,.40),(-30.4,-56.2,.5),(-24.4,-50.8,.55),(-15.6,-46.4,.5),(-8.,-43.6,.52),(-22.,-43.6,.6)): put(u,v,'pine',s)
+for u,v in((-37.6,-63.6),(-35.,-61.2),(-44.4,-52.),(-49.,-52.4),*[(x,-5.4) for x in MG.TUBS]): put(u,v,'bamboo',.42)
+scatter([(-27,-45),(-4,-43.6),(-4,-41.6),(-26,-41.6)],7,'bamboo',(.45,.6),1.8,8); scatter([(123,-12.6),(221,-12.6),(221,-4.4),(123,-4.4)],22,'bamboo',(.42,.62),3.2,9); scatter([(-92,-29),(-50,-28.4),(-50,-20.5),(-92,-20.5)],9,'pine',(.4,.6),4.,10); scatter([(-32,-18.6),(-6,-16.6),(-6,-15.6),(-32,-17.)],8,'broadleaved',(.22,.3),2.2,11); scatter([(-74,-40.2),(-28,-40.2),(-28,-42.2),(-74,-42.2)],0,'broadleaved',(.2,.3),2.,12)
+scatter([(150,-33),(282,-32),(286,-25),(272,-19),(160,-29)],14,'broadleaved',(.55,.8),7.,13); scatter([(150,-33),(282,-32),(286,-25),(272,-19),(160,-29)],8,'pine',(.7,.95),6.,14)
+scatter([(33,-133),(50,-138),(68,-143),(60,-150),(40,-146),(34,-140)],7,'broadleaved',(.34,.5),3.6,15); scatter([(37,-134),(64,-142),(56,-149),(40,-144)],3,'pine',(.5,.7),4.,16)
+site={"main":"nmk","skip":PATHS,"empty":[ring(gl(box(-112,-42,298,112))),ring(gl(Polygon([(-86,-124),(-60,-116),(-36,-112),(-20,-100),(50,-88),(80,-97),(106,-82),(150,-52),(150,-38),(-112,-38)])))],"view":None,"hour":10.6,"beds":BEDS,"plant":PLANT}
+V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2]+U,*G(t[:2]),t[2]+U)]; site["view"]=V((4.,-176,5.5),(66,-20,9.))
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
-def e(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,"z":round(U+z,2),**k}
-ENT=[e("nmk","국립중앙박물관","museumyard",skip=["way/168364800"],r=170,note="벽과 통창, 계단, 유리 벽의 자리와 높이는 방문객 사진 열세 장의 시점을 함께 풀어 읽었다. 지붕과 북쪽 면은 지도의 윤곽에서 추정했다"),e("nmk-west","국립중앙박물관 서관","museumwest",clear=False,r=60),e("nmk-east","국립중앙박물관 동관","museumeast",clear=False,r=110)]
-try: import genextra; ENT+=genextra.entries(globals())
-except ImportError: pass
+def e(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,**({"z":round(U+z,2)} if z is not None else {}),**k}
+K=dict(clear=False)
+ENT=[e("nmk","국립중앙박물관","museumyard",skip=["way/168364800"],r=170,note="벽과 통창, 계단, 유리 벽의 자리와 높이는 방문객 사진 열세 장의 시점을 함께 풀어 읽었다. 지붕과 북쪽 면은 지도의 윤곽에서 추정했다"),e("nmk-west","국립중앙박물관 서관","museumwest",r=60,**K),e("nmk-east","국립중앙박물관 동관","museumeast",r=110,**K),
+ e("nmk-stairs","","museumstairs",r=60,**K),e("nmk-bank","","museumbank",r=90,**K),e("nmk-court","","museumcourt",r=150,**K)]
+pc=np.array(L(BLD['way/382079399'].centroid.coords[0])); ENT.append(e("nmk-celadon","청자정","celadonpavilion",p=pc,z=MG.PROM+2.55,r=7,skip=["way/382079399"],**K))
+bc=np.array(L(BLD['way/382079393'].centroid.coords[0])); ENT.append(e("nmk-bosingak","옛 보신각 동종","museumbell",p=bc,z=None,flat=9,skip=["way/382079393"],**K))
+PG={'안흥사오층석탑':dict(base=[[2.3,.25],[1.9,.75],[2.1,.14]],body=[[1.15,1.1],[1.0,.38],[.9,.32],[.8,.28],[.7,.25]],roof=[2.0,1.8,1.6,1.4,1.2],t=.12,rise=.22,finial=.5),
+ '홍제동 오층석탑':dict(base=[[1.9,.22],[1.5,.60]],body=[[1.0,.95],[.86,.40],[.76,.36],[.66,.30],[.56,.26]],roof=[1.7,1.5,1.32,1.14,.96],t=.11,rise=.2,finial=.0),
+ '천수사오층석탑':dict(base=[[2.0,.22],[1.6,.70],[1.8,.12]],body=[[1.0,.9],[.88,.34],[.78,.30],[.68,.26],[.58,.22]],roof=[1.75,1.56,1.36,1.18,1.],t=.11,rise=.2,finial=.5),
+ '원주 영전사지 보제존자탑':dict(base=[[2.6,.28],[2.1,.7],[2.3,.14],[1.5,.95],[1.7,.14]],body=[[.95,.85],[.84,.32],[.74,.28]],roof=[1.7,1.48,1.28],t=.13,rise=.24,finial=.7),
+ '갈항사삼층석탑':dict(base=[[2.6,.25],[2.2,.5],[2.35,.12],[1.6,.9],[1.8,.12]],body=[[1.05,.95],[.9,.36],[.78,.32]],roof=[1.85,1.62,1.4],t=.14,rise=.24,finial=.2),
+ '남계원칠층석탑':dict(base=[[3.3,.3],[2.6,1.0],[2.9,.18]],body=[[1.55,1.1],[1.4,.52],[1.3,.48],[1.2,.44],[1.1,.40],[1.,.36],[.9,.33]],roof=[2.5,2.3,2.15,2.0,1.85,1.7,1.55],t=.17,rise=.26,finial=.5)}
+ex=json.load(open('~/.cache/msa-diorama/osmx/tour-129703.json'))
+for n,p in enumerate(q for q in ex['points'] if q['name'] in PG): ENT.append(e(f"nmk-pagoda{n}",p['name'],"pagoda",PG[p['name']],p=L(p['p']),z=None,flat=5,**K))
 def write():
     f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "nmk"' in l); T=[l for l in T if '"id": "nmk' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))
-write()
+write(); print('pins',len(pins),'beds',len(BEDS),'plants',len(PLANT),'decks',len(region['decks']))
