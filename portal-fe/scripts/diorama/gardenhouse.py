@@ -32,8 +32,8 @@ def stonebase(S,x0,x1,y0,y1,h,fine,courses=2,seed=3,mats=STONES,earth='grovepath
     X,Y=np.linspace(x0+.26,x1-.26,9 if fine else 2),np.linspace(y0+.26,y1-.26,7 if fine else 2); P=np.array([[(x,y,h-.03+(R.uniform(-.014,.014) if fine else 0)) for y in Y] for x in X]); grid(g,P,I[earth],flip=True)
     for x,w,d,t in steps: box(g,(x,y0-d/2+.04,t/2-.1),(w,d,t+.2),0,I['stone'],.5,jit=.03 if fine else 0)
 def leaf(S,wood='hanokwood'):
-    """door leaf of thin upright bars crossed by three groups of bars, one by one metre, white paper behind"""
-    m=M(); f=.055; q=lambda x0,x1,z0,z1,y,k,r:m.add(np.array([(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],float),[[0,1,2,3]],None,I[k],r); q(0,1,0,1,-.004,'paper',.5)
+    """door leaf of thin upright bars crossed by three groups of bars, one by one metre, grey paper behind"""
+    m=M(); f=.055; q=lambda x0,x1,z0,z1,y,k,r:m.add(np.array([(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],float),[[0,1,2,3]],None,I[k],r); q(0,1,0,1,-.004,'umber' if wood=='agedgrey' else 'agedgrey',.55)
     for x in np.linspace(f,1-f,12)[1:-1]: q(x-.016,x+.016,f,1-f,-.012,wood,.3)
     for c,n in((.13,5),(.50,6),(.87,5)): [q(f,1-f,z-.0075,z+.0075,-.014,wood,.3) for z in c+(np.arange(n)-(n-1)/2)*.032]
     for a in((0,f,0,1),(1-f,1,0,1),(0,1,0,f*.7),(0,1,1-f*.7,1)): q(*a,-.022,wood,.5)
