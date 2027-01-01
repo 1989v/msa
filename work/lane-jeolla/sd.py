@@ -96,23 +96,24 @@ for w in O['ways']:
             if s.geom_type=='LineString' and s.length>3: more['paths'].append(dict(line=flat(s.coords),kind=t['highway'],osm=o,**({'name':t['name']} if 'name' in t else {})))
 drop={e['osm'] for e in more['buildings']}; print({k:len(v) for k,v in more.items()})
 # ---- paths, banks, planting
+OSM_=json.load(open(os.environ['S']+'/sd/osm.json'))['ways']
 from shapely import STRtree
-KIND_={'footway','cycleway','steps','path','pedestrian'}; AP=[(p['osm'],p['kind'],np.array(p['line'],float).reshape(-1,2)*[1,-1]) for p in T0['paths']+more['paths']]; ROAD=unary_union([LineString(q) for o,k,q in AP if k not in KIND_ and len(q)>1]); COAST=WATER.exterior
+KIND_={'footway','cycleway','steps','path','pedestrian'}; CROSS={f"way/{w['id']}" for w in OSM_ if w['t'].get('footway')=='crossing' or w['t'].get('crossing')}; AP=[(p['osm'],p['kind'],np.array(p['line'],float).reshape(-1,2)*[1,-1]) for p in T0['paths']+more['paths']]; ZEB=[q for o,k,q in AP if o in CROSS and len(q)>1]; PSK0=[o for o,k,q in AP if o in CROSS]; AP=[a_ for a_ in AP if a_[0] not in CROSS]; ROAD=unary_union([LineString(q) for o,k,q in AP if k not in KIND_ and len(q)>1]); COAST=WATER.exterior
 ph=lambda px,py,z=0.:(lambda d:(lambda l:(-345+.7557*d-.6549*l,355-.6549*d-.7557*l))((px-870)*d/1434))(1434*(123-z)/(py-335))
-MAIN=[Point(p) for p in((-176,126),(-96,63),(-199,195),(18,-55))]; prom,plum,side,small=[],[],[],[]; PSKIP=[]
+MAIN=[Point(p) for p in((-176,126),(-96,63),(-199,195),(18,-55))]; prom,plum,side,small=[],[],[],[]; PSKIP=[*PSK0]; light=[]
 for o,k,q in AP:
     if k not in KIND_ or len(q)<2: continue
     L=LineString(q); PSKIP.append(o); w=L.interpolate(.5,normalized=True); dc=np.mean([COAST.distance(Point(a)) for a in np.r_[q,[w.coords[0]]]]); m=np.array(w.coords[0]); near=np.array(COAST.interpolate(COAST.project(w)).coords[0]); sw=(m-near)@np.array([-.62,-.78])>0; rd=ROAD.distance(w)
     line=[[round(float(a),2),round(float(b),2)] for a,b in np.array(L.simplify(.15).coords)]
     if any(L.distance(p)<5 for p in MAIN) and dc>2.5: prom.append([line,6.4])
     elif dc<12 and sw and L.length>6: prom.append([line,4.6])
-    elif dc<14 and not sw and L.length>6: plum.append([line,3.6 if dc>5 else 2.4])
+    elif dc<14 and not sw and L.length>6: (plum if sum(L.distance(Point(ph(*a_)))<3.2 for a_ in((700,960),(672,1050),(645,1140),(622,1220),(712,900)))>1 else light).append([line,4.2 if m[1]>156 and dc>5 else 2.2 if m[1]>156 else 6.])
     elif rd<11: side.append([line,3.4])
     else: small.append([line,2.5])
 print('paths',len(prom),len(plum),len(side),len(small))
 cutw=[[[round(x,2),round(y,2)] for x,y in WATER.simplify(.15).exterior.coords[:-1]]]
 PCUT=[[[round(float(x),2),round(float(y),2)] for x,y in Polygon([*POOL]).buffer(.3).union(Polygon(np.array([a_ for a_ in (d_-w_*-6+m_*15,d_-w_*-6,c_,b,b+n_*9,a+n_*9,a+n_*9+m_*15)])).buffer(0)).convex_hull.exterior.coords[:-1]]]
-it('sd-paths',(0.,0.),'parkways',60,dict(groups=[[prom,'beigepaver',.06],[plum,'plumdeck',.05],[side,'ashpaver',.045],[small,'paveblock',.04]],z=.1,cut=cutw+PCUT),name='',note='길의 선은 지도, 너비와 포장은 사진')
+it('sd-paths',(0.,0.),'parkways',60,dict(groups=[[prom,'beigepaver',.06],[plum,'plumdeck',.05],[side,'ashpaver',.045],[light,'beigepaver',.047],[small,'sandpaver',.04]],z=.16,cut=cutw+PCUT),name='',note='길의 선은 지도, 너비와 포장은 사진')
 SWB=[p for p in np.array(WATER.exterior.segmentize(3.).coords)]; runs=[]; cur=[]
 for p in SWB:
     nrm=np.array(WATER.centroid.coords[0]); ok=any(LineString(l).distance(Point(p))<7 for l,_ in prom)
@@ -122,7 +123,7 @@ for p in SWB:
 len(cur)>6 and runs.append(cur); print('rails',len(runs),sum(len(r) for r in runs)*3)
 off_=lambda r:[[round(float(x),2),round(float(y),2)] for x,y in (lambda L:(L.parallel_offset(.5,'left' if 0 else 'right').coords))(LineString(r).simplify(.1))] if 0 else r
 it('sd-bank',(0.,0.),'canaledge',60,dict(rings=[[cutw[0],1]]+[[[[round(x,2),round(y,2)] for x,y in h.simplify(.15).exterior.coords[:-1]],-1] for h in HOLES if h.area>6],rail=runs),name='',note='물가 선은 지도')
-YARD_=[[(-150,-100),(-112,-72),(-48,-46),(-24,-56),(8,-96),(-22,-128),(-12,-142),(-34,-182),(-60,-178),(-90,-140),(-122,-118)],[(44,-205),(92,-190),(160,-208),(158,-240),(132,-275),(96,-286),(60,-262)]]; RNG=np.random.default_rng(11); PW=unary_union([LineString(l).buffer(w/2+1.2) for G in(prom,plum,side,small) for l,w in G]+[Polygon([(18,-119),(58,-121),(76,-167),(10,-153)]),*[Polygon(y) for y in YARD_],WATER.buffer(1.5),Polygon(POOL).buffer(11),P3.buffer(4)]); PLANT=[]; PWALL=unary_union([LineString(l).buffer(w/2) for G in(prom,plum,side,small) for l,w in G])
+YARD_=[[(-150,-100),(-112,-72),(-48,-46),(-24,-56),(8,-96),(-22,-128),(-12,-142),(-34,-182),(-60,-178),(-90,-140),(-122,-118)],[(44,-205),(92,-190),(160,-208),(158,-240),(132,-275),(96,-286),(60,-262)]]; RNG=np.random.default_rng(11); PW=unary_union([LineString(l).buffer(w/2+1.2) for G in(prom,plum,side,small,light) for l,w in G]+[Polygon([(18,-119),(58,-121),(76,-167),(10,-153)]),*[Polygon(y) for y in YARD_],WATER.buffer(1.5),Polygon(POOL).buffer(11),P3.buffer(4)]); PLANT=[]; PWALL=unary_union([LineString(l).buffer(w/2) for G in(prom,plum,side,small,light) for l,w in G])
 def wood(c,r,n,leaf,lo,hi,sq=1.):
     got=[]
     for _ in range(n*12):
@@ -147,7 +148,7 @@ def alongside(L,step,side,start=4.,turn=0):
         a,b=np.array(L.interpolate(t-.4).coords[0]),np.array(L.interpolate(t+.4).coords[0]); u=(b-a)/np.linalg.norm(b-a); q=(a+b)/2+np.array([-u[1],u[0]])*side; out.append([round(float(q[0]),2),round(float(q[1]),2),round(math.degrees(math.atan2(u[1],u[0]))+turn,1)])
     return out
 free=lambda L,gap:[q for i,q in enumerate(L) if not WATER.buffer(.8).contains(Point(q[:2])) and not P3.buffer(6).contains(Point(q[:2])) and all(math.dist(q[:2],p[:2])>gap for p in L[:i])]
-BE=free([q for l,w in prom for q in alongside(l,11.,w/2-.5)],8.); LA=free([q for l,w in prom for q in alongside(l,24.,-w/2+.4,8.)]+[q for l,w in plum for q in alongside(l,26.,w/2+.4,9.)],15.); SHD=free([q for l,w in plum if LineString(l).length>25 for q in alongside(l,15.,-w/2-2.2,7.)],12.); SHD=[q for q in SHD if PWALL.distance(Point(q[:2]))>2.]
+BE=free([q for l,w in prom for q in alongside(l,11.,w/2-.5)],8.); LA=free([q for l,w in prom for q in alongside(l,24.,-w/2+.4,8.)]+[q for l,w in plum for q in alongside(l,26.,w/2+.4,9.)],15.); SHD=free([q for l,w in plum+[x for x in light if x[1]>5] if LineString(l).length>25 for q in alongside(l,15.,-w/2-2.2,7.)],12.); SHD=[q for q in SHD if PWALL.distance(Point(q[:2]))>2.]
 PA=[[round(-352+5.5*i*.83+j*3.,1),round(246-5.5*i*.56+j*4.6,1),0] for i in range(5) for j in range(2)]
 it('sd-seats',(0.,0.),'promenade',60,dict(benches=BE,shades=SHD,lamps=LA,parasols=PA),name='',note='벤치와 그늘막의 모양은 사진, 놓인 간격은 추정'); print('benches',len(BE),'shades',len(SHD),'lamps',len(LA))
 STN=[]
@@ -157,6 +158,38 @@ for (x0,y0),(x1,y1),n,wd in(((36,10),(60,-22),70,7.),((60,-22),(78,-38),30,6.),(
         if not WATER.contains(Point(q)) and PWALL.distance(Point(q))>.8: STN.append([round(float(q[0]),2),round(float(q[1]),2),round(float(RNG.uniform(1.,2.5)),2),-.15])
 it('sd-rocks',(0.,0.),'shorestones',60,dict(at=STN),name=''); print('rocks',len(STN))
 it('sd-pool',(0.,0.),'poolthings',60,dict(walks=[[-297.5,180.,-308.5,193.,1.3,'goldband'],[-318.,160.,-326.,176.5,1.6,'cleanwhite']],ring=[-316.5,178.5,2.6]),name='')
+AV=[]; WID=dict(secondary=(13.6,4,0),tertiary=(13.,4,1),secondary_link=(5.,1,0),residential=(7.6,2,1))
+for w in OSM_:
+    k=w['t'].get('highway'); q=np.array(w['q'],float)
+    if k not in WID or len(q)<2: continue
+    L=LineString(q).intersection(box(-R-60,-R-60,R+60,R+60)); wd,n,two=WID[k]; one=w['t'].get('oneway')=='yes'
+    if one and k in('tertiary','residential'): wd,n,two=(8.,2,0) if k=='tertiary' else (6.,1,0)
+    if w['t'].get('name')=='센트럴로': wd,n=15.,4
+    for g_ in getattr(L,'geoms',[L]):
+        if g_.geom_type=='LineString' and g_.length>12: AV.append([[[round(float(a),2),round(float(b),2)] for a,b in g_.simplify(.1).coords],wd,n,two]); PSKIP.append(f"way/{w['id']}")
+it('sd-streets',(0.,0.),'streets',60,dict(ways=AV,zebra=[[[round(float(a),2),round(float(b),2)] for a,b in(q[0],q[-1])] for q in ZEB if 8<math.dist(q[0],q[-1])<40 and max(abs(q).ravel())<R]),name='',note='길의 선은 지도, 차선 수와 너비는 항공 사진을 보고 어림'); print('streets',len(AV),'crossings',len(ZEB))
+ASPH=unary_union([LineString(q).buffer(w/2+.5) for q,w,*_ in AV]); BLD=unary_union([Polygon(np.array(b['ring'],float).reshape(-1,2)*[1,-1]).buffer(2.5) for b in T0['buildings']+more['buildings'] if len(b['ring'])>7]); ROWS=[]
+for w in OSM_:
+    nm=w['t'].get('name'); q=np.array(w['q'],float)
+    if w['t'].get('highway')!='secondary' or len(q)<2: continue
+    wd=15. if nm=='센트럴로' else 13.6
+    for sd_ in(-1,1):
+        for k,(x,y,_) in enumerate(alongside(q,9.5,sd_*(wd/2+2.4))):
+            if max(abs(x),abs(y))>R-15 or ASPH.contains(Point(x,y)) or BLD.contains(Point(x,y)) or PWALL.contains(Point(x,y)) or WATER.buffer(2).contains(Point(x,y)) or any(math.hypot(x-a,y-b)<6 for a,b,*_ in ROWS): continue
+            ROWS.append([x,y,N_L if (k//7)%3==2 else 'broadleaved',round(float(RNG.uniform(.74,.98)),2)])
+PLANT+=ROWS; print('street trees',len(ROWS))
+# ---- towers far away, where the map has them
+OWN=unary_union([Polygon(W[i]['q']).buffer(6) for i in(314588047,314588048,314588053,1040146855)]); FAR=[]; num2=lambda v:float(''.join(c for c in str(v or '') if c.isdigit() or c=='.') or 0)
+for f in json.load(open(os.environ['S']+'/sd/far.json')):
+    h=max(num2(f['h']),num2(f['l'])*3.); q=Polygon(f['q']).buffer(0); 
+    if q.is_empty or h<36 or q.area<120: continue
+    c=q.centroid
+    if OWN.intersects(q) or max(abs(c.x),abs(c.y))<R+25 or (abs(c.x-522)<60 and abs(c.y+405)<60): continue
+    d=math.hypot(c.x,c.y); 
+    if d>3600 or (d>2400 and h<55): continue
+    r_=q.minimum_rotated_rectangle; o_=(r_ if q.area/r_.area>.62 else q.simplify(3.)); o_=max(getattr(o_,'geoms',[o_]),key=lambda g:g.area); k=zlib.crc32(str(f['q'][0]).encode())%5
+    FAR.append([[[round(a,1),round(b,1)] for a,b in list(o_.exterior.coords)[:-1]],round(h,1),('facade_white','facade_apt','facade_white','facade_apt','facade_white')[k] if f['b'] in('apartments','residential') or f['b']=='yes' and h>60 else 'facade_glass',0,0])
+it('sd-far',(0.,0.),'skyline',60,dict(towers=FAR),name='',note='자리와 층수는 지도'); print('far',len(FAR))
 # ---- the town
 FAC={}; HGT={}; LMS={str(x) for x in()}
 for b in T0['buildings']+more['buildings']:
@@ -164,7 +197,7 @@ for b in T0['buildings']+more['buildings']:
     if h>40: FAC[b['osm']]=['apt',round(.05+.1*k,2)] if b['kind'] in('apartments','yes','residential') else ['glass',round(.3+.3*k,2)]
     elif c@np.array([.62,.78])>120: FAC[b['osm']]=['glass',round(.35+.3*k,2)]; HGT[b['osm']]=round(h,1) if h else (11. if Polygon(np.array(b['ring']).reshape(-1,2)).area<2500 else 14.)
 cv=(560.,-380.); th=math.radians(-31.3); dv=np.array([128.,-22.]); it('sd-convensia',cv,'waveroofs',170,dict(l=150.,w=158.,h=[17.,23.,20.,15.],low=6.5,at=[round(float(dv@[math.cos(th),math.sin(th)]),1),round(float(dv@[-math.sin(th),math.cos(th)]),1)]),turn=-121.3,name='송도컨벤시아',note='자리는 지도, 지붕 물결은 사진을 보고 어림',skip=way(228781845))
-REG=dict(name='송도 센트럴파크',origin=dict(lat=LAT,lon=LON),zones=[[[-150,-60],[-60,-30],[10,-40],[30,-120],[170,-195],[175,-290],[60,-290],[-60,-200],[-150,-110]]],style='sa',soil=False,face=0,channels=CH,bank=0.,skip=['relation/18142289',*HSKIP],extra=EXTRA,halls=HALL,yard=YARD,walls=WALLS,facade=FAC,height=HGT); dump(REG,'regions/songdo.json')
+REG=dict(name='송도 센트럴파크',origin=dict(lat=LAT,lon=LON),zones=[[[-150,-60],[-60,-30],[10,-40],[30,-120],[170,-195],[175,-290],[60,-290],[-60,-200],[-150,-110]]],style='sa',soil=False,face=0,channels=CH,level=[[0.,0.,1300.,0.]],bank=0.,skip=['relation/18142289',*HSKIP],extra=EXTRA,halls=HALL,yard=YARD,walls=WALLS,facade=FAC,height=HGT); dump(REG,'regions/songdo.json')
 VIEW=[-330.,334.,128.,-46.,57.,46.]
-site=dict(main='sd-park-a',dist=560,view=VIEW,radius=R,more=more,infill=False,fresh=True,turf=True,mown=True,pine=.35,skip=PSKIP,plant=PLANT,scrub=SCRUB,hour=13.6,pondtone=[.34,.52,.74])
+site=dict(main='sd-park-a',towers=False,dist=560,view=VIEW,radius=R,more=more,infill=False,fresh=True,turf=True,mown=True,pine=.35,skip=PSKIP,plant=PLANT,scrub=SCRUB,hour=13.6,pondtone=[.14,.40,.66])
 dump(site,f'sites/{sid}.json'); print('ok')
