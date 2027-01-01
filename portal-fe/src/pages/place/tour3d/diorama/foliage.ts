@@ -9,6 +9,7 @@ export type TreePictures = (name: string) => string;
 /** Tree models of the packs, with the height each was built to. */
 const SPECIES: Record<string, { name: keyof typeof trees; height: number; kind: number; evergreen?: boolean }> = {
   tree0: { name: 'zelkova', height: 9.5, kind: 0 }, tree1: { name: 'pagoda', height: 11, kind: 1 }, tree2: { name: 'plum', height: 6.8, kind: 2 }, tree3: { name: 'pine', height: 12, kind: 3, evergreen: true },
+  tree5: { name: 'zelkova', height: 9.5, kind: 4, evergreen: true },
 };
 export const isPictured = (name: string) => name in SPECIES;
 const WINTER = 3;

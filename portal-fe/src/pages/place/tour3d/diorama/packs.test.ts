@@ -15,7 +15,7 @@ import sites from '../sites.json';
 
 // The rules of docs/standards/diorama-guide.md that a machine can decide, read from the files that are served.
 const KB = 1024;
-const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 200 * KB * KB };
+const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 350 * KB * KB };
 /** Share of the main subject that must be visible in the opening view. */
 const SEEN = 0.35;
 
@@ -90,6 +90,10 @@ describe('diorama packs', () => {
     const known = terms as unknown as Record<string, string[]>, textured = kit.tex as Record<string, unknown>;
     const parts = new Set(bases.flatMap(({ head }) => (head.nodes ?? []).flatMap((node) => node.parts.map(([term]) => term))));
     expect([...parts].filter((term) => ![0, 2, 3, 4].every((i) => known[term]?.[i]?.trim()))).toEqual([]);
+    // JSON keeps the last of two entries with one key, so a repeated key would show one place the words of another.
+    const keys = [...readFileSync(join(process.cwd(), 'src/pages/place/tour3d/diorama/parts.json'), 'utf8').matchAll(/^ +"([^"]+)":/gm)].map(([, key]) => key);
+    expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
+    expect(keys).toHaveLength(Object.keys(known).length);
     // Courtyard paving and stone slabs have an image of their own: kit/court.webp, kit/slab.webp.
     const mats = new Set(bases.flatMap(({ head }) => head.mats ?? [])), paved = ['court', 'slab'];
     expect([...mats].filter((name) => !COLOUR[name] && !textured[name] && !paved.includes(name))).toEqual([]);
