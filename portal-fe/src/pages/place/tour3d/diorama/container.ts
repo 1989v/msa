@@ -64,6 +64,8 @@ export interface PackHeader {
   pondtone?: [number, number, number];
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: Int16Array };
+  /** Floors below the ground where one can stand, such as the walk along a sunken stream: height, then the outline as x, y pairs. */
+  sunk?: number[][];
   /** Lengths of the drawing records of ordinary buildings and of walls, see drawn.ts. */
   city?: number;
   walls?: number;
@@ -85,7 +87,7 @@ const halfFloat = (h: number) => {
 /** Reads one `.dio.bin` container, written by scripts/diorama/container.mjs. The server marks it as brotli, so the browser has already inflated it. */
 export async function readPack(url: string, signal?: AbortSignal): Promise<Pack> {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`);
+  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`, { cause: response.status });
   return openPack(await response.arrayBuffer());
 }
 export function openPack(buffer: ArrayBuffer): Pack {

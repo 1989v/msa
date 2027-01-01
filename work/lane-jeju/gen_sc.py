@@ -103,28 +103,20 @@ if __name__=='__main__':
     foot=Polygon([(520,-640),(650,-640),(655,-300),(610,-262),(560,-330),(480,-430),(470,-500)])
     site=dict(thin=['clearpane'],infill=False,still=True,hour=10,main='suncheon-marsh',view=[round(float(eye[0]),1),round(float(eye[1]),1),round(zg+4.1+2.1,1),330.0,-430.0,-1.0],floors=[[r1(np.array(F.exterior.coords)[:-1]),-2.7,-5.,1],*[[r1(np.array(b_.simplify(6).exterior.coords)[:-1]),-.32,0.,1] for b_ in blk]],dry=[r1(np.array(F.exterior.coords)[:-1])],grass=[r1(np.array(F.exterior.coords)[:-1]),r1(np.array(foot.exterior.coords)[:-1]),[[-1099,-240],[310,-240],[310,560],[90,560],[90,1099],[-1099,1099]],[[395,395],[660,395],[690,560],[740,640],[880,625],[1099,560],[1099,1099],[395,1099]]],skip=['way/74300502','way/1061949888'],trees=15000,pine=.93,rim=1500,ridges='farwood',low_suburbs=True,dirt='paths',
         clear=[near_(q_,9) for l in (loop,way(629127641)) for q_ in np.array([LineString(l).interpolate(v).coords[0] for v in np.arange(0,LineString(l).length,14)])]+[near_(q_,9) for q_ in np.array([L.interpolate(v).coords[0] for v in np.arange(0,L.length,15)])]+[near_(m,17),near_(m+np.array([13,-26]),17),near_(m+np.array([16,8]),11)]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),11) for r_ in(10,24,38) for a_ in np.radians([150,167,184,201,218])]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),12) for r_,s_ in((12,24),(27,17),(43,12),(60,9),(78,7),(96,6)) for a_ in np.radians(np.arange(226,264,s_))])
-    # young pines down the slope in front of the eye, kept low enough to leave the gullies and the river in sight
-    rp=np.random.default_rng(5); pines=[]; trod=unary_union([LineString(np.array(p_['line']).reshape(-1,2)*[1,-1]).buffer(1.9) for p_ in d['paths'] if Point(eye).distance(LineString(np.array(p_['line']).reshape(-1,2)))<1e9]+[Polygon(q).buffer(1.2)]); young=[]; low=[]
-    def slope(step,r0,r1_,a0,a1):
-        out=[]
+    # young pines down the slope in front of the eye. Their tops stay in the lowest fifth of the first picture, so that the gullies and the river are in sight
+    rp=np.random.default_rng(5); pines=[]; trod=unary_union([LineString(np.array(p_['line']).reshape(-1,2)*[1,-1]).buffer(1.9) for p_ in d['paths']]+[Polygon(q).buffer(2.2)]); young=[]; bare=basin.buffer(2.)
+    for step,r0,r1_,a0,a1,lo,hi_ in((2.1,8.,20.,138,262,27.4,31.5),(3.0,20.,45.,138,262,27.4,31.5),(5.5,45.,95.,138,236,27.4,30.),(3.1,95.,134.,138,236,27.6,29.2)):
         for x in np.arange(-r1_,r1_,step):
             for y in np.arange(-r1_,r1_,step):
-                v=np.array([x,y])+rp.uniform(-.42,.42,2)*step; r_=np.hypot(*v); a_=np.degrees(np.arctan2(v[1],v[0]))%360
-                if r0<r_<r1_ and a0<a_<a1 and not trod.contains(Point(eye+v)): out.append((v,r_))
-        return out
-    for v,r_ in slope(1.95,7.5,21.,138,262)+slope(3.1,21.,50.,138,262):
-        gq=float(rl.at(*(eye+v))); tall=rp.random()<.13; h_=zg+6.2-r_*np.tan(np.radians(rp.uniform(24.6,26.4) if tall else rp.uniform(27.,32.)))-gq; h_=min(h_,rp.uniform(4.6,5.6) if tall else rp.uniform(3.4,4.8))
-        if h_>1.7: young.append([round(float(v[0]),1),round(float(v[1]),1),round(gq-zg-.05,2),int(rp.integers(360)),round(float(h_),2)])
-    for v,r_ in slope(2.3,7.,24.,138,262):
-        gq=float(rl.at(*(eye+v))); e_=min(rp.uniform(.9,1.6),(zg+6.2-r_*np.tan(np.radians(30.))-gq)/1.7)
-        if e_>.5: low.append([round(float(v[0]),1),round(float(v[1]),1),round(gq-zg-.05,2),int(rp.integers(360)),round(float(e_),2)])
-    put(SID,*eye,dict(id='suncheon-regrowth',name='',make='regrowth',z=round(zg,2),r=52,keep=1,clear=False,turn=-90,note='나무의 모양은 전망대에서 찍은 사진, 자리는 추정',args=dict(pines=young,shrubs=low,fine=17.))); print('young',len(young),sum(np.hypot(*p_[:2])<17 for p_ in young),'low',len(low),'rise',min(p_[4] for p_ in young),max(p_[4] for p_ in young))
-    for v,r_ in slope(7.5,52.,136.,140,224):
-        gq=float(rl.at(*(eye+v))); size=min((zg+6.2-r_*np.tan(np.radians(rp.uniform(27.6,29.)))-gq)/12.,rp.uniform(.55,.8))
-        if size>.22 and not basin.buffer(3).contains(Point(eye+v)) : pines.append([round(float(eye[0]+v[0]),1),round(float(eye[1]+v[1]),1),'needleleaved',round(float(size),2)])
-    print('foot',len(pines))
+                v=np.array([x,y])+rp.uniform(-.42,.42,2)*step; r_=np.hypot(*v); a_=np.degrees(np.arctan2(v[1],v[0]))%360; c_=Point(eye+v)
+                if not(r0<r_<r1_ and a0<a_<a1) or trod.contains(c_) or bare.contains(c_): continue
+                tall=r_<45 and rp.random()<.15; gq=float(rl.at(*(eye+v))); h_=min(zg+6.2-r_*np.tan(np.radians(rp.uniform(25.2,26.8) if tall else rp.uniform(lo,hi_)))*np.cos(np.radians(np.clip(a_-187.,-42,42)))-gq,rp.uniform(8.6,10.2))
+                if h_>1.8: young.append([round(float(v[0]),1),round(float(v[1]),1),round(gq-zg-.05,2),int(rp.integers(360)),round(float(h_),1)])
+    put(SID,*eye,dict(id='suncheon-regrowth',name='',make='regrowth',z=round(zg,2),r=52,keep=1,clear=False,turn=-90,note='나무의 모양은 전망대에서 찍은 사진, 자리는 추정',args=dict(pines=young)))
+    R_=[np.hypot(*p_[:2]) for p_ in young]; print('young',len(young),[sum(a<v<=b for v in R_) for a,b in((0,18),(18,45),(45,95),(95,140))],'rise',min(p_[4] for p_ in young),max(p_[4] for p_ in young))
+    wooded=[near_(eye+[x+(k_%2)*8.5,y],11.5) for k_,y in enumerate(np.arange(-138,138,14.7)) for x in np.arange(-138,138,17.) if np.hypot(x+(k_%2)*8.5,y)<137 and 134<np.degrees(np.arctan2(y,x+(k_%2)*8.5))%360<238]; site['clear']+=wooded; print('cleared',len(wooded))
     print('ground SW',[(a_,[round(float(rl.at(*(eye+r_*np.array([np.cos(np.radians(a_)),np.sin(np.radians(a_))]))))-zg,1) for r_ in(15,30,50,70,90,110)]) for a_ in(228,240,252,262)])
-    for a_ in np.radians(np.linspace(225,266,13)):
+    for a_ in np.radians(np.linspace(240,266,9)):
         for r_ in(58,78,98):
             r_=r_+rp.uniform(-7,7); q_=eye+r_*np.array([np.cos(a_+rp.uniform(-.03,.03)),np.sin(a_)]); top=zg+6.2-r_*np.tan(np.radians(rp.uniform(13.,19.))); gq=float(rl.at(*q_)); size=min((top-gq)/12.,1.)
             if size>.22: pines.append([round(float(q_[0]),1),round(float(q_[1]),1),'needleleaved',round(float(size),2)])

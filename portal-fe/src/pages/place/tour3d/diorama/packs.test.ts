@@ -51,6 +51,12 @@ describe('diorama packs', () => {
     expect(files.filter((file) => !rules.some((rule) => rule.test(`/dioramas/packs/${file}`)))).toEqual([]);
   });
 
+  it('lists the materials in one order everywhere', () => {
+    // A building is one file for every place that shows it, and it knows its materials only by their place in this list.
+    const longest = bases.map(({ head }) => head.mats!).reduce((a, b) => (b.length > a.length ? b : a));
+    expect(bases.filter(({ head }) => head.mats!.some((name, i) => name !== longest[i])).map(({ id }) => id)).toEqual([]);
+  });
+
   it('reads every model back whole', () => {
     // A building names its materials by their place in the list of every scene that shows it.
     const limits = new Map<string, number>();
