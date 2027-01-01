@@ -183,7 +183,7 @@ def _beacons(lite,l=18.6,d=5.2,front=1.15,back=3.9):
     for i in range(n):
         p,q=np.array(P[i]),np.array(P[(i+1)%n]); o=lambda v:v*(1+.055) if v[1]>-.5 else v; z0,z1=foot(p),foot(q); a,b=o(p),o(q); L=np.linalg.norm(q-p)
         g.add(np.array([(*a,z0-.8),(*b,z1-.8),(*q,front),(*p,front)]),[[0,1,2,3]],[[(0,z0),(L,z1),(L,front+4),(0,front+4)]],I['flagstone'],.5)
-    deck(g,P,front-.1,front,'darktile'); W_=[(P[i],P[(i+1)%n]) for i in range(n)]
+    deck(g,P,front-.1,front,'courtpave'); W_=[(P[i],P[(i+1)%n]) for i in range(n)]
     for p,q in W_:       # breast wall of field stone along the edge
         W,L=side(p,q)
         if p[1]==q[1]==-d/2: h=.42
