@@ -55,7 +55,7 @@ def ground():
         for i,j in((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)): q=np.roll(G,(i,j),(0,1)); rk=np.roll(rock,(i,j),(0,1)); n=np.where(up&~rk,np.minimum(n,q+10.5*np.hypot(i,j)),n)
         G=np.maximum(n,Z)
     nb=np.stack([np.roll(np.where(up,G,-1e9),(i,j),(0,1)) for i in(-1,0,1) for j in(-1,0,1)]).max(0); core=rock&binary_erosion(rock|up,np.ones((3,3)))&(nb>-1e8); G=np.where(core,np.maximum(G,nb-3),G)
-    G=G-LOW*np.clip((Z-45)/45,0,1)*np.where(G>Z+1,0,1); return X,Y,Z,G,m&(np.abs(G-Z)>.5)
+    rim=450-np.maximum(np.abs(X),np.abs(Y)); G=Z+np.minimum(G-Z,rim*.9); G=G-LOW*np.clip((Z-45)/45,0,1)*np.where(G>Z+1,0,1)*np.clip(rim/60,0,1); return X,Y,Z,G,m&(np.abs(G-Z)>.5)
 def args(**k):
     X,Y,Z,G,m=ground(); i=np.nonzero((ax>170)&(ax<452))[0]; j=np.nonzero((ax>140)&(ax<452))[0]; g=[round(float(ax[i[0]]),2),round(float(ax[j[0]]),2),12.,len(i),len(j),[round(float(v),1) for v in G[np.ix_(i,j)].ravel()]]
     return dict(towers=T,at=[round(float(v),2) for v in AT],turn=TURN,ground=g,hollows=HOLLOW,warm=WARM,**k)

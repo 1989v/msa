@@ -39,9 +39,9 @@ class Grain:
         if n not in s.m: v=gaussian_filter(np.random.default_rng([s.r,n]).normal(size=(48,48,48)),1.5,mode='wrap'); s.m[n]=(v/v.std()).astype(np.float32)
         return map_coordinates(s.m[n],[(p[:,i]/w[i]*2.+11*n)%48 for i in range(3)],order=1,mode='grid-wrap')
 def soft(a,b,k): h=np.clip(k-np.abs(a-b),0,None)/k; return np.maximum(a,b)+h*h*k*.25
-def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1,coarse=2.5,mat='weldtuff'):
+def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1,coarse=2.5,mat='weldtuff',grow=1.):
     """rock towers of one massif. at, turn: where the outlines were drawn from and which way that looks; a place is given by its distance to the right of that line, its depth along it and its height.
-    towers: {line: outline as [right, height] seen from there, front: [[height, depth], ...], back: the same, round: radius of the edges between front and sides, rough: how ribbed and pitted}; ground: [x0, y0, step, nx, ny, heights by x then y]; hollows: [right, depth, height, half width, half depth, half height, how deep] scooped out of the face; warm: [right, height, half width, half height, strength] of the pinkish patches"""
+    towers: {line: outline as [right, height] seen from there, front: [[height, depth], ...], back: the same, round: radius of the edges between front and sides, rough: how ribbed and pitted}; ground: [x0, y0, step, nx, ny, heights by x then y]; hollows: [right, depth, height, half width, half depth, half height, how deep] scooped out of the face; warm: [right, height, half width, half height, strength] of the pinkish patches; cell, coarse: size of a face near and far; grow: size of the shrubs"""
     a=np.radians(turn); e,s=A_([np.cos(a),np.sin(a)]),A_([np.sin(a),-np.cos(a)]); x0,y0,st,nx,ny,v=ground; G=A_(v).reshape(int(nx),int(ny)); low=lambda X,Y:map_coordinates(G,[(X-x0)/st,(Y-y0)/st],order=1,mode='nearest')
     L=[A_(t['line']) for t in towers]; fb=np.concatenate([A_(t[k])[:,1] for t in towers for k in('front','back')]); lo=A_([min(q[:,0].min() for q in L),fb.min(),min(q[:,1].min() for q in L)])-4; hi=A_([max(q[:,0].max() for q in L),fb.max(),max(q[:,1].max() for q in L)])+5; N=Grain(seed); out=[]
     def body(p):
@@ -58,12 +58,8 @@ def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1
             if not len(q): d[m]=d_; F[i0:i0+24]=d.reshape(-1,n[1],n[2]); continue
             lay=N(2,q,(21,21,24)); rib=N(3,q,(4.6,4.6,40)); o+=(.25+1.25*k)*(np.abs(rib)-.62)+.55*N(4,q,(9,9,17)); j=N(5,q,(12,12,70)); o+=(2.3*np.exp(-(j/.075)**2)*np.clip(.75+lay,0,1)+1.5*np.exp(-(N(6,q,(6.4,6.4,46))/.11)**2)*np.clip(k*1.5-.1+.4*lay,0,1))*(1. if fine else .8)
             h=(q[:,2]+.16*q[:,0]+5.*N(7,q,(19,19,30)))/17.+own; u=h-np.floor(h); o+=np.clip(N(8,q,(11,11,9))-.25,0,1)*(1.7*(u-.5)*np.clip((1-u)*9,0,1))   # a ledge here and there, overhung by what is above it
-            if fine:
-                w=q/[4.4,4.4,8.5]+.30*np.stack([N(9,q,(6,6,6)),N(10,q,(6,6,6)),N(11,q,(6,6,6))],1); base=np.floor(w).astype(int); T_=np.random.default_rng(3).random((31,31,31,4)).astype(np.float32); d1=np.full(len(q),9.); d2=d1.copy(); hue=np.zeros(len(q))
-                for di in range(-1,2):
-                    for dj in range(-1,2):
-                        for dk in range(-1,2): b=base+[di,dj,dk]; z=T_[tuple((b%31).T)]; dd=((b+.15+.7*z[:,:3]-w)**2).sum(1); t=dd<d1; d2=np.where(t,d1,np.minimum(d2,dd)); d1=np.where(t,dd,d1); hue=np.where(t,z[:,3],hue)
-                gap=np.sqrt(d2)-np.sqrt(d1); o+=(.25+.75*k)*(.95*(hue-.5)+.45*np.clip(1-gap/.16,0,1)); pit=np.clip((N(12,q,(2.5,2.5,2.1))-1.05+.5*N(13,q,(15,15,12)))*1.1,0,1); o+=.85*pit+.16*N(14,q,(1.9,1.9,1.9))
+            if fine:   # broad facets, a few slabs set back from their neighbours, and shallow hollows where stones fell out. Nothing finer than three cells: the mesh would turn it into steps
+                c_=N(9,q,(7.5,7.5,13)); e_=N(10,q,(4.2,4.2,8)); o+=(.35+.9*k)*(.85*(np.abs(c_)-.95)+.50*(np.abs(e_)-.85)); u=np.tanh(5.*N(11,q,(10,10,15))); o+=(.2+.25*k)*u; o+=.9*np.clip(N(12,q,(4.,4.,3.4))-.75+.4*N(13,q,(15,15,12)),0,1)+.22*N(14,q,(3.6,3.6,3.6))
             for hx,hy,hz,rx,ry,rz,dp in hollows: o+=dp*np.clip(1-((q[:,0]-hx)/rx)**2-((q[:,1]-hy)/ry)**2-((q[:,2]-hz)/rz)**2,0,1)**.7
             d_[near]+=o; d[m]=d_; F[i0:i0+24]=d.reshape(-1,n[1],n[2])
         P,Q=nets(F,lo,c); W=np.c_[at[0]+P[:,0]*s[0]+P[:,1]*e[0],at[1]+P[:,0]*s[1]+P[:,1]*e[1],P[:,2]]; Q=Q[(P[Q,2]>low(W[Q,0],W[Q,1])-2.2).any(1)]
@@ -75,9 +71,9 @@ def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1
         hot=np.clip(hot+.16*N(15,p,(14,14,9)),0,1); S=H.Scene(); g=S.g('b'); uv=np.c_[hot,np.full(len(U),.5)]; k0=len(g.rnd); g.add(W[U],R.tolist(),uv[R],I[mat],.5,True); g.rnd[k0:]=np.clip(.5+.2*N(16,C,(12,12,14)),0,1).tolist()
         r=np.random.default_rng(seed+2); up=nn[:,2]; wgt=np.clip((up-.38)*3,0,1)*np.clip(.5+N(17,C,(13,13,11)),.06,2.)*ar; h=r.choice(len(Q),int(shrubs*ar.sum()),p=wgt/wgt.sum()); wc=W[Q].mean(1)
         from sights import tuft
-        for v in range(4):
-            b=M(); [tuft(b,np.clip(r.normal(size=3)*[.5,.5,.3],-.9,.9)+[0,0,.45],.30,'leaf' if v<3 else 'pinetuft' if 'pinetuft' in I else 'leaf',r) for _ in range(26 if fine else 14)]; b.rnd=[.25*v+.1*y for y in b.rnd]; S.lib[f'bush{v}']=('m',b)
-        for y in h: S.put(f'bush{r.integers(3)}',[T(wc[y]-[0,0,.15],rz=r.random()*6.28,s=(1,1,r.uniform(.8,1.3)))@np.diag([*[r.uniform(.8,2.3)]*3,1])])
+        for v,mt in enumerate(('pinetuft','pinetuft','boxsprig','azaleasprig')):
+            b=M(); [tuft(b,np.clip(r.normal(size=3)*[.5,.5,.3],-.9,.9)+[0,0,.42],.17 if fine else .30,mt,r) for _ in range(44 if fine else 14)]; b.rnd=[.25*v+.25*y for y in b.rnd]; S.lib[f'bush{v}']=('m',b)
+        for y in h: S.put(f'bush{r.choice(4,p=[.34,.30,.24,.12])}',[T(wc[y]-[0,0,.15],rz=r.random()*6.28,s=(1,1,r.uniform(.8,1.2)))@np.diag([*[r.uniform(.7,1.7)*grow]*3,1])])
         out.append(S)
     return out[0],out[1],[]
 # strokes of the characters on the name boards, in a square of side 1
@@ -91,8 +87,8 @@ def ink(g,W,c,x,z,e,mat,y,t=.085):
     for s in INK[c]:
         P=(A_(s)-[.5,0])*[e*.92,e]+[x,z]
         for p,q in zip(P[:-1],P[1:]): L=float(np.linalg.norm(q-p)); u=(q-p)/max(L,1e-6); m=(p+q)/2; box(g,(0,0,0),(L+t*e*.6,.016,t*e),0,I[mat],.9,T=W@frame((m[0],y,m[1]),(u[0],0,u[1]),(0,1,0),(-u[1],0,u[0])))
-def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=()):
-    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size] of brown earthen pots with withered lotus; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels"""
+def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=()):
+    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size] of brown earthen pots planted with lotus; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them"""
     out=[]
     for fine in(False,True):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(4); up=lambda x,y,z,t:T((x,y,z),rz=np.radians(t+90))
@@ -106,11 +102,15 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=()):
                 for k in range(7):   # brush strokes, too small to be read
                     c=h*(.10+.80*(k+.5)/7); [box(g,(r.uniform(-.03,.03),-.02,c+o),(r.uniform(.08,.14),.008,.014),0,I['edgewhite'],.9,T=W@T((0,0,0))) for o in(-.045,0,.045)]; box(g,(0,-.02,c),(.014,.008,.12),0,I['edgewhite'],.9,T=W)
         for x,y,z,t,w,h in murals: W=up(x,y,z,t); box(g,(0,0,h/2),(w,.05,h),0,I['edgewhite'],.5,T=W); box(g,(0,-.03,h/2),(w-.16,.03,h-.16),0,I['paper'],.5,T=W)
+        for x0_,y0_,x1_,y1_,z,h in screens:
+            d=A_([x1_-x0_,y1_-y0_]); L=float(np.hypot(*d)); W=T(((x0_+x1_)/2,(y0_+y1_)/2,z),rz=np.arctan2(d[1],d[0])); sp_=.14 if fine else .42; [box(g,(u,0,h/2),(.05 if fine else .20,.02,h),0,I['bark'],float(r.uniform(.2,.8)),T=W) for u in np.arange(-L/2,L/2,sp_)]; [box(g,(0,.03,h*f),(L,.04,.06),0,I['bark'],.4,T=W) for f in(.12,.55,.95)]
+            from sights import tuft
+            for _ in range(int(L*(34 if fine else 7))): u=r.uniform(-L/2,L/2); q=(W@np.r_[u,r.normal()*.14,h*(1.02-.42*r.random()**2*(1+np.sin(u*1.7)))+.25*r.random(),1])[:3]; tuft(g,q,.15 if fine else .32,'leaf',r)
         n=14 if fine else 8; m=M(); lathe(m,[(.30,0),(.40,.10),(.47,.34),(.46,.52),(.49,.58),(.49,.63),(.43,.63),(.42,.50),(0,.50)],n,I['clay' if 'clay' in I else 'bark']); S.lib['tub']=('m',m)
         for v in range(3):
             d=M(); q=np.random.default_rng(v+20)
             for k in range(9 if fine else 4):   # bent stems with a drooping brown leaf or a seed head
-                a=q.random()*6.28; b=q.uniform(.05,.34); h=q.uniform(.45,1.05); p=A_([np.cos(a)*b,np.sin(a)*b,.48]); e=p+[q.normal()*.16,q.normal()*.16,h]; L=float(np.linalg.norm(e-p)); u=(e-p)/L; s=np.cross(u,[0,1,0]); s/=np.linalg.norm(s); box(d,(0,0,0),(L,.014,.014),0,I['bark'],.6,T=frame((p+e)/2,u,s,np.cross(u,s))); w=q.uniform(.12,.25); c=q.random()*6.28; i=np.arange(6)*np.pi/3+c; V=np.r_[[e],np.c_[e[0]+np.cos(i)*w,e[1]+np.sin(i)*w,e[2]-w*(.5+.45*np.cos(2*i))]]; d.add(V,[[0,1+j,1+(j+1)%6] for j in range(6)],None,I['duff' if 'duff' in I else 'bark'],float(q.random()))
+                a=q.random()*6.28; b=q.uniform(.05,.34); h=q.uniform(.45,1.05); p=A_([np.cos(a)*b,np.sin(a)*b,.48]); e=p+[q.normal()*.16,q.normal()*.16,h]; L=float(np.linalg.norm(e-p)); u=(e-p)/L; s=np.cross(u,[0,1,0]); s/=np.linalg.norm(s); box(d,(0,0,0),(L,.014,.014),0,I['bark'],.6,T=frame((p+e)/2,u,s,np.cross(u,s))); w=q.uniform(.12,.25); c=q.random()*6.28; i=np.arange(8)*np.pi/4+c; f=np.c_[np.cos(i),np.sin(i)]; V=np.r_[[e],np.c_[e[:2]+f*w,e[2]+w*(.10-.30*q.random()*np.cos(i-a)**2)]]; d.add(V,[[0,1+j,1+(j+1)%8] for j in range(8)],[[(.5,.5),tuple(f[j]*.5+.5),tuple(f[(j+1)%8]*.5+.5)] for j in range(8)],I['lotuspad'],float(q.random()),True)
             S.lib[f'lotus{v}']=('m',d)
         for x,y,z,s in tubs: W=T((x,y,z),rz=r.random()*6.28,s=s); S.put('tub',[W]); S.put(f'lotus{r.integers(3)}',[W])
         b=M(); [box(b,(0,-.33+.165*i,.74),(1.8,.15,.045),0,I['timber'],.5+.05*i) for i in range(5)]; [box(b,(0,s*(.72+.09*k),.44),(1.8,.165,.045),0,I['timber'],.45) for s in(-1,1) for k in(-1,1)]

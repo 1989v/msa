@@ -47,5 +47,5 @@ export const COLOUR: Record<string, [number, number, number]> = {
   breaker: [232, 238, 239], tidestone: [92, 84, 76], bayglass: [19, 35, 54], buffcrag: [131, 125, 112], brownrail: [78, 60, 48], boardcast: [158, 153, 142], weathersteel: [86, 50, 42], millsteel: [60, 62, 68], wetashlar: [96, 84, 72], shadenet: [104, 138, 92], mintglass: [148, 192, 184], terracotta: [134, 96, 84], rosepanel: [150, 134, 128], roofpaint: [84, 120, 80], tarpblue: [14, 42, 132], newpine: [196, 150, 98], maplesprig: [72, 92, 42], sunpine: [112, 124, 84], fairface: [176, 173, 166],
   blushpaint: [226, 208, 210], precast: [198, 178, 164], skycloth: [92, 146, 176], stormglass: [46, 78, 100], goldsand: [166, 145, 118], wetsand: [140, 118, 93], burntbrick: [150, 92, 62], iceglass: [150, 176, 188], paleaqua: [186, 210, 216], leafred: [156, 74, 82], discream: [200, 188, 148], slateviolet: [92, 88, 122], rosecloth: [222, 150, 152], indigocloth: [70, 66, 128], ringorange: [226, 112, 44], facade_blue: [28, 62, 106], facade_tan: [168, 122, 78], facade_white: [232, 232, 228], azureglass: [44, 98, 146], oxidesteel: [86, 33, 42], umberbrick: [80, 73, 67], coatedglass: [46, 62, 66], trampaint: [96, 128, 138],
   weldtuff: 19,
-  weldtuff: [140, 135, 126],
+  weldtuff: [108, 107, 103],
 };
