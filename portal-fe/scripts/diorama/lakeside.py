@@ -95,7 +95,7 @@ def railing(g,E,fine,mat='brownsteel',bars=(.22,.42,.62,.82),h=1.1,lean=0.):
     for p in Q: box(g,p+UP*h/2,(.07,.07,h),0,I[mat],.5)
     for a,b in zip(Q[:-1],Q[1:]):
         bar(g,a+UP*h,b+UP*h,.10,.06,mat); [bar(g,a+UP*k,b+UP*k,.03,.035,mat) for k in (bars if fine else bars[1::2])]
-def posts(g,Q,z0,z1,r=.45,n=10,mat='rawgranite'):
+def posts(g,Q,z0,z1,r=.45,n=10,mat='concrete'):
     for p in Q: m=M(); lathe(m,[(r,z0),(r,z1)],n,I[mat],cap=False); g.merge(m,T((p[0],p[1],0)))
 def deckfill(g,q,z,mat='lakedeck',ang=0.,t=.5,under='concrete'):
     """boarded floor of any outline with a plain underside"""
@@ -175,7 +175,7 @@ def lake_walk(path,w=5.4,bays=(),lamps=18.):
         for E,o in((A,1),(B,-1)): skirt(g,E,o,fine); railing(g,E-left(E)*o*.12,fine)
         at_=lambda u:np.array([np.interp(u,s,C[:,k]) for k in range(3)]); nr=lambda u:(lambda v:v/np.linalg.norm(v))(np.array([np.interp(u,s,N[:,k]) for k in range(3)]))
         for u in np.arange(6.,s[-1]-3,12.):
-            p,n=at_(u),nr(u); bar(g,p-UP*.72+n*w*.46,p-UP*.72-n*w*.46,.7,.5,'rawgranite')
+            p,n=at_(u),nr(u); bar(g,p-UP*.72+n*w*.46,p-UP*.72-n*w*.46,.7,.5,'concrete')
             for o in(-1,1): q=p+n*o*w*.30; posts(g,[q],WATER-2.5,q[2]-.9,.36,10 if fine else 5)
         for i,u in enumerate(np.arange(8.,s[-1]-4,lamps)):
             p,n=at_(u),nr(u); o=1 if i%2 else -1; q=p+n*o*(w/2-.3); rod(g,q,q+UP*4.3,.055,'blackmetal',5); box(g,q+UP*4.36,(.34,.34,.14),0,I['blackmetal'],.5); box(g,q+UP*4.22,(.20,.20,.16),0,I['frostpanel'],.9)
@@ -298,8 +298,9 @@ def silver_hall(l=124.,w=44.):
         for s in(-1,1):
             A,M_,T_=[line(*v) for v in S_(s)]; k=X*l; face(g,np.stack([M_,A],1),'curtainglass',(0,s,-.3),uv=np.stack([np.stack([k,0*k+5.6],1),np.stack([k,0*k],1)],1)); face(g,np.stack([T_,M_],1),'zincsteel',(0,s,.6),rnd=.5); bar(g,M_[0],M_[-1],.5,.8,'satinsteel')
             if fine: [bar(g,a+np.array([0,s*.06,.05]),b+np.array([0,s*.06,.05]),.07,.10,'satinsteel',np.array([0,s,.6])) for a,b in zip(T_[1:-1],M_[1:-1])]
+            if fine: [bar(g,M_[0]+(M_[-1]-M_[0])*v+np.array([0,s*.05,0]),A[0]+(A[-1]-A[0])*v+np.array([0,s*.05,0]),.10,.22,'zincwhite') for v in np.linspace(.01,.99,int(l/3))]; [box(g,(v,s*(W_-2.95),3.4),(2.6,.16,4.6),0,I['smokeglass'],.5) for v in np.arange(-L_+10,L_-14,5.2)]
             f=lambda u,v:np.array([np.interp(u,X,M_[:,c])*(1-v)+np.interp(u,X,T_[:,c])*v for c in range(3)])+np.array([0,s*.12,.18])
-            for a,b,c,d in((.60,.90,.18,.74),(.10,.20,.25,.6)): P=np.array([[f(a+.02,d),f(b+.05,d)],[f(a,c),f(b,c)]]); face(g,P,'curtainglass',(0,s,.6),uv=np.array([[(0,5),((b-a)*l,5)],[(0,0),((b-a)*l,0)]])); [bar(g,x,y,.35,.3,'satinsteel') for x,y in((P[0,0],P[0,1]),(P[1,0],P[1,1]),(P[0,0],P[1,0]),(P[0,1],P[1,1]))]
+            for a,b,c,d in((.60,.90,.18,.74),(.10,.20,.25,.6)): P=np.array([[f(a+.02,d),f(b+.05,d)],[f(a,c),f(b,c)]]); face(g,P,'curtainglass',(0,s,.6),uv=np.array([[(0,5),((b-a)*l,5)],[(0,0),((b-a)*l,0)]])); [bar(g,x,y,.35,.3,'satinsteel') for x,y in((P[0,0],P[0,1]),(P[1,0],P[1,1]),(P[0,0],P[1,0]),(P[0,1],P[1,1]))]; n_=max(3,int((b-a)*l/3.2)); fine and [bar(g,P[0,0]+(P[0,1]-P[0,0])*v,P[1,0]+(P[1,1]-P[1,0])*v,.10,.16,'zincwhite') for v in np.linspace(0,1,n_+1)[1:-1]]; fine and [bar(g,P[0,0]+(P[1,0]-P[0,0])*v,P[0,1]+(P[1,1]-P[0,1])*v,.08,.14,'zincwhite') for v in(.33,.66)]
             P=np.array([[f(.16,.99),f(.52,.99)],[f(.14,.80),f(.50,.80)]]); face(g,P+np.array([0,s*.03,0]),'ochrepanel',(0,s,.6))
         T0,T1=[line(*S_(s)[2]) for s in(-1,1)]; face(g,np.stack([T0,T1],1),'satinsteel',UP,rnd=.5)
         for e,to in((0,(-1,0,0)),(-1,(1,0,-.4))):
@@ -343,22 +344,29 @@ def water_steps(line,top=0.,n=6,rise=.27,tread=.55):
     """broad stone steps along the shore that go down into the water. line: upper edge with the water on the right of it"""
     def make(fine):
         S=H.Scene(); g=S.g('b'); E=smooth(np.asarray(line,float),2. if fine else 6.); E=np.c_[E,0*E[:,0]]; N=-left(E); k=n if fine else 3; f=n/k; face(g,np.stack([E-N*1.4+UP*(top+.03),E+UP*(top+.03)],1),'palegranite')
-        for i in range(k): z=top-i*rise*f+.03; a,b=E+N*i*tread*f,E+N*(i+1)*tread*f; face(g,np.stack([a+UP*z,b+UP*z],1),'palegranite',rnd=.35+.3*(i%2)) if i else None; c=a if i else E; i and face(g,np.stack([c+UP*(z+rise*f),c+UP*z],1),'palegranite',N[:-1,None])
+        for i in range(k): z=top-i*rise*f+.03; a,b=E+N*i*tread*f,E+N*(i+1)*tread*f; face(g,np.stack([a+UP*z,b+UP*z],1),'palegranite',rnd=.35+.3*(i%2)) if i else None; c=a if i else E; i and face(g,np.stack([c+UP*(z+rise*f),c+UP*z],1),'concrete',N[:-1,None],rnd=.2)
         b=E+N*k*tread*f; z=top-(k-1)*rise*f+.03; face(g,np.stack([b+UP*z,b+UP*(z-2.)],1),'palegranite',N[:-1,None]); return S
     return make(False),make(True),[]
-def lakebank(path,top=1.15,kind='grass',seed=1):
-    """edge of a lake with the land on the left of the line. z=0 is the water. kind: a grass slope with boulders at its foot, a sand beach or a low stone quay"""
+def lakebank(path,top=1.15,kind='grass',seed=1,reedy=.0):
+    """edge of a lake with the land on the left of the line. z=0 is the water. kind: a grass slope with boulders at its foot, a sand beach or a low stone quay. reedy: share of the slope under reeds"""
     def make(fine):
         S=H.Scene(); g=S.g('b'); q=np.asarray(path,float); C=np.c_[q,0*q[:,0]]; C=C if fine else C[sorted({*range(0,len(C),3),len(C)-1})]; N=left(C); n=len(C); r=np.random.default_rng(seed); w=np.interp(np.arange(n),np.linspace(0,n-1,max(2,n//4)),r.uniform(-1,1,max(2,n//4))) if kind!='quay' else np.zeros(n); w[[0,-1]]=0
-        rows=dict(grass=[(1.6,top+.10),(.45,top+.02),(-.5,top*.55),(-1.5,.02),(-2.9,-.5)],sand=[(4.,top+.16),(1.,top*.72),(-1.8,.16),(-4.,-.10),(-7.,-.6)],quay=[(.55,top-.1),(.55,top+.16),(-.05,top+.16),(-.05,-.8)])[kind]; mats=dict(grass=['lawn','lawn','gravel','gravel'],sand=['sand']*4,quay=['palegranite','palegranite','concrete'])[kind]
-        P=[C+N*(o+(.45*w if 0<k<len(rows) else 0*w))[:,None]+UP*z for k,(o,z) in enumerate(rows)]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; W_=0.
+        rows=dict(grass=[(1.6,top+.10),(.45,top+.02),(-.7,top*.45),(-1.25,.06),(-2.6,-.5)],sand=[(4.,top+.16),(.3,top+.05),(-2.6,.13),(-4.6,-.10),(-7.,-.6)],quay=[(.55,top-.1),(.55,top+.16),(-.05,top+.16),(-.05,-.8)])[kind]; mats=dict(grass=['lawn','lawn','lawn','mud'],sand=['sand']*4,quay=['palegranite','palegranite','concrete'])[kind]
+        P=[C+N*(o+(.45*w if k>1 else 0*w))[:,None]+UP*z for k,(o,z) in enumerate(rows)]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; W_=0.
         for A,B,m in zip(P[:-1],P[1:],mats):
             d=float(np.linalg.norm(B[0]-A[0])); to=None if kind!='quay' or abs(A[0,2]-B[0,2])<.05 else (N if A[0,2]<B[0,2] else -N)[:-1,None]; face(g,np.stack([A,B],1),m,UP if to is None else to,uv=np.stack([np.stack([s,0*s+W_+d],1),np.stack([s,0*s+W_],1)],1),smooth=kind!='quay'); W_+=d
         if fine and kind=='grass':
             for v in range(3):
                 from trimesh.creation import icosphere
                 b=icosphere(subdivisions=1); e=np.random.default_rng(70+v); V=np.asarray(b.vertices)*(1+e.uniform(-.22,.22,(len(b.vertices),1)))*np.array([1.,.72,.55]); m=M(); m.add(V,[list(map(int,f)) for f in b.faces],None,I['searock' if v else 'mossrock'],.5); S.lib[f'boulder{v}']=('m',m)
-            u=np.arange(.6,s[-1],1.25); u=u[r.random(len(u))<.72]; L_=[T((*(np.array([np.interp(x,s,C[:,k])+np.interp(x,s,N[:,k])*o for k in(0,1)])),.02+.10*a),rz=float(a*9),s=float(.28+.55*a**2)) for x,o,a in zip(u,r.uniform(-1.9,-1.1,len(u)),r.random(len(u)))]; [S.put(f'boulder{v}',L_[v::3]) for v in range(3) if L_[v::3]]
+            u=np.arange(.6,s[-1],1.25); u=u[r.random(len(u))<.8]; L_=[T((*(np.array([np.interp(x,s,C[:,k])+np.interp(x,s,N[:,k])*o for k in(0,1)])),.02+.10*a),rz=float(a*9),s=float(.28+.55*a**2)) for x,o,a in zip(u,r.uniform(-1.6,-.9,len(u)),r.random(len(u)))]; [S.put(f'boulder{v}',L_[v::3]) for v in range(3) if L_[v::3]]
+        if kind=='grass' and reedy:
+            for v in range(4):   # clumps of slender stalks that bend over at the top
+                m=M(); e=np.random.default_rng(90+v); mat=I['reed' if v==3 else 'culm']
+                for _ in range(20 if fine else 9):
+                    a=e.uniform(0,6.28); d=np.array([np.cos(a),np.sin(a),0]); o=np.array([-d[1],d[0],0])*(.017 if fine else .034); b0=d*e.uniform(0,.42); h_=e.uniform(1.0,2.1); k=b0+d*h_*.10+UP*h_*.62; p=b0+d*h_*e.uniform(.22,.42)+UP*h_; m.add(np.array([b0-o,b0+o,k+o,k-o,p]),[[0,1,2,3],[3,2,4],[3,2,1,0],[4,2,3]],None,mat,float(e.uniform(.15,.9)))
+                S.lib[f'stalk{v}']=('m',m)
+            x=np.arange(.3,s[-1],.42 if fine else 1.1); thick=np.interp(x,np.linspace(0,s[-1],max(3,int(s[-1]/9))),r.random(max(3,int(s[-1]/9)))); x=x[thick<reedy*1.15]; L_=[T((*(np.array([np.interp(c,s,C[:,k])+np.interp(c,s,N[:,k])*o for k in(0,1)])),float(np.interp(o,[-1.2,.45],[.05,top]))),rz=float(a*11),s=float(.75+.5*a)) for c,o,a in zip(x,r.uniform(-1.15,.9,len(x)),r.random(len(x)))]; [S.put(f'stalk{v}',L_[v::4]) for v in range(4) if L_[v::4]]
         return S
     return make(False),make(True),[]
 MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps,lakebank=lakebank)
