@@ -1,10 +1,6 @@
 {
- "main": "chinatown-gate",
- "low": [
-  [
-   -118,
-   232,
-   90
-  ]
- ]
+ "main": "ct-gate",
+ "dist": 70,
+ "hill": true,
+ "hour": 10
 }
