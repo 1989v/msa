@@ -44,7 +44,7 @@ LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=Fa
 for l in LM[1:4]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
 region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))],"style":"gung","soil":False,"face":-90,"pins":pins}
-SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip"],"view":[128.,-150.,40.,186.,8.,-267.5],"hour":10.4,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip"],"view":[118.,-168.,30.,184.,-262.,13.],"hour":16.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
 PARTS={
 "islecastle":["매직캐슬","","Magic Castle","매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.","The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
 "islekeep":["가운데 탑","","The Keep","돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.","A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
