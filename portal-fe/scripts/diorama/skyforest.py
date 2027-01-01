@@ -205,7 +205,7 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
         t=bare+(1-bare)*((i+.5)/n)**.96*.99; a=i*2.399+R.normal()*.3; l=env(t)*R.uniform(.82,1.14); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); h=t*tall
         if lite:   # broad plumes that stand on the cone and lean out, seen from the side
             k=(.43+1.12*(1-t)**.8)*R.uniform(.85,1.2)
-            for q in(-1,1): c=o*l*.84+s_*q*l*.36*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
+            for q in(-1,1): c=o*l*.84+s_*q*l*.36*R.uniform(.6,1.2)+[0,0,h+R.uniform(-.5,.5)]; u=UP*.80+o*.55+s_*q*R.uniform(.05,.55); u/=np.linalg.norm(u); w=np.cross(o*.9+UP*-.35+s_*q*.45,u); w/=np.linalg.norm(w); m.add([c-u*k-w*k*.66,c+u*k-w*k*.66,c+u*k+w*k*.66,c-u*k+w*k*.66],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['redwoodspray'],float(np.clip(.12+.42*t+R.normal()*.14,.04,1)))
             continue
         up=R.uniform(.55,1.0); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; rod(m,p,e,.028*(1-t)+.007,'redwoodbark',3)
         for k in(.22,.40,.56,.72,.88,1.02):

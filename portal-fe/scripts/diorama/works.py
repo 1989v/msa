@@ -1085,8 +1085,8 @@ def _bow(lite,line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5,sign='',sign_at=14
                 if r.random()<(.75,.6,.35,.15,0,0)[i]: b=pt_(i,j+1); g.add(np.array([a,b,pt_(i+1,j+(0 if i%2==0 else 1))])+[0,0,.1],[[0,1,2]],None,I['grass'],r.random())
     return S
 MAKE.update(brick_bow=brick_bow,cut_entry=cut_entry,rust_boards=rust_boards,taegeuk=taegeuk)
-def strewn(S,rel,q,mat='litter',cell=1.6,edge=2.6,most=.90,least=-.45,up=.085):
-    """fallen needles and leaves over the floor inside a ring, thinning out towards its outline. The cover of the ground goes along with the corners"""
+def strewn(S,rel,q,mat='litter',cell=1.5,edge=1.6,most=.90,least=-.45,up=.10):
+    """fallen needles and leaves over the floor inside a ring, thinning out towards its outline. The cover of the ground goes along with the corners. A drape under it needs the same cell, or it sticks out in the hollows"""
     from shapely.geometry import Polygon,Point,box as rect
     from shapely.prepared import prep
     A=Polygon(np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)).buffer(0); P=prep(A); B=A.boundary; m=M(); x0,y0,x1,y1=A.bounds; seen={}
