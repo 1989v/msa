@@ -1,0 +1,5 @@
+"""평면 확인: 높이, 재료, 지층 방향을 위성 사진 옆에 그린다"""
+import sys,os,numpy as np,cv2; sys.path.insert(0,'.'); import seastacks as K
+S=os.environ['S']; x=np.arange(-358,105,.6); y=np.arange(190,-120,-.6); X,Y=np.meshgrid(x,y); z,s,k=K.shape(X,Y); z,s,k=(v.reshape(X.shape) for v in(z,s,k)); gx,gy=np.gradient(z,.6)[1],-np.gradient(z,.6)[0]; n=1/np.sqrt(1+gx**2+gy**2); L=(-gx*-.5-gy*.4+.76)*n
+col=np.select([(z<0)[...,None],(k<-.3)[...,None],(k<.5)[...,None],(k<1.5)[...,None]],[np.array([90,90,40]),np.array([170,200,215]),np.array([110,140,150]),np.array([74,92,108])],np.array([50,58,66]))*np.clip(.35+.85*L,0,1.6)[...,None]
+im=cv2.imread(S+'/ref/kj/sat18s.jpg'); im=cv2.resize(im,None,fx=.30667/.6,fy=.30457/.6,interpolation=cv2.INTER_AREA); w=min(im.shape[1],col.shape[1]); o=np.zeros((im.shape[0]+20+col.shape[0],max(im.shape[1],col.shape[1]),3),np.uint8); o[:im.shape[0],:im.shape[1]]=im; o[im.shape[0]+20:,:col.shape[1]]=np.clip(col,0,255); cv2.imwrite(S+'/q/kjmap.jpg',cv2.resize(o,None,fx=1.7,fy=1.7,interpolation=cv2.INTER_CUBIC),[1,90]); print(z.min(),z.max(),k.min(),k.max(),s.min(),s.max())

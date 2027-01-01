@@ -1283,4 +1283,39 @@ def arboretum():
     open('landmarks.json','w').write('[\n'+',\n'.join(json.dumps(l,ensure_ascii=False) for l in L)+'\n]\n')
     D_=dict(name='국립세종수목원',decks=decks,origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],skip=gone,halls={},extra=[],zones=[[[200,-116],[216,-116],[216,-100],[200,-100]]],pins=pins,lawn=[],slab=[],woods=[],trees=tr,works=works); save('국립세종수목원','sejong-arboretum',D_)
     site(S_,main='four-seasons-glasshouse',view=[330.,-250.,60.,205.,-112.,8.],infill=False,hill=True,still=True,beds=beds,mown=True,reeds=[],pondtone=[1.3,.95,.55])
+def kkotji():
+    """꽃지: 썰물 때의 바닥과 두 바위. 자리와 높이는 seastacks.py 에 있다"""
+    import seastacks as K, land
+    from shapely.geometry import Polygon,Point,LineString
+    from shapely.ops import unary_union
+    from shapely import contains_xy,distance,points
+    from skimage import measure
+    S_='tour-126695'; LA,LO=36.501137,126.332976; rr=lambda q:[[round(float(a),1) for a in v] for v in q]; W='way/'
+    dem=land.Relief(LA,LO,450,hill=True); ax=np.arange(-450,451,12.); X,Y=np.meshgrid(ax,ax,indexing='ij'); q=np.c_[X.ravel(),Y.ravel()]
+    wet=Polygon(K.LAND.tolist()+K.OPEN.tolist()).buffer(0); z=K.shape(*q.T)[0]; inside=contains_xy(wet,*q.T); lo=np.min([K.shape(q[:,0]+a,q[:,1]+b)[0] for a in(-9,0,9) for b in(-9,0,9)],0); up=dem.at(*q.T); shore=LineString(K.LAND); d=distance(shore,points(q)); big=Polygon(K.BIG).buffer(0)
+    h=np.where(inside,np.maximum(np.minimum(lo,z)-.8,0.),np.maximum(up+2.6,np.where(d<70,7.4,6.6))); land_=~inside&(q[:,0]>-260); h=np.where(~inside&(q[:,0]<K.LAND[0,0]-4),0.,h)
+    on=contains_xy(big,*q.T); h=np.where(on,K.BAT[2]+K.dome(*q.T)-2.4,h); pins=[[float(a),float(b),round(float(c),2)] for (a,b),c in zip(q,h)]
+    # 바다: 바닥이 수면보다 낮은 곳. 물가의 선은 바닥과 수면이 만나는 데서 저절로 생긴다
+    g=np.arange(-510,511,6.); GX,GY=np.meshgrid(g,g,indexing='ij'); gz=K.shape(GX,GY)[0].reshape(GX.shape); far_=~contains_xy(wet.buffer(1),GX.ravel(),GY.ravel()).reshape(GX.shape); gz=np.where(far_,np.where((GX<-330)|(GY<-360)&(GX<10)|(GX<K.LAND[0,0]+6)&(GY>120),-2.,5.),gz); gz=np.pad(gz,1,constant_values=9.); sea=[]
+    for c in measure.find_contours(gz,.45):
+        p=Polygon(-510+(c-1)*6.).buffer(0)
+        if p.area>6000: sea.append(Polygon(max(getattr(p,'geoms',[p]),key=lambda v:v.area).exterior).simplify(1.2))
+    print('sea',[int(s.area) for s in sea])
+    works=[]; W_=lambda id,name,make,at_,zz,turn=-90,far={},**a:works.append(dict(far,id='kj-'+id,name=name,make=make,at=[round(float(v),2) for v in at_],turn=round(float(turn),2),z=zz,args=a,clear=False))
+    for i,(c,r) in enumerate((((-296.,20.),62),((-195.,20.),62),((-86.,20.),70))): W_(f'reef{i}','','tideflat',c,0.,far=dict(r=r),piece=i,at=list(c))
+    W_('flats','','tideflat',(0.,0.),0.,piece=3)
+    r=np.random.default_rng(5); tr=[]
+    for a in np.arange(-34,35,3.9):
+        for b in np.arange(-34,35,3.9):
+            x,y=K.BAT[0]+a+r.uniform(-1.3,1.3),K.BAT[1]+b+r.uniform(-1.3,1.3)
+            if not big.buffer(-2.4).contains(Point(x,y)): continue
+            k=np.hypot(a,b); pine=r.random()<np.interp(k,[0,12,20,27],[.95,.7,.42,.2]); tr.append([round(float(x),1),round(float(y),1),'needleleaved' if pine else 'broadleaved',round(float(r.uniform(.62,.80) if pine else r.uniform(.42,.58)),2)])
+    print('pins',len(pins),'trees',len(tr))
+    L=open('landmarks.json').read().split('\n'); k=111320*np.cos(np.radians(LA))   # 한 줄에 한 항목인 파일이라 두 줄만 바꾼다
+    for n,l in enumerate(L):
+        for id_,name,c,r_ in(('halmi','할미바위',K.SAT,26),('harabi','할아비바위',K.BAT,38)):
+            if l.startswith('{"id": "%s"'%id_): L[n]=json.dumps({'id':id_,'name':name,'make':id_,'args':{},'r':r_,'turn':-90,'flat':0,'z':0.,'clear':False,'lat':round(LA+c[1]/110574,7),'lon':round(LO+c[0]/k,7)},ensure_ascii=False)+(',' if l.endswith(',') else '')
+    open('landmarks.json','w').write('\n'.join(L))
+    D_=dict(name='꽃지해수욕장',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],skip=[],halls={},extra=[],zones=[[[330,-300],[336,-300],[336,-294],[330,-294]]],pins=pins,lawn=[],slab=[],woods=[],trees=tr,works=works); save('꽃지해수욕장','kkotji',D_)
+    site(S_,main='halmi',view=[52.,92.,27.,-150.,22.,4.],infill=False,hill=True,ebb=True,coast=[rr(s.exterior.coords[:-1]) for s in sea])
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]
