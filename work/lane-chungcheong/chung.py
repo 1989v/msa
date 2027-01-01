@@ -1479,7 +1479,7 @@ def seongsu():
     # 지도에 윤곽이 없는 집: 길과 기존 건물 사이의 빈 땅을 길 방향에 맞춘 낮은 집으로 채운다. 위성 사진에서 이 동네는 빈터 없이 이어진다
     import land
     N_=lambda r_:Polygon(A(r_,float).reshape(-1,2)*[1,-1]).buffer(0); ways=unary_union([LineString(A(p['line'],float).reshape(-1,2)*[1,-1]).buffer(land.W_.get(p['kind'],2.4)/2+1.4,cap_style=2) for p in d['paths'] if p['kind'] not in('footway','cycleway','stream','river') and len(p['line'])>3])
-    V=lambda g:Polygon([XY(*q) for q in g]); mine=[V(R(-82.5,-44.,-300,246))]+[V(R(-116.,-64.,-88.,120.)),V(R(-46.,110.,-82.,64.)),V(R(-420.,420.,-308.,-268.)),V(R(8.,48.,-378.,-348.)),V(list(out.exterior.coords)).buffer(3),V([(-463.,-121.),(-455.,-125.),(-452.,-146.),(-484.,-146.),(-484.,-118.),(-474.,-110.)])]+[V(q_.exterior.coords) for q_ in pol(lanes.buffer(1.5,join_style=2))]
+    V=lambda g:Polygon([XY(*q) for q in g]); mine=[V(R(-66.8,-44.,-300,246))]+[V(R(-116.,-64.,-88.,92.)),V(R(-46.,110.,-82.,64.)),V(R(-420.,420.,-308.,-268.)),V(R(8.,48.,-378.,-348.)),V(list(out.exterior.coords)).buffer(3),V([(-463.,-121.),(-455.,-125.),(-452.,-146.),(-484.,-146.),(-484.,-118.),(-474.,-110.)])]+[V(q_.exterior.coords) for q_ in pol(lanes.buffer(1.5,join_style=2))]
     taken=unary_union([N_(b['ring']).buffer(1.1,join_style=2) for b in d['buildings']]+[N_(a['ring']) for a in d['areas']]+[ways]+mine); free=bx0(-436,-436,436,436).difference(taken); more=[]; r=np.random.default_rng(31); homes=[N_(b['ring']) for b in d['buildings']]
     from shapely import STRtree,prepare,contains
     from shapely.affinity import rotate,translate
@@ -1492,6 +1492,6 @@ def seongsu():
             if not free.contains(bx): continue
             more.append(dict(rect=[round(float(p[0]),1),round(float(p[1]),1),round(w,1),round(h_,1),round(an,1)],kind='yes' if w>11 and r.random()<.5 else 'house',height=round(float(r.choice([6.8,9.6,12.8,16.],p=[.2,.4,.3,.1] if w>8 else [.4,.45,.15,0]))+float(r.uniform(-.4,.5)),1))); free=free.difference(bx.buffer(.9,join_style=2)); prepare(free)
     print('fill',len(more))
-    D_=dict(name='성수동 카페거리',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=more,zones=[[list(XY(*p)) for p in R(-46.,-40.,-34.,-28.)]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[],works=works); save('성수동카페거리','seongsu',D_)
-    e,t=XY(-60.5,-54.),XY(-41.,-10.); site(S_,main='ssu-row',view=[*e,7.4,*t,4.6],hour=15,thin=['milkroof','whiteglass'],clear=[[*XY(-55.5,v),11.] for v in(-52.,-36.,-18.,0.,18.,36.)]+[[*XY(28.,7.),16.]],infill=True)
+    D_=dict(height={O['2312'][0]:40.},facade={O['2312'][0]:['glass',.35]},name='성수동 카페거리',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=more,zones=[[list(XY(*p)) for p in R(-46.,-40.,-34.,-28.)]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[],works=works); save('성수동카페거리','seongsu',D_)
+    e,t=XY(-59.5,29.),XY(-42.,0.); site(S_,main='ssu-row',view=[*e,8.2,*t,4.7],hour=15,thin=['milkroof','whiteglass'],clear=[[*XY(-55.5,v),11.] for v in(-52.,-36.,-18.,0.,18.,36.)]+[[*XY(28.,7.),16.]],infill=True)
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]
