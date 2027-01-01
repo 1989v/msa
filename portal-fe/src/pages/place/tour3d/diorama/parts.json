@@ -456,5 +456,8 @@
   "leafpod": ["잎 모양 조형물", "", "Leaf Sculpture", "잔디밭에 세운 짙은 색 철망 조형물입니다. 잎을 세워 놓은 모양입니다.", "A dark steel-mesh sculpture on the grass, shaped like a leaf standing on end."],
   "waveroof": ["물결 지붕", "", "Wave Roof", "송도컨벤시아의 지붕입니다. 둥근 지붕이 파도처럼 이어집니다.", "The roof of Songdo ConvensiA, where rounded roofs follow one another like waves."],
   "onsil": ["사계절전시온실", "四季節展示溫室", "Four Seasons Greenhouse", "유리 온실 세 채가 붓꽃 꽃잎처럼 둥근 홀을 둘러쌉니다. 지중해온실, 열대온실, 특별전시온실로 나뉩니다.", "Three glasshouses stand round a hall like the petals of an iris. They hold the Mediterranean, tropical and special exhibition houses."],
-  "bangmun": ["방문자센터", "", "Visitor Center", "초승달처럼 휜 건물 위로 짙은 금속 지붕 두 장이 만납니다.", "Two dark metal roofs meet over a building bent like a crescent."]
+  "bangmun": ["방문자센터", "", "Visitor Center", "초승달처럼 휜 건물 위로 짙은 금속 지붕 두 장이 만납니다.", "Two dark metal roofs meet over a building bent like a crescent."],
+  "halmi": ["할미바위", "", "Halmi Rock", "바다로 나간 남편을 기다리던 아내가 바위가 되었다는 전설이 전합니다. 썰물 때는 걸어서 다가갈 수 있습니다.", "Legend says a wife who waited here for her husband to come back from the sea turned into this rock. It can be reached on foot at low tide."],
+  "harabi": ["할아비바위", "", "Harabi Rock", "할미바위와 짝을 이루는 큰 바위입니다. 꼭대기까지 소나무와 떨기나무로 덮였습니다.", "The larger of the pair, standing beside Halmi Rock and covered to its top with pines and shrubs."],
+  "kkotdari": ["꽃다리", "", "Kkotdari Bridge", "꽃지해변과 방포항을 잇는 아치형 보행교입니다.", "An arched footbridge that joins Kkotji Beach and Bangpo Harbor."]
 }
