@@ -50,14 +50,14 @@ def stair(g,fine):
     legs=[(266,226,Z0,3.0),(226,216,3.0,3.0),(216,112,3.0,8.2),(112,70,8.2,Z2)]
     for a0,a1,z0,z1 in legs:
         n=max(2,int(abs(a1-a0)/(2.6 if fine else 8))); a=np.linspace(a0,a1,n+1); z=np.linspace(z0,z1,n+1); E=lambda r,dz:np.array([[*(cs(b)*r),h+dz] for b,h in zip(a,z)])
-        for r,o in((9.0,False),(7.5,True)): grid(g,np.stack([E(r,-.42),E(r,.10)]),I['cleanwhite'],rnd=.8,flip=o); grid(g,np.stack([E(r,-.42),E(r,.10)]),I['cleanwhite'],rnd=.8,flip=not o)
-        grid(g,np.stack([E(7.5,-.42),E(9.0,-.42)]),I['cleanwhite'],rnd=.5); grid(g,np.stack([E(7.5,-.42),E(9.0,-.42)]),I['cleanwhite'],rnd=.5,flip=True); grid(g,np.stack([E(7.5,.02),E(9.0,.02)]),I['precast'],rnd=.5,flip=True)
+        for r,o in((9.0,False),(7.5,True)): grid(g,np.stack([E(r,-.48),E(r,.12)]),I['cleanwhite'],rnd=.8,flip=o)
+        grid(g,np.stack([E(7.5,-.48),E(9.0,-.48)]),I['cleanwhite'],rnd=.5); grid(g,np.stack([E(7.5,.02),E(9.0,.02)]),I['precast'],rnd=.5,flip=True)
         if fine:
             for dz in(.45,.75,1.05): P=E(8.95,dz); [rod(g,p,q,.022,'cleanwhite',4) for p,q in zip(P[:-1],P[1:])]
             for b,h in zip(a[::2],z[::2]): rod(g,(*(cs(b)*8.95),h),(*(cs(b)*8.95),h+1.05),.022,'cleanwhite',4)
 def inside(g,fine):
     """what shows through the glass: floors, a pale core, columns, the stairs, the blue of the exhibits and the desks of the upper floor"""
-    n=48 if fine else 24; ring(g,[(GLASS-.1,Z0),(0.01,Z0)],'precast',n=n); ring(g,[(2.3,Z0),(2.3,Z3)],'panelwhite',n=24); ring(g,[(10.5,Z0),(10.5,Z1)],'panelwhite',-88,66,n,inside=True); ring(g,[(.01,Z1-.05),(GLASS-.1,Z1-.05)],'cleanwhite',n=n); ring(g,[(GLASS-.1,Z2),(.01,Z2)],'precast',n=n); ring(g,[(.01,Z3-.02),(GLASS+.55,Z3-.02)],'cleanwhite',n=n); ring(g,[(GLASS,Z1),(BELT-.02,Z1)],'umber',n=n)
+    n=48 if fine else 24; ring(g,[(GLASS-.1,Z0),(0.01,Z0)],'precast',n=n); ring(g,[(2.3,Z0),(2.3,Z3)],'panelwhite',n=24); ring(g,[(10.5,Z0),(10.5,Z1)],'mooninkpale',-88,66,n,inside=True); ring(g,[(.01,Z1-.05),(GLASS-.1,Z1-.05)],'cleanwhite',n=n); ring(g,[(GLASS-.1,Z2),(.01,Z2)],'precast',n=n); ring(g,[(.01,Z3-.02),(GLASS+.55,Z3-.02)],'cleanwhite',n=n); ring(g,[(GLASS,Z1),(BELT-.02,Z1)],'umber',n=n)
     ring(g,[(2.3,4.0),(9.9,4.0),(9.9,4.35),(2.3,4.35)],'cleanwhite',62,172,n)
     for a in INPOSTS: ring(g,[(.28,Z0),(.28,Z1)],'cleanwhite',c=cs(a)*9.55,n=12)
     for k in range(8): ring(g,[(.31,Z2),(.31,Z3)],'cleanwhite',c=cs(170+45*k)*9.5,n=12)
@@ -71,7 +71,7 @@ def inside(g,fine):
 def dome(g,fine):
     """drum clad in pale upright boards, the silver half-sphere in gores, and the shutter that runs over its crown from the south-west"""
     c=np.array(DRUM); r=np.random.default_rng(3); n=60 if fine else 24
-    for i in range(n): a=360/n*i; ring(g,[(DRUMR,CUT-.02),(DRUMR,DRUMTOP)],('honeyroof','precast')[i%2],a,a+360/n,n,c,rnd=float(r.uniform(.3,.75)))
+    for i in range(n): a=360/n*i; ring(g,[(DRUMR,CUT-.02),(DRUMR,DRUMTOP)],'honeyroof',a,a+360/n,n,c,rnd=float(r.uniform(.3,.75)))
     ring(g,[(DRUMR-1.6,CUT-.02),(DRUMR,CUT-.02)],'umber',n=n,c=c); ring(g,[(DRUMR,DRUMTOP),(DRUMR+.13,DRUMTOP+.02),(DRUMR+.13,DRUMTOP+.17),(DOMER-.1,DRUMTOP+.20)],'duskpaint',n=n,c=c)
     z0=DRUMTOP+.20; ring(g,[(DOMER+.05,z0),(DOMER+.05,z0+.28),(DOMER,z0+.30)],'satinsteel',n=n,c=c); z0+=.30; e=np.radians(np.linspace(0,90,13 if fine else 7)); m=30 if fine else 20
     for i in range(m): a=np.radians(np.linspace(360/m*i,360/m*(i+1),3)); P=np.array([[[c[0]+DOMER*np.cos(v)*np.cos(b),c[1]+DOMER*np.cos(v)*np.sin(b),z0+DOMER*np.sin(v)] for b in a] for v in e]); grid(g,P,I['metal'],rnd=float(r.uniform(.35,.65)),flip=True)

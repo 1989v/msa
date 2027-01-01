@@ -82,7 +82,7 @@ def flat(bay,creeks=(),cell=17.,seed=2,R=1100.):
             c=c[k]; d=np.gradient(c[:,:2],axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; P=np.stack([np.c_[c[:,:2]+n*c[:,2:]*v,bay.at(*(c[:,:2]+n*c[:,2:]*v).T)+h] for v,h in((-1.5,.02),(-.75,.11),(.75,.11),(1.5,.02))],1); grid(g,P,I['tidemud'],np.stack([np.zeros(P.shape[:2]),np.repeat(np.array([[1.,4.,4.,1.]]),len(c),0)],2),smooth=True)
     return S
 # ------------------------------------------------------------------ reeds
-DITCH=((-6.,.14),(-3.2,.62),(-1.2,.55),(-.55,-1.6),(.55,-1.6),(1.2,-.10),(3.2,.05),(6.,.02))   # metres to the left of a gully, height added to the reeds there
+DITCH=((-6.,.14),(-3.2,.62),(-1.2,.55),(-.6,-1.25),(.6,-1.25),(1.2,-.10),(3.2,.05),(6.,.02))   # metres to the left of a gully, height added to the reeds there
 def wander(l,seed):
     """a gully drawn by a few points, with the small bends of running water"""
     q=even(l,3.,False); q=np.c_[gaussian_filter1d(q[:,0],2.,mode='nearest'),gaussian_filter1d(q[:,1],2.,mode='nearest')]; d=np.gradient(q,axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; return q+n*(waves(q[:,0],q[:,1],5,(38,17),(1.5,.7))*np.sin(np.linspace(0,np.pi,len(q)))**.5)[:,None]
@@ -309,37 +309,6 @@ def paddies(blocks,size=(31.,96.),turn=6.,z=0.,seed=8):
                     q=np.array(p.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; v,t_=(q,None) if len(q)<5 and not p.interiors else tri(q,[np.array(k.coords)[:-1] for k in p.interiors])[::-1]; F=[list(range(len(q)))] if t_ is None else [[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; w_=v@Q; o=q.mean(0); g.add(np.c_[w_,np.full(len(w_),z+r.uniform(-.02,.03))],F,[((v[f]-o).clip(-120,120)).tolist() for f in F],I['paddy'],float(tone))
             x+=w
     return S,None,[]
-def observatory(body,r=10.8,h=20.,seed=3):
-    """round observatory: four storeys of glass held between two belts of timber louvres, a silver dome beside a dark drum on the roof, and the long exhibition hall in a white frame behind it. body: outlines of the hall"""
-    out=[]
-    for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); n=48 if fine else 40; ring=lambda R,z0,z1,mat,k=n,rnd=.5,c=(0,0,0):lathe(g,[(R,z0),(R,z1)],k,I[mat],c=c,cap=False,rnd=rnd)
-        lathe(g,[(r-1.3,0),(r-1.3,h-4)],16,I['plaster'],cap=False); ring(r,0.,10.2,'smokeglass'); ring(r,13.2,16.4,'smokeglass')
-        for z0,z1 in((10.0,13.2),(16.4,20.4)):
-            k=int((z1-z0)/.29) if fine else 1
-            if fine: lathe(g,[(r+.20,z0),(r+.20,z1)],n,I['umber'],cap=False,rnd=.2); [lathe(g,[(r+.20,z0+(i+.1)*(z1-z0)/k),(r+.52,z0+(i+.2)*(z1-z0)/k),(r+.52,z0+(i+.72)*(z1-z0)/k),(r+.20,z0+(i+.82)*(z1-z0)/k)],n,I['palewood'],cap=False,smooth=False,rnd=.3+.1*(i%5)) for i in range(k)]
-            else: lathe(g,[(r+.50,z0),(r+.50,z1)],n,I['palewood'],cap=False,rnd=.4)
-        lathe(g,[(0,h+.35),(r+.5,h+.35)],n,I['concrete'],cap=False); lathe(g,[(0,10.),(r+.4,10.)][::-1],n,I['plaster'],cap=False)
-        for a in np.linspace(0,2*np.pi,30 if fine else 12,endpoint=False):
-            c,s=np.cos(a),np.sin(a); big=int(round(a/(2*np.pi)*30))%6==0
-            for z0,z1 in((0,10.),(13.2,16.4)): box(g,(0,0,0),(.55 if big else .09,.50 if big else .09,z1-z0),0,I['cleanwhite'],.5,T=T(((r+.02)*c,(r+.02)*s,(z0+z1)/2),rz=a))
-        if fine: [lathe(g,[(r+.03,z),(r+.09,z),(r+.09,z+.10),(r+.03,z+.10)],n,I['cleanwhite'],cap=False,smooth=False) for z in(2.6,5.1,7.6,14.3)]
-        c=(-4.2,-2.,0); lathe(g,[(5.3,h),(5.3,h+3.0)],28,I['palewood'],c=c,cap=False,rnd=.9); a=np.linspace(0,np.pi/2,9); R=4.75; lathe(g,[(R+.5,h+3.),(R,h+3.05)]+[(R*np.cos(v),h+3.05+R*np.sin(v)) for v in a],28,I['steel'],c=c,cap=False)
-        for s in(-.62,.62):
-            P=np.array([[np.array([c[0],c[1],h+3.05])+(R+e)*np.array([np.cos(v)*np.cos(.5),np.cos(v)*np.sin(.5),np.sin(v)])+np.array([-np.sin(.5),np.cos(.5),0])*(s+w) for e,w in((-.1,-.07),(.28,-.07),(.28,.07),(-.1,.07))] for v in np.linspace(.0,1.9,13)]); grid(g,P,I['postgrey'],smooth=False); grid(g,P,I['postgrey'],smooth=False,flip=True)
-        lathe(g,[(4.6,h),(4.6,h+4.6),(0,h+4.6)],28,I['seamgrey'],c=(5.6,1.5,0),cap=False); box(g,(.6,2.2,h+1.5),(7.,6.,3.),0,I['ochrepanel'])
-        for q,z1,mat in body:
-            q=np.asarray(q,float); q=q if area(q)>0 else q[::-1]; L=np.r_[q,q[:1]]; e=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))]
-            for i in range(len(q)): u,v=L[i],L[i+1]; w=e[i+1]-e[i]; g.add(np.array([[*u,-.3],[*v,-.3],[*v,z1],[*u,z1]]),[[0,1,2,3]],[[(0,0),(w,0),(w,z1),(0,z1)]],I[mat],.5)
-            t_,v=tri(q); F=[[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; g.add(np.c_[v,np.full(len(v),z1-.35)],F,[v[f].tolist() for f in F],I['concrete'],.5)
-            for i in range(len(q)):
-                u,v=L[i],L[i+1]; w=np.linalg.norm(v-u); d=(v-u)/max(w,1e-6)
-                if w<5: continue
-                rz=np.arctan2(d[1],d[0]); m=(u+v)/2; box(g,(0,0,0),(w+.3,.5,.7),0,I['cleanwhite'],.5,T=T((*m,z1+.1),rz=rz))
-                for k in np.linspace(0,1,max(2,int(w/5)+1)): box(g,(0,0,0),(.55,.55,z1),0,I['cleanwhite'],.5,T=T((*(u+(v-u)*k),z1/2),rz=rz))
-                for k in np.arange(2.5,w-1.5,5.): box(g,(0,0,0),(3.2,.3,2.2),0,I['ochrepanel' if int(k)%2 else 'smokeglass'],.5,T=T((*(u+d*k+np.array([d[1],-d[0]])*.02),z1*.55),rz=rz))
-        out.append(S)
-    return out[0],out[1],[pt('marshobservatory',-4.2,-2.,h+8.)]
 class Level:
     """stands in for the bay where reeds grow on level ground"""
     def __init__(s,z): import shapely; s.sh=shapely; s.z=z
@@ -352,4 +321,4 @@ def saltpond(rings,z=0.,wide=17.,seed=3,skip=()):
     b=unary_union([p.buffer(wide) for p in P]).difference(lake).difference(unary_union([Polygon(q).buffer(0) for q in skip])) if len(skip) else unary_union([p.buffer(wide) for p in P]).difference(lake)
     for i,q in enumerate(ragged(b,seed,5.,.7)): bed(S,Level(z),q,seed+i,(),9.,1.75)
     return S,None,[]
-MAKE=dict(saltpond=saltpond,estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat,paddies=paddies,marshobservatory=observatory)
+MAKE=dict(saltpond=saltpond,estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat,paddies=paddies)
