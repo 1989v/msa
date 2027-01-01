@@ -561,7 +561,7 @@
   "moonbear": ["반달가슴곰", "半月熊", "Asiatic black bear", "가슴에 흰 반달무늬가 있는 곰입니다. 설악산국립공원을 알리는 조형물입니다.", "The bear with a white crescent on its chest, the emblem of the park entrance."],
   "weldtuff": ["용결응회암", "熔結凝灰岩", "Welded tuff", "뜨거운 화산재가 두껍게 쌓이면서 서로 눌어붙어 굳은 돌입니다. 단단한 부분이 깎이지 않고 남아 절벽이 됐습니다.", "Hot volcanic ash that piled up thick and welded together into rock. The hard parts outlasted the rest and stand as cliffs."],
   "cooljoint": ["수직절리", "垂直節理", "Upright joints", "화산재가 식으면서 세로로 갈라진 틈입니다. 이 틈을 따라 바위가 떨어져 나가 봉우리 사이가 벌어졌습니다.", "Cracks that opened upright as the ash cooled. Rock fell away along them and set the peaks apart."],
-  "toenmaru": ["툇마루", "退-", "Narrow Veranda", "방 앞에 좁게 이어 붙인 마루입니다. 신을 벗고 올라 방으로 들어갑니다.", "A narrow wooden floor along the front of the rooms, where you take off your shoes before going in."],
-  "numaru": ["누마루", "樓-", "Raised Floor", "다른 마루보다 높게 올리고 난간을 두른 마루입니다. 아래에는 아궁이가 있습니다.", "A floor raised higher than the rest and closed with a railing. The firebox opens beneath it."],
-  "rubblebase": ["막돌 기단", "-基壇", "Fieldstone Base", "다듬지 않은 돌을 한두 단 쌓아 집이 앉을 자리를 높인 것입니다.", "A low platform of undressed stones, one or two courses high, that lifts the house off the ground."]
+  "toenmaru": ["툇마루", "", "Narrow Veranda", "방 앞에 좁게 이어 붙인 마루입니다. 신을 벗고 올라 방으로 들어갑니다.", "A narrow wooden floor along the front of the rooms, where you take off your shoes before going in."],
+  "numaru": ["누마루", "", "Raised Floor", "다른 마루보다 높게 올리고 난간을 두른 마루입니다. 아래에는 아궁이가 있습니다.", "A floor raised higher than the rest and closed with a railing. The firebox opens beneath it."],
+  "rubblebase": ["막돌 기단", "", "Fieldstone Base", "다듬지 않은 돌을 한두 단 쌓아 집이 앉을 자리를 높인 것입니다.", "A low platform of undressed stones, one or two courses high, that lifts the house off the ground."]
 }
