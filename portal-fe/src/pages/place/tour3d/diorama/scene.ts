@@ -90,6 +90,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uPine.value.set(...(Array.isArray(header.pinetone) ? header.pinetone : Array<number>(3).fill(header.pinetone ?? 1)));
   surface.uniforms.uTurf.value = header.turf ?? 1;
   surface.uniforms.uFall.value = header.autumn ?? 1;
+  surface.uniforms.uSilt.value = header.silt ?? 0;
   surface.uniforms.uPond.value.fromArray(header.pondtone ?? [1, 1, 1]);
   surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
   header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
