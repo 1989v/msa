@@ -39,7 +39,7 @@ jq -n --arg slug "$SLUG" --arg lint "$LINT" '
     additionalContext: (
       "[게임 모바일 체크] \($slug) 수정 감지.\n\n" +
       "scripts/lint-game-mobile.py \($slug):\n\($lint)\n" +
-      "기준은 docs/standards/game-standard.md 2절의 통과 조건 13개다. 휴대폰에서 나쁘면 실패다.\n" +
+      "기준은 docs/standards/game-standard.md 2절의 통과 조건 12개다. 휴대폰에서 나쁘면 실패다.\n" +
       "완성이라고 하기 전에 node scripts/check-game.mjs \($slug) 를 돌리고, 실패와 못 잼을 보고에 적는다.\n" +
       "도구가 못 재는 것은 직접 본다: 손가락만으로 한 판 완주, 직접 움직이는 대상 28px, 모든 화면의 모든 입력.\n" +
       "통합 시에는 --strict 로 돌려 경고까지 없앤다."
