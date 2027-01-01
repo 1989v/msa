@@ -32,7 +32,7 @@ def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9):
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
     for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[None]):
-        z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; wood=name=='leafbrake'; w=r.choice([.78,1.,1.2,1.42,1.7],len(X),p=[.18,.25,.28,.19,.10]) if wood else np.ones(len(X)); P_=[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)]; v=r.choice(6,len(X),p=[.28,.25,.15,.17,.08,.07]) if wood else np.zeros(len(X),int)
+        z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; wood=name=='leafbrake'; w=r.choice([.82,1.04,1.24,1.46,1.74],len(X),p=[.18,.25,.28,.19,.10]) if wood else np.ones(len(X)); P_=[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)]; v=r.choice(6,len(X),p=[.28,.25,.15,.17,.08,.07]) if wood else np.zeros(len(X),int)
         for t in range(6 if wood else 1): S.lib[name+(str(t) if wood else '')]=('m',bushes(t) if wood else m); S.put(name+(str(t) if wood else ''),[p for p,q in zip(P_,v) if q==t])
         n_+=len(X); print(name,len(X))
     return n_
@@ -258,7 +258,7 @@ def sleepers(rows,ground=LAY0,w=2.2,tread=.98,seed=8,mat='agedgrey',miss=.0):
                 m=5 if fine else 1; e=tread/m
                 for i in range(m): L=w*r.uniform(.94,1.04) if fine else w; box(g,(0,0,0),(L,e-(.03 if fine else .06),.05),0,I[mat],float(r.uniform(.15,.95)) if fine else .5,T=W@T((r.normal()*.03*fine,-tread/2+e*(i+.5),0),rz=r.normal()*.006*fine))
                 if abs(steep)>.12: h=abs(steep)*tread+.05; y=(-1 if steep>0 else 1)*(tread/2-.03); box(g,(0,0,0),(w,.07,h),0,I[mat],.3,T=W@T((0,y,-h/2)))
-                for e,q in zip((1,-1),side):   # boards along the side where the ground falls away
+                for e,q in zip((1,-1),side if fine else ()):   # boards along the side where the ground falls away
                     if z-q>.16: box(g,(0,0,0),(.06,tread,z-q+.22),0,I[mat],.25,T=W@T((e*(w/2-.04),0,-(z-q+.22)/2)))
         out.append(S)
     return out[0],out[1],[]
