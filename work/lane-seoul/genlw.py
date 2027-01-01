@@ -80,7 +80,7 @@ for s in np.arange(0,EDGE.length,8.5):
     if max(abs(p.x),abs(p.y))>440 or KEEP.contains(p) or not NEARMAIN.contains(p) or any(np.hypot(p.x-q[0],p.y-q[1])<6 for q in GREEN): continue
     PLANT.append([round(p.x,1),round(p.y,1),'broadleaved',round(float(r_.uniform(.5,.68)),2)]); GREEN.append((p.x,p.y))
 print('street trees',len(PLANT)-n0,'lamps',len(LAMPS)); print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
-site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
+site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pondtone":[.10,.40,.70],"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)

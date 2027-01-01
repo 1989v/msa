@@ -599,5 +599,13 @@
   "lottedrum": ["롯데월드몰 동쪽 건물", "", "East Building of the Mall", "모서리를 둥글린 건물입니다. 밝기가 다른 금속판을 엇갈려 붙였습니다.", "A building with rounded corners, clad in metal panels of alternating shades."],
   "lottecanopy": ["타워 입구 지붕", "", "Entrance Canopy", "타워 밑동을 따라 둥글게 내민 흰 지붕입니다.", "The white canopy that curves round the foot of the tower."],
   "lottelawn": ["잔디밭", "", "Lawn", "롯데월드몰과 석촌호수 사이에 있는 잔디밭입니다.", "The lawn between the mall and Seokchon Lake."],
-  "lakebridge": ["석촌호수 다리", "", "Road Bridge over Seokchon Lake", "호수의 동쪽과 서쪽이 이어지는 물길 위로 찻길이 지나갑니다.", "The road crosses the channel that joins the east and west halves of the lake."]
+  "lakebridge": ["석촌호수 다리", "", "Road Bridge over Seokchon Lake", "호수의 동쪽과 서쪽이 이어지는 물길 위로 찻길이 지나갑니다.", "The road crosses the channel that joins the east and west halves of the lake."],
+  "halmi": ["할미바위", "", "Halmi Rock", "바다로 나간 남편을 기다리던 아내가 바위가 되었다는 전설이 전합니다. 썰물 때는 둘레의 갯바위가 드러납니다.", "Legend says a wife who waited here for her husband to come back from the sea turned into this rock. The reef around it is uncovered at low tide."],
+  "harabi": ["할아비바위", "", "Harabi Rock", "할미바위와 짝을 이루는 큰 바위입니다. 꼭대기까지 소나무와 떨기나무로 덮였습니다.", "The larger of the pair, standing beside Halmi Rock and covered to its top with pines and shrubs."],
+  "kkotdari": ["꽃다리", "", "Kkotdari Bridge", "꽃지해변과 방포항을 잇는 아치형 보행교입니다.", "An arched footbridge that joins Kkotji Beach and Bangpo Harbor."],
+  "gwangjang_south": ["남1문", "", "South Gate 1", "청계천로에서 먹자골목으로 들어가는 문입니다. 흰 아치 위에 시장 이름을 얹었습니다.", "The way in from the stream side to the food street. A board with the name of the market stands on the white arch."],
+  "gwangjang_east": ["동문", "", "East Gate", "동호로에서 시장 골목으로 들어가는 문입니다. 둥근 간판에 시장 이름을 적었습니다.", "The way in from Dongho-ro, under a round-topped board with the name of the market."],
+  "gwangjang_west": ["서문", "", "West Gate", "창경궁로 쪽 정면입니다. 흰 판에 새긴 한자는 시장 이름인 ‘광장(廣藏)’입니다.", "The front on Changgyeonggung-ro. The two characters on the white panel are the name of the market, Gwangjang."],
+  "gwangjang_food": ["먹자골목", "", "Food street", "빈대떡, 꼬마김밥, 육회를 파는 노점이 골목 가운데에 줄지어 있습니다.", "Stalls selling mung-bean pancakes, small gimbap rolls and seasoned raw beef line the middle of the street."],
+  "gwangjang_court": ["본관 원형 마당", "", "Round court", "본관 한가운데를 둥글게 비운 자리입니다. 반투명 지붕으로 햇빛이 들어옵니다.", "A round opening in the middle of the main hall, lit through a translucent roof."]
 }
