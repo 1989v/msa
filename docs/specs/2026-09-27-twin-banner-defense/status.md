@@ -47,3 +47,12 @@ A first browser run exposed a stale-snapshot guest summon-selection race after a
 - Test-only assertion strengthened after release in local commit db35ad77; runtime release remains19e6c2c3. No unrelated dirty code deployed.
 
 Public smoke CLI cleanup was hardened after the first successful report retained a native CDP closing handle. Browser cleanup and JSON writing are awaited before returning the recorded exit code. Final production rerun exited0 with PASS6/6; deployed game runtime unchanged.
+
+## Catalog listing — 2027-01-01
+
+- Registered through `metadata.json` (BETA). Until then the game was reachable only by its direct URL.
+- The site shell covers the top-right 120×46px. Measured at 1280×720, 1920×1080, 844×390 and 390×844 on title, online, settings, help, battle and pause screens: no button falls in that area. 360px-wide phones get a narrower status row.
+- Artwork is lossless WebP: 9.97MB to 7.76MB with zero differing pixels. First load 7.8MB (`check-game`). The unused first background moved to `_src/twin-banner-defense/`.
+- Portrait run with touch only (`?test=1`, three waves) reached the victory screen.
+- Known: the portrait battlefield is 35% of the screen because the 4×4 touch grid sits below it. No leaderboard: a scoring rule has not been decided.
+- Release game commit `081467e8`.

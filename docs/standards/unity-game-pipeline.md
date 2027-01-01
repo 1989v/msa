@@ -8,7 +8,7 @@
 > | | |
 > |---|---|
 > | Editor | `6000.5.9f1` — `/Applications/Unity/Hub/Editor/`, CLI `~/.unity/bin/unity` |
-> | 서빙 중인 유니티 게임 | `archer-outbreak` · `nine-bells` · `last-one` · `infinity-step` |
+> | 서빙 중인 유니티 게임 | `archer-outbreak` · `infinity-step` (`nine-bells` 는 서비스에서 내렸고 `_src` 의 견본으로만 쓴다) |
 > | 프레임워크 | `unity/packages/com.kgd.webgame` (API 원본은 그 `README.md`) |
 > | 빌드 | `scripts/unity-build-web.sh <slug>` — **레포 루트에서** |
 >
