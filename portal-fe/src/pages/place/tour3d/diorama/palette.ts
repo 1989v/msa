@@ -30,7 +30,7 @@ export const KIND: Record<string, number> = {
   burntbrick: 17, iceglass: 26, paleaqua: 24, leafred: 24, discream: 24, slateviolet: 24, rosecloth: 24, indigocloth: 24, ringorange: 24, facade_blue: 21, facade_tan: 21, facade_white: 21, azureglass: 26, precast: 24, goldsand: 5, wetsand: 5, skycloth: 24, stormglass: 26, blushpaint: 24, breaker: 24, tidestone: 27, bayglass: 26, buffcrag: 27, boardcast: 24, weathersteel: 24, millsteel: 24, wetashlar: 24, shadenet: 24, mintglass: 26, terracotta: 24, rosepanel: 24, roofpaint: 24, tarpblue: 24, longgranite: 16, duskglass: 26, tilev: 1, tilecv: 2, courtpave: 16, shadegranite: 16,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
-export const VARIANT: Record<string, number> = {
+export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   sandpaver: 3,
   redwood: 3, pebblegrey: 19,
   beigepaver: 3, granitewall: 1.25, plumdeck: 3,
@@ -47,7 +47,7 @@ export const COLOUR: Record<string, [number, number, number]> = {
   beigepaver: [206, 186, 158], granitewall: [206, 203, 196], plumdeck: [112, 94, 90],
   palefacet: [124, 150, 156], midnight: [26, 44, 64], bluepaint: [38, 66, 138], orangepaint: [214, 104, 66],
   vaultglass: [150, 166, 170],
-  bowlconcrete: [188, 187, 182], seamslate: [44, 52, 68], ribwall: [206, 209, 210], paperwall: [232, 230, 224], bronzeglass: [46, 34, 26], goldband: [172, 150, 100], panelwhite: [224, 223, 216], brownpier: [116, 102, 88], taxiyellow: [216, 214, 138],
+  bowlconcrete: [176, 177, 174], seamslate: [44, 52, 68], ribwall: [206, 209, 210], paperwall: [232, 230, 224], bronzeglass: [46, 34, 26], goldband: [172, 150, 100], panelwhite: [224, 223, 216], brownpier: [116, 102, 88], taxiyellow: [216, 214, 138],
   parkglass: [80, 102, 112], parkdeep: [52, 72, 78], parkdark: [28, 36, 46], parktall: [56, 68, 82], waveglass: [62, 84, 92], waveband: [112, 102, 96], parksoffit: [26, 30, 34], panelivory: [212, 205, 190],
   reedcard: [150, 130, 84], reedleaf: [140, 130, 76], reedtop: [150, 130, 84], reededge: [96, 84, 52], tidemud: [136, 127, 122], siltwater: [112, 108, 98], glasswort: [132, 42, 56], paddy: [150, 150, 90],
   bambooculm: [118, 134, 110], bamboopole: [176, 156, 124], bambooleaf: [99, 114, 84], bamboolitter: [134, 121, 104], grovepath: [180, 171, 158], mumbloom: [232, 190, 40], poppybloom: [224, 46, 28],
