@@ -122,10 +122,11 @@ def leafpavilion(leaf,oval=(0.,9.,12.2,10.8,0.),tent=(26.,6.,10.5,9.,0.),z=0.):
 def bathingsand(fields=(),shades=(),booths=(),huts=(),seed=4):
     """what stands on a beach only while bathing is open: fields of parasols in close rows, loose ones, canopied counters with piles of rubber rings, and lookouts of the lifeguards. Every name starts with `summer`, which the viewer shows in that season alone. fields: {o: corner, u, v: steps between parasols along and across, n: [along, across], k: colour, z: [height at the four corners]}; shades: x, y, z, colour; booths and huts: x, y, z, heading in degrees"""
     S=H.Scene(); r=np.random.default_rng(seed); TONE=dict(navy=('cleanwhite','navy'),sky=('cleanwhite','skycloth'),rose=('cleanwhite','rosecloth'),violet=('indigocloth','indigocloth'),white=('cleanwhite','paleaqua'))
+    MORE=dict(red=('postred','postred'),candy=('cleanwhite','postred'),sand=('ringorange','beigepaint'),green=('postgreen','jadepaint'),mint=('paleaqua','mintpaint'),deep=('navy','indigocloth')); TONE.update({k:MORE[k] for k in sorted({f['k'] for f in fields}|{a[3] for a in shades}) if k in MORE})
     for k,(a,b) in TONE.items():
         m=M(); t=np.arange(8)*np.pi/4; R=np.c_[1.12*np.cos(t),1.12*np.sin(t),np.full(8,1.72)]
         for i in range(8): m.add([R[i],R[(i+1)%8],(0,0,2.18)],[[0,1,2]],None,I[a if i%2 else b],.6)
-        rod(m,(0,0,-.2),(0,0,2.15),.035,'cleanwhite',3); m.add([(-.1,-.85,.06),(1.75,-.85,.06),(1.75,.85,.06),(-.1,.85,.06)],[[0,1,2,3]],None,I['cleanwhite' if k!='white' else 'skycloth'],.5); S.lib['summer'+k]=('m',m)
+        rod(m,(0,0,-.2),(0,0,2.15),.035,'cleanwhite',3); m.add([(-.1,-.85,.06),(1.75,-.85,.06),(1.75,.85,.06),(-.1,.85,.06)],[[0,1,2,3]],None,I['skycloth' if k=='white' else 'slatepaint' if k=='deep' else 'cleanwhite'],.5); S.lib['summer'+k]=('m',m)
     put={k:[] for k in TONE}
     for f in fields:
         o,u,v=[A_(f[k]) for k in('o','u','v')]; nu,nv=f['n']; z=f['z']; h=np.arctan2(u[1],u[0])
