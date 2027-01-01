@@ -1,6 +1,6 @@
 # 경주·경상 갈래
 - 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (d884051b3, `gw/f5/compare.jpg`) · 간절곶 128022 등대 · 언덕 배치 (`gg/f3/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (2b8391987, `ss/b8/compare.jpg`) · 사유원 2815446 (8b32231aa, `sy/d7/cmpA.jpg` `cmpB.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`) · 사천바다케이블카 2606216 (3e1a3afe0, `sc/b8/compare.jpg`)
-- 다음: 주왕산 126020 → 우포늪 126737
+- 다음: 우포늪 126737 (주왕산 126020 은 c8f659265, 총괄 확인 대기, `jw/b20s/compare.jpg`)
 - lane/all 합침 ef6915273: 재질 rosestone → rosepanel, 벽 셰이더 번호 31~35(boardcast · weathersteel · millsteel · wetashlar · shadenet)
 - 사유원에서 더한 재질: newpine · maplesprig · sunpine · fairface
 - 재질은 목록 맨 끝에만 더한다. breaker · tidestone · bayglass (id 374~376), buffcrag (377), brownrail (378), boardcast · weathersteel · millsteel · wetashlar (379~382) · shadenet · mintglass · terracotta · rosestone · roofpaint · tarpblue (383~388)
@@ -10,7 +10,7 @@
   - 함정: 못(`channels`) 고리가 `decks` 경계와 겹치면 비탈이 벽을 덮는다. 못 고리를 안쪽으로 둔다
   - 함정: 굽기에서 세부 모형을 다시 만들려면 `DIORAMA_FORCE=1` 이다. `FORCE=1` 은 `cycle.sh` 만 알아듣는다
   - 함정: 그린 좌표를 쓰는 재질은 `pack.py` 의 `METRIC` 에 넣어야 무늬가 나온다
-- 하던 곳: 간절곶(6877746e8) · 간월재(d884051b3) · 수성못(2b8391987) · 사천바다케이블카(3e1a3afe0) 수정 끝, 총괄 확인을 기다리며 주왕산 126020 으로 넘어감. 간절곶 대조는 `gg/ab.sh <폴더>`(등대 머리) · `gg/views.sh <폴더>`(사진 여섯 장의 카메라)로 찍는다. 등대 문은 남남서(-107도)를 본다
+- 하던 곳: 간절곶(6877746e8) · 간월재(d884051b3) · 수성못(2b8391987) · 사천바다케이블카(3e1a3afe0) · 주왕산(c8f659265) 수정 끝, 총괄 확인을 기다리며 우포늪 126737 로 넘어감. 간절곶 대조는 `gg/ab.sh <폴더>`(등대 머리) · `gg/views.sh <폴더>`(사진 여섯 장의 카메라)로 찍는다. 등대 문은 남남서(-107도)를 본다
 - 서문시장 다시 손댈 때: 생성기 `sm/sm.py`, 모듈 `seomun.py`, 굽기 `sm/bake.sh`, 사진 `sm/shot.sh <폴더> 이름=눈,목표` (HOUR 로 시각). `sm/ed1.py` `ed2.py` 는 이미 적용한 편집이라 다시 돌리지 않는다
   - 간판 글자는 `seomun.py` 의 획 표에 있는 자모만 그린다. ㄸ · ㅘ 는 없다. 가게 이름은 업종 낱말만 쓴다
   - 함정: 얇은 막 두 장은 5~9 cm 이상 떼어야 한다. 3 cm 면 파란 얼룩이 번갈아 비친다
@@ -36,3 +36,10 @@
   - 함정: `W()` 로 놓는 물건은 `clear:false` 여도 반지름 안의 나무를 비운다. 넓은 것은 `keep` 을 1 로 준다
   - 함정: 풀섬(`beds` lawn, up .16)은 칠한 선(up .12)을 덮는다. 빗금 자리는 풀섬에서 잘라 낸다
   - 대방 쪽은 2018년 사진, 초양도는 2021년 항공사진 상태이고 대관람차만 그 뒤 사진으로 더했다. 없어진 횟집과 붉은 벽돌 탑은 지도에도 없어 만들지 않았다
+- 주왕산에서 더한 재질: weldtuff (맨 끝, 바위 번호 27-22). 충청이 27-19 · 20, 전라가 27-21 을 쓴다. `variants.py` 의 CLASH 는 합친 뒤에만 보이니, 새 번호는 다른 갈래의 palette.ts 를 직접 보고 고른다
+- 주왕산 다시 손댈 때: 생성기 `jw/jw.py`(장군봉 `jw/jgr.py`, 기암 `jw/rock.py`, 요사채 자리 풀이 `jw/yosa.py`), 모듈 `juwang.py`, 굽기와 사진 한 번에 `jw/go.sh <굽기 폴더> <사진 폴더>`, 사진 시점만 `jw/shots.sh <폴더> 012 023 … rock yard`, 대조표 `sc/side.py <출력> 사진 그림 …`
+  - 함정: 마당 물건의 높이는 직전 굽기의 땅에서 읽는다. 굽기가 중간에 죽으면 `site.pkl` 이 없어지므로 `jw/ground.npy` 에 마지막 땅을 따로 둔다
+  - 함정: 구역 파일의 `trees` 는 900 m 사각형 안쪽만 심긴다. 바깥은 `outer` 에 적는다
+  - 함정: 전각에 붙이는 것의 높이는 `site.pkl` 의 그 전각 높이 + 전각 안 높이 + 0.73 이다. 마당 기준으로 적으면 축대 높이만큼 내려앉는다
+  - 함정: VARIANT 표는 마지막 줄 끝에서 닫힌다. 새 재질이 다른 표에 들어가면 오류 없이 엉뚱한 그림으로 그려지니, 고친 뒤 `tsc -b --noEmit | grep diorama` 를 돌린다
+  - 지도와 다르게 둔 것: 관음전 · 수선당 · 명부전 · 산령각 · 종각 · 벽화 전각은 지도에 없거나 어긋나 사진으로 자리를 풀었다. 좋은식당과 상의매표소는 개울에 걸려 동쪽으로 2.5~6 m 옮겼다
