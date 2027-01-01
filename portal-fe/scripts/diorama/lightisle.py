@@ -104,7 +104,7 @@ def patches(layers,z=.06):
 def boulder(g,c,size,mat,seed=1,n=14):
     r=np.random.default_rng(seed); a=np.linspace(0,2*np.pi,n+1); b=np.linspace(-.5,np.pi/2,7); e=1+.16*r.normal(size=(7,n)); e=np.c_[e,e[:,:1]]; e[-1]=1; sq=lambda v:np.sign(v)*np.abs(v)**.7
     P=np.array([[(c[0]+size[0]/2*sq(np.cos(q)*np.cos(k))*e[i,j],c[1]+size[1]/2*sq(np.sin(q)*np.cos(k))*e[i,j],c[2]+size[2]*max(-.3,np.sin(k))**1*min(1.05,e[i,j])) for j,q in enumerate(a)] for i,k in enumerate(b)]); grid(g,P,I[mat],smooth=False,rnd=.5,flip=True,uv=np.stack([np.broadcast_to(a*size[0]/2,P.shape[:2]),P[...,2]],-1))
-def namestone(text='若無湖南是無國家',h=6.1,w=1.9):
+def namestone(text='若無湖南是無國家',h=7.3,w=2.05):
     """tall slab of dark grey stone on a boulder with the line of Admiral Yi cut into it from top to bottom, and a low stone beside it"""
     import json,os; G=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hanja.json')))
     def make(S,g,fine):
@@ -113,8 +113,8 @@ def namestone(text='若無湖南是無國家',h=6.1,w=1.9):
         for i,c in enumerate(text):
             cz=h-.62-e*(i+.5)
             for part in G[c]: f,A=tri(np.array(part[0]),[np.array(q) for q in part[1:]]); V=np.c_[A[:,0]*e*.92,np.full(len(A),-.012),A[:,1]*e*.92+cz]; up=lambda t:t if np.cross(A[t[1]]-A[t[0]],A[t[2]]-A[t[0]])>0 else t[::-1]; g.add(V@W[:3,:3].T+W[:3,3],[[int(q) for q in up(x)] for x in f],None,I['blackmetal'],.5)
-        boulder(g,(0,.05,0),(3.6,2.0,1.05),'slatestone',5); boulder(g,(-7.0,-3.4,0),(3.1,1.5,.85),'slatestone',6); box(g,(-7.0,-3.4,1.38),(1.75,.28,1.15),0,I['blackmetal'],.5)
-        for j in range(9 if fine else 0): box(g,(-7.0+(-.06 if j%3==0 else 0),-3.545,1.80-j*.10),(1.45-(.5 if j%3==2 else 0),.01,.022),0,I['postgrey'],.5)
+        boulder(g,(0,.05,0),(3.6,2.0,1.05),'slatestone',5); boulder(g,(-4.1,-7.4,0),(2.3,1.1,.62),'slatestone',6); box(g,(-4.1,-7.4,.94),(1.2,.20,.80),0,I['blackmetal'],.5)
+        for j in range(9 if fine else 0): box(g,(-4.1+(-.04 if j%3==0 else 0),-7.503,1.24-j*.07),(1.0-(.34 if j%3==2 else 0),.01,.016),0,I['postgrey'],.5)
     F,N=both(make); return F,N,[pt('odstone',0,-.4,h-.6)]
 def strawwraps(at,seed=3):
     """low shrubs bound up in straw for the winter: x, y, height"""
@@ -142,35 +142,35 @@ def panelled(S,W,l,z0,z1,mat,step,ports,fine):
 def turtlewarship(l=13.6,b=5.6):
     """iron-backed warship of Admiral Yi as it stands on the square: a flat-bowed plank hull, a broad box of boards with gun ports, a low roof of scales with spikes, a dragon's head on a post and two masts. Bow at +x, the ground at z = 0"""
     def make(S,g,fine):
-        X=np.linspace(-l*.46,l*.43,9); t=(X-X[0])/(X[-1]-X[0]); low=b*.5*np.interp(t,[0,.3,.8,1],[.36,.50,.50,.40]); top=b*.5*np.interp(t,[0,.3,.8,1],[.66,.80,.80,.70]); z0=.55+.55*np.abs(2*t-1)**2.2; z1=np.full(9,2.45); hullside(g,X,low,top,z0,z1,7 if fine else 4,'timber'); g.add(np.r_[np.c_[X,-low,z0],np.c_[X,low,z0]],[[i,9+i,10+i,i+1] for i in range(8)],None,I['timber'],.3); transom(g,X[-1],low[-1],top[-1],z0[-1],2.45,1,'timber'); transom(g,X[0],low[0],top[0],z0[0],2.45,-1,'timber'); cradle(g,(-3.2,0,3.2))
-        x0,x1,w=-l*.5,l*.47,b/2; box(g,((x0+x1)/2,0,2.52),(x1-x0+.5,2*w+.5,.20),0,I['decking'],.4)
-        for o,d,n,L_ in(((x0,-w),(1,0),(0,1),x1-x0),((x1,-w),(0,1),(-1,0),2*w),((x1,w),(-1,0),(0,-1),x1-x0),((x0,w),(0,-1),(1,0),2*w)): panelled(S,frame((*o,0),(*d,0),(*n,0),(0,0,1)),L_,2.6,4.05,'timber',1.25,True,fine)
-        box(g,((x0+x1)/2,0,4.10),(x1-x0+.3,2*w+.3,.12),0,I['decking'],.4); A=np.linspace(-1,1,13 if fine else 7); E=np.linspace(x0,x1,21 if fine else 9); rz=lambda a:4.14+1.15*np.sqrt(np.clip(1-a*a*.97,0,1)); P=np.array([[(x,a*(w+.05),rz(a)) for a in A] for x in E]); grid(g,P,I['agedgrey'],smooth=True,rnd=.4,flip=True)
-        for x,s in((x0,-1),(x1,1)): V=[(x,a*(w+.05),rz(a)) for a in A]+[(x,w,4.1),(x,-w,4.1)]; g.add(V[::s],[list(range(len(V)))[::-1]],None,I['timber'],.4)
+        X=np.linspace(-l*.46,l*.43,9); t=(X-X[0])/(X[-1]-X[0]); low=b*.5*np.interp(t,[0,.3,.8,1],[.58,.68,.68,.64]); top=b*.5*np.interp(t,[0,.3,.8,1],[.82,.90,.90,.86]); z0=.55+.55*np.abs(2*t-1)**2.2; z1=np.full(9,2.1); hullside(g,X,low,top,z0,z1,7 if fine else 4,'timber'); g.add(np.r_[np.c_[X,-low,z0],np.c_[X,low,z0]],[[i,9+i,10+i,i+1] for i in range(8)],None,I['timber'],.3); transom(g,X[-1],low[-1],top[-1],z0[-1],2.1,1,'timber'); transom(g,X[0],low[0],top[0],z0[0],2.1,-1,'timber'); cradle(g,(-3.2,0,3.2))
+        x0,x1,w=-l*.5,l*.47,b/2; box(g,((x0+x1)/2,0,2.17),(x1-x0+.5,2*w+.5,.20),0,I['decking'],.4)
+        for o,d,n,L_ in(((x0,-w),(1,0),(0,1),x1-x0),((x1,-w),(0,1),(-1,0),2*w),((x1,w),(-1,0),(0,-1),x1-x0),((x0,w),(0,-1),(1,0),2*w)): panelled(S,frame((*o,0),(*d,0),(*n,0),(0,0,1)),L_,2.25,3.82,'timber',1.25,True,fine)
+        box(g,((x0+x1)/2,0,3.86),(x1-x0+.3,2*w+.3,.12),0,I['decking'],.4); A=np.linspace(-1,1,13 if fine else 7); E=np.linspace(x0,x1,21 if fine else 9); rz=lambda a:3.90+1.08*np.sqrt(np.clip(1-a*a*.97,0,1)); P=np.array([[(x,a*(w+.05),rz(a)) for a in A] for x in E]); grid(g,P,I['agedgrey'],smooth=True,rnd=.4,flip=True)
+        for x,s in((x0,-1),(x1,1)): V=[(x,a*(w+.05),rz(a)) for a in A]+[(x,w,3.86),(x,-w,3.86)]; g.add(V[::s],[list(range(len(V)))[::-1]],None,I['timber'],.4)
         for x in E[1:-1]: tube(g,[(x,a*(w+.07),rz(a)+.03) for a in A],.035,'seamgrey',4)
         if fine:
             m=M(); lathe(m,[(.035,0),(.0,.22)],4,I['blackmetal']); S.lib['odspike']=('m',m); S.put('odspike',[T((x,a*(w+.05),rz(a)),rx=-a*.9) for x in np.linspace(x0+.5,x1-.5,15) for a in(-.84,-.62,-.40,.40,.62,.84)])
-        box(g,((x0+x1)/2,0,5.31),(x1-x0-.2,.55,.08),0,I['decking'],.5); hx=x1+.30; lathe(g,[(.30,2.6),(.34,3.3),(.30,4.3),(.34,4.9)],8,I['timber'],c=(hx,0,0),smooth=False)   # dragon
-        [lathe(g,[(.33,z),(.40,z+.07),(.33,z+.14)],8,I['decking'],c=(hx,0,0)) for z in np.arange(2.8,4.8,.28)]; box(g,(hx+.30,0,5.25),(1.15,.62,.50),0,I['timber'],.5); box(g,(hx+.55,0,4.92),(.80,.46,.14),0,I['timber'],.5); box(g,(hx+.66,0,5.06),(.55,.34,.12),0,I['postred'],.5)
-        for e in(-1,1): tube(g,[(hx+.0,e*.24,5.45),(hx-.35,e*.38,5.85),(hx-.8,e*.45,5.95)],.055,'timber',5); lathe(g,[(.0,-.08),(.09,0),(.0,.08)],6,I['yellow'],c=(hx+.45,e*.30,5.42)); tube(g,[(hx+.85,e*.2,5.2),(hx+1.1,e*.5,5.35),(hx+1.0,e*.7,5.6)],.02,'yellow',4)
-        for x,h_ in((-.9,12.6),(2.3,11.8)):
+        box(g,((x0+x1)/2,0,5.0),(x1-x0-.2,.55,.08),0,I['decking'],.5); hx=x1+.30; lathe(g,[(.30,2.4),(.34,3.1),(.30,4.0),(.34,4.6)],8,I['timber'],c=(hx,0,0),smooth=False)   # dragon
+        [lathe(g,[(.33,z),(.40,z+.07),(.33,z+.14)],8,I['decking'],c=(hx,0,0)) for z in np.arange(2.6,4.5,.28)]; box(g,(hx+.30,0,4.95),(1.15,.62,.50),0,I['timber'],.5); box(g,(hx+.55,0,4.62),(.80,.46,.14),0,I['timber'],.5); box(g,(hx+.66,0,4.76),(.55,.34,.12),0,I['postred'],.5)
+        for e in(-1,1): tube(g,[(hx+.0,e*.24,5.15),(hx-.35,e*.38,5.55),(hx-.8,e*.45,5.65)],.055,'timber',5); lathe(g,[(.0,-.08),(.09,0),(.0,.08)],6,I['yellow'],c=(hx+.45,e*.30,5.12)); tube(g,[(hx+.85,e*.2,4.9),(hx+1.1,e*.5,5.05),(hx+1.0,e*.7,5.3)],.02,'yellow',4)
+        for x,h_ in((-1.8,12.4),(2.3,11.7)):
             rod(g,(x,0,4.9),(x,0,h_),.17,'timber',7); box(g,(x,0,h_),(.42,.42,.16),0,I['decking'],.5); box(g,(x,0,6.3),(.5,.5,1.0),0,I['timber'],.5)
-            for q,e in((x-4.,-1),(x+3.6,-1),(x-4.,1),(x+3.6,1)): rod(g,(x,0,h_-.3),(q,e*w*.95,4.25),.022,'milkroof',3)
-    F,N=both(make); return F,N,[pt('odturtle',0,-b/2-.3,3.4)]
+            for q,e in((x-4.,-1),(x+3.6,-1),(x-4.,1),(x+3.6,1)): rod(g,(x,0,h_-.3),(q,e*w*.95,4.0),.022,'milkroof',3)
+    F,N=both(make); return F,N,[pt('odturtle',0,-b/2-.3,3.1)]
 def panokseon(l=15.,b=6.2):
     """two-decked warship of the same war, painted reddish brown: an open upper deck behind a railing of panels, a boarded command cabin under a small roof and an iron anchor at the bow. Bow at +x"""
     def make(S,g,fine):
-        C='winepaint' if 'winepaint' in I else 'postred'; C='brickred'; C='maroon'
-        X=np.linspace(-l*.46,l*.44,9); t=(X-X[0])/(X[-1]-X[0]); low=b*.5*np.interp(t,[0,.3,.8,1],[.34,.46,.46,.34]); top=b*.5*np.interp(t,[0,.3,.8,1],[.72,.84,.84,.74]); z0=.55+.75*np.abs(2*t-1)**2.2; z1=np.full(9,3.05); hullside(g,X,low,top,z0,z1,8 if fine else 4,C); g.add(np.r_[np.c_[X,-low,z0],np.c_[X,low,z0]],[[i,9+i,10+i,i+1] for i in range(8)],None,I[C],.3); transom(g,X[-1],low[-1],top[-1],z0[-1],3.05,1,C); transom(g,X[0],low[0],top[0],z0[0],3.05,-1,C); cradle(g,(-3.6,0,3.6))
-        x0,x1,w=-l*.5,l*.48,b/2; box(g,((x0+x1)/2,0,3.14),(x1-x0+.7,2*w+.9,.24),0,I[C],.4)
+        C='oxidesteel'
+        X=np.linspace(-l*.46,l*.44,9); t=(X-X[0])/(X[-1]-X[0]); low=b*.5*np.interp(t,[0,.3,.8,1],[.62,.72,.72,.68]); top=b*.5*np.interp(t,[0,.3,.8,1],[.84,.90,.90,.88]); z0=.50+.45*np.abs(2*t-1)**2.2; z1=np.full(9,2.36); hullside(g,X,low,top,z0,z1,8 if fine else 4,C); g.add(np.r_[np.c_[X,-low,z0],np.c_[X,low,z0]],[[i,9+i,10+i,i+1] for i in range(8)],None,I[C],.3); transom(g,X[-1],low[-1],top[-1],z0[-1],2.36,1,C); transom(g,X[0],low[0],top[0],z0[0],2.36,-1,C); cradle(g,(-3.6,0,3.6))
+        x0,x1,w=-l*.5,l*.48,b/2; box(g,((x0+x1)/2,0,2.44),(x1-x0+.7,2*w+.9,.24),0,I[C],.4)
         for o,d,n,L_ in(((x0,-w),(1,0),(0,1),x1-x0),((x1,-w),(0,1),(-1,0),2*w),((x1,w),(-1,0),(0,-1),x1-x0),((x0,w),(0,-1),(1,0),2*w)):
-            W=frame((*o,0),(*d,0),(*n,0),(0,0,1)); panelled(S,W,L_,3.26,5.35,C,1.45,True,fine); from masonry import bump; bump(g,W,-.1,L_+.1,5.30,5.44,.12,C); W2=W@T((L_,.14,0),rz=np.pi); panelled(S,W2,L_,4.55,5.35,C,1.45,False,fine)
-            if fine: [bump(g,W,L_*(i+.5)/max(1,int(round(L_/1.45)))-.42,L_*(i+.5)/max(1,int(round(L_/1.45)))+.42,4.72,5.16,.02,'maroon' if i%2 else C) for i in range(max(1,int(round(L_/1.45))))]
-        box(g,((x0+x1)/2,0,4.52),(x1-x0-.2,2*w-.2,.10),0,I['decking'],.5)
-        for o,d,n,L_ in(((-1.7,-1.35),(1,0),(0,1),3.4),((1.7,-1.35),(0,1),(-1,0),2.7),((1.7,1.35),(-1,0),(0,-1),3.4),((-1.7,1.35),(0,-1),(1,0),2.7)): panelled(S,frame((*o,0),(*d,0),(*n,0),(0,0,1)),L_,4.55,7.35,C,.95,False,fine)
-        q=np.array([(-2.15,-1.8),(2.15,-1.8),(2.15,1.8),(-2.15,1.8)]); V=np.r_[np.c_[q,np.full(4,7.36)],[(-.5,0,8.05),(.5,0,8.05)]]; g.add(V,[[0,1,5,4],[1,2,5],[2,3,4,5],[3,0,4],[3,2,1,0]],None,I[C],.55); [tube(g,[V[a],V[c]],.06,C,5) for a,c in((0,4),(1,5),(2,5),(3,4),(4,5))]; lathe(g,[(.10,8.0),(.14,8.15),(.05,8.35)],8,I[C])
-        rod(g,(-3.0,0,4.5),(-3.0,0,10.9),.13,C,6); ax=X[-1]+.35; rod(g,(ax,0,1.0),(ax+.1,0,5.1),.09,'blackmetal',6); [tube(g,[(ax,0,1.05),(ax+.05,e*.55,1.25),(ax+.05,e*.95,2.0)],.10,'blackmetal',5) for e in(-1,1)]; box(g,(ax+.1,0,4.7),(.12,1.1,.12),0,I['blackmetal'])
-    F,N=both(make); return F,N,[pt('odpanok',0,-b/2-.4,4.4)]
+            W=frame((*o,0),(*d,0),(*n,0),(0,0,1)); panelled(S,W,L_,2.55,4.92,C,1.45,True,fine); from masonry import bump; bump(g,W,-.1,L_+.1,4.88,5.02,.12,C); W2=W@T((L_,.14,0),rz=np.pi); panelled(S,W2,L_,4.0,4.92,C,1.45,False,fine)
+            if fine: [bump(g,W,L_*(i+.5)/max(1,int(round(L_/1.45)))-.42,L_*(i+.5)/max(1,int(round(L_/1.45)))+.42,4.28,4.72,.02,C) for i in range(max(1,int(round(L_/1.45))))]
+        box(g,((x0+x1)/2,0,3.97),(x1-x0-.2,2*w-.2,.10),0,I['decking'],.5)
+        for o,d,n,L_ in(((-1.7,-1.35),(1,0),(0,1),3.4),((1.7,-1.35),(0,1),(-1,0),2.7),((1.7,1.35),(-1,0),(0,-1),3.4),((-1.7,1.35),(0,-1),(1,0),2.7)): panelled(S,frame((*o,0),(*d,0),(*n,0),(0,0,1)),L_,4.0,8.02,C,.95,False,fine)
+        q=np.array([(-2.15,-1.8),(2.15,-1.8),(2.15,1.8),(-2.15,1.8)]); V=np.r_[np.c_[q,np.full(4,8.03)],[(-.5,0,8.85),(.5,0,8.85)]]; g.add(V,[[0,1,5,4],[1,2,5],[2,3,4,5],[3,0,4],[3,2,1,0]],None,I[C],.55); [tube(g,[V[a],V[c]],.06,C,5) for a,c in((0,4),(1,5),(2,5),(3,4),(4,5))]; lathe(g,[(.10,8.8),(.14,8.95),(.05,9.15)],8,I[C])
+        rod(g,(-3.0,0,4.0),(-3.0,0,13.1),.13,C,6); ax=X[-1]+.35; rod(g,(ax,0,1.0),(ax+.1,0,4.5),.09,'blackmetal',6); [tube(g,[(ax,0,1.05),(ax+.05,e*.55,1.25),(ax+.05,e*.95,2.0)],.10,'blackmetal',5) for e in(-1,1)]; box(g,(ax+.1,0,4.1),(.12,1.1,.12),0,I['blackmetal'])
+    F,N=both(make); return F,N,[pt('odpanok',0,-b/2-.4,3.8)]
 def quaycanopies(at,w=6.2,d=4.8,h=2.7):
     """resting places under arched roofs of blue cloth on white posts, with low seats: x, y, z, heading in degrees"""
     S=H.Scene()
@@ -335,6 +335,6 @@ def bluebridge(line,w=5.5,top=3.3,rounds=(),shelters=(),bay=9.):
             a=np.linspace(0,2*np.pi,49 if fine else 25); lathe(g,[(r-.6,top-.75),(r,top-.38),(r,top+.10),(r-.3,top+.101)],36,I['concrete'],c=(x,y,0),smooth=False); g.add([(x,y,top+.01)]+[(x+r*np.cos(k),y+r*np.sin(k),top+.01) for k in a[:-1]],[[0,i,i%(len(a)-1)+1] for i in range(1,len(a))],None,I['greypaver'],.5); [pile((x+(r-2.)*np.cos(k),y+(r-2.)*np.sin(k))) for k in np.arange(8)*np.pi/4]; K=[k for k in a[:-1] if min(np.hypot(*(P-[x+r*np.cos(k),y+r*np.sin(k)]).T))>e+.2]; E=np.array([(x+(r-.15)*np.cos(k),y+(r-.15)*np.sin(k)) for k in K]); M_=np.array([(np.cos(k),np.sin(k)) for k in K]); J=[0]+[i+1 for i in range(len(E)-1) if np.hypot(*(E[i+1]-E[i]))>2.6]+[len(E)]
             [(lambda Q,m:[extrude(g,np.array([(-.07,0),(.07,0),(.07,.8),(-.02,1.05),(-.22,1.14),(-.24,1.02),(-.1,.95),(-.07,.78)]),.07,I['satinsteel'],rnd=.5,T=frame((*p,top+.1),(*u,0),(u[1],-u[0],0),(0,0,1))) for p,u in zip(Q,m)]+[tube(g,[(*(p+u*o),top+.1+h) for p,u in zip(Q,m)],.04,'satinsteel',5) for h,o in((.42,0),(.72,0),(1.08,-.2)) if len(Q)>1])(E[i:j],M_[i:j]) for i,j in zip(J[:-1],J[1:])]
         for x,y,a,l in shelters:
-            W=T((x,y,top),rz=np.radians(a)); k=max(2,int(l/1.5)); q=lambda c,z_,m_='postred':box(g,c,z_,0,I[m_],.5,T=W); [q((-l/2+l*i/k,v,1.3),(.14,.14,2.6)) for i in range(k+1) for v in(-1.1,1.1)]; q((0,0,2.66),(l+.5,2.7,.14)); q((0,0,2.75),(l+.2,2.4,.05),'postgrey'); [q((0,v,z_),(l,.08,.10)) for v in(-1.1,1.1) for z_ in(.9,1.8)]; [q((-l/2+l*(i+.5)/k,1.12,1.35),(l/k-.2,.02,.8),'aquaglass') for i in range(k)]; q((0,.75,.45),(l-.6,.45,.07),'decking')
+            W=T((x,y,top),rz=np.radians(a)); k=max(2,int(l/1.5)); q=lambda c,z_,m_='oxidesteel':box(g,c,z_,0,I[m_],.5,T=W); [q((-l/2+l*i/k,v,1.3),(.14,.14,2.6)) for i in range(k+1) for v in(-1.1,1.1)]; q((0,0,2.66),(l+.5,2.7,.14)); q((0,0,2.75),(l+.2,2.4,.05),'postgrey'); [q((0,v,z_),(l,.08,.10)) for v in(-1.1,1.1) for z_ in(.9,1.8)]; [q((-l/2+l*(i+.5)/k,1.12,1.35),(l/k-.2,.02,.8),'aquaglass') for i in range(k)]; q((0,.75,.45),(l-.6,.45,.07),'decking')
     F,N=both(make); return F,N,[pt('odbridge',float(line[len(line)//2][0]),float(line[len(line)//2][1]),top+1.3)]
 MAKE=dict(octolight=octolight,hornrow=hornrow,snail=snail,compass=compass,patches=patches,namestone=namestone,strawwraps=strawwraps,turtlewarship=turtlewarship,panokseon=panokseon,quaycanopies=quaycanopies,camellia=camellia,exhibithall=lighthall,excursion=excursion,causeway=causeway,bluebridge=bluebridge)

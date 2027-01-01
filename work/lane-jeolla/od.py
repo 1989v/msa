@@ -18,7 +18,7 @@ R12=[(158,131),(150,137),(135,140),(120,146),(108,151),(96,162),(88,166),(93,171
 RIM=sum([q[:-1] for q in(R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11)],[])+R12
 QUAY=[(-4,240),(-4.5,262),(-11,262),(-12,190),(-13.5,140),(-12,118),(-10.5,98),(-12,86),(-18,77),(-36,70),(-60,50.5),(-95,23),(-120,2),(-145,-28),(-152,-30),(-170,-22),(-195,-12),(-219,-24),(-240,-28),(-279,-29),(-300,-39),(-312,-46),(-312,-58)]
 ISL=Polygon(RIM+QUAY).buffer(0); ISL=big(ISL); rim=LineString(RIM)
-FLAT_=Polygon([(-312,-58),(-312,-46)]+QUAY[::-1][2:]+[(-4,240),(3,240),(8,214),(9,188),(10,168),(8,150),(17,146),(22,126),(10,117),(3,100),(4,80),(-7,34),(-8,6),(-10,-12),(-14,-32),(-26,-40),(-34,-58),(-50,-67),(-72,-68),(-100,-64),(-132,-68),(-160,-76),(-182,-77),(-207,-68),(-224,-50),(-262,-43),(-290,-52),(-300,-57)]).buffer(0)
+FLAT_=Polygon([(-312,-58),(-312,-46)]+QUAY[::-1][2:]+[(-4,240),(3,240),(8,214),(9,188),(10,168),(8,150),(17,146),(22,126),(10,117),(3,100),(4,80),(-7,34),(-8,6),(-10,-12),(-14,-32),(-26,-40),(-34,-58),(-50,-67),(-72,-68),(-100,-64),(-126,-70),(-137,-80),(-160,-80),(-182,-77),(-207,-68),(-224,-50),(-262,-43),(-290,-52),(-300,-57)]).buffer(0)
 YARD=Polygon([(99,-50),(104,-42),(122,-35),(134,-29),(147,-31),(153,-39),(153,-72),(147,-80),(135,-84),(120,-82),(108,-77),(100,-64)])
 QZ=3.0; YZ=26.
 def cliff(x,y):
@@ -60,15 +60,15 @@ def rock(id_,name,line,c,w=32.,note='윤곽은 항공 사진, 높이는 사진 �
             for t in np.arange(r.uniform(1,4),g.length,5.5 if d<9 else 8.):
                 x,y=g.interpolate(t).coords[0]; cz=cliff(x,y); z=cz*(f*r.uniform(.72,1.22) if f<1 else r.uniform(.86,1.14)) if f else hg(x,y)+(.55 if d<bare(x,y)+2 else .3); sp.append((x,y,z))
     sp+=list(extra); rel=lambda q:[[round(float(v[0]-c[0]),1),round(float(v[1]-c[1]),1),*[round(float(e),2) for e in v[2:]]] for v in q]
-    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.95,size=1.9,edge=[1.2,3.6],lean=.06,bed=.9,thick=[1.3,3.6],dip=[.10,-.05],ribs=.75,turf=[.74,5.],courses=[2.7,.75,.75],zones=[[1.15,'basalt']],deep=2.5); a.update(k)
+    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.95,size=1.9,edge=[1.2,3.6],lean=.06,bed=.45,thick=[1.3,3.6],dip=[.10,-.05],ribs=.55,joints=[3.4,4.8,.12,-.07,.95,.8],turf=[9,99],zones=[[1.15,'basalt']],deep=2.5); a.update(k)
     for q in('horns','pillars'):
         if q in a: a[q]=rel(a[q])
     if 'holes' in a: a['holes']=[[*rel([h[:2]])[0],*rel([h[2:4]])[0],*h[4:]] for h in a['holes']]
     put(sid,*c,dict(id=id_,name=name,make='skerry',z=Z0,r=60,keep=1,clear=False,turn=-90,note=note,args=a)); return P
-ROCK=[rock('odongdo-cliff-w','서쪽 벼랑',R1,(-255,-115),seed=11,turf=[.74,5.5]),
- rock('odongdo-cliff-sw','',R1[-1:]+R2+R3[1:],(-175,-165),seed=12,turf=[.74,5.5]),
- rock('odongdo-cliff-s','',R4,(-75,-200),seed=13,turf=[.74,5.5]),
- rock('odongdo-yonggul','용굴',R5+R6[1:6],(-2,-160),seed=14,full=1,turf=[.74,5.5],holes=[[-.5,-129,-11.5,-117.5,-1.2,4.4,9.]],extra=[(-6,-122,15),(-12,-116,16),(-2,-118,15),(4,-120,13),(-8,-130,14),(8,-126,12)]),
+ROCK=[rock('odongdo-cliff-w','서쪽 벼랑',R1,(-255,-115),seed=11,turf=[9,99]),
+ rock('odongdo-cliff-sw','',R1[-1:]+R2+R3[1:],(-175,-165),seed=12,turf=[9,99]),
+ rock('odongdo-cliff-s','',R4,(-75,-200),seed=13,turf=[9,99]),
+ rock('odongdo-yonggul','용굴',R5+R6[1:6],(-2,-160),seed=14,full=1,turf=[9,99],holes=[[-.5,-129,-11.5,-117.5,-1.2,4.4,9.]],extra=[(-6,-122,15),(-12,-116,16),(-2,-118,15),(4,-120,13),(-8,-130,14),(8,-126,12)]),
  rock('odongdo-rocks-s','바람골',R6[5:]+R7[1:5],(62,-145),seed=15),
  rock('odongdo-rocks-se','',R7[4:],(135,-147),seed=16,full=1,w=30),
  rock('odongdo-rocks-e','',R8,(190,-115),seed=17),
@@ -112,14 +112,15 @@ Q2=[(-8.5,88),(-10.5,98),(-12,118),(-13.5,140),(-12,190),(-11,240),(-4,262),(4,2
 if ar<0: Q2=Q2[::-1]; n=len(Q2); wet=[0]*(n-6)+[1]*5+[0]
 it('odongdo-quay-4',*c,'harbourquay',Z0,100,dict(rings=[[rel(Q2,c),QZ+.02,wet]],top='pavewash'),note='윤곽은 항공 사진')
 it('odongdo-canopies',-72.,20.5,'quaycanopies',PD+.06,14,dict(at=[[-9.2,-5.2,0,31],[-3.6,-1.5,0,31],[2.1,2.,0,31],[7.6,5.,0,28]]),note=EST); it('odongdo-canopies-2',-19.,36.,'quaycanopies',PD+.06,16,dict(at=[[-4.,-8.,0,60],[-.8,-2.2,0,62],[2.,4.,0,64],[4.2,10.,0,68]],w=6.,d=3.6),note=EST)
-it('odongdo-turtleship',-124.,-41.,'turtlewarship',PD+.25,9,turn=-90+52,name='거북선',note=EST); it('odongdo-panokseon',-137.5,-51.5,'panokseon',PD+.25,10,turn=-90+52,name='판옥선',note=EST)
-it('odongdo-stone',-133.,-38.,'namestone',PD+.1,8,turn=-90-38+180,name='약무호남 시무국가 비',note=EST)
+it('odongdo-turtleship',-127.,-50.6,'turtlewarship',PD+.1,10,turn=-90+129,name='거북선',note=EST); it('odongdo-panokseon',-144.4,-65.2,'panokseon',PD+.1,11,turn=-90+124.4,name='판옥선',note=EST)
+it('odongdo-stone',-145.7,-46.5,'namestone',PD+.05,9,turn=127,name='약무호남 시무국가 비',note=EST)
 hedge=lambda c,a,l,w:[[[round(l*math.cos(a)*e+w*math.sin(a)*f,1),round(l*math.sin(a)*e-w*math.cos(a)*f,1),0.] for e,f in q] for q in([(-1,-1),(1,-1)],[(1,-1),(1,1)],[(1,1),(-1,1)],[(-1,1),(-1,-1)])]
-for i,c in enumerate([(-124.,-41.),(-137.5,-51.5)]): it(f'odongdo-hedge-{i+1}',*c,'clipped',PD+.02,12,dict(lines=hedge(c,math.radians(52),8.6,4.4),w=.8,h=.85),note=EST)
+for i,c in enumerate([(-127.,-50.6),(-144.4,-65.2)]): it(f'odongdo-hedge-{i+1}',*c,'clipped',PD+.02,12,dict(lines=hedge(c,math.radians(127),9.4,4.6),w=.8,h=.85),note=EST)
 rs=np.random.default_rng(8); SW=[]
-for x,y in zip(rs.uniform(-152,-112,900),rs.uniform(-62,-26,900)):
-    q=Point(x,y); u=(x+131)*math.cos(math.radians(52))+(y+46)*math.sin(math.radians(52)); v=-(x+131)*math.sin(math.radians(52))+(y+46)*math.cos(math.radians(52))
-    if abs(u)>13 or v<6.5 and v>-9 or v>14 or v<-13 or LineString(ROAD).distance(q)<4.4 or math.hypot(x+133,y+38)<3.4 or min([9]+[math.hypot(x+128-a,y+44-b) for a,b,_ in SW])<1.3: continue
+for x,y in zip(rs.uniform(-162,-112,1500),rs.uniform(-74,-30,1500)):
+    q=Point(x,y); u,v=[((x-X0)*math.cos(math.radians(127))+(y-Y0)*math.sin(math.radians(127)),-(x-X0)*math.sin(math.radians(127))+(y-Y0)*math.cos(math.radians(127))) for X0,Y0 in((-127.,-50.6),(-144.4,-65.2))]
+    near=[max(abs(p_)-10.6,abs(q_)-5.8) for p_,q_ in(u,v)]; f_=(x+158)*.6-(y+32)*.8
+    if min(near)<0 or min(near)>5 and math.hypot(x+145.7,y+46.5)>9 or f_<12.3 or f_>34 or LineString(ROAD).distance(q)<5 or math.hypot(x+145.7,y+46.5)<2.8 or min([9]+[math.hypot(x+128-a,y+44-b) for a,b,_ in SW])<1.25: continue
     SW.append([round(float(x+128),1),round(float(y+44),1),round(float(rs.uniform(.8,1.5)),2)])
 it('odongdo-straw',-128.,-44.,'strawwraps',PD+.05,24,dict(at=SW[:70]),note='겨울 사진에 보이는 짚 싸개, 자리는 추정'); print('straw',len(SW))
 # ---- by the long hall
@@ -173,8 +174,8 @@ for (x,y),z in zip(C_,Zc.T):
     if np.isnan(z).any() or z[0]<Z0+2.8 or np.ptp(z)>6.5 or not ISL.contains(q): continue
     d=rim.distance(q); lim=bare(x,y)+1.3*math.sin(x*.21+y*.17)
     if d<lim or any(k.contains(q) for k in DECK): continue
-    s=float(np.clip(.30+(d-lim)*.055,.30,.85)*rg.uniform(.85,1.2)); key=(int(x//4),int(y//4)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
-    if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<1.3+s*2.3: continue
+    s=float(np.clip(.20+(d-lim)*.06,.20,.85)*rg.uniform(.85,1.2)); key=(int(x//4),int(y//4)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
+    if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<1.05+s*2.5: continue
     grid_.setdefault(key,[]).append((x,y)); PL.append([round(float(x),1),round(float(y),1),'needleleaved' if rg.random()<(.42 if d<lim+4 else .24) else 'broadleaved',round(s,2),round(float(z.min())-.25,2)])
 nr=len(PL); CC=np.c_[rg.uniform(-300,280,60000),rg.uniform(-215,235,60000)]
 WALK=[LineString([(a,b) for a,b in l]) for l in PATHS]
