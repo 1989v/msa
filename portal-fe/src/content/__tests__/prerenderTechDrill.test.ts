@@ -21,9 +21,9 @@ it('nginx 드릴다운 location 이 목록의 경로를 전부 받는다 — 빠
 });
 
 describe.each(DRILL_PAGES)('$path 프리렌더', (page) => {
-  // 생성 JSON 과 같은 모양 — render-content 는 커밋된 드릴다운 데이터에 sourceHash · gitSha 만 붙인다
+  // 생성 JSON 과 같은 모양 — render-content 는 커밋된 드릴다운 데이터에 sourceHash 만 붙인다
   const drill = JSON.parse(readFileSync(fileURLToPath(new URL(`../drill/${page.domain}.json`, import.meta.url)), 'utf8'));
-  const generated = { ...drill, sourceHash: 'abc123def456', gitSha: 'test' };
+  const generated = { ...drill, sourceHash: 'abc123def456' };
   const stages: string[] = drill.diagrams[drill.root].nodes.flatMap((n: Node) => [n.id, ...(n.lanes ?? [])]);
 
   const html = renderTechDrillHtml(SHELL, generated, page);
@@ -104,7 +104,7 @@ describe('드릴다운 지연 청크 미리 받기', () => {
   it('미리 받기 태그는 head 안에 들어가고 본문에는 없다', () => {
     const drill = JSON.parse(readFileSync(fileURLToPath(new URL(`../drill/${page.domain}.json`, import.meta.url)), 'utf8'));
     const tags = drillPreloadTags(manifest, page);
-    const html = renderTechDrillHtml(SHELL, { ...drill, sourceHash: 'abc123def456', gitSha: 'test' }, page, tags);
+    const html = renderTechDrillHtml(SHELL, { ...drill, sourceHash: 'abc123def456' }, page, tags);
     const head = html.slice(0, html.indexOf('</head>'));
     expect(head).toContain(tags);
     expect(html.indexOf(tags)).toBe(html.lastIndexOf(tags));
