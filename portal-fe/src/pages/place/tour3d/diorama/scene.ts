@@ -7,6 +7,7 @@ import { daylight } from './daylight';
 import { createFoliage, isPictured, type TreePictures } from './foliage';
 import { gatherHomes } from './homes';
 import { gatherWaters, type Water } from './mirror';
+import { KIND } from './palette';
 
 export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string }; trees: TreePictures }
 export interface DioramaPart { term: string; at: THREE.Vector3; out: THREE.Vector3 }
@@ -24,6 +25,8 @@ export interface Diorama {
   uniforms: SurfaceUniforms;
   /** Still water, for reflections. */
   waters: Water[];
+  /** Whether any building has glass that shows its surroundings. */
+  glass: boolean;
   detailed(i: number): boolean;
   view: { eye: THREE.Vector3; target: THREE.Vector3 };
   radius: number;
@@ -82,6 +85,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uTown.value = header.town ? 1 : 0;
   surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
   surface.uniforms.uMown.value = header.mown ? 1 : 0;
+  surface.uniforms.uPine.value.set(...(Array.isArray(header.pinetone) ? header.pinetone : Array<number>(3).fill(header.pinetone ?? 1)));
+  surface.uniforms.uTurf.value = header.turf ?? 1;
   surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
   header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
@@ -93,6 +98,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(header.mats!.indexOf('bambooleaf'), surface.uniforms.uShot);
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
+  /** What stands outdoors only on summer days, such as the parasols of a bathing beach: its names start with `summer`. */
+  const seasonal: THREE.Object3D[] = []; let summer = false;
   const woods: Record<string, { light?: THREE.InstancedMesh; close?: THREE.InstancedMesh; all?: Float32Array }> = {};
   const place = (pack: Pack, group: (node?: number) => THREE.Object3D) => {
     for (const mesh of pack.header.meshes) {
@@ -110,6 +117,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       object.userData.ground = mesh.name === 'ground';
       object.name = mesh.name;
       object.userData.node = mesh.node;
+      if (mesh.name.startsWith('summer')) { object.visible = summer; seasonal.push(object); }
       if (object instanceof THREE.InstancedMesh && /^tree/.test(mesh.name)) {
         const kind = mesh.name.slice(0, 5), pair = (woods[kind] ??= {});
         if (mesh.name.endsWith('h')) pair.close = object; else pair.light = object;
@@ -297,7 +305,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
         if (!near.has(i) && !pending.has(i) && header.near?.[sites[i].id]) void detail(i);
       }
     },
-    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()),
+    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()), glass: header.mats!.some((name) => KIND[name] === 26),
     expose(k) {
       vault.visible = k >= 0;
       surface.uniforms.uRef.value = k >= 0 ? 1 : 0;
@@ -318,6 +326,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       u.uSky.value.copy(light.sky); u.uGnd.value.copy(light.ground); u.uHaze.value.copy(light.haze);
       u.uEV.value = light.exposure; u.uNight.value = light.night; u.uSeason.value = season;
       foliage.setSeason(season);
+      summer = season === 1 && light.night < .5;
+      seasonal.forEach((object) => { object.visible = summer; });
       if (span) shade(centre.clone(), span, true);
     },
     dispose() {

@@ -1085,3 +1085,17 @@ def _bow(lite,line,back,h=4.6,door=(1.4,4.6),dome=None,seed=5,sign='',sign_at=14
                 if r.random()<(.75,.6,.35,.15,0,0)[i]: b=pt_(i,j+1); g.add(np.array([a,b,pt_(i+1,j+(0 if i%2==0 else 1))])+[0,0,.1],[[0,1,2]],None,I['grass'],r.random())
     return S
 MAKE.update(brick_bow=brick_bow,cut_entry=cut_entry,rust_boards=rust_boards,taegeuk=taegeuk)
+def strewn(S,rel,q,mat='litter',cell=1.5,edge=1.6,most=.90,least=-.45,up=.10):
+    """fallen needles and leaves over the floor inside a ring, thinning out towards its outline. The cover of the ground goes along with the corners. A drape under it needs the same cell, or it sticks out in the hollows"""
+    from shapely.geometry import Polygon,Point,box as rect
+    from shapely.prepared import prep
+    A=Polygon(np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)).buffer(0); P=prep(A); B=A.boundary; m=M(); x0,y0,x1,y1=A.bounds; seen={}
+    def at(i,j):
+        if (i,j) not in seen: p=Point(i*cell,j*cell); seen[i,j]=(least+(most-least)*min(B.distance(p)/edge,1.)) if P.contains(p) else least
+        return seen[i,j]
+    for i in range(int(np.floor(x0/cell)),int(np.ceil(x1/cell))):
+        for j in range(int(np.floor(y0/cell)),int(np.ceil(y1/cell))):
+            k=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]; c=[at(*a) for a in k]
+            if max(c)<-.2: continue
+            V=np.array(k,float)*cell; m.add(np.c_[V,rel.at(V[:,0],V[:,1])+up],[[0,1,2,3]],[[(0.,a) for a in c]],I[mat],.5,True)
+    S.g('beds').merge(m,np.eye(4))
