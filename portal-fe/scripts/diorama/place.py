@@ -61,7 +61,7 @@ class Out:
         s.homes.update({len(s.batch):home} if home else {}); q=[bake.soup(m) for m in S.m.values() if m.v]; s.batch.append((  {k:np.concatenate([v[k] for v in q]) for k in q[0]},(x,y,z,a)))
     def world(s): return [dict(L,p=L['p']@rot(a,x,y,z)[:3,:3].T+(x,y,z),n=L['n']@rot(a,x,y,z)[:3,:3].T) for L,(x,y,z,a) in s.batch]
 def spec_hall(v):
-    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','wall','wood','foot','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','wood','modern','name','dae','wings','dapdo','gable','lite','foot','bracket')]; v['paint']='dan' if v.get('paint') in('red','stone') else v.get('paint','dan'); h=H.Hall(**v)
+    v=dict(v); u=v.pop('upper',None); [v.pop(k,None) for k in('also','leaf','wall','wood','foot','gate','extra','note','turn','at','flat','bespoke','square','id','key','tile','wood','modern','name','dae','wings','dapdo','gable','lite','foot','bracket','outlying')]; v['paint']='dan' if v.get('paint') in('red','stone') else v.get('paint','dan'); h=H.Hall(**v)
     if u: h.upper=spec_hall(u)
     return h
 def metric(m):
@@ -346,6 +346,7 @@ def main(sid):
                 for i,k in enumerate(ws): e=(v.get('wings') or [])[i:i+1]; e=e[0] if e else {}; sq=v.get('sides',4)!=4 or v.get('square') or 'turn' in v or 'turn' in e or k[2]<1.12*k[3]; a_=turn_(k[4],sq,e.get('turn')); sw=abs(np.cos(a_-k[4]))<.7; w_,deep_=(k[3],k[2]) if sw else (k[2],k[3]); specs.append((k[0],k[1],a_,fit(v,w_,deep_,x['st']) if solid else fit(dict({p:v[p] for p in('paint','tile','bare') if p in v},**e),w_,deep_,x['st'])))
                 if 'at' in v or 'also' in v:   # a main hall and its wings, each placed by its own centre
                     o_=r['o']; w0=specs[0][2]; put_=lambda u,a0:(u['at'][0]+o_[0],u['at'][1]+o_[1],a0+np.radians(u.get('turn',face)-face) if u is not v else a0,fit(u,1,1,x['st'])); specs=[put_(v,w0)]+[put_(dict(u,paint=u.get('paint',v.get('paint','dan'))),w0) for u in v.get('also',[])]
+                if v.get('outlying'): [o.put(finish(H.far(hh,0),v),x_,y_,float(rel.at(x_,y_)),a_) for x_,y_,a_,hh in specs]; cnt['hall']+=1; continue   # shops and offices round the subject: no close model of their own
                 cx,cy,an=specs[0][:3]; fo,no=Out(),(None if os.path.exists(f"{WORK}/near/{id_.replace('/','-')}.pkl") and not os.environ.get('DIORAMA_FORCE') else Out()); up=T((0,0,v['gate']['h'])) if v.get('gate') else T((0,0,sum(d[3] for d in v['dae']))) if v.get('dae') else np.eye(4); pts=[]
                 if (r or {}).get('village'): [setattr(k[3],'sink',1.2) for k in specs]   # town houses step down a steep lane
                 away=bool(own) and r is not None and not any(r is o_ for o_ in own) and np.hypot(cx,cy)>320   # a neighbouring precinct seen across the scene; its close model stays whole

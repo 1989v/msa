@@ -336,7 +336,7 @@ def buddhaplaza():
             for a0,a1,b0,b1 in((x-.88,x-.04,y+.02,y+.03),(x+.04,x+.88,y+.02,y+.03)): box_(S.g('pane'),a0,a1,b0,b1,.70,1.60,'clearpane')
             if lod: r=np.random.default_rng(4+q); [lathe(d,[(.022,.68),(.022,.80+r.uniform(0,.16)),(.003,.99)],6,I['white' if r.random()<.8 else 'bloomy'],c=(x+r.uniform(-.84,.84),y+r.uniform(.16,.68),0)) for _ in range(34)]
         # burner, alms box with the toad, lanterns
-        S.lib['burner']=('m',burnermesh(lod)); S.put('burner',[T((0,-37.9,.02))]); S.lib['lantern8']=('m',lanternmesh(lod)); S.put('lantern8',[T((q*12.9,-29.5,0)) for q in(-1,1)])
+        S.lib['burner']=('m',burnermesh(lod)); S.put('burner',[T((0,-37.9,.02))]); S.lib['lantern8']=('m',lanternmesh(lod)); S.put('lantern8',[T((q*12.9,-29.5,0)) for q in(-1,1)]); [box(S.g('floor'),(q*12.9,-29.5,-1.05),(5.19,5.19,2.1),0,I['palestone'],.5) for q in(-1,1)]
         for q in(-1,1): nlay([(q*12.9+x,-29.5+y_,.03) for x,y_ in((-2.6,-2.6),(2.6,-2.6),(2.6,2.6),(-2.6,2.6))],'longgranite')
         x,y,z=0.,-42.2,z1; box_(d,x-.62,x+.62,y-.38,y+.38,z,z+.14,BR,3.8); box_(d,x-.52,x+.52,y-.28,y+.28,z+.14,z+.72,BR,3.5); box_(d,x-.57,x+.57,y-.33,y+.33,z+.72,z+.78,BR,3.9); box_(d,x-.66,x+.66,y-.42,y+.42,z+.78,z+.86,BR,3.9); toad(d,(x,y-.05,z+.84),.62)
         for i in(0,1): d.merge(carving(.38,.50,'dragon',26 if lod else 6,18 if lod else 5,40+i,deep=.07,green=3.4),T((x+(i-.5)*.64,y-.28,z+.18)))
