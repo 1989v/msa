@@ -60,10 +60,10 @@ def canopy(g,A,B,lite,sign=True):
     n=14 if lite else 46; a,b=spread(A,n),spread(B,n); w=np.hypot(*(b-a).T); u=(b-a)/np.maximum(w,.3)[:,None]; z0,z1=5.3,6.9; P=lambda t,z:np.c_[a+(b-a)*t[:,None] if np.ndim(t) else a+(b-a)*t,np.broadcast_to(z,n)]; rise=np.clip(w/5.5,0,1)
     zo=z0+(z1-z0)*rise; lip=[(0,0),(.30,.10),(.52,.38),(.55,.66),(.34,.95),(-.05,1.08)] if not lite else [(0,0),(.5,.45),(-.05,1.05)]
     grid(g,np.stack([np.c_[b+u*o,zo+h] for o,h in lip]),I[WHITE],smooth=True,rnd=.5,flip=True); grid(g,np.stack([np.c_[b-u*.05,zo+1.08],np.c_[a,np.full(n,z0+1.5)]]),I[WHITE],smooth=False,rnd=.5,flip=True)
-    k=2 if lite else 6; T_=np.linspace(0,1,k); S_=np.stack([np.c_[a+(b-a)*t,z0+(zo-z0)*t**.7] for t in T_]); d=np.r_[0,np.cumsum(np.hypot(*np.diff(b,axis=0).T))]; grid(g,S_,I['milkroof'],smooth=True,rnd=.5,flip=True)
+    k=2 if lite else 6; T_=np.linspace(0,1,k); S_=np.stack([np.c_[a+(b-a)*t,z0+(zo-z0)*t**.7] for t in T_]); d=np.r_[0,np.cumsum(np.hypot(*np.diff(b,axis=0).T))]; grid(g,S_,I['ledline'],smooth=True,rnd=.5,flip=True)
     if lite: return
-    for t in T_[1:-1]: q=np.c_[a+(b-a)*t,z0+(zo-z0)*t**.7-.06]; tube(g,q,.07,WHITE,4,cap=False)
-    for i in range(1,n-1): tube(g,[S_[j][i]-[0,0,.05] for j in range(k)],.055,WHITE,4,cap=False)
+    for t in T_[1:-1]: q=np.c_[a+(b-a)*t,z0+(zo-z0)*t**.7-.06]; tube(g,q,.07,'sheetgrey',4,cap=False)
+    for i in range(1,n-1): tube(g,[S_[j][i]-[0,0,.05] for j in range(k)],.055,'sheetgrey',4,cap=False)
     L=LineString(a)
     for s in np.arange(3.2,L.length-2,5.6):           # legs
         p=np.array(L.interpolate(s).coords[0]); q=np.array(L.interpolate(s+.1).coords[0]); d=(q-p)/np.hypot(*(q-p)); j=int(np.argmin(np.hypot(*(a-p).T))); o=u[j]; reach=min(2.6,w[j]*.6)
@@ -190,14 +190,12 @@ def _pavilion(lite):
             tube(g,[np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3] for x in(x0-.9,x1+.9)],.03,'blackmetal',5); [bar(g,np.array((x,-1.7,0))@W[:3,:3].T+W[:3,3],np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3],.04,'blackmetal') for x in np.arange(x0-.9,x1+1.,1.45)]
     return S
 def pavilion(): c=np.mean(PAV,0); return centred(c,_pavilion(True),_pavilion(False),[])
-def _tip(lite):
+def _tip():
     """southern end of the island in the lake: a low green shelf behind a quay of stone"""
-    S=H.Scene(); g=S.g('a'); P=[(-264,-447),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-146,-447)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,12. if lite else 5.)]+[P[-1]]); top=-1.02
-    edged(g,Polygon(P),top-.1,TURF,lite,h=.1,t=.5); along(g,q[::-1],-6.6,top+.12,.5,'seamgrey','granite'); return S if lite else _tiptrees(S,top)
-def _tiptrees(S,z):
-    R=np.random.default_rng(8)
-    for k in range(4): S.lib[f'tippine{k}']=('m',_pine(False,60+k))
-    for i,x in enumerate(np.linspace(-250,-160,9)): s=R.uniform(.6,.95); S.put(f'tippine{i%4}',[T((x+R.normal()*2,-452.5-4.*np.sin((x+264)/118*np.pi)*R.uniform(.2,1.),z),rz=R.uniform(0,6.3),s=(s,s,s))])
+    S=H.Scene(); g=S.g('a'); P=[(-264,-447),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-146,-447)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,6.)]+[P[-1]]); top=-1.02
+    edged(g,Polygon(P),top-.1,TURF,False,h=.1,t=.5); along(g,q[::-1],-6.6,top+.12,.5,'seamgrey','granite'); R=np.random.default_rng(8)
+    for k in range(4): S.lib[f'tippine{k}']=('m',_pine(True,60+k))
+    for i,x in enumerate(np.linspace(-250,-160,9)): s=R.uniform(.6,.95); S.put(f'tippine{i%4}',[T((x+R.normal()*2,-452.5-4.*np.sin((x+264)/118*np.pi)*R.uniform(.2,1.),top),rz=R.uniform(0,6.3),s=(s,s,s))])
     return S
-def tip(): return centred((-204.,-454.),_tip(True),_tip(False),[])
+def tip(): return (centred((-204.,-447.),_tip(),H.Scene(),[])[0],None,[])
 MAKE=dict(islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)

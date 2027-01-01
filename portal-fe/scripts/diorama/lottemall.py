@@ -12,7 +12,7 @@ from tilemuseum import latin,GLYPH
 from ddpground import centred
 [GLYPH.setdefault(k,v) for k,v in dict(W=(1.06,[[(0,1),(.22,0),(.46,.78),(.70,0),(.92,1)]]),D=(.76,[[(.08,0),(.08,1),(.36,1),(.60,.78),(.66,.5),(.60,.22),(.36,0),(.08,0)]])).items()]
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','tanboard','silverpanel','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP='stormglass','coatedglass','milkglass','lampglass'
+LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','tanboard','silverpanel','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP,COURTGLASS='stormglass','coatedglass','milkglass','lampglass','pearlglass'
 AVE=[(-45.2,-50.2),(-36.4,-44.4),(-6.7,-25.6),(.3,-20.2),(-8.,-8.),(-12.,2.),(-14.6,14.),(-16.6,26.),(-17.8,37.3),(-14.8,42.4),(-10,49.6),(-4,57.8),(4.1,65.3),(12.1,72.2),(20.6,77.9),(29,82),(25.9,92.8),(23.3,102.3),(18.8,118.2),(14.4,116.3),(-37.8,93.9),(-45.8,90.5),(-54.7,85.2),(-62.5,78.3),(-70.2,69.4),(-76.4,57.7),(-79.8,47.5),(-81.8,37.2),(-82.8,26.7),(-82.5,20.7),(-81.6,14.7),(-80.2,9.4),(-78.6,4.6),(-76.9,.1),(-74.3,-4.7),(-71.2,-10.3)]
 COURT=[(63.3,96.2),(71.5,98.5),(80.2,98.9),(92.6,97.6),(106.7,93),(120.2,84.8),(132.6,71.8),(137.3,63.8),(139.3,58.6)]
 SOUTH=[(139.3,58.6),(206.6,84.)]; NORTH=[(172.7,185.),(55.7,135.5)]
@@ -73,7 +73,7 @@ def _store(lite):
         for i in range(7):
             for j in range(6): x=33.72+i*1.755; z=.9+j*7.62; bump(g,W,x,x+1.66,z,z+7.45,.10+.06*((i*3+j*5)%4),'cleanwhite' if (i*5+j*2)%3 else PALE,y=-.9)
     V,l=face(b,AVE[3]); glaze(g,V,0,l,0,45.,OFFICE,1.2,3.3,2.2); glaze(g,V,0,l,45.,STORE-1,'duskglass',1.2,3.,2.6)
-    inner=AVE[3:16]; curved(g,spread(inner,12 if lite else 34),[0,45.,STORE-.6],BLUE,uv=(1.5,2.4))      # the side that wraps the tower
+    inner=AVE[3:16]; curved(g,spread(inner,12 if lite else 34),[0,45.,STORE-.6],COURTGLASS,uv=(1.5,4.9))      # the side that wraps the tower
     if not lite: [curved(g,spread(inner,34),[z,z+.35],WHITE,out=lambda q:.12) for z in np.arange(6.8,STORE-2,7.2)]
     # set-back storey in silver shingles, white towards the crossing
     Q=c.buffer(-1.9,join_style=2); q=np.array(Q.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; T_=np.array([p+(np.array(c.centroid.coords[0])-p)/np.hypot(*(np.array(c.centroid.coords[0])-p))*4.2 for p in q]); u=np.r_[0,np.cumsum(np.hypot(*np.diff(np.r_[q,q[:1]],axis=0).T))]
@@ -158,8 +158,8 @@ def _mall(lite):
     W,l=face((175.3,178.8),NORTH[0]); louvres(g,W,0,l,7.6,36.,lite); glaze(g,W,0,l,36.,ROOF+1.2,MILK,1.6,1.8); glaze(g,W,0,l,-1.,7.6,SHOP,1.6,2.8)
     W,l=face((213.3,96.9),(212.,112.)); glaze(g,W,0,l,-1,ROOF,OFFICE,1.5,2.5)
     # west corner and the hollow court
-    P=[(55.7,135.5),(48.1,129.8),(50.5,125.),(58.2,107.6),(63.3,96.2)]; curved(g,P,[-1,7.6],SHOP,uv=(1.6,2.8)); curved(g,P,[7.6,ROOF+.9],BLUE,uv=(1.7,2.3)); [curved(g,P,[z,z+.35],WHITE,out=lambda q:.15) for z in(7.4,36.,ROOF+.6)]
-    n=10 if lite else 31; P=spread(COURT,n); curved(g,P,[-1.,6.4],SHOP,uv=(1.6,2.5),out=lambda z:-1.2); curved(g,P,[6.4,LOW-.4],BLUE,uv=(1.7,2.2)); [curved(g,P,[z,z+t],WHITE,out=lambda q,o=o:o) for z,t,o in((6.,.6,.5),(LOW-.6,.9,.35))]
+    P=[(55.7,135.5),(48.1,129.8),(50.5,125.),(58.2,107.6),(63.3,96.2)]; curved(g,P,[-1,7.6],SHOP,uv=(1.6,2.8)); curved(g,P,[7.6,ROOF+.9],COURTGLASS,uv=(1.7,4.9)); [curved(g,P,[z,z+.35],WHITE,out=lambda q:.15) for z in(7.4,36.,ROOF+.6)]
+    n=10 if lite else 31; P=spread(COURT,n); curved(g,P,[-1.,6.4],SHOP,uv=(1.6,2.5),out=lambda z:-1.2); curved(g,P,[6.4,LOW-.4],COURTGLASS,uv=(1.7,4.9)); [curved(g,P,[z,z+t],WHITE,out=lambda q,o=o:o) for z,t,o in((6.,.6,.5),(LOW-.6,.9,.35))]
     if not lite:
         L=LineString(COURT); at=lambda s:np.array(L.interpolate(s).coords[0]); N=L.length
         def F(s0,s1,z0,z1,p,mat): W,l=face(at(s0),at(s1)); bump(g,W,0,l,z0,z1,p,mat)
