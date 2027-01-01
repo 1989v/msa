@@ -20,5 +20,5 @@ for w in reg['works']:
                     f=np.asarray(f); a+=len(f) if f.ndim==2 else 1
             return a
         a,b=cnt(F),cnt(N); tot+=a; print(w['id'],a,b,round(time.time()-t,1),[p[0] if isinstance(p,(tuple,list)) else p for p in P])
-    except Exception: print(w['id'],'FAILED',traceback.format_exc().strip().split('\n')[-3:])
+    except Exception: print(w['id'],'FAILED',traceback.format_exc()[-160:])
 print('far faces',tot)

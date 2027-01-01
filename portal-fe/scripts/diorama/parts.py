@@ -21,7 +21,7 @@ MATS+=['breaker','tidestone','bayglass']
 MATS+=['buffcrag']
 MATS+=['brownrail']
 MATS+=['boardcast','weathersteel','millsteel','wetashlar']
-MATS+=['shadenet','mintglass','terracotta']
+MATS+=['shadenet','mintglass','terracotta','rosestone','roofpaint','tarpblue']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
