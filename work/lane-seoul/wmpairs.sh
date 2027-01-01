@@ -1,0 +1,3 @@
+#!/bin/bash
+# pairs of our picture and the photograph: wmpairs.sh <dir> <out> names…
+. ~/.cache/msa-diorama/lane-seoul.sh; D=$1; O=$2; shift 2; A=(); for n in "$@"; do case $n in j|o|i) P=$S/ref/wm/$n.jpg;; *) P=$S/ref/wm2/$n.jpg;; esac; A+=("$D/$n.jpg=$P"); done; python $S/pairs.py $O 620 "${A[@]}"
