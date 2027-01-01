@@ -17,7 +17,8 @@ METRIC|={'parkglass','parkdeep','parkdark','parktall','waveglass','bronzeglass',
 SC.update(tilev=SC['tile'],tilecv=SC['tilec'])
 METRIC|={'bamboosun','bambooshade','hilllitter','hillpath'}
 METRIC|={'barkmulch', 'marigold', 'pinkbloom', 'bedleaf'}
-METRIC|={'zelkleaf', 'zelkbark', 'ferrysail', 'agedpad'}
+METRIC|={'zelkleaf', 'zelkbark', 'ferrysail', 'agedpad', 'scarp','rainbronze'}
+METRIC|={'weldtuff'}
 METRIC|={'stackrock','reefbed'}
 METRIC|={'litbrick','oldbrick'}
 class Pack:
