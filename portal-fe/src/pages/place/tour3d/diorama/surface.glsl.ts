@@ -308,6 +308,9 @@ vec3 dColor(vec3 N){
         bool st=v>0.?abs(fan)<2.5&&v<end&&(fw<(.30+.34*nib)*sqrt(max(1.-v/end,0.))+.06||px>.0035):abs(f)<.0026+px*.35; if(y<t&&st){ z=1.; k=v>0.?mix(pl*.74,pl*1.06,R01(nib,.3,.7))*mix(.80,1.04,e2)*mix(.82,1.,v):hi*.86; } } }
     float top=.56+.36*(texture(uNz,vec2((x+s)*.63,.11)).x-.35)+.20*(h1(vec2(floor((x+s)*11.),3.))-.5); vec3 kf=mix(mix(lo,hi,.45),hi,smoothstep(.0,.5,y))*(.80+.40*texture(uNz,vec2((x+s)*1.7,y*.5)).y); kf=mix(kf,pl,smoothstep(.45,.9,y+.2*(h1(vec2(floor((x+s)*11.),5.))-.5))*(uSeason<.5?.18:uSeason<1.5?.16:.42)); if(h1(gl_FragCoord.xy*.37+s)<far){ z=step(y,top+.10); k=kf; }
     if(z<.5) discard; gN=normalize(vec3((r-.5)*.30,(fract(r*9.1)-.5)*.30,1.)); gRough=1.; return k*mix(.90,1.08,r)*(uSeason>1.5&&uSeason<2.5?.44:.50); }
+  if(kd==37&&vB.y>1.5){ // a clipped hedge: small leaves close together with dark gaps between them
+    vec4 l=texture(uNz,q*2.3), f=texture(uNz,q*6.1+.4); float px=max(fwidth(q.x),fwidth(q.y)), near_=1.-R01(px,.008,.05), v=mix(.5,l.x*.45+f.z*.55,near_);
+    c*=mix(.40,1.46,R01(v,.32,.68))*(.74+.52*n1.y); gH=(l.x*.030+f.z*.014)*near_+n1.x*.03; gHs=1.; gRough=.92; return c; }
   if(kd==37&&vB.y>.5){ // needles and dead leaves over bare earth, thinning out towards the edge. vQ.y: how much of the ground they cover
     vec4 l=texture(uNz,vP.xy*.83), t=texture(uNz,vP.xy*2.9+.3), w=texture(uNz,vP.xy*.115); float px=max(fwidth(vP.x),fwidth(vP.y)), v=mix(l.z*.5+t.x*.5,.5,R01(px,.10,.5)), k=vQ.y+(w.y-.5)*.9; if(R01(v,.28,.72)*.96+.02>k) discard;
     c*=mix(.72,1.26,R01(t.z,.30,.70))*(.80+.40*n2.z); c=mix(c,c*vec3(1.16,.94,.78),R01(w.z,.42,.66)*.6); c=mix(c,L(vec3(176.,152.,122.)),step(.66,t.w)*(1.-R01(px,.03,.12))*.6); gH=t.x*.014+n1.y*.02; gHs=1.; gRough=.97; return c; }

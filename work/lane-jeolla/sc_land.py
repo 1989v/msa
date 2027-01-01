@@ -60,9 +60,16 @@ def south():
     n=len(e); z=[SHORE]*(n+1)+[.9]*(len(SOUTHR)-n-1); flat=[[(133,-95),(140,-103),(146,-103),(148,-96),(140,-91),(134,-90)],[(162,-90),(172,-80),(180,-70),(186,-64),(176,-72),(164,-84),(157,-92)],[(112,-54),(117,-56),(122,-64),(116,-60)],[(147,-107),(154,-106.5),(153,-98),(149,-98)]]
     fan=[[(x0*(1-t)+150.5*t,y0*(1-t)-108*t,z0*(1-t)+1.25*t) for t in np.linspace(0,1,9)] for x0,y0,z0 in((123,-129.5,7.8),(143,-132,9.8),(152,-132.5,10.2),(160,-129,10.2),(169,-121,10.),(174,-114,9.5),(178,-101,7.9))]
     return field(SOUTHR,z,[HAE,LOW,FAN,ANG,SOUTH,LAND,*fan],[(HAE_TOP,12.9),(circ(147.5,-60,4.2),8.1),*[(q,1.15) for q in flat]],[[(110,-113.5,1.7),(130,-113.6,1.5),(143,-112.6,1.4)],[(30,-130,3.4),(34,-124,3.6),(20,-136,2.8),(45,-122,3.3)],[(-10,-146,1.1),(5,-155,1.1),(25,-163,1.1),(45,-158,1.2),(60,-148,1.4),(70,-135,1.9),(66,-125,2.2)],[(100,-123,2.3),(115,-121,2.1)]])
+def profile(x,y,q,s,top=14.0,foot=.95,k=1.55):
+    """the even slope seen in the side view of the hill: height by the share of the way from its foot to the top"""
+    a,b=q.exterior.distance(Point(x,y)) if q.contains(Point(x,y)) else 0.,s.distance(Point(x,y)); return foot+(top-foot)*(1-b/(a+b+1e-9))**k
 def isle():
-    r=LineString([*ISLE,ISLE[0]]); q=Polygon(ISLE).buffer(-.7); ring=np.array(q.exterior.coords)[:-1].round(2).tolist()
-    return ring,field(ring,[.95]*len(ring),[P,Q],[(SUMMIT,14.0)],stiff=60.)
+    global P,Q
+    r=LineString([*ISLE,ISLE[0]]); q=Polygon(ISLE).buffer(-.7); ring=np.array(q.exterior.coords)[:-1].round(2).tolist(); s=Polygon(SUMMIT)
+    x0,y0,x1,y1=q.bounds; X=np.arange(x0-4,x1+5.5,1.5); Y=np.arange(y0-4,y1+5.5,1.5); Z=np.array([[profile(x,y,q,s) for y in Y] for x in X])
+    def lay(l):
+        l=np.array(l,float); z=np.array([profile(x,y,q,s) for x,y in l[:,:2]]); z=np.convolve(np.pad(z,4,mode='edge'),np.ones(9)/9,'valid'); z=np.maximum.accumulate(z) if z[-1]>z[0] else np.maximum.accumulate(z[::-1])[::-1]; return np.c_[l[:,:2],z]
+    P,Q=lay(P),lay(Q); return ring,(X,Y,Z)
 if __name__=='__main__':
     import os,cv2; S=os.environ['S']; from sc_cam2 import proj,Q as cam
     im=cv2.imread(S+'/sc/doc/obl.jpg'); cols=[(60,60,255),(255,120,40),(40,220,255)]

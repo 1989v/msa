@@ -1,6 +1,7 @@
 {
  "main": "sc-bonghwa",
  "fresh": true,
+ "turf": true,
  "river": -4.4,
  "floors": [
   [
