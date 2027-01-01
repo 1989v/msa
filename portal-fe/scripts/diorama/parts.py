@@ -46,7 +46,8 @@ MATS+=['bandstone','agedpanel','tealboard','creamslab','slabjoint','marketroof',
 MATS+=['seapine','pineshade','coastleaf','quaypave','woodfloor']   # pines over the sea, the dark inside of their crowns, leaves of the scrub below them, worn paving of a fishing quay, ground in the shade of a dense wood
 MATS+=['arcfloor','arcroad','arcwall','arcwhite','arcsteel','awnnavy','arcsail','nightsail','autopaint','nightlamp','boardyellow','carglass']   # a covered market by day: floor, road, walls, posts and steel in the light of white sails, the sails themselves, navy cloth; car paint and lanterns, their colours taken from the shade of the piece; yellow of sign boards, dark glass of cars
 MATS+=['museumslab','museumstrip','bankgranite']
-MATS+=['cityasphalt','towerglass','hotelglass','hotelfin','goldpane','goldspandrel']   # Lotte World Tower and what stands round it: dark road, blue glass of the tower, black glass and grey fins of the hotel, gold glass and bright gold bands of the twin towers
+MATS+=['friedgold','sauceglow','ricecake','laverblack','ricewhite','herbgreen','bloodsausage','liverbrown','soupcream','packred','packblue','packgreen','packcream','packyellow','kraftboard','gatebrown','gatecream','friedbrown','stallsteel','courtglass']   # food and packets on the stalls of a market, the brown of its east gate and the cream of the letters on it
+MATS+=['cityasphalt','towerglass','hotelglass','hotelfin','goldpane','goldspandrel','courtlawn']   # Lotte World Tower and what stands round it: dark road, blue glass of the tower, black glass and grey fins of the hotel, gold glass and bright gold bands of the twin towers, mown grass that stays green in the shade of the tower
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
