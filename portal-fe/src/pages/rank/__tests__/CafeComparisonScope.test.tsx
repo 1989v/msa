@@ -25,3 +25,17 @@ it('compares hidden off-page recipes and same-brand HOT variants globally, witho
   expect(screen.getByText(/현재 조건의 메뉴 2개/)).toBeInTheDocument();
   expect(screen.getByText(/전체 레시피 · 전체 페이지/)).toBeInTheDocument();
 });
+
+it('marks the lowest on cards only while a few recipes share it and the values differ, and leaves the count to the summary', () => {
+  const zeros = (count: number) => Array.from({ length: count }, (_, index) => row(`zero-${index}`));
+  const sugar = (rows: CafeDrink[]) => cafeExtremaKeys(cafeComparison(rows, 'serving')).sugar;
+  expect(sugar([...zeros(5), row('sweet', { sugarG: 30 })]).min.size).toBe(5);
+  expect(sugar([...zeros(6), row('sweet', { sugarG: 30 })]).min.size).toBe(0);
+  expect(sugar([...zeros(6), row('sweet', { sugarG: 30 })]).max).toEqual(new Set(['sweet']));
+  expect(sugar(zeros(3)).min.size).toBe(0);
+  expect(sugar(zeros(3)).max.size).toBe(0);
+  render(<MemoryRouter><CafeCompactRows rows={[...zeros(6), row('sweet', { sugarG: 30 })]} basis="serving" /></MemoryRouter>);
+  expect(screen.getByText('공동 최저 6개 레시피')).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: '당류 최저' })).toBeNull();
+  expect(screen.queryByRole('img', { name: '카페인 최저' })).toBeNull();
+});

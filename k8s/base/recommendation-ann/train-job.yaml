@@ -1,5 +1,8 @@
 # Phase 3.5 — recommendation-ml Job (수동 trigger 또는 Argo CronWorkflow 가 호출).
 #
+# 학습 이미지는 돌릴 때만 만든다 — 무료 저장 한도를 아끼려고 이미지 저장소에 두지 않는다.
+#   gh workflow run images.yml --ref main -f services="recommendation-ml"
+#
 # 적용:
 #   kubectl create -f k8s/base/recommendation-ann/train-job.yaml
 # 또는 Argo CronWorkflow (k8s/base/recommendation-ann/argo-train-daily.yaml) 가 매일 자동 실행.

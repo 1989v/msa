@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { trackCafeUse } from './cafeTracking';
 const key = 'cafe.saved-recipes.v1';
 let cached: string[] | undefined;
 const listeners = new Set<() => void>();
@@ -11,6 +12,7 @@ function snapshot() {
 export function useCafeFavorites() {
   const saved = useSyncExternalStore(callback => { listeners.add(callback); return () => { listeners.delete(callback); }; }, snapshot);
   return { saved, toggle: (id: string) => {
+    if (!saved.includes(id)) trackCafeUse('favorite');
     cached = saved.includes(id) ? saved.filter(value => value !== id) : [...saved,id].slice(-500);
     try { localStorage.setItem(key,JSON.stringify(cached)); } catch { /* Session state remains available when storage is disabled. */ }
     listeners.forEach(listener=>listener());

@@ -9,11 +9,14 @@ export function chromeIntent(href: string): string | null {
 }
 export type FullscreenTarget = { requestFullscreen?: () => Promise<void> };
 export type OrientationControl = { lock?: (orientation: 'landscape' | 'portrait') => Promise<void>; unlock?: () => void };
+/** 돌려서 쓰는 기기인가 — PC 는 화면을 돌릴 일이 없어 방향을 잠그지도, 회전 안내를 띄우지도 않는다 */
+const rotatable = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 export function enterGameFullscreen(target: FullscreenTarget, orientation: string | null | undefined, control: OrientationControl | undefined): Promise<string> {
   if (!target.requestFullscreen) return Promise.resolve('이 브라우저는 전체화면을 지원하지 않습니다. 기기를 돌리고 자동 회전 설정을 확인하세요. 카카오에서는 메뉴로 외부 브라우저를 열어 주세요.');
   // Invoke synchronously inside the click, before any promise or session request.
   try {
     return target.requestFullscreen().then(async () => {
+      if (!rotatable()) return '';
       const direction = orientation === 'LANDSCAPE' ? 'landscape' : orientation === 'PORTRAIT' ? 'portrait' : null;
       if (!direction) return '전체화면으로 전환했습니다. 화면 방향은 기기 회전 설정을 따릅니다.';
       if (!control?.lock) return '전체화면으로 전환했지만 방향 잠금은 지원되지 않습니다. 기기를 돌리고 자동 회전을 확인하세요.';

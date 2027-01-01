@@ -264,11 +264,34 @@ describe('선택형 여행 기록 — 실제 저장·동의·내보내기와 일
     expect(text).toContain('링크 보기·복사·파일 저장만으로 Google에 접속하지 않습니다');
     expect(text).toContain('Google 지도 링크를 직접 열면 선택한 공개 장소 좌표가 Google에 전달');
     expect(text).toContain('링크에는 실제 기기 좌표나 확인 시각을 넣지 않으며');
+    expect(text).toContain('2026-12-30 변경: 방문 도장과 위치 확인 기록의 구분');
+    // 시행일을 올리면 그날 무엇이 바뀌었는지도 함께 적는다.
     const effective = privacyText().match(/EFFECTIVE_DATE = '([^']+)'/)![1];
-    expect(text).toContain(`${effective} 변경: 방문 도장과 위치 확인 기록의 구분`);
+    expect(text).toContain(`${effective} 변경: `);
   });
 });
 
 it('distinguishes manual stamps and ephemeral photo/report exports',()=>{
  const text=privacyText();expect(text).toContain('방문 도장(수동 기록)');expect(text).toContain('7일 정리');expect(text).toContain('JPEG·PNG·WebP');expect(text).toContain('인쇄·PDF');expect(text).toContain('메타데이터');expect(text).toContain('현장 모드에서 이미 허용된 권한으로 한 번 더 확인');expect(text).toContain('동의 만료 시각은 늘어나지 않습니다');
+});
+
+/**
+ * 카페 화면 이용 기록 — 방침에 적은 범위와 보내는 코드가 같아야 한다.
+ * 보내는 함수가 받는 값이 곧 원장에 남을 수 있는 값이라, 그 서명을 코드에서 읽어 방침의 문장과 나란히 둔다.
+ */
+it('카페 화면 이용 기록은 방침에 적은 입력·값만 쓴다', () => {
+  const text = privacyText().replace(/\s+/g, ' ');
+  expect(text).toContain('카페 음료 비교에서 화면을 누르거나 키를 누른 뒤');
+  expect(text).toContain('연 화면의 종류, 상세에서 연 음료와 브랜드 목록의 브랜드(공개 식별자), 검색했을 때의 결과 개수, 비교 담기·찜을 눌렀다는 사실 + 방문자 번호');
+  expect(text).toContain('검색어, 위치와 고른 지역, 어떤 음료를 담거나 찜했는지는 남기지 않습니다');
+  expect(text).toContain('입력 없이 열기만 한 방문은 남기지 않습니다');
+  const code = readFileSync(resolve(REPO, 'portal-fe/src/pages/rank/cafeTracking.ts'), 'utf-8');
+  // 방침이 말하는 입력은 누르기와 키다. 스크롤이나 마우스 이동으로 넓히면 방침도 함께 고친다.
+  expect(code.match(/const INPUTS = \[([^\]]+)\]/)![1].replace(/['\s]/g, '').split(',').sort()).toEqual(['keydown', 'pointerdown', 'touchstart']);
+  // 검색어나 음료를 받는 인자가 생기면 방침과 어긋난다.
+  expect([...code.matchAll(/export function (trackCafe\w+)\(([^)]*)\)/g)].map(found => `${found[1]}(${found[2]})`)).toEqual([
+    "trackCafeScreen(screen: CafeScreen, ref = '')",
+    'trackCafeSearch(results: number)',
+    "trackCafeUse(feature: 'compare' | 'favorite')",
+  ]);
 });

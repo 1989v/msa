@@ -4134,7 +4134,7 @@
     "sidoCode": "41",
     "lat": 37.2845,
     "lon": 127.016,
-    "radius": 750,
+    "radius": 830,
     "aliases": [
       "수원 화성"
     ],
@@ -4549,7 +4549,11 @@
     "level": "map",
     "titleEn": "Suwon Hwaseong Fortress",
     "attractionId": "4641",
-    "alternateId": "13689"
+    "alternateId": "13689",
+    "center": {
+      "lat": 37.28242,
+      "lon": 127.016723
+    }
   },
   {
     "id": "tour-125578",

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
   Navigate,
@@ -34,6 +34,7 @@ import { CAFE_INDEX_MIN_BRANDS, TRUST_LINKS, cafeBrandPath, cafeMeta } from "../
 import { cafeMenuName, cafeMetric, cafeNutrientValue, formatCafeNumber, metricNames, verifiedCafeVolume, volumeLabel, weightEstimateNote } from "./cafeView";
 import CafeRelatedDrinks from "./CafeRelatedDrinks";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
+import { installCafeTracking, trackCafeScreen, type CafeScreen } from "./cafeTracking";
 import CafeSaved from "./CafeSaved";
 import CafeQuickCompare from "./CafeQuickCompare";
 import CafeLowerSugarDrinks from "./CafeLowerSugarDrinks";
@@ -205,8 +206,14 @@ export default function CafePage({
     !!listedSlug &&
     sortedQuery(writeCafeFilters(filters)) !==
       sortedQuery(writeCafeFilters({ ...readCafeFilters(new URLSearchParams()), brand: [listedSlug] }));
+  // 색인하지 않는 화면도 탭과 방문 기록에서 구분되도록 화면 제목을 탭 제목 앞에 둔다.
+  const screenTitle = drinkKey ? undefined
+    : view === "nearby" ? "내 주변 카페" : view === "saved" ? "찜한 음료" : view === "my" ? "마이"
+    : pathname === "/cafe/filter" ? "조건으로 찾기"
+    : filters.q ? `${filters.q} 비교` : hasCriteria ? "조건별 음료 비교" : undefined;
   useSeo(
     cafeMeta({
+      screen: screenTitle,
       detail: !!drinkKey,
       drinkKey,
       detailName: detail.data ? `${detail.data.brandName} ${cafeMenuName(detail.data)}` : undefined,
@@ -222,6 +229,19 @@ export default function CafePage({
             : !!location.search || pathname === "/cafe/filter",
     }),
   );
+  // 다른 주소로 넘기기만 하는 진입은 화면을 연 것이 아니다. 음료와 브랜드는 목록에서 확인된 뒤에 적는다.
+  const passingThrough = !!brandSlug || !!drinkName || pathname === "/cafe/search" || pathname === "/cafe/results";
+  const screen: CafeScreen = drinkKey ? "CAFE_DETAIL"
+    : view === "nearby" ? "CAFE_NEARBY" : view === "saved" ? "CAFE_SAVED" : view === "my" ? "CAFE_MY"
+    : pathname === "/cafe/filter" ? "CAFE_FILTER" : isHome ? "CAFE_HOME" : "CAFE_RESULTS";
+  const screenSettled = screen === "CAFE_DETAIL" ? detail.isSuccess || detail.isError
+    : screen !== "CAFE_RESULTS" || !listedSlug || brands.isSuccess || brands.isError;
+  const screenRef = screen === "CAFE_DETAIL" ? detail.data?.drinkKey ?? ""
+    : screen === "CAFE_RESULTS" && brands.isSuccess && listedBrand ? listedBrand.slug : "";
+  useEffect(installCafeTracking, []);
+  useEffect(() => {
+    if (!passingThrough && screenSettled) trackCafeScreen(screen, screenRef);
+  }, [passingThrough, screenSettled, screen, screenRef]);
   if (brandSlug) {
     const query = writeCafeFilters({ ...filters, brand: [brandSlug], page: 0 });
     if (view) query.set("view", view);
@@ -336,6 +356,7 @@ export default function CafePage({
   });
   return (
     <>
+      {desktop && <a className="cafe-skip-link" href="#cafe-main" onClick={(event) => { event.preventDefault(); root.current?.focus({ preventScroll: true }); }}>본문 바로가기</a>}
       {desktop && (
         <GNB
           showProfileLinks={false}
@@ -350,6 +371,8 @@ export default function CafePage({
         />
       )}
     <main
+      id="cafe-main"
+      tabIndex={-1}
       className={`cafe-page ${isHome ? "cafe-landing" : ""} ${drinkKey ? "cafe-detail-page" : ""} ${view === "nearby" ? "cafe-map-page" : ""}`}
       ref={root}
     >
