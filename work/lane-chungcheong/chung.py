@@ -1404,4 +1404,73 @@ def gwangjang():
     gone=['way/1014306689','relation/10718843',*[W+k_ for k_ in('1011328242','1124654273','1124654274','1011328233','1011328234','1011328232','1011328230','1011328231','1125230920','1125230921','1125230922','1125230923','1125230924','1125230925','1125230926','1125230928','1125230929','1126192708','1125784544','1124654271','1125472123','1125472124','1124654272','1125472127','1125472128','1125472129','1125472130','1125472131','1125472132','892929348','892929349','892929350','1011328227','1011328228','1011328229','1125784534','1125784536','1125784537','1125784535','1268929924','1125230931')]]
     D_=dict(name='광장시장',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=[],zones=[[[140,-54],[160,-50],[160,-38],[140,-42]]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[dict(ring=cut,top=-4.3,depth=4.3,floor=-3.7)],works=works); save('광장시장','gwangjang',D_)
     site(S_,main='gwj-south',view=[157.5,-66.,6.2,148.4,-34.,5.2],hour=13,thin=['milkroof','marketroof','agedroof'],clear=[[-152.,8.,16.],[-142.,-10.,10.],[152.,-50.,16.],[134.,-54.,9.],[170.,-46.,9.],[190.,26.,11.]],infill=True)
+def seongsu():
+    """성수동: 대림창고 줄, 성수연방, 연무장길 네거리, 성수역 고가, 어니언, 디올. 자리는 2025년 위성 사진을 길 격자(u 동남동, v 남남서)로 돌려 읽었다"""
+    from shapely.geometry import LineString,Polygon,box as bx0
+    from shapely.ops import unary_union
+    from sayuwon import ccw
+    S_='tour-2930901'; LA,LO=37.5431984051,127.0565978295; A=np.array; d=json.load(open(f'../../public/dioramas/tours/{S_}.json')); ca,sa=np.cos(np.radians(18.4)),np.sin(np.radians(18.4))
+    XY=lambda u,v:(round(float(10+ca*u-sa*v),2),round(float(-170-sa*u-ca*v),2)); UV=lambda p:np.c_[(p[:,0]-10)*ca-(p[:,1]+170)*sa,-((p[:,0]-10)*sa+(p[:,1]+170)*ca)]
+    O={b['osm'][-4:]:(b['osm'],UV((A(b['ring'],float).reshape(-1,2)*[1,-1])[:-1])) for b in d['buildings'] if np.hypot(*(A(b['ring'],float).reshape(-1,2).mean(0)))<440}
+    works=[]; W_=lambda id,name,make,uv,zz=.0,turn=-108.4,far={},**a:works.append(dict(far,id='ssu-'+id,name=name,make=make,at=list(XY(*uv)),turn=round(float(turn),2),z=zz,args=a,clear=False))
+    L_=lambda c:(lambda q:[[round(float(u-c[0]),2),round(float(c[1]-v),2)] for u,v in q])   # 격자 좌표를 그 작업물의 자리로
+    R=lambda u0,u1,v0,v1:[(u0,v0),(u1,v0),(u1,v1),(u0,v1)]
+    W_('row','대림창고','warehouserow',(-20.,8.),far=dict(r=46)); W_('box','','archbox',(-34.,-58.),far=dict(r=18)); W_('court','성수연방','courtcomplex',(28.,7.),far=dict(r=26))
+    c=(78.,-15.); q=L_(c)(O['9190'][1]); W_('tower','','glasstower',c,far=dict(r=40),rows=[dict(q=L_(c)(R(52.,76.5,-33.5,4.)),h=39.,floor=3.5,foot=5.,gap=[],plant=[[-14.,4.,10.,9.,3.4]],panels=[[-14.,-9.,18.,12.]]),dict(q=L_(c)(R(78.5,104.,-31.5,4.)),h=39.,floor=3.5,foot=5.,plant=[[14.,6.,9.,7.,3.]],panels=[[13.,-7.,18.,12.]]),dict(q=L_(c)(R(76.5,78.5,-31.,2.)),h=40.5,stone=[0,1,2,3],clad='postdark')])
+    # 2호선 고가와 역
+    cv=lambda u:-290.1+(u+154.)*.0332; U=8.3; tn=-108.4-1.9
+    W_('stn','성수역','stationviaduct',(-154.,cv(-154.)),turn=tn,far=dict(r=100,beyond=10),n=25,station=True,shops_=[[18,22,-1]],mark=True); x=-154.+25*U/2
+    for i,n in enumerate((16,16,16)): W_(f'via{i+1}','','stationviaduct',(x+n*U/2,cv(x+n*U/2)),turn=tn,far=dict(r=66,beyond=10),n=n,station=False); x+=n*U
+    x=-154.-25*U/2; W_('via4','','stationviaduct',(x-9*U,cv(x-9*U)),turn=tn,far=dict(r=74,beyond=10),n=18,station=False)
+    W_('onion','어니언 성수','cornercafe',(19.5,-363.),far=dict(r=16))
+    oct_=[(-455.6,-124.4),(-444.1,-117.3),(-445.,-101.),(-461.8,-89.3),(-472.9,-96.8),(-472.7,-107.3),(-463.2,-120.9)]; c=(-458.,-107.); W_('dior','디올 성수','starhouse',c,far=dict(r=18,beyond=10),ring=L_(c)(oct_),door=6)
+    # 길
+    yl=LineString([(-245,-45),(-160,-43.6),(-114,-43),(-90,-42.5),(-56,-40.5),(-20,-40),(6,-40.5),(40,-41),(110,-39),(250,-33)]); l14=LineString([(5,-266),(5,-212),(5,-124),(5.4,-38),(5.4,48),(6,84)]); l20=LineString([(-116,-220),(-56,-215),(5,-212),(119,-208)]); l7=LineString([(-117,187),(-115.5,45),(-115,-40),(-116,-131),(-116,-216)]); l16=LineString([(-44,55.5),(6,56),(77,54),(110,55)])
+    main=bx0(-62.5,-268,-48.5,246); lanes=unary_union([yl.buffer(4.,cap_style=2),l14.buffer(3.6,cap_style=2),l20.buffer(3.4,cap_style=2),l7.buffer(3.4,cap_style=2),l16.buffer(3.,cap_style=2)]); road=unary_union([main,lanes]); pol=lambda g:[p for p in (g.geoms if hasattr(g,'geoms') else [g]) if p.area>1]
+    c=(-20.,-20.); l=L_(c); ring=lambda p:l([(round(x,2),round(y,2)) for x,y in p.exterior.coords][:-1])
+    walk=unary_union([bx0(-48.5,-268,-44.7,246),bx0(-66.2,-268,-62.5,246)]).difference(lanes.buffer(.3,join_style=2)); octa=[(-62.2,-43.5),(-58.8,-47.4),(-52.,-47.4),(-48.7,-44.),(-48.7,-37.6),(-52.4,-33.6),(-58.6,-33.6),(-62.2,-37.)]
+    cut=[main.difference(yl.buffer(4.,cap_style=2))]; lines=[[l([(-55.4,a)])[0],l([(-55.4,b)])[0],'paintochre',.14,0] for a,b in((-268,-222),(-208,-54.5),(-27.,246))]+[[l([(-59.9,v)])[0],l([(-62.4,v)])[0],'paintwhite',.12,0] for v in np.arange(-10.,60.,6.)]+[[l([(-59.9,-10.)])[0],l([(-59.9,56.)])[0],'paintwhite',.12,0],[l([(-62.,-27.)])[0],l([(-56.,-27.)])[0],'paintwhite',.4,0],[l([(-55.,-54.6)])[0],l([(-49.,-54.6)])[0],'paintwhite',.4,0]]
+    z=lambda a,b,w,m='paintwhite',m2=None:[l([a])[0],l([b])[0],w,m,m2]
+    flat_=[p for g in(main,lanes.difference(main)) for p in pol(g)]; holes=[p for p in flat_ if len(p.interiors)]
+    asp=[ring(p) for p in flat_ if not len(p.interiors)]
+    for p in holes:   # 고리로 이어진 길은 반으로 잘라 구멍을 없앤다
+        for u0,u1 in((-400,-85),(-85,-30),(-30,40),(40,400)): asp+=[ring(q) for q in pol(p.intersection(bx0(u0,-400,u1,400)))]
+    W_('floor','','lanefloor',c,far=dict(r=250,beyond=10),asphalt=asp,walks=[ring(p) for p in pol(walk)],paint=[[l(octa),'crossred'],[l([(-3.5,-44.),(10.,-44.4),(9.,-36.9),(-1.6,-36.4)]),'crossred'],[l([(-125.,-47.),(-118.,-50.),(-112.,-48.6),(-106.,-46.6),(-106.5,-39.6),(-112.,-36.),(-118.6,-36.),(-124.6,-40.)]),'crossred']],
+       zebra=[z((-62.3,-50.6),(-48.7,-50.6),4.),z((-62.3,-30.4),(-48.7,-30.4),4.),z((-64.4,-47.),(-64.4,-34.6),3.),z((-46.4,-44.4),(-46.4,-36.4),3.),z((-62.3,-18.4),(-48.7,-18.4),4.2,'paintochre','paintwhite'),z((-36.2,-44.),(-36.2,-36.2),4.,'paintochre','paintwhite'),z((-78.8,-46.),(-78.8,-38.6),4.,'paintochre','paintwhite'),z((-62.3,-212.),(-48.7,-212.),4.),z((2.,-50.),(8.8,-50.),3.)],
+       lines=lines,guide=[[l([(-46.7,a)])[0],l([(-46.7,b)])[0],.6] for a,b in((-35.,52.),(-205.,-46.))]+[[l([(-64.3,a)])[0],l([(-64.3,b)])[0],.6] for a,b in((-35.,240.),(-205.,-48.))],words=[[*l([(-27.,-40.4)])[0],180,2.6,.9,'일방통행'],[*l([(-58.4,-24.2)])[0],0,3.4,1.5,'33']][:1])
+    c=(-20.,-38.); l=L_(c); pole=lambda *q:[[*l([(u,v)])[0],a,k] for u,v,a,k in q]
+    W_('wires','','streetwires',c,far=dict(r=90),lines=[pole((-157.,-47.4,92,0),(-127.,-47.8,92,1),(-97.,-46.4,92,0),(-67.,-45.9,90,1),(-47.2,-36.1,110,0),(-17.,-36.3,90,1),(9.9,-36.7,90,0),(40.,-37.2,90,1),(70.,-36.6,90,0),(100.,-35.7,90,1),(130.,-34.6,90,0)),pole((9.9,-36.7,0,0),(9.3,-9.,0,0),(9.4,20.,0,1),(9.4,48.,0,0)),pole((1.,-45.2,0,0),(1.,-74.,0,1),(1.,-103.,0,0),(1.,-134.,0,0))],
+       drops=[[0,5,*l([(-20.,-30.)])[0],5.],[0,5,*l([(-12.,-47.)])[0],5.5],[0,4,*l([(-45.,-31.)])[0],5.6],[0,3,*l([(-70.,-36.)])[0],9.],[0,6,*l([(16.,-34.)])[0],10.],[1,1,*l([(1.,-4.)])[0],5.],[1,1,*l([(14.,-9.)])[0],9.],[1,2,*l([(1.,24.)])[0],5.]])
+    c=(-55.,-10.); l=L_(c); W_('lamps','','streetlamps',c,far=dict(r=60),lamps=[[*l([(-48.1,v)])[0],-90] for v in(11.4,43.,-62.,-92.,-122.,-152.)]+[[*l([(-62.9,v)])[0],90] for v in(-8.,26.,58.,-78.,-108.,-138.)],signals=[[*l([(-47.9,-34.)])[0],-90,6.],[*l([(-63.1,-48.6)])[0],90,6.]],boards=[[*l([(-47.6,-34.9)])[0],8,'연무장길'],[*l([(-63.6,-33.8)])[0],98,'성수이로']])
+    # 가로수: 가지가 여럿인 작은 나무와 받침목
+    r=np.random.default_rng(12); E_=[(-47.7,v) for v in(-27.,-16.8,-8.6,-2.4,14.6,35.,43.8,53.)]+[(-47.7,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+215)>7]+[(-47.7,v) for v in np.arange(64.,240.,8.6)]; Wt=[(-63.2,v) for v in(-25.,-13.,-4.,13.,24.,37.,48.,58.)]+[(-63.2,v) for v in np.arange(-56.,-262.,-8.6) if abs(v+218)>7]+[(-63.2,v) for v in np.arange(68.,240.,8.6)]
+    for id,T_ in(('tr1',[t for t in E_+Wt if -75<t[1]<70]),('tr2',[t for t in E_+Wt if t[1]<=-75]),('tr3',[t for t in E_+Wt if t[1]>=70])):
+        m=(-55.5,float(np.mean([t[1] for t in T_]))); l=L_(m); W_(id,'','bushtrees',m,far=dict(r=60 if id=='tr1' else 90),at=[[*l([t])[0],.1,int(r.integers(360)),round(float(r.uniform(1.25,1.65)),2),1 if r.random()<.75 else 0,'sprig'] for t in T_],poles=[[*l([t])[0],.15,.55,1.7,3] for t in T_ if id=='tr1'])
+    m=(28.,7.); l=L_(m); W_('ctrees','','bushtrees',m,far=dict(r=18),at=[[*l([(u,v)])[0],.05,int(r.integers(360)),k,kd,n] for u,v,k,kd,n in((18.6,2.6,1.5,1,'maplesprig'),(22.6,11.5,1.35,0,'sprig'),(24.6,2.2,1.3,0,'sprig'),(31.2,2.7,1.55,1,'maplesprig'),(34.,11.4,1.4,1,'sprig'),(38.4,2.4,1.3,0,'maplesprig'),(39.4,11.4,1.4,0,'sprig'),(19.,12.2,1.2,1,'maplesprig'))])
+    # 세운 차, 가는 차, 자전거와 오토바이
+    m=(-40.,0.); l=L_(m); car=lambda u,v,h,k:[*l([(u,v)])[0],.07,h,k]
+    at=[car(-61.1,v,90+(i%3-1),k) for i,(v,k) in enumerate(((-7.,'c'),(-1.,'c'),(5.,'v'),(17.,'c'),(23.,'c'),(35.,'c'),(47.,'t'),(53.,'c'),(66.,'c'),(74.,'c'),(-62.,'c'),(-69.,'v'),(-83.,'c'),(-96.,'c'),(-118.,'c'),(-140.,'v')))]+[car(-51.9,v,-90 if 1 else 90,k) for v,k in((-24.,'t'),(4.,'c'),(41.,'c'),(-72.,'c'),(-128.,'c'),(88.,'c'))]+[car(-57.6,v,90,k) for v,k in((27.,'c'),(70.,'v'),(-88.,'c'),(-160.,'c'))]+[car(1.9,v,90,k) for v,k in((9.,'c'),(36.,'v'),(-60.,'c'),(-84.,'c'))]+[car(-26.,-52.,8,'c'),car(56.,-52.,90,'c'),car(61.,-52.,90,'v'),car(8.2,-44.6,150,'c'),car(18.,45.,90,'v'),car(23.,45.,90,'c'),car(29.,45.,90,'c'),car(-88.,-40.2,2,'c')]
+    W_('cars','','roadcars',m,far=dict(r=120),at=at)
+    m=(-48.,-36.); l=L_(m); W_('bikes','','bikes',m,far=dict(r=9),at=[[*l([(u,v)])[0],h,k,p] for u,v,h,k,p in((-47.3,-32.3,80,'s','postred'),(-45.9,-9.4,95,'s','paleaqua' if 1 else ''),(-65.4,-50.8,20,'m','blackmetal'),(-45.6,1.,100,'s','cleanwhite'),(-43.,-44.3,5,'k','postred'))])
+    # 둘레 건물
+    def faces(q_,h):
+        q_=ccw(q_); out=[]
+        for i in range(len(q_)):
+            v=q_[(i+1)%len(q_)]-q_[i]; n_=np.degrees(np.arctan2(-v[0],v[1]))
+            if np.hypot(*v)>3 and any(abs((n_-{'e':0,'n':90,'w':180,'s':-90}[k_]+180)%360-180)<50 for k_ in h): out.append(i)
+        return out
+    fl=lambda m_:['flat',m_]; gb=lambda i,r_=1.3:['gable',i,r_]; sh=lambda i,r_=.9:['shed',i,r_]; gy,gn,wh,pt_=fl('roof_grey'),fl('roof_green'),fl('cleanwhite'),fl('roofpaint')
+    def blocks(id,rows,seed,r=24):
+        m=np.mean([np.mean(A(q,float),0) for q,*_ in rows],0); l=L_(m); out=[]
+        for q,h,n,w,t,f in rows: q=l(q); out.append([q,h,n,w,t,faces(q,f)])
+        W_(id,'','shops',m,far=dict(r=r),rows=out,seed=seed)
+    blocks('w1',[[R(-82.,-66.4,-38.4,-30.),10.2,3,'stonepanel',wh,'ne'],[R(-73.,-66.4,-29.6,-9.4),15.6,5,'greybrick',gy,'e'],[R(-73.6,-66.4,-4.4,9.4),6.4,2,'wallwhite',gy,'e'],[R(-83.,-66.4,10.,24.),6.2,1,'brickred',gb(7,2.2),'e'],[R(-84.,-74.,25.,38.),4.6,1,'wallwhite',gb(7,1.),'e'],[R(-77.,-66.8,34.,45.),4.4,1,'postdark',fl('sheetgrey'),'e'],[R(-85.,-66.6,46.6,65.),9.6,3,'rosebrick',gn,'e']],41,30)
+    blocks('w2',[[[(-111.,-34.),(-107.,-39.),(-103.8,-39.),(-103.8,-28.),(-111.,-28.)],10.4,3,'creampaint',gn,'nw'],[R(-103.4,-95.4,-38.4,-29.),7.2,2,'brickred',fl('sheetgrey'),'n'],[R(-95.,-82.4,-38.4,-29.),7.,2,'wallpale',wh,'n'],[R(-111.,-103.2,-27.,-16.),10.,3,'rosebrick',gy,'w'],[R(-102.8,-95.4,-26.4,-15.6),10.,3,'wallpale',gy,''],[R(-95.,-88.4,-25.4,-16.),7.2,2,'brickred',pt_,''],[R(-87.6,-79.,-26.,-14.4),9.2,3,'oldbrick',pt_,''],[R(-111.,-100.,-12.4,-6.4),9.2,3,'creampaint',gy,'w'],[R(-99.,-91.,-12.,-3.4),9.,3,'brickred',gy,''],[R(-87.6,-78.,-13.6,-4.4),9.4,3,'rosebrick',gn,'']],42,26)
+    blocks('w3',[[R(-109.6,-99.8,-5.,6.4),10.,3,'brickred',gn,'w'],[R(-99.4,-90.2,-2.,6.4),9.,3,'greybrick',pt_,''],[R(-88.6,-78.6,-2.,7.),8.2,2,'brickred',pt_,''],[R(-102.4,-92.,7.,21.6),12.4,4,'creampaint',gn,'w'],[R(-102.,-91.,22.,33.6),12.,4,'stonepanel',gy,'w'],[R(-102.4,-92.,34.,41.),9.4,3,'wallpale',gy,'w'],[R(-103.,-91.4,42.,53.6),10.2,3,'creampaint',gn,'w'],[R(-102.6,-91.,54.,66.),9.8,3,'rosebrick',gn,'w'],[R(-87.,-67.,70.,90.),13.,4,'creampaint',gy,'e']],43,34)
+    blocks('n1',[[R(-74.,-66.6,-52.4,-45.8),4.6,1,'wallpale',gy,'se'],[R(-74.,-66.6,-63.,-52.8),5.2,1,'brickred',gb(11,1.2),'e'],[R(-82.6,-74.4,-66.,-53.6),5.4,1,'wallwhite',gb(0,1.1),''],[R(-93.,-74.4,-53.,-47.2),4.4,1,'wallwhite',sh(0,.8),'s'],[[(-111.,-55.6),(-97.6,-55.6),(-97.6,-47.),(-106.6,-47.),(-111.,-51.)],7.4,2,'stonepanel',wh,'s'],[R(-111.,-100.,-66.,-56.),5.2,1,'brickred',gb(5,1.),'w'],[R(-90.,-67.,-84.,-68.),9.4,3,'creampaint',gy,'e']],44,26)
+    blocks('m1',[[R(-7.6,1.2,-34.6,-26.4),7.6,2,'brickred',gn,'ne'],[R(-6.6,1.2,-21.4,-2.4),7.2,2,'wallwhite',wh,'e'],[R(-24.,-10.6,-34.4,-24.),4.6,1,'brickred',sh(9,.7),'n'],[R(-26.,1.4,35.4,45.8),6.,1,'brickred',gb(11,2.),'e'],[R(-29.6,1.,51.,62.),6.2,1,'wallpale',gb(11,2.),'e'],[R(-10.,1.2,-60.,-47.4),6.8,2,'wallpale',gb(11,1.5),'e'],[R(-21.,1.,-46.8,-44.4),3.8,1,'wallwhite',sh(7,.5),'s'],[R(-20.6,-9.,-75.,-66.),8.,2,'creampaint',gy,'']],45,34)
+    blocks('m2',[[R(11.4,37.6,-36.4,-25.6),11.6,3,'postdark',fl('sheetgrey'),'nw'],[R(11.4,31.,-25.4,-14.4),10.4,3,'wallwhite',gy,'w'],[R(10.,47.,27.,37.),6.4,2,'brickred',gb(13,2.),'w'],[R(36.,47.,37.4,46.),6.4,2,'brickred',gb(13,1.7),'s'],[R(7.8,15.6,-64.,-50.6),4.6,1,'wallpale',gb(5,1.),'w'],[R(9.,16.,-50.,-45.4),3.6,1,'wallwhite',sh(7,.5),'s'],[R(49.,70.,2.6,15.),12.,3,'creampaint',gy,''],[R(50.,70.,17.,37.),14.,4,'brickred',wh,'s'],[R(66.6,76.,-72.,-44.4),8.6,2,'wallwhite',wh,'s'],[R(50.,65.6,-78.,-60.),10.4,3,'ribmetal' if 0 else 'wallpale',wh,'s']],46,40)
+    gone=['way/1208474993'][:0]+[O[k][0] for k in('9175','9176','9177','9178','9179','9180','9181','9182','9183','9188','9189','9190','9191','9192','9193','7344','7347','7348','6021','4156') if k in O]
+    D_=dict(name='성수동 카페거리',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,skip=gone,halls={},extra=[],zones=[[list(XY(*p)) for p in R(-46.,-40.,-34.,-28.)]],lawn=[],slab=[],woods=[],trees=[],level=[[0,0,1300,.0]],bank=.0,channels=[],works=works); save('성수동카페거리','seongsu',D_)
+    e,t=XY(-64.5,-51.5),XY(-37.,-4.); site(S_,main='ssu-row',view=[*e,8.6,*t,4.4],hour=15,thin=['milkroof','whiteglass'],clear=[[*XY(-55.5,v),11.] for v in(-52.,-36.,-18.,0.,18.,36.)]+[[*XY(28.,7.),16.]],infill=True)
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]

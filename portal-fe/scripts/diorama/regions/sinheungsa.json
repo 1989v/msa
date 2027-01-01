@@ -21,13 +21,13 @@
   "way/518257312": {"bays": [7, 2], "front": "GGGGGGG", "back": "DDDDDDD", "side": "G", "name": "보제루", "roof": "mat", "steps": 0, "turn": 3, "col": 4.6, "stone_col": 1.5, "base": 0.5},
   "way/518257313": {"bays": [3, 2], "front": "DDD", "back": "W", "side": "W", "roof": "mat", "steps": 1, "turn": 2, "base": 0.8},
   "way/518257314": {"bays": [6, 3], "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 1, "turn": -87, "base": 0.7},
-  "extra/sh0": {"bays": [6, 2], "turn": 95, "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain"},
-  "extra/sh1": {"bays": [6, 2], "turn": -85, "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain"},
-  "way/518257310": {"bays": [6, 2], "front": "DDDDDD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": 2, "base": 0.6, "paint": "plain"},
-  "way/518257306": {"bays": [10, 3], "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 4, "base": 0.6, "paint": "plain"},
-  "extra/yo0": {"bays": [10, 2], "turn": 4, "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain"},
-  "extra/yo1": {"bays": [10, 2], "turn": -176, "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain"},
-  "way/518257315": {"bays": [6, 3], "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 2, "base": 0.6, "paint": "plain"},
+  "extra/sh0": {"bays": [6, 2], "turn": 95, "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain","wood":"old"},
+  "extra/sh1": {"bays": [6, 2], "turn": -85, "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain","wood":"old"},
+  "way/518257310": {"bays": [6, 2], "front": "DDDDDD", "back": "W", "side": "W", "roof": "mat", "steps": 0, "turn": 2, "base": 0.6, "paint": "plain","wood":"old"},
+  "way/518257306": {"bays": [10, 3], "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 4, "base": 0.6, "paint": "plain","wood":"old"},
+  "extra/yo0": {"bays": [10, 2], "turn": 4, "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain","wood":"old"},
+  "extra/yo1": {"bays": [10, 2], "turn": -176, "front": "DDDDDDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "base": 0.6, "paint": "plain","wood":"old"},
+  "way/518257315": {"bays": [6, 3], "front": "DDDDDD", "back": "W", "side": "W", "roof": "pal", "steps": 0, "turn": 2, "base": 0.6, "paint": "plain","wood":"old"},
   "extra/sacheon": {"bays": [3, 2], "turn": -3, "front": "WOW", "back": "WOW", "side": "W", "name": "사천왕문", "roof": "mat", "steps": 1, "base": 0.5, "col": 3.3}
  }
 }
