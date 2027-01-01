@@ -138,8 +138,9 @@ for k,(a,b) in enumerate([(3,8),(0,4)]):
 BL=[(-559,-189),(-558,-182),(-556,-174),(-554,-169),(-539,-148),(-526,-133),(-511,-120),(-497,-109),(-481,-99),(-454,-86),(-438,-81),(-422,-78),(-404,-76),(-385,-76),(-358,-79.5)]; c=(-455.,-100.)
 it('odongdo-bridge',*c,'bluebridge',Z0,115,dict(line=rel(BL,c),w=5.2,top=3.3,rounds=[[-25.5,-1.5,10.]],shelters=[[0.5,7.5,26,9.],[-40.,-16.,40,7.]]),name='오동도 바다 산책교',note='자리는 지도, 모양은 사진',beyond=300,skip=['way/568320096','way/568320097'])
 it('odongdo-bridge-2',-471.,-117.,'bluebridge',Z0,30,dict(line=rel([(-477.,-108.),(-461.,-135.)],(-471.,-117.)),w=5.,top=3.28),note='자리는 지도',beyond=300)
-NL=[(-3.5,255),(8,290),(23,335),(38,382),(52,428),(66,474),(80,520)]; c=(38.,385.)
-it('odongdo-mole',*c,'causeway',Z0,150,dict(line=rel(NL,c),w=10.,top=3.,wall=1.5,side=-1,pods=5,size=1.25,lamps=0,seed=9),note='자리는 항공 사진, 단면은 추정',beyond=200)
+NL=[(-3.5,255),(8,290),(23,335),(38,382),(52,428),(66,474),(78,512),(92,556),(106,600),(119,636),(127,652),(126,668),(113.5,701),(95,737),(77,775),(52,821),(34,858)]
+for k,(a,b) in enumerate([(0,7),(6,17)]):
+    c=(38.,385.) if k==0 else (90.,690.); it(f'odongdo-mole-{k+1}',*c,'causeway',Z0,150 if k==0 else 200,dict(line=rel(NL[a:b],c),w=10.,top=3.,wall=1.5,side=-1,pods=5,size=1.25,lamps=0,seed=9+k,**(dict(head=44.,light=9.) if k else {})),note='자리는 항공 사진, 단면과 등대 높이는 추정',beyond=700)
 ar_=[]; rb=np.random.default_rng(6)
 while len(ar_)<150:
     x,y=rb.uniform(6,40),rb.uniform(196,262); xm=np.interp(y,[196,215,240,262],[12,4,0,2]); w=np.interp(y,[196,205,240,262],[8,30,26,12])
@@ -206,6 +207,6 @@ for q in TL:
         if g.geom_type=='Polygon' and g.area>6:
             if g.interiors: g=Polygon(g.exterior) if all(Polygon(h).area<30 for h in g.interiors) else g
             SEA_.append([[round(float(a),1),round(float(b),1)] for a,b in g.simplify(.6).exterior.coords])
-SEA_+=[[[30.,450.],[230.,450.],[300.,820.],[30.,820.]]]; print('sea tiles',len(SEA_),sum(len(q) for q in SEA_))
-site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.78,turf=True,pinetone=.72,forest=False,trees=15000,lay=[[[[30,455],[230,455],[300,820],[30,820]],-8,60]],plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
+print('sea tiles',len(SEA_),sum(len(q) for q in SEA_))
+site=dict(main='odongdo-light',dist=250,coast=SEA_,hill=True,infill=False,towers=False,low=True,pine=.34,evergreen=.78,turf=True,pinetone=.72,forest=False,trees=15000,lay=[[[[-60,455],[260,455],[260,960],[-60,960]],0,60]],plant=PL,clear=[[126,-58,29],[-60,-10,60],[-128,-44,26]],view=[-250,-300,70,40,-55,10],skip=['way/568320096','way/568320097'])
 dump(site,f'sites/{sid}.json'); print('ok')
