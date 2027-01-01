@@ -287,8 +287,8 @@ def podmesh():
     m=M(); N=np.array([(0,0,1),(.943,0,-.333),(-.471,.816,-.333),(-.471,-.816,-.333)])
     for v in N: u=np.cross(v,(.3,.9,.1)); u/=np.linalg.norm(u); w=np.cross(v,u); a=np.arange(7)/7*2*np.pi; R=[c[None]+np.outer(np.cos(a),u*k)+np.outer(np.sin(a),w*k) for c,k in((v*0,.44),(v*1.05,.29))]; m.add(np.r_[R[0],R[1]],[[i,(i+1)%7,7+(i+1)%7,7+i] for i in range(7)]+[[7+i for i in range(7)]],None,I['pavewash'],.5)
     return m
-def causeway(line,w=9.,top=3.,wall=0.,side=-1,pods=0,size=1.9,low=.9,rail=0,lamps=0,seed=2):
-    """road on a stone mole out to the island. line: its middle, heights count from the sea. wall: height of the sea wall on one side (1 = left of the line), pods: rows of four-legged blocks that shelter it, size: length of their legs, low: height of the kerb on the other side"""
+def causeway(line,w=9.,top=3.,wall=0.,side=-1,pods=0,size=1.9,low=.9,rail=0,lamps=0,seed=2,head=0.,light=0.):
+    """road on a stone mole out to the island. line: its middle, heights count from the sea. wall: height of the sea wall on one side (1 = left of the line), pods: rows of four-legged blocks that shelter it, size: length of their legs, low: height of the kerb on the other side head: metres at the far end where the blocks also lie across the end and along the other side, light: height of the white harbour light there"""
     from sights import run
     S=H.Scene(); g=S.g('b'); s,C,d,N=run(np.asarray(line,float),6.); N=N[:,:2]; d=d[:,:2]; P=C[:,:2]; at=lambda o,z:np.c_[P+N*o,np.full(len(P),z)]; uv=lambda a,b:np.stack([np.c_[s,0*s+a],np.c_[s,0*s+b]],1)
     def strip(o0,z0,o1,z1,mat,rnd=.5):
@@ -308,7 +308,15 @@ def causeway(line,w=9.,top=3.,wall=0.,side=-1,pods=0,size=1.9,low=.9,rail=0,lamp
         for v in np.arange(0,L,st):
             c=np.array([np.interp(v,s,P[:,i]) for i in(0,1)]); n=np.array([np.interp(v,s,N[:,i]) for i in(0,1)]); t=np.array([n[1],-n[0]])
             for j in range(pods): p=c+n*k*(e+.9+size*.7+j*size*1.18+r.uniform(-.2,.2)*size)+t*(r.uniform(-.25,.25)+.5*(j%2))*st; X.append(T((*p,top+wall*.45-j*(top+wall*.45+1.0)/pods+r.uniform(-.2,.2)),rz=r.random()*6.28,rx=r.choice([0,.3,1.9,-.4])+r.normal()*.15,s=(size,)*3))
+        if head:
+            e1=P[-1]; t1=d[-1]; n1=N[-1]*-k
+            for j in range(pods):
+                o=.9+size*.7+j*size*1.18; z=top+low-.3-j*(top+low+.7)/pods
+                for v,u in [(v,e+o) for v in np.arange(-head,o,st)]+[(o,v) for v in np.arange(-e-o,e+o,st)]: X.append(T((*(e1+t1*v+n1*u+r.uniform(-.25,.25,2)*size),z),rz=r.random()*6.28,rx=r.choice([0,.3,1.9,-.4])+r.normal()*.15,s=(size,)*3))
         S.put('odpod',X)
+    if light:
+        c=(*(P[-1]-d[-1]*5.),0); h=light; box(g,(*c[:2],top+.35),(4.4,4.4,.7),0,I['concrete'],.5,T=np.eye(4)); lathe(g,[(1.5,top+.7),(1.2,top+h*.40),(1.05,top+h*.72),(1.75,top+h*.74),(1.75,top+h*.77)],16,I['cleanwhite'],c=c)
+        lathe(g,[(.75,top+h*.77),(.75,top+h*.90)],8,I['glass'],c=c,smooth=False); lathe(g,[(.95,top+h*.90),(.55,top+h*.96),(.06,top+h)],12,I['cleanwhite'],c=c); [lathe(g,[(1.7,top+h*.77+q),(1.7,top+h*.77+q+.05)],16,I['cleanwhite'],c=c,cap=False) for q in(.5,1.)]
     return S,None,[]
 def bluebridge(line,w=5.5,top=3.3,rounds=(),shelters=(),bay=9.):
     """walk over the water beside the causeway: a concrete deck on pairs of blue piles, with steel rails held by bent plates. rounds: [x, y, radius] of wider places; shelters: [x, y, heading, length] of open cabins of red steel"""
