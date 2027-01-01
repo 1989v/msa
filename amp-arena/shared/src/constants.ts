@@ -51,7 +51,7 @@ export const THROW_WALL_BONUS = 5;
 export const THROW_VEL_H = 7;
 export const THROW_VEL_V = 4;
 
-export const CONSEC_HIT_KNOCKBACK_FROM = 4; // 같은 공격자 연속 4히트째부터 넉백 ×1.5
+export const CONSEC_HIT_KNOCKBACK_FROM = 4; // 같은 공격자 연속 4히트째부터 더 밀린다 (rules.ts 의 consecKnock)
 export const KO_CREDIT_TICKS = 180; // 낙사 시 마지막 3초 타격자
 
 export const COUNTDOWN_TICKS = 180;

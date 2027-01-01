@@ -2,9 +2,12 @@
 import * as C from './constants.ts';
 import { type Vec3, v3, yawFromDir, dirX, dirZ, clamp, wrapAngle } from './math.ts';
 import { type Input, BTN_ATTACK, BTN_HEAVY, BTN_JUMP, BTN_GUARD, BTN_SPECIAL, BTN_DASH, BTN_PICKUP, pressed, held } from './input.ts';
-import { MOVES, type MoveId, totalTicks, chainTick, isActiveAt, PROJECTILE_MOVES, GRAB_MOVES } from './moves.ts';
+import { RULES } from './rules.ts';
+import { MOVES, type MoveId, totalTicks, chainTick, isActiveAt, PROJECTILE_MOVES, GRAB_MOVES, DIVES } from './moves.ts';
 import { ACCESSORIES, type AccessoryId } from './accessories.ts';
 import { STYLES, type StyleId, statsForStyle } from './styles.ts';
+import { HASTE_MULT, toolOf, type ItemKind } from './items.ts';
+import { POWER_MAX, SUPERS, isSuper } from './supers.ts';
 import type { MapDef, Box, Pad } from './maps.ts';
 
 export type PState =
@@ -77,6 +80,13 @@ export interface Player {
   airDashes: number;
   landTicks: number;
   invuln: number;
+  /** 버티기: 요즘 받은 피해의 합과 마지막으로 맞은 틱 (rules.ts 의 poise). */
+  poiseTaken: number;
+  poiseAt: number;
+  /** 이번에 뛰어서 낸 공중 공격 수 (rules.ts 의 air 를 쓰는 직업만 센다). */
+  airAtks: number;
+  /** 굳어 있는 동안 직업의 공중 공격에 맞은 수. */
+  airTaken: number;
   hitstunLeft: number;
 
   grabbing: number;      // 잡고 있는 상대 id, 없으면 -1
@@ -87,6 +97,21 @@ export interface Player {
   throwZ: number;
   wallBonus: boolean;    // 던져진 뒤 벽에 부딪히면 추가 데미지 1회
   holding: number;       // 들고 있는 아이템 id, 없으면 -1
+  haste: number;         // 빨라져 있는 남은 틱 (에너지 음료)
+  vest: number;          // 보호대가 더 막아 줄 피해
+  // 악세서리의 특성에 걸린 상태 (traits.ts). 전부 남은 틱이고 heat 만 쌓인 칸 수다
+  burn: number;          // 몸에 불이 붙어 있다
+  burnBy: number;        // 불을 붙인 사람 id
+  burnFrom: AccessoryId; // 불을 붙인 악세서리
+  slow: number;          // 느려져 있다
+  slowMult: number;
+  bound: number;         // 발이 묶여 달리지도 뛰지도 못한다
+  open: number;          // 빈틈이 벌어져 더 아프게 맞는다
+  openMult: number;
+  heat: number;          // 잇달아 맞혀 달아오른 정도
+  heatLeft: number;
+  charge: number;        // 이번 강공에 힘을 모은 틱 (rules.ts 의 charge)
+  power: number;         // 필살기 게이지 0~100 (rules.ts 의 power)
 
   cooldown: number;
   ammo: number;
@@ -106,13 +131,14 @@ export interface Player {
 }
 
 export function createPlayer(id: number, name: string, team: number, acc: AccessoryId, bot: boolean, lives: number, style: StyleId = 'fighter', stats = statsForStyle(style)): Player {
-  const maxHp = C.hpFromStat(stats.hp);
+  const maxHp = C.hpFromStat(stats.hp) * RULES.health;
   const a = ACCESSORIES[acc];
   return {
     id, name, team, acc, style, bot, stats,
     pos: v3(), vel: v3(), yaw: 0, state: 'idle', t: 0, move: null, comboIdx: 0, comboQueued: false, chain: 0, switchHeavy: false, counterT: 0, hitMask: 0, juggled: false, shotFired: false,
-    hp: maxHp, maxHp, guard: C.GUARD_MAX, grounded: true, airDashes: 0, landTicks: C.LAND_TICKS, invuln: 0, hitstunLeft: 0,
-    grabbing: -1, grabbedBy: -1, grabTarget: -1, mash: 0, throwX: 0, throwZ: 1, wallBonus: false, holding: -1,
+    hp: maxHp, maxHp, guard: C.GUARD_MAX, grounded: true, airDashes: 0, landTicks: C.LAND_TICKS, invuln: 0, poiseTaken: 0, poiseAt: 0, airAtks: 0, airTaken: 0, hitstunLeft: 0,
+    grabbing: -1, grabbedBy: -1, grabTarget: -1, mash: 0, throwX: 0, throwZ: 1, wallBonus: false, holding: -1, haste: 0, vest: 0,
+    burn: 0, burnBy: -1, burnFrom: 'none', slow: 0, slowMult: 1, bound: 0, open: 0, openMult: 1, heat: 0, heatLeft: 0, charge: 0, power: 0,
     cooldown: 0, ammo: a.ammo, reload: 0,
     lives, alive: true, kos: 0, deaths: 0, dmgDealt: 0, lastHitBy: -1, lastHitTick: -100000, consecBy: -1, consecCount: 0,
     prevBtn: 0, lastInput: { seq: 0, mx: 0, mz: 0, btn: 0 },
@@ -128,10 +154,17 @@ export interface SimContext {
   teams: boolean;
   onWallHit(p: Player): void;
   onFall(p: Player): void;
-  onProjectile(p: Player, move: MoveId): void;
+  /** volley 는 여러 번 나눠 쏘는 동작의 몇 번째인가. */
+  onProjectile(p: Player, move: MoveId, volley?: number): void;
   tryPickup(p: Player): boolean;
   dropHeld(p: Player): void;
   throwHeld(p: Player): void;
+  /** 들고 있는 물건의 종류. 없으면 null. */
+  heldKind(p: Player): ItemKind | null;
+  /** 든 물건을 한 번 쓴 만큼 닳게 한다. 다 쓰면 없어진다. */
+  wearHeld(p: Player): void;
+  /** 들고 있는 것을 놓거나 마시거나 입는다. */
+  useHeld(p: Player): void;
   /** 바닥에 놓인 상자 — 옆면은 막히고 위에 올라설 수 있다 */
   solidCrates(): Box[];
   onPad(p: Player, pad: Pad): void;
@@ -139,13 +172,30 @@ export interface SimContext {
 
 const ACTIONABLE = new Set<PState>(['idle', 'walk', 'run', 'land']);
 const GRABBABLE = new Set<PState>(['idle', 'walk', 'run', 'guard', 'hitstun', 'land', 'stun']);
+const OFF_FEET: ReadonlySet<PState> = new Set<PState>(['launched', 'thrown', 'down', 'getup', 'held']);
 const NO_HIT = new Set<PState>(['down', 'getup', 'roll', 'dead']);
 /** 점프대가 튕겨 올리는 상태 — 서 있거나 뛰거나 착지 중일 때 */
 const PAD_STATES = new Set<PState>(['idle', 'walk', 'run', 'land', 'jump', 'fall', 'guard']);
 
 export const isActionable = (p: Player) => ACTIONABLE.has(p.state);
 export const isGrabbable = (p: Player) => GRABBABLE.has(p.state) && p.grabbedBy < 0;
-export const canBeHit = (p: Player) => p.alive && p.state !== 'dead' && !NO_HIT.has(p.state) && p.invuln <= 0;
+/** 쥔 물건으로 치는 중인 사람의 chain. 약공 0, 강공 1 과 나란한 번호다. */
+export const TOOL_CHAIN = 2;
+/** 멀리 가는 동작이 상대 쪽으로 돌려 줄 때 볼 거리(m). */
+const THROW_AIM: Partial<Record<MoveId, number>> = { itemThrow: 4, pistolShot: 6 };
+/** 필살기가 상대 쪽으로 돌려 줄 때 볼 거리(m). */
+const SUPER_AIM = 5;
+/** 반격 중인 사람의 comboIdx. 사슬 어디에도 없는 번호라 다음 타로 이어지지 않는다. */
+const COUNTER_IDX = 98;
+/** 반격이 나가기까지 가장 긴 준비 시간(틱). */
+const COUNTER_STARTUP = 9;
+/** 막은 뒤의 반격을 하고 있는가. */
+export const isCounter = (p: Player) => p.state === 'attack' && p.comboIdx === COUNTER_IDX;
+/** 반격이 끝나기 전, 맞지 않는 구간인가. */
+const counterSafe = (p: Player) => RULES.counterMaster && isCounter(p) && p.t < MOVES[p.move ?? 'counter'].startup + MOVES[p.move ?? 'counter'].active;
+/** 필살기를 준비하는 동안은 맞지 않는다. */
+const superSafe = (p: Player) => p.state === 'special' && isSuper(p.move) && p.t < MOVES[p.move!].startup;
+export const canBeHit = (p: Player) => p.alive && p.state !== 'dead' && !NO_HIT.has(p.state) && p.invuln <= 0 && !counterSafe(p) && !superSafe(p);
 export const isSolid = (p: Player) => p.state !== 'dead' && p.state !== 'held' && p.alive;
 export const facingX = (p: Player) => dirX(p.yaw);
 export const facingZ = (p: Player) => dirZ(p.yaw);
@@ -155,29 +205,102 @@ export function setState(p: Player, s: PState): void {
   p.t = 0;
 }
 
-function startMove(ctx: SimContext, p: Player, move: MoveId, state: PState, mx: number, mz: number, moving: boolean): void {
+/** 시선을 따로 보내는 플레이어인가 (1인칭). 이들은 보는 쪽이 정면이라 걷는 쪽으로 돌아서지 않는다. */
+const looks = (p: Player) => p.lastInput.look !== undefined;
+/** 걷는 쪽을 본다. 시선을 따로 보내는 플레이어는 그대로 둔다. */
+const faceMove = (p: Player, mx: number, mz: number) => { if (!looks(p)) p.yaw = yawFromDir(mx, mz); };
+/** 시선이 있어도 몸을 가누지 못해 보는 쪽으로 돌 수 없는 상태. 구르기는 구르는 쪽을 본다. */
+const NO_LOOK: ReadonlySet<PState> = new Set<PState>(['held', 'thrown', 'launched', 'down', 'dead', 'roll']);
+
+/** aim 은 상대 쪽으로 돌려 줄 때 볼 거리. 적지 않으면 판정이 닿는 거리다. */
+function startMove(ctx: SimContext, p: Player, move: MoveId, state: PState, mx: number, mz: number, moving: boolean, aim: number = MOVES[move].reach): void {
   p.move = move;
   p.hitMask = 0;
   p.comboQueued = false;
   p.switchHeavy = false;
   p.shotFired = false;
+  p.charge = 0;
   setState(p, state);
+  // 시선을 따로 보내는 플레이어는 스스로 겨눈다 — 걷는 쪽으로 돌리지도, 가까운 상대 쪽으로 돌려 주지도 않는다
+  if (looks(p)) return;
   if (moving) p.yaw = yawFromDir(mx, mz);
-  aimAssist(ctx, p, MOVES[move].reach);
+  aimAssist(ctx, p, aim);
 }
 
-/** 가까운 적이 정면 ±30° 안에 있으면 그쪽으로 살짝 돌아선다 (3D 난전 보조). 창처럼 좁은 판정의 약점은 남긴다. */
+/**
+ * 반격기: 막은 직후 창 안에 약공/강공 — 한 방이고 사슬은 이어지지 않는다. 방향키를 누르고 있으면 그쪽으로 반격한다.
+ * finish 는 강공 키로 낼 마무리 기술이고, 약공이면 null 이다.
+ */
+function startCounter(ctx: SimContext, p: Player, finish: MoveId | null, mx: number, mz: number, moving: boolean): void {
+  const move: MoveId = RULES.counterMaster && finish && !PROJECTILE_MOVES[finish] ? finish : 'counter';
+  p.counterT = 0; p.chain = 0; p.comboIdx = COUNTER_IDX;
+  startMove(ctx, p, move, 'attack', mx, mz, moving);
+  // 느린 마무리 기술도 반격으로 쓸 때는 준비 동작을 줄여 바로 나간다
+  p.t = Math.max(0, MOVES[move].startup - COUNTER_STARTUP);
+  p.hp = Math.max(Math.min(1, p.hp), p.hp - RULES.counterCost);
+}
+
+/** 강공을 휘두르기 직전, 힘을 모으며 멈춰 있는 틱. 짧게 누르고 떼는 사이에 멈칫하지 않을 만큼은 지난 뒤다. */
+const chargeTick = (move: MoveId): number => Math.max(MOVES[move].startup - 4, Math.min(MOVES[move].startup - 1, 6));
+/** 강공 키를 누르고 있으면 힘이 모이는(또는 곧 모일) 때인가. */
+export const canCharge = (p: Player) => RULES.charge !== null && p.state === 'attack' && p.chain === 1 && p.grounded && p.move !== null && p.t <= chargeTick(p.move);
+/** 이번 강공에 힘을 다 모았는가. */
+export const isCharged = (p: Player) => RULES.charge !== null && p.state === 'attack' && p.charge >= RULES.charge.ticks;
+/** 게이지가 가득 차 기술 키가 필살기가 되는가. */
+export const powerFull = (p: Player) => RULES.power !== null && p.power >= POWER_MAX;
+/** 피해를 주고받은 만큼 게이지가 찬다. */
+export function gainPower(a: Player | null, v: Player, dmg: number): void {
+  if (!RULES.power) return;
+  if (a && a !== v) a.power = Math.min(POWER_MAX, a.power + dmg * RULES.power.deal);
+  v.power = Math.min(POWER_MAX, v.power + dmg * RULES.power.take);
+}
+
+/** 방금 시작한 공격을 거두고 가드·기술·점프로 넘어갈 수 있는가 (RULES.chordTicks). 힘을 모으는 동안에도 거둘 수 있다. */
+export const canTakeBack = (p: Player) => RULES.chordTicks > 0 && ((p.charge > 0 && canCharge(p)) || (p.state === 'attack' && p.grounded && p.comboIdx === 0 && p.t <= RULES.chordTicks && p.hitMask === 0 && !p.shotFired));
+
+/** 직업의 공중 공격이 맞았으면 끝나기를 기다리지 않고 한 번 더 친다. 튀어 오르던 몸이 멈출 때부터 받는다. */
+export const canAirFollow = (p: Player) => p.state === 'jumpAttack' && !!RULES.air[p.style] && p.hitMask !== 0 && !p.grounded && p.airAtks < 2 && p.vel.y < 0.5;
+
+/** 공중 공격을 시작한다. 직업이 따로 쓰는 것이 없으면 공통 공중 약공·급강하 킥이다. */
+function startAir(ctx: SimContext, p: Player, heavy: boolean, mx: number, mz: number, moving: boolean): void {
+  const own = RULES.air[p.style];
+  const move = own ? (heavy ? own.heavy : own.light) : heavy ? 'divekick' : 'airAttack';
+  const dive = DIVES[move];
+  p.airAtks++;
+  startMove(ctx, p, move, 'jumpAttack', mx, mz, moving, dive?.hang ? 2.4 : undefined);
+  if (dive && !dive.hang) {
+    p.vel.x = facingX(p) * dive.h; p.vel.z = facingZ(p) * dive.h;
+    if (p.vel.y > -dive.v) p.vel.y = -dive.v;
+  }
+}
+
+/** 가드를 올리는 순간 가까운 상대 쪽으로 돌아선다. 방향키를 누르고 있으면 그쪽에 있는 상대만 본다. */
+function faceNearest(ctx: SimContext, p: Player, moving: boolean): void {
+  let best: Player | null = null, bestD = RULES.guardFace;
+  for (const q of ctx.players) {
+    if (!q || q === p || !canBeHit(q) || (ctx.teams && q.team === p.team) || Math.abs(q.pos.y - p.pos.y) > 1.6) continue;
+    const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+    if (d > bestD || d < 1e-6) continue;
+    if (moving && (dx * facingX(p) + dz * facingZ(p)) / d < Math.cos((RULES.assistDeg * Math.PI) / 180)) continue;
+    best = q; bestD = d;
+  }
+  if (best) p.yaw = yawFromDir(best.pos.x - p.pos.x, best.pos.z - p.pos.z);
+}
+
+/** 가까운 적이 정면 ±30°(RULES.assistDeg) 안에 있으면 그쪽으로 살짝 돌아선다 (3D 난전 보조). 창처럼 좁은 판정의 약점은 남긴다. */
 function aimAssist(ctx: SimContext, p: Player, reach: number): void {
   const maxD = Math.max(reach, 1.0) * 1.6 + C.PLAYER_RADIUS;
   let best: Player | null = null, bestD = maxD;
   const fx = facingX(p), fz = facingZ(p);
+  // 봇은 스스로 상대를 보고 친다. 넓힌 보정까지 주면 사람이 옆으로 비켜도 따라와 맞힌다
+  const cone = p.bot ? 30 : RULES.assistDeg;
   for (const q of ctx.players) {
     if (!q || q === p || !canBeHit(q) || (ctx.teams && q.team === p.team)) continue;
     const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z;
     const d = Math.hypot(dx, dz);
     if (d > bestD || d < 1e-6) continue;
     const cos = (dx * fx + dz * fz) / d;
-    if (cos < Math.cos((30 * Math.PI) / 180)) continue;
+    if (cos < Math.cos((cone * Math.PI) / 180)) continue;
     best = q; bestD = d;
   }
   if (best) p.yaw = yawFromDir(best.pos.x - p.pos.x, best.pos.z - p.pos.z);
@@ -205,7 +328,7 @@ function groundMove(ctx: SimContext, p: Player, mx: number, mz: number, moving: 
     if (moving) {
       p.vel.x += (mx * speed - p.vel.x) * C.ICE_ACCEL;
       p.vel.z += (mz * speed - p.vel.z) * C.ICE_ACCEL;
-      p.yaw = yawFromDir(mx, mz);
+      faceMove(p, mx, mz);
     } else {
       p.vel.x *= C.ICE_FRICTION;
       p.vel.z *= C.ICE_FRICTION;
@@ -217,7 +340,7 @@ function groundMove(ctx: SimContext, p: Player, mx: number, mz: number, moving: 
   if (moving) {
     p.vel.x = mx * speed;
     p.vel.z = mz * speed;
-    p.yaw = yawFromDir(mx, mz);
+    faceMove(p, mx, mz);
   } else {
     p.vel.x *= C.GROUND_FRICTION;
     p.vel.z *= C.GROUND_FRICTION;
@@ -234,6 +357,7 @@ function stopXZ(p: Player): void {
 /** 한 플레이어의 한 틱: 입력 → 상태 → 물리. */
 export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
   p.lastInput = input;
+  if (input.look !== undefined && !NO_LOOK.has(p.state)) p.yaw = input.look;
   const btn = ctx.phase === 'play' ? input.btn : 0;
   const prev = p.prevBtn;
   p.prevBtn = btn;
@@ -242,14 +366,15 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
   const atk = pressed(btn, prev, BTN_ATTACK);
   const hvy = pressed(btn, prev, BTN_HEAVY);
   if (p.counterT > 0) p.counterT--;
-  const jump = pressed(btn, prev, BTN_JUMP);
+  // 발이 묶이면 뛰지 못한다. 누워서 일어나는 키로는 쓸 수 있다
+  const jump = pressed(btn, prev, BTN_JUMP) && (p.bound <= 0 || p.state === 'down');
   const special = pressed(btn, prev, BTN_SPECIAL);
   const pickup = pressed(btn, prev, BTN_PICKUP);
   const guardHeld = held(btn, BTN_GUARD);
-  const dash = held(btn, BTN_DASH);
+  const dash = held(btn, BTN_DASH) && p.bound <= 0;
   const acc = ACCESSORIES[p.acc];
   const style = STYLES[p.style];
-  const spd = C.speedMult(p.stats.spd) * acc.speedMult * style.speedMult;
+  const spd = C.speedMult(p.stats.spd) * acc.speedMult * style.speedMult * (p.haste > 0 ? HASTE_MULT : 1) * (p.slow > 0 ? p.slowMult : 1);
   // 맨손이면 스타일의 공격·기술, 악세서리를 들면 악세서리 것
   const bare = acc.id === 'none';
   const combo = bare ? style.combo : acc.combo;
@@ -260,6 +385,14 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
 
   // 타이머
   if (p.invuln > 0) p.invuln--;
+  if (p.haste > 0) p.haste--;
+  if (p.heatLeft > 0 && --p.heatLeft === 0) p.heat = 0;
+  // 날아가고 누워 있는 동안은 세지 않는다. 세면 일어났을 때 이미 풀려 있다
+  if (!OFF_FEET.has(p.state)) {
+    if (p.slow > 0) p.slow--;
+    if (p.bound > 0) p.bound--;
+    if (p.open > 0) p.open--;
+  }
   if (p.cooldown > 0) p.cooldown--;
   if (p.reload > 0) { p.reload--; if (p.reload === 0) p.ammo = acc.ammo; }
   if (p.state !== 'guard' && p.state !== 'stun' && p.guard < C.GUARD_MAX) p.guard = Math.min(C.GUARD_MAX, p.guard + C.GUARD_REGEN_PER_TICK);
@@ -272,16 +405,32 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
   // 공격 후 무적 해제: 공격을 시작하면 리스폰 무적이 풀린다
   if ((atk || special) && p.invuln > 0 && p.invuln <= C.RESPAWN_INVULN_TICKS) p.invuln = 0;
 
+  const full = powerFull(p);
+  if (canTakeBack(p) && (guardHeld || jump || (special && (full || p.cooldown <= 0)))) { setState(p, 'idle'); p.move = null; }
+
   switch (p.state) {
     case 'idle': case 'walk': case 'run': case 'land': {
       if (p.state === 'land' && p.t < p.landTicks) { stopXZ(p); break; }
       if (pickup) { if (p.holding >= 0) ctx.dropHeld(p); else ctx.tryPickup(p); }
-      if (p.holding >= 0) {
+      const tool = RULES.itemKeys && p.holding >= 0 ? toolOf(ctx.heldKind(p)) : undefined;
+      if (tool && (atk || hvy)) {
+        if (atk && tool.chain.length > 0) { p.chain = TOOL_CHAIN; p.comboIdx = 0; startMove(ctx, p, tool.chain[0]!, 'attack', mx, mz, moving, THROW_AIM[tool.chain[0]!]); break; }
+        p.chain = 0; p.comboIdx = 99;
+        startMove(ctx, p, 'itemThrow', 'attack', mx, mz, moving, THROW_AIM.itemThrow);
+        ctx.throwHeld(p);
+        break;
+      }
+      if (p.holding >= 0 && !tool) {
         // 들고 있을 때: 공격 = 던지기. 가드·기술·잡기는 없고 이동·점프는 된다
-        if (atk) { ctx.throwHeld(p); p.comboIdx = 99; startMove(ctx, p, 'itemThrow', 'attack', mx, mz, moving); break; }
+        if (atk || (hvy && RULES.itemKeys)) {
+          if (RULES.itemKeys) { startMove(ctx, p, 'itemThrow', 'attack', mx, mz, moving, THROW_AIM.itemThrow); ctx.throwHeld(p); }
+          else { ctx.throwHeld(p); startMove(ctx, p, 'itemThrow', 'attack', mx, mz, moving); }
+          p.comboIdx = 99;
+          break;
+        }
         if (jump && p.grounded) {
           p.vel.y = C.jumpSpeed(p.stats.jmp); p.grounded = false;
-          if (moving) { p.vel.x = mx * C.WALK_SPEED * spd; p.vel.z = mz * C.WALK_SPEED * spd; p.yaw = yawFromDir(mx, mz); }
+          if (moving) { p.vel.x = mx * C.WALK_SPEED * spd; p.vel.z = mz * C.WALK_SPEED * spd; faceMove(p, mx, mz); }
           setState(p, 'jump');
           break;
         }
@@ -290,7 +439,13 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
         if (p.state !== nextH) setState(p, nextH);
         break;
       }
-      if (guardHeld && p.grounded) { setState(p, 'guard'); stopXZ(p); break; }
+      // 막자마자 가드를 뗀 뒤에 누른 공격도 반격으로 받는다. 손가락을 옮기는 사이를 덮는 것이라 봇에게는 주지 않는다
+      if (RULES.counterMaster && !p.bot && p.counterT > 0 && (atk || hvy)) { startCounter(ctx, p, atk ? null : heavyChain[heavyChain.length - 1]!, mx, mz, moving); break; }
+      if (guardHeld && p.grounded) {
+        setState(p, 'guard'); stopXZ(p);
+        if (RULES.guardFace > 0 && !p.bot && !looks(p)) { if (moving) faceMove(p, mx, mz); faceNearest(ctx, p, moving); }
+        break;
+      }
       if (hvy) {
         // 강공 사슬 시작. **투사체 무브면 그 발수만큼 탄이 있어야 쏜다** — 「악세서리가 원거리인가」로 가르면
         // 더블탭처럼 약공만 근접인 무기를 못 담는다 (2026-09-13).
@@ -314,7 +469,14 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
         startMove(ctx, p, combo[0], 'attack', mx, mz, moving);
         break;
       }
-      if (special && p.cooldown <= 0) {
+      if (special && full) {
+        // 쥔 물건은 내려놓고 쓴다
+        if (tool) ctx.dropHeld(p);
+        p.power = 0;
+        startMove(ctx, p, SUPERS[p.acc], 'special', mx, mz, moving, SUPER_AIM);
+        break;
+      }
+      if (special && p.cooldown <= 0 && !tool) {
         p.cooldown = Math.round(specialCd * C.TICK_RATE * C.cooldownMult(p.stats.tec));
         if (GRAB_MOVES[specialMove]) {
           // 대시 잡기: 돌진하며 닿는 상대를 잡는다
@@ -331,7 +493,7 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
         p.vel.y = C.jumpSpeed(p.stats.jmp);
         p.grounded = false;
         p.airDashes = airDashMax;
-        if (moving) { p.vel.x = mx * (dash ? C.RUN_SPEED : C.WALK_SPEED) * spd; p.vel.z = mz * (dash ? C.RUN_SPEED : C.WALK_SPEED) * spd; p.yaw = yawFromDir(mx, mz); }
+        if (moving) { p.vel.x = mx * (dash ? C.RUN_SPEED : C.WALK_SPEED) * spd; p.vel.z = mz * (dash ? C.RUN_SPEED : C.WALK_SPEED) * spd; faceMove(p, mx, mz); }
         setState(p, 'jump');
         break;
       }
@@ -343,22 +505,15 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
     }
     case 'jump': case 'fall': {
       airControl(p, mx, mz, moving, spd);
-      if (atk) {
-        // 공중 약공: 속도를 건드리지 않아 점프 궤적이 그대로 이어진다 — 뛰면서 때린다
-        startMove(ctx, p, 'airAttack', 'jumpAttack', mx, mz, moving);
-        break;
-      }
-      if (hvy) {
-        // 공중 강공: 급강하 킥 — 앞아래로 내리꽂고 착지까지 판정이 남는다
-        startMove(ctx, p, 'divekick', 'jumpAttack', mx, mz, moving);
-        p.vel.x = facingX(p) * 6; p.vel.z = facingZ(p) * 6;
-        if (p.vel.y > -3) p.vel.y = -3;
-        break;
-      }
+      // 공중 약공은 속도를 건드리지 않아 점프 궤적이 그대로 이어진다. 공중 강공은 앞아래로 내리꽂고 착지까지 판정이 남는다
+      if ((atk || hvy) && (!RULES.air[p.style] || p.airAtks < 2)) { startAir(ctx, p, !atk, mx, mz, moving); break; }
       if (special && p.airDashes > 0 && airDashMax > 0) {
         p.airDashes--;
-        if (moving) p.yaw = yawFromDir(mx, mz);
-        p.vel.x = facingX(p) * 11; p.vel.z = facingZ(p) * 11; p.vel.y = Math.max(p.vel.y, 1);
+        if (moving) faceMove(p, mx, mz);
+        // 시선을 따로 보내는 플레이어는 보는 쪽이 아니라 걷는 쪽으로 대시한다 (옆·뒤로 빠질 수 있게)
+        const dl = Math.hypot(mx, mz);
+        const ax = looks(p) && moving ? mx / dl : facingX(p), az = looks(p) && moving ? mz / dl : facingZ(p);
+        p.vel.x = ax * 11; p.vel.z = az * 11; p.vel.y = Math.max(p.vel.y, 1);
         break;
       }
       if (p.state === 'jump' && p.vel.y < 0) setState(p, 'fall');
@@ -366,30 +521,59 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
     }
     case 'attack': case 'special': case 'dashAttack': case 'jumpAttack': {
       const m = MOVES[p.move ?? 'jab'];
-      const inMove = p.t <= m.startup + m.active;
+      const charge = RULES.charge;
+      if (charge && canCharge(p) && p.t === chargeTick(p.move!)) {
+        if (held(btn, BTN_HEAVY) && p.charge < charge.ticks + charge.hold) {
+          // 휘두르기 직전에 멈춰 힘을 모은다. 그동안 천천히 걷고 돌아설 수 있다
+          p.charge++; p.t--;
+          if (moving) { faceMove(p, mx, mz); p.vel.x = mx * C.WALK_SPEED * spd * RULES.attackMove; p.vel.z = mz * C.WALK_SPEED * spd * RULES.attackMove; } else stopXZ(p);
+          break;
+        }
+        if (p.charge > 0 && !looks(p)) aimAssist(ctx, p, m.reach);
+      }
+      const ultimate = p.state === 'special' && isSuper(p.move);
+      // 준비하는 사이에 상대가 움직였으면 나가기 직전에 한 번 더 그쪽을 본다
+      if (ultimate && p.t === m.startup - 1 && !looks(p)) aimAssist(ctx, p, SUPER_AIM);
+      const inMove = p.t <= m.startup + m.active && !(ultimate && p.t < m.startup);
+      const dive = p.state === 'jumpAttack' && p.move ? DIVES[p.move] : undefined;
+      if (dive?.hang && p.hitMask === 0) {
+        if (p.t < m.startup) { stopXZ(p); p.vel.y = 0; }
+        else if (p.t === m.startup) { p.vel.x = facingX(p) * dive.h; p.vel.z = facingZ(p) * dive.h; p.vel.y = -dive.v; }
+      }
+      if ((atk || hvy) && canAirFollow(p)) { startAir(ctx, p, !atk, mx, mz, moving); break; }
       if (m.moveSpeed !== 0 && inMove) {
         p.vel.x = facingX(p) * m.moveSpeed; p.vel.z = facingZ(p) * m.moveSpeed;
       } else if (p.grounded && p.state !== 'jumpAttack') {
-        stopXZ(p);
+        if (RULES.attackMove > 0 && moving) { p.vel.x = mx * C.WALK_SPEED * spd * RULES.attackMove; p.vel.z = mz * C.WALK_SPEED * spd * RULES.attackMove; }
+        else stopXZ(p);
       }
       // 투사체 발사 시점
       const ps = PROJECTILE_MOVES[p.move ?? 'jab'];
-      if (ps) {
+      if (ps && ps.every > 0) {
+        if (isActiveAt(m, p.t) && (p.t - m.startup) % ps.every === 0) ctx.onProjectile(p, p.move!, (p.t - m.startup) / ps.every);
+      } else if (ps) {
         // **발수만큼 탄을 먹는다.** 전에는 fanCount 1 만 탄을 깎아 3발 연사·백롤 6발이 공짜였다 —
         // 더블탭이 세던 이유의 하나다 (2026-09-13).
         const fireAt = ps.fanCount === 1 ? m.startup : m.startup + 2;
         if (p.t === fireAt && !p.shotFired) {
           p.shotFired = true;
-          if (acc.ammo > 0) { p.ammo = Math.max(0, p.ammo - ps.fanCount); if (p.ammo === 0) p.reload = acc.reloadTicks; }
+          if (p.state === 'attack' && p.chain === TOOL_CHAIN) { ctx.onProjectile(p, p.move!); ctx.wearHeld(p); break; }
+          if (acc.ammo > 0 && !ultimate) { p.ammo = Math.max(0, p.ammo - ps.fanCount); if (p.ammo === 0) p.reload = acc.reloadTicks; }
           ctx.onProjectile(p, p.move!);
+          if (RULES.traits[p.acc]?.refill && p.state === 'special') { p.ammo = acc.ammo; p.reload = 0; }
         }
       }
-      if (p.state === 'attack' && p.move !== 'counter') {
+      if (p.state === 'attack' && p.chain === TOOL_CHAIN && !ps && p.t === m.startup && !p.shotFired) {
+        p.shotFired = true;
+        if (p.move === 'itemUse') ctx.useHeld(p);
+        else if (toolOf(ctx.heldKind(p))?.wear === 'use') ctx.wearHeld(p);
+      }
+      if (p.state === 'attack' && !isCounter(p)) {
         // 같은 키 연타 = 같은 사슬의 다음 타. 약공 사슬 중 강공 = 강공 사슬의 마지막 타(피니시)로 넘어간다
         const same = p.chain === 1 ? hvy : atk;
         if (same && p.t >= m.startup) p.comboQueued = true;
         if (hvy && p.chain === 0 && p.t >= m.startup && !acc.ranged) p.switchHeavy = true;
-        const chain = p.chain === 1 ? heavyChain : combo;
+        const chain = p.chain === TOOL_CHAIN ? toolOf(ctx.heldKind(p))?.chain ?? [] : p.chain === 1 ? heavyChain : combo;
         if (p.t >= chainTick(m) && p.grounded) {
           if (p.switchHeavy) {
             p.switchHeavy = false; p.chain = 1; p.comboIdx = heavyChain.length - 1;
@@ -397,9 +581,9 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
             break;
           }
           if (p.comboQueued && p.comboIdx < chain.length - 1) {
-            if (acc.ranged && p.ammo === 0) { setState(p, 'idle'); break; }
+            if (acc.ranged && p.ammo === 0 && p.chain !== TOOL_CHAIN) { setState(p, 'idle'); break; }
             p.comboIdx++;
-            startMove(ctx, p, chain[p.comboIdx], 'attack', mx, mz, moving);
+            startMove(ctx, p, chain[p.comboIdx], 'attack', mx, mz, moving, THROW_AIM[chain[p.comboIdx]]);
             break;
           }
         }
@@ -415,13 +599,8 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
     }
     case 'guard': {
       stopXZ(p);
-      if (moving) p.yaw = yawFromDir(mx, mz);
-      // 반격기: 막은 직후 창 안에 약공/강공 — 빠른 띄우기 한 방, 사슬은 이어지지 않는다
-      if ((atk || hvy) && p.counterT > 0) {
-        p.counterT = 0; p.chain = 0; p.comboIdx = 99;
-        startMove(ctx, p, 'counter', 'attack', mx, mz, moving);
-        break;
-      }
+      if (moving) faceMove(p, mx, mz);
+      if ((atk || hvy) && p.counterT > 0) { startCounter(ctx, p, atk ? null : heavyChain[heavyChain.length - 1]!, mx, mz, moving); break; }
       if (!guardHeld) setState(p, 'idle');
       break;
     }
@@ -469,7 +648,7 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
         break;
       }
       if (atk || p.t >= C.HELD_MAX_TICKS) {
-        if (moving) { p.throwX = mx; p.throwZ = mz; p.yaw = yawFromDir(mx, mz); }
+        if (moving && !looks(p)) { p.throwX = mx; p.throwZ = mz; p.yaw = yawFromDir(mx, mz); }
         else { p.throwX = facingX(p); p.throwZ = facingZ(p); }
         setState(p, 'throw');
       }
@@ -483,7 +662,7 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
         q.pos.x = p.pos.x + p.throwX * 0.9; q.pos.z = p.pos.z + p.throwZ * 0.9; q.pos.y = p.pos.y;
         q.vel.x = p.throwX * C.THROW_VEL_H; q.vel.z = p.throwZ * C.THROW_VEL_H; q.vel.y = C.THROW_VEL_V;
         q.grounded = false; q.wallBonus = true; q.juggled = true;
-        applyDamage(ctx, q, p, style.throwDamage);
+        gainPower(p, q, applyDamage(ctx, q, p, style.throwDamage));
         setState(q, 'thrown');
       }
       if (p.t >= C.THROW_RELEASE_TICK + C.THROW_RECOVERY) { setState(p, 'idle'); p.move = null; }
@@ -506,18 +685,18 @@ export function stepPlayer(ctx: SimContext, p: Player, input: Input): void {
     }
     case 'down': {
       stopXZ(p);
-      if (p.t >= C.DOWN_TICKS) setState(p, 'getup');
+      if (p.t >= RULES.downTicks || (RULES.quickRiseAfter > 0 && p.t >= RULES.quickRiseAfter && (jump || atk || hvy))) setState(p, 'getup');
       break;
     }
     case 'getup': {
       stopXZ(p);
       if (moving && p.t <= 6) { p.yaw = yawFromDir(mx, mz); setState(p, 'roll'); break; }
-      if (p.t >= C.GETUP_TICKS) setState(p, 'idle');
+      if (p.t >= RULES.getupTicks) { p.invuln = Math.max(p.invuln, RULES.getupInvuln); setState(p, 'idle'); }
       break;
     }
     case 'roll': {
       p.vel.x = facingX(p) * C.ROLL_SPEED; p.vel.z = facingZ(p) * C.ROLL_SPEED;
-      if (p.t >= C.ROLL_TICKS) { stopXZ(p); setState(p, 'idle'); }
+      if (p.t >= C.ROLL_TICKS) { stopXZ(p); p.invuln = Math.max(p.invuln, RULES.getupInvuln); setState(p, 'idle'); }
       break;
     }
   }
@@ -576,11 +755,13 @@ export function integrate(ctx: SimContext, p: Player): void {
 }
 
 function onLand(p: Player): void {
+  p.airAtks = 0;
   switch (p.state) {
     case 'jump': case 'fall':
       p.landTicks = C.LAND_TICKS; setState(p, 'land'); break;
     case 'jumpAttack':
-      p.landTicks = MOVES[p.move ?? 'divekick'].recovery; setState(p, 'land'); p.move = null; break;
+      // 직업의 공중 공격을 맞히고 내려서면 바로 이어 칠 수 있다
+      p.landTicks = RULES.air[p.style] && p.hitMask !== 0 ? C.LAND_TICKS : MOVES[p.move ?? 'divekick'].recovery; setState(p, 'land'); p.move = null; break;
     case 'launched': case 'thrown':
       p.vel.x = 0; p.vel.z = 0; p.wallBonus = false; setState(p, 'down'); break;
     case 'dead':
@@ -671,7 +852,8 @@ export function resolveHorizontal(map: MapDef, p: Player, extra: Box[] = []): bo
 export function applyDamage(ctx: SimContext, v: Player, a: Player | null, base: number): number {
   const mult = (a ? C.atkMult(a.stats.atk) : 1) * C.defMult(v.stats.def);
   // 1.0×1.0 이 0.9999… 가 되어 내림이 한 칸 틀리는 것을 막는다
-  const dmg = Math.max(1, Math.floor(base * mult + 1e-6));
+  let dmg = Math.max(1, Math.floor(base * mult + 1e-6));
+  if (v.vest > 0) { const cut = Math.min(v.vest, Math.floor(dmg / 2)); v.vest -= cut; dmg -= cut; }
   v.hp = Math.max(0, v.hp - dmg);
   if (a) {
     v.lastHitBy = a.id;
@@ -691,8 +873,9 @@ export function respawn(p: Player, x: number, y: number, z: number, yaw: number)
   p.grounded = true;
   p.invuln = C.RESPAWN_INVULN_TICKS;
   p.move = null; p.comboIdx = 0; p.comboQueued = false; p.hitMask = 0; p.juggled = false;
-  p.grabbing = -1; p.grabbedBy = -1; p.grabTarget = -1; p.mash = 0; p.holding = -1;
+  p.grabbing = -1; p.grabbedBy = -1; p.grabTarget = -1; p.mash = 0; p.holding = -1; p.haste = 0; p.vest = 0;
+  p.burn = 0; p.slow = 0; p.bound = 0; p.open = 0; p.heat = 0; p.heatLeft = 0;
   p.cooldown = 0; p.ammo = ACCESSORIES[p.acc].ammo; p.reload = 0;
-  p.consecBy = -1; p.consecCount = 0;
+  p.consecBy = -1; p.consecCount = 0; p.airAtks = 0;
   setState(p, 'idle');
 }

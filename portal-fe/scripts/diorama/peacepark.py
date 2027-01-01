@@ -263,5 +263,5 @@ def riverhall():
             for x,w,rows_ in((-4.2,1.05,(4.6,)),(2.6,1.15,(3.4,)),(4.45,.68,(2.9,))): 
                 for z in rows_: write(g,f((x,Y0-.335,0),(1,0,0),(0,1,0),(0,0,1)),'임진각',lambda i:((i-1)*.24,z,0),.19,'white',t=.15,deep=.012)
         sans(g,f((-6.2,-15.4,.02),(1,0,0),(0,1,0),(0,0,1)),'IMJINGAK',1.78,.42,'beigepaint',gap=.10); box(g,(0,-15.4,-.02),(12.8,.9,.10),0,I['blackmetal'],.5); [box(g,(12.4+1.25*i,-13.2,.2),(.55,.45,.62),0,I['concrete'],.5) for i in range(9)]
-    F,N=both(make); return F,N,[pt('imjingakhall',9.,-10.4,7.1),pt('skydeck',-24.,-12.3,12.0),pt('forkcolumn',-16.,-11.2,7.2),pt('imjinletters',0,-15.7,1.)]
+    F,N=both(make); return F,N,[pt('imjingakhall',9.,-10.4,7.1),pt('roofsteps',-24.,-12.3,12.0),pt('forkcolumn',-16.,-11.2,7.2),pt('imjinletters',0,-15.7,1.)]
 MAKE={'peacebell':peacebell,'altar':altar,'riverhall':riverhall}

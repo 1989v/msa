@@ -3,3 +3,5 @@ node_modules/
 dist/
 *.log
 dist-games/
+fp/public/assets/
+fp/assets-raw/
