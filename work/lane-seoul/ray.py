@@ -6,15 +6,19 @@ from PIL import Image
 from parts import I
 out,mod,mk=sys.argv[1:4]; views=[v for v in sys.argv[4:] if ':' in v]; w,h=960,600
 A,B,_=getattr(importlib.import_module(mod),mk)(); Sc=A if 'far' in sys.argv else B; G=[]
-for m in Sc.m.values():
-    V=np.concatenate(m.v)
+def every():
+    for m in Sc.m.values(): yield m,np.eye(4)
+    for name,Q in Sc.inst.items():
+        for q in np.concatenate(Q): yield Sc.lib[name][1],q
+for m,W4 in every():
+    V=np.concatenate(m.v)@W4[:3,:3].T+W4[:3,3]
     for f,u,mt in zip(m.f,m.uv,m.mat):
         for k in range(1,len(f)-1): G.append((V[[f[0],f[k],f[k+1]]],np.asarray(u)[[0,k,k+1]],mt))
 T=np.array([a for a,_,_ in G]); U=np.array([b for _,b,_ in G]); K=np.array([c for _,_,c in G]); print(len(T),'triangles')
 mesh=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False); R=RayMeshIntersector(mesh)
 n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); ar=np.linalg.norm(n,axis=1); from scipy.spatial import cKDTree
 key=np.round(T.reshape(-1,3)*200).astype(np.int64); _,inv=np.unique(np.c_[key,np.repeat(K,3)],axis=0,return_inverse=True); inv=inv.ravel(); acc=np.zeros((inv.max()+1,3)); np.add.at(acc,inv,np.repeat(n,3,0)); acc/=np.maximum(np.linalg.norm(acc,axis=1),1e-9)[:,None]; N=acc[inv].reshape(-1,3,3); fn=n/np.maximum(ar,1e-9)[:,None]
-COL={I['alupanel']:(.62,.64,.67),I['lawn']:(.35,.45,.2),I['duskglass']:(.12,.16,.2),I['duskglass']:(.12,.16,.2),I['water']:(.25,.38,.4),I['wetsand']:(.62,.42,.3),I['resingravel']:(.75,.6,.5),I['paleslab']:(.62,.61,.58),I['slabmosaic']:(.5,.5,.52),I['goldsand']:(.7,.55,.35),I['pavecast']:(.55,.55,.55),I['parkblock']:(.5,.5,.52),I['seongdol']:(.66,.58,.46),I['courtpave']:(.6,.58,.55),I['cleanwhite']:(.9,.9,.9)}; col=np.array([COL.get(k,(.66,.64,.6)) for k in K]); sun=np.array([-.5,-.55,.67]); sun/=np.linalg.norm(sun); ims=[]
+COL={I['pearlglass']:(.45,.55,.62),I['finslot']:(.55,.57,.58),I['cleanwhite']:(.85,.86,.85),I['stonewhite']:(.9,.9,.88),I['zincwhite']:(.84,.85,.85),I['postdark']:(.2,.2,.2),I['alupanel']:(.62,.64,.67),I['lawn']:(.35,.45,.2),I['duskglass']:(.12,.16,.2),I['duskglass']:(.12,.16,.2),I['water']:(.25,.38,.4),I['wetsand']:(.62,.42,.3),I['resingravel']:(.75,.6,.5),I['paleslab']:(.62,.61,.58),I['slabmosaic']:(.5,.5,.52),I['goldsand']:(.7,.55,.35),I['pavecast']:(.55,.55,.55),I['parkblock']:(.5,.5,.52),I['seongdol']:(.66,.58,.46),I['courtpave']:(.6,.58,.55),I['cleanwhite']:(.9,.9,.9)}; col=np.array([COL.get(k,(.66,.64,.6)) for k in K]); sun=np.array([-.5,-.55,.67]); sun/=np.linalg.norm(sun); ims=[]
 for v in views:
     e,t,fov=v.split(':'); e=np.array([float(x) for x in e.split(',')]); t=np.array([float(x) for x in t.split(',')]); f=t-e; f/=np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); u=np.cross(r,f); k=np.tan(np.radians(float(fov))/2)
     X,Y=np.meshgrid((np.arange(w)+.5)/w*2-1,1-(np.arange(h)+.5)/h*2); D=(f+X[...,None]*k*w/h*r+Y[...,None]*k*u).reshape(-1,3); D/=np.linalg.norm(D,axis=1)[:,None]; O=np.repeat(e[None],len(D),0)
