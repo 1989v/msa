@@ -6,7 +6,7 @@ import type { DrillData } from '../TechDrillPage';
 afterEach(cleanup);
 const concept = (name: string, description = '') => ({ name, description, kind: 'concept' });
 function fixture() {
-  const data: DrillData = { root: 'root', updated: '', sourceHash: '', gitSha: '', diagrams: {}, concepts: {
+  const data: DrillData = { root: 'root', updated: '', sourceHash: '', diagrams: {}, concepts: {
     root: concept('검색 시스템'), description: concept('문서 저장', 'Redis 캐시 설명'), contains: concept('분산 Redis 관리'), prefix: concept('Redis 캐시'), exact: concept('Redis'), parent: concept('저장 계층'), unreachable: concept('Redis 비공개'),
   } };
   const paths = new Map(Object.keys(data.concepts).filter((id) => id !== 'unreachable').map((id) => [id, id === 'root' ? [] : [{ owner: 'root', id }]]));

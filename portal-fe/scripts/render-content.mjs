@@ -2,7 +2,7 @@ import { generatePublications } from './game-publication.mjs';
 // 레포 안 원본을 빌드 때 페이지 데이터로 굽는다. 마크다운의 mermaid 펜스는 fencesvg 로 SVG 가 된다.
 //
 // 실행: node scripts/render-content.mjs
-//   src/content/drill/<domain>.json    → src/pages/tech/generated/<domain>-drill.json (tech 드릴다운 — 모양 검사 + 빌드 커밋)
+//   src/content/drill/<domain>.json    → src/pages/tech/generated/<domain>-drill.json (tech 드릴다운 — 모양 검사 + 원본 해시)
 //   src/content/guides/{slug}.md       → src/pages/place/generated/guides/{slug}.json (편집 페이지 — 본문·머리말·parts)
 //   생성물은 커밋하지 않는다(.gitignore). 그래서 build·dev·Dockerfile·CI·커밋 훅이 tsc 보다 먼저 이걸 돌린다.
 //   API 는 부르지 않는다 — 편집 페이지의 관광지 카드는 프리렌더(prerender-seo.mjs)와 SPA 가 채운다.
@@ -76,7 +76,7 @@ function fail(reason) {
 
 /**
  * @param {string} markdown
- * @param {{ idPrefix: string, gitSha?: string }} opts  gitSha 는 main 이 JSON 에 찍는다(본문에는 안 쓴다)
+ * @param {{ idPrefix: string }} opts
  * @returns {{ html: string, headings: Array<{ level: number, id: string, text: string }>, warnings: string[] }}
  */
 export function renderContent(markdown, { idPrefix }) {
@@ -322,7 +322,6 @@ async function main() {
 }
 
 async function renderTechDrill() {
-  const gitSha = process.env.GIT_SHA ?? 'dev';
   for (const { domain } of DRILL_PAGES) {
     const text = await readFile(DRILL_SOURCE(domain), 'utf8');
     const drill = JSON.parse(text);
@@ -330,7 +329,7 @@ async function renderTechDrill() {
     const sourceHash = createHash('sha256').update(text).digest('hex').slice(0, 12);
     const out = DRILL_OUTPUT(domain);
     await mkdir(dirname(out), { recursive: true });
-    await writeFile(out, `${JSON.stringify({ ...drill, sourceHash, gitSha })}\n`);
+    await writeFile(out, `${JSON.stringify({ ...drill, sourceHash })}\n`);
     console.log(`[render-content] ${out} — 개념 ${Object.keys(drill.concepts).length}개, 그림 ${Object.keys(drill.diagrams).length}장`);
   }
 }

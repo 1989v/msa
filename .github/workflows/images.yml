@@ -445,10 +445,13 @@ jobs:
               BUILD_ARGS+=(--build-arg "GAME_FIRST_PUBLICATIONS=$GAME_FIRST_PUBLICATIONS")
             fi
             # 직전 이미지의 해시 자산을 컨텍스트에 풀어 둔다 — Dockerfile 이 최근 릴리스 몫만 합친다
-            # (portal-fe/scripts/retain-assets.mjs). 직전 = 지금 배포된 태그(이 커밋의 매니페스트).
+            # (portal-fe/scripts/retain-assets.mjs). 직전 = 지금 배포된 태그(최신 main 의 매니페스트).
+            # 이 커밋의 매니페스트를 보면 앞 배포가 도는 사이 올린 커밋은 그 앞 배포를 건너뛴다.
             # 못 받아도 빌드는 진행한다 — 옛 자산이 없을 뿐 새 이미지는 온전하다.
             if [[ "$svc" == "portal-fe" ]]; then
-              PREV_TAG=$(awk '/name: commerce\/portal-fe$/{f=1} f&&/newTag:/{print $2; exit}' k8s/overlays/oci-arm/kustomization.yaml)
+              # 숫자로 읽히는 번호(5435760, 48079e9)는 YAML 이 따옴표를 붙여 적는다 — 떼지 않으면 없는 태그가 된다.
+              git fetch --quiet origin main
+              PREV_TAG=$(git show FETCH_HEAD:k8s/overlays/oci-arm/kustomization.yaml | awk '/name: commerce\/portal-fe$/{f=1} f&&/newTag:/{gsub(/"/, "", $2); print $2; f=0}')
               rm -rf "$ctx/.prev-release" && mkdir -p "$ctx/.prev-release"
               if [[ -n "$PREV_TAG" ]] && docker pull -q --platform linux/arm64 "$REGISTRY/portal-fe:$PREV_TAG" >/dev/null; then
                 cid=$(docker create --platform linux/arm64 "$REGISTRY/portal-fe:$PREV_TAG")

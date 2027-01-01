@@ -66,7 +66,7 @@ private fun beginPlay(seed: Int, mode: String) {
     inputs.clear()
     pending = null
     startedAtMs = window.asDynamic().performance.now() as Double
-    status("$mode 시작! (seed=$seed)")
+    status("$mode 시작!")
     draw(state!!)
     // setInterval/clearInterval 은 외부 시그니처 편차 회피로 dynamic 호출.
     timer = window.asDynamic().setInterval({ onTick() }, TICK_MS) as Int
@@ -117,13 +117,19 @@ private fun submit(score: Int) {
     httpPost("$API/scores", JSON.stringify(req)).then { r -> r.json() }.then { res ->
         val d = res.data
         if (res.success == true && d.accepted == true) {
-            status("제출됨 — 점수 ${d.score}, 검증 ${d.verification}, 전체순위 ${d.allTimeRank}")
+            status("기록을 보냈습니다 — 점수 ${d.score}, 전체 ${d.allTimeRank}위")
         } else {
             status("거부됨 — ${d?.reason ?: res.error?.message ?: "unknown"}")
         }
         loadLeaderboard()
         null
     }
+}
+
+private fun statusLabel(status: String): String = when (status) {
+    "CONFIRMED" -> "확정"
+    "REJECTED" -> "무효"
+    else -> "확인 중"
 }
 
 private fun loadLeaderboard() {
@@ -134,7 +140,7 @@ private fun loadLeaderboard() {
         val sb = StringBuilder("<table><tr><th>#</th><th>닉네임</th><th>점수</th><th>상태</th></tr>")
         for (i in 0 until (rows.length as Int)) {
             val r = rows[i]
-            sb.append("<tr><td>${r.rank}</td><td>${escape(r.nickname as String)}</td><td>${r.score}</td><td>${r.status}</td></tr>")
+            sb.append("<tr><td>${r.rank}</td><td>${escape(r.nickname as String)}</td><td>${r.score}</td><td>${statusLabel(r.status as String)}</td></tr>")
         }
         sb.append("</table>")
         box.innerHTML = sb.toString()
