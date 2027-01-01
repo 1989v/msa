@@ -8,6 +8,4 @@ put('ct-hillgate','hill_gate',(148.0,6.2),180.,'선린문',r=8)
 put('ct-dragongate','dragon_gate',(-26.,-262.),-120.,'인화문',r=8)
 R=dict(name='인천 차이나타운',origin=dict(lat=37.4757,lon=126.6188),zones=[[[-60,-20],[-20,-22],[-20,-60],[-60,-60]]],style='sa',soil=False,face=0,works=W)
 json.dump(R,open('regions/chinatown.json','w'),ensure_ascii=False,indent=1)
-L=json.load(open('landmarks.json')); L2=[l for l in L if l['id']!='chinatown-gate']
-if len(L2)<len(L): json.dump(L2,open('landmarks.json','w'),ensure_ascii=False,indent=1)
 json.dump(dict(main='ct-gate',dist=70,hill=True,hour=10),open('sites/tour-264512.json','w'),ensure_ascii=False,indent=1)
