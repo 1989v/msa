@@ -1,6 +1,7 @@
 # 경주·경상 갈래
 - 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (d884051b3, `gw/f5/compare.jpg`) · 간절곶 128022 등대 · 언덕 배치 (`gg/f3/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (2b8391987, `ss/b8/compare.jpg`) · 사유원 2815446 (8b32231aa, `sy/d7/cmpA.jpg` `cmpB.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`) · 사천바다케이블카 2606216 (3e1a3afe0, `sc/b8/compare.jpg`)
 - 다음: 우포늪 126737 (주왕산 126020 은 c8f659265, 총괄 확인 대기, `jw/b20s/compare.jpg`)
+- 우포늪 126737 진행 중(합침 커밋 75a732412, 아직 안 올림): 반경을 500 → 1100 m 로 넓히고 `extract1.py` 로 지도 자료를 다시 뽑음(`tours/tour-126737.json`, 옛것은 `up/old.tour.json`). 물가 선은 위성 사진 `up/sat/{nw,ne,sw,se}.png`(50 m 눈금, `up/zoom.py`)를 눈으로 읽어 적음. 사진은 `up/c`(위키미디어) · `up/w`(기사, 출처 `up/src.txt`) 보기만. 만드는 순서: `up/up.py`(땅 높이 · 자리) + `marsh.py`(물풀 수면, 갈대밭, 왕버들, 전망대, 제방, 배, 새 관찰소, 징검다리, 이름돌, 흰 밧줄 난간). 새 재질 `weedwater` 25/4
 - lane/all 합침 ef6915273: 재질 rosestone → rosepanel, 벽 셰이더 번호 31~35(boardcast · weathersteel · millsteel · wetashlar · shadenet)
 - 사유원에서 더한 재질: newpine · maplesprig · sunpine · fairface
 - 재질은 목록 맨 끝에만 더한다. breaker · tidestone · bayglass (id 374~376), buffcrag (377), brownrail (378), boardcast · weathersteel · millsteel · wetashlar (379~382) · shadenet · mintglass · terracotta · rosestone · roofpaint · tarpblue (383~388)
