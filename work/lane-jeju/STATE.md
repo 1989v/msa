@@ -55,6 +55,10 @@
   - 어린 소나무는 `saplings.py`(make `regrowth`), 자리는 `gen_sc.py`. 공용 나무 `needleleaved` 는 가까이에서 넓은잎처럼 보여 `clear` 로 비웠다
   - 새 재질: duskpond(KIND 25, VARIANT 5), youngpine(KIND 36, VARIANT 6), 색만 있는 pineshoot, shoottip, pinestem
   - 전망대 유리 점무늬는 화면이 덜 쌓였을 때 찍은 탓이다. 같은 팩을 다시 찍으면 잡음이 25.4 에서 18.3 으로 돌아온다
+- 태화강 첫 화면 속도를 낮췄다. 전후 시트 `th-25/home-pair.jpg`, `th-25/s1~s3.jpg`(왼쪽 전은 th-23)
+  - 시간은 거의 대나무 잎을 덧칠하는 데 쓰인다. 배경을 전부 꺼도 15% 만 줄고, 첫 구간(lane-2)의 대나무를 거리 세 묶음으로 나눠 가까운 것부터 그리면 그림이 그대로인 채 14% 가 준다(`nearfirst`). 대숲 전체(grove-0)를 묶음으로 나누면 오히려 15% 느려진다
+  - 다른 세션이 그래픽을 쓰면 비율이 1.5 에서 1.8 까지 흔들린다. 바꾼 것의 효과는 한 화면 안에서 켜고 끄며 짝지어 잰다(`ringtest2.js` 를 PRE 로)
+  - 굽기 `bake-th.sh <폴더>`, 사진만 `shoot-th.sh <폴더>`, 전후 시트 `thcmp.py <전> <후>`. 명령에 zsh 의 파일 줄 나누기 문법을 쓰면 승인을 기다리며 멈춘다. bash 스크립트로 만들어 부른다
 - 보류(사용자 결정: 주요 관광지까지만): 인사동 264353, 홍대 781031. 인사동에서 하던 것은 `later-insadong/` 과 git stash `On lane/jeju: insadong` 에 있다
 - 인사동 tour-264353 자료(보류). 사진 80장 `ref/is/`(출처 `ref/is.log`, `ref/is2.log`, 모음 `ref/is-m1~5.jpg`). 길을 걸으며 찍은 m01~m15(2025년, 촬영 좌표 있음), o1~o21(2020년), 쌈지길 안마당 s*, y*
   - 길의 거리 눈금과 양옆 건물 목록은 `is_lib.py`(s = 안국동 쪽 끝에서 잰 m, E = 남쪽으로 걸을 때 왼쪽). 가게 자리는 `osm_is.json`

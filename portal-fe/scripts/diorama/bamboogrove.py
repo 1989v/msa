@@ -89,9 +89,14 @@ def duffbed(g,w,u0,u1,half,deep,lite,ring=None):
             for j in range(6): v=min(o[j],lim+.25*j); P[i,j]=w.at(u,s*v,h[j]); V[i,j]=(0,k[j] if o[j]<=lim else .25)
         grid(g,P,I['bamboolitter'],V,smooth=True,flip=s>0)
     if not lite: V=np.linspace(-half-.1,half+.1,7); P=np.array([[w.at(u,v,.056+.05*(1-(v/half)**2)) for v in V] for u in U]); grid(g,P,I['bamboolitter'],np.stack([np.zeros((len(U),7)),np.repeat((.16+.26*(np.abs(V)/half)**3)[None],len(U),0)],2),smooth=True,flip=True)
-def nearfirst(S,eye):
-    """lists the plants from the opening view outwards: those in front are drawn first and hide the rest"""
-    for k,v in S.inst.items() if eye else (): q=np.concatenate(v); S.inst[k]=[q[np.argsort(np.hypot(q[:,0,3]-eye[0],q[:,1,3]-eye[1]),kind='stable')]]
+def nearfirst(S,eye,rings=()):
+    """lists the plants from the opening view outwards: those in front are drawn first and hide the rest. rings: distances at which every kind of plant is split into meshes of its own, so that all that is near comes before all that is far"""
+    if not eye: return S
+    for k,v in list(S.inst.items()):
+        q=np.concatenate(v); d=np.hypot(q[:,0,3]-eye[0],q[:,1,3]-eye[1]); o=np.argsort(d,kind='stable'); q,d=q[o],d[o]; S.inst.pop(k)
+        for i,(a,b) in enumerate(zip((0,*rings),(*rings,np.inf))):
+            w=(d>=a)&(d<b); n=f'{k}r{i}' if rings else k
+            if w.any(): S.lib[n]=S.lib[k]; S.inst[n]=[q[w]]
     return S
 def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None,eye=None,**kw): return nearfirst(grove(ring,z,lanes,step,seed,h,**kw),eye),None,([pt('bamboogrove',*name)] if name else [])
 def fenceunit(m,R):
@@ -149,7 +154,7 @@ def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),av
         else: S.put(f'bambn{v_}' if e<half+2.1 else f'bambl{R.integers(4)}',[T((c[0],c[1],c[2]-.05),rz=a,s=(s,s,s))])
     return S
 def lane_(line,u0,u1,half=1.55,deep=12.,ring=None,seed=5,ends=(0,0),avoid=(),label=True,eye=None):
-    w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),nearfirst(lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),eye),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
+    w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),nearfirst(lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),eye,(14.,32.)),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
 # ------------------------------------------------------------------ flowers
 def mumlib(S,lite):
     """a metre of a mounded row of chrysanthemums: a dark leafy mound all but hidden by small flowers"""
