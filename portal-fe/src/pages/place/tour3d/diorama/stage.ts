@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TREES, loadDiorama, type Diorama, type DioramaUrls } from './scene';
 import { relayGestures } from './gestures';
-import { Mirror } from './mirror';
+import { Mirror, Surroundings } from './mirror';
 import { EXPOSURES, Refiner } from './refine';
 
 export interface ScreenPoint { x: number; y: number; shown: boolean }
@@ -33,6 +33,8 @@ export class Stage {
   private readonly refiner: Refiner;
   private refining = 0;
   private readonly mirror: Mirror;
+  /** Left out on a small device: making its programs holds the page up once. */
+  private readonly surroundings: Surroundings | null;
   private drawn = 0;
   private prepared: Promise<unknown> | null = null;
   private flight: { from: THREE.Vector3; to: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; rise: number } | null = null;
@@ -70,6 +72,7 @@ export class Stage {
     this.scene.add(diorama.root);
     this.refiner = new Refiner(renderer, diorama, options.small ? EXPOSURES.small : EXPOSURES.large);
     this.mirror = new Mirror(renderer, diorama);
+    this.surroundings = options.small ? null : new Surroundings(renderer, diorama, 512);
     this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, zoomToCursor: true, minDistance: CLOSEST, maxDistance: diorama.radius * 3, maxPolarAngle: Math.PI * 0.56, screenSpacePanning: true });
     this.camera.position.copy(eye);
@@ -112,7 +115,7 @@ export class Stage {
     if (!this.disposed && !this.frame) this.frame = requestAnimationFrame((now) => this.draw(now));
   }
 
-  setTime(season: number, hour: number) { this.diorama.setTime(season, hour); this.changed(); }
+  setTime(season: number, hour: number) { this.diorama.setTime(season, hour); this.surroundings?.stale(); this.changed(); }
 
   /** Moves to a building: in front of it, from the side the map maker found free of trees and roofs, filling most of the view. */
   visit(i: number) {
@@ -212,7 +215,10 @@ export class Stage {
     this.anchor();
     this.options.onFrame(this);
     await this.prepare();
-    if (depth.fresh && !this.frame) this.mirror.draw(this.scene, this.camera, 0.6);
+    if (depth.fresh && !this.frame) {
+      this.surroundings?.draw(this.scene, this.camera, this.surface(this.width / 2, this.height / 2) ?? this.controls.target);
+      this.mirror.draw(this.scene, this.camera, 0.6);
+    }
     if (depth.fresh && !this.frame) { this.last = performance.now(); this.refining = requestAnimationFrame((now) => this.refine(now)); }
   }
 
@@ -347,6 +353,7 @@ export class Stage {
     window.clearTimeout(this.settle);
     this.refiner.dispose();
     this.mirror.dispose();
+    this.surroundings?.dispose();
     this.stop.forEach((stop) => stop());
     this.controls.dispose();
     this.diorama.dispose();

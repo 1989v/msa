@@ -1,0 +1,11 @@
+from nmk_more import *
+print('jamb depth f',at('f',(247,780),x=u['xa']),at('f',(152,1232),x=u['xa']))
+print('west glass front corner, top, e/f',two('e',(1008,472),'f',(330,792)))
+print('west glass front corner, low, e/f',two('e',(1020,920),'f',(300,1060)))
+print('west glass back corner top e/f',two('e',(1663,664),'f',(797,957)),'low',two('e',(1672,830),'f',(797,1055)))
+print('glass cut front e/f',two('e',(1275,768),'f',(510,998)))
+print('soffit canopy e/f',two('e',(1045,918),'f',(305,1078)))
+g=at('e',(1008,472),y=6.2); print('e corner on y=6.2',g)
+for nm,px in(('steps top l',(207,877)),('steps top r',(755,877)),('steps foot l',(205,970)),('steps foot r',(805,967)),('screen top l',(0,833)),('screen top r',(200,835)),('screen bot r',(190,898))): print(nm,'i y=35',at('i',px,y=35),'y=45',at('i',px,y=45))
+for nm,px in(('foot l',(852,1232)),('foot r',(1376,1240)),('top r',(1372,1147)),('top l',(1015,1152)),('rail top l',(930,1122))): print('steps',nm,'f y=35',at('f',px,y=35),'y=45',at('f',px,y=45))
+for nm,n,px in(('box top r c','c',(487,826)),('box bot r c','c',(487,953)),('box top r i','i',(1142,840)),('box bot r i','i',(1142,957)),('box top l i','i',(752,875)),('door l i','i',(862,912)),('door top r i','i',(1115,900)),('door top r c','c',(452,891))): print(nm,[at(n,px,y=v).tolist() for v in(8,10,12,16)])
