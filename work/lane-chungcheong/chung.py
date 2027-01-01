@@ -1000,8 +1000,9 @@ def sejong():
     hall=Polygon(bd[W+'468773532']).minimum_rotated_rectangle; q=np.array(hall.exterior.coords)[:-1]; e=q[1]-q[0] if np.linalg.norm(q[1]-q[0])>np.linalg.norm(q[2]-q[1]) else q[2]-q[1]; e=e if e[0]>0 else -e; hall_c=q.mean(0); hall_l=float(np.linalg.norm(e)); hall_w=float(hall.area/hall_l); hall_a=float(np.degrees(np.arctan2(e[1],e[0]))); print('hall',hall_c.round(1),round(hall_l,1),round(hall_w,1),round(hall_a,1))
     press=Polygon(bd[W+'468781835']).minimum_rotated_rectangle; q=np.array(press.exterior.coords)[:-1]; e=q[1]-q[0] if np.linalg.norm(q[1]-q[0])>np.linalg.norm(q[2]-q[1]) else q[2]-q[1]; e=e if e[0]>0 else -e; pr_c=q.mean(0); pr_l=float(np.linalg.norm(e)); pr_w=float(press.area/pr_l); pr_a=float(np.degrees(np.arctan2(e[1],e[0]))); print('press',pr_c.round(1),round(pr_l,1),round(pr_w,1),round(pr_a,1))
     lib=Polygon([(-177.3,33.2),(-122,11.5),(-152.3,-64.8),(-207.6,-43.2)]); arch=unary_union([Polygon(bd[W+k]).buffer(0) for k in('1276161808','1276161809')]); beach=Polygon([(262,-264),(281,-247),(340,-222),(385,-203),(411,-189),(414,-200),(396,-212),(345,-236),(300,-256),(268,-270)]); pins=[]; SH,IS=-6.65,-6.75; from shapely.geometry import box as rect; basin=Polygon(lake.exterior).intersection(rect(-447,-447,447,447)).buffer(-1.5).buffer(3.).buffer(-1.5); basin=max(getattr(basin,'geoms',[basin]),key=lambda v:v.area).simplify(.12); basin=Polygon(basin.exterior); rim=basin.exterior; L0,A0,H0,Q0=4.6,.9,6.2,1.8
-    ca_,sa_=np.cos(np.radians(68.6)),np.sin(np.radians(68.6)); book=lambda q:[(ca_*a-sa_*b-164.8,sa_*a+ca_*b-15.8) for a,b in q]; yard_=Polygon(book([(-66,0),(-22,0),(-22,-46),(-32,-58),(-52,-74),(-74,-74),(-66,-30)]))
-    pad=Polygon([(-154.7,-358),(-152.4,-344.7),(-141.8,-328),(-128,-321),(-110,-322),(-98.5,-319),(-91.6,-326.4),(-85.6,-334),(-87.8,-343),(-91.6,-350.8),(-95.4,-363),(-111.4,-372),(-137,-372.8),(-151,-367.5)]); PADZ=-1.6
+    from scipy.interpolate import CubicSpline
+    ca_,sa_=np.cos(np.radians(68.6)),np.sin(np.radians(68.6)); book=lambda q:[(ca_*a-sa_*b-164.8,sa_*a+ca_*b-15.8) for a,b in q]; yard_=Polygon(book([(-66,0),(52,0),(54,-52),(20,-60),(-32,-62),(-52,-74),(-74,-74),(-66,-30)])); curvy=lambda q,n=10:(lambda a:Polygon(CubicSpline(np.r_[0,np.cumsum(np.linalg.norm(np.diff(a,axis=0),axis=1))],a,bc_type='periodic')(np.linspace(0,np.linalg.norm(np.diff(a,axis=0),axis=1).sum(),n*len(a))[:-1])).buffer(0))(np.array(list(q)+[q[0]],float))
+    pad=curvy([(-154.7,-358),(-152.4,-344.7),(-141.8,-328),(-128,-321),(-110,-322),(-98.5,-319),(-91.6,-326.4),(-85.6,-334),(-87.8,-343),(-91.6,-350.8),(-95.4,-363),(-111.4,-372),(-137,-372.8),(-151,-367.5)]); PADZ=-1.6
     for x in ax:
         for y in ax:
             p=Point(x,y); h=float(dem.at(x,y)); r=np.hypot(x-C[0],y-C[1]); a=np.degrees(np.arctan2(y-C[1],x-C[0]))%360
@@ -1014,7 +1015,7 @@ def sejong():
             elif r<64 and 100<a<232: z=-2.5+max(0,(r-28)/7.25)*.55
             elif r<30: z=-2.5
             elif lib.buffer(9).contains(p) or yard_.buffer(7).contains(p): z=L0
-            elif pad.buffer(9).contains(p): z=PADZ
+            elif pad.buffer(16).contains(p): z=PADZ
             elif arch.buffer(8).contains(p): z=A0
             elif hall.buffer(6).contains(p): z=H0
             elif press.buffer(6).contains(p): z=Q0
@@ -1055,18 +1056,21 @@ def sejong():
                 for w in cut(v.intersection(rect(a,y0-1,b,y1+1))): out+=flat(w,m,**k) if not w.interiors else holed(w,m,**k)
         return out
     beds=holed(pale,'pavewash')+holed(red,'redpave')+holed(pl,'pavecast',up=.08)+holed(pier,'pavecast',up=.08)+holed(boule,'pavewash',up=.10)+flat(beach,'sand',up=.12)+flat(sandy.buffer(1.),'sand',up=.08)+holed(green.buffer(1.).difference(green.buffer(-5.5)),'pavewash',up=.10)
-    white='palegranite'; beds+=holed(meadow,'lawn',up=.06)+holed(oval.buffer(-1.),'lawn',up=.06)+holed(avenue.difference(unary_union([strips,quayside])),'pavecast',up=.09)+holed(track.difference(strips),'redpave',up=.10)+holed(strips,'redpave',up=.11)+holed(inner.difference(unary_union([shore,quayside])),'resingravel',up=.10)+holed(walk_.difference(unary_union([quayside,avenue])),'pavewash',up=.10)+holed(unary_union([shore,quayside]).difference(unary_union([pl,avenue.buffer(.05)])),white,up=.12)+flat(Point(1.8,-346).buffer(7.5),'sand',up=.12)
+    white='palegranite'; beds+=holed(meadow,'lawn',up=.06)+holed(oval.buffer(-1.),'lawn',up=.06)+holed(avenue.difference(unary_union([strips,quayside])),'pavewash',up=.09)+holed(track.difference(strips),'redpave',up=.10)+holed(strips,'redpave',up=.11)+holed(inner.difference(unary_union([shore,quayside])),'resingravel',up=.10)+holed(walk_.difference(unary_union([quayside,avenue])),'pavewash',up=.10)+holed(unary_union([shore,quayside]).difference(unary_union([pl,avenue.buffer(.05)])),white,up=.12)+flat(Point(1.8,-346).buffer(7.5),'sand',up=.12)
     for q_,w in(([(-31.5,-187),(-29.8,-255)],2.2),([(-13.4,-182),(-15.8,-258)],3.),([(-46,-205),(-33,-206)],1.6),([(-31,-222),(8,-222)],2.)): beds+=flat(LineString(q_).buffer(w,cap_style=2),'soil',up=.10)   # the cross of an old landing ground in the grass
     beds+=flat(chequer.difference(avenue),'darkgranite',up=.10); e1=np.array([np.cos(np.radians(-21)),np.sin(np.radians(-21))]); e2=np.array([-e1[1],e1[0]])
     for a in range(-6,7):
         for b_ in range(-6,7):
             m=np.array((-83.,-296.))+e1*a*6.7+e2*b_*6.7; beds+=[v for v in flat(Polygon([m+e1*x_*3.05+e2*y_*3.05 for x_,y_ in((-1,-1),(1,-1),(1,1),(-1,1))]).intersection(chequer.difference(avenue)),white,up=.14)]
-    soft=lambda q,a=4.:Polygon(q).buffer(-a*.5).buffer(a).buffer(-a*.5); deep=soft([(-152.4,-358),(-150,-346),(-140,-331),(-126.6,-324),(-116,-325),(-110,-329.5),(-107,-338.6),(-98.5,-347),(-96,-353.8),(-98.5,-363),(-111.4,-367.5),(-132.7,-368),(-148,-366)]); isle=soft([(-126,-327),(-116,-329),(-113,-336),(-117,-342),(-121,-345),(-121,-351),(-127,-351),(-131,-344),(-139,-341),(-138,-335),(-131,-333)],3.); ring_c=Point(-95.4,-335.6)
-    beds+=flat(pad,'ocherbrick',up=.14)+flat(deep,'skypaint',up=.18)+holed(isle.buffer(3.),'azurecloth',up=.20)+flat(isle,'lawn',up=.22)   # play ground of coloured rubber
-    for (x,y),r0,r1,m in(((-105.,-354.5),7.,4.6,'lawn'),((-118.,-361.5),5.8,3.9,'hothouse')): beds+=flat(Point(x,y).buffer(r0).intersection(deep.buffer(1)),'azurecloth',up=.205)+flat(Point(x,y).buffer(r1),m,up=.225)
+    deep=curvy([(-152.4,-358),(-150,-346),(-140,-331),(-126.6,-324),(-116,-325),(-110,-329.5),(-107,-338.6),(-98.5,-347),(-96,-353.8),(-98.5,-363),(-111.4,-367.5),(-132.7,-368),(-148,-366)]); isle=curvy([(-126,-327),(-116,-329),(-113,-336),(-117,-342),(-121,-345),(-121,-351),(-127,-351),(-131,-344),(-139,-341),(-138,-335),(-131,-333)]); ring_c=Point(-95.4,-335.6)
+    beds+=flat(pad,'tanpave',up=.14)+flat(deep,'rubberblue',up=.18)+holed(isle.buffer(3.),'rubbernavy',up=.20)+flat(isle,'lawn',up=.22)   # play ground of coloured rubber
+    for (x,y),r0,r1,m in(((-105.,-354.5),8.,5.2,'lawn'),((-118.,-361.5),6.3,4.3,'hothouse')): beds+=flat(Point(x,y).buffer(r0).intersection(deep.buffer(1)),'rubbernavy',up=.205)+flat(Point(x,y).buffer(r1),m,up=.225)
     for x,y,r0,m in((-145.,-349.,2.6,'sunsetpaint'),(-141.,-352.5,1.7,'orangered'),(-147.,-353.,1.4,'hothouse'),(-112.,-345.,1.5,'hothouse'),(-116.,-351.,2.1,'hothouse'),(-126.,-357.,1.8,'hothouse'),(-137.,-361.,2.2,'sunsetpaint'),(-131.,-364.,1.3,'yellow'),(-108.,-364.,1.2,'yellow')): beds+=flat(Point(x,y).buffer(r0),m,up=.22)
-    for n,(r0,m) in enumerate(((9.6,'redpave'),(7.2,white),(5.9,'greypaver'),(4.7,white),(3.5,'greypaver'),(2.3,white),(1.1,'greypaver'))): beds+=flat(ring_c.buffer(r0),m,up=.16+.014*n)   # round floor beside it
+    for n,(r0,m) in enumerate(((12.,'redpave'),(10.9,'tanpave'),(8.9,'redpave'),(8.,white),(6.3,'parkblock'),(5.5,white),(4.1,'parkblock'),(3.3,white),(1.6,'parkblock'),(.9,white))): beds+=flat(ring_c.buffer(r0),m,up=.16+.014*n)   # round floor beside it
     W_('play','','play_yard',(-120.,-345.),PADZ+.16,far=dict(r=40))
+    court_=Polygon(book([(-52,30.5),(48,30.5),(50,8),(58,8),(58,50),(-52,50)])); beds+=holed(court_,'pavecast',up=.09)   # paved court of the library's entrance, with darker bands across it
+    for x_ in range(-46,58,7): beds+=flat(Polygon(book([(x_,31),(x_+1.5,31),(x_+1.5,50),(x_,50)])).intersection(court_),'pavewash',up=.10)
+    for a_,b_ in((52.,36.),(52.,33.6),(52.,31.2)): x_,y_=book([(a_,b_)])[0]; W_(f'flag{int(b_)}','','flag_mast',(round(x_,1),round(y_,1)),L0,far=dict(r=3))
     for o,(ux,uy) in((0,(.86,.51)),(1,(-.51,.86))):   # 광장 바닥의 줄눈
         for s in np.arange(-130,131,6.5): m=np.array((95.,-30.))+np.array([-uy,ux])*s; l=LineString([m-np.array([ux,uy])*150,m+np.array([ux,uy])*150]).buffer(.17,cap_style=2).intersection(pl.buffer(-2.2)); beds+=[v for v in flat(l,'greypaver',up=.10)]
     u=np.array([.914,.407]); n_=np.array([-u[1],u[0]])
@@ -1075,7 +1079,7 @@ def sejong():
     crescent=Polygon([(47,-3),(62,-20),(90,-30),(105,-32),(122,-27),(133,-17),(135,-8),(125,-9),(100,-6),(75,2),(62,11)]); strip=Polygon([(37,-59),(46,-42),(60,-48),(70,-60),(74,-87),(60,-80)]); tri_=Polygon([(144,-27),(178,-39),(177,-44),(146,-56)]); beds+=flat(crescent,'darkgranite',up=.11)+flat(strip,'darkgranite',up=.11)+flat(tri_,'lawn',up=.25)+flat(Point(90,-67).buffer(13.5),'lawn',up=.25)
     grove_=Polygon([(228,-326),(238,-330),(246,-345),(243,-356),(226,-362),(222,-352),(232,-342)]); beds+=flat(grove_,'lawn',up=.2)
     # 나무
-    rng=np.random.default_rng(2013); tr=[]; busy=unary_union([new_.buffer(.9),yard_.buffer(1.),pale.buffer(.9),red.buffer(.9),boule.buffer(.8),beach.buffer(1),lib.buffer(4),arch.buffer(4),hall.buffer(4),lake.buffer(1.2),press.buffer(4),pl.buffer(1),*[Polygon(b).buffer(3) for b in bd.values()]])
+    rng=np.random.default_rng(2013); tr=[]; busy=unary_union([new_.buffer(.9),court_.buffer(.5),yard_.buffer(1.),meadow,oval,pale.buffer(.9),red.buffer(.9),boule.buffer(.8),beach.buffer(1),lib.buffer(4),arch.buffer(4),hall.buffer(4),lake.buffer(1.2),press.buffer(4),pl.buffer(1),*[Polygon(b).buffer(3) for b in bd.values()]])
     def put(x,y,kind,k,gap): 
         if all(np.hypot(x-a,y-b)>gap for a,b,*_ in tr): tr.append([round(float(x),1),round(float(y),1),kind,round(float(k*(1.42 if kind=='broadleaved' else 1.2)),2)]); return True
     def grove(n,P_,k0,k1,gap,kind='broadleaved',free=True):
@@ -1101,10 +1105,15 @@ def sejong():
             r_=l.buffer(2.6).exterior
             for s in np.arange(3,r_.length,gap):
                 c=r_.interpolate(s)
-                if not busy.contains(c) and sw.contains(c): put(c.x,c.y,'broadleaved',rng.uniform(.34,.52),5.5)
-    for q_,n,k_ in(([(-200,-190),(-122,-196),(-112,-262),(-136,-300),(-162,-330),(-176,-380),(-205,-400)],110,'broadleaved'),([(-128,-262),(-96,-268),(-108,-310),(-128,-314)],16,'needleleaved'),([(-160,-376),(-112,-380),(-134,-420),(-168,-430)],22,'broadleaved')): grove(n,Polygon(q_),.5,.85,5.5,k_)
-    for a,b_ in((-50,-29),(-46,-22.5),(-36,-36.6),(-29.5,-35.6),(-27,-33.5),(-28,-46),(-25,-50)): c=book([(a,b_)])[0]; tr.append([round(c[0],1),round(c[1],1),'broadleaved',.34])   # young trees of the library's forecourt
+                if not busy.contains(c) and sw.contains(c): put(c.x,c.y,'broadleaved',rng.uniform(.24,.36),5.5)
+    for q_,n,k_ in(([(-200,-190),(-122,-196),(-112,-262),(-136,-300),(-162,-330),(-176,-380),(-205,-400)],80,'broadleaved'),([(-128,-262),(-96,-268),(-108,-310),(-128,-314)],16,'needleleaved'),([(-160,-376),(-112,-380),(-134,-420),(-168,-430)],22,'broadleaved')): grove(n,Polygon(q_),.32,.56,5.5,k_)
+    for a,b_ in((-50,-29),(-46,-22.5),(-36,-36.6),(-29.5,-35.6),(-27,-33.5),(-28,-46),(-25,-50)): c=book([(a,b_)])[0]; tr.append([round(c[0],1),round(c[1],1),'broadleaved',.25])   # young trees of the library's forecourt
     for x,y in((-62,-346),(-57,-360),(-52,-330),(16,-330),(8,-334),(-12,-341),(14,-366),(2,-372),(-90,-326),(-84,-345),(-88,-356)): tr.append([x,y,'needleleaved' if x<-80 else 'broadleaved',.5])
+    for i,(a,b_) in enumerate((a,b_) for a in range(-3,4) for b_ in range(-2,3)):   # pines between the squares of the chequered yard
+        c=Point(*(np.array((-83.,-296.))+e1*(a+.5)*6.7+e2*(b_+.5)*6.7))
+        if chequer.buffer(-1.).contains(c) and i%5!=2: tr.append([round(c.x,1),round(c.y,1),'needleleaved',round(float(.34+.05*(i%4)),2)])
+    for a_,b_ in((54,24),(53,19),(55.5,15),(53,10.5),(56,20.5)): c=book([(a_,b_)])[0]; tr.append([round(c[0],1),round(c[1],1),'needleleaved',.62])
+    small=Polygon([(-60,-132),(30,-118),(80,-132),(80,-450),(-96,-450),(-60,-330)]); tr=[[t_[0],t_[1],t_[2],round(t_[3]*.62,2),*t_[4:]] if t_[3]>.4 and small.contains(Point(t_[0],t_[1])) else t_ for t_ in tr]
     hole=Point(C).buffer(63).difference(Point(C).buffer(60)); grove(20,hole.intersection(Polygon([(-80,-100),(-80,20),(0,20),(0,-57)])),.5,.62,6.,'needleleaved'); grove(22,Polygon([(-120,-90),(-95,-60),(-90,0),(-60,20),(-100,40),(-118,0),(-140,-70)]),.36,.52,7.); grove(50,Polygon([(30,-150),(44,-180),(42,-300),(56,-300),(60,-180),(48,-146)]),.45,.7,5.)
     isles_=[i.buffer(1.2).simplify(.12) for i in isles]; decks=[dict(ring=rr(basin.exterior.coords[:-1]),z=WAT,wall='none')]+[dict(ring=rr(i.exterior.coords[:-1]),z=IS,wall='none') for i in isles_]
     def banks(id,ring,top,tell):   # 물가를 종류별로 나누고 150 m 넘지 않게 자른다
@@ -1121,7 +1130,7 @@ def sejong():
     edge=lambda x,y:max(abs(x),abs(y))>444; sh_=lambda x,y:P0 if plaza.distance(Point(x,y))<8 else -6.9 if beach.distance(Point(x,y))<8 else SH
     R0=LineString(list(rim.coords)[::-1] if rim.is_ccw else rim.coords); banks('bank',R0,sh_,lambda x,y:None if edge(x,y) else 'steps' if plaza.distance(Point(x,y))<1.6 and y<-19 and x>82 else 'sand' if beach.distance(Point(x,y))<4 else 'quay' if min(boule.distance(Point(x,y)),pier.distance(Point(x,y)),plaza.distance(Point(x,y)))<2 else 'grass')
     for k_,i in enumerate(isles_): e=i.exterior; banks(f'isle{k_}',LineString(e.coords if e.is_ccw else list(e.coords)[::-1]),lambda x,y:IS,(lambda x,y:'sand' if x<216 and y<-300 and y>-385 and x-198<(y+343)*.72+14 else 'quay') if i.centroid.y<0 else lambda x,y:'quay')
-    print('banks',[(w['id'],w['args'].get('kind','steps')) for w in works if 'bank' in w['id'] or 'isle' in w['id']]); print('trees',len(tr),'beds',len(beds),'pins',len(pins)); gone=[W+k for k in('1163409927','468781835','468621723','468773532','468773534','1276161808','1276161809','208558254')]+[p['osm'] for k in lines for p in lines[k] if park.union(sw).contains(LineString(R_(p['line'])).centroid)]
+    print('banks',[(w['id'],w['args'].get('kind','steps')) for w in works if 'bank' in w['id'] or 'isle' in w['id']]); print('trees',len(tr),'beds',len(beds),'pins',len(pins)); gone=[W+'1193669953']+[W+k for k in('1163409927','468781835','468621723','468773532','468773534','1276161808','1276161809','208558254')]+[p['osm'] for k in lines for p in lines[k] if park.union(sw).contains(LineString(R_(p['line'])).centroid)]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA)); L=[l for l in L if l['id']!='sejong-stage']
     for l in L:
         if l['id']=='sejong-library': l.clear(); l.update({'id':'sejong-library','name':'국립세종도서관','make':'open_book','args':{},'turn':-21.4,'flat':0,'z':L0,'skip':[W+'468621723'],'lat':round(LA-15.8/111320,7),'lon':round(LO-164.8/k,7)})
