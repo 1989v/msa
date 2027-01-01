@@ -142,9 +142,15 @@ def _entrance(S,g,lite):
     for a,k in((231.7,1),(227.5,-1),(164.,1),(150.,-1)):   # closed ends of the box and cheeks of the recess
         p,q=np.array(_way(a,0))[:2],np.array(at(radius(0)+.1,np.radians(a),0))[:2]; deep=1. if a in(231.7,150.) else 2.2/np.linalg.norm(q-p); q=p+(q-p)*deep; W,L=side(p,q) if k>0 else side(q,p); face(g,W,0,L,0,top if deep==1. else head_,0.,WALL)
     if lite: return
-    from prison import letters
+    from prison import JAMO,syllable
+    def strokes(c):   # the last letter of a syllable that the shared table does not know
+        s=syllable(c)
+        if (ord(c)-0xAC00)%28!=19: return s
+        up=syllable(chr(ord(c)-19+1))[:-len(JAMO['ㄱ'])]; return up+[(.18+.68*p,.32*q,.18+.68*r_,.32*w) for p,q,r_,w in JAMO['ㅅ']]
     def sign(text,a,z,e):
-        p=np.array(_way(a,0)); d=np.array(_way(a-1.,0))-np.array(_way(a+1.,0)); d=-d[:2]/np.linalg.norm(d[:2]); W=frame((*p[:2],0),(*d,0),(-d[1],d[0],0),(0,0,1)); n=len(text); letters(g,W,text,lambda i:((i-(n-1)/2)*e*1.25,z,0.),e,-.05,'postdark',.13)
+        p=np.array(_way(a,0)); d=np.array(_way(a-1.,0))-np.array(_way(a+1.,0)); d=-d[:2]/np.linalg.norm(d[:2]); W=frame((*p[:2],0),(*d,0),(-d[1],d[0],0),(0,0,1)); n=len(text); 
+        for i,c in enumerate(text):
+            for s in strokes(c): p_,q_=(np.array(s).reshape(2,2)-.5)*e+[(i-(n-1)/2)*e*1.25,z]; l=np.linalg.norm(q_-p_); u=(q_-p_)/l; box(g,(0,0,0),(l+.1*e,.05,.11*e),0,I['postdark'],.5,T=W@frame(((p_+q_)[0]/2,-.05,(p_+q_)[1]/2),(u[0],0,u[1]),(0,1,0),(-u[1],0,u[0])))
     sign('전시관',205.,3.95,.62); sign('들어가는곳',219.,3.75,.24); sign('나오는곳',186.,3.75,.24)
 def _gallery(g,lite):
     """glazed room with a railed roof in the narrow space between the wall and the drum"""
@@ -188,7 +194,15 @@ def _yard(lite):
     S=H.Scene(); g=S.g('b'); _wall(S,g,lite); _annexe(g,lite); _ceiling(S,g,lite); _drum(S,g,lite); _entrance(S,g,lite); _gallery(g,lite); _steps(S,g,lite); _west(S,g,lite)
     k=24 if lite else 48; from shapely.geometry import box as rect,Point; R_=rect(X0,4.7,103.,64.6).difference(Point(*DC).buffer(20.8,12)); t,v=tri(np.array(R_.exterior.coords)[:-1],[np.array(h.coords)[:-1] for h in R_.interiors]); v=np.asarray(v,float)[:,:2]; g.add(np.c_[v,np.full(len(v),ROOF)],[[int(i) for i in(f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t],None,I['gravel'],.5)
     bk=side((103.,64.6),(X0,64.6))[0]; quad(g,bk,(0,0,CEIL),(126.,0,CEIL),(126.,0,ROOF+.4),(0,0,ROOF+.4),'sheetgrey'); return S
-def yard(): return _yard(True),_yard(False),[pt('greatwall',40.,-.2,24.6),pt('openyard',36.,4.,21.5),pt('glassdrum',61.6,17.2,14.),pt('slantwindow',86.,-.2,13.),pt('grandsteps',37.,42.,2.6)]
+def shaded(S):
+    """stone inside the open yard never sees the sun: its own grey, without the warm tone of the lit wall"""
+    for m in S.m.values():
+        if not m.v: continue
+        V=np.concatenate(m.v)
+        for i,f in enumerate(m.f):
+            if m.mat[i]==I[WALL] and (lambda c:c[1]>.05 and 7.<c[0]<100. and c[2]<27.)(V[f].mean(0)): m.mat[i]=I['shadegranite']
+    return S
+def yard(): return shaded(_yard(True)),shaded(_yard(False)),[pt('greatwall',40.,-.2,24.6),pt('openyard',36.,4.,21.5),pt('glassdrum',61.6,17.2,14.),pt('slantwindow',86.,-.2,13.),pt('grandsteps',37.,42.,2.6)]
 # ---------------------------------------------------------------- the wings
 def vents(S,P,lite):
     """bent ventilation pipes along a roof edge"""

@@ -13,7 +13,12 @@ pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 E4=np.eye(4); LOW,MID,PROM,WATER=-4.5,-3.55,-5.2,-5.92     # lower court, bank under the ivy wall, walk beside the pond, water
 RIGHT=np.array([(-38.6,-86.4),(-31.3,-76.7),(-26.6,-70.6),(-12.9,-59.1),(-7.7,-57.2),(7.5,-52.1)]); LEFT=np.array([(-49.,-81.8),(-42.8,-70.4),(-33.2,-60.8),(-19.8,-51.9),(-12.2,-47.9),(3.4,-40.9)]); LEVEL=(-4.5,-3.,-3.,-1.5,-1.5,0.)   # the two edges of the stair at the foot and head of its three flights
 IVY=[(-43.6,-102.9),(-41.6,-94.),*map(tuple,RIGHT),(67.8,-46.5),(67.8,-52.5)]; IVYTOP=[-3.45,-3.45,-3.45,-1.95,-1.95,-.45,-.45,1.05,1.05,1.05]
-CURVE=[(-31.,-124.),(-33.6,-115.),(-33.9,-106.),(-32.2,-97.5),(-28.9,-89.6),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(53.,-62.8),(51.,-77.3)]
+def soft(P,n=2):
+    """rounded line through the same bends, its ends kept"""
+    P=np.array(P,float)
+    for _ in range(n): P=np.r_[P[:1],np.stack([P[:-1]*.75+P[1:]*.25,P[:-1]*.25+P[1:]*.75],1).reshape(-1,2)[1:-1],P[-1:]]
+    return [(round(float(x),2),round(float(y),2)) for x,y in P]
+CURVE=soft([(-31.,-124.),(-33.6,-115.),(-33.9,-106.),(-32.2,-97.5),(-28.9,-89.6),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(53.,-62.8)])+[(51.,-77.3)]
 QUAY=[(51.,-77.3),(59.2,-79.4),(65.3,-82.4),(66.9,-81.4),(79.5,-94.8),(87.3,-90.9),(94.9,-86.4),(103.,-82.)]
 ROOF=[(72.,-55.5),(68.5,-60.8),(89.,-82.2),(98.3,-75.),(152.,-49.)]
 TEABOX=[(5.,-71.2,24.,-63.9),(28.,-70.6,47.,-63.9)]         # low stone beds beside the walk
@@ -124,21 +129,30 @@ def _bank(lite):
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(7); P=np.array(IVY); top=np.array(IVYTOP); n=len(P)
     foot=np.array([LOW-.2]*2+[MID-.2]*(n-2)); low=np.minimum(top-.95,np.array([LOW,LOW,LOW,-3.,-3.,-1.5,-1.5,0,0,0])+.05)
     Q=P[::-1]; along(g,Q,foot[::-1],low[::-1],.55,'seongdol',None); along(g,Q,low[::-1],top[::-1],.45,WALL,over=.04)
-    creeper(S,g,Q[2:-2],MID,low[2:-2][::-1]*0+np.array(low[::-1][2:-2])+.55,lite,R,.66)
+    creeper(S,g,Q[2:-2],MID,low[2:-2][::-1]*0+np.array(low[::-1][2:-2])+.55,lite,R,.95)
     C=np.array(CURVE); along(g,C[:-1][::-1],PROM-.25,MID+.05,.45,WALL,over=.05,ch=.12); along(g,[C[-1],C[-2]],PROM-.3,MID+.05,.45,WALL,over=.05,ch=.12)
-    creeper(S,g,C[1:10][::-1],PROM,MID-.1,lite,R,.20)
+    creeper(S,g,C[6:36][::-1],PROM,MID-.1,lite,R,.24)
     along(g,[(-43.6,-103.2),(-37.5,-114.),(-31.3,-124.2)],LOW-.3,MID+.02,.4,WALL)
     Y=np.array(QUAY); along(g,Y,WATER-1.,MID+.06,.5,'darkgranite','oldgranite',over=.06,ch=.12); creeper(S,g,Y,MID-.9,MID+.25,lite,R,.55)
     for x0,y0,x1,y1 in TEABOX:
         along(g,[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],PROM-.15,PROM+.38,.34,'longgranite',over=.02,ch=.08)
-    bench(S,lite)
+    _pines(S,lite); bench(S,lite)
     if not lite:
         D=np.cumsum(np.r_[0,np.linalg.norm(np.diff(C,axis=0),axis=1)]); pos=lambda s:np.array([np.interp(s,D,C[:,i]) for i in(0,1)])
         for s in(30.,35.5,41.,46.5,52.,57.5,99.,111.): p,q=pos(s-.5),pos(s+.5); u=(q-p)/np.linalg.norm(q-p); m=np.array([u[1],-u[0]]); c=pos(s)+m*.85; S.put('quaybench',T((*c,PROM+.02),rz=np.arctan2(u[1],u[0])))
     # steps from the bank up to the court beside the tea house, and from the lower court on to the bank
     flight(g,(55.4,-52.4),(55.4,-56.6),(67.4,-52.4),(67.4,-56.6),MID,0.,23,lite); along(g,[(68.,-56.9),(55.4,-56.9)],[MID-.2]*2,[1.,MID+1.],.3,WALL); handrail(g,[(55.4,-52.7,MID+.1),(67.4,-52.7,.05)],lite,.9,1.5)
     for p,q in(((67.9,-52.3),(67.9,-57.)),((67.9,-57.),(72.1,-55.4))): W,L=side(p,q); face(g,W,0,L,MID-.2,.03,0.,WALL)
+    for p,q in zip([(67.8,-52.3),(72.,-55.4),(74.6,-55.6)],[(72.,-55.4),(74.6,-55.6),(152.5,-48.8)]): W,L=side(p,q); face(g,W,0,L,MID-.3,.03,0.,'sheetgrey')
     sheetpoly(g,[(67.7,-52.3),(67.7,-57.),(68.6,-60.7),(72.2,-55.4)],.045,'courtpave'); _kerb(S,g,lite,R); _teahouse(S,g,lite,R); return S
+PINES=[(-36.9,-94.2,1.0),(-35.,-88.6,1.08),(-31.4,-84.,.95),(-29.2,-78.6,1.12),(-25.,-73.6,1.02),(-21.4,-69.2,1.1),(-17.6,-65.8,.96),(-13.4,-63.4,1.08),(-9.,-61.4,1.12),(-4.4,-59.8,1.),(.4,-58.,1.1),(5.,-56.8,.94),(10.6,-55.4,1.06),(16.,-55.,.98),(21.6,-54.6,.84),(-33.,-91.8,.86),(-26.6,-79.6,.9),(-14.6,-67.,.84)]
+LOWPINES=[(7.6,-68.8,.62),(11.6,-65.9,.5),(16.,-68.6,.66),(20.8,-66.2,.56),(31.,-67.6,.62),(36.,-66.,.52),(41.,-68.4,.64),(45.,-65.6,.5)]
+def _pines(S,lite):
+    """tall red pines in a row on the bank, low spreading ones in the beds by the water"""
+    from steelmuseum import _tall; from drive import redpine
+    for k in range(3): S.lib[f'bankpine{k}']=('m',_tall(lite,seed=k+11)); m=redpine(lite,seed=k+3); m.mat=[I['bark'] if q==I['pine'] else q for q in m.mat]; S.lib[f'quaypine{k}']=('m',m)
+    for i,(x,y,s) in enumerate(PINES): S.put(f'bankpine{i%3}',T((x,y,MID),rz=i*2.1,s=(s*1.08,s*1.08,s)))
+    for i,(x,y,s) in enumerate(LOWPINES): S.put(f'quaypine{i%3}',T((x,y,PROM+.33),rz=i*1.7,s=(s,s,s*.9)))
 def sheetpoly(g,P,z,mat): deck(g,np.array(P),z-.04,z,mat)
 def _kerb(S,g,lite,R):
     """pale kerb round the water with a broad low step on the north side, dry stone round the island, bowls of flowers along the south bank"""
@@ -146,7 +160,7 @@ def _kerb(S,g,lite,R):
     if 'courtbowl' not in S.lib: bowls(S)
     for k,(x,y) in enumerate(SOUTHBOWLS): S.put('courtbowl',T((x,y,PROM+.05))); lite or S.put(f'pansy{k%2}',T((x,y,PROM+.05),rz=k*1.3))
 from shapely.geometry import LineString as _LS
-POND=[(87.2,-90.9),(92.,-109.),(96.9,-116.),(99.9,-122.7),(101.3,-128.4),(101.4,-134.7),(97.8,-140.6),(88.1,-151.7),(82.2,-155.8),(72.9,-157.6),(57.5,-159.3),(51.6,-159.9),(42.6,-159.3),(22.7,-153.7),(6.2,-147.9),(-4.4,-142.5),(-13.2,-136.2),(-22.3,-126.5),(-27.,-117.5),(-28.1,-109.8),(-27.,-103.4),(-25.8,-99.4),(-21.9,-93.),(-15.,-86.9),(-5.3,-81.5),(1.7,-79.1),(11.5,-77.),(22.7,-75.8),(33.9,-75.8),(51.,-77.3)]
+POND=soft([(87.3,-90.9),(92.,-109.),(96.9,-116.),(99.9,-122.7),(101.3,-128.4),(101.4,-134.7),(97.8,-140.6),(88.1,-151.7),(82.2,-155.8),(72.9,-157.6),(57.5,-159.3),(51.6,-159.9),(42.6,-159.3),(22.7,-153.7),(6.2,-147.9),(-4.4,-142.5),(-13.2,-136.2),(-22.3,-126.5),(-27.,-117.5),(-28.1,-109.8),(-27.,-103.4),(-25.8,-99.4),(-21.9,-93.),(-15.,-86.9),(-5.3,-81.5),(1.7,-79.1),(11.5,-77.),(22.7,-75.8),(33.9,-75.8),(51.,-77.3)])
 ISLE=[(28.5,-137.2),(29.3,-139.8),(31.1,-142.2),(32.7,-143.6),(38.6,-146.5),(43.0,-154.2),(45.4,-156.4),(50.1,-156.4),(57.8,-155.7),(72.8,-153.3),(77.6,-152.0),(78.8,-150.9),(80.1,-148.0),(79.7,-144.6),(78.9,-141.7),(78.5,-141.4),(73.4,-139.5),(64.0,-139.0),(60.7,-139.5),(59.9,-139.4),(55.7,-137.6),(39.7,-128.4),(37.1,-127.8),(34.4,-128.2),(31.7,-129.6),(29.8,-131.7),(28.7,-134.1)]
 SOUTHBOWLS=[tuple(_LS(POND).parallel_offset(1.3,'left').interpolate(s).coords[0]) for s in np.arange(118.,214.,2.84)]
 def _teahouse(S,g,lite,R):
