@@ -41,8 +41,8 @@ def weed(seed,lite=False):
 def reedclump(seed,h=1.75,lite=False,mat='culm'):
     """reed or reed mace: blades that rise and bend over, on one clump in four a pair of slim brown heads"""
     m=M(); r=np.random.default_rng(seed)
-    for i in range(5 if lite else 18):
-        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=o*r.uniform(.0,.42); k=h*r.uniform(.62,1.12); c=b+o*.10*k+[0,0,k*.62]; e=c+o*k*r.uniform(.08,.30)+[0,0,k*r.uniform(.14,.36)]; w=np.cross(o,[0,0,1])*(.055 if lite else .024); q=r.uniform(.05,.95)
+    for i in range(5 if lite else 27):
+        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=o*r.uniform(.0,.42); k=h*r.uniform(.62,1.12); c=b+o*.10*k+[0,0,k*.62]; e=c+o*k*r.uniform(.08,.30)+[0,0,k*r.uniform(.14,.36)]; w=np.cross(o,[0,0,1])*(.055 if lite else .0155); q=r.uniform(.05,.95)
         m.add([b-w,b+w,c+w*.8,c-w*.8,e],[[0,1,2,3],[3,2,4]],None,I[mat],q)
     for i in range(0 if lite or seed%4 else 2): a=r.uniform(0,6.28); p=A_([np.cos(a)*.2,np.sin(a)*.2,0]); rod(m,p,p+[0,0,h*1.02],.006,mat,3); rod(m,p+[0,0,h*(.84-.05*i)],p+[0,0,h*(.95-.05*i)],.013,'umber',5)
     return m
@@ -123,18 +123,18 @@ def lakefountain(line,rings,fan,pods=(),seed=4):
     """show fountain on a floating gangway: line of the gangway, rings [x, y, radius, height of the jets] at its ends, fan [x, y, heading of its plane in degrees, [[how far to the side a jet turns over, how high], ...]], pods [x, y, width, heading] moored beside it"""
     out=[]; P=A_(line); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); u=np.linspace(0,l[-1],max(4,int(l[-1]/(2.4 if fine else 5.)))); C=np.c_[np.interp(u,l,P[:,0]),np.interp(u,l,P[:,1])]; C=np.c_[[np.convolve(np.pad(C[:,k],3,'edge'),np.ones(7)/7,'valid') if fine else C[:,k] for k in(0,1)]].T; sweep(g,A_([(-.62,-.30),(.62,-.30),(.62,.22),(-.62,.22)]),np.c_[C,0*u+.06],I['zincsteel'],rnd=.45)
+        S=H.Scene(); g=S.g('b'); mist=S.g('falls'); r=np.random.default_rng(seed); u=np.linspace(0,l[-1],max(4,int(l[-1]/(2.4 if fine else 5.)))); C=np.c_[np.interp(u,l,P[:,0]),np.interp(u,l,P[:,1])]; C=np.c_[[np.convolve(np.pad(C[:,k],3,'edge'),np.ones(7)/7,'valid') if fine else C[:,k] for k in(0,1)]].T; sweep(g,A_([(-.62,-.30),(.62,-.30),(.62,.22),(-.62,.22)]),np.c_[C,0*u+.06],I['zincsteel'],rnd=.45)
         if fine:
             t=np.gradient(C,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; N=np.c_[-t[:,1],t[:,0]]
             for s in(-.50,.50): [rod(g,(*a,.40),(*b,.40),.055,'sheetgrey',5) for a,b in zip((C+N*s)[:-1],(C+N*s)[1:])]
             for p,n in zip(C,N): [rod(g,(*(p+n*s),.28),(*(p+n*s),.66),.035,'steel',5) for s in(-.50,.50)]; lathe(g,[(.13,.28),(.13,.44),(.09,.47)],7,I['blackmetal'],c=(*p,0),smooth=False)
         def ribbon(Q,w0,w1,v,sides):   # a stream of water as soft bands that cross along its middle
             Q=A_(Q); t=np.gradient(Q,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; w=np.linspace(w0,w1,len(Q))*(1. if fine else 1.8)
-            for d in sides: b=np.cross(t,d); b/=np.linalg.norm(b,axis=1)[:,None]+1e-9; grid(g,np.stack([Q-b*w[:,None],Q+b*w[:,None]]),I['spray'],uv=np.stack([np.broadcast_to([[-1.],[1.]],(2,len(Q))),np.broadcast_to(v,(2,len(Q)))],2),rnd=float(r.random()))
+            for d in sides: b=np.cross(t,d); b/=np.linalg.norm(b,axis=1)[:,None]+1e-9; grid(mist,np.stack([Q-b*w[:,None],Q+b*w[:,None]]),I['spray'],uv=np.stack([np.broadcast_to([[-1.],[1.]],(2,len(Q))),np.broadcast_to(v,(2,len(Q)))],2),rnd=float(r.random()))
         def rain(p,L,w,lean,v=.30):   # threads of falling drops, each a narrow upright band
-            a=r.uniform(-.5,.5); b=(e*np.cos(a)+n_*np.sin(a))*w*(1. if fine else 1.9); q=p+[*(lean*L),-L]; g.add(A_([p-[*b,0],p+[*b,0],q+[*b,0],q-[*b,0]]),[[0,1,2,3]],[[(-1,v),(1,v),(1,.86),(-1,.86)]],I['spray'],float(r.random()))
+            a=r.uniform(-.5,.5); b=(e*np.cos(a)+n_*np.sin(a))*w*(1. if fine else 1.9); q=p+[*(lean*L),-L]; mist.add(A_([p-[*b,0],p+[*b,0],q+[*b,0],q-[*b,0]]),[[0,1,2,3]],[[(-1,v),(1,v),(1,.86),(-1,.86)]],I['spray'],float(r.random()))
         def curtain(Q,low,lean,v0):   # what hangs below a stream: fine spray that thins out downwards
-            Q=A_(Q); m=len(Q); v=np.linspace(0,1,4); w=np.linspace(-1,1,m); grid(g,np.stack([np.c_[Q[:,0]+lean[0]*t*(Q[:,2]-low),Q[:,1]+lean[1]*t*(Q[:,2]-low),Q[:,2]-(Q[:,2]-low)*t] for t in v]),I['spray'],uv=np.stack([np.broadcast_to(w,(4,m)),np.broadcast_to(v0+(.97-v0)*v[:,None],(4,m))],2),rnd=float(r.random()))
+            Q=A_(Q); m=len(Q); v=np.linspace(0,1,4); w=np.linspace(-1,1,m); grid(mist,np.stack([np.c_[Q[:,0]+lean[0]*t*(Q[:,2]-low),Q[:,1]+lean[1]*t*(Q[:,2]-low),Q[:,2]-(Q[:,2]-low)*t] for t in v]),I['spray'],uv=np.stack([np.broadcast_to(w,(4,m)),np.broadcast_to(v0+(.97-v0)*v[:,None],(4,m))],2),rnd=float(r.random()))
         x0,y0,a,J=fan; e=A_([np.cos(np.radians(a)),np.sin(np.radians(a))]); n_=A_([-e[1],e[0]]); box(g,(x0,y0,.25),(3.4,2.6,.5),0,I['zincsteel'],.5,T=None)
         E_,N_=A_([*e,0]),A_([*n_,0]); drift=-e*.42
         for i,(dx,h) in enumerate(J):
