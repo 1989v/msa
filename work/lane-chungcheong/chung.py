@@ -1288,6 +1288,7 @@ def kkotji():
     import seastacks as K, land
     from shapely.geometry import Polygon,Point,LineString
     from shapely.ops import unary_union
+    from shapely.geometry.polygon import orient
     from shapely import contains_xy,distance,points
     from skimage import measure
     S_='tour-126695'; LA,LO=36.501137,126.332976; rr=lambda q:[[round(float(a),1) for a in v] for v in q]; W='way/'
@@ -1303,10 +1304,10 @@ def kkotji():
     print('sea',[int(s.area) for s in sea])
     works=[]; W_=lambda id,name,make,at_,zz,turn=-90,far={},**a:works.append(dict(far,id='kj-'+id,name=name,make=make,at=[round(float(v),2) for v in at_],turn=round(float(turn),2),z=zz,args=a,clear=False))
     for i,(c,r) in enumerate((((-296.,20.),62),((-195.,20.),62),((-86.,20.),70))): W_(f'reef{i}','','tideflat',c,0.,far=dict(r=r),piece=i,at=list(c))
-    W_('flats','','tideflat',(0.,0.),0.,piece=3); W_('bridge','꽃다리','rustarch',(294.3,273.),0.,turn=42.,far=dict(r=40)); W_('mole','','bangpomole',(-250.,330.),0.,far=dict(r=90,beyond=60),at=[-250.,330.]); 
-    # 벽 밑으로 뒤쪽 땅이 비어져 나온 자리: 그곳에 돌을 쌓는다
+    W_('halmiwood','','halmi',K.SAT[:2],0.,far=dict(r=26),part=1,at=list(K.SAT[:2])); W_('flats','','tideflat',(0.,0.),0.,piece=3); W_('bridge','꽃다리','rustarch',(294.3,273.),0.,turn=42.,far=dict(r=40)); W_('mole','','bangpomole',(-250.,330.),0.,far=dict(r=90,beyond=60),at=[-250.,330.]); 
+    # 벽 밑으로 뒤쪽 땅이 비어져 나온 자리: 그곳에 콘크리트 단을 둔다
     H_=h.reshape(X.shape); gx=np.arange(-60,445,1.9); PX,PY=(v.ravel() for v in np.meshgrid(gx,gx,indexing='ij')); ok=contains_xy(wet,PX,PY)&~contains_xy(Polygon(K.DECK).buffer(0),PX,PY)&(distance(shore,points(np.c_[PX,PY]))<22); PX,PY=PX[ok],PY[ok]; i,j=((PX+450)//12).astype(int),((PY+450)//12).astype(int); u,v=(PX+450)/12-i,(PY+450)/12-j
-    T1=np.where(u>v,H_[i,j]+u*(H_[i+1,j]-H_[i,j])+v*(H_[i+1,j+1]-H_[i+1,j]),H_[i,j]+v*(H_[i,j+1]-H_[i,j])+u*(H_[i+1,j+1]-H_[i,j+1])); T2=np.where(u+v<1,H_[i,j]+u*(H_[i+1,j]-H_[i,j])+v*(H_[i,j+1]-H_[i,j]),H_[i+1,j+1]+(1-u)*(H_[i,j+1]-H_[i+1,j+1])+(1-v)*(H_[i+1,j]-H_[i+1,j+1])); tz=np.maximum(T1,T2); k=(tz>K.shape(PX,PY)[0]-.3)&(tz<7.6); heap=[[round(float(a),1),round(float(b),1),round(float(c),1)] for a,b,c in zip(PX[k],PY[k],tz[k])]; print('heap',len(heap))
+    T1=np.where(u>v,H_[i,j]+u*(H_[i+1,j]-H_[i,j])+v*(H_[i+1,j+1]-H_[i+1,j]),H_[i,j]+v*(H_[i,j+1]-H_[i,j])+u*(H_[i+1,j+1]-H_[i,j+1])); T2=np.where(u+v<1,H_[i,j]+u*(H_[i+1,j]-H_[i,j])+v*(H_[i,j+1]-H_[i,j]),H_[i+1,j+1]+(1-u)*(H_[i,j+1]-H_[i+1,j+1])+(1-v)*(H_[i+1,j]-H_[i+1,j+1])); tz=np.maximum(T1,T2); k=(tz>K.shape(PX,PY)[0]-.3)&(tz<7.6); from scipy.cluster.hierarchy import fcluster,linkage; from shapely.geometry import MultiPoint; Q_=np.c_[PX[k],PY[k]]; cl=fcluster(linkage(Q_,'single'),4.,'distance'); heap=[rr(np.array(orient(MultiPoint(Q_[cl==c]).convex_hull.buffer(1.1,join_style=2).simplify(.6)).exterior.coords)[:-1]) for c in set(cl) if (cl==c).sum()>=5]; print('heap',[(len(q),np.mean(q,0).round().tolist()) for q in heap])
     W_('terrace','','seaside',(160.,130.),0.,far=dict(r=90),at=[160.,130.],heap=heap); W_('port','','bangpo',(230.,340.),0.,far=dict(r=80),at=[230.,340.]); W_('skerry','','farreef',(-700.,80.),0.,far=dict(r=135,beyond=420))
     B_=[(355,430,5,'orangepaint'),(355,418,4,'bluepaint'),(353,406,8,'cleanwhite'),(347,392,-16,'bluepaint'),(337,374,-34,'mintpaint'),(329,366,-36,'orangepaint')]; W_('boats','','fishingboats',(345.,398.),0.,far=dict(r=30),at=[[x-345.,y-398.,round(float(K.shape(x,y)[0][0])+.35,2),a,10.5,c] for x,y,a,c in B_]); W_('offing','','fishingboats',(-410.,-20.),0.,far=dict(r=60,beyond=60),at=[[15.,-58.,0.,200.,9.,'bluepaint'],[-25.,62.,0.,20.,9.,'cleanwhite']])
     # 물가: 바닥이 수면과 만나는 선을 따라 잔물결
@@ -1320,8 +1321,8 @@ def kkotji():
             turn_=lambda m:abs(np.diff(np.unwrap([np.arctan2(*(p[min(len(p)-1,int((m+e)/u*(len(p)-1))+1)]-p[max(0,int((m+e)/u*(len(p)-1))-1)])[::-1]) for e in(-38,38)]))[0]) if 10<m<u-10 else 9.
             if u>120: r=np.random.default_rng(int(u)); belts.append(dict(line=rr(p),lobes=[[float(m),float(l),float(nr),float(wd),float(kk)] for m,l,nr,wd,kk in zip(np.arange(28,u-14,46.)+r.uniform(-14,14,len(np.arange(28,u-14,46.))),r.uniform(50,105,99),r.uniform(3,9,99),r.uniform(8,15,99),r.uniform(.2,.6,99)) if turn_(m)<.75],z=.13))
     print('surf',[len(l['p']) for l in lines]); W_('surf','','swash',(0.,0.),0.,lines=lines); [W_(f'belt{i}','','surfbelt',(0.,0.),0.,**b) for i,b in enumerate(belts)]; zl=lambda x,y:float(h[np.hypot(q[:,0]-x,q[:,1]-y).argmin()]); cars=[]
-    for k in range(9): a=K.near_([(1216+(k%2)*6,748+13*k)])[0]; b=K.near_([(1395-(k%3)*12,724+13*k)])[0]; cars.append([*map(float,a),*map(float,b),round(max(zl(*a),zl(*b))+.05,2),83.,.62])
-    for k,(x0,y0,x1,y1) in enumerate([(1040,610,1052,735),(1052,612,1066,742),(1094,598,1128,690)]): a=K.near_([(x0,y0)])[0]; b=K.near_([(x1,y1)])[0]; cars.append([*map(float,a),*map(float,b),round(zl(*((a+b)/2))+.05,2),8.,.4])
+    for k in range(0,9,2): a=K.near_([(1216+(k%2)*6,748+13*k)])[0]; b=K.near_([(1395-(k%3)*12,724+13*k)])[0]; cars.append([*map(float,a),*map(float,b),round(max(zl(*a),zl(*b))+.05,2),83.,.40])
+    for k,(x0,y0,x1,y1) in enumerate([(1040,610,1052,735),(1052,612,1066,742),(1094,598,1128,690)]): a=K.near_([(x0,y0)])[0]; b=K.near_([(x1,y1)])[0]; cars.append([*map(float,a),*map(float,b),round(zl(*((a+b)/2))+.05,2),8.,.3])
     W_('cars','','parkedcars',(0.,0.),0.,rows=cars)
     print('pins',len(pins))
     L=open('landmarks.json').read().split('\n'); k=111320*np.cos(np.radians(LA))   # 한 줄에 한 항목인 파일이라 두 줄만 바꾼다
