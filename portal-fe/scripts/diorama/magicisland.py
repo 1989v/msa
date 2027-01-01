@@ -5,8 +5,9 @@ import numpy as np, hanok as H
 from kit import *
 from parts import I
 from masonry import pt,poly,quad,bump,wall,hole,ogive,head,frame_y
+from steam import tube
 CL,ST,BR,RF,HP,TB='castlelime','pinkashlar','motleybrick','fleckshingle','fleckhip','taupetimber'
-DK,GD,GL,LD='dark','goldpaint','glass','leadroof'
+DK,GD,GL,LD='dark','ochrebronze','glass','leadroof'
 TAU=2*np.pi
 Fr=lambda y:T((0,y,0))                                     # a wall that looks to the bridge: x as in the plan
 Bk=lambda y:frame((0,y,0),(-1,0,0),(0,-1,0),(0,0,1))       # a wall that looks away from it: x runs the other way
@@ -53,7 +54,7 @@ def merlon(h=1.1,w=1.,d=.44):
     for a,b in zip(q,q[1:]): L=np.hypot(b[0]-a[0],b[1]-a[1]); m.add(np.array([(-w/2,*a),(w/2,*a),(w/2,*b),(-w/2,*b)]),[[0,1,2,3]],[[(0,0),(w,0),(w,L),(0,L)]],I[CL],.5)
     for s in(-1,1): m.add(np.array([(s*w/2,y,z) for y,z in q]),[[0,4,3,2,1] if s<0 else [0,1,2,3,4]][:1] if s<0 else [[4,3,2,1,0][::-1]],None,I[CL],.5)
     return m
-def battle(S,g,W,L,zf,e=(0.,0.),out=.32,h=1.1,pitch=1.02,w=.58,drop=1.15,d=.44,corner=(1,1),fine=True):
+def battle(S,g,W,L,zf,e=(0.,0.),out=.40,h=1.05,pitch=1.10,w=.70,drop=.95,d=.44,corner=(1,1),fine=True):
     """battlement along a wall: a band that stands out on stepped corbels, and the blocks on it. zf: foot of the gaps"""
     a,b=-e[0]*out,L+e[1]*out; y0,y1=-out,d-out; lo=zf-drop; q=lambda *v:quad(g,W,*v,CL)
     q((a,y0,lo),(b,y0,lo),(b,y0,zf),(a,y0,zf)); q((a,0,lo),(b,0,lo),(b,y0,lo),(a,y0,lo)); q((a,y0,zf),(b,y0,zf),(b,y1,zf),(a,y1,zf)); q((b,y1,zf-1.),(a,y1,zf-1.),(a,y1,zf),(b,y1,zf))
@@ -61,13 +62,13 @@ def battle(S,g,W,L,zf,e=(0.,0.),out=.32,h=1.1,pitch=1.02,w=.58,drop=1.15,d=.44,c
     gap=(v-u-k*w)/(k+1); X+=[(u+gap+(w+gap)*i+w/2,w) for i in range(k)]
     for x,t in X:
         S.put('isle_merlon',W@T((x,y0,zf))@np.diag([t,1,h/1.1,1]))
-        if fine: bump(g,W,x-t*.5,x+t*.5,lo-.26,lo,out*.78,CL); bump(g,W,x-t*.27,x+t*.27,lo-.50,lo-.26,out*.44,CL)
+        bump(g,W,x-t*.5,x+t*.5,lo-.34,lo,out*.80,CL); fine and bump(g,W,x-t*.30,x+t*.30,lo-.66,lo-.34,out*.48,CL)
 def crown(S,g,c,r,zf,k,out=.35,h=1.05,drop=1.05,n=24,fine=True,ph=0.,a=(0.,TAU),lean=0.):
     """battlement round a tower"""
     R=r+out; turn(g,c,[(r,zf-drop-.16),(R-lean,zf-drop+.05),(R,zf),(R-.42,zf),(R-.42,zf-.95)],CL,n,*a)
     for i in range(k):
         t=a[0]+(a[1]-a[0])*(i+.5)/k+ph; e=(a[1]-a[0])/k*R*.57; S.put('isle_merlon',on(c,R+.02,t)@T((0,.03,zf))@np.diag([e,1,h/1.1,1]))
-        if fine: W=on(c,r,t); bump(g,W,-e*.36,e*.36,zf-drop-.42,zf-drop-.06,out*.62,CL); bump(g,W,-e*.2,e*.2,zf-drop-.64,zf-drop-.42,out*.34,CL)
+        if fine: W=on(c,r,t); bump(g,W,-e*.36,e*.36,zf-drop-.44,zf-drop-.06,out*.74,CL); bump(g,W,-e*.22,e*.22,zf-drop-.74,zf-drop-.44,out*.44,CL)
 def cone(g,c,r,ze,zt,mat=RF,n=20,bell=.5,neck=None,tip=.14,flat=False,ph=0.,soffit=CL):
     """conical roof with flared eaves over a moulded neck. bell: radius where the flare has ended, as a share of the eaves"""
     h=zt-ze; f=lambda s:r*(bell+(1-bell)*(1-min(1.,s/.20))**2.1); L=[(r,ze),(r,ze+.05)]+[(f(s)*(1-.0*s),ze+.05+h*s) for s in(.05,.11,.20)]; L[-1]=(r*bell,ze+.05+h*.20); L+=[(r*bell+(tip-r*bell)*s,ze+.05+h*(.20+.80*s)) for s in(.33,.66,1.)]
@@ -108,7 +109,7 @@ def grille(g,W,x,w,z0,top,fine,y=0.,step=.42,tip=True):
         if s: bump(g,W,x+min(s),x+max(s),z,z+.14,.13,'timber',y,cap=False)
 def curvedstair(S,g,path,w,steps,foot,fine,low=None,cap=ST):
     """stair that climbs round a bend between parapets. path: (x,y,z) of its middle line; low(t): underside of the side walls at the share t of its length, None = down to the ground"""
-    P=np.asarray(path,float); s=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; from scipy.interpolate import PchipInterpolator as PI_; n=26 if fine else 13; u=np.linspace(0,s[-1],n); C=np.c_[PI_(s,P[:,0])(u),PI_(s,P[:,1])(u),PI_(s,P[:,2])(u)]; d=np.gradient(C[:,:2],axis=0); d/=np.hypot(*d.T)[:,None]; N=np.c_[-d[:,1],d[:,0]]; t=u/s[-1]; lo=np.array([foot if low is None else max(foot,low(k)) for k in t]); h=1.02
+    P=np.asarray(path,float); s=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; from scipy.interpolate import PchipInterpolator as PI_; n=44 if fine else 22; u=np.linspace(0,s[-1],n); C=np.c_[PI_(s,P[:,0])(u),PI_(s,P[:,1])(u),PI_(s,P[:,2])(u)]; d=np.gradient(C[:,:2],axis=0); d/=np.hypot(*d.T)[:,None]; N=np.c_[-d[:,1],d[:,0]]; t=u/s[-1]; lo=np.array([foot if low is None else max(foot,low(k)) for k in t]); h=1.02
     def strip(a,b,za,zb,mat,flip=False): X=np.stack([np.c_[C[:,:2]+N*a,za],np.c_[C[:,:2]+N*b,zb]],1); grid(g,X,I[mat],uv=np.stack([np.stack([u,za*0.+(0 if a!=b else za)],1),np.stack([u,(np.abs(b-a)+0*zb) if a!=b else zb],1)],1),smooth=True,rnd=.5,flip=flip)
     z=C[:,2]
     for e in(-1,1):
@@ -143,12 +144,12 @@ def castle():
         for x in(-3.72,2.62):
             bump(g,F,x-.36,x+.36,lo,.85,.40,CL); fine and turn(g,(x,-12.42),[(.20,.85),(.20,1.02),(.13,1.10),(.13,5.5),(.20,5.66),(.24,6.05)],CL,10)
         for x in(-4.72,3.62):   # hangings either side of the arch
-            b=np.array([(-.72,10.85),(-.72,7.5),(0,6.95),(.72,7.5),(.72,10.85)])+[x,0]; poly(g,F,b,-.12,'white'); poly(g,F,(b-[x,8.9])*[.84,.93]+[x,8.9],-.14,'azurecloth'); fine and shield(g,F@T((0,-.14,0)),x,9.3,.72,.9,.03,'white',None,GD)
-        shield(g,F,-.5,12.45,1.15,2.15,.55,CL,None,None); fine and shield(g,F@T((0,-.55,0)),-.5,12.35,.66,1.05,.07,CL,None,CL); bump(g,F,-1.15,.15,13.35,13.62,.72,CL); turn(g,(-.5,-12.36),[(.34,13.62),(.30,13.80),(.20,13.9),(.17,14.5),(.22,15.0),(.20,15.32),(.07,15.42),(.13,15.56),(.12,15.74),(.0,15.84)],GD,10 if fine else 6,soft=True)
+            b=np.array([(-.72,10.85),(-.72,7.5),(0,6.95),(.72,7.5),(.72,10.85)])+[x,0]; poly(g,F,b,-.12,'white'); poly(g,F,(b-[x,8.9])*[.84,.93]+[x,8.9],-.14,'skycloth'); fine and (shield(g,F@T((0,-.14,0)),x,9.3,.66,.86,.03,'inkfront' if 'inkfront' in I else DK,None,'white'),[poly(g,F,np.array([(-.10,-.16),(.10,-.16),(.10,.16),(-.10,.16)])@np.array([(.707,.707),(-.707,.707)])+[x+u,v],-.16,'white') for v in(8.25,10.35) for u in(-.34,0.,.34)])
+        crest(g,F,-.5,12.35,fine); figure(g,(-.5,-12.42),13.62,fine)
         top=lambda v:3.1+np.interp(abs(v),*zip(*sorted((abs(a),b-3.1) for a,b in ogive(4.3,3.1,2.4,8) if a>=0)))
         # ---- passage through the castle
-        x0,x1=xc-2.15,xc+2.15; ys=np.linspace(-10.9,12.0,9); [(quad(g,Lf(x1),(-b,0,lo),(-a,0,lo),(-a,0,4.9),(-b,0,4.9),ST),quad(g,Rt(x0),(a,0,lo),(b,0,lo),(b,0,4.9),(a,0,4.9),ST),g.add([(x0,a,4.9),(x0,b,4.9),(x1,b,4.9),(x1,a,4.9)],[[0,1,2,3]],None,I['timber'],.5)) for a,b in zip(ys,ys[1:])]
-        poly(g,Fr(-10.9),[(x0,4.9),(x1,4.9),(x1,6.),(x0,6.)],0.,DK); poly(g,Bk(12.0),rect(-x1,-x0,4.9,6.),0.,DK); fine and grille(g,Fr(-11.0),xc,4.2,3.95,top,fine)
+        x0,x1=xc-2.15,xc+2.15; ys=np.linspace(-10.9,12.0,9); [(quad(g,Lf(x1),(-b,0,lo),(-a,0,lo),(-a,0,4.9),(-b,0,4.9),'umber'),quad(g,Rt(x0),(a,0,lo),(b,0,lo),(b,0,4.9),(a,0,4.9),'umber'),g.add([(x0,a,4.9),(x0,b,4.9),(x1,b,4.9),(x1,a,4.9)],[[0,1,2,3]],None,I['timber'],.5)) for a,b in zip(ys,ys[1:])]
+        poly(g,Fr(-10.9),[(x0,4.9),(x1,4.9),(x1,6.),(x0,6.)],0.,DK); poly(g,Bk(12.0),rect(-x1,-x0,4.9,6.),0.,DK); deck(g,R4(x0,x1,-10.9,11.9),lo+1.0+.02,'jetgrey'); fine and grille(g,Fr(-11.0),xc,4.2,3.6,top,fine)
         # ---- body between the gates, and the terrace that carries the keep
         q=R4(-7.,6.9,-7.,4.6); A=sides(q)
         for W,L,_ in A: quad(g,W,(0,0,lo),(L,0,lo),(L,0,11.9),(0,0,11.9),CL)
@@ -184,12 +185,13 @@ def castle():
             for i in(1,2,3): j=(i+1)%4; c_=np.array([(*P_[i],a[3]),(*P_[j],a[3]),(*Q_[j],b[3]),(*Q_[i],b[3])]); L=np.hypot(*np.subtract(P_[j],P_[i])); M_=np.hypot(*np.subtract(Q_[j],Q_[i])); s=np.hypot(b[3]-a[3],(a[2]-b[2]) if i==2 else 1.2); o=(L-M_)/2 if i==2 else 0; z_=a[3]; g.add(c_,[[0,1,2,3]],[[(0,z_),(L,z_),(L-o,z_+s),(o,z_+s)]],I[HP],.5)
         g.add([(-4.95,4.4,12.45),(-4.95,8.65,12.45),(4.45,8.65,12.45),(4.45,4.4,12.45)],[[0,1,2,3]],None,I[TB],.5); deck(g,R4(-2.35,1.75,4.4,6.15),18.0)
         if fine: m=S.g('b'); [(box(m,((a[0]+b[0])/2,(a[1]+b[1])/2,18.0+z),(abs(a[0]-b[0])+.04,abs(a[1]-b[1])+.04,.04),0,I['blackmetal'])) for a,b in(((-2.3,6.1),(1.7,6.1)),((-2.3,4.6),(-2.3,6.1)),((1.7,4.6),(1.7,6.1))) for z in(.25,.85)]; [box(m,(x,6.1,18.45),(.035,.035,.9),0,I['blackmetal']) for x in np.linspace(-2.3,1.7,20)]
-        for x in(-2.9,2.5): u=-x; poly(g,B,rect(u-.62,u+.62,6.6,9.55),-.04,'redbrown' if 'redbrown' in I else 'maroon'); fine and ([poly(g,B,rect(u+a-.2,u+a+.2,z,z+.48),-.06,GL) for a in(-.28,.28) for z in(7.0,7.58,8.16,8.74)],rim(g,B,rect(u-.62,u+.62,6.6,9.55),rect(u-.78,u+.78,6.5,9.75),.09,CL,0.,True))
-        ch=[(2.05,6.5),(2.05,9.5),(1.55,10.2),(1.05,10.6),(.95,11.4),(.72,12.2),(.72,13.6),(.50,14.2),(.50,19.3)]; c=(-.6,8.75)
+        for x in(-2.9,2.5): u=-x*1.14; poly(g,B,rect(u-.50,u+.50,6.6,9.25),-.04,'redbrown' if 'redbrown' in I else 'maroon'); fine and ([poly(g,B,rect(u+a-.17,u+a+.17,z,z+.46),-.06,GL) for a in(-.22,.22) for z in(6.9,7.45,8.0,8.55)],rim(g,B,rect(u-.50,u+.50,6.6,9.25),rect(u-.66,u+.66,6.5,9.45),.09,CL,0.,True))
+        ch=[(2.30,6.5),(2.30,8.6),(2.16,8.75),(2.16,9.9),(1.75,10.5),(1.25,10.9),(1.16,11.5),(.84,12.3),(.84,13.7),(.58,14.3),(.58,19.3)]; c=(-.6,8.75)
         for (a,z0),(b,z1) in zip(ch,ch[1:]):
             da,db=[.62 if r>1 else .50 if r>.6 else .40 for r in(a,b)]; p=lambda r,d,z:np.array([(c[0]-r,c[1]-.4-(.0),z),(c[0]+r,c[1]-.4,z),(c[0]+r,c[1]-.4+2*d,z),(c[0]-r,c[1]-.4+2*d,z)]); P_,Q_=p(a,da,z0),p(b,db,z1)
             for i in range(4): j=(i+1)%4; L=np.linalg.norm(P_[j]-P_[i]); M_=np.linalg.norm(Q_[j]-Q_[i]); g.add([P_[i],P_[j],Q_[j],Q_[i]],[[0,1,2,3]],[[(0,z0),(L,z0),((L+M_)/2,z1),((L-M_)/2,z1)]],I[ST],.5)
-        for z0,z1,o in((19.2,19.45,.10),(19.45,19.95,.02),(19.95,20.15,.10)): box(g,(c[0],c[1],(z0+z1)/2),(1.0+2*o,.8+2*o,z1-z0),0,I[CL])
+        for z0,z1,o in((19.2,19.45,.10),(19.45,19.95,.02),(19.95,20.15,.10)): box(g,(c[0],c[1],(z0+z1)/2),(1.16+2*o,.8+2*o,z1-z0),0,I[CL])
+        for s_ in(-1,1): W=Bk(8.2); u=-c[0]+s_*2.0; t=np.arange(13)/13*TAU; rim(g,W,np.c_[np.cos(t)*.34,np.sin(t)*.34]+[u,11.45],np.c_[np.cos(t)*.56,np.sin(t)*.56]+[u,11.45],.34,GD,0.,True); poly(g,W,np.c_[np.cos(t)*.36,np.sin(t)*.36]+[u,11.45],-.10,DK); bump(g,W,u-.20,u+.20,10.55,11.0,.30,CL)
         # ---- the four round towers about the back gate
         for c,tip,ze,foot in(((4.7,6.2),19.9,14.2,lo),((-5.9,6.1),19.9,13.9,lo)):
             turn(g,c,[(2.1,foot),(2.1,9.55)],CL,N); turn(g,c,[(2.1,9.3),(2.22,9.36),(2.22,9.5),(2.1,9.56)],CL,N); crown(S,g,c,2.1,11.0,13,.36,1.0,1.05,N,fine); disc(g,c,2.1,10.5); turn(g,c,[(1.0,10.4),(1.0,10.9),(.87,11.1),(.87,ze-.4)],CL,N-4); cone(g,c,1.95,ze,tip,RF,N,.53,.87,.13); spear(c,tip-.1,1.,1.1)
@@ -214,16 +216,34 @@ def castle():
         cone(g,c,1.28,22.4,26.2,RF,N-4,.44,.74,.12); spear(c,26.05,1.,1.05); W=on(c,1.38,-np.pi/2-.2); light(g,W,0,.34,13.3,14.0,.3,fine,.10,.06,False); [slit(g,on(c,1.38,a),0,12.4,13.3,fine) for a in(-2.6,-.4,.9)]
         keep(S,g,spear,fine,N)
         # ---- outer stairs
-        curvedstair(S,g,[(9.0,-16.8,-.9),(11.3,-14.9,.1),(13.6,-13.5,1.0),(16.3,-12.9,2.0),(18.8,-11.5,3.1),(20.4,-9.3,4.1),(20.9,-6.8,5.1),(20.4,-4.2,6.0),(19.,-2.1,6.6),(16.3,-.6,6.62),(13.5,-.15,6.62),(10.3,-.1,6.62)],2.3,42,lo,fine,lambda t:lo if t<.42 else 5.75-7.0*(2*abs(np.clip((t-.42)/.36,0,1)-.5))**2.4 if t<.78 else 5.75-7.2*(2*abs(np.clip((t-.78)/.22,0,1)-.5))**2.6 if t<.9 else 5.7)
+        curvedstair(S,g,[(9.0,-16.8,-.9),(11.3,-14.9,.1),(13.6,-13.5,1.0),(16.3,-12.9,2.0),(18.8,-11.5,3.1),(20.4,-9.3,4.1),(20.9,-6.8,5.1),(20.4,-4.2,6.0),(19.,-2.1,6.6),(16.3,-.6,6.62),(13.5,-.15,6.62),(10.3,-.1,6.62)],2.3,42,lo,fine,lambda t:lo if t<.50 else lo+(5.35-lo)*np.sqrt(1-(1-min(1.,(t-.50)/.30))**2.2))
         curvedstair(S,g,[(-14.9,-1.5,-1.),(-15.1,.4,.5),(-15.1,2.0,1.7),(-14.5,4.1,3.3),(-13.3,5.5,4.5),(-11.5,6.1,5.6),(-9.6,6.0,6.4),(-7.7,5.7,6.6)],1.7,34,lo,fine)
+        for c,z in(((10.75,-1.55),6.62),((10.75,1.35),6.62)): turn(g,c,[(.05,z-1.9),(.20,z-1.7),(.10,z-1.5),(.30,z-1.2),(.42,z-.9),(.42,z+1.2),(.54,z+1.28),(.54,z+1.5),(.30,z+1.62),(.0,z+1.72)],CL,8)   # posts where it meets the wing, with a drop below
         if fine:
             S.put('isle_baluster',np.array(bal)); L=[(-4.9,-11.5,11.9),(-3.,-11.5,11.9),(1.9,-11.5,11.9),(3.9,-11.5,11.9),(6.3,-6.3,11.9),(6.4,-.6,11.9),(6.4,3.6,11.9),(9.6,-6.,6.6),(9.7,-.6,6.6),(9.6,3.4,6.6),(5.,9.1,6.6),(4.2,11.7,6.6),(2.4,11.7,6.6),(-2.7,11.7,6.6),(-3.9,11.7,6.6),(-6.9,11.7,6.6),(-6.9,8.9,6.6),(-10.2,3.7,6.6),(-10.2,.8,6.6),(.6,8.9,20.15),(-.6,8.75,20.15)][:-2]; S.put('isle_lamp',np.array([T(p,rz=i*1.3) for i,p in enumerate(L)]))
         S.fine=fine; return S
     P=[pt('islecastle',0.,-12.4,10.2),pt('islekeep',1.,-3.2,22.9),pt('islecone',-7.8,-6.6,17.)]
     return make(False),make(True),P
 def horse(g,c,z):
-    """weather vane: a winged horse at the gallop, cut from thick plate"""
-    q=np.array([(-1.15,.95),(-.95,1.22),(-.72,1.20),(-.55,.92),(-.1,.78),(.45,.82),(.72,.95),(1.0,.80),(1.12,.45),(.98,.62),(.80,.62),(.72,.40),(.95,.02),(.82,-.02),(.52,.30),(-.25,.34),(-.62,.12),(-.95,.30),(-1.0,.20),(-.62,-.06),(-.48,.20),(-.60,.50),(-.82,.86)]); w=np.array([(-.15,.70),(.15,1.25),(.60,1.55),(.95,1.60),(.70,1.28),(.48,.98),(.25,.72)]); a=np.radians(25); W=frame((*c,z),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)); extrude(g,q,.16,I[GD],T=W); [extrude(g,w,.05,I[GD],T=W@T((0,s*.12,0),rx=-s*.45)) for s in(-1,1)]
+    """weather vane: a winged horse at the gallop over an arrow"""
+    a=np.radians(25); W=frame((*c,z),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)); m=M(); k=lambda P,r,n=6:tube(m,P,r,GD,n)
+    k([(-.80,0,.62),(-.66,0,.66),(-.35,0,.60),(0,0,.56),(.35,0,.62),(.58,0,.66),(.72,0,.62)],[.05,.19,.25,.22,.25,.22,.06],8); k([(-.58,0,.72),(-.82,0,1.02),(-.96,0,1.30)],[.20,.14,.10]); k([(-.92,0,1.34),(-1.10,0,1.24),(-1.30,0,1.08)],[.12,.10,.06]); k([(-.90,0,1.40),(-.88,0,1.54)],[.05,.01],4)
+    for y,P in((.13,[(-.60,.48),(-1.00,.42),(-1.06,.12),(-1.22,.10)]),(-.13,[(-.56,.46),(-.90,.22),(-.72,-.06),(-.84,-.10)]),(.13,[(.56,.48),(.86,.24),(1.10,.26),(1.34,.10)]),(-.13,[(.52,.46),(.70,.12),(.98,.02),(1.14,-.14)])): k([(x,y,v) for x,v in P],[.13,.075,.05,.055],5)
+    k([(.70,0,.72),(.96,0,.88),(1.20,0,.72),(1.38,0,.48)],[.05,.09,.08,.01],5); k([(-.86,0,1.32),(-.66,0,1.12),(-.50,0,.90)],[.03,.10,.02],4)
+    for s in(-1,1):
+        root=np.array([-.25,s*.16,.78])
+        for i,(x,v,r) in enumerate(((.05,1.0,.06),(.30,.94,.055),(.52,.80,.05),(.68,.60,.045),(.76,.38,.04))): k([root+[i*.06,0,0],root+[x*.55,s*.30,v*.62],root+[x,s*.42,v]],[r,r*1.5,.01],4)
+    k([(-1.75,0,-.16),(1.60,0,-.16)],[.028,.028],4); m.add(np.array([(-2.05,0,-.16),(-1.72,0,-.03),(-1.72,0,-.29)]),[[0,1,2],[2,1,0]],None,I[GD],.5); m.add(np.array([(1.50,0,-.16),(1.78,0,.0),(1.78,0,-.32)]),[[0,1,2],[2,1,0]],None,I[GD],.5); g.merge(m,W)
+def crest(g,W,x,z,fine):
+    """carved coat of arms on the parapet above the gate"""
+    bump(g,W,x-.62,x+.62,z-1.0,z+1.15,.50,CL); bump(g,W,x-.74,x+.74,z+1.0,z+1.27,.66,CL)
+    if not fine: shield(g,W@T((0,-.5,0)),x,z,1.0,1.4,.12,ST); return
+    Q=W@T((0,-.50,0)); shield(g,Q,x,z-.08,1.16,1.62,.10,CL,None,ST); t=np.arange(13)/13*TAU; rim(g,Q,np.c_[np.cos(t)*.27,np.sin(t)*.34]+[x,z-.05],np.c_[np.cos(t)*.37,np.sin(t)*.45]+[x,z-.05],.20,CL,0.,True)
+    b=lambda u,v,r,d:tube(g,[(Q@np.array([x+u,y,z+v,1]))[:3] for y in(0.,-d*.7,-d)],[r,r*.8,r*.15],CL,7,cap=False); b(0,-.05,.25,.34); [b(u,v,.13,.24) for u,v in((-.44,.52),(.44,.52),(-.47,-.42),(.47,-.42),(0,-.72),(-.22,.70),(.22,.70),(0,.60))]
+def figure(g,c,z,fine):
+    """small gilded figure on the crest: a long robe and a crown"""
+    h=.74; turn(g,c,[(.27,z),(.25,z+.25*h),(.16,z+1.0*h),(.20,z+1.35*h),(.17,z+1.50*h),(.06,z+1.58*h),(.11,z+1.70*h),(.10,z+1.86*h),(.0,z+2.0*h)],GD,10 if fine else 6,soft=True)
+    if fine: [tube(g,[(c[0]+s*.17,c[1],z+1.42*h),(c[0]+s*.26,c[1]-.06,z+1.10*h),(c[0]+s*.08,c[1]-.22,z+1.02*h)],[.06,.05,.04],GD,5) for s in(-1,1)]; turn(g,c,[(.11,z+1.84*h),(.14,z+2.0*h),(.0,z+2.02*h)],GD,6)
 def timber(g,W,x0,x1,z0,z1,n,fine,band=.0,y=0.):
     """half-timbered wall: lime panels between taupe posts, a band of crossed braces along the foot"""
     quad(g,W,(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1),CL); b=lambda *a:bump(g,W,*a,.06,TB,y,cap=False); s=(x1-x0)/n
@@ -248,9 +268,13 @@ def keep(S,g,spear,fine,N):
     xc=-.55; wall(g,F,-3.7,2.6,z0,20.7,[hole(xc,13.0,2.75,17.55,2.15,True)],CL,.45); a=arched(xc,2.75,13.,15.4,2.15); R_=Fr(-2.55); poly(g,R_,a,0.,CL); rim(g,F,a,arched(xc,3.35,13.,15.4,2.55),.16,CL); rim(g,F,arched(xc,3.35,13.,15.4,2.55),arched(xc,3.75,13.,15.4,2.85),.07,CL)
     [light(g,R_,xc+d,.78,13.1,14.75 if d else 14.95,.39,fine,.07,.08,False,lead=3) for d in(-.87,0.,.87)]
     patch(g,F,-3.5,-2.55,17.0,18.6); patch(g,F,-3.5,-2.3,14.9,15.9); patch(g,F,-3.5,-2.3,13.0,14.0); patch(g,F,1.35,2.5,14.9,15.9); patch(g,F,1.35,2.5,13.0,14.0); patch(g,F,1.5,2.5,17.,18.6)
+    if fine:
+        k_=arched(xc,3.95,13.6,15.4,3.0)[1:-1]; l_=np.r_[0,np.cumsum(np.hypot(*np.diff(k_,axis=0).T))]
+        for d in np.arange(.3,l_[-1],.72): x_,z_=np.interp(d,l_,k_[:,0]),np.interp(d,l_,k_[:,1]); tube(g,[(x_,-3.0,z_),(x_,-3.16,z_),(x_,-3.24,z_)],[.15,.13,.03],CL,5,cap=False)
+        bump(g,F,xc-.16,xc+.16,18.15,18.75,.18,CL); bump(g,F,xc-.34,xc+.34,18.34,18.52,.14,CL)
     W=A[7][0]; L=A[7][1]; patch(g,W,.3,1.0,16.2,18.4); patch(g,W,.3,1.3,13.1,15.); slit(g,W,L*.55,16.7,17.9,fine); W=A[1][0]; slit(g,W,A[1][1]/2,16.7,17.9,fine)
     B=A[4][0]; L=A[4][1]; patch(g,B,.3,1.6,15.2,18.5); patch(g,B,3.9,5.1,15.2,18.5); W=A[2][0]; patch(g,W,.5,1.6,16.9,18.5); patch(g,W,4.2,5.3,16.9,18.5); patch(g,W,.5,1.6,13.4,15.2); [slit(g,W,x,14.6,16.,fine) for x in(2.9,)]
-    for i,(W,L,e) in enumerate(A): battle(S,g,W,L,20.75,e,.34,1.05,fine=fine)
+    for i,(W,L,e) in enumerate(A): battle(S,g,W,L,20.75,e,.40,1.0,fine=fine)
     deck(g,q,20.45)
     # narrower shaft: a main room, a lower wing with its own battlement on the left, a stair turret at the right front corner
     z1,z2=20.4,23.9; q=[(-2.4,-1.9),(3.,-1.9),(3.,3.2),(-3.2,3.2),(-3.2,.9),(-2.4,.9)]; A=sides(q); F=Fr(-1.9); wall(g,F,-2.4,3.,z1,z2,[hole(-.45,z1,2.0,22.95,1.35,True)],CL,.5); poly(g,Fr(-1.45),arched(-.45,2.,z1,21.6,1.35),0.,DK)
@@ -260,7 +284,7 @@ def keep(S,g,spear,fine,N):
             t=np.linspace(0,1,9); P=np.c_[-.45+s*(.06+.62*np.sin(t*np.pi)),20.9+1.7*t]
             for a,b in zip(P,P[1:]): u=np.array([-(b-a)[1],(b-a)[0]]); u=u/np.hypot(*u)*.045; poly(g,Fr(-1.6),[a-u,b-u,b+u,a+u],0.,'blackmetal')
         bump(g,Fr(-1.55),-.50,-.40,20.5,22.8,.06,'blackmetal'); bump(g,Fr(-1.55),-1.05,.15,21.7,21.8,.06,'blackmetal')
-    w=[(-4.3,-.6),(-2.4,-.6),(-2.4,2.9),(-4.3,2.9)]; V=sides(w); [quad(g,W,(0,0,z1),(L,0,z1),(L,0,23.5),(0,0,23.5),CL) for W,L,_ in V]; deck(g,w,23.3); [battle(S,g,V[i][0],V[i][1],23.75,V[i][2] if i==3 else (1,0) if i==0 else (0,1),.24,.95,.95,.55,.9,corner=(1,1) if i==3 else (1,0) if i==0 else (0,1),fine=fine) for i in(0,2,3)]; bump(g,V[0][0],0,1.9,21.9,22.1,.1,CL); bump(g,V[3][0],0,3.5,21.9,22.1,.1,CL)
+    w=[(-4.3,-.6),(-2.4,-.6),(-2.4,2.9),(-4.3,2.9)]; V=sides(w); [quad(g,W,(0,0,z1),(L,0,z1),(L,0,23.5),(0,0,23.5),CL) for W,L,_ in V]; deck(g,w,23.3); [battle(S,g,V[i][0],V[i][1],23.75,V[i][2] if i==3 else (1,0) if i==0 else (0,1),.30,.92,1.0,.66,.8,corner=(1,1) if i==3 else (1,0) if i==0 else (0,1),fine=fine) for i in(0,2,3)]; bump(g,V[0][0],0,1.9,21.9,22.1,.1,CL); bump(g,V[3][0],0,3.5,21.9,22.1,.1,CL)
     c=(2.5,-1.4); e=np.pi/8; turn(g,c,[(1.12,z1),(1.12,21.3),(1.02,21.45),(1.02,23.7),(1.16,23.85),(1.16,24.05)],CL,8,e,e+TAU,flat=True); turn(g,c,[(.98,24.05),(.98,26.0)],CL,8,e,e+TAU,flat=True)
     for a in np.arange(8)*np.pi/4: W=on(c,.98*np.cos(e),a+e*0); [bump(g,W,x-.06,x+.06,24.05,26.,.05,TB,cap=False) for x in(-.33,.33)]; poly(g,W,rect(-.22,.22,24.7,25.5),-.03,TB) if fine and int(round(a/np.pi*4))%2==0 else None
     # half-timbered storey

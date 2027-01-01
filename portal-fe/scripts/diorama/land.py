@@ -17,6 +17,9 @@ class Relief:
         for x,y,r,h in rise: s.Z=s.Z+h*np.exp(-(np.hypot(E-x,N-y)/r)**4)   # steps in the ground that a 30 m surface model has lost
         for x,y,r,*h in flat: d=np.hypot(E-x,N-y); f=np.exp(-(d/r)**4); s.Z=s.Z*(1-f)+(h[0] if h else float(s.at(x,y)))*f
         s.first=s.Z.copy()
+    def rest(s,z):
+        """count heights from z metres above the sea instead of from the ground at the centre, which a surface model may have taken from a roof"""
+        s.Z=s.Z+s.z0-z; s.first=s.Z.copy(); s.z0=float(z)
     def raw(s,E,N):
         la=s.lat+N/110574.; lo=s.lon+E/s.ml; out=np.zeros(np.shape(la)); 
         for key in {(int(a),int(b)) for a,b in zip(np.floor(la).ravel(),np.floor(lo).ravel())}:

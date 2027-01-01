@@ -233,7 +233,7 @@ vec3 storybook(vec3 c,vec3 N,vec2 q,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r){ //
   bool big=v>83.9; vec2 s=big?vec2(.44,.40):vec2(.26,.17), g=q/s; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g), f=fract(g); float far=R01(px/s.y,.25,.9), a=h1(i+5.3), b=h1(i*1.9+2.2), e=(1.-smoothstep(.0,.10+px/s.y,f.y))*(1.-far), u=(1.-smoothstep(.0,.05+px/s.x,f.x))*(1.-far);
   if(big){ vec3 k=a<.34?L(vec3(44.,112.,184.)):a<.70?L(vec3(74.,150.,210.)):a<.90?L(vec3(112.,182.,224.)):L(vec3(164.,212.,236.)); c=mix(k*(.90+.2*b),c,far*.85); c*=1.-.46*e-.22*u; }
   else { c*=mix(.94+.12*a,1.,far); c*=1.-.24*e-.10*u; bool hip=v>83.2; vec2 t=hip?vec2(.96,.84):vec2(1.30,.78), w=q/t; w.x+=.5*mod(floor(w.y),2.); vec2 o=floor(w); float k=h1(o+11.); vec2 p=(fract(w)-.28-.44*vec2(k,h1(o*1.3+4.)))*t, z=hip?vec2(.085,.085):vec2(.15,.05);
-    float h=hip?1.-smoothstep(z.x-px*.5,z.x+px*.7+.01,length(p)):(1.-smoothstep(z.x-px*.5,z.x+px*.6+.01,abs(p.x)))*(1.-smoothstep(z.y-px*.3,z.y+px*.5+.01,abs(p.y))); c=mix(c,L(vec3(238.,242.,244.)),h*(k>.12?.9:0.)*(1.-R01(px,.10,.45))); }
+    float h=hip?1.-smoothstep(z.x-px*.5,z.x+px*.7+.01,length(p)):(1.-smoothstep(z.x-px*.5,z.x+px*.6+.01,abs(p.x)))*(1.-smoothstep(z.y-px*.3,z.y+px*.5+.01,abs(p.y))); c=mix(c,L(vec3(238.,242.,244.)),h*(k>.12?.72:0.)*(1.-R01(px,.05,.22)*(hip?.55:.9))); }
   c*=.94+.11*n1.y; gH=(f.y*-.010)*(1.-far); gHs=1.-far; gRough=.55; return c; }
 vec3 sailCloth(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
   float px=max(fwidth(w.x),fwidth(w.y)*.43), near=1.-R01(px,.006,.03), f=fract(w.y), s=abs(fract(w.x/.62+.3)-.5)*.62; vec4 a=texture(uNz,w*vec2(.31,.13)+.2), b=texture(uNz,w*vec2(2.1,.33)), d=texture(uNz,w*vec2(17.,7.));
