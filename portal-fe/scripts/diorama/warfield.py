@@ -23,7 +23,7 @@ def trooper(s,hip,chest,head,feet,knees,hands,elbows,look=(0,-1.,0),helmet=True,
         s.L(chest-fw*.20+up*.185-rt*.15,chest-fw*.20+up*.185+rt*.15,.058,.058,.01); s.u(s.box(hip-rt*.21-fw*.02+up*.02,(.045,.07,.07),.02),.008)
     for i,q in enumerate((-1,1)):
         sh=chest+rt*q*.205+up*.13; e,h_=V(elbows[i]),V(hands[i]); s.E(sh,(.088,.088,.085),.04); s.L(sh,e,.080*arm,.070*arm,k); s.L(e,e+(h_-e)*.80,.070*arm,.056*arm,k); s.L(e,h_,.050,.042,.01); s.E(h_,(.050,.056,.056),.015); s.L(e+(h_-e)*.74,e+(h_-e)*.84,.060*arm,.062*arm,.006)
-        hp=hip+rt*q*.10-up*.03; kn,ft=V(knees[i]),V(feet[i]); s.L(hp,kn,.118*leg,.082*leg,k); s.E(kn,(.085*leg,.085*leg,.09*leg),.03); s.L(kn,ft+[0,0,.10],.084*leg,.060*leg,k); d=ft-kn; d=np.array([look[0],look[1],0.]); d/=np.linalg.norm(d); s.L(ft+[0,0,.06]-d*.05,ft+[0,0,.045]+d*.17,.060,.048,.02); an=ft+[0,0,.10]; s.L(an+(kn-an)*.20,an+(kn-an)*.42,.076*leg,.086*leg,.012)
+        hp=hip+rt*q*.10-up*.03; kn,ft=V(knees[i]),V(feet[i]); s.L(hp,kn,.118*leg,.082*leg,k); s.E(kn,(.085*leg,.085*leg,.09*leg),.03); s.L(kn,ft+[0,0,.10],.084*leg,.060*leg,k); d=np.array([look[0],look[1],0.]); d/=np.linalg.norm(d); s.L(ft+[0,0,.06]-d*.05,ft+[0,0,.045]+d*.17,.060,.048,.02); an=ft+[0,0,.10]; s.L(an+(kn-an)*.20,an+(kn-an)*.42,.076*leg,.086*leg,.012)
     s.L(chest+up*.17,head-[0,0,.07],.064,.058,.02); s.E(head,(.080,.098,.118),.02); f=head+fw*.085; s.E(f+[0,0,-.01],(.018,.022,.026),.012); s.E(f+[0,0,-.07]-fw*.012,(.045,.036,.032),.02)
     if helmet: s.E(head+[0,0,.050],(.128,.142,.108),.006); s.E(head+[0,0,.022]+fw*.02,(.150,.172,.020),.006); [s.L(head+rt*q*.088+[0,0,.02],head-[0,0,.105]+fw*.05,.011,.011,.004) for q in(-1,1)]
     if pack: b=chest-fw*.20-up*.02; s.u(s.box(b,(.13,.13,.17),.05),.02); s.E(hip+rt*.20-fw*.05,(.06,.06,.085),.015); s.L(chest+rt*.16+up*.16+fw*.10,hip-rt*.12+up*.12+fw*.13,.020,.020,.008)
@@ -75,7 +75,7 @@ def _tower(lite):
         x0,x1=sorted((s*9.5,s*19.)); H.ashlar(g,E4,x0,x1,-11.2,-10.3,-.3,1.35,'plazastone','granite')
         for x in(s*7.,s*22.): lathe(g,[(.42,.0),(.50,.06),(.95,.62),(1.02,.66),(.90,.66),(.0,.60)],10 if lite else 22,I['postdark'],c=(x,-14.5,0)); _bloom(g,(x,-14.5,.62),.85,lite)
     # the slab with the history of the war, and the name of the place cut in a leaning block
-    box(g,(-14.2,-11.24,.75),(4.6,.07,.95),0,I['blackstone'],.5); W=frame((15.6,-14.2,0),(1,0,0),(0,.94,.34),(0,-.34,.94)); H.ashlar(g,E4,12.8,18.4,-14.5,-12.6,-.3,.40,'granite','granite'); box(g,(2*0,.55,1.15),(4.4,.75,1.5),0,I['palestone'],.5,T=W)
+    box(g,(-14.2,-11.24,.75),(4.6,.07,.95),0,I['blackstone'],.5); W=frame((15.6,-14.2,0),(1,0,0),(0,.94,.34),(0,-.34,.94)); H.ashlar(g,E4,12.8,18.4,-14.5,-12.6,-.3,.40,'granite','granite'); box(g,(0,.55,1.15),(4.4,.75,1.5),0,I['palestone'],.5,T=W)
     if not lite:
         from prison import letters
         letters(g,W,'전쟁기념관',lambda i:(-1.56+.78*i,1.18,0),.66,.165,'blackstone',.13)
@@ -108,16 +108,15 @@ def _brothers(lite):
     trooper(s,hip=(.25,0,.80),chest=(.20,.0,1.21),head=(.155,.07,1.475),feet=((.52,-.17,0),(.62,.20,.02)),knees=((.25,-.15,.45),(.34,.16,.43)),hands=((-.26,-.12,1.16),(-.24,.12,1.06)),elbows=((.0,-.33,1.10),(.02,.32,1.02)),look=(-1.,.10,0),helmet=False,pack=False,leg=1.34)
     s.E((.18,.07,1.555),(.098,.098,.062),.008); s.E((.10,.07,1.535),(.10,.085,.014),.008); rifle(s,(-.36,.10,.86),(-.30,.24,1.96)); s.L((-.28,.18,1.62),(.10,-.15,1.42),.016,.016,.006); s.u(s.box((-.44,-.10,.90),(.055,.085,.10),.03),.012)
     for z,x in((.78,.34),(.66,.40)): s.L((x-.12,-.16,z),(x+.10,-.13,z+.03),.020,.020,.015)
-    b=solid(s,1.,'verdigris' if 0 else 'bronze',1500 if lite else 15000); g.merge(b if lite else folds(b,.010),T((0,0,h0+.2),s=3.5)); return S
+    b=solid(s,1.,'bronze',1500 if lite else 15000); g.merge(b if lite else folds(b,.010),T((0,0,h0+.2),s=3.5)); return S
 def _pylon(lite):
+    from prison import letters
     """black slab narrowing to its foot, with the emblem and the name"""
     S=H.Scene(); g=S.g('b'); extrude(g,np.array([(0,4.35),(-.98,4.02),(-.66,.50),(-.40,.22),(.40,.22),(.66,.50),(.98,4.02)]),.42,I['blackstone'],rnd=.5); box(g,(0,0,.1),(2.2,1.3,.3),0,I['granite'],.5)
     for s in(-1,1):
         W=frame((0,s*.212,0),(-s*1.,0,0),(0,-s*1.,0),(0,0,1.)) if s>0 else frame((0,-.212,0),(1.,0,0),(0,1.,0),(0,0,1.))
         for i in range(4): w=.34-.055*abs(1-i); z=3.50-.115*i; quad(g,W,*[(x,-.008,y) for x,y in((-w,z+.10*w/.34),(0,z-.10),(0,z-.18),(-w,z+.02*w/.34))],'orangered'); quad(g,W,*[(x,-.008,y) for x,y in((0,z-.10),(w,z+.10*w/.34),(w,z+.02*w/.34),(0,z-.18))],'orangered')
-        if not lite:
-            from prison import letters
-            letters(g,W,'전쟁기념관',lambda i:(-.52+.26*i,2.72,0),.25,-.012,'cleanwhite',.12)
+        letters(g,W,'전쟁기념관',lambda i:(-.52+.26*i,2.72,0),.25,-.012,'cleanwhite',.12)
     return S
 # ---------------------------------------------------------------- patrol boat 357
 def _boat(lite):
@@ -191,7 +190,7 @@ def wheelset(m,x,y,z,r,w=.3,twin=False,mat='steel'):
 def screw(m,c,r,blades=3,mat='postdark',hub='steel'):
     q=M(); lathe(q,[(.0,-.55),(.16,-.38),(.24,0),(.24,.25)],9,I[hub],cap=False); m.merge(q,frame(c,(1,0,0),(0,0,-1),(0,1,0)))
     for i in range(blades): a=.5+i*2*np.pi/blades; u=np.array([np.cos(a),0,np.sin(a)]); v=np.array([-u[2],.35*0,u[0]]); c_=np.array(c,float); w=(.10,.17,.16,.07); L=(.15,.4,.8,1.); P=[[c_+u*r*l-v*k+[0,-.06,0],c_+u*r*l+v*k+[0,.06,0]] for l,k in zip(L,w)]; P=np.array(P); grid(m,P,I[mat],smooth=False,rnd=.5); grid(m,P,I[mat],smooth=False,rnd=.5,flip=True)
-def nacelle(m,x,y,z,r,l,mat,lite): q=fine([(y,r*.72,r*.72,z),(y+.2,r*.95,r*.95,z),(y+l*.3,r,r,z),(y+l*.7,r*.72,r*.8,z),(y+l,.08,.12,z)],6 if lite else 12); loft(m,[(a,b,c,d) for a,b,c,d in q],lambda *_:mat,8 if lite else 16); m.v[-1][:,0]+=x; d=M(); lathe(d,[(0,0),(r*.72,0)],12,I['dark'],cap=False); m.merge(d,frame((x,y+.02,z),(1,0,0),(0,0,-1.),(0,1,0))) if 0 else box(m,(x,y+.12,z),(r*.9,.1,r*.9),0,I['dark'],.5)
+def nacelle(m,x,y,z,r,l,mat,lite): q=fine([(y,r*.72,r*.72,z),(y+.2,r*.95,r*.95,z),(y+l*.3,r,r,z),(y+l*.7,r*.72,r*.8,z),(y+l,.08,.12,z)],6 if lite else 12); loft(m,[(a,b,c,d) for a,b,c,d in q],lambda *_:mat,8 if lite else 16); m.v[-1][:,0]+=x; box(m,(x,y+.12,z),(r*.9,.1,r*.9),0,I['dark'],.5)
 def roundel(m,c,n,r):
     """star in a disc with its bars, on a skin that faces n"""
     c,n=np.asarray(c,float),np.asarray(n,float); n/=np.linalg.norm(n); u=np.array([0,1.,0]); u=u-n*(u@n); u/=np.linalg.norm(u); v=np.cross(n,u); P=lambda a,b,e:c+u*a+v*b+n*e; q=lambda L,e,mat:m.add(np.array([P(a,b,e) for a,b in L]),[list(range(len(L)))],None,I[mat],.5)
@@ -262,7 +261,7 @@ def _armour(lite,l=6.4,w=3.5,tr=1.15,gun=4.4,box_=False,mat='olivedrab',calibre=
 def _howitzer(lite,gun=4.2,cal=.10,wheel_=.62,shield=True,mat='olivedrab'):
     """towed gun on two wheels, its trails spread behind. barrel to -y"""
     S=H.Scene(); g=S.g('b'); z=wheel_+.28
-    for s in(-1,1): q=M(); lathe(q,[(wheel_*.5,-.16),(wheel_*.95,-.16),(wheel_,-.08),(wheel_,.08),(wheel_*.95,.16),(wheel_*.5,.16)],10 if lite else 18,I['blackmetal']); lathe(q,[(0,.17),(wheel_*.5,.15)],10,I[mat],cap=False); g.merge(q,frame((s*.95,0,wheel_),(0,0,1),(0,s*1.,0),(s*1.,0,0))); box(g,(0,0,0),(.17,3.6,.22),0,I[mat],.5,T=frame((s*1.02,1.95,.38),(np.cos(.32),s*-np.sin(.32)*-1 if 0 else -s*np.sin(.32),0),(s*np.sin(.32),np.cos(.32),-.10),(0,.10,1.))); box(g,(s*1.62,3.72,.16),(.5,.10,.42),0,I[mat],.5)
+    for s in(-1,1): q=M(); lathe(q,[(wheel_*.5,-.16),(wheel_*.95,-.16),(wheel_,-.08),(wheel_,.08),(wheel_*.95,.16),(wheel_*.5,.16)],10 if lite else 18,I['blackmetal']); lathe(q,[(0,.17),(wheel_*.5,.15)],10,I[mat],cap=False); g.merge(q,frame((s*.95,0,wheel_),(0,0,1),(0,s*1.,0),(s*1.,0,0))); box(g,(0,0,0),(.17,3.6,.22),0,I[mat],.5,T=frame((s*1.02,1.95,.38),(np.cos(.32),-s*np.sin(.32),0),(s*np.sin(.32),np.cos(.32),-.10),(0,.10,1.))); box(g,(s*1.62,3.72,.16),(.5,.10,.42),0,I[mat],.5)
     tube(g,[(-.95,0,wheel_),(.95,0,wheel_)],.10,mat,8); box(g,(0,.05,z),(.62,.9,.34),0,I[mat],.5); d=np.array([0,-np.cos(.16),np.sin(.16)]); c=np.array([0,.9,z+.28]); tube(g,[c,c+d*(gun*.45)],cal*1.55,mat,8 if lite else 12); tube(g,[c+d*(gun*.4),c+d*gun],cal,mat,8 if lite else 12); tube(g,[c+d*(gun-.28),c+d*(gun+.02)],cal*1.7,'postdark',10); box(g,c-d*.1,(.36,.42,.36),0,I[mat],.5); tube(g,[c+d*.2-[0,0,.20],c+d*(gun*.52)-[0,0,.20]],cal*.9,mat,8)
     if shield:
         for s in(-1,1): V=np.array([(s*.16,-.42,wheel_*.5),(s*1.05,-.25,wheel_*.55),(s*1.0,-.12,z+.85),(s*.16,-.28,z+.95)]); g.add(V,[[0,1,2,3],[3,2,1,0]],None,I[mat],.5)

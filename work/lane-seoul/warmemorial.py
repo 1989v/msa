@@ -9,14 +9,14 @@ from steam import tube
 from square import deck
 from tilemuseum import side,sheet
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-WALL,ROCK,TEAL,PANE,ROOF='plazastone','slatestone','tealpaint','aquaglass','gravel'
+WALL,ROCK,TEAL,PANE,ROOF='plazastone','oldgranite','tealpaint','deepglass','gravel'
 E4=np.eye(4); PLAZA,FLOOR,ARC=2.19,5.47,5.15
 CZ=(0.,-53.5)      # middle of the round plaza
 SLITS=19.6+2.93*np.arange(15)
 def front(g,W,x0,x1,z0,z1,mat=WALL,y=0.): quad(g,W,(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1),mat)
 def rocks(g,W,x0,x1,z0,z1,lite,h=.60,l=1.25,p=.20,y=0.,seed=1):
     """courses of blocks with a broken face: each bulges by its own amount and breaks along its own line"""
-    front(g,W,x0,x1,z0,z1,'slatestone' if lite else 'darkgranite',y)
+    front(g,W,x0,x1,z0,z1,'oldgranite',y)
     if lite: return
     R=np.random.default_rng(int(seed*97+abs(x0)*13+abs(z0)*7)%99991); n=max(1,int(round((z1-z0)/h))); e=(z1-z0)/n
     for j in range(n):
@@ -109,10 +109,10 @@ def _entrance(S,g,lite):
     front(g,W,-hx,hx,zl,top); bump(g,W,-hx,hx,top-.20,top,.07,'oldgranite'); lite or bump(g,W,-hx,hx,top-.97,top-.93,.02,'ledger'); sheet(g,-hx,hx,f,14.,top,ROOF); quad(g,E4,(-o2,f,zl),(-o2,back,zl),(o2,back,zl),(o2,f,zl),'oldgranite')
     sheet(g,-hx,hx,f-1.9,back,FLOOR,'plazastone')
     # curtain wall
-    B=frame((0,back,0),(1,0,0),(0,1,0),(0,0,1)); front(g,B,-o,o,FLOOR,zl,'deepglass'); nx,nz=(5,4) if lite else (13,9)
+    B=frame((0,back,0),(1,0,0),(0,1,0),(0,0,1)); front(g,B,-o,o,FLOOR,zl,'dark'); nx,nz=(5,4) if lite else (13,9)
     for x in np.linspace(-o,o,nx+1): bump(g,B,x-.045,x+.045,FLOOR,zl,.12,'slatepaint')
     for z in np.linspace(FLOOR,zl,nz+1)[1:-1]: bump(g,B,-o,o,z-.045,z+.045,.10,'slatepaint')
-    D=frame((0,back-2.2,0),(1,0,0),(0,1,0),(0,0,1)); G='goldpaint'; bump(g,D,-7.9,7.9,8.05,8.45,.35,G,.20); front(g,D,-7.9,7.9,FLOOR,8.05,'deepglass',.12); sheet(g,-7.9,7.9,back-2.,back,8.44,G)
+    D=frame((0,back-2.2,0),(1,0,0),(0,1,0),(0,0,1)); G='goldpaint'; bump(g,D,-7.9,7.9,8.05,8.45,.35,G,.20); front(g,D,-7.9,7.9,FLOOR,8.05,'dark',.12); sheet(g,-7.9,7.9,back-2.,back,8.44,G)
     for i,x in enumerate(np.linspace(-7.85,7.85,6 if lite else 21)): bump(g,D,x-.05,x+.05,FLOOR,8.05,.14,G,.12)
     if not lite: bump(g,D,-7.9,7.9,FLOOR,FLOOR+.14,.10,G,.12); bump(g,D,-7.9,7.9,6.5,6.6,.05,G,.12)
     chevrons(g,W,0,23.42)
@@ -179,7 +179,7 @@ def _pavilion(lite,l,floor,open_,top,base,ways,lip,roofup=1.0):
             H.ashlar(m,W,a+(.14 if a==0 else 0),b-(.14 if b==n else 0),.0,.85,floor,open_,WALL,WALL); H.ashlar(m,W,a+(.10 if a==0 else -.05),b-(.10 if b==n else -.05),-.05,.9,floor,floor+.95,WALL,WALL)
         for x in(pw+1.15,n-pw-1.15):
             Z=np.linspace(floor,open_,6)
-            lathe(m,[(.40,floor),(.40,open_)],12 if not lite else 8,I['cleanwhite'],c=tuple((W@np.array([x,.62,0,1]))[:3]),cap=False,rnd=.5)
+            lathe(m,[(.40,floor),(.40,open_)],12 if not lite else 8,I['palegranite'],c=tuple((W@np.array([x,.62,0,1]))[:3]),cap=False,rnd=.5)
             if not lite: [lathe(m,[(.41,z-.02),(.41,z+.02)],12,I['seamgrey'],c=tuple((W@np.array([x,.62,0,1]))[:3]),cap=False) for z in Z[1:-1]]
         front(m,W,0,n,open_,top); quad(m,W,(0,.95,open_),(n,.95,open_),(n,0,open_),(0,0,open_),WALL); z=open_+.78; bump(m,W,0,n,z,z+.10,.05,WALL); bump(m,W,0,n,top-.18,top,.07,'oldgranite'); lite or bump(m,W,0,n,top-.95,top-.91,.02,'ledger'); corbels(m,W,(.75,pw+1.15,n-pw-1.15,n-.75),z,lite,w=.5)
         front(m,W,0,n,floor-.30,floor,WALL); o=1.75; tube(m,[(-.05,-.02,floor-.14),(n+.05,-.02,floor-.14)],.17,WALL,6 if lite else 9,cap=True)
@@ -193,7 +193,7 @@ def _pavilion(lite,l,floor,open_,top,base,ways,lip,roofup=1.0):
     # the round room: four doorways under one ring
     r=3.55; zd=floor+3.35
     for inw,rr in((False,r),(True,r-.28)):
-        drum(m,c,rr,rr,zd,open_+.06,'pavecast',36,lite,inward=inw); h=np.radians(27)
+        drum(m,c,rr,rr,zd,open_+.06,'oldgranite',36,lite,inward=inw); h=np.radians(27)
         for k in range(4): drum(m,c,rr,rr,floor,zd,'pavecast',36,lite,k*np.pi/2+h,(k+1)*np.pi/2-h,inward=inw)
     for k in range(4):
         h=np.radians(27)
@@ -275,7 +275,7 @@ def _half(lite):
     if lite: quad(m,E4,(2.55,y0,0),(7.56,y0,0),(7.56,y1,PLAZA),(2.55,y1,PLAZA),'oldgranite')
     else:
         for i in range(n): a=y0+t*i; quad(m,E4,(2.55,a,h*i-.05),(7.56,a,h*i-.05),(7.56,a,h*(i+1)),(2.55,a,h*(i+1)),'oldgranite'); quad(m,E4,(2.55,a,h*(i+1)),(7.56,a,h*(i+1)),(7.56,a+.42,h*(i+1)),(2.55,a+.42,h*(i+1)),'plazastone'); quad(m,E4,(2.55,a+.42,h*(i+1)),(7.56,a+.42,h*(i+1)),(7.56,a+t,h*(i+1)),(2.55,a+t,h*(i+1)),'oldgranite')
-        quad(m,E4,(2.55,y1,PLAZA),(2.55,y0,0),(2.55,y0,-.1),(2.55,y1,PLAZA-.2),'oldgranite')
+        V=np.array([(2.55,y1,PLAZA+.03),(2.55,y0,.03),(2.55,y0,-.2),(2.55,y1,PLAZA-.35)]); m.add(V,[[0,1,2,3],[3,2,1,0]],None,I['oldgranite'],.5); box(m,(2.47,(y0+y1)/2,PLAZA/2+.03),(.20,np.hypot(y1-y0,PLAZA),.05),0,I['oldgranite'],.5,T=T((0,(y0+y1)/2,PLAZA/2),rx=np.arctan2(PLAZA,y1-y0))@T((0,-(y0+y1)/2,-PLAZA/2)))
     e=(y1-y0)/4
     for i in range(4):
         a=y0+e*i; z=PLAZA*(i+.12)/4+.52; H.ashlar(m,E4,7.56,9.8,a,a+e+.02,-.4,z,'plazastone','plazastone'); sheet(m,7.78,9.58,a+.22,a+e-.2,z+.012,'duff')
@@ -292,8 +292,8 @@ def _half(lite):
 def _clipped(lite,r=1.02,h=.86,n=620):
     """clipped round bush"""
     from cheongnam import tuft
-    m=M(); R=np.random.default_rng(3); a=np.linspace(0,np.pi/2,5); lathe(m,[(r*.93*np.cos(v)**.8,h*.93*np.sin(v)) for v in a[:-1]]+[(0,h*.93)],14,I['hedgegreen'],cap=False)
-    for _ in range(n//7 if lite else n): u,t=R.uniform(0,2*np.pi),np.arcsin(R.uniform(.02,1.)); tuft(m,(r*np.cos(t)*np.cos(u),r*np.cos(t)*np.sin(u),h*np.sin(t)),.24 if lite else .085,'hedgesprig',R)
+    m=M(); R=np.random.default_rng(3); a=np.linspace(0,np.pi/2,5 if lite else 9); k=12 if lite else 26; A=np.linspace(0,2*np.pi,k+1); P=np.array([[(r*w*np.cos(v)**.8*np.cos(u),r*w*np.cos(v)**.8*np.sin(u),h*w*np.sin(v)) for u in A] for v in a for w in [1+.025*np.sin(3*A[1]+v*7)]]); P[1:-1,:-1]*=1+.035*(R.random((len(a)-2,k,1))-.5); P[:,-1]=P[:,0]; grid(m,P[::-1],I['hedgegreen'],smooth=True,rnd=.5)
+    for _ in range(0 if lite else n//3): u,t=R.uniform(0,2*np.pi),np.arcsin(R.uniform(.02,1.)); tuft(m,(r*np.cos(t)**.8*np.cos(u),r*np.cos(t)**.8*np.sin(u),h*np.sin(t)),.055,'boxsprig',R)
     return m
 def _stone(lite,first=False):
     """slab of black stone for a country that sent troops: an upright with a gilded wreath, its foot swept forward like a prow"""
@@ -311,14 +311,14 @@ def _stone(lite,first=False):
     return m
 def _pole(lite,h=10.): m=M(); tube(m,[(0,0,0),(0,0,h*.5),(0,0,h)],[.065,.055,.035] if 0 else .05,'steel',5 if lite else 8); lathe(m,[(0,h),(.07,h+.06),(0,h+.14)],6,I['goldpaint'],cap=False); lathe(m,[(.16,0),(.16,.12),(.08,.16)],8,I['steel'],cap=False); return m
 EAST=('un','usa','australia','canada','newzealand','turkey','southafrica','belgium','ethiopia','sweden','norway'); WEST=('korea','uk','france','netherlands','greece','philippines','thailand','colombia','luxembourg','denmark','italy')
-UNITS=(('postred','yellow',0),('navy','white',0),('skypaint','navy',1),('purple','white',0),('postred','white',1),('navy','skypaint',1))
-def _ensign(a,b,bar): return (lambda u,v:b if .36<v<.64 else a) if bar else (lambda u,v:b if np.hypot((u-.5)*1.5,v-.5)<.21 else a)
+UNITS=(('unitpurple','yellow',0),('unitrose','white',0),('unitpurple','white',1),('postred','yellow',0),('cleanwhite','navy',0),('cleanwhite','postred',0),('unitrose','yellow',1))
+def _ensign(a,b,bar): return lambda u,v:b if np.hypot((u-.5)*1.5,(v-.58)*1.1)<(.20 if not bar else .15)*(1+.22*np.cos(5*np.arctan2(v-.58,(u-.5)*1.5)-np.pi/2)) or (.24<u<.76 and .17<v<.25) else a
 def _plaza(lite):
     import wargarden as wg, memorial
     S=H.Scene(); g=S.g('b'); k='_far' if lite else ''; h=_half(lite); g.merge(h); g.merge(h,np.diag([-1.,1,1,1])); put=lambda n,f,X:(S.lib.setdefault(n+k,('m',f())) if n+k not in S.lib else None,S.put(n+k,X))
     # paving of the round plaza: dark setts outside, a pale ring, a dark disc with a medallion
     def band(r0,r1,mat,z=0.,a=(0,2*np.pi)): n=int((24 if lite else 96)*(a[1]-a[0])/(2*np.pi))+2; A=np.linspace(*a,n); laid(g,np.array([[(r*np.cos(t),CZ[1]+r*np.sin(t),PLAZA+z) for t in A] for r in(r0,r1)]),mat,uv=np.array([[(t*(r0+r1)/2,r) for t in A] for r in(r0,r1)]))
-    for r0,r1,mat in((.01,1.5,'darkbronze'),(1.5,3.2,'granite'),(3.2,10.6,'darkgranite'),(10.6,11.4,'granite'),(11.4,29.,'ashbrick'),(29.,29.8,'granite'),(29.8,41.4,'greybrick'),(41.4,43.7,'plazastone')): band(r0,r1,mat)
+    for r0,r1,mat in((.01,1.5,'darkbronze'),(1.5,3.2,'granite'),(3.2,10.6,'darkgranite'),(10.6,11.4,'granite'),(11.4,29.,'plazastone'),(29.,29.8,'granite'),(29.8,41.4,'oldgranite'),(41.4,43.7,'granite')): band(r0,r1,mat)
     for i in range(8): a=(i+.5)*np.pi/4; d=np.array([np.cos(a),np.sin(a)]); q=np.array([-d[1],d[0]])*.6; c=np.array(CZ); P=[c+d*11.4-q,c+d*29-q,c+d*29+q,c+d*11.4+q]; quad(g,E4,*[(*p,PLAZA+.02) for p in P],'granite')
     for i in range(24):
         a=(i+.5)*np.pi/12; w=.095

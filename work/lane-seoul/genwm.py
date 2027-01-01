@@ -65,7 +65,7 @@ for row,(a,b) in enumerate(WEST):
     for i in range(n):
         for c,x in enumerate((-12.2,-1.2)): y=a+4.6+i*6.6; PARK.append([(['howitzer','fieldgun','howitzer','mortar'][(i+c)%4] if (row+i)%3==2 else K[(i*3+c+row)%4]),x,round(y,1),round(gz(y)+.14+Z0*0,2),round(-90+90,0)])
 PARK=[[k,round(x+6.7,2),round(y+120,2),round(z-(gz(-120)+.14),2),a] for k,x,y,z,a in PARK]
-ENT+=[f("tower","6·25탑","splitsword",-107.9,-242.5,-88,-3.34),f("brothers","형제의 상","brothers",-199.8,-250,-60,-3.34,r=12),f("sign","","warpylon",-187,-273.2,-112,-3.34),f("boat","참수리 357호정","boat357",-28.9,-182.2,-92,-4.14),
+ENT+=[f("tower","6·25탑","splitsword",-107.9,-242.5,-88,-3.34),f("brothers","형제의 상","brothers",-199.8,-250,-60,-3.34,r=12),f("sign","","warpylon",-187,-273.2,-112,-3.52),f("boat","참수리 357호정","boat357",-28.9,-182.2,-92,-4.14),
  f("commando","","commando",27,-191,180,r=18),f("bomber","","stratofortress",27.5,-154,222,r=32),f("provider","","provider",28,-110,180,r=18),f("skymaster","","skymaster",29,-82,180,r=20),f("tweet","","tweet",-7,-199,-90,r=7),f("freedom","","freedomjet",-7,-188.5,180,r=9),
  f("armour","","armourpark",-6.7,-120,-90,args={"at":PARK,"hedges":[[[round(x+6.7,2),round(y+120,2),round(float(gz(y)-gz(-120)),2)] for x,y in dense(h["line"])] for h in HEDGE]},r=60)]
 def write(extra=()):
