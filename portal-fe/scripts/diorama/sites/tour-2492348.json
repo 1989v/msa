@@ -7857,6 +7857,11 @@
  "trees": 5200,
  "river": -6.3,
  "river_to": 900,
+ "pondtone": [
+  0.1,
+  0.25,
+  0.27
+ ],
  "level": true,
  "openwater": [
   [

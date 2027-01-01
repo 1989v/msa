@@ -13,7 +13,7 @@ from ddpground import sheet,cut,kerb,centred,big,PO,ramp
 from ddp import ccw,normals
 from lottemall import AVE,MALL,DRUM,face,spread,pt,glaze
 from tilemuseum import latin
-ROAD=-.12; BRIDGE=.27; PAVE,PLAZA,KERB,TURF,WHITE='paleslab','blockpaver','granite','lawn','cleanwhite'
+ROAD=-.12; BRIDGE=.27; PAVE,PLAZA,KERB,TURF,WHITE,ROADWAY='paleslab','blockpaver','granite','lawn','cleanwhite','cityasphalt'
 EDGE=[(-28,-116),(-42,-110),(-62,-79),(-66,-70),(-92,-17),(-104,-8),(-127,31),(-130,43),(-130,55),(-126,65),(-124,73),(-119,78),(-101,89),(-82,95),(22,140),(244,236),(265,245),(267,240),(327,90),(331,85),(309,75),(303,76),(300,72),(238,34),(210,16),(194,6),(164,-13),(112,-41),(99,-49),(90,-52),(43,-79),(40,-81)]
 LAWN=dict(
  corner=[(-47.2,-64.1),(-45.9,-61.1),(-44.5,-58.5),(-43.1,-56.3),(-40.5,-53.5),(-41.7,-55.8),(-42.6,-60.8),(-42.2,-63.2),(-41.6,-65.8),(-34.6,-81.2),(-31.2,-84.5),(-27.4,-87.1),(-22.5,-88.6),(-18.8,-88.7),(21.1,-72.6),(25.2,-72.1),(31.1,-72.5),(37.1,-79.3),(34.3,-81.3),(-20.6,-116.2),(-27.6,-110.2),(-44.2,-79.2),(-46.4,-71.8)],
@@ -149,7 +149,19 @@ DECK=[(22.,-290.),(49.6,-327.2),(99.,-280.),(81.2,-251.6)]
 def _bridge(lite):
     """road bridge over the channel between the two lakes: a wide deck on shallow arched trusses, curved white wing walls, a red walk under it on both banks"""
     S=H.Scene(); g=S.g('b'); A,B,C,D=(np.array(p) for p in DECK); W=-6.4; n=9 if lite else 27; t=np.linspace(0,1,n); up=lambda s:.75*np.sin(np.pi*s)
-    l=np.array([A+(B-A)*s for s in t]); r=np.array([D+(C-D)*s for s in t]); k=5; G=np.array([[(*(l[i]+(r[i]-l[i])*v),up(t[i])+.02) for i in range(n)] for v in np.linspace(0,1,k)]); grid(g,G,I['asphalt'],uv=G[:,:,:2],smooth=True,rnd=.5,flip=True)
+    l=np.array([A+(B-A)*s for s in t]); r=np.array([D+(C-D)*s for s in t]); d_=(B-A)/np.hypot(*(B-A)); n_=np.array([-d_[1],d_[0]]); wide=lambda o:((D-A)@d_*o/((D-A)@n_),(B-A)@d_+((C-B)@d_)*o/((C-B)@n_))
+    def on(o,s=t,h=.02): a,b=wide(o); return np.c_[A+n_*o+d_*(a+(b-a)*np.asarray(s))[:,None],up(np.asarray(s))+h]       # points at the distance o from the western edge of the deck
+    def band(o0,o1,mat,h=.02,m=2): Q=np.array([on(o,h=h) for o in np.linspace(o0,o1,m)]); grid(g,Q,I[mat],uv=Q[:,:,:2],smooth=True,rnd=.5,flip=True)
+    def paint(o,mat,h=.075,dash=False):
+        L_=np.diff(wide(o))[0]
+        for s0,s1 in([(x/L_,min(x+3.,L_)/L_) for x in np.arange(1.,L_-1,8.)] if dash else [(0,1)]): s=np.linspace(s0,s1,2 if dash else n); g.add(np.r_[on(o-h,s,.045),on(o+h,s,.045)],[[i,i+1,i+1+len(s),i+len(s)] for i in range(len(s)-1)],None,I[mat],.5)
+    band(3.4,47.4,ROADWAY,m=4); [band(x,y,PAVE,.17) for x,y in((0.,3.4),(47.4,52.),(59.,(D-A)@n_))]; band(52.,59.,TURF,.24)
+    for o in(3.4,47.4): q=np.array([on(o,h=.02),on(o,h=.17)]); grid(g,q if o<9 else q[::-1],I[KERB],smooth=False,rnd=.5,flip=True)
+    for o,m_ in((5.05,WHITE),(20.75,'boomyellow'),(24.76,'boomyellow'),(25.04,'boomyellow'),(29.85,'boomyellow'),(45.55,WHITE)): paint(o,m_,.09)
+    for o in(21.3,28.5): paint(o,'bluepaint',.10)
+    if not lite: [paint(x+16.4/5*k,WHITE,.08,True) for x in(4.7,29.5) for k in(1,2,3,4)]
+    for k_ in range(3): S.lib[f'deckpine{k_}']=('m',_pine(lite,70+k_))
+    for i,s in enumerate(np.linspace(.12,.88,6)): x,y,z=on(55.5+1.1*(-1)**i,[s],.22)[0]; q=(.72,.86,.66,.8,.75,.7)[i]; S.put(f'deckpine{i%3}',[T((x,y,z),rz=i*2.1,s=(q,q,q))])
     for s,(P,Q_) in enumerate(((l,r),(r,l))):        # both faces
         o=(P-Q_); o/=np.hypot(*o.T)[:,None]; e=lambda a,z:np.c_[P+o*a,up(t)+z]; f=s==0
         grid(g,np.array([e(-4.2,.03),e(-4.2,.16),e(-.3,.16)]),I['redpaver'],smooth=False,rnd=.5,flip=not f)
@@ -191,11 +203,26 @@ def _pavilion(lite):
     return S
 def pavilion(): c=np.mean(PAV,0); return centred(c,_pavilion(True),_pavilion(False),[])
 def _tip():
-    """southern end of the island in the lake: a low green shelf behind a quay of stone"""
-    S=H.Scene(); g=S.g('a'); P=[(-264,-447),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-146,-447)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,6.)]+[P[-1]]); top=-1.02
-    edged(g,Polygon(P),top-.1,TURF,False,h=.1,t=.5); along(g,q[::-1],-6.6,top+.12,.5,'seamgrey','granite'); R=np.random.default_rng(8)
+    """southern end of the island in the lake: a low green shelf that slopes down to the water, bushes along its rim"""
+    from steelmuseum import clump
+    S=H.Scene(); g=S.g('a'); P=[(-266,-445),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-143,-445)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,6.)]+[P[-1]]); top=-1.02; R=np.random.default_rng(8)
+    sheet(g,Polygon(P).buffer(.3),lambda Q:np.full(len(Q),top),TURF,8.,edge=6.); m=np.gradient(q,axis=0); m=np.c_[m[:,1],-m[:,0]]/np.hypot(*m.T)[:,None]*-1; m*=np.sign(((q-[-205,-400])*m).sum(1))[:,None]; w=1+.18*np.sin(np.arange(len(q))*1.9)
+    G=np.array([np.c_[q+m*(x*w)[:,None],np.full(len(q),z)] for x,z in((0.,top),(1.6,top-.5),(4.4,-3.7),(7.4,-6.7))]); grid(g,G,I[TURF],uv=G[:,:,:2]-np.round(G[:,:,:2].mean((0,1))/16)*16,smooth=True,rnd=.5)
+    for i in range(3): clump(S,f'tipbush{i}',70,.20,(1.05,1.05,.75),(('boxsprig','boxsprig',1.),('boxsprig','sprig',.9),('boxsprig','redsprig',.85))[i],R)
+    X={0:[],1:[],2:[]}
+    for _ in range(210): i=int(R.integers(len(q)-1)); u,x=R.random(),R.uniform(.2,5.); p=q[i]+(q[i+1]-q[i])*u+m[i]*x; s=R.uniform(.7,1.5); X[int(R.integers(3))].append(T((*p,float(np.interp(x,[0,1.6,4.4,7.4],[top,top-.5,-3.7,-6.7]))+.3*s),rz=R.uniform(0,6.3),s=(s,s,s)))
+    for i,x in X.items(): S.put(f'tipbush{i}',x)
     for k in range(4): S.lib[f'tippine{k}']=('m',_pine(True,60+k))
     for i,x in enumerate(np.linspace(-250,-160,9)): s=R.uniform(.6,.95); S.put(f'tippine{i%4}',[T((x+R.normal()*2,-452.5-4.*np.sin((x+264)/118*np.pi)*R.uniform(.2,1.),top),rz=R.uniform(0,6.3),s=(s,s,s))])
     return S
 def tip(): return (centred((-204.,-447.),_tip(),H.Scene(),[])[0],None,[])
-MAKE=dict(islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)
+def lake(rings,holes=(),level=0.):
+    """one sheet of still water over a lake, so that it looks the same on both sides of the edge of the detailed square. rings: its outlines; holes: islands"""
+    S=H.Scene(); g=S.g('pond'); q=unary_union([Polygon(r).buffer(0) for r in rings]).difference(unary_union([Polygon(h).buffer(0) for h in holes]) if len(holes) else Polygon()); sheet(g,q,lambda P:np.full(len(P),float(level)),'water',34.,edge=22.); return S,None,[]
+def outerbank(ring,lake,heights,step,origin,foot):
+    """land beside a lake beyond the detailed square: it climbs from the water, whose height is foot, to the heights of a coarse grid. heights: rows from south to north; step: its steps east and north; origin: its south-western corner"""
+    from scipy.interpolate import RegularGridInterpolator as RGI
+    Z=np.array(heights,float); f=RGI((origin[1]+step[1]*np.arange(Z.shape[0]),origin[0]+step[0]*np.arange(Z.shape[1])),Z,bounds_error=False,fill_value=None); W=Polygon(lake).buffer(0); S=H.Scene(); g=S.g('b')
+    def z(P): d=shapely.distance(shapely.points(P[:,0],P[:,1]),W); k=np.clip(d/18.,0,1); k=k*k*(3-2*k); return foot+(f(np.c_[P[:,1],P[:,0]])-foot)*k-.8*(d<=1e-6)
+    sheet(g,Polygon(ring).buffer(0).difference(W.buffer(-2.)),z,TURF,16.,edge=8.); return S,None,[]
+MAKE=dict(lakesheet=lake,outerbank=outerbank,islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)
