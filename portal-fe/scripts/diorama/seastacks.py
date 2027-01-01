@@ -194,7 +194,7 @@ def crowns(S,fine,n=4):
         m=M(); r=np.random.default_rng(300+v); lean=A_([np.cos(v*1.9),np.sin(v*1.9)])*.10; L=[((*(lean*1.6),.56),.40)]
         for k,d,z,w,t0 in((4,.40,.36,.37,.3),(7,.74,.08,.34,0.),(5,.56,-.20,.33,.6)):
             for i in range(k): a=(i+t0)/k*2*np.pi+r.normal()*.16; e=d*r.uniform(.82,1.18); L.append(((np.cos(a)*e+lean[0],np.sin(a)*e+lean[1],z+r.normal()*.06),w*r.uniform(.82,1.2)))
-        for (x,y,z),w in L: mound(m,(x,y,z),(w,w,w*.40),30 if fine else 6,.088 if fine else .22,'seapine',r,.10,-.05)
+        for (x,y,z),w in L: mound(m,(x,y,z),(w*1.06,w*1.06,w*.66),40 if fine else 9,.090 if fine else .25,'seapine',r,.10,-.25)
         for _ in range(90 if fine else 16):   # the dark inside
             a,e=r.uniform(0,6.283),np.sqrt(r.random())*.74; needle(m,A_([np.cos(a)*e,np.sin(a)*e,r.uniform(-.42,.18)*(1-.5*e)]),A_([np.cos(a)*.4,np.sin(a)*.4,-.1]),.11 if fine else .22,r,A_([.05,.05,.04]),'pineshade')
         for i in range(4 if fine else 2): a=i*1.7+v; rod(m,(0,0,-1.),(np.cos(a)*.42,np.sin(a)*.42,.06),.030,'bark',5 if fine else 3)
@@ -241,7 +241,7 @@ def halmi(part=0,at=None):
         for v,t_ in enumerate(L): S.put(f'fall{v}',t_)
         for v in range(4): cliffpine(S,fine,f'cp{v}',v)
         X=[[] for _ in range(4)]
-        for v,z,side,out_,len_ in((1,18.4,-60,-75,6.6),(1,18.6,20,40,4.6),(0,17.0,-80,-95,7.2),(2,15.2,-75,-100,5.6),(0,17.8,-130,-120,6.4),(0,16.4,-112,-108,5.8),(3,14.6,-35,-50,3.6),(0,8.8,172,178,6.4),(3,14.9,150,120,3.4),(3,12.6,140,120,2.8)):
+        for v,z,side,out_,len_ in((1,18.4,-60,-75,4.4),(3,18.6,30,45,3.2),(0,16.6,-80,-95,5.0),(2,14.2,-78,-98,4.8),(0,17.4,-130,-120,4.8),(0,15.6,-112,-108,4.6),(2,10.8,-90,-96,4.2),(3,14.6,-35,-50,3.6),(0,8.8,172,178,6.4),(3,14.9,150,120,3.4),(3,12.6,140,120,2.8)):
             p=onrock(W,P,z,side); X[v].append(T(tuple(p-[0,0,.1]),rz=np.radians(out_+SAX),s=(len_,len_,len_)))
         for v,t_ in enumerate(X): t_ and S.put(f'cp{v}',t_)
         for v in range(3):
@@ -250,10 +250,10 @@ def halmi(part=0,at=None):
         thicket(S,fine); r=np.random.default_rng(14); X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
         for z in np.arange(8.,19.,1.45):
             for b in np.arange(-150,20,17.):
-                if r.random()>np.interp(z,[8,11,14,18.5],[.18,.42,.80,.95])*np.interp(b,[-150,-115,-40,20],[.35,1,1,.35]): continue
-                p=onrock(W,P,z+r.uniform(-.6,.6),b+r.uniform(-7,7)); s_=r.uniform(.7,1.25); X[r.choice(3,p=(.5,.4,.1))].append(T((*p[:2],p[2]+.1),rz=r.random()*6.28,s=(s_,s_,s_*.85)))
+                if r.random()>np.interp(z,[8,11,14,18.5],[.25,.55,.92,1.])*np.interp(b,[-150,-115,-40,20],[.35,1,1,.35]): continue
+                p=onrock(W,P,z+r.uniform(-.6,.6),b+r.uniform(-7,7)); s_=r.uniform(.8,1.4); X[r.choice(3,p=(.4,.3,.3))].append(T((*p[:2],p[2]+.1),rz=r.random()*6.28,s=(s_,s_,s_*.85)))
         crowns(S,fine,3); mid=W[:,:-1].mean((0,1))
-        for n,(z,b,w,out_,up) in enumerate(((19.0,-70,2.3,.5,1.5),(18.6,-125,2.5,.7,1.2),(17.9,-165,2.0,.6,1.0),(17.4,-88,2.4,1.1,.9),(16.0,-112,2.3,1.2,.7),(15.2,-78,1.9,1.1,.5),(13.6,-98,1.8,1.1,.4),(18.4,35,1.5,.3,1.0),(11.6,-84,1.4,.9,.2),(14.6,-140,1.7,.9,.4))): p=onrock(W,P,z,b); d=unit_((p-mid)*[1,1,0]); Y[n%3].append(T((*(p+d*out_)[:2],p[2]+up),rz=n*1.9,s=(w,w,w*.72)))
+        for n,(z,b,w,out_,up) in enumerate(((19.0,-70,2.3,.2,1.3),(18.6,-125,2.6,.3,1.1),(17.9,-165,2.2,.2,1.),(17.4,-88,2.5,.5,.8),(16.0,-112,2.4,.6,.6),(15.4,-72,2.0,.5,.5),(14.0,-98,2.0,.5,.4),(18.6,40,1.7,-.1,.8),(18.2,-15,1.8,.1,.6),(17.0,6,1.5,.2,.4),(17.8,78,1.7,.1,.6),(16.4,104,1.4,.3,.4),(15.8,-32,1.6,.3,.3),(12.0,-82,1.6,.4,.2),(14.6,-145,1.8,.4,.4),(17.6,-40,1.8,.2,.8),(10.4,-104,1.3,.3,.1))): p=onrock(W,P,z,b); d=unit_((p-mid)*[1,1,0]); Y[n%3].append(T((*(p+d*out_)[:2],p[2]+up),rz=n*1.9,s=(w,w,w*.72)))
         for v in range(3): X[v] and S.put(f'bush{v}',X[v]); Y[v] and S.put(f'hd{v}',Y[v])
         S.lib={k:v for k,v in S.lib.items() if S.inst.get(k)}; out.append(S)
     return home((out[0],out[1],[] if part else [pt('halmi',SAT[0]+3.4,SAT[1]-1.3,24.)]),(SAT[0],SAT[1],0.))
@@ -269,7 +269,7 @@ def dome(x,y):
 HEADS=[(.05,40,4.0,3.9),(.24,200,3.5,3.1),(.27,318,3.7,3.3),(.30,95,3.4,3.0),   # heads of the pines on the large rock: share of the way to its rim, heading, reach, height over the ground. Read from the photographs of its landward side, guessed on the other
   (.52,-12,3.5,2.8),(.49,-52,3.9,3.0),(.55,-92,3.3,2.5),(.50,-135,3.7,2.8),(.53,178,3.4,2.6),(.50,136,3.8,2.9),(.56,70,3.3,2.5),(.50,30,3.8,2.9),
   (.79,4,3.1,1.9),(.76,-31,3.5,2.3),(.81,-64,2.9,1.8),(.77,-100,3.3,2.1),(.80,-128,2.8,1.8),(.77,-162,3.3,2.2),(.79,158,3.0,1.9),(.76,118,3.4,2.2),(.80,88,2.9,1.8),(.77,53,3.4,2.2)]
-CLIFF=A_([(-180,5.2),(-166,3.0),(-152,6.4),(-138,7.6),(-120,4.4),(-106,2.5),(-90,3.9),(-74,2.7),(-60,3.3),(-49,4.6),(-37,7.4),(-27,6.4),(-15,2.7),(-5,4.4),(6,6.7),(16,4.3),(26,2.9),(36,7.8),(49,6.6),(62,3.9),(78,5.6),(94,8.3),(110,4.8),(126,2.8),(142,6.6),(160,3.9),(180,5.2)])   # height of its bare foot, by heading
+CLIFF=A_([(-180,5.2),(-166,3.0),(-152,6.4),(-138,7.6),(-120,4.4),(-106,2.5),(-90,4.4),(-74,3.6),(-60,4.6),(-49,5.4),(-37,7.0),(-27,5.9),(-15,3.5),(-5,4.8),(6,6.5),(16,4.6),(26,3.6),(36,6.6),(49,5.8),(62,4.2),(78,5.6),(94,8.3),(110,4.8),(126,2.8),(142,6.6),(160,3.9),(180,5.2)])   # height of its bare foot, by heading
 def slope(x,y):
     """height of the ground under the wood: the dome in the middle, the uneven top of the cliff at the rim"""
     c=A_(BAT[:2]); u,v=A_(x)-c[0],A_(y)-c[1]; a=np.degrees(np.arctan2(v,u)); d=np.hypot(u,v)/np.interp(a,*girth()); return dome(x,y)+(np.interp(a,*CLIFF.T)-6.)*np.clip((d-.45)/.55,0,1)**1.5
@@ -279,7 +279,7 @@ def harabi():
     out=[]; P=Polygon(BIG).buffer(0); e=LinearRing(BIG)
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); cell=.24 if fine else .7; n=int(e.length/cell); q=np.array([e.interpolate(i/n,normalized=True).coords[0] for i in range(n)]); q=np.r_[q,q[:1]]; w=max(1,int(4/cell)); pad=np.r_[q[-1-w:-1],q,q[1:w+1]]; q=np.array([np.convolve(pad[:,j],np.ones(2*w+1)/(2*w+1),'valid') for j in(0,1)]).T; c=A_(BAT[:2]); o=q-c; rho=np.hypot(*o.T); o/=rho[:,None]; ang=np.degrees(np.arctan2(o[:,1],o[:,0])); gz=shape(*q.T)[0]
-        high=np.interp(ang,*CLIFF.T)+.9*wave(q[:,0],q[:,1],4.,1)   # the cliff under the wood, by heading
+        high=np.interp(ang,*CLIFF.T)+.8*wave(q[:,0],q[:,1],3.2,1)   # the cliff under the wood, by heading
         prof=[(-1.2,1.0),(0.,.55),(.10,.15),(.35,.0),(.65,-.35),(.90,-.75),(1.,-1.5)] if 0 else [(v,np.interp(v,[-.25,0,.10,.35,.65,.90,1.],[1.1,.55,.15,.0,-.35,-.75,-1.5])) for v in np.r_[-.25,np.linspace(0,1,27)]]
         R_=np.stack([np.c_[q+o*out_,BAT[2]+np.where(f<0,f*5,f*high)+(gz-BAT[2])*np.clip(1-f,0,1)] for f,out_ in prof]); k=R_.reshape(-1,3); d=sum(chips(k*[1,1,.45],s_,20+i,a,out=i!=1) for i,(s_,a) in enumerate([(4.6,.8),(1.9,1.)]+([(.95,.85)] if fine else []))).reshape(R_.shape[:2]); d[:,-1]=d[:,0]; R_=R_+np.r_[o.T,[0*rho]].T[None]*d[...,None]; rust=np.exp(-((ang-6)/15.)**2)
         def uv(v): b=np.degrees(np.arctan2(v[:,1]-c[1],v[:,0]-c[0])); k=np.exp(-((b-6)/15.)**2); return np.c_[np.clip(1.-1.3*k,0,1),np.clip(.10+.5*k,0,1)]
@@ -287,7 +287,7 @@ def harabi():
         # the ground under the trees
         m=9 if fine else 5; U=[]; keep=np.r_[np.arange(0,len(q)-1,4),len(q)-1]
         for i in range(m+1): f=i/m; xy=R_[-1,:,:2]*(1-f)+c*f; z=BAT[2]+slope(*xy.T); z=np.where(i==0,R_[-1,:,2],np.maximum(z,0)+.5*wave(xy[:,0],xy[:,1],4.,2)*(f<.95)); U.append(np.c_[xy,z])
-        grid(g,np.stack(U)[:,keep],I['underwood'],smooth=True,rnd=.2,flip=True)
+        grid(g,np.stack(U)[:,keep],I['woodfloor'],smooth=True,rnd=.2,flip=True)
         # scrub covers the slope and hangs over the top of the cliff, the heads of pines stand over it one by one
         thicket(S,fine); crowns(S,fine); r=np.random.default_rng(9); X=[[] for _ in range(3)]; Y=[[] for _ in range(4)]; low=np.interp(ang,*CLIFF.T)
         for i in range(0,len(q)-1,int(2.1/cell)): p=R_[-1,i,:2]-o[i]*r.uniform(-.1,.7); s_=r.uniform(1.1,1.9); r.random()<.92 and X[r.choice(3,p=(.34,.34,.32))].append(T((*p,R_[-1,i,2]+.25*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.15))))
@@ -295,8 +295,8 @@ def harabi():
             dn=float(np.interp(wave(q[i:i+1,0],q[i:i+1,1],5.,3)[0],[-.7,.7],[.2,3.6]))*np.interp(abs(ang[i]-6),[8,20],[.1,1.])*min(1.,low[i]/5.); s_=r.uniform(.9,1.7)
             if r.random()<.86: X[r.choice(3,p=(.40,.36,.24))].append(T((*(q[i]+o[i]*.15),R_[-1,i,2]-dn*r.uniform(.35,1.)),rz=r.random()*6.28,s=(s_,s_,s_*1.05)))
         for f_ in(.95,.87,.79,.70):   # rows of scrub down the steep edge of the wood
-            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.2,2.1)*(1. if fine else 1.3); X[r.choice(3,p=(.30,.28,.42))].append(T((*p,BAT[2]+float(slope(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
-        for p in scatter(P.buffer(-6.),2.6 if fine else 4.,31): s_=r.uniform(1.3,2.0)*(1. if fine else 1.45); X[2 if r.random()<.8 else 0].append(T((*p,BAT[2]+float(slope(*p))+.1*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.7,1.))))
+            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.4)*(1. if fine else 1.3); X[r.choice(3,p=(.36,.32,.32))].append(T((*p,BAT[2]+float(slope(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+        for p in scatter(P.buffer(-5.),2.3 if fine else 3.5,31): s_=r.uniform(1.6,2.5)*(1. if fine else 1.35); X[2 if r.random()<.62 else int(r.integers(2))].append(T((*p,BAT[2]+float(slope(*p))+.1*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.7,1.))))
         ga,gr=girth()
         for n,(f_,b,w,up) in enumerate(HEADS): a_=np.radians(b); d=f_*np.interp((b+180)%360-180,ga,gr); p=c+A_([np.cos(a_),np.sin(a_)])*d; Y[n%4].append(T((*p,BAT[2]+float(slope(*p))+up),rz=n*2.1,rx=.20*f_*np.sin(a_)*-1,s=(w,w,w*(.80+.18*((n*7)%5)/4))))
         if fine: X=unhidden(X,.14)
@@ -307,10 +307,11 @@ def harabi():
         L=[[] for _ in range(4)]; r=np.random.default_rng(12)
         for i in range(150 if fine else 60):
             b=np.radians(r.normal(-118,26) if i%3 else r.uniform(0,360)); d=27.+(r.random()**1.6)*(17. if i%3 else 7.); p=c+[np.cos(b)*d*1.08,np.sin(b)*d*.96]; s_=r.uniform(1.1,3.3)*np.interp(d,[27,44],[1.15,.55]); L[i%4].append(T((*p,float(shape(*p)[0][0])+.22*s_),rz=np.radians(20)+r.normal()*.3,rx=.25+r.normal()*.18,s=(s_*.9,s_*.7,s_*r.uniform(.45,.8))))
+        for i,(b,d,s_) in enumerate(((-72,27.5,4.2),(-79,29,4.8),(-86,28,5.2),(-92,31,4.6),(-98,29,5.0),(-104,32,4.4),(-110,29.5,4.8),(-88,34.5,3.9),(-96,35.5,3.6),(-117,31,4.0),(-82,32.5,3.6))): b=np.radians(b); p=c+[np.cos(b)*d*1.08,np.sin(b)*d*.96]; L[i%4].append(T((*p,float(shape(*p)[0][0])+.30*s_),rz=np.radians(16)+.25*np.sin(i*2.),rx=.18*np.sin(i*3.),s=(s_*.85,s_*.62,s_*(.78+.2*np.sin(i*5.)))))
         for v,t_ in enumerate(L): S.put(f'slab{v}',t_)
         for v in range(4): cliffpine(S,fine,f'cp{v}',v)
         X=[[] for _ in range(4)]; r=np.random.default_rng(21)   # pines that reach out of the wood
-        for b,d,z_,l in((-20,9,2.,7.),(-60,8,1.5,6.5),(-100,8,2.,6.5),(-140,9,1.5,6.5),(30,10,1.5,7.),(75,10,1.5,7.),(120,10,1.,7.),(165,9,1.5,6.5),(-35,14,1.,4.2),(-5,14,1.,4.6),(60,14,.5,4.6),(10,4,4.,8.),(130,4,4.5,8.),(250,5,4.,8.)): l=l*(1.15 if d<9 else .95); z_=.4*z_; p=c+[np.cos(np.radians(b))*d+1.5,np.sin(np.radians(b))*d-.5]; X[r.integers(2)*1 if d<15 else 3].append(T((*p,BAT[2]+float(slope(*p))+z_),rz=np.radians(b)+r.normal()*.3,s=(l,)*3))
+        for b,d,z_,l in((-20,9,2.,7.),(-60,8,1.5,6.5),(-100,8,2.,6.5),(-140,9,1.5,6.5),(30,10,1.5,7.),(75,10,1.5,7.),(120,10,1.,7.),(165,9,1.5,6.5),(-35,14,1.,4.2),(-5,14,1.,4.6),(60,14,.5,4.6)): l=l*(1.15 if d<9 else .95); z_=.4*z_; p=c+[np.cos(np.radians(b))*d+1.5,np.sin(np.radians(b))*d-.5]; X[r.integers(2)*1 if d<15 else 3].append(T((*p,BAT[2]+float(slope(*p))+z_),rz=np.radians(b)+r.normal()*.3,s=(l,)*3))
         for v,t_ in enumerate(X): t_ and S.put(f'cp{v}',t_)
         S.lib={k:v for k,v in S.lib.items() if S.inst.get(k)}; out.append(S)
     return home((out[0],out[1],[pt('harabi',BAT[0],BAT[1],35.)]),(BAT[0],BAT[1],0.))

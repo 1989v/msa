@@ -34,7 +34,7 @@ export const KIND: Record<string, number> = {
   burntbrick: 17, iceglass: 26, paleaqua: 24, leafred: 24, discream: 24, slateviolet: 24, rosecloth: 24, indigocloth: 24, ringorange: 24, facade_blue: 21, facade_tan: 21, facade_white: 21, azureglass: 26, precast: 24, goldsand: 5, wetsand: 5, skycloth: 24, stormglass: 26, blushpaint: 24, breaker: 24, tidestone: 27, bayglass: 26, buffcrag: 27, boardcast: 24, weathersteel: 24, millsteel: 24, wetashlar: 24, shadenet: 24, mintglass: 26, terracotta: 24, rosepanel: 24, roofpaint: 24, tarpblue: 24, longgranite: 16, duskglass: 26, tilev: 1, tilecv: 2, courtpave: 16, shadegranite: 16,
   weldtuff: 27,
   bandstone: 24, agedpanel: 24, tealboard: 24, creamslab: 24, slabjoint: 24, marketroof: 24, hotbulb: 24, tubelight: 24, litwall: 24, litpanel: 24, marketfloor: 24, clothsheet: 24, gateframe: 24, agedroof: 24, louvre: 24, litbrick: 17, oldbrick: 17, beamgreen: 24, signred: 24, signwhite: 24, signnavy: 24, signgreen: 24, signyellow: 24, signorange: 24, signblack: 24,
-  seapine: 36, pineshade: 36, coastleaf: 36, quaypave: 24,
+  seapine: 36, pineshade: 36, coastleaf: 36, quaypave: 24, woodfloor: 37,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
 export const VARIANT: Record<string, number> = { bowlconcrete: 6,
@@ -89,5 +89,5 @@ export const COLOUR: Record<string, [number, number, number]> = {
   blushpaint: [226, 208, 210], precast: [198, 178, 164], skycloth: [92, 146, 176], stormglass: [46, 78, 100], goldsand: [166, 145, 118], wetsand: [140, 118, 93], burntbrick: [150, 92, 62], iceglass: [150, 176, 188], paleaqua: [186, 210, 216], leafred: [156, 74, 82], discream: [200, 188, 148], slateviolet: [92, 88, 122], rosecloth: [222, 150, 152], indigocloth: [70, 66, 128], ringorange: [226, 112, 44], facade_blue: [28, 62, 106], facade_tan: [168, 122, 78], facade_white: [232, 232, 228], azureglass: [44, 98, 146], oxidesteel: [86, 33, 42], umberbrick: [80, 73, 67], coatedglass: [46, 62, 66], trampaint: [96, 128, 138], longgranite: [203, 199, 191], duskglass: [70, 98, 92], tilev: [156, 200, 190], tilecv: [126, 168, 159], courtpave: [136, 135, 130], shadegranite: [186, 189, 190],
   weldtuff: [134, 132, 130],
   bandstone: [202, 132, 102], agedpanel: [190, 186, 170], tealboard: [34, 62, 60], creamslab: [226, 212, 186], slabjoint: [176, 152, 126], marketroof: [238, 222, 184], hotbulb: [255, 228, 176], tubelight: [236, 244, 255], litwall: [214, 200, 172], litpanel: [168, 164, 148], marketfloor: [102, 98, 92], clothsheet: [216, 216, 208], gateframe: [122, 52, 43], agedroof: [178, 166, 146], louvre: [112, 102, 88], litbrick: [124, 74, 60], oldbrick: [138, 98, 84], beamgreen: [68, 108, 60], signred: [198, 38, 40], signwhite: [232, 230, 222], signnavy: [36, 50, 98], signgreen: [30, 98, 66], signyellow: [236, 192, 44], signorange: [214, 92, 36], signblack: [44, 42, 42],
-  seapine: [45, 58, 40], pineshade: [26, 34, 24], coastleaf: [52, 66, 36], quaypave: [150, 143, 130],
+  seapine: [45, 58, 40], pineshade: [26, 34, 24], coastleaf: [52, 66, 36], quaypave: [184, 174, 156], woodfloor: [22, 28, 17],
 };
