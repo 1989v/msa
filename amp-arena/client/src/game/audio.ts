@@ -1,5 +1,5 @@
 // 효과음 — 외부 에셋 없이 WebAudio 로 합성한다. 첫 사용자 입력 뒤에 켜진다.
-type Sfx = 'hit' | 'heavy' | 'guard' | 'guardBreak' | 'jump' | 'land' | 'ko' | 'explode' | 'pickup' | 'heal' | 'tick' | 'go' | 'shot' | 'whoosh' | 'throw' | 'end';
+type Sfx = 'hit' | 'heavy' | 'guard' | 'guardBreak' | 'jump' | 'land' | 'ko' | 'explode' | 'pickup' | 'heal' | 'tick' | 'go' | 'shot' | 'whoosh' | 'throw' | 'end' | 'charged' | 'super';
 
 export class Audio {
   private ctx: AudioContext | null = null;
@@ -83,6 +83,8 @@ export class Audio {
       case 'shot': this.burst(0.05, 0.4, 2500, 1.5); this.tone(220, 80, 0.05, 'square', 0.2); break;
       case 'whoosh': this.burst(0.18, 0.25, 400, 0.8, 'bandpass', 0, 1600); break;
       case 'throw': this.burst(0.2, 0.3, 300, 0.8, 'bandpass', 0, 1200); this.tone(200, 400, 0.15, 'triangle', 0.1); break;
+      case 'charged': this.tone(990, 1480, 0.1, 'triangle', 0.16); this.tone(1980, 1980, 0.12, 'sine', 0.1, 0.05); break;
+      case 'super': this.tone(70, 260, 0.45, 'sawtooth', 0.22); this.burst(0.5, 0.35, 300, 0.7, 'bandpass', 0, 2400); this.tone(1320, 1760, 0.2, 'triangle', 0.14, 0.3); break;
       case 'end': this.tone(660, 660, 0.18, 'square', 0.16); this.tone(880, 880, 0.18, 'square', 0.16, 0.18); this.tone(1320, 1320, 0.4, 'square', 0.18, 0.36); break;
     }
   }

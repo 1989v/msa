@@ -1,0 +1,24 @@
+{
+  "macro": {
+    "gender": 1.0,
+    "age": 0.6,
+    "muscle": 1.0,
+    "weight": 0.68,
+    "proportions": 0.65,
+    "height": 0.62,
+    "race": {
+      "asian": 0.1,
+      "caucasian": 0.8,
+      "african": 0.1
+    }
+  },
+  "skin": "middleage_caucasian_male",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes01",
+  "hair": "short03",
+  "clothes": [
+    "male_worksuit01",
+    "shoes04"
+  ],
+  "subdiv": 0
+}
