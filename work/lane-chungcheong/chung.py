@@ -1323,7 +1323,7 @@ def kkotji():
     print('surf',[len(l['p']) for l in lines]); W_('surf','','swash',(0.,0.),0.,lines=lines); [W_(f'belt{i}','','surfbelt',(0.,0.),0.,**b) for i,b in enumerate(belts)]; zl=lambda x,y:float(h[np.hypot(q[:,0]-x,q[:,1]-y).argmin()]); cars=[]
     for k in range(0,9,2): a=K.near_([(1216+(k%2)*6,748+13*k)])[0]; b=K.near_([(1395-(k%3)*12,724+13*k)])[0]; cars.append([*map(float,a),*map(float,b),round(max(zl(*a),zl(*b))+.05,2),83.,.40])
     for k,(x0,y0,x1,y1) in enumerate([(1040,610,1052,735),(1052,612,1066,742),(1094,598,1128,690)]): a=K.near_([(x0,y0)])[0]; b=K.near_([(x1,y1)])[0]; cars.append([*map(float,a),*map(float,b),round(zl(*((a+b)/2))+.05,2),8.,.3])
-    for a,b,hd,k in(((305,566),(742,748),66.7,.72),((730,1290),(955,1132),125.,.66),((1030,640),(1100,540),145.,.5),((470,470),(640,540),66.7,.35)): a,b=Q.at_(a),Q.at_(b); cars.append([*map(float,a),*map(float,b),Q.TOP+.03,hd,k])
+    for a,b,hd,k in(((305,566),(742,748),66.7,.72),((730,1290),(955,1132),125.,.66),((1018,631),(1088,531),145.,.5),((470,470),(640,540),66.7,.35)): a,b=Q.at_(a),Q.at_(b); cars.append([*map(float,a),*map(float,b),Q.TOP+.03,hd,k])
     W_('cars','','parkedcars',(0.,0.),0.,rows=cars)
     print('pins',len(pins))
     L=open('landmarks.json').read().split('\n'); k=111320*np.cos(np.radians(LA))   # 한 줄에 한 항목인 파일이라 두 줄만 바꾼다

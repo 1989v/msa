@@ -39,7 +39,7 @@ def stones(S,fine):
     """loose stones on that slope, biggest round the point"""
     a,b,tip=bank(1.5 if fine else 3.6); R,B=[],[]; r=np.random.default_rng(3); k=5 if fine else 2
     for p,q,t in zip(a,b,tip):
-        for i in range(k): u=(i+r.uniform(.1,.9))/k; (B if t>.4 else R).append(p*(1-u)+q*u+[0,0,.22])
+        for i in range(k): u=(i+r.uniform(.1,.9))/k; (B if t>.4 else R).append(p*(1-u)+q*u-[0,0,.06])
     K.rubble(S,'foot',A_(R),1.05 if fine else 2.2,7,('stackrock',.95,.05)); K.rubble(S,'point',A_(B),1.45 if fine else 2.4,8,('stackrock',.80,.10))
 def rail(g,line,fine,step=4.,h=1.05,mat='postgrey'):
     c,_=K.along(line,step if fine else step*2); [lathe(g,[(.085,TOP),(.085,TOP+h),(.0,TOP+h+.06)],7 if fine else 4,I[mat],c=(*p,0),smooth=False,rnd=.5) for p in c]; [tube(g,np.c_[c,np.full(len(c),TOP+z)],.032,'cleanwhite',5 if fine else 3) for z in((.5,.86) if fine else (.86,))]

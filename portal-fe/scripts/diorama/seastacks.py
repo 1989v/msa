@@ -205,7 +205,7 @@ def cliffpine(S,fine,name,v,seed=2):
     r=np.random.default_rng(seed+v*5); m=M(); t=np.linspace(0,1,7 if fine else 4); rise=(.45,.95,.15,.7)[v]; C=np.c_[t**1.1*(.62-.18*rise),.05*np.sin(t*5+v),rise*t**(.8 if v!=2 else 1.7)*.62-.04]; branch(m,C,.030*(1-t*.72)+.002,6 if fine else 4,'bark'); n=(8,9,7,8)[v]
     for i in range(n):
         f=.34+.66*(i+.5)/n; o=A_([np.interp(f,t,C[:,j]) for j in range(3)]); a=(i*2.4+r.uniform(-.5,.5)); l=(.34-.16*f)*r.uniform(.7,1.2); e=o+A_([np.cos(a)*l+.07,np.sin(a)*l*.9,.05+.05*r.random()]); branch(m,[o,(o+e)/2+[0,0,.018],e],[.011,.008,.004],5 if fine else 3,'bark'); w=r.uniform(.12,.17)*(1.15 if i==n-1 else 1.)
-        for _ in range(int((96 if fine else 12)*(w/.15)**2)): b=r.uniform(0,6.283); k=np.sqrt(r.random()); needle(m,e+[np.cos(b)*k*w*1.25,np.sin(b)*k*w,.030*(1-k*k)*r.random()],A_([np.cos(b)*.45,np.sin(b)*.45,.75]),.040 if fine else .088,r,A_([.010,.010,.006]),'seapine')
+        for _ in range(int((96 if fine else 12)*(w/.15)**2)): b=r.uniform(0,6.283); k=np.sqrt(r.random()); needle(m,e+[np.cos(b)*k*w*1.25,np.sin(b)*k*w,.066*(1-k*k)*r.random()-.030*k*k],A_([np.cos(b)*.45,np.sin(b)*.45,.75]),.040 if fine else .088,r,A_([.010,.010,.006]),'seapine')
     S.lib[name]=('m',m)
 # reach of the small rock at each height over its foot: towards the land, towards the sea, north, south. Axis points to the land; long side from the picture taken on its north side, short side from the beach
 SMALL=[(-1.2,18.2,18.6,8.2,8.6),(0.,17.6,17.9,7.1,7.6),(1.2,16.9,17.2,6.2,6.6),(2.4,16.5,16.9,5.7,6.1),(5.,16.3,16.5,5.5,5.6),(8.,15.9,14.8,5.3,5.3),(9.6,15.0,12.2,5.1,5.1),(11.6,13.6,9.6,4.7,4.8),(13.4,12.2,6.6,4.1,4.5),(15.2,10.7,3.4,3.4,4.1),(16.6,9.0,.6,2.5,3.6),(17.8,7.4,-1.2,1.5,3.2),(18.8,5.8,-2.4,.6,2.8),(19.3,5.0,-3.2,.2,2.4)]
@@ -266,9 +266,9 @@ def girth():
 def dome(x,y):
     """height of the large rock's own ground over its foot, under the wood"""
     c=A_(BAT[:2]); u,v=A_(x)-c[0],A_(y)-c[1]; d=np.hypot(u,v)/np.interp(np.degrees(np.arctan2(v,u)),*girth()); return np.interp(d,[0,.15,.33,.51,.69,.85,1.],[24.8,24.4,22.6,19.6,15.8,11.4,6.4])
-HEADS=[(.05,40,4.0,3.9),(.24,200,3.5,3.1),(.27,318,3.7,3.3),(.30,95,3.4,3.0),   # heads of the pines on the large rock: share of the way to its rim, heading, reach, height over the ground. Read from the photographs of its landward side, guessed on the other
-  (.52,-12,3.5,2.8),(.49,-52,3.9,3.0),(.55,-92,3.3,2.5),(.50,-135,3.7,2.8),(.53,178,3.4,2.6),(.50,136,3.8,2.9),(.56,70,3.3,2.5),(.50,30,3.8,2.9),
-  (.79,4,3.1,1.9),(.76,-31,3.5,2.3),(.81,-64,2.9,1.8),(.77,-100,3.3,2.1),(.80,-128,2.8,1.8),(.77,-162,3.3,2.2),(.79,158,3.0,1.9),(.76,118,3.4,2.2),(.80,88,2.9,1.8),(.77,53,3.4,2.2)]
+HEADS=[(.05,40,4.2,4.1),(.26,200,3.8,3.5),(.28,318,4.0,3.7),(.31,95,3.8,3.4),   # heads of the pines on the large rock: share of the way to its rim, heading, reach, height over the ground. Read from the photographs of its landward side, guessed on the other
+  (.53,-12,3.8,3.3),(.50,-52,4.1,3.5),(.55,-92,3.7,3.1),(.50,-135,4.0,3.3),(.54,178,3.8,3.2),(.50,136,4.1,3.4),(.56,76,3.7,3.1),(.50,32,4.1,3.4),
+  (.80,-2,3.5,2.6),(.74,-29,4.0,3.0),(.82,-55,3.3,2.4),(.76,-80,3.8,2.9),(.82,-105,3.3,2.4),(.77,-131,3.7,2.7),(.81,-158,3.4,2.5),(.77,172,3.7,2.8),(.82,146,3.3,2.4),(.76,120,3.9,2.9),(.82,96,3.3,2.4),(.77,71,3.7,2.8),(.80,45,3.6,2.7)]
 CLIFF=A_([(-180,5.2),(-166,3.0),(-152,6.4),(-138,7.6),(-120,4.4),(-106,2.5),(-90,4.4),(-74,3.6),(-60,4.6),(-49,5.4),(-37,7.0),(-27,5.9),(-15,3.5),(-5,4.8),(6,6.5),(16,4.6),(26,3.6),(36,6.6),(49,5.8),(62,4.2),(78,5.6),(94,8.3),(110,4.8),(126,2.8),(142,6.6),(160,3.9),(180,5.2)])   # height of its bare foot, by heading
 def slope(x,y):
     """height of the ground under the wood: the dome in the middle, the uneven top of the cliff at the rim"""
@@ -295,11 +295,16 @@ def harabi():
             dn=float(np.interp(wave(q[i:i+1,0],q[i:i+1,1],5.,3)[0],[-.7,.7],[.2,3.6]))*np.interp(abs(ang[i]-6),[8,20],[.1,1.])*min(1.,low[i]/5.); s_=r.uniform(.9,1.7)
             if r.random()<.86: X[r.choice(3,p=(.40,.36,.24))].append(T((*(q[i]+o[i]*.15),R_[-1,i,2]-dn*r.uniform(.35,1.)),rz=r.random()*6.28,s=(s_,s_,s_*1.05)))
         for f_ in(.95,.87,.79,.70):   # rows of scrub down the steep edge of the wood
-            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.4)*(1. if fine else 1.3); X[r.choice(3,p=(.36,.32,.32))].append(T((*p,BAT[2]+float(slope(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.4)*(1. if fine else 1.3); X[r.choice(3,p=(.30,.28,.42))].append(T((*p,BAT[2]+float(slope(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+        W=np.stack(U)   # where the wood floor climbs steeply from the top of the cliff, scrub clings to the face between its first rows
+        for j in range(2):
+            a_,b_=W[j],W[j+1]
+            for i in range(j%2,len(q)-1,int((1.9 if fine else 2.3)/cell)):
+                for u in np.arange(.18,1.,min(1.,1.5/max(.1,np.linalg.norm(b_[i]-a_[i])))): s_=r.uniform(1.1,1.9)*(1. if fine else 1.2); X[r.choice(3,p=(.34,.33,.33))].append(T((*(a_[i]*(1-u)+b_[i]*u+[0,0,.05*s_]),),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
         for p in scatter(P.buffer(-5.),2.3 if fine else 3.5,31): s_=r.uniform(1.6,2.5)*(1. if fine else 1.35); X[2 if r.random()<.62 else int(r.integers(2))].append(T((*p,BAT[2]+float(slope(*p))+.1*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.7,1.))))
         ga,gr=girth()
         for n,(f_,b,w,up) in enumerate(HEADS): a_=np.radians(b); d=f_*np.interp((b+180)%360-180,ga,gr); p=c+A_([np.cos(a_),np.sin(a_)])*d; Y[n%4].append(T((*p,BAT[2]+float(slope(*p))+up),rz=n*2.1,rx=.20*f_*np.sin(a_)*-1,s=(w,w,w*(.80+.18*((n*7)%5)/4))))
-        if fine: X=unhidden(X,.14)
+        X=unhidden(X,.14 if fine else .2)
         for v in range(3): S.put(f'bush{v}',X[v])
         for v in range(4): S.put(f'hd{v}',Y[v])
         # blocks standing free at the seaward end of the cliff
@@ -307,7 +312,7 @@ def harabi():
         L=[[] for _ in range(4)]; r=np.random.default_rng(12)
         for i in range(150 if fine else 60):
             b=np.radians(r.normal(-118,26) if i%3 else r.uniform(0,360)); d=27.+(r.random()**1.6)*(17. if i%3 else 7.); p=c+[np.cos(b)*d*1.08,np.sin(b)*d*.96]; s_=r.uniform(1.1,3.3)*np.interp(d,[27,44],[1.15,.55]); L[i%4].append(T((*p,float(shape(*p)[0][0])+.22*s_),rz=np.radians(20)+r.normal()*.3,rx=.25+r.normal()*.18,s=(s_*.9,s_*.7,s_*r.uniform(.45,.8))))
-        for i,(b,d,s_) in enumerate(((-72,27.5,4.2),(-79,29,4.8),(-86,28,5.2),(-92,31,4.6),(-98,29,5.0),(-104,32,4.4),(-110,29.5,4.8),(-88,34.5,3.9),(-96,35.5,3.6),(-117,31,4.0),(-82,32.5,3.6))): b=np.radians(b); p=c+[np.cos(b)*d*1.08,np.sin(b)*d*.96]; L[i%4].append(T((*p,float(shape(*p)[0][0])+.30*s_),rz=np.radians(16)+.25*np.sin(i*2.),rx=.18*np.sin(i*3.),s=(s_*.85,s_*.62,s_*(.78+.2*np.sin(i*5.)))))
+        for i,(b,d,s_) in enumerate(((-72,27.5,4.2),(-79,29,4.8),(-86,28,5.2),(-92,31,4.6),(-98,29,5.0),(-104,32,4.4),(-110,29.5,4.8),(-88,34.5,3.9),(-96,35.5,3.6),(-117,31,4.0),(-82,32.5,3.6))): b=np.radians(b); d=d-27.+float(np.interp(np.degrees(b),*girth())); p=c+[np.cos(b)*d,np.sin(b)*d]; L[i%4].append(T((*p,float(shape(*p)[0][0])+.30*s_),rz=np.radians(16)+.25*np.sin(i*2.),rx=.18*np.sin(i*3.),s=(s_*.85,s_*.62,s_*(.78+.2*np.sin(i*5.)))))
         for v,t_ in enumerate(L): S.put(f'slab{v}',t_)
         for v in range(4): cliffpine(S,fine,f'cp{v}',v)
         X=[[] for _ in range(4)]; r=np.random.default_rng(21)   # pines that reach out of the wood
