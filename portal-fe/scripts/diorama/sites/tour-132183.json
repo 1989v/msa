@@ -1,10 +1,10 @@
 {
- "main": "gwangjang-arcade",
+ "main": "gj-south",
  "low": [
-  [
-   0,
-   0,
-   150
-  ]
+  [0,0,150]
+ ],
+ "view": [158.0,-80.0,13.0,143.0,-34.0,4.0],
+ "thin": [
+  "milkroof"
  ]
 }
