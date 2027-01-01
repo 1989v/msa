@@ -51,7 +51,11 @@
   - 못은 `saltpond`, 새 재질 duskpond(KIND 25, VARIANT 4)
   - 그리는 시간(경복궁 대비 가운데 값): 첫 화면 0.9, 천문대 앞 1.0, 남쪽 0.8
   - 사진 일감 `sc_jobs2.txt`
-- 하는 중: 인사동 tour-264353 을 새로 만든다. 사진 80장 `ref/is/`(출처 `ref/is.log`, `ref/is2.log`, 모음 `ref/is-m1~5.jpg`). 길을 걸으며 찍은 m01~m15(2025년, 촬영 좌표 있음), o1~o21(2020년), 쌈지길 안마당 s*, y*
+- 순천만습지 앞 비탈과 물골을 고쳤다(f1b76c605, 2d7c68b6e, 합친 뒤 f65272a1b). 비교 시트 `sc-17/all.jpg`, 그대로 둔 시점 `sc-17/others.jpg`. base 897 KB, ground 126 KB, 조각 44개 1,374 KB. 첫 화면 경복궁의 1.4배
+  - 어린 소나무는 `saplings.py`(make `regrowth`), 자리는 `gen_sc.py`. 공용 나무 `needleleaved` 는 가까이에서 넓은잎처럼 보여 `clear` 로 비웠다
+  - 새 재질: duskpond(KIND 25, VARIANT 5), youngpine(KIND 36, VARIANT 6), 색만 있는 pineshoot, shoottip, pinestem
+  - 전망대 유리 점무늬는 화면이 덜 쌓였을 때 찍은 탓이다. 같은 팩을 다시 찍으면 잡음이 25.4 에서 18.3 으로 돌아온다
+- 보류(사용자 결정: 주요 관광지까지만): 인사동 264353, 홍대 781031. 인사동에서 하던 것은 `later-insadong/` 과 git stash `On lane/jeju: insadong` 에 있다
+- 인사동 tour-264353 자료(보류). 사진 80장 `ref/is/`(출처 `ref/is.log`, `ref/is2.log`, 모음 `ref/is-m1~5.jpg`). 길을 걸으며 찍은 m01~m15(2025년, 촬영 좌표 있음), o1~o21(2020년), 쌈지길 안마당 s*, y*
   - 길의 거리 눈금과 양옆 건물 목록은 `is_lib.py`(s = 안국동 쪽 끝에서 잰 m, E = 남쪽으로 걸을 때 왼쪽). 가게 자리는 `osm_is.json`
   - 사진에서 확인한 건물: E 117~130 나무널 갤러리, E 134~146 어사프, E 148~156 거친 돌벽, E 160~168 갈색 나무판 찻집, E 183~234 쌈지길, W 140~157 안녕인사동(자주색 격자), W 159~168 가로 살 은색, W 173~183 크림색 격자, W 184~191 화강석, W 193~199 청회색 판, E 409~424 코리아마트
-- 다음: 홍대 781031
