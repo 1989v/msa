@@ -37,6 +37,7 @@ MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen',
 MATS+=['streamgrass','streampaver','streamband','pinkpath','peachpanel','brownpanel','streamwall','steelglass']
 MATS+=['scarp','wildwood','rainbronze','streamstone','streamblock','streamrust']
 MATS+=['weldtuff']
+MATS+=['hanokwood','stepgrey']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
