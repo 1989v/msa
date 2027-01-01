@@ -6,9 +6,12 @@ D='~/IdeaProjects/msa-diorama-seoul/portal-fe/'; SC=D+'scripts/diorama/'; sys.pa
 import land, lotteground as G
 SID='tour-2492348'; F0=.6; d=json.load(open(D+f'public/dioramas/tours/{SID}.json')); xy=lambda r:np.array(r,float).reshape(-1,2)*[1,-1]; ring=lambda P:[[round(float(x),2),round(float(y),2)] for x,y in np.asarray(P)]
 K=G.plan(); BL=K['block']; rel=land.Relief(d['origin']['lat'],d['origin']['lon'],450.); sm=lambda v,a,b:(lambda w:w*w*(3-2*w))(np.clip((v-a)/(b-a),0,1)); pins=[]
-for x in np.arange(-192,400,12.):
-    for y in np.arange(-204,312,12.):
+sys.path.insert(0,'~/.cache/msa-diorama/lane-seoul'); import lw_roads
+RD,RP,CROSS,ISLE,hz=lw_roads.build(d,rel,xy,G,F0,BL); print('roads',len(RD),'crossings',len(CROSS),'islands',len(ISLE))
+for x in np.arange(-438,444,12.):
+    for y in np.arange(-438,444,12.):
         p=Point(x,y); n=float(rel.at(x,y)); q=p.distance(BL); z=F0-.13; z=z+(n-z)*sm(q,16,60)
+        e=RP.distance(p); z=min(z,hz(x,y)-.22)*(1-sm(e,5,16))+z*sm(e,5,16) if e<16 else z
         if abs(z-n)>.04: pins.append([float(x),float(y),round(float(z),2)])
 PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and len(p['line'])>2 and (lambda l:l.intersection(BL.buffer(1)).length>.6*l.length)(LineString(xy(p['line'])))]
 AREAS=[a['osm'] for a in d['areas'] if a.get('osm') and len(a['ring'])>6 and a['kind']!='water' and Polygon(xy(a['ring'])).buffer(0).within(BL.buffer(3))]
@@ -27,25 +30,50 @@ def scatter(q,n,kind,s,gap,seed,z=F0+.1):
         x,y=r.uniform(x0,x1),r.uniform(y0,y1)
         if q.contains(Point(x,y)) and all(np.hypot(x-a,y-b)>gap for a,b in TAKEN): put(x,y,kind,r.uniform(*s),z); k+=1
         if k==n: break
-L=K['lawns']; P_='needleleaved'; W_='broadleaved'
+L=K['lawns']; P_='pine'; W_='broadleaved'
 for k in L:
     if k[0]=='i': scatter(L[k].buffer(-.9),max(3,int(L[k].area/15)),P_,(.72,1.02),2.9,int(k[1:])+20)
 scatter(L['corner'].buffer(-1),38,P_,(.7,1.),3.6,2); scatter(L['corner'].buffer(-1),9,W_,(.35,.5),3.,3); scatter(L['west'].buffer(-1),14,P_,(.75,1.),3.2,4); scatter(L['bend'].buffer(-1),9,P_,(.7,.95),3.2,5); scatter(L['foot'].buffer(-1.5),6,W_,(.35,.5),4.,6)
 g=L['great'].buffer(-1.5); south=LineString([(117,-3),(143,-17),(161,-10),(192,8.5),(232,33),(269,55),(297,72)]); scatter(g.intersection(south.buffer(17)),64,P_,(.75,1.08),4.1,7); scatter(g.intersection(LineString([(299,76),(287,112)]).buffer(20)),16,P_,(.75,1.),4.2,8); scatter(g.intersection(LineString([(120,2),(128,28),(128,38)]).buffer(8)),8,P_,(.7,.95),4.2,9); scatter(g.intersection(LineString([(150,52),(222,84),(286,112)]).buffer(5)),15,W_,(.4,.6),6.,10)
 scatter(L['court'].buffer(-3),11,W_,(.5,.8),6.5,11); scatter(L['stage'].buffer(-2),6,W_,(.45,.65),5.5,12); scatter(L['wedge'].buffer(-2),6,P_,(.7,.95),4.,13); scatter(L['grove'].buffer(-2),5,W_,(.6,.85),6.,14); scatter(L['north'].buffer(-1.2),5,W_,(.45,.6),5.,15)
-for x,y in((14,58.5),(20,62),(27,66.5),(44,54),(58,42)): put(x,y,P_,.34)
-# rows along the great roads and on the strip beside the lake
-def row(Q,step,kind,s,jit=.5,z=None,seed=1):
-    r=np.random.default_rng(seed); l=LineString(Q)
-    for t in np.arange(2,l.length,step): q=np.array(l.interpolate(t).coords[0])+r.normal(0,jit,2); put(*q,kind,r.uniform(*s),z)
-row([(-22,-133),(8,-176),(44,-226),(62,-250)],6.2,P_,(.75,1.05),1.4,seed=2); row([(-2,-132),(22,-165),(48,-205)],7.,P_,(.75,1.),1.6,seed=3); row([(-62,-170),(-40,-195),(-10,-236),(14,-270)],6.,P_,(.75,1.05),1.2,seed=4); row([(-78,-178),(-50,-208),(-22,-246)],7.5,P_,(.7,1.),1.6,seed=5); row([(62,-336),(84,-366),(110,-402)],8.5,P_,(.6,.8),.5,seed=6); row([(108,-302),(136,-340),(160,-376)],8.5,P_,(.6,.8),.5,seed=7)
-row([(20,-133),(66,-106),(110,-80),(138,-70)],6.4,P_,(.7,1.),1.4,seed=8); row([(214,-36),(250,-10),(290,14)],7.5,W_,(.55,.75),1.2,seed=9)
+TAKEN+=[c[:2] for c in G.CONES]
+GROVE=dict(west=[],north=[],lawn=[])
+for x,y,k,s,*z in [p for p in PLANT if p[2]==P_]:
+    GROVE['lawn' if x>62 and y<125 else 'north' if y>99 else 'west'].append([x,y,.1,int(x*37+y*91)%360,round(.62+.36*(s-.7)/.38,2)])
+PLANT=[p for p in PLANT if p[2]!=P_]
+print({k:len(v) for k,v in GROVE.items()})
+# the wood round the two lakes: pines along the road, broadleaved trees on the banks
+WATER=unary_union([Polygon(xy(a['ring'])).buffer(0) for a in d['areas'] if a['kind']=='water']); PARK=unary_union([Polygon(xy(a['ring'])).buffer(0) for a in d['areas'] if a['osm'] in('way/73533846','way/1418196292')])
+WALK=unary_union([LineString(xy(p['line'])).buffer(2.1 if p['kind'] in('footway','cycleway') else 2.6) for p in d['paths'] if p['kind'] in('footway','cycleway','steps','pedestrian','service','residential')])
+HOUSE=unary_union([Polygon(xy(b['ring'])).buffer(3.) for b in d['buildings'] if Polygon(xy(b['ring'])).is_valid]); DECK=Polygon(G.DECK).buffer(5); PV=Polygon(G.PAV).buffer(9)
+LAND=PARK.difference(unary_union([WATER.buffer(2.4),RP.buffer(2.),WALK,HOUSE,BL.buffer(1),DECK,PV])).intersection(Polygon([(-445,-445),(445,-445),(445,445),(-445,445)]))
+SONG=unary_union([LineString([a[:2] for a in o[3]]) for o in RD if o[2]=='main']).intersection(Polygon([(-140,20),(-60,-180),(20,-300),(140,-420),(190,-380),(90,-280),(0,-130),(-80,0)]))
+MALLSIDE=LAND.intersection(Polygon([(-20,-135),(40,-150),(360,60),(330,90),(190,10),(98,-58)]))
+GREEN=[]; r_=np.random.default_rng(21)
+def wood(area,n,gap,conifer,size,seed,bag=None):
+    r=np.random.default_rng(seed); x0,y0,x1,y1=area.bounds; P=np.c_[r.uniform(x0,x1,n*14),r.uniform(y0,y1,n*14)]; import shapely; P=P[shapely.contains_xy(area,P[:,0],P[:,1])]; C={}; k=0
+    for q in GREEN: C.setdefault((int(q[0]//8),int(q[1]//8)),[]).append(q)
+    for x,y in P:
+        a,b=int(x//8),int(y//8)
+        if any(np.hypot(x-q[0],y-q[1])<gap for i in(-1,0,1) for j in(-1,0,1) for q in C.get((a+i,b+j),())): continue
+        C.setdefault((a,b),[]).append((x,y)); GREEN.append((x,y)); k+=1
+        if r.random()<conifer: (GROVE.setdefault('street',[]).append([round(float(x),1),round(float(y),1),round(float(hz(x,y))-F0-.1 if RP.distance(Point(x,y))<9 else float(land_z(x,y))-F0-.1,2),int(r.integers(360)),round(float(r.uniform(.72,1.)),2)]) if bag else PLANT.append([round(float(x),1),round(float(y),1),'needleleaved',round(float(r.uniform(.62,.9)),2)]))
+        else: PLANT.append([round(float(x),1),round(float(y),1),'broadleaved',round(float(r.uniform(*size)),2)])
+        if k==n: break
+PZ={(p[0],p[1]):p[2] for p in pins}
+def land_z(x,y):
+    a=(x+450)/12; b=(y+450)/12; i,j=int(a),int(b); u,v=a-i,b-j; f=lambda i,j:PZ.get((-450.+12*i,-450.+12*j),float(rel.at(-450+12*i,-450+12*j))); return (f(i,j)*(1-u)+f(i+1,j)*u)*(1-v)+(f(i,j+1)*(1-u)+f(i+1,j+1)*u)*v
+wood(LAND.intersection(SONG.buffer(26)),95,4.6,1.,(.5,.8),31,True); wood(MALLSIDE,95,4.2,.35,(.42,.62),32); wood(LAND,1150,5.0,.16,(.5,.86),33)
+print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
 site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)
 ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=48,skip=B[:7],note="몸통의 굵기와 기계층의 높이는 솔기 쪽과 옆쪽에서 찍은 사진 두 장의 시점을 풀어 읽었다. 유리벽 안쪽은 만들지 않았다"),"face":-22},
  e("lotte-store","롯데월드몰 에비뉴엘동","lottestore",(-32.,24.),r=72,clear=False,skip=["way/357630220","way/1173555916"]),e("lotte-mall","롯데월드몰","lottemall",(135.,118.),r=95,clear=False,skip=["way/357630219","way/1173555915"],note="지붕과 벽의 높이는 공개된 단면 그림과 남서쪽에서 찍은 사진으로 맞추었다"),e("lotte-drum","","lottedrum",(240.,155.),r=62,clear=False),
- e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),e("lotte-bridge","","lakebridge",c,r=60,clear=False,note="다리의 난간과 밑의 뼈대는 남서쪽에서 찍은 사진 한 장을 보고 만들었다"),e("lotte-pavilion","송파관광정보센터","lakepavilion",v,r=40,clear=False,skip=["way/802071228"])]
+ e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),*[{**e(f"lotte-pines-{k}","","lottepines",r=60 if k!="lawn" else 75,clear=False),"from":[SID,*(m:=np.mean(np.array(v)[:,:2],0).round(1)).tolist()],"args":{"at":[[round(p[0]-float(m[0]),1),round(p[1]-float(m[1]),1),*p[2:]] for p in v]}} for k,v in GROVE.items()],
+ e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,without=[ring(BL.exterior.coords[:-1]),G.DECK],across=CROSS,islands=ISLE)),
+ e("lotte-bridge","","lakebridge",c,r=60,clear=False,z=G.BRIDGE,note="다리의 난간과 밑의 뼈대는 남서쪽에서 찍은 사진 한 장을 보고 만들었다"),e("lotte-neighbours","","lotteneighbours",(0.,40.),r=480,clear=False,skip=["way/1417968061","way/503503952","way/1423917781","way/1459210410","way/606461832","way/26281660"],note="둘레의 큰 건물은 사진 한 장과 지도 윤곽으로 만든 배경 모형이다"),
+ e("lotte-pavilion","송파관광정보센터","lakepavilion",v,r=40,clear=False,skip=["way/802071228"])]
 f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "lotte-tower"' in l); T=[l for l in T if '"id": "lotte-' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))
 print('pins',len(pins),'plants',len(PLANT),'skip',len(region['skip']),len(PATHS))

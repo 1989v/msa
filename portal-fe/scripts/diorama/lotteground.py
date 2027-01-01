@@ -13,7 +13,7 @@ from ddpground import sheet,cut,kerb,centred,big,PO,ramp
 from ddp import ccw,normals
 from lottemall import AVE,MALL,DRUM,face,spread,pt,glaze
 from tilemuseum import latin
-ROAD=-.12; PAVE,PLAZA,KERB,TURF,WHITE='paleslab','blockpaver','granite','lawn','cleanwhite'
+ROAD=-.12; BRIDGE=.27; PAVE,PLAZA,KERB,TURF,WHITE='paleslab','blockpaver','granite','lawn','cleanwhite'
 EDGE=[(-28,-116),(-42,-110),(-62,-79),(-66,-70),(-92,-17),(-104,-8),(-127,31),(-130,43),(-130,55),(-126,65),(-124,73),(-119,78),(-101,89),(-82,95),(22,140),(244,236),(265,245),(267,240),(327,90),(331,85),(309,75),(303,76),(300,72),(238,34),(210,16),(194,6),(164,-13),(112,-41),(99,-49),(90,-52),(43,-79),(40,-81)]
 LAWN=dict(
  corner=[(-47.2,-64.1),(-45.9,-61.1),(-44.5,-58.5),(-43.1,-56.3),(-40.5,-53.5),(-41.7,-55.8),(-42.6,-60.8),(-42.2,-63.2),(-41.6,-65.8),(-34.6,-81.2),(-31.2,-84.5),(-27.4,-87.1),(-22.5,-88.6),(-18.8,-88.7),(21.1,-72.6),(25.2,-72.1),(31.1,-72.5),(37.1,-79.3),(34.3,-81.3),(-20.6,-116.2),(-27.6,-110.2),(-44.2,-79.2),(-46.4,-71.8)],
@@ -32,6 +32,7 @@ DOWN=[(78.,-25.2),(81.5,-24.),(85,-24),(90,-25),(94,-28),(97,-33),(99,-38),(96,-
 CANOPY_IN=[(1.7,-23.),(3.2,-25.7),(4.6,-28.4),(6.3,-31.),(8.6,-33.3),(11.1,-35.),(13.8,-36.5),(16.8,-37.4),(19.8,-37.8),(22.9,-37.7),(25.9,-37.2),(28.9,-36.3),(34.9,-34.3),(40.8,-32.2),(46.5,-29.8),(52.3,-27.1),(57.8,-24.4),(63.1,-21.5),(68.6,-18.2)]
 CANOPY_OUT=[(-2.1,-24.8),(-.7,-28.3),(1.4,-31.7),(4.6,-35.4),(8.7,-38.),(13.3,-40.2),(17.9,-41.7),(22.7,-42.4),(28.1,-43.),(33.,-43.),(37.7,-43.),(43.8,-41.4),(48.6,-40.),(53.5,-37.4),(57.8,-34.2),(63.4,-28.6),(67.4,-23.5),(69.9,-21.)]
 HUB=np.array([29.73,1.88])
+CONES=[(9.,55.2,.95),(15.5,59.,1.05),(22.5,62.4,1.),(27.,58.8,.95),(33.,70.5,1.),(43.,54.5,.9),(52.5,48.5,.9)]
 @functools.lru_cache(None)
 def plan():
     b=Polygon(EDGE).buffer(2.6); lanes=unary_union([LineString(l).buffer(3.,join_style=1) for l in LANES]).buffer(1.2).buffer(-1.2); down=big(LineString(DOWN).buffer(3.3,cap_style=2)); under=big(LineString(DOWN[:9]).buffer(3.3,cap_style=2)).difference(PO([(95,-46.5),(82.,-38.),(76.,-45.5),(88.,-54.5)]))
@@ -95,6 +96,7 @@ def _plaza(lite):
     along(w,spread([(106.5,-39.8),(104.6,-35.6),(101.,-31.6),(97.3,-27.7),(94.2,-25.1),(91.6,-23.4),(87.8,-21.7),(83.8,-20.9),(77.4,-22.2)],6 if lite else 18),-.2,.55,.3,'panelwhite',cap=WHITE,ch=.05)
     # canopies on both sides of the tower
     r=rot(180.); canopy(S.g('canopy'),CANOPY_IN,CANOPY_OUT,lite); canopy(S.g('canopy'),[HUB+r@(np.array(p)-HUB) for p in CANOPY_IN],[HUB+r@(np.array(p)-HUB) for p in CANOPY_OUT],lite)
+    S.lib['plazacone']=('m',_cone(lite)); S.put('plazacone',[T((x,y,.1),rz=i,s=(k,k,k)) for i,(x,y,k) in enumerate(CONES)])
     if lite: return S
     lampposts(S); X=[(x,y,a) for x,y,a in((-20,-36,40),(-9,45,20),(-5,52,20),(14,48.8,-40),(30,55.6,-40),(70,37,-30),(48,66,120),(62.,92.5,90),(80.,95,90),(98.,91.6,70),(114,83,50),(124,73.5,40),(76.5,37.5,-45),(90,49,-45),(104,58.6,-45),(128.5,30,0),(122.5,3.,-20),(92,15,-40),(104,4,-40),(138,49.5,110),(158,58,110),(178,66.5,110),(198,75.3,110),(60,20,0),(-28,-52.5,35))]; S.put('plazalamp',[T((x,y,0),rz=np.radians(a)) for x,y,a in X if not K['lanes'].buffer(.3).contains(Point(x,y))])
     Y=[]
@@ -114,6 +116,34 @@ def hedge(S,K):
     for i,x in X.items(): S.put(f'lottebush{i}',x)
     for x,y,a in((60.5,58.,120),(56.2,66.,118),(74.,38.2,35),(86.5,47.6,33),(98.,56.2,33),(112.5,40.,45),(93.5,90.2,-20),(83.,93.6,-5),(8.,48.2,7),(20.,50.6,15)): box(g,(x,y,.23),(3.2,.55,.46),np.radians(a),I['rawgranite'],rnd=.5)
 def plaza(): c=np.array((40.,20.)); return centred(c,_plaza(True),_plaza(False),[pt('lottecanopy',24.,-43.4,7.2,(0,-1.,0)),pt('lottelawn',200.,45.,.2,(0,0,1.))])
+# ---------------------------------------------------------------- trees
+def _pine(lite,seed,h=11.):
+    """red pine as they stand in the beds of the square: bare leaning trunk, a few crooked limbs in the upper third, flat clouds of needles"""
+    from drive import fan,rod,branch
+    m=M(); R=np.random.default_rng(seed+410); lean=(.9,1.6,.5,2.2)[seed%4]; t=np.linspace(0,1,9); P=np.c_[lean*(1.5*t-.6*t*t)+.2*np.sin(t*5+seed),.3*np.sin(t*4.2+seed*2),-.2+h*.93*t]; q=.17*(1-.66*t); q[0]*=1.4
+    if lite: [rod(m,P[a],P[b],q[a],'bogwood' if a<4 else 'flakebark',4) for a,b in((0,3),(3,6),(6,8))]
+    else: branch(m,P[:5],q[:5],7,'bogwood',.12,seed); branch(m,P[4:],q[4:],6,'flakebark',.06,seed+1)
+    n=9 if lite else 15
+    for i in range(n):
+        k=.42+.57*(i+.5)/n; p=np.array([np.interp(k,t,P[:,j]) for j in range(3)]); a=i*2.399+seed+R.normal()*.35; l=h*(.34*(1-k)+.10)*R.uniform(.75,1.25); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); u=np.linspace(0,1,2 if lite else 4)[:,None]; B=p+o*l*u+[0,0,l*.2]*u-[0,0,l*.12]*np.sin(np.pi*u)+s_*np.sin(u*5+i)*l*.07; w=np.interp(u[:,0],[0,1],[.06,.018])*(1.5-k)
+        if not lite: branch(m,B,w,4,'flakebark',0.,seed+i)
+        for c,d in(((B[-1],1.15),) if lite else ((B[-1],1.),(B[-1]*.5+p*.5+s_*l*.26+[0,0,.2],.85),(B[-1]*.6+p*.4-s_*l*.28+[0,0,.14],.85))):
+            rr=(.46+.17*l)*d
+            for _ in range(13 if lite else 27): b=R.uniform(0,6.283); s=np.sqrt(R.random()); fan(m,c+[np.cos(b)*s*rr,np.sin(b)*s*rr,.34*(1-s*s)*R.uniform(.2,1.)],(np.cos(b)*s*.9,np.sin(b)*s*.9,.75),(.46 if lite else .25)*R.uniform(.8,1.2),R)
+    return m
+def pines(at,seed=0):
+    """grove of pines. at: [x, y, z of the foot, turn in degrees, size]"""
+    def make(lite):
+        S=H.Scene()
+        for k in range(4): S.lib[f'plazapine{k}']=('m',_pine(lite,seed+k))
+        [S.put(f'plazapine{i%4}',[T((x,y,z),rz=np.radians(a),s=(k,k,k))]) for i,(x,y,z,a,k) in enumerate(at)]; return S
+    return make(True),make(False),[]
+def _cone(lite,h=4.2):
+    """evergreen clipped to a tall cone"""
+    from drive import fan
+    m=M(); R=np.random.default_rng(3); lathe(m,[(.09,0),(.08,.5)],6,I['flakebark']); lathe(m,[(.05,.35),(.84,.5),(.74,1.1),(.40,2.6),(.02,h-.1)],9 if lite else 14,I['hedgegreen'],smooth=True)
+    for _ in range(60 if lite else 520): z=.45+(h-.5)*R.random()**1.35; a=R.uniform(0,6.283); q=.88*(1-(z-.4)/(h-.35)); fan(m,(np.cos(a)*q,np.sin(a)*q,z),(np.cos(a),np.sin(a),.35),(.34 if lite else .17)*R.uniform(.8,1.2),R)
+    return m
 # ---------------------------------------------------------------- lake side
 DECK=[(22.,-290.),(49.6,-327.2),(99.,-280.),(81.2,-251.6)]
 def _bridge(lite):
@@ -160,4 +190,4 @@ def _pavilion(lite):
             tube(g,[np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3] for x in(x0-.9,x1+.9)],.03,'blackmetal',5); [bar(g,np.array((x,-1.7,0))@W[:3,:3].T+W[:3,3],np.array((x,-1.7,1.05))@W[:3,:3].T+W[:3,3],.04,'blackmetal') for x in np.arange(x0-.9,x1+1.,1.45)]
     return S
 def pavilion(): c=np.mean(PAV,0); return centred(c,_pavilion(True),_pavilion(False),[])
-MAKE=dict(lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)
+MAKE=dict(lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)

@@ -79,7 +79,7 @@ def _store(lite):
         j=(i+1)%len(q); m=(q[i]+q[j])/2; front=np.hypot(*(m-(np.array(a)+b)/2))<14 or LineString([a,b]).distance(Point(*m))<3.; wn=front or not LineString(west+north).distance(Point(*m))>6; mat=WHITE if front else LIGHT if wn else BLUE
         g.add(np.array([(*q[i],45.),(*q[j],45.),(*T_[j],STORE),(*T_[i],STORE)]),[[0,1,2,3]],[[(u[i]/1.25,0),(u[i+1]/1.25,0),(u[i+1]/1.25,14),(u[i]/1.25,14)]],I[mat],.5)
     flat(g,AVE,45.02,'sheetgrey'); flat(g,T_,STORE-.5,'paleslab'); parapet(g,T_,STORE-.5,PALE,.9)
-    W2=W.copy(); W2[:3,2]=W[:3,2]+W[:3,1]*.34; W2[:3,3]=W[:3,3]+W[:3,1]*1.9-W[:3,1]*.34*45.
+    k=min((i for i in range(len(q)) if np.hypot(*(q[(i+1)%len(q)]-q[i]))>20),key=lambda i:LineString([a,b]).distance(Point(*(q[i]+q[(i+1)%len(q)])/2))); p0,p1=q[k],q[(k+1)%len(q)]; V_,_=face(p0,p1); lean=min((T_[k]-p0)@V_[:2,1],(T_[(k+1)%len(q)]-p1)@V_[:2,1])/(STORE-45.); W2,_=face(p0,p1,lean); W2[:3,3]-=W2[:3,2]*45.; W2[2,3]=0.
     if not lite: sign(g,W2,7.5,30.,51.6,2.3,-.1)
     else: bump(g,W2,7.5,30.,50.6,52.8,.1,'postred')
     for x0,x1,y0,y1,h in((-60,-48,20,34,3.4),(-44,-36,44,58,2.6),(-30,-22,60,74,3.),(-66,-60,40,52,2.2),(-52,-40,-10,2,2.8),(-34,-28,10,22,2.2)): box(g,((x0+x1)/2,(y0+y1)/2,STORE-.5+h/2),(x1-x0,y1-y0,h),0,I['sheetgrey' if h<3 else 'zincwhite'],rnd=.5)
