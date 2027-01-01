@@ -53,7 +53,7 @@ def hotelblocks(blocks,seed=5):
             for x,y,h0,w,d,h,a,mt in b.get('add',()): W=T((x,y,z+h0+h/2),rz=np.radians(a)); box(g,(0,0,0),(w,d,h),0,I[mt],.5,T=W)
         out.append(S)
     return out[0],out[1],[]
-def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,louvres=12.5):
+def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,louvres=17.):
     """glass block over a dark foot that is wrapped in crossed white struts. The storeys are of one dark blue glass, every other one a little greyer and standing out a little, with a thin pale edge between them; columns of grey louvres run up the wall. Pergolas and planting on the roof. louvres: metres from one column to the next, pav: [x, y, width, depth, turn] of the pergolas"""
     out=[]; q=ccw(q); m=len(q); z1=z+base+n*fh; qs=(q,off(q,.38))
     for fine in(0,1):
@@ -62,15 +62,13 @@ def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,louvres=12.5):
             a,b=q[i],q[(i+1)%m]; L=np.linalg.norm(b-a); quad(g,[(*a,z-3),(*b,z-3),(*b,z),(*a,z)],'concrete')
             if L<.4: continue
             t=(b-a)/L; pane(g,a,b,z+base,z1,'deepglass',max(1,int(L/1.5)),n,.5)
-            if L>5: lattice(g,a,b,z,z+base,4.4,.13,'wallpale')
+            if L>5: pane(g,a,b,z,z+2.9,'deepglass',max(1,int(L/2.4)),1,.3); lattice(g,a,b,z+2.9,z+base,max(7.4,L/max(1,round(L/8.6))),.11,'wallpale',.55,'deepglass')
             else: pane(g,a,b,z,z+base,'smokeglass',2,3,.4)
-            c=int(round(L/louvres)) if L>9 else 0; w=1.9
+            c=int(round(L/louvres)) if L>9 else 0; w=1.6
             for k in range(n):
-                A,B=qs[k%2][i],qs[k%2][(i+1)%m]; zz=z+base+k*fh; pane(g,A,B,zz+.08,zz+fh-.08,('stormglass','bayglass')[k%2],max(1,int(round(L/1.5))),1,.35+.3*r.random(),.05)
+                A,B=qs[k%2][i],qs[k%2][(i+1)%m]; zz=z+base+k*fh; pane(g,A,B,zz+.08,zz+fh-.08,'bayglass',max(1,int(round(L/1.15))),1,(.76,.24)[(k+(r.random()<.14))%2]+.2*(r.random()-.5),.05)
                 for v in range(c): p=A+(B-A)*(v+.5)/c; bar(g,p-t*w/2,p+t*w/2,zz+.2,zz+fh-.2,.14,'postgrey',0); fine and bar(g,p-t*.05,p+t*.05,zz+.2,zz+fh-.2,.17,'zincsteel',0)
-            if fine:
-                for u in np.arange(1.5,L,1.5): bar(g,a+t*(u-.035),a+t*(u+.035),z+base,z1,.46,'zincsteel',0)
-        slabs(g,q,[z+base+k*fh-.09 for k in range(n)],.16,.52,'sheetgrey',fine,True); slabs(g,q,[z1-.2],.9,.4,'zincsteel',1,True); slabs(g,q,[z+base-.5],.7,.9,'cleanwhite',1,True); cap(g,off(q,-.3),z1+.05,'redpaver')
+        slabs(g,q,[z+base+k*fh-.09 for k in range(n)],.13,.50,'sheetgrey',fine,True); slabs(g,q,[z1-.2],.9,.4,'zincsteel',1,True); slabs(g,q,[z+base-.5],.7,.9,'cleanwhite',1,True); cap(g,off(q,-.3),z1+.05,'redpaver')
         o=off(q,-2.4); rr=np.random.default_rng(seed+9)
         for i in range(m):
             a,b=o[i],o[(i+1)%m]; L=np.linalg.norm(b-a)
@@ -174,10 +172,10 @@ def tidestones(stones,seed=3,lace=.13):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
         for x,y,z,w,d,h,a,bare,sea in stones:
             n=r.normal(size=(14,3)); n[:,2]=np.abs(n[:,2])*.8; n/=np.linalg.norm(n,axis=1)[:,None]; q=np.r_[n,[[1,.1,.2],[-1,.06,.16],[.08,1,.22],[-.1,-1,.16],[.2,-.1,1],[0,0,-1]]]; e=np.r_[r.uniform(.80,1.14,14),r.uniform(.82,.98,4),.90,1.4]; t=np.linspace(0,2*np.pi,m+1); f=np.linspace(-.5,np.pi/2,k)[:,None]; U=np.stack([np.cos(f)*np.cos(t),np.cos(f)*np.sin(t),np.broadcast_to(np.sin(f),(k,m+1))],2)
-            R=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**13).sum(2)**(-1/13); wob=sum(np.sin(U@r.normal(0,c,3)+r.uniform(0,6))*b for c,b in((3.,.055),(6.,.034),(11.,.020))); split=sum(b*np.exp(-((U@(lambda v:v/np.linalg.norm(v))(r.normal(size=3)*[1,1,.3])-r.uniform(-.45,.45))/.075)**2) for b in(.15,.09)); R=R*(1+wob-split); R[:,-1]=R[:,0]; b=np.radians(a); l=U*R[...,None]*[w/2,d/2,h]; V=np.stack([x+l[...,0]*np.cos(b)-l[...,1]*np.sin(b),y+l[...,0]*np.sin(b)+l[...,1]*np.cos(b),z+l[...,2]],2)
+            R=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**24).sum(2)**(-1/24); wob=sum(np.sin(U@r.normal(0,c,3)+r.uniform(0,6))*b for c,b in((3.,.045),(7.,.026),(13.,.018))); split=sum(b*np.exp(-((U@(lambda v:v/np.linalg.norm(v))(r.normal(size=3)*[1,1,.3])-r.uniform(-.45,.45))/.045)**2) for b in(.085,.06,.05)); R=R*(1+wob-split); R[:,-1]=R[:,0]; b=np.radians(a); l=U*R[...,None]*[w/2,d/2,h]; V=np.stack([x+l[...,0]*np.cos(b)-l[...,1]*np.sin(b),y+l[...,0]*np.sin(b)+l[...,1]*np.cos(b),z+l[...,2]],2)
             grid(g,V,I['tidestone'],uv=np.stack([np.clip(bare*(.75+.5*np.sin(t+r.uniform(0,6)))[None]+0*f,0,1),V[...,2]],2),smooth=True,rnd=float(r.uniform(.1,.9)),flip=True)
             if sea:
-                t=np.linspace(0,2*np.pi,15); i=int(np.argmin(np.abs(V[...,2]-lace).mean(1))); i=min(i,k-2); o=np.array([np.interp(t,np.linspace(0,2*np.pi,m+1),V[i,:,j]) for j in(0,1)]).T; c=o.mean(0); u=o-c; u/=np.linalg.norm(u,axis=1)[:,None]+1e-9; v=(.16+.22*np.clip(np.sin(t*2+r.uniform(0,6))+.4,0,1.4))[:,None]; v[-1]=v[0]; grid(g,np.stack([np.c_[o-u*.10,0*t+lace],np.c_[o+u*v,0*t+lace]],1),I['surffroth'],uv=np.stack([np.c_[0*t-1,0*t-.3],np.c_[0*t-1,0*t+1]],1),smooth=False,rnd=.8,flip=True)
+                t0=r.uniform(0,6.3); t=np.linspace(t0,t0+r.uniform(1.3,2.9),12); i=int(np.argmin(np.abs(V[...,2]-lace).mean(1))); i=min(i,k-2); o=np.array([np.interp(t%(2*np.pi),np.linspace(0,2*np.pi,m+1),V[i,:,j]) for j in(0,1)]).T; c=o.mean(0); u=o-c; u/=np.linalg.norm(u,axis=1)[:,None]+1e-9; v=((.03+.11*np.clip(np.sin(t*2+r.uniform(0,6))+.4,0,1.4))*np.sin(np.linspace(0,np.pi,12))**.5)[:,None]; grid(g,np.stack([np.c_[o-u*.10,0*t+lace],np.c_[o+u*v,0*t+lace]],1),I['surffroth'],uv=np.stack([np.c_[0*t-1,0*t-.3],np.c_[0*t-1,0*t+1]],1),smooth=False,rnd=.8,flip=True)
         out.append(S)
     return out[0],out[1],[]
 def crosstowers(towers,mat='facade_blue'):
