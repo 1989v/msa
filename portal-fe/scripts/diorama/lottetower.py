@@ -45,7 +45,7 @@ def fins(m,lite):
         if not ok: continue
         zt=max(ok); nx=[z for z in Z if z>zt]
         if nx: a=np.linspace(zt,nx[0],12); zt=max(z for z in a if S(z)<=line(round(float(z),2))[3]+.25); ok=[*ok,round(float(zt),2)] if zt-ok[-1]>.5 else ok
-        w=.13 if lite else .115; A,B=.20,.82
+        w=.21 if lite else .165; A,B=.20,1.05
         def c(z,s,o): p,n=at(z,S(z),o); t=np.array([-n[0,1],n[0,0]]); return [*(p[0]+t*s),z]
         strip(m,ok,lambda z:[c(z,-w,B),c(z,w,B)],FIN,flip=True); strip(m,ok,lambda z:[c(z,w,B),c(z,w,A if not lite else 0)],FIN,flip=True); strip(m,ok,lambda z:[c(z,-w,A if not lite else 0),c(z,-w,B)],FIN,flip=True)
         if lite: continue
@@ -59,7 +59,7 @@ def plant(m,lite):
         if lite: a,_=at(z,np.linspace(k0*p,k1*p,4),.05); grid(m,np.stack([np.c_[a,np.full(4,z-t/2)],np.c_[a,np.full(4,z+t/2)]]),I['postdark'],smooth=False,rnd=.5); continue
         for k in range(k0,k1):
             for j in range(2):
-                a,_=at(z,[(k+j*.5)*p+.10,(k+j*.5+.5)*p-.10],.06); lo,hi=np.c_[a,[z-t/2]*2],np.c_[a,[z+t/2]*2]; m.add(np.array([lo[1],lo[0],hi[0],hi[1]]),[[0,1,2,3]],None,I['postdark'],.35+.3*((k*7+j*3)%5)/5)
+                a,_=at(z,[(k+j*.5)*p+.05,(k+j*.5+.5)*p-.05],.06); lo,hi=np.c_[a,[z-t/2]*2],np.c_[a,[z+t/2]*2]; m.add(np.array([lo[1],lo[0],hi[0],hi[1]]),[[0,1,2,3]],None,I['postdark'],.35+.3*((k*7+j*3)%5)/5)
                 for f in(.34,.67): q=lo[0]+(lo[1]-lo[0])*f; n=np.array([-(lo[0]-lo[1])[1],(lo[0]-lo[1])[0],0]); n/=np.linalg.norm(n); e=(lo[1]-lo[0])/np.linalg.norm(lo[1]-lo[0])*.05; u=np.array([0,0,t]); v=q+n*.05; m.add(np.array([v+e,v-e,v-e+u,v+e+u]),[[0,1,2,3]],None,I['sheetgrey'],.5)
     for z in(206.,) if lite else (206.,209.9):      # a row across the rounded corner
         L=line(z)[2][-1]; F_=line(z)[3]; S=np.linspace(F_+(1. if z<208 else .7*(L-F_)),L,3 if lite else 7 if z<208 else 3); a,_=at(z,S,.05); grid(m,np.stack([np.c_[a,np.full(len(S),z-1.1)],np.c_[a,np.full(len(S),z+1.1)]]),I['postdark'],smooth=False,rnd=.5)
