@@ -15,13 +15,13 @@ from twinriver import puffs,reach,girths,limbs,tubes,blades,fan
 unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-9); geoms=lambda P:[p for p in getattr(P,'geoms',[P]) if p.geom_type=='Polygon']; A_=lambda q:np.asarray(q,float)
 # ------------------------------------------------------------------ the water
 def weedlake(waters,land=(),z=0.,cell=52.,under=9.,label=None):
-    """waters: [outline, 0 in the open lake or 1 in a sheltered arm], land: outlines of banks and islets that stand in them. The distance from the shore goes along with every point, for the plants gather there. The sheet runs on `under` the ground for some metres, so that the shore lies where the ground comes up through it"""
+    """waters: [outline, 0 in the open lake, 1 in a sheltered arm or -1 in a stream, height below the lake], land: outlines of banks and islets that stand in them. The distance from the shore goes along with every point, for the plants gather there. The sheet runs on `under` the ground for some metres, so that the shore lies where the ground comes up through it"""
     S=H.Scene(); g=S.g('pond'); L=unary_union([Polygon(q).buffer(0) for q in land]) if len(land) else Polygon()
-    for i,(q,arm) in enumerate(waters):
+    for i,(q,arm,*dz) in enumerate(waters):
         W=Polygon(q).buffer(0).difference(L)
         for j,p in enumerate(geoms(Polygon(q).buffer(under).buffer(0))):
             if p.area<30: continue
-            w=W.intersection(p); c=cell if p.area>60000 else 24.; R0=[even(r,12.) for r in rings(p)]; R1=[even(r,9.) for v in geoms(w) for r in rings(v) if len(r)>3]+[even(r,16.) for r in rings(w.buffer(-9.)) if len(r)>3]; V,t=mesh2(p,dots(p,c,31+i*7+j,15.),R0+R1); P=shapely.points(V); d=np.where(shapely.distance(w,P)<.01,shapely.distance(w.boundary,P),0.); drape(g,V,t,np.full(len(V),z),'weedwater',np.c_[np.clip(d,0,120),np.full(len(V),float(arm))])
+            w=W.intersection(p); c=cell if p.area>60000 else 24.; R0=[even(r,12.) for r in rings(p)]; R1=[even(r,9.) for v in geoms(w) for r in rings(v) if len(r)>3]+[even(r,16.) for r in rings(w.buffer(-9.)) if len(r)>3]; V,t=mesh2(p,dots(p,c,31+i*7+j,15.),R0+R1); P=shapely.points(V); d=np.where(shapely.distance(w,P)<.01,shapely.distance(w.boundary,P),0.); drape(g,V,t,np.full(len(V),z-sum(dz)),'weedwater',np.c_[np.clip(d,0,120),np.full(len(V),float(arm))])
     return S,None,[pt('weedwater',*label)] if label else []
 # ------------------------------------------------------------------ reed, sedge and grass
 def fringe(S,p,z,h,every,seed,names=('leafreed0','leafreed1'),out=.9):
@@ -57,7 +57,7 @@ def sedges(beds,seed=5,every=5.,cell=15.,dense=(),label=None):
 # ------------------------------------------------------------------ king willows
 def _tuft(m,c,n,k,r,sort=3):
     """a card of leaves about a point"""
-    u=unit(np.cross(n,r.normal(size=3))); w=np.cross(n,u)*k*.5; u=u*k*.5; a=2.+2*sort; m.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(a,0),(a+1,0),(a+1,1),(a,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
+    u=unit(np.cross(n,r.normal(size=3))); w=np.cross(n,u)*k*.5; u=u*k*.5; a=2.*sort; m.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(a,0),(a+1,0),(a+1,1),(a,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
 def _grow(A,gap,each,r,step,kill):
     N=[];P=[];own=[]
     for s in A['stems']: k=len(N); [(N.append(A_(q[:3])),P.append(-1 if i==0 else k+i-1),own.append(q[3])) for i,q in enumerate(s)]
@@ -83,9 +83,6 @@ def _oldframe(v):
         e=q[-2]; lobes.append((*e[:2],e[2]+.25,r.uniform(2.5,3.3),r.uniform(2.5,3.3),r.uniform(1.1,1.7)))
         if not low: lobes.append((*(q[4,:2]*1.25),q[4,2]+.7,2.2,2.2,1.2))
     lobes.append((0,0,h*.84,w*.22,w*.22,h*.15)); return dict(stems=st,lobes=lobes)
-def _sprig(m,c,d,n,k,r):
-    """a leafy twig that leaves c along d"""
-    w=unit(np.cross(n,d))*k*.36; u=d*k; m.add([c-w,c+u-w,c+u+w,c+w],[[0,1,2,3]],[[(10,0),(11,0),(11,1),(10,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
 def oldwillows(at,seed=8,label=None):
     """the great willows by the stream: [x, y, z, turn, size, form 0 or 1]. The limbs stay bare near the water and the leaves sit on the last twigs"""
     def make(S,g,fine):
@@ -95,9 +92,9 @@ def oldwillows(at,seed=8,label=None):
                 if P[i]<0 or R[i]>.035 or (kids[i] and (i%2 if fine else i%3)) or (N[i,2]<2.2 and i%4): continue
                 d0=unit(N[i]-N[P[i]]); o=unit(N[i]-c0)
                 if fine:
-                    for _ in range(4): d=unit(d0*.9+o*.5+r.normal(size=3)*.62-[0,0,.22]); _sprig(m,N[i]-d*.06,d,r.normal(size=3),r.uniform(.42,.72),r)
+                    for _ in range(5): k=r.uniform(.40,.66); _tuft(m,N[i]+r.normal(size=3)*[.24,.24,.18]+d0*.14+o*.08,unit(o*.35+r.normal(size=3)*.6+[0,0,.45]),k,r,5)
                 else:
-                    for _ in range(2): k=r.uniform(.8,1.25); c=N[i]+r.normal(size=3)*.4*A_([1,1,.7]); _tuft(m,c,unit(o*.4+r.normal(size=3)*.5+[0,0,.6]),k,r)
+                    for _ in range(2): k=r.uniform(.8,1.25); c=N[i]+r.normal(size=3)*.4*A_([1,1,.7]); _tuft(m,c,unit(o*.4+r.normal(size=3)*.5+[0,0,.6]),k,r,5)
             for i in range(7): a=r.uniform(0,6.28); q=A_([np.cos(a),np.sin(a)]); tubes(m,np.array([[*q*.2,.35],[*q*.75,.05],[*q*1.5,-.35]]),A_([.20,.13,.06]),6 if fine else 4,'bogwood')
             S.lib[f'oldwillow{v}']=('m',m)
         for v in range(2): X=[T((x,y,z),rz=np.radians(a),s=k) for x,y,z,a,k,f in at if f==v]; X and S.put(f'oldwillow{v}',X)
@@ -130,10 +127,6 @@ def hilldeck(w=9.2,d=4.2,bow=1.9,h=1.25):
             for a,b in zip(C[:-1],C[1:]):
                 for k in range(5): box(g,(0,0,0),(np.hypot(*(b-a))+.02,.045,.125),0,I['brownrail'],.25+.1*k,T=T((*(a+b)/2,h+.30+.215*k),rz=np.arctan2(*(b-a)[::-1])))
         for i in range(7): box(g,(0,d/2+.17+.30*i,h-.09-.178*i-.6),(1.9,.31,1.2),0,I['pierstone'],.5)   # steps down to the path
-        if fine:
-            for x in(-2.4,2.4):   # telescopes for visitors
-                y=-d/2-bow*(1-(x/w*2)**2)+.62; rod(g,(x,y,h),(x,y,h+1.10),.045,'metal',8); K=T((x,y,h+1.24),rx=np.radians(8)); m=M(); tube(m,A_([[0,.24,0],[0,-.26,0]]),.085,'sheetgrey',9); tube(m,A_([[0,.24,0],[0,.36,0]]),.05,'blackmetal',8); g.merge(m,K)
-            box(g,(0,-d/2-bow+.55,h+.48),(1.5,.42,.05),0,I['palestone'],.5,T=None); [box(g,(x,-d/2-bow+.55,h+.23),(.08,.30,.46),0,I['brownrail'],.4) for x in(-.55,.55)]
     return (*both(make),[pt('marshlookout',0,-d/2-bow,h+.9)])
 # ------------------------------------------------------------------ boats, hide, stones, rails
 def punts(at,seed=3,label=None):
@@ -154,7 +147,7 @@ def birdhide(w=3.0,z=1.15,gang=6.4,foot=.0):
     """a hut of weathered boards on posts from which birds are watched, under a six-sided roof, with a railed gangway behind. Front -y looks over the water"""
     def make(S,g,fine):
         a=np.arange(6)*np.pi/3+np.pi/6; c=np.c_[np.cos(a),np.sin(a)]*w/2/np.cos(np.pi/6)
-        for p in c: box(g,(*p,z+1.0),(.16,.16,2*(z+1.55)),0,I['agedwood'],.4)
+        for p in c: box(g,(*p,(z+.72)/2),(.16,.16,z+3.84),0,I['agedwood'],.4)
         g.add(np.c_[c,np.full(6,z)],[list(range(6))],[c.tolist()],I['deckwood'],.5); g.add(np.c_[c,np.full(6,z-.16)],[list(range(6))[::-1]],[c.tolist()],I['agedwood'],.3)
         for i in range(6):
             p,q=c[i],c[(i+1)%6]; n=(p+q)/2
@@ -162,10 +155,10 @@ def birdhide(w=3.0,z=1.15,gang=6.4,foot=.0):
             L=np.hypot(*(q-p)); K=lambda h:T((*n,h),rz=np.arctan2(*(q-p)[::-1]))
             for k in range(6): box(g,(0,0,0),(L,.035,.155),0,I['agedwood'],.25+.08*k,T=K(z+.10+.17*k))
             box(g,(0,0,0),(L,.05,.10),0,I['deckwood'],.6,T=K(z+1.10)); [box(g,(0,0,0),(L,.035,.15),0,I['agedwood'],.3+.1*k,T=K(z+1.72+.16*k)) for k in range(4)]
-        e=w/2/np.cos(np.pi/6)+.62; E=np.c_[np.cos(a),np.sin(a)]*e; zt=z+2.32
+        e=w/2/np.cos(np.pi/6)+.66; up=1.30; E=np.c_[np.cos(a),np.sin(a)]*e; zt=z+2.32
         for i in range(6):
-            p,q=E[i],E[(i+1)%6]; L=np.hypot(*(q-p)); s=np.hypot(e*np.cos(np.pi/6),1.05); g.add([(*p,zt),(*q,zt),(0,0,zt+1.05)],[[0,1,2]],[[(0,0),(L,0),(L/2,s)]],I['oldstraw' if 0 else 'agedgrey'],.3+.08*i); g.add([(*q,zt-.02),(*p,zt-.02),(0,0,zt+.85)],[[0,1,2]],None,I['umber'],.3); box(g,(0,0,0),(L+.05,.05,.16),0,I['umber'],.5,T=T((*(p+q)/2,zt-.03),rz=np.arctan2(*(q-p)[::-1])))
-        rod(g,(0,0,zt+.95),(0,0,zt+1.45),.07,'umber',6)
+            p,q=E[i],E[(i+1)%6]; L=np.hypot(*(q-p)); s=np.hypot(e*np.cos(np.pi/6),up); g.add([(*p,zt),(*q,zt),(0,0,zt+up)],[[0,1,2]],[[(0,0),(L,0),(L/2,s)]],I['umberboard'],.3+.08*i); g.add([(*q,zt-.02),(*p,zt-.02),(0,0,zt+up-.2)],[[0,1,2]],None,I['umber'],.3); box(g,(0,0,0),(L+.05,.05,.16),0,I['umber'],.5,T=T((*(p+q)/2,zt-.03),rz=np.arctan2(*(q-p)[::-1])))
+        rod(g,(0,0,zt+up-.1),(0,0,zt+up+.42),.07,'umber',6)
         y0=w/2; y1=y0+gang; s=(foot-z)/gang; A=np.arctan2(foot-z,gang); K=T((0,(y0+y1)/2,(z+foot)/2),rx=A); l=np.hypot(gang,foot-z)
         if fine: [box(g,(0,-l/2+(i+.5)*.15,0),(1.5,.14,.04),0,I['deckwood'],.25+.5*((i*7)%5)/5,T=K) for i in range(int(l/.15))]
         else: box(g,(0,0,0),(1.5,l,.05),0,I['deckwood'],.5,T=K)
@@ -180,7 +173,7 @@ def crossing(a,b,z=.0,step=.78,seed=5,width=1.1,label=None):
         for i in range(int(L/step)+1):
             for s in(-1,1): c=p+d*(i*step+r.normal()*.08)+n*(s*width*.36+r.normal()*.10); S.put(f'stepstone{r.integers(4)}',[T((*c,z+.06),rz=r.uniform(-.5,.5)+np.arctan2(*d[::-1])+np.pi/2,rx=r.normal()*.07,s=(r.uniform(.72,1.0),r.uniform(.56,.76),r.uniform(.55,.75)))])
     return (*both(make),[pt('stepstones',*label)] if label else [])
-def whiteropes(rows,h=1.05,every=2.,benches=()):
+def whiteropes(rows,h=1.05,every=1.35,benches=()):
     """round dark posts along the path with two white ropes drawn tight through them: rows of [x, y, z]; benches: [x, y, z, turn]"""
     def make(S,g,fine):
         nm='ropestake'; lib(S,nm,lambda m:lathe(m,[(.075,-.35),(.075,h-.02),(.06,h),(0,h)],8 if fine else 5,I['brownrail'])); X=[]
@@ -193,17 +186,18 @@ def whiteropes(rows,h=1.05,every=2.,benches=()):
             def b_(m): [box(m,(0,-.17+.115*i,.44),(1.5,.10,.04),0,I['umberboard'],.3+.1*i) for i in range(4)]; [box(m,(x,0,.22),(.05,.42,.05),0,I['blackmetal'],.3,T=T((0,0,.0))) for x in(-.55,.55)]; [rod(m,(x,-.18*s,.02),(x,.18*s,.42),.022,'blackmetal',4) for x in(-.55,.55) for s in(1,-1)]
             lib(S,'pathbench_',b_); S.put('pathbench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in benches])
     return (*both(make),[])
-def lakestone(text='우포늪',h=2.05,w=1.75):
-    """a brown boulder set on end with the name of the lake down its face, a low stone on either side. Front -y"""
+def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.):
+    """a brown boulder set on end with the name of the lake down its face, a low stone on either side. pad: width of the gravelled ground before it. Front -y"""
     import seomun as sm
     def make(S,g,fine):
+        if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['grovepath'],.5)
         r=np.random.default_rng(12); m=M(); nu,nv=(40,22) if fine else (16,10); a=np.linspace(0,2*np.pi,nu+1); f=np.linspace(0,1,nv); ph=r.uniform(0,6,6); V=[]
         for v in f:
             half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
-        grid(m,np.array(V),I['tidestone'],smooth=True,rnd=.45,flip=True); g.merge(m)
+        grid(m,np.array(V),I['mossrock'],smooth=True,rnd=.45,flip=True); g.merge(m)
         if fine:
-            for i,c in enumerate(text): z=h*.80-.50*i-.34; sm.word(g,T((0,0,0)),c,.06,z,.36,'edgewhite',t=.14,deep=.05,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
-        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),'tidestone',18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
+            for i,c in enumerate(text): z=h*.76-.42*i-.30; sm.word(g,T((0,0,0)),c,.06,z,.27,'edgewhite',t=.11,deep=.035,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
+        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),'mossrock',18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
     return (*both(make),[pt('marshstone',0,-.5,h*.55)])
 def dyke(line,top=5.7,foot=(.2,.9),crown=5.2,slope=(2.3,2.0),road=3.4):
     """earthen dyke between the lake and the fields: grass on its sides, a pale track on top. The lake lies to the right of the line"""
@@ -220,4 +214,39 @@ def waterbirds(at,seed=6):
     lib(S,'goose_',goose); lib(S,'wader_',wader)
     for k,n in enumerate(('goose_','wader_')): X=[T((x,y,z),rz=np.radians(a)) for x,y,z,a,j in at if j==k]; X and S.put(n,X)
     return H.Scene(),S,[]
-MAKE=dict(weedlake=weedlake,sedges=sedges,kingwillows=willows,oldwillows=oldwillows,mudbanks=mudbanks,hilldeck=hilldeck,punts=punts,birdhide=birdhide,stonecrossing=crossing,whiteropes=whiteropes,lakestone=lakestone,lakedyke=dyke,waterbirds=waterbirds)
+def ecohall(w=30.5,h=9.3):
+    """ecology hall at the foot of the hill: a front of grey panels with an orange box, brown louvres, a pierced metal screen and a wall of glass, a taller plain wing on the right, and a boarded bridge to the door. Origin at the middle of the front, front -y. Sizes of the parts are read off one photograph"""
+    import seomun as sm; sm._V.setdefault('ㅢ',(1,[[(-1.5,.06),(-.06,.06)],[(.55,1),(.55,0)]]))
+    def make(S,g,fine):
+        W_=T((0,0,0)); bx_=lambda c,s_,mat,r=.5:box(g,c,s_,0,I[mat],r)
+        bx_((0,11.4,h/2-.6),(w,22.8,h+1.2),'greyrender'); bx_((w/2+11.7,2.7,5.-.6),(23.4,40.4,11.2),'greybrick')
+        x0,x1,y0,y1=w/2-1.1,w/2+24.5,-18.6,24.; xm=(x0+x1)/2; zr=10.0   # the wing under a low pitched roof with deep eaves
+        for s_ in(-1,1): xe=x0 if s_<0 else x1; q=[(xe,y0,zr),(xm,y0,zr+2.9),(xm,y1,zr+2.9),(xe,y1,zr)]; g.add(q,[[0,1,2,3] if s_>0 else [3,2,1,0]],[[(0,0),(0,13),(42,13),(42,0)]],I['slate'],.4); g.add([(a,b,c-.25) for a,b,c in q],[[3,2,1,0] if s_>0 else [0,1,2,3]],None,I['umber'],.3); bx_((xe,(y0+y1)/2,zr-.13),(.12,y1-y0,.30),'umber')
+        for y in(y0+1.1,y1-1.): g.add([(x0+1.1,y,zr-.1),(x1-1.1,y,zr-.1),(xm,y,zr+2.75)],[[0,1,2]],None,I['greybrick'],.5)
+        def glass(a,b,z0,z1,n,m,y=-.06):
+            g.add([(a,y,z0),(b,y,z0),(b,y,z1),(a,y,z1)],[[0,1,2,3]],[[(0,0),(n,0),(n,m),(0,m)]],I['coatedglass'],.4)
+            for i in range(n+1): bx_((a+(b-a)*i/n,y-.05,(z0+z1)/2),(.07,.10,z1-z0),'edgewhite')
+            for j in range(m+1): bx_(((a+b)/2,y-.05,z0+(z1-z0)*j/m),(b-a+.07,.10,.07),'edgewhite')
+        glass(6.5,14.9,.7,7.9,6,6); bx_((10.7,-.14,8.65),(8.6,.28,1.3),'brownpanel')
+        g.add([(6.5,-.13,4.2),(14.9,-.13,4.2),(14.9,-.13,5.35),(6.5,-.13,5.35)],[[0,1,2,3]],None,I['aquaglass'],.5)
+        bx_((4.0,-.30,5.6),(4.2,.30,6.9),'sheetgrey')
+        if fine:
+            for i in range(14): bx_((1.95+.3*i,-.47,5.6),(.05,.03,6.9),'greyrender',.3)
+            for j in range(23): bx_((4.0,-.47,2.3+.3*j),(4.2,.03,.05),'greyrender',.3)
+        glass(-7.3,-.6,5.0,8.3,5,2)
+        for j in range(12 if fine else 6): bx_((-3.95,-.34,4.9+(.34 if fine else .68)*j),(7.1,.12,.16 if fine else .34),'brownrail',.3+.04*(j%4))
+        for x in(-7.3,-3.95,-.6): bx_((x,-.24,6.9),(.12,.12,4.4),'brownrail')
+        bx_((-11.5,-.55,6.35),(6.8,1.1,3.9),'orangerender'); [bx_((-13.9+1.6*i,-1.11,6.5),(.34,.04,2.3),'glass',.2) for i in range(4)]
+        if fine: [bx_((-14.9+1.7*i,-1.105,6.35),(.03,.02,3.9),'umber',.3) for i in range(1,4)]
+        glass(-14.4,-8.6,.9,3.9,5,2); glass(-7.4,-.2,.1,3.55,6,1,-1.9); bx_((-3.8,-1.0,1.8),(7.2,1.8,3.5),'greyrender'); bx_((-3.9,-1.55,4.25),(9.4,2.7,1.15),'postgreen')
+        if fine: sm.word(g,W_,'우포늪 생태관',-11.3,8.42,.56,'navy',t=.15,deep=.08,y=-.04); sm.word(g,W_,'사람과 자연이 함께하는 생명의 터',-3.9,3.98,.48,'cleanwhite',t=.14,deep=.05,y=-2.91)
+        def rail(p,q,n,z=0.,hh=1.05,lines=3):
+            p,q=A_(p),A_(q); L=np.hypot(*(q-p)); K=np.arctan2(*(q-p)[::-1])
+            for i in range(n+1): box(g,(*(p+(q-p)*i/n),z+hh/2),(.13,.13,hh+.05),0,I['brownrail'],.4)
+            for k in range(lines): box(g,(0,0,0),(L,.06,.12),0,I['brownrail'],.5,T=T((*(p+q)/2,z+hh-.08-k*.36),rz=K))
+        rail((-w/2,-.2),(w/2,-.2),22,h,1.0,3); rail((-w/2,-.2),(-w/2,22.),14,h,1.0,3)
+        bx_((-9.3,-2.9,.05),(12.2,4.6,.16),'deckwood'); bx_((-9.3,-5.15,-.45),(12.2,.08,.9),'brownrail'); rail((-15.3,-5.2),(-3.9,-5.2),7); rail((-15.3,-5.2),(-15.3,-.8),3)
+        for i in range(4): bx_((-1.2,-5.0-.32*i,-.03-.17*i),(5.0,.34,.15),'deckwood')
+        bx_((2.3,-12.6,-.30),(2.3,13.0,.14),'deckwood'); [rail((x,-19.0),(x,-6.3),7,-.25) for x in(1.1,3.5)]
+    return (*both(make),[pt('ecohall',-4,-1.5,6.)])
+MAKE=dict(weedlake=weedlake,sedges=sedges,kingwillows=willows,oldwillows=oldwillows,mudbanks=mudbanks,hilldeck=hilldeck,punts=punts,birdhide=birdhide,stonecrossing=crossing,whiteropes=whiteropes,lakestone=lakestone,lakedyke=dyke,waterbirds=waterbirds,ecohall=ecohall)
