@@ -83,13 +83,13 @@ def _trees(lite):
             p=A_(R.uniform(min(x0,x1)+.9,max(x0,x1)-.9),R.uniform(min(y0,y1)+.7,max(y0,y1)-.7))
             if free(p,1.1): DONE.append(p); k=int(R.integers(3)); setcrown(*p,PROM+.33,'bankbush',k,(2.9,2.3,3.4)[k],(1.15,1.05,1.3)[k],5,13,.10,'deep',R.uniform(.42,.62))
     # creeper over the whole face of the wall and a clipped hedge along its top
-    P,top,st=np.array(IVY)[::-1][:-2],np.array(IVYTOP)[::-1][:-2],1.0 if lite else .56
+    P,top,st=np.array(IVY)[2:],np.array(IVYTOP)[2:],1.0 if lite else .56     # the body of the wall stands .55 in front of its line
     for p,q,a,b in zip(P[:-1],P[1:],top[:-1],top[1:]):
         W,L=side(p,q)
         for x in np.arange(.1,L,st):
             z1=a+(b-a)*x/L
-            for z in np.r_[np.arange(z1+.05,MID-.2,-st)]: S.put(f'{"bright" if R.random()<.34 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.14,-.14,z+R.normal()*.12),s=(.74*st/.56,.34,1.0*st/.56)))
-            for y in(.12,.55): S.put(f'{"bright" if R.random()<.4 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.06,y,z1+.34+R.normal()*.03),s=(.9*st/.56,.72,.95)))
+            for z in np.r_[np.arange(z1+.05,MID-.2,-st)]: S.put(f'{"bright" if R.random()<.34 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.14,-.66,z+R.normal()*.12),s=(.74*st/.56,.34,1.0*st/.56)))
+            for y in(-.28,.2): S.put(f'{"bright" if R.random()<.4 else "deep"}leaf{R.integers(k_)}',W@T((x+R.normal()*.06,y,z1+.34+R.normal()*.03),s=(.9*st/.56,.72,.95)))
     return S
 def trees(): return _trees(True),_trees(False),[]
 # ---------------------------------------------------------------- the peak to the north

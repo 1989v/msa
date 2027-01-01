@@ -162,7 +162,7 @@ def _stones(g,P,lite,h=.225):
                 quad(g,W,(a,y,z+.008),(b,y,z+.008),(b,y,z+h-.008),(a,y,z+h-.008),m,r); quad(g,W,(a,y,z+h-.008),(b,y,z+h-.008),(b,.46 if j==5 else -.10,z+h-.008),(a,.46 if j==5 else -.10,z+h-.008),m,r)
 def _kerb(S,g,lite,R):
     """pale kerb round the water with a broad low step on the north side, squared stone round the island, bowls of flowers along the south bank"""
-    P=np.array(POND); along(g,P,WATER-.5,PROM+.10,.48,WALL,'oldgranite',over=.03,ch=.10,out=.15); _stones(g,ISLE,lite)
+    P=np.array(POND); along(g,P,WATER-.5,PROM+.10,.48,WALL,'oldgranite',over=.03,ch=.10,out=.38); _stones(g,ISLE,lite)
     if 'courtbowl' not in S.lib: bowls(S)
     for k,(x,y) in enumerate(SOUTHBOWLS): S.put('courtbowl',T((x,y,PROM+.05))); lite or S.put(f'pansy{k%2}',T((x,y,PROM+.05),rz=k*1.3))
 from shapely.geometry import LineString as _LS
