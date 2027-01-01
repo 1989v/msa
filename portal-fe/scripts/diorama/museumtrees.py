@@ -16,8 +16,8 @@ def pads(S,lite):
     R=np.random.default_rng(5)
     for j in range(1 if lite else 3):
         m=M()
-        for _ in range(9 if lite else 62):
-            b,s=R.uniform(0,6.283),np.sqrt(R.random()); d=R.uniform(-.45,1.); z=.40*(1-s*s)**.5*d; fan(m,(np.cos(b)*s*.92,np.sin(b)*s*.92,z),(np.cos(b)*s,np.sin(b)*s,.55 if d>0 else -.1),(.56 if lite else .215)*R.uniform(.8,1.2),R)
+        for _ in range(9 if lite else 36):
+            b,s=R.uniform(0,6.283),np.sqrt(R.random()); d=R.uniform(-.45,1.); z=.40*(1-s*s)**.5*d; fan(m,(np.cos(b)*s*.92,np.sin(b)*s*.92,z),(np.cos(b)*s,np.sin(b)*s,.55 if d>0 else -.1),(.56 if lite else .282)*R.uniform(.8,1.2),R)
         S.lib[f'needlepad{j}']=('m',m)
 def pine(lite,seed,h,start,wide,limbs,lean,flat=1.,size=1.):
     """a pine as its wood and the places of its cushions: the crown is fullest a third of the way up and closes to a blunt top"""
@@ -51,7 +51,7 @@ def _along(line,start,stop,step,off,R,jit=.5):
 def _trees(lite):
     S=H.Scene(); pads(S,lite); R=np.random.default_rng(31); k_=1 if lite else 3; X=WALLFOOT.project(Point(10.5,-51.8)); E=WALLFOOT.project(Point(66.,-46.6)); W0=EDGE.project(Point(22.8,-60.7))
     for j in range(k_):
-        for n,mix in(('bright',('boxsprig','sprig',.66)),('deep',('boxsprig','pinetuft',.86))): clump(S,f'{n}leaf{j}',15 if lite else 84,.27 if lite else .125,(.66,.66,.46),mix,R)
+        for n,mix in(('bright',('boxsprig','sprig',.66)),('deep',('boxsprig','pinetuft',.86))): clump(S,f'{n}leaf{j}',15 if lite else 46,.27 if lite else .169,(.66,.66,.46),mix,R)
     wood={}
     def setpine(x,y,z,kind,seed,h,*a,**k):
         key=(kind,seed)
