@@ -40,6 +40,7 @@ MATS+=['weldtuff']
 MATS+=['hanokwood','stepgrey']
 MATS+=['stackrock','reefbed']   # broken rock of a sea stack, tidal flat of bent beds, stones, shells and sand
 MATS+=['bandstone','agedpanel','tealboard','creamslab','slabjoint','marketroof','hotbulb','tubelight','litwall','litpanel','marketfloor','clothsheet','gateframe','agedroof','louvre','litbrick','oldbrick','beamgreen','signred','signwhite','signnavy','signgreen','signyellow','signorange','signblack']   # rose stone in bands on a front, ribbed panel under a market roof, dark green ground of a picture board, cream stone and its joints, milky sheets gone cream with age, bulbs and tubes that burn by day, what they light: back walls, panels, floor and sheets; dark red stone of a gate
+MATS+=['seapine','pineshade','coastleaf','quaypave']   # pines over the sea, the dark inside of their crowns, leaves of the scrub below them, worn paving of a fishing quay
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
