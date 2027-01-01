@@ -655,7 +655,7 @@ def mast(g,x,y,z,a,fine):
         rod(g,put_(V,(u,0,0)),put_(V,(u,0,h)),.045,'zincsteel',5 if fine else 3)
         if k=='c': lathe(g,[(0,0),(.16,.02),(.16,1.5),(0,1.54)],9 if fine else 5,I['cleanwhite'],c=put_(V,(u,-.18,h-1.45)),cap=False)
         else: bx(g,(u,-.16,h-.55),(.62,.20,1.15),'cleanwhite',V)
-FADED=dict(yellow='muteyellow',boomyellow='muteyellow',postred='mutered',rosepaint='mutered',navy='mutenavy',awnnavy='mutenavy',postgreen='mutegreen',skypaint='muteblue',cleanwhite='mutewhite',rosecloth='mutered',leafred='mutered',ringorange='muteyellow')
+FADED=dict(yellow='muteyellow',boomyellow='muteyellow',postred='mutered',rosepaint='mutered',navy='mutenavy',awnnavy='mutenavy',tarpblue='mutenavy',postgreen='mutegreen',skypaint='muteblue',cleanwhite='mutewhite',rosecloth='mutered',leafred='mutered',ringorange='muteyellow')
 def faded(g,make,*a,**k):
     """draws with make and exchanges the strong paints for ones that have hung in the sun"""
     m=M(); make(m,*a,**k); S={I[x]:I[y] for x,y in FADED.items()}; m.mat=[S.get(x,x) for x in m.mat]; m.v and g.merge(m)
