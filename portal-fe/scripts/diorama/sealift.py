@@ -125,7 +125,7 @@ def sealine(spans,gap=112.,off=5.3,first=(.30,.72),breaks=()):
                     nxt+=gap; i+=1
                 run+=L
         [S.put(f'seacab{k}',v) for k,v in enumerate(X) if v]
-    F,N=both(make); a=A_(spans[len(spans)//2]); return F,N,[pt('gondolacab',*((a[:3]+a[3:6])/2-[0,0,a[6]+3]))]
+    F,N=both(make); a=A_(spans[len(spans)//2]); return F,N,[pt('seacab',*((a[:3]+a[3:6])/2-[0,0,a[6]+3]))]
 # ---------------------------------------------------------------- stations
 def liftworks(g,lite,y0,y1,z,off=5.3,frame_=True,wheel=None):
     """machinery that takes the cabins off the rope: two girders along the track with a row of tyres, guide arms in red, a portal over the front. z: the rope at the mouth, y0 the mouth"""
