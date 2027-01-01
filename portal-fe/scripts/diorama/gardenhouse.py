@@ -148,7 +148,7 @@ def deckpavilion(along,across,col=3.45,floor=.62,base=.24,over=1.45,wood='freshp
     import landmarks as LM
     w,d=float(sum(along)),float(sum(across)); X,Y=post_lines(w,d,along,across); r=.17; F,N,P=shell(dict(w=w,d=d,nx=len(along),ny=len(across),along=tuple(along),across=tuple(across),roof='pal',col=col,base=base,over=over,cr=r,front='O'*len(along),back='O'*len(along),side='O'*len(across),pitch=pitch),wood); zf=base+floor; x,y=w/2+out,d/2+out; pst=np.array([(0,-.26),(.10,-.22),(.14,-.08),(.08,.10),(.07,.28),(.14,.46),(.23,.58),(.23,.67),(.10,.67),(.01,.50),(-.04,.28),(-.05,-.18)]); zt=base+col
     for S,fine in((F,False),(N,True)):
-        g=S.g('b'); m=I[wood]; box(g,(0,0,base/2-.1),(2*x+1.5,2*y+1.5,base+.2),0,I['concrete'],.5); boards(S,-x+.1,x-.1,-y+.1,y-.1,zf,wood,fine,edge=.2,w=.34)
+        g=S.g('b'); m=I[wood]; box(g,(0,0,base/2-.6),(2*x+1.5,2*y+1.5,base+1.2),0,I['concrete'],.5); boards(S,-x+.1,x-.1,-y+.1,y-.1,zf,wood,fine,edge=.2,w=.34)
         for a,b in(((-x,-y),(x,-y)),((x,-y),(x,y)),((x,y),(-x,y)),((-x,y),(-x,-y))): W,L=side(a,b); box(g,(L/2,.13,zf-.16),(L,.26,.36),0,m,.5,T=W)
         for u in X:   # joists on the posts
             box(g,(u,0,zf-.24),(.20,2*y-.3,.18),0,m,.4)
@@ -156,12 +156,16 @@ def deckpavilion(along,across,col=3.45,floor=.62,base=.24,over=1.45,wood='freshp
             W,L=side(p,q); n=max(3,int(round(L/.66)))
             if fine: e=M(); extrude(e,pst,.085,m,T=frame((0,0,0),(0,-1,0),(1,0,0),(0,0,1)),rnd=.5); S.lib['gyeja_c']=('m',e); S.put('gyeja_c',[W@T((L*i/n,.02,zf+.02)) for i in range(n+1)])
             a,b=(W@[-.15,-.17,zf+.72,1])[:3],(W@[L+.15,-.17,zf+.72,1])[:3]; rod(g,a,b,.045,wood,8 if fine else 5); box(g,(L/2,.03,zf+.30),(L,.05,.06),0,m,.5,T=W); box(g,(L/2,.03,zf+.12),(L,.05,.22),0,m,.35,T=W)
-        for u in X:   # carved heads that carry the beams over the posts
-            for v,s in((-d/2,-1),(d/2,1)): box(g,(u,v+s*.20,zt-.10),(.13,.52,.16),0,m,.5); box(g,(u,v+s*.13,zt+.06),(.13,.40,.16),0,m,.4); box(g,(u,v,zt-.02),(.42,.16,.12),0,m,.45)
-        for v in Y:
-            for u,s in((-w/2,-1),(w/2,1)): box(g,(u+s*.20,v,zt-.10),(.52,.13,.16),0,m,.5); box(g,(u+s*.13,v,zt+.06),(.40,.13,.16),0,m,.4)
+        arm=np.array([(.10,-.20),(.26,-.20),(.36,-.14),(.40,-.05),(.33,.00),(.44,.06),(.50,.15),(.44,.23),(.30,.30),(.26,.36),(.10,.38)])   # beaked arms of two steps, from the beam up to the round purlin
+        for a,b,at in((((-w/2,-d/2),(w/2,-d/2),X+w/2)),((w/2,-d/2),(w/2,d/2),Y+d/2),((w/2,d/2),(-w/2,d/2),w/2-X),((-w/2,d/2),(-w/2,-d/2),d/2-Y)):
+            W,L=side(a,b)
+            for u in at:
+                if fine: extrude(g,arm,.13,m,T=W@frame((u,0,zt),(0,-1,0),(1,0,0),(0,0,1)),rnd=.5); box(g,(u,-.07,zt-.02),(.56,.10,.11),0,m,.45,T=W); box(g,(u,-.10,zt+.10),(.40,.10,.10),0,m,.5,T=W)
+                else: box(g,(u,-.24,zt+.08),(.13,.44,.5),0,m,.5,T=W)
+            box(g,(L/2,-.05,zt+.045),(L,.10,.085),0,I['umber'],.2,T=W); box(g,(L/2,-.06,zt+.15),(L+.3,.13,.125),0,m,.55,T=W); q=[(W@[x,-.03,zt+.30,1])[:3] for x in(-.3,L+.3)]; rod(g,*q,.135,wood,10 if fine else 5)
+            if fine: n=max(2,int(round(L/.62))); [box(g,(L*(i+.5)/n,-.09,zt+.045),(.17,.09,.085),0,m,.6,T=W) for i in range(n)]
         if text and fine:
             from bamboogrove import hangul
-            W=T((0,-d/2-.20,zt-.05),rx=.16); e=M(); box(e,(0,0,0),(1.25,.05,.40),0,I['umber'],.5); [hangul(e,c,(i-(len(text)-1)/2)*.34,0,.26,-.03,'cleanwhite',.03) for i,c in enumerate(text)]; g.merge(e,W)
+            W=T((0,-d/2-.24,zt+.02),rx=.16); e=M(); box(e,(0,0,0),(1.25,.05,.40),0,I['hanokwood'],.4); [hangul(e,c,(i-(len(text)-1)/2)*.34,0,.26,-.03,'umberboard',.03) for i,c in enumerate(text)]; g.merge(e,W)
     return F,N,P+[pt('gyeja',x+.1,0,zf+.5)]
 MAKE=dict(gardenhouse=gardenhouse,retreat=retreat,deckpavilion=deckpavilion)

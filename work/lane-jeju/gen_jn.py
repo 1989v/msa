@@ -1,3 +1,4 @@
+import json,os
 """writes the Juknokwon pieces: landmarks.json (jn-*), regions/juknokwon.json, sites/tour-128834.json"""
 import sys,os; sys.path.insert(0,os.path.expanduser('~/.cache/msa-diorama/lane-jeju')); from lib import *; sys.path.insert(0,os.getcwd()); import numpy as np; import hill_jn as HJ
 from scipy.ndimage import gaussian_filter1d
@@ -62,7 +63,7 @@ for i,g in enumerate(free):
 # ------------------------------------------------------------------ entrance
 deg=lambda v:round(float(np.degrees(np.arctan2(v[1],v[0]))),1)
 node('gate',HJ.GATE.round(1),'gardengate',{},name='죽녹원 정문',r=22,z=-41.,turn=deg(-u),note='높이와 기둥 간격은 사진 속 사람 키로 어림했다')
-c=((HJ.FOOT+HJ.HEAD)/2).round(1); node('steps',c,'planksteps',dict(path=[[*np.round(HJ.FOOT-c,2).tolist(),-45.55],[*np.round(HJ.HEAD-c,2).tolist(),-41.]],w=16.,n=30,mat='walkwood',riser='umberboard'),r=12)
+c=((HJ.FOOT+HJ.HEAD)/2).round(1); node('steps',c,'planksteps',dict(path=[[*np.round(HJ.FOOT-c,2).tolist(),-45.55],[*np.round(HJ.HEAD-c,2).tolist(),-41.]],w=16.,n=30,mat='stepgrey',riser='umberboard'),r=12)
 for i,(z,q) in enumerate(HJ.YARDS): c=np.mean(q,0).round(1); node(f'yard-{i}',c,'bambooyard',dict(ring=np.round(np.array(q)-c,1).tolist(),z=z),r=18)
 c=wl[len(wl)//2].round(1); node('roadwall',c,'bambooroadwall',dict(line=np.round(np.c_[wl-c,WT-.05],2).tolist(),h=H_,seats=[6.5,10.4,14.,17.2,20.4]),r=45)
 node('bonghwangru',HJ.PH,'phoenixhall',{},name='봉황루',r=17,z=-33.,turn=-63.8,skip=['way/597198283'],note='칸 수와 층의 모양은 사진에서 세었고, 칸 너비와 앉은 높이는 사진의 비례로 어림했다')
@@ -93,7 +94,7 @@ def front_yard(o,near,w,far,gap=1.2): (x,y),a,b_,_=rc(o); t=np.radians(face(o,ne
 YARDS2=[front_yard(513277992,-178,19,20),front_yard(513277979,33,17,17,.2)]
 north=[[-178,85],[-160,190],[-150,240],[-90,300],[-98,355],[-60,372],[0,372],[6,420],[60,448],[190,449],[196,385],[130,300],[100,250],[40,215],[10,215],[-40,160],[-70,110],[-120,70]]
 lawn=[[[-165,100],[-170,175],[-150,225],[-120,252],[-50,285],[20,285],[45,262],[0,230],[-30,190],[-62,150],[-80,110],[-120,82]],[[-90,300],[-95,345],[-60,366],[0,360],[8,412],[60,440],[150,446],[186,440],[150,350],[115,330],[95,300],[60,312],[0,300]]]
-dump(dict(name='죽녹원',origin=dict(lat=d['origin']['lat'],lon=d['origin']['lon']),zones=[north],precinct=['way/513330739'],style='minga',soil=False,face=-63,modern=['way/1217455099'],height={'way/1217455099':4.2},halls={},yard=YARDS2,level=[[-93,221,40]],lawn=lawn,swept=4.5,pins=HJ.pins),'regions/juknokwon.json')
+dump(dict(name='죽녹원',origin=dict(lat=d['origin']['lat'],lon=d['origin']['lon']),zones=[north],precinct=['way/513330739'],style='minga',soil=False,face=-63,modern=['way/1217455099'],height={'way/1217455099':4.2},halls={},yard=YARDS2,level=[[-93,221,40]],lawn=lawn,swept=4.5,pins=HJ.pins+[q for q in json.load(open(os.path.expandvars('$S/jn_yardpins.json'))) if q[2]<-9. and not (18<=q[0]<=54 and q[1]<180)]),'regions/juknokwon.json')
 allw=unary_union([bamboo.buffer(3),roadside.buffer(2),PHQ.buffer(3),*[y.buffer(3) for y in yards],STEPS.buffer(3)]); hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-340,230,15.5)) for x in np.arange(-200,320,18) if allw.contains(Point(x+(j%2)*9,y))]
 q,S_=next((q,np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]) for n,q,_ in PATHS if n==VU['path']); at=lambda u:np.array([np.interp(u,S_,q[:,k_]) for k_ in(0,1)]); V,W_=at(VU['u']),at(VU['u']+VU['ahead'])
 import bamboohill as BH; c_=V.round(1); l_=q[np.linalg.norm(q-c_,axis=1)<60]-c_; cut_=BH.Cut(np.c_[l_,np.zeros(len(l_))],net(LineString(l_+c_).buffer(14),c_),1.8,c_); lev=lambda p:float(cut_.level(cut_.uv(*(p-c_)[:,None])[0])[0]); view=[*V.round(1).tolist(),round(lev(V)+VU['up'],1),*W_.round(1).tolist(),round(lev(W_)+VU['to'],1)]; print('view',view)
