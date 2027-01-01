@@ -101,7 +101,7 @@ def culturehall(w=31.,d=25.,fh=4.15):
         for x in(-3.1,3.1): lathe(g,[(.34,0),(.34,.3),(.27,.42),(.27,3.9)],12 if fine else 7,I['goldpaint'],c=(x,-3.9,.45)); fine and [lathe(g,[(.28,z),(.33,z+.1),(.28,z+.2)],12,I['ochrebronze'],c=(x,-3.9,.45),cap=False) for z in np.arange(.6,3.8,.42)]
         treads(g,fine,-5.,5.,-6.2,-.02,.47,3,.34,'palestone'); bx(g,(0,-2.6,.2),(10.,5.2,.5),'greypaver'); pane(g,E4,-3.,3.,.5,3.2,'bayglass',y=-.35,cell=(1.,2.7)); fine and [fret(g,fine,T((0,-.45,0)),s*2.2-.75,s*2.2+.75,.6,2.9,'plank') for s in(-1,1)]; painted(g,fine,-3.7,3.7,4.3,4.95,.4,'jadepaint','goldpaint','vine','yellow',y=-3.9,faces=(0,)); bx(g,(0,-2.,4.6),(7.0,3.8,.3),'greendk')
         tiers(g,fine,0,4.95,7.4,1.,.7,.55,mat='greendk',trim='jadepaint',n=3,y=-3.7); eaves(g,fine,0,5.66,10.4,6.2,1.75,(.85,.85),'glazetile',.62,y=-2.4,under='greendk',beasts=True,disc='jadepaint'); bx(g,(0,-4.15,3.95),(3.2,.12,.62),'blackmetal'); word(g,E4,'한중문화관',0,3.72,.42,'goldpaint',y=-4.22)
-        [golddragon(g,fine,(s*9.2,-7.2,.5),0 if s<0 else np.pi,1.05) for s in(-1,1)]; [bx(g,(s*9.6,-7.2,.1),(9.4,2.2,.9),'greypaver') for s in(-1,1)]
+        [golddragon(g,fine,(s*9.2,-7.2,.5),0 if s<0 else np.pi,1.05) for s in(-1,1)]; [bx(g,(s*9.2,-7.2,-.35),(9.4,1.5,1.5),'greypaver') for s in(-1,1)]
         for s in(-1,1): x=s*4.3; bx(g,(x,-5.6,.75),(.7,.7,.7),'palestone'); lathe(g,[(.30,0),(.34,.25),(.24,.6),(.30,.85),(.26,1.1),(0,1.25)],9 if fine else 6,I['palestone'],c=(x,-5.6,1.1),cap=False)
     F,N=both(make); return F,N,[pt('ct_hallarch',0,-.2,H-1.2),pt('ct_hallbeam',w/2-4.3,-.3,1.+fh*2),pt('ct_golddragon',-8.2,-7.6,3.2),pt('ct_hallporch',0,-5.,5.9)]
 def historyhall(w=23.,d=11.5,h=9.2):
