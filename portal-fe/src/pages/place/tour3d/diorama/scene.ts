@@ -117,6 +117,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : /^bamb/.test(mesh.name) ? bambooDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
       object.name = mesh.name;
+      // The land is drawn last: whatever stands in front of it keeps it from being shaded.
+      if (backdrop || mesh.name === 'beds') object.renderOrder = 1;
       object.userData.node = mesh.node;
       if (mesh.name.startsWith('summer')) { object.visible = summer; seasonal.push(object); }
       if (object instanceof THREE.InstancedMesh && /^tree/.test(mesh.name)) {
