@@ -10,7 +10,7 @@ d=json.load(open(f'../../public/dioramas/tours/{SITE}.json')); xy=lambda r:np.ar
 way={p['osm']:xy(p['line']) for p in d['paths']}; B={b['osm']:xy(b['ring']) for b in d['buildings']}
 face=float(np.degrees(np.arctan2(.8786,-.4775)))     # where the front of the castle looks
 # ---------------------------------------------------------------- water and island
-w=next(a for a in d['areas'] if a['osm']=='relation/9856886' and a.get('holes')); LAKE=Polygon(xy(w['ring'])).buffer(0); LAKE=unary_union([LAKE,Polygon([(34.2,-447.),(34.4,-454.),(49.,-458.),(63.,-461.),(78.,-463.),(92.,-463.),(112.,-462.),(123.,-460.),(133.,-457.),(162.,-448.5),(172.,-447.),(160.,-440.),(50.,-440.)])]).buffer(.3).buffer(-.3); H0,H1=[xy(h) for h in w['holes']]; op=lambda q:[tuple(p) for p in(q[:-1] if np.allclose(q[0],q[-1]) else q)]
+w=next(a for a in d['areas'] if a['osm']=='relation/9856886' and a.get('holes')); LAKE=Polygon(xy(w['ring'])).buffer(0); LAKE=unary_union([LAKE,Polygon([(33.9,-447.5),(34.3,-450.5),(33.9,-454.1),(48.5,-458.3),(63.1,-461.1),(77.6,-462.9),(92.1,-462.9),(111.9,-461.9),(122.8,-460.3),(132.5,-457.),(161.6,-447.8),(150.,-440.),(50.,-440.)])]).buffer(.3).buffer(-.3); H0,H1=[xy(h) for h in w['holes']]; op=lambda q:[tuple(p) for p in(q[:-1] if np.allclose(q[0],q[-1]) else q)]
 pier=Polygon([(261.2,-201),(287,-201),(287,-238.),(272,-240.4),(261.2,-233.2)]); OUT=[p for p in op(H0) if not pier.buffer(.3).contains(Point(p))]; ISLET=op(H1)
 at=lambda q:int(np.argmin([np.hypot(a[0]-q[0],a[1]-q[1]) for a in OUT]))
 q0,q1=(at((182.9,-224.9)),at((140.4,-235.5))); qs=LineString([OUT[(q0+i)%len(OUT)] for i in range((q1-q0)%len(OUT)+1)]) if (q1-q0)%len(OUT)<(q0-q1)%len(OUT) else LineString([OUT[(q1+i)%len(OUT)] for i in range((q0-q1)%len(OUT)+1)])
@@ -56,22 +56,23 @@ li=Polygon(ISLET).buffer(-1.5).exterior; sp=unary_union([LineString([a,b]).buffe
 def e(id,name,make,at,**k): a=dict(id=id,name=name,make=make); a['from']=[SITE,*at]; a['face']=round(k.pop('face',-90),2); a['args']=k.pop('args',{}); a.update(k); return a
 LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=False,skip=['way/714737958','relation/9932996']),
     e('isle-ground','','isleground',O,z=0.,r=150,clear=False,args=dict(outer=r1(OUT),islet=r1(ISLET),walks=WALKS,quay=quay,spans=SPANS,beds=BEDS,tubs=TUBS,lamps=LAMPS)),
-    e('isle-lake','','lakesheet',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(rings=[r1(np.array(LAKE.buffer(.5).simplify(.15).exterior.coords)[:-1],2)],holes=[r1(np.array(ISLE_.buffer(-.4).exterior.coords)[:-1],2) for ISLE_ in(Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0))],level=-6.08)),
-    e('isle-farbank','','outerbank',(0.,0.),z=0.,r=480,beyond=60,clear=False,args=dict(ring=r1(FAR_,2),lake=r1(np.array(LAKE.buffer(12.).simplify(.3).exterior.coords)[:-1],2),heights=[[round(float(q),1) for q in row] for row in HF],step=[20.,20.],origin=[-100.,-620.],foot=-5.75)),
-    e('isle-shore','','lakeshore',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(lake=r1(np.array(LAKE.simplify(.1).exterior.coords)[:-1],2)))]
+    e('isle-lake','','lakesheet',(0.,0.),z=0.,r=10,beyond=20,clear=False,args=dict(rings=[r1(np.array(LAKE.buffer(.5).simplify(.15).exterior.coords)[:-1],2)],holes=[r1(np.array(ISLE_.buffer(-.4).exterior.coords)[:-1],2) for ISLE_ in(Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0))],level=-6.08)),
+    e('isle-farbank','','outerbank',(0.,0.),z=0.,r=10,beyond=60,clear=False,args=dict(ring=r1(FAR_,2),lake=r1(np.array(LAKE.buffer(12.).simplify(.3).exterior.coords)[:-1],2),heights=[[round(float(q),1) for q in row] for row in HF],step=[20.,20.],origin=[-100.,-620.],foot=-5.75)),
+    e('isle-shore','','lakeshore',(0.,0.),z=0.,r=10,beyond=20,clear=False,args=dict(lake=r1(np.array(LAKE.simplify(.1).exterior.coords)[:-1],2)))]
 SK=['way/26281660','way/606461832','way/714738005','way/714738008','way/636503308']
 LM+=[e('lwp-hall','롯데월드 어드벤처','lwhall',(20.,-40.),z=0.,r=330,clear=False,skip=SK),
      e('lwp-hotel','','lwhotel',(170.6,9.),z=0.,r=300,clear=False),
      e('lwp-store','','lwstore',(60.,20.),z=0.,r=260,clear=False),
-     e('lwp-theatre','','lwtheatre',(180.,-66.),z=0.,r=260,clear=False),
+     e('lwp-theatre','','lwtheatre',(180.,-66.),z=0.,r=250,clear=False),
      e('lwp-bridge','','lwbridge',(142.,-180.),z=0.,r=220,clear=False),
-     e('lwp-tent','서울놀이마당','lwtent',(26.,-212.),z=0.,r=260,clear=False,skip=['way/73533847']),
+     e('lwp-tent','서울놀이마당','lwtent',(26.,-212.),z=0.,r=45,clear=False,skip=['way/73533847']),
      e('lwp-stage','','hall',(5.2,-190.6),face=-51,clear=False,args=dict(spec=dict(w=15.,d=8.4,nx=5,ny=3,roof='pal',steps=0,col=3.4,base=.9,over=1.6,front='O',back='W',side='W'))),
-     e('lwp-twins','','lwtwins',(392.,176.),z=.6,r=480,beyond=20,clear=False,skip=['way/1417968061','way/503503952','way/1423917781','way/1459210410'])]
+     e('lwp-twins','','lwtwins',(392.,176.),z=.6,r=120,beyond=20,clear=False,skip=['way/1417968061','way/503503952','way/1423917781','way/1459210410'])]
+# r orders the close-up models: few of them are held at once, so sheets without one stay out of the way and the castle, its island, the bridge and the hall come first
 for l in LM[1:]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
 region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))]+['way/72098102','way/72098104','way/72098105'],"style":"gung","soil":False,"face":-90,"pins":pins}
-SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","lotte-neighbours"],"view":[226.,-376.,27.,178.,-228.,15.],"hour":15.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"lay":[[r1(LAKE.buffer(16).simplify(1.).intersection(box_(-60,-600,330,-400)).exterior.coords[:-1]),ZERO-6.9,30.]],"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+SITE_={"main":"isle-castle","infill":False,"zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","lotte-neighbours"],"view":[226.,-376.,27.,178.,-228.,15.],"hour":15.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"lay":[[r1(LAKE.buffer(16).simplify(1.).intersection(box_(-60,-600,330,-400)).exterior.coords[:-1]),ZERO-6.9,30.]],"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
 PARTS={
 "islecastle":["매직캐슬","","Magic Castle","매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.","The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
 "islekeep":["가운데 탑","","The Keep","돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.","A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],

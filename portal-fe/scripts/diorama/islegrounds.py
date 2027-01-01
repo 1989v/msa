@@ -58,10 +58,10 @@ def _ground(fine,outer,islet,walks,quay,spans,beds,tubs=(),lamps=()):
     for k in range(3): clump(S,f'islebush{k}{"" if fine else "_far"}',64 if fine else 15,.20 if fine else .42,(1.05,1.05,.75),(('boxsprig','boxsprig',1.),('hedgesprig','sprig',.9),('boxsprig','sprig',.85))[k],rng)
     X={0:[],1:[],2:[]}
     for s in(soft.geoms if hasattr(soft,'geoms') else [soft]):
-        for u in np.arange(0,s.length,1.15 if fine else 2.1):
-            p=np.array(s.interpolate(u+rng.uniform(-.5,.5)).coords[0]); n=np.array(s.interpolate(min(u+.5,s.length)).coords[0])-np.array(s.interpolate(max(u-.5,0)).coords[0]); n=np.array([-n[1],n[0]])/max(np.hypot(*n),1e-6); q=p+n*rng.uniform(1.,6.4)
+        for u in np.arange(0,s.length,.62 if fine else 1.5):
+            p=np.array(s.interpolate(u+rng.uniform(-.5,.5)).coords[0]); n=np.array(s.interpolate(min(u+.5,s.length)).coords[0])-np.array(s.interpolate(max(u-.5,0)).coords[0]); n=np.array([-n[1],n[0]])/max(np.hypot(*n),1e-6); q=p+n*rng.uniform(.9,6.6)
             if not A.contains(Point(q)): q=2*p-q
-            if A.contains(Point(q)): k=rng.uniform(.7,1.55)*(1. if fine else 1.25); X[int(rng.integers(3))].append(T((*q,float(h(q[None])[0])+.28*k),rz=rng.uniform(0,6.3),s=(k,k,k*rng.uniform(.8,1.2))))
+            if A.contains(Point(q)): k=rng.uniform(.8,1.9)*(1. if fine else 1.25); X[int(rng.integers(3))].append(T((*q,float(h(q[None])[0])+.28*k),rz=rng.uniform(0,6.3),s=(k,k,k*rng.uniform(.8,1.2))))
     for k,x in X.items(): S.put(f'islebush{k}{"" if fine else "_far"}',x)
     if S.BL: S.lib['isle_baluster']=('m',balustermesh()); S.put('isle_baluster',S.BL)
     del S.BL; return S
