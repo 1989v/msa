@@ -311,7 +311,7 @@ def _stone(lite,first=False):
     return m
 def _pole(lite,h=10.): m=M(); tube(m,[(0,0,0),(0,0,h*.5),(0,0,h)],[.065,.055,.035] if 0 else .05,'steel',5 if lite else 8); lathe(m,[(0,h),(.07,h+.06),(0,h+.14)],6,I['goldpaint'],cap=False); lathe(m,[(.16,0),(.16,.12),(.08,.16)],8,I['steel'],cap=False); return m
 EAST=('un','usa','australia','canada','newzealand','turkey','southafrica','belgium','ethiopia','sweden','norway'); WEST=('korea','uk','france','netherlands','greece','philippines','thailand','colombia','luxembourg','denmark','italy')
-UNITS=(('unitpurple','yellow',0),('unitrose','white',0),('unitpurple','white',1),('postred','yellow',0),('cleanwhite','navy',0),('skypaint','postred',0),('unitrose','yellow',1))
+UNITS=(('unitpurple','yellow',0),('unitrose','white',0),('unitpurple','white',1),('postred','yellow',0),('cleanwhite','navy',0),('cleanwhite','postred',0),('unitrose','yellow',1))
 def _ensign(a,b,bar): return lambda u,v:b if np.hypot((u-.5)*1.5,(v-.58)*1.1)<(.20 if not bar else .15)*(1+.22*np.cos(5*np.arctan2(v-.58,(u-.5)*1.5)-np.pi/2)) or (.24<u<.76 and .17<v<.25) else a
 def _plaza(lite):
     import wargarden as wg, memorial

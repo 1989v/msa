@@ -12,13 +12,13 @@ pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 E4=np.eye(4)
 def both(make,parts=()): return lambda **k:(make(True,**k),make(False,**k),list(parts))
 # ---------------------------------------------------------------- bronze soldiers
-def trooper(s,hip,chest,head,feet,knees,hands,elbows,look=(0,-1.,0),helmet=True,pack=True,k=.03):
+def trooper(s,hip,chest,head,feet,knees,hands,elbows,look=(0,-1.,0),helmet=True,pack=True,k=.03,leg=1.):
     """soldier of natural size in a distance field. Points are given in metres; left comes before right"""
     V=lambda p:np.asarray(p,float); hip,chest,head=V(hip),V(chest),V(head); up=chest-hip; up/=np.linalg.norm(up); rt=np.cross(V(look),[0,0,1.]); rt/=np.linalg.norm(rt); fw=np.cross([0,0,1.],rt)*1.; fw=V(look)/np.linalg.norm(look)
     s.L(hip,chest,.150,.175,.05); s.E(chest+up*.02,(.205,.165,.19),.05); s.E(hip+up*.02,(.185,.16,.13),.05); s.L(hip-rt*.15+up*.09,hip+rt*.15+up*.09,.062,.062,.01)
     for i,q in enumerate((-1,1)):
         sh=chest+rt*q*.205+up*.13; e,h_=V(elbows[i]),V(hands[i]); s.E(sh,(.088,.088,.085),.04); s.L(sh,e,.080,.066,k); s.L(e,h_,.066,.046,k); s.E(h_,(.050,.056,.056),.015); s.L(e+(h_-e)*.80,e+(h_-e)*.88,.056,.056,.008)
-        hp=hip+rt*q*.10-up*.03; kn,ft=V(knees[i]),V(feet[i]); s.L(hp,kn,.118,.082,k); s.E(kn,(.085,.085,.09),.03); s.L(kn,ft+[0,0,.10],.084,.060,k); d=ft-kn; d=np.array([look[0],look[1],0.]); d/=np.linalg.norm(d); s.L(ft+[0,0,.06]-d*.05,ft+[0,0,.045]+d*.17,.060,.048,.02); s.L(ft+[0,0,.20],ft+[0,0,.30],.076,.078,.008)
+        hp=hip+rt*q*.10-up*.03; kn,ft=V(knees[i]),V(feet[i]); s.L(hp,kn,.118*leg,.082*leg,k); s.E(kn,(.085*leg,.085*leg,.09*leg),.03); s.L(kn,ft+[0,0,.10],.084*leg,.060*leg,k); d=ft-kn; d=np.array([look[0],look[1],0.]); d/=np.linalg.norm(d); s.L(ft+[0,0,.06]-d*.05,ft+[0,0,.045]+d*.17,.060,.048,.02); an=ft+[0,0,.10]; s.L(an+(kn-an)*.20,an+(kn-an)*.42,.076*leg,.086*leg,.012)
     s.L(chest+up*.17,head-[0,0,.07],.066,.060,.03); s.E(head,(.080,.098,.118),.02); f=head+fw*.085; s.E(f+[0,0,-.01],(.018,.022,.026),.012); s.E(f+[0,0,-.07]-fw*.012,(.045,.036,.032),.02)
     if helmet: s.E(head+[0,0,.050],(.128,.142,.108),.006); s.E(head+[0,0,.022]+fw*.02,(.146,.168,.022),.010)
     if pack: b=chest-fw*.20-up*.02; s.u(s.box(b,(.13,.13,.17),.05),.02); s.E(hip+rt*.20-fw*.05,(.06,.06,.085),.015); s.L(chest+rt*.16+up*.16+fw*.10,hip-rt*.12+up*.12+fw*.13,.020,.020,.008)
@@ -93,21 +93,31 @@ def _brothers(lite):
             for i in range(n):
                 a0,a1=(i+off+.02)*2*np.pi/n,(i+off+.98)*2*np.pi/n; am=(a0+a1)/2
                 if abs(np.sin(am))<.05 and v>3.: continue        # the crack that runs east and west
-                u=max(v-dv+.03,.05); p=R.uniform(.02,.13); P=lambda r,a,o:(r*np.cos(a),r*np.sin(a),rz(r)+o); V=np.array([P(v,a0,0),P(v,a1,0),P(u,a1,0),P(u,a0,0),P(v-.04,a0+.01,p),P(v-.04,a1-.01,p*R.uniform(.6,1.)),P(u+.04,a1-.01,p),P(u+.04,a0+.01,p*R.uniform(.6,1.))]); g.add(V,[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],None,I[('oldgranite','gatestone','plazastone','slatestone')[int(R.integers(4))]],R.random())
+                u=max(v-dv+.03,.05); p=R.uniform(.02,.13); P=lambda r,a,o:(r*np.cos(a),r*np.sin(a),rz(r)+o); V=np.array([P(v,a0,0),P(v,a1,0),P(u,a1,0),P(u,a0,0),P(v-.04,a0+.01,p),P(v-.04,a1-.01,p*R.uniform(.6,1.)),P(u+.04,a1-.01,p),P(u+.04,a0+.01,p*R.uniform(.6,1.))]); g.add(V,[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],None,I[('oldgranite','slatestone','slatestone','darkgranite','oldgranite')[int(R.integers(5))]],R.random())
             v-=dv
     for s in(-1,1): P=np.array([[(s*x,y,rz(x)+.06+.02) for x in np.linspace(3.,8.95,6)] for y in(-.34,.34)]); grid(g,P,I['dark'],smooth=False,rnd=.5,flip=s<0); box(g,(s*8.75,0,1.1),(.9,1.5,2.1),0,I['dark'],.5); [box(g,(s*8.8,y*.9,1.15),(1.1,.28,2.4),0,I['plazastone'],.5) for y in(-1,1)]
-    lathe(g,[(rb+1.4,-.3),(rb+1.4,.14),(rb-.1,.16)],24 if lite else 56,I['plazastone'],cap=False,smooth=False); lathe(g,[(1.9,h0-.5),(1.9,h0+.22),(0,h0+.24)],14 if lite else 30,I['plazastone'],smooth=False)
+    lathe(g,[(rb+.15,-.3),(rb+.15,rz(rb)+.05),(rb-.5,rz(rb)+.05)],24 if lite else 56,I['oldgranite'],cap=False,smooth=False); lathe(g,[(rb+1.4,-.3),(rb+1.4,.14),(rb-.1,.16)],24 if lite else 56,I['plazastone'],cap=False,smooth=False); lathe(g,[(1.9,h0-.5),(1.9,h0+.22),(0,h0+.24)],14 if lite else 30,I['plazastone'],smooth=False)
     s=D((-.95,-.72,-.03),(1.02,.72,2.02),.030 if lite else .0145)
     # the elder brother faces +x, his knees bent, both arms round the other's back
-    trooper(s,hip=(-.24,0,.92),chest=(-.06,.0,1.36),head=(.13,-.05,1.66),feet=((-.34,.22,0),(-.52,-.20,0)),knees=((-.20,.15,.50),(-.30,-.14,.50)),hands=((.38,.10,1.30),(.40,-.12,1.16)),elbows=((.16,.30,1.34),(.18,-.31,1.22)),look=(1.,-.06,0),pack=False)
-    trooper(s,hip=(.30,0,.80),chest=(.24,.0,1.20),head=(.17,.07,1.475),feet=((.66,-.17,0),(.74,.20,.02)),knees=((.44,-.15,.44),(.50,.16,.42)),hands=((-.28,-.12,1.16),(-.26,.12,1.06)),elbows=((.0,-.31,1.10),(.02,.30,1.02)),look=(-1.,.10,0),helmet=False,pack=False)
+    trooper(s,hip=(-.17,0,.93),chest=(-.04,.0,1.38),head=(.14,-.05,1.665),feet=((-.34,.20,0),(-.50,-.19,0)),knees=((-.10,.14,.50),(-.25,-.13,.50)),hands=((.38,.10,1.31),(.40,-.12,1.15)),elbows=((.14,.31,1.33),(.16,-.33,1.21)),look=(1.,-.06,0),pack=False,leg=1.34)
+    trooper(s,hip=(.25,0,.80),chest=(.20,.0,1.21),head=(.155,.07,1.475),feet=((.52,-.17,0),(.62,.20,.02)),knees=((.25,-.15,.45),(.34,.16,.43)),hands=((-.26,-.12,1.16),(-.24,.12,1.06)),elbows=((.0,-.33,1.10),(.02,.32,1.02)),look=(-1.,.10,0),helmet=False,pack=False,leg=1.34)
     s.E((.18,.07,1.555),(.098,.098,.062),.008); s.E((.10,.07,1.535),(.10,.085,.014),.008); rifle(s,(-.36,.10,.86),(-.30,.24,1.96)); s.L((-.28,.18,1.62),(.10,-.15,1.42),.016,.016,.006); s.u(s.box((-.44,-.10,.90),(.055,.085,.10),.03),.012)
     for z,x in((.78,.34),(.66,.40)): s.L((x-.12,-.16,z),(x+.10,-.13,z+.03),.020,.020,.015)
-    b=solid(s,1.,'verdigris' if 0 else 'bronze',1500 if lite else 15000); g.merge(b if lite else folds(b,.008),T((0,0,h0+.2),s=3.5)); return S
+    b=solid(s,1.,'verdigris' if 0 else 'bronze',1500 if lite else 15000); g.merge(b if lite else folds(b,.010),T((0,0,h0+.2),s=3.5)); return S
+def _pylon(lite):
+    """black slab narrowing to its foot, with the emblem and the name"""
+    S=H.Scene(); g=S.g('b'); extrude(g,np.array([(0,4.35),(-.98,4.02),(-.66,.50),(-.40,.22),(.40,.22),(.66,.50),(.98,4.02)]),.42,I['blackstone'],rnd=.5); box(g,(0,0,.1),(2.2,1.3,.3),0,I['granite'],.5)
+    for s in(-1,1):
+        W=frame((0,s*.212,0),(-s*1.,0,0),(0,-s*1.,0),(0,0,1.)) if s>0 else frame((0,-.212,0),(1.,0,0),(0,1.,0),(0,0,1.))
+        for i in range(4): w=.34-.055*abs(1-i); z=3.50-.115*i; quad(g,W,*[(x,-.008,y) for x,y in((-w,z+.10*w/.34),(0,z-.10),(0,z-.18),(-w,z+.02*w/.34))],'orangered'); quad(g,W,*[(x,-.008,y) for x,y in((0,z-.10),(w,z+.10*w/.34),(w,z+.02*w/.34),(0,z-.18))],'orangered')
+        if not lite:
+            from prison import letters
+            letters(g,W,'전쟁기념관',lambda i:(-.52+.26*i,2.72,0),.23,-.012,'cleanwhite',.045)
+    return S
 # ---------------------------------------------------------------- patrol boat 357
 def _boat(lite):
     """high-speed patrol boat on red posts over the water. bow to -y; z=0 is the water"""
-    S=H.Scene(); g=S.g('b'); HG,DK,RD='jetbelly','slatepaint','oxidesteel'; zk=1.15; Y=np.array([18.5,12.,4.,-4.,-9.,-12.5,-15.,-17.2,-19.,-20.6]); hw=np.array([3.05,3.3,3.45,3.4,3.1,2.6,2.05,1.35,.68,.05]); wl=np.array([2.8,3.0,3.05,2.75,2.1,1.35,.78,.34,.12,.02]); dk=np.array([4.55,4.55,4.6,4.75,5.0,5.25,5.5,5.75,5.98,6.2]); kl=np.array([1.75,1.6,1.55,1.55,1.6,1.75,2.15,3.05,4.35,6.0]); wz=np.array([2.45,2.4,2.4,2.45,2.6,2.85,3.2,3.85,4.85,6.08])
+    S=H.Scene(); g=S.g('b'); HG,DK,RD='jetbelly','slatepaint','oxidesteel'; zk=1.15; Y=np.array([18.5,12.,4.,-4.,-9.,-12.5,-15.,-17.2,-19.,-20.6]); hw=np.array([3.05,3.3,3.45,3.4,3.1,2.6,2.05,1.35,.68,.05]); wl=np.array([2.8,3.0,3.05,2.75,2.1,1.4,.66,.07,.05,.02]); dk=np.array([4.55,4.55,4.6,4.75,5.0,5.25,5.5,5.75,5.98,6.2]); kl=np.array([1.75,1.6,1.55,1.55,1.6,1.75,2.15,3.05,4.35,6.0]); wz=np.array([2.45,2.4,2.4,2.45,2.5,2.6,2.75,3.08,4.37,6.01])
     for s in(-1,1):
         q=lambda X,Z:np.c_[s*X,Y,Z]; K=q(hw*0,kl); C=q(wl*.72,kl+(wz-kl)*.62); W_=q(wl,wz); D_=q(hw,dk)
         for a,b,mat in((K,C,RD),(C,W_,RD),(W_,D_,HG)): grid(g,np.array([a,b]),I[mat],uv=np.array([np.c_[Y,a[:,2]],np.c_[Y,b[:,2]]]),smooth=False,rnd=.5,flip=s<0)
@@ -226,24 +236,25 @@ def _freedom(lite):
     for s in(-1,1): loft(m,fine([(5.3,.17,.33,.0),(6.3,.24,.38,.0),(9.,.16,.32,0),(11.,.03,.1,0)],8),lambda *_:G,12); m.v[-1][:,0]+=s*.58; box(m,(s*.60,5.3,0),(.26,.06,.54),0,I['dark'],.5); t=fine([(6.9,.03,.03,-.05),(8.,.22,.22,-.05),(10.5,.22,.22,-.05),(12.2,.03,.03,-.05)],8); loft(m,t,lambda *_:G,10); m.v[-1][:,0]+=s*3.68; roundel(m,(s*.60,10.6,.16),(s,0,.1),.22); q=M(); lathe(q,[(.18,0),(.23,.5)],12,I['postdark']); m.merge(q,frame((s*.24,14.45,.05),(1,0,0),(0,0,1.),(0,-1.,0)))
     g.merge(m,T((0,-7.2,1.55))); w=M(); wheelset(w,0,-3.6,1.2,.24,.16); [wheelset(w,s*1.5,1.6,1.4,.32,.2) for s in(-1,1)]; g.merge(w); return S
 # ---------------------------------------------------------------- tanks and guns
-def _armour(lite,l=6.4,w=3.5,tr=1.15,gun=4.4,box_=False,mat='camopaint',calibre=.085):
+def _armour(lite,l=6.4,w=3.5,tr=1.15,gun=4.4,box_=False,mat='olivedrab',calibre=.085):
     """tracked vehicle, front to -y: box_ for a carrier without a turret"""
     S=H.Scene(); g=S.g('b'); a=l/2; ty=.46; h0,h1=.62,1.28; tw=.56
     prof=[(-a+.55,h0-.12),(-a+.05,h0+.20),(-a+1.15,h1),(a-.15,h1),(a,h0+.30),(a-.55,h0-.12)] if not box_ else [(-a+.35,h0-.12),(-a+.05,h0+.25),(-a+1.35,h1+.72),(a-.05,h1+.80),(a,h0+.1),(a-.3,h0-.12)]
-    W=frame((-(w/2-tw),0,0),(0,1,0),(0,0,1),(1,0,0)); extrude(g,np.array(prof),w-2*tw,I[mat],T=W@T((0,0,(w-2*tw)/2)),rnd=.5)
+    extrude(g,np.array(prof),w-2*tw,I[mat],T=frame((0,0,0),(0,1,0),(-1,0,0),(0,0,1)),rnd=.5)
     for s in(-1,1):
         x=s*(w/2-tw/2); deckz=h1-.05 if not box_ else h1+.05; box(g,(x,.1,deckz),(tw+.12,l-.35,.10),0,I[mat],.5); box_ and box(g,(s*(w/2-tw*.55),.45,h1+.42),(tw*.95,l-1.5,.78),0,I[mat],.45)
         t=np.linspace(0,np.pi,5 if lite else 9); R_=.42; loop=np.r_[np.c_[-a+.50-R_*np.sin(t),.62-.0+R_*np.cos(t)*1.],np.c_[np.linspace(-a+1.1,a-1.1,4),np.full(4,.02)],np.c_[a-.50+R_*np.sin(t),.62-R_*np.cos(t)]]; loop[loop[:,1]<.03,1]=.02; P=np.array([np.c_[np.full(len(loop)+1,x+q),np.r_[loop,loop[:1]]] for q in(-tw/2,tw/2)]); grid(g,P,I['postdark'],smooth=False,rnd=.4,flip=True); grid(g,P*[1,1,1]+[0,0,0],I['postdark'],smooth=False,rnd=.4)
-        for y in np.linspace(-a+1.25,a-1.25,6): q=M(); lathe(q,[(.0,0),(.14,.02),(.34,.0),(.36,-.05),(.36,-.3)],8 if lite else 14,I[mat],cap=False); g.merge(q,frame((x+s*(tw/2+.03),y,.40),(0,0,1),(0,s*1.,0),(s*1.,0,0)))
+        for y in np.linspace(-a+1.25,a-1.25,6): q=M(); lathe(q,[(.0,0),(.14,.02),(.27,.0),(.28,-.03)],8 if lite else 14,I[mat],cap=False); lathe(q,[(.28,-.03),(.36,-.04),(.37,-.09),(.37,-.3)],8 if lite else 14,I['blackmetal'],cap=False); g.merge(q,frame((x+s*(tw/2+.03),y,.40),(0,0,1),(0,s*1.,0),(s*1.,0,0)))
+        for y in(-a+.50,a-.50): q=M(); lathe(q,[(.0,0),(.12,.03),(.30,.0),(.33,-.05),(.33,-tw*.9)],8 if lite else 14,I[mat],cap=False); g.merge(q,frame((x+s*(tw/2+.01),y,.62),(0,0,1),(0,s*1.,0),(s*1.,0,0)))
         if not lite: n=int(l/.28); [box(g,(x,y,1.045),(tw,.09,.03),0,I['blackmetal'],.3) for y in np.linspace(-a+.45,a-.45,n)]; [box(g,(x+s*.02,y,h1+.17),(tw*.8,.9,.30),0,I[mat],.55) for y in(.9,2.1) if not box_]
     if not box_:
-        z=h1+.02; c=(0,-.15); lathe(g,[(tr*.92,z),(tr*.92,z+.12)],14,I[mat],c=(*c,0)); m=M(); n=10 if lite else 22; loft(m,[(y,x_,h_,z_) for y,x_,h_,z_ in((-tr*1.25,.28,.20,z+.46),(-tr*1.05,.72,.33,z+.47),(-tr*.4,tr*1.02,.46,z+.48),(tr*.5,tr*1.0,.46,z+.48),(tr*1.1,tr*.72,.36,z+.50),(tr*1.5,.35,.22,z+.52))],lambda *_:mat,n); g.merge(m,T((0,-.15,0)))
+        z=h1+.02; c=(0,-.15); lathe(g,[(tr*.92,z),(tr*.92,z+.12)],14,I[mat],c=(*c,0)); m=M(); n=10 if lite else 22; loft(m,[(y,x_,h_,z_) for y,x_,h_,z_ in((-tr*1.28,.30,.24,z+.44),(-tr*1.18,.62,.42,z+.40),(-tr*.75,tr*.90,.56,z+.34),(-tr*.1,tr*1.0,.62,z+.30),(tr*.6,tr*.94,.58,z+.32),(tr*1.0,tr*.74,.46,z+.38),(tr*1.05,tr*.70,.30,z+.52),(tr*1.75,tr*.62,.26,z+.54),(tr*1.8,.1,.1,z+.54))],lambda *_:mat,n); g.merge(m,T((0,-.15,0)))
         tube(g,[(0,-tr*1.25-.1,z+.47),(0,-tr*1.25-.55,z+.47)],.20,mat,10); tube(g,[(0,-tr*1.25-.5,z+.47),(0,-tr*1.25-gun,z+.52)],calibre,mat,8 if lite else 12); tube(g,[(0,-tr*1.25-gun*.72,z+.50),(0,-tr*1.25-gun*.84,z+.505)],calibre*1.6,mat,10); tube(g,[(0,-tr*1.25-gun-.22,z+.52),(0,-tr*1.25-gun+.05,z+.52)],calibre*1.5,'postdark',10)
         for x in(-.45,.42): lathe(g,[(.30,z+.86),(.30,z+1.04),(.24,z+1.10),(0,z+1.12)],12,I[mat],c=(x,.1,0))
         tube(g,[(.42,-.1,z+1.28),(.42,-1.2,z+1.34)],.032,'postdark',6); box(g,(.42,.05,z+1.22),(.14,.5,.16),0,I['postdark'],.5); lite or tube(g,[(-.7,.9,z+.8),(-.8,1.1,z+3.2)],.012,'postdark',4)
     else: lathe(g,[(.36,h1+.78),(.36,h1+1.0),(.28,h1+1.08),(0,h1+1.1)],12,I[mat],c=(0,-.7,0)); tube(g,[(0,-.9,h1+1.2),(0,-2.,h1+1.25)],.035,'postdark',6)
     return S
-def _howitzer(lite,gun=4.2,cal=.10,wheel_=.62,shield=True,mat='camopaint'):
+def _howitzer(lite,gun=4.2,cal=.10,wheel_=.62,shield=True,mat='olivedrab'):
     """towed gun on two wheels, its trails spread behind. barrel to -y"""
     S=H.Scene(); g=S.g('b'); z=wheel_+.28
     for s in(-1,1): q=M(); lathe(q,[(wheel_*.5,-.16),(wheel_*.95,-.16),(wheel_,-.08),(wheel_,.08),(wheel_*.95,.16),(wheel_*.5,.16)],10 if lite else 18,I['blackmetal']); lathe(q,[(0,.17),(wheel_*.5,.15)],10,I[mat],cap=False); g.merge(q,frame((s*.95,0,wheel_),(0,0,1),(0,s*1.,0),(s*1.,0,0))); box(g,(0,0,0),(.17,3.6,.22),0,I[mat],.5,T=frame((s*1.02,1.95,.38),(np.cos(.32),s*-np.sin(.32)*-1 if 0 else -s*np.sin(.32),0),(s*np.sin(.32),np.cos(.32),-.10),(0,.10,1.))); box(g,(s*1.62,3.72,.16),(.5,.10,.42),0,I[mat],.5)
@@ -252,15 +263,21 @@ def _howitzer(lite,gun=4.2,cal=.10,wheel_=.62,shield=True,mat='camopaint'):
         for s in(-1,1): V=np.array([(s*.16,-.42,wheel_*.5),(s*1.05,-.25,wheel_*.55),(s*1.0,-.12,z+.85),(s*.16,-.28,z+.95)]); g.add(V,[[0,1,2,3],[3,2,1,0]],None,I[mat],.5)
     return S
 KINDS=dict(tank=lambda lite:_armour(lite),heavy=lambda lite:_armour(lite,7.0,3.7,1.3,5.2,calibre=.10),light=lambda lite:_armour(lite,5.4,2.9,.98,3.2,calibre=.06),carrier=lambda lite:_armour(lite,5.2,2.8,box_=True),howitzer=lambda lite:_howitzer(lite),fieldgun=lambda lite:_howitzer(lite,5.6,.08,.55),mortar=lambda lite:_howitzer(lite,2.6,.14,.50,False))
-def armourpark(at):
+def hedge(g,L,lite,w=.95,h=.78):
+    """clipped hedge along a line of (x, y, z)"""
+    L=np.array(L,float); d=np.r_[0,np.cumsum(np.hypot(*np.diff(L[:,:2],axis=0).T))]; n=max(2,int(d[-1]/(4. if lite else .7))); u=np.unique(np.r_[np.linspace(0,d[-1],n+1),d]); P=np.c_[[np.interp(u,d,L[:,k]) for k in range(3)]].T; t_=np.gradient(P[:,:2],axis=0); t_/=np.linalg.norm(t_,axis=1)[:,None]; nr=np.c_[-t_[:,1],t_[:,0]]; R=np.random.default_rng(int(abs(L[0,0]*7+L[0,1]*3)))
+    f=((-.5,-.1),(-.52,.45),(-.47,.86),(-.30,1.),(.30,1.),(.47,.86),(.52,.45),(.5,-.1)); A=np.array([np.c_[P[:,:2]+nr*(w*a*(1+.07*(R.random(len(P))-.5)))[:,None],P[:,2]+h*b*(1+.06*(R.random(len(P))-.5))] for a,b in f]); grid(g,A,I['hedgegreen'],smooth=True,rnd=.5)
+    for e,o in((0,1),(-1,-1)): g.add(A[:,e],[list(range(8))[::o],list(range(8))[::-o]],None,I['hedgegreen'],.5)
+def armourpark(at,hedges=()):
     """tanks and guns in rows. at: [kind, x, y, z, turn]"""
     out=[]
     for lite in(True,False):
         S=H.Scene(); g=S.g('b'); k='_far' if lite else ''
+        [hedge(g,l,lite) for l in hedges]
         for kind,x,y,z,a in at:
             n='park_'+kind+k
             if n not in S.lib: S.lib[n]=('m',KINDS[kind](lite).m['b'])
             S.put(n,T((x,y,z),rz=np.radians(a))); box(g,(x+2.6*np.cos(np.radians(a+205)),y+2.6*np.sin(np.radians(a+205))-2.6,z+.75),(.9,.05,.5),0,I['navy'],.5); box(g,(x+2.6*np.cos(np.radians(a+205)),y+2.6*np.sin(np.radians(a+205))-2.57,z+.35),(.06,.05,.7),0,I['postdark'],.5)
         out.append(S)
     return out[0],out[1],[]
-MAKE=dict(splitsword=both(_tower,[pt('swordtower',-2.2,-3.6,18.),pt('bronzetroops',-9.5,-5.2,3.2)]),brothers=both(_brothers,[pt('brothers',.2,-1.9,8.6)]),boat357=both(_boat,[pt('boat357',-2.9,-11.5,4.6,(-1.,0,0))]),commando=both(_commando),skymaster=both(_skymaster),provider=both(_provider),stratofortress=both(_stratofortress),tweet=both(_tweet),freedomjet=both(_freedom),armourpark=armourpark)
+MAKE=dict(splitsword=both(_tower,[pt('swordtower',-2.2,-3.6,18.),pt('bronzetroops',-9.5,-5.2,3.2)]),brothers=both(_brothers,[pt('brothers',.2,-1.9,8.6)]),warpylon=both(_pylon),boat357=both(_boat,[pt('boat357',-2.9,-11.5,4.6,(-1.,0,0))]),commando=both(_commando),skymaster=both(_skymaster),provider=both(_provider),stratofortress=both(_stratofortress),tweet=both(_tweet),freedomjet=both(_freedom),armourpark=armourpark)

@@ -312,5 +312,17 @@
   "shed": ["야외 대합실", "", "Open waiting shed", "벽 없이 기둥과 지붕만 세운 대합실입니다.", "A waiting area with posts and a roof but no walls."],
   "glass": ["유리 정면", "", "Glass front", "바다가 보이도록 층마다 앞면을 유리로 냈습니다.", "Every floor has a glass front that faces the sea."],
   "bonghwa": ["봉화언덕", "", "Bonghwa Hill", "호수정원에 쌓은 높이 16m의 언덕입니다. 나선형 길을 따라 꼭대기까지 걸어 오릅니다.", "A 16-metre hill built in the lake garden. Spiral paths lead to the top."],
-  "seondol": ["둘러 세운 돌", "", "Ring of stones", "언덕 꼭대기 쉼터를 따라 세운 돌입니다.", "Upright stones set along the resting place at the top of the hill."]
+  "seondol": ["둘러 세운 돌", "", "Ring of stones", "언덕 꼭대기 쉼터를 따라 세운 돌입니다.", "Upright stones set along the resting place at the top of the hill."],
+  "canopy": ["현관 차양", "", "Entrance canopy", "현관 앞으로 길게 내민 청록색 차양입니다. 아랫면이 배 밑바닥처럼 둥글게 휘었습니다.", "A teal canopy reaching out over the entrance. Its underside curves like the hull of a ship."],
+  "emblem": ["기념관 문양", "", "Memorial emblem", "현관 위에 붙인 전쟁기념관의 금빛 문양입니다.", "The golden emblem of the War Memorial, set above the entrance."],
+  "drumhall": ["둥근 옥탑", "", "Round tower", "건물 한가운데 솟은 원통 모양의 탑입니다. 처마 아래로 작은 창이 둘러 있습니다.", "A round tower rising from the middle of the building, with small windows below the eaves."],
+  "slits": ["세로 창", "", "Narrow windows", "벽을 따라 좁고 긴 창이 일정한 간격으로 이어집니다.", "Tall, narrow windows repeat at even intervals along the wall."],
+  "gallery": ["전사자명비 회랑", "戰死者名碑 回廊", "Gallery of the fallen", "광장 양쪽을 감싼 회랑입니다. 전쟁에서 목숨을 잃은 군인과 경찰, 유엔군의 이름을 새긴 비가 안쪽에 늘어서 있습니다.", "Galleries on both sides of the plaza. Tablets inside carry the names of soldiers, police officers and UN troops who died in war."],
+  "pavilion": ["회랑 누각", "", "Gallery pavilion", "회랑 가운데와 끝에 선 네모난 누각입니다. 안에 지붕이 뚫린 둥근 방이 있습니다.", "Square pavilions stand in the middle and at the end of each gallery, with a round room inside."],
+  "troopstones": ["참전국 기념비", "", "Stones of the allied nations", "6·25전쟁에 군대나 의료진을 보낸 나라마다 비석 하나와 국기 하나를 세웠습니다.", "Each nation that sent troops or medical teams to the Korean War has a stone and a flag here."],
+  "reliefwall": ["부조 벽", "浮彫", "Relief wall", "광장 북쪽 벽에 싸움터의 사람들을 돋을새김으로 새겼습니다.", "Figures from the battlefield carved in relief on the north wall of the plaza."],
+  "swordtower": ["6·25탑", "", "Korean War Monument", "청동검과 생명나무를 본뜬 탑입니다. 둘로 갈라진 틈으로 하늘이 보입니다.", "A monument shaped after a bronze sword and the tree of life. Sky shows through the slit between its two halves."],
+  "bronzetroops": ["호국군상", "護國群像", "Bronze soldiers", "전쟁을 함께 겪은 사람들을 청동으로 만든 군상입니다. 탑 양옆에 나누어 세웠습니다.", "Bronze figures of the people who went through the war together, in two groups beside the tower."],
+  "brothers": ["형제의 상", "兄弟의 像", "Statue of Brothers", "국군 형과 인민군 아우가 싸움터에서 만나 끌어안은 모습입니다. 돌 받침의 갈라진 틈은 남북 분단을 뜻합니다.", "An older brother from the South and a younger one from the North embrace on the battlefield. The crack in the mound stands for the divided country."],
+  "boat357": ["참수리 357호정", "", "Patrol boat Chamsuri 357", "2002년 제2연평해전에서 침몰한 고속정을 실제 크기로 재현한 전시물입니다.", "A full-size replica of the patrol boat that sank after the Second Battle of Yeonpyeong in 2002."]
 }
