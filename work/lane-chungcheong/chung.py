@@ -1275,7 +1275,7 @@ def arboretum():
     hall_=lambda id,name,at_,zz,r,**sp:W_(id,name,'hall',at_,zz,turn=-14.9,far=dict(r=r),spec=sp)
     hall_('ru','솔찬루',loc(-41.,2.5),3.24,14,w=16.6,d=8.4,nx=5,ny=3,roof='pal',paint='plain',floor=3.3,below='OWWWO',front='ODDDO',back='ODDDO',side='OOO',col=6.5,base=.7,over=2.6,orn=2,steps=0,stair=1)
     hall_('dang','',(-160.5,-424.4),.1,15,w=21.6,d=7.6,nx=7,ny=2,roof='pal',paint='plain',front='ODDDDDO',back='WWWWWWW',side='W',col=3.0,base=.6,over=1.7,orn=0,steps=0,stair=1); works[-1].update(beyond=10,turn=-90); hall_('haeng','',(-160.6,-444.2),.1,18,w=33.,d=4.6,nx=11,ny=1,roof='pal',paint='plain',front='WDWDDWDDWDW',back='WWWWWWWWWWW',side='W',col=2.7,base=.45,over=1.2,orn=0,steps=0,stair=1); works[-1].update(beyond=10,turn=90)
-    W_('dam','','stone_wall',(-160.,-430.),.0,far=dict(r=34),h=1.7,paths=[[[-4.,17.6],[-29.,17.6],[-29.,-17.]],[[3.,17.6],[29.,17.6],[29.,-17.]]])
+    W_('dam','','stone_wall',(-160.,-430.),.0,far=dict(r=34,beyond=10),h=1.7,paths=[[[-4.,17.6],[-29.,17.6],[-29.,-17.]],[[3.,17.6],[29.,17.6],[29.,-17.]]])
     gone=[W+k for k in('899373339','1113226921','1204584118','1120298275','1120298276')]+[p['osm'] for p in allp]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA))
     for l in L:

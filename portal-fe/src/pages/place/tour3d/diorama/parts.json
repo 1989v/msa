@@ -435,5 +435,8 @@
   "skyarm": ["유리 전망길", "", "Glass Walkway", "바닥이 유리인 길 세 개가 강 위로 뻗어 있습니다.", "Three walks with glass floors reach out over the river."],
   "spiralramp": ["나선 경사로", "螺旋傾斜路", "Spiral Ramp", "나무를 깐 길이 골조 안쪽을 돌며 꼭대기 전망대까지 올라갑니다.", "A timber path winds up inside the frame to the deck at the top."],
   "eggribs": ["달걀 모양 골조", "", "Egg-shaped Frame", "흰 강관이 전망대를 둘러싸고 꼭대기에서 한 점으로 모입니다.", "White steel tubes wrap the lookout and meet at a single point above it."],
-  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."]
+  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."],
+  "onsil": ["사계절전시온실", "四季節展示溫室", "Four Seasons Greenhouse", "유리 온실 세 채가 붓꽃 꽃잎처럼 둥근 홀을 둘러쌉니다. 지중해온실, 열대온실, 특별전시온실로 나뉩니다.", "Three glasshouses stand round a hall like the petals of an iris. They hold the Mediterranean, tropical and special exhibition houses."],
+  "bangmun": ["방문자센터", "", "Visitor Center", "초승달처럼 휜 건물 위로 짙은 금속 지붕 두 장이 만납니다.", "Two dark metal roofs meet over a building bent like a crescent."],
+  "mudae": ["수상무대섬", "", "Floating Stage Island", "호수 위에 놓인 공연장입니다. 조약돌처럼 둥근 지붕을 유리로 덮었습니다.", "A concert stage on the lake. Its roof is rounded like a pebble and clad in glass."]
 }
