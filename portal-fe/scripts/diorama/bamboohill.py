@@ -46,26 +46,26 @@ def sunny(S):
     culms(S); a,b=I['bambooleaf'],I['bamboosun']
     for k,(_,m) in S.lib.items():
         if k.startswith('bamb'): m.mat=[b if x==a else x for x in m.mat]
-def crowns(S):
+def crowns(S,bright='bamboosun',dim=.42):
     """patches of a wood seen from outside, of few cards, each a tuft of many small blades. bambe: three metres of its edge with culms and crowns down to the knee, bambi: only the tops, for the middle where nothing else shows"""
     for v in range(3):
         r=np.random.default_rng(140+v); m=M(); ring=lambda i,n,q:(np.cos(i*2.4+v)*q*((i+.5)/n)**.5,np.sin(i*2.4+v)*q*((i+.5)/n)**.5)
-        for i in range(4): plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.)
+        for i in range(4): plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.,bright=bright,dim=dim)
         for i in range(4): x,y=ring(i+.5,4.5,1.7); pole(m,(x,y,-.1),(x+r.normal()*.2,y+r.normal()*.2,r.uniform(5.,7.)),.05,r,3,False,"bambooculm")
         S.lib[f'bambe{v}']=('m',m); m=M()
         for i in range(22):
             x,y=ring(i,22,2.1); u=r.random()**.7; z=8.4+5.2*u*(1-.07*(x*x+y*y)); s=r.uniform(1.7,2.3); d=unit(np.array([x,y,.0])*.7+r.normal(size=3)*.5+[0,0,-.1]); w=unit(np.cross(d,unit(np.array([x,y,1.2])+r.normal(size=3)*.45)))*s*.5; c=np.array([x,y,z]); a_,b_=c-d*s*.45,c+d*s*.55; l=.10+.80*u+r.normal()*.08
-            m.add([a_-w,b_-w,b_+w,a_+w],[[0,1,2,3]],[[(6.,0),(7.,0),(7.,1),(6.,1)]],I['bambooshade' if l<.42 else 'bamboosun'],float(np.clip(l*1.9+.05 if l<.42 else (l-.40)*1.25+.20,.03,.97)))
+            m.add([a_-w,b_-w,b_+w,a_+w],[[0,1,2,3]],[[(6.,0),(7.,0),(7.,1),(6.,1)]],I['bambooshade' if l<dim else bright],float(np.clip(l*1.9+.05 if l<dim else (l-.40)*1.25+.20,.03,.97)))
         S.lib[f'bambi{v}']=('m',m)
-def plume(m,R,h,n=128,size=.066,at=(0,0),foot=.22,tuft=2.,mix=1.):
+def plume(m,R,h,n=128,size=.066,at=(0,0),foot=.22,tuft=2.,mix=1.,bright='bamboosun',dim=.42):
     """a young culm in the open: bare at the foot, then puffs of leaves one over the other, each lit above and dark beneath, the lowest in the shade of the rest. n cards of the given share of its height; tuft: how fine their blades are (2, 4 or 6), mix: the share of cards that are tufts, the others are single sprays"""
     az=R.random()*6.28; bend=h*R.uniform(.05,.13); f=lambda t:np.array([at[0]+np.cos(az)*bend*t**3,at[1]+np.sin(az)*bend*t**3,h*t]); fine=n>50; t_=np.linspace(-.01,.62,4 if fine else 2); C=np.array([f(t) for t in t_]); k=4 if fine else 3; a=np.arange(k+1)/k*2*np.pi; rad=.0036*h*(1-.75*np.clip(t_,0,1)); grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
     q=5 if fine else 3; N=max(3,n//q); own=R.normal()*.10
     for i in range(N):
         t=foot+(.985-foot)*((i+.5)/N)**.9; r=.135*h*np.sqrt(np.clip((t-foot)/.22,0,1))*np.clip(1.04-t,0,1)**.62*1.45; b=i*2.399963+R.normal()*.4; o=np.array([np.cos(b),np.sin(b),0]); s=np.array([-o[1],o[0],0]); p=f(t)+o*r*R.uniform(.45,.95); u=(t-foot)/(1-foot); w_=size*h*(1.15-.45*u)
         for j in range(q):
-            v=1-2*j/max(q-1,1); c=p+np.array([0,0,1.])*v*w_*.42+s*R.normal()*w_*.34+o*(R.normal()*.16-.18*v)*w_; x=unit(o*.9+s*R.normal()*.45+[0,0,-.55+.75*max(v,0)+.9*u**2]); y=unit(np.cross(x,unit(s*.9+R.normal(size=3)*.5)) if R.random()<.35 else np.cross(x,unit(np.array([0,0,1.])+o*.7+R.normal(size=3)*.35)))*w_*.5*R.uniform(.85,1.2); L=w_*R.uniform(.9,1.25); A,B=c-x*L*.42,c+x*L*.58; l=.06+.68*u**.9+.34*v+own+R.normal()*.09; d=l<.42; z=tuft if R.random()<mix else 0.
-            m.add([A-y,B-y,B+y,A+y],[[0,1,2,3]],[[(z,0),(z+1,0),(z+1,1),(z,1)]],I['bambooshade' if d else 'bamboosun'],float(np.clip(l*1.9+.05 if d else (l-.40)*1.25+.20,.03,.97)))
+            v=1-2*j/max(q-1,1); c=p+np.array([0,0,1.])*v*w_*.42+s*R.normal()*w_*.34+o*(R.normal()*.16-.18*v)*w_; x=unit(o*.9+s*R.normal()*.45+[0,0,-.55+.75*max(v,0)+.9*u**2]); y=unit(np.cross(x,unit(s*.9+R.normal(size=3)*.5)) if R.random()<.35 else np.cross(x,unit(np.array([0,0,1.])+o*.7+R.normal(size=3)*.35)))*w_*.5*R.uniform(.85,1.2); L=w_*R.uniform(.9,1.25); A,B=c-x*L*.42,c+x*L*.58; l=.06+.68*u**.9+.34*v+own+R.normal()*.09; d=l<dim; z=tuft if R.random()<mix else 0.
+            m.add([A-y,B-y,B+y,A+y],[[0,1,2,3]],[[(z,0),(z+1,0),(z+1,1),(z,1)]],I['bambooshade' if d else bright],float(np.clip(l*1.9+.05 if d else (l-.40)*1.25+.20,.03,.97)))
 def sprout(m,R,n=9,s=.30):
     """low leafy shoots on the open edge of the bank"""
     for i in range(n): a=R.random()*6.28; r=R.uniform(.05,.42); o=np.array([np.cos(a),np.sin(a),0]); c=o*r+[0,0,R.uniform(.04,.34)]; leaves(m,R,c,o*.7+[0,0,.8]+R.normal(size=3)*.3,s*R.uniform(.7,1.3),lo=.1)
