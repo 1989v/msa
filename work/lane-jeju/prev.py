@@ -9,10 +9,11 @@ def load(ids,o=None):
     L={x['id']:x for x in json.load(open('landmarks.json'))}; V=[];F=[];C=[];n=0
     d=json.load(open('../../public/dioramas/tours/'+os.environ.get('SID','tour-126106')+'.json'))['origin']
     for i in ids:
-        l=L[i]; S=landmarks.MAKE[l['make']](**l.get('args',{}))[int(os.environ.get('NEAR',0))]; k=111320*np.cos(np.radians(d['lat'])); off=np.array([(l['lon']-d['lon'])*k,(l['lat']-d['lat'])*110574,l.get('up',0) or 0.]); a=np.radians(l.get('turn',-90))+np.pi/2; R=np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
+        l=L[i]; Q_=landmarks.MAKE[l['make']](**l.get('args',{})); S=(Q_[1] or Q_[0]) if os.environ.get('NEAR') else Q_[0]; k=111320*np.cos(np.radians(d['lat'])); off=np.array([(l['lon']-d['lon'])*k,(l['lat']-d['lat'])*110574,(l.get('up',0) or 0.)+(l.get('z',0) or 0.)]); a=np.radians(l.get('turn',-90))+np.pi/2; R=np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
         cnt=0
-        for m in S.m.values():
-            v=np.concatenate(m.v)@R.T+off; V.append(v)
+        J=[(m,None) for m in S.m.values()]+([(S.lib[k_][1],w) for k_,q in S.inst.items() if k_ in S.lib and S.lib[k_][0]=='m' and not k_.startswith('leafreed') for w in np.concatenate(q)] if os.environ.get('NEAR') else [])
+        for m,w_ in J:
+            v=np.concatenate(m.v); v=(v if w_ is None else v@w_[:3,:3].T+w_[:3,3])@R.T+off; V.append(v)
             for f,mt in zip(m.f,m.mat):
                 for q in range(1,len(f)-1): F.append((f[0]+n,f[q]+n,f[q+1]+n)); C.append(col.get(MATS[mt],(140,130,120))); cnt+=1
             n+=len(v)

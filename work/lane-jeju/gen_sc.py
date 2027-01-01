@@ -32,12 +32,21 @@ beds=[b.difference(rw).intersection(box(-1096,-1900,1096,1096)) for b in beds]; 
 # narrow fringe of reeds between the river and its banks north of the bend
 isl=[ell(*i) for i in ISL]
 creeks=[[2.6,(262,-615),(205,-560),(150,-500),(137,-430),(168,-355),(192,-300)],[2.4,(20,-742),(-40,-660),(-108,-600),(-135,-500),(-120,-400),(-112,-300)],[3.0,(-330,-800),(-345,-690),(-300,-590),(-345,-480),(-385,-330),(-400,-250)],[3.2,(-620,-790),(-650,-660),(-610,-540),(-640,-420),(-620,-310)],[2.6,(-905,-930),(-900,-800),(-850,-660),(-860,-500),(-820,-380)],[1.8,(405,-420),(385,-395),(330,-400),(262,-395),(245,-330)],[1.8,(430,-330),(405,-300),(330,-310),(262,-300),(232,-255)],[2.4,(-950,-1120),(-1040,-1000),(-1150,-900),(-1230,-760)],[2.4,(-880,-1180),(-760,-1120),(-640,-1130),(-500,-1060),(-330,-1080)],[2.2,(-250,-880),(-180,-980),(-60,-1020),(60,-1100)],[2.2,(160,-740),(200,-850),(300,-930),(330,-1050)]]
-seams=[[(262,561),(270,540),(277,524),(292,508),(306,491),(325,476),(300,470),(262,466),(228,463),(206,458),(187,453),(137,454),(62,458),(0,461)],[(367,536),(379,522),(392,510),(406,499),(417,486),(426,474),(450,465),(500,474),(544,486),(590,493)],[(137,455),(132,470),(116,486),(82,500),(30,512)],[(0,486),(30,481),(72,472),(122,470)],[(640,500),(700,508),(760,520),(806,536)]]; seams=[r1(bp(*zip(*q))) for q in seams]+[r1(ba(q)) for q in([(337,421),(360,436),(375,442),(387,449),(410,456),(437,458),(455,453),(466,452),(481,464),(505,467),(531,469),(560,466),(581,464),(612,458),(630,462),(644,471),(653,483)],[(375,480),(437,482),(500,483),(562,486),(625,491),(687,496),(742,506)],[(350,458),(362,468),(375,477),(390,490),(406,499),(437,511),(475,536)],[(619,496),(640,503),(662,508),(706,517),(762,533),(806,549)],[(560,352),(566,362),(572,374)],[(650,383),(640,400),(648,418),(670,434)],[(500,430),(540,428),(580,437),(620,446),(660,452),(700,470)])]
-far_=np.array([330.,-430.])-np.array([712.,-382.]); far_=far_/np.linalg.norm(far_); tall_=lambda q:(lambda d:q if d[1]*far_[0]-d[0]*far_[1]>0 else q[::-1])(np.array(q[-1],float)-np.array(q[0],float)); seams=[seams[0],[[x_+9,y_-3] for x_,y_ in seams[1]],seams[5],seams[6],seams[7],seams[11]]; seams=[[[round(float(v_),1) for v_ in c_] for c_ in tall_(q)] for q in seams]   # the taller reeds stand on the far side of each gully
+# gullies from their mouth on the river to their head under the trees, with the width at the mouth, a little way in and at the head. The bends of the first three are read from the photograph, the rest from the second one; where the third leaves the picture its way to the river is a guess
+fork_=r1(bp(*zip(*[(598,492),(640,500),(700,508),(760,520),(806,536)])))
+gullies=[[[[512,-346],[517,-360],[515,-375],[509,-388],[504,-400],[511,-408],[528,-411],[547,-417],[562,-424],[577,-431]],[7.5,3.6,1.5]],
+         [[[516,-366],*fork_],[3.0,2.2,1.1]],
+         [[[413,-490],[428,-497],[444,-503],[458,-511],[474,-517],[487,-510],[491,-494],[488,-478],[494,-466],[499,-456],[500,-440],[504,-432],[514,-434],[530,-436],[548,-435],[563,-439],[578,-447]],[7.0,3.8,1.7]],
+         [[[499,-454],[509,-459],[519,-470],[527,-476]],[2.2,1.7,1.0]],
+         [[[458,-512],[462,-530],[472,-550],[484,-571],[501,-595],[520,-615],[538,-636],[551,-644],[563,-650]],[3.0,2.6,1.4]],
+         [[[529,-625],[545,-604],[548,-583],[555,-553],[566,-540]],[2.0,1.7,1.0]],
+         [[[387,-531],[400,-540],[413,-546],[421,-558],[425,-574],[425,-587],[446,-590],[472,-601],[479,-613],[484,-626],[472,-648],[479,-654],[492,-651],[499,-664],[498,-687],[493,-705],[490,-728],[478,-765],[470,-800]],[7.5,4.2,2.6]],
+         [[[424,-568],[435,-560],[451,-546],[463,-540]],[2.4,1.9,1.0]],
+         [[[410,-545],[399,-565],[394,-577],[397,-600],[394,-640],[391,-667],[400,-682],[408,-702]],[3.2,2.6,1.9]]]
 deck=[way(i) for i in(474835200,474835201,474835202,629127641,1061451569,1061451573,1061439497,1061451574)]; walks=[r1(q) for q in deck[:4]]
 print('south',round(south.area),[round(x) for x in south.bounds],'salt',[round(Polygon(q).buffer(0).area) for q in salt],'pools',[round(Polygon(q).buffer(0).area) for q in pools]); print('beds',[round(Polygon(q).area) for q in rings],'sizes',len(json.dumps(r1(np.array(basin.exterior.coords)))))
 if __name__=='__main__':
-    bl=r1(np.array(basin.exterior.coords)[:-1]); args=dict(basin=bl,river=r1(river),beds=[r1(Polygon(q).simplify(.4).exterior.coords[:-1]) for q in rings],islands=[r1(q) for q in isl],creeks=[[c[0],*[list(p) for p in c[1:]]] for c in creeks],seams=seams,walks=walks,open_=[[r1(sec[:,:2]),7.]],label=[[300,690],[120,-560],[470,-420],[215,-430],r1(ba([(300,361)]))[0]],pools=[r1(q) for q in pools],salt=[r1(q) for q in salt])
+    bl=r1(np.array(basin.exterior.coords)[:-1]); args=dict(basin=bl,river=r1(river),beds=[r1(Polygon(q).simplify(.4).exterior.coords[:-1]) for q in rings],islands=[r1(q) for q in isl],creeks=[[c[0],*[list(p) for p in c[1:]]] for c in creeks],gullies=gullies,eye=[715.,-382.],walks=walks,open_=[[r1(sec[:,:2]),7.]],label=[[300,690],[120,-560],[470,-420],[215,-430],r1(ba([(300,361)]))[0]],pools=[r1(q) for q in pools],salt=[r1(q) for q in salt])
     put(SID,0,0,dict(id='suncheon-marsh',name='순천만 갈대 군락',make='estuary',z=0,r=60,keep=1,clear=False,turn=-90,note='물가와 물길은 지도, 둥근 갈대 군락의 자리는 용산전망대에서 본 사진을 눈으로 읽어 옮겼다. 물골의 가지와 물길의 너비는 추정',args=args))
     # ------------------------------------------------ boardwalk
     Z,HW=.45,1.35; w0=deck[0]; cut=next(i for i,p in enumerate(w0) if np.hypot(*(p-[381,582]))<3); loop=np.r_[w0[:cut+1],way(1061439497)[1:],way(1061451574)[1:]]; spur=np.array([(213,641),(208,638),(195,647)],float); net=[loop,way(474835201),way(474835202),way(629127641),spur]
@@ -94,14 +103,29 @@ if __name__=='__main__':
     foot=Polygon([(520,-640),(650,-640),(655,-300),(610,-262),(560,-330),(480,-430),(470,-500)])
     site=dict(thin=['clearpane'],infill=False,still=True,hour=10,main='suncheon-marsh',view=[round(float(eye[0]),1),round(float(eye[1]),1),round(zg+4.1+2.1,1),330.0,-430.0,-1.0],floors=[[r1(np.array(F.exterior.coords)[:-1]),-2.7,-5.,1],*[[r1(np.array(b_.simplify(6).exterior.coords)[:-1]),-.32,0.,1] for b_ in blk]],dry=[r1(np.array(F.exterior.coords)[:-1])],grass=[r1(np.array(F.exterior.coords)[:-1]),r1(np.array(foot.exterior.coords)[:-1]),[[-1099,-240],[310,-240],[310,560],[90,560],[90,1099],[-1099,1099]],[[395,395],[660,395],[690,560],[740,640],[880,625],[1099,560],[1099,1099],[395,1099]]],skip=['way/74300502','way/1061949888'],trees=15000,pine=.93,rim=1500,ridges='farwood',low_suburbs=True,dirt='paths',
         clear=[near_(q_,9) for l in (loop,way(629127641)) for q_ in np.array([LineString(l).interpolate(v).coords[0] for v in np.arange(0,LineString(l).length,14)])]+[near_(q_,9) for q_ in np.array([L.interpolate(v).coords[0] for v in np.arange(0,L.length,15)])]+[near_(m,17),near_(m+np.array([13,-26]),17),near_(m+np.array([16,8]),11)]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),11) for r_ in(10,24,38) for a_ in np.radians([150,167,184,201,218])]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),12) for r_,s_ in((12,24),(27,17),(43,12),(60,9),(78,7),(96,6)) for a_ in np.radians(np.arange(226,264,s_))])
-    rp=np.random.default_rng(5); pines=[]
-    for i,a_ in enumerate(np.radians(np.linspace(146,220,17))):
-        for r_ in((19,31)[i%2],):
-            r_=r_+rp.uniform(-2.5,2.5); q_=eye+r_*np.array([np.cos(a_),np.sin(a_)]); top=zg+6.2-r_*np.tan(np.radians(rp.uniform(23.,28.5))); gq=float(rl.at(*q_)); size=(top-gq)/12.
-            if size>.22: pines.append([round(float(q_[0]),1),round(float(q_[1]),1),'needleleaved',round(float(size),2)])
+    # young pines down the slope in front of the eye, kept low enough to leave the gullies and the river in sight
+    rp=np.random.default_rng(5); pines=[]; trod=unary_union([LineString(np.array(p_['line']).reshape(-1,2)*[1,-1]).buffer(1.9) for p_ in d['paths'] if Point(eye).distance(LineString(np.array(p_['line']).reshape(-1,2)))<1e9]+[Polygon(q).buffer(1.2)]); young=[]; low=[]
+    def slope(step,r0,r1_,a0,a1):
+        out=[]
+        for x in np.arange(-r1_,r1_,step):
+            for y in np.arange(-r1_,r1_,step):
+                v=np.array([x,y])+rp.uniform(-.42,.42,2)*step; r_=np.hypot(*v); a_=np.degrees(np.arctan2(v[1],v[0]))%360
+                if r0<r_<r1_ and a0<a_<a1 and not trod.contains(Point(eye+v)): out.append((v,r_))
+        return out
+    for v,r_ in slope(1.95,7.5,21.,138,262)+slope(3.1,21.,50.,138,262):
+        gq=float(rl.at(*(eye+v))); tall=rp.random()<.13; h_=zg+6.2-r_*np.tan(np.radians(rp.uniform(24.6,26.4) if tall else rp.uniform(27.,32.)))-gq; h_=min(h_,rp.uniform(4.6,5.6) if tall else rp.uniform(3.4,4.8))
+        if h_>1.7: young.append([round(float(v[0]),1),round(float(v[1]),1),round(gq-zg-.05,2),int(rp.integers(360)),round(float(h_),2)])
+    for v,r_ in slope(2.3,7.,24.,138,262):
+        gq=float(rl.at(*(eye+v))); e_=min(rp.uniform(.9,1.6),(zg+6.2-r_*np.tan(np.radians(30.))-gq)/1.7)
+        if e_>.5: low.append([round(float(v[0]),1),round(float(v[1]),1),round(gq-zg-.05,2),int(rp.integers(360)),round(float(e_),2)])
+    put(SID,*eye,dict(id='suncheon-regrowth',name='',make='regrowth',z=round(zg,2),r=52,keep=1,clear=False,turn=-90,note='나무의 모양은 전망대에서 찍은 사진, 자리는 추정',args=dict(pines=young,shrubs=low,fine=17.))); print('young',len(young),sum(np.hypot(*p_[:2])<17 for p_ in young),'low',len(low),'rise',min(p_[4] for p_ in young),max(p_[4] for p_ in young))
+    for v,r_ in slope(7.5,52.,136.,140,224):
+        gq=float(rl.at(*(eye+v))); size=min((zg+6.2-r_*np.tan(np.radians(rp.uniform(27.6,29.)))-gq)/12.,rp.uniform(.55,.8))
+        if size>.22 and not basin.buffer(3).contains(Point(eye+v)) : pines.append([round(float(eye[0]+v[0]),1),round(float(eye[1]+v[1]),1),'needleleaved',round(float(size),2)])
+    print('foot',len(pines))
     print('ground SW',[(a_,[round(float(rl.at(*(eye+r_*np.array([np.cos(np.radians(a_)),np.sin(np.radians(a_))]))))-zg,1) for r_ in(15,30,50,70,90,110)]) for a_ in(228,240,252,262)])
     for a_ in np.radians(np.linspace(225,266,13)):
-        for r_ in(24,40,58,78,98):
+        for r_ in(58,78,98):
             r_=r_+rp.uniform(-7,7); q_=eye+r_*np.array([np.cos(a_+rp.uniform(-.03,.03)),np.sin(a_)]); top=zg+6.2-r_*np.tan(np.radians(rp.uniform(13.,19.))); gq=float(rl.at(*q_)); size=min((top-gq)/12.,1.)
             if size>.22: pines.append([round(float(q_[0]),1),round(float(q_[1]),1),'needleleaved',round(float(size),2)])
     print('pines',[p_[3] for p_ in pines]); site['plant']=pines; site['clear']+=[near_(oc+np.array(p_),r_) for p_,r_ in(((-45,-4),38),((0,0),26),((10,-40),24),((45,-58),20))]+[near_(q_,15) for l_ in lakes for q_ in np.array([LineString(np.r_[l_,l_[:1]]).interpolate(v).coords[0] for v in np.arange(0,LineString(l_).length,18)])]
