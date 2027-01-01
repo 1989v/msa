@@ -341,11 +341,6 @@ def lens(ring,h,mat='facade_glass',ribs=True):
         c=q.mean(0)
         for i in range(0,len(q),max(1,len(q)//26)): a=q[i]; t=np.linspace(0,.8,7); p=np.c_[a+(c-a)*t[:,None],1.25+h*(1-(1-np.clip(t*1.15,0,1))**2.2)**.5+.12]; sweep(g,np.array([(-.14,-.1),(.14,-.1),(.14,.1),(-.14,.1)]),p,I['white'])
     return S,None,[]
-def tribowl():
-    """three inverted cones standing in a pool"""
-    S=H.Scene(); g=S.g('b')
-    for i,(x,y) in enumerate(ring_(3,10.2,np.pi/2)): lathe(g,[(3.0,0),(3.6,2.2),(6.2,7),(9.6,13),(11.6,18.4),(11.8,20.2),(11.2,20.2),(10.6,18.8)],30,I['facade_office' if 0 else 'metal'],c=(x,y,0),smooth=False)
-    prism(g,ring_(3,13,np.pi/2),17.6,18.9,'metal'); [bar(g,(np.cos(a)*24,np.sin(a)*24,.2),(np.cos(a)*11,np.sin(a)*11,5.),.35,'metal',6) for a in(-.6,)]; return S,None,[]
 def glasshouse(r=48.,h=28.):
     """round glasshouse whose roof dips in the middle, on a fan of white steel"""
     S=H.Scene(); g=S.g('b'); lathe(g,[(r,-.5),(r,2.2)],36,I['granite'],smooth=False); n=14; th=np.arange(n*4+1)/(n*4)*2*np.pi; rim=h*(1+.10*np.cos(th*3+.4)); A=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,z*rim/h] for k,z in((.965,2.2),(1.0,h*.6),(1.06,h))]); grid(g,A,I['pane'],smooth=False,flip=True); R=[1.06,.86,.66,.46,.26,.06]; B=np.stack([np.c_[np.cos(th)*r*k,np.sin(th)*r*k,rim*(1-.36*(1-(k/1.06)**1.6))] for k in R]); grid(g,B,I['white'],smooth=True); grid(g,B-[0,0,1.2],I['pane'],smooth=True,flip=True)
@@ -875,3 +870,4 @@ if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))
     for l in resolve(f'{r}/landmarks.json',f'{r}/../../src/pages/place/tour3d/sites.json',f'{r}/../../public/dioramas/tours'): print(l['id'],l['name'],l.get('turn'),l.get('size',''))
 more('glasshouse')
+more('songdo')
