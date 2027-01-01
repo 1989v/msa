@@ -24,6 +24,7 @@ export DIORAMA_NODE=<node_modules 가 있는 폴더>   # sharp, meshoptimizer
 
 ```bash
 python extract.py south-korea-latest.osm.pbf      # 장소를 더하거나 중심을 옮겼을 때만. 약 80초
+node ../generate-place-centers.mjs                # sites.json 의 중심이나 이름 표시점을 고쳤을 때. 거리 계산과 여행 기록이 쓰는 좌표를 다시 만든다
 python landmarks.py                               # landmarks.json 의 from 을 좌표로 푼다. 항목을 고쳤을 때만
 ./bake-all.sh tour-126438                         # 배치와 빛. 장소를 비우면 전체. DIORAMA_JOBS 로 동시에 굽는 수를 정한다
 python pack.py tour-126438
