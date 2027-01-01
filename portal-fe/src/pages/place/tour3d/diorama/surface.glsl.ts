@@ -334,7 +334,7 @@ vec3 dColor(vec3 N){
   if(kd==11&&vB.y>6.5) return rainBronze(c,N,n1,n2,vQ);
   if(kd==11){ gRough=.5; return c*(.7+.6*n2.x); }
   if(kd==12){ c=mix(c,L(vec3(62.,61.,57.)),R01(n2.x,.4,.7)); c=mix(c,L(vec3(132.,128.,106.)),R01(n2.y,.62,.8)*.6); gH=n2.z*.006; gHs=1.; gRough=.88; return c; }
-  if(kd==24&&vB.y>41.5) return arcade(c,N,vQ,n0,n1,n2,st,r);
+  if(kd==24&&vB.y>41.95&&vB.y<47.5) return arcade(c,N,vQ,n0,n1,n2,st,r);
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }
   if(kd==23) return ground(N,n0,n1,n2);
@@ -588,7 +588,7 @@ const light = /* glsl */ `{ int kq=int(vA.w+.5); vec2 e=vL; if(kq==23) e=vec2(gS
  if(kq==26&&uAroAt.w>0.){ vec3 o=vec3(vP.x,vP.z,-vP.y)-uAroAt.xyz, w=normalize(vec3(Rr.x,Rr.z,-Rr.y)); float b=dot(o,w), q=dot(o,o)-uAroAt.w*uAroAt.w; if(q<0.) w=o+w*(sqrt(b*b-q)-b); sk=textureLod(uAro,w,0.).rgb; open=1.; }   // glass shows the surroundings, taken to stand on a ball about the point they were drawn from
  if(gMirror>.01&&uMirL>-1e8&&abs(vP.z-uMirL)<mix(.4,2.5,gWet)){ vec4 m=uMirM*vec4(vP.x,vP.z,-vP.y,1.); vec2 q=m.xy/m.w, w=(viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)-viewMatrix[1]).xy*vec2(.10,.42); vec3 s=vec3(0.); float n=0.; float st=mix(.0035,.016,sea); w.y+=(h1(gl_FragCoord.xy)-.5)*st*sea; for(int i=-2;i<3;i++){ float k=1.-abs(float(i))*.3; s+=k*texture(uMir,clamp(q+w+vec2(0.,float(i)*st),.001,.999)).rgb; n+=k; } vec2 b=min(q,1.-q); float in_=smoothstep(-.02,.02,min(b.x,b.y)); sk=mix(mix(sk,s/n,in_),wide,.62*sea); open=mix(open,1.,in_); } if((gWet>.5||kq==25&&vB.y<.5)&&sea==0.) sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11)))*vec3(1.,1.,.94),.38); if(kq==36&&vB.y>1.5) reflectedLight.directSpecular=vec3(0.); if(kq!=10&&kq!=36) reflectedLight.indirectSpecular+=mix(uSky,sk,step(.01,gMirror))*F*mix((1.-gRough)*1.1*e.x,open*min(1.,gMirror*1.35),step(.01,gMirror)); reflectedLight.indirectSpecular+=gMetal*(mix(uGnd*1.5,dSky(normalize(vec3(Rr.xy,max(Rr.z,.02))))*.75+uSky*.35,smoothstep(-.25,.35,Rr.z))*(.35+.65*open)+(vB.y<2.5?uNight*vec3(.115,.095,.07)*(e.y+.15):vec3(0.))); reflectedLight.indirectDiffuse+=gGlow*(kq==29?vec3(.30,.235,.150):vec3(.30,.175,.075)); if(kq==24&&vB.y>3.5&&vB.y<4.5) reflectedLight.indirectDiffuse+=uNight*vec3(2.2,2.35,2.6);
  if(kq==24&&vB.y>14.5&&vB.y<15.5&&gN.z<0.) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*1.35;   // daylight through a milky roof
- if(kq==24&&vB.y>41.5&&vB.y<45.5){ // under white sails the whole roof gives light, and at night a violet line runs along the gutter below them
+ if(kq==24&&vB.y>41.95&&vB.y<45.5){ // under white sails the whole roof gives light, and at night a violet line runs along the gutter below them
   vec3 day=uSky.g*(vB.y>44.5?vec3(1.10,1.,1.):vec3(.93,.95,.97)), n=vB.y<42.5?vec3(.055,.046,.032):vB.y<43.5?vec3(.050,.036,.024):vec3(.012); float k=vB.y<42.2?2.05:vB.y<42.5?1.35:vB.y<43.5?.90:vB.y<44.5?.30:gN.z<0.?1.55:0.; if(vB.y>45.2&&gN.z<0.) n=mix(vec3(.040,.0095,.080),vec3(.0085,.0042,.028),smoothstep(.1,3.4,vQ.y));
   reflectedLight.indirectDiffuse+=(day*k+uNight*n)*diffuseColor.rgb; }
  if(kq==24&&vB.y>45.5&&vB.y<46.5) reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11))),.75);
