@@ -57,7 +57,7 @@ const STYLE = `
 .hud .combo b { font-size: 60px; font-weight: 800; line-height: 1; font-style: italic; }
 .hud .combo span { margin-left: 6px; font-size: 22px; font-weight: 800; font-style: italic; }
 .hud .combo small { display: block; margin-top: 2px; font-size: 14px; opacity: .9; }
-.hud .roster { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; max-width: calc(100vw - 668px); }
+.hud .roster { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; justify-content: center; gap: 6px; width: calc(100vw - 668px); }
 .hud .who { flex: 0 1 82px; min-width: 0; padding: 5px 7px 6px; box-sizing: border-box; background: rgba(12,14,18,.52); border: 1px solid rgba(255,255,255,.16); font-size: 12px; line-height: 1.25; }
 .hud .who div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud .who .g { font-size: 11px; opacity: .75; }
