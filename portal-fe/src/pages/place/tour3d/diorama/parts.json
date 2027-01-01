@@ -296,5 +296,15 @@
   "poppyfield": ["양귀비 꽃밭", "", "Poppy meadow", "봄에 피는 꽃양귀비를 심은 꽃밭입니다.", "A meadow of corn poppies that bloom in spring."],
   "steppingstones": ["징검다리", "", "Stepping stones", "실개천을 건너도록 넓적한 돌을 한 걸음 간격으로 놓았습니다.", "Flat stones set a stride apart for crossing the stream."],
   "signarch": ["입구 표지", "", "Entrance sign", "은하수길이 시작되는 곳에 세운 표지입니다.", "The sign at the start of the path known as the Milky Way Road."],
-  "lookout": ["전망층", "", "Viewing floor", "강과 대숲이 내려다보이는 층입니다. 물을 퍼 올리던 취수탑을 고쳐 전망대로 만들었습니다.", "The floor that overlooks the river and the grove. The tower was once a water intake."]
+  "lookout": ["전망층", "", "Viewing floor", "강과 대숲이 내려다보이는 층입니다. 물을 퍼 올리던 취수탑을 고쳐 전망대로 만들었습니다.", "The floor that overlooks the river and the grove. The tower was once a water intake."],
+  "reedbed": ["갈대밭", "", "Reed bed", "강어귀 진흙땅에 뿌리를 내린 갈대밭입니다. 여름에는 푸르고 가을에는 이삭이 패어 은빛이 돕니다.", "Reeds rooted in the mud of the river mouth. They are green in summer and turn silvery in autumn when the plumes open."],
+  "tidalflat": ["갯벌", "", "Tidal flat", "밀물에 잠기고 썰물에 드러나는 진흙 벌판입니다. 물이 드나든 자리에 나뭇가지 모양의 물골이 생깁니다.", "Mud that is covered at high tide and bare at low tide. The moving water cuts channels shaped like the branches of a tree."],
+  "tidalriver": ["S자 물길", "", "S-shaped channel", "동천과 이사천이 만나 바다로 나가는 물길입니다. 갯벌을 크게 휘돌아 나갑니다.", "The channel that carries the Dongcheon and Isacheon streams to the sea, winding broadly across the mud."],
+  "reedisland": ["둥근 갈대 군락", "", "Round reed island", "갯벌 한가운데에 둥글게 자란 갈대입니다. 땅속줄기가 사방으로 뻗으며 자라 둥근 모양이 됩니다.", "Reeds that grow in rounds on the open mud. Their rootstocks spread in every direction, which gives the round shape."],
+  "boardwalk": ["갈대숲 탐방로", "", "Reed boardwalk", "갈대밭 사이를 지나는 나무 길입니다. 진흙을 밟지 않도록 기둥 위에 널을 깔았습니다.", "A timber path through the reeds. The boards lie on posts to keep feet off the mud."],
+  "reedstalk": ["갈대 이삭", "", "Reed plume", "가을에 줄기 끝에서 벌어지는 이삭입니다. 가벼운 솜털이 씨앗을 바람에 실어 보냅니다.", "The plume that opens at the top of the stem in autumn. Its light down carries the seeds on the wind."],
+  "mujinbridge": ["무진교", "", "Mujingyo Bridge", "생태공원에서 갈대숲으로 건너가는 보행 다리입니다. 무진은 김승옥의 소설 「무진기행」에 나오는 지명입니다.", "The footbridge from the ecological park to the reeds. Mujin is the town in Kim Seung-ok's story \"Journey to Mujin\"."],
+  "yongsanlookout": ["용산전망대", "", "Yongsan Observatory", "용산 위에 있는 나무 전망대입니다. S자 물길과 둥근 갈대 군락이 내려다보입니다.", "A timber lookout on Yongsan hill, above the S-shaped channel and the round reed islands."],
+  "tourboat": ["생태체험선", "", "Excursion boat", "강을 따라 갈대밭과 철새를 둘러보는 배입니다.", "A boat that follows the river past the reeds and the migratory birds."],
+  "marshobservatory": ["순천만천문대", "", "Suncheonman Observatory", "둥근 지붕 안에 천체망원경을 갖춘 천문대입니다. 옆으로 자연생태관이 이어집니다.", "An observatory with a telescope under its dome. The ecology museum adjoins it."]
 }

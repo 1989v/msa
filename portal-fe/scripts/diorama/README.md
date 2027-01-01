@@ -80,6 +80,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
 | `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
+| `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `marshobservatory`(돔을 얹은 둥근 천문대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
