@@ -61,7 +61,7 @@ def shade(g,x,y,z,fine,r=1.5,mat='discream',shut=False,h=2.5):
     rod(g,(x,y,z),(x,y,z+h+.25),.028,'blackmetal',5 if fine else 3); n=12 if fine else 8
     if shut: lathe(g,[(.05,h-1.5),(.20,h-1.35),(.13,h-.4),(.0,h+.2)],8 if fine else 5,I[mat],c=(x,y,z),cap=False); return
     lathe(g,[(r,h-.42),(r*.55,h-.10),(.0,h+.16)],n,I[mat],c=(x,y,z),cap=False); lathe(g,[(.0,h+.12),(r*.55,h-.14),(r,h-.46),(r,h-.42)],n,I[mat],c=(x,y,z),cap=False); fine and [rod(g,(x,y,z+h-.55),(x+r*.9*np.cos(t),y+r*.9*np.sin(t),z+h-.40),.012,'blackmetal',3) for t in np.linspace(0,2*np.pi,7)[:-1]]
-def table(g,x,y,z,a,fine,wood='honeypine'):
+def table(g,x,y,z,a,fine,wood='deckwood'):
     """small table and two chairs"""
     W=T((x,y,z),rz=a); bx(g,(0,0,.72),(.7,.7,.04),wood,W); rod(g,(x,y,z),(x,y,z+.72),.035,'blackmetal',4)
     for s in(-1,1):
@@ -142,7 +142,7 @@ def warehouserow(name='대림창고'):
         a,b,c,d=P(w0,1.5),P(w0,11.8),P(-10.,11.8),P(-10.,1.5); slopes(g,a,b,c,d,e+.1,rz,12); side(g,d,a,-.2,e+.1,'brickred'); side(g,b,c,-.2,e+.1,'brickred'); face(g,wall_(c,d),[(0,-.2),(L,-.2),(L,e),(L/2,e+rz),(0,e)],'brickred')
         a,b,c,d=P(-10.,2.5),P(-10.,10.8),P(-5.4,10.8),P(-5.4,2.5); lid(g,[a,b,c,d],4.6,'fairface'); [side(g,p,q_,-.2,4.7,'brickred') for p,q_ in((b,c),(c,d),(d,a))]; [bx(g,(*P(u,v),5.5+2.),(.5,.5,1.1),'sheetgrey') for u,v in((-26.,4.),(-16.,9.4))]
         # two halls joined into one shop
-        W=west(12.,34.); e,rz=4.9,2.15; M_='fawnbrick'; face(g,W,[(0,-.2),(22,-.2),(22,e),(16.5,e+rz),(11,e),(5.5,e+rz),(0,e)],M_,[rect(.6,3.9,.12,4.),rect(4.5,7.5,.06,2.55),rect(8.,10.7,.12,4.),rect(11.7,16.,.02,4.),rect(17.1,21.3,.12,4.)],.5)
+        W=west(12.,34.); e,rz=4.9,2.15; M_='rosebrick'; face(g,W,[(0,-.2),(22,-.2),(22,e),(16.5,e+rz),(11,e),(5.5,e+rz),(0,e)],M_,[rect(.6,3.9,.12,4.),rect(4.5,7.5,.06,2.55),rect(8.,10.7,.12,4.),rect(11.7,16.,.02,4.),rect(17.1,21.3,.12,4.)],.5)
         picture(g,W,.6,3.9,.12,4.,0,fine); picture(g,W,8.,10.7,.12,4.,1,fine); picture(g,W,17.1,21.3,.12,4.,2,fine); sash(g,W,4.5,7.5,.06,2.55,3,1,fine,mat='coatedglass',bar='postdark',y=.35); bx(g,(6.,-.03,2.68),(3.1,.12,.30),'sheetgrey',W)
         quad(g,put_(W,[(11.7,.34,.02),(16.,.34,.02),(16.,.34,4.),(11.7,.34,4.)]),'coatedglass',[(.05,.05),(.95,.05),(.95,.95),(.05,.95)]); [bx(g,(x,.30,2.),(.09,.12,4.),'satinsteel',W) for x in(11.75,12.5,14.,15.2,15.95)]; [bx(g,(13.85,.30,z),(4.3,.12,.09),'satinsteel',W) for z in(.06,2.74,3.95)]; fine and [bx(g,(x,.22,1.3),(.03,.05,.9),'satinsteel',W) for x in(13.85,14.15)]
         bx(g,(11.,-.03,4.06),(21.9,.10,.12),'sootmetal',W); fine and [solid(g,W,name,x,5.35,.50,'ivorypaint',deep=.05,t=.15,pitch=1.22) for x in(5.5,16.5)]; fine and bx(g,(11.35,-.05,.35),(.5,.06,.5),'ivorypaint',W)
@@ -253,11 +253,11 @@ def stationviaduct(n=16,station=True,shops_=(),masts=3,name='성수역',mark=Fal
     """railway above a road on two storeys of concrete frames with bent heads, the upper one closed with brick, windows and machines. Along x; n bays. station: a hall with two low roofs on top, otherwise open tracks between screens, under wires on portals. shops_: [first bay, last bay, side] of red metal shops set under it"""
     U,Y,Z=8.3,12.,11.2; X=n*U/2; out=[]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); con='boardcast'; r=np.random.default_rng(9)
+        S=H.Scene(); g=S.g('b'); con='fairface'; r=np.random.default_rng(9)
         def bay(kind):
             m=M(); W=E_; k=np.random.default_rng(kind); low=[(.5,.02),(U-.5,.02),(U-.5,3.9),(U-1.9,4.95),(1.9,4.95),(.5,3.9)]; up=[(.5,6.),(U-.5,6.),(U-.5,8.1),(U-1.7,9.05),(1.7,9.05),(.5,8.1)]
-            face(m,W,rect(0,U,-.1,Z),con,[low,up],.55); [bx(m,(x,-.16,Z/2-.9),(.84 if x else .84,.34,Z-1.6),con,W) for x in(0,)]; bx(m,(U/2,-.14,Z-.55),(U,.34,1.1),con,W); bx(m,(U/2,-.10,5.5),(U,.22,.55),con,W)
-            sheet(m,W,up,'burntbrick',.34); a=(1.0,2.2) if kind%2 else (U-2.3,U-1.1); sash(m,W,*a,6.5,8.1,2,1,fine,bar='ivorypaint',y=.30); b=(U-2.3,U-1.1) if kind%2 else (1.,2.2); kind==2 or sash(m,W,*b,6.5,8.1,2,1,fine,bar='ivorypaint',y=.30)
+            face(m,W,rect(0,U,-.1,Z),con,[low,up],.55); bx(m,(0,-.16,Z/2-.9),(.84,.34,Z-1.6),con,W); bx(m,(U/2,-.14,Z-.55),(U,.34,1.1),con,W); bx(m,(U/2,-.10,5.5),(U,.22,.55),con,W)
+            sheet(m,W,up,'rosebrick',.34); a=(1.0,2.2) if kind%2 else (U-2.3,U-1.1); sash(m,W,*a,6.5,8.1,2,1,fine,bar='ivorypaint',y=.30); b=(U-2.3,U-1.1) if kind%2 else (1.,2.2); kind==2 or sash(m,W,*b,6.5,8.1,2,1,fine,bar='ivorypaint',y=.30)
             if fine: bx(m,((3.1,5.6,4.4)[kind],.02,6.75),(1.,.55,.8),'ivorypaint',W)
             hazard(m,W,-.42,.42,.1,1.2,y=-.34,w=.24); return m
         E_=np.eye(4)
@@ -266,14 +266,14 @@ def stationviaduct(n=16,station=True,shops_=(),masts=3,name='성수역',mark=Fal
         for s in(-1,1):
             for i in range(n): x0=-X+U*i; put[int(r.integers(3))].append(T((x0,-Y,0)) if s<0 else T((x0+U,Y,0),rz=np.pi))
         for k in put: S.put(f'vb{k}',put[k])
-        for s in(-1,1): bx(g,(X*s,0,2.4),(.9,Y*2,5.2) if 0 else (.9,.9,5.2),con)
+        for s in(-1,1): bx(g,(X*s,0,2.4),(.9,.9,5.2),con)
         quad(g,[(-X,Y,4.95),(X,Y,4.95),(X,-Y,4.95),(-X,-Y,4.95)],con,rnd=.3); quad(g,[(-X,-Y,Z-.1),(X,-Y,Z-.1),(X,Y,Z-.1),(-X,Y,Z-.1)],'concrete'); quad(g,[(-X,-Y+.6,.05),(X,-Y+.6,.05),(X,Y-.6,.05),(-X,Y-.6,.05)],'greypaver')
         for i in range(n+1): [bx(g,(-X+U*i,y,2.5),(.8,.8,5.),con) for y in(-4.,4.)]; fine and bx(g,(-X+U*i,0,4.7),(.7,Y*2-.6,.6),con)
         for s in(-1,1): W=wall_((-X,-Y+.2),(X,-Y+.2)) if s<0 else wall_((X,Y-.2),(-X,Y-.2)); L=2*X; bx(g,(L/2,-.1,Z+.35),(L,.28,.9),con,W)
         if station:
             for s in(-1,1):
-                W=wall_((-X,-Y+.5),(X,-Y+.5)) if s<0 else wall_((X,Y-.5),(-X,Y-.5)); L=2*X; pane(g,W,0,L,Z,13.0,'sheetgrey'); pane(g,W,0,L,13.,15.1,'steelglass',cell=(1.4,2.1)); pane(g,W,0,L,15.1,16.4,'sheetgrey'); fine and [bx(g,(L*j/(n*3),-.05,Z+2.6),(.10,.14,5.2),'ivorypaint',W) for j in range(n*3+1)]; bx(g,(L/2,-.12,13.),(L,.26,.16),'ivorypaint',W); bx(g,(L/2,-.12,15.1),(L,.26,.16),'ivorypaint',W)
-                y0,y1=(-Y+.1,-.4) if s<0 else (.4,Y-.1); ym=(y0+y1)/2; w=abs(y1-y0)/2; sl=float(np.hypot(w,1.5)); a,b,c,d=(-X,y0,16.4),(X,y0,16.4),(X,ym,17.9),(-X,ym,17.9); quad(g,[a,b,c,d],'sheetroof',[(0,0),(2*X,0),(2*X,sl),(0,sl)],5.35/16); e,f=(X,y1,16.4),(-X,y1,16.4); quad(g,[d,c,e,f],'sheetroof',[(0,sl),(2*X,sl),(2*X,0),(0,0)],15.8/16); bx(g,(0,ym,17.95),(2*X,.5,.12),'ivorypaint')
+                W=wall_((-X,-Y+.5),(X,-Y+.5)) if s<0 else wall_((X,Y-.5),(-X,Y-.5)); L=2*X; pane(g,W,0,L,Z,13.0,'sheetgrey'); pane(g,W,0,L,13.,15.1,'coatedglass',cell=(1.4,2.1)); pane(g,W,0,L,15.1,16.4,'sheetgrey'); fine and [bx(g,(L*j/(n*3),-.05,Z+2.6),(.10,.14,5.2),'ivorypaint',W) for j in range(n*3+1)]; bx(g,(L/2,-.12,13.),(L,.26,.16),'ivorypaint',W); bx(g,(L/2,-.12,15.1),(L,.26,.16),'ivorypaint',W)
+                y0,y1=(-Y+.1,-.4) if s<0 else (.4,Y-.1); ym=(y0+y1)/2; w=abs(y1-y0)/2; sl=float(np.hypot(w,1.5)); a,b,c,d=(-X,y0,16.4),(X,y0,16.4),(X,ym,17.9),(-X,ym,17.9); quad(g,[a,b,c,d],'sheetroof',[(0,0),(2*X,0),(2*X,sl),(0,sl)],15.35/16); e,f=(X,y1,16.4),(-X,y1,16.4); quad(g,[d,c,e,f],'sheetroof',[(0,sl),(2*X,sl),(2*X,0),(0,0)],15.8/16); bx(g,(0,ym,17.95),(2*X,.5,.12),'ivorypaint')
                 for x in(-X,X): t=A_([(x,y0,16.4),(x,y1,16.4),(x,ym,17.9)]); g.add(t,[[0,1,2],[2,1,0]],None,I['sheetgrey'],.5); twin(g,[(x,y0,Z+2.),(x,y1,Z+2.),(x,y1,16.4),(x,y0,16.4)],'steelglass')
             bx(g,(0,0,16.5),(2*X,.9,.12),'sheetgrey')
         else:
@@ -293,13 +293,13 @@ def stationviaduct(n=16,station=True,shops_=(),masts=3,name='성수역',mark=Fal
 # ---------------------------------------------------------------- corner house with a roof terrace
 def cornercafe(mark='onion'):
     """single-storey corner house of dark red brick under a broad concrete ledge, turned into a cafe: a glazed corner entrance in a white frame, steel windows, tables and parasols on the roof"""
-    out=[]; P=lambda u,v:(u-19.5,-363.-v); R=[(9.4,-357.5),(13.6,-351.8),(29.6,-351.4),(29.8,-360.2),(15.9,-361.2),(16.,-366.4),(26.2,-366.6),(26.6,-375.3),(9.6,-376.)]; h=3.25
+    out=[]; P=lambda u,v:(u-19.5,-363.-v); R=[(9.4,-357.5),(13.6,-351.8),(29.6,-351.4),(29.8,-360.2),(15.9,-361.2),(16.,-366.4),(26.2,-366.6),(26.6,-375.3),(9.6,-376.)]; h=3.75
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); q=[P(*p) for p in R]; N=len(q)
         for i in range(N):
             a,b=A_(q[i]),A_(q[(i+1)%N]); L=float(np.linalg.norm(b-a)); W=wall_(a,b); B_='brickred'
             if i==0:
-                face(g,W,rect(0,L,-.2,h),B_,[rect(.9,6.2,.05,2.55)],.3,'agedplaster'); sash(g,W,.9,4.2,.05,2.55,3,1,fine,mat='coatedglass',bar='sheetgrey',y=.2); sash(g,W,4.2,6.2,.05,2.55,2,1,fine,mat='coatedglass',bar='ivorypaint',y=.2); [bx(g,(x,-.04,1.35),(.34,.12,2.7),'agedplaster',W) for x in(.72,6.38)]; bx(g,(3.55,-.04,2.68),(6.,.12,.20),'agedplaster',W); fine and solid(g,W@T((0,-.10,0)),mark,3.5,2.62,.58,'ivorypaint',deep=.07,t=.17,pitch=.92,wide=.72)
+                face(g,W,rect(0,L,-.2,h),B_,[rect(.9,6.2,.05,2.55)],.3,'agedplaster'); sash(g,W,.9,4.2,.05,2.55,3,1,fine,mat='coatedglass',bar='sheetgrey',y=.2); sash(g,W,4.2,6.2,.05,2.55,2,1,fine,mat='coatedglass',bar='ivorypaint',y=.2); [bx(g,(x,-.04,1.35),(.34,.12,2.7),'agedplaster',W) for x in(.72,6.38)]; bx(g,(3.55,-.04,2.68),(6.,.12,.20),'agedplaster',W); fine and solid(g,W,mark,3.5,2.92,.74,'cleanwhite',deep=.07,t=.19,pitch=.86,wide=.66)
             elif i==N-1:   # along the lane to the north
                 hs=[rect(1.6,2.8,.9,2.4),rect(5.,6.3,1.1,2.5),rect(9.2,10.5,1.1,2.5),rect(13.2,14.2,.02,2.3),rect(15.6,16.9,1.1,2.5)]; face(g,W,rect(0,L,-.2,h),B_,hs,.25); [sash(g,W,x0,x1,z0,z1,3,3,fine,mat='bayglass' if z0>.5 else 'blackstone') for (x0,z0),_,(x1,z1),_ in hs]; [bx(g,((x0+x1)/2,-.03,z0-.07),(x1-x0+.3,.10,.14),'ivorypaint',W) for (x0,z0),_,(x1,z1),_ in hs if z0>.5]
             elif i==1:
@@ -320,9 +320,9 @@ def starhouse(ring,door=0,u=1.28,name=None):
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); E_=np.eye(4)
         def window(round_=False):
-            m=M(); a=np.linspace(0,np.pi,9 if fine else 5); O_=[(-.31,.45),(.31,.45)]+[(.31*np.cos(t),1.62+.09*np.sin(t)) for t in a]; sheet(m,E_,rect(-u/2,u/2,0,h),'meshpanel',0.)
-            sheet(m,E_,[(-.43,.33),(.43,.33)]+[(.43*np.cos(t),1.68+.14*np.sin(t)) for t in a],'meshpale',-.015); sheet(m,E_,O_,'bayglass',-.03); sheet(m,E_,rect(-.31,.31,.45,.80),'meshdark',-.04); fine and bx(m,(0,-.05,1.66),(.74,.05,.07),'meshdark',E_)
-            bx(m,(-u/2,-.03,h/2),(.06,.10,h),'satinsteel',E_); bx(m,(0,-.03,0),(u,.10,.07),'satinsteel',E_); return m
+            m=M(); a=np.linspace(0,np.pi,9 if fine else 5); O_=[(-.37,.42),(.37,.42)]+[(.37*np.cos(t),1.68+.12*np.sin(t)) for t in a]; sheet(m,E_,rect(-u/2,u/2,0,h),'meshpanel',0.)
+            sheet(m,E_,[(-.48,.30),(.48,.30)]+[(.48*np.cos(t),1.75+.17*np.sin(t)) for t in a],'meshpale',-.015); sheet(m,E_,O_,'bayglass',-.03); sheet(m,E_,rect(-.37,.37,.42,1.02),'meshpanel',-.04); fine and bx(m,(0,-.05,1.72),(.86,.05,.07),'meshdark',E_)
+            bx(m,(-u/2,-.03,h/2),(.07,.12,h),'meshpale',E_); bx(m,(0,-.03,0),(u,.10,.07),'satinsteel',E_); return m
         def strips(k):
             m=M(); sheet(m,E_,rect(-u/2,u/2,0,z0),'coatedglass' if k else 'meshpanel',0. if not k else .06); bx(m,(-u/2,-.03,z0/2),(.06 if not k else .16,.12,z0),'satinsteel' if not k else 'meshpale',E_); k or [bx(m,(x,-.02,z0/2),(.05,.05,z0-.4),'meshpale',E_) for x in(-.2,.2)]; bx(m,(0,-.03,z0-.06),(u,.12,.14),'satinsteel',E_); return m
         S.lib['sh-w']=('m',window()); S.lib['sh-p']=('m',strips(0)); S.lib['sh-g']=('m',strips(1)); wn,pn,gl=[],[],[]
@@ -413,12 +413,12 @@ def shopfront(g,W,L,low,fine,r,awn=.3,signs=True,unit=4.4):
     """ground storey of a workshop house: cafes behind glass in thin black frames, plastered walls with one wide window, workshops with the shutter half down. A narrow name board, now and then a plain awning or a steel ledge"""
     n=max(1,int(round(L/unit))); w=L/n; pane(g,W,0,L,0,low,'postdark',y=.30)
     for i in range(n):
-        x=w*(i+.5); k=np.random.default_rng(r.integers(1<<30)); q=k.random(); tr=TRADES_[int(k.integers(5))]; m,ink=INKS[int(k.integers(len(INKS)))]; a,b=x-w/2,x+w/2; wall=('agedplaster','paintslate','ivorypaint','postdark','fawnbrick','paintcream')[int(k.integers(6))]; top=low-.62
+        x=w*(i+.5); k=np.random.default_rng(r.integers(1<<30)); q=k.random(); tr=TRADES_[int(k.integers(5))]; m,ink=INKS[int(k.integers(len(INKS)))]; a,b=x-w/2,x+w/2; wall=('agedplaster','paintslate','ivorypaint','postdark','rosebrick','paintcream')[int(k.integers(6))]; top=low-.62
         if q<.42:
             h=[rect(a+.3,b-.3,.12,top)]; face(g,W,rect(a,b,-.2,low),wall,h,.24); sash(g,W,a+.3,b-.3,.12,top,max(2,int(round((w-.6)/1.15))),2 if k.random()<.5 else 1,fine,mat='coatedglass')
         elif q<.74:
             c=a+w*(.64 if k.random()<.5 else .36); d=b-.95 if c<x else a+.95; c=c if c<x else c; h=[rect(c-w*.25,c+w*.25,.75,top-.05),rect(d-.5,d+.5,.02,2.2)]
-            face(g,W,rect(a,b,-.2,low),wall,h,.22); sash(g,W,c-w*.25,c+w*.25,.75,top-.05,3,2,fine); bx(g,(d,.14,1.1),(1.,.06,2.2),('doorpine','postdark','postgreen','sheetgrey')[int(k.integers(4))],W); bx(g,(c,-.06,.68),(w*.5+.2,.20,.10),'fairface',W)
+            face(g,W,rect(a,b,-.2,low),wall,h,.22); sash(g,W,c-w*.25,c+w*.25,.75,top-.05,3,2,fine); bx(g,(d,.14,1.1),(1.,.06,2.2),('deckwood','postdark','postgreen','sheetgrey')[int(k.integers(4))],W); bx(g,(c,-.06,.68),(w*.5+.2,.20,.10),'fairface',W)
         else:
             z=k.choice([.0,.9,2.1]); h=[rect(a+.25,b-.25,.02,top)]; face(g,W,rect(a,b,-.2,low),wall,h,.16); N=int((top-z)/.16) if fine else 1; z<.1 or pane(g,W,a+.25,b-.25,.02,z,'blackstone',y=.28); [bx(g,(x,.10,z+(top-z)*(j+.5)/N),(w-.5,.05,(top-z)/N*.90),'zincsteel' if i%2 else 'sheetgrey',W) for j in range(N)]
         t=tr[int(k.integers(len(tr)))]; bx(g,(x,-.07,low-.30),(w*.90,.13,.46),m,W); fine and flat(g,W,t,x-(w*.25 if k.random()<.4 else 0),low-.30,.30,ink,y=-.145,t=.14,pitch=1.25)
@@ -474,9 +474,9 @@ def hedgedlawn(rings,lawn=(),path=()):
         shrubs(S,at,fine,7,('boxsprig','boxsprig')); bed=[]
         for q in lawn:
             P=Polygon(q); x0,y0,x1,y1=P.bounds
-            for x,y in r.uniform((x0,y0),(x1,y1),(60,2)):
+            for x,y in r.uniform((x0,y0),(x1,y1),(150,2)):
                 from shapely.geometry import Point
                 P.buffer(-.7).contains(Point(x,y)) and bed.append((x,y,.08,r.uniform(.3,.6),r.uniform(.4,1.1)))
-        shrubs(S,bed[:70 if fine else 40],fine,8,('boxsprig','azaleasprig','sprig','boxsprig')); out.append(S)
+        shrubs(S,bed[:110 if fine else 60],fine,8,('boxsprig','azaleasprig','sprig','boxsprig')); out.append(S)
     return out[0],out[1],[]
 MAKE=dict(warehouserow=warehouserow,archbox=archbox,courtcomplex=courtcomplex,glasstower=glasstower,stationviaduct=stationviaduct,cornercafe=cornercafe,starhouse=starhouse,lanefloor=lanefloor,streetwires=streetwires,streetlamps=streetlamps,lanehouses=lanehouses,roadtrees=roadtrees,hedgedlawn=hedgedlawn)
