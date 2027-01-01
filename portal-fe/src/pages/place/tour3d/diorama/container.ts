@@ -87,7 +87,7 @@ const halfFloat = (h: number) => {
 /** Reads one `.dio.bin` container, written by scripts/diorama/container.mjs. The server marks it as brotli, so the browser has already inflated it. */
 export async function readPack(url: string, signal?: AbortSignal): Promise<Pack> {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`);
+  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`, { cause: response.status });
   return openPack(await response.arrayBuffer());
 }
 export function openPack(buffer: ArrayBuffer): Pack {
