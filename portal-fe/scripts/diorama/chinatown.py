@@ -97,7 +97,7 @@ def plaque(g,fine,x,z,w,h,words,ground,ink,W=E4,d=.34,y=0.,turned=False):
     for V,s in((W,1),(W@BACK,-1)):
         board(g,V@T((s*x,-d/2-(y if s>0 else -y)*-1,z)),words,w,h,ground,ink,'goldpaint',0.,e=min(w/len(words)*.78,h*.66))
 # ---------------------------------------------------------------- street gates
-def _foot(g,fine,x,w,d,h,W,mat='gatered',trim='goldpaint'):
+def _foot(g,fine,x,w,d,h,W,mat='chinared',trim='goldpaint'):
     """plinth under a post: a waisted block with painted corners"""
     bx(g,(x,0,h*.11),(w,d,h*.22),mat,W); bx(g,(x,0,h*.5),(w*.84,d*.84,h*.60),mat,W); bx(g,(x,0,h*.90),(w*.98,d*.96,h*.20),mat,W)
     for V,s in((W,1),(W@BACK,-1)):
@@ -108,21 +108,21 @@ def street_gate():
     X1,X2=3.4,7.75
     def make(g,fine):
         for s in(-1,1):
-            _foot(g,fine,s*X1,1.55,2.1,.92,E4); _foot(g,fine,s*X2,2.15,2.1,.92,E4); bx(g,(s*X1,0,3.85),(.78,.78,5.9),'gatered')
+            _foot(g,fine,s*X1,1.55,2.1,.92,E4); _foot(g,fine,s*X2,2.15,2.1,.92,E4); bx(g,(s*X1,0,3.85),(.78,.78,5.9),'chinared')
             lathe(g,[(.44,.9),(.44,6.25)],14,I['ochrebronze'],c=(s*X2,0,0),cap=False); [dragon(g,post_((s*X2,0),.44,3.58,turn=t),2.6,1.05,.17,'goldpaint',k,8 if fine else 3,.8 if fine else .35,bool(fine)) for k,t in((3,0.),(4,np.pi))]
             # brackets in the corners under the beams
             for a,b,z in((s*X1,-s,5.38),(s*X1,s,5.0),(s*X2,-s,5.0)):
                 P=[(a+b*.39,z),(a+b*1.55,z),(a+b*1.30,z-.28),(a+b*.95,z-.34),(a+b*.70,z-.62),(a+b*.39,z-.78)]; extrude(g,P,.18,I['goldpaint'],rnd=.5)
-            painted(g,fine,*sorted((s*(X1+.39),s*(X2-.35))),5.0,5.74,.44,'yellow','green','curls','green',seed=2); painted(g,fine,*sorted((s*(X1+.39),s*(X2-.35))),5.74,6.24,.30,'gatered','gatered','diaper'); painted(g,fine,*sorted((s*(X1+.20),s*(X2+1.0))),6.24,7.02,.62,'ochrebronze','jadepaint','dragon',seed=5)
-            for x in(4.0,6.35): bx(g,(s*x,0,7.85),(.46,.46,1.7),'gatered')
+            painted(g,fine,*sorted((s*(X1+.39),s*(X2-.35))),5.0,5.74,.44,'yellow','green','curls','green',seed=2); painted(g,fine,*sorted((s*(X1+.39),s*(X2-.35))),5.74,6.24,.30,'chinared','chinared','diaper'); painted(g,fine,*sorted((s*(X1+.20),s*(X2+1.0))),6.24,7.02,.62,'ochrebronze','jadepaint','dragon',seed=5)
+            for x in(4.0,6.35): bx(g,(s*x,0,7.85),(.46,.46,1.7),'chinared')
             bx(g,(s*5.175,0,7.82),(1.9,.16,1.6),'ochrebronze'); [dragon(g,lambda x,z,h,V=V,k=k:plane(V,-.08)(A_(x)+k*s*5.175,A_(z)+7.82,h),.90,.74,.09,'goldpaint',6,7 if fine else 2,.7 if fine else .25,bool(fine)) for V,k in((E4,1),(BACK,-1))]
             painted(g,fine,*sorted((s*3.7,s*6.68)),8.64,9.12,.60,'ochrebronze','blue','dragon',seed=7); tiers(g,fine,s*5.18,9.12,2.5,.5,.55,.50); eaves(g,fine,s*5.18,9.72,4.9,2.35,.80,(1.0,1.0))
             tiers(g,fine,s*2.95,7.84,1.1,.4,.62,.34); eaves(g,fine,s*2.95,8.50,1.85,1.5,.50,(.0,.0),ends=(0,0),beasts=False)
             o=s*7.45; tiers(g,fine,o,7.02,1.3,.4,.72,.42); eaves(g,fine,s*7.95,7.84,2.75,1.9,.62,(.95,0) if s<0 else (0,.95),ends=(1,0) if s<0 else (0,1))
             extrude(g,[(s*X1-.42,6.72),(s*X1+.42,6.72),(s*X1+.42,6.25),(s*X1,5.72),(s*X1-.42,6.25)],.86,I['blue'],rnd=.5)
-        painted(g,fine,-3.02,3.02,5.38,6.10,.50,'ochrebronze','jadepaint','curls','goldpaint'); bx(g,(0,0,6.42),(6.05,.30,.66),'gatered')
+        painted(g,fine,-3.02,3.02,5.38,6.10,.50,'ochrebronze','jadepaint','curls','goldpaint'); bx(g,(0,0,6.42),(6.05,.30,.66),'chinared')
         for i in range(4): x=-2.25+1.5*i; bx(g,(x,0,6.42),(1.40,.36,.56),'navy' if i in(0,3) else 'ochrebronze'); [dragon(g,lambda a,b,h,V=V,k=k:plane(V,-.18)(A_(a)+k*x,A_(b)+6.42,h),.66,.25,.05,'goldpaint',i+1,3 if fine else 0,.5 if fine else .2,False) for V,k in((E4,1),(BACK,-1))]
-        painted(g,fine,-4.05,4.05,6.74,7.80,.72,'yellow','blue','vine',seed=3); [bx(g,(s*1.84,0,8.42),(.46,.46,1.3),'gatered') for s in(-1,1)]; plaque(g,fine,0,8.42,3.0,1.02,'中華街','blue','edgewhite',turned=False)
+        painted(g,fine,-4.05,4.05,6.74,7.80,.72,'yellow','blue','vine',seed=3); [bx(g,(s*1.84,0,8.42),(.46,.46,1.3),'chinared') for s in(-1,1)]; plaque(g,fine,0,8.42,3.0,1.02,'中華街','blue','edgewhite',turned=False)
         painted(g,fine,-2.22,2.22,9.04,9.52,.62,'ochrebronze','blue','dragon',seed=9); tiers(g,fine,0,9.52,4.0,.5,.62,.60); eaves(g,fine,0,10.20,6.4,2.7,.95,(1.15,1.15)); lathe(g,[(.16,0),(.20,.12),(.10,.22),(.20,.38),(.14,.52),(.06,.58),(.13,.70),(0,.84)],10,I['claytile'],c=(0,0,11.22),cap=False)
         for s in(-1,1): w=[(s*1.9,0,11.28),(s*1.5,0,11.50),(s*1.15,0,11.34),(s*.85,0,11.52),(s*.62,0,11.62)]; [rod(g,p,q,r,'claytile',6) for p,q,r in zip(w[:-1],w[1:],(.06,.10,.11,.09))]
     F,N=both(make); return F,N,[pt('ct_gate',0,-.55,8.4),pt('ct_dragonpost',-7.75,-.6,3.6),pt('ct_eaves',3.0,-1.2,11.2),pt('ct_brackets',-5.2,-.8,9.4)]
@@ -140,18 +140,18 @@ def hill_gate():
     X1,X2=2.05,4.95
     def make(g,fine):
         for s in(-1,1):
-            for x,w in((X1,1.25),(X2,1.25)): bx(g,(s*x,0,.50),(w,1.5,1.0),'gatered'); bx(g,(s*x,0,1.03),(w+.10,1.6,.22),'yellow'); bx(g,(s*x,0,1.03),(w+.13,1.63,.08),'gatered'); bx(g,(s*x,0,2.3),(.50,.56,2.4),'gatered'); bx(g,(s*x,0,1.30),(.54,.60,.34),'yellow'); [lathe(g,[(0,-.07),(.30,-.07),(.30,.07),(0,.07)],12,I['gatered'],c=(s*x,t*.86,.42),cap=False) for t in()]
-            for x in(X1,X2): [bx(g,(s*x,t*.82,.34),(.16,.26,.62),'gatered') for t in(-1,1)]
+            for x,w in((X1,1.25),(X2,1.25)): bx(g,(s*x,0,.50),(w,1.5,1.0),'chinared'); bx(g,(s*x,0,1.03),(w+.10,1.6,.22),'yellow'); bx(g,(s*x,0,1.03),(w+.13,1.63,.08),'chinared'); bx(g,(s*x,0,2.3),(.50,.56,2.4),'chinared'); bx(g,(s*x,0,1.30),(.54,.60,.34),'yellow'); [lathe(g,[(0,-.07),(.30,-.07),(.30,.07),(0,.07)],12,I['chinared'],c=(s*x,t*.86,.42),cap=False) for t in()]
+            for x in(X1,X2): [bx(g,(s*x,t*.82,.34),(.16,.26,.62),'chinared') for t in(-1,1)]
             arch(g,fine,s*3.5,2.42,1.14,1.66,3.10,.34); painted(g,fine,*sorted((s*2.28,s*4.72)),3.10,3.52,.42,'red','blue','diaper'); painted(g,fine,*sorted((s*2.20,s*5.15)),3.58,3.92,.52,'yellow','blue','diaper')
             for x,z in((X1,3.66),(X2,3.40)): bx(g,(s*x,0,z),(.44,.66,.44),'yellow'); bx(g,(s*x,0,z),(.34,.69,.34),'green'); [flower(g,V,k*s*x,z,.13,'edgewhite','pink',-.35,5) for V,k in((E4,1),(BACK,-1))] if fine else None
-            for x in(2.62,4.38): bx(g,(s*x,0,4.42),(.28,.34,1.0),'gatered')
+            for x in(2.62,4.38): bx(g,(s*x,0,4.42),(.28,.34,1.0),'chinared')
             bx(g,(s*3.5,0,4.40),(1.48,.18,.94),'yellow')
             for V,k in((E4,1),(BACK,-1)):
                 flower(g,V,k*s*3.5,4.40,.19,'pink','orange',-.09,8); S=plane(V,-.09); rim=A_([(-.66,-.40),(.66,-.40),(.66,.40),(-.66,.40),(-.66,-.40)])+[k*s*3.5,4.40]; ridge(g,S,rim,.05,.03,'jadepaint',3)
                 if fine: curls(g,V,k*s*3.5-.62,k*s*3.5-.22,4.40,.34,-.09,'jadepaint',.4); curls(g,V,k*s*3.5+.22,k*s*3.5+.62,4.40,.34,-.09,'jadepaint',.4)
             painted(g,fine,*sorted((s*2.42,s*4.58)),4.92,5.16,.46,'blue','red','diaper'); tiers(g,fine,s*3.5,5.16,1.9,.4,.62,.52,mat='greendk',n=4); eaves(g,fine,s*3.5,5.80,3.95,2.15,.66,(.72,.72))
             tiers(g,fine,s*1.95,4.34,.95,.3,.46,.28,n=3); eaves(g,fine,s*1.95,4.82,1.30,1.25,.34,(0,0),ends=(0,0),beasts=False); tiers(g,fine,s*5.02,3.96,.95,.3,.50,.34,n=3); eaves(g,fine,s*5.32,4.50,1.75,1.5,.42,(.66,0) if s<0 else (0,.66),ends=(1,0) if s<0 else (0,1))
-        arch(g,fine,0,3.62,1.14,1.66,3.34,.38); painted(g,fine,-1.82,1.82,3.34,3.84,.46,'red','blue','diaper'); painted(g,fine,-2.40,2.40,3.88,4.26,.60,'yellow','blue','diaper'); [bx(g,(s*1.20,0,4.92),(.30,.36,1.32),'gatered') for s in(-1,1)]; plaque(g,fine,0,4.90,1.86,1.06,'善鄰門','yellow','red',turned=True,d=.24)
+        arch(g,fine,0,3.62,1.14,1.66,3.34,.38); painted(g,fine,-1.82,1.82,3.34,3.84,.46,'red','blue','diaper'); painted(g,fine,-2.40,2.40,3.88,4.26,.60,'yellow','blue','diaper'); [bx(g,(s*1.20,0,4.92),(.30,.36,1.32),'chinared') for s in(-1,1)]; plaque(g,fine,0,4.90,1.86,1.06,'善鄰門','yellow','red',turned=True,d=.24)
         painted(g,fine,-1.42,1.42,5.56,5.84,.50,'blue','red','diaper'); tiers(g,fine,0,5.84,2.7,.45,.78,.66,mat='greendk',n=4); eaves(g,fine,0,6.66,5.1,2.6,.80,(.95,.95))
     F,N=both(make); return F,N,[pt('ct_hillgate',0,-.5,4.9),pt('ct_hillarch',0,-.45,3.2),pt('ct_brackets2',0,-1.0,6.2)]
 def dragon_gate():

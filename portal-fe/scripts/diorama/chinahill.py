@@ -48,8 +48,8 @@ def picture(u,half,kind):
     """colours across the risers at the height u of a flight, a picture painted on the stairs"""
     c=half*.33; e=half
     if kind==0:
-        if u<.34: return [(-e,-c*1.15,'yellow'),(-c*1.15,c*1.15,'gatered'),(c*1.15,e,'yellow')]
-        if u<.62: w=c*2.1*(1-.25*((u-.34)/.28)); return [(-e,-w,'mintpaint'),(-w,-w*.72,'postred'),(-w*.72,-w*.30,'yellow'),(-w*.30,w*.30,'greendk'),(w*.30,w*.72,'yellow'),(w*.72,w,'postred'),(w,e,'mintpaint')]
+        if u<.34: return [(-e,-c*1.15,'yellow'),(-c*1.15,c*1.15,'chinared'),(c*1.15,e,'yellow')]
+        if u<.62: w=c*2.1*(1-.25*((u-.34)/.28)); return [(-e,-w,'mintpaint'),(-w,-w*.72,'chinapost'),(-w*.72,-w*.30,'yellow'),(-w*.30,w*.30,'greendk'),(w*.30,w*.72,'yellow'),(w*.72,w,'chinapost'),(w,e,'mintpaint')]
         if u<.72: w=c*2.5; return [(-e,-w,'skypaint'),(-w,w,'orangetile'),(w,e,'skypaint')]
         return [(-e,-c,'skypaint'),(-c,c*.4,'cleanwhite'),(c*.4,e,'skypaint')]
     h=.5+.28*np.sin(3.1*kind); a=-e+2*e*h
@@ -83,21 +83,21 @@ def hillstairs(prof,half=1.75,north=11.5,south=3.6,deep=14.):
     F,N=both(make); i=1 if len(F_)>1 else 0; return F,N,[pt('ct_plazafloor',-3.6,4.2,.05,(0,0,1)),pt('ct_paintstair',0,F_[i][0]+1.5,F_[i][1]+1.1),pt('ct_moonwall',-half-2.3,deep-.1,1.45)]
 def planter(g,fine,c,r=.6):
     """red octagonal flower tub with a gilt pattern"""
-    c=A_(c); lathe(g,[(r*.72,0),(r*.98,r*.55),(r*1.10,r*.80),(r*1.10,r*.95),(r*.92,r*.95),(r*.90,r*.80)],8,I['postred'],c=c,smooth=False); fine and lathe(g,[(r*1.0,r*.58),(r*1.06,r*.66),(r*1.02,r*.70)],8,I['goldpaint'],c=c,smooth=False,cap=False); fine and lathe(g,[(r*.80,r*.10),(r*.84,r*.14),(r*.86,r*.20)],8,I['jadepaint'],c=c,smooth=False,cap=False)
+    c=A_(c); lathe(g,[(r*.72,0),(r*.98,r*.55),(r*1.10,r*.80),(r*1.10,r*.95),(r*.92,r*.95),(r*.90,r*.80)],8,I['chinapost'],c=c,smooth=False); fine and lathe(g,[(r*1.0,r*.58),(r*1.06,r*.66),(r*1.02,r*.70)],8,I['goldpaint'],c=c,smooth=False,cap=False); fine and lathe(g,[(r*.80,r*.10),(r*.84,r*.14),(r*.86,r*.20)],8,I['jadepaint'],c=c,smooth=False,cap=False)
     q=np.random.default_rng(int(abs(c[0]*71+c[1]*13))%999)
     for i in range(22 if fine else 8): a,d=q.uniform(0,6.28),r*.85*q.random()**.5; s=r*(.20 if fine else .32)*q.uniform(.7,1.2); lathe(g,[(0,-s*.5),(s,0),(s*.7,s*.6),(0,s*.9)],6 if fine else 5,I[('petal','pink','postgreen','postgreen','purple')[int(q.integers(5))]],c=c+[d*np.cos(a),d*np.sin(a),r*1.0+r*.28*(1-d/r)],cap=False)
 def globelamp(g,fine,c,h=4.6,turn=0.):
     """red post with two yellow bracket boards and round lamps"""
-    W=T(tuple(c),rz=turn); k=12 if fine else 7; lathe(g,[(.24,0),(.24,.25),(.13,.45),(.11,h-1.1),(.22,h-.95),(.26,h-.72),(.20,h-.50),(.12,h-.42),(.09,h)],k,I['gatered'],c=put_(W,(0,0,0))); fine and [lathe(g,[(.15,z),(.17,z+.03),(.15,z+.06)],k,I['goldpaint'],c=put_(W,(0,0,0)),cap=False) for z in(.5,h-1.2,h-.4)]
+    W=T(tuple(c),rz=turn); k=12 if fine else 7; lathe(g,[(.24,0),(.24,.25),(.13,.45),(.11,h-1.1),(.22,h-.95),(.26,h-.72),(.20,h-.50),(.12,h-.42),(.09,h)],k,I['chinared'],c=put_(W,(0,0,0))); fine and [lathe(g,[(.15,z),(.17,z+.03),(.15,z+.06)],k,I['goldpaint'],c=put_(W,(0,0,0)),cap=False) for z in(.5,h-1.2,h-.4)]
     for s in(-1,1): bx(g,(s*.42,0,h-.05),(.50,.06,.80),'boomyellow',W); fine and [ridge(g,plane(W@T((0,y,0)),0) if y<0 else plane(W@BACK@T((0,-y,0)),0),np.c_[(s if y<0 else -s)*.42+.15*np.sin(np.linspace(0,9,20)),h-.36+np.linspace(0,.62,20)],.03,.012,'blackmetal',3) for y in(-.031,.031)]; rod(g,put_(W,(s*.66,0,h)),put_(W,(s*.92,0,h)),.03,'goldpaint'); lathe(g,[(0,-.24),(.15,-.19),(.24,0),(.15,.19),(0,.24)],k,I['discream'],c=put_(W,(s*1.14,0,h)),cap=False)
 def lamps(rows=()):
     """red street lamps with two hanging lanterns and a basket of flowers. rows: [x, y, ground, turn]"""
     def make(g,fine):
         q=np.random.default_rng(4); k=10 if fine else 6
         for x,y,z,a in rows:
-            W=T((x,y,z),rz=np.radians(a)); h=4.7; lathe(g,[(.17,0),(.17,.5),(.085,.62),(.075,h)],k,I['postred'],c=put_(W,(0,0,0))); fine and [lathe(g,[(.10,zz),(.12,zz+.04),(.10,zz+.08)],k,I['goldpaint'],c=put_(W,(0,0,0)),cap=False) for zz in(.62,1.3,2.9,3.1,h-.35)]
-            for zz,l in((h-.12,1.7),(h+.16,1.15)): bx(g,(0,0,zz),(l,.07,.08),'postred',W)
-            fine and [bx(g,(s*.34,0,h+.02),(.05,.06,.26),'postred',W) for s in(-1,1)]; bx(g,(0,0,h+.28),(.09,.09,.30),'postred',W)
+            W=T((x,y,z),rz=np.radians(a)); h=4.7; lathe(g,[(.17,0),(.17,.5),(.085,.62),(.075,h)],k,I['chinapost'],c=put_(W,(0,0,0))); fine and [lathe(g,[(.10,zz),(.12,zz+.04),(.10,zz+.08)],k,I['goldpaint'],c=put_(W,(0,0,0)),cap=False) for zz in(.62,1.3,2.9,3.1,h-.35)]
+            for zz,l in((h-.12,1.7),(h+.16,1.15)): bx(g,(0,0,zz),(l,.07,.08),'chinapost',W)
+            fine and [bx(g,(s*.34,0,h+.02),(.05,.06,.26),'chinapost',W) for s in(-1,1)]; bx(g,(0,0,h+.28),(.09,.09,.30),'chinapost',W)
             for s in(-1,1):
                 c=put_(W,(s*.74,0,h-.16)); lathe(g,[(.015,0),(.05,-.06),(.24,-.20),(.22,-.24)],6,I['bronze'],c=c,cap=False,smooth=False); lathe(g,[(.16,-.24),(.20,-.62),(.10,-.68),(0,-.70)],6,I['discream'],c=c,cap=False,smooth=False); fine and [rod(g,c+[.17*np.cos(t),.17*np.sin(t),-.22],c+[.21*np.cos(t),.21*np.sin(t),-.63],.012,'bronze',4) for t in np.arange(6)*np.pi/3+.0]
             for i in range(26 if fine else 9): t,d=q.uniform(0,6.28),.46*q.random()**.5; s=(.12 if fine else .20)*q.uniform(.7,1.2); lathe(g,[(0,-s),(s,0),(0,s*.9)],6 if fine else 5,I[('petal','pink','purple','postgreen','postgreen')[int(q.integers(5))]],c=put_(W,(d*np.cos(t),d*np.sin(t),2.45+.30*(1-(d/.5)**2)*q.random()-.18*q.random())),cap=False)
@@ -108,14 +108,14 @@ def picturewall(line,z,h=3.0,pitch=4.4):
     def make(g,fine):
         r=np.random.default_rng(8)
         for i in range(n):
-            a,b=X[i],X[i+1]; d=b-a; L=float(np.hypot(*d)); W=T((*a,min(Z[i],Z[i+1])),rz=np.arctan2(d[1],d[0])); bx(g,(L/2,.16,h/2-.5),(L+.02,.32,h+1.),'postred',W); bx(g,(0,-.03,h/2),(.20,.14,h),'gatered',W); bx(g,(L/2,-.03,.16),(L,.12,.34),'gatered',W); bx(g,(L/2,-.02,h-.12),(L,.10,.22),'greendk',W)
+            a,b=X[i],X[i+1]; d=b-a; L=float(np.hypot(*d)); W=T((*a,min(Z[i],Z[i+1])),rz=np.arctan2(d[1],d[0])); bx(g,(L/2,.16,h/2-.5),(L+.02,.32,h+1.),'chinapost',W); bx(g,(0,-.03,h/2),(.20,.14,h),'chinared',W); bx(g,(L/2,-.03,.16),(L,.12,.34),'chinared',W); bx(g,(L/2,-.02,h-.12),(L,.10,.22),'greendk',W)
             for c0 in(.27,.73):
                 for k,zc in enumerate((.98,2.14)):
                     w,hh=L*.40,1.0; x=L*c0; q=lambda u0,u1,v0,v1,m,e:quad(g,put_(W,[(x+w*u0,-e,zc+hh*v0),(x+w*u1,-e,zc+hh*v0),(x+w*u1,-e,zc+hh*v1),(x+w*u0,-e,zc+hh*v1)]),m,rnd=r.random()); q(-.5,.5,-.5,.5,'edgewhite',.006)
                     if not fine: q(-.48,.30,-.46,.46,('slateblue','skypaint','jadepaint','ochrerender')[int(r.integers(4))],.012); continue
                     sky,hill,low=[('skypaint','jadepaint','postgreen'),('discream','slate','brickred'),('mintpaint','greendk','jadepaint'),('ochrerender','brickred','plank'),('skypaint','slate','postgreen')][int(r.integers(5))]; q(-.48,.28,-.46,.46,sky,.010); f=r.uniform(-.3,.1); H_=[(-.48,-.1),(f-.12,.10+.25*r.random()),(f+.05,.02),(f+.2,.18+.2*r.random()),(.28,-.05)]
                     g.add(put_(W,[(x+w*u,-.014,zc+hh*v) for u,v in[(-.48,-.46),(.28,-.46)]+H_[::-1]]),[[0,1,2,3,4,5,6]],None,I[hill],r.random()); q(-.48,.28,-.46,-.16-.1*r.random(),low,.018)
-                    for j in range(int(r.integers(1,4))): u=r.uniform(-.38,.18); v=r.uniform(.24,.5); m=('gatered','edgewhite','blue','yellow','blackmetal')[int(r.integers(5))]; g.add(put_(W,[(x+w*(u+a_),-.022,zc+hh*(-.42+v*b_)) for a_,b_ in((-.055,0),(.055,0),(.035,.62),(0,.72),(-.035,.62))]),[[0,1,2,3,4]],None,I[m],.5); flower(g,W,x+w*u,zc+hh*(-.42+v*.86),.045*hh,'discream','discream',-.024,5)
+                    for j in range(int(r.integers(1,4))): u=r.uniform(-.38,.18); v=r.uniform(.24,.5); m=('chinared','edgewhite','blue','yellow','blackmetal')[int(r.integers(5))]; g.add(put_(W,[(x+w*(u+a_),-.022,zc+hh*(-.42+v*b_)) for a_,b_ in((-.055,0),(.055,0),(.035,.62),(0,.72),(-.035,.62))]),[[0,1,2,3,4]],None,I[m],.5); flower(g,W,x+w*u,zc+hh*(-.42+v*.86),.045*hh,'discream','discream',-.024,5)
                     [bx(g,(x+w*(.34+.05*j),-.008,zc+hh*.04),(.014,.006,hh*.66),'blackmetal',W) for j in range(3)]
             eaves(g,fine,L/2,h+.02,L+.06,1.25,.42,(0,0),'orangetile',.9,y=.16,W=W,under='greendk',beasts=False,disc='goldpaint',ends=(i==0,i==n-1))
     F,N=both(make); m=n//2; d=X[m+1]-X[m]; d=d/np.hypot(*d); c=(X[m]+X[m+1])/2; return F,N,[pt('ct_picturewall',c[0]+d[1]*.1,c[1]-d[0]*.1,Z[m]+1.6,(d[1],-d[0],0))]
