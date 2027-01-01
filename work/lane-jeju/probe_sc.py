@@ -1,0 +1,3 @@
+import sys,json,numpy as np; import place as PL, land
+d=json.load(open(f'{PL.MAPS}/tour-126730.json')); R=1100.; o=d['origin']; rl=land.Relief(o['lat'],o['lon'],R); print('z0',rl.z0)
+for n,x,y in [('origin',0,0),('overlook',715.7,-382.3),('river loop',300,-550),('mud',0,-300),('reed near',545,-485),('reed bed',250,700),('bank',240,-50),('field W',-600,300),('field N',800,800),('yongsan',682.9,52.6),('eco',-170,1010),('obs',-198,1029),('S edge',0,-1099),('sea far',-400,-1550),('deck hill end',690,173),('east foot',860,560),('bridgeW',25,869),('bridgeE',183,814),('river N',160,1090),('W beyond',-1500,-900)]: print(n,round(float(rl.at(x,y)),2),'raw',round(float(rl.raw(np.array([x]),np.array([y]))[0]),2))

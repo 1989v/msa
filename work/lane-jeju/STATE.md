@@ -10,3 +10,7 @@
 - zsh 는 변수를 쪼개지 않는다. 사진 일감을 변수에 담으면 한 덩어리로 넘어가 실패한다.
 - 타입 검사는 `npx tsc -b --noEmit`. `-p .` 는 파일을 읽지 않아 늘 통과한다. 이 체크아웃에는 `tech/generated`, `seo/generated` 가 없어 그 오류만 나온다.
 - 사진의 잎 색에 맞출 때는 같은 범위의 평균색을 잰다. 눈으로 식히면 청록까지 간다.
+- 순천만 진행: 지도 중심을 (34.876474, 127.511452), 반지름 1100 으로 옮겼다(`sites.json`, `public/dioramas/tours/tour-126730.json`). 커밋 전에 `license-data.py` 를 돌려 `points.json`·`index.json` 을 다시 쓰고 `--check` 한다.
+  - 만드는 함수 `reedbay.py`, 배치를 쓰는 스크립트 `gen_sc.py`(landmarks.json 의 `suncheon-*` 중 hills·beds 를 뺀 것과 sites 파일), 섬은 `isl_sc.py`, 셰이더 조각 `shader_sc.glsl`, 굽지 않는 미리보기 `pv.py`, 사진 일감 `sc_jobs.txt`
+  - 새 재질 7개(목록 맨 끝): reedcard, reedleaf, reedtop, reededge, tidemud, siltwater, glasswort. KIND 42 의 11~16, KIND 25 의 2
+  - 아직: 첫 굽기, parts.json 이름(reedbed, tidalflat, tidalriver, reedisland, boardwalk, reedstalk, mujinbridge, yongsanlookout, tourboat), README 표 한 줄, 천문대·생태관, 칠면초 밭
