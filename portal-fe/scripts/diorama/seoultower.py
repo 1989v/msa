@@ -8,7 +8,7 @@ from masonry import quad,bump
 from steam import tube
 from museumgrounds import turn
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); CLAD,FIN,WHITE,RED,GREEN,STEEL='stonepanel','precast','cleanwhite','postred','frame','tubegrey'
+E4=np.eye(4); CLAD,FIN,WHITE,RED,GREEN,STEEL='stonepanel','stonepanel','cleanwhite','postred','frame','tubegrey'
 BAYS=48; LOW,UP=11.95,9.27           # radius of the two drums of floors
 at=lambda r,a,z:np.array([r*np.cos(np.radians(a)),r*np.sin(np.radians(a)),z]); spin=lambda a:np.radians(a)+np.pi/2     # azimuth a: degrees from x towards y; spin turns a part whose front is -Y to look outward
 def bar(g,a,b,w,mat,n=4):
@@ -28,8 +28,8 @@ def bay(R,bands,wins,fin,lite,pipe=()):
         for s in(-1,1): bump(m,E4,s*(h-.24)-.035,s*(h-.24)+.035,z0,z1,.05,'postdark',y+d,cap=False)
         bump(m,E4,-h,h,z0,z0+.06,.05,'postdark',y+d); bump(m,E4,-h,h,z1-.06,z1,.05,'postdark',y+d)
     a,b=fin; w=.17; bump(m,E4,-h-w,-h+w,a,b,.07,CLAD,y)
-    if lite: bump(m,E4,-h-.05,-h+.09,a,b,.34,FIN,y)
-    else: bump(m,E4,-h-.045,-h+.085,a-.15,b+.1,.36,FIN,y); bump(m,E4,-h-.13,-h-.05,a,b,.16,'postdark',y,cap=False); [tube(m,[(-h*1.04,y-.46,z),(h*1.04,y-.46,z)],.032,STEEL,5,cap=False) for z in pipe]
+    if lite: bump(m,E4,-h-.05,-h+.09,a,b,.17,FIN,y)
+    else: bump(m,E4,-h-.045,-h+.085,a-.15,b+.1,.19,FIN,y); bump(m,E4,-h-.10,-h-.05,a,b,.09,'postdark',y,cap=False); [tube(m,[(-h*1.04,y-.27,z),(h*1.04,y-.27,z)],.032,STEEL,5,cap=False) for z in pipe]
     return m
 def lamp():
     m=M(); box(m,(0,-.28,0),(.42,.46,.20),0,I['postdark'],rnd=.5); box(m,(0,-.28,.12),(.46,.50,.05),0,I['cleanwhite'],rnd=.5); box(m,(0,-.02,-.05),(.16,.16,.2),0,I['postdark'],rnd=.5); return m
@@ -62,7 +62,8 @@ def fan(S,name,n,a0=0.,a1=360.,skip=None,z=0.):
 # ---------------------------------------------------------------- shaft and floors
 def _shaft(g,lite):
     R=np.random.default_rng(5); r=lambda z:np.interp(z,(20,55,92,99),(4.32,4.20,4.10,4.10)); Z=np.linspace(21.,98.3,9 if lite else 65); n=24 if lite else 44
-    for a,b in zip(Z[:-1],Z[1:]): turn(g,[(r(a),a),(r(b),b-.03),(r(b)-.022,b-.03),(r(b)-.022,b)] if not lite else [(r(a),a),(r(b),b)],n,WHITE,rnd=float(R.uniform(.44,.56)) if not lite else .5)
+    turn(g,[(r(z),z) for z in Z[::1 if lite else 8]],n,WHITE,rnd=.5)
+    for z in(() if lite else Z[1:-1]): turn(g,[(r(z)+.008,z-.022),(r(z)+.008,z+.022)],n,'sheetgrey',rnd=float(R.uniform(.35,.65)))      # joints between the lifts of concrete
     turn(g,[(4.1,98.3),(4.14,99.),(4.84,100.45),(4.88,100.85),(4.6,100.9)],n,WHITE)
 def _under(g,lite):
     """open steel cone below the lowest floor: dark inside, with its ribs and rings showing"""
@@ -80,7 +81,7 @@ def _floors(S,g,lite):
     for i in range(BAYS):
         a=360*(i+.5)/BAYS; S.put('towerbay'+('b' if 150<a<296 else 'ac'[i%5==2]),T(rz=spin(a))); S.put('towertop'+('b' if 20<a<58 and i%8!=5 or 205<a<250 else 'a'),T(rz=spin(a)))
     k=32 if lite else 96
-    turn(g,[(12.02,102.85),(12.14,102.9),(12.14,103.08),(11.9,103.1)],k,FIN); turn(g,[(11.98,114.5),(12.06,114.55),(12.06,114.78),(11.55,114.78),(11.55,113.6)],k,WHITE); turn(g,[(11.6,113.62),(9.2,113.62)],k//2,'seamgrey')
+    turn(g,[(12.02,102.85),(12.14,102.9),(12.14,103.08),(11.9,103.1)],k,FIN); turn(g,[(11.98,114.5),(12.06,114.55),(12.06,114.78),(11.55,114.78),(11.55,114.2)],k,WHITE); turn(g,[(11.6,114.22),(9.2,114.22)],k//2,'seamgrey')
     for i in range(24):       # beams across the open roof of the lower drum
         a=15*i+4; d=at(1,a,0); p,q=d*9.3+[0,0,114.5],d*11.6+[0,0,114.5]; bar(g,p,q,.17,WHITE,4)
     # roof of the upper drum: dark eave, pale rim in two steps, green floor behind a glass rail
@@ -101,7 +102,7 @@ def _floors(S,g,lite):
     R=np.random.default_rng(11); S.lib['relaydish']=('m',dish()); S.lib['relaydishs']=('m',dish(.42))
     for a,r,z,k_ in((84,7.9,130.1,'s'),(97,7.9,129.5,''),(108,7.8,131.0,''),(-14,8.0,129.6,''),(-24,7.9,130.4,'s'),(-36,7.9,129.4,''),(30,9.0,125.3,''),(62,9.0,125.2,''),(128,8.9,125.3,''),(-48,9.,125.3,''),(-95,9.,125.3,''),(200,7.9,129.6,''),(215,7.9,130.5,''),(240,9.,125.3,''),(275,7.9,129.8,'s'),(165,9.,125.3,''),(-70,12.0,115.9,''),(104,12.1,116.,''),(112,12.0,115.5,'s'),(180,12.,115.8,''),(245,12.,115.8,''),(300,12.,115.6,'s')): S.put('relaydish'+k_,T((*at(r,a,0)[:2],z),rz=spin(a+R.uniform(-14,14))))
     for i in range(34):       # cabinets and air units between the beams
-        a=R.uniform(0,360); r=R.uniform(10.,11.0); w,d,h=R.uniform(.7,1.25),R.uniform(.55,.8),R.uniform(.7,1.3); box(g,(0,-r,113.62+h/2),(w,d,h),0,I[('cleanwhite','sheetgrey','beigepaint')[i%3]],T=T(rz=spin(a)),rnd=.5); i%2 and box(g,(0,-r-d/2-.02,113.62+h*.55),(w*.7,.04,h*.6),0,I['seamgrey'],T=T(rz=spin(a)),rnd=.5)
+        a=R.uniform(0,360); r=R.uniform(10.,11.0); w,d,h=R.uniform(.7,1.25),R.uniform(.55,.8),R.uniform(.7,1.3); box(g,(0,-r,114.22+h/2),(w,d,h),0,I[('cleanwhite','sheetgrey','beigepaint')[i%3]],T=T(rz=spin(a)),rnd=.5); i%2 and box(g,(0,-r-d/2-.02,114.22+h*.55),(w*.7,.04,h*.6),0,I['seamgrey'],T=T(rz=spin(a)),rnd=.5)
     for i in range(10): a=36*i+12; box(g,(0,-R.uniform(7.9,8.7),124.1+.4),(R.uniform(.5,1.1),.6,.8),0,I[('tubegrey','cleanwhite','blackmetal')[i%3]],T=T(rz=spin(a)),rnd=.5)
     S.lib['climbframe']=('m',cage(12.6)); S.lib['climbframes']=('m',cage(9.9)); S.put('climbframe',T((*at(LOW+.38,72,0)[:2],102.6),rz=spin(72))); S.put('climbframes',T((*at(UP+.38,-11,0)[:2],114.),rz=spin(-11)))
 # ---------------------------------------------------------------- aerial mast

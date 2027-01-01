@@ -3,7 +3,7 @@ Makers follow landmarks.py: local axes front = -Y, x right, z up, metres; z is t
 import numpy as np, hanok as H
 from kit import *
 from parts import I
-from masonry import quad,bump
+from masonry import quad,bump,poly
 from steam import tube
 from square import deck
 from tilemuseum import side
@@ -154,25 +154,26 @@ def wallface_(g,W,L,z0,z1,lite):
     n=max(1,int(L/3.2)); wallface(g,W,0,L,z0,z1-.36,'stonepanel',-.02,[((i+.5)*L/n-.8,z1-2.5,1.6,1.25) for i in range(n)],lite)
 def relay(): return _relay(True),_relay(False),[pt('relaymast',3.,-3.,46.,(.6,-.8,0))]
 # ---------------------------------------------------------------- beacon mounds
+FIRE=(1.24,2.42)      # opening for the fire
 def _mound(lite,seed=1):
     """chimney of dark split blocks laid in pale mortar, with an opening for the fire on one side"""
-    R=np.random.default_rng(seed); m=M(); Z=[0,.8,1.7,2.5,3.1,3.4]; Q=[1.36,1.33,1.19,.97,.77,.66]; r=lambda z:float(np.interp(z,Z,Q)); k=12 if lite else 26
-    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.66,3.48),(.40,3.48),(.38,2.9)],k,'umberbrick' if lite else 'concrete'); turn(m,[(.40,2.95),(.02,2.95)],10,'dark')
+    R=np.random.default_rng(seed); m=M(); Z=[0,.8,1.7,2.4,2.9,3.2,3.4]; Q=[1.36,1.33,1.20,1.01,.84,.72,.58]; r=lambda z:float(np.interp(z,Z,Q)); k=12 if lite else 26
+    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.52,3.48),(.36,3.48),(.34,2.9)],k,'umberbrick' if lite else 'concrete'); turn(m,[(.36,2.95),(.02,2.95)],10,'dark')
     if lite: return m
-    h=3.4/18
-    for i in range(18):
-        z=h*i; rr=r(z+h/2); n=max(8,int(2*np.pi*rr/.56)); o=R.uniform(0,1)
+    N_=22; h=3.4/N_
+    for i in range(N_):
+        z=h*i; rr=r(z+h/2); n=max(8,int(2*np.pi*rr/.60)); o=R.uniform(0,1)
         for j in range(n):
             a0=(j+o*.5+.5*(i%2))*2*np.pi/n; lo,hi=a0+.045/rr,a0+2*np.pi/n-.045/rr
-            if 1.1<z+h/2<2.2:       # the courses stop at the sides of the opening
+            if FIRE[0]<z+h/2<FIRE[1]:       # the courses stop at the sides of the opening
                 e=.25/rr; c=1.5*np.pi; turn_=2*np.pi*round((c-(lo+hi)/2)/(2*np.pi)); lo,hi=lo+turn_,hi+turn_
                 if lo>c-e and hi<c+e: continue
                 if lo<c-e<hi: hi=c-e
                 elif lo<c+e<hi: lo=c+e
                 if hi-lo<.05/rr: continue
             a=np.array([lo,(lo+hi)/2,hi]); p=R.uniform(.035,.075,3)+[0,.02,0]; P0=[(r(z+.02)*np.cos(t),r(z+.02)*np.sin(t),z+.022) for t in a]; P1=[(r(z+h-.02)*np.cos(t),r(z+h-.02)*np.sin(t),z+h-.022) for t in a]; M0=[((rr+q)*np.cos(t),(rr+q)*np.sin(t),z+h/2+R.normal()*.012) for t,q in zip(a,p)]
-            V=np.array(P0+M0+P1); m.add(V,[[0,1,4,3],[1,2,5,4],[3,4,7,6],[4,5,8,7],[0,3,6],[2,8,5]],None,I[('tidestone','umberbrick','darkgranite')[R.integers(3)]],float(R.uniform(.25,.75)))
-    W=T((0,0,0)); y=-1.06; quad(m,W,(-.22,y-.24,1.12),(.22,y-.24,1.12),(.22,y+.02,2.2),(-.22,y+.02,2.2),'dark'); [quad(m,W,(x,y-.24,1.12),(x,y+.4,1.12),(x,y+.4,2.2),(x,y+.02,2.2),'dark') for x in(-.22,.22)]
+            V=np.array(P0+M0+P1); m.add(V,[[0,1,4,3],[1,2,5,4],[3,4,7,6],[4,5,8,7],[0,3,6],[2,8,5]],None,I[('tidestone','lavastone','tidestone')[R.integers(3)]],float(R.uniform(.25,.75)))
+    Y=[(-r(v)-.012,v) for v in np.linspace(FIRE[0],FIRE[1],6)]; [quad(m,E4,(-.235,a,u),(.235,a,u),(.235,b,v),(-.235,b,v),'dark') for (a,u),(b,v) in zip(Y,Y[1:])]
     return m
 def _beacons(lite,l=18.6,d=5.2,front=1.15,back=3.9):
     """platform of field stone that stands low towards the path and high over the slope behind it"""
@@ -198,6 +199,27 @@ def _beacons(lite,l=18.6,d=5.2,front=1.15,back=3.9):
     S.lib['beaconfence']=('m',F); [S.put('beaconfence',T((-e-.4+w*i,-d/2-1.7,0))) for i in range(10)]; [S.put('beaconfence',T((x,-d/2-1.7,0),rz=np.pi/2,s=(.89,1,1))) for x in(-e-.4,-e-.4+19.)]
     return S
 def beacons(**k): return _beacons(True,**k),_beacons(False,**k),[pt('beaconmound',.35-3.62,-1.2,3.3)]
+# ---------------------------------------------------------------- eight-sided pavilion
+def pavilion(spec):
+    """open pavilion with eight columns: the hips of the roof are plastered white over the top, carved boards hang under the beams"""
+    import landmarks as L
+    plain=H.ridge_cap
+    def plastered(g,path,w,h,mat):
+        plain(g,path,w,h,mat); path=np.asarray(path,float); t=np.gradient(path,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; s=np.cross(t,(0,0,1)); s/=np.linalg.norm(s,axis=1)[:,None]
+        grid(g,np.stack([path+s*w*a+[0,0,h+b] for a,b in((-.53,-.05),(-.50,.07),(-.26,.15),(.26,.15),(.50,.07),(.53,-.05))],1),I['edgewhite'],smooth=False)
+    H.ridge_cap=plastered
+    try: F,N,P=L.hall(spec)
+    finally: H.ridge_cap=plain
+    g=N.g('carving'); co,a,top=4.30,1.60,3.44       # distance of the beams from the centre, half a bay, underside of the beam
+    U=np.linspace(-a,a,25); low=lambda u:top-.24-.05*np.cos(u/a*np.pi*5)-.62*max(0.,(abs(u)/a-.80)/.20)**1.5
+    leg=[(a,top-.3),(a,1.95),(a-.07,1.86),(a-.15,2.02),(a-.12,2.35),(a-.22,2.55),(a-.16,2.85),(a-.30,3.02)]
+    for k in range(8):
+        for W,o in((T(rz=k*np.pi/4),-co),(T(rz=k*np.pi/4+np.pi),co)):
+            for y,mat,e in((o-.03,'edgewhite',0.),(o-.042,'tealpaint',.035)):
+                [quad(g,W,(p,y,low(p)+e),(q,y,low(q)+e),(q,y,top),(p,y,top),mat,.5) for p,q in zip(U,U[1:])]
+                for sx in(-1,1): Q=[(sx*(u-(e if u>a-.01 else -e*.8)),v+(e if v<1.9 else 0)) for u,v in leg]; poly(g,W,Q if sx<0 else Q[::-1],y,mat)
+            [poly(g,W,[(u+.05*np.cos(t),top-.15+.05*np.sin(t)) for t in np.linspace(0,2*np.pi,9)[:-1]],o-.055,m_) for u,m_ in zip(np.linspace(-a*.72,a*.72,7),('bloomr','goldpaint')*4)]
+    return F,N,P
 # ---------------------------------------------------------------- upper station of the cable car
 def _station(lite):
     """terrace with a planter on the ridge, the white hall behind it and the landings that step down the slope towards +x"""
@@ -245,4 +267,4 @@ def gondola(S):
         for s in(-1,1): box(m,(x*.985,s*w/2*.985,1.45),(.12,.08,1.15),0,I[PALE],rnd=.5)
     bar(m,(0,0,2.3),(0,0,3.9),.16,'sheetgrey',4); box(m,(0,0,3.95),(1.9,.3,.28),0,I['postdark'],rnd=.5); S.lib['gondola']=('m',m)
 def station(): return _station(True),_station(False),[pt('cablestation',5.2,16.,17.4,(1.,0,0))]
-MAKE={'towerplaza':plaza,'relaymast':relay,'beaconmounds':beacons,'namsancablecar':station}
+MAKE={'namsanpavilion':pavilion,'towerplaza':plaza,'relaymast':relay,'beaconmounds':beacons,'namsancablecar':station}

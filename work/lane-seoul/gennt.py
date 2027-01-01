@@ -74,7 +74,7 @@ def e_(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"
 K=dict(clear=False); pc=np.array(BLD['way/1555991263'].centroid.coords[0]); mc=L((-38.,11.1))
 ENT=[e_("namsan-tower","남산서울타워","seoultower",r=32,note="탑의 높이와 지름, 층의 자리는 항공 사진 한 장과 전망대 사진의 시점을 풀어 읽었다. 2025년에 걷어낸 탑신의 안테나 받침은 만들지 않았다"),e_("namsan-podium","","towerpodium",r=50,skip=["relation/16474080"],note="남쪽과 서쪽 면은 멀리서 찍은 사진 한 장으로 어림했다",**K),e_("namsan-plaza","","towerplaza",r=70,**K),
  e_("namsan-mast","","relaymast",p=mc,turn=-16.5,r=32,skip=["way/238866254","way/1214950318"],**K),
- e_("namsan-palgak","남산 팔각정","hall",{"spec":{"w":8.6,"d":8.6,"nx":1,"ny":1,"sides":8,"roof":"moim","steps":0,"col":3.3,"base":.42,"over":2.1,"front":"O","ridge":"white"}},p=pc,z=14.8,turn=90,skip=["way/1555991263"]),
+ e_("namsan-palgak","남산 팔각정","namsanpavilion",{"spec":{"w":8.6,"d":8.6,"nx":1,"ny":1,"sides":8,"roof":"moim","steps":0,"col":3.3,"base":.42,"over":2.1,"front":"O","ridge":"white"}},p=pc,z=14.8,turn=90,skip=["way/1555991263"]),
  e_("namsan-beacon","목멱산 봉수대","beaconmounds",p=bc,z=PATH,turn=BA,r=13,skip=["way/378371654"]),
  e_("namsan-cablecar","남산케이블카","namsancablecar",p=CO,turn=CA,r=34,skip=["way/304260844","way/468254355"],**K)]
 f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "namsan-tower"' in l); T=[l for l in T if '"id": "namsan-' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))
