@@ -45,26 +45,26 @@ def capelight(h=17.):
     for i in range(4): sides(g,octo(flat(3.72-.36*i)*k),(-.8 if i==0 else .325*i)*k,.325*(i+1)*k,'concrete','concrete',rnd=.62+.05*i)
     for i in range(4): y=-(3.72-.36*i)*k; box(g,(0,y+.17,.325*(i+1)*k+.012),(1.75,.38,.024),0,I['green'],.7); box(g,(0,y-.012,.325*(i+.5)*k),(1.75,.024,.325*k),0,I['green'],.55)
     R=[(1.98,1.3),(1.98,1.72),(1.90,1.80),(1.86,1.80),(1.86,10.62),(1.93,10.66),(1.93,11.02),(2.04,11.06),(2.04,11.24),(2.16,11.30),(2.16,11.52)]; lathe(g,[(flat(r)*k,z*k) for r,z in R],8,I['cleanwhite'],rot=e,smooth=False,rnd=.55)
-    turned(g,[(r*k,z*k) for r,z in((2.00,11.46),(2.36,11.52),(2.52,11.60),(2.62,11.72),(2.98,11.80),(3.30,11.98),(3.48,12.22),(3.55,12.50),(3.56,12.62))],'cleanwhite',44,rnd=.42); turned(g,[(r*k,z*k) for r,z in((3.60,12.62),(3.60,12.72),(3.52,12.74),(3.52,13.72),(3.58,13.74),(3.58,13.86))],'cleanwhite',44,rnd=.6); turned(g,[(r*k,z*k) for r,z in((3.56,12.62),(3.60,12.62))],'cleanwhite',44,rnd=.3); turned(g,[(r*k,z*k) for r,z in((3.58,13.86),(3.36,13.86),(3.36,12.95),(1.5,12.96))],'cleanwhite',44,rnd=.55)
+    turned(g,[(r*k,z*k) for r,z in((2.04,11.46),(2.16,11.60),(2.34,11.70),(2.46,11.74),(2.52,11.86),(2.86,12.02),(3.16,12.20),(3.38,12.38),(3.52,12.54),(3.56,12.62))],'cleanwhite',44,rnd=.42); turned(g,[(r*k,z*k) for r,z in((3.60,12.62),(3.60,12.72),(3.52,12.74),(3.52,13.72),(3.58,13.74),(3.58,13.86))],'cleanwhite',44,rnd=.6); turned(g,[(r*k,z*k) for r,z in((3.56,12.62),(3.60,12.62))],'cleanwhite',44,rnd=.3); turned(g,[(r*k,z*k) for r,z in((3.58,13.86),(3.36,13.86),(3.36,12.95),(1.5,12.96))],'cleanwhite',44,rnd=.55)
     for i in range(20): a=(i+.5)*np.pi/10; extrude(g,np.array([(0,0),(.05,0),(.24,.56),(0,.56)])*k,.26*k,I['cleanwhite'],T=frame((np.cos(a)*3.50*k,np.sin(a)*3.50*k,13.0*k),(np.cos(a),np.sin(a),0),(0,0,1),(np.sin(a),-np.cos(a),0)),rnd=.6)
     a=np.linspace(0,2*np.pi,41); [tube(g,np.c_[np.cos(a)*3.46*k,np.sin(a)*3.46*k,np.full(41,z*k)],r,'copper',6,rnd=.4) for z,r in((14.32,.035),(14.08,.022))]; [rod(g,(np.cos(t)*3.46*k,np.sin(t)*3.46*k,13.8*k),(np.cos(t)*3.46*k,np.sin(t)*3.46*k,14.32*k),.026,'copper',5) for t in a[:-1:2]]
     # lantern
     lathe(g,[(flat(1.74)*k,12.9*k),(flat(1.74)*k,13.62*k),(flat(1.80)*k,13.64*k),(flat(1.80)*k,13.74*k)],8,I['cleanwhite'],rot=e,smooth=False,rnd=.5); lathe(g,[(flat(1.66)*k,13.7*k),(flat(1.66)*k,15.22*k)],8,I['glass'],rot=e,smooth=False,rnd=.3); q=octo(flat(1.70)*k)
-    for a_,b in zip(q,np.roll(q,-1,0)): box(g,(*a_,14.45*k),(.13,.13,1.6*k),0,I['stucco'],.6,T=None); m=(a_+b)/2; box(g,(*m,14.45*k),(.05,.05,1.5*k),0,I['blackmetal'],.5)
-    lathe(g,[(flat(1.76)*k,15.08*k),(flat(1.76)*k,15.36*k)],8,I['stucco'],rot=e,smooth=False,rnd=.5)
+    for a_,b in zip(q,np.roll(q,-1,0)): box(g,(*a_,14.45*k),(.11,.11,1.6*k),0,I['brownsteel'],.6,T=None); d=b-a_; L=np.linalg.norm(d); W=T((*((a_+b)/2),0),rz=np.arctan2(d[1],d[0])); [box(g,(0,0,z*k),(L,.09,.07),0,I['brownsteel'],.6,T=W) for z in(13.78,15.12)]; [box(g,(u*L,-.0,14.44*k),(.34*L/2,.02,1.3*k),0,I['frostglass'],.8,T=W) for u in(-.34,.34)]
+    lathe(g,[(flat(1.76)*k,15.08*k),(flat(1.76)*k,15.36*k)],8,I['cleanwhite'],rot=e,smooth=False,rnd=.5)
     # roof: eight hollow slopes laid with tiles, a ridge on every hip
-    r0,r1,z0,z1=2.42*k,.20*k,15.22*k,16.42*k; rise=lambda v:z0+(z1-z0)*(.62*v+.38*np.maximum(v,0)**2.2); af=lambda v:r0*(1-v)+r1*v; tn=np.tan(np.pi/8)
-    def at(u,v): x=af(v)*tn*u; return np.array([x,-af(v),rise(v)+.13*k*abs(u)**3*(1-v)**2])
+    r0,r1,z0,z1=2.36*k,.24*k,15.24*k,16.16*k; rise=lambda v:z0+(z1-z0)*(.80*v+.20*np.maximum(v,0)**2.); af=lambda v:r0*(1-v)+r1*v; tn=np.tan(np.pi/8)
+    def at(u,v): x=af(v)*tn*u; return np.array([x,-af(v),rise(v)+.05*k*abs(u)**3*(1-v)**2])
     U,V=np.linspace(-1,1,9),np.linspace(0,1,7)
     for i in range(8):
-        W=T(rz=i*np.pi/4); m=M(); P=np.array([[at(u,v) for u in U] for v in V]); grid(m,P,I['tilecj'],smooth=True,rnd=.4,flip=True); E=P[0]; grid(m,np.stack([E-[0,-.04,.13*k],E]),I['tilej'],smooth=False,rnd=.3,flip=True); L=E.copy(); L[:,2]-=.13*k; L[:,1]+=.04; O=np.array([[x*.70,-1.76*k,15.34*k] for x in L[:,0]]); grid(m,np.stack([L,O]),I['stucco'],smooth=False,rnd=.45,flip=False)
+        W=T(rz=i*np.pi/4); m=M(); P=np.array([[at(u,v) for u in U] for v in V]); grid(m,P,I['tilej'],smooth=True,rnd=.9,flip=True); E=P[0]; grid(m,np.stack([E-[0,-.03,.22*k],E]),I['tilej'],smooth=False,rnd=.3,flip=True); L=E.copy(); L[:,2]-=.22*k; L[:,1]+=.03; O=np.array([[x*.72,-1.74*k,15.20*k] for x in L[:,0]]); grid(m,np.stack([L,O]),I['cleanwhite'],smooth=False,rnd=.45,flip=False)
         w=af(0)*tn; n=9
         for j in range(n):   # a row of round tiles runs up the slope until it meets a hip
             x=(j-(n-1)/2)/(n/2)*w; ve=min(1.,(r0-abs(x)/tn)/(r0-r1))-.03; vs=np.linspace(0,ve,6 if ve>.5 else 4); C=np.array([at(x/(af(v)*tn),v)+[0,0,.035] for v in vs]); C[0,1]-=.05; tube(m,C,.062*k,'tilej',6,rnd=.35+.05*(j%3)); a=np.arange(8)*np.pi/4; m.add(np.c_[x+np.cos(a)*.075,np.full(8,C[0,1]-.004),C[0,2]+np.sin(a)*.075],[list(range(8))],None,I['tilej'],.7)
-        C=np.array([at(1,v)+[0,0,.07] for v in np.linspace(-.02,1,9)]); C[0]=at(1,0)+[.05,-.10,.20]; sweep(m,[(-.10,-.08),(.10,-.08),(.10,.06),(.05,.13),(-.05,.13),(-.10,.06)],C,I['tilej'],rnd=.42)
-        for v,s in((.02,.15),(.52,.13)): c=at(1,v)+[0,0,.20]; d=np.array([np.sin(np.pi/8),-np.cos(np.pi/8),0]); branch(m,[c-d*.10,c+d*.10+[0,0,.08],c+d*.17+[0,0,.27]],[s*.62,s*.55,s*.12],6,'tilej')
+        C=np.array([at(1,v)+[0,0,.07] for v in np.linspace(-.02,1,9)]); C[0]=at(1,0)+[.05,-.10,.17]; sweep(m,[(-.12,-.10),(.12,-.10),(.12,.08),(.07,.17),(-.07,.17),(-.12,.08)],C,I['tilej'],rnd=.42)
+        for v,s in((.03,.21),(.50,.17)): c=at(1,v)+[0,0,.24]; d=np.array([np.sin(np.pi/8),-np.cos(np.pi/8),0]); branch(m,[c-d*.24-[0,0,.05],c-d*.06+[0,0,.03],c+d*.08+[0,0,.05],c+d*.15+[0,0,-.02]],[s*.45,s*.85,s*.80,s*.30],8,'tilej')
         g.merge(m,W)
-    lathe(g,[(r*k,z*k) for r,z in((.30,16.34),(.33,16.46),(.18,16.50),(.25,16.58),(.14,16.64),(.19,16.70),(.10,16.75),(.13,16.80),(.05,16.86),(.02,17.0),(0,17.0))],10,I['tilej'],smooth=False,rnd=.45)
+    lathe(g,[(r*k,z*k) for r,z in((.36,16.06),(.40,16.20),(.30,16.25),(.29,16.33),(.245,16.36),(.25,16.43),(.20,16.46),(.205,16.53),(.155,16.56),(.16,16.62),(.11,16.65),(.115,16.71),(.065,16.74),(.05,16.80),(.018,16.84),(.016,17.0),(0,17.0))],12,I['copper'],smooth=False,rnd=.45)
     # aerial, loudspeakers and lamps on the gallery
     lathe(g,[(.05,12.95*k),(.045,17.2*k),(.02,19.3*k)],6,I['steel'],c=(-3.22*k,.55*k,0)); [box(g,(0,0,0),(.42,.34,.30),0,I['steel'],.3,T=T((np.cos(t)*3.72*k,np.sin(t)*3.72*k,z*k),rz=t)) for t,z in((.62,13.62),(.78,13.70),(.94,13.60))]
     # door and round windows
