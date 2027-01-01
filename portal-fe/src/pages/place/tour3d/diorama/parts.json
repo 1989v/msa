@@ -306,5 +306,6 @@
   "mujinbridge": ["무진교", "", "Mujingyo Bridge", "생태공원에서 갈대숲으로 건너가는 보행 다리입니다. 무진은 김승옥의 소설 「무진기행」에 나오는 지명입니다.", "The footbridge from the ecological park to the reeds. Mujin is the town in Kim Seung-ok's story \"Journey to Mujin\"."],
   "yongsanlookout": ["용산전망대", "", "Yongsan Observatory", "용산 위에 있는 나무 전망대입니다. S자 물길과 둥근 갈대 군락이 내려다보입니다.", "A timber lookout on Yongsan hill, above the S-shaped channel and the round reed islands."],
   "tourboat": ["생태체험선", "", "Excursion boat", "강을 따라 갈대밭과 철새를 둘러보는 배입니다.", "A boat that follows the river past the reeds and the migratory birds."],
-  "marshobservatory": ["순천만천문대", "", "Suncheonman Observatory", "둥근 지붕 안에 천체망원경을 갖춘 천문대입니다. 옆으로 자연생태관이 이어집니다.", "An observatory with a telescope under its dome. The ecology museum adjoins it."]
+  "marshobservatory": ["순천만천문대", "", "Suncheonman Observatory", "둥근 지붕 안에 천체망원경을 갖춘 천문대입니다. 옆으로 자연생태관이 이어집니다.", "An observatory with a telescope under its dome. The ecology museum adjoins it."],
+  "seablite": ["칠면초", "", "Seablite", "갯벌에서 자라는 한해살이풀입니다. 여름부터 가을까지 줄기와 잎이 붉게 물듭니다.", "An annual plant of the mudflats. Its stems and leaves turn red from summer into autumn."]
 }
