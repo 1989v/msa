@@ -140,7 +140,7 @@ export class Stage {
   }
 
   private fly(eye: THREE.Vector3, target: THREE.Vector3, rise = 0.12) {
-    const floor = this.diorama.heightAt(eye.x, eye.z) + EYE_HEIGHT;
+    const floor = this.diorama.floorAt(eye.x, eye.z) + EYE_HEIGHT;
     const to = eye.clone().setY(Math.max(eye.y, floor));
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { this.camera.position.copy(to); this.controls.target.copy(target); this.flight = null; }
     else this.flight = { from: this.camera.position.clone(), to, fromTarget: this.controls.target.clone(), toTarget: target.clone(), start: performance.now(), rise };
@@ -178,7 +178,7 @@ export class Stage {
       this.changed();
     }
     controls.update();
-    const floor = diorama.heightAt(camera.position.x, camera.position.z) + EYE_HEIGHT;
+    const floor = diorama.floorAt(camera.position.x, camera.position.z) + EYE_HEIGHT;
     if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
     const distance = camera.position.distanceTo(controls.target), near = THREE.MathUtils.clamp(Math.min(distance * 0.03, (camera.position.y - floor + EYE_HEIGHT) * 0.2), 0.25, 8);
     if (Math.abs(near - camera.near) > camera.near * 0.1) { camera.near = near; camera.updateProjectionMatrix(); }

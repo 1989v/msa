@@ -1509,32 +1509,58 @@
     ],
     "points": [
       {
-        "id": "relation-10718843",
-        "lat": 37.56940751178601,
-        "lon": 127.00087069471589,
+        "id": "cheonggye-spring",
+        "lat": 37.5691976,
+        "lon": 126.9777743,
         "kind": "feature",
-        "title": "청계천 복원 수로",
-        "titleEn": "Restored Cheonggyecheon Stream",
-        "description": "청계천은 도로로 덮였던 구간을 2003~2005년에 복원했습니다. 복원 구간에는 22개의 다리가 놓였습니다. 물길을 따라 걸으며 다리 아래와 다리 사이에서 도심의 풍경이 어떻게 달라지는지 살펴보세요.",
-        "descriptionEn": "A covered section of Cheonggyecheon was restored between 2003 and 2005, with twenty-two bridges along the restored route. Walk beside the water and compare the city views from beneath a bridge and between bridges.",
-        "sourceUrl": "https://place.1989v.com/attractions/4670"
+        "title": "스프링",
+        "titleEn": "Spring",
+        "description": "클라스 올든버그와 코셔 판 브뤼헌이 함께 만든 높이 20m의 조형물입니다. 다슬기처럼 감아 올라가는 모양으로 샘솟는 물을 나타냅니다. 2006년 청계천 복원을 기념해 청계광장에 세웠습니다.",
+        "descriptionEn": "A 20-metre sculpture by Claes Oldenburg and Coosje van Bruggen, set up on Cheonggye Plaza in 2006. Its shell winds upward like a marsh snail and stands for water rising from a spring.",
+        "sourceUrl": "https://mediahub.seoul.go.kr/archives/162247"
       },
       {
-        "lat": 37.569664,
-        "lon": 127.0066208,
-        "title": "전태일 동상",
-        "titleEn": "Jeon Tae-il Statue",
-        "description": "버들다리 위의 동상은 노동자의 권리를 위해 활동한 전태일을 기립니다. 의류시장과 청계천을 함께 바라보며 이 지역의 노동 역사를 생각해 보세요.",
-        "descriptionEn": "The statue on Beodeuldari Bridge commemorates labor-rights activist Jeon Tae-il. The nearby garment markets place his work in its local setting.",
-        "sourceUrl": "https://futureheritage.seoul.go.kr/futureHeritageMeet/futureHeritage/view.do?htNo=502",
+        "id": "cheonggye-falls",
+        "lat": 37.5691303,
+        "lon": 126.9786526,
         "kind": "feature",
-        "id": "node-4800325462"
+        "title": "청계폭포",
+        "titleEn": "Cheonggye Falls",
+        "description": "청계광장 끝에서 물이 두 단으로 떨어지는 폭포입니다. 여기서부터 물길을 따라 걷는 산책로가 시작됩니다. 폭포 옆 계단으로 내려갈 수 있습니다.",
+        "descriptionEn": "Water drops in two steps from the end of Cheonggye Plaza. The riverside walk starts here, and the stairs beside the falls lead down to it.",
+        "sourceUrl": "https://mediahub.seoul.go.kr/archives/1503049"
+      },
+      {
+        "id": "cheonggye-mojeon",
+        "lat": 37.5690826,
+        "lon": 126.9792896,
+        "kind": "feature",
+        "title": "모전교",
+        "titleEn": "Mojeongyo Bridge",
+        "description": "청계광장에서 내려와 처음 만나는 다리로, 폭 27.5m의 아치교입니다. 옛날에는 길모퉁이의 과일 가게를 모전이라고 불렀고, 그 가게 근처에 있던 다리여서 모전교라는 이름이 붙었습니다.",
+        "descriptionEn": "The first bridge below the plaza, an arch 27.5 metres wide. Its name comes from the corner fruit shops, called mojeon, that once stood near the old bridge.",
+        "sourceUrl": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide.jsp?bridge=mojeon"
+      },
+      {
+        "id": "cheonggye-gwangtong",
+        "lat": 37.5689748,
+        "lon": 126.9810327,
+        "kind": "feature",
+        "title": "광통교",
+        "titleEn": "Gwangtonggyo Bridge",
+        "description": "1410년 태종 때 큰비로 다리가 떠내려가자 옛 정릉의 무덤 돌을 가져다 다시 놓은 돌다리입니다. 교대에는 구름무늬와 덩굴무늬를 새긴 돌이 남아 있습니다. 청계천을 복원하면서 원래 자리보다 상류로 옮겼습니다.",
+        "descriptionEn": "When a flood washed away the earlier bridge in 1410, it was rebuilt in stone taken from the old royal tomb Jeongneung. Blocks carved with clouds and scrolling vines remain in its abutments. It was moved upstream when the stream was restored.",
+        "sourceUrl": "https://sisul.or.kr/open_content/cheonggye/intro/assets2.jsp"
       }
     ],
     "level": "map",
     "titleEn": "Cheonggyecheon Stream",
     "attractionId": "4670",
-    "alternateId": "14418"
+    "alternateId": "14418",
+    "center": {
+      "lat": 37.569,
+      "lon": 126.9805
+    }
   },
   {
     "id": "tour-2470006",
