@@ -2,33 +2,28 @@
 The shore lines were read by eye off open satellite pictures, sizes were judged on photographs.
 x east, y north, z up, metres; the water lies at zero. Makers return (far, near, parts)."""
 import numpy as np, hanok as H, shapely
-from shapely.geometry import Polygon,LineString
+from shapely.geometry import Polygon,LineString,Point
 from shapely.ops import unary_union
+from scipy.spatial import cKDTree
 from kit import *
 from parts import I
 from works import pt
 from sights import rod
 from lakegarden import both,lib,_stone,tube
-from reedbay import even,ragged,mesh2,rings,dots,drape,waves,cards,scatter,strip,bed,course
+from reedbay import even,ragged,mesh2,rings,dots,drape,waves,cards,scatter,strip,course
 from twinriver import puffs,reach,girths,limbs,tubes,blades,fan
 unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-9); geoms=lambda P:[p for p in getattr(P,'geoms',[P]) if p.geom_type=='Polygon']; A_=lambda q:np.asarray(q,float)
 # ------------------------------------------------------------------ the water
-def weedlake(waters,land=(),z=0.,cell=52.,label=None):
-    """waters: [outline, 0 in the open lake or 1 in a sheltered arm], land: outlines of banks and islets that stand in them. The distance from the shore goes along with every point, for the plants gather there"""
+def weedlake(waters,land=(),z=0.,cell=52.,under=9.,label=None):
+    """waters: [outline, 0 in the open lake or 1 in a sheltered arm], land: outlines of banks and islets that stand in them. The distance from the shore goes along with every point, for the plants gather there. The sheet runs on `under` the ground for some metres, so that the shore lies where the ground comes up through it"""
     S=H.Scene(); g=S.g('pond'); L=unary_union([Polygon(q).buffer(0) for q in land]) if len(land) else Polygon()
     for i,(q,arm) in enumerate(waters):
-        for j,p in enumerate(geoms(Polygon(q).buffer(0).difference(L))):
+        W=Polygon(q).buffer(0).difference(L)
+        for j,p in enumerate(geoms(Polygon(q).buffer(under).buffer(0))):
             if p.area<30: continue
-            c=cell if p.area>60000 else 24.; R0=[even(r,9.) for r in rings(p)]; R1=[even(r,16.) for r in rings(p.buffer(-9.)) if len(r)>3]; V,t=mesh2(p,dots(p,c,31+i*7+j,15.),R0+R1); d=shapely.distance(p.boundary,shapely.points(V)); drape(g,V,t,np.full(len(V),z),'weedwater',np.c_[np.clip(d,0,120),np.full(len(V),float(arm))])
+            w=W.intersection(p); c=cell if p.area>60000 else 24.; R0=[even(r,12.) for r in rings(p)]; R1=[even(r,9.) for v in geoms(w) for r in rings(v) if len(r)>3]+[even(r,16.) for r in rings(w.buffer(-9.)) if len(r)>3]; V,t=mesh2(p,dots(p,c,31+i*7+j,15.),R0+R1); P=shapely.points(V); d=np.where(shapely.distance(w,P)<.01,shapely.distance(w.boundary,P),0.); drape(g,V,t,np.full(len(V),z),'weedwater',np.c_[np.clip(d,0,120),np.full(len(V),float(arm))])
     return S,None,[pt('weedwater',*label)] if label else []
 # ------------------------------------------------------------------ reed, sedge and grass
-class Ground:
-    """low marshy ground with tussocks. `rough`: how much the growth on it rises and falls"""
-    def __init__(s,z,edge=None,rough=0.,seed=1): s.sh=shapely; s.z=z; s.e=edge; s.r=rough; s.seed=seed
-    def at(s,X,Y):
-        X,Y=A_(X),A_(Y); z=np.full(X.shape,float(s.z))
-        if s.r: z=z+np.clip(waves(X,Y,s.seed,(34,15,62),(.5,.35,.5)),-1,1)*s.r*np.clip(shapely.distance(s.e,shapely.points(X,Y))/7.,0,1)
-        return z
 def fringe(S,p,z,h,every,seed,names=('leafreed0','leafreed1'),out=.9):
     """upright clumps along the rim of a bed"""
     r=np.random.default_rng(seed); X={n:[] for n in names}
@@ -37,19 +32,27 @@ def fringe(S,p,z,h,every,seed,names=('leafreed0','leafreed1'),out=.9):
         for (x,y),k in zip(q,c):
             if k and max(abs(x),abs(y))<1097: X[names[int(r.integers(len(names)))]].append(T((x,y,z-.12),rz=np.pi/12*r.integers(24),s=(1,1,h*(.74+.08*r.integers(6)))))
     for n,x in X.items(): x and S.put(n,x)
-def sedges(beds,cuts=(),seed=5,every=5.,cell=15.,label=None):
-    """beds: [outline, height of the ground, height of the growth, roughness]; cuts: [line, half width] of paths and streams kept open. Close by, clumps stand up from the beds and along their rims"""
-    cut=unary_union([LineString(l).buffer(w) for l,w in cuts]) if len(cuts) else None
+def sedges(beds,seed=5,every=5.,cell=15.,dense=(),label=None):
+    """marsh seen as one growth: low sedge with stands of tall reed in it. beds: [outlines, the first of them outside and the others holes, height of the ground, height of the sedge, height of the reed, outlines of the stands]. Close by, clumps stand up along the rims and in the stands, and all over in the circles of `dense`, where people walk"""
     def make(S,g,fine):
-        cards('leafreed0',S,4 if fine else 2,1.9,2.3,31); cards('leafreed1',S,4 if fine else 2,1.9,2.15,32); cards('leafreedr',S,3 if fine else 2,5.2,2.2,33,True)
-        for i,(q,z,h,rough) in enumerate(beds):
-            P=Polygon(q).buffer(0); P=P.difference(cut) if cut is not None else P
-            for j,p in enumerate(ragged(unary_union(geoms(P)),seed+i*11,6.,1.5)):
+        cards('leafreed0',S,4 if fine else 2,1.9,2.3,31); cards('leafreed1',S,4 if fine else 2,1.9,2.15,32); cards('leafreedr',S,3 if fine else 2,5.2,2.2,33,True); g=S.g('reeds'); near=[]
+        if fine: [blades(S,f'sedge{v}',16,.85,.24,.026,60+v,fall=.60) for v in range(3)]
+        for i,(R_,z,h0,h1,tall) in enumerate(beds):
+            P=Polygon(R_[0],R_[1:]).buffer(0); U=unary_union([Polygon(q).buffer(0) for q in tall]) if len(tall) else Polygon()
+            for j,p in enumerate(ragged(P,seed+i*11,6.,1.3)):
                 if p.area<40: continue
-                G=Ground(z,p.boundary,rough,seed+i); bed(S,G,p,seed+i*3+j,(),cell if p.area>2500 else 6.,h)
-                fringe(S,p,z,h/2.15,every if fine else every*2.4,seed+i*5+j)
+                U_=U.intersection(p.buffer(-1.6)); R0=[even(q,5.) for q in rings(p)]; lines=R0+[even(q,6.) for q in rings(p.buffer(-1.3).simplify(.1)) if len(q)>3]+[even(q,6.) for w in(0.,-1.5) for q in rings(U_.buffer(w).simplify(.1)) if len(q)>3]
+                V,t=mesh2(p,dots(p,cell,seed+i+j,3.),lines); pts=shapely.points(V); e=shapely.distance(p.boundary,pts); a=np.where(shapely.contains(U_,pts),np.clip(shapely.distance(U_.boundary,pts)/1.5,0,1),0.) if not U_.is_empty else np.zeros(len(V)); h=(h0+(h1-h0)*a)*(1+waves(V[:,0],V[:,1],seed+3,(38,15,80),(.14,.10,.12))); top=h*np.clip(.42+e/1.3*.58,.42,1.); drape(g,V,t,z+top,'marshgrass',np.c_[np.clip(e,0,120),a])
+                for q in R0:
+                    q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if shapely.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; k=cKDTree(V[:,:2]).query(q)[1]; zt=z+top[k]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; W=np.stack([np.c_[q+n*.55,np.full(len(q),z-1.1)],np.c_[q+n*.35,z+(zt-z)*.5],np.c_[q,zt]]); u=np.stack([np.c_[L%90,np.full(len(q),v)] for v in(2.,2.5,3.)]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
+                    for m in range(len(q)-1): w=u[:,m:m+2].copy(); w[:,1,0]=w[:,0,0]+L[m+1]-L[m]; grid(g,W[:,m:m+2],I['marshgrass'],w,smooth=True,rnd=.5,flip=not flip)
+                fringe(S,p,z,h1/2.15*.72,every if fine else every*2.6,seed+i*5+j)
+                if not U_.is_empty: [fringe(S,w,z,h1/2.15*.96,every*.8 if fine else every*3.,seed+i*5+j+50) for w in geoms(U_)]
                 if fine:
-                    x,y,r=scatter(p.buffer(-2.),30. if p.area<30000 else 60.,seed+i+j); Z=G.at(x,y) if len(x) else []; k=r.random(len(x))<.45; S.put('leafreedr',[T((a,b,c),rz=np.pi/12*r.integers(24),s=(1,1,h/2.15*r.uniform(.98,1.30))) for a,b,c in zip(x[k],y[k],A_(Z)[k])]) if k.any() else None
+                    if not U_.is_empty: x,y,r=scatter(U_,22.,seed+i+j); S.put('leafreedr',[T((a_,b_,z-.1),rz=np.pi/12*r.integers(24),s=(1,1,h1/2.15*r.uniform(.92,1.22))) for a_,b_ in zip(x,y)]) if len(x) else None
+                    D=unary_union([Point(q[:2]).buffer(q[2]) for q in dense]).intersection(p) if len(dense) else Polygon()
+                    if not D.is_empty: x,y,r=scatter(D,1.1,seed+i+j+70); v=r.integers(0,3,len(x)); [S.put(f'sedge{w}',[T((a_,b_,z+h0*.30),rz=r.uniform(0,6.28),s=(1.2,1.2,r.uniform(.8,1.5))) for a_,b_ in zip(x[v==w],y[v==w])]) for w in range(3) if (v==w).any()]
+                    x,y,r=scatter(p.difference(p.buffer(-7.)),11.,seed+i+j+9); v=r.integers(0,3,len(x)); [S.put(f'sedge{w}',[T((a_,b_,z+h0*.35),rz=r.uniform(0,6.28),s=(1.1,1.1,r.uniform(.8,1.3))) for a_,b_ in zip(x[v==w],y[v==w])]) for w in range(3) if (v==w).any()]
     return (*both(make),[pt(*l) for l in label] if label else [])
 # ------------------------------------------------------------------ king willows
 def _tuft(m,c,n,k,r,sort=3):
@@ -80,18 +83,35 @@ def _oldframe(v):
         e=q[-2]; lobes.append((*e[:2],e[2]+.25,r.uniform(2.5,3.3),r.uniform(2.5,3.3),r.uniform(1.1,1.7)))
         if not low: lobes.append((*(q[4,:2]*1.25),q[4,2]+.7,2.2,2.2,1.2))
     lobes.append((0,0,h*.84,w*.22,w*.22,h*.15)); return dict(stems=st,lobes=lobes)
+def _sprig(m,c,d,n,k,r):
+    """a leafy twig that leaves c along d"""
+    w=unit(np.cross(n,d))*k*.36; u=d*k; m.add([c-w,c+u-w,c+u+w,c+w],[[0,1,2,3]],[[(10,0),(11,0),(11,1),(10,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
 def oldwillows(at,seed=8,label=None):
-    """the great willows by the stream: [x, y, z, turn, size, form 0 or 1]"""
+    """the great willows by the stream: [x, y, z, turn, size, form 0 or 1]. The limbs stay bare near the water and the leaves sit on the last twigs"""
     def make(S,g,fine):
         for v in range(2):
-            r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(_oldframe(v),1.15 if fine else 1.8,13 if fine else 7,r,.34 if fine else .7,.44 if fine else .9); limbs(m,N,P,R,'bogwood',.014 if fine else .04,fine); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,4.])
+            r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(_oldframe(v),1.10 if fine else 1.8,12 if fine else 7,r,.34 if fine else .7,.44 if fine else .9); limbs(m,N,P,R,'bogwood',.012 if fine else .04,fine); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,4.])
             for i in range(len(N)):
-                if P[i]<0 or R[i]>.035 or (kids[i] and (i%2 if fine else i%3)): continue
-                for _ in range(3 if fine else 2): o=unit(N[i]-c0); k=r.uniform(.38,.62) if fine else r.uniform(.8,1.25); c=N[i]+r.normal(size=3)*(.26 if fine else .4)*A_([1,1,.7]); _tuft(m,c,unit(o*.4+r.normal(size=3)*.5+[0,0,.6]),k,r)
+                if P[i]<0 or R[i]>.035 or (kids[i] and (i%2 if fine else i%3)) or (N[i,2]<2.2 and i%4): continue
+                d0=unit(N[i]-N[P[i]]); o=unit(N[i]-c0)
+                if fine:
+                    for _ in range(4): d=unit(d0*.9+o*.5+r.normal(size=3)*.62-[0,0,.22]); _sprig(m,N[i]-d*.06,d,r.normal(size=3),r.uniform(.42,.72),r)
+                else:
+                    for _ in range(2): k=r.uniform(.8,1.25); c=N[i]+r.normal(size=3)*.4*A_([1,1,.7]); _tuft(m,c,unit(o*.4+r.normal(size=3)*.5+[0,0,.6]),k,r)
             for i in range(7): a=r.uniform(0,6.28); q=A_([np.cos(a),np.sin(a)]); tubes(m,np.array([[*q*.2,.35],[*q*.75,.05],[*q*1.5,-.35]]),A_([.20,.13,.06]),6 if fine else 4,'bogwood')
             S.lib[f'oldwillow{v}']=('m',m)
         for v in range(2): X=[T((x,y,z),rz=np.radians(a),s=k) for x,y,z,a,k,f in at if f==v]; X and S.put(f'oldwillow{v}',X)
     return (*both(make),[pt('kingwillow',*label)] if label else [])
+def mudbanks(at,seed=3):
+    """low banks of dark mud and roots that stay above the water, with straw on them: [x, y, length, width, height, turn]"""
+    def make(S,g,fine):
+        cards('leafreed0',S,4 if fine else 2,1.9,2.3,31); fine and [blades(S,f'sedge{v}',16,.85,.24,.026,60+v,fall=.60) for v in range(3)]
+        for i,(x,y,l,w,h,a) in enumerate(at):
+            r=np.random.default_rng(seed+i); K=T((x,y,0),rz=np.radians(a)); nu,nv=(int(l*(3 if fine else 1))+4,13 if fine else 7); u=np.linspace(-1,1,nu); v=np.linspace(-1,1,nv); U,V=np.meshgrid(u,v,indexing='ij'); X=U*l/2; e=np.sqrt(np.clip(1-abs(U)**3.2,0,1)); Y=V*w/2*e*(1+.16*waves(X,X*0,seed+i,(5,2.3),(.6,.4)))+waves(X,X*0,seed+i+9,(11,),(.6,))*w*.12; Z=-.5+(h+.5)*np.clip(1-abs(V)**3.4,0,1)*np.clip(e*1.25,0,1)*(1+.30*waves(X*1.0,Y*1.6,seed+i+3,(3.1,1.2,.55),(.5,.35,.3))); m=M(); grid(m,np.stack([X,Y,Z],-1),I['duff'],uv=np.stack([X,Y*1.3],-1),smooth=True); g.merge(m,K)
+            n=int(l*w*(.55 if fine else .12)); q=np.c_[r.uniform(-.82,.82,n),r.uniform(-.5,.5,n)]; P=[(K@A_([a_*l/2,b_*w/2*np.sqrt(1-abs(a_)**3.2),h*.72,1.]))[:3] for a_,b_ in q]
+            if fine: [S.put(f'sedge{j}',[T(tuple(c),rz=r.uniform(0,6.28),s=(1,1,r.uniform(.6,1.1))) for c in P[j::4]]) for j in range(3) if len(P[j::4])]
+            t=P[3::9] if fine else P[::3]; len(t) and S.put('leafreed0',[T(tuple(c-[0,0,.1]),rz=np.pi/12*r.integers(24),s=(.8,.8,r.uniform(.30,.50))) for c in t])
+    return (*both(make),[])
 # ------------------------------------------------------------------ the lookout on the hill
 def hilldeck(w=9.2,d=4.2,bow=1.9,h=1.25):
     """a tiled terrace above the pines: a bowed front towards the lake, a brick kerb and a rail of five dark boards between square posts. Front -y"""
@@ -200,4 +220,4 @@ def waterbirds(at,seed=6):
     lib(S,'goose_',goose); lib(S,'wader_',wader)
     for k,n in enumerate(('goose_','wader_')): X=[T((x,y,z),rz=np.radians(a)) for x,y,z,a,j in at if j==k]; X and S.put(n,X)
     return H.Scene(),S,[]
-MAKE=dict(weedlake=weedlake,sedges=sedges,kingwillows=willows,oldwillows=oldwillows,hilldeck=hilldeck,punts=punts,birdhide=birdhide,stonecrossing=crossing,whiteropes=whiteropes,lakestone=lakestone,lakedyke=dyke,waterbirds=waterbirds)
+MAKE=dict(weedlake=weedlake,sedges=sedges,kingwillows=willows,oldwillows=oldwillows,mudbanks=mudbanks,hilldeck=hilldeck,punts=punts,birdhide=birdhide,stonecrossing=crossing,whiteropes=whiteropes,lakestone=lakestone,lakedyke=dyke,waterbirds=waterbirds)

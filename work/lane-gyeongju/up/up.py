@@ -30,12 +30,13 @@ WATER=unary_union([LAKE,ARM,MOK,ST,ARCH]+PONDS).difference(unary_union(ISLE+[MOK
 # ---------------------------------------------------------------- heights: the water lies at zero
 LV=LineString(LEVEE); EASTLAND=Polygon(EAST+[(500,-172)]+LEVEE[::-1].tolist()+[(1099,700),(1099,900),(960,1000),(820,872)]).buffer(0); FIELD=Polygon(LEVEE.tolist()+[(560,-180),(640,-120),(700,-100),(860,-60),(1099,-240)]).buffer(0)
 CAUSE=LineString([(-1099,306),(-818,304)]); MEADOW=Polygon([(-1099,262),(-1092,262),(-985,110),(-970,10),(-905,0),(-895,-60),(-850,-230),(-800,-370),(-815,-430),(-834,-540),(-850,-590),(-990,-640),(-1040,-700),(-1099,-720)]).buffer(0)
+cells=np.argwhere(Z0<2.5); FLAT=unary_union([shapely.box(ax[i]-8,ax[j]-8,ax[i]+8,ax[j]+8) for i,j in cells]).buffer(9).buffer(-15).buffer(6).simplify(1.5); MEADOW=MEADOW.intersection(FLAT.union(ST.buffer(11))).buffer(-4).buffer(8).buffer(-4); EASTLAND=EASTLAND.intersection(FLAT.union(WATER.buffer(12))).buffer(-4).buffer(8).buffer(-4)
 P={}; pts=shapely.points(X,Y); wd=shapely.distance(WATER,pts); wi=np.where(wd==0,shapely.distance(WATER.boundary,pts),0); Z=Z0.copy()
 flatland=shapely.contains(unary_union([EASTLAND,MEADOW,BANK,FIELD]+ISLE+[MOKI]),pts); ld=shapely.distance(LV,pts)
-low=.35+np.minimum(wd/60.,1)*.45; Z=np.where(flatland,np.clip(np.minimum(Z0,2.2),low*.9,low+.55),Z); Z=np.where(shapely.contains(FIELD,pts),.95,Z); Z=np.where(ld<24,np.minimum(Z,.7),Z)
-Z=np.where((wd>0)&(wd<13),np.minimum(np.maximum(Z,.42),.55+wd*.16),Z); Z=np.where((wd>=13)&(wd<60),np.maximum(Z,.5),Z); Z=np.where(wd==0,np.where(wi>9,-.30,-.18),Z)
+flatland=flatland|(shapely.distance(FLAT,pts)<2); Z=np.where(flatland,np.clip(Z0,.34,.50),Z); Z=np.where(shapely.contains(FIELD,pts),.95,Z); Z=np.where(ld<24,np.minimum(Z,.7),Z)
+Z=np.where((wd>0)&(wd<13),np.minimum(np.maximum(Z,.34),.34+wd*.16),Z); Z=np.where((wd>=13)&(wd<60),np.maximum(Z,.42),Z); sd=shapely.distance(unary_union([ST,ARCH]+PONDS),pts); Z=np.where(sd<5.2,-.22,Z); Z=np.where(wd==0,np.where(wi>9,-.30,-.20),Z)
 cd=shapely.distance(CAUSE,pts); Z=np.where((cd<9)&(wd>0),2.6,np.where((cd<16)&(wd>0),1.3,Z))
-DECK=(102.4,-247.8); DT=49.; hd=np.hypot(X-DECK[0],Y-DECK[1]); DZ=float(hz.at(*DECK)); Z=np.where(hd<13,DZ,Z); hz.drawn=(ax,Z); H_=lambda x,y:float(hz.at(float(x),float(y))); H0=lambda x,y:max(0.,H_(x,y))
+DECK=(102.4,-247.8); DT=49.; hd=np.hypot(X-DECK[0],Y-DECK[1]); DZ=float(hz.at(*DECK)); Z=np.where(hd<13,DZ,Z); Z=np.where(np.maximum(abs(X),abs(Y))>R_-1,Z0,Z); hz.drawn=(ax,Z); H_=lambda x,y:float(hz.at(float(x),float(y))); H0=lambda x,y:max(0.,H_(x,y))
 PINS=[[round(float(a),2),round(float(b),2),round(float(z),2)] for a,b,z,w in zip(X.ravel(),Y.ravel(),Z.ravel(),Z0.ravel()) if abs(z-w)>.02]
 # ---------------------------------------------------------------- works
 works=[]; ring=lambda p:r2(p.simplify(.35).exterior.coords[:-1])
@@ -51,16 +52,15 @@ for id,waters,lab in(('lake',[(LAKE.difference(BANK),0)],(-250,0,.4)),('arm',[(A
     L=[(q,a) for w,a in waters for q in pieces(inq(w))]; zone(id,'weedlake',np.concatenate([A_(q.exterior.coords) for q,_ in L]),lambda c:dict(waters=[[rows(q,c),a] for q,a in L],land=[rows(q,c) for q in lands if any(q.intersects(w) for w,_ in L)],**(dict(label=[lab[0]-c[0],lab[1]-c[1],lab[2]]) if lab else {})),beyond=60)
 def split(p,n,axis=0):
     b=p.bounds; e=np.linspace(b[axis],b[axis+2],n+1); return [p.intersection(shapely.box(u,-2000,v,2000) if axis==0 else shapely.box(-2000,u,2000,v)) for u,v in zip(e[:-1],e[1:])]
-path=lambda q,w:[r2(q),w]; TR=way('1063111016'); cutM=unary_union([ST.buffer(1.2),LineString(TR).buffer(2.2)])
+path=lambda q,w:[r2(q),w]; TR=way('1063111016'); OLD=[(-1046,-96,40,1.,0),(-1030,-136,200,.92,1),(-1052,-182,120,.95,0),(-1020,-74,300,.8,1)]; cutM=unary_union([ST.buffer(1.2),LineString(TR).buffer(2.2)]+[Point(q[:2]).buffer(6) for q in OLD])
+DENSE=[(-1046,-118,26),(-1072,-50,16),(-838,-60,0)]; DENSE=[q for q in DENSE if q[2]>0]
 def growth(id,P_,z,h,rough,n,axis,seed,label=None,cell=15.):
     """reed in tall patches, sedge and grass between them"""
     for i,p in enumerate(split(P_,n,axis)):
         if p.is_empty: continue
         b=p.bounds; beds=[]; r=np.random.default_rng(seed+i); m=max(1,int(p.area/2600)); C=np.c_[r.uniform(b[0],b[2],m*3),r.uniform(b[1],b[3],m*3)]; C=C[shapely.contains_xy(p,*C.T)][:m]; tall=[Point(c).buffer(r.uniform(9,26)) for c in C]; tl=unary_union([shapely.affinity.scale(t,r.uniform(.7,1.6),r.uniform(.6,1.1)) for t in tall]).intersection(p.buffer(-1)) if len(C) else Polygon()
-        for q,hh,rr in[(t,h[1],.16) for t in pieces(tl)]+[(t,h[0],rough) for t in pieces(p.difference(tl.buffer(.4)))]:
-            for t in pieces(q.simplify(.5)): (beds.append([t,z,hh,rr]) if t.area>60 else None)
-        beds=[[w,*b_[1:]] for b_ in beds for w in(pieces(b_[0]) if not b_[0].interiors else [v for q0 in split(b_[0],2+len(b_[0].interiors)) for v in pieces(q0)])]; beds=[b_ for b_ in beds if b_[0].area>60]
-        zone(f'{id}{i}','sedges',np.concatenate([A_(b_[0].exterior.coords) for b_ in beds]),lambda c:dict(beds=[[rows(b_[0],c),*b_[1:]] for b_ in beds],seed=seed+i,cell=cell,**(dict(label=[[label[0],label[1]-c[0],label[2]-c[1],label[3]]]) if label and i==label[4] else {})),beyond=40)
+        beds=[(q,pieces(tl.intersection(q).simplify(.6))) for q in pieces(p.simplify(.4)) if q.area>60]
+        zone(f'{id}{i}','sedges',np.concatenate([A_(q.exterior.coords) for q,_ in beds]),lambda c:dict(beds=[[[r2(A_(w.coords[:-1])-c) for w in(q.exterior,*q.interiors)],z,*h,[rows(t,c) for t in T_]] for q,T_ in beds],seed=seed+i,cell=cell,dense=[[round(q[0]-c[0],1),round(q[1]-c[1],1),q[2]] for q in DENSE if p.distance(Point(q[:2]))<q[2]],**(dict(label=[[label[0],label[1]-c[0],label[2]-c[1],label[3]]]) if label and i==label[4] else {})),beyond=40)
 import shapely.affinity
 growth('bank',inq(BANK),.42,(.75,1.75),.30,5,0,100,('reedbank',-420,268,2.4,1))
 growth('meadow',inq(MEADOW.difference(cutM).difference(WATER).buffer(-.5)),.55,(.62,1.6),.28,4,1,140,None,18.)
@@ -87,7 +87,8 @@ for k,L in G.items():
     n=max(1,round(len(L)/48)); L=sorted(L,key=lambda q:q[1] if k in('west','east') else q[0]); m=int(np.ceil(len(L)/n))
     for i in range(n):
         Q=L[i*m:(i+1)*m]; c=np.round((A_(Q)[:,:2].min(0)+A_(Q)[:,:2].max(0))/2); W(f'willow-{k}{i}','','kingwillows',c,r=np.hypot(*np.ptp(A_(Q)[:,:2],axis=0))/2+6,beyond=40,args=dict(at=near(*c,Q),seed=4))
-OLD=[(-1046,-96,40,1.,0),(-1030,-136,200,.92,1),(-1052,-182,120,.95,0),(-1020,-74,300,.8,1)]; c=(-1040,-120); W('oldwillow','','oldwillows',c,r=45,args=dict(at=[[x-c[0],y-c[1],-.1,t,s,f] for x,y,t,s,f in OLD],label=[OLD[0][0]-c[0],OLD[0][1]-c[1],5.5]))
+c=(-1040,-120); W('oldwillow','','oldwillows',c,r=45,args=dict(at=[[x-c[0],y-c[1],-.1,t,s,f] for x,y,t,s,f in OLD],label=[OLD[0][0]-c[0],OLD[0][1]-c[1],5.5]))
+MB=[(104,977,13,3.6,.62,168),(80,961,19,6.,1.25,204),(62,908,46,7.,.62,12),(140,896,58,9.,.55,-6),(20,930,30,6.,.6,30),(-20,900,26,5.,.5,70)]; c=(60,930); W('mudbanks','','mudbanks',c,r=90,args=dict(at=[[x-c[0],y-c[1],*k] for x,y,*k in MB]))
 # ---------------------------------------------------------------- things along the way
 W('deck','제1전망대','hilldeck',DECK,z=DZ,turn=DT,r=8,clear=True,keep=9)
 SOM=(96,968); W('punts','','punts',SOM,r=14,args=dict(at=[[0,0,-.02,18,5.6],[5.2,2.6,-.02,122,4.6],[8.6,3.4,-.02,112,4.6],[13.4,1.4,-.02,76,4.8],[-16,14,.5,80,5.],[-18.4,14.2,.5,84,5.]],label=[3,0,.7]))
@@ -110,8 +111,14 @@ FP=[[(x,y) for x,y in q] for q in([(740,200),(1097,275),(1097,470),(1010,505),(9
 SKIP=['way/387384630','way/387384631','way/725080330','way/1217653615','way/1216386800']
 wood=[r2(Polygon(area(k)).buffer(0).simplify(2).exterior.coords[:-1]) for k in('relation/9679507',)]
 trees=[]
-s=dict(main=dict(at=[DECK[0],DECK[1]],r=60,h=6),view=[250.,-420.,92.,-190.,140.,0.],dist=260,round=True,infill=False,fresh=True,still=True,trees=15000,pine=.5,dirt='paths',openwater=[ring(q) for q in pieces(unary_union([LAKE,ARM]))],clear=[[DECK[0],DECK[1],9],[HIDE[0],HIDE[1],6],[STN[0],STN[1],6]],low_suburbs=True)
+MARSH=unary_union([LAKE,ARM,BANK,MEADOW,EASTLAND,MOK,MOKI,FIELD,LV.buffer(24)]); HEX=[]
+for j,y in enumerate(np.arange(-1100,1101,48)):
+    for x in np.arange(-1100+(j%2)*28,1129,56):
+        if MARSH.buffer(-10).intersects(Point(x,y).buffer(33)): HEX.append([float(x),float(y),33 if MARSH.contains(Point(x,y).buffer(33)) else round(max(12.,33-(33-shapely.distance(MARSH.boundary,Point(x,y)))*.9 if MARSH.contains(Point(x,y)) else 12.),1)])
+shoreband=LAKE.union(ARM).buffer(75).union(MOK.buffer(60)).difference(unary_union([WATER.buffer(1.),BANK,MEADOW,EASTLAND]))
+SCR=[[ring(q),int(q.area/14),.22,'broadleaved',3.] for q in pieces(inq(LAKE.union(ARM).union(MOK).buffer(24).difference(WATER.buffer(2.5)).difference(unary_union([BANK,MEADOW,EASTLAND,track.buffer(3.2)]+ISLE)))) if q.area>200]
+s=dict(main=dict(at=[DECK[0],DECK[1]],r=60,h=6),view=[250.,-420.,92.,-190.,140.,0.],dist=260,round=True,infill=False,fresh=True,still=True,trees=30000,pine=.80,autumn=.30,ridges='farwood',tuck=True,thick=[[-720,300,240],[-450,560,420],[100,-330,420],[-330,-470,380]],rim=8000,dirt='paths',openwater=[ring(q) for q in pieces(unary_union([LAKE,ARM]))],clear=HEX+[[DECK[0],DECK[1],9],[HIDE[0],HIDE[1],6],[STN[0],STN[1],6]],low_suburbs=True,scrub=SCR)
 open(f'sites/{SID}.json','w').write('{\n'+',\n'.join(' '+json.dumps(k)+': '+json.dumps(v,ensure_ascii=False) for k,v in s.items())+'\n}\n')
-gone=unary_union([LAKE,ARM,BANK,MEADOW,EASTLAND,MOK,MOKI,LV.buffer(24)]).intersection(shapely.box(-1099,-1099,1099,1099))
-R=dict(name='우포늪',origin=dict(lat=o['lat'],lon=o['lon']),zones=[r2(Point(DECK).buffer(5).simplify(.4).exterior.coords[:-1],2)],style='sa',soil=False,face=0,pins=PINS,woods=wood,works=works,halls={},skip=SKIP,land=[ring(q) for g_ in(BANK,MEADOW,EASTLAND,FIELD) for q in pieces(inq(g_))])
+gone_=unary_union([LAKE,ARM,BANK,MEADOW,EASTLAND,MOK,MOKI,LV.buffer(24)]).intersection(shapely.box(-1099,-1099,1099,1099))
+R=dict(name='우포늪',origin=dict(lat=o['lat'],lon=o['lon']),zones=[r2(Point(DECK).buffer(5).simplify(.4).exterior.coords[:-1],2)],style='sa',soil=False,face=0,pins=PINS,woods=wood,works=works,halls={},skip=SKIP,land=[ring(q) for g_ in[BANK,MEADOW,EASTLAND,FIELD]+[v for u in split(shoreband,14) for v in split(u,6,1)] for q in pieces(inq(g_).simplify(.5))])
 json.dump(R,open('regions/upo.json','w'),ensure_ascii=False); print(len(works),'works',len(PINS),'pins',len(json.dumps(R))//1000,'KB',{k:len(v) for k,v in G.items()})
