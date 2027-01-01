@@ -99,7 +99,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `bamboohill.py` | 언덕의 대숲 공원: `bamboohillpath`(비탈을 깎아 낸 모래 산책로. `net` 은 땅 높이 그물, 가까이에서는 줄기를 한 그루씩 세운다), `bamboohillwood`(밖에서 보는 숲. 뭉치 하나가 192면, 안쪽은 44면), `roadgrove`(돌담 위 비탈에 심은 어린 대), `bambooroadwall`(막돌 담과 대나무 의자), `gardengate`, `planksteps`, `bambooyard`, `phoenixhall`(2층 누각), `ticketoffice`, `artdome` |
 | `gardenhouse.py` | 정원에 지은 한옥과 정자: `gardenhouse`(칸 너비와 벽 종류를 목록으로 받는 살림집. 막돌 기단, 흰 벽, 툇마루, 난간 달린 누마루, 마당 쪽 무대), `retreat`(가운데 방이 있는 정자), `deckpavilion`(마루가 기둥 밖으로 나온 새 나무 정자). 지붕은 `hanok.py` 를 그대로 쓴다. 기단이 뜨지 않게 집 밑 땅은 구역 파일의 `pins` 로 높이를 맞춘다 |
-| `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `marshobservatory`(돔을 얹은 둥근 천문대) |
+| `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `saltpond`(갈대가 두른 얕은 잿빛 못). 갈대밭 안의 물골은 `seams` 에 선으로 적는다. 선이 나아가는 쪽의 오른편 갈대가 더 높게 선다 |
+| `marshobs.py` | `wetlandtower`(돔을 얹은 둥근 유리 천문대와 옆의 전시관. `body` 는 전시관 바깥선). 둥근 벽은 `kit.py` 의 `lathe` 가 조각 수를 14개로 묶으므로 같은 파일의 `ring` 으로 만든다. 유리 안이 어둡지 않게 구역 파일의 `thin` 에 `clearpane` 을 적는다 |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
