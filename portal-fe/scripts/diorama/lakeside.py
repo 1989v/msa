@@ -374,7 +374,7 @@ def water_steps(line,top=0.,n=6,rise=.27,tread=.55):
         for i in range(k): z=top-i*rise*f+.03; a,b=E+N*i*tread*f,E+N*(i+1)*tread*f; face(g,np.stack([a+UP*z,b+UP*z],1),'palegranite',rnd=.35+.3*(i%2)) if i else None; c=a if i else E; i and face(g,np.stack([c+UP*(z+rise*f),c+UP*z],1),'concrete',N[:-1,None],rnd=.2)
         b=E+N*k*tread*f; z=top-(k-1)*rise*f+.03; face(g,np.stack([b+UP*z,b+UP*(z-2.)],1),'palegranite',N[:-1,None]); return S
     return make(False),make(True),[]
-def lakebank(path,top=1.15,kind='grass',seed=1,reedy=.0):
+def meadowbank(path,top=1.15,kind='grass',seed=1,reedy=.0):
     """edge of a lake with the land on the left of the line. z=0 is the water. kind: a grass slope with boulders at its foot, a sand beach or a low stone quay. reedy: share of the slope under reeds"""
     def make(fine):
         S=H.Scene(); g=S.g('b'); q=np.asarray(path,float); C=np.c_[q,0*q[:,0]]; C=C if fine else C[sorted({*range(0,len(C),3),len(C)-1})]; N=left(C); n=len(C); r=np.random.default_rng(seed); w=np.interp(np.arange(n),np.linspace(0,n-1,max(2,n//4)),r.uniform(-1,1,max(2,n//4))) if kind!='quay' else np.zeros(n); w[[0,-1]]=0
@@ -396,4 +396,4 @@ def lakebank(path,top=1.15,kind='grass',seed=1,reedy=.0):
             x=np.arange(.3,s[-1],.42 if fine else 1.1); thick=np.interp(x,np.linspace(0,s[-1],max(3,int(s[-1]/9))),r.random(max(3,int(s[-1]/9)))); x=x[thick<reedy*1.15]; L_=[T((*(np.array([np.interp(c,s,C[:,k])+np.interp(c,s,N[:,k])*o for k in(0,1)])),float(np.interp(o,[-1.2,.45],[.05,top]))),rz=float(a*11),s=float(.55+.75*a*a)) for c,o,a in zip(x,r.uniform(-1.15,.9,len(x)),r.random(len(x)))]; [S.put(f'stalk{v}',L_[v::4]) for v in range(4) if L_[v::4]]
         return S
     return make(False),make(True),[]
-MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps,lakebank=lakebank)
+MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps,meadowbank=meadowbank)
