@@ -6,7 +6,8 @@ from scipy.interpolate import PchipInterpolator
 from kit import *
 from parts import I
 from masonry import pt
-from sights import rod,tuft
+from sights import rod,tuft,spray,flowing,mistcloud
+from sayuwon import bushtree
 from seomun import bx,put_
 from square import ridge
 from lakepark import reedclump
@@ -30,12 +31,13 @@ def made(f,x):
             for a in S.inst[k]: a[:,:3,3]-=o
         S.lib={k:v if isinstance(v,tuple) else ('works',v) for k,v in S.lib.items()}; out.append(S)
     return out
-PLAN={'greypaver','redpave','tarmac','lawn','soil','whitesett','darkpaver'}      # laid by plan coordinates, the rest by the length of the strip
+PLAN={'greypaver','streampaver','streamband','pinkpath','tarmac','lawn','soil','whitesett'}      # laid by plan coordinates, the rest by the length of the strip
+FINE={'streampaver':2.,'streamband':2.,'tanstone':1.6}      # stones smaller than the surface draws them
 def sheet(g,P,mat,uv=None,to=(0,0,1),rnd=.5,smooth=False):
     """quads between rows of points, one material or one for each row, turned to face a direction"""
     P=A_(P); a,b=P.shape[:2]; uv=P[...,:2] if uv is None else A_(uv); n=np.cross(P[1:,:-1]-P[:-1,:-1],P[:-1,1:]-P[:-1,:-1]); turn=(n*A_(to)).sum()>0; F=[];U=[];M_=[]
     for i in range(a-1):
-        for j in range(b-1): q=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]; q=q if turn else q[::-1]; F.append([x*b+y for x,y in q]); U.append([uv[x,y] for x,y in q]); M_.append(I[mat if isinstance(mat,str) else mat[i]])
+        for j in range(b-1): q=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]; q=q if turn else q[::-1]; F.append([x*b+y for x,y in q]); k_=mat if isinstance(mat,str) else mat[i]; U.append([uv[x,y]*FINE.get(k_,1.) for x,y in q]); M_.append(I[k_])
     g.add(P.reshape(-1,3),F,U,M_,rnd,smooth)
 def along(xs,t,z): xs=A_(xs); return np.c_[xs,MID(xs)+np.broadcast_to(t,xs.shape),np.broadcast_to(z,xs.shape)]
 def strip(g,xs,rows,mats,smooth=False):
@@ -54,16 +56,16 @@ def railpanel(L,fine):
     bx(m,(L/2,-.15,1.02),(L,.10,.075),'blackmetal'); bx(m,(L/2,-.02,.30),(L,.035,.05),'blackmetal')
     return m
 def flowers(seed,L,fine):
-    """box of petunias hanging over the coping of the lower wall, the stream is at -y"""
-    r=np.random.default_rng(seed); m=M(); tone=(('pinkbloom',.42),('rosepaint',.0),('bloomw',.16),('bloomv',.08),('bloomp',.14),('sprig',.20)); N=[t[0] for t in tone]; W=A_([t[1] for t in tone]); W/=W.sum(); n=int((105 if fine else 20)*L/2.2)
+    """box of petunias that swells over the coping of the lower wall and hangs down it, the stream is at -y"""
+    r=np.random.default_rng(seed); m=M(); tone=(('pinkbloom',.36),('bloomr',.05),('bloomw',.20),('bloomv',.10),('bloomp',.16),('sprig',.13)); N=[t[0] for t in tone]; W=A_([t[1] for t in tone]); W/=W.sum(); n=int((150 if fine else 34)*L/2.2); ph=r.uniform(0,6.28,len(N))
     for i in range(n):
-        u=r.uniform(-.5,.5); e=(1-abs(2*u)**4); a=r.uniform(-.15,1.)*np.pi*.62; q=r.uniform(.72,1.)*(.32+.10*np.sin(u*9+seed))*e+.06; p=(u*L,-.10-q*np.cos(a-.3),.08+q*1.15*np.sin(a)-.10*(a<.3)); tuft(m,p,(.10 if fine else .24)*r.uniform(.8,1.25),N[int(r.choice(len(N),p=W))],r)
+        u=r.uniform(-.5,.5); e=(1-abs(2*u)**5); a=r.uniform(-.62,1.)*np.pi*.60; q=r.uniform(.74,1.)*(.43+.09*np.sin(u*9+seed))*e+.05; p=(u*L,-.05-q*np.cos(a-.2),.04+q*1.05*np.sin(a)); w=W*np.exp(1.1*np.sin(u*7+ph)); tuft(m,p,(.105 if fine else .24)*r.uniform(.8,1.25),N[int(r.choice(len(N),p=w/w.sum()))],r)
     return m
 def grasses(seed,fine):
     """tussock of long soft grass"""
     r=np.random.default_rng(seed); m=M()
-    for i in range(26 if fine else 6):
-        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=A_([*r.uniform(-.55,.55,2),0]); h=r.uniform(.22,.48); c=b+o*.07+[0,0,h*.7]; e=c+o*h*.45+[0,0,h*.18]; w=np.cross(o,[0,0,1])*(.018 if fine else .06); m.add([b-w,b+w,c+w*.8,c-w*.8,e],[[0,1,2,3],[3,2,4]],None,I['palmblade' if r.random()<.35 else 'streamgrass'],float(r.uniform(.1,.95)))
+    for i in range(30 if fine else 8):
+        a=r.uniform(0,6.28); o=A_([np.cos(a),np.sin(a),0]); b=A_([*r.uniform(-.55,.55,2),0]); h=r.uniform(.14,.33); c=b+o*.07+[0,0,h*.7]; e=c+o*h*.45+[0,0,h*.18]; w=np.cross(o,[0,0,1])*(.016 if fine else .055); m.add([b-w,b+w,c+w*.8,c-w*.8,e],[[0,1,2,3],[3,2,4]],None,I['palmblade' if r.random()<.15 else 'streamgrass'],float(r.uniform(.1,.95)))
     return m
 def railings(S,xs,side,fine,t=12.42,z=.12,gaps=()):
     """railing along the street edge on one side (1 north, -1 south) from xs[0] to xs[1]"""
@@ -79,26 +81,26 @@ def scatter(S,names,rows,seed=1):
     r=np.random.default_rng(seed); D={}
     for x,y,z,s in rows: D.setdefault(names[int(r.integers(len(names)))],[]).append(T((x,y,z),rz=r.uniform(0,6.28),s=s*r.uniform(.85,1.2)))
     for k,v in D.items(): S.put(k,v)
-def bank(S,g,fine,x0,x1,side,boxes=True,wallmat='ashlar',lush=1.,cut=(),seed=1):
+def bank(S,g,fine,x0,x1,side,boxes=True,wallmat='tanstone',lush=1.,cut=(),seed=1,WALL=WALL):
     """from the walkway up to the street on one side: coursed wall with flower boxes, grass slope, upper wall, coping and railing"""
-    xs=np.linspace(x0,x1,max(2,int((x1-x0)/6)+1)); q=side; strip(g,xs,[(q*FOOT,WALK-.9),(q*FOOT,WALL-.16)],[wallmat]); strip(g,xs,[(q*(FOOT-.06),WALL-.16),(q*(FOOT-.06),WALL),(q*(FOOT+.36),WALL),(q*(FOOT+.36),WALL-.1)],['palegranite']*3); strip(g,xs,[(q*(FOOT-.06),WALL-.16),(q*FOOT,WALL-.16)],['oldgranite'])
-    strip(g,xs,[(q*(FOOT+.34),WALL-.06),(q*10.6,WALL+.38),(q*12.25,SLOPE)],['lawn','lawn'],True); strip(g,xs,[(q*12.25,SLOPE-.2),(q*12.25,-.05)],['tideconcrete']); strip(g,xs,[(q*12.17,-.06),(q*12.17,.12),(q*12.72,.12),(q*12.72,.02)],['oldgranite']*3); strip(g,xs,[(q*12.72,.045),(q*EDGE,.045)],['greypaver'])
+    xs=np.linspace(x0,x1,max(2,int((x1-x0)/6)+1)); q=side; strip(g,xs,[(q*FOOT,WALK-.9),(q*FOOT,WALL-.16)],[wallmat]); strip(g,xs,[(q*(FOOT-.06),WALL-.16),(q*(FOOT-.06),WALL),(q*(FOOT+.36),WALL),(q*(FOOT+.36),WALL-.1)],['gatestone']*3); strip(g,xs,[(q*(FOOT-.06),WALL-.16),(q*FOOT,WALL-.16)],['oldgranite'])
+    strip(g,xs,[(q*(FOOT+.34),WALL-.06),(q*10.6,WALL+.345*(SLOPE-WALL)),(q*12.25,SLOPE)],['lawn','lawn'],True); strip(g,xs,[(q*12.25,SLOPE-.2),(q*12.25,-.05)],['tanstone']); strip(g,xs,[(q*12.17,-.06),(q*12.17,.12),(q*12.72,.12),(q*12.72,.02)],['oldgranite']*3); strip(g,xs,[(q*12.72,.045),(q*EDGE,.045)],['streampaver'])
     railings(S,(x0,x1),side,fine,gaps=cut)
     for v in range(3): S.lib.setdefault(f'tuss{v}',('m',grasses(v+3,fine)))
-    r=np.random.default_rng(seed*7+side+3); n=int((x1-x0)*(3.4 if fine else 1.8)*lush); X=r.uniform(x0,x1,n); u=r.uniform(.05,.97,n); t=9.75+2.4*u; z=np.interp(t,[9.64,10.6,12.25],[WALL-.06,WALL+.38,SLOPE]); scatter(S,[f'tuss{v}' for v in range(3)],[(a,float(MID(a))+q*b,c-.03,1.) for a,b,c in zip(X,t,z)],seed)
+    r=np.random.default_rng(seed*7+side+3); n=int((x1-x0)*(5.2 if fine else 2.6)*lush); X=r.uniform(x0,x1,n); u=r.uniform(.05,.97,n); t=9.75+2.4*u; z=np.interp(t,[9.64,10.6,12.25],[WALL-.06,WALL+.345*(SLOPE-WALL),SLOPE]); scatter(S,[f'tuss{v}' for v in range(3)],[(a,float(MID(a))+q*b,c-.03,1.) for a,b,c in zip(X,t,z)],seed)
     if boxes:
         for v in range(3): S.lib.setdefault(f'petunia{v}',('m',flowers(v*5+2,2.5,fine)))
         for i,x in enumerate(np.arange(x0+1.6,x1-1.2,2.72)):
             if any(s==side and a<x<b for s,a,b in cut): continue
             p=along([x-.5,x+.5],q*(FOOT+.02),WALL); d=np.arctan2(p[1,1]-p[0,1],1.); S.put(f'petunia{(i*2+(side>0))%3}',[T(p.mean(0),rz=d+(0 if side>0 else np.pi),s=(1,1.05,r.uniform(.92,1.12)))])
-def steps(g,fine,xs,side,line,fan,mat='palegranite'):
+def steps(g,fine,xs,side,line,fan,mat='gatestone'):
     """three curved steps from the walkway into the water; they fan out where `fan` is above nought"""
     q=side; w=.42+A_(fan); t=line; h=(WALK-WATER)/3
     for k in range(3):
-        z=WALK-k*h; a=t-w*k; strip(g,xs,[(q*(a+(.5 if k==0 else w)),z),(q*a,z),(q*a,z-h-(.35 if k==2 else .01))],[mat,'rawgranite'])
-def paving(g,xs,side,line,band=6.1,phase=2.,mat='greypaver'):
+        z=WALK-k*h; a=t-w*k; strip(g,xs,[(q*(a+(.5 if k==0 else w)),z),(q*a,z),(q*a,z-h-(.35 if k==2 else .01))],[mat,'slatestone'])
+def paving(g,xs,side,line,band=6.1,phase=2.,mat='streampaver'):
     """walkway of small pavers crossed by dark bands"""
-    lo,hi=xs[0],xs[-1]; B=[b for b in np.arange(lo+phase,hi-.6,band)]; X=np.unique(np.r_[xs,B,A_(B)+.5]); a=line(X)+.5; L=[along(X,side*(a+(FOOT-a)*v),WALK) for v in(0,.5,1)]; P=np.stack(L,1); sheet(g,P,['darkpaver' if any(b-1e-6<=x<b+.5-1e-6 for b in B) else mat for x in X[:-1]])
+    lo,hi=xs[0],xs[-1]; B=[b for b in np.arange(lo+phase,hi-.6,band)]; X=np.unique(np.r_[xs,B,A_(B)+.5]); a=line(X)+.5; L=[along(X,side*(a+(FOOT-a)*v),WALK) for v in(0,.5,1)]; P=np.stack(L,1); sheet(g,P,['streamband' if any(b-1e-6<=x<b+.5-1e-6 for b in B) else mat for x in X[:-1]])
 def lowstone(g,c,s,turn,z,h,mat='palegranite',r=.5): bx(g,(0,0,z+h/2),(s[0],s[1],h),mat,T((c[0],c[1],0),rz=turn))
 def woodstair(g,fine,x0,x1,t,w=2.0,top=0.05,n=19):
     """timber stair on steel strings from a landing on the street edge (x0) down to the walkway (x1)"""
@@ -169,7 +171,7 @@ def arched(x0=-120.7,x1=-93.,span=19.,rise=2.55,crown=.62,spring=-2.95):
         for x,s in((X[1],1),(X[2],-1)): sheet(g,np.stack([np.c_[np.full(15,x),y0+e,z],np.c_[np.full(15,x),y0+e,z-.10]],1),'granite',None,(s,0,0))
         for d in(-.12,.12): sheet(g,np.stack([np.c_[np.full(15,xa+d-.06),y0+e,z-.09],np.c_[np.full(15,xa+d+.06),y0+e,z-.09]],1),'yellow')
         # walkways and abutments under the arch
-        xs=np.linspace(x0-.5,x1+.5,9); steps(g,fine,xs,1,NORTH(xs),0*xs); steps(g,fine,xs,-1,SOUTH(xs),0*xs); [strip(g,xs,[(q*(f(xs)+.45),WALK),(q*(hs+.1),WALK)],['greypaver']) for q,f in((1,NORTH),(-1,SOUTH))]; [strip(g,xs,[(q*hs,WALK-.5),(q*hs,spring+.3)],['rawgranite']) for q in(1,-1)]
+        xs=np.linspace(x0-.5,x1+.5,9); steps(g,fine,xs,1,NORTH(xs),0*xs); steps(g,fine,xs,-1,SOUTH(xs),0*xs); [strip(g,xs,[(q*(f(xs)+.45),WALK),(q*(hs+.1),WALK)],['streampaver']) for q,f in((1,NORTH),(-1,SOUTH))]; [strip(g,xs,[(q*hs,WALK-.5),(q*hs,spring+.3)],['rawgranite']) for q in(1,-1)]
     F,N=made(make,xa); return F,N,[pt('cg_mojeon',x1-xa+.2,0,crown-1.0,(1,0,0)),pt('cg_lotusrail',x1-xa,-6.2,1.2,(1,0,0))]
 def beamed(x0=39.8,x1=54.2):
     """old slab bridge on two rows of stone pillars, and the newer span with carved cloud panels where the water runs (광통교)"""
@@ -210,21 +212,24 @@ def beamed(x0=39.8,x1=54.2):
 # ------------------------------------------------------------------ the fall and the square above it
 def falls(x0=-172.5,lip=-164.3,x1=-120.9,stair=(-157.2,-164.9)):
     """two-stepped fall under four dark blocks, the pool with its tilted slabs, side walls and the stairs up to the square"""
-    xa=(lip+x1)/2; yl=float(MID(lip)); a,b=yl-4.6,yl+8.2; top=.42; NW,SW=12.6,-8.4
+    xa=(lip+x1)/2; yl=float(MID(lip)); a,b=yl-4.6,yl+8.2; top=-.05; NW,SW=12.3,-9.6
     def make(S,g,fine):
         r=np.random.default_rng(4)
         # basin above the fall
         for p,q,z,s in(((x0+lip)/2,(a+b)/2,(top)/2-.2,(lip-x0+.5,b-a+.9,top+.4)),): bx(g,(p,q,z),s,'blackstone')
-        quad(g,[(x0+.35,a,top+.02),(lip,a,top+.02),(lip,b,top+.02),(x0+.35,b,top+.02)],'olivewater',.5); [bx(g,(x0+.1,(a+b)/2,top+.14),(.5,b-a+.9,.30),'blackstone')]+[bx(g,((x0+lip)/2,y,top+.14),(lip-x0+.3,.45,.30),'blackstone') for y in(a-.2,b+.2)]
+        quad(g,[(x0+.35,a,top+.03),(lip,a,top+.02),(lip,b,top+.02),(x0+.35,b,top+.02)],'olivewater',.5); [bx(g,(x0+.1,(a+b)/2,.20),(.5,b-a+.9,.62),'blackstone')]+[bx(g,((x0+lip)/2,y,.20),(lip-x0+.3,.45,.62),'blackstone') for y in(a-.2,b+.2)]
         n=4
-        for i in range(n): y=a+(b-a)*(i+.5)/n; bx(g,(lip-.25,y,top+.36),(.95,.95,.80),'darkgranite'); bx(g,(lip-.25,y,top+.78),(1.0,1.0,.06),'blackstone')
+        for i in range(n): y=a+(b-a)*(i+.5)/n; bx(g,(lip-.25,y,top+.30),(.95,.95,.70),'blackmetal')
         # the two drops
-        bx(g,(lip+.1,(a+b)/2,(-.45+WATER)/2-.2),(1.6,b-a+.2,-.45-WATER+.6),'blackstone'); bx(g,(lip-.55,(a+b)/2,-1.8),(1.2,b-a+.2,4.3),'darkgranite')
-        m=int((b-a)/(.16 if fine else .55)); Y=np.linspace(a+.12,b-.12,m+1); wob=lambda k:.05*np.sin(Y*7.3+k)+.04*np.sin(Y*17.1+2*k)
-        def fall(x,z0,z1,out,mat,k): v=np.linspace(0,1,7 if fine else 4); P=np.stack([np.c_[x+out*q**.55+wob(k)*q*1.6,Y,np.full(m+1,z0+(z1-z0)*q**1.6)] for q in v]); sheet(g,P,mat,np.stack([np.c_[Y,np.full(m+1,z0+(z1-z0)*q)] for q in v]),(1,0,0),smooth=True)
-        fall(lip+.02,top+.02,-.43,.34,'falls',1.); fall(lip+.93,-.43,WATER+.02,.62,'falls',2.3)
-        for c,w_,z in((lip+1.72,1.0,.03),(lip+2.9,1.5,.02)): P=np.stack([np.c_[np.full(m+1,c-w_*.5)+wob(3)*2,Y,np.full(m+1,WATER+z)],np.c_[np.full(m+1,c+w_*.5)+wob(5)*5,Y,np.full(m+1,WATER+z)]],1); z==.03 and sheet(g,P,'foam')
-        for k in range(150 if fine else 36): x=lip+1.3+abs(r.normal(0,1.7)); y=r.uniform(a,b); s=r.uniform(.10,.42); quad(g,[(x-s,y-s*.4,WATER+.03),(x+s*.2,y-s*.6,WATER+.035),(x+s,y+s*.3,WATER+.03),(x-s*.3,y+s*.6,WATER+.035)],'foam')
+        bx(g,(lip+.1,(a+b)/2,(-.97+WATER)/2-.2),(1.6,b-a+.2,-.97-WATER+.6),'blackstone'); bx(g,(lip-.55,(a+b)/2,-1.8),(1.2,b-a+.2,4.3),'darkgranite')
+        f_=S.g('falls')
+        def fall(x,z0,z1,out,thin,k,gap):
+            v=np.linspace(0,1,6 if fine else 4); u=np.linspace(-1,1,5 if fine else 3); q=np.random.default_rng(k)
+            for y in np.arange(a+.3,b-.2,gap):
+                h=q.uniform(.34,.62)*(1.5 if thin<.3 else 1.); o=q.uniform(-.05,.07); P=np.stack([np.c_[x+(out+o)*w**.55+.05*(1-u*u),np.clip(y+u*h*(1+.12*w),a+.03,b-.03),0*u+z0+(z1-z0)*w**1.5] for w in v]); P=np.concatenate([P[:1]-[.55,0,-.015],P]); w_=np.r_[0,.02,v[1:]]*96; grid(f_,P,I['falls'],uv=np.stack([np.broadcast_to(u+flowing(h,thin),P.shape[:2]),np.broadcast_to(w_[:,None],P.shape[:2])],2),rnd=float(q.random()))
+        for i,(th_,gp) in enumerate(((0.,.62),(.33,.50)) if fine else ((0.,.85),)): fall(lip+.02+.05*i,top+.02,-.95,.30,th_,11+i,gp); fall(lip+.90+.06*i,-.95,WATER+.02,.55,th_,21+i,gp)
+        for y in np.arange(a+1.,b,1.9 if fine else 3.2): mistcloud(f_,r,(lip+1.75,float(y),WATER),1.5,.75,2 if fine else 1)
+        for k in range(130 if fine else 30): x=lip+1.3+abs(r.normal(0,1.5)); y=r.uniform(a,b); s=r.uniform(.05,.20); quad(g,[(x-s,y-s*.4,WATER+.03),(x+s*.2,y-s*.6,WATER+.035),(x+s,y+s*.3,WATER+.03),(x-s*.3,y+s*.6,WATER+.035)],'foam')
         R_=np.random.default_rng(9); X=[]
         for v in range(2):
             j=M(); 
@@ -234,7 +239,7 @@ def falls(x0=-172.5,lip=-164.3,x1=-120.9,stair=(-157.2,-164.9)):
         # side walls straight up to the street
         xs=np.linspace(lip-.8,x1+.3,9)
         for t,s in((NW,1),(SW-.0,-1)):
-            strip(g,xs,[(t,WALK-.9),(t,-.02)],['plazastone']); strip(g,xs,[(t-s*.05,-.03),(t-s*.05,.16),(t+s*.5,.16),(t+s*.5,.02)],['oldgranite']*3); strip(g,xs,[(t+s*.5,.045),(s*max(abs(t)+1.,EDGE),.045)],['greypaver'])
+            strip(g,xs,[(t,WALK-.9),(t,-.02)],['tanstone']); strip(g,xs,[(t-s*.05,-.03),(t-s*.05,.16),(t+s*.5,.16),(t+s*.5,.02)],['oldgranite']*3); strip(g,xs,[(t+s*.5,.045),(s*max(abs(t)+1.,EDGE),.045)],['streampaver'])
         posts=np.arange(lip-.6,x1+.2,1.9)
         for t,s in((NW+.2,1),(SW-.2,-1)):
             P=along(posts,t,.16); [rod(g,p,p+[0,0,1.05],.032,'steel',5 if fine else 3) for p in P]; [[rod(g,p+[0,0,h],q+[0,0,h],.036 if h>1 else .014,'steel',5 if h>1 else 3) for p,q in zip(P[:-1],P[1:])] for h in((.25,.45,.65,.85,1.05) if fine else (.45,.75,1.05))]
@@ -251,52 +256,69 @@ def falls(x0=-172.5,lip=-164.3,x1=-120.9,stair=(-157.2,-164.9)):
         for h in((.35,.6,1.) if fine else (.5,1.)): rod(g,(stair[1],y2-.14,.12+h),(stair[0],y2-.14,WALK+.27+h),.034 if h==1. else .016,'polishsteel',5 if fine else 3)
         for u in np.linspace(0,1,6): x=stair[0]+(stair[1]-stair[0])*u; z=WALK+.25+(.10-WALK-.25)*u; rod(g,(x,y2-.14,z),(x,y2-.14,z+1.),.026,'polishsteel',5 if fine else 3)
         # north walkway with its curved edge; on the south tilted slabs that fan out into the pool
-        X=np.linspace(lip+2.4,x1+.2,40 if fine else 18); edge=PchipInterpolator([-165,-161,-157,-152,-147,-141,-134,-127,-120],[8.3,7.9,6.6,6.9,8.1,7.6,5.9,5.0,5.2]); e=edge(X); strip(g,X,[(e+.4,WALK),(NW,WALK)],['greypaver']); strip(g,X,[(e+.4,WALK),(e,WALK),(e,WATER-.4)],['palegranite','rawgranite'])
-        e2=PchipInterpolator([-165,-158,-150,-142,-134,-127,-120],[-7.2,-6.3,-5.6,-5.4,-5.2,-4.7,-4.5])(X); strip(g,X,[(e2-.4,WALK),(SW,WALK)],['greypaver']); strip(g,X,[(e2-.4,WALK),(e2,WALK),(e2,WATER-.4)],['palegranite','rawgranite'])
+        X=np.linspace(lip+2.4,x1+.2,48 if fine else 22); e=PchipInterpolator([-165,-157,-153,-147,-141,-136,-132.4,-130.8,-128,-126,-120],[8.3,7.3,7.2,8.3,8.6,7.9,5.9,6.8,6.5,5.8,5.2])(X); strip(g,X,[(e+.55,WALK),(NW,WALK)],['streampaver']); strip(g,X,[(e+.55,WALK),(e,WALK),(e,WATER-.4)],['gatestone','slatestone'])
+        e2=PchipInterpolator([-165,-158,-150,-144,-138,-133,-128,-120],[-6.6,-6.,-5.3,-5.2,-6.2,-6.,-6.,-4.7])(X); strip(g,X,[(e2-.5,WALK),(SW,WALK)],['streampaver']); strip(g,X,[(e2-.5,WALK),(e2,WALK),(e2,WATER-.4)],['gatestone','slatestone'])
         def slab(c,l,w_,turn,z0,z1,bend=0.):
-            k=7; u=np.linspace(0,1,k); ang=np.radians(turn)+bend*(u-.5); cx=np.r_[0,np.cumsum(np.cos(ang[:-1])*l/(k-1))]; cy=np.r_[0,np.cumsum(np.sin(ang[:-1])*l/(k-1))]; z=z0+(z1-z0)*u; n_=np.c_[-np.sin(ang),np.cos(ang)]; C=A_(c)+np.c_[cx,cy]; A,B=C+n_*w_/2,C-n_*w_/2; top_=np.stack([np.c_[A,z],np.c_[B,z]],1); sheet(g,top_,'palegranite'); 
-            for Q,s in((A,1),(B,-1)): sheet(g,np.stack([np.c_[Q,z],np.c_[Q,np.full(k,WATER-.4)]],1),'rawgranite',None,(*(n_[k//2]*s),0))
-            for j,s in((0,-1),(-1,1)): q=[(*A[j],z[j]),(*B[j],z[j]),(*B[j],WATER-.4),(*A[j],WATER-.4)]; quad(g,q if s>0 else q[::-1],'rawgranite')
+            k=7; u=np.linspace(0,1,k); ang=np.radians(turn)+bend*(u-.5); cx=np.r_[0,np.cumsum(np.cos(ang[:-1])*l/(k-1))]; cy=np.r_[0,np.cumsum(np.sin(ang[:-1])*l/(k-1))]; z=z0+(z1-z0)*u; n_=np.c_[-np.sin(ang),np.cos(ang)]; C=A_(c)+np.c_[cx,cy]; A,B=C+n_*w_/2,C-n_*w_/2; top_=np.stack([np.c_[A,z],np.c_[B,z]],1); sheet(g,top_,'gatestone'); 
+            for Q,s in((A,1),(B,-1)): sheet(g,np.stack([np.c_[Q,z],np.c_[Q,np.full(k,WATER-.4)]],1),'slatestone',None,(*(n_[k//2]*s),0))
+            for j,s in((0,-1),(-1,1)): q=[(*A[j],z[j]),(*B[j],z[j]),(*B[j],WATER-.4),(*A[j],WATER-.4)]; quad(g,q if s>0 else q[::-1],'slatestone')
         L=lambda x,t:(x,float(MID(x))+t)
-        for x,t,l,w_,tr,z0,z1,bd in((-130,-6.3,8.,1.5,58,WALK+.02,WATER+.20,-.35),(-132.6,-6.3,8.6,1.5,66,WALK+.06,WATER+.28,-.35),(-135.6,-6.4,8.2,1.5,74,WALK+.04,WATER+.22,-.3),(-139,-6.5,6.8,1.4,84,WALK+.03,WATER+.16,-.2),(-143.5,-6.4,5.4,1.4,96,WALK+.03,WATER+.10,-.1),(-150,-6.9,4.4,1.3,112,WALK+.03,WATER+.08,.1),(-148.,7.4,5.,1.5,-122,WALK+.02,WATER+.08,.2),(-141.,7.2,6.,1.6,-128,WALK+.03,WATER+.12,.3),(-154.5,6.6,3.6,1.2,-100,WALK+.02,WATER+.06,0.)): slab(L(x,t),l,w_,tr,z0,z1,bd)
-        c=(*L(-131.5,1.3),WATER); lathe(g,[(1.65,-.3),(1.70,.14),(1.62,.20),(1.15,.24),(1.10,.34),(.78,.38),(.74,.30),(0,.30)],28,I['palegranite'],c=c); fine and [bx(g,(1.38,0,.225),(.34,.05,.03),'blackstone',T(c,rz=q)) for q in np.linspace(0,2*np.pi,13)[:-1]]
-        for k in range(26 if fine else 10): x=r.uniform(lip+6,x1-1); t=r.uniform(-4,5); lowstone(g,L(x,t),(r.uniform(.3,.9),r.uniform(.25,.6)),r.uniform(0,3),WATER-.35,r.uniform(.30,.40),'ashrock')
-    F,N=made(make,xa); ya=float(MID(xa)); return F,N,[pt('cg_falls',lip-xa+1.6,(a+b)/2-ya,-1.7,(1,0,0)),pt('cg_blocks',lip-xa+.3,a+(b-a)*.625-ya,top+.4,(1,0,0)),pt('cg_fan',-135-xa,float(MID(-135))-ya-3.,WALK+.1,(0,0,1))]
-def springshell(h=20.,r0=3.05,turns=13):
-    """painted steel sculpture: a marsh snail shell that winds up to a point, its mouth open at the foot"""
+        for x,t,l,w_,tr,z0,z1,bd in((-134.4,-5.9,9.3,2.1,16,.02,0.,.10),(-134.6,-4.5,8.1,1.7,24,.03,.02,-.06),(-135.6,-6.3,7.0,2.2,131,.02,.02,0.),(-131.9,-4.2,5.9,1.3,136,-.26,-.45,0.),(-142.6,-5.4,3.4,1.5,154,.02,-.1,0.),(-150.2,-5.6,6.6,1.8,35,.02,-.54,.1),(-153.,7.3,8.6,1.6,-17,.02,-.52,.05),(-132.3,6.2,3.3,2.,-68,.02,-.30,0.)): slab(L(x,t),l,w_,tr,WALK+z0,WALK+z1,bd)
+        bx(g,(-130.1,float(MID(-130.1))+2.9,WATER+.02),(1.7,1.,.34),'gatestone'); bx(g,(-122.8,float(MID(-122.8))+1.6,WATER-.05),(4.6,6.2,.36),'gatestone')
+        c=(*L(-127.7,2.2),WATER); lathe(g,[(.95,-.3),(.97,.10),(.90,.15),(.66,.19),(.62,.30),(.42,.33),(.38,.26),(0,.26)],28,I['palestone'],c=c)
+        for k in range(26 if fine else 10): x=r.uniform(lip+3,-148); t=r.uniform(-3,5); lowstone(g,L(x,t),(r.uniform(.3,.8),r.uniform(.25,.5)),r.uniform(0,3),WATER-.35,r.uniform(.28,.38),'ashrock')
+    F,N=made(make,xa); ya=float(MID(xa)); return F,N,[pt('cg_falls',lip-xa+1.6,(a+b)/2-ya,-1.9,(1,0,0)),pt('cg_blocks',lip-xa+.3,a+(b-a)*.625-ya,top+.4,(1,0,0)),pt('cg_fan',-130.5-xa,float(MID(-130.5))-ya-3.6,WALK+.1,(0,0,1))]
+def springshell(h=20.,whorls=13,q0=.81):
+    """painted steel sculpture: a marsh snail shell that winds up to a point in ribbed bands with open seams between them, its mouth open at the foot"""
+    RZ=PchipInterpolator([-4.,0,1.5,3.6,6.6,9.5,12.4,15.4,18.,19.4,20.],[2.3,2.72,3.05,3.07,2.52,2.05,1.58,1.0,.46,.16,.02]); s_=np.r_[0,np.cumsum(q0**np.arange(whorls+1))]; s_=s_/s_[whorls]*h; Z=lambda p:np.interp(p,np.arange(-1,whorls+2),np.r_[-s_[1],s_])
     def make(S,g,fine):
-        nt=30 if fine else 14; rows=7 if fine else 3; n=turns*rows; cols=('bluepaint','gatered','unitpurple','gatered','bluepaint','gatered','unitpurple'); th=np.linspace(0,2*np.pi,nt+1)
-        q0=.80; s=(1-q0**np.arange(turns+2))/(1-q0**(turns+1)); zl=lambda p:h*np.interp(p,np.arange(turns+2),s)     # whorls get lower towards the top
-        pitch=lambda p:p/rows
-        def at(i,t): p=pitch(i)+t/(2*np.pi)-1; f=p%1; z=zl(np.clip(p,0,turns+1)); R=r0*(1-np.clip(z/h,0,1)**.92)*(.90+.16*np.sin(np.pi*f)); return np.c_[R*np.cos(t),R*np.sin(t),z]
-        for i in range(n+rows):
-            a,b=at(i,th),at(i+1,th); k=(a[:,2]<h*.998)|(b[:,2]<h*.998); sheet_=np.stack([a,b]); 
-            for j in range(nt):
-                if b[j,2]-a[j,2]<1e-4 and b[j+1,2]-a[j+1,2]<1e-4: continue
-                g.add(A_([a[j],a[j+1],b[j+1],b[j]]),[[0,1,2,3]],None,I[cols[i%len(cols)] if fine else ('gatered','bluepaint','unitpurple')[i%3]],.5,True)
-        m=18 if fine else 10; c=A_([r0*.72,-r0*.30,1.35]); d=A_([.93,-.34,.12]); d/=np.linalg.norm(d); u=np.cross([0,0,1.],d); u/=np.linalg.norm(u); v=np.cross(d,u); t=np.linspace(0,2*np.pi,m+1); ring=lambda R,o:c+d*o+np.cos(t)[:,None]*u*R+np.sin(t)[:,None]*v*R*1.12
-        sheet(g,np.stack([ring(1.34,-.9),ring(1.52,1.1),ring(1.58,1.45)]),['gatered','unitpurple'],np.zeros((3,m+1,2)),d*0+[0,0,1]); g_=np.stack([ring(1.58,1.45),ring(1.40,1.42),ring(1.18,.5),ring(.5,-.2)]); 
-        P=g_.reshape(-1,3); k=m+1; g.add(P,[[i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j] for i in range(3) for j in range(m)],None,I['shellcream'],.5,True); g.add(P,[[i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j][::-1] for i in range(3) for j in range(m)],None,I['shellcream'],.5,True)
-        R=A_([6.9,6.2,4.2,2.,.0]); Z=A_([.42,.72,1.15,1.35,1.4]); a=np.linspace(0,2*np.pi,33); sheet(g,np.stack([np.c_[q*1.18*np.cos(a),q*np.sin(a),np.full(33,z-1.0)] for q,z in zip(R,Z)]),'lawn',None,(0,0,1),smooth=True); ring2=lambda q,z:np.c_[q*1.18*np.cos(a),q*np.sin(a),np.full(33,z)]; sheet(g,np.stack([ring2(7.7,0),ring2(7.7,.46),ring2(6.95,.46),ring2(6.95,-.6)]),'blackstone',None,(0,0,1))
+        per=32 if fine else 14; t=np.linspace(0,2*np.pi*(whorls+1),per*(whorls+1)+1); p=t/(2*np.pi)-1.; lo,hi=Z(p),Z(p+1); hi=hi-.115*(hi-lo); gone=lo>h*.985
+        ribs=8; E=[]
+        for j in range(ribs if fine else 4): k=ribs if fine else 4; E+=[(j/k,0,'bluepaint'),((j+(.62 if fine else .55))/k,.05 if fine else 0,'postred')]
+        E.append((1.,0,None))
+        def line(v,o,n): z=lo+(hi-lo)*v; k=np.clip(1-z/h,0,1)**.5; R=np.maximum(RZ(np.minimum(z,h))*(.90+.15*np.sin(np.pi*min(v,1.)))+o*k,0); return np.c_[R*np.cos(t),R*np.sin(t),np.minimum(z,h)]
+        for (v,o,m),(v2,_,_) in zip(E[:-1],E[1:]):
+            A_r,B_r=line(v,o,0),line(v2,o,0)
+            for i in range(len(t)-1):
+                if gone[i] or max(A_r[i,2],B_r[i,2])<-.4: continue
+                g.add(A_([A_r[i],A_r[i+1],B_r[i+1],B_r[i]]),[[0,1,2,3]],None,I[m],.5,True)
+            if o and fine:       # the ribs stand proud: their upper and lower edges
+                for v_ in(v,v2):
+                    C0,C1=line(v_,0,0),line(v_,o,0)
+                    for i in range(0,len(t)-1):
+                        if gone[i] or C0[i,2]<-.3 or C0[i,2]>h*.8: continue
+                        w=[C0[i],C0[i+1],C1[i+1],C1[i]]; g.add(A_(w if v_==v2 else w[::-1]),[[0,1,2,3]],None,I[m],.35,True)
+        z=np.linspace(-.3,19.6,14); lathe(g,[(float(RZ(a))*.84,a) for a in z],20 if fine else 10,I['boomyellow'],smooth=True)      # inside of the shell, seen through the seams
+        m=40 if fine else 18; d=A_([.95,-.30,.03]); d/=np.linalg.norm(d); c=A_([0,0,2.05])+d*1.7; u=np.cross([0,0,1.],d); u/=np.linalg.norm(u); w=np.cross(d,u); a=np.linspace(0,2*np.pi,m+1); wave=1+.030*np.cos(a*20) if fine else 1+0*a
+        ring=lambda R,o,f=1.:(c+d*o+np.cos(a)[:,None]*u*(R*1.0)*(1+(wave-1)*f)[:,None]+np.sin(a)[:,None]*w*(R*1.2)*(1+(wave-1)*f)[:,None])
+        G=np.stack([ring(1.35,-1.1,.2),ring(1.66,.3),ring(1.88,1.25),ring(1.93,1.42)])
+        for i in range(3):
+            for j in range(m): g.add(A_([G[i,j],G[i,j+1],G[i+1,j+1],G[i+1,j]]),[[0,1,2,3],[3,2,1,0]],None,I['shellcream' if i==2 else 'postred' if (j%2 if fine else j%3==0) else 'bluepaint'],.5,True)
+        G=np.stack([ring(1.93,1.42),ring(1.70,1.28),ring(1.42,.3,.3),ring(1.0,-.7,0.),ring(.02,-1.0,0.)]); P=G.reshape(-1,3); k=m+1; F=[[i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j] for i in range(4) for j in range(m)]; g.add(P,F,None,I['shellcream'],.5,True); g.add(P,[f[::-1] for f in F],None,I['shellcream'],.5,True)
+        R=A_([6.9,6.2,4.4,2.6,.0]); ZM=A_([.42,.70,1.12,1.30,1.35]); a=np.linspace(0,2*np.pi,33); east=lambda q,x:np.clip(1-.55*np.clip((x-1.2)/3.,0,1),.3,1)
+        sheet(g,np.stack([np.c_[q*1.18*np.cos(a),q*np.sin(a),.42+(z-.42)*east(q,q*1.18*np.cos(a))] for q,z in zip(R,ZM)]),'lawn',None,(0,0,1),smooth=True); ring2=lambda q,z:np.c_[q*1.18*np.cos(a),q*np.sin(a),np.full(33,z)]; sheet(g,np.stack([ring2(7.4,0),ring2(7.4,.46),ring2(6.9,.46),ring2(6.9,-.3)]),'blackstone',None,(0,0,1))
         for v in range(3): S.lib[f'tuss{v}']=('m',grasses(v+3,fine))
-        r=np.random.default_rng(2); q=6.6*np.sqrt(r.uniform(.12,1,170 if fine else 60)); w=r.uniform(0,6.28,len(q)); scatter(S,[f'tuss{v}' for v in range(3)],[(x*1.18*np.cos(y),x*np.sin(y),float(np.interp(x,R[::-1],Z[::-1]))-1.05,1.1) for x,y in zip(q,w)],3)
+        r=np.random.default_rng(2); q=6.7*np.sqrt(r.uniform(.10,1,420 if fine else 150)); y=r.uniform(0,6.28,len(q)); X,Y=q*1.18*np.cos(y),q*np.sin(y); scatter(S,[f'tuss{v}' for v in range(3)],[(a_,b_,float(.42+(np.interp(k_,R[::-1],ZM[::-1])-.42)*east(k_,a_))-.05,1.5) for a_,b_,k_ in zip(X,Y,q) if not(a_>1.5 and abs(b_+.6)<1.9)],3)
     out=[]
     for fine in(0,1): S=H.Scene(); make(S,S.g('b'),fine); out.append(S)
-    return (*out,[pt('cg_spring',0,-2.4,7.),pt('cg_mouth',r0*.72+1.2,-r0*.30-.5,1.5,(.9,-.35,0))])
+    return (*out,[pt('cg_spring',0,-3.1,7.),pt('cg_mouth',3.0,-1.,2.2,(.95,-.3,0))])
 # ------------------------------------------------------------------ the greener reach
 def natural(x0=54.2,x1=176.,bridge=118.5,stones=(64.5,),seed=6,detail=1.):
     """reach below the old bridge: straight walls with planted tops, a pink path and a grey one, field stones, reeds and bushes at the water, a small steel bridge"""
     xa=(x0+x1)/2
     def make(S,g,fine):
         fine=fine and detail>0; r=np.random.default_rng(seed); xs=np.linspace(x0,x1,int((x1-x0)/4)+1); bed=lambda s,x:3.5+.55*np.sin(x*.11+s)+.35*np.sin(x*.27+2*s)
-        for s,mat in((1,'redpave'),(-1,'greypaver')):
-            bank(S,g,fine,x0,x1,s,boxes=False,lush=1.35,seed=seed+s); strip(g,xs,[(s*6.1,WALK),(s*FOOT,WALK)],[mat]); strip(g,xs,[(s*6.1,WALK+.02),(s*5.75,WALK+.01),(s*5.5,WALK-.25)],['whitesett','whitesett']); strip(g,xs,[(s*5.55,WALK-.18),(s*4.7,WALK-.42),(s*(bed(s,xs)-.5),WATER-.25)],['soil','soil'],True)
-        for i in range(3): S.lib[f'fs{i}']=('m',(lambda b:(_block(b,np.random.default_rng(31+i),('ashrock','pierstone','ashrock')[i],46 if fine else 20),b)[1])(M())); S.lib[f'rd{i}']=('m',reedclump(i+2,1.35,lite=not fine)); S.lib[f'bs{i}']=('m',bush(i+4,fine))
+        for s,mat in((1,'pinkpath'),(-1,'streampaver')):
+            bank(S,g,fine,x0,x1,s,boxes=False,lush=1.1,seed=seed+s,WALL=-1.3); strip(g,xs,[(s*6.1,WALK),(s*FOOT,WALK)],[mat]); strip(g,xs,[(s*6.1,WALK+.02),(s*5.75,WALK+.01),(s*5.5,WALK-.25)],['whitesett','whitesett']); strip(g,xs,[(s*5.55,WALK-.18),(s*4.7,WALK-.42),(s*(bed(s,xs)-.5),WATER-.25)],['lawn','soil'],True)
+        for i in range(3): S.lib[f'fs{i}']=('m',(lambda b:(_block(b,np.random.default_rng(31+i),('slatestone','ashrock','slatestone')[i],46 if fine else 20),b)[1])(M())); S.lib[f'rd{i}']=('m',reedclump(i+2,1.35,lite=not fine)); S.lib[f'bs{i}']=('m',bush(i+4,fine)); S.lib[f'tw{i}']=('m',bushtree(not fine,(0,1,0)[i],('sprig','sprig','boxsprig')[i])); S.lib[f'iv{i}']=('m',ivy(i+2,fine)); S.lib.setdefault(f'tuss{i}',('m',grasses(i+3,fine)))
         for s in(1,-1):
             n=int((x1-x0)*1.15*detail+.5*(1-detail)*(x1-x0)); X=r.uniform(x0+.5,x1-.5,n)
             for x in X: k=r.uniform(.35,1.05); t=float(bed(s,x))+r.normal(.35,.35); S.put(f'fs{r.integers(3)}',[T((x,float(MID(x))+s*t,WATER+.05+.10*max(0,t-3.5)),rz=r.uniform(0,6.28),s=(k*1.25,k,k*.72))])
             for k in range(int((x1-x0)*(.75 if detail else .4))): x=r.uniform(x0+4,x1-2); t=float(bed(s,x))+r.uniform(.25,1.9); near=abs(x-bridge)<3.2 or any(abs(x-c)<4 for c in stones); near or S.put(f'rd{r.integers(3)}',[T((x,float(MID(x))+s*t,WATER+.20+.18*(t-3.5)),rz=r.uniform(0,6.28),s=r.uniform(.6,1.05))])
-            for k in range(int((x1-x0)*.17)): x=r.uniform(x0+12,x1-3); t=float(bed(s,x))+r.uniform(.7,1.6); abs(x-bridge)<4.5 or S.put(f'bs{r.integers(3)}',[T((x,float(MID(x))+s*t,WATER+.30),rz=r.uniform(0,6.28),s=r.uniform(.75,1.5))])
+            for k in range(int((x1-x0)*(.62 if detail else .35))): x=r.uniform(x0+12,x1-2); t=float(bed(s,x))+r.uniform(.5,1.7); abs(x-bridge)<4. or S.put(f'bs{r.integers(3)}',[T((x,float(MID(x))+s*t,WATER+.22),rz=r.uniform(0,6.28),s=r.uniform(.45,1.0))])
+            for x in np.arange(x0+15+4*(s>0),x1-4,8.5): x=x+r.uniform(-2.5,2.5); t=float(bed(s,x))+r.uniform(.5,1.3); abs(x-bridge)<4.5 or S.put(f'tw{r.integers(3)}',[T((x,float(MID(x))+s*t,WATER+.25),rz=r.uniform(0,6.28),s=r.uniform(.72,1.25))])
+            for x in r.uniform(x0+2,x1-2,int((x1-x0)*(.16 if detail else .1))*(3 if s<0 else 1)): w=int(x/9)%3; (w==0 or s>0) and S.put(f'iv{r.integers(3)}',[T((x,float(MID(x))+s*(FOOT-.03),WALK),rz=np.arctan(float(MID(x+.5)-MID(x-.5)))+(0 if s>0 else np.pi),s=(1.15,1,r.uniform(.8,1.1)))])
+            n=int((x1-x0)*(2.6 if fine else 1.5)); X=r.uniform(x0+.5,x1-.5,n); scatter(S,['tuss0','tuss1','tuss2'],[(x,float(MID(x))+s*(float(bed(s,x))+.5+q),WATER+.26+.14*q,1.25) for x,q in zip(X,r.uniform(0,1.3,n)) if abs(x-bridge)>2.2 and all(abs(x-c)>3.4 for c in stones)],seed+7)
         for c in stones:
             y=float(MID(c)); [lowstone(g,(c+.1*np.sin(i*1.7),y-4.6+9.2*(i+.5)/10),(.95,.70),r.normal(0,.04),WATER-.4,.80,'rawgranite') for i in range(10)]
             for s in(1,-1): [bx(g,(c,y+s*(4.9+.42*k),WALK-.20*(3-k)+.09),(6.,.44,.2),'palegranite') for k in range(3)]
@@ -310,11 +332,18 @@ def natural(x0=54.2,x1=176.,bridge=118.5,stones=(64.5,),seed=6,detail=1.):
             sheet(g,np.stack([np.c_[np.full(len(u),bridge-D/2),Y,Z-.34],np.c_[np.full(len(u),bridge+D/2),Y,Z-.34]],1),'slateblue',None,(0,0,-1)); [bx(g,(bridge,y+v*6.4,WALK-.25),(D+1.2,1.1,.85),'rawgranite') for v in(-1,1)]
     F,N=made(make,xa); return (F,N if detail else None,[pt('cg_arch',bridge-xa,float(MID(bridge)-MID(xa)),WALK+.9,(0,0,1)),pt('cg_green',bridge+14-xa,float(MID(bridge+14)-MID(xa))+4.6,WATER+.9,(0,0,1))] if detail else [])
 def bush(seed,fine,h=1.5):
-    """willow bush: fine leaves on rods that spread from the foot"""
+    """waterside shrub: sprays of small leaves on rods that spread from the foot"""
     r=np.random.default_rng(seed); m=M()
-    for i in range(7 if fine else 3):
-        a=r.uniform(0,6.28); d=A_([np.cos(a),np.sin(a),0])*r.uniform(.35,.95); e=d+[0,0,h*r.uniform(.7,1.05)]; rod(m,(0,0,-.1),e,.018,'oldbark',3)
-        for k in range(20 if fine else 7): u=r.uniform(.35,1.05); tuft(m,A_(e)*u+r.normal(size=3)*[.20,.20,.14],r.uniform(.12,.22)*(1 if fine else 1.9),'willow' if r.random()<.6 else 'leaf2',r)
+    for i in range(9 if fine else 4):
+        a=r.uniform(0,6.28); d=A_([np.cos(a),np.sin(a),0])*r.uniform(.35,1.05); e=d+[0,0,h*r.uniform(.55,1.05)]; rod(m,(0,0,-.1),e,.016,'oldbark',3)
+        for k in range(30 if fine else 7): u=r.uniform(.25,1.05); spray(m,A_(e)*u+r.normal(size=3)*[.20,.20,.13],d+r.normal(size=3)*.6,r.uniform(.07,.12)*(1 if fine else 2.6),r,'sprig' if (seed+i)%3 else 'boxsprig',.9)
+    return m
+def ivy(seed,fine,w=3.2,h=2.3):
+    """ivy on a wall, thick at the foot and ragged at the top; the wall is at +y"""
+    r=np.random.default_rng(seed); m=M(); top=lambda x:h*(.55+.25*np.sin(x*2.1+seed)+.18*np.sin(x*5.3+2*seed))*(1-abs(2*x/w)**3)
+    for i in range(420 if fine else 70):
+        x=r.uniform(-.5,.5)*w; k=top(x); z=k*r.uniform(0,1)**.8
+        if k>.1: tuft(m,(x,-.05-r.uniform(0,.10)*(1-z/h),z),r.uniform(.07,.11)*(1 if fine else 2.3),'sprig' if r.random()<.7 else 'boxsprig',r)
     return m
 def roadbridge(x0=177.,x1=223.,name='광교'):
     """plain concrete road bridge with stone parapets over the whole cut"""
@@ -324,6 +353,6 @@ def roadbridge(x0=177.,x1=223.,name='광교'):
         for x,s in((x0,-1),(x1,1)):
             bx(g,(x-s*1.7,y,.12),(3.4,2*EDGE+.6,.16),'greypaver'); bx(g,(x-s*.15,y,-.35),(.5,2*EDGE+.4,1.15),'rawgranite'); n=12; lotusrail(S,g,fine,(x-s*.15,y-EDGE,.22),(x-s*.15,y+EDGE,.22),n,key='gg')
         for t in(-5.2,5.2): [bx(g,(x,y+t,(WALK-1.5)/2-.2),(1.1,1.1,-WALK-.4),'fairface') for x in np.arange(x0+3,x1-1,6.4)]
-        for s in(1,-1): strip(g,np.linspace(x0,x1,5),[(s*5.9,WALK),(s*EDGE,WALK)],['greypaver']); strip(g,np.linspace(x0,x1,5),[(s*5.9,WALK),(s*5.9,WATER-.3)],['rawgranite']); strip(g,np.linspace(x0,x1,5),[(s*(EDGE-.1),WALK-.4),(s*(EDGE-.1),-.4)],['granitewall'])
+        for s in(1,-1): strip(g,np.linspace(x0,x1,5),[(s*5.9,WALK),(s*EDGE,WALK)],['streampaver']); strip(g,np.linspace(x0,x1,5),[(s*5.9,WALK),(s*5.9,WATER-.3)],['rawgranite']); strip(g,np.linspace(x0,x1,5),[(s*(EDGE-.1),WALK-.4),(s*(EDGE-.1),-.4)],['granitewall'])
     return (*made(make,xa),[])
 MAKE=dict(cgformal=formal,cgarched=arched,cgbeamed=beamed,cgfalls=falls,cgspring=springshell,cgnatural=natural,cgroadbridge=roadbridge)
