@@ -82,22 +82,21 @@ IS=loc(isle); bed(gl(IS.buffer(-.55)),'duff'); RO=unary_union([LineString([L(p) 
 far=PL_.buffer(46).intersection(Polygon([(-34,-128),(-20,-122),(60,-130),(103,-82),(150,-49.6),(190,-44),(190,-230),(-60,-230),(-60,-134)])).difference(unary_union([WD.buffer(.3),PL_.buffer(1.2),Polygon(D_['bank'][0]).buffer(.5),RO,*[loc(b).buffer(1.) for b in BLD.values() if loc(b).distance(PL_)<60]]))
 for q in(far.geoms if hasattr(far,'geoms') else [far]): q.area>25 and bed(gl(Polygon(q.exterior)),'lawn')
 # pines stand in a line on the bank, smaller trees and bushes between them
-for u,v,s in MG.PINES+MG.LOWPINES: TAKEN.append((u,v))
-for u,v,s in((24.6,-54.,.62),(28.4,-52.8,.7),(32.6,-54.4,.58),(36.6,-52.4,.72),(40.8,-54.,.62),(45.,-51.8,.7),(49.4,-53.6,.6),(53.,-50.8,.66),(58.6,-50.4,.6),(64.,-50.,.55)): put(u,v,'broadleaved',s)
-scatter([(-31,-95),(-22,-79),(-12,-71.2),(0,-64),(20,-59.6),(20,-58.9),(0,-62.6),(-12,-68.6),(-24,-78.6),(-32,-94)],12,'broadleaved',(.24,.36),1.8,3); scatter([(20,-55.6),(54,-55.8),(54,-50.4),(20,-52.6)],14,'broadleaved',(.26,.42),1.9,4); scatter([(-20,-65),(2,-53.5),(20,-52.5),(20,-55.8),(2,-59.4),(-18,-69.5)],12,'broadleaved',(.26,.4),1.9,5); scatter([(20,-61),(54,-62),(54,-59.6),(20,-59.2)],9,'broadleaved',(.2,.3),1.8,6)
+for u,v,s in((58.6,-50.4,.6),(64.,-50.,.55)): put(u,v,'broadleaved',s)     # the rest of the bank is planted by museumtrees.py
 for u,v,s in((-52.4,-83.6,.42),(-55.3,-91.5,.44),(-58.,-100.4,.40),(-30.4,-56.2,.5),(-24.4,-50.8,.55),(-15.6,-46.4,.5),(-8.,-43.6,.52),(-22.,-43.6,.6)): put(u,v,'needleleaved',s)
 scatter([(-92,-29),(-50,-28.4),(-50,-20.5),(-92,-20.5)],9,'needleleaved',(.4,.6),4.,10); scatter([(-32,-18.6),(-6,-16.6),(-6,-15.6),(-32,-17.)],8,'broadleaved',(.22,.3),2.2,11); scatter([(-74,-40.2),(-28,-40.2),(-28,-42.2),(-74,-42.2)],0,'broadleaved',(.2,.3),2.,12)
 scatter([(150,-33),(282,-32),(286,-25),(272,-19),(160,-29)],14,'broadleaved',(.55,.8),7.,13); scatter([(150,-33),(282,-32),(286,-25),(272,-19),(160,-29)],8,'needleleaved',(.7,.95),6.,14)
 scatter([(34,-131),(40,-130),(58,-140),(76,-141.5),(78,-149),(60,-154),(46,-154),(40,-146),(33,-141)],26,'broadleaved',(.2,.34),2.1,15); scatter([(42,-133),(74,-142),(74,-150),(50,-152),(42,-142)],7,'needleleaved',(.45,.62),3.6,16)
 LW=[q for q in(far.geoms if hasattr(far,'geoms') else [far]) if q.area>60]
 for n,q in enumerate(LW): scatter(list(q.buffer(-2.).exterior.coords) if q.buffer(-2.).geom_type=='Polygon' and not q.buffer(-2.).is_empty else [(0,0),(1,0),(1,1)],int(q.area/95),'broadleaved',(.5,.85),5.5,40+n)
-site={"main":"nmk","skip":PATHS,"empty":[ring(gl(box(-112,-42,298,112))),ring(gl(Polygon([(-86,-124),(-60,-116),(-36,-112),(-20,-100),(50,-88),(80,-97),(106,-82),(150,-52),(150,-38),(-112,-38)])))],"view":None,"hour":10.6,"beds":BEDS,"plant":PLANT,"reeds":[ring(gl(Polygon([(30,-138),(33,-131),(38,-129.4),(44,-133),(40,-141),(46,-153),(43,-153)])))],"reed":.95,"fresh":True}
+site={"main":"nmk","pondtone":[.35,.35,.30],"skip":PATHS,"empty":[ring(gl(box(-112,-42,298,112))),ring(gl(Polygon([(-86,-124),(-60,-116),(-36,-112),(-20,-100),(50,-88),(80,-97),(106,-82),(150,-52),(150,-38),(-112,-38)])))],"view":None,"hour":10.6,"beds":BEDS,"plant":PLANT,"reeds":[ring(gl(Polygon([(30,-138),(33,-131),(38,-129.4),(44,-133),(40,-141),(46,-153),(43,-153)])))],"reed":.95,"fresh":True}
 V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2]+U,*G(t[:2]),t[2]+U)]; site["view"]=V((6.,-168,4.2),(66,-20,8.))
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,**({"z":round(U+z,2)} if z is not None else {}),**k}
 K=dict(clear=False)
 ENT=[e("nmk","국립중앙박물관","museumyard",skip=["way/168364800"],r=170,note="벽과 통창, 계단, 유리 벽의 자리와 높이는 방문객 사진 열세 장의 시점을 함께 풀어 읽었다. 지붕과 북쪽 면은 지도의 윤곽에서 추정했다"),e("nmk-west","국립중앙박물관 서관","museumwest",r=60,**K),e("nmk-east","국립중앙박물관 동관","museumeast",r=110,**K),
- e("nmk-stairs","","museumstairs",r=60,**K),e("nmk-bank","","museumbank",r=90,**K),e("nmk-court","","museumcourt",r=150,**K)]
+ e("nmk-stairs","","museumstairs",r=60,**K),e("nmk-bank","","museumbank",r=90,**K),e("nmk-court","","museumcourt",r=150,**K),e("nmk-trees","","museumtrees",r=130,**K),
+ e("nmk-peak","","farpeak",p=L((806.4,3331.)),z=227.7-U,turn=-A,r=60,beyond=3000,note="자리와 높이는 실제 좌표와 해발 높이, 모양은 못 건너에서 찍은 사진",**K)]
 pc=np.array(L(BLD['way/382079399'].centroid.coords[0])); ENT.append(e("nmk-celadon","청자정","celadonpavilion",p=pc,z=MG.WATER+2.53,r=8,skip=["way/382079399"],**K))
 bc=np.array(L(BLD['way/382079393'].centroid.coords[0])); ENT.append(e("nmk-bosingak","옛 보신각 동종","museumbell",p=bc,z=None,flat=9,skip=["way/382079393"],**K))
 PG={'안흥사오층석탑':dict(base=[[2.3,.25],[1.9,.75],[2.1,.14]],body=[[1.15,1.1],[1.0,.38],[.9,.32],[.8,.28],[.7,.25]],roof=[2.0,1.8,1.6,1.4,1.2],t=.12,rise=.22,finial=.5),

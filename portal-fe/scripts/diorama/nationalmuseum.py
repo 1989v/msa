@@ -9,7 +9,7 @@ from steam import tube
 from square import deck
 from tilemuseum import side,sheet
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); WALL,PANE,STEEL,DIM,PAVE='longgranite','duskglass','tubegrey','postdark','plazastone'
+E4=np.eye(4); WALL,STRIP,PANE,STEEL,DIM,PAVE='museumslab','museumstrip','duskglass','tubegrey','postdark','plazastone'
 X0,X1,TOP,T_=-23.,273.5,27.62,2.48           # the wall: its ends, its height and its thickness
 OPEN=(7.67,66.18,-.3,21.3)                   # the great opening
 WINDOW=(79.9,91.7,2.25,15.2)                 # the window with the slanting sill
@@ -46,31 +46,53 @@ def block(g,x0,x1,y0,y1,z0,z1,mat,top=None):
     for p,q in(((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))): W,L=side(p,q); quad(g,W,(0,0,z0),(L,0,z0),(L,0,z1),(0,0,z1),mat)
     sheet(g,x0,x1,y0,y1,z1,top or mat)
 # ---------------------------------------------------------------- the great wall
+COURSE=lambda j:-.195+1.015*j
+def cuts(a,b,H_):
+    """what is left of the stretch from a to b outside the stretches in H_"""
+    L=[(a,b)]
+    for p,q in H_: L=[s for u,v in L for s in((u,min(v,p)),(max(u,q),v)) if s[1]-s[0]>.02]
+    return L
+def courses(g,W,x0,x1,z0,z1,holes=(),y=0.,w=.024):
+    """level joints that run on through the whole length of the wall"""
+    for j in range(28):
+        z=COURSE(j)
+        if z0+.1<z<z1-.1: [quad(g,W,(a,y-.012,z-w/2),(b,y-.012,z-w/2),(b,y-.012,z+w/2),(a,y-.012,z+w/2),'seamgrey') for a,b in cuts(x0,x1,[h[:2] for h in holes if h[2]<z<h[3]])]
+def upright(g,holes,seam=6.25,start=79.88):
+    """upright joints: slabs of five widths fill every bay in another order on each course, here and there a narrow one a shade darker"""
+    R=np.random.default_rng(8); B=(1.72,1.28,.62,1.53,1.10); ok=lambda x,z:not any(h[0]-.03<x<h[1]+.03 and h[2]-.5<z<h[3]+.5 for h in holes)
+    for k in range(-17,32):
+        a=start+seam*k
+        for j in range(27):
+            z0,z1=COURSE(j),min(COURSE(j+1),TOP); x=a; z=(z0+z1)/2
+            for i,w in enumerate(R.permutation(B)):
+                if X0+.1<x<X1-.1 and ok(x,z): b=.016 if i else .024; quad(g,E4,(x-b/2,-.011,z0),(x+b/2,-.011,z0),(x+b/2,-.011,z1),(x-b/2,-.011,z1),'seamgrey')
+                if w<.7 and R.random()<.62 and X0+.1<x and x+w<X1-.1 and ok(x,z) and ok(x+w,z): quad(g,E4,(x+.01,-.006,z0+.013),(x+w-.01,-.006,z0+.013),(x+w-.01,-.006,z1-.013),(x+.01,-.006,z1-.013),STRIP)
+                x+=w
 def _rough():
     """slab with a split face that stands out of the wall"""
     S_=[]
     for k in range(3):
         R=np.random.default_rng(40+k); m=M(); nx,nz=4,6; x=np.linspace(-.5,.5,nx); z=np.linspace(0,1,nz); d=-.07-.03*R.random((nx,nz)); d[0,:]=d[-1,:]=-.06; d[:,0]=d[:,-1]=-.06
-        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I['longgranite'],uv=P[...,[0,2]]*[.5,.45]+[.7+1.5*k,.08],smooth=False,rnd=.3+.2*k,flip=False)
-        for A,B in((P[0],P[0]*[1,0,1]),(P[-1]*[1,0,1],P[-1]),(P[:,-1]*[1,0,1],P[:,-1]),(P[:,0],P[:,0]*[1,0,1])): m.add(np.array([A[0],A[-1],B[-1],B[0]]),[[3,2,1,0]],None,I['plazastone'],.5)
+        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I[WALL],smooth=False,rnd=.5,flip=False)
+        for A,B in((P[0],P[0]*[1,0,1]),(P[-1]*[1,0,1],P[-1]),(P[:,-1]*[1,0,1],P[:,-1]),(P[:,0],P[:,0]*[1,0,1])): m.add(np.array([A[0],A[-1],B[-1],B[0]]),[[3,2,1,0]],None,I[STRIP],.5)
         S_.append(m)
     return S_
 def _relief(S,g,holes):
-    """narrow slabs between the wide ones: flamed and flat in the upper courses, split and standing out in the lower nine, set close together in the lowest two"""
+    """narrow slabs with a split face that stand out of the lower nine courses, set close together in the lowest two"""
     for k,m in enumerate(_rough()): S.lib[f'splitslab{k}']=('m',m)
     R=np.random.default_rng(6); clear=lambda a,b,z0,z1:not any(h[0]-.12<b and h[1]+.12>a and h[2]-.05<z1 and h[3]+.05>z0 for h in holes)
-    for j in range(21):
-        z0=-.195+1.015*j; z1=z0+1.015; low=j<9; step=.98 if j<2 else 1.7 if j<9 else 1.7+.10*(j-8); x=X0+.5+R.random()*step
+    for j in range(9):
+        z0=COURSE(j); z1=z0+1.015; step=.98 if j<2 else 1.7; x=X0+.5+R.random()*step
         while x<X1-1.:
-            w=(.40 if j<2 else R.choice([.42,.60,.78],p=[.5,.32,.18])) if low else .40
-            if clear(x,x+w,z0,z1) and (R.random()<(.96 if j<9 else .86-.05*(j-9))):
-                if low: S.put(f'splitslab{R.integers(3)}',T((x+w/2,0,z0+.01),s=(w,R.uniform(.7,1.15),1.0)))
-                else: u=x; V=np.array([(u,-.006,z0+.012),(u+w,-.006,z0+.012),(u+w,-.006,z1-.012),(u,-.006,z1-.012)]); g.add(V,[[0,1,2,3]],[[(.1,.06),(.1+w,.06),(.1+w,.56),(.1,.56)]],I['plazastone' if R.random()<.6 else 'longgranite'],R.random())
+            w=.40 if j<2 else R.choice([.42,.60,.78],p=[.5,.32,.18])
+            if clear(x,x+w,z0,z1) and R.random()<(.96 if j<2 else .80):
+                S.put(f'splitslab{R.integers(3)}',T((x+w/2,0,z0+.01),s=(w,R.uniform(.7,1.15),1.0)))
             x+=step*R.uniform(.92,1.08)
 def _wall(S,g,lite):
     X=(140.3-4.3,140.3,.4,23.5); HO=[OPEN,WINDOW,DOOR,X,*SLITS,*([] if lite else NOTCH)]; slabbed(g,E4,X0,X1,-.3,TOP,0.,HO)
     back=frame((0,T_,0),(-1,0,0),(0,-1,0),(0,0,1)); flip=lambda h:(-h[1],-h[0],h[2],h[3]); slabbed(g,back,-103.,-X0,-.3,TOP,0.,[flip(h) for h in(OPEN,(83.2,91.7,9.15,15.2))],start=-79.88); slabbed(g,back,-X1,-103.,17.,TOP,0.,[] if lite else [flip(h) for h in NOTCH],start=-79.88)
-    flank(g,X0,0,T_,-.3,TOP,-1); flank(g,X1,0,T_,-.3,TOP,1); sheet(g,X0-.06,X1+.06,-.06,T_+.06,TOP+.06,'sheetgrey'); bump(g,E4,X0-.06,X1+.06,TOP-.07,TOP+.06,.06,'seamgrey'); bump(g,back,-X1-.06,-X0+.06,TOP-.07,TOP+.06,.06,'seamgrey')
+    courses(g,E4,X0,X1,-.3,TOP,HO,w=.030 if lite else .024); lite or upright(g,HO); courses(g,back,-103.,-X0,-.3,TOP,[flip(h) for h in(OPEN,(83.2,91.7,9.15,15.2))]); courses(g,back,-X1,-103.,17.,TOP)
+    flank(g,X0,0,T_,-.3,TOP,-1); flank(g,X1,0,T_,-.3,TOP,1); [courses(g,side(*q)[0],0,T_,-.3,TOP) for q in(((X0,T_),(X0,0)),((X1,0),(X1,T_)))]; lite or [courses(g,side(*q)[0],0,T_,-.3,OPEN[3]) for q in(((OPEN[0],0),(OPEN[0],T_)),((OPEN[1],T_),(OPEN[1],0)))]; sheet(g,X0-.06,X1+.06,-.06,T_+.06,TOP+.06,'sheetgrey'); bump(g,E4,X0-.06,X1+.06,TOP-.07,TOP+.06,.06,'seamgrey'); bump(g,back,-X1-.06,-X0+.06,TOP-.07,TOP+.06,.06,'seamgrey')
     lite or [bump(g,E4,x-.02,x+.02,-.3,TOP-.07,.008,'ledger') for x in(5.0,111.1,186.2,248.8)]
     a,b,_,z=OPEN; flank(g,a,0,T_,-.3,z,1); flank(g,b,0,T_,-.3,z,-1); under(g,a,b,0,T_,z)
     a,b,lo,z=WINDOW; gl=83.2; sl=9.15   # the sill falls to the face of the wall and the left cheek is splayed
