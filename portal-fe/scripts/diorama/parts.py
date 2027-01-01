@@ -31,7 +31,7 @@ MATS+=['reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswo
 MATS+=['longgranite','duskglass','tilev','tilecv','courtpave','shadegranite']
 MATS+=['ringbronze','shellwhite','shellcream','hallpanel','drumgrey','netmembrane','roofmoss','ashpaver','ashstone','ashrock','conestone','hullskin','darkpaver']   # expo ground: dull bronze lattice, lilac white roof skin, cream skylight skin
 MATS+=['bamboosun','bambooshade','gatepaint','freshpine','hilllitter','hillpath']
-MATS+=['zelkleaf','zelkbark','ferrysail']
+MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

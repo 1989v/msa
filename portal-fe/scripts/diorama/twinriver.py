@@ -144,16 +144,16 @@ def fantree(h=13.,w=13.,girth=.62,fork=1.6,n=6,lean=(0.,0.),seed=3,low=.34,label
 def treerow(at,seed=2):
     """younger zelkovas that stand about: [x, y, z, height, width]. Three forms, each one mesh"""
     def make(S,g,fine):
-        for v in range(3):
-            A=fan(9.,8.6,.17,1.7,5,(0,0),seed+v); r=np.random.default_rng(seed+v); m=M(); N=[];P=[];own=[]
+        for v in range(4):
+            sort=(0,1,2,0)[v]; A=fan(9.,8.6,.17,1.5,5,(0,0),seed+v,low=.24); r=np.random.default_rng(seed+v); m=M(); N=[];P=[];own=[]
             for s in A['stems']:
                 k=len(N); s=np.array(s,float); [(N.append(q[:3]),P.append(-1 if i==0 else k+i-1),own.append(q[3])) for i,q in enumerate(s)]
             N,P=reach(N,P,puffs(A['lobes'],1.45 if fine else 1.7,11 if fine else 7,r),.50 if fine else .66,.62 if fine else .85); R=girths(N,P,own); limbs(m,N,P,R,'zelkbark',.02 if fine else .035,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=np.array([0,0,5.2]); n=0
             for i in range(len(N)):
                 if P[i]<0 or R[i]>.05 or (kids[i] and (i%2 if fine else i%3)): continue
-                for _ in range(3 if fine else 2): k=r.uniform(.46,.70) if fine else r.uniform(.66,.98); o=unit(N[i]-c0); z=unit(o*.5+r.normal(size=3)*.55+[0,0,.55]); u=unit(np.cross(z,r.normal(size=3))); w=np.cross(z,u)*k*.5; c=N[i]+r.normal(size=3)*[.30,.30,.20]+o*.15; m.add([c-u*k*.5-w,c+u*k*.5-w,c+u*k*.5+w,c-u*k*.5+w],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['zelkleaf'],float(r.uniform(.05,.95))); n+=1
+                for _ in range(5 if fine else 3): k=r.uniform(.42,.64) if fine else r.uniform(.62,.92); o=unit(N[i]-c0); z=unit(o*.5+r.normal(size=3)*.55+[0,0,.55]); u=unit(np.cross(z,r.normal(size=3))); w=np.cross(z,u)*k*.5; c=N[i]+r.normal(size=3)*[.40,.40,.24]+o*.12; m.add([c-u*k*.5-w,c+u*k*.5-w,c+u*k*.5+w,c-u*k*.5+w],[[0,1,2,3]],[[(2+2*sort,0),(3+2*sort,0),(3+2*sort,1),(2+2*sort,1)]],I['zelkleaf'],float(r.uniform(.05,.95))); n+=1
             S.lib[f'zyoung{v}']=('m',m)
-        r=np.random.default_rng(seed); [S.put(f'zyoung{i%3}',[T((x,y,z),rz=r.uniform(0,6.28),s=(w/8.6,w/8.6,h/9.))]) for i,(x,y,z,h,w) in enumerate(at)]
+        r=np.random.default_rng(seed); [S.put(f'zyoung{int(r.integers(4))}',[T((x,y,z),rz=r.uniform(0,6.28),s=(w/8.6,w/8.6,h/9.))]) for i,(x,y,z,h,w) in enumerate(at)]
     return (*both(make),[])
 # ------------------------------------------------------------------ the ferry and its landing stage
 def ferry(turn=0.,yard=40.,l=11.2,b=2.3,seed=4):
@@ -201,7 +201,7 @@ def landing(l=10.5,w=5.6,turn=0.,gang=((5.25,0,.45),(12.5,3.,1.2)),pole=(1.,-3.3
         for s in(-1,1):
             box(m,(L/2,s*.96,-.06),(L,.10,.20),0,I['umber'],.4,T=G); [rod(m,*[(G@[u,s*.96,z,1])[:3] for u in(L-1.9,L)],.022,'brownrail',5) for z in(h,.12)]; [box(m,(L-1.9+i*.19,s*.96,h/2),(.04 if i%5 else .07,.03 if i%5 else .07,h),0,I['brownrail'],.5,T=G) for i in range(11)]
         [box(m,(u,0,-.34),(.86,1.7,.50),0,I['tubeblue'],.4,T=G) for u in np.arange(.7,L*.62,1.1)]
-        g.merge(m,W); px,py=pole; q=M(); tubes(q,np.array([(px,py,-1.2),(px+.06,py-.05,2.6),(px+.20,py-.12,5.9)]),np.array([.10,.085,.06]),7,'umber'); tubes(q,np.array([(px+.17,py-.1,5.2),(px-.5,py+1.,2.8),(px-.9,py+1.4,1.2)]),np.full(3,.012),3,'canvas'); g.merge(q,W)
+        g.merge(m,W); px,py=pole or (0,0); q=M(); tubes(q,np.array([(px,py,-1.2),(px+.06,py-.05,2.6),(px+.20,py-.12,5.9)]),np.array([.10,.085,.06]),7,'umber'); tubes(q,np.array([(px+.17,py-.1,5.2),(px-.5,py+1.,2.8),(px-.9,py+1.4,1.2)]),np.full(3,.012),3,'canvas'); pole and g.merge(q,W)
         if fine:
             t=np.linspace(0,2*np.pi,15); [tubes(q2,np.c_[np.cos(t)*.27,np.full(15,0.),np.sin(t)*.27],np.full(15,.09),7,'blackmetal') or g.merge(q2,W@T((x,-w/2-.52,.28))) for x in(l/2-.5,l/2-1.6) for q2 in[M()]]
     return (*both(make),[])
@@ -209,17 +209,17 @@ def landing(l=10.5,w=5.6,turn=0.,gang=((5.25,0,.45),(12.5,3.,1.2)),pole=(1.,-3.3
 def _block(m,r,mat,n=13):
     """a split field stone in the unit box: flat faces that meet at blunt edges"""
     from scipy.spatial import ConvexHull
-    c=np.array([(x,y,z) for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*r.uniform(.55,.98,(8,3)); e=r.normal(size=(n,3)); e/=np.abs(e).max(1)[:,None]; V=np.r_[c,e*r.uniform(.80,1.0,(n,1))]*.5; q=ConvexHull(V); o=V.mean(0); rn=float(r.uniform(.15,.9)); fs={}
+    c=np.array([(x,y,z) for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*r.uniform(.38,.88,(8,3)); e=r.normal(size=(n,3)); e/=np.abs(e).max(1)[:,None]; V=np.r_[c,e/np.linalg.norm(e,axis=1)[:,None]*r.uniform(.84,1.06,(n,1))]*.52; q=ConvexHull(V); o=V.mean(0); rn=float(r.uniform(.15,.9)); fs={}
     for f,eq in zip(q.simplices,q.equations): fs.setdefault(tuple(np.round(eq,3)),[]).append(f)
     for eq,F in fs.items():
         for f in F: a,b,d=V[f]; f=f if np.cross(b-a,d-a)@np.array(eq[:3])>0 else f[::-1]; m.add(V[f],[[0,1,2]],None,I[mat],rn)
-def boulders(at,mats=('oldgranite','fieldstone','limestone'),seed=3):
+def boulders(at,mats=('oldgranite','palegranite','limestone'),seed=3,tip=.16):
     """blocks of field stone: [x, y, z of the foot, length, depth, height, turn in degrees]"""
     def make(S,g,fine):
         r=np.random.default_rng(seed)
         for i,m in enumerate(mats):
-            for k in range(3): lib(S,f'bld{i}{k}',lambda b:_block(b,np.random.default_rng(seed*7+10*i+k),m,15 if fine else 5))
-        for x,y,z,l,d,h,t in at: S.put(f'bld{r.choice(len(mats),p=[.46,.30,.24])}{r.integers(3)}',[T((x,y,z+h*.34),rz=np.radians(t),rx=r.normal(0,.07),ry=r.normal(0,.07),s=(l,d,h*1.36))])
+            for k in range(3): lib(S,f'bld{i}{k}',lambda b:_block(b,np.random.default_rng(seed*7+10*i+k),m,22 if fine else 8))
+        for x,y,z,l,d,h,t in at: S.put(f'bld{r.choice(len(mats),p=[.50,.28,.22])}{r.integers(3)}',[T((x,y,z+h*.34),rz=np.radians(t),rx=r.normal(0,tip),ry=r.normal(0,tip),s=(l,d,h*1.36))])
     return (*both(make),[])
 def mound(r0=8.,h=.45,soft=1.6,mat='gravel',n=40):
     """low swelling of gravel round the foot of the old trees"""
@@ -242,14 +242,14 @@ def roped(rows,lamps=True,h=.95,every=2.3):
         S.put(nm,X)
     return (*both(make),[])
 # ------------------------------------------------------------------ things that stand about
-def pictureframe(w=3.95,h=2.6,turn=0.,text='두물머리'):
+def pictureframe(w=3.95,h=2.42,turn=0.,text='두물머리'):
     """empty picture frame on a boulder that bears the name of the place; front -y before `turn`"""
     from bamboogrove import hangul
     def make(S,g,fine):
-        m=M(); t=.23; z0=.62; prof=[(0,-.13),(.05,-.16),(.15,-.16),(t,-.07),(t,.10),(0,.13)]
+        m=M(); t=.20; z0=.95; prof=[(0,-.13),(.05,-.16),(.15,-.16),(t,-.07),(t,.10),(0,.13)]
         for a,b,x,y in(((-w/2,z0),(w/2,z0),(1,0),(0,1)),((w/2,z0),(w/2,z0+h),(0,1),(-1,0)),((w/2,z0+h),(-w/2,z0+h),(-1,0),(0,-1)),((-w/2,z0+h),(-w/2,z0),(0,-1),(1,0))):   # four mitred mouldings
-            x,y,a,b=(np.array(v,float) for v in(x,y,a,b)); A=np.array([[*(a+x*i+y*i)[:1],o,(a+x*i+y*i)[1]] for i,o in prof]); B=np.array([[*(b-x*i+y*i)[:1],o,(b-x*i+y*i)[1]] for i,o in prof]); P=np.stack([np.r_[A,A[:1]],np.r_[B,B[:1]]]); grid(m,P,I['umberboard'],smooth=False,rnd=.45,flip=False)
-        q=M(); _stone(q,np.random.default_rng(8),'buffcrag',19 if fine else 11,11 if fine else 7,cut=10,pow_=22); m.merge(q,T((.0,.02,.30),s=(1.75,.80,.86))); box(m,(0,0,.0),(2.3,1.1,.10),0,I['oldgranite'],.5)
+            x,y,a,b=(np.array(v,float) for v in(x,y,a,b)); A=np.array([[*(a+x*i+y*i)[:1],o,(a+x*i+y*i)[1]] for i,o in prof]); B=np.array([[*(b-x*i+y*i)[:1],o,(b-x*i+y*i)[1]] for i,o in prof]); P=np.stack([np.r_[A,A[:1]],np.r_[B,B[:1]]]); grid(m,P,I['agedwood'],smooth=False,rnd=.45,flip=False)
+        q=M(); _stone(q,np.random.default_rng(8),'buffcrag',19 if fine else 11,11 if fine else 7,cut=10,pow_=22); m.merge(q,T((.0,.02,.44),s=(1.9,.86,1.22))); box(m,(0,0,.0),(2.3,1.1,.10),0,I['oldgranite'],.5)
         if fine: [hangul(m,c,(i-1.5)*.24,.18,.21,-.42,'blackmetal',.035) for i,c in enumerate(text)]
         g.merge(m,T(rz=np.radians(turn)))
     F,N=both(make); a=np.radians(turn); return F,N,[pt('pictureframe',np.cos(a)*1.8,np.sin(a)*1.8,2.)]
@@ -277,10 +277,10 @@ def redwoods(at,tall=19.,seed=12):
     """dawn redwoods with full crowns down to the height of a man: [x, y, z of the ground, height]"""
     from fishpond import spray,branch
     def tree(v,fine):
-        m=M(); r=np.random.default_rng(seed+v); z=np.array([-.3,.3,1.1,2.6,6.,10.,14.,tall]); rr=np.array([.44,.34,.27,.235,.18,.12,.07,.012]); C=np.c_[np.sin(z*.2+v)*.06,np.cos(z*.17+v)*.06,z]; branch(m,C,rr,8 if fine else 5,'redwoodbark',.16,v) if fine else [rod(m,p,q,a,'redwoodbark',5) for p,q,a in zip(C[:-1],C[1:],rr)]; n=250 if fine else 120
+        m=M(); r=np.random.default_rng(seed+v); z=np.array([-.3,.3,1.1,2.6,6.,10.,14.,tall]); rr=np.array([.44,.34,.27,.235,.18,.12,.07,.012]); C=np.c_[np.sin(z*.2+v)*.06,np.cos(z*.17+v)*.06,z]; branch(m,C,rr,8 if fine else 5,'redwoodbark',.16,v) if fine else [rod(m,p,q,a,'redwoodbark',5) for p,q,a in zip(C[:-1],C[1:],rr)]; n=380 if fine else 170
         for i in range(n):
-            t=.09+.91*((i+.5)/n)**.95; h=t*tall*.985; a=i*2.399+r.normal()*.3; l=(3.0*(1-t)**.80+.12)*min(1.,.62+(t-.09)*3.)*r.uniform(.72,1.12); o=np.array([np.cos(a),np.sin(a),0]); up=r.uniform(.18,.52); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; fine and rod(m,p,e,.030*(1-t)+.008,'redwoodbark',3)
-            for k in((.30,.46,.62,.78,.92,1.05) if fine else (.45,.72,1.0)): spray(m,p+(e-p)*k+r.normal(size=3)*[.14,.14,.12],o*(1 if r.random()<.6 else .3)+r.normal(size=3)*[.6,.6,.10],(.60 if fine else .95)*r.uniform(.75,1.2)*(1-.45*t),r,'redwoodtwig',.50)
+            t=.09+.91*((i+.5)/n)**.95; h=t*tall*.985; a=i*2.399+r.normal()*.3; l=(4.1*(1-t)**.86+.14)*min(1.,.66+(t-.09)*3.)*r.uniform(.72,1.12); o=np.array([np.cos(a),np.sin(a),0]); up=r.uniform(.18,.52); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; fine and rod(m,p,e,.030*(1-t)+.008,'redwoodbark',3)
+            for k in((.28,.42,.55,.68,.80,.92,1.05) if fine else (.42,.62,.82,1.02)): spray(m,p+(e-p)*k+r.normal(size=3)*[.14,.14,.12],o*(1 if r.random()<.6 else .3)+r.normal(size=3)*[.6,.6,.10],(.52 if fine else .84)*r.uniform(.75,1.2)*(1-.40*t),r,'redwoodtwig',.50)
         return m
     def make(S,g,fine):
         q=np.random.default_rng(seed)
@@ -293,26 +293,59 @@ def snag(h=6.8,r=.30,seed=5,arms=((.52,40,1.9,.35),(.66,200,1.5,.55),(.80,120,1.
         q=np.random.default_rng(seed); t=np.linspace(0,1,9 if fine else 5); w=gaussian_filter1d(q.normal(size=(9 if fine else 5,2)),1.2,axis=0)*.16; C=np.c_[lean[0]*h*t+w[:,0]*t,lean[1]*h*t+w[:,1]*t,-.8+(h+.8)*t]; tubes(g,C,r*(1-.72*t)+.02,9 if fine else 5,'bogwood',.16)
         for f,a,l,up in arms: p=np.array([np.interp(f,t,C[:,k]) for k in range(3)]); a=np.radians(a); d=np.array([np.cos(a),np.sin(a),up]); tubes(g,np.array([p,p+d*l*.45,p+d*l*.8+[0,0,l*.10],p+d*l+[0,0,l*.28]]),np.array([.42,.34,.24,.10])*r*(1-.5*f)+.01,6 if fine else 4,'bogwood',.12)
     return (*both(make),[])
-def thin(S,keep=('lotus2','nymph0')):
-    """leave the flowers on one clump in three"""
+def thin(S,keep=()):
+    """take the flowers off the clumps, except off the ones named"""
     for k,(t,m) in list(S.lib.items()):
-        if t!='m' or k in keep: continue
+        if t!='m': continue
+        m.mat=[I['agedpad'] if a==I['lotuspad'] else a for a in m.mat]
+        if k in keep: continue
         j=[i for i,a in enumerate(m.mat) if a!=I['petal']]
         for n in('f','uv','mat','rnd','sm'): setattr(m,n,[getattr(m,n)[i] for i in j])
-def lotusbay(beds,z=0.,near=70.,seed=12,kind='lotus'):
+def lotusbay(beds,z=0.,near=70.,seed=12,kind='lotus',bloom=()):
     """lotus over stretches of water given by their outlines"""
     import land
-    def make(S,g,fine): cuts=[(np.array(q,float),(),0.,z,False) for q in beds]; land.lotus(S,cuts,[(*np.mean(q,0),kind) for q in beds],near if fine else 0.,seed); thin(S)
+    def make(S,g,fine): cuts=[(np.array(q,float),(),0.,z,False) for q in beds]; land.lotus(S,cuts,[(*np.mean(q,0),kind) for q in beds],near if fine else 0.,seed); thin(S,bloom)
     F,N=H.Scene(),H.Scene(); make(F,0,False); make(N,0,True); return F,N,[]
-def rushes(beds,seed=4,each=1.7,h=(.62,.86)):
-    """reed mace and sedge along the water: [outline, z, scale]"""
+def blades(S,name,n,h,spread,wide,seed,fall=.20):
+    """a tuft of bulrush or sedge: long straight leaves from one root, a few of them bent over"""
+    r=np.random.default_rng(seed); m=M()
+    for i in range(n):
+        a=r.uniform(0,2*np.pi); d=np.array([np.cos(a),np.sin(a),0]); p=d*spread*r.random()**.5; k=h*r.uniform(.62,1.06); o=d*k*fall*r.uniform(.3,1.5); b=r.random()<.16; t=np.array([0,.55,1.]); C=p+t[:,None]*[0,0,k]*(1-.35*b*t[:,None]**2)+o*(t[:,None]**2)*(2.4 if b else 1.); w=unit(np.cross([0,0,1.],d)+r.normal(size=3)*[.9,.9,0]); q=wide*np.array([.8,1.,.12])[:,None]*w/2
+        m.add(np.r_[C-q,C+q],[[0,1,4,3],[1,2,5,4]],[[(0,3.65),(.55,3.65),(.55,4.55),(0,4.55)],[(.55,3.65),(1,3.65),(1,4.55),(.55,4.55)]],I['reedleaf'],float(r.uniform(.05,.95)))
+    S.lib[name]=('m',m)
+def rushes(beds=(),tufts=(),seed=4,each=.34,h=(.80,1.12)):
+    """bulrush in the shallows and sedge on the banks. beds: [outline, z, scale]; tufts: [x, y, z, scale]"""
     from shapely.geometry import Polygon
-    from reedbay import cards,scatter
+    from reedbay import scatter
     def make(S,g,fine):
-        cards('rush0',S,5 if fine else 3,1.5,2.0,41); cards('rush1',S,5 if fine else 3,1.5,1.9,42); X=([],[])
+        for v in range(3): blades(S,f'rush{v}',30 if fine else 13,1.95,.34 if fine else .52,.026 if fine else .062,50+v); blades(S,f'sedge{v}',26 if fine else 10,.62,.20,.020 if fine else .05,60+v,fall=.60)
+        X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
         for j,(q,z,k) in enumerate(beds):
-            x,y,r=scatter(Polygon(q).buffer(0),each if fine else each*1.5,seed+j); [X[int(r.integers(2))].append(T((a,b,z),rz=r.uniform(0,3.14),s=(1,1,k*r.uniform(*h)))) for a,b in zip(x,y)]
-        for j in(0,1): X[j] and S.put(f'rush{j}',X[j])
+            P=Polygon(q).buffer(0); x,y,r=scatter(P,each if fine else each*2.3,seed+j); e=np.array([P.exterior.distance(pt_) for pt_ in map(_point,zip(x,y))]); s=k*r.uniform(*h,len(x))*(.72+.28*np.clip(e/1.2,0,1)); [X[int(r.integers(3))].append(T((a,b,z),rz=r.uniform(0,6.28),s=(1,1,c))) for a,b,c in zip(x,y,s)]
+        r=np.random.default_rng(seed)
+        for x,y,z,k in tufts[::1 if fine else 2]: Y[int(r.integers(3))].append(T((x,y,z),rz=r.uniform(0,6.28),s=(k,k,k*r.uniform(.8,1.2))))
+        for j in range(3): X[j] and S.put(f'rush{j}',X[j]); Y[j] and S.put(f'sedge{j}',Y[j])
+    return (*both(make),[])
+def _point(p):
+    from shapely.geometry import Point
+    return Point(p)
+def islet(r0=(27.,13.),seed=3,bare=9):
+    """low wooded islet in the river: a dark mass of willows with dead trees standing out of it, seen from half a kilometre off"""
+    def make(S,g,fine):
+        r=np.random.default_rng(seed); a=np.linspace(0,2*np.pi,25); w=1+gaussian_filter1d(r.normal(size=24),1.5,mode='wrap')*.22; w=np.r_[w,w[0]]; P=np.stack([np.c_[np.cos(a)*r0[0]*q*w,np.sin(a)*r0[1]*q*w,np.full(25,z)] for q,z in((0,.9),(.7,.7),(.95,.25),(1.04,-.6))]); grid(g,P,I['duff'],uv=P[...,:2],smooth=True,rnd=.3,flip=True)
+        for i in range(70):
+            t=r.uniform(0,6.28); q=r.random()**.5*.92; c=np.array([np.cos(t)*r0[0]*q,np.sin(t)*r0[1]*q,0]); k=r.uniform(3.,6.4)*(1.25 if c[0]>8 else .8)
+            for _ in range(26 if fine else 14):
+                d=unit(r.normal(size=3)*[1,1,.8]); p=c+[0,0,.5+k*.52]+d*[k*.44,k*.44,k*.50]; s=r.uniform(.9,1.5); z=unit(d+r.normal(size=3)*.4); u=unit(np.cross(z,r.normal(size=3))); v=np.cross(z,u)*s*.5; u=u*s*.5; g.add([p-u-v,p+u-v,p+u+v,p-u+v],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
+        for i in range(bare):
+            x=r.uniform(-.75,.45)*r0[0]; y=r.uniform(-.5,.5)*r0[1]; h=r.uniform(11,16.5); C=np.array([(x,y,0),(x+r.normal()*.3,y,h*.5),(x+r.normal()*.8,y,h)]); tubes(g,C,np.array([.24,.17,.05]),4,'bogwood')
+            for f in(.5,.62,.74,.86): t=r.uniform(0,6.28); p=C[1]+(C[2]-C[1])*(f-.5)*2; l=h*.20*(1.2-f); tubes(g,np.array([p,p+[np.cos(t)*l,np.sin(t)*l,l*1.1]]),np.array([.09,.03]),3,'bogwood')
+    return (*both(make),[])
+def shrubs(at,seed=3):
+    """low evergreen bushes: [x, y, z, radius]"""
+    from cheongnam import shrub
+    def make(S,g,fine):
+        r=np.random.default_rng(seed); lib(S,'lowshrub_',lambda b:shrub(b,(0,0,.12),.34,not fine,np.random.default_rng(seed+1))); S.put('lowshrub_',[T((x,y,z),rz=r.uniform(0,6.28),s=(k/.34*r.uniform(.9,1.3),k/.34,k/.34*r.uniform(.8,1.05))) for x,y,z,k in at])
     return (*both(make),[])
 def tilewall(line,h=1.0,t=.38):
     """earthen wall with courses of old tiles in it, under a tiled coping"""
@@ -324,4 +357,4 @@ def seats(at):
         def b_(b): [box(b,(0,-.20+.10*i,.43),(1.7,.085,.045),0,I['brownrail'],.3+.1*i) for i in range(5)]; [box(b,(0,.29+.03*i,.60+.13*i),(1.7,.035,.10),0,I['brownrail'],.4+.1*i) for i in range(3)]; [box(b,(x,0,.20),(.07,.46,.42),0,I['brownrail'],.3) for x in(-.7,.7)]; [box(b,(x,.30,.62),(.07,.05,.55),0,I['brownrail'],.3) for x in(-.7,.7)]
         lib(S,'bench_',b_); S.put('bench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at])
     return (*both(make),[])
-MAKE=dict(dawnredwoods=redwoods,greatzelkova=greattree,fantree=fantree,treerow=treerow,sailferry=ferry,ferrylanding=landing,fieldblocks=boulders,gravelmound=mound,ropedpath=roped,pictureframe=pictureframe,namepillar=namepillar,ringseat=ringseat,deadsnag=snag,lotusbay=lotusbay,rushes=rushes,tilewall=tilewall,woodseats=seats)
+MAKE=dict(willowislet=islet,lowshrubs=shrubs,dawnredwoods=redwoods,greatzelkova=greattree,fantree=fantree,treerow=treerow,sailferry=ferry,ferrylanding=landing,fieldblocks=boulders,gravelmound=mound,ropedpath=roped,pictureframe=pictureframe,namepillar=namepillar,ringseat=ringseat,deadsnag=snag,lotusbay=lotusbay,rushes=rushes,tilewall=tilewall,woodseats=seats)
