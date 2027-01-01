@@ -5,7 +5,11 @@
   - 항공 사진 `ref/new/mc1/{23,25,33}.jpg` 는 좌우가 뒤집힌 사본이다
   - 구역 파일은 `zones` 가 비면 통째로 안 읽힌다 · 강은 `floors` 로 바닥을 내리고 `still`, `river`, `river_to`, `bridged` 로 잇는다
 - 끝난 것: 한빛탑 tour-125994 커밋 `17a471dc6`. 카메라 `hbviews.txt`, 나란히 `q/hc4/photo_vs_model.jpg`
-- 하는 곳: 세종호수공원 tour-1946955
-- 그 다음: 국립세종수목원 tour-2675068
+- 끝난 것: 세종호수공원 tour-1946955 커밋 `4a352b5d9`. 생성기 `python $S/chung.py sejong`, 모양 `lakeside.py`, 카메라 `sjviews.txt`, 나란히 `q/sjf/photo_vs_model.jpg`
+  - 수상무대섬 형태는 사진 세 장의 윤곽에 맞춰 푼 값이다: `fitpebble.py` `fit3.py`(형태와 카메라), `cast7.py`(구멍 좌표), `sjfree.txt`(푼 카메라), `sjcams.sh <out>`(그 카메라로 찍고 사진과 나란히)
+  - 재질 361~368: pebbleglass pebbledark frostpanel lakedeck azurecloth bookglass innerglass umberboard (361~365 는 앞에 적은 순서)
+  - 호수 물가처럼 12 m 바닥 격자보다 정확해야 하는 선은 구역의 `decks`(wall='none') 로 자르고 `lakebank` 로 잇는다
+  - 사진과 시점을 맞출 때는 `FOV=화각 shoot-free.sh <out> <site> 이름=!ex,ey,ez,tx,ty,tz:1:10`. 화각은 작업 문자열이 아니라 환경 변수로만 먹는다
+- 하는 곳: 국립세종수목원 tour-2675068
 - 나란한 시트: `python $S/pair.py out.jpg 사진=렌더 ...` (뒤집힌 사진은 `사진|m`)
 - 함정: 셰이더 오류가 나도 shoot.sh 는 `ok 0` 이다. 바닥이 사라진 사진이면 셰이더부터 본다
