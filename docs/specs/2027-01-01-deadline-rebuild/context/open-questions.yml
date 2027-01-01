@@ -18,12 +18,14 @@ questions:
     answer: 레포 밖 ~/IdeaProjects/deadline 에서 새 에이전트가 첫 2분을 만든다. 지시서는 그 폴더의 BRIEF.md, 저장은 비공개 게임 저장소의 deadline/rebuild 브랜치
     owner: claude
   - id: OQ5
-    status: open
+    status: closed
     question: 감염체가 좀비로 보이는가. 사용자 「몬스터가 좀비처럼 생기진 않은듯?」. 결정을 줄이고 피부, 자세, 옷으로 바꾼 목표 그림을 먼저 보여 준다(피와 상처는 없음)
+    answer: 목표 그림 넷을 본 사용자가 「진행해 줘.」라고 답했다. 할퀴는 정장, 돌진하는 안전모, 내려찍는 어부의 모습으로 게임에 넣는다. 게임 안에서 좀비로 읽히는지는 다음 빌드에서 확인받는다
     owner: user
   - id: OQ6
-    status: open
+    status: closed
     question: 건물 안에 들어가서 뒤지는 화면이 맞는가. 사용자 「건물 안에 직접 들어가서 하는 파밍정도가 되면 좋겠어」. 약국 안 목표 그림을 먼저 보여 준다
+    answer: 같은 답으로 확정. 지붕을 없애고 카메라 쪽 벽을 허리 높이로 자르며, 보이지 않는 곳은 어둡게 둔다. 약국, 슈퍼, 철물점부터 넣는다
     owner: user
   - id: OQ7
     status: closed
