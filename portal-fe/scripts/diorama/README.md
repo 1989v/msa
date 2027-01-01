@@ -83,6 +83,10 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `museumgrounds.py` | 국립중앙박물관 바깥: `museumstairs`(큰 계단과 경사로), `museumbank`(연못가 언덕, 소나무, 유리 건물, 물가 돌), `museumcourt`(앞 광장), `celadonpavilion`(청자정), `museumbell` |
 | `seoultower.py` | 남산서울타워: `seoultower`(몸통, 전망 층, 안테나 철탑, 아래 둥근 건물). 철골 막대, 접시 안테나, 사다리도 여기서 만든다 |
 | `namsantop.py` | 남산서울타워 아래 건물: `towerpodium`(남쪽 흰 벽, 동쪽 유리 승강기, 서쪽 높은 데크, 입구, 자물쇠) |
+| `ddp.py` | 동대문디자인플라자 외피: `skinhall`(알루미늄 판 곡면, 지붕 잔디, 지붕 산책길, 유리 입구). 밑면의 판 방향이 바뀌는 선은 `parted` 가 삼각형을 잘라 맞춘다 |
+| `ddpground.py` | 동대문디자인플라자 앞마당: `ddpplaza`(낮은 광장, 다리 미래로, 경사로, 계단, 옛터). 돌 무더기 `rock`, `lay`, `stones` 와 노출 콘크리트 담 `parapet` 도 여기 있다 |
+| `ddppark.py` | 동대문역사문화공원: `ddppark`(잔디 언덕, 성벽, 이간수문, 석축) |
+| `ddpgardens.py` | 동대문역사문화공원의 유구전시장, 연못, 콘크리트 전시관 셋, 조명탑 둘: `ddpgardens` |
 | `namsanridge.py` | 남산 꼭대기: `towerplaza`(계단 광장, 동쪽 마당), `relaymast`(송신 철탑), `beaconmounds`(봉수대), `namsanpavilion`(팔각정), `namsancablecar`(케이블카 승강장) |
 | `warfield.py` | 전쟁기념관 마당: `splitsword`(6·25탑과 호국군상), `brothers`(형제의 상), `boat357`(참수리 357호정), `warpylon`(안내 기둥), 항공기 `commando` `skymaster` `provider` `stratofortress` `tweet` `freedomjet`, `armourpark`(전차와 포를 줄지어 놓고 생울타리를 두름). 군인은 `trooper` 에 관절 위치를 주어 만든다 |
 | `steelmuseum.py` | 붉은 철골 사이에 화강석 판을 끼운 박물관: `steelfront`(깊은 현관과 간판, 지붕의 채광창과 사분원 지붕), `steelrows`(뒤쪽 줄과 안마당, 유리 정자). 앞마당: `clockpillar`(검은 돌기둥 시계), `citymap`(바닥에 새긴 옛 지도), `bellstones`(주춧돌), `stonebeast`(돌 양), `clipbed`(돌 경계를 두른 둥근 생울타리), `streetcar`(1930년대 전차), `gamesbus`(올림픽 버스와 지붕), `gateparts`(단청한 콘크리트 부재), `streambridge`(두 홍예 금천교), `wayin`(다듬은 돌 경사로와 거친 박석 마당, 단을 지은 벽, 돌양 잔디), `tallpines`(키 큰 소나무 숲), `cafeblock` `cafebank`(벽돌과 유리 건물, 담쟁이 축대 위의 테라스). 이웃 건물은 `cafeblock`(접힌 유리벽과 벽돌벽, `panes` 가 유리 한 장마다 번호를 준다), `cafebank`(담쟁이 벽, 육각 돌 테라스, 생울타리와 단풍나무, 잎은 `clump` 로 만든 뭉치를 되풀이한다) |
