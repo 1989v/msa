@@ -17,6 +17,8 @@ export interface Diorama {
   /** Named members of building `i`, in view coordinates. */
   parts: DioramaPart[][];
   heightAt(x: number, z: number): number;
+  /** Height of what one stands on: the ground, or the floor of a place cut into it. */
+  floorAt(x: number, z: number): number;
   /** Requests detailed versions of the buildings nearest the view and keeps the light map around the view. */
   update(camera: THREE.PerspectiveCamera, target: THREE.Vector3): void;
   setTime(season: number, hour: number): void;
@@ -260,6 +262,12 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     const u = THREE.MathUtils.clamp((x + radius) / cell, 0, relief.n - 1.001), v = THREE.MathUtils.clamp((radius - z) / cell, 0, relief.n - 1.001), i = u | 0, j = v | 0, at = (p: number, q: number) => relief.z[p * relief.n + q] / 10;
     return (at(i, j) * (1 - u + i) + at(i + 1, j) * (u - i)) * (1 - v + j) + (at(i, j + 1) * (1 - u + i) + at(i + 1, j + 1) * (u - i)) * (v - j);
   };
+  const inside = (outline: number[], x: number, y: number) => {
+    let odd = false;
+    for (let i = 1, j = outline.length - 2; i < outline.length; j = i, i += 2) if (outline[i + 1] > y !== outline[j + 1] > y && x < ((outline[j] - outline[i]) * (y - outline[i + 1])) / (outline[j + 1] - outline[i + 1]) + outline[i]) odd = !odd;
+    return odd;
+  };
+  const floorAt = (x: number, z: number) => header.sunk?.find((floor) => inside(floor, x, -z))?.[0] ?? heightAt(x, z);
   const centres = sites.map((node) => toView(node.c).add(new THREE.Vector3(0, node.h / 2, 0)));
   const parts = nodes.map((node, i) => node.parts.map(([term, x, y, z, u, v, w]): DioramaPart => {
     const p = new THREE.Vector3(x, y, z).applyMatrix4(frames[i]), d = new THREE.Vector3(u, v, w).transformDirection(frames[i]);
@@ -286,7 +294,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const frustum = new THREE.Frustum(), sphere = new THREE.Sphere();
 
   return {
-    root, nodes, parts, heightAt,
+    root, nodes, parts, heightAt, floorAt,
     // A structure without a close-up file is already complete in the first one.
     detailed: (i) => near.has(i) || !header.near?.[nodes[i].id],
     view: { eye: toView([v[0], v[1], v[2]]), target: toView([v[3], v[4], v[5]]) }, radius, backdrop: surface.dome, trees: { group: forest, measure: foliage.measure },
