@@ -115,7 +115,7 @@ def roofshades(at,w=3.6,h=2.9):
             if fine: [box(m,(x,0,.36),(.08,1.4,.70),0,I['agedwood'],.5) for x in(-.55,.55)]; [rod(m,(0,0,h-.75),tuple(P[i]*[.96,.96,1]-[0,0,.14]),.018,'agedwood',4) for i in range(4)]
         lib(S,'shade',one); S.put('shade',[T((x,y,z),rz=np.radians(t)) for x,y,z,t in at])
     return (*both(make),[])
-def peaktents(at,w=5.,h=4.4,low=2.5):
+def gardentents(at,w=5.,h=4.4,low=2.5):
     """white tents drawn up to a point, their edges hanging in curves between four steel posts: [x, y, z, turn]"""
     def make(S,g,fine):
         def one(m):
@@ -340,8 +340,8 @@ def rosearch(l=7.,w=3.6,h=3.,blooms='bloomr'):
         for y in np.linspace(-l/2,l/2,6): tube(g,np.c_[np.cos(f)*w/2,np.full(len(f),y),np.sin(f)*h],.035,'cleanwhite',5)
         for _ in range(1500 if fine else 420): a=q.uniform(.02,np.pi-.02); k=1+q.normal()*.045; tuft(g,(np.cos(a)*w/2*k,q.uniform(-l/2,l/2),np.sin(a)*h*k),.16 if fine else .28,blooms if q.random()<.55 else 'leaf2',q)
     return (*both(make),[])
-def redwoods(at):
-    """dawn redwoods planted along a walk: [x, y, z of the ground, height]"""
+def redwoodrow(at):
+    """dawn redwoodrow planted along a walk: [x, y, z of the ground, height]"""
     from fishpond import redwood
     def make(S,g,fine):
         q=np.random.default_rng(12)
@@ -362,4 +362,4 @@ def boatdock(n=9,step=6.2,low=0.):
             for e in(-1,1):
                 if r.random()<.9: S.put('boat',[T((-L/2+step/4+i*step/2,e*3.5,0),rz=(0 if e>0 else np.pi)+r.normal()*.04)])
     return (*both(make),[])
-MAKE=dict(wavebridge=wavebridge,rubbleshore=rubbleshore,standing=standing,lowwalls=lowwalls,ropes=ropes,slabs=slabs,roofshades=roofshades,peaktents=peaktents,frenchvilla=frenchvilla,birdcage=birdcage,jetbasin=jetbasin,gardensteps=gardensteps,tulipmill=tulipmill,dreambridge=dreambridge,clipped=clipped,vinering=vinering,whitepod=whitepod,arcroof=arcroof,solarrows=solarrows,shrubbed=shrubbed,topiary=topiary,postring=postring,rosearch=rosearch,redwoods=redwoods,boatdock=boatdock)
+MAKE=dict(wavebridge=wavebridge,rubbleshore=rubbleshore,standing=standing,lowwalls=lowwalls,ropes=ropes,slabs=slabs,roofshades=roofshades,gardentents=gardentents,frenchvilla=frenchvilla,birdcage=birdcage,jetbasin=jetbasin,gardensteps=gardensteps,tulipmill=tulipmill,dreambridge=dreambridge,clipped=clipped,vinering=vinering,whitepod=whitepod,arcroof=arcroof,solarrows=solarrows,shrubbed=shrubbed,topiary=topiary,postring=postring,rosearch=rosearch,redwoodrow=redwoodrow,boatdock=boatdock)

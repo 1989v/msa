@@ -14,6 +14,13 @@ MATS+=['warmbronze','plazastone','darkgranite','darkbronze']
 MATS+=['moor','moorbed','umber','honeypanel','honeyroof','deckwood','agedwood','agedgrey','brake','brakebed','farwood']
 MATS+=['floodwhite','floodblue','floodstone','tideconcrete','aquaglass','greenglass','smokeglass','mintpaint','winepaint','beigepaint','wallwhite','wallpale','surffroth','reefrock','blackpine','tarmac','stonepanel']
 MATS+=['rustiron','milkroof','camopaint','ribbons','brownsteel','postdark','netting','railstone','corten','whitenet','trestle','bridgeboard','pierstone','postgrey','walkwood','slatepanel','plumpanel','tubegrey','rawgranite','blackstone','palestone','pavewash','pavecast','pavesand','jetgrey','jetbelly','paveblock','creamstone','creampaint','ivorypaint','sunsetpaint','duskpaint','whitewalk','tealdeck','tubeblue','ironbrown','slatestone','rosestone','millblue','solarblue','millgreen','hedgesprig','tilebrick','tileorange','tilegold','tilelime','tilegreen','tileaqua','tileblue','tilemauve','tilesky','hedgegold','hedgered','hedgegreen','goldsprig','redsprig','bloomm']
+MATS+=['deepglass','crownglass','resortpool','frostglass','farsand']
+MATS+=['burntbrick','iceglass','paleaqua','leafred','discream','slateviolet','rosecloth','indigocloth','ringorange','facade_blue','facade_tan','facade_white','azureglass','precast','goldsand','wetsand','skycloth','stormglass']
+MATS+=['blushpaint']
+MATS+=['breaker','tidestone','bayglass']
+MATS+=['buffcrag']
+MATS+=['brownrail']
+MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
