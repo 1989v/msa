@@ -79,3 +79,8 @@
 - 꽃지 색 마무리 [끝 `47cc6d4f7`]. 시트 `q/kb14/photo_vs_model.jpg`, `q/kb14/z04.jpg`, 시간 기록 `q/kb14/ratio.txt`. 언덕 소나무 `pinetone` [0.34,0.25,0.36](site 파일에서 바로 고친다. `chung.py kkotji` 를 다시 돌려도 남는다), 조개껍데기 길은 낮 사진 w1/51 의 색에 맞춤. 숲을 검정으로 칠해도 그 거리에서는 안개 때문에 (32,41,48) 아래로 내려가지 않는다
 - 도료 번호가 서문시장(24/42~47)과 겹쳐 광장시장 강철은 24/40.7, 익힌 음식은 24/40.85 로 옮겼다. 옮긴 뒤 다시 구운 시트 `q/gm15/photo_vs_model*.jpg`, 시간 기록 `q/gm15/ratio.txt`, `q/gm16/ratio.txt`
 - 끝(멈춤): 광장시장 132183 마지막 차례 커밋 `daf2e6bc9`, 합침 `b0069091c`. 시트 `q/gm14/photo_vs_model.jpg` · `photo_vs_model2.jpg` · `photo_vs_model3.jpg`(가까이). 첫 화면 0.5배, 먹거리 골목 안 0.3배, 바탕 464 + 땅 175 + 세부 1,329 KB(가장 큰 조각 142 KB). 고침은 `gmedit*.py` 차례대로(그 전 원본 `gwangjang.gm9.py`). 팀장의 다음 지시가 있을 때까지 새 일을 시작하지 않는다
+- 끝(멈춤): 광장시장 132183 골목 안 마지막 차례. 커밋 `9d1a74acb`(골목), lane/all 합침 `cf1ce4fc7`, 그다음 커밋(차양 파랑). 시트 `q/gm22/photo_vs_model.jpg` · `photo_vs_model2.jpg` · `photo_vs_model3.jpg` · `before_after.jpg`(사진, 전, 후), 시간 기록 `q/gm22/ratio.txt`
+  - 만든 순서는 `gmlane1.py`~`gmlane6.py`, 그 전 원본 `gwangjang.gm16.py`. 한 번에 굽고 재기 `bash $S/gmrun.sh <폴더>`, 시트 `bash $S/gmsheets.sh <폴더>`, 이웃 화소 차이 `python $S/gmdiff.py <폴더>`, 초록 철골 색 `gmgreen.py`
+  - 도료 24/70~78 과 `mute*`(24/6)를 새로 썼다. 본관 마당은 옛 `stallfront` 를 그대로 쓴다. 골목은 `laneshop`
+  - 대구 `seomun.py` 의 `front` 가 바뀌면 남1문과 동문 옆 가게도 따라 바뀐다. 새 도료가 들어오면 `FADED` 에 한 줄 더한다
+  - 이웃 화소 차이(사진 / 전 / 후): 골목1 17.8 / 8.9 / 10.9, 골목2 19.9 / 8.3 / 8.9, 골목3 14.0 / 7.4 / 9.9. 팀장 지시가 있을 때까지 더 하지 않는다
