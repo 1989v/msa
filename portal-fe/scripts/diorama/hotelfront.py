@@ -164,16 +164,16 @@ def surfbelt(line,lobes=(),beds=(),far=30.,ends=(20.,20.),z=.11,step=3.,seed=3,o
     for a,b,k in beds: q=np.clip(np.minimum(s-a,b-s)/14.,0,1); B=np.where(q>0,-k*q,B)
     if len(clear): B=2.+np.interp(s,*np.asarray(clear,float).T)
     if out is not None: O=np.asarray(out,float); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(O,axis=0),axis=1))]; N=np.c_[np.interp(s/L[-1]*l[-1],l,O[:,0]),np.interp(s/L[-1]*l[-1],l,O[:,1])]-C; F=np.linalg.norm(N,axis=1); N=N/F[:,None]
-    c=np.clip(np.minimum(s/max(ends[0],1e-3),(L[-1]-s)/max(ends[1],1e-3)),.08,1); F=F*c; w=w*c; Y=np.array([0,.25,.5,.75,1.,1.2,1.45,1.7,2.]); D=np.where(Y<=1,F[:,None]*Y,F[:,None]+w[:,None]*(Y-1)); V=C[:,None]+N[:,None]*D[...,None]; grid(g,np.concatenate([V,np.full((*V.shape[:2],1),z)],2),I['breaker'],uv=np.stack([np.repeat(B[:,None],len(Y),1),np.broadcast_to(Y,D.shape)],2),smooth=False,rnd=.5,flip=True); return S,None,[]
-def tidestones(stones,seed=3,lace=.13):
-    """worn boulders at the edge of a beach, rounded and split by a crack or two, sunk in the sand or standing in the water. stones: x, y, z of the foot, width, depth, height, turn in degrees, how much of the face is bare pale stone, 1 when the water stands round it. z counts from the still water, which is what darkens them"""
+    c=np.clip(np.minimum(s/ends[0] if ends[0] else 0*s+1,(L[-1]-s)/ends[1] if ends[1] else 0*s+1),.08,1); F=F*c; w=w*c; Y=np.array([0,.25,.5,.75,1.,1.2,1.45,1.7,2.]); D=np.where(Y<=1,F[:,None]*Y,F[:,None]+w[:,None]*(Y-1)); V=C[:,None]+N[:,None]*D[...,None]; grid(g,np.concatenate([V,np.full((*V.shape[:2],1),z)],2),I['breaker'],uv=np.stack([np.repeat(B[:,None],len(Y),1),np.broadcast_to(Y,D.shape)],2),smooth=False,rnd=.5,flip=True); return S,None,[]
+def tidestones(stones,seed=3,lace=.13,high=0.):
+    """worn boulders at the edge of a beach, rounded and split by a crack or two, sunk in the sand or standing in the water. stones: x, y, z of the foot, width, depth, height, turn in degrees, how much of the face is bare pale stone, 1 when the water stands round it. z counts from the still water, which is what darkens them; high: how much further up they are dark"""
     out=[]
     for m,k in((14,8),(30,17)):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
         for x,y,z,w,d,h,a,bare,sea in stones:
             n=r.normal(size=(14,3)); n[:,2]=np.abs(n[:,2])*.8; n/=np.linalg.norm(n,axis=1)[:,None]; q=np.r_[n,[[1,.1,.2],[-1,.06,.16],[.08,1,.22],[-.1,-1,.16],[.2,-.1,1],[0,0,-1]]]; e=np.r_[r.uniform(.80,1.14,14),r.uniform(.82,.98,4),.90,1.4]; t=np.linspace(0,2*np.pi,m+1); f=np.linspace(-.5,np.pi/2,k)[:,None]; U=np.stack([np.cos(f)*np.cos(t),np.cos(f)*np.sin(t),np.broadcast_to(np.sin(f),(k,m+1))],2)
             R=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**24).sum(2)**(-1/24); wob=sum(np.sin(U@r.normal(0,c,3)+r.uniform(0,6))*b for c,b in((3.,.045),(7.,.026),(13.,.018))); split=sum(b*np.exp(-((U@(lambda v:v/np.linalg.norm(v))(r.normal(size=3)*[1,1,.3])-r.uniform(-.45,.45))/.045)**2) for b in(.085,.06,.05)); R=R*(1+wob-split); R[:,-1]=R[:,0]; b=np.radians(a); l=U*R[...,None]*[w/2,d/2,h]; V=np.stack([x+l[...,0]*np.cos(b)-l[...,1]*np.sin(b),y+l[...,0]*np.sin(b)+l[...,1]*np.cos(b),z+l[...,2]],2)
-            grid(g,V,I['tidestone'],uv=np.stack([np.clip(bare*(.75+.5*np.sin(t+r.uniform(0,6)))[None]+0*f,0,1),V[...,2]],2),smooth=True,rnd=float(r.uniform(.1,.9)),flip=True)
+            grid(g,V,I['tidestone'],uv=np.stack([np.clip(bare*(.75+.5*np.sin(t+r.uniform(0,6)))[None]+0*f,0,1),V[...,2]-high],2),smooth=True,rnd=float(r.uniform(.1,.9)),flip=True)
             if sea:
                 t0=r.uniform(0,6.3); t=np.linspace(t0,t0+r.uniform(1.3,2.9),12); i=int(np.argmin(np.abs(V[...,2]-lace).mean(1))); i=min(i,k-2); o=np.array([np.interp(t%(2*np.pi),np.linspace(0,2*np.pi,m+1),V[i,:,j]) for j in(0,1)]).T; c=o.mean(0); u=o-c; u/=np.linalg.norm(u,axis=1)[:,None]+1e-9; v=((.03+.11*np.clip(np.sin(t*2+r.uniform(0,6))+.4,0,1.4))*np.sin(np.linspace(0,np.pi,12))**.5)[:,None]; grid(g,np.stack([np.c_[o-u*.10,0*t+lace],np.c_[o+u*v,0*t+lace]],1),I['surffroth'],uv=np.stack([np.c_[0*t-1,0*t-.3],np.c_[0*t-1,0*t+1]],1),smooth=False,rnd=.8,flip=True)
         out.append(S)
@@ -199,8 +199,8 @@ def bayblocks(blocks):
         if b.get('fin'):
             i=int(np.argmax([np.linalg.norm(q[(i+1)%m]-q[i]) for i in range(m)])); A,B=q[i],q[(i+1)%m]; u=np.linspace(0,1,9); T_=z+h+b['fin']*(1-u)**1.7; n=(c-(A+B)/2); n/=np.linalg.norm(n); P=np.r_[np.c_[A+(B-A)*u[:,None],np.full(9,z+h)],np.c_[A+(B-A)*u[:,None],T_]]; F=[[k,k+1,10+k,9+k] for k in range(8)]; g.add(P,F,None,I[b['m']],.5); g.add(P+[*(n*5),0],[f[::-1] for f in F],None,I[b['m']],.5); g.add(np.r_[P[9:],P[9:]+[*(n*5),0]],[[k,k+1,10+k,9+k] for k in range(8)],None,I['zincsteel'],.5)
     return S,None,[]
-def pinegrove(at,seed=3):
-    """a wood of tall black pines on the shore: bare crooked trunks under level pads of dark needles. Drawn with few large tufts from afar and with fine ones when the viewer walks among them. at: [x, y, z of the foot, turn in degrees, height]"""
+def pinegrove(at,seed=3,low=.46,wide=1.,full=1.):
+    """a wood of tall black pines on the shore: bare crooked trunks under level pads of dark needles. Drawn with few large tufts from afar and with fine ones when the viewer walks among them. at: [x, y, z of the foot, turn in degrees, height]; low: share of the height that is bare trunk, wide: how far the crown spreads, full: how thick the needles are"""
     out=[]; P=np.array
     for fine in(0,1):
         S=H.Scene()
@@ -210,12 +210,12 @@ def pinegrove(at,seed=3):
         for v in range(4):
             r=np.random.default_rng(seed+v); m=M(); t=np.linspace(0,1,9 if fine else 4); lean=r.uniform(-.10,.10,2); C=np.c_[lean[0]*t+.03*np.sin(t*6.5+v*2),lean[1]*t+.026*np.sin(t*5.2+v),t*.95-.02]; C[0,:2]=0; branch(m,C,.021*(1-t*.75)+.0015,7 if fine else 4,'bark'); n=13 if fine else 9; cnt,size=(17,.038) if fine else (4,.078)
             for i in range(n):
-                f=(i+r.uniform(-.2,.2))/(n-1); z=.46+.48*np.clip(f,0,1); a=i*2.4+v+r.uniform(-.35,.35); l=(.27-.13*f)*r.uniform(.72,1.18); o=P([np.interp(z,C[:,2],C[:,k]) for k in range(3)]); d=P([np.cos(a),np.sin(a),0]); e=o+d*l+[0,0,.02]; fine and branch(m,[o,o+d*l*.45+[0,0,.028],e],[.0075,.006,.0035],4,'bark')
+                f=(i+r.uniform(-.2,.2))/(n-1); z=low+(.94-low)*np.clip(f,0,1); a=i*2.4+v+r.uniform(-.35,.35); l=(.27-.13*f)*r.uniform(.72,1.18); o=P([np.interp(z,C[:,2],C[:,k]) for k in range(3)]); d=P([np.cos(a),np.sin(a),0]); e=o+d*l+[0,0,.02]; fine and branch(m,[o,o+d*l*.45+[0,0,.028],e],[.0075,.006,.0035],4,'bark')
                 for c,w in((e,.080*(1.15-.35*f)),(o+d*l*.55+P([-d[1],d[0],0])*.05*r.choice([-1,1])+[0,0,.018],.062)):
-                    for _ in range(cnt if w>.065 else cnt*3//4): b=r.uniform(0,6.283); k=np.sqrt(r.random()); tuft(m,c+[np.cos(b)*k*w,np.sin(b)*k*w,.006+.030*(1-k*k)*r.random()],P([np.cos(b)*.45,np.sin(b)*.45,.7]),size,r,P([.010,.010,.006]))
+                    for _ in range(int((cnt if w>.065 else cnt*3//4)*full)): b=r.uniform(0,6.283); k=np.sqrt(r.random()); tuft(m,c+[np.cos(b)*k*w,np.sin(b)*k*w,.006+.030*(1-k*k)*r.random()],P([np.cos(b)*.45,np.sin(b)*.45,.7]),size,r,P([.010,.010,.006]))
             for _ in range(26 if fine else 6): b=r.uniform(0,6.283); k=np.sqrt(r.random()); tuft(m,C[-1]+[np.cos(b)*k*.07,np.sin(b)*k*.07,.004+.035*(1-k*k)*r.random()],P([np.cos(b)*.4,np.sin(b)*.4,.7]),size,r,P([.010,.010,.006]))
             S.lib[f'grovepine{v}']=('m',m); w=[a for i,a in enumerate(at) if i%4==v]
-            if w: S.put(f'grovepine{v}',[T((x,y,z),rz=np.radians(a),s=(h*(1.02+.16*np.sin(a)),h*(1.02+.16*np.sin(a)),h)) for x,y,z,a,h in w])
+            if w: S.put(f'grovepine{v}',[T((x,y,z),rz=np.radians(a),s=(h*wide*(1.02+.16*np.sin(a)),h*wide*(1.02+.16*np.sin(a)),h)) for x,y,z,a,h in w])
         out.append(S)
     return out[0],out[1],[]
 def widesand(rows,wet=2):
