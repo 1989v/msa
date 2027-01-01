@@ -27,12 +27,13 @@ def bushes(tint,n=20):
         x,y,h,q=L[i%k]; v=1-(i//k+.45)/np.ceil(n/k)*.95; a=i//k*g+i*1.7+r.uniform(-.3,.3); w=np.sqrt(1-v*v); e=np.array([np.cos(a)*w,np.sin(a)*w,v]); c=np.array([x,y,h])+e*q*r.uniform(.80,1.10); f=unit(e+[0,0,.25]+r.normal(size=3)*.34); s=unit(np.cross([0,0,1.],f) if abs(f[2])<.98 else np.array([1.,0,0])); u=np.cross(f,s); w=r.uniform(.95,1.5)
         P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); o=4.*tint; grid(m,P,I['brake'],uv=np.array([[(o,0.),(o+3.,0.)],[(o,3.),(o+3.,3.)]]),smooth=False,rnd=float(np.clip(c[2]/top,.03,.97)),flip=True)
     return m
-def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9):
-    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]"""
+def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9,eye=None):
+    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]. eye: where the opening view stands; the tufts are listed from there outwards, so that those in front are drawn first and hide the rest"""
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
     for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[None]):
         z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; wood=name=='leafbrake'; w=r.choice([.82,1.04,1.24,1.46,1.74],len(X),p=[.18,.25,.28,.19,.10]) if wood else np.ones(len(X)); P_=[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)]; v=r.choice(6,len(X),p=[.28,.25,.15,.17,.08,.07]) if wood else np.zeros(len(X),int)
+        if eye: o_=np.lexsort((X,np.round(np.hypot(X-eye[0],Y-eye[1])/(2*e)))); P_=[P_[i] for i in o_]; v=v[o_]
         for t in range(6 if wood else 1): S.lib[name+(str(t) if wood else '')]=('m',bushes(t) if wood else m); S.put(name+(str(t) if wood else ''),[p for p,q in zip(P_,v) if q==t])
         n_+=len(X); print(name,len(X))
     return n_
