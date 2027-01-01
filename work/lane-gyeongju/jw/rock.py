@@ -33,6 +33,7 @@ HOLLOW=[]
 def hol(X,Y,D,rx,ry,rz,dp): s,z=px(X,Y,D); HOLLOW.append([round(s,1),D,round(z,1),rx,ry,rz,dp])
 hol(820,410,431,5,9,11,4.5); hol(545,455,434,13,8,10,2.6); hol(960,420,434,9,7,9,1.8); hol(1018,560,430,5,7,7,2.)
 WARM=[]
+MARK=[[k,px(X,Y,D)[0],D,px(X,Y,D)[1]] for k,X,Y,D in(('weldtuff',750,230,422),('cooljoint',663,330,426))]; MARK=[[k,*(round(v,1) for v in q)] for k,*q in MARK]
 def wrm(X,Y,D,rx,rz,k): s,z=px(X,Y,D); WARM.append([round(s,1),round(z,1),rx,rz,k])
 wrm(540,455,436,17,13,.75); wrm(480,505,436,9,11,.8); wrm(815,420,428,7,13,.7); wrm(760,265,428,12,12,.35); wrm(1018,560,432,6,8,.95); wrm(370,420,474,13,10,.5); wrm(1160,600,414,14,16,.35); wrm(350,300,474,14,7,.3)
 # ground: outside the towers the height model, whose surface is that of the trees; behind them a wooded back that falls to the saddle
@@ -55,10 +56,12 @@ def ground():
         for i,j in((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)): q=np.roll(G,(i,j),(0,1)); rk=np.roll(rock,(i,j),(0,1)); n=np.where(up&~rk,np.minimum(n,q+10.5*np.hypot(i,j)),n)
         G=np.maximum(n,Z)
     nb=np.stack([np.roll(np.where(up,G,-1e9),(i,j),(0,1)) for i in(-1,0,1) for j in(-1,0,1)]).max(0); core=rock&binary_erosion(rock|up,np.ones((3,3)))&(nb>-1e8); G=np.where(core,np.maximum(G,nb-3),G)
-    rim=450-np.maximum(np.abs(X),np.abs(Y)); G=Z+np.minimum(G-Z,rim*.9); G=G-LOW*np.clip((Z-45)/45,0,1)*np.where(G>Z+1,0,1)*np.clip(rim/60,0,1); return X,Y,Z,G,m&(np.abs(G-Z)>.5)
+    rim=450-np.maximum(np.abs(X),np.abs(Y)); G=Z+np.minimum(G-Z,rim*.9); G=G-LOW*np.clip((Z-45)/45,0,1)*np.where(G>Z+1,0,1)*np.clip(rim/60,0,1)
+    from scipy.ndimage import gaussian_filter1d; rim0=np.zeros(X.shape,bool); rim0[-1,:]=rim0[:,-1]=True; G[:,-1]=gaussian_filter1d(Z[:,-1],2.); G[-1,:]=gaussian_filter1d(Z[-1,:],2.)   # along the edge the ground outside is drawn in longer pieces
+    return X,Y,Z,G,m&(np.abs(G-Z)>.5)|rim0&(X>100)&(Y>60)
 def args(**k):
     X,Y,Z,G,m=ground(); i=np.nonzero((ax>170)&(ax<452))[0]; j=np.nonzero((ax>140)&(ax<452))[0]; g=[round(float(ax[i[0]]),2),round(float(ax[j[0]]),2),12.,len(i),len(j),[round(float(v),1) for v in G[np.ix_(i,j)].ravel()]]
-    return dict(towers=T,at=[round(float(v),2) for v in AT],turn=TURN,ground=g,hollows=HOLLOW,warm=WARM,**k)
+    return dict(towers=T,at=[round(float(v),2) for v in AT],turn=TURN,ground=g,hollows=HOLLOW,warm=WARM,marks=MARK,**k)
 if __name__=='__main__':
     X,Y,Z,G,m=ground(); i=(ax>190)&(ax<400); j=(ax>160)
     print('       '+' '.join(f'{int(x):4d}' for x in ax[i])); 
