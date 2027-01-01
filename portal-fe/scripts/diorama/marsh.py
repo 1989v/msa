@@ -44,7 +44,7 @@ def sedges(beds,seed=5,every=5.,cell=15.,dense=(),label=None):
                 U_=U.intersection(p.buffer(-1.6)); R0=[even(q,5.) for q in rings(p)]; lines=R0+[even(q,6.) for q in rings(p.buffer(-1.3).simplify(.1)) if len(q)>3]+[even(q,6.) for w in(0.,-1.5) for q in rings(U_.buffer(w).simplify(.1)) if len(q)>3]
                 V,t=mesh2(p,dots(p,cell,seed+i+j,3.),lines); pts=shapely.points(V); e=shapely.distance(p.boundary,pts); a=np.where(shapely.contains(U_,pts),np.clip(shapely.distance(U_.boundary,pts)/1.5,0,1),0.) if not U_.is_empty else np.zeros(len(V)); h=(h0+(h1-h0)*a)*(1+waves(V[:,0],V[:,1],seed+3,(38,15,80),(.14,.10,.12))); top=h*np.clip(.42+e/1.3*.58,.42,1.); drape(g,V,t,z+top,'marshgrass',np.c_[np.clip(e,0,120),a])
                 for q in R0:
-                    q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if shapely.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; k=cKDTree(V[:,:2]).query(q)[1]; zt=z+top[k]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; W=np.stack([np.c_[q+n*.55,np.full(len(q),z-1.1)],np.c_[q+n*.35,z+(zt-z)*.5],np.c_[q,zt]]); u=np.stack([np.c_[L%90,np.full(len(q),v)] for v in(2.,2.5,3.)]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
+                    q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if shapely.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; k=cKDTree(V[:,:2]).query(q)[1]; zt=z+top[k]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; W=np.stack([np.c_[q+n*.30,np.full(len(q),z-1.1)],np.c_[q+n*.55,z+(zt-z)*.45],np.c_[q+n*.08,zt],np.c_[q+n*.22,zt+.46]]); u=np.stack([np.c_[L%90,np.full(len(q),v)] for v in(2.,2.5,3.,3.6)]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
                     for m in range(len(q)-1): w=u[:,m:m+2].copy(); w[:,1,0]=w[:,0,0]+L[m+1]-L[m]; grid(g,W[:,m:m+2],I['marshgrass'],w,smooth=True,rnd=.5,flip=not flip)
                 fringe(S,p,z,h1/2.15*.72,every if fine else every*2.6,seed+i*5+j)
                 if not U_.is_empty: [fringe(S,w,z,h1/2.15*.96,every*.8 if fine else every*3.,seed+i*5+j+50) for w in geoms(U_)]
@@ -171,9 +171,9 @@ def birdhide(w=3.0,z=1.15,gang=6.4,foot=.0):
 def crossing(a,b,z=.0,step=.78,seed=5,width=1.1,label=None):
     """two rows of rough boulders through the stream to step over"""
     def make(S,g,fine):
-        r=np.random.default_rng(seed); [lib(S,f'stepstone{k}',lambda m,k=k:_stone(m,np.random.default_rng(90+k),'fieldstone',14 if fine else 9,8 if fine else 5,pow_=9)) for k in range(4)]; p,q=A_(a),A_(b); L=np.hypot(*(q-p)); d=(q-p)/L; n=A_([-d[1],d[0]])
+        r=np.random.default_rng(seed); [lib(S,f'stepstone{k}',lambda m,k=k:_stone(m,np.random.default_rng(90+k),'karst',14 if fine else 9,8 if fine else 5,pow_=9)) for k in range(4)]; p,q=A_(a),A_(b); L=np.hypot(*(q-p)); d=(q-p)/L; n=A_([-d[1],d[0]])
         for i in range(int(L/step)+1):
-            for s in(-1,1): c=p+d*(i*step+r.normal()*.08)+n*(s*width*.36+r.normal()*.10); S.put(f'stepstone{r.integers(4)}',[T((*c,z+.06),rz=r.uniform(-.5,.5)+np.arctan2(*d[::-1])+np.pi/2,rx=r.normal()*.07,s=(r.uniform(.72,1.0),r.uniform(.56,.76),r.uniform(.55,.75)))])
+            for s in(-1,1): c=p+d*(i*step+r.normal()*.08)+n*(s*width*.36+r.normal()*.10); S.put(f'stepstone{r.integers(4)}',[T((*c,z+.06),rz=r.uniform(-.5,.5)+np.arctan2(*d[::-1])+np.pi/2,rx=r.normal()*.07,s=(r.uniform(.78,1.15),r.uniform(.58,.80),r.uniform(.60,.82)))])
     return (*both(make),[pt('stepstones',*label)] if label else [])
 def whiteropes(rows,h=1.05,every=1.35,benches=()):
     """round dark posts along the path with two white ropes drawn tight through them: rows of [x, y, z]; benches: [x, y, z, turn]"""
@@ -188,17 +188,19 @@ def whiteropes(rows,h=1.05,every=1.35,benches=()):
             def b_(m): [box(m,(0,-.17+.115*i,.44),(1.5,.10,.04),0,I['umberboard'],.3+.1*i) for i in range(4)]; [box(m,(x,0,.22),(.05,.42,.05),0,I['blackmetal'],.3,T=T((0,0,.0))) for x in(-.55,.55)]; [rod(m,(x,-.18*s,.02),(x,.18*s,.42),.022,'blackmetal',4) for x in(-.55,.55) for s in(1,-1)]
             lib(S,'pathbench_',b_); S.put('pathbench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in benches])
     return (*both(make),[])
-def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.,mat='tidestone'):
+def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.,mat='scoria'):
     """a brown boulder set on end with the name of the lake down its face, a low stone on either side. pad: width of the gravelled ground before it. Front -y"""
     import seomun as sm
     def make(S,g,fine):
-        if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['grovepath'],.5)
+        if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['greygravel'],.5)
         r=np.random.default_rng(12); m=M(); nu,nv=(40,22) if fine else (16,10); a=np.linspace(0,2*np.pi,nu+1); f=np.linspace(0,1,nv); ph=r.uniform(0,6,6); V=[]
         for v in f:
             half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
         grid(m,np.array(V),I[mat],smooth=True,rnd=.45,flip=True); g.merge(m)
         if fine:
-            for i,c in enumerate(text): z=h*.76-.42*i-.30; sm.word(g,T((0,0,0)),c,.06,z,.27,'edgewhite',t=.11,deep=.035,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
+            for i,c in enumerate(text): z=h*.60-.47*i; sm.word(g,T((0,0,0)),c,.06,z,.37,'edgewhite',t=.075,deep=.035,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
+        if fine: # grass left at the foot of the stones
+            blades(S,'stonegrass',14,.34,.16,.014,77,fall=.55); q=np.random.default_rng(78); S.put('stonegrass',[T((float(x),float(y+q.normal()*.10),0),rz=q.uniform(0,6.28),s=(1,1,q.uniform(.6,1.3))) for x,y in [(x_,-.52-.10*np.cos(x_*2)) for x_ in np.r_[np.linspace(-2.9,-.95,13),np.linspace(.95,2.5,10)]]+[(x_,.72) for x_ in np.linspace(-3.,2.6,26)]])
         for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),mat,18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
     return (*both(make),[pt('marshstone',0,-.5,h*.55)])
 def dyke(line,top=5.7,foot=(.2,.9),crown=5.2,slope=(2.3,2.0),road=3.4):
