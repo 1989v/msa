@@ -200,7 +200,7 @@ def both(make,parts=()): return lambda **k:(make(True,**k),make(False,**k),list(
 def once(make,parts=()): return lambda **k:(make(False,**k),None,list(parts))
 def pillar(lite):
     """clock on a square shaft of black polished stone with the name of the museum down all four sides"""
-    S=H.Scene(); g=S.g('b'); w,h=.62,6.0; deck(g,[(-.95,-.95),(.95,-.95),(.95,.95),(-.95,.95)],-.8,.16,'oldgranite'); q=.72; s='서울역사박물관'
+    S=H.Scene(); g=S.g('b'); w,h=.62,6.0; deck(g,[(-.95,-.95),(.95,-.95),(.95,.95),(-.95,.95)],-.8,.16,'palestone'); q=.72; s='서울역사박물관'
     for p,r in RING(-w,w,-w,w):
         W,L=side(p,r); quad(g,W,(0,0,.16),(L,0,.16),(L,0,h),(0,0,h),'blackmetal'); lite or [quad(g,W,(0,-.004,z),(L,-.004,z),(L,-.004,z+.012),(0,-.004,z+.012),'steel') for z in(1.5,2.9,4.3)]
         if not lite: letters(g,W,s,lambda i:(L/2,4.86-i*.60,0.),.54,-.02,'white',.13); mark(g,W,.17,5.42,1.0,y=-.02)
