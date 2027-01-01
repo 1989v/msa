@@ -1,0 +1,3 @@
+import sys; sys.path.insert(0,'~/.cache/msa-diorama/lane-gyeongju/dg')
+from unproj import at
+for n,l in {'wall right of gate':[(938,66),(968,60),(1045,80),(1062,92),(1083,100)],'wall behind hyemin':[(1137,110),(1150,115),(1185,130)],'wall by yakseon':[(1240,155),(1258,163),(1300,190),(1318,205),(1345,230),(1358,250),(1355,265),(1338,275),(1320,278)],'wall left of gate':[(832,75),(800,86),(770,90),(745,95),(700,103)],'wall north':[(690,107),(660,125),(610,155),(585,165),(570,185),(560,200)],'road inner kerb':[(715,82),(790,55),(832,42),(985,38),(1040,45),(1150,95),(1240,135),(1330,165)],'car park edge':[(1210,60),(1330,110),(1480,190)]}.items(): print(n,[tuple(float(v) for v in at(u,v_,59+(0 if 'road' not in n and 'park' not in n else -2.5))[:2].round(1)) for u,v_ in l])

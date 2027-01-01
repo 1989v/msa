@@ -1,0 +1,5 @@
+exec(open(__import__('os').environ['S']+'/xs/cam.py').read())
+for k in L: print(k,{i:np.round(L[k][i]).tolist() for i in(0,3,5,20)})
+p26=min((fit('26',5664,4248,P26,[x,y,5,np.arctan2(-y,-x),.1,5000],5) for x,y in((-1500,-500),(-1500,-900))),key=lambda p:0)
+p18=fit('18',4032,3024,P18,[-700,-250,4,np.arctan2(200,700),.2,3000],4)
+p1=fit('p1',1024,592,P1,[-700,-500,230,np.arctan2(500,700),-.05,900])
