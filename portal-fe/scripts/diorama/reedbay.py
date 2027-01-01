@@ -96,7 +96,7 @@ def bed(S,bay,P,seed,seams=(),cell=10.,tall=TALL,paths=(),skirt=1.,walks=None):
                 for k in getattr(b,'geoms',[b]):
                     if k.geom_type=='LineString' and k.length>6: sm.append((np.array([k.interpolate(u).coords[0] for u in np.arange(0,k.length,5.)]),dz))
         I_=dots(p,cell,seed,3.); V,t=mesh2(p,I_,R0+R1+[q for q,_ in sm]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); z0=np.maximum(bay.at(V[:,0],V[:,1]),MUD-.25); top=tall*(1+waves(V[:,0],V[:,1],seed+3,(46,19,90),(.045,.05,.05)))*np.clip(.80+e/1.3*.20,.8,1.)
-        if walks is not None: top*=np.clip(.52+bay.sh.distance(walks,bay.sh.points(V))/16*.48,.52,1.)   # clumps stand over it there
+        if walks is not None: top*=np.clip(.34+bay.sh.distance(walks,bay.sh.points(V))/18*.66,.34,1.)   # clumps stand over it there
         for q,dz in sm:
             if dz: d=np.sqrt(((V[:,None]-q[None])**2).sum(2)).min(1) if len(V)*len(q)<4e7 else np.array([np.hypot(*(q-v).T).min() for v in V]); top=np.where(d<.4,top*.34,top)
         drape(g,V,t,z0+top,'reedtop',np.c_[np.clip(e,0,120),np.zeros(len(V))])
@@ -115,13 +115,13 @@ def stalks(S,lite=False):
     """reeds with every leaf: a stalk with two rows of long drooping leaves and a plume that nods to one side"""
     for v in range(5):
         r=np.random.default_rng(520+v); m=M()
-        for i in range(5):
-            b=np.append(r.normal(size=2)*.24,-.1); a0=r.uniform(0,6.28); h=r.uniform(1.75,2.45); q=np.append(np.array([np.cos(a0),np.sin(a0)])*r.uniform(.05,.28),0); f=lambda t:b+[0,0,h*t]+q*t**2
-            for s,t in((0.,.5),(.5,1.)): A,B=f(s),f(t); rod(m,A,B,.0062*(1-.4*s),'reedleaf',3); 
-            k=m.n; n_=r.integers(6,9); az=r.uniform(0,6.28)
+        for i in range(6):
+            b=np.append(r.normal(size=2)*.23,-.1); a0=r.uniform(0,6.28); h=r.uniform(1.75,2.45); q=np.append(np.array([np.cos(a0),np.sin(a0)])*r.uniform(.05,.28),0); f=lambda t:b+[0,0,h*t]+q*t**2
+            for s,t in((0.,.5),(.5,1.)): A,B=f(s),f(t); rod(m,A,B,.0044*(1-.4*s),'reedleaf',3)
+            k=m.n; n_=r.integers(9,13); az=r.uniform(0,6.28)
             for j in range(n_):
-                t=.20+.76*j/(n_-1); p=f(t); a=az+np.pi*j+r.normal()*.35; o=np.array([np.cos(a),np.sin(a),0]); w=np.array([-o[1],o[0],0]); L=r.uniform(.30,.52)*(1.15-.5*abs(t-.55)); rise=r.uniform(.35,.85); T_=np.array([0,.34,.70,1.]); wd=np.array([.55,1.,.72,.04])*r.uniform(.012,.019)
-                C=p+np.outer(T_*L*(1-.18*T_),o)+np.outer(L*(rise*T_-1.15*rise*T_**2.1-.18*T_**2),[0,0,1.]); P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(T_[:,None],2,1),np.repeat(np.array([[2.,3.]]),4,0)],2),smooth=True,rnd=float(r.uniform(.05,.95)))
+                t=.16+.82*j/(n_-1); p=f(t); a=az+np.pi*j+r.normal()*.35; o=np.array([np.cos(a),np.sin(a),0]); w=np.array([-o[1],o[0],0]); L=r.uniform(.34,.60)*(1.15-.5*abs(t-.55)); rise=r.uniform(.55,1.25); T_=np.array([0,.20,.44,.70,1.]); wd=np.array([.45,.95,1.,.66,.03])*r.uniform(.0085,.0145)
+                C=p+np.outer(T_*L*(1-.18*T_),o)+np.outer(L*(rise*T_-.80*rise*T_**2.3-.16*T_**3),[0,0,1.]); P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(T_[:,None],2,1),np.repeat(np.array([[2.,3.]]),5,0)],2),smooth=True,rnd=float(r.uniform(.05,.95)))
             p=f(1.); o=unit(np.append(q[:2],0)+np.append(r.normal(size=2)*.1,0)); l=r.uniform(.22,.33)
             for j in range(2):
                 e=j*np.pi/2+r.uniform(0,.5); w=np.array([np.cos(e),np.sin(e),0]); C=np.array([p+[0,0,-.02],p+[0,0,l*.36]+o*l*.08,p+[0,0,l*.72]+o*l*.30,p+[0,0,l*.94]+o*l*.66]); wd=np.array([.02,.085,.075,.02])*l/.28; P=np.stack([C-w*wd[:,None],C+w*wd[:,None]],1); grid(m,P,I['reedleaf'],np.stack([np.repeat(np.array([0,.36,.72,1.])[:,None],2,1),np.repeat(np.array([[6.,7.]]),4,0)],2),smooth=True,rnd=float(r.random()))
@@ -129,8 +129,8 @@ def stalks(S,lite=False):
 def scatter(P,each,seed,jit=.36):
     """points over an outline, one for each so many square metres"""
     import shapely; e=each**.5; x0,y0,x1,y1=P.bounds; r=np.random.default_rng(seed); X,Y=np.meshgrid(np.arange(x0,x1+e,e),np.arange(y0,y1+e,e)); X=X+(np.arange(len(X))%2)[:,None]*e/2; X,Y=(X+r.uniform(-jit,jit,X.shape)*e).ravel(),(Y+r.uniform(-jit,jit,Y.shape)*e).ravel(); k=shapely.contains_xy(P,X,Y); return X[k],Y[k],r
-def clumps(S,bay,P,walks,near=(2.3,15.,3.4),far=(15.,58.,9.5),seed=7):
-    """clumps of reed that stand above the bed beside the walks: metres from the walk, and square metres for one of them"""
+def clumps(S,bay,P,walks,rims=(),near=(3.0,17.,2.1),far=(17.,70.,7.5),seed=7):
+    """clumps of reed that stand above the bed beside the walks: metres from the walk, and square metres for one of them. rims: outlines whose edge gets a fringe of its own"""
     from shapely.geometry import LineString; from shapely.ops import unary_union
     cards('leafreed0',S,4,1.9,2.32,31); cards('leafreed1',S,4,1.9,2.18,32); cards('leafreedr',S,3,5.2,2.26,33,True); W=unary_union([LineString(np.asarray(l)[:,:2]) for l in walks]); n=0
     for (a,b,each),names in((near,('leafreed0','leafreed1')),(far,('leafreedr',))):
@@ -138,16 +138,24 @@ def clumps(S,bay,P,walks,near=(2.3,15.,3.4),far=(15.,58.,9.5),seed=7):
         if A.is_empty: continue
         X,Y,r=scatter(A,each,seed); Z=np.maximum(bay.at(X,Y),MUD-.25); s=.86+r.integers(0,6,len(X))*.05; q=r.integers(0,24,len(X))*np.pi/12; v=r.integers(0,len(names),len(X)); n+=len(X)
         for j,nm in enumerate(names): k=v==j; S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for x,y,z,t,h in zip(X[k],Y[k],Z[k],q[k],s[k])])
+    for i,p in enumerate(rims):
+        for l in rings(p):
+            q=even(l,2.6); d=np.roll(q,-1,0)-np.roll(q,1,0); u=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; r=np.random.default_rng(seed+90+i); u*=1 if bay.sh.contains_xy(p,*(q+u*.5).T).mean()>.5 else -1
+            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-.55,.9,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); S.put('leafreedr',[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q,Z,a,s)])
     return n
-_bay={}
-def estuary(basin,river,beds,islands=(),creeks=(),seams=(),walks=(),open_=(),label=(0,0),clear=2.3):
+def litter(S,bay,l,wide=5.2):
+    """dark floor of dead stalks under the reeds beside a walk, rising to meet the bed"""
+    g=S.g('reeds'); C,N,L=course(l,4.)
+    for s in(1,-1):
+        P=np.stack([np.c_[C[:,:2]+N*s*o,np.maximum(bay.at(*(C[:,:2]+N*s*o).T),MUD-.1)+h] for o,h in((.9,.02),(2.4,.10),(wide*.75,.34),(wide,.80))],1); u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C[:,:2],axis=0),axis=1))]%100; grid(g,P,I['reededge'],np.stack([np.repeat(u[:,None],4,1),np.repeat(np.array([[0.,0.,.08,.25]]),len(C),0)],2),smooth=True,flip=s>0)
+def estuary(basin,river,beds,islands=(),creeks=(),seams=(),walks=(),open_=(),label=(0,0),clear=4.6):
     """the whole marsh in one piece. beds: outlines along the banks, islands: outlines on the open mud, walks: lines of the boardwalk"""
     from shapely.geometry import Polygon,LineString; from shapely.ops import unary_union
     A=[Polygon(q).buffer(0) for q in beds]; E=ragged(unary_union(A),11,5.,1.); J=[p for i,q in enumerate(islands) for p in ragged(Polygon(q),40+i,4.5,1.15)]; allr=[np.array(p.exterior.coords) for p in E+J]; bay=Bay(basin,river,allr,creeks); S=flat(bay,creeks=creeks); pa=[(np.asarray(l,float)[:,:2],clear) for l in walks]+[(np.asarray(l,float)[:,:2],w) for l,w in open_]
     L_=unary_union([LineString(np.asarray(l)[:,:2]) for l in walks]) if len(walks) else None
     for i,p in enumerate(E): bed(S,bay,p,60+i,seams,13.,TALL,pa,walks=L_)
     for i,p in enumerate(J): bed(S,bay,p,90+i,(),10.,TALL*1.04,())
-    print('reed clumps',clumps(S,bay,unary_union(E).difference(unary_union([LineString(l).buffer(w) for l,w in pa[len(walks):]])) if open_ else unary_union(E),walks) if len(walks) else 0)
+    print('reed clumps',clumps(S,bay,unary_union(E).difference(unary_union([LineString(l).buffer(w) for l,w in pa[len(walks):]])) if open_ else unary_union(E),walks,E+J) if len(walks) else 0); [litter(S,bay,np.asarray(l,float)[:,:2]) for l in walks]
     return S,None,[pt('reedbed',*label[0],MUD+TALL+.5),pt('tidalflat',*label[1],WATER+1.),pt('tidalriver',*label[2],WATER+.6),pt('reedisland',*label[3],MUD+TALL+.5)]
 # ------------------------------------------------------------------ timber
 def strip(g,C,N,a,b,za,zb,mat,u=1.,rnd=.5,flip=False):
@@ -164,6 +172,7 @@ def lowrail(S,g,l,z,fine,every=1.86,h=.50,mat='umber',top='agedwood'):
     S.put('railpost',[T((*(c[:2]+n*.10),c[2]),rz=t) for c,n,t in zip(C,N,a)])
     D,K,_=course(l,.93 if fine else 3.7); D[:,2]+=z; o,i=-.085,.012; zt,zb=h-.055,h-.195
     strip(g,D,K,o,i,zt,zt,top,rnd=.75,flip=False); strip(g,D,K,o,o,zb,zt,mat,rnd=.55); strip(g,D,K,i,i,zt,zb,mat,rnd=.55); fine and strip(g,D,K,i,o,zb,zb,mat,rnd=.3)
+    for e,w_ in((0,1),(-1,-1)): c,k=D[e],np.r_[K[e],0]; q=[c+k*o+[0,0,zb],c+k*i+[0,0,zb],c+k*i+[0,0,zt],c+k*o+[0,0,zt]]; g.add(np.array(q if w_<0 else q[::-1]),[[0,1,2,3]],[[(0,0),(.1,0),(.1,.14),(0,.14)]],I[mat],.3)
 def boards(g,l,z,w,fine,seed,mat='agedgrey',pitch=.146):
     """deck of boards laid across the walk, with a dark beam under each edge"""
     r=np.random.default_rng(seed)
@@ -269,4 +278,51 @@ def tourboat(l=14.5,w=4.2,seed=2):
         for u in np.linspace(x0,x1,8): rod(g,(u,s*w*.42,2.1),(u,s*w*.42,2.75),.02,'metal',4)
         rod(g,(x0,s*w*.42,2.75),(x1,s*w*.42,2.75),.022,'metal',4)
     box(g,(x1-.9,0,2.5),(1.1,1.5,.75),0,I['cleanwhite']); box(g,(x1-.42,0,2.6),(.2,1.3,.35),0,I['glass']); rod(g,(x1-1.2,0,2.8),(x1-1.2,0,4.1),.03,'metal',5); return S,None,[pt('tourboat',0,-w/2,1.2)]
-MAKE=dict(estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat)
+# ------------------------------------------------------------------ land behind the sea wall
+def paddies(blocks,size=(31.,96.),turn=6.,z=0.,seed=8):
+    """rice fields: every block between the farm tracks is cut into long plots with a low bank between them. blocks: outlines"""
+    from shapely.geometry import Polygon,box as rect; from shapely.affinity import rotate
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); a=np.radians(turn); Q=np.array([[np.cos(a),np.sin(a)],[-np.sin(a),np.cos(a)]])
+    for b in blocks:
+        P=rotate(Polygon(b).buffer(0),-turn,origin=(0,0)); x0,y0,x1,y1=P.bounds; x0+=r.uniform(-8,0); ny=max(1,int(round((y1-y0)/size[1]))); h=(y1-y0)/ny; x=x0
+        while x<x1:
+            w=size[0]*r.choice((.55,1.,1.,1.5)); tone=r.uniform(.1,.9)
+            for j in range(ny):
+                tone=tone if r.random()<.35 else r.uniform(.05,.95); c=P.intersection(rect(x+.5,y0+j*h+.5,x+w-.5,y0+(j+1)*h-.5)).simplify(.4)
+                for p in getattr(c,'geoms',[c]):
+                    if p.geom_type!='Polygon' or p.area<90: continue
+                    q=np.array(p.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; v,t_=(q,None) if len(q)<5 and not p.interiors else tri(q,[np.array(k.coords)[:-1] for k in p.interiors])[::-1]; F=[list(range(len(q)))] if t_ is None else [[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; w_=v@Q; o=q.mean(0); g.add(np.c_[w_,np.full(len(w_),z+r.uniform(-.02,.03))],F,[((v[f]-o).clip(-120,120)).tolist() for f in F],I['paddy'],float(tone))
+            x+=w
+    return S,None,[]
+def observatory(body,r=10.8,h=20.,seed=3):
+    """round observatory: four storeys of glass held between two belts of timber louvres, a silver dome beside a dark drum on the roof, and the long exhibition hall in a white frame behind it. body: outlines of the hall"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); n=48 if fine else 24; ring=lambda R,z0,z1,mat,k=n,rnd=.5,c=(0,0,0):lathe(g,[(R,z0),(R,z1)],k,I[mat],c=c,cap=False,rnd=rnd)
+        lathe(g,[(r-1.3,0),(r-1.3,h-4)],16,I['plaster'],cap=False); ring(r,0.,10.2,'smokeglass'); ring(r,13.2,16.4,'smokeglass')
+        for z0,z1 in((10.0,13.2),(16.4,20.4)):
+            k=int((z1-z0)/.29) if fine else 1
+            if fine: lathe(g,[(r+.20,z0),(r+.20,z1)],n,I['umber'],cap=False,rnd=.2); [lathe(g,[(r+.20,z0+(i+.1)*(z1-z0)/k),(r+.52,z0+(i+.2)*(z1-z0)/k),(r+.52,z0+(i+.72)*(z1-z0)/k),(r+.20,z0+(i+.82)*(z1-z0)/k)],n,I['honeypanel'],cap=False,smooth=False,rnd=.3+.1*(i%5)) for i in range(k)]
+            else: lathe(g,[(r+.50,z0),(r+.50,z1)],n,I['honeypanel'],cap=False,rnd=.4)
+        lathe(g,[(0,h+.35),(r+.5,h+.35)],n,I['concrete'],cap=False); lathe(g,[(0,10.),(r+.4,10.)][::-1],n,I['plaster'],cap=False)
+        for a in np.linspace(0,2*np.pi,30 if fine else 12,endpoint=False):
+            c,s=np.cos(a),np.sin(a); big=int(round(a/(2*np.pi)*30))%6==0
+            for z0,z1 in((0,10.),(13.2,16.4)): box(g,(0,0,0),(.55 if big else .09,.50 if big else .09,z1-z0),0,I['cleanwhite'],.5,T=T(((r+.02)*c,(r+.02)*s,(z0+z1)/2),rz=a))
+        if fine: [lathe(g,[(r+.03,z),(r+.09,z),(r+.09,z+.10),(r+.03,z+.10)],n,I['cleanwhite'],cap=False,smooth=False) for z in(2.6,5.1,7.6,14.3)]
+        c=(-4.2,-2.,0); lathe(g,[(5.3,h),(5.3,h+3.0)],28,I['honeypanel'],c=c,cap=False,rnd=.9); a=np.linspace(0,np.pi/2,9); R=4.75; lathe(g,[(R+.5,h+3.),(R,h+3.05)]+[(R*np.cos(v),h+3.05+R*np.sin(v)) for v in a],28,I['steel'],c=c,cap=False)
+        for s in(-.62,.62):
+            P=np.array([[np.array([c[0],c[1],h+3.05])+(R+e)*np.array([np.cos(v)*np.cos(.5),np.cos(v)*np.sin(.5),np.sin(v)])+np.array([-np.sin(.5),np.cos(.5),0])*(s+w) for e,w in((-.1,-.07),(.28,-.07),(.28,.07),(-.1,.07))] for v in np.linspace(.0,1.9,13)]); grid(g,P,I['postgrey'],smooth=False); grid(g,P,I['postgrey'],smooth=False,flip=True)
+        lathe(g,[(4.6,h),(4.6,h+4.6),(0,h+4.6)],28,I['seamgrey'],c=(5.6,1.5,0),cap=False); box(g,(.6,2.2,h+1.5),(7.,6.,3.),0,I['ochrepanel'])
+        for q,z1,mat in body:
+            q=np.asarray(q,float); q=q if area(q)>0 else q[::-1]; L=np.r_[q,q[:1]]; e=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))]
+            for i in range(len(q)): u,v=L[i],L[i+1]; w=e[i+1]-e[i]; g.add(np.array([[*u,-.3],[*v,-.3],[*v,z1],[*u,z1]]),[[0,1,2,3]],[[(0,0),(w,0),(w,z1),(0,z1)]],I[mat],.5)
+            t_,v=tri(q); F=[[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; g.add(np.c_[v,np.full(len(v),z1-.35)],F,[v[f].tolist() for f in F],I['concrete'],.5)
+            for i in range(len(q)):
+                u,v=L[i],L[i+1]; w=np.linalg.norm(v-u); d=(v-u)/max(w,1e-6)
+                if w<5: continue
+                rz=np.arctan2(d[1],d[0]); m=(u+v)/2; box(g,(0,0,0),(w+.3,.5,.7),0,I['cleanwhite'],.5,T=T((*m,z1+.1),rz=rz))
+                for k in np.linspace(0,1,max(2,int(w/5)+1)): box(g,(0,0,0),(.55,.55,z1),0,I['cleanwhite'],.5,T=T((*(u+(v-u)*k),z1/2),rz=rz))
+                for k in np.arange(2.5,w-1.5,5.): box(g,(0,0,0),(3.2,.3,2.2),0,I['ochrepanel' if int(k)%2 else 'smokeglass'],.5,T=T((*(u+d*k+np.array([d[1],-d[0]])*.02),z1*.55),rz=rz))
+        out.append(S)
+    return out[0],out[1],[pt('marshobservatory',-4.2,-2.,h+8.)]
+MAKE=dict(estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat,paddies=paddies,marshobservatory=observatory)

@@ -1,5 +1,5 @@
 """site settings and landmarks of the Suncheon bay marsh. Run from scripts/diorama"""
-import sys,os; S_=os.path.expanduser('~/.cache/msa-diorama/lane-jeju'); sys.path[:0]=[S_,os.getcwd()]
+import sys,os; S_=os.path.expanduser('~/.cache/msa-diorama/lane-jeju'); sys.path[:0]=[os.getcwd(),S_]
 from lib import *; import numpy as np; from isl_sc import ell,bp,I as ISL
 from shapely.geometry import Polygon,LineString,Point,box,MultiPolygon; from shapely.ops import unary_union,polygonize
 SID='tour-126730'; R=1100.; A=json.load(open(S_+'/osm_sc.json')); W={w['id']:(np.array(w['line'],float)+[50,600]) for w in A['ways']}
@@ -10,6 +10,7 @@ C=[LineString(W[i]) for i in(568185460,1265521088,1265521089)]; far=box(-2050,-2
 if not B.contains(Point(100,900)): B=unary_union([B]+[g for g in G if g.contains(Point(100,900))])
 B=B.buffer(0); print('basin',round(B.area/1e6,2),B.bounds,B.contains(Point(75,690)),B.contains(Point(140,1050)))
 beds_=[W[539542785],W[568185500],W[568209855],W[1539087625]]; main=Polygon(W[539542786]).buffer(0)
+lv=np.r_[way(1235344284),way(554798887)[-1:] if 0 else [(2,808),(15,866),(33,935),(50,1018),(68,1100),(86,1184)]]; B=B.difference(Polygon([*lv,(-2100,1184),(-2100,-130)]).buffer(0)); B=max(getattr(B,'geoms',[B]),key=lambda g:g.area); print('basin',round(B.area/1e6,2))
 # --- the front of the main bed as the photograph shows it, and the strip west of it
 front=[(-820,-239),(-800,-322),(-700,-300),(-590,-232),(-420,-212),(-250,-198),(-170,-222),(-90,-268),(0,-250),(95,-228),(150,-243),(165,-300),(178,-262),(210,-196),(270,-214),(300,-204),(318,-162),(400,-150)]
 cutline=Polygon([*front,(400,-900),(-900,-900),(-900,-239)]).buffer(0); main=main.difference(cutline)
@@ -60,7 +61,7 @@ if __name__=='__main__':
     for i,(q,a,s_) in enumerate(plates): m=q.mean(0); put(SID,*m,dict(id=f'suncheon-plate-{i}',name='',make='deckplate',z=0,r=16,keep=1,clear=False,turn=-90,note='',args=dict(ring=r1(q-m,2),along=a,seats=[[round(x-m[0],2),round(y-m[1],2),b] for x,y,b in s_])))
     # ------------------------------------------------ bridge, sea wall, lookout, boats
     put(SID,104,842,dict(id='suncheon-bridge',name='무진교',make='marshbridge',z=0,r=90,keep=1,clear=False,turn=-90,note='양 끝과 길이는 지도, 가운데가 솟은 아치 모양은 기사에서 확인했다. 솟은 높이, 너비, 다리발은 추정',args=dict(a=[-78,28.5],b=[79,-28],za=1.35,zb=Z)))
-    lv=np.r_[way(1235344284),[(2,826),(17,864)]]; L=LineString(lv).simplify(.5); n_=5
+    L=LineString(np.r_[way(1235344284),[(2,808),(15,862)]]).simplify(.5); n_=5
     for i in range(n_):
         a,b=L.length*i/n_,L.length*(i+1)/n_; u=[max(0,a-1),*[L.project(Point(v)) for v in L.coords if a<L.project(Point(v))<b],b]; s_=np.array([L.interpolate(v).coords[0] for v in u]); m=s_.mean(0); put(SID,*m,dict(id=f'suncheon-levee-{i}',name='',make='levee',z=0,r=60,keep=1,clear=False,turn=-90,note='둑의 높이는 추정' if i==0 else '',args=dict(line=r1(s_-m,2),top=1.5)))
     b=next(b for b in d['buildings'] if b['osm']=='way/1558605771'); q=np.array(b['ring'],float).reshape(-1,2)[:-1]*[1,-1]; m=np.array(Polygon(q).centroid.coords[0]); zg=float(rl.at(*m)); print('lookout',m,zg)
@@ -68,8 +69,16 @@ if __name__=='__main__':
     put(SID,718.6,-361.5,dict(id='suncheon-stair',name='',make='timberstairs',z=round(zg,2),r=10,keep=1,clear=False,turn=-90,note='',args=dict(a=[0.,6.6],b=[-.6,-5.1],z0=.1,z1=4.1)))
     for i,(x,y,a) in enumerate(((455,-392,-118),(150,742,-95))): put(SID,x,y,dict(id=f'suncheon-boat-{i}',name='생태체험선' if i==0 else '',make='tourboat',z=-1.45,r=12,keep=1,clear=False,turn=a-90,note='배의 모양은 사진, 크기는 추정' if i==0 else '',args={}))
     # ------------------------------------------------ site
-    near_=lambda c,r_:[round(float(c[0]),1),round(float(c[1]),1),r_]; eye=m+[-3.2,-2.5]
+    near_=lambda c,r_:[round(float(c[0]),1),round(float(c[1]),1),r_]; eye=m+[-8.0,-4.6]
     F=Polygon(basin.exterior).intersection(box(-R-420,-R-420,R+420,R+420)).simplify(3.); F=max(getattr(F,'geoms',[F]),key=lambda g:g.area)
-    site=dict(infill=False,still=True,hour=10,main='suncheon-marsh',view=[round(float(eye[0]),1),round(float(eye[1]),1),round(zg+4.1+1.9,1),330.0,-430.0,-1.0],floors=[[r1(np.array(F.exterior.coords)[:-1]),-2.7,-5.,1]],dry=[r1(np.array(F.exterior.coords)[:-1])],skip=['way/74300502','way/1061949888'],trees=9000,pine=.72,rim=3000,ridges='farwood',low_suburbs=True,dirt='paths',
+    # ------------------------------------------------ rice fields behind the sea wall and north of the hill
+    wood=unary_union([Polygon(np.array(a['ring']).reshape(-1,2)*[1,-1]).buffer(0) for a in d['areas'] if a['kind'] in('forest','grass','parking','water')]+[Polygon(np.array(b_['ring']).reshape(-1,2)*[1,-1]).buffer(6) for b_ in d['buildings']]).buffer(4); tracks=unary_union([LineString(np.array(p_['line']).reshape(-1,2)*[1,-1]).buffer(3.4) for p_ in d['paths']])
+    gx=np.arange(-1092,1096,12.); hi=unary_union([box(x-6.2,y-6.2,x+6.2,y+6.2) for x in gx for y in gx if (x<300 or y>300) and abs(float(rl.at(x,y)))>(1.25 if x<0 else .9)])
+    west=box(-1094,-240,90,1094); east=box(395,395,1094,1094); F2=unary_union([west,east]).difference(unary_union([basin.buffer(9),Polygon(basin.exterior).buffer(9),wood,tracks,hi.buffer(3),LineString(lv).buffer(11)])).buffer(-2).buffer(2); blk=[g_.simplify(1.2) for g_ in getattr(F2,'geoms',[F2]) if g_.area>1500]; print('fields',len(blk),round(sum(b_.area for b_ in blk)/1e4),'ha')
+    put(SID,0,0,dict(id='suncheon-fields',name='',make='paddies',z=0,r=60,keep=1,clear=False,turn=-90,note='논의 구획은 농로 사이를 나눈 추정',args=dict(blocks=[r1(np.array(b_.exterior.coords)[:-1]) for b_ in blk])))
+    hb=next(b_ for b_ in d['buildings'] if b_['osm']=='way/478976930'); hq=np.array(hb['ring'],float).reshape(-1,2)*[1,-1]; oc=np.array([-199.6,1029.6]); body=Polygon(hq).buffer(0).difference(Point(oc).buffer(11.6)).buffer(-1.5,join_style=2).buffer(1.5,join_style=2).simplify(1.4); body=max(getattr(body,'geoms',[body]),key=lambda g_:g_.area); zo=float(rl.at(*oc))
+    put(SID,*oc,dict(id='suncheon-observatory',name='순천만천문대',make='marshobservatory',z=round(zo,2),r=40,keep=14,flat=24,turn=-90,skip=['way/478976930'],note='자리와 바깥선은 지도, 층과 띠와 돔의 비례는 사진. 전시관의 높이와 창은 추정',args=dict(body=[[r1(np.array(body.exterior.coords)[:-1]-oc,1),11.5,'stonepanel']])))
+    foot=Polygon([(520,-640),(650,-640),(655,-300),(610,-262),(560,-330),(480,-430),(470,-500)])
+    site=dict(infill=False,still=True,hour=10,main='suncheon-marsh',view=[round(float(eye[0]),1),round(float(eye[1]),1),round(zg+4.1+2.1,1),330.0,-430.0,-1.0],floors=[[r1(np.array(F.exterior.coords)[:-1]),-2.7,-5.,1],*[[r1(np.array(b_.simplify(6).exterior.coords)[:-1]),-.32,0.,1] for b_ in blk]],dry=[r1(np.array(F.exterior.coords)[:-1])],grass=[r1(np.array(F.exterior.coords)[:-1]),r1(np.array(foot.exterior.coords)[:-1]),[[-1099,-240],[90,-240],[90,1099],[-1099,1099]],[[395,395],[660,395],[690,560],[740,640],[880,625],[1099,560],[1099,1099],[395,1099]]],skip=['way/74300502','way/1061949888'],trees=12500,pine=.72,rim=3000,ridges='farwood',low_suburbs=True,dirt='paths',
         clear=[near_(q_,9) for l in (loop,way(629127641)) for q_ in np.array([LineString(l).interpolate(v).coords[0] for v in np.arange(0,LineString(l).length,14)])]+[near_(q_,9) for q_ in np.array([L.interpolate(v).coords[0] for v in np.arange(0,L.length,15)])]+[near_(m,15)]+[near_(m+np.array([-22-6*i,2-3.5*i]),11) for i in range(3)])
     json.dump({k:v for k,v in site.items()},open(f'sites/{SID}.json','w'),ensure_ascii=False); dump(site,f'sites/{SID}.json'); print('site',os.path.getsize(f'sites/{SID}.json'))

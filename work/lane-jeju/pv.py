@@ -3,7 +3,7 @@ import sys,os,json; sys.path.insert(0,os.getcwd())
 import numpy as np, trimesh, cv2, sights, landmarks
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 from parts import MATS
-col={'tidemud':(172,162,156),'siltwater':(205,200,196),'reedtop':(122,146,60),'reededge':(70,92,36),'glasswort':(150,70,80),'karst':(106,97,83),'redcrag':(190,150,120),'redturf':(120,130,80),'tuff':(100,98,94),'limestone':(170,163,150),'lawn':(96,112,58),'foam':(235,240,242),'white':(235,235,232),'concrete':(150,148,142)}
+col={'paddy':(200,170,80),'honeypanel':(198,160,122),'smokeglass':(120,150,165),'cleanwhite':(222,223,219),'seamgrey':(104,104,100),'umber':(86,60,50),'steel':(120,124,128),'tidemud':(172,162,156),'siltwater':(205,200,196),'reedtop':(122,146,60),'reededge':(70,92,36),'glasswort':(150,70,80),'karst':(106,97,83),'redcrag':(190,150,120),'redturf':(120,130,80),'tuff':(100,98,94),'limestone':(170,163,150),'lawn':(96,112,58),'foam':(235,240,242),'white':(235,235,232),'concrete':(150,148,142)}
 def load(ids,o=None):
     L={x['id']:x for x in json.load(open('landmarks.json'))}; V=[];F=[];C=[];n=0
     d=json.load(open('../../public/dioramas/tours/'+os.environ.get('SID','tour-126106')+'.json'))['origin']
