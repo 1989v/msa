@@ -158,6 +158,9 @@ def horizon(S,rel,R,far=FAR,seed=1,sea=None,river=None):
     """the land beyond the detailed square. river: water mask and height of a river that runs on past the edge, its banks start from the same height"""
     th=np.radians(np.linspace(-180,180,241)); sq=lambda a:R/np.maximum(np.abs(np.sin(a)),np.abs(np.cos(a))); t=np.geomspace(1,far/R,46); TH,Tt=np.meshgrid(th,t,indexing='ij'); r=sq(TH)*Tt; X=r*np.sin(TH); Y=r*np.cos(TH); raw=rel.raw(X,Y)-rel.z0; k=np.clip((Tt-1)/.12,0,1); near=rel.at(np.clip(X,-R-480,R+480),np.clip(Y,-R-480,R+480)); Z=near*(1-k)+np.where((raw>45)|(raw<0),raw,raw*.9)*k
     rr=np.random.default_rng(seed); a=gaussian_filter(rr.normal(size=Z.shape),(.7,.6)); a/=a.std(); Z=Z+a*2.2*k*np.clip((raw-40)/40,0,1); Z=Z if sea is None else np.where(sea(X,Y),np.minimum(Z,-rel.z0),Z); Z=Z if river is None else np.where(cv2.dilate(river[0](X,Y).astype(np.uint8),np.ones((3,3),np.uint8))>0,np.minimum(Z,river[1]),Z); G=np.stack([X,Y,Z],-1); G=np.concatenate([G[:,:1]*[.985,.985,1]-[0,0,.6],G],1); grid(S.g('mount'),G,I['rock'],uv=G[...,:2]*0,flip=True)   # the first ring lies under the edge of the detailed square, so that no sky shows through the seam
+def dress(S,mat):
+    """gives the mountains round about another material, where a place asks for one"""
+    if mat: m=S.g('mount'); m.mat=[I[mat]]*len(m.mat)
 W_=dict(motorway=14,trunk=14,primary=13,primary_link=6,secondary=11,secondary_link=6,tertiary=8.5,tertiary_link=5,residential=5.5,living_street=5,unclassified=5.5,service=4,construction=5,track=3)
 F_=dict(pedestrian=6,footway=2.4,path=1.8,steps=2.6,cycleway=2.4,corridor=2)
 ring=lambda r:np.c_[np.asarray(r[::2],float),-np.asarray(r[1::2],float)]
@@ -292,13 +295,13 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
 def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None):
-    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. Returns x, y, z, scale, kind, surveyed"""
+    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. Returns x, y, z, scale, kind, surveyed"""
     trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
     clear=distance_transform_edt((occ_==0)&(gr.M['road']==0)&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['lane']==0))/f; house=distance_transform_edt(occ_==0)/f; n=int((2*R)**2/16); x,y=r.uniform(-R+1,R-1,(2,n)); i=((R-y)*f).astype(int).clip(0,gr.hi-1); j=((x+R)*f).astype(int).clip(0,gr.hi-1); fo=gr.M['forest'][i,j]>0; g=(gr.M['green'][i,j]>0)&~fo&(gr.M['meadow'][i,j]==0); known=len(singles)>30
@@ -311,7 +314,7 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
     if len(bamboo):
         n=int((2*R)**2/7); a,b=r.uniform(-R+1,R-1,(2,n)); i=((R-b)*f).astype(int).clip(0,gr.hi-1); j=((a+R)*f).astype(int).clip(0,gr.hi-1); w=np.nonzero((bm[i,j]>0)&(clear[i,j]>1.2)&(house[i,j]>2))[0][:cap]; X+=[(a[i],b[i],1.,4) for i in w]
     if cover is not None: # the wood runs on past the detailed square
-        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); w=np.nonzero(m)[0][:int(cap*.35) if rim is None else rim]; X+=[(a[i],b[i],1.3,-1) for i in w]
+        n=int(((2*R+520)**2-(2*R)**2)/60); a,b=r.uniform(-R-260,R+260,(2,n)); m=(np.maximum(np.abs(a),np.abs(b))>R+2)&(cover.at('tree',a,b)>.6); bald=rim if isinstance(rim,list) else []; m&=np.all([np.hypot(a-x_,b-y_)>r_ for x_,y_,r_ in bald],0) if bald else True; w=np.nonzero(m)[0][:int(cap*.35) if rim is None or bald else rim]; X+=[(a[i],b[i],1.3,-1) for i in w]
     wet=distance_transform_edt(gr.M['water']==0)/f
     for kd,q in gr.lines: # rows along wide streets, never on a bridge
         if W_[kd]<8: continue
@@ -473,7 +476,7 @@ def reef(S,rel,gr,R,rings,seed=6,cell=1.05,mat='searock'):
             z=rel.at(X,Y,not rel.over); z=np.minimum(z,.8-rel.z0) if rel.over and gr.sea else z; e=np.clip(D/6.5,0,1)**.7; c=np.c_[X.ravel(),Y.ravel()]; h=0
             for k,p,u,g,w,sl,gap in zip(K,P_,up,tilt,(.95,.42),(.10,.16),(1.1,.38)): d,i=k.query(c,2); o=c-p[i[:,0]]; h=h+w*u[i[:,0]]+sl*(g[i[:,0]]*o).sum(1)-w*.8*np.clip(1-(d[:,1]-d[:,0])/gap,0,1)
             return z-.9*(1-e)+e*np.maximum(.3,1.25+np.reshape(h,X.shape))
-        q=q+[1e-3,0]; m=field(q,cell,f,mat,-9999.); m.sm=[False]*len(m.sm)
+        q=q+[1e-3,0]; m=field(q,cell,f,mat,-9999.); m.sm=[False]*len(m.sm); m.uv=[np.zeros((len(f_),2)) for f_ in m.f] if mat=='tuffbed' else m.uv
         for p in m.v: k=p[:,2]!=-9999.; p[k]+=r.uniform(-.42,.42,(int(k.sum()),3))*[cell,cell,.12]   # the grid must not show in the breaks
         for p in m.v: k=p[:,2]==-9999.; p[k,2]=rel.at(p[k,0],p[k,1])-1.8
         S.g('rocks').merge(m,np.eye(4)); z=[np.round(np.c_[q[:,0]+R,R-q[:,1]]*gr.f*16).astype(np.int32)]; land_=np.zeros_like(gr.M['green']); cv2.fillPoly(land_,z,1,cv2.LINE_8,4); land_&=1-gr.M['water']
@@ -484,7 +487,7 @@ def far_house(i,w=11.,d=7.5,h=3.4,rise=1.9,o=.5):
     m=M(); a,b=w/2,d/2; q=np.array([(-a,-b),(a,-b),(a,b),(-a,b)]); m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],None,I['white'],.4); m.add([(-a,-b,h),(-a,b,h),(-a,0,h+rise),(a,-b,h),(a,b,h),(a,0,h+rise)],[[0,2,1],[3,4,5]],None,I['white'],.4)
     mt,r=(('sheetroof',.5/16),('claytile',.06),('sheetroof',4.5/16),('sheetroof',1.5/16),('claytile',.18))[i]; z=h-rise*o/b; V=[(-a-o,-b-o,z),(a+o,-b-o,z),(a+o,0,h+rise+.1),(-a-o,0,h+rise+.1),(a+o,b+o,z),(-a-o,b+o,z)]; m.add(V,[[0,1,2,3],[4,5,3,2]],None,I[mt],r); return m
 def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
-    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit; low: houses of a farming or fishing village under coloured pitched roofs"""
+    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit, or with a distance within which there are none; low: houses of a farming or fishing village under coloured pitched roofs"""
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',far_house(i) if low else m)
@@ -496,7 +499,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
         if len(keep)>=n: break
     keep=np.array(keep,int)
     if not len(keep): return 0
-    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers else k%2; an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
+    tall=map_coordinates(gaussian_filter(r.random((64,64)),2),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1); tq=np.quantile(tall,[.72]); k=r.choice(5,len(keep),p=[v[2] for v in kinds]); k=np.where((tall>tq[0])&(r.random(len(keep))<.6),4,np.where(k==4,2,k)); k=k if towers is True else np.where(np.maximum(np.abs(x[keep]),np.abs(y[keep]))<R+float(towers or 1e9),k%2,k); an=np.round(map_coordinates(gaussian_filter(r.random((64,64)),3),[(x[keep]+out)/(2*out)*63,(y[keep]+out)/(2*out)*63],order=1)*40)*.4
     for v in range(5):
         q=np.nonzero(k==v)[0]
         if len(q): S.put(f'far{v}',[T((x[keep[i]],y[keep[i]],z[keep[i]]),rz=an[i]+r.integers(0,2)*np.pi/2,s=(r.uniform(.8,1.35),r.uniform(.8,1.25),r.uniform(.75,1.3))) for i in q])

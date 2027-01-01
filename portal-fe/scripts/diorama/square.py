@@ -681,7 +681,7 @@ def tower(w,d,n,kind='grid',fh=3.7,bay=4.,base=5.,wall='granite',glass='pane',co
     return S
 def tower_(**k): return tower(lite=True,**k),tower(**k),[]
 plain=lambda f:lambda **k:(f(**k),None,[])
-MAKE=dict(admiralstand=yi_,kingstand=sejong_,instruments=instruments_,blades=lambda **k:(blades(**k),None,[pt('blades',.3,0,3.4,(1,0,0))]),busshelter=plain(shelter),pitcanopy=lambda **k:(canopy(**k),None,[pt('pitcanopy',0,-9.6,4.5)]),runnel=lambda **k:(runnel(**k),None,[pt('runnel',*np.array(k['at'][len(k['at'])//2],float)+[0,0,.5])]),letterjets=lambda **k:(spray(**k),None,[pt('letterjets',0,-5.9,1.)]),watertunnel=lambda **k:(watertunnel(**k),None,[pt('watertunnel',0,0,3.4)]),planterpots=plain(pots),roadmarks=plain(roadmarks),spouts=spouts,avenuetower=tower_,concerthall=concerthall_)
+MAKE=dict(admiralstand=yi_,kingstand=sejong_,instruments=instruments_,bladerow=lambda **k:(blades(**k),None,[pt('blades',.3,0,3.4,(1,0,0))]),busshelter=plain(shelter),pitcanopy=lambda **k:(canopy(**k),None,[pt('pitcanopy',0,-9.6,4.5)]),runnel=lambda **k:(runnel(**k),None,[pt('runnel',*np.array(k['at'][len(k['at'])//2],float)+[0,0,.5])]),letterjets=lambda **k:(spray(**k),None,[pt('letterjets',0,-5.9,1.)]),watertunnel=lambda **k:(watertunnel(**k),None,[pt('watertunnel',0,0,3.4)]),planterpots=plain(pots),roadmarks=plain(roadmarks),spouts=spouts,avenuetower=tower_,concerthall=concerthall_)
 def ready(f):
     """copies are stored with the kind of their source, as the packer reads them"""
     def g(**k):
