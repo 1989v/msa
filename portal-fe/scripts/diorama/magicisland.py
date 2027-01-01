@@ -177,7 +177,7 @@ def castle():
         q(-2.3,3.5,6.9,7.75); [q(a,b,7.75,z) for a,b,z in((-2.3,-1.75,8.35),(-1.25,-.65,8.85),(.02,1.02,9.55),(1.65,2.25,8.95),(2.85,3.5,8.4))]
         for k,t in enumerate((.30,.55,.80)): rim(g,B,arched(.5,3.8+2*(t-.25),lo,3.65,1.9+t-.25,False),arched(.5,3.8+2*t,lo,3.65,1.9+t,False),.30-.09*k,CL)
         patch(g,B,-4.6,-2.35,-.9,5.0); patch(g,B,3.45,7.3,-.9,5.0); patch(g,Rt(5.),7.3,12.2,-.9,5.0); patch(g,Lf(-7.7),-12.2,-7.,-.9,5.0); grille(g,B@T((0,.3,0)),.5,3.7,3.95,lambda v:3.65+np.sqrt(max(0.,1.9**2-v*v)),fine)
-        for u,z,w,h,m,sg in((.55,6.95,.95,1.45,'tubeblue','lilies'),(1.85,6.45,.72,.9,'crimson' if 'crimson' in I else 'red','cross'),(3.05,5.85,.70,.9,'goldpane','eagle'),(-.8,6.42,.62,.75,'white',None),(-1.95,5.75,.62,.75,'white',None)): shield(g,B,u,z,w,h,.09,m,sg if fine else None)
+        for u,z,w,h,m,sg in((.55,6.95,.95,1.45,'tubeblue','lilies'),(1.85,6.45,.72,.9,'crimson' if 'crimson' in I else 'red','cross'),(3.05,5.85,.70,.9,'goldpaint','eagle'),(-.8,6.42,.62,.75,'white',None),(-1.95,5.75,.62,.75,'white',None)): shield(g,B,u,z,w,h,.09,m,sg if fine else None)
         # ---- house under the steep blue hip, with a stone chimney up the middle of its front
         q=R4(-4.6,4.1,3.2,8.2); [quad(g,W,(0,0,6.5),(L,0,6.5),(L,0,12.6),(0,0,12.6),ST) for W,L,_ in sides(q)[1:]]; B=Bk(8.2)
         V=[(-4.95,4.45,8.65,12.45),(-4.95,4.45,8.65,12.60),(-3.75,3.15,7.35,14.0),(-2.35,1.75,6.15,18.0)]; rf=lambda a,b,m:None
