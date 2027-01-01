@@ -1411,7 +1411,7 @@
     "fh": 3.95,
     "base": 6.0,
     "kind": "strips",
-    "wall": "pierstone",
+    "wall": "sheetgrey",
     "glass": "stormglass",
     "bay_w": 3.1,
     "open_": 0.56

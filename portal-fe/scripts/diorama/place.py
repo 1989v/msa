@@ -106,7 +106,7 @@ def raised(RG,lat,lon,R):
     """heights written in a precinct with `datum` count from its own origin: move them to this place, whose centre is the zero of its heights. `datum: "hill"` where the places keep the real slopes (`hill`)"""
     G=[r for r in RG if r.get('datum') and np.hypot(*r['o'])>100]; REL=lambda hill:land.Relief(lat,lon,R,hill=hill)
     for r in G:
-        z=float(REL(r['datum']=='hill').at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update({k:w[k]+z}) for q,k in(('works','z'),('channels','top')) for w in r.get(q,[]) if k in w]
+        z=float(REL(r['datum']=='hill').at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update({k:w[k]+z}) for q,k in(('works','z'),('channels','top'),('channels','floor')) for w in r.get(q,[]) if k in w]
     return RG
 def fit(v,w,d,style):
     """full hall spec from a documented bay count and the mapped roof plan. A spec that already has its column grid is used as it is"""
