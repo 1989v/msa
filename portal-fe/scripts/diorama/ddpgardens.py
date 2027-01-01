@@ -8,8 +8,8 @@ from masonry import bump
 from steam import tube
 from museumgrounds import along
 from bamboogrove import hangul
-from ddp import ccw,pt,normals
-from ddpground import centred,kerb,lev,PO,big,cut,sheet,ramp,slope,relics,stones,CAST,MOSAIC,parapet
+from ddp import ccw,pt,normals,GLASS
+from ddpground import centred,kerb,lev,PO,big,cut,sheet,ramp,slope,lay,sized,stones,CAST,MOSAIC,parapet
 from ddppark import G11,G13,H9,H10,H12,POND,GROVE,YARD,EARTH,TRAIL,normals_
 def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1.6):
     """low hall of cast concrete: walls that fold inwards at a crease and a roof behind a rounded edge. top(P): height along the wall; gaps: (from, to, height of the head) where dark glass stands back under the concrete"""
@@ -21,7 +21,7 @@ def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1
         j=(i+1)%n; w=np.linalg.norm(o[j]-o[i]); U=lambda za,zb,zc_,zd:[[(s[i],za),(s[i]+w,zb),(s[i]+w,zc_),(s[i],zd)]]; gi,gj=head[i],head[j]; k=not(np.isnan(gi) or np.isnan(gj)); hi,hj=(gi,gj) if k else (z0,z0)
         q([P(i,at(hi,i),hi),P(j,at(hj,j),hj),P(j,lean*.38,zc[j]),P(i,lean*.38,zc[i])],CAST,U(hi,hj,zc[j],zc[i])); q([P(i,lean*.38,zc[i]),P(j,lean*.38,zc[j]),P(j,lean,zt[j]-.10),P(i,lean,zt[i]-.10)],CAST,U(zc[i],zc[j],zt[j],zt[i])); q([P(i,lean,zt[i]-.10),P(j,lean,zt[j]-.10),P(j,lean+.14,zt[j]),P(i,lean+.14,zt[i])],CAST); q([P(i,lean+.14,zt[i]),P(j,lean+.14,zt[j]),P(j,lean+rim,zt[j]),P(i,lean+rim,zt[i])],CAST)
         if k:
-            d=.75; q([P(i,d*.55,z0),P(j,d*.55,z0),P(j,at(hj,j)+d,hj),P(i,at(hi,i)+d,hi)],'duskglass',U(z0,z0,hj,hi)); q([P(i,at(hi,i)+d,hi),P(j,at(hj,j)+d,hj),P(j,at(hj,j),hj),P(i,at(hi,i),hi)],CAST); a,b=P(i,d*.55-.03,z0),P(i,at(hi,i)+d-.03,hi); tube(g,[a,b],.035,'blackmetal',4,cap=False)
+            d=.75; q([P(i,d*.55,z0),P(j,d*.55,z0),P(j,at(hj,j)+d,hj),P(i,at(hi,i)+d,hi)],GLASS,[[(s[i]/1.4,0),((s[i]+w)/1.4,0),((s[i]+w)/1.4,1),(s[i]/1.4,1)]]); q([P(i,at(hi,i)+d,hi),P(j,at(hj,j)+d,hj),P(j,at(hj,j),hj),P(i,at(hi,i),hi)],CAST); a,b=P(i,d*.55-.03,z0),P(i,at(hi,i)+d-.03,hi); tube(g,[a,b],.035,'blackmetal',4,cap=False)
         for e,f in((i,j),(j,i)):
             if not np.isnan(head[e]) and np.isnan(head[f]): h=head[e]; v=[P(e,0,z0),P(e,.42,z0),P(e,at(h,e)+.75,h),P(e,at(h,e),h)]; q(v if e==i else v[::-1],CAST)
     i_=o+N*(lean+rim); F=Polygon(i_).buffer(0); f=ramp_(o,zt); sheet(g,F,lambda V:f(V)-.02,roof,6.,smooth=True,edge=4.)
@@ -43,7 +43,7 @@ def garden(S,g,w,R,z,plots,rows,path,lite,seed,open_=(),pond=None,skip=()):
     for p in P:
         for q in(p.geoms if hasattr(p,'geoms') else [p]):
             if q.is_empty or q.area<3: continue
-            sheet(g,q,lambda V:np.full(len(V),z+.02),EARTH,4.,edge=ed); drop(g,q,z+.02,zl,'duff'); lite or stones(S,q,lambda V:np.full(len(V),z-.02),int(q.area*.30),seed+int(q.area))
+            sheet(g,q,lambda V:np.full(len(V),z+.02),EARTH,4.,edge=ed); drop(g,q,z+.02,zl,'duff'); lite or stones(S,q,lambda V:np.full(len(V),z-.02),int(q.area*.42),seed+int(q.area))
     if not lite:
         for q in(lawn.geoms if hasattr(lawn,'geoms') else [lawn]): r=ccw(cut(Polygon(q.exterior),2.4)); r=np.r_[r,r[:1]]; kerb(w,r,np.full(len(r),z-.05),np.full(len(r),zl+.03),.13)
         r=np.random.default_rng(seed); X=[]
@@ -51,14 +51,14 @@ def garden(S,g,w,R,z,plots,rows,path,lite,seed,open_=(),pond=None,skip=()):
             a,b=np.array(a),np.array(b); L=np.hypot(*(b-a)); u=(b-a)/L; n=np.array([-u[1],u[0]])
             for t in np.arange(.3,L,.62):
                 for side in(-.45,.45):
-                    if r.random()<.86: p=a+u*(t+r.normal(0,.08))+n*(side+r.normal(0,.07)); X.append(T((*p,zl-.05),r.uniform(0,6.3),s=r.uniform(.5,.85)))
-        S.put(relics(S),X)
+                    if r.random()<.86: p=a+u*(t+r.normal(0,.08))+n*(side+r.normal(0,.07)); X.append(T((*p,zl-.05),r.uniform(0,6.3),s=r.uniform(.45,.75)))
+        lay(S,X)
     for L in open_:
         q=cut(LineString(L),3.2); q=np.r_[q,np.asarray(L[-1:],float)]; parapet(w,q,np.full(len(q),z-.15),lev(q)+1.05)
     if pond:
         k=wet.buffer(.02); sheet(g,k,lambda V:np.full(len(V),z-.22),'water',5.,edge=6.); drop(g,wet.buffer(.35),z-.5,zl,'rawgranite')
         if not lite:
-            r=np.random.default_rng(seed+1); e=LinearRing(ccw(np.array(pond,float))); S.put(relics(S),[T((*(np.array(e.interpolate(t).coords[0])+r.normal(0,.08,2)),z-.12),r.uniform(0,6.3),s=r.uniform(.45,.75)) for t in np.arange(0,e.length,.66)]); pads(S,wet,z-.19,r)
+            r=np.random.default_rng(seed+1); e=LinearRing(ccw(np.array(pond,float))); lay(S,[T((*(np.array(e.interpolate(t).coords[0])+r.normal(0,.08,2)),z-.12),r.uniform(0,6.3),s=r.uniform(.45,.75)) for t in np.arange(0,e.length,.66)]); pads(S,wet,z-.19,r)
 def pads(S,wet,z,r):
     """water lilies in drifts, and a belt of iris across the pond"""
     for v in range(3):
@@ -115,7 +115,7 @@ def script(g,text,x1,z,h,y,mat,w=.13):
 def sign(S,W,text,small,w):
     """name of a hall in standing letters on a dark plinth"""
     m=M(); box(m,(0,0,.17),(w,.55,.34),0,I['blackmetal']); n=len(text); e=.78; x0=-w/2+.35
-    for i,c in enumerate(text): hangul(m,c,x0+e/2+i*e*.98,.36+e/2,e,0,'cleanwhite',.10)
+    for i,c in enumerate(text): hangul(m,c,x0+e/2+i*e*.98,.36+e/2,e,0,'cleanwhite',.125)
     script(m,small,w/2-.1,.10,.17,-.285,'cleanwhite'); S.lib['ddpsign'+str(n)]=('m',m); S.put('ddpsign'+str(n),[W])
 E4=np.eye(4)
 def _gardens(lite):

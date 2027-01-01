@@ -82,6 +82,7 @@ def low(P):
     S=shapes(); P=np.asarray(P,float)[:,:2]; d=S['dout'](P); D=np.stack([f(P) for f in S['dfeet']],1); o=np.sort(D,1); d1,d2=o[:,0],o[:,1]; w_=np.maximum(d1,.05)**-2.; zf=np.stack([S['feet'][i][S['kd'][i].query(P)[1],2] for i in range(3)],1); w=np.maximum(D,.02)**-4.; z0=(zf*w).sum(1)/w.sum(1)
     zn,zu=edge()(P),under()(P); A,V=16.,9.; k=np.minimum(1,np.minimum((d1+d)/(A+V),((d1+d2)*.5/A)**1.)); k=np.maximum(k,.02); ga=1-(1-np.clip(d1/(A*k),0,1))**2.6; gb=(1-(1-np.clip(d/(V*k),0,1))**2)**.62; return z0+(zu-z0)*ga+(zn-zu)*(1-gb)
 # ---------------------------------------------------------------- triangles between rings
+GLASS='coatedglass'
 def reach(P,N,others,most):
     """how far each point can go along its normal before something else is nearer than where it came from"""
     D=np.full(len(P),most); own=LinearRing(P); alive=np.ones(len(P),bool); G=unary_union([LinearRing(o[:,:2]) for o in others]) if others else None
@@ -138,14 +139,29 @@ def climb(f,a,b,za,n=12):
 def sheeting(P,F,f,R,sign,zr):
     """corner coordinates in sheets: along the ring R and over the surface away from it"""
     u,q,t,L=along(R,P); v=sign*climb(f,q,P,zr(q)); c=P[F].mean(1); uc,qc,tc,_=along(R,c); U=u[F]; dU=(U-uc[:,None]+L/2)%L-L/2; near=np.abs(dU)<np.maximum(4.,1.6*np.linalg.norm(P[F]-c[:,None],axis=2)); pr=((P[F]-qc[:,None])*tc[:,None]).sum(2); dU=np.where(near,dU,pr); n=round(L/PU); return np.stack([(uc[:,None]+dU)/L*n-200*np.round(uc[:,None]/L*n/200),v[F]/PV],2)
+def parted(P,F,cost):
+    """triangles cut along the lines where the field of least cost changes, and the field each piece lies in, so that two lays of sheets meet on a clean line"""
+    C=cost(P); l=C.argmin(1); V=list(P); K={}; out=[]; lab=[]
+    def on(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in K: x,y=l[k[0]],l[k[1]]; u=C[k[0],x]-C[k[0],y]; v=C[k[1],x]-C[k[1],y]; t=np.clip(u/(u-v) if abs(u-v)>1e-9 else .5,.04,.96); K[k]=len(V); V.append(P[k[0]]+(P[k[1]]-P[k[0]])*t)
+        return K[k]
+    for t in F:
+        a=l[t]
+        if a[0]==a[1]==a[2]: out.append(t); lab.append(a[0]); continue
+        if len(set(a))==3:
+            m=[on(t[i],t[(i+1)%3]) for i in range(3)]; V.append(np.mean([V[x] for x in m],0)); c=len(V)-1
+            for i in range(3): out+=[[t[i],m[i],c],[t[i],c,m[i-1]]]; lab+=[a[i]]*2
+            continue
+        i=next(i for i in range(3) if a[(i+1)%3]==a[(i+2)%3]); p,q,r=t[i],t[(i+1)%3],t[(i+2)%3]; x,y=on(p,q),on(p,r); out+=[[p,x,y],[x,q,r],[x,r,y]]; lab+=[a[i],l[q],l[q]]
+    return np.array(V),np.array([list(map(int,t)) for t in out]),np.array(lab)
 def skin(g,lite=False):
     s=sheets(lite); S=shapes(); o=s['o']; n=len(o); ze=edge()(o)
     Pu,Fu=np.concatenate(s['up'].P),np.concatenate(s['up'].F); zu=up(Pu); zu[:n]=ze; Uu=sheeting(Pu,Fu,up,S['out'],1,edge())
-    Pl,Fl=np.concatenate(s['lo'].P),np.concatenate(s['lo'].F); zl=low(Pl); zl[:n]=ze; Ul=sheeting(Pl,Fl,low,S['out'],-1,edge())
+    Pl,Fl=np.concatenate(s['lo'].P),np.concatenate(s['lo'].F); fields=lambda q:(lambda D,d:np.c_[.786*D,d-2.*np.clip(15-(D.min(1)+d),0,None)])(np.stack([f(q) for f in S['dfeet']],1),S['dout'](q)); Pl,Fl,lb=parted(Pl,Fl,fields); zl=low(Pl); zl[:n]=ze; Ul=sheeting(Pl,Fl,low,S['out'],-1,edge())
     for i,f in zip(s['foot'],s['feet']): zl[i]=f[:,2]
-    c=Pl[Fl].mean(1); d=S['dout'](c); D=np.stack([f(c) for f in S['dfeet']],1); w=D.argmin(1); d1=D.min(1); D=np.sort(D,1)
     for k,f in enumerate(S['feet']):
-        m=(w==k)&(d1+d>15)&(d1<.56*(d1+d))
+        m=lb==k
         if m.any(): Ul[m]=sheeting(Pl,Fl[m],low,f[:,:2],1,lambda q,f=f:f[cKDTree(f[:,:2]).query(q)[1],2])
     m=np.r_[np.arange(n),np.arange(n,len(Pl))+len(Pu)-n]; V=np.r_[np.c_[Pu,zu],np.c_[Pl,zl][n:]]; F=np.r_[Fu,m[Fl]]; U=np.concatenate([Uu,Ul]); g.add(V,F.tolist(),list(U),I[SKIN],.5,True); return s
 def patch(g,R,f,mat,step,dz=0.,uv=1.,smooth=True,holes=()):
@@ -161,14 +177,14 @@ def walkway(g,s,lite):
     R=s['holes'][0]; F_=floor_(); zl=up(R[:,:2]); zf=F_(R[:,:2]); hi=zl-zf; m=ccw(R)[:,:2]; patch(g,R,F_,'courtpave',7. if lite else 4.)
     B=np.c_[R[:,:2],np.minimum(zf,zl-.05)]; T_=np.c_[R[:,:2],np.maximum(zl,zf+.02)]; n=len(R); N=normals(R)
     for i in range(n):
-        j=(i+1)%n; h=max(T_[i,2]-B[i,2],T_[j,2]-B[j,2]); k='duskglass' if h>2.4 else 'cleanwhite'; L=np.linalg.norm(R[j,:2]-R[i,:2]); g.add(np.array([B[j],B[i],T_[i],T_[j]]),[[0,1,2,3]],[[(0,0),(L,0),(L,h),(0,h)]],I[k],.5)
-        if k=='duskglass' and not lite: c=(B[i]+T_[i])/2; a=np.arctan2(N[i,1],N[i,0]); box(g,(0,0,0),(.07,.07,T_[i,2]-B[i,2]),0,I['cleanwhite'],rnd=.5,T=T((*(c[:2]+N[i]*.05),c[2]),a))
+        j=(i+1)%n; h=max(T_[i,2]-B[i,2],T_[j,2]-B[j,2]); k=GLASS if h>2.4 else 'cleanwhite'; L=np.linalg.norm(R[j,:2]-R[i,:2]); g.add(np.array([B[j],B[i],T_[i],T_[j]]),[[0,1,2,3]],[[(0,0),(L/1.5,0),(L/1.5,1),(0,1)] if k==GLASS else [(0,0),(L,0),(L,h),(0,h)]],I[k],.5)
+        if k==GLASS and not lite: c=(B[i]+T_[i])/2; a=np.arctan2(N[i,1],N[i,0]); box(g,(0,0,0),(.07,.07,T_[i,2]-B[i,2]),0,I['cleanwhite'],rnd=.5,T=T((*(c[:2]+N[i]*.05),c[2]),a))
     rim(g,R,lambda P:F_(P),.55,.34,'cleanwhite')
 def glazing(g,lite):
     """glass in the openings of the walls, with posts"""
     for k,a,b,h in OPEN:
         r=foot_((HALL,MUSE,LAB)[k],.8,.4); L=LinearRing(r[:,:2]); u,v=sorted((L.project(Point(a)),L.project(Point(b)))); u-=.9; v+=.9; n=max(2,int((v-u)/1.5)); q=np.array([L.interpolate(t).coords[0] for t in np.linspace(u,v,n+1)]); z=r[cKDTree(r[:,:2]).query(q)[1],2]; t=np.gradient(q,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; N=np.c_[-t[:,1],t[:,0]]; q=q+N*.12
-        for i in range(n): L_=np.linalg.norm(q[i+1]-q[i]); g.add(np.array([(*q[i],z[i]),(*q[i+1],z[i+1]),(*q[i+1],z[i+1]+h+.5),(*q[i],z[i]+h+.5)]),[[0,1,2,3]],[[(0,0),(L_,0),(L_,h),(0,h)]],I['duskglass'],.5)
+        for i in range(n): L_=np.linalg.norm(q[i+1]-q[i]); g.add(np.array([(*q[i],z[i]),(*q[i+1],z[i+1]),(*q[i+1],z[i+1]+h+.5),(*q[i],z[i]+h+.5)]),[[0,1,2,3]],[[(i,0),(i+1,0),(i+1,1),(i,1)]],I[GLASS],.5)
         if lite: continue
         for i in range(n+1): box(g,(0,0,0),(.08,.13,h+.3),0,I['postdark'],rnd=.5,T=T((*(q[i]-N[i]*.04),z[i]+h/2+.1),np.arctan2(t[i,1],t[i,0])))
 def _shell(lite):

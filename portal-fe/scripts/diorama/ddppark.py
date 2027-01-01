@@ -11,7 +11,7 @@ from steam import tube
 from museumgrounds import along
 from bamboogrove import hangul
 from ddp import _field,ccw,foot_,HALL,MUSE,LAB,pt,normals
-from ddpground import centred,kerb,COURT,GATE,RAMPW,RAMPE,SITE,lev,PO,big,cut,sheet,ramp,slope,plan,relics,stones,CAST,MOSAIC,STONE,parapet
+from ddpground import centred,kerb,COURT,GATE,RAMPW,RAMPE,SITE,lev,PO,big,cut,sheet,ramp,slope,plan,lay,sized,stones,CAST,MOSAIC,STONE,parapet
 EARTH,TRAIL='wetsand','resingravel'; DEEP=-6.5; GROVE,YARD=-2.0,-1.0
 WALLIN=[(66.1,224.1),(68.2,214.3),(70.5,206.8),(79.9,184.3),(91.3,164.7),(94.3,160.7),(101.5,152.4),(106.6,147.4),(111.5,150.2)]
 WALLOUT=[(111.5,150.2),(118.9,154.5),(114.6,162.4),(107.,159.2),(93.8,179.6),(90.3,188.5),(82.6,208.1),(77.6,222.),(76.2,226.3)]; FOOT=[1.7,-.2,-.6,-1.,-2.6,-3.2,-4.6,-6.,DEEP]
@@ -44,7 +44,7 @@ def east_():
     R=[(76.2,226.3),(80,229),(84.6,232.2),(88.2,230.2),*BANK[3:],(106,184),(120.2,172.6),(120.6,166.1),(125.2,140.5),(124.8,138.3),(120.5,134.5),(111.5,150.2),*WALLOUT[1:]]; w=np.c_[WALLOUT,FOOT]; b=np.c_[BANK,BANKZ][2:]; o=np.array([(106,184),(113,178),(120.2,172.6),(120.6,166.1),(123,152),(125.2,140.5),(124.8,138.3),(120.5,134.5)]); f=_field([*w,*b,*np.c_[o,lev(o)+.05],(80,229,DEEP+.05),(84.6,232.2,-6.2),(84,222,-6.),(88,210,-4.9),(95,196,-3.7),(101,186,-2.9),(110,172,-1.6),(117,165,-.8)],.3); return R,f
 def courts(S,g,lite):
     """paved floor before the gate and behind it"""
-    E=[(61.1,252.5),(70.6,249.5),*BANK[:2],(88.2,230.2),(84.6,232.2),(80,229),(76.2,226.3),(66.1,224.1),(59,243.6)]; f=lambda P:np.interp(P[:,1],[211,227],[-5.5,DEEP]); sheet(g,PO(COURT),f,'seongdol',5.,edge=4.); sheet(g,PO(E),lambda P:np.full(len(P),DEEP),'seongdol',5.,edge=4.)
+    E=[(61.1,252.5),(70.6,249.5),*BANK[:2],(88.2,230.2),(84.6,232.2),(80,229),(76.2,226.3),(66.1,224.1),(59,243.6)]; f=lambda P:np.interp(P[:,1],[211,227],[-5.5,DEEP]); sheet(g,PO(COURT),f,'goldsand',5.,edge=4.); sheet(g,PO(E),lambda P:np.full(len(P),DEEP),'goldsand',5.,edge=4.)
 # ---------------------------------------------------------------- the water gate
 def blocks(g,W,x0,x1,z0,z1,hs,ws,pool,r,avoid=None,p=(.03,.12),y=0.):
     """squared stones in rough courses, each standing a little differently out of the wall"""
@@ -57,13 +57,13 @@ def blocks(g,W,x0,x1,z0,z1,hs,ws,pool,r,avoid=None,p=(.03,.12),y=0.):
             if avoid and avoid((a+b)/2,z+h/2,(b-a)/2,h/2): continue
             bump(g,W,a+.012,b-.012,z+.01,z+h-.012,r.uniform(*p),pool[int(r.integers(len(pool)))],y)
         z+=h
-POOL=['stone','ashlar','ashlar','slab','rawgranite']
+POOL=['rawgranite','palestone','stone','rawgranite']; LOW=['gatestone','rawgranite','stone','gatestone']
 def gate(S,lite):
     g=S.g('gate'); D=10.; W=frame((61.9,241.4,DEEP),(.208,-.978,0),(.978,.208,0),(0,0,1)); A=(-2.75,2.75); w,rise,sp=3.3,1.65,1.75; X0,X1,TOP=-15.,15.6,5.35; r=np.random.default_rng(5); H_=[hole(a,0,w,sp+rise,rise) for a in A]; clear=lambda x,z,a,b:any((abs(x-c)-a<w/2+.0 and z-b<sp) or (z+b>sp and max(abs(x-c)-a*.55,0)**2+max(z-sp-b*.3,0)**2<2.42**2) for c in A)
     for s,y,V in((1,0.,W),(-1,D,frame((61.9+.978*D,241.4+.208*D,DEEP),(-.208,.978,0),(-.978,-.208,0),(0,0,1)))):
-        a,b=(X0,X1) if s>0 else (-15.2,13.); wall(g,V,a,b,-.2,TOP,H_,'ashlar' if lite else 'mossstone' if 'mossstone' in I else 'ashlar',.3)
-        for c in A: arch(g,V,c,sp,w/2,2.42,-90,90,7 if lite else 13,['slab','stone','slab'],.10)
-        if not lite: blocks(g,V,a,b,-.1,1.75,(.62,.95),(.9,1.9),POOL+['seongdol'],r,clear,(.06,.26)); blocks(g,V,a,b,1.75,TOP-.02,(.40,.56),(.6,1.5),POOL,r,clear,(.03,.08))
+        a,b=(X0,X1) if s>0 else (-15.2,13.); wall(g,V,a,b,-.2,TOP,H_,'gatestone',.3)
+        for c in A: arch(g,V,c,sp,w/2,2.42,-90,90,7 if lite else 13,['rawgranite','palestone','stone'],.10)
+        if not lite: blocks(g,V,a,b,-.1,1.75,(.62,.95),(.9,1.9),LOW,r,clear,(.06,.26)); blocks(g,V,a,b,1.75,TOP-.02,(.40,.56),(.6,1.5),POOL,r,clear,(.03,.08))
     t=np.linspace(0,np.pi,7 if lite else 15)
     for c in A:
         P=np.array([(c+w/2*np.cos(a),sp+rise*np.sin(a)) for a in t]); P=np.r_[[(c+w/2,0)],P,[(c-w/2,0)]]; ys=np.linspace(.0,D,3 if lite else 9); Q=np.array([[(W@np.array([x,y,z,1]))[:3] for x,z in P] for y in ys]); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; grid(g,Q,I['seongdol'],uv=np.array([[(y,l) for l in L] for y in ys]),smooth=False,rnd=.5,flip=True)
@@ -71,17 +71,22 @@ def gate(S,lite):
         c=A[0]
         for i in range(15): x=c-w/2+.12+i*(w-.24)/14; h=sp+(max(0,rise**2-(x-c)**2))**.5-.14; tube(g,[(W@np.array([x,3.2,.05,1]))[:3],(W@np.array([x,3.2,h-.12,1]))[:3]],.022,'blackmetal',5); tube(g,[(W@np.array([x,3.2,h-.12,1]))[:3],(W@np.array([x,3.2,h,1]))[:3]],[.03,.004],'blackmetal',5)
         for z in(.35,1.95): box(g,(c,3.2,z),(w-.06,.09,.10),0,I['oldbark'],.5,T=W)
-    for i,(h0,h1,k) in enumerate(((0,.92,1.),(.92,1.85,.97),(1.85,2.65,.92),(2.65,2.85,.99))): deck(g,np.array([(-1.02,.2),(1.02,.2),(1.02,-1.7),(.55,-2.5),(0,-3.),(-.55,-2.5),(-1.02,-1.7)])*k,h0,h1-.015,('rawgranite','stone','ashlar','slab')[i],T=W)
+    X=[]; at=lambda x,y,z,a,s:X.append(sized(W@T((x,y,z),a),s))
+    for z,h_ in((.42,.95),(1.34,.98),(2.24,.90)):   # pointed pier that parts the stream
+        for x,y,a,s in((-.52,-.45,0,(1.2,1.3)),(.52,-.45,0,(1.2,1.3)),(-.46,-1.55,.12,(1.1,1.25)),(.46,-1.55,-.12,(1.1,1.25)),(0,-2.35,.78,(1.0,1.0))): at(x+r.normal(0,.03),y,z+r.normal(0,.02),a+r.normal(0,.03),(*s,h_*1.08))
+    for x,y,s in((0,-2.9,(1.6,1.1,.3)),(-1.2,-2.2,(1.1,1.5,.26)),(1.25,-2.1,(1.2,1.4,.28)),(.9,-3.6,(1.4,.9,.2)),(-1.5,-3.4,(1.1,.8,.2))): at(x,y,.06,r.normal(0,.2),s)
     for (x0,y0),(x1,y1) in(((X0,D),(X0,0)),((X1,0),(13.2,D))): p,q=((W@np.array([x,y,0,1]))[:2] for x,y in((x0,y0),(x1,y1))); g.add(np.array([(*p,DEEP-.2),(*q,DEEP-.2),(*q,DEEP+TOP),(*p,DEEP+TOP)]),[[0,1,2,3]],[[(0,0),(10,0),(10,5.5),(0,5.5)]],I['seongdol'],.5)
     # soil on top, wing walls of boulders
-    T_=[(W@np.array([x,y,0,1]))[:2] for x,y in((X0,.02),(X1,.02),(13.2,D-.02),(-13.,D-.02))]; sheet(g,PO(T_),lambda P:np.full(len(P),DEEP+TOP-.06),'lawn',4.); k=relics(S); X=[]
-    for L,za in(([(65.3,227.2),(63.9,224.4),(62.9,220.6),(62.9,215.5)],[3.0,2.7,2.1,1.1]),([(71.2,250.2),(73.8,246.5),(75.6,242.8)],[2.6,1.8,1.]),([(76.4,226.6),(78.8,229.),(81.6,230.6)],[2.8,1.9,1.])):
-        l=LineString(L); f=ramp(L,za); n=int(l.length/.95)
-        for j in range(4):
-            for i in range(n+1):
-                q=np.array(l.interpolate((i+.5*(j%2))*.95).coords[0]); 
-                if j*.72<float(f(q[None])[0])-.1: X.append(T((*q,DEEP+.2+j*.72),r.uniform(0,6.3),s=r.uniform(.95,1.25)))
-    S.put(k,X)
+    T_=[(W@np.array([x,y,0,1]))[:2] for x,y in((X0,.02),(X1,.02),(13.2,D-.02),(-13.,D-.02))]; sheet(g,PO(T_),lambda P:np.full(len(P),DEEP+TOP-.06),'lawn',4.); w_=lambda x,y:tuple((W@np.array([x,y,0,1]))[:2])
+    for L,za in(([w_(7.5,-.3),w_(11,-.7),w_(14,-1.5),(63.1,220.6),(63.4,215.5)],[2.9,2.8,2.4,1.9,1.]),([w_(-4.7,-.3),w_(-8,-.7),w_(-11.5,-1.9)],[3.1,3.0,2.4]),([(71.2,250.2),(73.8,246.5),(75.6,242.8)],[2.6,1.8,1.]),([(76.4,226.6),(78.8,229.),(81.6,230.6)],[2.8,1.9,1.])):
+        l=LineString(L); f=ramp(L,za); z=.36; row=0
+        while z<max(za):
+            h_=r.uniform(.62,.86); t_=r.uniform(-.5,0)
+            while t_<l.length:
+                b=r.uniform(.85,1.5); c=t_+b/2; t_+=b*.94; q=np.array(l.interpolate(np.clip(c,0,l.length)).coords[0]); e=np.array(l.interpolate(np.clip(c+.1,0,l.length)).coords[0])-np.array(l.interpolate(np.clip(c-.1,0,l.length)).coords[0])
+                if z+h_*.25<float(f(q[None])[0]): X.append(sized(T((*q,DEEP+z),np.arctan2(e[1],e[0])+r.normal(0,.05)),(b*1.06,.95,h_*1.12)))
+            z+=h_*.95; row+=1
+    lay(S,X,'gatestone','ddpboulder')
 def _park(lite):
     S=H.Scene(); g=S.g('floor'); w=S.g('walls'); K=plan(); st,ed=(13.,7.) if lite else (5.,3.4)
     LW,LE=west_(),east_(); off=[*K['feet'],PO(COURT),PO(LW[0]),PO(LE[0]),PO([*RAMPW,*RAMPE[::-1]]),PO([*WALLIN,*WALLOUT]),PO(GATE),PO([(61.1,254.8),(57.1,255.9),(64.1,223),(66.1,224.1),(76.2,226.3),(80,229),(84.6,232.2),(88.2,230.2),*BANK[:3][::-1]]),PO(G11),PO(G13),*[PO(h).buffer(-.3) for h in(H9,H10,H12)],*[PO(r) for r,_ in HILLS]]
@@ -92,7 +97,7 @@ def _park(lite):
     for R,f in(LW,LE): sheet(g,PO(R),f,'lawn',st,edge=ed)
     for q in([(104.5,190.5),(106,184),(120.2,172.6),(120.6,166.1),(125.2,140.5),(124.8,138.3),(120.5,134.5),(117.1,133.1),(115,131.5)],): q=cut(LineString(q),3.); kerb(w,q,lev(q)-.5,lev(q)+.13,.22)
     sheet(g,PO([*WALLIN,*WALLOUT[1:]]),lambda P:crest(P),'lawn',st,edge=ed)
-    o=cut(LineString(WALLOUT),3.4); o=np.r_[o,[WALLOUT[-1]]]; z=ramp(WALLOUT,FOOT)(o); top=crest(o)+.18; along(w,o,z-.3,top,.7,'seongdol',cap='ashlar')
+    o=cut(LineString(WALLOUT),3.4); o=np.r_[o,[WALLOUT[-1]]]; z=ramp(WALLOUT,FOOT)(o); top=crest(o)+.18; along(w,o,z-.3,top,.7,'gatestone',cap='rawgranite')
     if not lite:
         r=np.random.default_rng(11); c=LineString(WALLOUT)
         for a,b in zip(WALLOUT[:-1],WALLOUT[1:]):
@@ -101,7 +106,7 @@ def _park(lite):
                 x=0
                 while x<L:
                     d=r.uniform(.8,1.9); m=min(x+d/2,L)/L; lo=za+(zb-za)*m; hi=ta+(tb-ta)*m; h=(hi-lo)/5
-                    if h>.24: bump(w,W,x+.015,min(x+d,L)-.015,lo+h*i+.012,lo+h*(i+1)-.012,r.uniform(.03,.17) if i<3 else r.uniform(.02,.07),POOL[int(r.integers(5))] if i>2 else ('seongdol','rawgranite','stone','seongdol')[int(r.integers(4))])
+                    if h>.24: bump(w,W,x+.015,min(x+d,L)-.015,lo+h*i+.012,lo+h*(i+1)-.012,r.uniform(.03,.17) if i<3 else r.uniform(.02,.07),POOL[int(r.integers(4))] if i>2 else LOW[int(r.integers(4))])
                     x+=d
     courts(S,g,lite); a,b,z=slope(g,RAMPW,RAMPE,(-5.5,-4.4,-3.2,-1.9,-.8,0),MOSAIC,n=10 if lite else 36)
     L=cut(LineString([(70.9,251.2),(69.4,256.3),(58.6,256.4),(55,253.),(52.6,247),(52.8,240),(57.2,226),*RAMPW]),3.4); L=np.r_[L,[RAMPW[-1]]]; zl=np.where(L[:,1]>226,np.where(L[:,0]>57,-1.6,DEEP),np.interp(L[:,1],[123.5,142,160.5,180,198,212,226],[0,-.8,-1.9,-3.2,-4.4,-5.5,DEEP])); parapet(w,L[::-1],zl[::-1]-.2,lev(L)[::-1]+1.05)

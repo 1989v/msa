@@ -12,7 +12,7 @@ for x in np.arange(-240,330,12.):
 PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and len(p['line'])>2 and (lambda l:l.intersection(SITE.buffer(1)).length>.5*l.length)(LineString(xy(p['line'])))]
 AREAS=[a['osm'] for a in d['areas'] if a.get('osm') and len(a['ring'])>6 and Polygon(xy(a['ring'])).buffer(0).within(SITE.buffer(2))]
 B=['relation/10647068','way/754311137','way/754311138','way/759409648','way/759409649','way/759409650']
-region={"name":"동대문디자인플라자","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(SITE.exterior.coords[:-1])],"only":["-"],"skip":sorted(set(AREAS+B)),"style":"gung","soil":False,"face":-90,"pins":pins,"decks":[{"ring":ring(SITE.exterior.coords[:-1]),"z":-12.5,"wall":"none"}]}
+region={"name":"동대문디자인플라자","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(SITE.exterior.coords[:-1])],"only":["-"],"skip":sorted(set(AREAS+B)),"style":"gung","soil":False,"face":-90,"pins":pins,"height":{"way/382947007":29.,"way/400847803":88.,"way/784514944":78.,"way/348649722":38.,"way/400847804":36.,"way/400847805":42.,"way/400847806":30.,"way/626423078":24.,"way/628936822":13.,"way/400847789":17.},"facade":{"way/382947007":["office",.35],"way/400847803":["office",.7],"way/358284628":["glass",.2],"relation/10755246":["glass",.35],"way/607077066":["glass",.5],"way/358283250":["office",.2],"way/400847801":["glass",.65]},"decks":[{"ring":ring(SITE.exterior.coords[:-1]),"z":-12.5,"wall":"none"}]}
 json.dump(region,open(SC+'regions/dongdaemun-ddp.json','w'),ensure_ascii=False,indent=1)
 PLANT=[]; TAKEN=[]; rg=np.random.default_rng(8)
 LW,LE=K.west_(),K.east_(); HF=[(Polygon(r).buffer(0),K.hill(r,p)) for r,p in K.HILLS]+[(Polygon(LW[0]).buffer(0),LW[1]),(Polygon(LE[0]).buffer(0),LE[1]),(Polygon(K.G11).buffer(0),lambda P:np.full(len(P),K.GROVE+.14)),(Polygon(K.G13).buffer(0),lambda P:np.full(len(P),K.YARD+.14))]
@@ -39,7 +39,7 @@ scatter([(53.6,246.6),(55.6,251.6),(57.6,252.6),(60.4,246),(56.4,242)],16,'broad
 for L in([(-84,90.5),(-62,128),(-34,176),(-8,221),(14,259)],[(46,266),(108,228.5),(150,203.5)],[(-4,-51),(-50,-33),(-98,-14.5)]):
     l=LineString(L)
     for t in np.arange(3,l.length,9.): q=np.array(l.interpolate(t).coords[0]); put(*q,'broadleaved',rg.uniform(.5,.68))
-site={"main":"ddp","skip":PATHS,"view":[-176.,-112.,58.,4.,58.,2.],"hour":15.2,"plant":PLANT,"trees":2600}
+site={"main":"ddp","skip":PATHS,"view":[-158.,-26.,46.,0.,62.,2.],"hour":15.2,"plant":PLANT,"trees":2600}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 ENT=[e("ddp","동대문디자인플라자(DDP)","skinhall",r=150,skip=["relation/10647068"],note="외피의 윤곽과 높이는 설계사가 공개한 평면, 입면, 단면 열다섯 장에서 읽어 이었다. 판의 나눔은 사진의 줄눈 흐름을 따랐고 낱장의 크기는 실제와 다르다"),
