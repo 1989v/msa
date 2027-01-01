@@ -183,6 +183,18 @@ def steps(path,seed=8,gap=1.02,shore=()):
 def bikeway(path,half=2.1,mat='asphalt'):
     """dark asphalt lane along the river"""
     S=H.Scene(); w=Way(path); walk(S.g('b'),w,0.,w.L,half,mat,3.,.03,.07); return S,None,[]
+def riverpavilion(spec,deck=(6.4,7.2)):
+    """open pavilion of dark timber at the end of the grove: a boarded floor round a stone core, two broad steps and a railed deck in front"""
+    import landmarks as LM, moor
+    F,N,P=LM.hall(spec); w,d,b=spec['w'],spec['d'],spec['base']; dark={I['pine']:I['agedwood'],I['pinedk'] if 'pinedk' in I else -1:I['agedwood']}
+    for S in(F,N):
+        for k in [*S.m.values(),*[l[1] for l in S.lib.values() if l[0]=='m']]: k.mat=[dark.get(a,a) for a in k.mat]
+        g=S.g('b'); r=np.random.default_rng(4); x,y=w/2+.85,d/2+.85; q=np.array([(-x,-y),(x,-y),(x,y),(-x,y)])
+        box(g,(0,0,b+.015),(2*x-.02,2*y-.02,.05),0,I['agedwood'],.5); moor.planks(g,q,lambda a,c:np.full(np.shape(a),b+.05),0.,'deckwood',.18,2.8,r); moor.skirt(g,q,lambda a,c:b+.05,.24,'agedwood')
+        for i,u in enumerate((.56,.28)): box(g,(0,-y-.24-.42*i,b*u),(4.6,.46,.10),0,I['agedwood'],.3+.3*i); box(g,(0,-y-.04-.42*i,b*u*.5),(4.5,.05,b*u),0,I['bogwood'],.4)
+        X,Y=deck; o=np.array([(-X,-y-Y),(X,-y-Y),(X,-y+.1),(-X,-y+.1)]); moor.planks(g,o,lambda a,c:np.full(np.shape(a),.16),90.,'agedwood',.15,3.6,r); moor.skirt(g,o,lambda a,c:.16,.4,'agedwood')
+        moor.rails(S,g,[[(X,-y+.1,.16),(X,-y-Y,.16),(1.6,-y-Y,.16)],[(-1.6,-y-Y,.16),(-X,-y-Y,.16),(-X,-y+.1,.16)]],h=1.15,every=1.8,bars=(1.02,.70,.38),name='rpost')
+    return F,N,P
 # ------------------------------------------------------------------ signs, tower
 def hangul(g,c,x,z,e,y,mat,t=.036):
     """one raised Korean letter e high; letters that end in a letter the shared table leaves out are put together here"""
@@ -227,4 +239,4 @@ def intaketower():
     for x in np.arange(-17.,-8.,2.7): [box(g,(x,s*1.4,10.1),(.16,.16,2.9),0,I[W]) for s in(-1,1)]
     [box(g,(-12.9,s*1.4,11.1),(11.,.12,.16),0,I['metal']) for s in(-1,1)]
     return S,None,[pt('lookout',0,-6.,17.)]
-MAKE=dict(bamboogrove=grove_,bamboolane=lane_,mumfield=mums_,poppyfield=poppies_,streamstones=steps,bikeway=bikeway,fenceline=fenceline,groundsheet=groundsheet,signarch=signarch,intaketower=intaketower)
+MAKE=dict(bamboogrove=grove_,bamboolane=lane_,mumfield=mums_,poppyfield=poppies_,streamstones=steps,bikeway=bikeway,fenceline=fenceline,groundsheet=groundsheet,riverpavilion=riverpavilion,signarch=signarch,intaketower=intaketower)
