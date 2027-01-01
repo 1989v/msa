@@ -877,3 +877,4 @@ if __name__=='__main__':
 more('glasshouse')
 more('songdo')
 more('chinatown'); more('chinastreet'); more('chinahill'); more('chinamuseum')
+more('cheonggye'); more('cheongtower')
