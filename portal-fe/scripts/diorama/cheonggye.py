@@ -275,7 +275,7 @@ def falls(x0=-172.5,lip=-164.3,x1=-120.9,stair=(-157.2,-164.9)):
         L=lambda x,t:(x,float(MID(x))+t)
         for x,t,l,w_,tr,z0,z1,bd in((-134.4,-5.9,9.3,2.1,16,.02,0.,.10),(-134.6,-4.5,8.1,1.7,24,.03,.02,-.06),(-135.6,-6.3,7.0,2.2,131,.02,.02,0.),(-131.9,-4.2,5.9,1.3,136,-.26,-.45,0.),(-142.6,-5.4,3.4,1.5,154,.02,-.1,0.),(-150.2,-5.6,6.6,1.8,35,.02,-.54,.1),(-153.,7.3,8.6,1.6,-17,.02,-.52,.05),(-132.3,6.2,3.3,2.,-68,.02,-.30,0.)): slab(L(x,t),l,w_,tr,WALK+z0,WALK+z1,bd)
         bx(g,(-130.1,float(MID(-130.1))+2.9,WATER+.02),(1.7,1.,.34),'rawgranite'); bx(g,(-122.8,float(MID(-122.8))+1.6,WATER-.05),(4.6,6.2,.36),'rawgranite')
-        c=(*L(-127.7,2.2),WATER); lathe(g,[(.95,-.3),(.97,.10),(.90,.15),(.66,.19),(.62,.30),(.42,.33),(.38,.26),(0,.26)],28,I['rawgranite'],c=c)
+        c=(*L(-127.7,2.2),WATER); disc=[(.72,-.3),(.72,.08),(.67,.11),(.50,.15),(.50,.20),(.34,.23),(.32,.17),(.02,.18)]; an=np.linspace(0,2*np.pi,37 if fine else 17); [grid(g,A_(c)+np.stack([np.stack([r_*np.cos(an),r_*np.sin(an),np.full(len(an),z_)],-1) for r_,z_ in e_],1),I['rawgranite'],smooth=True) for e_ in zip(disc[:-1],disc[1:])]
         for k in range(26 if fine else 10): x=r.uniform(lip+3,-148); t=r.uniform(-3,5); lowstone(g,L(x,t),(r.uniform(.3,.8),r.uniform(.25,.5)),r.uniform(0,3),WATER-.35,r.uniform(.28,.38),'ashrock')
     F,N=made(make,xa); ya=float(MID(xa)); return F,N,[pt('cg_falls',lip-xa+1.6,(a+b)/2-ya,-1.9,(1,0,0)),pt('cg_blocks',lip-xa+.3,a+(b-a)*.625-ya,top+.4,(1,0,0)),pt('cg_fan',-130.5-xa,float(MID(-130.5))-ya-3.6,WALK+.1,(0,0,1))]
 def springshell(h=20.,whorls=13,q0=.81):

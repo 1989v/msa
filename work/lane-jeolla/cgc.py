@@ -23,7 +23,7 @@ TW={223166193:dict(n=20,fh=4.7,base=11.,kind='louvre',wall='satinsteel',glass='s
  141957146:dict(n=13,fh=3.9,base=5.,kind='ribbon',wall='sheetgrey',glass='stormglass'),
  332565592:dict(n=29,fh=4.0,base=8.,kind='grid',wall='precast',bay_w=3.8),
  332565595:dict(n=15,fh=3.95,base=6.,kind='curtain',wall='cleanwhite',glass='deepglass',bay_w=3.0),
- 332565598:dict(n=15,fh=3.95,base=6.,kind='strips',wall='pierstone',glass='stormglass',bay_w=3.1,open_=.56),
+ 332565598:dict(n=15,fh=3.95,base=6.,kind='strips',wall='sheetgrey',glass='stormglass',bay_w=3.1,open_=.56),
  332565607:dict(n=14,fh=3.9,base=5.,kind='strips',wall='peachpanel',glass='deepglass',bay_w=4.4,open_=.44,sign=(4,-1.9,12.5,1.4,'효령빌딩','bluepaint',3.2)),
  332565609:dict(n=13,fh=3.9,base=5.,kind='grid',wall='limewash',bay_w=3.8),
  332565601:dict(n=24,fh=4.1,base=8.,kind='curtain',wall='sheetgrey',glass='steelglass',bay_w=4.5),
@@ -81,4 +81,4 @@ R=dict(name='청계천',origin=dict(lat=37.5690,lon=126.9805),zones=[[[-130,-20]
 json.dump(R,open('regions/cheonggye.json','w'),ensure_ascii=False,indent=1)
 clear=[[round(float(x),1),round(C(x)+t,1),8.] for x in np.arange(-262,350,9.) for t in(-9,0,9)]+[[round(float(x),1),round(C(x)+t,1),4.6] for x in np.arange(-262,240,7.) for t in(18,22,-17,-20)]
 E_=[[round(float(x),1),round(C(x)+t,1)] for t,xs in((31,np.linspace(-270,345,24)),(-32,np.linspace(345,-270,24))) for x in xs]
-json.dump(dict(main='cgc-banks',view=[-88,8.6,4.4,40,-2.6,12],radius=450.,infill=False,hour=12,pine=.1,pondtone=[1.0,.75,.66],beds=B,plant=T,clear=clear,empty=[E_]),open('sites/tour-129507.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',len(T),'trees',os.path.getsize('regions/cheonggye.json'))
+json.dump(dict(main='cgc-banks',view=[-88,8.6,4.4,40,-2.6,12],radius=450.,infill=False,hour=12,pine=.1,pondtone=[1.1,.68,.53],beds=B,plant=T,clear=clear,empty=[E_]),open('sites/tour-129507.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',len(T),'trees',os.path.getsize('regions/cheonggye.json'))
