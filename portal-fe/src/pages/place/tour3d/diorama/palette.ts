@@ -61,7 +61,7 @@ export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   seapine: 6, pineshade: 6, coastleaf: 5, quaypave: 13, woodfloor: 41.4,
   arcfloor: 42, arcroad: 42.3, arcwall: 43, arcwhite: 43, arcsteel: 43, awnnavy: 44, arcsail: 45, nightsail: 45.4, autopaint: 46, nightlamp: 47, boardyellow: 6, carglass: 46.4,
   museumslab: 11, museumstrip: 11, bankgranite: 1.25,
-  cityasphalt: 50, towerglass: 15, hotelglass: 6, hotelfin: 11, goldpane: 9.2, goldspandrel: 2 };
+  cityasphalt: 50, towerglass: 15, hotelglass: 9.2, hotelfin: 11, goldpane: 9.2, goldspandrel: 2 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
 export const COLOUR: Record<string, [number, number, number]> = {
   redrender: [142,62,54], orangerender: [178,104,72], pinkrender: [204,160,152], ochrerender: [196,164,104], creamrender: [228, 216, 192], greyrender: [168, 164, 156],
@@ -101,5 +101,5 @@ export const COLOUR: Record<string, [number, number, number]> = {
   seapine: [38, 46, 20], pineshade: [18, 23, 12], coastleaf: [28, 32, 12], quaypave: [184, 174, 156], woodfloor: [20, 25, 15],
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [15, 29, 112], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
-  cityasphalt: [52, 53, 56], towerglass: [62, 84, 108], hotelglass: [15, 16, 19], hotelfin: [70, 70, 72], goldpane: [150, 128, 66], goldspandrel: [206, 168, 84],
+  cityasphalt: [52, 53, 56], towerglass: [66, 82, 102], hotelglass: [27, 27, 30], hotelfin: [60, 58, 57], goldpane: [118, 105, 66], goldspandrel: [160, 134, 78],
 };

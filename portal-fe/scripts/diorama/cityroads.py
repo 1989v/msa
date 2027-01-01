@@ -22,8 +22,8 @@ def lie(lines):
 def strip(g,L,z,a,b,o,h,mat,up=.022,step=14.):
     """painted line between two lengths a and b of a line, o metres to its left"""
     n=max(2,int((b-a)/step)+2); S=np.linspace(a,b,n); p=np.array([L.interpolate(s).coords[0] for s in S]); q=np.array([L.interpolate(min(s+.5,L.length)).coords[0] for s in S])-np.array([L.interpolate(max(s-.5,0)).coords[0] for s in S]); q/=np.maximum(np.hypot(*q.T),1e-6)[:,None]; m=np.c_[-q[:,1],q[:,0]]; l,r=p+m*(o+h),p+m*(o-h); V=np.r_[np.c_[r,z(r)+up],np.c_[l,z(l)+up]]; g.add(V,[[i,i+1,i+1+n,i+n] for i in range(n-1)],None,I[mat],.5)
-def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=()):
-    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb"""
+def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=(),merge=False):
+    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb. merge: leave out the lines of a slip road where it already runs inside the wider one"""
     box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in [*without,*decks]]) if len(without)+len(decks) else Polygon(); rim=unary_union([Polygon(p).exterior for p in decks]).buffer(.4) if len(decks) else None
     R=unary_union([l.buffer(w[0]/2,cap_style=1 if w[2]!='main' else 1) for l,w in zip(G,lines)]).buffer(2.2).buffer(-2.2).intersection(box_).difference(off); R=[p for p in(R.geoms if hasattr(R,'geoms') else [R]) if p.area>60]; R=[Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>14]).simplify(.12) for p in R]; whole=unary_union(R)
     Z_=[LineString(a) for a in across]; stop=unary_union([a.buffer(3.4,cap_style=2) for a in Z_]) if Z_ else Polygon()
@@ -34,6 +34,9 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
         for j,l in enumerate(G):
             if j!=i and lines[j][2]!='bus' and l.distance(p)<lines[j][0]/2+1.5 and abs(d@turn(l,l.project(p)))<.86: return False
         return True
+    def over(i,q):
+        """the point lies well inside a road that is wider than this one, or drawn before it"""
+        return merge and any(j!=i and lines[j][2]!='bus' and (lines[j][0]>lines[i][0] or lines[j][0]==lines[i][0] and j<i) and G[j].distance(q)<lines[j][0]/2-.9 for j in range(len(G)))
     def make(lite):
         S=H.Scene(); g=S.g('road'); m=S.g('marks')
         for p in R:
@@ -54,12 +57,14 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
             for o,ink,dash in rows:
                 if lite and dash: continue
                 s=2.; run=None; A=[]
+                e=2. if merge and not dash else st
                 while s<l.length-1:
-                    if free(i,s) and whole.contains(Point(*(np.array(l.interpolate(s).coords[0])+np.array([-turn(l,s)[1],turn(l,s)[0]])*o))):
+                    q=Point(*(np.array(l.interpolate(s).coords[0])+np.array([-turn(l,s)[1],turn(l,s)[0]])*o))
+                    if free(i,s) and whole.contains(q) and not over(i,q):
                         if dash: A.append((s,min(s+3.,l.length)))
                         else: run=run if run is not None else s
-                    elif run is not None: A.append((run,s-st/2)); run=None
-                    s+=st
+                    elif run is not None: A.append((run,s-e/2)); run=None
+                    s+=e
                 if run is not None: A.append((run,l.length))
                 for a,b in A: b>a+.5 and strip(m,l,z,a,b,o,(.075 if dash else .09)*paint,ink,step=24. if lite else 14.)
             if kind!='bus' and not lite:          # stop lines before the crossings
@@ -128,4 +133,25 @@ def traffic(at):
     for i,(x,y,z,a,k) in enumerate(at): A.setdefault(f'c{(i*7+i//3)%4}' if k=='c' else k,[]).append(T((x,y,z),rz=np.radians(a)))
     for n,W in A.items(): m=M(); (K[n] if n in K else car(CARS[int(n[1])][1],False))(m); S.lib['ct-'+n]=('m',m); S.put('ct-'+n,W)
     return S,None,[]
-MAKE=dict(cityroads=roads,underpass=underpass,citylamps=citylamps,citytraffic=traffic)
+def streetcars(at):
+    """cars and buses with rounded bodies in their lanes: [x, y, z, heading in degrees, kind]. c saloon, v high estate car, t small truck with an open bed, b blue city bus, g green city bus, w white coach"""
+    from seomun import autobody
+    S=H.Scene(); S.g('b'); K=dict(b=coach('bluepaint','cleanwhite'),g=coach('green','cleanwhite'),w=coach('cleanwhite','bluepaint')); A={}
+    for i,(x,y,z,a,k) in enumerate(at): A.setdefault(k+str(i%3) if k=='t' else k,[]).append(T((x,y,z),rz=np.radians(a)))
+    for n,W in A.items(): m=M(); K[n](m) if n in K else autobody(m,dict(c='c',v='s',t='t')[n[0]],int(n[1:] or 0),0); S.lib['sc-'+n]=('m',m); S.put('sc-'+n,W)
+    return S,None,[]
+def streetbeds(beds,hedge='hedgegreen'):
+    """planted strips between the two sides of a road. beds: outlines as [x, y, z]; a stone edge, grass and a clipped hedge along the middle"""
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(12); from steelmuseum import clump; C=[]
+    for i in range(2): clump(S,f'bedbush{i}',64,.15,(.85,.55,.34),(('boxsprig','sprig',.9),('boxsprig','boxsprig',1.))[i],R)
+    for b in beds:
+        b=np.array(b,float); p=Polygon(b[:,:2]).buffer(0); k=cKDTree(b[:,:2])
+        def z(P): d,i=k.query(np.asarray(P,float)[:,:2],k=min(4,len(b))); w=1/(d*d+1.); return (b[i,2]*w).sum(1)/w.sum(1)
+        q=ccw(cut(p,7.)); q=np.r_[q,q[:1]]; h=z(q); kerb(g,q,h-.3,h+.2,.22,'granite'); sheet(g,p.buffer(-.18),lambda P:z(P)+.16,'lawn',12.,edge=6.)
+        for c in (lambda e:e.geoms if hasattr(e,'geoms') else [e])(p.buffer(-.75)):
+            if c.is_empty or c.area<1.5: continue
+            o=ccw(cut(c.simplify(.1),5.)); n=len(o); h=z(o); g.add(np.r_[np.c_[o,h+.1],np.c_[o,h+.72]],[[i,(i+1)%n,(i+1)%n+n,i+n] for i in range(n)],None,I[hedge],.5); sheet(g,c,lambda P:z(P)+.72,hedge,9.,edge=5.)
+            for _ in range(int(c.area*.55)): i=int(R.integers(n)); u=R.random(); x=o[i]+(o[(i+1)%n]-o[i])*u; x=x+(np.array(c.representative_point().coords[0])-x)*R.uniform(0,.06); C.append((*x,float(z([x])[0])+.55))
+    for i in range(2): S.put(f'bedbush{i}',[T(c,rz=R.uniform(0,6.3)) for c in C[i::2]])
+    return S,None,[]
+MAKE=dict(cityroads=roads,streetcars=streetcars,streetbeds=streetbeds,underpass=underpass,citylamps=citylamps,citytraffic=traffic)
