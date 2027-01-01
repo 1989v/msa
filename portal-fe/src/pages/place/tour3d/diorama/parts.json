@@ -571,11 +571,5 @@
   "gwangjang_east": ["동문", "", "East Gate", "동호로에서 시장 골목으로 들어가는 문입니다. 둥근 간판에 시장 이름을 적었습니다.", "The way in from Dongho-ro, under a round-topped board with the name of the market."],
   "gwangjang_west": ["서문", "", "West Gate", "창경궁로 쪽 정면입니다. 흰 판에 새긴 한자는 시장 이름인 ‘광장(廣藏)’입니다.", "The front on Changgyeonggung-ro. The two characters on the white panel are the name of the market, Gwangjang."],
   "gwangjang_food": ["먹자골목", "", "Food street", "빈대떡, 꼬마김밥, 육회를 파는 노점이 골목 가운데에 줄지어 있습니다.", "Stalls selling mung-bean pancakes, small gimbap rolls and seasoned raw beef line the middle of the street."],
-  "gwangjang_court": ["본관 원형 마당", "", "Round court", "본관 한가운데를 둥글게 비운 자리입니다. 반투명 지붕으로 햇빛이 들어옵니다.", "A round opening in the middle of the main hall, lit through a translucent roof."],
-  "daerim": ["대림창고", "", "Daelim Warehouse", "1970년대에 정미소로 지어 1990년대부터 창고로 쓴 붉은 벽돌 건물입니다. 지금은 전시장과 카페, 상점이 들어와 있습니다.", "Red-brick sheds built in the 1970s as a rice mill and used for storage from the 1990s. Galleries, cafes and shops have since moved in."],
-  "yeonmujang": ["연무장길", "", "Yeonmujang-gil", "성수이로와 만나는 네거리에서 동서로 뻗은 길입니다. 작은 공장과 창고 사이에 카페와 옷 가게가 들어섰습니다.", "A street running east and west from the crossing with Seongsui-ro, where cafes and clothes shops sit between small factories and warehouses."],
-  "yeonbang": ["성수연방", "", "Seongsu Yeonbang", "1970년대 화학 공장을 고쳐 2019년에 문을 연 복합 문화 공간입니다. 마주 보는 두 건물 사이에 마당이 있습니다.", "A chemical plant of the 1970s, reopened in 2019 as shops and workshops around a courtyard between two facing buildings."],
-  "seongsu_stn": ["성수역", "", "Seongsu Station", "길 위 고가에 놓인 지하철 2호선 역입니다.", "A station of Subway Line 2, raised on a viaduct over the road."],
-  "onion": ["어니언 성수", "", "Cafe Onion Seongsu", "1970년대에 지은 금속 공장을 고쳐 2016년에 문을 연 카페입니다.", "A metal workshop built in the 1970s, open as a cafe since 2016."],
-  "dior": ["디올 성수", "", "Dior Seongsu", "격자 모양 금속망으로 외벽을 감싼 매장입니다.", "A shop wrapped in a lattice of metal mesh."]
+  "gwangjang_court": ["본관 원형 마당", "", "Round court", "본관 한가운데를 둥글게 비운 자리입니다. 반투명 지붕으로 햇빛이 들어옵니다.", "A round opening in the middle of the main hall, lit through a translucent roof."]
 }

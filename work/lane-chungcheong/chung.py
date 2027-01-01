@@ -1424,11 +1424,12 @@ def seongsu():
     for i,n in enumerate((16,16,16)): W_(f'via{i+1}','','stationviaduct',(x+n*U/2,cv(x+n*U/2)),turn=tn,far=dict(r=66,beyond=10),n=n,station=False); x+=n*U
     x=-154.-25*U/2; W_('via4','','stationviaduct',(x-9*U,cv(x-9*U)),turn=tn,far=dict(r=74,beyond=10),n=18,station=False)
     W_('onion','어니언 성수','cornercafe',(19.5,-363.),far=dict(r=16))
-    oct_=[(-455.6,-124.4),(-444.1,-117.3),(-445.,-101.),(-461.8,-89.3),(-472.9,-96.8),(-472.7,-107.3),(-463.2,-120.9)]; c=(-458.,-107.); W_('dior','디올 성수','starhouse',c,far=dict(r=18,beyond=10),ring=L_(c)(oct_),door=6)
-    # 디올 둘레 정원: 산울타리와 잔디, 들머리 길
-    O8=Polygon(oct_); out=O8.buffer(4.6,join_style=2); gate=Polygon([(-463.,-121.),(-455.8,-124.6),(-459.,-134.),(-468.,-130.)]); lobe=unary_union([out,Polygon([(-472.9,-96.8),(-463.2,-120.9),(-466.5,-133.),(-481.,-124.),(-481.,-104.)]),Polygon([(-455.6,-124.4),(-458.6,-134.5),(-451.,-133.),(-446.,-122.)])]).buffer(1.,join_style=2).buffer(-1.,join_style=2); G_=lobe.difference(O8.buffer(.25,join_style=2)).difference(gate); c=(-458.,-107.); l=L_(c)
-    half=[g for k in(bx0(-500,-200,-459.5,0),bx0(-459.5,-200,-400,0)) for g in [G_.intersection(k)] for g in (g.geoms if hasattr(g,'geoms') else [g]) if g.area>6]; line=lobe.buffer(-.35,join_style=2).exterior.difference(gate); line=list(line.geoms) if hasattr(line,'geoms') else [line]
-    W_('garden','','hedgedlawn',c,far=dict(r=18,beyond=10),rings=[l(list(x.coords)) for x in line],lawn=[l(list(g.exterior.coords)[:-1]) for g in half],path=[l(list(gate.exterior.coords)[:-1])])
+    oct_=[(-455.2,-124.4),(-444.2,-117.5),(-445.2,-101.5),(-448.,-97.2),(-462.2,-89.5),(-473.,-97.),(-472.8,-105.9),(-463.,-120.9)]; c=(-458.,-107.); px=lambda *P:[(-400.+(x/3-835.)/11,-170.+(y/3+470.)/11) for x,y in P]
+    W_('dior','디올 성수','starhouse',c,far=dict(r=18,beyond=10),ring=L_(c)(oct_),door=4,roof=[[L_(c)(px((560,225),(945,455),(600,1055),(175,800))),'mintglass'],[L_(c)(px((575,215),(675,165),(940,330),(940,440))),'ivorypaint']])
+    # 디올 정원: 연무장5길 쪽은 잔디와 산울타리, 나머지 둘레는 좁은 화단
+    gs=lambda g:[x for x in (g.geoms if hasattr(g,'geoms') else [g]) if not x.is_empty]; O8=Polygon(oct_); r5=LineString([(-465,-56),(-456,-73),(-417,-128),(-414,-132)]).buffer(4.3,cap_style=2); yard=Polygon([(-444.2,-117.5),(-438.,-113.),(-435.,-106.),(-441.4,-95.),(-447.7,-88.),(-453.,-79.6),(-464.,-84.),(-462.2,-89.5)]); gate=Polygon([(-445.2,-101.5),(-448.,-97.2),(-442.,-92.6),(-438.4,-98.2)])
+    out=unary_union([O8.buffer(2.4,join_style=2),yard,O8]).buffer(.6,join_style=2).buffer(-.6,join_style=2).difference(r5); G_=out.difference(O8.buffer(.2,join_style=2)).difference(gate); l=L_(c); half=[g for k in(bx0(-500,-200,-459.5,0),bx0(-459.5,-200,-400,0)) for g in gs(G_.intersection(k)) if g.area>3]
+    W_('garden','','hedgedlawn',c,far=dict(r=18,beyond=10),rings=[l(list(x.coords)) for x in gs(out.buffer(-.35,join_style=2).exterior.difference(gate.buffer(.3)))],lawn=[l(list(g.exterior.coords)[:-1]) for g in half],path=[l(list(g.exterior.coords)[:-1]) for g in gs(gate.difference(r5))],beds=[l(list(x.coords)) for x in gs(O8.buffer(1.1,join_style=2).exterior.difference(gate.buffer(.3)))])
     # 길
     yl=LineString([(-245,-45),(-160,-43.6),(-114,-43),(-90,-42.5),(-56,-40.5),(-20,-40),(6,-40.5),(40,-41),(110,-39),(250,-33)]); l14=LineString([(5,-266),(5,-212),(5,-124),(5.4,-38),(5.4,48),(6,84)]); l20=LineString([(-116,-220),(-56,-215),(5,-212),(119,-208)]); l7=LineString([(-117,187),(-115.5,45),(-115,-40),(-116,-131),(-116,-216)]); l16=LineString([(-44,55.5),(6,56),(77,54),(110,55)])
     main=bx0(-62.5,-268,-48.5,246); lanes=unary_union([yl.buffer(4.,cap_style=2),l14.buffer(3.6,cap_style=2),l20.buffer(3.4,cap_style=2),l7.buffer(3.4,cap_style=2),l16.buffer(3.,cap_style=2)]); road=unary_union([main,lanes]); pol=lambda g:[p for p in (g.geoms if hasattr(g,'geoms') else [g]) if p.area>1]
@@ -1479,7 +1480,7 @@ def seongsu():
     # 지도에 윤곽이 없는 집: 길과 기존 건물 사이의 빈 땅을 길 방향에 맞춘 낮은 집으로 채운다. 위성 사진에서 이 동네는 빈터 없이 이어진다
     import land
     N_=lambda r_:Polygon(A(r_,float).reshape(-1,2)*[1,-1]).buffer(0); ways=unary_union([LineString(A(p['line'],float).reshape(-1,2)*[1,-1]).buffer(land.W_.get(p['kind'],2.4)/2+1.4,cap_style=2) for p in d['paths'] if p['kind'] not in('footway','cycleway','stream','river') and len(p['line'])>3])
-    V=lambda g:Polygon([XY(*q) for q in g]); mine=[V(R(-66.8,-44.,-300,246))]+[V(R(-116.,-64.,-88.,92.)),V(R(-46.,110.,-82.,64.)),V(R(-420.,420.,-308.,-268.)),V(R(8.,48.,-378.,-348.)),V(list(out.exterior.coords)).buffer(3),V([(-463.,-121.),(-455.,-125.),(-452.,-146.),(-484.,-146.),(-484.,-118.),(-474.,-110.)])]+[V(q_.exterior.coords) for q_ in pol(lanes.buffer(1.5,join_style=2))]
+    V=lambda g:Polygon([XY(*q) for q in g]); mine=[V(R(-66.8,-44.,-300,246))]+[V(R(-116.,-64.,-88.,92.)),V(R(-46.,110.,-82.,64.)),V(R(-420.,420.,-308.,-268.)),V(R(8.,48.,-378.,-348.)),V(list(out.exterior.coords)).buffer(3)]+[V(q_.exterior.coords) for q_ in pol(lanes.buffer(1.5,join_style=2))]
     taken=unary_union([N_(b['ring']).buffer(1.1,join_style=2) for b in d['buildings']]+[N_(a['ring']) for a in d['areas']]+[ways]+mine); free=bx0(-436,-436,436,436).difference(taken); more=[]; r=np.random.default_rng(31); homes=[N_(b['ring']) for b in d['buildings']]
     from shapely import STRtree,prepare,contains
     from shapely.affinity import rotate,translate
