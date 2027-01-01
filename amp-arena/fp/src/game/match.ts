@@ -865,7 +865,7 @@ export class Match {
     const rivals: Rival[] = [];
     for (const q of world.players) {
       if (!q || q.id === myId) continue;
-      rivals.push({ id: q.id, name: q.name, gear: `${STYLES[q.style].name} · ${ACCESSORIES[q.acc].name}`, hp: q.hp / q.maxHp, out: !q.alive, struck: (this.actors.get(q.id)?.flash ?? 0) > 0 });
+      rivals.push({ id: q.id, name: q.name, gear: q.acc === 'none' ? STYLES[q.style].name : ACCESSORIES[q.acc].name, hp: q.hp / q.maxHp, out: !q.alive, struck: (this.actors.get(q.id)?.flash ?? 0) > 0 });
     }
     this.hud.roster(rivals);
     // 화면 밖 가까운 상대: 왼쪽·오른쪽·뒤에서 가장 가까운 사람 하나씩
@@ -882,6 +882,16 @@ export class Match {
       }
     }
     this.hud.around(near);
+    // 아무도 안 보이면 가장 가까운 상대 쪽을 알려 준다
+    let seek: { turn: number; d: number } | null = null;
+    if (me && me.alive && this.screen === 'play' && world.phase === 'play' && !near.l && !near.r && !near.b && !plates.some((q) => q.id !== myId && q.visible)) {
+      for (const q of world.players) {
+        if (!q || q.id === myId || !q.alive || q.state === 'dead') continue;
+        const dx = q.pos.x - me.pos.x, dz = q.pos.z - me.pos.z, d = Math.hypot(dx, dz);
+        if (!seek || d < seek.d) seek = { turn: wrapAngle(Math.atan2(dx, dz) - yaw), d };
+      }
+    }
+    this.hud.seek(seek);
     this.hud.update(me, world.timeLeft / TICK_RATE, plates, performance.now(), me ? this.gear(me) : null);
 
     // 내가 탈락하면 남은 사람들의 판을 기다리지 않고 바로 결과를 보인다

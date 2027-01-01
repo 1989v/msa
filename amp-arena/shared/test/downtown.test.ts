@@ -1,4 +1,4 @@
-// 도심 옥상: 세 건물 사이의 틈과 널빤지, 양옆 건물의 계단과 환풍구, 방 안의 체력약, 방 지붕 위의 폭탄, 봇 길찾기.
+// 도심 옥상: 다섯 건물 사이의 틈과 널빤지, 계단과 환풍구, 공중 통로, 방 안의 체력약, 방 지붕 위의 폭탄, 봇 길찾기.
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { World } from '../src/world.ts';
 import { MAPS } from '../src/maps.ts';
@@ -61,10 +61,12 @@ describe('도심 옥상', () => {
   });
 
   it('틈: 걸어 들어가면 떨어지고, 달려서 뛰면 건너편 건물에 선다', () => {
-    const fell = world();
-    place(fell.w, -5.5, -1);
-    const ev = run(fell.w, () => inp(-1, 0), 240);
-    expect(ev.some((e) => e.t === 'ko' && e.v === 0 && e.cause === 'fall')).toBe(true);
+    for (const [x, z, mx, mz] of [[-5.5, -1, -1, 0], [0.5, 6.5, 0, 1]] as const) {
+      const fell = world();
+      place(fell.w, x, z);
+      const ev = run(fell.w, () => inp(mx, mz), 240);
+      expect(ev.some((e) => e.t === 'ko' && e.v === 0 && e.cause === 'fall'), `(${x}, ${z})`).toBe(true);
+    }
 
     // 가장 느린 직업과 무거운 악세서리로도 건너야 양옆 건물이 모두의 것이다
     for (const style of STYLE_IDS) {
@@ -77,6 +79,11 @@ describe('도심 옥상', () => {
         run(w, () => (p.pos.x > -11.5 ? inp(-1, 0, BTN_DASH | (p.pos.x < -7.7 ? BTN_JUMP : 0)) : inp()), 110);
         expect(p.pos.x, `${style}/${acc}`).toBeLessThan(-10.4);
         expect(p.pos.y, `${style}/${acc}`).toBeCloseTo(0, 1);
+        // 앞쪽 건물로도 건넌다. 착지한 뒤 바로 앞의 컨테이너에 걸리지 않는 자리에서 뛴다
+        place(w, -3, 5);
+        run(w, () => (p.pos.z < 12.4 ? inp(0, 1, BTN_DASH | (p.pos.z > 8.7 ? BTN_JUMP : 0)) : inp()), 110);
+        expect(p.pos.z, `${style}/${acc} 앞쪽`).toBeGreaterThan(11.4);
+        expect(p.pos.y, `${style}/${acc} 앞쪽`).toBeCloseTo(0, 1);
       }
     }
   });
@@ -89,6 +96,10 @@ describe('도심 옥상', () => {
       expect(a.pos.x * side).toBeLessThan(-11);
       expect(a.pos.y).toBeCloseTo(0, 1);
       expect(a.alive).toBe(true);
+      place(w, 3 * side, 7 * side);
+      run(w, () => inp(0, side), 75);
+      expect(a.pos.z * side).toBeGreaterThan(11.6);
+      expect(a.pos.y).toBeCloseTo(0, 1);
     }
   });
 
@@ -110,6 +121,31 @@ describe('도심 옥상', () => {
     expect(top).toBeLessThan(roof - 0.5);
   });
 
+  it('위층: 앞쪽 계단으로 2층에 오르고, 공중 통로를 걸어 양옆 건물의 지붕까지 간다', () => {
+    for (const side of [1, -1]) {
+      const { w, a } = world();
+      place(w, -3.6 * side, 22.9 * side);
+      run(w, () => inp(-side, 0), 130);
+      expect(a.pos.y).toBeCloseTo(roof, 1);
+      place(w, -17.2 * side, 20 * side, roof);
+      let low = Infinity;
+      for (let i = 0; i < 400 && a.pos.z * side > 2; i++) { w.step([inp(0, -side), inp()]); low = Math.min(low, a.pos.y); }
+      expect(a.pos.z * side).toBeLessThan(2.1);
+      expect(low).toBeGreaterThan(roof - 0.35); // 계단 끝단을 가로지르며 한 단 내려갔다 올라온다
+    }
+  });
+
+  it('컨테이너: 디딤을 밟고 두 번 뛰면 올라서고, 바닥에서 바로는 못 오른다', () => {
+    const { w, a } = world();
+    place(w, 0.9, 22.4);
+    run(w, (t) => inp(a.pos.x < 4.6 ? 1 : 0, 0, t < 60 && t % 24 === 4 ? BTN_JUMP : 0), 120);
+    expect(a.pos.y).toBeCloseTo(2.35, 1);
+    place(w, 2.6, 19.6);
+    let top = 0;
+    for (let i = 0; i < 90; i++) { w.step([inp(1, 0, i % 24 === 4 ? BTN_JUMP : 0), inp()]); top = Math.max(top, a.pos.y); }
+    expect(top).toBeLessThan(2);
+  });
+
   it('환풍구: 밟으면 튀어 올라 방 지붕에 내려설 수 있다', () => {
     const pad = map.pads.find((q) => q.x < 0)!;
     const { w, a } = world();
@@ -122,20 +158,20 @@ describe('도심 옥상', () => {
 
   it('체력약: 양쪽 방에 정해진 간격으로 놓이고, 먹으면 다시 놓인다', () => {
     const { w, a } = world();
-    const hearts = () => w.items.filter((i) => i.kind === 'heart');
+    const inRoom = (q: { x: number; z: number }) => map.rooms.some((r) => q.x > r.minX && q.x < r.maxX && q.z > r.minZ && q.z < r.maxZ);
+    const hearts = () => w.items.filter((i) => i.kind === 'heart' && inRoom(i));
     place(w, -5, 8);
-    const heart = map.pickups!.find((p) => p.kind === 'heart')!;
+    const heart = map.pickups!.find((p) => p.kind === 'heart' && inRoom(p))!;
     const every = heart.everySec * C.TICK_RATE;
     run(w, () => inp(), heart.firstSec! * C.TICK_RATE - 2);
     expect(hearts().length).toBe(0);
     run(w, () => inp(), 4);
     expect(hearts().length).toBe(2);
-    expect(hearts().every((h) => map.rooms.some((r) => h.x > r.minX && h.x < r.maxX && h.z > r.minZ && h.z < r.maxZ))).toBe(true);
     run(w, () => inp(), every);
     expect(hearts().length).toBe(2); // 놓인 것이 그대로 있으면 더 놓지 않는다
 
     a.hp = 40;
-    const spot = map.pickups!.find((p) => p.kind === 'heart' && p.x < 0)!;
+    const spot = map.pickups!.find((p) => p.kind === 'heart' && p.x < 0 && inRoom(p))!;
     place(w, spot.x, spot.z);
     const ev = run(w, () => inp(), 3);
     expect(ev.some((e) => e.t === 'heal' && e.id === 0)).toBe(true);
@@ -163,8 +199,9 @@ describe('도심 옥상', () => {
   });
 
   it('봇은 다른 건물에 있는 상대에게도, 방 안과 지붕 위의 상대에게도 간다', () => {
-    const goals: [string, Spot][] = [['서쪽 방 안', [-16, 2, 0]], ['서쪽 방 지붕', [-16, 0, roof]], ['동쪽 테라스', [14, 7, 0]], ['가운데 옥탑 위', [-2.3, -5.6, 2.3]]];
-    const starts: Spot[] = [[0, 6, 0], [16, -7, 0], [-16, 0, roof]];
+    const goals: [string, Spot][] = [['서쪽 방 안', [-16, 2, 0]], ['서쪽 방 지붕', [-16, 0, roof]], ['동쪽 테라스', [14, 7, 0]], ['가운데 옥탑 위', [-2.3, -5.6, 2.3]],
+      ['주차 옥상', [-2, 22, 0]], ['주차 옥상 2층', [-13, 20, roof]], ['공사장 컨테이너 위', [-4.9, -20, 2.35]], ['공사장 2층 아래', [14, -20, 0]]];
+    const starts: Spot[] = [[0, 6, 0], [16, -7, 0], [-16, 0, roof], [6, -23, 0]];
     for (const style of STYLE_IDS) {
       for (const [name, to] of goals) {
         for (const from of starts) {
@@ -184,7 +221,7 @@ describe('도심 옥상', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('봇은 틈을 뛰어 건너고, 폭탄을 들었을 때는 널빤지로 돌아간다', () => {
     const cross = (bomb: boolean) => {
@@ -252,5 +289,5 @@ describe('도심 옥상', () => {
     }
     expect(selfFalls / matches).toBeLessThan(3);
     expect(hits / matches).toBeGreaterThan(40);
-  });
+  }, 30_000);
 });
