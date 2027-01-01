@@ -142,7 +142,11 @@ class Cover:
                             w=from_bounds(max(b,lo[m].min()-.001),max(a,la[m].min()-.001),min(b+3,lo[m].max()+.001),min(a+3,la[m].max()+.001),t.transform).round_offsets().round_lengths(); x=t.read(1,window=w,boundless=True,fill_value=80); q=t.window_transform(w); c=((lo[m]-q.c)/q.a).astype(int).clip(0,x.shape[1]-1); r=((la[m]-q.f)/q.e).astype(int).clip(0,x.shape[0]-1); out[m]=x[r,c]
                     except rasterio.errors.RasterioIOError as e: print('no land cover tile',a,b,str(e)[:80])
             np.save(f,out)
-        c=np.load(f); s.c=c; s.p={k:gaussian_filter(np.isin(c,v).astype(np.float32),1.1) for k,v in dict(tree=(10,20,95),built=(50,),water=(80,),bare=(60,70,100),crop=(40,),grass=(30,90)).items()}
+        s.c=np.load(f); s.share()
+    def share(s): s.p={k:gaussian_filter(np.isin(s.c,v).astype(np.float32),1.1) for k,v in dict(tree=(10,20,95),built=(50,),water=(80,),bare=(60,70,100),crop=(40,),grass=(30,90)).items()}
+    def flood(s,rings):
+        """open water inside the rings: a narrow mole counts as grass in cells this coarse"""
+        m=np.zeros((s.n,s.n),np.uint8); [cv2.fillPoly(m,[np.round((np.array(q,float)[:,::-1]+FAR)*s.n/(2*FAR)-.5).astype(np.int32)],1) for q in rings]; s.c[m>0]=80; s.share()
     def at(s,k,x,y): f=s.n/(2*FAR); x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); return map_coordinates(s.p[k],[((x+FAR)*f-.5).ravel(),((y+FAR)*f-.5).ravel()],order=1,mode='nearest').reshape(x.shape)
 def sea_level(s,rel):
     """whether the open water round here lies at sea level"""
