@@ -80,17 +80,32 @@ for s in np.arange(0,EDGE.length,8.5):
     if max(abs(p.x),abs(p.y))>440 or KEEP.contains(p) or not NEARMAIN.contains(p) or any(np.hypot(p.x-q[0],p.y-q[1])<6 for q in GREEN): continue
     PLANT.append([round(p.x,1),round(p.y,1),'broadleaved',round(float(r_.uniform(.5,.68)),2)]); GREEN.append((p.x,p.y))
 print('street trees',len(PLANT)-n0,'lamps',len(LAMPS)); print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
-site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pondtone":[.10,.40,.70],"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
+site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pondtone":[.10,.25,.27],"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)
+# the lake as one sheet of water, and its bank beyond the detailed square
+OUT=[(-379.2,-449.),(-366,-480),(-366,-560),(-356,-588),(-215,-588),(-165,-562),(-110,-540),(-78,-520),(-55,-500),(-25,-475),(6.4,-449.)]; LK=[a for a in d['areas'] if a['kind']=='water']; LAKE=unary_union([Polygon(xy(a['ring'])).buffer(0) for a in LK]+[Polygon(OUT)]).buffer(.5); HOLE=[Polygon(xy(h)).buffer(-.5) for a in LK for h in a.get('holes',[])]
+LAKES=[g.simplify(.15) for g in(LAKE.geoms if hasattr(LAKE,'geoms') else [LAKE])]; HOLES=[ring(h.exterior.coords[:-1]) for h in HOLE]+[ring(i.coords[:-1]) for g in LAKES for i in g.interiors]; TIP=[(-268,-440),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-141,-440)]; HOLES.append(ring(Polygon(TIP).buffer(1.).exterior.coords[:-1]))
+BX=(-480.,-650.); BANK=[[round(float(rel.at(x,y))+.45,1) for x in np.arange(BX[0],481,40.)] for y in np.arange(BX[1],-399,20.)]; BANK=np.array(BANK)
+from scipy.interpolate import RegularGridInterpolator as RGI
+bank=RGI((BX[1]+20.*np.arange(BANK.shape[0]),BX[0]+40.*np.arange(BANK.shape[1])),BANK,bounds_error=False,fill_value=None); wl=Polygon(OUT); OT=[]; r5=np.random.default_rng(55)
+for _ in range(9000):
+    x,y=r5.uniform(-120,360),r5.uniform(-604,-456); dw=wl.distance(Point(x,y))
+    if dw<4 or any(np.hypot(x-a[0],y-a[1])<5.6 for a in OT): continue
+    k=min(dw/18,1); k=k*k*(3-2*k); OT.append([round(x,1),round(y,1),'needleleaved' if r5.random()<.14 else 'broadleaved',round(float(r5.uniform(.75,1.25)),2),round(float(-6.2+(float(bank((y,x)))+6.2)*k)-.2,2)])
+    if len(OT)>=230: break
+region['outer']=OT; json.dump(region,open(SC+'regions/lotte-tower.json','w'),ensure_ascii=False,indent=1); print('outer trees',len(OT))
+print('lake',round(LAKE.area),len(LAKES),'holes',len(HOLES))
 ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=200,skip=B[:7],note="몸통의 굵기와 기계층의 높이는 솔기 쪽과 옆쪽에서 찍은 사진 두 장의 시점을 풀어 읽었다. 유리벽 안쪽은 만들지 않았다"),"face":-22},
  e("lotte-store","롯데월드몰 에비뉴엘동","lottestore",(-32.,24.),r=165,clear=False,skip=["way/357630220","way/1173555916"]),e("lotte-mall","롯데월드몰","lottemall",(135.,118.),r=185,clear=False,skip=["way/357630219","way/1173555915"],note="지붕과 벽의 높이는 공개된 단면 그림과 남서쪽에서 찍은 사진으로 맞추었다"),e("lotte-drum","","lottedrum",(240.,155.),r=210,clear=False),
  e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),*[{**e(f"lotte-pines-{k}","","lottepines",r=60 if k!="lawn" else 75,clear=False),"from":[SID,*(m:=np.mean(np.array(v)[:,:2],0).round(1)).tolist()],"args":{"at":[[round(p[0]-float(m[0]),1),round(p[1]-float(m[1]),1),*p[2:]] for p in v]}} for k,v in GROVE.items()],
- e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,without=[ring(BL.exterior.coords[:-1]),G.DECK,*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=CROSS,islands=ISLE)),
- *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
+ e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,mat="cityasphalt",paint=1.35,decks=[G.DECK],without=[ring(BL.exterior.coords[:-1]),*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=[x for x in CROSS if LineString(x).distance(Polygon(G.DECK))>1],islands=ISLE)),
+ *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,mat="cityasphalt",top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
  e("lotte-lamps","","citylamps",(0.,0.),r=420,clear=False,args=dict(at=LAMPS)),
  e("lotte-isletip","","islandtip",(-204.,-447.),r=70,beyond=20,clear=False,z=0.,note="네모 밖으로 나간 섬의 끝. 모양은 남쪽에서 찍은 사진으로 어림했다"),
+ e("lotte-lake","","lakesheet",(0.,0.),r=480,beyond=20,clear=False,z=0.,args=dict(rings=[ring(g.exterior.coords[:-1]) for g in LAKES],holes=HOLES,level=-6.08)),
+ e("lotte-lakebank","","outerbank",(0.,0.),r=480,beyond=60,clear=False,z=0.,args=dict(ring=[[-448,-449.5],[448,-449.5],[448,-620],[-448,-620]],lake=ring(Polygon(OUT).buffer(.5).exterior.coords[:-1]),heights=BANK.tolist(),step=[40.,20.],origin=list(BX),foot=-6.2),note="네모 밖의 호수 기슭은 사진과 땅 높이 자료로 어림했다"),
  e("lotte-bridge","","lakebridge",c,r=60,clear=False,z=G.BRIDGE,note="다리의 난간과 밑의 뼈대는 남서쪽에서 찍은 사진 한 장을 보고 만들었다"),e("lotte-neighbours","","lotteneighbours",(0.,40.),r=480,clear=False,skip=["way/1417968061","way/503503952","way/1423917781","way/1459210410","way/606461832","way/26281660"],note="둘레의 큰 건물은 사진 한 장과 지도 윤곽으로 만든 배경 모형이다"),
  e("lotte-pavilion","송파관광정보센터","lakepavilion",v,r=40,clear=False,skip=["way/802071228"])]
 f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "lotte-tower"' in l); T=[l for l in T if '"id": "lotte-' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))

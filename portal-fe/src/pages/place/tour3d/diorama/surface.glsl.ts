@@ -334,6 +334,8 @@ vec3 dColor(vec3 N){
   if(kd==11&&vB.y>6.5) return rainBronze(c,N,n1,n2,vQ);
   if(kd==11){ gRough=.5; return c*(.7+.6*n2.x); }
   if(kd==12){ c=mix(c,L(vec3(62.,61.,57.)),R01(n2.x,.4,.7)); c=mix(c,L(vec3(132.,128.,106.)),R01(n2.y,.62,.8)*.6); gH=n2.z*.006; gHs=1.; gRough=.88; return c; }
+  if(kd==24&&vB.y>49.5){ // asphalt of a busy city road: dark, with broad worn and mended patches and a fine grain
+    float px=max(fwidth(vP.x),fwidth(vP.y)); vec4 a=texture(uNz,vP.xy*.019+.2), b=texture(uNz,vP.xy*.11+.6); c*=mix(.86,1.16,R01(a.x*.6+b.y*.4,.34,.66)); c=mix(c,c*.74,R01(a.w*.6+b.z*.4,.56,.64)*.55); c*=mix(1.,.84+.32*n2.z,1.-R01(px,.03,.3)); gRough=.84; return c; }
   if(kd==24&&vB.y>41.5) return arcade(c,N,vQ,n0,n1,n2,st,r);
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }

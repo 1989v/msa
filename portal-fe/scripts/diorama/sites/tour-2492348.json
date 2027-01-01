@@ -7859,8 +7859,8 @@
  "river_to": 900,
  "pondtone": [
   0.1,
-  0.4,
-  0.7
+  0.25,
+  0.27
  ],
  "level": true,
  "openwater": [
