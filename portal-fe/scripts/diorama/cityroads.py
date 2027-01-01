@@ -22,9 +22,9 @@ def lie(lines):
 def strip(g,L,z,a,b,o,h,mat,up=.022,step=14.):
     """painted line between two lengths a and b of a line, o metres to its left"""
     n=max(2,int((b-a)/step)+2); S=np.linspace(a,b,n); p=np.array([L.interpolate(s).coords[0] for s in S]); q=np.array([L.interpolate(min(s+.5,L.length)).coords[0] for s in S])-np.array([L.interpolate(max(s-.5,0)).coords[0] for s in S]); q/=np.maximum(np.hypot(*q.T),1e-6)[:,None]; m=np.c_[-q[:,1],q[:,0]]; l,r=p+m*(o+h),p+m*(o-h); V=np.r_[np.c_[r,z(r)+up],np.c_[l,z(l)+up]]; g.add(V,[[i,i+1,i+1+n,i+n] for i in range(n-1)],None,I[mat],.5)
-def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
-    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road"""
-    box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in without]) if len(without) else Polygon()
+def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=()):
+    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb"""
+    box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in [*without,*decks]]) if len(without)+len(decks) else Polygon(); rim=unary_union([Polygon(p).exterior for p in decks]).buffer(.4) if len(decks) else None
     R=unary_union([l.buffer(w[0]/2,cap_style=1 if w[2]!='main' else 1) for l,w in zip(G,lines)]).buffer(2.2).buffer(-2.2).intersection(box_).difference(off); R=[p for p in(R.geoms if hasattr(R,'geoms') else [R]) if p.area>60]; R=[Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>14]).simplify(.12) for p in R]; whole=unary_union(R)
     Z_=[LineString(a) for a in across]; stop=unary_union([a.buffer(3.4,cap_style=2) for a in Z_]) if Z_ else Polygon()
     def turn(l,s): a,b=np.array(l.interpolate(max(s-1,0)).coords[0]),np.array(l.interpolate(min(s+1,l.length)).coords[0]); d=b-a; return d/max(np.hypot(*d),1e-6)
@@ -37,14 +37,21 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
     def make(lite):
         S=H.Scene(); g=S.g('road'); m=S.g('marks')
         for p in R:
-            sheet(g,p,lambda P:z(P),'asphalt',26. if lite else 13.,edge=14. if lite else 7.)
+            sheet(g,p,lambda P:z(P),mat,26. if lite else 13.,edge=14. if lite else 7.)
             for r in [p.exterior,*p.interiors]:
-                q=ccw(cut(Polygon(r).simplify(.25 if lite else .1),16. if lite else 7.)); q=q if r is not p.exterior else q[::-1]; q=np.r_[q,q[:1]]; h=z(q); kerb(g,q,h-.5,h+.14,.24,'granite')
+                q=ccw(cut(Polygon(r).simplify(.25 if lite else .1),16. if lite else 7.)); q=q if r is not p.exterior else q[::-1]; q=np.r_[q,q[:1]]; h=z(q)
+                if rim is None: kerb(g,q,h-.5,h+.14,.24,'granite')
+                else:
+                    on=[not rim.contains(Point(*(a+b)/2)) for a,b in zip(q[:-1],q[1:])]; i=0
+                    while i<len(on):
+                        j=i
+                        while j<len(on) and on[j]==on[i]: j+=1
+                        on[i] and kerb(g,q[i:j+1],h[i:j+1]-.5,h[i:j+1]+.14,.24,'granite'); i=j
                 if r is not p.exterior and Polygon(r).area<900: I_=Polygon(r).buffer(-.2); I_=max(I_.geoms,key=lambda a:a.area) if hasattr(I_,'geoms') else I_; (I_.area>4) and sheet(g,I_,lambda P:z(P)+.12,'paleslab',26. if lite else 13.)
         for i,(l,w) in enumerate(zip(G,lines)):
             W,n,kind=w[:3]; o0=W/2-.35; st=8.
             rows=[(-o0,'cleanwhite',0)]+([(o0,'boomyellow' if kind=='main' else 'cleanwhite',0)] if kind!='side' or n>1 else [])+[(W/2-k*W/n,'cleanwhite',1) for k in range(1,n) if kind!='two' or 2*k!=n]+([(-.14,'boomyellow',0),(.14,'boomyellow',0)] if kind=='two' else [])
-            for o,mat,dash in rows:
+            for o,ink,dash in rows:
                 if lite and dash: continue
                 s=2.; run=None; A=[]
                 while s<l.length-1:
@@ -54,7 +61,7 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
                     elif run is not None: A.append((run,s-st/2)); run=None
                     s+=st
                 if run is not None: A.append((run,l.length))
-                for a,b in A: b>a+.5 and strip(m,l,z,a,b,o,.075 if dash else .09,mat,step=24. if lite else 14.)
+                for a,b in A: b>a+.5 and strip(m,l,z,a,b,o,(.075 if dash else .09)*paint,ink,step=24. if lite else 14.)
             if kind!='bus' and not lite:          # stop lines before the crossings
                 for s in np.arange(3.,l.length-3,1.):
                     if not stop.contains(l.interpolate(s)) and stop.contains(l.interpolate(s+1.)): strip(m,l,z,s-.9,s-.3,0.,W/2-.6,'cleanwhite')
@@ -73,12 +80,12 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
                 a,b=c-d*2.1,c+d*2.1; t.add(np.array([(*a,h[i]+.35),(*b,h[i]+.35),(*b,h[i]+2.3),(*a,h[i]+2.3)]),[[0,1,2,3],[3,2,1,0]],None,I['clearpane'],.5); box(t,(*(c+o*.45),h[i]+.42),(1.7,.38,.07),np.arctan2(d[1],d[0]),I['deckwood'],rnd=.5)
         return S
     return make(False),None,[]
-def underpass(axis,half,fall,top,rise=None):
+def underpass(axis,half,fall,top,rise=None,mat='asphalt'):
     """road that goes down between white walls to a portal. axis: where the fall begins and the middle of the portal; half: half the width; fall: depth of the road at the portal under the start; top: height of the ground beside both ends"""
     a,b=np.array(axis[0],float),np.array(axis[1],float); L=np.hypot(*(b-a)); d=(b-a)/L; n=np.array([-d[1],d[0]]); w=lambda u:u*u*(3-2*u); zr=lambda s:top[0]-fall*(.55*(s/L)+.45*w(np.clip(s/L,0,1))); zt=lambda s:top[0]+(top[1]-top[0])*s/L
     def make(lite):
         S=H.Scene(); g=S.g('ramp'); k=7 if lite else 19; s=np.linspace(0,L,k); P=lambda o,z:np.c_[a+d*s[:,None]+n*o,np.broadcast_to(z,k)]
-        G=np.array([P(o,zr(s)) for o in np.linspace(-half,half,3 if lite else 7)]); grid(g,G,I['asphalt'],uv=G[:,:,:2]-np.round(a/16)*16,smooth=True,rnd=.5,flip=True)
+        G=np.array([P(o,zr(s)) for o in np.linspace(-half,half,3 if lite else 7)]); grid(g,G,I[mat],uv=G[:,:,:2]-np.round(a/16)*16,smooth=True,rnd=.5,flip=True)
         l=LineString([a,b]); z=lambda P:zr((np.asarray(P)[:,:2]-a)@d)
         for o in(-half+.5,-.55,.55,half-.5): strip(g,l,z,0.,L,o,.09,'cleanwhite')
         if not lite: [strip(g,l,z,v,v+3.,o,.075,'cleanwhite') for o in(-half/2,half/2) for v in np.arange(3.,L-4,8.)]
@@ -89,7 +96,7 @@ def underpass(axis,half,fall,top,rise=None):
             tube(g,np.c_[q,hi+.42],.04,'sheetgrey',5); [bar(g,(*p,h),(*p,h+.42),.05,'sheetgrey') for p,h in zip(q,hi)]
             m=int(L/3.2); u=np.linspace(0,L,m+1)[1:]; f=a+d*u[:,None]+n*o*(half-.01); [zt(x)-zr(x)>.7 and quad(g,[(*(y-d*.03),zr(x)),(*(y+d*.03),zr(x)),(*(y+d*.03),zt(x)+.85),(*(y-d*.03),zt(x)+.85)],'seamgrey') for x,y in zip(u,f)]
         e=zr(L); W=np.array([[-n[0],-d[0],0,b[0]],[-n[1],-d[1],0,b[1]],[0,0,1,0],[0,0,0,1]]); X=lambda x,y,z:(b+n*x+d*y).tolist()+[z]
-        for x0,x1 in((-half,-.5),(.5,half)): quad(g,[X(x0,3.,e-.2),X(x1,3.,e-.2),X(x1,3.,e+4.5),X(x0,3.,e+4.5)],'inkmetal'); quad(g,[X(x0,0,e),X(x1,0,e),X(x1,3.,e),X(x0,3.,e)],'asphalt'); quad(g,[X(x0,0,e+4.5),X(x1,0,e+4.5),X(x1,3.,e+4.5),X(x0,3.,e+4.5)],'concrete'); lite or quad(g,[X(x0+.9,.6,e+4.44),X(x1-.9,.6,e+4.44),X(x1-.9,.8,e+4.44),X(x0+.9,.8,e+4.44)],'ledline')
+        for x0,x1 in((-half,-.5),(.5,half)): quad(g,[X(x0,3.,e-.2),X(x1,3.,e-.2),X(x1,3.,e+4.5),X(x0,3.,e+4.5)],'inkmetal'); quad(g,[X(x0,0,e),X(x1,0,e),X(x1,3.,e),X(x0,3.,e)],mat); quad(g,[X(x0,0,e+4.5),X(x1,0,e+4.5),X(x1,3.,e+4.5),X(x0,3.,e+4.5)],'concrete'); lite or quad(g,[X(x0+.9,.6,e+4.44),X(x1-.9,.6,e+4.44),X(x1-.9,.8,e+4.44),X(x0+.9,.8,e+4.44)],'ledline')
         quad(g,[X(-half,-.02,e+4.5),X(half,-.02,e+4.5),X(half,-.02,top[1]+1.),X(-half,-.02,top[1]+1.)],'panelwhite'); along(g,[X(half+.2,.15,0)[:2],X(-half-.2,.15,0)[:2]],[top[1]-.4]*2,[top[1]+1.]*2,.4,'panelwhite',cap='cleanwhite',ch=.06); quad(g,[X(-.5,0,e),X(.5,0,e),X(.5,0,e+4.5),X(-.5,0,e+4.5)],'concrete')
         return S
     return make(True),make(False),[]
