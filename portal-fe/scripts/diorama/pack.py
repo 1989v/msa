@@ -8,7 +8,7 @@ SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC
 METRIC|={'redwoodbark','redwoodspray','plazastone','darkgranite','domeglass','whiteglass','palmblade','redblade','falls','spray','colonnade','mossrock','turftuff','tuffbed','lavastone','whitesett','tansett','redpave','charbrick','redwoodbark','flakebark','litter','seongdol','jeondol','yeojang'}
 METRIC|={'ribbons','netting','paveblock','whitenet','moor','brake','blackpine','tideconcrete','aquaglass','greenglass','smokeglass','surffroth','whitewalk','tealdeck'}
 METRIC|={'deepglass','crownglass','resortpool','frostglass','burntbrick','iceglass','azureglass','stormglass','breaker','tidestone','bayglass','coatedglass','umberbrick'}
-METRIC|={'longgranite','duskglass'}
+METRIC|={'longgranite','duskglass','courtpave'}
 SC.update(tilev=SC['tile'],tilecv=SC['tilec'],roofpatv=SC['roofpat'])
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0

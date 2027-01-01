@@ -13,7 +13,7 @@ pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 E4=np.eye(4); LOW,MID,PROM,WATER=-4.5,-3.55,-5.2,-5.92     # lower court, bank under the ivy wall, walk beside the pond, water
 RIGHT=np.array([(-38.6,-86.4),(-31.3,-76.7),(-26.6,-70.6),(-12.9,-59.1),(-7.7,-57.2),(7.5,-52.1)]); LEFT=np.array([(-49.,-81.8),(-42.8,-70.4),(-33.2,-60.8),(-19.8,-51.9),(-12.2,-47.9),(3.4,-40.9)]); LEVEL=(-4.5,-3.,-3.,-1.5,-1.5,0.)   # the two edges of the stair at the foot and head of its three flights
 IVY=[(-43.6,-102.9),(-41.6,-94.),*map(tuple,RIGHT),(67.8,-46.5),(67.8,-52.5)]; IVYTOP=[-3.45,-3.45,-3.45,-1.95,-1.95,-.45,-.45,1.05,1.05,1.05]
-CURVE=[(-37.,-108.),(-33.6,-98.),(-29.5,-89.5),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(53.,-62.8),(51.,-77.3)]
+CURVE=[(-31.,-124.),(-33.6,-115.),(-33.9,-106.),(-32.2,-97.5),(-28.9,-89.6),(-24.9,-83.2),(-13.7,-73.4),(-1.8,-66.6),(10.4,-63.1),(22.8,-60.7),(33.8,-60.4),(44.1,-61.),(53.,-62.8),(51.,-77.3)]
 QUAY=[(51.,-77.3),(59.2,-79.4),(65.3,-82.4),(66.9,-81.4),(79.5,-94.8),(87.3,-90.9),(94.9,-86.4),(103.,-82.)]
 ROOF=[(72.,-55.5),(68.5,-60.8),(89.,-82.2),(98.3,-75.),(152.,-49.)]
 TEABOX=[(5.,-71.2,24.,-63.9),(28.,-70.6,47.,-63.9)]         # low stone beds beside the walk
@@ -45,7 +45,7 @@ def lamp(S,name,h,w,foot):
     for s in(-1,1):
         for a in(0,1):   # four corner posts with a sunk strip between each pair
             box(m,(s*w*.34,(a*2-1)*w*.34,(z0+z1)/2),(w*.30,w*.30,z1-z0),0,I['sheetgrey'],rnd=.55)
-        box(m,(0,s*w*.30,(z0+z1)/2),(w*.40,w*.16,z1-z0),0,I['tubegrey'],rnd=.3); box(m,(s*w*.30,0,(z0+z1)/2),(w*.16,w*.40,z1-z0),0,I['tubegrey'],rnd=.3)
+        box(m,(0,s*w*.36,(z0+z1)/2),(w*.40,w*.16,z1-z0),0,I['sheetgrey'],rnd=.3); box(m,(s*w*.36,0,(z0+z1)/2),(w*.16,w*.40,z1-z0),0,I['sheetgrey'],rnd=.3)
     box(m,(0,0,z1+.04),(w*1.06,w*1.06,.08),0,I['tubegrey'],rnd=.5); hh=h*.955; box(m,(0,0,(z1+hh)/2),(w*.94,w*.94,hh-z1-.08),0,I['whiteglass'],rnd=.5)
     for sx in(-1,1):
         for sy in(-1,1): box(m,(sx*w*.49,sy*w*.49,(z1+hh)/2),(.05,.05,hh-z1),0,I['tubegrey'],rnd=.5)
@@ -57,19 +57,22 @@ def flight(g,a0,b0,a1,b1,z0,z1,n,lite,mat='oldgranite'):
     """steps between two edges that need not run parallel: a on the left, b on the right, foot first"""
     a0,b0,a1,b1=(np.asarray(v,float) for v in(a0,b0,a1,b1)); P=lambda t,z:(np.r_[a0+(a1-a0)*t,z],np.r_[b0+(b1-b0)*t,z]); W=np.linalg.norm(b0-a0); D=np.linalg.norm((a1+b1-a0-b0)/2)
     for i in range(n):
-        za,zb=z0+(z1-z0)*i/n,z0+(z1-z0)*(i+1)/n; t,u=i/n,(i+1)/n; l,r=P(t,za); l2,r2=P(t,zb); l3,r3=P(u,zb); g.add(np.array([l,r,r2,l2]),[[0,1,2,3]],[[(0,.06),(W,.06),(W,.06+zb-za),(0,.06+zb-za)]],I[mat],.25); g.add(np.array([l2,r2,r3,l3]),[[0,1,2,3]],[[(0,D*t),(W,D*t),(W,D*u),(0,D*u)]],I['plazastone'],.5)
+        za,zb=z0+(z1-z0)*i/n,z0+(z1-z0)*(i+1)/n; t,u=i/n,(i+1)/n; l,r=P(t,za); l2,r2=P(t,zb); l3,r3=P(u,zb); g.add(np.array([l,r,r2,l2]),[[0,1,2,3]],[[(0,.06),(W,.06),(W,.06+zb-za),(0,.06+zb-za)]],I[mat],.25); g.add(np.array([l2,r2,r3,l3]),[[0,1,2,3]],[[(0,D*t),(W,D*t),(W,D*u),(0,D*u)]],I['courtpave'],.5)
+def turn(m,prof,n,mat,c=(0,0,0),rnd=.5):
+    """turned body with as many sides as asked for; prof from the outside foot up and over"""
+    a=np.linspace(0,2*np.pi,n+1); grid(m,np.array([[(c[0]+r*np.cos(t),c[1]+r*np.sin(t),c[2]+z) for r,z in prof] for t in a]),I[mat],smooth=True,rnd=rnd,flip=True)
 def bowls(S):
     """flower bowl of pale concrete, heaped with pansies in the warm months"""
     from sights import tuft
-    R=np.random.default_rng(9); m=M(); lathe(m,[(.30,0),(.36,.05),(.62,.26),(.74,.44),(.76,.50),(.70,.50),(.66,.44)],20,I['cleanwhite'],cap=False); lathe(m,[(.66,.45),(.01,.52)],14,I['duff'],cap=False); S.lib['courtbowl']=('m',m)
+    R=np.random.default_rng(9); m=M(); turn(m,[(.26,0),(.34,.03),(.52,.14),(.66,.30),(.735,.45),(.745,.50),(.70,.505),(.66,.46)],28,'cleanwhite'); turn(m,[(.68,.45),(.35,.53),(.01,.56)],20,'duff'); S.lib['courtbowl']=('m',m)
     for k,mat in enumerate(('bloomv','bloomp')):
         m=M()
-        for _ in range(60): r=.66*R.random()**.5; a=R.random()*6.283; tuft(m,(r*np.cos(a),r*np.sin(a),.52+.16*(1-(r/.68)**2)),.10,mat if R.random()<.68 else 'leaf2',R)
+        for j in range(190): r=.68*R.random()**.5; a=R.random()*6.283; tuft(m,(r*np.cos(a),r*np.sin(a),.50+.17*(1-(r/.70)**2)+(.03 if j%3 else 0)),.062 if j%3 else .075,mat if j%3 else 'leaf2',R)
         S.lib[f'pansy{k}']=('m',m)
 def _stairs(lite):
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(12)
     for k in range(0,6,2): flight(g,LEFT[k],RIGHT[k],LEFT[k+1],RIGHT[k+1],LEVEL[k],LEVEL[k+1],10,lite)
-    for k in(1,3): deck(g,np.array([LEFT[k],RIGHT[k],RIGHT[k+1],LEFT[k+1]]),LEVEL[k]-.1,LEVEL[k],'plazastone')
+    for k in(1,3): deck(g,np.array([LEFT[k],RIGHT[k],RIGHT[k+1],LEFT[k+1]]),LEVEL[k]-.1,LEVEL[k],'courtpave')
     along(g,[tuple(p) for p in LEFT[::-1]],[LOW-.3]*6,[z+.02 for z in LEVEL[::-1]],.35,WALL,None)
     along(g,[tuple(p) for p in LEFT[2:][::-1]],[z-.1 for z in LEVEL[2:][::-1]],[z+.55 for z in LEVEL[2:][::-1]],.45,WALL)        # kerb of the beds on the left of the upper flights
     IN=[np.r_[p+(q-p)/np.linalg.norm(q-p)*.12,z] for p,q,z in zip(RIGHT,LEFT,LEVEL)]; handrail(g,IN,lite,.85,2.2)
@@ -83,19 +86,20 @@ def _stairs(lite):
     for x,y,z in STAIRLAMPS: S.put('stairlamp',T((x,y,z),rz=np.radians(66)))
     # ramp beside a dark wall, a narrow stair on the other side of it
     (ax,ay),(bx,by)=DARK; u=np.array([bx-ax,by-ay]); L=np.hypot(*u); u/=L; n=np.array([-u[1],u[0]]); a=np.array([ax,ay]); at=lambda s,o,z:np.r_[a+u*s+n*o,z]
-    g.add(np.array([at(0,7.2,LOW),at(0,.0,LOW),at(L,.0,-3.),at(L,7.2,-3.)]),[[0,1,2,3]],[[(0,0),(7,0),(7,L),(0,L)]],I['plazastone'],.5); along(g,[tuple(at(L,7.5,0)[:2]),tuple(at(0,7.5,0)[:2])],[LOW-.4]*2,[-2.6,-4.1],.35,WALL)
+    g.add(np.array([at(0,7.2,LOW),at(0,.0,LOW),at(L,.0,-3.),at(L,7.2,-3.)]),[[0,1,2,3]],[[(0,0),(7,0),(7,L),(0,L)]],I['courtpave'],.5); along(g,[tuple(at(L,7.5,0)[:2]),tuple(at(0,7.5,0)[:2])],[LOW-.4]*2,[-2.6,-4.1],.35,WALL)
     along(g,[tuple(at(0,-.55,0)[:2]),tuple(at(L,-.55,0)[:2])],LOW-.3,-1.35,.55,'darkgranite','darkgranite',over=.02,ch=.06)
     handrail(g,[at(.3,3.6,LOW),at(L-.3,3.6,-3.)],lite,.9,.62,double=True); lite or tube(g,[at(.6,.10,LOW+.9),at(L-.5,.10,-3.+.9)],.03,STEEL,6)
-    for i in range(3): s=5.+i*9.; flight(g,at(s,-.55,0)[:2],at(s,-3.2,0)[:2],at(s+1.6,-.55,0)[:2],at(s+1.6,-3.2,0)[:2],LOW+.5*i,LOW+.5*(i+1),4,lite); t=s+1.6; e=L if i==2 else s+9.; z=LOW+.5*(i+1); g.add(np.array([at(t,-.55,z),at(t,-3.2,z),at(e,-3.2,z),at(e,-.55,z)]),[[0,1,2,3]],[[(0,0),(2.6,0),(2.6,e-t),(0,e-t)]],I['plazastone'],.5)
+    for i in range(3): s=5.+i*9.; flight(g,at(s,-.55,0)[:2],at(s,-3.2,0)[:2],at(s+1.6,-.55,0)[:2],at(s+1.6,-3.2,0)[:2],LOW+.5*i,LOW+.5*(i+1),4,lite); t=s+1.6; e=L if i==2 else s+9.; z=LOW+.5*(i+1); g.add(np.array([at(t,-.55,z),at(t,-3.2,z),at(e,-3.2,z),at(e,-.55,z)]),[[0,1,2,3]],[[(0,0),(2.6,0),(2.6,e-t),(0,e-t)]],I['courtpave'],.5)
     # four walls of split granite stepping up behind the landing
-    for i in range(4): y=-46.+1.25*i; z0,z1=-3.1+1.1*i,-3.+1.1*(i+1); along(g,[(-75.,y),(-27.,y)],z0,z1,.35,WALL); sheet(g,-75.,-27.,y+.3,y+1.3,z1-.02,'duff' if i%2 else 'plazastone')
+    for i in range(4): y=-46.+1.25*i; z0,z1=-3.1+1.1*i,-3.+1.1*(i+1); along(g,[(-75.,y),(-27.,y)],z0,z1,.35,WALL); sheet(g,-75.,-27.,y+.3,y+1.3,z1-.02,'duff' if i%2 else 'courtpave')
     for x,o in((-75.,-1),(-27.,1)): flank(g,x,-46.,-40.5,-3.1,1.4,o)
     along(g,[(-27.,-41.),(-75.,-41.)],-.3,1.4,.4,WALL)
     # beds: their retaining walls, tubs of bamboo on the landing
     for P,z0,z1 in BEDWALLS: along(g,P,z0,z1,.40,WALL)
+    bamboo(S,lite); k_=1 if lite else 2; RB=np.random.default_rng(78); [S.put(f'tubbamboo{i%k_}',T((x,y,z),rz=a)) for i,(x,y,z,a) in enumerate([(-37.6,-63.6,-2.,.78),(-35.,-61.2,-2.,.78),(-44.4,-52.,-2.,.1),(-49.,-52.4,-2.,.1)]+[(x,-42.6-.9*(i%2)+(x+27)*.02,.42,RB.random()*6) for i,x in enumerate(np.arange(-25.5,-4.,1.9))])]
     for x,y,a in((-37.6,-63.6,.78),(-35.,-61.2,.78),(-44.4,-52.,.1),(-49.,-52.4,.1)): box(g,(0,0,.5),(3.,1.5,1.),0,I['bark'],rnd=.5,T=T((x,y,-3.),rz=a))
     return S
-BEDWALLS=[([(-44.4,-72.),(-49.8,-82.8),(-57.6,-104.6),(-61.8,-104.6)],LOW-.2,-2.55),([(-20.,-52.6),(-33.6,-61.4),(-34.6,-50.),(-27.,-46.)],-3.2,-1.7)]
+BEDWALLS=[([(-44.4,-72.),(-49.8,-82.8),(-57.6,-104.6),(-61.8,-104.6)],LOW-.2,-2.55),([(-20.,-52.6),(-33.6,-61.4),(-34.6,-50.),(-27.,-46.)],-3.2,-1.7),([(3.4,-40.7),(-12.3,-47.6),(-19.9,-51.6),(-19.9,-46.05),(-27.,-46.05)],[-.1,-1.6,-1.9,-1.9,-1.9],.50)]
 def stairs(): return _stairs(True),_stairs(False),[pt('broadstair',-38.,-80.,-3.2),pt('stairlamps',-57.,-92.9,4.2)]
 # ---------------------------------------------------------------- banks over the pond and the tea house
 def creeper(S,g,P,z0,z1,lite,R,cover=.62,step=.52,tag='bankivy'):
@@ -122,21 +126,32 @@ def _bank(lite):
     Q=P[::-1]; along(g,Q,foot[::-1],low[::-1],.55,'seongdol',None); along(g,Q,low[::-1],top[::-1],.45,WALL,over=.04)
     creeper(S,g,Q[2:-2],MID,low[2:-2][::-1]*0+np.array(low[::-1][2:-2])+.55,lite,R,.66)
     C=np.array(CURVE); along(g,C[:-1][::-1],PROM-.25,MID+.05,.45,WALL,over=.05,ch=.12); along(g,[C[-1],C[-2]],PROM-.3,MID+.05,.45,WALL,over=.05,ch=.12)
-    creeper(S,g,C[1:8][::-1],PROM,MID-.1,lite,R,.20)
-    along(g,[(-43.6,-103.2),(-37.,-108.)],LOW-.3,MID+.02,.4,WALL)
+    creeper(S,g,C[1:10][::-1],PROM,MID-.1,lite,R,.20)
+    along(g,[(-43.6,-103.2),(-37.5,-114.),(-31.3,-124.2)],LOW-.3,MID+.02,.4,WALL)
     Y=np.array(QUAY); along(g,Y,WATER-1.,MID+.06,.5,'darkgranite','oldgranite',over=.06,ch=.12); creeper(S,g,Y,MID-.9,MID+.25,lite,R,.55)
     for x0,y0,x1,y1 in TEABOX:
         along(g,[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],PROM-.15,PROM+.38,.34,'longgranite',over=.02,ch=.08)
     bench(S,lite)
     if not lite:
         D=np.cumsum(np.r_[0,np.linalg.norm(np.diff(C,axis=0),axis=1)]); pos=lambda s:np.array([np.interp(s,D,C[:,i]) for i in(0,1)])
-        for s in(23.,28.5,34.,39.5,45.,50.5,92.,104.): p,q=pos(s-.5),pos(s+.5); u=(q-p)/np.linalg.norm(q-p); m=np.array([u[1],-u[0]]); c=pos(s)+m*.85; S.put('quaybench',T((*c,PROM+.02),rz=np.arctan2(u[1],u[0])))
+        for s in(30.,35.5,41.,46.5,52.,57.5,99.,111.): p,q=pos(s-.5),pos(s+.5); u=(q-p)/np.linalg.norm(q-p); m=np.array([u[1],-u[0]]); c=pos(s)+m*.85; S.put('quaybench',T((*c,PROM+.02),rz=np.arctan2(u[1],u[0])))
     # steps from the bank up to the court beside the tea house, and from the lower court on to the bank
     flight(g,(55.4,-52.4),(55.4,-56.6),(67.4,-52.4),(67.4,-56.6),MID,0.,23,lite); along(g,[(68.,-56.9),(55.4,-56.9)],[MID-.2]*2,[1.,MID+1.],.3,WALL); handrail(g,[(55.4,-52.7,MID+.1),(67.4,-52.7,.05)],lite,.9,1.5)
-    _teahouse(S,g,lite,R); return S
+    for p,q in(((67.9,-52.3),(67.9,-57.)),((67.9,-57.),(72.1,-55.4))): W,L=side(p,q); face(g,W,0,L,MID-.2,.03,0.,WALL)
+    sheetpoly(g,[(67.7,-52.3),(67.7,-57.),(68.6,-60.7),(72.2,-55.4)],.045,'courtpave'); _kerb(S,g,lite,R); _teahouse(S,g,lite,R); return S
+def sheetpoly(g,P,z,mat): deck(g,np.array(P),z-.04,z,mat)
+def _kerb(S,g,lite,R):
+    """pale kerb round the water with a broad low step on the north side, dry stone round the island, bowls of flowers along the south bank"""
+    P=np.array(POND); along(g,P,WATER-.5,PROM+.06,.52,'longgranite','seamgrey',over=.07,ch=.11); Q=np.array(ISLE); along(g,np.r_[Q,Q[:1]],WATER-.5,PROM+.10,.45,'darkgranite',None); along(g,np.r_[Q,Q[:1]]+0,PROM+.08,PROM+.16,.40,'pierstone','pierstone',over=.03,ch=.10)
+    if 'courtbowl' not in S.lib: bowls(S)
+    for k,(x,y) in enumerate(SOUTHBOWLS): S.put('courtbowl',T((x,y,PROM+.05))); lite or S.put(f'pansy{k%2}',T((x,y,PROM+.05),rz=k*1.3))
+from shapely.geometry import LineString as _LS
+POND=[(87.2,-90.9),(92.,-109.),(96.9,-116.),(99.9,-122.7),(101.3,-128.4),(101.4,-134.7),(97.8,-140.6),(88.1,-151.7),(82.2,-155.8),(72.9,-157.6),(57.5,-159.3),(51.6,-159.9),(42.6,-159.3),(22.7,-153.7),(6.2,-147.9),(-4.4,-142.5),(-13.2,-136.2),(-22.3,-126.5),(-27.,-117.5),(-28.1,-109.8),(-27.,-103.4),(-25.8,-99.4),(-21.9,-93.),(-15.,-86.9),(-5.3,-81.5),(1.7,-79.1),(11.5,-77.),(22.7,-75.8),(33.9,-75.8),(51.,-77.3)]
+ISLE=[(28.5,-137.2),(29.3,-139.8),(31.1,-142.2),(32.7,-143.6),(38.6,-146.5),(43.0,-154.2),(45.4,-156.4),(50.1,-156.4),(57.8,-155.7),(72.8,-153.3),(77.6,-152.0),(78.8,-150.9),(80.1,-148.0),(79.7,-144.6),(78.9,-141.7),(78.5,-141.4),(73.4,-139.5),(64.0,-139.0),(60.7,-139.5),(59.9,-139.4),(55.7,-137.6),(39.7,-128.4),(37.1,-127.8),(34.4,-128.2),(31.7,-129.6),(29.8,-131.7),(28.7,-134.1)]
+SOUTHBOWLS=[tuple(_LS(POND).parallel_offset(1.3,'left').interpolate(s).coords[0]) for s in np.arange(118.,214.,2.84)]
 def _teahouse(S,g,lite,R):
     """low glazed room under a broad slab that carries the edge of the court, its terrace on a dark stone quay"""
-    K=np.array(ROOF); z1,z0=.06,-1.05; V=np.c_[K,np.full(5,z1)]; o,_=tri(K); up=lambda f:f if np.cross(K[f[1]]-K[f[0]],K[f[2]]-K[f[0]])>0 else f[::-1]; g.add(V,[[int(i) for i in up(f)] for f in o],[[tuple(K[int(i)]) for i in up(f)] for f in o],I['plazastone'],.5); g.add(np.c_[K,np.full(5,z0)],[[int(i) for i in up(f)[::-1]] for f in o],None,I['sheetgrey'],.5)
+    K=np.array(ROOF); z1,z0=.06,-1.05; V=np.c_[K,np.full(5,z1)]; o,_=tri(K); up=lambda f:f if np.cross(K[f[1]]-K[f[0]],K[f[2]]-K[f[0]])>0 else f[::-1]; g.add(V,[[int(i) for i in up(f)] for f in o],[[tuple(K[int(i)]) for i in up(f)] for f in o],I['courtpave'],.5); g.add(np.c_[K,np.full(5,z0)],[[int(i) for i in up(f)[::-1]] for f in o],None,I['sheetgrey'],.5)
     for p,q in zip(K[:-1],K[1:]): W,L=side(p,q); face(g,W,0,L,z0,z1,0.,WALL); bump(g,W,0,L,z0-.02,z0+.10,.05,'sheetgrey'); bump(g,W,0,L,z1-.06,z1+.06,.06,'seamgrey')
     in_=lambda p,q,d:(lambda a,b,n:(a+n*d,b+n*d))(np.array(p),np.array(q),np.array([-(q[1]-p[1]),q[0]-p[0]])/np.hypot(q[0]-p[0],q[1]-p[1]))
     A,B,C=np.array((75.,-56.5)),np.array((94.2,-76.2)),np.array((150.,-49.9))
@@ -156,16 +171,25 @@ def _teahouse(S,g,lite,R):
         for b in np.arange(-.6,5.7,.42): box(g,(0,0,2.96),(21.4,.07,.12),0,I['bark'],rnd=.6,T=T(pos(10.,b,z1),rz=np.arctan2(u[1],u[0])))
         for _ in range(46): S.put(f'eaveshrub{R.integers(2)}',T(pos(R.uniform(0,20),R.uniform(-.4,5.4),z1+3.05),rz=R.random()*6.28,s=(1.2,1.2,.55)))
 def bank(): return _bank(True),_bank(False),[pt('ivybank',24.,-50.8,-1.8),pt('teahouse',79.5,-72.6,-.5)]
+def bamboo(S,lite):
+    """clump of thin yellow-green canes with feathery leaves, as grown in tubs"""
+    from cheongnam import tuft
+    for k in range(1 if lite else 2):
+        R=np.random.default_rng(60+k); m=M()
+        for _ in range(7 if lite else 15):
+            x,y=R.uniform(-.7,.7),R.uniform(-.32,.32); h=R.uniform(2.6,4.7); a=R.random()*6.28; l=R.uniform(.15,.55); C=np.array([(x+np.cos(a)*l*u**2,y+np.sin(a)*l*u**2,h*u) for u in(0,.35,.7,1.)]); tube(m,C,np.array([.016,.014,.011,.004]),'culm',4,cap=False)
+            for u in np.linspace(.28,1.,5 if lite else 17): c=np.array([np.interp(u,(0,.35,.7,1.),C[:,i]) for i in range(3)]); [tuft(m,c+R.normal(size=3)*[.13,.13,.07],.24 if lite else .135,'sprig' if R.random()<.7 else 'boxsprig',R) for _ in range(2)]
+        S.lib[f'tubbamboo{k}']=('m',m)
 # ---------------------------------------------------------------- the upper court
 def _court(lite):
     """paving of long grey runs, lamps, the low walls of the children's wing and the row of tubs and sunshades below the great wall"""
     S=H.Scene(); g=S.g('b'); R=np.random.default_rng(31); z=.045
-    for x0,x1,y0,y1 in((-.4,300.,-40.5,-.0),(8.9,70.,0.,37.9),(-60.,-.4,-40.5,-31.)): g.add(np.array([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)]),[[0,1,2,3]],[[((x0-c)*.9,y0),((x1-c)*.9,y0),((x1-c)*.9,y1),((x0-c)*.9,y1)] for c in[(x0+x1)/2]],I['plazastone'],.5)
+    for x0,x1,y0,y1 in((-.4,300.,-40.5,-.0),(8.9,70.,0.,37.9),(-60.,-.4,-40.5,-31.)): g.add(np.array([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)]),[[0,1,2,3]],[[((x0-c)*.9,y0),((x1-c)*.9,y0),((x1-c)*.9,y1),((x0-c)*.9,y1)] for c in[(x0+x1)/2]],I['courtpave'],.5)
     if not lite:
-        for _ in range(1500):
-            x=R.uniform(0,262); y=-.62*R.integers(1,64); w=.833*R.integers(2,10); m=('oldgranite','granite','oldgranite','pierstone')[R.integers(4)]; c=np.round(x); g.add(np.array([(x,y-.60,z+.008),(x+w,y-.60,z+.008),(x+w,y,z+.008),(x,y,z+.008)]),[[0,1,2,3]],[[(.02,.01),(w*.9,.01),(w*.9,.60),(.02,.60)]],I[m],R.uniform(.2,.8))
-        for _ in range(420):
-            x=R.uniform(9.2,60); y=.62*R.integers(0,60); w=.833*R.integers(2,9); m=('oldgranite','granite')[R.integers(2)]
+        for _ in range(2600):
+            x=R.uniform(0,262); y=-.62*R.integers(1,64); w=.833*R.integers(1,7); m='oldgranite' if R.random()<.84 else 'darkgranite'; c=np.round(x); g.add(np.array([(x,y-.60,z+.008),(x+w,y-.60,z+.008),(x+w,y,z+.008),(x,y,z+.008)]),[[0,1,2,3]],[[(.02,.01),(w*.9,.01),(w*.9,.60),(.02,.60)]],I[m],R.uniform(.2,.8))
+        for _ in range(560):
+            x=R.uniform(9.2,60); y=.62*R.integers(0,60); w=.833*R.integers(1,7); m='oldgranite' if R.random()<.84 else 'darkgranite'
             if np.hypot(x+w-77.4,y-33.3)<31.5 or y>37. or x<24. and y>35.: continue
             g.add(np.array([(x,y,z+.008),(x+w,y,z+.008),(x+w,y+.60,z+.008),(x,y+.60,z+.008)]),[[0,1,2,3]],[[(.02,.01),(w*.9,.01),(w*.9,.60),(.02,.60)]],I[m],R.uniform(.2,.8))
     lamp(S,'courtlamp',15.6,1.06,.55); horns(S)
@@ -183,6 +207,7 @@ def _court(lite):
     # row below the great wall: a long low bed, tubs of bamboo, sunshades with tables, blocks to sit on
     along(g,[(122.,-13.6),(222.,-13.6),(222.,-3.4),(122.,-3.4),(122.,-13.6)],-.1,.46,.42,WALL,ch=.08); sheet(g,122.3,221.7,-13.3,-3.7,.40,'duff')
     for x in TUBS: box(g,(x,-5.4,.42),(1.9,1.1,.84),0,I['bark'],rnd=.45); box(g,(x,-5.4,.85),(1.7,.9,.06),0,I['duff'],rnd=.5)
+    bamboo(S,lite); k_=1 if lite else 2; [S.put(f'tubbamboo{i%k_}',T((x,-5.4,.84),rz=(i%2)*np.pi)) for i,x in enumerate(TUBS)]; RB=np.random.default_rng(77); [S.put(f'tubbamboo{i%k_}',T((x+RB.normal()*.5,y,.38),rz=RB.random()*6.28,s=(1.1,1.1,RB.uniform(.8,1.15)))) for i,(x,y) in enumerate((x,y) for x in np.arange(124.,221.,5.2) for y in(-6.2,-10.6))]
     shade(S,lite); [S.put('sunshade',T((x,y,0),rz=a)) for x,y,a in SHADES]
     for x in(72.,76.,98.,104.,110.,230.,236.,242.): box(g,(x,-3.2,.24),(2.2,.6,.42),0,I['granite'],rnd=.5)
     return S
@@ -200,23 +225,25 @@ def celadon(leg=2.55):
     """eight-sided pavilion on legs of white stone: red deck with a railing, painted brackets, roof of green glazed tiles and a gilt finial"""
     from landmarks import hall
     from folk import glazed
-    F,N,P=hall(dict(w=5.7,d=5.7,nx=1,ny=1,sides=8,roof='moim',steps=1,col=2.9,base=.02,over=2.35,front='O',podium=False,pads=False)); G_=dict(tile='tilev',tilec='tilecv',roofpat='roofpatv',ridgetile='tilev',clay='tilev'); F,N=glazed(F,'celadon',G_),glazed(N,'celadon',G_)
+    F,N,P=hall(dict(w=5.7,d=5.7,nx=1,ny=1,sides=8,roof='moim',steps=1,col=2.9,base=.02,over=2.95,front='O',podium=False,pads=False)); G_=dict(raf='green',buy='green',gaepan='green',tile='tilev',tilec='tilecv',roofpat='roofpatv',ridgetile='tilev',clay='tilev'); F,N=glazed(F,'celadon',G_),glazed(N,'celadon',G_)
+    top=max(float(np.max(np.asarray(v)[:,2])) for q in N.m.values() for v in [np.concatenate([np.asarray(a).reshape(-1,3) for a in q.v])] )
+    for S in(F,N): lathe(S.g('gilt'),[(.30,top-1.02),(.33,top-.95),(.20,top-.86),(.36,top-.70),(.40,top-.52),(.30,top-.34),(.16,top-.24),(.30,top-.08),(.33,top+.10),(.24,top+.30),(.06,top+.52),(.01,top+.60)],14,I['goldleaf'],rnd=.5)
     k=np.tan(np.pi/8); ring=lambda f:[(x*f/2,y*f/2) for x,y in((-k,-1),(k,-1),(1,-k),(1,k),(k,1),(-k,1),(-1,k),(-1,-k))]
     for S,fine in((F,False),(N,True)):
         g=S.g('deck'); deck(g,ring(8.0),-.10,0.,'plank'); O=ring(8.0)
         for i in range(8):
-            p,q=np.array(O[i]),np.array(O[(i+1)%8]); W,L=side(p,q); bump(g,W,0,L,-.62,.02,.05,'red'); quad(g,W,(0,.0,-.62),(0,.9,-.62),(L,.9,-.62),(L,.0,-.62),'red')
+            p,q=np.array(O[i]),np.array(O[(i+1)%8]); W,L=side(p,q); bump(g,W,0,L,-.62,.02,.05,'winepaint'); quad(g,W,(0,.0,-.62),(0,.9,-.62),(L,.9,-.62),(L,.0,-.62),'winepaint')
             if fine: [bump(g,W,x-.20,x+.20,-.14,-.02,.075,'edgewhite') for x in np.linspace(.3,L-.3,5)]
             c=np.array(ring(6.9)[i]); e=.27; box(g,(0,0,-.62-leg/2),(.62,.62,leg),.03,I['palegranite'],rnd=.5,T=T((*c,0),rz=np.arctan2(c[1],c[0]))); fine and box(g,(0,0,-.62-leg+.18),(.86,.86,.5),.03,I['palegranite'],rnd=.5,T=T((*c,0),rz=np.arctan2(c[1],c[0])))
             if i==GAP: continue
-            bump(g,W,.06,L-.06,.84,.93,.03,'red',.09); bump(g,W,.06,L-.06,.56,.62,.02,'red',.08); bump(g,W,.06,L-.06,.10,.16,.02,'red',.08)
+            bump(g,W,.06,L-.06,.84,.93,.03,'winepaint',.09); bump(g,W,.06,L-.06,.56,.62,.02,'winepaint',.08); bump(g,W,.06,L-.06,.10,.16,.02,'winepaint',.08)
             if fine:
-                for x in np.linspace(.08,L-.08,7): box(g,(x,.08,.47),(.07,.07,.94),0,I['red'],rnd=.5,T=W)
-                for a,b in zip(np.linspace(.08,L-.08,7)[:-1],np.linspace(.08,L-.08,7)[1:]): m_=(a+b)/2; box(g,(m_,.08,.36),(.035,.035,.42),0,I['red'],rnd=.5,T=W); box(g,(m_,.08,.36),(b-a,.035,.035),0,I['red'],rnd=.5,T=W); box(g,(m_,.08,.74),(.16,.05,.12),0,I['greendk'],rnd=.5,T=W)
+                for x in np.linspace(.08,L-.08,7): box(g,(x,.08,.47),(.07,.07,.94),0,I['winepaint'],rnd=.5,T=W)
+                for a,b in zip(np.linspace(.08,L-.08,7)[:-1],np.linspace(.08,L-.08,7)[1:]): m_=(a+b)/2; box(g,(m_,.08,.36),(.035,.035,.42),0,I['winepaint'],rnd=.5,T=W); box(g,(m_,.08,.36),(b-a,.035,.035),0,I['winepaint'],rnd=.5,T=W); box(g,(m_,.08,.74),(.16,.05,.12),0,I['greendk'],rnd=.5,T=W)
         # stair down to the island on the far side
         W,L=side(O[GAP],O[(GAP+1)%8]); n=9
         for i in range(n): box(g,(L/2,-.16-.28*i,-.17*(i+1)),(L-1.0,.32,.05),0,I['plank'],rnd=.5,T=W)
-        for s in(.42,L-.42): a,b=(W@np.array([s,0,-.1,1]))[:3],(W@np.array([s,-.28*n,-.17*n-.1,1]))[:3]; h=np.array([0,0,1.]); g.add(np.array([a-h*.25,b-h*.25,b+h*.12,a+h*.12]),[[0,1,2,3],[3,2,1,0]],None,I['red'],.5); tube(g,[a+h*.98,b+h*.98],.045,'red',6); fine and [tube(g,[a+(b-a)*t,a+(b-a)*t+h*.98],.035,'red',5,cap=False) for t in(0,.33,.66,1.)]
+        for s in(.42,L-.42): a,b=(W@np.array([s,0,-.1,1]))[:3],(W@np.array([s,-.28*n,-.17*n-.1,1]))[:3]; h=np.array([0,0,1.]); g.add(np.array([a-h*.25,b-h*.25,b+h*.12,a+h*.12]),[[0,1,2,3],[3,2,1,0]],None,I['winepaint'],.5); tube(g,[a+h*.98,b+h*.98],.045,'winepaint',6); fine and [tube(g,[a+(b-a)*t,a+(b-a)*t+h*.98],.035,'winepaint',5,cap=False) for t in(0,.33,.66,1.)]
     return F,N,P
 GAP=2
 def oldbell():

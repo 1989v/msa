@@ -50,9 +50,9 @@ def _rough():
     """slab with a split face that stands out of the wall"""
     S_=[]
     for k in range(3):
-        R=np.random.default_rng(40+k); m=M(); nx,nz=4,6; x=np.linspace(-.5,.5,nx); z=np.linspace(0,1,nz); d=-.085-.035*R.random((nx,nz)); d[0,:]=d[-1,:]=-.075; d[:,0]=d[:,-1]=-.075
-        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I['plazastone'],uv=P[...,[0,2]]*[.5,.45]+[.7,.08],smooth=False,rnd=.3+.2*k,flip=False)
-        for A,B in((P[0],P[0]*[1,0,1]),(P[-1]*[1,0,1],P[-1]),(P[:,-1]*[1,0,1],P[:,-1]),(P[:,0],P[:,0]*[1,0,1])): m.add(np.array([A[0],A[-1],B[-1],B[0]]),[[3,2,1,0]],None,I['oldgranite'],.5)
+        R=np.random.default_rng(40+k); m=M(); nx,nz=4,6; x=np.linspace(-.5,.5,nx); z=np.linspace(0,1,nz); d=-.07-.03*R.random((nx,nz)); d[0,:]=d[-1,:]=-.06; d[:,0]=d[:,-1]=-.06
+        P=np.array([[(x[i]*.98,d[i,j],z[j]*.985) for j in range(nz)] for i in range(nx)]); grid(m,P,I['longgranite'],uv=P[...,[0,2]]*[.5,.45]+[.7+1.5*k,.08],smooth=False,rnd=.3+.2*k,flip=False)
+        for A,B in((P[0],P[0]*[1,0,1]),(P[-1]*[1,0,1],P[-1]),(P[:,-1]*[1,0,1],P[:,-1]),(P[:,0],P[:,0]*[1,0,1])): m.add(np.array([A[0],A[-1],B[-1],B[0]]),[[3,2,1,0]],None,I['plazastone'],.5)
         S_.append(m)
     return S_
 def _relief(S,g,holes):
@@ -65,7 +65,7 @@ def _relief(S,g,holes):
             w=(.40 if j<2 else R.choice([.42,.60,.78],p=[.5,.32,.18])) if low else .40
             if clear(x,x+w,z0,z1) and (R.random()<(.96 if j<9 else .86-.05*(j-9))):
                 if low: S.put(f'splitslab{R.integers(3)}',T((x+w/2,0,z0+.01),s=(w,R.uniform(.7,1.15),1.0)))
-                else: u=x; V=np.array([(u,-.006,z0+.012),(u+w,-.006,z0+.012),(u+w,-.006,z1-.012),(u,-.006,z1-.012)]); g.add(V,[[0,1,2,3]],[[(.1,.06),(.1+w,.06),(.1+w,.56),(.1,.56)]],I['plazastone'],R.random())
+                else: u=x; V=np.array([(u,-.006,z0+.012),(u+w,-.006,z0+.012),(u+w,-.006,z1-.012),(u,-.006,z1-.012)]); g.add(V,[[0,1,2,3]],[[(.1,.06),(.1+w,.06),(.1+w,.56),(.1,.56)]],I['plazastone' if R.random()<.6 else 'longgranite'],R.random())
             x+=step*R.uniform(.92,1.08)
 def _wall(S,g,lite):
     X=(140.3-4.3,140.3,.4,23.5); HO=[OPEN,WINDOW,DOOR,X,*SLITS,*([] if lite else NOTCH)]; slabbed(g,E4,X0,X1,-.3,TOP,0.,HO)
@@ -146,6 +146,9 @@ def _entrance(S,g,lite):
     def sign(text,a,z,e):
         p=np.array(_way(a,0)); d=np.array(_way(a-1.,0))-np.array(_way(a+1.,0)); d=-d[:2]/np.linalg.norm(d[:2]); W=frame((*p[:2],0),(*d,0),(-d[1],d[0],0),(0,0,1)); n=len(text); letters(g,W,text,lambda i:((i-(n-1)/2)*e*1.25,z,0.),e,-.05,'postdark',.13)
     sign('전시관',205.,3.95,.62); sign('들어가는곳',219.,3.75,.24); sign('나오는곳',186.,3.75,.24)
+def _gallery(g,lite):
+    """glazed room with a railed roof in the narrow space between the wall and the drum"""
+    x0,x1,y0,y1,h=69.5,93.,T_+.05,13.5,4.25; W,L=side((x0,y1),(x0,y0)); glaze(g,W,0,L,0.,h-.5,1.9,1.9,lite,p=.07); bump(g,W,-.02,L+.02,h-.5,h,.25,'sheetgrey'); sheet(g,x0-.25,x1,y0,y1,h,'plazastone'); lite or rail(g,[(x0-.1,y1,h),(x0-.1,y0+.1,h)],lite)
 def _steps(S,g,lite):
     """wide flight up to the terrace at the back, its two hand rails, and the box with the screen beside it"""
     x0,x1,y,n,rise,run=20.6,54.,38.,30,.168,.33; z1=n*rise; yt=y+n*run
@@ -182,7 +185,7 @@ def _mover(g,p,q,lite,w=1.15):
     for s in(-1,1): a=p+x*s; b=q+x*s; g.add(np.array([a-h*.55,b-h*.55,b+h*.25,a+h*.25]),[[0,1,2,3],[3,2,1,0]],None,I['sheetgrey'],.5); g.add(np.array([a+h*.25,b+h*.25,b+h*1.0,a+h*1.0]),[[0,1,2,3],[3,2,1,0]],None,I['clearpane'],.5); lite or tube(g,[a+h*1.02-d*.03,b+h*1.02],.05,'blackmetal',6)
     g.add(np.array([p-x,p+x,q+x,q-x]),[[0,1,2,3]],None,I['stepgrate'],.5); g.add(np.array([p-x-h*.55,p+x-h*.55,q+x-h*.55,q-x-h*.55]),[[3,2,1,0]],None,I['sheetgrey'],.5)
 def _yard(lite):
-    S=H.Scene(); g=S.g('b'); _wall(S,g,lite); _annexe(g,lite); _ceiling(S,g,lite); _drum(S,g,lite); _entrance(S,g,lite); _steps(S,g,lite); _west(S,g,lite)
+    S=H.Scene(); g=S.g('b'); _wall(S,g,lite); _annexe(g,lite); _ceiling(S,g,lite); _drum(S,g,lite); _entrance(S,g,lite); _gallery(g,lite); _steps(S,g,lite); _west(S,g,lite)
     k=24 if lite else 48; from shapely.geometry import box as rect,Point; R_=rect(X0,4.7,103.,64.6).difference(Point(*DC).buffer(20.8,12)); t,v=tri(np.array(R_.exterior.coords)[:-1],[np.array(h.coords)[:-1] for h in R_.interiors]); v=np.asarray(v,float)[:,:2]; g.add(np.c_[v,np.full(len(v),ROOF)],[[int(i) for i in(f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t],None,I['gravel'],.5)
     bk=side((103.,64.6),(X0,64.6))[0]; quad(g,bk,(0,0,CEIL),(126.,0,CEIL),(126.,0,ROOF+.4),(0,0,ROOF+.4),'sheetgrey'); return S
 def yard(): return _yard(True),_yard(False),[pt('greatwall',40.,-.2,24.6),pt('openyard',36.,4.,21.5),pt('glassdrum',61.6,17.2,14.),pt('slantwindow',86.,-.2,13.),pt('grandsteps',37.,42.,2.6)]
