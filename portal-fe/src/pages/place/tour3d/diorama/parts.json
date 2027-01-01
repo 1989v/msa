@@ -288,5 +288,7 @@
   "pinwheel": ["바람개비", "", "Pinwheels", "언덕을 덮은 색색의 바람개비입니다.", "The colourful pinwheels that cover the hill."],
   "membrane": ["막 지붕", "", "Membrane roof", "기둥 두 개에 흰 막을 걸고 가장자리를 당겨 만든 지붕입니다.", "A white membrane hung from two masts and pulled tight at its edges."],
   "tentmast": ["지붕 기둥", "", "Roof mast", "막의 꼭대기를 매단 강철 기둥입니다.", "The steel mast that holds the peak of the membrane."],
-  "pondcafe": ["물 위 카페", "", "Café on the pond", "연못에 기둥을 박고 그 위에 지은 카페입니다. 다리로 건너갑니다.", "A café built on posts in the pond and reached by footbridges."]
+  "pondcafe": ["물 위 카페", "", "Café on the pond", "연못에 기둥을 박고 그 위에 지은 카페입니다. 다리로 건너갑니다.", "A café built on posts in the pond and reached by footbridges."],
+  "lakefountain": ["영상음악분수", "映像音樂噴水", "Music fountain", "못 가운데 떠 있는 긴 구조물에서 물을 쏘아 올립니다. 가운데 물줄기는 부채처럼 펼쳐지고, 양쪽 끝에서는 곧게 솟습니다.", "Jets rise from a long floating gangway in the middle of the lake. Those in the centre open like a fan, and those at both ends stand straight up."],
+  "boatstage": ["옛 오리배 선착장", "", "Former swan boat landing", "2024년까지 오리배를 타던 곳입니다. 오리배는 그해 11월에 모두 철거했습니다.", "Swan boats set out from here until 2024. All of them were removed in November that year."]
 }
