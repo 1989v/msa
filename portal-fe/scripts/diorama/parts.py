@@ -26,6 +26,7 @@ MATS+=['bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumblo
 MATS+=['shipred']
 MATS+=['tealpaint','goldpaint','verdigris','ochrebronze','brownbronze','unitpurple','unitrose','olivedrab']
 MATS+=['reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy']
+MATS+=['bamboosun','gatepaint']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

@@ -62,11 +62,11 @@ const leafDepthMaterial = () => {
 };
 
 /** Bamboo leaves let about half of the light through: their shade is cut into blades and thinned by a pattern that changes with every exposure. */
-const bambooDepthMaterial = (leaf: number, shot: THREE.IUniform<number>) => {
+const bambooDepthMaterial = (leaves: number[], shot: THREE.IUniform<number>) => {
   const material = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uShot = shot;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; attribute vec4 aP; varying vec3 vLeaf;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvLeaf=vec3(aU/256.,step(abs(mod(floor(aP.w*65535.+.5),2048.)-${leaf}.),.5));`);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; attribute vec4 aP; varying vec3 vLeaf;').replace('#include <begin_vertex>', `#include <begin_vertex>\nfloat leafId=mod(floor(aP.w*65535.+.5),2048.); vLeaf=vec3(aU/256.,min(1.,${leaves.map((leaf) => `step(abs(leafId-(${leaf}.)),.5)`).join('+')}));`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf; uniform float uShot;').replace('#include <map_fragment>', '#include <map_fragment>\nif(vLeaf.z>.5){ float e=abs(vLeaf.y-.5), n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uShot*.61803399); if(abs(fract(vLeaf.x*3.4-e*3.)-.5)>.30-.34*e||n<.5) discard; }');
   };
   return material;
@@ -95,7 +95,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   world.rotation.x = -Math.PI / 2;
   root.add(world, surface.dome);
   const alphaDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(header.mats!.indexOf('bambooleaf'), surface.uniforms.uShot);
+  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(['bambooleaf', 'bamboosun'].map((name) => header.mats!.indexOf(name)), surface.uniforms.uShot);
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
   /** What stands outdoors only on summer days, such as the parasols of a bathing beach: its names start with `summer`. */

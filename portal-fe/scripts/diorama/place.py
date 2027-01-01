@@ -244,7 +244,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]

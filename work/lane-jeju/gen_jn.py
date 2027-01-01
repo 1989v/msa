@@ -35,17 +35,21 @@ for n,q,half in PATHS:
                 a,b=S_[i]+L*t/m,S_[i]+L*(t+1)/m; pieces.append((n,q,S_,half,a,b))
         i=j+1
 print('pieces',len(pieces),'length',round(sum(p[5]-p[4] for p in pieces)))
-done=[]
+done=[]; VU=dict(path='b',u=70.,ahead=-24.,up=1.65,to=2.3); VU.update(json.load(open(os.path.expandvars('$S/jn_view.json'))) if os.path.exists(os.path.expandvars('$S/jn_view.json')) else {}); LAB=next(x for x,p in enumerate(pieces) if p[0]==VU['path'] and p[4]<=VU['u']+VU['ahead']*.6<=p[5])
 for x,(n,q,S_,half,a,b) in enumerate(pieces):
     at=lambda u:np.array([np.interp(u,S_,q[:,k_]) for k_ in(0,1)]); mid=LineString([at(u) for u in np.linspace(a,b,40)]); R_=mid.buffer(half+DEEP,cap_style=2).buffer(0).intersection(bamboo).difference(used); G=geoms(R_,60)
     if not G: print('no room',n,round(a)); continue
     P=max(G,key=lambda g:g.distance(mid)*-1e6+g.area).simplify(.3); P=Polygon(P.exterior); used=used.union(P); c=at((a+b)/2).round(1); w=(S_>a-18)&(S_<b+18); l=q[w]; near=[[np.round(r_-c,1).tolist(),h_] for m_,r,h_ in PATHS if m_!=n for r_ in [r[np.linalg.norm(r-c,axis=1)<(b-a)/2+26]] if len(r_)>1]; done.append(P)
-    node(f'path-{x}',c,'bamboohillpath',dict(line=np.round(np.c_[l-c,np.zeros(len(l))],2)[::2].tolist(),net=net(LineString(l).buffer(DEEP+3),c),u0=round(float(a-S_[w][0]),1),u1=round(float(b-S_[w][0]),1),half=half,deep=DEEP,at=c.tolist(),avoid=near,ring=ring_(P,c),seed=5+x,label=x==4),name='죽녹원 대숲길' if x==4 else '',r=36,note='길의 선은 지도, 비탈을 깎은 모양과 줄기 간격은 사진을 보고 정했다' if x==4 else '')
+    node(f'path-{x}',c,'bamboohillpath',dict(line=np.round(np.c_[l-c,np.zeros(len(l))],2)[::2].tolist(),net=net(LineString(l).buffer(DEEP+3),c),u0=round(float(a-S_[w][0]),1),u1=round(float(b-S_[w][0]),1),half=half,deep=DEEP,at=c.tolist(),avoid=near,ring=ring_(P,c),seed=5+x,label=x==LAB),name='죽녹원 대숲길' if x==LAB else '',r=36,note='길의 선은 지도, 비탈을 깎은 모양과 줄기 간격은 사진을 보고 정했다' if x==LAB else '')
 # ------------------------------------------------------------------ the rest of the wood
 u=HJ.u_; e=np.array([u[1],-u[0]]); wl=np.array([HJ.FOOT+e*8.9+u*.6,[104,-303.4],[130,-286.4],[155,-269.9]]); o_=np.array([.548,-.836]); wl[1:]+=o_*2.2; wl=smooth(wl,2.,2.); WT=Z(wl)
-front=Polygon(np.r_[wl,(wl-o_*18)[::-1]]).buffer(0); roadside=front.intersection(bamboo.union(wood.buffer(3).difference(STEPS.buffer(.6)).difference(PHQ))).difference(unary_union([y.buffer(1.) for y in yards])).difference(used); roadside=max(geoms(roadside),key=lambda g:g.area)
-H_=1.55; low=np.c_[wl-o_*.5,WT+H_]
-c=np.array(roadside.representative_point().coords[0]).round(1); node('wood-road',c,'bamboohillwood',dict(ring=ring_(roadside.simplify(.3),c),net=net(roadside,c),at=c.tolist(),step=1.45,seed=40,h=.92,low=[np.round(np.c_[low[:,:2]-c,low[:,2]],2)[::2].tolist(),20.,.50]),r=46)
+H_=1.55; PH,e1,e2=HJ.PH,HJ.e1,HJ.e2; EYE=np.array([129.7,-320.7,-43.9]); field=Polygon([PH+e1*-30-e2*9,PH+e1*9.5-e2*9,PH+e1*9.5-e2*60,PH+e1*-30-e2*60])
+def stature(P):
+    """height of the culms behind the road wall: low at the wall, tall further up, and under the line of sight to the pavilion in front of it"""
+    P=np.asarray(P,float); d=np.array([LineString(wl).distance(Point(p)) for p in P]); h=5.4+(11.5-5.4)*np.clip((d-3)/20,0,1); r=np.linalg.norm(P-EYE[:2],axis=1); l=(P-PH)@e1; end=-34.9+np.clip(-(l+8)/14,0,1)*5.; f=np.linalg.norm(PH-e2*9-EYE[:2]); cap=EYE[2]+(end-EYE[2])*np.minimum(r/f,1.)-np.maximum(Z(P),np.where(d<4,-43.2,-99)); s=np.array([field.exterior.distance(Point(p))*(1 if field.contains(Point(p)) else -1) for p in P]); k=np.clip(s/5+.6,0,1); return np.clip(np.where(k>0,np.minimum(h,np.maximum(cap,1.6)*k+h*(1-k)),h),1.6,13)
+front=Polygon(np.r_[wl,(wl-o_*18)[::-1]]).buffer(0).union(field.intersection(Polygon(np.r_[wl,(wl-o_*60)[::-1]]).buffer(0))); roadside=front.intersection(bamboo.union(wood.buffer(3).difference(STEPS.buffer(.6)).difference(PHQ))).difference(unary_union([y.buffer(1.) for y in yards])).difference(used); roadside=max(geoms(roadside),key=lambda g:g.area); print('roadside',round(roadside.area))
+c=np.array(roadside.representative_point().coords[0]).round(1); x0,y0,x1,y1=roadside.bounds; gx,gy=np.arange(x0-4,x1+8,4.),np.arange(y0-4,y1+8,4.); tall=[round(float(gx[0]-c[0]),2),round(float(gy[0]-c[1]),2),4.,[np.round(stature(np.c_[np.full(len(gy),a),gy]),2).tolist() for a in gx]]
+edge=np.c_[wl-o_*.5,WT+H_-.1]; node('wood-road',c,'roadgrove',dict(ring=ring_(roadside.simplify(.3),c),net=net(roadside,c),tall=tall,at=c.tolist(),edge=np.round(np.c_[edge[:,:2]-c,edge[:,2]],2)[::2].tolist()),r=60)
 rest=bamboo.difference(roadside.buffer(.3)); hol=[g for g in geoms(used.buffer(.6).buffer(-.6),30)]
 def split(P,m):
     x0,y0,x1,y1=P.bounds
@@ -57,12 +61,12 @@ for i,g in enumerate(free):
     node(f'wood-{i}',c,'bamboohillwood',dict(ring=ring_(g,c),net=net(g,c),at=c.tolist(),holes=[ring_(Polygon(h.exterior).simplify(.5),c) for h in hs],step=2.95,seed=50+i,h=1.12),r=90)
 # ------------------------------------------------------------------ entrance
 deg=lambda v:round(float(np.degrees(np.arctan2(v[1],v[0]))),1)
-node('gate',HJ.GATE.round(1),'gardengate',{},name='죽녹원 정문',r=7,z=-41.,turn=deg(-u),note='높이와 기둥 간격은 사진 속 사람 키로 어림했다')
+node('gate',HJ.GATE.round(1),'gardengate',{},name='죽녹원 정문',r=22,z=-41.,turn=deg(-u),note='높이와 기둥 간격은 사진 속 사람 키로 어림했다')
 c=((HJ.FOOT+HJ.HEAD)/2).round(1); node('steps',c,'planksteps',dict(path=[[*np.round(HJ.FOOT-c,2).tolist(),-45.55],[*np.round(HJ.HEAD-c,2).tolist(),-41.]],w=16.,n=30),r=12)
 for i,(z,q) in enumerate(HJ.YARDS): c=np.mean(q,0).round(1); node(f'yard-{i}',c,'bambooyard',dict(ring=np.round(np.array(q)-c,1).tolist(),z=z),r=18)
 c=wl[len(wl)//2].round(1); node('roadwall',c,'bambooroadwall',dict(line=np.round(np.c_[wl-c,WT-.05],2).tolist(),h=H_,seats=[6.5,10.4,14.,17.2,20.4]),r=45)
 node('bonghwangru',HJ.PH,'phoenixhall',{},name='봉황루',r=17,z=-33.,turn=-63.8,skip=['way/597198283'],note='칸 수와 층의 모양은 사진에서 세었고, 칸 너비와 앉은 높이는 사진의 비례로 어림했다')
-node('ticket',(59.1,-275.3),'hall',dict(spec=dict(w=12.4,d=5.4,nx=5,ny=2,roof='pal',paint='plain',col=2.9,base=.22,stair=0,over=1.25,front='WONNW',back='WNNOW',side='WW',bare=True,arms=False)),name='매표소',r=9,z=-41.,turn=-56.3,skip=['way/1217231028'])
+node('ticket',(59.1,-275.3),'ticketoffice',dict(w=12.4,d=5.4),name='매표소',r=9,z=-41.,turn=-56.3,skip=['way/1217231028'],note='칸 수와 벽의 모양은 사진에서 세었다')
 node('dome',(66.3,-147.5),'artdome',{},name='이이남 아트센터',r=11,z=round(float(rel.at(66.3,-147.5)),2),turn=round(deg(np.array([78.5,-165])-np.array([66.3,-147.5])),1),skip=['way/1217231027'],note='유리 돔의 높이는 사진에서 어림했다')
 # ------------------------------------------------------------------ the northern garden
 def rc(o): import cv2; q=B[str(o)]; (x,y),(a,b),t=cv2.minAreaRect(q.astype(np.float32)); return (x,y),max(a,b),min(a,b),(t if a>=b else t+90)
@@ -77,6 +81,6 @@ north=[[-178,85],[-160,190],[-150,240],[-90,300],[-98,355],[-60,372],[0,372],[6,
 lawn=[[[-165,100],[-170,175],[-150,225],[-120,252],[-50,285],[20,285],[45,262],[0,230],[-30,190],[-62,150],[-80,110],[-120,82]],[[-90,300],[-95,345],[-60,366],[0,360],[8,412],[60,440],[150,446],[186,440],[150,350],[115,330],[95,300],[60,312],[0,300]]]
 dump(dict(name='죽녹원',origin=dict(lat=d['origin']['lat'],lon=d['origin']['lon']),zones=[north],style='minga',soil=False,face=-63,village=dict(max=460,share=1,thatch=0),halls=HALLS,lawn=lawn,pins=HJ.pins),'regions/juknokwon.json')
 allw=unary_union([bamboo.buffer(3),roadside.buffer(2),PHQ.buffer(3),*[y.buffer(3) for y in yards],STEPS.buffer(3)]); hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-340,230,15.5)) for x in np.arange(-200,320,18) if allw.contains(Point(x+(j%2)*9,y))]
-pi=next(p for p in pieces if p[0]=='e' and p[4]>40); q=pi[1]; S_=pi[2]; at=lambda u:np.array([np.interp(u,S_,q[:,k_]) for k_ in(0,1)]); VU=json.load(open(os.path.expandvars('$S/jn_view.json'))) if os.path.exists(os.path.expandvars('$S/jn_view.json')) else dict(u=60.,ahead=22.,up=1.7,to=2.6); V,W_=at(VU['u']),at(VU['u']+VU['ahead'])
+q,S_=next((q,np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]) for n,q,_ in PATHS if n==VU['path']); at=lambda u:np.array([np.interp(u,S_,q[:,k_]) for k_ in(0,1)]); V,W_=at(VU['u']),at(VU['u']+VU['ahead'])
 view=[*V.round(1).tolist(),round(float(Z([V])[0])+VU['up'],1),*W_.round(1).tolist(),round(float(Z([W_])[0])+VU['to'],1)]; print('view',view)
 dump(dict(infill=False,still=True,hour=10,main=dict(at=W_.round(1).tolist(),r=26,h=13),view=view,clear=[list(h) for h in hexes],ridges='farwood',trees=2600,rim=3200,pine=.35,dirt='paths'),f'sites/{sid}.json')
