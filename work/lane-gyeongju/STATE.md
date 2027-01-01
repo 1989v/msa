@@ -1,5 +1,7 @@
 # 경주·경상 갈래
 - 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (0620cdc65, `gw/d4/compare.jpg`) · 간절곶 128022 등대 꼭대기 (cc775e338, `gg/d5/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (4200e9719, `ss/a6/cmp.jpg`) · 사유원 2815446 (dfbe9d06f, `sy/c3/cmp1.jpg` `cmp2.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`)
+- 수정 요청 받음(총괄 검수): 사유원 2815446 여섯 가지 → 간절곶 128022(접시 단면 · 처마 밑면 · 창 사이 기둥) → 간월재 2723688(가을 숲 · 평지붕 베이지 · 박공벽 붉은 벽돌 · 겨울 사진) → 수성못 1115613(분수 · 선착장 뒤 건물 · 부들 · 남쪽 땅 끝). 그 다음 사천바다케이블카 2606216 → 주왕산 126020 → 우포늪 126737
+- lane/all 합침 ef6915273: 재질 rosestone → rosepanel, 벽 셰이더 번호 31~35(boardcast · weathersteel · millsteel · wetashlar · shadenet)
 - 재질은 목록 맨 끝에만 더한다. breaker · tidestone · bayglass (id 374~376), buffcrag (377), brownrail (378), boardcast · weathersteel · millsteel · wetashlar (379~382) · shadenet · mintglass · terracotta · rosestone · roofpaint · tarpblue (383~388)
 - 사이트 설정: `pinetone` 소나무 밝기(숫자 하나 또는 [r,g,b]), `turf` 안 깎은 풀밭 밝기 (1 이 기본)
 - 사유원 다시 손댈 때: 생성기 `sy/sy.py`, 모듈 `sayuwon.py`, 굽기 `sy/bake.sh`, 사진 `sy/all.sh <폴더> [이름]` · `sy/shot.sh <폴더> 이름=눈,목표`, 대조표 `sy/cmp.py`. 사진은 `sy/w` `sy/b/w` `sy/c/w` (번호가 같은 다른 사진이 있으니 폴더까지 적는다)
@@ -7,7 +9,7 @@
   - 함정: 못(`channels`) 고리가 `decks` 경계와 겹치면 비탈이 벽을 덮는다. 못 고리를 안쪽으로 둔다
   - 함정: 굽기에서 세부 모형을 다시 만들려면 `DIORAMA_FORCE=1` 이다. `FORCE=1` 은 `cycle.sh` 만 알아듣는다
   - 함정: 그린 좌표를 쓰는 재질은 `pack.py` 의 `METRIC` 에 넣어야 무늬가 나온다
-- 하던 곳: 없음. 맡은 여덟 곳을 모두 끝냈다. 다음 장소는 총괄이 정한다
+- 하던 곳: 사유원 수정. 집 `yuwon` · 소나무 `gardenpines` · 단풍 `bushtrees` · 첨단 `slabcube` 를 새로 짰고 대조표는 `sy/cmp2.py <폴더>` 로 만든다
 - 서문시장 다시 손댈 때: 생성기 `sm/sm.py`, 모듈 `seomun.py`, 굽기 `sm/bake.sh`, 사진 `sm/shot.sh <폴더> 이름=눈,목표` (HOUR 로 시각). `sm/ed1.py` `ed2.py` 는 이미 적용한 편집이라 다시 돌리지 않는다
   - 간판 글자는 `seomun.py` 의 획 표에 있는 자모만 그린다. ㄸ · ㅘ 는 없다. 가게 이름은 업종 낱말만 쓴다
   - 함정: 얇은 막 두 장은 5~9 cm 이상 떼어야 한다. 3 cm 면 파란 얼룩이 번갈아 비친다
