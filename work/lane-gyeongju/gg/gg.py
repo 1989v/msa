@@ -78,7 +78,7 @@ W('gg-mole','','breakwater',(66.,404.),-90,z=-Z0,r=60,args=dict(line=r2(smooth(n
 W('gg-mill','','whitemill',(-122.,330.),0,z=H(-122,330)); 
 # garden pines
 def pines(id,at): c=np.round(np.mean([p[:2] for p in at],0)); W(id,'','windpines',c,z=0.,r=float(np.ceil(max(np.hypot(p[0]-c[0],p[1]-c[1]) for p in at)+6)),args=dict(at=[[round(p[0]-c[0],2),round(p[1]-c[1],2),round(H(*p[:2]),2),round(float(p[2])),round(float(p[3]),2)] for p in at]))
-pines('gg-pines',[(-21,-8.0,35,6.2),(-37,-3.6,120,6.6),(-45,-15.6,200,5.8),(-53,-5,280,6.8),(-27.5,-19.4,75,5.0),(-41,11,10,6.6),(-51,17,160,6.2),(-34,20,90,5.6)])
+pines('gg-pines',[(-25.5,-1.6,35,6.2),(-37,-3.6,120,6.6),(-45,-15.6,200,5.8),(-53,-5,280,6.8),(-27.5,-19.4,75,5.0),(-41,11,10,6.6),(-51,17,160,6.2),(-34,20,90,5.6)])
 def grove(ring,n,gap,seed):
     g=np.random.default_rng(seed); A_=Polygon(ring); x0,y0,x1,y1=A_.bounds; Q=[]
     for _ in range(6000):
