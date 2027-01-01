@@ -12,6 +12,7 @@ METRIC|={'deepglass','crownglass','resortpool','frostglass','burntbrick','icegla
 METRIC|={'shale','maplesprig','sunpine','ashpaver','ashstone','darkpaver'}
 METRIC|={'bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom'}
 METRIC|={'reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy'}
+METRIC|={'youngpine'}
 METRIC|={'longgranite','duskglass','courtpave','shadegranite'}
 METRIC|={'parkglass','parkdeep','parkdark','parktall','waveglass','bronzeglass','vaultglass','palefacet','midnight'}
 SC.update(tilev=SC['tile'],tilecv=SC['tilec'])

@@ -82,26 +82,38 @@ def flat(bay,creeks=(),cell=17.,seed=2,R=1100.):
             c=c[k]; d=np.gradient(c[:,:2],axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; P=np.stack([np.c_[c[:,:2]+n*c[:,2:]*v,bay.at(*(c[:,:2]+n*c[:,2:]*v).T)+h] for v,h in((-1.5,.02),(-.75,.11),(.75,.11),(1.5,.02))],1); grid(g,P,I['tidemud'],np.stack([np.zeros(P.shape[:2]),np.repeat(np.array([[1.,4.,4.,1.]]),len(c),0)],2),smooth=True)
     return S
 # ------------------------------------------------------------------ reeds
-def bed(S,bay,P,seed,seams=(),cell=10.,tall=TALL,paths=(),skirt=1.,walks=None):
-    """a bed of reed seen from far off: its top rises and falls a little and its edge stands on the mud like a hedge. seams: gaps and ditches through it, paths: [line, half width] kept open"""
+def wander(l,seed):
+    """a gully drawn by a few points, with the small bends of running water"""
+    q=even(l,3.,False); q=np.c_[gaussian_filter1d(q[:,0],2.,mode='nearest'),gaussian_filter1d(q[:,1],2.,mode='nearest')]; d=np.gradient(q,axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; return q+n*(waves(q[:,0],q[:,1],5,(38,17),(1.5,.7))*np.sin(np.linspace(0,np.pi,len(q)))**.5)[:,None]
+def gully(l,w,seed):
+    """points along a gully from its mouth to its head and half its width there: it narrows all the way, unevenly. w: [width at the mouth, a little way in, at the head]"""
+    q=wander(l,seed); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; L=s[-1]; h=np.interp(s,[0,min(16.,L*.2),L*.6,L],[w[0],w[1],(w[1]+w[2])/2,w[2]])/2; r=np.random.default_rng(seed); k=1+.30*gaussian_filter1d(r.normal(size=len(q)),1.5,mode='nearest')*2.; return q,h*np.clip(k,.62,1.5)
+def ribbon(q,h):
+    """outline of a gully"""
+    from shapely.geometry import Polygon,Point; from shapely.ops import unary_union
+    d=np.gradient(q,axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; A,B=q+n*h[:,None],q-n*h[:,None]; return unary_union([Polygon([A[i],A[i+1],B[i+1],B[i]]).buffer(.02) for i in range(len(q)-1)]+[Point(v).buffer(k) for v,k in zip(q,h)])
+def gullyfloor(S,bay,q,h):
+    """pale mud along the bottom of a gully, with points of its own so that it takes the light that falls into it"""
+    d=np.gradient(q,axis=0); n=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; P=np.stack([np.c_[q+n*h[:,None]*v,bay.at(*(q+n*h[:,None]*v).T)+u] for v,u in((-1.25,.10),(-.62,.05),(0.,.03),(.62,.05),(1.25,.10))],1); grid(S.g('reeds'),P,I['tidemud'],np.stack([np.full(P.shape[:2],60.),np.zeros(P.shape[:2])],2),smooth=True)
+def bed(S,bay,P,seed,cuts=(),eye=(1.,0.),cell=10.,tall=TALL,paths=(),skirt=1.,walks=None):
+    """a bed of reed seen from far off: its top rises and falls a little and its edge stands on the mud like a hedge. cuts: gullies through it, as points and half widths; the reeds are low on the bank towards eye and tall on the one across. paths: [line, half width] kept open"""
     from shapely.geometry import LineString; from shapely.ops import unary_union
-    g=S.g('reeds'); cut=unary_union([LineString(l).buffer(w) for l,w in paths]) if paths else None; Q=P.difference(cut) if cut is not None else P
+    g=S.g('reeds'); cut=unary_union([LineString(l).buffer(w) for l,w in paths]+[ribbon(*c) for c in cuts]) if len(paths) or len(cuts) else None; Q=P.difference(cut) if cut is not None else P; G=unary_union([ribbon(*c) for c in cuts]) if len(cuts) else None; mid=np.concatenate([c[0] for c in cuts]) if len(cuts) else None
     for p in getattr(Q,'geoms',[Q]):
         if p.area<25 or p.geom_type!='Polygon': continue
-        R0=[even(q,5.) for q in rings(p)]; R1=rings(p.buffer(-1.3).simplify(.05)); R1=[even(q,5.) for q in R1 if len(q)>3]; sm=[]
-        for l in seams:
-            a=LineString(l)
-            for o,dz in((-2.5,0.),(0.,1.),(2.5,0.)):
-                b=(a if not o else a.parallel_offset(abs(o),'left' if o>0 else 'right')).intersection(p.buffer(-1.))
-                for k in getattr(b,'geoms',[b]):
-                    if k.geom_type=='LineString' and k.length>6: sm.append((np.array([k.interpolate(u).coords[0] for u in np.arange(0,k.length,5.)]),dz))
-        I_=dots(p,cell,seed,3.); V,t=mesh2(p,I_,R0+R1+[q for q,_ in sm]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); z0=np.maximum(bay.at(V[:,0],V[:,1]),MUD-.25); top=tall*(1+waves(V[:,0],V[:,1],seed+3,(46,19,90),(.045,.05,.05)))*np.clip(.80+e/1.3*.20,.8,1.)
+        R0=[even(q,1.7 if G is not None and bay.sh.LinearRing(q).distance(G)<.5 else 5.) for q in rings(p)]; R1=rings(p.buffer(-1.3).simplify(.05)); R1=[even(q,5.) for q in R1 if len(q)>3]; sm=[]
+        if G is not None:
+            for o in(1.4,3.2,6.):
+                for q in rings(G.buffer(o)): q=even(q,3.+o*.3); sm.append(q[bay.sh.contains_xy(p.buffer(-.9),q[:,0],q[:,1])])
+        I_=dots(p,cell,seed,3.); I_=I_[bay.sh.distance(G,bay.sh.points(I_))>8.] if G is not None and len(I_) else I_
+        V,t=mesh2(p,I_,R0+R1+[q for q in sm if len(q)]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); z0=np.maximum(bay.at(V[:,0],V[:,1]),MUD-.25); top=tall*(1+waves(V[:,0],V[:,1],seed+3,(46,19,90),(.045,.05,.05)))*np.clip(.80+e/1.3*.20,.8,1.); off=np.full(len(V),30. if len(cuts) else 60.)
+        if G is not None:
+            f=bay.sh.distance(G,bay.sh.points(V)); w=np.nonzero(f<9.)[0]
+            if len(w): n_=np.array([np.hypot(*(mid-v).T).argmin() for v in V[w]]); s_=((V[w]-mid[n_])@np.asarray(eye,float))/np.maximum(np.hypot(*(V[w]-mid[n_]).T),.1); low=np.clip(s_*1.6,0,1); top[w]*=1-low*.58*np.clip(1-f[w]/7.,0,1); top[w]+=np.clip(-s_*1.6,0,1)*np.interp(f[w],[0,1.4,3.2,6.,9.],[.20,.52,.40,.08,0.]); off[w]=np.where(s_<-.1,np.minimum(f[w]+1.5,30.),30.)
         if walks is not None: top*=np.clip(.34+bay.sh.distance(walks,bay.sh.points(V))/18*.66,.34,1.)   # clumps stand over it there
-        for q,dz in sm:
-            if dz: d=np.sqrt(((V[:,None]-q[None])**2).sum(2)).min(1) if len(V)*len(q)<4e7 else np.array([np.hypot(*(q-v).T).min() for v in V]); top=np.where(d<.4,top*.14,top)
-        drape(g,V,t,z0+top,'reedtop',np.c_[np.clip(e,0,120),np.zeros(len(V))])
+        drape(g,V,t,z0+top,'reedtop',np.c_[np.clip(e,0,120),off])
         for q in R0:
-            q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if bay.sh.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; zb=np.maximum(bay.at(*q.T),MUD-.25); k=np.argmin(np.hypot(V[:,0][:,None]-q[None,:,0],V[:,1][:,None]-q[None,:,1]),0) if len(V)*len(q)<4e7 else np.array([np.hypot(*(V-v).T).argmin() for v in q]); zt=zb+top[k]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]%120; L=np.cumsum(np.r_[0,np.linalg.norm(np.diff(q,axis=0),axis=1)]); W=np.stack([np.c_[q+n*.35*skirt,zb-.35],np.c_[q+n*.55*skirt,zb+(zt-zb)*.55],np.c_[q,zt]]); uv=np.stack([np.c_[L%64-32+0*L,np.full(len(q),v)] for v in(0.,.55,1.)]); j=np.nonzero(np.diff(L%64)<0)[0]; uv[:,j+1,0]=np.where(uv[:,j+1,0]<uv[:,j,0],uv[:,j+1,0],uv[:,j+1,0]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
+            q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if bay.sh.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; zb=np.maximum(bay.at(*q.T),MUD-.25); k=np.argmin(np.hypot(V[:,0][:,None]-q[None,:,0],V[:,1][:,None]-q[None,:,1]),0) if len(V)*len(q)<4e7 else np.array([np.hypot(*(V-v).T).argmin() for v in q]); zt=zb+top[k]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]%120; L=np.cumsum(np.r_[0,np.linalg.norm(np.diff(q,axis=0),axis=1)]); W=np.stack([np.c_[q+n*.35*skirt,zb-.35],np.c_[q+n*.55*skirt,zb+(zt-zb)*.55],np.c_[q,zt]]); foot=.42*(bay.sh.distance(G,bay.sh.points(q))<.3) if G is not None else 0.*L; uv=np.stack([np.c_[L%64-32+0*L,v+(1-v)*foot] for v in(0.,.55,1.)]); j=np.nonzero(np.diff(L%64)<0)[0]; uv[:,j+1,0]=np.where(uv[:,j+1,0]<uv[:,j,0],uv[:,j+1,0],uv[:,j+1,0]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
             for i in range(len(q)-1):
                 u=uv[:,i:i+2].copy(); u[:,1,0]=u[:,0,0]+np.linalg.norm(q[i+1]-q[i]); grid(g,W[:,i:i+2],I['reededge'],u,smooth=True,rnd=.5,flip=not flip)
 def cards(name,S,n,w,h,seed,rows=False,lean=(.06,.22)):
@@ -155,13 +167,15 @@ def seablite(S,bay,P,cell=15.,seed=21):
     for i,p in enumerate(getattr(P,'geoms',[P])):
         if p.geom_type!='Polygon' or p.area<200: continue
         V,t=mesh2(p,dots(p,cell,seed+i,5.),[even(q,9.) for q in rings(p)]+[even(q,9.) for q in rings(p.buffer(-7.))]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); drape(g,V,t,bay.at(V[:,0],V[:,1])+.04+np.clip(e/7,0,1)*.17,'glasswort',np.c_[np.clip(e,0,120),np.zeros(len(V))])
-def estuary(basin,river,beds,islands=(),creeks=(),seams=(),walks=(),open_=(),label=(0,0),clear=4.6,pools=(),salt=()):
-    """the whole marsh in one piece. beds: outlines along the banks, islands: outlines on the open mud, walks: lines of the boardwalk, pools: bare mud inside the beds, salt: outlines of seablite"""
+def estuary(basin,river,beds,islands=(),creeks=(),gullies=(),eye=(0.,0.),walks=(),open_=(),label=(0,0),clear=4.6,pools=(),salt=()):
+    """the whole marsh in one piece. beds: outlines along the banks, islands: outlines on the open mud, walks: lines of the boardwalk, gullies: [line from the mouth to the head, widths] through the beds, eye: where they are mostly seen from, pools: bare mud inside the beds, salt: outlines of seablite"""
     from shapely.geometry import Polygon,LineString; from shapely.ops import unary_union
     A=[Polygon(q).buffer(0) for q in beds]; E=ragged(unary_union(A).difference(unary_union([Polygon(q).buffer(0) for q in pools])) if len(pools) else unary_union(A),11,5.,1.); J=[p for i,q in enumerate(islands) for p in ragged(Polygon(q),40+i,4.5,1.15)]; allr=[np.array(p.exterior.coords) for p in E+J]; bay=Bay(basin,river,allr,creeks); S=flat(bay,creeks=creeks); pa=[(np.asarray(l,float)[:,:2],clear) for l in walks]+[(np.asarray(l,float)[:,:2],w) for l,w in open_]
     L_=unary_union([LineString(np.asarray(l)[:,:2]) for l in walks]) if len(walks) else None
-    for i,p in enumerate(E): bed(S,bay,p,60+i,seams,13.,TALL,pa,walks=L_)
-    for i,p in enumerate(J): bed(S,bay,p,90+i,(),10.,TALL*1.04,())
+    cuts=[gully(l,w,80+i) for i,(l,w) in enumerate(gullies)]; m_=np.mean([c[0].mean(0) for c in cuts],0) if cuts else np.zeros(2)
+    for i,p in enumerate(E): bed(S,bay,p,60+i,cuts,unit(np.asarray(eye,float)-m_),13.,TALL,pa,walks=L_)
+    for c in cuts: gullyfloor(S,bay,*c)
+    for i,p in enumerate(J): bed(S,bay,p,90+i,(),(1.,0.),10.,TALL*1.04,())
     print('reed clumps',clumps(S,bay,unary_union(E).difference(unary_union([LineString(l).buffer(w) for l,w in pa[len(walks):]])) if open_ else unary_union(E),walks,E+J) if len(walks) else 0); [litter(S,bay,np.asarray(l,float)[:,:2]) for l in walks]
     if len(salt): seablite(S,bay,unary_union([Polygon(q).buffer(0) for q in salt]).difference(unary_union(E+J).buffer(1.5)).intersection(bay.B).difference(bay.W.buffer(20)).buffer(-2).buffer(2))
     return S,None,([pt('seablite',*label[4],WATER+1.4)] if len(salt) else [])+[pt('reedbed',*label[0],MUD+TALL+.5),pt('tidalflat',*label[1],WATER+1.),pt('tidalriver',*label[2],WATER+.6),pt('reedisland',*label[3],MUD+TALL+.5)]
@@ -302,35 +316,16 @@ def paddies(blocks,size=(31.,96.),turn=6.,z=0.,seed=8):
                     q=np.array(p.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; v,t_=(q,None) if len(q)<5 and not p.interiors else tri(q,[np.array(k.coords)[:-1] for k in p.interiors])[::-1]; F=[list(range(len(q)))] if t_ is None else [[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; w_=v@Q; o=q.mean(0); g.add(np.c_[w_,np.full(len(w_),z+r.uniform(-.02,.03))],F,[((v[f]-o).clip(-120,120)).tolist() for f in F],I['paddy'],float(tone))
             x+=w
     return S,None,[]
-def observatory(body,r=10.8,h=20.,seed=3):
-    """round observatory: four storeys of glass held between two belts of timber louvres, a silver dome beside a dark drum on the roof, and the long exhibition hall in a white frame behind it. body: outlines of the hall"""
-    out=[]
-    for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); n=48 if fine else 40; ring=lambda R,z0,z1,mat,k=n,rnd=.5,c=(0,0,0):lathe(g,[(R,z0),(R,z1)],k,I[mat],c=c,cap=False,rnd=rnd)
-        lathe(g,[(r-1.3,0),(r-1.3,h-4)],16,I['plaster'],cap=False); ring(r,0.,10.2,'smokeglass'); ring(r,13.2,16.4,'smokeglass')
-        for z0,z1 in((10.0,13.2),(16.4,20.4)):
-            k=int((z1-z0)/.29) if fine else 1
-            if fine: lathe(g,[(r+.20,z0),(r+.20,z1)],n,I['umber'],cap=False,rnd=.2); [lathe(g,[(r+.20,z0+(i+.1)*(z1-z0)/k),(r+.52,z0+(i+.2)*(z1-z0)/k),(r+.52,z0+(i+.72)*(z1-z0)/k),(r+.20,z0+(i+.82)*(z1-z0)/k)],n,I['palewood'],cap=False,smooth=False,rnd=.3+.1*(i%5)) for i in range(k)]
-            else: lathe(g,[(r+.50,z0),(r+.50,z1)],n,I['palewood'],cap=False,rnd=.4)
-        lathe(g,[(0,h+.35),(r+.5,h+.35)],n,I['concrete'],cap=False); lathe(g,[(0,10.),(r+.4,10.)][::-1],n,I['plaster'],cap=False)
-        for a in np.linspace(0,2*np.pi,30 if fine else 12,endpoint=False):
-            c,s=np.cos(a),np.sin(a); big=int(round(a/(2*np.pi)*30))%6==0
-            for z0,z1 in((0,10.),(13.2,16.4)): box(g,(0,0,0),(.55 if big else .09,.50 if big else .09,z1-z0),0,I['cleanwhite'],.5,T=T(((r+.02)*c,(r+.02)*s,(z0+z1)/2),rz=a))
-        if fine: [lathe(g,[(r+.03,z),(r+.09,z),(r+.09,z+.10),(r+.03,z+.10)],n,I['cleanwhite'],cap=False,smooth=False) for z in(2.6,5.1,7.6,14.3)]
-        c=(-4.2,-2.,0); lathe(g,[(5.3,h),(5.3,h+3.0)],28,I['palewood'],c=c,cap=False,rnd=.9); a=np.linspace(0,np.pi/2,9); R=4.75; lathe(g,[(R+.5,h+3.),(R,h+3.05)]+[(R*np.cos(v),h+3.05+R*np.sin(v)) for v in a],28,I['steel'],c=c,cap=False)
-        for s in(-.62,.62):
-            P=np.array([[np.array([c[0],c[1],h+3.05])+(R+e)*np.array([np.cos(v)*np.cos(.5),np.cos(v)*np.sin(.5),np.sin(v)])+np.array([-np.sin(.5),np.cos(.5),0])*(s+w) for e,w in((-.1,-.07),(.28,-.07),(.28,.07),(-.1,.07))] for v in np.linspace(.0,1.9,13)]); grid(g,P,I['postgrey'],smooth=False); grid(g,P,I['postgrey'],smooth=False,flip=True)
-        lathe(g,[(4.6,h),(4.6,h+4.6),(0,h+4.6)],28,I['seamgrey'],c=(5.6,1.5,0),cap=False); box(g,(.6,2.2,h+1.5),(7.,6.,3.),0,I['ochrepanel'])
-        for q,z1,mat in body:
-            q=np.asarray(q,float); q=q if area(q)>0 else q[::-1]; L=np.r_[q,q[:1]]; e=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))]
-            for i in range(len(q)): u,v=L[i],L[i+1]; w=e[i+1]-e[i]; g.add(np.array([[*u,-.3],[*v,-.3],[*v,z1],[*u,z1]]),[[0,1,2,3]],[[(0,0),(w,0),(w,z1),(0,z1)]],I[mat],.5)
-            t_,v=tri(q); F=[[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_]; g.add(np.c_[v,np.full(len(v),z1-.35)],F,[v[f].tolist() for f in F],I['concrete'],.5)
-            for i in range(len(q)):
-                u,v=L[i],L[i+1]; w=np.linalg.norm(v-u); d=(v-u)/max(w,1e-6)
-                if w<5: continue
-                rz=np.arctan2(d[1],d[0]); m=(u+v)/2; box(g,(0,0,0),(w+.3,.5,.7),0,I['cleanwhite'],.5,T=T((*m,z1+.1),rz=rz))
-                for k in np.linspace(0,1,max(2,int(w/5)+1)): box(g,(0,0,0),(.55,.55,z1),0,I['cleanwhite'],.5,T=T((*(u+(v-u)*k),z1/2),rz=rz))
-                for k in np.arange(2.5,w-1.5,5.): box(g,(0,0,0),(3.2,.3,2.2),0,I['ochrepanel' if int(k)%2 else 'smokeglass'],.5,T=T((*(u+d*k+np.array([d[1],-d[0]])*.02),z1*.55),rz=rz))
-        out.append(S)
-    return out[0],out[1],[pt('marshobservatory',-4.2,-2.,h+8.)]
-MAKE=dict(estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat,paddies=paddies,marshobservatory=observatory)
+class Level:
+    """stands in for the bay where reeds grow on level ground"""
+    def __init__(s,z): import shapely; s.sh=shapely; s.z=z
+    def at(s,X,Y): return np.full(np.shape(X),s.z)
+def saltpond(rings,z=0.,wide=17.,seed=3,skip=()):
+    """old salt pans behind the shore: shallow grey water in a belt of reeds. skip: outlines kept free of the reeds"""
+    from shapely.geometry import Polygon; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); P=[Polygon(q).buffer(0) for q in rings]; lake=unary_union(P); 
+    for p in P: q=np.array(p.buffer(1.6).simplify(.3).exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; t,v=tri(q); t=np.array([[int(i) for i in(f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t]); drape(g,v,t,np.full(len(v),z+.04),'duskpond')
+    b=unary_union([p.buffer(wide) for p in P]).difference(lake).difference(unary_union([Polygon(q).buffer(0) for q in skip])) if len(skip) else unary_union([p.buffer(wide) for p in P]).difference(lake)
+    for i,q in enumerate(ragged(b,seed,5.,.7)): bed(S,Level(z),q,seed+i,(),9.,1.75)
+    return S,None,[]
+MAKE=dict(saltpond=saltpond,estuary=estuary,reedwalk=reedwalk,deckplate=deckplate,marshbridge=archbridge,levee=levee,lookout2=lookout,timberstairs=stairs,tourboat=tourboat,paddies=paddies)
