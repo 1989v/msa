@@ -26,7 +26,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vQ=aU*(vB.x>=0.?vec2(1./512.):k==1.||k==2.||k==20.?vec2(1./128.,1./512.):k==13.?vec2(1./128.,1./64.):k==21.?vec2(1./64.):vec2(1./256.)); }`;
 const fragmentHead = /* glsl */ `
 precision highp sampler2DArray;
-uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep; uniform vec4 uShoal[4]; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
+uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep,uTurf; uniform vec4 uShoal[4]; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform vec3 uSky,uGnd,uHaze;
 varying vec3 vP; varying vec3 vNw; varying vec2 vQ; flat varying vec4 vA; flat varying vec4 vB; varying vec2 vL;
 ${GRADE}
 #define R01(x,a,b) clamp(((x)-(a))/((b)-(a)),0.,1.)
@@ -78,7 +78,7 @@ vec3 sward(vec4 n0,vec4 n1,vec4 n2,float px){ vec3 gc=mix(L(vec3(74.,83.,49.)),L
 vec3 meadow(vec3 c,vec4 n0,float px,out float h){
   vec4 a=texture(uNz,vP.xy*.071+.23), b=texture(uNz,vP.xy*.29+.61), d=texture(uNz,vP.xy*1.9+.17); float f1=1.-R01(px,.16,.7), f2=1.-R01(px,.05,.26); vec2 w=(b.xy-.5)*.8+(d.xy-.5)*.55, t=f1>0.?crowns(vP.xy*1.05+w):vec2(.6,.5), s=f2>0.?crowns(vP.xy*2.7+w*1.5+7.):vec2(.6,.5); float dry=R01(a.x*.45+n0.y*.25+b.x*.30,.46,.62);
   c*=vec3(.90,1.02,.80); c=mix(c,mix(L(vec3(112.,106.,66.)),L(vec3(140.,130.,86.)),b.z),dry*(.24+.26*step(.62,t.y)*f1)); c=mix(c,c*vec3(.62,.76,.58),R01(a.y*.6+b.y*.4,.48,.64)*.75); c*=mix(.80,1.20,R01(a.z*.5+b.x*.5,.36,.64));
-  c*=mix(1.,mix(.70,1.10,smoothstep(-.15,.75,t.x+(d.z-.5)*.22))*mix(.84,1.16,t.y),f1)*mix(1.,mix(.80,1.08,smoothstep(-.15,.75,s.x+(d.w-.5)*.25))*mix(.86,1.14,s.y),f2); h=t.x*.055*f1+s.x*.016*f2; return c; }
+  c*=mix(1.,mix(.70,1.10,smoothstep(-.15,.75,t.x+(d.z-.5)*.22))*mix(.84,1.16,t.y),f1)*mix(1.,mix(.80,1.08,smoothstep(-.15,.75,s.x+(d.w-.5)*.25))*mix(.86,1.14,s.y),f2); h=t.x*.055*f1+s.x*.016*f2; return c*uTurf; }
 vec4 cragFace(vec2 q,float o,float px,vec4 g){ // one upright face of the rock laid out in metres: x tone, y beds, z cracks, w stains
   vec4 m=texture(uNz,q*.031+o), s=texture(uNz,q*.17+o*1.7), n=texture(uNz,q*vec2(.62,.41)+o); float z=q.y+(g.x-.5)*26.+(g.y-.5)*9.+(m.y-.5)*3.4+(n.x-.5)*.5, k=floor(z/3.7), t=fract(z/3.7), hk=h1(vec2(k,3.)), kk=floor(z/.74), tt=fract(z/.74), h2=h1(vec2(kk,9.)), f1=1.-R01(px,1.,3.6), f2=1.-R01(px,.07,.36);
   float tone=mix(.80,1.16,mix(.5,hk,f1))*mix(1.,mix(.84,1.12,h2),f2*(.3+.7*R01(m.z,.35,.65)))*mix(.66,1.26,R01(m.w*.55+s.x*.45,.30,.70)), ln=R01(m.x,.40,.60), be=.46*ln*f1*(1.-smoothstep(.0,.18,t))+.30*f2*(1.-smoothstep(.0,.3,tt))*step(.45,h2)*R01(s.z,.3,.55);
@@ -227,7 +227,7 @@ vec3 dColor(vec3 N){
   if(kd==24&&vB.y>19.5) return breaker(c,vQ,n1,n2);
   if(kd==24&&vB.y>13.5){
     if(vB.y>18.5){ float s=texture(uNz,vec2((vP.x+vP.y)*.23+r*3.,vP.z*.035)).x*.6+texture(uNz,vec2((vP.x-vP.y)*.61,vP.z*.06+r)).y*.4, e=fract(vP.z/.92), l=1.-.20*(1.-smoothstep(.0,.03,min(e,1.-e)))*(1.-R01(aN.z,.35,.8)); c=mix(c,L(vec3(92.,86.,78.)),R01(s,.46,.72)*.72*(1.-R01(aN.z,.35,.8))); c=mix(c,L(vec3(176.,166.,150.)),R01(n0.y,.52,.72)*.35); c=mix(c,L(vec3(118.,112.,98.)),(1.-(1.-R01(aN.z,.35,.8)))*.45); gRough=.92; gH=n2.y*.008; gHs=1.; return c*l*(.86+.26*n2.x); }   // old concrete: rain streaks, seams of the boards it was cast in
-    if(vB.y>17.5){ vec2 b=vec2(vQ.x+vQ.y,vQ.x-vQ.y)/.075, f=abs(fract(b)-.5)*2., w=fwidth(b)*1.5; float far=R01(max(w.x,w.y),.35,1.1); if(max(f.x,f.y)<mix(.84,0.,far)&&far<.99) discard; if(h1(floor(gl_FragCoord.xy))>mix(1.,.42,far)) discard; gRough=.7; return c; }   // chain link
+    if(vB.y>17.5){ vec2 b=vec2(vQ.x+vQ.y,vQ.x-vQ.y)/.075, f=abs(fract(b)-.5)*2., w=fwidth(b)*1.5; float far=R01(max(w.x,w.y),.35,1.1); if(max(f.x,f.y)<mix(.84,0.,far)&&far<.99) discard; if(fract(h1(floor(gl_FragCoord.xy))+uShot*.61803399)>mix(1.,.42,far)) discard; gRough=.7; return c; }   // chain link
     if(vB.y>16.5){ vec2 b=vQ/vec2(.050,.62)+vec2(sin(vQ.y*5.+vQ.x*2.)*.35,h1(vec2(floor(vQ.x/.05),3.))*1.); float far=R01(fwidth(b.x),.35,1.2); vec2 id=floor(b); float h=h1(id+r*31.), k=h1(id*1.7+5.); vec3 t=h<.16?vec3(178.,78.,72.):h<.34?vec3(212.,190.,120.):h<.46?vec3(98.,126.,160.):h<.56?vec3(112.,144.,116.):h<.64?vec3(142.,122.,160.):h<.86?vec3(214.,210.,200.):vec3(206.,164.,172.); t=mix(t,vec3(188.,180.,166.),.18+.3*h1(id*2.3+9.)); float x=abs(fract(b.x)-.5)*2., y=fract(b.y+k*.6); if(far<.6&&(x>.80-.25*y*k||y<.10+.22*k||k<.24)) discard; c=mix(L(t)*mix(.62,1.05,k),L(vec3(168.,158.,146.)),far*.85); gRough=.8; return c*(.80+.30*n2.x); }   // strips of cloth tied to a fence
     if(vB.y>15.5){ float a=n0.x*.55+n1.y*.45, b=n0.w*.5+n1.z*.5; c=a<.44?L(vec3(74.,82.,54.)):a<.52?L(vec3(56.,50.,42.)):b<.5?L(vec3(120.,106.,78.)):L(vec3(94.,98.,68.)); gRough=.8; return c*(.90+.18*n2.x); }   // military camouflage paint
     if(vB.y>14.5){ gRough=.4; return c*(.94+.10*n1.x); }   // milky sheet that lets daylight through
