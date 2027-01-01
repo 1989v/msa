@@ -136,11 +136,11 @@ def entrance(S,g,x,x1,lite):
         [quad(g,np.eye(4),(x,y-.008,zc-.004),(x1,y-.008,zc-.004),(x1,y+.008,zc-.004),(x,y+.008,zc-.004),'seamgrey') for y in np.arange(-10.,10.5,2.)]; box(g,(x1-3.6,11.62,.95),(3.3,.50,1.8),0,I['limepaint'],.5); box(g,(x1-3.6,11.58,2.02),(3.5,.62,.34),0,I['blackmetal'],.5); [box(g,(x1-5.2+i*.47,11.365,.95),(.025,.02,1.8),0,I['blackmetal'],.5) for i in range(8)]; [box(g,(x1-3.6,11.365,.05+i*.36),(3.3,.02,.02),0,I['blackmetal'],.5) for i in range(1,6)]
 def bowls(S,at):
     """low round planters of dark metal full of flowers"""
-    if 'bowl' not in S.lib:
+    if 'flowerbowl' not in S.lib:
         m=M(); lathe(m,[(.22,0),(.46,.14),(.58,.38),(.56,.42)],12,I['darkbronze']); R=np.random.default_rng(5)
         for i in range(70): a,q=R.uniform(0,6.28),R.uniform(0,.60); h=.42+.34*(1-q*q)*R.uniform(.5,1.); p=np.array([np.cos(a)*q,np.sin(a)*q,h]); u=np.array([np.cos(a*3),np.sin(a*3),.3])*.13; v=np.array([-np.sin(a*3),np.cos(a*3),.5])*.11; m.add(np.array([p-u-v,p+u-v,p+u+v,p-u+v]),[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['bloomp' if i%5==0 else 'bloomr' if i%5==2 else 'sprig'],R.random())
-        S.lib['bowl']=('m',m)
-    S.put('bowl',[T((x,y,z),rz=i*1.3) for i,(x,y,z) in enumerate(at)])
+        S.lib['flowerbowl']=('m',m)
+    S.put('flowerbowl',[T((x,y,z),rz=i*1.3) for i,(x,y,z) in enumerate(at)])
 # ---------------------------------------------------------------- the front
 X0,X1=-3.2,3.1        # upper front and face of the entrance
 def _front(lite):
@@ -230,8 +230,8 @@ def lumps(lite,at,seed=6):
     S=H.Scene()
     for v in range(3):
         m=M(); R=np.random.default_rng(seed+v); n=10 if lite else 20; t=np.linspace(0,2*np.pi,n+1); J=R.uniform(-.05,.05,n+1); J[-1]=J[0]
-        rows=[(1.02,-.5,4.5),(1.08,.22,4.2),(1.03,.44,3.4),(.90,.62,2.7),(.68,.77,2.3),(.38,.86,2.),(.0,.89,2.)]; P=np.array([[((1+J[j])*r*np.sign(np.cos(a))*abs(np.cos(a))**(2/k),(1+J[j]*.8)*r*np.sign(np.sin(a))*abs(np.sin(a))**(2/k),z+J[(j*3)%n]*.5*(r>.1)) for j,a in enumerate(t)] for r,z,k in rows]); grid(m,P,I['rawgranite'],smooth=True,flip=False); S.lib[f'seat{v}']=('m',m)
-    for i,(x,y,z,k) in enumerate(at): S.put(f'seat{i%3}',[T((x,y,z),rz=i*.9,s=(k,k*.92,k*1.3))])
+        rows=[(1.02,-.5,4.5),(1.08,.22,4.2),(1.03,.44,3.4),(.90,.62,2.7),(.68,.77,2.3),(.38,.86,2.),(.0,.89,2.)]; P=np.array([[((1+J[j])*r*np.sign(np.cos(a))*abs(np.cos(a))**(2/k),(1+J[j]*.8)*r*np.sign(np.sin(a))*abs(np.sin(a))**(2/k),z+J[(j*3)%n]*.5*(r>.1)) for j,a in enumerate(t)] for r,z,k in rows]); grid(m,P,I['rawgranite'],smooth=True,flip=False); S.lib[f'bellstone{v}']=('m',m)
+    for i,(x,y,z,k) in enumerate(at): S.put(f'bellstone{i%3}',[T((x,y,z),rz=i*.9,s=(k,k*.92,k*1.3))])
     return S
 def beast(lite,k=1.):
     """small stone sheep from before a tomb: shoulders and rump rising from a dipped back, curled horns laid against a lowered head, legs in relief on the block left between them. Head to the south"""
@@ -564,7 +564,7 @@ def _terrace(lite):
         x,y=R.uniform(-3.,15.),R.uniform(5.,14.)
         if R.random()<.1: continue
         lathe(g,[(.36,zt),(.36,zt+R.choice([.30,.42,.56]))],6,I['tanstone'],c=(x,y,0),smooth=False)
-    m=M(); lathe(m,[(1.75,2.25),(1.2,2.52),(.55,2.76),(.50,2.78)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.50,2.78),(1.75,2.23)],8,I['plasterd'],cap=False,smooth=False); lathe(m,[(.62,2.86),(.0,3.05)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.03,0),(.03,2.95)],6,I['steel'],cap=False); lathe(m,[(.30,0),(.30,.10)],8,I['steel']); lathe(m,[(.55,.70),(.55,.74)],10,I['pine']); S.lib['shade']=('m',m); S.put('shade',[T((x,y,zt),rz=x) for x,y in((7.5,4.2),(6.,7.8),(1.,11.),(5.2,11.6),(9.2,10.4),(12.4,8.4),(2.6,6.4),(15.6,11.6))]); return S
+    m=M(); lathe(m,[(1.75,2.25),(1.2,2.52),(.55,2.76),(.50,2.78)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.50,2.78),(1.75,2.23)],8,I['plasterd'],cap=False,smooth=False); lathe(m,[(.62,2.86),(.0,3.05)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.03,0),(.03,2.95)],6,I['steel'],cap=False); lathe(m,[(.30,0),(.30,.10)],8,I['steel']); lathe(m,[(.55,.70),(.55,.74)],10,I['pine']); S.lib['terraceshade']=('m',m); S.put('terraceshade',[T((x,y,zt),rz=x) for x,y in((7.5,4.2),(6.,7.8),(1.,11.),(5.2,11.6),(9.2,10.4),(12.4,8.4),(2.6,6.4),(15.6,11.6))]); return S
 MAKE=dict(tallpines=tallpines,steelfront=front,steelrows=back,clockpillar=both(pillar,[pt('clockpillar',.62,0,4.2)]),citymap=both(citymap,[pt('citymap',0,0,.1,(0,0,1))]),bellstones=both(lumps),stonebeast=both(beast),clipbed=both(shrubbed),
     streetcar=both(_tram,[pt('streetcar',0,-1.3,2.2,(0,-1,0))]),gamesbus=both(_bus,[pt('gamesbus',0,-1.1,1.6,(0,-1,0))]),gateparts=both(_parts,[pt('gateparts',0,-.6,2.2,(0,-1,0))]),streambridge=both(_stream,[pt('streambridge',8.6,0,.9,(1,0,0))]),
     farewell=both(_farewell),redpines=redpines,officers=officers,cafeblock=both(_cafe),cafebank=both(_terrace),wayin=both(_court,[pt('wayin',56.,52.8,-1.7,(0,0,1))]))

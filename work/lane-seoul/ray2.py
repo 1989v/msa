@@ -1,0 +1,3 @@
+import sys,os; sys.path.insert(0,os.environ['S']); from ray import *
+for nm,x,y,Y in(('lower eave edge mid',945,664,-7.05),('lower eave underside end',945,690,-6.5),('green line lower',945,745,-3.85),('upper eave edge mid',945,532,-6.6),('upper eave under end',945,560,-6.),('motif',945,650,-3.14),('sign top',932,562,-5.3),('sign bottom',932,632,-5.),('sign left',918,600,-5.2),('sign right',945,600,-5.2),('brick top',945,752,-5.84),('brick bot',945,793,-5.84),('white line upper bracket top',800,570,-4.3),('spout',600,803,-5.84)):
+    p=on_y(n,N(x,y),CN,Y); print(f'{nm:30s}',p.round(2),'over platform x1.045',round((p[2]-v[2])*1.045,2))
