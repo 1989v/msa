@@ -158,7 +158,7 @@ FIRE=(1.24,2.42)      # opening for the fire
 def _mound(lite,seed=1):
     """chimney of dark split blocks laid in pale mortar, with an opening for the fire on one side"""
     R=np.random.default_rng(seed); m=M(); Z=[0,.8,1.7,2.4,2.9,3.2,3.4]; Q=[1.36,1.33,1.20,1.01,.84,.72,.58]; r=lambda z:float(np.interp(z,Z,Q)); k=12 if lite else 26
-    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.52,3.48),(.36,3.48),(.34,2.9)],k,'umberbrick' if lite else 'concrete'); turn(m,[(.36,2.95),(.02,2.95)],10,'dark')
+    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.52,3.48),(.36,3.48),(.34,2.9)],k,'umberbrick' if lite else 'seamgrey'); turn(m,[(.36,2.95),(.02,2.95)],10,'dark')
     if lite: return m
     N_=22; h=3.4/N_
     for i in range(N_):

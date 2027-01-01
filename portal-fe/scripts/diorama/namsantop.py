@@ -35,6 +35,15 @@ def parapet(g,P,z,lite,h=1.1,mat=TIMBER,cap=True,lock=None,S=None,base=None):
         W,L=side(p,q); z0=z if base is None else base; quad(g,W,(0,0,z0),(L,0,z0),(L,0,z+h),(0,0,z+h),mat,.5); quad(g,W,(L,.16,z),(0,.16,z),(0,.16,z+h),(L,.16,z+h),mat,.5); box(g,(L/2,.08,z+h+.03),(L+.16,.24,.07),0,I['sheetgrey'],T=W,rnd=.5)
         if lite: continue
         [bump(g,W,0,L,b,b+.20,.035,mat,0.) for b in np.arange(z0+.05,z+h-.1,.26)]; [bump(g,W@T((L,.16,0),rz=np.pi),0,L,b,b+.20,.03,mat,0.) for b in np.arange(z+.05,z+h-.1,.26)]
+def planks(g,P,z,step=.29,along=0):
+    """joints between the boards of a timber deck, parallel to x (along=0) or y"""
+    from shapely.geometry import Polygon,LineString
+    A=Polygon(P).buffer(-.05); x0,y0,x1,y1=A.bounds; lo,hi=((y0,y1),(x0,x1))[along]
+    for t in np.arange(lo+step/2,hi,step):
+        l=A.intersection(LineString([(x0-1,t),(x1+1,t)] if along==0 else [(t,y0-1),(t,y1+1)]))
+        for q in getattr(l,'geoms',[l]):
+            if q.length<.2: continue
+            (a,b),(c,d)=q.coords[0],q.coords[-1]; w=.011; quad(g,E4,*(((a,b-w,z),(c,d-w,z),(c,d+w,z),(a,b+w,z)) if along==0 else ((a+w,b,z),(c+w,d,z),(c-w,d,z),(a-w,b,z))),'umber',.3)
 def battens(g,P0,P1,z): bar(g,(*P0,z+.015),(*P1,z+.015),.10,PALE,4)
 # ---------------------------------------------------------------- padlocks
 LOCKS=('bloomr','bloomr','rosepaint','bloomp','orangered','leafred','crimsonglass','postdark','postdark','goldpaint','sheetgrey','sheetgrey','tubegrey','cleanwhite','tubeblue','millgreen')
@@ -44,7 +53,7 @@ def lockmesh(S,name,w=1.2,h=1.0,n=150,seed=1):
     for i in range(n):
         x,z=R.uniform(.03,w-.03),R.uniform(.06,h); s=R.uniform(.045,.085); y=R.choice((-1,1))*R.uniform(.03,.10); box(m,(0,0,0),(s*R.uniform(.9,1.3),.045,s*R.uniform(.9,1.5)),0,I[LOCKS[R.integers(len(LOCKS))]],T=T((x,y,z),rz=R.uniform(-.5,.5),ry=R.uniform(-.6,.6)),rnd=float(R.random()))
     quad(m,E4,(0,.0,0),(w,.0,0),(w,.0,h),(0,.0,h),'netting'); quad(m,E4,(w,.0,0),(0,.0,0),(0,.0,h),(w,.0,h),'netting'); S.lib[name]=('m',m)
-def locktree(S,name,h=3.1,r=.84,n=1250,seed=3):
+def locktree(S,name,h=3.1,r=.84,n=1000,seed=3):
     """steel tree covered with padlocks: a shaggy cone that bulges over its foot"""
     R=np.random.default_rng(seed); m=M(); prof=lambda t:np.interp(t,(0,.06,.2,.5,.8,.95,1.),(.66,.94,1.,.72,.40,.26,.08))*r
     turn(m,[(prof(t)*.93,.22+t*(h-.22)) for t in(0,.06,.2,.5,.8,.95,1.)],14,'umberbrick'); tube(m,[(0,0,0),(0,0,.4)],.09,'postdark',7)
@@ -120,13 +129,13 @@ def _east(S,g,lite):
     W,L=side((26.4,3.1),(26.4,10.9)); [slats(g,W,a,a+1.15,GROUND-1,F1-.3,lite,step=.3) for a in(.1,3.3,6.5)]; [bump(g,W,1.3,3.2,z,z+.5,.1,PALE) for z in(-1.6,1.,3.6)]; [bump(g,W,4.6,6.4,z,z+.5,.1,PALE) for z in(-1.6,1.,3.6)]
 def _west(S,g,lite):
     """raised deck, its boarded walls and the lower parts on the west"""
-    deck(g,LDECK,HIGH-.5,HIGH,BOARD,TIMBER)
+    deck(g,LDECK,HIGH-.5,HIGH,BOARD,TIMBER); lite or planks(g,LDECK,HIGH+.006)
     # shop front below the deck, facing the tower
     for p,q in(((-7.9,14.),(-7.6,27.5)),((-7.6,27.5),(-7.6,36.2)),((-12.9,9.4),(-7.9,14.)),((-15.8,3.6),(-12.9,9.4)),((-20.2,-6.6),(-15.8,3.6))):
         W,L=side(p,q); glazed(g,W,0,L,MAIN-.6,HIGH-1.5,lite,1.7,y=.9,mat='blackmetal' if p[1]>27 else 'coatedglass'); quad(g,W,(0,0,HIGH-1.55),(L,0,HIGH-1.55),(L,0,HIGH-.45),(0,0,HIGH-.45),'slatepanel' if p[1]>27 else 'sheetgrey',.5); quad(g,W,(0,.9,HIGH-1.55),(L,.9,HIGH-1.55),(L,0,HIGH-1.55),(0,0,HIGH-1.55),'sheetgrey')
         if not lite and p[1]<27: [bump(g,W,x,x+1.2,HIGH-1.35,HIGH-.7,.05,('sheetgrey','cleanwhite','seamgrey')[int(x)%3]) for x in np.arange(.3,L-1.3,1.75)]
     W,L=side((-7.6,27.5),(-7.6,36.2))
-    if not lite: latin(g,W,'TICKET',4.6,6.7,HIGH-1.26,.56,'limepaint',-.06,.09); [bump(g,W,a,b,HIGH-1.28,HIGH-1.21,.05,'limepaint') for a,b in((.1,4.4),(6.9,8.5))]; latin(g,W,'N',.8,1.5,HIGH-.25,1.15,'limepaint',-.12,.20); latin(g,W,'SEOUL TOWER',1.7,6.4,HIGH-.42,.78,'sheetgrey',-.12,.15); [bump(g,W,x,x+1.5,MAIN+.6,HIGH-1.9,.12,'sheetgrey',y=.9) for x in(1.2,3.2,5.2)]
+    if not lite: latin(g,W,'TICKET',4.6,6.7,HIGH-1.26,.56,'limepaint',-.06,.09); [bump(g,W,a,b,HIGH-1.28,HIGH-1.21,.05,'limepaint') for a,b in((.1,4.4),(6.9,8.5))]; latin(g,W,'N',.8,1.5,HIGH-.25,1.15,'limepaint',-.12,.20); latin(g,W,'SEOUL TOWER',1.7,6.4,HIGH-.42,.78,'sheetgrey',-.12,.15); [(bump(g,W,x,x+1.55,z0,z1,p,m_,y=.9)) for x in(2.9,4.6,6.3) for z0,z1,p,m_ in((MAIN+.1,MAIN+.95,.16,'umber'),(MAIN+.95,MAIN+1.75,.05,'paleaqua'),(MAIN+1.8,HIGH-1.62,.10,'ironbrown'))]
     W,L=side((-7.6,36.2),(-15.5,36.2)); slats(g,W,0,L,8.,HIGH-.5,lite,step=.5,back='umber'); W,L=side((-15.5,36.2),(-15.6,10.9)); slats(g,W,0,L,8.,HIGH-.5,lite,step=.5,mat='ironbrown')
     # breast walls: the outer ones carry the orange boards, all are hung with locks inside
     parapet(g,[LDECK[i] for i in(0,1)],HIGH,lite); parapet(g,[LDECK[i] for i in(1,2)],HIGH,lite); parapet(g,[LDECK[i] for i in(2,3,4,5,6)],HIGH,lite,mat='ochrepanel',base=15.2); parapet(g,[LDECK[i] for i in(6,7,8,9,10,0)],HIGH,lite)
@@ -145,16 +154,16 @@ def _west(S,g,lite):
     if not lite:
         [battens(g,a,b,HIGH) for a,b in(((-22.5,-6.3),(-28.8,-6.1)),((-20.7,-1.5),(-28.3,-.8)),((-22.5,-6.3),(-18.6,2.4)),((-15.3,30.5),(-7.8,30.3)),((-15.3,24.),(-7.9,23.8)),((-15.3,17.5),(-7.9,17.3)),((-15.4,11.2),(-9.6,12.6)),((-28.5,-12.),(-20.2,-12.)))]
         box(g,(-9.9,34.4,HIGH+1.2),(2.6,2.2,2.4),0,I['blackmetal'],rnd=.5); box(g,(-9.9,34.4,HIGH+2.46),(3.2,2.8,.14),0,I['cleanwhite'],rnd=.5); box(g,(-9.9,35.55,HIGH+1.5),(1.9,.08,1.2),0,I['hedgegreen'],rnd=.5)
-        for i in range(4): lockmesh(S,f'lockrail{i}',seed=20+i)
+        for i in range(3): lockmesh(S,f'lockrail{i}',seed=20+i)
         k=0
         for p,q in((1,2),(2,3),(3,4),(10,0)):
             W,L=side(LDECK[p],LDECK[q]); n=int((L-.8)/1.2)
-            for i in range(n): S.put(f'lockrail{k%4}',W@T((.4+1.2*i,.36,HIGH+.06))); k+=1
+            for i in range(n): S.put(f'lockrail{k%3}',W@T((.4+1.2*i,.36,HIGH+.06))); k+=1
         for i in range(2): locktree(S,f'locktree{i}',seed=30+i)
         for i,(x,y) in enumerate([(-27.,-19.6+2.6*j) for j in range(4)]+[(-23.6,-19.8+2.7*j) for j in range(3)]): S.put(f'locktree{i%2}',T((x,y,HIGH),rz=i*1.7,s=(.92,.92,.9)))
 def _deck(S,g,lite):
     """main deck between the glass room and the plaza, with what stands on it"""
-    deck(g,MDECK,MAIN-.35,MAIN,BOARD,TIMBER); R=np.random.default_rng(8)
+    deck(g,MDECK,MAIN-.35,MAIN,BOARD,TIMBER); lite or planks(g,MDECK,MAIN+.006); R=np.random.default_rng(8)
     for i in range(3): y=27.5+.82*i; z=MAIN-.173*(i+1); deck(g,[(-7.7,y),(7.,y),(7.,y+.85),(-7.7,y+.85)],z-.2,z+.0,BOARD,TIMBER); bar(g,(-7.6,y+.0,z+.19),(7.,y+.0,z+.19),.11,'creampaint',4)
     r=np.array([(-15.5,29.9,LOWER),(7.,29.9,LOWER),(7.,34.,LOWER),(9.4,34.5,LOWER-.1),(3.2,39.4,12.3),(-15.5,39.4,12.75)]); g.add(r,[[0,1,2],[0,2,3],[0,3,4],[0,4,5]],[[tuple(r[i][:2]) for i in f] for f in([0,1,2],[0,2,3],[0,3,4],[0,4,5])],I[BOARD],.5)
     for a,b in zip(r[2:],r[3:]): quad(g,E4,(*a[:2],a[2]-4),(*a[:2],a[2]),(*b[:2],b[2]),(*b[:2],b[2]-4),TIMBER); quad(g,E4,(*b[:2],b[2]-4),(*b[:2],b[2]),(*a[:2],a[2]),(*a[:2],a[2]-4),TIMBER)
