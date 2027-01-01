@@ -1,0 +1,10 @@
+import sys,os; S=os.environ['S']; sys.path[:0]=[S+'/sc',S]; from ov import *
+P2=lambda q:proj(p,q,WH).round().tolist()
+for z in(20,21,22): n=at_z(p,(835,1290),z,WH)[:2]; d=np.array([15.4,-39.6])/42.4; print(z,n.round(1),'S end',P2((*(n+d*42.4),z)),'crown',P2((*(n+d*21.2),z+6.4)),'mid deck',P2((*(n+d*21.2),z)), 'road height below mid',n+d*21)
+print('sign tower',[(z,at_z(p,(720,1045),z,WH)[:2].round(1).tolist()) for z in(14,16,18)],'top',[round(float(z),1) for z in(0,)])
+g=at_z(p,(720,1045),15.5,WH)[:2]; print('tower top v',[(h,P2((*g,15.5+h))) for h in(15,17.5,20)])
+print('orange roof',[(z,at_z(p,(150,1115),z,WH)[:2].round(1).tolist(),at_z(p,(340,1085),z,WH)[:2].round(1).tolist()) for z in(17,19,21)]); print('canopy',[(z,at_z(p,(190,1180),z,WH)[:2].round(1).tolist(),at_z(p,(330,1160),z,WH)[:2].round(1).tolist()) for z in(19,20)])
+print('pergola/plaza z27..', [(n,[(z,at_z(p,uv,z,WH)[:2].round(1).tolist()) for z in(26,28,30)]) for n,uv in dict(whitepath=(2130,950),roadbend=(2480,930),pergola=(2490,880),redshed=(2440,865),lotcar=(2085,880)).items()])
+print('ship bow',[(z,at_z(p,(3890,1205),z,WH)[:2].round(1).tolist()) for z in(18,20,22)],'stern',[(z,at_z(p,(3330,1170),z,WH)[:2].round(1).tolist()) for z in(18,20,22)],'hull bottom',[(z,at_z(p,(3700,1290),z,WH)[:2].round(1).tolist()) for z in(14,16)])
+print('green mound',[(n,[(z,at_z(p,uv,z,WH)[:2].round(1).tolist()) for z in(12,15,18)]) for n,uv in dict(top=(3200,1290),right=(3650,1500),bottom=(3400,1620)).items()])
+print('isle station',P2((-408.1+22.9*.695,-434.3+22.9*.719,28.5)),P2((-408.1,-434.3,28.5)),[P2(q) for q in((-387.3,-422.6,28.5),(-395,-415,28.5),(-387.3,-422.6,38),(-395,-415,38))])

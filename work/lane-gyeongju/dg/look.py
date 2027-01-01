@@ -14,8 +14,16 @@ def tris(S):
     for n,Ts in S.inst.items():
         if n in S.lib: add(S.lib[n][1],np.concatenate(Ts))
     return np.array(P),np.array(C)
+def fine(P,C,L=2.5):
+    """splits large triangles, so that painting from back to front comes out right"""
+    out=[];oc=[]
+    for _ in range(9):
+        e=np.stack([np.linalg.norm(P[:,(k+1)%3]-P[:,k],axis=1) for k in range(3)],1); big=e.max(1)>L; out.append(P[~big]); oc.append(C[~big]); P,C,e=P[big],C[big],e[big]
+        if not len(P): break
+        k=e.argmax(1); i=np.arange(len(P)); a,b,c=P[i,k],P[i,(k+1)%3],P[i,(k+2)%3]; m=(a+b)/2; P=np.concatenate([np.stack([a,m,c],1),np.stack([m,b,c],1)]); C=np.concatenate([C,C])
+    return np.concatenate(out+[P]),np.concatenate(oc+[C])
 def shot(P,C,az,el,dist,at,w=900,h=640,f=1100):
-    a,e=np.radians(az),np.radians(el); n=np.array([np.sin(a)*np.cos(e),-np.cos(a)*np.cos(e),np.sin(e)]); eye=np.array(at)+n*dist; fw=-n; rt=np.cross(fw,(0,0,1)); rt/=np.linalg.norm(rt); up=np.cross(rt,fw); d=P-eye; z=d@fw; u=w/2+f*(d@rt)/z; v=h/2-f*(d@up)/z; nr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); nr/=np.maximum(np.linalg.norm(nr,axis=1),1e-9)[:,None]; keep=(z.min(1)>.2)&((nr*(eye-P[:,0])).sum(1)>0); sun=np.array([-.45,-.6,.66]); lit=.50+.55*np.clip(nr@sun,0,1); im=np.full((h,w,3),(236,222,206),np.uint8)
+    a,e=np.radians(az),np.radians(el); n=np.array([np.sin(a)*np.cos(e),-np.cos(a)*np.cos(e),np.sin(e)]); eye=np.array(at)+n*dist; fw=-n; rt=np.cross(fw,(0,0,1)); rt/=np.linalg.norm(rt); up=np.cross(rt,fw); d=P-eye; z=d@fw; u=w/2+f*(d@rt)/z; v=h/2-f*(d@up)/z; nr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); nr/=np.maximum(np.linalg.norm(nr,axis=1),1e-9)[:,None]; keep=z.min(1)>.2; nr*=np.where((nr*(eye-P[:,0])).sum(1)>0,1,-1)[:,None]; sun=np.array([-.45,-.6,.66]); lit=.50+.55*np.clip(nr@sun,0,1); im=np.full((h,w,3),(236,222,206),np.uint8)
     for i in np.argsort(-z.mean(1)):
         if keep[i]: cv2.fillConvexPoly(im,np.int32(np.c_[u[i],v[i]]*16),tuple(float(x) for x in np.clip(C[i]*lit[i],0,255)[::-1]),cv2.LINE_AA,4)
     return im

@@ -1,0 +1,7 @@
+import sys,os,numpy as np; S=os.environ['S']; sys.path[:0]=[S,S+'/sc','.']; from solve import *
+p=(np.load(S+'/sc/c41_24.npy')+np.load(S+'/sc/c41_27.npy'))/2; W=(900,669); cr=lambda u,v:(u/4.5+20,v/4.5+340)
+print('station corners',proj(p,[(396.35-15.2*.6735,402.65+15.2*.739,25.5),(396.35+15.2*.6735,402.65-15.2*.739,25.5)],W).round(1))
+def show(n,uv,zs): print(n,np.round(uv,1),[(z,*at_z(p,uv,z,W)[:2].round(1).tolist()) for z in zs])
+for n,u,v,zs in(('shop base l',490,460,(24,26,28)),('shop base r corner',790,412,(24,26,28)),('shop front glass bottom l',415,400,(27,29,31)),('glass bottom r',915,320,(27,29,31)),('glass top l',395,265,(31,33,35)),('glass top r',905,215,(31,33,35)),('post foot l',415,465,(24,26,28)),('post foot r',905,378,(24,26,28)),
+ ('plaza tip l',310,420,(23,25,27)),('plaza front l',500,550,(23,25,27)),('sign l bottom',930,600,(20,22,24)),('sign r bottom',1270,545,(20,22,24)),('sign S top',935,540,(23,25,27)),
+ ('wall top l',170,500,(20,22,24)),('wall top 2',330,640,(20,22,24)),('wall top 3',560,690,(20,22,24)),('wall top 4',850,660,(20,22,24)),('wall top 5',1340,590,(20,22,24,26)),('wall top r',1590,500,(22,24,26)),('wall foot l',300,800,(15,17,19)),('wall foot 4',950,800,(15,17,19)),('wall foot 5',1330,645,(17,19,21)),('road l',30,560,(18,20,22)),('red wing l',950,300,(28,30,32)),('red wing r',1160,262,(28,30,32)),('red wing top r',1165,175,(32,34,36)),('roof l front',390,145,(36,38,40)),('roof r front',860,125,(36,38,40))): show(n,cr(u,v),zs)

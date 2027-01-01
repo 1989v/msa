@@ -1,0 +1,15 @@
+import sys,os; sys.path.insert(0,os.environ['S']); from solve import *
+WH=(4000,2250); p=np.array([-202.5,-370.1,57.5,193.9,-11.35,.35,2936.]); np.save(os.environ['S']+'/sc/c16.npy',p)
+q=lambda uv,z:at_z(p,uv,z,WH).round(1)[:2].tolist()
+if __name__=='__main__':
+    for z in(16,18,20,22): print('legs near,left,right,far',z,[q(uv,z) for uv in((2936,1468),(2735,1259),(3114,1436),(3005,1391))])
+    A=np.array([-404.7,-437.6]); D=np.array([.6927,.7212]); N=np.array([-D[1],D[0]])
+    for k in(0,4): print('axis',k,{n:on_line(p,uv,A+N*k,D,WH) for n,uv in dict(headL=(2620,490),headR=(3205,420),top=(2950,345),collar=(2900,540),cab=(2820,500)).items()})
+    for z in(10,12,14): print('front yard',z,[q(uv,z) for uv in((1488,1785),(2165,1620),(2330,1560),(2975,1540),(2050,1800),(1510,1858),(1350,1880),(1050,1930))])
+    print('wall foot',[q(uv,z) for uv,z in(((2975,1610),8),((2050,1990),5),((1380,2010),5),((1020,2060),5))])
+    for z in(20,22.5): print('zoo',z,[q(uv,z) for uv in((1308,1205),(1690,1160),(1700,1140),(1950,1125),(2118,1115),(1120,1200))])
+    for z in(25,): print('roof garden edge',[q(uv,z) for uv in((1172,1245),(1390,1390),(2167,1300),(2750,1200))])
+    print('zoo roof z28',[q(uv,28) for uv in((1290,1100),(1690,1058),(2090,1018),(1170,1020),(1640,940))])
+    for z in(19,21): print('ship',z,[q(uv,z) for uv in((3889,1200),(3330,1185),(3290,1165),(3460,1215),(3625,1150),(3540,1205))])
+    print('pillar',[(z,q((1905,940),z)) for z in(28,30)],'signtower',[(z,q((722,1045),z)) for z in(20,22)],'road edges',[q(uv,21) for uv in((860,965),(1030,960),(1060,1010),(930,1180),(640,1380),(300,1380))])
+    print('footbridge',q((830,1290),22),q((0,1210),30),'sign gantry',q((860,900),22))
