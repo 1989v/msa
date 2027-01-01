@@ -34,6 +34,20 @@ def woodarch(l=31.,w=3.4,rise=1.25,drop=0.,deep=1.5):
         for s in(-1,1):   # dry-laid abutments the arch springs from
             y=s*(l/2+.9); z0=float(z(s*l/2)); box(g,(0,y,z0-deep/2-.06),(w+1.6,2.4,deep),0,I['fieldstone'],.5); [box(g,(x*(w/2+.28),s*(l/2+.35),z0+.62),(.55,.55,1.5),0,I['fieldstone'],.6) for x in(-1,1)]
     F,N=both(make); return F,N,[pt('archdeck',w/2+.1,0,rise-.4,(1,0,0))]
+def footspan(l=58.,w=4.2,drop=0.,deep=5.,bays=3):
+    """plain concrete footbridge on wall piers with a white pipe railing; along y"""
+    def make(S,g,fine):
+        t=np.arctan2(-drop,l); z=lambda y:-drop*(y/l+.5); Lr=lambda x,y,h,a,b,c,m,v=.5: box(g,(x,y,z(y)+h),(a,b,c),0,I[m],v)
+        n=max(2,int(l/6)); Q=lambda x,h,a,b,m: sweep(g,[(-a/2,-b/2),(a/2,-b/2),(a/2,b/2),(-a/2,b/2)],[(x,y,z(y)+h) for y in np.linspace(-l/2,l/2,n+1)],I[m])
+        Q(0,-.16,w,.32,'concrete'); [Q(s*w*.27,-.75,.62,.90,'concrete') for s in(-1,1)]; [Q(s*(w/2-.11),.10,.26,.24,'concrete') for s in(-1,1)]
+        for s in(-1,1):   # ends of the deck
+            y=s*l/2; Lr(0,y,-.16,w,.04,.32,'concrete')
+        for y in np.linspace(-l/2,l/2,bays+1): end=abs(abs(y)-l/2)<.1; box(g,(0,y,z(y)-1.15-deep/2),(w+(.5 if end else -.5),1.5 if end else .75,deep),0,I['concrete'],.4); box(g,(0,y,z(y)-1.12),(w+.1,1.1,.22),0,I['concrete'],.6)
+        m=int(round(l/(2. if fine else 4.))); Y=np.linspace(-l/2+.1,l/2-.1,m+1)
+        for s in(-1,1):
+            for y in Y: Lr(s*(w/2-.11),y,.72,.10,.10,1.06,'cleanwhite')
+            for h,q in((1.24,.09),(.86,.055),(.54,.055)): sweep(g,[(-q/2,-q/2),(q/2,-q/2),(q/2,q/2),(-q/2,q/2)],[(s*(w/2-.11),y,z(y)+h) for y in(Y[0],Y[-1])],I['cleanwhite'])
+    F,N=both(make); return F,N,[]
 # ------------------------------------------------------------------ cable car
 def cabin(g,T_,lod):
     """one cabin under its carriage: origin where it hangs on the cable"""
@@ -126,6 +140,6 @@ def gateboard(w=5.3,h=.78,text='曹溪禪風始源道場雪嶽山門'):
         from chinatown import board_ink
         box(g,(0,0,0),(w,.08,h),0,I['blackmetal'],.4)
         for s in(-1,1): box(g,(0,-.03,s*(h/2+.05)),(w+.24,.14,.13),0,I['dancheong'] if 'dancheong' in I else I['reddk'],.5); box(g,(s*(w/2+.06),-.03,0),(.13,.14,h+.2),0,I['dancheong'] if 'dancheong' in I else I['reddk'],.5)
-        if fine: board_ink(g,T((0,-.046,0)),text[::-1],h*.56,(w-.5)/len(text),'goldleaf')
+        if fine: board_ink(g,T((0,-.046,0)),text[::-1],h*.50,(w-.7)/len(text),'goldleaf')
     F,N=both(make); return F,N,[]
-MAKE=dict(sorakarch=woodarch,sorakline=ropeline,sorakstation=station,sorakbear=bear,sorakboard=gateboard)
+MAKE=dict(sorakarch=woodarch,sorakspan=footspan,sorakline=ropeline,sorakstation=station,sorakbear=bear,sorakboard=gateboard)
