@@ -166,11 +166,13 @@ export const ICELAKE: MapDef = {
 };
 
 /**
- * 도심 옥상: 가운데의 낮은 옥상과, 2.4m 틈 너머 양옆의 높은 건물 둘. 가운데를 기준으로 반 바퀴 돌린 대칭이다.
+ * 도심 옥상: 가운데의 낮은 옥상을 2.4m 틈을 두고 건물 넷이 둘러싼다. 가운데를 기준으로 반 바퀴 돌린 대칭이다.
  *   가운데(16×18) 싸우는 곳. 비스듬히 마주 보는 엄폐물 두 벌과, 좋은 물건이 놓이는 한 단 높은 무대
  *   양옆(8×18)    틈 쪽 발코니 → 문 하나짜리 방(체력약) → 방 지붕(폭탄 셋). 지붕에서 가운데로 폭탄을 던질 수 있다
- * 틈은 뛰어 건너거나, 건물마다 하나뿐인 널빤지로 걸어서 건넌다. 지붕은 계단으로 걸어 오르거나 반대쪽 환풍구를 밟아 튀어 오른다.
- * 바깥 변은 난간이 막는다. 걸어서는 못 넘고 뛰면 넘으며, 맞아서 날아갈 때는 가장자리로 몰렸을 때만 넘어간다. 떨어지는 곳은 두 틈이다.
+ *   앞뒤(26×14)   주차 옥상과 공사 중인 건물. 컨테이너 둘레를 도는 넓은 바닥과, 기둥으로 받친 2층
+ * 틈은 뛰어 건너거나, 건물마다 하나뿐인 널빤지로 걸어서 건넌다. 지붕과 2층은 계단으로 걸어 오르거나 환풍구를 밟아 튀어 오르고,
+ * 둘 사이는 공중 통로로 이어져 있어 위층으로만 다닐 수도 있다.
+ * 바깥 변은 난간이 막는다. 걸어서는 못 넘고 뛰면 넘으며, 맞아서 날아갈 때는 가장자리로 몰렸을 때만 넘어간다. 떨어지는 곳은 건물 사이의 틈이다.
  */
 const DOWNTOWN_ROOM_W: Room = { minX: -18.4, maxX: -12.8, minZ: -3.5, maxZ: 4.5, floor: 0, height: 2.7, door: { side: 'e', center: -1, width: 1.9 } };
 const DOWNTOWN_ROOM_E: Room = { minX: 12.8, maxX: 18.4, minZ: -4.5, maxZ: 3.5, floor: 0, height: 2.7, door: { side: 'w', center: 1, width: 1.9 } };
@@ -187,18 +189,44 @@ const half = (side: 1 | -1): Box[] => {
     at(-14.4, -8.85, 8, 0.3, 0, 0.9),
     at(-14.4, 8.85, 8, 0.3, 0, 0.9),
     at(-18.25, 0.5, 0.3, 8, DECK, DECK + 0.9), // 방 지붕의 바깥 난간
-    at(0, -8.85, 16, 0.3, 0, 0.9),         // 가운데 옥상의 난간
+    at(6, -8.85, 4, 0.3, 0, 0.9),          // 가운데 옥상의 난간. 건너편 건물로 뛰는 쪽은 틔워 둔다
     at(-4.6, -5.6, 2.2, 1.6, 0, 1.2),      // 엄폐물: 낮은 설비함과 거기서 뛰어오르는 높은 물탱크 받침
     at(-2.3, -5.6, 2.4, 2.4, 0, 2.3),
     // 발코니에서 방 지붕으로 오르는 계단: 0.3m 씩 열 단. 끝에서 옆으로 꺾으면 지붕이다
     ...Array.from({ length: 10 }, (_, i) => at(-11.85 - 0.62 * (i + 0.5), 5.25, 0.62, 1.5, 0, 0.3 * (i + 1))),
   ];
 };
+/** 가운데 앞뒤의 넓은 건물과, 양옆 건물의 지붕에서 그 2층으로 가는 공중 통로. side 1 이 앞쪽(+z)이다. */
+const wide = (side: 1 | -1): Box[] => {
+  const at = (x: number, z: number, w: number, d: number, bottom: number, top: number): Box => box(x * side, z * side, w, d, bottom, top);
+  return [
+    at(-5.4, 18.4, 26, 14, -6, 0),           // 건물
+    at(3, 10.2, 1.4, 3.2, -0.12, 0),         // 틈에 걸친 널빤지
+    at(-7, -8.85, 2, 0.3, 0, 0.9),           // 가운데 옥상 난간의 나머지 한 토막
+    at(-18.25, 18.4, 0.3, 14, 0, 0.9),       // 바깥 난간 셋
+    at(-5.4, 25.25, 26, 0.3, 0, 0.9),
+    at(7.45, 18.4, 0.3, 14, 0, 0.9),
+    at(-11.2, 11.55, 14.4, 0.3, 0, 0.9),     // 틈 쪽 난간. 가운데에서 뛰어 건너오는 10m 는 틔워 둔다
+    at(6.8, 11.55, 1.6, 0.3, 0, 0.9),
+    at(-14.4, 20.4, 8, 8, DECK - 0.3, DECK), // 2층 바닥
+    at(-17.4, 11.2, 2, 10.4, DECK - 0.3, DECK), // 공중 통로
+    at(-18.25, 14.45, 0.3, 19.9, DECK, DECK + 0.9), // 통로와 2층의 바깥 난간. 안쪽은 트여 있어 아래로 떨어뜨릴 수 있다
+    at(-10.75, 16.75, 0.5, 0.5, 0, DECK - 0.3), // 2층을 받치는 기둥
+    at(-10.75, 24.05, 0.5, 0.5, 0, DECK - 0.3),
+    at(-17.75, 16.75, 0.5, 0.5, 0, DECK - 0.3),
+    at(-17.75, 24.05, 0.5, 0.5, 0, DECK - 0.3),
+    at(1.2, 15, 6, 2.4, 0, 2.35),            // 컨테이너 둘
+    at(4.9, 20.6, 2.4, 6, 0, 2.35),
+    at(-6.2, 18, 1.9, 4.5, 0, 1.2),          // 낮은 엄폐물
+    at(2.7, 22.4, 2, 1.6, 0, 1.2),           // 컨테이너에 오르는 디딤
+    ...Array.from({ length: 10 }, (_, i) => at(-4.2 - 0.62 * (i + 0.5), 22.9, 0.62, 1.8, 0, 0.3 * (i + 1))), // 2층으로 오르는 계단
+  ];
+};
 /** 같은 것을 반 바퀴 돌려 두 군데에 놓는다. */
 const both = <T extends { x: number; z: number }>(...spots: T[]): T[] => spots.flatMap((s) => [s, { ...s, x: -s.x, z: -s.z }]);
 
 export const DOWNTOWN: MapDef = {
-  id: 'downtown', name: '도심 옥상', theme: 'rooftop', desc: '세 옥상 · 뛰어 건너는 틈 · 방 안 체력약 · 지붕 위 폭탄 · 환풍구',
+  id: 'downtown', name: '도심 옥상', theme: 'rooftop', desc: '다섯 옥상 · 뛰어 건너는 틈 · 공중 통로 · 방 안 체력약 · 지붕 위 폭탄 · 환풍구',
   groundRadius: 0, wallRadius: 0, wallHeight: 0, ice: false, nav: true,
   boxes: [
     box(0, 0, 16, 18, -6, 0),        // 가운데 옥상
@@ -207,13 +235,15 @@ export const DOWNTOWN: MapDef = {
     ...half(-1),
     ...roomBoxes(DOWNTOWN_ROOM_W, 0),
     ...roomBoxes(DOWNTOWN_ROOM_E, 1),
+    ...wide(1),
+    ...wide(-1),
   ],
   rooms: [DOWNTOWN_ROOM_W, DOWNTOWN_ROOM_E],
   cylinders: [],
-  spawns: both<Spawn>({ x: -15.9, z: 7.4, y: 0, team: 0 }, { x: -12.4, z: -6.5, y: 0, team: 0 }, { x: -6, z: 1.5, y: 0, team: 0 }, { x: -3, z: 7, y: 0, team: 0 }).map((s, i) => ({ ...s, team: i % 2 })),
-  crates: both({ x: -7, z: 5, y: 0 }, { x: -11.4, z: -5.6, y: 0 }, { x: -17.4, z: 7.8, y: 0 }),
-  barrels: both({ x: -6.8, z: -3, y: 0 }),
-  pads: both<Pad>({ x: -16.6, z: -5.2, y: 0, r: 0.8, power: 11.6 }),
+  spawns: both<Spawn>({ x: -12.4, z: -6.5, y: 0, team: 0 }, { x: -6, z: 1.5, y: 0, team: 0 }, { x: -3.2, z: 16.5, y: 0, team: 0 }, { x: -12.6, z: 20.4, y: 0, team: 0 }).map((s, i) => ({ ...s, team: i % 2 })),
+  crates: both({ x: -7, z: 5, y: 0 }, { x: -11.4, z: -5.6, y: 0 }, { x: -17.4, z: 7.8, y: 0 }, { x: -3.6, z: 20.4, y: 0 }, { x: 6.6, z: 13, y: 0 }),
+  barrels: both({ x: -6.8, z: -3, y: 0 }, { x: -8.6, z: 13, y: 0 }),
+  pads: both<Pad>({ x: -16.6, z: -5.2, y: 0, r: 0.8, power: 11.6 }, { x: -8.7, z: 21, y: 0, r: 0.8, power: 11.6 }),
   pickups: both<PickupSpot>(
     { kind: 'heart', x: -16.6, y: 0, z: 0.5, everySec: 25, firstSec: 15 },
     { kind: 'bomb', x: -13.6, y: DECK, z: -2.3, everySec: 22, firstSec: 6 },
@@ -224,6 +254,11 @@ export const DOWNTOWN: MapDef = {
     { kind: ['mine', 'flash', 'molotov', 'spray'], x: -13.9, y: 0, z: -7, everySec: 20, firstSec: 8 },
     { kind: ['vest', 'drink'], x: -16.6, y: 0, z: 3, everySec: 30, firstSec: 10 },
     { kind: ['pistol', 'vest'], x: -2.3, y: 2.3, z: -5.6, everySec: 28, firstSec: 10 },
+    { kind: 'heart', x: -15.4, y: 0, z: 20.4, everySec: 25, firstSec: 20 },
+    { kind: ['bat', 'spray', 'drink', 'pistol'], x: -4, y: 0, z: 13.4, everySec: 16, firstSec: 3 },
+    { kind: ['molotov', 'flash', 'bat', 'mine'], x: 1.2, y: 0, z: 19, everySec: 18, firstSec: 5 },
+    { kind: ['sledge', 'pistol', 'vest'], x: 4.9, y: 2.35, z: 19.4, everySec: 28, firstSec: 12 },
+    { kind: ['molotov', 'vest', 'drink'], x: -13.2, y: DECK, z: 19, everySec: 24, firstSec: 9 },
   ).concat({ kind: ['sledge', 'pistol', 'sledge', 'molotov'], x: 0, y: 0.3, z: 0, everySec: 24, firstSec: 12 }),
   fallY: -8,
 };
