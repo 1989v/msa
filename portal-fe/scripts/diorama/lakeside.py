@@ -186,12 +186,12 @@ def water_garden(ring,kind='grass',rim=.5,seed=2):
     q=Polygon(ring).buffer(0); q=q.buffer(-.5).buffer(.5)
     def make(fine):
         S=H.Scene(); g=S.g('b'); V=np.array(q.exterior.coords)[:-1]; V=V if area(V)>0 else V[::-1]; U=np.array(q.buffer(-.55).exterior.coords)[:-1]; U=U if area(U)>0 else U[::-1]; prism(g,V,-.6,.42,'walkwood','brownsteel'); prism(g,U,.2,.46 if kind=='grass' else .50,'walkwood','lawn' if kind=='grass' else 'lakedeck')
-        if kind=='grass' and fine:
-            r=np.random.default_rng(seed); k=q.buffer(-1.); x0,y0,x1,y1=k.bounds; P=[p for p in r.uniform((x0,y0),(x1,y1),(int(k.area*1.6),2)) if k.contains(Point(p))]
+        if kind=='grass':
+            r=np.random.default_rng(seed); k=q.buffer(-1.); x0,y0,x1,y1=k.bounds; P=[p for p in r.uniform((x0,y0),(x1,y1),(int(k.area*(1.1 if fine else .45)),2)) if k.contains(Point(p))]
             for v in range(3):
                 m=M(); e=np.random.default_rng(50+v)
-                for _ in range(16): a=e.uniform(0,6.28); d=np.array([np.cos(a),np.sin(a),0]); b=d*e.uniform(0,.30); h=e.uniform(.55,1.15); m.add(np.array([b-np.cross(d,UP)*.03,b+np.cross(d,UP)*.03,b+d*h*.28+UP*h]),[[0,1,2],[2,1,0]],None,I['reed'],float(e.uniform(.2,.9)))
-                S.lib[f'sedge{v}']=('m',m); S.put(f'sedge{v}',[T((*p,.44),rz=float(i),s=float(.7+.6*((i*7)%5)/5)) for i,p in enumerate(P) if i%3==v])
+                for _ in range(16): a=e.uniform(0,6.28); d=np.array([np.cos(a),np.sin(a),0]); b=d*e.uniform(0,.30); h=e.uniform(.35,.85); m.add(np.array([b-np.cross(d,UP)*.03,b+np.cross(d,UP)*.03,b+d*h*.28+UP*h]),[[0,1,2],[2,1,0]],None,I['frond' if v==1 else 'reed'],float(e.uniform(.2,.9)))
+                S.lib[f'sedge{v}']=('m',m); S.put(f'sedge{v}',[T((*p,.44),rz=float(i),s=float((.7+.6*((i*7)%5)/5)*(1. if fine else 1.35))) for i,p in enumerate(P) if i%3==v])
         return S
     return make(False),make(True),[]
 def little_pebble(turn_=50.,l=8.4,w=5.6,h=4.6):
@@ -204,7 +204,7 @@ def little_pebble(turn_=50.,l=8.4,w=5.6,h=4.6):
         for i in range(nz):
             for j in range(na):
                 k=(j+1)%na; a_,b_,c_,d_=K[i][j],K[i][k],K[i+1][j],K[i+1][k]
-                for f in(((a_,b_,c_),(b_,d_,c_)) if i%2==0 else ((a_,b_,d_),(a_,d_,c_))): g.add(np.array(f),[[0,1,2]],[np.eye(3)[:,:2]],I['pebbleglass'],float(r.uniform(.1,.9))); g.add(np.array(f)[::-1],[[0,1,2]],[np.eye(3)[::-1,:2]],I['frostpanel'],.5)
+                for f in(((a_,b_,c_),(b_,d_,c_)) if i%2==0 else ((a_,b_,d_),(a_,d_,c_))): g.add(np.array(f),[[0,1,2]],[np.eye(3)[:,:2]],I['pebbleglass'],float(r.uniform(.1,.9))); g.add(np.array(f)[::-1],[[0,1,2]],[np.eye(3)[::-1,:2]],I['pebbledark'],.5)
         t=np.linspace(0,2*np.pi,37)[:-1]; D_=np.c_[np.cos(t)*(l+1.3),np.sin(t)*(w+1.5)]@R_.T; deckfill(g,D_,.02); E=np.c_[np.r_[D_,D_[:1]],np.zeros(37)]; skirt(g,E,-1,fine,.7); railing(g,(E*[.985,.985,1])[4:33],fine)
         J=np.array([(-8.5,-5.6,0),(-15.,-14.,0),(-27.,-10.6,.1)]); N=left(J); A,B=J+N*1.1,J-N*1.1; face(g,np.stack([A,B],1),'lakedeck'); face(g,np.stack([A,B],1)-UP*.35,'concrete',-UP); [railing(g,X,fine) for X in(A,B)]; [skirt(g,X,o,fine,.55) for X,o in((A,1),(B,-1))]
         posts(g,[*(D_[::6]*.8),*J[:,:2]],-3.5,-.3,.22,8); return S
@@ -288,20 +288,45 @@ def glass_casket(ring,base,turn_=-21.,side=37.,h=25.,up=6.2,seed=3):
         for k in(.42,.72): W=[(*(c+x*s1*k),z1+.1) for x in K]; [bar(g,a_,b_,.9,.24,'frostpanel') for a_,b_ in zip(W,W[1:]+W[:1])]
         return S
     return make(False),make(True),[]
-def silver_hall(l=124.,w=44.,h=17.):
-    """conference centre: folded silver shell over a glazed ground floor. Long side along X, z=0 the ground"""
+def silver_hall(l=124.,w=44.):
+    """conference centre: a long folded shell of grey metal that rises towards its east end, where it leans out over the entrance. A glass pyramid stands in front of the west end. Long side along X, the front is -Y, z=0 the ground"""
     def make(fine):
-        S=H.Scene(); g=S.g('b'); q=lambda a,b:np.array([(-a,-b),(a,-b),(a,b),(-a,b)],float); prism(g,q(l/2+1.5,w/2+1.5),-3.,.5,'granite','plazastone'); prism(g,q(l/2-7,w/2-4),.5,7.,'stonepanel'); n=int(l/3)
-        for s in(-1,1): X=np.linspace(-l/2+6,l/2-6,n+1); face(g,np.stack([np.c_[X,np.full(n+1,s*(w/2-3.9)),np.full(n+1,7.)],np.c_[X,np.full(n+1,s*(w/2-3.9)),np.full(n+1,.5)]],1),'curtainglass',(0,s,0),uv=np.stack([np.stack([X,0*X+6.5],1),np.stack([X,0*X],1)],1))
-        pr=[(0.,6.2),(2.6,9.4),(1.1,13.6),(3.4,h)]   # section of the shell: how far it stands back at each height
-        R_=[np.c_[q(l/2+2.5-a*1.3,w/2-a*.55),np.full(4,z)] for a,z in pr]; m=['satinsteel','curtainglass','satinsteel']
-        for A,B,k in zip(R_[:-1],R_[1:],m):
-            for i in range(4):
-                j=(i+1)%4; c=(A[i]+A[j])/2*[1,1,0]; L_=np.linalg.norm(A[j]-A[i]); face(g,np.array([[A[i],A[j]],[B[i],B[j]]]),k,c,uv=np.array([[(0,0),(L_,0)],[(0,4.),(L_,4.)]]))
-                if fine and k=='satinsteel': [bar(g,A[i]+(A[j]-A[i])*u+c/np.linalg.norm(c)*.05,B[i]+(B[j]-B[i])*u+c/np.linalg.norm(c)*.05,.06,.08,'zincsteel',c/np.linalg.norm(c)) for u in np.linspace(0,1,int(L_/4)+1)]
-        g.add(R_[0][::-1],[[0,1,2,3]],None,I['satinsteel'],.4); g.add(R_[-1],[[0,1,2,3]],None,I['satinsteel'],.6)
-        for i in range(6): box(g,(-l*.06,-w*.28+i*w*.11,h+.5),(l*.66,w*.05,.5),0,I['smokeglass'],.5); 
-        box(g,(l*.30,w*.16,h+1.3),(20,12,2.6),0,I['satinsteel'],.5); posts(g,[(x,s*(w/2-1.8)) for x in np.linspace(-l/2+4,l/2-4,9) for s in(-1,1)],.5,6.6,.4,8 if fine else 5,'satinsteel'); return S
+        S=H.Scene(); g=S.g('b'); q=lambda x0,x1,y0,y1:np.array([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],float); L_=l/2; W_=w/2; prism(g,q(-L_-1,L_+2,-W_-1,W_+1),-4.,.35,'granite','plazastone'); prism(g,q(-L_+3,L_-9,-W_+3,W_-3),.35,6.5,'wallwhite'); prism(g,q(-L_+4,L_-10,-W_+4,W_-4),6.3,12.,'stonepanel')
+        up=lambda x:16.2+5.6*(x+L_)/l; E=lambda z:L_-7.+max(0.,z-6.)*.95; B=lambda z:-L_+2.-.10*z   # roof line, leaning east end, west end
+        S_=lambda s:[(s*(W_-1.5),6.4),(s*(W_+1.4),11.6),(s*(W_-4.5),None)]; X=np.linspace(0,1,(int(l/4) if fine else 8)+1)
+        def line(y,z): zz=lambda u:up(-L_+u*l) if z is None else z; return np.array([(B(zz(u))+(E(zz(u))-B(zz(u)))*u,y,zz(u)) for u in X])
+        for s in(-1,1):
+            A,M_,T_=[line(*v) for v in S_(s)]; k=X*l; face(g,np.stack([M_,A],1),'curtainglass',(0,s,-.3),uv=np.stack([np.stack([k,0*k+5.6],1),np.stack([k,0*k],1)],1)); face(g,np.stack([T_,M_],1),'zincsteel',(0,s,.6),rnd=.5); bar(g,M_[0],M_[-1],.5,.8,'satinsteel')
+            if fine: [bar(g,a+np.array([0,s*.06,.05]),b+np.array([0,s*.06,.05]),.07,.10,'satinsteel',np.array([0,s,.6])) for a,b in zip(T_[1:-1],M_[1:-1])]
+            f=lambda u,v:np.array([np.interp(u,X,M_[:,c])*(1-v)+np.interp(u,X,T_[:,c])*v for c in range(3)])+np.array([0,s*.12,.18])
+            for a,b,c,d in((.60,.90,.18,.74),(.10,.20,.25,.6)): P=np.array([[f(a+.02,d),f(b+.05,d)],[f(a,c),f(b,c)]]); face(g,P,'curtainglass',(0,s,.6),uv=np.array([[(0,5),((b-a)*l,5)],[(0,0),((b-a)*l,0)]])); [bar(g,x,y,.35,.3,'satinsteel') for x,y in((P[0,0],P[0,1]),(P[1,0],P[1,1]),(P[0,0],P[1,0]),(P[0,1],P[1,1]))]
+            P=np.array([[f(.16,.99),f(.52,.99)],[f(.14,.80),f(.50,.80)]]); face(g,P+np.array([0,s*.03,0]),'ochrepanel',(0,s,.6))
+        T0,T1=[line(*S_(s)[2]) for s in(-1,1)]; face(g,np.stack([T0,T1],1),'satinsteel',UP,rnd=.5)
+        for e,to in((0,(-1,0,0)),(-1,(1,0,-.4))):
+            V=[line(*v)[e] for v in S_(-1)]+[line(*v)[e] for v in S_(1)][::-1]; V=np.array(V); g.add(V if e==0 else V[::-1],[[0,1,2,3,4,5]],None,I['zincsteel'],.5); g.add(V[::-1] if e==0 else V,[[0,1,2,3,4,5]],None,I['zincsteel'],.5)
+            if e==-1: c=V.mean(0); K=c+(V-c)*np.array([.72,.72,.66]); o=np.cross(K[1]-K[0],K[2]-K[0]); o/=np.linalg.norm(o); o=o if o[0]>0 else -o; K=K+o*.25; g.add(np.r_[K,K],[[0,1,2,3,4,5],[11,10,9,8,7,6]],None,I['smokeglass'],.5)
+        A,Z=[line(*S_(s)[0]) for s in(-1,1)]; face(g,np.stack([A,Z],1),'ochrepanel',-UP); posts(g,[(L_-3.,y) for y in np.linspace(-W_+4,W_-4,5)],.3,8.5,.5,10 if fine else 5,'satinsteel')
+        b=np.array([(-L_+4,-W_-10,.35),(-L_+38,-W_-9,.35),(-L_+38,-W_+2,.35),(-L_+4,-W_+2,.35)]); a=np.array((-L_+17,-W_-1.,12.6))   # glass pyramid
+        for i in range(3):
+            p,r_=b[i],b[(i+1)%4]; 
+            if i==2: p,r_=b[3],b[0]
+            n=8 if fine else 4; to=(p+r_)/2-b.mean(0); g.add(np.array([p,r_,a]),[[0,1,2]],[[(0,0),(np.linalg.norm(r_-p),0),(np.linalg.norm(r_-p)/2,12)]],I['greenglass'],.5); [bar(g,p+(r_-p)*t,a*(1-abs(0))+0*p if False else p+(r_-p)*t+(a-(p+(r_-p)*t))*.995,.10,.14,'zincwhite') for t in np.linspace(0,1,n+1)]
+            for v in np.linspace(.2,.8,4 if fine else 2): bar(g,p+(a-p)*v,r_+(a-r_)*v,.09,.12,'zincwhite')
+        for i in range(6): y=-w*.28+i*w*.11; bar(g,np.array([-L_*.72,y,up(-L_*.72)+.35]),np.array([L_*.45,y,up(L_*.45)+.35]),w*.05,.5,'smokeglass')
+        return S
+    return make(False),make(True),[]
+def facet_hall(l=90.,w=50.,h=13.5,court=(.12,.30,.46,.30)):
+    """press house: three floors of glass folded into tall triangles that lean outwards under a thin white roof. court: middle and size of the open court as shares of the plan"""
+    def make(fine):
+        S=H.Scene(); g=S.g('b'); q=lambda a,b:np.array([(-a,-b),(a,-b),(a,b),(-a,b)],float); prism(g,q(l/2,w/2),-4.,.4,'granite','plazastone'); A,B=q(l/2-4.5,w/2-4.5),q(l/2-1.2,w/2-1.2); prism(g,q(l/2-7,w/2-7),.4,h-.5,'stonepanel')
+        for i in range(4):
+            p,r_,P,R_=*(np.array([*A[k],.4]) for k in(i,(i+1)%4)),*(np.array([*B[k],h]) for k in(i,(i+1)%4)); L_=np.linalg.norm(r_-p); n=max(2,int(round(L_/(6.5 if fine else 13)))); to=(A[i]+A[(i+1)%4]); o=np.array([*to,0.])/np.linalg.norm(to); lo=[p+(r_-p)*k/n for k in range(n+1)]; hi=[P+(R_-P)*(k+.5)/n for k in range(n)]; hi=[P]+hi+[R_]
+            for k in range(n):   # folds: every other triangle stands out a little
+                for V,d in((np.array([lo[k],lo[k+1],hi[k+1]]),.0),(np.array([hi[k+1],hi[k],lo[k]]),.0)): U=(V-p)@((r_-p)/L_); g.add(V,[[0,1,2]],[np.c_[U,V[:,2]]],I['curtainglass'],.25+.5*((k*7+int(d*3)+(V[0,2]>1)*3)%5)/5)
+                if fine: bar(g,lo[k]+o*.08,hi[k+1]+o*.08,.16,.2,'zincwhite',o); bar(g,hi[k]+o*.08,lo[k]+o*.08,.16,.2,'zincwhite',o)
+            if n and fine: g.add(np.array([hi[n],hi[n+1],lo[n]])[[0,2,1]],[[0,1,2]],[[(0,0),(1,0),(1,1)]],I['curtainglass'],.5); [bar(g,p+(P-p)*f+o*.05,r_+(R_-r_)*f+o*.05,.12,.16,'zincwhite') for f in(.34,.67)]
+            else: g.add(np.array([hi[n],hi[n+1],lo[n]])[[0,2,1]],[[0,1,2]],[[(0,0),(1,0),(1,1)]],I['curtainglass'],.5)
+        prism(g,q(l/2+.3,w/2+.3),h,h+.9,'wallwhite'); cx,cy,cw,ch=court; box(g,(cx*l,cy*w*.3,h+.75),(cw*l,ch*w,.5),0,I['smokeglass'],.5); box(g,(-l*.27,w*.05,h+1.7),(l*.20,w*.44,1.9),0,I['satinsteel'],.5); return S
     return make(False),make(True),[]
 def turf_seats(rows=(29.,35.,42.,50.,58.),a0=108.,a1=221.,rise=.55,gap=12.):
     """open-air theatre: low stone benches in arcs on a grass slope with gaps for the ways. z=0 is the lawn in the middle; every row stands a step higher"""
@@ -321,4 +346,4 @@ def water_steps(line,top=0.,n=6,rise=.27,tread=.55):
         for i in range(k): z=top-i*rise*f+.03; a,b=E+N*i*tread*f,E+N*(i+1)*tread*f; face(g,np.stack([a+UP*z,b+UP*z],1),'palegranite',rnd=.35+.3*(i%2)) if i else None; c=a if i else E; i and face(g,np.stack([c+UP*(z+rise*f),c+UP*z],1),'palegranite',N[:-1,None])
         b=E+N*k*tread*f; z=top-(k-1)*rise*f+.03; face(g,np.stack([b+UP*z,b+UP*(z-2.)],1),'palegranite',N[:-1,None]); return S
     return make(False),make(True),[]
-MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,turf_seats=turf_seats,water_steps=water_steps)
+MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps)
