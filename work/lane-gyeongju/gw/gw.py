@@ -114,7 +114,7 @@ def tiles(P,e=90.):
 G=[p.simplify(.2) for p in tiles(parts)]; G=[p for p in G if p.geom_type=='Polygon' and p.area>8]; print('moor',round(sum(p.area for p in G)),'m2 in',len(G),'pieces')
 flat_=lambda M:[p for p in getattr(M,'geoms',[M]) if p.geom_type=='Polygon' and p.area>4]
 GB=[p.simplify(.35).buffer(.3,join_style=2) for p in tiles(flat_(A.difference(unary_union([line(Ew,1.8),Polygon(JUN).buffer(-.4),YARD.buffer(.4),line(lowN,1.05),line(hiN,.5),line(sp_,1.1),line(WAY['way/185426006'],.6)]))))]
-NEAR=unary_union([LineString(DECK[[0,1]]).buffer(75),LineString(up[up[:,1]<130]).buffer(58),LineString(sp_).buffer(38),LineString(bw).buffer(34),Point(Rp).buffer(70)])
+NEAR=unary_union([LineString(DECK[[0,1]]).buffer(40),LineString(up[up[:,1]<130]).buffer(26),LineString(sp_).buffer(24),LineString(bw).buffer(22),Point(Rp).buffer(36)])   # round tufts only where people walk; the long rows cover the rest at a third of the cost
 nr=[q for p in G for q in flat_(p.intersection(NEAR))]; fr=[q for p in G for q in flat_(p.difference(NEAR))]; nr=[q for q in tiles(nr)]; fr=[q for q in tiles(fr)]; print('near',round(sum(p.area for p in nr)),'far',round(sum(p.area for p in fr)))
 BR=rect(-449,-449,449,449).difference(unary_union([A,off])).difference(unary_union([PLANT1,PLANT2]).buffer(-2)); SEE=rect(-190,-449,270,60).union(rect(-320,40,140,330)); brn=tiles(flat_(BR.intersection(SEE))); brb=tiles(flat_(BR)); print('brake',round(sum(p.area for p in brn)),round(sum(p.area for p in brb)))
 BB=[p.simplify(.6).buffer(.5,join_style=2) for p in tiles(flat_(rect(-449,-449,449,449).difference(unary_union([A.buffer(-.3),line(Ew,2.),Polygon(JUN)]))),150.)]
@@ -123,7 +123,7 @@ R=dict(name='간월재',origin=dict(lat=o['lat'],lon=o['lon']),skip=SKIP,zones=[
 json.dump(R,open('regions/ganwoljae.json','w'),ensure_ascii=False,indent=None); print(len(PINS),'pins',len(works),'works',len(json.dumps(R))//1000,'KB')
 circ=lambda c,r,n=40:r2([(c[0]+np.cos(t)*r,c[1]+np.sin(t)*r) for t in np.arange(n)/n*2*np.pi]); P_=lambda q:r2(q.exterior.coords[:-1])
 road=Polygon(np.r_[par(Ew,2.1),par(Ew,-2.1)[::-1]]).buffer(0); road=max(getattr(road,'geoms',[road]),key=lambda v:v.area)
-beds=[dict(ring=ring([p])[0],mat='moorbed',up=.06,sharp=1) for p in GB if p.area>1.5]+[dict(ring=ring([p])[0],mat='brakebed',up=.45,cell=12.) for p in BB if p.area>6]+[dict(ring=r2(Polygon(JUN).exterior.coords[:-1]),mat='greygravel',up=.07,sharp=1),dict(ring=r2(YARD.buffer(.9).simplify(.1).exterior.coords[:-1]),mat='soil',up=.07,sharp=1)]
+beds=[dict(ring=ring([p])[0],mat='moorbed',up=.06,sharp=1) for p in GB if p.area>1.5]+[dict(ring=ring([p])[0],mat='brakebed',up=.45,cell=12. if p.intersects(SEE) else 20.) for p in BB if p.area>6]+[dict(ring=r2(Polygon(JUN).exterior.coords[:-1]),mat='greygravel',up=.07,sharp=1),dict(ring=r2(YARD.buffer(.9).simplify(.1).exterior.coords[:-1]),mat='soil',up=.07,sharp=1)]
 trails=[*[dict(line=r2(q),w=4.2,mat='greygravel',up=.12) for q in(Ew[Ew[:,0]<-23],Ew[Ew[:,0]>19.5]) if len(q)>2],dict(line=r2(lowN),w=2.9,mat='greygravel',up=.04),dict(line=r2(hiN),w=1.7,mat='greygravel',up=.05),dict(line=r2(sp_),w=3.1,mat='greygravel',up=.04),dict(line=r2(smooth(WAY['way/185426006'],1,1.5)),w=1.9,mat='greygravel',up=.05)]+[dict(line=r2(smooth(WAY[k],1,3.)),w=3.6,mat='greygravel',up=.12) for k in trk if k!='way/185426014']
 def sizes(q,n,k,leaf,slope):
     """a stand of one kind, split into saplings, middling trees and a few old ones; where there are few, only the middling vary"""
