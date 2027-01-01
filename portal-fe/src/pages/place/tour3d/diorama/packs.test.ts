@@ -44,6 +44,13 @@ describe('diorama packs', () => {
     expect(files.filter((file) => !wanted.has(file)), 'left over').toEqual([]);
   });
 
+  it('has only names the server lets through', () => {
+    // nginx answers 404 to a pack whose name its two patterns do not cover, and the viewer then shows no near model.
+    const rules = [...readFileSync(join(process.cwd(), 'nginx.conf'), 'utf8').matchAll(/location ~ "(\^\/dioramas\/packs\/.+)" \{/g)].map((rule) => new RegExp(rule[1]));
+    expect(rules.length).toBeGreaterThan(1);
+    expect(files.filter((file) => !rules.some((rule) => rule.test(`/dioramas/packs/${file}`)))).toEqual([]);
+  });
+
   it('reads every model back whole', () => {
     // A building names its materials by their place in the list of every scene that shows it.
     const limits = new Map<string, number>();
