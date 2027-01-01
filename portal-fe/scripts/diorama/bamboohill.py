@@ -162,7 +162,7 @@ def plumegrove(ring,net,tall,at=(0,0),edge=None,seed=7):
             if fine:
                 m=M(); spire(m,r_,6.,50,foot=ft,wide=.165,stem='bogwood'); S.lib[f'bspire{v}']=('m',m); m=M(); spire(m,r_,6.,19,foot=.44,wide=.185,fold=False,stem='bogwood'); S.lib[f'bspirb{v}']=('m',m)
                 m=M(); [pole(m,(x:=(i-1.5)*.30+r_.normal()*.08,y:=r_.uniform(-.2,.2),-.2),(x+r_.normal()*.16,y+r_.normal()*.12,r_.uniform(2.3,3.1)),r_.uniform(.014,.022),r_,3,False,'bogwood') for i in range(4)]; S.lib[f'bstems{v}']=('m',m)
-            else: m=M(); [spire(m,r_,r_.uniform(.80,1.15)*6.,16,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),.28,.165,fold=False) for i in range(3)]; S.lib[f'bspires{v}']=('m',m)
+            else: m=M(); [spire(m,r_,r_.uniform(.80,1.15)*6.,16,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),.28,.165,dim=.60,fold=False) for i in range(3)]; S.lib[f'bspires{v}']=('m',m)
         def ground(x,y):
             d=_apart(l,np.ravel(x),np.ravel(y)).reshape(np.shape(x)); i=np.argmin(np.hypot(np.ravel(x)[:,None]-l[:,0],np.ravel(y)[:,None]-l[:,1]),1); t=l[i,2].reshape(np.shape(x)); z=G(x,y); return np.maximum(z,t+(z-t)*ease(d/12.))
         e=.5 if fine else 1.; X,Y=np.meshgrid(np.arange(x0,x1,e),np.arange(y0,y1,e)); X=(X+R.uniform(-.45,.45,X.shape)*e).ravel(); Y=(Y+R.uniform(-.45,.45,Y.shape)*e).ravel(); d=_inside(q,X,Y); t=_apart(l,X,Y); h=Q(X,Y)*(.76+.36*G.wave(X,Y,9.)+R.normal(size=len(X))*.11); gap=np.interp(t,[0,3,12],[.66,1.05,1.45])*np.clip(h/6.,.7,1.6)*(1. if fine else 1.55); w=(d>.25)&(h>1.)&(R.random(len(X))<(e/gap)**2); X,Y,h,t=X[w],Y[w],h[w],t[w]; Z=ground(X,Y)
