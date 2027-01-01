@@ -1,0 +1,1 @@
+$T/shoot.sh $1 tour-2607311 stairs=-1,-50,-5.4,-.4,-20,1.5 street=22,-50,-4,-2,-22,-1 hom=home mid=-30,-70,10,0,-20,0 >/dev/null 2>&1; cd $1; python $T/sheet.py 2 sheet.jpg stairs.jpg street.jpg hom.jpg mid.jpg

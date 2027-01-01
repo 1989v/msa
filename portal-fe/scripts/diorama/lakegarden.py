@@ -67,9 +67,9 @@ def rubbleshore(line,z=-1.2,h=.95,rows=3,seed=5,closed=True,mats=('rosestone','r
         for j in range(-1,rows):
             s=r.uniform(0,.5); back=.40*(j+1); y=z+h*(j+.45)/rows
             while s<l.length:
-                w=r.uniform(.65,1.35)*(1.15 if j<1 else 1.); a=np.array(l.interpolate(s).coords[0]); b=np.array(l.interpolate(min(s+w,l.length)).coords[0]); d=b-a; k=np.linalg.norm(d); s+=w*.93
+                w=r.uniform(.5,1.55)*(1.2 if j<1 else 1.); a=np.array(l.interpolate(s).coords[0]); b=np.array(l.interpolate(min(s+w,l.length)).coords[0]); d=b-a; k=np.linalg.norm(d); s+=w*.93
                 if k<.2: continue
-                d/=k; n_=np.array([-d[1],d[0]]); c=(a+b)/2+n_*(back+r.uniform(-.12,.12)); t=r.uniform(.72,.98); X.setdefault(f'rub{r.choice(len(mats),p=[.42,.24,.34])}{r.integers(3)}',[]).append(T((*c,y+r.uniform(-.05,.05)),rz=np.arctan2(d[1],d[0])+r.normal(0,.13)+(np.pi if r.random()<.5 else 0),rx=r.normal(0,.10),ry=r.normal(0,.07),s=(w*1.10,t,h/rows*r.uniform(1.15,1.6))))
+                d/=k; n_=np.array([-d[1],d[0]]); c=(a+b)/2+n_*(back+r.uniform(-.24,.24)); t=r.uniform(.72,.98); X.setdefault(f'rub{r.choice(len(mats),p=[.42,.24,.34])}{r.integers(3)}',[]).append(T((*c,y+r.uniform(-.05,.05)),rz=np.arctan2(d[1],d[0])+r.normal(0,.13)+(np.pi if r.random()<.5 else 0),rx=r.normal(0,.16),ry=r.normal(0,.13),s=(w*1.10,t,h/rows*r.uniform(1.0,1.9))))
         for k,v in X.items(): S.put(k,v)
     F,N=both(make); q=np.array(line,float); return F,N,[pt('rubbleedge',*q[len(q)//8],z+h*.7)]
 def standing(at,seed=3,part=None,mat='slatestone'):
@@ -173,23 +173,23 @@ def gardensteps(w=9.,n=5,rise=.15,tread=.36,piers=True):
         for y in(.2,-L+.25) if piers else (): box(g,(e*(w/2+.24),y,.10 if y>0 else -n*rise+.30),(.62,.62,1.3),0,I['granite'],.5); z=.75 if y>0 else -n*rise+.95; box(g,(e*(w/2+.24),y,z+.04),(.76,.76,.12),0,I['stone'],.5); m=M(); lathe(m,[(.14,0),(.12,.10),(.32,.38),(.38,.44),(.30,.44)],10,I['stone']); g.merge(m,T((e*(w/2+.24),y,z+.10)))
     return S,None,[]
 # ---------------------------------------------------------------- the windmill among the tulips
-def tulipmill(r0=3.9,r1=2.2,h=8.2,arm=6.3,spin=.52):
-    """smock mill clad in dark boards: eight leaning sides, white windows, a boarded gallery on two sides, a boat-shaped cap and four blue lattice arms"""
+def tulipmill(r0=3.9,r1=2.2,h=8.2,arm=6.3,spin=.52,wall='umber',cap='umber',sail='millblue'):
+    """smock mill clad in dark boards: eight leaning sides, white windows, a boarded gallery on two sides, a boat-shaped cap and four lattice arms"""
     def make(S,g,fine):
         n=8; a=np.arange(n)/n*2*np.pi+np.pi/n; R=lambda z:np.interp(z,[0,1.2,h],[r0,r0*.90,r1]); Z=np.linspace(-.3,h,30 if fine else 12)
-        for z0,z1 in zip(Z[:-1],Z[1:]): A,B=[np.c_[np.cos(a)*q,np.sin(a)*q,np.full(n,z)] for q,z in((R(z0)*1.012,z0),(R(z1),z1))]; g.add(np.r_[A,B],[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I['umber'],.35)
-        [rod(g,(np.cos(t)*R(z0),np.sin(t)*R(z0),z0),(np.cos(t)*R(z1),np.sin(t)*R(z1),z1),.07,'umber',4) for t in a for z0,z1 in((-.3,1.2),(1.2,h))]
-        m=M(); k=14 if fine else 8; f=np.linspace(0,1,6); t=np.linspace(0,2*np.pi,k+1); lathe(g,[(r1*1.02,h-.02),(r1*1.22,h+.06),(r1*1.22,h+.28),(r1*1.05,h+.30)],16,I['umber'])
-        C=np.array([np.c_[np.cos(t)*r1*1.05*(1-q**2.6)**.5*(.94+.06*q),np.sin(t)*r1*1.22*(1-q**3.4)**.5-.15*q,np.full(k+1,h+.30+q*2.5)] for q in f]); grid(g,C,I['umber'],smooth=True,rnd=.5)
+        for z0,z1 in zip(Z[:-1],Z[1:]): A,B=[np.c_[np.cos(a)*q,np.sin(a)*q,np.full(n,z)] for q,z in((R(z0)*1.012,z0),(R(z1),z1))]; g.add(np.r_[A,B],[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I[wall],.35)
+        [rod(g,(np.cos(t)*R(z0),np.sin(t)*R(z0),z0),(np.cos(t)*R(z1),np.sin(t)*R(z1),z1),.07,wall,4) for t in a for z0,z1 in((-.3,1.2),(1.2,h))]
+        m=M(); k=14 if fine else 8; f=np.linspace(0,1,6); t=np.linspace(0,2*np.pi,k+1); lathe(g,[(r1*1.02,h-.02),(r1*1.22,h+.06),(r1*1.22,h+.28),(r1*1.05,h+.30)],16,I[cap])
+        C=np.array([np.c_[np.cos(t)*r1*1.05*(1-q**2.6)**.5*(.94+.06*q),np.sin(t)*r1*1.22*(1-q**3.4)**.5-.15*q,np.full(k+1,h+.30+q*2.5)] for q in f]); grid(g,C,I[cap],smooth=True,rnd=.5)
         ap=lambda z:R(z)*np.cos(np.pi/n); tilt=lambda z:np.arctan((R(z-.2)-R(z+.2))/.4*np.cos(np.pi/n))
         for i,z,w_,hh in((0,1.5,1.,1.35),(0,5.2,.85,1.1),(2,2.6,.9,1.2),(4,1.5,1.,1.35),(4,5.2,.85,1.1),(6,2.6,.9,1.2),(7,5.0,.8,1.1),(1,5.0,.8,1.1)):
             W=T(rz=i*np.pi/4)@T((0,-ap(z+hh/2)-.02,z+hh/2),rx=-tilt(z+hh/2)); q=lambda c,s,m_,r_=.5:box(g,c,s,0,I[m_],r_,T=W); q((0,.03,0),(w_,.05,hh),'pane',.35); [q((e*w_/2,-.02,0),(.13,.12,hh+.13),'cleanwhite') for e in(-1,1)]; [q((0,-.02,e*hh/2),(w_+.13,.12,.13),'cleanwhite') for e in(-1,1)]; q((0,-.01,0),(.06,.07,hh),'cleanwhite'); q((0,-.01,0),(w_,.07,.06),'cleanwhite')
         box(g,(0,-ap(1.1)-.08,1.0),(1.15,.16,2.3),0,I['blackmetal'],.4)
         for e in(-1,1):   # the galleries left and right
-            W=T((e*(ap(4.6)+.55),0,4.5)); q=lambda c,s:box(g,c,s,0,I['umber'],.45,T=W); q((0,0,0),(1.5,3.0,.12)); [q((e*.68,y,.5),(.08,.08,1.0)) for y in np.linspace(-1.45,1.45,8 if fine else 4)]; q((e*.68,0,1.02),(.09,3.0,.08)); [q((0,s*1.45,1.02),(1.4,.09,.08)) for s in(-1,1)]; [q((x,s*1.45,.5),(.08,.08,1.)) for s in(-1,1) for x in(-.3,.2)]; [beam(S,(e*(ap(4.6)-.1),y,3.5),(e*(ap(4.6)+1.1),y,4.45),.12,.12,'umber') for y in(-1.2,1.2)]
+            W=T((e*(ap(4.6)+.55),0,4.5)); q=lambda c,s:box(g,c,s,0,I[cap],.45,T=W); q((0,0,0),(1.5,3.0,.12)); [q((e*.68,y,.5),(.08,.08,1.0)) for y in np.linspace(-1.45,1.45,8 if fine else 4)]; q((e*.68,0,1.02),(.09,3.0,.08)); [q((0,s*1.45,1.02),(1.4,.09,.08)) for s in(-1,1)]; [q((x,s*1.45,.5),(.08,.08,1.)) for s in(-1,1) for x in(-.3,.2)]; [beam(S,(e*(ap(4.6)-.1),y,3.5),(e*(ap(4.6)+1.1),y,4.45),.12,.12,cap) for y in(-1.2,1.2)]
         W0=T((0,-r1*1.22-.55,h+1.15),rx=-.09); m=M(); lathe(m,[(.15,-1.4),(.15,.15),(.34,.16),(.34,.62),(.0,.64)],8,I['blackmetal']); g.merge(m,W0@T(rx=np.pi/2))
         for k_ in range(4):
-            W=W0@T((0,-.40,0))@T(ry=k_*np.pi/2+spin); q=lambda c,s,m_='millblue':box(g,c,s,0,I[m_],.5,T=W); q((0,0,arm/2+.1),(.17,.14,arm+.2)); [q((x,.02,arm/2+.65),(.06,.05,arm-1.2)) for x in((.36,.72,1.10) if fine else (.55,1.10))]; [q((.55,.02,z),(1.16,.05,.055)) for z in np.arange(1.25,arm+.05,.36 if fine else .72)]
+            W=W0@T((0,-.40,0))@T(ry=k_*np.pi/2+spin); q=lambda c,s,m_=sail:box(g,c,s,0,I[m_],.5,T=W); q((0,0,arm/2+.1),(.17,.14,arm+.2)); [q((x,.02,arm/2+.65),(.06,.05,arm-1.2)) for x in((.36,.72,1.10) if fine else (.55,1.10))]; [q((.55,.02,z),(1.16,.05,.055)) for z in np.arange(1.25,arm+.05,.36 if fine else .72)]
     F,N=both(make); return F,N,[pt('millsail',0,-r1*1.22-1.,h+1.15+arm*.7),pt('millcap',0,0,h+2.8)]
 # ---------------------------------------------------------------- the bridge of containers
 TILES=('redblade','yellow','orange','skypaint','postgreen','navy','cleanwhite','purple','rosepaint','mintpaint','limepaint','tubeblue')
@@ -220,4 +220,69 @@ def dreambridge(l=175.,w=7.29,h=2.6,box_=2.5,deep=1.15,low=5.6,piers=6,seed=8):
         box(g,(0,0,-.06),(l,w-.1,.12),0,I['deckwood'],.5); box(g,(0,0,-.4-deep/2),(l,w-.9,deep),0,I['concrete'],.45); box(g,(0,0,-.42),(l,w,.10),0,I['concrete'],.5)
         for x in np.linspace(-l/2,l/2,piers+1)[1:-1]: box(g,(x,0,-.4-deep-.45),(1.5,w-.6,.9),0,I['concrete'],.5); box(g,(x,0,-.4-deep-.9-(low)/2),(1.3,2.6,low),0,I['concrete'],.4)
     F,N=both(make); return F,N,[pt('lettertile',-l/2+6,-w/2-.05,h*.6,(0,-1,0)),pt('container',-l/2+14,-w/2+1.2,h+.05)]
-MAKE=dict(wavebridge=wavebridge,rubbleshore=rubbleshore,standing=standing,lowwalls=lowwalls,ropes=ropes,slabs=slabs,roofshades=roofshades,peaktents=peaktents,frenchvilla=frenchvilla,birdcage=birdcage,jetbasin=jetbasin,gardensteps=gardensteps,tulipmill=tulipmill,dreambridge=dreambridge)
+# ---------------------------------------------------------------- hedges, arbours, tents and sheds round the lake
+def clipped(lines,w=1.,h=1.6,mats=('sprig','azaleasprig'),seed=4):
+    """clipped hedges along lines of [x, y, z of the ground]: square sections set end to end, each with leaves on its faces"""
+    from works import along
+    def make(S,g,fine):
+        r=np.random.default_rng(seed)
+        def one(m,mat):
+            from sights import tuft
+            box(m,(0,0,.48),(1.12,.80,.90),0,I['lawn'],.5); q=np.random.default_rng(seed+7)
+            for _ in range(70 if fine else 26):
+                k=q.integers(6); a,b=q.uniform(-.5,.5,2); c=(a*1.1,b*.84,.95) if k<3 else (a*1.1,(.43 if k%2 else -.43),.48+b*.92); tuft(m,c,.15 if fine else .23,mat,q)
+        for m in mats: lib(S,'clip'+m,lambda b,m=m:one(b,m))
+        for l in lines:
+            l=np.array(l,float); k=r.random()
+            for q,d in along(l,1.08): k=r.random() if r.random()<.22 else k; S.put('clip'+mats[int(k>.68) if len(mats)>1 else 0],[T((*q[:3],),rz=np.arctan2(d[1],d[0])+(np.pi if r.random()<.5 else 0),s=(1.,w/.84,h*r.uniform(.94,1.05)))])
+    return (*both(make),[])
+def vinering(r=19.,w=3.4,h=2.7,n=36,blooms='bloomp'):
+    """round arbour: two rings of steel posts joined by arches, roses grown over the top"""
+    from sights import tuft
+    def make(S,g,fine):
+        q=np.random.default_rng(5); k=96 if fine else 48; t=np.linspace(0,2*np.pi,k+1); 
+        for e in(-1,1): tube(g,np.c_[np.cos(t)*(r+e*w/2),np.sin(t)*(r+e*w/2),np.full(k+1,h)],.05,'cleanwhite',5 if fine else 4)
+        for a in np.arange(n)*2*np.pi/n: f=np.linspace(0,np.pi,9 if fine else 5); d=np.array([np.cos(a),np.sin(a)]); tube(g,np.c_[[*(d*(r+np.cos(b)*w/2) for b in f)],h+np.sin(f)*.85],.04,'cleanwhite',4); [rod(g,(*(d*(r+e*w/2)),-.2),(*(d*(r+e*w/2)),h),.05,'cleanwhite',5) for e in(-1,1)]
+        for _ in range(5200 if fine else 1500): a=q.uniform(0,2*np.pi); b=q.uniform(-.1,np.pi+.1); c=np.array([np.cos(a)*(r+np.cos(b)*w/2),np.sin(a)*(r+np.cos(b)*w/2),h+np.sin(b)*.92+q.normal()*.08-(q.exponential(.5) if abs(np.cos(b))>.8 else 0)]); tuft(g,c,.20 if fine else .36,blooms if q.random()<.34 else 'leaf2',q)
+    return (*both(make),[])
+def whitepod(l=28.,w=12.,h=6.4):
+    """stage shell of white cloth drawn over arched ribs, open toward the front"""
+    def make(S,g,fine):
+        n=22 if fine else 12; k=9 if fine else 5; u=np.linspace(-1,1,n+1); v=np.linspace(.0,np.pi*.80,k+1); P=np.array([[(x*l/2,w*.52*np.cos(b)*(1-abs(x)**2.4)**.5+.6,max(h*np.sin(b)*(1-abs(x)**2.6)**.5,-.1)) for b in v] for x in u]); grid(g,P,I['canvas'],smooth=True,rnd=.7); grid(g,P*[.992,.98,.985],I['canvas'],smooth=True,rnd=.3,flip=True)
+        for x in u[1:-1:2]: tube(g,np.array([(x*l/2,w*.51*np.cos(b)*(1-abs(x)**2.4)**.5+.6,h*.975*np.sin(b)*(1-abs(x)**2.6)**.5) for b in v]),.07,'steel',5)
+        g.add([(-l*.42,-w*.36,.35),(l*.42,-w*.36,.35),(l*.36,w*.44,.35),(-l*.36,w*.44,.35)],[[0,1,2,3]],None,I['deckwood'],.5); box(g,(0,-w*.36,.1),(l*.84,.12,.6),0,I['agedwood'],.5)
+    return (*both(make),[])
+def arcroof(line,w=5.,h=5.2):
+    """long white roof that follows a curve, bent over like a barrel, on steel posts"""
+    def make(S,g,fine):
+        p,s=smooth(line,1.5 if fine else 4.); d,n=sideways(p); f=np.linspace(-1,1,9 if fine else 5); L=s[-1]; taper=np.clip(np.minimum(s,L-s)/10.,.45,1)[:,None]
+        P=np.stack([p[:,:3]+n*q*w/2*taper+np.array([0,0,1.])*(h-1.1*q*q) for q in f],1); grid(g,P,I['canvas'],smooth=True,rnd=.7); grid(g,P-[0,0,.14],I['canvas'],smooth=True,rnd=.35,flip=True)
+        for t in np.arange(5,L-3,8.):
+            c=np.array([np.interp(t,s,p[:,j]) for j in range(3)]); v=np.array([np.interp(t,s,n[:,j]) for j in range(3)]); [rod(g,tuple(c+v*e*w*.34-[0,0,.3]),tuple(c+v*e*w*.34+[0,0,h-.55]),.09,'steel',7) for e in(-1,1)]; rod(g,tuple(c-v*w*.34+[0,0,h-.6]),tuple(c+v*w*.34+[0,0,h-.6]),.06,'steel',5)
+    return (*both(make),[])
+def solarrows(rows,h=4.2,tilt=.06):
+    """long roofs of solar panels over parked cars: [x0, y0, x1, y1, z of the ground, width]"""
+    def make(S,g,fine):
+        for x0,y0,x1,y1,z,w in rows:
+            p,q=np.array([x0,y0,z],float),np.array([x1,y1,z],float); L=np.linalg.norm(q-p); u=(q-p)/L; W=frame((p+q)/2,u,np.array([-u[1],u[0],0]),(0,0,1))@T((0,0,h))@T(rx=tilt); B=lambda c,s,m,r_=.5:box(g,c,s,0,I[m],r_,T=W)
+            B((0,0,0),(L,w,.10),'solarblue',.5); B((0,0,-.16),(L,w*.97,.10),'sheetgrey',.4); [B((-L/2+i*L/int(L/2.1),0,.06),(.07 if fine else .11,w,.03),'sheetgrey',.6) for i in range(0,int(L/2.1)+1,1 if fine else 2)]; [B((0,-w/2+j*w/int(w/2.1),.06),(L,.07 if fine else .11,.03),'sheetgrey',.6) for j in range(0,int(w/2.1)+1,1 if fine else 2)]
+            n=int(L/8); [(rod(g,tuple((W@[x,y,-.2,1])[:3]),tuple((W@[x,y,-.2,1])[:3]-[0,0,h]),.14,'sheetgrey',6)) for x in np.linspace(-L/2+1.5,L/2-1.5,n+1) for y in(-w*.28,w*.28)]
+    return (*both(make),[])
+def shrubbed(beds,size=1.25,seed=9):
+    """planted beds: [outline, height of the ground, height of the plants, leaf or flower material, second material, its share]. Low bushes stand close together on dark soil inside a stone edge"""
+    from shapely.geometry import Polygon,Point
+    from shapely import contains_xy
+    def make(S,g,fine):
+        r=np.random.default_rng(seed)
+        def one(m,mat):
+            from sights import tuft
+            q=np.random.default_rng(seed+3); n=46 if fine else 17
+            for i in range(n): a=q.uniform(0,2*np.pi); f=q.uniform(0,1)**.6; c=(np.cos(a)*.52*(1-f*.45),np.sin(a)*.52*(1-f*.45),.12+.80*f); tuft(m,c,.155 if fine else .27,mat,q)
+        for o,z,h,a,b,share in beds:
+            o=np.array(o,float); o=o if area(o)>0 else o[::-1]; n=len(o); t,_=tri(o); g.add(np.c_[o,np.full(n,z+.06)],[[int(i) for i in(f if np.cross(o[f[1]]-o[f[0]],o[f[2]]-o[f[0]])>0 else f[::-1])] for f in t],None,I['duff'],.4); P=Polygon(o).buffer(0)
+            for i in range(n): p,q=o[i],o[(i+1)%n]; L=np.linalg.norm(q-p); L>.1 and box(g,((p[0]+q[0])/2,(p[1]+q[1])/2,z+.02),(L+.04,.12,.28),0,I['stone'],.5,T=T((0,0,0))@T(((p[0]+q[0])/2,(p[1]+q[1])/2,0),rz=np.arctan2(*(q-p)[::-1]))@T((-(p[0]+q[0])/2,-(p[1]+q[1])/2,0)))
+            for m_ in(a,b): lib(S,'bush'+m_,lambda b_,m_=m_:one(b_,m_))
+            x0,y0,x1,y1=P.bounds; X,Y=np.meshgrid(np.arange(x0+.5,x1,size),np.arange(y0+.5,y1,size)); X=X.ravel()+r.uniform(-.28,.28,X.size); Y=Y.ravel()+r.uniform(-.28,.28,Y.size); k=contains_xy(P.buffer(-.45),X,Y); w=np.sin(X*.7+o[0,0])+np.sin(Y*.6+o[0,1]); mix=(w>np.quantile(w[k],1-share)) if k.any() else k
+            for x,y,c in zip(X[k],Y[k],mix[k]): S.put('bush'+(b if c else a),[T((x,y,z),rz=r.random()*6.28,s=(size*.98,size*.98,h*r.uniform(.8,1.2)))])
+    return (*both(make),[])
+MAKE=dict(wavebridge=wavebridge,rubbleshore=rubbleshore,standing=standing,lowwalls=lowwalls,ropes=ropes,slabs=slabs,roofshades=roofshades,peaktents=peaktents,frenchvilla=frenchvilla,birdcage=birdcage,jetbasin=jetbasin,gardensteps=gardensteps,tulipmill=tulipmill,dreambridge=dreambridge,clipped=clipped,vinering=vinering,whitepod=whitepod,arcroof=arcroof,solarrows=solarrows,shrubbed=shrubbed)
