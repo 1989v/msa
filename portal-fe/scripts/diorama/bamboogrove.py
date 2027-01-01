@@ -89,7 +89,16 @@ def duffbed(g,w,u0,u1,half,deep,lite,ring=None):
             for j in range(6): v=min(o[j],lim+.25*j); P[i,j]=w.at(u,s*v,h[j]); V[i,j]=(0,k[j] if o[j]<=lim else .25)
         grid(g,P,I['bamboolitter'],V,smooth=True,flip=s>0)
     if not lite: V=np.linspace(-half-.1,half+.1,7); P=np.array([[w.at(u,v,.056+.05*(1-(v/half)**2)) for v in V] for u in U]); grid(g,P,I['bamboolitter'],np.stack([np.zeros((len(U),7)),np.repeat((.16+.26*(np.abs(V)/half)**3)[None],len(U),0)],2),smooth=True,flip=True)
-def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None,**kw): return grove(ring,z,lanes,step,seed,h,**kw),None,([pt('bamboogrove',*name)] if name else [])
+def nearfirst(S,eye,rings=()):
+    """lists the plants from the opening view outwards: those in front are drawn first and hide the rest. rings: distances at which every kind of plant is split into meshes of its own, so that all that is near comes before all that is far"""
+    if not eye: return S
+    for k,v in list(S.inst.items()):
+        q=np.concatenate(v); d=np.hypot(q[:,0,3]-eye[0],q[:,1,3]-eye[1]); o=np.argsort(d,kind='stable'); q,d=q[o],d[o]; S.inst.pop(k)
+        for i,(a,b) in enumerate(zip((0,*rings),(*rings,np.inf))):
+            w=(d>=a)&(d<b); n=f'{k}@{i}' if rings else k
+            if w.any(): S.lib[n]=S.lib[k]; S.inst[n]=[q[w]]
+    return S
+def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None,eye=None,**kw): return nearfirst(grove(ring,z,lanes,step,seed,h,**kw),eye),None,([pt('bamboogrove',*name)] if name else [])
 def fenceunit(m,R):
     """half a metre of the fence: two slanted poles that cross near the top, a pair of rails lying in the fork, a rail below, twine at the crossing"""
     for s in(-1,1): a,b=np.array([-.30*s,.018*s,-.03]),np.array([.15*s,.018*s,.66+R.uniform(-.03,.04)]); pole(m,a,b,.021,R)
@@ -144,8 +153,8 @@ def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),av
         elif m_<3.2: n_=out(c); S.put(f'bambs{R.integers(3)}',[T((c[0],c[1],c[2]-.05),rz=np.arctan2(n_[1],n_[0])+R.normal()*.5,s=(s,s,s))])
         else: S.put(f'bambn{v_}' if e<half+2.1 else f'bambl{R.integers(4)}',[T((c[0],c[1],c[2]-.05),rz=a,s=(s,s,s))])
     return S
-def lane_(line,u0,u1,half=1.55,deep=12.,ring=None,seed=5,ends=(0,0),avoid=(),label=True):
-    w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
+def lane_(line,u0,u1,half=1.55,deep=12.,ring=None,seed=5,ends=(0,0),avoid=(),label=True,eye=None):
+    w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),nearfirst(lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),eye,(14.,32.)),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
 # ------------------------------------------------------------------ flowers
 def mumlib(S,lite):
     """a metre of a mounded row of chrysanthemums: a dark leafy mound all but hidden by small flowers"""
@@ -157,33 +166,46 @@ def mumlib(S,lite):
                 t=R.uniform(.05,.95)*np.pi; x=R.uniform(-.56,.56); k=1+.07*np.sin(x*9+v*2)+R.normal()*.045; o=np.array([0,np.cos(t),np.sin(t)]); p=np.array([x,np.cos(t)*.56*k,.03+np.sin(t)**.8*.56*k]); d=unit(o+R.normal(size=3)*.35); u=unit(np.cross(d,(1.,.3,.2))); w=np.cross(d,u); s=(.34 if lite else .16)*R.uniform(.8,1.2); m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['mumbloom'],R.random())
                 if i%2==0: p=p-o*.035; s*=1.25; m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(4,0),(5,0),(5,1),(4,1)]],I['mumbloom'],R.random())
             S.lib[f'mum{c}{v}']=('m',m)
-def mums(rows,lite=False,seed=4):
-    """rows: [colour, x0, y0, z0, x1, y1, z1]"""
-    S=H.Scene(); mumlib(S,lite); R=np.random.default_rng(seed)
+def mumbar():
+    """two metres of a row for a field that is only seen from afar: a low mound under ten wide sprays of flowers"""
+    R=np.random.default_rng(417); m=M(); grid(m,np.array([[(x,np.cos(t)*.50,.05+np.sin(t)**.8*.50) for t in np.linspace(0,np.pi,5)] for x in(-1.12,1.12)]),I['duff'],smooth=True,rnd=.2)
+    for i in range(10):
+        t=(.12+.76*((i*.618)%1))*np.pi; x=-1.+2.*(i+.5)/10+R.normal()*.05; k=1+R.normal()*.045; o=np.array([0,np.cos(t),np.sin(t)]); p=np.array([x,np.cos(t)*.56*k,.03+np.sin(t)**.8*.56*k]); d=unit(o+R.normal(size=3)*.25); u=unit(np.cross(d,(1.,.3,.2))); w=np.cross(d,u); s=.46*R.uniform(.9,1.15); m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['mumbloom'],R.random())
+    return m
+def mums(rows,lite=False,seed=4,bars=False):
+    """rows: [colour, x0, y0, z0, x1, y1, z1]. bars: pieces of two metres in place of one"""
+    S=H.Scene(); R=np.random.default_rng(seed)
+    if bars:
+        S.lib['mumbar']=('m',mumbar())
+        for c,*q in rows:
+            a,b=np.array(q[:3],float),np.array(q[3:],float); d=b-a; n=max(1,int(round(np.linalg.norm(d)/2.04))); t=np.arctan2(d[1],d[0])
+            for i in range(n): k=R.uniform(.9,1.1); S.put('mumbar',[T(tuple(a+d*(i+.5)/n+[0,0,-.03]),rz=t+(np.pi if R.random()<.5 else 0),s=(np.linalg.norm(d)/2.04/n,k,k))])
+        return S
+    mumlib(S,lite)
     for c,*q in rows:
         a,b=np.array(q[:3],float),np.array(q[3:],float); d=b-a; L=np.linalg.norm(d); n=max(1,int(L/1.02)); t=np.arctan2(d[1],d[0])
         for i in range(n): p=a+d*(i+.5)/n; k=R.uniform(.86,1.14); S.put(f'mumy{0 if lite else R.integers(3)}',[T(tuple(p+[0,0,-.03]),rz=t+(np.pi if R.random()<.5 else 0)+R.normal()*.03,s=(1,k,k*R.uniform(.92,1.08)))])
         for e,o in((a,-1),(b,1)): S.put('mumy0',[T(tuple(e+d/L*o*.10+[0,0,-.05]),rz=t+np.pi/2,s=(.82,.72,.92))])   # the row ends in a round
     return S
-def mums_(rows,seed=4,label=True): q=np.array(rows[len(rows)//2][1:],float); c=(q[:3]+q[3:])/2; return mums(rows,True,seed),mums(rows,False,seed),([pt('mumfield',c[0],c[1],c[2]+.7)] if label else [])
+def mums_(rows,seed=4,label=True,bars=False): q=np.array(rows[len(rows)//2][1:],float); c=(q[:3]+q[3:])/2; return mums(rows,True,seed,bars),mums(rows,False,seed),([pt('mumfield',c[0],c[1],c[2]+.7)] if label else [])
 def heights(z,X,Y):
     """ground height at points from samples [x, y, height]"""
     from scipy.interpolate import griddata; z=np.asarray(z,float); a=griddata(z[:,:2],z[:,2],(X,Y),'linear'); b=griddata(z[:,:2],z[:,2],(X,Y),'nearest'); return np.where(np.isfinite(a),a,b)
-def poppies(ring,z,pitch=1.06,lite=False,seed=6):
-    """a meadow of poppies inside an outline"""
+def poppies(ring,z,pitch=1.06,lite=False,seed=6,wide=1.):
+    """a meadow of poppies inside an outline. wide: how many times larger the flowers and leaves of the distant version are, for a wider pitch"""
     S=H.Scene(); R=np.random.default_rng(seed); q=np.asarray(ring,float); (x0,y0),(x1,y1)=q.min(0),q.max(0); X,Y=[a.ravel() for a in np.meshgrid(np.arange(x0,x1,pitch),np.arange(y0,y1,pitch))]; X=X+R.uniform(-.3,.3,len(X)); Y=Y+R.uniform(-.3,.3,len(Y)); w=_inside(q,X,Y)>.3; spots=np.c_[X[w],Y[w],heights(z,X[w],Y[w])]
     for v in range(2 if lite else 4):
         m=M(); r=np.random.default_rng(70+v)
-        for i in range(4 if lite else 9): a=i*2.4+r.random(); b=np.append(r.uniform(-.55,.55,2),-.05); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*(.30 if lite else .17); h=r.uniform(.30,.48); c=b+o*h*.55+[0,0,h]; m.add([b-k*2.2,b+k*2.2,c+k*2.2,c-k*2.2],[[0,1,2,3]],[[(4,0),(5,0),(5,1),(4,1)]],I['poppybloom'],r.random())
+        for i in range(4 if lite else 9): a=i*2.4+r.random(); b=np.append(r.uniform(-.55,.55,2)*wide,-.05); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*(.30*wide if lite else .17); h=r.uniform(.30,.48); c=b+o*h*.55+[0,0,h]; m.add([b-k*2.2,b+k*2.2,c+k*2.2,c-k*2.2],[[0,1,2,3]],[[(4,0),(5,0),(5,1),(4,1)]],I['poppybloom'],r.random())
         for i in range(0 if lite else 12): a=r.random()*6.28; b=np.append(r.uniform(-.62,.62,2),-.04); h=r.uniform(.22,.46); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*.012; c=b+o*h*.35+[0,0,h]; m.add([b-k,b+k,c+k*.5,c-k*.5],[[0,1,2,3]],[[(0,0),(.1,0),(.1,1),(0,1)]],I['culm'],r.uniform(.1,.9))
         for i in range(4 if lite else 10):
-            b=np.append(r.uniform(-.6,.6,2),0); h=r.uniform(.46,.72); c=b+[*r.normal(size=2)*.05,h]
+            b=np.append(r.uniform(-.6,.6,2)*wide,0); h=r.uniform(.46,.72); c=b+[*r.normal(size=2)*.05,h]
             if not lite: k=np.array([c[1]-b[1]+.01,b[0]-c[0],0]); k=k/np.linalg.norm(k)*.006; m.add([b-k,b+k,c+k,c-k],[[0,1,2,3]],[[(0,0),(.1,0),(.1,1),(0,1)]],I['culm'],.6)
-            o=unit(np.array([0,0,1.])+r.normal(size=3)*.55); u=unit(np.cross(o,(1.,.2,0))); v_=np.cross(o,u); e=c+o*.02; q_=.11 if lite else r.uniform(.058,.082); m.add([e-u*q_-v_*q_,e+u*q_-v_*q_,e+u*q_+v_*q_,e-u*q_+v_*q_],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['poppybloom'],r.uniform(.2,1.))
+            o=unit(np.array([0,0,1.])+r.normal(size=3)*.55); u=unit(np.cross(o,(1.,.2,0))); v_=np.cross(o,u); e=c+o*.02; q_=.11*wide if lite else r.uniform(.058,.082); m.add([e-u*q_-v_*q_,e+u*q_-v_*q_,e+u*q_+v_*q_,e-u*q_+v_*q_],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['poppybloom'],r.uniform(.2,1.))
         S.lib[f'poppy{v}']=('m',m)
     for x,y,z in spots: S.put(f'poppy{R.integers(2 if lite else 4)}',[T((x,y,z),rz=R.uniform(0,6.28),s=R.uniform(.85,1.2))])
     return S
-def poppies_(ring,z,pitch=1.06,seed=6,at=(0,0)): return poppies(ring,z,pitch,True,seed),poppies(ring,z,pitch,False,seed),[pt('poppyfield',*at,float(heights(z,np.array([at[0]]),np.array([at[1]]))[0])+.6)]
+def poppies_(ring,z,pitch=1.06,seed=6,at=(0,0),wide=1.): return poppies(ring,z,pitch*wide,True,seed,wide),poppies(ring,z,pitch,False,seed),[pt('poppyfield',*at,float(heights(z,np.array([at[0]]),np.array([at[1]]))[0])+.6)]
 # ------------------------------------------------------------------ stream
 def steps(path,seed=8,gap=1.02,shore=()):
     """stepping stones: flat slabs a stride apart. shore: [x, y, height, heading] of slabs let into the ground before the first and after the last"""
