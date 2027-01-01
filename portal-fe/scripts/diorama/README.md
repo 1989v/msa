@@ -70,6 +70,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `namisum.py` `namivillage.py` | 남이섬. 가로수 길을 토막으로 나눠 만드는 `nami_redwoods`(메타세쿼이아 두 줄, 떨어진 잎), `nami_pines`(잣나무), 마을 집(`nami_village`: 집마다 지붕 `x` `hip` `barrel` `flat`, 벽, 창, 문, 처마 밑 툇간), `roundhall`, `shingled`(너와지붕 정자), `generaltomb`(봉분과 석물, 담), `namiferry`, `pontoonstage`, `lotusbridge`(무지개다리와 소주병 유리벽), `pondrail`, `bottletree`, `logbenches` |
 | `hwaseong.py` `circuit.py` | 성곽. `circuit.py` 는 구역의 `circuit` 에 적은 성벽 선을 땅 높이를 따라 토막 내고 치, 포루, 각루, 암문을 그 사이에 끼운다. 시설은 `hwaseong.py` 에 있다: 성벽 토막(`curtain`), 치(`chi`), 적대(`jeokdae`), 포루(`poru` `po`), 공심돈, 봉돈, 노대, 암문, 각루(`gakru`), 장대, 옹성(`ongseong` `ongmun`), 성문(`sungmun`), 수문(`hwahong` `namsu`), 돌 층계(`weirs`), 기와를 얹은 담(`fence`) |
 | `hanja.json` | 현판 글자의 윤곽. Noto Serif KR(SIL OFL)에서 필요한 글자만 뽑았다. 새 글자는 같은 글꼴에서 같은 형식으로 더한다 |
+| `songdo.py` | 송도 센트럴파크: `parktower`(허리가 꺾인 유리 탑), `wavetower`(창마다 튀어나온 정도가 다른 탑), `tritower`(모서리가 비틀린 초고층), `threebowls`(그릇 셋을 이은 공연장), `ribbonwalls`(두루마리처럼 휜 벽), `foldedhall`(접힌 금속 지붕), `tiedarch` `tubebridge`(보행교), `promenade` `parkways` `tiles`(산책로와 벤치·그늘막), `streets`(차선·횡단보도가 있는 큰길), `waveroofs`, `paintedcourt`, `shorestones` |
 | `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
 | `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
 | `pithouse.py` | 선사 유적: `pithut`(땅까지 내려온 넓은 짚 원뿔, 꼭대기의 덧지붕, 앞으로 나온 짚 치마 아래의 낮은 문. 높이는 지름의 절반쯤), `hutframe`(뼈대만 세운 움집), `rocktunnel`(바위 모양 터널), `loggate`(통나무 울타리와 안내판), `logarch`(통나무 입구 문), `logposts`(밧줄을 맨 말뚝), `bronzes`(가죽옷 입은 청동 인물: `net` `carry` `hearth` `hunter` `sit`), `brook`(돌을 놓은 마른 물길), `lowmuseum`(금속 지붕 전시관), `classroom`, `lodge`, `shade`, `vinyl`(비닐 온실) |
@@ -88,12 +89,15 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `mounds.py` | 봉분과 언덕: `grounds` 는 외곽선 안의 땅을 높이 격자로 세우고 길, 마당, 문, 물길을 그 위에 낸다. 길(`ways`)의 `soft` 는 비탈에 녹아드는 폭, `verge` 는 길 옆에 평평하게 두는 폭이다. 고른 비탈에 길만 얇게 낼 때는 `verge` 를 .05 쯤으로 줄인다. 바닥의 `own` 은 긴 포장의 줄눈을 가운데부터 세고, `field` 의 `ribs` 는 언덕을 두르는 낮은 단이다 |
 | `lakegarden.py` | 호수와 정원: `wavebridge`(굽이치며 오르내리는 데크 다리), `rubbleshore`(자연석을 쌓은 물가), `standing`(세운 돌), `topiary`(위에서 본 모양대로 깎은 생울타리. 외곽선마다 `gold` `red` `green` 과 높이), `shrubbed`(꽃 관목 화단. `box_` 를 주면 둘레에 낮은 울타리), `postring`, `rosearch`, `redwoodrow`(키 작은 낙우송 줄), `dreambridge`(타일을 붙인 컨테이너 다리. 긴 다리는 토막으로 나누고 `ends` 로 열린 끝을 정한다), `boatdock`, `tulipmill`(네덜란드 풍차), `frenchvilla`, `birdcage`, `gardentents`, `roofshades`, `slabs`(옆면이 보이는 평평한 바닥) |
 | `lightisle.py` | 섬 등대와 부두 광장: `octolight`(팔각 등대와 승강기 탑), `hornrow` `snail` `compass`(등대 마당 조형물), `exhibithall`(돌출창이 난 전시관), `patches`(바닥 무늬. 뒤에 적은 고리가 앞의 고리를 잘라 낸다), `namestone`(글자를 새긴 큰 돌. 글자는 `hanja.json` 에 있어야 한다), `strawwraps`(짚으로 싼 관목), `turtlewarship` `panokseon`(뱃머리가 +x), `quaycanopies`, `camellia`, `excursion`(유람선), `causeway`(가드레일과 소파블록이 있는 둑길), `bluebridge`(파란 말뚝 위 보행교) |
+| `yeosuexpo.py` | 여수 엑스포장: `bigo`(바다 위 고리와 받침), `onewave` `seacones`(주름진 외피와 콘크리트 탑으로 된 주제관), `intlhall`(기운 흰 날개 지붕의 국제관. 지붕 띠와 유리 봉오리, 거리를 덮은 아치까지 한 번에 만든다), `silotower`(사일로를 고친 전망대), `sailtower`(유리 돛 모양 호텔), `tentrow` `tentarc` `bigsail`(천막), `rockshore` `pilebridge` `roundpier`(물가), `expofloor`(바닥. `at` 을 주면 `ashpaver` 자리에 줄눈과 어두운 띠를 조각 사이로 이어서 낸다), `expolamps`(가로등과 벤치) |
 | `moor.py` | 억새 평원과 산마루 쉼터: `alpinerest`(지붕이 땅까지 내려오는 세모꼴 휴게소), `restdeck`, `plaza`(기울기를 따르는 넓은 나무 데크), `decktrail`, `sleepers`(침목 계단길), `round_tables`, `benches`, `stonecairn`(막돌 탑과 이름 돌), `loosestones`(바닥에 흩어진 막돌), `stoneposts`, `noticeboards`, `windarch`, `shelter`. `field` 는 장소 파일의 `moor` 를 받아 억새 포기와 산비탈의 낮은 나무를 심는다 |
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
 | `supertall.py` | 초고층 단지: `bentslabtower`(꺾인 판을 맞댄 유리 탑, 층마다 흰 띠와 설비층과 비스듬한 관부와 헬기장), `tierpodium`(물결 모양 띠를 층층이 쌓은 저층부), `terrace`(지붕 정원, 수영장, 태양광 판, 포장), `glassblock`(흰 층선이 있는 유리 숙박 건물), `ringwalk`, `coveredwalk`, `ovalroof`, `fishingboats`, `sandstrip`(정사각형 밖으로 이어지는 모래밭) |
 | `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
 | `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
+| `bamboohill.py` | 언덕의 대숲 공원: `bamboohillpath`(비탈을 깎아 낸 모래 산책로. `net` 은 땅 높이 그물, 가까이에서는 줄기를 한 그루씩 세운다), `bamboohillwood`(밖에서 보는 숲. 뭉치 하나가 192면, 안쪽은 44면), `roadgrove`(돌담 위 비탈에 심은 어린 대), `bambooroadwall`(막돌 담과 대나무 의자), `gardengate`, `planksteps`, `bambooyard`, `phoenixhall`(2층 누각), `ticketoffice`, `artdome` |
+| `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `marshobservatory`(돔을 얹은 둥근 천문대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
@@ -118,6 +122,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `container.mjs` | 파일에 담는 순서와 배경을 얼마나 거칠게 담을지 정한다. 읽는 쪽은 `src/pages/place/tour3d/diorama/container.ts` 다 |
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
+| `sayuwon.py` | 산자락 사유정원: `forkhouse`(노출 콘크리트 통로가 두 갈래로 갈라지는 전시 공간), `leantower`(기운 콘크리트 전망탑), `steelhouse`(벼랑 밖으로 유리방을 내민 녹슨 강판 집), `steelway`(연못을 따라 굽은 강판 통로), `sunkcourt`(땅속으로 판 마당과 얕은 못), `pondhall`(못가의 검은 강판 건물), `birdtower`(새집 탑), `foldchapel`(접은 흰 지붕의 작은 예배당), `slabcube`(콘크리트 판을 겹친 상자), `glasscafe`(얇은 지붕의 유리 카페), `raft`(못 위 평상), `foldframe`(접은 강판 정자), `gardenwalls`(강판 흙막이), `entrycourt`(들머리 마당) |
+| `seomun.py` | 도심의 지붕 덮인 시장: `vaultways`(골목 위 흰 둥근 지붕, 가장자리가 부푼 칸과 환기구), `crossdome`(네거리의 유리 돔), `sidecanopy`(길가의 물결 막 지붕), `shops`(위성 사진의 지붕을 따라 세우는 상가, 업종 간판), `stallrows`(옷 · 이불 · 먹거리 · 청과 좌판과 야시장 수레), `netlot`(가림막을 두른 빈터), `newblock`(유리와 붉은 탑이 있는 다시 지은 상가와 옥상 정원), `oldblock`, `longblock`(띠창 상가), `parkdeck`(주차 건물과 무대), `arcgate` · `boardgate`(시장 문), `beamway` · `overstation`(모노레일과 도로 위 역), `roadbridge`(육교), `roadcars`, `streetfloor`. `word` 는 한글 · 한자 · 로마자를 획으로 쓴다 |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
@@ -129,12 +135,14 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `dist` `sides` `rises` `front` `round` | 첫 화면의 거리, 보는 쪽(도), 올려다보는 각, 정면, 사방이 정면인지 |
 | `view` | 첫 화면을 직접 정한다. 자동으로 안 될 때만 쓴다 |
 | `low` | `[동, 북, 반지름, 최대 높이]` 안의 높이 없는 건물을 낮게 둔다. `true` 면 전체 |
+| `thin` | 빛을 들이는 재질 이름. 얇은 막 지붕이나 그물이 빛 굽기에서 아래를 어둡게 가리지 않는다 |
 | `skip` `extra` | 빼는 건물과 길과 담장, 지도에 없는 건물 |
 | `hillside` | 비탈 마을. `{z, near, parapet, as, not, max, walls, sheets, flat}`. `z`(원이나 다각형) 안의 외곽선마다 문, 창, 지붕, 옥상이 있는 집을 세우고, `near` 안에서는 창틀, 난간, 계단, 전봇대까지 만든다. `parapet` 은 노란 난간벽을 세울 길의 OSM 번호, `as` 는 층수와 모양을 정해 둔 건물(`{번호: [층수, 지붕 + 지붕 색*8 + 벽 색*128]}`)이다. 지도에 집이 없는 마을은 `lots`(원)를 적는다. 길 양옆과 그 뒤에 집터를 어림해 채우고, `near` 안의 집 크기는 `small` 배로 줄이고, `open`(원)은 비우고, `cap`(`[동, 북, 반지름, 층수]`)은 층수를 막는다. `murals` 는 `{ways, h}` 로 적은 길의 높은 쪽에 색면을 칠한 낮은 옹벽을 세우고, `gallery` 가 `true` 면 집 벽 그림도 늘린다 땅은 풀과 흙이 없는 곳을 콘크리트로 칠한다. 기록은 `village.hillhouse`, 그리기는 `hillside.ts` 가 맡는다. `gable`(원) 안의 집은 흰 벽에 기와 박공을 얹은 집이 된다. 외곽선을 사각형으로 나누어 큰 것을 본채, 나머지를 날개채로 짓고, `timber` 는 목조 뼈대를 드러낼 건물의 OSM 번호, `tower` 는 원뿔 지붕 탑이 붙은 건물(`{번호: [동, 북, 반지름, 층수]}`), `look` 은 색을 아는 건물(`{번호: [벽, 기와]}`)이다. 이때 땅은 집 둘레가 풀밭, 그 밖이 숲이 되고 길가에 막돌 담과 흰 나무 울타리가 선다(`village.gablehouse`, `village.fronts`, `gable.ts`) |
 | `hill` | `true` 면 지형 자료의 비탈을 다듬지 않고 그대로 쓴다 |
 | `low_suburbs` | `true` 면 상세 구역 밖의 집을 색 지붕을 얹은 낮은 집으로 세운다. 농어촌 마을에 쓴다 |
 | `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
 | `clear` `trees` `pine` `evergreen` `forest` `rim` | 나무를 비울 곳, 심는 수, 소나무 비율, 넓은잎나무 가운데 겨울에도 잎이 남는 나무(동백·후박)의 비율, 숲 자료를 쓸지, 자세한 구역 바깥 산자락에 심는 수(안 적으면 `trees` 의 35%) |
+| `thick` | 나무가 `trees` 보다 많아 솎을 때 마지막까지 남길 숲 `[동, 북, 반지름]` |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳. `dirt` 가 `true` 면 폭 5.5 m 이하 찻길이, `"paths"` 면 걷는 길까지 흙길이 된다 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
 | `rock` | 지도에 그려진 바위 면의 외곽선. 산비탈에 드러난 바위를 만든다 |
@@ -152,6 +160,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `town` `empty` `suburbs` `towers` | 빈 시가지를 채우는 집의 크기, 채우지 않을 고리, 상세 구역 밖 건물의 수, `towers` 가 `false` 면 그 건물에 고층을 넣지 않고 숫자면 구역 가장자리에서 그 거리(m) 안에만 넣지 않는다 |
 | `trails` `dykes` `stones` | 난간이 있는 산책로 데크, 길가의 낮은 돌담, 물가에 흩어진 바위 |
 | `turf` | 건물 없는 빈 땅을 모래흙 대신 풀밭으로 둔다 |
+| `pondtone` | 연못과 강, 파낸 물길의 물 색. 기본 올리브색에 곱하는 빨강, 초록, 파랑 배율 `[r, g, b]` |
 | `beds` `elders` `grove` `ferns` | 모래톱처럼 다른 재질로 까는 바닥, 줄기가 굵은 늙은 나무, 줄기가 밝은 나무, 숲 바닥의 고사리 |
 | `moor` `ridges` | 억새밭 `near` `far` 와 낮은 숲 `brake`: 각각 `[외곽선 목록, 한 포기가 차지하는 넓이 m²]`. `ridges` 는 둘레 산에 쓸 재질 이름(안 적으면 소나무 숲) |
 
@@ -166,7 +175,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `precinct` `zones` `around` | 구역의 범위. 지도에 있는 경계, 직접 그린 고리, `[위도, 경도, 반지름]` |
 | `origin` | 이 파일의 좌표가 시작하는 위도와 경도. 없으면 여는 장소의 중심이다. 시설물을 적을 때는 꼭 적는다. `plan.py` 가 출력하는 값을 그대로 쓴다. `sites.json` 의 좌표와 다를 수 있다 |
 | `style` `face` `soil` `modern` `skip` | 궁궐·절·사당·민가, 건물이 보는 쪽(도, 남쪽이 -90), 흙마당인지, 현대 건물, 뺄 것 |
-| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간, S 화방벽, A 회색 띠를 두른 사고석 골목 벽, K 돌 밑단과 붉은 띠를 두른 사고석 골목 벽, B 칠하지 않은 널문, Q 디딤돌을 둔 골목 대문, J 돌벽 가운데 낸 청동 살창, T 흰 소용돌이를 그린 붉은 널창, U 네모 칸마다 삼색 소용돌이를 그린 널벽, L 돌 밑단 위에 누런 판을 세 단으로 끼운 사당 문 옆벽), `side` 를 `'LL\|OO'` 처럼 나누면 오른쪽과 왼쪽이 다르다, `jade`(`true` 면 창방과 보머리를 청록 한 색으로 칠하고 익공을 달지 않는다. 작은 사당의 문), `pung`(`false` 면 맞배지붕 옆에 풍판을 달지 않아 도리 끝과 박공널이 드러난다), `along` `across`(칸마다 잰 너비), `drop`(처마를 공포보다 낮게 내리는 깊이), `squat`(공포 높이 비율), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `bare`(공포 없는 민가), `wood`(`old` 면 묵은 나무색과 흰 회벽, `aged` 는 벽까지 묵은 나무색. `new` 는 대문 널까지 새 나무색), `head`(`beam` 이면 익공 없이 보머리만 있는 민도리집), `paint`(`dan` 단청, `plain` 무단청, `red` 석간주, `stone` 기둥과 공포까지 돌로 마감한 근현대 건물), `gable`(`stone` 일 때 합각에 쓸 재질), `cr`(기둥 반지름), `foot`(그때 아랫벽 재질, 예 `fieldstone`), `wall`(`mud` 면 흙벽), `gap`(누마루 난간에서 계단 자리를 비운다. 앞에서부터 센 면과 너비), `lite`(`1` 이면 멀리서 보는 모형을 가볍게. 작은 집이 수십 채일 때), `arms`(`false` 면 익공 없이 보 머리만, 살림집), `floor` `below`(누마루와 그 아래. `P` 는 기둥만 있고 트인 아래층), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
+| `halls` | 건물 이름이나 지도 번호마다 `bays`(정면, 측면 칸 수), `roof`(`woo` 우진각, `pal` 팔작, `mat` 맞배, `moim` 모임), `steps`(공포 단수), `two`(중층), `orn`(잡상 수), `front` `back` `side`(칸마다 D 문, N 창, W 벽, G 대문, O 열림, R 난간, S 화방벽, A 회색 띠를 두른 사고석 골목 벽, K 돌 밑단과 붉은 띠를 두른 사고석 골목 벽, B 칠하지 않은 널문, Q 디딤돌을 둔 골목 대문, J 돌벽 가운데 낸 청동 살창, T 흰 소용돌이를 그린 붉은 널창, U 네모 칸마다 삼색 소용돌이를 그린 널벽, L 돌 밑단 위에 누런 판을 세 단으로 끼운 사당 문 옆벽), `side` 를 `'LL\|OO'` 처럼 나누면 오른쪽과 왼쪽이 다르다, `jade`(`true` 면 창방과 보머리를 청록 한 색으로 칠하고 익공을 달지 않는다. 작은 사당의 문), `pung`(`false` 면 맞배지붕 옆에 풍판을 달지 않아 도리 끝과 박공널이 드러난다), `along` `across`(칸마다 잰 너비), `drop`(처마를 공포보다 낮게 내리는 깊이), `squat`(공포 높이 비율), `dae`(월대), `turn`(보는 쪽을 따로 정할 때), `wings`(ㄱ자·ㄷ자 건물을 날개마다), `also`(지붕이 겹치는 몸채), `stone_col`(돌기둥 높이), `bare`(공포 없는 민가), `wood`(`old` 면 묵은 나무색과 흰 회벽, `aged` 는 벽까지 묵은 나무색. `new` 는 대문 널까지 새 나무색, `fresh` 는 갓 지은 집의 밝은 소나무색과 흰 벽), `head`(`beam` 이면 익공 없이 보머리만 있는 민도리집), `paint`(`dan` 단청, `plain` 무단청, `red` 석간주, `stone` 기둥과 공포까지 돌로 마감한 근현대 건물), `gable`(`stone` 일 때 합각에 쓸 재질), `cr`(기둥 반지름), `foot`(그때 아랫벽 재질, 예 `fieldstone`), `wall`(`mud` 면 흙벽), `gap`(누마루 난간에서 계단 자리를 비운다. 앞에서부터 센 면과 너비), `lite`(`1` 이면 멀리서 보는 모형을 가볍게. 작은 집이 수십 채일 때), `arms`(`false` 면 익공 없이 보 머리만, 살림집), `floor` `below`(누마루와 그 아래. `P` 는 기둥만 있고 트인 아래층), `ridge`(`none` 이면 용마루 없음), `dapdo`(계단 가운데 돌). `w` `d` `nx` `ny` 를 적으면 추정하지 않고 그대로 쓴다 |
 | `inner` `outer` `ranges` | 행각의 마당 쪽과 바깥쪽 모양(칸마다 D 문, P 외짝문과 벽, S 돌벽 위 흙벽, G 대문, O 열림, W 벽, V 살창). `ranges` 는 `{in: 고리, inner, outer, paint, tall}` 로 그 고리 안만 다르게 한다 |
 | `corridor` | `true` 면 좁은 외곽선을 짧아도 회랑으로 그린다. `ranges` 의 `to` 는 안쪽이 바라볼 점이다 |
 | `decks` | 높이가 다른 마당. `{ring, z, wall, edges, ledge}` 로 고리와 높이, 축대 모양(`ashlar` 다듬은 돌, `field` 막돌, `framed` 기둥돌 사이 막돌, `none`)을 적는다. 고리는 반시계 방향이고 `edges` 로 변마다 다르게 한다 |
@@ -194,3 +203,5 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `ribs` | 비탈의 흙을 잡는 콘크리트 띠. `line` 으로 선을 적는다 |
 | `facade` | 지도 번호마다 현대 건물의 겉모습 `[종류, 색]`. 종류는 `apt` `office` `glass` `shop` `brick` `house` `paint`, 색은 0에서 1 사이 값이고 벽돌은 0.13, 0.27, 0.41, 0.55, 0.69 이 붉은색이다 |
 | `height` | 지도 번호마다 현대 건물의 높이(미터) |
+
+구역 파일은 `zones` 가 비어 있으면 경고 없이 통째로 무시된다. 담을 범위를 고리 하나로라도 적는다.

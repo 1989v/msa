@@ -20,12 +20,18 @@ MATS+=['blushpaint']
 MATS+=['breaker','tidestone','bayglass']
 MATS+=['buffcrag']
 MATS+=['brownrail']
-MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe']
+MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe','pebbleglass','pebbledark','frostpanel','lakedeck','azurecloth','bookglass','innerglass','umberboard','hothouse','hothousefar','hotroof','hotvent','inkmetal','tawnymetal','parkblock','guideblock','rubberblue','rubbernavy','tanpave','barkmulch','underwood']
 MATS+=['oxidesteel','umberbrick','trampaint','coatedglass']
 MATS+=['bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom']
 MATS+=['shipred']
 MATS+=['tealpaint','goldpaint','verdigris','ochrebronze','brownbronze','unitpurple','unitrose','olivedrab']
+MATS+=['boardcast','weathersteel','millsteel','wetashlar']
+MATS+=['shadenet','mintglass','terracotta','rosepanel','roofpaint','tarpblue','newpine','maplesprig','sunpine','fairface']
+MATS+=['reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy']
 MATS+=['longgranite','duskglass','tilev','tilecv','courtpave','shadegranite']
+MATS+=['ringbronze','shellwhite','shellcream','hallpanel','drumgrey','netmembrane','roofmoss','ashpaver','ashstone','ashrock','conestone','hullskin','darkpaver']   # expo ground: dull bronze lattice, lilac white roof skin, cream skylight skin
+MATS+=['bamboosun','bambooshade','gatepaint','freshpine','hilllitter','hillpath']
+MATS+=['parkglass','parkdeep','parkdark','parktall','waveglass','waveband','parksoffit','panelivory','bowlconcrete','seamslate','ribwall','paperwall','bronzeglass','goldband','panelwhite','brownpier','taxiyellow','vaultglass','palefacet','midnight','bluepaint','orangepaint','beigepaver','granitewall','plumdeck','redwood','pebblegrey','sandpaver']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
