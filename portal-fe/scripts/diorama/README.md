@@ -129,6 +129,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `lakeside.py` | 호수공원: `pebble_stage`(조약돌 모양 유리 공연장), `lake_walk`(물 위 산책로), `water_garden`(물에 띄운 풀밭), `open_book`(펼친 책 모양 도서관), `glass_casket` · `silver_hall` · `facet_hall`(유리와 금속 공공 건물), `turf_seats`(잔디 비탈 객석), `water_steps` · `meadowbank`(물가), `play_yard`, `marquees`, `sunshades`, `flag_mast` |
 | `aerie.py` | 벼랑 위 전망대와 철교: `skywalk_tower`(나선길이 도는 달걀 모양 골조), `timberwalk`(벼랑 밑 나무 길), `bowtruss` · `greentruss` · `girderbridge`(강을 건너는 다리), `limestone` · `greycliff`(석회암 벼랑), `ledgeshore`(바위 물가), `railbank` |
 | `chinatown.py` `chinastreet.py` `chinahill.py` `chinamuseum.py` | 차이나타운: 채색한 패루 세 가지(`street_gate` `hill_gate` `dragon_gate`), 지도 외곽선을 따라 세우는 가게 줄(`chinahouses`: 1층 가게 모양, 위층 벽, 한자 간판을 건물마다 고른다)과 이름 있는 식당, 등불 가로등, 계단길과 삼국지 그림 벽, 회색 벽돌 박물관, 문화관, 역 건물 |
+| `sealift.py` | 바다를 건너는 케이블카: `liftpylon`(강관 철탑), `sealine`(줄 두 가닥과 두 색 캐빈), `shorestation` · `islestation`(승강장), `oceanhall`(콘크리트 벽과 주황 창, 고래 뼈가 있는 수족관), `darkhall`, `straitbridge`(사장교), `archroad`(붉은 아치 도로교), `archwalk`(흰 아치 보행교), `giantwheel`(대관람차), `shipdeck`(배 모양 전망대), `seastage`(바다 위 무대), `armour`(물가 막돌), `rockery`, `yards`(옹벽 위 마당), `castwall`, `slopewalk`(비탈 나무 계단길), `roadpaint`(차선 · 건널목 · 빗금), `artmuseum` · `orangeroof` · `harbourcafe` · `terraceshop` · `glasshouses`, `citysign`(글자 조형물) |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 

@@ -7215,7 +7215,7 @@
     "sidoCode": "48",
     "lat": 34.9338110847,
     "lon": 128.0532673355,
-    "radius": 600,
+    "radius": 650,
     "aliases": [
       "사천바다 케이블카"
     ],
@@ -7227,8 +7227,8 @@
     "titleEn": "Sacheon Sea Cable Car",
     "attractionId": "4591",
     "center": {
-      "lat": 34.929922,
-      "lon": 128.051174
+      "lat": 34.929994,
+      "lon": 128.048654
     }
   },
   {
