@@ -90,7 +90,7 @@ for j,u in enumerate(np.linspace(0,1,74)):
     r.append((*(b+n*1.6),r[-1][2])); sec.append(r)
 sec=np.array(sec)
 for k in range(2): S_=sec[len(sec)*k//2:len(sec)*(k+1)//2+1]; c=S_[:,:,:2].reshape(-1,2).mean(0); P0(f'hd-beach-{k+1}','','widesand',*c,r=6.,beyond=2600,args=dict(wet=2,rows=[[[round(float(x-c[0]),1),round(float(y-c[1]),1),round(float(z),2)] for x,y,z in r] for r in S_]))
-c=cq.mean(0); print('shore length',round(W0.length)); P0('hd-surf-belt','','surfbelt',*c,r=6.,beyond=2600,args=dict(line=r2(cq-nq*1.-c),far=27.,ends=[0,18.],step=4.,seed=12,lobes=[[40,96,14,20,.8],[128,84,22,12,.5],[214,110,12,24,.9],[306,80,24,12,.45],[384,92,15,18,.7],[458,60,22,10,.4]]))
+c=cq.mean(0); print('shore length',round(W0.length)); P0('hd-surf-belt','','surfbelt',*c,r=6.,beyond=2600,args=dict(line=r2(cq-nq*1.-c),far=21.,ends=[0,70.],step=4.,seed=12,lobes=[[40,124,11,13,.55],[130,118,15,9,.42],[214,140,10,15,.62],[300,112,16,9,.42],[372,118,12,12,.5],[424,70,15,8,.36]]))
 EMPTY.append(r2(np.array(big(PL.buffer(17,cap_style=2)).simplify(.5).exterior.coords)[:-1])); EMPTY.append(r2(np.array(sq.simplify(.5).exterior.coords)[:-1]))
 # ---- the square north of the towers: the two roads, the planted verge, a covered walk and the drive with its islands
 WY={l['osm'][4:]:np.array(l['line']).reshape(-1,2)*[1,-1] for l in SS['paths']}; la,lb=LineString(WY['1005811757'][:-1]),LineString(WY['1005811758'][::-1][:-1]); R1=[]
