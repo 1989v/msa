@@ -23,6 +23,10 @@ METRIC|={'weldtuff'}
 METRIC|={'alupanel','panelcast'}
 METRIC|={'pearlglass','finslot','silverpanel','slatealu','milkglass','lampglass','goldglass','mallglass'}
 METRIC|={'tealfront','azurefront','bluefront','greenfront','mintfront','inkfront','tealglaze','clearfront'}
+METRIC|={'stackrock','reefbed'}
+METRIC|={'litbrick','oldbrick'}
+METRIC|={'seapine','pineshade','coastleaf'}
+METRIC|={'nightsail'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
     def put(s,a,st=None): b=a.tobytes(); pad=(-len(b))%4; s.b.append(b+b'\0'*pad); o=s.off; s.off+=len(b)+pad; return dict(o=o,n=int(a.shape[0]),s=int(st or a.itemsize*(a.shape[1] if a.ndim>1 else 1)))
@@ -81,7 +85,7 @@ def load(path):
     return D
 def site(sid):
     d=f'{WORK}/{sid}'; D=load(f'{d}/site.pkl'); B=Pack(); B.add(D['o']); B.rows('city',D['city']); B.rows('walls',D['walls'])
-    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),**({'sunk':D['sunk']} if D.get('sunk') else {}),**({'mown':True} if D['spec'].get('mown') else {}),**({'town':True} if (D['spec'].get('hillside') or {}).get('gable') is None and D['spec'].get('hillside') else {}),**({'meadow':True} if D['spec'].get('meadow') else {}),**({k_:D['spec'][k_] for k_ in('deep','hour','pinetone','turf','pondtone','autumn') if D['spec'].get(k_)}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max((L['p'][:,2].max() for L in n['far']['mesh'].values()),default=4)),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
+    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),**({'sunk':D['sunk']} if D.get('sunk') else {}),**({'mown':True} if D['spec'].get('mown') else {}),**({'town':True} if (D['spec'].get('hillside') or {}).get('gable') is None and D['spec'].get('hillside') else {}),**({'meadow':True} if D['spec'].get('meadow') else {}),**({k_:D['spec'][k_] for k_ in('deep','hour','pinetone','turf','pondtone','autumn','silt') if D['spec'].get(k_)}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max((L['p'][:,2].max() for L in n['far']['mesh'].values()),default=4)),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
     for i,n in enumerate(D['nodes']): B.add(n['far'],i)
     if D['o'].get('homes'): K=sorted(set(D['o']['homes'].values())); B.H['homes']=dict(types=K,of=[K.index(D['o']['homes'][i]) if i in D['o']['homes'] else -1 for i in range(len(D['o']['batch']))])
     B.save(f'{d}/base'); print(sid,'base tris',B.tris,'inst',B.inst)
