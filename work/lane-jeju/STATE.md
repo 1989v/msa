@@ -6,11 +6,13 @@
   - 만드는 함수 `bamboogrove.py`, 배치를 쓰는 스크립트 `gen_th.py`(landmarks.json 의 `taehwa-*` 와 sites 파일을 다시 쓴다), 사진 일감 `th_jobs.txt`, 굽기 `run.sh <장소> <폴더> <일감 파일>`(끝나면 `<폴더>.done`)
   - 재질 7개가 목록 맨 끝에 있다: bambooculm, bamboopole, bambooleaf, bamboolitter, grovepath, mumbloom, poppybloom
   - 못 만든 것: 대나무 원형 조형물, 분수 못, 대나무생태원, 붉은 블록 광장, 하늘색 아치교(자리를 모른다)
-- 하는 곳: 순천만습지 tour-126730 (사진 `ref/sc`, 시트 `ref/sc-1.jpg`, 지도 `map_sc.png`)
 - zsh 는 변수를 쪼개지 않는다. 사진 일감을 변수에 담으면 한 덩어리로 넘어가 실패한다.
 - 타입 검사는 `npx tsc -b --noEmit`. `-p .` 는 파일을 읽지 않아 늘 통과한다. 이 체크아웃에는 `tech/generated`, `seo/generated` 가 없어 그 오류만 나온다.
 - 사진의 잎 색에 맞출 때는 같은 범위의 평균색을 잰다. 눈으로 식히면 청록까지 간다.
-- 순천만 진행: 지도 중심을 (34.876474, 127.511452), 반지름 1100 으로 옮겼다(`sites.json`, `public/dioramas/tours/tour-126730.json`). 커밋 전에 `license-data.py` 를 돌려 `points.json`·`index.json` 을 다시 쓰고 `--check` 한다.
-  - 만드는 함수 `reedbay.py`, 배치를 쓰는 스크립트 `gen_sc.py`(landmarks.json 의 `suncheon-*` 중 hills·beds 를 뺀 것과 sites 파일), 섬은 `isl_sc.py`, 셰이더 조각 `shader_sc.glsl`, 굽지 않는 미리보기 `pv.py`, 사진 일감 `sc_jobs.txt`
-  - 새 재질 7개(목록 맨 끝): reedcard, reedleaf, reedtop, reededge, tidemud, siltwater, glasswort. KIND 42 의 11~16, KIND 25 의 2
-  - 아직: 첫 굽기, parts.json 이름(reedbed, tidalflat, tidalriver, reedisland, boardwalk, reedstalk, mujinbridge, yongsanlookout, tourboat), README 표 한 줄, 천문대·생태관, 칠면초 밭
+- 끝난 곳: 순천만습지 tour-126730 (57914b948, 5808dd255, 배포 가능으로 보고). 비교 시트 `sc-9/pair.jpg`, 계절·휴대폰 `sc-9/m2.jpg`. base 640 KB, ground 125 KB, 조각 37개 677 KB
+  - 지도 중심을 (34.876474, 127.511452), 반지름 1100 으로 옮겼다. `sites.json`, `tour-126730.json`, `points.json`, `index.json` 을 함께 커밋했다. 공용 `osmx/tour-126730.json` 도 새로 뽑은 것이다(이전 것 `osmx-old.json`).
+  - 만드는 함수 `reedbay.py`, 배치를 쓰는 스크립트 `gen_sc.py`(landmarks.json 의 `suncheon-*` 중 hills·beds 를 뺀 것과 sites 파일), 섬 `isl_sc.py`, 남쪽 갈대밭과 칠면초 자리는 `fit_a.py`(사진 a 의 방향을 물가에 맞춘다), 셰이더 조각 `shader_sc.glsl`, 굽지 않는 미리보기 `pv.py`, 사진 일감 `sc_jobs.txt`
+  - 새 재질 8개(목록 맨 끝): reedcard, reedleaf, reedtop, reededge, tidemud, siltwater, glasswort, paddy. KIND 42 의 11~17, KIND 25 의 2
+  - 사진 일감의 눈 높이는 표적 지점의 땅 높이에 더해진다. 분지 바닥은 -2.7 이다.
+  - 못 만든 것: 철새, 안내판, 생태공원의 작은 건물. 남은 결함: 아주 가까이 본 이삭이 가지런하다, 갈대밭 가장자리 근접이 성기다, 용산 아래 남서쪽이 풀밭으로 비어 있다, 남쪽 못이 사진보다 파랗다
+- 지시받은 세 곳(채석강, 태화강, 순천만)이 모두 끝났다. 다음 지시를 기다린다.
