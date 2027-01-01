@@ -90,8 +90,17 @@ def ink(g,W,c,x,z,e,mat,y,t=.085):
     for s in INK[c]:
         P=(A_(s)-[.5,0])*[e*.92,e]+[x,z]
         for p,q in zip(P[:-1],P[1:]): L=float(np.linalg.norm(q-p)); u=(q-p)/max(L,1e-6); m=(p+q)/2; box(g,(0,0,0),(L+t*e*.6,.016,t*e),0,I[mat],.9,T=W@frame((m[0],y,m[1]),(u[0],0,u[1]),(0,1,0),(-u[1],0,u[0])))
-def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=(),shrubs=(),fronts=(),studies=(),revets=(),leaves=()):
-    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size, tall] of brown earthen pots, with water lilies lying on the water or with lotus standing above the rim; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them; shrubs: [x, y, z, radius] of clipped or low bushes; fronts: [x, y, z of the wall foot, heading, widths of the bays, bays with a window, boarded bays] of a priests' house, where every other bay holds a dark latticed door between two panels of ochre plaster; studies: [x, y, z of the wall foot, heading, widths of the bays] of a study hall: in every bay a pair of green latticed doors, two ochre panels in black outline on either side and a long one above; revets: [x0, y0, x1, y1, z of the foot, height] of a terrace front of field stones, seen from the right hand side of the line; leaves: [x, y, z of the foot, heading, [[middle, width], ...], height] of old latticed doors whose green has faded to grey"""
+def crown(g,c,r,fine,R,mat='boxsprig'):
+    """low evergreen with a round head r wide to either side, on several limbs that part near the ground; c: foot of the trunk"""
+    from sights import tuft,rod
+    from works import ball
+    c=A_(c); top=c+[0,0,r*1.30]; M_=[(top,.74)]+[(top+A_([np.cos(a)*r*.48,np.sin(a)*r*.48,r*R.uniform(-.26,.08)]),R.uniform(.46,.56)) for a in np.arange(6)*np.pi/3+R.uniform(-.2,.2,6)]
+    for m,_ in M_[1:]: rod(g,c+[*R.normal(0,.05*r,2),-.1],m,.035*r,'bark',6 if fine else 4)
+    for m,k in M_: ball(g,m,r*k*.86,'pineblade',(1,1,.80),10 if fine else 8)
+    for m,k in M_:
+        for _ in range(int((620 if fine else 60)*k*k*(r/1.2)**2)): n=R.normal(size=3); n/=np.linalg.norm(n); n[2]=abs(n[2])*1.2-.35; tuft(g,m+n*r*k*[1,1,.84]*R.uniform(.9,1.06),(.13 if fine else .30)*R.uniform(.8,1.2),mat,R)
+def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screens=(),shrubs=(),fronts=(),studies=(),revets=(),leaves=(),crowns=()):
+    """what hangs on the halls of a temple and stands in its yard. boards: [x, y, z, heading, width, height, characters] black name boards in a painted frame; couplets: [x, y, z of the foot, heading, height] black verse boards on the posts; tubs: [x, y, z, size, tall] of brown earthen pots, with water lilies lying on the water or with lotus standing above the rim; tables: [x, y, z, heading] of timber tables with a bench on either side; kerbs: {line: [[x, y, z], ...], size} rows of field stones round a planted bed; murals: [x, y, z of the foot, heading, width, height] of painted panels; screens: [x0, y0, x1, y1, z, height] of upright laths with climbers on them; shrubs: [x, y, z, radius] of clipped or low bushes; fronts: [x, y, z of the wall foot, heading, widths of the bays, bays with a window, boarded bays] of a priests' house, where every other bay holds a dark latticed door between two panels of ochre plaster; studies: [x, y, z of the wall foot, heading, widths of the bays] of a study hall: in every bay a pair of green latticed doors, two ochre panels in black outline on either side and a long one above; revets: [x0, y0, x1, y1, z of the foot, height] of a terrace front of field stones, seen from the right hand side of the line; leaves: [x, y, z of the foot, heading, [[middle, width], ...], height] of old latticed doors whose green has faded to grey; crowns: [x, y, z, radius] of low evergreens with a round head"""
     out=[]
     for fine in(False,True):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(4); up=lambda x,y,z,t:T((x,y,z),rz=np.radians(t+90))
@@ -154,7 +163,8 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
             for v in range(2): m=cobbles(3.2,h,11+v); m.mat=[I['rosestone'] if t_<.6 else I['stone'] for t_ in m.rnd]; S.lib[f'revet{i}{v}']=('m',m)
             for j in range(k): p=A_([x0_,y0_])+d*L*j/k; n=A_([d[1],-d[0]]); S.put(f'revet{i}{j%2}',[frame((*(p+n*.03),z),(*(d*L/k/3.2),0),(*n,0),(0,0,1))])
         from cheongnam import shrub
-        for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.55),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig')
+        for x,y,z,e in crowns: crown(g,(x,y,z),e,fine,r)
+        for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.30),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig')
         n=14 if fine else 8; m=M(); lathe(m,[(.25,0),(.34,.10),(.43,.30),(.47,.50),(.52,.55),(.52,.62),(.45,.62),(.44,.50),(0,.50)],n,I['umber']); S.lib['tub']=('m',m)
         def pad(d,e,w,tip,c,tone):   # one round leaf: a shallow dish tipped to one side
             i=np.arange(8)*np.pi/4+c; f=np.c_[np.cos(i),np.sin(i)]; V=np.r_[[e],np.c_[e[:2]+f*w,e[2]+w*(.16+tip*np.cos(i-c*1.7))]]; d.add(V,[[0,1+j,1+(j+1)%8] for j in range(8)],[[(.5,.5),tuple(f[j]*.5+.5),tuple(f[(j+1)%8]*.5+.5)] for j in range(8)],I['lotuspad'],tone,True)
@@ -175,7 +185,7 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
         for K in kerbs:
             q=A_(K['line']); L=np.r_[0,np.cumsum(np.hypot(*np.diff(q[:,:2],axis=0).T))]; s=K.get('size',.34); a=np.arange(0,L[-1],s*1.02)
             for l in a:
-                c=A_([np.interp(l,L,q[:,k]) for k in range(3)]); j=min(np.searchsorted(L,l,'right'),len(q)-1); h=np.arctan2(*(q[j]-q[j-1])[1::-1]); u=np.linspace(0,2*np.pi,7)[:-1]; w,d,e=s*r.uniform(.42,.62),s*r.uniform(.34,.5),s*r.uniform(.5,.95); lay=[(1.,-.25),(1.,.45),(.62,1.)] if fine else [(1.,-.25),(.8,.9)]; V=np.concatenate([np.c_[np.cos(u)*w*k,np.sin(u)*d*k,np.full(6,z*e)]+r.normal(0,.10*s,(6,3))*[1,1,z>0] for k,z in lay]); V=V@T(rz=h+r.normal(0,.2))[:3,:3].T+c; N=len(lay); g.add(V,[[6*n_+i,6*n_+(i+1)%6,6*n_+6+(i+1)%6,6*n_+6+i] for n_ in range(N-1) for i in range(6)]+[[6*(N-1)+i for i in range(6)]],None,I['stone'],float(r.uniform(0,.3)))
+                c=A_([np.interp(l,L,q[:,k]) for k in range(3)]); j=min(np.searchsorted(L,l,'right'),len(q)-1); h=np.arctan2(*(q[j]-q[j-1])[1::-1]); u=np.linspace(0,2*np.pi,7)[:-1]; w,d,e=s*r.uniform(.46,.72),s*r.uniform(.38,.56),s*r.uniform(.30,.58); lay=[(1.,-.25),(1.02,.35),(.84,.80),(.42,1.)] if fine else [(1.,-.25),(.8,.9)]; V=np.concatenate([np.c_[np.cos(u)*w*k,np.sin(u)*d*k,np.full(6,z*e)]+r.normal(0,.055*s,(6,3))*[1,1,z>0] for k,z in lay]); V=V@T(rz=h+r.normal(0,.2))[:3,:3].T+c; N=len(lay); g.add(V,[[6*n_+i,6*n_+(i+1)%6,6*n_+6+(i+1)%6,6*n_+6+i] for n_ in range(N-1) for i in range(6)]+[[6*(N-1)+i for i in range(6)]],None,I['stone'],float(r.uniform(0,.3)))
         out.append(S)
     return out[0],out[1],[]
 MAKE=dict(tuffwall=tuffwall,templeyard=templeyard)
