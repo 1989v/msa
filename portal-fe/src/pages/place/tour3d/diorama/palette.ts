@@ -43,6 +43,7 @@ export const KIND: Record<string, number> = {
   laneshade: 24, lanesteel: 24, lanepot: 24, laneprint: 24, lanetarp: 24, lanepack: 24, lanecard: 24, lanefoil: 24, lanewood: 24, lanejeon: 24, lanestock: 24, lanecrate: 24, muteyellow: 24, mutered: 24, mutenavy: 24, mutegreen: 24, muteblue: 24, mutewhite: 24,
   castlelime: 24, pinkashlar: 24, motleybrick: 24, fleckshingle: 24, fleckhip: 24, patchshingle: 24, taupetimber: 24,
   theatrestone: 24, arenagreen: 24, arenared: 24, arenacoral: 24, terraceblue: 24, netteal: 24, arenaglass: 24, walkglass: 24, walkpaver: 24,
+  gateasphalt: 24, tarpatch: 24, stainwhite: 24, stainpanel: 24, sootframe: 24, oldawning: 24, tanawning: 24, sootbrick: 17, paintbrick: 17, rustblind: 24, oldshutter: 24, dullvinyl: 24, letterdark: 24, mouthshade: 24, limebanner: 24, walkbrick: 24,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
 export const VARIANT: Record<string, number> = { bowlconcrete: 6,
@@ -70,6 +71,7 @@ export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   laneshade: 70, lanesteel: 71, lanepot: 71.5, laneprint: 72, lanetarp: 73, lanepack: 74, lanecard: 75, lanefoil: 76, lanewood: 77, lanejeon: 78, lanestock: 74.3, lanecrate: 75.2, muteyellow: 6, mutered: 6, mutenavy: 6, mutegreen: 6, muteblue: 6, mutewhite: 6,
   castlelime: 80, pinkashlar: 81, motleybrick: 82, fleckshingle: 83, fleckhip: 83.5, patchshingle: 84, taupetimber: 85,
   theatrestone: 80.1, arenagreen: 80.15, arenared: 80.2, arenacoral: 80.25, terraceblue: 80.3, netteal: 80.35, arenaglass: 86, walkglass: 86.3, walkpaver: 80.4,
+  gateasphalt: 79, tarpatch: 50, stainwhite: 79.1, stainpanel: 79.2, sootframe: 79.2, oldawning: 79.2, tanawning: 79.2, sootbrick: 1, paintbrick: 1, rustblind: 6, oldshutter: 6, dullvinyl: 79.3, letterdark: 6, mouthshade: 79.4, limebanner: 6, walkbrick: 55,
 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
 export const COLOUR: Record<string, [number, number, number]> = {
@@ -115,4 +117,5 @@ export const COLOUR: Record<string, [number, number, number]> = {
   laneshade: [75, 66, 57], lanesteel: [152, 149, 142], lanepot: [172, 166, 154], laneprint: [222, 216, 200], lanetarp: [190, 182, 166], lanepack: [200, 190, 170], lanecard: [176, 140, 98], lanefoil: [176, 172, 164], lanewood: [114, 95, 76], lanejeon: [206, 160, 84], lanestock: [200, 190, 170], lanecrate: [176, 140, 98], muteyellow: [196, 164, 92], mutered: [146, 74, 66], mutenavy: [66, 76, 98], mutegreen: [80, 106, 88], muteblue: [112, 138, 156], mutewhite: [212, 208, 198],
   castlelime: [217, 211, 200], pinkashlar: [192, 176, 162], motleybrick: [214, 188, 172], fleckshingle: [116, 137, 162], fleckhip: [112, 143, 176], patchshingle: [84, 138, 186], taupetimber: [128, 115, 106],
   theatrestone: [174, 155, 131], arenagreen: [62, 104, 80], arenared: [184, 78, 74], arenacoral: [220, 104, 98], terraceblue: [108, 152, 184], netteal: [22, 112, 96], arenaglass: [34, 44, 50], walkglass: [92, 104, 102], walkpaver: [136, 117, 104],
+  gateasphalt: [63, 62, 61], tarpatch: [44, 44, 46], stainwhite: [222, 223, 219], stainpanel: [158, 149, 132], sootframe: [172, 167, 156], oldawning: [108, 113, 106], tanawning: [128, 112, 88], sootbrick: [84, 57, 47], paintbrick: [84, 31, 23], rustblind: [84, 45, 34], oldshutter: [98, 94, 88], dullvinyl: [206, 202, 186], letterdark: [92, 95, 100], mouthshade: [15, 13, 11], limebanner: [158, 176, 74], walkbrick: [72, 62, 62],
 };
