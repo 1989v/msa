@@ -133,7 +133,6 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `cheonggye.py` | 도심 하천: 물길을 따라 이어지는 낮은 벽과 산책로, 꽃 화분, 풀 비탈, 난간을 `bank` 가 만들고 구간마다 `cgformal`(돌로 다듬은 구간) · `cgnatural`(풀과 갯버들이 있는 구간) · `cgfalls`(두 단 폭포와 물가 돌판)로 나눈다. 다리는 `cgarched`(돌 아치) · `cgbeamed`(돌기둥과 널돌) · `cgroadbridge`, 조형물은 `cgspring`. 물길 가운데 선은 `MID(x)` 하나다 |
 | `cheongtower.py` | 물길 양쪽 업무용 건물: `outlinetower` 가 지도 외곽선의 면마다 외벽 종류(`ribbon` 띠창, `net` 격자, `louvre` 차양, `strips` 세로 돌기둥, `curtain` 유리, `spots` 흩어진 창, `slots`, `blank`)를 골라 세운다. 모서리 둥글리기 `round_`, 전광판 `screen`, 세로 간판 `sign` |
 | `juwang.py` | 주왕산 대전사: `tuffwall`(사진에서 잰 윤곽을 보는 방향으로 늘여 만든 바위 봉우리. 앞뒤 깊이, 모서리 둥글기, 세로 골, 움푹한 곳, 붉은 바위 자리를 적는다. 땅속 면은 지우고 바위턱에 떨기나무를 심는다. 재질은 `weldtuff`. 한 파일에 담기 큰 바위는 `only` 에 봉우리 번호를 적어 나눈다), `templeyard`(전각 현판과 주련, 연꽃 화분, 탁자, 막돌로 두른 꽃밭과 떨기나무, 널울타리, 벽화, 요사채와 수선당의 앞면, 빛바랜 살문, 막돌 축대), `outer`(900 m 사각형 바깥 비탈에 직접 심는 나무. 구역 파일의 `outer` 에 `trees` 와 같은 꼴로 밑동 높이까지 적는다) |
-| `marsh.py` | 우포늪: `weedlake`(물풀이 떠 있는 물. 물가에서의 거리와 개울인지 여부를 함께 적는다), `sedges`(풀밭 한 겹과 그 안의 키 큰 갈대. `dense` 원 안에는 사람 눈높이에서 볼 풀을 촘촘히 심는다), `kingwillows`(둥근 왕버들), `oldwillows`(물 위로 누운 왕버들), `mudbanks`(물가 흙무더기), `hilldeck`(제1전망대), `punts`(쪽배), `birdhide`(새 관찰소), `stonecrossing`(징검다리), `whiteropes`(말뚝과 흰 줄, 긴 의자), `lakestone`(표지석), `lakedyke`(둑길), `waterbirds`(물새), `ecohall`(생태관). 재질은 `weedwater`, `marshgrass` 이고 버들잎은 `zelkleaf` 의 다섯째 종류다 |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 

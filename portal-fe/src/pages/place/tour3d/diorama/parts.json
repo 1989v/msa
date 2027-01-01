@@ -546,15 +546,5 @@
   "cg_spring": ["스프링", "", "Spring", "클라스 올든버그와 코셔 판 브뤼헌이 만든 높이 20m의 조형물입니다. 붉은색과 푸른색 띠가 다슬기처럼 감아 올라갑니다.", "A 20-metre sculpture by Claes Oldenburg and Coosje van Bruggen. Red and blue bands wind upward like a marsh snail."],
   "cg_mouth": ["스프링 입구", "", "Mouth of Spring", "조형물 아래쪽의 둥근 입구입니다. 안쪽에 색 띠가 늘어져 있습니다.", "The round opening at the foot of the sculpture, with coloured ribbons hanging inside."],
   "cg_arch": ["아치 보행교", "", "Arched footbridge", "광통교 아래쪽에서 물길을 건너는 작은 다리입니다.", "A small footbridge over the stream below Gwangtonggyo."],
-  "cg_green": ["물가 풀밭", "", "Waterside plants", "갈대와 들풀이 자라는 물가입니다. 여기서부터 물길이 자연스러운 모습으로 바뀝니다.", "Reeds and wild grasses along the bank, where the stream takes on a natural look."],
-  "weedwater": ["물을 덮은 물풀", "", "Floating water plants", "마름과 개구리밥처럼 물 위에 떠서 자라는 풀입니다. 여름이면 늪을 거의 덮고 겨울에는 사라집니다.", "Water chestnut, duckweed and other plants that float on the water. They all but cover the marsh in summer and are gone in winter."],
-  "reedbank": ["갈대와 억새가 자라는 땅", "", "Reed bank", "늪을 가로지르는 낮은 땅입니다. 여름에는 푸르고 가을이면 마른 짚 빛으로 바뀝니다.", "A low strip of land across the marsh. It is green in summer and the colour of dry straw in autumn."],
-  "kingwillow": ["왕버들", "", "King willow", "물가에 자라는 버드나무입니다. 밑동에서 여러 줄기로 갈라지고 가지가 물 위로 낮게 눕습니다.", "A willow of the water's edge. It parts into several trunks near the ground and its boughs lie low over the water."],
-  "marshlookout": ["제1전망대", "", "First Lookout", "언덕 위에서 늪을 내려다보는 전망대입니다. 바닥에 네모난 타일을 깔고 나무 난간을 둘렀습니다.", "A lookout on the hill above the marsh, with a tiled floor and a timber railing."],
-  "puntboat": ["장대로 미는 쪽배", "", "Punt", "긴 장대로 바닥을 밀어 나아가는 납작한 나무배입니다. 물이 얕은 늪에서도 다닐 수 있습니다.", "A flat wooden boat pushed along with a long pole, so that it can cross shallow water."],
-  "marshhide": ["새 관찰소", "", "Bird hide", "새가 놀라지 않도록 몸을 가리고 늪을 바라보는 나무 오두막입니다.", "A wooden hut from which to watch the birds without startling them."],
-  "stepstones": ["징검다리", "", "Stepping stones", "왕버들 사이로 흐르는 물길에 막돌을 두 줄로 놓았습니다.", "Two rows of rough stones across the stream that runs between the willows."],
-  "marshstone": ["우포늪 표지석", "", "Name stone", "‘우포늪’ 세 글자를 세로로 새긴 돌입니다.", "A boulder with the name Upo Marsh carved down its face in Korean."],
-  "lakedyke": ["둑길", "", "Dyke walk", "늪과 논 사이에 쌓은 흙둑입니다. 둑 위로 길이 나 있고 양옆에 말뚝과 흰 줄을 둘렀습니다.", "An earthen dyke between the marsh and the rice fields. The path on top runs between posts strung with white rope."],
-  "ecohall": ["우포늪생태관", "", "Upo Marsh Ecological Centre", "늪과 그곳에 사는 동식물을 소개하는 전시관입니다.", "An exhibition hall about the marsh and the plants and animals that live in it."]
+  "cg_green": ["물가 풀밭", "", "Waterside plants", "갈대와 들풀이 자라는 물가입니다. 여기서부터 물길이 자연스러운 모습으로 바뀝니다.", "Reeds and wild grasses along the bank, where the stream takes on a natural look."]
 }

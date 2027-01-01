@@ -36,7 +36,7 @@ CAUSE=LineString([(-1099,306),(-818,304)]); MEADOW=Polygon([(-1099,262),(-1092,2
 cells=np.argwhere(Z0<2.5); FLAT=unary_union([shapely.box(ax[i]-8,ax[j]-8,ax[i]+8,ax[j]+8) for i,j in cells]).buffer(9).buffer(-15).buffer(6).simplify(1.5); MEADOW=MEADOW.intersection(FLAT.union(ST.buffer(11))).buffer(-4).buffer(8).buffer(-4); EASTLAND=EASTLAND.intersection(FLAT.union(WATER.buffer(12))).buffer(-4).buffer(8).buffer(-4)
 def past(p,dx): return p.union(shapely.affinity.translate(p,dx,0).intersection(shapely.box(1090,-1100,1180,1100) if dx>0 else shapely.box(-1180,-1100,-1090,1100))).buffer(.5)
 import shapely.affinity
-for p_,z_,dx in((MEADOW,.45,-45),(EASTLAND,.45,45),(ST.union(ARCH).buffer(6),.08,-45),(PONDS[3].buffer(7),.08,45)):
+for p_,z_,dx in((MEADOW,.45,-45),(EASTLAND,.45,45),(ST.union(ARCH).buffer(6),-.32,-45),(PONDS[3].buffer(7),-.32,45)):
     for q in pieces_(past(p_,dx)): FL.append([ring_(q),z_,3.]); hz.strand(FL[-1][0],z=z_,reach=3.)
 Z0=hz.at(X,Y)
 P={}; pts=shapely.points(X,Y); wd=shapely.distance(WATER,pts); wi=np.where(wd==0,shapely.distance(WATER.boundary,pts),0); Z=Z0.copy()
@@ -114,13 +114,16 @@ for k,L in G.items():
         Q=L[i*m:(i+1)*m]; c=np.round((A_(Q)[:,:2].min(0)+A_(Q)[:,:2].max(0))/2); W(f'willow-{k}{i}','','kingwillows',c,r=np.hypot(*np.ptp(A_(Q)[:,:2],axis=0))/2+6,beyond=40,args=dict(at=near(*c,Q),seed=4))
 c=(-1040,-120); W('oldwillow','','oldwillows',c,r=45,args=dict(at=[[x-c[0],y-c[1],-.1,t,s,f] for x,y,t,s,f in OLD],label=[OLD[0][0]-c[0],OLD[0][1]-c[1],5.5]))
 MB=[(104,977,13,3.6,.62,168),(80,961,19,6.,1.25,204),(62,908,46,7.,.62,12),(140,896,58,9.,.55,-6),(20,930,30,6.,.6,30),(-20,900,26,5.,.5,70)]; c=(60,930); W('mudbanks','','mudbanks',c,r=90,args=dict(at=[[x-c[0],y-c[1],*k] for x,y,*k in MB]))
-W('ecohall','우포늪생태관','ecohall',(337.85,-684.35),z=GZ+.4,r=44,clear=True,keep=8)
+W('ecohall','우포늪생태관','ecohall',(337.85,-684.35),z=GZ+.4,r=44,clear=True,keep=8,args=dict(pond=[[-15.5,-9.6],[-11,-7.9],[-4,-8.4],[.3,-9.4],[.5,-16.8],[-3.5,-18.6],[-9.5,-18.2],[-14.6,-15.6]]))
+def at_hall(q): return shapely.affinity.translate(Polygon(q),337.85,-684.35)
+HP=at_hall([(-15.5,-9.6),(-11,-7.9),(-4,-8.4),(.3,-9.4),(.5,-16.8),(-3.5,-18.6),(-9.5,-18.2),(-14.6,-15.6)]); HR=at_hall([(4.3,-3.6),(13.6,-2.4),(14.2,-9),(12.6,-16.8),(4.3,-18.4)])
+growth('hallreed',unary_union([HP.buffer(3.4).intersection(at_hall([(-22,-7.2),(.6,-7.2),(.6,-24),(-22,-24)])).difference(HP),HR]),GZ+.02,(.30,1.0),.10,1,0,430,None,6.)
 # ---------------------------------------------------------------- things along the way
 W('deck','제1전망대','hilldeck',DECK,z=DZ,turn=DT,r=8,clear=True,keep=9)
 SOM=(96,968); W('punts','','punts',SOM,r=14,args=dict(at=[[0,0,-.02,18,5.6],[5.2,2.6,-.02,122,4.6],[8.6,3.4,-.02,112,4.6],[13.4,1.4,-.02,76,4.8],[-16,14,.5,80,5.],[-18.4,14.2,.5,84,5.]],label=[3,0,.7]))
 W('punts2','','punts',(-34,-196),r=8,args=dict(at=[[0,0,-.02,160,5.2],[7,-3,-.02,172,5.]]))
 HIDE=(-466,-446); W('hide','','birdhide',HIDE,z=.0,turn=124,r=8,clear=True,keep=6,args=dict(z=1.15,foot=H0(-470,-455)*.9)); growth('hidegrass',Point(-463,-456).buffer(27).difference(unary_union([WATER.buffer(1.2),LineString([(-466,-446),(-470.5,-452.6),(-478,-470)]).buffer(1.5),track.buffer(2.4)])),.50,(.15,.55),.08,1,1,410,None,7.)
-W('stones','','stonecrossing',(-1077,-50),r=10,beyond=30,args=dict(a=[-5.7,-2.3],b=[8.2,2.8],label=[0,0,.5]))
+W('stones','','stonecrossing',(-1077,-50),r=10,beyond=30,args=dict(a=[-4.9,-2.0],b=[6.6,2.2],label=[0,0,.5]))
 STN=(20,-214); W('stone','우포늪 표지석','lakestone',STN,z=.62,turn=-97,r=9,clear=True,keep=4,args=dict(pad=8.))
 def offset(l,d,every=4.): l=LineString(l); l=l.parallel_offset(abs(d),'left' if d>0 else 'right'); l=max(getattr(l,'geoms',[l]),key=lambda q:q.length); return A_([l.interpolate(v).coords[0] for v in np.arange(0,l.length,every)])
 def rope(id,l,c,zf=H0,benches=()): W(id,'','whiteropes',c,r=np.hypot(*np.ptp(np.concatenate(l) if isinstance(l,list) else A_(l)[:,:2],axis=0))/2+6,beyond=10,args=dict(every=1.2,rows=[[[round(float(x-c[0]),2),round(float(y-c[1]),2),round(float(zf(x,y)),2)] for x,y in l_] for l_ in(l if isinstance(l,list) else [l])],benches=[[round(float(x-c[0]),2),round(float(y-c[1]),2),round(float(zf(x,y)),2),t] for x,y,t in benches]))
@@ -161,3 +164,9 @@ if os.environ.get('PROBE2'):
 if os.environ.get('PROBE3'):
     near_=[q for q in G['dyke'] if 640<q[0]<740 and 90<q[1]<330]; print('near shrubs',len(near_),[tuple(round(float(v),1) for v in q) for q in near_[:6]],'levee pts',[tuple(np.round(p)) for p in LEVEE if 640<p[0]<760 and 60<p[1]<330][:8]); D_=A_([(q[0],q[1]) for q in G['dyke']]); print(np.histogram(D_[:,1],8))
     l=LineString([(-1092,-56.5),(-1086,-54),(-1078,-50),(-1068,-47),(-1060,-44.6)]).intersection(WATER); print('crossing in water',l.wkt,[H_(x,-50) for x in(-1090,-1086,-1082,-1072,-1068,-1064)])
+if os.environ.get('PROBE4'):
+    for nm,w in(('stream',ST),('arch',ARCH),('ponds',PONDS)):
+        for q in getattr(unary_union(w),'geoms',[unary_union(w)]):
+            b=q.bounds; gx=np.arange(b[0]+2,b[2],6); gy=np.arange(b[1]+2,b[3],6); P_=[(x,y) for x in gx for y in gy if q.contains(Point(x,y)) and abs(x)<1098 and abs(y)<1098]
+            if P_: h=np.array([H_(*p) for p in P_]); print(nm,[round(v) for v in b],'n',len(h),'over -.03:',round(float((h>-.03).mean()),2),'over .10:',round(float((h>.10).mean()),2),'pct',np.round(np.percentile(h,(5,50,95)),2))
+    for t in np.linspace(0,1,13): x,y=-1086+t*18,-54+t*7; print(round(x,1),round(y,1),round(float(H_(x,y)),2),end=' | ')

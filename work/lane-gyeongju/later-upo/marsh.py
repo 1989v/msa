@@ -195,13 +195,13 @@ def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.,mat='scoria'):
         if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['gravel'],.5)
         r=np.random.default_rng(12); m=M(); nu,nv=(40,22) if fine else (16,10); a=np.linspace(0,2*np.pi,nu+1); f=np.linspace(0,1,nv); ph=r.uniform(0,6,6); V=[]
         for v in f:
-            half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
+            half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb=wb+(r.normal(size=nu+1)*.011 if fine else 0); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
         grid(m,np.array(V),I[mat],smooth=True,rnd=.45,flip=True); g.merge(m)
         if fine:
             for i,c in enumerate(text): z=h*.60-.47*i; sm.word(g,T((0,0,0)),c,.06,z,.37,'edgewhite',t=.075,deep=.035,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
         if fine: # grass left at the foot of the stones
             blades(S,'stonegrass',14,.34,.16,.014,77,fall=.55); q=np.random.default_rng(78); S.put('stonegrass',[T((float(x),float(y+q.normal()*.10),0),rz=q.uniform(0,6.28),s=(1,1,q.uniform(.6,1.3))) for x,y in [(x_,-.52-.10*np.cos(x_*2)) for x_ in np.r_[np.linspace(-2.9,-.95,13),np.linspace(.95,2.5,10)]]+[(x_,.72) for x_ in np.linspace(-3.,2.6,26)]])
-        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),mat,18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
+        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),'karst',18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
     return (*both(make),[pt('marshstone',0,-.5,h*.55)])
 def dyke(line,top=5.7,foot=(.2,.9),crown=5.2,slope=(2.3,2.0),road=3.4):
     """earthen dyke between the lake and the fields: grass on its sides, a pale track on top. The lake lies to the right of the line"""
@@ -218,8 +218,8 @@ def waterbirds(at,seed=6):
     lib(S,'goose_',goose); lib(S,'wader_',wader)
     for k,n in enumerate(('goose_','wader_')): X=[T((x,y,z),rz=np.radians(a)) for x,y,z,a,j in at if j==k]; X and S.put(n,X)
     return H.Scene(),S,[]
-def ecohall(w=30.5,h=9.3):
-    """ecology hall at the foot of the hill: a front of grey panels with an orange box, brown louvres, a pierced metal screen and a wall of glass, a taller plain wing on the right, and a boarded bridge to the door. Origin at the middle of the front, front -y. Sizes of the parts are read off one photograph"""
+def ecohall(w=30.5,h=9.3,pond=()):
+    """ecology hall at the foot of the hill: a front of grey panels with an orange box, brown louvres, a pierced metal screen and a wall of glass, a taller plain wing on the right, and a boarded bridge to the door. pond: outline of the small pool before it. Origin at the middle of the front, front -y. Sizes of the parts are read off one photograph"""
     import seomun as sm; sm._V.setdefault('ㅢ',(1,[[(-1.5,.06),(-.06,.06)],[(.55,1),(.55,0)]]))
     def make(S,g,fine):
         W_=T((0,0,0)); bx_=lambda c,s_,mat,r=.5:box(g,c,s_,0,I[mat],r)
@@ -240,10 +240,10 @@ def ecohall(w=30.5,h=9.3):
         glass(-7.3,-.6,5.0,8.3,5,2)
         for j in range(12 if fine else 6): bx_((-3.95,-.34,4.9+(.34 if fine else .68)*j),(7.1,.12,.16 if fine else .34),'brownrail',.3+.04*(j%4))
         for x in(-7.3,-3.95,-.6): bx_((x,-.24,6.9),(.12,.12,4.4),'brownrail')
-        bx_((-11.5,-.55,6.35),(6.8,1.1,3.9),'orangerender'); [bx_((-13.9+1.6*i,-1.11,6.5),(.34,.04,2.3),'glass',.2) for i in range(4)]
+        bx_((-11.5,-.55,6.35),(6.8,1.1,3.9),'redwood'); [bx_((-13.9+1.6*i,-1.11,6.5),(.34,.04,2.3),'glass',.2) for i in range(4)]
         if fine: [bx_((-14.9+1.7*i,-1.105,6.35),(.03,.02,3.9),'umber',.3) for i in range(1,4)]
         glass(-14.4,-8.6,.9,3.9,5,2); glass(-7.4,-.2,.1,3.55,6,1,-1.9); bx_((-3.8,-1.0,1.8),(7.2,1.8,3.5),'greyrender'); bx_((-3.9,-1.55,4.25),(9.4,2.7,1.15),'postgreen')
-        if fine: sm.word(g,W_,'우포늪 생태관',-11.3,8.42,.56,'navy',t=.15,deep=.08,y=-.04); sm.word(g,W_,'사람과 자연이 함께하는 생명의 터',-3.9,3.98,.48,'cleanwhite',t=.14,deep=.05,y=-2.91)
+        if fine: sm.word(g,W_,'우포늪 생태관',-10.6,8.38,.62,'navy',t=.15,deep=.08,y=-.98); sm.word(g,W_,'사람과 자연이 함께하는 생명의 터',-3.9,3.98,.48,'cleanwhite',t=.14,deep=.05,y=-2.91)
         def rail(p,q,n,z=0.,hh=1.05,lines=3):
             p,q=A_(p),A_(q); L=np.hypot(*(q-p)); K=np.arctan2(*(q-p)[::-1])
             for i in range(n+1): box(g,(*(p+(q-p)*i/n),z+hh/2),(.13,.13,hh+.05),0,I['brownrail'],.4)
@@ -251,6 +251,11 @@ def ecohall(w=30.5,h=9.3):
         rail((-w/2,-.2),(w/2,-.2),22,h,1.0,3); rail((-w/2,-.2),(-w/2,22.),14,h,1.0,3)
         bx_((-9.3,-2.9,.05),(12.2,4.6,.16),'deckwood'); bx_((-9.3,-5.15,-.45),(12.2,.08,.9),'brownrail'); rail((-15.3,-5.2),(-3.9,-5.2),7); rail((-15.3,-5.2),(-15.3,-.8),3)
         for i in range(4): bx_((-1.2,-5.0-.32*i,-.03-.17*i),(5.0,.34,.15),'deckwood')
+        if len(pond):
+            q=even(pond,1.5); g.add([(x,y,-.33) for x,y in q]+[(x*.72+q[:,0].mean()*.28,y*.72+q[:,1].mean()*.28,-.33) for x,y in q],[[i,(i+1)%len(q),len(q)+(i+1)%len(q),len(q)+i] for i in range(len(q))]+[[len(q)+i for i in range(len(q))]],[[(0,1),(0,1),(3,1),(3,1)]]*len(q)+[[(3,1)]*len(q)],I['weedwater'],.5); r=np.random.default_rng(9)
+            for k in range(3): lib(S,f'poolstone{k}',lambda m,k=k:_stone(m,np.random.default_rng(60+k),'limestone',10 if fine else 6,6 if fine else 4,pow_=6))
+            for i in range(0,len(q),2):
+                if q[i,1]>-13 or q[i,0]>-2: S.put(f'poolstone{r.integers(3)}',[T((q[i,0],q[i,1],-.30),rz=r.uniform(0,6.28),s=(r.uniform(.5,1.1),r.uniform(.4,.8),r.uniform(.35,.6)))])
         bx_((2.3,-12.6,-.30),(2.3,13.0,.14),'deckwood'); [rail((x,-19.0),(x,-6.3),7,-.25) for x in(1.1,3.5)]
     return (*both(make),[pt('ecohall',-4,-1.5,6.)])
 MAKE=dict(weedlake=weedlake,sedges=sedges,kingwillows=willows,oldwillows=oldwillows,mudbanks=mudbanks,hilldeck=hilldeck,punts=punts,birdhide=birdhide,stonecrossing=crossing,whiteropes=whiteropes,lakestone=lakestone,lakedyke=dyke,waterbirds=waterbirds,ecohall=ecohall)

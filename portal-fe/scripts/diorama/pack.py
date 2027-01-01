@@ -19,7 +19,6 @@ METRIC|={'bamboosun','bambooshade','hilllitter','hillpath'}
 METRIC|={'barkmulch', 'marigold', 'pinkbloom', 'bedleaf'}
 METRIC|={'zelkleaf', 'zelkbark', 'ferrysail', 'agedpad'}
 METRIC|={'weldtuff'}
-METRIC|={'weedwater','marshgrass'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
     def put(s,a,st=None): b=a.tobytes(); pad=(-len(b))%4; s.b.append(b+b'\0'*pad); o=s.off; s.off+=len(b)+pad; return dict(o=o,n=int(a.shape[0]),s=int(st or a.itemsize*(a.shape[1] if a.ndim>1 else 1)))
