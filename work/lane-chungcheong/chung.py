@@ -1117,7 +1117,7 @@ def arboretum():
         for sd in((1,-1) if w>10 else (1,)): rows.append([round(float(a[0]),1),round(float(a[1]),1),0.,round(float(b[0]),1),round(float(b[1]),1),0.,5.,2.5,.45,'car',sd])
     for a,b,w in(((-180,57),(-136,26),6.),((-233,-86),(-187,-67),7.)): a,b=np.array(a)-c,np.array(b)-c; sol.append([*map(float,a),0.,*map(float,b),0.,w])
     for a,b,dp,sh,k,sd in(((-318,-80),(-246,-8),5.,.5,'car',-1),((-232,6),(-196,42),5.,.5,'car',-1),((-318,-94),(-236,-93),5.,.7,'car',-1),((-316,-126),(-250,-126),11.,.3,'coach',1),((-222,-69),(-196,-56),5.,.9,'car',1),((-160,-56),(-138,-28),5.,.8,'car',1)): a,b=np.array(a,float)-c,np.array(b,float)-c; rows.append([*map(float,a),0.,*map(float,b),0.,dp,2.5 if k=='car' else 3.6,sh,k,sd])
-    W_('solar','','carpark',c,.03,far=dict(r=120),rows=rows,solar=sol)
+    W_('solar','','solarpark',c,.03,far=dict(r=120),rows=rows,roofs=[[round(float(v),1) for v in(a[0],a[1],a[3],a[4],a[6])] for a in sol])
     # 길과 바닥: 온실과 방문자센터 둘레는 회색 블록, 남쪽 정원 길은 흙빛 포장
     poly=lambda *q:Polygon(q).buffer(0); ln=lambda w,*q:LineString(q).buffer(w/2,cap_style=2,join_style=1); lines={k:[p for p in d['paths'] if p['kind']==k] for k in('path','footway','steps')}
     inside=lambda p:park.contains(LineString(R_(p['line'])).centroid); centre=lambda p:np.array(LineString(R_(p['line'])).centroid.coords[0]); cold=lambda p:(lambda c:(c[1]>-205 and c[0]>60) or c[1]>-98)(centre(p)); allp=[p for k in lines for p in lines[k] if inside(p)]; glass=Point(O).buffer(28).union(unary_union([Polygon(bd[W+'1113226921'])]))
@@ -1152,7 +1152,7 @@ def arboretum():
             x,y=rng.uniform(x0,x1),rng.uniform(y0,y1)
             if P_.contains(Point(x,y)) and put(x,y,kind,rng.uniform(k0,k1),gap): n-=1
     c_=lambda x,y,r:Point(x,y).buffer(r); N='needleleaved'
-    grove(46,rect(-30,-172,-18,-97),.42,.62,3.6,N); grove(56,rect(-9,-172,9,-97),.42,.66,3.6,N,False); grove(20,c_(-80,-22,13),.5,.72,4.2,N); grove(18,c_(-112,-40,13),.5,.72,4.4,N); grove(12,c_(-26,10,12),.45,.65,4.5,N); grove(14,c_(58,8,14),.42,.6,4.2); grove(14,c_(26,4,9),.4,.55,4.2); grove(9,rect(-140,-88,-50,-56),.24,.36,8.)
+    grove(46,rect(-30,-172,-18,-97),.42,.62,3.6,N); grove(56,rect(-9,-172,9,-97),.42,.66,3.6,N,False); grove(20,c_(-80,-22,13),.5,.72,4.2,N); grove(18,c_(-112,-40,13),.5,.72,4.4,N); grove(7,c_(-20,14,9),.45,.65,4.5,N); grove(14,c_(58,8,14),.42,.6,4.2); grove(14,c_(26,4,9),.4,.55,4.2);
     grove(14,poly((18,-180),(56,-178),(74,-196),(50,-200)),.30,.44,5.,'broadleaved',False); [put(x,y,K_,s_,1.5) for x,y,K_,s_ in((121,-195,'broadleaved',.20),(133,-191,'broadleaved',.30),(146,-190,'broadleaved',.28),(152,-183,N,.30),(84,-199,'broadleaved',.16),(140,-205,N,.28))]; grove(34,poly((60,-215),(190,-198),(260,-190),(262,-206),(200,-240),(120,-262),(70,-236)),.36,.56,5.); grove(16,poly((186,-190),(206,-190),(236,-178),(250,-186),(212,-201)),.26,.4,4.); grove(26,c_(125,-52,30),.28,.44,5.); grove(40,poly((262,-106),(312,-106),(310,-138),(280,-166),(258,-170)),.26,.44,4.5); grove(26,poly((285,-170),(315,-130),(318,-160),(306,-190),(286,-190)),.3,.5,4.,N)
     isl=poly((-232,-250),(-215,-212),(-140,-204),(-60,-218),(-40,-245),(-50,-280),(-100,-285),(-130,-292),(-190,-290)); grove(110,isl,.40,.66,5.2,N); grove(70,isl,.36,.58,5.); grove(20,Polygon([loc(*q) for q in((-58,-26),(-58,24),(-54,24),(-54,-26))]),.5,.7,4.5,N)
     grove(150,poly((-30,-250),(20,-252),(110,-320),(190,-330),(235,-290),(235,-350),(180,-420),(80,-370),(10,-365),(-40,-330),(-60,-300)),.36,.6,6.); grove(60,poly((-40,-330),(-20,-300),(60,-340),(100,-350),(10,-362)),.42,.66,5.,N); grove(150,poly((-440,-140),(-340,-150),(-290,-175),(-300,-300),(-440,-330)),.34,.56,6.5); grove(200,poly((-350,-300),(-200,-310),(-150,-350),(-130,-380),(-230,-440),(-360,-440)),.38,.62,5.5); grove(60,poly((-350,-300),(-200,-310),(-210,-400),(-330,-430)),.45,.66,5.5,N); grove(60,poly((230,-215),(340,-250),(300,-330),(410,-420),(300,-440),(260,-360),(250,-260)),.36,.58,6.); grove(40,poly((-60,-330),(-45,-350),(-70,-440),(20,-440),(160,-430),(220,-330),(120,-350),(10,-368)),.34,.55,7.)
@@ -1181,6 +1181,7 @@ def arboretum():
         for j,v in enumerate(cut(open_(g))):
             if v.area<40: continue
             v=Polygon(v.exterior).simplify(.4); c=np.array(v.centroid.coords[0]).round(1); W_(f'shrub{k_}{j}','','mixed_border',c,.0,far=dict(r=34),ring=rr(np.array(v.exterior.coords[:-1])-c),seed=sd,cell=4.6,shrubs=True)
+    c=np.array([112.,-101.]); W_('hedge','','mixed_border',c,.0,far=dict(r=22),seed=12,cell=3.,shrubs=True,spires=[[float(x-112),float(y+101),h] for x,y,h in((104.5,-99.6,5.4),(108.2,-100.4,6.2),(109.3,-101.3,5.6),(110.1,-100.2,6.6),(111.2,-101.2,5.2),(118.,-99.8,4.6),(125.,-100.3,5.))],ring=rr(np.array([(97,-97.6),(128,-97.6),(129.5,-101),(122,-103.4),(108,-104.2),(99,-102)],float)-c))
     c=np.array([0.,-91.]); W_('lamps','','lampposts',c,.0,far=dict(r=170),at=[[float(x),y,4.6,0] for x in range(-150,130,28) for y in((-4.3,) if x%56 else (3.4,)) if not -24<x<2]+[[-18.5,float(y),4.6,0] for y in(-22,-48,-74)])
     # 청류지원 물가
     rim=rect(-447,-447,447,447); wet=[g.buffer(1.).buffer(-1.) for g in cut(river.intersection(rim))]; decks=[]; print('water',[(int(g.area),len(g.interiors)) for g in wet])
@@ -1198,8 +1199,9 @@ def arboretum():
     print('banks',sum('bank' in w['id'] for w in works),'trees',len(tr),'beds',len(beds),'pins',len(pins))
     hall_=lambda id,name,at_,zz,r,**sp:W_(id,name,'hall',at_,zz,turn=-14.9,far=dict(r=r),spec=sp)
     hall_('ru','솔찬루',loc(-41.,2.5),3.24,14,w=16.6,d=8.4,nx=5,ny=3,roof='pal',paint='plain',floor=3.3,below='OWWWO',front='ODDDO',back='ODDDO',side='OOO',col=6.5,base=.7,over=2.6,orn=2,steps=0,stair=1); hall_('mun','',loc(-22.3,2.5),.70,5,w=3.0,d=1.6,nx=1,ny=1,roof='woo',paint='plain',front='O',back='O',side='W',col=3.0,base=.1,over=1.3,orn=1,arms=False,steps=0,stair=0)
-    hall_('dang','',(-163.,-423.),.1,15,w=21.,d=7.6,nx=7,ny=2,roof='pal',paint='plain',front='ODDDDDO',back='WWWWWWW',side='W',col=3.0,base=.6,over=1.7,orn=0,steps=0,stair=1)
-    gone=[W+k for k in('899373339','1113226921','1204584118','1120298275')]+[p['osm'] for p in allp]
+    hall_('dang','',(-160.5,-424.4),.1,15,w=21.6,d=7.6,nx=7,ny=2,roof='pal',paint='plain',front='ODDDDDO',back='WWWWWWW',side='W',col=3.0,base=.6,over=1.7,orn=0,steps=0,stair=1); works[-1].update(beyond=10,turn=-90); hall_('haeng','',(-160.6,-444.2),.1,18,w=33.,d=4.6,nx=11,ny=1,roof='pal',paint='plain',front='WDWDDWDDWDW',back='WWWWWWWWWWW',side='W',col=2.7,base=.45,over=1.2,orn=0,steps=0,stair=1); works[-1].update(beyond=10,turn=90)
+    W_('dam','','mudwall',(-160.,-430.),.0,far=dict(r=34,beyond=10),h=1.7,top='tile',paths=[[[-4.,17.6],[-29.,17.6],[-29.,-17.]],[[3.,17.6],[29.,17.6],[29.,-17.]]])
+    gone=[W+k for k in('899373339','1113226921','1204584118','1120298275','1120298276')]+[p['osm'] for p in allp]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA))
     for l in L:
         if l['id']=='four-seasons-glasshouse': l.clear(); l.update({'id':'four-seasons-glasshouse','name':'사계절온실','make':'iris_hall','args':{},'turn':-90,'flat':0,'z':.03,'clear':False,'skip':[W+'1113226921'],'lat':round(LA+O[1]/110574,7),'lon':round(LO+O[0]/k,7)})

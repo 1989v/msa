@@ -138,7 +138,13 @@ def inside(S,w,fine,seed=4):
         elif k<.34: nm,s=f'plume{r.integers(2)}',r.uniform(1.1,min(2.2,h/6.5))
         elif k<.46: nm,s='fanbush',r.uniform(.8,1.3)
         else: nm,s='bush',r.uniform(.9,1.9)*(1.5 if r.random()<.25 else 1)
-        B[nm].append(T((*p,.34),rz=r.random()*6.28,s=(s,s,s*r.uniform(.9,1.2))))
+        R_,H_=dict(palm0=(1.75,6.3),palm1=(1.9,7.4),palm2=(1.85,5.4),plume0=(3.75,4.),plume1=(3.15,2.85),fanbush=(2.2,2.2),bush=(1.15,1.7))[nm]; a=np.arange(8)*np.pi/4
+        for _ in range(8):   # clear of the glass at the side and overhead
+            c=p+np.c_[np.cos(a),np.sin(a)]*R_*s
+            if w.poly.buffer(-.9).contains(Point(*p).buffer(R_*s)) and .34+H_*s*1.15<w.z(c).min()-1.: break
+            s*=.86
+        else: continue
+        B[nm].append(T((*p,.34),rz=r.random()*6.28,s=(s,s,s*r.uniform(.9,1.15))))
     for k,v in B.items():
         if v: S.put(k,v)
         else: S.lib.pop(k,None)
@@ -298,7 +304,7 @@ def palace_garden(half=(12.5,13.),axis=2.5,lift=3.2):
     """square pond of a palace garden with a round island, sandy walks behind a low rail, and a bank of planted stone steps that climbs to the terrace of the hall. x runs from the hall across the pond, z=0 the walk"""
     def make(fine):
         S=H.Scene(); g=S.g('b'); hx,hy=half; r=np.random.default_rng(11); pond=rect(-hx,-hy,hx,hy); walk=Polygon([(-19.,-19.5),(18.,-18.),(18.,-6.),(24.,-5.),(24.,11.),(18.,12.),(18.,17.5),(8.,19.),(-12.,20.5),(-19.,20.5)])
-        deckfill(g,walk.difference(pond),0.,'sand',0.,.5,'granite'); deckfill(g,pond.buffer(-.02),-.62,'water',0.,.1,None); rimz=.10
+        deckfill(g,walk.difference(pond),0.,'sand',0.,.5,'granite'); deckfill(S.g('pond'),pond.buffer(-.02),-.62,'water',0.,.1,None); rimz=.10
         for a,b in (((-hx,-hy),(hx,-hy)),((hx,-hy),(hx,hy)),((hx,hy),(-hx,hy)),((-hx,hy),(-hx,-hy))):
             a,b=np.array(a),np.array(b); d=(b-a)/np.linalg.norm(b-a); o=np.array([d[1],-d[0]]); L=np.linalg.norm(b-a); g.add([(*a,-1.2),(*b,-1.2),(*b,rimz),(*a,rimz)],[[3,2,1,0]],[[(0,0),(L,0),(L,1.3),(0,1.3)][::-1]],I['ashlar'],.5); n=int(round(L/(1.4 if fine else 6)))
             for i in range(n): p,q=a+d*L*i/n+o*.2,a+d*L*(i+1)/n+o*.2; g.add([(*(p-o*.22),rimz),(*(q-o*.22),rimz),(*(q+o*.22),rimz),(*(p+o*.22),rimz)],[[0,1,2,3]],None,I['granite'],r.random()); g.add([(*(p+o*.22),rimz),(*(q+o*.22),rimz),(*(q+o*.22),-.02),(*(p+o*.22),-.02)],[[0,1,2,3]],None,I['granite'],.5)
@@ -362,16 +368,16 @@ def mixed_border(ring,seed=5,cell=3.4,spires=(),shrubs=False):
     def make(fine):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=Polygon(ring).buffer(0); deckfill(g,q,.07,'duff',0.,.2,None); e=np.array(q.exterior.coords); strip(g,np.c_[e,0*e[:,0]+.12],np.c_[e,0*e[:,0]-.1],'umberboard',.5)
         # flower, share of flowers among the leaves, leaf, height
-        KIND=[('','box',0,'boxsprig',1.9),('','leaf',0,'leaf2',1.5),('','fern',0,'fern',1.3),('','sprig',0,'azaleasprig',2.1)] if shrubs else [('bloomr','red',.34,'sprig',1.5),('','leaf',0,'leaf2',1.1),('bloomy','yellow',.20,'fern',1.1),('','box',0,'boxsprig',1.),('bloomr','scarlet',.16,'leaf2',1.2),('','sprig',0,'sprig',.9),('bloomp','pink',.26,'fern',1.),('bloomy','gold',.34,'sprig',1.3),('','fern',0,'fern',1.)]
+        KIND=[('','box',0,'boxsprig',1.9),('','leaf',0,'leaf2',1.5),('','fern',0,'fern',1.3),('','sprig',0,'azaleasprig',2.1)] if shrubs else [('bloomr','red',.34,'azaleasprig',1.5),('','leaf',0,'leaf2',1.1),('bloomy','yellow',.20,'fern',1.1),('','box',0,'boxsprig',1.),('bloomr','scarlet',.16,'leaf2',1.2),('','sprig',0,'sprig',.9),('bloomp','pink',.26,'fern',1.),('bloomy','gold',.34,'azaleasprig',1.3),('','fern',0,'fern',1.)]
         for fl,nm,share,leaf_,_ in KIND:
             m=M(); k=72 if fine else 11
             for j in range(k):
                 up_=j<share*k; c=np.append(r.uniform(-.42,.42,2),r.uniform(.26,.42) if up_ else r.uniform(.05,.30)); n=np.array([*r.normal(size=2)*.5,1.]); n/=np.linalg.norm(n); u=np.cross(n,(1.,.2,0)); u/=np.linalg.norm(u); v=np.cross(n,u); s=(r.uniform(.045,.075) if up_ else r.uniform(.07,.12))*(1. if fine else 2.6); m.add([c-u*s-v*s,c+u*s-v*s,c+u*s+v*s,c-u*s+v*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[fl if up_ else leaf_],r.random())
             S.lib[f'drift{nm}']=('m',m)
         if len(spires):
-            m=M(); k=420 if fine else 90
-            for _ in range(k): z=r.random()**1.25; a=r.random()*6.28; w=.21*(1-z)**.75*min(1,(z+.03)*9)+.01; c=np.array([np.cos(a)*w,np.sin(a)*w,z*.95+.03]); n=np.array([np.cos(a),np.sin(a),.35])+r.normal(size=3)*.3; n/=np.linalg.norm(n); u=np.cross((0,0,1.),n); u/=np.linalg.norm(u); v=np.cross(n,u); s=r.uniform(.028,.05)*(1 if fine else 2.); m.add([c-u*s-v*s,c+u*s-v*s,c+u*s+v*s,c-u*s+v*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['boxsprig'],r.random())
-            lathe(m,[(.02,0),(.016,.1)],6,I['bark' if 'bark' in I else 'timber']); S.lib['spire']=('m',m); S.put('spire',[T((x,y,0),rz=x*3.,s=(h*.9,h*.9,h)) for x,y,h in spires])
+            m=M(); k=620 if fine else 110
+            for _ in range(k): z=r.random()**1.25; a=r.random()*6.28; w=.155*(1-z)**.8*min(1,(z+.03)*9)*r.uniform(.82,1.12)+.008; c=np.array([np.cos(a)*w,np.sin(a)*w,z*.95+.03]); n=np.array([np.cos(a),np.sin(a),.35])+r.normal(size=3)*.3; n/=np.linalg.norm(n); u=np.cross((0,0,1.),n); u/=np.linalg.norm(u); v=np.cross(n,u); s=r.uniform(.028,.05)*(1 if fine else 2.); m.add([c-u*s-v*s,c+u*s-v*s,c+u*s+v*s,c-u*s+v*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['boxsprig'],r.random())
+            lathe(m,[(.03,0),(.04,.03),(.125,.07),(.11,.3),(.06,.68),(0,.97)],8,I['pineblade']); S.lib['spire']=('m',m); S.put('spire',[T((x,y,0),rz=x*3.,s=(h*.9,h*.9,h)) for x,y,h in spires])
         for v,mt in enumerate(('reed','culm')):
             m=M()
             for _ in range(70 if fine else 16): a=r.random()*6.28; d=np.array([np.cos(a),np.sin(a),0]); o=np.array([-d[1],d[0],0])*(.010 if fine else .03); b=d*r.uniform(0,.14); h=r.uniform(.6,1.15); k=b+d*h*.22+UP*h*.62; w=b+d*h*r.uniform(.45,.8)+UP*h*r.uniform(.55,.95); m.add(np.array([b-o,b+o,k+o,k-o,w]),[[0,1,2,3],[3,2,4]],[[(0,0),(0,1),(.6,1),(.6,0)],[(.6,0),(.6,1),(1.,.5)]],I[mt],float(r.uniform(.3,1.)))
@@ -386,4 +392,20 @@ def mixed_border(ring,seed=5,cell=3.4,spires=(),shrubs=False):
         for k,v in B.items(): S.put(k,v)
         S.lib={k:v for k,v in S.lib.items() if k in B or k=='spire' and len(spires)}; return S
     return make(False),make(True),[]
-MAKE=dict(iris_petal=iris_petal,iris_hall=iris_hall,crescent_hall=crescent_hall,palace_garden=palace_garden,crossed_pavilion=crossed_pavilion,mixed_border=mixed_border)
+def solarpark(rows=(),roofs=(),h=3.6,tilt=.07,seed=5):
+    """painted stalls with cars under wide roofs of solar panels; each roof leans a little to one side on two rows of posts. rows as in peaceyard.carpark, roofs: [x0, y0, x1, y1, width]"""
+    import peaceyard; F,N,_=peaceyard.carpark(rows=rows,solar=(),seed=seed)
+    for S,lite in((F,True),(N,False)):
+        g=S.g('b')
+        for x0,y0,x1,y1,w in roofs:
+            p,q=np.array([x0,y0,0.]),np.array([x1,y1,0.]); L=np.linalg.norm(q-p); u=(q-p)/L; n=np.array([-u[1],u[0],0]); W=frame((p+q)/2,u,n,(0,0,1)); z=lambda y:h+tilt*y; at=lambda V:np.array(V,float)@W[:3,:3].T+W[:3,3]
+            A=at([(-L/2,-w/2,z(-w/2)),(L/2,-w/2,z(-w/2)),(L/2,w/2,z(w/2)),(-L/2,w/2,z(w/2))]); g.add(A,[[0,1,2,3]],None,I['navy'],.6); g.add(A-UP*.10,[[3,2,1,0]],None,I['sheetgrey'],.4); [g.add([A[i],A[i]-UP*.14,A[(i+1)%4]-UP*.14,A[(i+1)%4]],[[0,1,2,3]],None,I['sheetgrey'],.5) for i in range(4)]
+            P_=lambda a,b,wd,th,m:bar(g,*at([a,b]),wd,th,m)
+            for x in np.arange(-L/2+1.7,L/2-.5,1.7*(3 if lite else 1)): P_((x,-w/2,z(-w/2)+.015),(x,w/2,z(w/2)+.015),.05,.03,'sheetgrey')
+            for y in np.arange(-w/2+1.05,w/2-.4,1.05*(3 if lite else 1)): P_((-L/2,y,z(y)+.015),(L/2,y,z(y)+.015),.05,.03,'sheetgrey')
+            for x in np.linspace(-L/2+1.5,L/2-1.5,max(2,int(round(L/7.8))+1)):
+                P_((x,-w*.47,z(-w*.47)-.24),(x,w*.47,z(w*.47)-.24),.16,.24,'steel')
+                for y in(-w*.37,w*.37): P_((x,y,-.1),(x,y,z(y)-.30),.22,.22,'steel')
+            if not lite: [P_((-L/2,y,z(y)-.16),(L/2,y,z(y)-.16),.10,.10,'steel') for y in(-w*.42,-w*.14,w*.14,w*.42)]
+    return F,N,[]
+MAKE=dict(iris_petal=iris_petal,iris_hall=iris_hall,crescent_hall=crescent_hall,palace_garden=palace_garden,crossed_pavilion=crossed_pavilion,mixed_border=mixed_border,solarpark=solarpark)
