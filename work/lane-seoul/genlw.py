@@ -99,12 +99,17 @@ for _ in range(9000):
     if len(OT)>=230: break
 region['outer']=OT; json.dump(region,open(SC+'regions/lotte-tower.json','w'),ensure_ascii=False,indent=1); print('outer trees',len(OT))
 print('lake',round(LAKE.area),len(LAKES),'holes',len(HOLES))
+# paving round the gold towers: flush with the kerb at the road, then falling to the ground
+import lottecity; POD=lottecity.POD; GP=Polygon(POD).convex_hull.union(Polygon(POD).buffer(7)).union(Polygon([(-213,152),(-190,125),(-178,107),(-150,103),(-120,105),(-88,114),(-66,176),(-88,226),(-222,232)])).buffer(3).buffer(-3).difference(RP.buffer(.25)); GP=(max(GP.geoms,key=lambda a:a.area) if hasattr(GP,'geoms') else GP).simplify(.2)
+GC=np.array((-150.,175.)); GX0,GY0,GX1,GY1=(GP.bounds[0]-6,GP.bounds[1]-6,GP.bounds[2]+12,GP.bounds[3]+12)
+GZ=[[round(float(max(land_z(x,y)-F0+.10,float(zmesh([[x,y]])[0])+.13-.016*RP.distance(Point(x,y)))),2) for x in np.arange(GX0,GX1,6.)] for y in np.arange(GY0,GY1,6.)]; print('forecourt',round(GP.area),len(GZ),len(GZ[0]),min(map(min,GZ)),max(map(max,GZ)))
 ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=200,skip=B[:7],note="몸통의 굵기와 기계층의 높이는 솔기 쪽과 옆쪽에서 찍은 사진 두 장의 시점을 풀어 읽었다. 유리벽 안쪽은 만들지 않았다"),"face":-22},
  e("lotte-store","롯데월드몰 에비뉴엘동","lottestore",(-32.,24.),r=165,clear=False,skip=["way/357630220","way/1173555916"]),e("lotte-mall","롯데월드몰","lottemall",(135.,118.),r=185,clear=False,skip=["way/357630219","way/1173555915"],note="지붕과 벽의 높이는 공개된 단면 그림과 남서쪽에서 찍은 사진으로 맞추었다"),e("lotte-drum","","lottedrum",(240.,155.),r=210,clear=False),
  e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),*[{**e(f"lotte-pines-{k}","","lottepines",r=60 if k!="lawn" else 75,clear=False),"from":[SID,*(m:=np.mean(np.array(v)[:,:2],0).round(1)).tolist()],"args":{"at":[[round(p[0]-float(m[0]),1),round(p[1]-float(m[1]),1),*p[2:]] for p in v]}} for k,v in GROVE.items()],
- e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,mat="cityasphalt",paint=1.35,merge=True,decks=[G.DECK],without=[ring(BL.exterior.coords[:-1]),*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=[x for x in CROSS if LineString(x).distance(Polygon(G.DECK))>1],islands=ISLE)),
+ e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,mat="cityasphalt",paint=1.35,merge=True,pave='slabpave',decks=[G.DECK],without=[ring(BL.exterior.coords[:-1]),*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=[x for x in CROSS if LineString(x).distance(Polygon(G.DECK))>1],islands=ISLE)),
  *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,mat="cityasphalt",top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
  e("lotte-beds","","streetbeds",(0.,0.),r=300,clear=False,args=dict(beds=BEDS)),e("lotte-traffic","","streetcars",(0.,0.),r=420,clear=False,args=dict(at=CARS),note="차의 자리는 지어냈다"),
+ e("lotte-forecourt","","slabcourt",GC,r=60,clear=False,args=dict(ring=ring(np.array(GP.exterior.coords[:-1])-GC),hole=ring(np.array(POD)-GC),heights=GZ,step=6.,origin=[float(GX0-GC[0]),float(GY0-GC[1])])),
  e("lotte-lamps","","citylamps",(0.,0.),r=420,clear=False,args=dict(at=LAMPS)),
  e("lotte-isletip","","islandtip",(-204.,-447.),r=70,beyond=20,clear=False,z=0.,note="네모 밖으로 나간 섬의 끝. 모양은 남쪽에서 찍은 사진으로 어림했다"),
  e("lotte-lake","","lakesheet",(0.,0.),r=480,beyond=20,clear=False,z=0.,args=dict(rings=[ring(g.exterior.coords[:-1]) for g in LAKES],holes=HOLES,level=-6.08)),
