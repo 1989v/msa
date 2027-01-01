@@ -7,7 +7,7 @@ from parts import I
 from masonry import pt
 from cheongnam import rod
 from namisum import Way
-from bamboogrove import culms,clumps,leaves,_inside,_apart,pole,hangul
+from bamboogrove import culms,leaves,_inside,_apart,pole,hangul
 unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-9)
 ease=lambda a:np.clip(a,0,1)**2*(3-2*np.clip(a,0,1))
 # ------------------------------------------------------------------ ground
@@ -41,19 +41,25 @@ class Cut:
     def top(s,x,y,uv=None):
         """height of the ground beside and on the path"""
         u,v=s.uv(x,y) if uv is None else uv; d=np.abs(v)-s.half; t=s.g(x,y)+.05; l=s.level(u); k=s.high(u,v); n=s.near(x,y); b=k*n*(.75+.9*s.g.wave(x,y,19.))*(1-np.exp(-np.maximum(d,0)/2.3))*(1-ease((d-4.5)/5.)); m=ease(d/3.2); dip=-.10*(1-k)*ease(d/.5)*(1-m); return np.where(d<=0,np.maximum(l,np.where(n<1,t,-1e9)),np.maximum(l+(t-l)*m+b+dip,t))
-def sunny(S,far=True):
-    """the clumps or the single culms of a grove in the fresher green these woods have"""
-    (clumps if far else culms)(S); a,b,c=(I[k] for k in('bambooleaf','bamboosun','bambooshade')); R=np.random.default_rng(8)
+def sunny(S):
+    """the single culms of a grove in the fresher green these woods have"""
+    culms(S); a,b=I['bambooleaf'],I['bamboosun']
     for k,(_,m) in S.lib.items():
-        if k.startswith('bamb'): z=np.concatenate(m.v)[:,2]; h=z.max(); m.mat=[x if x!=a else c if far and z[list(f)].mean()/h+R.normal()*.06<.70 else b for x,f in zip(m.mat,m.f)]   # seen from outside, the crowns are dark below their tops
-    if not far: return
-    for k,(_,m) in S.lib.items():
-        if k.startswith('bamb'): m.uv=[np.asarray(u)+[6.,0] if x in(a,b,c) else u for u,x in zip(m.uv,m.mat)]   # a card of a crown is a tuft of many small blades
-    for v in range(3):   # the edge of a wood, where every culm shows
-        m=M(); r=np.random.default_rng(140+v); [plume(m,r,r.uniform(.84,1.08)*12.6,36,.105,(np.cos(i*2.4+v)*1.5*((i+.5)/5)**.5,np.sin(i*2.4+v)*1.5*((i+.5)/5)**.5),r.uniform(.24,.34),6.) for i in range(5)]; S.lib[f'bambo{v}']=S.lib[f'bambe{v}']=('m',m)
+        if k.startswith('bamb'): m.mat=[b if x==a else x for x in m.mat]
+def crowns(S):
+    """patches of a wood seen from outside, of few cards, each a tuft of many small blades. bambe and bambo: three metres of its edge with culms and crowns down to the knee, bambi: only the tops, for the middle where nothing else shows"""
+    for v in range(3):
+        r=np.random.default_rng(140+v); m=M(); ring=lambda i,n,q:(np.cos(i*2.4+v)*q*((i+.5)/n)**.5,np.sin(i*2.4+v)*q*((i+.5)/n)**.5)
+        for i in range(4): plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.)
+        for i in range(4): x,y=ring(i+.5,4.5,1.7); pole(m,(x,y,-.1),(x+r.normal()*.2,y+r.normal()*.2,r.uniform(5.,7.)),.05,r,3,False,"bambooculm")
+        S.lib[f'bambe{v}']=S.lib[f'bambo{v}']=('m',m); m=M()
+        for i in range(22):
+            x,y=ring(i,22,2.1); u=r.random()**.7; z=8.4+5.2*u*(1-.07*(x*x+y*y)); s=r.uniform(1.7,2.3); d=unit(np.array([x,y,.0])*.7+r.normal(size=3)*.5+[0,0,-.1]); w=unit(np.cross(d,unit(np.array([x,y,1.2])+r.normal(size=3)*.45)))*s*.5; c=np.array([x,y,z]); a_,b_=c-d*s*.45,c+d*s*.55; l=.10+.80*u+r.normal()*.08
+            m.add([a_-w,b_-w,b_+w,a_+w],[[0,1,2,3]],[[(6.,0),(7.,0),(7.,1),(6.,1)]],I['bambooshade' if l<.42 else 'bamboosun'],float(np.clip(l*1.9+.05 if l<.42 else (l-.40)*1.25+.20,.03,.97)))
+        S.lib[f'bambi{v}']=('m',m)
 def plume(m,R,h,n=128,size=.066,at=(0,0),foot=.22,tuft=2.,mix=1.):
     """a young culm in the open: bare at the foot, then puffs of leaves one over the other, each lit above and dark beneath, the lowest in the shade of the rest. n cards of the given share of its height; tuft: how fine their blades are (2, 4 or 6), mix: the share of cards that are tufts, the others are single sprays"""
-    az=R.random()*6.28; bend=h*R.uniform(.05,.13); f=lambda t:np.array([at[0]+np.cos(az)*bend*t**3,at[1]+np.sin(az)*bend*t**3,h*t]); fine=n>50; t_=np.linspace(-.01,.62,4 if fine else 3); C=np.array([f(t) for t in t_]); k=4 if fine else 3; a=np.arange(k+1)/k*2*np.pi; rad=.0036*h*(1-.75*np.clip(t_,0,1)); grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
+    az=R.random()*6.28; bend=h*R.uniform(.05,.13); f=lambda t:np.array([at[0]+np.cos(az)*bend*t**3,at[1]+np.sin(az)*bend*t**3,h*t]); fine=n>50; t_=np.linspace(-.01,.62,4 if fine else 2); C=np.array([f(t) for t in t_]); k=4 if fine else 3; a=np.arange(k+1)/k*2*np.pi; rad=.0036*h*(1-.75*np.clip(t_,0,1)); grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
     q=5 if fine else 3; N=max(3,n//q); own=R.normal()*.10
     for i in range(N):
         t=foot+(.985-foot)*((i+.5)/N)**.9; r=.135*h*np.sqrt(np.clip((t-foot)/.22,0,1))*np.clip(1.04-t,0,1)**.62*1.45; b=i*2.399963+R.normal()*.4; o=np.array([np.cos(b),np.sin(b),0]); s=np.array([-o[1],o[0],0]); p=f(t)+o*r*R.uniform(.45,.95); u=(t-foot)/(1-foot); w_=size*h*(1.15-.45*u)
@@ -81,7 +87,7 @@ def hilllane(line,net,u0,u1,half=1.9,deep=11.,at=(0,0),avoid=(),ring=None,lite=F
     if ring is not None: ok&=_inside(ring,X.ravel(),Y.ravel()).reshape(X.shape)>-.5
     Z=Z-.10*(D<3.0); n_=X.shape[1]; idx=np.arange(X.size).reshape(X.shape); f=[[idx[i,j],idx[i,j+1],idx[i+1,j+1],idx[i+1,j]] for i in range(X.shape[0]-1) for j in range(n_-1) if ok[i,j]&ok[i,j+1]&ok[i+1,j+1]&ok[i+1,j]]
     if f: used=np.unique(f); re=np.full(X.size,-1); re[used]=np.arange(len(used)); uv_=1.6*F.ravel()+.12*(1-F.ravel()); g.add(np.c_[X.ravel(),Y.ravel(),Z.ravel()][used],[[int(re[a]) for a in t] for t in f],[[(0.,float(uv_[a])) for a in t] for t in f],I['hilllitter'],.5,smooth=True)
-    sunny(S,lite); sp=2.6 if lite else .76; Q=[]
+    (crowns if lite else sunny)(S); sp=2.6 if lite else .76; Q=[]
     for s in(1,-1):
         for v in np.arange(half+(1.7 if lite else .5),deep+half,sp):
             for u in np.arange(u0+sp*.5,u1,sp): Q.append((u+R.uniform(-.46,.46)*sp,s*(v+R.uniform(-.42,.42)*sp)))
@@ -118,7 +124,7 @@ def hilllane_(line,net,u0,u1,half=1.9,deep=11.,at=(0,0),avoid=(),ring=None,seed=
     return hilllane(line,net,u0,u1,lite=True,**a),hilllane(line,net,u0,u1,lite=False,**a),P
 def hillgrove(ring,net,at=(0,0),lanes=(),holes=(),step=2.9,seed=3,h=1.1,floor=True):
     """the whole wood from outside. lanes: [line, half width] left open; holes: outlines taken up by other pieces"""
-    S=H.Scene(); sunny(S); G=Ground(net,at); R=np.random.default_rng(seed); q=np.asarray(ring,float); x0,y0=q.min(0); x1,y1=q.max(0)
+    S=H.Scene(); crowns(S); G=Ground(net,at); R=np.random.default_rng(seed); q=np.asarray(ring,float); x0,y0=q.min(0); x1,y1=q.max(0)
     X,Y=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step)); X=(X+R.uniform(-.42,.42,X.shape)*step).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step).ravel(); d=_inside(q,X,Y); w=d>.8*min(1,h); X,Y,d=X[w],Y[w],d[w]
     for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
     for o in holes: w=_inside(o,X,Y)<-.7; X,Y,d=X[w],Y[w],np.minimum(d[w],99.)
