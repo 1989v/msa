@@ -149,15 +149,22 @@ def litter(S,bay,l,wide=5.2):
     g=S.g('reeds'); C,N,L=course(l,4.)
     for s in(1,-1):
         P=np.stack([np.c_[C[:,:2]+N*s*o,np.maximum(bay.at(*(C[:,:2]+N*s*o).T),MUD-.1)+h] for o,h in((.9,.02),(2.4,.10),(wide*.75,.34),(wide,.80))],1); u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C[:,:2],axis=0),axis=1))]%100; grid(g,P,I['reededge'],np.stack([np.repeat(u[:,None],4,1),np.repeat(np.array([[0.,0.,.08,.25]]),len(C),0)],2),smooth=True,flip=s>0)
-def estuary(basin,river,beds,islands=(),creeks=(),seams=(),walks=(),open_=(),label=(0,0),clear=4.6):
-    """the whole marsh in one piece. beds: outlines along the banks, islands: outlines on the open mud, walks: lines of the boardwalk"""
+def seablite(S,bay,P,cell=15.,seed=21):
+    """low red seablite over the open mud, thinning out towards its edge: the surface leaves gaps by the distance to it"""
+    g=S.g('reeds')
+    for i,p in enumerate(getattr(P,'geoms',[P])):
+        if p.geom_type!='Polygon' or p.area<200: continue
+        V,t=mesh2(p,dots(p,cell,seed+i,5.),[even(q,9.) for q in rings(p)]+[even(q,9.) for q in rings(p.buffer(-7.))]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); drape(g,V,t,bay.at(V[:,0],V[:,1])+.04+np.clip(e/7,0,1)*.17,'glasswort',np.c_[np.clip(e,0,120),np.zeros(len(V))])
+def estuary(basin,river,beds,islands=(),creeks=(),seams=(),walks=(),open_=(),label=(0,0),clear=4.6,pools=(),salt=()):
+    """the whole marsh in one piece. beds: outlines along the banks, islands: outlines on the open mud, walks: lines of the boardwalk, pools: bare mud inside the beds, salt: outlines of seablite"""
     from shapely.geometry import Polygon,LineString; from shapely.ops import unary_union
-    A=[Polygon(q).buffer(0) for q in beds]; E=ragged(unary_union(A),11,5.,1.); J=[p for i,q in enumerate(islands) for p in ragged(Polygon(q),40+i,4.5,1.15)]; allr=[np.array(p.exterior.coords) for p in E+J]; bay=Bay(basin,river,allr,creeks); S=flat(bay,creeks=creeks); pa=[(np.asarray(l,float)[:,:2],clear) for l in walks]+[(np.asarray(l,float)[:,:2],w) for l,w in open_]
+    A=[Polygon(q).buffer(0) for q in beds]; E=ragged(unary_union(A).difference(unary_union([Polygon(q).buffer(0) for q in pools])) if len(pools) else unary_union(A),11,5.,1.); J=[p for i,q in enumerate(islands) for p in ragged(Polygon(q),40+i,4.5,1.15)]; allr=[np.array(p.exterior.coords) for p in E+J]; bay=Bay(basin,river,allr,creeks); S=flat(bay,creeks=creeks); pa=[(np.asarray(l,float)[:,:2],clear) for l in walks]+[(np.asarray(l,float)[:,:2],w) for l,w in open_]
     L_=unary_union([LineString(np.asarray(l)[:,:2]) for l in walks]) if len(walks) else None
     for i,p in enumerate(E): bed(S,bay,p,60+i,seams,13.,TALL,pa,walks=L_)
     for i,p in enumerate(J): bed(S,bay,p,90+i,(),10.,TALL*1.04,())
     print('reed clumps',clumps(S,bay,unary_union(E).difference(unary_union([LineString(l).buffer(w) for l,w in pa[len(walks):]])) if open_ else unary_union(E),walks,E+J) if len(walks) else 0); [litter(S,bay,np.asarray(l,float)[:,:2]) for l in walks]
-    return S,None,[pt('reedbed',*label[0],MUD+TALL+.5),pt('tidalflat',*label[1],WATER+1.),pt('tidalriver',*label[2],WATER+.6),pt('reedisland',*label[3],MUD+TALL+.5)]
+    if len(salt): seablite(S,bay,unary_union([Polygon(q).buffer(0) for q in salt]).difference(unary_union(E+J).buffer(1.5)).intersection(bay.B).difference(bay.W.buffer(20)).buffer(-2).buffer(2))
+    return S,None,([pt('seablite',*label[4],WATER+1.4)] if len(salt) else [])+[pt('reedbed',*label[0],MUD+TALL+.5),pt('tidalflat',*label[1],WATER+1.),pt('tidalriver',*label[2],WATER+.6),pt('reedisland',*label[3],MUD+TALL+.5)]
 # ------------------------------------------------------------------ timber
 def strip(g,C,N,a,b,za,zb,mat,u=1.,rnd=.5,flip=False):
     """a band along a line between two offsets to the left of it"""
