@@ -57,7 +57,7 @@ _LINE = re.compile(
 )
 _HOST = re.compile(r"^[a-z0-9.-]+$")
 
-# ─── 경로 유형 — 화면 `landingTypeOf`(portal-fe/src/analytics/inflow.ts)의 사본 + 크롤 전용 다섯 ───
+# ─── 경로 유형 — 화면 `landingTypeOf`(portal-fe/src/analytics/inflow.ts)의 사본 + 크롤 전용 다섯 + 카페 화면 다섯 ───
 # 두 구현은 tests/fixtures/path_types.json 하나로 함께 검사한다. 한쪽만 고치면 그 검사가 빨개진다.
 _ASSET_EXT = re.compile(
     r"\.(?:js|mjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|webmanifest|json|mp3|mp4|wasm)$"
@@ -87,6 +87,23 @@ def landing_type(path: str) -> str:
     return "other"
 
 
+def cafe_type(path: str) -> str | None:
+    """rank 호스트의 카페 화면. 검색 조건은 쿼리에 실려 경로에 없으므로 검색 결과도 `cafe_hub` 다."""
+    if len(path) > 1:
+        path = path.rstrip("/") or "/"
+    if path == "/cafe":
+        return "cafe_hub"
+    if re.fullmatch(r"/cafe/brand/[^/]+", path):
+        return "cafe_brand"
+    if re.fullmatch(r"/cafe/drink/[^/]+", path):
+        return "cafe_drink"
+    if re.fullmatch(r"/cafe/drinks/[^/]+", path):
+        return "cafe_detail"
+    if path.startswith("/cafe/"):
+        return "cafe_other"
+    return None
+
+
 def path_type(target: str) -> str:
     path = target.split("?", 1)[0].split("#", 1)[0]
     if not path.startswith("/"):
@@ -101,7 +118,7 @@ def path_type(target: str) -> str:
         return "llms"
     if path.startswith("/assets/") or _ASSET_EXT.search(path):
         return "asset"
-    return landing_type(path)
+    return cafe_type(path) or landing_type(path)
 
 
 def status_class(code: int) -> str:

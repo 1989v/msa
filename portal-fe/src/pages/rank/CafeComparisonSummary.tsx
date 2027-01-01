@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import CafeSheet from './CafeSheet';
 import { cafeMenuName, recipeSize } from './cafeView';
-import { comparisonMetrics, type cafeComparison } from './cafeComparison';
+import { cafeExtremaMarkLimit, comparisonMetrics, type cafeComparison } from './cafeComparison';
 import { formatCafeNumber, metricNames, metricUnits } from './cafeView';
 
 export default function CafeComparisonSummary({ collapsible = false, hideBrand = false, comparison, basis, showMax, onShowMax, scope, total, temperatureRows, countLabel = '메뉴' }: { /** 목록 위에 놓일 때는 세 수치만 보이고, 누르면 레시피 이름과 비교 기준이 펼쳐진다. */ collapsible?: boolean; hideBrand?: boolean; countLabel?: '메뉴' | '레시피'; temperatureRows?: ReturnType<typeof cafeComparison>['rows']; comparison: ReturnType<typeof cafeComparison>; basis: 'serving' | '100ml'; showMax: boolean; onShowMax: (value: boolean) => void; scope: string; total: number }) {
@@ -28,7 +28,7 @@ export default function CafeComparisonSummary({ collapsible = false, hideBrand =
       </div>;
     })}</div>
     {expanded && <details className="cafe-summary-context"><summary>비교 기준 · 최고 수치</summary><label className="cafe-summary-toggle"><input type="checkbox" checked={showMax} onChange={event => onShowMax(event.target.checked)} />최고 수치도 보기</label>
-    <p className="cafe-note">{temperatureRows ? "같은 제공량과 세 수치가 확인된 HOT/ICE는 한 메뉴로 비교합니다." : "온도·사이즈가 다른 레시피도 각각 비교합니다."} 미공개·미확정 수치는 항목별 비교에서 제외합니다. 수치가 2개 이상 확인되어야 최저·최고를 표시합니다. 100ml는 확인된 용량이 있는 레시피만 비교합니다.</p></details>}
+    <p className="cafe-note">{temperatureRows ? "같은 제공량과 세 수치가 확인된 HOT/ICE는 한 메뉴로 비교합니다." : "온도·사이즈가 다른 레시피도 각각 비교합니다."} 미공개·미확정 수치는 항목별 비교에서 제외합니다. 수치가 2개 이상 확인되어야 최저·최고를 표시합니다. 공동 최저·최고가 {cafeExtremaMarkLimit}개를 넘거나 수치가 모두 같으면 카드에는 표시하지 않고 여기에만 적습니다. 100ml는 확인된 용량이 있는 레시피만 비교합니다.</p></details>}
     {selected && <CafeSheet title={selected.label} close={() => setSelected(null)}><p>{selected.rows.length}개 레시피 · {basis === '100ml' ? '100ml' : '1회 제공량'} 기준</p><ul className="cafe-extrema-list">{selected.rows.map(row => <li key={row.drinkKey}><Link to={`/cafe/drinks/${row.drinkKey}?basis=${basis}`} state={{ returnTo: location.pathname + location.search }}>{recipeName(row)} ›</Link></li>)}</ul></CafeSheet>}
   </section>;
 }

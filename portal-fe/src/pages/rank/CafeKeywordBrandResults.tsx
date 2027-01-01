@@ -19,7 +19,10 @@ export default function CafeKeywordBrandResults({ page: requestedPage, size, onP
           const name = drinks[0].entry.brandName;
           const menus = new Map<string, typeof cards>();
           drinks.forEach(card => {
-            const menu = card.entry.drink?.menuName ?? slug;
+            // 같은 음료는 한 카드에서 크기·온도를 고른다. 이름에 크기·온도가 들어 있는 브랜드도 서버가 붙인 음료 이름으로 묶인다.
+            // 디카페인은 카페인이 다른 메뉴라 따로 둔다.
+            const drink = card.entry.drink;
+            const menu = drink ? `${drink.drinkName || drink.menuName}${drink.caffeineStatus === 'DECAF' ? ' · 디카페인' : ''}` : slug;
             menus.set(menu, [...(menus.get(menu) ?? []), card]);
           });
           return <section className="cafe-keyword-brand-section" key={slug} aria-label={`${name} 검색 결과`}>

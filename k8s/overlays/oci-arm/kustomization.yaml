@@ -420,7 +420,7 @@ images:
     newTag: f5ac03c
   - name: commerce/atlas
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/atlas
-    newTag: f5ac03c
+    newTag: f374f26
   - name: commerce/auth
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/auth
     newTag: f5ac03c
@@ -429,7 +429,7 @@ images:
     newTag: f5ac03c
   - name: commerce/content
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/content
-    newTag: 3bf1290
+    newTag: 724d964
   - name: commerce/engagement
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/engagement
     newTag: f5ac03c
@@ -441,10 +441,10 @@ images:
     newTag: 184c35b
   - name: commerce/place-ingest
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/place-ingest
-    newTag: 88bd898
+    newTag: 3ac10cd
   - name: commerce/portal-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/portal-fe
-    newTag: 80393b5
+    newTag: 3ac10cd
   - name: commerce/quant-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/quant-fe
     newTag: adf737b
@@ -456,9 +456,6 @@ images:
     newTag: 3bf1290
   - name: commerce/recommendation-ann
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/recommendation-ann
-    newTag: 6a1889c
-  - name: commerce/recommendation-ml
-    newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/recommendation-ml
     newTag: 6a1889c
   - name: commerce/search
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/search
@@ -480,7 +477,7 @@ images:
     newTag: f5ac03c
   - name: commerce/woodland
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/woodland
-    newTag: 754b261
+    newTag: 724d964
   # 인프라 이미지 — default-deny egress 라 기동 래퍼의 nori 다운로드가 불가.
   # analysis-nori 베이크 이미지로 교체 (docker/opensearch/Dockerfile, 수동 빌드·푸시)
   - name: opensearchproject/opensearch

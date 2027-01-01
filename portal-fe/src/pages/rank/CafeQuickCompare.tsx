@@ -21,6 +21,7 @@ import { useCafeDesktop } from "./useCafeDesktop";
 import { useCafeSavedSearches } from "./cafeSavedSearches";
 import { saveNearbyOptIn } from "./cafeNearbyPreferences";
 import { readCafeFilters, writeCafeFilters } from "./cafeUrl";
+import { trackCafeSearch } from "./cafeTracking";
 import {
   compareCafeRows,
   cafePriorities,
@@ -180,6 +181,7 @@ export default function CafeQuickCompare({
     action: "SEARCH" | "SHORTCUT";
   } | null>(null);
   const countedCommit = useRef<typeof commit>(null);
+  const trackedCommit = useRef<typeof commit>(null);
   const names = useQuery({
     queryKey: ["cafe", "names", nameQuery],
     queryFn: () => fetchCafeDrinkNames(nameQuery),
@@ -384,6 +386,12 @@ export default function CafeQuickCompare({
     const term = resolveCafeShortcut(commit.query, shortcutEntries);
     if (term) countCommittedCafeShortcut(term, commit.action);
   }, [commit, filters.q, catalogue.isSuccess, catalogue.data, shortcutEntries]);
+  useEffect(() => {
+    if (!commit || commit === trackedCommit.current || commit.query !== filters.q || !catalogue.isSuccess) return;
+    trackedCommit.current = commit;
+    // 화면의 「전체 N」 과 같은 수.
+    trackCafeSearch(matchCounts.all);
+  }, [commit, filters.q, catalogue.isSuccess, matchCounts]);
   const clear = () => {
     scrollSelection.current = null;
     setText("");
@@ -916,7 +924,7 @@ export default function CafeQuickCompare({
                 {!noResults && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
               </div>
             : <>
-                {(hasCriteria || scope) && <CafeMilkFilter filters={filters} update={update} nearby={scope} grouped />}
+                {!scope && hasCriteria && <CafeMilkFilter filters={filters} update={update} grouped />}
                 {!scope && milkGrouped && <CafeMilkNavigation />}
                 {!scope && milkGrouped && <CafeNativeMilkResults filters={filters} onOpen={remember} />}
                 {!scope && hasCriteria && <div className="cafe-result-sort"><CafeSortControls filters={filters} nearby={false} searching={searching} onChange={update} /></div>}
@@ -945,6 +953,7 @@ export default function CafeQuickCompare({
               )}
               <CafeNearby
                 embedded
+                afterHeading={<CafeMilkFilter filters={filters} update={update} nearby grouped />}
                 onFiltersChange={update}
                 selectionError={catalogue.isError}
                 onRequestDrinkSearch={() => { requestAnimationFrame(() => searchInput.current?.focus()); }}

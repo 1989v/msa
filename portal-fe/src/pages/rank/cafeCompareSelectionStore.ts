@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { CafeDrink } from '../../api/rankingApi';
+import { trackCafeUse } from './cafeTracking';
 // Only public recipe snapshots live in memory; navigation and filters retain the picks.
 let selected: CafeDrink[] = [];
 let selectedBasis: "serving" | "100ml" = "serving";
@@ -11,6 +12,7 @@ export function useCafeComparisonSelection() {
 }
 export function toggleCafeComparisonSelection(drink: CafeDrink, basis: "serving" | "100ml" = "serving") {
   if (!selected.length) selectedBasis = basis;
+  if (selected.length < 4 && !selected.some(row => row.drinkKey === drink.drinkKey)) trackCafeUse('compare');
   selected = selected.some(row => row.drinkKey === drink.drinkKey)
     ? selected.filter(row => row.drinkKey !== drink.drinkKey)
     : selected.length < 4 ? [...selected, drink] : selected;

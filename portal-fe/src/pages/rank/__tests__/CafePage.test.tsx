@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -21,6 +22,8 @@ import CafePage from "../CafePage";
 import * as api from "../../../api/rankingApi";
 import { cafeShortcutFallback } from "../cafeShortcuts";
 import type { CafeDrink } from "../../../api/rankingApi";
+import { pendingForTest, resetTrackerForTest } from "../../../analytics/tracker";
+import { resetCafeTrackingForTest } from "../cafeTracking";
 vi.mock("../../../api/rankingApi", () => ({
   fetchCafeShortcuts: vi.fn(),
   recordCafeShortcut: vi.fn(),
@@ -970,10 +973,10 @@ it('groups alternative milk cards before national pagination while preserving gl
 
 it('groups keyword menus before brand pagination without milk evidence requests', async () => {
   const rows = [
-    fixture({ drinkKey: 'keyword-a-low', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sugarG: 0 }),
-    fixture({ drinkKey: 'keyword-b', brandSlug: 'b', brandName: 'B', menuName: '아메리카노', sugarG: 1 }),
-    fixture({ drinkKey: 'keyword-a-large', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', sizeLabel: 'L', volumeMl: 600, sugarG: 2 }),
-    fixture({ drinkKey: 'keyword-a-decaf', brandSlug: 'a', brandName: 'A', menuName: '디카페인 아메리카노', sugarG: 3 }),
+    fixture({ drinkKey: 'keyword-a-low', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sugarG: 0 }),
+    fixture({ drinkKey: 'keyword-b', brandSlug: 'b', brandName: 'B', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sugarG: 1 }),
+    fixture({ drinkKey: 'keyword-a-large', brandSlug: 'a', brandName: 'A', menuName: '아메리카노', drinkName: '아메리카노', caffeineStatus: 'DISCLOSED', sizeLabel: 'L', volumeMl: 600, sugarG: 2 }),
+    fixture({ drinkKey: 'keyword-a-decaf', brandSlug: 'a', brandName: 'A', menuName: '디카페인 아메리카노', drinkName: '아메리카노', sugarG: 3 }),
   ];
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: rows, totalElements: rows.length, page: 0, size: 200 });
   const router = setup('/cafe?q=아메리카노&size=1&sort=sugar&temperature=ICE');
@@ -1282,7 +1285,40 @@ it('keeps a brand address that is not in the brand list out of the index', async
   vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 20 });
   setup('/cafe/brand/unknown-cafe');
   await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow'));
-  expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹');
+  expect(document.title).toBe('조건별 음료 비교 · 카페 음료 성분 비교 | 1989v 랭킹');
+});
+
+it('puts the screen heading first in the tab title on screens that are kept out of the index', async () => {
+  const router = setup('/cafe?q=초콜릿');
+  await waitFor(() => expect(document.title).toBe('초콜릿 비교 · 카페 음료 성분 비교 | 1989v 랭킹'));
+  for (const [path, heading] of [['/cafe?view=saved', '찜한 음료'], ['/cafe?view=my', '마이'], ['/cafe/filter', '조건으로 찾기'], ['/cafe?view=nearby&q=라떼', '내 주변 카페']]) {
+    await act(async () => router.navigate(path));
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(`${heading} · 카페 음료 성분 비교 | 1989v 랭킹`));
+  }
+  await act(async () => router.navigate('/cafe'));
+  await waitFor(() => expect(document.title).toBe('카페 음료 성분 비교 · 커피 카페인·당류·칼로리 | 1989v 랭킹'));
+});
+
+it('lets a keyboard user go past the desktop menu straight to the content, and shows no such link without that menu', async () => {
+  setup('/cafe');
+  expect(screen.queryByRole('link', { name: '본문 바로가기' })).not.toBeInTheDocument();
+  cleanup();
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  try {
+    setup('/cafe');
+    const skip = screen.getByRole('link', { name: '본문 바로가기' });
+    expect(skip.compareDocumentPosition(screen.getAllByRole('navigation')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(skip);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('places the milk choice under the nearby heading', async () => {
+  setup('/cafe?view=nearby&q=라떼');
+  const heading = screen.getByRole('heading', { level: 1, name: '내 주변 카페' });
+  expect(heading.compareDocumentPosition(screen.getByRole('combobox', { name: '우유 종류' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getAllByRole('combobox', { name: '우유 종류' })).toHaveLength(1);
 });
 
 it('links the detail brand row and the home brand list to the brand page', async () => {
@@ -1338,4 +1374,59 @@ it('names the detail back button after where it goes when the drink was opened d
   expect(screen.queryByRole('button', { name: '비교로 돌아가기' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '카페 홈으로' }));
   await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe('/cafe'));
+});
+
+describe('visit records after the visitor has pressed something', () => {
+  beforeEach(() => { resetTrackerForTest(); resetCafeTrackingForTest(true); });
+  afterEach(() => { resetTrackerForTest(); resetCafeTrackingForTest(); });
+  const opened = () => pendingForTest().filter(event => event.action === 'IMPRESSION').map(event => [event.entityId, event.screenRef]);
+
+  it('records each screen once with the drink or brand it shows, not the address it passed through and never the search text', async () => {
+    const router = setup('/cafe?q=초콜릿');
+    await waitFor(() => expect(opened()).toEqual([['cafe-results', '']]));
+    await act(async () => router.navigate('/cafe?q=초콜릿라떼&temperature=HOT'));
+    await act(async () => router.navigate('/cafe/drinks/key'));
+    await waitFor(() => expect(opened()).toEqual([['cafe-results', ''], ['cafe-detail', 'key']]));
+    await act(async () => router.navigate('/cafe/brand/a'));
+    await waitFor(() => expect(opened().at(-1)).toEqual(['cafe-results', 'a']));
+    await act(async () => router.navigate('/cafe?view=nearby&q=라떼'));
+    await waitFor(() => expect(opened().at(-1)).toEqual(['cafe-nearby', '']));
+    await act(async () => router.navigate('/cafe'));
+    await waitFor(() => expect(opened().at(-1)).toEqual(['cafe-home', '']));
+    expect(opened().map(([screenId]) => screenId)).toEqual(['cafe-results', 'cafe-detail', 'cafe-results', 'cafe-nearby', 'cafe-home']);
+    expect(JSON.stringify(pendingForTest())).not.toMatch(/초콜릿|라떼|HOT/);
+  });
+
+  it('leaves out a brand that is not in the brand list', async () => {
+    vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: [], totalElements: 0, page: 0, size: 20 });
+    setup('/cafe/brand/unknown-cafe');
+    await waitFor(() => expect(opened()).toEqual([['cafe-results', '']]));
+  });
+
+  it('records a confirmed search by how many results it had, and a favorite without the drink', async () => {
+    setup('/cafe');
+    const input = screen.getByRole('combobox', { name: '메뉴 검색' });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '라떼' } });
+    fireEvent.submit(input.closest('form')!);
+    await waitFor(() => expect(pendingForTest().filter(event => event.action === 'SEARCH')).toMatchObject([{ entityId: 'cafe-search', screenType: 'CAFE_RESULTS', payload: { results: '1', empty: 'false' } }]));
+    // 찜 목록은 테스트 사이에 남는다. 이미 찜해 둔 상태면 먼저 푼다 — 푸는 것은 남기지 않는다.
+    const heart = await screen.findByRole('button', { name: /^브랜드 바닐라라떼 찜/ });
+    if (heart.getAttribute('aria-pressed') === 'true') fireEvent.click(heart);
+    expect(pendingForTest().filter(event => event.action === 'CLICK')).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: '브랜드 바닐라라떼 찜' }));
+    const pressed = pendingForTest().filter(event => event.action === 'CLICK');
+    expect(pressed).toMatchObject([{ entityType: 'PAGE', entityId: 'cafe-favorite', screenType: 'CAFE_RESULTS' }]);
+    expect(JSON.stringify(pendingForTest())).not.toMatch(/라떼|"key"/);
+    fireEvent.click(screen.getByRole('button', { name: '브랜드 바닐라라떼 찜 해제' }));
+    expect(pendingForTest().filter(event => event.action === 'CLICK')).toHaveLength(1);
+  });
+
+  it('holds everything back while the visitor has not pressed anything', async () => {
+    resetCafeTrackingForTest();
+    setup('/cafe/drinks/key');
+    await screen.findByRole('heading', { name: '바닐라라떼' });
+    fireEvent.click(screen.getByRole('button', { name: '카페 홈으로' }));
+    expect(pendingForTest()).toEqual([]);
+  });
 });

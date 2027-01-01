@@ -27,8 +27,9 @@ function keyOf(e: TrackedEvent): string {
   return `${e.viewId}|${e.entityType}|${e.entityId}|${e.sectionId ?? ''}|${e.action}`;
 }
 
-export function track(action: EventAction, item: TrackedItem, viewId: string): void {
-  const event: TrackedEvent = { ...item, action, viewId, occurredAt: Date.now() };
+/** @param occurredAt 일어난 시각(ms). 일어난 뒤에 모아 두었다 보내는 쪽만 넘긴다. */
+export function track(action: EventAction, item: TrackedItem, viewId: string, occurredAt: number = Date.now()): void {
+  const event: TrackedEvent = { ...item, action, viewId, occurredAt };
   const key = keyOf(event);
   if (seen.has(key)) return;
   seen.add(key);
