@@ -953,17 +953,24 @@ def manch():
     a,b=np.array((531.,250.)),np.array((573.,-112.)); u=(b-a)/np.linalg.norm(b-a); W_('road','','girderbridge',(a+b)/2,-119.,turn=round(float(np.degrees(np.arctan2(u[1],u[0])))-90,2),far=dict(r=200,beyond=160),l=round(float(np.linalg.norm(b-a)),1))
     # 전망대 아래 석회암 벼랑과 물가의 흰 바위
     def contour(ys,lev,x0,x1): return np.array([[next((x for x in np.arange(x0,x1,1.) if h0(x,y)<lev),x1),y] for y in ys],float)
-    def rock(id,q,lean,low=-400.,**k):
+    def rock(id,q,lean,low=-400.,make='limestone',**k):
         from sights import run
-        q=np.c_[gaussian_filter1d(q[:,0],1.3),q[:,1]]; a=q.mean(0); b=h0(*a); s,C,_,N=run(np.c_[q,0*q[:,0]],6.); R_=[[round(max(h0(*(C[i,:2]-N[i,:2]*t)),low)-b,2) for t in np.linspace(0,lean,18)] for i in range(len(s))]; W_(id,'','limestone',a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=lean,**k)
+        q=np.c_[gaussian_filter1d(q[:,0],1.3),q[:,1]]; a=q.mean(0); b=h0(*a); s,C,_,N=run(np.c_[q,0*q[:,0]],6.); R_=[[round(max(h0(*(C[i,:2]-N[i,:2]*t)),low)-b,2) for t in np.linspace(0,lean,18)] for i in range(len(s))]; W_(id,'',make,a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=lean,**k)
+    bank=[]; rb=np.random.default_rng(31)
     def shore(id,q,top,c):
-        a=q.mean(0); b=h0(*a); s,C,_,N=__import__('sights').run(np.c_[q,0*q[:,0]],6.); k=np.linspace(0,1,len(s)); tz=np.interp(k,np.linspace(0,1,len(top)),top); R_=[[round(float(tz[i]+(RIV-2.-tz[i])*u**.8)-b,2) for u in np.linspace(0,1,12)] for i in range(len(s))]; W_(id,'','limestone',a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=13.,seed=c+21,cell=.9,wide=[2.,6.],drop=[2.,5.],stand=1.6,shrubs=.05,bushes=70)
-    rock('face',np.array([(70,-47),(80,-34),(88,-21),(92,-10),(95,0),(101,10),(105,20),(109,30),(118,40)],float),27.,spots=[[.42,.34,.15,.30],[.55,.50,.14,.34],[.34,.62,.09,.22],[.66,.30,.08,.20],[.50,.84,.10,.16]],stand=2.4,wide=[3.,8.],drop=[7.,16.],shrubs=.05,seed=9,cell=.8)
+        # 잔도 밑의 덤불 비탈과 물가의 낮은 바위턱. 덤불은 실제 나무를 비탈 높이에 심는다
+        a=q.mean(0); b=h0(*a); s,C,_,N=__import__('sights').run(np.c_[q,0*q[:,0]],6.); k=np.linspace(0,1,len(s)); tz=np.interp(k,np.linspace(0,1,len(top)),top); lift=5.2+1.5*np.sin(C[:,1]*.021+1.)+.8*np.sin(C[:,1]*.067); L_=s[-1]
+        W_(id,'','ledgeshore',a,b,far=dict(keep=1),path=rl(q-a),top=[round(float(v-b),2) for v in tz],rise=[round(float(v),2) for v in lift],foot=[round(RIV-1.6-b,2)]*len(s),seed=c+21,reach=6.5)
+        for row,(t0,t1,gap) in enumerate(((3.7,4.5,1.9),(4.6,5.6,2.),(5.7,6.7,2.),(6.6,7.8,1.7))):
+            for e in np.arange(gap*.3,L_-.5,gap):
+                e+=rb.uniform(-.8,.8); t_=rb.uniform(t0,t1); x,y=(np.interp(e,s,C[:,i]-N[:,i]*t_) for i in(0,1)); u=min(t_/6.5,1.); z_=np.interp(e,s,tz)*(1-u**1.12)+(RIV-1.6+np.interp(e,s,lift)+.25)*u**1.12
+                if rb.random()<.9: bank.append([round(float(x),1),round(float(y),1),'broadleaved',round(float(np.clip((np.interp(e,s,tz)+.9-z_)/8.5,.24,.66)*rb.uniform(.72,1.08)*(.62 if row==3 else 1.)),2),round(float(z_-.25),1)])
+    rock('face',np.array([(70,-47),(80,-34),(88,-21),(92,-10),(95,0),(101,10),(105,20),(109,30),(118,40)],float),27.,make='greycliff',spots=[[.42,.34,.15,.30],[.55,.50,.14,.34],[.34,.62,.09,.22],[.66,.30,.08,.20],[.50,.84,.10,.16]],stand=2.4,wide=[3.,8.],drop=[7.,16.],shrubs=.05,seed=9,cell=.8)
     for c,k in enumerate(range(0,len(q)-6,24)):
         p=q[k:k+25]; n_=np.gradient(p,axis=0); n_/=np.linalg.norm(n_,axis=1)[:,None]; o=p+np.c_[-n_[:,1],n_[:,0]]*2.5; W_s=np.linalg.norm(np.diff(o,axis=0),axis=1).sum()
         if W_s>24: shore(f'shore{c}',o[::2],np.interp(np.arange(k,k+len(p))[::2],np.arange(len(z)),z)-1.2,c)
     up=np.c_[gaussian_filter1d(q[:,0],6),gaussian_filter1d(q[:,1],6)]; n_=np.gradient(up,axis=0); n_/=np.linalg.norm(n_,axis=1)[:,None]; L_=np.c_[-n_[:,1],n_[:,0]]; s_=(q[:,1]>-330)&(q[:,1]<205); ring=Polygon(np.r_[(up+L_*9)[s_],(up+L_*100)[s_][::-1]]).buffer(0); ring=max(getattr(ring,'geoms',[ring]),key=lambda g:g.area).difference(Polygon([(84,-28),(97,-30),(112,-12),(118,10),(112,22),(96,12)])).difference(Polygon([(2,-22),(30,-26),(66,-14),(104,4),(140,40),(150,132),(84,132),(58,120),(34,114),(20,98),(8,84),(2,66),(6,40),(-2,10)])); rings=[g.simplify(2.) for g in getattr(ring,'geoms',[ring]) if g.area>300]; print('slope',[int(g.area) for g in rings])
-    scrub=[[np.round(np.array(g.exterior.coords)[:-1],1).tolist(),int(g.area/32),.86,'broadleaved',99.] for g in rings for _ in range(6)]
+    scrub=[[np.round(np.array(g.exterior.coords)[:-1],1).tolist(),int(g.area/32),.86,'broadleaved',99.] for g in rings for _ in range(8)]
     # 꼭대기: 데크길 사이를 메운 키 작은 나무와 마른 흙바닥
     nz=np.random.default_rng(12); lanes=unary_union([LineString(way[k_]).buffer(1.9) for k_ in('1208474993','1208474994','1208475000')]+[Polygon(TW+17.5*np.c_[np.cos(a_:=np.linspace(0,6.283,40)),np.sin(a_)]),Polygon([(-41,50),(12,48),(14,70),(-38,70)])]); from shapely.geometry import Point
     knoll=Polygon([(2,-22),(30,-26),(66,-14),(86,6),(98,30),(104,56),(98,84),(84,106),(58,116),(34,112),(20,98),(8,84),(2,66),(6,40),(-2,10)]); shrubs=[]
@@ -981,7 +988,7 @@ def manch():
         if l['id']=='mancheonha': l.update(make='skywalk_tower',args={},r=36,flat=17,lat=round(LA+TW[1]/111320,7),lon=round(LO+TW[0]/k,7)); l['from']=[S_,*map(float,TW)]
     L=[l for l in L if l['id']!='danyang-jando']; open('landmarks.json','w').write('[\n'+',\n'.join(json.dumps(l,ensure_ascii=False) for l in L)+'\n]\n')
     D_=dict(name='만천하스카이워크',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],halls={},extra=[],zones=[[[8,-6],[68,-6],[68,100],[8,100]]],skip=['way/1208474993','way/1208474994','way/1208475000','way/902519789'],lawn=[],works=works,trees=[]); save('만천하스카이워크','mancheonha',D_)
-    site(S_,main='mancheonha',view=[6.,13.,73.,50.4,51.6,58.2],river=RIV,river_to=1200,bridged=[[533.,232.,572.,-96.,27.]],infill=False,hill=True,still=True,floors=floors,scrub=scrub,plant=shrubs,beds=beds,suburbs=14000,towers=False,low_suburbs=True,pine=.28,trees=14000,rim=9000,clear=[[*map(float,TW),20],[10,32,13],[24,52,13],[36,61,9],[8,15,12],[82,48,20],[90,70,18],[98,92,15],[74,24,14],[112,62,18],[118,84,16],[104,34,16],[122,44,14],[104,112,14]])
+    site(S_,main='mancheonha',view=[6.,13.,73.,50.4,51.6,58.2],river=RIV,river_to=1200,bridged=[[533.,232.,572.,-96.,27.]],infill=False,hill=True,still=True,floors=floors,scrub=scrub,plant=shrubs+bank,beds=beds,suburbs=14000,towers=False,low_suburbs=True,pine=.28,trees=14000,rim=9000,clear=[[*map(float,TW),20],[10,32,13],[24,52,13],[36,61,9],[8,15,12],[82,48,20],[90,70,18],[98,92,15],[74,24,14],[112,62,18],[118,84,16],[104,34,16],[122,44,14],[104,112,14]])
 def sejong():
     from shapely.geometry import Polygon,Point,LineString
     from shapely.ops import unary_union
