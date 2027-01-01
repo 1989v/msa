@@ -20,19 +20,20 @@ def tufts():
             P=np.stack([c+d*w*f[:,None]+[0,0,-.12],c+d*w*f[:,None]*1.12+q+np.c_[np.zeros((3,2)),k]]); U=np.array([[(u+w*g,0.) for g in f],[(u+w*g,1.) for g in f]]); grid(m,P,I['moor'],uv=U,smooth=False,rnd=float(r.uniform(.1,.9)))
         out.append(m)
     return out
-def bushes(n=14):
-    """crown of a low tree: sprays of leaves set over a dome. The surface cuts each spray out of its card, and takes the random number of the card for its height in the crown"""
-    r=np.random.default_rng(6); m=M(); g=np.pi*(3-5**.5)
+def bushes(tint,n=20):
+    """crown of a low tree: ragged sprays of small leaves over four or five lobes of unequal height that run into one another. The random number of a spray is its height in the crown; the tint (0-5) is read from the steps of four metres along the first axis"""
+    r=np.random.default_rng(6+tint); m=M(); g=np.pi*(3-5**.5); k=4+tint%2; L=[(np.cos(a)*d,np.sin(a)*d,h,q) for a,d,h,q in zip(np.arange(k)*2*np.pi/k+r.uniform(-.4,.4,k),r.uniform(.75,1.5,k),r.uniform(.75,1.75,k),r.uniform(1.15,1.6,k))]; top=max(h+q for _,_,h,q in L)
     for i in range(n):
-        v=1-(i+.5)/n*.96; a=i*g+r.uniform(-.25,.25); e=np.array([np.cos(a)*np.sqrt(1-v*v),np.sin(a)*np.sqrt(1-v*v),v]); c=e*[2.25,2.25,2.05]*r.uniform(.80,1.04)+[0,0,.45]; k=unit(e*[1,1,1.1]+r.normal(size=3)*.30); s=unit(np.cross(k,[0,0,1.]) if abs(k[2])<.95 else np.array([1.,0,0])); u=np.cross(s,k); u=u if u[2]>=0 else -u; t=r.uniform(-.5,.5); s,u=s*np.cos(t)+u*np.sin(t),u*np.cos(t)-s*np.sin(t); w=r.uniform(1.45,1.95)
-        P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); grid(m,P,I['brake'],uv=np.array([[(0,0.),(3.,0.)],[(0,3.),(3.,3.)]]),smooth=False,rnd=float(np.clip((c[2]+.1)/2.5,.03,.97)))
+        x,y,h,q=L[i%k]; v=1-(i//k+.45)/np.ceil(n/k)*.95; a=i//k*g+i*1.7+r.uniform(-.3,.3); w=np.sqrt(1-v*v); e=np.array([np.cos(a)*w,np.sin(a)*w,v]); c=np.array([x,y,h])+e*q*r.uniform(.80,1.10); f=unit(e+[0,0,.25]+r.normal(size=3)*.34); s=unit(np.cross([0,0,1.],f) if abs(f[2])<.98 else np.array([1.,0,0])); u=np.cross(f,s); w=r.uniform(.95,1.5)
+        P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); o=4.*tint; grid(m,P,I['brake'],uv=np.array([[(o,0.),(o+3.,0.)],[(o,3.),(o+3.,3.)]]),smooth=False,rnd=float(np.clip(c[2]/top,.03,.97)),flip=True)
     return m
 def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9):
     """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]"""
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
-    for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[bushes()]):
-        S.lib[name]=('m',m); z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; w=r.choice([.62,.82,1.,1.22,1.48],len(X),p=[.20,.24,.26,.19,.11]) if name=='leafbrake' else np.ones(len(X)); S.put(name,[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)])   # few headings and heights, so that the list packs small
+    for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[None]):
+        z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; wood=name=='leafbrake'; w=r.choice([.78,1.,1.2,1.42,1.7],len(X),p=[.18,.25,.28,.19,.10]) if wood else np.ones(len(X)); P_=[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)]; v=r.choice(6,len(X),p=[.28,.25,.15,.17,.08,.07]) if wood else np.zeros(len(X),int)
+        for t in range(6 if wood else 1): S.lib[name+(str(t) if wood else '')]=('m',bushes(t) if wood else m); S.put(name+(str(t) if wood else ''),[p for p,q in zip(P_,v) if q==t])
         n_+=len(X); print(name,len(X))
     return n_
 # ---------------------------------------------------------------- timber
@@ -97,23 +98,23 @@ def alpinerest(side=-1.2,back=1.9):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(7); ap=np.array([4.6,8.1]); w_=np.array([.55,2.55]); e_=np.array([13.62,.18]); uf=9.0; zf=4.32   # apex, foot of the short slope, foot of the long one, where that meets the flat roof
         F=T((X(0),Y(11.5),0)); B=frame((X(0),Y(.75),0),(-1.,0,0),(0,-1.,0),(0,0,1.)); mb=lambda q:[(-x,z) for x,z in q]; rise=lambda u:np.interp(u,[w_[0],ap[0],e_[0]],[w_[1],ap[1],e_[1]]); t=.36
         # slopes: outer face, white underside, thick white edge
-        def slope(a,b,v0,v1,under=True):
-            a,b=np.asarray(a,float),np.asarray(b,float); d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]]); n=n if n[1]>0 else -n; f=lambda p,v:(X(p[0]),Y(v),p[1]); hi=[f(a+n*t,v0),f(b+n*t,v0),f(b+n*t,v1),f(a+n*t,v1)]; flip=np.cross(np.subtract(hi[1],hi[0]),np.subtract(hi[3],hi[0]))[2]<0; g.add(hi,[[3,2,1,0] if flip else [0,1,2,3]],None,I['roofbrown'],.5); lo=[f(a,v0),f(b,v0),f(b,v1),f(a,v1)]; under and g.add(lo,[[0,1,2,3] if flip else [3,2,1,0]],None,I['cleanwhite'],.35)
+        def slope(a,b,v0,v1,mat='leadroof',under=True):
+            a,b=np.asarray(a,float),np.asarray(b,float); d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]]); n=n if n[1]>0 else -n; f=lambda p,v:(X(p[0]),Y(v),p[1]); hi=[f(a+n*t,v0),f(b+n*t,v0),f(b+n*t,v1),f(a+n*t,v1)]; flip=np.cross(np.subtract(hi[1],hi[0]),np.subtract(hi[3],hi[0]))[2]<0; g.add(hi,[[3,2,1,0] if flip else [0,1,2,3]],None,I[mat],.5); lo=[f(a,v0),f(b,v0),f(b,v1),f(a,v1)]; under and g.add(lo,[[0,1,2,3] if flip else [3,2,1,0]],None,I['cleanwhite'],.35)
             L=np.linalg.norm(b-a)
             for v,s in((v0,-1),(v1,1)):   # edge boards
                 P=[f(a+n*(t-.02),v),f(b+n*(t-.02),v),f(b-n*.10,v),f(a-n*.10,v)]; P=[np.add(p,(0,-s*.02,0)) for p in P]; k=np.cross(P[1]-P[0],P[3]-P[0])[1]; g.add(P,[[0,1,2,3] if k*(-s)>0 else [3,2,1,0]],None,I['cleanwhite'],.7); C=[f((a+b)/2+n*(t+.01),v)]; u3=np.array([d[0],0,d[1]]); n3=np.array([n[0],0,n[1]]); box(g,(0,0,0),(L,.10,.07),0,I['roofbrown'],.2,T=frame(C[0],u3,np.cross(n3,u3),n3))
-            if fine:   # seams of the roofing sheets
+            if fine or v1-v0>3:   # seams of the roofing sheets
                 u3=np.array([d[0],0,d[1]]); n3=np.array([n[0],0,n[1]]); y3=np.cross(n3,u3)
-                for v in np.arange(v0+1.2,v1-.3,2.35 if v1-v0>3 else 9.): box(g,(0,0,0),(L,.05,.03),0,I['blackmetal'],.6,T=frame(f((a+b)/2+n*(t+.012),v),u3,y3,n3))
-                if v1-v0>3:
+                for v in np.arange(v0+1.2,v1-.3,2.35 if v1-v0>3 else 9.): box(g,(0,0,0),(L,.06,.03),0,I['blackmetal'],.6,T=frame(f((a+b)/2+n*(t+.012),v),u3,y3,n3))
+                if v1-v0>3 and fine:
                     for k in np.arange(1.15,L-.2,1.15): box(g,(0,0,0),(.022,v1-v0,.018),0,I['blackmetal'],.4,T=frame(f(a+d*k+n*(t+.008),(v0+v1)/2),u3,y3,n3))
-        slope(ap,w_,0.,12.75); slope(ap,(uf,rise(uf)),0.,12.75); slope((uf,rise(uf)),e_,11.75,12.75); slope((uf,rise(uf)),(e_[0]+1.2,e_[1]+(e_[1]-ap[1])/(e_[0]-ap[0])*1.2),0.,.95)
+        slope(ap,w_,0.,12.75,'roofbrown'); slope(ap,(uf,rise(uf)),0.,12.75); slope((uf,rise(uf)),e_,11.75,12.75); slope((uf,rise(uf)),(e_[0]+1.2,e_[1]+(e_[1]-ap[1])/(e_[0]-ap[0])*1.2),0.,.95)
         nn=[]
         for q in(w_,(uf,rise(uf))): d=(np.asarray(q,float)-ap)/np.linalg.norm(np.asarray(q,float)-ap); n=np.array([-d[1],d[0]]); n=n if n[1]>0 else -n; nn.append((ap+n*t,d))
         (p0,d0),(p1,d1)=nn; k=np.linalg.solve(np.array([d0,-d1]).T,p1-p0)[0]; top_=p0+d0*k   # the two slopes meet in a point above the wall
         for v,s_ in((0.,1),(12.75,-1)): q=np.array([ap-[0,.13],p0,top_,p1]); P=[(X(a),Y(v)-(-s_)*.02*1.,b) for a,b in q]; g.add(P,[[0,1,2,3] if np.cross(np.subtract(P[1],P[0]),np.subtract(P[2],P[0]))[1]*s_>0 else [3,2,1,0]],None,I['cleanwhite'],.7)
         for a_,b_ in((p0,top_),(top_,p1)): P=[(X(a_[0]),Y(0),a_[1]),(X(b_[0]),Y(0),b_[1]),(X(b_[0]),Y(12.75),b_[1]),(X(a_[0]),Y(12.75),a_[1])]; g.add(P,[[0,1,2,3] if np.cross(np.subtract(P[1],P[0]),np.subtract(P[2],P[0]))[2]>0 else [3,2,1,0]],None,I['roofbrown'],.5)
-        box(g,(X(top_[0]),Y(6.375),top_[1]+.01),(.36,12.85,.10),0,I['blackmetal'],.4)
+        box(g,(X(top_[0]),Y(6.375),top_[1]+.01),(.26,12.85,.08),0,I['roofbrown'],.4)
         # front gable: boarded middle, entrance recess to its left, a low wall under the eave
         top=lambda u:float(rise(u))-.02; mid=[(4.07,0),(7.82,0),(7.82,top(7.82)),(4.6,top(4.6)),(4.07,top(4.07))]; win=(4.62,1.18,7.48,1.98); fill=(lambda W,q,h=(): siding(g,W,q,'umber',holes=h,r=r)) if fine else (lambda W,q,h=(): sheet(g,W,q,'umber',.5,holes=h))
         sheet(g,F,mid,'umber',.2,y=.01,holes=[win]); fine and fill(F,mid,[win]); low=[(.85,0),(2.05,0),(2.05,top(2.05)),(.85,top(.85))]; sheet(g,F,low,'umber',.2,y=.01); fine and fill(F,low)
@@ -121,17 +122,18 @@ def alpinerest(side=-1.2,back=1.9):
         D=T((X(0),Y(9.2),0)); sheet(g,D,[(2.05,0),(4.07,0),(4.07,top(4.07)),(2.05,top(2.05))],'umber',.15); fine and fill(D,[(2.05,0),(4.07,0),(4.07,3.4),(2.05,3.4)]); box(g,(X(3.06),Y(11.42),3.56),(2.02,.12,.36),0,I['umber'],.7); box(g,(X(3.06),Y(10.4),3.42),(2.02,2.2,.06),0,I['umber'],.3); box(g,(X(3.06),Y(10.5),.11),(2.0,2.5,.22),0,I['greypaver'],.5)
         box(g,(X(2.62),Y(9.24),1.25),(.90,.06,2.06),0,I['slate'],.2); fine and (box(g,(X(2.62),Y(9.27),2.31),(1.02,.05,.07),0,I['blackmetal'],.4),box(g,(X(2.95),Y(9.30),1.22),(.04,.05,.30),0,I['zincsteel'],.7),box(g,(X(3.06),Y(10.9),3.36),(.30,.30,.06),0,I['cleanwhite'],.7))
         glazed(g,F@T((0,.05,0)),4.62,7.48,1.18,1.98,1,'white',.10,.07); [box(g,(X(u),Y(11.52),1.58),(.07,.08,.80),0,I['white'],.7) for u in(5.28,6.86)]; box(g,(X(6.05),Y(11.66),1.10),(3.05,.36,.07),0,I['sheetgrey'],.6)
-        if fine: line_(g,F,'영남알프스',4.62,4.72,.27); line_(g,F,'바람도 쉬어가는',4.62,4.22,.20); line_(g,F,'간월재휴게소',5.20,3.66,.40,1.08,t=.15); [box(g,(X(u),Y(11.6),z),(.14,.22,.12),0,I['cleanwhite'],.6) for u,z in((2.2,3.2),(1.6,2.4))]
+        if fine: line_(g,F,'영남알프스',4.62,4.72,.27); line_(g,F,'바람도 쉬어가는',4.62,4.22,.20); [box(g,(X(u),Y(11.6),z),(.14,.22,.12),0,I['cleanwhite'],.6) for u,z in((2.2,3.2),(1.6,2.4))]
+        line_(g,F,'간월재휴게소',5.20,3.66,.40,1.08,t=.15)
         # vestibule of glass in front of the door
         vx0,vx1,vy=7.86,10.55,12.55; W=T((X(0),Y(vy),.30)); glazed(g,W,vx0,vx1,0.05,2.25,4 if fine else 2,'blackmetal',.06,.07); glazed(g,frame((X(vx0),Y(10.75),.30),(0,-1.,0),(1.,0,0),(0,0,1.)),0.,1.8,.05,2.25,1,'blackmetal',.05,.06); glazed(g,frame((X(vx1),Y(vy),.30),(0,1.,0),(-1.,0,0),(0,0,1.)),0.,1.8,.05,2.25,1,'blackmetal',.05,.06); box(g,(X((vx0+vx1)/2),Y(vy-.7),2.66),(vx1-vx0+.22,1.62,.16),0,I['cleanwhite'],.6); fine and [box(g,(X(u),Y(vy+.05),1.35),(.05,.06,.55),0,I['zincsteel'],.6) for u in(9.1,9.32)]
         # flat-roofed box
         a0,a1,v0,v1=7.82,16.1,1.1,10.75; W=T((X(0),Y(v1),0)); sk=[(8.2,-2,10.3,2.6),(11.3,1.10,13.55,2.62)]; perforated(g,W,a0,a1,side-.6,zf-.12,sk,3,fine); glazed(g,W,11.35,13.5,1.15,2.55,2,'white',.07,.08); fine and box(g,(X(10.9),Y(v1+.05),1.1),(.34,.12,.5),0,I['postred'],.5)
         W=frame((X(a1),Y(v1),0),(0,1.,0),(-1.,0,0),(0,0,1.)); perforated(g,W,0.,v1-v0,side-1.4,zf-.12,[(3.2,1.0,6.6,2.5)],5,fine); glazed(g,W,3.3,6.5,1.05,2.45,3,'white',.07,.08)
         W=frame((X(a1),Y(v0),0),(-1.,0,0),(0,-1.,0),(0,0,1.)); perforated(g,W,0.,a1-9.4,side-1.6,zf-.12,[(1.9,-.1,4.6,1.05)],8,fine); glazed(g,W,2.,4.5,0.,.95,3,'slate',.07,.07); fine and box(g,(X(14.9),Y(v0-.35),side+.5),(.95,.45,1.0),0,I['cleanwhite'],.5)
-        box(g,(X((uf+a1)/2-.05),Y((v0+v1)/2),zf-.09),(a1-uf+.25,v1-v0+.24,.18),0,I['honeyroof'],.55); [box(g,(X(u),Y((v0+v1)/2),zf+.012),(.03,v1-v0+.2,.02),0,I['umber'],.6) for u in(np.arange(uf+1.3,a1,1.45) if fine else ())]; fine and [box(g,(X((uf+a1)/2),Y(v),zf+.012),(a1-uf,.03,.02),0,I['umber'],.6) for v in np.arange(v0+2.4,v1,2.4)]
+        box(g,(X((uf+a1)/2-.05),Y((v0+v1)/2),zf-.09),(a1-uf+.25,v1-v0+.24,.18),0,I['honeyroof'],.55); [box(g,(X(u),Y((v0+v1)/2),zf+.012),(.05,v1-v0+.2,.02),0,I['umber'],.6) for u in np.arange(uf+2.1,a1-.5,2.4)]; [box(g,(X((uf+a1)/2),Y(v),zf+.012),(a1-uf,.05,.02),0,I['umber'],.6) for v in np.arange(v0+2.4,v1-.5,2.4)]
         # back gable, half sunk in the slope
-        q=[(1.0,back-1.6),(9.55,side-1.4),(9.55,top(9.55)),(4.6,top(4.6)),(1.0,top(1.0))]; ws=[(-4.45,2.72,-3.55,3.32),(-8.3,1.55,-7.2,2.25)]; sheet(g,B,mb(q),'umber',.25,y=.01,holes=ws); fine and siding(g,B,mb(q),'umber',holes=ws,r=r); [glazed(g,B@T((0,.04,0)),*w[::2],*w[1::2],3 if fine else 1,'white',.06,.06) for w in ws]
-        fine and line_(g,B,'간월재휴게소',-6.55,5.25,.42,1.10,t=.15); fine and box(g,(X(1.75),Y(.45),2.75),(.85,.34,.62),0,I['cleanwhite'],.5)
+        q=[(1.0,back-1.6),(9.55,side-1.4),(9.55,top(9.55)),(4.6,top(4.6)),(1.0,top(1.0))]; ws=[(-4.45,2.72,-3.55,3.32),(-8.3,1.55,-7.2,2.25)]; sheet(g,B,mb(q),'duskpaint',.25,y=.01,holes=ws); fine and siding(g,B,mb(q),'duskpaint',holes=ws,r=r); [glazed(g,B@T((0,.04,0)),*w[::2],*w[1::2],3 if fine else 1,'white',.06,.06) for w in ws]
+        line_(g,B,'간월재휴게소',-6.55,5.25,.42,1.10,t=.15); fine and box(g,(X(1.75),Y(.45),2.75),(.85,.34,.62),0,I['cleanwhite'],.5)
         W=frame((X(1.0),Y(0),0),(0,-1.,0),(1.,0,0),(0,0,1.)); q=[(.75,-.4),(11.5,-.4),(11.5,top(1.0)),(.75,top(1.0))]; sheet(g,W,q,'umber',.3)
         out.append(S)
     return out[0],out[1],[pt('alpineroof',X(2.4),Y(11.),6.2,(-.7,-.7,.4)),pt('restwindow',X(6.),Y(11.8),1.6),pt('dotpanel',X(14.6),Y(10.8),2.6)]
