@@ -1,0 +1,2 @@
+. ~/.cache/msa-diorama/lane-jeju.sh
+FORCE=1 $T/cycle.sh tour-127515 $S/$1 home=home:1:9 h=350,194,15.8,420,150,8:1:9 b=296,252,24,384,205,9:1:9 g=381,173,14.6,362,232,8:1:9 path=478,196,30,438,144,13:1:9 f=120,-10,16,440,120,8:1:15 face=392,150,6,425,170,9:1:15 bay=-60,620,55,-150,410,14:1:15 east=520,300,60,380,250,5:1:9 top=330,230,520,330,231,0:1:11 2>&1 | grep -v "^$" | tail -12; cd $S/$1 && python $T/sheet.py 2 sheet.jpg home.jpg h.jpg b.jpg g.jpg path.jpg f.jpg face.jpg bay.jpg east.jpg top.jpg

@@ -79,6 +79,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `moor.py` | 억새 평원과 산마루 쉼터: `alpinerest`(지붕이 땅까지 내려오는 세모꼴 휴게소), `restdeck`, `plaza`(기울기를 따르는 넓은 나무 데크), `decktrail`, `sleepers`(침목 계단길), `round_tables`, `benches`, `stonecairn`(막돌 탑과 이름 돌), `loosestones`(바닥에 흩어진 막돌), `stoneposts`, `noticeboards`, `windarch`, `shelter`. `field` 는 장소 파일의 `moor` 를 받아 억새 포기와 산비탈의 낮은 나무를 심는다 |
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
+| `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
@@ -86,6 +87,12 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `works.py` | 다리, 굴뚝, 품계석, 해치, 월대, 난간, 연못과 물길 |
 | `trees.py` `trees.mjs` | 나무 모델을 여러 방향에서 찍어 그림으로 만든다. 파이썬 `bpy` 와 Poly Haven 모델이 필요하고, 나무를 바꿀 때만 돌린다 |
 | `place.py` | 한 장소를 조립하고 첫 화면을 고른다 |
+| `steam.py` | 증기기관차. 총탄 자국이 남은 장단역 기관차와 미카3형, 레일과 침목과 자갈. 관과 바퀴를 돌려 만드는 `tube` `turned` `wheel` 은 다른 기계에도 쓴다 |
+| `imjin.py` | 임진각의 기관차 보호 지붕, 리본을 단 철조망, 자유의 다리, 끊어진 철교의 교각과 독개다리 |
+| `peacepark.py` | 평화의 종각, 망배단, 임진각 본관과 전망 계단 |
+| `peaceyard.py` | 임진각의 기념탑, 손잡은 사람들 조형물, 벙커 입구, 관광센터, 곤돌라 승강장과 선(`gondolaline`), 주차장 |
+| `wargarden.py` | 미국군 참전기념비와 깃발, 전투기, 표지탑, 노래비, 육각정, 땅을 따라 까는 포장(`apron`)과 노면 표시(`paintlines`), 연못 석축(`quaywall`) |
+| `peacefield.py` | 평화누리 공원. 엮어 만든 거인상, 바람개비, 막 지붕 공연장, 연못 위 카페, 글자 조형물 |
 | `free-tier.sh` | 배포 전에 이미지 저장소와 버킷이 무료 10 GB 안에 드는지 잰다. 넘으면 실패로 끝난다 |
 | `upload-size.mjs` | 배포된 것과 달라진 레이어의 합을 잰다. 여기에 앱 레이어 30 을 더한 값을 `free-tier.sh` 에 넣는다 |
 | `heritage.py` | 국가유산청 목록에서 근처 문화유산의 자리와 설명을 읽는다 |
