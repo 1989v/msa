@@ -19,11 +19,19 @@ def lie(lines):
     Q=np.concatenate([dense(l) for l in lines]); k=cKDTree(Q[:,:2])
     def f(P): d,i=k.query(np.asarray(P,float)[:,:2],k=8); w=1/(d*d+9.); return (Q[i,2]*w).sum(1)/w.sum(1)
     return f
+def drawn(g,z):
+    """height of the sheets already laid in g: paint that follows the smooth surface z sinks under their flat triangles here and there"""
+    V=np.concatenate(g.v); F=[f for f in g.f if len(f)==3]; C=V[np.array(F)]; flat_=np.abs(np.cross(C[:,1,:2]-C[:,0,:2],C[:,2,:2]-C[:,0,:2]))>1e-3; C=C[flat_]; K=shapely.STRtree(shapely.polygons(C[:,:,:2]))
+    def f(P):
+        P=np.asarray(P,float)[:,:2]; h=z(P)
+        for i,j in K.query(shapely.points(P),predicate='intersects').T: a,b,c=C[j]; n=np.cross(b-a,c-a); h[i]=a[2]-((P[i]-a[:2])@n[:2])/n[2]
+        return h
+    return f
 def strip(g,L,z,a,b,o,h,mat,up=.022,step=14.):
     """painted line between two lengths a and b of a line, o metres to its left"""
     n=max(2,int((b-a)/step)+2); S=np.linspace(a,b,n); p=np.array([L.interpolate(s).coords[0] for s in S]); q=np.array([L.interpolate(min(s+.5,L.length)).coords[0] for s in S])-np.array([L.interpolate(max(s-.5,0)).coords[0] for s in S]); q/=np.maximum(np.hypot(*q.T),1e-6)[:,None]; m=np.c_[-q[:,1],q[:,0]]; l,r=p+m*(o+h),p+m*(o-h); V=np.r_[np.c_[r,z(r)+up],np.c_[l,z(l)+up]]; g.add(V,[[i,i+1,i+1+n,i+n] for i in range(n-1)],None,I[mat],.5)
-def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=(),merge=False):
-    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb. merge: leave out the lines of a slip road where it already runs inside the wider one"""
+def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=(),merge=False,pave='paleslab'):
+    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb. merge: leave out the lines of a slip road where it already runs inside the wider one. pave: stone of the refuges"""
     box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in [*without,*decks]]) if len(without)+len(decks) else Polygon(); rim=unary_union([Polygon(p).exterior for p in decks]).buffer(.4) if len(decks) else None
     R=unary_union([l.buffer(w[0]/2,cap_style=1 if w[2]!='main' else 1) for l,w in zip(G,lines)]).buffer(2.2).buffer(-2.2).intersection(box_).difference(off); R=[p for p in(R.geoms if hasattr(R,'geoms') else [R]) if p.area>60]; R=[Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>14]).simplify(.12) for p in R]; whole=unary_union(R)
     Z_=[LineString(a) for a in across]; stop=unary_union([a.buffer(3.4,cap_style=2) for a in Z_]) if Z_ else Polygon()
@@ -50,7 +58,8 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
                         j=i
                         while j<len(on) and on[j]==on[i]: j+=1
                         on[i] and kerb(g,q[i:j+1],h[i:j+1]-.5,h[i:j+1]+.14,.24,'granite'); i=j
-                if r is not p.exterior and Polygon(r).area<900: I_=Polygon(r).buffer(-.2); I_=max(I_.geoms,key=lambda a:a.area) if hasattr(I_,'geoms') else I_; (I_.area>4) and sheet(g,I_,lambda P:z(P)+.12,'paleslab',26. if lite else 13.)
+                if r is not p.exterior and Polygon(r).area<900: I_=Polygon(r).buffer(-.2); I_=max(I_.geoms,key=lambda a:a.area) if hasattr(I_,'geoms') else I_; (I_.area>4) and sheet(g,I_,lambda P:z(P)+.12,pave,26. if lite else 13.)
+        y=drawn(g,z) if merge and not lite else z
         for i,(l,w) in enumerate(zip(G,lines)):
             W,n,kind=w[:3]; o0=W/2-.35; st=8.
             rows=[(-o0,'cleanwhite',0)]+([(o0,'boomyellow' if kind=='main' else 'cleanwhite',0)] if kind!='side' or n>1 else [])+[(W/2-k*W/n,'cleanwhite',1) for k in range(1,n) if kind!='two' or 2*k!=n]+([(-.14,'boomyellow',0),(.14,'boomyellow',0)] if kind=='two' else [])
@@ -66,13 +75,13 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
                     elif run is not None: A.append((run,s-e/2)); run=None
                     s+=e
                 if run is not None: A.append((run,l.length))
-                for a,b in A: b>a+.5 and strip(m,l,z,a,b,o,(.075 if dash else .09)*paint,ink,step=24. if lite else 14.)
+                for a,b in A: b>a+.5 and strip(m,l,y,a,b,o,(.075 if dash else .09)*paint,ink,step=24. if lite else 14.)
             if kind!='bus' and not lite:          # stop lines before the crossings
                 for s in np.arange(3.,l.length-3,1.):
-                    if not stop.contains(l.interpolate(s)) and stop.contains(l.interpolate(s+1.)): strip(m,l,z,s-.9,s-.3,0.,W/2-.6,'cleanwhite')
+                    if not stop.contains(l.interpolate(s)) and stop.contains(l.interpolate(s+1.)): strip(m,l,y,s-.9,s-.3,0.,W/2-.6,'cleanwhite')
         for a in Z_:
             if lite: continue
-            for s in np.arange(.5,a.length-.4,.98): p=a.interpolate(s+.22); whole.contains(p) and strip(m,a,z,s,s+.46,0.,1.9,'cleanwhite',.024)
+            for s in np.arange(.5,a.length-.4,.98): p=a.interpolate(s+.22); whole.contains(p) and strip(m,a,y,s,s+.46,0.,1.9,'cleanwhite',.024)
         t=S.g('stops')
         for J in islands:
             l=LineString(J); q=np.array(l.buffer(1.6,cap_style=2).exterior.coords)[:-1]; P=ccw(cut(Polygon(q),9.)); P_=np.r_[P,P[:1]]; kerb(t,P_,z(P_)-.3,z(P_)+.24,.2,'granite'); sheet(t,Polygon(q).buffer(-.18),lambda P:z(P)+.22,'paleslab',14.,edge=9.)
