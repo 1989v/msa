@@ -39,6 +39,7 @@ export const KIND: Record<string, number> = {
   arcfloor: 24, arcroad: 24, arcwall: 24, arcwhite: 24, arcsteel: 24, awnnavy: 24, arcsail: 24, nightsail: 24, autopaint: 24, nightlamp: 24, boardyellow: 24, carglass: 24,
   museumslab: 24, museumstrip: 24, bankgranite: 16,
   friedgold: 24, sauceglow: 24, ricecake: 24, laverblack: 24, ricewhite: 24, herbgreen: 24, bloodsausage: 24, liverbrown: 24, soupcream: 24, packred: 24, packblue: 24, packgreen: 24, packcream: 24, packyellow: 24, kraftboard: 24, gatebrown: 24, gatecream: 24, friedbrown: 24, stallsteel: 24, courtglass: 24,
+  cityasphalt: 24, towerglass: 24, hotelglass: 26, hotelfin: 24, bronzeband: 24, bronzegrid: 24, slabpave: 24, brickpave: 24, whiteladder: 24,
   laneshade: 24, lanesteel: 24, lanepot: 24, laneprint: 24, lanetarp: 24, lanepack: 24, lanecard: 24, lanefoil: 24, lanewood: 24, lanejeon: 24, lanestock: 24, lanecrate: 24, muteyellow: 24, mutered: 24, mutenavy: 24, mutegreen: 24, muteblue: 24, mutewhite: 24,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
@@ -63,6 +64,7 @@ export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   arcfloor: 42, arcroad: 42.3, arcwall: 43, arcwhite: 43, arcsteel: 43, awnnavy: 44, arcsail: 45, nightsail: 45.4, autopaint: 46, nightlamp: 47, boardyellow: 6, carglass: 46.4,
   museumslab: 11, museumstrip: 11, bankgranite: 1.25,
   friedgold: 40.85, sauceglow: 40.85, ricecake: 41.1, laverblack: 41.1, ricewhite: 41.1, herbgreen: 40.85, bloodsausage: 40.85, liverbrown: 40.85, soupcream: 41.1, packred: 41.1, packblue: 41.1, packgreen: 41.1, packcream: 41.1, packyellow: 41.1, kraftboard: 41.1, gatebrown: 6, gatecream: 6, friedbrown: 40.85, stallsteel: 40.7, courtglass: 15,
+  cityasphalt: 50, towerglass: 53, hotelglass: 9.2, hotelfin: 11, bronzeband: 51, bronzegrid: 52, slabpave: 54, brickpave: 55, whiteladder: 56,
   laneshade: 70, lanesteel: 71, lanepot: 71.5, laneprint: 72, lanetarp: 73, lanepack: 74, lanecard: 75, lanefoil: 76, lanewood: 77, lanejeon: 78, lanestock: 74.3, lanecrate: 75.2, muteyellow: 6, mutered: 6, mutenavy: 6, mutegreen: 6, muteblue: 6, mutewhite: 6,
 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
@@ -105,5 +107,6 @@ export const COLOUR: Record<string, [number, number, number]> = {
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [2, 11, 108], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
   friedgold: [184, 144, 106], sauceglow: [156, 84, 67], ricecake: [196, 108, 87], laverblack: [62, 63, 62], ricewhite: [220, 215, 201], herbgreen: [98, 107, 81], bloodsausage: [92, 78, 75], liverbrown: [117, 98, 86], soupcream: [211, 194, 152], packred: [141, 86, 82], packblue: [97, 110, 131], packgreen: [100, 115, 95], packcream: [201, 184, 146], packyellow: [204, 160, 102], kraftboard: [162, 127, 104], gatebrown: [70, 57, 49], gatecream: [218, 204, 172], courtglass: [214, 206, 190], stallsteel: [169, 166, 160], friedbrown: [148, 114, 92],
+  cityasphalt: [52, 53, 56], towerglass: [66, 82, 102], hotelglass: [33, 29, 27], hotelfin: [68, 62, 57], bronzeband: [84, 82, 78], bronzegrid: [106, 99, 88], slabpave: [138, 135, 130], brickpave: [112, 90, 80], whiteladder: [48, 44, 40],
   laneshade: [75, 66, 57], lanesteel: [152, 149, 142], lanepot: [172, 166, 154], laneprint: [222, 216, 200], lanetarp: [190, 182, 166], lanepack: [200, 190, 170], lanecard: [176, 140, 98], lanefoil: [176, 172, 164], lanewood: [114, 95, 76], lanejeon: [206, 160, 84], lanestock: [200, 190, 170], lanecrate: [176, 140, 98], muteyellow: [196, 164, 92], mutered: [146, 74, 66], mutenavy: [66, 76, 98], mutegreen: [80, 106, 88], muteblue: [112, 138, 156], mutewhite: [212, 208, 198],
 };

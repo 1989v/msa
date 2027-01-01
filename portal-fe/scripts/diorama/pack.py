@@ -27,7 +27,7 @@ METRIC|={'stackrock','reefbed'}
 METRIC|={'litbrick','oldbrick'}
 METRIC|={'seapine','pineshade','coastleaf'}
 METRIC|={'nightsail'}
-METRIC|={'bankgranite'}
+METRIC|={'bankgranite','towerglass','hotelglass','bronzeband','bronzegrid','whiteladder'}
 METRIC|={'lanesteel','lanepot','laneprint','lanetarp','lanepack','lanecard','lanefoil','lanewood','lanejeon','lanestock','lanecrate'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0

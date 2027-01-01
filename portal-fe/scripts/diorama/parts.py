@@ -48,6 +48,7 @@ MATS+=['arcfloor','arcroad','arcwall','arcwhite','arcsteel','awnnavy','arcsail',
 MATS+=['museumslab','museumstrip','bankgranite']
 MATS+=['friedgold','sauceglow','ricecake','laverblack','ricewhite','herbgreen','bloodsausage','liverbrown','soupcream','packred','packblue','packgreen','packcream','packyellow','kraftboard','gatebrown','gatecream','friedbrown','stallsteel','courtglass']   # food and packets on the stalls of a market, the brown of its east gate and the cream of the letters on it
 MATS+=['duskpond','youngpine','pineshoot','shoottip','pinestem']
+MATS+=['cityasphalt','towerglass','hotelglass','hotelfin','bronzeband','bronzegrid','slabpave','brickpave','whiteladder']   # Lotte World Tower and what stands round it: dark road, blue glass of the tower, black glass and grey fins of the hotel, banded and plain walls of bronze glass of the twin towers, grey slabs and red brick of the pavements, white frames before dark glass
 MATS+=['laneshade','lanesteel','lanepot','laneprint','lanetarp','lanepack','lanecard','lanefoil','lanewood','lanejeon','lanestock','lanecrate','muteyellow','mutered','mutenavy','mutegreen','muteblue','mutewhite']   # food street of an old market: unlit room, sheet steel, pots, printed vinyl, patched plastic cloth, wrapped goods, cartons, foil, benches; faded paint of name boards
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
