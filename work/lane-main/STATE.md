@@ -8,3 +8,8 @@
 - 옛 모습으로 둔 곳: 채석강 128982, 천지연 126438. 본 작업 공간에서 다시 굽지 않는다
 - 갈래를 합칠 때: `mergestep.py <갈래> --from $(git merge-base HEAD lane/<갈래>)` → `bake-one.sh <장소> <이름>` → 사진과 나란히 보기 → `bench.sh` 로 경복궁과 함께 재기(1.5배 이하) → packs·packs.json·hours.json 커밋 → `bash $T/save.sh main`
 - 옛 디오라마 백업: 비공개 공용 백업 레포 `1989v/backup-archive` 의 `dioramas/`(로컬 `~/IdeaProjects/backup-archive`). 경주·제주 지역 지도는 서비스에 아직 있고, 내릴지 사용자가 정한다
+
+## 2027-01-02 00:30
+- 청계천 129507 본선 반영. 땅보다 낮은 바닥이 있는 모형 92개의 빛을 `tools/rel/relight.py` 로 다시 구워 28곳을 다시 묶었다
+- 간월재 2723688 의 바탕 파일이 1400.4 KB 로 상한(1400)을 조금 넘어 packs.test 한 건이 빨갛다. lane-gyeongju 가 억새·숲을 줄여 보내면 풀린다. 안 오면 배포 전에 `git checkout 896efd0a2` 의 그 장소 묶음으로 되돌린다
+- main 은 설악산 125586 을 lane-jeolla 에서 만드는 중
