@@ -73,7 +73,7 @@ def capelight(h=17.):
     lathe(g,[(r*k,(z+.47)*k) for r,z in((0.30,16.84),(0.31,16.92),(0.23,16.97),(0.245,17.05),(0.18,17.10),(0.195,17.17),(0.14,17.21),(0.155,17.28),(0.10,17.32),(0.115,17.38),(0.07,17.42),(0.075,17.47),(0.035,17.50),(0.028,17.74),(0,17.76))],12,I['tilej'],smooth=False,rnd=.85); [rod(g,(0,0,18.18*k),(.17*np.cos(t)*k,.17*np.sin(t)*k,18.36*k),.008,'tilej',3) for t in(.6,2.7,4.5)]
     # aerial, horn loudspeakers and lamps on the gallery
     lathe(g,[(.05,12.85*k),(.045,17.6*k),(.02,20.6*k)],6,I['steel'],c=(-1.5*k,-2.75*k,0))
-    for t,z,j in((.60,13.10,.1),(.70,13.44,-.1),(.80,13.08,.0),(.90,13.40,.15)): m=M(); lathe(m,[(.0,0),(.05,.0),(.06,.14),(.09,.24),(.17,.36),(.15,.36),(.05,.2),(0,.2)],10,I['postdark'],rnd=.4); u=np.array([np.cos(t+j),np.sin(t+j),-.08]); u/=np.linalg.norm(u); v=np.array([-u[1],u[0],0]); v/=np.linalg.norm(v); g.merge(m,frame((np.cos(t)*3.66*k,np.sin(t)*3.66*k,z*k),v,np.cross(u,v),u))
+    for t,z,j in((-.07,13.10,.1),(.03,13.44,-.1),(.13,13.08,.0),(.23,13.40,.15)): m=M(); lathe(m,[(.0,0),(.05,.0),(.06,.14),(.09,.24),(.17,.36),(.15,.36),(.05,.2),(0,.2)],10,I['postdark'],rnd=.4); u=np.array([np.cos(t+j),np.sin(t+j),-.08]); u/=np.linalg.norm(u); v=np.array([-u[1],u[0],0]); v/=np.linalg.norm(v); g.merge(m,frame((np.cos(t)*3.66*k,np.sin(t)*3.66*k,z*k),v,np.cross(u,v),u))
     # door and round windows, a pair on the front and a pair on the side to its right
     y=-1.86*k; box(g,(0,y-.01,2.40*k),(1.16,.10,2.20*k),0,I['cleanwhite'],.42); box(g,(0,y-.055,2.36*k),(.92,.05,2.02*k),0,I['limewash'],.35); box(g,(.34,y-.09,2.30*k),(.05,.04,.16),0,I['steel']); extrude(g,[(-1.02,3.56*k),(1.02,3.56*k),(1.02,3.68*k),(0,3.98*k),(-1.02,3.68*k)],.62,I['cleanwhite'],T=T((0,y-.31,0)),rnd=.6)
     [porthole(g,T(rz=i*np.pi/2)@T((0,y,z*k))) for i,Z in((0,(6.27,9.5)),(1,(6.85,10.1))) for z in Z]
@@ -158,12 +158,14 @@ def lensroom(turn=0.):
     for i in range(n): z=2.55*(n-i)/(n+1); box(g,(0,-.30*(i+.5),z-.09),(w,.33,.18),0,I['concrete'],.5,T=W)
     for s in(-1,1): P=np.array([(s*w/2,0,-.4),(s*w/2,-.30*n,-.4),(s*w/2,-.30*n,.12),(s*w/2,0,2.5),(s*(w/2+.12),0,-.4),(s*(w/2+.12),-.30*n,-.4),(s*(w/2+.12),-.30*n,.12),(s*(w/2+.12),0,2.5)]); mm=M(); f=[[0,1,2,3],[7,6,5,4],[2,6,7,3],[1,5,6,2]]; mm.add(P,f+[t[::-1] for t in f],None,I['white'],.5); g.merge(mm,W); [rod(g,(W@[s*(w/2+.06),-.30*n*t,2.5-2.38*t,1])[:3],(W@[s*(w/2+.06),-.30*n*t,3.5-2.38*t,1])[:3],.025,'zincsteel',5) for t in np.linspace(0,1,6)]; [rod(g,(W@[s*(w/2+.06),0,2.5+z,1])[:3],(W@[s*(w/2+.06),-.30*n,.12+z,1])[:3],.022,'zincsteel',5) for z in(.5,1.)]
     return S,None,[]
-def radartower(h=13.6):
-    """lattice tower that spreads into a square platform, a turning aerial on top"""
-    S=H.Scene(); g=S.g('b'); mast(g,0,0,-.4,h-2.4,2.6,'white',7,.72); q=np.array([(-1,-1),(1,-1),(1,1),(-1,1)],float)
+def radartower(h=21.8,s=1.6):
+    """lattice tower with a landing half way up, spreading into a square platform with a turning aerial on top. s: width of the lattice"""
+    S=H.Scene(); g=S.g('b'); n0=h-2.4*s; mast(g,0,0,-.6,n0,2.6*s,'white',9,.72); q=np.array([(-1,-1),(1,-1),(1,1),(-1,1)],float); r0,r1=.94*s,1.75*s; z1=h-.6
     for i in range(4):
-        a,b,c,d=(*q[i]*.94,h-2.4),(*q[(i+1)%4]*.94,h-2.4),(*q[i]*1.75,h-.6),(*q[(i+1)%4]*1.75,h-.6); rod(g,a,c,.08,'white',4); rod(g,a,d,.05,'white',4); rod(g,c,d,.08,'white',4); [rod(g,(*q[i]*1.75,h-.6+z),(*q[(i+1)%4]*1.75,h-.6+z),.03,'white',4) for z in(.55,1.05)]; rod(g,c,(*q[i]*1.75,h+.5),.04,'white',4); rod(g,(*(q[i]+q[(i+1)%4])*.875,h-.6),(*(q[i]+q[(i+1)%4])*.875,h+.45),.03,'white',4)
-    box(g,(0,0,h-.55),(3.5,3.5,.10),0,I['zincsteel'],.4); lathe(g,[(.34,h-.5),(.30,h+.5),(.16,h+.6),(.16,h+1.0)],10,I['white']); box(g,(0,0,h+1.12),(4.2,.34,.30),0,I['white'],.6,T=T((0,0,0),rz=.5)); rod(g,(1.6,1.6,h-.5),(1.6,1.6,h+3.6),.03,'steel',5); [box(g,(-1.75-.25,y,h-1.2),(.5,.42,.36),0,I['white'],.5) for y in(-.8,.6)]; box(g,(0,0,-.1),(3.6,3.6,.7),0,I['concrete'],.4); return S,None,[]
+        p,o=q[i],q[(i+1)%4]; a,c,d=(*p*r0,n0),(*p*r1,z1),(*o*r1,z1); rod(g,a,c,.10,'white',4); rod(g,a,d,.06,'white',4); rod(g,(*o*r0,n0),c,.06,'white',4); rod(g,c,d,.10,'white',4); [rod(g,(*p*r1,z1+z),(*o*r1,z1+z),.03,'white',4) for z in(.55,1.1)]; [rod(g,(*(p*(1-t)+o*t)*r1,z1),(*(p*(1-t)+o*t)*r1,z1+1.1),.03,'white',4) for t in(0,.25,.5,.75)]
+        m_=1.28*s; zl=.40*h; rod(g,(*p*m_,zl),(*o*m_,zl),.08,'white',4); [rod(g,(*p*m_,zl+z),(*o*m_,zl+z),.03,'white',4) for z in(.55,1.1)]; [rod(g,(*(p*(1-t)+o*t)*m_,zl),(*(p*(1-t)+o*t)*m_,zl+1.1),.03,'white',4) for t in(0,.33,.67)]
+    box(g,(0,0,z1+.05),(2*r1,2*r1,.10),0,I['zincsteel'],.4); box(g,(0,0,.40*h),(2.5*s,2.5*s,.08),0,I['zincsteel'],.4); lathe(g,[(.5,z1+.1),(.45,z1+1.5),(.24,z1+1.6),(.24,z1+2.3)],10,I['white']); box(g,(0,0,z1+2.5),(6.2,.45,.40),0,I['white'],.6,T=T((0,0,0),rz=.5)); rod(g,(r1*.9,r1*.9,z1),(r1*.9,r1*.9,z1+6.5),.04,'steel',5); [box(g,(-r1-.25,y,z1-.8),(.6,.6,.5),0,I['white'],.5) for y in(-1.2,.9)]; box(g,(0,0,-.1),(3.6*s,3.6*s,.7),0,I['concrete'],.4); return S,None,[]
+
 def ringmast(h=20.):
     """steel mast with a ring of aerials round its head"""
     S=H.Scene(); g=S.g('b'); lathe(g,[(.34,-.3),(.30,.6),(.20,h-2)],10,I['zincsteel'],rnd=.4); a=np.linspace(0,2*np.pi,17)
