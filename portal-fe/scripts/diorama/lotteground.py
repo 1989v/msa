@@ -13,8 +13,9 @@ from ddpground import sheet,cut,kerb,centred,big,PO,ramp
 from ddp import ccw,normals
 from lottemall import AVE,MALL,DRUM,face,spread,pt,glaze
 from tilemuseum import latin
-ROAD=-.12; BRIDGE=.27; PAVE,PLAZA,KERB,TURF,WHITE='paleslab','blockpaver','granite','lawn','cleanwhite'
+ROAD=-.12; BRIDGE=.27; PAVE,KERB,TURF,WHITE,ROADWAY='slabpave','granite','lawn','cleanwhite','cityasphalt'
 EDGE=[(-28,-116),(-42,-110),(-62,-79),(-66,-70),(-92,-17),(-104,-8),(-127,31),(-130,43),(-130,55),(-126,65),(-124,73),(-119,78),(-101,89),(-82,95),(22,140),(244,236),(265,245),(267,240),(327,90),(331,85),(309,75),(303,76),(300,72),(238,34),(210,16),(194,6),(164,-13),(112,-41),(99,-49),(90,-52),(43,-79),(40,-81)]
+WEST=Polygon([(-140,8),(-140,76),(-112,95),(-64,80),(-62.5,78.3),(-76.4,57.7),(-82.8,26.7),(-80.2,9.4),(-71.2,-10.3),(-45.2,-50.2),(-46.,-61.),(-60.,-69.),(-66.,-74.),(-90.,-26.),(-103.,-12.)]).buffer(0)      # the brick walk under the pines
 LAWN=dict(
  corner=[(-47.2,-64.1),(-45.9,-61.1),(-44.5,-58.5),(-43.1,-56.3),(-40.5,-53.5),(-41.7,-55.8),(-42.6,-60.8),(-42.2,-63.2),(-41.6,-65.8),(-34.6,-81.2),(-31.2,-84.5),(-27.4,-87.1),(-22.5,-88.6),(-18.8,-88.7),(21.1,-72.6),(25.2,-72.1),(31.1,-72.5),(37.1,-79.3),(34.3,-81.3),(-20.6,-116.2),(-27.6,-110.2),(-44.2,-79.2),(-46.4,-71.8)],
  west=[(-61.2,-71.3),(-57.7,-72.8),(-54.8,-74.8),(-52.7,-77.6),(-35.7,-106.8),(-34.3,-112.4),(-43.4,-108.8),(-61.9,-78.4),(-64.8,-70.5)],
@@ -55,6 +56,12 @@ def edged(g,p,z,mat,lite,h=.16,t=.22,rim=KERB):
     sheet(g,p.buffer(-t*.8),lambda P:np.full(len(P),z+h-.03),mat,16. if lite else 7.,edge=9. if lite else 4.)
     if lite and p.area<90: return
     q=ccw(cut(p.simplify(.1),9. if lite else 4.)); q=np.r_[q,q[:1]]; n=len(q); kerb(g,q,np.full(n,z-.3),np.full(n,z+h),t,rim)
+def westward(k,p):
+    """bed of the pine walk: no stone round it, heaped earth under azaleas"""
+    return k[0]=='i' and WEST.contains(p.centroid)
+RISE=lambda d:.06+.50*(1-np.exp(-np.maximum(d,0)/.8))
+def mound(g,p,lite):
+    p=p.buffer(-.02); sheet(g,p,lambda P:RISE(shapely.distance(shapely.points(P),p.exterior)),'duff',12. if lite else 1.1,edge=6. if lite else 1.8)
 def canopy(g,A,B,lite,sign=True):
     """roof over a door: a white lip that swells along its outer edge, a lit ceiling between white ribs, and broad legs that bend into it"""
     n=14 if lite else 46; a,b=spread(A,n),spread(B,n); w=np.hypot(*(b-a).T); u=(b-a)/np.maximum(w,.3)[:,None]; z0,z1=5.3,6.9; P=lambda t,z:np.c_[a+(b-a)*t[:,None] if np.ndim(t) else a+(b-a)*t,np.broadcast_to(z,n)]; rise=np.clip(w/5.5,0,1)
@@ -77,10 +84,10 @@ def lampposts(S):
     m=M(); lathe(m,[(.13,0),(.12,.3),(.085,3.),(.065,9.)],8,I['tubegrey']); t=np.linspace(0,1,7); tube(m,np.c_[2.1*t,0*t,9.+.75*np.sin(t*np.pi/2)],.05,'tubegrey',5); box(m,(2.3,0,9.7),(.75,.26,.10),0,I['sheetgrey'],rnd=.5); box(m,(2.3,0,9.645),(.55,.18,.02),0,I['ledline'],rnd=.5); S.lib['roadlight']=('m',m)
 def _plaza(lite):
     S=H.Scene(); g=S.g('ground'); K=plan(); st=20. if lite else 9.; L_=unary_union(list(K['lawns'].values())); flat_=lambda z:(lambda P:np.full(len(P),z))
-    inner=Polygon([(-44,-48),(-8,-21),(-6,40),(22,80),(60,97),(142,58),(214,91),(222,86),(128,42),(118,0),(66,-24),(28,-44),(-10,-38)]).buffer(0); rest=K['block'].difference(unary_union([K['feet'].buffer(-1.),K['lanes'],K['under'],L_.buffer(-.1)]))
-    sheet(g,rest.intersection(inner),flat_(0.),PLAZA,st,edge=9. if lite else 5.); sheet(g,rest.difference(inner),flat_(0.),PAVE,st*1.4,edge=10. if lite else 6.); sheet(g,K['lanes'],flat_(ROAD),'asphalt',st,edge=8. if lite else 4.)
+    rest=K['block'].difference(unary_union([K['feet'].buffer(-1.),K['lanes'],K['under'],L_.buffer(-.1)]))
+    brick=rest.intersection(WEST); rim=unary_union([p for k,p in K['lawns'].items() if westward(k,p)]).buffer(.42); sheet(g,rest.difference(WEST),flat_(0.),PAVE,st*1.4,edge=10. if lite else 6.); sheet(g,brick.difference(rim),flat_(0.),'brickpave',st*1.4,edge=10. if lite else 6.); sheet(g,brick.intersection(rim),flat_(0.),'rawgranite',st*1.4,edge=10. if lite else 3.); sheet(g,K['lanes'],flat_(ROAD),'asphalt',st,edge=8. if lite else 4.)
     b=S.g('beds')
-    for k,p in K['lawns'].items(): edged(b,p,0.,'duff' if k[0]=='i' or k in('west','corner') else TURF,lite)
+    for k,p in K['lawns'].items(): mound(b,p,lite) if westward(k,p) else edged(b,p,0.,'duff' if k[0]=='i' or k in('west','corner') else TURF,lite)
     q=ccw(cut(K['block'],10. if lite else 6.)); q=np.r_[q,q[:1]]; kerb(g,q,np.full(len(q),-1.4),np.full(len(q),.02),.3)
     for p in(K['lanes'].geoms if hasattr(K['lanes'],'geoms') else [K['lanes']]):
         for r in [p.exterior,*p.interiors]:
@@ -102,7 +109,7 @@ def _plaza(lite):
     Y=[]
     for P,o in(([(-60,-86),(-92,-20)],180),([(-106,-8),(-128,32)],200),([(-76,99),(16,139)],113),([(28,145),(240,237)],113),([(114,-43),(300,68)],-62)):
         p,q=np.array(P[0],float),np.array(P[1],float); l=np.hypot(*(q-p)); Y+=[T((*(p+(q-p)*t),0),rz=np.radians(o)) for t in np.arange(8,l,27.)/l]
-    S.put('roadlight',Y); hedge(S,K); return S
+    S.put('roadlight',Y); hedge(S,K); azaleas(S,K); walkside(S,K); return S
 def hedge(S,K):
     """low clipped bushes along the beds and seats of stone in the court"""
     g=S.g('beds'); R=np.random.default_rng(5); from steelmuseum import clump
@@ -110,11 +117,38 @@ def hedge(S,K):
     X={0:[],1:[],2:[]}
     for k,p in K['lawns'].items():
         e=p.buffer(-.75); e=big(e) if not e.is_empty else None
-        if e is None or e.is_empty: continue
+        if e is None or e.is_empty or westward(k,p): continue
         n=int(min(e.exterior.length*.95,120 if k!='great' else 190)*(1 if k[0]=='i' or k in('grove','north','corner','west','foot','bend') else .45)); u=np.sort(R.random(n))
         for t in u: x,y=e.exterior.interpolate(t,True).coords[0]; s=R.uniform(.8,1.25); X[int(R.choice(3,p=(.62,.26,.12)))].append(T((x+R.normal()*.12,y+R.normal()*.12,.30*s),rz=R.uniform(0,6.3),s=(s,s,s*.95)))
     for i,x in X.items(): S.put(f'lottebush{i}',x)
     for x,y,a in((60.5,58.,120),(56.2,66.,118),(74.,38.2,35),(86.5,47.6,33),(98.,56.2,33),(112.5,40.,45),(93.5,90.2,-20),(83.,93.6,-5),(8.,48.2,7),(20.,50.6,15)): box(g,(x,y,.23),(3.2,.55,.46),np.radians(a),I['rawgranite'],rnd=.5)
+def azaleas(S,K):
+    """beds of the pine walk filled to the edge: drifts of white azalea with a little magenta, clipped green bushes between them"""
+    from steelmuseum import clump
+    R=np.random.default_rng(9); N_=('white','pink','green'); X={(n,i):[] for n in N_ for i in range(2)}
+    for i in range(2): clump(S,f'lottewhite{i}',60,.13,(.56,.56,.34),('bloomw','azaleasprig',.66),R); clump(S,f'lottepink{i}',56,.13,(.52,.52,.32),('bloomm','azaleasprig',.6),R); clump(S,f'lottegreen{i}',64,.14,(.58,.58,.36),('boxsprig','azaleasprig',.6),R)
+    for k,p in K['lawns'].items():
+        if not westward(k,p): continue
+        x0,y0,x1,y1=p.bounds; q=p.buffer(-.24); o=R.random()*6
+        for j,y in enumerate(np.arange(y0,y1,.74)):
+            for x in np.arange(x0+(j%2)*.42,x1,.84):
+                c=np.array((x,y))+R.normal(0,.10,2); P=Point(*c)
+                if not q.contains(P): continue
+                d=p.exterior.distance(P); w=np.sin(x*.52+o)+np.sin(y*.43+o*2)+.6*np.sin((x+y)*.9); n='green' if w<-1.05 or d>1.9 and R.random()<.4 else 'pink' if R.random()<.10 else 'white'; s=R.uniform(.88,1.18); X[n,int(R.integers(2))].append(T((*c,float(RISE(d))+.16*s),rz=R.uniform(0,6.3),s=(s,s,s*.95)))
+        for s_ in np.arange(0,q.exterior.length,.62):       # the rim is closed with low bushes
+            c=np.array(q.exterior.interpolate(s_).coords[0]); s=R.uniform(.72,.95); X['green' if R.random()<.28 else 'white',int(R.integers(2))].append(T((*c,float(RISE(p.exterior.distance(Point(*c))))+.10),rz=R.uniform(0,6.3),s=(s,s,s*.8)))
+    for (n,i),x in X.items(): S.put(f'lotte{n}{i}',x)
+def walkside(S,K):
+    """white information posts that lean back a little on a steel foot, and dark benches beside the beds"""
+    m=M(); t=np.radians(5.); W=np.eye(4); W[:3,1]=(0,np.cos(t),-np.sin(t)); W[:3,2]=(0,np.sin(t),np.cos(t))
+    sd=[(-.40,.55),(-.40,2.30),(-.36,2.36),(.36,2.36),(.40,2.30),(.40,.95),(.30,.78),(.12,.60),(.02,.30),(0.,0.),(-.40,0.)]; n=len(sd); V=np.array([(x,y,z) for y in(-.13,.13) for x,z in sd])@W[:3,:3].T; m.add(V,[list(range(n)),list(range(n,2*n))[::-1]]+[[(i+1)%n,i,i+n,(i+1)%n+n] for i in range(n)],None,I['cleanwhite'],.5)
+    for x0,x1,z0,z1,c in((-.31,.31,.72,2.02,'slatepanel'),(-.24,.10,1.62,1.90,'cleanwhite'),(-.24,.22,1.08,1.50,'panelwhite'),(-.24,.02,.82,.96,'cleanwhite'),(-.30,-.06,2.12,2.22,'inkmetal')): bump(m,W,x0,x1,z0,z1,.145 if c!='slatepanel' else .138,c,cap=False)
+    for a,b in(((.06,0,0),(.34,0,.84)),((.34,0,0),(.34,0,.84)),((.34,0,.02),(.16,0,.56))): bar(m,a,b,.06,'tubegrey')
+    S.lib['infopost']=('m',m); m=M(); box(m,(0,0,.42),(1.9,.46,.07),0,I['umberboard'],rnd=.5); [box(m,(s*.82,0,.20),(.10,.42,.40),0,I['inkmetal'],rnd=.5) for s in(-1,1)]; S.lib['walkbench']=('m',m)
+    S.put('infopost',[T((x,y,0),rz=np.radians(34.),s=(.8,1.,1.04)) for x,y in((-84.7,-21.4),(-86.,-21.8),(-87.3,-22.2))]); B=[]
+    for (x,y,a_,l,w),f in(((-84,-10,np.radians(-62),13,5.),(-.15,.30)),((-92.5,12,np.radians(-72),14,5.5),(-.2,.25)),((-95,33,np.radians(88),14,5.5),(0.,))):
+        d=np.array([np.cos(a_),np.sin(a_)]); o=np.array([-d[1],d[0]]); o=o if o[0]>0 else -o; B+=[T((*(np.array((x,y))+d*l*k+o*(w/2+.95)),0),rz=a_) for k in f]
+    S.put('walkbench',B)
 def plaza(): c=np.array((40.,20.)); F,_,P=centred(c,_plaza(False),_plaza(True),[pt('lottecanopy',24.,-43.4,7.2,(0,-1.,0)),pt('lottelawn',200.,45.,.2,(0,0,1.))]); return F,None,P
 # ---------------------------------------------------------------- trees
 def _pine(lite,seed,h=11.):
@@ -149,7 +183,19 @@ DECK=[(22.,-290.),(49.6,-327.2),(99.,-280.),(81.2,-251.6)]
 def _bridge(lite):
     """road bridge over the channel between the two lakes: a wide deck on shallow arched trusses, curved white wing walls, a red walk under it on both banks"""
     S=H.Scene(); g=S.g('b'); A,B,C,D=(np.array(p) for p in DECK); W=-6.4; n=9 if lite else 27; t=np.linspace(0,1,n); up=lambda s:.75*np.sin(np.pi*s)
-    l=np.array([A+(B-A)*s for s in t]); r=np.array([D+(C-D)*s for s in t]); k=5; G=np.array([[(*(l[i]+(r[i]-l[i])*v),up(t[i])+.02) for i in range(n)] for v in np.linspace(0,1,k)]); grid(g,G,I['asphalt'],uv=G[:,:,:2],smooth=True,rnd=.5,flip=True)
+    l=np.array([A+(B-A)*s for s in t]); r=np.array([D+(C-D)*s for s in t]); d_=(B-A)/np.hypot(*(B-A)); n_=np.array([-d_[1],d_[0]]); wide=lambda o:((D-A)@d_*o/((D-A)@n_),(B-A)@d_+((C-B)@d_)*o/((C-B)@n_))
+    def on(o,s=t,h=.02): a,b=wide(o); return np.c_[A+n_*o+d_*(a+(b-a)*np.asarray(s))[:,None],up(np.asarray(s))+h]       # points at the distance o from the western edge of the deck
+    def band(o0,o1,mat,h=.02,m=2): Q=np.array([on(o,h=h) for o in np.linspace(o0,o1,m)]); grid(g,Q,I[mat],uv=Q[:,:,:2],smooth=True,rnd=.5,flip=True)
+    def paint(o,mat,h=.075,dash=False):
+        L_=np.diff(wide(o))[0]
+        for s0,s1 in([(x/L_,min(x+3.,L_)/L_) for x in np.arange(1.,L_-1,8.)] if dash else [(0,1)]): s=np.linspace(s0,s1,2 if dash else n); g.add(np.r_[on(o-h,s,.045),on(o+h,s,.045)],[[i,i+1,i+1+len(s),i+len(s)] for i in range(len(s)-1)],None,I[mat],.5)
+    band(3.4,47.4,ROADWAY,m=4); [band(x,y,PAVE,.17) for x,y in((0.,3.4),(47.4,52.),(59.,(D-A)@n_))]; band(52.,59.,TURF,.24)
+    for o in(3.4,47.4): q=np.array([on(o,h=.02),on(o,h=.17)]); grid(g,q if o<9 else q[::-1],I[KERB],smooth=False,rnd=.5,flip=True)
+    for o,m_ in((5.05,WHITE),(20.75,'boomyellow'),(24.76,'boomyellow'),(25.04,'boomyellow'),(29.85,'boomyellow'),(45.55,WHITE)): paint(o,m_,.09)
+    for o in(21.3,28.5): paint(o,'bluepaint',.10)
+    if not lite: [paint(x+16.4/5*k,WHITE,.08,True) for x in(4.7,29.5) for k in(1,2,3,4)]
+    for k_ in range(3): S.lib[f'deckpine{k_}']=('m',_pine(lite,70+k_))
+    for i,s in enumerate(np.linspace(.12,.88,6)): x,y,z=on(55.5+1.1*(-1)**i,[s],.22)[0]; q=(.72,.86,.66,.8,.75,.7)[i]; S.put(f'deckpine{i%3}',[T((x,y,z),rz=i*2.1,s=(q,q,q))])
     for s,(P,Q_) in enumerate(((l,r),(r,l))):        # both faces
         o=(P-Q_); o/=np.hypot(*o.T)[:,None]; e=lambda a,z:np.c_[P+o*a,up(t)+z]; f=s==0
         grid(g,np.array([e(-4.2,.03),e(-4.2,.16),e(-.3,.16)]),I['redpaver'],smooth=False,rnd=.5,flip=not f)
@@ -191,11 +237,32 @@ def _pavilion(lite):
     return S
 def pavilion(): c=np.mean(PAV,0); return centred(c,_pavilion(True),_pavilion(False),[])
 def _tip():
-    """southern end of the island in the lake: a low green shelf behind a quay of stone"""
-    S=H.Scene(); g=S.g('a'); P=[(-264,-447),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-146,-447)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,6.)]+[P[-1]]); top=-1.02
-    edged(g,Polygon(P),top-.1,TURF,False,h=.1,t=.5); along(g,q[::-1],-6.6,top+.12,.5,'seamgrey','granite'); R=np.random.default_rng(8)
+    """southern end of the island in the lake: a low green shelf that slopes down to the water, bushes along its rim"""
+    from steelmuseum import clump
+    S=H.Scene(); g=S.g('a'); P=[(-266,-445),(-259,-454.5),(-243,-460),(-218,-463),(-192,-462),(-166,-457.5),(-149,-451),(-143,-445)]; L=LineString(P); q=np.array([L.interpolate(t).coords[0] for t in np.arange(0,L.length,6.)]+[P[-1]]); top=-1.02; R=np.random.default_rng(8)
+    sheet(g,Polygon(P).buffer(.3),lambda Q:np.full(len(Q),top),TURF,8.,edge=6.); m=np.gradient(q,axis=0); m=np.c_[m[:,1],-m[:,0]]/np.hypot(*m.T)[:,None]*-1; m*=np.sign(((q-[-205,-400])*m).sum(1))[:,None]; w=1+.18*np.sin(np.arange(len(q))*1.9)
+    G=np.array([np.c_[q+m*(x*w)[:,None],np.full(len(q),z)] for x,z in((0.,top),(1.6,top-.5),(4.4,-3.7),(7.4,-6.7))]); grid(g,G,I[TURF],uv=G[:,:,:2]-np.round(G[:,:,:2].mean((0,1))/16)*16,smooth=True,rnd=.5)
+    for i in range(3): clump(S,f'tipbush{i}',70,.20,(1.05,1.05,.75),(('boxsprig','boxsprig',1.),('boxsprig','sprig',.9),('boxsprig','redsprig',.85))[i],R)
+    X={0:[],1:[],2:[]}
+    for _ in range(210): i=int(R.integers(len(q)-1)); u,x=R.random(),R.uniform(.2,5.); p=q[i]+(q[i+1]-q[i])*u+m[i]*x; s=R.uniform(.7,1.5); X[int(R.integers(3))].append(T((*p,float(np.interp(x,[0,1.6,4.4,7.4],[top,top-.5,-3.7,-6.7]))+.3*s),rz=R.uniform(0,6.3),s=(s,s,s)))
+    for i,x in X.items(): S.put(f'tipbush{i}',x)
     for k in range(4): S.lib[f'tippine{k}']=('m',_pine(True,60+k))
     for i,x in enumerate(np.linspace(-250,-160,9)): s=R.uniform(.6,.95); S.put(f'tippine{i%4}',[T((x+R.normal()*2,-452.5-4.*np.sin((x+264)/118*np.pi)*R.uniform(.2,1.),top),rz=R.uniform(0,6.3),s=(s,s,s))])
     return S
 def tip(): return (centred((-204.,-447.),_tip(),H.Scene(),[])[0],None,[])
-MAKE=dict(islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)
+def lake(rings,holes=(),level=0.):
+    """one sheet of still water over a lake, so that it looks the same on both sides of the edge of the detailed square. rings: its outlines; holes: islands"""
+    S=H.Scene(); g=S.g('pond'); q=unary_union([Polygon(r).buffer(0) for r in rings]).difference(unary_union([Polygon(h).buffer(0) for h in holes]) if len(holes) else Polygon()); sheet(g,q,lambda P:np.full(len(P),float(level)),'water',34.,edge=22.); return S,None,[]
+def outerbank(ring,lake,heights,step,origin,foot):
+    """land beside a lake beyond the detailed square: it climbs from the water, whose height is foot, to the heights of a coarse grid. heights: rows from south to north; step: its steps east and north; origin: its south-western corner"""
+    from scipy.interpolate import RegularGridInterpolator as RGI
+    Z=np.array(heights,float); f=RGI((origin[1]+step[1]*np.arange(Z.shape[0]),origin[0]+step[0]*np.arange(Z.shape[1])),Z,bounds_error=False,fill_value=None); W=Polygon(lake).buffer(0); S=H.Scene(); g=S.g('b')
+    def z(P): d=shapely.distance(shapely.points(P[:,0],P[:,1]),W); k=np.clip(d/18.,0,1); k=k*k*(3-2*k); return foot+(f(np.c_[P[:,1],P[:,0]])-foot)*k-.8*(d<=1e-6)
+    sheet(g,Polygon(ring).buffer(0).difference(W.buffer(-2.)),z,TURF,16.,edge=8.); return S,None,[]
+def slabcourt(ring,hole,heights,step,origin):
+    """paved ground round a building across the road; heights: rows from south to north, step metres apart"""
+    from scipy.interpolate import RegularGridInterpolator as RGI
+    Z=np.array(heights,float); f=RGI((origin[1]+step*np.arange(Z.shape[0]),origin[0]+step*np.arange(Z.shape[1])),Z,bounds_error=False,fill_value=None); p=Polygon(ring).buffer(0).difference(Polygon(hole).buffer(-.4)); S=H.Scene(); g=S.g('b'); sheet(g,p,lambda P:f(np.c_[P[:,1],P[:,0]]),PAVE,9.,edge=6.)
+    for r in Polygon(ring).buffer(0),: q=ccw(cut(Polygon(r.exterior),6.)); q=np.r_[q,q[:1]]; h=f(q[:,::-1]); kerb(g,q,h-.7,h+.01,.2)
+    return S,None,[]
+MAKE=dict(slabcourt=slabcourt,lakesheet=lake,outerbank=outerbank,islandtip=tip,lottepines=pines,lotteplaza=plaza,lakebridge=bridge,lakepavilion=pavilion)

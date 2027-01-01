@@ -47,6 +47,7 @@ MATS+=['seapine','pineshade','coastleaf','quaypave','woodfloor']   # pines over 
 MATS+=['arcfloor','arcroad','arcwall','arcwhite','arcsteel','awnnavy','arcsail','nightsail','autopaint','nightlamp','boardyellow','carglass']   # a covered market by day: floor, road, walls, posts and steel in the light of white sails, the sails themselves, navy cloth; car paint and lanterns, their colours taken from the shade of the piece; yellow of sign boards, dark glass of cars
 MATS+=['museumslab','museumstrip','bankgranite']
 MATS+=['friedgold','sauceglow','ricecake','laverblack','ricewhite','herbgreen','bloodsausage','liverbrown','soupcream','packred','packblue','packgreen','packcream','packyellow','kraftboard','gatebrown','gatecream','friedbrown','stallsteel','courtglass']   # food and packets on the stalls of a market, the brown of its east gate and the cream of the letters on it
+MATS+=['duskpond','youngpine','pineshoot','shoottip','pinestem']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
