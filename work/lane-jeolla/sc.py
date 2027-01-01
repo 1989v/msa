@@ -97,7 +97,7 @@ pl.append([[[round(x-30,2),round(y-105,2)] for x,y in PRO],round(EDGE+.085,2),'r
 put('sc-decks','','slabs',(30,105),dict(floors=pl,down=1.2),keep=130)
 hedges.append(dict(line=[[-24.5,84.4,EDGE+.55],[-20,86.2,EDGE+.55],[-15,89.6,EDGE+.55]],w=3.2,h=.8))
 TE=[(232,127),(236,112),(242,97),(246,82),(248,124),(253,109),(258,93),(260,83),(240,41),(236,31),(232,21),(250,34),(248,23),(244,12),(252,13),(240,1),(247,-6)]
-put('sc-tents','','peaktents',(245,60),dict(at=[[round(x-245,2),round(y-60,2),round(on(x,y),2),-15] for x,y in TE]),keep=150,r=72)
+put('sc-tents','','gardentents',(245,60),dict(at=[[round(x-245,2),round(y-60,2),round(on(x,y),2),-15] for x,y in TE]),keep=150,r=72)
 slab+=[[(227.5,133),(239,137),(262,86),(262,62),(255,40),(257,14),(252,-10),(243,-12),(232,6),(229,18.6),(235.4,38.2),(243.2,62.4),(241,72.4),(236.9,72),(233,82),(235,89.6),(230,104)]]
 # ---- the French garden
 hz=lambda a:float(np.interp(a,[-4,14,22,42,54,74,100],[-.25,-.2,.35,.45,1.05,1.15,1.3]))
@@ -146,7 +146,7 @@ zr=on(*RO); rl=lambda L:[[[[round(x-RO[0],2),round(y-RO[1],2)] for x,y in b[0]],
 put('sc-roses','장미정원','shrubbed',RO,dict(beds=rl(ro[:7]),box_=.5),z=zr,keep=50,r=52,clear=True); put('sc-roses2','','shrubbed',RO,dict(beds=rl(ro[7:]),box_=.5),z=zr,r=52)
 put('sc-posts','','postring',(56.3,187),dict(r=10.2,n=14,a0=150,a1=345),z=zr,r=12); put('sc-roselawn','','slabs',(56,187),dict(floors=[[[[-12,0],[-8.5,5],[-3,8.4],[2,8.6],[8,5.5],[12.3,0],[8,-5.5],[2,-8.4],[-4,-7.6],[-9,-4.5]],.03,'lawn','lawn']],down=.3),z=zr,r=13); put('sc-rosearch','','rosearch',(90,184.6),dict(),turn=25,z=zr,r=6)
 put('sc-rosehedge','','topiary',(110,175),dict(blocks=[[[[round(x-110,2),round(y-175,2)] for x,y in q],'green',1.7] for q in ([(100.5,182.5),(108,180),(116,174.5),(124,167),(122,165),(112,172),(104,176),(100,177)],[(31,189),(36,184),(38,176),(43,170),(41,166),(34,172),(30,180)])]),z=zr,r=82)
-RW=[(-38+k*7.2,103.4+k*2.54) for k in range(25)]; put('sc-redwoods','','redwoods',(48,134),dict(at=[[round(x-48,2),round(y-134,2),round(on(x,y),2),round(9.6+1.5*np.sin(k*2.1),2)] for k,(x,y) in enumerate(RW)]),r=92)
+RW=[(-38+k*7.2,103.4+k*2.54) for k in range(25)]; put('sc-redwoods','','redwoodrow',(48,134),dict(at=[[round(x-48,2),round(y-134,2),round(on(x,y),2),round(9.6+1.5*np.sin(k*2.1),2)] for k,(x,y) in enumerate(RW)]),r=92)
 def strips(id,c,L,h=1.):
     put(id,'','shrubbed',c,dict(beds=[[[[round(x-c[0],2),round(y-c[1],2)] for x,y in list(LineString(l).buffer(w/2,cap_style='round',quad_segs=3).simplify(.25).exterior.coords)[:-1]],round(on(*l[len(l)//2])-.02,2),h*q,a,b,s] for l,w,q,a,b,s in L]),keep=60,r=70)
 strips('sc-beds-n',(50,135),[([(-36,106),(-18,112),(-2,117.6)],3.,.7,'boxsprig','bloomr',.4),([(4,119.6),(22,126),(38,131.6)],3.,.7,'boxsprig','bloomy',.4),([(64,140.6),(82,147),(98,152.6)],3.,.7,'boxsprig','bloomr',.4),([(104,154.8),(118,159.6),(132,164)],3.,.7,'boxsprig','bloomp',.4)])
@@ -160,7 +160,7 @@ put('sc-arbour','','vinering',(-349,160),dict(r=19.),z=on(-349,160),r=24,keep=26
 put('sc-shell','','whitepod',(-322,57),dict(),turn=122,z=on(-322,57),r=16,keep=18,flat=16.)
 SL=[[(-306,107),(-303,92),(-292,75),(-285,58)],[(-298,108),(-294,92),(-284,77),(-277,62)],[(-290,108),(-287,95),(-278,82)]]; put('sc-stand','','lowwalls',(-295,85),dict(lines=[L3(l,(-295,85)) for l in SL],w=.5,h=.40,mat='agedwood'),keep=25)
 put('sc-gateroof','','arcroof',(282,210),dict(line=[[round(x-282,2),round(y-210,2),round(on(x,y),2)] for x,y in((251,224),(262,219),(275,213),(288,206),(300,199),(312,192))]),r=36,keep=8)
-GT=[(175,219),(176,212),(178,205),(181,199),(216,216),(219,208),(226,211),(225,203),(233,213),(232,206)]; put('sc-gatetents','','peaktents',(205,210),dict(at=[[x-205,y-210,round(on(x,y),2),20] for x,y in GT],w=5.5),r=34,keep=34)
+GT=[(175,219),(176,212),(178,205),(181,199),(216,216),(219,208),(226,211),(225,203),(233,213),(232,206)]; put('sc-gatetents','','gardentents',(205,210),dict(at=[[x-205,y-210,round(on(x,y),2),20] for x,y in GT],w=5.5),r=34,keep=34)
 SOL=[(346,239,414,253,14),(334,218,418,235,14),(332,199,423,218,14),(350,171,405,192,15),(357,155,412,176,15),(281,148,334,167,15),(287,128,343,149,15),(264,175,313,178,11)]; put('sc-solar','','solarrows',(345,190),dict(rows=[[x0-345,y0-190,x1-345,y1-190,round(on((x0+x1)/2,(y0+y1)/2),2),w] for x0,y0,x1,y1,w in SOL]),r=90,keep=6)
 z_=lambda x,y:round(on(x,y)+.03,2); CP=[((253,273),(303,281),5,2.5,.55,'car',1),((253,273),(303,281),5,2.5,.5,'car',-1),((237,256),(232,300),5,2.5,.4,'car',1),((252,316),(326,332),5,2.5,.45,'car',-1),((262,300),(318,309),5,2.5,.5,'car',1)]
 put('sc-cars','','carpark',(280,290),dict(rows=[[a[0]-280,a[1]-290,z_(*a),b[0]-280,b[1]-290,z_(*b),*o] for a,b,*o in CP]),r=60,keep=5)
