@@ -1,0 +1,3 @@
+. ~/.cache/msa-diorama/lane-chungcheong.sh
+$T/shoot.sh $S/$1 tour-129790 "tower=364,-338,1.8,315,-298,24" "towern=283,-270,1.8,315,-298,9" "flags=52,-128,1.7,30,-105,3" "flagc=15,-86,1.7,25,-97,4" "hall1=-172,48,1.7,-222,28,6" "hall6=-160,140,4,-140,176,6" "plaza=-139,71,1.8,-187,111,4" "theatre=-215,133,8,-150,80,-2" "bridge=-10,-215,4,-38,-189,1" "pond=60,-170,8,120,-215,0" "gate=430,-392,1.7,375,-348,4" "mall=215,-220,3,60,-90,12" "plane=66,60,1.7,45,85,2" "ruin=-150,-318,5,-171,-342,-2" "south=-80,-200,40,-125,-245,2" "dome=-108,226,1.7,-67,194,7" 2>&1 | tail -2
+cd $S/$1; python $T/sheet.py 4 all.jpg tower.jpg towern.jpg flags.jpg flagc.jpg hall1.jpg hall6.jpg plaza.jpg theatre.jpg bridge.jpg pond.jpg gate.jpg mall.jpg plane.jpg ruin.jpg south.jpg dome.jpg

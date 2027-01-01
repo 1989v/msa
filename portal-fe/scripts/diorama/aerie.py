@@ -85,9 +85,9 @@ def skywalk_tower():
         def panes(p,q,lit=lite):
             """glass railing between two points of the floor"""
             L=np.linalg.norm(q-p); k=max(1,int(round(L/1.35))); x=(q-p)/L; y=np.cross(UP,x)
-            for i in range(k+1): v=p+x*L*i/k; bar(g,v-UP*.2,v+UP*1.22,y,.07,.045,'zincsteel')
-            bar(g,p+UP*1.24,q+UP*1.24,UP,.07,.05,'zincsteel')
-            for i in range(k): u,v=p+x*(L*i/k+.06),p+x*(L*(i+1)/k-.06); V=np.array([u+UP*.08,v+UP*.08,v+UP*1.16,u+UP*1.16]); g.add(V,[[0,1,2,3],[3,2,1,0]],[[(0,0),(1.2,0),(1.2,1.1),(0,1.1)]]*2,I['aquaglass'],.5)
+            for i in range(k+1): v=p+x*L*i/k; bar(g,v-UP*.2,v+UP*1.22,y,.07,.045,'blackmetal')
+            bar(g,p+UP*1.24,q+UP*1.24,UP,.07,.05,'steel')
+            for i in range(k): u,v=p+x*(L*i/k+.06),p+x*(L*(i+1)/k-.06); V=np.array([u+UP*.08,v+UP*.08,v+UP*1.16,u+UP*1.16]); g.add(V,[[0,1,2,3],[3,2,1,0]],[[(0,0),(1.2,0),(1.2,1.1),(0,1.1)]]*2,I['clearpane'],.5)
         for a,b in zip(az[:-1:1 if lite else 3],az[1 if lite else 3::1 if lite else 3]):
             m=(a+b)/2
             if all(abs(np.sin(m-e))*RW>hw+.25 for e,_,hw in arms): panes(c(a,RW-.08),c(b,RW-.08))
@@ -183,4 +183,27 @@ def greentruss(l=466.,spans=9,drop=22.,w=5.,h=6.2,mat='postgreen'):
         for m in range(spans+1): x=-l/2+m*e; box(g,(x,0,-1.9),(2.6,w+1.6,1.),.1,I['concrete']); box(g,(x,0,-(drop+8)/2-2.4),(1.9,w+.4,drop+8),.2,I['concrete'])
         return S
     a,b=make(True),make(False); return a,b,[]
-MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss,greentruss=greentruss)
+def girderbridge(l=380.,spans=7,drop=17.,w=12.5,lamps=9):
+    """road bridge of concrete: a white box girder on single stout piers with flared heads, low parapets with a rail, lamps along both sides"""
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); e=l/spans; c=I['concrete']; p=I['white']
+        sec=[(-w/2,0.),(w/2,0.),(w/2,-.42),(w*.27,-1.0),(w*.22,-2.7),(-w*.22,-2.7),(-w*.27,-1.0),(-w/2,-.42)]; V=[(x,y,z) for x in(-l/2,l/2) for y,z in sec]; n=len(sec); g.add(V,[[n+i,n+(i+1)%n,(i+1)%n,i] for i in range(n)],None,p,.6)
+        box(g,(0,0,.03),(l,w-1.2,.06),0,I['asphalt'])
+        for y in(-w/2+.2,w/2-.2): box(g,(0,y,.36),(l,.34,.78),0,p); box(g,(0,y,1.02),(l,.12,.10),0,I['steel'])
+        for m in range(1,spans):
+            x=-l/2+m*e; q=[(-w*.30,-2.7),(w*.30,-2.7),(w*.17,-5.6),(-w*.17,-5.6)]; V=[(x+s*1.15,y,z) for s in(-1,1) for y,z in q]; g.add(V,[[0,1,2,3],[7,6,5,4],[4,5,1,0],[5,6,2,1],[6,7,3,2],[7,4,0,3]],None,c,.5); box(g,(x,0,-5.5-(drop+8)/2),(2.3,w*.34,drop+8),.2,c)
+        for s in(-1,1): box(g,(s*(l/2+1.),0,-(drop)/2-1.),(6.,w,drop+2.),0,c)
+        for i in range(lamps):
+            for s in(-1,1): x=-l/2+(i+.5)*l/lamps; rod(g,(x,s*(w/2-.25),.4),(x,s*(w/2-.25),8.6),.10,'steel',5); rod(g,(x,s*(w/2-.25),8.5),(x,s*(w/2-2.4),9.0),.07,'steel',4); lite or box(g,(x,s*(w/2-2.6),8.95),(.34,.95,.16),0,p)
+        return S
+    a,b=make(True),make(False); return a,b,[]
+def limestone(moss=.22,grey=.5,**a):
+    """the broken rock of works.rockface as bleached grey limestone: bare earth only here and there on its ledges"""
+    import works; A=works.rockface(**a); d=I['duff']
+    for S in A[:2]:
+        g=S.g('b'); r=np.random.default_rng(a.get('seed',5)); m=np.array(g.mat); w=np.nonzero(m==d)[0]; k=w[r.random(len(w))>moss]
+        for i in k: g.mat[i]=I['plasterd'] if i%3 else I['stone']; g.rnd[i]=float(r.random()) if i%3 else .161
+        for i in np.nonzero(np.array(g.mat)==I['plasterd'])[0]:
+            if r.random()<grey: g.mat[i]=I['stone']; g.rnd[i]=(.161,.194,0.)[i%3]
+    return A
+MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss,greentruss=greentruss,girderbridge=girderbridge,limestone=limestone)
