@@ -202,14 +202,18 @@ def beacons(**k): return _beacons(True,**k),_beacons(False,**k),[pt('beaconmound
 # ---------------------------------------------------------------- eight-sided pavilion
 def pavilion(spec):
     """open pavilion with eight columns: the hips of the roof are plastered white over the top, carved boards hang under the beams"""
-    import landmarks as L
-    plain=H.ridge_cap
+    import landmarks as L, place as PL
+    plain=H.ridge_cap; caps=M(); size=[]
     def plastered(g,path,w,h,mat):
-        plain(g,path,w,h,mat); path=np.asarray(path,float); t=np.gradient(path,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; s=np.cross(t,(0,0,1)); s/=np.linalg.norm(s,axis=1)[:,None]
-        grid(g,np.stack([path+s*w*a+[0,0,h+b] for a,b in((-.53,-.05),(-.50,.07),(-.26,.15),(.26,.15),(.50,.07),(.53,-.05))],1),I['edgewhite'],smooth=False)
+        size[:]=[w,h,mat]; path=np.asarray(path,float); t=np.gradient(path,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; s=np.cross(t,(0,0,1)); s/=np.linalg.norm(s,axis=1)[:,None]
+        for q in(g,caps): plain(q,path,w,h,mat); grid(q,np.stack([path+s*w*a+[0,0,h+b] for a,b in((-.53,-.05),(-.50,.07),(-.26,.15),(.26,.15),(.50,.07),(.53,-.05))],1),I['edgewhite'],smooth=False)
     H.ridge_cap=plastered
     try: F,N,P=L.hall(spec)
     finally: H.ridge_cap=plain
+    t=H.tiers(PL.spec_hall({**spec,'key':'lm'}))[0]; upper=M()
+    for k in range(t.N):       # the hips run on up to the finial
+        _,_,A,B=H.dims(t,k); s=np.linspace(B-.30,A-.10,9); X,O=A-s*t.tn,B-s; plastered(upper,np.c_[X,-O,H.surf(t,A,B,X,O)+.02]@H.rz(t,k)[:3,:3].T,*size)
+    N.g('ridge').merge(upper,np.eye(4)); F.g('ridge').merge(caps,np.eye(4))
     g=N.g('carving'); co,a,top=4.30,1.60,3.44       # distance of the beams from the centre, half a bay, underside of the beam
     U=np.linspace(-a,a,25); low=lambda u:top-.24-.05*np.cos(u/a*np.pi*5)-.62*max(0.,(abs(u)/a-.80)/.20)**1.5
     leg=[(a,top-.3),(a,1.95),(a-.07,1.86),(a-.15,2.02),(a-.12,2.35),(a-.22,2.55),(a-.16,2.85),(a-.30,3.02)]

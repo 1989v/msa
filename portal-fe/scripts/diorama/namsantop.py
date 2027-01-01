@@ -12,7 +12,7 @@ from nationalmuseum import rail
 from seoultower import bar,at,spin,dish,section,baluster
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
 GLYPH.setdefault('W',(1.06,[[(0,1),(.22,0),(.46,.78),(.70,0),(.92,1)]]))
-E4=np.eye(4); BOARD,TIMBER,PALE,DARK,STEEL,GREEN='browndeck','decking','cleanwhite','postdark','tubegrey','frame'
+E4=np.eye(4); BOARD,TIMBER,PALE,DARK,STEEL,GREEN='deckwood','decking','cleanwhite','postdark','tubegrey','frame'
 MAIN,LOWER,HIGH,GROUND=14.2,13.68,18.2,-5.       # main deck, deck below its three steps, raised deck on the west, court at the foot of the east front
 F1,F2=10.7,6.9                                   # floors behind the east front
 LDECK=[(-7.6,36.2),(-15.5,36.2),(-15.6,10.9),(-28.4,6.4),(-28.9,-13.),(-28.9,-21.3),(-19.4,-21.3),(-20.2,-6.6),(-15.8,3.6),(-12.9,9.4),(-7.9,14.)]

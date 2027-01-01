@@ -55,7 +55,7 @@ def scatter(P,n,kind,s,gap=2.6,seed=1,keep=None):
         u,v=r.uniform(x0,x1),r.uniform(y0,y1)
         if q.contains(Point(u,v)) and (keep is None or not keep.contains(Point(u,v))) and all(np.hypot(u-a,v-b)>gap for a,b in TAKEN): put(u,v,kind,r.uniform(*s)); k+=1
         if k==n: break
-KEEP=unary_union([q.buffer(4. if n in('court','s0','s1') else 2.) for n,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-13,-17),(13,-17),(13,-2),(-13,-2)],bc,BA),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
+KEEP=unary_union([q.buffer(4. if n in('court','s0','s1') else 2.) for n,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-13,-17),(13,-17),(13,-2),(-13,-2)],bc,BA),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-13,-19),(18,-19),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
 scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(60,68),(30,73),(12,77),(-1,71.5),(-16,64.)],20,'broadleaved',(.5,.8),3.6,1); scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(56,66.5),(30,72),(12,76),(-1,71.)],30,'broadleaved',(.2,.32),1.8,2)
 def big(u,v,R_,z=None):       # one broad crown made of four trees
     a0=(u*7+v*3)%6.28
