@@ -125,7 +125,7 @@ def _gardens(lite):
     a,b,z=slope(g,[(150.4,84.),(150.3,77.4),(153.9,63.2),(160.2,47.2),(167.3,40.8)],[(153.3,84.3),(153.3,78),(156.9,64),(162.2,51),(164.6,48.2)],(1.05,.6,-.1,-.7,YARD),MOSAIC,n=8 if lite else 30); q=a; parapet(w,q,z-.15,lev(q)+1.05)
     t10=lambda P:np.interp((P-[140.,175.])@[.74,-.67],[0,5,11,30],[.9,2.7,4.1,4.3]); shell(h,H10,GROVE-.1,t10,1.9,.62,gaps=[((149.9,161.2),(161.4,160.6),1.45),((163.4,167.3),(174.8,171.2),1.2)],step=5. if lite else 2.3)
     shell(h,H12,GROVE-.1,lambda P:np.maximum(lev(P)+.95,3.1),1.3,.75,gaps=[((149.6,92.8),(158.6,105.),2.6),((183.6,116.6),(165.5,115.9),.9)],step=5. if lite else 2.5,roof=MOSAIC)
-    t9=lambda P:np.interp(P[:,0],[88,93,101,112,134,145],[.8,1.5,3.6,4.7,4.6,2.9]); shell(h,H9,-1.2,t9,2.6,.55,gaps=[((116.,221.4),(131,212.2),2.3),((112.,187.9),(127.,191.2),1.9)],step=5. if lite else 2.5)
+    t9=lambda P:np.interp(P[:,0],[88,93,101,112,134,145],[.8,1.5,3.6,4.7,4.6,2.9]); shell(h,H9,-1.2,t9,2.6,.55,gaps=[((116.,221.4),(131,212.2),2.3),((112.,187.9),(127.,191.2),1.9)],soft=3.6,step=5. if lite else 2.5)
     S.lib['ddptower']=('m',tower(lite)); S.put('ddptower',[T((*p,float(lev([p])[0])),np.arctan2(d[0],-d[1])) for p,d in TOWERS])
     if not lite:
         for p,d,t,l,k in(((142.0,167.9),(-.74,-.67),'동대문운동장기념관','Dongdaemun Stadium Memorial',8.2),((142.,128.),(-.98,.12),'동대문역사관','Dongdaemun History Museum',5.9)): sign(S,T((*p,float(lev([p])[0])),np.arctan2(d[0],-d[1])),t,l,k)
