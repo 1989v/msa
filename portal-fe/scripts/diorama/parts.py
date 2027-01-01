@@ -50,6 +50,8 @@ MATS+=['friedgold','sauceglow','ricecake','laverblack','ricewhite','herbgreen','
 MATS+=['duskpond','youngpine','pineshoot','shoottip','pinestem']
 MATS+=['cityasphalt','towerglass','hotelglass','hotelfin','bronzeband','bronzegrid','slabpave','brickpave','whiteladder']   # Lotte World Tower and what stands round it: dark road, blue glass of the tower, black glass and grey fins of the hotel, banded and plain walls of bronze glass of the twin towers, grey slabs and red brick of the pavements, white frames before dark glass
 MATS+=['laneshade','lanesteel','lanepot','laneprint','lanetarp','lanepack','lanecard','lanefoil','lanewood','lanejeon','lanestock','lanecrate','muteyellow','mutered','mutenavy','mutegreen','muteblue','mutewhite']   # food street of an old market: unlit room, sheet steel, pots, printed vinyl, patched plastic cloth, wrapped goods, cartons, foil, benches; faded paint of name boards
+MATS+=['castlelime','pinkashlar','motleybrick','fleckshingle','fleckhip','patchshingle','taupetimber']   # a storybook castle: lime-washed render, sawn pinkish stone, a chimney of many-coloured bricks, pale blue shingles with white flecks, shingles of mixed blues, taupe timber
+MATS+=['theatrestone','arenagreen','arenared','arenacoral','terraceblue','netteal','arenaglass','walkglass','walkpaver']   # the indoor park beside the island: tan stone of the theatre, green roof, red frames and their coral wings, blue terrace, green netting, dark glass of the barrel roof drawn in panes, clearer glass of the covered bridge, its tan paving
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
