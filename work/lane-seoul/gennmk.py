@@ -22,14 +22,14 @@ D_['court']=([(7.5,-52.1),(67.8,-46.5),(67.8,-52.4),(72.,-55.5),(152.,-49.),(158
 D_['bank']=([*MG.CURVE[:-1],(51.2,-77.1),(59.2,-79.1),(65.4,-82.1),(67.1,-81.),(79.6,-94.3),(87.3,-90.6),(94.9,-86.1),(103.,-81.6),(113.,-71.),(98.3,-74.5),(89.,-81.5),(69.,-60.8),(72.,-55.6),(67.6,-52.5),(67.6,-46.9),(7.5,-52.4),(-7.7,-57.5),(-12.9,-59.4),(-26.8,-70.8),(-31.5,-76.9),(-38.8,-86.6),(-40.5,-90.7),(-41.8,-94.),(-43.4,-102.9),(-37.3,-113.8)],MG.MID)
 D_['roof']=([(-73,-102),(-77,-115),(-132,-122),(-133,-119),(-137,-119),(-142,-110)],-3.25)
 D_['landing']=([(-42.8,-70.4),(-33.4,-61.2),(-34.6,-50.),(-27.,-46.2),(-75.,-46.),(-75.,-71.),(-62.,-71.),(-55.2,-75.),(-44.6,-71.6)],-3.)
-D_['tubs']=([(-45.,-72.2),(-50.,-82.8),(-57.7,-104.4),(-61.5,-104.4),(-55.6,-91.),(-50.,-77.6)],-2.62)
+D_['tubs']=([(-44.9,-72.),(-50.,-82.8),(-57.7,-104.4),(-61.5,-104.4),(-55.6,-91.),(-50.,-77.6)],-2.62)
 D_['lowbed']=([(-33.3,-60.9),(-20.2,-52.2),(-19.8,-46.5),(-26.8,-46.2),(-34.3,-50.2)],-1.78)
 D_['highbed']=([(-19.8,-51.9),(-12.2,-47.9),(3.2,-41.1),(-26.8,-41.1),(-26.8,-45.9),(-19.8,-46.2)],.42)
 D_['terrace']=([(-94.9,-30.2),(-.9,-27.4),(-.8,-25.2),(-4.3,-25.2),(-4.3,-19.8),(-.8,-19.8),(-.5,-14.9),(-.5,-.2),(-23.,-.2),(-23.,2.3),(-94.9,2.3)],1.3)
 for n,(a,b,c,e) in enumerate(MG.TEABOX): D_[f'box{n}']=([(a+.3,b+.3),(c-.3,b+.3),(c-.3,e-.3),(a+.3,e-.3)],MG.PROM+.33)
 D_['longbed']=([(122.4,-13.2),(221.6,-13.2),(221.6,-3.8),(122.4,-3.8)],.40)
 WD=Polygon([*MG.CURVE,(52.,-84.),(40.,-110.),(0.,-125.),(-20.,-124.)]).buffer(0).union(PL_.buffer(7.5).intersection(Polygon([(-42,-128),(-31.1,-124.05),(-20,-122),(20,-140),(60,-150),(90,-140),(112,-126),(112,-178),(-50,-178)]))).difference(PL_.buffer(.3)); WD=max(WD.geoms,key=lambda q:q.area) if hasattr(WD,'geoms') else WD; D_['walk']=(list(WD.exterior.coords)[:-1],MG.PROM)
-WK={'tubs':{'wall':'ashlar','edges':{'0':'none','1':'none','2':'none'}},'landing':{'wall':'ashlar','edges':{'0':'none','1':'none','2':'none','3':'none','6':'none','7':'none','8':'none'}},'court':{'wall':'ashlar'},'roof':{'wall':'ashlar'}}
+WK={'court':{'wall':'ashlar'}}
 PO={k:gl(Polygon(p).buffer(0)) for k,(p,_) in D_.items()}; up=PO['court']
 rel=land.Relief(d['origin']['lat'] if isinstance(d['origin'],dict) else d['origin'][0],d['origin']['lon'] if isinstance(d['origin'],dict) else d['origin'][1],450.)
 lowcourt=gl(Polygon([(-84,-122),(-60,-113),(-44,-107),(-38,-90),(-26,-62),(0,-48),(-26,-44),(-76,-44),(-77,-100)])); stairs_=gl(Polygon(RI+LE[::-1]))
@@ -48,7 +48,7 @@ for x in np.arange(-150-12*3,420,12.):
 inner=unary_union([gl(box(-114,-130,300,114)),box(-140,95,110,260)])
 PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and (lambda q:LineString(q).intersection(inner).length>.45*LineString(q).length)(xy(p['line']))]
 WALLS=["way/1148427374","way/1148427375","way/1148427376","way/382079376"]
-CR=np.array(ring(PO['court'])); own=LineString([(-60.,-41.),(-27.,-41.),(3.4,-40.9),(7.5,-52.1),(67.8,-46.5),(67.8,-52.4),(72.,-55.5),(152.,-49.)]).buffer(.6); WK['court']['edges']={str(i):'none' for i in range(len(CR)) if own.contains(Point(L((CR[i]+CR[(i+1)%len(CR)])/2)))}; print(WK['court']['edges'])
+CR=np.array(ring(PO['court'])); own=LineString([(-60.,-41.),(-27.,-41.),(3.4,-40.9),(7.5,-52.1),(67.8,-46.5),(67.8,-52.4),(72.,-55.5),(152.,-49.),(158.,-44.),(296.,-41.),(300.,-36.)]).buffer(.6); WK['court']['edges']={str(i):'none' for i in range(len(CR)) if own.contains(Point(L((CR[i]+CR[(i+1)%len(CR)])/2)))}; print(WK['court']['edges'])
 region={"name":"국립중앙박물관","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(gl(box(-112,-50,296,112)))],"only":["-"],"skip":["relation/5685380","way/382079364","way/168364800","way/382079395","way/382079397","way/382079399","way/382079393","way/1591327876","way/1591327875","way/1591327878","way/1136701068","way/1214947852","way/1148427377","way/306203111",*WALLS],"style":"gung","soil":False,"face":-94,"pins":pins,"height":{"way/307680462":17.,"way/680353177":9.},"facade":{"way/307680462":["glass",.35],"way/680353177":["glass",.2]},
  "decks":[{"ring":ring(p),"z":round(U+D_[k][1]-.02,2),**WK.get(k,{"wall":"none"})} for k,p in PO.items() if k not in('lowbed','highbed','terrace','longbed')]+[{"ring":ring(PO[k]),"z":round(U+D_[k][1]-.02,2),"wall":"none"} for k in('lowbed','highbed','terrace','longbed')],
  "channels":[{"ring":ring(pond.simplify(.12)),"holes":[ring(isle.simplify(.1))],"top":WATER,"depth":.7}]}
@@ -96,7 +96,7 @@ def e(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"n
 K=dict(clear=False)
 ENT=[e("nmk","국립중앙박물관","museumyard",skip=["way/168364800"],r=170,note="벽과 통창, 계단, 유리 벽의 자리와 높이는 방문객 사진 열세 장의 시점을 함께 풀어 읽었다. 지붕과 북쪽 면은 지도의 윤곽에서 추정했다"),e("nmk-west","국립중앙박물관 서관","museumwest",r=60,**K),e("nmk-east","국립중앙박물관 동관","museumeast",r=110,**K),
  e("nmk-stairs","","museumstairs",r=60,**K),e("nmk-bank","","museumbank",r=90,**K),e("nmk-court","","museumcourt",r=150,**K)]
-pc=np.array(L(BLD['way/382079399'].centroid.coords[0])); ENT.append(e("nmk-celadon","청자정","celadonpavilion",p=pc,z=MG.PROM+2.55,r=7,skip=["way/382079399"],**K))
+pc=np.array(L(BLD['way/382079399'].centroid.coords[0])); ENT.append(e("nmk-celadon","청자정","celadonpavilion",p=pc,z=MG.WATER+2.53,r=8,skip=["way/382079399"],**K))
 bc=np.array(L(BLD['way/382079393'].centroid.coords[0])); ENT.append(e("nmk-bosingak","옛 보신각 동종","museumbell",p=bc,z=None,flat=9,skip=["way/382079393"],**K))
 PG={'안흥사오층석탑':dict(base=[[2.3,.25],[1.9,.75],[2.1,.14]],body=[[1.15,1.1],[1.0,.38],[.9,.32],[.8,.28],[.7,.25]],roof=[2.0,1.8,1.6,1.4,1.2],t=.12,rise=.22,finial=.5),
  '홍제동 오층석탑':dict(base=[[1.9,.22],[1.5,.60]],body=[[1.0,.95],[.86,.40],[.76,.36],[.66,.30],[.56,.26]],roof=[1.7,1.5,1.32,1.14,.96],t=.11,rise=.2,finial=.0),

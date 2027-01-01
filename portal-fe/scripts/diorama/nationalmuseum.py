@@ -100,13 +100,13 @@ def _ceiling(S,g,lite):
     """dark ceiling of crossed blades with square lamps, hung between the two halls; light falls in along its front edge"""
     x0,x1,y0,y1=8.8,101.5,4.7,61.6; r=radius(CEIL)+.3
     from shapely.geometry import Polygon,Point; Z_=Polygon([(x0,y0),(x1,y0),(x1,y1),(x0,y1)]).difference(Point(*DC).buffer(r-1.2,24)); o=np.array(Z_.exterior.coords)[:-1]; hs=[np.array(h.coords)[:-1] for h in Z_.interiors]; t,v=tri(o,hs); v=np.asarray(v,float)[:,:2]
-    dn=lambda f:f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])<0 else f[::-1]; g.add(np.c_[v,np.full(len(v),CEIL+(.0 if lite else .36))],[[int(i) for i in dn(f)] for f in t],None,I['postgrey' if lite else 'postdark'],.4)
+    dn=lambda f:f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])<0 else f[::-1]; g.add(np.c_[v,np.full(len(v),CEIL+(.0 if lite else .36))],[[int(i) for i in dn(f)] for f in t],None,I['postdark' if lite else 'dark'],.4)
     fr=frame((0,y0,0),(1,0,0),(0,1,0),(0,0,1)); bump(g,fr,x0,x1,CEIL-.15,CEIL+1.1,.05,'sheetgrey'); bk=side((x1,y1),(x0,y1))[0]; bump(g,bk,0,x1-x0,CEIL-.35,ROOF+.3,.05,'sheetgrey'); W,L=side((x0,y0),(x1,y0)); quad(g,W,(0,0,CEIL+1.1),(L,0,CEIL+1.1),(L,0,ROOF),(0,0,ROOF),'sheetgrey')
     [box(g,(x,(T_+y0)/2,22.0),(1.5,y0-T_,1.3),0,I['sheetgrey']) for x in(16.4,29.1,41.8,54.5)]
     if lite: return
     def spans(c,lo,hi,mid):   # a blade is broken where it meets the drum
         d=r*r-(c-mid[0])**2; return [(lo,hi)] if d<=0 else [(lo,mid[1]-d**.5),(mid[1]+d**.5,hi)]
-    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I['postgrey'],rnd=.5)
+    b=lambda p,q,w,h:box(g,(*((np.add(p,q))/2),CEIL+h/2),(abs(q[0]-p[0])+w,abs(q[1]-p[1])+w,h),0,I['postdark'],rnd=.8)
     for x in np.arange(x0+.45,x1,.90): [b((x,p),(x,q),.07,.34) for p,q in spans(x,y0,y1,DC) if q-p>.3]
     for y in np.arange(y0+.30,y1,.60): [b((p,y),(q,y),.05,.30) for p,q in spans(y,x0,x1,DC[::-1]) if q-p>.3]
     for x in np.arange(65.3-3*18,x1-2,3.):
@@ -200,7 +200,7 @@ def shaded(S):
         if not m.v: continue
         V=np.concatenate(m.v)
         for i,f in enumerate(m.f):
-            if m.mat[i]==I[WALL] and (lambda c:c[1]>.05 and 7.<c[0]<100. and c[2]<27.)(V[f].mean(0)): m.mat[i]=I['shadegranite']
+            if m.mat[i]==I[WALL] and (lambda c:c[1]>.05 and 7.<c[0]<100. and c[2]<27. and not(c[0]>72. and c[1]<2.6))(V[f].mean(0)): m.mat[i]=I['shadegranite']
     return S
 def yard(): return shaded(_yard(True)),shaded(_yard(False)),[pt('greatwall',40.,-.2,24.6),pt('openyard',36.,4.,21.5),pt('glassdrum',61.6,17.2,14.),pt('slantwindow',86.,-.2,13.),pt('grandsteps',37.,42.,2.6)]
 # ---------------------------------------------------------------- the wings
