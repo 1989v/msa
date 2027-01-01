@@ -126,24 +126,27 @@ def deckstairs(w=3.0,run=9.8,rise=4.,n=24,land=2.2):
 def pane(g,W,x,z,w,h,n=2,mat='glass',frame_='white',y=0.):
     """window set in a wall of the plane y=0"""
     box(g,(x,y+.03,z+h/2),(w,.05,h),0,I[mat],.4,T=W); [box(g,(x+(i/n-.5)*w,y-.03,z+h/2),(.07,.10,h+.07),0,I[frame_],.5,T=W) for i in range(n+1)]; [box(g,(x,y-.03,z+j*h),(w+.07,.10,.07),0,I[frame_],.5,T=W) for j in(0,1)]; box(g,(x,y-.06,z-.06),(w+.24,.18,.08),0,I['limewash'],.4,T=W)
-def lighthall(tall=(8.6,9.,8.6),wing=(17.,8.2,5.7),colours=(('slateblue',1.2),('copper',.55),('slateblue',.35),('patina',.8),('stucco',.75),('patina',.5),('slateblue',1.5))):
-    """exhibition hall by the lighthouse: a tall block of rough white stone with a slanting strip of glass over the entrance, and a lower wing with a roof terrace"""
-    S=H.Scene(); g=S.g('b'); w,d,h=tall; x,y=w/2,d/2; m='granite'
+def lighthall(tall=(5.6,3.8,8.7),wing=(15.8,6.8,5.5)):
+    """exhibition hall by the lighthouse: a narrow tall block of rough white stone with a slanting strip of glass over the entrance and a painted panel on its side, and a long lower wing with a roof terrace that comes forward of it. The corner by the entrance is at (w/2, -d/2)"""
+    S=H.Scene(); g=S.g('b'); w,d,h=tall; x,y=w/2,d/2; m='mosaic'
     H.ashlar(g,np.eye(4),-x,x,-y,y,-1.,h,m,'concrete'); [box(g,(s*(x-.12),0,h+.12),(.36,d+.12,.26),0,I['limewash'],.5) for s in(-1,1)]; [box(g,(0,s*(y-.12),h+.12),(w,.36,.26),0,I['limewash'],.5) for s in(-1,1)]
     # front: the glass narrows from the entrance to the top corner
-    F=np.array([(-.4,0),(3.1,0),(3.1,2.9),(3.1,h-1.0),(-.4+.9,2.9)]); g.add([(a,-y-.02,b) for a,b in F],[[0,1,2,4]],None,I['glass'],.45); g.add([(a,-y-.02,b) for a,b in((.5,2.9),(3.1,2.9),(3.1,h-1.0),(2.55,h-1.0))],[[0,1,2,3]],None,I['curtainglass'],.55)
-    for t in np.linspace(0,1,8): a=.5+(2.55-.5)*t; z=2.9+(h-3.9)*t; box(g,((a+3.1)/2,-y-.05,z),(3.1-a,.08,.06),0,I['white'],.5)
-    for p,q in(((-.4,0),(.5,2.9)),((.5,2.9),(2.55,h-1.0)),((3.1,0),(3.1,h-1.0)),((1.75,0),(1.75,2.9)),((2.5,0),(2.5,2.9))): rod(g,(p[0],-y-.05,p[1]),(q[0],-y-.05,q[1]),.06,'white',4)
-    box(g,(1.75,-y-.32,2.98),(3.3,.62,.44),0,I['navy'],.5); write(g,T((1.75,-y-.63,2.98)),'간절곶등대',lambda i:((i-2)*.36,0,0),.27,t=.13); porthole(g,T((-2.3,-y,6.6)),.42); box(g,(1.4,-y-1.1,.08),(4.2,2.2,.16),0,I['concrete'],.5)
-    # east side: a tall panel of plain bands of colour
-    z=1.6
-    for c,k in colours: g.add([(x+.05,-2.5,z),(x+.05,2.5,z),(x+.05,2.5,z+k),(x+.05,-2.5,z+k)],[[0,1,2,3]],None,I[c],.4); z+=k
-    [box(g,(x+.04,s*2.53,(1.6+z)/2),(.10,.08,z-1.6),0,I['white'],.5) for s in(-1,1)]; [box(g,(x+.04,0,v),(.10,5.1,.08),0,I['white'],.5) for v in(1.6,z)]
-    # wing with its terrace
-    l,e,k=wing; x0,x1=-x-l,-x; y0,y1=-y+.9,-y+.9+e; H.ashlar(g,np.eye(4),x0,x1,y0,y1,-1.,k,m,'concrete'); H.ashlar(g,np.eye(4),x0+.5,x1,y0-1.1,y0,2.75,k-.9,m,'concrete'); box(g,((x0+x1)/2+.25,y0-.55,2.70),(l-.5,1.2,.16),0,I['limewash'],.4)
-    P=[(x0+.6,y0-1.),(x1-.1,y0-1.)]; [box(g,((P[0][0]+P[1][0])/2,P[0][1],k-.9+z),(P[1][0]-P[0][0],.05,.05),0,I['white'],.5) for z in(.45,.9)]; [box(g,(a,P[0][1],k-.45),(.05,.05,.9),0,I['white'],.5) for a in np.linspace(P[0][0],P[1][0],13)]
-    [pane(g,T((0,y0,0)),a,.95,2.3,1.35,3) for a in np.linspace(x0+2.2,x1-2.,5)]; [pane(g,T((0,y0,0)),a,3.35,2.3,1.5,3) for a in np.linspace(x0+2.2,x1-2.,5)]; W=T((0,y1,0),rz=np.pi); [pane(g,W,-a,z,1.7,1.2,2) for z in(1.,3.5) for a in np.linspace(x0+2.,x1-2.,6)]; W=T((x0,0,0),rz=-np.pi/2); [pane(g,W,-v,z,1.8,1.3,2) for z in(1.,3.4) for v in(y0+2.2,y1-2.2)]
-    [box(g,((x0+x1)/2,v,k+.10),(l,.30,.24),0,I['limewash'],.5) for v in(y0+.1,y1-.1)]; box(g,(x0+.1,(y0+y1)/2,k+.10),(.30,e,.24),0,I['limewash'],.5); [lathe(g,[(.03,k),(.02,k+r)],5,I['steel'],c=(a,b,0)) for a,b,r in((x0+3,y0+3,4.6),(x0+4.4,y0+5,5.4),(x0+6,y0+3.6,4.2),(x0+7.4,y0+5.2,3.4))]; box(g,(x0+11.5,y0+4.6,k+.7),(3.2,2.6,1.4),0,I['limewash'],.4); return S,None,[]
+    R_,b0,t0,zt=x-.22,x-2.55,x-.85,h-.75; f=-y-.02; g.add([(a,f,b) for a,b in((b0,0),(R_,0),(R_,2.75),(b0,2.75))],[[0,1,2,3]],None,I['glass'],.45); g.add([(a,f,b) for a,b in((b0,2.75),(R_,2.75),(R_,zt),(t0,zt))],[[0,1,2,3]],None,I['curtainglass'],.55)
+    for t in np.linspace(0,1,8): a=b0+(t0-b0)*t; z=2.75+(zt-2.75)*t; box(g,((a+R_)/2,f-.03,z),(R_-a,.08,.06),0,I['white'],.5)
+    for p,q in(((b0,0),(b0,2.75)),((b0,2.75),(t0,zt)),((R_,0),(R_,zt)),((b0+.8,0),(b0+.8,2.3)),((b0+1.6,0),(b0+1.6,2.3))): rod(g,(p[0],f-.03,p[1]),(q[0],f-.03,q[1]),.06,'white',4)
+    box(g,(b0+.8,f-.03,2.3),(1.6,.08,.07),0,I['white'],.5); c=(b0+R_)/2; box(g,(c,f-.28,2.95),(2.75,.56,.52),0,I['navy'],.5); write(g,T((c,f-.57,2.97)),'간절곶등대',lambda i:((i-2)*.36,0,0),.27,t=.13); porthole(g,T((x-3.3,-y,6.9)),.42); box(g,(c,f-1.1,.08),(3.,2.2,.16),0,I['concrete'],.5)
+    # side: a tall painted panel, a red sun over bands of sea and field
+    n=1.35; z0,z1=1.1,h-.95; zs=z0+(z1-z0)*.60; X=x+.05; strip=lambda a,b,c: g.add([(X,-n,a),(X,n,a),(X,n,b),(X,-n,b)],[[0,1,2,3]],None,I[c],.45); E=[0,.10,.16,.24,.30,.37,.42,.50,.58,.66,.74,.82,.90,1.]
+    for a,b,c in zip(E,E[1:],('patina','copper','slateblue','limewash','slateblue','copper','stucco','ochrepanel','stucco','ochrepanel','sheetgrey','ochrepanel','sheetgrey')): strip(z0+(z1-z0)*a,z0+(z1-z0)*b,c)
+    a=np.linspace(0,2*np.pi,25)[:-1]; g.add(np.c_[np.full(24,X+.02),np.cos(a)*.88,zs+np.sin(a)*.88],[list(range(24))],None,I['orangered'],.55); [box(g,(x+.04,s*(n+.03),(z0+z1)/2),(.10,.08,z1-z0),0,I['white'],.5) for s in(-1,1)]; [box(g,(x+.04,0,v),(.10,2*n+.1,.08),0,I['white'],.5) for v in(z0,z1)]
+    # wing with its terrace; it stands in front of the block up to the entrance
+    l,e,k=wing; x1=b0-.35; x0=x1-l; y1=y; y0=y1-e; H.ashlar(g,np.eye(4),x0,x1,y0,y1,-1.,k-.9,m,'concrete'); H.ashlar(g,np.eye(4),x0,-x,y0+2.6,y1,k-.9,k+1.1,m,'concrete'); H.ashlar(g,np.eye(4),x0-.3,x1+.3,y0-.7,y0,2.75,k-.5,m,'concrete'); box(g,((x0+x1)/2,y0-.35,2.70),(l+.6,.8,.14),0,I['limewash'],.4); box(g,((x0+x1)/2,y0-.35,k-.46),(l+.6,.9,.10),0,I['limewash'],.5)
+    P=[(x0-.2,y0-.6),(x1+.2,y0-.6),(x1+.2,-y-.2)]
+    for (a,b),(a1,b1) in zip(P,P[1:]):
+        L=np.hypot(a1-a,b1-b); W=T(((a+a1)/2,(b+b1)/2,k-.42),rz=np.arctan2(b1-b,a1-a)); [box(g,(0,0,z),(L,.05,.05),0,I['zincsteel'],.5,T=W) for z in(.5,.95)]; [box(g,(u,0,.47),(.05,.05,.95),0,I['zincsteel'],.5,T=W) for u in np.linspace(-L/2,L/2,max(2,int(L/1.3)+1))]
+    [pane(g,T((0,y0,0)),a,.95,2.3,1.35,3) for a in np.linspace(x0+2.2,x1-2.,5)]; [pane(g,T((0,y0+2.6,0)),a,k-.5,2.0,1.1,3) for a in np.linspace(x0+2.2,-x-1.8,4)]; W=T((0,y1,0),rz=np.pi); [pane(g,W,-a,z,1.5,1.1,2) for z in(1.,3.9) for a in np.linspace(x0+2.,-x-1.6,5)]; W=T((x0,0,0),rz=-np.pi/2); [pane(g,W,-v,1.,1.8,1.3,2) for v in(y0+1.8,y1-1.8)]
+    [box(g,((x0-x)/2,v,k+1.18),(-x-x0,.30,.20),0,I['limewash'],.5) for v in(y0+2.7,y1-.1)]; box(g,(x0+.1,(y0+2.6+y1)/2,k+1.18),(.30,e-2.6,.20),0,I['limewash'],.5); [lathe(g,[(.03,k+1),(.02,k+1+r)],5,I['steel'],c=(a,b,0)) for a,b,r in((x0+2,y0+4,4.2),(x0+3.4,y0+5,5.0),(x0+5,y0+4.,3.8),(x0+6.4,y0+5.2,3.0))]; return S,None,[]
+
 def lensroom(turn=0.):
     """lantern of the older lighthouse, kept as a lookout: a white dome with a ball vent over a glazed drum, on an eight-sided room with a railed platform and a flight of steps"""
     S=H.Scene(); g=S.g('b'); e=np.pi/8; lathe(g,[(flat(1.95),-.6),(flat(1.95),2.25)],8,I['limewash'],rot=e,smooth=False,rnd=.5); sides(g,octo(flat(2.62)),2.25,2.55,'white','concrete',.6); g.add(np.c_[octo(flat(2.62)),np.full(8,2.25)],[list(range(8))[::-1]],None,I['white'],.3); q=octo(flat(2.52)); box(g,(.4,-1.99,1.0),(.9,.08,1.9),0,I['limewash'],.25)

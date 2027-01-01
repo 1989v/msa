@@ -43,9 +43,9 @@ W('gg-post','간절곶 소망우체통','postbox',M,TM,z=H(*M)+.09); APRON=fr([(
 eS=off(6.0,sN((41,8)),sN((22,-30)),4.); PLZ=np.r_[eS,[[34,-33],[44,-35],[52,-41],[58,-47],[64.5,-47.5],[67.5,-44],[70,-37.5],[66,-31],[60,-27],[60,-14],[58.4,-1],[56.4,1.4],[50.6,3.6]]]; W('gg-flags','','flagpaving',(50,-20),z=0.,r=36,args=dict(rings=[r2(PLZ-[50,-20])],holes=[r2(q_-np.array([50,-20])) for q_ in(np.array(Polygon(APRON).buffer(.35).exterior.coords[:-1]),np.array(band(4.6,7.4,sN((41,12)),sN((22,-34))),float))],ground=ground(PLZ,(50,-20))))
 NS=np.array([68.6,-40.6]); W('gg-stone','간절곶 표석','capestone',NS,150,z=H(*NS)-.02)
 # arch and stairs up the bank
-TOP=np.array([19.2,6.8]); FT=np.array([29.0,12.3]); th=np.degrees(np.arctan2(*(FT-TOP)[::-1])); zt=H(*TOP)+.45; zb=H(*(TOP+(FT-TOP)*1.0))+.05; ln=float(np.hypot(*(FT-TOP))); print('stairs',round(zt-zb,2),round(ln,2)); W('gg-arch','','ringarch',TOP-(FT-TOP)/ln*.1,th,z=zt); W('gg-stairs','','deckstairs',TOP,th,z=zt,args=dict(w=3.5,run=round(ln-2.2,2),rise=round(zt-zb,2),land=2.2))
+TOP=np.array([18.1,8.4]); FT=np.array([27.7,14.1]); th=np.degrees(np.arctan2(*(FT-TOP)[::-1])); zt=H(*TOP)+.45; zb=H(*(TOP+(FT-TOP)*1.0))+.05; ln=float(np.hypot(*(FT-TOP))); print('stairs',round(zt-zb,2),round(ln,2)); W('gg-arch','','ringarch',TOP-(FT-TOP)/ln*.1,th,z=zt); W('gg-stairs','','deckstairs',TOP,th,z=zt,args=dict(w=3.5,run=round(ln-2.2,2),rise=round(zt-zb,2),land=2.2))
 # on the hill
-W('gg-hall','간절곶등대 전시관','lighthall',(-7.7,5.26),-107,z=H(-8,5)); W('gg-lens','','lensroom',(-27,-38),165,z=H(-27,-38)); W('gg-radar','','radartower',(-45,-47),-90,z=H(-45,-47)); W('gg-mast','','ringmast',(-35,11.3),-90,z=H(-35,11.3)); DH=np.array([19.6,24.4]); W('gg-drum','','drumhall',DH,-4,z=15.25-Z0)
+W('gg-hall','간절곶등대 전시관','lighthall',(-7.02,2.34),-107,z=H(-7,2)); W('gg-lens','','lensroom',(-24,-39.6),165,z=H(-24,-39.6)); W('gg-radar','','radartower',(-45,-47),-90,z=H(-45,-47),args=dict(h=round(24.3-H(-45,-47),1))); W('gg-mast','','ringmast',(-35,11.3),-90,z=H(-35,11.3)); DH=np.array([19.6,24.4]); W('gg-drum','','drumhall',DH,-4,z=15.25-Z0)
 ST=np.array([53.2,9.2]); W('gg-mound','','stonemound',ST,150,z=H(*ST)-.05); W('gg-stele','','dragonstele',ST,-120,z=H(*ST)+.62)
 ring=lambda c,r,n,j=.12:[(c[0]+np.cos(t)*r*(1+rg.normal()*j),c[1]+np.sin(t)*r*(1+rg.normal()*j)) for t in np.arange(n)/n*2*np.pi]
 def rocks(id,at,seed,r=None,MK='crags'): A=np.array([q[:2] for q in at]); c=np.round(A.mean(0)); W(id,'',MK,c,z=0.,r=r or float(np.ceil(np.hypot(*(A-c).T).max()+3)),args=dict(stones=[[round(x-c[0],2),round(y-c[1],2),round(H(x,y)-.12+dz,2),round(w,2),round(d,2),round(h,2),round(t,0)] for x,y,w,d,h,t,dz in at],seed=seed))
@@ -56,7 +56,7 @@ for v in np.arange(s1,s0,1.55):
     p=off(-4.9,v,v+.05)[0]
     if np.hypot(*(p-FT))<2.6 or p[1]>15.4: continue
     foot.append((p[0]+rg.normal()*.25,p[1]+rg.normal()*.25,U(1.2,2.3),U(1.0,1.6),U(.7,1.35),U(0,360),0))
-rocks('gg-foot',foot,5); rocks('gg-foot2',[(26.6,15.6,1.7,1.3,1.2,20,0),(24.8,13.6,1.9,1.5,1.3,60,.1),(23.2,11.6,1.5,1.2,1.0,100,.1),(30.6,8.6,1.6,1.2,1.0,30,0),(26.4,7.6,1.5,1.2,.9,10,.1)],6)
+rocks('gg-foot',foot,5); rocks('gg-foot2',[(25.4,17.4,1.7,1.3,1.2,20,0),(23.6,15.4,1.9,1.5,1.3,60,.1),(22.,13.4,1.5,1.2,1.0,100,.1),(29.4,10.4,1.6,1.2,1.0,30,0),(25.2,9.4,1.5,1.2,.9,10,.1)],6)
 BIG=[(75.2,-30.4,3.6,2.8,3.3,20,-.3),(72.4,-28.2,2.8,2.4,2.6,75,-.2),(77.8,-32.6,3.2,2.6,2.4,130,-.3),(73.8,-33.2,2.2,1.8,1.3,40,-.1),(80.6,-29.4,4.4,3.2,3.0,10,-.4),(84.2,-31.6,4.8,3.6,3.2,60,-.4),(83.,-26.6,3.6,3.,2.4,110,-.4),(88.,-28.6,5.2,3.8,3.6,25,-.5),(87.4,-34.4,4.4,3.4,2.8,80,-.5),(92.4,-31.2,5.2,4.2,3.6,140,-.5),(92.,-25.4,4.2,3.4,2.8,15,-.5),(97.2,-28.4,5.4,4.2,3.4,70,-.5),(97.,-34.6,4.6,3.8,2.8,20,-.4),(102.4,-31.4,5.6,4.6,3.,110,-.5),(102.,-25.,4.4,3.6,2.4,45,-.4),(108.,-28.4,5.4,4.4,2.8,10,-.4),(80.,-23.8,2.6,2.2,1.6,50,-.2),(76.4,-24.4,2.0,1.7,1.2,90,-.2),(69.4,-24.6,1.6,1.3,.9,35,-.1)]
 rocks('gg-ridge',BIG,7); rocks('gg-shore',[(U(95,113),U(-22,40),U(1.6,3.6),U(1.4,2.8),U(1.,2.3),U(0,360),-.3) for _ in range(34)],8)
 # fences
@@ -65,7 +65,7 @@ par=lambda q,d:np.array(LineString(q).parallel_offset(abs(d),'left' if d>0 else 
 L('gg-rope2','ropefence',[near(par(PA[:-1],1.75),PB,1.6),near(par(PA[1:-1],-1.75),PB,1.6),near(par(PB[1:-1],1.6),PC,1.6),near(par(PB[1:-1],-1.6),PC,1.6),near(par(PC[2:],1.6),PB,1.6),near(par(PC[2:],-1.6),PB,1.6)],h=.72,ropes=[.60],every=2.2)
 rocks('gg-edge',[(x+rg.normal()*.10,y+rg.normal()*.10,U(.5,.95),U(.32,.5),U(.12,.24),U(0,360),0) for x,y in par(PB[2:-3],-2.05).tolist() for _ in(0,)],9)
 L('gg-rail','railfence',[smooth([[74.6,-36.2],[74.8,-42],[72,-47.6],[66,-50.4],[57,-50],[48,-45.4],[39,-40]],1,2.2)])
-FS=smooth([[13.,-3.4],[9,-13.2],[2,-23.7],[-6,-36.],[-11.5,-42.4],[-20,-44.],[-32,-40.],[-46,-34.2],[-60,-29.5]],1); L('gg-white','barsfence',[FS]); L('gg-coast','railfence',[off(9.0,sN((-68,250)),sN((50,104)),3.).tolist()],h=1.05)
+FS=smooth([[13.,-3.4],[9,-13.2],[2,-23.7],[-6,-36.],[-11.5,-43.],[-19,-46.],[-31,-41.6],[-46,-35.],[-60,-29.5]],1); L('gg-white','barsfence',[FS]); L('gg-coast','railfence',[off(9.0,sN((-68,250)),sN((50,104)),3.).tolist()],h=1.05)
 # along the road
 hd=lambda v:float(np.degrees(np.arctan2(*(off(0,v+1,v+1.05)[0]-off(0,v-1,v-.95)[0])[::-1]))); at=lambda ss,d,k=0.:[[*(round(float(t),2) for t in off(d,v,v+.05)[0]),round(H(*off(d,v,v+.05)[0]),2),round(hd(v)+k,1)] for v in ss]
 def group(id,make,A,**k): B=np.array([q[:2] for q in A]); c=np.round(B.mean(0)); W(id,'',make,c,z=0.,r=float(np.ceil(np.hypot(*(B-c).T).max()+4)),args=dict(at=[[round(q[0]-c[0],2),round(q[1]-c[1],2),*q[2:]] for q in A],**k))
@@ -78,7 +78,7 @@ W('gg-mole','','breakwater',(66.,404.),-90,z=-Z0,r=60,args=dict(line=r2(smooth(n
 W('gg-mill','','whitemill',(-122.,330.),0,z=H(-122,330)); 
 # garden pines
 def pines(id,at): c=np.round(np.mean([p[:2] for p in at],0)); W(id,'','windpines',c,z=0.,r=float(np.ceil(max(np.hypot(p[0]-c[0],p[1]-c[1]) for p in at)+6)),args=dict(at=[[round(p[0]-c[0],2),round(p[1]-c[1],2),round(H(*p[:2]),2),round(float(p[2])),round(float(p[3]),2)] for p in at]))
-pines('gg-pines',[(-15.5,-18.5,35,6.4),(-37,-3.6,120,6.6),(-45,-15.6,200,5.8),(-53,-5,280,6.8),(-24.5,-25.,75,5.6),(-6.6,-29.2,150,4.2),(-41,11,10,6.6),(-51,17,160,6.2),(-34,20,90,5.6)])
+GP=[(-16.,-17.5,35,1.3,3),(-21.5,-28.,75,1.05,2),(-6.6,-29.2,150,.92,3),(-37,-3.6,120,1.3,3),(-45,-15.6,200,1.2,0),(-53,-5,280,1.35,3),(-41,13,10,1.3,0),(-51,17,160,1.25,3),(-34,21,90,1.15,1)]; c=(-32,-4); W('gg-pines','','gardenpines',c,z=0.,r=38,args=dict(at=[[round(x-c[0],2),round(y-c[1],2),round(H(x,y),2),t,k,v] for x,y,t,k,v in GP]))
 def grove(ring,n,gap,seed):
     g=np.random.default_rng(seed); A_=Polygon(ring); x0,y0,x1,y1=A_.bounds; Q=[]
     for _ in range(6000):
@@ -86,7 +86,7 @@ def grove(ring,n,gap,seed):
         if len(Q)<n and A_.contains(Point(p)) and all(np.hypot(p[0]-q[0],p[1]-q[1])>gap for q in Q) and min(LineString(np.array(v['line'],float).reshape(-1,2)*[1,-1]).distance(Point(p)) for v in SS['paths'])>5: Q.append((*p,g.uniform(0,360),g.uniform(6.2,8.8)))
     return Q
 pines('gg-grove1',grove([[-142,322],[-160,300],[-190,318],[-208,322],[-196,378],[-158,404],[-154,380],[-152,350]],46,3.7,1)); pines('gg-grove2',grove([[-146,-34],[-98,-30],[-38,-53],[-40,-68],[-78,-100],[-122,-98]],64,4.0,2)); pines('gg-grove3',grove([[-112,46],[-78,62],[-72,110],[-92,150],[-118,176],[-142,150],[-138,90]],62,4.0,3))
-hedges=[dict(line=r2(q),w=w,h=h) for q,w,h in(*[(np.array([p-[.3,.1],p+[.3,.1]]),1.5,1.25) for p in par(FS[3:],1.5)[::4]],([[10.5,-1.],[13.,2.5],[15.6,4.6]],1.3,.9),([[-5,-9.4],[-9,-10.6]],1.4,1.0),([[14.,10.6],[12.,15.],[9.4,20.]],2.2,1.5),([[8,13.],[4,18],[-4,20]],2.,1.4))]
+hedges=[dict(line=r2(q),w=w,h=h) for q,w,h in(*[(np.array([p-[.3,.1],p+[.3,.1]]),1.5,1.25) for p in par(FS[3:],1.5)[::4]],([[14.2,-.8],[15.6,2.2]],1.5,1.1),([[14.,10.6],[12.,15.],[9.4,20.]],2.2,1.5),([[8,13.],[4,18],[-4,20]],2.,1.4))]
 # sea: rock on both sides of the drawn coastline, with a ragged edge
 from shapely.ops import linemerge
 C=linemerge([LineString(l['line']) for l in EX['lines'] if l['kind']=='coastline']); sq=Polygon([(-440,-440),(440,-440),(440,440),(-440,440)]); C=C.intersection(sq); C=max(getattr(C,'geoms',[C]),key=lambda l:l.length); sc=lambda p:C.project(Point(p))
@@ -102,7 +102,7 @@ R=dict(name='간절곶',origin=dict(lat=o['lat'],lon=o['lon']),zones=[r2(Point(L
 json.dump(R,open('regions/ganjeolgot.json','w'),ensure_ascii=False,indent=None); print(len(PINS),'pins',len(works),'works',len(json.dumps(R))//1000,'KB')
 circ=lambda c,r,n=40:r2([(c[0]+np.cos(t)*r,c[1]+np.sin(t)*r) for t in np.arange(n)/n*2*np.pi]); CP=(-137.,376.)
 gr_=land_.buffer(-4.5).simplify(.6); gr_=max(getattr(gr_,'geoms',[gr_]),key=lambda v:v.area); grass=[r2(gr_.exterior.coords[:-1])]
-YARD=[[-16.4,-.2],[-6.6,-3.2],[-6.4,-9.6],[4.6,-10.4],[7.2,-2.],[17.6,4.2],[20.6,5.2],[18.4,9.2],[15.4,7.6],[5.2,2.6],[-2.6,2.6],[-4.6,.3],[-15.4,3.6]]
+YARD=[[-16.4,-.2],[-6.6,-3.2],[-6.4,-9.6],[4.6,-10.4],[7.2,-2.],[16.4,5.8],[19.5,6.8],[17.3,10.8],[14.3,9.2],[5.2,2.6],[-2.6,2.6],[-4.6,.3],[-15.4,3.6]]
 beds=[dict(ring=r2(YARD),mat='greypaver',up=.07,sharp=1),dict(ring=band(3.0,5.6,sN((-68,252)),sN((12,-50))),mat='redasphalt',up=.06,sharp=1),dict(ring=band(-3.0,-4.3,sN((44,34)),sN((14,-46))),mat='redasphalt',up=.06,sharp=1),dict(ring=r2(APRON),mat='redasphalt',up=.10,sharp=1),dict(ring=BED,mat='duff',up=.11),dict(ring=band(-.07,.07,sN((-70,258)),sN((11,-50))),mat='yellow',up=.045,sharp=1),dict(ring=r2(Polygon(PLZ).buffer(.3).union(Polygon(band(5.3,7.,sN((41,8)),sN((22,-30)))).buffer(0)).buffer(.05).exterior.coords[:-1]),mat='soil',up=.06),dict(ring=[[24.2,16.4],[33.6,15.4],[36.6,18.6],[38.2,31.6],[24.2,32.6]],mat='greypaver',up=.09,sharp=1),dict(ring=circ(CP,12.4),mat='blockpaver',up=.09,sharp=1),dict(ring=circ(CP,4.6),mat='greypaver',up=.13,sharp=1),*[dict(ring=r2([(CP[0]+np.cos(a)*r_+np.cos(a+np.pi/2)*w_,CP[1]+np.sin(a)*r_+np.sin(a+np.pi/2)*w_) for r_,w_ in((6.,0),(7.2,1.25),(8.8,1.75),(10.2,1.25),(11.2,0),(10.2,-1.25),(8.8,-1.75),(7.2,-1.25))]),mat='redpaver',up=.13,sharp=1) for a in np.arange(8)*np.pi/4+.2],dict(ring=circ((-122.,330.),4.2),mat='greypaver',up=.09,sharp=1)]
 FW=[np.array(q_['line'],float).reshape(-1,2)*[1,-1] for q_ in SS['paths'] if q_['kind']=='footway']; trails=[*[dict(line=r2(smooth(q_,1,1.5)),w=3.0,mat='blockpaver',up=.075) for q_ in FW if len(q_)<13],dict(line=r2(PA),w=2.8,mat='greygravel',up=.06),dict(line=r2(PB),w=2.5,mat='greygravel',up=.055),dict(line=r2(PC),w=2.5,mat='greygravel',up=.05),dict(line=r2(par(FS,-2.2)),w=1.7,mat='redpaver',up=.08)]
 s=dict(main='ganjeolgot-light',view=[84.,29.,3.2, 36.,-7.,4.5],coast=True,hill=True,infill=False,towers=False,low=True,low_suburbs=True,grass=grass,clear=[[20,0,72],[-27,-36,20],[62,425,60]],pine=.92,trees=5200,reefs=dict(cell=1.45,mat='searock'),scrub=[[r2([[90,-18],[100,-10],[106,20],[98,55],[90,95],[76,128],[71,112],[84,64],[90,20],[86,-6]]),420,.22,'broadleaved',2.0]],beds=beds,trails=trails)
