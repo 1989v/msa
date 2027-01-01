@@ -35,7 +35,7 @@ MATS+=['parkglass','parkdeep','parkdark','parktall','waveglass','waveband','park
 MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen','gatered','slatetile','glazegold','redtile','orangetile','amberwood','greenroof','redrender','orangerender','pinkrender','ochrerender','creamrender','greyrender']
 MATS+=['streamgrass','streampaver','streamband','pinkpath','peachpanel','brownpanel','streamwall','steelglass']
-MATS+=['scarp','wildwood']
+MATS+=['scarp','wildwood','rainbronze','streamstone']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
