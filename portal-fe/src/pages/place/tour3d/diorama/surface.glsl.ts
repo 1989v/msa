@@ -230,8 +230,8 @@ vec3 dColor(vec3 N){
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }
   if(kd==23) return ground(N,n0,n1,n2);
-  if(kd==24&&vB.y>19.5){ // bamboo: a pale ring over a dark line at every joint of the culm, a bloom of wax below it. Green and living, or the dry poles of a fence
-    bool dry=vB.y>20.5; float gap=.27+.07*fract(r*5.7), z=vQ.y/gap+r*3., px=fwidth(vQ.y), f=fract(z)*gap, n=1.-R01(px,.012,.07), a=texture(uNz,vec2(vQ.x*2.1+r*5.,vQ.y*.07)).x, b=texture(uNz,vec2(vQ.x*7.+r*3.,vQ.y*.9)).y;
+  if(kd==24&&vB.y>22.5){ // bamboo: a pale ring over a dark line at every joint of the culm, a bloom of wax below it. Green and living, or the dry poles of a fence
+    bool dry=vB.y>23.5; float gap=.27+.07*fract(r*5.7), z=vQ.y/gap+r*3., px=fwidth(vQ.y), f=fract(z)*gap, n=1.-R01(px,.012,.07), a=texture(uNz,vec2(vQ.x*2.1+r*5.,vQ.y*.07)).x, b=texture(uNz,vec2(vQ.x*7.+r*3.,vQ.y*.9)).y;
     if(dry) c*=mix(.72,1.14,r)*(.82+.36*a); else { c=mix(c*mix(.62,1.06,fract(r*3.1)),L(vec3(168.,160.,78.)),R01(fract(r*7.3),.90,.99)*.70); c=mix(c,L(vec3(150.,158.,136.)),R01(a,.50,.78)*.45); c*=.84+.30*b; }
     float ring=smoothstep(.000,.004,f)*(1.-smoothstep(.009,.014,f)), line=1.-smoothstep(.0,.006,min(f,gap-f)); c=mix(c,dry?L(vec3(214.,190.,140.)):L(vec3(178.,178.,146.)),ring*.75*n); c*=1.-.62*line*n; if(!dry) c=mix(c,L(vec3(186.,194.,180.)),(1.-smoothstep(.0,.055,gap-f))*.42*n); gH=(ring*.004-line*.003)*n; gHs=1.; gRough=dry?.55:.42; return c; }
   if(kd==24&&vB.y>21.5) return breaker(c,vQ,n1,n2);
@@ -308,7 +308,7 @@ vec3 dColor(vec3 N){
     vec2 u=vQ.yx; float n=1.-R01(max(fwidth(u.x),fwidth(u.y)),.02,.22); vec4 k=texture(uNz,u*vec2(.31,.17)+r*7.), f=texture(uNz,vec2(u.x*.74+k.y*.10,u.y*.105)+r*3.), g=texture(uNz,vec2(u.x*1.9+k.z*.12,u.y*.34)); float cr=smoothstep(.34,.52,f.y*.62+g.z*.38);
     bool wet=vB.y>.5; c=mix(c,L(wet?vec3(122.,111.,92.):vec3(188.,179.,160.)),R01(k.x,.46,.70)*(wet?.55:.75)); c=mix(c,L(wet?vec3(50.,40.,31.):vec3(94.,84.,72.)),R01(k.w,wet?.44:.52,.78)*(wet?.8:.6)); c*=mix(.80,mix(.36,1.08,cr)*(.72+.56*n2.z),n);
     float mo=R01(k.z*.55+n1.y*.45,.44,.62)*clamp(.62+.75*N.z,0.,1.); c=mix(c,mix(L(vec3(62.,78.,34.)),L(vec3(116.,126.,66.)),n2.x)*(wet?.55:1.),mo*(wet?.40:.72)); gH=(cr*.034+n2.z*.010)*n; gHs=1.; gRough=.95; return c; }
-  if(kd==36&&vB.y>7.5){ // spray of bamboo: narrow pointed blades that lean forward from a thin twig
+  if(kd==36&&vB.y>8.5){ // spray of bamboo: narrow pointed blades that lean forward from a thin twig
     vec2 q=vec2(vQ.x,(vQ.y-.5)*.84+.10*(vQ.x-.4)*(vQ.x-.4)*(r>.5?1.:-1.)); float px=max(fwidth(vQ.x),fwidth(vQ.y)*.84), sh=-1., rib=0., n=floor(q.x*6.5);
     for(int j=0;j<8;j++){ float id=n-float(j/2), k=float(j-2*(j/2)); if(id<-.5||id>5.5) continue; vec2 e=vec2(h1(vec2(id+k*31.,floor(r*53.))),h1(vec2(id*3.+k*17.,floor(r*53.)+7.))); if(e.x<.16) continue; float an=(k<.5?1.:-1.)*(.16+.80*e.y), l=.22+.17*e.x, c_=cos(an), s_=sin(an); vec2 d=q-vec2((id+e.y*.8)/6.5,0.); d=vec2(d.x*c_+d.y*s_,d.y*c_-d.x*s_); float t=d.x/l; if(t<0.||t>1.) continue; float w=.052*l*6.5*.42*sqrt(t)*(1.-t)*1.9+px*.30, b=abs(d.y-.05*t*t*(k-.5)); if(b<w&&e.x>sh){ sh=e.x; rib=b/w; } }
     bool twig=abs(q.y)<.005&&q.x<.92; if(sh<0.&&!twig) discard;
@@ -363,7 +363,7 @@ vec3 dColor(vec3 N){
         bool st=v>0.?abs(fan)<2.5&&v<end&&(fw<(.30+.34*nib)*sqrt(max(1.-v/end,0.))+.06||px>.0035):abs(f)<.0026+px*.35; if(y<t&&st){ z=1.; k=v>0.?mix(pl*.74,pl*1.06,R01(nib,.3,.7))*mix(.80,1.04,e2)*mix(.82,1.,v):hi*.86; } } }
     float top=.56+.36*(texture(uNz,vec2((x+s)*.63,.11)).x-.35)+.20*(h1(vec2(floor((x+s)*11.),3.))-.5); vec3 kf=mix(mix(lo,hi,.45),hi,smoothstep(.0,.5,y))*(.80+.40*texture(uNz,vec2((x+s)*1.7,y*.5)).y); kf=mix(kf,pl,smoothstep(.45,.9,y+.2*(h1(vec2(floor((x+s)*11.),5.))-.5))*(uSeason<.5?.18:uSeason<1.5?.16:.42)); if(h1(gl_FragCoord.xy*.37+s)<far){ z=step(y,top+.10); k=kf; }
     if(z<.5) discard; gN=normalize(vec3((r-.5)*.30,(fract(r*9.1)-.5)*.30,1.)); gRough=1.; return k*mix(.90,1.08,r)*(uSeason>1.5&&uSeason<2.5?.44:.50); }
-  if(kd==37&&vB.y>1.5){ // dead bamboo leaves, long and pale, lying every way over the soil. vQ.y: how much of the ground they cover
+  if(kd==37&&vB.y>2.5){ // dead bamboo leaves, long and pale, lying every way over the soil. vQ.y: how much of the ground they cover
     float px=max(fwidth(vP.x),fwidth(vP.y)), nr=1.-R01(px,.016,.12), best=-1., tone=.5; for(int j=0;j<4;j++){ float a=float(j)*.83+.3; vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*vP.xy*vec2(7.,7.)+float(j)*3.7, u=vec2(q.x,q.y*5.); u.x+=.5*h1(vec2(floor(u.y),float(j))); vec2 i=floor(u), f=fract(u)-.5; float h=h1(i+float(j)*17.); if(h<.40) continue; float e=abs(f.y)*2.-(1.-4.*f.x*f.x)*.85; if(e<0.&&h>best){ best=h; tone=fract(h*23.)*(1.-.25*abs(f.y)*2.); } }
     vec4 w=texture(uNz,vP.xy*.115), l=texture(uNz,vP.xy*.83); if(R01(l.z*.5+w.y*.5,.28,.72)*.96+.02>vQ.y) discard; c*=mix(1.,best<0.?.36:mix(.62,1.42,tone),nr)*(.84+.32*l.x); c=mix(c,c*vec3(.86,.80,.74),R01(w.z,.42,.66)*.7); gH=max(best,0.)*.012*nr; gHs=1.; gRough=.95; return c; }
   if(kd==37&&vB.y>1.5){ // a clipped hedge: small leaves close together with dark gaps between them
