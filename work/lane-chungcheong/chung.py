@@ -975,14 +975,15 @@ def manch():
     nz=np.random.default_rng(12); lanes=unary_union([LineString(way[k_]).buffer(1.9) for k_ in('1208474993','1208474994','1208475000')]+[Polygon(TW+17.5*np.c_[np.cos(a_:=np.linspace(0,6.283,40)),np.sin(a_)]),Polygon([(-41,50),(12,48),(14,70),(-38,70)])]); from shapely.geometry import Point
     knoll=Polygon([(2,-22),(30,-26),(66,-14),(86,6),(98,30),(104,56),(98,84),(84,106),(58,116),(34,112),(20,98),(8,84),(2,66),(6,40),(-2,10)]); shrubs=[]
     wide=knoll.union(Polygon([(66,-10),(104,6),(136,40),(146,130),(84,130),(58,116)])); sight=lambda p:(lambda d:np.linalg.norm(d)>20 and -6<np.degrees(np.arctan2(d[1],d[0]))<36)(p-[6.,13.]); n_try=0
-    while len(shrubs)<620 and n_try<60000:
+    while len(shrubs)<1250 and n_try<90000:
         n_try+=1; p=nz.uniform((-5,-28),(147,131)); low_=bool(sight(p)); own=not knoll.contains(Point(p)); k_=float(nz.uniform(.26,.42) if low_ and p[0]<100 else nz.uniform(.40,.62) if low_ else nz.uniform(.42,.74))
-        if not wide.contains(Point(p)) or lanes.distance(Point(p))<.2 or np.hypot(*(p-[6,13]))<12 or np.hypot(*(p-TW))<18+k_*4 or h0(*p)<-60 or any(np.hypot(*(p-o[:2]))<2.0+2.6*(k_+o[3])*.5 for o in shrubs): continue
+        if not wide.contains(Point(p)) or lanes.distance(Point(p))<.2 or np.hypot(*(p-[6,13]))<12 or np.hypot(*(p-TW))<18+k_*4 or h0(*p)<-60 or any(np.hypot(*(p-o[:2]))<1.1+2.3*(k_+o[3])*.5 for o in shrubs): continue
         shrubs.append([round(float(p[0]),1),round(float(p[1]),1),'broadleaved' if nz.random()<.92 else 'needleleaved',round(k_,2)])
     print('hilltop',len(shrubs),n_try)
     def wander(P_,a1,s=5.): c_=even(np.r_[P_,P_[:1]],1.5)[:-1]; n_=np.roll(c_,-1,0)-np.roll(c_,1,0); n_/=np.linalg.norm(n_,axis=1)[:,None]; w_=gaussian_filter1d(nz.normal(size=len(c_)),s,mode='wrap'); return Polygon(c_+np.c_[n_[:,1],-n_[:,0]]*(w_/w_.std()*a1)[:,None]).buffer(0)
     blob=lambda c,r_:wander(np.array(c)+r_*np.c_[np.cos(a_:=np.linspace(0,6.283,24)[:-1]),np.sin(a_)*.7],r_*.16,2.); cs=[nz.uniform((0,-22),(100,112)) for _ in range(70)]; soil_=unary_union([blob(c,nz.uniform(2.2,6.)) for c in cs if knoll.contains(Point(c))]+[wander(TW+19*np.c_[np.cos(a_:=np.linspace(0,6.283,40)[:-1]),np.sin(a_)],.8)]).intersection(knoll).difference(Polygon([(-41,50),(11,49),(13,69),(-38,69)])); soils=[Polygon(g.exterior) for g in getattr(soil_,'geoms',[soil_]) if g.area>6]; co=lambda g:np.round(np.array(g.exterior.coords)[:-1],1).tolist()
-    beds=[dict(ring=co(g),mat='chipfloor',up=.05,sharp=1,cell=1.5) for g in soils]+[dict(ring=co(g.buffer(1.3).simplify(.25)),mat='litter',strewn=1) for g in soils]
+    under=wander(np.array(wide.buffer(-1.5).exterior.coords)[:-1],.9).difference(Polygon([(-45,46),(13,46),(15,72),(-45,72)])); under=max(getattr(under,'geoms',[under]),key=lambda g:g.area)   # 나무 밑의 낙엽
+    beds=[dict(ring=co(under.simplify(.4)),mat='duff',up=.03,cell=2.6)]+[dict(ring=co(g),mat='chipfloor',up=.05,sharp=1,cell=1.5) for g in soils]+[dict(ring=co(g.buffer(1.3).simplify(.25)),mat='litter',strewn=1) for g in soils]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA))
     for l in L:
         if l['id']=='mancheonha': l.update(make='skywalk_tower',args={},r=36,flat=17,lat=round(LA+TW[1]/111320,7),lon=round(LO+TW[0]/k,7)); l['from']=[S_,*map(float,TW)]
