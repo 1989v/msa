@@ -26,7 +26,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vQ=aU*(vB.x>=0.?vec2(1./512.):k==1.||k==2.||k==20.?vec2(1./128.,1./512.):k==13.?vec2(1./128.,1./64.):k==21.?vec2(1./64.):vec2(1./256.)); }`;
 const fragmentHead = /* glsl */ `
 precision highp sampler2DArray;
-uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep,uTurf; uniform vec4 uShoal[4]; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform samplerCube uAro; uniform vec4 uAroAt; uniform vec3 uSky,uGnd,uHaze;
+uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep,uTurf; uniform vec4 uShoal[4]; uniform vec3 uPond; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform samplerCube uAro; uniform vec4 uAroAt; uniform vec3 uSky,uGnd,uHaze;
 varying vec3 vP; varying vec3 vNw; varying vec2 vQ; flat varying vec4 vA; flat varying vec4 vB; varying vec2 vL;
 ${GRADE}
 #define R01(x,a,b) clamp(((x)-(a))/((b)-(a)),0.,1.)
@@ -133,7 +133,7 @@ vec3 tor(vec3 c,vec3 N,vec4 n1,vec4 n2,float turf,float sea){ // warm granite sp
   if(turf>.5){ float e=N.z+(m.y-.5)*.62+(s.z-.5)*.36+(n1.z-.5)*.22-.25*F.z, on=smoothstep(.80,.90,e)*smoothstep(4.,6.,al); vec3 gr=sward(texture(uNz,vP.xy*.021),texture(uNz,vP.xy*.13+.37),texture(uNz,vP.xy*.9+.11),px*.7)*vec3(.80,.86,.72); c=mix(c,mix(gr*.66,gr,smoothstep(.72,.95,e)),on*.96); gH=mix(gH,n2.z*.05+n1.y*.10,on); }
   return c; }
 vec3 openWater(){ // the sea from above. Where the site says how deep it is: dark blue, with green patches over a shallow bed
-  vec3 c=mix(L(vec3(72.,80.,62.)),L(vec3(34.,60.,62.)),uSea); if(uDeep<-1e8) return c; vec4 a=texture(uNz,vP.xy*.0071+.3), b=texture(uNz,vP.xy*.031+.1), d=texture(uNz,vP.xy*.0017); c=L(vec3(10.,30.,46.))*mix(.80,1.22,R01(d.x*.6+a.y*.4,.35,.65)); float t=0.;
+  vec3 c=mix(L(vec3(72.,80.,62.))*uPond,L(vec3(34.,60.,62.)),uSea); if(uDeep<-1e8) return c; vec4 a=texture(uNz,vP.xy*.0071+.3), b=texture(uNz,vP.xy*.031+.1), d=texture(uNz,vP.xy*.0017); c=L(vec3(10.,30.,46.))*mix(.80,1.22,R01(d.x*.6+a.y*.4,.35,.65)); float t=0.;
   for(int i=0;i<4;i++) if(uShoal[i].z>0.) t=max(t,uShoal[i].w*(1.-smoothstep(.30,1.,length(vP.xy-uShoal[i].xy)/uShoal[i].z))); t*=R01(a.x*.60+b.y*.40+(t-.5)*.20,.38,.62); return mix(c,mix(L(vec3(14.,62.,70.)),L(vec3(30.,86.,82.)),R01(a.w*.6+b.z*.4,.40,.66)),t); }
 // concrete cast against narrow upright boards. w.x metres along the wall, w.y lifts counted from the foot, so that the seams between two lifts lie at the whole numbers
 vec3 boardCast(vec3 c,vec2 w,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r,float up){
