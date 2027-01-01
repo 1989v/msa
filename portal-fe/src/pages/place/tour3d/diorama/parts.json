@@ -544,5 +544,19 @@
   "cg_spring": ["스프링", "", "Spring", "클라스 올든버그와 코셔 판 브뤼헌이 만든 높이 20m의 조형물입니다. 붉은색과 푸른색 띠가 다슬기처럼 감아 올라갑니다.", "A 20-metre sculpture by Claes Oldenburg and Coosje van Bruggen. Red and blue bands wind upward like a marsh snail."],
   "cg_mouth": ["스프링 입구", "", "Mouth of Spring", "조형물 아래쪽의 둥근 입구입니다. 안쪽에 색 띠가 늘어져 있습니다.", "The round opening at the foot of the sculpture, with coloured ribbons hanging inside."],
   "cg_arch": ["아치 보행교", "", "Arched footbridge", "광통교 아래쪽에서 물길을 건너는 작은 다리입니다.", "A small footbridge over the stream below Gwangtonggyo."],
-  "cg_green": ["물가 풀밭", "", "Waterside plants", "갈대와 들풀이 자라는 물가입니다. 여기서부터 물길이 자연스러운 모습으로 바뀝니다.", "Reeds and wild grasses along the bank, where the stream takes on a natural look."]
+  "cg_green": ["물가 풀밭", "", "Waterside plants", "갈대와 들풀이 자라는 물가입니다. 여기서부터 물길이 자연스러운 모습으로 바뀝니다.", "Reeds and wild grasses along the bank, where the stream takes on a natural look."],
+  "bighand": ["항마촉지인", "降魔觸地印", "Earth-touching hand", "오른손을 무릎 아래로 내려 땅을 가리키는 손 모양입니다. 석가모니가 깨달음을 얻은 순간을 나타냅니다.", "The right hand reaches down over the knee towards the ground, the sign of the moment the Buddha reached enlightenment."],
+  "bigface": ["백호", "白毫", "Jewel between the brows", "두 눈썹 사이에 난 흰 털을 나타냅니다. 여기서 빛이 나와 세상을 비춘다고 합니다.", "The jewel stands for a curl of white hair between the brows, said to send light over the world."],
+  "snailhair": ["나발", "螺髮", "Snail-shell curls", "소라 껍데기처럼 말린 부처의 머리카락입니다. 정수리에 솟은 부분은 육계라고 합니다.", "The Buddha's hair, curled tight like small snail shells. The rise on top of the head is called the ushnisha."],
+  "backlight": ["두광", "頭光", "Halo", "부처의 머리에서 나는 빛을 나타냅니다. 불꽃무늬를 뚫어 새겨 뒤쪽 하늘이 비쳐 보입니다.", "The light around the Buddha's head, pierced with a flame pattern so that the sky shows through."],
+  "robehem": ["우견편단", "右肩偏袒", "Robe off the right shoulder", "왼쪽 어깨만 덮고 오른쪽 어깨를 드러낸 옷차림입니다.", "The robe covers the left shoulder only and leaves the right one bare."],
+  "lotusseat": ["앙련", "仰蓮", "Upturned lotus", "꽃잎이 위로 벌어진 연꽃 받침입니다. 아래쪽에 꽃잎이 밑으로 늘어진 부분은 복련이라고 합니다.", "The lotus with its petals open upwards. The one below, with petals hanging down, is called bongnyeon."],
+  "reliefband": ["십육나한상", "十六羅漢像", "Sixteen arhats", "받침의 여덟 면에 두 칸씩, 부처의 제자 열여섯 명을 돋을새김했습니다.", "Sixteen disciples of the Buddha in relief, two panels to each of the eight sides of the base."],
+  "cranecenser": ["향로", "香爐", "Incense burner", "향을 피우는 청동 그릇입니다. 연꽃 모양 몸통 위에 봉황이 앉아 있습니다.", "A bronze vessel for burning incense, with a phoenix on top of its lotus body."],
+  "lanternroom": ["화사석", "火舍石", "Light chamber", "등불을 켜 두는 칸입니다. 여덟 면에 창을 냈습니다.", "The chamber that holds the light, with openings on its eight sides."],
+  "flyingnymph": ["비천상", "飛天像", "Flying apsaras", "하늘을 나는 선녀를 새긴 판입니다. 불상을 두른 난간 벽에 이어집니다.", "Panels of heavenly maidens in flight, set along the low wall around the statue."],
+  "archdeck": ["나무 아치", "木虹橋", "Timber arch", "휘어 붙인 나무 보가 냇물을 한 번에 건넙니다. 옆면은 널빤지로 덮었습니다.", "Laminated timber beams curve across the stream in a single span, clad with upright boards."],
+  "ropecabin": ["케이블카 객차", "索道客車", "Cable car cabin", "소공원과 권금성 사이를 오가는 객차입니다. 둘이 맞은편에서 함께 움직입니다.", "The cabin that runs between the park and Gwongeumseong. Two cabins travel in opposite directions at the same time."],
+  "ropestage": ["케이블카 승강장", "索道乘降場", "Boarding deck", "객차가 들어와 멈추는 곳입니다. 남쪽이 권금성 쪽으로 트여 있습니다.", "Where the cabins come in. It opens southwards, towards Gwongeumseong."],
+  "moonbear": ["반달가슴곰", "半月熊", "Asiatic black bear", "가슴에 흰 반달무늬가 있는 곰입니다. 설악산국립공원을 알리는 조형물입니다.", "The bear with a white crescent on its chest, the emblem of the park entrance."]
 }
