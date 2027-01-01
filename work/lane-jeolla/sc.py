@@ -34,7 +34,7 @@ def hill(id,name,at,ring,XYZ,ways,floors,shore=(),edge=None,cell=1.6,ribs=None,r
     X,Y,Z=XYZ; HILL[id]=(Polygon(ring).buffer(0),sampler(X,Y,Z)); c=np.array(at,float); rr=[]
     for i,(x,y) in enumerate(ring): h=edge if edge is not None else None; on=min((Point(x,y).distance(LineString(s)) for s in shore),default=99)<.9; rr.append([round(x-c[0],2),round(y-c[1],2),round(h if h is not None else (EDGE if on else drawn(x,y)),2)])
     lp=lambda q:[[round(float(x)-c[0],2),round(float(y)-c[1],2)] for x,y in q]
-    args=dict(ring=rr,field=dict(x=round(float(X[0]-c[0]),2),y=round(float(Y[0]-c[1]),2),step=float(X[1]-X[0]),z=((Z+W0)*100).round().astype(int).tolist()),ways=[dict(line=[[round(float(p[0])-c[0],2),round(float(p[1])-c[1],2),round(float(p[2])+W0,2)] for p in l],w=w,soft=s) for l,w,s in ways],floors=[{**f,**({'ring':lp(f['ring'])} if 'ring' in f else {})} for f in floors],cell=cell)
+    args=dict(ring=rr,field=dict(x=round(float(X[0]-c[0]),2),y=round(float(Y[0]-c[1]),2),step=float(X[1]-X[0]),z=((Z+W0)*100).round().astype(int).tolist()),ways=[dict(line=[[round(float(p[0])-c[0],2),round(float(p[1])-c[1],2),round(float(p[2])+W0,2)] for p in l],w=w,soft=s,**({'verge':v[0]} if v else {})) for l,w,s,*v in ways],floors=[{**f,**({'ring':lp(f['ring'])} if 'ring' in f else {})} for f in floors],cell=cell)
     if ribs: args['field']['ribs']=ribs
     put(id,name,'grounds',at,args)
 TILE=(.224,.068); walk=lambda **k:dict(mat='whitewalk',tile=list(TILE),own=True,**k)
@@ -43,7 +43,7 @@ def band(l,a,b):
     A,B=G.inset(l,a),G.inset(l,b); return [*A,*B[::-1]]
 def way(i,l,w,n=1):
     import mounds; L=mounds.Way(l,w/2).long; return [walk(way=i,w=w,**{'from':round(L*k/n,2),'to':round(L*(k+1)/n,2)}) for k in range(n)]
-ring,F_=G.isle(); hill('sc-bonghwa','봉화언덕',(104,40),ring,F_,[(G.P,1.5,2.),(G.Q,1.5,2.)],[*way(0,G.P,1.5,3),*way(1,G.Q,1.5,2),walk(ring=G.SUMMIT)],edge=round(.95+W0,2),cell=1.5)
+ring,F_=G.isle(); hill('sc-bonghwa','봉화언덕',(104,40),ring,F_,[(G.P,1.4,1.3,.05),(G.Q,1.4,1.3,.05)],[*way(0,G.P,1.3,3),*way(1,G.Q,1.3,2),walk(ring=G.SUMMIT)],edge=round(.95+W0,2),cell=1.0)
 sh=G.shore((-50.5,-137.2),(-52.5,87.7)); cut=[p for p in sh if p[1]>-95 or True]; XYZ=G.west()
 TAIL2=[(-38,-103,3.7),(-31,-100.5,2.6),(-22,-97,1.4),(-15,-93,.8)]
 hill('sc-inje','인제언덕 · 난봉언덕',(-20,-20),G.WEST,XYZ,[(G.INJE,2.4,2.),(G.NAN,1.5,1.6),(TAIL2,1.2,1.2)],[walk(ring=band(G.LAKE[1:G.LAKE.index((-20.0,25.9))+1],.42,2.3)),walk(ring=band(G.LAKE[G.LAKE.index((-28.7,40.3)):G.LAKE.index((-52.5,87.7))+1],.42,2.2)),walk(ring=[*G.inset(G.LAKE[G.LAKE.index((-20.0,25.9)):G.LAKE.index((-28.7,40.3))+1],.42),(-30.8,40.4),(-31.8,35.5),(-35.3,30),(-35.3,26),(-32.6,23.3),(-27,22.4),(-19.6,23.6)]),*way(0,G.INJE,2.4,1),walk(ring=G.INJE_TOP),*way(1,G.NAN,1.6),walk(ring=G.circ(-47,61.6,2.5)),*way(2,TAIL2,1.1)],shore=[sh],cell=1.35,ribs=[2.15,.17,2.6+W0,12.4+W0])
@@ -125,7 +125,7 @@ for e_,(x_,y_),r_ in((DZ-.05,A_+(A_-B_)/175*9,15),(DZ-.05,B_+(B_-A_)/175*9,17)):
 # ---- trees the map leaves out
 leaf='broadleaved'
 for x,y in [(20,-120),(28,-112),(36,-118),(30,-132),(42,-128),(50,-134),(22,-142),(34,-144),(46,-145),(14,-136),(56,-124),(40,-110),(58,-136),(26,-151)]: trees.append([x,y,leaf,round(.42+.10*((x*7+y)%3)/2,2),round(on(x,y),2)])
-lot=[[x,y,'lily',q] for x,y,q in((-20,74,9),(-6,84,8),(12,92,8),(32,103,6),(-20,46,6),(-10,34,5),(80,112,8),(140,84,7))]+[[x,y,'nymph',q] for x,y,q in((100,120,9),(114,126,9),(128,130,7),(112,112,6),(20,84,6),(-22,62,5))]
+lot=[[x,y,'lily',q] for x,y,q in((-20,74,9),(-6,84,8),(12,92,8),(32,103,6),(-20,46,6),(-10,34,5),(80,112,8),(140,84,7))]+[[x,y,'nymph',q] for x,y,q in((100,120,9),(114,126,9),(128,130,7),(112,112,6),(20,84,10),(-22,62,7),(8,72,13),(27,76,12),(16,56,11),(42,94,10),(38,64,8),(2,92,7),(-6,58,8))]
 # ---- the gardens round the lake, read by eye from the aerial photograph
 g3=lambda q:[[round(float(x),2),round(float(y),2),round(on(x,y),2)] for x,y in q]
 arcp=lambda c,r,a0,a1,n=14:[(c[0]+r*np.cos(t),c[1]+r*np.sin(t)) for t in np.radians(np.linspace(a0,a1,n))]
@@ -188,4 +188,5 @@ D=dict(name='순천만국가정원',origin=dict(lat=LAT,lon=LON),around=[[LAT,LO
  channels=[dict(ring=[list(p) for p in G.LAKE],top=W0,depth=round(G.SHORE,2)),dict(ring=[list(p) for p in BROOK],top=W0,depth=round(G.SHORE,2),holes=[[list(p) for p in ISLET]])],lotus=lot,slab=[[list(map(float,p)) for p in q] for q in slab],yard=[[list(map(float,p)) for p in q] for q in soil+yard2],extra=extra,halls=halls,lawn=[[list(p) for p in q] for q in lawn],decks=decks,hedges=hedges,trees=trees,skip=SKIP)
 save('순천만국가정원','suncheon',D)
 print(len(pins),'pins',len(works),'works',os.path.getsize('regions/suncheon.json')//1024,'KB')
-json.dump(dict(main='sc-bonghwa',fresh=True,turf=True,river=RV,floors=FLOORS,view=[-100,235,88,45,35,0],mown=True,infill=False,pine=.2,grass=[[60,-20,185]],plant=[{**v,'line':[list(map(float,p)) for p in v['line']]} for v in plant],scrub=[[[list(map(float,p)) for p in q],*o] for q,*o in SCR]),open('sites/tour-1919548.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(main='sc-bonghwa',fresh=True,turf=True,river=RV,floors=FLOORS,view=[-100,235,88,45,35,0],mown=True,infill=False,pine=.2,grass=[[60,-20,185]],plant=[{**v,'line':[list(map(float,p)) for p in v['line']]} for v in plant],scrub=[[[list(map(float,p)) for p in q],*o] for q,*o in SCR]),open('sites/tour-1919548.json','w'),ensure_ascii=False,separators=(',',':'))
+d_=json.load(open('sites/tour-1919548.json')); open('sites/tour-1919548.json','w').write('{\n'+',\n'.join('  '+json.dumps(k)+': '+json.dumps(v,ensure_ascii=False) for k,v in d_.items())+'\n}\n')
