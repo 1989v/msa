@@ -18,7 +18,9 @@ def culm(m,R,h,lean,bend,r0=.037,k=6,rings=9,low=.40,twigs=15,size=.66,at=(0,0),
     if stem: a=np.arange(k+1)/k*2*np.pi; grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
     for i in range(twigs):
         t=low+(.985-low)*((i+.5)/twigs)**.86; b=(i*2.399963+R.normal()*.5) if az is None else az+R.normal()*.9; o=np.array([np.cos(b),np.sin(b),0]); l=h*.082*(1.32-t)*R.uniform(.65,1.3); p=f(t); q=p+(o*.72+[0,0,.55])*l; e=q+(o*.75-[0,0,.10+.35*R.random()])*l*.8
-        if stem and k>4: rod(m,p,q,.0085,'bambooculm',3); rod(m,q,e,.005,'bambooculm',3)
+        if stem and k>4:
+            rod(m,p,q,.0085,'bambooculm',3)
+            if t<.72: rod(m,q,e,.005,'bambooculm',3)   # too thin to see higher up
         for c,s in(((q*.4+p*.6),.62),(q,.9),((q+e)/2,1.),(e,.95)) if k>4 else((q,1.25),(e,1.35)): leaves(m,R,c+R.normal(size=3)*.08,o+R.normal(size=3)*.45-[0,0,.55],size*s*R.uniform(.8,1.25))
     p=f(1.)
     for _ in range(tip): d=np.array([1.,0,0])*.5+R.normal(size=3)*.5-[0,0,.7]; leaves(m,R,p-[R.uniform(0,.5),0,R.uniform(0,.7)]+R.normal(size=3)*.15,d,size*1.1)
@@ -132,7 +134,7 @@ def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),av
     for s in(1,-1):
         for v in rows:
             for u in np.arange(u0+st*.5,u1,st): P.append((u+R.uniform(-.46,.46)*st,s*(v+R.uniform(-.42,.42)*st),v))
-    P=np.array(P); P=P[lite or R.random(len(P))<np.interp(P[:,2],[half,half+1.5,half+4.5,deep],[.80,.86,.74,.52])] if not lite else P; C=np.array([w.at(u,v) for u,v,_ in P]); d=_apart(q,C[:,0],C[:,1]); k=d>half+(1.5 if lite else .52)
+    P=np.array(P); P=P[lite or R.random(len(P))<np.interp(P[:,2],[half,half+1.5,half+4.5,deep],[.80,.86,.68,.44])] if not lite else P; C=np.array([w.at(u,v) for u,v,_ in P]); d=_apart(q,C[:,0],C[:,1]); k=d>half+(1.5 if lite else .52)
     if ring is not None: k&=_inside(ring,C[:,0],C[:,1])>(.9 if lite else .3)
     for l,a in avoid: k&=_apart(np.asarray(l,float),C[:,0],C[:,1])>a
     rim=_inside(ring,C[:,0],C[:,1])[k] if ring is not None else np.full(k.sum(),99.); out=lambda c:np.array([_inside(ring,[c[0]-1,c[0]+1],[c[1],c[1]])@[1,-1],_inside(ring,[c[0],c[0]],[c[1]-1,c[1]+1])@[1,-1]])
