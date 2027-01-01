@@ -67,7 +67,7 @@ def spire(m,R,h,n=44,at=(0,0),foot=.24,wide=.15,tuft=8.,bright='bamboosun',dim=.
         d=l<dim; m.add([a-y,b-y,b+y,a+y],[[0,1,2,3]],[[(tuft+x0,0),(tuft+x1,0),(tuft+x1,1),(tuft+x0,1)]],I['bambooshade' if d else bright],float(np.clip(l*1.9+.02 if d else (l-.40)*1.25+.20,.03,.97)))
     for i in range(n):
         u=((i+.5)/n)**.88; p=f(foot+(1.-foot)*u); b=i*2.399963+R.normal()*.35; o=np.array([np.cos(b),np.sin(b),0]); s=np.array([-o[1],o[0],0]); up=np.array([0,0,1.])
-        r=wide*h*1.12*np.clip(u/.18,.35,1)**.7*(1.-u)**.58*R.uniform(.72,1.22); L=max(r,.05*h); q=R.normal()*.8; y=unit(np.cos(q)*s+np.sin(q)*up)*(L*.30+.014*h); hang=R.uniform(.25,.62)*(1-.45*u); B=p+(o*.52+up*(.10+.34*u))*L; C=B+(o*.52-up*hang)*L; l=.02+.88*u**1.85+own+R.normal()*.06
+        r=wide*h*1.12*np.clip(u/.18,.35,1)**.7*(1.-u)**.58*R.uniform(.72,1.22); L=max(r,.05*h); q=R.normal()*.8; y=unit(np.cos(q)*s+np.sin(q)*up)*(L*.30+.014*h); hang=R.uniform(.25,.62)*(1-.45*u); B=p+(o*.52+up*(.10+.34*u))*L; C=B+(o*.52-up*hang)*L; l=.02+.64*u**1.85+own+R.normal()*.06
         if fold: card(p-o*.06*L,B,y,0.,.5,l-.10); card(B,C,y*R.uniform(.9,1.1),.5,1.,l+.10)
         else: card(p,C+up*hang*.25*L,y*1.12,0.,1.,l+R.uniform(-.06,.08))
     e=unit(f(1.)-f(.93)); s=unit(np.cross(e,R.normal(size=3))); [card(f(.93),f(.93)+e*.115*h,(s if j==0 else np.cross(e,s))*.030*h,0.,1.,.88+own) for j in range(2 if fold else 1)]
