@@ -10,13 +10,13 @@ from seoultower import bar
 from ddp import ccw
 from ddpground import centred,big
 from lottemall import face,glaze,flat,curved,spread,parapet
-def block(g,P,z0,z1,mat,su=1.6,sv=3.4,band=None,every=1,fins=None,top='paleslab',lite=False,p=.18):
+def block(g,P,z0,z1,mat,su=1.6,sv=3.4,band=None,every=1,fins=None,top='paleslab',lite=False,p=.18,gap=3.2):
     """straight block over an outline: glass, lines of the floors, upright bars"""
     P=ccw(np.array(P,float)); n=len(P)
     for i in range(n):
         W,l=face(P[i],P[(i+1)%n]); glaze(g,W,0,l,z0,z1,mat,su,sv)
         if band and l>3: [bump(g,W,0,l,z,z+(.9 if lite else .55),p,band) for z in np.arange(z0+sv*every,z1-.5,sv*every*(3 if lite else 1))]
-        if fins and l>6: [bump(g,W,x-.16,x+.16,z0,z1,.42,fins) for x in np.arange(1.2,l-.5,6.4 if lite else 3.2)]
+        if fins and l>6: [bump(g,W,x-.26,x+.26,z0,z1,.5,fins) for x in np.arange(gap*.4,l-.5,gap*2 if lite else gap)]
     flat(g,P,z1,top)
 def wedge(g,P,Q,z0,z1,mat,sv=3.4):
     """glazed slope between an outline and a smaller one above it"""
@@ -34,7 +34,7 @@ def gold(g,lite):
     for a,b in(((-176.,175.),(-168.,170.)),((-138.,156.),(-130.,157.))): W,l=face(a,b); bump(g,W,0,l,-1,27.,1.6,'cleanwhite')
 def dark(g,lite):
     """hotel and office block of dark glass with a lit band of shops at their foot, standing on white columns to the south"""
-    P=[(344.8,176.1),(366.9,123.9),(338.4,112.),(316.3,164.2)]; block(g,P,24.,126.,'coatedglass',1.5,3.5,None,1,'inkmetal',lite=lite); A=ccw(np.array(P)); n=len(A)
+    P=[(344.8,176.1),(366.9,123.9),(338.4,112.),(316.3,164.2)]; block(g,P,24.,126.,'coatedglass',1.5,3.5,'inkmetal',1,'inkmetal',lite=lite,gap=1.5,p=.3); A=ccw(np.array(P)); n=len(A)
     for i in range(n):
         W,l=face(A[i],A[(i+1)%n]); south=abs((A[i]+A[(i+1)%n])[1]/2-118)<4
         if south: glaze(g,W,0,l,9.,24.,'milkglass',1.6,3.,.2); [bump(g,W,0,l,z,z+.8,.5,'panelwhite') for z in(8.6,13.4,18.2,23.4)]; [bump(g,W,x-.5,x+.5,-1,8.6,.2,'cleanwhite') for x in np.linspace(1.,l-1,6)]; glaze(g,W,0,l,-1,8.6,'coatedglass',1.6,4,5.); [bump(g,W,0,l,z,z+1.1,.16,'slatepanel') for z in np.arange(28.,122.,3.5*(3 if lite else 1))]
@@ -67,5 +67,5 @@ def west(g,lite):
     tube(g,np.array([G[0][i]+[0,0,.3] for i in range(n+1)]),.9,'panelwhite',5,cap=False)
 def _city(lite):
     S=H.Scene(); gold(S.g('gold'),lite); dark(S.g('dark'),lite); west(S.g('west'),lite); return S
-def city(): return centred((0.,40.),_city(True),_city(False),[])
+def city(): F,_,P=centred((0.,40.),_city(False),_city(True),[]); return F,None,P
 MAKE=dict(lotteneighbours=city)

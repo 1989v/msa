@@ -115,7 +115,7 @@ def hedge(S,K):
         for t in u: x,y=e.exterior.interpolate(t,True).coords[0]; s=R.uniform(.8,1.25); X[int(R.choice(3,p=(.62,.26,.12)))].append(T((x+R.normal()*.12,y+R.normal()*.12,.30*s),rz=R.uniform(0,6.3),s=(s,s,s*.95)))
     for i,x in X.items(): S.put(f'lottebush{i}',x)
     for x,y,a in((60.5,58.,120),(56.2,66.,118),(74.,38.2,35),(86.5,47.6,33),(98.,56.2,33),(112.5,40.,45),(93.5,90.2,-20),(83.,93.6,-5),(8.,48.2,7),(20.,50.6,15)): box(g,(x,y,.23),(3.2,.55,.46),np.radians(a),I['rawgranite'],rnd=.5)
-def plaza(): c=np.array((40.,20.)); return centred(c,_plaza(True),_plaza(False),[pt('lottecanopy',24.,-43.4,7.2,(0,-1.,0)),pt('lottelawn',200.,45.,.2,(0,0,1.))])
+def plaza(): c=np.array((40.,20.)); F,_,P=centred(c,_plaza(False),_plaza(True),[pt('lottecanopy',24.,-43.4,7.2,(0,-1.,0)),pt('lottelawn',200.,45.,.2,(0,0,1.))]); return F,None,P
 # ---------------------------------------------------------------- trees
 def _pine(lite,seed,h=11.):
     """red pine as they stand in the beds of the square: bare leaning trunk, a few crooked limbs in the upper third, flat clouds of needles"""

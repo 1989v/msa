@@ -10,7 +10,7 @@ from masonry import quad,bump
 from steam import tube
 from seoultower import bar
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); GLASS,SLOT,FIN,PIER,FRAME='pearlglass','finslot','cleanwhite','stonewhite','cleanwhite'
+E4=np.eye(4); GLASS,SLOT,FIN,PIER,FRAME='pearlglass','finslot','towerwhite','stonewhite','towerwhite'
 HALF=PC([0,135,165,203,241,279,317,355,394,432,471,505,541,555],[34.4,34.8,34.3,32.9,31.3,29.4,27.0,24.3,21.2,18.6,15.9,13.1,10.5,9.5])     # centre to the plane of a face
 BOW=PC([0,200,350,450,555],[1.45,1.6,1.3,.7,.15]); ROUND=PC([0,150,240,330,400,470,555],[17.,16.5,13.,9.5,7.6,6.4,3.8]); GAP=lambda z:1.6+3.2*np.asarray(z)/555.
 STEP=PC([0,150,313,467,510,541,555],[2.9,2.9,2.45,1.63,1.36,1.12,1.06])          # from one fin to the next
@@ -35,7 +35,16 @@ def glass(m,lite):
     Z=levels(0,CROWN,42 if lite else 17); nf,nc=(3,3) if lite else (6,7); P=[];U=[]
     for z in Z:
         L,F_=line(z)[2][-1],line(z)[3]; S=np.r_[np.linspace(0,F_,nf+1),np.linspace(F_,L,nc+1)[1:]]; p,_=at(z,S); P.append(np.c_[p,np.full(len(p),z)]); U.append(np.c_[S/(float(STEP(z))/2),np.full(len(p),float(FLOOR(z)))])
-    grid(m,np.array(P),I[GLASS],uv=np.array(U),smooth=True,rnd=.5)
+    P,U=np.array(P),np.array(U); k=nf+1; grid(m,P[:,:k],I[GLASS],uv=U[:,:k],smooth=True,rnd=.5); V=U[:,k-1:].copy(); V[:,:,0]+=-V[:,-1:,0]+.5+60; grid(m,P[:,k-1:],I[GLASS],uv=V,smooth=True,rnd=.5)
+def mullions(m):
+    """thin white bars on the rounded corner, one to a pane, counted from its middle"""
+    Z=levels(0,CROWN-.6,17)
+    for j in range(12):
+        S=lambda z:line(z)[2][-1]-(j+.5)*float(STEP(z))/2; ok=[i for i,z in enumerate(Z) if S(z)>line(z)[3]+.35]
+        for run in np.split(np.array(ok,int),np.where(np.diff(ok)>1)[0]+1):
+            if len(run)<2: continue
+            def c(z,s,o): p,n=at(z,S(z),o); return [*(p[0]+np.array([-n[0,1],n[0,0]])*s),z]
+            for a,b in(((-.04,.24),(.04,.24)),((.04,.24),(.04,0)),((-.04,0),(-.04,.24))): strip(m,[Z[i] for i in run],lambda z:[c(z,*a),c(z,*b)],FIN,flip=True)
 def strip(m,Z,f,mat,uv=None,flip=False,rnd=.5,smooth=False): grid(m,np.array([f(z) for z in Z]),I[mat],uv=None if uv is None else np.array([uv(z) for z in Z]),smooth=smooth,rnd=rnd,flip=flip)
 def fins(m,lite):
     """white blades held off the glass by brackets; each ends where the flat of the face has become too narrow for it"""
@@ -45,11 +54,11 @@ def fins(m,lite):
         if not ok: continue
         zt=max(ok); nx=[z for z in Z if z>zt]
         if nx: a=np.linspace(zt,nx[0],12); zt=max(z for z in a if S(z)<=line(round(float(z),2))[3]+.25); ok=[*ok,round(float(zt),2)] if zt-ok[-1]>.5 else ok
-        w=.21 if lite else .165; A,B=.20,1.05
+        w=.15 if lite else .105; A,B=.20,1.05
         def c(z,s,o): p,n=at(z,S(z),o); t=np.array([-n[0,1],n[0,0]]); return [*(p[0]+t*s),z]
         strip(m,ok,lambda z:[c(z,-w,B),c(z,w,B)],FIN,flip=True); strip(m,ok,lambda z:[c(z,w,B),c(z,w,A if not lite else 0)],FIN,flip=True); strip(m,ok,lambda z:[c(z,-w,A if not lite else 0),c(z,-w,B)],FIN,flip=True)
         if lite: continue
-        for sg in(-1,1): strip(m,ok,lambda z:[c(z,sg*w*.8,A),c(z,sg*w*.8,.0)][::sg],SLOT,uv=lambda z:[(0,z/1.1-240),(1,z/1.1-240)],flip=True)
+        for sg in(-1,1): strip(m,ok,lambda z:[c(z,sg*w*.8,A),c(z,sg*w*.8,.0)][::sg],SLOT,uv=lambda z:[(0,z/4.4-63),(1,z/4.4-63)],flip=True)
         z=ok[-1]
         if z<CROWN-1: V=[c(z,-w,B),c(z,w,B),c(z,w,A),c(z,-w,A)]; m.add(np.array(V),[[0,1,2,3]],None,I[FIN],.5)
 def plant(m,lite):
@@ -102,7 +111,7 @@ def lattice(m,lite):
         for a,b in((0,1),(1,0)):
             n=4 if lite else 9; T_=np.linspace(0,1,n); Q=[]
             for t in T_: z=min(CROWN-1,z0+22*t); p,nn=at(round(z,2),(a+(b-a)*t)*line(round(z,2))[2][-1],.07); Q.append(([*p[0],z],[-nn[0,1],nn[0,0],0]))
-            e=np.array([0,0,.34]); G=np.array([[np.array(p)-e,np.array(p)+e] for p,_ in Q]); grid(m,G,I['zincwhite'],smooth=False,rnd=.5,flip=a==0)
+            e=np.array([0,0,.34]); G=np.array([[np.array(p)-e,np.array(p)+e] for p,_ in Q]); grid(m,G,I[FIN],smooth=False,rnd=.5,flip=a==0)
 def crownfins(S,m,lite):
     """tubes of the open crown with slanted ends, the band of plates below them, rings and braces of the frame behind"""
     Z=levels(CROWN,TOP,15 if lite else 5.6); n=int(line(CROWN)[2][-1]/float(STEP(CROWN)))+1
@@ -115,7 +124,7 @@ def crownfins(S,m,lite):
     for za,zb,o in((CROWN-.6,CROWN+2.1,.34),(CROWN+2.5,CROWN+5.8,.30)):
         A=[]
         for z in(za,zb): L=line(round(z,2))[2][-1]; p,_=at(round(z,2),np.linspace(0,L,5 if lite else 14),o); A.append(np.c_[p,np.full(len(p),z)])
-        grid(m,np.array(A),I['zincwhite'],smooth=True,rnd=.5); grid(m,np.array([A[1],np.c_[A[1][:,:2]*.96,A[1][:,2]]]),I['zincwhite'],smooth=False,rnd=.5)
+        grid(m,np.array(A),I[FIN],smooth=True,rnd=.5); grid(m,np.array([A[1],np.c_[A[1][:,:2]*.96,A[1][:,2]]]),I[FIN],smooth=False,rnd=.5)
     R=[CROWN+6.5+5.55*i for i in range(8)]; R[-1]=TOP-1.2; ring=lambda z,k,o:np.c_[at(round(z,2),np.linspace(.2,line(round(z,2))[2][-1],k),-o)[0],np.full(k,z)]
     for z in R[::3] if lite else R:
         q=ring(z,4 if lite else 7,1.0); tube(m,q,.24,FRAME,4 if lite else 7,cap=False); 
@@ -184,7 +193,7 @@ def foot(g,lite):
     for s in(1,-1):
         L=line(0.)[2][-1]; n=5 if lite else 16; S=np.linspace(0,L,n); a=at(0.,S,.28)[0]*[1,s]; W=np.stack([np.c_[a,np.full(n,-1.5)],np.c_[a,np.full(n,.42)]]); grid(g,W,I['slatestone'],smooth=False,rnd=.5,flip=s<0); b=at(0.,S,-.1)[0]*[1,s]; grid(g,np.stack([np.c_[a,np.full(n,.42)],np.c_[b,np.full(n,.42)]]),I['slatestone'],smooth=False,rnd=.5,flip=s<0)
 def _tower(lite):
-    S=H.Scene(); s=M(); both(s,glass,lite); both(s,fins,lite); both(s,plant,lite); both(s,pier,lite); both(s,lattice,lite); both(s,lambda m,l:crownfins(S,m,l),lite); foot(s,lite); S.lib['lotteshell']=('m',s)
+    S=H.Scene(); s=M(); both(s,glass,lite); both(s,fins,lite); lite or both(s,mullions); both(s,plant,lite); both(s,pier,lite); both(s,lattice,lite); both(s,lambda m,l:crownfins(S,m,l),lite); foot(s,lite); S.lib['lotteshell']=('m',s)
     e=M(); ear(S,e,lite); S.lib['lotteear']=('m',e); r=M(); recess(r,lite); skydeck(r,lite); S.lib['lotteseam']=('m',r)
     for k in(0,1): S.put('lotteshell',T(rz=np.pi*k)); S.put('lotteseam',T(rz=np.pi*k))
     S.put('lotteear',np.eye(4)); S.put('lotteear',T(rz=np.pi)); g=S.g('g'); bridge(g,lite); gaproof(g,lite); return S

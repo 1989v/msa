@@ -19,7 +19,7 @@ B=[f'way/{i}' for i in(914963586,879571752,888605473,879798703,879798704,8797987
 region={"name":"롯데월드타워","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[ring(BL.exterior.coords[:-1])],"only":["-"],"skip":sorted(set(AREAS+B)),"style":"gung","soil":False,"face":-90,"pins":pins,
  "height":{"way/26281660":38.,"way/606461832":52.,"way/801844454":116.,"way/801844455":79.,"way/801844456":108.,"way/1417968061":148.,"way/1417968062":89.,"way/503503952":126.,"way/1423917781":130.,"way/357631365":38.,"way/868662287":22.,"way/1459210410":34.},
  "facade":{"way/1417968061":["glass",.9],"way/801844454":["apt",.5],"way/503503952":["glass",.15],"way/1423917781":["glass",.1],"way/1459210410":["glass",.2],"way/606461832":["office",.5],"way/801844455":["office",.3],"way/801844456":["office",.7]},
- "decks":[{"ring":ring(BL.buffer(-.15).exterior.coords[:-1]),"z":-7.2,"wall":"none"}],
+ "decks":[{"ring":ring(BL.buffer(-.15).exterior.coords[:-1]),"z":-7.2,"wall":"none"}]+[{"ring":ring(lw_roads.slot(i).exterior.coords[:-1]),"z":-7.6,"wall":"none"} for i in(0,1)],
  "willows":[[125.8,-103.,1.25],[226.,-50.,1.15],[290.,-9.5,1.1],[92.,-122.,.9],[58.5,-176.,1.],[330.,18.,1.],[88.,-243.,1.05],[250.,-262.,1.],[-82.,-253.,.9]]}
 json.dump(region,open(SC+'regions/lotte-tower.json','w'),ensure_ascii=False,indent=1)
 PLANT=[]; TAKEN=[]; rg=np.random.default_rng(8)
@@ -39,14 +39,22 @@ scatter(L['court'].buffer(-3),11,W_,(.5,.8),6.5,11); scatter(L['stage'].buffer(-
 TAKEN+=[c[:2] for c in G.CONES]
 GROVE=dict(west=[],north=[],lawn=[])
 for x,y,k,s,*z in [p for p in PLANT if p[2]==P_]:
-    GROVE['lawn' if x>62 and y<125 else 'north' if y>99 else 'west'].append([x,y,.1,int(x*37+y*91)%360,round(.62+.36*(s-.7)/.38,2)])
+    GROVE['lawn' if x>62 and y<125 else 'north' if y>99 else 'west'].append([x,y,.1,int(x*37+y*91)%360,round(1.05+.5*(s-.7)/.38,2)])
 PLANT=[p for p in PLANT if p[2]!=P_]
 print({k:len(v) for k,v in GROVE.items()})
 # the wood round the two lakes: pines along the road, broadleaved trees on the banks
 WATER=unary_union([Polygon(xy(a['ring'])).buffer(0) for a in d['areas'] if a['kind']=='water']); PARK=unary_union([Polygon(xy(a['ring'])).buffer(0) for a in d['areas'] if a['osm'] in('way/73533846','way/1418196292')])
 WALK=unary_union([LineString(xy(p['line'])).buffer(2.1 if p['kind'] in('footway','cycleway') else 2.6) for p in d['paths'] if p['kind'] in('footway','cycleway','steps','pedestrian','service','residential')])
+LAMPS=[]; SLOT=unary_union([lw_roads.slot(i,1.) for i in(0,1)])
+for o in RD:
+    if o[2]!='main': continue
+    l=LineString([a[:2] for a in o[3]])
+    for s in np.arange(9,l.length-4,31.):
+        a,b=np.array(l.interpolate(s-.5).coords[0]),np.array(l.interpolate(s+.5).coords[0]); v=(b-a)/np.hypot(*(b-a)); q=(a+b)/2+np.array([v[1],-v[0]])*(o[0]/2+.9); P=Point(*q)
+        if RP.contains(P) or BL.contains(P) or max(abs(q))>440 or any(np.hypot(*(q-np.array(c[:2])))<16 for c in LAMPS): continue
+        LAMPS.append([round(float(q[0]),1),round(float(q[1]),1),round(hz(*q)-F0-.1,2),int(np.degrees(np.arctan2(v[0],-v[1])))])
 HOUSE=unary_union([Polygon(xy(b['ring'])).buffer(3.) for b in d['buildings'] if Polygon(xy(b['ring'])).is_valid]); DECK=Polygon(G.DECK).buffer(5); PV=Polygon(G.PAV).buffer(9)
-LAND=PARK.difference(unary_union([WATER.buffer(2.4),RP.buffer(2.),WALK,HOUSE,BL.buffer(1),DECK,PV])).intersection(Polygon([(-445,-445),(445,-445),(445,445),(-445,445)]))
+LAND=PARK.difference(unary_union([WATER.buffer(2.4),RP.buffer(2.),WALK,HOUSE,BL.buffer(1),DECK,PV,SLOT.buffer(2)])).intersection(Polygon([(-445,-445),(445,-445),(445,445),(-445,445)]))
 SONG=unary_union([LineString([a[:2] for a in o[3]]) for o in RD if o[2]=='main']).intersection(Polygon([(-140,20),(-60,-180),(20,-300),(140,-420),(190,-380),(90,-280),(0,-130),(-80,0)]))
 MALLSIDE=LAND.intersection(Polygon([(-20,-135),(40,-150),(360,60),(330,90),(190,10),(98,-58)]))
 GREEN=[]; r_=np.random.default_rng(21)
@@ -57,22 +65,31 @@ def wood(area,n,gap,conifer,size,seed,bag=None):
         a,b=int(x//8),int(y//8)
         if any(np.hypot(x-q[0],y-q[1])<gap for i in(-1,0,1) for j in(-1,0,1) for q in C.get((a+i,b+j),())): continue
         C.setdefault((a,b),[]).append((x,y)); GREEN.append((x,y)); k+=1
-        if r.random()<conifer: (GROVE.setdefault('street',[]).append([round(float(x),1),round(float(y),1),round(float(hz(x,y))-F0-.1 if RP.distance(Point(x,y))<9 else float(land_z(x,y))-F0-.1,2),int(r.integers(360)),round(float(r.uniform(.72,1.)),2)]) if bag else PLANT.append([round(float(x),1),round(float(y),1),'needleleaved',round(float(r.uniform(.62,.9)),2)]))
+        if r.random()<conifer: (GROVE.setdefault('street',[]).append([round(float(x),1),round(float(y),1),round(float(hz(x,y))-F0-.1 if RP.distance(Point(x,y))<9 else float(land_z(x,y))-F0-.1,2),int(r.integers(360)),round(float(r.uniform(1.15,1.6)),2)]) if bag else PLANT.append([round(float(x),1),round(float(y),1),'needleleaved',round(float(r.uniform(.62,.9)),2)]))
         else: PLANT.append([round(float(x),1),round(float(y),1),'broadleaved',round(float(r.uniform(*size)),2)])
         if k==n: break
 PZ={(p[0],p[1]):p[2] for p in pins}
 def land_z(x,y):
     a=(x+450)/12; b=(y+450)/12; i,j=int(a),int(b); u,v=a-i,b-j; f=lambda i,j:PZ.get((-450.+12*i,-450.+12*j),float(rel.at(-450+12*i,-450+12*j))); return (f(i,j)*(1-u)+f(i+1,j)*u)*(1-v)+(f(i,j+1)*(1-u)+f(i+1,j+1)*u)*v
-wood(LAND.intersection(SONG.buffer(26)),95,4.6,1.,(.5,.8),31,True); wood(MALLSIDE,95,4.2,.35,(.42,.62),32); wood(LAND,1150,5.0,.16,(.5,.86),33)
-print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
-site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
+wood(LAND.intersection(SONG.buffer(26)),95,4.6,1.,(.5,.8),31,True); wood(MALLSIDE,95,4.6,.35,(.62,.95),32); wood(LAND,1700,4.4,.13,(.78,1.28),33)
+# street trees on the far pavements
+EDGE=RP.buffer(2.6).exterior if hasattr(RP.buffer(2.6),'exterior') else max(RP.buffer(2.6).geoms,key=lambda a:a.area).exterior; n0=len(PLANT); KEEP=unary_union([BL.buffer(4),WATER.buffer(4),HOUSE,DECK,WALK,RP.buffer(1.5),SLOT.buffer(2)]+[LineString(c).buffer(5) for c in CROSS])
+NEARMAIN=unary_union([LineString([a[:2] for a in o[3]]).buffer(16) for o in RD if o[2]=='main'])
+for s in np.arange(0,EDGE.length,8.5):
+    p=EDGE.interpolate(s)
+    if max(abs(p.x),abs(p.y))>440 or KEEP.contains(p) or not NEARMAIN.contains(p) or any(np.hypot(p.x-q[0],p.y-q[1])<6 for q in GREEN): continue
+    PLANT.append([round(p.x,1),round(p.y,1),'broadleaved',round(float(r_.uniform(.5,.68)),2)]); GREEN.append((p.x,p.y))
+print('street trees',len(PLANT)-n0,'lamps',len(LAMPS)); print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
+site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)
-ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=48,skip=B[:7],note="몸통의 굵기와 기계층의 높이는 솔기 쪽과 옆쪽에서 찍은 사진 두 장의 시점을 풀어 읽었다. 유리벽 안쪽은 만들지 않았다"),"face":-22},
- e("lotte-store","롯데월드몰 에비뉴엘동","lottestore",(-32.,24.),r=72,clear=False,skip=["way/357630220","way/1173555916"]),e("lotte-mall","롯데월드몰","lottemall",(135.,118.),r=95,clear=False,skip=["way/357630219","way/1173555915"],note="지붕과 벽의 높이는 공개된 단면 그림과 남서쪽에서 찍은 사진으로 맞추었다"),e("lotte-drum","","lottedrum",(240.,155.),r=62,clear=False),
+ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=200,skip=B[:7],note="몸통의 굵기와 기계층의 높이는 솔기 쪽과 옆쪽에서 찍은 사진 두 장의 시점을 풀어 읽었다. 유리벽 안쪽은 만들지 않았다"),"face":-22},
+ e("lotte-store","롯데월드몰 에비뉴엘동","lottestore",(-32.,24.),r=108,clear=False,skip=["way/357630220","way/1173555916"]),e("lotte-mall","롯데월드몰","lottemall",(135.,118.),r=125,clear=False,skip=["way/357630219","way/1173555915"],note="지붕과 벽의 높이는 공개된 단면 그림과 남서쪽에서 찍은 사진으로 맞추었다"),e("lotte-drum","","lottedrum",(240.,155.),r=114,clear=False),
  e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),*[{**e(f"lotte-pines-{k}","","lottepines",r=60 if k!="lawn" else 75,clear=False),"from":[SID,*(m:=np.mean(np.array(v)[:,:2],0).round(1)).tolist()],"args":{"at":[[round(p[0]-float(m[0]),1),round(p[1]-float(m[1]),1),*p[2:]] for p in v]}} for k,v in GROVE.items()],
- e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,without=[ring(BL.exterior.coords[:-1]),G.DECK],across=CROSS,islands=ISLE)),
+ e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,without=[ring(BL.exterior.coords[:-1]),G.DECK,*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=CROSS,islands=ISLE)),
+ *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
+ e("lotte-lamps","","citylamps",(0.,0.),r=420,clear=False,args=dict(at=LAMPS)),
  e("lotte-bridge","","lakebridge",c,r=60,clear=False,z=G.BRIDGE,note="다리의 난간과 밑의 뼈대는 남서쪽에서 찍은 사진 한 장을 보고 만들었다"),e("lotte-neighbours","","lotteneighbours",(0.,40.),r=480,clear=False,skip=["way/1417968061","way/503503952","way/1423917781","way/1459210410","way/606461832","way/26281660"],note="둘레의 큰 건물은 사진 한 장과 지도 윤곽으로 만든 배경 모형이다"),
  e("lotte-pavilion","송파관광정보센터","lakepavilion",v,r=40,clear=False,skip=["way/802071228"])]
 f=SC+'landmarks.json'; T=open(f).read().split('\n'); i=next(i for i,l in enumerate(T) if '"id": "lotte-tower"' in l); T=[l for l in T if '"id": "lotte-' not in l]; T[i:i]=[json.dumps(x,ensure_ascii=False)+',' for x in ENT]; json.loads('\n'.join(T)); open(f,'w').write('\n'.join(T))

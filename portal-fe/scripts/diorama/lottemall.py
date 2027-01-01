@@ -12,13 +12,14 @@ from tilemuseum import latin,GLYPH
 from ddpground import centred
 [GLYPH.setdefault(k,v) for k,v in dict(W=(1.06,[[(0,1),(.22,0),(.46,.78),(.70,0),(.92,1)]]),D=(.76,[[(.08,0),(.08,1),(.36,1),(.60,.78),(.66,.5),(.60,.22),(.36,0),(.08,0)]])).items()]
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','honeyroof','slabmosaic','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP='stormglass','coatedglass','milkglass','lampglass'
+LIGHT,DARK,COPPER,STONE,WHITE,PALE='silverpanel','slatealu','tanboard','slabmosaic','cleanwhite','panelwhite'; BLUE,OFFICE,MILK,SHOP='stormglass','coatedglass','milkglass','lampglass'
 AVE=[(-45.2,-50.2),(-36.4,-44.4),(-6.7,-25.6),(.3,-20.2),(-8.,-8.),(-12.,2.),(-14.6,14.),(-16.6,26.),(-17.8,37.3),(-14.8,42.4),(-10,49.6),(-4,57.8),(4.1,65.3),(12.1,72.2),(20.6,77.9),(29,82),(25.9,92.8),(23.3,102.3),(18.8,118.2),(14.4,116.3),(-37.8,93.9),(-45.8,90.5),(-54.7,85.2),(-62.5,78.3),(-70.2,69.4),(-76.4,57.7),(-79.8,47.5),(-81.8,37.2),(-82.8,26.7),(-82.5,20.7),(-81.6,14.7),(-80.2,9.4),(-78.6,4.6),(-76.9,.1),(-74.3,-4.7),(-71.2,-10.3)]
 COURT=[(63.3,96.2),(71.5,98.5),(80.2,98.9),(92.6,97.6),(106.7,93),(120.2,84.8),(132.6,71.8),(137.3,63.8),(139.3,58.6)]
 SOUTH=[(139.3,58.6),(206.6,84.)]; NORTH=[(172.7,185.),(55.7,135.5)]
 MALL=COURT+[(206.6,84.),(210.6,86.5),(214,90.8),(213.3,96.9),(212.,112.),(190.,170.),(188.4,184.3),(175.3,178.8),(172.7,185.),(55.7,135.5),(48.1,129.8),(50.5,125.),(58.2,107.6)]
+SKIN=[(193.3,181.7),(199.5,192.2),(209.5,199.2),(224.5,206.5),(243,211.5),(258,208.5),(268,200),(281,181),(291,163),(289,146),(284.5,131),(278.8,121),(266.9,113.3),(249,105.8),(232.2,103.9),(222.4,108.8),(214.,122.),(196.,164.)]      # the skin of the drum hangs out over its ground floor on the side of the lane
 DRUM=[(193.3,181.7),(199.5,192.2),(209.5,199.2),(224.5,205.6),(241,209.5),(254.7,204.3),(261.6,194.5),(271.2,173.8),(280.4,152.5),(284.1,136.3),(283.6,128.2),(278.8,121),(266.9,113.3),(249,105.8),(232.2,103.9),(222.4,108.8),(214.,122.),(196.,164.)]
-LOW,ROOF,RIDGE,ALL,STORE=49.,47.,76.5,82.,57.5           # springing of the barrel roof, roof of the block, ridge, top of the drum, top of the department store
+LOW,ROOF,RIDGE,ALL,STORE=49.,47.,76.5,86.,57.5           # springing of the barrel roof, roof of the block, ridge, top of the drum, top of the department store
 def face(a,b,lean=0.,z=0.):
     """frame of a wall that runs from a to b with the building on its left: x along it, y inwards, z up; lean: metres inwards per metre of height"""
     a,b=np.array(a,float),np.array(b,float); d=(b-a)/np.hypot(*(b-a)); n=np.array([-d[1],d[0]]); W=np.eye(4); W[:2,0]=d; W[:2,1]=n; W[:2,2]=n*lean; W[:2,3]=a; W[2,3]=z; return W,float(np.hypot(*(b-a)))
@@ -57,7 +58,7 @@ def quilt(g,P,z0,z1,lite,cell=4.45,lean=.05,mat=None):
         for j in range(1,nz): (star(g,W,0,z0+hz*j,w*.86,.62,False,'slitlamp') if (i+j)%2 else star(g,W,0,z0+hz*j,hz*.92,.46,True,'slitlamp')) if i else None
 def _store(lite):
     S=H.Scene(); g=S.g('a'); c=Polygon(AVE); a,b=AVE[0],AVE[2]
-    west=[AVE[i%len(AVE)] for i in range(25,37)]; north=AVE[18:26]                  # from the north-west round to the south corner, and the long side to the road
+    west=[AVE[i%len(AVE)] for i in range(25,37)]; north=AVE[15:26]                  # from the north-west round to the south corner, and the long side to the road
     for P in(west,north): quilt(g,spread(P,max(3,len(P)*3)) if len(P)>2 else P,4.2,45.,lite)
     curved(g,spread(west,9 if lite else 30),[-1.,4.2],SHOP,uv=(1.6,2.6),out=lambda z:-.9); curved(g,spread(north,9 if lite else 30),[-1.,4.2],SHOP,uv=(1.6,2.6),out=lambda z:-.9)
     for P in(west,north): curved(g,spread(P,9 if lite else 30),[3.9,4.25],WHITE,out=lambda z:.35); flat(g,np.r_[spread(P,12),spread(P,12)[::-1]+.9*np.array([1,0 if P is west else -1])],4.0,WHITE,up=False)
@@ -71,7 +72,7 @@ def _store(lite):
         for i in range(7):
             for j in range(6): x=33.72+i*1.755; z=.9+j*7.62; bump(g,W,x,x+1.66,z,z+7.45,.10+.06*((i*3+j*5)%4),'cleanwhite' if (i*5+j*2)%3 else PALE,y=-.9)
     V,l=face(b,AVE[3]); glaze(g,V,0,l,0,45.,OFFICE,1.2,3.3,2.2); glaze(g,V,0,l,45.,STORE-1,'duskglass',1.2,3.,2.6)
-    inner=AVE[3:19]; curved(g,spread(inner,12 if lite else 34),[0,45.,STORE-.6],BLUE,uv=(1.5,2.4))      # the side that wraps the tower
+    inner=AVE[3:16]; curved(g,spread(inner,12 if lite else 34),[0,45.,STORE-.6],BLUE,uv=(1.5,2.4))      # the side that wraps the tower
     if not lite: [curved(g,spread(inner,34),[z,z+.35],WHITE,out=lambda q:.12) for z in np.arange(6.8,STORE-2,7.2)]
     # set-back storey in silver shingles, white towards the crossing
     Q=c.buffer(-1.9,join_style=2); q=np.array(Q.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; T_=np.array([p+(np.array(c.centroid.coords[0])-p)/np.hypot(*(np.array(c.centroid.coords[0])-p))*4.2 for p in q]); u=np.r_[0,np.cumsum(np.hypot(*np.diff(np.r_[q,q[:1]],axis=0).T))]
@@ -117,21 +118,22 @@ def shell(u,a,k=1.):
     """point of the barrel roof: u along it, a = angle from the south eave over the ridge"""
     v=HALL['v']-HALL['a']*k*np.cos(a); z=LOW+HALL['h']*(1-(1-k)*.55)*np.sin(a)**.94; return np.r_[C0+U0*u+V0*v,z]
 def barrel(S,g,lite):
-    n=14 if lite else 46; A=np.linspace(0,np.pi,n+1); e,s=HALL['e'],HALL['s']; W0=16.2; cu=42.; HW,HH=15.6,11.4       # the half-round windows
+    n=14 if lite else 54; A=np.linspace(0,np.pi,n+1); e,s=HALL['e'],HALL['s']; CU=(42.,19.); HW,HH=15.6,11.4       # the half-round windows
     def row(a0,a1,us,out=0.):
-        o=0 if lite else .10; nrm=lambda a:np.r_[V0*-np.cos(a),np.sin(a)]; lo=[shell(u(a0),a0)+nrm(a0)*o for u in us]; hi=[shell(u(a1),a1) for u in us]; grid(g,np.array([lo,hi]),I['silverskin'],smooth=False,rnd=.35+.3*((round(a0*50)*7)%9)/9,flip=True)
-        if not lite: grid(g,np.array([[shell(u(a0),a0) for u in us],lo]),I['tubegrey'],smooth=False,rnd=.5,flip=True)
+        o=0 if lite else .26; nrm=lambda a:np.r_[V0*-np.cos(a),np.sin(a)]; lo=[shell(u(a0),a0)+nrm(a0)*o for u in us]; hi=[shell(u(a1),a1) for u in us]; grid(g,np.array([lo,hi]),I['silverskin'],smooth=False,rnd=.35+.3*((round(a0*50)*7)%9)/9,flip=True)
+        if not lite: grid(g,np.array([[shell(u(a0),a0) for u in us],lo]),I['seamgrey'],smooth=False,rnd=.5,flip=True)
     edge=lambda a:near(HALL['v']-HALL['a']*np.cos(a))-.3+(0 if 0<a<np.pi else 0)
     def half(a):      # half width of the window opening at the height of the barrel angle a
         z=HALL['h']*np.sin(a)**.94; return HW*np.sqrt(max(0.,1-(z/HH)**2))
     for a0,a1 in zip(A[:-1],A[1:]):
         m=min(np.sin(a0),np.sin(a1)); low=HALL['h']*m**.94<HH-.01 and not(a0<np.pi/2<a1)
+        cu=CU[int(a0>np.pi/2)]
         if low and not lite: row(a0,a1,[edge,lambda a:cu-half(a)]); row(a0,a1,[lambda a:cu+half(a),lambda a:e-s])
         else: row(a0,a1,[edge,lambda a:e-s])
     K=np.linspace(0,np.pi/2,3 if lite else 7); Q=np.array([[shell(e-s+s*np.sin(k),a,1-.16*(1-np.cos(k))) for a in A[::2]] for k in K]); grid(g,Q,I['silverskin'],smooth=True,rnd=.5,flip=False); E=Q[-1]; g.add(E,[list(range(len(E)))[::-1]],None,I['silverskin'],.5)
     if not lite:
         for side in(0,1):
-            f=lambda a:a if side==0 else np.pi-a; B=[a for a in np.linspace(0,np.arcsin((HH/HALL['h'])**(1/.94)),11)]; L=[shell(cu-half(a),f(a)) for a in B]; R=[shell(cu+half(a),f(a)) for a in B][::-1][1:]; P=np.array(L+R); v=HALL['v']-HALL['a']*.86 if side==0 else HALL['v']+HALL['a']*.86; D=P.copy(); d=(P[:,:2]-C0)@V0; D[:,:2]+=V0*(v-d)[:,None]
+            cu=CU[side]; f=lambda a:a if side==0 else np.pi-a; B=[a for a in np.linspace(0,np.arcsin((HH/HALL['h'])**(1/.94)),11)]; L=[shell(cu-half(a),f(a)) for a in B]; R=[shell(cu+half(a),f(a)) for a in B][::-1][1:]; P=np.array(L+R); v=HALL['v']-HALL['a']*.86 if side==0 else HALL['v']+HALL['a']*.86; D=P.copy(); d=(P[:,:2]-C0)@V0; D[:,:2]+=V0*(v-d)[:,None]
             grid(g,np.array([P,D]),I[WHITE],smooth=False,rnd=.5,flip=side==0); uu=((D[:,:2]-C0)@U0)/1.5; U_=np.c_[uu,(D[:,2]-LOW)/1.5]; t,_=tri(U_); F=[list(map(int,x)) if (area(U_[x])>0)==(side==0) else list(map(int,x[::-1])) for x in t]; g.add(D,F,[U_[f] for f in F],I[MILK],.5); tube(g,P+[0,0,.05],.16,WHITE,5)
     # great arched window over the court, in a white rim
     k=15 if lite else 41; A=np.linspace(0,np.pi,k); rim=np.array([shell(edge(a),a) for a in A]); tube(g,rim,.62,WHITE,5 if lite else 8); G=[]
@@ -140,7 +142,7 @@ def barrel(S,g,lite):
     if not lite: 
         for v in np.linspace(3.5,51.,19): u=near(v); a=np.arccos(np.clip((HALL['v']-v)/HALL['a'],-1,1)); p=shell(u,a); bar(g,(*p[:2],LOW),p,.22,'tubegrey')
 def _mall(lite):
-    S=H.Scene(); g=S.g('m'); flat(g,MALL,ROOF,'paleslab'); parapet(g,MALL,ROOF-.4,PALE,1.5)
+    S=H.Scene(); g=S.g('m'); flat(g,MALL,ROOF,'paleslab'); parapet(g,MALL,ROOF-.4,PALE,1.5); Q=lambda u,v:C0+U0*u+V0*v
     # south front: shops, boards with three fields of stone, two storeys of small panes
     W,l=face(*SOUTH,lean=.035); shops(g,W,l,13.2,lite,6.2); louvres(g,W,0,l,13.2,36.4,lite); bump(g,W,0,l,36.2,36.8,.35,WHITE); glaze(g,W,0,l,36.8,ROOF+2.2,MILK,1.55,1.55,-.12); bump(g,W,0,l,ROOF+2.2,ROOF+2.7,.4,WHITE)
     for x0,x1,z0,z1,p in((.9,28.,26.4,36.,.9),(50.,l+.4,23.6,35.4,1.1),(25.4,52.4,14.4,24.,1.3)): slab(g,W,x0,x1,z0,z1,p,lite)
@@ -168,10 +170,13 @@ def _mall(lite):
         C=COURT[-1]; bar(g,(*C,0),(*C,LOW),.9,WHITE)
     else: bar(g,(*COURT[-1],0),(*COURT[-1],LOW),.9,WHITE)
     barrel(S,g,lite)
-    # roof garden on the side of the road, with its glass houses and plant
-    Q=lambda u,v:C0+U0*u+V0*v
-    for u0,u1,v0,v1,h,mt in((-18,2,72,84,3.2,'zincwhite'),(6,18,74,82,2.6,'sheetgrey'),(56,72,74,92,3.4,'zincwhite'),(28,40,88,95,2.4,'sheetgrey')): p=[Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1)]; flat(g,p,ROOF+h,mt); [quad(g,face(p[i],p[(i+1)%4])[0],(0,0,ROOF),(np.hypot(*(p[(i+1)%4]-p[i])),0,ROOF),(np.hypot(*(p[(i+1)%4]-p[i])),0,ROOF+h),(0,0,ROOF+h),mt) for i in range(4)]
-    for u0,u1,v0,v1 in((-30,-2,88,96),(44,54,62,70),(2,26,60,67),(-6,24,98,104),(44,70,98,106)): flat(g,[Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1)],ROOF+.35,'lawn'); parapet(g,[Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1)],ROOF+.1,'slatestone',.4,.3)
+    # sloping metal roof on the side of the road, its seams running up to the barrel, and a hedge along its far end
+    top=Polygon(MALL).buffer(0).buffer(-1.3,join_style=2).intersection(Polygon([Q(-70,55.5),Q(110,55.5),Q(110,140),Q(-70,140)])); P=np.array(max(top.geoms,key=lambda a:a.area).exterior.coords if hasattr(top,'geoms') else top.exterior.coords)[:-1]; P=P if area(P)>0 else P[::-1]; rise=lambda p:ROOF+1.3+(108.-(np.atleast_2d(p)[:,:2]-C0)@V0)*.045; n,_=tri(P); g.add(np.c_[P,rise(P)],[list(map(int,a)) if area(P[a])>0 else list(map(int,a[::-1])) for a in n],None,I['silverskin'],.5)
+    if not lite:
+        for u in np.arange(-60,106,3.):
+            s=LineString([Q(u,50),Q(u,140)]).intersection(Polygon(P)); s=max(s.geoms,key=lambda a:a.length) if hasattr(s,'geoms') else s
+            if s.is_empty or s.length<1: continue
+            a,b=np.array(s.coords[0]),np.array(s.coords[-1]); bar(g,(*a,float(rise(a)[0])+.06),(*b,float(rise(b)[0])+.06),.13,'sheetgrey')
     # bridge between the two buildings, and the white roof on masts over the gap
     B=[(25.9,92.8),(58.2,107.6)],[(54.2,116.6),(23.3,102.3)]
     for a,b in B: W,l=face(a,b); glaze(g,W,0,l,9.,44.,OFFICE,1.6,3.5); [bump(g,W,0,l,z,z+.7,.25,WHITE) for z in np.arange(9.,45,7.)]
@@ -181,27 +186,27 @@ def _mall(lite):
     return S
 def mall(): p=shell(42.,np.pi*.42); e=shell(near(27.),np.pi/2); return centred((135.,118.),_mall(True),_mall(False),[pt('lottebarrel',*p,(.3,-.7,.6)),pt('lottecourt',*e[:2],66.,(-.7,-.6,0)),pt('lotteboards',*(C0+U0*36.),30.,(.37,-.93,0))])
 # ---------------------------------------------------------------- the cinema drum
-DEEP=lambda z:-4.2*((z-46.)/46.)**2-(.9 if z>70 else 0)*((z-70)/12.)**2
+DEEP=lambda z:-1.5*((z-46.)/46.)**2-(.9 if z>72 else 0)*((z-72)/12.)**2
 def _drum(lite):
-    S=H.Scene(); g=S.g('d'); step=3.2 if lite else 1.6; R=soft(DRUM,step,2.6); R=R if area(R)>0 else R[::-1]; n=len(R); t=np.roll(R,-1,0)-np.roll(R,1,0); t/=np.hypot(*t.T)[:,None]; N=np.c_[t[:,1],-t[:,0]]; ring=lambda z,o=0.,i=None:np.c_[R+N*(DEEP(z)+o),np.full(n,z)]
+    S=H.Scene(); g=S.g('d'); step=3.2 if lite else 1.6; R=soft(SKIN,step,2.6); R=R if area(R)>0 else R[::-1]; n=len(R); t=np.roll(R,-1,0)-np.roll(R,1,0); t/=np.hypot(*t.T)[:,None]; N=np.c_[t[:,1],-t[:,0]]; ring=lambda z,o=0.,i=None:np.c_[R+N*(DEEP(z)+o),np.full(n,z)]
     nb=3 if lite else 6; bays=n//nb; E=[round(i*n/bays) for i in range(bays+1)]; mid=lambda b:R[((E[b]+E[b+1])//2)%n]; C=R.mean(0)
     def dirof(b): m=mid(b)-C; return np.degrees(np.arctan2(m[1],m[0]))%360
     def wall_(b0,b1,z0,z1,mat,o=0.,uv=(1.5,2.),rnd=.5,smooth=True,k=None):
         idx=[(i)%n for i in range(E[b0],E[b1]+1)]; Z=np.linspace(z0,z1,max(2,(k or (3 if lite else max(2,int((z1-z0)/5)+1))))); V=np.array([ring(z,o)[idx] for z in Z]); u=np.arange(len(idx))*step; grid(g,V,I[mat],uv=np.array([np.c_[u/uv[0]+b0*7,np.full(len(idx),z/uv[1])] for z in Z]),smooth=smooth,rnd=rnd,flip=True)
     # two great windows: towards the road and towards the lake
     def span(az,w): b=min(range(bays),key=lambda b:abs((dirof(b)-az+180)%360-180)); return [(b+i)%bays for i in range(-(w//2),w-w//2)]
-    road=span(112.,3); lake=span(296.,2); boxes=[(lake[0]-1)%bays,(lake[0]-2)%bays]; strip_=span(342.,1); r=np.random.default_rng(11)
+    road=span(114.,3); lake=span(296.,2); boxes=[(lake[0]-1)%bays,(lake[0]-2)%bays]; strip_=span(342.,1); r=np.random.default_rng(11)
     for b in range(bays):
         z=7.4 if b not in strip_ else 1.; top=ALL; shopz=7.4
-        if b in road: wall_(b,b+1,-1.,46.,'duskglass',-.5,(1.55,1.9)); z=46.
-        elif b in lake: wall_(b,b+1,-1.,44.,MILK if b==lake[0] else 'duskglass',-.5,(1.55,1.9)); z=44.
+        if b in road: wall_(b,b+1,-1.,41.,'mallglass',-.5,(1.55,1.9)); z=41.
+        elif b in lake: wall_(b,b+1,-1.,33.,MILK if b==lake[0] else 'mallglass',-.5,(1.55,1.9)); z=33.
         elif b in strip_:
             wall_(b,b+1,-1.,62.,COPPER,-.9,smooth=False); z=62.
             if not lite: [wall_(b,b+1,q,q+.18,'umberboard',-.72,k=2) for q in np.arange(1.,62.,1.1)]
-        else: wall_(b,b+1,-1.,7.4,SHOP,-1.4,(1.6,2.8),k=2)
+        else: pass
         if lite: wall_(b,b+1,z,ALL,LIGHT if b%3 else DARK,0,(1.35,1.1)); continue
-        if b in boxes: [wall_(b,b+1,q,q+3.2,'inkmetal',-.55,(1.4,1.6),k=2) for q in(37.6,42.2)]
-        cut=[(37.4,41.),(42.,45.6)] if b in boxes else []; dark=r.random()<.5; q=z
+        if b in boxes: [wall_(b,b+1,q,q+3.2,'inkmetal',-.55,(1.4,1.6),k=2) for q in(21.,25.4)]
+        cut=[(20.8,24.4),(25.2,28.8)] if b in boxes else []; dark=r.random()<.5; q=z
         while q<ALL-.3:
             h=(r.uniform(2.6,3.6) if dark else r.uniform(4.6,10.5)); e=min(ALL,q+h); e=ALL if ALL-e<1.6 else e
             for c0,c1 in cut:
@@ -212,16 +217,20 @@ def _drum(lite):
             dark=not dark if r.random()<.86 else dark; q=e
         # dark rib between two bays
         i=E[b]%n
-        for o0,o1,s0,s1 in((.34,.34,-.16,.16),(0,.34,-.16,-.16),(.34,0,.16,.16)):
+        for o0,o1,s0,s1 in((.26,.26,-.09,.09),(0,.26,-.09,-.09),(.26,0,.09,.09)):
             Z=np.linspace(-1.,ALL+.3,13); V=np.array([[(*(R[i]+N[i]*(DEEP(q)+o0)+t[i]*s0),q),(*(R[i]+N[i]*(DEEP(q)+o1)+t[i]*s1),q)] for q in Z]); grid(g,V,I['slatepanel'],smooth=False,rnd=.5,flip=True)
+    Q=soft(DRUM,step,2.6); Q=(Q if area(Q)>0 else Q[::-1]); Q=np.r_[Q,Q[:1]]; u=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]; d=np.c_[np.gradient(Q[:,1]),-np.gradient(Q[:,0])]; d/=np.hypot(*d.T)[:,None]; Q=Q-d*1.4; grid(g,np.array([np.c_[Q,np.full(len(Q),z)] for z in(-1.,7.6)]),I[SHOP],uv=np.array([np.c_[u/1.6,np.full(len(u),z/2.8)] for z in(-1.,7.6)]),smooth=True,rnd=.5,flip=True); flat(g,ring(7.4)[:,:2],7.4,'sheetgrey',up=False)
+    if not lite:      # posts under the edge that hangs out
+        for b in range(bays):
+            if b not in road+lake+strip_ and Point(*R[E[b]%n]).distance(Polygon(DRUM))>2.5: bar(g,(*(R[E[b]%n]-N[E[b]%n]*1.6),-1),(*(R[E[b]%n]-N[E[b]%n]*1.6),7.4),.7,'inkmetal')
     o=np.array([ring(ALL,0.),ring(ALL,-.5)]); o=np.concatenate([o,o[:,:1]],1); grid(g,np.array([o[0]+[0,0,.3],o[1]+[0,0,.3]]),I['slatepanel'],smooth=False,rnd=.5,flip=True); i_=np.array([o[1]+[0,0,.3],o[1]*[1,1,0]+[0,0,68.]]); grid(g,i_,I['seamgrey'],smooth=False,rnd=.5,flip=True); flat(g,o[1][:-1,:2],68.2,'sheetgrey')
     if not lite:
         for x,y,a,b,h in((232,178,26,18,4.),(250,150,18,24,3.2),(216,160,12,10,3.),(238,126,14,10,2.8)): box(g,(x,y,68.2+h/2),(a,b,h),0,I['zincwhite'],rnd=.5,T=None)
         for k in range(0,n,nb): q=R[k]+N[k]*(DEEP(80)-.6); w=R[k]+N[k]*(DEEP(80)-6.); tube(g,[(*q,80.5),(*w,68.4)],.16,'tubegrey',4,cap=False)
     def plate(b0,w,z,h,y):      # name over a window
-        i=(E[b0%bays]+round(nb*w/2))%n; d=t[i]; m=R[i]+N[i]*(DEEP(z)+.5); W,_=face(m-d*w_/2,m+d*w_/2); bump(g,W,w_*.30,w_*.30+7.2,z+2.6,z+2.6+5.6,.5,'postred'); [bump(g,W,w_*.30+p,w_*.30+p+1.5,z+2.9,z+2.9+q,.72,'postred') for p,q in((.5,5.),(2.85,4.2),(5.2,5.))]
+        i=(E[b0%bays]+round(nb*w/2))%n; d=t[i]; m=R[i]+N[i]*(DEEP(z)+.5); W,_=face(m-d*w_/2,m+d*w_/2); bump(g,W,w_*.34,w_*.34+9.,z+2.6,z+2.6+5.8,.5,'postred'); [bump(g,W,w_*.34+p,w_*.34+p+1.6,z+2.6+a,z+2.6+q,1.0,'postred') for p,a,q in((0.,0.,5.8),(2.45,.8,5.),(4.9,0,5.8),(7.4,.8,5.))]
         latin(g,W,'LOTTE WORLD MALL',0,w_,z-1.1,2.3,'postred',-.55,.2) if not lite else bump(g,W,0,w_,z-1.1,z+1.1,.5,'postred')
-    w_=24.; plate(road[0],3,61.,2.,0); w_=21.; plate(lake[0],2,62.,2.,0)
+    w_=24.; plate(road[0],3,71.5,2.,0); w_=21.; plate(lake[0],2,71.,2.,0)
     for bs,l in((road,26.),(lake,17.)):       # canopies over the doors
         i=(E[bs[0]]+(E[1]*len(bs))//2)%n; d=t[i]; m=R[i]+N[i]*(DEEP(6.)); W,_=face(m-d*l/2,m+d*l/2); bump(g,W,0,l,6.6,7.2,4.6,WHITE); bump(g,W,0,l,6.3,6.6,4.3,'ledline'); [bump(g,W,x-.14,x+.14,-1,6.4,.25,WHITE,y=-4.) for x in(1.,l/2,l-1.)]
     return S
