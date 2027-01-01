@@ -8,7 +8,7 @@
 
 ## 게임 제작
 
-게임을 새로 만들거나 크게 고칠 때는 [게임 제작 기준](docs/standards/game-standard.md)을 먼저 읽는다. 시작 전 여섯 줄과 통과 조건 12개가 거기 있고, 실제 화면 검사는 `node scripts/check-game.mjs <슬러그>` 다.
+게임을 새로 만들거나 크게 고칠 때는 [게임 제작 기준](docs/standards/game-standard.md)을 먼저 읽는다. 시작 전 여섯 줄과 통과 조건 13개가 거기 있고, 실제 화면 검사는 `node scripts/check-game.mjs <슬러그>` 다.
 
 ## Marine Command 작업 범위·토큰 절약
 
