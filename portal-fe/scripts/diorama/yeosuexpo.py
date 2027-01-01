@@ -74,7 +74,7 @@ def bigo(bays=26,r0=14.2,r1=17.3,d=2.6,zc=29.3,top=5.5):
                 for z,x0,x1,y0,y1 in((zk+.3,5.0,10.3,.02,2.55),(top+5.6,5.1,9.7,.5,2.9),(top+4.2,5.2,9.15,1.3,3.3),(top+2.2,5.35,8.35,2.05,3.8),(top-.02,5.5,7.5,2.6,4.35)): R.append([(s*x0,f*y0,z),(s*x1,f*y0,z),(s*x1,f*y1,z),(s*x0,f*y1,z)])
                 loft(g,R,G)
         # the drum it stands on
-        n=36; E=oval(15.,11.4,n,p=2.25); K='slatepanel'
+        n=36; E=oval(15.,11.4,n,p=2.25); K='drumgrey'
         for z0,z1,k in((-4.,.5,1.0),(.5,top-.35,1.0)): prism(g,E*k,z0,z1,'tideconcrete' if z1<1 else K)
         prism(g,E*1.03,top-.40,top+.02,G,top='concrete'); q=E
         for i in range(n):
@@ -116,8 +116,8 @@ def onewave(a=(-2.,84.),b=(-37.,-58.),lamellas=108,plaza=6.4,east=((-1,85),(8,70
     def make(S,g,fine):
         n=lamellas; E=np.linspace(0,1,n+1); ns=9 if fine else 6
         for i in range(n):
-            t0,t1=E[i],E[i+1]; (r0,s0),(r1,s1)=sec(t0,ns),sec(t1,ns); R0,R1,Q0,Q1=P(t0,r0),P(t1,r1),P(t0,s0),P(t1,s1); k=.13*np.minimum(1,np.linspace(0,3,len(Q0)))[:,None]*np.r_[o_,0]; grid(g,np.stack([R0,R1]),I['satinsteel'],smooth=True,rnd=.5+.12*(i%2),flip=True)
-            grid(g,np.stack([Q0+k,Q1-k*.3]),I['gillsteel' if 'gillsteel' in I else 'satinsteel'],smooth=True,rnd=.35+.3*((i*7)%5)/5,flip=True)
+            t0,t1=E[i],E[i+1]; (r0,s0),(r1,s1)=sec(t0,ns),sec(t1,ns); R0,R1,Q0,Q1=P(t0,r0),P(t1,r1),P(t0,s0),P(t1,s1); k=.13*np.minimum(1,np.linspace(0,3,len(Q0)))[:,None]*np.r_[o_,0]; grid(g,np.stack([R0,R1]),I['hullskin'],smooth=True,rnd=.5+.12*(i%2),flip=True)
+            grid(g,np.stack([Q0+k,Q1-k*.3]),I['hullskin'],smooth=True,rnd=.35+.3*((i*7)%5)/5,flip=True)
             if fine: grid(g,np.stack([Q1-k*.3,Q1+k]),I['postgrey'],smooth=False,rnd=.2)
             grid(g,np.stack([R0[-1:],R1[-1:]]).repeat(2,1)*1.-np.array([[[0,0,0],[0,0,.16]]]),I['postdark'],smooth=False,rnd=.3) if t0>.26 else None
         # the south end, cut off and dark inside
@@ -139,24 +139,24 @@ def onewave(a=(-2.,84.),b=(-37.,-58.),lamellas=108,plaza=6.4,east=((-1,85),(8,70
         m_=(T_<=.46)&(T_>=.03); X=EE[m_]; c=np.array([-4.,30.]); inn=np.array([(*(p[:2]+(np.array([A_[0]+u[0]*L*t,A_[1]+u[1]*L*t])-p[:2])*.34),0.) for p,t in zip(X,T_[m_])]); R=[]
         for f,z in((0,0),(.02,-.9),(.18,-2.4),(.45,-4.2),(.72,-6.),(.86,None)): R.append(np.array([(*(p[:2]+(q[:2]-p[:2])*f),p[2]+z if z is not None else 1.4) for p,q in zip(X,inn)]))
         for r_ in R: r_[:,2]=np.maximum(r_[:,2],1.4)
-        grid(g,np.stack(R,1),I['satinsteel'],smooth=True,rnd=.45,flip=True); grid(g,np.stack([R[-1],R[-1]*[1,1,0]+[0,0,-2.]],1),I['tideconcrete'],smooth=False,rnd=.4)
+        grid(g,np.stack(R,1),I['hullskin'],smooth=True,rnd=.45,flip=True); grid(g,np.stack([R[-1],R[-1]*[1,1,0]+[0,0,-2.]],1),I['tideconcrete'],smooth=False,rnd=.4)
         # solar panels in nine rows
         for i in range(9):
             y=45.8-4.78*i; x=-.6-1.18*i+.0; zl,zr,zn=onroof(x-3.,y),onroof(x+3.,y),onroof(x,y+1.5); z=(zl+zr)/2+.12; W1=T((x,y,z),rz=-.17)@T(ry=-np.arctan2(zr-zl,6.))@T(rx=np.arctan2(zn-onroof(x,y-1.5),3.)); box(g,(0,0,.28),(9.6,3.5,.07),0,I['solarblue'],.35,T=W1); [box(g,(a_,0,.33),(.05,3.5,.03),0,I['satinsteel'],.5,T=W1) for a_ in np.linspace(-4.8,4.8,9)]; [box(g,(a_,0,.1),(.06,3.2,.3),0,I['postgrey'],.5,T=W1) for a_ in(-4,0,4)]
     return make
 def seacones(g,fine,plaza=6.4):
     """the cluster of leaning concrete cones in the sea. base and top outlines, heights from the sea"""
-    C=[dict(b=(10.5,-16,22.5,21.5),t=(6.,-15,17.8,17.3),h=26.5,tilt=(-.05,.07),rows=(8.,20.),a=(-50,75)),
-       dict(b=(20.,-46,14.,13.6),t=(15.,-43,9.6,8.1),h=17.5,tilt=(.03,.05),rows=(4.,13.),a=(-60,40)),
-       dict(b=(6.,-60,14.2,12.),t=(2.,-57,10.2,7.7),h=17.2,tilt=(.0,.06),rows=(4.,13.),a=(-110,-20)),
-       dict(b=(17.5,24,12.5,12.),t=(15.,26,11.,9.2),h=13.,tilt=(-.03,.02),rows=(3.,9.),a=(-40,60)),
-       dict(b=(5.,10,9.5,9.),t=(4.,13,7.8,7.6),h=21.5,tilt=(.02,-.10),rows=None,a=(0,0))]
+    C=[dict(b=(10.5,-16,22.5,21.5),t=(6.,-15,20.8,20.),h=33.,tilt=(-.05,.07),rows=(10.,25.),a=(-50,75)),
+       dict(b=(20.,-46,14.,13.6),t=(15.,-43,11.4,10.2),h=23.5,tilt=(.03,.05),rows=(5.,17.),a=(-60,40)),
+       dict(b=(6.,-60,14.2,12.),t=(2.,-57,11.6,9.4),h=21.5,tilt=(.0,.06),rows=(5.,17.),a=(-110,-20)),
+       dict(b=(17.5,24,12.5,12.),t=(15.,26,11.,9.2),h=20.5,tilt=(-.03,.02),rows=(4.,14.),a=(-40,60)),
+       dict(b=(5.,10,9.5,9.),t=(4.,13,9.2,8.8),h=26.,tilt=(.02,-.10),rows=None,a=(0,0))]
     n=28 if fine else 20; nz=7
     for c in C:
         (bx,by,ba,bb),(tx,ty,ta,tb)=c['b'],c['t']; A=np.arange(n)*TAU/n; f=np.linspace(0,1,nz); q=f**.72; R=[]
         def at(a,f_): q_=f_**.72; return np.array([bx+(tx-bx)*q_+(ba+(ta-ba)*q_)*np.cos(a),by+(ty-by)*q_+(bb+(tb-bb)*q_)*np.sin(a),0.])
         def up(p,f_): z=-3.+(c['h']+3.)*f_; p=p.copy(); p[2]=z+f_**2*((p[0]-tx)*c['tilt'][0]+(p[1]-ty)*c['tilt'][1]); return p
-        R=[[up(at(a,f_),f_) for a in A] for f_ in f]; loft(g,R,'tideconcrete',smooth=True,rnd=.5); top=np.array(R[-1]); m=top.mean(0); inn=(top-m)*[.955,.955,1]+m; Q=lambda r:np.r_[r,r[:1]]; grid(g,np.stack([Q(top),Q(inn)],1),I['precast' if False else 'tideconcrete'],smooth=False,rnd=.62); low=inn-[0,0,1.7]; grid(g,np.stack([Q(inn),Q(low)],1),I['tideconcrete'],smooth=False,rnd=.35); face_(g,low,'concrete',(0,0,1),.5)
+        R=[[up(at(a,f_),f_) for a in A] for f_ in f]; loft(g,R,'conestone',smooth=True,rnd=.5); top=np.array(R[-1]); m=top.mean(0); inn=(top-m)*[.955,.955,1]+m; Q=lambda r:np.r_[r,r[:1]]; grid(g,np.stack([Q(top),Q(inn)],1),I['precast' if False else 'conestone'],smooth=False,rnd=.62); low=inn-[0,0,1.7]; grid(g,np.stack([Q(inn),Q(low)],1),I['conestone'],smooth=False,rnd=.35); face_(g,low,'concrete',(0,0,1),.5)
         if c['rows']:   # triangular openings in a hexagonal net
             lo,hi=c['rows']; r=(ba+ta)/2; st=1.15; a0,a1=np.radians(c['a'])
             for j,z in enumerate(np.arange(lo,hi,st*.5)):
@@ -171,7 +171,7 @@ def onewave_(plaza=6.4):
     def make(S,g,fine):
         mk(S,g,fine); seacones(g,fine,plaza); h=plaza
         # garden on the great cone, with its white domes
-        top=24.9
+        top=31.4
         for k,(x,y,r) in enumerate(((9,-5.5,4.4),(-5.5,-18,4.6),(12.5,-18.5,3.8),(3.5,-26,4.))):
             a=np.arange(14)*TAU/14; q=np.array([(x+r*np.cos(t)*(1+.35*np.cos(3*t+k)),y+r*np.sin(t)*(1+.25*np.cos(3*t+k))) for t in a])*.9+[.6,-1.5]; prism(g,q,top-.3,top+.35,'tideconcrete',top='lawn')
         for x,y,r in((1,-11,1.1),(5,-14,1.3),(8,-13,.9),(10,-15.5,1.),(3,-16,.8)): lathe(g,[(r*np.cos(t),r*np.sin(t)) for t in np.linspace(0,1.5,4)],10,I['cleanwhite'],c=(x,y,top),cap=False)
@@ -181,7 +181,7 @@ def onewave_(plaza=6.4):
         W=T((15.,26.,12.6),rz=-.45); box(g,(0,0,.5),(9.4,9.4,1.2),0,I['cleanwhite'],.5,T=W); [box(g,(x,0,1.15),(.08,9.4,.1),0,I['postgrey'],.5,T=W) for x in(-3,0,3)]
         box(g,(9,-37,h+12.5),(8.,6.,7.),0,I['slatepanel'],.5,T=T((0,0,0)))
         [lathe(g,[(.45,0),(.45,.05)],8,I['smokeglass'],c=(6.5+2*(i%3),-40.03,h+13+1.3*(i//3)),cap=True) for i in range(0)]
-    F,N=both(make); return F,N,[pt('expogill',-29.5,14.,plaza+9.5),pt('expocone',34.,-18.,12.),pt('expowave',-36.5,-22.,plaza+8.9),pt('expogarden',4.,-15.,27.2)]
+    F,N=both(make); return F,N,[pt('expogill',-29.5,14.,plaza+9.5),pt('expocone',34.,-18.,12.),pt('expowave',-36.5,-22.,plaza+8.9),pt('expogarden',4.,-15.,33.8)]
 # ---------------------------------------------------------------- the stage and the white canopy round the basin
 def stagedeck(a=24.,b=16.,z=1.5,rise=1.3):
     """floating stage: a low steel oval folded along its length. x is the long way"""
@@ -293,35 +293,55 @@ def _round(q,r):
     from shapely.geometry import Polygon
     p=(q if hasattr(q,'buffer') else Polygon(q)); p=p.buffer(0); p=max(p.geoms,key=lambda k:k.area) if hasattr(p,'geoms') else p; b=p.buffer(-r).buffer(r,quad_segs=5); b=max(b.geoms,key=lambda k:k.area) if hasattr(b,'geoms') else b; return b.simplify(.12) if b.area>.6*p.area else p
 def _ccw(p): e=np.array(p.exterior.coords)[:-1]; return e if p.exterior.is_ccw else e[::-1]
-def intlhall(blocks,bands,domes,shells,street,court=(),h=17.5,glaze=(),sign=None):
-    """hall of rounded metal-clad blocks under ribbed white roofs. blocks: [outline, height]; bands: outline, heading of its ribs and the number of ribs for the raised white ribbons; domes: bulging skylights [x,y,length,width,heading]; shells: smooth white humps [outline]; street: [start, end, width, height] of the barrel-roofed arcade. World axes, heights from the floor"""
+def intlhall(blocks,bands,domes,shells,street,podiums=(),h=17.5,glaze=(),open_=()):
+    """hall of rounded blocks clad in pale metal under rows of leaning white blades. blocks: [outline, height]; bands: outline, height and number of the blades of the raised white ribbons; domes: bulging skylights [x,y,length,width,heading,height of the roof]; shells: smooth white humps [outline]; street: [start, end, width, height of the crown] of the vaulted walk; podiums: lower terraces [outline, height]; glaze: blocks with a front of blue glass; open_: blocks that stand on columns. Heights from the floor"""
     from shapely.geometry import Polygon,LineString
     from shapely.ops import unary_union
     def make(S,g,fine):
         a,b=np.array(street[0],float),np.array(street[1],float); L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([-d[1],d[0]]); w=street[2]; lane=Polygon([a+n*w/2-d*9,a-n*w/2-d*9,b-n*w/2+d*9,b+n*w/2+d*9]); hump=unary_union([Polygon(q) for q in shells]) if shells else Polygon()
         ribbon=unary_union([Polygon([*q[0][0],*q[0][1][::-1]]).buffer(0) for q in bands]) if bands else Polygon()
-        for ring,z in blocks:
-            P=Polygon(ring).buffer(0).difference(lane); P=max(P.geoms,key=lambda k:k.area) if hasattr(P,'geoms') else P; P=_round(P,6.); E=_ccw(P); n_=len(E)
-            # wall: dark base, pale panels leaning out a little at the top, rounded shoulder
-            N=_out(E); lay=[(-.35,0.),(-.35,3.9),(0.,4.1),(.35,z*.55),(.25,z-2.6),(-.35,z-1.2),(-1.5,z-.3),(-2.6,z)]
-            R=[np.c_[E+N*o,np.full(n_,t)] for o,t in lay]; loft(g,R[:3],'smokeglass',smooth=False); loft(g,R[2:],'wallpale',smooth=True)
+        for i_,(ring,z) in enumerate(blocks):
+            P=Polygon(ring).buffer(0).difference(lane); P=max(P.geoms,key=lambda k:k.area) if hasattr(P,'geoms') else P; P=_round(P,6.); E=_ccw(P); n_=len(E); N=_out(E); z0=4.2 if i_ in open_ else .9
+            # a dark recess at the foot, then pale metal in level courses, a rounded shoulder above
+            loft(g,[np.c_[E-N*(2.2 if z0>2 else .5),np.full(n_,0.)],np.c_[E-N*(2.2 if z0>2 else .5),np.full(n_,z0)]],'smokeglass',smooth=False); grid(g,np.stack([np.c_[np.r_[E,E[:1]]-np.r_[N,N[:1]]*2.3,np.full(n_+1,z0)],np.c_[np.r_[E,E[:1]],np.full(n_+1,z0)]],1),I['hallpanel'],smooth=False,rnd=.4)
+            T_=[z0,*np.arange(z0+2.1,z-3.,2.1),z-2.1]
+            for k,(t0,t1) in enumerate(zip(T_[:-1],T_[1:])): loft(g,[np.c_[E,np.full(n_,t0)],np.c_[E,np.full(n_,t1)]],'hallpanel',smooth=True,rnd=.5+(.05 if k%2 else -.05))
+            loft(g,[np.c_[E+N*o,np.full(n_,t)] for o,t in((0.,z-2.1),(-.18,z-1.2),(-.6,z-.5),(-1.3,z-.05),(-1.3,z-.45))],'hallpanel',smooth=True,rnd=.55)
             if fine:
-                for t in np.arange(4.1,z-1.,.95): o=np.interp(t,[4.1,z*.55,z-2.6,z-1.2],[0.,.35,.25,-.35])+.02; q=np.r_[E+N*o,(E+N*o)[:1]]; grid(g,np.stack([np.c_[q+np.r_[N,N[:1]]*.10,np.full(n_+1,t)],np.c_[q,np.full(n_+1,t+.16)]],1),I['cleanwhite'],smooth=False,rnd=.5); grid(g,np.stack([np.c_[q,np.full(n_+1,t-.07)],np.c_[q+np.r_[N,N[:1]]*.10,np.full(n_+1,t)]],1),I['postgrey'],smooth=False,rnd=.5)
-            per=LineString(np.r_[E,E[:1]])
-            for s in np.arange(0,per.length,7. if fine else 14.):
-                x,y=per.interpolate(s).coords[0]; rod(g,(x,y,0),(x,y,4.),.16,'cleanwhite',5)
-            top=Polygon(E+N*-2.5).buffer(0); F_,V=slab2d(top); g.add(np.c_[V,np.full(len(V),z-.02)],F_,[V[f] for f in F_],I['darkgranite'],.5)
-            # white folded ribs lying on the roof
-            th=ANG; u=np.array([np.cos(th),np.sin(th)]); v=np.array([-u[1],u[0]]); free=top.difference(ribbon.buffer(.6)).difference(hump.buffer(1.)); c=np.array(top.centroid.coords[0]); ext=max(np.abs((E-c)@v)); 
+                Q=np.r_[E,E[:1]]; M=np.r_[N,N[:1]]
+                for t in np.arange(z0+.35,z-2.,.525): grid(g,np.stack([np.c_[Q+M*.005,np.full(n_+1,t-.05)],np.c_[Q+M*.055,np.full(n_+1,t)],np.c_[Q+M*.005,np.full(n_+1,t+.05)]],1),I['hallpanel'],smooth=False,rnd=.5)
+            if z0>2:
+                per=LineString(np.r_[E,E[:1]]-np.r_[N,N[:1]]*.9)
+                for s in np.arange(0,per.length,8.): x,y=per.interpolate(s).coords[0]; rod(g,(x,y,0),(x,y,z0),.32,'cleanwhite',7 if fine else 5)
+            # long grilles high on the straight walls and low strips of window; one block has a front of blue glass
+            for p,q,m in zip(E,np.roll(E,-1,0),np.c_[np.roll(E,-1,0)-E][:,[1,0]]*[1,-1]):
+                l=np.linalg.norm(q-p)
+                if l<9 or lane.distance(LineString([p,q]))<1.: continue
+                u=(q-p)/l; m=m/np.linalg.norm(m); W=lambda x,zz,o:np.r_[p+u*x+m*o,zz]; blue=i_ in glaze and m@np.array([.80,.60])>.1
+                def pane(x0,x1,zl,zh,mat,o,rnd=.5): g.add([W(x0,zl,o),W(x1,zl,o),W(x1,zh,o),W(x0,zh,o)],[[0,1,2,3]],None,I[mat],rnd)
+                if blue:
+                    pane(.6,l-.6,1.,z-2.4,'azureglass',.12)
+                    for zz in np.arange(4.6,z-2.,3.7): c=(W(.5,zz,.2)+W(l-.5,zz,.2))/2; box(g,(0,0,0),(l-1.,.5,.55),0,I['cleanwhite'],.5,T=T(tuple(c),rz=np.arctan2(u[1],u[0])))
+                    for x in np.arange(1.,l-.9,2.2 if fine else 6.6): rod(g,W(x,1.,.2),W(x,z-2.4,.2),.05,'satinsteel',4)
+                    continue
+                k=max(1,int(l//30)); 
+                for j in range(k):
+                    c=l*(j+.5)/k; r=min(8.,l/k*.34); pane(c-r,c+r,z-6.4,z-3.5,'drumgrey',.07,.35); pane(c-r*.9,c-r*.1,2.2,3.5,'smokeglass',.07); pane(c+r*.1,c+r*.9,2.2,3.5,'smokeglass',.07)
+                    if fine: [rod(g,W(x,z-6.4,.14),W(x,z-3.5,.14),.055,'hallpanel',4) for x in np.arange(c-r,c+r+.01,.42)]; [rod(g,W(c-r,zz,.14),W(c+r,zz,.14),.07,'hallpanel',4) for zz in(z-6.4,z-3.5)]
+            top=Polygon(E+N*-1.3).buffer(0); F_,V=slab2d(top); g.add(np.c_[V,np.full(len(V),z-.42)],F_,[V[f] for f in F_],I['roofmoss'],.5)
+            th=ANG; u=np.array([np.cos(th),np.sin(th)]); v=np.array([-u[1],u[0]]); free=top.difference(ribbon.buffer(.6)).difference(hump.buffer(1.)); c=np.array(top.centroid.coords[0]); ext=max(np.abs((E-c)@v))
             for k in np.arange(-ext+1.2,ext,RIB):
-                seg=LineString([c+v*k-u*200,c+v*k+u*200]).intersection(free.buffer(-.9))
+                seg=LineString([c+v*k-u*200,c+v*k+u*200]).intersection(free)
                 for l in getattr(seg,'geoms',[seg]):
-                    if l.length<5: continue
-                    A=np.array(l.coords); gableribs(g,A[0],A[-1],RIB*.62,z,1.05,fine)
+                    if l.length<4: continue
+                    A=np.array(l.coords); gableribs(g,A[0]-u*(.5 if (A[-1]-A[0])@u>0 else -.5),A[-1]+u*(.5 if (A[-1]-A[0])@u>0 else -.5),RIB*.72,z-.1,1.55,fine)
+        for ring,z in podiums:
+            P=_round(Polygon(ring),5.); E=_ccw(P); N=_out(E); n_=len(E); loft(g,[np.c_[E,np.full(n_,t)] for t in(0.,z+1.1)],'hallpanel',smooth=True); q=np.r_[E,E[:1]]; M=np.r_[N,N[:1]]; grid(g,np.stack([np.c_[q,np.full(n_+1,z+1.1)],np.c_[q-M*.35,np.full(n_+1,z+1.1)],np.c_[q-M*.35,np.full(n_+1,z)]],1),I['cleanwhite'],smooth=False,rnd=.5); F_,V=slab2d(Polygon(E-N*.35)); g.add(np.c_[V,np.full(len(V),z)],F_,[V[f] for f in F_],I['ashstone'],.5)
+            loft(g,[np.c_[E+N*.06,np.full(n_,t)] for t in(z*.30,z*.58)],'drumgrey',smooth=True,rnd=.4); [rod(g,(*(e+m*.12),z*.30),(*(e+m*.12),z*.58),.06,'hallpanel',4) for e,m in zip(E,N)]
         for ring,z,k in bands: ribbonroof(g,ring,z,k,fine)
-        for x,y,l,w_,a_,z in domes: blister(g,x,y,l,w_,a_,z,fine)
-        for q in shells: humproof(g,q,h-1.,3.4,fine)
-        arcade(g,a,b,w,street[3],fine)
+        for x,y,l,w_,a_,z in domes: blister(g,x,y,l*1.06,w_*1.06,a_,z-.3,fine)
+        for q in shells: humproof(g,q,h-1.,4.6,fine)
+        arcade(S,g,a,b,w,street[3],h-1.6,fine)
     F,N=both(make); return F,N,[pt('expohall',*(np.array(street[0])+[0,0]),street[3]+1.5),pt('exporibbon',*np.array(np.mean(bands[0][0][0],0)),h+3.2)]
 ANG=np.radians(55.5); RIB=3.3
 def _out(E): a=np.roll(E,1,0); b=np.roll(E,-1,0); t=b-a; n=np.c_[t[:,1],-t[:,0]]; return n/np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]
@@ -331,42 +351,61 @@ def slab2d(p):
     F,V=tri(_ccw(p),[np.array(r.coords)[:-1] for r in p.interiors]); V=np.asarray(V,float)[:,:2]; F=[list(map(int,f)) for f in F]
     return [f if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])>0 else f[::-1] for f in F],V
 def gableribs(g,a,b,w,z,t,fine):
-    """one white folded rib on a flat roof"""
-    d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]])*w/2; P=lambda q,o,h_:(*(q+n*o),z+h_); pro=[(-1,0),(-1,.28),(-.25,t),(.25,t),(1,.28),(1,0)]; grid(g,np.array([[P(a,o,k) for o,k in pro],[P(b,o,k) for o,k in pro]]),I['cleanwhite'],smooth=False,rnd=.5,flip=False); 
-    for q,f in((a,1),(b,0)): V=[P(q,o,k) for o,k in pro]; g.add(V,[list(range(6))[::-1] if f else list(range(6))],None,I['cleanwhite'],.5)
+    """one white blade leaning over a flat roof: low along one edge, high and open along the other"""
+    d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]])*w/2; P=lambda q,o,h_:(*(q+n*o),z+h_); pro=[(-1,.10),(.72,t),(1,t*.90),(.92,t*.80),(.66,t*.90),(-.98,0)]; A,B=([P(q,o,k) for o,k in pro] for q in(a,b)); grid(g,np.array([A+A[:1],B+B[:1]]),I['shellwhite'],smooth=False,rnd=.5)
+    for q,f in((a,1),(b,0)): V=[P(q,o,k) for o,k in((-1,.1),(.72,t),(.72,-.15),(-1,-.15))]; g.add(V,[[0,1,2,3][::1 if f else -1]],None,I['hallpanel'],.5)
+    L=np.linalg.norm(b-a)
+    if fine: [rod(g,P(a+d*s,.72,0),P(a+d*s,.72,t*.9),.05,'satinsteel',4) for s in np.arange(1.,L,4.2)]
 def ribbonroof(g,ring,z,k,fine):
-    """raised white ribbon: ribs that follow its two long edges, spread where it widens. ring: [left edge, right edge]"""
+    """raised white ribbon: leaning blades that follow its two long edges with open gaps between them, tied by cross bars and carried on posts. ring: [left edge, right edge]"""
     from shapely.geometry import LineString
-    A,B=(LineString(q) for q in ring); m=28 if fine else 16; s=np.linspace(0,1,m); P=np.array([A.interpolate(t,normalized=True).coords[0] for t in s]); Q=np.array([B.interpolate(t,normalized=True).coords[0] for t in s]); zz=z+1.0*np.sin(s*np.pi)**.5
+    A,B=(LineString(q) for q in ring); m=30 if fine else 18; s=np.linspace(0,1,m); P=np.array([A.interpolate(t,normalized=True).coords[0] for t in s]); Q=np.array([B.interpolate(t,normalized=True).coords[0] for t in s]); zz=z+1.5*np.sin(s*np.pi)**.5; f=_hand(P,Q)
     for i in range(k):
-        u0,u1=(i+.07)/k,(i+.93)/k; um=(u0+u1)/2; pr=[(u0,-.75),(u0,.10),(um-.16/k,.62),(um+.16/k,.62),(u1,.10),(u1,-.75)]; G=np.stack([np.c_[P*(1-u)+Q*u,zz+o] for u,o in pr],1); grid(g,G,I['cleanwhite'],smooth=False,rnd=.5,flip=_hand(P,Q)); grid(g,G[:,[5,0]],I['satinsteel'],smooth=False,rnd=.3,flip=_hand(P,Q))
-    for t in range(2,m-1,4 if fine else 5): q=[(*(P[t]*(1-u)+Q[t]*u),zz[t]+.72) for u in(0,1)]; rod(g,*q,.14,'cleanwhite',5)
+        pr=[(i+.04,.05),(i+.56,1.55),(i+.64,1.42),(i+.14,-.10),(i+.04,.05)]; G=np.stack([np.c_[P*(1-u/k)+Q*u/k,zz+o] for u,o in pr],1); grid(g,G,I['shellwhite'],smooth=False,rnd=.5,flip=f)
+        for j,e in((0,1),(-1,0)): g.add(G[j,:4],[[0,1,2,3][::-1 if bool(e)^f else 1]],None,I['hallpanel'],.5)
+    for t in range(0,m,2 if fine else 3): q=[(*(P[t]*(1-u)+Q[t]*u),zz[t]-.05) for u in(0,1)]; rod(g,*q,.13,'cleanwhite',5 if fine else 4)
+    if fine:
+        for t in range(0,m-2,2):
+            for i in range(k): u0,u1=(i+.1)/k,(i+.9)/k; rod(g,(*(P[t]*(1-u0)+Q[t]*u0),zz[t]-.05),(*(P[t+2]*(1-u1)+Q[t+2]*u1),zz[t+2]-.05),.06,'cleanwhite',4)
 def _hand(P,Q): d=P[1]-P[0]; w=Q[0]-P[0]; return bool(d[0]*w[1]-d[1]*w[0]<0)
 def blister(g,x,y,l,w,a,z,fine):
-    """skylight like a stretched drop under a pale membrane with a net of thin bars"""
-    c,s=np.cos(np.radians(a)),np.sin(np.radians(a)); n=18 if fine else 12; k=5 if fine else 4; R=[]; A=np.arange(n)*TAU/n
-    for j in range(k): q=np.sin((1-j/k)*np.pi/2)**.8 if j else 1.; hh=(3.2)*np.sin(j/k*np.pi/2); X=l/2*q*np.cos(A)*(1+.18*np.cos(A)); Y=w/2*q*np.sin(A)*(1-.22*np.cos(A)); R.append(np.c_[x+X*c-Y*s,y+X*s+Y*c,np.full(n,z+hh)])
-    R.append(np.repeat([[x,y,z+3.3]],n,0)); loft(g,R,'shellcream' if 'shellcream' in I else 'pavewash',smooth=True)
-    if fine: [tube(g,[r[i]+[0,0,.06] for r in R],.05,'postgrey',3) for i in range(0,n,2)]; [tube(g,np.r_[r,r[:1]]+[0,0,.06],.05,'postgrey',3) for r in R[1:-1:2]]
+    """skylight swelling out of the roof like a tall bud: a white membrane held by a net of thin bars"""
+    c,s=np.cos(np.radians(a)),np.sin(np.radians(a)); n=20 if fine else 14; k=7 if fine else 5; R=[]; A=np.arange(n)*TAU/n; H_=.44*min(l,w)
+    for j in range(k): e=j/k*np.pi/2; q=np.cos(e)**.72; X=l/2*q*np.cos(A)*(1+.16*np.cos(A)); Y=w/2*q*np.sin(A)*(1-.18*np.cos(A)); R.append(np.c_[x+X*c-Y*s,y+X*s+Y*c,np.full(n,z+H_*np.sin(e))])
+    R.append(np.repeat([[x+l*.03*c,y+l*.03*s,z+H_*1.01]],n,0)); loft(g,R,'netmembrane',smooth=True)
+    [tube(g,[r[i]+[0,0,.05] for r in R],.055 if fine else .07,'zincsteel',3) for i in range(0,n,2)]; [tube(g,np.r_[r,r[:1]]+[0,0,.05],.055 if fine else .07,'zincsteel',3) for r in R[1:-1:1 if fine else 2]]
+    if fine: [tube(g,[R[j][(i+o*j)%n]+[0,0,.05] for j in range(k-1)],.045,'zincsteel',3) for i in range(0,n,2) for o in(1,-1)]
+    E=np.array([(x+(l*.20+.5*np.cos(t))*c-(w*.20*np.sin(t))*s*1.,y+(l*.20+.5*np.cos(t))*s+(w*.20*np.sin(t))*c,z+H_*.86) for t in np.arange(8)*TAU/8])
 def humproof(g,ring,z,rise,fine):
     """smooth white shell over a rounded room"""
     from shapely.geometry import Polygon
     P=_round(ring,5.); E=_ccw(P); N=_out(E); c=E.mean(0); R=[np.c_[E,np.full(len(E),4.)],np.c_[E,np.full(len(E),z)]]
     for t in(.06,.16,.32,.55,.8): R.append(np.c_[E+(c-E)*t,np.full(len(E),z+rise*np.sin(min(1,t*1.5)*np.pi/2)**.7)])
     R.append(np.repeat([[*c,z+rise]],len(E),0)); loft(g,R[:2],'wallpale',smooth=True); loft(g,R[1:],'cleanwhite',smooth=True)
-def arcade(g,a,b,w,h,fine):
-    """barrel roof of white slats on arched ribs over the walk between the halls, open at both ends"""
-    L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([-d[1],d[0]]); m=int(L/5.2); k=17 if fine else 9; A=np.linspace(0,np.pi,k)
-    pos=lambda s,t,o=0.:np.r_[a+d*s+n*((w/2+o)*np.cos(t)),h-7.+(7.+o)*np.sin(t)]
-    half=lambda o:np.array([[pos(s,t,o) for t in A] for s in(0,L)]); grid(g,half(0.),I['milkroof' if 'milkroof' in I else 'cleanwhite'],smooth=True,rnd=.5,flip=True); grid(g,half(-.25),I['satinsteel'],smooth=True,rnd=.3)
-    for i in range(m+1): s=L*i/m; tube(g,[pos(s,t,.22) for t in A],.26,'cleanwhite',5 if fine else 4); tube(g,[pos(s,t,-.9) for t in A],.16,'cleanwhite',4) if fine else None
-    for t in A[1:-1]: rod(g,pos(0,t,.25),pos(L,t,.25),.13,'cleanwhite',4)
-    if fine:
-        for t in np.linspace(0,np.pi,2*k-1)[3:-3:2]: rod(g,pos(0,t,.2),pos(L,t,.2),.08,'cleanwhite',4)
-    for f in(1,-1):   # inner fronts of the halls below the spring of the roof
-        P=[(*(a+n*f*w/2),0),(*(b+n*f*w/2),0),(*(b+n*f*w/2),h-7.),(*(a+n*f*w/2),h-7.)]; face_(g,P,'satinsteel',(*(-n*f),0)); Q=[(*(a+n*f*(w/2-.06)),.1),(*(b+n*f*(w/2-.06)),.1),(*(b+n*f*(w/2-.06)),4.4),(*(a+n*f*(w/2-.06)),4.4)]; face_(g,Q,'smokeglass',(*(-n*f),0)); [rod(g,(*(a+d*s+n*f*(w/2-.4)),0),(*(a+d*s+n*f*(w/2-.4)),h-6.9),.24,'cleanwhite',6) for s in np.arange(0,L+1,L/m*2)]
-    for q,e in((a,-1),(b,1)):   # arched mouths with a white rim
-        C=[np.r_[q+n*((w/2+.5)*np.cos(t)),max(0.,h-7.+7.5*np.sin(t))] for t in np.linspace(0,np.pi,13)]; C=[np.r_[C[0][:2],0.],*C,np.r_[C[-1][:2],0.]]; tube(g,[c+np.r_[d*e*.3,0] for c in C],.55,'cleanwhite',6)
+def arcade(S,g,a,b,w,h,z0,fine):
+    """wide shallow vault over the walk between the halls: a grey metal skin, a field of white trusses on top of it, and a deep curved fascia at both mouths. z0: springing, h: crown"""
+    L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([-d[1],d[0]]); f=h-z0; R=((w/2)**2+f*f)/(2*f); A0=np.arcsin(w/2/R); k=17 if fine else 11; A=np.linspace(-A0,A0,k); pos=lambda s,t,o=0.:np.r_[a+d*s+n*(R+o)*np.sin(t),h-R+(R+o)*np.cos(t)]
+    half=lambda o,s0=0.,s1=L:np.array([[pos(s,t,o) for t in A] for s in(s0,s1)]); grid(g,half(0.),I['satinsteel'],smooth=True,rnd=.5,flip=True); grid(g,half(-1.1),I['hallpanel'],smooth=True,rnd=.3); [tube(g,[pos(s,t,-1.25) for t in A],.16,'cleanwhite',4) for s in np.arange(3,L,6.5 if fine else 13.)]; [tube(g,[pos(s,t,-1.25) for s in(0.,L)],.09,'cleanwhite',4) for t in A[2:-1:3]]
+    for s in np.arange(4,L,7.5 if fine else 15.): tube(g,[pos(s,t,.05) for t in A],.09,'hallpanel',4)
+    # the white trusses: one length made once and set many times
+    m=M(); q=5.2; r=.085 if fine else .11; e=4; H1=1.75
+    for x in(-.75,.75): rod(m,(0,x,.25),(q,x,.25),r,'cleanwhite',e)
+    rod(m,(0,0,H1),(q,0,H1),r*1.25,'cleanwhite',e); rod(m,(0,-2.1,.25),(0,2.1,.25),r,'cleanwhite',e)
+    for x0,x1 in((0,q/4),(q/4,q/2),(q/2,q*3/4),(q*3/4,q)):
+        up=round(x0/(q/4))%2==0
+        for x in(-.75,.75): rod(m,(x0,x,.25) if up else (x0,0,H1),(x1,0,H1) if up else (x1,x,.25),r*.8,'cleanwhite',e)
+    rod(m,(0,-.75,.25),(q,-2.9,.0),r*.7,'cleanwhite',e); name='expotruss'; S.lib[name]=('m',m); J=[]; W=np.linspace(-.80*A0,.80*A0,8)
+    for t in W:
+        c=pos(0,t,.25)
+        for i in range(int((L-6)/q)): F4=np.eye(4); F4[:3,0]=[*d,0]; up=np.r_[n*np.sin(t),np.cos(t)]; F4[:3,2]=up; F4[:3,1]=np.cross(up,F4[:3,0]); F4[:3,3]=c+np.r_[d*(3+i*q),0]; J.append(F4)
+    S.put(name,J)
+    for s in(1,-1):   # inner fronts of the halls under the vault
+        P=[(*(a+n*s*w/2),0),(*(b+n*s*w/2),0),(*(b+n*s*w/2),z0),(*(a+n*s*w/2),z0)]; face_(g,P,'hallpanel',(*(-n*s),0)); face_(g,[(*(np.array(p[:2])-n*s*.06),1. if p[2]<1 else z0*.72) for p in P],'smokeglass',(*(-n*s),0)); D=lambda x,o,zz:np.r_[a+d*x+n*s*(w/2-o),zz]
+        for zz in(5.4,10.6): g_=[D(0,0,zz),D(L,0,zz),D(L,3.4,zz),D(0,3.4,zz)]; face_(g,g_,'hallpanel',(0,0,1)); face_(g,[v-[0,0,.5] for v in g_],'hallpanel',(0,0,-1)); face_(g,[D(0,3.4,zz+.6),D(L,3.4,zz+.6),D(L,3.4,zz-.6),D(0,3.4,zz-.6)],'cleanwhite',(*(-n*s),0))
+        [rod(g,D(x,3.2,0),D(x,3.2,10.4),.30,'cleanwhite',7 if fine else 5) for x in np.arange(3,L,13.)]
+    for q_,e_ in((0.,-1),(L,1)):   # the curved fascia, leaning out over the mouth
+        s0,s1=q_-e_*1.5,q_+e_*4.2; out=[pos(s1,t,.55) for t in A]; low=[pos(s1,t,-2.3)*[1,1,1] for t in A]; top=[pos(s0,t,.35) for t in A]; und=[pos(s0,t,-2.0) for t in A]; G=np.array([top,out,low,und]); grid(g,G,I['hallpanel'],smooth=False,rnd=.55,flip=e_<0); tube(g,[v+[0,0,.05] for v in out],.16,'cleanwhite',5); tube(g,low,.12,'satinsteel',4)
+        for s in(1,-1): c=np.r_[a+d*(q_+e_*1.2)+n*s*(w/2-.4),0.]; rod(g,c,c+[0,0,z0],.55,'cleanwhite',8 if fine else 6)
 # ---------------------------------------------------------------- the other buildings round the basin
 def aquarium(blocks,slots=()):
     """low dark blocks whose walls lean and end in a pale line, with long orange-framed slots of glass. blocks: [foot outline, height at each corner, lean of each corner (x,y)]"""
@@ -413,20 +452,39 @@ def whorlhall(ring,curl,h=14.,h2=21.):
             for i in range(0,n,1 if fine else 2): rod(g,R[j][i],R[j+1][(i+1)%n],.07,'satinsteel',3); rod(g,R[j][i],R[j+1][(i-1)%n],.07,'satinsteel',3)
         prism(g,R[0][:,:2],h*.3,h*.47,'satinsteel')
     F,N=both(make); return F,N,[pt('expokorea',-238,-10,h+1.5)]
-def sailtower(h=123.):
-    """hotel shaped like a sail: a broad curved front of blue glass between two white frames that lean together towards the top. The sail faces the front, x along it"""
+def sailtower(h=86.):
+    """hotel like two blue glass sails set side by side: the tall one with its outer edge in a white lattice, a lower one beside it, a white wall rising between them. The sails face the front, x along them"""
+    zs=np.array([0,8.7,16.8,24.2,33.5,46.,57.,67.7,77.,84.8])/84.8*h; XL=lambda z:np.interp(z,zs,[-6.5,-7.8,-9.9,-11.7,-13.,-14.,-14.3,-13.4,-12.4,-10.9]); XR=lambda z:np.interp(z,zs,[12.,12.3,12.5,13.3,13.6,13.7,13.1,11.6,9.,7.]); k_=h/84.8
+    LAT=np.array([(-8.,10.),(-11.5,15),(-13.,21),(-15.2,27),(-16.5,36.6),(-17.1,49),(-17.7,63.3),(-16.9,74),(-16.,85.4)])*[1,k_]
+    def sail(g,fine,xl,xr,top,y0,y1,z0,step,bulge,mat='azureglass'):
+        nu=15 if fine else 9; nv=26 if fine else 13; U=np.linspace(0,1,nu); V=np.linspace(0,1,nv); xa=lambda u,z:xl(z)*(1-u)+xr(z)*u; G=[]
+        for y,sg in((y0,-1),(y1,1)):
+            f=lambda u,z,y=y,sg=sg:np.r_[xa(u,z),y*(1-.30*(z/h)**2)+sg*bulge*(1-(2*u-1)**2),z]; P=np.array([[f(u,z0+(top(u)-z0)*v) for v in V] for u in U]); grid(g,P,I[mat],smooth=True,rnd=.5,flip=sg>0); G.append(P)
+            for z in np.arange(z0+step,h,step*(1 if fine else 2)):
+                q=[f(u,z)+[0,sg*.06,0] for u in np.linspace(0,1,nu*2) if top(u)>z]
+                if len(q)>2: tube(g,q,.13 if fine else .17,'blindpale' if 'blindpale' in I else 'satinsteel',4)
+            if fine: [tube(g,[f(u,z0+(top(u)-z0)*v)+[0,sg*.05,0] for v in V[::3]],.06,'satinsteel',3) for u in np.linspace(0,1,nu*2-1)[1:-1]]
+            tube(g,[p+[0,sg*.05,.05] for p in P[:,-1]],.16,'cleanwhite',4)
+        A,B=G
+        for i,fl in((0,False),(-1,True)): grid(g,np.stack([A[i],B[i]],1),I[mat],smooth=True,rnd=.45,flip=fl)
+        grid(g,np.stack([A[:,-1],B[:,-1]],1),I['concrete'],smooth=False,rnd=.5)
     def make(S,g,fine):
-        floors=27 if fine else 14; k=17 if fine else 9; W=lambda t:(27.*(1-t)**.62+5.5*t**.5)   # half width
-        cx=lambda t:10.*t**1.7; z=np.linspace(0,1,floors+1); X=np.linspace(-1,1,k); bow=lambda x,t:-5.5*(1-x*x)*(1-.45*t)
-        y0,y1=-9.,9.; top=h*1.; F_=np.array([[(cx(t)+x*W(t),y0*(1-.35*t)+bow(x,t),9+t*(top-9)) for t in z] for x in X]); B=np.array([[(cx(t)+x*W(t),y1*(1-.45*t),9+t*(top-9)) for t in z] for x in X]); grid(g,F_,I['azureglass'],smooth=True,rnd=.5,flip=False); grid(g,B,I['azureglass'],smooth=True,rnd=.5,flip=True)
-        for G,o in((F_,-1),(B,1)):
-            for j in range(0,floors+1): tube(g,[p+np.array([0,o*.08,0]) for p in G[:,j]],.16,'cleanwhite',4)
-            for i in range(0,k,2 if fine else 4): tube(g,[p+np.array([0,o*.08,0]) for p in G[i]],.10,'satinsteel',4)
-        for e,s in((0,-1),(-1,1)):
-            m=np.linspace(0,1,4); grid(g,np.array([F_[e]*(1-t)+B[e]*t for t in m]),I['cleanwhite'],smooth=False,rnd=.5,flip=s>0); q=[np.r_[p[0]+s*.5,(p[1]+b[1])/2,p[2]] for p,b in zip(F_[e],B[e])]; R=[[v+np.array([-.9,-(abs(b[1]-p[1])/2+1.1),0]),v+np.array([.9,-(abs(b[1]-p[1])/2+1.1),0]),v+np.array([.9,abs(b[1]-p[1])/2+.8,0]),v+np.array([-.9,abs(b[1]-p[1])/2+.8,0])] for v,p,b in zip(q,F_[e],B[e])]
-            tip=R[-1]; R.append([v+np.array([-s*2.,1.,9. if s>0 else 2.]) for v in tip]); loft(g,R,'cleanwhite',cap=(1,1))
-            if fine: [rod(g,R[j][0 if s<0 else 1],R[j][3 if s<0 else 2],.1,'postgrey',4) for j in range(1,floors,1)]
-    F,N=both(make); return F,N,[pt('expohotel',0,-14,h*.55)]
+        F=3.35*k_; T1=lambda u:np.interp(u,[0,.40,.60,.80,1],[84.8,82.6,78.9,74.5,69.6])*k_; sail(g,fine,XL,XR,T1,-5.,5.5,1.,F,2.6)
+        x2=lambda z:np.interp(z,[0,52*k_],[15.5,16.8]); r2=lambda z:np.interp(z/k_,[0,16,33,45,51],[27.5,29.5,30.8,29.9,28.]); sail(g,fine,x2,r2,lambda u:np.interp(u,[0,.55,1],[46.5,48.8,51.])*k_,-3.2,7.,1.,F,1.8)
+        # white wall between the sails, spreading out towards its top
+        W=np.array([(12.6,0),(17.2,0),(17.,51),(14.9,73),(14.3,80.7),(4.,82.6),(3.,79.5),(7.5,74.),(11.,69.)])*[1,k_]; y0,y1=-3.4,3.6
+        for y,o in((y0,1),(y1,-1)): f,A=tri(W); up=lambda t:t if np.cross(A[t[1]]-A[t[0]],A[t[2]]-A[t[0]])>0 else t[::-1]; g.add(np.c_[A[:,0],np.full(len(A),y),A[:,1]],[[int(i) for i in up(t)][::o] for t in f],None,I['cleanwhite'],.5)
+        q=np.r_[W,W[:1]]; grid(g,np.stack([np.c_[q[:,0],np.full(len(q),y0),q[:,1]],np.c_[q[:,0],np.full(len(q),y1),q[:,1]]],1),I['cleanwhite'],smooth=False,rnd=.55,flip=False)
+        # lattice along the outer edge, and the ladder frame on the lower sail
+        z=np.arange(LAT[0,1],LAT[-1,1],F); X=np.interp(z,LAT[:,1],LAT[:,0])
+        for y in(-3.6,3.8):
+            o=np.c_[X,np.full(len(z),y*.8),z]; i=np.c_[XL(z),y*(1-.30*(z/h)**2),z]; tube(g,o,.16,'cleanwhite',5 if fine else 4)
+            for j in range(len(z)): rod(g,o[j],i[j],.09,'cleanwhite',4); j+1<len(z) and (fine or j%2==0) and rod(g,o[j] if j%2 else i[j],i[j+1] if j%2 else o[j+1],.08,'cleanwhite',4)
+        for zz in z[::1 if fine else 3]: x=np.interp(zz,LAT[:,1],LAT[:,0]); rod(g,(x,-2.9,zz),(x,3.,zz),.09,'cleanwhite',4)
+        L=[(12.4,-5.6),(15.6,-5.6)]
+        for x,y in L: rod(g,(x+1.6,y,14*k_),(x,y,49*k_),.16,'cleanwhite',5)
+        for t in np.linspace(0,1,8): zz=(14+35*t)*k_; rod(g,(12.4+1.6*(1-t),-5.6,zz),(15.6+1.6*(1-t),-5.6,zz),.14,'cleanwhite',4)
+    F,N=both(make); return F,N,[pt('expohotel',0,-9,h*.55)]
 def hotelbase(ring,h=14.):
     """podium of the hotel: white frames over dark glass, a terrace with planting and a pool on top"""
     def make(S,g,fine):
@@ -437,14 +495,28 @@ def hotelbase(ring,h=14.):
             [box(g,(0,0,h/2),(.7,.9,h),0,I['cleanwhite'],.5,T=T((*(a+t*s+n*.45),0),rz=np.arctan2(t[1],t[0]))) for s in np.arange(0,l+.1,l/max(1,round(l/8.)))]
             if fine: [rod(g,np.r_[a+t*s+n*.06,.1],np.r_[a+t*s+n*.06,h],.05,'satinsteel',4) for s in np.arange(1,l,1.6)]
     F,N=both(make); return F,N,[]
-def tentrow(path,w=8.,bay=8.,h=4.4):
-    """row of white pointed canopies along a walk, each on four thin posts. path in place axes"""
+def tentrow(path,w=6.,bay=6.4,h=4.2):
+    """row of white pointed canopies along a walk, each bay drawn up to a point between four thin posts, with a hanging hem. path in place axes"""
     def make(S,g,fine):
-        C,D,N=_along(path,bay); Q=(C[1:]+C[:-1])/2; k=5 if fine else 3; u=np.linspace(-1,1,k*2-1)
+        C,D,N=_along(path,bay); Q=(C[1:]+C[:-1])/2; k=6 if fine else 4; u=np.linspace(-1,1,k*2-1)
         for c,d,n in zip(Q,D[:-1],N[:-1]):
-            G=np.array([[np.r_[c+d*x*bay/2*.97+n*y*w/2*(1-.07*(1-x*x)),h-.9+1.9*(1-max(abs(x),abs(y)))**1.35] for y in u] for x in u]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True)
-            for x,y in((-1,-1),(1,-1),(1,1),(-1,1)): q=c+d*x*bay/2*.94+n*y*w/2*.94; rod(g,(*q,0),(*q,h-.85),.07,'cleanwhite',5 if fine else 3)
+            at=lambda x,y,z:np.r_[c+d*x*bay/2*.985+n*y*w/2*(1-.09*(1-x*x)),z]; lip=lambda x,y:h-1.-.42*(1-(x if abs(x)<abs(y) else y)**2)*-1.*.55
+            G=np.array([[at(x,y,lip(x,y)+2.9*(1-max(abs(x),abs(y)))**1.75+.25*(1-max(abs(x),abs(y)))) for y in u] for x in u]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True)
+            for e in (G[0],G[-1],G[:,0],G[:,-1]): tube(g,e,.045,'cleanwhite',3)
+            for x,y in((-1,-1),(1,-1),(1,1),(-1,1)): q=at(x*.96,y*.96,0.); rod(g,q,q+[0,0,h-.95],.08,'cleanwhite',5 if fine else 3)
+            top=at(0,0,h+2.1); rod(g,top-[0,0,.35],top+[0,0,.55],.07,'satinsteel',4)
+            if fine: [tube(g,[G[i,i2] for i,i2 in zip(range(k-1,-1 if sx<0 else 2*k-1,sx),range(k-1,-1 if sy<0 else 2*k-1,sy))],.03,'satinsteel',3) for sx in(-1,1) for sy in(-1,1)]
     F,N_=both(make); return F,N_,[]
+def expolamps(at,benches=(),h=9.):
+    """tall dark street lamps with stepped heads, and plain benches. at, benches: x, y, heading in degrees"""
+    def make(S,g,fine):
+        m=M(); e=6 if fine else 4; rod(m,(0,0,0),(0,0,h),.085,'postdark',e); rod(m,(0,0,0),(0,0,.9),.15,'postdark',e)
+        for z,l,s in((h-.15,1.5,1),(h-1.1,1.1,-1),(h-2.0,.8,1)): rod(m,(0,0,z-.25),(s*l,0,z),.05,'postdark',4); box(m,(s*(l-.05),0,z+.02),(.72,.26,.10),0,I['postdark'],.5); box(m,(s*(l-.05),0,z-.045),(.62,.20,.03),0,I['cleanwhite'],.9)
+        S.lib['expolamp']=('m',m); S.put('expolamp',[T((x,y,0),rz=np.radians(a)) for x,y,a in at])
+        if benches:
+            b=M(); [box(b,(0,y,.45),(2.2,.11,.05),0,I['deckwood'],.5) for y in(-.20,-.06,.08,.22)]; [box(b,(x,0,.21),(.10,.48,.42),0,I['concrete'],.5) for x in(-.8,.8)]; S.lib['expobench']=('m',b); S.put('expobench',[T((x,y,0),rz=np.radians(a)) for x,y,a in benches])
+        rod(g,(*at[0][:2],0),(*at[0][:2],.12),.22,'postdark',6)
+    F,N=both(make); return F,N,[]
 def bigsail(pts,mast=9.):
     """one large white sail stretched between tall leaning masts. pts: corners [x,y,z]"""
     def make(S,g,fine):
@@ -453,12 +525,13 @@ def bigsail(pts,mast=9.):
             a,b=P[i],P[(i+1)%n]; E=np.array([a+(b-a)*t+np.r_[(c-(a+b)/2)[:2]*.42*4*t*(1-t),-.4*4*t*(1-t)] for t in np.linspace(0,1,m+1)]); G=np.array([[e+(c-e)*t+np.r_[0,0,-1.6*t*(1-t)] for t in np.linspace(0,1,m+1)] for e in E]); grid(g,G,I['cleanwhite'],smooth=True,rnd=.5)
         for p in P: o=(p-c)[:2]/np.linalg.norm((p-c)[:2]); rod(g,(*(p[:2]+o*.6),0),p+np.r_[o*.3,.4],.13,'cleanwhite',6); rod(g,p+np.r_[o*.3,.3],(*(p[:2]+o*4.),0),.03,'satinsteel',3)
     F,N=both(make); return F,N,[]
-def tentarc(c,r0,r1,a0,a1,n,h=5.2):
-    """half ring of white peaked canopies round a small square"""
+def tentarc(c,r0,r1,a0,a1,n,h=4.6):
+    """half ring of white canopies slung from a row of tall leaning masts round a small square"""
     def make(S,g,fine):
-        A=np.radians(np.linspace(a0,a1,n+1)); k=6 if fine else 4
-        for a,b in zip(A[:-1],A[1:]):
-            G=np.array([[(c[0]+(r0+(r1-r0)*v)*np.cos(a+(b-a)*u),c[1]+(r0+(r1-r0)*v)*np.sin(a+(b-a)*u),h+1.5*(1-abs(2*u-1))**1.5*(.4+.6*v)+.5*np.sin(v*np.pi)) for v in np.linspace(0,1,k)] for u in np.linspace(0,1,k+1)]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True); [rod(g,(c[0]+r*np.cos(a),c[1]+r*np.sin(a),0),(c[0]+r*np.cos(a),c[1]+r*np.sin(a),h),.09,'cleanwhite',5) for r in(r0+.5,r1-.5)]
+        A=np.radians(np.linspace(a0,a1,n+1)); k=7 if fine else 5; at=lambda r,a,z:np.array([c[0]+r*np.cos(a),c[1]+r*np.sin(a),z]); pk=lambda u:np.abs(2*u-1)**2.2
+        for a,b in zip(A[:-1],A[1:]): G=np.array([[at(r0+(r1-r0)*(v*(1-.10*(1-pk(u)))+.06*(1-pk(u))),a+(b-a)*u,h+.5*v+pk(u)*(2.6*np.exp(-((v-.62)/.20)**2)+.5)) for v in np.linspace(0,1,k+1)] for u in np.linspace(0,1,2*k-1)]); grid(g,G,I['milkroof'],smooth=True,rnd=.5,flip=True)
+        for a in A:
+            rod(g,at(r1+.9,a,0),at(r1*.38+r0*.62,a,h+6.2),.17,'cleanwhite',7 if fine else 5); [rod(g,at(r,a,0),at(r,a,h+.6),.09,'cleanwhite',5) for r in(r0+.3,r1-.3)]; p=at(r1*.38+r0*.62,a,h+6.); rod(g,p,at(r0+(r1-r0)*.62,a,h+3.3),.035,'satinsteel',3); rod(g,p,at(r0,a,h+.8),.03,'satinsteel',3); rod(g,p,at(r1+2.2,a,0),.03,'satinsteel',3)
     F,N=both(make); return F,N,[]
 def peakfield(ring,peaks,low=3.2,posts=True):
     """one wide white tent drawn up to several points over an outline with pointed corners. peaks: [x, y, height, spread]"""
@@ -476,23 +549,23 @@ def _block(k):
     from scipy.spatial import ConvexHull
     h=ConvexHull(V); F=[]
     for t,e in zip(h.simplices,h.equations): a,b,c=V[t]; F.append(list(map(int,t)) if np.dot(np.cross(b-a,c-a),e[:3])>0 else list(map(int,t[::-1])))
-    m.add(V,F,[V[f][:,:2]*.5 for f in F],I[('stone','greygravel','tidestone','stone')[k%4]],.5); return m
-def rockshore(line,top=4.6,out=5.2,wall=1.05,rail=True,seed=1,size=.95):
+    m.add(V,F,[V[f][:,:2]*.5 for f in F],I[('pierstone','stone','pierstone','ashrock','pierstone','ashrock','mossrock','mossrock')[k%8]],.5); return m
+def rockshore(line,top=4.6,out=5.2,wall=1.05,rail=True,seed=1,size=.72):
     """guarded shore: loose quarry stone against the foot of a white sea wall with a rail on it, green with weed near the water. line: top edge of the stones, the sea to its right; top: height of the ground behind"""
     def make(S,g,fine):
-        C,D,N=_along(line,1.6 if fine else 4.); n=len(C); z1=top-.9; prof=[(0.,z1),(out*.5,z1*.52),(out,-.3),(out+1.6,-2.2)]; grid(g,np.stack([np.c_[C+N*o,np.full(n,z)] for o,z in prof],1),I['tidestone'],smooth=False,rnd=.4,flip=True)
+        C,D,N=_along(line,1.6 if fine else 4.); n=len(C); z1=top-.9; prof=[(0.,z1),(out*.5,z1*.52),(out,-.3),(out+1.6,-2.2)]; grid(g,np.stack([np.c_[C+N*o,np.full(n,z)] for o,z in prof],1),I['pierstone'],smooth=False,rnd=.4,flip=True)
         grid(g,np.stack([np.c_[C+N*.02,np.full(n,z1-.5)],np.c_[C+N*.02,np.full(n,top+wall*.45)],np.c_[C-N*.33,np.full(n,top+wall*.45)],np.c_[C-N*.33,np.full(n,top-.3)]],1),I['wallpale'],smooth=False,rnd=.55,flip=True)
         if rail:
             for h in(.78,1.05): tube(g,[(*p,top+h) for p in C-N*.16],.03,'satinsteel',4)
             [rod(g,(*p,top+wall*.45),(*p,top+1.05),.05,'wallpale',4) for p in (C-N*.16)[::1 if fine else 2]]
         if fine:
-            for k in range(6): S.lib[f'qs{k}']=('m',_block(k))
-            r=np.random.default_rng(seed); J=[[] for _ in range(6)]; C,D,N=_along(line,size*.62)
+            for k in range(8): S.lib[f'qs{k}']=('m',_block(k))
+            r=np.random.default_rng(seed); J=[[] for _ in range(8)]; C,D,N=_along(line,size*.72)
             for c,d,m in zip(C,D,N):
-                for o in np.arange(.15,out+.7,size*.60):
-                    q=c+m*(o+r.uniform(-.25,.25))+d*r.uniform(-.25,.25); z=np.interp(o,[p[0] for p in prof],[p[1] for p in prof]); e=size*r.uniform(.72,1.35); J[r.integers(6)].append(T((*q,z+.10*e),r.uniform(0,TAU),r.uniform(-.5,.5),r.uniform(-.5,.5),e))
+                for o in np.arange(.15,out+.7,size*.70):
+                    q=c+m*(o+r.uniform(-.25,.25))+d*r.uniform(-.25,.25); z=np.interp(o,[p[0] for p in prof],[p[1] for p in prof]); e=size*r.uniform(.72,1.35); J[6+r.integers(2) if z<.75+r.uniform(-.3,.3) else r.integers(6)].append(T((*q,z+.10*e),r.uniform(0,TAU),r.uniform(-.5,.5),r.uniform(-.5,.5),e))
             [S.put(f'qs{k}',j) for k,j in enumerate(J) if j]
-        C,D,N=_along(line,2.4); w=[(out*.80,z1*.16+.30),(out*.92,.28),(out+.35,-.25)]; r=np.random.default_rng(seed+9)
+        C,D,N=_along(line,2.4); w=[(out*.74,1.05),(out*.90,.45),(out+.35,-.25)]; r=np.random.default_rng(seed+9)
         grid(g,np.stack([np.c_[C+N*(o+.1)+r.uniform(-.15,.15,(len(C),1))*N,np.full(len(C),z)+r.uniform(0,.1,len(C))] for o,z in w],1),I['mossrock'],smooth=False,rnd=.5,flip=True)
     F,N_=both(make); q=line[len(line)//2]; return F,N_,[]
 def drape(spots,layers=(),walls=(),stools=(),step=2.6):
@@ -510,12 +583,20 @@ def drape(spots,layers=(),walls=(),stools=(),step=2.6):
                 m=M(); lathe(m,[(.30,0),(.32,.36),(.26,.43)],8,I[mat],smooth=True); S.lib['expostool_'+mat]=('m',m); S.put('expostool_'+mat,[T((*p,z+.05)) for p,z in zip(C,Z)])
             else: [lathe(g,[(.30,0),(.32,.42)],4,I[mat],c=(*p,z)) for p,z in zip(C[::1],Z[::1])]
     F,N_=both(make); return F,N_,[]
-def expofloor(layers):
-    """paving laid edge to edge on level ground. layers: [outline, material, holes]"""
-    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon
-    S=H.Scene(); g=S.g('b')
+def expofloor(layers,at=None):
+    """paving laid edge to edge on level ground. layers: [outline, material, holes]. at: place of the piece; the plain paving is then ruled with dark joints every nine metres and slanting bands that run on from piece to piece"""
+    from shapely import segmentize,constrained_delaunay_triangles; from shapely.geometry import Polygon,box as rect; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); L=[]
     for ring,mat,holes in layers:
-        P_=segmentize(Polygon(ring,holes).buffer(0),9.); V=[]; F=[]
+        P=Polygon(ring,holes).buffer(0)
+        if at is None or mat!='ashpaver': L.append((P,mat)); continue
+        d=np.array([.6104,.7921]); n=np.array([-d[1],d[0]]); o=np.asarray(at,float); q=lambda u,v:tuple(d*u+n*v-o); u0,v0=o@d,o@n; W=78.; near=lambda a,step:np.arange(np.floor((a-W)/step)*step,a+W,step)
+        J=unary_union([Polygon([q(u-.2,v0-W),q(u+.2,v0-W),q(u+.2,v0+W),q(u-.2,v0+W)]) for u in near(u0,9.)]+[Polygon([q(u0-W,v-.2),q(u0+W,v-.2),q(u0+W,v+.2),q(u0-W,v+.2)]) for v in near(v0,9.)])
+        slant=lambda a,w:unary_union([Polygon([q(k+a+(v0-W)*.05,v0-W),q(k+a+w+(v0-W)*.05,v0-W),q(k+a+w+(v0+W)*.05,v0+W),q(k+a+(v0+W)*.05,v0+W)]) for k in near(u0,36.)])
+        b=slant(0.,5.); c=slant(13.,1.6); dark=unary_union([J,b]); L+=[(P.intersection(dark),'darkpaver'),(P.intersection(c).difference(dark),'ashstone'),(P.difference(dark).difference(c),'ashpaver')]
+    for P,mat in L:
+        if P.is_empty: continue
+        P_=segmentize(P,9.); V=[]; F=[]
         for t in constrained_delaunay_triangles(P_).geoms: F.append([len(V),len(V)+1,len(V)+2]); V+=list(t.exterior.coords)[:3]
         V,k=np.unique(np.round(np.array(V),2),axis=0,return_inverse=True); k=k.ravel(); F=[[int(k[i]) for i in f] for f in F]; F=[f for f in F if len(set(f))==3]
         V=np.asarray(V,float)[:,:2]; F=[k if np.cross(V[k[1]]-V[k[0]],V[k[2]]-V[k[0]])>0 else k[::-1] for k in F]; g.add(np.c_[V,np.zeros(len(V))],F,[V[k] for k in F],I[mat],.55)
@@ -529,7 +610,7 @@ def waterwalk(line,w=1.7,z=.9,posts=5.,marks=(),rings=()):
         for x,y in rings:
             k=int(np.argmin(np.linalg.norm(e-[x,y],axis=1))); c=np.r_[e[k]-N[k]*.1,z+.62]; A=np.linspace(0,TAU,15 if fine else 9); tube(g,[c+np.r_[D[k]*.33*np.cos(t),.33*np.sin(t)] for t in A],.075,'ringorange',6 if fine else 4)
     F,N_=both(make); return F,N_,[]
-def pilebridge(a,b,w=14.,za=5.,zb=4.8,rows=9,piles=6,strip=None):
+def pilebridge(a,b,w=14.,za=5.,zb=4.8,rows=16,piles=5,strip=None):
     """broad low bridge on rows of round piles: pale paving with a dark deck along one side, thick edge beams and steel rails with bent lamps"""
     a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); d=(b-a)/L; n=np.array([-d[1],d[0]]); P=lambda s,o,z:np.r_[a+d*s+n*o,z]; zt=lambda s:za+(zb-za)*s/L+.5*np.sin(np.pi*s/L)
     def make(S,g,fine):
@@ -542,7 +623,7 @@ def pilebridge(a,b,w=14.,za=5.,zb=4.8,rows=9,piles=6,strip=None):
             for s in np.arange(6,L-3,16.): h=zt(s); tube(g,[P(s,o-q*.6,h),P(s,o-q*.6,h+5.),P(s,o-q*1.4,h+6.3),P(s,o-q*4.,h+7.1)],.07,'satinsteel',5); box(g,P(s,o-q*4.4,h+7.08),(.5,.5,.10),0,I['postgrey'],.5)
         grid(g,np.array([[P(s,-w2+.9,zt(s)-.95),P(s,w2-.9,zt(s)-.95)] for s in X]),I['tideconcrete'],smooth=False,rnd=.4,flip=True)
         for s in np.linspace(5,L-5,rows):
-            h=zt(s); ang=np.arctan2(n[1],n[0]); box(g,(0,0,0),(w-1.2,1.1,.9),0,I['tideconcrete'],.5,T=T(tuple(P(s,0,h-1.4)),rz=ang)); [lathe(g,[(.42,-3.),(.42,h-1.3)],9 if fine else 5,I['tideconcrete'],c=(*(a+d*s+n*o),0),cap=False) for o in np.linspace(-w2+1.4,w2-1.4,piles)]; [lathe(g,[(.47,-.6),(.47,.35)],7,I['mossrock'],c=(*(a+d*s+n*o),0),cap=False) for o in np.linspace(-w2+1.4,w2-1.4,piles)] if fine else None
+            h=zt(s); ang=np.arctan2(n[1],n[0]); box(g,(0,0,0),(w-1.2,.8,.7),0,I['tideconcrete'],.5,T=T(tuple(P(s,0,h-1.3)),rz=ang)); [lathe(g,[(.30,-3.),(.30,h-1.3)],8 if fine else 5,I['ashrock'],c=(*(a+d*s+n*o),0),cap=False) for o in np.linspace(-w2+1.4,w2-1.4,piles)]; [lathe(g,[(.34,-.6),(.34,.55)],7,I['mossrock'],c=(*(a+d*s+n*o),0),cap=False) for o in np.linspace(-w2+1.4,w2-1.4,piles)] if fine else None
     F,N_=both(make); return F,N_,[pt('expobridge',*((a+b)/2),max(za,zb)+2.2)]
 def lowarch(a,b,w=10.,za=4.8,zb=4.8,rise=1.9,spans=3):
     """concrete bridge with a gently arched deck on wall piers, white parapet beams and a steel rail"""
@@ -585,4 +666,4 @@ def platforms(roofs,h=6.2):
             for s in(-1,1): V=[a+n*s*.5,b+n*s*.5,b+n*s*w/2,a+n*s*w/2]; V=V if s<0 else V; q=np.array(V); prism(g,q,h,h+.35,'cleanwhite',top='roofpaint' if 'roofpaint' in I else 'milkroof',under='satinsteel')
             for t in np.arange(5,L-2,11.): c=a+d*t; rod(g,(*c,1.),(*c,h-1.6),.18,'cleanwhite',6); [rod(g,(*c,h-1.6),(*(c+n*s*w*.33),h),.11,'cleanwhite',5) for s in(-1,1)]
     F,N_=both(make); return F,N_,[]
-MAKE=dict(expobigo=bigo,expofountain=fountainarcs,expowave=onewave_,expostagedeck=stagedeck,expogangway=striped_gangway,expocanopy=ribboncanopy,exposilos=silotower,expohall=intlhall,expoaqua=aquarium,expowhorl=whorlhall,exposail=sailtower,exposailbase=hotelbase,expotents=tentrow,expobigsail=bigsail,expotentarc=tentarc,expopeaks=peakfield,rockshore=rockshore,expodrape=drape,expofloor=expofloor,waterwalk=waterwalk,pilebridge=pilebridge,lowarch=lowarch,roundpier=roundpier,expostation=roundstation,expoplatforms=platforms)
+MAKE=dict(expolamps=expolamps,expobigo=bigo,expofountain=fountainarcs,expowave=onewave_,expostagedeck=stagedeck,expogangway=striped_gangway,expocanopy=ribboncanopy,exposilos=silotower,expohall=intlhall,expoaqua=aquarium,expowhorl=whorlhall,exposail=sailtower,exposailbase=hotelbase,expotents=tentrow,expobigsail=bigsail,expotentarc=tentarc,expopeaks=peakfield,rockshore=rockshore,expodrape=drape,expofloor=expofloor,waterwalk=waterwalk,pilebridge=pilebridge,lowarch=lowarch,roundpier=roundpier,expostation=roundstation,expoplatforms=platforms)
