@@ -121,7 +121,7 @@ def tideflat(piece=0,at=(0.,0.),stones=True):
 def ribs(S,P,lite):
     """what the sea has left of each bed along its crest: a row of slabs, tipped the way the bed dips"""
     r=np.random.default_rng(17); n=5; b=beds(); top,ht=b[1::3,0],b[1::3,1]; q=scatter(P,3.1 if lite else 1.75,19); s=shape(*q.T)[1]; e=.3; g=np.c_[across(q[:,0]+e,q[:,1])-across(q[:,0]-e,q[:,1]),across(q[:,0],q[:,1]+e)-across(q[:,0],q[:,1]-e)]/(2*e); i=np.abs(s[:,None]-top[None]).argmin(1); d=top[i]-s; q=q+g*(d/np.maximum((g**2).sum(1),.3))[:,None]; z,_,k=shape(*q.T); f=field(); K=at_(f['K'],*q.T); w=K*ht[i]; ok=(np.abs(d)<(2.2 if lite else 1.3))&(w*(.55+.9*r.random(len(q)))>.27)&(k>.9)&(at_(f['R'],*q.T)>-3)
-    for v in range(n): m=M(); a=np.random.default_rng(30+v); V,t=block(a,1.,(1.,.62,.72)); m.add(V,t,[np.c_[V[list(c)][:,1]*.5+v*3.1,np.full(3,2.)] for c in t],I['reefbed'],0.); S.lib[f'rib{v}']=('m',m)
+    for v in range(n): m=M(); a=np.random.default_rng(30+v); V,t=block(a,1.,(1.,.62,.72)); t=topside(V,t,-.6); m.add(V,t,[np.c_[V[list(c)][:,1]*.5+v*3.1,np.full(3,2.)] for c in t],I['reefbed'],0.); S.lib[f'rib{v}']=('m',m)
     L=[[] for _ in range(n)]; a=scatter(P,2.9 if lite else 1.55,23); sa=shape(*a.T)[1]; ka=at_(f['K'],*a.T); ma=massive(*a.T,sa)*np.clip(ka*1.9-.55,0,1)*(at_(f['R'],*a.T)>0); a=a[ma>.45]; az=shape(*a.T)[0]; ga=np.c_[across(a[:,0]+e,a[:,1])-across(a[:,0]-e,a[:,1]),across(a[:,0],a[:,1]+e)-across(a[:,0],a[:,1]-e)]
     for j,(p,h) in enumerate(zip(a,az)): l=(.8+1.1*r.random()**1.6)*(1.6 if lite else 1.); L[j%n].append(T((*p,h+.12*l),rz=np.arctan2(ga[j,0],-ga[j,1])+r.normal()*.38,rx=.35+r.normal()*.4,s=(l,l*r.uniform(.55,.95),l*r.uniform(.45,1.))))
     q=q+(g/np.maximum(np.linalg.norm(g,axis=1),.3)[:,None])*r.normal(size=len(q))[:,None]*.38; z=shape(*q.T)[0]
@@ -130,7 +130,7 @@ def ribs(S,P,lite):
 def pebbles(S,P,lite,seed):
     """loose stones on the reef, the large ones seen from afar as well"""
     r=np.random.default_rng(90+seed); n=5; f=field()
-    for v in range(n): m=M(); q=np.random.default_rng(v); V,t=block(q,1.,(1.,.8,.55)); m.add(V,t,[np.array([[.0,1.4]]*3)]*len(t),I['reefbed'],0.); S.lib[f'peb{v}']=('m',m)
+    for v in range(n): m=M(); q=np.random.default_rng(v); V,t=block(q,1.,(1.,.8,.55)); t=topside(V,t,-.35); m.add(V,t,[np.array([[.0,1.4]]*3)]*len(t),I['reefbed'],0.); S.lib[f'peb{v}']=('m',m)
     x0,y0,x1,y1=P.bounds; c=int(P.area/(60 if lite else 7)); q=np.c_[r.uniform(x0,x1,c),r.uniform(y0,y1,c)]; q=q[contains_xy(P,*q.T)]; z,_,k=shape(*q.T); R=at_(f['R'],*q.T); ok=(k>.55)&(k<2.4)&(z>.1)&(R>1.); q,z=q[ok],z[ok]; s=(.38 if not lite else .9)+1.3*r.random(len(q))**6; L=[[] for _ in range(n)]
     for i,(p,h,e) in enumerate(zip(q,z,s)): L[i%n].append(T((*p,h+.05*e),rz=r.random()*6.28,rx=r.normal()*.25,s=(e,e*r.uniform(.7,1.),e*r.uniform(.5,.9))))
     for v,t in enumerate(L): t and S.put(f'peb{v}',t)
@@ -163,13 +163,27 @@ def crag_(g,rows,turn,at,cell,mat,chip,tone,fresh,p=2.9,top=True,seed=3,count=20
 def needle(m,c,o_,k,r,sp,mat='blackpine'):
     d=unit_(r.normal(size=3)); d[2]=abs(d[2]); o=c+d*sp*r.uniform(.45,1.); u=unit_(d*.8+o_); v=unit_(np.cross(u,r.normal(size=3))); k=k*r.uniform(.75,1.25)
     for w in(v,np.cross(u,v)): w=w*k*.62; e=u*k; m.add([o-e*.5-w,o+e*1.5-w,o+e*1.5+w,o-e*.5+w],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],.25+.75*float(r.random()))
-def mound(m,c,rad,n,size,mat,r,low=.04):
-    """a rounded mass of leaves: cards that face outwards, darker underneath"""
-    for _ in range(n): d=unit_(r.normal(size=3)+[0,0,.35]); o=A_(c)+d*A_(rad)*r.uniform(.62,1.); w=unit_(d+r.normal(size=3)*.45); u=unit_(np.cross(w,r.normal(size=3))); v=np.cross(w,u); k=size*r.uniform(.75,1.3); m.add([o-u*k-v*k,o+u*k-v*k,o+u*k+v*k,o-u*k+v*k],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],float(np.clip(low+(.25+.27*d[2])*r.uniform(.4,1.5),0,.99)))
+def mound(m,c,rad,n,size,mat,r,low=.04,under=-1.):
+    """a rounded mass of leaves: cards that face outwards, darker underneath. under: how far round the underside they go, -1 all of it. The outermost come first and hide the rest from the card that draws them"""
+    L=[]
+    for _ in range(n):
+        d=unit_(r.normal(size=3)+[0,0,.35])
+        while d[2]<under: d=unit_(r.normal(size=3)+[0,0,.35])
+        o=A_(c)+d*A_(rad)*r.uniform(.62,1.); w=unit_(d+r.normal(size=3)*.45); u=unit_(np.cross(w,r.normal(size=3))); v=np.cross(w,u); k=size*r.uniform(.75,1.3); L.append((-float((((o-A_(c))/A_(rad))**2).sum()),len(L),([o-u*k-v*k,o+u*k-v*k,o+u*k+v*k,o-u*k+v*k],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],float(np.clip(low+(.25+.27*d[2])*r.uniform(.4,1.5),0,.99)))))
+    for _,_,a in sorted(L): m.add(*a)
+def topside(V,t,low):
+    """faces of a stone without those turned to the ground"""
+    t=A_(t).astype(int); n=np.cross(V[t[:,1]]-V[t[:,0]],V[t[:,2]]-V[t[:,0]]); return [list(f) for f in t[n[:,2]/np.linalg.norm(n,axis=1)>low]]
+def unhidden(X,least=.12):
+    """lists of bushes without those that stand inside their neighbours"""
+    P=[t for x in X for t in x]; c=A_([t[:3,3] for t in P]); s=A_([np.linalg.norm(t[:3,0]) for t in P]); h=A_([np.linalg.norm(t[:3,2]) for t in P])*.72; a=np.arange(60)+.5; f=1-1.1*a/60; b=np.pi*(1+5**.5)*a; d=np.c_[np.cos(b)*np.sqrt(1-f*f),np.sin(b)*np.sqrt(1-f*f),f]; on=np.ones(len(P),bool)
+    for i in np.argsort(s):
+        q=c[i]+d*[s[i],s[i],h[i]]*.92; j=np.flatnonzero(on&(np.hypot(*(c[:,:2]-c[i,:2]).T)<s+s[i])&(np.arange(len(P))!=i)); w=(((q[:,None]-c[j])/np.c_[s[j],s[j],h[j]])**2).sum(2)<.72; on[i]=(~w.any(1)).mean()>=least
+    on=iter(on); return [[t for t in x if next(on)] for x in X]
 def thicket(S,fine):
     """what grows on the two rocks: three kinds of bush, a metre in reach, and three pines, a metre tall"""
-    for v in range(2): m=M(); mound(m,(0,0,0),(1.,1.,.72),210 if fine else 18,.088 if fine else .40,'boxsprig',np.random.default_rng(80+v),-.13); S.lib[f'bush{v}']=('m',m)
-    m=M(); mound(m,(0,0,0),(1.,1.,.72),150 if fine else 17,.118 if fine else .42,'blackpine',np.random.default_rng(82)); S.lib['bush2']=('m',m)
+    for v in range(2): m=M(); mound(m,(0,0,0),(1.,1.,.72),138 if fine else 18,.094 if fine else .40,'boxsprig',np.random.default_rng(80+v),-.13,-.3); S.lib[f'bush{v}']=('m',m)
+    m=M(); mound(m,(0,0,0),(1.,1.,.72),104 if fine else 17,.124 if fine else .42,'blackpine',np.random.default_rng(82),.04,-.3); S.lib['bush2']=('m',m)
     for v in range(3):
         m=M(); r=np.random.default_rng(90+v); lean=A_([.10*np.cos(v*2.),.10*np.sin(v*2.),0]); rod(m,(0,0,-.12),tuple(lean*.8+[0,0,.72]),.022,'bark',5 if fine else 3)
         for i in range(7): z=.36+.60*(i+.4)/7; a=i*2.4+v; w=.37*(1.16-z)*r.uniform(.85,1.2)+.05; c=lean*z+[np.cos(a)*w*.95,np.sin(a)*w*.95,z]; mound(m,c,(w*1.05,w*1.05,w*.30),24 if fine else 5,.060 if fine else .125,'blackpine',r,.05)
@@ -265,6 +279,7 @@ def harabi():
             for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.3)*(1. if fine else 1.3); X[r.choice(3,p=(.22,.22,.56))].append(T((*p,BAT[2]+float(dome(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
         for p in scatter(P.buffer(-2.2),2.35 if fine else 3.6,31): s_=r.uniform(1.7,2.7)*(1. if fine else 1.35); X[r.choice(3,p=(.20,.20,.60))].append(T((*p,BAT[2]+float(dome(*p))+.2*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
         for p in scatter(P.buffer(-4.),5.2,33): d=np.hypot(*(p-c)); r.random()<np.interp(d,[0,14,24],[1.,.8,.35]) and Y[r.integers(3)].append(T((*p,BAT[2]+float(dome(*p))),rz=r.random()*6.28,s=(r.uniform(6.2,8.6)*np.interp(d,[0,10,24],[1.,.95,.75]),)*3))
+        X=unhidden(X,.2)
         for v in range(3): S.put(f'bush{v}',X[v]); S.put(f'wp{v}',Y[v])
         # blocks standing free at the seaward end of the cliff
         for v in range(4): mm=M(); V,f=block(np.random.default_rng(60+v),1.,(.8,.7,1.)); mm.add(V,f,[np.array([[.95,.12]]*3)]*len(f),I['stackrock'],0.); S.lib[f'slab{v}']=('m',mm)

@@ -1303,7 +1303,7 @@ def kkotji():
         if p.area>6000: sea.append(Polygon(max(getattr(p,'geoms',[p]),key=lambda v:v.area).exterior).simplify(1.2))
     print('sea',[int(s.area) for s in sea])
     works=[]; W_=lambda id,name,make,at_,zz,turn=-90,far={},**a:works.append(dict(far,id='kj-'+id,name=name,make=make,at=[round(float(v),2) for v in at_],turn=round(float(turn),2),z=zz,args=a,clear=False))
-    for i,(c,r) in enumerate((((-296.,20.),62),((-195.,20.),62),((-86.,20.),70))): W_(f'reef{i}','','tideflat',c,0.,far=dict(r=r),piece=i,at=list(c))
+    for i,(c,r) in enumerate((((-296.,20.),28),((-195.,20.),62),((-86.,20.),70))): W_(f'reef{i}','','tideflat',c,0.,far=dict(r=r),piece=i,at=list(c))
     W_('halmiwood','','halmi',K.SAT[:2],0.,far=dict(r=26),part=1,at=list(K.SAT[:2])); W_('flats','','tideflat',(0.,0.),0.,piece=3); W_('bridge','꽃다리','rustarch',(294.3,273.),0.,turn=42.,far=dict(r=40)); W_('mole','','bangpomole',(-250.,330.),0.,far=dict(r=90,beyond=60),at=[-250.,330.]); 
     # 벽 밑으로 뒤쪽 땅이 비어져 나온 자리: 그곳에 콘크리트 단을 둔다
     H_=h.reshape(X.shape); gx=np.arange(-60,445,1.9); PX,PY=(v.ravel() for v in np.meshgrid(gx,gx,indexing='ij')); ok=contains_xy(wet,PX,PY)&~contains_xy(Polygon(K.DECK).buffer(0),PX,PY)&(distance(shore,points(np.c_[PX,PY]))<22); PX,PY=PX[ok],PY[ok]; i,j=((PX+450)//12).astype(int),((PY+450)//12).astype(int); u,v=(PX+450)/12-i,(PY+450)/12-j
