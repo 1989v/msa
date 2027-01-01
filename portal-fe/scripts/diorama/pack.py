@@ -68,8 +68,15 @@ class Pack:
     def rows(s,name,r):
         if r: s.H[name]=s.put(np.array(r,dtype='<i2'),2)
     def save(s,path): open(path+'.bin','wb').write(b''.join(s.b)); json.dump(s.H,open(path+'.json','w'),ensure_ascii=False)
+def load(path):
+    """a baked model with its material numbers in today's order. The list may have been put together anew since it was baked, so a number only means the name it had then"""
+    D=pickle.load(open(path,'rb')); t=np.array([MATS.index(n) for n in D['mats']]); seen=set()
+    for M in ([D['o'],*(n['far'] for n in D['nodes'])] if 'o' in D else [D]):
+        for L in [*M['mesh'].values(),*M['lib'].values(),*(b[0] for b in M.get('batch') or [])]:
+            if id(L) not in seen: seen.add(id(L)); L['m']=t[np.asarray(L['m']).astype(int)]
+    return D
 def site(sid):
-    d=f'{WORK}/{sid}'; D=pickle.load(open(f'{d}/site.pkl','rb')); B=Pack(); B.add(D['o']); B.rows('city',D['city']); B.rows('walls',D['walls'])
+    d=f'{WORK}/{sid}'; D=load(f'{d}/site.pkl'); B=Pack(); B.add(D['o']); B.rows('city',D['city']); B.rows('walls',D['walls'])
     B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),**({'sunk':D['sunk']} if D.get('sunk') else {}),**({'mown':True} if D['spec'].get('mown') else {}),**({'town':True} if (D['spec'].get('hillside') or {}).get('gable') is None and D['spec'].get('hillside') else {}),**({'meadow':True} if D['spec'].get('meadow') else {}),**({k_:D['spec'][k_] for k_ in('deep','hour','pinetone','turf','pondtone','autumn') if D['spec'].get(k_)}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max((L['p'][:,2].max() for L in n['far']['mesh'].values()),default=4)),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
     for i,n in enumerate(D['nodes']): B.add(n['far'],i)
     if D['o'].get('homes'): K=sorted(set(D['o']['homes'].values())); B.H['homes']=dict(types=K,of=[K.index(D['o']['homes'][i]) if i in D['o']['homes'] else -1 for i in range(len(D['o']['batch']))])
@@ -78,5 +85,5 @@ def near(ids=None):
     for f in sorted(glob.glob(f'{WORK}/near/*.pkl')):
         n=f[:-4]
         if ids is not None and os.path.basename(n) not in ids or os.path.exists(n+'.json') and os.path.getmtime(n+'.json')>os.path.getmtime(f): continue
-        N=Pack(); N.add(pickle.load(open(f,'rb'))); N.save(n); print('near',os.path.basename(n),N.tris+N.inst)
+        N=Pack(); N.add(load(f)); N.save(n); print('near',os.path.basename(n),N.tris+N.inst)
 if __name__=='__main__': [site(x) for x in sys.argv[1:]]; near()

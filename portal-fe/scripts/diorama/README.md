@@ -140,6 +140,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
+새 재질은 `parts.py` 의 `MATS` 맨 뒤에만 덧붙인다. 건물 파일은 재질을 이 목록의 순번으로만 적고 여러 장소가 같은 건물 파일을 함께 쓴다. 중간에 끼워 넣으면 이미 포장한 건물이 다른 재질로 보인다. 구운 모형에는 그때의 목록이 함께 저장되고 `pack.py` 가 이름으로 순번을 맞추므로, 순서가 바뀌었으면 모든 장소를 다시 포장한다. 장소마다 순서가 다르면 `packs.test.ts` 가 실패한다.
+
 ## 장소별 설정 `sites/<장소>.json`
 
 | 키 | 뜻 |
