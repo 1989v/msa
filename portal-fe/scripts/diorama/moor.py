@@ -28,32 +28,33 @@ def bushes(tint,n=20):
         P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); o=4.*tint; grid(m,P,I['brake'],uv=np.array([[(o,0.),(o+3.,0.)],[(o,3.),(o+3.,3.)]]),smooth=False,rnd=float(np.clip(c[2]/top,.03,.97)),flip=True)
     return m
 def turf(S,rel,sheets,low=.07):
-    """ground between the tufts: [outline, size of a square, height over the land, material if not that of the grass]. Outlines of one kind become one sheet, cut exactly along its edge, whose squares share their corners, so that it follows the land without facets or seams. Where a hump stands up inside a large square its corners are lifted over it. The outer edge of all the sheets is closed down into the ground"""
+    """ground between the tufts: [outline, size of a square, height over the land, material if not that of the grass]. Outlines of one kind become one sheet, cut exactly along its edge, whose squares share their corners and are counted from the border like those of the drawn land, so that no ridge of the land falls inside one. Where a hump stands up inside a large square its corners are lifted over it. The outer edge of all the sheets is closed down into the ground"""
     from shapely.geometry import Polygon,box as rect
     from shapely.ops import unary_union
     from shapely.prepared import prep
     from masonry import tri
-    G=S.g('beds'); kind=lambda t:(t[1],t[2],t[3] if len(t)>3 else 'moorbed'); many=lambda g:[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']; W=[]
+    G=S.g('beds'); kind=lambda t:(t[1],t[2],t[3] if len(t)>3 else 'moorbed'); many=lambda g:[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']; W=[]; R=rel.R; e_=R-1.2
+    def z(x,y): X,Y=np.clip(x,-e_,e_),np.clip(y,-e_,e_); return 2*rel.at(X.ravel(),Y.ravel()).reshape(X.shape)-rel.at((2*X-x).ravel(),(2*Y-y).ravel()).reshape(X.shape)   # in the last metre rel.at leaves the drawn land, so the slope inside is carried on
     for cell,up,mat in sorted({kind(t) for t in sheets}):
-        A=unary_union([Polygon(np.clip(np.asarray(q,float),-rel.R-.8,rel.R+.8)).buffer(.03,join_style=2) for q,*t in sheets if kind((q,*t))==(cell,up,mat)]); W.append(A); P=prep(A); x0,y0,x1,y1=A.bounds; at={}; edge=set(); F=[]; C=[]; own=[]; no=lambda x,y:at.setdefault((round(float(x),2),round(float(y),2)),len(at))
-        for i in range(int(np.floor(x0/cell)),int(np.ceil(x1/cell))):
-            for j in range(int(np.floor(y0/cell)),int(np.ceil(y1/cell))):
-                c=rect(i*cell,j*cell,(i+1)*cell,(j+1)*cell)
+        A=unary_union([Polygon(q).buffer(.03,join_style=2) for q,*t in sheets if kind((q,*t))==(cell,up,mat)]).intersection(rect(-R,-R,R,R)); W.append(A); P=prep(A); x0,y0,x1,y1=A.bounds; at={}; edge=set(); F=[]; C=[]; own=[]; no=lambda x,y:at.setdefault((round(float(x),2),round(float(y),2)),len(at))
+        for i in range(int((x0+R)//cell),int(np.ceil((x1+R)/cell))):
+            for j in range(int((y0+R)//cell),int(np.ceil((y1+R)/cell))):
+                c=rect(i*cell-R,j*cell-R,(i+1)*cell-R,(j+1)*cell-R)
                 if not P.intersects(c): continue
-                C.append((i*cell,j*cell))
-                if P.contains(c): n=[no((i+a)*cell,(j+b)*cell) for a,b in((0,0),(1,0),(1,1),(0,1))]; F.append(n); own.append(n); continue
+                C.append((i*cell-R,j*cell-R))
+                if P.contains(c): n=[no((i+a)*cell-R,(j+b)*cell-R) for a,b in((0,0),(1,0),(1,1),(0,1))]; F.append(n); own.append(n); continue
                 own.append([])
                 for g in many(A.intersection(c)):
                     if g.area<1e-3: continue
                     V=np.array(g.exterior.coords)[:-1]; V=V if g.exterior.is_ccw else V[::-1]; T_,_=tri(V); n=[no(*v) for v in V]; edge.update(n); own[-1]+=n; F+=[[n[int(k)] for k in (t if np.cross(V[t[1]]-V[t[0]],V[t[2]]-V[t[0]])>0 else t[::-1])] for t in T_]
-        V=np.array(list(at),float); u=np.full(len(V),up); u[list(edge)]=low; C=np.array(C); t=np.linspace(0,1,int(round(cell))+1); a,b=[g.ravel() for g in np.meshgrid(t,t)]; B=np.stack([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]); z=lambda x,y:rel.at(x.ravel(),y.ravel()).reshape(x.shape); e=(z(C[:,:1]+a*cell,C[:,1:]+b*cell)-z(C[:,:1]+np.array([0,1,1,0])*cell,C[:,1:]+np.array([0,0,1,1])*cell)@B).max(1).clip(0,.15*cell)
+        V=np.array(list(at),float); u=np.full(len(V),up); u[[i for i in edge if np.abs(V[i]).max()<e_]]=low; C=np.array(C); t=np.linspace(0,1,int(round(cell))+1); a,b=[g.ravel() for g in np.meshgrid(t,t)]; B=np.stack([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]); e=(z(C[:,:1]+a*cell,C[:,1:]+b*cell)-z(C[:,:1]+np.array([0,1,1,0])*cell,C[:,1:]+np.array([0,0,1,1])*cell)@B).max(1).clip(0,.15*cell)
         if cell>2: k=np.zeros(len(V)); [np.maximum.at(k,np.array(n),h) for n,h in zip(own,e) if n]; u+=k
-        m=M(); m.add(np.c_[V,rel.at(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
+        m=M(); m.add(np.c_[V,z(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
     m=M()
     for g in many(unary_union(W)):
         for o in (g.exterior,*g.interiors):
             if o.length<3: continue
-            V=np.array(o.simplify(.1).segmentize(4.).coords); V=V if (o is g.exterior)==o.is_ccw else V[::-1]; n=len(V); T_=np.c_[V,rel.at(V[:,0],V[:,1])+low]; m.add(np.r_[T_,T_-[0,0,.35]],[[n+k,n+k+1,k+1,k] for k in range(n-1)],None,I['moorbed'],.3)
+            V=np.array(o.simplify(.1).segmentize(4.).coords); V=V if (o is g.exterior)==o.is_ccw else V[::-1]; n=len(V); T_=np.c_[V,z(V[:,0],V[:,1])+low]; m.add(np.r_[T_,T_-[0,0,.35]],[[n+k,n+k+1,k+1,k] for k in range(n-1)],None,I['moorbed'],.3)
     G.merge(m,np.eye(4))
 def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9,eye=None,under=()):
     """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]. eye: where the opening view stands; the rows are listed from its side of the moor, so that those in front are drawn first and hide the rest. under: the ground between them, as turf takes it"""
