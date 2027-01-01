@@ -39,9 +39,9 @@ class Grain:
         if n not in s.m: v=gaussian_filter(np.random.default_rng([s.r,n]).normal(size=(48,48,48)),1.5,mode='wrap'); s.m[n]=(v/v.std()).astype(np.float32)
         return map_coordinates(s.m[n],[(p[:,i]/w[i]*2.+11*n)%48 for i in range(3)],order=1,mode='grid-wrap')
 def soft(a,b,k): h=np.clip(k-np.abs(a-b),0,None)/k; return np.maximum(a,b)+h*h*k*.25
-def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1,coarse=2.5,mat='weldtuff',grow=1.,marks=()):
+def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1,coarse=2.5,mat='weldtuff',grow=1.,marks=(),only=()):
     """rock towers of one massif. at, turn: where the outlines were drawn from and which way that looks; a place is given by its distance to the right of that line, its depth along it and its height.
-    towers: {line: outline as [right, height] seen from there, front: [[height, depth], ...], back: the same, round: radius of the edges between front and sides, rough: how ribbed and pitted}; ground: [x0, y0, step, nx, ny, heights by x then y]; hollows: [right, depth, height, half width, half depth, half height, how deep] scooped out of the face; warm: [right, height, half width, half height, strength] of the pinkish patches; cell, coarse: size of a face near and far; grow: size of the shrubs; marks: [part, right, depth, height] of the places that carry a name"""
+    towers: {line: outline as [right, height] seen from there, front: [[height, depth], ...], back: the same, round: radius of the edges between front and sides, rough: how ribbed and pitted}; ground: [x0, y0, step, nx, ny, heights by x then y]; hollows: [right, depth, height, half width, half depth, half height, how deep] scooped out of the face; warm: [right, height, half width, half height, strength] of the pinkish patches; cell, coarse: size of a face near and far; grow: size of the shrubs; marks: [part, right, depth, height] of the places that carry a name; only: numbers of the towers to hand out, for a massif too big for one file. The rest shapes the rock all the same, so the pieces meet in the clefts"""
     a=np.radians(turn); e,s=A_([np.cos(a),np.sin(a)]),A_([np.sin(a),-np.cos(a)]); x0,y0,st,nx,ny,v=ground; G=A_(v).reshape(int(nx),int(ny)); low=lambda X,Y:map_coordinates(G,[(X-x0)/st,(Y-y0)/st],order=1,mode='nearest')
     L=[A_(t['line']) for t in towers]; fb=np.concatenate([A_(t[k])[:,1] for t in towers for k in('front','back')]); lo=A_([min(q[:,0].min() for q in L),fb.min(),min(q[:,1].min() for q in L)])-4; hi=A_([max(q[:,0].max() for q in L),fb.max(),max(q[:,1].max() for q in L)])+5; N=Grain(seed); out=[]
     def body(p):
@@ -66,6 +66,7 @@ def tuffwall(towers,at,turn,ground,hollows=(),warm=(),shrubs=.02,seed=7,cell=1.1
         nn=np.cross(W[Q[:,2]]-W[Q[:,0]],W[Q[:,3]]-W[Q[:,1]]); ar=np.linalg.norm(nn,axis=1); nn/=ar[:,None]+1e-9
         # small loose lumps are dropped
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; k=connected_components(coo_matrix((np.ones(len(Q)*3),(np.repeat(Q[:,0],3),Q[:,1:].ravel())),shape=(len(W),)*2),False)[1]; big=np.bincount(k[Q[:,0]],minlength=k.max()+1)>200; t=big[k[Q[:,0]]]; Q,nn,ar=Q[t],nn[t],ar[t]
+        if len(only): t=np.isin(np.round(np.concatenate([body(c_)[2] for c_ in np.array_split(P[Q].mean(1),40)])/.37).astype(int),only); Q,nn,ar=Q[t],nn[t],ar[t]
         U,R=np.unique(Q,return_inverse=True); R=R.reshape(-1,4); C=P[Q].mean(1); hot=np.zeros(len(U)); p=P[U]
         for wx,wz,rx,rz,k_ in warm: hot=np.maximum(hot,k_*np.clip(1.25-np.hypot((p[:,0]-wx)/rx,(p[:,2]-wz)/rz),0,1))
         hot=np.clip(hot+.16*N(15,p,(14,14,9)),0,1); S=H.Scene(); g=S.g('b'); uv=np.c_[hot,np.full(len(U),.5)]; k0=len(g.rnd); g.add(W[U],R.tolist(),uv[R],I[mat],.5,True); g.rnd[k0:]=np.clip(.5+.2*N(16,C,(12,12,14)),0,1).tolist()
@@ -168,7 +169,11 @@ def templeyard(boards=(),couplets=(),tubs=(),tables=(),kerbs=(),murals=(),screen
             for j in range(k): p=A_([x0_,y0_])+d*L*j/k; n=A_([d[1],-d[0]]); S.put(f'revet{i}{j%2}',[frame((*(p+n*.03),z),(*(d*L/k/3.2),0),(*n,0),(0,0,1))])
         from cheongnam import shrub
         for x,y,z,e in crowns: crown(g,(x,y,z),e,fine,r)
-        for i,(x,y,z,e) in enumerate(shrubs): shrub(g,(x,y,z+e*.30),e,not fine,r,'boxsprig' if i%3 else 'azaleasprig'); tops(g,(x,y,z+e*.30),e,r,'boxsprig' if i%3 else 'azaleasprig') if fine else None
+        if fine and shrubs:   # a few bushes of half a metre, set down again and again
+            for k in range(6): b=M(); m='azaleasprig' if k>3 else 'boxsprig'; shrub(b,(0,0,0),.5,False,r,m); tops(b,(0,0,0),.5,r,m); S.lib[f'round{k}']=('m',b)
+        for i,(x,y,z,e) in enumerate(shrubs):
+            if fine: S.put(f'round{i%4 if i%3 else 4+i//3%2}',[T((x,y,z+e*.30),rz=r.random()*6.28,s=e/.5)])
+            else: shrub(g,(x,y,z+e*.30),e,True,r,'boxsprig' if i%3 else 'azaleasprig')
         n=14 if fine else 8; m=M(); lathe(m,[(.25,0),(.34,.10),(.43,.30),(.47,.50),(.52,.55),(.52,.62),(.45,.62),(.44,.50),(0,.50)],n,I['umber']); S.lib['tub']=('m',m)
         def pad(d,e,w,tip,c,tone):   # one round leaf: a shallow dish tipped to one side
             i=np.arange(8)*np.pi/4+c; f=np.c_[np.cos(i),np.sin(i)]; V=np.r_[[e],np.c_[e[:2]+f*w,e[2]+w*(.16+tip*np.cos(i-c*1.7))]]; d.add(V,[[0,1+j,1+(j+1)%8] for j in range(8)],[[(.5,.5),tuple(f[j]*.5+.5),tuple(f[(j+1)%8]*.5+.5)] for j in range(8)],I['lotuspad'],tone,True)
