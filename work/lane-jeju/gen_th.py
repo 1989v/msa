@@ -18,13 +18,13 @@ ID='taehwa-'; drop(ID)
 def node(k,c,make,args,name='',r=40,note='',turn=-90,**kw): put(sid,*c,dict(id=ID+k,name=name,make=make,z=0,r=r,keep=1,clear=False,turn=turn,note=note,args=args,**kw))
 loc=lambda q,c:np.round(np.c_[np.asarray(q)[:,:2]-c,Z(q) if np.asarray(q).shape[1]<3 else np.asarray(q)[:,2]],2).tolist()
 # the walk through the grove, in stretches
-S_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lane,axis=0),axis=1))]; at=lambda u:np.array([np.interp(u,S_,lane[:,k]) for k in(0,1)]); cutlane=[6.,70,140,210,280,350]
+S_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lane,axis=0),axis=1))]; at=lambda u:np.array([np.interp(u,S_,lane[:,k]) for k in(0,1)]); EN=next(u for u in np.arange(0,40,.25) if wood.buffer(-.6).contains(Point(at(u)))); print('enters',EN); cutlane=[EN,70,140,210,280,350]
 edge=wood.buffer(-.4); ring_=lambda P,c:np.round(np.array(P.exterior.coords)[:-1]-c,1).tolist()
 for i,(a,b) in enumerate(zip(cutlane[:-1],cutlane[1:])):
-    c=at((a+b)/2).round(1); w=(S_>a-16)&(S_<b+16); q=lane[w]; u0=a-S_[w][0]; u1=b-S_[w][0]; part=edge.intersection(Point(c).buffer((b-a)/2+30)); part=max(part.geoms,key=lambda g:g.area) if isinstance(part,MultiPolygon) else part
+    c=at((a+b)/2).round(1); w=(S_>a-16)&(S_<b+16); q=lane[w]; u0=a-S_[w][0]; u1=b-S_[w][0]; part=edge.intersection(Point(c).buffer((b-a)/2+30)); part=(max(part.geoms,key=lambda g:g.area) if isinstance(part,MultiPolygon) else part).simplify(.35)
     node(f'lane-{i}',c,'bamboolane',dict(line=loc(q,c),u0=round(float(u0),1),u1=round(float(u1),1),ring=ring_(part,c),seed=5+i,ends=[int(i==0),0],avoid=[[loc(bike,c),3.4]],label=i==2),name='십리대숲' if i==2 else '',r=44,note='줄기의 간격과 기울기는 사진을 보고 정했다' if i==0 else '')
 # the rest of the grove, seen from outside
-ways=[[way(o),1.9] for o in(886645705,886645706,886645707,1184902332)]+[[lane[(S_>6)&(S_<350)],13.],[lane[S_>=349],1.9],[bike,3.2]]
+ways=[[way(o),1.9] for o in(886645705,886645706,886645707,1184902332)]+[[lane[(S_>EN-1)&(S_<350)],13.],[lane[S_>=349],1.9],[bike,3.2]]
 def grove(k,P,lanes=(),name=None,**kw):
     c=np.array(P.representative_point().coords[0]).round(1); x0,y0,x1,y1=P.bounds; gx,gy=np.meshgrid(np.arange(x0,x1+14,14),np.arange(y0,y1+14,14)); z=np.c_[gx.ravel(),gy.ravel()]; z=z[[P.distance(Point(q))<20 for q in z]]
     node(k,c,'bamboogrove',dict(ring=ring_(P.simplify(.4),c),z=loc(z,c),lanes=[[np.round(np.asarray(l)-c,1).tolist(),a] for l,a in lanes],**kw),r=60)
@@ -32,6 +32,9 @@ grove('grove-0',wood,ways,seed=20)
 west=area('way/1414018516')
 grove('grove-1',west,[],seed=21)
 q=np.array(bike)[1:-1]; c=q[len(q)//2].round(1); node('bikeway',c,'bikeway',dict(path=loc(q[::2],c)),r=60)
+from shapely.geometry import box as rect
+bank_s=rect(60,-449,449,-395).difference(river.buffer(7)).difference(unary_union([LineString(way(p['osm'][4:])).buffer(3.2) for p in d['paths'] if p['osm'].startswith('way/') and len(p['line'])>2])).difference(Point(239,-410).buffer(19)); parts_=[g.buffer(-1.2).buffer(1.2) for g in getattr(bank_s,'geoms',[bank_s]) if g.area>160]; parts_=[h for g in parts_ for h in getattr(g,'geoms',[g]) if h.area>160]; print('south bank',[round(g.area) for g in parts_])
+for i_,g in enumerate(sorted(parts_,key=lambda g:-g.area)[:4]): grove(f'grove-s{i_}',g,[],seed=30+i_)
 # chrysanthemums between the grove and the stream
 b0,b1=np.array([268,-180.]),np.array([372,-184.]); u=(b1-b0)/np.linalg.norm(b1-b0); v=np.array([u[1],-u[0]]); side=LineString(way(285603397)); field=Polygon([b0,b1,b1+v*62,b0+v*62]).difference(side.buffer(5)).difference(wood.buffer(5)); field=max(field.geoms,key=lambda g:g.area) if hasattr(field,'geoms') else field
 rows=[]; R=np.random.default_rng(5); k=0
@@ -51,17 +54,23 @@ pf=Polygon([(196,-70),(238,-69),(262,-101),(300,-103),(330,-99),(330,-121),(262,
 c=np.array(pf.representative_point().coords[0]).round(1); x0,y0,x1,y1=pf.bounds; z=np.array([(x,y) for x in np.arange(x0,x1+9,9) for y in np.arange(y0,y1+9,9)]); node('poppy',c,'poppyfield',dict(ring=ring_(pf.simplify(.3),c),z=loc(z,c)),name='양귀비 꽃밭',r=60,note='자리는 추정')
 # stepping stones over the stream
 l=LineString([(150,-60),(128,-150)]); k=l.intersection(stream); k=max(k.geoms,key=lambda g:g.length) if hasattr(k,'geoms') else k; a,b=map(np.array,(k.coords[0],k.coords[-1])); e=(b-a)/np.linalg.norm(b-a); a,b=a-e*3.2,b+e*3.2; water=float(min(Z([a+(b-a)*t])[0] for t in np.linspace(0,1,9))); c=((a+b)/2).round(1); print('stones',a,b,water,Z([a,b]))
-node('stones',c,'streamstones',dict(path=np.round(np.c_[np.array([a+(b-a)*t for t in np.linspace(0,1,9)])-c,np.full(9,water-.05)],2).tolist()),name='징검다리',r=14)
+STONES=np.round([a-e*7,b+e*7],1).tolist(); node('stones',c,'streamstones',dict(path=np.round(np.c_[np.array([a+(b-a)*t for t in np.linspace(0,1,9)])-c,np.full(9,water-.05)],2).tolist()),name='징검다리',r=14)
 # sign arch, pavilion, tower
-p0=at(4.5); t0=at(7)-at(2); node('sign',p0.round(1),'signarch',{},name='은하수길 입구',r=6,turn=round(float(np.degrees(np.arctan2(-t0[1],-t0[0]))),1)); put(sid,-70.8,-4.9,dict(id=ID+'pavilion',name='만회정',make='hall',face=50,turn=50,flat=9,note='칸 수와 크기는 사진에서 어림한 추정',args=dict(spec=dict(w=8.4,d=5.4,nx=3,ny=2,roof='pal',paint='plain',col=2.9,base=.95,over=1.35,front='ROR',back='RRR',side='RR'))))
+p0=at(max(EN-1.6,.3)); t0=at(EN+3)-at(max(EN-1.6,.3)); rim=np.array(wood.buffer(1.0).exterior.coords); rimL=LineString(rim); pu=rimL.project(Point(p0)); n_t=-t0/np.linalg.norm(t0)
+for k_,(a,b) in enumerate(((pu-34,pu-2.6),(pu+2.6,pu+34))): q=np.array([rimL.interpolate(v%rimL.length).coords[0] for v in np.arange(a,b+.1,1.5)]); c=q[len(q)//2].round(1); node(f'fence-{k_}',c,'fenceline',dict(line=loc(q,c)),r=20)
+s_=np.array([n_t[1],-n_t[0]]); yard=Polygon([p0+s_*26-n_t*6,p0+s_*30+n_t*10,p0+s_*16+n_t*24,p0-s_*8+n_t*27,p0-s_*24+n_t*18,p0-s_*26-n_t*4]).buffer(4).buffer(-2).difference(wood.buffer(.8)).difference(river.buffer(6)).difference(LineString(bike).buffer(3)); yard=max(yard.geoms,key=lambda g:g.area) if hasattr(yard,'geoms') else yard
+def sheet(k,P,mat):
+    c=np.array(P.representative_point().coords[0]).round(1); x0,y0,x1,y1=P.bounds; gx,gy=np.meshgrid(np.arange(x0-4,x1+8,4),np.arange(y0-4,y1+8,4)); z=np.c_[gx.ravel(),gy.ravel()]; z=z[[P.distance(Point(q))<6 for q in z]]; node(k,c,'groundsheet',dict(ring=ring_(P.simplify(.25),c),z=loc(z,c),mat=mat),r=40)
+sheet('yard',yard,'grovepath'); sheet('mumsoil',field.buffer(1.6).buffer(-.3),'soil')
+node('sign',p0.round(1),'signarch',{},name='은하수길 입구',r=6,turn=round(float(np.degrees(np.arctan2(-t0[1],-t0[0]))),1)); put(sid,-70.8,-4.9,dict(id=ID+'pavilion',name='만회정',make='hall',face=50,turn=50,flat=9,note='칸 수와 크기는 사진에서 어림한 추정',args=dict(spec=dict(w=8.4,d=5.4,nx=3,ny=2,roof='pal',paint='plain',col=2.9,base=.95,over=1.35,front='ROR',back='RRR',side='RR'))))
 wz=float(rel.at(200,-330)); print('river',wz); node('tower',(239.,-410.),'intaketower',{},name='태화강전망대',r=22,turn=18,note='층의 높이와 폭은 강 건너에서 찍은 사진의 비례로 쟀고 전체 높이는 안내 자료의 값에 맞췄다',skip=['way/827162211'],beyond=40)
 L=open('landmarks.json').read(); L=L.replace('"id": "taehwa-tower", "name": "태화강전망대", "make": "intaketower", "z": 0',f'"id": "taehwa-tower", "name": "태화강전망대", "make": "intaketower", "z": {wz:.2f}'); open('landmarks.json','w').write(L)
 def split(P,m):
     from shapely.geometry import box as B; x0,y0,x1,y1=P.bounds
     if max(x1-x0,y1-y0)<m: return [P]
     k=(x0+x1)/2 if x1-x0>y1-y0 else (y0+y1)/2; A=(B(x0,y0,k,y1),B(k,y0,x1,y1)) if x1-x0>y1-y0 else (B(x0,y0,x1,k),B(x0,k,x1,y1)); return [g for a in A for q in [P.intersection(a)] for g in(q.geoms if hasattr(q,'geoms') else [q]) if g.area>40 for g in split(g,m)]
-hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-360,80,15.5)) for x in np.arange(-450,450,18) if unary_union([wood,west,field,pf]).buffer(3).contains(Point(x+(j%2)*9,y))]
+hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-360,80,15.5)) for x in np.arange(-450,450,18) if unary_union([wood,west,field,pf,yard,*parts_]).buffer(3).contains(Point(x+(j%2)*9,y))]
 bank=off(bike,-6.5); reedy=stream.union(pond).buffer(7).difference(stream.union(pond).buffer(.4)); reedy=[np.round(np.array(g.exterior.coords)[:-1],1).tolist() for g in split(Polygon(reedy.exterior).buffer(0) if not hasattr(reedy,'geoms') else unary_union([Polygon(g.exterior) for g in reedy.geoms]),90)]
-V=at(150); W=at(170); view=[*at(146).round(1).tolist(),round(float(Z([V])[0])+1.9,1),*at(163).round(1).tolist(),round(float(Z([W])[0])+3.2,1)]
-dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],moor=dict(near=[reedy,1.5],far=[reedy,70.]),trees=3200,pine=.25,dirt='paths',tufts=[dict(line=np.round(bank[::4],1).tolist(),n=9,off=.4,reach=4.5,size=.62,dry=.25),dict(line=np.round(off(bike,2.7)[::4],1).tolist(),n=3,off=.3,reach=1.2,size=.4,dry=.3)],
+verge=split(Polygon(np.r_[off(bike,-2.6),off(bike,-7.2)[::-1]]).buffer(0).difference(river.buffer(.6)),90); verge=[np.round(np.array(g.exterior.coords)[:-1],1).tolist() for g in verge]; V=at(150); W=at(170); view=[*at(146).round(1).tolist(),round(float(Z([V])[0])+1.9,1),*at(163).round(1).tolist(),round(float(Z([W])[0])+3.2,1)]
+dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],ridges='farwood',moor=dict(near=[reedy+verge,1.5],far=[reedy,70.],paths=[[STONES,1.7]]),trees=3200,pine=.25,dirt='paths',tufts=[dict(line=np.round(off(bike,2.7)[::4],1).tolist(),n=3,off=.3,reach=1.2,size=.4,dry=.3)],
  plant=[[*(bank[i]+R.normal(size=2)*.8).round(1).tolist(),'broadleaved',round(float(R.uniform(.55,.95)),2)] for i in range(14,len(bank)-8,13)]),f'sites/{sid}.json')
