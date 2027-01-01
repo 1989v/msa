@@ -14,7 +14,7 @@ at=lambda r,a,z:np.array([r*np.cos(np.radians(a)),r*np.sin(np.radians(a)),z]); s
 def bar(g,a,b,w,mat,n=4):
     """straight bar of width w"""
     a,b=np.asarray(a,float),np.asarray(b,float); d=b-a; d=d/np.linalg.norm(d); u=np.cross(d,(0,0,1.) if abs(d[2])<.9 else (1.,0,0)); u/=np.linalg.norm(u); v=np.cross(d,u); t=np.arange(n+1)/n*2*np.pi+np.pi/4; o=(np.cos(t)[:,None]*u+np.sin(t)[:,None]*v)*w*(.7071 if n==4 else .55)
-    grid(g,np.stack([a+o,b+o],1),I[mat],smooth=n>5,rnd=.5,flip=True)
+    grid(g,np.stack([a+o,b+o],1),I[mat],smooth=n>5,rnd=.5)
 def bay(R,bands,wins,fin,lite,pipe=()):
     """one bay of a round curtain wall: clad bands between windows, a flat post and a deep fin at its left edge. wins: (z0,z1,glass)"""
     m=M(); h=R*np.tan(np.pi/BAYS); y=-R

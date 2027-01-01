@@ -23,14 +23,16 @@ def twin(g,P,mat,rnd=.5): P=A_(P); n=len(P); g.add(P,[list(range(n)),list(range(
 _C=dict(zip('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ',([[(0,.92),(.95,.92),(.80,0)]],[[(.05,1),(.05,.06),(1,.06)]],[[(1,.94),(.05,.94),(.05,.06),(1,.06)]],[[(.02,.96),(.95,.96),(.95,.53),(.05,.53),(.05,.05),(1,.05)]],[[(.05,.94),(.95,.94),(.95,.06),(.05,.06),(.05,.94)]],[[(.08,1),(.08,.05),(.92,.05),(.92,1)],[(.08,.52),(.92,.52)]],[[(.52,1),(.46,.55),(0,.02)],[(.47,.56),(1,.02)]],[[(.5+.48*np.cos(a),.5+.48*np.sin(a)) for a in np.linspace(0,2*np.pi,11)]],[[(.02,.95),(.98,.95)],[(.5,.95),(.44,.5),(0,.02)],[(.46,.52),(1,.02)]],[[(.34,1.06),(.66,1.06)],[(.02,.80),(.98,.80)],[(.5,.80),(.44,.42),(0,.02)],[(.46,.44),(1,.02)]],[[(0,.92),(.95,.92),(.80,0)],[(.05,.5),(.88,.5)]],[[(1,.95),(.05,.95),(.05,.06),(1,.06)],[(.05,.5),(.95,.5)]],[[(0,.94),(1,.94)],[(0,.06),(1,.06)],[(.28,.94),(.28,.06)],[(.72,.94),(.72,.06)]],[[(.3,1.04),(.7,1.04)],[(0,.80),(1,.80)],[(.5+.38*np.cos(a),.30+.32*np.sin(a)) for a in np.linspace(0,2*np.pi,9)]])))
 _V={'ㅏ':(1,[[(.30,1),(.30,0)],[(.30,.52),(1,.52)]]),'ㅑ':(1,[[(.30,1),(.30,0)],[(.30,.66),(1,.66)],[(.30,.38),(1,.38)]]),'ㅓ':(1,[[(.75,1),(.75,0)],[(0,.52),(.75,.52)]]),'ㅕ':(1,[[(.75,1),(.75,0)],[(0,.66),(.75,.66)],[(0,.38),(.75,.38)]]),'ㅣ':(1,[[(.55,1),(.55,0)]]),'ㅐ':(1,[[(.22,1),(.22,0)],[(.85,1),(.85,0)],[(.22,.52),(.85,.52)]]),'ㅔ':(1,[[(.42,1),(.42,0)],[(.95,1),(.95,0)],[(0,.52),(.42,.52)]]),'ㅗ':(0,[[(.5,1),(.5,.06)],[(0,.06),(1,.06)]]),'ㅜ':(0,[[(0,.94),(1,.94)],[(.5,.94),(.5,0)]]),'ㅠ':(0,[[(0,.94),(1,.94)],[(.32,.94),(.32,0)],[(.68,.94),(.68,0)]]),'ㅡ':(0,[[(0,.5),(1,.5)]])}
 for _d,_s in zip('ㄲㄸㅃㅆㅉ','ㄱㄷㅂㅅㅈ'): _C[_d]=[[(x*.46+o,y) for x,y in p] for o in(0,.54) for p in _C[_s]]
-_V.update({'ㅛ':(0,[[(.32,1),(.32,.06)],[(.68,1),(.68,.06)],[(0,.06),(1,.06)]]),'ㅘ':(1,[[(-.78,.24),(-.78,.06)],[(-1.5,.06),(-.06,.06)],[(.30,1),(.30,0)],[(.30,.52),(1,.52)]])})
+_V.update({'ㅛ':(0,[[(.32,1),(.32,.06)],[(.68,1),(.68,.06)],[(0,.06),(1,.06)]]),'ㅘ':(1,[[(-.78,.24),(-.78,.06)],[(-1.5,.06),(-.06,.06)],[(.30,1),(.30,0)],[(.30,.52),(1,.52)]]),'ㅝ':(1,[[(-1.5,.24),(-.02,.24)],[(-.78,.24),(-.78,-.10)],[(.75,1),(.75,-.14)],[(.02,-.02),(.75,-.02)]])})
 HANJA={'西':[[(0,.95),(1,.95)],[(.10,.68),(.90,.68),(.90,.05),(.10,.05),(.10,.68)],[(.36,.95),(.36,.50),(.22,.32)],[(.64,.95),(.64,.42),(.85,.40)]],'門':[[(.05,0),(.05,.98),(.42,.98),(.42,.58),(.05,.58)],[(.05,.78),(.42,.78)],[(.95,0),(.95,.98),(.58,.98),(.58,.58),(.95,.58)],[(.58,.78),(.95,.78)]],'市':[[(.5,1.06),(.5,.86)],[(0,.84),(1,.84)],[(.16,.12),(.16,.60),(.84,.60),(.84,.12)],[(.5,.84),(.5,-.04)]],'場':[[(0,.62),(.34,.62)],[(.17,.92),(.17,.20)],[(0,.12),(.36,.24)],[(.48,1),(.90,1),(.90,.70),(.48,.70),(.48,1)],[(.48,.85),(.90,.85)],[(.40,.56),(1,.56)],[(.55,.56),(.40,.30)],[(.50,.42),(.95,.42),(.90,.02),(.78,.02)],[(.66,.42),(.42,.05)],[(.82,.42),(.58,0)]]}
 LATIN=dict(A=[[(0,0),(.5,1),(1,0)],[(.2,.36),(.8,.36)]],C=[[(.95,.82),(.65,1),(.3,1),(.05,.72),(.05,.28),(.3,0),(.65,0),(.95,.18)]],E=[[(.95,1),(.08,1),(.08,0),(.95,0)],[(.08,.52),(.8,.52)]],K=[[(.08,1),(.08,0)],[(.92,1),(.1,.42)],[(.38,.62),(.95,0)]],L=[[(.1,1),(.1,0),(.92,0)]],M=[[(.02,0),(.1,1),(.5,.25),(.9,1),(.98,0)]],N=[[(.08,0),(.08,1),(.92,0),(.92,1)]],O=[[(.5+.47*np.cos(a),.5+.5*np.sin(a)) for a in np.linspace(0,2*np.pi,11)]],R=[[(.08,0),(.08,1),(.7,1),(.92,.84),(.92,.66),(.7,.5),(.08,.5)],[(.55,.5),(.95,0)]],S=[[(.92,.84),(.7,1),(.3,1),(.08,.82),(.1,.62),(.9,.38),(.92,.18),(.7,0),(.3,0),(.06,.16)]],T=[[(0,1),(1,1)],[(.5,1),(.5,0)]],U=[[(.08,1),(.08,.25),(.3,0),(.7,0),(.92,.25),(.92,1)]],W=[[(0,1),(.25,0),(.5,.8),(.75,0),(1,1)]]); LATIN['2']=[[(.08,.78),(.3,1),(.7,1),(.92,.78),(.85,.5),(.06,.02),(.96,.02)]]
 def glyph(c):
     if c in LATIN: return LATIN[c]
     if c in HANJA: return HANJA[c]
     k=ord(c)-0xAC00; ini='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[k//588]; v='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'[k%588//28]; f=('','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ')[k%28]; up,V=_V[v]
-    c_,v_,f_=((.02,.44,.56,.98) if f else (.02,.12,.56,.92),(.60,.40,.98,1.02) if f else (.60,-.02,.98,1.02),(.14,-.02,.92,.34)) if up else ((.16,.62,.84,1.02) if f else (.12,.50,.88,1.02),(.0,.38,1.,.55) if f else (.0,.0,1.,.40),(.14,-.04,.86,.27)); fit=lambda Q,b:[[(b[0]+(b[2]-b[0])*x,b[1]+(b[3]-b[1])*y) for x,y in p] for p in Q]; return fit(_C[ini],c_)+fit(V,v_)+(fit(_C[f],f_) if f else [])
+    c_,v_,f_=((.02,.44,.56,.98) if f else (.02,.12,.56,.92),(.60,.40,.98,1.02) if f else (.60,-.02,.98,1.02),(.14,-.02,.92,.34)) if up else ((.16,.62,.84,1.02) if f else (.12,.50,.88,1.02),(.0,.38,1.,.55) if f else (.0,.0,1.,.40),(.14,-.04,.86,.27))
+    if v=='ㅝ' and f: c_,v_,f_=(.10,.68,.50,1.02),(.60,.40,.98,1.02),(.14,-.04,.92,.24)   # room for the stroke under the ring
+    fit=lambda Q,b:[[(b[0]+(b[2]-b[0])*x,b[1]+(b[3]-b[1])*y) for x,y in p] for p in Q]; return fit(_C[ini],c_)+fit(V,v_)+(fit(_C[f],f_) if f else [])
 def word(g,W,text,x,z,e,mat,t=.13,deep=.10,pitch=1.10,wide=.94,lean=0.,y=0.):
     """letters e high in a row, their middle at x and their foot at z on the plane y of W"""
     for i,c in enumerate(text):
@@ -157,8 +159,8 @@ def shed(g,q,z0,z1,mat,rnd,over=.3):
 def parapet(g,q,z,h,mat,t=.18):
     q=ccw(q); [beam(g,(*(a+(b-a)/np.linalg.norm(b-a)*t/2),z+h/2),(*(b-(b-a)/np.linalg.norm(b-a)*t/2),z+h/2),t,h,mat) for a,b in zip(q,np.roll(q,-1,0)) if np.linalg.norm(b-a)>.3]
 STOCK=(('blushpaint','discream','lilacwood','edgewhite','rosecloth','mintpaint','skycloth'),('rosecloth','lilacwood','discream','leafred','indigocloth','blushpaint','paleaqua'),('blackmetal','brownsteel','navy','maroon','wallpale','disc','discream'),('navy','slateviolet','disc','indigocloth','leafred','blackmetal','skycloth'),('ochrepanel','discream','maroon','zincsteel','wallpale','honeypanel','cleanwhite'),('ochrepanel','brownsteel','honeypanel','camopaint','discream','maroon','wallpale'),('zincsteel','cleanwhite','sheetgrey','discream','brownsteel','zincwhite','paleaqua'),('postgreen','ringorange','leafred','honeypanel','ochrepanel','discream','maroon'))
-def front(g,W,L,low,fine,r,awn=.6,signs=True,unit=3.6):
-    """ground storey of shops that stand open to the street: dark inside, goods on shelves, a name board over each and here and there an awning"""
+def front(g,W,L,low,fine,r,awn=.6,signs=True,unit=3.6,day=False):
+    """ground storey of shops that stand open to the street: dark inside, goods on shelves, a name board over each and here and there an awning. day: under a white roof the back wall shows and the awnings are navy"""
     n=max(1,int(round(L/unit))); w=L/n; pane(g,W,0,L,0,low,'blackstone',y=.02)
     for i in range(n+1): bx(g,(min(max(w*i,.12),L-.12),-.06,low/2),(.24,.26,low),'wallpale',W)
     for i in range(n):
@@ -166,11 +168,11 @@ def front(g,W,L,low,fine,r,awn=.6,signs=True,unit=3.6):
         if q<.16: [bx(g,(x,-.02,low*.06+low*.80*(j+.5)/(9 if fine else 1)),(w-.3,.05,low*.80/(9 if fine else 1)*.93),'sheetgrey' if k.random()<.5 else 'zincsteel',W) for j in range(9 if fine else 1)]
         elif q<.30: pane(g,W,x-w/2+.2,x+w/2-.2,.1,low-.5,'bayglass',y=-.03,cell=(1.1,2.6)); fine and [bx(g,(x+(w-.4)*t,-.05,low/2-.2),(.06,.06,low-.5),'cleanwhite',W) for t in(-.5,-.17,.17,.5)]
         elif fine:
-            pane(g,W,x-w/2+.16,x+w/2-.16,.1,low-.4,'arcwall',y=.005); bx(g,(x,-.03,low-.62),(w-.5,.06,.07),'ledline',W)
+            day and pane(g,W,x-w/2+.16,x+w/2-.16,.1,low-.4,'arcwall',y=.005); bx(g,(x,-.03,low-.62),(w-.5,.06,.07),'ledline',W)
             for z in(.34,.86,1.38,1.90): N=int(k.integers(5,10)); [(lambda hh:bx(g,(x-w/2+.3+(w-.6)*(j+.5)/N,-.05-.05*(z<.6),z-.20+hh/2),((w-.6)/N*k.uniform(.74,.96),.10+.10*(z<.6),hh),G_[int(k.integers(7))],W,k.random()))(k.uniform(.20,.42)) for j in range(N)]; bx(g,(x,-.05,z-.22),(w-.4,.16,.03),'wallpale',W)
         else: [bx(g,(x+(w-.5)*(j-1)/3,-.04,1.1),((w-.5)/3.2,.08,1.5),G_[int(k.integers(7))],W) for j in range(3)]
         if signs: board(g,W,x,low+.12,w*.93,k.uniform(.72,.95),k,fine,y=-.05,trade=tr)
-        if k.random()<awn: m=('postred','boomyellow','awnnavy','postgreen','rosecloth','cleanwhite','awnnavy','discream')[int(k.integers(8))]; o=k.uniform(.9,1.5); V=put_(W,[(x-w*.47,-.1,low-.36),(x+w*.47,-.1,low-.36),(x+w*.47,-o,low-.90),(x-w*.47,-o,low-.90)]); twin(g,V,m,k.random()); fine and twin(g,put_(W,[(x-w*.47,-o,low-.90),(x+w*.47,-o,low-.90),(x+w*.47,-o,low-1.12),(x-w*.47,-o,low-1.12)]),m,k.random())
+        if k.random()<awn: m=('postred','boomyellow','tarpblue','postgreen','rosecloth','cleanwhite','tarpblue','discream')[int(k.integers(8))]; m='awnnavy' if day and m=='tarpblue' else m; o=k.uniform(.9,1.5); V=put_(W,[(x-w*.47,-.1,low-.36),(x+w*.47,-.1,low-.36),(x+w*.47,-o,low-.90),(x-w*.47,-o,low-.90)]); twin(g,V,m,k.random()); fine and twin(g,put_(W,[(x-w*.47,-o,low-.90),(x+w*.47,-o,low-.90),(x+w*.47,-o,low-1.12),(x-w*.47,-o,low-1.12)]),m,k.random())
 def windows(g,W,L,z,h,n,fine,r,w=1.7,hh=1.35,gap=3.0,mat='bayglass'):
     """rows of windows, one row to a storey"""
     m=int((L-.8)/gap)
@@ -191,7 +193,7 @@ def shop(g,q,h,n,wall,top,fine,r,fronts=(),z=0.,low=3.2,over=None,under=0.,tiled
         W=wall_(a,b,z); f=i in fronts; rw=.35+.4*((i*7+int(h*10))%5)/5; hu=min(h,under) if f and under and i not in tiled else 0.
         if hu>low: side(g,a,b,z+low,z+hu,LITWALL.get(wall,wall),rnd=rw)
         side(g,a,b,z+(max(low,hu) if f else -.4),z+h,wall,rnd=rw) if h>hu else None
-        if f: front(g,W,L,low,fine,r)
+        if f: front(g,W,L,low,fine,r,day=True)
         if i in tiled: tilefront(g,W,L,low,h,n,fine,r,tiled[i]); continue
         if f and hu>low+2.6 and L>4:   # large boards between the windows
             m=int(L/3.9); k=np.random.default_rng(r.integers(1<<30)); [board(g,W,L/2+(e-(m-1)/2)*3.9,low+2.15,3.3,k.uniform(1.3,2.0),np.random.default_rng(k.integers(1<<30)),fine,y=-.10,deep=.12) for e in range(m) if k.random()<.42]
@@ -238,24 +240,62 @@ def hung(m,x,y,z,w,h,mat,k,r):
     if k==1: [twin(m,[(x+a*s,y,z-h),(x+b*s,y,z-h),(x+c*s,y,z),(x+d*s,y,z)],mat,t) for a,b,c,d in((-.95,-.12,0.,-.80),(.12,.95,.80,0.))]
     elif k==2: twin(m,[(x-s*1.05,y,z-h),(x+s*1.05,y,z-h),(x+s*.5,y,z-h*.42),(x+s*.72,y,z-.03),(x-s*.72,y,z-.03),(x-s*.5,y,z-h*.42)],mat,t)
     else: twin(m,[(x-s*.78,y,z-h),(x+s*.78,y,z-h),(x+s*.70,y,z-.08),(x+s*.28,y,z),(x-s*.28,y,z),(x-s*.70,y,z-.08)],mat,t); [twin(m,[(x+e*s*.70,y-.01,z-.08),(x+e*s*1.12,y-.02,z-h*.62),(x+e*s*.86,y-.02,z-h*.66),(x+e*s*.66,y-.01,z-.30)],mat,t) for e in(-1,1)]
+RACK=(('navy','postdark','blackmetal','slateviolet','navy','olivedrab','hullskin','umberboard','camopaint','postdark'),('discream','cleanwhite','indigocloth','blushpaint','postdark','rosecloth','slateviolet','cleanwhite','navy','drumgrey'),('navy','camopaint','postdark','blackmetal','umberboard','olivedrab','navy','hullskin','indigocloth','drumgrey'),('maroon','umberboard','drumgrey','postdark','slateviolet','leafred','hullskin','navy','discream','blackmetal'))
+def worn(m,at,z,h,mat,r,w=.46,fine=1):
+    """coat on a hanger seen from the front, with folds down the cloth and sleeves beside it. at: place and frame on the rail"""
+    s=w/2; t=r.random(); u=np.array([-1,-.5,0,.5,1.]) if fine else np.array([-1,0,1.]); F=r.uniform(.03,.11,(2,len(u))); F[:,0]=F[:,-1]=.01; F[1]+=.03
+    P=[at(x*s*.90,-.05-.03*(1-abs(x)),z-.03-.09*abs(x)**1.5) for x in u]+[at(x*s*(.92+.10*q),-.05-F[q][i],z-(h*.42 if q==0 else h)) for q in(0,1) for i,x in enumerate(u)]; n=len(u)
+    m.add(A_(P),[[q*n+i+n,q*n+i+n+1,q*n+i+1,q*n+i] for q in(0,1) for i in range(n-1)],None,I[mat],t)
+    for e in((-1,1) if fine else ()): V=[at(e*s*.88,-.05,z-.10),at(e*s*1.02,-.13,z-h*.40),at(e*s*1.24,-.05,z-h*.40),at(e*s*.96,-.14,z-h*.84),at(e*s*1.20,-.06,z-h*.84)]; m.add(A_(V),[g if e>0 else g[::-1] for g in([0,1,2],[1,3,4,2])],None,I[mat],t)
+    if fine and r.random()<.45: m.add(A_([at(0,-.095,z-.26),at(s*.24,-.075,z-.045),at(-s*.24,-.075,z-.045)]),[[0,1,2]],None,I['drumgrey' if mat!='drumgrey' else 'postdark'],t)
+def packed(m,at,x0,x1,z,h,cols,r,pitch,d=.22,stripe=False):
+    """clothes close together on a rail, each seen from its edge: a fold that stands out towards the viewer, higher at the hook and sloping over the shoulder"""
+    n=max(2,int(round((x1-x0)/pitch))); w=(x1-x0)/n; c=cols[int(r.integers(len(cols)))]
+    for i in range(n):
+        if stripe or r.random()<.72: c=cols[(i%2) if stripe else int(r.integers(len(cols)))]
+        x=x0+w*(i+.5); e=r.uniform(-.3,.3)*w; q=r.uniform(.8,1.12); b=h*r.uniform(.88,1.03)
+        m.add(A_([at(x,-.01,z),at(x+e*.5,-d*q,z-.13*(d>.15)),at(x+e,-d*q*1.1,z-b),at(x-w*.52,0,z-.05),at(x-w*.52,-.01,z-b),at(x+w*.52,0,z-.05),at(x+w*.52,-.01,z-b)]),[[3,4,2,1],[3,1,0],[1,2,6,5],[1,5,0]],None,I[c],r.random())
+def rack(m,path,v,fine,r,corner=False):
+    """wall of clothes with its front at -Y: three rails one over the other up to the eave, and a trolley of folded ones in front with a price on paper over its edge. path: points of the rail with the heading of its front; over a corner the rail and the trolley bend"""
+    P=np.array(path,float); D=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; L=D[-1]; C=RACK[v%4]
+    def at(x,y,z): i=min(max(int(np.searchsorted(D,x))-1,0),len(D)-2); t=(x-D[i])/(D[i+1]-D[i]); p=P[i]*(1-t)+P[i+1]*t; a=p[2]; return (p[0]-y*np.sin(a),p[1]+y*np.cos(a),z)
+    for z in(2.86,2.04,1.24): [rod(m,at(a,0,z),at(b,0,z),.016 if fine else .025,'zincsteel',4 if fine else 3) for a,b in zip(D[:-1],D[1:])]
+    [rod(m,at(x,.03,0),at(x,.03,2.9),.018,'zincsteel',3) for x in((.02,L-.02) if fine and not corner else ())]
+    m.add(A_([at(x,.12,z) for z in(.1,2.95) for x in D]),[[i,i+1,len(D)+i+1,len(D)+i] for i in range(len(D)-1)],None,I['blackstone'],.5)
+    face=v%4 in(0,3) or corner; n=max(3,int(round(L/(.27 if fine else .5))))
+    if face:
+        for i in range(n):
+            vest=corner and i==n//2; on=lambda x,y,z,o=L*(i+.5)/n,y0=-.13 if vest else -.05*(i%2):at(min(max(o+x,0),L),y+y0,z); worn(m,on,2.84-r.uniform(0,.03),.66 if vest else r.uniform(.72,.82),'boardyellow' if vest else C[int(r.integers(10))],r,.46 if fine else .56,fine)
+            if vest: [m.add(A_([on(-.21,-.13,z),on(.21,-.13,z),on(.21,-.13,z+.05),on(-.21,-.13,z+.05)]),[[0,1,2,3]],None,I['cleanwhite'],.5) for z in(2.34,2.48)]   # a work waistcoat with bright bands
+    else: packed(m,at,0,L,2.84,.80,C,r,.088 if fine else .32)
+    packed(m,at,0,L,2.02,.79,C,r,.080 if fine else .32); packed(m,at,0,L,1.22,.66,(C[5],C[7]) if v%4==1 else C,r,.056 if fine else .32,.12,stripe=v%4==1)
+    k=len(D)-1 if corner else 1; X=np.linspace(0,L,k+1); G=[D[i]/L*(L) for i in range(len(D))] if corner else X
+    for z,a,b,mt in((.60,-.28,-.90,'drumgrey'),(.16,-.34,-.84,'zincsteel')):
+        V=[at(x,y,z) for y in(b,a) for x in G]; m.add(A_(V),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I[mt],.5); m.add(A_([at(x,b,z-q) for q in(.05,0) for x in G]),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I[mt],.5)
+    m.add(A_([at(x,-.40,q) for q in(0,.56) for x in G]),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I['blackstone'],.5)
+    [rod(m,at(x,y,0),at(x,y,.60),.016,'zincsteel',3) for x in((.04,L-.04) if fine else ()) for y in(-.86,)]
+    def slab(x,w,y0,y1,z,h,mat,t):
+        V=A_([at(x+a*w,y,q) for q,i in((z,1.),(z+h,.90)) for a,y in((-.5*i,y0),(.5*i,y0),(.5*i,y1),(-.5*i,y1))]); m.add(V,[[0,1,5,4],[1,2,6,5],[3,0,4,7],[4,5,6,7]],None,I[mat],t)
+    n=max(3,int(round(L/(.29 if fine else .7))))
+    for i in range(n):
+        x=L*(i+.5)/n; w=L/n*.94; z=.60; c=C[int(r.integers(10))]
+        for _ in range(int(r.integers(2,5)) if fine else 1): h=r.uniform(.045,.085)*(1 if fine else 3); slab(x+r.uniform(-.01,.01),w*r.uniform(.88,1),-.90+r.uniform(0,.04),-.36,z,h,c if r.random()<.6 else C[int(r.integers(10))],r.random()); z+=h
+        if fine and r.random()<.62: q=r.uniform(.15,.34); slab(x,w*.96,-.82,-.42,.17,q,('postdark','umberboard','leafred','ochrepanel','hullskin','drumgrey','slateviolet','blackmetal')[int(r.integers(8))],r.random())
+    for x in(np.arange(.24,L-.1,.44 if not corner else .40) if fine else np.arange(.45,L,.9)):
+        x+=r.uniform(-.05,.05); w,h=r.uniform(.11,.145),r.uniform(.20,.30); q=r.uniform(-.02,.02); V=[at(x-w,-.935,.62-h+q),at(x+w,-.935,.62-h-q),at(x+w,-.915,.63),at(x-w,-.915,.63)]; m.add(A_(V),[[0,1,2,3]],None,I['cleanwhite'],r.random())
+        if fine: [m.add(A_([at(x-w*.7,-.945,z),at(x-w*.7+e,-.945,z),at(x-w*.7+e,-.94,z+.022),at(x-w*.7,-.94,z+.022)]),[[0,1,2,3]],None,I['postdark'],.5) for z,e in((.55,w*r.uniform(.8,1.4)),(.49,w*r.uniform(.6,1.3)),(.44,w*r.uniform(.5,1.2))) if z>.64-h]
 def stall(k,v,fine):
     """one stand 2.4 m wide with its front at -Y. k: c clothes, b bedding, s shoes and boxes, f food counter with stools, p produce, j jars, t stand under a tarpaulin"""
     m=M(); r=np.random.default_rng(ord(k)*31+v); R=lambda a,b,q=.016,mt='zincsteel':rod(m,a,b,q if fine else q*1.6,mt,4 if fine else 3)
-    if k in'cC':
-        P=CLOTH[v%4 if k=='c' else (0,2,0,1)[v%4]]; [R((x,.05,0),(x,.05,2.42)) for x in(-1.15,1.15)]; [R((-1.17,.05,z),(1.17,.05,z)) for z in(2.40,1.36)]
+    if k=='c':
+        P=CLOTH[v%4]; [R((x,.05,0),(x,.05,2.42)) for x in(-1.15,1.15)]; [R((-1.17,.05,z),(1.17,.05,z)) for z in(2.40,1.36)]
         for z,h,kd in((2.36,.88,0 if v%2 else 2),(1.33,.80,1 if v%2 else 0)):
             n=17 if fine else 6; [hung(m,-1.05+2.1*(i+.5)/n,.05-(.03 if i%2 else 0)-r.uniform(0,.05),z-r.uniform(0,.05),2.1/n*(1.45 if fine else 1.1),h*r.uniform(.84,1.04),P[int(r.integers(7))],kd,r) for i in range(n)]
         bx(m,(0,-.55,.30),(2.25,.62,.52),'greendk' if v%3 else 'navy')
         for i in range(8 if fine else 3): n=8 if fine else 3; h=r.uniform(.08,.22); bx(m,(-1.05+2.1*(i+.5)/n,-.55,.56+h/2),(2.1/n*.88,.46,h),P[int(r.integers(7))],rnd=r.random())
         if fine: [bx(m,(x,-.87,.40),(.26,.01,.20),'cleanwhite') for x in(-.6,.1,.8)]
-        if k=='C':   # rail after rail up to the eave, close together
-            for p in m.v: p[:,2]*=np.where(p[:,2]>.9,1.135,1.); p[:,0]*=1.055
-            if fine: [bx(m,(x,-.875,.70),(.24,.012,.17),'cleanwhite') for x in(-.95,-.3,.35,1.)]
-    elif k=='K':   # the stand that closes a corner: a low table of folded clothes with price cards, a bright waistcoat above it
-        bx(m,(0,-.30,.30),(1.25,.9,.52),'navy'); P=CLOTH[0]
-        for i in range(5 if fine else 2): n=5 if fine else 2; h=r.uniform(.10,.24); bx(m,(-.55+1.1*(i+.5)/n,-.30,.56+h/2),(1.1/n*.9,.7,h),P[int(r.integers(7))],rnd=r.random())
-        R((0,.22,0),(0,.22,2.74)); [hung(m,x,.10,z,.42,h,c,0,r) for x,z,h,c in((-.24,2.68,.80,'blackmetal'),(.24,2.68,.80,'slateviolet'),(-.22,1.80,.80,'navy'),(.22,1.80,.80,'blackmetal'),(0,2.66,.74,'limepaint'))]
-        if fine: [bx(m,(x,-.76,.64),(.24,.012,.17),'cleanwhite') for x in(-.42,-.06,.34)]
+    elif k=='C': rack(m,[(-1.3,.05,0.),(1.3,.05,0.)],v,fine,r)
+    elif k=='K': rack(m,[(.78*np.sin(a),.98-.78*np.cos(a),a) for a in np.radians((-45,-22,0,22,45))],0,fine,r,True)
     elif k=='b':
         bx(m,(0,.25,.18),(2.3,.8,.34),'timber'); [bx(m,(x,.60,1.1),(.05,.06,2.1),'timber') for x in(-1.14,1.14)]
         for j in range(3):
@@ -350,11 +390,11 @@ def netlot(ring,h=9.35,low=2.78,shelf=1.5,runs=()):
             W=wall_(a,b); L=float(np.linalg.norm(b-a)); n=int(round(L/1.85)); X=np.linspace(0,L,n+1); up=low+.25
             V=put_(W,[(0,0,up),(L,0,up),(L,0,h),(0,0,h)]); uv=[(0,up),(L,up),(L,h),(0,h)]; quad(g,V,'shadenet',uv,.5); quad(g,(V-W[:3,1]*-.06)[::-1],'shadenet',uv[::-1],.5)
             pane(g,W,0,L,-.3,up,'sheetgrey',y=.02); quad(g,put_(W,[(L,.06,-.3),(0,.06,-.3),(0,.06,up),(L,.06,up)]),'sheetgrey')
-            E=[(0,0,low+.42),(L,0,low+.42),(L+shelf,-shelf,low+.05),(-shelf,-shelf,low+.05)]; twin(g,put_(W,E),'arcwhite',.5); beam(g,put_(W,E[3]),put_(W,E[2]),.07,.16,'sheetgrey'); beam(g,put_(W,(-shelf*.5,-shelf*.5,low-.06)),put_(W,(L+shelf*.5,-shelf*.5,low-.06)),.07,.05,'arcsteel'); bx(g,(L/2,.05,h),(L,.08,.08),'postgrey',W)
+            E=[(0,0,low+.42),(L,0,low+.42),(L+shelf,-shelf,low+.05),(-shelf,-shelf,low+.05)]; twin(g,put_(W,E),'arcwhite',.5); beam(g,put_(W,E[3]),put_(W,E[2]),.07,.16,'sheetgrey'); beam(g,put_(W,(-shelf*.8,-shelf*.8,low)),put_(W,(L+shelf*.8,-shelf*.8,low)),.07,.05,'arcsteel'); bx(g,(L/2,.05,h),(L,.08,.08),'postgrey',W)
             for i,x in enumerate(X):
                 if not fine and i%3: continue
                 [rod(g,put_(W,(x,y,0)),put_(W,(x,y,h+.35)),.03 if fine else .05,'postgrey',4 if fine else 3) for y in((.14,1.1) if fine else (.14,))]; fine and [rod(g,put_(W,(x,.14,z)),put_(W,(x,1.1,z)),.025,'postgrey',3) for z in(3.6,5.4,7.2)]
-                if fine: bx(g,(x,-shelf*.5,low-.10),(1.25,.09,.045),'ledline',W); [beam(g,put_(W,(x+e,-.02,low+.40)),put_(W,(x+e,-shelf,low+.03)),.05,.05,'arcwhite') for e in(0,.62,1.24) if x+e<L]; i%2 or rod(g,put_(W,(x,-.02,low+1.2)),put_(W,(x,-shelf+.05,low+.12)),.02,'postgrey',3)
+                if fine: bx(g,(x,-shelf*.8,low-.04),(1.25,.09,.045),'ledline',W); [beam(g,put_(W,(x+e,-.02,low+.40)),put_(W,(x+e,-shelf,low+.03)),.05,.05,'arcwhite') for e in(0,.62,1.24) if x+e<L]; i%2 or rod(g,put_(W,(x,-.02,low+1.2)),put_(W,(x,-shelf+.05,low+.12)),.02,'postgrey',3)
             for z in((3.6,5.4,7.2) if fine else ()): [rod(g,put_(W,(0,y,z)),put_(W,(L,y,z)),.028,'postgrey',4) for y in(.14,1.1)]; bx(g,(L/2,.62,z-.05),(L,.55,.04),'zincsteel',W)
             if fine: r=np.random.default_rng(int(L*10)); [rod(g,put_(W,(x,.16,2.)),put_(W,(x+3.7,.16,5.4)),.025,'postgrey',3) for x in np.arange(1,L-4,7.4)]
         out.append(S)
@@ -438,7 +478,7 @@ def parkdeck(w=70.,d=36.5,n=5,fh=3.05,stairs=((-27.,-1.,15.,11.5),(24.,-1.,16.,1
         for i,(a,b) in enumerate(zip(q,q[1:]+q[:1])):
             W=wall_(a,b); L=float(np.hypot(b[0]-a[0],b[1]-a[1])); m=int(round(L/7.))
             for k in range(1,n+1): z=1.2+k*fh; bx(g,(L/2,.12,z+(.15 if k<n else .2)),(L,.24,1.35 if k<n else 1.5),'wallpale',W); bx(g,(L/2,.65,z-.55),(L-.2,1.1,.22),'concrete',W); fine and bx(g,(L/2,-.02,z+.15),(L,.06,.10),'jadepaint' if k%2 else 'zincwhite',W)
-            [bx(g,(min(max(L*k/m,.3),L-.3),.10,top/2),(.6,.5,top),'wallpale',W) for k in range(m+1)]; front(g,W,L,3.3,fine,np.random.default_rng(i+40),awn=.5)
+            [bx(g,(min(max(L*k/m,.3),L-.3),.10,top/2),(.6,.5,top),'wallpale',W) for k in range(m+1)]; front(g,W,L,3.3,fine,np.random.default_rng(i+40),awn=.5,day=True)
         lid(g,[(x*.985,y*.985) for x,y in q],top-.25,'roofpaint',rnd=.4); z=top-.22
         for y,a in bays:
             m=int((w-3)/2.5); [bx(g,(-w/2+1.5+2.5*i,y,z),(.10,4.8,.02),'cleanwhite') for i in range(m+1)]; bx(g,(0,y+(-2.4 if a<0 else 2.4),z),(w-3,.10,.02),'cleanwhite')
@@ -465,7 +505,7 @@ def longblock(w=68.,d=41.,h=14.6,fh=3.6,green=(),sheds=(),ridge=(-20.,-9.),name=
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(12)
         for i,(a,b) in enumerate(zip(q,q[1:]+q[:1])):
             W=wall_(a,b); L=float(np.hypot(b[0]-a[0],b[1]-a[1])); side(g,a,b,3.6,h,'postgrey',rnd=.7)
-            if L>5: front(g,W,L,3.6,fine,r,awn=.5)
+            if L>5: front(g,W,L,3.6,fine,r,awn=.5,day=True)
             else: pane(g,W,0,L,-.3,3.6,'precast')
             for k in range(3):   # long windows between white ledges
                 z=4.55+fh*k; pane(g,W,.25 if L>5 else 0,L-(.25 if L>5 else 0),z,z+1.9,'aquaglass',y=-.04,cell=(1.05,.95)); bx(g,(L/2,-.10,z-.10),(L+.06,.28,.16),'cleanwhite',W); bx(g,(L/2,-.08,z+2.),(L+.06,.24,.14),'cleanwhite',W)

@@ -48,6 +48,8 @@ export interface PackHeader {
   sea?: boolean;
   /** Dark blue sea: height of its surface, and up to four shallow places as x, y, radius and how clearly the bed shows through, 0-1. */
   deep?: { z: number; shoals: [number, number, number, number][] };
+  /** How much silt clouds the sea, from 0 to 1. */
+  silt?: number;
   /** The open ground between the houses is concrete, as in a village of steps and alleys. */
   town?: boolean;
   /** The grass is left to grow in tufts, as on a windy hill by the sea. */
@@ -87,7 +89,7 @@ const halfFloat = (h: number) => {
 /** Reads one `.dio.bin` container, written by scripts/diorama/container.mjs. The server marks it as brotli, so the browser has already inflated it. */
 export async function readPack(url: string, signal?: AbortSignal): Promise<Pack> {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`);
+  if (!response.ok) throw new Error(`Diorama pack unavailable: ${response.status}`, { cause: response.status });
   return openPack(await response.arrayBuffer());
 }
 export function openPack(buffer: ArrayBuffer): Pack {
