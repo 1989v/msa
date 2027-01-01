@@ -198,8 +198,8 @@ def giant(lite,seed,tall=26.,bare=.20,wide=2.9,part=None):
     if part=='trunk': return m
     env=lambda t:wide*np.clip((1-t)*1.24,0,1)**.96*np.interp(t,[bare,bare+.10],[.55,1.])
     if lite:
-        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.66,np.sin(a)*env(t)*.66,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
-        for i,(a,b) in enumerate(zip(K[:-1],K[1:])): m.add(np.r_[a,b],[[k,(k+1)%6,6+(k+1)%6,6+k] for k in range(6)],[CORE]*6,I['redwoodtwig'],.02+.05*i)
+        T_=np.linspace(bare+.02,.97,6); K=[np.array([[np.cos(a)*env(t)*.52,np.sin(a)*env(t)*.52,t*tall] for a in np.arange(6)/6*2*np.pi+i*.4]) for i,t in enumerate(T_)]
+        for i,(a,b) in enumerate(zip(K[:-1],K[1:])): m.add(np.r_[a,b],[[k,(k+1)%6,6+(k+1)%6,6+k] for k in range(6)],[[(4,0),(5,0),(5,1),(4,1)]]*6,I['redwoodspray'],.10+.05*i)
     n=78 if lite else 108
     for i in range(n):
         t=bare+(1-bare)*((i+.5)/n)**.96*.99; a=i*2.399+R.normal()*.3; l=env(t)*R.uniform(.82,1.14); o=np.array([np.cos(a),np.sin(a),0]); s_=np.array([-o[1],o[0],0]); h=t*tall
