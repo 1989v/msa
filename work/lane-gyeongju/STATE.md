@@ -1,13 +1,19 @@
 # 경주·경상 갈래
-- 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (0620cdc65, `gw/d4/compare.jpg`) · 간절곶 128022 등대 꼭대기 (cc775e338, `gg/d5/compare.jpg`) · 엑스더스카이 2668973 해변 (그다음 커밋, `xs/c3/cmp.jpg`) · 수성못 1115613 (4200e9719, `ss/a6/cmp.jpg`) · 사유원 2815446 (dfbe9d06f, `sy/c3/cmp1.jpg` `cmp2.jpg`)
-- 재질은 목록 맨 끝에만 더한다. breaker · tidestone · bayglass (id 374~376), buffcrag (377), brownrail (378), boardcast · weathersteel · millsteel · wetashlar (379~382)
+- 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (0620cdc65, `gw/d4/compare.jpg`) · 간절곶 128022 등대 꼭대기 (cc775e338, `gg/d5/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (4200e9719, `ss/a6/cmp.jpg`) · 사유원 2815446 (dfbe9d06f, `sy/c3/cmp1.jpg` `cmp2.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`)
+- 재질은 목록 맨 끝에만 더한다. breaker · tidestone · bayglass (id 374~376), buffcrag (377), brownrail (378), boardcast · weathersteel · millsteel · wetashlar (379~382) · shadenet · mintglass · terracotta · rosestone · roofpaint · tarpblue (383~388)
 - 사이트 설정: `pinetone` 소나무 밝기(숫자 하나 또는 [r,g,b]), `turf` 안 깎은 풀밭 밝기 (1 이 기본)
 - 사유원 다시 손댈 때: 생성기 `sy/sy.py`, 모듈 `sayuwon.py`, 굽기 `sy/bake.sh`, 사진 `sy/all.sh <폴더> [이름]` · `sy/shot.sh <폴더> 이름=눈,목표`, 대조표 `sy/cmp.py`. 사진은 `sy/w` `sy/b/w` `sy/c/w` (번호가 같은 다른 사진이 있으니 폴더까지 적는다)
   - 함정: region `pins` 에 든 꼭짓점은 `still` · `floors` 로 안 바뀐다. 저수지 모서리는 pins 에서 뺐다
   - 함정: 못(`channels`) 고리가 `decks` 경계와 겹치면 비탈이 벽을 덮는다. 못 고리를 안쪽으로 둔다
   - 함정: 굽기에서 세부 모형을 다시 만들려면 `DIORAMA_FORCE=1` 이다. `FORCE=1` 은 `cycle.sh` 만 알아듣는다
   - 함정: 그린 좌표를 쓰는 재질은 `pack.py` 의 `METRIC` 에 넣어야 무늬가 나온다
-- 하던 곳: **서문시장 132532**. 공개 사진부터 찾고 모자라면 만들지 않고 보고한다 (`sm/`)
+- 하던 곳: 없음. 맡은 여덟 곳을 모두 끝냈다. 다음 장소는 총괄이 정한다
+- 서문시장 다시 손댈 때: 생성기 `sm/sm.py`, 모듈 `seomun.py`, 굽기 `sm/bake.sh`, 사진 `sm/shot.sh <폴더> 이름=눈,목표` (HOUR 로 시각). `sm/ed1.py` `ed2.py` 는 이미 적용한 편집이라 다시 돌리지 않는다
+  - 간판 글자는 `seomun.py` 의 획 표에 있는 자모만 그린다. ㄸ · ㅘ 는 없다. 가게 이름은 업종 낱말만 쓴다
+  - 함정: 얇은 막 두 장은 5~9 cm 이상 떼어야 한다. 3 cm 면 파란 얼룩이 번갈아 비친다
+  - 함정: 막 지붕 아래가 어두우면 사이트 설정 `thin` 에 그 재질을 넣는다. 빛 굽기에서 그늘을 만들지 않는다
+  - 4지구는 다시 짓는 공사를 시작하지 않은 상태로 만들었다. 착공하면 빈터와 가림막을 바꾼다
+- 이 갈래에서 `packs.test.ts` 는 4건 실패한다. 앞선 굽기의 옛 묶음 209개가 남아 있고 송정 부분 이름(station · shed · glass)은 main 에만 있어서다
 - 함정: 놓는 물건의 장면 메시가 비면(반복 배치만 있으면) 굽기가 `zero-size array` 로 죽는다. 보이지 않는 작은 상자를 하나 넣는다
 - 수성못: 오리배는 2024-11-14 에 74대 모두 철거되어 놓지 않는다(매일신문·경북매일). 만든 모양은 `ss/lakepark_with_swans.py` 에 있다. 수상공연장이 서쪽에 들어설 예정이라 착공하면 그쪽 물가가 바뀐다
 - 함정: 지형은 12 m 격자이고 모서리 높이는 region 의 `pins` 가 정한다. 모래 밑은 pins 를 0 으로 둬야 얕은 물 판 위로 파란 삼각형이 올라오지 않는다
