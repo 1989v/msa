@@ -198,19 +198,18 @@ GLYPH.update({'3':(.66,[[(.04,.92),(.28,1),(.48,.86),(.46,.64),(.22,.53),(.48,.4
 GROUND=lambda z:frame((0,0,z),(1,0,0),(0,0,-1),(0,1,0))     # drawing plane that lies on its back: x east, z north
 def both(make,parts=()): return lambda **k:(make(True,**k),make(False,**k),list(parts))
 def once(make,parts=()): return lambda **k:(make(False,**k),None,list(parts))
-def pillar(lite):
+def pillar(lite,w=.50,h=4.30,q=.58):
     """clock on a square shaft of black polished stone with the name of the museum down all four sides"""
-    S=H.Scene(); g=S.g('b'); w,h=.62,6.0; deck(g,[(-.95,-.95),(.95,-.95),(.95,.95),(-.95,.95)],-.8,.16,'palestone'); q=.72; s='서울역사박물관'
+    S=H.Scene(); g=S.g('b'); k_=q/.72; h1=h+1.5*k_; deck(g,[(-.7,-.7),(.7,-.7),(.7,.7),(-.7,.7)],-.8,.16,'palestone'); s='서울역사박물관'
     for p,r in RING(-w,w,-w,w):
-        W,L=side(p,r); quad(g,W,(0,0,.16),(L,0,.16),(L,0,h),(0,0,h),'blackmetal'); lite or [quad(g,W,(0,-.004,z),(L,-.004,z),(L,-.004,z+.012),(0,-.004,z+.012),'steel') for z in(1.5,2.9,4.3)]
-        if not lite: letters(g,W,s,lambda i:(L/2,4.86-i*.60,0.),.54,-.02,'white',.13); mark(g,W,.17,5.42,1.0,y=-.02)
-        else: quad(g,W,(L/2-.2,-.01,1.0),(L/2+.2,-.01,1.0),(L/2+.2,-.01,5.1),(L/2-.2,-.01,5.1),'sheetgrey')
+        W,L=side(p,r); quad(g,W,(0,0,.16),(L,0,.16),(L,0,h),(0,0,h),'blackmetal'); lite or [quad(g,W,(0,-.004,z),(L,-.004,z),(L,-.004,z+.012),(0,-.004,z+.012),'steel') for z in(h*.25,h*.48,h*.72)]
+        letters(g,W,s,lambda i:(L/2,h*.815-i*h*.1,0.),h*.09,-.02,'white',.10); lite or mark(g,W,.14,h*.905,.72,y=-.02)
     for p,r in RING(-q,q,-q,q):
-        W,L=side(p,r); z0,z1=h,h+1.5; quad(g,W,(0,0,z0),(L,0,z0),(L,0,z1),(0,0,z1),'sheetgrey'); quad(g,W,(.09,-.012,z0+.11),(L-.09,-.012,z0+.11),(L-.09,-.012,z1-.11),(.09,-.012,z1-.11),'cleanwall',.4); c=(L/2,h+.75)
-        for a in np.arange(0,360,30 if not lite else 90): u=np.radians(a); d=np.array([np.sin(u),np.cos(u)]); ribbon(g,W,np.array([c+d*.46,c+d*.56]),(.05,.05),.004,'dark',-.016)
-        for a,l,v in((305,.34,.07),(20,.50,.045)): u=np.radians(a); d=np.array([np.sin(u),np.cos(u)]); ribbon(g,W,np.array([c-d*.08,c+d*l]),(v,v*.7),.006,'dark',-.02)
-    deck(g,[(-q-.05,-q-.05),(q+.05,-q-.05),(q+.05,q+.05),(-q-.05,q+.05)],h+1.5,h+1.58,'cleanwhite'); deck(g,[(-q-.03,-q-.03),(q+.03,-q-.03),(q+.03,q+.03),(-q-.03,q+.03)],h-.06,h,'steel'); return S
-def citymap(lite,l=8.2,w=9.2):
+        W,L=side(p,r); z0,z1=h,h1; quad(g,W,(0,0,z0),(L,0,z0),(L,0,z1),(0,0,z1),'sheetgrey'); quad(g,W,(.07,-.012,z0+.08),(L-.07,-.012,z0+.08),(L-.07,-.012,z1-.08),(.07,-.012,z1-.08),'cleanwall',.4); c=(L/2,(h+h1)/2)
+        for a in np.arange(0,360,30 if not lite else 90): u=np.radians(a); d=np.array([np.sin(u),np.cos(u)]); ribbon(g,W,np.array([c+d*.46*k_,c+d*.56*k_]),(.04,.04),.004,'dark',-.016)
+        for a,l,v in((305,.34,.07),(20,.50,.045)): u=np.radians(a); d=np.array([np.sin(u),np.cos(u)]); ribbon(g,W,np.array([c-d*.08*k_,c+d*l*k_]),(v*k_,v*.7*k_),.006,'dark',-.02)
+    deck(g,[(-q-.05,-q-.05),(q+.05,-q-.05),(q+.05,q+.05),(-q-.05,q+.05)],h1,h1+.07,'cleanwhite'); deck(g,[(-q-.03,-q-.03),(q+.03,-q-.03),(q+.03,q+.03),(-q-.03,q+.03)],h-.06,h,'steel'); return S
+def citymap(lite,l=8.2,w=9.2,size=(7.6,6.6),fall=-.027):
     """old map of the walled city inlaid in black stone: a wide river loop, streams, roads, hill ridges; slotted drains on two sides"""
     S=H.Scene(); g=S.g('b'); a,b=l/2,w/2; deck(g,[(-a-.55,-b),(a+.55,-b),(a+.55,b),(-a-.55,b)],-.5,.035,'darkgranite'); W=GROUND(.045); R=np.random.default_rng(12)
     line=lambda q,m,v,d=.002,t=.9:ribbon(g,W,np.array(q,float),(v,v*t),d,m); t=np.linspace(0,2*np.pi,61)
@@ -224,6 +223,7 @@ def citymap(lite,l=8.2,w=9.2):
         for x in(-a-.30,a+.30):
             for y in np.arange(-b+.3,b-.2,.14): quad(g,W,(x-.16,-.002,y),(x+.16,-.002,y),(x+.16,-.002,y+.06),(x-.16,-.002,y+.06),'sheetgrey')
     for x in(-a-.30,a+.30): quad(g,W,(x-.2,0,-b+.1),(x+.2,0,-b+.1),(x+.2,0,b-.1),(x-.2,0,b-.1),'zincsteel' if lite else 'steel')
+    for m in S.m.values(): m.v=[v*[size[0]/(l+1.1),size[1]/w,1.]+np.c_[np.zeros((len(v),2)),fall*v[:,0]*size[0]/(l+1.1)] for v in m.v]
     return S
 def lumps(lite,at,seed=6):
     """weathered footing stones of a bell pavilion: blocks that swell into a round seat on top. at: x, y, z, size"""
@@ -413,7 +413,7 @@ def _stream(lite,l=13.,w=17.6,deep=2.9,n=5):
             r_.merge(solid(m,1.,K,180 if lite else 1700),T((x,y,zz(y)+.12+1.46),rz=0 if d>0 else np.pi))
     for s_ in(-1,1): deck(g,[(-hw+.4,s_*l/2-.16),(hw-.4,s_*l/2-.16),(hw-.4,s_*l/2+.16),(-hw+.4,s_*l/2+.16)],-1.1,zz(l/2)+.05,K)
     for c in(-ac,ac): Q=arc(c,ar,9); grid(g,np.array([[(x,u,z) for u,z in [(c-ar,-deep),*Q,(c+ar,-deep)]] for x in(-hw,hw)]),I['ledger'],smooth=False,flip=False)
-    X=(-hw+.50,-2.95,-2.60,2.60,2.95,hw-.50); up=(0,.06,.03,.06,0)
+    m_=.1675*w; X=(-hw+.50,-m_-.18,-m_+.18,m_-.18,m_+.18,hw-.50); up=(0,.06,.03,.06,0)
     grid(g,np.array([[(x,u,zz(u)-.03) for u in Y] for x in(-hw+.45,hw-.45)]),I['moss' if 'moss' in I else 'duff'],smooth=False)
     for k,(a,b) in enumerate(zip(X[:-1],X[1:])):
         narrow=b-a<.5; V=np.linspace(-l/2,l/2,(7 if lite else 9) if narrow else (11 if lite else 22))
@@ -434,6 +434,58 @@ def officers(at):
     from namivillage import _officer
     def make(lite): S=H.Scene(); S.lib['officer']=('works',_officer(700 if lite else 9000)); S.put('officer',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at]); return S
     return make(True),make(False),[]
+# ---------------------------------------------------------------- way in
+WAY=lambda x:np.interp(x,[4,49.4,75,90],[0,-1.23,-1.75,-2.3])            # height of the yard and of the lawn beside the way in, x metres east of the front
+RAMP=lambda x:np.interp(x,[49.4,62.6,76,90],[-1.23,-2.31,-2.75,-2.9])    # height of the way in itself
+def slabs_(g,R,x0,x1,y0,y1,a,b,z,mats,lite,e=.012,rough=.004,chip=0.):
+    """paving of slabs laid in rows across the way: a along y, b along x; every slab a little higher or lower than the next"""
+    n=max(1,int(round((x1-x0)/b))); b=(x1-x0)/n
+    for i in range(n):
+        u,v=x0+b*i,x0+b*(i+1); m=max(1,int(round((y1-y0)/a))); w=(y1-y0)/m; o=R.uniform(.15,.85); Y=np.r_[y0,[y0+w*(j+o) for j in range(m)],y1]; Y=Y[np.r_[True,np.diff(Y)>.12]]; Y[-1]=y1
+        for p,q in zip(Y[:-1],Y[1:]):
+            d=R.normal()*rough; c=[R.uniform(0,chip) for _ in range(4)]; t=np.array([(u+e+c[0],p+e+c[1],z(u)+d),(v-e-c[2],p+e+c[3],z(v)+d),(v-e-c[1],q-e-c[0],z(v)+d),(u+e+c[3],q-e-c[2],z(u)+d)]); k=I[mats[0] if R.random()<.78 else mats[1]]; r=R.random()
+            g.add(t,[[0,1,2,3]],[t[:,:2]],k,r)
+            if not lite: f=t-[0,0,.05]; g.add(np.r_[t,f],[[1,0,4,5],[2,1,5,6],[3,2,6,7],[0,3,7,4]],None,k,r)
+def walled(g,P,top,foot,lite,mat='palestone',t=.34):
+    """wall of dressed stone with a broad cap along P; top and foot: heights at both ends of each length"""
+    for (p,q),(a,b),(c,d) in zip(zip(P[:-1],P[1:]),top,foot):
+        W,L=side(p,q); poly(g,W,[(0,c),(L,d),(L,b),(0,a)],0.,mat)
+        if not lite:
+            for z in np.arange(max(a,b)-.42,min(c,d),-.38): u0=0 if z>c else L*(c-z)/max(c-d,1e-3); quad(g,W,(u0,-.004,z-.007),(L,-.004,z-.007),(L,-.004,z+.007),(u0,-.004,z+.007),'ledger')
+            for k,z in enumerate(np.arange(max(a,b)-.42,min(c,d)-.3,-.38)):
+                for u in np.arange(.5+.55*(k%2),L-.1,1.2):
+                    if z-.05>c+(d-c)*u/L: quad(g,W,(u-.006,-.004,max(z-.38,c+(d-c)*u/L)),(u+.006,-.004,max(z-.38,c+(d-c)*u/L)),(u+.006,-.004,z),(u-.006,-.004,z),'ledger')
+        n=1 if lite else max(1,int(round(L/1.3)))
+        for i in range(n): u,v=L*i/n+(.005 if i else 0),L*(i+1)/n-.005; h=a+(b-a)*(i+.5)/n; box(g,((u+v)/2,t/2-.05,h+.02),(v-u,t+.10,.20),0,I[mat],.3+.4*((i*7)%5)/5,T=W)
+def _court(lite):
+    """the way in: a ramp of dressed slabs that comes down from the yard, a lower court of rough slabs with grass in the joints, parted by two bands of long stones, stepped walls with turf between clipped hedges on the south side, and the sloping lawn of the stone sheep"""
+    S=H.Scene(); g=S.g('court'); R=np.random.default_rng(17); y0,y1=46.95,58.7; xa,xb,xc=49.6,62.6,72.7; z=lambda x:float(RAMP(x))
+    V=np.array([(42.,42.4,float(WAY(42.))+.012),(xa,42.4,float(WAY(xa))+.012),(xa,62.,float(WAY(xa))+.012),(42.,62.,float(WAY(42.))+.012)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['plazastone'],.5)
+    [grid(g,np.array([[(x,y,z(x)-.022) for y in(y0,y1)] for x in np.linspace(a,b,5)]),I[m],smooth=False) for a,b,m in((xa,xb,'ledger'),(xb,xc,'lawn'))]
+    slabs_(g,R,xa+.36,xb-.34,y0,y1,1.8 if lite else .92,.84 if lite else .42,z,('gatestone','rawgranite'),lite)
+    for x in(xa+.17,xb-.17): [g.add(t,[[0,1,2,3]],[t[:,:2]],I['palestone'],R.random()) for p,q in zip(np.linspace(y0,y1,10)[:-1],np.linspace(y0,y1,10)[1:]) for t in [np.array([(x-.16,p+.006,z(x-.16)+.012),(x+.16,p+.006,z(x+.16)+.012),(x+.16,q-.006,z(x+.16)+.012),(x-.16,q-.006,z(x-.16)+.012)])]]
+    B=(51.15,55.4)
+    for p,q in((y0,B[0]-.19),(B[0]+.19,B[1]-.19),(B[1]+.19,y1)): slabs_(g,R,xb,xc,p,q,1.15,.84,z,('palestone','rawgranite'),lite,.030 if not lite else .02,.010,.035 if not lite else 0.)
+    for y in B:
+        X=np.linspace(xb,xc,4 if lite else 9); [g.add(t,[[0,1,2,3]],[t[:,:2]],I['palestone'],R.random()) for a,b in zip(X[:-1],X[1:]) for t in [np.array([(a+.008,y-.18,z(a)+.014),(b-.008,y-.18,z(b)+.014),(b-.008,y+.18,z(b)+.014),(a+.008,y+.18,z(a)+.014)])]]
+    # stepped wall on the south side, turf on each step
+    T_=[(48.6,57.3,-1.22),(57.3,63.4,-1.58),(63.4,69.3,-1.80),(69.3,72.7,-2.16)]
+    walled(g,[(a,y0) for a,_,_ in T_]+[(T_[-1][1],y0)],[(t,t) for *_,t in T_],[(z(max(a,xa))-.06,z(b)-.06) for a,b,_ in T_],lite)
+    for i,(a,b,t) in enumerate(T_):
+        V=np.array([(a,43.4,t-.03),(b,43.4,t-.03),(b,y0+.0,t-.03),(a,y0+.0,t-.03)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['lawn'],.5)
+        if i: walled(g,[(a+.02,43.4),(a+.02,y0)],[(T_[i-1][2],)*2],[(t-.1,t-.1)],lite)
+    walled(g,[(72.7,43.4),(72.7,y0)],[(-2.16,-2.16)],[(-3.4,-3.4)],lite)
+    # lawn of the sheep: a skin over the ground with a low kerb toward the walk
+    Q=[(56.3,42.8),(68.3,31.3),(78.,35.8),(77.,43.0),(72.7,43.6),(58.4,43.6)]; f=lambda x:float(WAY(x))+.03
+    from shapely.geometry import Polygon,box as rect
+    A=Polygon(Q); s=2.2
+    for x in np.arange(56.,79.,s):
+        for y in np.arange(31.,44.,s):
+            c=A.intersection(rect(x,y,x+s,y+s))
+            if c.is_empty or c.geom_type!='Polygon' or c.area<.02: continue
+            v=np.array(c.exterior.coords[:-1]); v=v if c.exterior.is_ccw else v[::-1]; v=np.array([(a,b,f(a)+.03*np.sin(a*.7+b*.5)) for a,b in v]); g.add(v,[list(range(len(v)))],[v[:,:2]],I['lawn'],.5)
+    for p,q in zip(Q[:3],Q[1:4]): W,L=side(p,q); poly(g,W,[(0,f(p[0])-.9),(L,f(q[0])-.9),(L,f(q[0])+.02),(0,f(p[0])+.02)],0.,'palestone')
+    return S
 # ---------------------------------------------------------------- neighbour
 def _cafe(lite,h=17.6):
     """office block beside the way in: long dark bricks with large windows on one half, a folded glass wall on the other, a white roof with planted edges. Corners in metres from the west one"""
@@ -453,8 +505,8 @@ def _cafe(lite,h=17.6):
 def _terrace(lite):
     """stone-walled bank beside the approach with its fence and creeper, and behind it the paved terrace of hexagonal stools"""
     from cheongnam import tuft
-    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(21); W,L=side((-18.,0.),(18.,0.)); zt=.55; f=lambda x:-.40-(x/36)*1.05
-    deck(g,[(-18,0),(18,0),(19.4,6),(17.,11.5),(7.,16.5),(-3.,16.),(-9,9.)],-2.6,zt-.06,'duff','gatestone'); deck(g,[(1.,3.2),(17.,3.2),(19.,6.),(16.,11.),(6.8,15.4),(-2.,14.8)],zt-.08,zt,'tanstone')
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(21); W,L=side((-11.6,0.),(11.2,0.)); zt=.55
+    deck(g,[(-11.6,0),(11.2,0),(12.,3.6),(18.,4.),(21.,14.5),(14.6,21.5),(1.,20.5),(-4.1,14.8),(-9.,8.)],-2.6,zt-.06,'duff','gatestone'); deck(g,[(-4.,3.2),(11.6,3.2),(17.6,4.4),(20.4,14.4),(14.4,21.),(1.4,20.),(-3.4,14.)],zt-.08,zt,'tanstone')
     if not lite:
         for z in np.arange(-2.2,zt-.1,.42): quad(g,W,(0,-.005,z),(L,-.005,z),(L,-.005,z+.014),(0,-.005,z+.014),'ledger')
         for k,z in enumerate(np.arange(-2.2,zt-.1,.42)):
@@ -466,10 +518,10 @@ def _terrace(lite):
         x=R.uniform(0,L); d=.5+.5*np.sin(x*.9)*np.sin(x*.37+1); z=zt+.1-abs(R.normal())*(.25+1.0*d); tuft(g,W[:3,:3]@np.array([x,-.05,max(z,-2.)])+W[:3,3],.24 if lite else .12,'sprig' if R.random()<.35 else 'boxsprig',R) if R.random()<.35+.65*d else None
     for _ in range(1300 if lite else 6500): x=R.uniform(0,L); y=R.uniform(.5,2.6); tuft(g,W[:3,:3]@np.array([x,y,zt+.1+R.uniform(0,.75)*(1+.3*np.sin(x*1.3))])+W[:3,3],.28 if lite else .14,'boxsprig' if R.random()<.8 else 'sprig',R)
     for i in range(46):
-        x,y=R.uniform(2.,17.),R.uniform(5.,13.)
-        if y>15.5-(x-4)*.42 or R.random()<.1: continue
+        x,y=R.uniform(-3.,15.),R.uniform(5.,14.)
+        if R.random()<.1: continue
         lathe(g,[(.36,zt),(.36,zt+R.choice([.30,.42,.56]))],6,I['tanstone'],c=(x,y,0),smooth=False)
-    m=M(); lathe(m,[(1.75,2.25),(1.2,2.52),(.55,2.76),(.50,2.78)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.50,2.78),(1.75,2.23)],8,I['plasterd'],cap=False,smooth=False); lathe(m,[(.62,2.86),(.0,3.05)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.03,0),(.03,2.95)],6,I['steel'],cap=False); lathe(m,[(.30,0),(.30,.10)],8,I['steel']); lathe(m,[(.55,.70),(.55,.74)],10,I['pine']); S.lib['shade']=('m',m); S.put('shade',[T((x,y,zt),rz=x) for x,y in((3.,5.),(6.6,8.2),(3.4,10.4),(7.6,12.2),(10.4,5.2),(11.,9.6),(14.4,7.2),(-.2,12.4))]); return S
+    m=M(); lathe(m,[(1.75,2.25),(1.2,2.52),(.55,2.76),(.50,2.78)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.50,2.78),(1.75,2.23)],8,I['plasterd'],cap=False,smooth=False); lathe(m,[(.62,2.86),(.0,3.05)],8,I['cleanwhite'],cap=False,smooth=False); lathe(m,[(.03,0),(.03,2.95)],6,I['steel'],cap=False); lathe(m,[(.30,0),(.30,.10)],8,I['steel']); lathe(m,[(.55,.70),(.55,.74)],10,I['pine']); S.lib['shade']=('m',m); S.put('shade',[T((x,y,zt),rz=x) for x,y in((7.5,4.2),(6.,7.8),(1.,11.),(5.2,11.6),(9.2,10.4),(12.4,8.4),(2.6,6.4),(15.6,11.6))]); return S
 MAKE=dict(steelfront=front,steelrows=back,clockpillar=both(pillar,[pt('clockpillar',.62,0,4.2)]),citymap=both(citymap,[pt('citymap',0,0,.1,(0,0,1))]),bellstones=both(lumps),stonebeast=both(beast),clipbed=both(shrubbed),
     streetcar=both(_tram,[pt('streetcar',0,-1.3,2.2,(0,-1,0))]),gamesbus=both(_bus,[pt('gamesbus',0,-1.1,1.6,(0,-1,0))]),gateparts=both(_parts,[pt('gateparts',0,-.6,2.2,(0,-1,0))]),streambridge=both(_stream,[pt('streambridge',8.6,0,.9,(1,0,0))]),
-    farewell=both(_farewell),redpines=redpines,officers=officers,cafeblock=both(_cafe),cafebank=both(_terrace))
+    farewell=both(_farewell),redpines=redpines,officers=officers,cafeblock=both(_cafe),cafebank=both(_terrace),wayin=both(_court,[pt('wayin',56.,52.8,-1.7,(0,0,1))]))
