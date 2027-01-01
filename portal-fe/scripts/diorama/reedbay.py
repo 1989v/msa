@@ -142,7 +142,7 @@ def clumps(S,bay,P,walks,rims=(),near=(3.0,17.,2.1),far=(17.,70.,7.5),seed=7):
     for i,p in enumerate(rims):
         for l in rings(p):
             q=even(l,1.6); d=np.roll(q,-1,0)-np.roll(q,1,0); u=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; r=np.random.default_rng(seed+90+i); u*=1 if bay.sh.contains_xy(p,*(q+u*.5).T).mean()>.5 else -1
-            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-1.05,.15,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); v=r.integers(0,2,len(q)); [S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q[v==j],Z[v==j],a[v==j],s[v==j])]) for j,nm in enumerate(('leafreed0','leafreed1'))]
+            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; i_=np.nonzero(r.random(len(q))<.55)[0]; q=np.r_[q+u*r.uniform(-1.05,.15,len(q))[:,None],q[i_]+u[i_]*r.uniform(.5,2.3,len(i_))[:,None]]; up=np.r_[np.zeros(len(d)),np.full(len(i_),.24)]; d=np.r_[d,d[i_]]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+up+r.integers(0,5,len(q))*.05; n+=len(q); v=r.integers(0,2,len(q)); [S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q[v==j],Z[v==j],a[v==j],s[v==j])]) for j,nm in enumerate(('leafreed0','leafreed1'))]
     return n
 def litter(S,bay,l,wide=5.2):
     """dark floor of dead stalks under the reeds beside a walk, rising to meet the bed"""
