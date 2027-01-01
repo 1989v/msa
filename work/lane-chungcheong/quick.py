@@ -14,7 +14,7 @@ def tris(S):
         try: return float(a[i])
         except Exception: return .5
     for q in S.m.values(): put(q)
-    for k,T_ in S.inst.items(): [put(S.lib[k][1],T) for T in T_]
+    for k,T_ in S.inst.items(): [put(S.lib[k][1],T) for A_ in T_ for T in np.asarray(A_).reshape(-1,4,4)]
     return np.array(V),np.array(C),np.array(R)
 if __name__=='__main__':
     mod,fn=sys.argv[1].split(':'); out=sys.argv[2]; a=sys.argv[3:]; lite='lite' in a; a=[x for x in a if x!='lite']; r=eval(f'importlib.import_module("{mod}").{fn}'); r=r() if callable(r) else r; S=r[0 if lite else 1]; V,C,R=tris(S); print(len(V),'tris'); ims=[]
