@@ -11,29 +11,35 @@ from sights import face,rod,run,slab,pt
 def prism(*a,**k): import landmarks as L; return L.prism(*a,**k)
 UP=np.array([0,0,1.]); GC=np.array([200.,-188.]); WATER=-2.5; TERRACE=4.4
 at=lambda q:np.asarray(q,float)-GC
-# the pebble: a unit sphere stretched along a bent spine
+# the pebble: a unit sphere stretched along a bent spine. The spine is read from the satellite picture, heights and widths are fitted to its outline in three photographs
 _S=at([(188.6,-166.6),(187.6,-173),(188.4,-180),(192.6,-188),(200.2,-194),(208,-196.6),(215,-196.8)]); _L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_S,axis=0),axis=1))]
 from scipy.interpolate import CubicSpline
-_C=CubicSpline(_L,_S); LEN=_L[-1]; ZC=5.4; LOW=9.6
-half=lambda u:np.interp(u,[0,.25,.5,.75,1],[8.0,9.4,10.,9.0,7.8]); tall=lambda u:np.interp(u,[0,.2,.45,.75,1],[4.9,5.5,5.7,7.6,7.4])
-def full(X): a=np.clip(np.abs(X),0,1-1e-9); return (1-a**2.5)**(1/2.5)/np.sqrt(1-a*a)
+_C=CubicSpline(_L,_S); _E=(-0.09,-1.55); LEN=_L[-1]+sum(_E); _K=np.linspace(0,1,6)
+half=CubicSpline(_K,[7.77,7.09,9.64,10.38,8.31,8.20]); tall=CubicSpline(_K,[3.21,6.74,6.23,6.23,6.03,7.19]); aside=CubicSpline(np.linspace(0,1,5),[-1.35,0.09,-1.07,0.26,-0.25])
+wide=lambda u:3.60+3.80*u   # height of the widest level
+low=lambda u:5.50+5.56*u   # depth of the body below it, most of it cut off by the deck
+def full(X): a=np.clip(np.abs(X),0,1-1e-9); e=2.367+0.554*(np.asarray(X)+1)/2; return (1-a**e)**(1/e)/np.sqrt(1-a*a)
+def spine(u):
+    s=u*LEN-_E[0]; c=np.clip(s,0,_L[-1]); d=_C(c,1); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.c_[-d[:,1],d[:,0]]; return _C(c)+d*(s-c)[:,None]+n*aside(u)[:,None],n
 def pebble(Q):
     """point on the pebble for a point of the unit sphere: x along the spine from north-west to south-east, y towards the open front"""
-    X,Y,Z=np.asarray(Q,float).reshape(-1,3).T; u=(X+1)/2; p=_C(u*LEN); d=_C(u*LEN,1); d/=np.linalg.norm(d,axis=1)[:,None]; k=full(X); return np.c_[p+np.c_[-d[:,1],d[:,0]]*(Y*k*half(u))[:,None],ZC+Z*k*np.where(Z>0,tall(u),LOW)]
+    X,Y,Z=np.asarray(Q,float).reshape(-1,3).T; u=(X+1)/2; p,n=spine(u); k=full(X); return np.c_[p+n*(Y*k*half(u))[:,None],wide(u)+Z*k*np.where(Z>0,tall(u),low(u))]
+def lift(X,z): u=(X+1)/2; return (z-wide(u))/(full(X)*np.where(z>wide(u),tall(u),low(u)))
 def spot(u,z,front):
     """point of the unit sphere at the share u of the spine and the height z, on the front or the back"""
-    X=2*np.asarray(u,float)-1; z=np.asarray(z,float); Z=(z-ZC)/(full(X)*np.where(z>ZC,tall((X+1)/2),LOW)); Y=np.sqrt(np.clip(1-X*X-Z*Z,0,None)); return np.c_[X,Y if front else -Y,Z]
-FRONT=[(.185,0),(.172,3.6),(.20,5.9),(.28,6.7),(.45,7.0),(.62,7.7),(.76,8.5),(.815,7.6),(.852,3.6),(.84,0)]   # the wide opening towards the deck, as share of the spine and height
-T_=TERRACE; BACK=[(.86,0),(.865,T_),(.85,5.9),(.81,7.1),(.755,7.1),(.715,5.9),(.70,T_),(.585,T_),(.575,6.4),(.535,7.9),(.465,7.9),(.425,6.4),(.415,T_),(.325,T_),(.31,5.9),(.265,7.3),(.18,7.3),(.13,5.9),(.105,3.0),(.11,0)]   # the edge of the glass over the terrace with its three arches
+    X=2*np.asarray(u,float)-1; Z=lift(X,np.asarray(z,float)); Y=np.sqrt(np.clip(1-X*X-Z*Z,0,None)); return np.c_[X,Y if front else -Y,Z]
+T_=TERRACE; T2=3.2
+FRONT=[(.16,0),(.095,1.2),(.061,2.2),(.045,3.7),(.079,5.0),(.135,5.7),(.375,6.5),(.623,6.3),(.881,6.2),(.917,5.2),(.925,3.0),(.925,0)]   # the wide opening towards the deck, as share of the spine and height
+BACK=[(.935,0),(.918,T2),(.910,4.4),(.875,6.1),(.848,5.5),(.832,T2),(.724,T2),(.712,T_),(.707,6.3),(.696,7.7),(.638,9.1),(.577,7.6),(.561,T_),(.27,T_),(.262,0),(.212,0),(.14,2.9),(.06,4.0),(.012,3.6),(.012,2.4),(.05,1.0),(.118,0)]   # the edge of the glass over the walk behind it: a small arch on the stairs, the large one on the terrace, and the doorway at the north-west end
 def _floor(a,b,n):
     """along the deck round one end of the pebble, between two shares of the spine: from the front of a to the back of b"""
-    Z=spot(.5,0,True)[0,2]; end=1 if a>.5 else -1; r=np.sqrt(1-Z*Z)
+    end=1 if a>.5 else -1
     def ang(u,f): z=spot(u,0,f)[0]; return np.arctan2(z[1],z[0]*end)
     t=np.linspace(ang(a,True),ang(b,False),n); u=[]
     for v in t:
         lo,hi=0.,1.
         for _ in range(40):
-            m=(lo+hi)/2; X=end*m*np.cos(v); zz=-ZC/(full(np.array([X]))[0]*LOW); (lo,hi)=(m,hi) if m*m+zz*zz<1 else (lo,m)
+            m=(lo+hi)/2; X=end*m*np.cos(v); zz=lift(np.array([X]),np.zeros(1))[0]; (lo,hi)=(m,hi) if m*m+zz*zz<1 else (lo,m)
         X=end*lo*np.cos(v); u.append((X,lo*np.sin(v),-np.sqrt(max(1-lo*lo,0))))
     return np.array(u)
 def dense(q,f,step=.2):
@@ -46,7 +52,7 @@ def evenly(P,step,corners=()):
     for a,b in zip(K[:-1],K[1:]): n=max(1,int(round((L[b]-L[a])/step))); o+=[int(np.searchsorted(L,L[a]+(L[b]-L[a])*i/n)) for i in range(1,n)]+[b]
     return sorted(set(o))
 @lru_cache(None)
-def net(step=2.75):
+def net(step=2.05):
     """the panes: corners, triangles turned outwards, and the corners of the free edge in order"""
     from scipy.spatial import cKDTree
     import shapely
@@ -61,11 +67,19 @@ def net(step=2.75):
     for k,l in enumerate(lines):
         p=pebble(l); c=[]
         if k in(0,2): q=pebble(np.concatenate([spot(a,z,k==0) for a,z in (FRONT if k==0 else BACK)[1:-1]])); c=sorted(int(np.linalg.norm(p-x,axis=1).argmin()) for x in q)
-        edge.append(p[evenly(p,2.5,c)][:-1])
-    rim=np.concatenate(edge); D=P[keep]; n=int(round(len(D)*0+_area(P,F,keep)/(.866*step*step))); r=np.random.default_rng(4); d=cKDTree(rim).query(D)[0]; S_=[]
-    for _ in range(max(n-len(rim)//2,40)): i=int(d.argmax()); S_.append(D[i]); d=np.minimum(d,np.linalg.norm(D-D[i],axis=1))
-    S_=np.array(S_); tree=cKDTree(D); nb=len(rim)
-    for _ in range(30):
+        edge.append(p[evenly(p,1.9,c)][:-1])
+    rim=np.concatenate(edge); D=P[keep]; on=cKDTree(D); S_=[]
+    # rows along the body from the crown outwards, every second one shifted by half a pane
+    rows=[0]+[s*k for k in range(1,24) for s in(1,-1)]; gone=lambda x:len(S_)>0 and np.linalg.norm(np.array(S_)-x,axis=1).min()<.74*step
+    R_=np.radians(360/round(2*np.pi*8.6/(.866*step)))
+    for k in rows:
+        X=np.linspace(-.998,.998,900); r_=np.sqrt(1-X*X); q=pebble(np.c_[X,r_*np.sin(k*R_),r_*np.cos(k*R_)]); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
+        for v in np.arange(s[-1]/2%step+(k%2)*step/2-step,s[-1],step):
+            if v<0: continue
+            x=q[np.searchsorted(s,v)]; d,_=on.query(x)
+            if d<.3 and np.linalg.norm(rim-x,axis=1).min()>.55*step and not gone(x): S_.append(x)
+    S_=np.array(S_); tree=on; nb=len(rim)
+    for _ in range(4):
         lab=cKDTree(np.r_[rim,S_]).query(D)[1]; w=np.bincount(lab,minlength=nb+len(S_)); c=np.stack([np.bincount(lab,D[:,k],nb+len(S_)) for k in range(3)],1)/np.maximum(w,1)[:,None]; S_=D[tree.query(c[nb:])[1]]
     A=np.r_[rim,S_]; lab=np.full(len(P),-1); lab[keep]=cKDTree(A).query(D)[1]; t=lab[F]; t=t[(t>=0).all(1)]; t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]; _,i=np.unique(np.sort(t,1),axis=0,return_index=True); t=t[i]
     near=cKDTree(P); nrm=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); vn=np.zeros_like(P); [np.add.at(vn,F[:,k],nrm) for k in range(3)]; vn/=np.linalg.norm(vn,axis=1)[:,None]; vn*=np.sign((vn*(P-P.mean(0))).sum(1).mean())
@@ -74,7 +88,7 @@ def net(step=2.75):
 def _area(P,F,keep): f=F[keep[F].all(1)]; return .5*np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1).sum()
 def level(z,inset=0.):
     """outline of the pebble at one height"""
-    u=np.linspace(.004,.996,90); q=np.r_[pebble(spot(u,np.full(90,z),True)),pebble(spot(u[::-1],np.full(90,z),False))]; ok=np.r_[(lambda X:1-X*X-((z-ZC)/(full(X)*(tall((X+1)/2) if z>ZC else LOW)))**2>1e-4)(2*u-1)]; return Polygon(q[np.r_[ok,ok[::-1]],:2]).buffer(-inset)
+    u=np.linspace(.004,.996,90); q=np.r_[pebble(spot(u,np.full(90,z),True)),pebble(spot(u[::-1],np.full(90,z),False))]; X=2*u-1; ok=1-X*X-lift(X,np.full(90,float(z)))**2>1e-4; return Polygon(q[np.r_[ok,ok[::-1]],:2]).buffer(-inset)
 AHEAD=at([(183.2,-147.2),(189,-152.6),(196,-158.6),(203,-164.4),(210,-169.8),(213.5,-174),(217,-180.5),(221.5,-189),(226.5,-198.5),(231.8,-208.2)])
 BEHIND=at([(178,-151.8),(179.8,-155),(180.2,-160),(178.8,-169),(177,-177),(176.2,-184),(177.6,-190),(180.5,-196),(184,-200.5),(189,-203.4),(196,-205),(205,-205.6),(214,-205.6),(219.5,-206.8),(223.5,-209.3),(227.2,-213)])
 def smooth(q,step=1.5):
@@ -120,10 +134,11 @@ def seats(g,fine):
             for a in(-23,0,23): u=np.array([np.cos(np.radians(mid+a)),np.sin(np.radians(mid+a))]); c=CF+u*(r0-.22); Point(*c).within(lim.buffer(.5)) and box(g,(0,0,0),(.45,1.2,rise/2),0,I['frostpanel'],.5,T=frame((*c,z-rise*.75),(*u,0),(-u[1],u[0],0),UP))
 def terrace_line():
     """outer edge of the raised walk behind the pebble with its height: stairs up at the north, level, stairs down at the south-east"""
-    E=smooth(BEHIND,1.); E=E[(np.arange(len(E))>=8)]; E=E[:-7]; n=np.c_[left(E)[:,:2]]; E=E+n*.75; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; t=s[-1]; z=np.interp(s,[0,1.5,8,9.6,16,t-25,t-16.5,t-14.5,t-4,t],[0,0,2.2,2.2,T_,T_,2.4,2.4,0,0]); return np.c_[E,z]
+    E=smooth(BEHIND,1.); E=E[(np.arange(len(E))>=8)]; E=E[:-7]; n=np.c_[left(E)[:,:2]]; E=E+n*.75; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; z=np.interp(s,[0,1.5,8,9.6,16,56.3,59.8,66.6,77.5],[0,0,2.2,2.2,T_,T_,T2,T2,0]); k=np.flatnonzero(z>1e-6); k=slice(k[0]-1,k[-1]+2); E,z=E[k],z[k]; return np.c_[E,z]
 def rear_walk(g,fine):
     E=terrace_line(); N=-left(E)*-1; w=2.55; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; flat_=np.isclose(E[:,2],T_); i0,i1=np.flatnonzero(flat_)[[0,-1]]
     inner=E+N*w; zone=Polygon(np.r_[E[i0:i1+1,:2],(E+N*9.)[i0:i1+1,:2][::-1]]).buffer(0).difference(Point(*CF).buffer(R1-.05,64)); deckfill(g,zone,T_,'lakedeck',.8,.35,'walkwood')
+    low_=np.flatnonzero(np.isclose(E[:,2],T2)&(np.arange(len(E))>i1)); j1=low_[-1]; z2=Polygon(np.r_[E[low_[0]:j1+1,:2],(E+N*7.)[low_[0]:j1+1,:2][::-1]]).buffer(0).difference(level(T2,.25).buffer(0)).difference(zone.buffer(.02)).difference(Polygon(np.r_[E[low_[0]:j1+1,:2],inner[low_[0]:j1+1,:2][::-1]]).buffer(.01)); deckfill(g,z2,T2,'lakedeck',.8,.35,'walkwood')
     for a,b in((0,i0),(i1,len(E)-1)):   # the two stairs
         for i in range(a,b):
             p,q=E[i],E[i+1]; rise=q[2]-p[2]; L_=np.linalg.norm((q-p)[:2]); n=max(1,int(round(abs(rise)/.165))) if fine else 1
@@ -142,15 +157,17 @@ def rear_walk(g,fine):
         for Y in Y_:
             R_=Y[::k]; [rod(g,p,p+UP*1.12,.028,'satinsteel',4) for p in R_]; [rod(g,a+UP*1.12,b+UP*1.12,.035,'satinsteel',5) for a,b in zip(R_[:-1],R_[1:])]
             if fine: [g.add(np.array([a+UP*.14,b+UP*.14,b+UP*1.0,a+UP*1.0]),[[0,1,2,3],[3,2,1,0]],None,I['clearpane'],.5) for a,b in zip(R_[:-1],R_[1:])]
-    C=run(np.c_[(E+N*.9)[i0-3:i1+6,:2]],5.4)[0:2][1]; posts(g,C[:,:2],0,T_-.3,.42,12 if fine else 6,'blackmetal')
-    Wl=(E+N*4.6)[i0+1:i1]; face(g,np.stack([Wl*[1,1,0],Wl*[1,1,0]+UP*(T_-.3)],1),'honeypanel',-N[i0+1:i1][:-1,None])
+    K_=np.arange(i0,j1+1)[::5]; [posts(g,[(E+N*.9)[k_,:2]],0,E[k_,2]-.3,.42,12 if fine else 6,'blackmetal') for k_ in K_]
+    Wl=(E+N*4.6)[i0+1:j1]; face(g,np.stack([Wl*[1,1,0],Wl-UP*.3],1),'honeypanel',-N[i0+1:j1][:-1,None])
+def share(p): u=np.linspace(0,1,200); q,_=spine(u); return u[np.linalg.norm(q-p[:2],axis=1).argmin()]
+rng_=lambda p:np.sin(p[0]*3.1+p[1]*1.7)>.35
 def pebble_stage():
     A,t,N,nb=net(); out=[]
     for fine in(False,True):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(6); W=np.eye(3)[:,:2]
         c=A[t].mean(1); fn=np.cross(A[t[:,1]]-A[t[:,0]],A[t[:,2]]-A[t[:,0]]); fn/=np.linalg.norm(fn,axis=1)[:,None]
         for f,m,n in zip(t,c,fn):
-            low=m[2]<3.9+.6*np.sin(m[0]); rn=float(np.clip(r.beta(2.2,2.2),.02,.98)); g.add(A[f],[[0,1,2]],[W],I['pebbledark' if low else 'pebbleglass'],rn); low and m[2]<2.4 or g.add(A[f][::-1]-n*.05,[[0,1,2]],[W[::-1]],I['frostpanel' if not low else 'pebbledark'],.3+.4*rn)
+            u_=share(m); low=m[2]<(6.3 if u_>.925 else 4.6 if u_>.905 else 3.6 if u_<.22 and not (1.9<m[2] and rng_(m)) else 1.9); rn=float(np.clip(r.beta(2.2,2.2),.02,.98)); g.add(A[f],[[0,1,2]],[W],I['pebbledark' if low else 'pebbleglass'],rn); low and m[2]<2.2 and u_<.5 or g.add(A[f][::-1]-n*.05,[[0,1,2]],[W[::-1]],I['frostpanel'],.3+.4*rn)
         rim=A[:nb]; [rod(g,a,b,.15 if fine else .17,'floodwhite',6 if fine else 4) for a,b in zip(rim,np.roll(rim,-1,0)) if np.linalg.norm(a-b)<6.]
         if fine:
             q=c-fn*1.15; q[:,2]=np.maximum(q[:,2],.3); E={}
@@ -158,14 +175,14 @@ def pebble_stage():
                 for k in range(3): rod(g,q[i],A[f[k]]-N[f[k]]*.06,.055,'zincsteel',3); E.setdefault(tuple(sorted((f[k],f[(k+1)%3]))),[]).append(i)
             for e,v in E.items(): rod(g,A[e[0]]-N[e[0]]*.07,A[e[1]]-N[e[1]]*.07,.06,'zincsteel',3); len(v)==2 and rod(g,q[v[0]],q[v[1]],.07,'zincsteel',4)
             b=M(); lathe(b,[(.001,-.09),(.14,-.05),(.16,.02),(.10,.10),(.001,.13)],6,I['blackmetal']); S.lib['knot']=('m',b); S.put('knot',[frame(p,x:=np.cross(n,(.3,.5,.8))/np.linalg.norm(np.cross(n,(.3,.5,.8))),np.cross(n,x),n) for p,n in zip(A,N)])
-            b=M(); box(b,(0,0,.30),(.26,.20,.16),0,I['blackmetal'],.5); box(b,(0,0,.14),(.05,.05,.26),0,I['blackmetal'],.5); S.lib['lamp']=('m',b); S.put('lamp',[T(p,rz=float(i)) for i,(p,n) in enumerate(zip(A,N)) if n[2]>.80])
+            line=spine(np.linspace(0,1,200))[0]; b=M(); box(b,(0,0,.27),(.22,.17,.13),0,I['blackmetal'],.5); box(b,(0,0,.12),(.05,.05,.22),0,I['blackmetal'],.5); S.lib['lamp']=('m',b); S.put('lamp',[T(p,rz=float(i)) for i,(p,n) in enumerate(zip(A,N)) if n[2]>.7 and np.linalg.norm(line-p[:2],axis=1).min()<.95])
         # deck
         F=smooth(AHEAD,1.6 if fine else 4.); B=smooth(BEHIND,1.6 if fine else 4.); deckfill(g,np.r_[F,B[::-1]],0.,'lakedeck',np.radians(40),.5)
         for X,o in((F,1),(B,-1)): X=np.c_[X,0*X[:,0]]; skirt(g,X,o,fine); railing(g,X-left(X)*o*.12,fine,'brownsteel' if o>0 else 'satinsteel')
         seats(g,fine); rear_walk(g,fine)
         I_=Polygon(np.r_[F,B[::-1]]).buffer(-1.6); G_=[(x,y) for x in np.arange(-26,34,9.) for y in np.arange(-30,42,9.) if I_.contains(Point(x,y))]+[tuple(I_.exterior.interpolate(k).coords[0]) for k in np.arange(0,I_.exterior.length,9.5)]; posts(g,G_,WATER-2.5,-.45,.42,10 if fine else 5)
         out.append(S)
-    return out[0],out[1],[pt('mudae',-9.,-2.,12.5)]
+    return out[0],out[1],[pt('mudae',*spine(np.array([.5]))[0][0],13.2)]
 def lake_walk(path,w=5.4,bays=(),lamps=18.):
     """deck on round piers over the water. path: centre line with heights, bays: [metres along, side] of the half-round lookouts"""
     def make(fine):

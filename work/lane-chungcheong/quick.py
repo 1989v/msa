@@ -19,7 +19,7 @@ def tris(S):
 if __name__=='__main__':
     mod,fn=sys.argv[1].split(':'); out=sys.argv[2]; a=sys.argv[3:]; lite='lite' in a; a=[x for x in a if x!='lite']; r=eval(f'importlib.import_module("{mod}").{fn}'); r=r() if callable(r) else r; S=r[0 if lite else 1]; V,C,R=tris(S); print(len(V),'tris'); ims=[]
     for s in a:
-        n,q=s.split('=',1); q=[float(x) for x in q.split(',')]; e,t=np.array(q[:3]),np.array(q[3:6]); fov=q[6] if len(q)>6 else 45; W,H_=1200,900; f=H_/2/np.tan(np.radians(fov/2)); z=(t-e)/np.linalg.norm(t-e); x=np.cross(z,(0,0,1)); x/=np.linalg.norm(x); y=np.cross(x,z); c=(V-e)@np.stack([x,y,z],1); ok=(c[...,2]>.3).all(1); c,cc=c[ok],C[ok]; rr=R[ok]
+        n,q=s.split('=',1); q=[float(x) for x in q.split(',')]; e,t=np.array(q[:3]),np.array(q[3:6]); fov=q[6] if len(q)>6 else 45; W,H_=[int(x) for x in __import__('os').environ.get('QWH','1200,900').split(',')]; f=H_/2/np.tan(np.radians(fov/2)); z=(t-e)/np.linalg.norm(t-e); x=np.cross(z,(0,0,1)); x/=np.linalg.norm(x); y=np.cross(x,z); c=(V-e)@np.stack([x,y,z],1); ok=(c[...,2]>.3).all(1); c,cc=c[ok],C[ok]; rr=R[ok]
         N=np.cross(V[ok][:,1]-V[ok][:,0],V[ok][:,2]-V[ok][:,0]); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; N*=np.where(((V[ok].mean(1)-e)*N).sum(1)>0,-1,1)[:,None]; L=np.array([.5,-.45,.74]); sh=.45+.25*N[:,2].clip(0)+.5*(N@L).clip(0); col=np.clip(COL[cc]*(sh*(.85+.3*rr))[:,None],0,255)
         p=np.stack([W/2+c[...,0]/c[...,2]*f,H_/2-c[...,1]/c[...,2]*f],-1); im=np.full((H_,W,3),(214,190,160),np.uint8); im[H_*2//3:]=(90,120,96)
         for k in np.argsort(-c[...,2].mean(1)): cv2.fillConvexPoly(im,np.round(p[k]*8).clip(-1e6,1e6).astype(np.int32),col[k][::-1].tolist(),cv2.LINE_AA,3)
