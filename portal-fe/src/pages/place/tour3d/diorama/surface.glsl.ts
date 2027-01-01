@@ -144,7 +144,7 @@ vec3 weatherSteel(vec3 c,vec2 w,vec4 n0,vec4 n1,vec4 n2,float r,float up){
 // hot-rolled steel left as it came from the mill: tall plates of blue-black scale, streaked grey where water has run, a little rust by the joints
 vec3 millSteel(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
   const float R=4.6; float ro=floor(w.y/R), u=w.x/1.22, i=floor(u), ex=fract(u), ey=fract(w.y/R), f=max(fwidth(w.x),fwidth(w.y)), t=h1(vec2(i,ro)+r); vec4 a=texture(uNz,vec2(w.x*1.3+t*3.,w.y*.07)), b=texture(uNz,w*.55+t), d=texture(uNz,w*2.1+t*2.), e=texture(uNz,vec2(w.x*4.1+t,w.y*.19));
-  c*=mix(.84,1.16,t)*(.84+.32*b.x); c=mix(c,L(vec3(112.,116.,124.)),R01(a.y*.65+e.x*.35,.50,.70)*.50); c=mix(c,L(vec3(40.,42.,48.)),R01(a.z*.6+b.w*.4,.52,.70)*.45); float j=1.-smoothstep(.0,.014,min(min(ex,1.-ex)*1.22,min(ey,1.-ey)*R)), rust=max(j*R01(b.z,.44,.62)*.7,R01(d.w*.45+a.x*.55,.64,.74)*.7);
+  c*=mix(.84,1.16,t)*(.84+.32*b.x); c=mix(c,L(vec3(112.,116.,124.)),R01(a.y*.50+e.x*.12+b.y*.38,.50,.70)*.42); c=mix(c,L(vec3(40.,42.,48.)),R01(a.z*.6+b.w*.4,.52,.70)*.45); float j=1.-smoothstep(.0,.014,min(min(ex,1.-ex)*1.22,min(ey,1.-ey)*R)), rust=max(j*R01(b.z,.44,.62)*.7,R01(d.w*.45+a.x*.55,.64,.74)*.7);
   c*=1.-.45*j*(1.-R01(f,.02,.12)); c=mix(c,L(vec3(96.,70.,58.)),rust*.42*(1.-R01(f,.08,.5)*.6)); gRough=mix(.44,.8,rust); gMirror=.10*(1.-rust); gH=-j*.002; gHs=1.; return c; }
 // dressed stone left rough on its face, in courses, dark with the water that runs down it. w metres along and up
 vec3 wetAshlar(vec3 c,vec2 w,vec4 n0,vec4 n2,vec4 st,float r){
