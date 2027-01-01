@@ -945,10 +945,11 @@ def manch():
     for r_,z_,w_ in floors: dem.strand(np.array(r_),z=z_,reach=w_)
     z=-118.5+gaussian_filter1d(np.random.default_rng(4).normal(size=len(q)),9)*5; g=np.array([h0(*p) for p in q]); print('jando',len(q)*3,'m',z.min().round(1),z.max().round(1)); n=27; names={}
     for c,k in enumerate(range(0,len(q)-4,n)):
-        p=q[k:k+n+1]; zz=z[k:k+n+1]; gg=g[k:k+n+1]; a=p.mean(0); b=h0(*a); L=(len(p)-1)*3.; W_(f'jando{c}','단양강 잔도' if c in(4,9) else '','timberwalk',a,b,far=dict(r=44),path=rl(np.c_[p-a,zz-b]),feet=[round(float(max(v,w_-5.5)-b),2) for v,w_ in zip(gg,zz)],w=2.1,brace=True,roof=[[round(L*.12,1),round(L*.72,1)]] if c%3!=2 else [])
+        p=q[k:k+n+1]; zz=z[k:k+n+1]; gg=g[k:k+n+1]; a=p.mean(0); b=h0(*a); L=(len(p)-1)*3.; W_(f'jando{c}','단양강 잔도' if c==7 else '','timberwalk',a,b,far=dict(r=44),path=rl(np.c_[p-a,zz-b]),feet=[round(float(max(v,w_-5.5)-b),2) for v,w_ in zip(gg,zz)],w=2.1,brace=True,roof=[[round(L*.12,1),round(L*.72,1)]] if c%3!=2 else [])
     # 철교 두 줄
     for id,make,a,b,o in(('rail','bowtruss',(338.2,222.),(389.1,-242.6),-3.2),('rail2','greentruss',(342.5,222.5),(395.5,-241.8),4.2)):
         a,b=np.array(a),np.array(b); u=(b-a)/np.linalg.norm(b-a); m=(a+b)/2+np.array([-u[1],u[0]])*o; W_(id,'',make,m,-112.,turn=round(float(np.degrees(np.arctan2(u[1],u[0])))-90,2),far=dict(r=240))
+    a,b=np.array((389.9,-246.)),np.array((411.,-446.)); u=(b-a)/np.linalg.norm(b-a); m=(a+b)/2+np.array([-u[1],u[0]])*1.; W_('bank','','railbank',m,-112.,turn=round(float(np.degrees(np.arctan2(u[1],u[0])))-90,2),far=dict(r=110),l=round(float(np.linalg.norm(b-a)),1))
     a,b=np.array((531.,250.)),np.array((573.,-112.)); u=(b-a)/np.linalg.norm(b-a); W_('road','','girderbridge',(a+b)/2,-119.,turn=round(float(np.degrees(np.arctan2(u[1],u[0])))-90,2),far=dict(r=200,beyond=160),l=round(float(np.linalg.norm(b-a)),1))
     # 전망대 아래 석회암 벼랑과 물가의 흰 바위
     def contour(ys,lev,x0,x1): return np.array([[next((x for x in np.arange(x0,x1,1.) if h0(x,y)<lev),x1),y] for y in ys],float)
@@ -956,7 +957,7 @@ def manch():
         from sights import run
         q=np.c_[gaussian_filter1d(q[:,0],1.3),q[:,1]]; a=q.mean(0); b=h0(*a); s,C,_,N=run(np.c_[q,0*q[:,0]],6.); R_=[[round(max(h0(*(C[i,:2]-N[i,:2]*t)),low)-b,2) for t in np.linspace(0,lean,18)] for i in range(len(s))]; W_(id,'','limestone',a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=lean,**k)
     def shore(id,q,top,c):
-        a=q.mean(0); b=h0(*a); s,C,_,N=__import__('sights').run(np.c_[q,0*q[:,0]],6.); k=np.linspace(0,1,len(s)); tz=np.interp(k,np.linspace(0,1,len(top)),top); R_=[[round(float(tz[i]+(RIV-2.-tz[i])*u**.8)-b,2) for u in np.linspace(0,1,12)] for i in range(len(s))]; W_(id,'','limestone',a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=13.,seed=c+21,cell=.9,wide=[2.,6.],drop=[2.,5.],stand=1.6,shrubs=.05)
+        a=q.mean(0); b=h0(*a); s,C,_,N=__import__('sights').run(np.c_[q,0*q[:,0]],6.); k=np.linspace(0,1,len(s)); tz=np.interp(k,np.linspace(0,1,len(top)),top); R_=[[round(float(tz[i]+(RIV-2.-tz[i])*u**.8)-b,2) for u in np.linspace(0,1,12)] for i in range(len(s))]; W_(id,'','limestone',a,b,far=dict(keep=1),path=rl(q-a),rows=R_,lean=13.,seed=c+21,cell=.9,wide=[2.,6.],drop=[2.,5.],stand=1.6,shrubs=.05,bushes=70)
     rock('face',np.array([(70,-47),(80,-34),(88,-21),(92,-10),(95,0),(101,10),(105,20),(109,30),(118,40)],float),27.,spots=[[.42,.34,.15,.30],[.55,.50,.14,.34],[.34,.62,.09,.22],[.66,.30,.08,.20],[.50,.84,.10,.16]],stand=2.4,wide=[3.,8.],drop=[7.,16.],shrubs=.05,seed=9,cell=.8)
     for c,k in enumerate(range(0,len(q)-6,24)):
         p=q[k:k+25]; n_=np.gradient(p,axis=0); n_/=np.linalg.norm(n_,axis=1)[:,None]; o=p+np.c_[-n_[:,1],n_[:,0]]*2.5; W_s=np.linalg.norm(np.diff(o,axis=0),axis=1).sum()
@@ -973,12 +974,12 @@ def manch():
         shrubs.append([round(float(p[0]),1),round(float(p[1]),1),'broadleaved' if nz.random()<.92 else 'needleleaved',round(k_,2)])
     print('hilltop',len(shrubs),n_try)
     def wander(P_,a1,s=5.): c_=even(np.r_[P_,P_[:1]],1.5)[:-1]; n_=np.roll(c_,-1,0)-np.roll(c_,1,0); n_/=np.linalg.norm(n_,axis=1)[:,None]; w_=gaussian_filter1d(nz.normal(size=len(c_)),s,mode='wrap'); return Polygon(c_+np.c_[n_[:,1],-n_[:,0]]*(w_/w_.std()*a1)[:,None]).buffer(0)
-    blob=lambda c,r_:wander(np.array(c)+r_*np.c_[np.cos(a_:=np.linspace(0,6.283,24)[:-1]),np.sin(a_)*.7],r_*.16,2.); cs=[nz.uniform((0,-22),(100,112)) for _ in range(150)]; soil_=unary_union([blob(c,nz.uniform(2.2,6.)) for c in cs if knoll.contains(Point(c))]+[wander(TW+19*np.c_[np.cos(a_:=np.linspace(0,6.283,40)[:-1]),np.sin(a_)],.8)]).intersection(knoll).difference(Polygon([(-41,50),(11,49),(13,69),(-38,69)])); soils=[Polygon(g.exterior) for g in getattr(soil_,'geoms',[soil_]) if g.area>6]; co=lambda g:np.round(np.array(g.exterior.coords)[:-1],1).tolist()
+    blob=lambda c,r_:wander(np.array(c)+r_*np.c_[np.cos(a_:=np.linspace(0,6.283,24)[:-1]),np.sin(a_)*.7],r_*.16,2.); cs=[nz.uniform((0,-22),(100,112)) for _ in range(70)]; soil_=unary_union([blob(c,nz.uniform(2.2,6.)) for c in cs if knoll.contains(Point(c))]+[wander(TW+19*np.c_[np.cos(a_:=np.linspace(0,6.283,40)[:-1]),np.sin(a_)],.8)]).intersection(knoll).difference(Polygon([(-41,50),(11,49),(13,69),(-38,69)])); soils=[Polygon(g.exterior) for g in getattr(soil_,'geoms',[soil_]) if g.area>6]; co=lambda g:np.round(np.array(g.exterior.coords)[:-1],1).tolist()
     beds=[dict(ring=co(g),mat='chipfloor',up=.05,sharp=1,cell=1.5) for g in soils]+[dict(ring=co(g.buffer(1.3).simplify(.25)),mat='litter',strewn=1) for g in soils]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA))
     for l in L:
         if l['id']=='mancheonha': l.update(make='skywalk_tower',args={},r=36,flat=17,lat=round(LA+TW[1]/111320,7),lon=round(LO+TW[0]/k,7)); l['from']=[S_,*map(float,TW)]
     L=[l for l in L if l['id']!='danyang-jando']; open('landmarks.json','w').write('[\n'+',\n'.join(json.dumps(l,ensure_ascii=False) for l in L)+'\n]\n')
     D_=dict(name='만천하스카이워크',origin=dict(lat=LA,lon=LO),precinct=[],style='sa',soil=False,face=-90,only=['named'],halls={},extra=[],zones=[[[8,-6],[68,-6],[68,100],[8,100]]],skip=['way/1208474993','way/1208474994','way/1208475000','way/902519789'],lawn=[],works=works,trees=[]); save('만천하스카이워크','mancheonha',D_)
-    site(S_,main='mancheonha',view=[6.,13.,73.,50.4,51.6,58.2],river=RIV,bridged=[[533.,232.,572.,-96.,27.]],infill=False,hill=True,still=True,floors=floors,scrub=scrub,plant=shrubs,beds=beds,suburbs=14000,towers=False,low_suburbs=True,pine=.28,trees=14000,rim=9000,clear=[[*map(float,TW),20],[10,32,13],[24,52,13],[36,61,9],[8,15,12],[82,48,20],[90,70,18],[98,92,15],[74,24,14],[112,62,18],[118,84,16],[104,34,16],[122,44,14],[104,112,14]])
+    site(S_,main='mancheonha',view=[6.,13.,73.,50.4,51.6,58.2],river=RIV,river_to=1200,bridged=[[533.,232.,572.,-96.,27.]],infill=False,hill=True,still=True,floors=floors,scrub=scrub,plant=shrubs,beds=beds,suburbs=14000,towers=False,low_suburbs=True,pine=.28,trees=14000,rim=9000,clear=[[*map(float,TW),20],[10,32,13],[24,52,13],[36,61,9],[8,15,12],[82,48,20],[90,70,18],[98,92,15],[74,24,14],[112,62,18],[118,84,16],[104,34,16],[122,44,14],[104,112,14]])
 if __name__=='__main__': [globals()[n]() for n in sys.argv[1:]]

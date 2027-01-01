@@ -197,7 +197,7 @@ def girderbridge(l=380.,spans=7,drop=17.,w=12.5,lamps=9):
             for s in(-1,1): x=-l/2+(i+.5)*l/lamps; rod(g,(x,s*(w/2-.25),.4),(x,s*(w/2-.25),8.6),.10,'steel',5); rod(g,(x,s*(w/2-.25),8.5),(x,s*(w/2-2.4),9.0),.07,'steel',4); lite or box(g,(x,s*(w/2-2.6),8.95),(.34,.95,.16),0,p)
         return S
     a,b=make(True),make(False); return a,b,[]
-def limestone(moss=.22,grey=.5,**a):
+def limestone(moss=.22,grey=.5,bushes=0,**a):
     """the broken rock of works.rockface as bleached grey limestone: bare earth only here and there on its ledges"""
     import works; A=works.rockface(**a); d=I['duff']
     for S in A[:2]:
@@ -205,5 +205,25 @@ def limestone(moss=.22,grey=.5,**a):
         for i in k: g.mat[i]=I['plasterd'] if i%3 else I['stone']; g.rnd[i]=float(r.random()) if i%3 else .161
         for i in np.nonzero(np.array(g.mat)==I['plasterd'])[0]:
             if r.random()<grey: g.mat[i]=I['stone']; g.rnd[i]=(.161,.194,0.)[i%3]
+    if bushes:   # thicket that hangs over the upper part of the rock
+        from sights import tuft
+        r=np.random.default_rng(a.get('seed',5)+40); V=np.concatenate(A[1].g('b').v)[:,:3]; lo,hi=V[:,2].min(),V[:,2].max(); h=(V[:,2]-lo)/(hi-lo); P_=V[r.choice(len(V),bushes,p=(w:=np.where(h>.42,np.clip((h-.34)*2.2,0,1)**1.5,.004))/w.sum())]; Q=[(p,r.integers(3),r.uniform(.75,1.5),r.random()*6.28) for p in P_]
+        for S,n,s_ in((A[0],34,.62),(A[1],120,.36)):
+            for v in range(3):
+                b=M(); q=np.random.default_rng(70+v)
+                for _ in range(n): d=q.normal(size=3); d/=np.linalg.norm(d); tuft(b,d*[1.35,1.35,.95]*q.uniform(.55,1.)+[0,0,.55],s_*q.uniform(.8,1.25),'leaf',q)
+                b.rnd=[.3*v+.1*y for y in b.rnd]; S.lib[f'bush{v}']=('m',b)
+            for v in range(3): S.put(f'bush{v}',[T(p,rz=z,s=(k,k,k)) for p,u,k,z in Q if u==v])
     return A
-MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss,greentruss=greentruss,girderbridge=girderbridge,limestone=limestone)
+def railbank(l=200.,h=9.,w=11.):
+    """grassed bank that carries the two lines on from the end of the bridges, along X, z=0 the level of the bridge floor"""
+    def make(lite):
+        S=H.Scene(); g=S.g('b'); n=max(2,int(l/9)); xs=np.linspace(-l/2,l/2,n+1); r=np.random.default_rng(3); k=r.normal(0,.35,(2,n+1))
+        for s in(-1,1):
+            j=0 if s<0 else 1; A=np.array([(x,s*w/2,-.35) for x in xs]); B=np.array([(x,s*(w/2+h*1.55+k[j,m]),-h-.35) for m,x in enumerate(xs)]); q=[[m,m+1,n+2+m,n+1+m] for m in range(n)]; g.add(np.r_[A,B],q if s>0 else [f[::-1] for f in q],None,I['grass'],.4)
+        box(g,(0,0,-.42),(l,w,.2),0,I['greygravel'])
+        for y in(-2.3,2.3):
+            V=np.array([(x,y+dy,z) for x in(-l/2,l/2) for dy,z in((-2.,-.33),(-1.45,.02),(1.45,.02),(2.,-.33))]); g.add(V,[[4,5,1,0],[5,6,2,1],[6,7,3,2]],None,I['gravel'],.5); [box(g,(0,y+e,.14),(l,.07,.15),0,I['steel']) for e in(-.72,.72)]
+        return S
+    a,b=make(True),make(False); return a,b,[]
+MAKE=dict(skywalk_tower=skywalk_tower,timberwalk=timberwalk,bowtruss=bowtruss,greentruss=greentruss,girderbridge=girderbridge,limestone=limestone,railbank=railbank)
