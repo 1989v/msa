@@ -18,7 +18,9 @@ def culm(m,R,h,lean,bend,r0=.037,k=6,rings=9,low=.40,twigs=15,size=.66,at=(0,0),
     if stem: a=np.arange(k+1)/k*2*np.pi; grid(m,np.stack([C[:,:1]+np.cos(a)*rad[:,None],C[:,1:2]+np.sin(a)*rad[:,None],np.repeat(C[:,2:],k+1,1)],2),I['bambooculm'],np.stack([np.repeat((a*.05)[None],len(C),0),np.repeat(h*np.maximum(t_,0)[:,None],k+1,1)],2),smooth=True,rnd=R.random())
     for i in range(twigs):
         t=low+(.985-low)*((i+.5)/twigs)**.86; b=(i*2.399963+R.normal()*.5) if az is None else az+R.normal()*.9; o=np.array([np.cos(b),np.sin(b),0]); l=h*.082*(1.32-t)*R.uniform(.65,1.3); p=f(t); q=p+(o*.72+[0,0,.55])*l; e=q+(o*.75-[0,0,.10+.35*R.random()])*l*.8
-        if stem and k>4: rod(m,p,q,.0085,'bambooculm',3); rod(m,q,e,.005,'bambooculm',3)
+        if stem and k>4:
+            rod(m,p,q,.0085,'bambooculm',3)
+            if t<.72: rod(m,q,e,.005,'bambooculm',3)   # too thin to see higher up
         for c,s in(((q*.4+p*.6),.62),(q,.9),((q+e)/2,1.),(e,.95)) if k>4 else((q,1.25),(e,1.35)): leaves(m,R,c+R.normal(size=3)*.08,o+R.normal(size=3)*.45-[0,0,.55],size*s*R.uniform(.8,1.25))
     p=f(1.)
     for _ in range(tip): d=np.array([1.,0,0])*.5+R.normal(size=3)*.5-[0,0,.7]; leaves(m,R,p-[R.uniform(0,.5),0,R.uniform(0,.7)]+R.normal(size=3)*.15,d,size*1.1)
@@ -28,28 +30,47 @@ def culms(S,lite=False):
         R=np.random.default_rng(300+v); m=M(); h=(13.6,12.4,14.6,11.6,13.0,9.6,14.2,13.2)[v]; culm(m,R,h,(.030,.055,.085,.020,.115,.045,.19,.27)[v],(1.5,2.3,2.9,1.1,2.6,1.9,2.4,2.0)[v],(.040,.036,.045,.032,.040,.026,.046,.043)[v],low=(.40,.44,.48,.40,.50,.36,.56,.60)[v]); S.lib[f'bambn{v}']=('m',m)
     for v in range(3): R=np.random.default_rng(360+v); m=M(); culm(m,R,(12.6,11.2,13.4)[v],(.06,.12,.03)[v],(2.8,2.2,3.4)[v],.038,low=.20,twigs=22,size=.72); S.lib[f'bambs{v}']=('m',m)   # leafy from the knee up, where a grove meets the light
     for v in range(4):
-        R=np.random.default_rng(320+v); m=M(); culm(m,R,(13.2,14.2,12.2,11.0)[v],(.03,.06,.015,.08)[v],(1.6,2.4,1.2,2.0)[v],(.040,.042,.036,.031)[v],4,6,.46,11,.82,tip=4); S.lib[f'bambl{v}']=('m',m)
+        R=np.random.default_rng(320+v); m=M(); culm(m,R,(13.2,14.2,12.2,11.0)[v],(.03,.06,.015,.08)[v],(1.6,2.4,1.2,2.0)[v],(.040,.042,.036,.031)[v],3,5,.46,11,.82,tip=4); S.lib[f'bambl{v}']=('m',m)
 def rimclumps(S):
     """the last rows of a grove, which lean out over the open side"""
     for v in range(3):
         R=np.random.default_rng(340+v); m=M()
-        for i in range(7): a=i*2.4+v; q=1.3*((i+.5)/7)**.5; culm(m,R,R.uniform(10.,14.),R.uniform(.10,.28),R.uniform(2.,4.2),.045,3,4,.22,8,1.25,(np.cos(a)*q,np.sin(a)*q),tip=3)
+        for i in range(7): a=i*2.4+v; q=1.3*((i+.5)/7)**.5; culm(m,R,R.uniform(10.,14.),R.uniform(.10,.28),R.uniform(2.,4.2),.045,3,4,.22,6,1.46,(np.cos(a)*q,np.sin(a)*q),tip=3)
         L=I['bambooleaf']; m.uv=[[(x+2.*(i%3>0),y) for x,y in t] if k==L else t for i,(t,k) in enumerate(zip(m.uv,m.mat))]; S.lib[f'bambo{v}']=('m',m)   # most cards carry a tuft of small blades
 def _inside(ring,x,y):
     import cv2; q=np.asarray(ring,np.float32).reshape(-1,1,2); return np.array([cv2.pointPolygonTest(q,(float(a),float(b)),True) for a,b in zip(x,y)])
 def _apart(q,x,y):
     a,b=q[:-1,:2],np.diff(q[:,:2],axis=0); p=np.c_[x,y][:,None]; t=np.clip(((p-a)*b).sum(2)/np.maximum((b*b).sum(1),1e-9),0,1); return np.linalg.norm(a+b*t[:,:,None]-p,axis=2).min(1)
-def grove(ring,z,lanes=(),step=2.7,seed=3,h=1.,tall=(.88,1.12)):
-    """the whole wood from outside. ring: its outline, z: [x, y, height] samples of the ground, lanes: [line, half width] left open"""
+def grove(ring,z,lanes=(),step=2.7,seed=3,h=1.,tall=(.88,1.12),thin=0.,litter=True):
+    """the whole wood from outside. ring: its outline, z: [x, y, height] samples of the ground, lanes: [line, half width] left open, thin: share of the crowns left out well inside, where they overlap, litter: dead leaves over the floor"""
     from bamboohill import crowns
     S=H.Scene(); crowns(S,'bambooleaf',.26); rimclumps(S); R=np.random.default_rng(seed); q=np.asarray(ring,float); z=np.asarray(z,float); x0,y0=q.min(0); x1,y1=q.max(0); X,Y=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step)); X=(X+R.uniform(-.42,.42,X.shape)*step).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step).ravel(); d=_inside(q,X,Y); w=d>.9; X,Y,d=X[w],Y[w],d[w]
     for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
     Z=heights(z,X,Y); wave=sum(a*np.sin(X*np.cos(t)/l*6.28+Y*np.sin(t)/l*6.28+p) for a,l,t,p in((.055,41.,.4,1.),(.06,23.,1.9,2.),(.05,13.,3.1,.5),(.04,9.,.9,4.)))   # the crowns rise and fall
     ox=_inside(q,X-1.,Y)-_inside(q,X+1.,Y); oy=_inside(q,X,Y-1.)-_inside(q,X,Y+1.); rim=_inside(q,X,Y)
     for x,y,c,e,w,a,b,k in zip(X,Y,Z,d,wave,ox,oy,rim):
+        if thin and e>6 and k>6 and R.random()<thin: continue
         s=(R.uniform(*tall)+w)*h*(.92 if e<2 else 1.); hang=k<3.4 and R.random()<.8; S.put(('bambo' if hang else 'bambe' if e<3.4 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=np.arctan2(b,a)+R.normal()*.35 if hang else R.uniform(0,6.28),s=(s,s,s))])
-    duffsheet(S.g('b'),q,z)
+    if litter: duffsheet(S.g('b'),q,z)
     return S
+def pathrow(line,side=1,half=2.1,rows=(.9,1.5,2.3),step=.62,seed=8,gaps=()):
+    """the first rows of a grove along a road: culms close together that lean out over it under heavy crowns. line: middle of the road with heights, side: 1 the wood lies to the left of it"""
+    def make(fine):
+        S=H.Scene(); w=Way(line); R=np.random.default_rng(seed)
+        rimclumps(S)
+        for v in range(6 if fine else 0):
+            r=np.random.default_rng(380+v); m=M(); culm(m,r,(12.4,11.2,13.2,10.4,12.8,11.8)[v],(.16,.24,.12,.30,.20,.08)[v],(2.4,2.9,2.0,3.1,2.6,1.8)[v],(.038,.034,.040,.031,.036,.037)[v],4,6,(.30,.26,.36,.22,.33,.28)[v],15,.98,tip=5); L=I['bambooleaf']; n=0; uv=[]
+            for t,k in zip(m.uv,m.mat): n+=k==L; uv.append([(x+2.*(n%3>0),y) for x,y in t] if k==L else t)
+            m.uv=uv; S.lib[f'bambr{v}']=('m',m)
+        for j,o in enumerate(rows if fine else rows[1:2]):
+            d=step*(1,1.15,1.35)[j] if fine else 2.7
+            for u in np.arange(.3+j*.2,w.L,d):
+                u=min(w.L,u+R.normal()*d*.25)
+                if any(a<u<b for a,b in gaps): continue
+                p=w.at(u,side*(half+o+R.normal()*.14)); e=w.at(u,0.)-p; k=R.uniform(.84,1.12); S.put(f'bambr{R.integers(6)}' if fine else f'bambo{R.integers(3)}',[T((p[0],p[1],p[2]-.08),rz=np.arctan2(e[1],e[0])+R.normal()*.42,s=(k,k,k))])
+        for u in np.arange(.8,w.L,1.7) if fine else (): p=w.at(u,side*(half+4.+R.normal()*.3)); k=R.uniform(.8,1.); S.put(f'bambo{R.integers(3)}',[T((p[0],p[1],p[2]-.08),rz=R.uniform(0,6.28),s=(k,k,k))])   # closes the view into the wood
+        return S
+    return make(False),make(True),[]
 def duffsheet(g,q,z,step=7.,up=.05):
     """dead leaves over the whole floor of the wood"""
     x0,y0=q.min(0)-step; x1,y1=q.max(0)+step; X,Y=np.meshgrid(np.arange(x0,x1+step,step),np.arange(y0,y1+step,step)); d=_inside(q,X.ravel(),Y.ravel()).reshape(X.shape); Z=heights(z,X.ravel(),Y.ravel()).reshape(X.shape)+up
@@ -68,7 +89,7 @@ def duffbed(g,w,u0,u1,half,deep,lite,ring=None):
             for j in range(6): v=min(o[j],lim+.25*j); P[i,j]=w.at(u,s*v,h[j]); V[i,j]=(0,k[j] if o[j]<=lim else .25)
         grid(g,P,I['bamboolitter'],V,smooth=True,flip=s>0)
     if not lite: V=np.linspace(-half-.1,half+.1,7); P=np.array([[w.at(u,v,.056+.05*(1-(v/half)**2)) for v in V] for u in U]); grid(g,P,I['bamboolitter'],np.stack([np.zeros((len(U),7)),np.repeat((.16+.26*(np.abs(V)/half)**3)[None],len(U),0)],2),smooth=True,flip=True)
-def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None): return grove(ring,z,lanes,step,seed,h),None,([pt('bamboogrove',*name)] if name else [])
+def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None,**kw): return grove(ring,z,lanes,step,seed,h,**kw),None,([pt('bamboogrove',*name)] if name else [])
 def fenceunit(m,R):
     """half a metre of the fence: two slanted poles that cross near the top, a pair of rails lying in the fork, a rail below, twine at the crossing"""
     for s in(-1,1): a,b=np.array([-.30*s,.018*s,-.03]),np.array([.15*s,.018*s,.66+R.uniform(-.03,.04)]); pole(m,a,b,.021,R)
@@ -113,7 +134,7 @@ def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),av
     for s in(1,-1):
         for v in rows:
             for u in np.arange(u0+st*.5,u1,st): P.append((u+R.uniform(-.46,.46)*st,s*(v+R.uniform(-.42,.42)*st),v))
-    P=np.array(P); P=P[lite or R.random(len(P))<np.interp(P[:,2],[half,half+1.5,half+4.5,deep],[.80,.86,.74,.52])] if not lite else P; C=np.array([w.at(u,v) for u,v,_ in P]); d=_apart(q,C[:,0],C[:,1]); k=d>half+(1.5 if lite else .52)
+    P=np.array(P); P=P[lite or R.random(len(P))<np.interp(P[:,2],[half,half+1.5,half+4.5,deep],[.80,.86,.68,.44])] if not lite else P; C=np.array([w.at(u,v) for u,v,_ in P]); d=_apart(q,C[:,0],C[:,1]); k=d>half+(1.5 if lite else .52)
     if ring is not None: k&=_inside(ring,C[:,0],C[:,1])>(.9 if lite else .3)
     for l,a in avoid: k&=_apart(np.asarray(l,float),C[:,0],C[:,1])>a
     rim=_inside(ring,C[:,0],C[:,1])[k] if ring is not None else np.full(k.sum(),99.); out=lambda c:np.array([_inside(ring,[c[0]-1,c[0]+1],[c[1],c[1]])@[1,-1],_inside(ring,[c[0],c[0]],[c[1]-1,c[1]+1])@[1,-1]])
@@ -130,10 +151,10 @@ def mumlib(S,lite):
     """a metre of a mounded row of chrysanthemums: a dark leafy mound all but hidden by small flowers"""
     for c in 'y':
         for v in range(1 if lite else 3):
-            R=np.random.default_rng(400+v+ord(c)); m=M(); n=26 if lite else 84
+            R=np.random.default_rng(400+v+ord(c)); m=M(); n=14 if lite else 84
             a=np.linspace(0,np.pi,7); P=np.array([[(x,np.cos(t)*.50,.05+np.sin(t)**.8*.50) for t in a] for x in(-.56,0,.56)]); grid(m,P,I['duff'],smooth=True,rnd=.2)
             for i in range(n):
-                t=R.uniform(.05,.95)*np.pi; x=R.uniform(-.56,.56); k=1+.07*np.sin(x*9+v*2)+R.normal()*.045; o=np.array([0,np.cos(t),np.sin(t)]); p=np.array([x,np.cos(t)*.56*k,.03+np.sin(t)**.8*.56*k]); d=unit(o+R.normal(size=3)*.35); u=unit(np.cross(d,(1.,.3,.2))); w=np.cross(d,u); s=(.25 if lite else .16)*R.uniform(.8,1.2); m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['mumbloom'],R.random())
+                t=R.uniform(.05,.95)*np.pi; x=R.uniform(-.56,.56); k=1+.07*np.sin(x*9+v*2)+R.normal()*.045; o=np.array([0,np.cos(t),np.sin(t)]); p=np.array([x,np.cos(t)*.56*k,.03+np.sin(t)**.8*.56*k]); d=unit(o+R.normal(size=3)*.35); u=unit(np.cross(d,(1.,.3,.2))); w=np.cross(d,u); s=(.34 if lite else .16)*R.uniform(.8,1.2); m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['mumbloom'],R.random())
                 if i%2==0: p=p-o*.035; s*=1.25; m.add([p-u*s-w*s,p+u*s-w*s,p+u*s+w*s,p-u*s+w*s],[[0,1,2,3]],[[(4,0),(5,0),(5,1),(4,1)]],I['mumbloom'],R.random())
             S.lib[f'mum{c}{v}']=('m',m)
 def mums(rows,lite=False,seed=4):
@@ -233,4 +254,4 @@ def intaketower():
     for x in np.arange(-17.,-8.,2.7): [box(g,(x,s*1.4,10.1),(.16,.16,2.9),0,I[W]) for s in(-1,1)]
     [box(g,(-12.9,s*1.4,11.1),(11.,.12,.16),0,I['metal']) for s in(-1,1)]
     return S,None,[pt('lookout',0,-6.,17.)]
-MAKE=dict(bamboogrove=grove_,bamboolane=lane_,mumfield=mums_,poppyfield=poppies_,streamstones=steps,bikeway=bikeway,fenceline=fenceline,groundsheet=groundsheet,riverpavilion=riverpavilion,signarch=signarch,intaketower=intaketower)
+MAKE=dict(pathrow=pathrow,bamboogrove=grove_,bamboolane=lane_,mumfield=mums_,poppyfield=poppies_,streamstones=steps,bikeway=bikeway,fenceline=fenceline,groundsheet=groundsheet,riverpavilion=riverpavilion,signarch=signarch,intaketower=intaketower)

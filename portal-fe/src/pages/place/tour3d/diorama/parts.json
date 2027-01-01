@@ -456,5 +456,10 @@
   "leafpod": ["잎 모양 조형물", "", "Leaf Sculpture", "잔디밭에 세운 짙은 색 철망 조형물입니다. 잎을 세워 놓은 모양입니다.", "A dark steel-mesh sculpture on the grass, shaped like a leaf standing on end."],
   "waveroof": ["물결 지붕", "", "Wave Roof", "송도컨벤시아의 지붕입니다. 둥근 지붕이 파도처럼 이어집니다.", "The roof of Songdo ConvensiA, where rounded roofs follow one another like waves."],
   "onsil": ["사계절전시온실", "四季節展示溫室", "Four Seasons Greenhouse", "유리 온실 세 채가 붓꽃 꽃잎처럼 둥근 홀을 둘러쌉니다. 지중해온실, 열대온실, 특별전시온실로 나뉩니다.", "Three glasshouses stand round a hall like the petals of an iris. They hold the Mediterranean, tropical and special exhibition houses."],
-  "bangmun": ["방문자센터", "", "Visitor Center", "초승달처럼 휜 건물 위로 짙은 금속 지붕 두 장이 만납니다.", "Two dark metal roofs meet over a building bent like a crescent."]
+  "bangmun": ["방문자센터", "", "Visitor Center", "초승달처럼 휜 건물 위로 짙은 금속 지붕 두 장이 만납니다.", "Two dark metal roofs meet over a building bent like a crescent."],
+  "zelkovabark": ["느티나무 줄기", "", "Zelkova Trunk", "여러 줄기가 밑동에서 갈라져 자랍니다. 보호수 안내판에는 나이 400년, 높이 26 m로 적혀 있습니다.", "Several stems rise from one base. The notice on the rope gives an age of 400 years and a height of 26 m."],
+  "zelkovacrown": ["느티나무 잎", "", "Zelkova Crown", "여름에는 짙은 초록이고 가을에는 주황과 갈색으로 물듭니다.", "Deep green in summer, turning orange and brown in autumn."],
+  "ferrysail": ["황포돛", "黃布帆", "Hemp Sail", "누런 천에 가로 활대를 여러 개 대어 펼친 돛입니다.", "A sail of tawny cloth held open by a ladder of battens."],
+  "pictureframe": ["액자 포토존", "", "Picture Frame", "나무로 짠 큰 액자입니다. 액자 안에 강과 느티나무가 들어옵니다.", "A large timber frame. The river and the old zelkova fall inside it."],
+  "ferrystone": ["나루터 표지석", "", "Ferry Landing Stone", "‘두물머리나루터’라고 새긴 화강암 기둥입니다.", "A granite post carved with the name of the old Dumulmeori ferry landing."]
 }
