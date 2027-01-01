@@ -133,3 +133,20 @@ test('the workflows still provide what the gate reads', () => {
   assert.ok(at('scripts/ci/publish-base.sh') < at('- name: Classify first public game declarations'));
   assert.equal(images.split('steps.base.outputs.sha || github.event.before').length - 1, 2);
 });
+
+test('the previous portal-fe tag is the one deployed now, without the quotes YAML puts on number-like commits', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/images.yml'), 'utf8');
+  const read = workflow.match(/^ *git fetch --quiet origin main\n *PREV_TAG=\$\(.+\)$/m)?.[0];
+  assert.ok(read, 'images.yml 에서 직전 태그를 읽는 줄을 찾지 못했다');
+  const manifest = 'k8s/overlays/oci-arm/kustomization.yaml';
+  const entry = (name, tag) => `  - name: commerce/${name}\n    newName: r/${name}\n    newTag: ${tag}\n`;
+  const images = (tag) => `images:\n${entry('place', '"1111111"')}${entry('portal-fe', tag)}${entry('search', '2222222')}`;
+  for (const [written, tag] of [['5a1f215', '5a1f215'], ['"5435760"', '5435760'], ['"48079e9"', '48079e9']]) {
+    const { dir, git, commit } = repo();
+    const pushed = commit(images('0ld0ld0'), manifest);
+    commit(images(written), manifest); // 이 커밋이 올라온 뒤 앞 배포가 태그를 올렸다
+    git('checkout', '-q', '--detach', pushed);
+    git('remote', 'add', 'origin', dir);
+    assert.equal(execFileSync('bash', ['-euo', 'pipefail', '-c', `${read}\necho "$PREV_TAG"`], { cwd: dir, encoding: 'utf8' }).trim(), tag);
+  }
+});

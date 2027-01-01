@@ -6,7 +6,7 @@ vi.mock('../../../hooks/useHeritageSurface', () => ({ useHeritageSurface: () => 
 vi.mock('../../../seo/useSeo', () => ({ useSeo: () => undefined }));
 vi.mock('../../../components/GNB', () => ({ default: () => null }));
 const data: DrillData = {
-  root: 'root', updated: '2026-12-26', sourceHash: 'fixture', gitSha: 'dev',
+  root: 'root', updated: '2026-12-26', sourceHash: 'fixture',
   concepts: Object.fromEntries([['root', '검색 분야'], ['parent', '색인'], ['leaf', '역색인'], ['sibling', '문서 저장']].map(([id, name]) => [id, { name, kind: 'concept', description: `${name} 설명` }])),
   diagrams: { root: { nodes: [{ id: 'parent' }], edges: [], related: [] }, parent: { nodes: [], edges: [], related: ['leaf', 'sibling'] } },
 };

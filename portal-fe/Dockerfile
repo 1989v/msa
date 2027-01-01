@@ -39,10 +39,14 @@ ENV VITE_API_URL=""
 # 프리렌더는 공개 게임 API 를 읽어 SEO 정적 페이지를 찍는다 — 실패해도 빌드는 통과한다.
 #
 # 렌더는 tsc 보다 먼저 — 생성물(src/pages/tech/generated/)은 커밋하지 않아 없으면 tsc 가 TS2307 로 선다.
-# GIT_SHA 는 렌더가 빌드 커밋으로 찍고 아래 lib 지문도 쓴다. ARG 는 선언 이후 줄에만 보여 여기서 선언한다.
-ARG GIT_SHA="dev"
 # 빌드 매니페스트(dist/.vite)는 프리렌더가 청크 이름을 읽는 데만 쓴다 — 서빙물에 남기지 않는다.
-RUN node scripts/render-content.mjs && npx tsc -b --force && npx vite build --base / && node scripts/check-support-bundle.mjs && node scripts/spa-routes.mjs && node scripts/prerender-seo.mjs && rm -rf dist/.vite
+RUN node scripts/render-content.mjs && npx tsc -b --force && npx vite build --base / && node scripts/check-support-bundle.mjs
+# 빌드 커밋은 화면 코드를 다 만든 뒤에 선언한다 — ARG 는 선언 이후 줄에만 보인다. 코드에 들어가면 안 고친 파일까지
+# 배포마다 이름이 바뀐다(ADR-0122). 프리렌더가 index.html 을 틀로 쓰므로 그 앞에서 찍는다.
+ARG GIT_SHA="dev"
+RUN sed -i "s#\(<meta name=\"build-commit\" content=\"\)dev\"#\1${GIT_SHA}\"#" dist/index.html \
+ && grep -q "<meta name=\"build-commit\" content=\"${GIT_SHA}\"" dist/index.html \
+ && node scripts/spa-routes.mjs && node scripts/prerender-seo.mjs && rm -rf dist/.vite
 # 게임 JS minify — 서빙물에서 원문 가독성 제거 (소스맵 미발행). 인라인 스크립트 HTML 게임은
 # 55종 일괄 회귀 위험 대비 이득이 작아 제외 — 수익 티어(다중 파일) 게임과 공용 lib 만.
 # Unity 산출물(Build/)은 제외한다 — 엔진이 낸 코드라 이미 최소화돼 있고, 5MB 짜리를

@@ -49,7 +49,7 @@ const FIXTURE = [
   '',
 ].join('\n');
 
-const render = (md: string) => renderContent(md, { idPrefix: 'ts-', gitSha: 'test' });
+const render = (md: string) => renderContent(md, { idPrefix: 'ts-' });
 
 const svgs = (html: string) => html.match(/<svg\b[\s\S]*?<\/svg>/g) ?? [];
 const ids = (html: string) => [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
