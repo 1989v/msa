@@ -72,7 +72,7 @@ def flat(bay,creeks=(),cell=17.,seed=2,R=1100.):
         for o in (-5.,0.,5.,16.):
             b=bay.W.buffer(o) if o else bay.W; l=b.boundary.intersection(P.buffer(-.5))
             for k in getattr(l,'geoms',[l]):
-                if k.geom_type=='LineString' and k.length>c: lines.append(np.array([k.interpolate(u).coords[0] for u in np.arange(0,k.length,12. if c<50 else 45.)]))
+                if k.geom_type=='LineString' and k.length>c: lines.append(np.array([k.interpolate(u).coords[0] for u in np.arange(0,k.length,(5. if not o else 12.) if c<50 else 45.)]))
         rim=[even(q,c*1.2) for q in rings(P)]; I_=dots(P,c,seed,c*.4); d=bay.bank(I_[:,0],I_[:,1]); I_=I_[(np.abs(d)>7)&(np.abs(d-16)>5)]; V,t=mesh2(P.buffer(.5),I_,rim+lines); d=bay.bank(V[:,0],V[:,1]); z=bay.at(V[:,0],V[:,1]); z[np.abs(d)<.6]=WATER-.01; drape(g,V,t,z,'tidemud',np.c_[np.clip(d,-20,120),np.zeros(len(V))])
     C,N=bay.C,bay.N; P=np.stack([np.c_[C[:,:2]+N*(C[:,2:]+6)*k,np.full(len(C),WATER)] for k in(-1,-.5,0,.5,1)],1); grid(g,P,I['siltwater'],np.stack([np.repeat((np.arange(len(C))*.14)[:,None],5,1),np.repeat(np.linspace(-1,1,5)[None],len(C),0)],2),smooth=True)
     for i,(w,*l) in enumerate(creeks):
@@ -91,14 +91,14 @@ def bed(S,bay,P,seed,seams=(),cell=10.,tall=TALL,paths=(),skirt=1.,walks=None):
         R0=[even(q,5.) for q in rings(p)]; R1=rings(p.buffer(-1.3).simplify(.05)); R1=[even(q,5.) for q in R1 if len(q)>3]; sm=[]
         for l in seams:
             a=LineString(l)
-            for o,dz in((-1.9,0.),(0.,1.),(1.9,0.)):
+            for o,dz in((-2.5,0.),(0.,1.),(2.5,0.)):
                 b=(a if not o else a.parallel_offset(abs(o),'left' if o>0 else 'right')).intersection(p.buffer(-1.))
                 for k in getattr(b,'geoms',[b]):
                     if k.geom_type=='LineString' and k.length>6: sm.append((np.array([k.interpolate(u).coords[0] for u in np.arange(0,k.length,5.)]),dz))
         I_=dots(p,cell,seed,3.); V,t=mesh2(p,I_,R0+R1+[q for q,_ in sm]); e=bay.sh.distance(p.boundary,bay.sh.points(V)); z0=np.maximum(bay.at(V[:,0],V[:,1]),MUD-.25); top=tall*(1+waves(V[:,0],V[:,1],seed+3,(46,19,90),(.045,.05,.05)))*np.clip(.80+e/1.3*.20,.8,1.)
         if walks is not None: top*=np.clip(.34+bay.sh.distance(walks,bay.sh.points(V))/18*.66,.34,1.)   # clumps stand over it there
         for q,dz in sm:
-            if dz: d=np.sqrt(((V[:,None]-q[None])**2).sum(2)).min(1) if len(V)*len(q)<4e7 else np.array([np.hypot(*(q-v).T).min() for v in V]); top=np.where(d<.4,top*.34,top)
+            if dz: d=np.sqrt(((V[:,None]-q[None])**2).sum(2)).min(1) if len(V)*len(q)<4e7 else np.array([np.hypot(*(q-v).T).min() for v in V]); top=np.where(d<.4,top*.14,top)
         drape(g,V,t,z0+top,'reedtop',np.c_[np.clip(e,0,120),np.zeros(len(V))])
         for q in R0:
             q=np.r_[q,q[:1]]; d=np.gradient(q,axis=0); n=np.c_[d[:,1],-d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; n*=-1 if bay.sh.contains_xy(p,*(q+n*.4).T).mean()>.5 else 1; zb=np.maximum(bay.at(*q.T),MUD-.25); k=np.argmin(np.hypot(V[:,0][:,None]-q[None,:,0],V[:,1][:,None]-q[None,:,1]),0) if len(V)*len(q)<4e7 else np.array([np.hypot(*(V-v).T).argmin() for v in q]); zt=zb+top[k]; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]%120; L=np.cumsum(np.r_[0,np.linalg.norm(np.diff(q,axis=0),axis=1)]); W=np.stack([np.c_[q+n*.35*skirt,zb-.35],np.c_[q+n*.55*skirt,zb+(zt-zb)*.55],np.c_[q,zt]]); uv=np.stack([np.c_[L%64-32+0*L,np.full(len(q),v)] for v in(0.,.55,1.)]); j=np.nonzero(np.diff(L%64)<0)[0]; uv[:,j+1,0]=np.where(uv[:,j+1,0]<uv[:,j,0],uv[:,j+1,0],uv[:,j+1,0]); flip=bool(np.cross(np.r_[d[0],0],[0,0,1.])@np.r_[n[0],0]<0)
@@ -108,7 +108,8 @@ def cards(name,S,n,w,h,seed,rows=False,lean=(.06,.22)):
     """a clump of reeds on a few upright sheets: stalks, leaves and plumes are drawn by the surface. u runs in metres, v from root to tip"""
     r=np.random.default_rng(seed); m=M()
     for i in range(n):
-        a=(i+r.uniform(-.2,.2))/n*(np.pi if not rows else 0)+(r.uniform(-.25,.25) if rows else 0); d=np.array([np.cos(a),np.sin(a),0]); s=np.array([-d[1],d[0],0])*r.choice((-1,1)); c=s*(r.uniform(-.35,.35) if not rows else (i-(n-1)/2)*1.15)+d*r.uniform(-.25,.25); u=r.uniform(0,80); f=np.array([-.5,0,.5]); k=h*r.uniform(.90,1.10); q=s*r.uniform(*lean)
+        a=(i+r.uniform(-.2,.2))/n*(np.pi if not rows else 0)+(r.uniform(-.25,.25) if rows else 0); d=np.array([np.cos(a),np.sin(a),0]); s=np.array([-d[1],d[0],0])*r.choice((-1,1)); c=s*(r.uniform(-.35,.35) if not rows else (i-(n-1)/2)*1.15)+d*r.uniform(-.25,.25); u=8.*r.integers(0,11)+(2.4 if w>2.5 else 0.)+w/2; f=np.array([-.5,0,.5]); k=h*r.uniform(.90,1.10); q=s*r.uniform(*lean)
+        # from the remainder of u by eight the surface reads how near the side of a sheet is, and frays it there
         P=np.stack([c+d*w*f[:,None]+[0,0,-.10],c+d*w*f[:,None]+q*.25+[0,0,k*.5],c+d*w*f[:,None]+q+[0,0,k]]); grid(m,P,I['reedcard'],uv=np.array([[(u+w*g,v) for g in f] for v in(0.,.5,1.)]),smooth=False,rnd=float(r.uniform(.1,.9)))
     S.lib[name]=('m',m)
 def stalks(S,lite=False):
@@ -141,7 +142,7 @@ def clumps(S,bay,P,walks,rims=(),near=(3.0,17.,2.1),far=(17.,70.,7.5),seed=7):
     for i,p in enumerate(rims):
         for l in rings(p):
             q=even(l,1.6); d=np.roll(q,-1,0)-np.roll(q,1,0); u=np.c_[-d[:,1],d[:,0]]/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]; r=np.random.default_rng(seed+90+i); u*=1 if bay.sh.contains_xy(p,*(q+u*.5).T).mean()>.5 else -1
-            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-.75,.7,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); v=r.integers(0,2,len(q)); [S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q[v==j],Z[v==j],a[v==j],s[v==j])]) for j,nm in enumerate(('leafreed0','leafreed1'))]
+            k=(bay.sh.distance(W,bay.sh.points(q))>5.)&(np.abs(q).max(1)<1090); q,d,u=q[k],d[k],u[k]; q=q+u*r.uniform(-1.05,.15,len(q))[:,None]; Z=np.maximum(bay.at(*q.T),MUD-.25); a=np.round((np.arctan2(d[:,1],d[:,0])+r.normal(size=len(q))*.3)*12/np.pi)*np.pi/12; s=.80+r.integers(0,5,len(q))*.05; n+=len(q); v=r.integers(0,2,len(q)); [S.put(nm,[T((x,y,z),rz=t,s=(1,1,h)) for (x,y),z,t,h in zip(q[v==j],Z[v==j],a[v==j],s[v==j])]) for j,nm in enumerate(('leafreed0','leafreed1'))]
     return n
 def litter(S,bay,l,wide=5.2):
     """dark floor of dead stalks under the reeds beside a walk, rising to meet the bed"""
