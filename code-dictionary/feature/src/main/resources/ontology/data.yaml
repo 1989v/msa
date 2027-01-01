@@ -1495,7 +1495,7 @@ concepts:
     description: "데이터를 SQL 문장 · CSV 로 뽑아 둔다(mysqldump). 버전 간 이동과 부분 복원이 쉽지만 크기가 크면 백업과 복원이 느리다. 한 트랜잭션 스냅샷으로 떠야 테이블 사이가 맞는다"
     synonyms: ["logical backup", "mysqldump", "--single-transaction"]
     code:
-      - { path: k8s/base/db-backup/cronjob-mysql.yaml, symbol: "--all-databases --single-transaction", note: "매일 03:00 UTC 전체 덤프" }
+      - { path: k8s/base/db-backup/cronjob-mysql.yaml, symbol: 'dump "$target" --all-databases', note: "매일 03:00 UTC 전체 덤프" }
     uses: [data-consistent-read]
     mitigates: [data-data-loss]
   - id: data-physical-backup

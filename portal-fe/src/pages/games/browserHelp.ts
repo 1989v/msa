@@ -9,15 +9,18 @@ export function chromeIntent(href: string): string | null {
 }
 export type FullscreenTarget = { requestFullscreen?: () => Promise<void> };
 export type OrientationControl = { lock?: (orientation: 'landscape' | 'portrait') => Promise<void>; unlock?: () => void };
+/** 돌려서 쓰는 기기인가 — PC 는 화면을 돌릴 일이 없어 방향을 잠그지도, 회전 안내를 띄우지도 않는다 */
+const rotatable = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
+/** 플레이어가 할 일이 남았을 때만 안내 문구를 준다. 뜻대로 됐으면 빈 문자열이다 */
 export function enterGameFullscreen(target: FullscreenTarget, orientation: string | null | undefined, control: OrientationControl | undefined): Promise<string> {
   if (!target.requestFullscreen) return Promise.resolve('이 브라우저는 전체화면을 지원하지 않습니다. 기기를 돌리고 자동 회전 설정을 확인하세요. 카카오에서는 메뉴로 외부 브라우저를 열어 주세요.');
   // Invoke synchronously inside the click, before any promise or session request.
   try {
     return target.requestFullscreen().then(async () => {
       const direction = orientation === 'LANDSCAPE' ? 'landscape' : orientation === 'PORTRAIT' ? 'portrait' : null;
-      if (!direction) return '전체화면으로 전환했습니다. 화면 방향은 기기 회전 설정을 따릅니다.';
+      if (!rotatable() || !direction) return '';
       if (!control?.lock) return '전체화면으로 전환했지만 방향 잠금은 지원되지 않습니다. 기기를 돌리고 자동 회전을 확인하세요.';
-      try { await control.lock(direction); return `전체화면으로 바꾸고 화면을 ${direction === 'landscape' ? '가로' : '세로'}로 고정했습니다.`; }
+      try { await control.lock(direction); return ''; }
       catch { return '전체화면으로 전환했지만 방향 잠금이 거부되었습니다. 기기를 돌리고 자동 회전을 확인하세요.'; }
     }, () => '전체화면 요청이 거부되었습니다. 현재 플레이 화면은 유지됩니다. 기기 회전·자동 회전 설정이나 외부 브라우저를 이용하세요.');
   } catch { return Promise.resolve('전체화면 요청을 실행하지 못했습니다. 기기 회전·자동 회전 설정이나 외부 브라우저를 이용하세요.'); }

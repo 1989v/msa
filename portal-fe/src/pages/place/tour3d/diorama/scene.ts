@@ -93,7 +93,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       }
       const object = packObject(pack, mesh, surface.material);
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
-      object.castShadow = !backdrop && !/^(leaf|falls)/.test(mesh.name);
+      object.castShadow = !backdrop && !/^(leaf|falls|clear)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
       object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';

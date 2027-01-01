@@ -1,7 +1,16 @@
 # MySQL 논리 백업
 
 `db-backup-mysql` CronJob 이 매일 03:00 UTC(12:00 KST)에 전 스키마를 덤프해
-`db-backup` PVC 에 gzip 으로 남긴다. 보관 7일.
+`db-backup` PVC 에 zstd 로 남긴다. 보관 7일. **복구에는 파일 둘이 필요하다.**
+
+| 파일 | 담는 것 | 새로 뜨는 때 |
+|---|---|---|
+| `mysql-<시각>.sql.zst` | 아래 표 하나를 뺀 전부 | 매일 |
+| `mysql-embedding-<체크섬>.sql.zst` | `place_db.attraction_embedding` | 내용이 바뀔 때만 |
+
+임베딩은 거의 바뀌지 않는데 압축되지 않아 한 파일에 담으면 덤프의 절반을 차지한다. 원본이 이 DB 뿐이고
+다시 만들려면 `tools/embed` 를 손으로 돌려야 해서 백업에서 빼지는 않는다. 파일 이름의 체크섬은
+`CHECKSUM TABLE` 값이다. 지금 운영의 값과 같은 파일이 최신이다.
 
 ## 무엇을 막고 무엇을 못 막나
 
@@ -69,8 +78,8 @@ oci os object-lifecycle-policy get --bucket-name msa-db-backup --region ap-chunc
 **무료 한도는 10 GiB·월이고 이미지 저장소(OCIR)와 합산이다** — 둘이 같은 품목(`B91628`)으로
 청구된다. 규칙이 없으면 덤프가 하루 한 개씩 쌓여 이 한도를 넘기고 저장 용량으로 과금된다.
 이미지 쪽은 CI 정리 단계가 태그된 저장량이 7 GiB 를 넘으면 잡을 실패시키고, 일일 감사가 회수 대기분까지
-더해 8.8 GiB 를 넘는지 본다(ADR-0122). 8.8 은 이 버킷 몫 약 1.1 GiB 와 여유 0.1 을 뺀 값이다. 버킷 쪽은 CI 가 볼 수 없다. 버킷 크기는
-「남는 덤프 수 × 덤프 하나의 크기」이고 규칙이 묶는 것은 앞의 항뿐이니(2일이면 최대 3개), 덤프가
+더해 8.8 GiB 를 넘는지 본다(ADR-0122). 버킷 몫은 약 0.65 GiB(덤프 셋 · 임베딩 한 벌 · 시장 지도)다. 버킷 쪽은 CI 가 볼 수 없다. 버킷 크기는
+「남는 덤프 수 × 덤프 하나의 크기 + 임베딩」이고 규칙이 묶는 것은 덤프 수뿐이니(2일이면 최대 3개), 덤프가
 커지면 이 규칙의 일수와 예산을 함께 다시 본다 — 둘의 합이 10 GiB 아래여야 한다.
 
 ### 복구 시
@@ -82,13 +91,13 @@ oci os object-lifecycle-policy get --bucket-name msa-db-backup --region ap-chunc
 
 ```bash
 kubectl -n commerce get cronjob db-backup-mysql
-kubectl -n commerce logs -l app.kubernetes.io/name=db-backup --tail=20
+kubectl -n commerce logs -l app.kubernetes.io/name=db-backup --tail=40
 ```
 
-마지막 두 줄이 `backup ok <파일명> <바이트>` + `upload ok <파일명> md5=<값>` 이면
-로컬 덤프와 오프노드 사본이 둘 다 끝났다는 뜻이다. `upload ok` 가 없으면 Job 이 실패한다.
-Job 이 성공했는데 파일이 잘려 있는 경우를 막으려고, gzip 무결성과 mysqldump 완료 표식
-(`-- Dump completed`)을 둘 다 확인한 뒤에만 성공으로 끝난다.
+`upload ok <파일명> md5=<값>` 이 덤프와 임베딩으로 두 줄 나오면 로컬 파일과 오프노드 사본이 모두
+끝났다는 뜻이다. 하나라도 없으면 Job 이 실패한다. 임베딩이 그대로인 날에는 `backup ok` 가 한 줄뿐이다.
+Job 이 성공했는데 파일이 잘려 있는 경우를 막으려고, 끝까지 풀어 보고 mysqldump 완료 표식
+(`-- Dump completed`)을 확인한 파일에만 이름을 준다. 검사 전 파일은 `.partial` 로 끝난다.
 
 ## 즉시 1회 실행
 
@@ -97,6 +106,10 @@ kubectl -n commerce create job --from=cronjob/db-backup-mysql db-backup-manual
 ```
 
 ## 복구
+
+> **`zstd` 는 심볼릭 링크를 건너뛴다.** `zstd -dc mysql-latest.sql.zst` 는 아무것도 풀지 않는다.
+> 아래처럼 `<` 로 넣거나 실제 파일 이름을 준다. 확장자가 `.sql.gz` 인 옛 덤프는 `gzip -dc` 로 풀고,
+> 임베딩까지 한 파일에 들어 있다.
 
 전체 복구는 되돌릴 수 없다. **먼저 지금 상태를 한 번 더 덤프**하고 시작한다.
 
@@ -113,10 +126,15 @@ kubectl -n commerce run bk --rm -it --restart=Never --image=busybox:1.36 \
   "volumes":[{"name":"b","persistentVolumeClaim":{"claimName":"db-backup"}}]}}'
 
 # 2. 한 스키마만 복구 — 전체 복구보다 이쪽이 대부분의 상황에 맞는다
-gzip -dc mysql-latest.sql.gz \
+zstd -dc < mysql-latest.sql.zst \
   | kubectl -n commerce exec -i mysql-0 -- sh -c \
       'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --user=root --default-character-set=utf8mb4 \
          --one-database <스키마명>'
+
+# 3. place_db 나 전체를 되살릴 때는 임베딩도 넣는다. 덤프에는 이 표의 구조도 없다
+zstd -dc < mysql-embedding-<체크섬>.sql.zst \
+  | kubectl -n commerce exec -i mysql-0 -- sh -c \
+      'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --user=root --default-character-set=utf8mb4 place_db'
 ```
 
 덤프에는 `mysql` 스키마(계정·권한)도 들어 있다. 계정까지 되돌릴 의도가 아니라면
