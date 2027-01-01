@@ -142,7 +142,11 @@ class Cover:
                             w=from_bounds(max(b,lo[m].min()-.001),max(a,la[m].min()-.001),min(b+3,lo[m].max()+.001),min(a+3,la[m].max()+.001),t.transform).round_offsets().round_lengths(); x=t.read(1,window=w,boundless=True,fill_value=80); q=t.window_transform(w); c=((lo[m]-q.c)/q.a).astype(int).clip(0,x.shape[1]-1); r=((la[m]-q.f)/q.e).astype(int).clip(0,x.shape[0]-1); out[m]=x[r,c]
                     except rasterio.errors.RasterioIOError as e: print('no land cover tile',a,b,str(e)[:80])
             np.save(f,out)
-        c=np.load(f); s.c=c; s.p={k:gaussian_filter(np.isin(c,v).astype(np.float32),1.1) for k,v in dict(tree=(10,20,95),built=(50,),water=(80,),bare=(60,70,100),crop=(40,),grass=(30,90)).items()}
+        s.c=np.load(f); s.share()
+    def share(s): s.p={k:gaussian_filter(np.isin(s.c,v).astype(np.float32),1.1) for k,v in dict(tree=(10,20,95),built=(50,),water=(80,),bare=(60,70,100),crop=(40,),grass=(30,90)).items()}
+    def flood(s,rings):
+        """open water inside the rings: a narrow mole counts as grass in cells this coarse"""
+        m=np.zeros((s.n,s.n),np.uint8); [cv2.fillPoly(m,[np.round((np.array(q,float)[:,::-1]+FAR)*s.n/(2*FAR)-.5).astype(np.int32)],1) for q in rings]; s.c[m>0]=80; s.share()
     def at(s,k,x,y): f=s.n/(2*FAR); x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); return map_coordinates(s.p[k],[((x+FAR)*f-.5).ravel(),((y+FAR)*f-.5).ravel()],order=1,mode='nearest').reshape(x.shape)
 def sea_level(s,rel):
     """whether the open water round here lies at sea level"""
@@ -280,7 +284,7 @@ def prism(occ,q,z0,z1):
     """plain body that only casts shade in the light bake"""
     n=len(q); m=occ.g('city'); m.add(np.r_[np.c_[q,np.full(n,z0)],np.c_[q,np.full(n,z1)]],[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],None,I['concrete'],.5); t,_=tri(q); m.add(np.c_[q,np.full(n,z1)],[[int(i) for i in x] for x in t],None,I['concrete'],.5)
 def trees_lib(S,bamboo=False):
-    """four species, each as a light version and a close-up version ('tree0' / 'tree0h')"""
+    """five species, each as a light version and a close-up version ('tree0' / 'tree0h')"""
     for v,(Hh,mat,tr,sp) in enumerate(((9.5,'leaf',.30,.34),(12.5,'leaf',.30,.30),(6.8,'leaf',.26,.40),(12,'leaf2',.52,.24))):
         for hi in(0,1):
             r=np.random.default_rng(40+v); m=M(); lathe(m,[(.026*Hh,0),(.018*Hh,.10*Hh),(.014*Hh,Hh*.45),(.006*Hh,Hh*.86)],7 if hi else 4,I['bark'],cap=False); L=[]; n=(15 if v<3 else 11)
@@ -291,6 +295,7 @@ def trees_lib(S,bamboo=False):
                 k=22 if hi else 5; q=r.normal(size=(k,3)); q/=np.linalg.norm(q,axis=1)[:,None]
                 for d in q*[1,1,fl]: c=np.array([x,y,z])+d*s*(.72 if hi else .45); nn=d+r.normal(size=3)*.5+[0,0,.5*(fl<.5)]; nn/=np.linalg.norm(nn); u=np.cross(nn,r.normal(size=3)); u/=np.linalg.norm(u); w=np.cross(nn,u); e=s*(r.uniform(.50,.66) if hi else r.uniform(.95,1.2)); m.add([c-u*e-w*e,c+u*e-w*e,c+u*e+w*e,c-u*e+w*e],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[mat],r.random())
             S.lib[f'tree{v}'+('h' if hi else '')]=('m',m)
+    S.lib.update({'tree5'+k:S.lib['tree0'+k] for k in('','h')})   # the same crown, drawn as an evergreen
     for hi in((0,1) if bamboo else ()): # a clump of tall culms, leaves on the upper part and the tops bent over
         r=np.random.default_rng(77); m=M(); n=9 if hi else 6
         for i in range(n):
@@ -302,13 +307,13 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
-CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
-HEIGHT=(9.5,12.5,6.8,12.,11.)
+CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40),(.62,.36,.40))  # centre height, half width, half height as a share of the tree height
+HEIGHT=(9.5,12.5,6.8,12.,11.,9.5)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
-def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None,near=()):
-    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. `near`: circles [x, y, r] whose trees are the last to be left out when there are too many. Returns x, y, z, scale, kind, surveyed"""
+def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None,near=(),evergreen=0.):
+    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. `near`: circles [x, y, r] whose trees are the last to be left out when there are too many. `evergreen`: share of the broadleaved trees that keep their leaves in winter. Returns x, y, z, scale, kind, surveyed"""
     trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
     clear=distance_transform_edt((occ_==0)&(gr.M['road']==0)&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['lane']==0))/f; house=distance_transform_edt(occ_==0)/f; n=int((2*R)**2/16); x,y=r.uniform(-R+1,R-1,(2,n)); i=((R-y)*f).astype(int).clip(0,gr.hi-1); j=((x+R)*f).astype(int).clip(0,gr.hi-1); fo=gr.M['forest'][i,j]>0; g=(gr.M['green'][i,j]>0)&~fo&(gr.M['meadow'][i,j]==0); known=len(singles)>30
@@ -333,14 +338,14 @@ def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cov
                 t=c+np.array([-e[1],e[0]])*sd*(W_[kd]/2+1.6); i,j=int((R-t[1])*f),int((t[0]+R)*f)
                 if 0<=i<gr.hi and 0<=j<gr.hi and house[i,j]>2 and not gr.M['road'][i,j] and wet[i,j]>7 and keep(*t): X.append((*t,.9,-2))
     if not X: return np.zeros((0,6))
-    X=np.array(X,float); X=X[r.permutation(len(X))]; own_=X[:,3]%1!=0; X[:,3]=np.where(own_,np.trunc(X[:,3]),X[:,3]); kinds=np.where(X[:,3]>=3,X[:,3],np.where((X[:,3]==-1)&(r.random(len(X))<pine),3,r.integers(0,3,len(X)))).astype(int); z=edge_z(rel,R,X[:,0],X[:,1])-.15; put={(t[0],t[1]):t[4] for t in singles if len(t)>4}; z=np.array([put.get((a,b),c) for a,b,c in zip(X[:,0],X[:,1],z)]); sc=X[:,2]*r.uniform(.7,1.2,len(X))
-    for v in range(5):
+    X=np.array(X,float); X=X[r.permutation(len(X))]; own_=X[:,3]%1!=0; X[:,3]=np.where(own_,np.trunc(X[:,3]),X[:,3]); kinds=np.where(X[:,3]>=3,X[:,3],np.where((X[:,3]==-1)&(r.random(len(X))<pine),3,r.integers(0,3,len(X)))).astype(int); kinds=np.where((kinds<3)&(r.random(len(X))<evergreen),5,kinds) if evergreen else kinds; z=edge_z(rel,R,X[:,0],X[:,1])-.15; put={(t[0],t[1]):t[4] for t in singles if len(t)>4}; z=np.array([put.get((a,b),c) for a,b,c in zip(X[:,0],X[:,1],z)]); sc=X[:,2]*r.uniform(.7,1.2,len(X))
+    for v in range(len(HEIGHT)):
         w=np.nonzero(kinds==v)[0]
         if len(w): S.put(f'tree{v}',[T((X[i,0],X[i,1],z[i]),rz=r.random()*6.28,s=sc[i]) for i in w])
     return np.c_[X[:,:2],z,sc,kinds,own_]
 def thin(o,X,gone):
     """take out planted trees that stand in a line of sight. Surveyed trees stay"""
-    for v in range(5):
+    for v in range(len(HEIGHT)):
         w=np.nonzero(X[:,4]==v)[0]
         if len(w): o.inst[f'tree{v}']=o.inst[f'tree{v}'][~gone[w]]
 def reeds(S,rel,gr,R,zones,cap=9000,seed=9,size=1.35,fresh=False):
@@ -408,7 +413,7 @@ def willows(S,rel,at,near=115.,seed=11):
             S.lib[f'willow{"n" if hi else "f"}{v}']=('m',m)
     for x,y,k in at: S.put(f'willow{"n" if np.hypot(x,y)<near else "f"}{r.integers(3)}',[T((x,y,float(rel.at(x,y))-.05),rz=r.random()*6.28,s=k*r.uniform(.9,1.15))])
 def lotus(S,cuts,spots,near=125.,seed=12):
-    """leaves over the cut ponds that hold the spots [x, y, kind]: tall lotus, or lily pads that float"""
+    """leaves over the cut ponds that hold the spots [x, y, kind]: tall lotus, or lily pads that float. A fourth number keeps them within that distance of the spot"""
     r=np.random.default_rng(seed)
     def flower(m,c,s,shut):   # two rings of pointed petals that cup the seed head; a bud holds them closed
         tilt=r.normal(size=2)*.16
@@ -428,11 +433,12 @@ def lotus(S,cuts,spots,near=125.,seed=12):
         return m
     for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'nymph{v}']=('m',clump(16,.95,(.075,.155),(.05,.075),int(v<1),True,8)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
     n_=0; off=[s for s in spots if s[2]=='off']
-    for x,y,kind in (s[:3] for s in spots if s[2]!='off'):
+    for x,y,kind,*reach in (s for s in spots if s[2]!='off'):
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
         q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads','nymph':'nymph'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind in('pads','nymph') else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
+            if reach and np.hypot(a-x,b-y)>reach[0]*(.82+.10*p): continue
             if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h) or any(np.hypot(a-s[0],b-s[1])<s[3] for s in off): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
@@ -568,3 +574,8 @@ def ferns(S,rel,zones,seed=12):
         p=p[[cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0 for x,y in p]][:n]; P_+=[(x,y,size*s) for (x,y),s in zip(p,r.uniform(.65,1.25,len(p)))]
     for v in range(K): S.put(f'fern{v}',[T((x,y,float(rel.at(x,y))+.05),rz=r.random()*6.28,s=s) for x,y,s in P_[v::K]])
     print('ferns',len(P_))
+def under_bridges(cover,lines):
+    """the land cover map shows a wide road bridge as built ground and cuts the river in two: [x0, y0, x1, y1, width] of water to put back under each"""
+    f=cover.n/(2*FAR); ax=(np.arange(cover.n)+.5)/f-FAR; E,N=np.meshgrid(ax,ax,indexing='ij'); w=np.zeros(E.shape,bool)
+    for a,b,c,d,r in lines: u=np.array([c-a,d-b],float); t=np.clip(((E-a)*u[0]+(N-b)*u[1])/(u@u),0,1); w|=np.hypot(E-a-t*u[0],N-b-t*u[1])<r
+    cover.c=np.where(w,80,cover.c); cover.p['water']=gaussian_filter((cover.c==80).astype(np.float32),1.1); cover.p['built']=gaussian_filter((cover.c==50).astype(np.float32),1.1)
