@@ -139,9 +139,9 @@ def lamp(m,c,n=16,cord=.5):
 def lampkind():
     m=M(); lamp(m,(0,0,0),cord=.42); return m
 # ---------------------------------------------------------------- what stands on, under and over the counters of a lane
-def card(m,W,x,z,w,h,rnd,y=0.,mat='laneprint'):
-    """printed sheet on the plane y of W, its middle at x, z. Its texture coordinates carry how wide it is for its height, in quarters, so that the letters keep their shape; rnd picks colours and layout"""
-    a=max(1,round(4*w/h)); u=w/h; quad(m,put_(W,[(x-w/2,y,z-h/2),(x+w/2,y,z-h/2),(x+w/2,y,z+h/2),(x-w/2,y,z+h/2)]),mat,[(0,a+.01),(u,a+.01),(u,a+.99),(0,a+.99)],rnd)
+def card(m,W,x,z,w,h,rnd,y=0.,mat='laneprint',word=0):
+    """printed sheet on the plane y of W, its middle at x, z. Its texture coordinates carry how wide it is for its height, in sixteenths, so that the words fit it; rnd picks colours and layout. word: on a carton, which of GOODS in lettering.py stands on it, from 1; 0 leaves it to chance"""
+    a=min(126,max(1,round(16*w/h))); o=8*word; u=a/16; quad(m,put_(W,[(x-w/2,y,z-h/2),(x+w/2,y,z-h/2),(x+w/2,y,z+h/2),(x-w/2,y,z+h/2)]),mat,[(o,a+.01),(o+u,a+.01),(o+u,a+.99),(o,a+.99)],rnd)
 def steeltop(m,W,x0,x1,y0,y1,z,lip=.065):
     """counter top of sheet steel: flat, the edge towards y0 rolled over and turned down"""
     P=[(y1,z),(y0+.022,z),(y0+.006,z-.008),(y0,z-.024),(y0,z-lip),(y0+.030,z-lip)]; l=np.r_[0,np.cumsum(np.hypot(*np.diff(A_(P),axis=0).T))]
@@ -155,7 +155,9 @@ def cups(m,x,y,z,r,n,mat,k=10): [turned(m,[(.80*r,z+.016*j),(r,z+.016*j+.05),(1.
 def sack(m,x,y,z,a,b,h,mat,k,n=11):
     """tied bag or bundle in a soft heap"""
     dome(m,(x,y,z),a,b,h*.86,mat,k,n,4,.26); turned(m,[(.16*a,z+h*.80),(.10*a,z+h*.90),(.24*a,z+h*1.08),(0,z+h*1.0)],7,mat,c=(x,y,0))
-def carton(m,x,y,z,w,d,h,rnd=.5,mat='lanecard'): bx(m,(x,y,z+h/2),(w,d,h),mat,None,rnd)
+def carton(m,x,y,z,w,d,h,rnd=.5,mat='lanecard',W=E4,word=0):
+    """box standing at x, y, z with a word on each of its four sides"""
+    X=W@T((x,y,z)); [card(m,X@T(rz=q*np.pi/2),0,h/2,(w,d)[q%2],h,rnd,-(d,w)[q%2]/2,mat,word) for q in range(4)]; quad(m,put_(X,[(-w/2,-d/2,h),(w/2,-d/2,h),(w/2,d/2,h),(-w/2,d/2,h)]),mat,[(0,0),(w,0),(w,d),(0,d)],rnd)
 def tongs(m,p,q): p,q=A_(p),A_(q); v=np.cross(q-p,UP); v/=np.linalg.norm(v); [rod(m,p,q+v*e*.026,.0045,'lanepot',4) for e in(-1,1)]
 def kit(n,k):
     """one small group of things, front towards -y. k_: on a counter, c_: on the cook's table, f_: .9 m of the front of a counter, h_: hanging, sp_: a metre of stock on a shelf"""
@@ -177,8 +179,8 @@ def kit(n,k):
     elif n=='k_sauce': [turned(m,[(.030,0),(.032,.11),(.014,.135),(.010,.165),(.004,.18),(0,.18)],11,c,c=(x,y,0)) for x,y,c in((-.12,0,'packred'),(-.05,.02,'packyellow'),(.02,-.01,'packcream'))]; bowl(m,.12,0,0,.058,True,'soupcream',13)
     elif n=='k_pans': [turned(m,[(.11,.0),(.135,.05),(.142,.052),(.128,.045),(.105,.012),(0,.012)],16,'lanepot',c=(-.06,0,.052*j)) for j in range(2)]; stick(m,(.06,-.01,.085),(.25,-.05,.10),.010,'blackmetal',6); turned(m,[(.02,.062),(.07,.074),(0,.10)],12,'friedgold',c=(-.06,0,0))
     elif n=='c_pots': pot(m,-.10,0,0,.17,.25,True); nest(m,-.10,0,.33,.10,2); pot(m,.20,.03,0,.11,.20,True,False)
-    elif n=='c_oil': bx(m,(-.12,0,.17),(.22,.22,.34),'lanepack',None,.50); turned(m,[(.03,.34),(.03,.36),(0,.36)],8,'packred',c=(-.06,-.05,0)); bottle(m,.07,.30,.045,'mutewhite','packblue',10,.03); bottle(m,.16,.27,.040,'packyellow','packred',10,-.04); sack(m,.13,.10,0,.09,.07,.20,'mutewhite',k)
-    elif n=='c_boxes': carton(m,-.07,0,0,.38,.30,.24,.2); carton(m,-.04,.01,.24,.34,.27,.19,.7); bx(m,(-.05,.0,.455),(.28,.20,.05),'lanepack',None,.8); sack(m,.19,-.02,0,.09,.11,.19,'mutewhite',k)
+    elif n=='c_oil': carton(m,-.12,0,0,.22,.22,.34,.50,'lanepack',word=5); turned(m,[(.03,.34),(.03,.36),(0,.36)],8,'packred',c=(-.06,-.05,0)); bottle(m,.07,.30,.045,'mutewhite','packblue',10,.03); bottle(m,.16,.27,.040,'packyellow','packred',10,-.04); sack(m,.13,.10,0,.09,.07,.20,'mutewhite',k)
+    elif n=='c_boxes': carton(m,-.07,0,0,.38,.30,.24,.2); carton(m,-.04,.01,.24,.34,.27,.19,.7); carton(m,-.05,.0,.43,.28,.20,.07,.8,'lanepack',word=1); sack(m,.19,-.02,0,.09,.11,.19,'mutewhite',k)
     elif n=='c_basins': [basin(m,-.08,0,.045*j,.17,.11,('packred','lanepot','packblue')[j%3],16) for j in range(4)]; dome(m,(-.08,0,.19),.14,.14,.08,'herbgreen',k,12,3,.25); bx(m,(.17,.02,.10),(.16,.24,.20),'lanepot'); [stick(m,(.14+.03*i,.02,.18),(.12+.05*i,.05,.40),.008,'lanewood' if i%2 else 'lanepot',5) for i in range(3)]
     elif n=='c_cooker': turned(m,[(.15,0),(.165,.03),(.165,.22),(.165,.22),(.17,.225),(.17,.25),(.13,.30),(.04,.315),(0,.315)],16,['gatebrown','packred','packred','lanepot','lanepot','packred','packred','gatebrown'],c=(-.08,0,0)); plates(m,.18,0,0,.085,18); nest(m,.18,0,.21,.075,2)
     elif n=='c_bundle': sack(m,-.12,0,0,.16,.14,.26,'lanetarp',k,13); sack(m,.13,.02,0,.13,.13,.20,'packgreen',k,12); bx(m,(.05,-.10,.05),(.30,.12,.10),'packblue')
@@ -222,8 +224,8 @@ def kit(n,k):
                 if j==0: bag(m,u,w*.97,.21,'lanestock',.055,'lanestock',rr)
                 elif j==1: turned(m,[(.032,0),(.034,.14),(.013,.19),(.013,.20),(.016,.20),(.016,.225),(0,.225)],9,['lanestock','lanestock','lanestock','packred','packred','packred'],c=(u,0,0),rnd=rr)
                 elif j==2: [turned(m,[(.039,.105*s),(.039,.105*s+.10),(0,.105*s+.10)],10,['lanestock','lanepot'],c=(u,0,0),rnd=(rr+.3*s)%1) for s in(0,1)]
-                elif j==3: [bx(m,(u+k.uniform(-.006,.006),0,.035+.07*s),(w*.96,.13,.066),'lanestock',None,(rr+.23*(s%2))%1) for s in range(3)]
-                else: bx(m,(u,0,.115),(w*.95,.12,.23),'lanestock',None,rr)
+                elif j==3: [carton(m,u+k.uniform(-.006,.006),0,.07*s,w*.96,.13,.066,(rr+.23*(s%2))%1,'lanestock') for s in range(3)]
+                else: carton(m,u,0,0,w*.95,.12,.23,rr,'lanestock')
             x+=w*q+.006
     elif n=='w_packs':   # open carton of sweets
         dish(m,0,0,0,.45,.48,.10,'lanecard'); [bx(m,(-.165+.066*i+k.uniform(-.006,.006),-.15+.15*j,.10+.02*k.random()),(.060,.135,.055),'lanepack',T((0,0,0),rz=k.uniform(-.06,.06)),float(k.random())) for i in range(6) for j in range(3)]
@@ -295,7 +297,7 @@ def laneshop(g,W,L,low,fine,r,K,deep=1.05,unit=3.5):
         x=w*(i+.5); k=np.random.default_rng(r.integers(1<<30)); q=k.random(); h=w-.42; c=lambda s:s[int(k.integers(len(s)))]; x0=x-h/2
         if q<.07: [bx(g,(x,-.02,low*.9*(j+.5)/(8 if fine else 1)),(h+.2,.05,low*.9/(8 if fine else 1)*.93),'sheetgrey',W) for j in range(8 if fine else 1)]; continue
         if not fine:
-            bx(g,(x,-.36,.42),(h,.60,.80),'lanesteel',W); [pane(g,W,x0+h*(e+.1)/3,x0+h*(e+.9)/3,.90,1.06,c(HEAPS),y=-.60) for e in range(3)]; [pane(g,W,x0,x0+h,z,z+.2,'lanepack',y=deep-.1,rnd=float(k.random())) for z in(.95,1.4,1.85)]; [card(g,W,x0+h*(e+.5)/3,low-.45,h*.28,.5,float(k.random()),-.30) for e in range(3)]; continue
+            bx(g,(x,-.36,.42),(h,.60,.80),'lanesteel',W); [pane(g,W,x0+h*(e+.1)/3,x0+h*(e+.9)/3,.90,1.06,c(HEAPS),y=-.60) for e in range(3)]; [pane(g,W,x0,x0+h,z,z+.2,'lanepack',y=deep-.1,rnd=float(k.random()),cell=(1,4)) for z in(.95,1.4,1.85)]; [card(g,W,x0+h*(e+.5)/3,low-.45,h*.28,.5,float(k.random()),-.30) for e in range(3)]; continue
         m=max(1,int(round(h/1.05)))
         for z in(.90,1.18,1.46,1.74,2.02,2.30):   # goods up the back wall
             bx(g,(x,deep-.15,z-.015),(h+.3,.28,.022),'lanewood',W); [K.put(f'sp_{int(k.integers(7))}',W@T((x0+h*(e+.5)/m,deep-.17,z),s=(h/m,1.,1.))) for e in range(m) if k.random()<.95]
@@ -312,7 +314,7 @@ def laneshop(g,W,L,low,fine,r,K,deep=1.05,unit=3.5):
                 u=x0+bw*(e+.5); bx(g,(u,-.24,.98),(bw*.96,.44,1.96),'packcream',W); pane(g,W,u-bw*.42,u+bw*.42,.24,1.72,'laneshade',y=-.465); card(g,W,u,1.84,bw*.9,.20,float(k.random()),-.467)
                 for z in(.26,.62,.98,1.34): bx(g,(u,-.475,z-.01),(bw*.82,.07,.015),'lanepot',W); K.put(f'sh{int(k.integers(5,8))}',W@T((u,-.505,z),s=(bw*.82,.62,1.)))
             z=0.
-            while z<1.5: d=float(k.uniform(.22,.33)); bx(g,(x+h*.33+k.uniform(-.05,.05),-.34+k.uniform(-.04,.04),z+d/2),(h*.30,.46,d-.006),'lanecard',W@T((0,0,0)),float(k.random())); z+=d
+            while z<1.5: d=float(k.uniform(.22,.33)); carton(g,x+h*.33+k.uniform(-.05,.05),-.34+k.uniform(-.04,.04),z,h*.30,.46,d-.006,float(k.random()),W=W); z+=d
         else:   # crates in two steps
             for y,z in((-.20,.74),(-.60,.38)):
                 bx(g,(x,y,z/2),(h,.38,z),'lanewood',W); m2=int(h/.46); [K.put('w_'+c(('basins','packs','packs','packs','salad')),W@T((x0+h*(e+.5)/m2,y,z+.004),rx=.0,s=(h/m2/.47,.78,1.))) for e in range(m2)]
