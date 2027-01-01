@@ -39,7 +39,7 @@ def zone(x,y):
 # dawn redwoods
 def redwood(lite,seed,bare=.22,tall=26.):
     """dawn redwood grown in a row: a straight trunk with a fluted foot, thin limbs that rise a little, a narrow crown of feathery twigs"""
-    m=M(); R=np.random.default_rng(seed); z=np.array([-.3,.25,.9,2.2,6,11,16,21,24.6,tall])[::3 if lite else 1]; rr=np.interp(z,[-.3,.3,1.2,3,12,21,tall],[.30,.22,.175,.155,.105,.045,.010]); C=np.c_[np.sin(z*.21+seed)*.05,np.cos(z*.17+seed)*.05,z]
+    m=M(); R=np.random.default_rng(seed); z=np.array([-.3,.25,.9,2.2,6,11,16,21,24.6,26])[::3 if lite else 1]; z=np.where(z>1,z*tall/26,z) if tall<20 else np.minimum(z,tall); rr=np.interp(z,[-.3,.3,1.2,3,12,21,tall],[.30,.22,.175,.155,.105,.045,.010]); C=np.c_[np.sin(z*.21+seed)*.05,np.cos(z*.17+seed)*.05,z]
     if lite: [rod(m,p,q,r,'redwoodbark',4) for p,q,r in zip(C[:-1],C[1:],rr)]
     else: branch(m,C,rr,8,'redwoodbark',.16,seed)
     n=46 if lite else 118
