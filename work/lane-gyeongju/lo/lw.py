@@ -13,7 +13,7 @@ w=next(a for a in d['areas'] if a['osm']=='relation/9856886' and a.get('holes'))
 pier=Polygon([(261.2,-201),(287,-201),(287,-238.),(272,-240.4),(261.2,-233.2)]); OUT=[p for p in op(H0) if not pier.buffer(.3).contains(Point(p))]; ISLET=op(H1)
 at=lambda q:int(np.argmin([np.hypot(a[0]-q[0],a[1]-q[1]) for a in OUT])); quay=(at((182.9,-224.9)),at((140.4,-235.5)))
 SPANS=[[(157.2,-262.6),(164.6,-264.2),5.2],[(159.4,-283.2),(166.4,-280.),4.2],[(197.6,-284.4),(201.9,-292.6),7.2],[(208.2,-259.2),(216.6,-255.2),4.4],[(194.,-243.9),(194.2,-238.2),4.]]
-WALKS=[['way',5.,r1(way[f'way/{i}'])] for i in(714737981,714737974,714737975,714737983,714737984,714737987,714737991,714737976)]+[['area',0,[(222,-246),(247,-249),(250,-262),(246,-300),(236,-318),(214,-298),(222,-280)]],['area',0,[(176,-294),(210,-294),(222,-300),(212,-318),(186,-322),(170,-306)]]]
+WALKS=[['way',5.,r1(way[f'way/{i}'])] for i in(714737981,714737974,714737975,714737983,714737984,714737987,714737991,714737976)]+[['area',0,[(222,-246),(247,-249),(250,-262),(246,-300),(236,-318),(214,-298),(222,-280)]],['area',0,[(176,-294),(216,-291),(229,-311),(212,-318),(186,-322),(170,-306)]]]
 BEDS=[[(183.6,-248.6),(189.5,-247.2),(193.6,-250.8),(194.2,-257.),(190.6,-262.6),(186.,-262.8),(182.8,-257.6)],[(196.2,-270.6),(199.8,-268.2),(200.6,-271.4),(198.6,-277.4),(195.6,-278.8)]]
 ISLE=unary_union([Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0)]); WATERS=LAKE.difference(ISLE)
 # ---------------------------------------------------------------- heights
@@ -34,7 +34,7 @@ paths=unary_union([LineString(q).buffer(2.3) for k,q in way.items() if len(q)>1]
 ring=LineString(OUT+[OUT[0]]); ramp=ring.difference(LineString([OUT[(quay[0]+i)%len(OUT)] for i in range((quay[1]-quay[0])%len(OUT)+1)]).buffer(.1)); OI=Polygon(OUT).buffer(0); ways=unary_union([LineString(q).buffer(w/2+.8) if k=='way' else Polygon(q) for k,w,q in WALKS]); brid=unary_union([LineString([a,b]).buffer(w/2+1.5) for a,b,w in SPANS]+[LineString(way['way/72098102']).buffer(13),LineString(way['way/72098105']).buffer(4),LineString(way['way/72098104']).buffer(4)])
 n1=grow(OI.intersection(ramp.buffer(10.)).difference(ramp.buffer(3.4)).difference(unary_union([ways,brid])),150,4.4,.12,(.55,.95),TOP-.1); n2=grow(OI.difference(unary_union([ramp.buffer(9.5),ways.buffer(1),brid,Polygon(ISLET).buffer(7)])),130,5.6,.15,(.6,1.),TOP)
 n3=sum(grow(Polygon(q).buffer(-1.),k,3.,0.,(.42,.62),TOP+.2) for q,k in zip(BEDS,(4,3)))
-n3+=grow(unary_union([Polygon(q).buffer(0) for k,w,q in WALKS if k=='area']).buffer(-3.5),18,8.5,.1,(.7,1.05),TOP)
+n3+=grow(unary_union([Polygon(q).buffer(0) for k,w,q in WALKS if k=='area']).buffer(-3.5).difference(LineString([(190,-268),(226,-376)]).buffer(17)),12,8.5,.1,(.6,.9),TOP)
 n4=grow(park.difference(unary_union([LAKE.buffer(8),paths,houses,brid])),1250,4.,.16,(.75,1.25)); print('trees',n1,n2,n3,n4)
 jam=unary_union([LineString(way[k]) for k in('way/1142111577','way/1485643872')]); own=unary_union([hb.buffer(1.5)]+[Polygon(B[k]).buffer(2) for k in('way/714738005','way/714738008','way/636503308','way/73533847')]+[LineString([(103,-104),(126,-151)]).buffer(9)])
 n5=grow(jam.buffer(10.5).difference(jam.buffer(6.2)).difference(unary_union([own,LAKE.buffer(6)])).intersection(shapely.box(-300,-170,330,0)),190,5.6,.0,(1.15,1.5))                # rows along the road between the hall and the lake
@@ -58,7 +58,7 @@ LM+=[e('lwp-hall','롯데월드 어드벤처','lwhall',(20.,-40.),z=0.,r=330,cle
 for l in LM[1:]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
 region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))]+['way/72098102','way/72098104','way/72098105'],"style":"gung","soil":False,"face":-90,"pins":pins}
-SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","lotte-neighbours"],"view":[118.,-168.,30.,184.,-262.,13.],"hour":16.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","lotte-neighbours"],"view":[226.,-376.,27.,178.,-228.,15.],"hour":15.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
 PARTS={
 "islecastle":["매직캐슬","","Magic Castle","매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.","The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
 "islekeep":["가운데 탑","","The Keep","돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.","A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
