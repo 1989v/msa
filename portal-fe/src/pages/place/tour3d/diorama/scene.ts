@@ -294,9 +294,11 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       foliage.expose(k);
       if (k < 0) { aim(sun, direction, span, centre); renderer.shadowMap.needsUpdate = true; return; }
       const a = k * 2.399963, r = Math.sqrt((k * 0.618034 + 0.5) % 1), east = new THREE.Vector3(0, 1, 0).cross(direction).normalize(), up = direction.clone().cross(east);
-      aim(sun, direction.clone().addScaledVector(east, Math.cos(a) * r * SUN_DISC).addScaledVector(up, Math.sin(a) * r * SUN_DISC).normalize(), span, centre);
+      // Each frame lays the shade grid a fraction of a cell aside, so that the cells do not show on thin edges.
+      const beside = (light: THREE.DirectionalLight) => centre.clone().addScaledVector(east, (((k * 0.8191725) % 1) - 0.5) * 2 * (span * 2 / light.shadow.mapSize.x)).addScaledVector(up, (((k * 0.6710436) % 1) - 0.5) * 2 * (span * 2 / light.shadow.mapSize.x));
+      aim(sun, direction.clone().addScaledVector(east, Math.cos(a) * r * SUN_DISC).addScaledVector(up, Math.sin(a) * r * SUN_DISC).normalize(), span, beside(sun));
       const height = 0.04 + 0.96 * ((k * 0.754878 + 0.31) % 1), turn = k * 0.569840 * Math.PI * 2, flat = Math.sqrt(1 - height * height);
-      aim(vault, new THREE.Vector3(Math.cos(turn) * flat, height, Math.sin(turn) * flat), span, centre);
+      aim(vault, new THREE.Vector3(Math.cos(turn) * flat, height, Math.sin(turn) * flat), span, beside(vault));
       vault.color.copy(surface.uniforms.uSky.value).multiplyScalar(2 * Math.PI);
       renderer.shadowMap.needsUpdate = true;
     },

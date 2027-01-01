@@ -102,7 +102,7 @@ def ledges(path,at,span,width,rock=None,rise=2.5,shelf=1.25,low=.35,drop=1.3,ste
     for k in range(1,steps): Y[k]+=runs(1.,6.5,lambda c:r.uniform(-.46,.46,c))*gap[k-1]   # every slab is broken off at places of its own
     if rock: R=_rock(tuple(map(tuple,path)),tuple(map(tuple,rock[0])),tuple(map(tuple,rock[1])),17,.9); z0=np.array([.9,1.5,2.1,2.7]); foot=np.max([R['D'](np.clip((R['Z'][:,::4].mean(1)<z_).sum(),0,R['m']-1),np.arange(len(R['s'])),np.full(len(R['s']),z_))[0] for z_ in z0],0); foot=g1(np.interp(s,R['s'],foot),.8); Y+=(foot-.3)*np.exp(-Y/4.5)
     Y+=f*(1-f)*4*np.clip(W/30,0,1)*1.3*nz(1,12.,1); Y[0]=np.minimum(-7.,Y[1]-1.)
-    d=np.r_[r.uniform(.6,1.4,11),np.zeros(steps-22),r.uniform(.5,1.5,11)]; z=np.zeros(steps); z[:11]=rise-(rise-shelf)*np.cumsum(d[:11])/d[:11].sum(); w_=np.where(r.random(steps-22)<.64,-r.uniform(.05,.24,steps-22),r.uniform(.05,.30,steps-22)); w_-=w_.mean(); z[11:-11]=np.linspace(shelf,low,steps-22)+np.cumsum(w_)*.8; z[-11:]=z[-12]-(z[-12]+drop)*np.cumsum(d[-11:])/d[-11:].sum(); z=np.r_[rise+.35,z]; zz=z[:,None]+.07*nz(1.5,11.)+.035*nz(.6,2.5)
+    d=np.r_[r.uniform(.6,1.4,11),np.zeros(steps-22),r.uniform(.5,1.5,11)]; z=np.zeros(steps); z[:11]=rise-(rise-shelf)*np.cumsum(d[:11])/d[:11].sum(); w_=np.where(r.random(steps-22)<.64,-r.uniform(.05,.24,steps-22),r.uniform(.05,.30,steps-22)); w_-=w_.mean(); z[11:-11]=np.linspace(shelf,low,steps-22)+np.cumsum(w_)*.55; z[-11:]=z[-12]-(z[-12]+drop)*np.cumsum(d[-11:])/d[-11:].sum(); z=np.r_[rise+.35,z]; zz=z[:,None]+.07*nz(1.5,11.)+.035*nz(.6,2.5)
     for k in range(steps-1,0,-1): gone=runs(1.5,7.,lambda c:(r.random(c)<(.24 if k<14 else .15)).astype(float)); zz[k]=np.where(gone>0,zz[k+1]+.03,zz[k])
     for _ in range(int(s[-1]/4.5)):   # where a block of several beds is gone
         a=int(r.integers(1,steps-9)); b=a+int(r.integers(3,8)); i=int(r.integers(0,n)); j=i+int(r.uniform(1.4,5.5)/st); zz[a:b,i:j]=np.minimum(zz[a:b,i:j],zz[b,i:j]+.02*np.arange(b-a)[::-1,None])
@@ -110,7 +110,7 @@ def ledges(path,at,span,width,rock=None,rise=2.5,shelf=1.25,low=.35,drop=1.3,ste
     def build(ds,g_):
         S=H.Scene(); g=S.g('b'); c=np.linspace(*span,max(2,int(round((span[1]-span[0])/ds)))+1); k=np.round(c/st).astype(int).clip(0,n-1); E=[];U=[]; idx=list(range(0,K,g_)); pt_=lambda y,h:np.c_[P[k]+N[k]*y[:,None],h]-np.array([*at,0.])
         for a,b in zip(idx,idx[1:]+[None]):
-            y0=Y[a][k]; y1=Y[b][k] if b is not None else y0+.4; h0=zz[a][k]; wet=64. if h0.mean()<.34 else 0.; E+=[pt_(y0,h0),pt_(y1,h0+.05*np.minimum(y1-y0,2.))]; U+=[np.c_[c-span[0],4+wet+y0.clip(0)],np.c_[c-span[0],4+wet+y1.clip(0)]]
+            y0=Y[a][k]; y1=Y[b][k] if b is not None else y0+.4; h0=zz[a][k]; wet=64. if h0.mean()<.34 else 0.; lip=np.clip(.34*(y1-y0),0,.20); E+=[pt_(y0,h0),pt_(y1-lip,h0+.05*np.minimum(y1-y0,2.))]; U+=[np.c_[c-span[0],4+wet+y0.clip(0)],np.c_[c-span[0],4+wet+y1.clip(0)]]
             if g_==1 and a in pl and b is not None and len(c)>6: h=np.full(len(c),np.quantile(h0,.45)+.02); grid(g,np.stack([pt_(y0-.05,h),pt_(y1+.02,h)],1),I['water'],uv=np.zeros((len(c),2,2)),smooth=True,rnd=.5,flip=True)
         E.append(pt_(Y[-1][k]+.9,0*c-2.6)); U.append(U[-1]); grid(g,np.array(E),I[mat],uv=np.array(U),smooth=True,rnd=.55,flip=True); return S
     return build(*far),build(*fine),[]

@@ -46,7 +46,7 @@ def grove(ring,z,lanes=(),step=2.7,seed=3,h=1.,tall=(.88,1.12)):
     """the whole wood from outside. ring: its outline, z: [x, y, height] samples of the ground, lanes: [line, half width] left open"""
     S=H.Scene(); clumps(S); R=np.random.default_rng(seed); q=np.asarray(ring,float); z=np.asarray(z,float); x0,y0=q.min(0); x1,y1=q.max(0); X,Y=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step)); X=(X+R.uniform(-.42,.42,X.shape)*step).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step).ravel(); d=_inside(q,X,Y); w=d>.9; X,Y,d=X[w],Y[w],d[w]
     for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
-    from scipy.interpolate import griddata; Z=griddata(z[:,:2],z[:,2],(X,Y),'linear'); N_=griddata(z[:,:2],z[:,2],(X,Y),'nearest'); Z=np.where(np.isfinite(Z),Z,N_)
+    Z=heights(z,X,Y)
     for x,y,c,e in zip(X,Y,Z,d): s=R.uniform(*tall)*h*(.90 if e<2 else 1.); S.put(('bambe' if e<5.2 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
     return S
 def grove_(ring,z,lanes=(),step=2.7,seed=3,h=1.,name=None): return grove(ring,z,lanes,step,seed,h),None,([pt('bamboogrove',*name)] if name else [])
@@ -107,20 +107,23 @@ def mums(rows,lite=False,seed=4):
         for i in range(n): p=a+d*(i+.5)/n; k=R.uniform(.86,1.14); S.put(f'mum{c}{0 if lite else R.integers(3)}',[T(tuple(p+[0,0,-.03]),rz=t+(np.pi if R.random()<.5 else 0)+R.normal()*.03,s=(1,k,k*R.uniform(.92,1.08)))])
     return S
 def mums_(rows,seed=4,label=True): q=np.array(rows[len(rows)//2][1:],float); c=(q[:3]+q[3:])/2; return mums(rows,True,seed),mums(rows,False,seed),([pt('mumfield',c[0],c[1],c[2]+.7)] if label else [])
-def poppies(spots,lite=False,seed=6):
-    """a meadow of poppies. spots: [x, y, z]"""
-    S=H.Scene(); R=np.random.default_rng(seed)
+def heights(z,X,Y):
+    """ground height at points from samples [x, y, height]"""
+    from scipy.interpolate import griddata; z=np.asarray(z,float); a=griddata(z[:,:2],z[:,2],(X,Y),'linear'); b=griddata(z[:,:2],z[:,2],(X,Y),'nearest'); return np.where(np.isfinite(a),a,b)
+def poppies(ring,z,pitch=1.06,lite=False,seed=6):
+    """a meadow of poppies inside an outline"""
+    S=H.Scene(); R=np.random.default_rng(seed); q=np.asarray(ring,float); (x0,y0),(x1,y1)=q.min(0),q.max(0); X,Y=[a.ravel() for a in np.meshgrid(np.arange(x0,x1,pitch),np.arange(y0,y1,pitch))]; X=X+R.uniform(-.3,.3,len(X)); Y=Y+R.uniform(-.3,.3,len(Y)); w=_inside(q,X,Y)>.3; spots=np.c_[X[w],Y[w],heights(z,X[w],Y[w])]
     for v in range(2 if lite else 4):
         m=M(); r=np.random.default_rng(70+v)
         for i in range(10 if lite else 34): a=r.random()*6.28; b=np.append(r.uniform(-.62,.62,2),-.04); h=r.uniform(.22,.46); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*(.07 if lite else .030); c=b+o*h*.35+[0,0,h]; m.add([b-k,b+k,c+k*.5,c-k*.5],[[0,1,2,3]],[[(0,0),(.1,0),(.1,1),(0,1)]],I['culm'],r.uniform(.1,.9))
         for i in range(3 if lite else 7):
             b=np.append(r.uniform(-.6,.6,2),0); h=r.uniform(.46,.72); c=b+[*r.normal(size=2)*.05,h]
             if not lite: rod(m,b,c,.004,'culm',3)
-            for j in range(1 if lite else 4): a=j*1.571+r.random()*.3; o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*.045; s=.062; e=c+o*s+[0,0,.030]; m.add([c,c+o*s*.55-k,e,c+o*s*.55+k] if not lite else [c+[-.09,-.09,0],c+[.09,-.09,0],c+[.09,.09,0],c+[-.09,.09,0]],[[0,1,2,3]],None,I['postred' if not lite else 'postred'],r.uniform(.3,1.))
+            for j in range(1 if lite else 4): a=j*1.571+r.random()*.3; o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*.045; s=.062; e=c+o*s+[0,0,.030]; m.add([c,c+o*s*.55-k,e,c+o*s*.55+k] if not lite else [c+[-.09,-.09,0],c+[.09,-.09,0],c+[.09,.09,0],c+[-.09,.09,0]],[[0,1,2,3]],None,I['postred'],r.uniform(.3,1.))
         S.lib[f'poppy{v}']=('m',m)
     for x,y,z in spots: S.put(f'poppy{R.integers(2 if lite else 4)}',[T((x,y,z),rz=R.uniform(0,6.28),s=R.uniform(.85,1.2))])
     return S
-def poppies_(spots,seed=6): q=np.array(spots,float); c=q[np.argmin(np.linalg.norm(q-q.mean(0),axis=1))]; return poppies(spots,True,seed),poppies(spots,False,seed),[pt('poppyfield',c[0],c[1],c[2]+.6)]
+def poppies_(ring,z,pitch=1.06,seed=6,at=(0,0)): return poppies(ring,z,pitch,True,seed),poppies(ring,z,pitch,False,seed),[pt('poppyfield',*at,float(heights(z,np.array([at[0]]),np.array([at[1]]))[0])+.6)]
 # ------------------------------------------------------------------ stream
 def steps(path,seed=8,gap=1.02):
     """stepping stones: flat slabs a stride apart"""
