@@ -1,0 +1,8 @@
+"""write the shading of the crowns into the surface file: the block between the ground of the wood and the silver grass"""
+p='../../src/pages/place/tour3d/diorama/surface.glsl.ts'; s=open(p).read(); i=s.index("    float tn=floor(vQ.x/4.+.01);"); j=s.index("  if(kd==42){ // silver grass")
+s=s[:i]+"""    float tn=floor(vQ.x/4.+.01); vec2 p=vec2(vQ.x-tn*4.,vQ.y)-1.5, q=p+vec2(r*47.+tn*3.1,r*29.), g=vec2(vP.x+.7*vP.z,vP.y-.6*vP.z); vec3 m0=N*(N.z<0.?-1.:1.), s0=normalize(vec3(-m0.y,m0.x,0.)+vec3(1e-4,0.,0.)), u0=cross(m0,s0); bool wr=uSeason>2.5;   // each card is a spray of small leaves; its random number is its height in the crown, its column of the plan the kind of tree
+    float px=max(fwidth(vQ.x),fwidth(vQ.y)), lo=max(log2(px*84.),0.), sc=exp2(-floor(lo)), fr=fract(lo), e1=texture(uNz,q*.13).y, e2=mix(texture(uNz,q*sc+.6).z,texture(uNz,q*sc*.5+.6).z,fr), g1=mix(texture(uNz,g*sc+.2).z,texture(uNz,g*sc*.5+.2).z,fr), g2=mix(texture(uNz,g*sc+.7).w,texture(uNz,g*sc*.5+.7).w,fr), h=clamp(r+p.y*u0.z*.30,0.,1.);   // the grain keeps to a few pixels at any distance and runs on from one card to the next
+    if(length(p)/1.5+(e1-.5)*1.3+(e2-.5)*2.6>.80-(wr?.10:0.)||e2>(wr?.56:.62)) discard;
+    vec3 k0=tn<.5?vec3(114.,80.,62.):tn<1.5?vec3(116.,92.,66.):tn<2.5?vec3(108.,92.,76.):tn<3.5?vec3(88.,82.,42.):tn<4.5?vec3(150.,104.,50.):vec3(136.,74.,50.); k0=L(k0*(.90+.22*w)); if(uSeason>1.5&&!wr) c=k0*vec3(.30,.245,.195)*.55; else c*=.92; if(uSeason<1.5&&tn>2.5&&tn<3.5) c*=vec3(.82,.90,.80);
+    gN=normalize(m0*.22+(s0*p.x+u0*p.y)*.10+vec3(0.,0.,.85)); c*=mix(.52,1.10,smoothstep(.15,.95,h))*mix(.50,1.50,R01(g2,.33,.67))*mix(.50,1.50,R01(g1,.37,.63)); gRough=1.; return c; }
+"""+s[j:]; open(p,'w').write(s)

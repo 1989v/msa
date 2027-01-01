@@ -1,7 +1,7 @@
 #!/bin/zsh
 # look.sh <out>: pictures only, in the frames of the two photographs, and the crops next to them
 . ~/.cache/msa-diorama/lane-gyeongju.sh; export PYTHONPATH=.; o=$1; mkdir -p $S/gw/$o
-W=1126 H=1500 FOV=39 $T/shoot.sh $S/gw/$o tour-2723688 $(python $S/gw/cam.py | grep ^p088) | grep -v nodes
+W=1126 H=1500 FOV=46.2 $T/shoot.sh $S/gw/$o tour-2723688 $(python $S/gw/cam.py | grep ^p088) | grep -v nodes
 W=1500 H=999 FOV=46 $T/shoot.sh $S/gw/$o tour-2723688 $(python $S/gw/cam.py | grep ^p002) | grep -v nodes
 python - $o <<'P'
 from PIL import Image; import os,sys

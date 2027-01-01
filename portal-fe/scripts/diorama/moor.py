@@ -129,11 +129,11 @@ def alpinerest(side=-1.2,back=1.9):
         # flat-roofed box
         a0,a1,v0,v1=7.82,16.1,1.1,10.75; W=T((X(0),Y(v1),0)); sk=[(8.2,-2,10.3,2.6),(11.3,1.10,13.55,2.62)]; perforated(g,W,a0,a1,side-.6,zf-.12,sk,3,fine); glazed(g,W,11.35,13.5,1.15,2.55,2,'white',.07,.08); fine and box(g,(X(10.9),Y(v1+.05),1.1),(.34,.12,.5),0,I['postred'],.5)
         W=frame((X(a1),Y(v1),0),(0,1.,0),(-1.,0,0),(0,0,1.)); perforated(g,W,0.,v1-v0,side-1.4,zf-.12,[(3.2,1.0,6.6,2.5)],5,fine); glazed(g,W,3.3,6.5,1.05,2.45,3,'white',.07,.08)
-        W=frame((X(a1),Y(v0),0),(-1.,0,0),(0,-1.,0),(0,0,1.)); perforated(g,W,0.,a1-9.4,side-1.6,zf-.12,[(1.9,-.1,4.6,1.05)],8,fine); glazed(g,W,2.,4.5,0.,.95,3,'slate',.07,.07); fine and box(g,(X(14.9),Y(v0-.35),side+.5),(.95,.45,1.0),0,I['cleanwhite'],.5)
+        W=frame((X(a1),Y(v0),0),(-1.,0,0),(0,-1.,0),(0,0,1.)); perforated(g,W,0.,a1-7.2,side-1.6,zf-.12,[(1.3,.62,4.5,1.78)],8,fine); glazed(g,W,1.4,4.4,.70,1.70,3,'white',.07,.07); fine and box(g,(X(14.9),Y(v0-.35),side+.5),(.95,.45,1.0),0,I['cleanwhite'],.5)
         box(g,(X((uf+a1)/2-.05),Y((v0+v1)/2),zf-.09),(a1-uf+.25,v1-v0+.24,.18),0,I['honeyroof'],.55); [box(g,(X(u),Y((v0+v1)/2),zf+.012),(.05,v1-v0+.2,.02),0,I['umber'],.6) for u in np.arange(uf+2.1,a1-.5,2.4)]; [box(g,(X((uf+a1)/2),Y(v),zf+.012),(a1-uf,.05,.02),0,I['umber'],.6) for v in np.arange(v0+2.4,v1-.5,2.4)]
         # back gable, half sunk in the slope
-        q=[(1.0,back-1.6),(9.55,side-1.4),(9.55,top(9.55)),(4.6,top(4.6)),(1.0,top(1.0))]; ws=[(-4.45,2.72,-3.55,3.32),(-8.3,1.55,-7.2,2.25)]; sheet(g,B,mb(q),'duskpaint',.25,y=.01,holes=ws); fine and siding(g,B,mb(q),'duskpaint',holes=ws,r=r); [glazed(g,B@T((0,.04,0)),*w[::2],*w[1::2],3 if fine else 1,'white',.06,.06) for w in ws]
-        line_(g,B,'간월재휴게소',-6.55,5.25,.42,1.10,t=.15); fine and box(g,(X(1.75),Y(.45),2.75),(.85,.34,.62),0,I['cleanwhite'],.5)
+        q=[(1.0,back-1.6),(9.55,side-1.4),(9.55,top(9.55)),(4.6,top(4.6)),(1.0,top(1.0))]; ws=[(-4.1,2.3,-3.1,2.96),(-6.9,2.3,-5.87,2.96)]; sheet(g,B,mb(q),'duskpaint',.25,y=.01,holes=ws); fine and siding(g,B,mb(q),'duskpaint',holes=ws,r=r); [glazed(g,B@T((0,.04,0)),*w[::2],*w[1::2],3 if fine else 1,'white',.06,.06) for w in ws]
+        line_(g,B,'간월재 휴게소',-6.0,5.8,.34,1.02,t=.15); box(g,(X(1.35),Y(.45),2.75),(.85,.34,.62),0,I['cleanwhite'],.5)
         W=frame((X(1.0),Y(0),0),(0,-1.,0),(1.,0,0),(0,0,1.)); q=[(.75,-.4),(11.5,-.4),(11.5,top(1.0)),(.75,top(1.0))]; sheet(g,W,q,'umber',.3)
         out.append(S)
     return out[0],out[1],[pt('alpineroof',X(2.4),Y(11.),6.2,(-.7,-.7,.4)),pt('restwindow',X(6.),Y(11.8),1.6),pt('dotpanel',X(14.6),Y(10.8),2.6)]
@@ -253,11 +253,13 @@ def sleepers(rows,ground=LAY0,w=2.2,tread=.98,seed=8,mat='agedgrey',miss=.0):
         for l in rows:
             s,C,d,N=run(l,.5); D=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C[:,:2],axis=0),axis=1))]; at=lambda v:np.array([np.interp(v,D,C[:,0]),np.interp(v,D,C[:,1])]); v=0.
             while v<D[-1]-tread:
-                a,b=at(v),at(v+tread); t=(b-a)/max(np.linalg.norm(b-a),1e-6); za,zb=float(zg(*a)),float(zg(*b)); steep=(zb-za)/tread; z=max(za,zb)+.03 if abs(steep)>.12 else (za+zb)/2+.05; k=r.normal()*.05; o=np.array([t[0]*np.cos(k)-t[1]*np.sin(k),t[0]*np.sin(k)+t[1]*np.cos(k)]); W=frame((*((a+b)/2),z),(o[1],-o[0],0),(*o,0),(0,0,1.)); v+=tread
+                a,b=at(v),at(v+tread); t=(b-a)/max(np.linalg.norm(b-a),1e-6); za,zb=float(zg(*a)),float(zg(*b)); steep=(zb-za)/tread; n_=np.array([-t[1],t[0]])*w*.47; side=[max(float(zg(*(a+e*n_))),float(zg(*(b+e*n_)))) for e in(-1,1)]; z=max(za,zb,*side)+.03 if max(abs(steep),abs(side[1]-side[0])/w)>.12 else (za+zb)/2+.05; k=r.normal()*.05; o=np.array([t[0]*np.cos(k)-t[1]*np.sin(k),t[0]*np.sin(k)+t[1]*np.cos(k)]); W=frame((*((a+b)/2),z),(o[1],-o[0],0),(*o,0),(0,0,1.)); v+=tread
                 if r.random()<miss: continue
                 m=5 if fine else 1; e=tread/m
                 for i in range(m): L=w*r.uniform(.94,1.04) if fine else w; box(g,(0,0,0),(L,e-(.03 if fine else .06),.05),0,I[mat],float(r.uniform(.15,.95)) if fine else .5,T=W@T((r.normal()*.03*fine,-tread/2+e*(i+.5),0),rz=r.normal()*.006*fine))
                 if abs(steep)>.12: h=abs(steep)*tread+.05; y=(-1 if steep>0 else 1)*(tread/2-.03); box(g,(0,0,0),(w,.07,h),0,I[mat],.3,T=W@T((0,y,-h/2)))
+                for e,q in zip((1,-1),side):   # boards along the side where the ground falls away
+                    if z-q>.16: box(g,(0,0,0),(.06,tread,z-q+.22),0,I[mat],.25,T=W@T((e*(w/2-.04),0,-(z-q+.22)/2)))
         out.append(S)
     return out[0],out[1],[]
 # ---------------------------------------------------------------- stones
