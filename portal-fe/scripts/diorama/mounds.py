@@ -54,20 +54,22 @@ def _doorline(d):
     x,y,z,tu,w,k,h,s,L,o,t=d; a=np.radians(tu); f=np.array([np.cos(a),np.sin(a)]); l=np.array([-f[1],f[0]]); e=(k-1)*s+o+.02; W=w/2+t-.06; q=[(-W,-.12),(W,-.12),(W,e),(w/2+.02,e),(w/2+.02,L),(-w/2-.02,L),(-w/2-.02,e),(-W,e)]; return np.array([np.array([x,y])+l*u+f*v for u,v in q]),f,l
 def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),drains=(),doors=(),cell=3.,fine=1.,seed=5,main=None,turf='ground'):
     """ring: [x, y, ground height] round the whole piece. field: {x, y, step, z: rows of centimetres} the lie of the land. humps: [x, y, radius, height] mounds that run out softly into it.
-    ways: {line: [x, y, z], w, soft} level across their width; pads: {ring, plane: [a, b, c], soft} yards with the height a + b x + c y.
+    ways: {line: [x, y, z], w, soft, verge} level across their width and for a verge beyond it; pads: {ring, plane: [a, b, c], soft} yards with the height a + b x + c y.
     floors: {ring | way, w, mat, turn, tile: [length, width]} paving, the later over the earlier; carpets: {way, from, n, half} ornamental paving along a way.
+    own: count the joints of a long floor from its middle. field ribs: [rise of one terrace, half its swell, from, to] low terraces round a hill.
     kerbs: {line, kind: cut | rough, in: point on the turf side, fade: ends of the line where the turf comes down to the ground}; drains: {way, u, from, to} stone-lined channels beside a way; doors: [x, y, floor, turn, width, courses, course height, step, passage, front, cheek, own] openings with stepped stone cheeks, own for one whose walls are another model"""
     from scipy.interpolate import RectBivariateSpline
     from scipy.spatial import cKDTree
     from shapely.geometry import Polygon,LineString,Point,MultiLineString,box as rect
     from shapely.ops import unary_union,polygonize
     from shapely import STRtree,distance,points,segmentize,union_all,line_locate_point,line_interpolate_point,get_coordinates
-    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); R=np.array(ring,float); P=Polygon(R[:,:2]); Z=np.array(field['z'],float)/100; fx=field['x']+field['step']*np.arange(Z.shape[0]); fy=field['y']+field['step']*np.arange(Z.shape[1]); F0=RectBivariateSpline(fx,fy,Z); W=[Way(v['line'],v['w']/2,v.get('soft',4.)) for v in ways]
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); R=np.array(ring,float); P=Polygon(R[:,:2]); Z=np.array(field['z'],float)/100; fx=field['x']+field['step']*np.arange(Z.shape[0]); fy=field['y']+field['step']*np.arange(Z.shape[1]); F0=RectBivariateSpline(fx,fy,Z); W=[Way(v['line'],v['w']/2,v.get('soft',4.)) for v in ways]; verge=[v.get('verge',.65) for v in ways]
     pad=[(Polygon(v['ring']),v['plane'],v.get('soft',4.)) for v in pads]; D=[(d[:11],*_doorline(d[:11]),len(d)>11 and d[11]) for d in doors]
     def lie(q):
         x,y=q.T; z=F0.ev(x,y)
+        if field.get('ribs'): e,h,lo,hi=field['ribs']; z=z+h*np.sin(z*2*np.pi/e)*ease((z-lo)/1.)*ease((hi-z)/1.)   # low terraces that run round a hill
         if len(humps): z=z+(sum((h*np.clip(1-((x-a)**2+(y-b)**2)/ra**2,0,1)**2)**5 for a,b,ra,h in humps)+1e-12)**.2
-        for w in W: d,s=w.foot(q); z=z+(np.interp(s,w.s,w.z)-z)*(1-ease((d-w.half-.65)/w.soft))
+        for w,e in zip(W,verge): d,s=w.foot(q); z=z+(np.interp(s,w.s,w.z)-z)*(1-ease((d-w.half-e)/w.soft))
         for p,(a,b,c),so in pad: d=distance(p,points(q)); z=z+(a+b*x+c*y-z)*(1-ease((d-.8)/so))
         return z
     rim=LineString(np.r_[R[:,:2],R[:1,:2]]); rs=np.r_[0,np.cumsum(np.hypot(*np.diff(np.r_[R,R[:1]][:,:2],axis=0).T))]; rz=np.r_[R[:,2],R[0,2]]
@@ -82,8 +84,8 @@ def grounds(ring,field,humps=(),ways=(),pads=(),floors=(),carpets=(),kerbs=(),dr
     A=[]   # paving: outline, material, uv from the map
     for v in floors:
         k=tile(v.get('tile',(.2,.1)),v['mat'])
-        if 'way' in v: w=W[v['way']]; q=w.band(v.get('from',0.),v.get('to',w.long),-v['w']/2,v['w']/2); uv=lambda p,w=w,k=k:(lambda d,s:np.c_[((p-np.c_[np.interp(s,w.s,w.p[:,0]),np.interp(s,w.s,w.p[:,1])])*np.c_[np.interp(s,w.s,w.n[:,0]),np.interp(s,w.s,w.n[:,1])]).sum(1)*k[0],s*k[1]])(*w.foot(p))
-        else: q=np.array(v['ring'],float); a=np.radians(v.get('turn',0.)); uv=lambda p,a=a,k=k:p@np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])*k
+        if 'way' in v: w=W[v['way']]; s_=v.get('from',0.),min(v.get('to',w.long),w.long); m_=sum(s_)/2 if v.get('own') else 0.; q=w.band(*s_,-v['w']/2,v['w']/2); uv=lambda p,w=w,k=k,m_=m_:(lambda d,s:np.c_[((p-np.c_[np.interp(s,w.s,w.p[:,0]),np.interp(s,w.s,w.p[:,1])])*np.c_[np.interp(s,w.s,w.n[:,0]),np.interp(s,w.s,w.n[:,1])]).sum(1)*k[0],(s-m_)*k[1]])(*w.foot(p))
+        else: q=np.array(v['ring'],float); a=np.radians(v.get('turn',0.)); m_=q.mean(0).round() if v.get('own') else np.zeros(2); uv=lambda p,a=a,k=k,m_=m_:(p-m_)@np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])*k
         A.append((Polygon(q).buffer(0),v['mat'],uv,v.get('wide',False)))
     E=[]
     for c in carpets:

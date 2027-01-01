@@ -922,9 +922,9 @@ def jangtae():
     paths_=unary_union([line('37019177',1.7),line('37019175',1.7),line('37019176',1.7),line('792904090',3.5),line('112551434',1.7)]); big=lambda q_:[p for p in getattr(q_,'geoms',[q_]) if p.geom_type=='Polygon' and p.area>12]
     litter=[p for q_ in pieces for p in big(rag(q_).difference(unary_union([paths_,Polygon(pond).buffer(.8),Polygon(chan[0]['ring']).buffer(.3),Point(*HALL).buffer(4)])))]; chips=big(rag(FL.buffer(-.6)).intersection(unary_union(litter).buffer(-.2)))
     sh=lambda q_:B(np.array(q_.exterior.coords)[:-1],'chipfloor',up=.05,sharp=1,cell=1.5)
-    beds=[sh(q_) for q_ in litter]+[B(np.array(r_.exterior.coords)[:-1],'litter',strewn=1) for q_ in litter for r_ in big(q_.buffer(1.7).difference(unary_union([paths_,Polygon(pond).buffer(.5),Polygon(chan[0]['ring']).buffer(.3),Point(*HALL).buffer(4)])).simplify(.25))]+[B(np.array(rag(Polygon([(-149,-11),(-143,3),(-137,8.5),(-123,13),(-122,-7),(-130,-11.5)]),.4,.15).exterior.coords)[:-1],'soil',up=.12,sharp=1),B([(-172,27.5),(-172,42),(-150,47),(-131,57),(-125,49),(-140,38),(-155,30)],'asphalt',sharp=1),B([(-262,16),(-205,31),(-172,36),(-172,42),(-206,37),(-240,28),(-264,18)],'asphalt',sharp=1),B([(-91,148),(-54,152),(-52,122),(-90,118)],'sand',sharp=1)]
+    beds=[sh(q_) for q_ in litter]+[B(np.array(r_.exterior.coords)[:-1],'barkmulch',strewn=1) for q_ in litter for r_ in big(q_.buffer(1.7).difference(unary_union([paths_,Polygon(pond).buffer(.5),Polygon(chan[0]['ring']).buffer(.3),Point(*HALL).buffer(4)])).simplify(.25))]+[B(np.array(rag(Polygon([(-149,-11),(-143,3),(-137,8.5),(-123,13),(-122,-7),(-130,-11.5)]),.4,.15).exterior.coords)[:-1],'soil',up=.12,sharp=1),B([(-172,27.5),(-172,42),(-150,47),(-131,57),(-125,49),(-140,38),(-155,30)],'asphalt',sharp=1),B([(-262,16),(-205,31),(-172,36),(-172,42),(-206,37),(-240,28),(-264,18)],'asphalt',sharp=1),B([(-91,148),(-54,152),(-52,122),(-90,118)],'sand',sharp=1)]
     ex=[dict(rect=r_,kind='house',height=h_) for r_,h_ in(([-334,-150,11,8,10],3.6),([-296,-170,6,22,8],3.4),([-326,-238,12,9,60],4.),([-330,-300,9,12,-10],4.),([-360,-308,11,9,-35],4.2),([-66,125.5,22,3.4,8],3.1),([-76,166,8,5,10],3.),([-62,160,7,5,60],3.))]
-    site(S_,main='jt-bridge',view=[-177.,88.,44.,-206.,-36.,18.],infill=False,hill=True,beds=beds,reeds=[],tufts=[dict(line=rr(np.array(q_.simplify(.5).exterior.coords)),n=1.7,off=.05,reach=1.5,size=.42,dry=.14) for q_ in litter]+[dict(line=rr(way[W+k]),n=1.5,off=1.6,reach=2.2,size=.40,dry=.12) for k in('37019177','37019175','37019176','112551434')],trails=[dict(line=rr(walk),w=3.,mat='concrete',up=.10)],extra=ex,pine=.40,trees=13500,rim=9000,skip=[],clear=[[-190,72,42],[-160,92,26],[-215,45,26],[-240,40,30]])
+    site(S_,main='jt-bridge',view=[-177.,88.,44.,-206.,-36.,18.],infill=False,hill=True,beds=beds,reeds=[],tufts=[dict(line=rr(np.array(q_.simplify(.5).exterior.coords)),n=1.7,off=.05,reach=1.5,size=.42,dry=.14) for q_ in litter]+[dict(line=rr(way[W+k]),n=1.5,off=1.6,reach=2.2,size=.40,dry=.12) for k in('37019177','37019175','37019176','112551434')],trails=[dict(line=rr(walk),w=3.,mat='concrete',up=.13)],extra=ex,pine=.40,trees=13500,rim=9000,skip=[],clear=[[-190,72,42],[-160,92,26],[-215,45,26],[-240,40,30]])
 def manch():
     from scipy.ndimage import gaussian_filter1d
     import land
@@ -1126,7 +1126,7 @@ def sejong():
         for c,(kind,p) in enumerate(out):
             m=p.mean(0)
             if kind=='steps': W_(f'{id}{c}','','water_steps',m,P0,far=dict(r=75),line=rr(p[::1]-m)); continue
-            W_(f'{id}{c}','','lakebank',m,WAT,far=dict(r=80),path=[[round(float(a_),2),round(float(b_),2)] for a_,b_ in p-m],top=round(top(*m)-WAT,2),kind=kind,seed=c+1,reedy=(.62 if kind=='grass' else 0.))
+            W_(f'{id}{c}','','meadowbank',m,WAT,far=dict(r=80),path=[[round(float(a_),2),round(float(b_),2)] for a_,b_ in p-m],top=round(top(*m)-WAT,2),kind=kind,seed=c+1,reedy=(.62 if kind=='grass' else 0.))
     edge=lambda x,y:max(abs(x),abs(y))>444; sh_=lambda x,y:P0 if plaza.distance(Point(x,y))<8 else -6.9 if beach.distance(Point(x,y))<8 else SH
     R0=LineString(list(rim.coords)[::-1] if rim.is_ccw else rim.coords); banks('bank',R0,sh_,lambda x,y:None if edge(x,y) else 'steps' if plaza.distance(Point(x,y))<1.6 and y<-19 and x>82 else 'sand' if beach.distance(Point(x,y))<4 else 'quay' if min(boule.distance(Point(x,y)),pier.distance(Point(x,y)),plaza.distance(Point(x,y)))<2 else 'grass')
     for k_,i in enumerate(isles_): e=i.exterior; banks(f'isle{k_}',LineString(e.coords if e.is_ccw else list(e.coords)[::-1]),lambda x,y:IS,(lambda x,y:'sand' if x<216 and y<-300 and y>-385 and x-198<(y+343)*.72+14 else 'quay') if i.centroid.y<0 else lambda x,y:'quay')
@@ -1242,7 +1242,7 @@ def arboretum():
             while i<n:
                 m=i
                 while m<n and not off[m] and m-i<52: m+=1
-                if m-i>2: p=q[np.arange(i,min(m+1,n+1))%n]; a=p.mean(0); W_(f'bank{k_}{j}{c}','','lakebank',a,WAT,far=dict(r=85),path=[[round(float(x),2),round(float(y),2)] for x,y in p-a],top=round(SH-WAT,2),kind='grass',seed=c+1,reedy=.30); c+=1
+                if m-i>2: p=q[np.arange(i,min(m+1,n+1))%n]; a=p.mean(0); W_(f'bank{k_}{j}{c}','','meadowbank',a,WAT,far=dict(r=85),path=[[round(float(x),2),round(float(y),2)] for x,y in p-a],top=round(SH-WAT,2),kind='grass',seed=c+1,reedy=.30); c+=1
                 i=max(m,i+1)
     print('banks',sum('bank' in w['id'] for w in works),'trees',len(tr),'beds',len(beds),'pins',len(pins))
     hall_=lambda id,name,at_,zz,r,**sp:W_(id,name,'hall',at_,zz,turn=-14.9,far=dict(r=r),spec=sp)

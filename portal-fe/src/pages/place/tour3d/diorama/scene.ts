@@ -7,6 +7,7 @@ import { daylight } from './daylight';
 import { createFoliage, isPictured, type TreePictures } from './foliage';
 import { gatherHomes } from './homes';
 import { gatherWaters, type Water } from './mirror';
+import { KIND } from './palette';
 
 export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string }; trees: TreePictures }
 export interface DioramaPart { term: string; at: THREE.Vector3; out: THREE.Vector3 }
@@ -24,6 +25,8 @@ export interface Diorama {
   uniforms: SurfaceUniforms;
   /** Still water, for reflections. */
   waters: Water[];
+  /** Whether any building has glass that shows its surroundings. */
+  glass: boolean;
   detailed(i: number): boolean;
   view: { eye: THREE.Vector3; target: THREE.Vector3 };
   radius: number;
@@ -58,6 +61,17 @@ const leafDepthMaterial = () => {
   return material;
 };
 
+/** Bamboo leaves let about half of the light through: their shade is cut into blades and thinned by a pattern that changes with every exposure. */
+const bambooDepthMaterial = (leaves: number[], shot: THREE.IUniform<number>) => {
+  const material = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uShot = shot;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; attribute vec4 aP; varying vec3 vLeaf;').replace('#include <begin_vertex>', `#include <begin_vertex>\nfloat leafId=mod(floor(aP.w*65535.+.5),2048.); vLeaf=vec3(aU/256.,min(1.,${leaves.map((leaf) => `step(abs(leafId-(${leaf}.)),.5)`).join('+')}));`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeaf; uniform float uShot;').replace('#include <map_fragment>', '#include <map_fragment>\nif(vLeaf.z>.5){ float e=abs(vLeaf.y-.5), n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uShot*.61803399); if(abs(fract(vLeaf.x*3.4-e*3.)-.5)>.30-.34*e||n<.5) discard; }');
+  };
+  return material;
+};
+
 export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRenderer, options: { small: boolean; signal?: AbortSignal; invalidate: () => void }): Promise<Diorama> {
   const { small, signal, invalidate } = options;
   const folder = urls.base.slice(0, urls.base.lastIndexOf('/') + 1);
@@ -71,6 +85,9 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uTown.value = header.town ? 1 : 0;
   surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
   surface.uniforms.uMown.value = header.mown ? 1 : 0;
+  surface.uniforms.uPine.value.set(...(Array.isArray(header.pinetone) ? header.pinetone : Array<number>(3).fill(header.pinetone ?? 1)));
+  surface.uniforms.uTurf.value = header.turf ?? 1;
+  surface.uniforms.uPond.value.fromArray(header.pondtone ?? [1, 1, 1]);
   surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
   header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
@@ -79,9 +96,11 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   world.rotation.x = -Math.PI / 2;
   root.add(world, surface.dome);
   const alphaDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-  const leafDepth = leafDepthMaterial();
+  const leafDepth = leafDepthMaterial(), bambooDepth = bambooDepthMaterial(['bambooleaf', 'bamboosun', 'bambooshade'].map((name) => header.mats!.indexOf(name)), surface.uniforms.uShot);
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
+  /** What stands outdoors only on summer days, such as the parasols of a bathing beach: its names start with `summer`. */
+  const seasonal: THREE.Object3D[] = []; let summer = false;
   const woods: Record<string, { light?: THREE.InstancedMesh; close?: THREE.InstancedMesh; all?: Float32Array }> = {};
   const place = (pack: Pack, group: (node?: number) => THREE.Object3D) => {
     for (const mesh of pack.header.meshes) {
@@ -95,10 +114,11 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
       object.castShadow = !backdrop && !/^(leaf|falls|clear)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
-      object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
+      object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : /^bamb/.test(mesh.name) ? bambooDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
       object.name = mesh.name;
       object.userData.node = mesh.node;
+      if (mesh.name.startsWith('summer')) { object.visible = summer; seasonal.push(object); }
       if (object instanceof THREE.InstancedMesh && /^tree/.test(mesh.name)) {
         const kind = mesh.name.slice(0, 5), pair = (woods[kind] ??= {});
         if (mesh.name.endsWith('h')) pair.close = object; else pair.light = object;
@@ -286,7 +306,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
         if (!near.has(i) && !pending.has(i) && header.near?.[sites[i].id]) void detail(i);
       }
     },
-    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()),
+    uniforms: surface.uniforms, waters: gatherWaters(wetPoints()), glass: header.mats!.some((name) => KIND[name] === 26),
     expose(k) {
       vault.visible = k >= 0;
       surface.uniforms.uRef.value = k >= 0 ? 1 : 0;
@@ -307,12 +327,14 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       u.uSky.value.copy(light.sky); u.uGnd.value.copy(light.ground); u.uHaze.value.copy(light.haze);
       u.uEV.value = light.exposure; u.uNight.value = light.night; u.uSeason.value = season;
       foliage.setSeason(season);
+      summer = season === 1 && light.night < .5;
+      seasonal.forEach((object) => { object.visible = summer; });
       if (span) shade(centre.clone(), span, true);
     },
     dispose() {
       abort.abort();
       root.traverse((object) => { if (object instanceof THREE.Mesh && object !== surface.dome) object.geometry.dispose(); if (object instanceof THREE.InstancedMesh) object.dispose(); });
-      alphaDepth.dispose(); leafDepth.dispose(); sun.shadow.dispose(); vault.shadow.dispose(); foliage.dispose(); surface.dispose();
+      alphaDepth.dispose(); leafDepth.dispose(); bambooDepth.dispose(); sun.shadow.dispose(); vault.shadow.dispose(); foliage.dispose(); surface.dispose();
     },
   };
 }

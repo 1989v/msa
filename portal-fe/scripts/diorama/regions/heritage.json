@@ -1,19 +1,5 @@
 [
  {
-  "name": "죽녹원 한옥",
-  "precinct": [
-   "way/513330739"
-  ],
-  "style": "minga",
-  "soil": false,
-  "modern": [
-   "죽녹원 화장실",
-   "죽향문화체험마을 화장실"
-  ],
-  "halls": {},
-  "face": -90
- },
- {
   "name": "환구단",
   "precinct": [
    "way/767869618"

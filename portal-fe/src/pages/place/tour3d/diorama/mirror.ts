@@ -68,3 +68,40 @@ export class Mirror {
 
   dispose() { this.target.dispose(); }
 }
+
+/** Draws the scene once in every direction from a point in the open, for window glass to look up. Nothing is downloaded for it. */
+export class Surroundings {
+  private readonly target: THREE.WebGLCubeRenderTarget;
+  private readonly eyes: THREE.CubeCamera;
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly diorama: Diorama;
+
+  constructor(renderer: THREE.WebGLRenderer, diorama: Diorama, size: number) {
+    this.renderer = renderer; this.diorama = diorama;
+    this.target = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+    this.eyes = new THREE.CubeCamera(1, 24000, this.target);
+  }
+
+  /** The light or the season has changed: what was drawn no longer fits. */
+  stale() { this.diorama.uniforms.uAroAt.value.w = 0; }
+
+  /** `hit` is what the camera looks at. Nothing stands between the two, so a point on that line is in the open. */
+  draw(scene: THREE.Scene, camera: THREE.Camera, hit: THREE.Vector3) {
+    const { renderer, diorama, eyes, target } = this, { uAro, uAroAt, uMirL, uCut } = diorama.uniforms, held = uAroAt.value as THREE.Vector4;
+    if (!diorama.glass) return;
+    const away = camera.position.distanceTo(hit), at = hit.clone().lerp(camera.position, Math.min(0.4, 14 / away)), reach = THREE.MathUtils.clamp(away * 1.5, 40, 600);
+    if (held.w > 0 && at.distanceTo(eyes.position) < held.w * 0.15 && Math.abs(held.w - reach) < held.w * 0.4) return;
+    held.w = 0;
+    uAro.value = null;
+    uMirL.value = -1e9;
+    // Above its lowest value the cut only asks for light that is not graded yet.
+    uCut.value = -1e7;
+    eyes.position.copy(at);
+    eyes.update(renderer, scene);
+    uCut.value = -1e9;
+    uAro.value = target.texture;
+    held.set(at.x, at.y, at.z, reach);
+  }
+
+  dispose() { this.target.dispose(); }
+}
