@@ -54,8 +54,8 @@ export interface PackHeader {
   meadow?: boolean;
   /** The turf is mown lawn: it varies less from place to place than a meadow. */
   mown?: boolean;
-  /** How light the pines are, 1 being the usual green. Woods of black pine are darker. */
-  pinetone?: number;
+  /** How light the pines are, 1 being the usual green, or the same for red, green and blue. Woods of black pine are darker. */
+  pinetone?: number | [number, number, number];
   /** Brightness of unmown grass against the usual one. */
   turf?: number;
   /** Ground height in decimetres, columns west to east, each south to north. */

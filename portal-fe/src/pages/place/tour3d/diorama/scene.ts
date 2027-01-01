@@ -71,7 +71,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   surface.uniforms.uTown.value = header.town ? 1 : 0;
   surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
   surface.uniforms.uMown.value = header.mown ? 1 : 0;
-  surface.uniforms.uPine.value = header.pinetone ?? 1;
+  surface.uniforms.uPine.value.set(...(Array.isArray(header.pinetone) ? header.pinetone : Array<number>(3).fill(header.pinetone ?? 1)));
   surface.uniforms.uTurf.value = header.turf ?? 1;
   surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
   header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
