@@ -1,0 +1,4 @@
+// 장면을 그려 PNG 로 받는다. 화면 글자는 compose.mjs 가 이 그림 위에 얹는다
+import { writeFileSync } from 'node:fs'; import { open, sleep } from './browser.mjs';
+const [out, query = '', w = '1920', h = '1080'] = process.argv.slice(2), page = await open(query, { width: +w, height: +h });
+try { let fp = null; for (let i = 0; i < 240 && !fp?.ready; i++) { await sleep(500); fp = await page.state(); } const len = await page.evaluate('window.__still.length'); let s = ''; for (let i = 0; i < len; i += 4e6) s += await page.evaluate(`window.__still.slice(${i}, ${i + 4e6})`); writeFileSync(out, Buffer.from(s.split(',')[1], 'base64')); writeFileSync(out.replace(/png$/, 'json'), JSON.stringify(fp)); console.log(JSON.stringify(fp)); } finally { const bad = [...new Set(page.logs.filter((l) => /^\[(error|exception|warning)/.test(l)).map((l) => l.slice(0, 260)))]; console.log(bad.slice(0, 6).join('\n')); await page.close(); }

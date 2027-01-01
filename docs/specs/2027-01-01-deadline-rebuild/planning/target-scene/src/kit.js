@@ -1,0 +1,22 @@
+// 모델을 불러오고 조각을 이름으로 꺼낸다. 인물은 뼈가 향할 방향으로 자세를 잡는다
+import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+const loader = new GLTFLoader(), cache = new Map();
+export const load = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(url)); return cache.get(url); };
+export const kits = {};
+export async function need(ids) { await Promise.all(ids.map(async (id) => { const g = await load(`/ph/${id}/${id}.gltf`); g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; for (const m of [o.material].flat()) { if (m.map) m.map.anisotropy = 8; if (/glass/i.test(m.name)) o.castShadow = false; } } }); kits[id] = g.scene; if (ALPHA[id]) { const [re, file] = ALPHA[id], t = await new THREE.TextureLoader().loadAsync(`/ph/${id}/textures/${file}`); g.scene.traverse((o) => { if (!o.isMesh || !re.test(o.material.name)) return; const m = o.material; if (!m.userData.cut) { const a = t.clone(); a.wrapS = a.wrapT = THREE.RepeatWrapping; a.flipY = false; a.repeat.copy(m.map.repeat); a.offset.copy(m.map.offset); a.rotation = m.map.rotation; a.anisotropy = 16; m.alphaMap = a; m.transparent = /wire/.test(m.name); m.alphaTest = m.transparent ? 0.05 : 0.35; m.side = THREE.DoubleSide; m.depthWrite = !m.transparent; m.userData.cut = true; } }); } })); }
+const ALPHA = { modular_chainlink_fence: [/wire/, 'modular_chainlink_fence_wire_alpha_1k.jpg'], shrub_02: [/./, 'shrub_02_alpha_1k.jpg'], weed_plant_02: [/./, 'weed_plant_02_alpha_1k.jpg'], grass_medium_01: [/./, 'grass_medium_01_alpha_1k.jpg'] };
+/** 조립식 모델에서 이름이 맞는 조각을 원점으로 옮겨 꺼낸다. 이름이 없으면 통째로 꺼낸다 */
+export function piece(id, name) { if (!name) return kits[id].clone(true); const o = kits[id].children.find((c) => c.name === name || c.name === name.replace('~', id)); if (!o) throw new Error(`${id}: ${name} 없음`); const c = o.clone(true); c.position.set(0, 0, 0); return c; }
+export function put(parent, o, x, y, z, ry = 0, s = 1) { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.rotation.y = ry; if (s !== 1) g.scale.setScalar(s); parent.add(g); return g; }
+const V = (a) => new THREE.Vector3(...a).normalize(), q = new THREE.Quaternion(), pw = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3();
+/** 뼈를 세계 좌표의 방향으로 돌린다. 자식 뼈가 그 방향에 오게 한다 */
+function aim(bones, name, child, dir) { const B = bones[name], C = bones[child]; B.updateWorldMatrix(true, false); C.updateWorldMatrix(false, false); a.setFromMatrixPosition(B.matrixWorld); b.setFromMatrixPosition(C.matrixWorld).sub(a).normalize(); q.setFromUnitVectors(b, dir); B.parent.getWorldQuaternion(pw); const w = new THREE.Quaternion(); B.getWorldQuaternion(w); B.quaternion.copy(pw.invert().multiply(q).multiply(w)); B.updateWorldMatrix(false, true); }
+function twist(bones, name, axis, ang) { const B = bones[name]; B.updateWorldMatrix(true, false); const w = new THREE.Quaternion(); B.getWorldQuaternion(w); B.parent.getWorldQuaternion(pw); q.setFromAxisAngle(axis, ang); B.quaternion.copy(pw.invert().multiply(q).multiply(w)); B.updateWorldMatrix(false, true); }
+/** 자세는 앞 +z, 위 +y, 왼손 +x 를 기준으로 적는다 */
+export async function person(url, pose) { const src = await load(url), root = cloneSkinned(src.scene), bones = {}; root.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); root.updateMatrixWorld(true);
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+  if (pose) { const { lean = 0, side = 0, turn = 0, head = 0, headTurn = 0, headTilt = 0, drop = 0 } = pose; twist(bones, 'pelvis', X, lean * 0.4); for (const s of ['spine_01', 'spine_02', 'spine_03']) { twist(bones, s, X, lean * 0.2); twist(bones, s, Z, side / 3); twist(bones, s, Y, turn / 3); } twist(bones, 'neck_01', X, head / 2); twist(bones, 'head', X, head / 2); twist(bones, 'head', Y, headTurn); twist(bones, 'head', Z, headTilt);
+    for (const [k, [n, c]] of Object.entries({ ua: ['upperarm', 'lowerarm'], la: ['lowerarm', 'hand'], th: ['thigh', 'calf'], ca: ['calf', 'foot'], ft: ['foot', 'ball'] })) for (const s of ['l', 'r']) { const d = pose[k + s]; if (d) aim(bones, `${n}_${s}`, `${c}_${s}`, V(d)); } root.position.y -= drop; }
+  const g = new THREE.Group(); g.add(root); g.userData.bones = bones; return g; }

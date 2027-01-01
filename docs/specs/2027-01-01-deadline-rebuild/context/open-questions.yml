@@ -1,0 +1,17 @@
+questions:
+  - id: OQ1
+    status: open
+    question: 목표 그림의 분위기, 카메라 거리, 결정 색이 맞는가
+    owner: user
+  - id: OQ2
+    status: open
+    question: 하루 4분(낮 2분 30초, 밤 1분 30초)과 일곱 날이 맞는가. 첫 2분을 만든 뒤 손으로 해 보고 정한다
+    owner: user
+  - id: OQ3
+    status: open
+    question: 온라인 2인 협동을 첫 공개에 넣는가. 지금 제안은 혼자 하는 판을 먼저 내고, 두 사람 몫의 자리만 규칙에 남겨 두는 것이다
+    owner: user
+  - id: OQ4
+    status: open
+    question: 본편은 다른 게임의 코드를 연 적 없는 새 세션이 만든다(제작 기준 3절). 이 세션은 목표 그림까지만 만든다
+    owner: claude
