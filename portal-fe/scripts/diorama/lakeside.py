@@ -98,17 +98,22 @@ def bar(g,p,q,w,h,mat,up=UP):
     p,q=np.asarray(p,float),np.asarray(q,float); L=np.linalg.norm(q-p)
     if L<1e-3: return
     x=(q-p)/L; y=np.cross(up,x); y/=np.linalg.norm(y); box(g,(0,0,0),(L,w,h),0,I[mat],T=frame((p+q)/2,x,y,np.cross(x,y)))
-def skirt(g,E,out,fine,h=1.05,top=.12):
+def skirt(g,E,out,fine,h=1.45,top=.12):
     """pale glass panels hung along the rim of a deck, with a dark shadow gap between them. out: +1 when the open side is on the left of the line"""
-    N=left(E)*out; A=E+N*.10+UP*top; B=E+N*.02+UP*(top-h); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]
+    N=left(E)*out; A=E+N*.10+UP*top; B=E+N*.02+UP*(top-h); M_=A+(B-A)*.34
     for i in range(len(E)-1):
-        e=.02 if fine else 0.; f=lambda P,t:P[i]+(P[i+1]-P[i])*t; q=np.array([f(A,e),f(A,1-e),f(B,1-e),f(B,e)]); g.add(q,[[0,1,2,3][::1 if out<0 else -1]] if False else [[3,2,1,0] if out<0 else [0,1,2,3]],None,I['frostpanel'],.35+.3*((i*7)%5)/5); m=(E[i+1]-E[i])/np.linalg.norm(E[i+1]-E[i])
+        e=.006 if fine else 0.; f=lambda P,t:P[i]+(P[i+1]-P[i])*t
+        for P,Q,k in(((A,M_,0),(M_,B,1)) if fine else ((A,B,0),)): d=(Q-P)*.012*fine; q=np.array([f(P+d,e),f(P+d,1-e),f(Q-d,1-e),f(Q-d,e)]); g.add(q,[[3,2,1,0] if out<0 else [0,1,2,3]],None,I['frostpanel'],.35+.3*((i*7+k*3)%5)/5)
     face(g,np.stack([E+N*.10+UP*top,E-N*.16+UP*top],1),'satinsteel'); face(g,np.stack([E-N*.16+UP*top,E-N*.16],1),'satinsteel',-N[:-1,None]); face(g,np.stack([E-N*.05+UP*(top-.05),E-N*.05+UP*(top-h)],1),'blackmetal',N[:-1,None])
 def railing(g,E,fine,mat='brownsteel',bars=(.22,.42,.62,.82),h=1.1,lean=0.):
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; n=max(1,int(round(s[-1]/(1.6 if fine else 4.)))); Q=np.stack([np.interp(np.linspace(0,s[-1],n+1),s,E[:,k]) for k in range(3)],1)
     for p in Q: box(g,p+UP*h/2,(.07,.07,h),0,I[mat],.5)
     for a,b in zip(Q[:-1],Q[1:]):
         bar(g,a+UP*h,b+UP*h,.10,.06,mat); [bar(g,a+UP*k,b+UP*k,.03,.035,mat) for k in (bars if fine else bars[1::2])]
+def glassrail(g,E,fine,h=1.12):
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; n=max(1,int(round(s[-1]/(1.7 if fine else 4.)))); Q=np.stack([np.interp(np.linspace(0,s[-1],n+1),s,E[:,k]) for k in range(3)],1)
+    for p in Q: rod(g,p,p+UP*h,.03,'satinsteel',4)
+    for a,b in zip(Q[:-1],Q[1:]): rod(g,a+UP*h,b+UP*h,.038,'satinsteel',5); fine and g.add(np.array([a+UP*.10,b+UP*.10,b+UP*(h-.1),a+UP*(h-.1)]),[[0,1,2,3],[3,2,1,0]],None,I['clearpane'],.5)
 def posts(g,Q,z0,z1,r=.45,n=10,mat='concrete'):
     for p in Q: m=M(); lathe(m,[(r,z0),(r,z1)],n,I[mat],cap=False); g.merge(m,T((p[0],p[1],0)))
 def deckfill(g,q,z,mat='lakedeck',ang=0.,t=.5,under='concrete'):
@@ -128,7 +133,7 @@ def seats(g,fine):
             p=p.simplify(.02)
             for w,m,zz in((way,'frostpanel',z-.01),(None,'decking',z)):
                 for s in getattr(o:=(p.intersection(way) if w is not None else p.difference(way)),'geoms',[o]):
-                    if s.geom_type=='Polygon' and s.area>.05: prism(g,np.array(s.exterior.coords)[:-1],0 if i==0 else zz-rise-.1,zz,'walkwood' if w is None else m,m)
+                    if s.geom_type=='Polygon' and s.area>.05: R_=np.array(s.exterior.coords)[:-1]; prism(g,R_,0 if i==0 else zz-rise-.1,zz-(.13 if w is None else 0),'concrete' if w is None else m,m); w is None and prism(g,R_,zz-.13,zz,m,m)
                     if fine and w is not None and s.geom_type=='Polygon' and s.area>.05: h=s.intersection(ring(r0-.45,r0)); 
         if fine:
             for a in(-23,0,23): u=np.array([np.cos(np.radians(mid+a)),np.sin(np.radians(mid+a))]); c=CF+u*(r0-.22); Point(*c).within(lim.buffer(.5)) and box(g,(0,0,0),(.45,1.2,rise/2),0,I['frostpanel'],.5,T=frame((*c,z-rise*.75),(*u,0),(-u[1],u[0],0),UP))
@@ -137,8 +142,8 @@ def terrace_line():
     E=smooth(BEHIND,1.); E=E[(np.arange(len(E))>=8)]; E=E[:-7]; n=np.c_[left(E)[:,:2]]; E=E+n*.75; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; z=np.interp(s,[0,1.5,8,9.6,16,56.3,59.8,66.6,77.5],[0,0,2.2,2.2,T_,T_,T2,T2,0]); k=np.flatnonzero(z>1e-6); k=slice(k[0]-1,k[-1]+2); E,z=E[k],z[k]; return np.c_[E,z]
 def rear_walk(g,fine):
     E=terrace_line(); N=-left(E)*-1; w=2.55; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))]; flat_=np.isclose(E[:,2],T_); i0,i1=np.flatnonzero(flat_)[[0,-1]]
-    inner=E+N*w; zone=Polygon(np.r_[E[i0:i1+1,:2],(E+N*9.)[i0:i1+1,:2][::-1]]).buffer(0).difference(Point(*CF).buffer(R1-.05,64)); deckfill(g,zone,T_,'lakedeck',.8,.35,'walkwood')
-    low_=np.flatnonzero(np.isclose(E[:,2],T2)&(np.arange(len(E))>i1)); j1=low_[-1]; z2=Polygon(np.r_[E[low_[0]:j1+1,:2],(E+N*7.)[low_[0]:j1+1,:2][::-1]]).buffer(0).difference(level(T2,.25).buffer(0)).difference(zone.buffer(.02)).difference(Polygon(np.r_[E[low_[0]:j1+1,:2],inner[low_[0]:j1+1,:2][::-1]]).buffer(.01)); deckfill(g,z2,T2,'lakedeck',.8,.35,'walkwood')
+    inner=E+N*w; zone=Polygon(np.r_[E[i0:i1+1,:2],(E+N*9.)[i0:i1+1,:2][::-1]]).buffer(0).difference(Point(*CF).buffer(R1-.05,64)); deckfill(g,zone,T_,'lakedeck',.8,.35,'umberboard')
+    low_=np.flatnonzero(np.isclose(E[:,2],T2)&(np.arange(len(E))>i1)); j1=low_[-1]; z2=Polygon(np.r_[E[low_[0]:j1+1,:2],(E+N*7.)[low_[0]:j1+1,:2][::-1]]).buffer(0).difference(level(T2,.25).buffer(0)).difference(zone.buffer(.02)).difference(Polygon(np.r_[E[low_[0]:j1+1,:2],inner[low_[0]:j1+1,:2][::-1]]).buffer(.01)); deckfill(g,z2,T2,'lakedeck',.8,.35,'umberboard')
     for a,b in((0,i0),(i1,len(E)-1)):   # the two stairs
         for i in range(a,b):
             p,q=E[i],E[i+1]; rise=q[2]-p[2]; L_=np.linalg.norm((q-p)[:2]); n=max(1,int(round(abs(rise)/.165))) if fine else 1
@@ -149,7 +154,7 @@ def rear_walk(g,fine):
                 if fine and abs(rise)>.01: a_,b_=(V[0],V[3]) if rise>0 else (V[1],V[2]); h=abs(rise)/n; W=np.array([a_,b_,b_-UP*h,a_-UP*h]); g.add(np.r_[W,W],[[0,1,2,3],[7,6,5,4]],None,I['walkwood'],.5)
     hi=E[:,2]>.35
     for X,o in((E,-1),(inner,1)):   # dark boards along the edge, and the handrail over them
-        face(g,np.stack([X+N*.02*-o+UP*.10,X+N*.02*-o-UP*.75],1)[hi],'brownsteel',(N*o)[:-1,None][hi[:-1]][:hi.sum()-1]); face(g,np.stack([X+N*.09*o*1.+UP*.10,X+N*.09*o-UP*.75],1)[hi],'brownsteel',(-N*o)[:-1,None][hi[:-1]][:hi.sum()-1])
+        face(g,np.stack([X+N*.02*-o+UP*.10,X+N*.02*-o-UP*.75],1)[hi],'umberboard',(N*o)[:-1,None][hi[:-1]][:hi.sum()-1]); face(g,np.stack([X+N*.09*o*1.+UP*.10,X+N*.09*o-UP*.75],1)[hi],'umberboard',(-N*o)[:-1,None][hi[:-1]][:hi.sum()-1])
     k=2 if fine else 4
     for X,sel in((E,slice(None)),(inner,None)):
         if sel is None: Y_=[inner[:i0+1],inner[i1:]]
@@ -167,18 +172,18 @@ def pebble_stage():
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(6); W=np.eye(3)[:,:2]
         c=A[t].mean(1); fn=np.cross(A[t[:,1]]-A[t[:,0]],A[t[:,2]]-A[t[:,0]]); fn/=np.linalg.norm(fn,axis=1)[:,None]
         for f,m,n in zip(t,c,fn):
-            u_=share(m); low=m[2]<(6.3 if u_>.925 else 4.6 if u_>.905 else 3.6 if u_<.22 and not (1.9<m[2] and rng_(m)) else 1.9); rn=float(np.clip(r.beta(2.2,2.2),.02,.98)); g.add(A[f],[[0,1,2]],[W],I['pebbledark' if low else 'pebbleglass'],rn); low and m[2]<2.2 and u_<.5 or g.add(A[f][::-1]-n*.05,[[0,1,2]],[W[::-1]],I['frostpanel'],.3+.4*rn)
-        rim=A[:nb]; [rod(g,a,b,.15 if fine else .17,'floodwhite',6 if fine else 4) for a,b in zip(rim,np.roll(rim,-1,0)) if np.linalg.norm(a-b)<6.]
+            u_=share(m); low=m[2]<(6.3 if u_>.925 else 4.6 if u_>.905 else 3.6 if u_<.22 and not (1.9<m[2] and rng_(m)) else 1.9); rn=float(np.clip(r.beta(2.2,2.2),.02,.98)); g.add(A[f],[[0,1,2]],[W],I['pebbledark' if low else 'pebbleglass'],rn); low or g.add(A[f][::-1]-n*.05,[[0,1,2]],[W[::-1]],I['innerglass'],.3+.4*rn)
+        rim=A[:nb]; [rod(g,a,b,.12 if fine else .15,'floodwhite',6 if fine else 4) for a,b in zip(rim,np.roll(rim,-1,0)) if np.linalg.norm(a-b)<6.]
         if fine:
             q=c-fn*1.15; q[:,2]=np.maximum(q[:,2],.3); E={}
             for i,f in enumerate(t):
-                for k in range(3): rod(g,q[i],A[f[k]]-N[f[k]]*.06,.055,'zincsteel',3); E.setdefault(tuple(sorted((f[k],f[(k+1)%3]))),[]).append(i)
-            for e,v in E.items(): rod(g,A[e[0]]-N[e[0]]*.07,A[e[1]]-N[e[1]]*.07,.06,'zincsteel',3); len(v)==2 and rod(g,q[v[0]],q[v[1]],.07,'zincsteel',4)
+                for k in range(3): rod(g,q[i],A[f[k]]-N[f[k]]*.10,.05,'postgrey',3); E.setdefault(tuple(sorted((f[k],f[(k+1)%3]))),[]).append(i)
+            for e,v in E.items(): rod(g,A[e[0]]-N[e[0]]*.11,A[e[1]]-N[e[1]]*.11,.055,'postgrey',3); len(v)==2 and rod(g,q[v[0]],q[v[1]],.065,'postgrey',4)
             b=M(); lathe(b,[(.001,-.09),(.14,-.05),(.16,.02),(.10,.10),(.001,.13)],6,I['blackmetal']); S.lib['knot']=('m',b); S.put('knot',[frame(p,x:=np.cross(n,(.3,.5,.8))/np.linalg.norm(np.cross(n,(.3,.5,.8))),np.cross(n,x),n) for p,n in zip(A,N)])
             line=spine(np.linspace(0,1,200))[0]; b=M(); box(b,(0,0,.27),(.22,.17,.13),0,I['blackmetal'],.5); box(b,(0,0,.12),(.05,.05,.22),0,I['blackmetal'],.5); S.lib['lamp']=('m',b); S.put('lamp',[T(p,rz=float(i)) for i,(p,n) in enumerate(zip(A,N)) if n[2]>.7 and np.linalg.norm(line-p[:2],axis=1).min()<.95])
         # deck
         F=smooth(AHEAD,1.6 if fine else 4.); B=smooth(BEHIND,1.6 if fine else 4.); deckfill(g,np.r_[F,B[::-1]],0.,'lakedeck',np.radians(40),.5)
-        for X,o in((F,1),(B,-1)): X=np.c_[X,0*X[:,0]]; skirt(g,X,o,fine); railing(g,X-left(X)*o*.12,fine,'brownsteel' if o>0 else 'satinsteel')
+        for X,o in((F,1),(B,-1)): X=np.c_[X,0*X[:,0]]; skirt(g,X,o,fine); railing(g,X-left(X)*o*.12,fine,'brownsteel') if o>0 else glassrail(g,X-left(X)*o*.12,fine)
         seats(g,fine); rear_walk(g,fine)
         I_=Polygon(np.r_[F,B[::-1]]).buffer(-1.6); G_=[(x,y) for x in np.arange(-26,34,9.) for y in np.arange(-30,42,9.) if I_.contains(Point(x,y))]+[tuple(I_.exterior.interpolate(k).coords[0]) for k in np.arange(0,I_.exterior.length,9.5)]; posts(g,G_,WATER-2.5,-.45,.42,10 if fine else 5)
         out.append(S)
@@ -259,12 +264,17 @@ def open_book(l=82.,w=59.4):
         d=(B-A)/np.linalg.norm(B-A,axis=1)[:,None]; A1=A+d*band; B1=B-d*band; ins=1.5
         for s in(-1,1):
             y=s*w/2; yi=s*(w/2-ins); to=(0,s,0); sheet(A,A1,y,y,'wallwhite',to); sheet(B1,B,y,y,'wallwhite',to); sheet(A1,A1,y,yi,'wallwhite',-UP); sheet(B1,B1,y,yi,'wallwhite',UP)
-            k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A1,axis=0),axis=1))]; h=np.linalg.norm(A1-B1,axis=1); face(g,np.stack([np.c_[A1[:,0],np.full(n+1,yi),A1[:,1]],np.c_[B1[:,0],np.full(n+1,yi),B1[:,1]]],1),'curtainglass',to,uv=np.stack([np.stack([k,h],1),np.stack([k,0*k],1)],1))
+            k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A1,axis=0),axis=1))]; h=np.linalg.norm(A1-B1,axis=1); face(g,np.stack([np.c_[A1[:,0],np.full(n+1,yi),A1[:,1]],np.c_[B1[:,0],np.full(n+1,yi),B1[:,1]]],1),'bookglass',to,uv=np.stack([np.stack([k,h],1),np.stack([k,0*k],1)],1))
             if fine:
-                for c in np.linspace(-1,1,66)[1:-1]: a=np.array([np.interp(c,u,A1[:,0]),yi+s*.16,np.interp(c,u,A1[:,1])]); b=np.array([np.interp(c,u,B1[:,0]),yi+s*.16,np.interp(c,u,B1[:,1])]); bar(g,a,b,.10,.34,'zincwhite',np.array([0,1.,0]))
+                for c in np.linspace(-1,1,66)[1:-1]: a=np.array([np.interp(c,u,A1[:,0]),yi+s*.16,np.interp(c,u,A1[:,1])]); b=np.array([np.interp(c,u,B1[:,0]),yi+s*.16,np.interp(c,u,B1[:,1])]); bar(g,a,b,.07,.30,'satinsteel',np.array([0,1.,0]))
                 r=np.random.default_rng(int(5+s))
                 for c in range(64):   # the joints of the glass stand at a different height in every bay
-                    for f in np.sort(r.uniform(.08,.95,3)): a,b=[(1-f)*np.array([np.interp(v,u,A1[:,0]),yi+s*.05,np.interp(v,u,A1[:,1])])+f*np.array([np.interp(v,u,B1[:,0]),yi+s*.05,np.interp(v,u,B1[:,1])]) for v in(-1+c/32.5,-1+(c+1)/32.5)]; bar(g,a,b,.05,.07,'zincwhite')
+                    for f in np.sort(r.uniform(.08,.95,3)): a,b=[(1-f)*np.array([np.interp(v,u,A1[:,0]),yi+s*.05,np.interp(v,u,A1[:,1])])+f*np.array([np.interp(v,u,B1[:,0]),yi+s*.05,np.interp(v,u,B1[:,1])]) for v in(-1+c/32.5,-1+(c+1)/32.5)]; bar(g,a,b,.04,.05,'satinsteel')
+            if s<0:   # dark openings scattered over the lower part of the lake front
+                r=np.random.default_rng(12)
+                for c in range(64):
+                    for f in r.uniform(.30,1.,3):
+                        if r.random()<.75*f: v=-1+(c+.5)/32.5; a=[np.interp(v,u,A1[:,k])*(1-f)+np.interp(v,u,B1[:,k])*f for k in(0,1)]; z_=min(max(a[1],np.interp(v,u,B1[:,1])+.9),np.interp(v,u,A1[:,1])-.9); h_=r.uniform(.3,.8); g.add(np.array([(a[0]+p_,yi+s*(.10 if fine else .3),z_+q_*h_) for p_,q_ in((-.52,-1),(.52,-1),(.52,1),(-.52,1))]),[[0,1,2,3]],None,I['smokeglass'],.5)
         for e in(0,-1):   # the two stone ends, which lean outwards
             s=-1 if e==0 else 1; P=np.array([[(A[e,0],-w/2,A[e,1]),(A[e,0],w/2,A[e,1])],[(B[e,0],-w/2,B[e,1]),(B[e,0],w/2,B[e,1])]]); face(g,P,'wallwhite',(s,0,0))
             if fine:
@@ -276,7 +286,7 @@ def open_book(l=82.,w=59.4):
             for y,to in((-w/2+6,(0,-1,0)),(w/2-8,(0,1,0))): face(g,np.stack([np.c_[X,np.full(m+1,y),zt],np.c_[X,np.full(m+1,y),0*X-.6]],1),'curtainglass',to,uv=np.stack([np.stack([X,zt],1),np.stack([X,0*X],1)],1))
             xe=x0 if s<0 else x1; ze=float(low(np.array(xe)))+.25; face(g,np.array([[(xe,-w/2+6,ze),(xe,w/2-8,ze)],[(xe,-w/2+6,-.6),(xe,w/2-8,-.6)]]),'curtainglass',(s,0,0),uv=np.array([[(0,ze),(w-14,ze)],[(0,0),(w-14,0)]])); posts(g,[(s*(b+4.),y) for y in(-w/2+9,0,w/2-11)],-.6,float(low(np.array(b+2.)))+1.2,.55,12 if fine else 6,'satinsteel')
         h=lambda x:float(top(np.array(x)))
-        box(g,(0,2,h(0)+.1),(40,19,1.),0,I['greypaver'],.4); box(g,(-9,-9.,h(8)+1.9),(34,8,4.4),0,I['curtainglass'],.5); box(g,(-9,-9.,h(8)+4.25),(35,9,.4),0,I['wallwhite'],.5); box(g,(-18,10,h(18)+1.4),(13,12,3.6),0,I['wallwhite'],.5); box(g,(19,8,h(19)+1.),(12,14,2.6),0,I['wallwhite'],.5)
+        box(g,(0,2,h(0)+.1),(40,19,1.),0,I['greypaver'],.4); gx=np.arange(-27.5,25.1,1.5); gy=-w/2+9.; zb=h(0)-.2; face(g,np.array([[(-27.5,gy,zb+6.6),(25,gy,zb+6.6)],[(-27.5,gy,zb),(25,gy,zb)]]),'aquaglass',(0,-1,0)); box(g,(-1.25,gy+7.05,zb+3.3),(52.5,14,6.6),0,I['curtainglass'],.5); box(g,(-1.25,gy+7.,zb+6.75),(53.1,14.6,.3),0,I['wallwhite'],.5); [box(g,(x,gy-.06,zb+3.3),(.09,.12,6.6),0,I['satinsteel'],.5) for x in (gx if fine else gx[::4])]; [box(g,(-1.25,gy-.06,zb+k),(52.5,.10,.08),0,I['satinsteel'],.5) for k in((1.6,3.2,4.8) if fine else ())]; [box(g,(x,gy-.03,zb+4.),(l_,.12,1.3),0,I['smokeglass'],.5) for x,l_ in(((-12.,4.5),(1.,21.)) if fine else ())]; box(g,(-18,10,h(18)+1.4),(13,12,3.6),0,I['wallwhite'],.5); box(g,(19,8,h(19)+1.),(12,14,2.6),0,I['wallwhite'],.5)
         return S
     return make(False),make(True),[]
 def glass_casket(ring,base,turn_=-21.,side=37.,h=25.,up=6.2,seed=3):
@@ -379,11 +389,11 @@ def lakebank(path,top=1.15,kind='grass',seed=1,reedy=.0):
             u=np.arange(.6,s[-1],1.25); u=u[r.random(len(u))<.8]; L_=[T((*(np.array([np.interp(x,s,C[:,k])+np.interp(x,s,N[:,k])*o for k in(0,1)])),.02+.10*a),rz=float(a*9),s=float(.28+.55*a**2)) for x,o,a in zip(u,r.uniform(-1.6,-.9,len(u)),r.random(len(u)))]; [S.put(f'boulder{v}',L_[v::3]) for v in range(3) if L_[v::3]]
         if kind=='grass' and reedy:
             for v in range(4):   # clumps of slender stalks that bend over at the top
-                m=M(); e=np.random.default_rng(90+v); mat=I['reed' if v==3 else 'culm']
-                for _ in range(20 if fine else 9):
-                    a=e.uniform(0,6.28); d=np.array([np.cos(a),np.sin(a),0]); o=np.array([-d[1],d[0],0])*(.017 if fine else .034); b0=d*e.uniform(0,.42); h_=e.uniform(1.0,2.1); k=b0+d*h_*.10+UP*h_*.62; p=b0+d*h_*e.uniform(.22,.42)+UP*h_; m.add(np.array([b0-o,b0+o,k+o,k-o,p]),[[0,1,2,3],[3,2,4],[3,2,1,0],[4,2,3]],None,mat,float(e.uniform(.15,.9)))
+                m=M(); e=np.random.default_rng(90+v); mat=I['culm' if v==3 else 'reed']
+                for _ in range(30 if fine else 12):
+                    a=e.uniform(0,6.28); d=np.array([np.cos(a),np.sin(a),0]); o=np.array([-d[1],d[0],0])*(.015 if fine else .034); b0=np.r_[e.normal(0,.30,2),0]; h_=e.uniform(.40,1.55); k=b0+d*h_*.14+UP*h_*.60; p=b0+d*h_*e.uniform(.30,.75)+UP*h_*e.uniform(.72,1.); m.add(np.array([b0-o,b0+o,k+o,k-o,p]),[[0,1,2,3],[3,2,4],[3,2,1,0],[4,2,3]],None,mat,float(e.uniform(.15,.9)))
                 S.lib[f'stalk{v}']=('m',m)
-            x=np.arange(.3,s[-1],.42 if fine else 1.1); thick=np.interp(x,np.linspace(0,s[-1],max(3,int(s[-1]/9))),r.random(max(3,int(s[-1]/9)))); x=x[thick<reedy*1.15]; L_=[T((*(np.array([np.interp(c,s,C[:,k])+np.interp(c,s,N[:,k])*o for k in(0,1)])),float(np.interp(o,[-1.2,.45],[.05,top]))),rz=float(a*11),s=float(.75+.5*a)) for c,o,a in zip(x,r.uniform(-1.15,.9,len(x)),r.random(len(x)))]; [S.put(f'stalk{v}',L_[v::4]) for v in range(4) if L_[v::4]]
+            x=np.arange(.3,s[-1],.42 if fine else 1.1); thick=np.interp(x,np.linspace(0,s[-1],max(3,int(s[-1]/9))),r.random(max(3,int(s[-1]/9)))); x=x[thick<reedy*1.15]; L_=[T((*(np.array([np.interp(c,s,C[:,k])+np.interp(c,s,N[:,k])*o for k in(0,1)])),float(np.interp(o,[-1.2,.45],[.05,top]))),rz=float(a*11),s=float(.55+.75*a*a)) for c,o,a in zip(x,r.uniform(-1.15,.9,len(x)),r.random(len(x)))]; [S.put(f'stalk{v}',L_[v::4]) for v in range(4) if L_[v::4]]
         return S
     return make(False),make(True),[]
 MAKE=dict(pebble_stage=pebble_stage,lake_walk=lake_walk,water_garden=water_garden,little_pebble=little_pebble,sunshades=sunshades,marquees=marquees,open_book=open_book,glass_casket=glass_casket,silver_hall=silver_hall,facet_hall=facet_hall,turf_seats=turf_seats,water_steps=water_steps,lakebank=lakebank)
