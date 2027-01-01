@@ -436,6 +436,7 @@
   "spiralramp": ["나선 경사로", "螺旋傾斜路", "Spiral Ramp", "나무를 깐 길이 골조 안쪽을 돌며 꼭대기 전망대까지 올라갑니다.", "A timber path winds up inside the frame to the deck at the top."],
   "eggribs": ["달걀 모양 골조", "", "Egg-shaped Frame", "흰 강관이 전망대를 둘러싸고 꼭대기에서 한 점으로 모입니다.", "White steel tubes wrap the lookout and meet at a single point above it."],
   "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."],
+  "mudae": ["수상무대섬", "水上舞臺", "Floating Stage", "호수 위에 떠 있는 공연장입니다. 세모난 유리판을 이어 붙인 지붕이 무대와 객석을 덮습니다.", "A concert stage on the lake. A shell of three-cornered panes of glass covers the stage and its seats."],
   "bentglass": ["꺾인 유리벽", "", "Bent Glass Wall", "더샵 센트럴파크의 유리 벽입니다. 위로 가면서 안쪽으로 들어갔다가 다시 나와 옆에서 보면 허리가 꺾인 모양입니다.", "The glass wall of The Sharp Central Park. It leans in and out again on the way up, so the tower looks bent at the waist from the side."],
   "whiteframe": ["흰 세로 틀", "", "White Frame", "유리벽 뒤쪽을 감싼 밝은 벽입니다. 세로로 긴 창이 층마다 다른 간격으로 나 있습니다.", "The pale wall wrapped round the back of the glass. Its tall windows are spaced differently on each floor."],
   "waveglass": ["물결 유리벽", "", "Rippled Glass Wall", "창마다 튀어나온 정도가 달라 벽 전체가 물결처럼 보입니다.", "Each window juts out by a different amount, so the whole wall looks rippled."],

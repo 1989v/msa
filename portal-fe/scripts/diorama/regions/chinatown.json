@@ -1,0 +1,71 @@
+{
+ "name": "인천 차이나타운",
+ "origin": {
+  "lat": 37.4757,
+  "lon": 126.6188
+ },
+ "zones": [
+  [
+   [
+    -60,
+    -20
+   ],
+   [
+    -20,
+    -22
+   ],
+   [
+    -20,
+    -60
+   ],
+   [
+    -60,
+    -60
+   ]
+  ]
+ ],
+ "style": "sa",
+ "soil": false,
+ "face": 0,
+ "works": [
+  {
+   "id": "ct-gate",
+   "name": "인천 차이나타운 제1패루",
+   "make": "street_gate",
+   "at": [
+    -114.0,
+    -9.8
+   ],
+   "turn": 180.0,
+   "clear": false,
+   "keep": 0.5,
+   "r": 11
+  },
+  {
+   "id": "ct-hillgate",
+   "name": "선린문",
+   "make": "hill_gate",
+   "at": [
+    148.0,
+    6.2
+   ],
+   "turn": 180.0,
+   "clear": false,
+   "keep": 0.5,
+   "r": 8
+  },
+  {
+   "id": "ct-dragongate",
+   "name": "인화문",
+   "make": "dragon_gate",
+   "at": [
+    -26.0,
+    -262.0
+   ],
+   "turn": -120.0,
+   "clear": false,
+   "keep": 0.5,
+   "r": 8
+  }
+ ]
+}
