@@ -58,6 +58,8 @@ export interface PackHeader {
   pinetone?: number | [number, number, number];
   /** Brightness of unmown grass against the usual one. */
   turf?: number;
+  /** Colour of ponds and rivers against the usual olive green, for red, green and blue. */
+  pondtone?: [number, number, number];
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: Int16Array };
   /** Lengths of the drawing records of ordinary buildings and of walls, see drawn.ts. */
