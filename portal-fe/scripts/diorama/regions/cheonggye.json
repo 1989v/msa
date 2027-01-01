@@ -521,7 +521,8 @@
     ]
    ],
    "top": -4.3,
-   "depth": 4.3
+   "depth": 4.3,
+   "floor": -3.7
   }
  ],
  "skip": [
@@ -844,7 +845,7 @@
     "base": 11.0,
     "kind": "louvre",
     "wall": "satinsteel",
-    "glass": "aquaglass",
+    "glass": "stormglass",
     "bay_w": 5.0
    }
   },
@@ -913,27 +914,27 @@
     "sides": {
      "1": {
       "kind": "blank",
-      "wall": "brownpanel",
+      "wall": "rosepanel",
       "bay_w": 3.0
      },
      "3": {
       "kind": "blank",
-      "wall": "brownpanel",
+      "wall": "rosepanel",
       "bay_w": 3.0
      },
      "2": {
       "kind": "blank",
-      "wall": "brownpanel",
+      "wall": "rosepanel",
       "bay_w": 3.0
      },
      "4": {
       "kind": "blank",
-      "wall": "brownpanel",
+      "wall": "rosepanel",
       "bay_w": 3.0
      },
      "6": {
       "kind": "blank",
-      "wall": "brownpanel",
+      "wall": "rosepanel",
       "bay_w": 3.0
      }
     }
@@ -1148,7 +1149,7 @@
     "fh": 3.95,
     "base": 6.0,
     "kind": "grid",
-    "wall": "terracotta",
+    "wall": "brownpanel",
     "bay_w": 3.6
    }
   },
@@ -1229,7 +1230,7 @@
     "fh": 3.9,
     "base": 5.0,
     "kind": "ribbon",
-    "wall": "ashstone",
+    "wall": "sheetgrey",
     "glass": "stormglass"
    }
   },
@@ -1353,7 +1354,7 @@
     "fh": 3.95,
     "base": 6.0,
     "kind": "curtain",
-    "wall": "sheetgrey",
+    "wall": "cleanwhite",
     "glass": "deepglass",
     "bay_w": 3.0
    }
@@ -1410,8 +1411,8 @@
     "fh": 3.95,
     "base": 6.0,
     "kind": "strips",
-    "wall": "stonepanel",
-    "glass": "deepglass",
+    "wall": "pierstone",
+    "glass": "stormglass",
     "bay_w": 3.1,
     "open_": 0.56
    }
@@ -1465,12 +1466,13 @@
     "bay_w": 4.4,
     "open_": 0.44,
     "sign": [
-     1,
-     2.2,
-     24.0,
-     3.0,
+     4,
+     -1.9,
+     12.5,
+     1.4,
      "효령빌딩",
-     "bluepaint"
+     "bluepaint",
+     3.2
     ]
    }
   },
@@ -1591,7 +1593,7 @@
     "base": 8.0,
     "kind": "curtain",
     "wall": "sheetgrey",
-    "glass": "azureglass",
+    "glass": "steelglass",
     "bay_w": 4.5
    }
   },
@@ -1659,8 +1661,8 @@
     "fh": 3.95,
     "base": 7.0,
     "kind": "grid",
-    "wall": "ashstone",
-    "glass": "deepglass",
+    "wall": "seamgrey",
+    "glass": "stormglass",
     "bay_w": 3.1
    }
   },
@@ -3123,134 +3125,134 @@
      [
       -160.0,
       27.66,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -131.0,
       26.08,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -73.0,
       22.85,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -44.0,
       21.17,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -15.0,
       19.14,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       14.0,
       16.72,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       43.0,
       14.0,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       72.0,
       11.06,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       101.0,
       7.99,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       130.0,
       4.87,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       159.0,
       1.78,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -160.0,
       -2.44,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -131.0,
       -4.02,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -73.0,
       -7.25,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -44.0,
       -8.93,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       -15.0,
       -10.96,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       14.0,
       -13.38,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       43.0,
       -16.1,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       72.0,
       -19.04,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       101.0,
       -22.11,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       130.0,
       -25.23,
-      8.0,
-      1
+      6.8,
+      0
      ],
      [
       159.0,
       -28.32,
-      8.0,
-      1
+      6.8,
+      0
      ]
     ]
    }

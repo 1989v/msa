@@ -13,21 +13,21 @@ put('gwangtong','cgbeamed',anchor((39.8+54.2)/2),name='광통교',r=16)
 put('reach','cgnatural',anchor((54.2+176.)/2),name='청계천 산책로',r=63)
 put('gwanggyo','cgroadbridge',anchor(200.),name='광교',r=28)
 put('reach-east','cgnatural',anchor((223.+345.)/2),r=64,x0=223.,x1=345.,bridge=0,stones=[],seed=9,detail=0)
-TW={223166193:dict(n=20,fh=4.7,base=11.,kind='louvre',wall='satinsteel',glass='aquaglass',bay_w=5.,tol=.9),
- 332565589:dict(n=16,fh=4.1,base=6.,kind='net',wall='cleanwhite',glass='deepglass',bay_w=4.5,E=dict(kind='blank',wall='brownpanel',bay_w=3.),N=dict(kind='blank',wall='brownpanel',bay_w=3.),screen=('E',1.5,20.,30.,58.)),
+TW={223166193:dict(n=20,fh=4.7,base=11.,kind='louvre',wall='satinsteel',glass='stormglass',bay_w=5.,tol=.9),
+ 332565589:dict(n=16,fh=4.1,base=6.,kind='net',wall='cleanwhite',glass='deepglass',bay_w=4.5,E=dict(kind='blank',wall='rosepanel',bay_w=3.),N=dict(kind='blank',wall='rosepanel',bay_w=3.),screen=('E',1.5,20.,30.,58.)),
  1002205229:dict(n=8,fh=3.9,base=4.,kind='grid',wall='oldgranite'),
  141957173:dict(n=35,fh=4.2,base=11.,kind='curtain',wall='slatepaint',glass='stormglass',bay_w=4.5),
  142096706:dict(n=20,fh=3.8,base=6.,kind='ribbon',wall='cleanwhite',glass='deepglass',bay_w=5.,W=dict(kind='slots',wall='cleanwhite',slot=1),SE=4.2,SW=1.6),
- 141957167:dict(n=21,fh=3.95,base=6.,kind='grid',wall='terracotta',bay_w=3.6),
+ 141957167:dict(n=21,fh=3.95,base=6.,kind='grid',wall='brownpanel',bay_w=3.6),
  233593630:dict(n=18,fh=4.1,base=6.,kind='curtain',wall='steel',glass='curtainglass',bay_w=5.),
- 141957146:dict(n=13,fh=3.9,base=5.,kind='ribbon',wall='ashstone',glass='stormglass'),
+ 141957146:dict(n=13,fh=3.9,base=5.,kind='ribbon',wall='sheetgrey',glass='stormglass'),
  332565592:dict(n=29,fh=4.0,base=8.,kind='grid',wall='precast',bay_w=3.8),
- 332565595:dict(n=15,fh=3.95,base=6.,kind='curtain',wall='sheetgrey',glass='deepglass',bay_w=3.0),
- 332565598:dict(n=15,fh=3.95,base=6.,kind='strips',wall='stonepanel',glass='deepglass',bay_w=3.1,open_=.56),
- 332565607:dict(n=14,fh=3.9,base=5.,kind='strips',wall='peachpanel',glass='deepglass',bay_w=4.4,open_=.44,sign=('S',2.2,24.,3.0,'효령빌딩','bluepaint')),
+ 332565595:dict(n=15,fh=3.95,base=6.,kind='curtain',wall='cleanwhite',glass='deepglass',bay_w=3.0),
+ 332565598:dict(n=15,fh=3.95,base=6.,kind='strips',wall='pierstone',glass='stormglass',bay_w=3.1,open_=.56),
+ 332565607:dict(n=14,fh=3.9,base=5.,kind='strips',wall='peachpanel',glass='deepglass',bay_w=4.4,open_=.44,sign=(4,-1.9,12.5,1.4,'효령빌딩','bluepaint',3.2)),
  332565609:dict(n=13,fh=3.9,base=5.,kind='grid',wall='limewash',bay_w=3.8),
- 332565601:dict(n=24,fh=4.1,base=8.,kind='curtain',wall='sheetgrey',glass='azureglass',bay_w=4.5),
- 332565604:dict(n=24,fh=3.95,base=7.,kind='grid',wall='ashstone',glass='deepglass',bay_w=3.1),
+ 332565601:dict(n=24,fh=4.1,base=8.,kind='curtain',wall='sheetgrey',glass='steelglass',bay_w=4.5),
+ 332565604:dict(n=24,fh=3.95,base=7.,kind='grid',wall='seamgrey',glass='stormglass',bay_w=3.1),
  256815224:dict(n=16,fh=4.0,base=6.,kind='spots',wall='cleanwhite',glass='deepglass',bay_w=6.),
  142096704:dict(n=16,fh=4.0,base=5.,kind='net',wall='seamgrey',glass='bronzeglass'),
  332565611:dict(n=15,fh=3.9,base=5.,kind='ribbon',wall='limewash',glass='deepglass'),
@@ -40,7 +40,7 @@ for i,v in TW.items():
     for d,s in(('SE',(1,-1)),('SW',(-1,-1)),('NE',(1,1))):
         if d in v: rd[int(np.argmax((q-c)@A(s)))]=v.pop(d)
     [v.pop(d,None) for d in DIR]
-    if 'sign' in v: d,*rest=v['sign']; k=max(near(d),key=lambda k:np.hypot(*e[k])); v['sign']=[k,*rest]
+    if 'sign' in v: v['sign']=list(v['sign'])
     if 'screen' in v: d,*rest=v['screen']; k=max(near(d),key=lambda k:np.hypot(*e[k])); v['screen']=[k,*rest]
     put(f'tower-{i}','outlinetower',c,name=w['t'].get('name',''),r=round(float(np.hypot(*(q-c).T).max()),1),ring=[[round(float(a),2) for a in p-c] for p in q],**v,**({'sides':sides} if sides else {}),**({'round_':rd} if rd else {}))
 q=A(WY[142096705]['q']); SKIP.add('way/142096705'); put('gwanghwamun','steppedfront',q.mean(0),name='광화문빌딩',r=32,w=33.,d=52.,n=16)
@@ -72,13 +72,13 @@ for t,x0,x1,s,st in((14.9,-168,176,.52,6.8),(25.6,-255,176,.84,8.5),(-14.,-168,1
     for x in np.arange(x0,x1,st): gap(x) or tree(x+r.normal(0,.5),t+r.normal(0,.15),s*r.uniform(.85,1.18))
 for x,y in zip(r.uniform(-44,46,34),r.uniform(33,60,34)): T.append([round(float(x),1),round(float(y),1),'broadleaved',round(float(r.uniform(.8,1.15)),2)])
 for x,y in((-262,6),(-256,2),(-262,14),(-262,36),(-256,39),(-262,28)): T.append([x,y,'needleleaved',round(float(r.uniform(.6,.8)),2)])
-lamps=[[round(float(x),1),round(C(x)+t,2),8.,1] for t in(15.6,-14.5) for x in np.arange(-160,172,29.) if not gap(x)]; put('lamps','lampposts',(0,0),r=175,at=lamps)
+lamps=[[round(float(x),1),round(C(x)+t,2),6.8,0] for t in(15.6,-14.5) for x in np.arange(-160,172,29.) if not gap(x)]; put('lamps','lampposts',(0,0),r=175,at=lamps)
 cars=[]; rr=np.random.default_rng(6)
 for t,h,xs in((18.2,180,(-210,-176,-60,-18,22,70,128,160)),(21.6,180,(-190,-40,46,110)),(-16.6,0,(-226,-150,-72,-30,6,60,98,150)),(-19.8,0,(-196,-60,34,120))): cars+=[[x,round(C(x)+t,2),.10,round(h+float(np.degrees(np.arctan(C(x+1)-C(x)))),1),'c' if rr.random()<.72 else 'v'] for x in xs]
 put('cars','roadcars',(0,0),r=230,at=cars)
 ring=[[round(float(x),2),round(C(x)+s*(EDGE-.06),2)] for s,xs in((1,np.linspace(-172.3,345,60)),(-1,np.linspace(345,-172.3,60))) for x in xs]
-R=dict(name='청계천',origin=dict(lat=37.5690,lon=126.9805),zones=[[[-130,-20],[130,-34],[130,26],[-130,46]]],style='sa',soil=False,face=0,bank=0.,level=[[0,0,1300,0.]],channels=[dict(ring=ring,top=-4.3,depth=4.3)],skip=sorted(SKIP),works=W)
+R=dict(name='청계천',origin=dict(lat=37.5690,lon=126.9805),zones=[[[-130,-20],[130,-34],[130,26],[-130,46]]],style='sa',soil=False,face=0,bank=0.,level=[[0,0,1300,0.]],channels=[dict(ring=ring,top=-4.3,depth=4.3,floor=-3.7)],skip=sorted(SKIP),works=W)
 json.dump(R,open('regions/cheonggye.json','w'),ensure_ascii=False,indent=1)
 clear=[[round(float(x),1),round(C(x)+t,1),8.] for x in np.arange(-262,350,9.) for t in(-9,0,9)]+[[round(float(x),1),round(C(x)+t,1),4.6] for x in np.arange(-262,240,7.) for t in(18,22,-17,-20)]
 E_=[[round(float(x),1),round(C(x)+t,1)] for t,xs in((31,np.linspace(-270,345,24)),(-32,np.linspace(345,-270,24))) for x in xs]
-json.dump(dict(main='cgc-banks',view=[-88,8.6,4.4,40,-2.6,12],radius=450.,infill=False,hour=12,pine=.1,pondtone=[1.38,1.06,.72],beds=B,plant=T,clear=clear,empty=[E_]),open('sites/tour-129507.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',len(T),'trees',os.path.getsize('regions/cheonggye.json'))
+json.dump(dict(main='cgc-banks',view=[-88,8.6,4.4,40,-2.6,12],radius=450.,infill=False,hour=12,pine=.1,pondtone=[1.0,.75,.66],beds=B,plant=T,clear=clear,empty=[E_]),open('sites/tour-129507.json','w'),ensure_ascii=False,indent=1); print(len(W),'works',len(SKIP),'skipped',len(T),'trees',os.path.getsize('regions/cheonggye.json'))
