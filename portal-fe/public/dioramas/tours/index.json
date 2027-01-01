@@ -1069,8 +1069,8 @@
     {
       "id": "tour-2606216",
       "url": "/dioramas/tours/tour-2606216.json",
-      "sha256": "3e636afbad29d2649d1b7e702767f0f7fcca441bdd3cd112910d3d041ce6984d",
-      "bytes": 40024
+      "sha256": "44cf0461b531f5dfd56820866b0181442507c17c7fc51f7b215fd38698583aae",
+      "bytes": 56843
     },
     {
       "id": "tour-2620990",
@@ -1105,7 +1105,7 @@
     {
       "id": "points",
       "url": "/dioramas/tours/points.json",
-      "sha256": "1c01fe63edcb017bdca69b83cd5716d920aa3a82dc85c2129a9bd3a0479070e7",
+      "sha256": "17bc91d3440903054dc0d690a80fa75baae63b4a40e1dd1d30d3fa6125d704e7",
       "bytes": 32212
     }
   ]
