@@ -182,8 +182,8 @@ def unhidden(X,least=.12):
     on=iter(on); return [[t for t in x if next(on)] for x in X]
 def thicket(S,fine):
     """what grows on the two rocks: three kinds of bush, a metre in reach, and three pines, a metre tall"""
-    for v in range(2): m=M(); mound(m,(0,0,0),(1.,1.,.72),138 if fine else 18,.094 if fine else .40,'coastleaf',np.random.default_rng(80+v),-.13,-.3); S.lib[f'bush{v}']=('m',m)
-    m=M(); mound(m,(0,0,0),(1.,1.,.72),104 if fine else 17,.124 if fine else .42,'seapine',np.random.default_rng(82),.04,-.3); S.lib['bush2']=('m',m)
+    for v in range(2): m=M(); mound(m,(0,0,0),(1.,1.,.72),84 if fine else 18,.121 if fine else .40,'coastleaf',np.random.default_rng(80+v),-.13,-.3); S.lib[f'bush{v}']=('m',m)
+    m=M(); mound(m,(0,0,0),(1.,1.,.72),66 if fine else 17,.156 if fine else .42,'seapine',np.random.default_rng(82),.04,-.3); S.lib['bush2']=('m',m)
     for v in range(3):
         m=M(); r=np.random.default_rng(90+v); lean=A_([.10*np.cos(v*2.),.10*np.sin(v*2.),0]); rod(m,(0,0,-.12),tuple(lean*.8+[0,0,.72]),.022,'bark',5 if fine else 3)
         for i in range(7): z=.36+.60*(i+.4)/7; a=i*2.4+v; w=.37*(1.16-z)*r.uniform(.85,1.2)+.05; c=lean*z+[np.cos(a)*w*.95,np.sin(a)*w*.95,z]; mound(m,c,(w*1.05,w*1.05,w*.30),24 if fine else 5,.060 if fine else .125,'seapine',r,.05)
@@ -283,7 +283,7 @@ def harabi():
         prof=[(-1.2,1.0),(0.,.55),(.10,.15),(.35,.0),(.65,-.35),(.90,-.75),(1.,-1.5)] if 0 else [(v,np.interp(v,[-.25,0,.10,.35,.65,.90,1.],[1.1,.55,.15,.0,-.35,-.75,-1.5])) for v in np.r_[-.25,np.linspace(0,1,27)]]
         R_=np.stack([np.c_[q+o*out_,BAT[2]+np.where(f<0,f*5,f*high)+(gz-BAT[2])*np.clip(1-f,0,1)] for f,out_ in prof]); k=R_.reshape(-1,3); d=sum(chips(k*[1,1,.45],s_,20+i,a,out=i!=1) for i,(s_,a) in enumerate([(4.6,.8),(1.9,1.)]+([(.95,.85)] if fine else []))).reshape(R_.shape[:2]); d[:,-1]=d[:,0]; R_=R_+np.r_[o.T,[0*rho]].T[None]*d[...,None]; rust=np.exp(-((ang-6)/15.)**2)
         def uv(v): b=np.degrees(np.arctan2(v[:,1]-c[1],v[:,0]-c[0])); k=np.exp(-((b-6)/15.)**2); return np.c_[np.clip(1.-1.3*k,0,1),np.clip(.10+.5*k,0,1)]
-        facet(g,R_,25500 if fine else 4500,'stackrock',uv)
+        facet(g,R_,20500 if fine else 4500,'stackrock',uv)
         # the ground under the trees
         m=9 if fine else 5; U=[]; keep=np.r_[np.arange(0,len(q)-1,4),len(q)-1]
         for i in range(m+1): f=i/m; xy=R_[-1,:,:2]*(1-f)+c*f; z=BAT[2]+slope(*xy.T); z=np.where(i==0,R_[-1,:,2],np.maximum(z,0)+.5*wave(xy[:,0],xy[:,1],4.,2)*(f<.95)); U.append(np.c_[xy,z])
@@ -304,7 +304,7 @@ def harabi():
         for p in scatter(P.buffer(-5.),2.3 if fine else 3.5,31): s_=r.uniform(1.6,2.5)*(1. if fine else 1.35); X[2 if r.random()<.62 else int(r.integers(2))].append(T((*p,BAT[2]+float(slope(*p))+.1*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.7,1.))))
         ga,gr=girth()
         for n,(f_,b,w,up) in enumerate(HEADS): a_=np.radians(b); d=f_*np.interp((b+180)%360-180,ga,gr); p=c+A_([np.cos(a_),np.sin(a_)])*d; Y[n%4].append(T((*p,BAT[2]+float(slope(*p))+up),rz=n*2.1,rx=.20*f_*np.sin(a_)*-1,s=(w,w,w*(.80+.18*((n*7)%5)/4))))
-        X=unhidden(X,.14 if fine else .2)
+        X=unhidden(X,.22)
         for v in range(3): S.put(f'bush{v}',X[v])
         for v in range(4): S.put(f'hd{v}',Y[v])
         # blocks standing free at the seaward end of the cliff

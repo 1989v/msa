@@ -26,7 +26,7 @@ def pinetree(S,fine,n=3):
     for v in range(n):
         m=M(); r=np.random.default_rng(510+v); a=v*2.2; lean=A_([np.cos(a),np.sin(a),0])*.09; C=[lean*t**1.5+[0,0,-.03+t*.80] for t in np.linspace(0,1,5 if fine else 3)]; [rod(m,p,q,.017*(1-.13*i),'bark',6 if fine else 3) for i,(p,q) in enumerate(zip(C[:-1],C[1:]))]
         L=[(lean+[0,0,.90],.15)]+[(lean*(.5+z)+[np.cos(b)*d,np.sin(b)*d,z],w) for i,(z,d,w) in enumerate([(.78,.15,.16),(.76,.17,.15),(.79,.14,.14),(.63,.24,.16),(.60,.25,.15),(.65,.22,.16),(.58,.23,.14),(.46,.20,.12)]) for b in [i*2.4+v+r.normal()*.2]]
-        for c,w in L: K.mound(m,c,(w,w,w*.55),38 if fine else 8,.030 if fine else .085,'seapine',r,.08,-.1); rod(m,lean*.6+[0,0,c[2]-.10],c,.008,'bark',4 if fine else 3)
+        for c,w in L: K.mound(m,c,(w,w,w*.55),21 if fine else 8,.041 if fine else .085,'seapine',r,.08,-.1); rod(m,lean*.6+[0,0,c[2]-.10],c,.008,'bark',4 if fine else 3)
         for _ in range(46 if fine else 9): b,e=r.uniform(0,6.283),.22*np.sqrt(r.random()); K.needle(m,lean+[np.cos(b)*e,np.sin(b)*e,r.uniform(.52,.80)],A_([np.cos(b)*.4,np.sin(b)*.4,-.1]),.036 if fine else .07,r,A_([.02,.02,.02]),'pineshade')
         S.lib[f'sp{v}']=('m',m)
 PINESN=[(828,782,5.6),(852,792,7.4),(872,772,6.4),(898,788,7.6),(922,782,6.0),(942,768,6.6),(806,768,4.6),(884,756,4.8)]
