@@ -269,7 +269,7 @@ def rack(m,path,v,fine,r,corner=False):
             if vest: [m.add(A_([on(-.21,-.13,z),on(.21,-.13,z),on(.21,-.13,z+.05),on(-.21,-.13,z+.05)]),[[0,1,2,3]],None,I['cleanwhite'],.5) for z in(2.34,2.48)]   # a work waistcoat with bright bands
     else: packed(m,at,0,L,2.84,.80,C,r,.088 if fine else .32)
     packed(m,at,0,L,2.02,.79,C,r,.080 if fine else .32); packed(m,at,0,L,1.22,.66,(C[5],C[7]) if v%4==1 else C,r,.056 if fine else .32,.12,stripe=v%4==1)
-    k=len(D)-1 if corner else 1; X=np.linspace(0,L,k+1); G=[D[i]/L*(L) for i in range(len(D))] if corner else X
+    k=len(D)-1 if corner else 1; G=D if corner else np.linspace(0,L,k+1)
     for z,a,b,mt in((.60,-.28,-.90,'drumgrey'),(.16,-.34,-.84,'zincsteel')):
         V=[at(x,y,z) for y in(b,a) for x in G]; m.add(A_(V),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I[mt],.5); m.add(A_([at(x,b,z-q) for q in(.05,0) for x in G]),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I[mt],.5)
     m.add(A_([at(x,-.40,q) for q in(0,.56) for x in G]),[[i,i+1,k+1+i+1,k+1+i] for i in range(k)],None,I['blackstone'],.5)
@@ -285,7 +285,7 @@ def rack(m,path,v,fine,r,corner=False):
         x+=r.uniform(-.05,.05); w,h=r.uniform(.11,.145),r.uniform(.20,.30); q=r.uniform(-.02,.02); V=[at(x-w,-.935,.62-h+q),at(x+w,-.935,.62-h-q),at(x+w,-.915,.63),at(x-w,-.915,.63)]; m.add(A_(V),[[0,1,2,3]],None,I['cleanwhite'],r.random())
         if fine: [m.add(A_([at(x-w*.7,-.945,z),at(x-w*.7+e,-.945,z),at(x-w*.7+e,-.94,z+.022),at(x-w*.7,-.94,z+.022)]),[[0,1,2,3]],None,I['postdark'],.5) for z,e in((.55,w*r.uniform(.8,1.4)),(.49,w*r.uniform(.6,1.3)),(.44,w*r.uniform(.5,1.2))) if z>.64-h]
 def stall(k,v,fine):
-    """one stand 2.4 m wide with its front at -Y. k: c clothes, b bedding, s shoes and boxes, f food counter with stools, p produce, j jars, t stand under a tarpaulin"""
+    """one stand 2.4 m wide with its front at -Y. k: c clothes, b bedding, s shoes and boxes, f food counter with stools, p produce, j jars, t stand under a tarpaulin, C wall of clothes up to an eave, K the same round a corner"""
     m=M(); r=np.random.default_rng(ord(k)*31+v); R=lambda a,b,q=.016,mt='zincsteel':rod(m,a,b,q if fine else q*1.6,mt,4 if fine else 3)
     if k=='c':
         P=CLOTH[v%4]; [R((x,.05,0),(x,.05,2.42)) for x in(-1.15,1.15)]; [R((-1.17,.05,z),(1.17,.05,z)) for z in(2.40,1.36)]
