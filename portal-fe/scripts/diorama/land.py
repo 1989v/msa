@@ -400,7 +400,7 @@ def willows(S,rel,at,near=115.,seed=11):
             S.lib[f'willow{"n" if hi else "f"}{v}']=('m',m)
     for x,y,k in at: S.put(f'willow{"n" if np.hypot(x,y)<near else "f"}{r.integers(3)}',[T((x,y,float(rel.at(x,y))-.05),rz=r.random()*6.28,s=k*r.uniform(.9,1.15))])
 def lotus(S,cuts,spots,near=125.,seed=12):
-    """leaves over the cut ponds that hold the spots [x, y, kind]: tall lotus, or lily pads that float"""
+    """leaves over the cut ponds that hold the spots [x, y, kind]: tall lotus, or lily pads that float. A fourth number keeps them within that distance of the spot"""
     r=np.random.default_rng(seed)
     def flower(m,c,s,shut):   # two rings of pointed petals that cup the seed head; a bud holds them closed
         tilt=r.normal(size=2)*.16
@@ -420,11 +420,12 @@ def lotus(S,cuts,spots,near=125.,seed=12):
         return m
     for v in range(3): S.lib[f'lotus{v}']=('m',clump(12,1.05,(.22,.40),(.35,1.15),(2,1,3)[v])); S.lib[f'lotusw{v}']=('m',clump(10,2.0,(.62,.95),(.5,1.2),int(v<1),k=12)); S.lib[f'lily{v}']=('m',clump(9,1.3,(.14,.30),(.05,.08),1,True)); S.lib[f'nymph{v}']=('m',clump(16,.95,(.075,.155),(.05,.075),int(v<1),True,8)); S.lib[f'pads{v}']=('m',clump(24,1.25,(.13,.25),(.05,.24),int(v<1),True,10,.30,(0,.22)))   # packed floats are drawn a hand above the water: positions are stored to about 2 cm
     n_=0; off=[s for s in spots if s[2]=='off']
-    for x,y,kind in (s[:3] for s in spots if s[2]!='off'):
+    for x,y,kind,*reach in (s for s in spots if s[2]!='off'):
         w=[c for c in cuts if not c[4] and cv2.pointPolygonTest(c[0].astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0]
         if not w: print('no pond for the lotus at',x,y); continue
         q,h,dp,lv,_=w[0]; Q_=q.astype(np.float32).reshape(-1,1,2); lo,hi=q.min(0),q.max(0); z=lv-dp; far=kind=='lotus' and np.hypot(x,y)>near; nm={'lily':'lily','pads':'pads','nymph':'nymph'}.get(kind,'lotusw' if far else 'lotus'); st=2.5 if far else 2.3 if kind=='lily' else 1.7 if kind in('pads','nymph') else 1.42; X,Y=np.meshgrid(np.arange(lo[0],hi[0],st),np.arange(lo[1],hi[1],st)); X=X.ravel()+r.uniform(-.4,.4,X.size)*st; Y=Y.ravel()+r.uniform(-.4,.4,Y.size)*st; patch=np.sin(X*.13+x)+np.sin(Y*.17+y)+r.normal(size=len(X))*.4
         for a,b,p in zip(X,Y,patch):
+            if reach and np.hypot(a-x,b-y)>reach[0]*(.82+.10*p): continue
             if cv2.pointPolygonTest(Q_,(float(a),float(b)),True)<(1.2 if far else .5) or p<dict(lily=.1,nymph=-.2,pads=-1.3).get(kind,-1.7) or any(cv2.pointPolygonTest(i.astype(np.float32).reshape(-1,1,2),(float(a),float(b)),True)>-.8 for i in h) or any(np.hypot(a-s[0],b-s[1])<s[3] for s in off): continue
             S.put(f'{nm}{r.integers(3)}',[T((a,b,z),rz=r.random()*6.28,s=r.uniform(.85,1.15))]); n_+=1
     return n_
