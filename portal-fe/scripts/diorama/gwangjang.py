@@ -53,9 +53,13 @@ def signs(g,W,L,z,h,fine,r,words=FOOD,unit=3.6,y=-.16):
     for i in range(n):
         k=np.random.default_rng(r.integers(1<<30)); m,ink=SIGNS[int(k.integers(len(SIGNS)))]; x=w*(i+.5); dh=k.uniform(-.08,.14); bx(g,(x,y/2,z+dh/2),(w*.985,abs(y),h+dh),m,W,.6)
         if not fine: continue
-        t=words[int(k.integers(len(words)))]; e=min(.56*h,.66*w/len(t)/1.1); off=k.uniform(-.08,.08)*w+(w*.06); flat(g,W,t,x+off,z+h*.08,e,ink,y=y-.012,t=.15,pitch=min(1.5,max(1.08,.56*w/len(t)/e)))
-        quad(g,put_(W,[(x+off-w*.30,y-.012,z-h*.40),(x+off+w*.30,y-.012,z-h*.40),(x+off+w*.30,y-.012,z-h*.31),(x+off-w*.30,y-.012,z-h*.31)]),ink)
-        if k.random()<.6: s=x-w*.5+h*.42; a=np.linspace(0,2*np.pi,9)[:-1]; c_=('boomyellow','ringorange','cleanwhite','honeypanel')[int(k.integers(4))]; g.add(put_(W,np.c_[s+h*.30*np.cos(a),np.full(8,y-.014),z+h*.30*np.sin(a)]),[list(range(8))],None,I[c_ if c_!=m else 'maroon'],.5)
+        t=words[int(k.integers(len(words)))]; e=min(.56*h,.66*w/len(t)/1.1); off=k.uniform(-.08,.08)*w+(w*.06); mark=k.random()<.6; lo=h*.78-w*.5
+        if mark: e=min(e,(w*.48-lo)/len(t)/1.08)   # a word never runs into the round mark beside it
+        p_=min(1.5,max(1.08,.56*w/len(t)/e))
+        if mark: p_=max(1.08,min(p_,(w*.48-lo)/len(t)/e)); off=min(max(off,lo+len(t)*p_*e/2),w*.48-len(t)*p_*e/2)
+        flat(g,W,t,x+off,z+h*.08,e,ink,y=y-.012,t=.15,pitch=p_); u=min(w*.30,w*.49-off)
+        quad(g,put_(W,[(x+off-u,y-.012,z-h*.40),(x+off+u,y-.012,z-h*.40),(x+off+u,y-.012,z-h*.31),(x+off-u,y-.012,z-h*.31)]),ink)
+        if mark: s=x-w*.5+h*.42; a=np.linspace(0,2*np.pi,9)[:-1]; c_=('boomyellow','ringorange','cleanwhite','honeypanel')[int(k.integers(4))]; g.add(put_(W,np.c_[s+h*.30*np.cos(a),np.full(8,y-.014),z+h*.30*np.sin(a)]),[list(range(8))],None,I[c_ if c_!=m else 'maroon'],.5)
 FLAGS=(('cleanwhite','postred'),('postred','cleanwhite'),('navy','postred'),('tilegreen','yellow'),('navy','cleanwhite'),('yellow','postred'),('tilegreen','cleanwhite'),('skypaint','cleanwhite'),('postred','yellow'),('cleanwhite','blue'))
 HEAPS=('friedgold','sauceglow','laverblack','kraftboard','herbgreen','packcream','bloodsausage','packyellow','ricewhite'); DRINK=('packgreen','packyellow','ricewhite','packred','packblue','gatebrown')
 # ---------------------------------------------------------------- goods, lamps and dishes
@@ -191,8 +195,8 @@ def kit(n,k):
             basin(m,-.24,.14,.15,.15,.13,'packblue',13); carton(m,.17,.16,.15,.34,.26,.22,.4); sack(m,-.22,.16,.48,.17,.13,.22,'mutewhite',k); basin(m,.12,.13,.48,.13,.09,'packred',12); bottle(m,.31,.24,.035,'packgreen','ricewhite',9,.12); m.v[-1][:,2]+=.48
         else:
             quad(m,[(-.45,0,.13),(.45,0,.13),(.45,0,.84),(-.45,0,.84)],'lanesteel',[(0,0),(.9,0),(.9,.71),(0,.71)],.5); quad(m,[(-.45,.13,.13),(.45,.13,.13),(.45,0,.13),(-.45,0,.13)],'laneshade'); bx(m,(0,-.006,.145),(.9,.014,.03),'lanesteel')
-            if n=='f_print': card(m,O,.0,.50,.80,.56,.3,-.010); [bx(m,(x,-.013,z),(.07,.004,.030),'packcream',T(ry=0)) for x in(-.38,.38) for z in(.76,.24)]
-            elif n=='f_menu': card(m,O,-.23,.49,.38,.54,.6,-.010); card(m,O,.21,.56,.40,.30,.9,-.010)
+            if n=='f_print': card(m,O,.0,.41,.80,.47,.3,-.010); [bx(m,(x,-.013,z),(.07,.004,.030),'packcream',T(ry=0)) for x in(-.38,.38) for z in(.632,.188)]
+            elif n=='f_menu': card(m,O,-.23,.415,.38,.46,.6,-.010); card(m,O,.21,.495,.40,.30,.9,-.010)
             elif n in('f_cloth','f_sheet'):
                 x=np.linspace(-.45,.45,25); f=lambda q:.016*np.sin(x*31+q)+.010*np.sin(x*57+2*q); G=np.stack([np.c_[x,-.030+f(0)*e-(.02 if e>.5 else 0),np.full(25,z)+.012*np.sin(x*9)*(e>.9)] for z,e in((.82,.25),(.55,.8),(.22,1.))],1); grid(m,G[:,::-1],I['lanetarp' if n=='f_sheet' else 'mutenavy'],smooth=True,rnd=.5); rod(m,(-.45,-.03,.815),(.45,-.03,.815),.008,'lanepot',4)
     elif n=='h_fan':   # fan in a wire cage on an arm, looking towards -y and a little down
@@ -427,7 +431,7 @@ def counter(v,fine):
         for s in(-1,1): zb=1.92+.06*((int(x*10)+v)%3); lamp(m,(x,s*1.02,zb),16,2.24-zb) if fine else turned(m,[(0,-.11),(.095,0),(.035,.13)],5,'hotbulb',c=(x,s*1.02,zb))
     if fine:
         for s,t in((-1,FOOD[(v*3)%16]),(1,FOOD[(v*3+5)%16])): W=T((.1,s*1.24,2.20),rz=0 if s<0 else np.pi); mt,ink=(('signgreen','signwhite'),('signwhite','signred'),('signwhite','signblack'))[(v+(s>0))%3]; bx(m,(0,0,0),(1.25,.03,.42),mt,W); [flat(m,X,t,0,0,min(.30,1.1/len(t)),ink,y=-.02,t=.14) for X in(W,W@T(rz=np.pi))]
-        s=1 if v%2 else -1; W=T((-.98,s*1.25,2.02),rz=0 if s<0 else np.pi); bx(m,(0,0,0),(.26,.02,.80),'signyellow',W); [flat(m,X,('칼국수','수제비','비빔밥','빈대떡','떡볶이','모듬전')[v%6],0,0,.20,'signblack',y=-.014,t=.15,up=True,pitch=1.15) for X in(W,W@T(rz=np.pi))]
+        s=1 if v%2 else -1; W=T((-.98,s*1.25,2.02),rz=0 if s<0 else np.pi); bx(m,(0,0,0),(.26,.02,.80),'signyellow',W); [flat(m,X,('칼국수','수제비','비빔밥','빈대떡','떡볶이','모듬전')[v%6],0,0,.172,'signblack',y=-.014,t=.125,wide=1.08,up=True,pitch=1.42) for X in(W,W@T(rz=np.pi))]
         if 'jeon' in(kinds[v%6],kinds[(v+3)%6]): h_=M(); h_.merge(kit('h_hood',r)); s=-1 if kinds[v%6]=='jeon' else 1; m.merge(h_,T((-.62,s*.90,1.72)))
     return inlane(m)
 def setout(K,X,k):
