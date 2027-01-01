@@ -27,12 +27,43 @@ def bushes(tint,n=20):
         x,y,h,q=L[i%k]; v=1-(i//k+.45)/np.ceil(n/k)*.95; a=i//k*g+i*1.7+r.uniform(-.3,.3); w=np.sqrt(1-v*v); e=np.array([np.cos(a)*w,np.sin(a)*w,v]); c=np.array([x,y,h])+e*q*r.uniform(.80,1.10); f=unit(e+[0,0,.25]+r.normal(size=3)*.34); s=unit(np.cross([0,0,1.],f) if abs(f[2])<.98 else np.array([1.,0,0])); u=np.cross(f,s); w=r.uniform(.95,1.5)
         P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); o=4.*tint; grid(m,P,I['brake'],uv=np.array([[(o,0.),(o+3.,0.)],[(o,3.),(o+3.,3.)]]),smooth=False,rnd=float(np.clip(c[2]/top,.03,.97)),flip=True)
     return m
-def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9):
-    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]"""
+def turf(S,rel,sheets,low=.07):
+    """ground between the tufts: [outline, size of a square, height over the land, material if not that of the grass]. Outlines of one kind become one sheet, cut exactly along its edge, whose squares share their corners and are counted from the border like those of the drawn land, so that no ridge of the land falls inside one. Where a hump stands up inside a large square its corners are lifted over it. The outer edge of all the sheets is closed down into the ground"""
+    from shapely.geometry import Polygon,box as rect
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    from masonry import tri
+    G=S.g('beds'); kind=lambda t:(t[1],t[2],t[3] if len(t)>3 else 'moorbed'); many=lambda g:[p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon']; W=[]; R=rel.R; e_=R-1.2
+    def z(x,y): X,Y=np.clip(x,-e_,e_),np.clip(y,-e_,e_); return 2*rel.at(X.ravel(),Y.ravel()).reshape(X.shape)-rel.at((2*X-x).ravel(),(2*Y-y).ravel()).reshape(X.shape)   # in the last metre rel.at leaves the drawn land, so the slope inside is carried on
+    for cell,up,mat in sorted({kind(t) for t in sheets}):
+        A=unary_union([Polygon(q).buffer(.03,join_style=2) for q,*t in sheets if kind((q,*t))==(cell,up,mat)]).intersection(rect(-R,-R,R,R)); W.append(A); P=prep(A); x0,y0,x1,y1=A.bounds; at={}; edge=set(); F=[]; C=[]; own=[]; no=lambda x,y:at.setdefault((round(float(x),2),round(float(y),2)),len(at))
+        for i in range(int((x0+R)//cell),int(np.ceil((x1+R)/cell))):
+            for j in range(int((y0+R)//cell),int(np.ceil((y1+R)/cell))):
+                c=rect(i*cell-R,j*cell-R,(i+1)*cell-R,(j+1)*cell-R)
+                if not P.intersects(c): continue
+                C.append((i*cell-R,j*cell-R))
+                if P.contains(c): n=[no((i+a)*cell-R,(j+b)*cell-R) for a,b in((0,0),(1,0),(1,1),(0,1))]; F.append(n); own.append(n); continue
+                own.append([])
+                for g in many(A.intersection(c)):
+                    if g.area<1e-3: continue
+                    V=np.array(g.exterior.coords)[:-1]; V=V if g.exterior.is_ccw else V[::-1]; T_,_=tri(V); n=[no(*v) for v in V]; edge.update(n); own[-1]+=n; F+=[[n[int(k)] for k in (t if np.cross(V[t[1]]-V[t[0]],V[t[2]]-V[t[0]])>0 else t[::-1])] for t in T_]
+        V=np.array(list(at),float); u=np.full(len(V),up); u[[i for i in edge if np.abs(V[i]).max()<e_]]=low; C=np.array(C); t=np.linspace(0,1,int(round(cell))+1); a,b=[g.ravel() for g in np.meshgrid(t,t)]; B=np.stack([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]); e=(z(C[:,:1]+a*cell,C[:,1:]+b*cell)-z(C[:,:1]+np.array([0,1,1,0])*cell,C[:,1:]+np.array([0,0,1,1])*cell)@B).max(1).clip(0,.15*cell)
+        if cell>2: k=np.zeros(len(V)); [np.maximum.at(k,np.array(n),h) for n,h in zip(own,e) if n]; u+=k
+        m=M(); m.add(np.c_[V,z(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
+    m=M()
+    for g in many(unary_union(W)):
+        for o in (g.exterior,*g.interiors):
+            if o.length<3: continue
+            V=np.array(o.simplify(.1).segmentize(4.).coords); V=V if (o is g.exterior)==o.is_ccw else V[::-1]; n=len(V); T_=np.c_[V,z(V[:,0],V[:,1])+low]; m.add(np.r_[T_,T_-[0,0,.35]],[[n+k,n+k+1,k+1,k] for k in range(n-1)],None,I['moorbed'],.3)
+    G.merge(m,np.eye(4))
+def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9,eye=None,under=()):
+    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]. eye: where the opening view stands; the rows are listed from its side of the moor, so that those in front are drawn first and hide the rest. under: the ground between them, as turf takes it"""
+    if under: turf(S,rel,under)
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
     for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[None]):
         z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; wood=name=='leafbrake'; w=r.choice([.82,1.04,1.24,1.46,1.74],len(X),p=[.18,.25,.28,.19,.10]) if wood else np.ones(len(X)); P_=[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)]; v=r.choice(6,len(X),p=[.28,.25,.15,.17,.08,.07]) if wood else np.zeros(len(X),int)
+        if eye and eye[1]>0: o_=np.argsort(-np.round(Y/e),kind='stable'); P_=[P_[i] for i in o_]; v=v[o_]
         for t in range(6 if wood else 1): S.lib[name+(str(t) if wood else '')]=('m',bushes(t) if wood else m); S.put(name+(str(t) if wood else ''),[p for p,q in zip(P_,v) if q==t])
         n_+=len(X); print(name,len(X))
     return n_
