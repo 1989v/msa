@@ -40,37 +40,44 @@ def porthole(g,W,r=.30):
     """round window in a raised ring"""
     a=np.arange(17)/16*2*np.pi; f=lambda k,y:np.c_[np.cos(a)*k,np.full(17,y),np.sin(a)*k]; P=np.stack([f(r+.09,0),f(r+.09,-.09),f(r+.02,-.11),f(r,-.07),f(r-.02,.0)]); m=M(); grid(m,P,I['white'],smooth=False,flip=False); m.add(f(r-.01,-.015)[:-1],[list(range(16))],None,I['glass'],.35); g.merge(m,W)
 def capelight(h=17.):
-    """white eight-sided lighthouse: a straight shaft on four steps, a round gallery like a dish with small blocks round its rim, and a glazed lantern under a tiled roof with eight ridges"""
+    """white eight-sided lighthouse: a straight shaft on four steps, a round gallery on a shallow stepped dish with small blocks round its rim, and a ten-sided glazed lantern under a tiled roof with ten ridges. h: to the top of the roof"""
     S=H.Scene(); g=S.g('tower'); e=np.pi/8; k=h/17.35
     for i in range(4): sides(g,octo(flat(3.72-.36*i)*k),(-.8 if i==0 else .325*i)*k,.325*(i+1)*k,'concrete','concrete',rnd=.62+.05*i)
     for i in range(4): y=-(3.72-.36*i)*k; box(g,(0,y+.17,.325*(i+1)*k+.012),(1.75,.38,.024),0,I['green'],.7); box(g,(0,y-.012,.325*(i+.5)*k),(1.75,.024,.325*k),0,I['green'],.55)
-    R=[(1.98,1.3),(1.98,1.72),(1.90,1.80),(1.86,1.80),(1.86,10.62),(1.93,10.66),(1.93,11.02),(2.04,11.06),(2.04,11.24),(2.16,11.30),(2.16,11.52)]; lathe(g,[(flat(r)*k,z*k) for r,z in R],8,I['cleanwhite'],rot=e,smooth=False,rnd=.55)
-    turned(g,[(r*k,z*k) for r,z in((2.10,11.36),(2.22,11.42),(2.44,11.47),(2.47,11.56),(2.62,11.60),(2.88,11.74),(3.12,11.91),(3.32,12.10),(3.46,12.32),(3.54,12.50),(3.56,12.62))],'cleanwhite',44,rnd=.42); turned(g,[(r*k,z*k) for r,z in((3.60,12.62),(3.60,12.72),(3.52,12.74),(3.52,13.72),(3.58,13.74),(3.58,13.86))],'cleanwhite',44,rnd=.6); turned(g,[(r*k,z*k) for r,z in((3.56,12.62),(3.60,12.62))],'cleanwhite',44,rnd=.3); turned(g,[(r*k,z*k) for r,z in((3.58,13.86),(3.36,13.86),(3.36,12.95),(1.5,12.96))],'cleanwhite',44,rnd=.55)
-    for i in range(18): a=(i+.5)*np.pi/9; extrude(g,np.array([(0,0),(.07,0),(.27,.62),(0,.62)])*k,.22*k,I['cleanwhite'],T=frame((np.cos(a)*3.50*k,np.sin(a)*3.50*k,13.0*k),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)),rnd=.6)
-    a=np.linspace(0,2*np.pi,41); [tube(g,np.c_[np.cos(a)*3.46*k,np.sin(a)*3.46*k,np.full(41,z*k)],r,'copper',6,rnd=.4) for z,r in((14.32,.035),(14.08,.022))]; [rod(g,(np.cos(t)*3.46*k,np.sin(t)*3.46*k,13.8*k),(np.cos(t)*3.46*k,np.sin(t)*3.46*k,14.32*k),.026,'copper',5) for t in a[:-1:2]]
-    # lantern
-    lathe(g,[(flat(1.74)*k,12.9*k),(flat(1.74)*k,13.62*k),(flat(1.80)*k,13.64*k),(flat(1.80)*k,13.74*k)],8,I['cleanwhite'],rot=e,smooth=False,rnd=.5); lathe(g,[(flat(1.66)*k,13.7*k),(flat(1.66)*k,15.66*k)],8,I['glass'],rot=e,smooth=False,rnd=.3); q=octo(flat(1.70)*k)
-    for a_,b in zip(q,np.roll(q,-1,0)): box(g,(*a_,14.69*k),(.11,.11,2.04*k),0,I['brownsteel'],.6,T=None); d=b-a_; L=np.linalg.norm(d); W=T((*((a_+b)/2),0),rz=np.arctan2(d[1],d[0])); [box(g,(0,0,z*k),(L,.09,.07),0,I['brownsteel'],.6,T=W) for z in(13.78,15.58)]; [box(g,(u*L,-.0,14.70*k),(.34*L/2,.02,1.74*k),0,I['creampaint'],.45,T=W) for u in(-.34,.34)]
-    lathe(g,[(flat(1.76)*k,15.54*k),(flat(1.76)*k,15.80*k)],8,I['cleanwhite'],rot=e,smooth=False,rnd=.5)
-    # roof: eight hollow slopes laid with tiles, a ridge on every hip
-    r0,r1,z0,z1=2.36*k,.24*k,15.68*k,16.66*k; rise=lambda v:z0+(z1-z0)*(.80*v+.20*np.maximum(v,0)**2.); af=lambda v:r0*(1-v)+r1*v; tn=np.tan(np.pi/8)
+    R=[(1.98,1.3),(1.98,1.72),(1.90,1.80),(1.86,1.80),(1.86,10.94),(1.93,11.01),(1.93,11.12),(1.88,11.16),(1.88,11.26),(1.94,11.32),(1.94,11.43),(1.88,11.47),(1.88,11.56),(1.92,11.64),(1.99,11.71),(2.07,11.76)]; lathe(g,[(flat(r)*k,z*k) for r,z in R],8,I['cleanwhite'],rot=e,smooth=False,rnd=.55)
+    # the dish: nearly level under the rim, a step half way in, then hollowed down to the head of the shaft
+    tr=lambda Q,rnd:turned(g,[(r*k,z*k) for r,z in Q],'cleanwhite',60,rnd=rnd)
+    tr([(1.9,11.755),(2.25,11.76),(2.27,11.79),(2.25,11.82)],.62); tr([(2.25,11.82),(2.36,11.85),(2.48,11.91),(2.60,12.01),(2.67,12.11),(2.70,12.20)],.50); tr([(2.70,12.20),(2.75,12.19),(2.77,12.24)],.62); tr([(2.77,12.24),(2.98,12.25),(3.22,12.29),(3.44,12.35),(3.58,12.42),(3.66,12.49)],.50)
+    tr([(3.66,12.49),(3.66,13.52)],.6); tr([(3.66,13.52),(3.50,13.52)],.6); tr([(3.50,13.52),(3.50,12.80),(1.5,12.81)],.55)
+    for i in range(20): a=(i+.8)*np.pi/10; extrude(g,np.array([(0,0),(.07,0),(.25,.56),(0,.56)])*k,.20*k,I['cleanwhite'],T=frame((np.cos(a)*3.64*k,np.sin(a)*3.64*k,12.69*k),(np.cos(a),np.sin(a),0),(-np.sin(a),np.cos(a),0),(0,0,1)),rnd=.6)
+    a=np.linspace(0,2*np.pi,41); tube(g,np.c_[np.cos(a)*3.58*k,np.sin(a)*3.58*k,np.full(41,13.90*k)],.038,'copper',6,rnd=.4); [rod(g,(np.cos(t)*3.58*k,np.sin(t)*3.58*k,13.45*k),(np.cos(t)*3.58*k,np.sin(t)*3.58*k,13.90*k),.017,'copper',4) for t in a[:-1]]
+    # lantern: a white base, one sheet of glass to a side between dark posts, a beam above them. Curtains hang on the three sides that look inland
+    e10=np.pi/10; lan=lambda Q,mat,rnd:lathe(g,[(r*k,z*k) for r,z in Q],10,I[mat],rot=e10,smooth=False,rnd=rnd); q=np.array([(np.cos(t),np.sin(t)) for t in e10+np.arange(10)*np.pi/5])*1.90*k
+    lan([(1.89,12.8),(1.89,14.22),(1.93,14.23),(1.93,14.29),(1.80,14.31)],'cleanwhite',.5); lan([(1.84,14.28),(1.84,15.92)],'glass',.3); lan([(1.88,15.86),(1.96,15.87),(1.96,16.10)],'brownsteel',.35)
+    for a_,b in zip(q,np.roll(q,-1,0)):
+        d=b-a_; L=np.linalg.norm(d); W=T((*((a_+b)/2),0),rz=np.arctan2(d[1],d[0])); box(g,(*a_*.985,15.08*k),(.11,.11,1.60*k),0,I['brownsteel'],.25,T=None); box(g,(0,0,14.32*k),(L,.08,.06),0,I['brownsteel'],.25,T=W); n_=(a_+b)/2
+        if n_[0]<-1.4*k:
+            for u0,u1 in((-.43,-.04),(.05,.43)): u=np.linspace(u0,u1,33); w=.018*np.sin(np.arange(33)*np.pi/2); P=np.stack([np.c_[u*L,.018+w,np.full(33,z*k)] for z in(14.34,15.62)]); m=M(); grid(m,P,I['limewash'],smooth=True,rnd=.35,flip=False); g.merge(m,W)
+    # roof: ten slopes laid with tiles over a level white soffit, a ridge on every hip with an upright end tile
+    c8,s8,tn=np.cos(e10),np.sin(e10),np.tan(e10); r0,r1,z0,z1=2.54*c8*k,.20*k,16.20*k,17.35*k; rise=lambda v:z0+(z1-z0)*(.84*v+.16*np.maximum(v,0)**2.); af=lambda v:r0*(1-v)+r1*v; ZS=15.99*k
     def at(u,v): x=af(v)*tn*u; return np.array([x,-af(v),rise(v)+.05*k*abs(u)**3*(1-v)**2])
-    U,V=np.linspace(-1,1,9),np.linspace(0,1,7)
-    for i in range(8):
-        W=T(rz=i*np.pi/4); m=M(); P=np.array([[at(u,v) for u in U] for v in V]); grid(m,P,I['concrete'],smooth=True,rnd=.7,flip=True); E=P[0]; grid(m,np.stack([E-[0,-.03,.22*k],E]),I['tilej'],smooth=False,rnd=.3,flip=True); L=E.copy(); L[:,2]-=.22*k; L[:,1]+=.03; O=np.array([[x*.72,-1.74*k,15.64*k] for x in L[:,0]]); grid(m,np.stack([L,O]),I['cleanwhite'],smooth=False,rnd=.45,flip=False)
-        w=af(0)*tn; n=9
-        for j in range(n):   # a row of round tiles runs up the slope until it meets a hip
-            x=(j-(n-1)/2)/(n/2)*w; ve=min(1.,(r0-abs(x)/tn)/(r0-r1))-.03; vs=np.linspace(0,ve,6 if ve>.5 else 4); C=np.array([at(x/(af(v)*tn),v)+[0,0,.035] for v in vs]); C[0,1]-=.05; tube(m,C[1:],.062*k,'concrete',6,rnd=.45+.12*(j%3)); tube(m,C[:2],.066*k,'tilej',6,rnd=.35+.05*(j%3)); a=np.arange(8)*np.pi/4; m.add(np.c_[x+np.cos(a)*.075,np.full(8,C[0,1]-.004),C[0,2]+np.sin(a)*.075],[list(range(8))],None,I['tilej'],.7)
-        C=np.array([at(1,v)+[0,0,.07] for v in np.linspace(-.02,1,9)]); C[0]=at(1,0)+[.05,-.10,.17]; sweep(m,[(-.12,-.10),(.12,-.10),(.12,.08),(.07,.17),(-.07,.17),(-.12,.08)],C,I['tilej'],rnd=.42)
-        for v,s in((.03,.21),(.50,.17)): c=at(1,v)+[0,0,.24]; d=np.array([np.sin(np.pi/8),-np.cos(np.pi/8),0]); branch(m,[c-d*.24-[0,0,.05],c-d*.06+[0,0,.03],c+d*.08+[0,0,.05],c+d*.15+[0,0,-.02]],[s*.45,s*.85,s*.80,s*.30],8,'tilej')
-        g.merge(m,W)
-    lathe(g,[(r*k,z*k) for r,z in((0.36,16.60),(0.4,16.75),(0.3,16.80),(0.29,16.90),(0.245,16.94),(0.25,17.01),(0.2,17.05),(0.205,17.11),(0.155,17.14),(0.16,17.22),(0.11,17.25),(0.115,17.32),(0.065,17.34),(0.05,17.41),(0.018,17.45),(0.016,17.63),(0,17.63))],12,I['tilej'],smooth=False,rnd=.85)
-    # aerial, loudspeakers and lamps on the gallery
-    lathe(g,[(.05,12.95*k),(.045,17.6*k),(.02,20.2*k)],6,I['steel'],c=(-3.22*k,.55*k,0)); [box(g,(0,0,0),(.30,.24,.22),0,I['steel'],.3,T=T((np.cos(t)*3.72*k,np.sin(t)*3.72*k,z*k),rz=t)) for t,z in((.62,13.35),(.72,13.42),(.82,13.33))]
-    # door and round windows
+    U,V=np.linspace(-1,1,9),np.linspace(0,1,7); arch=np.array([(-.15,-.10),(.15,-.10),(.15,.12)]+[(.15*np.cos(t),.12+.19*np.sin(t)) for t in np.linspace(0,np.pi,9)[1:-1]]+[(-.15,.12)])
+    for i in range(10):
+        W=T(rz=e10+i*np.pi/5); m=M(); P=np.array([[at(u,v) for u in U] for v in V]); grid(m,P,I['stonepanel'],smooth=True,rnd=.5,flip=True); E=P[0]; F_=E.copy(); F_[:,1]+=.05; F_[:,0]*=.985; F_[:,2]=ZS; grid(m,np.stack([F_,E]),I['oldcopper'],smooth=False,rnd=.45,flip=True); O=np.array([[x*.76,-1.90*c8*k,16.06*k] for x in F_[:,0]]); grid(m,np.stack([F_,O]),I['cleanwhite'],smooth=False,rnd=.6,flip=False)
+        w=af(0)*tn; n=8
+        for j in range(n):   # a row of round tiles runs up the slope until it meets a hip, and a curved tile hangs over the eave between two rows
+            x=(j-(n-1)/2)/(n/2)*w; ve=min(1.,(r0-abs(x)/tn)/(r0-r1))-.03; vs=np.linspace(0,ve,6 if ve>.5 else 4); C=np.array([at(x/(af(v)*tn),v)+[0,0,.035] for v in vs]); C[0,1]-=.05; tube(m,C[1:],.058*k,'seamgrey',6,rnd=.45+.25*(j%3)); tube(m,C[:2],.062*k,'tilej',6,rnd=.35+.10*(j%3)); a=np.arange(8)*np.pi/4; m.add(np.c_[x+np.cos(a)*.07,np.full(8,C[0,1]-.004),C[0,2]+np.sin(a)*.07],[list(range(8))],None,I['tilej'],.75)
+            if j<n-1: xm=x+w/n; zc=at(xm/w,0)[2]; t=np.linspace(np.pi,2*np.pi,7); Y=-r0-.035; m.add([*[(xm+np.cos(s_)*w/n*.95,Y,zc+.045+np.sin(s_)*.095) for s_ in t]],[list(range(7))],None,I['oldcopper'],.85)
+        C=np.array([at(1,v)+[0,0,.05] for v in np.linspace(.03,1,9)]); sweep(m,[(-.10,-.10),(.10,-.10),(.10,.05),(.06,.12),(-.06,.12),(-.10,.05)],C,I['tilej'],rnd=.42)
+        extrude(m,arch*.82*k,.12*k,I['tilej'],T=frame(at(1,.035)+[0,0,.05],(c8,s8,0),(-s8,c8,0),(0,0,1)),rnd=.40); g.merge(m,W)
+    lathe(g,[(r*k,(z+.47)*k) for r,z in((0.30,16.84),(0.31,16.92),(0.23,16.97),(0.245,17.05),(0.18,17.10),(0.195,17.17),(0.14,17.21),(0.155,17.28),(0.10,17.32),(0.115,17.38),(0.07,17.42),(0.075,17.47),(0.035,17.50),(0.028,17.74),(0,17.76))],12,I['tilej'],smooth=False,rnd=.85); [rod(g,(0,0,18.18*k),(.17*np.cos(t)*k,.17*np.sin(t)*k,18.36*k),.008,'tilej',3) for t in(.6,2.7,4.5)]
+    # aerial, horn loudspeakers and lamps on the gallery
+    lathe(g,[(.05,12.85*k),(.045,17.6*k),(.02,20.6*k)],6,I['steel'],c=(-1.5*k,-2.75*k,0))
+    for t,z,j in((-.07,13.10,.1),(.03,13.44,-.1),(.13,13.08,.0),(.23,13.40,.15)): m=M(); lathe(m,[(.0,0),(.05,.0),(.06,.14),(.09,.24),(.17,.36),(.15,.36),(.05,.2),(0,.2)],10,I['postdark'],rnd=.4); u=np.array([np.cos(t+j),np.sin(t+j),-.08]); u/=np.linalg.norm(u); v=np.array([-u[1],u[0],0]); v/=np.linalg.norm(v); g.merge(m,frame((np.cos(t)*3.66*k,np.sin(t)*3.66*k,z*k),v,np.cross(u,v),u))
+    # door and round windows, a pair on the front and a pair on the side to its right
     y=-1.86*k; box(g,(0,y-.01,2.40*k),(1.16,.10,2.20*k),0,I['cleanwhite'],.42); box(g,(0,y-.055,2.36*k),(.92,.05,2.02*k),0,I['limewash'],.35); box(g,(.34,y-.09,2.30*k),(.05,.04,.16),0,I['steel']); extrude(g,[(-1.02,3.56*k),(1.02,3.56*k),(1.02,3.68*k),(0,3.98*k),(-1.02,3.68*k)],.62,I['cleanwhite'],T=T((0,y-.31,0)),rnd=.6)
-    for i in range(4): W=T(rz=i*np.pi/2); [porthole(g,W@T((0,y,z*k))) for z in((6.1,9.1) if i%2==0 else (4.7,7.7))]
-    return S,None,[pt('giwajibung',.6,-2.2*k,16.1*k,(.2,-.8,.6))]
+    [porthole(g,T(rz=i*np.pi/2)@T((0,y,z*k))) for i,Z in((0,(6.27,9.5)),(1,(6.85,10.1))) for z in Z]
+    return S,None,[pt('giwajibung',.6,-2.2*k,16.6*k,(.2,-.8,.6))]
 # ---------------------------------------------------------------- postbox
 def postbox(w=2.4,d=2.1,h=5.):
     """giant postbox: green box with a red barrel top, a deep red slot in front, white lettering on the front and both flanks"""
@@ -119,24 +126,27 @@ def deckstairs(w=3.0,run=9.8,rise=4.,n=24,land=2.2):
 def pane(g,W,x,z,w,h,n=2,mat='glass',frame_='white',y=0.):
     """window set in a wall of the plane y=0"""
     box(g,(x,y+.03,z+h/2),(w,.05,h),0,I[mat],.4,T=W); [box(g,(x+(i/n-.5)*w,y-.03,z+h/2),(.07,.10,h+.07),0,I[frame_],.5,T=W) for i in range(n+1)]; [box(g,(x,y-.03,z+j*h),(w+.07,.10,.07),0,I[frame_],.5,T=W) for j in(0,1)]; box(g,(x,y-.06,z-.06),(w+.24,.18,.08),0,I['limewash'],.4,T=W)
-def lighthall(tall=(8.6,9.,8.6),wing=(17.,8.2,5.7),colours=(('slateblue',1.2),('copper',.55),('slateblue',.35),('patina',.8),('stucco',.75),('patina',.5),('slateblue',1.5))):
-    """exhibition hall by the lighthouse: a tall block of rough white stone with a slanting strip of glass over the entrance, and a lower wing with a roof terrace"""
-    S=H.Scene(); g=S.g('b'); w,d,h=tall; x,y=w/2,d/2; m='granite'
+def lighthall(tall=(5.6,3.8,8.7),wing=(15.8,6.8,5.5)):
+    """exhibition hall by the lighthouse: a narrow tall block of rough white stone with a slanting strip of glass over the entrance and a painted panel on its side, and a long lower wing with a roof terrace that comes forward of it. The corner by the entrance is at (w/2, -d/2)"""
+    S=H.Scene(); g=S.g('b'); w,d,h=tall; x,y=w/2,d/2; m='mosaic'
     H.ashlar(g,np.eye(4),-x,x,-y,y,-1.,h,m,'concrete'); [box(g,(s*(x-.12),0,h+.12),(.36,d+.12,.26),0,I['limewash'],.5) for s in(-1,1)]; [box(g,(0,s*(y-.12),h+.12),(w,.36,.26),0,I['limewash'],.5) for s in(-1,1)]
     # front: the glass narrows from the entrance to the top corner
-    F=np.array([(-.4,0),(3.1,0),(3.1,2.9),(3.1,h-1.0),(-.4+.9,2.9)]); g.add([(a,-y-.02,b) for a,b in F],[[0,1,2,4]],None,I['glass'],.45); g.add([(a,-y-.02,b) for a,b in((.5,2.9),(3.1,2.9),(3.1,h-1.0),(2.55,h-1.0))],[[0,1,2,3]],None,I['curtainglass'],.55)
-    for t in np.linspace(0,1,8): a=.5+(2.55-.5)*t; z=2.9+(h-3.9)*t; box(g,((a+3.1)/2,-y-.05,z),(3.1-a,.08,.06),0,I['white'],.5)
-    for p,q in(((-.4,0),(.5,2.9)),((.5,2.9),(2.55,h-1.0)),((3.1,0),(3.1,h-1.0)),((1.75,0),(1.75,2.9)),((2.5,0),(2.5,2.9))): rod(g,(p[0],-y-.05,p[1]),(q[0],-y-.05,q[1]),.06,'white',4)
-    box(g,(1.75,-y-.32,2.98),(3.3,.62,.44),0,I['navy'],.5); write(g,T((1.75,-y-.63,2.98)),'간절곶등대',lambda i:((i-2)*.36,0,0),.27,t=.13); porthole(g,T((-2.3,-y,6.6)),.42); box(g,(1.4,-y-1.1,.08),(4.2,2.2,.16),0,I['concrete'],.5)
-    # east side: a tall panel of plain bands of colour
-    z=1.6
-    for c,k in colours: g.add([(x+.05,-2.5,z),(x+.05,2.5,z),(x+.05,2.5,z+k),(x+.05,-2.5,z+k)],[[0,1,2,3]],None,I[c],.4); z+=k
-    [box(g,(x+.04,s*2.53,(1.6+z)/2),(.10,.08,z-1.6),0,I['white'],.5) for s in(-1,1)]; [box(g,(x+.04,0,v),(.10,5.1,.08),0,I['white'],.5) for v in(1.6,z)]
-    # wing with its terrace
-    l,e,k=wing; x0,x1=-x-l,-x; y0,y1=-y+.9,-y+.9+e; H.ashlar(g,np.eye(4),x0,x1,y0,y1,-1.,k,m,'concrete'); H.ashlar(g,np.eye(4),x0+.5,x1,y0-1.1,y0,2.75,k-.9,m,'concrete'); box(g,((x0+x1)/2+.25,y0-.55,2.70),(l-.5,1.2,.16),0,I['limewash'],.4)
-    P=[(x0+.6,y0-1.),(x1-.1,y0-1.)]; [box(g,((P[0][0]+P[1][0])/2,P[0][1],k-.9+z),(P[1][0]-P[0][0],.05,.05),0,I['white'],.5) for z in(.45,.9)]; [box(g,(a,P[0][1],k-.45),(.05,.05,.9),0,I['white'],.5) for a in np.linspace(P[0][0],P[1][0],13)]
-    [pane(g,T((0,y0,0)),a,.95,2.3,1.35,3) for a in np.linspace(x0+2.2,x1-2.,5)]; [pane(g,T((0,y0,0)),a,3.35,2.3,1.5,3) for a in np.linspace(x0+2.2,x1-2.,5)]; W=T((0,y1,0),rz=np.pi); [pane(g,W,-a,z,1.7,1.2,2) for z in(1.,3.5) for a in np.linspace(x0+2.,x1-2.,6)]; W=T((x0,0,0),rz=-np.pi/2); [pane(g,W,-v,z,1.8,1.3,2) for z in(1.,3.4) for v in(y0+2.2,y1-2.2)]
-    [box(g,((x0+x1)/2,v,k+.10),(l,.30,.24),0,I['limewash'],.5) for v in(y0+.1,y1-.1)]; box(g,(x0+.1,(y0+y1)/2,k+.10),(.30,e,.24),0,I['limewash'],.5); [lathe(g,[(.03,k),(.02,k+r)],5,I['steel'],c=(a,b,0)) for a,b,r in((x0+3,y0+3,4.6),(x0+4.4,y0+5,5.4),(x0+6,y0+3.6,4.2),(x0+7.4,y0+5.2,3.4))]; box(g,(x0+11.5,y0+4.6,k+.7),(3.2,2.6,1.4),0,I['limewash'],.4); return S,None,[]
+    R_,b0,t0,zt=x-.22,x-2.55,x-.85,h-.75; f=-y-.02; g.add([(a,f,b) for a,b in((b0,0),(R_,0),(R_,2.75),(b0,2.75))],[[0,1,2,3]],None,I['glass'],.45); g.add([(a,f,b) for a,b in((b0,2.75),(R_,2.75),(R_,zt),(t0,zt))],[[0,1,2,3]],None,I['curtainglass'],.55)
+    for t in np.linspace(0,1,8): a=b0+(t0-b0)*t; z=2.75+(zt-2.75)*t; box(g,((a+R_)/2,f-.03,z),(R_-a,.08,.06),0,I['white'],.5)
+    for p,q in(((b0,0),(b0,2.75)),((b0,2.75),(t0,zt)),((R_,0),(R_,zt)),((b0+.8,0),(b0+.8,2.3)),((b0+1.6,0),(b0+1.6,2.3))): rod(g,(p[0],f-.03,p[1]),(q[0],f-.03,q[1]),.06,'white',4)
+    box(g,(b0+.8,f-.03,2.3),(1.6,.08,.07),0,I['white'],.5); c=(b0+R_)/2; box(g,(c,f-.28,2.95),(2.75,.56,.52),0,I['navy'],.5); write(g,T((c,f-.57,2.97)),'간절곶등대',lambda i:((i-2)*.36,0,0),.27,t=.13); porthole(g,T((x-3.3,-y,6.9)),.42); box(g,(c,f-1.1,.08),(3.,2.2,.16),0,I['concrete'],.5)
+    # side: a tall painted panel, a red sun over bands of sea and field
+    n=1.35; z0,z1=1.1,h-.95; zs=z0+(z1-z0)*.60; X=x+.05; strip=lambda a,b,c: g.add([(X,-n,a),(X,n,a),(X,n,b),(X,-n,b)],[[0,1,2,3]],None,I[c],.45); E=[0,.10,.16,.24,.30,.37,.42,.50,.58,.66,.74,.82,.90,1.]
+    for a,b,c in zip(E,E[1:],('patina','copper','slateblue','limewash','slateblue','copper','stucco','ochrepanel','stucco','ochrepanel','sheetgrey','ochrepanel','sheetgrey')): strip(z0+(z1-z0)*a,z0+(z1-z0)*b,c)
+    a=np.linspace(0,2*np.pi,25)[:-1]; g.add(np.c_[np.full(24,X+.02),np.cos(a)*.88,zs+np.sin(a)*.88],[list(range(24))],None,I['orangered'],.55); [box(g,(x+.04,s*(n+.03),(z0+z1)/2),(.10,.08,z1-z0),0,I['white'],.5) for s in(-1,1)]; [box(g,(x+.04,0,v),(.10,2*n+.1,.08),0,I['white'],.5) for v in(z0,z1)]
+    # wing with its terrace; it stands in front of the block up to the entrance
+    l,e,k=wing; x1=b0-.35; x0=x1-l; y1=y; y0=y1-e; H.ashlar(g,np.eye(4),x0,x1,y0,y1,-1.,k-.9,m,'concrete'); H.ashlar(g,np.eye(4),x0,-x,y0+2.6,y1,k-.9,k+1.1,m,'concrete'); H.ashlar(g,np.eye(4),x0-.3,x1+.3,y0-.7,y0,2.75,k-.5,m,'concrete'); box(g,((x0+x1)/2,y0-.35,2.70),(l+.6,.8,.14),0,I['limewash'],.4); box(g,((x0+x1)/2,y0-.35,k-.46),(l+.6,.9,.10),0,I['limewash'],.5)
+    P=[(x0-.2,y0-.6),(x1+.2,y0-.6),(x1+.2,-y-.2)]
+    for (a,b),(a1,b1) in zip(P,P[1:]):
+        L=np.hypot(a1-a,b1-b); W=T(((a+a1)/2,(b+b1)/2,k-.42),rz=np.arctan2(b1-b,a1-a)); [box(g,(0,0,z),(L,.05,.05),0,I['zincsteel'],.5,T=W) for z in(.5,.95)]; [box(g,(u,0,.47),(.05,.05,.95),0,I['zincsteel'],.5,T=W) for u in np.linspace(-L/2,L/2,max(2,int(L/1.3)+1))]
+    [pane(g,T((0,y0,0)),a,.95,2.3,1.35,3) for a in np.linspace(x0+2.2,x1-2.,5)]; [pane(g,T((0,y0+2.6,0)),a,k-.5,2.0,1.1,3) for a in np.linspace(x0+2.2,-x-1.8,4)]; W=T((0,y1,0),rz=np.pi); [pane(g,W,-a,z,1.5,1.1,2) for z in(1.,3.9) for a in np.linspace(x0+2.,-x-1.6,5)]; W=T((x0,0,0),rz=-np.pi/2); [pane(g,W,-v,1.,1.8,1.3,2) for v in(y0+1.8,y1-1.8)]
+    [box(g,((x0-x)/2,v,k+1.18),(-x-x0,.30,.20),0,I['limewash'],.5) for v in(y0+2.7,y1-.1)]; box(g,(x0+.1,(y0+2.6+y1)/2,k+1.18),(.30,e-2.6,.20),0,I['limewash'],.5); [lathe(g,[(.03,k+1),(.02,k+1+r)],5,I['steel'],c=(a,b,0)) for a,b,r in((x0+2,y0+4,4.2),(x0+3.4,y0+5,5.0),(x0+5,y0+4.,3.8),(x0+6.4,y0+5.2,3.0))]; return S,None,[]
+
 def lensroom(turn=0.):
     """lantern of the older lighthouse, kept as a lookout: a white dome with a ball vent over a glazed drum, on an eight-sided room with a railed platform and a flight of steps"""
     S=H.Scene(); g=S.g('b'); e=np.pi/8; lathe(g,[(flat(1.95),-.6),(flat(1.95),2.25)],8,I['limewash'],rot=e,smooth=False,rnd=.5); sides(g,octo(flat(2.62)),2.25,2.55,'white','concrete',.6); g.add(np.c_[octo(flat(2.62)),np.full(8,2.25)],[list(range(8))[::-1]],None,I['white'],.3); q=octo(flat(2.52)); box(g,(.4,-1.99,1.0),(.9,.08,1.9),0,I['limewash'],.25)
@@ -151,12 +161,14 @@ def lensroom(turn=0.):
     for i in range(n): z=2.55*(n-i)/(n+1); box(g,(0,-.30*(i+.5),z-.09),(w,.33,.18),0,I['concrete'],.5,T=W)
     for s in(-1,1): P=np.array([(s*w/2,0,-.4),(s*w/2,-.30*n,-.4),(s*w/2,-.30*n,.12),(s*w/2,0,2.5),(s*(w/2+.12),0,-.4),(s*(w/2+.12),-.30*n,-.4),(s*(w/2+.12),-.30*n,.12),(s*(w/2+.12),0,2.5)]); mm=M(); f=[[0,1,2,3],[7,6,5,4],[2,6,7,3],[1,5,6,2]]; mm.add(P,f+[t[::-1] for t in f],None,I['white'],.5); g.merge(mm,W); [rod(g,(W@[s*(w/2+.06),-.30*n*t,2.5-2.38*t,1])[:3],(W@[s*(w/2+.06),-.30*n*t,3.5-2.38*t,1])[:3],.025,'zincsteel',5) for t in np.linspace(0,1,6)]; [rod(g,(W@[s*(w/2+.06),0,2.5+z,1])[:3],(W@[s*(w/2+.06),-.30*n,.12+z,1])[:3],.022,'zincsteel',5) for z in(.5,1.)]
     return S,None,[]
-def radartower(h=13.6):
-    """lattice tower that spreads into a square platform, a turning aerial on top"""
-    S=H.Scene(); g=S.g('b'); mast(g,0,0,-.4,h-2.4,2.6,'white',7,.72); q=np.array([(-1,-1),(1,-1),(1,1),(-1,1)],float)
+def radartower(h=21.8,s=1.6):
+    """lattice tower with a landing half way up, spreading into a square platform with a turning aerial on top. s: width of the lattice"""
+    S=H.Scene(); g=S.g('b'); n0=h-2.4*s; mast(g,0,0,-.6,n0,2.6*s,'white',9,.72); q=np.array([(-1,-1),(1,-1),(1,1),(-1,1)],float); r0,r1=.94*s,1.75*s; z1=h-.6
     for i in range(4):
-        a,b,c,d=(*q[i]*.94,h-2.4),(*q[(i+1)%4]*.94,h-2.4),(*q[i]*1.75,h-.6),(*q[(i+1)%4]*1.75,h-.6); rod(g,a,c,.08,'white',4); rod(g,a,d,.05,'white',4); rod(g,c,d,.08,'white',4); [rod(g,(*q[i]*1.75,h-.6+z),(*q[(i+1)%4]*1.75,h-.6+z),.03,'white',4) for z in(.55,1.05)]; rod(g,c,(*q[i]*1.75,h+.5),.04,'white',4); rod(g,(*(q[i]+q[(i+1)%4])*.875,h-.6),(*(q[i]+q[(i+1)%4])*.875,h+.45),.03,'white',4)
-    box(g,(0,0,h-.55),(3.5,3.5,.10),0,I['zincsteel'],.4); lathe(g,[(.34,h-.5),(.30,h+.5),(.16,h+.6),(.16,h+1.0)],10,I['white']); box(g,(0,0,h+1.12),(4.2,.34,.30),0,I['white'],.6,T=T((0,0,0),rz=.5)); rod(g,(1.6,1.6,h-.5),(1.6,1.6,h+3.6),.03,'steel',5); [box(g,(-1.75-.25,y,h-1.2),(.5,.42,.36),0,I['white'],.5) for y in(-.8,.6)]; box(g,(0,0,-.1),(3.6,3.6,.7),0,I['concrete'],.4); return S,None,[]
+        p,o=q[i],q[(i+1)%4]; a,c,d=(*p*r0,n0),(*p*r1,z1),(*o*r1,z1); rod(g,a,c,.10,'white',4); rod(g,a,d,.06,'white',4); rod(g,(*o*r0,n0),c,.06,'white',4); rod(g,c,d,.10,'white',4); [rod(g,(*p*r1,z1+z),(*o*r1,z1+z),.03,'white',4) for z in(.55,1.1)]; [rod(g,(*(p*(1-t)+o*t)*r1,z1),(*(p*(1-t)+o*t)*r1,z1+1.1),.03,'white',4) for t in(0,.25,.5,.75)]
+        m_=1.28*s; zl=.40*h; rod(g,(*p*m_,zl),(*o*m_,zl),.08,'white',4); [rod(g,(*p*m_,zl+z),(*o*m_,zl+z),.03,'white',4) for z in(.55,1.1)]; [rod(g,(*(p*(1-t)+o*t)*m_,zl),(*(p*(1-t)+o*t)*m_,zl+1.1),.03,'white',4) for t in(0,.33,.67)]
+    box(g,(0,0,z1+.05),(2*r1,2*r1,.10),0,I['zincsteel'],.4); box(g,(0,0,.40*h),(2.5*s,2.5*s,.08),0,I['zincsteel'],.4); lathe(g,[(.5,z1+.1),(.45,z1+1.5),(.24,z1+1.6),(.24,z1+2.3)],10,I['white']); box(g,(0,0,z1+2.5),(6.2,.45,.40),0,I['white'],.6,T=T((0,0,0),rz=.5)); rod(g,(r1*.9,r1*.9,z1),(r1*.9,r1*.9,z1+6.5),.04,'steel',5); [box(g,(-r1-.25,y,z1-.8),(.6,.6,.5),0,I['white'],.5) for y in(-1.2,.9)]; box(g,(0,0,-.1),(3.6*s,3.6*s,.7),0,I['concrete'],.4); return S,None,[]
+
 def ringmast(h=20.):
     """steel mast with a ring of aerials round its head"""
     S=H.Scene(); g=S.g('b'); lathe(g,[(.34,-.3),(.30,.6),(.20,h-2)],10,I['zincsteel'],rnd=.4); a=np.linspace(0,2*np.pi,17)
