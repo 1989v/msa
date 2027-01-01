@@ -45,7 +45,8 @@ def turf(S,rel,sheets,mat='moorbed',low=.07):
                 for g in getattr(k_,'geoms',[k_]):
                     if g.geom_type!='Polygon' or g.area<1e-3: continue
                     V=np.array(g.exterior.coords)[:-1]; V=V if g.exterior.is_ccw else V[::-1]; T_,_=tri(V); n=[no(*v) for v in V]; edge.update(n); F+=[[n[int(k)] for k in (t if np.cross(V[t[1]]-V[t[0]],V[t[2]]-V[t[0]])>0 else t[::-1])] for t in T_]
-        V=np.array(list(at),float); u=np.full(len(V),up); u[list(edge)]=low; m.add(np.c_[V,rel.at(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
+        V=np.array(list(at),float); u=np.full(len(V),up); w=np.array([f for f in F if len(f)==4],int).reshape(-1,4); t=np.linspace(0,1,int(round(cell))+1); a,b=[g.ravel() for g in np.meshgrid(t,t)]; B=np.stack([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]); o=V[w[:,0]]; Z=rel.at(V[:,0],V[:,1]); e=(rel.at((o[:,:1]+a*cell).ravel(),(o[:,1:]+b*cell).ravel()).reshape(len(w),-1)-Z[w]@B).max(1) if len(w) else np.zeros(0)   # where a hump stands up inside a square, its corners are lifted over it
+        k=np.zeros(len(V)); [np.maximum.at(k,w[:,c],np.clip(e,0,.6)) for c in range(4)]; u+=k; u[list(edge)]=low+k[list(edge)]*.5; m.add(np.c_[V,rel.at(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
     W=unary_union([a.buffer(.05,join_style=2) for a in A_]); m=M()
     for g in getattr(W,'geoms',[W]):
         for o in (g.exterior,*g.interiors):
