@@ -147,7 +147,7 @@ def threebowls(ring,feet,lights,h=20.,rim=2.9,band=2.7):
         return -.3+(K+.3)*np.min(T_,0)**1.22
     def make(S,g,fine):
         sheet(g,p,zf,'bowlconcrete',.85 if fine else 1.9); q=np.array(p.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; n=len(q)
-        o=off(q,.28); loft(g,[np.c_[q,np.full(n,K)],np.c_[o,np.full(n,h-.25)],np.c_[o,np.full(n,h)]],'zincwhite',rnd=.5,smooth=True)
+        o=off(q,.28); loft(g,[np.c_[q,np.full(n,K)],np.c_[o,np.full(n,h-.25)],np.c_[o,np.full(n,h)]],'cleanwhite',rnd=.5,smooth=True)
         po=Polygon(o); inn=po.buffer(-band); flat(g,po.difference(inn),h,'sheetgrey',.45); flat(g,inn,h-.42,'seamgrey',.75)
         for r in [inn.exterior]: w=np.array(r.coords); [quad(g,[(*b,h-.42),(*a,h-.42),(*a,h),(*b,h)],'slatepanel') for a,b in zip(w[:-1],w[1:])]
         ribs(g,inn,h-.42,9.2,.34,.06,'darkpaver',np.radians(-8)); fine and ribs(g,inn,h-.42,1.15,.07,.05,'sheetgrey',np.radians(82))
@@ -410,6 +410,30 @@ def waveroofs(l=120.,w=90.,h=(20.,15.,11.),low=6.,mat='seamgrey',at=(0.,0.)):
         for s in(-1,1): quad(g,[(-l/2*s,s*w/2,0),(l/2*s,s*w/2,0),(l/2*s,s*w/2,low),(-l/2*s,s*w/2,low)][::-1],'parkdark',[(0,0),(l/1.5,0),(l/1.5,2),(0,2)])
         for m in S.m.values(): m.v=[np.asarray(v)+[*at,0] for v in m.v]
     F,N=both(make); return F,N,[pt('waveroof',at[0]-l/2,at[1],h[0]-2)]
+def streets(ways,zebra=(),z=.17,mat='tarmac'):
+    """wide avenues: asphalt with a low kerb, lane lines and crossings. ways: [line, width, number of lanes, 1 when both directions share it]; zebra: [start, end] as one walks"""
+    from shapely.geometry import LineString; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); L=[LineString(q) for q,*_ in ways]; p=unary_union([l.buffer(w/2,quad_segs=4,cap_style=1,join_style=1) for l,(_,w,*_) in zip(L,ways)]).buffer(2.5,quad_segs=3).buffer(-2.5,quad_segs=3).simplify(.12); tiles(g,p,z,mat,60.)
+    for q in polys(p):
+        for r in (q.exterior,*q.interiors):
+            R=np.array(r.coords); [quad(g,[(*a,-.05),(*b,-.05),(*b,z),(*a,z)],'longgranite') for a,b in zip(R[:-1],R[1:]) if np.linalg.norm(b-a)>.3]
+    Z=unary_union([LineString(a_).buffer(4.6) for a_ in zebra]) if len(zebra) else None
+    def stripe(a,b,w,m): u=_u(b-a); n=np.array([-u[1],u[0]])*w/2; quad(g,[(*(a-n),z+.02),(*(b-n),z+.02),(*(b+n),z+.02),(*(a+n),z+.02)],m)
+    for i,(l,(_,w,n,two)) in enumerate(zip(L,ways)):
+        rest=unary_union([m.buffer(k[1]/2+1.) for j,(m,k) in enumerate(zip(L,ways)) if j!=i and not (m.touches(l) and abs(_bend(l,m))<.35)]+([Z] if Z is not None else []))
+        for k in range(1,n):
+            o=-w/2+.4+(w-.8)*k/n; c=l.offset_curve(o) if abs(o)>.05 else l; c=c.difference(rest); mid=two and k*2==n
+            for c_ in getattr(c,'geoms',[c]):
+                if c_.length<8: continue
+                for t in np.arange(1.,c_.length-4,400. if mid else 9.):
+                    e=min(t+(c_.length if mid else 3.4),c_.length); ts=[t,*[d for d in np.cumsum(np.linalg.norm(np.diff(np.array(c_.coords),axis=0),axis=1)) if t<d<e],e]; P=[A_(c_.interpolate(x).coords[0]) for x in ts]; [stripe(a,b,.3 if mid else .2,'yellow' if mid else 'white') for a,b in zip(P[:-1],P[1:]) if np.linalg.norm(b-a)>.05]
+    for a_ in zebra:
+        a,b=A_(a_[0]),A_(a_[-1]); d=np.linalg.norm(b-a); u=_u(b-a); n=np.array([-u[1],u[0]])
+        for t in np.arange(.6,d-.6,1.1): c=a+u*(t+.27); stripe(c-n*2.6,c+n*2.6,.55,'white')
+    return S,None,[]
+def _bend(l,m):
+    """turn in radians between two lines that meet end to end"""
+    f=lambda c:np.array(c.coords); a,b=f(l),f(m); E=[(a[0]-a[1],b[0]-b[1],a[0],b[0]),(a[0]-a[1],b[-1]-b[-2],a[0],b[-1]),(a[-1]-a[-2],b[0]-b[1],a[-1],b[0]),(a[-1]-a[-2],b[-1]-b[-2],a[-1],b[-1])]; u,v,*_=min(E,key=lambda e:np.linalg.norm(e[2]-e[3])); return np.arccos(np.clip(-_u(u)@_u(v),-1,1))
 def shorestones(at,mat='pebblegrey',seed=3):
     """weathered boulders set close together. at: [x, y, size, height of its foot]"""
     S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
@@ -434,4 +458,4 @@ def poolthings(walks,ring):
     for x0,y0,x1,y1,w,mat in walks:
         a,b=A_((x0,y0)),A_((x1,y1)); u=_u(b-a); L=np.linalg.norm(b-a); W=frame((*((a+b)/2),.1),(*u,0),(-u[1],u[0],0),(0,0,1)); box(g,(0,0,0),(L,w,.22),0,I[mat],.5,T=W); [box(g,(0,s*w/2,.5),(L,.05,.9),0,I['vaultglass'],.5,T=W) for s in(-1,1)]
     x,y,r=ring; a=np.linspace(0,2*np.pi,25)[:-1]; c=lambda k,z:np.c_[x+k*np.cos(a),y+k*np.sin(a),np.full(24,z)]; loft(g,[c(r,-.5),c(r,1.5),c(r-.35,1.5),c(r-.35,-.4)],'zincwhite',rnd=.5,smooth=False); return S,None,[]
-MAKE=dict(shorestones=shorestones,promenade=promenade,poolthings=poolthings,parkways=parkways,canaledge=canaledge,waveroofs=waveroofs,crescent=crescent,leafpod=leafpod,whitecage=whitecage,glassvault=glassvault,woodraft=woodraft,parktower=parktower,wavetower=wavetower,tritower=tritower,threebowls=threebowls,stripeplaza=stripeplaza,foldedhall=foldedhall,ribbonwalls=ribbonwalls,banded=banded,slabtower=slabtower,pierflats=pierflats,tiedarch=tiedarch,tubebridge=tubebridge,watertaxi=watertaxi,pedalboats=pedalboats,paintedcourt=paintedcourt,reliefhouse=reliefhouse)
+MAKE=dict(streets=streets,shorestones=shorestones,promenade=promenade,poolthings=poolthings,parkways=parkways,canaledge=canaledge,waveroofs=waveroofs,crescent=crescent,leafpod=leafpod,whitecage=whitecage,glassvault=glassvault,woodraft=woodraft,parktower=parktower,wavetower=wavetower,tritower=tritower,threebowls=threebowls,stripeplaza=stripeplaza,foldedhall=foldedhall,ribbonwalls=ribbonwalls,banded=banded,slabtower=slabtower,pierflats=pierflats,tiedarch=tiedarch,tubebridge=tubebridge,watertaxi=watertaxi,pedalboats=pedalboats,paintedcourt=paintedcourt,reliefhouse=reliefhouse)
