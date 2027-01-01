@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * 기대값은 전부 생성 JSON(온톨로지에서 내보낸 드릴다운 데이터)에서 계산한다 — 온톨로지의 문장 · 구조가
@@ -38,7 +40,6 @@ type Data = {
   root: string;
   updated: string;
   sourceHash: string;
-  gitSha: string;
   concepts: Record<string, Concept>;
   diagrams: Record<string, { nodes: Node[]; edges: unknown[]; related: string[] }>;
 };
@@ -55,7 +56,16 @@ it('드릴다운 페이지 목록의 도메인마다 페이지 컴포넌트가 �
   expect(DRILL_PAGES.map((p) => p.domain).sort()).toEqual(Object.keys(PAGES).sort());
 });
 
-afterEach(() => window.history.replaceState(null, '', '/'));
+// 빌드 커밋은 실제 index.html 의 태그로 전한다 — 이미지 빌드가 dev 자리에 커밋을 찍는다
+const BUILD_COMMIT_META = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8').match(/<meta name="build-commit" content="dev" \/>/)?.[0];
+beforeEach(() => {
+  expect(BUILD_COMMIT_META, 'index.html 에 빌드 커밋 태그가 없다').toBeDefined();
+  document.head.insertAdjacentHTML('beforeend', BUILD_COMMIT_META!.replace('dev', 'abc1234'));
+});
+afterEach(() => {
+  document.head.querySelector('meta[name="build-commit"]')?.remove();
+  window.history.replaceState(null, '', '/');
+});
 
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -159,8 +169,7 @@ describe.each(DRILL_PAGES)('$path', (page) => {
     fireEvent.click(within(l).getByRole('tab', { name: '코드' }));
     const ref = c.code![0];
     const link = within(l).getByRole('link', { name: /GitHub/ });
-    const rev = data.gitSha === 'dev' ? 'main' : data.gitSha;
-    expect(link.getAttribute('href')).toBe(`https://github.com/1989v/msa/blob/${rev}/${ref.path}#L${ref.start}-L${ref.end}`);
+    expect(link.getAttribute('href')).toBe(`https://github.com/1989v/msa/blob/abc1234/${ref.path}#L${ref.start}-L${ref.end}`);
   });
 
   it.runIf(Boolean(deepOwner))('3단계 이하도 하위 개념이 있으면 그림이나 하위 개념 목록을 연다 — 펼침 깊이에 상한이 없다', () => {
@@ -183,7 +192,7 @@ describe.each(DRILL_PAGES)('$path', (page) => {
     const { container } = renderPage();
     expect(heritage).toHaveBeenCalled();
     expect(container.querySelector('[data-source-hash]')?.getAttribute('data-source-hash')).toBe(data.sourceHash);
-    expect(screen.getByText(`빌드 커밋 ${data.gitSha} · 갱신 ${data.updated}`)).toBeInTheDocument();
+    expect(screen.getByText(`빌드 커밋 abc1234 · 갱신 ${data.updated}`)).toBeInTheDocument();
   });
 
   it('SEO 는 canonical 과 TechArticle · BreadcrumbList 를 주고 og:type 은 정하지 않는다', () => {

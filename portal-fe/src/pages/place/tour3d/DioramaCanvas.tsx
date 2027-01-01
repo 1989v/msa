@@ -112,7 +112,11 @@ export default function DioramaCanvas({ site, selected, recommended, onSelect, f
       setState('ready');
       if (live.current.selected) go(view, site, live.current.selected);
     }).catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setState('failed');
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      // A page opened before a release names model files that are gone. It reloads once, as for a missing script (staleChunkReload.ts).
+      const gone = error instanceof Error && error.cause === 404;
+      if (gone && !window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))) return;
+      setState('failed');
     });
     return () => { abort.abort(); stage.current?.dispose(); stage.current = null; };
     // Later values reach the stage through `live` and the effects below.

@@ -19,7 +19,7 @@ class Hall:
     w: float; d: float; nx: int; ny: int      # outer column centres, bay counts
     roof: str='pal'                           # pal hip-and-gable, woo hipped, mat gabled, moim pavilion
     steps: int=0                              # bracket steps outside the wall (0 = wing bracket)
-    between: bool=False                       # bracket sets between the columns
+    between: object=False                     # bracket sets between the columns; a number sets how far apart, in metres
     col: float=3.4; base: float=.6            # column height, podium height
     over: float=0; ridge: str='tile'; orn: int=0; paint: str='dan'
     front: str=''; back: str=''; side: str='' # one letter per bay: D doors, W wall, O open, G plank gate, N high window
@@ -239,7 +239,7 @@ def frame_of(S,t,face_letters):
         if h.bare: bx(cu[0],cu[-1],co-.02,t.zc1-.01,t.zb+.01,.14,'pine'); continue
         L=lambda u,m=1:W@frame((u,-co,t.zp),(1,0,0),(0,1,0),(0,0,t.kz))@T(s=(m,1,1)); C=[];CC=[]
         for i in range(len(cu)-1):
-            a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/1.55))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
+            a,b=cu[i],cu[i+1]; nb=max(1,int(round((b-a)/(1.55 if h.between is True else h.between)))-1) if h.between else 0; CC.append(a); C+=[a+(b-a)*j/(nb+1) for j in range(1,nb+1)]
         CC.append(cu[-1]); nm=f'cl{t.n}' if big else 'bh' if h.head=='beam' else 'ik'
         if C: S.put(nm,[L(u) for u in C])
         arm=(big or h.arms) and not h.jade; h.jade and [jade_ends(g,W,u,co,((t.zc0,t.zc1),(t.zc1+.05,t.zb))) for u in CC]; arm and S.put(nm+('c' if big else ''),[L(u) for u in CC]); [bx(u-.09,u+.09,co+.16,t.zp-.06,t.zp+.20,.62,'pine') for u in CC if not(arm or h.jade)]

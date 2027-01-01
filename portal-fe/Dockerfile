@@ -39,10 +39,14 @@ ENV VITE_API_URL=""
 # 프리렌더는 공개 게임 API 를 읽어 SEO 정적 페이지를 찍는다 — 실패해도 빌드는 통과한다.
 #
 # 렌더는 tsc 보다 먼저 — 생성물(src/pages/tech/generated/)은 커밋하지 않아 없으면 tsc 가 TS2307 로 선다.
-# GIT_SHA 는 렌더가 빌드 커밋으로 찍고 아래 lib 지문도 쓴다. ARG 는 선언 이후 줄에만 보여 여기서 선언한다.
-ARG GIT_SHA="dev"
 # 빌드 매니페스트(dist/.vite)는 프리렌더가 청크 이름을 읽는 데만 쓴다 — 서빙물에 남기지 않는다.
-RUN node scripts/render-content.mjs && npx tsc -b --force && npx vite build --base / && node scripts/check-support-bundle.mjs && node scripts/spa-routes.mjs && node scripts/prerender-seo.mjs && rm -rf dist/.vite
+RUN node scripts/render-content.mjs && npx tsc -b --force && npx vite build --base / && node scripts/check-support-bundle.mjs
+# 빌드 커밋은 화면 코드를 다 만든 뒤에 선언한다 — ARG 는 선언 이후 줄에만 보인다. 코드에 들어가면 안 고친 파일까지
+# 배포마다 이름이 바뀐다(ADR-0122). 프리렌더가 index.html 을 틀로 쓰므로 그 앞에서 찍는다.
+ARG GIT_SHA="dev"
+RUN sed -i "s#\(<meta name=\"build-commit\" content=\"\)dev\"#\1${GIT_SHA}\"#" dist/index.html \
+ && grep -q "<meta name=\"build-commit\" content=\"${GIT_SHA}\"" dist/index.html \
+ && node scripts/spa-routes.mjs && node scripts/prerender-seo.mjs && rm -rf dist/.vite
 # 게임 JS minify — 서빙물에서 원문 가독성 제거 (소스맵 미발행). 인라인 스크립트 HTML 게임은
 # 55종 일괄 회귀 위험 대비 이득이 작아 제외 — 수익 티어(다중 파일) 게임과 공용 lib 만.
 # Unity 산출물(Build/)은 제외한다 — 엔진이 낸 코드라 이미 최소화돼 있고, 5MB 짜리를
@@ -72,7 +76,7 @@ RUN node --test scripts/precompress-assets.test.mjs && node scripts/precompress-
 
 # 안 바뀌는 큰 파일을 묶음별로 떼어 화면만 바뀐 빌드가 같은 레이어를 다시 쓰게 한다 (ADR-0122).
 # dist 를 고치는 단계는 모두 이 앞에 둔다.
-RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-static-layers.mjs dist /static-layers
+RUN node --test scripts/split-static-layers.test.mjs && node scripts/split-static-layers.mjs dist /static-layers dist-releases
 
 FROM nginx:1.27-alpine
 COPY --from=builder /static-layers/diorama-regional /usr/share/nginx/html
@@ -103,7 +107,36 @@ COPY --from=builder /static-layers/diorama-packs-23 /usr/share/nginx/html
 COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
 COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
 COPY --from=builder /static-layers/travel-national /usr/share/nginx/html
-COPY --from=builder /static-layers/games /usr/share/nginx/html
+COPY --from=builder /static-layers/games-arena-real /usr/share/nginx/html
+COPY --from=builder /static-layers/games-deep-night /usr/share/nginx/html
+COPY --from=builder /static-layers/games-duel-defense /usr/share/nginx/html
+COPY --from=builder /static-layers/games-infinity-step /usr/share/nginx/html
+COPY --from=builder /static-layers/games-ranger-outpost /usr/share/nginx/html
+COPY --from=builder /static-layers/games-sheath-watch /usr/share/nginx/html
+COPY --from=builder /static-layers/games-twin-banner-defense /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-0 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-1 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-2 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-3 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-4 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-rest-5 /usr/share/nginx/html
+COPY --from=builder /static-layers/games-code /usr/share/nginx/html
+COPY --from=builder /static-layers/fonts /usr/share/nginx/html
+COPY --from=builder /static-layers/place-visit /usr/share/nginx/html
+COPY --from=builder /static-layers/destination-stories /usr/share/nginx/html
+COPY --from=builder /static-layers/place-courses /usr/share/nginx/html
+COPY --from=builder /static-layers/images /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-media /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-0 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-1 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-2 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-3 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-4 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-5 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-6 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-7 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-8 /usr/share/nginx/html
+COPY --from=builder /static-layers/assets-release-9 /usr/share/nginx/html
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY --from=builder /app/dist-releases /usr/share/nginx/asset-releases
 # 설정은 템플릿으로 넣는다. 관광지 서버 렌더 프록시는 search 이름을 요청 때 풀어서 resolver

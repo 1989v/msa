@@ -31,10 +31,12 @@ export interface DrillData {
   root: string;
   updated: string;
   sourceHash: string;
-  gitSha: string;
   concepts: Record<string, Concept>;
   diagrams: Record<string, DrillDiagram>;
 }
+
+/** 빌드 커밋은 HTML 에만 적는다 — 코드나 데이터에 넣으면 배포마다 이 청크와 부르는 청크의 이름이 바뀐다. */
+const buildCommit = () => document.querySelector<HTMLMetaElement>('meta[name="build-commit"]')?.content || 'dev';
 
 const DrillContext = createContext<DrillData | null>(null);
 function useDrill(): DrillData {
@@ -304,7 +306,6 @@ function Related({
 }
 
 function TabBody({ c, tab }: { c: Concept; tab: Tab }) {
-  const drill = useDrill();
   if (tab === 'concept') return <p>{c.description}</p>;
   if (tab === 'applied') {
     if (!c.applied) return <p className="td-empty">이 서비스에 적용한 기록이 없습니다.</p>;
@@ -330,7 +331,7 @@ function TabBody({ c, tab }: { c: Concept; tab: Tab }) {
       {c.code.map((ref) => (
         <figure key={`${ref.path}:${ref.start}`} className="td-code">
           <figcaption>
-            <a href={codeUrl(ref, drill.gitSha)} target="_blank" rel="noopener noreferrer">
+            <a href={codeUrl(ref, buildCommit())} target="_blank" rel="noopener noreferrer">
               {ref.path.split('/').pop()} <span className="td-lines">L{ref.start}–{ref.end}</span> · GitHub ↗
             </a>
             <span className="td-path">{ref.path}</span>
@@ -547,7 +548,7 @@ export default function TechDrillPage({ page, data }: { page: DrillPage; data: D
         <GNB pageLabel="IT 개념 사전" items={DRILL_NAV} />
         <main className="td-main">
           <p className="td-build">
-            빌드 커밋 {data.gitSha} · 갱신 {data.updated}
+            빌드 커밋 {buildCommit()} · 갱신 {data.updated}
           </p>
           <header className="td-head">
             <p className="td-eyebrow">IT · {page.area}</p>

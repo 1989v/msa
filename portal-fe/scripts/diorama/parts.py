@@ -34,7 +34,14 @@ MATS+=['bamboosun','bambooshade','gatepaint','freshpine','hilllitter','hillpath'
 MATS+=['parkglass','parkdeep','parkdark','parktall','waveglass','waveband','parksoffit','panelivory','bowlconcrete','seamslate','ribwall','paperwall','bronzeglass','goldband','panelwhite','brownpier','taxiyellow','vaultglass','palefacet','midnight','bluepaint','orangepaint','beigepaver','granitewall','plumdeck','redwood','pebblegrey','sandpaver']
 MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen','gatered','slatetile','glazegold','redtile','orangetile','amberwood','greenroof','redrender','orangerender','pinkrender','ochrerender','creamrender','greyrender']
-MATS+=['hanokwood','stepgrey','duskpond']
+MATS+=['streamgrass','streampaver','streamband','pinkpath','peachpanel','brownpanel','streamwall','steelglass']
+MATS+=['scarp','wildwood','rainbronze','streamstone','streamblock','streamrust']
+MATS+=['weldtuff']
+MATS+=['hanokwood','stepgrey']
+MATS+=['alupanel','slabmosaic','paleslab','panelcast','gatehewn','ochrehewn','boulderhewn']
+MATS+=['pearlglass','finslot','stonewhite','silverpanel','slatealu','silverskin','quiltpanel','slitlamp','milkglass','lampglass','goldglass','towerwhite','tanboard','mallglass']
+MATS+=['tealfront','azurefront','bluefront','greenfront','mintfront','inkfront','tealglaze','clearfront']
+MATS+=['duskpond','youngpine','pineshoot']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
