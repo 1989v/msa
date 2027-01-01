@@ -28,7 +28,7 @@ def build(d,rel,xy,G,F0,block):
         if p['kind'] not in('footway','cycleway') or p.get('tunnel'): continue
         g=LineString(xy(p['line'])).intersection(R)
         for s in(g.geoms if hasattr(g,'geoms') else [g]):
-            if s.is_empty or s.geom_type!='LineString' or not 8<s.length<64: continue
+            if s.is_empty or s.geom_type!='LineString' or not 4.5<s.length<64: continue
             c=np.array(s.coords); e=np.hypot(*(c[-1]-c[0]))
             if e<.93*s.length: continue
             near=min((LineString([a[:2] for a in o[3]]) for o in O if o[2]!='bus'),key=lambda l:l.distance(s.centroid)); t=near.project(s.centroid); v=np.array(near.interpolate(min(t+1,near.length)).coords[0])-np.array(near.interpolate(max(t-1,0)).coords[0]); u=(c[-1]-c[0])/e

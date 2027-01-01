@@ -31,7 +31,7 @@
 
 ## 하는 중
 - DDP tour-2470006: 본체 `5b08e58d3`, 이웃 건물과 도로 `3f3f8ac73`. 시트 `after/sheets/2470006-neighbours.jpg`, `-east.jpg`, `-whole.jpg`, `-plaza.jpg`, `-park.jpg`. 도면 판독은 `dd/READINGS.md`, 지역·사이트 생성은 `gendd.py`(도로는 `dd_roads.py`, 이웃 건물은 `ddpcity.py`), 굽기와 촬영은 `dd.sh`. 남은 것: 성화대는 자리를 몰라 넣지 않음, 행사장 경사 천창 없음
-- 롯데월드타워 tour-2492348: 다섯 가지 수정 완료. 호수와 다리 `c4a68aa6a`, 나머지 `be5b21a84`. lane/all 합침 `41227cbfe`. 시트 `after/sheets/2492348-{whole,neighbours,roads,mall,lakeside,views}.jpg`
+- 롯데월드타워 tour-2492348: 다섯 가지 수정 완료. 호수와 다리 `c4a68aa6a`, 나머지 `be5b21a84`. 검은 호텔 푸른 기 제거 `2f25b85ec`. lane/all `5f2b6402d` 합침 `08ed5bb7a`. lane/all 합침 `41227cbfe`. 시트 `after/sheets/2492348-{whole,neighbours,roads,mall,lakeside,views}.jpg`
   - 항목은 `genlw.py` + `lw_roads.py`(도로) + `lw_traffic.py`(중앙 화단과 차)가 쓴다. JSON 을 손으로 고치지 않는다. 굽기와 촬영 `lw.sh`, 사진 시점 비교 `lwcmp.sh`, 시트 `lwsheets.py`, 사진 시점 값 `solved.txt`
   - 사진 시점의 목표점은 마을 안쪽에 둔다. 그림자는 목표점 둘레에만 그려져서, 목표점이 호수 위에 있으면 타워에 그늘이 지지 않아 하얗게 찍힌다
   - 타워 북쪽 광장(몰과 타워 사이)은 어느 시각에도 타워와 건물 그늘이다(봄·가을 6.5~17시를 찍어 확인). 해가 드는 광장 사진은 서쪽 소나무 광장을 쓴다
@@ -100,6 +100,8 @@
 - 세로 핀: 면마다 아래 17~18개(간격 2.9m, 유리 두 칸) → z450 에서 13개 → 꼭대기 10~11개. 둥근 모서리는 핀 없이 얇은 멀리언만. 솔기 안은 유리벽, z480~490 에 전망 테라스, 흰 띠 z510~518, 그 위 골조.
 
 ### 롯데월드타워에서 배운 것
+- 잔디(KIND 31)는 palette 의 COLOUR 를 읽지 않는다. 색은 셰이더의 `sward` 가 정하므로 재질을 새로 만들어도 밝아지지 않는다.
+- `ratio.sh` 는 `ratio.sh <출력 폴더> "tour-번호|home=home"` 로 부른다. 폴더를 빼면 아무것도 재지 않고 0 으로 끝난다.
 - 미터 좌표(METRIC)는 ±128 을 넘으면 잘려 무늬가 사라진다. 유리 좌표는 면마다 가운데에서 센다(원통 벽이 이 탓에 민무늬였다).
 - 네모 밖의 물 모양은 지형 높이가 아니라 덮개 그림이 정한다. 고칠 때는 site 의 `openwater`, 경계에서 물 반사가 꺾이면 `level: true`.
 - 네모 경계 40m 안에 선 표식은 빠진다. 경계에 걸친 것은 항목에 `beyond` 를 준다.
