@@ -92,6 +92,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
 | `supertall.py` | 초고층 단지: `bentslabtower`(꺾인 판을 맞댄 유리 탑, 층마다 흰 띠와 설비층과 비스듬한 관부와 헬기장), `tierpodium`(물결 모양 띠를 층층이 쌓은 저층부), `terrace`(지붕 정원, 수영장, 태양광 판, 포장), `glassblock`(흰 층선이 있는 유리 숙박 건물), `ringwalk`, `coveredwalk`, `ovalroof`, `fishingboats`, `sandstrip`(정사각형 밖으로 이어지는 모래밭) |
 | `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
+| `lakepark.py` | 도심 호수 공원: `lakebank`(물가 단면과 부들 · 난간 · 등), `deckway`(물 위 나무 데크), `boatstage`(막 지붕을 얹은 선착장), `lakefountain`(부채꼴 음악분수: 물줄기와 바람에 날리는 물안개, 그림자를 드리우지 않는다), `airliner`, `townhouses`(주택가), `golfnet`, `monorail`, `wallsign`, `lakecafe`(유리 벽 집과 흰 탑), `terracehall`(윗층을 물린 긴 건물), `groundseam`(자세한 구역 끝의 이음매를 덮는 땅) |
 | `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `bamboohill.py` | 언덕의 대숲 공원: `bamboohillpath`(비탈을 깎아 낸 모래 산책로. `net` 은 땅 높이 그물, 가까이에서는 줄기를 한 그루씩 세운다), `bamboohillwood`(밖에서 보는 숲. 뭉치 하나가 192면, 안쪽은 44면), `roadgrove`(돌담 위 비탈에 심은 어린 대), `bambooroadwall`(막돌 담과 대나무 의자), `gardengate`, `planksteps`, `bambooyard`, `phoenixhall`(2층 누각), `ticketoffice`, `artdome` |
 | `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `marshobservatory`(돔을 얹은 둥근 천문대) |
@@ -121,6 +122,9 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
 | `sayuwon.py` | 산자락 사유정원: `forkhouse`(노출 콘크리트 통로가 두 갈래로 갈라지는 전시 공간), `leantower`(기운 콘크리트 전망탑), `steelhouse`(벼랑 밖으로 유리방을 내민 녹슨 강판 집), `steelway`(연못을 따라 굽은 강판 통로), `sunkcourt`(땅속으로 판 마당과 얕은 못), `pondhall`(못가의 검은 강판 건물), `birdtower`(새집 탑), `foldchapel`(접은 흰 지붕의 작은 예배당), `slabcube`(콘크리트 판을 겹친 상자), `glasscafe`(얇은 지붕의 유리 카페), `raft`(못 위 평상), `foldframe`(접은 강판 정자), `gardenwalls`(강판 흙막이), `entrycourt`(들머리 마당) |
 | `seomun.py` | 도심의 지붕 덮인 시장: `vaultways`(골목 위 흰 둥근 지붕, 가장자리가 부푼 칸과 환기구), `crossdome`(네거리의 유리 돔), `sidecanopy`(길가의 물결 막 지붕), `shops`(위성 사진의 지붕을 따라 세우는 상가, 업종 간판), `stallrows`(옷 · 이불 · 먹거리 · 청과 좌판과 야시장 수레), `netlot`(가림막을 두른 빈터), `newblock`(유리와 붉은 탑이 있는 다시 지은 상가와 옥상 정원), `oldblock`, `longblock`(띠창 상가), `parkdeck`(주차 건물과 무대), `arcgate` · `boardgate`(시장 문), `beamway` · `overstation`(모노레일과 도로 위 역), `roadbridge`(육교), `roadcars`, `streetfloor`. `word` 는 한글 · 한자 · 로마자를 획으로 쓴다 |
+| `glasshouse.py` | 큰 유리온실과 정원: `iris_petal`(기운 지붕을 얹은 휜 유리벽 온실), `iris_hall`(온실 사이 둥근 홀), `crescent_hall`(금속 지붕 두 장이 만나는 낮은 건물), `palace_garden`(둥근 섬이 있는 네모 못과 마당), `palace_gate`(한 칸 문과 쪽문), `crossed_pavilion`(지붕이 십자로 만나는 정자), `leaning_pine`(한쪽으로 기운 정원 소나무), `bedding`(한 철 꽃을 무리 지어 심은 꽃밭), `mixed_border`, `floating_leaves`(물에 뜬 잎), `stone_wall`(기와를 얹은 자연석 담), `solarpark`(태양광 지붕 주차장) |
+| `lakeside.py` | 호수공원: `pebble_stage`(조약돌 모양 유리 공연장), `lake_walk`(물 위 산책로), `water_garden`(물에 띄운 풀밭), `open_book`(펼친 책 모양 도서관), `glass_casket` · `silver_hall` · `facet_hall`(유리와 금속 공공 건물), `turf_seats`(잔디 비탈 객석), `water_steps` · `meadowbank`(물가), `play_yard`, `marquees`, `sunshades`, `flag_mast` |
+| `aerie.py` | 벼랑 위 전망대와 철교: `skywalk_tower`(나선길이 도는 달걀 모양 골조), `timberwalk`(벼랑 밑 나무 길), `bowtruss` · `greentruss` · `girderbridge`(강을 건너는 다리), `limestone` · `greycliff`(석회암 벼랑), `ledgeshore`(바위 물가), `railbank` |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
@@ -158,6 +162,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `trails` `dykes` `stones` | 난간이 있는 산책로 데크, 길가의 낮은 돌담, 물가에 흩어진 바위 |
 | `turf` | 건물 없는 빈 땅을 모래흙 대신 풀밭으로 둔다 |
 | `pondtone` | 연못과 강, 파낸 물길의 물 색. 기본 올리브색에 곱하는 빨강, 초록, 파랑 배율 `[r, g, b]` |
+| `autumn` | 가을 잎의 진하기. 안 적으면 1 이고 노랑과 빨강이 그대로 나온다. 낮출수록 탁한 갈색이 되고 초록으로 남는 나무가 는다 |
 | `beds` `elders` `grove` `ferns` | 모래톱처럼 다른 재질로 까는 바닥, 줄기가 굵은 늙은 나무, 줄기가 밝은 나무, 숲 바닥의 고사리 |
 | `moor` `ridges` | 억새밭 `near` `far` 와 낮은 숲 `brake`: 각각 `[외곽선 목록, 한 포기가 차지하는 넓이 m²]`. `ridges` 는 둘레 산에 쓸 재질 이름(안 적으면 소나무 숲) |
 
