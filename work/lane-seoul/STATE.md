@@ -17,13 +17,23 @@
   - 새 재료 8개(tealpaint … olivedrab), 모듈 `warmemorial.py`, `warfield.py`
   - 남은 것: 호국군상·형제의 상이 가까이서 뭉툭함, 분수·가로등·흰 울타리 없음, 연못 물이 초록(공용 셰이더)
 
+- 국립중앙박물관 tour-129703 — 커밋 `653eed864`, 이름표 수정 커밋 포함, lane/all 합침 `b734b95ba`. 시트 `$S/after/national-museum/same-view.jpg`, `details.jpg`
+  - 파일: `nationalmuseum.py`(본관), `museumgrounds.py`(계단·언덕·연못·광장·청자정), `regions/museum-yongsan.json`, `sites/tour-129703.json`. 뒤의 둘과 landmarks.json 의 nmk 줄은 `$S/gennmk.py` 가 쓴다(`cd $S; python gennmk.py`)
+  - 다시 굽고 찍기 `$S/nmk.sh <절대 경로 폴더> [b] @c @n … $(python $S/nj.py pv1 …)`. 폴더의 jpg 는 매번 지워지고, 상대 경로를 주면 사진이 안 남는다
+  - 좌표계: 원점 (12.23, 283.65), x 축은 앞벽을 따라 동쪽(-3.8도), 높이 0 = 앞 광장 = 땅 5.2. 벽 x -23…273.5, 높이 27.62. 연못 물 -5.92, 못가 길 -5.2, 언덕 -3.55, 아래 마당 -4.5
+  - 추정: 지붕과 북쪽 면, 동쪽 정원 높이와 석탑 비례, 종각, 나무 자리. 안 만든 것: 통창 너머 남산서울타워, 현수막, 매표소, 카페 간판
+
 ## 하는 중
-- 국립중앙박물관 tour-129703
+- 남산서울타워 tour-126535
 
 ## 남은 곳 (순서대로)
-- 국립중앙박물관 tour-129703 → 남산서울타워 tour-126535 → DDP tour-2470006 → 롯데월드타워 tour-2492348
+- 남산서울타워 tour-126535 → DDP tour-2470006 → 롯데월드타워 tour-2492348
 
 ## 함정
+- 못가 땅 높이 점이 못가 길보다 높으면 `works.banks` 의 밝은 갓돌이 솟아 새 연석을 뚫고 나온다. 못에서 15 m 안의 점은 길 높이로 맞춘다.
+- 평평해야 하는 포장은 `beds` 만으로 부족하다. region `decks` 로 땅을 먼저 자르고 그 위에 `beds` 를 깐다. 단과 단 사이, 단과 벽 밑이 0.1 m 만 벌어져도 하늘색 틈이 보인다.
+- 지도 윤곽이 거친 연못은 `museumgrounds.soft()` 로 다듬어 물과 연석에 같은 선을 쓴다.
+- lane/all 을 합칠 때 「untracked files would be overwritten」 이 나오면 들어올 파일과 해시가 같은지 확인하고 `$S/aside-packs` 로 옮긴다.
 - 기본 땅은 0.6×0.3 m 돌 포장으로 그려진다. 지도 보행로는 다른 무늬로 칠해지므로 통일하려면 보행로 id 를 site `skip` 에 넣는다.
 - site `plant` 의 네 번째 값은 미터가 아니라 배율(0.5~1.1)이다. 소나무는 `"pine"`.
 - `beds` 의 `"sharp":1` 은 윤곽대로 자르고 `"up"` 으로 높이를 준다. 물 위로 지나가면 떠 보인다.
