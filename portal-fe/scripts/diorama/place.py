@@ -87,12 +87,15 @@ HAN=re.compile(r'(루|정|각|당|전|문|대|헌|재|암|사|누|원)$')
 MODERN=re.compile(r'(빌딩|센터|박물관|미술관|호텔|아파트|학교|교회|은행|파출소|모텔|카페|식당|마트|주차장|Lodging|Hotel)$')
 def regions(lat,lon,R,ex):
     """heritage precincts that overlap this place, in its axes. The outline is a hand-drawn ring, a mapped precinct or a circle"""
-    out=[]; k=111320*np.cos(np.radians(lat)); own={}
+    out=[]; k=111320*np.cos(np.radians(lat)); own={}; named={}
     for a in ex.get('areas',[]):
         if a['kind']=='precinct': own.setdefault(a['osm'],[]).append(np.array(a['ring'],np.float32))
     for f in sorted(os.listdir(f'{ROOT}/regions')):
         r=json.load(open(f'{ROOT}/regions/{f}'))
         for r in(r if isinstance(r,list) else [r]):
+            for w in r.get('works',[]):   # the detailed model is stored under its name alone: a second model of that name would replace it everywhere
+                s=(f,w.get('make'),json.dumps(w.get('args',{}),sort_keys=True)); q=named.setdefault(w['id'],s)
+                if q[0]!=f and q[1:]!=s[1:]: raise ValueError(f"{w['id']} names two models, in {q[0]} and {f}: rename one")
             o=r.get('origin') or dict(lat=lat,lon=lon); dx,dy=(o['lon']-lon)*k,(o['lat']-lat)*110574; r['o']=(dx,dy)
             if 1<np.hypot(dx,dy)<100: raise ValueError(f"{r['name']}: origin is {dx:.1f},{dy:.1f} m away from this place; copy it from tours/<site id>.json")
             z=[np.array(q,np.float32)+np.float32([dx,dy]) for q in r.get('zones',[])]; z+=[q for i in r.get('precinct',[]) for q in own.get(i,[])]
