@@ -1,7 +1,7 @@
 """python cmp.py <shot folder> n7 d1 … : the photograph bent into the frame of the picture taken from the same spot, beside it and laid over it"""
 import sys; from meas import *
-import cv2
-ALIAS=dict(d1a='d1',d1b='d1',n7a='n7',n7b='n7',n7c='n7',t1a='t1')
+import cv2; WH.setdefault('d3',(cv2.imread('o/d3.jpg').shape[1],cv2.imread('o/d3.jpg').shape[0]))
+ALIAS=dict(d1a='d1',d1b='d1',n7a='n7',n7b='n7',n7c='n7',t1a='t1',d3w='d3',d3s='d3',d3t='d3',d3h='d3',t1w='t1',t1b='t1',t1h='t1',t1g='t1')
 J={l.split('=')[0]:l.split('=')[1].strip().lstrip('!') for l in open('jobs.txt')}
 def warp(n,W=1500,Hh=900):
     v=J[n]; n=ALIAS.get(n,n); v=v.split(':'); q=np.array([float(x) for x in v[0].split(',')]); e,t=q[:3],q[3:]; fov=float(v[3]); F=(t-e)/np.linalg.norm(t-e); R=np.cross(F,[0,0,1]); R/=np.linalg.norm(R); U=np.cross(R,F); f=Hh/2/np.tan(np.radians(fov/2)); im=cv2.imread(f'o/{n}.jpg' if os.path.exists(f'o/{n}.jpg') else f'n/{n[1:].zfill(2)}.jpg')
