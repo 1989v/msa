@@ -4,11 +4,12 @@ import numpy as np, trimesh, cv2, sights, landmarks
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 from parts import MATS
 col={'karst':(106,97,83),'redcrag':(190,150,120),'redturf':(120,130,80),'tuff':(100,98,94),'limestone':(170,163,150),'lawn':(96,112,58),'foam':(235,240,242),'white':(235,235,232),'concrete':(150,148,142)}
+import re as _re; _t=open('../../src/pages/place/tour3d/diorama/palette.ts').read(); col.update({k:tuple(map(float,v.split(','))) for k,v in _re.findall(r'(\w+): ?\[(\d+, ?\d+, ?\d+)\]',_t[_t.index('COLOUR'):])})
 def load(ids,o=None):
     L={x['id']:x for x in json.load(open('landmarks.json'))}; V=[];F=[];C=[];n=0
     d=json.load(open('../../public/dioramas/tours/'+os.environ.get('SID','tour-126106')+'.json'))['origin']
     for i in ids:
-        l=L[i]; S=landmarks.MAKE[l['make']](**l.get('args',{}))[0]; k=111320*np.cos(np.radians(d['lat'])); off=np.array([(l['lon']-d['lon'])*k,(l['lat']-d['lat'])*110574,l.get('up',0) or 0.]); a=np.radians(l.get('turn',-90))+np.pi/2; R=np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
+        l=L[i]; S=landmarks.MAKE[l['make']](**l.get('args',{}))[int(os.environ.get('NEAR',0))]; k=111320*np.cos(np.radians(d['lat'])); off=np.array([(l['lon']-d['lon'])*k,(l['lat']-d['lat'])*110574,l.get('up',0) or 0.]); a=np.radians(l.get('turn',-90))+np.pi/2; R=np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
         cnt=0
         for m in S.m.values():
             v=np.concatenate(m.v)@R.T+off; V.append(v)
