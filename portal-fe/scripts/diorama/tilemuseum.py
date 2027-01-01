@@ -225,6 +225,7 @@ def stairs(g,x,y0,y1,z,n,rise,run,lite,rng):
         zt=z-rise*(i+1); a=x+run*i; b=a+run; k=1 if lite else int(round((y1-y0)/1.08)); o=0 if i%2 or lite else .5; Y=np.r_[y0,[y0+(y1-y0)*(j+o)/k for j in range(0 if o else 1,k)],y1]
         for c,d in zip(Y[:-1],Y[1:]):
             m='plazastone'; r=rng.uniform(.3,.7); e=0 if lite else .004; V=np.array([(a,c+e,zt),(a,d-e,zt),(a,d-e,zt+rise),(a,c+e,zt+rise)]); g.add(V,[[0,1,2,3]],[[(c,0),(d,0),(d,rise),(c,rise)]],I[m],r)
+            lite or g.add(np.array([(a+.004,c,zt+rise-.040),(a+.004,d,zt+rise-.040),(a+.004,d,zt+rise-.022),(a+.004,c,zt+rise-.022)]),[[0,1,2,3]],None,I['seamgrey'],.5)
             if zt>.01: V=np.array([(a,c+e,zt),(b,c+e,zt),(b,d-e,zt),(a,d-e,zt)]); g.add(V,[[0,1,2,3]],[[(c,0),(c,run),(d,run),(d,0)]],I[m],r)
 def cheek(g,y0,y1,P,lo=-.4,mat=WALL):
     """solid wall under a balustrade; P: (x, height) of its top line"""
@@ -270,6 +271,15 @@ def lift_tower(S,g,x0,x1,y0,y1,lite,lo=-.4,top=10.5):
         if i==1: quad(g,W,(L/2-.7,.14,lo),(L/2+.7,.14,lo),(L/2+.7,.14,3.),(L/2-.7,.14,3.),'steel'); bump(g,W,.2,L+.9,3.55,3.80,1.15,'limewash'); a,b=.55,L-.45; bump(g,W,a,b,4.25,9.9,.16,'blackmetal'); poster(g,W,a+.12,b-.12,4.37,9.78,-.165,lite)
         if i==0 and not lite: S.put(relief(S,1),[W@T((L*.45,0,6.3))])
     gabled(S,g,x0,x1,y0,y1,top+.30,.55,1.75,.60,top,lite)
+def sprawl(S,at,lite,seed=3,name='sprawlpine'):
+    """old pines that lean and spread low: crooked trunk, long level limbs, flat clouds of needles with gaps between them. [x, y, z, turn, width, height]"""
+    from drive import redpine
+    R=np.random.default_rng(seed); n=I['pinetuft']
+    for k in range(2):
+        m=redpine(lite,seed+k,6.); V=np.concatenate(m.v); c=(V.min(0)+V.max(0))/2; e=V.max(0)-V.min(0); on=[a==n for a in m.mat]; m.mat=[I['frond'] if o and R.random()<.45 else a for a,o in zip(m.mat,on)]; m.rnd=[r*.66 if o else r for r,o in zip(m.rnd,on)]
+        d=np.array([c[0],c[1],0])*.55; m.v=[v-d*np.clip(v[:,2:]/2.,0,1) for v in m.v]; S.lib[f'{name}{k}']=('m',m)
+        q=[p for i,p in enumerate(at) if i%2==k]; q and S.put(f'{name}{k}',[T((x,y,z),rz=np.radians(t),s=(w/max(e[:2]),w/max(e[:2]),h/e[2])) for x,y,z,t,w,h in q])
+        if not q: del S.lib[f'{name}{k}']
 def spread(S,at,lite,seed=3,dark=.5,name='domepine'):
     """old garden pines trained into one broad dome: [x, y, z, turn, width, height]"""
     from drive import domepine
@@ -316,7 +326,7 @@ def _entry(lite):
     for y0,y1 in((-10.25,-9.95),(-15.99,-10.0)): W,L=side((E+.01,y0),(E+.01,y1)); poly(g,W,[(0,-.5),(L,-.5),(L,2.06),(0,2.06)],0.,WALL)
     W,L=side((E-.28,-10.25),(E-.28,-15.7)); poly(g,W,[(0,1.1),(L,1.1),(L,2.06),(0,2.06)],0.,WALL); sheet(g,E-.28,E,-15.7,-10.25,2.06,TRIM); W,L=side((s,b1),(s,b0)); poly(g,side((s+.01,-13.4),(s+.01,-7.1))[0],[(0,-.5),(L,-.5),(L,.7),(0,.7)],0.,WALL)
     lite or [rod(g,(E-.3,y,.90),(53.6,y,1.5),.026,'steel',5) for y in(-9.86,)]
-    spread(S,[[47.5,-10.4,4.35,40,10.8,4.3]],lite); lift_tower(S,g,48.,52.6,15.2,20.,lite); sheet(g,46.,48.,16.4,18.8,Z+.01,'whitesett'); return moved(S if lite else H.libs(S),46.,0.)
+    sprawl(S,[[47.5,-10.4,4.35,40,10.8,4.3]],lite,4,'gatepine'); lift_tower(S,g,48.,52.6,15.2,20.,lite); sheet(g,46.,48.,16.4,18.8,Z+.01,'whitesett'); return moved(S if lite else H.libs(S),46.,0.)
 def entry():
     """the way in: steps in three flights, sign wall, ramp, lift, and the hall behind the timber canopy with the links on both sides"""
     return _entry(True),_entry(False),[pt('timbercanopy',1.6,-3.6,6.4,(1,0,0)),pt('nameboard',2.,3.,7.6,(1,0,0)),pt('widesteps',8.,3.,2.0,(1,0,0)),pt('lotusrail',7.,13.2,2.6,(1,0,0)),pt('lifttower',6.6,17.6,8.,(1,0,0))]
@@ -369,7 +379,7 @@ def _garden(lite,pines,low):
     # bank with clipped pines between the ramp and the plaza, held by a low wall along the path
     B=lambda x,y:np.interp(x,[42.,46.,58.,65.,67.],[2.45,2.3,1.1,.28,-.35])+.10*np.sin(x*.8+y*.6)+.08*np.sin(y*1.1); X,Y=np.r_[np.linspace(33.9,64.,14),65.5,67.],np.linspace(-43.6,-15.9,13); Q=np.array([[(x,y,min(float(B(x,y)),2.3 if x<42.7 else 9)) for y in Y] for x in X]); grid(g,Q,I['lawn'],uv=Q[...,:2])
     W,L=side((34.,-43.75),(66.6,-43.75)); u=np.linspace(0,L,9); q=[(v,max(.05,float(B(34+v,-43.7))*.62+.25)) for v in u]; poly(g,W,[(0,-1.8),(L,-1.8),*q[::-1]],0.,WALL); [g.add([(34+a,-43.75,za),(34+b,-43.75,zb),(34+b,-43.45,zb),(34+a,-43.45,za)],[[0,1,2,3]],None,I[TRIM],.5) for (a,za),(b,zb) in zip(q[:-1],q[1:])]
-    spread(S,[list(p) for p in pines]+[[x,y,float(B(x,y))-.15,t,w,h] for x,y,t,w,h in((47.5,-19.5,10,4.4,2.1),(52.3,-19.,80,4.8,2.3),(57.2,-19.4,150,4.2,2.0),(61.6,-20.6,30,3.8,1.9),(49.5,-25.,60,5.,2.5),(55.6,-26.,120,4.6,2.2),(61.,-29.,200,4.4,2.3),(53.,-34.,20,5.,2.6),(60.,-38.,90,4.6,2.2))],lite,8)
+    sprawl(S,[list(p) for p in pines]+[[x,y,float(B(x,y))-.15,t,w,h] for x,y,t,w,h in((47.5,-19.5,10,4.4,2.1),(52.3,-19.,80,4.8,2.3),(57.2,-19.4,150,4.2,2.0),(61.6,-20.6,30,3.8,1.9),(49.5,-25.,60,5.,2.5),(55.6,-26.,120,4.6,2.2),(61.,-29.,200,4.4,2.3),(53.,-34.,20,5.,2.6),(60.,-38.,90,4.6,2.2))],lite,8)
     spread(S,[[x,y,float(B(x,y))-.10,i*47,1.7+.5*(i*7%5)/5,1.0+.3*(i*3%4)/4] for i,(x,y) in enumerate([(43.6+1.6*k,-16.9-.35*(k%2)) for k in range(12)]+[(65.2-.35*(k%3),-27.-1.7*k) for k in range(9)]+[(36.+1.9*k,-42.4+.3*(k%2)) for k in range(6)])],True,5,name='hedgepine')
     S.lib['cornel']=('m',cornel(lite)); S.put('cornel',[T((x,y,z),rz=i*1.7,s=(k,k,k)) for i,(x,y,z,k) in enumerate([(14.8,-50.5,float(H_(14.8,-50.5)),1.25),(18.6,-48.4,float(H_(18.6,-48.4)),1.3),(24.6,-49.2,float(H_(24.6,-49.2)),1.1),(27.6,-50.4,float(H_(27.6,-50.4)),1.05),(36.5,-47.,float(H_(36.5,-47.)),1.2),(46.,-40.5,float(B(46.,-40.5)),1.3),(39.,-36.,float(B(39.,-36.)),1.2)])])
     # timber stair in two flights from the lawn to the court, red-brown rails on its open sides
