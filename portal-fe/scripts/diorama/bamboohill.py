@@ -50,11 +50,11 @@ def crowns(S,bright='bamboosun',dim=.42,tips=False):
     """patches of a wood seen from outside, of few cards, each a tuft of many small blades. bambe: three metres of its edge with culms and crowns down to the knee, bambi: only the tops, for the middle where nothing else shows. tips: every culm ends in a pointed plume of its own"""
     for v in range(3):
         r=np.random.default_rng(140+v); m=M(); ring=lambda i,n,q:(np.cos(i*2.4+v)*q*((i+.5)/n)**.5,np.sin(i*2.4+v)*q*((i+.5)/n)**.5)
-        for i in range(4): spire(m,r,r.uniform(.80,1.12)*12.8,28,ring(i,4,1.5),r.uniform(.12,.24),.155,bright=bright,dim=dim,fold=False,stem='bogwood') if tips else plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.,bright=bright,dim=dim)
+        for i in range(4): spire(m,r,r.uniform(.80,1.12)*12.8,19,ring(i,4,1.5),r.uniform(.12,.24),.168,bright=bright,dim=dim,fold=False,stem='bogwood' if i<1 else False) if tips else plume(m,r,r.uniform(.84,1.08)*12.6,18,.15,ring(i,4,1.5),r.uniform(.24,.34),6.,bright=bright,dim=dim)
         for i in range(4): x,y=ring(i+.5,4.5,1.7); pole(m,(x,y,-.1),(x+r.normal()*.2,y+r.normal()*.2,r.uniform(5.,7.)),.035 if tips else .05,r,3,False,'bogwood' if tips else 'bambooculm')
         S.lib[f'bambe{v}']=('m',m); m=M()
         if tips:
-            for i in range(4): spire(m,r,r.uniform(.84,1.13)*12.8,7,ring(i,4,1.7),.56,.175,bright=bright,dim=dim,fold=False,stem=False)
+            for i in range(4): spire(m,r,r.uniform(.84,1.13)*12.8,6,ring(i,4,1.7),.56,.185,bright=bright,dim=dim,fold=False,stem=False)
         for i in range(5 if tips else 22):
             x,y=ring(i,5 if tips else 22,2.1); u=.12 if tips else r.random()**.7; z=8.4+5.2*u*(1-.07*(x*x+y*y)); s=r.uniform(2.1,2.7) if tips else r.uniform(1.7,2.3); d=unit(np.array([x,y,.0])*.7+r.normal(size=3)*.5+[0,0,-.1]); w=unit(np.cross(d,unit(np.array([x,y,1.2])+r.normal(size=3)*.45)))*s*.5; c=np.array([x,y,z]); a_,b_=c-d*s*.45,c+d*s*.55; l=.10+.80*u+r.normal()*.08
             m.add([a_-w,b_-w,b_+w,a_+w],[[0,1,2,3]],[[(6.,0),(7.,0),(7.,1),(6.,1)]],I['bambooshade' if l<dim else bright],float(np.clip(l*1.9+.05 if l<dim else (l-.40)*1.25+.20,.03,.97)))
@@ -67,7 +67,7 @@ def spire(m,R,h,n=44,at=(0,0),foot=.24,wide=.15,tuft=8.,bright='bamboosun',dim=.
         d=l<dim; m.add([a-y,b-y,b+y,a+y],[[0,1,2,3]],[[(tuft+x0,0),(tuft+x1,0),(tuft+x1,1),(tuft+x0,1)]],I['bambooshade' if d else bright],float(np.clip(l*1.9+.02 if d else (l-.40)*1.25+.20,.03,.97)))
     for i in range(n):
         u=((i+.5)/n)**.88; p=f(foot+(1.-foot)*u); b=i*2.399963+R.normal()*.35; o=np.array([np.cos(b),np.sin(b),0]); s=np.array([-o[1],o[0],0]); up=np.array([0,0,1.])
-        r=wide*h*1.12*np.clip(u/.18,.35,1)**.7*(1.-u)**.58*R.uniform(.72,1.22); L=max(r,.05*h); q=R.normal()*.8; y=unit(np.cos(q)*s+np.sin(q)*up)*(L*.30+.014*h); hang=R.uniform(.25,.62)*(1-.45*u); B=p+(o*.52+up*(.10+.34*u))*L; C=B+(o*.52-up*hang)*L; l=.02+.86*u**1.35+own+R.normal()*.06
+        r=wide*h*1.12*np.clip(u/.18,.35,1)**.7*(1.-u)**.58*R.uniform(.72,1.22); L=max(r,.05*h); q=R.normal()*.8; y=unit(np.cos(q)*s+np.sin(q)*up)*(L*.30+.014*h); hang=R.uniform(.25,.62)*(1-.45*u); B=p+(o*.52+up*(.10+.34*u))*L; C=B+(o*.52-up*hang)*L; l=.02+.88*u**1.85+own+R.normal()*.06
         if fold: card(p-o*.06*L,B,y,0.,.5,l-.10); card(B,C,y*R.uniform(.9,1.1),.5,1.,l+.10)
         else: card(p,C+up*hang*.25*L,y*1.12,0.,1.,l+R.uniform(-.06,.08))
     e=unit(f(1.)-f(.93)); s=unit(np.cross(e,R.normal(size=3))); [card(f(.93),f(.93)+e*.115*h,(s if j==0 else np.cross(e,s))*.030*h,0.,1.,.88+own) for j in range(2 if fold else 1)]
@@ -139,12 +139,16 @@ def hilllane_(line,net,u0,u1,half=1.9,deep=11.,at=(0,0),avoid=(),ring=None,seed=
 def hillgrove(ring,net,at=(0,0),lanes=(),holes=(),step=2.9,seed=3,h=1.1,floor=True):
     """the whole wood from outside. lanes: [line, half width] left open; holes: outlines taken up by other pieces"""
     S=H.Scene(); crowns(S,tips=True); G=Ground(net,at); R=np.random.default_rng(seed); q=np.asarray(ring,float); x0,y0=q.min(0); x1,y1=q.max(0)
-    X,Y=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step)); X=(X+R.uniform(-.42,.42,X.shape)*step).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step).ravel(); d=_inside(q,X,Y); w=d>.8*min(1,h); X,Y,d=X[w],Y[w],d[w]
-    for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
-    for o in holes: w=_inside(o,X,Y)<-.7; X,Y,d=X[w],Y[w],np.minimum(d[w],99.)
+    P=[]; wide=1.32
+    for c in(1.,wide):   # inside the wood, where only the tops show, fewer and broader clumps
+        X,Y=np.meshgrid(np.arange(x0,x1,step*c),np.arange(y0,y1,step*c)); X=(X+R.uniform(-.42,.42,X.shape)*step*c).ravel(); Y=(Y+R.uniform(-.42,.42,Y.shape)*step*c).ravel(); d=_inside(q,X,Y); w=d>.8*min(1,h); X,Y,d=X[w],Y[w],d[w]
+        for l,a in lanes: e=_apart(np.asarray(l,float),X,Y); w=e>a+1.1; X,Y,d=X[w],Y[w],np.minimum(d[w],e[w]-a)
+        for o in holes: w=_inside(o,X,Y)<-.7; X,Y,d=X[w],Y[w],np.minimum(d[w],99.)
+        w=d<=5. if c==1. else d>5.; P.append(np.c_[X[w],Y[w],d[w],np.full(w.sum(),1. if c==1. else 1.26)])
+    X,Y,d,broad=np.concatenate(P).T
     Z=G(X,Y); size=h*(.84+.34*G.wave(X,Y,37.)+.10*G.wave(X,Y,11.,3.))
     ox=_inside(q,X-1.,Y)-_inside(q,X+1.,Y); oy=_inside(q,X,Y-1.)-_inside(q,X,Y+1.); rim=_inside(q,X,Y)
-    for x,y,c,e,s,a,b,k in zip(X,Y,Z,d,size,ox,oy,rim): s*=R.uniform(.9,1.12); hang=k<3.2 and R.random()<.55; S.put(('bambe' if hang or e<3.4 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=np.arctan2(b,a)+R.normal()*.35 if hang else R.uniform(0,6.28),s=(s,s,s))])
+    for x,y,c,e,s,a,b,k,wd in zip(X,Y,Z,d,size,ox,oy,rim,broad): s*=R.uniform(.9,1.12); hang=k<3.2 and R.random()<.55; S.put(('bambe' if hang or e<3.4 else 'bambi')+str(R.integers(3)),[T((x,y,c-.1),rz=np.arctan2(b,a)+R.normal()*.35 if hang else R.uniform(0,6.28),s=(s*wd,s*wd,s))])
     if floor:
         e=6.; X,Y=np.meshgrid(np.arange(x0-e,x1+2*e,e),np.arange(y0-e,y1+2*e,e)); D=_inside(q,X.ravel(),Y.ravel()).reshape(X.shape); E_=np.max([_inside(o,X.ravel(),Y.ravel()) for o in holes],0).reshape(X.shape) if len(holes) else np.full(X.shape,-9.); Z=G(X,Y)+.02; g=S.g('b'); ix=np.arange(X.size).reshape(X.shape); f=[[ix[i,j],ix[i,j+1],ix[i+1,j+1],ix[i+1,j]] for i in range(len(X)-1) for j in range(len(X[0])-1) if max(D[i,j],D[i,j+1],D[i+1,j+1],D[i+1,j])>-.6 and min(E_[i,j],E_[i,j+1],E_[i+1,j+1],E_[i+1,j])<1.]; used=np.unique(f); re=np.full(X.size,-1); re[used]=np.arange(len(used)); uv_=np.clip(.6+D.ravel()*.3,-.4,1.6); g.add(np.c_[X.ravel(),Y.ravel(),Z.ravel()][used],[[int(re[a]) for a in t] for t in f],[[(0.,float(uv_[a])) for a in t] for t in f],I['hilllitter'],.5,smooth=True)
     return S
@@ -156,13 +160,13 @@ def plumegrove(ring,net,tall,at=(0,0),edge=None,seed=7):
         for v in range(5):
             r_=np.random.default_rng(70+v); ft=(.27,.31,.29,.33,.26)[v]
             if fine:
-                m=M(); spire(m,r_,6.,58,foot=ft,wide=.165,stem='bogwood'); S.lib[f'bspire{v}']=('m',m); m=M(); spire(m,r_,6.,34,foot=ft*.7,wide=.175,fold=False,stem='bogwood'); S.lib[f'bspirb{v}']=('m',m)
+                m=M(); spire(m,r_,6.,50,foot=ft,wide=.165,stem='bogwood'); S.lib[f'bspire{v}']=('m',m); m=M(); spire(m,r_,6.,19,foot=.44,wide=.185,fold=False,stem='bogwood'); S.lib[f'bspirb{v}']=('m',m)
                 m=M(); [pole(m,(x:=(i-1.5)*.30+r_.normal()*.08,y:=r_.uniform(-.2,.2),-.2),(x+r_.normal()*.16,y+r_.normal()*.12,r_.uniform(2.3,3.1)),r_.uniform(.014,.022),r_,3,False,'bogwood') for i in range(4)]; S.lib[f'bstems{v}']=('m',m)
             else: m=M(); [spire(m,r_,r_.uniform(.80,1.15)*6.,16,(np.cos(i*2.4)*.62*i**.5,np.sin(i*2.4)*.62*i**.5),.28,.165,fold=False) for i in range(3)]; S.lib[f'bspires{v}']=('m',m)
         def ground(x,y):
             d=_apart(l,np.ravel(x),np.ravel(y)).reshape(np.shape(x)); i=np.argmin(np.hypot(np.ravel(x)[:,None]-l[:,0],np.ravel(y)[:,None]-l[:,1]),1); t=l[i,2].reshape(np.shape(x)); z=G(x,y); return np.maximum(z,t+(z-t)*ease(d/12.))
         e=.5 if fine else 1.; X,Y=np.meshgrid(np.arange(x0,x1,e),np.arange(y0,y1,e)); X=(X+R.uniform(-.45,.45,X.shape)*e).ravel(); Y=(Y+R.uniform(-.45,.45,Y.shape)*e).ravel(); d=_inside(q,X,Y); t=_apart(l,X,Y); h=Q(X,Y)*(.76+.36*G.wave(X,Y,9.)+R.normal(size=len(X))*.11); gap=np.interp(t,[0,3,12],[.66,1.05,1.45])*np.clip(h/6.,.7,1.6)*(1. if fine else 1.55); w=(d>.25)&(h>1.)&(R.random(len(X))<(e/gap)**2); X,Y,h,t=X[w],Y[w],h[w],t[w]; Z=ground(X,Y)
-        for x,y,z,k,a in zip(X,Y,Z,h/6.,t): kind='bspires' if not fine else 'bspire' if a<3.6 else 'bspirb'; a=k*R.uniform(.85,1.15); S.put(f'{kind}{R.integers(5)}',[T((x,y,z-.05),rz=R.uniform(0,6.28),s=(a,a,k))])
+        for x,y,z,k,a in zip(X,Y,Z,h/6.,t): kind='bspires' if not fine else 'bspire' if a<2.9 else 'bspirb'; a=k*R.uniform(.85,1.15); S.put(f'{kind}{R.integers(5)}',[T((x,y,z-.05),rz=R.uniform(0,6.28),s=(a,a,k))])
         w=Way(edge)   # the foot of the stand: bare culms side by side before the dark of the wood
         sd=np.sign(sum(_inside(q,*w.at(w.L*k,1.5)[:2,None])[0]>0 for k in(.2,.4,.6,.8))-2+.1); u=np.linspace(0,w.L,int(w.L/2)+2); p=np.array([w.at(a,sd*1.9) for a in u]); p[:,2]=ground(p[:,0],p[:,1]); k=_inside(q,p[:,0],p[:,1])>.2; up=np.array([0,0,1.55])
         for i in range(len(u)-1):
