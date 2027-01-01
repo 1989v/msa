@@ -90,6 +90,10 @@ describe('diorama packs', () => {
     const known = terms as unknown as Record<string, string[]>, textured = kit.tex as Record<string, unknown>;
     const parts = new Set(bases.flatMap(({ head }) => (head.nodes ?? []).flatMap((node) => node.parts.map(([term]) => term))));
     expect([...parts].filter((term) => ![0, 2, 3, 4].every((i) => known[term]?.[i]?.trim()))).toEqual([]);
+    // JSON keeps the last of two entries with one key, so a repeated key would show one place the words of another.
+    const keys = [...readFileSync(join(process.cwd(), 'src/pages/place/tour3d/diorama/parts.json'), 'utf8').matchAll(/^ +"([^"]+)":/gm)].map(([, key]) => key);
+    expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
+    expect(keys).toHaveLength(Object.keys(known).length);
     // Courtyard paving and stone slabs have an image of their own: kit/court.webp, kit/slab.webp.
     const mats = new Set(bases.flatMap(({ head }) => head.mats ?? [])), paved = ['court', 'slab'];
     expect([...mats].filter((name) => !COLOUR[name] && !textured[name] && !paved.includes(name))).toEqual([]);

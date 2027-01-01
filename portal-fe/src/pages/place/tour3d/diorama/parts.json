@@ -276,7 +276,7 @@
   "relief": ["돋을새김 석판", "", "Carved stone panel", "북녘 여러 곳의 풍경을 새긴 돌판입니다. 모형의 그림은 실제 도안과 다릅니다.", "Stone panels carved with scenes of the North. The pictures on this model are not the originals."],
   "hyangno": ["향로", "香爐", "Incense burner", "제사 때 향을 피우는 그릇입니다.", "The vessel in which incense is burned during rites."],
   "imjingakhall": ["임진각 본관", "", "Imjingak Hall", "식당과 기념품점, 옥상 전망대가 있는 건물입니다.", "The main building, with restaurants, shops and a viewing deck on the roof."],
-  "skydeck": ["전망 계단", "", "Viewing stairs", "건물 옆면을 따라 옥상까지 오르는 넓은 계단입니다.", "The broad stairs that climb along the side of the building to the roof."],
+  "roofsteps": ["전망 계단", "", "Viewing stairs", "건물 옆면을 따라 옥상까지 오르는 넓은 계단입니다.", "The broad stairs that climb along the side of the building to the roof."],
   "forkcolumn": ["갈래 기둥", "", "Forked columns", "비스듬히 벌어진 강철 기둥입니다. 앞으로 내민 전망대를 받칩니다.", "Slanting steel columns that carry the projecting deck."],
   "imjinletters": ["임진각 글자 조형물", "", "Imjingak sign", "이곳의 이름을 흰 글자로 세운 조형물입니다.", "The name of the place in standing white letters."],
   "wartower": ["기념탑", "紀念塔", "Memorial tower", "세로 홈을 낸 돌탑입니다. 둘레에 청동 군상 네 무리가 서 있습니다.", "A fluted stone tower with four groups of bronze figures around it."],
