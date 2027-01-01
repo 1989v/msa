@@ -9,16 +9,11 @@
  },
  "dist": 260,
  "round": true,
- "reeds": [
-  [
-   0,
-   0,
-   120
-  ]
- ],
  "rises": [
   0.3,
   0.42
  ],
- "infill": false
+ "infill": false,
+ "fresh": true,
+ "still": true
 }
