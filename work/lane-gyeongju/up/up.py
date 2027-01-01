@@ -4,8 +4,9 @@ import land; from shapely.geometry import Polygon,Point,LineString,MultiPoint; f
 SID='tour-126737'; SS=json.load(open(f'../../public/dioramas/tours/{SID}.json')); o=SS['origin']; R_=1100; A_=lambda q:np.asarray(q,float); r2=lambda q,n=1:[[round(float(v),n) for v in p] for p in q]; rg=np.random.default_rng(7)
 way=lambda k:A_(next(p['line'] for p in SS['paths'] if p.get('osm')=='way/'+k)).reshape(-1,2)*[1,-1]; area=lambda k:A_(next(a['ring'] for a in SS['areas'] if a.get('osm')==k)).reshape(-1,2)*[1,-1]
 hz=land.Relief(o['lat'],o['lon'],R_,hill=True); FL=[]
-for d_,z_ in((20,1.2),(32,4.2),(44,8.5),(56,13.),(68,18.)): FL.append([r2(LineString([(-1092,240),(-1095,150),(-1092,60),(-1080,0),(-1080,-50),(-1060,-85),(-1045,-120),(-1055,-165),(-1068,-205),(-1060,-240),(-1060,-300)]).buffer(d_).simplify(1).exterior.coords[:-1]),z_,6.]); hz.strand(FL[-1][0],z=z_,reach=6.)
+for d_,z_ in((20,.08),(32,4.2),(44,8.5),(56,13.),(68,18.)): FL.append([r2(LineString([(-1092,240),(-1095,150),(-1092,60),(-1080,0),(-1080,-50),(-1060,-85),(-1045,-120),(-1055,-165),(-1068,-205),(-1060,-240),(-1060,-300)]).buffer(d_).simplify(1).exterior.coords[:-1]),z_,6.]); hz.strand(FL[-1][0],z=z_,reach=6.)
 N_=int(2*R_/12)+1; ax=np.linspace(-R_,R_,N_); X,Y=np.meshgrid(ax,ax,indexing='ij'); Z0=hz.at(X,Y)
+pieces_=lambda p:[q for q in getattr(p,'geoms',[p]) if q.geom_type=='Polygon' and q.area>30]; ring_=lambda p:r2(p.simplify(.6).exterior.coords[:-1])
 def smooth(q,s=7.,it=2,closed=True):
     """a line read off at points, rounded at its corners"""
     q=A_(q)
@@ -33,6 +34,11 @@ WATER=unary_union([LAKE,ARM,MOK,ST,ARCH]+PONDS).difference(unary_union(ISLE+[MOK
 LV=LineString(LEVEE); EASTLAND=Polygon(EAST+[(500,-172)]+LEVEE[::-1].tolist()+[(1099,700),(1099,900),(960,1000),(820,872)]).buffer(0); FIELD=Polygon(LEVEE.tolist()+[(560,-180),(640,-120),(700,-100),(860,-60),(1099,-240)]).buffer(0)
 CAUSE=LineString([(-1099,306),(-818,304)]); MEADOW=Polygon([(-1099,262),(-1092,262),(-985,110),(-970,10),(-905,0),(-895,-60),(-850,-230),(-800,-370),(-815,-430),(-834,-540),(-850,-590),(-990,-640),(-1040,-700),(-1099,-720)]).buffer(0)
 cells=np.argwhere(Z0<2.5); FLAT=unary_union([shapely.box(ax[i]-8,ax[j]-8,ax[i]+8,ax[j]+8) for i,j in cells]).buffer(9).buffer(-15).buffer(6).simplify(1.5); MEADOW=MEADOW.intersection(FLAT.union(ST.buffer(11))).buffer(-4).buffer(8).buffer(-4); EASTLAND=EASTLAND.intersection(FLAT.union(WATER.buffer(12))).buffer(-4).buffer(8).buffer(-4)
+def past(p,dx): return p.union(shapely.affinity.translate(p,dx,0).intersection(shapely.box(1090,-1100,1180,1100) if dx>0 else shapely.box(-1180,-1100,-1090,1100))).buffer(.5)
+import shapely.affinity
+for p_,z_,dx in((MEADOW,.45,-45),(EASTLAND,.45,45),(ST.union(ARCH).buffer(6),.08,-45),(PONDS[3].buffer(7),.08,45)):
+    for q in pieces_(past(p_,dx)): FL.append([ring_(q),z_,3.]); hz.strand(FL[-1][0],z=z_,reach=3.)
+Z0=hz.at(X,Y)
 P={}; pts=shapely.points(X,Y); wd=shapely.distance(WATER,pts); wi=np.where(wd==0,shapely.distance(WATER.boundary,pts),0); Z=Z0.copy()
 flatland=shapely.contains(unary_union([EASTLAND,MEADOW,BANK,FIELD]+ISLE+[MOKI]),pts); ld=shapely.distance(LV,pts)
 flatland=flatland|(shapely.distance(FLAT,pts)<2); Z=np.where(flatland,np.clip(Z0,.34,.50),Z); Z=np.where(shapely.contains(FIELD,pts),.95,Z); Z=np.where(ld<24,np.minimum(Z,.7),Z)
@@ -40,7 +46,11 @@ Z=np.where((wd>0)&(wd<13),np.minimum(np.maximum(Z,.34),.34+wd*.16),Z); Z=np.wher
 cd=shapely.distance(CAUSE,pts); Z=np.where((cd<9)&(wd>0),2.6,np.where((cd<16)&(wd>0),1.3,Z))
 DECK=(102.4,-247.8); DT=49.; hd=np.hypot(X-DECK[0],Y-DECK[1]); DZ=float(hz.at(*DECK)); Z=np.where(hd<13,DZ,Z); HALL=Polygon([(322,-660),(378,-660),(378,-703),(352,-703),(352,-706),(318,-706)]); GZ=23.9; hh_=shapely.distance(HALL,pts); Z=np.where(np.hypot(X-20,Y+217)<14,np.where(wd>0,.60,Z),Z); Z=np.where(hh_<10,GZ,Z)
 Z=np.where(np.maximum(abs(X),abs(Y))>R_-1,Z0,Z)   # the land beyond meets the surface model at the edge of the square, and its strip must not show over the ground inside
-for a_,b_,c_ in((0,1,2),(-1,-2,-3)): Z[b_]=np.maximum(Z[b_],.5*Z0[a_]+.5*Z[c_]+.25); Z[:,b_]=np.maximum(Z[:,b_],.5*Z0[:,a_]+.5*Z[:,c_]+.25)
+# the viewer draws the strip under the edge as falling a hand's breadth from the height of the edge, so the ground may fall no faster there
+th=np.radians(np.linspace(-180,180,241)); rq=R_/np.maximum(abs(np.sin(th)),abs(np.cos(th))); ex_,ey_=rq*np.sin(th),rq*np.cos(th); ez=hz.at(ex_,ey_)
+def edge(mask,along): k=np.argsort(along[mask]); return np.interp(ax,along[mask][k],ez[mask][k])+.10
+for side,e_ in((0,edge(ex_<-R_+.5,ey_)),(-1,edge(ex_>R_-.5,ey_))): d_=1 if side==0 else -1; Z[side+d_]=np.maximum(Z[side+d_],e_-.16); Z[side+2*d_]=np.maximum(Z[side+2*d_],e_-.34)
+for side,e_ in((0,edge(ey_<-R_+.5,ex_)),(-1,edge(ey_>R_-.5,ex_))): d_=1 if side==0 else -1; Z[:,side+d_]=np.maximum(Z[:,side+d_],e_-.16); Z[:,side+2*d_]=np.maximum(Z[:,side+2*d_],e_-.34)
 hz.drawn=(ax,Z); H_=lambda x,y:float(hz.at(float(x),float(y))); H0=lambda x,y:max(0.,H_(x,y))
 PINS=[[round(float(a),2),round(float(b),2),round(float(z),2)] for a,b,z,w in zip(X.ravel(),Y.ravel(),Z.ravel(),Z0.ravel()) if abs(z-w)>.02]
 # ---------------------------------------------------------------- works
@@ -58,7 +68,7 @@ for id,waters,lab in(('lake',[(LAKE.difference(BANK),0)],(-250,0,.4)),('arm',[(A
     L=[(q,*a) for w,*a in waters for q in pieces(inq(w))]; zone(id,'weedlake',np.concatenate([A_(q[0].exterior.coords) for q in L]),lambda c:dict(waters=[[rows(q,c),*a] for q,*a in L],land=[rows(q,c) for q in lands if any(q.intersects(w[0]) for w in L)],**(dict(label=[lab[0]-c[0],lab[1]-c[1],lab[2]]) if lab else {})),beyond=60)
 def split(p,n,axis=0):
     b=p.bounds; e=np.linspace(b[axis],b[axis+2],n+1); return [p.intersection(shapely.box(u,-2000,v,2000) if axis==0 else shapely.box(-2000,u,2000,v)) for u,v in zip(e[:-1],e[1:])]
-path=lambda q,w:[r2(q),w]; TR=way('1063111016'); OLD=[(-1053,-104,40,1.,0),(-1031,-112,200,.95,1),(-1045,-150,120,.95,0),(-1067,-87,300,.85,1)]; cutM=unary_union([ST.buffer(1.2),LineString(TR).buffer(2.2)]+[Point(q[:2]).buffer(2.2) for q in OLD])
+path=lambda q,w:[r2(q),w]; TR=way('1063111016'); OLD=[(-1053,-104,40,1.,0),(-1031,-112,200,.95,1),(-1045,-150,120,.95,0),(-1067,-87,300,.85,1)]; cutM=unary_union([ST.buffer(.3),LineString(TR).buffer(2.2)]+[Point(q[:2]).buffer(2.2) for q in OLD])
 DENSE=[(-1046,-118,26),(-1076,-52,18),(-838,-60,0)]; DENSE=[q for q in DENSE if q[2]>0]
 def growth(id,P_,z,h,rough,n,axis,seed,label=None,cell=15.):
     """reed in tall patches, sedge and grass between them"""
@@ -85,8 +95,8 @@ def spread(P_,n,gap,seed,h=(4.5,8.),near=None):
     return out
 TRK_=0; land_=unary_union([BANK,MEADOW,EASTLAND]+ISLE).difference(WATER.buffer(1)).difference(LV.buffer(21)).intersection(shapely.box(-1090,-1090,1090,1090)); nearw=lambda d:WATER.buffer(d)
 G={}
-G['bank']=spread(BANK.intersection(shapely.box(-905,-60,-690,200)),34,9.,1,(5.5,9.))+spread(BANK.intersection(shapely.box(-690,0,-560,260)),9,11.,2,(5.,8.))+spread(BANK.intersection(shapely.box(-560,100,40,760)),13,30.,3,(3.,6.5))+spread(BANK.intersection(shapely.box(40,700,830,900)),44,12.,4,(4.5,8.))
-G['west']=spread(land_.intersection(MEADOW).intersection(LAKE.buffer(34)),62,8.5,5,(5.,9.5))+spread(land_.intersection(MEADOW).intersection(ST.buffer(22)).difference(ST.buffer(3)),44,10.,6,(4.5,8.5))+spread(land_.intersection(MEADOW).intersection(shapely.box(-1095,-720,-880,-420)),26,13.,7,(4.,7.5))
+G['bank']=spread(BANK.intersection(shapely.box(-905,-60,-690,200)),58,8.,1,(5.5,10.))+spread(BANK.intersection(shapely.box(-690,0,-560,260)),9,11.,2,(5.,8.))+spread(BANK.intersection(shapely.box(-560,100,40,760)),13,30.,3,(3.,6.5))+spread(BANK.intersection(shapely.box(40,700,830,900)),44,12.,4,(4.5,8.))
+G['west']=spread(land_.intersection(MEADOW).intersection(LAKE.buffer(38)),100,8.,5,(5.,10.5))+spread(land_.intersection(MEADOW).intersection(ST.buffer(22)).difference(ST.buffer(3)),44,10.,6,(4.5,8.5))+spread(land_.intersection(MEADOW).intersection(shapely.box(-1095,-720,-880,-420)),26,13.,7,(4.,7.5))
 ne=EASTLAND.intersection(land_); G['east']=spread(ne.intersection(shapely.box(560,540,700,700)),22,9.,8,(5.,8.5))+spread(ne.intersection(shapely.box(660,660,830,810)),24,9.,9,(5.,8.5))+spread(ne.intersection(LV.buffer(70)).intersection(shapely.box(600,300,1100,640)),34,10.,10,(4.5,8.))+spread(ne,54,15.,11,(4.,8.))
 G['north']=spread(unary_union(ISLE[3:]),12,10.,12,(4.,7.))+spread(LineString([(330,985),(440,1014),(520,960),(600,930)]).buffer(22).difference(WATER.buffer(1)),10,12.,13,(4.5,7.5))
 G['dyke']=spread(LV.buffer(9.5).difference(LV.buffer(4.6)).intersection(shapely.box(500,-180,1090,620)),96,3.4,15,(1.5,3.)); G['dyke']=[(x,y,5.7-(LV.distance(Point(x,y))-2.6)/2.15,h,w) for x,y,z,h,w in G['dyke']]
@@ -105,7 +115,7 @@ W('deck','제1전망대','hilldeck',DECK,z=DZ,turn=DT,r=8,clear=True,keep=9)
 SOM=(96,968); W('punts','','punts',SOM,r=14,args=dict(at=[[0,0,-.02,18,5.6],[5.2,2.6,-.02,122,4.6],[8.6,3.4,-.02,112,4.6],[13.4,1.4,-.02,76,4.8],[-16,14,.5,80,5.],[-18.4,14.2,.5,84,5.]],label=[3,0,.7]))
 W('punts2','','punts',(-34,-196),r=8,args=dict(at=[[0,0,-.02,160,5.2],[7,-3,-.02,172,5.]]))
 HIDE=(-466,-446); W('hide','','birdhide',HIDE,z=.0,turn=124,r=8,clear=True,keep=6,args=dict(z=1.15,foot=H0(-470,-455)*.9))
-W('stones','','stonecrossing',(-1077,-50),r=10,args=dict(a=[-8.9,-3.9],b=[9.4,3.1],label=[0,0,.5]))
+W('stones','','stonecrossing',(-1077,-50),r=10,beyond=30,args=dict(a=[-8.9,-3.9],b=[9.4,3.1],label=[0,0,.5]))
 STN=(20,-214); W('stone','우포늪 표지석','lakestone',STN,z=.62,turn=-97,r=9,clear=True,keep=4,args=dict(pad=8.))
 def offset(l,d,every=4.): l=LineString(l); l=l.parallel_offset(abs(d),'left' if d>0 else 'right'); l=max(getattr(l,'geoms',[l]),key=lambda q:q.length); return A_([l.interpolate(v).coords[0] for v in np.arange(0,l.length,every)])
 def rope(id,l,c,zf=H0,benches=()): W(id,'','whiteropes',c,r=np.hypot(*np.ptp(np.concatenate(l) if isinstance(l,list) else A_(l)[:,:2],axis=0))/2+6,beyond=10,args=dict(rows=[[[round(float(x-c[0]),2),round(float(y-c[1]),2),round(float(zf(x,y)),2)] for x,y in l_] for l_ in(l if isinstance(l,list) else [l])],benches=[[round(float(x-c[0]),2),round(float(y-c[1]),2),round(float(zf(x,y)),2),t] for x,y,t in benches]))
@@ -117,9 +127,11 @@ for cx,cy,n,sp,k in((-150,420,0,40,0),(-320,-120,46,34,0),(160,320,40,40,0),(-70
     r=np.random.default_rng(abs(int(cx))); BL+=[(cx+r.normal()*sp,cy+r.normal()*sp*.45,0.,r.uniform(0,360),k) for _ in range(n)]
 c=(-200,60); W('birds','','waterbirds',c,r=420,args=dict(at=[[round(x-c[0],1),round(y-c[1],1),.0,round(t),k] for x,y,z,t,k in BL]))
 FP=[[(x,y) for x,y in q] for q in([(740,200),(1097,275),(1097,470),(1010,505),(930,500),(880,470),(830,390)],[(600,-90),(660,-96),(880,-50),(1097,0),(1097,262),(735,188),(700,120)],[(880,-62),(900,-130),(1097,-225),(1097,-12)])]; c=(860,140); W('fields','','paddies',c,r=330,beyond=40,z=.97,args=dict(blocks=[r2(A_(q)-c) for q in FP],turn=12.,size=[30.,92.]))
+if os.environ.get('ROCKS'):
+    for i,m in enumerate(('karst','tuff','reefrock','searock','scoria','rosestone')): W(f'rock{i}','','lakestone',(12+3.2*i,-219),z=.66,turn=-97,r=5,clear=True,keep=4,args=dict(mat=m))
 # ---------------------------------------------------------------- files
 SKIP=['way/387384630','way/387384631','way/725080330','way/1217653615','way/1216386800','way/1007229073']
-wood=[r2(Polygon(area(k)).buffer(0).simplify(2).exterior.coords[:-1]) for k in('relation/9679507',)]
+wood=[r2(Polygon(area(k)).buffer(0).simplify(2).exterior.coords[:-1]) for k in ()]; NWH=unary_union([Polygon(area('relation/9679507')).buffer(0).buffer(30)]+[shapely.box(ax[i]-7,ax[j]-7,ax[i]+7,ax[j]+7) for i,j in np.argwhere(Z0>2.6) if -840<X[i,j]<40 and 150<Y[i,j]<1000]).difference(unary_union([WATER.buffer(5),BANK,CAUSE.buffer(8)])); wood=[ring(q) for q in pieces(inq(NWH)) if q.area>400]
 wc=[(i,j) for i,j in np.argwhere(Z0>3.2) if X[i,j]<-905 or (X[i,j]<-700 and Y[i,j]<-610)]; WEST=unary_union([shapely.box(ax[i]-7,ax[j]-7,ax[i]+7,ax[j]+7) for i,j in wc]).intersection(shapely.box(-1098,-1098,1098,1098)).difference(unary_union([WATER.buffer(4),MEADOW,CAUSE.buffer(8)])).buffer(-3); wood+=[ring(q) for q in pieces(WEST) if q.area>400]
 trees=[]
 MARSH=unary_union([LAKE,ARM,BANK,MEADOW,EASTLAND,MOK,MOKI,FIELD,LV.buffer(24)]); HEX=[]
@@ -128,8 +140,10 @@ for j,y in enumerate(np.arange(-1100,1101,48)):
         if MARSH.buffer(-10).intersects(Point(x,y).buffer(33)): HEX.append([float(x),float(y),33 if MARSH.contains(Point(x,y).buffer(33)) else round(max(12.,33-(33-shapely.distance(MARSH.boundary,Point(x,y)))*.9 if MARSH.contains(Point(x,y)) else 12.),1)])
 shoreband=LAKE.union(ARM).buffer(20).union(MOK.buffer(18)).difference(unary_union([WATER.buffer(1.),BANK,MEADOW,EASTLAND,track.buffer(4.5),Point(20,-216).buffer(9)]))
 SCR=[[ring(q),int(q.area/14),.22,'broadleaved',3.] for q in pieces(inq(LAKE.union(ARM).union(MOK).buffer(24).difference(WATER.buffer(2.5)).difference(unary_union([BANK,MEADOW,EASTLAND,track.buffer(3.2)]+ISLE)))) if q.area>200]
-s=dict(main=dict(at=[DECK[0],DECK[1]],r=60,h=6),hill=True,view=[196.,-352.,60.,-70.,60.,0.],dist=260,round=True,infill=False,fresh=True,still=True,trees=30000,pine=.80,autumn=.20,ridges='farwood',tuck=True,thick=[[-720,300,240],[-450,560,420],[100,-330,420],[-330,-470,380]],rim=8000,dirt='paths',openwater=[ring(q) for q in pieces(unary_union([LAKE,ARM]))],floors=FL,clear=HEX+[[345,-686,31],[DECK[0],DECK[1],9],[HIDE[0],HIDE[1],6],[STN[0],STN[1],6]],low_suburbs=True,scrub=SCR)
+s=dict(main=dict(at=[-820.,-40.],r=150,h=8),hill=True,view=[-1005.,395.,112.,-925.,-60.,0.],dist=260,round=True,infill=False,fresh=True,still=True,trees=30000,pine=.80,autumn=.20,ridges='farwood',tuck=True,thick=[[-720,300,240],[-450,560,420],[100,-330,420],[-330,-470,380]],rim=8000,dirt='paths',openwater=[ring(q) for q in pieces(unary_union([LAKE,ARM]))],floors=FL,clear=HEX+[[-726,262,27],[345,-686,31],[DECK[0],DECK[1],9],[HIDE[0],HIDE[1],6],[STN[0],STN[1],6]],low_suburbs=True,scrub=SCR)
 open(f'sites/{SID}.json','w').write('{\n'+',\n'.join(' '+json.dumps(k)+': '+json.dumps(v,ensure_ascii=False) for k,v in s.items())+'\n}\n')
 gone_=unary_union([LAKE,ARM,BANK,MEADOW,EASTLAND,MOK,MOKI,LV.buffer(24)]).intersection(shapely.box(-1099,-1099,1099,1099))
 R=dict(name='우포늪',origin=dict(lat=o['lat'],lon=o['lon']),zones=[r2(Point(DECK).buffer(5).simplify(.4).exterior.coords[:-1],2)],style='sa',soil=False,face=0,pins=PINS,woods=wood,works=works,halls={},skip=SKIP,land=[ring(q) for g_ in[BANK,MEADOW,EASTLAND,FIELD]+[v for u in split(shoreband,14) for v in split(u,6,1)] for q in pieces(inq(g_).simplify(.5))])
-json.dump(R,open('regions/upo.json','w'),ensure_ascii=False); print(len(works),'works',len(PINS),'pins',len(json.dumps(R))//1000,'KB',{k:len(v) for k,v in G.items()})
+json.dump(R,open('regions/upo.json','w'),ensure_ascii=False); print('obs2',H_(-753,282),'obs1',DZ); print(len(works),'works',len(PINS),'pins',len(json.dumps(R))//1000,'KB',{k:len(v) for k,v in G.items()})
+if os.environ.get('PROBE'):
+    for q in((-1028,-125),(-1025,-118),(-1022,-130),(-1030,-132)): p=Point(q); print(q,'meadow',MEADOW.contains(p),'cut',cutM.contains(p),'flat',FLAT.contains(p),'water',WATER.distance(p),H_(*q),'z0',float(Z0[np.abs(ax-q[0]).argmin(),np.abs(ax-q[1]).argmin()]))

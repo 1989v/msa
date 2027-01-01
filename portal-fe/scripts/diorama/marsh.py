@@ -66,23 +66,25 @@ def willows(at,seed=4,label=None):
     """round willows of the marsh, whose boughs come down to the grass: [x, y, z, height, width]. Three forms, each one mesh"""
     def make(S,g,fine):
         for v in range(3):
-            A=fan(7.,10.4,.30,.45,6,(.05*(v-1),.04),seed+5+v,low=-.04,high=.90); r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(A,1.35 if fine else 2.0,10 if fine else 5,r,.50 if fine else .9,.62 if fine else 1.15); limbs(m,N,P,R,'bogwood',.022 if fine else .06,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,2.6])
+            A=dict(stems=_limbs(6+v%2,10.4,7.,np.random.default_rng(seed+v+40),v,3,.24)[0],lobes=fan(7.,10.4,.30,.45,6,(.05*(v-1),.04),seed+5+v,low=-.04,high=.90)['lobes']); r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(A,1.35 if fine else 2.0,10 if fine else 5,r,.50 if fine else .9,.62 if fine else 1.15); limbs(m,N,P,R,'bogwood',.022 if fine else .06,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,2.6])
             for i in range(len(N)):
                 if P[i]<0 or R[i]>.06 or (kids[i] and i%2): continue
-                for _ in range(4 if fine else 2): o=unit(N[i]-c0); k=r.uniform(.50,.78) if fine else r.uniform(1.15,1.75); c=N[i]+r.normal(size=3)*(.36 if fine else .55)*A_([1,1,.7])+o*.10; c[2]=max(c[2],k*.34); _tuft(m,c,unit(o*.6+r.normal(size=3)*.5+[0,0,.5]),k,r)
+                for _ in range(4 if fine else 2): o=unit(N[i]-c0); k=r.uniform(.50,.78) if fine else r.uniform(1.15,1.75); c=N[i]+r.normal(size=3)*(.36 if fine else .55)*A_([1,1,.7])+o*.10; c[2]=max(c[2],k*.34); _tuft(m,c,unit(o*.6+r.normal(size=3)*.5+[0,0,.5]),k,r,5)
             S.lib[f'kwillow{v}']=('m',m)
         r=np.random.default_rng(seed); X=[[] for _ in range(3)]
         for x,y,z,h,w in at: X[int(r.integers(3))].append(T((x,y,z-.1),rz=r.uniform(0,6.28),s=(w/10.4,w/10.4,h/7.)))
         for v in range(3): X[v] and S.put(f'kwillow{v}',X[v])
     return (*both(make),[pt('kingwillow',*label)] if label else [])
-def _oldframe(v):
-    """limbs of an old willow that part at the water: some climb, some leave nearly level, dip and turn up again"""
-    r=np.random.default_rng(60+v); n=(8,7)[v]; w,h=((18.,9.6),(15.,10.5))[v]; st=[]; lobes=[]
+def _limbs(n,w,h,r,v=0,lows=3,stout=.30):
+    """courses of limbs that part at the ground: every `lows`th one leaves nearly level, dips and turns up again, the others climb. Gives the limbs and a puff of leaves at the end of each"""
+    st=[]; lobes=[]
     for i in range(n):
-        a=2*np.pi*i/n+r.uniform(-.25,.25)+v; low=i%3==0; L=w/2*(r.uniform(.78,.98) if low else r.uniform(.34,.66)); top=h*(r.uniform(.24,.40) if low else r.uniform(.70,.93)); R_=(.30 if low else .25)*r.uniform(.8,1.15); u=A_([np.cos(a),np.sin(a)]); p=A_([-u[1],u[0]]); b=r.normal()*.9; t=A_([0,.06,.18,.34,.52,.72,.88,1.]); rad=.28+L*t**(.85 if low else 1.15); z=-.5+(top+.5)*(t**1.9 if low else t**.72); z=z+(np.sin(t*np.pi)*-.25 if low else 0); q=np.c_[u*rad[:,None]+p*(np.sin(t*4.2+i)*.34*t*3+b*t**2)[:,None],z]; st.append([(*c,max(R_*(1-t_)**.75,.035)) for c,t_ in zip(q,t)])
+        a=2*np.pi*i/n+r.uniform(-.25,.25)+v; low=i%lows==0; L=w/2*(r.uniform(.78,.98) if low else r.uniform(.34,.66)); top=h*(r.uniform(.24,.40) if low else r.uniform(.70,.93)); R_=stout*(1. if low else .83)*r.uniform(.8,1.15); u=A_([np.cos(a),np.sin(a)]); p=A_([-u[1],u[0]]); b=r.normal()*.9; t=A_([0,.06,.18,.34,.52,.72,.88,1.]); rad=.28+L*t**(.85 if low else 1.15); z=-.5+(top+.5)*(t**1.9 if low else t**.72); z=z+(np.sin(t*np.pi)*-.25 if low else 0); q=np.c_[u*rad[:,None]+p*(np.sin(t*4.2+i)*.34*t*3*w/18+b*t**2)[:,None],z]; st.append([(*c,max(R_*(1-t_)**.75,.035)) for c,t_ in zip(q,t)])
         e=q[-2]; lobes.append((*e[:2],e[2]+.25,r.uniform(2.5,3.3),r.uniform(2.5,3.3),r.uniform(1.1,1.7)))
         if not low: lobes.append((*(q[4,:2]*1.25),q[4,2]+.7,2.2,2.2,1.2))
-    lobes.append((0,0,h*.84,w*.22,w*.22,h*.15)); return dict(stems=st,lobes=lobes)
+    return st,lobes
+def _oldframe(v):
+    w,h=((18.,9.6),(15.,10.5))[v]; st,lobes=_limbs((8,7)[v],w,h,np.random.default_rng(60+v),v); lobes.append((0,0,h*.84,w*.22,w*.22,h*.15)); return dict(stems=st,lobes=lobes)
 def oldwillows(at,seed=8,label=None):
     """the great willows by the stream: [x, y, z, turn, size, form 0 or 1]. The limbs stay bare near the water and the leaves sit on the last twigs"""
     def make(S,g,fine):
@@ -186,7 +188,7 @@ def whiteropes(rows,h=1.05,every=1.35,benches=()):
             def b_(m): [box(m,(0,-.17+.115*i,.44),(1.5,.10,.04),0,I['umberboard'],.3+.1*i) for i in range(4)]; [box(m,(x,0,.22),(.05,.42,.05),0,I['blackmetal'],.3,T=T((0,0,.0))) for x in(-.55,.55)]; [rod(m,(x,-.18*s,.02),(x,.18*s,.42),.022,'blackmetal',4) for x in(-.55,.55) for s in(1,-1)]
             lib(S,'pathbench_',b_); S.put('pathbench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in benches])
     return (*both(make),[])
-def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.):
+def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.,mat='tidestone'):
     """a brown boulder set on end with the name of the lake down its face, a low stone on either side. pad: width of the gravelled ground before it. Front -y"""
     import seomun as sm
     def make(S,g,fine):
@@ -194,10 +196,10 @@ def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.):
         r=np.random.default_rng(12); m=M(); nu,nv=(40,22) if fine else (16,10); a=np.linspace(0,2*np.pi,nu+1); f=np.linspace(0,1,nv); ph=r.uniform(0,6,6); V=[]
         for v in f:
             half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
-        grid(m,np.array(V),I['mossrock'],smooth=True,rnd=.45,flip=True); g.merge(m)
+        grid(m,np.array(V),I[mat],smooth=True,rnd=.45,flip=True); g.merge(m)
         if fine:
             for i,c in enumerate(text): z=h*.76-.42*i-.30; sm.word(g,T((0,0,0)),c,.06,z,.27,'edgewhite',t=.11,deep=.035,y=-.44*np.interp((z+.2)/h,[0,.3,.8,1.],[1.1,1.,.62,.03])*.96)
-        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),'mossrock',18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
+        for x,y,l,d,k,v in((-1.95,.05,1.75,.95,.62,3),(1.75,.10,1.25,.80,.62,4)): q=M(); _stone(q,np.random.default_rng(v),mat,18 if fine else 10,9 if fine else 6,pow_=7); g.merge(q,T((x,y,k*.36),rz=.1*v,s=(l,d,k*1.25)))
     return (*both(make),[pt('marshstone',0,-.5,h*.55)])
 def dyke(line,top=5.7,foot=(.2,.9),crown=5.2,slope=(2.3,2.0),road=3.4):
     """earthen dyke between the lake and the fields: grass on its sides, a pale track on top. The lake lies to the right of the line"""
