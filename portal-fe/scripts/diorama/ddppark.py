@@ -77,7 +77,7 @@ def gate(S,lite):
     g=S.g('gate'); D=10.; W=frame((61.9,241.4,DEEP),(.208,-.978,0),(.978,.208,0),(0,0,1)); A=(-2.75,2.75); w,rise,sp=3.3,1.65,1.75; X0,X1,TOP=-15.,15.6,5.35; r=np.random.default_rng(5); H_=[hole(a,0,w,sp+rise,rise) for a in A]; clear=lambda x,z,a,b:any((abs(x-c)-a<w/2+.0 and z-b<sp) or (z+b>sp and max(abs(x-c)-a*.55,0)**2+max(z-sp-b*.3,0)**2<2.42**2) for c in A)
     for s,y,V in((1,0.,W),(-1,D,frame((61.9+.978*D,241.4+.208*D,DEEP),(-.208,.978,0),(-.978,-.208,0),(0,0,1)))):
         a,b=(X0,X1) if s>0 else (-15.2,13.); wall(g,V,a,b,-.2,TOP,H_,'gatehewn',.3)
-        for c in A: arch(g,V,c,sp,w/2,2.42,-90,90,7 if lite else 13,['rawgranite'],.10)
+        for c in A: arch(g,V,c,sp,w/2,2.42,-90,90,7 if lite else 13,['gatehewn'],.10)
         if not lite: blocks(g,V,a,b,-.1,1.75,(.62,.95),(.9,1.9),LOW,r,clear,(.06,.26)); blocks(g,V,a,b,1.75,TOP-.02,(.40,.56),(.6,1.5),POOL,r,clear,(.03,.08))
     t=np.linspace(0,np.pi,7 if lite else 15)
     for c in A:

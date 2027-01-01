@@ -23,7 +23,7 @@ def strip(g,L,z,a,b,o,h,mat,up=.022,step=14.):
     """painted line between two lengths a and b of a line, o metres to its left"""
     n=max(2,int((b-a)/step)+2); S=np.linspace(a,b,n); p=np.array([L.interpolate(s).coords[0] for s in S]); q=np.array([L.interpolate(min(s+.5,L.length)).coords[0] for s in S])-np.array([L.interpolate(max(s-.5,0)).coords[0] for s in S]); q/=np.maximum(np.hypot(*q.T),1e-6)[:,None]; m=np.c_[-q[:,1],q[:,0]]; l,r=p+m*(o+h),p+m*(o-h); V=np.r_[np.c_[r,z(r)+up],np.c_[l,z(l)+up]]; g.add(V,[[i,i+1,i+1+n,i+n] for i in range(n-1)],None,I[mat],.5)
 def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
-    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'side' only white ones, 'bus' a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road"""
+    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road"""
     box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in without]) if len(without) else Polygon()
     R=unary_union([l.buffer(w[0]/2,cap_style=1 if w[2]!='main' else 1) for l,w in zip(G,lines)]).buffer(2.2).buffer(-2.2).intersection(box_).difference(off); R=[p for p in(R.geoms if hasattr(R,'geoms') else [R]) if p.area>60]; R=[Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>14]).simplify(.12) for p in R]; whole=unary_union(R)
     Z_=[LineString(a) for a in across]; stop=unary_union([a.buffer(3.4,cap_style=2) for a in Z_]) if Z_ else Polygon()
@@ -43,7 +43,7 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2):
                 if r is not p.exterior and Polygon(r).area<900: I_=Polygon(r).buffer(-.2); I_=max(I_.geoms,key=lambda a:a.area) if hasattr(I_,'geoms') else I_; (I_.area>4) and sheet(g,I_,lambda P:z(P)+.12,'paleslab',26. if lite else 13.)
         for i,(l,w) in enumerate(zip(G,lines)):
             W,n,kind=w[:3]; o0=W/2-.35; st=8.
-            rows=[(-o0,'cleanwhite',0)]+([(o0,'boomyellow' if kind=='main' else 'cleanwhite',0)] if kind!='side' or n>1 else [])+[(W/2-k*W/n,'cleanwhite',1) for k in range(1,n)]
+            rows=[(-o0,'cleanwhite',0)]+([(o0,'boomyellow' if kind=='main' else 'cleanwhite',0)] if kind!='side' or n>1 else [])+[(W/2-k*W/n,'cleanwhite',1) for k in range(1,n) if kind!='two' or 2*k!=n]+([(-.14,'boomyellow',0),(.14,'boomyellow',0)] if kind=='two' else [])
             for o,mat,dash in rows:
                 if lite and dash: continue
                 s=2.; run=None; A=[]
@@ -99,4 +99,26 @@ def citylamps(at):
         S=H.Scene(); m=M(); lathe(m,[(.13,0),(.12,.3),(.085,3.),(.065,9.)],5 if lite else 8,I['tubegrey']); t=np.linspace(0,1,3 if lite else 7); tube(m,np.c_[2.1*t,0*t,9.+.75*np.sin(t*np.pi/2)],.05,'tubegrey',3 if lite else 5); box(m,(2.3,0,9.7),(.75,.26,.10),0,I['sheetgrey'],rnd=.5); box(m,(2.3,0,9.645),(.55,.18,.02),0,I['ledline'],rnd=.5)
         S.lib['citylamp']=('m',m); S.put('citylamp',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at]); return S
     return make(False),None,[]
-MAKE=dict(cityroads=roads,underpass=underpass,citylamps=citylamps)
+def coach(mat,band=None,tall=False):
+    """city bus standing on z=0 with its nose at +x; tall: two decks, the rear half of the upper one open"""
+    def f(m):
+        l,w,h=(11.2,2.5,3.1) if not tall else (11.6,2.5,2.55); e,s=l/2,w/2; ex=lambda q,w_,k,r=.5:extrude(m,np.array(q,float),w_,I[k],rnd=r); face=lambda y,x0,x1,z0,z1,k,r=.4:m.add(np.array([(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)]),[[0,1,2,3] if y<0 else [3,2,1,0]],None,I[k],r)
+        ex([(-e,.34),(e,.34),(e+.05,1.3),(e-.08,h-.22),(e-.3,h),(-e+.2,h),(-e,h-.2)],w,mat,.6); ex([(-e+.05,.2),(e-.05,.2),(e-.05,.36),(-e+.05,.36)],w-.1,'blackmetal',.3)
+        for y in(-s-.012,s+.012):
+            face(y,-e+.35,e-.25,1.22,h-.42,'glass'); band and face(y,-e+.02,e-.02,.52,.86,band); [face(y*1.004,x-.035,x+.035,1.22,h-.42,'blackmetal') for x in np.linspace(-e+1.6,e-1.7,7)]
+            for x in(-e*.52,e*.62): W=np.eye(4); W[:3,:3]=np.array([[1,0,0],[0,0,-np.sign(y)],[0,np.sign(y),0]],float).T; W[:3,3]=(x,np.sign(y)*(s-.22),.48); k=M(); lathe(k,[(.48,0),(.48,.235),(.27,.24),(.02,.2)],12,I['blackmetal'],smooth=False,rnd=.2,cap=False); m.merge(k,W)
+        g=.02; m.add(np.array([(e+.05+g,-s+.16,1.25),(e+.05+g,s-.16,1.25),(e-.07+g,s-.16,h-.3),(e-.07+g,-s+.16,h-.3)]),[[0,1,2,3]],None,I['glass'],.4); m.add(np.array([(-e-g,s-.3,1.5),(-e-g,-s+.3,1.5),(-e-g,-s+.3,h-.4),(-e-g,s-.3,h-.4)]),[[0,1,2,3]],None,I['glass'],.4)
+        for y in(-1,1): box(m,(e+.02,y*(s-.34),.62),(.09,.44,.2),0,I['cleanwhite'],rnd=.9); box(m,(-e-.01,y*(s-.2),.95),(.06,.2,.42),0,I['postred'],rnd=.7)
+        if not tall: box(m,(-.6,0,h+.11),(4.6,1.6,.24),0,I['sheetgrey'],rnd=.5); return
+        ex([(.3,h),(e-.12,h),(e-.22,h+1.55),(e-.5,h+1.7),(.3,h+1.7)],w,mat,.6)
+        for y in(-s-.012,s+.012): face(y,.5,e-.45,h+.5,h+1.4,'glass'); face(y,-e+.2,.3,h-.02,h+.72,mat,.6); face(-y+np.sign(y)*.06,-e+.2,.3,h-.02,h+.72,mat,.5)
+        m.add(np.array([(e-.14+g,-s+.16,h+.3),(e-.14+g,s-.16,h+.3),(e-.2+g,s-.16,h+1.45),(e-.2+g,-s+.16,h+1.45)]),[[0,1,2,3]],None,I['glass'],.4); [box(m,(x,y,h+.35),(.5,.9,.7),0,I['bluepaint'],rnd=.4) for x in np.arange(-e+.9,0,.95) for y in(-.62,.62)]
+    return f
+def traffic(at):
+    """cars and buses standing in their lanes: [x, y, z, heading in degrees, kind]. c saloon, v van, b blue city bus, g green city bus, w white coach, y yellow tour bus with two decks"""
+    from seabridge import CARS,car
+    S=H.Scene(); S.g('b'); K=dict(v=car('cleanwhite',True),b=coach('bluepaint','cleanwhite'),g=coach('green','cleanwhite'),w=coach('cleanwhite','bluepaint'),y=coach('boomyellow',None,True)); A={}
+    for i,(x,y,z,a,k) in enumerate(at): A.setdefault(f'c{(i*7+i//3)%4}' if k=='c' else k,[]).append(T((x,y,z),rz=np.radians(a)))
+    for n,W in A.items(): m=M(); (K[n] if n in K else car(CARS[int(n[1])][1],False))(m); S.lib['ct-'+n]=('m',m); S.put('ct-'+n,W)
+    return S,None,[]
+MAKE=dict(cityroads=roads,underpass=underpass,citylamps=citylamps,citytraffic=traffic)
