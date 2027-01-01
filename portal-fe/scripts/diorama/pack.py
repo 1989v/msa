@@ -12,8 +12,10 @@ METRIC|={'shale','maplesprig','sunpine','ashpaver','ashstone','darkpaver'}
 METRIC|={'bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom'}
 METRIC|={'reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy'}
 METRIC|={'longgranite','duskglass','courtpave','shadegranite'}
+METRIC|={'parkglass','parkdeep','parkdark','parktall','waveglass','bronzeglass','vaultglass','palefacet','midnight'}
 SC.update(tilev=SC['tile'],tilecv=SC['tilec'])
 METRIC|={'bamboosun','bambooshade','hilllitter','hillpath'}
+METRIC|={'barkmulch'}
 METRIC|={'zelkleaf','zelkbark','ferrysail','agedpad'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
