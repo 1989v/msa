@@ -53,9 +53,9 @@ def hotelblocks(blocks,seed=5):
             for x,y,h0,w,d,h,a,mt in b.get('add',()): W=T((x,y,z+h0+h/2),rz=np.radians(a)); box(g,(0,0,0),(w,d,h),0,I[mt],.5,T=W)
         out.append(S)
     return out[0],out[1],[]
-def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,strips=.07):
-    """glass block over a dark foot that is wrapped in crossed white struts. Panes run in short lengths of clear, blue and dark glass with pale louvres between them, another order on every storey; pergolas and planting on the roof. pav: [x, y, width, depth, turn] of the pergolas"""
-    out=[]; q=ccw(q); m=len(q); z1=z+base+n*fh; tone=('aquaglass','deepglass','smokeglass','stormglass','iceglass'); pr=(.09,.33,.17,.37,.04)
+def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,louvres=12.5):
+    """glass block over a dark foot that is wrapped in crossed white struts. The storeys are of one dark blue glass, every other one a little greyer and standing out a little, with a thin pale edge between them; columns of grey louvres run up the wall. Pergolas and planting on the roof. louvres: metres from one column to the next, pav: [x, y, width, depth, turn] of the pergolas"""
+    out=[]; q=ccw(q); m=len(q); z1=z+base+n*fh; qs=(q,off(q,.38))
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
         for i in range(m):
@@ -64,16 +64,13 @@ def bracedblock(q,z,n=13,fh=3.4,base=10.,pav=(),seed=3,strips=.07):
             t=(b-a)/L; pane(g,a,b,z+base,z1,'deepglass',max(1,int(L/1.5)),n,.5)
             if L>5: lattice(g,a,b,z,z+base,4.4,.13,'wallpale')
             else: pane(g,a,b,z,z+base,'smokeglass',2,3,.4)
+            c=int(round(L/louvres)) if L>9 else 0; w=1.9
             for k in range(n):
-                u=0.
-                while u<L-.2:
-                    w=min(L-u,1.5*int(r.integers(1,6))); s=r.random()<strips and L>5; w=min(w,2.4) if s else w; zz=z+base+k*fh; A,B=a+t*u,a+t*(u+w)
-                    if s: bar(g,A,B,zz+.1,zz+fh-.1,.16,'wallpale',fine,.6,True)
-                    else: pane(g,A,B,zz+.1,zz+fh-.1,tone[r.choice(5,p=pr)],max(1,int(round(w/1.5))),1,r.random(),.05)
-                    u+=w
+                A,B=qs[k%2][i],qs[k%2][(i+1)%m]; zz=z+base+k*fh; pane(g,A,B,zz+.08,zz+fh-.08,('stormglass','bayglass')[k%2],max(1,int(round(L/1.5))),1,.35+.3*r.random(),.05)
+                for v in range(c): p=A+(B-A)*(v+.5)/c; bar(g,p-t*w/2,p+t*w/2,zz+.2,zz+fh-.2,.14,'postgrey',0); fine and bar(g,p-t*.05,p+t*.05,zz+.2,zz+fh-.2,.17,'zincsteel',0)
             if fine:
-                for u in np.arange(1.5,L,1.5): bar(g,a+t*(u-.04),a+t*(u+.04),z+base,z1,.12,'zincsteel',0)
-        slabs(g,q,[z+base+k*fh-.12 for k in range(n)],.22,.26,'sheetgrey',fine,True); slabs(g,q,[z1-.2],.9,.4,'zincsteel',1,True); slabs(g,q,[z+base-.5],.7,.9,'cleanwhite',1,True); cap(g,off(q,-.3),z1+.05,'redpaver')
+                for u in np.arange(1.5,L,1.5): bar(g,a+t*(u-.035),a+t*(u+.035),z+base,z1,.46,'zincsteel',0)
+        slabs(g,q,[z+base+k*fh-.09 for k in range(n)],.16,.52,'sheetgrey',fine,True); slabs(g,q,[z1-.2],.9,.4,'zincsteel',1,True); slabs(g,q,[z+base-.5],.7,.9,'cleanwhite',1,True); cap(g,off(q,-.3),z1+.05,'redpaver')
         o=off(q,-2.4); rr=np.random.default_rng(seed+9)
         for i in range(m):
             a,b=o[i],o[(i+1)%m]; L=np.linalg.norm(b-a)
@@ -159,6 +156,30 @@ def swash(lines,seed=3):
             if len(m)<4: continue
             f=(u[m]-u[m[0]])/(u[m[-1]]-u[m[0]]+1e-6); w=l['w']*(.35+.65*np.sin(np.pi*f)**.5 if l.get('gap') else 1.)*np.interp(u[m],np.arange(0,s[-1]+12,12),r.uniform(.55,1.25,len(np.arange(0,s[-1]+12,12)))); c=C[m]; n=N[m]; z=np.full(len(m),l['z']); q=u[m]%90; grid(g,np.stack([np.c_[c-n*w[:,None]/2,z],np.c_[c+n*w[:,None]/2,z]],1),I['surffroth'],uv=np.stack([np.c_[u[m]-u[m[0]],0*u[m]-1],np.c_[u[m]-u[m[0]],0*u[m]+1]],1),smooth=False,rnd=.8,flip=True)
     return S,None,[]
+def surfbelt(line,lobes=(),beds=(),far=30.,ends=(20.,20.),z=.11,step=3.,seed=3,out=None,clear=()):
+    """white water off a gentle beach and the clear shallows behind it. line: edge of the sand with the sea on its right hand. lobes: [middle along the line, length, distance of its front from the sand, width, how much foam from 0 to 1]: each comes in round towards the sand and meets the next in a cusp, `far` is how far out the cusps lie. beds: [from, to, how much] where dark rock shows through calm water. clear: [metres along the line, how much] where the sand and the stones on it are seen through the water, instead of breakers. ends: metres over which the belt closes at either end. out: a second line, where the front lies, for a corner in which square distances would cross"""
+    from scipy.ndimage import gaussian_filter1d as soft
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); P=np.asarray(line,float); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; s=np.linspace(0,L[-1],max(4,int(L[-1]/step)+1)); d=L[-1]/(len(s)-1)
+    C=np.c_[np.interp(s,L,P[:,0]),np.interp(s,L,P[:,1])]; C=soft(C,9./d,axis=0,mode='nearest'); t=soft(np.gradient(C,axis=0),15./d,axis=0,mode='nearest'); t/=np.linalg.norm(t,axis=1)[:,None]; N=np.c_[t[:,1],-t[:,0]]
+    F=np.full(len(s),far)+soft(r.normal(size=len(s)),12./d)*9.; B=np.zeros(len(s)); w=np.full(len(s),9.)
+    for m,l,near,wide,k in lobes: q=np.clip(1-((s-m)/(l/2))**2,0,1); f=near+(far-near)*(1-q**.55); on=(f<F)&(q>0); F[on]=f[on]; w=np.where(on,9.+(wide-9.)*q**.6,w); B=np.where(on,np.maximum(B,k*np.clip(q*3.,0,1)**.7),B)
+    for a,b,k in beds: q=np.clip(np.minimum(s-a,b-s)/14.,0,1); B=np.where(q>0,-k*q,B)
+    if len(clear): B=2.+np.interp(s,*np.asarray(clear,float).T)
+    if out is not None: O=np.asarray(out,float); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(O,axis=0),axis=1))]; N=np.c_[np.interp(s/L[-1]*l[-1],l,O[:,0]),np.interp(s/L[-1]*l[-1],l,O[:,1])]-C; F=np.linalg.norm(N,axis=1); N=N/F[:,None]
+    c=np.clip(np.minimum(s/max(ends[0],1e-3),(L[-1]-s)/max(ends[1],1e-3)),.08,1); F=F*c; w=w*c; Y=np.array([0,.25,.5,.75,1.,1.2,1.45,1.7,2.]); D=np.where(Y<=1,F[:,None]*Y,F[:,None]+w[:,None]*(Y-1)); V=C[:,None]+N[:,None]*D[...,None]; grid(g,np.concatenate([V,np.full((*V.shape[:2],1),z)],2),I['breaker'],uv=np.stack([np.repeat(B[:,None],len(Y),1),np.broadcast_to(Y,D.shape)],2),smooth=False,rnd=.5,flip=True); return S,None,[]
+def tidestones(stones,seed=3,lace=.13):
+    """worn boulders at the edge of a beach, rounded and split by a crack or two, sunk in the sand or standing in the water. stones: x, y, z of the foot, width, depth, height, turn in degrees, how much of the face is bare pale stone, 1 when the water stands round it. z counts from the still water, which is what darkens them"""
+    out=[]
+    for m,k in((14,8),(30,17)):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for x,y,z,w,d,h,a,bare,sea in stones:
+            n=r.normal(size=(14,3)); n[:,2]=np.abs(n[:,2])*.8; n/=np.linalg.norm(n,axis=1)[:,None]; q=np.r_[n,[[1,.1,.2],[-1,.06,.16],[.08,1,.22],[-.1,-1,.16],[.2,-.1,1],[0,0,-1]]]; e=np.r_[r.uniform(.80,1.14,14),r.uniform(.82,.98,4),.90,1.4]; t=np.linspace(0,2*np.pi,m+1); f=np.linspace(-.5,np.pi/2,k)[:,None]; U=np.stack([np.cos(f)*np.cos(t),np.cos(f)*np.sin(t),np.broadcast_to(np.sin(f),(k,m+1))],2)
+            R=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**13).sum(2)**(-1/13); wob=sum(np.sin(U@r.normal(0,c,3)+r.uniform(0,6))*b for c,b in((3.,.055),(6.,.034),(11.,.020))); split=sum(b*np.exp(-((U@(lambda v:v/np.linalg.norm(v))(r.normal(size=3)*[1,1,.3])-r.uniform(-.45,.45))/.075)**2) for b in(.15,.09)); R=R*(1+wob-split); R[:,-1]=R[:,0]; b=np.radians(a); l=U*R[...,None]*[w/2,d/2,h]; V=np.stack([x+l[...,0]*np.cos(b)-l[...,1]*np.sin(b),y+l[...,0]*np.sin(b)+l[...,1]*np.cos(b),z+l[...,2]],2)
+            grid(g,V,I['tidestone'],uv=np.stack([np.clip(bare*(.75+.5*np.sin(t+r.uniform(0,6)))[None]+0*f,0,1),V[...,2]],2),smooth=True,rnd=float(r.uniform(.1,.9)),flip=True)
+            if sea:
+                t=np.linspace(0,2*np.pi,15); i=int(np.argmin(np.abs(V[...,2]-lace).mean(1))); i=min(i,k-2); o=np.array([np.interp(t,np.linspace(0,2*np.pi,m+1),V[i,:,j]) for j in(0,1)]).T; c=o.mean(0); u=o-c; u/=np.linalg.norm(u,axis=1)[:,None]+1e-9; v=(.16+.22*np.clip(np.sin(t*2+r.uniform(0,6))+.4,0,1.4))[:,None]; v[-1]=v[0]; grid(g,np.stack([np.c_[o-u*.10,0*t+lace],np.c_[o+u*v,0*t+lace]],1),I['surffroth'],uv=np.stack([np.c_[0*t-1,0*t-.3],np.c_[0*t-1,0*t+1]],1),smooth=False,rnd=.8,flip=True)
+        out.append(S)
+    return out[0],out[1],[]
 def crosstowers(towers,mat='facade_blue'):
     """tall flats on a plan of four arms, whose arms rise outwards at the head around a round top. towers: {q: outline, h: height of the round top, d: how much lower the arms end, z: foot}"""
     S=H.Scene(); g=S.g('b')
@@ -212,4 +233,4 @@ def hillhouses(at):
         S.lib[f'hillhouse{i}']=('m',m); p=[a for a in at if a[4]==i]
         if p: S.put(f'hillhouse{i}',[T((x,y,z),rz=np.radians(a),s=(k,k,.8+.2*k)) for x,y,z,a,_,k in p])
     return S,None,[]
-MAKE=dict(pinegrove=pinegrove,widesand=widesand,hillhouses=hillhouses,swash=swash,hotelblocks=hotelblocks,bracedblock=bracedblock,domecentre=domecentre,leafpavilion=leafpavilion,bathingsand=bathingsand,crosstowers=crosstowers,bayblocks=bayblocks)
+MAKE=dict(surfbelt=surfbelt,tidestones=tidestones,pinegrove=pinegrove,widesand=widesand,hillhouses=hillhouses,swash=swash,hotelblocks=hotelblocks,bracedblock=bracedblock,domecentre=domecentre,leafpavilion=leafpavilion,bathingsand=bathingsand,crosstowers=crosstowers,bayblocks=bayblocks)
