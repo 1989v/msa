@@ -35,13 +35,13 @@ def louvres(g,z0,z1,fine,a0=0,a1=360,notch=None,pitch=.236):
     for i in range(k):
         z=z0+i*h; q=.35+.3*((i*7)%5)/4
         for b0,b1 in span(z):
-            ring(g,[(BELT-.27,z+.01),(BELT,z+.02),(BELT,z+h*.62),(BELT-.27,z+h*.70)] if fine else [(BELT-.05,z+.02),(BELT,z+h*.62)],'boomyellow',b0,b1,n,rnd=q)
+            ring(g,[(BELT-.27,z+.01),(BELT,z+.02),(BELT,z+h*.62),(BELT-.27,z+h*.70)] if fine else [(BELT-.05,z+.02),(BELT,z+h*.62)],('faience','boomyellow','faience')[i*5%3],b0,b1,n,rnd=q)
             if fine and b1-b0<359: [quad(g,[(*(cs(b)*(BELT-.27)),z),(*(cs(b)*BELT),z),(*(cs(b)*BELT),z+h*.62),(*(cs(b)*(BELT-.27)),z+h*.62)],'umber',both=True) for b in(b0,b1)]
     if fine:
         for a in np.arange(a0+3.5,a1,7.06):
             hi=CUT if notch and NOTCH[0]<a%360<NOTCH[1] else z1; box(g,(0,0,0),(.05,.05,hi-z0),0,I['umber'],.3,T=T((*(cs(a)*(BELT-.015)),(z0+hi)/2),rz=np.radians(a)))
 def curtain(g,z0,z1,rails,fine,step=7.5,a0=0,a1=360,bars='tawnymetal',w=.075):
-    ring(g,[(GLASS,z0),(GLASS,z1)],'hothouse',a0,a1,72 if fine else 48)
+    ring(g,[(GLASS,z0),(GLASS,z1)],'clearpane',a0,a1,72 if fine else 48)
     for i,a in enumerate(np.arange(a0,a1-.01,step)):
         if fine or i%2==0: box(g,(0,0,0),(.13,w,z1-z0),0,I[bars],.5,T=T((*(cs(a)*GLASS),(z0+z1)/2),rz=np.radians(a)))
     for z in rails: ring(g,[(GLASS-.05,z-.035),(GLASS+.065,z-.035),(GLASS+.065,z+.035),(GLASS-.05,z+.035)] if fine else [(GLASS+.05,z-.03),(GLASS+.05,z+.03)],bars,a0,a1,72 if fine else 48)
@@ -71,14 +71,14 @@ def inside(g,fine):
 def dome(g,fine):
     """drum clad in pale upright boards, the silver half-sphere in gores, and the shutter that runs over its crown from the south-west"""
     c=np.array(DRUM); r=np.random.default_rng(3); n=60 if fine else 24
-    for i in range(n): a=360/n*i; ring(g,[(DRUMR,CUT-.02),(DRUMR,DRUMTOP)],'precast',a,a+360/n,n,c,rnd=float(r.uniform(.3,.75)))
+    for i in range(n): a=360/n*i; ring(g,[(DRUMR,CUT-.02),(DRUMR,DRUMTOP)],('honeyroof','precast')[i%2],a,a+360/n,n,c,rnd=float(r.uniform(.3,.75)))
     ring(g,[(DRUMR-1.6,CUT-.02),(DRUMR,CUT-.02)],'umber',n=n,c=c); ring(g,[(DRUMR,DRUMTOP),(DRUMR+.13,DRUMTOP+.02),(DRUMR+.13,DRUMTOP+.17),(DOMER-.1,DRUMTOP+.20)],'duskpaint',n=n,c=c)
     z0=DRUMTOP+.20; ring(g,[(DOMER+.05,z0),(DOMER+.05,z0+.28),(DOMER,z0+.30)],'satinsteel',n=n,c=c); z0+=.30; e=np.radians(np.linspace(0,90,13 if fine else 7)); m=30 if fine else 20
-    for i in range(m): a=np.radians(np.linspace(360/m*i,360/m*(i+1),3)); P=np.array([[[c[0]+DOMER*np.cos(v)*np.cos(b),c[1]+DOMER*np.cos(v)*np.sin(b),z0+DOMER*np.sin(v)] for b in a] for v in e]); grid(g,P,I['bowlconcrete'],rnd=float(r.uniform(.35,.65)),flip=True)
+    for i in range(m): a=np.radians(np.linspace(360/m*i,360/m*(i+1),3)); P=np.array([[[c[0]+DOMER*np.cos(v)*np.cos(b),c[1]+DOMER*np.cos(v)*np.sin(b),z0+DOMER*np.sin(v)] for b in a] for v in e]); grid(g,P,I['metal'],rnd=float(r.uniform(.35,.65)),flip=True)
     if fine:
         for i in range(m): P=[np.array([*(c+cs(360/m*i)*(DOMER+.006)*np.cos(v)),z0+(DOMER+.006)*np.sin(v)]) for v in e[:-1]]; [rod(g,p,q,.018,'concrete',4) for p,q in zip(P[:-1],P[1:])]
     d,w=cs(222),1.62; s=np.array([-d[1],d[0]]); V=np.radians(np.linspace(-2,113,19 if fine else 10)); X=np.linspace(-w,w,7 if fine else 5)
-    at=lambda R,v,x:np.array([*(c+(d*np.cos(v))*np.sqrt(R*R-x*x)+s*x),z0+np.sin(v)*np.sqrt(R*R-x*x)]); O=np.array([[at(DOMER+.30,v,x) for x in X] for v in V]); grid(g,O,I['bowlconcrete'],rnd=.15,flip=True)
+    at=lambda R,v,x:np.array([*(c+(d*np.cos(v))*np.sqrt(R*R-x*x)+s*x),z0+np.sin(v)*np.sqrt(R*R-x*x)]); O=np.array([[at(DOMER+.30,v,x) for x in X] for v in V]); grid(g,O,I['postgrey'],rnd=.6,flip=True)
     for x,f in((-w,False),(w,True)): P=np.array([[at(DOMER+.38,v,x) for v in V],[at(DOMER-.05,v,x) for v in V]]); grid(g,P,I['drumgrey'],rnd=.2,flip=f,smooth=False); grid(g,P,I['drumgrey'],rnd=.2,flip=not f,smooth=False)
     for x in(-w,w): [rod(g,at(DOMER+.34,p,x),at(DOMER+.34,q,x),.085,'drumgrey',4) for p,q in zip(V[:-1],V[1:])]
     if fine:
@@ -88,8 +88,8 @@ def dome(g,fine):
     for x in(-w,w): p=at(DOMER+.34,V[-1],x); rod(g,p,p+np.array([*(-d*1.7),.10]),.10,'drumgrey',4)
 def box_(g,fine):
     """the dark metal box: its back follows the round of the tower, its straight side opens towards the dome"""
-    R,zb,zt=11.05,Z4-.3,21.95; ring(g,[(R,zb),(R,zt)],'drumgrey',219,304,n=72,rnd=.45)
-    if fine: [box(g,(0,0,0),(.05,.03,zt-zb),0,I['drumgrey'],.2,T=T((*(cs(a)*(R+.015)),(zb+zt)/2),rz=np.radians(a))) for a in np.arange(222,304,3.1)]
+    R,zb,zt=11.05,Z4-.3,21.95; ring(g,[(R,zb),(R,zt)],'postgrey',219,304,n=72,rnd=.45)
+    if fine: [box(g,(0,0,0),(.05,.03,zt-zb),0,I['postgrey'],.2,T=T((*(cs(a)*(R+.015)),(zb+zt)/2),rz=np.radians(a))) for a in np.arange(222,304,3.1)]
     A,B,C=cs(219)*R,np.array([-3.0,-2.9]),cs(304)*R; top=[A,*[cs(a)*R for a in np.linspace(225,298,10)],C,(2.,-3.2),B]; t_,v=tri(np.array(top)); g.add(np.c_[v,np.full(len(v),zt)],[[int(k) for k in (f if np.cross(v[f[1]]-v[f[0]],v[f[2]]-v[f[0]])>0 else f[::-1])] for f in t_],[v[f].tolist() for f in t_],I['concrete'],.4)
     F=Face(g,B,A); L=F.L; F.box(L-.55,L,zb,zt,-.5,.02,'drumgrey',.3); F.box(0,L-.55,zt-.85,zt,-.5,.02,'drumgrey',.3); F.sheet(0,L-.55,zb,zt-.85,-.5,'stucco'); F.box(0,L,zt,zt+.07,-.3,.07,'postgrey')
     q=Face(g,(2.,-3.2),B); q.sheet(0,q.L,zb,zt,0,'drumgrey'); q=Face(g,C,(2.,-3.2)); q.sheet(0,q.L,zb,zt,0,'drumgrey')
@@ -99,7 +99,7 @@ def leanto(g,fine):
     """the slanting roof of green glass over the rooms below the lawn, in front of it a timber rail"""
     P3,P4,P1,P2=[np.array(p,float) for p in((-14.5,.3,.42),(-18.4,6.9,.42),(-11.6,14.2,3.85),(-7.5,9.6,3.85))]; lerp=lambda a,b,t:a+(b-a)*t; n=8; nr=np.cross(P4-P3,P2-P3); nr=nr/np.linalg.norm(nr); nr=nr if nr[2]>0 else -nr
     r=np.random.default_rng(5)
-    for i in range(n): a,b,c,d=lerp(P3,P4,i/n),lerp(P3,P4,(i+1)/n),lerp(P2,P1,(i+1)/n),lerp(P2,P1,i/n); quad(g,[b,a,d,c] if np.cross(a-b,d-a)[2]>0 else [a,b,c,d],'paleaqua',float(r.uniform(.3,.7)))
+    for i in range(n): a,b,c,d=lerp(P3,P4,i/n),lerp(P3,P4,(i+1)/n),lerp(P2,P1,(i+1)/n),lerp(P2,P1,i/n); quad(g,[b,a,d,c] if np.cross(a-b,d-a)[2]>0 else [a,b,c,d],'tileaqua',float(r.uniform(.3,.7)))
     for i in range(n+1): a,b=lerp(P3,P4,i/n),lerp(P2,P1,i/n); rod(g,a+nr*.03,b+nr*.03,.035 if 0<i<n else .10,'drumgrey' if 0<i<n else 'duskpaint',4)
     for (i0,i1,t0,t1) in((3.1,5.2,.70,.80),(4.7,6.8,.86,.95)): q=[lerp(lerp(P3,P4,i/n),lerp(P2,P1,i/n),t)+nr*.05 for i,t in((i1,t0),(i0,t0),(i0,t1),(i1,t1))]; quad(g,q,'drumgrey',.5,both=True)
     for a,b in((P3,P2),(P1,P4),(P2,P1),(P4,P3)):
@@ -119,7 +119,7 @@ def letters(F,text,t,z,e,o,mat='umber',lean=.055):
 def bay(F,t0,t1,text,fine,top=13.2,foot=.3,low=4.2):
     """white frame with an open strip under its beam, a name board and a field of dark timber"""
     W='cleanwhite'; F.box(t0,t0+.7,0,top,-.5,.75,W,.8); F.box(t1-.7,t1,0,top,-.5,.75,W,.8); F.box(t0+.7,t1-.7,top-.75,top,-.5,.75,W,.8); F.sheet(t0+.7,t1-.7,top-2.0,top-.75,-.45,'umber')
-    F.box(t0+.7,t1-.7,top-3.9,top-2.0,-.3,.42,'panelwhite',.6); F.box(t0+.7,t1-.7,low,top-3.9,-.3,.36,'pine',.35); F.sheet(t0+.7,t1-.7,foot,low,.08,'stucco')
+    F.box(t0+.7,t1-.7,top-3.9,top-2.0,-.3,.42,'panelwhite',.6); F.box(t0+.7,t1-.7,low,top-3.9,-.3,.36,'hanokwood',.75); F.sheet(t0+.7,t1-.7,foot,low,.08,'stucco')
     if fine:
         for t in np.arange(t0+1.2,t1-.9,.62): F.box(t-.05,t+.05,top-2.0,top-.75,-.3,-.05,'stucco' if int(t*3)%3 else W,.6)
         for z in np.arange(low+.25,top-3.95,.25): F.box(t0+.72,t1-.72,z-.012,z+.012,.35,.375,'umber',.3)
@@ -134,7 +134,7 @@ def hall(g,body,fine):
         raise ValueError((i,j))
     F,far=face(c,e); back=far; u=lambda t0,t1:(F.L-t1,F.L-t0) if back else (t0,t1)
     bay(F,*u(0,11.6),'갯벌 갈대 철새의 낙원',fine); F.sheet(0,F.L,0,top-.6,0,'stucco')
-    F.box(*u(11.6,14.6),5.5,top-1.2,-.1,.12,'hallpanel'); F.box(*u(14.6,15.3),0,17.6,-.5,.75,'cleanwhite',.8); F.box(*u(15.3,F.L),top-1.0,top-.3,-.3,.55,'cleanwhite',.8); F.box(*u(15.3,17.0),3.4,top-1.0,-.1,.16,'hallpanel'); F.box(*u(16.2,19.0),6.6,top-.2,.1,1.5,'pine',.4); F.box(*u(19.2,F.L),3.4,top-1.0,-.1,.16,'hallpanel'); F.box(*u(17.2,17.6),3.6,6.2,-.05,.06,'smokeglass')
+    F.box(*u(11.6,14.6),5.5,top-1.2,-.1,.12,'hallpanel'); F.box(*u(14.6,15.3),0,17.6,-.5,.75,'cleanwhite',.8); F.box(*u(15.3,F.L),top-1.0,top-.3,-.3,.55,'cleanwhite',.8); F.box(*u(15.3,17.0),3.4,top-1.0,-.1,.16,'hallpanel'); F.box(*u(16.2,19.0),6.6,top-.2,.1,1.5,'hanokwood',.8); F.box(*u(19.2,F.L),3.4,top-1.0,-.1,.16,'hallpanel'); F.box(*u(17.2,17.6),3.6,6.2,-.05,.06,'smokeglass')
     G,_=face(e,h1); G.sheet(0,G.L,0,top-.6,0,'stucco'); G.box(0,G.L,top-1.0,top-.3,-.3,.4,'cleanwhite',.8); [G.box(G.L*t-.3,G.L*t+.3,3.4,8.6,-.05,.06,'smokeglass') for t in(.3,.7)]
     G,_=face(h1,h2); G.sheet(0,G.L,0,top-.6,0,'hallpanel'); G.box(0,G.L,top-1.0,top-.3,-.3,.4,'cleanwhite',.8)
     K,back=face(h2,h3); u=lambda t0,t1:(K.L-t1,K.L-t0) if back else (t0,t1); K.sheet(0,K.L,0,top-.6,0,'stucco'); bay(K,*u(6.2,K.L),'순천만 자연생태관',fine); K.box(*u(0,6.2),top-1.0,top-.3,-.3,.4,'cleanwhite',.8); K.box(*u(.6,2.6),3.4,top-1.0,-.1,.14,'hallpanel')
