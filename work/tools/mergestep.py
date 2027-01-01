@@ -30,9 +30,14 @@ def entries(o,b,t,key):
         elif y==x: out.append(z)
         else: sys.exit(f'both sides changed the entry {k}')
     return json.dumps(out,ensure_ascii=False,indent=1)+'\n'*o.endswith('\n') if o.startswith('[\n {\n') else '[\n'+',\n'.join(' '*(1 if o.startswith('[\n ') else 0)+json.dumps(e,ensure_ascii=False) for e in out)+'\n]\n'
-new={}; gone=[]; left=0
+new={}; gone=[]; left=0; binary={l.split('\t')[2] for l in g('diff','--no-renames','--numstat',base,tip).stdout.split('\n') if l.startswith('-\t')}; raw=[]; blob=lambda r,f:g('rev-parse','-q','--verify',f'{r}:{f}').stdout.strip()
 for f in g('diff','--name-only',base,tip).stdout.split('\n'):
     if not f or f.endswith(('packs.json','hours.json')) or '/dioramas/packs/' in f: continue
+    if f in binary:
+        o,b,t=blob('HEAD',f),blob(base,f),blob(tip,f)
+        if t and t!=o: raw.append(f) if o in('',b) else sys.exit(f'both sides changed the binary file {f}')
+        elif not t: gone.append(f)
+        continue
     o,b,t=show('HEAD',f),show(base,f),show(tip,f)
     if t==o: continue
     if t is None: gone.append(f); continue
@@ -53,6 +58,7 @@ if left: sys.exit(f'{left} places to decide; nothing written')
 r=g('merge','-s','ours','--no-commit','--no-ff',tip); 
 if r.returncode: sys.exit(r.stderr)
 for f,s in new.items(): os.makedirs(os.path.dirname(f) or '.',exist_ok=True); open(f,'w').write(s); g('add','--',f)
+for f in raw: g('checkout',tip,'--',f)
 for f in gone: g('rm','-q','--',f)
 print('changed',len(new),'removed',gone); r=g('commit','--no-edit','-m',f"Merge branch 'lane/{lane}' into {g('branch','--show-current').stdout.strip()}"); print(g('log','--oneline','-1').stdout.strip())
 print('names lost in this merge:',flush=True); subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lost.py')])

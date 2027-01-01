@@ -45,15 +45,16 @@ class World:
         w=np.maximum(w,1e-6); return sky/w,gnd/w
 def uniq(L,dec=3): q,iv=np.unique(np.round(np.c_[L['p'],L['n']],dec),axis=0,return_inverse=True); return q[:,:3],q[:,3:],iv.ravel()
 def place(p,M_): return p@M_[:3,:3].T+M_[:3,3]
+THIN=[]   # materials that throw no shade, set from the site (see place.py)
 def realise(meshes,libs,insts,skip=()):
-    V=[m['p'] for m in meshes]
+    V=[m['p'][~np.isin(m['m'],THIN)] if len(THIN) else m['p'] for m in meshes]
     for n,T_ in insts.items():
         if n in skip or n.startswith('tree'): continue
         p=libs[n]['p']; V.append((np.einsum('nij,kj->nki',T_[:,:3,:3],p)+T_[:,None,:3,3]).reshape(-1,3))
     return np.concatenate(V).astype(np.float32)
 def light_all(meshes,libs,insts,extra=None,k=36):
     """meshes: dict name->soup, libs: name->soup, insts: name->(n,4,4); adds vs / vg to every soup"""
-    tri=realise(meshes.values(),libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
+    tri=realise([m for k,m in meshes.items() if k!='clearglass'],libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
     for L in meshes.values(): p,n,iv=uniq(L); a,b=W.light(p,n,k); L['vs'],L['vg']=a[iv],b[iv]
     for nm,T_ in insts.items():
         L=libs[nm]; p,n,iv=uniq(L,4); q=np.unique(np.linspace(0,len(T_)-1,7).astype(int)[1:-1]) if len(T_)>4 else [0]; A=[];B=[]
