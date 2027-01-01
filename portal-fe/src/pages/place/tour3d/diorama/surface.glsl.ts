@@ -8,9 +8,11 @@ vec3 dGrade(vec3 a){
   float l=dot(y,vec3(.299,.587,.114)); return clamp(l+(y-l)*1.16,0.,1.); }
 vec3 dSky(vec3 n){ float v=asin(clamp(n.z,0.,1.))/1.5708; float u=atan(n.x,n.y)/6.28318+.62; vec3 c=pow(textureGrad(uSkyMap,vec2(u,1.-v),vec2(.0004,0.),vec2(0.,.001)).rgb,vec3(2.2))*3.2; c*=uSky/vec3(.175,.215,.335); float dark=smoothstep(.10,.03,uSky.r); c=mix(c,mix(vec3(.0085,.0085,.0125),vec3(.0010,.0021,.0062),smoothstep(0.,.36,v))+c*.018,dark); return mix(c,uHaze,exp(-v*22.)*.55*(1.-dark)); }`;
 const TINT = /* glsl */ `vec3 L(vec3 c){ return pow(c/255.,vec3(2.2)); }`;
-const SEASON = /* glsl */ `vec3 dSeason(float r,vec3 c){ // leaf colour through the year: spring, summer, autumn, winter
+const SEASON = /* glsl */ `vec3 dFall(vec3 c){ return uFall<1.?mix(dot(c,vec3(.3,.6,.1))*vec3(1.55,.80,.44),c,uFall):c; }   // autumn leaves that turn brown rather than bright
+vec3 dSeason(float r,vec3 c){ // leaf colour through the year: spring, summer, autumn, winter
   vec3 sp=mix(L(vec3(142.,164.,82.)),L(vec3(236.,196.,206.)),step(.80,r)), au=mix(L(vec3(196.,120.,40.)),L(vec3(170.,56.,30.)),step(.55,r)); au=mix(au,L(vec3(206.,168.,52.)),step(.80,r)); vec3 wi=L(vec3(100.,87.,73.)); float l=dot(c,vec3(.333))/.055;
-  return uSeason<.5?sp*l:uSeason<1.5?c:uSeason<2.5?au*l:wi*l; }
+  au=fract(r*7.3)<.45*(1.-uFall)?c*vec3(1.25,1.,.85):dFall(au)*l*mix(.44,1.,min(uFall,1.));   // and some of them stay green
+  return uSeason<.5?sp*l:uSeason<1.5?c:uSeason<2.5?au:wi*l; }
 `;
 const vertexHead = /* glsl */ `
 attribute vec4 aP; attribute vec4 aN; attribute vec2 aU; uniform sampler2D uTab;
@@ -26,7 +28,7 @@ const vertexBody = /* glsl */ `vec3 transformed=position;
  vQ=aU*(vB.x>=0.?vec2(1./512.):k==1.||k==2.||k==20.?vec2(1./128.,1./512.):k==13.?vec2(1./128.,1./64.):k==21.?vec2(1./64.):vec2(1./256.)); }`;
 const fragmentHead = /* glsl */ `
 precision highp sampler2DArray;
-uniform float uEV,uR,uSeason,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep,uTurf; uniform vec4 uShoal[4]; uniform vec3 uPond; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform samplerCube uAro; uniform vec4 uAroAt; uniform vec3 uSky,uGnd,uHaze;
+uniform float uEV,uR,uSeason,uFall,uNight,uRef,uSea,uCut,uMirL,uTown,uShot,uMeadow,uMown,uDeep,uTurf; uniform vec4 uShoal[4]; uniform vec3 uPond; uniform mat4 uMirM; uniform sampler2DArray uTex,uPav; uniform sampler2D uMir,uNz,uGa,uGb,uGc,uSkyMap; uniform samplerCube uAro; uniform vec4 uAroAt; uniform vec3 uSky,uGnd,uHaze;
 varying vec3 vP; varying vec3 vNw; varying vec2 vQ; flat varying vec4 vA; flat varying vec4 vB; varying vec2 vL;
 ${GRADE}
 #define R01(x,a,b) clamp(((x)-(a))/((b)-(a)),0.,1.)
@@ -79,7 +81,7 @@ vec3 sward(vec4 n0,vec4 n1,vec4 n2,float px){ vec3 gc=mix(L(vec3(74.,83.,49.)),L
   if(uMown>.5){ // mown turf: the grain of the mower and thin wisps of dry clippings lie along the slope
     vec3 w=normalize(vNw); float sl=smoothstep(.002,.02,1.-w.z), k=smoothstep(.35,.65,abs(w.y)/(abs(w.x)+abs(w.y)+1e-3)); vec4 a=mix(texture(uNz,vec2(vP.y*.11,vP.z*.95)),texture(uNz,vec2(vP.x*.11,vP.z*.95)),k), b=mix(texture(uNz,vec2(vP.y*.42,vP.z*3.1)+.21),texture(uNz,vec2(vP.x*.42,vP.z*3.1)+.21),k);
     float dry=mix(R01(n1.z,.56,.78)*.5,R01(a.y*.62+b.y*.38,.50,.66)*R01(n0.y*.6+n1.x*.4,.36,.62),sl); gc*=.90*mix(1.,.80+.40*b.w,sl)*(.90+.20*n1.z); gc=mix(gc,L(vec3(150.,131.,92.)),dry*.27); }
-  if(uSeason>2.5) gc=mix(gc,L(vec3(150.,140.,112.)),.85); else if(uSeason>1.5) gc=mix(gc,L(vec3(150.,134.,70.)),.5); return gc; }
+  if(uSeason>2.5) gc=mix(gc,L(vec3(150.,140.,112.)),.85); else if(uSeason>1.5) gc=mix(gc,mix(L(vec3(152.,136.,98.)),L(vec3(150.,134.,70.)),uFall),mix(.62,.5,uFall)); return gc; }
 /* Grass that nobody mows: tufts of half a metre to a metre with shade between them, dry ones among the green, patches of a few metres seen from afar. h: how far the tufts stand up. */
 vec3 meadow(vec3 c,vec4 n0,float px,out float h){
   vec4 a=texture(uNz,vP.xy*.071+.23), b=texture(uNz,vP.xy*.29+.61), d=texture(uNz,vP.xy*1.9+.17); float f1=1.-R01(px,.16,.7), f2=1.-R01(px,.05,.26); vec2 w=(b.xy-.5)*.8+(d.xy-.5)*.55, t=f1>0.?crowns(vP.xy*1.05+w):vec2(.6,.5), s=f2>0.?crowns(vP.xy*2.7+w*1.5+7.):vec2(.6,.5); float dry=R01(a.x*.45+n0.y*.25+b.x*.30,.46,.62);
@@ -260,7 +262,7 @@ vec3 dColor(vec3 N){
     vec3 d=c*.60*(.84+.30*n2.z)*mix(.55,1.,smoothstep(.1,1.5,up)), q=c*mix(vec3(1.),vec3(1.22,1.,.86),step(.55,fract(k*5.3)))*mix(.62,mix(.14,1.06,R01(h,.0,.42))*mix(.6,1.3,k),f); gH=h*.20*f*on+n2.z*.006; gHs=1.; gRough=mix(.95,.82,on); return mix(d,q,on); }
   if(kd==5){ c=mix(c,c*.72,R01(n1.x,.35,.7)); gRough=.95; return c*(.8+.4*n2.z); }
   if(kd==9){ vec3 lc=texture(uGc,vec2(vP.x+9000.,9000.-vP.y)/18000.).rgb; vec4 a=texture(uNz,vP.xy*.0041),b=texture(uNz,vP.xy*.031),d=texture(uNz,vP.xy*.012); float j=(b.y-.5)*.5, tr=R01(lc.r+j,.42,.58), bu=R01(lc.g+j*.6,.40,.60), wa=R01(lc.b,.45,.55);
-    vec3 t=mix(L(vec3(24.,38.,22.)),L(vec3(44.,60.,32.)),R01(a.x,.35,.7)); if(uSeason>2.5) t=mix(t*1.25,L(vec3(104.,90.,74.)),.12+.76*R01(a.z*.6+b.x*.4,.40,.56)); else if(uSeason>1.5) t=mix(t,mix(L(vec3(150.,92.,40.)),L(vec3(120.,52.,30.)),b.x),.55); else if(uSeason<.5) t=mix(t,L(vec3(96.,116.,60.)),.5); float pf=1.-R01(max(fwidth(vP.x),fwidth(vP.y))/9.,.22,.75); vec2 cr=pf>0.?crowns(vP.xy/9.+n2.xy*.10):vec2(.6,.5); t*=mix(1.,mix(.72,1.38,cr.y)*mix(.30,1.12,smoothstep(.15,.75,cr.x)),pf); t=mix(t,L(vec3(150.,142.,130.))*(.5+.9*b.y),R01(N.z,.80,.62)*R01(a.y,.42,.62)*.9);
+    vec3 t=mix(L(vec3(24.,38.,22.)),L(vec3(44.,60.,32.)),R01(a.x,.35,.7)); if(uSeason>2.5) t=mix(t*1.25,L(vec3(104.,90.,74.)),.12+.76*R01(a.z*.6+b.x*.4,.40,.56)); else if(uSeason>1.5) t=mix(t,dFall(mix(L(vec3(150.,92.,40.)),L(vec3(120.,52.,30.)),b.x))*mix(.6,1.,uFall),.55); else if(uSeason<.5) t=mix(t,L(vec3(96.,116.,60.)),.5); float pf=1.-R01(max(fwidth(vP.x),fwidth(vP.y))/9.,.22,.75); vec2 cr=pf>0.?crowns(vP.xy/9.+n2.xy*.10):vec2(.6,.5); t*=mix(1.,mix(.72,1.38,cr.y)*mix(.30,1.12,smoothstep(.15,.75,cr.x)),pf); t=mix(t,L(vec3(150.,142.,130.))*(.5+.9*b.y),R01(N.z,.80,.62)*R01(a.y,.42,.62)*.9);
     vec3 f=mix(L(vec3(104.,110.,66.)),L(vec3(138.,130.,92.)),R01(d.x,.35,.65))*(.7+.6*b.y); if(uSeason>2.5) f=mix(f,L(vec3(150.,134.,104.)),.8); else if(uSeason>1.5) f=mix(f,L(vec3(176.,146.,72.)),.6);
     vec3 u=mix(L(vec3(128.,124.,118.)),L(vec3(86.,86.,86.)),R01(d.z,.3,.7)); vec2 cq=vP.xy/22.; float ch=h1(floor(cq)); float cf=1.-R01(max(fwidth(cq.x),fwidth(cq.y)),.3,1.4); u=mix(u,mix(L(vec3(74.,96.,80.)),L(vec3(168.,160.,150.)),step(.4,ch)),step(.5,fract(ch*7.))*.55*cf); u=mix(u,L(vec3(56.,70.,42.)),R01(b.y,.56,.66)*.55);
     c=mix(f,u*.8,bu); c=mix(c,t,tr); gH=mix(b.y*5.,cr.x*5.5,pf)*tr; if(wa>0.){ c=mix(c,openWater(),wa); gMirror=wa*.62; gH=mix(gH,(n1.w+n1.y)*.02*(1.-.75*R01(max(fwidth(vP.x),fwidth(vP.y))*.7,.05,.6)),wa); } gHs=1.; gRough=mix(1.,.08,wa); return c; }
@@ -376,7 +378,7 @@ vec3 dColor(vec3 N){
     else if(sort>3.5) c=mix(L(vec3(44.,58.,36.)),L(vec3(82.,98.,54.)),k*.5+lf*.5)*(uSeason>1.5?vec3(1.06,.96,.90):vec3(1.));
     else if(uSeason<.5) c=mix(L(vec3(112.,134.,58.)),L(vec3(146.,160.,86.)),k*.6+lf*.4);
     else if(uSeason<1.5) c=mix(c*vec3(.84,.92,.78),c*vec3(1.22,1.14,1.05),k*.55+lf*.45);
-    else { vec3 rust=L(vec3(128.,78.,48.)), or=L(vec3(166.,110.,54.)), gold=L(vec3(160.,128.,64.)), gr=L(vec3(98.,104.,56.)); if(sort>3.5) rust=or=gold=gr=L(vec3(74.,84.,50.)); else if(sort>2.5){ rust=L(vec3(150.,112.,54.)); or=L(vec3(140.,122.,58.)); gold=L(vec3(112.,114.,56.)); } else if(sort>1.5){ rust=L(vec3(98.,46.,38.)); or=L(vec3(128.,62.,44.)); gold=L(vec3(148.,86.,50.)); gr=L(vec3(110.,62.,42.)); } float s=a.y*.6+b.z*.4+(lf-.5)*.10; c=mix(mix(rust,or,R01(s,.30,.46)),gold,R01(s,.48,.62)); c=mix(c,gr,R01(a.w*.7+b.x*.3+(m-.5)*.16,.47,.59)*.85); }
+    else { vec3 rust=L(vec3(128.,78.,48.)), or=L(vec3(166.,110.,54.)), gold=L(vec3(160.,128.,64.)), gr=L(vec3(98.,104.,56.)); if(sort>3.5) rust=or=gold=gr=L(vec3(74.,84.,50.)); else if(sort>2.5){ rust=L(vec3(150.,112.,54.)); or=L(vec3(140.,122.,58.)); gold=L(vec3(112.,114.,56.)); } else if(sort>1.5){ rust=L(vec3(98.,46.,38.)); or=L(vec3(128.,62.,44.)); gold=L(vec3(148.,86.,50.)); gr=L(vec3(110.,62.,42.)); } float s=a.y*.6+b.z*.4+(lf-.5)*.10; c=mix(mix(rust,or,R01(s,.30,.46)),gold,R01(s,.48,.62)); c=mix(c,gr,R01(a.w*.7+b.x*.3+(m-.5)*.16,.47,.59)*.85); c=dFall(c); }
     if(on>=0.){ c*=(.50+.60*r)*(.70+.50*lf); c*=rib<.10&&px<.02?1.22:1.; c*=.90+.18*hgt; if(!tuft&&!gl_FrontFacing) c*=vec3(1.10,1.10,1.02); }
     { vec3 e=fract(vec3(lf*57.3+r*11.,lf*91.7+r*23.,lf*33.1+r*7.))-.5; gN=normalize(N*(N.z<0.?-.75:.75)+e*1.5+vec3(0.,0.,.40)); } if(uRef<.5) c*=vec3(1.04,1.02,.94); return c*(.82+.36*n0.x); }
   if(kd==36&&vB.y>8.5){ // spray of bamboo: narrow pointed blades that lean forward from a thin twig
@@ -409,7 +411,7 @@ vec3 dColor(vec3 N){
     for(int j=0;j<3;j++){ float n=i-float(j); if(n<0.) continue; float w=h1(vec2(n+sd*9.,floor(r*31.))), an=.62+.45*w, ln=.46+.16*w; vec2 d=vec2(cos(an),sin(an)), p=q-vec2((n+sd+.12)/2.75,0.); float u=dot(p,d)/ln, v=abs(p.x*d.y-p.y*d.x); if(u<0.||u>1.) continue; float e=v/(.105*pow(sin(3.1416*pow(u,.78)),.85)+.002); if(e<best){ best=e; lf=w; rib=v; } }
     vec2 p=q-vec2(1.55,0.); float u=p.x/.45; if(u>0.&&u<1.){ float e=q.y/(.075*sin(3.1416*pow(u,.8))+.002); if(e<best){ best=e; lf=.5; rib=q.y; } }
     float px=max(fwidth(q.x),fwidth(q.y)); bool stalk=q.y<.012&&q.x<1.6; if(uSeason>2.5&&!ever&&h1(vec2(floor(r*97.),i))>(az?.7:.10)) best=9.; if(!stalk&&best>1.+min(px*4.,.7)) discard;
-    c*=(.55+.50*r)*(.78+.44*lf); if(uSeason<.5) c=mix(c,L(vec3(150.,172.,62.)),ever?.2:.6); else if(uSeason>1.5&&!ever) c=az?mix(L(vec3(88.,46.,40.)),L(vec3(92.,72.,46.)),R01(fract(r*5.3),.35,.95))*(.7+.5*lf):mp?mix(L(vec3(168.,122.,90.)),L(vec3(134.,76.,62.)),R01(fract(r*5.3)+.3*lf,.45,1.05))*(.7+.5*lf):mix(c,L(vec3(196.,164.,52.)),R01(fract(r*5.3)+.25*lf,.15,.75)); if(rib<.008&&px<.02) c*=1.25; if(stalk&&best>1.) c=L(vec3(92.,78.,52.)); gRough=1.; return c*(.8+.4*n0.x); }
+    c*=(.55+.50*r)*(.78+.44*lf); if(uSeason<.5) c=mix(c,L(vec3(150.,172.,62.)),ever?.2:.6); else if(uSeason>1.5&&!ever) c=az?mix(L(vec3(88.,46.,40.)),L(vec3(92.,72.,46.)),R01(fract(r*5.3),.35,.95))*(.7+.5*lf):mp?mix(L(vec3(168.,122.,90.)),L(vec3(134.,76.,62.)),R01(fract(r*5.3)+.3*lf,.45,1.05))*(.7+.5*lf):mix(c,dFall(L(vec3(196.,164.,52.))),R01(fract(r*5.3)+.25*lf,.15,.75)); if(rib<.008&&px<.02) c*=1.25; if(stalk&&best>1.) c=L(vec3(92.,78.,52.)); gRough=1.; return c*(.8+.4*n0.x); }
   if(kd==36){ // a flat frond: side twigs in two ranks along the middle one, needles or lobes along each of them
     float x=vQ.x, y=vQ.y*2.-1., ay=abs(y); bool fe=vB.y>.5&&vB.y<1.5; float w=fe?min(x*5.,1.)*pow(max(1.-x,0.),.7)*.96:sqrt(clamp(x*2.2+.04,0.,1.))*pow(max(1.-x,0.),.45); float m=fe?17.:vB.y>2.5?13.:8., s=x*m-ay*(fe?1.6:2.6)+(y>0.?.5:0.), p=fwidth(x)*m; float e=abs(fract(s)-.5)*2., q=ay*(fe?9.:17.), pq=fwidth(ay)*(fe?9.:17.);
     float far=R01(p,.35,1.1), lobe=mix(step(fe?.16:.34,fract(q+e*(fe?.5:1.1))),1.,R01(pq,.3,.8)), t=max(w,.02); bool rib=ay<.028||(e<.13&&ay<t); if(ay>t*(.90+.10*lobe)||(!rib&&(e>mix((fe?.86:.80)*(1.-.45*ay/t),.97,far)||lobe<.5))) discard;
@@ -446,11 +448,11 @@ vec3 dColor(vec3 N){
     if(n>.01){ vec2 J=floor(g); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 C=J+vec2(float(x),float(y)), K=C+lev*vec2(37.,11.); float h=h1(K), h2=h1(K.yx+7.3); vec2 e=(g-C-.5-vec2(h-.5,h2-.5)*.75)/vec2(.50+.34*h2,.66+.30*h); float t=1.-dot(e,e); if(t>0.&&t+h*.7-float(y)*.55>best){ best=t+h*.7-float(y)*.55; id=h; id2=h2; o=e; } } }
     float dome=best<-8.?0.:sqrt(clamp(1.-dot(o,o),0.,1.)), t=clamp(mix(.5,id,n*.75)*.5+R01(b.x*.6+d.y*.4,.36,.64)*.5,0.,1.), pn=clamp(R01(a.z*.55+b.y*.45,.50,.60)*.75+step(.86,id2)*n,0.,1.);
     vec3 su=mix(L(vec3(48.,66.,36.)),L(vec3(88.,104.,54.)),t), sp=mix(L(vec3(88.,106.,54.)),L(vec3(138.,148.,86.)),t), au=mix(mix(L(vec3(62.,72.,42.)),L(vec3(96.,92.,52.)),t),mix(L(vec3(126.,92.,56.)),L(vec3(112.,66.,46.)),id2),R01(a.w*.35+d.w*.35+id2*.30*n+.15*(1.-n),.52,.62)*.75), wi=mix(L(vec3(104.,90.,78.)),L(vec3(134.,116.,100.)),t);
-    c=uSeason<.5?sp:uSeason<1.5?su:uSeason<2.5?au:wi; c=mix(c,L(vec3(40.,54.,38.)),pn*.8); c*=mix(.60,best<-8.?.16:(.26+.84*dome)*(.84+.30*o.y),n)*(.84+.32*d.x);
+    c=uSeason<.5?sp:uSeason<1.5?su:uSeason<2.5?dFall(au):wi; c=mix(c,L(vec3(40.,54.,38.)),pn*.8); c*=mix(.60,best<-8.?.16:(.26+.84*dome)*(.84+.30*o.y),n)*(.84+.32*d.x);
     vec3 cr=normalize(vec3(et*o.x-q/max(d0,1.)*dome*.8,o.y*.8+.45)); gN=normalize(mix(N,cr,.72*n)); gRough=1.; return c*.62; }
   if(kd==42&&vB.y>3.5){ // woods of the mountains round about, seen from far: soft crowns with patches of pine and grey scree
     vec2 q=vP.xy; vec4 a=texture(uNz,q*.0023), b=texture(uNz,q*.017+.4), d=texture(uNz,q*.071+.1), e=texture(uNz,q*.19+.7); float px=max(fwidth(q.x),fwidth(q.y)), n=1.-R01(px,2.,14.), t=R01(a.y*.45+b.x*.55,.34,.66), pn=R01(a.z*.6+b.y*.4,.56,.63);
-    vec3 su=mix(L(vec3(52.,72.,32.)),L(vec3(86.,102.,48.)),t), sp=mix(L(vec3(92.,112.,56.)),L(vec3(136.,146.,82.)),t), au=mix(mix(L(vec3(98.,76.,60.)),L(vec3(134.,96.,62.)),t),L(vec3(128.,70.,48.)),R01(d.w,.62,.74)*.6), wi=mix(L(vec3(104.,90.,78.)),L(vec3(134.,116.,100.)),t); c=uSeason<.5?sp:uSeason<1.5?su:uSeason<2.5?au:wi; c=mix(c,L(vec3(52.,66.,42.)),pn*.8);
+    vec3 su=mix(L(vec3(52.,72.,32.)),L(vec3(86.,102.,48.)),t), sp=mix(L(vec3(92.,112.,56.)),L(vec3(136.,146.,82.)),t), au=mix(mix(L(vec3(98.,76.,60.)),L(vec3(134.,96.,62.)),t),L(vec3(128.,70.,48.)),R01(d.w,.62,.74)*.6), wi=mix(L(vec3(104.,90.,78.)),L(vec3(134.,116.,100.)),t); c=uSeason<.5?sp:uSeason<1.5?su:uSeason<2.5?dFall(au):wi; c=mix(c,L(vec3(52.,66.,42.)),pn*.8);
     c*=mix(1.,mix(.52,1.30,R01(d.x*.55+e.z*.45,.30,.70)),n)*(uSeason>1.5&&uSeason<2.5?.44:.58); c=mix(c,L(vec3(150.,146.,138.))*.7,R01(N.z,.78,.60)*R01(b.z,.55,.68)*.8); gH=(d.x*1.1+e.z*.5)*n; gHs=.8; gRough=1.; return c; }
   if(kd==42&&vB.y>1.5){ // brake on the high slopes: low rounded bushes with ragged edges, or the ground under them seen from afar. Russet in autumn, bare twigs in winter
     vec4 a=texture(uNz,vP.xy*.0137+.2), b=texture(uNz,vP.xy*.083+.6); bool bed=vB.y>2.5; float t=bed?R01(n1.x*.6+b.z*.4,.3,.7):R01(texture(uNz,vP.xy*.037+.3).z*.65+a.z*.35,.38,.62), w=R01(a.x*.5+b.y*.5,.32,.68);

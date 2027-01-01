@@ -22,19 +22,27 @@ S_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lane,axis=0),axis=1))]; at=lambda u:
 edge=wood.buffer(-.4); ring_=lambda P,c:np.round(np.array(P.exterior.coords)[:-1]-c,1).tolist()
 for i,(a,b) in enumerate(zip(cutlane[:-1],cutlane[1:])):
     c=at((a+b)/2).round(1); w=(S_>a-16)&(S_<b+16); q=lane[w]; u0=a-S_[w][0]; u1=b-S_[w][0]; part=edge.intersection(Point(c).buffer((b-a)/2+30)); part=(max(part.geoms,key=lambda g:g.area) if isinstance(part,MultiPolygon) else part).simplify(.35)
-    node(f'lane-{i}',c,'bamboolane',dict(line=loc(q,c),u0=round(float(u0),1),u1=round(float(u1),1),ring=ring_(part,c),seed=5+i,ends=[int(i==0),0],avoid=[[loc(bike,c),3.4]],label=i==2),name='십리대숲' if i==2 else '',r=44,note='줄기의 간격과 기울기는 사진을 보고 정했다' if i==0 else '')
+    node(f'lane-{i}',c,'bamboolane',dict(line=loc(q,c),u0=round(float(u0),1),u1=round(float(u1),1),ring=ring_(part,c),seed=5+i,ends=[int(i==0),0],avoid=[[loc(bike,c),3.4]],label=i==2),name='십리대숲' if i==2 else '',r=14,note='줄기의 간격과 기울기는 사진을 보고 정했다' if i==0 else '')
 # the rest of the grove, seen from outside
 ways=[[way(o),1.9] for o in(886645705,886645706,886645707,1184902332)]+[[lane[(S_>EN-1)&(S_<350)],13.],[lane[S_>=349],1.9],[bike,3.2]]
-def grove(k,P,lanes=(),name=None,**kw):
+def grove(k,P,lanes=(),name=None,beyond=None,**kw):
     c=np.array(P.representative_point().coords[0]).round(1); x0,y0,x1,y1=P.bounds; gx,gy=np.meshgrid(np.arange(x0,x1+14,14),np.arange(y0,y1+14,14)); z=np.c_[gx.ravel(),gy.ravel()]; z=z[[P.distance(Point(q))<20 for q in z]]
-    node(k,c,'bamboogrove',dict(ring=ring_(P.simplify(.4),c),z=loc(z,c),lanes=[[np.round(np.asarray(l)-c,1).tolist(),a] for l,a in lanes],**kw),r=60)
-grove('grove-0',wood,ways,seed=20)
+    node(k,c,'bamboogrove',dict(ring=ring_(P.simplify(.4),c),z=loc(z,c),lanes=[[np.round(np.asarray(l)-c,1).tolist(),a] for l,a in lanes],**kw),r=60,**({} if beyond is None else dict(beyond=beyond)))
+grove('grove-0',wood,ways,seed=20,thin=.3)
 west=area('way/1414018516')
-grove('grove-1',west,[],seed=21)
+grove('grove-1',west,[],seed=21,thin=.3)
 q=np.array(bike)[1:-1]; c=q[len(q)//2].round(1); node('bikeway',c,'bikeway',dict(path=loc(q[::2],c)),r=60)
+# first rows of the wood along the river road, which runs close under it
+side=lambda u:1 if wood.distance(Point(BL.interpolate(u).coords[0]+np.array([-(t:=np.array(BL.interpolate(u+.5).coords[0])-np.array(BL.interpolate(u-.5).coords[0]))[1],t[0]])/np.linalg.norm(t)*6))<.5 else -1 if wood.distance(Point(BL.interpolate(u).coords[0]-np.array([-t[1],t[0]])/np.linalg.norm(t)*6))<.5 else 0
+BL=LineString(bike); U_=np.arange(2,BL.length-2,2.); sd=np.array([side(u) for u in U_]); runs=[]
+for u,v in zip(U_,sd):
+    if v and runs and runs[-1][2]==v and u-runs[-1][1]<4.1 and runs[-1][1]-runs[-1][0]<46: runs[-1][1]=u
+    elif v: runs.append([u,u,v])
+print('road under the wood',runs)
+for k_,(a,b,v) in enumerate(r for r in runs if r[1]-r[0]>10): q=np.array([BL.interpolate(u).coords[0] for u in np.arange(a,b+2.1,2.)]); c=q[len(q)//2].round(1); node(f'row-{k_}',c,'pathrow',dict(line=loc(q,c),side=int(v),seed=40+k_),r=9)
 from shapely.geometry import box as rect
 bank_s=rect(60,-449,449,-395).difference(river.buffer(7)).difference(unary_union([LineString(way(p['osm'][4:])).buffer(3.2) for p in d['paths'] if p['osm'].startswith('way/') and len(p['line'])>2])).difference(Point(239,-410).buffer(19)); parts_=[g.buffer(-1.2).buffer(1.2) for g in getattr(bank_s,'geoms',[bank_s]) if g.area>160]; parts_=[h for g in parts_ for h in getattr(g,'geoms',[g]) if h.area>160]; print('south bank',[round(g.area) for g in parts_])
-for i_,g in enumerate(sorted(parts_,key=lambda g:-g.area)[:4]): grove(f'grove-s{i_}',g,[],seed=30+i_)
+for i_,g in enumerate(sorted(parts_,key=lambda g:-g.area)[:4]): grove(f'grove-s{i_}',g,[],seed=30+i_,beyond=0,litter=False)
 # chrysanthemums between the grove and the stream
 b0,b1=np.array([268,-180.]),np.array([372,-184.]); u=(b1-b0)/np.linalg.norm(b1-b0); v=np.array([u[1],-u[0]]); side=LineString(way(285603397)); field=Polygon([b0,b1,b1+v*62,b0+v*62]).difference(side.buffer(5)).difference(wood.buffer(5)); field=max(field.geoms,key=lambda g:g.area) if hasattr(field,'geoms') else field
 rows=[]; R=np.random.default_rng(5); k=0
@@ -48,10 +56,10 @@ for s in np.arange(1.2,60,1.72):
     k+=1
 for j in range(2):
     w_=[r for r in rows if ((r[1]+r[2])[0]/2<322)==(j==0)]; c=np.mean([(r[1]+r[2])/2 for r in w_],0).round(1)
-    node(f'mums-{j}',c,'mumfield',dict(rows=[[r[0],*loc([r[1]],c)[0],*loc([r[2]],c)[0]] for r in w_],label=j==0),name='국화밭' if j==0 else '',r=42,note='꽃밭의 자리와 크기는 안내도에 없어 길과 물길 사이의 빈터에 맞춘 추정' if j==0 else '')
+    node(f'mums-{j}',c,'mumfield',dict(rows=[[r[0],*loc([r[1]],c)[0],*loc([r[2]],c)[0]] for r in w_],label=j==0),name='국화밭' if j==0 else '',r=18,note='꽃밭의 자리와 크기는 안내도에 없어 길과 물길 사이의 빈터에 맞춘 추정' if j==0 else '')
 # poppies north of the stream
 pf=Polygon([(196,-70),(238,-69),(262,-101),(300,-103),(330,-99),(330,-121),(262,-120),(222,-112)]); pf=pf.difference(stream.buffer(5)); pf=max(pf.geoms,key=lambda g:g.area) if hasattr(pf,'geoms') else pf
-c=np.array(pf.representative_point().coords[0]).round(1); x0,y0,x1,y1=pf.bounds; z=np.array([(x,y) for x in np.arange(x0,x1+9,9) for y in np.arange(y0,y1+9,9)]); node('poppy',c,'poppyfield',dict(ring=ring_(pf.simplify(.3),c),z=loc(z,c)),name='양귀비 꽃밭',r=60,note='자리는 추정')
+c=np.array(pf.representative_point().coords[0]).round(1); x0,y0,x1,y1=pf.bounds; z=np.array([(x,y) for x in np.arange(x0,x1+9,9) for y in np.arange(y0,y1+9,9)]); node('poppy',c,'poppyfield',dict(ring=ring_(pf.simplify(.3),c),z=loc(z,c)),name='양귀비 꽃밭',r=13,note='자리는 추정')
 # stepping stones over the stream
 l=LineString([(150,-60),(128,-150)]); k=l.intersection(stream); k=max(k.geoms,key=lambda g:g.length) if hasattr(k,'geoms') else k; a,b=map(np.array,(k.coords[0],k.coords[-1])); e=(b-a)/np.linalg.norm(b-a); a,b=a-e*3.2,b+e*3.2; water=float(min(Z([a+(b-a)*t])[0] for t in np.linspace(0,1,9))); c=((a+b)/2).round(1); print('stones',a,b,water,Z([a,b]))
 STONES=np.round([a-e*7,b+e*7],1).tolist(); node('stones',c,'streamstones',dict(path=np.round(np.c_[np.array([a+(b-a)*t for t in np.linspace(0,1,9)])-c,np.full(9,water-.05)],2).tolist(),shore=[[*np.round(p-c,2).tolist(),round(float(Z([p])[0]),2),round(float(np.arctan2(e[1],e[0])),2)] for m_ in range(1,6) for p in (a-e*(1.15*m_-.3)+np.array([-e[1],e[0]])*(.5*(m_%2)-.25),b+e*(1.15*m_-.3)+np.array([-e[1],e[0]])*(.25-.5*(m_%2)))]),name='징검다리',r=14)
@@ -72,5 +80,6 @@ def split(P,m):
 hexes=[(round(float(x+(j%2)*9),1),round(float(y),1),12) for j,y in enumerate(np.arange(-360,80,15.5)) for x in np.arange(-450,450,18) if unary_union([wood,west,field,pf,yard,*parts_]).buffer(3).contains(Point(x+(j%2)*9,y))]+[(round(float(q[0]),1),round(float(q[1]),1),9) for q in off(bike,-9)[::5] if 120<q[0]<352]+[(round(-70.8+a,1),round(-4.9+b,1),8) for a,b in((0,0),(6,6),(10,-2))]
 bank=off(bike,-6.5); reedy=stream.union(pond).buffer(7).difference(stream.union(pond).buffer(.4)); reedy=[np.round(np.array(g.exterior.coords)[:-1],1).tolist() for g in split(Polygon(reedy.exterior).buffer(0) if not hasattr(reedy,'geoms') else unary_union([Polygon(g.exterior) for g in reedy.geoms]),90)]
 verge=split(Polygon(np.r_[off(bike,-7.4),off(bike,-12.)[::-1]]).buffer(0).difference(river.buffer(.6)).difference(unary_union([rect(a,-500,b,0) for a,b in((262,310),(346,372))])),90); verge=[np.round(np.array(g.exterior.coords)[:-1],1).tolist() for g in verge]; V=at(150); W=at(170); view=[*at(146).round(1).tolist(),round(float(Z([V])[0])+1.9,1),*at(163).round(1).tolist(),round(float(Z([W])[0])+3.2,1)]
-dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],ridges='farwood',moor=dict(near=[reedy+verge,1.5],far=[reedy,70.],paths=[[STONES,1.7]]),trees=3200,rim=5000,pine=.25,dirt='paths',tufts=[dict(line=np.round(off(bike,4.1)[::4],1).tolist(),n=3,off=.2,reach=.9,size=.4,dry=.3)],
+dump(dict(infill=False,still=True,hour=10,main=dict(at=at(165).round(1).tolist(),r=26,h=12),view=view,floors=FL,skip=['way/1414018513','way/1414018516','way/827162211'],clear=[list(h) for h in hexes],ridges='farwood',autumn=.12,moor=dict(near=[reedy+verge,1.5],far=[reedy,70.],paths=[[STONES,1.7]]),trees=3200,rim=5000,pine=.25,dirt='paths',tufts=[dict(line=np.round(off(bike,4.1)[::4],1).tolist(),n=3,off=.2,reach=.9,size=.4,dry=.3)],
  plant=[[*(bank[i]+R.normal(size=2)*.8).round(1).tolist(),'broadleaved',round(float(R.uniform(.55,.95)),2)] for i in range(14,len(bank)-8,13) if not 120<bank[i][0]<350]),f'sites/{sid}.json')
+for u in (420,470,505): a,b=np.array(BL.interpolate(u).coords[0]),np.array(BL.interpolate(u-30).coords[0]); print('road view',u,a.round(1),b.round(1))
