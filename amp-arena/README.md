@@ -10,12 +10,39 @@
 
 ```bash
 npm install
-npm run check          # 타입 검사(shared · client) + 시뮬·권위 테스트 110개
+npm run check          # 타입 검사(shared · client · fp) + 시뮬·권위 테스트 229개
 npm run dev            # 개발 릴레이(8790) + vite(5180, /ws/games 프록시) → http://127.0.0.1:5180
 npm run build:games    # client/dist-games — base /games/arena/ (games 레포에 올리는 산출물)
 ```
 
 `tools/dev-relay.mjs` 는 플랫폼 릴레이의 로컬 대역이다(같은 프로토콜·같은 상한 4KB·40 msg/s). 운영에는 배포되지 않는다.
+
+### 1인칭 실사판 (`fp/`)
+
+같은 규칙을 실사 화면으로 한다. 처음에는 뒤에서 보는 시점이고 T 로 1인칭과 바꾼다. 직업과 악세서리를 고르고 봇과 싸운다. WebGPU 가 되는 브라우저가 필요하다.
+
+```bash
+npm -w fp run assets   # CC0 에셋 받기(약 440MB)와 줄이기(약 11MB). 둘 다 레포에 넣지 않는다
+npm -w fp run dev      # http://127.0.0.1:5190  (?tune=1 손맛 조절판 · ?still=1 상대가 가만히 서 있는 연습 · ?map=rooftop · ?bots=3 · ?view=weapons 악세서리 견본 · ?view=tools 물건 견본)
+```
+
+조작은 키보드만 쓴다: 방향키 움직이기 · C 약공 · X 강공 · V 점프 · X+C 막기 · Z+X+C(또는 Space) 기술 · Z 누르는 동안 가까운 상대 보기 · Q E 화면 돌리기 · R 뒤로 돌기 · Shift 달리기 · T 시점 바꾸기 · M 소리.
+물건 곁에서 C 로 줍고, 든 채로 C 는 쓰기, X 는 던지기, F 는 내려놓기다.
+같은 방향키를 두 번 누르면 달리고, 방향키를 모두 뗄 때까지는 방향을 바꿔도 계속 달린다. 넘어졌을 때 V 는 바로 일어나기다.
+C 나 X 를 이어 누르면 다음 타로 이어지고, 약공 중에 X 를 누르면 강공 마무리가 나간다. 막은 직후 C 나 X 는 반격이다. 뛰어서 C 는 공중 발차기, X 는 급강하 킥이다(파이터는 팔꿈치와 날아차기).
+1인칭에서는 ↑↓ 걷기 · ←→ 돌기 · A D 옆걸음이고, ←← · →→ 는 돌지 않고 옆으로 달린다. ← 나 → 를 누른 채 치면 그쪽 상대에게 돌아서 친다.
+이 판의 넉백과 일부 피해, 넘어지는 규칙, 반격기, 파이터의 공중 공격, 주워 쓰는 물건은 `fp/src/game/tuning.ts` 가 덮어쓴다(규칙의 기본값은 `shared/src/rules.ts`). 기존 아레나의 수치는 그대로다. 봇 대전 집계는 `node --experimental-strip-types fp/tools/balance.mjs 480 90`.
+강공은 X 를 누르고 있으면 더 세진다. 때리고 맞으며 게이지가 다 차면 기술 키가 필살기로 나간다. 악세서리가 닿는 거리와 그 대가(길면 피해가 작고 잘 못 넘어뜨린다)는 `node --experimental-strip-types fp/tools/reach.mjs` 가 검사한다.
+`https://game.1989v.com/games/arena-real` 로 공개돼 있다. 올릴 때는 출시본을 만들고 기존 아레나와 같은 게시 도구로 올린 뒤, 나온 커밋을 msa 의 `portal-fe/public/games` 에 적는다.
+
+```bash
+node fp/tools/release.mjs      # fp/dist-games/ 에 게임 폴더와 표지 (등록 정보는 fp/publish/metadata.json)
+node tools/publish-games.mjs --dir fp/dist-games/arena-real --dest arena-real --prune \
+  --file thumbs/shots/arena-real.jpg=fp/dist-games/thumbs/shots/arena-real.jpg \
+  --file thumbs/og/arena-real.png=fp/dist-games/thumbs/og/arena-real.png --message "feat(arena-real): …"
+```
+
+인물 만들기, 검사 도구, 함정은 `docs/specs/2026-12-31-arena-first-person/context/progress.md` 에, 에셋 출처는 `fp/ASSETS.md` 에 있다.
 
 ## 조작
 

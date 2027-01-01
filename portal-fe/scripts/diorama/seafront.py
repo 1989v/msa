@@ -65,7 +65,7 @@ def rooftop(g,q,z,back,fine,r,top,mat):
     if top=='pergola':
         for i in range(len(q)):
             A,B=q[i]+(c-q[i])*.07,q[(i+1)%len(q)]+(c-q[(i+1)%len(q)])*.07; L=np.linalg.norm(B-A); m=max(1,int(L/3.4)); [rod(g,(*(A+(B-A)*k/m),z),(*(A+(B-A)*k/m),z+3.),.13,'wallwhite',4) for k in range(m)]; rod(g,(*A,z+3.),(*B,z+3.),.13,'wallwhite',4)
-    if top=='tank' or r.random()<.35: t=c+bx*w*.05+np.array([np.cos(a),np.sin(a)])*w*.24; lathe(g,[(1.05,0),(1.05,1.9),(.55,2.3),(0,2.35)],10,I['yellow' if r.random()<.5 else 'skypaint'],c=(*t,z+.3)); box(g,(*t,z+.15),(2.2,2.2,.3),0,I['concrete'],.4)
+    if top=='tank' or top!='bare' and r.random()<.35: t=c+bx*w*.05+np.array([np.cos(a),np.sin(a)])*w*.24; lathe(g,[(1.05,0),(1.05,1.9),(.55,2.3),(0,2.35)],10,I['yellow' if r.random()<.5 else 'skypaint'],c=(*t,z+.3)); box(g,(*t,z+.15),(2.2,2.2,.3),0,I['concrete'],.4)
     for _ in range(int(w/4) if fine else 0): u=c+(q[r.integers(len(q))]-c)*r.uniform(.3,.72); box(g,(0,0,.55),(1.0,.45,1.1),0,I['sheetgrey'],r.random(),T=T((*u,z),rz=a))
 # walls towards the sea, their glass, how they are divided; walls at the side and how those are divided; roof
 STYLES=dict(whitegreen=('wallwhite','greenglass','ribbon','wallwhite','punch','roof_green'),mint=('mintpaint','aquaglass','ribbon','mintpaint','blind','roof_grey'),beige=('beigepaint','smokeglass','punch','beigepaint','punch','roof_grey'),beigegreen=('beigepaint','greenglass','grid','beigepaint','blind','roof_green'),cream=('stucco','smokeglass','punch','stucco','blind','roof_green'),
@@ -346,9 +346,9 @@ def skyline(towers):
     """tall buildings far away: [outline, height, glass, taper of the plan at the head, slant of the head]"""
     S=H.Scene(); g=S.g('b')
     for q,h,mat,tap,sl in towers:
-        q=np.asarray(q,float); q=q if area(q)>0 else q[::-1]; c=q.mean(0); m=len(q); L=np.r_[0,np.cumsum(np.linalg.norm(np.roll(q,-1,0)-q,axis=1))]; Z=np.linspace(0,1,2 if tap==0 else 6); k=1-tap*Z**2.4; w=(q-c)@np.array([1.,0]); w=(w-w.min())/np.ptp(w)
+        q=np.asarray(q,float); q=q if area(q)>0 else q[::-1]; c=q.mean(0); m=len(q); L=np.r_[0,np.cumsum(np.linalg.norm(np.roll(q,-1,0)-q,axis=1))]; e=(1.,1.) if mat.startswith('facade') else (3.4,3.3); Z=np.linspace(0,1,2 if tap==0 else 6); k=1-tap*Z**2.4; w=(q-c)@np.array([1.,0]); w=(w-w.min())/np.ptp(w)
         for a,b,za,zb in zip(k[:-1],k[1:],Z[:-1],Z[1:]):
-            for i in range(m): j=(i+1)%m; ha,hb=[h-sl*(1-w[t]) for t in(i,j)]; quad(g,[(*(c+(q[i]-c)*a),za*ha),(*(c+(q[j]-c)*a),za*hb),(*(c+(q[j]-c)*b),zb*hb),(*(c+(q[i]-c)*b),zb*ha)],mat,[(L[i]/3.4,za*h/3.3),(L[i+1]/3.4,za*h/3.3),(L[i+1]/3.4,zb*h/3.3),(L[i]/3.4,zb*h/3.3)],.4)
+            for i in range(m): j=(i+1)%m; ha,hb=[h-sl*(1-w[t]) for t in(i,j)]; quad(g,[(*(c+(q[i]-c)*a),za*ha),(*(c+(q[j]-c)*a),za*hb),(*(c+(q[j]-c)*b),zb*hb),(*(c+(q[i]-c)*b),zb*ha)],mat,[(L[i]/e[0],za*h/e[1]),(L[i+1]/e[0],za*h/e[1]),(L[i+1]/e[0],zb*h/e[1]),(L[i]/e[0],zb*h/e[1])],.4)
         f,_=tri(q); g.add(np.c_[c+(q-c)*k[-1],h-sl*(1-w)],[list(t) for t in f] if area(q[list(f[0])])>0 else [list(t)[::-1] for t in f],None,I['zincsteel'],.5)
     return S,None,[]
 MAKE=dict(seafrontrow=seafrontrow,holetower=holetower,turretblock=turretblock,drumhotel=drumhotel,finblock=finblock,thatchshade=thatchshade,shoresteps=shoresteps,planters=planters,wavecanopy=wavecanopy,rockarmour=rockarmour,harbourquay=harbourquay,shorepines=shorepines,coastroad=coastroad,harbourlights=harbourlights,surf=surf,skyline=skyline)

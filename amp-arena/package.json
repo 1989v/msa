@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "shared",
-    "client"
+    "client",
+    "fp"
   ],
   "scripts": {
     "dev:relay": "node tools/dev-relay.mjs",
@@ -12,7 +13,7 @@
     "dev": "npm run dev:relay & npm run dev:client",
     "build": "npm -w client run build",
     "build:games": "ARENA_BASE=/games/arena/ ARENA_OUT=dist-games npm -w client run build",
-    "typecheck": "tsc -p shared --noEmit && tsc -p client --noEmit",
+    "typecheck": "tsc -p shared --noEmit && tsc -p client --noEmit && tsc -p fp --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm test"
   },

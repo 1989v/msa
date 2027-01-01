@@ -26,12 +26,17 @@ export interface MoveDef {
   activeUntilLand: boolean;
   multiHit: number;     // 지속 중 이 틱 간격으로 같은 상대를 다시 때린다 (0 = 1회)
   superArmor: boolean;  // 발동~지속 중 경타에 경직되지 않는다 (데미지는 받는다)
+  finisher: number;     // 지속이 끝나기 전 이만큼(틱)은 마지막 타다: 한 번 더 치고 띄운다 (0 = 없음)
+  finishDamage: number; // 마지막 타의 피해
 }
 
 const base: Omit<MoveDef, 'id' | 'startup' | 'active' | 'recovery' | 'damage' | 'reach' | 'radius' | 'effect'> = {
-  hitstun: 10, push: 1.5, launchH: 6, launchV: 7, arcDeg: 110, moveSpeed: 0, moveUntil: 'none', pierce: false, guardBreak: false, activeUntilLand: false, multiHit: 0, superArmor: false,
+  hitstun: 10, push: 1.5, launchH: 6, launchV: 7, arcDeg: 110, moveSpeed: 0, moveUntil: 'none', pierce: false, guardBreak: false, activeUntilLand: false, multiHit: 0, superArmor: false, finisher: 0, finishDamage: 0,
 };
 const def = (m: Partial<MoveDef> & Pick<MoveDef, 'id' | 'startup' | 'active' | 'recovery' | 'damage' | 'reach' | 'radius' | 'effect'>): MoveDef => ({ ...base, ...m });
+
+/** 필살기: 막을 수 없고, 쓰는 동안 가벼운 공격에 끊기지 않는다. */
+const ult = (m: Parameters<typeof def>[0]): MoveDef => def({ guardBreak: true, superArmor: true, launchH: 6, launchV: 7.5, ...m });
 
 export const MOVES = {
   // 파이터 (맨손 기본)
@@ -178,13 +183,53 @@ export const MOVES = {
   // 이걸로 더블탭은 「멀리서 쪼는 무기」에서 「붙어서 싸우다 두 발 박는 무기」가 됐다.
   gunWhip: def({ id: 'gunWhip', startup: 6, active: 3, recovery: 13, damage: 7, reach: 1.45, radius: 0.55, effect: 'hitstun', hitstun: 14, push: 1.5 }),
   gunWhip2: def({ id: 'gunWhip2', startup: 7, active: 3, recovery: 15, damage: 9, reach: 1.5, radius: 0.55, effect: 'hitstun', hitstun: 16, push: 2 }),
+
+  // 직업이 따로 쓰는 공중 공격 (rules.ts 의 air). 켜지 않으면 아무도 쓰지 않는다.
+  // 팔꿈치: 점프 궤적 그대로 내지르고 판정이 오래 남는다. 상대를 거의 밀지 않아 바로 곁에 내려선다.
+  airElbow: def({ id: 'airElbow', startup: 5, active: 16, recovery: 8, damage: 7, reach: 0.95, radius: 0.75, effect: 'hitstun', hitstun: 34, push: 0.8, arcDeg: 200 }),
+  // 날아차기: 잠깐 멈췄다가 대각선 아래로 꽂힌다. 띄우지 않는 대신 상대가 길게 굳어, 내려서서 이어 칠 수 있다.
+  jumpKick: def({ id: 'jumpKick', startup: 4, active: 0, recovery: 12, damage: 10, reach: 0.9, radius: 0.7, effect: 'hitstun', hitstun: 42, push: 2, arcDeg: 160, activeUntilLand: true }),
+  // 주워서 쥐고 쓰는 물건 (items.ts 의 TOOLS)
+  batSwing: def({ id: 'batSwing', startup: 9, active: 4, recovery: 14, damage: 9, reach: 1.7, radius: 0.7, effect: 'hitstun', hitstun: 20, push: 3, arcDeg: 130 }),
+  batSmash: def({ id: 'batSmash', startup: 14, active: 4, recovery: 24, damage: 14, reach: 1.7, radius: 0.8, effect: 'launch', launchH: 7, launchV: 7, arcDeg: 130 }),
+  sledgeSwing: def({ id: 'sledgeSwing', startup: 24, active: 4, recovery: 30, damage: 20, reach: 1.6, radius: 1.0, effect: 'launch', launchH: 7, launchV: 8, arcDeg: 150, guardBreak: true, superArmor: true }),
+  pistolShot: def({ id: 'pistolShot', startup: 9, active: 2, recovery: 17, damage: 8, reach: 0, radius: 0, effect: 'hitstun', hitstun: 16, push: 3 }),
+  sprayPuff: def({ id: 'sprayPuff', startup: 6, active: 24, recovery: 10, damage: 1, reach: 1.7, radius: 1.1, effect: 'hitstun', hitstun: 14, push: 5, arcDeg: 90, multiHit: 6 }),
+  itemUse: def({ id: 'itemUse', startup: 18, active: 2, recovery: 12, damage: 0, reach: 0, radius: 0, effect: 'hitstun' }),
+  // 필살기 (supers.ts). 게이지를 켜지 않으면 아무도 쓰지 않는다. 막을 수 없는 대신 준비 동작이 길어 보고 피할 수 있다.
+  // 몸 둘레를 치는 것은 reach 0 에 radius 가 닿는 거리다.
+  ultBare: ult({ id: 'ultBare', startup: 24, active: 44, recovery: 22, damage: 3, reach: 1.1, radius: 0.85, effect: 'hitstun', hitstun: 16, push: 0.6, multiHit: 6, finisher: 8, finishDamage: 14, moveSpeed: 1.6, moveUntil: 'active' }),
+  ultRocket: ult({ id: 'ultRocket', startup: 30, active: 1, recovery: 26, damage: 30, reach: 0, radius: 0, effect: 'launch' }),
+  ultKnuckle: ult({ id: 'ultKnuckle', startup: 22, active: 50, recovery: 22, damage: 2, reach: 1.15, radius: 0.9, effect: 'hitstun', hitstun: 15, push: 0.5, multiHit: 5, finisher: 8, finishDamage: 14, moveSpeed: 2, moveUntil: 'active' }),
+  ultChain: ult({ id: 'ultChain', startup: 24, active: 56, recovery: 24, damage: 3, reach: 0, radius: 3.0, effect: 'hitstun', hitstun: 16, push: -1.5, arcDeg: 360, multiHit: 8, finisher: 8, finishDamage: 12 }),
+  ultShield: ult({ id: 'ultShield', startup: 26, active: 1, recovery: 26, damage: 24, reach: 0, radius: 0, effect: 'launch' }),
+  ultClaw: ult({ id: 'ultClaw', startup: 20, active: 42, recovery: 22, damage: 3, reach: 1.1, radius: 0.95, effect: 'hitstun', hitstun: 16, push: 2.5, arcDeg: 180, multiHit: 6, finisher: 6, finishDamage: 13, moveSpeed: 4.5, moveUntil: 'active' }),
+  ultAnchor: ult({ id: 'ultAnchor', startup: 36, active: 6, recovery: 30, damage: 34, reach: 2.2, radius: 2.3, effect: 'launch', arcDeg: 360 }),
+  ultPistols: ult({ id: 'ultPistols', startup: 20, active: 42, recovery: 18, damage: 5, reach: 0, radius: 0, effect: 'hitstun', hitstun: 14, push: 2 }),
+  ultDagger: ult({ id: 'ultDagger', startup: 18, active: 46, recovery: 20, damage: 2, reach: 0, radius: 2.7, effect: 'hitstun', hitstun: 14, push: -0.8, arcDeg: 360, multiHit: 5, finisher: 6, finishDamage: 13 }),
+  ultChakram: ult({ id: 'ultChakram', startup: 24, active: 1, recovery: 26, damage: 20, reach: 0, radius: 0, effect: 'launch' }),
+  ultGreatsword: ult({ id: 'ultGreatsword', startup: 34, active: 5, recovery: 30, damage: 36, reach: 2.6, radius: 1.9, effect: 'launch', arcDeg: 360 }),
+  ultHammer: ult({ id: 'ultHammer', startup: 32, active: 5, recovery: 32, damage: 26, reach: 0, radius: 3.0, effect: 'launch', arcDeg: 360 }),
+  ultCannon: ult({ id: 'ultCannon', startup: 24, active: 40, recovery: 26, damage: 24, reach: 0, radius: 0, effect: 'launch' }),
+  ultSpear: ult({ id: 'ultSpear', startup: 26, active: 1, recovery: 24, damage: 26, reach: 0, radius: 0, effect: 'launch' }),
+  ultStaff: ult({ id: 'ultStaff', startup: 24, active: 64, recovery: 24, damage: 2, reach: 0, radius: 2.9, effect: 'hitstun', hitstun: 16, push: -2.2, arcDeg: 360, multiHit: 8, finisher: 8, finishDamage: 16 }),
+  ultNunchaku: ult({ id: 'ultNunchaku', startup: 18, active: 54, recovery: 22, damage: 3, reach: 0.4, radius: 1.9, effect: 'hitstun', hitstun: 14, push: 1, arcDeg: 360, multiHit: 6, finisher: 6, finishDamage: 12, moveSpeed: 3, moveUntil: 'active' }),
 } as const;
 
 export type MoveId = keyof typeof MOVES;
 export const MOVE_IDS = Object.keys(MOVES) as MoveId[];
 
+/**
+ * 게임마다 수치를 달리 쓸 때 시작할 때 한 번 부른다. 위 표를 그 자리에서 고친다.
+ * 부르지 않으면 표의 값 그대로다. 같은 판에 들어온 사람은 모두 같은 값을 써야 한다.
+ */
+export function tuneMoves(patch: Partial<Record<MoveId, Partial<MoveDef>>>): void {
+  for (const id of Object.keys(patch) as MoveId[]) Object.assign(MOVES[id] as MoveDef, patch[id]);
+}
+
 /** 투사체를 쏘는 동작 — 판정은 투사체가 한다 */
-export interface ProjectileSpec { speed: number; range: number; radius: number; fanCount: number; fanDeg: number; every: number }
+/** every 가 0 보다 크면 지속하는 동안 그 틱마다 한 번씩 쏘고, 쏠 때마다 turn(도)만큼 돌려 쏜다. pierce 면 맞힌 상대와 상자를 꿰뚫고 나아간다. */
+export interface ProjectileSpec { speed: number; range: number; radius: number; fanCount: number; fanDeg: number; every: number; turn?: number; pierce?: boolean }
 export const PROJECTILE_MOVES: Partial<Record<MoveId, ProjectileSpec>> = {
   gunShot: { speed: 22, range: 14, radius: 0.3, fanCount: 1, fanDeg: 0, every: 0 },
   gunBurst: { speed: 20, range: 5, radius: 0.3, fanCount: 2, fanDeg: 6, every: 0 }, // 두 줄 · 5m — 붙어서 쏘는 무기가 됐다
@@ -198,7 +243,20 @@ export const PROJECTILE_MOVES: Partial<Record<MoveId, ProjectileSpec>> = {
   cn1: { speed: 13, range: 15, radius: 0.55, fanCount: 1, fanDeg: 0, every: 0 },
   cnHeavy: { speed: 12, range: 16, radius: 0.7, fanCount: 1, fanDeg: 0, every: 0 },
   cnBarrage: { speed: 13, range: 13, radius: 0.55, fanCount: 3, fanDeg: 22, every: 0 },
+  pistolShot: { speed: 26, range: 15, radius: 0.24, fanCount: 1, fanDeg: 0, every: 0 },
+  // 필살기: 커다란 것 하나가 꿰뚫고 나아가거나, 서서 쏟아붓는다
+  ultRocket: { speed: 13, range: 15, radius: 1.1, fanCount: 1, fanDeg: 0, every: 0, pierce: true },
+  ultShield: { speed: 9, range: 10, radius: 1.3, fanCount: 1, fanDeg: 0, every: 0, pierce: true },
+  ultChakram: { speed: 12, range: 11, radius: 1.15, fanCount: 1, fanDeg: 0, every: 0, pierce: true },
+  ultSpear: { speed: 22, range: 16, radius: 0.8, fanCount: 1, fanDeg: 0, every: 0, pierce: true },
+  ultPistols: { speed: 20, range: 9, radius: 0.3, fanCount: 8, fanDeg: 315, every: 6, turn: 22.5 },
+  ultCannon: { speed: 14, range: 13, radius: 0.55, fanCount: 3, fanDeg: 24, every: 12 },
 };
+
+/** tuneMoves 와 같다. 탄의 빠르기와 사거리를 그 자리에서 고친다. */
+export function tuneShots(patch: Partial<Record<MoveId, Partial<ProjectileSpec>>>): void {
+  for (const id of Object.keys(patch) as MoveId[]) Object.assign(PROJECTILE_MOVES[id]!, patch[id]);
+}
 
 /** 잡기로 이어지는 동작 — 지속 중 상대가 닿으면 잡는다 */
 export const GRAB_MOVES: Partial<Record<MoveId, true>> = { grab: true, dashGrab: true };
@@ -206,7 +264,19 @@ export const GRAB_MOVES: Partial<Record<MoveId, true>> = { grab: true, dashGrab:
 /** 오브젝트가 주는 피해 — 플레이어 동작이 아니라 아이템 판정에 쓴다 */
 export const CRATE_HIT: MoveDef = def({ id: 'jab', startup: 0, active: 0, recovery: 0, damage: 8, reach: 0, radius: 0, effect: 'launch', launchH: 5, launchV: 6 });
 export const BOMB_HIT: MoveDef = def({ id: 'jab', startup: 0, active: 0, recovery: 0, damage: 20, reach: 0, radius: 0, effect: 'launch', launchH: 6, launchV: 8, guardBreak: true });
+/** 던진 물건에 맞았을 때와 바닥의 불에 닿았을 때. */
+export const TOOL_HIT: MoveDef = def({ id: 'jab', startup: 0, active: 0, recovery: 0, damage: 7, reach: 0, radius: 0, effect: 'hitstun', hitstun: 20, push: 3 });
+export const FIRE_HIT: MoveDef = def({ id: 'jab', startup: 0, active: 0, recovery: 0, damage: 4, reach: 0, radius: 0, effect: 'hitstun', hitstun: 8, push: 2.5, guardBreak: true });
 export const BARREL_HIT: MoveDef = def({ id: 'jab', startup: 0, active: 0, recovery: 0, damage: 25, reach: 0, radius: 0, effect: 'launch', launchH: 7, launchV: 9, guardBreak: true });
+
+/** 공중에서 내리꽂는 동작의 속도(m/s). hang 이면 발동하는 동안 공중에 멈춰 있다가 꽂힌다. bounce 는 맞힌 뒤 튀어 오르는 속도(0 이면 그대로 지나간다). */
+export interface DiveSpec { h: number; v: number; hang: boolean; bounce: number }
+/** 상대가 풀려나기 전에 직업의 공중 공격(rules.ts 의 air)을 세 번째 맞혔을 때부터의 경직(틱). 처음만큼 길면 뛰어 치기만 되풀이해도 상대가 영영 못 움직인다. */
+export const AIR_LOOP_HITSTUN = 14;
+export const DIVES: Partial<Record<MoveId, DiveSpec>> = {
+  divekick: { h: 6, v: 3, hang: false, bounce: 0 },
+  jumpKick: { h: 9, v: 7, hang: true, bounce: 2.4 },
+};
 
 export const totalTicks = (m: MoveDef) => m.startup + m.active + m.recovery;
 /** 다음 타로 넘어가는 시점 — 후딜이 끝나야 한다 (연타 속도는 후딜이 정한다) */
