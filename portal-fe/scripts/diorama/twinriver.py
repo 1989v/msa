@@ -142,7 +142,7 @@ def fan(h,w,girth,fork,n=6,lean=(0.,0.),seed=3,low=.34,high=.95):
     m=c+l*H_*.3; lobes+=[(*m,fork+H_*.62,w*.33,w*.33,H_*.36),(*(m+r.normal(size=2)*w*.05),fork+H_*.80,w*.20,w*.20,H_*.19)]; return dict(stems=st,lobes=lobes)
 def fantree(h=13.,w=13.,girth=.62,fork=1.6,n=6,lean=(0.,0.),seed=3,low=.34,label=None,**k): return zelkova(**fan(h,w,girth,fork,n,lean,seed,low),seed=seed,cell=max(.06,min(.10,girth*.16)),label=[pt('zelkovacrown',w*.2,-w*.2,h*.7)] if label else [],**k)
 def treerow(at,seed=2):
-    """younger zelkovas that stand about: [x, y, z, height, width]. Three forms, each one mesh"""
+    """younger zelkovas that stand about: [x, y, z, height, width, form]. Four forms, each one mesh: 1 turns red in autumn, 2 turns olive and gold; -1 picks one by chance"""
     def make(S,g,fine):
         for v in range(4):
             sort=(0,1,2,0)[v]; A=fan(9.,8.6,.17,1.5,5,(0,0),seed+v,low=.24); r=np.random.default_rng(seed+v); m=M(); N=[];P=[];own=[]
@@ -153,7 +153,7 @@ def treerow(at,seed=2):
                 if P[i]<0 or R[i]>.05 or (kids[i] and (i%2 if fine else i%3)): continue
                 for _ in range(5 if fine else 3): k=r.uniform(.42,.64) if fine else r.uniform(.62,.92); o=unit(N[i]-c0); z=unit(o*.5+r.normal(size=3)*.55+[0,0,.55]); u=unit(np.cross(z,r.normal(size=3))); w=np.cross(z,u)*k*.5; c=N[i]+r.normal(size=3)*[.40,.40,.24]+o*.12; m.add([c-u*k*.5-w,c+u*k*.5-w,c+u*k*.5+w,c-u*k*.5+w],[[0,1,2,3]],[[(2+2*sort,0),(3+2*sort,0),(3+2*sort,1),(2+2*sort,1)]],I['zelkleaf'],float(r.uniform(.05,.95))); n+=1
             S.lib[f'zyoung{v}']=('m',m)
-        r=np.random.default_rng(seed); [S.put(f'zyoung{int(r.integers(4))}',[T((x,y,z),rz=r.uniform(0,6.28),s=(w/8.6,w/8.6,h/9.))]) for i,(x,y,z,h,w) in enumerate(at)]
+        r=np.random.default_rng(seed); [S.put(f'zyoung{int(k) if k>=0 else v}',[T((x,y,z),rz=r.uniform(0,6.28),s=(w/8.6,w/8.6,h/9.))]) for x,y,z,h,w,k in at for v in[int(r.integers(4))]]
     return (*both(make),[])
 # ------------------------------------------------------------------ the ferry and its landing stage
 def ferry(turn=0.,yard=40.,l=11.2,b=2.3,seed=4):
@@ -206,27 +206,28 @@ def landing(l=10.5,w=5.6,turn=0.,gang=((5.25,0,.45),(12.5,3.,1.2)),pole=(1.,-3.3
             t=np.linspace(0,2*np.pi,15); [tubes(q2,np.c_[np.cos(t)*.27,np.full(15,0.),np.sin(t)*.27],np.full(15,.09),7,'blackmetal') or g.merge(q2,W@T((x,-w/2-.52,.28))) for x in(l/2-.5,l/2-1.6) for q2 in[M()]]
     return (*both(make),[])
 # ------------------------------------------------------------------ stones, mound, fences
-def _block(m,r,mat,n=13):
-    """a split field stone in the unit box: flat faces that meet at blunt edges"""
+def _ball(n):
+    """directions spread evenly over a ball, and the triangles between them"""
     from scipy.spatial import ConvexHull
-    c=np.array([(x,y,z) for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*r.uniform(.38,.88,(8,3)); e=r.normal(size=(n,3)); e/=np.abs(e).max(1)[:,None]; V=np.r_[c,e/np.linalg.norm(e,axis=1)[:,None]*r.uniform(.84,1.06,(n,1))]*.52; q=ConvexHull(V); o=V.mean(0); rn=float(r.uniform(.15,.9)); fs={}
-    for f,eq in zip(q.simplices,q.equations): fs.setdefault(tuple(np.round(eq,3)),[]).append(f)
-    for eq,F in fs.items():
-        for f in F: a,b,d=V[f]; f=f if np.cross(b-a,d-a)@np.array(eq[:3])>0 else f[::-1]; m.add(V[f],[[0,1,2]],None,I[mat],rn)
-def boulders(at,mats=('oldgranite','palegranite','limestone'),seed=3,tip=.16):
+    k=np.arange(n)+.5; z=1-2*k/n; a=np.pi*(1+5**.5)*k; V=np.c_[np.cos(a)*np.sqrt(1-z*z),np.sin(a)*np.sqrt(1-z*z),z]; F=ConvexHull(V).simplices; c=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); return V,np.where((c*V[F].mean(1)).sum(1)[:,None]>0,F,F[:,::-1])
+def _block(m,r,mat,n=90):
+    """a weathered field stone in the unit box: a few flat faces that run into one another over worn edges, with knocks out of them"""
+    V,F=_ball(n); k=11; N=np.r_[np.eye(3),-np.eye(3),unit_(r.normal(size=(k,3)))]; h=np.r_[r.uniform(.40,.52,6),r.uniform(.44,.60,k)]; N=unit_(N+r.normal(size=N.shape)*.24); q=np.clip(V@N.T,1e-3,None)/h; R=(q**24).sum(1)**(-1/24); w=sum(np.cos(V@d*f+p)*a for d,f,p,a in zip(unit_(r.normal(size=(5,3))),(4,6,9,13,17),r.uniform(0,6,5),(.022,.020,.016,.011,.008))); P=V*(R*(1+w*1.4))[:,None]; m.add(P,F.tolist(),[P[f][:,[0,2]] for f in F],I[mat],float(r.uniform(.15,.9)),True)
+def unit_(v): return v/np.linalg.norm(v,axis=1)[:,None]
+def boulders(at,mats=('pierstone','ashrock','limestone'),seed=3,tip=.16):
     """blocks of field stone: [x, y, z of the foot, length, depth, height, turn in degrees]"""
     def make(S,g,fine):
         r=np.random.default_rng(seed)
         for i,m in enumerate(mats):
-            for k in range(3): lib(S,f'bld{i}{k}',lambda b:_block(b,np.random.default_rng(seed*7+10*i+k),m,22 if fine else 8))
-        for x,y,z,l,d,h,t in at: S.put(f'bld{r.choice(len(mats),p=[.50,.28,.22])}{r.integers(3)}',[T((x,y,z+h*.34),rz=np.radians(t),rx=r.normal(0,tip),ry=r.normal(0,tip),s=(l,d,h*1.36))])
+            for k in range(3): lib(S,f'bld{i}{k}',lambda b:_block(b,np.random.default_rng(seed*7+10*i+k),m,110 if fine else 30))
+        for x,y,z,l,d,h,t in at: S.put(f'bld{r.choice(len(mats),p=[.45,.25,.30])}{r.integers(3)}',[T((x,y,z+h*.34),rz=np.radians(t),rx=r.normal(0,tip),ry=r.normal(0,tip),s=(l,d,h*1.36))])
     return (*both(make),[])
 def mound(r0=8.,h=.45,soft=1.6,mat='gravel',n=40):
     """low swelling of gravel round the foot of the old trees"""
     def make(S,g,fine):
         a=np.linspace(0,2*np.pi,n+1); R_=np.array([0,.25,.5,.7,.82,.90,.96,1.02]); z=h*(1-np.clip((R_*r0-(r0-soft))/soft,0,1)**2)+.02; z[-1]=-.25; rr=np.random.default_rng(4); wob=1+gaussian_filter1d(rr.normal(size=n),2.,mode='wrap')*.10; wob=np.r_[wob,wob[0]]; P=np.stack([np.c_[np.cos(a)*q*r0*(1+(wob-1)*q),np.sin(a)*q*r0*(1+(wob-1)*q),np.full(n+1,v)] for q,v in zip(R_,z)]); grid(g,P,I[mat],uv=P[...,:2],smooth=True,rnd=.5,flip=True)
     return (*both(make),[])
-def roped(rows,lamps=True,h=.95,every=2.3):
+def roped(rows,lamps=True,h=.95,every=2.3,plate=None):
     """square timber posts with two white ropes between them: rows of [x, y, z]. lamps: a lantern on each post, otherwise a green foot"""
     def make(S,g,fine):
         def post_(b):
@@ -240,6 +241,7 @@ def roped(rows,lamps=True,h=.95,every=2.3):
                 t=np.linspace(0,1,n)[:,None]
                 for z in(h-.10,h-.46): tubes(g,a+(b-a)*t+np.c_[np.zeros((n,2)),z-.20*np.sin(np.pi*t[:,0])],np.full(n,.020 if fine else .026),5 if fine else 3,'edgewhite')
         S.put(nm,X)
+        if plate: q=M(); V,F=_ball(40); V=np.sign(V)*np.abs(V)**.8*[.27,.014,.19]; q.add(V,F.tolist(),None,I['yellow'],.5,True); fine and _lines(q,-.15,.15,-.08,.10,5,-.016,'blackmetal',t=.016); g.merge(q,T(tuple(plate[:3]),rz=np.radians(plate[3])))
     return (*both(make),[])
 # ------------------------------------------------------------------ things that stand about
 def pictureframe(w=3.95,h=2.42,turn=0.,text='두물머리'):
@@ -248,19 +250,19 @@ def pictureframe(w=3.95,h=2.42,turn=0.,text='두물머리'):
     def make(S,g,fine):
         m=M(); t=.20; z0=.95; prof=[(0,-.13),(.05,-.16),(.15,-.16),(t,-.07),(t,.10),(0,.13)]
         for a,b,x,y in(((-w/2,z0),(w/2,z0),(1,0),(0,1)),((w/2,z0),(w/2,z0+h),(0,1),(-1,0)),((w/2,z0+h),(-w/2,z0+h),(-1,0),(0,-1)),((-w/2,z0+h),(-w/2,z0),(0,-1),(1,0))):   # four mitred mouldings
-            x,y,a,b=(np.array(v,float) for v in(x,y,a,b)); A=np.array([[*(a+x*i+y*i)[:1],o,(a+x*i+y*i)[1]] for i,o in prof]); B=np.array([[*(b-x*i+y*i)[:1],o,(b-x*i+y*i)[1]] for i,o in prof]); P=np.stack([np.r_[A,A[:1]],np.r_[B,B[:1]]]); grid(m,P,I['agedwood'],smooth=False,rnd=.45,flip=False)
-        q=M(); _stone(q,np.random.default_rng(8),'buffcrag',19 if fine else 11,11 if fine else 7,cut=10,pow_=22); m.merge(q,T((.0,.02,.44),s=(1.9,.86,1.22))); box(m,(0,0,.0),(2.3,1.1,.10),0,I['oldgranite'],.5)
-        if fine: [hangul(m,c,(i-1.5)*.24,.18,.21,-.42,'blackmetal',.035) for i,c in enumerate(text)]
+            x,y,a,b=(np.array(v,float) for v in(x,y,a,b)); A=np.array([[*(a+x*i+y*i)[:1],o,(a+x*i+y*i)[1]] for i,o in prof]); B=np.array([[*(b-x*i+y*i)[:1],o,(b-x*i+y*i)[1]] for i,o in prof]); P=np.stack([np.r_[A,A[:1]],np.r_[B,B[:1]]]); v_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P[0],axis=0),axis=1))]; grid(m,P,I['agedwood'],uv=np.stack([np.c_[np.full(len(v_),u),v_] for u in(0.,float(np.linalg.norm(b-a)))]),smooth=False,rnd=.45,flip=False)
+        q=M(); _block(q,np.random.default_rng(8),'pierstone',200 if fine else 50); m.merge(q,T((.0,.02,.44),s=(1.9,.86,1.22))); box(m,(0,0,.0),(2.3,1.1,.10),0,I['oldgranite'],.5)
+        if fine: [hangul(m,c,(i-1.5)*.25,.42,.22,-.44,'blackmetal',.035) for i,c in enumerate(text)]
         g.merge(m,T(rz=np.radians(turn)))
     F,N=both(make); a=np.radians(turn); return F,N,[pt('pictureframe',np.cos(a)*1.8,np.sin(a)*1.8,2.)]
 def namepillar(text='두물머리나루터',h=1.85,turn=0.,sign=(-2.4,.3)):
     """tapered granite pillar cut with the name of the old ferry landing, and a glass notice beside it; front -y"""
     from bamboogrove import hangul
     def make(S,g,fine):
-        m=M(); V=[(x*w,y*d,z) for z,w,d in((.14,.40,.27),(h,.235,.19)) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]; m.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],None,I['oldgranite'],.55); box(m,(0,0,.03),(1.10,.82,.26),0,I['oldgranite'],.4)
+        m=M(); V=[(x*w,y*d,z) for z,w,d in((.14,.40,.27),(h,.235,.19)) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]; m.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]],None,I['palestone'],.55); box(m,(0,0,.03),(1.10,.82,.26),0,I['palestone'],.4)
         if fine: n=len(text); [hangul(m,c,0,h-.22-i*(h-.42)/n,.175,-(.19+(.08*(h-.22-i*(h-.42)/n-h)/(.14-h)))-.012,'darkgranite',.028) for i,c in enumerate(text)]
-        x,y=sign; box(m,(x,y,.16),(.74,.10,.34),0,I['blackmetal'],.4); [box(m,(x+s*.34,y,1.05),(.05,.07,1.75),0,I['blackmetal'],.4) for s in(-1,1)]; box(m,(x,y,1.92),(.74,.07,.06),0,I['blackmetal'],.4); box(m,(x,y,1.10),(.63,.02,1.55),0,I['skysteel'],.6)
-        if fine: [box(m,(x-.03*(i%3),y-.018,1.62-.07*i),(.46-.06*(i%3),.006,.022),0,I['cleanwhite'],.6) for i in range(12)]; box(m,(x-.14,y-.018,1.76),(.24,.006,.16),0,I['umber'],.5)
+        x,y=sign; box(m,(x,y,.16),(.74,.10,.34),0,I['blackmetal'],.4); [box(m,(x+s*.34,y,1.05),(.05,.07,1.75),0,I['blackmetal'],.4) for s in(-1,1)]; box(m,(x,y,1.92),(.74,.07,.06),0,I['blackmetal'],.4); box(m,(x,y,.38),(.66,.05,.12),0,I['umber'],.4)
+        if fine: _lines(m,x-.26,x+.26,.95,1.62,11,y,'cleanwhite',t=.016); box(m,(x-.14,y-.018,1.76),(.24,.006,.16),0,I['umber'],.5)
         g.merge(m,T(rz=np.radians(turn)))
     F,N=both(make); return F,N,[pt('ferrystone',0,0,1.5)]
 def ringseat(r0=2.35,r1=2.95,h=.46,gaps=((-64,14),(66,14),(180,12)),mat='rosestone',lean=.0):
@@ -275,12 +277,12 @@ def ringseat(r0=2.35,r1=2.95,h=.46,gaps=((-64,14),(66,14),(180,12)),mat='rosesto
     return (*both(make),[])
 def redwoods(at,tall=19.,seed=12):
     """dawn redwoods with full crowns down to the height of a man: [x, y, z of the ground, height]"""
-    from fishpond import spray,branch
+    from fishpond import branch
     def tree(v,fine):
         m=M(); r=np.random.default_rng(seed+v); z=np.array([-.3,.3,1.1,2.6,6.,10.,14.,tall]); rr=np.array([.44,.34,.27,.235,.18,.12,.07,.012]); C=np.c_[np.sin(z*.2+v)*.06,np.cos(z*.17+v)*.06,z]; branch(m,C,rr,8 if fine else 5,'redwoodbark',.16,v) if fine else [rod(m,p,q,a,'redwoodbark',5) for p,q,a in zip(C[:-1],C[1:],rr)]; n=380 if fine else 170
         for i in range(n):
             t=.09+.91*((i+.5)/n)**.95; h=t*tall*.985; a=i*2.399+r.normal()*.3; l=(4.1*(1-t)**.86+.14)*min(1.,.66+(t-.09)*3.)*r.uniform(.72,1.12); o=np.array([np.cos(a),np.sin(a),0]); up=r.uniform(.18,.52); p=np.array([0,0,h]); e=p+o*l+[0,0,l*up]; fine and rod(m,p,e,.030*(1-t)+.008,'redwoodbark',3)
-            for k in((.28,.42,.55,.68,.80,.92,1.05) if fine else (.42,.62,.82,1.02)): spray(m,p+(e-p)*k+r.normal(size=3)*[.14,.14,.12],o*(1 if r.random()<.6 else .3)+r.normal(size=3)*[.6,.6,.10],(.52 if fine else .84)*r.uniform(.75,1.2)*(1-.40*t),r,'redwoodtwig',.50)
+            for k in((.28,.42,.55,.68,.80,.92,1.05) if fine else (.42,.62,.82,1.02)): q=(.60 if fine else .88)*r.uniform(.75,1.2)*(1-.72*t); z=unit([r.normal()*.5,r.normal()*.5,.8]+o*.45); u=unit(np.cross(z,r.normal(size=3))); w=np.cross(z,u)*q*.5; u=u*q*.5; c=p+(e-p)*k+r.normal(size=3)*[.16,.16,.14]-[0,0,.10*k]; m.add([c-u-w,c+u-w,c+u+w,c-u+w],[[0,1,2,3]],[[(2,0),(3,0),(3,1),(2,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
         return m
     def make(S,g,fine):
         q=np.random.default_rng(seed)
@@ -306,11 +308,11 @@ def lotusbay(beds,z=0.,near=70.,seed=12,kind='lotus',bloom=()):
     import land
     def make(S,g,fine): cuts=[(np.array(q,float),(),0.,z,False) for q in beds]; land.lotus(S,cuts,[(*np.mean(q,0),kind) for q in beds],near if fine else 0.,seed); thin(S,bloom)
     F,N=H.Scene(),H.Scene(); make(F,0,False); make(N,0,True); return F,N,[]
-def blades(S,name,n,h,spread,wide,seed,fall=.20):
+def blades(S,name,n,h,spread,wide,seed,fall=.30):
     """a tuft of bulrush or sedge: long straight leaves from one root, a few of them bent over"""
     r=np.random.default_rng(seed); m=M()
     for i in range(n):
-        a=r.uniform(0,2*np.pi); d=np.array([np.cos(a),np.sin(a),0]); p=d*spread*r.random()**.5; k=h*r.uniform(.62,1.06); o=d*k*fall*r.uniform(.3,1.5); b=r.random()<.16; t=np.array([0,.55,1.]); C=p+t[:,None]*[0,0,k]*(1-.35*b*t[:,None]**2)+o*(t[:,None]**2)*(2.4 if b else 1.); w=unit(np.cross([0,0,1.],d)+r.normal(size=3)*[.9,.9,0]); q=wide*np.array([.8,1.,.12])[:,None]*w/2
+        a=r.uniform(0,2*np.pi); d=np.array([np.cos(a),np.sin(a),0]); p=d*spread*r.random()**.5; k=h*r.uniform(.62,1.06); o=d*k*fall*r.uniform(.3,1.5); b=r.random()<.28; t=np.array([0,.55,1.]); C=p+t[:,None]*[0,0,k]*(1-.35*b*t[:,None]**2)+o*(t[:,None]**2)*(2.4 if b else 1.); w=unit(np.cross([0,0,1.],d)+r.normal(size=3)*[.9,.9,0]); q=wide*np.array([.8,1.,.12])[:,None]*w/2
         m.add(np.r_[C-q,C+q],[[0,1,4,3],[1,2,5,4]],[[(0,3.65),(.55,3.65),(.55,4.55),(0,4.55)],[(.55,3.65),(1,3.65),(1,4.55),(.55,4.55)]],I['reedleaf'],float(r.uniform(.05,.95)))
     S.lib[name]=('m',m)
 def rushes(beds=(),tufts=(),seed=4,each=.34,h=(.80,1.12)):
@@ -342,10 +344,38 @@ def islet(r0=(27.,13.),seed=3,bare=9):
             for f in(.5,.62,.74,.86): t=r.uniform(0,6.28); p=C[1]+(C[2]-C[1])*(f-.5)*2; l=h*.20*(1.2-f); tubes(g,np.array([p,p+[np.cos(t)*l,np.sin(t)*l,l*1.1]]),np.array([.09,.03]),3,'bogwood')
     return (*both(make),[])
 def shrubs(at,seed=3):
-    """low evergreen bushes: [x, y, z, radius]"""
-    from cheongnam import shrub
+    """loose evergreen bushes: [x, y, z, radius]"""
     def make(S,g,fine):
-        r=np.random.default_rng(seed); lib(S,'lowshrub_',lambda b:shrub(b,(0,0,.12),.34,not fine,np.random.default_rng(seed+1))); S.put('lowshrub_',[T((x,y,z),rz=r.uniform(0,6.28),s=(k/.34*r.uniform(.9,1.3),k/.34,k/.34*r.uniform(.8,1.05))) for x,y,z,k in at])
+        r=np.random.default_rng(seed)
+        for v in range(3):
+            m=M(); L=[(*(r.normal(size=2)*.34),r.uniform(.30,.55),r.uniform(.42,.66)) for _ in range(6)]
+            for i in range(230 if fine else 60):
+                x,y,z,q=L[i%6]; d=unit(r.normal(size=3)+[0,0,.35]); k=r.uniform(.20,.32) if fine else r.uniform(.40,.58); p=np.array([x,y,z])+d*q*r.uniform(.72,1.05); p[2]=max(p[2],.05); n=unit(d+r.normal(size=3)*.55); u=unit(np.cross(n,r.normal(size=3))); w=np.cross(n,u)*k*.5; u=u*k*.5; m.add([p-u-w,p+u-w,p+u+w,p-u+w],[[0,1,2,3]],[[(8,0),(9,0),(9,1),(8,1)]],I['zelkleaf'],float(r.uniform(.05,.95)))
+            S.lib[f'lowbush{v}']=('m',m)
+        for i,(x,y,z,k) in enumerate(at): S.put(f'lowbush{i%3}',[T((x,y,z),rz=r.uniform(0,6.28),s=(k*r.uniform(.9,1.2),k,k*r.uniform(.72,.95)))])
+    return (*both(make),[])
+def _lines(m,x0,x1,z0,z1,n,y,mat,T_=None,seed=1,t=.030):
+    """rows of small writing, as bars of uneven length"""
+    r=np.random.default_rng(seed)
+    for i in range(n): l=(x1-x0)*(r.uniform(.72,1.) if i<n-1 else .45); box(m,(x0+l/2,y,z1+(z0-z1)*i/max(1,n-1)),(l,.006,t),0,I[mat],.5,**({} if T_ is None else dict(T=T_)))
+def paintstone(turn=0.,w=3.0,h=1.45,d=.62):
+    """pale granite slab with worn edges that carries a bronze relief of an old painting of this river; front -y before `turn`"""
+    def make(S,g,fine):
+        m=M(); q=M(); _block(q,np.random.default_rng(21),'palestone',260 if fine else 60); V=np.concatenate(q.v); V=np.sign(V)*np.abs(V*2)**.55*.5; q.v=[V]; m.merge(q,T((0,0,h*.44),s=(w,d,h*1.16))); f=-d/2-.005
+        box(m,(.58,f,h*.50),(1.20,.05,.82),0,I['umber'],.5); fine and _lines(m,-1.22,-.18,h*.30,h*.72,9,f+.004,'darkgranite',t=.018); g.merge(m,T(rz=np.radians(turn)))
+    return (*both(make),[])
+def plaques(at):
+    """black granite notices that lean back on a pale foot: [x, y, z, turn]"""
+    def make(S,g,fine):
+        def one(b):
+            box(b,(0,0,.05),(.86,.52,.10),0,I['palestone'],.5); K=T((0,-.02,.22),rx=np.radians(-58)); box(b,(0,0,0),(.76,.09,.46),0,I['blackstone'],.4,T=K); fine and (_lines(b,-.16,.20,.15,.15,1,-.049,'cleanwhite',K,t=.035),_lines(b,-.31,.31,-.16,.08,6,-.049,'cleanwhite',K,t=.014))
+        lib(S,'plaque_',one); S.put('plaque_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at])
+    return (*both(make),[])
+def lantern(h=1.34):
+    """end pier of the tiled wall with a stone lantern on it, a round lamp on its roof"""
+    def make(S,g,fine):
+        n=10 if fine else 6; box(g,(0,0,h/2-.1),(.78,.78,h+.2),0,I['ashrock'],.5); box(g,(0,0,h+.05),(.90,.90,.10),0,I['palestone'],.4); ring=lambda z0,r0,z1,r1,k=n,mat='ashrock':grid(g,np.stack([np.c_[np.cos(a_)*q,np.sin(a_)*q,np.full(k+1,z)] for z,q in((z0,r0),(z1,r1)) for a_ in[np.arange(k+1)/k*2*np.pi+np.pi/k]]),I[mat],smooth=False,rnd=.5,flip=False)
+        ring(h+.10,.20,h+.34,.17); ring(h+.34,.17,h+.44,.30); [box(g,(np.cos(t)*.20,np.sin(t)*.20,h+.62),(.10,.10,.36),float(t),I['ashrock'],.5) for t in np.arange(4)*np.pi/2+np.pi/4]; ring(h+.80,.28,h+.86,.46,6); ring(h+.86,.46,h+1.06,.16,6); ring(h+1.06,.10,h+1.16,.08); V,F=_ball(60 if fine else 20); g.add(V*.155+[0,0,h+1.30],F.tolist(),None,I['edgewhite'],.7,True)
     return (*both(make),[])
 def tilewall(line,h=1.0,t=.38):
     """earthen wall with courses of old tiles in it, under a tiled coping"""
@@ -357,4 +387,4 @@ def seats(at):
         def b_(b): [box(b,(0,-.20+.10*i,.43),(1.7,.085,.045),0,I['brownrail'],.3+.1*i) for i in range(5)]; [box(b,(0,.29+.03*i,.60+.13*i),(1.7,.035,.10),0,I['brownrail'],.4+.1*i) for i in range(3)]; [box(b,(x,0,.20),(.07,.46,.42),0,I['brownrail'],.3) for x in(-.7,.7)]; [box(b,(x,.30,.62),(.07,.05,.55),0,I['brownrail'],.3) for x in(-.7,.7)]
         lib(S,'bench_',b_); S.put('bench_',[T((x,y,z),rz=np.radians(a)) for x,y,z,a in at])
     return (*both(make),[])
-MAKE=dict(willowislet=islet,lowshrubs=shrubs,dawnredwoods=redwoods,greatzelkova=greattree,fantree=fantree,treerow=treerow,sailferry=ferry,ferrylanding=landing,fieldblocks=boulders,gravelmound=mound,ropedpath=roped,pictureframe=pictureframe,namepillar=namepillar,ringseat=ringseat,deadsnag=snag,lotusbay=lotusbay,rushes=rushes,tilewall=tilewall,woodseats=seats)
+MAKE=dict(paintstone=paintstone,blackplaques=plaques,walllantern=lantern,willowislet=islet,lowshrubs=shrubs,dawnredwoods=redwoods,greatzelkova=greattree,fantree=fantree,treerow=treerow,sailferry=ferry,ferrylanding=landing,fieldblocks=boulders,gravelmound=mound,ropedpath=roped,pictureframe=pictureframe,namepillar=namepillar,ringseat=ringseat,deadsnag=snag,lotusbay=lotusbay,rushes=rushes,tilewall=tilewall,woodseats=seats)

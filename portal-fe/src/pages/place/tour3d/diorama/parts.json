@@ -435,5 +435,10 @@
   "skyarm": ["유리 전망길", "", "Glass Walkway", "바닥이 유리인 길 세 개가 강 위로 뻗어 있습니다.", "Three walks with glass floors reach out over the river."],
   "spiralramp": ["나선 경사로", "螺旋傾斜路", "Spiral Ramp", "나무를 깐 길이 골조 안쪽을 돌며 꼭대기 전망대까지 올라갑니다.", "A timber path winds up inside the frame to the deck at the top."],
   "eggribs": ["달걀 모양 골조", "", "Egg-shaped Frame", "흰 강관이 전망대를 둘러싸고 꼭대기에서 한 점으로 모입니다.", "White steel tubes wrap the lookout and meet at a single point above it."],
-  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."]
+  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."],
+  "zelkovabark": ["느티나무 줄기", "", "Zelkova Trunk", "여러 줄기가 밑동에서 갈라져 자랍니다. 보호수 안내판에는 나이 400년, 높이 26 m로 적혀 있습니다.", "Several stems rise from one base. The notice on the rope gives an age of 400 years and a height of 26 m."],
+  "zelkovacrown": ["느티나무 잎", "", "Zelkova Crown", "여름에는 짙은 초록이고 가을에는 주황과 갈색으로 물듭니다.", "Deep green in summer, turning orange and brown in autumn."],
+  "ferrysail": ["황포돛", "黃布帆", "Hemp Sail", "누런 천에 가로 활대를 여러 개 대어 펼친 돛입니다.", "A sail of tawny cloth held open by a ladder of battens."],
+  "pictureframe": ["액자 포토존", "", "Picture Frame", "나무로 짠 큰 액자입니다. 액자 안에 강과 느티나무가 들어옵니다.", "A large timber frame. The river and the old zelkova fall inside it."],
+  "ferrystone": ["나루터 표지석", "", "Ferry Landing Stone", "‘두물머리나루터’라고 새긴 화강암 기둥입니다.", "A granite post carved with the name of the old Dumulmeori ferry landing."]
 }
