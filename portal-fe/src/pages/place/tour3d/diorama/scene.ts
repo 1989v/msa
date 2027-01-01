@@ -49,7 +49,7 @@ export const toView = (p: readonly [number, number, number]) => new THREE.Vector
 
 const image = async (url: string, signal?: AbortSignal) => {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Diorama image unavailable: ${response.status}`);
+  if (!response.ok) throw new Error(`Diorama image unavailable: ${response.status}`, { cause: response.status });
   return createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 };
 

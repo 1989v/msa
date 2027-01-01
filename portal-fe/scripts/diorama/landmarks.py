@@ -332,9 +332,6 @@ def field(ring,cell,f,mat,bottom=0.,rnd=.3,under=None):
         a=[ix[j,i],ix[j,i+1],ix[j+1,i+1],ix[j+1,i]]
         if min(a)>=0: F.append(a)
     g.add(V,F,None,I[mat],rnd,True); return g
-def ddp(ring,h=29.):
-    """one continuous aluminium skin: rounded edges, a slow swell along the length"""
-    S=H.Scene(); q=np.asarray(ring); L=np.abs(q).max(); f=lambda t,X,Y,D:h*(.46+.30*np.sin(X/L*2.3+.6)*np.cos(Y/L*1.7-.3)+.30*np.clip(t*1.3,0,1))*(1-(1-np.clip(D/15,0,1))**2.4)**.5+.4; S.m['skin']=field(q,2.4,f,'panel',rnd=.62); return S,None,[pt('alu',*(q[np.argmin(q[:,1])]*[.92,.9]),6)]
 def lens(ring,h,mat='facade_glass',ribs=True):
     S=H.Scene(); q=np.asarray(ring); g=S.g('b'); prism(g,q*1.06,-1.5,1.2,'concrete','slab'); f=lambda t,X,Y,D:1.2+h*(1-(1-np.clip(t*1.15,0,1))**2.2)**.5; b=field(q,1.6,f,'pane',1.2); S.m['skin']=b
     if ribs:
@@ -655,7 +652,7 @@ def hanbit():
     S=H.Scene(); g=S.g('b'); lathe(g,[(10.5,-1),(10.5,.7)],40,I['granite'],smooth=False); lathe(g,[(8.2,.6),(6.6,5.2),(5.1,11.),(4.2,18),(3.7,26),(3.6,33.5)],28,I['ashlar'],cap=False); lathe(g,[(3.6,33.2),(6.4,35.6),(9.0,36.8)],36,I['white'],cap=False); lathe(g,[(9.0,36.8),(9.5,38.),(9.5,40.6)],36,I['glass'],cap=False,smooth=False); lathe(g,[(9.8,40.5),(9.9,41.2),(8.2,42.6),(5.2,43.8),(3.5,44.6)],36,I['white'],cap=False); lathe(g,[(3.4,44.4),(2.9,56),(2.0,70),(1.0,83),(.18,93)],24,I['metal'],cap=False)
     for i in range(12): a=i*np.pi/6; c,s=np.cos(a),np.sin(a); bar(g,(c*9.55,s*9.55,36.9),(c*9.55,s*9.55,40.6),.09,'white',4); bar(g,(c*3.45,s*3.45,45),(c*2.05,s*2.05,69.5),.10,'white',4)
     [lathe(g,[(r+.12,z-.25),(r+.12,z+.25)],24,I['white'],smooth=False) for r,z in((2.94,55),(2.45,63),(1.9,71),(1.4,78))]; [window(g,T(rz=a),0,-7.2,.7,2.2,3.4,'glass','granite','arch',.5) for a in(0,np.pi/2,np.pi,-np.pi/2)]; return S,None,[]
-RINGS=('ddp','lens','ring_wall','mass','gallery','villa','mansion','tube','rotunda')
+RINGS=('lens','ring_wall','mass','gallery','villa','mansion','tube','rotunda')
 def waysign(boards=((1.75,.16),(1.35,-.5)),h=2.2,seed=1):
     """post with blank fish-shaped wooden boards that point the way, as in the painted villages on the hills. boards: (height, turn)"""
     S=H.Scene(); g=S.g('sign'); r=np.random.default_rng(seed); box(g,(0,0,h/2-.2),(.11,.11,h+.4),0,I['timber']); box(g,(0,0,h+.03),(.17,.17,.06),0,I['timber'])
@@ -881,6 +878,16 @@ more('chinatown'); more('chinastreet'); more('chinahill'); more('chinamuseum')
 more('cheonggye'); more('cheongtower')
 more('bigbuddha'); more('sorakpark')
 more('gardenhouse')
+more('ddp')
+more('ddpground')
+more('ddppark')
+more('ddpgardens')
+more('lottetower')
+more('lottemall')
+more('lotteground')
+more('lottecity')
+more('cityroads')
+more('ddpcity')
 more('seastacks')
 more('gwangjang')
 more('bangpoquay')
