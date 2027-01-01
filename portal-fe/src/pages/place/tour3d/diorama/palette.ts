@@ -20,6 +20,7 @@ export const KIND: Record<string, number> = {
   deepglass: 26, crownglass: 26, resortpool: 25, frostglass: 26, farsand: 5,
   tealpaint: 24, goldpaint: 24, verdigris: 24, ochrebronze: 24, brownbronze: 11, unitpurple: 24, unitrose: 24, olivedrab: 24,
   burntbrick: 17, iceglass: 26, paleaqua: 24, leafred: 24, discream: 24, slateviolet: 24, rosecloth: 24, indigocloth: 24, ringorange: 24, facade_blue: 21, facade_tan: 21, facade_white: 21, azureglass: 26, precast: 24, goldsand: 5, wetsand: 5, skycloth: 24, stormglass: 26, blushpaint: 24, breaker: 24, tidestone: 27, bayglass: 26, buffcrag: 27, boardcast: 24, weathersteel: 24, millsteel: 24, wetashlar: 24, shadenet: 24, mintglass: 26, terracotta: 24, rosepanel: 24, roofpaint: 24, tarpblue: 24,
+  weldtuff: 27,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
 export const VARIANT: Record<string, number> = {
@@ -45,4 +46,6 @@ export const COLOUR: Record<string, [number, number, number]> = {
   tealpaint: [72, 138, 124], goldpaint: [172, 138, 70], verdigris: [64, 80, 69], ochrebronze: [162, 118, 48], brownbronze: [70, 60, 48], unitpurple: [70, 50, 112], unitrose: [122, 40, 70], olivedrab: [74, 76, 52],
   breaker: [232, 238, 239], tidestone: [92, 84, 76], bayglass: [19, 35, 54], buffcrag: [131, 125, 112], brownrail: [78, 60, 48], boardcast: [158, 153, 142], weathersteel: [86, 50, 42], millsteel: [60, 62, 68], wetashlar: [96, 84, 72], shadenet: [104, 138, 92], mintglass: [148, 192, 184], terracotta: [134, 96, 84], rosepanel: [150, 134, 128], roofpaint: [84, 120, 80], tarpblue: [14, 42, 132], newpine: [196, 150, 98], maplesprig: [72, 92, 42], sunpine: [112, 124, 84], fairface: [176, 173, 166],
   blushpaint: [226, 208, 210], precast: [198, 178, 164], skycloth: [92, 146, 176], stormglass: [46, 78, 100], goldsand: [166, 145, 118], wetsand: [140, 118, 93], burntbrick: [150, 92, 62], iceglass: [150, 176, 188], paleaqua: [186, 210, 216], leafred: [156, 74, 82], discream: [200, 188, 148], slateviolet: [92, 88, 122], rosecloth: [222, 150, 152], indigocloth: [70, 66, 128], ringorange: [226, 112, 44], facade_blue: [28, 62, 106], facade_tan: [168, 122, 78], facade_white: [232, 232, 228], azureglass: [44, 98, 146], oxidesteel: [86, 33, 42], umberbrick: [80, 73, 67], coatedglass: [46, 62, 66], trampaint: [96, 128, 138],
+  weldtuff: 19,
+  weldtuff: [140, 135, 126],
 };

@@ -75,7 +75,7 @@ PINS+=[[*p,z] for p,z in edge.items()]; print('pins',len(PINS),'rim',len(edge));
 def ground(q,c,m=3.):
     q=A_(q); a,Z=hz.drawn; i0,j0=np.clip(np.floor((q.min(0)-m+R_)/cell).astype(int),0,len(a)-2); i1,j1=np.clip(np.floor((q.max(0)+m+R_)/cell).astype(int)+1,1,len(a)-1); return [round(float(a[i0]-c[0]),2),round(float(a[j0]-c[1]),2),round(float(cell),4),np.round(Z[i0:i1+1,j0:j1+1],2).tolist()]
 works=[]; KEEP=dict(station=34,choyang=24,aqua=1,museum=23,toilet=14,cafe=17,hillshop=22,wheel=30,ship=17,turtle=12,stone=8)
-def W(id,name,make,p,turn=-90,z=None,**k): works.append({a:b for a,b in dict(id='sc-'+id,name=name,make=make,at=[round(float(v),2) for v in p],turn=round(float(turn),1),clear=False,keep=KEEP.get(id,1),z=z if z is None else round(float(z),2),**k).items() if b is not None})
+def W(id,name,make,p,turn=-90,z=None,**k): works.append({a:b for a,b in dict(id='scc-'+id,name=name,make=make,at=[round(float(v),2) for v in p],turn=round(float(turn),1),clear=False,keep=KEEP.get(id,1),z=z if z is None else round(float(z),2),**k).items() if b is not None})
 cen=lambda q:np.round((A_(q)[:,:2].min(0)+A_(q)[:,:2].max(0))/2); rad=lambda q,c,m=4:float(np.ceil(np.hypot(*(A_(q)[:,:2]-c).T).max()+m)); rel=lambda q,c:[[round(float(p[0]-c[0]),2),round(float(p[1]-c[1]),2),*[round(float(v),2) for v in p[2:]]] for p in A_(q)]
 def group(id,make,A,key='at',r=None,**k): c=cen([q[:2] for q in A]); W(id,'',make,c,z=0.,r=r or rad([q[:2] for q in A],c),args={key:[[round(float(q[0]-c[0]),2),round(float(q[1]-c[1]),2),*(round(v,2) if isinstance(v,float) else v for v in q[2:])] for q in A],**k})
 # ---------------------------------------------------------------- lift
