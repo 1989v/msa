@@ -435,5 +435,6 @@
   "skyarm": ["유리 전망길", "", "Glass Walkway", "바닥이 유리인 길 세 개가 강 위로 뻗어 있습니다.", "Three walks with glass floors reach out over the river."],
   "spiralramp": ["나선 경사로", "螺旋傾斜路", "Spiral Ramp", "나무를 깐 길이 골조 안쪽을 돌며 꼭대기 전망대까지 올라갑니다.", "A timber path winds up inside the frame to the deck at the top."],
   "eggribs": ["달걀 모양 골조", "", "Egg-shaped Frame", "흰 강관이 전망대를 둘러싸고 꼭대기에서 한 점으로 모입니다.", "White steel tubes wrap the lookout and meet at a single point above it."],
-  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."]
+  "bowtruss": ["활 모양 트러스", "", "Bow Truss", "남한강을 건너는 철도 다리입니다. 위로 휜 트러스와 아래로 휜 트러스가 번갈아 이어집니다.", "A railway bridge over the Namhan River. Trusses that bow up and trusses that hang down follow one another."],
+  "mudae": ["수상무대섬", "水上舞臺", "Floating Stage", "호수 위에 떠 있는 공연장입니다. 세모난 유리판을 이어 붙인 지붕이 무대와 객석을 덮습니다.", "A concert stage on the lake. A shell of three-cornered panes of glass covers the stage and its seats."]
 }

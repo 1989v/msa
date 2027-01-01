@@ -20,7 +20,7 @@ MATS+=['blushpaint']
 MATS+=['breaker','tidestone','bayglass']
 MATS+=['buffcrag']
 MATS+=['brownrail']
-MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe','pebbleglass','pebbledark','frostpanel','lakedeck','azurecloth','bookglass','innerglass','umberboard','hothouse','hothousefar','hotroof','hotvent','inkmetal','tawnymetal','parkblock','guideblock']
+MATS+=['greydeck','skysteel','ruststeel','redwoodspray','chipfloor','clearpane','polishsteel','satinsteel','wineglass','palegranite','wineframe','pebbleglass','pebbledark','frostpanel','lakedeck','azurecloth','bookglass','innerglass','umberboard','hothouse','hothousefar','hotroof','hotvent','inkmetal','tawnymetal','parkblock','guideblock','rubberblue','rubbernavy','tanpave']
 MATS+=['oxidesteel','umberbrick','trampaint','coatedglass']
 MATS+=['bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom']
 MATS+=['shipred']
@@ -30,6 +30,7 @@ MATS+=['shadenet','mintglass','terracotta','rosepanel','roofpaint','tarpblue','n
 MATS+=['reedcard','reedleaf','reedtop','reededge','tidemud','siltwater','glasswort','paddy']
 MATS+=['longgranite','duskglass','tilev','tilecv','courtpave','shadegranite']
 MATS+=['ringbronze','shellwhite','shellcream','hallpanel','drumgrey','netmembrane','roofmoss','ashpaver','ashstone','ashrock','conestone','hullskin','darkpaver']   # expo ground: dull bronze lattice, lilac white roof skin, cream skylight skin
+MATS+=['bamboosun','bambooshade','gatepaint','freshpine','hilllitter','hillpath']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
