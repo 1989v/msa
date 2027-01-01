@@ -152,10 +152,12 @@ def chips(q,size,seed,deep,tall=1.35,out=True):
 def ringed(rows,a,p=2.9):
     """cross sections of a rock: rows of height and the reach towards +u, -u, +v, -v; rounded rectangles in between"""
     z,e,w,n,s=A_(rows).T; c,t=np.cos(a),np.sin(a); R=lambda k:(np.abs(c)**k+np.abs(t)**k)**(-1/k); d=R(p); u,v=c*d,t*d; cu,cv=((e-w)/2)[:,None],((n-s)/2)[:,None]; hu,hv=((e+w)/2)[:,None],((n+s)/2)[:,None]; return cu+hu*u[None],cv+hv*v[None],z
-def crag_(g,rows,turn,at,cell,mat,chip,tone,fresh,p=2.9,top=True,seed=3,count=20000):
-    """a rock from its cross sections, its face broken into facets. chip: [size, depth] pairs; tone and fresh: what the shader is told at each point"""
+def crag_(g,rows,turn,at,cell,mat,chip,tone,fresh,p=2.9,top=True,seed=3,count=20000,tall=1.,cleft=()):
+    """a rock from its cross sections, its face broken into facets. chip: [size, depth] pairs; tone and fresh: what the shader is told at each point. tall: how far the pieces are drawn out upwards. cleft: [spacing, half width, depth] of the upright cracks"""
     rows=A_(rows); zz=np.arange(rows[0,0],rows[-1,0]+.01,cell); R=np.c_[zz,[np.interp(zz,rows[:,0],rows[:,j]) for j in(1,2,3,4)][0],[np.interp(zz,rows[:,0],rows[:,j]) for j in(1,2,3,4)][1],[np.interp(zz,rows[:,0],rows[:,j]) for j in(1,2,3,4)][2],[np.interp(zz,rows[:,0],rows[:,j]) for j in(1,2,3,4)][3]]
-    L=(rows[:,1]+rows[:,2]).max()+(rows[:,3]+rows[:,4]).max(); m=int(L*1.75/cell); a=np.linspace(0,2*np.pi,m+1); u,v,_=ringed(R,a,p); Z=np.broadcast_to(zz[:,None],u.shape); P=np.stack([u,v,Z],2); du=np.gradient(P,axis=1); dz=np.gradient(P,axis=0); N=np.cross(du,dz); N/=np.linalg.norm(N,axis=2)[...,None]+1e-9; q=P.reshape(-1,3); d=sum(chips(q,s_,seed+i*7,k,out=i!=1) for i,(s_,k) in enumerate(chip)).reshape(u.shape)*np.clip(1+Z/1.5,.35,1); d[:,-1]=d[:,0]; P=P+N*d[...,None]
+    L=(rows[:,1]+rows[:,2]).max()+(rows[:,3]+rows[:,4]).max(); m=int(L*1.75/cell); a=np.linspace(0,2*np.pi,m+1); u,v,_=ringed(R,a,p); Z=np.broadcast_to(zz[:,None],u.shape); P=np.stack([u,v,Z],2); du=np.gradient(P,axis=1); dz=np.gradient(P,axis=0); N=np.cross(du,dz); N/=np.linalg.norm(N,axis=2)[...,None]+1e-9; q=P.reshape(-1,3)*[1,1,1/tall]; d=sum(chips(q,s_,seed+i*7,k,out=i!=1) for i,(s_,k) in enumerate(chip)).reshape(u.shape)
+    for i,(s_,h,k) in enumerate(cleft): d=d-k*np.clip(1-np.abs(wave(u+.10*Z,v-.16*Z,s_,i%len(_W)))/h,0,1)*(.45+.55*(wave(u+.3*Z,v+.2*Z,s_*2.2,(i+1)%len(_W))>-.25))
+    d=d*np.clip(1+Z/1.5,.35,1); d[:,-1]=d[:,0]; P=P+N*d[...,None]
     if top: c=P[-1,:-1].mean(0)+[0,0,.35]; P=np.concatenate([P,(P[-1]*.5+c*.5)[None]+[0,0,.1],np.broadcast_to(c,(1,m+1,3))+np.stack([np.cos(a),np.sin(a),0*a],1)[None]*.02])
     t=np.radians(turn); c,s=np.cos(t),np.sin(t); out=lambda P:np.stack([at[0]+P[...,0]*c-P[...,1]*s,at[1]+P[...,0]*s+P[...,1]*c,at[2]+P[...,2]],-1); W=out(P)
     def uv(v): q=v-A_(at); q=np.stack([q[:,0]*c+q[:,1]*s,-q[:,0]*s+q[:,1]*c,q[:,2]],1); return np.c_[tone(q),fresh(q)]
@@ -197,8 +199,8 @@ def crowns(S,fine,n=4):
         for (x,y,z),w in L: mound(m,(x,y,z),(w*1.06,w*1.06,w*.66),29 if fine else 9,.106 if fine else .25,'seapine',r,.10,-.25)
         for _ in range(90 if fine else 16):   # the dark inside
             a,e=r.uniform(0,6.283),np.sqrt(r.random())*.74; needle(m,A_([np.cos(a)*e,np.sin(a)*e,r.uniform(-.42,.18)*(1-.5*e)]),A_([np.cos(a)*.4,np.sin(a)*.4,-.1]),.11 if fine else .22,r,A_([.05,.05,.04]),'pineshade')
-        for i in range(4 if fine else 2): a=i*1.7+v; rod(m,(0,0,-1.),(np.cos(a)*.42,np.sin(a)*.42,.06),.030,'bark',5 if fine else 3)
-        rod(m,(0,0,-1.5),(0,0,-.55),.045,'bark',6 if fine else 3); S.lib[f'hd{v}']=('m',m)
+        for i in range(4 if fine else 2): a=i*1.7+v; rod(m,(0,0,-1.),(np.cos(a)*.42,np.sin(a)*.42,.06),.030,'woodfloor',5 if fine else 3)
+        rod(m,(0,0,-1.5),(0,0,-.55),.045,'woodfloor',6 if fine else 3); S.lib[f'hd{v}']=('m',m)
 def cliffpine(S,fine,name,v,seed=2):
     """a pine bent by the wind: the trunk leaves the rock sideways along +x, flat plates of needles sit one above another at the ends of its limbs. The size given to a copy is the reach of the tree in metres"""
     from sights import branch
@@ -222,11 +224,11 @@ def halmi(part=0,at=None):
     """the small rock: ochre stone broken into blocks, black and worn where the tide reaches it, pines on its seaward shoulder and a fan of fallen stones on its north side. part: 0 the rock, 1 the fan and all that grows on it, a file of its own"""
     out=[]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); tone=lambda P:np.clip(.16+.5*np.exp(-((P[...,0]+6)/5.)**2-((P[...,2]-6)/4.)**2)*(P[...,1]>0),0,1); fresh=lambda P:np.clip(1.35*np.exp(-((P[...,0]-3.5+.55*(P[...,2]-14))/2.8)**2)*(P[...,1]>-1.5)*np.clip((P[...,2]-5)/3,0,1)*np.clip((17.5-P[...,2])/3,0,1)+.06,0,1)
-        P,W=crag_(g,SMALL,SAX,SAT,.20 if fine else .5,'stackrock',[(5.0,.62),(2.3,.85)]+([(1.05,.85)] if fine else []),tone,fresh,p=3.1,seed=11,count=30000 if fine else 5000)
+        S=H.Scene(); g=S.g('b'); tone=lambda P:2+np.clip(.10+.5*np.exp(-((P[...,0]+6)/5.)**2-((P[...,2]-6)/4.)**2)*(P[...,1]>0),0,1); fresh=lambda P:np.clip(1.35*np.exp(-((P[...,0]-3.5+.55*(P[...,2]-14))/2.8)**2)*(P[...,1]>-1.5)*np.clip((P[...,2]-5)/3,0,1)*np.clip((17.5-P[...,2])/3,0,1)+.06,0,1)
+        P,W=crag_(g,SMALL,SAX,SAT,.20 if fine else .5,'stackrock',[(3.8,.70),(1.8,.95)]+([(.9,.80)] if fine else []),tone,fresh,p=3.1,seed=11,count=30000 if fine else 5000,tall=1.75,cleft=[(3.4,.13,.95)]+([(1.5,.15,.34)] if fine else []))
         t=np.radians(SAX); ex,ey=A_([np.cos(t),np.sin(t),0]),A_([-np.sin(t),np.cos(t),0]); o=A_(SAT); r=np.random.default_rng(5)
         # the boulder that sits on the ridge towards the sea
-        for c,s_,k in((o+ex*-5.6+ey*.4+[0,0,14.9],(2.3,1.9,2.9),1),(o+ex*-3.3+ey*.6+[0,0,15.2],(1.7,1.6,1.5),4)): V,f=block(np.random.default_rng(k),1.,(1.,.9,.9)); g.add(V*A_(s_)+c,f,[np.array([[.2,.2]]*3)]*len(f),I['stackrock'],0.)
+        for c,s_,k in((o+ex*-5.6+ey*.4+[0,0,14.9],(2.3,1.9,2.9),1),(o+ex*-3.3+ey*.6+[0,0,15.2],(1.7,1.6,1.5),4)): V,f=block(np.random.default_rng(k),1.,(1.,.9,.9)); g.add(V*A_(s_)+c,f,[np.array([[2.2,.2]]*3)]*len(f),I['stackrock'],0.)
         if part==0: out.append(S); continue
         S=H.Scene(); g=S.g('b')
         # stones that came down on the north side lie in a fan
@@ -241,19 +243,17 @@ def halmi(part=0,at=None):
         for v,t_ in enumerate(L): S.put(f'fall{v}',t_)
         for v in range(4): cliffpine(S,fine,f'cp{v}',v)
         X=[[] for _ in range(4)]
-        for v,z,side,out_,len_ in((1,18.4,-60,-75,4.4),(3,18.6,30,45,3.2),(0,16.6,-80,-95,5.0),(2,14.2,-78,-98,4.8),(0,17.4,-130,-120,4.8),(0,15.6,-112,-108,4.6),(2,10.8,-90,-96,4.2),(3,14.6,-35,-50,3.6),(0,8.8,172,178,6.4),(3,14.9,150,120,3.4),(3,12.6,140,120,2.8)):
-            p=onrock(W,P,z,side); X[v].append(T(tuple(p-[0,0,.1]),rz=np.radians(out_+SAX),s=(len_,len_,len_)))
+        for v,z,side,out_,len_,dip in((1,18.7,35,48,3.0,0.),(3,17.2,-98,-104,3.4,.12),(2,12.9,-106,-112,3.4,.25),(3,16.2,64,70,2.7,.1),(1,13.4,72,74,3.0,.05),(0,8.8,172,178,6.4,0.),(3,14.9,150,120,3.4,0.),(3,12.6,140,120,2.8,0.)):
+            p=onrock(W,P,z,side); X[v].append(T(tuple(p-[0,0,.1]),rz=np.radians(out_+SAX),ry=dip,s=(len_,len_,len_)))
         for v,t_ in enumerate(X): t_ and S.put(f'cp{v}',t_)
-        for v in range(3):
-            mm=M(); q=np.random.default_rng(70+v); [needle(mm,q.normal(size=3)*[.34,.34,.18],A_([0,0,.9]),.20 if fine else .34,q,A_([.05,.05,.03]),'coastleaf') for _ in range(46 if fine else 9)]; S.lib[f'tuft{v}']=('m',mm)
-        S.put('tuft0',[T(tuple(onrock(W,P,z,b)),rz=i*1.1,s=(s_,)*3) for i,(z,b,s_) in enumerate(((4.6,-28,1.5),(4.1,-20,1.2),(9.,-5,1.1),(11.2,12,1.2),(12.8,-10,1.),(7.6,5,.9),(13.6,70,1.1),(10.,90,1.),(6.2,-60,1.1),(11.,-120,1.2)))]); S.put('tuft1',[T(tuple(onrock(W,P,z,b)),rz=i*.7,s=(s_,)*3) for i,(z,b,s_) in enumerate(((5.,-35,1.3),(10.4,-15,1.),(14.6,40,1.1),(15.6,10,.9),(8.8,-45,1.),(12.,140,1.1)))])
         thicket(S,fine); r=np.random.default_rng(14); X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
-        for z in np.arange(8.,19.,1.45):
-            for b in np.arange(-150,20,17.):
+        for z in np.arange(15.2,19.,1.2):
+            for b in np.arange(-150,10,17.):
                 if r.random()>np.interp(z,[8,11,14,18.5],[.25,.55,.92,1.])*np.interp(b,[-150,-115,-40,20],[.35,1,1,.35]): continue
                 p=onrock(W,P,z+r.uniform(-.6,.6),b+r.uniform(-7,7)); s_=r.uniform(.8,1.4); X[r.choice(3,p=(.4,.3,.3))].append(T((*p[:2],p[2]+.1),rz=r.random()*6.28,s=(s_,s_,s_*.85)))
         crowns(S,fine,3); mid=W[:,:-1].mean((0,1))
-        for n,(z,b,w,out_,up) in enumerate(((19.0,-70,2.3,.2,1.3),(18.6,-125,2.6,.3,1.1),(17.9,-165,2.2,.2,1.),(17.4,-88,2.5,.5,.8),(16.0,-112,2.4,.6,.6),(15.4,-72,2.0,.5,.5),(14.0,-98,2.0,.5,.4),(18.6,40,1.7,-.1,.8),(18.2,-15,1.8,.1,.6),(17.0,6,1.5,.2,.4),(17.8,78,1.7,.1,.6),(16.4,104,1.4,.3,.4),(15.8,-32,1.6,.3,.3),(12.0,-82,1.6,.4,.2),(14.6,-145,1.8,.4,.4),(17.6,-40,1.8,.2,.8),(10.4,-104,1.3,.3,.1))): p=onrock(W,P,z,b); d=unit_((p-mid)*[1,1,0]); Y[n%3].append(T((*(p+d*out_)[:2],p[2]+up),rz=n*1.9,s=(w,w,w*.72)))
+        # the crown covers the upper third and hangs down the slope: heading, height, reach, how far out and up its middle stands, how far it tips over the edge
+        for n,(z,b,w,out_,up,dip) in enumerate(((18.6,-80,2.1,.5,.7,.25),(18.5,-122,2.2,.5,.7,.25),(18.2,-165,2.1,.1,.9,.2),(17.9,-40,1.8,.2,.5,.4),(17.6,-92,2.3,.3,.7,.35),(17.3,-58,2.2,.3,.5,.45),(17.0,-22,1.8,.2,.4,.5),(17.2,-128,2.1,.4,.6,.4),(16.2,-76,2.0,.35,.3,.6),(15.9,-102,2.1,.4,.3,.6),(15.5,-44,1.5,.25,.1,.7),(15.2,-4,1.5,.3,.2,.6),(14.7,-28,1.5,.35,.15,.6),(14.4,-62,1.6,.35,.1,.65),(14.5,-112,1.8,.7,.1,.6),(14.3,-88,1.5,.35,0.,.75),(13.0,-116,1.7,.9,.1,.5),(11.5,-110,1.5,1.0,0.,.45),(18.4,38,1.8,.3,.9,.25),(17.3,48,1.7,.2,.5,.5),(17.9,82,1.6,.1,.6,.3),(16.5,104,1.4,.2,.4,.4),(15.6,62,1.2,.2,.1,.7),(14.8,-146,1.7,.3,.3,.5))): p=onrock(W,P,z,b); d=unit_((p-mid)*[1,1,0]); Y[n%3].append(T((*(p+d*out_)[:2],p[2]+up),rz=float(np.arctan2(d[1],d[0])),ry=dip,s=(w,w*1.05,w*.80)))
         for v in range(3): X[v] and S.put(f'bush{v}',X[v]); Y[v] and S.put(f'hd{v}',Y[v])
         S.lib={k:v for k,v in S.lib.items() if S.inst.get(k)}; out.append(S)
     return home((out[0],out[1],[] if part else [pt('halmi',SAT[0]+3.4,SAT[1]-1.3,24.)]),(SAT[0],SAT[1],0.))
