@@ -124,10 +124,10 @@ def lane(line,u0,u1,half=1.55,deep=12.,ring=None,lite=False,seed=5,ends=(0,0),av
     for l,a in avoid: k&=_apart(np.asarray(l,float),C[:,0],C[:,1])>a
     rim=_inside(ring,C[:,0],C[:,1])[k] if ring is not None else np.full(k.sum(),99.); out=lambda c:np.array([_inside(ring,[c[0]-1,c[0]+1],[c[1],c[1]])@[1,-1],_inside(ring,[c[0],c[0]],[c[1]-1,c[1]+1])@[1,-1]])
     for (u,v,_),c,e,m_ in zip(P[k],C[k],d[k],rim):
-        o=w.at(u,0)-c; a=np.arctan2(o[1],o[0]); a+=R.normal()*.6 if e<half+5 else R.uniform(-3.14,3.14); s=R.uniform(.86,1.12)
+        o=w.at(u,0)-c; a=np.arctan2(o[1],o[0]); v_=int(np.clip((.5+.5*np.sin(u*.55+_*9.+2*np.sin(u*.21)))*6.2+R.normal()*1.1,0,7)); a+=(R.normal()*.35 if v_>5 else R.choice((-1,1))*R.uniform(.7,1.9)) if e<half+5 else R.uniform(-3.14,3.14); s=R.uniform(.86,1.12)
         if lite: s*=R.uniform(.9,1.1); S.put(f'{"bambe" if e<half+4.5 else "bambi"}{R.integers(3)}',[T((c[0],c[1],c[2]-.1),rz=R.uniform(0,6.28),s=(s,s,s))])
         elif m_<3.2: n_=out(c); S.put(f'bambs{R.integers(3)}',[T((c[0],c[1],c[2]-.05),rz=np.arctan2(n_[1],n_[0])+R.normal()*.5,s=(s,s,s))])
-        else: S.put(f'bambn{int(np.clip((.5+.5*np.sin(u*.55+_*9.+2*np.sin(u*.21)))*6.2+R.normal()*1.1,0,7))}' if e<half+3.4 else f'bambl{R.integers(4)}',[T((c[0],c[1],c[2]-.05),rz=a,s=(s,s,s))])
+        else: S.put(f'bambn{v_}' if e<half+3.4 else f'bambl{R.integers(4)}',[T((c[0],c[1],c[2]-.05),rz=a,s=(s,s,s))])
     return S
 def lane_(line,u0,u1,half=1.55,deep=12.,ring=None,seed=5,ends=(0,0),avoid=(),label=True):
     w=Way(line); c=w.at((u0+u1)/2,half+1.4); f=w.at((u0+u1)/2+6,0); e=w.at((u0+u1)/2-5,-half-.3); return lane(line,u0,u1,half,deep,ring,True,seed,ends,avoid),lane(line,u0,u1,half,deep,ring,False,seed,ends,avoid),([pt('bambooculm',*c[:2],c[2]+4.2),pt('bamboolane',*f[:2],f[2]+.2),pt('bamboofence',*e[:2],e[2]+.6)] if label else [])
@@ -161,18 +161,20 @@ def poppies(ring,z,pitch=1.06,lite=False,seed=6):
         m=M(); r=np.random.default_rng(70+v)
         for i in range(4 if lite else 9): a=i*2.4+r.random(); b=np.append(r.uniform(-.55,.55,2),-.05); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*(.30 if lite else .17); h=r.uniform(.30,.48); c=b+o*h*.55+[0,0,h]; m.add([b-k*2.2,b+k*2.2,c+k*2.2,c-k*2.2],[[0,1,2,3]],[[(4,0),(5,0),(5,1),(4,1)]],I['poppybloom'],r.random())
         for i in range(0 if lite else 12): a=r.random()*6.28; b=np.append(r.uniform(-.62,.62,2),-.04); h=r.uniform(.22,.46); o=np.array([np.cos(a),np.sin(a),0]); k=np.array([-o[1],o[0],0])*.012; c=b+o*h*.35+[0,0,h]; m.add([b-k,b+k,c+k*.5,c-k*.5],[[0,1,2,3]],[[(0,0),(.1,0),(.1,1),(0,1)]],I['culm'],r.uniform(.1,.9))
-        for i in range(3 if lite else 7):
+        for i in range(4 if lite else 10):
             b=np.append(r.uniform(-.6,.6,2),0); h=r.uniform(.46,.72); c=b+[*r.normal(size=2)*.05,h]
             if not lite: rod(m,b,c,.004,'culm',3)
-            o=unit(np.array([0,0,1.])+r.normal(size=3)*.55); u=unit(np.cross(o,(1.,.2,0))); v_=np.cross(o,u); e=c+o*.02; q_=.11 if lite else .062; m.add([e-u*q_-v_*q_,e+u*q_-v_*q_,e+u*q_+v_*q_,e-u*q_+v_*q_],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['poppybloom'],r.uniform(.2,1.))
+            o=unit(np.array([0,0,1.])+r.normal(size=3)*.55); u=unit(np.cross(o,(1.,.2,0))); v_=np.cross(o,u); e=c+o*.02; q_=.11 if lite else r.uniform(.058,.082); m.add([e-u*q_-v_*q_,e+u*q_-v_*q_,e+u*q_+v_*q_,e-u*q_+v_*q_],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['poppybloom'],r.uniform(.2,1.))
         S.lib[f'poppy{v}']=('m',m)
     for x,y,z in spots: S.put(f'poppy{R.integers(2 if lite else 4)}',[T((x,y,z),rz=R.uniform(0,6.28),s=R.uniform(.85,1.2))])
     return S
 def poppies_(ring,z,pitch=1.06,seed=6,at=(0,0)): return poppies(ring,z,pitch,True,seed),poppies(ring,z,pitch,False,seed),[pt('poppyfield',*at,float(heights(z,np.array([at[0]]),np.array([at[1]]))[0])+.6)]
 # ------------------------------------------------------------------ stream
-def steps(path,seed=8,gap=1.02):
-    """stepping stones: flat slabs a stride apart"""
+def steps(path,seed=8,gap=1.02,shore=()):
+    """stepping stones: flat slabs a stride apart. shore: [x, y, height, heading] of slabs let into the ground before the first and after the last"""
     S=H.Scene(); g=S.g('b'); w=Way(path); R=np.random.default_rng(seed)
+    for x,y,z,t in shore:
+        a=np.sort(R.uniform(-.25,.25,9)+np.arange(9)/9*2*np.pi); e=np.c_[np.cos(a)*R.uniform(.62,.95),np.sin(a)*R.uniform(.55,.8)]*R.uniform(.82,1.08,(9,1)); W=T((x,y,z),rz=t+R.normal()*.3); P=np.stack([np.c_[e*1.02,np.full(9,-.2)],np.c_[e,np.full(9,.07)]]); P=np.concatenate([P,P[:,:1]],1); grid(g,P@W[:3,:3].T+W[:3,3],I['oldgranite'],smooth=False); g.add(np.c_[e,np.full(9,.07)]@W[:3,:3].T+W[:3,3],[list(range(9))],None,I['oldgranite'])
     for u in np.arange(.4,w.L,gap):
         p=w.at(u); q=w.at(u+.1)-p; t=np.arctan2(q[1],q[0]); l,b,h=R.uniform(.66,.80),R.uniform(1.0,1.35),R.uniform(.34,.44); a=np.arange(8)/8*2*np.pi+.39; e=np.c_[np.sign(np.cos(a))*np.abs(np.cos(a))**.35*l/2,np.sign(np.sin(a))*np.abs(np.sin(a))**.35*b/2]*R.uniform(.93,1.05,(8,1)); W=T(tuple(p),rz=t+R.normal()*.05)
         for k,(s0,z0,s1,z1) in enumerate(((1.04,-.3,1.02,h*.8),(1.02,h*.8,.94,h))): P=np.stack([np.c_[e*s0,np.full(8,z0)],np.c_[e*s1,np.full(8,z1)]]); P=np.concatenate([P,P[:,:1]],1); grid(g,P@W[:3,:3].T+W[:3,3],I['oldgranite'],smooth=False)
