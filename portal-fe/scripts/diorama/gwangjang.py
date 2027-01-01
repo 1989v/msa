@@ -324,7 +324,7 @@ def courthall(ring,h=11.8,drum=None,plain=(),shops_=(),boxes=(),units=(),deck=No
                     if j%7 in(0,): continue
                     W=wall_(C[j+1],C[j]); l=float(np.linalg.norm(C[j+1]-C[j])); front(g,W,l,3.0,1,np.random.default_rng(j),awn=0,signs=False,unit=4.); pane(g,W,.1,l-.1,.05,2.95,'litwall',y=.012); bx(g,(l/2,-.2,2.84),(l*.6,.06,.05),'tubelight',W); signs(g,W,l,3.35,.75,1,np.random.default_rng(j+9),FOOD if j%2 else CLOTH,4.)
                 T_='120년 전통의 광장시장'
-                for j,ch in enumerate(T_): ph=np.pi/2+.92-.104*j; o=c+A_([np.cos(ph),np.sin(ph),0])*(R-.10); W=frame(o,A_([np.sin(ph),-np.cos(ph),0]),A_([np.cos(ph),np.sin(ph),0]),UP); ch!=' ' and flat(g,W,ch,0,6.0,.86,'litwall',y=-.03,t=.17)
+                for j,ch in enumerate(T_): ph=np.pi/2+1.12-.104*j; o=c+A_([np.cos(ph),np.sin(ph),0])*(R-.10); W=frame(o,A_([np.sin(ph),-np.cos(ph),0]),A_([np.cos(ph),np.sin(ph),0]),UP); ch!=' ' and flat(g,W,ch,0,6.85,.86,'litwall',y=-.03,t=.17)
                 for ph,w in((2.35,1.5),(1.95,2.6),(1.25,2.6),(3.0,1.8)): o=c+A_([np.cos(ph),np.sin(ph),0])*(R-.04); W=frame(o,A_([np.sin(ph),-np.cos(ph),0]),A_([np.cos(ph),np.sin(ph),0]),UP); bx(g,(0,0,8.35),(w+.16,.12,1.6),'brownsteel',W); [bx(g,(x,-.06,8.35),(w/2-.1,.04,1.36),'bayglass',W) for x in(-w/4,w/4)]
                 m=16; A0,A1=-.5,1.25; V=np.linspace(A0,A1,m+1); zz=np.linspace(.2,4.6,m+1)   # stair that winds up along the wall behind a brick parapet
                 for j in range(m): p=[c+A_([rr*np.cos(x),rr*np.sin(x),0]) for x,rr in((V[j],R-2.1),(V[j+1],R-2.1),(V[j+1],R-.05),(V[j],R-.05))]; z=zz[j+1]; quad(g,[v+UP*z for v in p],'concrete'); quad(g,[v+UP*z for v in p][::-1],'concrete'); quad(g,[p[0]+UP*(z-.28),p[3]+UP*(z-.28),p[3]+UP*z,p[0]+UP*z][::-1],'concrete')
