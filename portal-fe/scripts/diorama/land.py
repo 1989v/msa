@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 class Relief:
     """height above the site centre; valley floors come from a morphological opening so that roofs do not leak in"""
     def __init__(s,lat,lon,R,flat=(),court=(),rise=(),hill=False):
-        import tifffile; s.drawn=s.split=None; s.decks=[]; s.over=[]; s.holes=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
+        import tifffile; s.drawn=s.split=None; s.low=[]; s.decks=[]; s.over=[]; s.holes=[]; s.lat,s.lon,s.R=lat,lon,R; s.ml=111320*np.cos(np.radians(lat)); s.t={}
         for f in glob.glob(f'{DEM}/n*e*.tif'): b=os.path.basename(f); s.t[(int(b[1:3]),int(b[4:7]))]=f
         s.img={}; s.tf=tifffile; n=int(2*(R+500)/15)+1; ax=np.linspace(-R-500,R+500,n); E,N=np.meshgrid(ax,ax,indexing='ij'); Z=s.raw(E,N); step=ax[1]-ax[0]; k=int(160/step); op=gaussian_filter(grey_opening(Z,(k,k)),45/step); rg=maximum_filter(gaussian_filter(Z,1),int(260/step))-minimum_filter(gaussian_filter(Z,1),int(260/step)); w=np.ones_like(Z) if hill else gaussian_filter(np.clip((rg-38)/40,0,1),30/step); s.Z=op*(1-w)+gaussian_filter(Z,.8)*w; s.ax=ax; s.w=w; s.step=step
         for q in court: # tree crowns and roofs round a precinct leave bumps in the surface model: keep only its broad slope
@@ -24,7 +24,14 @@ class Relief:
             if key not in s.t: continue
             if key not in s.img: s.img[key]=s.tf.imread(s.t[key]).astype(np.float32)
             im=s.img[key]; r=(key[0]+1-la[m])*im.shape[0]-.5; c=(lo[m]-key[1])*im.shape[1]-.5; out[m]=map_coordinates(im,[r,c],order=1,mode='nearest')
+        for q,z,w in s.low: k=np.clip(1+s.within(q,E,N,w)/w,0,1); out=out*(1-k)+np.minimum(out,z)*k
         return out
+    def within(s,q,E,N,w):
+        """distance inside an outline, negative outside, looked up no farther out than w"""
+        q=np.asarray(q,float); E,N=np.broadcast_arrays(np.asarray(E,float),np.asarray(N,float)); d=np.full(E.shape,-float(w)); lo,hi=q.min(0)-w,q.max(0)+w; c=q.astype(np.float32).reshape(-1,1,2)
+        for i in zip(*np.nonzero((E>lo[0])&(E<hi[0])&(N>lo[1])&(N<hi[1]))): d[i]=cv2.pointPolygonTest(c,(float(E[i]),float(N[i])),True)
+        return d
+    def laid(s,x,y): return np.any([s.within(q,x,y,1.)>0 for q,*_ in s.low],0) if s.low else np.zeros(np.shape(x),bool)
     def at(s,x,y,deck=True):
         x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); r=map_coordinates(s.Z,[(np.atleast_1d(x)-s.ax[0])/s.step,(np.atleast_1d(y)-s.ax[0])/s.step],order=1,mode='nearest').reshape(x.shape)
         if s.drawn is not None:
@@ -491,7 +498,7 @@ def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',far_house(i) if low else m)
-    u=r.random(n*7); d=R+14+(out-R)*u**1.75; a=r.uniform(-np.pi,np.pi,n*7); sq=d/np.maximum(np.abs(np.cos(a)),np.abs(np.sin(a))); x,y=sq*np.cos(a),sq*np.sin(a); x,y=x/np.sqrt(1+0*d),y; ok=(np.maximum(np.abs(x),np.abs(y))>R+12)&(cover.at('built',x,y)>.72); z=edge_z(rel,R,x,y); e=8.; sl=np.hypot(edge_z(rel,R,x+e,y)-z,edge_z(rel,R,x,y+e)-z)/e; w=np.nonzero(ok&(sl<.22))[0]; keep=[]; cell=set()
+    u=r.random(n*7); d=R+14+(out-R)*u**1.75; a=r.uniform(-np.pi,np.pi,n*7); sq=d/np.maximum(np.abs(np.cos(a)),np.abs(np.sin(a))); x,y=sq*np.cos(a),sq*np.sin(a); x,y=x/np.sqrt(1+0*d),y; ok=(np.maximum(np.abs(x),np.abs(y))>R+12)&(cover.at('built',x,y)>.72)&~rel.laid(x,y); z=edge_z(rel,R,x,y); e=8.; sl=np.hypot(edge_z(rel,R,x+e,y)-z,edge_z(rel,R,x,y+e)-z)/e; w=np.nonzero(ok&(sl<.22))[0]; keep=[]; cell=set()
     for i in w:
         g=max(17.,17*(np.hypot(x[i],y[i])/R)**.5); c=(int(x[i]//g),int(y[i]//g))
         if c in cell: continue

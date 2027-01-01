@@ -80,6 +80,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const leafDepth = leafDepthMaterial();
   const far = nodes.map(() => new THREE.Group()), near = new Map<number, THREE.Group>(), used = new Map<number, number>(), pending = new Set<number>(), abort = new AbortController();
   const pictured = new Map<string, Float32Array[]>();
+  /** What stands outdoors only on summer days, such as the parasols of a bathing beach: its names start with `summer`. */
+  const seasonal: THREE.Object3D[] = []; let summer = false;
   const woods: Record<string, { light?: THREE.InstancedMesh; close?: THREE.InstancedMesh; all?: Float32Array }> = {};
   const place = (pack: Pack, group: (node?: number) => THREE.Object3D) => {
     for (const mesh of pack.header.meshes) {
@@ -97,6 +99,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       object.userData.ground = mesh.name === 'ground';
       object.name = mesh.name;
       object.userData.node = mesh.node;
+      if (mesh.name.startsWith('summer')) { object.visible = summer; seasonal.push(object); }
       if (object instanceof THREE.InstancedMesh && /^tree/.test(mesh.name)) {
         const kind = mesh.name.slice(0, 5), pair = (woods[kind] ??= {});
         if (mesh.name.endsWith('h')) pair.close = object; else pair.light = object;
@@ -305,6 +308,8 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       u.uSky.value.copy(light.sky); u.uGnd.value.copy(light.ground); u.uHaze.value.copy(light.haze);
       u.uEV.value = light.exposure; u.uNight.value = light.night; u.uSeason.value = season;
       foliage.setSeason(season);
+      summer = season === 1 && light.night < .5;
+      seasonal.forEach((object) => { object.visible = summer; });
       if (span) shade(centre.clone(), span, true);
     },
     dispose() {
