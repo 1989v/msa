@@ -131,14 +131,11 @@ def steelhouse(L=31.,w=7.2,slope=4.4,tail=13.):
         box(g,(0,1.2,.0),(w-1.,2.2,.14),0,I['walkwood'],.5)
         # underside that spreads from the foot to the room, and the band of steel under the glass
         lo=A_([(-X+.9,2.1),(X-.9,2.1),(X-.9,8.),(-X+.9,8.)]); up=A_([(-hw,0),(hw,0),(hw,8.),(-hw,8.)]); V=np.r_[np.c_[lo,np.full(4,3.)],np.c_[up,np.full(4,fl-.35)]]; g.add(V,[[1,0,4,5][::-1],[2,1,5,6][::-1],[3,0,4,7]],None,I['brownsteel'],.4); body(g,up,fl-.35,fl+.45,'weathersteel',top=None,rnd=.5); a_=up+A_([(.25,.25),(-.25,.25),(-.25,0),(.25,0)]); body(g,a_,fl+.45,fl+.72,'blackmetal',top=None)
-        gz=A_([(-hw+.12,.12),(hw-.12,.12),(hw-.12,7.),(-hw+.12,7.)]); z0,z1=fl+.45,ce
-        for i,(a,b) in enumerate(zip(gz[:3],gz[1:])):
-            if i==1: side(g,a,b,z0,z1,'smokeglass',rnd=.35)
-            else: side(g,a,b,z0,z1,'smokeglass',rnd=.35)
-        side(g,gz[3],gz[0],z0,z1,'smokeglass',rnd=.35); [rod(g,(x,y,z0),(x,y,z1),.035,'blackmetal',4) for x,y in((-hw+.1,.1),(hw-.1,.1),(-1.3,.1),(1.3,.1),(-hw+.1,3.4),(hw-.1,3.4))]
+        hg=hw+.22; gz=A_([(-hg,-.2),(hg,-.2),(hg,7.),(-hg,7.)]); z0,z1=fl+.45,ce
+        [side(g,a,b,z0+.27,z1,'pane',rnd=.35) for a,b in zip(gz,np.roll(gz,-1,0))]; body(g,gz,z0,z0+.27,'blackmetal',top=None,rnd=.4); [rod(g,(x,y,z0),(x,y,z1),.035,'blackmetal',4) for x,y in((-hg,-.2),(hg,-.2),(-2.2,-.2),(2.2,-.2),(-hg,3.4),(hg,3.4))]
         lid(g,gz,fl+.46,'walkwood',rnd=.5); [box(g,(x,2.6,fl+.9),(.9,.9,.75),0,I['timber'],.5) for x in(-2.,0,2.)] if fine else None
         # thin eave that spreads wider than the glass, then the box of the roof garden
-        ea=A_([(-hw-1.0,-1.0),(hw+1.0,-1.0),(hw+1.,7.5),(-hw-1.,7.5)]); body(g,ea,ce,ce+.16,'weathersteel',rnd=.62,under='copperbrown' if 'copperbrown' in I else 'timber'); zt=pa; E=L+tail; rim=[(-X,1.2),(X,1.2)]
+        ea=A_([(-hw-1.5,-1.4),(hw+1.5,-1.4),(hw+1.5,7.5),(-hw-1.5,7.5)]); body(g,ea,ce+.34,ce+.46,'weathersteel',top='weathersteel',rnd=.62); g.add(np.r_[np.c_[gz,np.full(4,ce)],np.c_[ea,np.full(4,ce+.34)]],[[1,0,4,5][::-1],[2,1,5,6][::-1],[3,2,6,7][::-1],[0,3,7,4][::-1]],None,I['weathersteel'],.45); zt=pa; E=L+tail; rim=[(-X,1.2),(X,1.2)]
         ym=25.; lid(g,[(-X,8.),(X,8.),(X,ym),(-X,ym)],fl-.35,'brownsteel',down=True,rnd=.35)
         for sx in(-1,1):
             s=0.
@@ -205,6 +202,8 @@ def sunkcourt(X=11.5,Y=9.5,up=1.1,deep=6.9):
         bx,bz=-.6,f+3.5; block(g,(bx,y1-.75,bz),(2.3,1.55,1.75),'boardcast',foot=bz-.9,rnd=.6); lid(g,[(bx-1.15,y1-1.52),(bx+1.15,y1-1.52),(bx+1.15,y1),(bx-1.15,y1)],bz,'boardcast',down=True,rnd=.3); side(g,(bx-.05,y1-.02),(bx+.45,y1-.02),bz+1.75,bz+3.1,'dark'); side(g,(6.9,y1-.02),(7.2,y1-.02),f+.1,f+1.9,'dark')
         for z,a,b in((f+.02,(x0,y1-1.35),(x1,y1)),(f+.02,(x0,y0+.2),(x0+1.2,y1)),(f+.02,(x1-1.3,y0+2.1),(x1,y1))): body(g,[(a[0],a[1]),(b[0],a[1]),(b[0],b[1]),(a[0],b[1])],f-.3,z,'concrete','pavewash',rnd=.6)
         lid(g,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],f-.10,'water',rnd=.5); block(g,(x1-.5,.8,f),(.5,3.4,.42),'palestone'); m=M(); lathe(m,[(.01,0),(.30,.05),(.42,.22),(.42,.5),(.30,.7),(.01,.76)],12 if fine else 7,I['palestone']); g.merge(m,T((x1-.7,-2.1,f+.02)))
+        # the wall that runs on from the corner and holds the field up, and the shaft beside the other corner
+        strip(g,[(-X+w/2,-Y+w/2),(-X-17.,-Y-2.4),(-X-27.,-Y+1.5)],-6.,[up,.75,.35],w,'boardcast',foot=up-8.1,rnd=.58); body(g,[(X+.9,-Y+1.6),(X+2.7,-Y+1.6),(X+2.7,-Y+3.4),(X+.9,-Y+3.4)],-1.5,3.3,'boardcast',rnd=.5); side(g,(X+1.3,-Y+1.58),(X+2.3,-Y+1.58),1.6,2.8,'dark')
         # the way down between the walls
         lid(g,[(-X+w,-Y+w),(x0-w,-Y+w),(x0-w,Y-w),(-X+w,Y-w)],lambda x,y:float(np.interp(y,[-Y+1,Y-2],[-.05,f*.5])),'pavewash',rnd=.45); lid(g,[(x0-w,y1+w),(x1,y1+w),(x1,Y-w),(x0-w,Y-w)],lambda x,y:float(np.interp(x,[x0,x1-2],[f*.5,f])),'pavewash',rnd=.45)
         out.append(S)
@@ -216,12 +215,12 @@ def pondhall(L=31.,w=8.,h=4.5,deck=29.,out_=5.2):
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); a0,a1=-X+1.9,-X+7.1; facet(g,(0,y,0),(1,0,0),(0,0,1),[(-X,-.1),(X,-.1),(X,h),(-X,h)],'millsteel',[[(a0,.12),(a1,.12),(a1,2.95),(a0,2.95)],[(a1+.35,.05),(a1+1.5,.05),(a1+1.5,2.95),(a1+.35,2.95)],[(X-8.2,.05),(X-7.1,.05),(X-7.1,2.9),(X-8.2,2.9)]],rnd=.5)
         body(g,[(-X,y),(X,y),(X,-y),(-X,-y)],-1.5,h,'millsteel',top=None,skip=(0,)); side(g,(-X,y),(X,y),-1.5,-.1,'millsteel')
-        side(g,(a0,y+.25),(a1,y+.25),.12,2.95,'smokeglass',rnd=.5); [side(g,(x-.05,y+.20),(x+.05,y+.20),.12,2.95,'blackmetal') for x in(a0+.05,a0+1.,(a0+a1)/2+.3,a1-.05)]; side(g,(a1+.35,y+.3),(a1+1.5,y+.3),0,3.,'brownsteel'); [box(g,(x,y+.16,1.5),(.05,.08,2.9),0,I['rustiron'],.6) for x in np.linspace(a1+.42,a1+1.43,11 if fine else 4)]; side(g,(X-8.2,y+.5),(X-7.1,y+.5),0,3.,'timber'); [lid(g,[(u0,y),(u1,y),(u1,y+.5),(u0,y+.5)],z,'blackmetal',down=True) for u0,u1,z in((a0,a1,2.95),(a1+.35,a1+1.5,2.95),(X-8.2,X-7.1,2.9))]
+        side(g,(a0,y+.25),(a1,y+.25),.12,2.95,'pane',rnd=.5); [side(g,(x-.05,y+.20),(x+.05,y+.20),.12,2.95,'blackmetal') for x in(a0+.05,a0+1.,(a0+a1)/2+.3,a1-.05)]; side(g,(a1+.35,y+.3),(a1+1.5,y+.3),0,3.,'brownsteel'); [box(g,(x,y+.16,1.5),(.05,.08,2.9),0,I['rustiron'],.6) for x in np.linspace(a1+.42,a1+1.43,11 if fine else 4)]; side(g,(X-8.2,y+.5),(X-7.1,y+.5),0,3.,'timber'); [lid(g,[(u0,y),(u1,y),(u1,y+.5),(u0,y+.5)],z,'blackmetal',down=True) for u0,u1,z in((a0,a1,2.95),(a1+.35,a1+1.5,2.95),(X-8.2,X-7.1,2.9))]
         n=18; u0=X-14.6
         for i in range(n): box(g,(u0+(i+.5)*.29,y-.55,(i+.5)*h/n-.03),(.31,1.05,h/n if fine else h/n),0,I['blackmetal'],.45)
         rod(g,(u0,y-.06,.95),(u0+n*.29,y-.06,h+.95),.02,'blackmetal',4)
         strip(g,[(-X+.1,y+.1),(X-.1,y+.1),(X-.1,-y-.1),(-X+.1,-y-.1),(-X+.1,y+.1)],h-.5,h,.12,'blackmetal') if fine else None; lid(g,[(-X,y),(X,y),(X,-y),(-X,-y)],h-.45,'concrete',rnd=.45); lid(g,[(-X,y),(X,y),(X,y+1.5),(-X,y+1.5)],.06,'walkwood',rnd=.45)
-        ux0,ux1=-X+4.4,X-4.6; q=[(ux0,y+2.6),(ux1,y+2.6),(ux1,-y-.3),(ux0,-y-.3)]; z0,z1=h-.45,h+2.95; body(g,q,z0,z1,'aquaglass',top='palestone',rnd=.7); side(g,(ux0+5.6,y+2.57),(ux1-2.6,y+2.57),z0+.55,z0+1.05,'whiteglass',rnd=.4); m=24 if fine else 9; [box(g,(x,y+2.56,(z0+z1)/2),(.05,.08,z1-z0),0,I['cleanwhite' if 0 else 'steel'],.5) for x in np.linspace(ux0,ux1,m)]; box(g,((ux0+ux1)/2,y+2.55,z1-.05),(ux1-ux0+.2,.14,.16),0,I['blackmetal'],.5)
+        ux0,ux1=-X+4.4,X-4.6; q=[(ux0,y+2.6),(ux1,y+2.6),(ux1,-y-.3),(ux0,-y-.3)]; z0,z1=h-.45,h+2.95; body(g,q,z0,z1,'paleaqua',top='palestone',rnd=.5); side(g,(ux0+5.6,y+2.57),(ux1-2.6,y+2.57),z0+.5,z0+.95,'bayglass',rnd=.4); side(g,(ux0+.02,y+2.57),(ux0+4.2,y+2.57),z0+.1,z1-.1,'greenglass',rnd=.4); side(g,(ux0-.03,y+5.5),(ux0-.03,y+2.6),z0+.1,z1-.1,'greenglass',rnd=.4); m=24 if fine else 9; [box(g,(x,y+2.56,(z0+z1)/2),(.05,.08,z1-z0),0,I['cleanwhite' if 0 else 'steel'],.5) for x in np.linspace(ux0,ux1,m)]; box(g,((ux0+ux1)/2,y+2.55,z1-.05),(ux1-ux0+.2,.14,.16),0,I['blackmetal'],.5)
         [box(g,(x,0.7,z1+.18),(5.,1.6,.36),0,I['palestone'],.7) for x in(-5.,3.)]
         dx=-X+deck/2-1.6; box(g,(dx,y-out_/2,-.09),(deck,out_,.17),0,I['bridgeboard'],.75); box(g,(dx,y-out_/2+.25,-.30),(deck-.5,out_-.5,.30),0,I['blackmetal'],.4); [rod(g,(x,y-out_*.55,-2.2),(x,y-out_*.55,-.3),.12,'blackmetal',4) for x in np.linspace(dx-deck*.45,dx+deck*.45,8)]
         o_.append(S)
@@ -231,7 +230,7 @@ def birdtower(h=16.5,w=3.1,d=2.9,seed=5):
     """tall narrow tower clad in upright boards, with openings of many sizes for birds to nest in and small ledges under them"""
     out=[]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); body(g,[(-w/2+.06,-d/2+.06),(w/2-.06,-d/2+.06),(w/2-.06,d/2-.06),(-w/2+.06,d/2-.06)],-1.,h-.1,'timber',top='agedwood',rnd=.4)
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); body(g,[(-w/2+.06,-d/2+.06),(w/2-.06,-d/2+.06),(w/2-.06,d/2-.06),(-w/2+.06,d/2-.06)],-1.,h-.1,'dark',top='agedwood',rnd=.4)
         for k,(a,b) in enumerate((((-w/2,-d/2),(w/2,-d/2)),((w/2,-d/2),(w/2,d/2)),((w/2,d/2),(-w/2,d/2)),((-w/2,d/2),(-w/2,-d/2)))):
             a,b=A_(a),A_(b); L=np.linalg.norm(b-a); t=(b-a)/L; n=A_([t[1],-t[0]]); z0=-.4; lifts=[0,3.6,7.2,10.6,h]; H_=[(L*.30,L*.78,h-3.5,h-2.1)] if k in(0,1) else [(L*.34,L*.66,h-3.3,h-2.4)]
             for z in(1.6,2.6,4.6,5.6,8.3,9.4):
@@ -241,10 +240,10 @@ def birdtower(h=16.5,w=3.1,d=2.9,seed=5):
             for j in range(m):
                 u0,u1=L*j/m+.004,L*(j+1)/m-.004; cuts=sorted([(p[2],p[3]) for p in H_ if p[0]<(u0+u1)/2<p[1]]); z=z0
                 for c0,c1 in [*cuts,(h+r.uniform(-.06,.06),h)]:
-                    if c0-z>.05: side(g,a+t*u0+n*.0,a+t*u1,z,c0,'bridgeboard',rnd=r.uniform(.15,.95))
+                    if c0-z>.05: side(g,a+t*u0+n*.0,a+t*u1,z,c0,'trestle',rnd=r.uniform(.1,.95))
                     z=max(z,c1)
             if fine: [rod(g,(*(a+t*p[0]+n*.16),p[2]-.03),(*(a+t*p[1]+n*.16),p[2]-.03),.035,'agedwood',4) for p in H_[1:-1]]
-            for z in lifts[1:-1]: side(g,a+n*.02,b+n*.02,z-.04,z+.05,'timber')
+            for z in lifts[1:-1]: side(g,a+n*.02,b+n*.02,z-.03,z+.03,'agedwood')
         lid(g,[(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)],h-.05,'agedwood'); out.append(S)
     return out[0],out[1],[pt('josa',0.,0.,h+1.3)]
 # ---------------------------------------------------------------- white chapel
@@ -265,15 +264,15 @@ def slabcube(w=7.,h=7.6):
     """cube of concrete put together from upright slabs of many heights, with a stair outside that turns the corner, and a square platform inside that carries a round stone"""
     out=[]; X=w/2
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(3); q=[(-X,-X),(X,-X),(X,X),(-X,X)]; iq=[(-X+.55,-X+.55),(X-.55,-X+.55),(X-.55,X-.55),(-X+.55,X-.55)]; body(g,q,-1.,h-.9,'tideconcrete',top=None,rnd=.6); [side(g,b,a,h-3.,h-.9,'tideconcrete',rnd=.5) for a,b in zip(iq,iq[1:]+iq[:1])]; lid(g,q,h-.9,'concrete',[iq],rnd=.7); lid(g,iq,h-2.9,'concrete',rnd=.5)
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(3); q=[(-X,-X),(X,-X),(X,X),(-X,X)]; iq=[(-X+.55,-X+.55),(X-.55,-X+.55),(X-.55,X-.55),(-X+.55,X-.55)]; body(g,q,-1.,h-.9,'concrete',top=None,rnd=.6); [side(g,b,a,h-3.,h-.9,'concrete',rnd=.5) for a,b in zip(iq,iq[1:]+iq[:1])]; lid(g,q,h-.9,'concrete',[iq],rnd=.7); lid(g,iq,h-2.9,'concrete',rnd=.5)
         for k in range(4):   # slabs that stand proud of every side and end at different heights
             a=np.radians(90*k); R=A_([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])
             for u0,u1,z0,z1,d in [[(-X,-X+2.1,-1,h,.16),(-X+2.3,X-2.2,2.9,h-.35,.10),(X-2.0,X,-1,h+.05,.14),(-.9,.2,-1,4.6,.26),(X-3.2,X-1.1,-1,3.1,.30)],[(-X,-X+3.,-1,h-.2,.12),(0,1.3,3.4,h,.24),(X-1.6,X,-1,h,.16),(-.6,.5,-1,5.4,.30)],[(-X,-X+1.5,-1,h,.2),(-X+1.8,.6,4.1,h-.1,.14),(.9,X,-1,h-.4,.18),(-.2,.8,-1,3.4,.32)],[(-X,-.9,-1,h,.14),(-.5,.9,2.2,h-.5,.26),(1.1,X,-1,h-.1,.18),(1.6,2.6,-1,4.2,.34)]][k]:
-                P=A_([(u0,-X-d),(u1,-X-d),(u1,-X+.5),(u0,-X+.5)])@R.T; body(g,P,z0,z1,'tideconcrete',rnd=r.uniform(.35,.75),under='tideconcrete')
+                P=A_([(u0,-X-d),(u1,-X-d),(u1,-X+.5),(u0,-X+.5)])@R.T; body(g,P,z0,z1,'concrete',rnd=r.uniform(.35,.75),under='concrete')
         n=12
-        for i in range(n): box(g,(X+.95,-X+.4+i*.30,(i+1)*.1-.5),(1.5,.31,(i+1)*.20+1.),0,I['tideconcrete'],.55)
-        box(g,(X+.95,-X+.4+n*.3+1.,(n*.2)/2-.5),(1.5,2.2,n*.2+1.),0,I['tideconcrete'],.6); railing(g,[(X+1.6,-X+.3,.2),(X+1.6,-X+.3+n*.3,n*.2),(X+1.6,-X+2.2+n*.3,n*.2)],1.,'blackmetal',1.2,fine=fine)
-        body(g,[(-1.75,-1.75),(1.75,-1.75),(1.75,1.75),(-1.75,1.75)],h-2.9,h-.75,'tideconcrete',top='palestone',rnd=.7); m=M(); lathe(m,[(1.62,0),(1.62,.10),(0.,.10)],24 if fine else 12,I['plazastone'],smooth=False); g.merge(m,T((0,0,h-.76))); m=M(); lathe(m,[(1.1,0),(1.1,.02),(.5,.02),(.5,0)],24 if fine else 10,I['rawgranite'],smooth=False,cap=False); g.merge(m,T((0,0,h-.655)))
+        for i in range(n): box(g,(X+.95,-X+.4+i*.30,(i+1)*.1-.5),(1.5,.31,(i+1)*.20+1.),0,I['concrete'],.55)
+        box(g,(X+.95,-X+.4+n*.3+1.,(n*.2)/2-.5),(1.5,2.2,n*.2+1.),0,I['concrete'],.6); railing(g,[(X+1.6,-X+.3,.2),(X+1.6,-X+.3+n*.3,n*.2),(X+1.6,-X+2.2+n*.3,n*.2)],1.,'blackmetal',1.2,fine=fine)
+        body(g,[(-1.75,-1.75),(1.75,-1.75),(1.75,1.75),(-1.75,1.75)],h-2.9,h-.75,'concrete',top='palestone',rnd=.7); m=M(); lathe(m,[(1.62,0),(1.62,.10),(0.,.10)],24 if fine else 12,I['plazastone'],smooth=False); g.merge(m,T((0,0,h-.76))); m=M(); lathe(m,[(1.1,0),(1.1,.02),(.5,.02),(.5,0)],24 if fine else 10,I['rawgranite'],smooth=False,cap=False); g.merge(m,T((0,0,h-.655)))
         out.append(S)
     return out[0],out[1],[pt('cheomdan',0.,0.,h+1.6)]
 # ---------------------------------------------------------------- glass cafe, raft, folded steel
@@ -282,7 +281,7 @@ def glasscafe(L=24.,w=8.6):
     out=[]; X=L/2
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); h=3.3; y=w/2; body(g,[(-X,-y),(X,-y),(X,y),(-X,y)],h,h+.46,'concrete',rnd=.62,under='concrete'); body(g,[(-X+1.,-y+1.),(X-4.5,-y+1.),(X-4.5,y-1.),(-X+1.,y-1.)],h+.46,h+.62,'concrete',rnd=.75); [block(g,(x,y_,h+.6),(a,b,c),'concrete',rnd=.8) for x,y_,a,b,c in((-2.,.6,7.,1.5,.35),(5.5,-.4,3.,1.4,.5),(2.,1.,.35,.35,1.1))]
-        gx0,gx1=-X+4.,X-1.; q=[(gx0,-y+1.5),(gx1,-y+1.5),(gx1,y-1.3),(gx0,y-1.3)]; body(g,q,-.8,.42,'concrete',rnd=.5,top=None); body(g,q,.42,h,'smokeglass',top=None,rnd=.35); [rod(g,(x,y_,.42),(x,y_,h),.035,'blackmetal',4) for x in np.linspace(gx0,gx1,8 if fine else 4) for y_ in(-y+1.48,y-1.28)]; block(g,(-X+5.2,0,-.5),(.5,w-3.6,h+.5),'boardcast'); block(g,(3.5,.8,-.5),(3.2,2.,h+.5),'millsteel')
+        gx0,gx1=-X+4.,X-1.; q=[(gx0,-y+1.5),(gx1,-y+1.5),(gx1,y-1.3),(gx0,y-1.3)]; body(g,q,-.8,.42,'concrete',rnd=.5,top=None); body(g,q,.42,h,'pane',top=None,rnd=.35); [rod(g,(x,y_,.42),(x,y_,h),.035,'blackmetal',4) for x in np.linspace(gx0,gx1,8 if fine else 4) for y_ in(-y+1.48,y-1.28)]; block(g,(-X+5.2,0,-.5),(.5,w-3.6,h+.5),'boardcast'); block(g,(3.5,.8,-.5),(3.2,2.,h+.5),'millsteel')
         lid(g,[(-X-.4,-y+1.),(gx1+2.,-y+1.),(gx1+2.,y-.8),(-X-.4,y-.8)],.05,'pavewash',rnd=.5)
         strip(g,[(gx0,-y+.9),(-X-4.5,-y+.9),(-X-4.5,y-1.5),(-X+1.,y-1.5)],-.8,.85,.26,'concrete',rnd=.62); strip(g,[(X-1.,y-1.),(X+8.5,y-1.)],-.8,2.1,.26,'boardcast'); body(g,[(X-1.,-y+1.8),(X+8.5,-y+1.8),(X+8.5,y-1.1),(X-1.,y-1.1)],-.8,.40,'concrete','pavewash',rnd=.7); strip(g,[(X+1.,-y+1.9),(X+8.4,-y+1.9),(X+8.4,y-1.2)],.3,1.3,.14,'whiteglass'); box(g,(X+4.5,-.2,.95),(3.6,.8,.08),0,I['walkwood'],.5); [box(g,(X+4.5+s*1.6,-.2,.66),(.1,.7,.54),0,I['blackmetal'],.5) for s in(-1,1)]
         out.append(S)
@@ -306,7 +305,7 @@ def foldframe(w=15.,d=10.,h0=4.6,h1=7.6):
             for (s0,z0),(s1,z1) in zip(cut[:-1],cut[1:]): g.add(A_([O+u*s0+[0,0,z0],O+u*s1+[0,0,z1],O+n*t+u*s1+[0,0,z1],O+n*t+u*s0+[0,0,z0]]),[[0,1,2,3]],None,I['millsteel'],.4)
             if fine: m=int(L/.3); [rod(g,O-n*.05+u*s_+[0,0,max(.1,np.interp(s_,[k[0] for k in cut],[k[1] for k in cut]) if cut[0][0]<s_<cut[-1][0] else 0)],O-n*.05+u*s_+[0,0,A[2]+(B[2]-A[2])*s_/L-.1],.035,'blackmetal',3) for s_ in np.linspace(.2,L-.2,m)]
         V=A_([P[k] for k in 'abcd']); g.add(V,[[0,1,3],[1,2,3]],None,I['millsteel'],.6); g.add(V-[0,0,.3],[[3,1,0],[3,2,1]],None,I['blackmetal'],.35)
-        q=[(-X-3.6,-Y+1.),(-X,-Y+1.),(-X,-Y+4.),(-X-3.6,-Y+4.)]; body(g,q,-.3,3.1,'millsteel',rnd=.45); out.append(S)
+        q=[(-X-3.6,-Y+1.),(-X,-Y+1.),(-X,-Y+4.),(-X-3.6,-Y+4.)]; body(g,q,-.3,3.1,'millsteel',top='millsteel',rnd=.45); out.append(S)
     return out[0],out[1],[pt('nammyeong',0.,0.,h1+1.2)]
 # ---------------------------------------------------------------- walls of the gardens, entrance
 def gardenwalls(rows):

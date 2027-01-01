@@ -23,6 +23,19 @@ t(*DO,DZ,4.)
 for d in(24,34,46): t(DO[0]+d*np.cos(np.radians(225)),DO[1]+d*np.sin(np.radians(225)),DZ-1.2-.10*(d-15),1.5)
 for x,y,z in((0,1,-.1),(-3,2,-.1),(3,2,-.1),(-5,8,.5),(5,8,.5),(-5,16,1.9),(5,16,1.9),(-5,26,4.0),(5,26,4.0),(-5,36,4.5),(5,36,4.5),(0,43,4.6),(0,50,4.7),(0,-4,-1.6),(0,-10,-5.),(-8,-4,-2.2),(8,-4,-2.2),(0,-18,-9.)): t(*ho(x,y),HZ+z,3.)
 POND=dict(sadam=[po(-17,-4.1),po(13.5,-4.1),po(22,-1),(250,281.5),(262,281),(274,289),(287,302),(296,300),(293,288),(279,276),(262,265),(246,255),(229,249),(212,248),(201,254),(196,262)],wall=[(144.5,-2.55),(177.5,2.3),(179,13),(173,27),(164,38),(153,41),(146,29),(142.5,12)],lower=[(-148,-3),(-144,6),(-136,10.5),(-128,10.5),(-122,6),(-120,-1),(-125,-9),(-134,-12),(-143,-10)],upper=[(-87,39),(-78,37),(-69,41),(-65,50),(-67,61),(-76,68),(-87,67),(-92,59),(-91,51)],yuwon=[(143,387),(152,394),(163,392),(169,384),(165,376),(154,374),(145,379)],nammyeong=[(74,522),(83,515),(96,513.5),(110,515),(121,521),(124,531),(117,541),(104,546),(90,545),(79,539),(73,531)],small=[(162,-27),(168,-22),(175,-25),(174,-31),(166,-33)])
+def soft(P,keep=0,n=2):   # rounded outline; the first corners stay when a building stands on that edge
+    P=[A_(p,float) for p in P]
+    for _ in range(n):
+        o=P[:1] if keep else []; N=len(P)
+        for i in range(N):
+            a,b=P[i],P[(i+1)%N]
+            if keep and i<1: o.append(b); continue
+            if keep and i==1: o+=[a*.3+b*.7]; continue
+            if keep and i==N-1: o+=[a*.7+b*.3]; continue
+            o+=[a*.75+b*.25,a*.25+b*.75]
+        P=o
+    return [tuple(p) for p in P]
+POND={k:soft(q,k in('sadam','wall')) for k,q in POND.items()}
 LEVEL=dict(sadam=PW,wall=WZ,lower=-22.9,upper=-13.9,yuwon=35.2,nammyeong=NW,small=20.6)
 for k,q in POND.items():
     P=Polygon(q)
@@ -30,8 +43,10 @@ for k,q in POND.items():
         for p in P.buffer(d).exterior.segmentize(5.).coords[:-1]: t(*p,LEVEL[k]+.45+(.35 if d>2 else 0),2. if d<2 else 1.2)
 for x,y in((-15,0),(-5,0),(5,0),(15,0),(-15,5),(0,5),(15,5),(-10,9),(8,9)): t(*po(x,y),PZ-.25,2.5)
 for x in np.linspace(140,180,9): t(x,-3+(x-143)*.147-3.,WZ-1.2,2.); t(x,-3+(x-143)*.147-9.,WZ-2.3,1.5)
+for x,d in((-38,3.6),(-28,4.),(-20,3.8),(-12,3.2),(-4,2.6),(4,2.),(12,1.4)): t(MO[0]+x,MO[1]-14.5,MZ-d,3.); t(MO[0]+x,MO[1]-22,MZ-d-1.2,2.)
+for x in(-34,-26,-18): t(MO[0]+x,MO[1]-3,MZ-.1,3.); t(MO[0]+x,MO[1]+6,MZ,2.)
 for x in(-16,-8,0,8,16):
-    for y in(-16,-11.5,11.5,16): t(MO[0]+x,MO[1]+y,MZ-(.9 if y<-13 else 0),2.5)
+    for y in(11.5,16,24,32): t(MO[0]+x,MO[1]+y,MZ-(y-16)*.05 if y>16 else MZ,2.5)
 for y in(-8,0,8):
     for x in(-17,-13,13,17): t(MO[0]+x,MO[1]+y,MZ,2.5)
 for x in np.linspace(-20,22,8):
@@ -125,6 +140,12 @@ rocks('sy-rock1',around(POND['sadam'],46,seed=2,skip=lambda p:hall.contains(Poin
 b_=[(DO[0]+np.cos(a)*d,DO[1]+np.sin(a)*d,w,w*.8,w*.7,c) for a,d,w,c in zip(r.uniform(0,6.28,64),r.uniform(3.9,9.5,64),r.uniform(.35,1.25,64),r.uniform(0,180,64))]; rocks('sy-rock7',b_,sink=.3,seed=8)
 rocks('sy-rock8',[(*ho(x,y),w,w*.8,w*.75,c) for x,y,w,c in((-5,-3,2.6,20),(-2,-5,3.2,50),(3,-4,2.4,80),(6,-2,2.8,10),(-7,1,2.,40),(1,-8,2.6,130),(7,4,1.8,60),(-4,-10,2.2,0),(5,-9,1.8,110),(4.5,1,1.2,20),(-4.6,0.6,1.,70))],'crags',sink=.4,seed=9)
 rocks('sy-rock9',[(*so(x,y),w,w*.8,w*.7,c) for x,y,w,c in((-17,5,1.4,20),(-15,7,1.,60),(-12,4.4,.8,0),(-20,9,1.2,90),(-7,15,1.1,30),(-6,13,.8,50),(-25,7,1.5,15),(34,2,.9,10),(33,-1.4,.7,70),(36.5,1.,.8,120))],seed=10)
+def brook(id,line,w,N,seed):   # bed of a hillside brook: big stones along it, smaller ones between
+    l=LineString(line); q=np.random.default_rng(seed); Q=[]
+    for i in range(N):
+        d=q.uniform(0,l.length); p,e=A_(l.interpolate(d).coords[0]),A_(l.interpolate(min(d+1,l.length)).coords[0]); u=e-p; n_=A_([-u[1],u[0]])/max(np.hypot(*u),1e-6); big=q.random()<.3; o=q.choice([-1,1])*w*q.uniform(.55,1.) if big else q.uniform(-1,1)*w*.7; s_=q.uniform(.9,1.8) if big else q.uniform(.3,.8); Q.append((*(p+n_*o),s_,s_*q.uniform(.6,.95),s_*q.uniform(.45,.75),q.uniform(0,180)))
+    rocks(id,Q,sink=.35,seed=seed)
+BROOK=dict(a=[(-88,40),(-90,30),(-97,19),(-106,10),(-114,4),(-121,0)],b=[(156,40),(158,52),(154,66),(160,82),(158,100)]); brook('sy-brook1',BROOK['a'],1.9,90,21); brook('sy-brook2',BROOK['b'],1.5,70,22)
 # ---- planting
 pl=[]; P_=lambda x,y,k,s:pl.append([round(float(x),1),round(float(y),1),k,round(float(s),2)])
 for x,y,s in tr1+tr2: P_(x,y,'broadleaved',s)
@@ -138,6 +159,16 @@ for x,y,s in((146,396,.42),(152,400,.36),(166,398,.44),(174,408,.4),(136,416,.5)
 for x,y,s in((56,410,.6),(52,420,.64),(34,408,.6),(30,420,.7),(36,428,.66),(50,430,.6)): P_(x,y,'broadleaved',s)
 for x in np.linspace(-26,2,7): P_(x,438+.1*x,'needleleaved',.66)
 for x,y in((-24,426),(-26,433),(0,436),(4,430)): P_(x,y,'needleleaved',.6)
+q_=np.random.default_rng(31)
+for i in range(9):
+    for j in range(9):   # young pines in rows on the field round the court
+        x,y=-34+i*6.2+q_.uniform(-.7,.7),12.5+j*4.4+q_.uniform(-.6,.6)
+        if (i+j)%7 and not(-14<x<14 and y<12): P_(MO[0]+x,MO[1]+y,'needleleaved',q_.uniform(.15,.24))
+for i in range(3):
+    for j in range(4): P_(MO[0]-32+i*6+q_.uniform(-.6,.6),MO[1]-5+j*4.4+q_.uniform(-.6,.6),'needleleaved',q_.uniform(.15,.24))
+for x,y,s in((-131,18,1.25),(-122,21,1.15),(-116,26,1.3),(-113,-2,1.1),(-104,14,1.05),(-97,24,1.2),(-99,44,1.15),(-106,39,1.25),(-88,32,.95),(-137,16,1.1),(-112,-8,1.2),(-122,-14,1.1),(-95,12,1.),(-103,2,.9),(-118,34,1.2),(-127,28,1.3),(-86,24,1.05)): P_(x,y,'broadleaved',s)
+for x,y,s in((-25.5,-6.4,.95),(-27,6.5,.8),(-36,-4,1.),(-37,7,.95),(-15,-6.6,1.),(-5,-6.4,1.05),(6,-6.6,1.),(16,-6.8,.95),(25,-7,1.05),(34,-7,1.)): P_(*so(x,y),'needleleaved',s)
+for x,y,s in((-6.5,4,.85),(6.8,3,.9),(-7,11,.95),(7.2,12,1.),(-7.2,20,1.),(7,21,.95),(-6.8,29,1.),(7,30,1.05),(-7.5,-4,.8),(8,-5,.75)): P_(*ho(x,y),'needleleaved',s)
 # ---- files
 decks=[]; D=lambda q,z:decks.append(dict(ring=r2(ccw(A_(Polygon(q).exterior.coords)[:-1] if not hasattr(q,'exterior') else A_(q.exterior.coords)[:-1])),z=round(z,2),wall='none'))
 im=lambda *q:Polygon([i_(*p) for p in q]).buffer(0)
@@ -147,11 +178,11 @@ lawn=[so(-11.5,2.7),so(24.2,2.7),i_(1103,520),i_(1152,570),i_(1176,597),i_(1196,
 D([(MO[0]+x,MO[1]+y) for x,y in((-11.3,-9.3),(11.3,-9.3),(11.3,9.3),(-11.3,9.3))],MZ-7.6)
 ch=[dict(ring=r2(ccw(q)),top=LEVEL[k],depth=.45) for k,q in POND.items()]
 paths=[dict(kind='service' if k in('binari','east','north','top','service','top3') else 'track',osm=f'drawn/sy-{k}',line=[round(float(v),2) for p in l.coords for v in(p[0],-p[1])]) for k,l in ROAD.items()]+[dict(kind='path',osm='drawn/sy-sodae',line=[round(float(v),2) for p in((-80,-386),(-88,-388),(-90,-391)) for v in(p[0],-p[1])])]
-paths+=[dict(kind='stream',osm='drawn/sy-stream',line=[round(float(v),2) for p in((-88,40),(-90,30),(-96,20),(-106,12),(-114,6),(-121,1)) for v in(p[0],-p[1])]),dict(kind='stream',osm='drawn/sy-stream2',line=[round(float(v),2) for p in((156,40),(158,52),(154,66),(160,82),(158,100)) for v in(p[0],-p[1])])]
 bld=[dict(ring=[round(float(v),2) for p in [*(fr((157,413),18.)(x,y) for x,y in((-9.5,-4.2),(9.5,-4.2),(9.5,4.2),(-9.5,4.2),(-9.5,-4.2)))] for v in(p[0],-p[1])],osm='drawn/yuwon',kind='yes')]
-reg=dict(name='사유원',origin=dict(lat=LAT,lon=LON),zones=[r2([(140,396),(176,396),(176,430),(140,430)])],style='sa',soil=False,face=-90,pins=PINS,decks=decks,channels=ch,edge='earth',lotus=[[85,538,'lotus'],[112,520,'off',5]],halls={'drawn/yuwon':dict(name='유원',bays=[5,2],turn=-72,roof='pal',steps=0,front='DDDOO',back='DDDOO',side='OO|DD',core='D',base=1.3,col=3.0,over=1.7,paint='plain',wood='new')},works=works)
+reg=dict(name='사유원',origin=dict(lat=LAT,lon=LON),zones=[r2([(140,396),(176,396),(176,430),(140,430)])],yard=[r2(soft([(MO[0]+x,MO[1]+y) for x,y in((-11.7,-9.7),(-28,-12),(-40,-8),(-44,10),(-40,34),(-22,50),(4,52),(20,42),(18,12),(14,-9.7))],0,1)),r2(soft([ho(x,y) for x,y in((-8,-1),(-10,-9),(-6,-17),(5,-18),(10,-9),(8,-1))])),r2(soft([(-146,13),(-124,16),(-118,24),(-112,34),(-100,40),(-92,50),(-84,36),(-88,24),(-100,8),(-112,-2),(-124,-16),(-150,-10)]))],style='sa',soil=False,face=-90,pins=PINS,decks=decks,channels=ch,edge='earth',lotus=[[85,538,'lily'],[100,529,'off',14.],[84,520,'off',7.],[110,542,'off',5.]],halls={'drawn/yuwon':dict(name='유원',bays=[5,2],turn=-72,roof='pal',steps=0,front='DDDOO',back='DDDOO',side='OO|DD',core='D',base=1.3,col=3.0,over=1.7,paint='plain',wood='new')},works=works)
 json.dump(reg,open('regions/sayuwon.json','w'),ensure_ascii=False,separators=(',',':'))
-V=so(-78,30); clear=[*[[*so(x,0),5.6] for x in range(-28,36,5)],*[[*so(x,y),6.4] for x,y in((22,8),(17,12),(11,17),(5,20),(-1,20.5),(-5,20))],[*so(4,9),9],[*so(-7,10),6.5],[*so(-18,9),5],[*so(-28,11),5],[*so(-38,6),6],*[[*so(x,y),r_] for x,y,r_ in((40,4,6),(46,3,6.5),(52,2,7),(56,8,8),(60,2,7),(66,3,5.5),(72,4,5.),(79,6,4.5),(48,13,6))],[DO[0],DO[1],9],[DO[0]-16,DO[1]-15,13],[DO[0]-30,DO[1]-27,14],[DO[0]-46,DO[1]-38,9],*[[*ho(0,y),7.5] for y in(0,8,16,24,32,40)],[*ho(0,-8),6],[-122,8,16],[-106,18,16],[-96,40,12],[-79,54,18],[-134,0,18],[160,10,30],[170,-20,20],[160,60,34],[185,80,34],[150,100,34],[190,110,24],[214,268,26],[240,266,22],[275,288,18],[209,508,24],[188,496,16],[235,512,14],[91,505,30],[100,530,28],[134,513,18],[157,408,32],[150,385,26],[178,400,22],[43,414,12],[-14,430,13],[-14,414,12],[-380,-520,26],[-345,-470,26],[259,287,6]]
-site=dict(main='sy-soyoheon',dist=150,hill=True,infill=False,towers=False,low_suburbs=True,round=False,dirt='paths',clear=[[round(float(v),1) for v in c] for c in clear],trees=22000,pine=.86,hour=15,turf=.5,pinetone=[.74,.72,.74],thick=[[*np.round(so(5,0),1).tolist(),170],[*DO,120],[*HO,100],[-105,20,70],[209,500,80],[230,280,80],[157,400,80]],plant=pl,more=dict(paths=paths,buildings=bld),grass=[[*np.round(so(-4,10),1).tolist(),24],[DO[0]-20,DO[1]-19,18],[DO[0]-36,DO[1]-31,16],[160,70,62],[188,40,30],[214,268,30],[157,404,38],[100,520,44],[43,414,12],[-20,412,28],[209,508,26]])
+clear=[*[[*so(x,0),5.2] for x in range(-28,36,5)],*[[*so(x,y),5.4] for x,y in((22,8),(17,12),(11,17),(5,20),(-1,20.5),(-5,20))],[*so(4,9),8],[*so(-7,10),6.],[*so(-18,9),3.5],*[[*so(x,y),r_] for x,y,r_ in((40,4,5.5),(46,3,6),(52,2,6.4),(56,8,7),(60,2,6.5),(66,3,5),(72,4,4.5),(79,6,4),(48,13,5.5))],[*DO,8],[DO[0]-13,DO[1]-12,7],*[[*ho(0,y),r_] for y,r_ in((0,6.5),(8,5.),(16,5.),(24,5.),(32,5.),(40,5.))],[*ho(0,-8),6],*[[x,y,5.] for x,y in((-126,6),(-121,10),(-116,15),(-109,20),(-108,26),(-104,32),(-99,37),(-94,43))],[-103,7,6],[-90,30,4],[-79,54,16],[-134,0,15],[160,10,30],[170,-20,20],[160,60,34],[185,80,34],[150,100,34],[190,110,24],[214,268,24],[240,266,20],[275,288,16],[MO[0],MO[1],19],[MO[0]-20,MO[1]+2,16],[MO[0]-30,MO[1]+6,14],[MO[0]-22,MO[1]+24,20],[MO[0],MO[1]+28,20],[91,505,26],[100,530,24],[134,513,14],[157,408,30],[150,385,24],[178,400,20],[43,414,9],[-14,430,10],[-14,414,12],[-380,-520,22],[-345,-470,18],[259,287,5]]
+bank=lambda k,a,b,w=1.5:[round(float(v),2) for v in ()] or r2(A_(LineString([Polygon(POND[k]).buffer(w*.75).exterior.interpolate(u%1.,normalized=True).coords[0] for u in np.linspace(a,b,18)]).buffer(w*.7).exterior.coords)[:-1])
+site=dict(main='sy-soyoheon',dist=150,hill=True,infill=False,towers=False,low_suburbs=True,round=False,dirt='paths',clear=[[round(float(v),1) for v in c] for c in clear],trees=32000,rim=12000,pine=.86,hour=15,turf=.5,meadow=True,reeds=[bank('sadam',.45,.62),bank('sadam',.70,.84),bank('wall',.42,.55),bank('wall',.68,.8),bank('upper',.1,.3),bank('upper',.55,.8),bank('lower',.52,.7),bank('nammyeong',.02,.14),bank('nammyeong',.36,.5),bank('nammyeong',.7,.82),bank('yuwon',.2,.4)],reed=.8,fresh=True,pinetone=[.74,.72,.74],thick=[[*np.round(so(5,0),1).tolist(),200],[*DO,150],[*HO,140],[-105,20,90],[209,500,110],[230,280,110],[157,400,100],[60,440,110]],plant=pl,more=dict(paths=paths,buildings=bld),grass=[[*np.round(so(2,9),1).tolist(),9],[*DO,9],[160,70,62],[188,40,30],[214,268,30],[157,404,38],[100,520,44],[43,414,8],[-20,412,24],[MO[0]-62,MO[1]+16,18]])
 site['view']=[round(v,1) for v in(*so(-82,34),SZ+22.,*so(2,3),SZ-4.)]
 json.dump(site,open(f'sites/{SID}.json','w'),ensure_ascii=False,separators=(',',':')); print('works',len(works),'strips',len(st1)+len(st2),'plant',len(pl),'region KB',os.path.getsize('regions/sayuwon.json')//1024,'site KB',os.path.getsize(f'sites/{SID}.json')//1024)
