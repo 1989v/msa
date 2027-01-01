@@ -307,5 +307,10 @@
   "millcap": ["풍차 머리", "", "Windmill cap", "날개 축을 받치는 지붕입니다. 실제 풍차는 이 부분을 바람 쪽으로 돌립니다.", "The roof that holds the sail shaft. On a working mill it turns to face the wind."],
   "lettertile": ["한글 타일", "", "Hangul tiles", "강익중 작가의 한글 작품입니다. 글자를 한 자씩 적은 타일 만여 장이 다리 벽을 덮습니다.", "A Hangul work by the artist Ik-Joong Kang. About ten thousand tiles, each with a letter or syllable, cover the walls of the bridge."],
   "container": ["컨테이너", "", "Shipping containers", "화물 컨테이너 서른여 개를 두 줄로 이어 만든 다리입니다. 안쪽이 통로입니다.", "The bridge is made of some thirty shipping containers set end to end in two rows, with the walkways inside."],
-  "topiary": ["다듬은 생울타리", "", "Clipped hedges", "잎 색이 다른 나무를 모양대로 심고 깎았습니다. 위에서 보면 흑두루미 모습입니다.", "Shrubs of different leaf colours, planted and clipped to a pattern that forms a hooded crane when seen from above."]
+  "topiary": ["다듬은 생울타리", "", "Clipped hedges", "잎 색이 다른 나무를 모양대로 심고 깎았습니다. 위에서 보면 흑두루미 모습입니다.", "Shrubs of different leaf colours, planted and clipped to a pattern that forms a hooded crane when seen from above."],
+  "station": ["옛 송정역", "", "Old Songjeong Station", "동해남부선 기차가 다른 선로로 옮겨 가기 전까지 쓰던 역 건물입니다.", "The station building used until trains on the Donghae Nambu Line moved to a new track."],
+  "shed": ["야외 대합실", "", "Open waiting shed", "벽 없이 기둥과 지붕만 세운 대합실입니다.", "A waiting area with posts and a roof but no walls."],
+  "glass": ["유리 정면", "", "Glass front", "바다가 보이도록 층마다 앞면을 유리로 냈습니다.", "Every floor has a glass front that faces the sea."],
+  "bonghwa": ["봉화언덕", "", "Bonghwa Hill", "호수정원에 쌓은 높이 16m의 언덕입니다. 나선형 길을 따라 꼭대기까지 걸어 오릅니다.", "A 16-metre hill built in the lake garden. Spiral paths lead to the top."],
+  "seondol": ["둘러 세운 돌", "", "Ring of stones", "언덕 꼭대기 쉼터를 따라 세운 돌입니다.", "Upright stones set along the resting place at the top of the hill."]
 }
