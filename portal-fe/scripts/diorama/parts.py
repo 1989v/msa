@@ -18,6 +18,7 @@ MATS+=['deepglass','crownglass','resortpool','frostglass','farsand']
 MATS+=['burntbrick','iceglass','paleaqua','leafred','discream','slateviolet','rosecloth','indigocloth','ringorange','facade_blue','facade_tan','facade_white','azureglass','precast','goldsand','wetsand','skycloth','stormglass']
 MATS+=['blushpaint']
 MATS+=['breaker','tidestone','bayglass']
+MATS+=['buffcrag']
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):

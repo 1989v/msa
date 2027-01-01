@@ -398,4 +398,45 @@ def smallholes_(g,a,b,fine,mat,top):
     from hotelfront import smallholes
     n=int(top/3.5); fh=top/n; a,b=A_(a),A_(b); smallholes(g,a,b,0.,n,fh,mat,'greenglass',bay=3.0,w=1.9,h=1.9,fine=fine,rail=0.); t=(b-a)/np.linalg.norm(b-a); L=np.linalg.norm(b-a)
     for k in range(2,n): bar(g,a+t*.6,a+t*(L-.6),k*fh-.10,k*fh+.10,.95,'cleanwhite',1,.6,True,.1); bar(g,a+t*.6,a+t*(L-.6),k*fh+.85,k*fh+.95,.95,'rosecloth',1,.5,True,.1); fine and [bar(g,a+t*v,a+t*(v+.06),k*fh+.1,k*fh+.85,.95,'rosecloth',0,.5) for v in np.arange(.6,L-.6,.5)]
-MAKE=dict(arcadehotel=arcadehotel,seapavilion=seapavilion,capwall=capwall,slabwalk=slabwalk,globelamps=globelamps,headland=headland,brokenrock=brokenrock,undergrowth=undergrowth,slidetowers=slidetowers,peaktents=peaktents,surfracks=surfracks,parkedcars=parkedcars,pilehouse=pilehouse,pilepier=pilepier,railtrack=railtrack,beachtrams=beachtrams,stationshed=stationshed,stationhouse=stationhouse,meshshelter=meshshelter,screenviaduct=screenviaduct)
+def nettunnels(runs,seed=3):
+    """growing tunnels under black shade net that sags between its hoops, with rolled pipes and boxes left along one side. runs: [[x, y] of one end, [x, y] of the other, width, height, z]"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for a,b,w,h,z in runs:
+            a,b=A_(a),A_(b); L=np.linalg.norm(b-a); t=(b-a)/L; n=np.array([-t[1],t[0]]); k=max(2,int(round(L/2.2))); m=k*(4 if fine else 1)+1; u=np.linspace(0,1,m); th=np.linspace(0,np.pi,13 if fine else 7); sag=1-.045*np.abs(np.sin(u*k*np.pi))+r.normal(0,.006,m); c=np.cos(th)*w/2; s_=np.sin(th)**.72*h
+            P=np.stack([np.c_[a[0]+t[0]*L*v+n[0]*c*q,a[1]+t[1]*L*v+n[1]*c*q,z-.1+s_*q] for v,q in zip(u,sag)]); grid(g,P,I['leadroof'],smooth=True,rnd=.16,flip=True)
+            for e,f in((0,-1),(-1,1)): poly(g,P[e][::f],'leadroof',.1)
+            if fine:
+                for v in np.linspace(0,1,k+1): q=[(a[0]+t[0]*L*v+n[0]*x*1.01,a[1]+t[1]*L*v+n[1]*x*1.01,z-.1+y*1.01) for x,y in zip(c,s_)]; [rod(g,i,j,.03,'seamgrey',4) for i,j in zip(q[:-1],q[1:])]
+                for _ in range(int(L/1.5)): v=r.uniform(.04,.96); p=a+t*L*v-n*(w/2+r.uniform(.4,1.2)); e=r.uniform(.3,.9,3); box(g,(0,0,z+e[2]/2),tuple(e),.0,I[('cleanwhite','wallpale','sheetroof','brownsteel')[int(r.integers(4))]],r.random(),T=T((*p,0),rz=r.uniform(0,3)))
+        out.append(S)
+    return out[0],out[1],[]
+def yardsheds(sheds,seed=3):
+    """low sheds of a seaside yard: plain walls with a door, sliding windows and an awning, a roof of ribbed sheets in two slopes that stand out past the walls, gas bottles and crates outside. sheds: {q: outline, front side first, z: foot, h: height of the walls, rise: of the ridge, wall, roof, under: band along the foot of the wall}"""
+    out=[]
+    for fine in(0,1):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+        for b in sheds:
+            q=A_(b['q']); q=q if sum(q[i][0]*q[(i+1)%4][1]-q[(i+1)%4][0]*q[i][1] for i in range(4))>0 else q[::-1]; z,h=b['z'],b['h']; wm=b.get('wall','wallwhite')
+            if np.linalg.norm(q[1]-q[0])<np.linalg.norm(q[2]-q[1]): q=np.roll(q,-1,0)   # the ridge runs along the longer side
+            for i in range(4):
+                A,B=q[i],q[(i+1)%4]; L=np.linalg.norm(B-A); t=(B-A)/L; quad(g,[(*A,z-2),(*B,z-2),(*B,z+h),(*A,z+h)],wm)
+                if b.get('under'): bar(g,A,B,z-.2,z+.75,.03,b['under'],0)
+                if i%2: M_=(A+B)/2; poly(g,[(*A,z+h),(*B,z+h),(*M_,z+h+b['rise'])],wm)
+                m=max(1,int(L/3.1))
+                for k in range(m):
+                    c=A+t*L*(k+.5)/m
+                    if r.random()<.16: continue
+                    if r.random()<.25: pane(g,c-t*.48,c+t*.48,z+.05,z+2.05,'smokeglass',1,1,.4,.04)
+                    else: pane(g,c-t*.85,c+t*.85,z+.95,z+2.05,'smokeglass',2,1,r.random(),.04); fine and bar(g,c-t*.95,c+t*.95,z+.86,z+.94,.10,'zincsteel',1)
+                if i==0 and L>6: n=np.array([t[1],-t[0]]); c=A+t*L*.35; w=L*.24; quad(g,[(*(c-t*w+n*1.5),z+2.15),(*(c+t*w+n*1.5),z+2.15),(*(c+t*w),z+2.65),(*(c-t*w),z+2.65)],b.get('awning','skycloth')); quad(g,[(*(c-t*w),z+2.63),(*(c+t*w),z+2.63),(*(c+t*w+n*1.5),z+2.13),(*(c-t*w+n*1.5),z+2.13)],b.get('awning','skycloth'))
+            e=.45; t=(q[1]-q[0])/np.linalg.norm(q[1]-q[0]); m0,m1=(q[0]+q[3])/2-t*e,(q[1]+q[2])/2+t*e; rz=z+h+b['rise']+.06
+            for i,(A,B) in enumerate(((q[0]-t*e,q[1]+t*e),(q[2]+t*e,q[3]-t*e))):
+                p,s=(m1,m0) if i==0 else (m0,m1); o=(A-s)/np.linalg.norm(A-s)*e; d=b['rise']/np.linalg.norm(A-s)*e; P=[(*(A+o),z+h-d+.06),(*(B+o),z+h-d+.06),(*p,rz),(*s,rz)]; W=np.linalg.norm(A_(P[1])-A_(P[0])); K=np.linalg.norm(A_(P[3])-A_(P[0])); g.add(A_(P),[[0,1,2,3]],[[(0,0),(W,0),(W,K),(0,K)]],I[b.get('roof','sheetroof')],r.uniform(.3,.7)); g.add(A_(P)-[0,0,.07],[[3,2,1,0]],None,I['seamgrey'],.3); bar(g,A+o,B+o,z+h-d-.08,z+h-d+.07,.02,'zincsteel',0)
+            if fine:
+                rod(g,(*m0,rz+.03),(*m1,rz+.03),.09,b.get('ridge','zincsteel'),5)
+                for _ in range(7): i=int(r.integers(4)); A,B=q[i],q[(i+1)%4]; L=np.linalg.norm(B-A); tt=(B-A)/L; n=np.array([tt[1],-tt[0]]); p=A+tt*L*r.uniform(.05,.95)+n*r.uniform(.4,1.1); s=r.uniform(.3,.8,3); box(g,(0,0,z+s[2]/2),tuple(s),0,I[('cleanwhite','postred','skycloth','brownsteel','wallpale')[int(r.integers(5))]],r.random(),T=T((*p,0),rz=np.arctan2(tt[1],tt[0])))
+        out.append(S)
+    return out[0],out[1],[]
+MAKE=dict(nettunnels=nettunnels,yardsheds=yardsheds,arcadehotel=arcadehotel,seapavilion=seapavilion,capwall=capwall,slabwalk=slabwalk,globelamps=globelamps,headland=headland,brokenrock=brokenrock,undergrowth=undergrowth,slidetowers=slidetowers,peaktents=peaktents,surfracks=surfracks,parkedcars=parkedcars,pilehouse=pilehouse,pilepier=pilepier,railtrack=railtrack,beachtrams=beachtrams,stationshed=stationshed,stationhouse=stationhouse,meshshelter=meshshelter,screenviaduct=screenviaduct)
