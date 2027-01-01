@@ -924,7 +924,21 @@ def jangtae():
     sh=lambda q_:B(np.array(q_.exterior.coords)[:-1],'chipfloor',up=.05,sharp=1,cell=1.5)
     beds=[sh(q_) for q_ in litter]+[B(np.array(r_.exterior.coords)[:-1],'barkmulch',strewn=1) for q_ in litter for r_ in big(q_.buffer(1.7).difference(unary_union([paths_,Polygon(pond).buffer(.5),Polygon(chan[0]['ring']).buffer(.3),Point(*HALL).buffer(4)])).simplify(.25))]+[B(np.array(rag(Polygon([(-149,-11),(-143,3),(-137,8.5),(-123,13),(-122,-7),(-130,-11.5)]),.4,.15).exterior.coords)[:-1],'soil',up=.12,sharp=1),B([(-172,27.5),(-172,42),(-150,47),(-131,57),(-125,49),(-140,38),(-155,30)],'asphalt',sharp=1),B([(-262,16),(-205,31),(-172,36),(-172,42),(-206,37),(-240,28),(-264,18)],'asphalt',sharp=1),B([(-91,148),(-54,152),(-52,122),(-90,118)],'sand',sharp=1)]
     ex=[dict(rect=r_,kind='house',height=h_) for r_,h_ in(([-334,-150,11,8,10],3.6),([-296,-170,6,22,8],3.4),([-326,-238,12,9,60],4.),([-330,-300,9,12,-10],4.),([-360,-308,11,9,-35],4.2),([-66,125.5,22,3.4,8],3.1),([-76,166,8,5,10],3.),([-62,160,7,5,60],3.))]
-    site(S_,main='jt-bridge',view=[-177.,88.,44.,-206.,-36.,18.],infill=False,hill=True,beds=beds,reeds=[],tufts=[dict(line=rr(np.array(l_.coords)),n=1.7,off=.05,reach=1.5,size=.42,dry=.14) for q_ in litter for l_ in (lambda g:getattr(g,'geoms',[g]))(__import__('shapely').geometry.LineString(q_.simplify(.5).exterior.coords).difference(__import__('shapely').geometry.LineString(walk).buffer(3.2))) if l_.length>3]+[dict(line=rr(way[W+k]),n=1.5,off=1.6,reach=2.2,size=.40,dry=.12) for k in('37019177','37019175','37019176','112551434')],trails=[dict(line=rr(walk),w=3.,mat='concrete',up=.13)],extra=ex,pine=.40,trees=5900,rim=4800,even=True,turf=.62,skip=[],clear=[[-190,72,42],[-160,92,26],[-215,45,26],[-240,40,30]])
+    def shade():   # 나무가 덮은 비탈의 바닥: 위성 피복의 숲에서 길과 물, 풀밭, 이미 깐 자리를 뺀 곳
+        import cv2, land
+        cv=land.Cover(S_,LA,LO); g_=np.arange(-441.,442.,3.); X_,Y_=np.meshgrid(g_,g_,indexing='xy'); m=(np.clip(cv.at('tree',X_,Y_),0,1)>.55).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)); cs,hi=cv2.findContours(m,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); at=lambda c:c.reshape(-1,2)*3.-441.
+        P_=unary_union([Polygon(at(c),[at(cs[j]) for j in range(len(cs)) if hi[0][j][3]==i and len(cs[j])>3]).buffer(0) for i,c in enumerate(cs) if hi[0][i][3]<0 and len(c)>8]).buffer(2.5).buffer(-2.).simplify(2.)
+        W2=dict(service=2.4,residential=3.2,unclassified=3.4,tertiary=4.,secondary=5.,track=1.9); off=[LineString(R_(p['line'])).buffer(W2.get(p['kind'],1.5)) for p in d['paths'] if len(p['line'])>3]+[Polygon(v).buffer(1.5) for v in bd.values()]+[Polygon(R_(a['ring'])).buffer(1.) for a in d['areas'] if a['kind'] in('water','parking','plaza')]+[Point(x,y).buffer(r_) for x,y,r_ in((-190,72,42),(-160,92,26),(-215,45,26),(-240,40,30))]+[q_.buffer(-1.) for q_ in litter]+[Polygon(zone).buffer(7.),Polygon(pond).buffer(14.)]
+        P_=P_.difference(unary_union(off)).simplify(.8); out=[]
+        def solid(g):
+            for v in getattr(g,'geoms',[g]):
+                if v.geom_type!='Polygon' or v.area<60: continue
+                hs=[Polygon(h) for h in v.interiors if Polygon(h).area>4]
+                if not hs: out.append(Polygon(v.exterior)); continue
+                x0,y0,x1,y1=v.bounds; x=hs[0].centroid.x; solid(v.intersection(Polygon([(x0-1,y0-1),(x,y0-1),(x,y1+1),(x0-1,y1+1)]))); solid(v.intersection(Polygon([(x,y0-1),(x1+1,y0-1),(x1+1,y1+1),(x,y1+1)])))
+        solid(P_); print('shaded floor',len(out),round(sum(v.area for v in out)),sum(len(v.exterior.coords) for v in out)); return [B(np.array(v.exterior.coords)[:-1],'underwood',up=.10,sharp=1,cell=12.) for v in out]
+    beds=shade()+beds
+    site(S_,main='jt-bridge',view=[-177.,88.,44.,-206.,-36.,18.],infill=False,hill=True,beds=beds,reeds=[],tufts=[dict(line=rr(np.array(l_.coords)),n=1.7,off=.05,reach=1.5,size=.42,dry=.14) for q_ in litter for l_ in (lambda g:getattr(g,'geoms',[g]))(__import__('shapely').geometry.LineString(q_.simplify(.5).exterior.coords).difference(__import__('shapely').geometry.LineString(walk).buffer(3.2))) if l_.length>3]+[dict(line=rr(way[W+k]),n=1.5,off=1.6,reach=2.2,size=.40,dry=.12) for k in('37019177','37019175','37019176','112551434')],trails=[dict(line=rr(walk),w=3.,mat='concrete',up=.13)],extra=ex,pine=.40,trees=5900,rim=4800,even=True,skip=[],clear=[[-190,72,42],[-160,92,26],[-215,45,26],[-240,40,30]])
 def manch():
     from scipy.ndimage import gaussian_filter1d
     import land
