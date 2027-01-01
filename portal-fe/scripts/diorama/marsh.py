@@ -66,7 +66,7 @@ def willows(at,seed=4,label=None):
     """round willows of the marsh, whose boughs come down to the grass: [x, y, z, height, width]. Three forms, each one mesh"""
     def make(S,g,fine):
         for v in range(3):
-            A=dict(stems=_limbs(6+v%2,10.4,7.,np.random.default_rng(seed+v+40),v,3,.24)[0],lobes=fan(7.,10.4,.30,.45,6,(.05*(v-1),.04),seed+5+v,low=-.04,high=.90)['lobes']); r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(A,1.35 if fine else 2.0,10 if fine else 5,r,.50 if fine else .9,.62 if fine else 1.15); limbs(m,N,P,R,'bogwood',.022 if fine else .06,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,2.6])
+            A=dict(stems=_limbs(6+v%2,10.4,7.,np.random.default_rng(seed+v+40),v,3,.24,.95)[0],lobes=fan(7.,10.4,.30,.45,6,(.05*(v-1),.04),seed+5+v,low=-.04,high=.90)['lobes']); r=np.random.default_rng(seed+v); m=M(); N,P,R=_grow(A,1.35 if fine else 2.0,10 if fine else 5,r,.50 if fine else .9,.62 if fine else 1.15); limbs(m,N,P,R,'bogwood',.022 if fine else .06,False); kids=np.bincount(P[P>=0],minlength=len(N)); c0=A_([0,0,2.6])
             for i in range(len(N)):
                 if P[i]<0 or R[i]>.06 or (kids[i] and i%2): continue
                 for _ in range(4 if fine else 2): o=unit(N[i]-c0); k=r.uniform(.50,.78) if fine else r.uniform(1.15,1.75); c=N[i]+r.normal(size=3)*(.36 if fine else .55)*A_([1,1,.7])+o*.10; c[2]=max(c[2],k*.34); _tuft(m,c,unit(o*.6+r.normal(size=3)*.5+[0,0,.5]),k,r,5)
@@ -75,11 +75,11 @@ def willows(at,seed=4,label=None):
         for x,y,z,h,w in at: X[int(r.integers(3))].append(T((x,y,z-.1),rz=r.uniform(0,6.28),s=(w/10.4,w/10.4,h/7.)))
         for v in range(3): X[v] and S.put(f'kwillow{v}',X[v])
     return (*both(make),[pt('kingwillow',*label)] if label else [])
-def _limbs(n,w,h,r,v=0,lows=3,stout=.30):
+def _limbs(n,w,h,r,v=0,lows=3,stout=.30,wave=.34):
     """courses of limbs that part at the ground: every `lows`th one leaves nearly level, dips and turns up again, the others climb. Gives the limbs and a puff of leaves at the end of each"""
     st=[]; lobes=[]
     for i in range(n):
-        a=2*np.pi*i/n+r.uniform(-.25,.25)+v; low=i%lows==0; L=w/2*(r.uniform(.78,.98) if low else r.uniform(.34,.66)); top=h*(r.uniform(.24,.40) if low else r.uniform(.70,.93)); R_=stout*(1. if low else .83)*r.uniform(.8,1.15); u=A_([np.cos(a),np.sin(a)]); p=A_([-u[1],u[0]]); b=r.normal()*.9; t=A_([0,.06,.18,.34,.52,.72,.88,1.]); rad=.28+L*t**(.85 if low else 1.15); z=-.5+(top+.5)*(t**1.9 if low else t**.72); z=z+(np.sin(t*np.pi)*-.25 if low else 0); q=np.c_[u*rad[:,None]+p*(np.sin(t*4.2+i)*.34*t*3*w/18+b*t**2)[:,None],z]; st.append([(*c,max(R_*(1-t_)**.75,.035)) for c,t_ in zip(q,t)])
+        a=2*np.pi*i/n+r.uniform(-.25,.25)+v; low=i%lows==0; L=w/2*(r.uniform(.78,.98) if low else r.uniform(.34,.66)); top=h*(r.uniform(.24,.40) if low else r.uniform(.70,.93)); R_=stout*(1. if low else .83)*r.uniform(.8,1.15); u=A_([np.cos(a),np.sin(a)]); p=A_([-u[1],u[0]]); b=r.normal()*.9; t=A_([0,.06,.18,.34,.52,.72,.88,1.]); rad=.28+L*t**(.85 if low else 1.15); z=-.5+(top+.5)*(t**1.9 if low else t**.72); z=z+(np.sin(t*np.pi)*-.25 if low else 0); q=np.c_[u*rad[:,None]+p*(np.sin(t*4.2+i)*wave*t*3*w/18+b*t**2)[:,None],z]; st.append([(*c,max(R_*(1-t_)**.75,.035)) for c,t_ in zip(q,t)])
         e=q[-2]; lobes.append((*e[:2],e[2]+.25,r.uniform(2.5,3.3),r.uniform(2.5,3.3),r.uniform(1.1,1.7)))
         if not low: lobes.append((*(q[4,:2]*1.25),q[4,2]+.7,2.2,2.2,1.2))
     return st,lobes
@@ -192,7 +192,7 @@ def lakestone(text='우포늪',h=2.05,w=1.75,pad=0.,mat='scoria'):
     """a brown boulder set on end with the name of the lake down its face, a low stone on either side. pad: width of the gravelled ground before it. Front -y"""
     import seomun as sm
     def make(S,g,fine):
-        if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['greygravel'],.5)
+        if pad: a=np.linspace(0,2*np.pi,41)[:-1]; q=np.c_[np.cos(a)*pad*.9,np.sin(a)*pad*.36-pad*.30]*(1+.06*np.sin(a*5+1)+.04*np.sin(a*9))[:,None]; g.add(np.c_[q,np.full(40,.07)],[list(range(40))],[q.tolist()],I['gravel'],.5)
         r=np.random.default_rng(12); m=M(); nu,nv=(40,22) if fine else (16,10); a=np.linspace(0,2*np.pi,nu+1); f=np.linspace(0,1,nv); ph=r.uniform(0,6,6); V=[]
         for v in f:
             half=w/2*np.interp(v,[0,.12,.5,.74,.88,.96,1.],[.92,1.,.97,.80,.56,.30,.02]); dp=.44*np.interp(v,[0,.3,.8,1.],[1.1,1.,.62,.03]); cs,sn=np.cos(a),np.sin(a); R=(abs(cs)**2.8+abs(sn)**2.8)**(-1/2.8); wb=1+.05*np.sin(v*6+ph[0]+a*2)+.035*np.sin(v*13+ph[1]-3*a)+.02*np.sin(v*23+5*a+ph[2]); wb[-1]=wb[0]; flat=np.where(sn<-.3,.90,1.); V.append(np.c_[cs*R*half*wb+.10*(v-.5)*(v>.5),sn*R*dp*wb*flat,np.full(nu+1,-.25+v*(h+.25))+.05*np.sin(a*3+ph[3])*v*(1-v)*2])
