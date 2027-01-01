@@ -8,7 +8,7 @@ from parts import I
 from masonry import pt
 from ddpground import sheet,cut,centred
 from magicisland import rails,balustermesh,lampmesh,CL
-O=(186.,-267.5); TOP=-2.; WATER=-6.08; BANK,SOIL='lawn','barkmulch'
+O=(186.,-267.5); TOP=-2.; WATER=-6.08; BANK,SOIL,WALK,YARD,PATH='lawn','lawn','rosestone','ashpaver','redpaver'
 G_=lambda *a:unary_union([x.buffer(0) for x in a])
 sm=lambda v:(lambda w:w*w*(3-2*w))(np.clip(v,0,1))
 def upright(g,P,lo,hi,mat,flip=False,t=0.,rnd=.5):
@@ -21,15 +21,15 @@ def coping(g,P,z,w,h,mat,side):
 def span(S,g,a,b,w,fine,z=TOP,rise=.9):
     """small footbridge: a shallow arch of render between two walls, balustrades on both sides"""
     a,b=np.asarray(a,float),np.asarray(b,float); L=np.hypot(*(b-a)); d=(b-a)/L; n=np.array([-d[1],d[0]]); W=frame((*a,z),(*d,0),(*n,0),(0,0,1)); t=np.linspace(0,1,13 if fine else 7); arch=[(L*(.06+.88*u),-.55-(1.25)*(2*u-1)**2) for u in t]; q=np.array([(-.3,0),(-.3,-2.6),(L*.06,-2.6)]+arch[:]+[(L*.94,-2.6),(L+.3,-2.6),(L+.3,0)]); extrude(g,q,w,I[CL],T=W@T((0,0,0)))
-    box(g,(L/2,0,.02),(L+.6,w-.5,.06),0,I['greypaver'],.5,T=W)
+    box(g,(L/2,0,.02),(L+.6,w-.5,.06),0,I[YARD],.5,T=W)
     for e in(-1,1): p=[a+n*e*(w/2-.15)-d*.2,b+n*e*(w/2-.15)+d*.2]; rails(S.BL,g,p,z,h=1.05,pitch=.42) if fine else box(g,(L/2,e*(w/2-.15),.52),(L+.4,.18,1.04),0,I[CL],.5,T=W)
 def _ground(fine,outer,islet,walks,quay,spans,beds):
     from steelmuseum import clump
     S=H.Scene(); S.BL=[]; g=S.g('a'); A=Polygon(outer).buffer(0); C=Polygon(islet).buffer(0); ring=LineString(list(outer)+[outer[0]]); i0,i1=quay; qx=np.array(outer[i0:i1+1] if i0<i1 else outer[i0:]+outer[:i1+1],float); wall=LineString(qx); soft=ring.difference(wall.buffer(.05)); rng=np.random.default_rng(5)
     def h(P): return TOP-(TOP-WATER+.5)*(1-sm(shapely.distance(shapely.points(P[:,0],P[:,1]),soft)/5.2))
     rim=A.intersection(soft.buffer(5.4)); inner=A.difference(soft.buffer(5.4)); sheet(g,rim,h,BANK,2.6 if fine else 4.,edge=2.6 if fine else 5.)
-    way=unary_union([LineString(q).buffer(w/2) if k=='way' else Polygon(q).buffer(0) for k,w,q in walks]).intersection(inner); sheet(g,way,lambda P:np.full(len(P),TOP+.02),'tanpave',9.,edge=7.); sheet(g,inner.difference(way),lambda P:np.full(len(P),TOP),SOIL,9.,edge=7.)
-    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP),'greypaver',9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
+    way=unary_union([LineString(q).buffer(w/2) if k=='way' else Polygon(q).buffer(0) for k,w,q in walks]).intersection(inner); sheet(g,way,lambda P:np.full(len(P),TOP),WALK,9.,edge=7.); sheet(g,inner.difference(way),lambda P:np.full(len(P),TOP),SOIL,9.,edge=7.)   # level with the paving: a corner that lies under another sheet gets no light
+    bed=unary_union([Polygon(q).buffer(0) for q in beds]); sheet(g,C.difference(bed),lambda P:np.full(len(P),TOP),YARD,9.,edge=6.); sheet(g,bed,lambda P:np.full(len(P),TOP+.22),BANK,6.,edge=4.)
     for p in(bed.geoms if hasattr(bed,'geoms') else [bed]): q=np.array(p.exterior.coords); upright(g,q if not p.exterior.is_ccw else q[::-1],TOP,TOP+.24,'granite',flip=True)
     # walls of the moat round the castle
     ci=np.array(islet+[islet[0]],float); ci=ci if Polygon(islet).exterior.is_ccw else ci[::-1]; qo=qx if Polygon(outer).exterior.is_ccw else qx[::-1]; gap=unary_union([LineString([a,b]).buffer(w/2-.1,cap_style=2) for a,b,w in spans])
@@ -58,7 +58,7 @@ def _shore(lake,width,walk,gaps):
     """edge of the lake: a low bank with reeds of stone at the water, the path for walkers and the foot of the slope behind it"""
     S=H.Scene(); g=S.g('s'); L=Polygon(lake).buffer(0); ring=L.exterior; B=L.buffer(width).difference(L).difference(unary_union([Polygon(q).buffer(0) for q in gaps]) if gaps else Polygon())
     f=lambda P:np.interp(shapely.distance(shapely.points(P[:,0],P[:,1]),L),[0,.5,1.5,walk[0],walk[1],width-3.,width],[WATER-.5,WATER+.25,WATER+.62,WATER+.78,WATER+.78,WATER+1.05,WATER+.5]); a,b=[L.buffer(k) for k in walk]
-    for q,m,s in((B.intersection(a),BANK,2.4),(B.intersection(b).difference(a),'tanpave',5.),(B.difference(b),BANK,5.)): sheet(g,q,f,m,s,edge=4.)
+    for q,m,s in((B.intersection(a),BANK,2.4),(B.intersection(b).difference(a),PATH,5.),(B.difference(b),BANK,5.)): sheet(g,q,f,m,s,edge=4.)
     return S
 def shore(lake,width=15.,walk=(3.,6.6),gaps=()): return _shore(lake,width,walk,gaps),None,[]
 MAKE=dict(isleground=ground,lakeshore=shore)

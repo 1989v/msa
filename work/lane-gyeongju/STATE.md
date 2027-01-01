@@ -1,10 +1,15 @@
 # 지금 — 롯데월드 126498 (바깥 모습만). 서문시장 132532 는 통과했고 본 작업 폴더가 굽는다
 - 받은 지시: 만들 것 = 매직아일랜드의 성, 섬 둘레(석축·나무·성 앞 광장·다리), 본관과 어드벤처 유리 지붕 겉모습, 호숫가 산책로에서 보이는 면. 만들지 않을 것 = 놀이기구·실내·캐릭터·상호 간판(자리는 나무와 땅, 추정란에 적기)
-- 순서: 1) 사진 모으기(끝) 2) 성 -> 사진과 나란히 놓은 그림 보고 3) 답을 기다리는 동안 본관
-- 합치기 끝: lane/all, c4a68aa6a(석촌호수) -> 커밋 fd78d47f0. 서울 갈래 파일(lotteground/lottemall/lottecity/lottetower/cityroads.py, regions/lotte-tower.json, sites/tour-2492348.json)은 읽기만
-- 작업 폴더 `$S/lo`: 사진 `o/`(원본 크기) `b/` `c/` `n/`, 출처 `src_c.txt`, 지도 그림 `plan.py`, 카메라 풀이 `bundle.py cam1.py cam2.py` -> `cams.json`, 재는 도구 `meas.py`(성의 축 기준 u 동 / v 다리 반대쪽 / z 섬 땅), 잰 값 `m1.py m2.py`
-- 성: 중심 (186,-267.5), 축 (.4775,-.8786), 섬 땅 z=-2(타워 땅 기준), 꼭대기 38.5 m, 지도 평면이 축에 맞는다. 정면 사진 n/07, 뒤 o/d1 o/d9, 서쪽 n/24, 위 o/t1
-- 새 재질은 24/80 부터, MATS 맨 뒤. 셰이더에서는 서울의 아스팔트 줄(kd==24&&vB.y>49.5)보다 앞에 둔다
+- 끝난 것: 성과 섬 땅 커밋 4363e5a6c, 대조표 `lo/castle1.jpg`(위부터 정면, 뒤, 위). 총괄이 방향을 보는 동안 본관으로 간다
+- 남은 것: 본관(way/26281660) 겉모습과 긴 유리 지붕, 본관에서 섬으로 오는 다리(way/72098102, 원뿔 탑 넷), 옆 다리 둘(way/72098105, way/72098104), 샤롯데씨어터, 호텔과 백화점, 가로등, 덤불. 본관은 지금 서울 갈래의 `lotte-neighbours` 가 그린 거친 모형이라 창과 지붕이 실물과 다르다
+- 서울 갈래 파일(lotteground/lottemall/lottecity/lottetower/cityroads.py, regions/lotte-tower.json, sites/tour-2492348.json)은 읽기만
+- 고치는 순서: 모듈 `magicisland.py`(성) `islegrounds.py`(섬 땅, 호숫가) -> `lo/bake.sh`(생성기 `lo/lw.py` 가 장소·구역·건물 목록·부분 이름을 쓴다) -> `lo/shot.sh <폴더> 이름…`(시점은 `lo/jobs.txt`) -> `cd lo; python cmp.py <폴더> n7c d1 t1a`. 재질은 `lo/mats.py` 와 `lo/storybook.glsl` 을 고치고 `mats.py` 를 돌린다. 커밋할 때 건물 목록은 `python lo/mine.py` 가 이 갈래의 줄만 스테이지에 올린다
+- 공용 파일에 더한 것: 장소 설정 `zero`(높이의 기준을 해발로 적기, 중심이 지붕 위라 필요), `without`(옆 장소 모형 빼기), 건물 목록 `for`(그 장소에서만 보이기)
+- 성: 중심 (186,-267.5), 축 (.4775,-.8786), 섬 땅 z=-2(타워 땅 기준), 꼭대기 38.5 m. 사진 카메라는 `lo/cams.json`
+  - 함정: `hilllitter` · `wildwood` 는 숲 비탈 전용 계산이 있어 평지에 깔면 검게 나온다. 섬 흙은 `lawn`
+  - 함정: 시점의 계절은 글자가 아니라 숫자다(여름 1)
+  - 함정: `landmarks.py` 를 돌리면 다른 갈래의 좌표까지 다시 반올림된다. `mine.py` 로만 올린다
+  - 예전 `magic-island` 항목은 지웠다. 타워 장소(2492348)에도 새 성이 보이고, 거기 섬 땅이 더 높으면 성 밑이 묻힌다
 
 # 경주·경상 갈래
 - 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (d884051b3, `gw/f5/compare.jpg`) · 간절곶 128022 등대 · 언덕 배치 (`gg/f3/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (2b8391987, `ss/b8/compare.jpg`) · 사유원 2815446 (8b32231aa, `sy/d7/cmpA.jpg` `cmpB.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`) · 사천바다케이블카 2606216 (3e1a3afe0, `sc/b8/compare.jpg`)

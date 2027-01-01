@@ -103,6 +103,6 @@ export const COLOUR: Record<string, [number, number, number]> = {
   seapine: [38, 46, 20], pineshade: [18, 23, 12], coastleaf: [28, 32, 12], quaypave: [184, 174, 156], woodfloor: [20, 25, 15],
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [2, 11, 108], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
-  castlelime: [216, 208, 194], pinkashlar: [200, 180, 166], motleybrick: [214, 188, 172], fleckshingle: [104, 136, 168], fleckhip: [96, 144, 192], patchshingle: [70, 140, 200], taupetimber: [128, 115, 106],
+  castlelime: [216, 208, 194], pinkashlar: [192, 176, 162], motleybrick: [214, 188, 172], fleckshingle: [104, 136, 168], fleckhip: [96, 144, 192], patchshingle: [70, 140, 200], taupetimber: [128, 115, 106],
   cityasphalt: [52, 53, 56], towerglass: [62, 84, 108], hotelglass: [15, 16, 19], hotelfin: [70, 70, 72], goldpane: [150, 128, 66], goldspandrel: [206, 168, 84],
 };

@@ -7,7 +7,7 @@ from parts import I
 from masonry import pt,poly,quad,bump,wall,hole,ogive,head,frame_y
 from steam import tube
 CL,ST,BR,RF,HP,TB='castlelime','pinkashlar','motleybrick','fleckshingle','fleckhip','taupetimber'
-DK,GD,GL,LD='dark','ochrebronze','glass','leadroof'
+DK,GD,GL,LD='dark','goldleaf','glass','ashpaver'
 TAU=2*np.pi
 Fr=lambda y:T((0,y,0))                                     # a wall that looks to the bridge: x as in the plan
 Bk=lambda y:frame((0,y,0),(-1,0,0),(0,-1,0),(0,0,1))       # a wall that looks away from it: x runs the other way
@@ -152,7 +152,8 @@ def castle():
         poly(g,Fr(-10.9),[(x0,4.9),(x1,4.9),(x1,6.),(x0,6.)],0.,DK); poly(g,Bk(12.0),rect(-x1,-x0,4.9,6.),0.,DK); deck(g,R4(x0,x1,-10.9,11.9),lo+1.0+.02,'jetgrey'); fine and grille(g,Fr(-11.0),xc,4.2,3.6,top,fine)
         # ---- body between the gates, and the terrace that carries the keep
         q=R4(-7.,6.9,-7.,4.6); A=sides(q)
-        for W,L,_ in A: quad(g,W,(0,0,lo),(L,0,lo),(L,0,11.9),(0,0,11.9),CL)
+        for W,L,_ in(A[1],A[3]): quad(g,W,(0,0,lo),(L,0,lo),(L,0,11.9),(0,0,11.9),CL)
+        for W,a,b in((Fr(-7.),x0,x1),(Bk(4.6),-x1,-x0)): e0,e1=(-7.,6.9) if W[1,3]<0 else (-6.9,7.); quad(g,W,(e0,0,lo),(a,0,lo),(a,0,11.9),(e0,0,11.9),CL); quad(g,W,(b,0,lo),(e1,0,lo),(e1,0,11.9),(b,0,11.9),CL); quad(g,W,(a,0,4.9),(b,0,4.9),(b,0,11.9),(a,0,11.9),CL)   # open where the passage runs through
         deck(g,q,11.9); battle(S,g,Fr(-7.)@T((4.9,0,0)),2.,12.15,(0,1.),corner=(0,1),fine=fine); battle(S,g,Rt(6.9)@T((-7.,0,0)),11.6,12.15,(1.,0),corner=(1,0),fine=fine); battle(S,g,Lf(-7.)@T((-4.6,0,0)),11.6,12.15,(0,0),corner=(0,0),fine=fine)
         W=Fr(-7.); bump(g,W,4.9,7.05,6.1,6.45,.16,CL); bump(g,Rt(6.9),-7.1,4.6,6.9,7.1,.10,CL)
         for x in(5.5,6.35): slit(g,W,x,8.9,10.6,fine); poly(g,W,[(x,7.2),(x+.17,7.55),(x,7.9),(x-.17,7.55)],-.03,ST)
@@ -191,7 +192,7 @@ def castle():
             da,db=[.62 if r>1 else .50 if r>.6 else .40 for r in(a,b)]; p=lambda r,d,z:np.array([(c[0]-r,c[1]-.4-(.0),z),(c[0]+r,c[1]-.4,z),(c[0]+r,c[1]-.4+2*d,z),(c[0]-r,c[1]-.4+2*d,z)]); P_,Q_=p(a,da,z0),p(b,db,z1)
             for i in range(4): j=(i+1)%4; L=np.linalg.norm(P_[j]-P_[i]); M_=np.linalg.norm(Q_[j]-Q_[i]); g.add([P_[i],P_[j],Q_[j],Q_[i]],[[0,1,2,3]],[[(0,z0),(L,z0),((L+M_)/2,z1),((L-M_)/2,z1)]],I[ST],.5)
         for z0,z1,o in((19.2,19.45,.10),(19.45,19.95,.02),(19.95,20.15,.10)): box(g,(c[0],c[1],(z0+z1)/2),(1.16+2*o,.8+2*o,z1-z0),0,I[CL])
-        for s_ in(-1,1): W=Bk(8.2); u=-c[0]+s_*2.0; t=np.arange(13)/13*TAU; rim(g,W,np.c_[np.cos(t)*.34,np.sin(t)*.34]+[u,11.45],np.c_[np.cos(t)*.56,np.sin(t)*.56]+[u,11.45],.34,GD,0.,True); poly(g,W,np.c_[np.cos(t)*.36,np.sin(t)*.36]+[u,11.45],-.10,DK); bump(g,W,u-.20,u+.20,10.55,11.0,.30,CL)
+        for s_ in(-1,1): W=Bk(8.2); u=-c[0]+s_*2.0; t=np.arange(13)/13*TAU; rim(g,W,np.c_[np.cos(t)*.20,np.sin(t)*.20]+[u,11.35],np.c_[np.cos(t)*.52,np.sin(t)*.52]+[u,11.35],.40,'rawgranite',0.,True); poly(g,W,np.c_[np.cos(t)*.22,np.sin(t)*.22]+[u,11.35],-.25,'rawgranite'); bump(g,W,u-.20,u+.20,10.45,10.95,.30,'rawgranite')
         # ---- the four round towers about the back gate
         for c,tip,ze,foot in(((4.7,6.2),19.9,14.2,lo),((-5.9,6.1),19.9,13.9,lo)):
             turn(g,c,[(2.1,foot),(2.1,9.55)],CL,N); turn(g,c,[(2.1,9.3),(2.22,9.36),(2.22,9.5),(2.1,9.56)],CL,N); crown(S,g,c,2.1,11.0,13,.36,1.0,1.05,N,fine); disc(g,c,2.1,10.5); turn(g,c,[(1.0,10.4),(1.0,10.9),(.87,11.1),(.87,ze-.4)],CL,N-4); cone(g,c,1.95,ze,tip,RF,N,.53,.87,.13); spear(c,tip-.1,1.,1.1)

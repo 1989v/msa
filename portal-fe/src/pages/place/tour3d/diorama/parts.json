@@ -607,5 +607,9 @@
   "gwangjang_east": ["동문", "", "East Gate", "동호로에서 시장 골목으로 들어가는 문입니다. 둥근 간판에 시장 이름을 적었습니다.", "The way in from Dongho-ro, under a round-topped board with the name of the market."],
   "gwangjang_west": ["서문", "", "West Gate", "창경궁로 쪽 정면입니다. 흰 판에 새긴 한자는 시장 이름인 ‘광장(廣藏)’입니다.", "The front on Changgyeonggung-ro. The two characters on the white panel are the name of the market, Gwangjang."],
   "gwangjang_food": ["먹자골목", "", "Food street", "빈대떡, 꼬마김밥, 육회를 파는 노점이 골목 가운데에 줄지어 있습니다.", "Stalls selling mung-bean pancakes, small gimbap rolls and seasoned raw beef line the middle of the street."],
-  "gwangjang_court": ["본관 원형 마당", "", "Round court", "본관 한가운데를 둥글게 비운 자리입니다. 반투명 지붕으로 햇빛이 들어옵니다.", "A round opening in the middle of the main hall, lit through a translucent roof."]
+  "gwangjang_court": ["본관 원형 마당", "", "Round court", "본관 한가운데를 둥글게 비운 자리입니다. 반투명 지붕으로 햇빛이 들어옵니다.", "A round opening in the middle of the main hall, lit through a translucent roof."],
+  "islecastle": ["매직캐슬", "", "Magic Castle", "매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.", "The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
+  "islekeep": ["가운데 탑", "", "The Keep", "돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.", "A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
+  "islecone": ["날개 달린 말 장식 탑", "", "Winged Horse Tower", "푸른 원뿔 지붕 꼭대기에 날개 달린 금빛 말이 있습니다.", "A gilded winged horse stands on the tip of the blue conical roof."],
+  "islemoat": ["성을 두른 물길", "", "Moat", "석촌호수의 물이 섬 안으로 들어와 성을 한 바퀴 돕니다. 작은 다리를 건너 섬의 다른 곳으로 갑니다.", "Water from Seokchon Lake runs into the island and round the castle. Small bridges lead to the rest of the island."]
 }

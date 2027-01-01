@@ -37,14 +37,24 @@ n3=sum(grow(Polygon(q).buffer(-1.),k,3.,0.,(.42,.62),TOP+.2) for q,k in zip(BEDS
 n4=grow(park.difference(unary_union([LAKE.buffer(8),paths,houses,brid])),950,4.6,.16,(.75,1.25)); print('trees',n1,n2,n3,n4)
 # ---------------------------------------------------------------- models
 def e(id,name,make,at,**k): a=dict(id=id,name=name,make=make); a['from']=[SITE,*at]; a['face']=round(k.pop('face',-90),2); a['args']=k.pop('args',{}); a.update(k); return a
-LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=False,skip=['way/714737958']),
+LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=False,skip=['way/714737958','relation/9932996']),
     e('isle-ground','','isleground',O,z=0.,r=150,clear=False,args=dict(outer=r1(OUT),islet=r1(ISLET),walks=WALKS,quay=quay,spans=SPANS,beds=BEDS)),
     e('isle-lake','','lakesheet',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(rings=[r1(np.array(LAKE.buffer(.5).simplify(.15).exterior.coords)[:-1],2)],holes=[r1(np.array(ISLE_.buffer(-.4).exterior.coords)[:-1],2) for ISLE_ in(Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0))],level=-6.08)),
     e('isle-shore','','lakeshore',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(lake=r1(np.array(LAKE.simplify(.1).exterior.coords)[:-1],2)))]
+for l in LM[1:4]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
 region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))],"style":"gung","soil":False,"face":-90,"pins":pins}
-SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","magic-island"],"view":[128.,-150.,40.,186.,8.,-267.5],"hour":10.4,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip"],"view":[128.,-150.,40.,186.,8.,-267.5],"hour":10.4,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+PARTS={
+"islecastle":["매직캐슬","","Magic Castle","매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.","The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
+"islekeep":["가운데 탑","","The Keep","돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.","A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
+"islecone":["날개 달린 말 장식 탑","","Winged Horse Tower","푸른 원뿔 지붕 꼭대기에 날개 달린 금빛 말이 있습니다.","A gilded winged horse stands on the tip of the blue conical roof."],
+"islemoat":["성을 두른 물길","","Moat","석촌호수의 물이 섬 안으로 들어와 성을 한 바퀴 돕니다. 작은 다리를 건너 섬의 다른 곳으로 갑니다.","Water from Seokchon Lake runs into the island and round the castle. Small bridges lead to the rest of the island."],
+}
+def parts():
+    p='../../src/pages/place/tour3d/diorama/parts.json'; L=[l for l in open(p).read().rstrip().split('\n')[:-1] if not any(l.startswith(f'  "{k}":') for k in PARTS)]; L[-1]=L[-1].rstrip(',')+','; L+=[f'  {json.dumps(k)}: {json.dumps(v,ensure_ascii=False)}'+(',' if i<len(PARTS)-1 else '') for i,(k,v) in enumerate(PARTS.items())]; open(p,'w').write('\n'.join(L)+'\n}\n'); json.load(open(p))
 def write():
-    p='landmarks.json'; L=[l for l in open(p).read().split('\n') if '"id": "isle-' not in l and '"id": "lwp-' not in l]; i=len(L)-1-next(k for k,l in enumerate(L[::-1]) if l.strip()==']'); assert L[i].strip()==']'
+    parts()
+    p='landmarks.json'; L=[l for l in open(p).read().split('\n') if '"id": "magic-island"' not in l and '"id": "isle-' not in l and '"id": "lwp-' not in l]; i=len(L)-1-next(k for k,l in enumerate(L[::-1]) if l.strip()==']'); assert L[i].strip()==']'
     L[i-1]=L[i-1].rstrip(',')+','; L[i:i]=[json.dumps(l,ensure_ascii=False)+(',' if k<len(LM)-1 else '') for k,l in enumerate(LM)]; open(p,'w').write('\n'.join(L)); json.load(open(p)); json.dump(SITE_,open(f'sites/{SITE}.json','w'),ensure_ascii=False); json.dump(region,open('regions/lotte-world.json','w'),ensure_ascii=False)
 if __name__=='__main__': write(); print('landmarks',len(LM),'quay',quay,'skipped',len(gone))
