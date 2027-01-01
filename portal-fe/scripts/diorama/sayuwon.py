@@ -365,15 +365,15 @@ def gardenpine(lite,v):
     m=M(); R=np.random.default_rng(40+v); P,q,limbs=PINE_[v]; P,q=A_(P),A_(q); t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; t/=t[-1]; u=np.linspace(0,1,len(P) if lite else 2*len(P)-1)
     from scipy.interpolate import PchipInterpolator
     C=np.stack([PchipInterpolator(t,P[:,j])(u) for j in range(3)],1); r=np.interp(u,t,q); n=len(C)//2; at=lambda k:np.array([PchipInterpolator(t,P[:,j])(k) for j in range(3)])
-    if lite: [rod(m,a,b,k,'bogwood' if i<n else 'flakebark',5) for i,(a,b,k) in enumerate(zip(C[:-1],C[1:],r))]
-    else: branch(m,C[:n+1],r[:n+1],11,'bogwood',.14,v); branch(m,C[n:],r[n:],9,'flakebark',.08,v+1)
+    if lite: [rod(m,a,b,k,'oldbark' if i<n else 'flakebark',5) for i,(a,b,k) in enumerate(zip(C[:-1],C[1:],r))]
+    else: branch(m,C[:n+1],r[:n+1],11,'oldbark',.14,v); branch(m,C[n:],r[n:],9,'flakebark',.08,v+1)
     for i,(k,a,l,up) in enumerate(limbs):
         p=at(k); a=np.radians(a); o=A_([np.cos(a),np.sin(a),0]); n_=A_([-o[1],o[0],0]); w=np.linspace(0,1,3 if lite else 6)[:,None]; B=p+o*l*w+[0,0,up]*w-[0,0,.10*l]*np.sin(np.pi*w)+n_*np.sin(w*5+i)*l*.07; rr=float(np.interp(k,t,q))*np.interp(w[:,0],[0,1],[.62,.14])+.008
         [rod(m,x,y,z,'flakebark',3) for x,y,z in zip(B[:-1],B[1:],rr)] if lite else branch(m,B,rr,6,'flakebark',0.,v+i)
         E=[(1.,0,1.),(.74,.30,.85),(.70,-.32,.85)]+([(.46,.22,.7),(.42,-.24,.7)] if l>2.2 else [])
         for f,sd,d in E:
             c=p+(B[-1]-p)*f+n_*l*sd+[0,0,.16+.10*(1-f)]; lite or rod(m,p+(B[-1]-p)*f*.72-[0,0,l*.05],c-[0,0,.1],.018,'flakebark',4); R_=(.50+.21*l)*d
-            for _ in range(11 if lite else 84): b=R.uniform(0,6.283); s=np.sqrt(R.random()); fan(m,c+[np.cos(b)*s*R_,np.sin(b)*s*R_,.34*R_*(1-s*s)*R.uniform(.1,1.)],(np.cos(b)*s*.9,np.sin(b)*s*.9,.8),(.50 if lite else .225)*R.uniform(.8,1.2)*(1 if v<3 else .8),R)
+            for _ in range(11 if lite else 84): b=R.uniform(0,6.283); s=np.sqrt(R.random()); fan(m,c+[np.cos(b)*s*R_,np.sin(b)*s*R_,.34*R_*(1-s*s)*R.uniform(.1,1.)],(np.cos(b)*s*.9,np.sin(b)*s*.9,.8),(.50 if lite else .225)*R.uniform(.8,1.2)*(1 if v<3 else .8),R,mat='sunpine')
     return m
 def stakes(g,x,y,z,r=1.9,h=2.3,n=3,a0=.4,lite=False):
     """poles that hold up a tree planted not long ago"""
@@ -407,14 +407,14 @@ def bushtree(lite,v,mat):
     def grow(p,d,l,r,k):
         q=p
         for i in range(3):
-            d=d+R.normal(size=3)*[.20,.20,.08]+[0,0,.04]; d/=np.linalg.norm(d); e=q+d*l/3; rod(m,q,e,r*(1-.12*i),'bogwood',3 if lite or k>1 else 7); q=e
+            d=d+R.normal(size=3)*[.20,.20,.08]+[0,0,.04]; d/=np.linalg.norm(d); e=q+d*l/3; rod(m,q,e,r*(1-.12*i),'oldbark',3 if lite or k>1 else 7); q=e
             if k>1 and not(lite and i<2): tips.append((q,d))
         if k==3: return
         for j in range(3): a=R.uniform(0,6.283); s=(.72 if v==0 else .46)+.06*k; grow(q,d*.7+A_([np.cos(a)*s,np.sin(a)*s,.20 if v==0 else .34]),l*R.uniform(.62,.80),r*.58,k+1)
     N_,s,l0,r0=[(5,1.,1.35,.085),(4,.42,1.75,.085),None,(3,.20,2.0,.055)][v]
     for j in range(N_): a=j*2*np.pi/N_+R.uniform(-.3,.3); grow(A_([.10*np.cos(a),.10*np.sin(a),-.2]),A_([np.cos(a)*s,np.sin(a)*s,.85]),l0,r0,0 if not lite else 1)
     for q,d in tips:
-        for _ in range(3 if v!=3 else 2): spray(m,q+R.normal(size=3)*(.22 if lite else .17),d+R.normal(size=3)*.6,(.25 if lite else .078)*R.uniform(.75,1.3),R,mat,.9)
+        for _ in range((3 if lite else 5) if v!=3 else 2 if lite else 3): spray(m,q+R.normal(size=3)*(.22 if lite else .17),d+R.normal(size=3)*.6,(.24 if lite else .056)*R.uniform(.75,1.3),R,mat,.9)
     return m
 def bushtrees(at,poles=()):
     """small many-stemmed trees of a garden. at: [x, y, z of the foot, turn in degrees, size, kind 0-2, leaf]"""
@@ -424,13 +424,30 @@ def bushtrees(at,poles=()):
         for x,y,z,a,k,v,n in at: S.put(f'syb{int(v)}{n}',[T((x,y,z),rz=np.radians(a),s=(k,k,k))])
         [stakes(g,x,y,z,r,h,int(n),lite=lite) for x,y,z,r,h,n in poles]; return S
     return make(True),make(False),[]
+def worn(m,seed,nu,nv,mat):
+    """one weathered stone of the garden in the unit box: a few broad worn faces, level cracks and a pitted skin, its foot sunk"""
+    r=np.random.default_rng(seed); q=r.normal(size=(13,3)); q/=np.linalg.norm(q,axis=1)[:,None]; q=np.r_[q,[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]]]; e=np.r_[r.uniform(.80,1.08,13),.80,.9,1.,1.,.92,.92]
+    t=np.linspace(0,2*np.pi,nu+1); f=np.linspace(-np.pi/2,np.pi/2,nv)[:,None]; U=np.stack([np.cos(f)*np.cos(t),np.cos(f)*np.sin(t),np.broadcast_to(np.sin(f),(nv,nu+1))],2); R_=(np.maximum(np.einsum('ijk,lk->ijl',U,q)/e,0)**24).sum(2)**(-1/24); P=U*R_[...,None]
+    w=0.
+    for k,a in((3.1,.050),(6.3,.030),(12.5,.016)):
+        for _ in range(3): d=r.normal(size=3); w=w+a*np.sin(P@d*k/np.linalg.norm(d)*1.4+r.uniform(0,6.3))
+    z=P[...,2]+.10*np.sin(P[...,0]*2.3+r.uniform(0,6))+.07*np.sin(P[...,1]*3.1); c=sum(np.exp(-((z-h)/.045)**2) for h in r.uniform(-.25,.62,3)); P=P*(1+w-.07*c)[...,None]; P[:,-1]=P[:,0]; P[0]=P[0].mean(0); P[-1]=P[-1].mean(0)
+    grid(m,P*.5,I[mat],smooth=True,rnd=float(r.uniform(.25,.75)),flip=True)
+def gardenstones(at,mats=('limestone','limestone','slabrock','limestone','limestone','slabrock'),seed=5):
+    """weathered stones set about a garden, half sunk. at: [x, y, z of the foot, width, depth, height, turn]"""
+    def make(lite):
+        S=H.Scene(); W=[[] for _ in mats]; r=np.random.default_rng(seed)
+        for k,n in enumerate(mats): m=M(); worn(m,seed*17+k,12 if lite else 30,7 if lite else 17,n); S.lib[f'sygs{k}']=('m',m)
+        for x,y,z,w,d,h,a,*_ in at: W[int(r.integers(len(mats)))].append(T((x,y,z+h*.28),rz=np.radians(a),rx=r.normal(0,.09),ry=r.normal(0,.09),s=(w,d,h*1.25)))
+        [S.put(f'sygs{k}',v) for k,v in enumerate(W) if v]; return S
+    return make(True),make(False),[]
 # ---------------------------------------------------------------- cube of slabs on the hilltop
 def slabcube(w=5.3,h=7.7,out=.95):
     """water tank clad in upright slabs of concrete. A stair winds round it: a short flight along the left side, a long one along the front, and a third on the right that climbs into a gap in the wall, where the steps go on between the wall and a square platform with a round stone. Front faces the lawn"""
     X=w/2; G=-1.4; L1,L2,L3=1.3,4.2,5.55; R1=X+out; out_=[]; TOP=h-.3
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(3); tone=lambda:float(r.uniform(.60,.70))
-        W_=lambda q,lo,hi,mat='stonepanel',top='stonepanel',rn=None:body(g,q,lo,hi,mat,top=top,lift=3.9,foot=0.,rnd=tone() if rn is None else rn)
+        W_=lambda q,lo,hi,mat='fairface',top='fairface',rn=None:body(g,q,lo,hi,mat,top=top,lift=3.9,foot=0.,rnd=tone() if rn is None else rn)
         rc=lambda x0,x1,y0,y1:[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
         W_(rc(-X,X,-X,X),G,L3,rn=.66)                                                        # the tank
         W_(rc(-X,1.21,-X,-X+.34),L3,h-.22); W_(rc(-.80,1.21,-X-.16,-X+.34),L3-2.1,h); W_(rc(1.21,X-.16,-X,-X+.34),L3,h-.10)   # front wall, its middle stands forward and higher
@@ -439,18 +456,18 @@ def slabcube(w=5.3,h=7.7,out=.95):
         W_(rc(.44,X-.34,X-.34,X),L3,h-.12); W_(rc(-1.27,.44,X-.52,X-.20),L3,h-.34); W_(rc(-X,-1.27,X-.38,X-.04),L3,h-.16)   # back wall
         W_(rc(-X,-X+.34,.85,X-.38),L3,h-.06); W_(rc(-X+.34,-X+.50,-X+.34,.85),L3,h-.06); W_(rc(-X+.16,-X+.50,-X,.85),L3,h-.06)
         W_(rc(-1.47,1.74,-1.31,1.63),L3,TOP,rn=.75); W_(rc(-X+.5,1.74,1.63,X-.5),L3,h-1.35,rn=.70); W_(rc(-X+.5,-1.47,-.2,1.63),L3,h-1.35,rn=.70)   # platform, and the walk round it
-        for i in range(4): box(g,(1.74+.43,.62+i*.29,(L3+(L3+.20*(i+1)))/2),(.82,.30,.20*(i+1)),0,I['stonepanel'],.6); box(g,(1.35-.28*i,1.63+.40,(L3+L3+.8+.10*(i+1))/2),(.29,.80,.8+.10*(i+1)),0,I['stonepanel'],.6)
-        for i in range(3): box(g,(-1.47-.15-.28*i,.9,h-1.35+(.26*(3-i))/2),(.29,.9,.26*(3-i)),0,I['stonepanel'],.62)
+        for i in range(4): box(g,(1.74+.43,.62+i*.29,(L3+(L3+.20*(i+1)))/2),(.82,.30,.20*(i+1)),0,I['fairface'],.6); box(g,(1.35-.28*i,1.63+.40,(L3+L3+.8+.10*(i+1))/2),(.29,.80,.8+.10*(i+1)),0,I['fairface'],.6)
+        for i in range(3): box(g,(-1.47-.15-.28*i,.9,h-1.35+(.26*(3-i))/2),(.29,.9,.26*(3-i)),0,I['fairface'],.62)
         m=M(); lathe(m,[(1.42,0),(1.42,.06),(0.,.06)],28 if fine else 12,I['rawgranite'],smooth=False); g.merge(m,T((.13,.16,TOP)))
         if fine:
-            for k in range(13): c_=np.radians(k*30); box(g,(0,0,0),(1.0,.02,.012),0,I['stonepanel'],.3,T=T((.13,.16,TOP+.064),rz=c_)@T((.88,0,0)))
-            m=M(); lathe(m,[(.30,0),(.30,.02),(0,.02)],16,I['stonepanel'],smooth=False); g.merge(m,T((.13,.16,TOP+.06)))
+            for k in range(13): c_=np.radians(k*30); box(g,(0,0,0),(1.0,.02,.012),0,I['fairface'],.3,T=T((.13,.16,TOP+.064),rz=c_)@T((.88,0,0)))
+            m=M(); lathe(m,[(.30,0),(.30,.02),(0,.02)],16,I['fairface'],smooth=False); g.merge(m,T((.13,.16,TOP+.06)))
         # the stairs, solid down to the ground
-        flight=lambda p,d,n,z0,z1,t,wd,lo=G:[box(g,(0,0,0),(t+.004 if d[0] else wd,wd if d[0] else t+.004,z0+(z1-z0)*(i+1)/n-lo),0,I['stonepanel'],.60,T=T((p[0]+d[0]*t*(i+.5),p[1]+d[1]*t*(i+.5),(z0+(z1-z0)*(i+1)/n+lo)/2))) for i in range(n)]
+        flight=lambda p,d,n,z0,z1,t,wd,lo=G:[box(g,(0,0,0),(t+.004 if d[0] else wd,wd if d[0] else t+.004,z0+(z1-z0)*(i+1)/n-lo),0,I['fairface'],.60,T=T((p[0]+d[0]*t*(i+.5),p[1]+d[1]*t*(i+.5),(z0+(z1-z0)*(i+1)/n+lo)/2))) for i in range(n)]
         xa=-R1+out; ya=-X-out/2; n1,n2,n3=7,16,8; t1,t2=.30,.27; y3=-X+.06; t3=(-.5-y3)/n3
         W_(rc(-R1,-X,-R1,-X),G,L1,rn=.66); flight((-X-out/2,-X+n1*t1),(0,-1),n1,.05,L1,t1,out); x2=-X+n2*t2; flight((-X,ya),(1,0),n2,L1,L2,t2,out); W_(rc(x2,R1,-R1,-X),G,L2,rn=.66); W_(rc(X,R1,-X,y3),G,L2,rn=.66); flight((X+out/2,y3),(0,1),n3,L2,L3,t3,out); W_(rc(X,R1,-.5,.35),G,L3,rn=.66)
         # skin of the stairs: flat faces that carry the marks of the boards
-        sk=lambda O,U,P,rn:facet(g,O,U,(0,0,1),P,'stonepanel',rnd=.64); e=.012
+        sk=lambda O,U,P,rn:facet(g,O,U,(0,0,1),P,'fairface',rnd=.64); e=.012
         step=lambda s0,t,n,z0,z1:[q_ for i in range(n) for q_ in((s0+t*i,z0+(z1-z0)*(i+1)/n),(s0+t*(i+1),z0+(z1-z0)*(i+1)/n))]
         sk((-R1,-R1-e,0),(1,0,0),[(0,G),(2*R1,G),(2*R1,L2),(R1+x2,L2),*step(out,t2,n2,L1,L2)[::-1],(out,L1),(0,L1)],.56)
         sk((R1+e,-R1,0),(0,1,0),[(0,G),(R1+X,G),(R1+X,4.75),(R1+1.2,4.75),(R1+1.2,5.0),(R1+.35,5.0),(R1+.35,L3),(R1-.5,L3),*step(R1+y3,t3,n3,L2,L3)[::-1],(R1+y3,L2),(0,L2)],.42)
@@ -462,7 +479,7 @@ def slabcube(w=5.3,h=7.7,out=.95):
                                  ((-X,-X+1.,G,h-.95,.16),(-1.35,-.35,G,h-2.2,.10),(.1,1.2,G,h-1.6,.22),(.7,1.9,G,h-4.4,.34),(1.75,X,G,h-2.9,.12),(-X+.6,-.6,G,h-5.2,.28)),
                                  ((-X,X,G,h-1.62,.08),(-X,-X+.62,G,h-1.5,.20),(-X+.82,-X+1.72,G,h-3.55,.27),(-X-.02,-X+.45,G,h-5.1,.34),(-.95,X-.25,L1-.9,h-4.3,.16)))):
             a=np.radians(90*k); R=A_([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]); d0=out if k==1 else 0.
-            for u0,u1,z0,z1,d in rows: P=A_([(u0,-X-d0-d),(u1,-X-d0-d),(u1,-X-d0+.1),(u0,-X-d0+.1)])@R.T; body(g,P,z0,z1,'stonepanel',lift=3.9,foot=0.,rnd=tone(),under='stonepanel' if z0>0 else None)
+            for u0,u1,z0,z1,d in rows: P=A_([(u0,-X-d0-d),(u1,-X-d0-d),(u1,-X-d0+.1),(u0,-X-d0+.1)])@R.T; body(g,P,z0,z1,'fairface',lift=3.9,foot=0.,rnd=tone(),under='fairface' if z0>0 else None)
             if fine: [box(g,(0,0,0),(.022,.02,z1-z0),0,I['concrete'],.3,T=T(rz=a)@T((u,-X-d-.004,(z0+z1)/2))) for u,z0,z1,d in {0:((-1.35,h-1.55,h-.25,0.),(.2,h-2.8,h-.02,.16)),2:((-1.9,1.,h-1.,.16),(.6,3.5,h-1.65,.22),(-.9,.5,h-2.3,.10)),3:((1.1,h-1.5,h-.1,-.16),(.1,3.,h-1.65,.08),(.4,.2,h-4.35,.16))}.get(k,())]
         if fine:
             box(g,(.1,-R1-.02,.75),(.62,.05,1.9),0,I['millsteel'],.5); box(g,(-.75,-R1-.02,.2),(.5,.04,.75),0,I['cleanwhite'],.5)
@@ -524,4 +541,4 @@ def entrycourt(sign=(0.,0.),walls=(),booth=None,slabs=()):
     x,y=sign[:2]; z=sign[2] if len(sign)>2 else 0.; a=sign[3] if len(sign)>3 else 0.; W=T((x,y,z),rz=np.radians(a)); box(g,(0,0,1.45),(.95,.30,3.3),0,I['darkgranite'],.35,T=W)
     if booth: x,y,z,a=booth; W=T((x,y,z),rz=np.radians(a)); box(g,(0,0,1.15),(5.4,2.8,2.9),0,I['weathersteel'],.5,T=W); box(g,(0,-1.42,1.6),(4.4,.06,1.3),0,I['deepglass'],.4,T=W); box(g,(0,-.3,2.72),(6.6,4.,.22),0,I['weathersteel'],.65,T=W)
     return S,None,[pt('chiheomun',sign[0],sign[1],z+4.2)]
-MAKE=dict(yuwon=yuwon,gardenpines=gardenpines,bushtrees=bushtrees,conifers=conifers,forkhouse=forkhouse,leantower=leantower,steelhouse=steelhouse,steelway=steelway,sunkcourt=sunkcourt,pondhall=pondhall,birdtower=birdtower,foldchapel=foldchapel,slabcube=slabcube,glasscafe=glasscafe,raft=raft,foldframe=foldframe,gardenwalls=gardenwalls,entrycourt=entrycourt)
+MAKE=dict(yuwon=yuwon,gardenpines=gardenpines,bushtrees=bushtrees,conifers=conifers,gardenstones=gardenstones,forkhouse=forkhouse,leantower=leantower,steelhouse=steelhouse,steelway=steelway,sunkcourt=sunkcourt,pondhall=pondhall,birdtower=birdtower,foldchapel=foldchapel,slabcube=slabcube,glasscafe=glasscafe,raft=raft,foldframe=foldframe,gardenwalls=gardenwalls,entrycourt=entrycourt)
