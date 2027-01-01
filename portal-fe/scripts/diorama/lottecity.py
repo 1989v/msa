@@ -26,10 +26,10 @@ def gold(g,lite):
     """two residential towers of gold glass: a notched core that rises above lower wings with leaning glass roofs, on a shared base"""
     T_=[[(-219.,212.),(-193.,186.),(-181.,181.),(-168.,188.),(-169.,214.),(-174.,236.),(-184.,252.),(-216.,237.)],[(-128.,217.),(-132.,196.),(-127.,172.),(-116.,166.),(-79.,180.),(-90.,217.),(-112.,227.)]]
     G_,B_='goldpane','goldspandrel'
-    def body(p,z0,z1): block(g,p,z0,z1,G_,1.7,3.5,None,top='sheetgrey',lite=lite); A=ccw(np.array(p,float)); [bump(g,*(lambda W,l:(W,0,l))(*face(A[i],A[(i+1)%len(A)])),z,z+(1.2 if lite else .8),.16,B_) for i in range(len(A)) for z in np.arange(z0+2.2,z1-1.2,3.5*(3 if lite else 1))]
+    def body(p,z0,z1): block(g,p,z0,z1,G_,1.7,3.5,None,top='sheetgrey',lite=lite); A=ccw(np.array(p,float)); [bump(g,*(lambda W,l:(W,0,l))(*face(A[i],A[(i+1)%len(A)])),z,z+(1. if lite else .8),.16,B_) for i in range(len(A)) for z in np.arange(z0+2.2,z1-1.2,3.5*(2 if lite else 1))]
     for k,P in enumerate(T_):
         q=Polygon(P).simplify(4.); c=np.array(q.centroid.coords[0]); P=ccw(np.array(q.exterior.coords)[:-1]); n=len(P); wing=97.-5*k; at_=lambda s:c+(P-c)*s
-        S,V=at_(.93),at_(.50); body(S,-1.,117.-3*k); wedge(g,S,V,117.-3*k,130.5,G_); body(V,130.5,134.); parapet(g,V,133.8,B_,1.2,.3)
+        S,Q,V=at_(.94),at_(.78),at_(.54); h=113.-3*k; body(S,-1.,h); wedge(g,S,Q,h,h+6.5,G_); body(Q,h+6.5,h+12.5); wedge(g,Q,V,h+12.5,131.,G_); body(V,131.,135.); parapet(g,V,134.8,B_,1.2,.3)
         for i in range(n):       # proud bays, each ending at its own height under a slope of glass, and dark slots between them
             a,b=P[i],P[(i+1)%n]; l=np.hypot(*(b-a)); d=(b-a)/l; m=np.array([d[1],-d[0]])
             if l<13: continue

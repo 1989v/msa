@@ -1,8 +1,8 @@
 #!/bin/bash
-# exact-camera pairs with the two photos whose cameras were solved, and the hero view. lwcmp.sh [b]
+# exact-camera pairs with the two photos whose cameras were solved, and the hero view. The targets lie well inside the town: the sun's shadows are drawn round the target. lwcmp.sh [b]
 . ~/.cache/msa-diorama/lane-seoul.sh; export ABS=1
-W=2846 H=1366 $S/lw.sh $S/after/lwa $1 lvl=-150.187,-610.443,97.205,-160.072,-510.933,97.205:1:${HL:-10}:83.690 2>&1 | tail -2
-W=3288 H=1500 $S/lw.sh $S/after/lwb b p1=277.466,341.457,72.714,273.318,241.543,72.714:1:${HP:-15}:67.127 | tail -1
+W=2846 H=1366 $S/lw.sh $S/after/lwa $1 lvl=-150.187,-610.443,97.205,-189.727,-212.403,97.205:1:${HL:-10}:83.690 2>&1 | tail -2
+W=3288 H=1500 $S/lw.sh $S/after/lwb b p1=277.466,341.457,72.714,262.948,-8.242,72.714:1:${HP:-15}:67.127 | tail -1
 python - <<'P'
 from PIL import Image
 A='~/.cache/msa-diorama/lane-seoul/after/'; R=A+'../ref/lw/'

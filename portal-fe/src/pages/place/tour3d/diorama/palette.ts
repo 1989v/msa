@@ -101,5 +101,5 @@ export const COLOUR: Record<string, [number, number, number]> = {
   seapine: [38, 46, 20], pineshade: [18, 23, 12], coastleaf: [28, 32, 12], quaypave: [184, 174, 156], woodfloor: [20, 25, 15],
   arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [15, 29, 112], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
   museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
-  cityasphalt: [52, 53, 56], towerglass: [66, 82, 102], hotelglass: [50, 52, 57], hotelfin: [70, 70, 72], goldpane: [94, 85, 58], goldspandrel: [140, 116, 68],
+  cityasphalt: [52, 53, 56], towerglass: [66, 82, 102], hotelglass: [27, 27, 30], hotelfin: [60, 58, 57], goldpane: [118, 105, 66], goldspandrel: [160, 134, 78],
 };

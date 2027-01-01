@@ -31,16 +31,22 @@
 
 ## 하는 중
 - DDP tour-2470006: 본체 `5b08e58d3`, 이웃 건물과 도로 `3f3f8ac73`. 시트 `after/sheets/2470006-neighbours.jpg`, `-east.jpg`, `-whole.jpg`, `-plaza.jpg`, `-park.jpg`. 도면 판독은 `dd/READINGS.md`, 지역·사이트 생성은 `gendd.py`(도로는 `dd_roads.py`, 이웃 건물은 `ddpcity.py`), 굽기와 촬영은 `dd.sh`. 남은 것: 성화대는 자리를 몰라 넣지 않음, 행사장 경사 천창 없음
-- 롯데월드타워 tour-2492348: 완료 `bc35b123c`. 대조 시트 `after/sheets/2492348-{whole,lakeside,mall,views}.jpg`. 굽기와 촬영은 `lw.sh`, 사진 시점 비교는 `lwcmp.sh`, 항목은 `genlw.py` + `lw_roads.py` 가 쓴다(JSON 을 손으로 고치지 않는다)
+- 롯데월드타워 tour-2492348: 다섯 가지 수정 완료. 호수와 다리 `c4a68aa6a`, 나머지 `be5b21a84`. lane/all 합침 `41227cbfe`. 시트 `after/sheets/2492348-{whole,neighbours,roads,mall,lakeside,views}.jpg`
+  - 항목은 `genlw.py` + `lw_roads.py`(도로) + `lw_traffic.py`(중앙 화단과 차)가 쓴다. JSON 을 손으로 고치지 않는다. 굽기와 촬영 `lw.sh`, 사진 시점 비교 `lwcmp.sh`, 시트 `lwsheets.py`, 사진 시점 값 `solved.txt`
+  - 사진 시점의 목표점은 마을 안쪽에 둔다. 그림자는 목표점 둘레에만 그려져서, 목표점이 호수 위에 있으면 타워에 그늘이 지지 않아 하얗게 찍힌다
+  - 타워 북쪽 광장(몰과 타워 사이)은 어느 시각에도 타워와 건물 그늘이다(봄·가을 6.5~17시를 찍어 확인). 해가 드는 광장 사진은 서쪽 소나무 광장을 쓴다
+  - 추정: 차의 자리, 중앙 화단의 모양(차로 사이의 빈 곳), 금색 빌딩의 층 높이와 돌출부 배열, 호수 바깥 기슭
+  - 남은 것: 금색 빌딩의 돌출부가 사진보다 단순, 광장 바닥 벽돌색, 롯데월드 쪽 건물(경주 레인), 밤 호텔 불빛
+- 롯데월드 126498 은 경주 레인으로 넘어갔다. 국립중앙박물관 재심사 네 가지는 `6be5edb6d` / `6620a79e1`, 저장 `4ec6fe8d6` 으로 끝났다
 
-## 남은 곳 (팀장 지시 순서)
-1. 국립중앙박물관 129703 재심사 네 가지: 긴 벽 돌 밝기 차와 가로 줄눈 · 연못 언덕 나무 겹치기 · 열린마당 너머 남산과 타워 · 연못 색(`"pondtone"`, 셰이더는 고치지 않음)
-2. 롯데월드 126498 바깥 모습만: 석촌호수, 매직아일랜드 성과 섬 윤곽, 다리, 본관과 유리 지붕. 롯데월드타워와 한 지역 파일, 롯데월드만 쓰는 파일 3MB 이내
-3. `bench.sh` 로 2492348 · 126535 · 2470006 · 129703 · 126498 을 `gyeongbokgung|home=home` 과 같은 실행에서 잰다
-4. 마지막 보고 뒤 새 장소를 시작하지 않는다. 청계천 129507 은 다른 레인이 한다
+## 지킬 것
+- 10분 가까이 걸리는 굽기와 촬영은 `perl -e 'alarm 560; exec @ARGV' bash …` 로 감싼다
+- 새 재질 번호는 24/50 부터, MATS 맨 뒤에만 붙인다. 확인은 `python ~/.cache/msa-diorama/lane-main/prefix.py $S/parts_all.py`, 겹침은 레포 뿌리에서 `python3 $T/variants.py seoul gyeongju jeju chungcheong jeolla`
+- 합친 뒤 `python landmarks.py` 가 bangpoquay.py 의 순환 import 로 죽는다. lw.sh 처럼 `python -c "import landmarks,runpy; runpy.run_path('landmarks.py',run_name='__main__')"` 로 부른다
+- 커밋 전: `python $S/keepmine.py <접두사>` → `bash $S/stage.sh`. stage.sh 뒤에는 옛 팩이 서빙되므로 다시 찍으려면 다시 굽는다
 
-- 커밋 전: `keepmine.py <내 id 머리글자>` 가 landmarks.json 에서 남의 줄을 HEAD 대로 돌린다. 타입 검사는 `npx tsc -b --noEmit | grep tour3d` 가 비어야 한다(`-p .` 는 파일을 읽지 않는다)
-- palette.ts 에서 VARIANT 표는 `};` 단독 줄이 아니라 `… };` 로 끝난다. 줄을 COLOUR 에 잘못 넣으면 타입 검사만 잡는다
+## 남은 곳
+- 없음. 다음 일은 팀장이 정한다
 
 ## 함정
 - 못가 땅 높이 점이 못가 길보다 높으면 `works.banks` 의 밝은 갓돌이 솟아 새 연석을 뚫고 나온다. 못에서 15 m 안의 점은 길 높이로 맞춘다.

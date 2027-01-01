@@ -22,8 +22,8 @@ def lie(lines):
 def strip(g,L,z,a,b,o,h,mat,up=.022,step=14.):
     """painted line between two lengths a and b of a line, o metres to its left"""
     n=max(2,int((b-a)/step)+2); S=np.linspace(a,b,n); p=np.array([L.interpolate(s).coords[0] for s in S]); q=np.array([L.interpolate(min(s+.5,L.length)).coords[0] for s in S])-np.array([L.interpolate(max(s-.5,0)).coords[0] for s in S]); q/=np.maximum(np.hypot(*q.T),1e-6)[:,None]; m=np.c_[-q[:,1],q[:,0]]; l,r=p+m*(o+h),p+m*(o-h); V=np.r_[np.c_[r,z(r)+up],np.c_[l,z(l)+up]]; g.add(V,[[i,i+1,i+1+n,i+n] for i in range(n-1)],None,I[mat],.5)
-def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=()):
-    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb"""
+def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphalt',paint=1.,decks=(),merge=False):
+    """lines: [width, lanes, kind, points [x, y, z]] in the direction of travel, traffic on the right; kind 'main' has a yellow line on its left, 'two' runs both ways with a yellow pair in the middle, 'side' has only white ones, 'bus' is a single lane. without: outlines kept free. across: middle lines of crossings. islands: lines of bus stops in the road. paint: how wide the painted lines are. decks: outlines of bridges that bring their own surface; the road meets them without a kerb. merge: leave out the lines of a slip road where it already runs inside the wider one"""
     box_=shapely.box(-bounds,-bounds,bounds,bounds); z=lie([l[3] for l in lines]); G=[LineString(np.array(l[3])[:,:2]) for l in lines]; off=unary_union([Polygon(p).buffer(0) for p in [*without,*decks]]) if len(without)+len(decks) else Polygon(); rim=unary_union([Polygon(p).exterior for p in decks]).buffer(.4) if len(decks) else None
     R=unary_union([l.buffer(w[0]/2,cap_style=1 if w[2]!='main' else 1) for l,w in zip(G,lines)]).buffer(2.2).buffer(-2.2).intersection(box_).difference(off); R=[p for p in(R.geoms if hasattr(R,'geoms') else [R]) if p.area>60]; R=[Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>14]).simplify(.12) for p in R]; whole=unary_union(R)
     Z_=[LineString(a) for a in across]; stop=unary_union([a.buffer(3.4,cap_style=2) for a in Z_]) if Z_ else Polygon()
@@ -34,6 +34,9 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
         for j,l in enumerate(G):
             if j!=i and lines[j][2]!='bus' and l.distance(p)<lines[j][0]/2+1.5 and abs(d@turn(l,l.project(p)))<.86: return False
         return True
+    def over(i,q):
+        """the point lies well inside a road that is wider than this one, or drawn before it"""
+        return merge and any(j!=i and lines[j][2]!='bus' and (lines[j][0]>lines[i][0] or lines[j][0]==lines[i][0] and j<i) and G[j].distance(q)<lines[j][0]/2-.9 for j in range(len(G)))
     def make(lite):
         S=H.Scene(); g=S.g('road'); m=S.g('marks')
         for p in R:
@@ -54,12 +57,14 @@ def roads(lines,without=(),across=(),islands=(),bounds=446.,lane=3.2,mat='asphal
             for o,ink,dash in rows:
                 if lite and dash: continue
                 s=2.; run=None; A=[]
+                e=2. if merge and not dash else st
                 while s<l.length-1:
-                    if free(i,s) and whole.contains(Point(*(np.array(l.interpolate(s).coords[0])+np.array([-turn(l,s)[1],turn(l,s)[0]])*o))):
+                    q=Point(*(np.array(l.interpolate(s).coords[0])+np.array([-turn(l,s)[1],turn(l,s)[0]])*o))
+                    if free(i,s) and whole.contains(q) and not over(i,q):
                         if dash: A.append((s,min(s+3.,l.length)))
                         else: run=run if run is not None else s
-                    elif run is not None: A.append((run,s-st/2)); run=None
-                    s+=st
+                    elif run is not None: A.append((run,s-e/2)); run=None
+                    s+=e
                 if run is not None: A.append((run,l.length))
                 for a,b in A: b>a+.5 and strip(m,l,z,a,b,o,(.075 if dash else .09)*paint,ink,step=24. if lite else 14.)
             if kind!='bus' and not lite:          # stop lines before the crossings
