@@ -26,6 +26,7 @@ METRIC|={'stackrock','reefbed'}
 METRIC|={'litbrick','oldbrick'}
 METRIC|={'seapine','pineshade','coastleaf'}
 METRIC|={'nightsail'}
+METRIC|={'pinkashlar','motleybrick','fleckshingle','fleckhip','patchshingle'}
 METRIC|={'bankgranite','towerglass','hotelglass','goldpane'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
