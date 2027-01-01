@@ -34,19 +34,26 @@ paths=unary_union([LineString(q).buffer(2.3) for k,q in way.items() if len(q)>1]
 ring=LineString(OUT+[OUT[0]]); ramp=ring.difference(LineString([OUT[(quay[0]+i)%len(OUT)] for i in range((quay[1]-quay[0])%len(OUT)+1)]).buffer(.1)); OI=Polygon(OUT).buffer(0); ways=unary_union([LineString(q).buffer(w/2+.8) if k=='way' else Polygon(q) for k,w,q in WALKS]); brid=unary_union([LineString([a,b]).buffer(w/2+1.5) for a,b,w in SPANS]+[LineString(way['way/72098102']).buffer(13),LineString(way['way/72098105']).buffer(4),LineString(way['way/72098104']).buffer(4)])
 n1=grow(OI.intersection(ramp.buffer(10.)).difference(ramp.buffer(3.4)).difference(unary_union([ways,brid])),150,4.4,.12,(.55,.95),TOP-.1); n2=grow(OI.difference(unary_union([ramp.buffer(9.5),ways.buffer(1),brid,Polygon(ISLET).buffer(7)])),130,5.6,.15,(.6,1.),TOP)
 n3=sum(grow(Polygon(q).buffer(-1.),k,3.,0.,(.42,.62),TOP+.2) for q,k in zip(BEDS,(4,3)))
-n4=grow(park.difference(unary_union([LAKE.buffer(8),paths,houses,brid])),950,4.6,.16,(.75,1.25)); print('trees',n1,n2,n3,n4)
+n3+=grow(unary_union([Polygon(q).buffer(0) for k,w,q in WALKS if k=='area']).buffer(-3.5),18,8.5,.1,(.7,1.05),TOP)
+n4=grow(park.difference(unary_union([LAKE.buffer(8),paths,houses,brid])),1250,4.,.16,(.75,1.25)); print('trees',n1,n2,n3,n4)
+jam=unary_union([LineString(way[k]) for k in('way/1142111577','way/1485643872')]); own=unary_union([hb.buffer(1.5)]+[Polygon(B[k]).buffer(2) for k in('way/714738005','way/714738008','way/636503308','way/73533847')]+[LineString([(103,-104),(126,-151)]).buffer(9)])
+n5=grow(jam.buffer(10.5).difference(jam.buffer(6.2)).difference(unary_union([own,LAKE.buffer(6)])).intersection(shapely.box(-300,-170,330,0)),190,5.6,.0,(1.15,1.5))                # rows along the road between the hall and the lake
+n5+=grow(jam.buffer(19.).difference(jam.buffer(11.5)).difference(unary_union([own.buffer(1.5),LAKE.buffer(40)])).intersection(shapely.box(-90,-140,175,-60)),70,6.,.0,(1.35,1.75))
+n6=grow(Polygon([(226,-72),(250,-58),(262,-34),(256,-14),(246,-12),(232,-46)]),34,4.,.5,(.8,1.3),None); n7=grow(Polygon([(133.5,83.),(150.8,88.3),(141.9,107.),(131.,115.),(112.,113.6),(118.5,96.)]).buffer(-1.).difference(Polygon([(136.4,90.4),(143.,93.),(139.,100.5),(128.4,101.4)]).buffer(1.)),22,3.2,0.,(.4,.55),69.9); print('street',n5,n6,n7)
 # ---------------------------------------------------------------- models
 def e(id,name,make,at,**k): a=dict(id=id,name=name,make=make); a['from']=[SITE,*at]; a['face']=round(k.pop('face',-90),2); a['args']=k.pop('args',{}); a.update(k); return a
 LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=False,skip=['way/714737958','relation/9932996']),
     e('isle-ground','','isleground',O,z=0.,r=150,clear=False,args=dict(outer=r1(OUT),islet=r1(ISLET),walks=WALKS,quay=quay,spans=SPANS,beds=BEDS)),
     e('isle-lake','','lakesheet',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(rings=[r1(np.array(LAKE.buffer(.5).simplify(.15).exterior.coords)[:-1],2)],holes=[r1(np.array(ISLE_.buffer(-.4).exterior.coords)[:-1],2) for ISLE_ in(Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0))],level=-6.08)),
     e('isle-shore','','lakeshore',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(lake=r1(np.array(LAKE.simplify(.1).exterior.coords)[:-1],2)))]
-SK=['way/26281660','way/606461832','way/714738005','way/714738008']
+SK=['way/26281660','way/606461832','way/714738005','way/714738008','way/636503308']
 LM+=[e('lwp-hall','롯데월드 어드벤처','lwhall',(20.,-40.),z=0.,r=330,clear=False,skip=SK),
      e('lwp-hotel','','lwhotel',(170.6,9.),z=0.,r=300,clear=False),
      e('lwp-store','','lwstore',(60.,20.),z=0.,r=260,clear=False),
      e('lwp-theatre','','lwtheatre',(180.,-66.),z=0.,r=260,clear=False),
      e('lwp-bridge','','lwbridge',(142.,-180.),z=0.,r=220,clear=False),
+     e('lwp-tent','서울놀이마당','lwtent',(26.,-212.),z=0.,r=260,clear=False,skip=['way/73533847']),
+     e('lwp-stage','','hall',(5.2,-190.6),face=-51,clear=False,args=dict(spec=dict(w=15.,d=8.4,nx=5,ny=3,roof='pal',steps=0,col=3.4,base=.9,over=1.6,front='O',back='W',side='W'))),
      e('lwp-twins','','lwtwins',(392.,176.),z=.6,r=480,beyond=20,clear=False,skip=['way/1417968061','way/503503952','way/1423917781','way/1459210410'])]
 for l in LM[1:]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
