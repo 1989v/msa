@@ -22,7 +22,7 @@ npm run build:games    # client/dist-games — base /games/arena/ (games 레포�
 같은 규칙을 실사 화면으로 한다. 처음에는 뒤에서 보는 시점이고 T 로 1인칭과 바꾼다. 직업과 악세서리를 고르고 봇과 싸운다. WebGPU 가 되는 브라우저가 필요하다.
 
 ```bash
-npm -w fp run assets   # CC0 에셋 받기(약 440MB)와 줄이기(약 11MB). 둘 다 레포에 넣지 않는다
+npm -w fp run assets   # CC0 에셋 받기(약 440MB)와 줄이기(약 15MB). 둘 다 레포에 넣지 않는다
 npm -w fp run dev      # http://127.0.0.1:5190  (?tune=1 손맛 조절판 · ?still=1 상대가 가만히 서 있는 연습 · ?map=rooftop · ?bots=7 · ?view=weapons 악세서리 견본 · ?view=tools 물건 견본)
 ```
 

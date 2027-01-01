@@ -1,6 +1,6 @@
 # 이어받기
 
-- 작업 위치: 워크트리 `.claude/worktrees/arena-fp`, 브랜치 `feat/arena-first-person`. 범위는 `amp-arena/fp/`(신규), `amp-arena/package.json`·`package-lock.json`·`.gitignore`·`README.md`, 이 스펙 폴더.
+- 작업 위치: 워크트리 `.claude/worktrees/arena-fp`, 브랜치 `feat/arena-map-expansion`(main 에서 갈라졌다). 공개된 것은 모두 main 에 있다. 범위는 `amp-arena/fp/`(신규), `amp-arena/package.json`·`package-lock.json`·`.gitignore`·`README.md`, 이 스펙 폴더.
 - 한 것(2026-12-31): 사용자 결정을 받고 목표 그림 두 장을 냈다. 그림을 본 사용자가 방향을 정했다. 속도감이 먼저고, 게임 요소가 먼저고, 무대 밖은 사진으로 충분하고, 도시 맵의 특징을 살린다. 그 방향으로 봇과 싸우는 1인칭 한 판과 도심 옥상 맵을 만들었다.
 - 지금 되는 것: 직업과 악세서리를 방향키로 고르고 Enter 로 판을 연다. 키 배열은 요구사항 23절의 표다. 마우스는 쓰지 않는다. 직업마다 인물이 다르고 악세서리가 손에 보인다. 탈락하면 진 이유가 나오고 Enter 로 다시 하거나 Backspace 로 직업을 바꾼다. 맵은 도심 옥상(기본)과 옥상이다.
 - 사용자가 한 번 해 보고 준 것(2026-12-31): 직업과 악세서리의 기술로 싸우는 느낌이 없다, 키보드만으로, 달리기·점프·약공/강공·아이템이 안 보인다, 아직 끊긴다. 넷 다 반영했다.
@@ -13,6 +13,7 @@
 - 여섯 번째로 준 것(2027-01-01): 맞는 자세, [원작]과 같은 키 배열, 더 많은 물건, [원작]의 시티 맵 같은 구성. 넷 다 반영했다(요구사항 23절).
 - 일곱 번째로 준 것(2027-01-01): 악세서리 효과 보강, [원작] 악세서리 참고, 닿는 거리를 적당하게(길면 피해나 넉백에서 대가). 셋 다 반영했다(요구사항 24~26절). 더하며 모아 치기와 필살기가 생겼다.
 - 여덟 번째로 준 것(2027-01-01): 효과는 좋은데 끊긴다, 피해가 너무 세다·더 오래 싸우고 싶다. 둘 다 반영했다(요구사항 27·28절).
+- 아홉 번째로 준 것(2027-01-01): 출시하고 맵을 넓힌다, 인원은 여덟이나 열. 출시했고(요구사항 29절), 맵을 다섯 옥상으로 넓히고 나를 포함해 여덟 명이 싸우게 했다(요구사항 30절).
 - 다음: 사용자가 다시 해 본다. 그 뒤 순서는 `verifications/first-slice.md` 의 실패 항목이다 — 상대 공격의 예고, 규모(맵·모드), 터치 조작. 인물 품질(OQ2)과 모션 캡처(OQ13)는 그다음이다.
 - 산출물: 목표 그림 `planning/visuals/target-*.jpg`, 첫 조각의 장면 `planning/visuals/slice-*.jpg`, 점검표 `verifications/first-slice.md`.
 
@@ -26,8 +27,8 @@ npm -w fp run assets                 # CC0 에셋을 fp/public/assets/ph 로 받
 for n in fighter grappler speedster heavy martial; do
   /Applications/Blender.app/Contents/MacOS/Blender -b --python fp/tools/character/build_fighter.py -- fp/tools/character/presets/$n.json fp/assets-raw/char/$n.glb
 done
-npm -w fp run dev                    # http://127.0.0.1:5190  게임. ?tune=1 조절판, ?map=rooftop, ?bots=3
-node fp/tools/e2e-play.mjs <출력 폴더>                           # 실제 키 이벤트로 61건 확인
+npm -w fp run dev                    # http://127.0.0.1:5190  게임. ?tune=1 조절판, ?map=rooftop, ?bots=7
+node fp/tools/e2e-play.mjs <출력 폴더>                           # 실제 키 이벤트로 62건 확인
 node --experimental-strip-types fp/tools/reach.mjs --all          # 닿는 거리와 대가. 어기면 1 로 끝난다
 node --experimental-strip-types fp/tools/balance.mjs 320 90      # 봇 대전의 KO 비
 node fp/tools/shot.mjs <출력.png> "auto=1&cam=over&bots=7"       # 봇끼리 싸우는 판을 위에서
