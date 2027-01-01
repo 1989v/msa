@@ -8,10 +8,11 @@ SID='tour-2492348'; F0=.6; d=json.load(open(D+f'public/dioramas/tours/{SID}.json
 K=G.plan(); BL=K['block']; rel=land.Relief(d['origin']['lat'],d['origin']['lon'],450.); sm=lambda v,a,b:(lambda w:w*w*(3-2*w))(np.clip((v-a)/(b-a),0,1)); pins=[]
 sys.path.insert(0,'~/.cache/msa-diorama/lane-seoul'); import lw_roads
 RD,RP,CROSS,ISLE,hz=lw_roads.build(d,rel,xy,G,F0,BL); print('roads',len(RD),'crossings',len(CROSS),'islands',len(ISLE))
+import cityroads; zmesh=cityroads.lie([o[3] for o in RD])      # the ground has to stay under the road as it is drawn, not as the map lies
 for x in np.arange(-438,444,12.):
     for y in np.arange(-438,444,12.):
         p=Point(x,y); n=float(rel.at(x,y)); q=p.distance(BL); z=F0-.13; z=z+(n-z)*sm(q,16,60)
-        e=RP.distance(p); z=min(z,hz(x,y)-.22)*(1-sm(e,5,16))+z*sm(e,5,16) if e<16 else z
+        e=RP.distance(p); z=min(z,min(hz(x,y),F0+float(zmesh([[x,y]])[0]))-.24)*(1-sm(e,9,18))+z*sm(e,9,18) if e<18 else z
         if abs(z-n)>.04: pins.append([float(x),float(y),round(float(z),2)])
 PATHS=[p['osm'] for p in d['paths'] if p.get('osm') and len(p['line'])>2 and (lambda l:l.intersection(BL.buffer(1)).length>.6*l.length)(LineString(xy(p['line'])))]
 AREAS=[a['osm'] for a in d['areas'] if a.get('osm') and len(a['ring'])>6 and a['kind']!='water' and Polygon(xy(a['ring'])).buffer(0).within(BL.buffer(3))]
@@ -53,6 +54,7 @@ for o in RD:
         a,b=np.array(l.interpolate(s-.5).coords[0]),np.array(l.interpolate(s+.5).coords[0]); v=(b-a)/np.hypot(*(b-a)); q=(a+b)/2+np.array([v[1],-v[0]])*(o[0]/2+.9); P=Point(*q)
         if RP.contains(P) or BL.contains(P) or max(abs(q))>440 or any(np.hypot(*(q-np.array(c[:2])))<16 for c in LAMPS): continue
         LAMPS.append([round(float(q[0]),1),round(float(q[1]),1),round(hz(*q)-F0-.1,2),int(np.degrees(np.arctan2(v[0],-v[1])))])
+import lw_traffic; BEDS,MEDIAN,CARS=lw_traffic.build(RD,CROSS,ISLE,SLOT,BL,G.DECK); GROVE['median']=MEDIAN; print('beds',len(BEDS),'median pines',len(MEDIAN),'cars',len(CARS),{k:sum(c[4]==k for c in CARS) for k in 'cvtbg'})
 HOUSE=unary_union([Polygon(xy(b['ring'])).buffer(3.) for b in d['buildings'] if Polygon(xy(b['ring'])).is_valid]); DECK=Polygon(G.DECK).buffer(5); PV=Polygon(G.PAV).buffer(9)
 LAND=PARK.difference(unary_union([WATER.buffer(2.4),RP.buffer(2.),WALK,HOUSE,BL.buffer(1),DECK,PV,SLOT.buffer(2)])).intersection(Polygon([(-445,-445),(445,-445),(445,445),(-445,445)]))
 SONG=unary_union([LineString([a[:2] for a in o[3]]) for o in RD if o[2]=='main']).intersection(Polygon([(-140,20),(-60,-180),(20,-300),(140,-420),(190,-380),(90,-280),(0,-130),(-80,0)]))
@@ -80,7 +82,7 @@ for s in np.arange(0,EDGE.length,8.5):
     if max(abs(p.x),abs(p.y))>440 or KEEP.contains(p) or not NEARMAIN.contains(p) or any(np.hypot(p.x-q[0],p.y-q[1])<6 for q in GREEN): continue
     PLANT.append([round(p.x,1),round(p.y,1),'broadleaved',round(float(r_.uniform(.5,.68)),2)]); GREEN.append((p.x,p.y))
 print('street trees',len(PLANT)-n0,'lamps',len(LAMPS)); print('lake side trees',len(GREEN),{k:len(v) for k,v in GROVE.items()})
-site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pondtone":[.10,.25,.27],"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
+site={"main":"lotte-tower","skip":PATHS,"view":[-205.,-560.,178.,34.,10.,196.],"hour":10.4,"plant":PLANT,"trees":5200,"river":-6.3,"river_to":900,"pondtone":[.08,.19,.22],"level":True,"openwater":[[[-300,-464],[-300,-545],[-130,-545],[-60,-500],[-60,-464]]],"pine":.34,"floors":[[ring(Polygon(xy(a['ring'])).buffer(0).simplify(.5).exterior.coords[:-1]),-6.2,20.] for a in d['areas'] if a['osm']=='relation/9856886']}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 c=np.mean(G.DECK,0).round(2); v=np.mean(G.PAV,0).round(2)
@@ -102,6 +104,7 @@ ENT=[{**e("lotte-tower","롯데월드타워","lottetower",(29.73,1.88),r=200,ski
  e("lotte-plaza","","lotteplaza",(40.,20.),r=150,clear=False,skip=["way/878620802"]),*[{**e(f"lotte-pines-{k}","","lottepines",r=60 if k!="lawn" else 75,clear=False),"from":[SID,*(m:=np.mean(np.array(v)[:,:2],0).round(1)).tolist()],"args":{"at":[[round(p[0]-float(m[0]),1),round(p[1]-float(m[1]),1),*p[2:]] for p in v]}} for k,v in GROVE.items()],
  e("lotte-roads","","cityroads",(0.,0.),r=430,clear=False,args=dict(lines=RD,mat="cityasphalt",paint=1.35,decks=[G.DECK],without=[ring(BL.exterior.coords[:-1]),*[ring(lw_roads.slot(i).exterior.coords[:-1]) for i in(0,1)]],across=[x for x in CROSS if LineString(x).distance(Polygon(G.DECK))>1],islands=ISLE)),
  *[e(f"lotte-underpass-{i}","","underpass",lw_roads.UNDER[i][1],r=60,clear=False,args=dict(axis=[[round(a-b,2) for a,b in zip(lw_roads.UNDER[i][0],lw_roads.UNDER[i][1])],[0,0]],half=lw_roads.HALF,fall=5.6,mat="cityasphalt",top=[round(hz(*p)-F0,2) for p in lw_roads.UNDER[i]])) for i in(0,1)],
+ e("lotte-beds","","streetbeds",(0.,0.),r=300,clear=False,args=dict(beds=BEDS)),e("lotte-traffic","","streetcars",(0.,0.),r=420,clear=False,args=dict(at=CARS),note="차의 자리는 지어냈다"),
  e("lotte-lamps","","citylamps",(0.,0.),r=420,clear=False,args=dict(at=LAMPS)),
  e("lotte-isletip","","islandtip",(-204.,-447.),r=70,beyond=20,clear=False,z=0.,note="네모 밖으로 나간 섬의 끝. 모양은 남쪽에서 찍은 사진으로 어림했다"),
  e("lotte-lake","","lakesheet",(0.,0.),r=480,beyond=20,clear=False,z=0.,args=dict(rings=[ring(g.exterior.coords[:-1]) for g in LAKES],holes=HOLES,level=-6.08)),

@@ -128,4 +128,25 @@ def traffic(at):
     for i,(x,y,z,a,k) in enumerate(at): A.setdefault(f'c{(i*7+i//3)%4}' if k=='c' else k,[]).append(T((x,y,z),rz=np.radians(a)))
     for n,W in A.items(): m=M(); (K[n] if n in K else car(CARS[int(n[1])][1],False))(m); S.lib['ct-'+n]=('m',m); S.put('ct-'+n,W)
     return S,None,[]
-MAKE=dict(cityroads=roads,underpass=underpass,citylamps=citylamps,citytraffic=traffic)
+def streetcars(at):
+    """cars and buses with rounded bodies in their lanes: [x, y, z, heading in degrees, kind]. c saloon, v high estate car, t small truck with an open bed, b blue city bus, g green city bus, w white coach"""
+    from seomun import autobody
+    S=H.Scene(); S.g('b'); K=dict(b=coach('bluepaint','cleanwhite'),g=coach('green','cleanwhite'),w=coach('cleanwhite','bluepaint')); A={}
+    for i,(x,y,z,a,k) in enumerate(at): A.setdefault(k+str(i%3) if k=='t' else k,[]).append(T((x,y,z),rz=np.radians(a)))
+    for n,W in A.items(): m=M(); K[n](m) if n in K else autobody(m,dict(c='c',v='s',t='t')[n[0]],int(n[1:] or 0),0); S.lib['sc-'+n]=('m',m); S.put('sc-'+n,W)
+    return S,None,[]
+def streetbeds(beds,hedge='hedgegreen'):
+    """planted strips between the two sides of a road. beds: outlines as [x, y, z]; a stone edge, grass and a clipped hedge along the middle"""
+    S=H.Scene(); g=S.g('b'); R=np.random.default_rng(12); from steelmuseum import clump; C=[]
+    for i in range(2): clump(S,f'bedbush{i}',64,.15,(.85,.55,.34),(('boxsprig','sprig',.9),('boxsprig','boxsprig',1.))[i],R)
+    for b in beds:
+        b=np.array(b,float); p=Polygon(b[:,:2]).buffer(0); k=cKDTree(b[:,:2])
+        def z(P): d,i=k.query(np.asarray(P,float)[:,:2],k=min(4,len(b))); w=1/(d*d+1.); return (b[i,2]*w).sum(1)/w.sum(1)
+        q=ccw(cut(p,7.)); q=np.r_[q,q[:1]]; h=z(q); kerb(g,q,h-.3,h+.2,.22,'granite'); sheet(g,p.buffer(-.18),lambda P:z(P)+.16,'lawn',12.,edge=6.)
+        for c in (lambda e:e.geoms if hasattr(e,'geoms') else [e])(p.buffer(-.75)):
+            if c.is_empty or c.area<1.5: continue
+            o=ccw(cut(c.simplify(.1),5.)); n=len(o); h=z(o); g.add(np.r_[np.c_[o,h+.1],np.c_[o,h+.72]],[[i,(i+1)%n,(i+1)%n+n,i+n] for i in range(n)],None,I[hedge],.5); sheet(g,c,lambda P:z(P)+.72,hedge,9.,edge=5.)
+            for _ in range(int(c.area*.55)): i=int(R.integers(n)); u=R.random(); x=o[i]+(o[(i+1)%n]-o[i])*u; x=x+(np.array(c.representative_point().coords[0])-x)*R.uniform(0,.06); C.append((*x,float(z([x])[0])+.55))
+    for i in range(2): S.put(f'bedbush{i}',[T(c,rz=R.uniform(0,6.3)) for c in C[i::2]])
+    return S,None,[]
+MAKE=dict(cityroads=roads,streetcars=streetcars,streetbeds=streetbeds,underpass=underpass,citylamps=citylamps,citytraffic=traffic)

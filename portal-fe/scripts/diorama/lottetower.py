@@ -10,7 +10,7 @@ from masonry import quad,bump
 from steam import tube
 from seoultower import bar
 pt=lambda k,x,y,z,n=(0,-1.,0):(k,np.array([x,y,z],float),np.asarray(n,float))
-E4=np.eye(4); GLASS,SLOT,FIN,PIER,FRAME='pearlglass','finslot','towerwhite','stonewhite','towerwhite'
+E4=np.eye(4); GLASS,SLOT,FIN,PIER,FRAME='towerglass','finslot','towerwhite','stonewhite','towerwhite'
 HALF=PC([0,135,165,203,241,279,317,355,394,432,471,505,541,555],[34.4,34.8,34.3,32.9,31.3,29.4,27.0,24.3,21.2,18.6,15.9,13.1,10.5,9.5])     # centre to the plane of a face
 BOW=PC([0,200,350,450,555],[1.45,1.6,1.3,.7,.15]); ROUND=PC([0,150,240,330,400,470,555],[17.,16.5,13.,9.5,7.6,6.4,3.8]); GAP=lambda z:1.6+3.2*np.asarray(z)/555.
 STEP=PC([0,150,313,467,510,541,555],[2.9,2.9,2.45,1.63,1.36,1.12,1.06])          # from one fin to the next
