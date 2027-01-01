@@ -1,10 +1,24 @@
-import sys,os; sys.path.insert(0,os.environ['S']); from fit import *
-v=np.load(os.environ['S']+'/fit.npy')
-def ray(c,q,ctr):
-    f,x,y,z,yaw,pit,rol=c; f*=1000; cy,sy=np.cos(yaw),np.sin(yaw); fw=np.array([sy*np.cos(pit),cy*np.cos(pit),np.sin(pit)]); rt=np.array([cy,-sy,0]); up=np.cross(rt,fw); cr,sr=np.cos(rol),np.sin(rol); rt,up=cr*rt+sr*up,-sr*rt+cr*up
-    return np.array([x,y,z]),fw+rt*(q[0]-ctr[0])/f-up*(q[1]-ctr[1])/f
-def on_y(c,q,ctr,Y): o,d=ray(c,q,ctr); return o+d*(Y-o[1])/d[1]
-r=v[20:27]; n=v[27:34]
-if __name__=='__main__':
-    for nm,x,y,Y in(('lower lintel bottom',700,655,3.85),('lower lintel top/green band top',700,625,3.85),('lower lintel bottom R',1180,625,3.85),('green top R',1180,600,3.85),('lower eave edge tile mid',800,565,7.0),('lower eave edge tile mid2',1000,535,7.0),('lower eave edge tile left',600,588,7.0),('board base',900,500,3.14),('motif',900,478,3.14),('board top',900,462,3.14),('upper lintel top',900,440,3.14),('upper eave tile edge mid',800,340,6.5),('upper mid2',1000,303,6.5),('ridge mid top',1000,206,0),('ridge mid bottom',1000,228,0),('lower roof meets wall',900,507,3.4),('stone course a',1200,745,5.84),('course b',1200,770,5.84),('course c',1200,797,5.84),('course d',1200,822,5.84),('course e',1200,850,5.84),('f',1200,886,5.84),('g',1200,930,5.84),('stone x0',1090,875,5.84),('x1',1135,875,5.84),('x2',1212,875,5.84),('x3',1262,875,5.84),('spout1',430,745,5.84),('spout2',685,738,5.84),('spout3',955,722,5.84),('spout4',1265,712,5.84),('pier L',1360,600,5.84),('pier R',1412,600,5.84),('gate roof L',1355,575,3),('gate roof R',1480,575,1)):
-        p=on_y(r,R(x,y),CR,Y); print(f'{nm:30s}',(p*1.0).round(2),'z over platform x1.045',round((p[2]-v[2])*1.045,2))
+# fast look at a generator without the site: ray.py out.jpg module maker ex,ey,ez tx,ty,tz fov [w h]   (sheet grid from uv for the skin)
+import sys; sys.path.insert(0,'.')
+import importlib,numpy as np,trimesh
+from trimesh.ray.ray_pyembree import RayMeshIntersector
+from PIL import Image
+from parts import I
+out,mod,mk=sys.argv[1:4]; views=[v for v in sys.argv[4:] if ':' in v]; w,h=960,600
+A,B,_=getattr(importlib.import_module(mod),mk)(); Sc=A if 'far' in sys.argv else B; G=[]
+for m in Sc.m.values():
+    V=np.concatenate(m.v)
+    for f,u,mt in zip(m.f,m.uv,m.mat):
+        for k in range(1,len(f)-1): G.append((V[[f[0],f[k],f[k+1]]],np.asarray(u)[[0,k,k+1]],mt))
+T=np.array([a for a,_,_ in G]); U=np.array([b for _,b,_ in G]); K=np.array([c for _,_,c in G]); print(len(T),'triangles')
+mesh=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False); R=RayMeshIntersector(mesh)
+n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); ar=np.linalg.norm(n,axis=1); from scipy.spatial import cKDTree
+key=np.round(T.reshape(-1,3)*200).astype(np.int64); _,inv=np.unique(np.c_[key,np.repeat(K,3)],axis=0,return_inverse=True); inv=inv.ravel(); acc=np.zeros((inv.max()+1,3)); np.add.at(acc,inv,np.repeat(n,3,0)); acc/=np.maximum(np.linalg.norm(acc,axis=1),1e-9)[:,None]; N=acc[inv].reshape(-1,3,3); fn=n/np.maximum(ar,1e-9)[:,None]
+COL={I['alupanel']:(.62,.64,.67),I['lawn']:(.35,.45,.2),I['duskglass']:(.12,.16,.2),I['duskglass']:(.12,.16,.2),I['water']:(.25,.38,.4),I['wetsand']:(.62,.42,.3),I['resingravel']:(.75,.6,.5),I['paleslab']:(.62,.61,.58),I['slabmosaic']:(.5,.5,.52),I['goldsand']:(.7,.55,.35),I['pavecast']:(.55,.55,.55),I['parkblock']:(.5,.5,.52),I['seongdol']:(.66,.58,.46),I['courtpave']:(.6,.58,.55),I['cleanwhite']:(.9,.9,.9)}; col=np.array([COL.get(k,(.66,.64,.6)) for k in K]); sun=np.array([-.5,-.55,.67]); sun/=np.linalg.norm(sun); ims=[]
+for v in views:
+    e,t,fov=v.split(':'); e=np.array([float(x) for x in e.split(',')]); t=np.array([float(x) for x in t.split(',')]); f=t-e; f/=np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); u=np.cross(r,f); k=np.tan(np.radians(float(fov))/2)
+    X,Y=np.meshgrid((np.arange(w)+.5)/w*2-1,1-(np.arange(h)+.5)/h*2); D=(f+X[...,None]*k*w/h*r+Y[...,None]*k*u).reshape(-1,3); D/=np.linalg.norm(D,axis=1)[:,None]; O=np.repeat(e[None],len(D),0)
+    loc,ri,ti=R.intersects_location(O,D,multiple_hits=False); im=np.zeros((w*h,3))+(.75,.82,.9); a=T[ti]; v0,v1=a[:,1]-a[:,0],a[:,2]-a[:,0]; q=loc-a[:,0]; d00,d01,d11=(v0*v0).sum(1),(v0*v1).sum(1),(v1*v1).sum(1); d20,d21=(q*v0).sum(1),(q*v1).sum(1); de=np.maximum(d00*d11-d01*d01,1e-12); b1=(d11*d20-d01*d21)/de; b2=(d00*d21-d01*d20)/de; W=np.c_[1-b1-b2,b1,b2]
+    nn=(N[ti]*W[...,None]).sum(1); nn/=np.maximum(np.linalg.norm(nn,axis=1),1e-9)[:,None]; uv=(U[ti]*W[...,None]).sum(1); back=(fn[ti]*D[ri]).sum(1)>0; c=col[ti].copy(); sk=K[ti]==I['alupanel']; fr=np.abs(uv-np.round(uv)); dist=np.linalg.norm(loc-e,axis=1); lw=.02+dist*k*2/h/1.4*.6; c[sk&(fr.min(1)<lw)]*=.45
+    sh,_=R.intersects_location(loc+nn*.05,np.repeat(sun[None],len(loc),0),multiple_hits=False)[1:3]; lit=np.ones(len(loc)); lit[sh]=0; L=.38+.22*nn[:,2]+.75*lit*np.maximum(0,nn@sun); rf=D[ri]-2*(D[ri]*nn).sum(1)[:,None]*nn; spec=np.where(sk,.25*np.clip(rf[:,2],0,1),0); c=c*L[:,None]+spec[:,None]; c[back]=(1,0,1); im[ri]=c; ims.append(Image.fromarray((np.clip(im,0,1)**.8*255).astype('uint8').reshape(h,w,3)))
+n_=len(ims); cw=min(2,n_); Z=Image.new('RGB',(w*cw,h*-(-n_//cw))); [Z.paste(i,((j%cw)*w,(j//cw)*h)) for j,i in enumerate(ims)]; Z.save(out,quality=88)
