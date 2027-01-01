@@ -27,8 +27,34 @@ def bushes(tint,n=20):
         x,y,h,q=L[i%k]; v=1-(i//k+.45)/np.ceil(n/k)*.95; a=i//k*g+i*1.7+r.uniform(-.3,.3); w=np.sqrt(1-v*v); e=np.array([np.cos(a)*w,np.sin(a)*w,v]); c=np.array([x,y,h])+e*q*r.uniform(.80,1.10); f=unit(e+[0,0,.25]+r.normal(size=3)*.34); s=unit(np.cross([0,0,1.],f) if abs(f[2])<.98 else np.array([1.,0,0])); u=np.cross(f,s); w=r.uniform(.95,1.5)
         P=np.array([[c-s*w-u*w,c+s*w-u*w],[c-s*w+u*w,c+s*w+u*w]]); o=4.*tint; grid(m,P,I['brake'],uv=np.array([[(o,0.),(o+3.,0.)],[(o,3.),(o+3.,3.)]]),smooth=False,rnd=float(np.clip(c[2]/top,.03,.97)),flip=True)
     return m
-def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9,eye=None):
-    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]. eye: where the opening view stands; the rows are listed from its side of the moor, so that those in front are drawn first and hide the rest"""
+def turf(S,rel,sheets,mat='moorbed',low=.07):
+    """ground between the tufts, in sheets that meet edge to edge: [outline, size of a square, height over the land]. Each is cut exactly along its outline and shares all its corners, so that it follows the land without facets. At the edges every sheet lies at the same low height, and only the outer edge of them all is closed down into the ground"""
+    from shapely.geometry import Polygon,box as rect
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    from masonry import tri
+    G=S.g('beds'); A_=[Polygon(np.clip(np.asarray(q,float),-rel.R+1,rel.R-1)).buffer(0) for q,_,_ in sheets]
+    for A,(_,cell,up) in zip(A_,sheets):
+        P=prep(A); m=M(); x0,y0,x1,y1=A.bounds; at={}; edge=set(); F=[]; no=lambda x,y:at.setdefault((round(float(x),2),round(float(y),2)),len(at))
+        for i in range(int(np.floor(x0/cell)),int(np.ceil(x1/cell))):
+            for j in range(int(np.floor(y0/cell)),int(np.ceil(y1/cell))):
+                c=rect(i*cell,j*cell,(i+1)*cell,(j+1)*cell)
+                if P.contains(c): F.append([no((i+a)*cell,(j+b)*cell) for a,b in((0,0),(1,0),(1,1),(0,1))]); continue
+                if not P.intersects(c): continue
+                k_=A.intersection(c)
+                for g in getattr(k_,'geoms',[k_]):
+                    if g.geom_type!='Polygon' or g.area<1e-3: continue
+                    V=np.array(g.exterior.coords)[:-1]; V=V if g.exterior.is_ccw else V[::-1]; T_,_=tri(V); n=[no(*v) for v in V]; edge.update(n); F+=[[n[int(k)] for k in (t if np.cross(V[t[1]]-V[t[0]],V[t[2]]-V[t[0]])>0 else t[::-1])] for t in T_]
+        V=np.array(list(at),float); u=np.full(len(V),up); u[list(edge)]=low; m.add(np.c_[V,rel.at(V[:,0],V[:,1])+u],[f for f in F if len(set(f))==len(f)],None,I[mat],.3,True); G.merge(m,np.eye(4))
+    W=unary_union([a.buffer(.05,join_style=2) for a in A_]); m=M()
+    for g in getattr(W,'geoms',[W]):
+        for o in (g.exterior,*g.interiors):
+            if o.length<3: continue
+            V=np.array(o.simplify(.1).segmentize(4.).coords); V=V if (o is g.exterior)==o.is_ccw else V[::-1]; n=len(V); T_=np.c_[V,rel.at(V[:,0],V[:,1])+low]; m.add(np.r_[T_,T_-[0,0,.35]],[[n+k,n+k+1,k+1,k] for k in range(n-1)],None,I[mat],.3)
+    G.merge(m,np.eye(4))
+def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9,eye=None,under=()):
+    """silver grass over the open slopes. near, far: [outlines, square metres for one tuft], brake: the same for bushes; nothing grows within the given distance of a path: [line, metres]. eye: where the opening view stands; the rows are listed from its side of the moor, so that those in front are drawn first and hide the rest. under: [outline, size of a square, height over the land] of the ground between the tufts"""
+    if under: turf(S,rel,under)
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
     for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[None]):
