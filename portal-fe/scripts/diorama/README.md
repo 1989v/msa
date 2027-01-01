@@ -81,6 +81,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `moor.py` | 억새 평원과 산마루 쉼터: `alpinerest`(지붕이 땅까지 내려오는 세모꼴 휴게소), `restdeck`, `plaza`(기울기를 따르는 넓은 나무 데크), `decktrail`, `sleepers`(침목 계단길), `round_tables`, `benches`, `stonecairn`(막돌 탑과 이름 돌), `loosestones`(바닥에 흩어진 막돌), `stoneposts`, `noticeboards`, `windarch`, `shelter`. `field` 는 장소 파일의 `moor` 를 받아 억새 포기와 산비탈의 낮은 나무를 심는다 |
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
+| `supertall.py` | 초고층 단지: `bentslabtower`(꺾인 판을 맞댄 유리 탑, 층마다 흰 띠와 설비층과 비스듬한 관부와 헬기장), `tierpodium`(물결 모양 띠를 층층이 쌓은 저층부), `terrace`(지붕 정원, 수영장, 태양광 판, 포장), `glassblock`(흰 층선이 있는 유리 숙박 건물), `ringwalk`, `coveredwalk`, `ovalroof`, `fishingboats`, `sandstrip`(정사각형 밖으로 이어지는 모래밭) |
+| `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
@@ -132,7 +134,9 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `lines` | 지도의 길에 더해 땅에 그릴 선. 관광지 자료의 선과 같은 꼴로 적는다 |
 | `dry` `wild` | 지도나 피복 자료가 물로 잘못 표시한 땅의 고리, 물 표시를 모두 지우고 풀밭으로 둘지 |
 | `fresh` | 바다와 높이가 같은 강이나 호수를 바다 색으로 칠하지 않는다 |
+| `tuck` | 바깥 땅이 정사각형 테두리 밑으로 들어가는 띠를 안쪽 땅 높이에 맞춘다. 테두리에서 안쪽으로 땅이 낮아져 검은 띠가 비칠 때 켠다 |
 | `still` `floors` | 천천히 흐르는 강을 굽이마다 한 높이로 맞출지, 표고 자료가 메운 골짜기 바닥이나 물가를 적은 높이로 되돌릴 고리 `[고리, 높이, 바깥으로 더 가는 거리, 낮은 땅도 올릴지]` |
+| `lay` | 정사각형 밖 땅을 낮추는 고리 `[고리, 바다에서 잰 높이, 바깥으로 이어지는 거리]`. 고리 안에는 자동으로 채우는 먼 집을 놓지 않는다. 땅은 두고 먼 집만 빼려면 높이에 99 를 적는다 |
 | `town` `empty` `suburbs` `towers` | 빈 시가지를 채우는 집의 크기, 채우지 않을 고리, 상세 구역 밖 건물의 수, `towers` 가 `false` 면 그 건물에 고층을 넣지 않고 숫자면 구역 가장자리에서 그 거리(m) 안에만 넣지 않는다 |
 | `trails` `dykes` `stones` | 난간이 있는 산책로 데크, 길가의 낮은 돌담, 물가에 흩어진 바위 |
 | `turf` | 건물 없는 빈 땅을 모래흙 대신 풀밭으로 둔다 |
