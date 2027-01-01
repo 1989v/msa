@@ -339,5 +339,14 @@
   "poppyfield": ["양귀비 꽃밭", "", "Poppy meadow", "봄에 피는 꽃양귀비를 심은 꽃밭입니다.", "A meadow of corn poppies that bloom in spring."],
   "steppingstones": ["징검다리", "", "Stepping stones", "실개천을 건너도록 넓적한 돌을 한 걸음 간격으로 놓았습니다.", "Flat stones set a stride apart for crossing the stream."],
   "signarch": ["입구 표지", "", "Entrance sign", "은하수길이 시작되는 곳에 세운 표지입니다.", "The sign at the start of the path known as the Milky Way Road."],
-  "lookout": ["전망층", "", "Viewing floor", "강과 대숲이 내려다보이는 층입니다. 물을 퍼 올리던 취수탑을 고쳐 전망대로 만들었습니다.", "The floor that overlooks the river and the grove. The tower was once a water intake."]
+  "lookout": ["전망층", "", "Viewing floor", "강과 대숲이 내려다보이는 층입니다. 물을 퍼 올리던 취수탑을 고쳐 전망대로 만들었습니다.", "The floor that overlooks the river and the grove. The tower was once a water intake."],
+  "odlantern": ["등롱", "燈籠", "Lantern room", "등대 불을 켜는 꼭대기 방입니다. 불빛이 46 km 거리까지 닿습니다.", "The room at the top that holds the light. Its beam carries 46 km."],
+  "oddeck": ["전망대", "", "Lookout", "유리로 두른 팔각형 전망대입니다. 여수 앞바다와 남해의 섬이 보입니다.", "An eight-sided lookout behind glass, with views over the sea off Yeosu and the islands to the south."],
+  "odlift": ["승강기 탑", "", "Lift tower", "전망대까지 오르내리는 승강기입니다. 등대 안에는 나선 계단도 있습니다.", "A lift up to the lookout. A spiral stair also climbs inside the lighthouse."],
+  "odhorns": ["흰 조형물", "", "White sculptures", "등대 마당 가장자리에 줄지어 선 조형물입니다. 끝이 마당 쪽으로 휘었습니다.", "A row of sculptures along the edge of the lighthouse yard, their tips bending over it."],
+  "odstone": ["약무호남 시무국가 비", "若無湖南是無國家", "Stone with the words of Admiral Yi", "‘호남이 없으면 나라도 없다’는 이순신의 글귀를 새긴 비석입니다.", "A stone carved with the words of Admiral Yi Sun-sin: without Honam, there is no nation."],
+  "odturtle": ["거북선 모형", "龜船", "Model turtle ship", "용머리를 달고 지붕을 덮은 전투함 모형입니다.", "A model of the roofed warship with a dragon's head at its bow."],
+  "odpanok": ["판옥선 모형", "板屋船", "Model panokseon", "갑판을 두 층으로 올린 조선 수군의 주력 전투함입니다.", "A model of the two-decked warship that was the mainstay of the Joseon navy."],
+  "odcamellia": ["주황색 지붕선", "", "Orange roof edge", "흰 벽 위를 두른 경사 지붕입니다. 부두에서 멀리서도 눈에 띕니다.", "A sloping orange edge above the white walls, easy to spot from across the harbour."],
+  "odbridge": ["바다 위 산책로", "", "Walkway over the sea", "방파제 길 옆으로 낸 보행교입니다. 파란 기둥이 바닥을 받칩니다.", "A footbridge beside the causeway, carried on blue piles."]
 }
