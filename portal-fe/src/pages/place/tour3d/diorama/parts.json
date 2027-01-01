@@ -290,5 +290,20 @@
   "tentmast": ["지붕 기둥", "", "Roof mast", "막의 꼭대기를 매단 강철 기둥입니다.", "The steel mast that holds the peak of the membrane."],
   "pondcafe": ["물 위 카페", "", "Café on the pond", "연못에 기둥을 박고 그 위에 지은 카페입니다. 다리로 건너갑니다.", "A café built on posts in the pond and reached by footbridges."],
   "lakefountain": ["영상음악분수", "映像音樂噴水", "Music fountain", "못 가운데 떠 있는 긴 구조물에서 물을 쏘아 올립니다. 가운데 물줄기는 부채처럼 펼쳐지고, 양쪽 끝에서는 곧게 솟습니다.", "Jets rise from a long floating gangway in the middle of the lake. Those in the centre open like a fan, and those at both ends stand straight up."],
-  "boatstage": ["옛 오리배 선착장", "", "Former swan boat landing", "2024년까지 오리배를 타던 곳입니다. 오리배는 그해 11월에 모두 철거했습니다.", "Swan boats set out from here until 2024. All of them were removed in November that year."]
+  "boatstage": ["옛 오리배 선착장", "", "Former swan boat landing", "2024년까지 오리배를 타던 곳입니다. 오리배는 그해 11월에 모두 철거했습니다.", "Swan boats set out from here until 2024. All of them were removed in November that year."],
+  "soyoheon": ["소요헌", "逍遙軒", "Soyoheon", "알바로 시자가 설계했습니다. 피카소의 그림을 걸려고 구상했던 마드리드의 계획을 이곳 산등성이에 맞춰 지었습니다.", "Designed by Álvaro Siza. He had drawn it for Madrid to show paintings by Picasso, and built it on this ridge instead."],
+  "soyoheon_end": ["소요헌 전망 공간", "", "Open end of Soyoheon", "안쪽 통로가 끝나는 곳입니다. 아래쪽이 골짜기를 향해 트여 있습니다.", "The inner passage ends here, where the lower part opens to the valley."],
+  "soyoheon_yard": ["소요헌 들머리 마당", "", "Sunken yard of Soyoheon", "능선을 파서 만든 길입니다. 콘크리트 벽 사이로 내려가 입구에 닿습니다.", "A way cut into the ridge. It goes down between concrete walls to the entrance."],
+  "sodae": ["소대", "巢臺", "Sodae", "알바로 시자가 설계한 높이 20.5 m 의 전망대입니다. 탑 전체가 한쪽으로 기울어 있습니다.", "A lookout 20.5 m tall designed by Álvaro Siza. The whole tower leans to one side."],
+  "sodae_room": ["소대 전망 공간", "", "Lookout room", "탑 꼭대기에서 앞으로 내민 공간입니다. 골짜기 쪽으로 트여 있습니다.", "The room pushed out from the top of the tower, open toward the valley."],
+  "hyeonam": ["현암", "", "Hyeonam", "승효상이 설계했습니다. 사유원에 처음 지은 집이고, 지붕에는 정원과 전망 마루가 있습니다.", "Designed by Seung H-Sang. It was the first house built here, and its roof carries a garden and a deck for the view."],
+  "wasa": ["와사", "臥寺", "Wasa", "승효상이 설계했습니다. 녹슨 강철로 만든 복도를 이어 개울 옆에 눕힌 집입니다. 지붕의 둥근 구멍으로 빛이 들어옵니다.", "Designed by Seung H-Sang. Passages of rusted steel lie end to end beside the stream, and light falls through round holes in the roof."],
+  "myeongjeong": ["명정", "瞑庭", "Myeongjeong", "승효상이 설계했습니다. 산꼭대기를 파고 지은 마당이라 안에서는 벽과 물과 하늘만 보입니다.", "Designed by Seung H-Sang. The court is dug into the hilltop, so that only walls, water and sky are seen from inside."],
+  "sadam": ["사담", "思潭", "Sadam", "승효상이 설계한 연못가의 집입니다. 안에 음식점이 있습니다.", "A house on a pond designed by Seung H-Sang, with a restaurant inside."],
+  "josa": ["조사", "鳥寺", "Josa", "승효상이 새를 위해 설계한 대나무 탑입니다. 크기가 다른 구멍에 새가 드나듭니다.", "A bamboo tower that Seung H-Sang designed for birds, with openings of many sizes."],
+  "naesim": ["내심낙원", "內心樂園", "Naesimnagwon", "알바로 시자가 설계한 작은 경당입니다.", "A small chapel designed by Álvaro Siza."],
+  "cheomdan": ["첨단", "", "Cheomdan", "승효상이 물탱크에 콘크리트를 입혀 별을 보는 제단으로 만들었습니다.", "Seung H-Sang clad a water tank in concrete and made it an altar for watching the stars."],
+  "gagabinbin": ["가가빈빈", "嘉嘉彬彬", "Gagabinbin", "최욱이 설계한 카페입니다. 넓고 평평한 지붕 아래를 유리로 둘렀습니다.", "A café designed by Choi Wook, walled with glass under a wide flat roof."],
+  "nammyeong": ["남명", "", "Nammyeong", "검은 철판을 접어 세운 정자입니다. 연못 쪽으로 트여 있습니다.", "A pavilion of folded black steel that opens to the pond."],
+  "chiheomun": ["치허문", "致虛門", "Chiheomun", "사유원의 정문입니다.", "The main entrance of the garden."]
 }

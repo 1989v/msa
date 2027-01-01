@@ -307,14 +307,15 @@ def leaf_light(L):
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.)
 circle=lambda x,y,r,n=28:np.c_[x+r*np.cos(np.arange(n)/n*2*np.pi),y+r*np.sin(np.arange(n)/n*2*np.pi)]
-def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None):
-    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. Returns x, y, z, scale, kind, surveyed"""
+def plant(S,rel,gr,R,rings,cap=6500,pine=.35,keep=lambda x,y:True,singles=(),cover=None,quiet=(),bamboo=(),rim=None,near=()):
+    """trees on green ground and along wide streets. `quiet` are heritage precincts: there a crown must not reach over a roof. `rim`: how many trees stand past the square, or circles there that stay bare. `near`: circles [x, y, r] whose trees are the last to be left out when there are too many. Returns x, y, z, scale, kind, surveyed"""
     trees_lib(S,bool(len(bamboo)) or any(t[2]=='bamboo' for t in singles)); r=np.random.default_rng(3); occ_=np.zeros((gr.hi,gr.hi),np.uint8); f=gr.f; fill=lambda m,Q:[cv2.fillPoly(m,[np.round(np.c_[np.asarray(q)[:,0]+R,R-np.asarray(q)[:,1]]*f*16).astype(np.int32)],1,cv2.LINE_8,4) for q in Q]
     fill(occ_,rings); q_=np.zeros_like(occ_); fill(q_,quiet); bm=np.zeros_like(occ_); fill(bm,bamboo)
     clear=distance_transform_edt((occ_==0)&(gr.M['road']==0)&(gr.M['water']==0)&(gr.M['paved']==0)&(gr.M['lane']==0))/f; house=distance_transform_edt(occ_==0)/f; n=int((2*R)**2/16); x,y=r.uniform(-R+1,R-1,(2,n)); i=((R-y)*f).astype(int).clip(0,gr.hi-1); j=((x+R)*f).astype(int).clip(0,gr.hi-1); fo=gr.M['forest'][i,j]>0; g=(gr.M['green'][i,j]>0)&~fo&(gr.M['meadow'][i,j]==0); known=len(singles)>30
     p=np.where(fo,16/46.,np.where(g,16/(420. if known else 170.),0)); ok=(r.random(n)<p)&(clear[i,j]>1.9)&(house[i,j]>np.where(q_[i,j]>0,6.5,3.2))&(bm[i,j]==0); x,y,fo=x[ok],y[ok],fo[ok]
     k=np.array([keep(a,b) for a,b in zip(x,y)],bool) if len(x) else np.zeros(0,bool); x,y,fo=x[k],y[k],fo[k]; s=np.where(fo,1.12,1.); X=[(a,b,c,-1) for a,b,c in zip(x,y,s)]
-    if len(X)>cap*.8: X=[X[i] for i in r.permutation(len(X))[:int(cap*.8)]]; X=[(a,b,c*1.25,d) for a,b,c,d in X]
+    if len(X)>cap*.8:
+        o_=r.permutation(len(X)); by=lambda i:any(np.hypot(X[i][0]-a,X[i][1]-b)<q for a,b,q in near); o_=sorted(o_,key=lambda i:not by(i)) if len(near) else o_; X=[(*X[i][:2],X[i][2]*(1. if len(near) and by(i) else 1.25),X[i][3]) for i in o_[:int(cap*.8)]]
     for t in singles:
         a,b=t[:2]; k_=t[3] if len(t)>3 else 1.   # a drawn tree with its own size stands where it is put
         if abs(a)<R-1 and abs(b)<R-1 and (len(t)>3 or keep(a,b)): X.append((a,b,k_,3.5 if t[2]=='needleleaved' else 4.5 if t[2]=='bamboo' else 2.5 if k_<.7 else -1.5))
