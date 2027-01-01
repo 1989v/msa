@@ -94,6 +94,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
 | `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `bamboohill.py` | 언덕의 대숲 공원: `bamboohillpath`(비탈을 깎아 낸 모래 산책로. `net` 은 땅 높이 그물, 가까이에서는 줄기를 한 그루씩 세운다), `bamboohillwood`(밖에서 보는 숲. 뭉치 하나가 192면, 안쪽은 44면), `roadgrove`(돌담 위 비탈에 심은 어린 대), `bambooroadwall`(막돌 담과 대나무 의자), `gardengate`, `planksteps`, `bambooyard`, `phoenixhall`(2층 누각), `ticketoffice`, `artdome` |
+| `gardenhouse.py` | 정원에 지은 한옥과 정자: `gardenhouse`(칸 너비와 벽 종류를 목록으로 받는 살림집. 막돌 기단, 흰 벽, 툇마루, 난간 달린 누마루, 마당 쪽 무대), `retreat`(가운데 방이 있는 정자), `deckpavilion`(마루가 기둥 밖으로 나온 새 나무 정자). 지붕은 `hanok.py` 를 그대로 쓴다. 기단이 뜨지 않게 집 밑 땅은 구역 파일의 `pins` 로 높이를 맞춘다 |
 | `reedbay.py` | 강어귀의 갯벌과 갈대밭: `estuary`(갯벌, 물골, 굽이치는 강, 갈대밭과 둥근 갈대 군락 전체), `reedwalk`(낮은 난간을 두른 나무 탐방로와 그 옆의 갈대 한 포기씩), `deckplate`(쉼터), `marshbridge`(가운데가 솟은 보행교), `levee`(방조제), `lookout2`(2층 나무 전망대), `timberstairs`, `tourboat`, `paddies`(농로 사이를 나눈 논), `marshobservatory`(돔을 얹은 둥근 천문대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
