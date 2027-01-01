@@ -305,5 +305,14 @@
   "cheomdan": ["첨단", "", "Cheomdan", "승효상이 물탱크에 콘크리트를 입혀 별을 보는 제단으로 만들었습니다.", "Seung H-Sang clad a water tank in concrete and made it an altar for watching the stars."],
   "gagabinbin": ["가가빈빈", "嘉嘉彬彬", "Gagabinbin", "최욱이 설계한 카페입니다. 넓고 평평한 지붕 아래를 유리로 둘렀습니다.", "A café designed by Choi Wook, walled with glass under a wide flat roof."],
   "nammyeong": ["남명", "", "Nammyeong", "검은 철판을 접어 세운 정자입니다. 연못 쪽으로 트여 있습니다.", "A pavilion of folded black steel that opens to the pond."],
-  "chiheomun": ["치허문", "致虛門", "Chiheomun", "사유원의 정문입니다.", "The main entrance of the garden."]
+  "chiheomun": ["치허문", "致虛門", "Chiheomun", "사유원의 정문입니다.", "The main entrance of the garden."],
+  "seomun_dome": ["아케이드 유리 돔", "", "Arcade dome", "지붕을 씌운 시장길 둘이 만나는 네거리마다 유리 돔을 얹었습니다.", "A glass dome covers each crossing of the roofed market streets."],
+  "seomun_2": ["2지구 종합상가", "二地區", "District 2 building", "2005년 불이 난 뒤 2012년에 다시 지은 상가입니다. 이불과 옷감을 파는 가게가 많습니다.", "Rebuilt in 2012 after a fire in 2005. Many of its shops sell bedding and fabric."],
+  "seomun_sky": ["하늘공원", "", "Rooftop garden", "2지구 상가 옥상에 있는 잔디 정원입니다.", "A garden with a lawn on the roof of the District 2 building."],
+  "seomun_lot": ["4지구 터", "四地區", "District 4 site", "2016년 불로 상가가 사라진 자리입니다. 가림막을 두르고 둘레에서 장사를 이어 갑니다.", "The building here burned down in 2016. Stalls still trade around the screened site."],
+  "seomun_1": ["1지구", "一地區", "District 1 building", "시장 안쪽에 있는 오래된 상가입니다.", "An older shopping block inside the market."],
+  "seomun_park": ["주차빌딩", "", "Parking building", "시장 손님이 차를 대는 건물입니다. 옥상에도 주차면이 있습니다.", "The market's parking building, with more spaces on the roof."],
+  "seomun_dongsan": ["동산상가", "東山商街", "Dongsan Shopping Center", "시장 남동쪽에 있는 상가입니다.", "A shopping building in the southeast of the market."],
+  "seomun_gate": ["서문시장 정문", "", "Main gate", "큰장로에서 시장으로 들어가는 문입니다.", "The gate that leads into the market from Keunjang-ro."],
+  "seomun_station": ["서문시장역", "西門市場驛", "Seomun Market Station", "대구 도시철도 3호선 모노레일이 서는 역입니다.", "A stop on the Daegu Line 3 monorail."]
 }

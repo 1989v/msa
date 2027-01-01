@@ -152,6 +152,11 @@ vec3 wetAshlar(vec3 c,vec2 w,vec4 n0,vec4 n2,vec4 st,float r){
   float f=1.-R01(max(fwidth(w.x)/.4,fwidth(w.y)/.2),.22,1.), h=h1(vec2(bi,ro)+7.), d=min(min(u-e0,e1-u)*.78,min(fy,1.-fy)*R), j=smoothstep(.006,.030,d+(n2.x-.5)*.010); vec4 a=texture(uNz,w*1.3+h*5.), b=texture(uNz,w*3.7+h*3.);
   c*=mix(1.,mix(.66,1.30,h),.35+.65*f)*(.66+.68*a.z)*(.80+.40*b.x); c=mix(c,L(vec3(150.,138.,120.)),R01(a.w*.5+h*.5,.66,.86)*.45); float wet=R01(texture(uNz,vec2(w.x*.55,w.y*.05)).x*.6+texture(uNz,vec2(w.x*1.9,w.y*.09)).y*.4,.40,.62); c*=mix(1.,.56,wet); c*=mix(.90,mix(.52,1.,j),f);
   gRough=mix(.86,.42,wet); gH=(j*.030+a.y*.026+b.y*.010+(h-.5)*.02)*f; gHs=1.; return c; }
+// green shade cloth hung over a scaffold. w metres along and up: widths sewn together every 1.8 m, pipes that show through, pin holes with the sky in them
+vec3 shadeNet(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
+  float px=max(fwidth(w.x),fwidth(w.y)), near=1.-R01(px,.012,.06), mid=1.-R01(px,.06,.5); vec4 a=texture(uNz,w*vec2(.16,.45)+r), b=texture(uNz,w*vec2(1.1,3.4)), d=texture(uNz,w*vec2(9.,4.)); float y=fract(w.y/1.8), s=min(y,1.-y)*1.8, x=fract(w.x/1.85), p=min(x,1.-x)*1.85;
+  c*=(.70+.52*a.x)*mix(1.,.82+.36*b.y,mid)*mix(1.,.55+.90*d.z,near); c*=1.-.34*(1.-smoothstep(.02,.07+px,s))*mid-.20*(1.-smoothstep(.02,.06+px,p))*mid; c=mix(c,L(vec3(112.,150.,120.)),R01(a.y,.56,.78)*.34);
+  vec2 g=w/vec2(.62,.48), id=floor(g), o=.2+.6*vec2(h1(id+3.),h1(id*1.3+8.)); float q=length((fract(g)-o)*vec2(.62,.48)); if(h1(id*1.9+r*7.)>.80&&q<.010+.022*h1(id+21.)) discard; gRough=.9; return c; }
 // white water off a beach. w.x: how much foam, below zero how much dark rock shows through, 2 to 3 how far the sand and the stones on it are seen through clear water; w.y: 0 at the sand, 1 at the front of the breakers, 2 where they end towards the sea
 vec3 breaker(vec3 foam,vec2 w,vec4 n1,vec4 n2){
   float px=max(fwidth(vP.x),fwidth(vP.y))*.7, k=w.x>1.5?0.:clamp(w.x,0.,1.); vec4 a=texture(uNz,vP.xy*.043+.2), b=texture(uNz,vP.xy*.17+n1.xy*.05), d=texture(uNz,vP.xy*.61+n1.zw*.05); float t=a.x*.30+b.y*.38+d.z*.32, y=w.y+(b.x-.5)*.16+(d.y-.5)*.06, v=y-1.;
@@ -247,7 +252,7 @@ vec3 dColor(vec3 N){
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }
   if(kd==23) return ground(N,n0,n1,n2);
-  if(kd==24&&vB.y>20.5){ float up=R01(N.z,.35,.8); if(vB.y<21.5) return boardCast(c,vQ,n0,n1,n2,st,r,up); if(vB.y<22.5) return weatherSteel(c,vQ,n0,n1,n2,r,up); if(vB.y<23.5) return millSteel(c,vQ,n1,n2,r); return wetAshlar(c,vQ,n0,n2,st,r); }
+  if(kd==24&&vB.y>20.5){ if(vB.y>24.5) return shadeNet(c,vQ,n1,n2,r); float up=R01(N.z,.35,.8); if(vB.y<21.5) return boardCast(c,vQ,n0,n1,n2,st,r,up); if(vB.y<22.5) return weatherSteel(c,vQ,n0,n1,n2,r,up); if(vB.y<23.5) return millSteel(c,vQ,n1,n2,r); return wetAshlar(c,vQ,n0,n2,st,r); }
   if(kd==24&&vB.y>19.5) return breaker(c,vQ,n1,n2);
   if(kd==24&&vB.y>13.5){
     if(vB.y>18.5){ float s=texture(uNz,vec2((vP.x+vP.y)*.23+r*3.,vP.z*.035)).x*.6+texture(uNz,vec2((vP.x-vP.y)*.61,vP.z*.06+r)).y*.4, e=fract(vP.z/.92), l=1.-.20*(1.-smoothstep(.0,.03,min(e,1.-e)))*(1.-R01(aN.z,.35,.8)); c=mix(c,L(vec3(92.,86.,78.)),R01(s,.46,.72)*.72*(1.-R01(aN.z,.35,.8))); c=mix(c,L(vec3(176.,166.,150.)),R01(n0.y,.52,.72)*.35); c=mix(c,L(vec3(118.,112.,98.)),(1.-(1.-R01(aN.z,.35,.8)))*.45); gRough=.92; gH=n2.y*.008; gHs=1.; return c*l*(.86+.26*n2.x); }   // old concrete: rain streaks, seams of the boards it was cast in
