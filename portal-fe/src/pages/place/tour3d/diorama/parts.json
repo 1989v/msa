@@ -563,5 +563,15 @@
   "cooljoint": ["수직절리", "垂直節理", "Upright joints", "화산재가 식으면서 세로로 갈라진 틈입니다. 이 틈을 따라 바위가 떨어져 나가 봉우리 사이가 벌어졌습니다.", "Cracks that opened upright as the ash cooled. Rock fell away along them and set the peaks apart."],
   "toenmaru": ["툇마루", "", "Narrow Veranda", "방 앞에 좁게 이어 붙인 마루입니다. 신을 벗고 올라 방으로 들어갑니다.", "A narrow wooden floor along the front of the rooms, where you take off your shoes before going in."],
   "numaru": ["누마루", "", "Raised Floor", "다른 마루보다 높게 올리고 난간을 두른 마루입니다. 아래에는 아궁이가 있습니다.", "A floor raised higher than the rest and closed with a railing. The firebox opens beneath it."],
-  "rubblebase": ["막돌 기단", "", "Fieldstone Base", "다듬지 않은 돌을 한두 단 쌓아 집이 앉을 자리를 높인 것입니다.", "A low platform of undressed stones, one or two courses high, that lifts the house off the ground."]
+  "rubblebase": ["막돌 기단", "", "Fieldstone Base", "다듬지 않은 돌을 한두 단 쌓아 집이 앉을 자리를 높인 것입니다.", "A low platform of undressed stones, one or two courses high, that lifts the house off the ground."],
+  "bambooslope": ["죽녹원 대숲", "", "Juknokwon bamboo wood", "언덕을 덮은 대나무 숲입니다. 숲 안으로 산책로가 여러 갈래 나 있습니다.", "A bamboo wood that covers the whole hill, with several paths running through it."],
+  "bamboohillpath": ["대숲 산책로", "", "Path through the bamboo", "비탈을 깎아 평평하게 낸 흙길입니다. 대나무가 양옆에서 길 위로 기울어 그늘을 만듭니다.", "An earth path cut level into the slope. The bamboo leans over it from both sides and keeps it in shade."],
+  "bambooduff": ["댓잎 바닥", "", "Fallen bamboo leaves", "떨어진 댓잎이 두껍게 쌓인 숲 바닥입니다.", "The floor of the wood, thick with fallen bamboo leaves."],
+  "gatebeam": ["가로목", "", "Cross beams", "두 기둥을 꿰어 가로지른 나무 한 쌍입니다. 가운데에 태극 무늬를 달았습니다.", "A pair of beams run through both posts, with a taegeuk emblem in the middle."],
+  "nameplank": ["이름판", "", "Name board", "가로목에 매단 나무판입니다. ‘죽녹원’이라고 적혀 있습니다.", "A wooden board hung from the beams, bearing the name Juknokwon."],
+  "planksteps": ["나무 계단", "", "Timber steps", "문에서 대숲으로 올라가는 넓은 나무 계단입니다.", "A broad flight of timber steps that climbs from the gate to the bamboo."],
+  "roughwall": ["막돌 석축", "", "Rough stone wall", "길가에서 대숲 비탈의 흙을 막아 주는 낮은 담입니다. 크기가 제각각인 돌을 맞춰 쌓았습니다.", "A low wall of odd-sized stones that holds the foot of the bamboo slope above the road."],
+  "glassrail": ["유리 난간", "", "Glass railing", "테라스 둘레에 세운 투명한 난간입니다. 난간에 가리지 않고 바깥 풍경을 볼 수 있습니다.", "A clear railing round the terrace that leaves the view open."],
+  "outerstair": ["바깥 계단", "", "Outside stairs", "건물 옆면에 붙은 계단입니다. 마당에서 위층 마루로 바로 올라갑니다.", "Stairs on the side of the building that lead straight from the yard to the upper floor."],
+  "ticketcounter": ["매표 창구", "", "Ticket window", "입장권을 사는 창구입니다.", "The window where admission tickets are sold."]
 }

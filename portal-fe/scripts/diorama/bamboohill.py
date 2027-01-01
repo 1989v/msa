@@ -152,7 +152,7 @@ def hillgrove(ring,net,at=(0,0),lanes=(),holes=(),step=2.9,seed=3,h=1.1,floor=Tr
     if floor:
         e=6.; X,Y=np.meshgrid(np.arange(x0-e,x1+2*e,e),np.arange(y0-e,y1+2*e,e)); D=_inside(q,X.ravel(),Y.ravel()).reshape(X.shape); E_=np.max([_inside(o,X.ravel(),Y.ravel()) for o in holes],0).reshape(X.shape) if len(holes) else np.full(X.shape,-9.); Z=G(X,Y)+.02; g=S.g('b'); ix=np.arange(X.size).reshape(X.shape); f=[[ix[i,j],ix[i,j+1],ix[i+1,j+1],ix[i+1,j]] for i in range(len(X)-1) for j in range(len(X[0])-1) if max(D[i,j],D[i,j+1],D[i+1,j+1],D[i+1,j])>-.6 and min(E_[i,j],E_[i,j+1],E_[i+1,j+1],E_[i+1,j])<1.]; used=np.unique(f); re=np.full(X.size,-1); re[used]=np.arange(len(used)); uv_=np.clip(.6+D.ravel()*.3,-.4,1.6); g.add(np.c_[X.ravel(),Y.ravel(),Z.ravel()][used],[[int(re[a]) for a in t] for t in f],[[(0.,float(uv_[a])) for a in t] for t in f],I['hilllitter'],.5,smooth=True)
     return S
-def hillgrove_(name=None,**a): return hillgrove(**a),None,([pt('bamboogrove',*name)] if name else [])
+def hillgrove_(name=None,**a): return hillgrove(**a),None,([pt('bambooslope',*name)] if name else [])
 def plumegrove(ring,net,tall,at=(0,0),edge=None,seed=7):
     """the planted slope over the road wall. tall: height of the culms, given like net; edge: the line [x, y, z] of the wall's top, up to which the ground behind it is raised"""
     def make(fine):
