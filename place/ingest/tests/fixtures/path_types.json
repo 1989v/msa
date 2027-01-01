@@ -32,5 +32,13 @@
   {"path": "/assets/index-Ab12.js", "landing": "other", "crawl": "asset"},
   {"path": "/favicon.ico", "landing": "other", "crawl": "asset"},
   {"path": "/og/place.png", "landing": "other", "crawl": "asset"},
-  {"path": "/fonts/pretendard.woff2", "landing": "other", "crawl": "asset"}
+  {"path": "/fonts/pretendard.woff2", "landing": "other", "crawl": "asset"},
+  {"path": "/cafe", "landing": "other", "crawl": "cafe_hub"},
+  {"path": "/cafe/", "landing": "other", "crawl": "cafe_hub"},
+  {"path": "/cafe/brand/starbucks", "landing": "other", "crawl": "cafe_brand"},
+  {"path": "/cafe/drink/%EC%B9%B4%ED%8E%98%EB%9D%BC%EB%96%BC", "landing": "other", "crawl": "cafe_drink"},
+  {"path": "/cafe/drinks/v1_AAlzdGFyYnVja3M", "landing": "other", "crawl": "cafe_detail"},
+  {"path": "/cafe/filter", "landing": "other", "crawl": "cafe_other"},
+  {"path": "/cafe/brand/starbucks/extra", "landing": "other", "crawl": "cafe_other"},
+  {"path": "/cafeteria", "landing": "other", "crawl": "other"}
 ]

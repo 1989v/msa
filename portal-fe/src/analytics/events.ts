@@ -21,7 +21,15 @@ export type ScreenType =
   /** place 호스트 부팅 — 탭 세션의 첫 진입(유입 기록). 착지 화면은 payload 의 `landingType` 이 말한다 */
   | 'PLACE_ENTRY'
   /** 내 찜 — 묶음 공유 계측만 보낸다 */
-  | 'FAVORITES';
+  | 'FAVORITES'
+  /** 카페 음료 비교의 화면들. 무엇을 보내고 무엇을 보내지 않는지는 `pages/rank/cafeTracking.ts` 가 정한다 */
+  | 'CAFE_HOME'
+  | 'CAFE_RESULTS'
+  | 'CAFE_DETAIL'
+  | 'CAFE_NEARBY'
+  | 'CAFE_SAVED'
+  | 'CAFE_MY'
+  | 'CAFE_FILTER';
 
 /** 섹션 고유 id — 같은 화면 안에서 유일해야 한다. */
 export type SectionId =

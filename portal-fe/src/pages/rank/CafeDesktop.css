@@ -11,7 +11,9 @@
   .cafe-home-intro p { font-size: 1rem; margin-top: 1rem; }
   .cafe-search-scope { grid-column: 1; grid-row: 2; width: 100%; max-width: none; }
   .cafe-page .cafe-search--inline-scope { min-height: 3.5rem; }
-  .cafe-home-popular { display: grid; grid-column: 1; grid-row: 3; gap: var(--ko-space-2); min-width: 0; }
+  /* 설명은 제목 옆에 둔다. 집계가 늦게 도착해도 줄이 늘지 않아 아래가 밀리지 않는다. */
+  .cafe-home-popular { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; grid-column: 1; grid-row: 3; gap: var(--ko-space-2); min-width: 0; }
+  .cafe-home-popular > .cafe-shortcut-rail { grid-column: 1 / -1; }
   .cafe-popular-title { margin: 0; }
   .cafe-shortcut-caption { margin: 0; }
   .cafe-shortcut-caption:empty { display: none; }

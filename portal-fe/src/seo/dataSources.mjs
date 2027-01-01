@@ -134,6 +134,7 @@ export const DATA_SOURCES = [
   { data: '관광지 3D 지도: 길과 건물', source: 'OpenStreetMap 한국 파일 (Geofabrik)', license: 'ODbL 1.0 (© OpenStreetMap contributors)', note: '' },
   { data: '관광지 3D 지도: 땅 높이', source: 'Copernicus DEM GLO-30 (AWS 공개 버킷)', license: 'Copernicus DEM 라이선스 (출처표시: © DLR, Airbus)', note: '' },
   { data: '관광지 3D 지도: 숲·도시·물의 분포', source: 'ESA WorldCover 2021 v200', license: 'CC BY 4.0 (© ESA WorldCover 2021)', note: '' },
+  { data: '관광지 3D 지도: 현판 글자', source: 'Noto Serif KR (notofonts/noto-cjk) 글자 윤곽', license: 'SIL OFL 1.1', note: '' },
   { data: '관광지 3D 지도: 하늘빛·나무', source: 'Poly Haven HDRI·나무 모델(tree_small_02, jacaranda_tree, island_tree_01, pine_tree_01)', license: 'CC0', note: '' },
   { data: '관광지 3D 지도: 문화유산의 위치와 건물 설명', source: '국가유산청 전국 지정유산 현황 (공공데이터포털 #15034324)', license: FREE_USE, note: '' },
   { data: '관광지 영상', source: 'YouTube Data API v3', license: 'Google API 서비스 약관', note: '' },

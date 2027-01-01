@@ -12,6 +12,8 @@ The first-party portal event pipeline (`portal-fe/src/analytics/tracker.ts`, ana
 
 `POST /api/v1/ranking/cafe/shortcut-use` accepts only `{term: allowlistedCode, action: SEARCH|SHORTCUT}`. No raw query, location, user/session/view ID, cookie-derived identity or event ledger is stored. Only explicit Enter submission or menu/autocomplete/curation-menu selection with a successful nonempty catalogue result counts; typing, impressions, sorting, retries and unsupported searches do not. Type/condition curation changes filters and is not mislabeled as a menu selection. Aliases resolve locally to an allowlisted code; raw text is never sent to this endpoint. Tab-memory dedup is bounded to 16 term/action pairs per KST day; failed writes are not automatically retried. This does not claim cross-device distinct-user dedup.
 
+Amendment (2027-01-01): the event pipeline now receives cafe screen events (ADR-0095 §8) with the existing anonymous visitor and session keys. Those events carry no search text, term code or location, and this shortcut endpoint is unchanged: it still stores counts only.
+
 ## Bounds and admission
 
 One Redis hash/day, fixed 16 action fields plus `_total`; 3-day TTL, atomic Lua increment+expiry, shared 100,000 accepted actions/day cap and defensive per-field saturation. At most about 3 small hashes (a few KiB); no durable per-search objects. A rejected cap hit does not extend expiry. Reads/writes fail softly without blocking catalogue search; unavailable data has null counts, not false zero observations.

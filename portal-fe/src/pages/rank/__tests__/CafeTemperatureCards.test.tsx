@@ -48,7 +48,8 @@ it.each([390, 1280])('keeps independent source/action identity when ICE is selec
 });
 it('counts tied comparable cards rather than both temperatures and decorates either active identity', () => {
   const other = recipe('other', 'ICE', { brandSlug: 'other', brandName: '다른 카페' });
-  const cards = cafeTemperatureCards([hot, other, ice]);
+  const higher = recipe('higher', 'ICE', { brandSlug: 'higher', brandName: '수치가 높은 카페', kcal: 300, sugarG: 30, caffeineMg: 300 });
+  const cards = cafeTemperatureCards([hot, other, ice, higher]);
   render(<MemoryRouter><CafeCompactRows rows={[hot]} minimumRows={cards.map(card => card.representative)} temperatureCards={cards} basis="100ml" /></MemoryRouter>);
   expect(screen.getAllByText('공동 최저 2개 레시피', { selector: '.cafe-summary-comparison-status' })).toHaveLength(3);
   expect(within(screen.getByRole('table')).getByRole('img', { name: '당류 최저' })).toBeInTheDocument();

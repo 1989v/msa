@@ -22,7 +22,7 @@
 .cafe-location-selects label { display: grid; gap: var(--ko-space-1); flex: 1 1 140px; min-width: 0; color: var(--cafe-muted); font-size: 13px; }
 .cafe-location-selects select { width: 100%; min-height: 44px; border: 1px solid var(--cafe-line); border-radius: var(--kh-radius); background: var(--cafe-surface); color: var(--cafe-text); padding: var(--ko-space-2); }
 
-.cafe-coordinate-map .cafe-map-hit-area { fill: transparent; }
+.cafe-coordinate-map .cafe-map-hit-area { fill: transparent; cursor: pointer; }
 
 .cafe-nearby-layout, .cafe-nearby-results { min-width: 0; max-width: 100%; }
 @media (min-width: 1024px) {
@@ -61,6 +61,7 @@
 .cafe-map-context { font-size:.7rem; color:var(--cafe-muted); }
 .cafe-map-context summary { display:flex; align-items:center; }
 .cafe-map-context .cafe-note { margin-block:.25rem !important; }
+.cafe-nearby-head { min-width:0; }
 .cafe-nearby-toolbar { display:flex; align-items:center; gap:4px; margin:-4px -8px 0; }
 .cafe-nearby-toolbar h1 { flex:1; font-size:20px; white-space:nowrap; }
 .cafe-page .cafe-location-pill { display:flex; align-items:center; gap:4px; padding:5px 8px; min-width:0; min-height:34px; font-size:12px; background:var(--cafe-surface); color:var(--cafe-active-text); }

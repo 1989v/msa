@@ -134,9 +134,27 @@ function finer(line: number[][], step: number) {
   });
 }
 const noise = (p: number[], k: number) => { const s = Math.sin(p[0] * 12.99 + p[1] * 78.23 + k * 37.7) * 43758.5; return s - Math.floor(s); };
+/** Wall of loose lava stones: every stone of the last course has its own height, width and tilt, so the skyline is broken. */
+function looseWall(drawing: Drawing, line: number[][], point: (i: number, out: number, up: number) => P3, h: number, half: number) {
+  const stone = drawing.paint('lavastone', 0.5), foot = half + 0.12, cap = (i: number) => h - 0.1 + 0.22 * noise(line[i], 1);
+  let run = 0;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const length = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]), u0 = (run % 60) * 460, u1 = u0 + length * 460, top = cap(i), tilt = (noise(line[i], 5) - 0.5) * 0.11, out = [1, -1].map((s) => half * (0.62 + 0.42 * noise(line[i], s + 3)));
+    const rim = (k: number, s: number): P3 => point(i + k, s * out[s === 1 ? 0 : 1], top + (k ? tilt : -tilt)), waist = (k: number, s: number): P3 => point(i + k, s * (half * 0.96), h - 0.34);
+    for (const s of [1, -1]) {
+      const [a, b, u, v] = s === 1 ? [0, 1, u0, u1] : [1, 0, u1, u0];
+      drawing.face([point(i + a, s * foot, -0.4), point(i + b, s * foot, -0.4), waist(b, s), waist(a, s)], stone, [[u, -184], [v, -184], [v, (h - 0.34) * 460], [u, (h - 0.34) * 460]], [0.4, 0.4, 0.62, 0.62]);
+      drawing.face([waist(a, s), waist(b, s), rim(b, s), rim(a, s)], stone, [[u, (h - 0.34) * 460], [v, (h - 0.34) * 460], [v, top * 460], [u, top * 460]], [0.6, 0.6, 0.8, 0.8]);
+    }
+    drawing.face([rim(0, 1), rim(1, 1), rim(1, -1), rim(0, -1)], stone, [[u0, 0], [u1, 0], [u1, half * 920], [u0, half * 920]], [0.95]);
+    for (const k of [0, 1]) { const s = k ? 1 : -1; drawing.face([waist(k, s), waist(k, -s), rim(k, -s), rim(k, s)], stone, [[0, 0], [half * 920, 0], [half * 920, 250], [0, 250]], [0.5]); }
+    run += length;
+  }
+  for (const end of [0, line.length - 1]) { const s = end ? 1 : -1; drawing.face([point(end, foot * s, -0.4), point(end, -foot * s, -0.4), point(end, -half * 0.96 * s, h - 0.34), point(end, half * 0.96 * s, h - 0.34)], stone, [[0, -184], [half * 920, -184], [half * 920, h * 460], [0, h * 460]], [0.5]); }
+}
 /** Wall of rough stones: battered faces, an uneven top, and for STRAW a thick rounded coping. */
-function roughWall(drawing: Drawing, line: number[][], point: (i: number, out: number, up: number) => P3, h: number, half: number, straw: boolean, lava: boolean) {
-  const stone = drawing.paint(lava ? 'lavastone' : 'fieldstone', 0.5), thatch = drawing.paint('thatch', 0.5), body = straw ? h - 0.3 : h;
+function roughWall(drawing: Drawing, line: number[][], point: (i: number, out: number, up: number) => P3, h: number, half: number, straw: boolean) {
+  const stone = drawing.paint('fieldstone', 0.5), thatch = drawing.paint('thatch', 0.5), body = straw ? h - 0.3 : h;
   const top = line.map((p) => body + (straw ? 0 : (noise(p, 1) - 0.5) * 0.24)), bulge = (i: number, s: number) => half * (0.86 + 0.2 * noise(line[i], s + 3));
   const arc = [[half + 0.2, body - 0.1], [half + 0.24, body + 0.02], [half * 0.72, body + 0.22], [0, body + 0.3]], sag = (i: number) => (noise(line[i], 7) - 0.5) * 0.07;
   let run = 0;
@@ -171,13 +189,14 @@ export function drawWalls(rows: Int16Array, mats: string[]): THREE.BufferGeometr
     if (style === MURAL) { hillMural(drawing, read, high / 10, crest); continue; }
     if (style === PICKET) { picketFence(drawing, read); continue; }
     if (style === FENCE) { hillFence(drawing, read, crest > 0); continue; }
-    const line = rough ? finer(read, 0.9) : read, n = line.length;
+    const line = rough ? finer(read, style === LAVA ? 0.52 : 0.9) : read, n = line.length;
     const h = high / 10, half = thick / 200, parapet = crest / 10, stone = drawing.paint(style === 2 ? 'concrete' : style === RUBBLE ? 'fieldstone' : style === BRICK ? 'brickred' : 'ashlar', 0.4 + (n % 5) * 0.08), slab = drawing.paint('stone', 0.5), tile = drawing.paint('roofpat', 0.5), ridge = drawing.paint('ridgetile', 0.5);
     // Offset direction at every point, so that the faces of neighbouring lengths meet.
     const side = line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
     const point = (i: number, out: number, up: number): P3 => [line[i][0] + side[i][0] * out, line[i][1] + side[i][1] * out, line[i][2] + up];
     const grain = style === HERITAGE ? 256 * 2.6 : style === FORTRESS ? 256 * 1.3 : style === RUBBLE ? 460 : 256, tiled = style === HERITAGE || style === EARTH || style === RUBBLE, body = tiled ? h - 0.42 : h, footing = Math.min(0.5, body * 0.4), mud = style === EARTH ? drawing.paint('mud', 0.35 + (n % 5) * 0.1) : stone, batter = style === FORTRESS || style === RETAINING ? h * 0.07 : 0;
-    if (rough) { roughWall(drawing, line, point, h, half, style === STRAW, style === LAVA); continue; }
+    if (style === LAVA) { looseWall(drawing, line, point, h, half); continue; }
+    if (rough) { roughWall(drawing, line, point, h, half, style === STRAW); continue; }
     let run = 0;
     for (let i = 0; i + 1 < n; i++) {
       const length = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]), u0 = (run % 40) * grain / 4, u1 = u0 + length * grain / 4;

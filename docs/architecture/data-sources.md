@@ -101,6 +101,7 @@ bulk upsert 가 **전체 동기화**면(보내지 않은 필드를 null 로 덮�
 | 관광지 3D 지도: 땅 높이 | Copernicus DEM GLO-30 (AWS 공개 버킷) | 불필요 | Copernicus DEM 라이선스 (출처표시: © DLR, Airbus) | `scripts/diorama/land.py` (손으로) |
 | 관광지 3D 지도: 숲·도시·물의 분포 | ESA WorldCover 2021 v200 | 불필요 | **CC BY 4.0** (© ESA WorldCover 2021) | 〃 (처음 쓸 때 필요한 칸만) |
 | 관광지 3D 지도: 문화유산의 위치와 건물 설명 | 국가유산청 전국 지정유산 현황 (공공데이터포털 #15034324) | 불필요 | 이용허락범위 제한 없음 | `scripts/diorama/heritage.py` (손으로). 칸 수와 자리를 확인하는 데만 쓰고 원문은 배포하지 않는다. 경도의 소수 자릿수가 짧은 항목은 주소의 좌표라 자리로 쓰지 않는다 |
+| 관광지 3D 지도: 현판 글자 | Noto Serif KR (notofonts/noto-cjk) 글자 윤곽 | 불필요 | SIL OFL 1.1 | `scripts/diorama/hanja.json` (손으로) |
 | 관광지 3D 지도: 하늘빛·나무 | Poly Haven HDRI·나무 모델(tree_small_02, jacaranda_tree, island_tree_01, pine_tree_01) | 불필요 | CC0 | `scripts/diorama/` (손으로) |
 | 관광지 영상 | YouTube Data API v3 | 필요 | Google API 서비스 약관 | `place/ingest --job=links` (매시) |
 | 관광지 후기 | 네이버 검색 API(블로그) | 필요 | 네이버 오픈API 이용약관 | 〃 |

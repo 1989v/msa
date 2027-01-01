@@ -35,6 +35,8 @@ export function readCafeFilters(params: URLSearchParams): CafeFilters {
     page: Math.floor(number('page', 10000) ?? 0), size: Math.max(1, Math.floor(number('size', 200) ?? 20)),
   };
 }
+// 주소에 없을 때 readCafeFilters 가 채우는 값. 주소에 적지 않아도 같은 조건으로 읽힌다.
+const defaults: Partial<Record<keyof CafeFilters, unknown>> = { match: 'all', includeRelated: false, direction: 'asc', basis: 'serving', page: 0, size: 20 };
 export function writeCafeFilters(filters: CafeFilters): URLSearchParams {
   const params = new URLSearchParams();
   const category = cafeCategory(filters.category);
@@ -42,6 +44,7 @@ export function writeCafeFilters(filters: CafeFilters): URLSearchParams {
   Object.entries(filters).forEach(([key, value]) => {
     if (key === 'category') { if (selected) params.set(key, selected.slug); return; }
     if ((selected?.filters.group && key === 'group') || (selected?.slug === 'decaf' && key === 'caffeine')) return;
+    if (defaults[key as keyof CafeFilters] === value) return;
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
     else if (value !== undefined && value !== '') params.set(key, String(value));
   });
