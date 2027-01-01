@@ -133,6 +133,34 @@ vec3 tor(vec3 c,vec3 N,vec4 n1,vec4 n2,float turf,float sea){ // warm granite sp
 vec3 openWater(){ // the sea from above. Where the site says how deep it is: dark blue, with green patches over a shallow bed
   vec3 c=mix(L(vec3(72.,80.,62.)),L(vec3(34.,60.,62.)),uSea); if(uDeep<-1e8) return c; vec4 a=texture(uNz,vP.xy*.0071+.3), b=texture(uNz,vP.xy*.031+.1), d=texture(uNz,vP.xy*.0017); c=L(vec3(10.,30.,46.))*mix(.80,1.22,R01(d.x*.6+a.y*.4,.35,.65)); float t=0.;
   for(int i=0;i<4;i++) if(uShoal[i].z>0.) t=max(t,uShoal[i].w*(1.-smoothstep(.30,1.,length(vP.xy-uShoal[i].xy)/uShoal[i].z))); t*=R01(a.x*.60+b.y*.40+(t-.5)*.20,.38,.62); return mix(c,mix(L(vec3(14.,62.,70.)),L(vec3(30.,86.,82.)),R01(a.w*.6+b.z*.4,.40,.66)),t); }
+// concrete cast against narrow upright boards. w.x metres along the wall, w.y lifts counted from the foot, so that the seams between two lifts lie at the whole numbers
+vec3 boardCast(vec3 c,vec2 w,vec4 n0,vec4 n1,vec4 n2,vec4 st,float r,float up){
+  float b=w.x/.105, f=fwidth(b), near=1.-R01(f,.25,.95), i=floor(b), e=fract(b), lift=floor(w.y), t=h1(vec2(i,lift+.37)), t2=h1(vec2(i*1.7+5.,lift+9.)), v=fract(w.y), fv=max(fwidth(w.y),1e-4);
+  float groove=1.-smoothstep(.03,.15,min(e,1.-e)), grain=texture(uNz,vec2(w.x*2.9+t*7.,w.y*.55)).z, run=texture(uNz,vec2(w.x*.42+lift*.13,w.y*.20+r)).x*.6+texture(uNz,vec2(w.x*1.5,w.y*.11+lift*.3)).y*.4;
+  c*=mix(1.,mix(.86,1.09,t)*(1.-.40*groove*step(.25,t2))*(.90+.20*grain),near); c*=.93+.14*texture(uNz,vec2(i*.037,lift*.31)).x*(.4+.6*near)+.06*(h1(vec2(lift,3.))-.5);
+  c=mix(c,L(vec3(104.,101.,94.)),R01(run,.50,.74)*(.26+.34*smoothstep(.15,1.,v))); c=mix(c,L(vec3(206.,202.,192.)),R01(texture(uNz,vec2(w.x*.9+.4,w.y*.35)).w,.58,.78)*.30);
+  float s=min(v,1.-v)/max(fv*1.1,.007), seam=1.-smoothstep(.5,1.3,s); c*=1.-.46*seam*mix(1.,.30,R01(fv,.02,.14)); c*=1.-.14*smoothstep(.90,1.,v); gH=(-groove*.0035*step(.25,t2)+(t-.5)*.003+grain*.0015)*near-seam*.008*near; gHs=1.; gRough=.92; return c*(.84+.32*r)*(.90+.20*mix(n2.x,.5,R01(f,1.,4.))); }
+// weathering steel in tall sheets. w.x counts the sheets along the wall, w.y metres up: a fine dark joint between two sheets, every sheet its own shade, ochre where water has run
+vec3 weatherSteel(vec3 c,vec2 w,vec4 n0,vec4 n1,vec4 n2,float r,float up){
+  float i=floor(w.x), e=fract(w.x), f=fwidth(w.x), t=h1(vec2(i,r*13.)); vec4 a=texture(uNz,vec2(w.x*.83+t*3.,w.y*.10)), b=texture(uNz,vec2(w.x*.37+t*5.,w.y*.37)), d=texture(uNz,w*vec2(3.1,2.3)+t);
+  c*=mix(.78,1.20,t); c=mix(c,L(vec3(74.,40.,34.)),R01(a.x*.6+b.y*.4,.47,.68)*.66); c=mix(c,L(vec3(134.,74.,48.)),R01(a.z*.55+b.w*.45,.56,.74)*.42); c*=.84+.32*mix(d.z,.5,R01(f,.02,.3)); c=mix(c,L(vec3(126.,88.,72.)),up*.28);
+  float j=1.-smoothstep(.004,.012,min(e,1.-e)); c*=1.-.55*j*(1.-R01(f,.01,.08)); gH=d.y*.0012-j*.004; gHs=1.; gRough=.80; return c; }
+// hot-rolled steel left as it came from the mill: tall plates of blue-black scale, streaked grey where water has run, a little rust by the joints
+vec3 millSteel(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
+  const float R=4.6; float ro=floor(w.y/R), u=w.x/1.22, i=floor(u), ex=fract(u), ey=fract(w.y/R), f=max(fwidth(w.x),fwidth(w.y)), t=h1(vec2(i,ro)+r); vec4 a=texture(uNz,vec2(w.x*1.3+t*3.,w.y*.07)), b=texture(uNz,w*.55+t), d=texture(uNz,w*2.1+t*2.), e=texture(uNz,vec2(w.x*4.1+t,w.y*.19));
+  c*=mix(.92,1.08,t)*(.90+.20*b.x); c=mix(c,L(vec3(112.,116.,124.)),R01(a.y*.50+e.x*.12+b.y*.38,.50,.74)*.22); c=mix(c,L(vec3(40.,42.,48.)),R01(a.z*.6+b.w*.4,.52,.72)*.30); float j=1.-smoothstep(.0,.014,min(min(ex,1.-ex)*1.22,min(ey,1.-ey)*R)), rust=max(j*R01(b.z,.44,.62)*.7,R01(d.w*.45+a.x*.55,.64,.74)*.7);
+  c*=1.-.45*j*(1.-R01(f,.02,.12)); c=mix(c,L(vec3(96.,70.,58.)),rust*.42*(1.-R01(f,.08,.5)*.6)); gRough=mix(.44,.8,rust); gMirror=.10*(1.-rust); gH=-j*.002; gHs=1.; return c; }
+// dressed stone left rough on its face, in courses, dark with the water that runs down it. w metres along and up
+vec3 wetAshlar(vec3 c,vec2 w,vec4 n0,vec4 n2,vec4 st,float r){
+  const float R=.36; float ro=floor(w.y/R), fy=w.y/R-ro, u=w.x/.78+h1(vec2(ro,3.))*7., bi=floor(u), e0=bi+.55*(h1(vec2(bi,ro))-.5), e1=bi+1.+.55*(h1(vec2(bi+1.,ro))-.5); if(u<e0){ bi-=1.; e1=e0; e0=bi+.55*(h1(vec2(bi,ro))-.5); } else if(u>e1){ bi+=1.; e0=e1; e1=bi+1.+.55*(h1(vec2(bi+1.,ro))-.5); }
+  float f=1.-R01(max(fwidth(w.x)/.4,fwidth(w.y)/.2),.22,1.), h=h1(vec2(bi,ro)+7.), d=min(min(u-e0,e1-u)*.78,min(fy,1.-fy)*R), j=smoothstep(.006,.030,d+(n2.x-.5)*.010); vec4 a=texture(uNz,w*1.3+h*5.), b=texture(uNz,w*3.7+h*3.);
+  c*=mix(1.,mix(.66,1.30,h),.35+.65*f)*(.66+.68*a.z)*(.80+.40*b.x); c=mix(c,L(vec3(150.,138.,120.)),R01(a.w*.5+h*.5,.66,.86)*.45); float wet=R01(texture(uNz,vec2(w.x*.55,w.y*.05)).x*.6+texture(uNz,vec2(w.x*1.9,w.y*.09)).y*.4,.40,.62); c*=mix(1.,.56,wet); c*=mix(.90,mix(.52,1.,j),f);
+  gRough=mix(.86,.42,wet); gH=(j*.030+a.y*.026+b.y*.010+(h-.5)*.02)*f; gHs=1.; return c; }
+// green shade cloth hung over a scaffold. w metres along and up: widths sewn together every 1.8 m, pipes that show through, pin holes with the sky in them
+vec3 shadeNet(vec3 c,vec2 w,vec4 n1,vec4 n2,float r){
+  float px=max(fwidth(w.x),fwidth(w.y)), near=1.-R01(px,.012,.06), mid=1.-R01(px,.06,.5); vec4 a=texture(uNz,w*vec2(.16,.45)+r), b=texture(uNz,w*vec2(1.1,3.4)), d=texture(uNz,w*vec2(9.,4.)); float y=fract(w.y/1.8), s=min(y,1.-y)*1.8, x=fract(w.x/1.85), p=min(x,1.-x)*1.85;
+  c*=(.70+.52*a.x)*mix(1.,.82+.36*b.y,mid)*mix(1.,.55+.90*d.z,near); c*=1.-.34*(1.-smoothstep(.02,.07+px,s))*mid-.20*(1.-smoothstep(.02,.06+px,p))*mid; c=mix(c,L(vec3(112.,150.,120.)),R01(a.y,.56,.78)*.34);
+  vec2 g=w/vec2(.62,.48), id=floor(g), o=.2+.6*vec2(h1(id+3.),h1(id*1.3+8.)); float q=length((fract(g)-o)*vec2(.62,.48)); if(h1(id*1.9+r*7.)>.80&&q<.010+.022*h1(id+21.)) discard; gRough=.9; return c; }
 // white water off a beach. w.x: how much foam, below zero how much dark rock shows through, 2 to 3 how far the sand and the stones on it are seen through clear water; w.y: 0 at the sand, 1 at the front of the breakers, 2 where they end towards the sea
 vec3 breaker(vec3 foam,vec2 w,vec4 n1,vec4 n2){
   float px=max(fwidth(vP.x),fwidth(vP.y))*.7, k=w.x>1.5?0.:clamp(w.x,0.,1.); vec4 a=texture(uNz,vP.xy*.043+.2), b=texture(uNz,vP.xy*.17+n1.xy*.05), d=texture(uNz,vP.xy*.61+n1.zw*.05); float t=a.x*.30+b.y*.38+d.z*.32, y=w.y+(b.x-.5)*.16+(d.y-.5)*.06, v=y-1.;
@@ -230,6 +258,7 @@ vec3 dColor(vec3 N){
   if(kd==21) return facade(c,r,n1,st);
   if(kd==22){ c*=mix(.78,1.16,r)*(.8+.4*n1.x); c=mix(c,L(vec3(120.,116.,108.)),R01(n0.y,.5,.8)*.5); c=mix(c,c*.6,R01(n1.y,.55,.8)*.5); gRough=.8; return c; }
   if(kd==23) return ground(N,n0,n1,n2);
+  if(kd==24&&vB.y>30.5){ if(vB.y>34.5) return shadeNet(c,vQ,n1,n2,r); float up=R01(N.z,.35,.8); if(vB.y<31.5) return boardCast(c,vQ,n0,n1,n2,st,r,up); if(vB.y<32.5) return weatherSteel(c,vQ,n0,n1,n2,r,up); if(vB.y<33.5) return millSteel(c,vQ,n1,n2,r); return wetAshlar(c,vQ,n0,n2,st,r); }
   if(kd==24&&vB.y>22.5){ // bamboo: a pale ring over a dark line at every joint of the culm, a bloom of wax below it. Green and living, or the dry poles of a fence
     bool dry=vB.y>23.5; float gap=.27+.07*fract(r*5.7), z=vQ.y/gap+r*3., px=fwidth(vQ.y), f=fract(z)*gap, n=1.-R01(px,.012,.07), a=texture(uNz,vec2(vQ.x*2.1+r*5.,vQ.y*.07)).x, b=texture(uNz,vec2(vQ.x*7.+r*3.,vQ.y*.9)).y;
     if(dry) c*=mix(.72,1.14,r)*(.82+.36*a); else { c=mix(c*mix(.62,1.06,fract(r*3.1)),L(vec3(168.,160.,78.)),R01(fract(r*7.3),.90,.99)*.70); c=mix(c,L(vec3(150.,158.,136.)),R01(a,.50,.78)*.45); c*=.84+.30*b; }
@@ -387,6 +416,7 @@ const light = /* glsl */ `{ int kq=int(vA.w+.5); vec2 e=vL; if(kq==23) e=vec2(gS
  if(kq==26&&uAroAt.w>0.){ vec3 o=vec3(vP.x,vP.z,-vP.y)-uAroAt.xyz, w=normalize(vec3(Rr.x,Rr.z,-Rr.y)); float b=dot(o,w), q=dot(o,o)-uAroAt.w*uAroAt.w; if(q<0.) w=o+w*(sqrt(b*b-q)-b); sk=textureLod(uAro,w,0.).rgb; open=1.; }   // glass shows the surroundings, taken to stand on a ball about the point they were drawn from
  if(gMirror>.01&&uMirL>-1e8&&abs(vP.z-uMirL)<mix(.4,2.5,gWet)){ vec4 m=uMirM*vec4(vP.x,vP.z,-vP.y,1.); vec2 q=m.xy/m.w, w=(viewMatrix*vec4(gN.x,gN.z,-gN.y,0.)-viewMatrix[1]).xy*vec2(.10,.42); vec3 s=vec3(0.); float n=0.; float st=mix(.0035,.016,sea); w.y+=(h1(gl_FragCoord.xy)-.5)*st*sea; for(int i=-2;i<3;i++){ float k=1.-abs(float(i))*.3; s+=k*texture(uMir,clamp(q+w+vec2(0.,float(i)*st),.001,.999)).rgb; n+=k; } vec2 b=min(q,1.-q); float in_=smoothstep(-.02,.02,min(b.x,b.y)); sk=mix(mix(sk,s/n,in_),wide,.62*sea); open=mix(open,1.,in_); } if((gWet>.5||kq==25&&vB.y<.5)&&sea==0.) sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11)))*vec3(1.,1.,.94),.38); if(kq==36&&vB.y>1.5) reflectedLight.directSpecular=vec3(0.); if(kq!=10&&kq!=36) reflectedLight.indirectSpecular+=mix(uSky,sk,step(.01,gMirror))*F*mix((1.-gRough)*1.1*e.x,open*min(1.,gMirror*1.35),step(.01,gMirror)); reflectedLight.indirectSpecular+=gMetal*(mix(uGnd*1.5,dSky(normalize(vec3(Rr.xy,max(Rr.z,.02))))*.75+uSky*.35,smoothstep(-.25,.35,Rr.z))*(.35+.65*open)+(vB.y<2.5?uNight*vec3(.115,.095,.07)*(e.y+.15):vec3(0.))); reflectedLight.indirectDiffuse+=gGlow*vec3(.30,.175,.075); if(kq==24&&vB.y>3.5&&vB.y<4.5) reflectedLight.indirectDiffuse+=uNight*vec3(2.2,2.35,2.6);
  if(kq==24&&vB.y>14.5&&vB.y<15.5&&gN.z<0.) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*1.35;   // daylight through a milky roof
+ if(kq==24&&vB.y>34.5) reflectedLight.indirectDiffuse+=uSky*diffuseColor.rgb*.50;   // and through shade cloth
  if(kq==26&&vB.y>6.5&&vB.y<7.5){ float u=vQ.y/max(floor(vB.w*31.+.5),1.); reflectedLight.indirectDiffuse+=uNight*mix(vec3(.050,.060,.006),vec3(.005,.030,.072),smoothstep(.40,.56,u))*(.75+.25*step(.12,fract(vQ.y))); }   // a crown washed in two colours
  if(kq==24&&vB.y>6.5&&vB.y<9.5) reflectedLight.indirectDiffuse+=uNight*diffuseColor.rgb*(vB.y<7.5?vec3(.34,.35,.44):vB.y<8.5?vec3(.05,.22,.62):vec3(.13,.13,.17))*(.62+.38*abs(gN.y*.8+gN.x*.6)); }`;   // painted steel and slabs under floodlights
 const output = /* glsl */ `#ifdef OPAQUE

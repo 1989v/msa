@@ -113,6 +113,8 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `container.mjs` | 파일에 담는 순서와 배경을 얼마나 거칠게 담을지 정한다. 읽는 쪽은 `src/pages/place/tour3d/diorama/container.ts` 다 |
 | `regions/` | 궁궐, 절, 마을 구역과 건물별 칸 수 |
 | `sites/` | 장소별 설정. 필요한 곳만 둔다 |
+| `sayuwon.py` | 산자락 사유정원: `forkhouse`(노출 콘크리트 통로가 두 갈래로 갈라지는 전시 공간), `leantower`(기운 콘크리트 전망탑), `steelhouse`(벼랑 밖으로 유리방을 내민 녹슨 강판 집), `steelway`(연못을 따라 굽은 강판 통로), `sunkcourt`(땅속으로 판 마당과 얕은 못), `pondhall`(못가의 검은 강판 건물), `birdtower`(새집 탑), `foldchapel`(접은 흰 지붕의 작은 예배당), `slabcube`(콘크리트 판을 겹친 상자), `glasscafe`(얇은 지붕의 유리 카페), `raft`(못 위 평상), `foldframe`(접은 강판 정자), `gardenwalls`(강판 흙막이), `entrycourt`(들머리 마당) |
+| `seomun.py` | 도심의 지붕 덮인 시장: `vaultways`(골목 위 흰 둥근 지붕, 가장자리가 부푼 칸과 환기구), `crossdome`(네거리의 유리 돔), `sidecanopy`(길가의 물결 막 지붕), `shops`(위성 사진의 지붕을 따라 세우는 상가, 업종 간판), `stallrows`(옷 · 이불 · 먹거리 · 청과 좌판과 야시장 수레), `netlot`(가림막을 두른 빈터), `newblock`(유리와 붉은 탑이 있는 다시 지은 상가와 옥상 정원), `oldblock`, `longblock`(띠창 상가), `parkdeck`(주차 건물과 무대), `arcgate` · `boardgate`(시장 문), `beamway` · `overstation`(모노레일과 도로 위 역), `roadbridge`(육교), `roadcars`, `streetfloor`. `word` 는 한글 · 한자 · 로마자를 획으로 쓴다 |
 
 공용 재질(`src/pages/place/tour3d/diorama/kit/`)과 `pack.py` 가 읽는 `$DIORAMA_WORK/tex.json` 은 `python layers.py` 가 만든다. 작업 폴더를 새로 만들었으면 한 번 돌린다. 근정전 원본 모형 폴더가 필요하다(`DIORAMA_HIGH`).
 
@@ -124,12 +126,14 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `dist` `sides` `rises` `front` `round` | 첫 화면의 거리, 보는 쪽(도), 올려다보는 각, 정면, 사방이 정면인지 |
 | `view` | 첫 화면을 직접 정한다. 자동으로 안 될 때만 쓴다 |
 | `low` | `[동, 북, 반지름, 최대 높이]` 안의 높이 없는 건물을 낮게 둔다. `true` 면 전체 |
+| `thin` | 빛을 들이는 재질 이름. 얇은 막 지붕이나 그물이 빛 굽기에서 아래를 어둡게 가리지 않는다 |
 | `skip` `extra` | 빼는 건물과 길과 담장, 지도에 없는 건물 |
 | `hillside` | 비탈 마을. `{z, near, parapet, as, not, max, walls, sheets, flat}`. `z`(원이나 다각형) 안의 외곽선마다 문, 창, 지붕, 옥상이 있는 집을 세우고, `near` 안에서는 창틀, 난간, 계단, 전봇대까지 만든다. `parapet` 은 노란 난간벽을 세울 길의 OSM 번호, `as` 는 층수와 모양을 정해 둔 건물(`{번호: [층수, 지붕 + 지붕 색*8 + 벽 색*128]}`)이다. 지도에 집이 없는 마을은 `lots`(원)를 적는다. 길 양옆과 그 뒤에 집터를 어림해 채우고, `near` 안의 집 크기는 `small` 배로 줄이고, `open`(원)은 비우고, `cap`(`[동, 북, 반지름, 층수]`)은 층수를 막는다. `murals` 는 `{ways, h}` 로 적은 길의 높은 쪽에 색면을 칠한 낮은 옹벽을 세우고, `gallery` 가 `true` 면 집 벽 그림도 늘린다 땅은 풀과 흙이 없는 곳을 콘크리트로 칠한다. 기록은 `village.hillhouse`, 그리기는 `hillside.ts` 가 맡는다. `gable`(원) 안의 집은 흰 벽에 기와 박공을 얹은 집이 된다. 외곽선을 사각형으로 나누어 큰 것을 본채, 나머지를 날개채로 짓고, `timber` 는 목조 뼈대를 드러낼 건물의 OSM 번호, `tower` 는 원뿔 지붕 탑이 붙은 건물(`{번호: [동, 북, 반지름, 층수]}`), `look` 은 색을 아는 건물(`{번호: [벽, 기와]}`)이다. 이때 땅은 집 둘레가 풀밭, 그 밖이 숲이 되고 길가에 막돌 담과 흰 나무 울타리가 선다(`village.gablehouse`, `village.fronts`, `gable.ts`) |
 | `hill` | `true` 면 지형 자료의 비탈을 다듬지 않고 그대로 쓴다 |
 | `low_suburbs` | `true` 면 상세 구역 밖의 집을 색 지붕을 얹은 낮은 집으로 세운다. 농어촌 마을에 쓴다 |
 | `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
 | `clear` `trees` `pine` `evergreen` `forest` `rim` | 나무를 비울 곳, 심는 수, 소나무 비율, 넓은잎나무 가운데 겨울에도 잎이 남는 나무(동백·후박)의 비율, 숲 자료를 쓸지, 자세한 구역 바깥 산자락에 심는 수(안 적으면 `trees` 의 35%) |
+| `thick` | 나무가 `trees` 보다 많아 솎을 때 마지막까지 남길 숲 `[동, 북, 반지름]` |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳. `dirt` 가 `true` 면 폭 5.5 m 이하 찻길이, `"paths"` 면 걷는 길까지 흙길이 된다 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
 | `rock` | 지도에 그려진 바위 면의 외곽선. 산비탈에 드러난 바위를 만든다 |

@@ -45,8 +45,9 @@ class World:
         w=np.maximum(w,1e-6); return sky/w,gnd/w
 def uniq(L,dec=3): q,iv=np.unique(np.round(np.c_[L['p'],L['n']],dec),axis=0,return_inverse=True); return q[:,:3],q[:,3:],iv.ravel()
 def place(p,M_): return p@M_[:3,:3].T+M_[:3,3]
+THIN=[]   # materials that throw no shade, set from the site (see place.py)
 def realise(meshes,libs,insts,skip=()):
-    V=[m['p'] for m in meshes]
+    V=[m['p'][~np.isin(m['m'],THIN)] if len(THIN) else m['p'] for m in meshes]
     for n,T_ in insts.items():
         if n in skip or n.startswith('tree'): continue
         p=libs[n]['p']; V.append((np.einsum('nij,kj->nki',T_[:,:3,:3],p)+T_[:,None,:3,3]).reshape(-1,3))
