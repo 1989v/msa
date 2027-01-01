@@ -49,12 +49,12 @@ class Pack:
         V=np.zeros(len(p),dtype=[('p','<u2',3),('m','u1'),('r','u1'),('n','i1',2),('a','u1'),('b','u1'),('u','<i2',2)]); V['p']=np.round((p-lo)/k*65535); m=np.asarray(m).astype(int); V['m']=m&255; V['r']=np.clip(np.round(L['r']*31),0,31).astype(int)*8|m>>8; V['n']=np.clip(np.round(o*127),-127,127); V['a']=g(L['vs']); V['b']=g(L['vg']); V['u']=U; return V
     def weld(s,V): w,iv=np.unique(V,return_inverse=True); ix=iv.ravel().astype(np.uint32).reshape(-1,3); return w,ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])]
     def scale(s,e): return 65.535*2 if 20<e<130 else float(max(e*1.0001,1e-4))   # 2 mm steps for a building, finer for a single member
-    def mesh(s,name,L,T=None,node=None):
+    def mesh(s,name,L,T=None,node=None,whole=None):
         p=L['p']; lo=np.floor(p.min(0)*100)/100; k=s.scale(float((p.max(0)-lo).max())); w,ix=s.weld(s.verts(L,lo,k))
         if not len(ix): return
         h=dict(name=name,v=s.put(w,16),i=s.put(ix.ravel()),lo=[round(float(x),4) for x in lo],s=round(k,5))
         if node is not None: h['node']=node
-        if T is not None: h['inst']=s.insts(T); s.inst+=len(ix)*len(T)
+        if T is not None: h['inst']=s.insts(T,whole); s.inst+=len(ix)*len(T)
         else: s.tris+=len(ix)
         s.H['meshes'].append(h)
     def batch(s,name,B):
@@ -62,8 +62,8 @@ class Pack:
         k=655.35; W_=[];I_=[];R_=[]; nv=0
         for L,(x,y,z,a) in B: w,ix=s.weld(s.verts(L,np.array([-300,-300,-20.]),k)); W_.append(w); I_.append(ix+nv); R_.append([len(w),round(x,2),round(y,2),round(z,2),round(a,4)]); nv+=len(w)
         if W_: s.H['meshes'].append(dict(name=name,v=s.put(np.concatenate(W_),16),i=s.put(np.concatenate(I_).ravel()),lo=[-300,-300,-20],s=k,runs=R_)); s.tris+=sum(map(len,I_))
-    def insts(s,T):
-        A=T[:,:3,:3]; k=np.linalg.norm(A,axis=1); neg=np.linalg.det(A)<0; k[neg,0]*=-1; q=Ro.from_matrix(A/k[:,None,:]).as_quat(); q*=np.where(q[:,3:]<0,-1,1); t=T[:,:3,3]; lo,hi=t.min(0),t.max(0); e=float(max((hi-lo).max(),1e-3)); V=np.zeros(len(T),dtype=[('t','<u2',3),('s','<f2',3),('q','<i2',4)]); V['t']=np.round((t-lo)/e*65535); V['s']=k; V['q']=np.round(q*4095)*8; return dict(b=s.put(V,20),lo=[round(float(x),4) for x in lo],s=round(e,5))
+    def insts(s,T,whole=None):
+        A=T[:,:3,:3]; k=np.linalg.norm(A,axis=1); neg=np.linalg.det(A)<0; k[neg,0]*=-1; q=Ro.from_matrix(A/k[:,None,:]).as_quat(); q*=np.where(q[:,3:]<0,-1,1); t=T[:,:3,3]; w=t if whole is None else whole[:,:3,3]; lo,hi=w.min(0),w.max(0); e=float(max((hi-lo).max(),1e-3)); V=np.zeros(len(T),dtype=[('t','<u2',3),('s','<f2',3),('q','<i2',4)]); V['t']=np.round((t-lo)/e*65535); V['s']=k; V['q']=np.round(q*4095)*8; return dict(b=s.put(V,20),lo=[round(float(x),4) for x in lo],s=round(e,5))
     def add(s,D,node=None):
         for n,L in D['mesh'].items(): s.mesh(n,L,None,node)
         for n,T in D['inst'].items():
@@ -71,7 +71,7 @@ class Pack:
             if n[:5] in PICTURED:   # the viewer draws these from pictures (trees.py) and needs only where they stand
                 if n.endswith('h'): continue
                 L={k:v[:3] for k,v in L.items()}
-            s.mesh(n,L,T,node)
+            k=n.split('@')[0]; s.mesh(n,L,T,node,np.concatenate([t for m,t in D['inst'].items() if m.split('@')[0]==k]) if '@' in n else None)   # the parts of one kind, name@part, keep to one grid: the surface draws its chance for each piece from the stored position
         if D.get('batch'): s.batch('halls',D['batch'])
     def rows(s,name,r):
         if r: s.H[name]=s.put(np.array(r,dtype='<i2'),2)
