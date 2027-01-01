@@ -290,7 +290,7 @@ vec3 dColor(vec3 N){
   if(kd==24){ c*=mix(.8,1.1,r)*(.86+.28*n1.x); c=mix(c,L(vec3(110.,106.,98.)),R01(st.y,.5,.8)*.5*(1.-aN.z)); gRough=vB.y>.5?.42:.82; gMirror=vB.y>.5?.12:0.; if(vB.y>1.5){ gMetal=c*1.5; gMirror=0.; gRough=.34; c*=.42; } return c; }
   if(kd==25&&vB.y>1.5){ gMirror=.74; gRough=.09; gH=(n1.w+n1.y)*.022; gHs=1.; return c*(.92+.16*n0.x); } // a tidal river full of silt
   if(kd==25&&vB.y>.5){ gMirror=.38; gRough=.10; gH=(n1.w+n1.y)*.05; gHs=1.; return c*(.86+.28*n2.z); } // a clear basin a hand deep: its floor shows through
-  if(kd==25){ c=mix(c,L(vec3(84.,92.,70.)),.55); gMirror=.9; gRough=.06; gH=(n1.w+n1.y)*.03; gHs=1.; return c; }
+  if(kd==25){ c=mix(c,L(vec3(84.,92.,70.)),.55)*uPond; gMirror=.9; gRough=.06; gH=(n1.w+n1.y)*.03; gHs=1.; return c; }
   if(kd==26&&vB.y>10.5){ // a glasshouse: clear panes of the wall, the same with the bars drawn in, milky panes of the roof in their grid, sashes of the roof windows
     bool roof=vB.y>12.5, vent=vB.y>13.5; vec2 s=roof?vec2(1.33,1.20):vec2(1.08,1.55), q=vQ/s, id=floor(q), f=fract(q), aa=max(fwidth(vQ),vec2(1e-4)), h=max(vec2(.034),aa*.55), e=min(f,1.-f)*s; float k=h1(id+.5), far=R01(max(aa.x/s.x,aa.y/s.y),.35,1.);
     vec2 b=mix((1.-smoothstep(h-aa*.5,h+aa*.5,e))*(.034/h),.068/s,far); float bar=vB.y>11.5?b.x+b.y-b.x*b.y:0., mist=R01(texture(uNz,vP.xz*.07+vP.y*.05).x*.6+n1.y*.4,.34,.70);

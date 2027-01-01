@@ -70,6 +70,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `namisum.py` `namivillage.py` | 남이섬. 가로수 길을 토막으로 나눠 만드는 `nami_redwoods`(메타세쿼이아 두 줄, 떨어진 잎), `nami_pines`(잣나무), 마을 집(`nami_village`: 집마다 지붕 `x` `hip` `barrel` `flat`, 벽, 창, 문, 처마 밑 툇간), `roundhall`, `shingled`(너와지붕 정자), `generaltomb`(봉분과 석물, 담), `namiferry`, `pontoonstage`, `lotusbridge`(무지개다리와 소주병 유리벽), `pondrail`, `bottletree`, `logbenches` |
 | `hwaseong.py` `circuit.py` | 성곽. `circuit.py` 는 구역의 `circuit` 에 적은 성벽 선을 땅 높이를 따라 토막 내고 치, 포루, 각루, 암문을 그 사이에 끼운다. 시설은 `hwaseong.py` 에 있다: 성벽 토막(`curtain`), 치(`chi`), 적대(`jeokdae`), 포루(`poru` `po`), 공심돈, 봉돈, 노대, 암문, 각루(`gakru`), 장대, 옹성(`ongseong` `ongmun`), 성문(`sungmun`), 수문(`hwahong` `namsu`), 돌 층계(`weirs`), 기와를 얹은 담(`fence`) |
 | `hanja.json` | 현판 글자의 윤곽. Noto Serif KR(SIL OFL)에서 필요한 글자만 뽑았다. 새 글자는 같은 글꼴에서 같은 형식으로 더한다 |
+| `songdo.py` | 송도 센트럴파크: `parktower`(허리가 꺾인 유리 탑), `wavetower`(창마다 튀어나온 정도가 다른 탑), `tritower`(모서리가 비틀린 초고층), `threebowls`(그릇 셋을 이은 공연장), `ribbonwalls`(두루마리처럼 휜 벽), `foldedhall`(접힌 금속 지붕), `tiedarch` `tubebridge`(보행교), `promenade` `parkways` `tiles`(산책로와 벤치·그늘막), `streets`(차선·횡단보도가 있는 큰길), `waveroofs`, `paintedcourt`, `shorestones` |
 | `folk.py` | 여러 층 기와 누각과 돌 계단 기단: `highhall`(층마다 폭과 처마를 받는 누각, 청기와), `terraces`(난간을 두른 세 단 기단, 홍예를 사이에 둔 쌍계단), `westwing`(돌벽 현관 채), `wings`(판 벽 사무동과 톱니 지붕), `pinerow`(형태 하나를 나눠 쓰는 정원 소나무). `drape` 는 외곽선을 정확히 따라 자른 잔디와 포장이고 장소 파일의 `beds` 에 `sharp: 1` 을 적으면 쓴다 |
 | `oldstreet.py` | 옛 거리와 야외 전시물: `shop`(간판, 차양, 함석과 기와 지붕, 평지붕 가게), `frontage`(한옥 앞에 다는 간판과 차양), `school`(작은 벽돌 학교와 국기 게양대), `slatehouse`(돌너와집), `millshed`(초가 방앗간), `zodiac`(열두 띠 석상), `poles`(전봇대와 전선) |
 | `pithouse.py` | 선사 유적: `pithut`(땅까지 내려온 넓은 짚 원뿔, 꼭대기의 덧지붕, 앞으로 나온 짚 치마 아래의 낮은 문. 높이는 지름의 절반쯤), `hutframe`(뼈대만 세운 움집), `rocktunnel`(바위 모양 터널), `loggate`(통나무 울타리와 안내판), `logarch`(통나무 입구 문), `logposts`(밧줄을 맨 말뚝), `bronzes`(가죽옷 입은 청동 인물: `net` `carry` `hearth` `hunter` `sit`), `brook`(돌을 놓은 마른 물길), `lowmuseum`(금속 지붕 전시관), `classroom`, `lodge`, `shade`, `vinyl`(비닐 온실) |
@@ -155,7 +156,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `town` `empty` `suburbs` `towers` | 빈 시가지를 채우는 집의 크기, 채우지 않을 고리, 상세 구역 밖 건물의 수, `towers` 가 `false` 면 그 건물에 고층을 넣지 않고 숫자면 구역 가장자리에서 그 거리(m) 안에만 넣지 않는다 |
 | `trails` `dykes` `stones` | 난간이 있는 산책로 데크, 길가의 낮은 돌담, 물가에 흩어진 바위 |
 | `turf` | 건물 없는 빈 땅을 모래흙 대신 풀밭으로 둔다 |
-| `pondtone` | 연못과 강의 물 색. 기본 올리브색에 곱하는 빨강, 초록, 파랑 배율 `[r, g, b]` |
+| `pondtone` | 연못과 강, 파낸 물길의 물 색. 기본 올리브색에 곱하는 빨강, 초록, 파랑 배율 `[r, g, b]` |
 | `beds` `elders` `grove` `ferns` | 모래톱처럼 다른 재질로 까는 바닥, 줄기가 굵은 늙은 나무, 줄기가 밝은 나무, 숲 바닥의 고사리 |
 | `moor` `ridges` | 억새밭 `near` `far` 와 낮은 숲 `brake`: 각각 `[외곽선 목록, 한 포기가 차지하는 넓이 m²]`. `ridges` 는 둘레 산에 쓸 재질 이름(안 적으면 소나무 숲) |
 
