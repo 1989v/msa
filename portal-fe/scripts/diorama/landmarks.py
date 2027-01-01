@@ -857,6 +857,7 @@ more('aerie')
 more('tilemuseum')
 more('steelmuseum')
 more('coast')
+more('lakegarden')
 more('bamboogrove')
 if __name__=='__main__':
     import os; r=os.path.dirname(os.path.abspath(__file__))

@@ -6,7 +6,9 @@ WORK=os.environ.get('DIORAMA_WORK','work'); TX=json.load(open(f'{WORK}/tex.json'
 REP=dict(raf=(1/3.2,1/.72,1),buy=(1/1.4,1/.52,1),brband=(.25,1,0),wingband=(.25,1,0))
 SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC.update(tileb=SC['tile'],tilecb=SC['tilec'],roofpatb=SC['roofpat'],darktile=SC['roofpat'],tilej=SC['tile'],tilecj=SC['tilec'],roofpatj=SC['roofpat'],tilet=SC['tile'],tilect=SC['tilec'],roofpatt=SC['roofpat']); PICTURED={'tree0','tree1','tree2','tree3'}; METRIC={'tanstone','wetpave','studplaster','ashlar','fieldstone','brickwall','plank','ridgetile','granite','brickred','brownbrick','greybrick','rosebrick','ashbrick','churchbrick','paletile','mosaic','thatch','reed','sagoe','pinkwall','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','oldbark','frond','redwoodtwig','azaleasprig','boxsprig','goldsprig','redsprig','hedgesprig','bloomm','pinetuft','fern','petal','lotuspad','claytile','ocherbrick','blockpaver','redpaver','sprig','bogwood','stepgrate','greypaver','oldgranite','ledger','glazetile','halltile'}
 METRIC|={'redwoodbark','redwoodspray','plazastone','darkgranite','domeglass','whiteglass','palmblade','redblade','falls','spray','colonnade','mossrock','turftuff','tuffbed','lavastone','whitesett','tansett','redpave','charbrick','redwoodbark','flakebark','litter','seongdol','jeondol','yeojang'}
-METRIC|={'ribbons','netting','paveblock','whitenet','moor','brake','blackpine','tideconcrete','aquaglass','greenglass','smokeglass','surffroth','whitewalk','tealdeck','shale'}
+METRIC|={'ribbons','netting','paveblock','whitenet','moor','brake','blackpine','tideconcrete','aquaglass','greenglass','smokeglass','surffroth','whitewalk','tealdeck'}
+METRIC|={'deepglass','crownglass','resortpool','frostglass','burntbrick','iceglass','azureglass','stormglass','breaker','tidestone','bayglass','coatedglass','umberbrick'}
+METRIC|={'shale'}
 METRIC|={'bambooculm','bamboopole','bambooleaf','bamboolitter','grovepath','mumbloom','poppybloom'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
