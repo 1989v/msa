@@ -1,0 +1,5 @@
+#!/bin/bash
+# bake + pack + photograph: wm.sh <outdir> [b] jobs…   (b: skip the bake)
+. ~/.cache/msa-diorama/lane-seoul.sh; OUT=$1; shift
+if [ "$1" = b ]; then shift; else python landmarks.py > $S/lm.log 2>&1 || { tail -4 $S/lm.log; exit 1; }; DIORAMA_FORCE=1 python place.py tour-130431 > $S/bake.log 2>&1 || { tail -6 $S/bake.log | cut -c1-500; exit 1; }; tail -1 $S/bake.log | cut -c1-200; $T/pack.sh tour-130431 | grep -o 'tour-130431 base.*'; fi
+[ $# -gt 0 ] && ANCHOR=-113,-130 W=${W:-1500} H=${H:-1125} MAXW=${MAXW:-20} $S/pshoot.sh $OUT tour-130431 "$@" | grep -v "^ok\| ok [1-9]" | tail -8

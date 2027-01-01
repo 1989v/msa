@@ -32,7 +32,7 @@ def field(S,rel,gr,R,near,far,brake=None,paths=(),seed=9):
     r=np.random.default_rng(seed); f=gr.f; px=lambda q:np.round(np.c_[np.asarray(q,float)[:,0]+R,R-np.asarray(q,float)[:,1]]*f*16).astype(np.int32); cut=np.zeros((gr.hi,gr.hi),np.uint8); n_=0
     for l,w in paths: cv2.polylines(cut,[px(l)],False,1,max(1,int(round(2*w*f))),cv2.LINE_8,4)
     for name,(rings,each),m in zip(('leafmoor','leafmoorw','leafbrake'),(near,far)+((brake,) if brake else ()),tufts()+[bushes()]):
-        S.lib[name]=('m',m); z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; S.put(name,[T((a,b,c),rz=q,s=(1,1,t)) for a,b,c,q,t in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s)])   # few headings and heights, so that the list packs small
+        S.lib[name]=('m',m); z_=np.zeros_like(cut); [cv2.fillPoly(z_,[px(q)],1,cv2.LINE_8,4) for q in rings]; ok=(z_>0)&(cut==0)&(gr.M['road']==0)&(gr.M['paved']==0)&(gr.M['lane']==0); e=float(each)**.5; k=int(R/e); X,Y=np.meshgrid(np.arange(-k,k+1)*e,np.arange(-k,k+1)*e*1.0); X=(X+(np.arange(X.shape[0])%2)[:,None]*e*.5+r.uniform(-.34,.34,X.shape)*e).ravel(); Y=(Y+r.uniform(-.34,.34,Y.shape)*e).ravel(); i=((R-Y)*f).astype(int); j=((X+R)*f).astype(int); g=(i>=0)&(i<gr.hi)&(j>=0)&(j<gr.hi); g[g]=ok[i[g],j[g]]; X,Y=X[g],Y[g]; Z=rel.at(X,Y); s=.80+r.integers(0,7,len(X))*.0625; w=r.choice([.62,.82,1.,1.22,1.48],len(X),p=[.20,.24,.26,.19,.11]) if name=='leafbrake' else np.ones(len(X)); S.put(name,[T((a,b,c),rz=q,s=(k_,k_,t*k_)) for a,b,c,q,t,k_ in zip(X,Y,Z,r.integers(0,24,len(X))*np.pi/12,s,w)])   # few headings and heights, so that the list packs small
         n_+=len(X); print(name,len(X))
     return n_
 # ---------------------------------------------------------------- timber
@@ -159,7 +159,7 @@ def skirt(g,line,zf,drop,mat='deckwood',boards=1,closed=True,r=None):
 def posts(S,name,P,w,top,foot,mat):
     """square posts at P (x, y, height of the deck, heading), from foot below the deck to top above it"""
     a=M(); box(a,(0,0,(top-foot)/2),(w,w,top+foot),0,I[mat],.45); top>.3 and box(a,(0,0,top+.02),(w*.72,w*.72,.04),0,I[mat],.7); S.lib[name]=('m',a); S.put(name,[T((x,y,z),rz=t) for x,y,z,t in P])
-def rails(S,g,rows,h=1.12,every=2.,bars=(.98,.56),mat='agedwood',name='mpost',w=.12,foot=.35,size=(.045,.115),off=.075):
+def rails(S,g,rows,h=1.12,every=2.,bars=(.98,.56),mat='brownrail',name='mpost',w=.12,foot=.35,size=(.045,.115),off=.075):
     """fence of squared posts with two flat rails screwed to their inner faces. rows: lines of x, y, z with the walk on the left"""
     X=[]
     for l in rows:
@@ -192,19 +192,19 @@ def restdeck(low=-2.3):
 def long_table(S,at,fine):
     """square-cut picnic table with a bench on either side: x, y, z, heading in radians"""
     a=M()
-    for y,w,z,n in((0,.74,.74,5),(-.62,.30,.44,2),(.62,.30,.44,2)): [box(a,(0,y-w/2+w*(i+.5)/n,z),(1.7,w/n-.012*fine,.045),0,I['agedwood'],.35+.08*i) for i in range(n)] if fine else box(a,(0,y,z),(1.7,w,.05),0,I['agedwood'],.5)
-    for x in(-.62,.62): box(a,(x,0,.40),(.08,1.36,.09),0,I['agedwood'],.3); box(a,(x,0,.70),(.08,.70,.07),0,I['agedwood'],.3); [box(a,(0,0,0),(.09,.07,.86),0,I['agedwood'],.35,T=T((x,s*.42,.36),rx=s*.42)) for s in(-1,1)]
+    for y,w,z,n in((0,.74,.74,5),(-.62,.30,.44,2),(.62,.30,.44,2)): [box(a,(0,y-w/2+w*(i+.5)/n,z),(1.7,w/n-.012*fine,.045),0,I['brownrail'],.35+.08*i) for i in range(n)] if fine else box(a,(0,y,z),(1.7,w,.05),0,I['brownrail'],.5)
+    for x in(-.62,.62): box(a,(x,0,.40),(.08,1.36,.09),0,I['brownrail'],.3); box(a,(x,0,.70),(.08,.70,.07),0,I['brownrail'],.3); [box(a,(0,0,0),(.09,.07,.86),0,I['brownrail'],.35,T=T((x,s*.42,.36),rx=s*.42)) for s in(-1,1)]
     S.lib['ltab']=('m',a); S.put('ltab',[T((x,y,z),rz=t) for x,y,z,t in at])
 def round_tables(at):
     """round tables of heavy dark timber with four curved benches on splayed legs: x, y, z, heading in degrees"""
     out=[]
     for fine in(0,1):
         S=H.Scene(); a=M(); n=24 if fine else 12; r=.72; t=np.arange(n)/n*2*np.pi
-        a.add(np.c_[np.cos(t)*r,np.sin(t)*r,np.full(n,.76)],[list(range(n))],[np.c_[np.cos(t)*r,np.sin(t)*r]],I['agedwood'],.55); q=np.linspace(0,2*np.pi,n+1); grid(a,np.stack([np.c_[np.cos(q)*r,np.sin(q)*r,np.full(n+1,z)] for z in(.69,.76)]),I['agedwood'],smooth=False,rnd=.3)
+        a.add(np.c_[np.cos(t)*r,np.sin(t)*r,np.full(n,.76)],[list(range(n))],[np.c_[np.cos(t)*r,np.sin(t)*r]],I['brownrail'],.55); q=np.linspace(0,2*np.pi,n+1); grid(a,np.stack([np.c_[np.cos(q)*r,np.sin(q)*r,np.full(n+1,z)] for z in(.69,.76)]),I['brownrail'],smooth=False,rnd=.3)
         if fine: [box(a,(0,y,.7615),(2*np.sqrt(r*r-y*y)-.02,.012,.003),0,I['blackmetal'],.2) for y in np.arange(-.54,.6,.18)]
         for i in range(4):
-            c=np.pi/4+i*np.pi/2; W=T(rz=c); [box(a,(0,0,0),(.09,.11,.80),0,I['agedwood'],.4,T=W@T((.46,s*.16,.36),ry=.36)) for s in(0,)]; box(a,(0,0,0),(.66,.08,.09),0,I['agedwood'],.35,T=W@T((.86,0,.33)))
-            b=np.linspace(-.52,.52,7 if fine else 4)+c; A=[np.c_[np.cos(b)*k,np.sin(b)*k] for k in(.98,1.34)]; m=len(b); hi=np.r_[np.c_[A[0],np.full(m,.44)],np.c_[A[1],np.full(m,.44)]]; lo=hi-[0,0,.07]; F=[[j,m+j,m+j+1,j+1] for j in range(m-1)]; a.add(hi,F,[hi[f][:,:2] for f in F],I['agedwood'],.6); a.add(np.r_[hi,lo],[[m+j,2*m+m+j,2*m+m+j+1,m+j+1] for j in range(m-1)]+[[j+1,2*m+j+1,2*m+j,j] for j in range(m-1)]+[[0,2*m,3*m,m],[2*m-1,4*m-1,3*m-1,m-1]],None,I['agedwood'],.35); [box(a,(np.cos(b[k])*1.16,np.sin(b[k])*1.16,.19),(.08,.08,.40),0,I['agedwood'],.35) for k in(1,-2)]
+            c=np.pi/4+i*np.pi/2; W=T(rz=c); [box(a,(0,0,0),(.09,.11,.80),0,I['brownrail'],.4,T=W@T((.46,s*.16,.36),ry=.36)) for s in(0,)]; box(a,(0,0,0),(.66,.08,.09),0,I['brownrail'],.35,T=W@T((.86,0,.33)))
+            b=np.linspace(-.52,.52,7 if fine else 4)+c; A=[np.c_[np.cos(b)*k,np.sin(b)*k] for k in(.98,1.34)]; m=len(b); hi=np.r_[np.c_[A[0],np.full(m,.44)],np.c_[A[1],np.full(m,.44)]]; lo=hi-[0,0,.07]; F=[[j,m+j,m+j+1,j+1] for j in range(m-1)]; a.add(hi,F,[hi[f][:,:2] for f in F],I['brownrail'],.6); a.add(np.r_[hi,lo],[[m+j,2*m+m+j,2*m+m+j+1,m+j+1] for j in range(m-1)]+[[j+1,2*m+j+1,2*m+j,j] for j in range(m-1)]+[[0,2*m,3*m,m],[2*m-1,4*m-1,3*m-1,m-1]],None,I['brownrail'],.35); [box(a,(np.cos(b[k])*1.16,np.sin(b[k])*1.16,.19),(.08,.08,.40),0,I['brownrail'],.35) for k in(1,-2)]
         S.lib['rtab']=('m',a); S.put('rtab',[T((x,y,z),rz=np.radians(k)) for x,y,z,k in at]); out.append(S)
     return out[0],out[1],[]
 def benches(at):
@@ -317,8 +317,8 @@ def noticeboards(at):
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(2)
         for x,y,z,t,w,h,k in at:
-            W=T((x,y,z),rz=np.radians(t+90)); z0=.75 if k<2 else .55; [box(g,(0,0,0),(.13,.13,z0+h+.45),0,I['agedwood'],.4,T=W@T((s*(w/2+.07),0,(z0+h+.25)/2-.1))) for s in(-1,1)]; [box(g,(0,0,0),(w+.14,.09,.12),0,I['agedwood'],.6,T=W@T((0,0,q))) for q in(z0,z0+h)]; box(g,(0,0,0),(w,.05,h),0,I['patina' if k==0 else 'cleanwhite'],.3,T=W@T((0,0,z0+h/2)))
-            box(g,(0,0,0),(w+.5,.42,.05),0,I['agedwood'],.7,T=W@T((0,-.02,z0+h+.30),rx=.10))
+            W=T((x,y,z),rz=np.radians(t+90)); z0=.75 if k<2 else .55; [box(g,(0,0,0),(.13,.13,z0+h+.45),0,I['brownrail'],.4,T=W@T((s*(w/2+.07),0,(z0+h+.25)/2-.1))) for s in(-1,1)]; [box(g,(0,0,0),(w+.14,.09,.12),0,I['brownrail'],.6,T=W@T((0,0,q))) for q in(z0,z0+h)]; box(g,(0,0,0),(w,.05,h),0,I['patina' if k==0 else 'cleanwhite'],.3,T=W@T((0,0,z0+h/2)))
+            box(g,(0,0,0),(w+.5,.42,.05),0,I['brownrail'],.7,T=W@T((0,-.02,z0+h+.30),rx=.10))
             if fine and k==0:
                 for j in range(5): c=np.array([(-w*.42+w*.84*u,-.034,z0+h*(.24+.12*j)+.10*h*np.sin(u*5+j*1.3)) for u in np.linspace(0,1,9)]); tube(g,(np.c_[c,np.ones(9)]@W.T)[:,:3],.010 if j%2 else .016,'edgewhite' if j%2 else 'yellow',4,rnd=.6)
                 box(g,(0,0,0),(w*.5,.012,.10),0,I['cleanwhite'],.8,T=W@T((0,-.03,z0+h*.90)))
