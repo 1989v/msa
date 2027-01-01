@@ -105,7 +105,7 @@ if __name__=='__main__':
         clear=[near_(q_,9) for l in (loop,way(629127641)) for q_ in np.array([LineString(l).interpolate(v).coords[0] for v in np.arange(0,LineString(l).length,14)])]+[near_(q_,9) for q_ in np.array([L.interpolate(v).coords[0] for v in np.arange(0,L.length,15)])]+[near_(m,17),near_(m+np.array([13,-26]),17),near_(m+np.array([16,8]),11)]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),11) for r_ in(10,24,38) for a_ in np.radians([150,167,184,201,218])]+[near_(eye+r_*np.array([np.cos(a_),np.sin(a_)]),12) for r_,s_ in((12,24),(27,17),(43,12),(60,9),(78,7),(96,6)) for a_ in np.radians(np.arange(226,264,s_))])
     # young pines down the slope in front of the eye. Their tops stay in the lowest fifth of the first picture, so that the gullies and the river are in sight
     rp=np.random.default_rng(5); pines=[]; trod=unary_union([LineString(np.array(p_['line']).reshape(-1,2)*[1,-1]).buffer(1.9) for p_ in d['paths']]+[Polygon(q).buffer(2.2)]); young=[]; bare=basin.buffer(2.)
-    for step,r0,r1_,a0,a1,lo,hi_ in((2.1,8.,20.,138,262,27.4,31.5),(3.0,20.,45.,138,262,27.4,31.5),(5.5,45.,95.,138,236,27.4,30.),(3.1,95.,134.,138,236,27.6,29.2)):
+    for step,r0,r1_,a0,a1,lo,hi_ in((2.1,8.,20.,138,262,27.4,31.5),(3.0,20.,45.,138,262,27.4,31.5),(5.5,45.,95.,138,236,27.4,30.),(3.1,95.,134.,138,236,26.8,28.)):
         for x in np.arange(-r1_,r1_,step):
             for y in np.arange(-r1_,r1_,step):
                 v=np.array([x,y])+rp.uniform(-.42,.42,2)*step; r_=np.hypot(*v); a_=np.degrees(np.arctan2(v[1],v[0]))%360; c_=Point(eye+v)
