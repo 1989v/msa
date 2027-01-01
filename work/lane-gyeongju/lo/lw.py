@@ -41,14 +41,26 @@ LM=[e('isle-castle','매직캐슬','islecastle',O,face=face,z=TOP,r=150,clear=Fa
     e('isle-ground','','isleground',O,z=0.,r=150,clear=False,args=dict(outer=r1(OUT),islet=r1(ISLET),walks=WALKS,quay=quay,spans=SPANS,beds=BEDS)),
     e('isle-lake','','lakesheet',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(rings=[r1(np.array(LAKE.buffer(.5).simplify(.15).exterior.coords)[:-1],2)],holes=[r1(np.array(ISLE_.buffer(-.4).exterior.coords)[:-1],2) for ISLE_ in(Polygon(OUT).buffer(0),Polygon(ISLET).buffer(0))],level=-6.08)),
     e('isle-shore','','lakeshore',(0.,0.),z=0.,r=480,beyond=20,clear=False,args=dict(lake=r1(np.array(LAKE.simplify(.1).exterior.coords)[:-1],2)))]
-for l in LM[1:4]: l['for']=[SITE]   # the tower next door has its own lake
+SK=['way/26281660','way/606461832','way/714738005','way/714738008']
+LM+=[e('lwp-hall','롯데월드 어드벤처','lwhall',(20.,-40.),z=0.,r=330,clear=False,skip=SK),
+     e('lwp-hotel','','lwhotel',(170.6,9.),z=0.,r=300,clear=False),
+     e('lwp-store','','lwstore',(60.,20.),z=0.,r=260,clear=False),
+     e('lwp-theatre','','lwtheatre',(180.,-66.),z=0.,r=260,clear=False),
+     e('lwp-bridge','','lwbridge',(142.,-180.),z=0.,r=220,clear=False),
+     e('lwp-twins','','lwtwins',(392.,176.),z=.6,r=480,beyond=20,clear=False,skip=['way/1417968061','way/503503952','way/1423917781','way/1459210410'])]
+for l in LM[1:]: l['for']=[SITE]   # the tower next door has its own lake
 gone=[k for k,q in B.items() if ISLE.buffer(8).contains(Point(q.mean(0)))]
-region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))],"style":"gung","soil":False,"face":-90,"pins":pins}
-SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip"],"view":[118.,-168.,30.,184.,-262.,13.],"hour":16.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
+region={"name":"롯데월드","origin":{"lat":rel.lat,"lon":rel.lon},"zones":[r1(ISLET)],"only":["-"],"skip":gone+[k for k,q in way.items() if ISLE.buffer(2).contains(LineString(q))]+['way/72098102','way/72098104','way/72098105'],"style":"gung","soil":False,"face":-90,"pins":pins}
+SITE_={"main":"isle-castle","zero":ZERO,"without":["lotte-lake","lotte-lakebank","lotte-isletip","lotte-neighbours"],"view":[118.,-168.,30.,184.,-262.,13.],"hour":16.2,"plant":TR,"trees":3000,"clear":[[190.,-268.,120.]],"river":-6.3,"river_to":900,"pondtone":[.1,.25,.27],"level":True,"floors":[[r1(LAKE.simplify(.5).exterior.coords[:-1]),-6.2,2.]]}
 PARTS={
 "islecastle":["매직캐슬","","Magic Castle","매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.","The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
 "islekeep":["가운데 탑","","The Keep","돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.","A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
 "islecone":["날개 달린 말 장식 탑","","Winged Horse Tower","푸른 원뿔 지붕 꼭대기에 날개 달린 금빛 말이 있습니다.","A gilded winged horse stands on the tip of the blue conical roof."],
+"lwroof":["유리 지붕","","Glass Vault","실내 놀이공원인 롯데월드 어드벤처를 덮은 둥근 유리 지붕입니다. 낮에는 이 지붕으로 햇빛이 들어옵니다.","The curved glass roof over Lotte World Adventure, the indoor park. Daylight enters the park through it."],
+"lwfront":["호수 쪽 외벽","","Lakeside Front","흰 벽이 톱니처럼 꺾이며 이어지고, 꺾인 면마다 붉은 테를 두른 긴 창이 서 있습니다.","The white wall folds like the teeth of a saw, and tall red-framed windows stand on every fold."],
+"lwtheatre":["샤롯데씨어터","","Charlotte Theater","뮤지컬 전용 극장입니다. 아치 창과 난간을 두른 베이지색 건물이 본관 동쪽에 붙어 있습니다.","A theatre built for musicals. The beige building with arched windows and balustrades adjoins the east end of the main building."],
+"lwbridge":["매직아일랜드로 가는 다리","","Bridge to Magic Island","본관과 매직아일랜드를 잇는 보행교입니다. 섬 쪽 구간은 돌난간을 두른 아치 다리입니다.","The footbridge between the main building and Magic Island. On the island side it is an arched bridge with stone parapets."],
+"lwbalcony":["다리의 원형 발코니","","Round Balcony","푸른 원뿔 지붕을 얹은 두 탑 사이로 둥근 발코니가 호수 쪽으로 나와 있습니다.","A round balcony projects towards the lake between two towers with blue conical roofs."],
 "islemoat":["성을 두른 물길","","Moat","석촌호수의 물이 섬 안으로 들어와 성을 한 바퀴 돕니다. 작은 다리를 건너 섬의 다른 곳으로 갑니다.","Water from Seokchon Lake runs into the island and round the castle. Small bridges lead to the rest of the island."],
 }
 def parts():

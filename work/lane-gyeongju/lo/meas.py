@@ -2,7 +2,7 @@
 import sys,json,os; sys.path.insert(0,'~/.cache/msa-diorama/lane-gyeongju/lo')
 import numpy as np
 from cam2 import *
-J='~/.cache/msa-diorama/lane-gyeongju/lo/cams.json'
+J=os.environ.get('CAMS','~/.cache/msa-diorama/lane-gyeongju/lo/cams.json')
 if not os.path.exists(J):
     c,p,g=run(K,G,S,C,WH,guess,dict(FP,d1=(6035,150)),shift=('d1',),pos=POS,show=False); json.dump(dict(c={k:v.tolist() for k,v in c.items()},p={k:np.asarray(v).tolist() for k,v in p.items()},g=g),open(J,'w'))
 D=json.load(open(J)); CAM={k:np.array(v) for k,v in D['c'].items()}; PT={k:np.array(v) for k,v in D['p'].items()}

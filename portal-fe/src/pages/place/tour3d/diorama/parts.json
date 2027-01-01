@@ -611,5 +611,10 @@
   "islecastle": ["매직캐슬", "", "Magic Castle", "매직아일랜드 한가운데에 있는 성입니다. 정문은 본관에서 건너오는 다리를 마주 봅니다.", "The castle in the middle of Magic Island. Its main gate faces the bridge from the main building."],
   "islekeep": ["가운데 탑", "", "The Keep", "돌로 쌓은 몸체 위에 나무 뼈대를 드러낸 층이 있고, 그 위로 크고 작은 탑이 모여 있습니다. 성에서 가장 높은 곳입니다.", "A half-timbered storey sits on the stone shaft, with a cluster of turrets above it. This is the highest part of the castle."],
   "islecone": ["날개 달린 말 장식 탑", "", "Winged Horse Tower", "푸른 원뿔 지붕 꼭대기에 날개 달린 금빛 말이 있습니다.", "A gilded winged horse stands on the tip of the blue conical roof."],
+  "lwroof": ["유리 지붕", "", "Glass Vault", "실내 놀이공원인 롯데월드 어드벤처를 덮은 둥근 유리 지붕입니다. 낮에는 이 지붕으로 햇빛이 들어옵니다.", "The curved glass roof over Lotte World Adventure, the indoor park. Daylight enters the park through it."],
+  "lwfront": ["호수 쪽 외벽", "", "Lakeside Front", "흰 벽이 톱니처럼 꺾이며 이어지고, 꺾인 면마다 붉은 테를 두른 긴 창이 서 있습니다.", "The white wall folds like the teeth of a saw, and tall red-framed windows stand on every fold."],
+  "lwtheatre": ["샤롯데씨어터", "", "Charlotte Theater", "뮤지컬 전용 극장입니다. 아치 창과 난간을 두른 베이지색 건물이 본관 동쪽에 붙어 있습니다.", "A theatre built for musicals. The beige building with arched windows and balustrades adjoins the east end of the main building."],
+  "lwbridge": ["매직아일랜드로 가는 다리", "", "Bridge to Magic Island", "본관과 매직아일랜드를 잇는 보행교입니다. 섬 쪽 구간은 돌난간을 두른 아치 다리입니다.", "The footbridge between the main building and Magic Island. On the island side it is an arched bridge with stone parapets."],
+  "lwbalcony": ["다리의 원형 발코니", "", "Round Balcony", "푸른 원뿔 지붕을 얹은 두 탑 사이로 둥근 발코니가 호수 쪽으로 나와 있습니다.", "A round balcony projects towards the lake between two towers with blue conical roofs."],
   "islemoat": ["성을 두른 물길", "", "Moat", "석촌호수의 물이 섬 안으로 들어와 성을 한 바퀴 돕니다. 작은 다리를 건너 섬의 다른 곳으로 갑니다.", "Water from Seokchon Lake runs into the island and round the castle. Small bridges lead to the rest of the island."]
 }
