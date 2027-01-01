@@ -37,6 +37,7 @@ export const KIND: Record<string, number> = {
   bandstone: 24, agedpanel: 24, tealboard: 24, creamslab: 24, slabjoint: 24, marketroof: 24, hotbulb: 24, tubelight: 24, litwall: 24, litpanel: 24, marketfloor: 24, clothsheet: 24, gateframe: 24, agedroof: 24, louvre: 24, litbrick: 17, oldbrick: 17, beamgreen: 24, signred: 24, signwhite: 24, signnavy: 24, signgreen: 24, signyellow: 24, signorange: 24, signblack: 24,
   seapine: 36, pineshade: 36, coastleaf: 36, quaypave: 24, woodfloor: 24,
   arcfloor: 24, arcroad: 24, arcwall: 24, arcwhite: 24, arcsteel: 24, awnnavy: 24, arcsail: 24, nightsail: 24, autopaint: 24, nightlamp: 24, boardyellow: 24, carglass: 24,
+  museumslab: 24, museumstrip: 24, bankgranite: 16,
 };
 /** Family-specific variant: facade type, or a lighter painted surface. */
 export const VARIANT: Record<string, number> = { bowlconcrete: 6,
@@ -58,7 +59,7 @@ export const VARIANT: Record<string, number> = { bowlconcrete: 6,
   bandstone: 6, agedpanel: 6, tealboard: 6, creamslab: 6, slabjoint: 6, marketroof: 15, hotbulb: 40, tubelight: 40, litwall: 41, litpanel: 41, marketfloor: 41, clothsheet: 41, gateframe: 6, agedroof: 15, louvre: 41, litbrick: 1.4, oldbrick: 1, beamgreen: 41, signred: 41, signwhite: 41, signnavy: 41, signgreen: 41, signyellow: 41, signorange: 41, signblack: 41,
   seapine: 6, pineshade: 6, coastleaf: 5, quaypave: 13, woodfloor: 41.4,
   arcfloor: 42, arcroad: 42.3, arcwall: 43, arcwhite: 43, arcsteel: 43, awnnavy: 44, arcsail: 45, nightsail: 45.4, autopaint: 46, nightlamp: 47, boardyellow: 6, carglass: 46.4,
-};
+  museumslab: 11, museumstrip: 11, bankgranite: 1.25 };
 /** Base colours measured from daylight photographs, sRGB 0-255. */
 export const COLOUR: Record<string, [number, number, number]> = {
   redrender: [142,62,54], orangerender: [178,104,72], pinkrender: [204,160,152], ochrerender: [196,164,104], creamrender: [228, 216, 192], greyrender: [168, 164, 156],
@@ -96,5 +97,6 @@ export const COLOUR: Record<string, [number, number, number]> = {
   weldtuff: [134, 132, 130],
   bandstone: [202, 132, 102], agedpanel: [190, 186, 170], tealboard: [34, 62, 60], creamslab: [226, 212, 186], slabjoint: [176, 152, 126], marketroof: [238, 222, 184], hotbulb: [255, 228, 176], tubelight: [236, 244, 255], litwall: [214, 200, 172], litpanel: [168, 164, 148], marketfloor: [102, 98, 92], clothsheet: [216, 216, 208], gateframe: [122, 52, 43], agedroof: [178, 166, 146], louvre: [112, 102, 88], litbrick: [124, 74, 60], oldbrick: [138, 98, 84], beamgreen: [68, 108, 60], signred: [198, 38, 40], signwhite: [232, 230, 222], signnavy: [36, 50, 98], signgreen: [30, 98, 66], signyellow: [236, 192, 44], signorange: [214, 92, 36], signblack: [44, 42, 42],
   seapine: [38, 46, 20], pineshade: [18, 23, 12], coastleaf: [28, 32, 12], quaypave: [184, 174, 156], woodfloor: [20, 25, 15],
-  arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [15, 29, 112], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
+  arcfloor: [116, 111, 104], arcroad: [104, 102, 98], arcwall: [222, 212, 192], arcwhite: [226, 226, 220], arcsteel: [108, 110, 112], awnnavy: [2, 11, 108], arcsail: [236, 236, 230], nightsail: [236, 236, 230], autopaint: [200, 200, 200], nightlamp: [150, 34, 40], boardyellow: [238, 198, 34], carglass: [20, 25, 30],
+  museumslab: [154, 152, 148], museumstrip: [145, 143, 139], bankgranite: [148, 145, 138],
 };

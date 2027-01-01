@@ -2,9 +2,9 @@
 - 끝남: 해운대 126081 (286a22e37, `hb/b5/compare.jpg`) · 송정 126080 (e8f8de07e, `sj/b5/compare.jpg`) · 간월재 2723688 (d884051b3, `gw/f5/compare.jpg`) · 간절곶 128022 등대 · 언덕 배치 (`gg/f3/compare.jpg`) · 엑스더스카이 2668973 해변 (acb47f456, `xs/c3/cmp.jpg`) · 수성못 1115613 (2b8391987, `ss/b8/compare.jpg`) · 사유원 2815446 (8b32231aa, `sy/d7/cmpA.jpg` `cmpB.jpg`) · 서문시장 132532 (df5006353, `sm/cmp1.jpg` `cmp2.jpg`) · 사천바다케이블카 2606216 (3e1a3afe0, `sc/b8/compare.jpg`)
 - 다음: 우포늪 126737 (주왕산 126020 은 c8f659265, 총괄 확인 대기, `jw/b20s/compare.jpg`)
 - 우포늪 126737 **멈춤**(총괄 지시, 커밋 없음). 사본은 `later-upo/`(marsh.py · upo.json · 생성기 up.py · 추적 파일 변경 changes.patch), 작업 트리 변경은 스태시 `51981d08ecc007d120af1371087b77ac0ea663dc`(메시지 `upo`). **스태시 목록은 모든 갈래가 함께 써서 번호가 밀리므로 해시로 꺼낸다**(`git stash apply 51981d08…`). 마지막으로 사진까지 확인한 판은 `up/b11`, 그 뒤에 넣은 수정(개울 둘레 땅을 낮추고 수면은 되돌림, 생태관 앞 작은 못 · 간판 높이 · 벽 색)은 아직 한 번도 굽지 않았다. b11 은 개울 수면을 올려 반사가 사라진 상태라 그대로 쓰면 안 된다. 새 재질 `weedwater`(25/4) · `marshgrass`(42/18)와 버들잎(zelkleaf 5)은 다시 꺼낼 때 다른 갈래와 겹치는지 먼저 본다
-- 지금 할 일: 없음. 서문시장 132532 둘째 손질을 커밋 a2d7ef2a0 로 올리고 총괄 확인을 기다린다. 총괄이 새로 지시하기 전에는 다른 장소를 시작하지 않는다
+- 지금 할 일: 없음. 서문시장 132532 둘째 손질을 커밋 a2d7ef2a0 · c57411607 로 올리고 총괄 확인을 기다린다. 총괄이 새로 지시하기 전에는 다른 장소를 시작하지 않는다
 - ① 간월재 끝(커밋 45ff8386d, `gw/g14/compare.jpg` · `gw/g14/spots.jpg`): 시간 비율 중간값 1.6 → 1.4 / 1.4 / 1.3, base 1,433,012 → 1,366,544 바이트. 총괄 답을 기다린 뒤 ② 서문시장으로 간다
-- ② 서문시장: 다섯 가지는 8feec2a0b(총괄이 3d350dec7 로 lane/all 에 합침), 이어서 a2d7ef2a0 로 4지구 둘레 옷걸이를 세 줄로 새로 만들고 밤 보라 조명을 뺐다. 대조표 `sm/gf1~3.jpg`, 첫 화면 `sm/h7/home.jpg`. 시간 비율 중간값 0.7 / 0.7 / 0.8, base 556,654 + 바닥 171,323 + 조각 41개 2,202,335 = 2,930,312 바이트(3 MiB 까지 약 210 KB 남음). 남은 점: 사람 없음, 2지구 앞길이 사진보다 어두움, 옷에 꽃무늬 · 줄무늬가 거의 없음, 아진상가는 위치 기록이 없어 동산상가 옆 블록으로 봄
+- ② 서문시장: 다섯 가지는 8feec2a0b(총괄이 3d350dec7 로 lane/all 에 합침), 이어서 a2d7ef2a0 로 4지구 둘레 옷걸이를 세 줄로 새로 만들고 밤 보라 조명을 뺐다. 대조표 `sm/gf1~3.jpg`, 첫 화면 `sm/h9/home.jpg`. 천막 파랑은 c57411607. 시간 비율 중간값 0.8 / 0.8 / 0.8, base 556,535 + 바닥 171,323 + 조각 41개 2,202,335 = 2,930,193 바이트(3 MiB 까지 약 210 KB 남음). 남은 점: 사람 없음, 2지구 앞길이 사진보다 어두움, 옷에 꽃무늬 · 줄무늬가 거의 없음, 아진상가는 위치 기록이 없어 동산상가 옆 블록으로 봄
 - 우포늪 126737 진행 중(합침 커밋 75a732412, 아직 안 올림): 반경을 500 → 1100 m 로 넓히고 `extract1.py` 로 지도 자료를 다시 뽑음(`tours/tour-126737.json`, 옛것은 `up/old.tour.json`). 물가 선은 위성 사진 `up/sat/{nw,ne,sw,se}.png`(50 m 눈금, `up/zoom.py`)를 눈으로 읽어 적음. 사진은 `up/c`(위키미디어) · `up/w`(기사, 출처 `up/src.txt`) 보기만. 만드는 순서: `up/up.py`(땅 높이 · 자리) + `marsh.py`(물풀 수면, 갈대밭, 왕버들, 전망대, 제방, 배, 새 관찰소, 징검다리, 이름돌, 흰 밧줄 난간). 새 재질 `weedwater` 25/4
 - lane/all 합침 ef6915273: 재질 rosestone → rosepanel, 벽 셰이더 번호 31~35(boardcast · weathersteel · millsteel · wetashlar · shadenet)
 - 사유원에서 더한 재질: newpine · maplesprig · sunpine · fairface
@@ -17,7 +17,7 @@
   - 함정: 그린 좌표를 쓰는 재질은 `pack.py` 의 `METRIC` 에 넣어야 무늬가 나온다
 - 하던 곳: 간절곶(6877746e8) · 간월재(d884051b3) · 수성못(2b8391987) · 사천바다케이블카(3e1a3afe0) · 주왕산(c8f659265) 수정 끝, 총괄 확인을 기다리며 우포늪 126737 로 넘어감. 간절곶 대조는 `gg/ab.sh <폴더>`(등대 머리) · `gg/views.sh <폴더>`(사진 여섯 장의 카메라)로 찍는다. 등대 문은 남남서(-107도)를 본다
 - 서문시장 다시 손댈 때: 생성기 `sm/sm.py`, 모듈 `seomun.py`, 굽기 `sm/bake.sh`, 대조 시점 전부 `sm/all.sh <폴더>`, 대조표 `cd sm; python pair.py <폴더> <이름>`, 한 시점 `sm/shot.sh <폴더> 이름=눈,목표` (HOUR 로 시각), 차만 보기 `sm/look.py <그림>`. `sm/ed1.py` ~ `ed10.py` · `mats.py` 는 이미 적용한 편집이라 다시 돌리지 않는다
-  - 더한 재질 12개(24/42~47): arcfloor · arcroad · arcwall · arcwhite · arcsteel · awnnavy · arcsail · nightsail · autopaint · nightlamp · boardyellow(24/6) · carglass. 지붕 밑의 밝기는 셰이더 `light` 의 `day` 색과 `k`이 정한다. nightsail · nightlamp 는 밤 조명을 끈 뒤에도 이름을 남겼다(lane/all 에 이미 올라가 목록에서 빼면 뒤 번호가 밀린다)
+  - 더한 재질 12개(24/42~47): arcfloor · arcroad · arcwall · arcwhite · arcsteel · awnnavy · arcsail · nightsail · autopaint · nightlamp · boardyellow(24/6) · carglass. 지붕 밑의 밝기는 셰이더 `light` 의 `day` 색과 `k` 가 정한다. nightsail · nightlamp 는 밤 조명을 끈 뒤에도 이름을 남겼다(lane/all 에 이미 올라가 목록에서 빼면 뒤 번호가 밀린다)
   - 옷걸이는 `seomun.py` 의 `rack`(종류 C 는 벽, K 는 모서리), 따로 그려 보기 `sm/lookrack.py <그림> sm/look.py`. `seomun.py` 의 `front` · `stall` 은 광장시장도 부르므로 고치면 `sm/shared.py` 로 이전 모양과 같은지 본다
   - 함정: 반복해 놓는 물건은 조각의 난수 `r` 에 놓인 자리의 난수가 더해진다. 차 색은 자리마다 달라지고, 한 차 안에서 부분마다 다른 색을 `r` 로 나누면 섞인다. 유리는 재질을 따로 쓴다
   - 간판 글자는 `seomun.py` 의 획 표에 있는 자모만 그린다. ㄸ · ㅘ 는 없다. 가게 이름은 업종 낱말만 쓴다
