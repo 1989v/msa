@@ -68,8 +68,8 @@ def body(h=.042):
     top,bot=11.2,8.7; v=np.clip((Z-bot)/(top-bot),0,1.1); xb=.34+.40*v**1.3; wd=.66+.42*v; u=(X-xb)/wd; strap=S01(u,-.02,.06)*(1-S01(u,.98,1.12))*S01(Z,8.85,9.15)*(Z<11.3); f=(u*4.6+.25*np.sin(Z*1.7))%1; lift(strap*(.045+.075*np.abs(2*f-1)**1.6))
     side=S01(X,1.35,1.6)*(1-S01(X,2.15,2.35))*S01(Z,6.8,7.3)*(1-S01(Z,9.6,10.3)); f=((X+.05*np.sin(Z*1.3))/.21)%1; lift(.055*side*np.abs(2*f-1)**1.5)
     A=[(-0.14, 9.06), (0.27, 9.25), (0.59, 9.16), (0.72, 8.77), (0.84, 8.54), (0.94, 8.19), (0.84, 7.95), (0.7, 7.9), (0.56, 8.14), (0.39, 8.22), (0.29, 8.08), (0.44, 7.82), (0.26, 7.63), (0.09, 7.67), (-0.05, 7.84), (-0.24, 7.67)]; B=[(0.84, 8.83), (1.09, 8.56), (1.47, 8.35), (1.41, 8.19), (1.08, 8.03), (1.1, 7.85), (1.4, 7.65), (1.54, 7.51), (1.45, 7.34), (1.22, 7.19), (1.25, 6.95), (1.41, 6.86), (1.66, 6.95), (1.91, 7.14)]
-    for P,a in((B+[(1.95,7.4),(1.95,9.0),(1.55,9.9),(.75,9.6)],.16),(A+[(-.9,8.1),(-.75,8.5),(.1,9.3)],.07)): lift(a*S01(inside(P,X,Z),-.05,.05)*(Z>6.5))
-    for P,r in((A[3:],.055),(B,.060)): P=spline(P,70); d_,_=near(P,X,Z); lift(.11*np.exp(-(d_/r)**2)-.10*np.exp(-((d_-.15)/.07)**2)*(inside(B+[(1.95,7.4),(1.95,9.0),(1.2,9.9)],X,Z)<0))
+    lift(.16*S01(inside(B+[(2.3,7.4),(2.3,9.9),(.80,9.9)],X,Z),-.05,.05)*(Z>6.5)*(1-S01(Z,8.7,9.5))*(1-S01(X,1.8,2.25))); lift(.09*S01(inside(A+[(-.9,8.1),(-.75,8.5),(.1,9.3)],X,Z),-.05,.05)*(1-S01(Z,8.35,8.95))*S01(X,-.75,-.1))
+    for P,r in((A[3:],.055),(B,.060)): P=spline(P,70); d_,_=near(P,X,Z); lift((.075*np.exp(-(d_/r)**2)-.07*np.exp(-((d_-.13)/.07)**2)*(inside(B+[(2.3,7.4),(2.3,9.9),(1.2,9.9)],X,Z)<0))*(1-S01(Z,8.9,9.15)))
     back=S01(y,-.1,.7); f=((X+.16*(Z-7.)*np.sign(X))/.62+.2*np.sin(Z*.8))%1; lift(.07*np.abs(2*f-1)**1.5*(np.abs(X)<2.6)*S01(Z,5.2,5.9)*(1-S01(Z,9.9,10.8)),back); ph=near(spline([(-1.5,11.0),(-.6,9.6),(.5,8.0),(1.7,6.4),(2.4,5.2)]),X,Z)[0]; lift(.10*np.exp(-(ph/.07)**2),back)
     # raised hems of the robe over the legs
     low=1-S01(y,-1.5,-.6)
@@ -121,3 +121,229 @@ def _skin(c,x,z):
     i=int(round((x-c.lo[0])/c.h)); k=int(round((z-c.lo[2])/c.h)); v=c.d[i,:,k]; j=int(np.argmax(v<0)); return float(c.ax[1][j]) if v[j]<0 else -1.5
 @functools.lru_cache(None)
 def clay(): return body(),face()
+# ------------------------------------------------------------------ meshes. uv of 'rainbronze': (green share from -1 brown to 1 green, +4 where no cast joints show; metres round the body)
+BR='rainbronze'
+def lay(g,V,F,uv,mat,rnd=.5,smooth=True):
+    """faces with one uv per point"""
+    uv=np.asarray(uv,float); F=[list(map(int,f)) for f in F]; g.add(V,F,[uv[f] for f in F],I[mat],rnd,smooth)
+def plain(m,green):
+    """one weathering for a whole mesh of bronze"""
+    m.uv=[np.tile([green,0.],(len(u),1)) for u in m.uv]; return m
+def sheet(g,P,mat,uv,smooth=True,rnd=.5):
+    """grid of points P[i,j], seen from the side where i runs to the right and j runs up"""
+    a,b=P.shape[:2]; k=np.arange(a*b).reshape(a,b); F=np.stack([k[:-1,:-1],k[1:,:-1],k[1:,1:],k[:-1,1:]],-1).reshape(-1,4); lay(g,P.reshape(-1,3),F.tolist(),np.asarray(uv,float).reshape(-1,2),mat,rnd,smooth)
+def clad(g,V,F,green):
+    """a sculpted mesh with its weathering"""
+    gr=green(V); s=np.arctan2(V[:,0],-V[:,1]-.3)*np.maximum(1.2,np.hypot(V[:,0],V[:,1])*.6+1.); lay(g,V,F.tolist(),np.c_[gr,s],BR)
+def octo(g,prof,mat,green=None,n=8,ph=.5,top=None,flip=False):
+    """eight flat sides under one profile of (distance of the side, height)"""
+    c=np.cos(np.pi/n); A=(np.arange(n+1)+ph)/n*2*np.pi-np.pi/2-np.pi/n*0; d=np.c_[np.cos(A),np.sin(A)]/c; L=np.r_[0,np.cumsum([np.hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(prof[:-1],prof[1:])])]
+    for i in range(n):
+        for (a,z),(b,w),l,m in zip(prof[:-1],prof[1:],L,L[1:]):
+            V=[(*d[i]*a,z),(*d[i+1]*a,z),(*d[i+1]*b,w),(*d[i]*b,w)]; e=a*np.tan(np.pi/n); f=b*np.tan(np.pi/n); uv=[(-e+i*9.7,l),(e+i*9.7,l),(f+i*9.7,m),(-f+i*9.7,m)] if green is None else [(green,-e+i*9.7),(green,e+i*9.7),(green,f+i*9.7),(green,-f+i*9.7)]; lay(g,V,[[0,1,2,3]],uv,mat,.5,False)
+    if top: a,z=prof[-1]; q=d[:n]*a; lay(g,np.c_[q,np.full(n,z)],[list(range(n))],q if top!=BR else [(green,0.)]*n,top,.5,False)
+def side8(k,a,z,x=0.,s=1.,n=8): t=k/n*2*np.pi; return T((a*np.sin(t)+x*np.cos(t),-a*np.cos(t)+x*np.sin(t),z),t,s=s)
+def petal_up(n,m):
+    u,v=np.meshgrid(np.linspace(-1,1,n),np.linspace(0,1,m),indexing='ij'); w=.505*(.55+.47*np.sin(np.pi*np.clip(v*.62+.12,0,1))); lobe=np.sqrt(np.clip(1-(np.abs(u)*2-1)**2,0,1)); o=.84*np.sin(np.pi/2*np.clip(v/.8,0,1))-.12*np.clip((v-.8)/.2,0,1)**2+.17*lobe*np.sin(np.pi*np.clip(v*.9+.05,0,1))**.6-.10*np.abs(u)**4*v+.012*np.cos(u*22)*lobe*v
+    z=.88*v*(1-.20*np.abs(u)**2.6)-.055*np.exp(-(u/.10)**2)*v**4; P=np.stack([u*w,-o,z],-1); P=np.concatenate([P,P[:,-1:]+[[[0,.10,.015]]],P[:,-1:]+[[[0,.16,-.10]]]],1); m=M(); sheet(m,P,BR,np.stack([np.full(P.shape[:2],4.05)+.25*(np.arange(P.shape[1])/P.shape[1]),P[...,0]+P[...,2]*.2],-1)); return m
+def petal_dn(n,m,scroll):
+    u,v=np.meshgrid(np.linspace(-1,1,n),np.linspace(1,0,m),indexing='ij'); f=v*np.pi/2; lobe=np.sqrt(np.clip(1-(np.abs(u)*2-1)**2,0,1)); w=.53*(.86+.14*np.sin(f)); o=.74*np.sin(f)**.9+.07*lobe*np.sin(np.pi*np.clip(v,0,1))-.05*np.abs(u)**4; z=.68*np.cos(f)+.05*np.abs(u)**3*v; P=np.stack([u*w,-o,z],-1); g=M(); sheet(g,P,BR,np.stack([np.full(P.shape[:2],4.),P[...,0]],-1))
+    at=lambda a,b:np.array([a*.53,-(.74*np.sin(b*np.pi/2)**.9+.07*np.sqrt(max(0,1-(abs(a)*2-1)**2))*np.sin(np.pi*b))-.015,.68*np.cos(b*np.pi/2)+.02])
+    if scroll:
+        for q in(-1,1): r=np.linspace(0,1,12); C=np.array([at(q*(.05+.22*(1-k)*np.sin(k*7.5)+.16*k),.42+.16*(1-k)*np.cos(k*7.5)+.34*k) for k in r]); tb(g,C,.034*(1-.55*(1-r)),4,4.)
+    return g
+def tb(g,C,r,n=6,green=4.,mat=BR,flat=1.,cap=True):
+    """tube through the points C; flat < 1 squeezes it to a band"""
+    C=np.asarray(C,float); r=np.broadcast_to(np.asarray(r,float),len(C)); d=np.gradient(C,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; up=np.array([0,0,1.]) if np.abs(d[:,2]).mean()<.8 else np.array([0,1.,0]); x=np.cross(d,up); x/=np.linalg.norm(x,axis=1)[:,None]+1e-9; y=np.cross(x,d); a=np.arange(n)/n*2*np.pi; V=C[:,None]+r[:,None,None]*(np.cos(a)[None,:,None]*x[:,None]+flat*np.sin(a)[None,:,None]*y[:,None]); k=np.arange(len(C)*n).reshape(len(C),n); F=[[k[i,j],k[i,(j+1)%n],k[i+1,(j+1)%n],k[i+1,j]] for i in range(len(C)-1) for j in range(n)]; V=V.reshape(-1,3)
+    e=V[F[0][1]]-V[F[0][0]]; h=V[F[0][3]]-V[F[0][0]]; o=np.cross(e,h)@(V[F[0][0]]-C[0]); F=[f[::-1] for f in F] if o<0 else F
+    if cap: F+=[list(map(int,k[0])) if (np.cross(V[1]-V[0],V[2]-V[0])@d[0])<0 else list(map(int,k[0][::-1])),list(map(int,k[-1])) if (np.cross(V[k[-1,1]]-V[k[-1,0]],V[k[-1,2]]-V[k[-1,0]])@d[-1])>0 else list(map(int,k[-1][::-1]))]
+    L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; (lay(g,V,F,[(green,l+j*.03) for l in L for j in range(n)],mat) if mat==BR else g.add(V,[list(map(int,f)) for f in F],None,I[mat],.5,True))
+def sheer(f): return np.sqrt(np.clip(f,0,None))
+def carving(w,h,kind,nx,nz,seed=0,mat=BR,green=3.6,deep=.11):
+    """a relief panel w by h: heavenly figures on clouds. Returns a mesh that stands on the plane y=0 and looks to -y"""
+    q=np.random.default_rng(seed); x,z=np.meshgrid(np.linspace(-w/2,w/2,nx),np.linspace(0,h,nz),indexing='ij'); H_=np.zeros_like(x); s=h
+    def E(cx,cz,rx,rz,d,rot=0.): X,Z=x-cx,z-cz; X,Z=X*np.cos(rot)+Z*np.sin(rot),-X*np.sin(rot)+Z*np.cos(rot); np.maximum(H_,d*sheer(1-(X/rx)**2-(Z/rz)**2),out=H_)
+    def cloud(cx,cz,r,n=5): [E(cx+q.uniform(-1,1)*r,cz+q.uniform(-.35,.35)*r,r*q.uniform(.30,.55),r*q.uniform(.22,.40),deep*q.uniform(.35,.7)) for _ in range(n)]
+    def sitter(cx,b): E(cx,b+.72*s*.72,.20*s,.20*s,deep*.30); E(cx,b+.70*s*.72,.095*s,.115*s,deep*1.1); E(cx,b+.40*s*.72,.15*s,.24*s,deep*.95); E(cx,b+.17*s*.72,.29*s,.10*s,deep*1.05); E(cx-.15*s,b+.36*s*.72,.05*s,.15*s,deep*.9,.35); E(cx+.15*s,b+.36*s*.72,.05*s,.15*s,deep*.9,-.35); E(cx,b+.02*s,.32*s,.07*s,deep*.9)
+    def stander(cx,b,l): E(cx+l*.02*s,b+.60*s,.065*s,.08*s,deep); E(cx,b+.33*s,.10*s,.25*s,deep*.9,.08*l); E(cx+l*.10*s,b+.40*s,.12*s,.045*s,deep*.9,.5*l); E(cx-l*.10*s,b+.2*s,.05*s,.2*s,deep*.5,-.3*l)
+    if kind=='heaven': c=q.uniform(-.12,.12)*w; sitter(c,.16*h); stander(c-.27*w,.10*h,1); stander(c+.26*w,.12*h,-1); cloud(c,.10*h,.30*w,9); cloud(-.40*w,.5*h,.10*w,4); cloud(.40*w,.55*h,.09*w,4)
+    if kind=='flying':
+        l=1 if seed%2 else -1; E(l*.27*w,.66*h,.14*h,.17*h,deep); E(l*.14*w,.52*h,.12*w,.19*h,deep,.25*l); E(-l*.06*w,.42*h,.15*w,.17*h,deep*.95,-.15*l); E(-l*.25*w,.50*h,.14*w,.11*h,deep*.8,.3*l); E(l*.34*w,.46*h,.07*w,.07*h,deep*.8,-.5*l)
+        for k in range(4): t=np.linspace(-.46,.46,60)*w; zz=(.5+.28*np.sin(t/w*(7+k)+k*1.7+seed))*h; d=np.min(np.hypot(x[...,None]-t,z[...,None]-zz),-1); np.maximum(H_,deep*.5*sheer(1-(d/(.05*h))**2),out=H_)
+        cloud(-l*.40*w,.25*h,.07*w,4); cloud(l*.42*w,.2*h,.07*w,4)
+    if kind=='dragon':
+        t=np.linspace(-.42,.42,90); zz=(.48+.24*np.sin(t*15+seed))*h; r=.13*h*(1-.5*np.abs(t/.42)**3); d2=np.hypot(x[...,None]-t*w,z[...,None]-zz)/r; np.maximum(H_,(deep*sheer(1-d2**2)).max(-1),out=H_); E(.42*w,.60*h,.07*w,.17*h,deep*1.1); cloud(0,.2*h,.4*w,9); cloud(0,.8*h,.4*w,6)
+    if kind=='lotus': k=max(2,round(w/(h*1.1))); [E((i+.5-k/2)*w/k,.42*h,w/k*.46,.55*h,deep*(1. if i%2 else .85)) for i in range(k)]
+    H_*=np.clip(np.minimum(np.minimum(x+w/2,w/2-x),np.minimum(z,h-z))/(.04*h),0,1); m=M(); P=np.stack([x,-H_,z],-1); sheet(m,P,mat,np.stack([np.full(x.shape,green),x],-1) if mat==BR else np.stack([x,z],-1)); return m
+def halo(g,rows,n,lod):
+    """openwork disc of flame leaves with two hoops, spokes and a rod that ends in a spike"""
+    C=np.array([0,1.75,14.9]); R=lambda a:3.1+.30*np.clip(1-np.abs((a-np.pi/2+np.pi)%(2*np.pi)-np.pi)/.62,0,1)**1.5; at=lambda r,a:C+np.stack([r*np.cos(a),-.035*r*r,r*np.sin(a)],-1)
+    def band(Q,W,gr): # flat ribbon seen from both sides
+        d=np.gradient(Q,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; x=np.cross(d,(0,1.,0)); x/=np.linalg.norm(x,axis=1)[:,None]; W=np.broadcast_to(W,len(Q))[:,None]; A,B=Q+x*W,Q-x*W; k=len(Q); V=np.r_[A-[0,.02,0],B-[0,.02,0],A+[0,.02,0],B+[0,.02,0]]; F=[]
+        for i in range(k-1): F+=[[i,i+1,k+i+1,k+i],[2*k+i,3*k+i,3*k+i+1,2*k+i+1]]
+        f=F[0]; s=np.cross(V[f[1]]-V[f[0]],V[f[3]]-V[f[0]])[1]; F=F if s<0 else [f[::-1] for f in F]; lay(g,V,F,[(gr,float(p[0]+p[2])) for p in V],BR,.5,False)
+    for i in range(n):
+        t=np.linspace(0,1,rows*4+1) if lod else np.linspace(0,1,rows*2+1); a=(i+.5)/n*2*np.pi; r=2.12+t*(R(a)-2.12); sw=.10*np.sin(t*np.pi*1.3+i*.4); b=a+(np.pi/n)*.95*np.sin(np.pi*t*rows+np.pi*(i%2))+sw*.5; band(at(r,b),.030+.026*np.abs(np.cos(np.pi*t*rows))**2+.012*(1-t),4.9)
+    hoop=lambda r,w: band(at(np.full(49,r),np.linspace(0,2*np.pi,49)),w,4.5); hoop(1.15,.05); hoop(2.10,.055); hoop(1.6,.022)
+    a=np.linspace(0,2*np.pi,97); band(at(R(a),a),.030,4.8)
+    for i in range(24): a=i/24*2*np.pi; band(at(np.linspace(1.15 if i%3 else .25,2.1,4),np.full(4,a)),.028 if i%3 else .045,4.3)
+    if lod:
+        for i in range(24): # scrolls with a bud between the hoops
+            a0=(i+.5)/24*2*np.pi; k=np.linspace(0,1,9); band(at(1.22+.8*k,a0+.10*np.sin(k*6.3)*(1 if i%2 else -1)),.022+.02*np.sin(k*np.pi),4.9); band(at(1.62+.13*np.cos(k*6.3),a0+.07*np.sin(k*6.3)),.020,4.9)
+        for i in range(8): a0=(i+.0)/8*2*np.pi; p=at(1.86,a0); m=M(); lathe(m,[(.02,-.16),(.17,-.10),(.19,-.02),(.10,.05),(.12,.10),(.02,.20)],8,I[BR]); plain(m,4.9); g.merge(m,T(p-np.array([0,.06,0])))
+    tb(g,[(0,1.62,11.0),(0,1.72,13.5),(0,1.72,16.5),(0,1.72,18.2)],[.11,.09,.07,.05],6,4.1); tb(g,[(0,1.72,18.2),(0,1.72,18.9)],[.03,.006],4,4.1); [tb(g,[(q*.5,1.0,z),(q*.75,1.62,z+.5)],.045,4,4.1) for q in(-1,1) for z in(13.,14.6)]
+GREEN=lambda V,hd:np.where(hd,np.clip(.25+.62*S01(-V[:,1],.6,1.5)*(1-S01(V[:,2],14.9,15.1)),0,1),np.clip(.05+.50*S01(V[:,2],8.6,11.3)*S01(-V[:,1],.3,1.2)*(1-S01(np.abs(V[:,0]),1.0,2.2)),0,1))
+def curls(c,step,lo=12.1):
+    """where the snail curls sit: rows one above the other round the head, as frames on the surface"""
+    hi=np.array(c.d.shape)-1; f=lambda p:map_coordinates(c.d,np.clip((p-c.lo)/c.h,0,hi).T,order=1); rr=np.linspace(2.1,.05,160); out=[]
+    def hit(z,a): d=np.stack([np.sin(a),-np.cos(a)],-1); p=np.concatenate([d[:,None]*rr[None,:,None]+[0,-.15],np.broadcast_to(z,(len(a),len(rr),1))],-1); v=f(p.reshape(-1,3)).reshape(len(a),-1)<0; i=v.argmax(1); return p[np.arange(len(a)),i],v.any(1)
+    zs=[lo]; 
+    while zs[-1]<16.05:   # equal steps along the back of the head
+        z=np.arange(zs[-1],16.3,.01); p,ok=hit(zs[-1],np.array([np.pi])); q=p[0]; nz=None
+        for w in z[1:]:
+            e,k=hit(w,np.array([np.pi])); 
+            if not k[0]: break
+            if np.linalg.norm(e[0]-q)>=step*.90: nz=w; break
+        if nz is None: break
+        zs.append(nz)
+    hl=14.80; zs=[z+(hl-min(zs,key=lambda t:abs(t-hl))) for z in zs]
+    for j,z in enumerate(zs):
+        a=np.linspace(-np.pi,np.pi,240,endpoint=False); p,ok=hit(z,a); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[p,p[:1]],axis=0),axis=1))]; n=max(1,int(round(L[-1]/step))); s=((np.arange(n)+.5*(j%2))/n)*L[-1]; aa=np.interp(s,L[:-1],a); p,ok=hit(z,aa)
+        for q,k in zip(p,ok):
+            zl=14.72-1.55*S01(q[1],-1.30,-.55)-.95*S01(q[1],-.5,.5)
+            if not k or q[2]<zl+.03 or (abs(q[0])>1.18 and q[2]<14.05 and q[1]<.38): continue
+            if ((q-[0,-.12,15.86])/[.55,.55,.26]@((q-[0,-.12,15.86])/[.55,.55,.26]))<1 or (q[1]<-.3 and ((q-[0,-1.10,15.20])/[.56,.9,.34]@((q-[0,-1.10,15.20])/[.56,.9,.34]))<1): continue
+            e=.03; N=np.array([f((q+d)[None])[0]-f((q-d)[None])[0] for d in np.eye(3)*e]); N/=np.linalg.norm(N)+1e-9; N=N+[0,0,.35]; N/=np.linalg.norm(N); out.append((real(q,FACE),N))
+    def fr(p,N): x=np.cross((0,0,1.),N); x=x/np.linalg.norm(x) if np.linalg.norm(x)>.05 else np.array([1.,0,0]); return frame(p,x,np.cross(N,x),N)
+    return [fr(p,N) for p,N in out]
+def seat(S,lod):
+    """stone plinth, lotus that hangs, mouldings, carved band, lotus that opens"""
+    g=S.g('seat'); octo(g,[(6.95,.45),(6.95,1.00),(6.90,1.08),(6.78,1.13),(6.2,1.14)],'longgranite'); B=lambda p,c=3.9:octo(g,p,BR,c)
+    B([(6.1,1.14),(5.70,1.45),(5.70,1.83)]); B([(5.84,1.80),(5.84,1.93),(5.70,1.95),(5.70,2.05),(5.58,2.08),(5.58,2.13),(5.36,2.13),(5.36,3.09)],3.5); B([(5.62,3.05),(5.62,3.13),(5.74,3.17),(5.74,3.24),(5.5,3.30)]); octo(g,[(5.5,3.30),(6.10,3.72),(6.12,4.06)],BR,3.9,top=BR)
+    S.lib['lotus_up']=('m',petal_up(13,9) if lod else petal_up(5,3)); S.lib['lotus_dn']=('m',petal_dn(11,6,True) if lod else petal_dn(5,3,False))
+    w=2*6.12*np.tan(np.pi/8); S.put('lotus_up',[side8(k,5.60,3.17,(i-2)*w/5*.985) for k in range(8) for i in range(5)]+[side8(k,5.38,3.27,(i-1.5)*w/5*.985) for k in range(8) for i in range(4)]+[side8(k+.5,5.72,3.24) for k in range(8)])
+    w=2*6.05*np.tan(np.pi/8); S.put('lotus_dn',[side8(k,5.64,1.14,(i-2)*w/5) for k in range(8) for i in range(5)]+[side8(k+.5,5.98,1.10) for k in range(8)])
+    a=5.36; L=2*a*np.tan(np.pi/8); m=M(); lathe(m,[(.19,0),(.19,.09),(.13,.14),(.125,.76),(.18,.84),(.20,.96)],10 if lod else 6,I[BR]); plain(m,3.7); S.lib['lotus_post']=('m',m); S.put('lotus_post',[side8(k+.5,a/np.cos(np.pi/8)-.02,2.13) for k in range(8)]+[side8(k,a-.02,2.13) for k in range(8)])
+    for v in range(4): S.lib[f'scene{v}']=('m',carving(L/2-.42,.80,'heaven',58 if lod else 15,26 if lod else 7,v+3,green=3.3,deep=.17))
+    S.put_=[S.put(f'scene{(k*2+i)%4}',[side8(k,a+.005,2.21,(i-.5)*L/2)]) for k in range(8) for i in range(2)]
+def unibuddha():
+    b,h=clay(); out=[]
+    for lod in(0,1):
+        S=H.Scene(); g=S.g('figure')
+        for c,t,pl in((b,(5200,38000)[lod],BODY),(h,(2600,20000)[lod],FACE)): V,F,_=c.mesh(t); V=real(V,pl); clad(g,V,F,lambda v:GREEN(v,pl==FACE))
+        seat(S,lod); halo(S.g('halo'),7 if lod else 4,76 if lod else 38,lod)
+        m=M(); lathe(m,[(.112,-.03),(.118,.03),(.078,.085),(.045,.10),(.0,.155)] if lod else [(.13,-.02),(.10,.07),(.0,.13)],7 if lod else 4,I[BR],smooth=True); plain(m,4.12); S.lib['curl']=('m',m); S.put('curl',CURL(lod)); m=M(); lathe(m,[(.105,0),(.10,.04),(.05,.07),(0,.08)],10,I['white']); g.merge(m,frame(real(np.array([0,_skin(h,0.,14.37)-.0,14.37]),FACE),(1,0,0),(0,0,1.),(0,-1.,0)))
+        out.append(S)
+    return out[0],out[1],[pt('bighand',-2.5,-4.2,6.9),pt('bigface',0,-2.2,13.3),pt('snailhair',.9,-1.4,15.3),pt('backlight',2.6,1.5,16.6),pt('robehem',1.2,-2.0,8.2),pt('lotusseat',2.3,-6.5,3.8),pt('reliefband',-2.3,-5.7,2.7)]
+@functools.lru_cache(None)
+def CURL(lod): return tuple(curls(clay()[1],.205 if lod else .29))
+# ------------------------------------------------------------------ the plaza: ring wall with flying maidens, altar, candle cabinets, burner, alms box, two lanterns, two flights of steps
+DROP,LOW=.80,1.48   # the landing and the foot of the lower flight lie this far under the plaza
+def eight(g,prof,green=4.,mat=BR,top=None,c=(0,0,0)): m=M(); octo(m,prof,mat,None if mat!=BR else green,top=top); g.merge(m,T(c))
+def box_(g,x0,x1,y0,y1,z0,z1,mat,green=4.):
+    """plain block; bronze ones carry their weathering"""
+    c=[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]; s=0.
+    for i in range(4): a,b=c[i],c[(i+1)%4]; L=np.hypot(b[0]-a[0],b[1]-a[1]); lay(g,[(*a,z0),(*b,z0),(*b,z1),(*a,z1)],[[0,1,2,3]],[(green,s),(green,s+L),(green,s+L),(green,s)] if mat==BR else [(s,z0),(s+L,z0),(s+L,z1),(s,z1)],mat,.5,False); s+=L+.37
+    for z,o in((z1,1),(z0,-1)): lay(g,[(*q,z) for q in c],[[0,1,2,3][::o]],[(green,0.)]*4 if mat==BR else c,mat,.5,False)
+def lanternmesh(lod):
+    """bronze lantern 7.2 m high on a pale carved base"""
+    g=M(); n=12 if lod else 6; B=lambda p,c=4.:octo(g,p,BR,c)
+    octo(g,[(1.72,0),(1.72,.16),(1.60,.18),(1.60,.78),(1.74,.82),(1.74,.98),(1.50,1.02)],'palestone'); B([(1.50,1.02),(1.50,1.10),(1.42,1.12),(1.42,1.34),(1.52,1.38),(1.52,1.46),(1.36,1.48),(1.28,1.62),(.95,1.86),(.72,1.92)],3.9); B([(.72,1.92),(.72,2.10),(.64,2.14),(.64,2.30),(.55,2.36)])
+    if lod:
+        for k in range(8): g.merge(petal_dn(7,4,True),side8(k,.78,1.44,s=.98)@np.diag([1.08,.72,.62,1.])); q=carving(1.05,.52,'flying' if k%2 else 'dragon',20,10,k,mat='palestone',deep=.06); g.merge(q,side8(k,1.60,.22)); g.merge(carving(1.05,.16,'lotus',16,5,0,deep=.03),side8(k,1.42,1.15))
+    lathe(g,[(.48,2.34),(.56,2.50),(.60,2.72),(.50,2.98),(.46,3.10)],n,I[BR]); g.uv[-5*n:]=[np.tile([4.1,0.],(len(u),1)) for u in g.uv[-5*n:]]
+    if lod:
+        for q in range(3): t=np.linspace(0,1,26); a=q*2.094+t*5.2; r=.60+.07*np.sin(t*12); tb(g,np.stack([r*np.cos(a),r*np.sin(a),2.46+.52*t+.05*np.sin(t*20)],-1),.085*(1-.55*t),6,4.2); e=.60; tb(g,[(.68*np.cos(a[0]),.68*np.sin(a[0]),2.45),(.86*np.cos(a[0]-.25),.86*np.sin(a[0]-.25),2.56)],[.12,.07],6,4.2)
+    B([(.50,3.10),(.62,3.14),(.94,3.34),(1.06,3.38),(1.06,3.46),(.98,3.48)])
+    if lod: [g.merge(petal_up(7,4),side8(k,.52,3.10,s=.42)@np.diag([1.9,1.,.62,1.])) for k in range(8)]
+    a=.80; c=np.tan(np.pi/8)*a; B([(.90,3.46),(.90,3.60),(a,3.62)],3.6)
+    for k in range(8):   # every other side is pierced by a window; a seated figure on the rest
+        W=side8(k,a,3.62); m=M()
+        if k%2: [box_(m,x0,x1,0,.07,0,1.02,BR,3.6) for x0,x1 in((-c,-.13),(.13,c))]; box_(m,-.13,.13,0,.07,0,.10,BR,3.6); box_(m,-.13,.13,0,.07,.90,1.02,BR,3.6)
+        else: box_(m,-c,c,0,.07,0,1.02,BR,3.5); lod and m.merge(carving(.5,.78,'heaven',18,16,k,deep=.05,green=3.5),T((0,0,.12)))
+        g.merge(m,W)
+    lay(g,np.c_[ring8(a-.07),np.full(8,3.63)],[list(range(8))],[(3.4,0.)]*8,BR,.5,False)
+    # roof with lifted corners, the tiers and the ball on top
+    R=lambda k,t,f:(lambda A0,A1:(A0*(1-t)+A1*t)*f)(ring8(1.)[k],ring8(1.)[(k+1)%8]); nt,nf=(9,7) if lod else (3,3)
+    for k in range(8):
+        t,f=np.meshgrid(np.linspace(0,1,nt),np.linspace(0,1,nf),indexing='ij'); A0,A1=ring8(1.)[k],ring8(1.)[(k+1)%8]; e=1.60-1.08*f; lift=.16*(np.abs(t*2-1)**3)*(1-f)**2; P=np.concatenate([((A0*(1-t[...,None])+A1*t[...,None])*e[...,None]*(1+.03*np.abs(t*2-1)**3*(1-f))[...,None]),(4.80+.92*f**1.45+lift+.018*np.cos(t*np.pi*18)*lod)[...,None]],-1); sheet(g,P,BR,np.stack([np.full(t.shape,4.1),t],-1)); Q=P[:,0]; o=np.stack([np.concatenate([(Q*[.62,.62,1])[:,:2],np.full((nt,1),4.64)],1),Q-[0,0,.13]],1); sheet(g,o,BR,np.zeros((nt,2,2))+[3.6,0.]); sheet(g,np.stack([Q-[0,0,.13],Q],1),BR,np.zeros((nt,2,2))+[4.1,0.])
+        if lod: w=P[0]; tb(g,np.r_[w[:1]*[1.03,1.03,1]+[0,0,.10],w+[0,0,.03]],[.05]+[.055]*nf,5,4.1)
+    octo(g,[(.60,5.70),(.52,5.80),(.52,5.90),(.38,5.94),(.38,6.10),(.60,6.18),(.66,6.30),(.40,6.38),(.20,6.44)],BR,4.1); lathe(g,[(.20,6.42),(.26,6.48),(.14,6.58),(.18,6.66),(.13,6.74),(.20,6.84),(.21,6.94),(.14,7.04),(.03,7.10),(.01,7.34)],n,I[BR]); k=9*n; g.uv[-k:]=[np.tile([4.1,0.],(len(u),1)) for u in g.uv[-k:]]; return g
+def ring8(a): t=(np.arange(8)+.5)/8*2*np.pi-np.pi/2; return np.c_[np.cos(t),np.sin(t)]*a/np.cos(np.pi/8)
+def burnermesh(lod):
+    """incense burner 2.45 m high: lotus bowl, lid of flames with round holes, phoenix"""
+    g=M(); n=20 if lod else 8; octo(g,[(.52,0),(.52,.09),(.47,.11),(.44,.15),(.40,.19),(.22,.27),(.20,.33)],BR,4.1); k=len(g.uv); lathe(g,[(.20,.32),(.17,.38),(.24,.48),(.25,.58),(.17,.70),(.19,.74),(.30,.80),(.44,.92),(.50,1.08),(.50,1.16)],n,I[BR]); g.uv[k:]=[np.tile([4.15,0.],(len(u),1)) for u in g.uv[k:]]
+    if lod:
+        for r,z,c,s in((.20,.78,10,.34),(.33,.86,12,.36)): [g.merge(petal_up(5,4),T((r*np.sin(t),-r*np.cos(t),z),t,s=s)) for t in np.arange(c)/c*2*np.pi+(r>.3)*.26]
+        t=np.linspace(0,1,24); [tb(g,np.stack([(.235+.02*np.sin(t*9))*np.cos(t*5+o),(.235+.02*np.sin(t*9))*np.sin(t*5+o),.40+.26*t],-1),.045*(1-.5*t),5,4.2) for o in(0,2.1,4.2)]
+    na,nz=(96,16) if lod else (16,5); a=np.linspace(0,2*np.pi,na+1); z=np.linspace(0,1,nz); A,Z=np.meshgrid(a,z,indexing='ij'); tip=1.62+.26*np.abs(np.sin(A*4))**.7*1.; r=.50*np.sqrt(np.clip(1-(Z*.80)**2.4,0,1)); zz=1.16+Z*(tip-1.16); r=r+.022*np.sin(A*24+np.sin(Z*9)*2)*np.sin(Z*np.pi)*lod; P=np.stack([r*np.sin(A),-r*np.cos(A),zz],-1); m=M(); K=np.arange(P.shape[0]*nz).reshape(-1,nz); F=[]
+    for i in range(na):
+        for j in range(nz-1):
+            b=(a[i]+np.pi/na)%(np.pi/2)-np.pi/4; h=zz[i,j:j+2].mean()-1.36
+            if lod and np.hypot(b*.50,h)<.105: continue
+            F+=[[K[i,j],K[i+1,j],K[i+1,j+1],K[i,j+1]]]+([[K[i,j],K[i,j+1],K[i+1,j+1],K[i+1,j]]] if lod else [])
+    lay(g,P.reshape(-1,3),F,[(4.2,0.)]*(len(P)*nz),BR)
+    if lod: [tb(g,[(.50*np.sin(b+x),-.50*np.cos(b+x),1.36+y) for t in np.linspace(0,2*np.pi,15) for x,y in[(.23*np.cos(t),.115*np.sin(t))]],.018,4,4.2,cap=False) for b in np.arange(4)*np.pi/2+np.pi/4]; [tb(g,[(.44*np.sin(b)*(1-.35*t),-.44*np.cos(b)*(1-.35*t),1.50+.38*t+.03*np.sin(t*7)) for t in np.linspace(0,1,6)],[.05,.06,.05,.04,.025,.006],4,4.2) for b in np.arange(8)*np.pi/4+np.pi/8]
+    k=len(g.uv); lathe(g,[(.34,1.60),(.20,1.84),(.10,1.90),(.06,1.96),(.05,2.06)],max(6,n//2),I[BR]); g.uv[k:]=[np.tile([4.2,0.],(len(u),1)) for u in g.uv[k:]]
+    tb(g,[(0,.10,2.06),(0,.02,2.16),(0,-.06,2.22),(0,-.09,2.32),(0,-.12,2.37),(0,-.20,2.35)],[.03,.085,.07,.032,.035,.008],6,4.0); [tb(g,[(q*.03,.02,2.19),(q*.14,.06,2.28),(q*.20,.12,2.42)],[.06,.05,.01],5,4.0,flat=.35) for q in(-1,1)]; [tb(g,[(q*.02,.10,2.10),(q*.05,.24,2.20),(q*.09,.28,2.36)],[.04,.035,.008],5,4.0,flat=.4) for q in(-1,0,1)]; return g
+def toad(g,c,s):
+    """the toad whose open mouth takes the coins"""
+    m=M(); tb(m,[(0,.42,.04),(0,.25,.12),(0,.0,.17),(0,-.20,.19),(0,-.32,.15)],[.10,.22,.25,.20,.13],8,3.8); tb(m,[(-.16,-.36,.12),(0,-.42,.10),(.16,-.36,.12)],.035,5,3.5); [tb(m,[(q*.13,-.18,.34),(q*.13,-.20,.36)],.06,6,3.8) for q in(-1,1)]; [tb(m,[(q*.20,.20,.12),(q*.34,.05,.08),(q*.30,-.14,.02)],[.10,.07,.05],6,3.8) for q in(-1,1)]; g.merge(m,T(c,s=s))
+def buddhaplaza():
+    out=[]; from chinatown import board_ink; ink=lambda g,W,t,e,pitch,mat:board_ink(g,W,t,e,pitch,mat)
+    for lod in(0,1):
+        S=H.Scene(); g=S.g('floor'); nlay=lambda V,mat:lay(g,V,[list(range(len(V)))],[(p[0],p[1]) for p in V],mat,.5,False)
+        # the raised octagon, its wall, the paving outside it
+        a=14.6; octo(g,[(a+.34,.0),(a+.34,.10),(a+.22,.22)],'palestone'); octo(g,[(a,.0),(a,.76),(a+.10,.78),(a+.10,.86),(a+.22,.88),(a+.22,1.02),(a+.14,1.06),(a-.24,1.06),(a-.30,1.02),(a-.30,.56)],'palegranite'); nlay(np.c_[ring8(a-.28),np.full(8,.56)],'longgranite')
+        w=2*a*np.tan(np.pi/8); n=5
+        for v in range(3): S.lib[f'nymph{v}']=('m',carving(1.86,.44,'flying',40 if lod else 10,14 if lod else 5,v+1,mat='palestone',deep=.07))
+        S.lib['fascia']=('m',carving(w/n,.16,'lotus',50 if lod else 10,6 if lod else 3,0,mat='palestone',deep=.05))
+        for k in range(8):
+            if k==0 : sl=[i for i in range(n) if i in(0,4)]
+            else: sl=range(n)
+            [S.put(f'nymph{(k+i)%3}',[side8(k,a+.01,.27,(i-(n-1)/2)*w/n)]) for i in sl]; S.put('fascia',[side8(k,a+.30,.08,(i-(n-1)/2)*w/n) for i in range(n)])
+            if lod: m=M(); [box_(m,(i-n/2)*w/n-.10,(i-n/2)*w/n+.10,-.06,0,.22,.76,'palegranite') for i in range(n+1)]; g.merge(m,side8(k,a,0))
+        # paving round the octagon and the plaza in front of it
+        O=[(-16.3,-12.4),(-9.7,-20.),(-9.7,-39.),(9.7,-39.),(9.7,-20.),(16.3,-12.4),(16.3,8.),(9.,15.4),(-9.,15.4),(-16.3,8.)]; nlay([(*q,.02) for q in O],'longgranite')
+        z=0.; y=-39.
+        def flight(y,z,nr,rise,tread,ramps,x1,mat):
+            for i in range(nr):
+                x0=-x1; spans=[]; 
+                for c_,w_ in sorted(ramps): spans.append((x0,c_-w_/2)); x0=c_+w_/2
+                spans.append((x0,x1))
+                for p,q in spans: nlay([(p,y-tread*(i+1),z-rise*(i+1)),(q,y-tread*(i+1),z-rise*(i+1)),(q,y-tread*i,z-rise*(i+1)),(p,y-tread*i,z-rise*(i+1))],mat); lay(g,[(p,y-tread*i,z-rise*(i+1)),(q,y-tread*i,z-rise*(i+1)),(q,y-tread*i,z-rise*i),(p,y-tread*i,z-rise*i)],[[0,1,2,3]],[(p,0),(q,0),(q,rise),(p,rise)],mat,.5,False)
+            return y-tread*nr,z-rise*nr
+        z=.02; y1,z1=flight(-39.,z,5,DROP/5,.36,[(-3.6,1.42),(3.6,1.42)],9.7,'longgranite')
+        for c_ in(-3.6,3.6): p=.71; nlay([(c_-p,y1-.28,z1+.02),(c_+p,y1-.28,z1+.02),(c_+p,-38.9,z+.03),(c_-p,-38.9,z+.03)],'palegranite'); [lay(g,[(c_+q*p,y1-.28,z1-.1),(c_+q*p,-38.9,z1-.1),(c_+q*p,-38.9,z+.03),(c_+q*p,y1-.28,z1+.02)][::q],[[0,1,2,3]],[(0,0),(2,0),(2,.8),(0,.1)][::q],'palegranite',.5,False) for q in(-1,1)]
+        nlay([(-9.7,-52.,z1),(9.7,-52.,z1),(9.7,y1,z1),(-9.7,y1,z1)],'streampaver'); y2,z2=flight(-52.,z1,4,(LOW-DROP)/4,.38,[(0,4.3)],9.7,'streampaver')
+        p=1.55; nlay([(-p,y2-.35,z2+.03),(p,y2-.35,z2+.03),(p,-51.8,z1+.12),(-p,-51.8,z1+.12)],'streampaver'); nlay([(-p,-51.8,z1+.12),(p,-51.8,z1+.12),(p,-47.6,z1+.01),(-p,-47.6,z1+.01)],'streampaver')
+        for q in(-1,1): C=[(q*1.85,-47.2,z1-.1),(q*1.85,-49.,z1+.06),(q*1.85,-51.8,z1+.10),(q*1.85,y2-.5,z2+.02)]; tb(g,C,.30,8 if lod else 5,mat='granite')
+        for x0,x1 in((-10.05,-9.7),(9.7,10.05)): box_(g,x0,x1,y1,-39.,-1.0,.10,'palegranite'); box_(g,x0,x1,-52.,y1,-1.6,z1+.10,'palegranite'); box_(g,x0,x1,-39.,-20.3,-.4,.10,'palegranite')
+        nlay([(-9.9,y2-2.4,z2),(9.9,y2-2.4,z2),(9.9,y2,z2),(-9.9,y2,z2)],'streampaver')
+        # altar with the two alms boxes
+        d=S.g('altar'); y=-17.1; box_(d,-3.05,3.05,y,y+1.5,0,.10,BR,3.9); box_(d,-2.9,2.9,y+.10,y+1.4,.10,.68,BR,3.8); box_(d,-3.02,3.02,y+.02,y+1.48,.68,.74,BR,3.9); box_(d,-3.18,3.18,y-.10,y+1.55,.74,.92,BR,3.9)
+        for i in range(5):
+            m=carving(1.0,.44,'dragon',30 if lod else 8,14 if lod else 5,i+20,deep=.07); d.merge(m,T(((i-2)*1.14,y+.10,.17)))
+        if lod: d.merge(carving(6.2,.15,'lotus',150,5,0,deep=.04,green=4.1),T((0,y-.10,.755))); [d.merge(carving(.11,.52,'lotus',5,5,0,deep=.02),T(((i-2.5)*1.14,y+.10,.13))) for i in range(6)]
+        for q in(-1.35,1.35): box_(d,q-.27,q+.27,y-.06,y+.50,.92,1.10,BR,3.7); tb(d,[(q,y-.08,1.10),(q,y+.05,1.19),(q,y+.45,1.19),(q,y+.55,1.08)],[.20,.27,.27,.18],8 if lod else 5,3.7,flat=.55)
+        if lod:
+            for q in(-1.35,1.35): [ink(d,T((q,y-.325,1.19-.13*i)),c_,.12,1.,'goldleaf') for i,c_ in enumerate('福田')]
+            for i,c_ in enumerate(('bloomr','bloomy','bloomw','leaf')): box_(d,.1+.1*i,.28+.1*i,y+.5,y+.66,.92,1.06+.1*(i%3),c_)
+        # cabinets for candles
+        for q in(-1,1):
+            x=q*4.35; y=-17.3; box_(d,x-.98,x+.98,y,y+.84,0,.10,BR,3.9); box_(d,x-.93,x+.93,y+.05,y+.79,.10,.60,BR,3.8); box_(d,x-1.0,x+1.0,y-.02,y+.86,.60,.68,BR,3.9); [d.merge(carving(.84,.38,'dragon',26 if lod else 6,12 if lod else 4,i+30,deep=.05),T((x+(i-.5)*.92,y+.05,.16))) for i in range(2)]
+            [box_(d,x+a_-.045,x+a_+.045,y+b_-.045,y+b_+.045,.68,1.66,BR,3.9) for a_ in(-.92,0,.92) for b_ in(.04,.80)]; box_(d,x-.98,x+.98,y,y+.84,1.60,1.68,BR,4.2); box_(d,x-1.05,x+1.05,y-.07,y+.91,1.68,1.72,BR,4.5); box_(d,x-1.01,x+1.01,y-.03,y+.87,1.72,1.86,BR,4.6); box_(d,x-1.07,x+1.07,y-.09,y+.93,1.86,1.91,BR,4.5); box_(d,x-.9,x+.9,y+.84-.05,y+.80,.68,1.6,BR,3.3)
+            for a0,a1,b0,b1 in((x-.88,x-.04,y+.02,y+.03),(x+.04,x+.88,y+.02,y+.03)): box_(S.g('pane'),a0,a1,b0,b1,.70,1.60,'clearpane')
+            if lod: r=np.random.default_rng(4+q); [lathe(d,[(.022,.68),(.022,.80+r.uniform(0,.16)),(.003,.99)],6,I['white' if r.random()<.8 else 'bloomy'],c=(x+r.uniform(-.84,.84),y+r.uniform(.16,.68),0)) for _ in range(34)]
+        # burner, alms box with the toad, lanterns
+        S.lib['burner']=('m',burnermesh(lod)); S.put('burner',[T((0,-37.9,.02))]); S.lib['lantern8']=('m',lanternmesh(lod)); S.put('lantern8',[T((q*12.9,-29.5,0)) for q in(-1,1)]); [box(S.g('floor'),(q*12.9,-29.5,-1.05),(5.19,5.19,2.1),0,I['palestone'],.5) for q in(-1,1)]
+        for q in(-1,1): nlay([(q*12.9+x,-29.5+y_,.03) for x,y_ in((-2.6,-2.6),(2.6,-2.6),(2.6,2.6),(-2.6,2.6))],'longgranite')
+        x,y,z=0.,-42.2,z1; box_(d,x-.62,x+.62,y-.38,y+.38,z,z+.14,BR,3.8); box_(d,x-.52,x+.52,y-.28,y+.28,z+.14,z+.72,BR,3.5); box_(d,x-.57,x+.57,y-.33,y+.33,z+.72,z+.78,BR,3.9); box_(d,x-.66,x+.66,y-.42,y+.42,z+.78,z+.86,BR,3.9); toad(d,(x,y-.05,z+.84),.62)
+        for i in(0,1): d.merge(carving(.38,.50,'dragon',26 if lod else 6,18 if lod else 5,40+i,deep=.07,green=3.4),T((x+(i-.5)*.64,y-.28,z+.18)))
+        for q in(-1,1): d.merge(carving(.48,.50,'dragon',22 if lod else 6,16 if lod else 5,44+q,deep=.06,green=3.4),T((x+q*.52,y,z+.18),q*np.pi/2))
+        if lod:
+            box_(d,x-.10,x+.10,y-.33,y-.27,z+.16,z+.72,BR,3.6); [ink(d,T((x,y-.334,z+.62-.17*i)),c_,.15,1.,'goldleaf') for i,c_ in enumerate('福田函')]
+            for q in(-2.1,2.1): lathe(d,[(.11,.02),(.14,.24)],10,I['yellow'],c=(q,-38.2+0*q,0)); [lathe(d,[(.02,.24),(.20,.34),(.17,.46),(.03,.52)],9,I['bloomy'],c=(q,-38.2,0))]
+        out.append(S)
+    return out[0],out[1],[pt('cranecenser',0,-38.5,1.6),pt('flyingnymph',-14.9*.7071-.2,-14.9*.7071-.2,.55),pt('lanternroom',-12.9,-30.5,4.1)]
+MAKE=dict(unibuddha=unibuddha,buddhaplaza=buddhaplaza)
