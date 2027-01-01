@@ -60,15 +60,19 @@ function terrain({ name, node, lo, s, vertices, inst }, R, put) {
     if (w[i * 8 + 3] !== paint || vertices[i * 16 + 10] !== 255 || vertices[i * 16 + 11]) return null;
     const [x, y, h] = [0, 1, 2].map((j) => (w[i * 8 + j] / 65535) * s + lo[j]);
     if (!ring) { const cell = (2 * R) / (across - 1), a = (x + R) / cell, b = (y + R) / cell; if (Math.abs(a - Math.round(a)) + Math.abs(b - Math.round(b)) > 0.02) return null; z[Math.round(a) * columns + Math.round(b)] = h; continue; }
+    if (Math.max(Math.abs(x), Math.abs(y)) < R * 0.995) continue;   // the ring under the edge of the ground is drawn by the viewer; stored, it would take the place of the edge itself
     const turn = Math.atan2(x, y), out = Math.log(Math.max(Math.abs(x), Math.abs(y)) / R) / growth, ray = Math.round(((turn / Math.PI + 1) * (rays - 1)) / 2) % (rays - 1);
     z[Math.round(out) * columns + ray] = h;
     if (!ray) z[Math.round(out) * columns + rays - 1] = h;
   }
   if (z.some(Number.isNaN)) return null;
   const step = ring ? 0.125 : 0.02, bottom = Math.floor(z.reduce((a, b) => Math.min(a, b)));
-  // Rings grow outward, and so does the step: a step looks equally small from the middle of the place.
-  table(Array.from(z, (h, k) => Math.round((h - (ring ? 0 : bottom)) / (step * (ring ? Math.exp(growth * Math.floor(k / columns)) : 1)))), columns, put);
-  return { name, v: 0, i: 0, lo: [0, 0, ring ? 0 : bottom], s: step, grid: ring ? { rows, columns, far } : { rows, columns }, paint };
+  // Heights of the hills are counted from open water, or its rings would each round to a level of their own and show as bands.
+  const often = new Map();
+  if (ring) for (const h of z) often.set(h, (often.get(h) ?? 0) + 1);
+  const [level, times] = [...often].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]), sheet = times > z.length * 0.02 ? level : 0;
+  table(Array.from(z, (h, k) => Math.round((h - (ring ? sheet : bottom)) / (step * (ring ? Math.exp(growth * Math.floor(k / columns)) : 1)))), columns, put);
+  return { name, v: 0, i: 0, lo: [0, 0, ring ? sheet : bottom], s: step, grid: ring ? { rows, columns, far } : { rows, columns }, paint };
 }
 
 /**

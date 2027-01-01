@@ -5,6 +5,7 @@ import { packObject, packPlaces } from './geometry';
 import { createSurface, type SurfaceTextures, type SurfaceUniforms } from './material';
 import { daylight } from './daylight';
 import { createFoliage, isPictured, type TreePictures } from './foliage';
+import { gatherHomes } from './homes';
 import { gatherWaters, type Water } from './mirror';
 
 export interface DioramaUrls { base: string; kit: { layers: string; court: string; slab: string; sky: string }; trees: TreePictures }
@@ -38,7 +39,7 @@ const CLOSE_TREES = 160, CLOSE_RANGE = 85;
 const SUN_DISC = 0.008;
 /** Layer that holds only the trees. */
 export const TREES = 1;
-export const NEAR_LIMIT = { small: { hall: 4, range: 2 }, large: { hall: 14, range: 8 } };
+export const NEAR_LIMIT = { small: { hall: 4, range: 2, home: 5 }, large: { hall: 14, range: 8, home: 22 } };
 export const toView = (p: readonly [number, number, number]) => new THREE.Vector3(p[0], p[2], -p[1]);
 
 const image = async (url: string, signal?: AbortSignal) => {
@@ -67,6 +68,11 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   const textures: SurfaceTextures = { layers, court, slab, sky, ground: await image(folder + header.ground, signal) };
   const surface = createSurface(textures, header.mats!, radius, small);
   surface.uniforms.uSea.value = header.sea ? 1 : 0;
+  surface.uniforms.uTown.value = header.town ? 1 : 0;
+  surface.uniforms.uMeadow.value = header.meadow ? 1 : 0;
+  surface.uniforms.uMown.value = header.mown ? 1 : 0;
+  surface.uniforms.uDeep.value = header.deep ? header.deep.z : -1e9;
+  header.deep?.shoals.forEach((shoal, i) => (surface.uniforms.uShoal.value as THREE.Vector4[])[i]?.set(...shoal));
   Object.values(textures).forEach((bitmap: ImageBitmap) => bitmap.close());
 
   const root = new THREE.Group(), world = new THREE.Group();
@@ -87,7 +93,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       }
       const object = packObject(pack, mesh, surface.material);
       const backdrop = mesh.name === 'mount' || mesh.name === 'ground';
-      object.castShadow = !backdrop && !/^leaf/.test(mesh.name);
+      object.castShadow = !backdrop && !/^(leaf|falls|clear)/.test(mesh.name);
       object.receiveShadow = mesh.name !== 'mount';
       object.customDepthMaterial = /^(birch|willow|plum)/.test(mesh.name) ? leafDepth : alphaDepth;
       object.userData.ground = mesh.name === 'ground';
@@ -101,7 +107,10 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     }
   };
   place(base, (node) => (node === undefined ? world : far[node]));
-  const frames = nodes.map((node) => new THREE.Matrix4().makeRotationZ(node.a).setPosition(...node.c));
+  // Village houses come after the named buildings in every list of this function; they are drawn in one piece until the view is near.
+  const homes = gatherHomes(base, world), sites = [...nodes, ...homes];
+  const frames = sites.map((node) => new THREE.Matrix4().makeRotationZ(node.a).setPosition(...node.c));
+  const distant = (i: number, on: boolean) => { if (i < nodes.length) far[i].visible = on; else homes[i - nodes.length].show(on); };
   const settle = (group: THREE.Group, i: number) => { group.userData.node = i; group.matrixAutoUpdate = false; group.matrix.copy(frames[i]); world.add(group); };
   far.forEach(settle);
   for (const [name, geometry] of [['city', header.city && drawBuildings(base.rows('city'), header.mats!)], ['walls', header.walls && drawWalls(base.rows('walls'), header.mats!)]] as const) {
@@ -191,11 +200,11 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
   };
 
   let clock = 0;
-  const limit = small ? NEAR_LIMIT.small : NEAR_LIMIT.large, kind = (i: number): 'hall' | 'range' => nodes[i].e ? 'range' : 'hall';
+  const limit = small ? NEAR_LIMIT.small : NEAR_LIMIT.large, kind = (i: number): 'hall' | 'range' | 'home' => (i >= nodes.length ? 'home' : nodes[i].e ? 'range' : 'hall');
   async function detail(i: number) {
     pending.add(i);
     try {
-      const pack = await readPack(folder + header.near![nodes[i].id], abort.signal);
+      const pack = await readPack(folder + header.near![sites[i].id], abort.signal);
       if (abort.signal.aborted) return;
       const group = new THREE.Group();
       place(pack, () => group);
@@ -203,7 +212,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       settle(group, i);
       group.updateMatrixWorld(true);
       near.set(i, group);
-      far[i].visible = false;
+      distant(i, false);
       renderer.shadowMap.needsUpdate = true;
       const same = [...near.keys()].filter((key) => kind(key) === kind(i)).sort((a, b) => used.get(a)! - used.get(b)!);
       for (const old of same.slice(0, Math.max(0, same.length - limit[kind(i)]))) release(old);
@@ -219,7 +228,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     world.remove(group);
     group.traverse((object) => { if (object instanceof THREE.Mesh) object.geometry.dispose(); if (object instanceof THREE.InstancedMesh) object.dispose(); });
     near.delete(i);
-    far[i].visible = true;
+    distant(i, true);
   }
 
   const relief = header.relief!, cell = (2 * radius) / (relief.n - 1);
@@ -227,7 +236,7 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     const u = THREE.MathUtils.clamp((x + radius) / cell, 0, relief.n - 1.001), v = THREE.MathUtils.clamp((radius - z) / cell, 0, relief.n - 1.001), i = u | 0, j = v | 0, at = (p: number, q: number) => relief.z[p * relief.n + q] / 10;
     return (at(i, j) * (1 - u + i) + at(i + 1, j) * (u - i)) * (1 - v + j) + (at(i, j + 1) * (1 - u + i) + at(i + 1, j + 1) * (u - i)) * (v - j);
   };
-  const centres = nodes.map((node) => toView(node.c).add(new THREE.Vector3(0, node.h / 2, 0)));
+  const centres = sites.map((node) => toView(node.c).add(new THREE.Vector3(0, node.h / 2, 0)));
   const parts = nodes.map((node, i) => node.parts.map(([term, x, y, z, u, v, w]): DioramaPart => {
     const p = new THREE.Vector3(x, y, z).applyMatrix4(frames[i]), d = new THREE.Vector3(u, v, w).transformDirection(frames[i]);
     return { term, at: new THREE.Vector3(p.x, p.z, -p.y), out: new THREE.Vector3(d.x, d.z, -d.y) };
@@ -238,13 +247,15 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
     return Math.hypot(Math.max(0, u - e![0]), Math.max(0, w - e![1]), Math.max(0, from.y - c[2] - h));
   };
   /** Ponds cut into the ground are meshes of their own; other water is painted on the ground. */
+  /** Wet ground on a bank slopes. Only level ground carries a reflection. */
+  const lies = (x: number, z: number, reach: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => Math.abs(heightAt(x + a * reach, z + b * reach) - heightAt(x, z)) < 0.2);
   const wetPoints = () => {
     const points: Water['spots'] = [], steps = 72, side = (2 * radius) / steps;
     world.getObjectsByProperty('name', 'pond').forEach((object) => {
       const { geometry, matrixWorld } = object as THREE.Mesh, at = geometry.getAttribute('position'), index = geometry.getIndex(), corner = (i: number) => new THREE.Vector3().fromBufferAttribute(at, index ? index.getX(i) : i).applyMatrix4(matrixWorld);
       for (let i = 0; i < (index?.count ?? at.count); i += 3) { const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)], area = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2; points.push({ at: a.add(b).add(c).divideScalar(3), area }); }
     });
-    for (let i = 0; i < steps * steps; i++) { const u = ((i % steps) + 0.5) / steps, v = (Math.floor(i / steps) + 0.5) / steps, x = u * 2 * radius - radius, z = v * 2 * radius - radius; if (surface.wet(u, v)) points.push({ at: new THREE.Vector3(x, heightAt(x, z), z), area: side * side }); }
+    for (let i = 0; i < steps * steps; i++) { const u = ((i % steps) + 0.5) / steps, v = (Math.floor(i / steps) + 0.5) / steps, x = u * 2 * radius - radius, z = v * 2 * radius - radius; if (surface.wet(u, v) && lies(x, z, side / 2)) points.push({ at: new THREE.Vector3(x, heightAt(x, z), z), area: side * side }); }
     return points;
   };
   const v = header.view ?? [-0.32 * radius, -0.95 * radius, 0.42 * radius, 0, 0, 0];
@@ -261,24 +272,25 @@ export async function loadDiorama(urls: DioramaUrls, renderer: THREE.WebGLRender
       shade(target, THREE.MathUtils.clamp(distance * 0.95, 55, radius * 1.15));
       frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const scale = 1 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const shares = nodes.map((node, i) => {
+      const shares = sites.map((node, i) => {
         sphere.set(centres[i], node.r);
         if (!frustum.intersectsSphere(sphere)) return { i, share: 0 };
         // A long range counts by its height and by the distance to its nearest part.
-        if (node.e) return { i, share: ((node.h * 0.8) / Math.max(1, reach(i, camera.position))) * scale };
+        if ('e' in node && node.e) return { i, share: ((node.h * 0.8) / Math.max(1, reach(i, camera.position))) * scale };
         return { i, share: (node.r / Math.max(1, camera.position.distanceTo(centres[i]) - node.r * 0.5)) * scale };
       }).filter((item) => item.share > 0.3).sort((a, b) => b.share - a.share);
-      const wanted = (['hall', 'range'] as const).flatMap((group) => shares.filter(({ i }) => kind(i) === group).slice(0, limit[group]));
+      const wanted = (['hall', 'range', 'home'] as const).flatMap((group) => shares.filter(({ i }) => kind(i) === group).slice(0, limit[group]));
       clock++;
       for (const { i } of wanted) {
         used.set(i, clock);
-        if (!near.has(i) && !pending.has(i) && header.near?.[nodes[i].id]) void detail(i);
+        if (!near.has(i) && !pending.has(i) && header.near?.[sites[i].id]) void detail(i);
       }
     },
     uniforms: surface.uniforms, waters: gatherWaters(wetPoints()),
     expose(k) {
       vault.visible = k >= 0;
       surface.uniforms.uRef.value = k >= 0 ? 1 : 0;
+      surface.uniforms.uShot.value = Math.max(k, -1) + 1;
       foliage.expose(k);
       if (k < 0) { aim(sun, direction, span, centre); renderer.shadowMap.needsUpdate = true; return; }
       const a = k * 2.399963, r = Math.sqrt((k * 0.618034 + 0.5) % 1), east = new THREE.Vector3(0, 1, 0).cross(direction).normalize(), up = direction.clone().cross(east);

@@ -1,0 +1,21 @@
+{
+ "name": "옥연정사",
+ "zones": [[[-336, 90], [-278, 90], [-278, 124], [-336, 124]]],
+ "halls": {
+  "extra/89402711": {"bays": [4, 2], "turn": 195, "front": "OODD", "back": "W", "side": "W", "name": "옥연정사 살림채", "roof": "pal", "core": "D", "steps": 0, "base": 0.7, "col": 2.6, "paint": "plain", "bare": true, "wood": "old", "foot": "fieldstone"},
+  "extra/89402712": {"bays": [3, 1], "turn": -85, "front": "DDO", "back": "W", "side": "W", "name": "옥연정사 별당채", "roof": "pal", "steps": 0, "base": 0.9, "col": 2.7, "paint": "plain", "bare": true, "wood": "old", "foot": "fieldstone"},
+  "extra/89402713": {"bays": [4, 2], "turn": -85, "front": "DOOD", "back": "W", "side": "W", "name": "옥연정사 사랑채", "roof": "pal", "core": "D", "steps": 0, "base": 0.9, "col": 2.7, "paint": "plain", "bare": true, "wood": "old", "foot": "fieldstone"},
+  "extra/89402714": {"bays": [6, 1], "turn": -35, "front": "WWBWWW", "back": "WWBWWW", "side": "W", "name": "옥연정사 대문간채", "roof": "mat", "steps": 0, "base": 0.4, "col": 2.4, "paint": "plain", "bare": true, "wood": "old", "foot": "fieldstone"}
+ },
+ "extra": [{"id": "extra/89402711", "rect": [-300.5, 107.5, 10.6, 5.2, -75]}, {"id": "extra/89402712", "rect": [-312.5, 112.0, 8.4, 4.6, 5]}, {"id": "extra/89402713", "rect": [-324.5, 105.0, 11.0, 5.6, 5]}, {"id": "extra/89402714", "rect": [-289.5, 101.0, 14.6, 3.6, 55]}],
+ "level": [[-306, 107, 22]],
+ "walls": [{"line": [[-283, 96], [-281, 117], [-333, 121], [-333, 97], [-320, 95]], "h": 1.5}],
+ "origin": {"lat": 36.5425, "lon": 128.5215},
+ "style": "minga",
+ "soil": true,
+ "face": -90,
+ "mud": true,
+ "homes": true,
+ "tie": true,
+ "shut": true
+}

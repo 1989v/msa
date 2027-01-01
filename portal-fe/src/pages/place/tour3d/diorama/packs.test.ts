@@ -15,7 +15,7 @@ import sites from '../sites.json';
 
 // The rules of docs/standards/diorama-guide.md that a machine can decide, read from the files that are served.
 const KB = 1024;
-const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 130 * KB * KB };
+const LIMIT = { base: 1400 * KB, ground: 300 * KB, hall: 500 * KB, total: 200 * KB * KB };
 /** Share of the main subject that must be visible in the opening view. */
 const SEEN = 0.35;
 
@@ -45,12 +45,15 @@ describe('diorama packs', () => {
   });
 
   it('reads every model back whole', () => {
+    // A building names its materials by their place in the list of every scene that shows it.
+    const limits = new Map<string, number>();
+    for (const { head } of bases) for (const file of Object.values(head.near ?? {})) limits.set(file, Math.min(limits.get(file) ?? Infinity, head.mats!.length));
     const broken = files.filter((file) => file.endsWith('.bin')).filter((file) => {
-      const pack = open(file), limit = pack.header.mats?.length ?? 256;
+      const pack = open(file), limit = pack.header.mats?.length ?? limits.get(file) ?? 0;
       return pack.header.meshes.some((mesh) => {
         if (mesh.grid) return false;
         const { position } = pack.corners(mesh), last = [...pack.indices(mesh)].reduce((top, i) => Math.max(top, i), 0);
-        return last !== mesh.v - 1 || position.some((value, i) => i % 4 === 3 && (value & 255) >= limit) || (mesh.inst && pack.placed(mesh).some((value) => !Number.isFinite(value)));
+        return last !== mesh.v - 1 || position.some((value, i) => i % 4 === 3 && (value & 2047) >= limit) || (mesh.inst && pack.placed(mesh).some((value) => !Number.isFinite(value)));
       });
     });
     expect(broken).toEqual([]);

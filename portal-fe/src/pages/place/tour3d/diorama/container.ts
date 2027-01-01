@@ -41,16 +41,26 @@ export interface PackHeader {
   /** Opening camera, east/north/up: eye then target. */
   view?: [number, number, number, number, number, number];
   near?: Record<string, string>;
+  /** Village houses joined in the mesh `halls`: the model each one shares nearby, by its place in `runs`, -1 for none. */
+  homes?: { types: string[]; of: number[] };
   ground?: string;
   /** The open water here is sea rather than a pond or a river. */
   sea?: boolean;
+  /** Dark blue sea: height of its surface, and up to four shallow places as x, y, radius and how clearly the bed shows through, 0-1. */
+  deep?: { z: number; shoals: [number, number, number, number][] };
+  /** The open ground between the houses is concrete, as in a village of steps and alleys. */
+  town?: boolean;
+  /** The grass is left to grow in tufts, as on a windy hill by the sea. */
+  meadow?: boolean;
+  /** The turf is mown lawn: it varies less from place to place than a meadow. */
+  mown?: boolean;
   /** Ground height in decimetres, columns west to east, each south to north. */
   relief?: { n: number; z: Int16Array };
   /** Lengths of the drawing records of ordinary buildings and of walls, see drawn.ts. */
   city?: number;
   walls?: number;
 }
-/** position: x, y, z and material + random * 256. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
+/** position: x, y, z and the material in the low 11 bits with a random number above it. normal: octahedral x, y (128 is zero), baked sky and bounce light. */
 export interface Corners { position: Uint16Array; normal: Uint8Array; uv: Int16Array }
 /** Per copy: position x, y, z; scale x, y, z; quaternion x, y, z, w. */
 export type Placed = Float32Array;

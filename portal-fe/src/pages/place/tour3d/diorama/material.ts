@@ -73,11 +73,11 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
   table.needsUpdate = true;
   const { width, height } = textures.sky;
   const sky = new THREE.DataTexture(new Uint8Array(pixels(textures.sky, 0, 0, width, height)), width, height);
-  Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
+  Object.assign(sky, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
   const uniforms: SurfaceUniforms = {
-    uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uSea: { value: 0 },
+    uEV: { value: 1.5 }, uTab: { value: table }, uTex: { value: memberArray }, uPav: { value: pavingArray }, uNz: { value: noise }, uGa: { value: groundA }, uGb: { value: groundB }, uGc: { value: region }, uR: { value: radius }, uSeason: { value: 1 }, uNight: { value: 0 }, uRef: { value: 0 }, uTown: { value: 0 }, uMeadow: { value: 0 }, uMown: { value: 0 }, uSea: { value: 0 }, uDeep: { value: -1e9 }, uShoal: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
     uCut: { value: -1e9 }, uMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirL: { value: -1e9 },
-    uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky },
+    uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSkyMap: { value: sky }, uShot: { value: 0 },
   };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, metalness: 0, roughness: 0.8 });
   material.onBeforeCompile = (shader) => {
@@ -88,7 +88,7 @@ export function createSurface(textures: SurfaceTextures, mats: string[], radius:
       .replace('#include <begin_vertex>', SURFACE_GLSL.vertexBody);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_GLSL.fragmentHead}`)
-      .replace('#include <map_fragment>', 'gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10||int(vA.w+.5)==33?1.:-1.); diffuseColor.rgb=dColor(gN);')
+      .replace('#include <map_fragment>', 'gN=normalize(vNw)*(gl_FrontFacing||int(vA.w+.5)==10||int(vA.w+.5)==33||int(vA.w+.5)==36?1.:-1.); diffuseColor.rgb=dColor(gN);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
       .replace('#include <normal_fragment_maps>', SURFACE_GLSL.normal)
       .replace('#include <lights_fragment_begin>', `${LIGHTS}\n${SURFACE_GLSL.light}`)

@@ -1,6 +1,22 @@
 {
  "main": "양진당",
+ "still": true,
+ "view": [
+  -437,
+  -441,
+  25,
+  -419,
+  -385,
+  14
+ ],
  "infill": false,
  "dirt": true,
- "low": true
+ "low": true,
+ "towers": false,
+ "pine": 0.78,
+ "skip": [
+  "way/856353443",
+  "way/790651325",
+  "way/1368603707"
+ ]
 }

@@ -1,0 +1,20 @@
+{
+ "name": "교촌마을",
+ "origin": {"lat": 35.8293, "lon": 129.2181},
+ "zones": [[[-272, 22], [-262, 150], [-236, 186], [-226, 214], [-150, 226], [-134, 219], [-114.5, 156], [-90, 163.5], [-62.5, 176.5], [-34, 190], [-20, 186], [-22, 64], [-52, 62], [-60, 44], [-150, 40]], [[-460, 60], [-462, 170], [-420, 235], [-378, 230], [-262, 150], [-272, 22], [-380, -6], [-374, 24]]],
+ "style": "minga",
+ "soil": true,
+ "face": -73,
+ "works": [
+  {"id": "gyc-steps", "name": "징검다리", "make": "stepstones", "at": [0, 0], "turn": -90, "z": -5.2, "clear": false, "args": {"path": [[-153.5, 33], [-154, 20], [-154.8, -22], [-155, -31]]}},
+  {"id": "wj-bank", "name": "월정교 남쪽 물가 석축", "make": "bankside", "at": [0, 0], "turn": -90, "z": -5.6, "clear": false, "args": {"path": [[-16, -30.5], [-40, -33.5], [-62, -29.5]], "n": 8, "rise": 0.6}}
+ ],
+ "homes": true,
+ "tie": 26,
+ "village": {"max": 460, "share": 1, "thatch": 0},
+ "halls": {
+  "way/1483493690": {"name": "최부자댁 안채", "base": 0.7, "bare": true, "paint": "plain", "wood": "old", "foot": "fieldstone"},
+  "way/1483493691": {"name": "최부자댁 대문채", "bays": [7, 2], "turn": -70, "roof": "mat", "steps": 0, "front": "WWWGWWW", "back": "WDWGWDW", "side": "W", "base": 0.35, "col": 2.5, "bare": true, "paint": "plain", "wood": "old", "foot": "fieldstone"},
+  "way/1483493693": {"name": "최부자댁 사랑채", "bays": [3, 2], "turn": -70, "roof": "pal", "steps": 0, "front": "OOD", "back": "W", "side": "W", "core": "D", "base": 0.9, "col": 2.6, "bare": true, "paint": "plain", "wood": "old", "foot": "fieldstone"}
+ }
+}

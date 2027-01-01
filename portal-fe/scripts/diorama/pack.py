@@ -1,10 +1,12 @@
-"""site.pkl / near/*.pkl -> welded, quantised buffers for pack.mjs. Vertex 16 B: position u16x3, material u8, random u8, octahedral normal i8x2, sky u8, bounce u8, uv i16x2"""
+"""site.pkl / near/*.pkl -> welded, quantised buffers for pack.mjs. Vertex 16 B: position u16x3, material id in 11 bits, random in the 5 above them, octahedral normal i8x2, sky u8, bounce u8, uv i16x2"""
 import pickle, json, sys, os, glob, numpy as np
 from scipy.spatial.transform import Rotation as Ro
 from parts import MATS
-WORK=os.environ.get('DIORAMA_WORK','work'); TX=json.load(open(f'{WORK}/tex.json'))['tex']
+WORK=os.environ.get('DIORAMA_WORK','work'); TX=json.load(open(f'{WORK}/tex.json'))['tex']; TX.setdefault('willow',TX['leaf']); TX.setdefault('jadeleaf',TX['door_leaf']); TX.setdefault('jadetrans',TX['door_trans'])
 REP=dict(raf=(1/3.2,1/.72,1),buy=(1/1.4,1/.52,1),brband=(.25,1,0),wingband=(.25,1,0))
-SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC.update(tileb=SC['tile'],tilecb=SC['tilec'],roofpatb=SC['roofpat']); PICTURED={'tree0','tree1','tree2','tree3'}; METRIC={'ashlar','fieldstone','brickwall','plank','ridgetile','granite','brickred','thatch','reed','sagoe','pinkwall','bloomr','bloomp','bloomv','bloomy','bloomw','blossom'}
+SC=dict(tile=(128,512),tilec=(128,512),roofpat=(128,64),soffitpat=(128,512)); SC.update(tileb=SC['tile'],tilecb=SC['tilec'],roofpatb=SC['roofpat'],darktile=SC['roofpat'],tilej=SC['tile'],tilecj=SC['tilec'],roofpatj=SC['roofpat'],tilet=SC['tile'],tilect=SC['tilec'],roofpatt=SC['roofpat']); PICTURED={'tree0','tree1','tree2','tree3'}; METRIC={'tanstone','wetpave','studplaster','ashlar','fieldstone','brickwall','plank','ridgetile','granite','brickred','brownbrick','greybrick','rosebrick','ashbrick','churchbrick','paletile','mosaic','thatch','reed','sagoe','pinkwall','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','oldbark','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','fern','petal','lotuspad','claytile','ocherbrick','blockpaver','redpaver','sprig','bogwood','stepgrate','greypaver','oldgranite','ledger','glazetile','halltile'}
+METRIC|={'plazastone','darkgranite','domeglass','whiteglass','palmblade','redblade','falls','spray','colonnade','mossrock','turftuff','tuffbed','lavastone','whitesett','tansett','redpave','charbrick','redwoodbark','flakebark','litter','seongdol','jeondol','yeojang'}
+METRIC|={'ribbons','netting','paveblock','whitenet','moor','brake','blackpine','tideconcrete','aquaglass','greenglass','smokeglass','surffroth'}
 class Pack:
     def __init__(s): s.b=[]; s.off=0; s.H=dict(v=3,meshes=[]); s.tris=0; s.inst=0
     def put(s,a,st=None): b=a.tobytes(); pad=(-len(b))%4; s.b.append(b+b'\0'*pad); o=s.off; s.off+=len(b)+pad; return dict(o=o,n=int(a.shape[0]),s=int(st or a.itemsize*(a.shape[1] if a.ndim>1 else 1)))
@@ -24,7 +26,7 @@ class Pack:
             elif nm.startswith('facade'): U[w]=x*64
         U3=U.reshape(-1,3,2); q=per[::3]; U3[q]-=(np.floor(U3.min(1)/512)*512)[q][:,None]; U=np.clip(np.round(U3.reshape(-1,2)),-32768,32767).astype(np.int16)
         a=n/np.maximum(np.abs(n).sum(1),1e-9)[:,None]; o=np.where(a[:,2:3]<0,(1-np.abs(a[:,1::-1]))*np.where(a[:,:2]>=0,1,-1),a[:,:2]); g=lambda x:np.clip(np.round(x*63.75)*4,0,255)
-        V=np.zeros(len(p),dtype=[('p','<u2',3),('m','u1'),('r','u1'),('n','i1',2),('a','u1'),('b','u1'),('u','<i2',2)]); V['p']=np.round((p-lo)/k*65535); V['m']=m; V['r']=np.clip(np.round(L['r']*31)*8,0,255); V['n']=np.clip(np.round(o*127),-127,127); V['a']=g(L['vs']); V['b']=g(L['vg']); V['u']=U; return V
+        V=np.zeros(len(p),dtype=[('p','<u2',3),('m','u1'),('r','u1'),('n','i1',2),('a','u1'),('b','u1'),('u','<i2',2)]); V['p']=np.round((p-lo)/k*65535); m=np.asarray(m).astype(int); V['m']=m&255; V['r']=np.clip(np.round(L['r']*31),0,31).astype(int)*8|m>>8; V['n']=np.clip(np.round(o*127),-127,127); V['a']=g(L['vs']); V['b']=g(L['vg']); V['u']=U; return V
     def weld(s,V): w,iv=np.unique(V,return_inverse=True); ix=iv.ravel().astype(np.uint32).reshape(-1,3); return w,ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])]
     def scale(s,e): return 65.535*2 if 20<e<130 else float(max(e*1.0001,1e-4))   # 2 mm steps for a building, finer for a single member
     def mesh(s,name,L,T=None,node=None):
@@ -56,8 +58,9 @@ class Pack:
     def save(s,path): open(path+'.bin','wb').write(b''.join(s.b)); json.dump(s.H,open(path+'.json','w'),ensure_ascii=False)
 def site(sid):
     d=f'{WORK}/{sid}'; D=pickle.load(open(f'{d}/site.pkl','rb')); B=Pack(); B.add(D['o']); B.rows('city',D['city']); B.rows('walls',D['walls'])
-    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max((L['p'][:,2].max() for L in n['far']['mesh'].values()),default=4)),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
+    B.H.update(id=sid,mats=MATS,R=D['R'],relief=D['relief'],**({'sea':True} if D.get('sea') else {}),**({'mown':True} if D['spec'].get('mown') else {}),**({'town':True} if (D['spec'].get('hillside') or {}).get('gable') is None and D['spec'].get('hillside') else {}),**({'meadow':True} if D['spec'].get('meadow') else {}),**({k_:D['spec'][k_] for k_ in('deep','hour') if D['spec'].get(k_)}),nodes=[dict(id=n['id'],name=n['name'],c=[round(float(x),2) for x in n['c']],a=round(n['a'],5),r=round(n['r'],1),v=n['v'],**({'e':n['plain']} if n.get('plain') else {}),h=round(float(max((L['p'][:,2].max() for L in n['far']['mesh'].values()),default=4)),1),parts=[[k,*[round(float(x),2) for x in (*p,*q)]] for k,p,q in n['parts']]) for n in D['nodes']],bare=[n['id'] for n in D['nodes'] if not n['near']],view=[round(float(x),1) for x in D['view']],seen=round(float(D['seen']),2))
     for i,n in enumerate(D['nodes']): B.add(n['far'],i)
+    if D['o'].get('homes'): K=sorted(set(D['o']['homes'].values())); B.H['homes']=dict(types=K,of=[K.index(D['o']['homes'][i]) if i in D['o']['homes'] else -1 for i in range(len(D['o']['batch']))])
     B.save(f'{d}/base'); print(sid,'base tris',B.tris,'inst',B.inst)
 def near(ids=None):
     for f in sorted(glob.glob(f'{WORK}/near/*.pkl')):
