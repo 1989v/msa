@@ -71,7 +71,7 @@ def vault(g,fine,a,b,w=7.,h=8.4,rise=2.3,bays='vvvv',post=7.2,eave=(1.1,1.1),leg
         if not l: continue
         m=max(1,int(round(L/post)))
         for i in range(m+1):
-            c=G(L*(i+.5*(m>1)*0)/m)+o; c=c+u*(.25 if i==0 else -.25 if i==m else 0); lathe(g,[(.17,-.2),(.17,h-.3)],10 if fine else 6,I['ivorypaint'],c=c,cap=False,rnd=.4)
+            c=G(L*i/m)+o; c=c+u*(.25 if i==0 else -.25 if i==m else 0); lathe(g,[(.17,-.2),(.17,h-.3)],10 if fine else 6,I['ivorypaint'],c=c,cap=False,rnd=.4)
             if not fine: continue
             lathe(g,[(.24,0),(.24,.16),(.18,.20)],10,I['postgrey'],c=c,cap=False); z=c+UP*5.4; rod(g,z,z-n*s*1.05+UP*.10,.03,'blackmetal',4); lathe(g,[(.05,-.02),(.24,-.16),(.22,-.30),(.0,-.38)],8,I['ledline'],c=z-n*s*1.05,cap=False)
             if r.random()<boards: W=frame(c-n*s*.62+UP*(4.1+r.uniform(0,.5)),n,u*-1.,UP); k=np.random.default_rng(r.integers(1<<30)); e_=int(k.integers(1<<30)); hh=float(k.uniform(1.3,2.3)); [board(g,W@T(rz=q),0,0,.72,hh,np.random.default_rng(e_),True,up=True,deep=.08) for q in(0,np.pi)]
@@ -109,13 +109,13 @@ def sidecanopy(rows,lamps=True):
         S=H.Scene(); g=S.g('b')
         for a,b,D,B,h in rows:
             a,b=A_(a),A_(b); L=float(np.hypot(*(b-a)[:2])); m=max(1,int(round(L/5.))); u=(b-a)/L; o=A_([u[1],-u[0],0]); rz=lambda v:h+.35+1.75*np.sin(min(1.,abs(v))*np.pi*.62); nv=7 if fine else 5; nt=5 if fine else 3
-            rib=lambda c,s,R,k:[c+o*s*R*v+UP*(rz(v)*(1 if s>0 else 1)-(0 if s>0 else .35*v)) for v in np.linspace(0,1,k)]
+            rib=lambda c,s,R,k:[c+o*s*R*v+UP*(rz(v)-(0 if s>0 else .35*v)) for v in np.linspace(0,1,k)]
             for i in range(m+1):
                 c=a+(b-a)*i/m
                 for s,R in((1,D),(-1,B)):
                     if not R: continue
                     Q=rib(c,s,R,9 if fine else 5); [beam(g,p,q,.10,.22 if fine else .24,'postgrey') for p,q in zip(Q[:-1],Q[1:])]
-                    if fine and s>0: [lathe(g,[(.055,-.056),(.055,.056)],6,I['cleanwhite'],c=(0,0,0)) for _ in()]; rod(g,Q[-1],Q[-1]-[0,0,.35],.01,'blackmetal',3); lathe(g,[(.13,-.98),(.16,-.94),(.16,-.42),(.13,-.38)],6,I['postred' if i%2 else 'rosepaint'],c=Q[-1])
+                    if fine and s>0: rod(g,Q[-1],Q[-1]-[0,0,.35],.01,'blackmetal',3); lathe(g,[(.13,-.98),(.16,-.94),(.16,-.42),(.13,-.38)],6,I['postred' if i%2 else 'rosepaint'],c=Q[-1])
                 if i%2==0 or m<3:
                     lathe(g,[(.14,-.2),(.13,h)],10 if fine else 6,I['postgrey'],c=c,cap=False)
                     if fine: rod(g,c+UP*(h-1.5),rib(c,1,D,9)[4],.05,'postgrey',5); z=c+UP*(h-1.7); rod(g,z,z+o*.7+UP*.15,.03,'blackmetal',4); lathe(g,[(.05,.10),(.24,-.04),(.24,-.16),(.0,-.30)],10,I['ledline'],c=z+o*.7,cap=False); W=frame(z+o*.55-UP*.75,u*-1,o*-1,UP); lathe_=M(); lathe(lathe_,[(.0,0),(.42,0),(.42,.06),(.0,.06)],12,I['cleanwhite']); g.merge(lathe_,W@T(rx=np.pi/2)); bx(g,(0,-.075,.0),(.5,.02,.10),'navy',W); bx(g,(0,-.075,-.2),(.4,.02,.10),'postgreen',W)
@@ -232,7 +232,7 @@ def stall(k,v,fine):
         [bx(m,(-.95+.42*i,.72,.25+.5*j),(.40,.40,.24),'ochrepanel' if (i+j)%3 else 'cleanwhite',rnd=r.random()) for i in range(5 if fine else 3) for j in range(2)]
     elif k=='f':
         bx(m,(0,.1,.44),(2.3,.80,.80),'zincsteel'); bx(m,(0,-.32,.46),(2.3,.03,.62),('postred','navy','boomyellow','cleanwhite')[v%4]); bx(m,(0,-.48,.86),(2.34,.42,.05),'zincsteel')
-        for i in range(5 if fine else 2): x=-.95+1.9*i/(4 if fine else 1); q=r.uniform(.15,.21); lathe(m,[(q,0),(q,.24),(q*.9,.25)],12 if fine else 5,I[('zincsteel','sheetgrey','blackmetal')[int(r.integers(3))]],c=(x,.24,.84)); lathe(m,[(q*.88,.215),(0,.225)],12 if fine else 5,I[('ringorange','postred','honeypanel','cleanwhite','discream')[int(r.integers(5))]],c=(x,.24,.84),cap=False)
+        for i in range(5 if fine else 2): x=-.95+1.9*i/(4 if fine else 1); q=r.uniform(.12,.17); lathe(m,[(q,0),(q,.24),(q*.9,.25)],12 if fine else 5,I[('zincsteel','sheetgrey','blackmetal')[int(r.integers(3))]],c=(x,.24,.84)); lathe(m,[(q*.88,.215),(0,.225)],12 if fine else 5,I[('ringorange','postred','honeypanel','cleanwhite','discream')[int(r.integers(5))]],c=(x,.24,.84),cap=False)
         if fine: [lathe(m,[(.05,0),(.09,.07),(.08,.07),(0,.05)],7,I['cleanwhite'],c=(x,-.48+r.uniform(-.06,.06),.885),cap=False) for x in np.linspace(-1,1,6)]; [board(m,T((.5,.45,1.72),rz=q),0,0,.64,.40,np.random.default_rng(v*5+2),True,deep=.02,trade=4) for q in(0,np.pi)]; R((.5,.47,.8),(.5,.47,1.95))
         for i in range(4): x=-.9+.6*i; c=('postred','blue','postred','cleanwhite')[(i+v)%4]; lathe(m,[(.17,0),(.13,.40),(.15,.42),(0,.43)],10 if fine else 4,I[c],c=(x,-1.02+.05*(i%2),0),cap=False)
         if v%2: bx(m,(0,-1.45,.38),(2.0,.50,.05),'cleanwhite'); [R((x,-1.45,0),(x,-1.45,.38)) for x in(-.8,.8)]
@@ -250,7 +250,7 @@ def stall(k,v,fine):
             for i in range(9 if fine else 4): n=9 if fine else 4; c=('postred','maroon','postred','honeypanel','discream','brownsteel')[int(r.integers(6))]; q=.09 if fine else .2; h=r.uniform(.22,.34); z=.445+.24*j; x=-1.05+2.1*(i+.5)/n; lathe(m,[(q,0),(q,h*.8),(q*.6,h*.9)],7 if fine else 4,I[c],c=(x,-.35+.34*j,z),cap=False); lathe(m,[(q*.66,h*.88),(q*.66,h),(0,h)],7 if fine else 4,I[('yellow','cleanwhite','postred')[int(r.integers(3))]],c=(x,-.35+.34*j,z),cap=False)
     else:
         P=[(-1.2,-.62,0),(1.2,-.62,0),(1.2,.62,0),(-1.2,.62,0)]; U=[(-1.05,-.5,.95),(.2,-.52,1.15),(1.06,-.46,.9),(1.05,.5,1.05),(-.3,.5,1.25),(-1.06,.5,1.0)]; c='greendk' if v%2 else 'camopaint'
-        m.add(A_(P+U+[(0,0,1.28)]),[[0,1,6],[0,6,5],[0,5,4],[6,1,2],[6,2,7]] and [[0,1,5],[0,5,4],[1,6,5],[1,2,6],[2,7,6],[2,3,8],[2,8,7],[3,9,8],[3,0,9],[0,4,9],[4,5,10],[5,6,10],[6,7,10],[7,8,10],[8,9,10],[9,4,10]],None,I[c],.5)
+        m.add(A_(P+U+[(0,0,1.28)]),[[0,1,5],[0,5,4],[1,6,5],[1,2,6],[2,7,6],[2,3,8],[2,8,7],[3,9,8],[3,0,9],[0,4,9],[4,5,10],[5,6,10],[6,7,10],[7,8,10],[8,9,10],[9,4,10]],None,I[c],.5)
         if fine: [rod(m,(-1.21,y,z),(1.21,y,z+.05),.012,'cleanwhite',3) for y,z in((-.60,.5),(.60,.5))]; bx(m,(.5,-.9,.20),(.5,.4,.36),'ochrepanel'); lathe(m,[(.18,0),(.14,.4),(0,.42)],7,I['blue'],c=(-.6,-.95,0),cap=False)
     return m
 def cart(kind,fine):
@@ -344,7 +344,7 @@ def newblock(w=114.6,d=41.5,h=23.,roof=None):
             if i==2: [strip_glass(g,W,L*u,L*v,10.9,h-1.9,fine) for u,v in((.10,.34),(.40,.60),(.66,.90))]
         W=wall_(q[0],q[1]); x_=lambda x:x+X; strip_glass(g,W,x_(TX1+.1),x_(TX1+13.2),10.9,h-1.7,fine); strip_glass(g,W,x_(TX0-28.5),x_(TX0-.1),10.9,h-1.7,fine); strip_glass(g,W,x_(30.),x_(49.),10.9,h-1.7,fine); pane(g,W,x_(TX0-31.),x_(TX0-28.5),10.7,h-1.7,'terracotta',y=-.06)
         # the red tower: two flanks beside a stepped opening with the folded glass in it
-        cx=(TX0+TX1)/2; y=-TY; s_=[(-3.1,6.2,19.6),(-2.3,19.6,21.4),(-.2,21.4,22.9)]; e_=3.1; V=W@T((X,0,0))
+        cx=(TX0+TX1)/2; y=-TY; e_=3.1; V=W@T((X,0,0))
         fl=lambda x0,x1,z0,z1:(pane(g,V,x0,x1,z0,z1,'terracotta',y=y))
         fl(TX0,cx-3.1,5.9,TH); fl(cx+e_,TX1,5.9,TH); fl(cx-3.1,cx-2.3,19.6,TH); fl(cx-2.3,cx-.2,21.4,TH); fl(cx-.2,cx+1.4,22.9,TH); fl(cx+1.4,cx+e_,21.4,TH)
         for x,s in((TX0,1),(TX1,-1)): P=[(x,0,5.9),(x,y,5.9),(x,y,TH),(x,0,TH)]; quad(g,put_(V,P[::s]),'terracotta'); P=[(x,4.5,h-1.6),(x,0,h-1.6),(x,0,TH),(x,4.5,TH)]; quad(g,put_(V,P[::s]),'terracotta')
@@ -393,14 +393,14 @@ def parkdeck(w=70.,d=36.5,n=5,fh=3.05,stairs=((-27.,-1.,15.,11.5),(24.,-1.,16.,1
     """parking block: open floors behind low walls, a green deck on top with painted places, two dark blocks with the stairs and lifts"""
     out=[]; X,Y=w/2,d/2; q=[(-X,-Y),(X,-Y),(X,Y),(-X,Y)]; top=n*fh+1.2
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); inn=[(x*(1-2.4/w*1.),y*(1-2.4/d)) for x,y in q]; body(g,inn,0,top-.3,'blackstone',None)
+        S=H.Scene(); g=S.g('b'); inn=[(x*(1-2.4/w),y*(1-2.4/d)) for x,y in q]; body(g,inn,0,top-.3,'blackstone',None)
         for i,(a,b) in enumerate(zip(q,q[1:]+q[:1])):
             W=wall_(a,b); L=float(np.hypot(b[0]-a[0],b[1]-a[1])); m=int(round(L/7.))
             for k in range(1,n+1): z=1.2+k*fh; bx(g,(L/2,.12,z+(.15 if k<n else .2)),(L,.24,1.35 if k<n else 1.5),'wallpale',W); bx(g,(L/2,.65,z-.55),(L-.2,1.1,.22),'concrete',W); fine and bx(g,(L/2,-.02,z+.15),(L,.06,.10),'jadepaint' if k%2 else 'zincwhite',W)
             [bx(g,(min(max(L*k/m,.3),L-.3),.10,top/2),(.6,.5,top),'wallpale',W) for k in range(m+1)]; front(g,W,L,3.3,fine,np.random.default_rng(i+40),awn=.5)
         lid(g,[(x*.985,y*.985) for x,y in q],top-.25,'roofpaint',rnd=.4); z=top-.22
         for y,a in bays:
-            m=int((w-3)/2.5); [bx(g,(-w/2+1.5+2.5*i,y,z),(.10,4.8,.02),'cleanwhite') for i in range(m+1)]; bx(g,(0,y+(2.4 if a<0 else -2.4)*-1,z),(w-3,.10,.02),'cleanwhite')
+            m=int((w-3)/2.5); [bx(g,(-w/2+1.5+2.5*i,y,z),(.10,4.8,.02),'cleanwhite') for i in range(m+1)]; bx(g,(0,y+(-2.4 if a<0 else 2.4),z),(w-3,.10,.02),'cleanwhite')
         for x,y,ww,dd in stairs: b=[(x-ww/2,y-dd/2),(x+ww/2,y-dd/2),(x+ww/2,y+dd/2),(x-ww/2,y+dd/2)]; body(g,b,top-.3,top+4.6,'postgrey','postgrey',rnd=.3); parapet(g,b,top+4.6,.5,'postgrey'); windows(g,wall_(b[0],b[1],top),ww,0,4.,1,fine,np.random.default_rng(5)); bx(g,(x-ww*.2,y+1,top+5.6),(ww*.35,dd*.4,2.),'postgrey'); [bx(g,(x+ww*.25,y+(k-.5)*3,top+5.1),(1.6,1.2,1.),'sheetgrey') for k in(0,1)]
         from seabridge import CARS,car
         r=np.random.default_rng(6); A={}
@@ -412,7 +412,7 @@ def parkdeck(w=70.,d=36.5,n=5,fh=3.05,stairs=((-27.,-1.,15.,11.5),(24.,-1.,16.,1
                 A.setdefault(CARS[int(r.choice(4,p=[.44,.27,.24,.05]))][0],[]).append(T((x,y,z+.02),rz=np.radians(a)))
         [S.put(k,v) for k,v in A.items()]
         # the stage at the corner: a red back wall under a blue awning
-        x0=X+.4; W=T((X-5.,-Y-1.9,0)); bx(g,(0,.85,3.9),(9.2,1.9,6.2),'sheetgrey',W); bx(g,(0,-1.6,.45),(9.,3.2,.9),'blackmetal',W); pane(g,W,-4.5,4.5,.9,4.6,'postred',y=-.12); pane(g,W,-4.5,4.5,4.6,6.4,'postgreen',y=-.10); word(g,W,'WELCOME TO',-1.2,3.3,.42,'cleanwhite',deep=.05,y=-.13); word(g,W,'SEOMUN MARKET',0,2.55,.50,'cleanwhite',deep=.05,y=-.13)
+        x0=X+.4; W=T((X-4.78,-Y-1.9,0)); bx(g,(0,.85,3.9),(9.5,1.9,6.2),'sheetgrey',W); bx(g,(0,-1.6,.45),(9.,3.2,.9),'blackmetal',W); pane(g,W,-4.5,4.5,.9,4.6,'postred',y=-.12); pane(g,W,-4.5,4.5,4.6,6.4,'postgreen',y=-.10); word(g,W,'WELCOME TO',-1.2,3.3,.42,'cleanwhite',deep=.05,y=-.13); word(g,W,'SEOMUN MARKET',0,2.55,.50,'cleanwhite',deep=.05,y=-.13)
         U=A_([[put_(W,(x,-.1-3.6*t,6.9-.9*t*t)) for t in np.linspace(0,1,4)] for x in(-4.9,4.9)]); grid(g,U,I['tarpblue'],smooth=True,rnd=.5,flip=True); grid(g,U-[0,0,.1],I['tarpblue'],smooth=True,rnd=.5); pane(g,W,-4.9,4.9,6.9,9.6,'yellow',y=-.12); [bx(g,(-3.4+1.5*i,-.16,8.2),(1.1,.06,1.8),c,W) for i,c in enumerate(('rosepaint','ringorange','skypaint','postred','purple'))]
         fine and [lathe(g,[(.02,.16),(.09,0),(0,.01)],6,I['ledline'],c=put_(W,(x,-3.5,5.9)),cap=False) for x in np.linspace(-4.4,4.4,10)]
         out.append(S)
