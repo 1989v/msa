@@ -568,3 +568,8 @@ def ferns(S,rel,zones,seed=12):
         p=p[[cv2.pointPolygonTest(q.astype(np.float32).reshape(-1,1,2),(float(x),float(y)),False)>0 for x,y in p]][:n]; P_+=[(x,y,size*s) for (x,y),s in zip(p,r.uniform(.65,1.25,len(p)))]
     for v in range(K): S.put(f'fern{v}',[T((x,y,float(rel.at(x,y))+.05),rz=r.random()*6.28,s=s) for x,y,s in P_[v::K]])
     print('ferns',len(P_))
+def under_bridges(cover,lines):
+    """the land cover map shows a wide road bridge as built ground and cuts the river in two: [x0, y0, x1, y1, width] of water to put back under each"""
+    f=cover.n/(2*FAR); ax=(np.arange(cover.n)+.5)/f-FAR; E,N=np.meshgrid(ax,ax,indexing='ij'); w=np.zeros(E.shape,bool)
+    for a,b,c,d,r in lines: u=np.array([c-a,d-b],float); t=np.clip(((E-a)*u[0]+(N-b)*u[1])/(u@u),0,1); w|=np.hypot(E-a-t*u[0],N-b-t*u[1])<r
+    cover.c=np.where(w,80,cover.c); cover.p['water']=gaussian_filter((cover.c==80).astype(np.float32),1.1); cover.p['built']=gaussian_filter((cover.c==50).astype(np.float32),1.1)
