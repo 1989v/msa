@@ -104,7 +104,7 @@ def _east(S,g,lite):
     # lift
     x0,x1,y0,y1,top=26.9,30.3,-1.15,1.95,19.5
     for p,q in(((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))):
-        W,L=side(p,q); quad(g,W,(0,0,GROUND-1),(L,0,GROUND-1),(L,0,top),(0,0,top),'stormglass',.5); box(g,(0,0,(GROUND-1+top)/2),(.22,.22,top-GROUND+1),0,I[PALE],T=W,rnd=.5)
+        W,L=side(p,q); quad(g,W,(0,0,GROUND-1),(L,0,GROUND-1),(L,0,top),(0,0,top),'duskglass',.5); box(g,(0,0,(GROUND-1+top)/2),(.22,.22,top-GROUND+1),0,I[PALE],T=W,rnd=.5)
         for i,z in enumerate(np.arange(GROUND,top+.1,1.96)):
             bar(g,W[:3,:3]@[0,-.05,z]+W[:3,3],W[:3,:3]@[L,-.05,z]+W[:3,3],.11,'sheetgrey',4)
             if not lite and z+1.9<top: m_=W[:3,:3]@[L/2,-.05,z]+W[:3,3]; [bar(g,m_,W[:3,:3]@[u,-.05,z+1.2]+W[:3,3],.075,PALE,4) for u in(0,L)]

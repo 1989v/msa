@@ -80,10 +80,10 @@ def _yard(S,g,lite):
     # walls of the court, pale copings
     along(g,[(50.5,-18.5),(50.5,-1.)],-8.,YARD+.75,.4,'plazastone',cap='cleanwhite'); along(g,[(30.6,-18.6),(50.5,-18.6),(73.,-18.6)],-9.5,-4.1,.4,'plazastone',cap='cleanwhite')
     # shallow steps running down to the east, a pale line along their middle
-    N=12 if lite else 26; U=np.linspace(30.,69.,N+1); H=[FALL(u) for u in U]
+    N=26; U=np.linspace(30.,69.,N+1); H=[FALL(u) for u in U]
     for i in range(N):
         a,b=U[i],U[i+1]; h=FALL(a); v0,v1=(-28.6,-18.9) if b<47 else (-26.6,-18.9)
-        deck(g,[(a,v0),(b,v0),(b,v1),(a,v1)],h-1.4,h,'blockpaver','plazastone'); lite or quad(g,E4,(b-.42,v0,h+.01),(b,v0,h+.01),(b,v1,h+.01),(b-.42,v1,h+.01),'darkgranite',.5); quad(g,E4,(a,-22.95,h+.016),(b,-22.95,h+.016),(b,-22.65,h+.016),(a,-22.65,h+.016),'palegranite',.5)
+        deck(g,[(a,v0),(b,v0),(b,v1),(a,v1)],h-1.4,h,'blockpaver','plazastone'); quad(g,E4,(b-.42,v0,h+.01),(b,v0,h+.01),(b,v1,h+.01),(b-.42,v1,h+.01),'darkgranite',.5); quad(g,E4,(a,-22.95,h+.016),(b,-22.95,h+.016),(b,-22.65,h+.016),(a,-22.65,h+.016),'palegranite',.5)
     along(g,[(69.,-26.9),(47.,-26.9),(47.,-28.9),(30.,-28.9)],-9.5,-3.9,.35,'plazastone',cap='cleanwhite')
     if not lite: [tube(g,[(x,-22.8,FALL(x)),(x,-22.8,FALL(x)+.95)],.03,'polishsteel',5) for x in np.arange(31.,69.,2.1)]; tube(g,[(30.5,-22.8,FALL(30.5)+.95),(68.5,-22.8,FALL(68.5)+.95)],.03,'polishsteel',5)
     # timber stand over the bank at the head of the steps
@@ -117,7 +117,7 @@ def _relay(lite):
     for sx in(-1,1):
         for sy in(-1,1):       # leaning piers of concrete
             A=np.array([[10.6,1.35],[9.15,.85]]); V=[[(sx*(c+a*w),sy*(c+b*w),z) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))] for (c,w),z in zip(A,(G-1.,4.6))]
-            for i in range(4): j=(i+1)%4; f=[V[0][i],V[0][j],V[1][j],V[1][i]]; quad(g,E4,*(f if sx*sy>0 else f[::-1]),'camopaint',.5)
+            for i in range(4): j=(i+1)%4; f=[V[0][i],V[0][j],V[1][j],V[1][i]]; quad(g,E4,*(f if sx*sy>0 else f[::-1]),'brownbronze',.5)
             g.add(np.array(V[1] if sx*sy>0 else V[1][::-1]),[[0,1,2,3]],None,I['concrete'],.5)
     brace(g,4.6,23.0,9.1,4.95,ORANGE,lite,.52)
     deck(g,[(-5.9,-5.9),(5.9,-5.9),(5.9,5.9),(-5.9,5.9)],22.7,23.1,PALE); deck(g,[(-5.6,-5.6),(5.6,-5.6),(5.6,5.6),(-5.6,5.6)],23.1,23.14,'stepgrate')
@@ -157,15 +157,20 @@ def relay(): return _relay(True),_relay(False),[pt('relaymast',3.,-3.,46.,(.6,-.
 def _mound(lite,seed=1):
     """chimney of dark split blocks laid in pale mortar, with an opening for the fire on one side"""
     R=np.random.default_rng(seed); m=M(); Z=[0,.8,1.7,2.5,3.1,3.4]; Q=[1.36,1.33,1.19,.97,.77,.66]; r=lambda z:float(np.interp(z,Z,Q)); k=12 if lite else 26
-    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.66,3.48),(.40,3.48),(.38,2.9)],k,'tidestone' if lite else 'concrete'); turn(m,[(.40,2.95),(.02,2.95)],10,'dark')
+    turn(m,[(r(z),z) for z in np.linspace(0,3.4,5 if lite else 9)]+[(.66,3.48),(.40,3.48),(.38,2.9)],k,'umberbrick' if lite else 'concrete'); turn(m,[(.40,2.95),(.02,2.95)],10,'dark')
     if lite: return m
     h=3.4/18
     for i in range(18):
         z=h*i; rr=r(z+h/2); n=max(8,int(2*np.pi*rr/.56)); o=R.uniform(0,1)
         for j in range(n):
-            a0=(j+o*.5+.5*(i%2))*2*np.pi/n; mid=np.degrees(a0+np.pi/n)%360
-            if 1.1<z+h/2<2.2 and abs(mid-270)<11+2/rr: continue
-            a=np.array([a0+.045/rr,a0+np.pi/n,a0+2*np.pi/n-.045/rr]); p=R.uniform(.035,.075,3)+[0,.02,0]; P0=[(r(z+.02)*np.cos(t),r(z+.02)*np.sin(t),z+.022) for t in a]; P1=[(r(z+h-.02)*np.cos(t),r(z+h-.02)*np.sin(t),z+h-.022) for t in a]; M0=[((rr+q)*np.cos(t),(rr+q)*np.sin(t),z+h/2+R.normal()*.012) for t,q in zip(a,p)]
+            a0=(j+o*.5+.5*(i%2))*2*np.pi/n; lo,hi=a0+.045/rr,a0+2*np.pi/n-.045/rr
+            if 1.1<z+h/2<2.2:       # the courses stop at the sides of the opening
+                e=.25/rr; c=1.5*np.pi; turn_=2*np.pi*round((c-(lo+hi)/2)/(2*np.pi)); lo,hi=lo+turn_,hi+turn_
+                if lo>c-e and hi<c+e: continue
+                if lo<c-e<hi: hi=c-e
+                elif lo<c+e<hi: lo=c+e
+                if hi-lo<.05/rr: continue
+            a=np.array([lo,(lo+hi)/2,hi]); p=R.uniform(.035,.075,3)+[0,.02,0]; P0=[(r(z+.02)*np.cos(t),r(z+.02)*np.sin(t),z+.022) for t in a]; P1=[(r(z+h-.02)*np.cos(t),r(z+h-.02)*np.sin(t),z+h-.022) for t in a]; M0=[((rr+q)*np.cos(t),(rr+q)*np.sin(t),z+h/2+R.normal()*.012) for t,q in zip(a,p)]
             V=np.array(P0+M0+P1); m.add(V,[[0,1,4,3],[1,2,5,4],[3,4,7,6],[4,5,8,7],[0,3,6],[2,8,5]],None,I[('tidestone','umberbrick','darkgranite')[R.integers(3)]],float(R.uniform(.25,.75)))
     W=T((0,0,0)); y=-1.06; quad(m,W,(-.22,y-.24,1.12),(.22,y-.24,1.12),(.22,y+.02,2.2),(-.22,y+.02,2.2),'dark'); [quad(m,W,(x,y-.24,1.12),(x,y+.4,1.12),(x,y+.4,2.2),(x,y+.02,2.2),'dark') for x in(-.22,.22)]
     return m
@@ -176,13 +181,13 @@ def _beacons(lite,l=18.6,d=5.2,front=1.15,back=3.9):
     n=len(P)
     for i in range(n):
         p,q=np.array(P[i]),np.array(P[(i+1)%n]); o=lambda v:v*(1+.055) if v[1]>-.5 else v; z0,z1=foot(p),foot(q); a,b=o(p),o(q); L=np.linalg.norm(q-p)
-        g.add(np.array([(*a,z0-.8),(*b,z1-.8),(*q,front),(*p,front)]),[[0,1,2,3]],[[(0,z0),(L,z1),(L,front+4),(0,front+4)]],I['fieldstone'],.5)
+        g.add(np.array([(*a,z0-.8),(*b,z1-.8),(*q,front),(*p,front)]),[[0,1,2,3]],[[(0,z0),(L,z1),(L,front+4),(0,front+4)]],I['flagstone'],.5)
     deck(g,P,front-.1,front,'darktile'); W_=[(P[i],P[(i+1)%n]) for i in range(n)]
     for p,q in W_:       # breast wall of field stone along the edge
         W,L=side(p,q)
         if p[1]==q[1]==-d/2: h=.42
         else: h=.62
-        quad(g,W,(0,0,front),(L,0,front),(L,0,front+h),(0,0,front+h),'fieldstone',.5); quad(g,W,(L,.42,front),(0,.42,front),(0,.42,front+h),(L,.42,front+h),'fieldstone',.5); quad(g,W,(0,0,front+h),(L,0,front+h),(L,.42,front+h),(0,.42,front+h),'concrete',.5)
+        quad(g,W,(0,0,front),(L,0,front),(L,0,front+h),(0,0,front+h),'flagstone',.5); quad(g,W,(L,.42,front),(0,.42,front),(0,.42,front+h),(L,.42,front+h),'flagstone',.5); quad(g,W,(0,0,front+h),(L,0,front+h),(L,.42,front+h),(0,.42,front+h),'concrete',.5)
     S.lib['beaconmound']=('m',_mound(lite))
     for i in range(5): S.put('beaconmound',T(((i-2)*3.62+.35,.35,front),rz=.02*(i-2)))
     # iron fence on the path side
@@ -199,7 +204,7 @@ def _station(lite):
     S=H.Scene(); g=S.g('c'); z=16.5; A=[(-5.5,-6.),(4.9,-6.),(4.6,2.6),(-5.6,2.6)]
     deck(g,A,z-.4,z,BOARD,TIMBER); rail(g,[(4.85,-5.9,z),(4.5,2.5,z),(1.,2.5,z)],lite); W,L=side((4.9,-6.),(4.6,2.6)); quad(g,W,(0,-.06,z-.5),(L,-.06,z-.5),(L,-.06,z+.1),(0,-.06,z+.1),'sheetgrey',.5)
     along(g,[(-5.6,2.6),(-5.5,-6.)],z-5.,z+.75,.45,'flagstone',cap='stonepanel')
-    for x,y in((4.3,-5.6),(4.3,-1.7),(4.2,2.2),(8.6,-5.6),(8.5,-1.7),(8.4,2.2)): box(g,(x,y,(z-4.5)/2+4.),(.4,.4,z-4.5-4.),0,I['brownsteel'],rnd=.5)
+    for x,y in((4.3,-5.6),(4.3,-1.7),(4.2,2.2)): box(g,(x,y,(z-4.5)/2+4.),(.4,.4,z-4.5-4.),0,I['brownsteel'],rnd=.5)
     deck(g,[(-5.5,-6.),(4.,-6.),(4.,2.6),(-5.6,2.6)],3.,z-.4,TIMBER,'umber'); W,L=side((4.,-6.),(4.,2.6)); glazed(g,W,.2,L-.2,12.6,z-.6,lite,1.7,y=-.03)
     k=16 if lite else 40; t=np.linspace(0,2*np.pi,k+1)
     for a,b,z0,z1,mat in((2.3,1.75,z,z+.55,'palegranite'),):
@@ -211,7 +216,7 @@ def _station(lite):
         bench(S); [S.put('deckbench',T((x,y,z),rz=a)) for x,y,a in((3.4,-4.8,-1.57),(3.2,.6,-1.57),(-3.4,1.7,3.14))]
     # lower court of red boards with a stair up, glass cabin at the corner
     deck(g,[(-7.5,-13.2),(.6,-13.2),(.6,-6.),(-7.5,-6.)],13.9,14.5,'redpave',TIMBER); [deck(g,[(-3.6,-7.9+.32*i),(-.9,-7.9+.32*i),(-.9,-7.9+.32*(i+1)),(-3.6,-7.9+.32*(i+1))],14.5,14.5+.33*(i+1),BOARD,TIMBER) for i in range(6)]
-    box(g,(3.,-8.6,15.9),(4.2,3.1,4.4),0,I['tealglass'],rnd=.5); box(g,(3.,-8.6,18.2),(4.9,3.8,.24),0,I[PALE],rnd=.5); [box(g,(3.+sx*2.1,-8.6+sy*1.55,15.9),(.16,.16,4.4),0,I[PALE],rnd=.5) for sx in(-1,1) for sy in(-1,1)]; box(g,(5.9,-8.4,12.2),(3.4,3.4,7.),0,I['sheetgrey'],rnd=.5)
+    [glazed(g,side(p,q)[0],0,side(p,q)[1],13.7,18.1,lite,1.05,mat='coatedglass',rows=3) for p,q in(((.9,-10.15),(5.1,-10.15)),((5.1,-10.15),(5.1,-7.05)),((5.1,-7.05),(.9,-7.05)),((.9,-7.05),(.9,-10.15)))]; box(g,(3.,-8.6,18.2),(4.9,3.8,.24),0,I[PALE],rnd=.5); [box(g,(3.+sx*2.1,-8.6+sy*1.55,15.9),(.16,.16,4.4),0,I[PALE],rnd=.5) for sx in(-1,1) for sy in(-1,1)]; box(g,(6.4,-8.4,11.4),(2.5,2.9,5.6),0,I['cleanwhite'],rnd=.5); box(g,(6.4,-8.4,14.28),(2.8,3.2,.16),0,I['sheetgrey'],rnd=.5)
     # yard of plant between terrace and hall
     deck(g,[(-5.6,2.6),(4.6,2.6),(4.6,9.),(-5.6,9.)],3.,14.6,'seamgrey',PALE); R=np.random.default_rng(9)
     for i in range(8 if lite else 20): x,y=R.uniform(-2.6,4.),R.uniform(3.2,8.4); s=R.uniform(.7,1.5); box(g,(x,y,14.6+s/2),(s,R.uniform(.7,1.2),s),0,I[('cleanwhite','sheetgrey','cleanwhite','tubegrey')[i%4]],rnd=.5)

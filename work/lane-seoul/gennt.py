@@ -55,7 +55,7 @@ def scatter(P,n,kind,s,gap=2.6,seed=1,keep=None):
         u,v=r.uniform(x0,x1),r.uniform(y0,y1)
         if q.contains(Point(u,v)) and (keep is None or not keep.contains(Point(u,v))) and all(np.hypot(u-a,v-b)>gap for a,b in TAKEN): put(u,v,kind,r.uniform(*s)); k+=1
         if k==n: break
-KEEP=unary_union([q.buffer(4. if n in('court','s0','s1') else 2.) for n,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
+KEEP=unary_union([q.buffer(4. if n in('court','s0','s1') else 2.) for n,q,_,_,_ in D_]+[POD.buffer(3.),fp([(-13,-17),(13,-17),(13,-2),(-13,-2)],bc,BA),fp([(-10,-8),(10,-8),(10,4),(-10,4)],bc,BA),fp([(-9,-15),(18,-15),(18,25),(-9,25)],CO,CA),*[b.buffer(2.) for b in BLD.values()]])
 scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(60,68),(30,73),(12,77),(-1,71.5),(-16,64.)],20,'broadleaved',(.5,.8),3.6,1); scatter([(-13,60.),(-4.5,67),(8,70.4),(30,70.2),(48,65),(56,66.5),(30,72),(12,76),(-1,71.)],30,'broadleaved',(.2,.32),1.8,2)
 def big(u,v,R_,z=None):       # one broad crown made of four trees
     a0=(u*7+v*3)%6.28
@@ -68,7 +68,7 @@ SOUTH=box(-40,-46,30,-26); BIG=unary_union([Point(u,v).buffer(4.6) for u,v in TA
 scatter(ROUND.difference(SOUTH),420,'broadleaved',(.85,1.25),4.1,21,unary_union([KEEP,BIG])); scatter(ROUND.difference(SOUTH),60,'pine',(.8,1.1),3.6,22,KEEP); scatter(box(-15,-46,30,-31),16,'broadleaved',(.5,.75),3.6,23,KEEP)
 PATHS=[f'way/{i}' for i in(383097726,394102602,1363800363,1363800364,1555991260,1555991259,1555991258,394102604)]
 V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2],*G(t[:2]),t[2])]
-site={"main":"namsan-tower","skip":PATHS,"low_suburbs":True,"view":V((118,150,118),(0,8,62)),"hour":10.2,"trees":17000,"pine":.14,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
+site={"main":"namsan-tower","skip":PATHS,"towers":False,"view":V((172,196,150),(-4,8,96)),"hour":10.2,"trees":17000,"pine":.14,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e_(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,**({"z":round(z,2)} if z is not None else {}),**k}
 K=dict(clear=False); pc=np.array(BLD['way/1555991263'].centroid.coords[0]); mc=L((-38.,11.1))
