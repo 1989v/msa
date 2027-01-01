@@ -68,7 +68,7 @@ SOUTH=box(-40,-46,30,-26); BIG=unary_union([Point(u,v).buffer(4.6) for u,v in TA
 scatter(ROUND.difference(SOUTH),420,'broadleaved',(.85,1.25),4.1,21,unary_union([KEEP,BIG])); scatter(ROUND.difference(SOUTH),60,'pine',(.8,1.1),3.6,22,KEEP); scatter(box(-15,-46,30,-31),16,'broadleaved',(.5,.75),3.6,23,KEEP)
 PATHS=[f'way/{i}' for i in(383097726,394102602,1363800363,1363800364,1555991260,1555991259,1555991258,394102604)]
 V=lambda e,t:[round(float(v),1) for v in(*G(e[:2]),e[2],*G(t[:2]),t[2])]
-site={"main":"namsan-tower","skip":PATHS,"towers":False,"view":V((172,196,150),(-4,8,96)),"hour":10.2,"trees":17000,"pine":.14,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
+site={"main":"namsan-tower","skip":PATHS,"towers":False,"view":V((196,222,158),(-4,8,103)),"hour":10.2,"trees":17000,"pine":.14,"height":{"way/1554015589":3.2,"way/1554015590":3.,"way/1554014025":3.,"way/1573887524":3.,"way/1214950311":3.,"way/1214950312":3.},"beds":BEDS,"plant":PLANT}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e_(id,name,make,args={},p=(0,0),z=0.,turn=0.,**k): q=G(p); return {"id":id,"name":name,"make":make,"from":[SID,round(float(q[0]),2),round(float(q[1]),2)],"face":round(-90+A+turn,2),"args":args,**({"z":round(z,2)} if z is not None else {}),**k}
 K=dict(clear=False); pc=np.array(BLD['way/1555991263'].centroid.coords[0]); mc=L((-38.,11.1))
