@@ -53,7 +53,7 @@ def realise(meshes,libs,insts,skip=()):
     return np.concatenate(V).astype(np.float32)
 def light_all(meshes,libs,insts,extra=None,k=36):
     """meshes: dict name->soup, libs: name->soup, insts: name->(n,4,4); adds vs / vg to every soup"""
-    tri=realise(meshes.values(),libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
+    tri=realise([m for k,m in meshes.items() if k!='clearglass'],libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
     for L in meshes.values(): p,n,iv=uniq(L); a,b=W.light(p,n,k); L['vs'],L['vg']=a[iv],b[iv]
     for nm,T_ in insts.items():
         L=libs[nm]; p,n,iv=uniq(L,4); q=np.unique(np.linspace(0,len(T_)-1,7).astype(int)[1:-1]) if len(T_)>4 else [0]; A=[];B=[]
