@@ -10,7 +10,7 @@ from seafront import quad
 from sayuwon import A_,ccw,side,lid,facet,railing
 from seomun import bx,put_,pane,beam,wall_,twin,parapet,UP
 from gwangjang import flat,solid,strip
-Q.LATIN.update({'o':[[(.5+.46*np.cos(a),.36+.36*np.sin(a)) for a in np.linspace(0,2*np.pi,13)]],'n':[[(.1,.72),(.1,0)],[(.1,.5),(.3,.72),(.62,.72),(.88,.5),(.88,0)]],'i':[[(.5,.72),(.5,0)],[(.5,.98),(.5,.9)]]}); Q.LATIN.setdefault('3',[[(.08,1),(.9,1),(.45,.6),(.75,.55),(.92,.3),(.75,.05),(.4,0),(.08,.16)]])
+Q.LATIN.update({'o':[[(.5+.46*np.cos(a),.36+.36*np.sin(a)) for a in np.linspace(0,2*np.pi,13)]],'n':[[(.1,.72),(.1,0)],[(.1,.5),(.3,.72),(.62,.72),(.88,.5),(.88,0)]],'i':[[(.5,.72),(.5,0)],[(.5,1.16),(.5,1.06)]]}); Q.LATIN.setdefault('3',[[(.08,1),(.9,1),(.45,.6),(.75,.55),(.92,.3),(.75,.05),(.4,0),(.08,.16)]])
 rect=lambda x0,x1,z0,z1:[(x0,z0),(x1,z0),(x1,z1),(x0,z1)]
 def sheet(g,W,P,mat,y=0.,rnd=.5):
     """flat shape on the plane y of W, its outline in metres along x and z"""
@@ -165,7 +165,7 @@ def archbox(w=24.,d=24.,h=7.6,arches=(4.4,7.9,11.4)):
     """plain brick house of two storeys: three arched shop windows, above each a wide window in a white frame"""
     out=[]; X,Y=w/2,d/2
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); m='brickred'; F=wall_((-X,-Y),(X,-Y)); n=12 if fine else 6
+        S=H.Scene(); g=S.g('b'); m='plumbrick'; F=wall_((-X,-Y),(X,-Y)); n=12 if fine else 6
         arc=lambda c,o=0.,z0=.12:[(c-1.28-o,z0),(c+1.28+o,z0)]+[(c+(1.28+o)*np.cos(t),1.95+(.38+o)*np.sin(t)) for t in np.linspace(0,np.pi,n+1)]
         W_=wall_((-X,Y),(-X,-Y)); doors=[rect(17.,19.4,.02,2.6)]; face(g,F,rect(0,w,-.2,h),m,[arc(c) for c in arches]+[rect(c-1.14,c+1.14,4.28,5.25) for c in arches]+doors,.38)
         face(g,W_,rect(0,d,-.2,h),m,[rect(c-1.3,c+1.3,.12,2.6) for c in(5.,9.,19.)]+[rect(c-1.14,c+1.14,4.28,5.25) for c in(5.,9.,13.,17.)],.38)
@@ -297,7 +297,7 @@ def cornercafe(mark='onion'):
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); q=[P(*p) for p in R]; N=len(q)
         for i in range(N):
-            a,b=A_(q[i]),A_(q[(i+1)%N]); L=float(np.linalg.norm(b-a)); W=wall_(a,b); B_='brickred'
+            a,b=A_(q[i]),A_(q[(i+1)%N]); L=float(np.linalg.norm(b-a)); W=wall_(a,b); B_='plumbrick'
             if i==0:
                 face(g,W,rect(0,L,-.2,h),B_,[rect(.9,6.2,.05,2.55)],.3,'agedplaster'); sash(g,W,.9,4.2,.05,2.55,3,1,fine,mat='coatedglass',bar='sheetgrey',y=.2); sash(g,W,4.2,6.2,.05,2.55,2,1,fine,mat='coatedglass',bar='ivorypaint',y=.2); [bx(g,(x,-.04,1.35),(.34,.12,2.7),'agedplaster',W) for x in(.72,6.38)]; bx(g,(3.55,-.04,2.68),(6.,.12,.20),'agedplaster',W); fine and solid(g,W,mark,3.5,2.92,.74,'cleanwhite',deep=.07,t=.19,pitch=.86,wide=.66)
             elif i==N-1:   # along the lane to the north
@@ -322,7 +322,7 @@ def starhouse(ring,door=0,u=1.28,name=None):
         def window(round_=False):
             m=M(); a=np.linspace(0,np.pi,9 if fine else 5); O_=[(-.37,.42),(.37,.42)]+[(.37*np.cos(t),1.68+.12*np.sin(t)) for t in a]; sheet(m,E_,rect(-u/2,u/2,0,h),'meshpanel',0.)
             sheet(m,E_,[(-.48,.30),(.48,.30)]+[(.48*np.cos(t),1.75+.17*np.sin(t)) for t in a],'meshpale',-.015); sheet(m,E_,O_,'bayglass',-.03); sheet(m,E_,rect(-.37,.37,.42,1.02),'meshpanel',-.04); fine and bx(m,(0,-.05,1.72),(.86,.05,.07),'meshdark',E_)
-            bx(m,(-u/2,-.03,h/2),(.07,.12,h),'meshpale',E_); bx(m,(0,-.03,0),(u,.10,.07),'satinsteel',E_); return m
+            bx(m,(-u/2,-.03,h/2),(.07,.12,h),'meshpale',E_); bx(m,(0,-.03,0),(u,.10,.07),'satinsteel',E_); [sheet(m,E_,r_,'meshdark',-.012) for r_ in(rect(-u/2+.05,-u/2+.085,.04,h-.03),rect(u/2-.085,u/2-.05,.04,h-.03),rect(-u/2+.05,u/2-.05,h-.06,h-.03))]; return m
         def strips(k):
             m=M(); sheet(m,E_,rect(-u/2,u/2,0,z0),'coatedglass' if k else 'meshpanel',0. if not k else .06); bx(m,(-u/2,-.03,z0/2),(.06 if not k else .16,.12,z0),'satinsteel' if not k else 'meshpale',E_); k or [bx(m,(x,-.02,z0/2),(.05,.05,z0-.4),'meshpale',E_) for x in(-.2,.2)]; bx(m,(0,-.03,z0-.06),(u,.12,.14),'satinsteel',E_); return m
         S.lib['sh-w']=('m',window()); S.lib['sh-p']=('m',strips(0)); S.lib['sh-g']=('m',strips(1)); wn,pn,gl=[],[],[]
