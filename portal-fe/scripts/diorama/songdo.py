@@ -7,7 +7,7 @@ from works import pt
 from sights import rod
 from steam import tube
 from seafront import quad,cap
-from lightisle import both
+from lightisle import both,boulder
 from supertall import skin,slabs,off
 from yeosuexpo import loft,face_,prism
 A_=lambda v:np.asarray(v,float)
@@ -147,7 +147,7 @@ def threebowls(ring,feet,lights,h=20.,rim=2.9,band=2.7):
         return -.3+(K+.3)*np.min(T_,0)**1.22
     def make(S,g,fine):
         sheet(g,p,zf,'bowlconcrete',.85 if fine else 1.9); q=np.array(p.exterior.coords)[:-1]; q=q if area(q)>0 else q[::-1]; n=len(q)
-        o=off(q,.28); loft(g,[np.c_[q,np.full(n,K)],np.c_[o,np.full(n,h-.25)],np.c_[o,np.full(n,h)]],'milkroof',rnd=.5,smooth=True)
+        o=off(q,.28); loft(g,[np.c_[q,np.full(n,K)],np.c_[o,np.full(n,h-.25)],np.c_[o,np.full(n,h)]],'zincwhite',rnd=.5,smooth=True)
         po=Polygon(o); inn=po.buffer(-band); flat(g,po.difference(inn),h,'sheetgrey',.45); flat(g,inn,h-.42,'seamgrey',.75)
         for r in [inn.exterior]: w=np.array(r.coords); [quad(g,[(*b,h-.42),(*a,h-.42),(*a,h),(*b,h)],'slatepanel') for a,b in zip(w[:-1],w[1:])]
         ribs(g,inn,h-.42,9.2,.34,.06,'darkpaver',np.radians(-8)); fine and ribs(g,inn,h-.42,1.15,.07,.05,'sheetgrey',np.radians(82))
@@ -178,7 +178,7 @@ def foldedhall(roof,centre,walls,lattice=(.42,.95),foot=4.4,skylight=None,dip=0.
             for f in F:   # standing seams
                 a,b,c=V[f]; e=(b-a); L=np.linalg.norm(e[:2]); m_=int(L/1.5)
                 for t in(np.arange(1,m_)/m_): u=c*(1-.985)+(a+e*t)*.985; w=c; d=t; v=a+e*t; q=v*.02+w*.98 if False else None; g.add(np.array([v,c*.9+v*.1])[[0,0,1,1]]+np.array([(0,0,.0),(0,0,.09),(0,0,.09),(0,0,0)]),[[0,1,2,3],[3,2,1,0]],None,I['zincsteel'],.5)
-        if skylight is not None: q=A_(skylight); V2=np.c_[q,[np.interp(0,[0,1],[1,1])*0+_z(V,F,p)+.5 for p in q]]; g.add(V2,[[0,1,2,3] if area(q)>0 else [3,2,1,0]],None,I['blackmetal'],.3); [box(g,(0,0,0),(.5,np.linalg.norm(V2[3]-V2[0]),.3),0,I['cleanwhite'],.5,T=frame((V2[0]*(1-t)+V2[1]*t+V2[3]*(1-t)+V2[2]*t)/2,_u(V2[1]-V2[0]),_u(V2[3]-V2[0]),(0,0,1))) for t in np.linspace(0,1,9)]
+        if skylight is not None: q=A_(skylight); V2=np.c_[q,[np.interp(0,[0,1],[1,1])*0+_z(V,F,p)+.5 for p in q]]; g.add(V2,[[0,1,2,3] if area(q)>0 else [3,2,1,0]],None,I['parkdark'],.3); [box(g,(0,0,0),(.16,np.linalg.norm(V2[3]-V2[0]),.14),0,I['zincsteel'],.5,T=frame((V2[0]*(1-t)+V2[1]*t+V2[3]*(1-t)+V2[2]*t)/2,_u(V2[1]-V2[0]),_u(V2[3]-V2[0]),(0,0,1))) for t in np.linspace(0,1,9)]
         zt=lambda p:_z(V,F,p)-1.05
         for i in range(n):
             j=(i+1)%n; a,b=W[i],W[j]; first=i==n-1; T_=np.linspace(0,1,9)
@@ -370,4 +370,68 @@ def woodraft(ring,z=-.55,t=.6,rail=(),top='deckwood'):
         for a,b in zip(L[:-1],L[1:]):
             n=max(1,int(np.linalg.norm(b-a)/2.)); [rod(g,(*(a+(b-a)*k/n),z),(*(a+(b-a)*k/n),z+1.1),.04,'brownrail',4) for k in range(n+1)]; [rod(g,(*a,z+y),(*b,z+y),r,'brownrail',4) for y,r in((1.1,.05),(.55,.03))]
     return S,None,[]
-MAKE=dict(crescent=crescent,leafpod=leafpod,whitecage=whitecage,glassvault=glassvault,woodraft=woodraft,parktower=parktower,wavetower=wavetower,tritower=tritower,threebowls=threebowls,stripeplaza=stripeplaza,foldedhall=foldedhall,ribbonwalls=ribbonwalls,banded=banded,slabtower=slabtower,pierflats=pierflats,tiedarch=tiedarch,tubebridge=tubebridge,watertaxi=watertaxi,pedalboats=pedalboats,paintedcourt=paintedcourt,reliefhouse=reliefhouse)
+def tiles(g,p,z,mat,size=45.):
+    """fill a wide web of paths square by square; one outline with hundreds of holes does not fill cleanly"""
+    from shapely.geometry import box as rect
+    x0,y0,x1,y1=p.bounds
+    for x in np.arange(x0,x1,size):
+        for y in np.arange(y0,y1,size):
+            q=p.intersection(rect(x,y,x+size,y+size)); q.is_empty or flat(g,q,z,mat,.5)
+def parkways(groups,z=.05,cut=None,curb='longgranite'):
+    """paths laid as clean bands. groups: [lines [[points, width]...], material, height above the grass]; an earlier group lies over a later one. cut: outlines kept free"""
+    from shapely.geometry import LineString,Polygon; from shapely.ops import unary_union
+    S=H.Scene(); g=S.g('b'); hole=unary_union([Polygon(c).buffer(0) for c in cut or []]); done=None
+    for L,mat,up in groups:
+        p=unary_union([LineString(q).buffer(w/2,quad_segs=3,cap_style=2,join_style=1) for q,w in L]).buffer(.6,quad_segs=2).buffer(-.6,quad_segs=2).difference(hole)
+        if done is not None: p=p.difference(done)
+        p=p.simplify(.12); tiles(g,p,z+up,mat); done=p if done is None else done.union(p.buffer(.01))
+        for q in polys(p):
+            for r in (q.exterior,*q.interiors):
+                R=np.array(r.coords); [quad(g,[(*a,-.05),(*b,-.05),(*b,z+up),(*a,z+up)],curb) for a,b in zip(R[:-1],R[1:]) if np.linalg.norm(b-a)>.3] if up>0 else None
+    return S,None,[]
+def canaledge(rings,top=.14,low=-1.9,cope=.75,rail=(),wall='granitewall'):
+    """granite walls of the canal under a flat coping, with posts and a cable along some stretches. rings: [outline, 1 for the outer bank or -1 for an island]"""
+    S=H.Scene(); g=S.g('b')
+    for q,s in rings:
+        q=A_(q); q=q if (area(q)>0)==(s>0) else q[::-1]; i_=off(q,-.22); o=off(q,cope); n=len(q); L=np.r_[0,np.cumsum(np.linalg.norm(np.roll(q,-1,0)-q,axis=1))]
+        for k in range(n):
+            j=(k+1)%n; a,b=i_[k],i_[j]; quad(g,[(*b,low),(*a,low),(*a,top),(*b,top)],wall,[(L[k+1],low),(L[k],low),(L[k],top),(L[k+1],top)]); quad(g,[(*a,top),(*o[k],top),(*o[j],top),(*b,top)],'longgranite',[(L[k],0),(L[k],cope),(L[k+1],cope),(L[k+1],0)]); quad(g,[(*o[k],top),(*o[k],-.1),(*o[j],-.1),(*o[j],top)],'longgranite')
+    for q in rail:
+        q=A_(q); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; t=np.linspace(0,L[-1],max(2,int(L[-1]/2.6))+1); P=np.c_[np.interp(t,L,q[:,0]),np.interp(t,L,q[:,1])]; [rod(g,(*a,top),(*a,top+1.05),.06,'satinsteel',4) for a in P]; [rod(g,(*a,top+h),(*b,top+h),r,'satinsteel',3) for a,b in zip(P[:-1],P[1:]) for h,r in((1.02,.035),(.62,.02),(.3,.02))]
+    return S,None,[]
+def waveroofs(l=120.,w=90.,h=(20.,15.,11.),low=6.,mat='seamgrey',at=(0.,0.)):
+    """hall under long roofs that rise and fall like swells, glass at the ends"""
+    def make(S,g,fine):
+        n=len(h); W=w/n; x=np.linspace(-l/2,l/2,33 if fine else 17)
+        for k in range(n):
+            y0=-w/2+k*W; v=np.linspace(0,1,13 if fine else 8); Z=low+(h[k]-low)*np.sin(np.pi*v)[None]*(.72+.28*np.cos((x/l*2+.25*k)*np.pi))[:,None]; G=np.stack([np.broadcast_to(x[:,None],Z.shape),np.broadcast_to(y0+W*v,Z.shape),Z],-1); uv=np.stack([G[...,0],np.broadcast_to(v*W*1.1,Z.shape)],-1); grid(g,G,I[mat],uv=uv,smooth=True,rnd=.4+.2*(k%2),flip=False); grid(g,G-[0,0,.5],I['sheetgrey'],smooth=True,rnd=.4,flip=True)
+            for e,f in((0,1),(-1,-1)): R=G[e]-[0,0,.4]; B=R*[1,1,0]; grid(g,np.stack([B,R],1),I['parkdark'],uv=np.stack([np.c_[R[:,1]/1.5,0*R[:,2]],np.c_[R[:,1]/1.5,R[:,2]/3.]],1),smooth=False,rnd=.5,flip=f>0)
+            fine and [tube(g,G[i]+[0,0,.1],.09,'zincsteel',3) for i in range(0,len(x),2)]
+        for s in(-1,1): quad(g,[(-l/2*s,s*w/2,0),(l/2*s,s*w/2,0),(l/2*s,s*w/2,low),(-l/2*s,s*w/2,low)][::-1],'parkdark',[(0,0),(l/1.5,0),(l/1.5,2),(0,2)])
+        for m in S.m.values(): m.v=[np.asarray(v)+[*at,0] for v in m.v]
+    F,N=both(make); return F,N,[pt('waveroof',at[0]-l/2,at[1],h[0]-2)]
+def shorestones(at,mat='pebblegrey',seed=3):
+    """weathered boulders set close together. at: [x, y, size, height of its foot]"""
+    S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
+    for v in range(4): m=M(); boulder(m,(0,0,0),(1.,.72,.8+.22*v),mat,seed+v,9); S.lib[f'rock{v}']=('m',m)
+    L=[[] for _ in range(4)]
+    for k,(x,y,d,z) in enumerate(at): W=T((x,y,z),r.uniform(0,6.3)); W[:3,:3]*=d; L[k%4].append(W)
+    for v in range(4): L[v] and S.put(f'rock{v}',L[v])
+    box(g,(at[0][0],at[0][1],at[0][3]),(.1,.1,.1),0,I[mat],.5); return S,None,[]
+def promenade(benches=(),shades=(),lamps=(),parasols=(),tents=()):
+    """things that stand along the water: long red-brown benches, dark slatted shades over seats, lamps, white parasols. each: [x, y, turn]"""
+    S=H.Scene(); g=S.g('b'); put=lambda k,m,L:(S.lib.__setitem__(k,('m',m)),S.put(k,[T((x,y,0),np.radians(a)) for x,y,a in L])) if len(L) else None
+    m=M(); [box(m,(x,0,.2),(.3,.5,.4),0,I['tideconcrete'],.5) for x in(-2.6,0,2.6)]; [box(m,(0,y,.45),(6.,.12,.07),0,I['redwood'],.5) for y in(-.2,-.05,.1,.25)]; put('longbench',m,benches)
+    m=M(); [box(m,(x,y,1.35),(.16,.16,2.7),0,I['blackmetal'],.5) for x in(-2.7,2.7) for y in(-1.2,1.2)]; [box(m,(0,y,2.72),(6.2,.14,.2),0,I['blackmetal'],.5) for y in(-1.2,1.2)]; [box(m,(x,0,2.87),(.07,3.1,.13),0,I['plumdeck'],.5) for x in np.arange(-2.9,2.95,.42)]; box(m,(0,.7,.45),(4.6,.5,.1),0,I['redwood'],.5); [box(m,(x,.7,.2),(.2,.4,.4),0,I['tideconcrete'],.5) for x in(-1.8,1.8)]; put('shade',m,shades)
+    m=M(); lathe(m,[(.11,0),(.07,.6),(.055,4.6)],6,I['blackmetal'],cap=False); lathe(m,[(.05,4.6),(.24,4.75),(.20,5.05),(.33,5.1),(.05,5.3)],8,I['cleanwhite']); put('parklamp',m,lamps)
+    m=M(); lathe(m,[(1.75,2.35),(.9,2.72),(.06,3.0)],8,I['cleanwhite'],cap=False); lathe(m,[(1.72,2.3),(.05,2.9)],8,I['shellcream'],cap=False); lathe(m,[(.05,0),(.05,2.9)],5,I['satinsteel'],cap=False); lathe(m,[(.55,.72),(.55,.76)],8,I['cleanwhite']); [box(m,(np.cos(a)*1.05,np.sin(a)*1.05,.24),(.42,.42,.48),0,I['blackmetal'],.5) for a in np.arange(4)*np.pi/2+.4]; put('parasol',m,parasols)
+    for L in(benches,shades,lamps,parasols):
+        if len(L): box(g,(L[0][0],L[0][1],.3),(.1,.1,.1),0,I['tideconcrete'],.5); break
+    return S,None,[]
+def poolthings(walks,ring):
+    """narrow golden walk and white bridge over the black pool, and the round well that stands in it. walks: [x0, y0, x1, y1, width, material]"""
+    S=H.Scene(); g=S.g('b')
+    for x0,y0,x1,y1,w,mat in walks:
+        a,b=A_((x0,y0)),A_((x1,y1)); u=_u(b-a); L=np.linalg.norm(b-a); W=frame((*((a+b)/2),.1),(*u,0),(-u[1],u[0],0),(0,0,1)); box(g,(0,0,0),(L,w,.22),0,I[mat],.5,T=W); [box(g,(0,s*w/2,.5),(L,.05,.9),0,I['vaultglass'],.5,T=W) for s in(-1,1)]
+    x,y,r=ring; a=np.linspace(0,2*np.pi,25)[:-1]; c=lambda k,z:np.c_[x+k*np.cos(a),y+k*np.sin(a),np.full(24,z)]; loft(g,[c(r,-.5),c(r,1.5),c(r-.35,1.5),c(r-.35,-.4)],'zincwhite',rnd=.5,smooth=False); return S,None,[]
+MAKE=dict(shorestones=shorestones,promenade=promenade,poolthings=poolthings,parkways=parkways,canaledge=canaledge,waveroofs=waveroofs,crescent=crescent,leafpod=leafpod,whitecage=whitecage,glassvault=glassvault,woodraft=woodraft,parktower=parktower,wavetower=wavetower,tritower=tritower,threebowls=threebowls,stripeplaza=stripeplaza,foldedhall=foldedhall,ribbonwalls=ribbonwalls,banded=banded,slabtower=slabtower,pierflats=pierflats,tiedarch=tiedarch,tubebridge=tubebridge,watertaxi=watertaxi,pedalboats=pedalboats,paintedcourt=paintedcourt,reliefhouse=reliefhouse)
