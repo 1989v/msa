@@ -1,0 +1,1 @@
+. ~/.cache/msa-diorama/lane-jeolla.sh; o=$1; shift; [ -n "$NOBAKE" ] || bash $T/cycle.sh tour-125586 $S/$o 2>&1 | grep -v nodes | tail -3; bash $T/shoot-free.sh $S/$o tour-125586 "$@" 2>&1 | grep -iv "nodes" | tail -2

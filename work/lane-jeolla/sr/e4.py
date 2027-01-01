@@ -1,0 +1,25 @@
+p='bigbuddha.py'; s=open(p).read()
+def R(a,b,n=1):
+    global s; assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
+R('''class Clay:''','''# The heights and widths were read from a photograph taken 35 m in front of the axis, 1.55 m above the paving, as if every point lay in one upright plane (BODY or FACE metres from the axis). `real` puts each point back at its own depth.
+BODY,FACE=-2.5,-1.
+def real(P,plane): k=(35+np.minimum(P[...,1],.45))/(35+plane); return np.stack([P[...,0]*k,P[...,1],1.55+(P[...,2]-1.55)*k],-1)
+def flat(P,plane): k=(35+np.minimum(P[...,1],.45))/(35+plane); return np.stack([P[...,0]/k,P[...,1],1.55+(P[...,2]-1.55)/k],-1)
+def pleat(f,sharp=1.5): """profile across one fold, f from 0 to 1: a round back that drops steeply at its lower edge"""; return np.where(f>.24,(1-np.clip((f-.24)/.76,0,1)**1.25),S01(f,-.02,.24))
+class Clay:''')
+R("def body(h=.05)","def body(h=.042)")
+R("lift(.125*fan*(1-s_)**1.3*(.75+.25*np.sin(n*2.1)))","lift(.145*fan*pleat(s_)*(.80+.20*np.sin(n*2.1)))")
+R("q=(Z-bowl-8.30)/.285","q=(Z-bowl-8.30)/.30")
+R("lift(a*S01(e,-.015,.03)+.05*np.exp(-(e/.045)**2))","lift(a*S01(e,-.05,.05)+.055*np.exp(-(e/.06)**2))")
+R("f=(a/.155+.35*r)%1;","f=(a/.20+.30*r)%1;"); R("lift(.075*m*(1-f)**1.4,S01(-y,1.0,1.5))","lift(.085*m*pleat(f),S01(-y,1.0,1.5))"); R("f=(ax/.235)%1","f=(ax/.27)%1")
+R("pl=an/.118+.8*np.sin(an*5); f=pl-np.floor(pl)","pl=an/.165+.9*np.sin(an*5+.6); f=pl-np.floor(pl)"); R("d=d-.085*(.25+t)*(np.abs(f-.5)*2)**1.5","d=d-.13*(.25+t)*pleat(f)")
+# hands
+R("((-3.02,-2.83,5.66,.165),(-2.74,-2.70,5.21,.170),(-2.44,-2.42,5.18,.170),(-2.13,-2.13,5.58,.160))","((-3.08,-2.88,5.62,.185),(-2.76,-2.72,5.17,.19),(-2.42,-2.42,5.14,.19),(-2.08,-2.12,5.54,.18))")
+R("E((-2.55,-3.35,6.52),(.66,.42,.34),.2)","E((-2.56,-3.32,6.55),(.74,.46,.36),.2)")
+R("E((.52,-2.80,6.42),(.74,.50,.24),.16,ry=.12)","E((.55,-2.84,6.42),(.82,.50,.33),.14,ry=.10); E((.72,-2.78,6.62),(.42,.30,.22),.14)")
+R("((-3.10,6.30,-1.02,6.50),(-2.92,6.33,-1.22,6.60),(-2.72,6.38,-1.36,6.72),(-2.52,6.42,-1.38,6.86))","((-3.20,6.26,-1.00,6.52),(-2.95,6.34,-1.22,6.66),(-2.72,6.42,-1.38,6.80),(-2.50,6.48,-1.40,6.94))"); R("(.185,.165,.120),.05)","(.205,.185,.135),.05)")
+R("c.way([(.95,-2.62,6.66),(.20,-2.70,6.82),(-.40,-2.72,6.92)],(.26,.185,.150),.10)","c.way([(.98,-2.78,6.66),(.25,-2.92,6.84),(-.40,-2.95,6.95)],(.27,.20,.165),.08)")
+R("m=S01(X,1.12,1.22)*(1-S01(X,2.95,3.2))","m=S01(X,1.22,1.34)*(1-S01(X,2.95,3.2))")
+R("(q*1.46,-.36,12.0),.17,.18,.08); E((q*1.44,-.38,11.93)","(q*1.38,-.40,12.0),.17,.18,.08); E((q*1.36,-.44,11.95)"); R("[(q*1.58,-.30,12.72),(q*1.62,-.38,12.12)]","[(q*1.57,-.30,12.72),(q*1.54,-.42,12.12)]")
+open(p,'w').write(s)
+p=__import__('os').environ['S']+'/sr/look.py'; s=open(p).read(); R("    for c in cs:\n","    for c,pl in zip(cs,(B.BODY,B.FACE)):\n"); s=s.replace("(o+d*T[...,None]-c.lo)/c.h","(B.flat(o+d*T[...,None],pl)-c.lo)/c.h"); open(p,'w').write(s)

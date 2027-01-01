@@ -1,0 +1,11 @@
+p='pack.py'; s=open(p).read(); a="METRIC|={'zelkleaf', 'zelkbark', 'ferrysail', 'agedpad'}"; assert s.count(a)==1; s=s.replace(a,a[:-1]+", 'scarp'}"); open(p,'w').write(s)
+p='seorak.py'; s=open(p).read()
+def R(a,b,n=1):
+    global s; assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
+R("k=3.,foot=None","k=1.6,foot=None,edge=3.4"); R("**2.6","**3.4",2); R("**(1/2.6)","**(1/3.4)"); R("m=np.clip(7.-np.abs(e-h),0,7.); f=np.maximum(e,h)+m*m/28.","m=np.clip(edge-np.abs(e-h),0,edge); f=np.maximum(e,h)+m*m/(4*edge)")
+R("-r.uniform(a,b)*(1 if out else r.random());","-r.uniform(a,b)*(1 if out else r.random())-(r.uniform(9,26) if not out and r.random()<.24 else 0);")
+R("wide=(8.,15.),thick=(11.,18.),step=15.","wide=(5.5,13.),thick=(10.,17.),step=12.5")
+R("P.append([x,y,top,w,r.uniform(*thick),np.arctan2(*d[i][::-1])+r.normal(0,.22)","P.append([x,y,top,w,r.uniform(*thick),np.arctan2(*d[i][::-1])+r.normal(0,.34)")
+R("1.9*np.exp(-(G(6,","2.6*np.exp(-(G(6,")
+open(p,'w').write(s)
+p='../../src/pages/place/tour3d/diorama/palette.ts'; s=open(p).read(); R('scarp: [194, 181, 158]','scarp: [176, 163, 142]'); open(p,'w').write(s)
