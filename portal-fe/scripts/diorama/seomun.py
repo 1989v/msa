@@ -328,10 +328,10 @@ def newblock(w=114.6,d=41.5,h=23.,roof=None):
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); lid(g,q,h-1.3,'concrete')
         for i,(a,b) in enumerate(zip(q,q[1:]+q[:1])):
-            W=wall_(a,b); L=float(np.hypot(b[0]-a[0],b[1]-a[1])); pane(g,W,0,L,-.4,5.6,'rosestone'); pane(g,W,0,L,5.6,h-1.6,'creampaint'); pane(g,W,0,L,h-1.6,h-.3,'sheetgrey',y=.04); bx(g,(L/2,-.16,h-.15),(L+.3,.5,.32),'zincwhite',W); bx(g,(L/2,.28,h-.6),(L-.6,.16,1.3),'wallpale',W); bx(g,(L/2,-.26,10.25),(L+.2,.62,.95),'zincwhite',W)
+            W=wall_(a,b); L=float(np.hypot(b[0]-a[0],b[1]-a[1])); pane(g,W,0,L,-.4,5.6,'rosepanel'); pane(g,W,0,L,5.6,h-1.6,'creampaint'); pane(g,W,0,L,h-1.6,h-.3,'sheetgrey',y=.04); bx(g,(L/2,-.16,h-.15),(L+.3,.5,.32),'zincwhite',W); bx(g,(L/2,.28,h-.6),(L-.6,.16,1.3),'wallpale',W); bx(g,(L/2,-.26,10.25),(L+.2,.62,.95),'zincwhite',W)
             fine and [bx(g,(L/2,-.02,h-1.5+.16*j),(L,.10,.05),'zincsteel',W) for j in range(7)]
-            bx(g,(L/2,-.03,6.6),(L,.10,2.0),'rosestone',W)
-            pier=lambda x,z0,z1,ww=.9:bx(g,(x,-.12,(z0+z1)/2),(ww,.28,z1-z0),'rosestone',W)
+            bx(g,(L/2,-.03,6.6),(L,.10,2.0),'rosepanel',W)
+            pier=lambda x,z0,z1,ww=.9:bx(g,(x,-.12,(z0+z1)/2),(ww,.28,z1-z0),'rosepanel',W)
             n=int(round(L/6.)); [pier(L*k/n if 0<k<n else (.45 if k==0 else L-.45),-.3,4.5) for k in range(n+1)]
             for k in range(n):   # windows under the cream band, shop fronts on the ground
                 x0,x1=L*k/n+.55,L*(k+1)/n-.55
@@ -355,11 +355,11 @@ def newblock(w=114.6,d=41.5,h=23.,roof=None):
             quad(g,put_(V,[(a_,ya,z0),(px,py,z0),(px,py,z1),(a_,ya,z1)]),'mintglass',[(U(a_)-9,z0/1.15),(U(px)-9,z0/1.15),(U(px)-9,z1/1.15),(U(a_)-9,z1/1.15)],.6); quad(g,put_(V,[(px,py,z0),(b_,yb,z0),(b_,yb,z1),(px,py,z1)]),'mintglass',[(0,z0/1.15),((b_-px)/1.2,z0/1.15),((b_-px)/1.2,z1/1.15),(0,z1/1.15)],.4)
         pane(g,V,cx-3.1,cx+3.1,5.6,23.,'blackstone',y=-.3)
         for z in np.arange(7.0,19.6,1.15 if fine else 2.3): bx(g,(cx-2.72,y+.35,z),(.76,.9,.12),'blackmetal',V); bx(g,(cx+2.72,y+.35,z),(.76,.9,.12),'blackmetal',V)
-        [bx(g,(x,y-.02,z),(1.7,.05,.72),'rosestone',V) for z in np.arange(8.2,21.,2.15) for x in((TX0+1.15),(TX1-1.15))]
+        [bx(g,(x,y-.02,z),(1.7,.05,.72),'rosepanel',V) for z in np.arange(8.2,21.,2.15) for x in((TX0+1.15),(TX1-1.15))]
         fine and [bx(g,((a+b)/2,y-.004,z),(b-a,.02,.022),'maroon',V) for z in np.arange(6.3,TH,.42) for a,b in([(TX0,cx-3.1),(cx+3.1,TX1)] if z<19.6 else [(TX0,cx-2.3),(cx+3.1,TX1)] if z<21.4 else [(TX0,cx-.2),(cx+1.4,TX1)] if z<22.9 else [(TX0,TX1)])]
         word(g,V,'서문시장',cx-.9,25.45,.88,'cleanwhite',deep=.16,y=y); word(g,V,'2',cx-4.5,23.55,1.72,'postred',deep=.18,y=y,t=.17); word(g,V,'지구',cx-2.72,23.55,1.34,'cleanwhite',deep=.16,y=y); word(g,V,'종합상가',cx+2.42,23.55,1.34,'cleanwhite',deep=.16,y=y,pitch=1.14)
         # red line of the canopy, doors, and the tall grey blade at the end
-        bx(g,(cx+12.,y-.45,6.15),(39.,1.3,.55),'orangered',V,.2); bx(g,(cx,y-.2,5.3),(6.4,.7,1.1),'rosestone',V); [bx(g,(x,y/2,2.9),(1.2,TY,6.2),'rosestone',V) for x in(TX0+.6,TX1-.6)]; pane(g,V,TX0+1.2,TX1-1.2,0,4.8,'blackstone',y=-.06); [pane(g,V,TX0+1.3+2.4*k,TX0+3.5+2.4*k,.1,3.2,'aquaglass',y=-.10,cell=(1.1,3.1)) for k in range(4)]
+        bx(g,(cx+12.,y-.45,6.15),(39.,1.3,.55),'orangered',V,.2); bx(g,(cx,y-.2,5.3),(6.4,.7,1.1),'rosepanel',V); [bx(g,(x,y/2,2.9),(1.2,TY,6.2),'rosepanel',V) for x in(TX0+.6,TX1-.6)]; pane(g,V,TX0+1.2,TX1-1.2,0,4.8,'blackstone',y=-.06); [pane(g,V,TX0+1.3+2.4*k,TX0+3.5+2.4*k,.1,3.2,'aquaglass',y=-.10,cell=(1.1,3.1)) for k in range(4)]
         for x in(26.,-24.): [bx(g,(x+e,-.9,2.2),(.55,1.5,4.4),'orangered',V,.2) for e in(-3.,3.)]; bx(g,(x,-.9,4.6),(6.55,1.6,.6),'orangered',V,.2); pane(g,V,x-2.7,x+2.7,0,4.3,'blackstone',y=-.1)
         bx(g,(-X+1.2,-1.5,12.6),(1.1,4.4,25.4),'wallpale',V); [bx(g,(-X+1.2+.58,-1.6+u,z),(.05,a,b),c,V) for u,z,a,b,c in((.2,21.4,.9,3.2,'yellow'),(-.5,22.6,.8,2.0,'postred'),(.3,18.4,.8,1.5,'blue'),(0,11.,1.9,.5,'blackmetal'),(0,9.6,1.9,.35,'blackmetal'))]
         if roof: roofgarden(g,h-1.28,fine,**roof)

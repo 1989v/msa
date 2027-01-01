@@ -1,0 +1,4 @@
+mode: bundled-interview
+threshold: 0.2
+rounds: 1
+note: 사용자 규칙(물을 것은 한 번에 묶어 묻는다)에 따라 세 질문을 한 번에 물었다. 답은 requirements.md 0절에 선택지 문구 그대로 적었다. 남은 미결은 open-questions.yml 에 있다.

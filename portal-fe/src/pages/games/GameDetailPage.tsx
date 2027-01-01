@@ -52,6 +52,9 @@ import { starsFromHalves } from './StarRating';
 import './Games.css';
 import { useHeritageSurface } from '../../hooks/useHeritageSurface';
 
+/** 전체화면 안내가 게임 위에 떠 있는 시간 — 두 문장을 읽을 만큼만 */
+const FULLSCREEN_HELP_MS = 8000;
+
 function InternalGamePlayer({ slug }: { slug: string }) {
   const [nodes, setNodes] = useState<GraphNode[] | null>(null);
   const GameComponent = INTERNAL_GAMES[slug];
@@ -122,6 +125,11 @@ export default function GameDetailPage() {
   }, []);
   const immersive = playing && stageFit.immersive;
   const [fullscreenStatus, setFullscreenStatus] = useState('');
+  useEffect(() => {
+    if (!fullscreenStatus) return;
+    const timer = setTimeout(() => setFullscreenStatus(''), FULLSCREEN_HELP_MS);
+    return () => clearTimeout(timer);
+  }, [fullscreenStatus]);
   const side = useGameSideData(slug, boardToken);
   /* 좁은 화면에서만 쓰는 탭. 넓은 화면은 둘 다 펴므로 이 값이 화면을 바꾸지 않는다
      (CSS 가 미디어쿼리로 무시한다) — 상태를 폭에 따라 갈라 두면 회전할 때마다 튄다. */
@@ -165,7 +173,7 @@ export default function GameDetailPage() {
   const toggleFullscreen = () => {
     if (document.fullscreenElement) {
       (screen.orientation as { unlock?: () => void } | undefined)?.unlock?.();
-      document.exitFullscreen().then(() => setFullscreenStatus('전체화면을 종료했습니다.'), () => setFullscreenStatus('전체화면 종료 요청이 거부되었습니다. 브라우저 뒤로가기 또는 종료 메뉴를 이용하세요.'));
+      document.exitFullscreen().catch(() => setFullscreenStatus('전체화면 종료 요청이 거부되었습니다. 브라우저 뒤로가기 또는 종료 메뉴를 이용하세요.'));
       return;
     }
     enterFullStage(true);
@@ -461,7 +469,7 @@ export default function GameDetailPage() {
             </button>
           </div>
         )}
-        <GameBrowserHelp status={fullscreenStatus} />
+        <GameBrowserHelp status={fullscreenStatus} playing={playing} />
         {!playing ? (
           <div className="game-stage-idle">
             {/* 스크린샷이 없는 게임이 절반이라 썸네일로 대체한다 — 빈 자리를 남기지 않는다 */}

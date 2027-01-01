@@ -75,12 +75,20 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `pithouse.py` | 선사 유적: `pithut`(땅까지 내려온 넓은 짚 원뿔, 꼭대기의 덧지붕, 앞으로 나온 짚 치마 아래의 낮은 문. 높이는 지름의 절반쯤), `hutframe`(뼈대만 세운 움집), `rocktunnel`(바위 모양 터널), `loggate`(통나무 울타리와 안내판), `logarch`(통나무 입구 문), `logposts`(밧줄을 맨 말뚝), `bronzes`(가죽옷 입은 청동 인물: `net` `carry` `hearth` `hunter` `sit`), `brook`(돌을 놓은 마른 물길), `lowmuseum`(금속 지붕 전시관), `classroom`, `lodge`, `shade`, `vinyl`(비닐 온실) |
 | `garden.py` | 식물원과 온실: `glassdome`(외곽선 위에 삼각 유리망을 씌운 돔, 열린 환기창), `glassrows`(지붕이 여러 줄 이어진 온실), `palms`(종려나무, 깃꼴 야자, 낮은 부채 야자), `waterplants`(수련, 부들, 칸나, 작은 분수), `rubble`(못가에 쌓은 돌), `basin`(돌벽 못), `archbridge`, `slidetower`(원통 미끄럼틀 탑), `starball`(공 모양 천막), `flowerbeds` |
 | `cape.py` | 바닷가 곶과 등대 공원: `capelight`(기와지붕을 얹은 팔각 등대), `lighthall`, `lensroom`, `radartower`, `ringmast`, `drumhall`, `postbox`(큰 우체통), `dragonstele`(거북 받침 돌기둥), `capestone`(이름 돌), `stonemound`, `crags`(둥근 바위), `windpines`(해송), `breakwater`(테트라포드 방파제와 등대), `flagpaving`(판석 마당), `deckstairs`, `ringarch`, `ropefence`, `railfence`, `barsfence`, `hoops`, `winglamps`, `bollards`, `flowerbank`, `whitemill` |
+| `tilemuseum.py` | 기와지붕을 얹은 돌벽 박물관: `stonepavilion`(높은 층 아래 벽돌 띠와 꽃담 무늬판, 살창, 깊은 콘크리트 처마), `museumentry`(넓은 돌계단과 돌난간, 접이식 나무 차양, 간판, 승강기 탑, 경사로), `museumwings`(뒤쪽 날개채와 가운데 높은 홀. 지붕끼리 만나는 곳은 `Roof.covers` 로 가려진 기와를 뺀다), `museumgarden`(굴뚝과 소나무 잔디 둔덕, 나무 계단, 난간 테라스) |
+| `warmemorial.py` | 전쟁기념관: `hall625`(본관, 청록 차양, 둥근 옥탑), `namesgallery`(전사자명비 회랑과 누각), `warplaza`(둥근 광장, 참전국 기념비와 깃발, 부조 벽, 큰 계단) |
+| `warfield.py` | 전쟁기념관 마당: `splitsword`(6·25탑과 호국군상), `brothers`(형제의 상), `boat357`(참수리 357호정), `warpylon`(안내 기둥), 항공기 `commando` `skymaster` `provider` `stratofortress` `tweet` `freedomjet`, `armourpark`(전차와 포를 줄지어 놓고 생울타리를 두름). 군인은 `trooper` 에 관절 위치를 주어 만든다 |
+| `steelmuseum.py` | 붉은 철골 사이에 화강석 판을 끼운 박물관: `steelfront`(깊은 현관과 간판, 지붕의 채광창과 사분원 지붕), `steelrows`(뒤쪽 줄과 안마당, 유리 정자). 앞마당: `clockpillar`(검은 돌기둥 시계), `citymap`(바닥에 새긴 옛 지도), `bellstones`(주춧돌), `stonebeast`(돌 양), `clipbed`(돌 경계를 두른 둥근 생울타리), `streetcar`(1930년대 전차), `gamesbus`(올림픽 버스와 지붕), `gateparts`(단청한 콘크리트 부재), `streambridge`(두 홍예 금천교), `wayin`(다듬은 돌 경사로와 거친 박석 마당, 단을 지은 벽, 돌양 잔디), `tallpines`(키 큰 소나무 숲), `cafeblock` `cafebank`(벽돌과 유리 건물, 담쟁이 축대 위의 테라스). 이웃 건물은 `cafeblock`(접힌 유리벽과 벽돌벽, `panes` 가 유리 한 장마다 번호를 준다), `cafebank`(담쟁이 벽, 육각 돌 테라스, 생울타리와 단풍나무, 잎은 `clump` 로 만든 뭉치를 되풀이한다) |
 | `square.py` | 도심 광장: `kingstand`(앉은 임금 동상과 받침, 한글 기둥), `admiralstand`(장군 동상, 거북선, 북), `instruments`(혼천의, 측우기, 해시계), `concerthall`(긴 처마와 열주, 넓은 계단의 공연장), `avenuetower`(고층 건물. `kind` 는 세로 기둥 `fins`, 창 격자 `grid`, 층띠 `decks`, 유리막 `veil`, 벽돌 기둥 `piers`), `bladerow`(휘어진 돌기둥 줄), `spouts` `letterjets` `watertunnel`(바닥 분수), `runnel`(물길), `roadmarks`(차선과 횡단보도), `busshelter`, `pitcanopy`(발굴 터 지붕), `planterpots` |
+| `mounds.py` | 봉분과 언덕: `grounds` 는 외곽선 안의 땅을 높이 격자로 세우고 길, 마당, 문, 물길을 그 위에 낸다. 길(`ways`)의 `soft` 는 비탈에 녹아드는 폭, `verge` 는 길 옆에 평평하게 두는 폭이다. 고른 비탈에 길만 얇게 낼 때는 `verge` 를 .05 쯤으로 줄인다. 바닥의 `own` 은 긴 포장의 줄눈을 가운데부터 세고, `field` 의 `ribs` 는 언덕을 두르는 낮은 단이다 |
+| `lakegarden.py` | 호수와 정원: `wavebridge`(굽이치며 오르내리는 데크 다리), `rubbleshore`(자연석을 쌓은 물가), `standing`(세운 돌), `topiary`(위에서 본 모양대로 깎은 생울타리. 외곽선마다 `gold` `red` `green` 과 높이), `shrubbed`(꽃 관목 화단. `box_` 를 주면 둘레에 낮은 울타리), `postring`, `rosearch`, `redwoodrow`(키 작은 낙우송 줄), `dreambridge`(타일을 붙인 컨테이너 다리. 긴 다리는 토막으로 나누고 `ends` 로 열린 끝을 정한다), `boatdock`, `tulipmill`(네덜란드 풍차), `frenchvilla`, `birdcage`, `gardentents`, `roofshades`, `slabs`(옆면이 보이는 평평한 바닥) |
+| `lightisle.py` | 섬 등대와 부두 광장: `octolight`(팔각 등대와 승강기 탑), `hornrow` `snail` `compass`(등대 마당 조형물), `exhibithall`(돌출창이 난 전시관), `patches`(바닥 무늬. 뒤에 적은 고리가 앞의 고리를 잘라 낸다), `namestone`(글자를 새긴 큰 돌. 글자는 `hanja.json` 에 있어야 한다), `strawwraps`(짚으로 싼 관목), `turtlewarship` `panokseon`(뱃머리가 +x), `quaycanopies`, `camellia`, `excursion`(유람선), `causeway`(가드레일과 소파블록이 있는 둑길), `bluebridge`(파란 말뚝 위 보행교) |
 | `moor.py` | 억새 평원과 산마루 쉼터: `alpinerest`(지붕이 땅까지 내려오는 세모꼴 휴게소), `restdeck`, `plaza`(기울기를 따르는 넓은 나무 데크), `decktrail`, `sleepers`(침목 계단길), `round_tables`, `benches`, `stonecairn`(막돌 탑과 이름 돌), `loosestones`(바닥에 흩어진 막돌), `stoneposts`, `noticeboards`, `windarch`, `shelter`. `field` 는 장소 파일의 `moor` 를 받아 억새 포기와 산비탈의 낮은 나무를 심는다 |
 | `seabridge.py` | 바다를 건너는 현수교: `bridgetower`(위아래를 아치로 이은 강철 주탑과 기초), `bridgespan`(두 층 찻길을 담은 트러스와 현수 케이블), `bridgeanchor`(앵커리지), `bridgepier`, `bridgeviaduct`(접속교). `car` 는 찻길에 놓는 승용차와 승합차다 |
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
 | `supertall.py` | 초고층 단지: `bentslabtower`(꺾인 판을 맞댄 유리 탑, 층마다 흰 띠와 설비층과 비스듬한 관부와 헬기장), `tierpodium`(물결 모양 띠를 층층이 쌓은 저층부), `terrace`(지붕 정원, 수영장, 태양광 판, 포장), `glassblock`(흰 층선이 있는 유리 숙박 건물), `ringwalk`, `coveredwalk`, `ovalroof`, `fishingboats`, `sandstrip`(정사각형 밖으로 이어지는 모래밭) |
 | `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
+| `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
@@ -124,7 +132,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `hill` | `true` 면 지형 자료의 비탈을 다듬지 않고 그대로 쓴다 |
 | `low_suburbs` | `true` 면 상세 구역 밖의 집을 색 지붕을 얹은 낮은 집으로 세운다. 농어촌 마을에 쓴다 |
 | `infill` | `false` 면 외곽선이 없는 땅을 건물로 채우지 않고 풀밭으로 둔다 |
-| `clear` `trees` `pine` `forest` `rim` | 나무를 비울 곳, 심는 수, 소나무 비율, 숲 자료를 쓸지, 자세한 구역 바깥 산자락에 심는 수(안 적으면 `trees` 의 35%) |
+| `clear` `trees` `pine` `evergreen` `forest` `rim` | 나무를 비울 곳, 심는 수, 소나무 비율, 넓은잎나무 가운데 겨울에도 잎이 남는 나무(동백·후박)의 비율, 숲 자료를 쓸지, 자세한 구역 바깥 산자락에 심는 수(안 적으면 `trees` 의 35%) |
 | `thick` | 나무가 `trees` 보다 많아 솎을 때 마지막까지 남길 숲 `[동, 북, 반지름]` |
 | `grass` `dirt` `paved` `flat` | 풀밭, 흙바닥, 포장, 평평하게 할 곳. `dirt` 가 `true` 면 폭 5.5 m 이하 찻길이, `"paths"` 면 걷는 길까지 흙길이 된다 |
 | `reeds` `reed` `bamboo` `paint` `crag` | 갈대밭과 크기, 대숲, 색칠한 마을, 울퉁불퉁한 바위 능선 |
@@ -135,9 +143,11 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `coast` `reef` `shoreline` | 바다의 범위(지도의 해안선이 없으면 고리로 적는다), 갯바위 고리, 해안선 지도를 물가로 그대로 쓸지 |
 | `lines` | 지도의 길에 더해 땅에 그릴 선. 관광지 자료의 선과 같은 꼴로 적는다 |
 | `dry` `wild` | 지도나 피복 자료가 물로 잘못 표시한 땅의 고리, 물 표시를 모두 지우고 풀밭으로 둘지 |
+| `fresh` | 바다와 높이가 같은 강이나 호수를 바다 색으로 칠하지 않는다 |
 | `tuck` | 바깥 땅이 정사각형 테두리 밑으로 들어가는 띠를 안쪽 땅 높이에 맞춘다. 테두리에서 안쪽으로 땅이 낮아져 검은 띠가 비칠 때 켠다 |
 | `still` `floors` | 천천히 흐르는 강을 굽이마다 한 높이로 맞출지, 표고 자료가 메운 골짜기 바닥이나 물가를 적은 높이로 되돌릴 고리 `[고리, 높이, 바깥으로 더 가는 거리, 낮은 땅도 올릴지]` |
 | `lay` | 정사각형 밖 땅을 낮추는 고리 `[고리, 바다에서 잰 높이, 바깥으로 이어지는 거리]`. 고리 안에는 자동으로 채우는 먼 집을 놓지 않는다. 땅은 두고 먼 집만 빼려면 높이에 99 를 적는다 |
+| `openwater` | 정사각형 밖에서 물로 칠할 고리. 가는 방파제는 10 m 토지 분류에서 풀밭으로 잡혀 바다에 연두색 얼룩이 생긴다 |
 | `town` `empty` `suburbs` `towers` | 빈 시가지를 채우는 집의 크기, 채우지 않을 고리, 상세 구역 밖 건물의 수, `towers` 가 `false` 면 그 건물에 고층을 넣지 않고 숫자면 구역 가장자리에서 그 거리(m) 안에만 넣지 않는다 |
 | `trails` `dykes` `stones` | 난간이 있는 산책로 데크, 길가의 낮은 돌담, 물가에 흩어진 바위 |
 | `turf` | 건물 없는 빈 땅을 모래흙 대신 풀밭으로 둔다 |
@@ -166,7 +176,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `rampart` `merlons` | 성벽 높이와 두께, 모양. `merlons` 를 적으면 바깥쪽 끝에 총안이 뚫린 여장을 얹는다. 이때 `rampart` 의 `parapet` 은 0 으로 둔다. `gaps`(`[x, y, 반지름]`)는 성문처럼 비울 곳 |
 | `yard` | 숲이나 잔디로 잡힌 흙마당. 물가 바위 모형 뒤처럼 땅이 잔디로 덮인 곳은 `sites` 파일에 `relay` 를 `true` 로 적어야 흙마당과 어도가 다시 깔린다 |
 | `works` | 다리, 굴뚝, 품계석, 월대, 계단, 석등, 탑 같은 시설물. 만드는 함수는 `works.py` 의 `MAKE` 표에 있다. 높이는 `z` 로 직접 적거나 `on`(건물 이름)과 `up` 으로 그 건물 위에 올린다. `clear` 가 `false` 면 둘레의 나무를 비우지 않는다. 산비탈을 덮는 바위처럼 넓은 것은 나무를 비울 반지름을 `keep` 으로 줄인다 |
-| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `pond` 는 얕은 못에만 적용하고 깊은 물길은 돌벽으로 둔다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`), 수련(`lily`), 잎이 작은 수련(`nymph`)을 띄울 연못 안의 한 점(한 점이 연못 전체를 덮는다. 중심에서 멀어도 잎을 제 크기로 만들려면 `tall`, 다리 밑처럼 비울 곳은 `[x, y, "off", 반지름]`), `willows` 는 늘어진 버드나무의 자리와 크기 |
+| `edge` `isles` `lotus` `willows` | 연못. `edge` 가 `earth` 면 물가를 돌벽 대신 풀 비탈로 만든다. `pond` 는 얕은 못에만 적용하고 깊은 물길은 돌벽으로 둔다. `isles` 는 지도에 없는 섬 `{물 번호: [고리]}`, `lotus` 는 연잎(`lotus`), 수련(`lily`), 잎이 작은 수련(`nymph`)을 띄울 연못 안의 한 점(한 점이 연못 전체를 덮는다. 중심에서 멀어도 잎을 제 크기로 만들려면 `tall`, 다리 밑처럼 비울 곳은 `[x, y, "off", 반지름]`, 한 무리만 띄우려면 네 번째 값으로 반지름을 적는다), `willows` 는 늘어진 버드나무의 자리와 크기 |
 | `channels` `bank` `rails` | 물길(`ring` 고리, `osm` 지도의 개울, `line` 직접 그린 개울과 너비 `w`. `top` 은 물 표면의 높이이고, 둘레 땅은 여기에 `depth` 를 더한 높이에 맞춘다), 연못 벽 높이, 난간 |
 | `lawn` `paved` `slab` `trees` | 잔디, 박석, 어도, 직접 심는 나무(`[x, y, 종류, 크기, 밑동 높이]`. 종류는 `needleleaved` `broadleaved` `bamboo`, 밑동 높이는 모형 비탈 위에 심을 때만 적는다) |
 | `woods` `rubble` | 숲으로 덮을 고리와 물길 벽을 막돌로 쌓을 고리. `woods` 가 `true` 면 구역 전체가 숲이고 마당과 길, 건물 둘레는 비운다 |

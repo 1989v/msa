@@ -1,0 +1,24 @@
+{
+  "macro": {
+    "gender": 0.0,
+    "age": 0.45,
+    "muscle": 0.62,
+    "weight": 0.38,
+    "proportions": 0.6,
+    "height": 0.48,
+    "race": {
+      "asian": 0.6,
+      "caucasian": 0.3,
+      "african": 0.1
+    }
+  },
+  "skin": "young_asian_female",
+  "eyebrows": "eyebrow006",
+  "eyelashes": "eyelashes03",
+  "hair": "ponytail01",
+  "clothes": [
+    "female_sportsuit01",
+    "shoes02"
+  ],
+  "subdiv": 0
+}

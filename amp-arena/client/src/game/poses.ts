@@ -39,6 +39,8 @@ export const POSES = {
   tackle: P(40, 6, [60, 0], [50, 0], [-10, -40], [-35, 0], 0.08, 0, 0.22),
   divekick: P(26, 4, [-50, 20], [-60, 20], [85, 0], [-20, -60], 0, 0, 0.16),
   airAttack: P(14, 2, [-50, 45], [-60, 35], [98, -8], [15, -70], 0.08, 0, 0.18),
+  elbowWind: P(4, 0, [40, 130], [-30, 60], [40, -80], [20, -70], 0.04),
+  elbow: P(30, 6, [72, 138], [-40, 70], [24, -86], [52, -112], 0.04, 0, 0.16),
   uppercutWind: P(14, 6, [-40, 90], [20, 60], [35, -40], [-20, -10], -0.08),
   uppercut: P(-8, -8, [140, 0], [-30, 60], [30, -20], [-30, 0], 0.06, 0, 0.12),
   guard: P(6, 2, [55, -125], [50, -120], [20, -30], [-15, -25], -0.03),
@@ -75,6 +77,10 @@ export const POSES = {
   knee: P(12, 4, [-30, 70], [40, 60], [110, -115], [-20, 0], 0.04, 0, 0.1),
   axeWind: P(-12, -6, [-30, 40], [40, 50], [150, -20], [-20, 0], 0.06),
   axeKick: P(22, 10, [-40, 30], [50, 40], [50, 0], [-15, 0], 0, 0, 0.16),
+  // 주운 것을 마시고, 입고, 바닥에 놓는다
+  drink: P(-10, -14, [82, 118], [10, 30], [6, -4], [-8, 0]),
+  wear: P(6, 12, [58, 112], [54, 116], [6, -4], [-8, 0]),
+  place: P(44, 14, [58, 6], [20, 40], [70, -100], [10, -70], -0.3),
 } as const;
 
 export type PoseId = keyof typeof POSES;
@@ -106,10 +112,17 @@ export const MOVE_POSES: Record<MoveId, [PoseId, PoseId]> = {
   an1: ['swingWind', 'swing'], an2: ['swing2Wind', 'swing2'], anCrush: ['slamWind', 'slam'], anQuake: ['slamWind', 'slam'], anDrop: ['slamWind', 'slam'],
   dg1: ['jabWind', 'jab'], dg2: ['straightWind', 'straight'], dg3: ['jabWind', 'jab'], dgFinish: ['hookWind', 'hook'], dgBlink: ['thrust', 'thrust'],
   ckThrow: ['throw', 'throw'], ckHeavy: ['throw', 'throw'], ckSpin: ['roll', 'throw'],
+  airElbow: ['elbowWind', 'elbow'], jumpKick: ['jump', 'divekick'],
   gunWhip: ['hookWind', 'hook'], gunWhip2: ['swingWind', 'swing'], // 총열로 후려친다
   hm1: ['swingWind', 'swing'], hm2: ['swing2Wind', 'swing2'], hmDrop: ['slamWind', 'slam'], hmQuake: ['slamWind', 'slam'], hmShock: ['slamWind', 'slam'],
   cn1: ['shoot', 'shoot'], cnHeavy: ['shoot', 'shoot'], cnBarrage: ['shoot', 'shoot'],
+  batSwing: ['swing2Wind', 'swing2'], batSmash: ['swingWind', 'swing'], sledgeSwing: ['slamWind', 'slam'], pistolShot: ['shoot', 'shoot'], sprayPuff: ['shoot', 'shoot'], itemUse: ['place', 'place'],
   st1: ['thrustWind', 'thrust'], st2: ['swingWind', 'swing'], st3: ['thrustWind', 'thrust'], stSweep: ['swing2Wind', 'swing2'], stVault: ['roundWind', 'kickHigh'],
+  ultBare: ['uppercutWind', 'straight'], ultRocket: ['straightWind', 'straight'], ultKnuckle: ['straightWind', 'straight'], ultChain: ['swing2Wind', 'swing2'],
+  ultShield: ['bashWind', 'bash'], ultClaw: ['swingWind', 'swing'], ultAnchor: ['slamWind', 'slam'],
+  ultPistols: ['roll', 'shoot'], ultDagger: ['roundWind', 'swing2'], ultChakram: ['throw', 'throw'],
+  ultGreatsword: ['slamWind', 'slam'], ultHammer: ['slamWind', 'slam'], ultCannon: ['shoot', 'shoot'],
+  ultSpear: ['throw', 'throw'], ultStaff: ['swing2Wind', 'swing2'], ultNunchaku: ['roundWind', 'roundhouse'],
   nc1: ['jabWind', 'jab'], nc2: ['hookWind', 'hook'], nc3: ['straightWind', 'straight'], ncFinish: ['swing2Wind', 'swing2'], ncStorm: ['roundWind', 'roundhouse'],
 };
 
@@ -126,8 +139,8 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   };
 }
 
-/** 상태·틱·동작 → 목표 포즈. 공격은 프레임 데이터의 발동/지속/후딜 구간으로 키프레임을 나눈다. */
-export function targetPose(state: PState, t: number, move: MoveId | null, speed: number, grounded: boolean, holding = false): Pose {
+/** 상태·틱·동작 → 목표 포즈. poses 를 주면 그 동작의 박자에 다른 준비·타격 자세를 쓴다. 공격은 프레임 데이터의 발동/지속/후딜 구간으로 키프레임을 나눈다. */
+export function targetPose(state: PState, t: number, move: MoveId | null, speed: number, grounded: boolean, holding = false, poses: readonly [PoseId, PoseId] = MOVE_POSES[move ?? 'jab']): Pose {
   if (holding && (state === 'idle' || state === 'walk' || state === 'run' || state === 'jump' || state === 'fall' || state === 'land')) {
     const base = targetPose(state, t, move, speed, grounded, false);
     return { ...base, nearArm: [165, 10], farArm: [165, 10] };
@@ -153,8 +166,7 @@ export function targetPose(state: PState, t: number, move: MoveId | null, speed:
     case 'land': return t < 3 ? POSES.land : lerpPose(POSES.land, POSES.idle, (t - 3) / 6);
     case 'attack': case 'special': case 'dashAttack': case 'jumpAttack': {
       const m = MOVES[move ?? 'jab'];
-      const [windId, strikeId] = MOVE_POSES[move ?? 'jab'];
-      const wind = POSES[windId], strike = POSES[strikeId];
+      const wind = POSES[poses[0]], strike = POSES[poses[1]];
       if (m.activeUntilLand) return strike;
       if (move === 'spinKick' && t >= m.startup && t < m.startup + m.active) return { ...strike, spin: 0, lean: strike.lean, lift: 0.05 };
       if (t < m.startup) {
