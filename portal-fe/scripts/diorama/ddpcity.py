@@ -43,19 +43,33 @@ def panelled(g,P,z0,z1,mat,f,roof='sheetgrey',jx=3.,jz=1.05,lip=1.,skip=()):
         W,l=face(P[i],P[(i+1)%n]); wall(g,W,0,l,z0,z1,mat,f and l>6,jx=jx,jz=jz)
     flat(g,P,z1-lip*.6,roof); lip and parapet(g,P,z1-lip,mat,lip,.4)
     return P
+def plantroom(g,P,z,f,seed,step=9.):
+    """coolers, ducts and lift houses scattered over a flat roof"""
+    from seomun import bx
+    r=np.random.default_rng(seed); q=Polygon(P).buffer(-3.); x0,y0,x1,y1=q.bounds; a=np.arctan2(*(A_(P[1])-A_(P[0]))[::-1]); k=0
+    for x in np.arange(x0,x1,step):
+        for y in np.arange(y0,y1,step):
+            p=(x+r.uniform(-2,2),y+r.uniform(-2,2)); k+=1
+            if not q.contains(Point(p)) or r.random()<.35 or(not f and k%3): continue
+            w,d,h=r.uniform(1.6,4.6),r.uniform(1.4,3.),r.uniform(1.1,2.6); bx(g,(0,0,h/2),(w,d,h),('zincsteel','sheetgrey','cleanwhite')[k%3],T((*p,z),rz=a),.5); f and w>2.6 and bx(g,(0,0,h+.14),(w*.5,d*.6,.28),'blackmetal',T((*p,z),rz=a),.5)
+def shops(g,W,x0,x1,z0,z1,f,seed=1,out=.4,pier='paleslab'):
+    """row of shop fronts between piers, a board over each"""
+    bump(g,W,x0,x1,z0,z1,out,'inkfront'); n=max(1,round((x1-x0)/6.)); X=np.linspace(x0,x1,n+1); C=('cleanwhite','blushpaint','skypaint','cleanwhite','postred','cleanwhite','bluepaint','boomyellow')
+    for i,(a,b) in enumerate(zip(X,X[1:])): bump(g,W,a-.3,a+.3,z0,z1,out+.25,pier); bump(g,W,a+.5,b-.5,z1-1.3,z1-.3,out+.18,C[(i*3+seed)%8]); f and [bump(g,W,x-.04,x+.04,z0,z1-1.3,out+.05,'zincsteel') for x in np.linspace(a,b,5)[1:-1]]
+    bump(g,W,x1-.3,x1+.3,z0,z1,out+.25,pier)
 # ---------------------------------------------------------------- the block with the round glass tower
 def glasstower(g,f):
     B='panelivory'; P1,P0=(-175.,29.),(-137.,88.); Q=A_([P1,P0,(-180.,112.),(-215.,50.),(-229.,44.),(-229.,34.),(-214.,18.),(-196.,14.)]); W,L=face(P1,P0); FL=[9.+4.15*k for k in range(9)]; R=46.5; TOP=53.
     put=lambda x,y,z=0.:(W@A_([x,y,z,1.]))[:3]; n=len(Q)
     def ledge(x0,x1,Z,p=.75,mat='towerwhite'): [bump(g,W,x0,x1,z-.16,z+.14,p,mat) for z in Z]
-    flat(g,Q,R,'paleslab')
+    flat(g,Q,R,'paleslab'); plantroom(g,[(-210,45),(-190,45),(-170,80),(-186,100)],R,f,7)
     # front on the road, from the south end to the corner at the north
     bump(g,W,.2,1.8,-3,TOP+.6,.9,B); glaze(g,W,1.8,7.,-3,R,'tealfront',1.3,2.07,.7); wall(g,W,7.,18.,-3,R,B,f,0.,4.,1.05)
     if f: [bump(g,W,7.4,17.8,z,z+.16,.28,'paleslab') for z in np.arange(12.,R-1,2.07)]
     glaze(g,W,33.,38.5,-3,R,'tealfront',1.4,2.07,.5); glaze(g,W,38.5,64.,-3,31.,'inkfront',1.6,2.07,.9); ledge(32.4,39.,FL)
     bump(g,W,38.5,62.,31.,R,1.3,B); bump(g,W,38.5,62.,26.8,31.,.9,'tealfront'); glaze(g,W,38.6,61.9,26.9,30.9,'azurefront',1.5,4.,-.93); [bump(g,W,38.4,62.1,z,z+.2,1.42,'paleslab') for z in(36.9,37.5)]
     V=W.copy(); V[:3,3]=put(0,-1.3)
-    if f: wall(g,V,38.5,62.,31.,R,B,True,-.004,4.,1.05); t=np.linspace(np.radians(65),np.radians(262),16); ring=[put(46.3+2.9*np.cos(a),-1.44,41.9+2.9*np.sin(a)) for a in t]; [bar(g,a,b,.34,'ringorange') for a,b in zip(ring,ring[1:])]; word(g,V,'쇼핑몰',52.6,40.2,3.1,'bluepaint',.16,.25)
+    if f: wall(g,V,38.5,62.,31.,R,B,True,-.03,4.,1.05); t=np.linspace(np.radians(65),np.radians(262),16); ring=[put(46.3+2.9*np.cos(a),-1.5,41.9+2.9*np.sin(a)) for a in t]; [bar(g,a,b,.34,'ringorange') for a,b in zip(ring,ring[1:])]; word(g,V,'쇼핑몰',52.6,40.2,3.1,'bluepaint',.16,.25)
     bump(g,W,41.,53.4,11.,25.6,1.5,'zincsteel'); quad(g,W,(41.7,-1.53,11.7),(52.7,-1.53,11.7),(52.7,-1.53,24.9),(41.7,-1.53,24.9),'panelwhite'); bump(g,W,40.6,55.2,5.6,9.8,1.2,'blushpaint'); ledge(56.,64.,FL[:5],.9)
     bump(g,W,60.2,64.,-3,31.,.7,B); wall(g,W,64.,L,-3,TOP,B,f,0.,3.1,1.05); ledge(60.,L+.5,FL,.8)
     bump(g,W,33.,64.,4.2,5.2,2.2,'sheetgrey'); quad(g,W,(33.,-.9,-3.),(64.,-.9,-3.),(64.,-.9,4.2),(33.,-.9,4.2),'glass')
@@ -78,9 +92,9 @@ def glasstower(g,f):
     parapet(g,Q,R-.1,B,1.,.4)
     # boxes on the roof: the large frame with its red lattice, the lift house beside it
     S(39.4,65.,5.,17.,R,66.,B); S(33.,39.4,4.,16.,R,60.,B); V=W.copy(); V[:3,3]=put(0,5.); quad(g,V,(43.6,-.02,54.),(57.6,-.02,54.),(57.6,-.02,64.7),(43.6,-.02,64.7),'blackmetal'); [bump(g,V,a,b,c,d,.5,B) for a,b,c,d in((42.9,43.6,53.3,65.4),(57.6,58.3,53.3,65.4),(42.9,58.3,64.7,65.4),(42.9,58.3,53.3,54.))]
-    for x in np.linspace(44.6,56.6,8 if f else 5): bump(g,V,x-.11,x+.11,54.,64.7,.35,'postred')
-    for z in np.linspace(55.6,63.2,5 if f else 3): bump(g,V,43.6,57.6,z-.11,z+.11,.42,'postred')
-    if f: [(bar(g,put(x,4.75,54.),put(x+1.7,4.75,64.7),.14,'postred'),bar(g,put(x+1.7,4.75,54.),put(x,4.75,64.7),.14,'postred')) for x in np.linspace(44.6,54.9,7)]
+    for x in np.linspace(44.6,56.6,8 if f else 5): bump(g,V,x-.11,x+.11,54.,64.7,.35,'winepaint')
+    for z in np.linspace(55.6,63.2,5 if f else 3): bump(g,V,43.6,57.6,z-.11,z+.11,.42,'winepaint')
+    if f: [(bar(g,put(x,4.75,54.),put(x+1.7,4.75,64.7),.14,'winepaint'),bar(g,put(x+1.7,4.75,54.),put(x,4.75,64.7),.14,'winepaint')) for x in np.linspace(44.6,54.9,7)]
     U=W.copy(); U[:3,3]=put(0,4.); holes(g,U,33.4,39.,R+1,4.15,3,5.6,1.6,1.4,1.2,'azurefront',f)
     # round towers
     c=put(25.2,-3.6)[:2]; r=7.8; w=np.degrees(np.arctan2(*(W[:2,0][::-1]))); drum(g,c,r,[-3.,64.8],'tealglaze',f,(1.63,2.07)); drum(g,c,r,[64.8,71.3],'clearfront',f,(1.63,3.25)); drum(g,c,r+.12,[71.2,73.6],B,f); flat(g,[(c[0]+r*np.cos(a),c[1]+r*np.sin(a)) for a in np.linspace(0,2*np.pi,15)[:-1]],73.2,'sheetgrey')
@@ -167,7 +181,7 @@ def leaningcrown(g,f):
     bump(g,W,0,L,6.6,8.2,1.9,w); quad(g,W,(0,-.9,G0),(L,-.9,G0),(L,-.9,6.6),(0,-.9,6.6),'glass'); [bump(g,W,x-.4,x+.4,G0,6.6,1.4,w) for x in np.linspace(.6,L-.6,7)]; bump(g,W,X[4],X[7],9.,21.,.9,'blackstone')
     W,l=face(Q[1],Q[2]); wall(g,W,0,4.,G0,R+7.5,w,f); glaze(g,W,4.,13.,G0,R,'inkfront',1.5,1.98); wall(g,W,13.,l,G0,R,w,f); holes(g,W,15.,l-1,5.,3.96,11,3.6,1.9,1.7,1.1,'inkfront',f); bump(g,W,0,l,R,R+1.4,.4,w)
     for i in(2,3): W,l=face(Q[i],Q[(i+1)%4]); wall(g,W,0,l,G0,R+1.4,w,f); holes(g,W,2.,l-2,5.,3.96,11,4.4,2.2,1.7,1.1,'inkfront',f)
-    flat(g,Q,R+.3,'sheetgrey'); panelled(g,[(-146,142),(-136,137),(-130,148),(-140,153)],R,R+5.5,w,f,lip=0)
+    flat(g,Q,R+.3,'sheetgrey'); plantroom(g,Q,R+.3,f,8,8.); panelled(g,[(-146,142),(-136,137),(-130,148),(-140,153)],R,R+5.5,w,f,lip=0)
     c=A_((-133.,124.)); H1=R+24.
     for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1)): bar(g,(c[0]+sx*.9,c[1]+sy*.9,R),(c[0]+sx*.6,c[1]+sy*.6,R+18.),.28,'towerwhite')
     for z in(8.,12.5): lathe(g,[(1.9,R+z),(1.9,R+z+1.1)],8,I['zincsteel'],c=(*c,0),smooth=False,rnd=.5)
@@ -180,7 +194,7 @@ def curvedhotel(g,f):
         a,c=K[i],K[(i+1)%4]; m=(a+c)/2
         if m[0]>-80: bump(g,W,l*.30,l*.66,17.,24.,.5,'cleanwhite'); bump(g,W,l*.66,l*.9,7.,23.,.4,'inkfront')
         elif m[1]<190: bump(g,W,l*.25,l*.75,15.,23.,.5,'cleanwhite'); holes(g,W,2.,l-2,5.,4.2,2,5.,3.2,2.2,.9,'inkfront',f)
-    C=A_([(-102.,183.),(-95.,184.6),(-88.,189.6),(-82.,196.3),(-76.,206.3),(-71.6,218.),(-68.5,231.)]); curved(g,C,[Z,TOP],'greenfront',(1.5,1.8),smooth=True); fh=3.53
+    C=A_([(-102.,183.),(-95.,184.6),(-88.,189.6),(-82.,196.3),(-76.,206.3),(-71.6,218.),(-68.5,231.)]); curved(g,C,[Z,TOP],'mintfront',(1.5,1.8),smooth=True); fh=3.53
     for z in np.arange(Z+fh,TOP+.1,fh): curved(g,C,[z-.16,z+.16],'inkmetal',out=lambda q:.85); t=np.gradient(C,axis=0); t/=np.hypot(*t.T)[:,None]; o=C+np.c_[t[:,1],-t[:,0]]*.85; [g.add(np.array([(*C[i],z+s*.16),(*o[i],z+s*.16),(*o[i+1],z+s*.16),(*C[i+1],z+s*.16)]),[[0,1,2,3] if s>0 else [3,2,1,0]],None,I['inkmetal'],.5) for i in range(len(C)-1) for s in(-1,1)]
     R=[tuple(C[-1]),(-111.,237.),(-125.,191.),tuple(C[0])]
     for i in range(3):
@@ -224,7 +238,7 @@ def glassbox(g,f):
         W,l=face(Q[i],Q[(i+1)%4]); a=26. if i==1 else 0.
         if a: glaze(g,W,0,a,G0,TOP,'mintfront',1.5,1.95); bump(g,W,3.,a-3,10.,36.,.5,'cleanwhite'); [bump(g,W,0,a,z-.1,z+.1,.15,'towerwhite') for z in np.arange(7.8,TOP,3.9)]
         wall(g,W,a,l,G0,TOP,w,f); holes(g,W,a+1,l-1,8.,3.9,10,4.2,2.,1.9,1.,'inkfront',f)
-    flat(g,Q,TOP-.3,'sheetgrey'); C=Polygon(Q).buffer(-.6).exterior.coords[:-1]; K=ccw(A_(C))
+    flat(g,Q,TOP-.3,'sheetgrey'); plantroom(g,Q,TOP-.3,f,9); C=Polygon(Q).buffer(-.6).exterior.coords[:-1]; K=ccw(A_(C))
     for i in range(4): W,l=face(K[i],K[(i+1)%4]); [bump(g,W,x-.1,x+.1,TOP-.4,TOP+3.4,.3,'towerwhite') for x in np.arange(.3,l,1.5 if f else 4.)]; bump(g,W,0,l,TOP+3.4,TOP+4.,1.4,'towerwhite',.7)
     c=A_((-94.,-62.)); [bar(g,(c[0]+2.4*np.cos(a),c[1]+2.4*np.sin(a),TOP),(c[0]+.35*np.cos(a),c[1]+.35*np.sin(a),TOP+17),.3,'towerwhite') for a in np.radians((45,135,225,315))]; [lathe(g,[(2.3-k*.38,TOP+2+k*3),(2.3-k*.38,TOP+2.3+k*3)],8,I['towerwhite'],c=(*c,0),smooth=False,rnd=.5) for k in range(5)]; mast(g,c,TOP+16,TOP+38,.2,f)
 def darkmiddle(g,f):
@@ -232,11 +246,11 @@ def darkmiddle(g,f):
     Q=A_([(86.,-47.),(60.,-37.),(46.,-72.),(72.,-82.)]); w='panelwhite'; TOP=49.; G0=0.
     for i in range(4):
         W,l=face(Q[i],Q[(i+1)%4])
-        if i%2==0: a,b=(l-10.,l) if i==0 else (0,10.); c,d=(0,5.) if i==0 else (l-5.,l); wall(g,W,a,b,G0,TOP+(0 if i==0 else 2),w,f); holes(g,W,a+.6,b-.6,4.5,3.7,12,3.,1.4,1.9,1.,'inkfront',f); bump(g,W,c,d,G0,TOP+3.5,.5,w); x0,x1=min(b,d),max(a,c); glaze(g,W,x0,x1,G0,TOP,'greenfront',1.5,1.85,.3); [bump(g,W,x0,x1,z-.08,z+.08,.08,'inkmetal',.3) for z in np.arange(4.5,TOP,3.7)]
-        else: wall(g,W,0,l,G0,TOP,w,f); holes(g,W,1.,l-1,4.5,3.7,12,3.3,1.7,1.9,1.,'inkfront',f)
+        if i%2: c=l-5.5 if i==1 else 0.; glaze(g,W,5.5 if i==3 else 0.,l if i==3 else l-5.5,G0,TOP,'greenfront',1.5,1.85,.3); bump(g,W,c,c+5.5,G0,TOP+3.5,.6,w,.3); [bump(g,W,5.5 if i==3 else 0.,l if i==3 else l-5.5,z-.08,z+.08,.08,'inkmetal',.3) for z in np.arange(4.5,TOP,3.7)]; bump(g,W,l*.42,l*.5,20.,42.,.35,'bluefront',.3)
+        else: wall(g,W,0,l,G0,TOP+2,w,f); holes(g,W,1.,l-1,4.5,3.7,12,3.6,1.5,1.8,1.,'inkfront',f); bump(g,W,l-4.5 if i==0 else 0.,l if i==0 else 4.5,G0,TOP+4.,.5,w)
     flat(g,Q,TOP-.4,'sheetgrey'); parapet(g,Q,TOP-.6,w,1.2,.4); panelled(g,[(62,-62),(74,-66),(70,-76),(58,-71)],TOP-.4,TOP+4,w,False,lip=0)
 def ribbonhotel(g,f):
-    Q=A_([(-123.,-134.),(-144.,-126.),(-159.,-139.),(-164.,-156.),(-141.,-161.),(-129.,-154.)]); K=panelled(g,Q,-3.,72.,'precast',False)
+    Q=A_([(-123.,-134.),(-144.,-126.),(-159.,-139.),(-164.,-156.),(-141.,-161.),(-129.,-154.)]); K=panelled(g,Q,-3.,72.,'wallpale',False)
     for i in range(len(K)): W,l=face(K[i],K[(i+1)%len(K)]); l>6 and holes(g,W,.8,l-.8,7.,3.35,19,3.2,2.1,1.9,.8,'inkfront',False); bump(g,W,0,l,-3,5.,.3,'inkfront')
 # ---------------------------------------------------------------- behind the park
 def loggiahall(g,f):
@@ -246,38 +260,38 @@ def loggiahall(g,f):
         W,l=face(K[i],K[(i+1)%n]); wall(g,W,0,l,G0,Z,s,f,jx=2.4,jz=1.1)
         if l<8: continue
         for a in np.arange(5.,l-7,12.6): [(quad(g,W,(a+x,-.03,z),(a+x+1.2,-.03,z),(a+x+1.2,-.03,z+h),(a+x,-.03,z+h),'inkfront'),f and bump(g,W,a+x-.1,a+x+1.3,z-.2,z,.18,'paleslab')) for x in(0,2.1,4.2,6.3) for z,h in((13.6,4.2),(7.6,3.6))]
-        glaze(g,W,.6,l-.6,Z,TOP-.4,'inkfront',2.4,2.8,2.2); [bump(g,W,x-.25,x+.25,Z,TOP-.2,.5,'inkmetal',.8) for x in np.linspace(.8,l-.8,max(2,round(l/(4. if f else 8.))))]; bump(g,W,0,l,Z,Z+.9,.25,s); bump(g,W,l*.2,l*.8,G0,4.4,.3,'inkfront')
-    flat(g,K,Z+.02,'paleslab'); R=ccw(A_(Polygon(K).buffer(1.9,join_style=2).simplify(.8).exterior.coords[:-1])); flat(g,R,TOP+.5,'sheetgrey'); flat(g,R,TOP,'inkmetal',False); [(lambda a:quad(g,a[0],(0,0,TOP),(a[1],0,TOP),(a[1],0,TOP+.5),(0,0,TOP+.5),'inkmetal'))(face(R[i],R[(i+1)%len(R)])) for i in range(len(R))]; panelled(g,[(215,120),(232,120),(235,140),(216,140)],TOP+.4,TOP+4.4,'zincsteel',False,lip=0); bump(g,face(K[0],K[1])[0],0,7.,Z+1,TOP-.5,.9,'goldsand' if False else 'tanboard')
+        glaze(g,W,.6,l-.6,Z,TOP-.4,'inkfront',2.4,2.8,2.2); [bump(g,W,x-.25,x+.25,Z,TOP-.2,.5,'inkmetal',.8) for x in np.linspace(.8,l-.8,max(2,round(l/(4. if f else 8.))))]; bump(g,W,0,l,Z,Z+.9,.25,s); shops(g,W,l*.2,l*.8,G0,4.4,f,i,.3,s)
+    plantroom(g,[(210,125),(236,125),(244,170),(210,166)],TOP+.5,f,4,8.); flat(g,K,Z+.02,'paleslab'); R=ccw(A_(Polygon(K).buffer(1.9,join_style=2).simplify(.8).exterior.coords[:-1])); flat(g,R,TOP+.5,'sheetgrey'); flat(g,R,TOP,'inkmetal',False); [(lambda a:quad(g,a[0],(0,0,TOP),(a[1],0,TOP),(a[1],0,TOP+.5),(0,0,TOP+.5),'inkmetal'))(face(R[i],R[(i+1)%len(R)])) for i in range(len(R))]; panelled(g,[(215,120),(232,120),(235,140),(216,140)],TOP+.4,TOP+4.4,'zincsteel',False,lip=0); bump(g,face(K[0],K[1])[0],0,7.,Z+1,TOP-.5,.9,'goldsand' if False else 'tanboard')
 def louvreblock(g,f):
     """white panelled market hall: louvres in a grid along its top, narrow strips of glass lower down, a plain bay in front"""
     Q=A_([(133.,238.),(142.,238.),(181.,217.),(184.,219.),(180.,296.),(130.,294.)]); w='panelwhite'; K=panelled(g,Q,-2.,33.,w,f,jx=2.2,jz=1.5); n=len(K)
     for i in range(n):
         W,l=face(K[i],K[(i+1)%n])
         if l<12: continue
-        for z in(17.,21.6,26.2): [(bump(g,W,x,x+3.,z,z+3.5,-.05,'blackmetal',.0) if False else quad(g,W,(x,-.03,z),(x+3.,-.03,z),(x+3.,-.03,z+3.5),(x,-.03,z+3.5),'inkmetal'),f and [quad(g,W,(x,-.05,z+k*.5),(x+3.,-.05,z+k*.5),(x+3.,-.05,z+k*.5+.14),(x,-.05,z+k*.5+.14),'zincsteel') for k in range(1,7)]) for x in np.arange(l*.58,l-3.4,3.8)]
-        bump(g,W,l*.06,l*.52,-2,28.,2.6,'panelivory'); V=W.copy(); V[:3,3]=(W@A_([0,-2.6,0,1]))[:3]; f and wall(g,V,l*.06,l*.52,-2,28.,'panelivory',True,-.004,2.2,1.5)
-        for x in(l*.30,l*.43): glaze(g,V,x,x+1.9,2.,24.,'inkfront',1.,2.2,-.03)
-        bump(g,W,l*.54,l,-2,4.5,.4,'inkfront'); bump(g,W,0,l,4.5,5.4,1.6,'sheetgrey')
-    panelled(g,[(150,262),(168,262),(168,278),(150,278)],33.,37.,w,False,lip=0)
+        for z in(12.6,17.2,21.8,26.4): [(bump(g,W,x,x+3.,z,z+3.5,-.05,'blackmetal',.0) if False else quad(g,W,(x,-.03,z),(x+3.,-.03,z),(x+3.,-.03,z+3.5),(x,-.03,z+3.5),'inkmetal'),f and [quad(g,W,(x,-.05,z+k*.5),(x+3.,-.05,z+k*.5),(x+3.,-.05,z+k*.5+.14),(x,-.05,z+k*.5+.14),'zincsteel') for k in range(1,7)]) for x in np.arange(l*.74,l-3.4,3.8)]
+        bump(g,W,l*.06,l*.58,-2,28.,2.6,'panelivory'); V=W.copy(); V[:3,3]=(W@A_([0,-2.6,0,1]))[:3]; f and wall(g,V,l*.06,l*.58,-2,28.,'panelivory',True,-.03,2.2,1.5)
+        for x in(l*.40,l*.53): glaze(g,V,x,x+1.9,2.,24.,'tealfront',1.,2.2,-.05)
+        shops(g,W,l*.6,l,-2,4.5,f,i); bump(g,W,0,l,4.5,5.4,1.6,'sheetgrey')
+    panelled(g,[(150,262),(168,262),(168,278),(150,278)],32.4,37.,w,False,lip=0); plantroom(g,K,32.4,f,3)
 def crescent(g,f):
     """curved mall of plain grey panels with a ribbon of glass under its rim and a pair of round glass lifts; a tower of silver and glass chequers beside a dark slab"""
     M_=A_([(71,350),(47,349),(51,328),(53,318),(57,303),(62,291),(71,283),(90,270),(113,261),(120,284),(102,292),(85,304),(79,319),(75,334)]); K=ccw(M_); n=len(K); r=np.random.default_rng(4); c='stonepanel'; TOP=36.
     for i in range(n):
-        W,l=face(K[i],K[(i+1)%n]); wall(g,W,0,l,-2,TOP,c,f,jx=2.4,jz=1.8); bump(g,W,0,l,-2,4.6,.4,'inkfront'); bump(g,W,0,l,4.6,5.4,1.4,'sheetgrey')
+        W,l=face(K[i],K[(i+1)%n]); wall(g,W,0,l,-2,TOP,c,f,jx=2.4,jz=1.8); shops(g,W,0,l,-2,4.6,f,i); bump(g,W,0,l,4.6,5.4,1.4,'sheetgrey')
         if max(K[i][1],K[(i+1)%n][1])<330 and K[i][0]<95: glaze(g,W,0,l,27.5,30.,'tealfront',1.6,2.5,-.03)
         if f and l>8: [quad(g,W,(x-e,-.04,z-e),(x+e,-.04,z-e),(x+e,-.04,z+e),(x-e,-.04,z+e),'whiteglass') for x,z,e in zip(r.uniform(1,l-1,int(l*.7)),r.uniform(8,26,int(l*.7)),r.uniform(.12,.26,int(l*.7)))]
-    flat(g,K,TOP-.5,'paleslab'); parapet(g,K,TOP-.8,c,1.2,.4)
+    flat(g,K,TOP-.5,'paleslab'); parapet(g,K,TOP-.8,c,1.2,.4); plantroom(g,[(66,290),(90,272),(112,264),(117,282),(86,300),(66,300)],TOP-.5,f,6)
     for p in((80.6,274.4),(77.6,276.9)): drum(g,p,1.9,[-2.,41.],'clearfront',f,(1.2,2.)); [hoop(g,p,1.9,z,z+.25,.12,'towerwhite',f) for z in np.arange(2.,41.,4. if f else 13.)]; lathe(g,[(2.1,40.6),(2.1,42.2)],12,I['zincsteel'],c=(*p,0),rnd=.5)
     T_=A_([(68,350),(72,334),(75,321),(71,311),(65,309),(57,315),(52,321),(50,335)]); K=ccw(T_); n=len(K); z1=lambda p:86.-(p[1]-309)*.12
     for i in range(n):
         a,b=K[i],K[(i+1)%n]; W,l=face(a,b); za,zb=z1(a),z1(b); z=min(za,zb)-1.; glaze(g,W,0,l,TOP,z,'clearfront',1.5,1.75); m=max(1,round(l/1.5)); k=int((z-TOP)/1.75)
-        cells=[(u,v) for u in range(m) for v in range(k) if r.random()<.44] if f else []; [quad(g,W,(u*l/m,-.05,TOP+v*1.75),((u+1)*l/m,-.05,TOP+v*1.75),((u+1)*l/m,-.05,TOP+(v+1)*1.75),(u*l/m,-.05,TOP+(v+1)*1.75),'silverskin',r.uniform(.2,.9)) for u,v in cells]
+        m=max(1,round(l/1.15)); cells=[(u,v) for u in range(m) for v in range(k) if r.random()<.5] if f else []; [quad(g,W,(u*l/m,-.05,TOP+v*1.75),((u+1)*l/m,-.05,TOP+v*1.75),((u+1)*l/m,-.05,TOP+(v+1)*1.75),(u*l/m,-.05,TOP+(v+1)*1.75),'silverskin',r.uniform(.2,.9)) for u,v in cells]
         f or [bump(g,W,0,l,q-.4,q+.5,.06,'silverskin') for q in np.arange(TOP+3.5,z,3.5)]
-        g.add(np.array([(*a,z),(*b,z),(*b,zb),(*a,za)]),[[0,1,2,3]],None,I['silverskin'],.5)
+        bar(g,(*a,za+5),(*b,zb+5),.5,'towerwhite'); [bar(g,(*(a+(b-a)*s),z),(*(a+(b-a)*s),za+(zb-za)*s+5),.26,'towerwhite') for s in np.arange(0,1,1/max(1,round(l/(2.4 if f else 5.))))]; [bar(g,(*a,z+h),(*b,z+h),.2,'towerwhite') for h in((2.,4.) if f else (3.,))]
     flat(g,K,z1((60,349))-2.5,'sheetgrey'); P=panelled(g,[(46.6,349.),(50.4,328.),(52.4,318.5),(56.6,321.),(52.6,350.)],-2.,85.,'inkmetal',False)
     for i in range(len(P)): W,l=face(P[i],P[(i+1)%len(P)]); l>9 and holes(g,W,1.,l-1,8.,3.5,21,5.,.9,2.6,.4,'clearfront',f)
 def lowmarket(g,f):
-    Q=A_([(229,235),(230,222),(227,212),(220,206),(212,204),(204,206),(195,213),(192,220),(191,233)]); K=panelled(g,Q,-2.,22.,'panelwhite',f); [(lambda a,i:(a[1]>5 and [glaze(g,a[0],.4,a[1]-.4,z,z+2.2,'inkfront',1.6,2.2,-.03) for z in(7.,11.,15.)],bump(g,a[0],0,a[1],-2,5.,.3,'inkfront')))(face(K[i],K[(i+1)%len(K)]),i) for i in range(len(K))]
+    Q=A_([(229,235),(230,222),(227,212),(220,206),(212,204),(204,206),(195,213),(192,220),(191,233)]); K=panelled(g,Q,-2.,14.,'wallpale',f); plantroom(g,Q,13.4,f,5,7.); [(lambda a,i:(a[1]>5 and [glaze(g,a[0],.4,a[1]-.4,z,z+2.2,'inkfront',1.6,2.2,-.03) for z in(6.5,10.3)],shops(g,a[0],0,a[1],-2,5.,f and a[1]>5,i,.3)))(face(K[i],K[(i+1)%len(K)]),i) for i in range(len(K))]
 def group(c,*B):
     def make():
         S=[H.Scene(),H.Scene()]

@@ -44,6 +44,12 @@ for L in([(-84,90.5),(-62,128),(-34,176),(-8,221),(14,259)],[(46,266),(108,228.5
     for t in np.arange(3,l.length,9.): q=np.array(l.interpolate(t).coords[0]); put(*q,'broadleaved',rg.uniform(.5,.68))
 r=np.random.default_rng(6)
 for x,y in((-196,-44),(-201,-36),(-206,-28),(-211,-21),(-193,-50),(-204,-40),(-198,-52),(-216,-20)): PLANT.append([float(x),float(y),'needleleaved',round(float(r.uniform(.18,.3)),2),round(F0+52.2,2)])
+for L in([(-150,24),(-141,44),(-122,78),(-112,106)],[(-98,142),(-78,178)],[(-52,236),(-42,256),(-38,300),(-40,345)],[(-70,-74),(-20,-94),(30,-114)],[(150,222),(112,243),(64,268)]):
+    l=LineString(L)
+    for t in np.arange(2,l.length,9.5):
+        q=np.array(l.interpolate(t).coords[0])
+        if ROAD.distance(Point(*q))<1.1: o=ROAD.exterior if hasattr(ROAD,'exterior') else min((g.exterior for g in ROAD.geoms),key=lambda e:e.distance(Point(*q))); c=np.array(o.interpolate(o.project(Point(*q))).coords[0]); q=c+(c-q)/max(np.hypot(*(c-q)),.1)*1.6*(1 if ROAD.contains(Point(*q)) else -1)
+        if ROAD.distance(Point(*q))>1. and not SITE.contains(Point(*q)): PLANT.append([round(float(q[0]),1),round(float(q[1]),1),'broadleaved',round(float(rg.uniform(.42,.6)),2),round(hgt(*q)-.05,2)])
 site={"main":"ddp","skip":PATHS,"view":[-40.,236.,58.,-4.,52.,2.],"hour":15.2,"plant":PLANT,"trees":2600}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}

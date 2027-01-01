@@ -45,6 +45,11 @@ def build(d,rel,xy,SITE,LEV,F0):
                 LAMPS.append([round(float(q[0]),1),round(float(q[1]),1),round(ground(*q)-F0,2),int(np.degrees(np.arctan2(-m[1],-m[0])))])
     # traffic: standing queues near the crossings, buses in the lane beside the kerb
     r=np.random.default_rng(5); CARS=[]; near=Polygon([(-215,-95),(0,-125),(120,-60),(235,20),(262,120),(190,240),(60,300),(50,372),(-30,372),(-215,60)])
+    for o in O:            # tour buses waiting by the plaza, as the photograph of the square shows them
+        if o[4]!='way/37403503': continue
+        l=LineString([a[:2] for a in o[3]])
+        for (x,y),k in(((-103,64),'y'),((-96,76),'w'),((-88.5,89),'y'),((-81,102),'y')):
+            s=l.project(Point(x,y)); a,b=np.array(l.interpolate(s-1).coords[0]),np.array(l.interpolate(s+1).coords[0]); v=(b-a)/np.hypot(*(b-a)); q=(a+b)/2+np.array([-v[1],v[0]])*(-o[0]/2+.5*o[0]/o[1]); CARS.append([round(float(q[0]),1),round(float(q[1]),1),round(ground(*q)-.11-F0,2),int(np.degrees(np.arctan2(v[1],v[0]))),k])
     for o in O:
         if o[2]=='side' or o[4] in('way/913694023',): continue
         l=LineString([a[:2] for a in o[3]]); n=o[1]; lane=o[0]/n
