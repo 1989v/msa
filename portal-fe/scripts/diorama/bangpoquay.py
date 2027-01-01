@@ -9,7 +9,7 @@ from parts import I
 from sights import rod,pt
 from coast import block
 from garden import tube
-from landmarks import prism
+def prism(*a,**k): import landmarks as L; return L.prism(*a,**k)
 from seafront import quad
 from seomun import bx,put_,word
 import seastacks as K

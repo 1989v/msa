@@ -70,7 +70,7 @@ def turn(m,prof,n,mat,c=(0,0,0),rnd=.5):
 def bowls(S):
     """flower bowl of pale concrete, heaped with pansies in the warm months"""
     from sights import tuft
-    R=np.random.default_rng(9); m=M(); turn(m,[(.26,0),(.34,.03),(.52,.14),(.66,.30),(.735,.45),(.745,.50),(.70,.505),(.66,.46)],28,'cleanwhite'); turn(m,[(.68,.45),(.35,.53),(.01,.56)],20,'duff'); S.lib['courtbowl']=('m',m)
+    R=np.random.default_rng(9); m=M(); turn(m,[(.26,0),(.34,.03),(.52,.14),(.66,.30),(.735,.45),(.745,.50),(.70,.505),(.66,.46)],18,'cleanwhite'); turn(m,[(.68,.45),(.35,.53),(.01,.56)],12,'duff'); S.lib['courtbowl']=('m',m)
     for k,mat in enumerate(('bloomv','bloomp')):
         m=M()
         for j in range(330): r=.72*R.random()**.5; a=R.random()*6.283; tuft(m,(r*np.cos(a),r*np.sin(a),.50+.17*(1-(r/.74)**2)+(.035 if j%5 else 0)),.074 if j%5 else .08,mat if j%5 else 'leaf2',R)

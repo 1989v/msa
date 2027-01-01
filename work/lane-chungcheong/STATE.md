@@ -76,4 +76,6 @@
 - 꽃지 126695 마지막 차례 [끝 `e7aeb2a20`, lane/all 합침 `7dd0a4694`]. 시트 `q/kb11/photo_vs_model.jpg`, `q/kb11/z04.jpg`. 첫 화면 1.4배
   - 할미바위는 `stackrock` 의 uv 첫 값에 2 를 더해 세로 절리 무늬로 그린다. `crag_` 의 `tall`, `cleft` 가 세로 조각과 틈을 만든다
   - 숲 바닥 `woodfloor` 는 24/41.4 로 반사광을 끈다. 어두운 색을 칠해도 반사광이 밝기를 더하던 것이 회녹색 속면의 원인이었다
+- 꽃지 색 마무리 [끝 `47cc6d4f7`]. 시트 `q/kb14/photo_vs_model.jpg`, `q/kb14/z04.jpg`, 시간 기록 `q/kb14/ratio.txt`. 언덕 소나무 `pinetone` [0.34,0.25,0.36](site 파일에서 바로 고친다. `chung.py kkotji` 를 다시 돌려도 남는다), 조개껍데기 길은 낮 사진 w1/51 의 색에 맞춤. 숲을 검정으로 칠해도 그 거리에서는 안개 때문에 (32,41,48) 아래로 내려가지 않는다
+- 도료 번호가 서문시장(24/42~47)과 겹쳐 광장시장 강철은 24/40.7, 익힌 음식은 24/40.85 로 옮겼다. 옮긴 뒤 다시 구운 시트 `q/gm15/photo_vs_model*.jpg`, 시간 기록 `q/gm15/ratio.txt`, `q/gm16/ratio.txt`
 - 끝(멈춤): 광장시장 132183 마지막 차례 커밋 `daf2e6bc9`, 합침 `b0069091c`. 시트 `q/gm14/photo_vs_model.jpg` · `photo_vs_model2.jpg` · `photo_vs_model3.jpg`(가까이). 첫 화면 0.5배, 먹거리 골목 안 0.3배, 바탕 464 + 땅 175 + 세부 1,329 KB(가장 큰 조각 142 KB). 고침은 `gmedit*.py` 차례대로(그 전 원본 `gwangjang.gm9.py`). 팀장의 다음 지시가 있을 때까지 새 일을 시작하지 않는다
