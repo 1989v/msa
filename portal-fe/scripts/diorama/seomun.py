@@ -86,7 +86,7 @@ def vault(g,fine,a,b,w=7.,h=8.4,rise=2.3,bays='vvvv',post=7.2,eave=(1.1,1.1),leg
             if r.random()<boards:
                 W=frame(c-n*s*.62+UP*(4.1+r.uniform(0,.5)),n,u*-1.,UP); k=np.random.default_rng(r.integers(1<<30)); e_=int(k.integers(1<<30)); hh=float(k.uniform(1.3,2.3))
                 if k.random()<.22:   # a lit disc on a bracket in place of an upright board
-                    for q in(0,np.pi): m_=M(); lathe(m_,[(0,0),(.52,0),(.52,.07),(0,.07)],16,I['lilacwood' if e_%2 else 'postred']); lathe(m_,[(0,.071),(.44,.071),(.44,.085),(0,.085)],16,I['rosepaint' if e_%2 else 'cleanwhite']); g.merge(m_,W@T((0,0,.5),rz=q)@T(rx=np.pi/2)); word_(g,W@T(rz=q),('솜','약','실','옷')[e_%4],0,.28,.5,'cleanwhite' if e_%2 else 'postred',y=-.10)
+                    for q in(0,np.pi): m_=M(); lathe(m_,[(0,0),(.52,0),(.52,.07),(0,.07)],16,I['purple' if e_%2 else 'postred']); lathe(m_,[(0,.071),(.44,.071),(.44,.085),(0,.085)],16,I['rosepaint' if e_%2 else 'cleanwhite']); g.merge(m_,W@T((0,0,.5),rz=q)@T(rx=np.pi/2)); word_(g,W@T(rz=q),('솜','약','실','옷')[e_%4],0,.28,.5,'cleanwhite' if e_%2 else 'postred',y=-.10)
                 else: [board(g,W@T(rz=q),0,0,.72,hh,np.random.default_rng(e_),True,up=True,deep=.08) for q in(0,np.pi)]
     for t in spans:
         c=G(L*t)+UP*(h-2.7); W=frame(c,n*-1,u,UP); bx(g,(0,0,0),(w*.92,.03,.98),'skycloth',W)
@@ -100,11 +100,11 @@ def vaultways(ways):
         S=H.Scene(); [vault(S.g('b'),fine,**w) for w in ways]; out.append(S)
     return out[0],out[1],[]
 def crossdome(at,r=4.5,z=11.0,leg=5.4,turn=0.):
-    """glass dome over a crossing of two roofed streets, in a white ring cut in scallops, on four posts"""
+    """glass dome over a crossing of two roofed streets, in a white ring cut in scallops, on four posts. at: [x, y, height of the ground, size, half the width of the street along x, and of that along y]; sheets close the corners between the roofs"""
     out=[]
     for fine in(0,1):
         S=H.Scene(); g=S.g('b')
-        for x,y,z0,k in at:
+        for x,y,z0,k,hx,hy in at:
             c=A_([x,y,z0]); R=r*k; n=40 if fine else 20; a=np.linspace(0,2*np.pi,n+1); ro=(R+1.55)*(1+.075*np.abs(np.sin(5*a+turn))); ring=lambda rr,zz:c+np.c_[rr*np.cos(a),rr*np.sin(a),np.full(n+1,zz)]
             P=np.stack([ring(ro,z-.75),ring((ro+R)/2,z-.12),ring(np.full(n+1,R),z)],1); grid(g,P,I['arcsail'],smooth=True,rnd=.6); grid(g,P-[0,0,.05],I['arcsail'],smooth=True,rnd=.6,flip=True)
             p=np.linspace(0,np.pi/2,7 if fine else 5); D=np.stack([c+np.c_[R*np.cos(q)*np.cos(a),R*np.cos(q)*np.sin(a),np.full(n+1,z+R*.62*np.sin(q))] for q in p[:-1]]+[c+np.c_[np.zeros(n+1),np.zeros(n+1),np.full(n+1,z+R*.62)]],1); grid(g,D,I['cobaltglass'],smooth=True,rnd=.5); grid(g,D-[0,0,.08],I['arcsail'],smooth=True,rnd=.5,flip=True)
@@ -112,6 +112,7 @@ def crossdome(at,r=4.5,z=11.0,leg=5.4,turn=0.):
             C=ring(np.full(n+1,R),z); [rod(g,u_,v_,.12,'arcwhite',5 if fine else 3) for u_,v_ in zip(C[:-1:1 if fine else 2],C[1::1 if fine else 2])]; lathe(g,[(.5,-.02),(.34,.26),(0,.34)],8,I['arcwhite'],c=c+[0,0,z+R*.62],cap=False)
             for s in((-1,-1),(1,-1),(1,1),(-1,1)):
                 f=c+[s[0]*leg*k,s[1]*leg*k,0]; lathe(g,[(.24,-.2),(.24,z-.9)],10 if fine else 6,I['arcwhite'],c=f,cap=False); v=A_([-s[0],-s[1],0])/2**.5; [rod(g,f+[0,0,z-2.6],f+v*q+[0,0,z-.5],.08,'arcwhite',5) for q in(1.6,)]; rod(g,f+[0,0,z-.9],c+[R*s[0]*.71,R*s[1]*.71,z-.05],.14,'arcwhite',6 if fine else 4)
+            for s in((-1,-1),(1,-1),(1,1),(-1,1)): e=(R+1.4)*2**-.5; V=c+A_([[e,e,z-.66],[5.02,hx,z-2.5],[5.06,5.06,z-2.26],[hy,5.02,z-2.5]])*[s[0],s[1],1]; twin(g,V[[0,1,2]],'arcwhite',.5); twin(g,V[[0,2,3]],'arcwhite',.5)
             if fine: [rod(g,c+[R*np.cos(q),R*np.sin(q),z-.35],c+[-R*np.cos(q),-R*np.sin(q),z-.35],.05,'arcwhite',4) for q in(.79,2.36)]; lathe(g,[(.0,-.5),(.5,-.44),(.52,-.3),(.1,-.2)],10,I['ledline'],c=c+[0,0,z-.4],cap=False)
         out.append(S)
     return out[0],out[1],[pt('seomun_dome',at[0][0],at[0][1]-3,at[0][2]+z+r*.62)]
@@ -128,7 +129,7 @@ def sidecanopy(rows,lamps=True):
                 for s,R in((1,D),(-1,B)):
                     if not R: continue
                     Q=rib(c,s,R,9 if fine else 5); [beam(g,p,q,.10,.22 if fine else .24,'arcsteel') for p,q in zip(Q[:-1],Q[1:])]
-                    if fine and s>0: rod(g,Q[-1],Q[-1]-[0,0,.35],.01,'blackmetal',3); lathe(g,[(.13,-.98),(.16,-.94),(.16,-.42),(.13,-.38)],6,I['postred' if i%2 else 'rosepaint'],c=Q[-1])
+                    if fine and s>0: rod(g,Q[-1],Q[-1]-[0,0,.35],.01,'blackmetal',3); lathe(g,[(.13,-.98),(.16,-.94),(.16,-.42),(.13,-.38)],6,I['nightlamp'],c=Q[-1],rnd=.2 if i%2 else .8)
                 if i%2==0 or m<3:
                     lathe(g,[(.14,-.2),(.13,h)],10 if fine else 6,I['arcsteel'],c=c,cap=False)
                     if fine: rod(g,c+UP*(h-1.5),rib(c,1,D,9)[4],.05,'arcsteel',5); z=c+UP*(h-1.7); rod(g,z,z+o*.7+UP*.15,.03,'blackmetal',4); lathe(g,[(.05,.10),(.24,-.04),(.24,-.16),(.0,-.30)],10,I['ledline'],c=z+o*.7,cap=False); W=frame(z+o*.55-UP*.75,u*-1,o*-1,UP); lathe_=M(); lathe(lathe_,[(.0,0),(.42,0),(.42,.06),(.0,.06)],12,I['cleanwhite']); g.merge(lathe_,W@T(rx=np.pi/2)); bx(g,(0,-.075,.0),(.5,.02,.10),'navy',W); bx(g,(0,-.075,-.2),(.4,.02,.10),'postgreen',W)
@@ -191,7 +192,7 @@ def shop(g,q,h,n,wall,top,fine,r,fronts=(),z=0.,low=3.2,over=None,under=0.,tiled
         if hu>low: side(g,a,b,z+low,z+hu,LITWALL.get(wall,wall),rnd=rw)
         side(g,a,b,z+(max(low,hu) if f else -.4),z+h,wall,rnd=rw) if h>hu else None
         if f: front(g,W,L,low,fine,r)
-        if i in tiled: tilefront(g,W,L,low,h,n,fine,r,i+int(h*10)); continue
+        if i in tiled: tilefront(g,W,L,low,h,n,fine,r,tiled[i]); continue
         if f and hu>low+2.6 and L>4:   # large boards between the windows
             m=int(L/3.9); k=np.random.default_rng(r.integers(1<<30)); [board(g,W,L/2+(e-(m-1)/2)*3.9,low+2.15,3.3,k.uniform(1.3,2.0),np.random.default_rng(k.integers(1<<30)),fine,y=-.10,deep=.12) for e in range(m) if k.random()<.42]
         if n>1 and L>3: windows(g,W@T((0,0,low+.25)),L,0,(h-low-.3)/(n-1),n-1,fine,r)
@@ -216,16 +217,16 @@ def tilefront(g,W,L,low,h,n,fine,r,seed):
         zc=low+.95+fh*(s+.52)
         for i in range(m):
             x=gp*(i+.5); w=gp-1.2; bx(g,(x,-.05,zc),(w+.16,.10,1.62),'postgrey',W); pane(g,W,x-w/2,x+w/2,zc-.72,zc+.72,'bayglass',y=-.11,rnd=r.random(),cell=(w/3,1.44)); fine and [bx(g,(x+w*(e-1)/3-w/6,-.13,zc),(.05,.04,1.44),'sheetgrey',W) for e in(1,2)]; fine and (i+s)%2 and bx(g,(x+w*.3,-.30,zc-1.05),(.85,.36,.58),'cleanwhite',W)
-    c,ink=(('yellow','blackmetal'),('blackmetal','cleanwhite'),('cleanwhite','navy'),('boomyellow','maroon'))[seed%4]; t=('카스테라 어묵','만두 국수','이불 커튼','약초 인삼','양말 모자')[seed%5]; bx(g,(L/2,-.22,low+.42),(L*.96,.42,1.15),c,W,.6); fine and word_(g,W,t,L/2,low+.08,.72,ink,y=-.445,wide=1.2)
-    a=('discream','postred','discream','awnnavy')[seed%4]; k=max(2,int(L/.55)) if fine else 1
+    c,ink=(('boardyellow','blackmetal'),('blackmetal','cleanwhite'),('cleanwhite','navy'),('boardyellow','maroon'))[seed%4]; t=('카스테라 어묵','만두 국수','이불 커튼','약초 인삼','양말 모자')[seed%5]; bx(g,(L/2,-.22,low+.42),(L*.96,.42,1.15),c,W,.6); fine and word_(g,W,t,L/2,low+.08,.72,ink,y=-.445,wide=1.2)
+    a=('discream','postred','awnnavy','discream')[seed%4]; k=max(2,int(L/.55)) if fine else 1
     for i in range(k): x0,x1=L*.02+L*.96*i/k,L*.02+L*.96*(i+1)/k; twin(g,put_(W,[(x0,-.4,low-.20),(x1,-.4,low-.20),(x1,-2.1,low-.78),(x0,-2.1,low-.78)]),a if i%2 or not fine else ('honeypanel' if a=='discream' else a),.6)
     fine and [lathe(g,[(0,-.10),(.10,0),(0,.10)],7,I['ledline'],c=put_(W,(x,-1.5,low-.95)),cap=False) for x in np.arange(.8,L-.4,1.5)]
 def shops(rows,seed=5,under=0.,tiled=()):
-    """blocks of shops, see shop. rows: [outline, height, storeys, wall, top, sides with shops]; tiled: [row, side] of fronts on a main road"""
+    """blocks of shops, see shop. rows: [outline, height, storeys, wall, top, sides with shops]; tiled: [row, side, number of its board] of fronts on a main road"""
     out=[]
     for fine in(0,1):
         S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed)
-        for j,(q,h,n,wall,top,f) in enumerate(rows): shop(g,q,h,n,wall,top,fine,np.random.default_rng(r.integers(1<<30)),f,under=under,tiled=[b for a,b in tiled if a==j])
+        for j,(q,h,n,wall,top,f) in enumerate(rows): shop(g,q,h,n,wall,top,fine,np.random.default_rng(r.integers(1<<30)),f,under=under,tiled={b:c for a,b,c in tiled if a==j})
         out.append(S)
     return out[0],out[1],[]
 # ---------------------------------------------------------------- stalls
@@ -270,7 +271,8 @@ def stall(k,v,fine):
                 [bx(m,(x+e,y,z+.06),(.085,.25,.10),c,rnd=r.random()) for e in((-.055,.055) if fine else (0,))]
         [bx(m,(-.95+.42*i,.72,.25+.5*j),(.40,.40,.24),'ochrepanel' if (i+j)%3 else 'cleanwhite',rnd=r.random()) for i in range(5 if fine else 3) for j in range(2)]
     elif k=='f':
-        bx(m,(0,.1,.44),(2.3,.80,.80),'zincsteel'); bx(m,(0,-.32,.46),(2.3,.03,.62),('postred','navy','boomyellow','cleanwhite')[v%4]); bx(m,(0,-.48,.86),(2.34,.42,.05),'zincsteel')
+        bx(m,(0,.1,.44),(2.3,.80,.80),'arcsteel'); bx(m,(0,-.32,.46),(2.3,.03,.62),('postred','navy','boomyellow','cleanwhite')[v%4]); bx(m,(0,-.48,.86),(2.34,.42,.05),'arcwhite'); bx(m,(0,.1,.86),(2.32,.82,.03),'arcwhite')
+        if v%2==0: rod(m,(.9,.3,.8),(.9,.3,2.25),.018,'arcwhite',4); bx(m,(.9,.28,1.95),(.46,.04,.66),'rosecloth' if v else 'cleanwhite'); fine and [bx(m,(.9,.25,2.16-.115*i),(.34,.02,.045),'rosepaint' if i==0 else 'navy') for i in range(5)]
         for i in range(5 if fine else 2): x=-.95+1.9*i/(4 if fine else 1); q=r.uniform(.12,.17); lathe(m,[(q,0),(q,.24),(q*.9,.25)],12 if fine else 5,I[('zincsteel','sheetgrey','blackmetal')[int(r.integers(3))]],c=(x,.24,.84)); lathe(m,[(q*.88,.215),(0,.225)],12 if fine else 5,I[('ringorange','postred','honeypanel','cleanwhite','discream')[int(r.integers(5))]],c=(x,.24,.84),cap=False)
         if fine: [lathe(m,[(.05,0),(.09,.07),(.08,.07),(0,.05)],7,I['cleanwhite'],c=(x,-.48+r.uniform(-.06,.06),.885),cap=False) for x in np.linspace(-1,1,6)]; [board(m,T((.5,.45,1.72),rz=q),0,0,.64,.40,np.random.default_rng(v*5+2),True,deep=.02,trade=4) for q in(0,np.pi)]; R((.5,.47,.8),(.5,.47,1.95))
         for i in range(4): x=-.9+.6*i; c=('postred','blue','postred','cleanwhite')[(i+v)%4]; lathe(m,[(.17,0),(.13,.40),(.15,.42),(0,.43)],10 if fine else 4,I[c],c=(x,-1.02+.05*(i%2),0),cap=False)
@@ -420,7 +422,7 @@ def oldblock(ring,h=10.4,n=3,leans=(),hatches=(),blues=(),green=None,units=()):
     """older block of three storeys: shops on all sides, blue sheets leaning against it over the street, its roof half grey and crowded with machines, half painted green with square hatches"""
     q=ccw(ring); out=[]
     for fine in(0,1):
-        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(8); shop(g,q,h,n,'wallpale',('none',),fine,r,range(len(q)),low=3.4); lid(g,q,h,'sheetgrey',rnd=.35); parapet(g,q,h,.8,'wallpale')
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(8); shop(g,q,h,n,'wallpale',('none',),fine,r,range(len(q)),low=3.4,under=7.6); lid(g,q,h,'sheetgrey',rnd=.35); parapet(g,q,h,.8,'wallpale')
         if green: lid(g,green,h+.05,'roofpaint',rnd=.2); parapet(g,green,h,.35,'zincwhite',.12)
         for x,y in hatches: bx(g,(x,y,h+.35),(1.9,1.9,.7),'roofpaint',rnd=.1); bx(g,(x,y,h+.72),(1.5,1.5,.06),'sheetgrey')
         for x,y in units: bx(g,(x,y,h+.55),(1.5,1.2,1.1),'cleanwhite' if (x*7+y)%3>1 else 'sheetgrey'); fine and lathe(g,[(.42,0),(.42,.03),(0,.03)],8,I['blackmetal'],c=(x,y,h+1.1),cap=False)
@@ -443,7 +445,7 @@ def parkdeck(w=70.,d=36.5,n=5,fh=3.05,stairs=((-27.,-1.,15.,11.5),(24.,-1.,16.,1
         for x,y,ww,dd in stairs: b=[(x-ww/2,y-dd/2),(x+ww/2,y-dd/2),(x+ww/2,y+dd/2),(x-ww/2,y+dd/2)]; body(g,b,top-.3,top+4.6,'postgrey','postgrey',rnd=.3); parapet(g,b,top+4.6,.5,'postgrey'); windows(g,wall_(b[0],b[1],top),ww,0,4.,1,fine,np.random.default_rng(5)); bx(g,(x-ww*.2,y+1,top+5.6),(ww*.35,dd*.4,2.),'postgrey'); [bx(g,(x+ww*.25,y+(k-.5)*3,top+5.1),(1.6,1.2,1.),'sheetgrey') for k in(0,1)]
         from seabridge import CARS
         r=np.random.default_rng(6); A={}
-        for e,(k,_) in enumerate(CARS): c=M(); autobody(c,'s' if e==2 else 'c',(0,1,2,5)[e],fine); S.lib[k]=('m',c)
+        for e,(k,_) in enumerate(CARS): c=M(); autobody(c,'s' if e==2 else 'c',0,fine); S.lib[k]=('m',c)
         for y,a in bays:
             for i in range(int((w-3)/2.5)):
                 x=-w/2+2.75+2.5*i
@@ -574,8 +576,8 @@ def roadbridge(w=35.,z=5.9,wide=3.2,stairs=((16.,1),(16.,-1))):
         out.append(S)
     return out[0],out[1],[]
 def autobody(m,kind,k,fine=1):
-    """car standing on z=0 with its nose at +x, its body and cabin rounded in both directions. kind: c saloon, s high estate car, t cab-over truck with an open bed. k: number of its colour (0 white, 1 silver, 2 grey, 3 black, 4 navy, 5 red, 6 blue, 7 beige)"""
-    c=I['autopaint']; r=(k+.5)/8; F=lambda Q:grid(m,A_(Q),c,smooth=True,rnd=r); pb=lambda at,size:box(m,at,size,0,c,r)
+    """car standing on z=0 with its nose at +x, its body and cabin rounded in both directions. kind: c saloon, s high estate car, t cab-over truck with an open bed. k: colour of a truck, 0 white, 1 and 2 blue; the others take theirs from where they stand"""
+    c=I['autopaint' if kind!='t' else ('zincwhite','blue','bluepaint')[k%3]]; gl_=I['carglass']; r=.5; F=lambda Q:grid(m,A_(Q),c,smooth=True,rnd=r); pb=lambda at,size:box(m,at,size,0,c,r)
     def bar(a,b,w,h): n=len(m.mat); beam(m,a,b,w,h,'cleanwhite'); m.mat[n:]=[c]*(len(m.mat)-n); m.rnd[n:]=[r]*(len(m.rnd)-n)
     def wheel(x,w,R=.33,arch=True):
         for s in(-1,1):
@@ -586,7 +588,7 @@ def autobody(m,kind,k,fine=1):
         w=.84; P=[(.92,.50),(2.34,.50),(2.47,.62),(2.50,.98),(2.38,1.30),(2.16,1.86),(2.02,1.96),(1.06,1.96),(.92,1.86)]
         X=A_(P); mid=A_([1.66,1.2]); ring=[np.c_[mid[0]+(X[:,0]-mid[0])*q,np.full(len(X),y),mid[1]+(X[:,1]-mid[1])*q] for y,q in((-w,.90),(-w+.03,.97),(-w+.10,1.),(w-.10,1.),(w-.03,.97),(w,.90))]; G=A_([[v for v in R]+[R[0]] for R in ring]); grid(m,G,c,smooth=True,rnd=r)
         for R,f in((ring[0],1),(ring[-1],-1)): m.add(R,[list(range(len(R)))[::f]],None,c,r)
-        gl=lambda V:twin(m,V,'bayglass',.5); gl([(2.395,-.70,1.30),(2.395,.70,1.30),(2.185,.64,1.84),(2.185,-.64,1.84)]); [gl([(1.16,s*.846,1.22),(2.16,s*.846,1.22),(1.98,s*.846,1.78),(1.16,s*.846,1.78)]) for s in(-1,1)]; gl([(.905,-.6,1.3),(.905,.6,1.3),(.905,.6,1.75),(.905,-.6,1.75)])
+        gl=lambda V:twin(m,V,'carglass'); gl([(2.395,-.70,1.30),(2.395,.70,1.30),(2.185,.64,1.84),(2.185,-.64,1.84)]); [gl([(1.16,s*.846,1.22),(2.16,s*.846,1.22),(1.98,s*.846,1.78),(1.16,s*.846,1.78)]) for s in(-1,1)]; gl([(.905,-.6,1.3),(.905,.6,1.3),(.905,.6,1.75),(.905,-.6,1.75)])
         bx(m,(2.46,0,.72),(.10,1.2,.16),'blackmetal'); [bx(m,(2.43,s*.66,.78),(.12,.24,.20),'cleanwhite') for s in(-1,1)]; bx(m,(2.40,0,.52),(.20,1.66,.18),'sheetgrey')
         bx(m,(-.05,0,.52),(4.5,.9,.16),'blackmetal'); bx(m,(-.72,0,.80),(3.15,1.70,.07),'sheetgrey'); [pb((-.72,s*.84,1.02),(3.15,.05,.38)) for s in(-1,1)]; pb((-2.27,0,1.02),(.05,1.70,.38)); pb((.82,0,1.36),(.05,1.70,1.06))
         [bx(m,(-2.31,s*.62,.68),(.05,.34,.13),'postred') for s in(-1,1)]; bx(m,(-2.31,0,.66),(.03,.44,.14),'cleanwhite'); [bx(m,(2.16,s*1.02,1.38),(.10,.14,.30),'blackmetal') for s in(-1,1)]
@@ -601,10 +603,10 @@ def autobody(m,kind,k,fine=1):
     belt=.965+up; top=(1.44 if kind=='c' else 1.68); x0,x1,x2,x3=((-.70,-.36,.10,.50) if kind=='c' else (-.93,-.78,.10,.46)); x0,x1,x2,x3=[v*e for v in(x0,x1,x2,x3)]; yb,yt=w*.84,w*.655
     arch=lambda x,y,z:[(x,-y,z-.075),(x,-y*.90,z-.022),(x,-y*.45,z+.006),(x,0,z+.014),(x,y*.45,z+.006),(x,y*.90,z-.022),(x,y,z-.075)]
     R=[arch(x1,yt,top-.03),arch(x1*.55+x2*.45,yt*1.01,top+.005),arch(x2,yt*.99,top-.02)]; F(R)
-    fa=[(x3,-yb*.96,belt-.045),(x3+.10,-yb*.5,belt-.03),(x3+.13,0,belt-.025),(x3+.10,yb*.5,belt-.03),(x3,yb*.96,belt-.045)]; fb=[(x2+.02,-yt*.95,top-.06),(x2+.04,-yt*.5,top-.022),(x2+.05,0,top-.012),(x2+.04,yt*.5,top-.022),(x2+.02,yt*.95,top-.06)]; grid(m,A_([fb,fa]),I['bayglass'],smooth=True,rnd=.5)
-    ra=[(x0,-yb*.93,belt+.03),(x0-.08,-yb*.5,belt+.04),(x0-.10,0,belt+.045),(x0-.08,yb*.5,belt+.04),(x0,yb*.93,belt+.03)]; rb=[(x1-.02,-yt*.95,top-.07),(x1-.03,-yt*.5,top-.034),(x1-.035,0,top-.024),(x1-.03,yt*.5,top-.034),(x1-.02,yt*.95,top-.07)]; grid(m,A_([ra,rb]),I['bayglass'],smooth=True,rnd=.5)
+    fa=[(x3,-yb*.96,belt-.045),(x3+.10,-yb*.5,belt-.03),(x3+.13,0,belt-.025),(x3+.10,yb*.5,belt-.03),(x3,yb*.96,belt-.045)]; fb=[(x2+.02,-yt*.95,top-.06),(x2+.04,-yt*.5,top-.022),(x2+.05,0,top-.012),(x2+.04,yt*.5,top-.022),(x2+.02,yt*.95,top-.06)]; grid(m,A_([fb,fa]),gl_,smooth=True,rnd=.5)
+    ra=[(x0,-yb*.93,belt+.03),(x0-.08,-yb*.5,belt+.04),(x0-.10,0,belt+.045),(x0-.08,yb*.5,belt+.04),(x0,yb*.93,belt+.03)]; rb=[(x1-.02,-yt*.95,top-.07),(x1-.03,-yt*.5,top-.034),(x1-.035,0,top-.024),(x1-.03,yt*.5,top-.034),(x1-.02,yt*.95,top-.07)]; grid(m,A_([ra,rb]),gl_,smooth=True,rnd=.5)
     for s in(-1,1):
-        V=[(x0+.16,s*yb,belt-.01),(x3-.10,s*yb,belt-.03),(x2+.02,s*(yt+.012),top-.085),(x1+.05,s*(yt+.012),top-.085)]; m.add(A_(V),[[0,1,2,3][::-s]],None,I['bayglass'],.5)
+        V=[(x0+.16,s*yb,belt-.01),(x3-.10,s*yb,belt-.03),(x2+.02,s*(yt+.012),top-.085),(x1+.05,s*(yt+.012),top-.085)]; m.add(A_(V),[[0,1,2,3][::-s]],None,gl_,.5)
         for a,b,q in((V[1],V[2],.045),(V[0],V[3],.085 if kind=='c' else .07),(((x0+x3)/2+.12,s*(yb+.004),belt-.01),((x1+x2)/2+.10,s*(yt+.016),top-.09),.032)): bar(a,b,q*1.7,q*.9)
         pb((x3-.22,s*(w+.07),belt+.02),(.12,.20,.13))
         bx(m,(e*.912,s*w*.60,.645+up*.85),(.17,.36,.085),'cleanwhite',rnd=.9); bx(m,(-e*.945,s*w*.60,.84+up*.9),(.16,.46,.12),'postred',rnd=.7)
@@ -612,7 +614,7 @@ def autobody(m,kind,k,fine=1):
     bx(m,(e*.985,0,.50+up*.7),(.07,.86,.10),'blackmetal'); bx(m,(-e*.995,0,.62+up*.5),(.05,.44,.11),'cleanwhite'); bx(m,(-e*.985,0,.86+up*.9),(.05,.84,.035),'postred'); wheel(-.60*e,w*.955,.325+up*.15); wheel(.63*e,w*.935,.325+up*.15); return m
 def roadcars(at):
     """cars on a road, each at [x, y, height, heading in degrees, kind]: c saloon, v high estate car, t small truck with an open bed"""
-    S=H.Scene(); S.g('b'); A={}; tint=dict(c=(0,0,1,3,2,0,5,4),v=(0,2,3,1),t=(6,6,0))
+    S=H.Scene(); S.g('b'); A={}; tint=dict(c=(0,),v=(0,),t=(2,0,2,2))
     for i,(x,y,z,a,k) in enumerate(at): A.setdefault((k,tint[k][(i*5+i//3)%len(tint[k])]),[]).append(T((x,y,z),rz=np.radians(a)))
     for (k,n),v in A.items(): m=M(); autobody(m,dict(c='c',v='s',t='t')[k],n); S.lib[f'rc-{k}{n}']=('m',m); S.put(f'rc-{k}{n}',v)
     return S,None,[]

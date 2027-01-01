@@ -6,7 +6,7 @@ def pic(a):
 def im(f): a=cv2.imdecode(np.fromfile(f,np.uint8),1); assert a is not None,f; return a
 p2,p3=im('p2.jpg'),im('p3.jpg')
 L=[(im('over.jpg'),'top'),(im('w2/055.img'),'p055'),(im('w2/059.img'),'corner'),(im('w2/015.img'),'side'),(im('w2/072.img'),'long'),
-   (im('w/034.img'),'canopy'),(p2[700:1029,950:1900],'stage'),(im('w/091.img'),'road'),(p2[0:700,0:718],'gate2'),(im('w3/036.img'),'stn'),
+   (im('w/034.img'),'canopy'),(im('w/001.img'),'stage'),(im('w/091.img'),'road'),(p2[0:700,0:718],'gate2'),(im('w3/036.img'),'stn'),
    (p3[1280:1920,0:853],'gate'),(im('w/062.img'),'night')]
 def name(n):
     import glob

@@ -36,7 +36,7 @@ MATS+=['zelkleaf','zelkbark','ferrysail','hillwood','agedpad']
 MATS+=['moonpaint','moonink','mooninkpale','chinared','chinapost','awninggreen','gatered','slatetile','glazegold','redtile','orangetile','amberwood','greenroof','redrender','orangerender','pinkrender','ochrerender','creamrender','greyrender']
 MATS+=['streamgrass','streampaver','streamband','pinkpath','peachpanel','brownpanel','streamwall','steelglass']
 MATS+=['weldtuff']
-MATS+=['arcfloor','arcroad','arcwall','arcwhite','arcsteel','awnnavy','arcsail','nightsail','autopaint']   # a covered market by day: floor, road, walls, posts and steel in the light of white sails, the sails themselves, navy cloth; car paint, its colour taken from the shade of the piece
+MATS+=['arcfloor','arcroad','arcwall','arcwhite','arcsteel','awnnavy','arcsail','nightsail','autopaint','nightlamp','boardyellow','carglass']   # a covered market by day: floor, road, walls, posts and steel in the light of white sails, the sails themselves, navy cloth; car paint and lanterns, their colours taken from the shade of the piece; yellow of sign boards, dark glass of cars
 I={n:i for i,n in enumerate(MATS)}
 RT=.092; PITCH=.36
 def tile_convex(L=.36,end=False):
