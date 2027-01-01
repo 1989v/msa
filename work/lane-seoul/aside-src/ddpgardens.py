@@ -8,7 +8,7 @@ from masonry import bump
 from steam import tube
 from museumgrounds import along
 from bamboogrove import hangul
-from ddp import ccw,pt,normals
+from ddp import ccw,pt,normals,GLASS
 from ddpground import centred,kerb,lev,PO,big,cut,sheet,ramp,slope,lay,sized,stones,CAST,MOSAIC,parapet
 from ddppark import G11,G13,H9,H10,H12,POND,GROVE,YARD,EARTH,TRAIL,normals_
 def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1.6):
@@ -21,7 +21,7 @@ def shell(g,R,z0,top,lean=1.6,fold=.62,gaps=(),step=2.6,roof=CAST,rim=.55,soft=1
         j=(i+1)%n; w=np.linalg.norm(o[j]-o[i]); U=lambda za,zb,zc_,zd:[[(s[i],za),(s[i]+w,zb),(s[i]+w,zc_),(s[i],zd)]]; gi,gj=head[i],head[j]; k=not(np.isnan(gi) or np.isnan(gj)); hi,hj=(gi,gj) if k else (z0,z0)
         q([P(i,at(hi,i),hi),P(j,at(hj,j),hj),P(j,lean*.38,zc[j]),P(i,lean*.38,zc[i])],CAST,U(hi,hj,zc[j],zc[i])); q([P(i,lean*.38,zc[i]),P(j,lean*.38,zc[j]),P(j,lean,zt[j]-.10),P(i,lean,zt[i]-.10)],CAST,U(zc[i],zc[j],zt[j],zt[i])); q([P(i,lean,zt[i]-.10),P(j,lean,zt[j]-.10),P(j,lean+.14,zt[j]),P(i,lean+.14,zt[i])],CAST); q([P(i,lean+.14,zt[i]),P(j,lean+.14,zt[j]),P(j,lean+rim,zt[j]),P(i,lean+rim,zt[i])],CAST)
         if k:
-            d=.75; q([P(i,d*.55,z0),P(j,d*.55,z0),P(j,at(hj,j)+d,hj),P(i,at(hi,i)+d,hi)],'duskglass',U(z0,z0,hj,hi)); q([P(i,at(hi,i)+d,hi),P(j,at(hj,j)+d,hj),P(j,at(hj,j),hj),P(i,at(hi,i),hi)],CAST); a,b=P(i,d*.55-.03,z0),P(i,at(hi,i)+d-.03,hi); tube(g,[a,b],.035,'blackmetal',4,cap=False)
+            d=.75; q([P(i,d*.55,z0),P(j,d*.55,z0),P(j,at(hj,j)+d,hj),P(i,at(hi,i)+d,hi)],GLASS,[[(s[i]/1.4,0),((s[i]+w)/1.4,0),((s[i]+w)/1.4,1),(s[i]/1.4,1)]]); q([P(i,at(hi,i)+d,hi),P(j,at(hj,j)+d,hj),P(j,at(hj,j),hj),P(i,at(hi,i),hi)],CAST); a,b=P(i,d*.55-.03,z0),P(i,at(hi,i)+d-.03,hi); tube(g,[a,b],.035,'blackmetal',4,cap=False)
         for e,f in((i,j),(j,i)):
             if not np.isnan(head[e]) and np.isnan(head[f]): h=head[e]; v=[P(e,0,z0),P(e,.42,z0),P(e,at(h,e)+.75,h),P(e,at(h,e),h)]; q(v if e==i else v[::-1],CAST)
     i_=o+N*(lean+rim); F=Polygon(i_).buffer(0); f=ramp_(o,zt); sheet(g,F,lambda V:f(V)-.02,roof,6.,smooth=True,edge=4.)

@@ -34,12 +34,11 @@ for L,step,off in(([(118,80),(133,79),(140,62),(152,38)],7.5,0),([(64,101),(77,1
     for t in np.arange(2,l.length,step):
         q=np.array(l.interpolate(t).coords[0]); put(*(q+rg.normal(0,.5,2)),'broadleaved',rg.uniform(.5,.72))
 scatter(K.LAWNA,7,'broadleaved',(.45,.65),6.,1); scatter(K.LAWNB,6,'needleleaved',(.55,.75),4.5,2); scatter(K.LAWND,10,'needleleaved',(.55,.8),4.5,3); scatter(K.LAWND,6,'broadleaved',(.3,.5),3.5,4); scatter(K.LAWNC,22,'broadleaved',(.45,.75),6.5,5); scatter(K.LAWNC,14,'needleleaved',(.55,.8),5.5,6); scatter(K.LAWNE,6,'broadleaved',(.45,.65),5.,7)
-scatter([(53.6,246.6),(55.6,251.6),(57.6,252.6),(60.4,246),(56.4,242)],16,'broadleaved',(.14,.2),.9,9)
 # street trees on the two long sides
 for L in([(-84,90.5),(-62,128),(-34,176),(-8,221),(14,259)],[(46,266),(108,228.5),(150,203.5)],[(-4,-51),(-50,-33),(-98,-14.5)]):
     l=LineString(L)
     for t in np.arange(3,l.length,9.): q=np.array(l.interpolate(t).coords[0]); put(*q,'broadleaved',rg.uniform(.5,.68))
-site={"main":"ddp","skip":PATHS,"view":[-158.,-26.,46.,0.,62.,2.],"hour":15.2,"plant":PLANT,"trees":2600}
+site={"main":"ddp","skip":PATHS,"view":[-40.,236.,58.,-4.,52.,2.],"hour":15.2,"plant":PLANT,"trees":2600}
 json.dump(site,open(SC+f'sites/{SID}.json','w'),ensure_ascii=False,indent=1)
 def e(id,name,make,p=(0,0),**k): return {"id":id,"name":name,"make":make,"from":[SID,float(p[0]),float(p[1])],"face":-90,"args":{},"z":F0,**k}
 ENT=[e("ddp","동대문디자인플라자(DDP)","skinhall",r=150,skip=["relation/10647068"],note="외피의 윤곽과 높이는 설계사가 공개한 평면, 입면, 단면 열다섯 장에서 읽어 이었다. 판의 나눔은 사진의 줄눈 흐름을 따랐고 낱장의 크기는 실제와 다르다"),

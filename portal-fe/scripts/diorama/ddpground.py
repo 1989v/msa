@@ -91,7 +91,7 @@ def rock(seed,rough=.07):
                     for u,v in((i,j),(i+1,j),(i+1,j+1),(i,j+1)): p=[0,0,0]; p[a]=s; p[b]=u/n-.5; p[c]=v/n-.5; Q.append(at(p))
                     F.append(Q if s>0 else Q[::-1])
     return np.array(V),F
-def lay(S,X,mat='rawgranite',name='ddprock'):
+def lay(S,X,mat='gatehewn',name='ddprock'):
     """boulders at the places X, three shapes in turn"""
     for k in range(3):
         if name+str(k) not in S.lib: m=M(); V,F=rock(k+2); m.add(V,F,[[(0,0)]*4]*len(F),I[mat],.3+.2*k,False); S.lib[name+str(k)]=('m',m)
@@ -99,7 +99,7 @@ def lay(S,X,mat='rawgranite',name='ddprock'):
 def sized(W,s):
     """placement with its own length, breadth and height"""
     W=np.array(W,float); W[:3,:3]=W[:3,:3]*np.asarray(s,float); return W
-def stones(S,Q,z,n,seed,size=(.28,.62),mat='rawgranite',name='ddprock',sink=.10):
+def stones(S,Q,z,n,seed,size=(.28,.62),mat='gatehewn',name='ddprock',sink=.10):
     """foundation stones left in the ground, most of them in lines that meet at right angles"""
     inner=Q.buffer(-.6); r=np.random.default_rng(seed); x0,y0,x1,y1=Q.bounds; X=[]; q_=np.array(Q.minimum_rotated_rectangle.exterior.coords); u=q_[1]-q_[0]; u/=np.hypot(*u); v=np.array([-u[1],u[0]])
     for _ in range(n*6):
@@ -119,7 +119,8 @@ def _plaza(lite):
     a,b,z=slope(g,RAMPL,RAMPR,(0,B2),n=14 if lite else 46); parapet(wa,b[::-1],np.full(len(b),B2-.1),z[::-1]+1.0,lite=lite); w=np.array(RIMW); zt=lev(w)+1.05; zt[-4:]=np.minimum(zt[-4:],1.1); j=5; parapet(wa,w[:j],np.full(j,B2-.1),zt[:j])
     # wall under the walk beside the art hall, with the stairs climbing along it
     h=np.array(RIMH); q=cut(LineString(h),3.); q=np.r_[q,h[-1:]]; parapet(wa,q[::-1],np.full(len(q),B2-.1),lev(q)[::-1]+1.05)
-    flight(g,(-5.,106.3),(-3.,97.6),(37.,91.2),(33.2,88.9),B2,0,16 if lite else 50,lite,'precast'); flight(g,(-60.3,-9.8),(-66,-16),(-41.4,-27.2),(-45,-29.5),B2,.55,14 if lite else 46,lite,'precast')
+    flight(g,(-5.,106.3),(-3.,97.6),(37.,91.2),(33.2,88.9),B2,0,16 if lite else 50,lite,'gatehewn'); flight(g,(-60.3,-9.8),(-66,-16),(-41.4,-27.2),(-45,-29.5),B2,.55,14 if lite else 46,lite,'gatehewn')
+    for a,b,z_ in(((-60.3,-9.8),(-41.4,-27.2),.55),((-3.,97.6),(33.2,88.9),0)): a,b=np.array(a),np.array(b); q=a+(b-a)*np.linspace(0,1,8)[:,None]; parapet(wa,q,np.full(8,B2-.1),np.linspace(B2,z_,8)+.92,t=.3)   # solid side of the flight
     # ramp up between museum and laboratory
     a,b,z=slope(g,[(55,80),(44,68),(32,58),(0,41.5),(-17,41.5),(-34,38)],[(60,77),(46,42),(35,36.5),(0,31.5),(-18,24),(-33,21)],(0,-.8,-2.4,-5.2,-6.8,B2),n=14 if lite else 44); r=ccw(cut(PO(HOLE).buffer(1.5).buffer(-1.5),3.)); k=LinearRing(HOLE); q=np.r_[r,r[:1]]; zr=ramp([(-33,28),(-9,34),(16,42),(40,55),(56,78.5)],[B2,-6.8,-4.6,-2.2,0]); keep=[i for i in range(len(q)-1) if Point((q[i]+q[i+1])/2).distance(LineString([(59,77),(50,79)]))<1.]; parapet(wa,q[::-1],np.minimum(zr(q),-.6)[::-1]-.6,lev(q)[::-1]+1.05,open_=[len(q)-2-i for i in keep])
     # sides of the passage under the landing, glazed where it opens from the plaza
@@ -134,10 +135,11 @@ def _plaza(lite):
     for P,y in((((-100,20.6),(-87,24.2),(-79.5,26.3),(-72.5,28.3),(-64.5,30.4),(-55,32.8),(-45,35.4)),-1),(((-97,10.5),(-85.5,12.8),(-75,15.2),(-63,18.2),(-57,19.6),(-51,20.6),(-45,21.4)),1)):
         for i,(c,d) in enumerate(zip(P[:-1],P[1:])): up=i%2==0; strut(wa,(c[0],c[1]+y*.5,-1.2 if up else B2+.1),(d[0],d[1]+y*.5,B2+.1 if up else -1.2),.95,1.25)
     for i in range(4): x=(-93,-79.5,-64.5,-50)[i]; yn=np.interp(x,[-108,-95,-70,-50,-38],[18.4,21,28,33,36.8]); ys=np.interp(x,[-98,-80,-60,-45],[9.4,13,18,20.6]); bar(wa,(x,ys,-1.7),(x+1.2,yn,-1.7),1.0,CAST)
+    parapet(wa,[(-31.,-21.4),(-41.4,-27.3)],np.full(2,B2-.1),np.array([1.,.9]))   # wall beside the head of the south stairs
     parapet(wa,[(-104.5,6.2),(-108,19.2)],np.full(2,B2-.1),np.full(2,-.05))   # wall under the head of the bridge
     [entrance(wa,v,lite) for v in(WESTV,SOUTHV)]
     bd=S.g('beds'); q,zt=bed(bd,[(-41,78.5),(-37.4,76),(-42,53),(-62,38),(-75,42.5),(-74.5,48)],1.0,2.5,'soil',lite,(.006,-.012)); q2,_=bed(bd,[(-22.5,113.5),(-16.8,104),(-31,91)],.55,.7,'duff',lite)
-    if not lite: stones(S,q,lambda V:zt(V)-.2,230,5,(.20,.46),'gatestone','ddpclod',.12); _small(S,g)
+    if not lite: stones(S,q,lambda V:zt(V)-.2,230,5,(.20,.46),'boulderhewn','ddpclod',.12); _small(S,g)
     return S
 def _small(S,g):
     """flag poles along the street, lights let into the floor of the plaza and lamps"""
