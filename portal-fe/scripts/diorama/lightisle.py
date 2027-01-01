@@ -317,7 +317,7 @@ def bluebridge(line,w=5.5,top=3.3,rounds=(),shelters=(),bay=9.):
         s,C,d,N=run(np.asarray(line,float),1.6 if fine else 3.2); P=C[:,:2]; N=N[:,:2]; d=d[:,:2]; e=w/2; at=lambda o,z:np.c_[P+N*o,np.full(len(P),z)]; uv=lambda a,b:np.stack([np.c_[s,0*s+a],np.c_[s,0*s+b]],1); skip=lambda p:any(np.hypot(p[0]-x,p[1]-y)<r-.3 for x,y,r in rounds)
         grid(g,np.stack([at(-e,top),at(e,top)],1),I['greypaver'],smooth=False,rnd=.5,uv=uv(-e,e),flip=True); grid(g,np.stack([at(-e+.5,top-.75),at(e-.5,top-.75)],1),I['concrete'],smooth=False,rnd=.4)
         for q in(-1,1): grid(g,np.stack([at(q*e,top-.38),at(q*e,top+.10)],1),I['concrete'],smooth=False,rnd=.5,uv=uv(0,.5),flip=q>0) ; grid(g,np.stack([at(q*(e-.5),top-.75),at(q*e,top-.38)],1),I['concrete'],smooth=False,rnd=.4,flip=q>0); grid(g,np.stack([at(q*(e-.3),top+.10),at(q*e,top+.10)],1),I['concrete'],smooth=False,rnd=.55,flip=q>0)
-        pile=lambda p:lathe(g,[(.46,-4.),(.46,.55)],10,I['tideconcrete'],c=(*p,0),cap=False) or lathe(g,[(.47,.5),(.47,top-1.5)],12,I['tubeblue'],c=(*p,0),cap=False)
+        pile=lambda p:[lathe(g,q,12,I[m_],c=(*p,0),cap=False) for q,m_ in(([(.46,-4.),(.46,.55)],'tideconcrete'),([(.47,.5),(.47,top-1.5)],'tubeblue'))]
         for v in np.arange(bay*.4,s[-1],bay):
             c=np.array([np.interp(v,s,P[:,i]) for i in(0,1)]); n=np.array([np.interp(v,s,N[:,i]) for i in(0,1)]); box(g,(0,0,top-1.15),(1.1,w-.6,.8),0,I['concrete'],.5,T=T((*c,0),rz=np.arctan2(-n[0],n[1]))); [pile(c+n*q*(e-1.1)) for q in(-1,1)]
         def rails(E,nrm):

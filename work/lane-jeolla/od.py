@@ -23,9 +23,9 @@ YARD=Polygon([(99,-50),(104,-42),(122,-35),(134,-29),(147,-31),(153,-39),(153,-7
 QZ=3.0; YZ=26.
 def cliff(x,y):
     """height of the bare rock, read from photographs: the western face is the highest"""
-    P=[(-295,-60,5.5),(-260,-125,7),(-210,-165,7),(-150,-182,7),(-90,-210,7.5),(-35,-210,7),(0,-180,7.2),(-16,-185,8.),(-4,-128,11),(40,-146,8),(75,-145,8),(120,-155,9),(160,-160,7.5),(125,-122,8),(180,-130,9),(230,-100,8),(240,-70,8.5),(245,-40,8.5),(260,-25,7),(270,10,10),(255,42,10),(215,85,7.5),(185,122,7),(140,138,6),(95,160,4.5),(60,176,4),(25,215,3.)]
+    P=[(-295,-60,5.5),(-260,-125,7),(-210,-165,7),(-150,-182,7),(-90,-210,7.5),(-35,-210,7),(4,-180,5.6),(16,-172,5.),(-16,-183,8.),(-4,-128,11),(40,-146,8),(75,-145,8),(120,-155,9),(160,-160,7.5),(125,-122,8),(180,-130,9),(230,-100,8),(240,-70,8.5),(245,-40,8.5),(260,-25,7),(270,10,10),(255,42,10),(215,85,7.5),(185,122,7),(140,138,6),(95,160,4.5),(60,176,4),(25,215,3.)]
     w=np.array([1/((x-a)**2+(y-b)**2+60)**1.5 for a,b,_ in P]); return float((w*np.array([q[2] for q in P])).sum()/w.sum())
-BARE=[(-295,-70,6),(-270,-118,9),(-240,-146,9),(-205,-168,15),(-190,-172,17),(-165,-172,10),(-145,-186,9),(-110,-206,10),(-75,-215,11),(-45,-212,17),(-5,-190,13),(15,-172,15),(8,-145,5),(0,-128,4),(25,-143,9),(45,-152,13),(70,-148,13),(90,-148,8),(120,-158,9),(145,-165,13),(162,-158,17),(150,-142,8),(125,-120,7),(165,-130,14),(190,-128,20),(215,-106,22),(232,-94,26),(215,-80,12),(240,-68,28),(225,-56,20),(245,-40,26),(225,-20,22),(255,-24,18),(270,0,28),(268,35,17),(245,50,8),(215,72,7),(215,85,24),(235,88,26),(195,102,12),(178,120,16),(150,135,5),(100,158,4),(60,176,4),(30,212,8)]
+BARE=[(-295,-70,6),(-270,-118,9),(-240,-146,9),(-205,-168,15),(-190,-172,17),(-165,-172,10),(-145,-186,9),(-110,-206,10),(-75,-215,11),(-45,-212,17),(-5,-190,14),(8,-180,22),(18,-170,20),(8,-145,5),(0,-128,4),(25,-143,9),(45,-152,13),(70,-148,13),(90,-148,8),(120,-158,9),(145,-165,13),(162,-158,17),(150,-142,8),(125,-120,7),(165,-130,14),(190,-128,20),(215,-106,22),(232,-94,26),(215,-80,12),(240,-68,28),(225,-56,20),(245,-40,26),(225,-20,22),(255,-24,18),(270,0,28),(268,35,17),(245,50,8),(215,72,7),(215,85,24),(235,88,26),(195,102,12),(178,120,16),(150,135,5),(100,158,4),(60,176,4),(30,212,8)]
 def bare(x,y):
     w=np.array([1/((x-a)**2+(y-b)**2+40)**2 for a,b,_ in BARE]); return float((w*np.array([q[2] for q in BARE])).sum()/w.sum())
 def hill(x,y):
@@ -45,21 +45,22 @@ for i,x in enumerate(ax):
         p=Point(x,y); z=G[i,j]
         if ISL.contains(p) and not FLAT_.contains(p):
             d=rim.distance(p)
-            if d<15: z=0.
-            elif d<27: z=max(z-.4,0)*(d-15)/12
+            e_=max(bare(x,y)-3,11.5)
+            if d<e_: z=0.
+            elif d<e_+12: z=max(z-.4,0)*(d-e_)/12
         if 1: PINS.append([round(float(x),1),round(float(y),1),round(float(z)+Z0,2)])
 # ---- rocks
 TG=json.load(open(os.environ['S']+'/od/gz.json')) if os.path.exists(os.environ['S']+'/od/gz.json') else None
 def rock(id_,name,line,c,w=32.,note='윤곽은 항공 사진, 높이는 사진 비례로 어림한 추정',extra=(),**k):
-    L=LineString(line); P=big(L.buffer(w,cap_style=1,join_style=1).intersection(ISL).union(Polygon(line).buffer(0).intersection(ISL) if k.pop('full',0) else Point(line[0]).buffer(.01)).buffer(.2)); r=np.random.default_rng(k.get('seed',1)); sp=[]
-    for d,f in((1.7,.34),(3.4,.66),(6.,1.),(9.,None),(12.5,None),(17.,None),(22.5,None),(28.5,None)):
+    L=LineString(line); w=min(w,max(bare(*L.interpolate(t,True).coords[0]) for t in np.linspace(.05,.95,19))*1.05+15); P=big(L.buffer(w,cap_style=1,join_style=1).intersection(ISL).union(Polygon(line).buffer(0).intersection(ISL) if k.pop('full',0) else Point(line[0]).buffer(.01)).buffer(.2)); r=np.random.default_rng(k.get('seed',1)); sp=[]
+    for d,f in((1.7,.34),(3.4,.66),(6.,1.),(9.,None),(12.5,None),(17.,None),(22.5,None),(28.5,None),(36.,None)):
         q=P.buffer(-.3).intersection(rim.buffer(d).boundary); 
         for g in getattr(q,'geoms',[q]):
             if g.is_empty or 'Line' not in g.geom_type: continue
             for t in np.arange(r.uniform(1,4),g.length,5.5 if d<9 else 8.):
                 x,y=g.interpolate(t).coords[0]; cz=cliff(x,y); z=cz*(f*r.uniform(.72,1.22) if f<1 else r.uniform(.86,1.14)) if f else hg(x,y)+(.55 if d<bare(x,y)+2 else .3); sp.append((x,y,z))
     sp+=list(extra); rel=lambda q:[[round(float(v[0]-c[0]),1),round(float(v[1]-c[1]),1),*[round(float(e),2) for e in v[2:]]] for v in q]
-    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.8,size=1.5,edge=[1.2,3.6],lean=.06,bed=.9,thick=[1.3,3.6],dip=[.10,-.05],ribs=.75,turf=[.74,5.],courses=[2.7,.75,.75],zones=[[1.15,'tuffbed']],deep=2.5); a.update(k)
+    a=dict(ring=(np.array(P.simplify(.5).exterior.coords)[:-1]-c).round(1).tolist(),spots=rel(sp),mat='crag',green='turfcrag',surf=.9,cell=.95,size=1.9,edge=[1.2,3.6],lean=.06,bed=.9,thick=[1.3,3.6],dip=[.10,-.05],ribs=.75,turf=[.74,5.],courses=[2.7,.75,.75],zones=[[1.15,'basalt']],deep=2.5); a.update(k)
     for q in('horns','pillars'):
         if q in a: a[q]=rel(a[q])
     if 'holes' in a: a['holes']=[[*rel([h[:2]])[0],*rel([h[2:4]])[0],*h[4:]] for h in a['holes']]
@@ -147,7 +148,7 @@ it('odongdo-deck-cave',46.,-130.,'climb',Z0,22,dict(paths=[[[0,18,13.5],[1,6,11.
 it('odongdo-deck-east',210.,-89.,'shoredeck',Z0+9.2,12,dict(ring=[[-6.,-5.],[6.,-5.],[6.,5.],[-6.,5.]],z=.5,deep=4.),note='자리는 항공 사진')
 # ---- white water round the foot of the rocks
 SF=[]
-for off,w,z in((1.0,2.4,.05),(3.4,1.5,.03)):
+for off,w,z in((.7,3.6,.05),(3.0,3.0,.03)):
     L=Polygon(ISL.exterior).buffer(off).exterior; pts=[L.interpolate(t) for t in np.arange(0,L.length,2.5)]; cur=[]
     for p in pts+[None]:
         ok=p is not None and rim.distance(p)<off+1.5 and not(p.y>150)
@@ -165,7 +166,7 @@ os.environ['SID']=sid; V,F,_=prev.load(NAMES); ray=RayMeshIntersector(trimesh.Tr
 def rz(P):
     O=np.c_[np.asarray(P,float),np.full(len(P),90.)]; loc,ir,_=ray.intersects_location(O,np.repeat([[0,0,-1.]],len(O),0),multiple_hits=False); z=np.full(len(O),np.nan); z[ir]=loc[:,2]+Z0; return z   # the loader counts from the sea
 if not RayMeshIntersector: raise SystemExit
-TJ=json.load(open(f'../../public/dioramas/tours/{sid}.json')); PATHS=[[(p['line'][i],-p['line'][i+1]) for i in range(0,len(p['line'])-1,2)] for p in TJ['paths'] if len(p['line'])>3]; PL=[]; rg=np.random.default_rng(12); C_=np.c_[rg.uniform(-312,285,42000),rg.uniform(-226,245,42000)]; Zc=np.array([rz(C_+o) for o in((0,0),(1.4,0),(-1.4,0),(0,1.4),(0,-1.4))]); grid_={}
+TJ=json.load(open(f'../../public/dioramas/tours/{sid}.json')); PATHS=[[(p['line'][i],-p['line'][i+1]) for i in range(0,len(p['line'])-1,2)] for p in TJ['paths'] if len(p['line'])>3]; PL=[]; rg=np.random.default_rng(12); C_=np.c_[rg.uniform(-312,285,170000),rg.uniform(-226,245,170000)]; Zc=np.array([rz(C_+o) for o in((0,0),(1.4,0),(-1.4,0),(0,1.4),(0,-1.4))]); grid_={}
 DECK=[Point(52,-136).buffer(7),Point(210,-89).buffer(7.5),YARD.buffer(1.5),FLAT_.buffer(1.5)]
 for (x,y),z in zip(C_,Zc.T):
     q=Point(x,y)
@@ -173,7 +174,7 @@ for (x,y),z in zip(C_,Zc.T):
     d=rim.distance(q); lim=bare(x,y)+1.3*math.sin(x*.21+y*.17)
     if d<lim or any(k.contains(q) for k in DECK): continue
     s=float(np.clip(.30+(d-lim)*.055,.30,.85)*rg.uniform(.85,1.2)); key=(int(x//4),int(y//4)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
-    if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<1.1+s*2.4: continue
+    if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<1.3+s*2.3: continue
     grid_.setdefault(key,[]).append((x,y)); PL.append([round(float(x),1),round(float(y),1),'needleleaved' if rg.random()<(.42 if d<lim+4 else .24) else 'broadleaved',round(s,2),round(float(z.min())-.25,2)])
 nr=len(PL); CC=np.c_[rg.uniform(-300,280,60000),rg.uniform(-215,235,60000)]
 WALK=[LineString([(a,b) for a,b in l]) for l in PATHS]
@@ -185,7 +186,7 @@ for x,y in CC:
     west=float(np.clip((40-x)/220,0,1)); s=float(rg.uniform(.62,1.02)); key=(int(x//5),int(y//5)); near=[u for a in(-1,0,1) for b in(-1,0,1) for u in grid_.get((key[0]+a,key[1]+b),())]
     if near and min(math.hypot(x-u[0],y-u[1]) for u in near)<2.5+s*1.5: continue
     grid_.setdefault(key,[]).append((x,y)); PL.append([round(float(x),1),round(float(y),1),'needleleaved' if rg.random()<.14+.34*west else 'broadleaved',round(s,2)])
-CAM=rz(np.array([[-12.,-187.],[-16,-183],[52,-141],[14,-142],[20,-168]])); print('camera ground',(CAM).round(1).tolist()); print('trees on the rocks',nr,'in the wood',len(PL)-nr)
+CAM=rz(np.array([[-12.,-187.],[-16,-183],[52,-141],[14,-142],[20,-168]])); [print('sight',n,[round(float(v),1) for v in np.nan_to_num(rz(np.array([[a+(c_-a)*t/math.hypot(c_-a,d_-b),b+(d_-b)*t/math.hypot(c_-a,d_-b)] for t in range(0,40,3)])),nan=-10)]) for n,a,b,c_,d_ in(('p2a',-15,-184,80,-147),('tip',6,-186,80,-147),('p2b',52,-141,-10,-165),('cave',20,-150,-6,-122))]; print('trees on the rocks',nr,'in the wood',len(PL)-nr)
 # ---- the region with the ground pins, and the place itself
 REG=dict(name='오동도',datum=True,origin=dict(lat=LAT,lon=LON),skip=['way/375057120','way/1380218127'],zones=[[[-3.,-3.],[3.,-3.],[3.,3.],[-3.,3.]]],style='sa',soil=False,face=0,pins=PINS); dump(REG,'regions/odongdo.json')
 LAND=ISL; TL=[box(a,b,a+75.,b+75.) for a in np.arange(-525,525,75.) for b in np.arange(-525,525,75.)]; ROCKS=unary_union([p.buffer(-.5) for p in ROCK]).intersection(rim.buffer(24.)); SEA_=[]
