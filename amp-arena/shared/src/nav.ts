@@ -35,7 +35,7 @@ const cellOf = (v: number): number => Math.floor(v / CELL);
 /** 그 자리에 디딜 것도 막는 것도 없는가. */
 const isVoid = (boxes: Box[], x: number, z: number, y: number): boolean => !boxes.some((b) => inside(b, x, z, 0) && b.maxY > y - 1);
 /** 그 자리가 걸어서 못 넘는 턱이나 벽 속인가. */
-const isWall = (boxes: Box[], x: number, z: number, y: number): boolean => boxes.some((b) => inside(b, x, z, 0) && b.maxY > y + C.STEP_UP + 0.05 && b.minY < y + C.PLAYER_HEIGHT);
+const isWall = (boxes: Box[], x: number, z: number, y: number, r = 0): boolean => boxes.some((b) => inside(b, x, z, r) && b.maxY > y + C.STEP_UP + 0.05 && b.minY < y + C.PLAYER_HEIGHT);
 const inside = (b: Box, x: number, z: number, r: number): boolean => x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r;
 
 function build(map: MapDef): Nav {
@@ -193,8 +193,13 @@ export function straight(nav: Nav, from: { x: number; y: number; z: number }, to
   for (let i = 1; i <= steps; i++) {
     const x = from.x + ((to.x - from.x) * i) / steps, z = from.z + ((to.z - from.z) * i) / steps;
     const n = (nav.at.get(key(cellOf(x), cellOf(z))) ?? []).find((m) => Math.abs(nav.y[m]! - y) <= C.STEP_UP + 0.05);
-    // 벽에 바싹 붙어 있는 양 끝은 칸이 없을 수 있다. 벽 속이거나 아래가 빈 곳은 양 끝이라도 안 된다
-    if (n === undefined) { if ((i / steps * d < 0.7 || (1 - i / steps) * d < 0.7) && !isVoid(nav.boxes, x, z, y) && !isWall(nav.boxes, x, z, y)) continue; return false; }
+    // 벽에 바싹 붙어 있는 양 끝은 칸이 없을 수 있다. 벽 속이거나 아래가 빈 곳은 양 끝이라도 안 된다.
+    // 떠나는 쪽은 몸 폭까지 본다. 계단 옆구리로 질러 가면 윗단 모서리에 어깨가 걸린다
+    if (n === undefined) {
+      const leaving = (i / steps) * d < 0.7;
+      if ((leaving || (1 - i / steps) * d < 0.7) && !isVoid(nav.boxes, x, z, y) && !isWall(nav.boxes, x, z, y, leaving ? C.PLAYER_RADIUS * 0.75 : 0)) continue;
+      return false;
+    }
     y = nav.y[n]!;
   }
   return to.y === undefined || Math.abs(to.y - y) < 0.8;

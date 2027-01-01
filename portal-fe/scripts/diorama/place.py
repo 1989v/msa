@@ -87,12 +87,15 @@ HAN=re.compile(r'(루|정|각|당|전|문|대|헌|재|암|사|누|원)$')
 MODERN=re.compile(r'(빌딩|센터|박물관|미술관|호텔|아파트|학교|교회|은행|파출소|모텔|카페|식당|마트|주차장|Lodging|Hotel)$')
 def regions(lat,lon,R,ex):
     """heritage precincts that overlap this place, in its axes. The outline is a hand-drawn ring, a mapped precinct or a circle"""
-    out=[]; k=111320*np.cos(np.radians(lat)); own={}
+    out=[]; k=111320*np.cos(np.radians(lat)); own={}; named={}
     for a in ex.get('areas',[]):
         if a['kind']=='precinct': own.setdefault(a['osm'],[]).append(np.array(a['ring'],np.float32))
     for f in sorted(os.listdir(f'{ROOT}/regions')):
         r=json.load(open(f'{ROOT}/regions/{f}'))
         for r in(r if isinstance(r,list) else [r]):
+            for w in r.get('works',[]):   # the detailed model is stored under its name alone: a second model of that name would replace it everywhere
+                s=(f,w.get('make'),json.dumps(w.get('args',{}),sort_keys=True)); q=named.setdefault(w['id'],s)
+                if q[0]!=f and q[1:]!=s[1:]: raise ValueError(f"{w['id']} names two models, in {q[0]} and {f}: rename one")
             o=r.get('origin') or dict(lat=lat,lon=lon); dx,dy=(o['lon']-lon)*k,(o['lat']-lat)*110574; r['o']=(dx,dy)
             if 1<np.hypot(dx,dy)<100: raise ValueError(f"{r['name']}: origin is {dx:.1f},{dy:.1f} m away from this place; copy it from tours/<site id>.json")
             z=[np.array(q,np.float32)+np.float32([dx,dy]) for q in r.get('zones',[])]; z+=[q for i in r.get('precinct',[]) for q in own.get(i,[])]
@@ -100,10 +103,10 @@ def regions(lat,lon,R,ex):
             if any((q.max(0)>-R).all() and (q.min(0)<R).all() for q in z): r['z']=z; out.append(r)
     return out
 def raised(RG,lat,lon,R):
-    """heights written in a precinct with `datum` count from its own origin: move them to this place, whose centre is the zero of its heights"""
-    G=[r for r in RG if r.get('datum') and np.hypot(*r['o'])>100]; rel=land.Relief(lat,lon,R) if G else None
+    """heights written in a precinct with `datum` count from its own origin: move them to this place, whose centre is the zero of its heights. `datum: "hill"` where the places keep the real slopes (`hill`)"""
+    G=[r for r in RG if r.get('datum') and np.hypot(*r['o'])>100]; REL=lambda hill:land.Relief(lat,lon,R,hill=hill)
     for r in G:
-        z=float(rel.at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update({k:w[k]+z}) for q,k in(('works','z'),('channels','top')) for w in r.get(q,[]) if k in w]
+        z=float(REL(r['datum']=='hill').at(*r['o'])); r['level']=[[*f[:3],*(h+z for h in f[3:])] for f in r.get('level',[])]; r['pins']=[[a,b,h+z] for a,b,h in r.get('pins',[])]; [w.update({k:w[k]+z}) for q,k in(('works','z'),('channels','top'),('channels','floor')) for w in r.get(q,[]) if k in w]
     return RG
 def fit(v,w,d,style):
     """full hall spec from a documented bay count and the mapped roof plan. A spec that already has its column grid is used as it is"""
@@ -127,6 +130,7 @@ def finish(S,v):
     if v.get('leaf')=='han': m.update(door_leaf='door_han',door_trans='door_han')
     if v.get('leaf')=='jade': m.update(door_leaf='jadeleaf',door_leafs='jadeleaf',door_trans='jadetrans')
     if v.get('wood')=='new': m.update(plank='pine',pinewall='plaster')
+    if v.get('wood')=='fresh': m.update(pine='freshpine',plank='freshpine',pinewall='limewash')
     if v.get('wood')=='aged': m.update(pine='bark',plank='bark',eavebandp='bark')
     if v.get('tile')=='blue': m.update(tile='tileb',tilec='tilecb',roofpat='roofpatb',ridgetile='tileb')
     if v.get('bracket')=='green': m.update(arm_s='cap',arm_l='cap',armund='green',armtop='cap',pyeong='green',pobyeok='wedge')
@@ -245,7 +249,7 @@ def views(S,sp,sub,nodes,rel,R,X,gone):
     if sub is None:
         z=float(rel.at(0,0)); v=S.stand((0,0,z),70,14,np.radians(-90),min(300,R*.62),range(-180,180,20),(.42,.56,.72),(1.,),want=0,lift=.2); return [*v[1],*v[2]],v[5]
     _,x,y,z,r,h,front=sub; front=np.radians(sp['front']) if 'front' in sp else front; d=float(sp.get('dist') or np.clip(max(r*4.2,h*2.6),70,330 if h<120 else 900)); v=S.stand((x,y,z),r,h,front,d,sp.get('sides') or (SIDES if not sp.get('round') else range(-180,180,20)),sp.get('rises') or (.30,.40,.52,.66,.82),(1.,1.25,.8),lift=.38); clear(v,(x,y,z),r,h); return [*v[1],*v[2]],float((S.blocked(v[1],S.points(v[1],(x,y,z),r,h))>=1).mean())
-LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf')]
+LEAFY=[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun','bambooshade','zelkleaf')]
 def standing(l):
     """trees set by hand: [x, y, leaf type, scale], or an avenue {line, off, step, leaf, scale} with a row on each side"""
     if not isinstance(l,dict): return [l]
@@ -264,7 +268,7 @@ def main(sid):
         x,y,w,h_,a=e['rect']; a=np.radians(a); c_,s_=np.cos(a),np.sin(a); d['buildings'].append(dict(osm=e.get('id',f'extra/{i}'),kind=e.get('kind','yes'),ring=[v for u,o in((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1)) for v in(x+u*w/2*c_-o*h_/2*s_,-(y+u*w/2*s_+o*h_/2*c_))],**{k:e[k] for k in('name','height','levels') if k in e}))
     if (sp.get('hillside') or {}).get('lots'):   # houses the map lacks, estimated from the lanes
         h_=sp['hillside']; c0,r0=land.Cover(sid,lat,lon),land.Relief(lat,lon,R,hill=True); P_=[(p,np.asarray(p['line'],float).reshape(-1,2)*[1,-1]) for p in d['paths'] if len(p['line'])>2 and p['kind'] not in('stream','river','drain')]
-        d['buildings']+=[dict(osm=f'lot/{i}',kind='house',ring=(np.r_[q,q[:1]]*[1,-1]).ravel().tolist()) for i,q in enumerate(village.lots([(q,land.W_.get(p['kind'],2.4)/2,p['osm'] in h_.get('murals',{}).get('ways',[])) for p,q in P_],[land.ring(b['ring']) for b in d['buildings']],[land.ring(a['ring']) for a in d['areas']]+[np.asarray(a['ring'],float) for a in ex['areas'] if a['kind']!='precinct']+[z for r in RG for z in r['z']]+[land.circle(*z) for z in h_.get('open',[])],lambda x,y:c0.at('built',x,y),h_['lots'],h_['near'],h_.get('small',.8),r0.at))]
+        d['buildings']+=[dict(osm=f'lot/{i}',kind='house',ring=(np.r_[q,q[:1]]*[1,-1]).ravel().tolist()) for i,q in enumerate(village.lots([(q,land.W_.get(p['kind'],2.4)/2,p['osm'] in h_.get('murals',{}).get('ways',[])) for p,q in P_],[land.ring(b['ring']) for b in d['buildings']],[land.ring(a['ring']) for a in d['areas']]+[np.asarray(a['ring'],float) for a in ex['areas'] if a['kind']!='precinct']+[z for r in RG for z in r['z']]+[land.circle(*z) if np.isscalar(z[0]) else np.asarray(z,float) for z in h_.get('open',[])],lambda x,y:c0.at('built',x,y),h_['lots'],h_['near'],h_.get('small',.8),r0.at))]
     low=[(0,0,1e6)] if sp.get('low') is True else sp.get('low',[]); big=lambda a:cv2.contourArea(land.ring(a['ring']).astype(np.float32)); parks=[land.ring(a['ring']) for a in d['areas'] if a['kind'] in('grass','park','garden','forest','wood') and big(a)>4000]; ponds=[land.ring(a['ring']) for a in d['areas'] if a['kind']=='water']
     seen_=[]; cut_={c['osm'] for r in RG for c in r.get('channels',[]) if 'osm' in c}; skip|={i for r in RG for i in r.get('skip',[])}; d['paths']=[p for p in d['paths'] if p['osm'] not in skip]; d['areas']=[a for a in d['areas'] if a['kind']!='water' or a['osm'] not in skip]; tall={k:v for r in RG for k,v in r.get('height',{}).items()}; clad={k:v for r in RG for k,v in r.get('facade',{}).items()}
     for b in sorted(d['buildings'],key=lambda b:not b.get('name')):
@@ -424,9 +428,9 @@ def main(sid):
     land.ferns(base,rel,sp['ferns']) if sp.get('ferns') else None
     if sp.get('moor'): import moor; moor.field(base,rel,gr,R,**sp['moor'])
     sea_rock=[np.asarray(q,float)+r['o'] for r in RG for q in r.get('reef',[])]+[np.array(next(a['ring'] for a in ex['areas'] if a['osm']==q) if isinstance(q,str) else q,float) for q in sp.get('reef',[])]; land.reef(base,rel,gr,R,sea_rock,**sp.get('reefs',{})) if sea_rock else None
-    n_t=land.tufts(base,rel,gr,R,[(way_[t['line']] if isinstance(t['line'],str) else np.array(t['line'],float),{k:v for k,v in t.items() if k!='line'}) for t in sp.get('tufts',[])]) if sp.get('tufts') else 0; n_r=land.reeds(base,rel,gr,R,out_(sp['reeds']),size=sp.get('reed',1.35),fresh=sp.get('fresh',False)) if sp.get('reeds') else 0; X_=land.plant(base,rel,gr,R,allr,cap=sp.get('trees',6500),pine=sp.get('pine',.35),keep=lambda x,y:all(np.hypot(x-c[0],y-c[1])>r for c,r in boxes) and not any(np.hypot(x-a,y-b)<r for a,b,r in sp.get('clear',[])),singles=ex['trees']+[t for l in sp.get('plant',[]) for t in standing(l)]+land.scrub(rel,gr,sp.get('scrub',[]))+[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('trees',[])],cover=cover if sp.get('forest',True) else None,quiet=[z for r in RG if not r.get('village') for z in r['z']],bamboo=out_(sp.get('bamboo',[])),rim=sp.get('rim'),near=sp.get('thick',[]),evergreen=sp.get('evergreen',0.)); far_=[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('outer',[])]; X_=__import__('juwang').outer(base,X_,far_) if far_ else X_; o.add(base); print('built',cnt,'trees',len(X_),'reeds',n_r,'suburbs',n_s,round(time.time()-t0,1))
+    n_t=land.tufts(base,rel,gr,R,[(way_[t['line']] if isinstance(t['line'],str) else np.array(t['line'],float),{k:v for k,v in t.items() if k!='line'}) for t in sp.get('tufts',[])]) if sp.get('tufts') else 0; n_r=land.reeds(base,rel,gr,R,out_(sp['reeds']),size=sp.get('reed',1.35),fresh=sp.get('fresh',False)) if sp.get('reeds') else 0; X_=land.plant(base,rel,gr,R,allr,cap=sp.get('trees',6500),pine=sp.get('pine',.35),keep=lambda x,y:all(np.hypot(x-c[0],y-c[1])>r for c,r in boxes) and not any(np.hypot(x-a,y-b)<r for a,b,r in sp.get('clear',[])),singles=ex['trees']+[t for l in sp.get('plant',[]) for t in standing(l)]+land.scrub(rel,gr,sp.get('scrub',[]))+[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('trees',[])],cover=cover if sp.get('forest',True) else None,quiet=[z for r in RG if not r.get('village') for z in r['z']],bamboo=out_(sp.get('bamboo',[])),rim=sp.get('rim'),near=sp.get('thick',[]),evergreen=sp.get('evergreen',0.),even=bool(sp.get('even'))); far_=[[t[0]+r['o'][0],t[1]+r['o'][1],*t[2:]] for r in RG for t in r.get('outer',[])]; X_=__import__('juwang').outer(base,X_,far_) if far_ else X_; o.add(base); print('built',cnt,'trees',len(X_),'reeds',n_r,'suburbs',n_s,round(time.time()-t0,1))
     # light: everything standing in the place occludes, the ground plane included
-    lift=lambda n:[dict(m,p=m['p']@rot(n['a'],0,0,0)[:3,:3].T+n['c'],n=m['n']@rot(n['a'],0,0,0)[:3,:3].T) for m in n['far'].mesh.values()]; wb=o.world(); oc=[bake.soup(m) for m in occ.m.values() if m.v]; tri=bake.realise([m for k,m in o.mesh.items() if k!='mount']+wb+oc+[m for n in nodes for k,m in zip(n['far'].mesh,lift(n)) if k!='falls'],{},{}); W=bake.World(tri)
+    lift=lambda n:[dict(m,p=m['p']@rot(n['a'],0,0,0)[:3,:3].T+n['c'],n=m['n']@rot(n['a'],0,0,0)[:3,:3].T) for m in n['far'].mesh.values()]; wb=o.world(); oc=[bake.soup(m) for m in occ.m.values() if m.v]; tri=bake.realise([m for k,m in o.mesh.items() if k!='mount']+wb+oc+[m for n in nodes for k,m in zip(n['far'].mesh,lift(n)) if k not in('falls','clearglass')],{},{}); W=bake.World(tri)
     def lit(m,to=None,k=28): p,n,iv=bake.uniq(m); a,b_=W.light(p,n,k,.03); to=m if to is None else to; to['vs'],to['vg']=a[iv],b_[iv]
     for k,m in o.mesh.items():
         if k in('mount','ground'): m['vs']=np.ones(len(m['p'])); m['vg']=np.zeros(len(m['p']))
@@ -450,10 +454,10 @@ def main(sid):
     for n in nodes:
         f=f"{WORK}/near/{n['id']}.pkl"; os.makedirs(f'{WORK}/near',exist_ok=True)
         if n['near']:
-            q=n['near']; e=n['r']*3; g=np.array([(-e,-e,-.02),(e,-e,-.02),(e,e,-.02),(-e,-e,-.02),(e,e,-.02),(-e,e,-.02)],np.float32); bake.light_all(q.mesh,q.lib,q.inst,extra=g); pickle.dump(dict(mesh=q.mesh,lib={k:q.lib[k] for k in q.inst},inst=q.inst),open(f+f'.{os.getpid()}','wb')); os.replace(f+f'.{os.getpid()}',f)
+            q=n['near']; bake.light_all(q.mesh,q.lib,q.inst,extra=bake.openground(q,n['r']*3)); pickle.dump(dict(mesh=q.mesh,lib={k:q.lib[k] for k in q.inst},inst=q.inst),open(f+f'.{os.getpid()}','wb')); os.replace(f+f'.{os.getpid()}',f)
     for k,q in HM.items():
         if q: g=np.array([(-60,-60,-.02),(60,-60,-.02),(60,60,-.02),(-60,-60,-.02),(60,60,-.02),(-60,60,-.02)],np.float32); bake.light_all(q.mesh,q.lib,q.inst,extra=g); pickle.dump(dict(mesh=q.mesh,lib={i:q.lib[i] for i in q.inst},inst=q.inst),open(f'{WORK}/near/{k}.pkl.{os.getpid()}','wb')); os.replace(f'{WORK}/near/{k}.pkl.{os.getpid()}',f'{WORK}/near/{k}.pkl')
     print('near lit',round(time.time()-t0,1)); sub=subject(sp,nodes,B,LM,R,rel); gone=np.zeros(len(X_),bool); view,see=views(shot.Sight(W,X_,rel),sp,sub,nodes,rel,R,X_,gone); land.thin(o,X_,gone); print('view',sub and (sub[0]['name'] if sub[0] else sp.get('main')),'seen',round(see,2),'worst',sorted((round(n['see'],2),n['name']) for n in nodes)[:4],round(time.time()-t0,1))
     dump=lambda Q:dict(mesh=Q.mesh,lib={k:Q.lib[k] for k in Q.inst},inst=Q.inst,batch=Q.batch,homes=Q.homes); ax=np.linspace(-R,R,73); gx,gy=np.meshgrid(ax,ax,indexing='ij')
-    pickle.dump(dict(sea=sea,spec=sp,view=view,seen=see,R=R,city=city,walls=walls,relief=dict(n=73,z=[int(v) for v in np.round(rel.at(gx,gy)*10).ravel()]),o=dump(o),nodes=[dict(id=n['id'],name=n['name'],c=n['c'],a=n['a'],r=n['r'],v=n['v'],plain=n['plain'],parts=n['parts'],near=n['near'] is not False,far=dump(n['far'])) for n in nodes],mats=P.MATS),open(f'{out}/site.pkl','wb')); print(sid,'done',cnt,round(time.time()-t0,1))
+    pickle.dump(dict(sea=sea,sunk=[[round(float(c['floor']),2),*(round(float(v),1) for q in c['ring'] for v in np.add(q,r['o']))] for r in RG for c in r.get('channels',[]) if 'floor' in c],spec=sp,view=view,seen=see,R=R,city=city,walls=walls,relief=dict(n=73,z=[int(v) for v in np.round(rel.at(gx,gy)*10).ravel()]),o=dump(o),nodes=[dict(id=n['id'],name=n['name'],c=n['c'],a=n['a'],r=n['r'],v=n['v'],plain=n['plain'],parts=n['parts'],near=n['near'] is not False,far=dump(n['far'])) for n in nodes],mats=P.MATS),open(f'{out}/site.pkl','wb')); print(sid,'done',cnt,round(time.time()-t0,1))
 if __name__=='__main__': main(sys.argv[1])

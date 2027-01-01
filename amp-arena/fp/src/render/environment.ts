@@ -48,7 +48,8 @@ export async function setupEnvironment(scene: THREE.Scene, preset: SkyPreset, qu
   sun.castShadow = true;
   sun.shadow.mapSize.set(quality.shadow, quality.shadow);
   const cam = sun.shadow.camera;
-  cam.left = -24; cam.right = 24; cam.top = 24; cam.bottom = -24; cam.near = 1; cam.far = 160;
+  // 해가 낮아 위아래로는 맵이 납작하게 보인다. 그만큼 좁게 잡아 그림자를 또렷하게 한다
+  cam.left = -32; cam.right = 32; cam.top = 16; cam.bottom = -14; cam.near = 1; cam.far = 160;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 3;

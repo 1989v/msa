@@ -14,6 +14,8 @@ const STYLE = `
 .hud .guard i { background: #6fb7e8; }
 .hud .label { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .04em; opacity: .9; }
 .hud .clock { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 22px; font-variant-numeric: tabular-nums; }
+.hud .seek { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); display: none; align-items: center; gap: 7px; font-size: 14px; font-variant-numeric: tabular-nums; color: #ffd98a; }
+.hud .seek i { font-style: normal; font-size: 17px; line-height: 1; }
 .hud .feed { position: absolute; right: 24px; top: 64px; text-align: right; font-size: 13px; }
 .hud .feed div { margin-bottom: 3px; transition: opacity .6s; }
 .hud .plate { position: absolute; transform: translate(-50%, -100%); text-align: center; font-size: 12px; white-space: nowrap; }
@@ -55,8 +57,8 @@ const STYLE = `
 .hud .combo b { font-size: 60px; font-weight: 800; line-height: 1; font-style: italic; }
 .hud .combo span { margin-left: 6px; font-size: 22px; font-weight: 800; font-style: italic; }
 .hud .combo small { display: block; margin-top: 2px; font-size: 14px; opacity: .9; }
-.hud .roster { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; }
-.hud .who { width: 82px; padding: 5px 7px 6px; box-sizing: border-box; background: rgba(12,14,18,.52); border: 1px solid rgba(255,255,255,.16); font-size: 12px; line-height: 1.25; }
+.hud .roster { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; justify-content: center; gap: 6px; width: calc(100vw - 668px); }
+.hud .who { flex: 0 1 82px; min-width: 0; padding: 5px 7px 6px; box-sizing: border-box; background: rgba(12,14,18,.52); border: 1px solid rgba(255,255,255,.16); font-size: 12px; line-height: 1.25; }
 .hud .who div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud .who .g { font-size: 11px; opacity: .75; }
 .hud .who b { display: block; height: 5px; margin-top: 4px; background: rgba(255,255,255,.14); }
@@ -124,6 +126,7 @@ export class Hud {
   private readonly comboCount: HTMLElement;
   private readonly comboDamage: HTMLElement;
   private readonly rosterRow: HTMLElement;
+  private readonly seekMark: { node: HTMLElement; arrow: HTMLElement; text: HTMLElement };
   private readonly nearMarks: Record<'l' | 'r' | 'b', { node: HTMLElement; shown: string }>;
   private readonly finisher: HTMLElement;
   private readonly finisherFill: HTMLElement;
@@ -176,6 +179,9 @@ export class Hud {
     this.finisherFill.style.right = '0';
     this.bannerLine = el('div', 'banner', this.root);
     this.rosterRow = el('div', 'roster', this.root);
+    const seek = el('div', 'seek', this.root);
+    this.seekMark = { node: seek, arrow: el('i', '', seek), text: el('span', '', seek) };
+    this.seekMark.arrow.textContent = '▲';
     this.nearMarks = { l: { node: el('div', 'near l', this.root), shown: '' }, r: { node: el('div', 'near r', this.root), shown: '' }, b: { node: el('div', 'near b', this.root), shown: '' } };
     this.promptLine = el('div', 'prompt', this.root);
     this.hintLine = el('div', 'hint', this.root);
@@ -271,6 +277,14 @@ export class Hud {
       cell.node.className = `who${rival.out ? ' out' : ''}${hp < 35 ? ' low' : ''}${rival.struck ? ' struck' : ''}`;
     }
     for (const [id, cell] of this.rivals) if (!seen.has(id)) { cell.node.remove(); this.rivals.delete(id); }
+  }
+
+  /** 화면에 상대가 한 명도 없을 때 가장 가까운 상대 쪽을 가리킨다. turn 은 정면에서 왼쪽으로 몇 rad. */
+  seek(target: { turn: number; d: number } | null): void {
+    this.seekMark.node.style.display = target ? 'flex' : 'none';
+    if (!target) return;
+    this.seekMark.arrow.style.transform = `rotate(${-target.turn}rad)`;
+    this.seekMark.text.textContent = `${Math.round(target.d)}m`;
   }
 
   /** 내가 쓴 필살기의 이름이 위쪽에 잠깐 뜬다. */

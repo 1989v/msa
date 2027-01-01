@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ import { launchChrome, Page, serveDir, sleep } from '../docs/standards/game-forg
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(REPO, 'portal-fe/public');
-const LIMIT = { button: 44, text: 11, overlap: 2, portraitCanvas: 0.4, frame: 400 };
+const LIMIT = { button: 44, text: 11, overlap: 2, portraitCanvas: 0.4, frame: 400, firstLoadMB: 10 };
 const VIEWS = [
   { id: 'desktop', name: 'PC 1280×720', width: 1280, height: 720 },
   { id: 'portrait', name: '세로 390×844', width: 390, height: 844, mobile: true, dpr: 2 },
@@ -145,6 +146,25 @@ const add = (view, item, status, value) => rows.push({ view, item, status, value
 const list = (values) => (values.length ? values.slice(0, 4).join(', ') + (values.length > 4 ? ` 외 ${values.length - 4}` : '') : '');
 const hash = (file) => createHash('sha1').update(fs.readFileSync(file)).digest('hex');
 
+// 시작할 수 있을 때까지 받은 양. 로컬 서버는 압축하지 않으므로 nginx 가 gzip 으로 보내는 종류는 줄인 크기로 센다.
+// 나눠 받는 게임은 시작할 수 있게 된 순간 performance.mark('ready') 를 남긴다. 그 뒤에 요청한 것은 나중에 받는 양이다
+const packed = new Map();
+function wireSize(r) {
+  const file = root && path.join(root, decodeURIComponent(new URL(r.url).pathname));
+  if (!file || !fs.existsSync(file)) return r.size;
+  if (!packed.has(file)) packed.set(file, /\.(html|js|mjs|css|json|svg|txt|webmanifest)$/.test(file) ? gzipSync(fs.readFileSync(file)).length : fs.statSync(file).size);
+  return packed.get(file);
+}
+async function firstLoad(page, view) {
+  const seen = await page.eval(`({ ready: performance.getEntriesByName('ready', 'mark')[0]?.startTime ?? null, files: performance.getEntries().filter((e) => e.entryType === 'navigation' || e.entryType === 'resource').map((e) => ({ url: e.name, at: e.startTime, size: e.encodedBodySize })) })`);
+  const files = [...new Map(seen.files.filter((f) => /^https?:/.test(f.url)).map((f) => [f.url, { ...f, mb: wireSize(f) / 1e6 }])).values()];
+  const sum = (list) => list.reduce((n, f) => n + f.mb, 0);
+  const first = files.filter((f) => seen.ready === null || f.at <= seen.ready), later = sum(files) - sum(first);
+  const big = first.sort((a, b) => b.mb - a.mb).slice(0, 3).map((f) => `${path.basename(new URL(f.url).pathname)} ${f.mb.toFixed(1)}`);
+  const over = sum(first) >= LIMIT.firstLoadMB;
+  add(view, '받는 양', over ? '실패' : '통과', `시작까지 ${sum(first).toFixed(1)}MB (기준 ${LIMIT.firstLoadMB}MB 미만)${later > 0.05 ? `, 이어서 ${later.toFixed(1)}MB` : ''}${over ? `. 큰 것: ${big.join(', ')}` : ''}`);
+}
+
 async function press(page, view, point) {
   if (view.mobile) return page.send('Input.synthesizeTapGesture', { x: point.x, y: point.y });
   for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: point.x, y: point.y, button: 'left', clickCount: 1 });
@@ -175,6 +195,7 @@ async function run(browser, view, address, landscapeOnly) {
   });
   try {
     await page.send('Storage.clearDataForOrigin', { origin: new URL(address).origin, storageTypes: 'all' }); // 앞 화면에서 남긴 저장이 첫 화면을 바꾼다
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'performance.setResourceTimingBufferSize(5000)' }); // 기본 250개를 넘으면 조용히 빠진다
     await page.navigate(address, { timeoutMs: 60000 });
     await sleep(waitMs);
     const shot = (n) => page.screenshot(path.join(out, `${view.id}-${n}.png`));
@@ -182,6 +203,7 @@ async function run(browser, view, address, landscapeOnly) {
     const first = await shot('1-first');
     const seen = [await look(true)];
     if (seen[0].below) { await sleep(300); seen.push(await look()); }
+    await firstLoad(page, view);
     const pressed = [];
     for (let i = 0; i < 3; i++) {
       const point = seen.at(-1).start;

@@ -52,9 +52,17 @@ def realise(meshes,libs,insts,skip=()):
         if n in skip or n.startswith('tree'): continue
         p=libs[n]['p']; V.append((np.einsum('nij,kj->nki',T_[:,:3,:3],p)+T_[:,None,:3,3]).reshape(-1,3))
     return np.concatenate(V).astype(np.float32)
+def openground(q,e):
+    """flat ground round a model that is lit by itself. Where the model has floors of its own below the ground (a canal, a sunken court) the sheet lies under the lowest of them, or it would roof them over"""
+    z=-.02; deep=0
+    for m in q.mesh.values():
+        t,n=m['p'].reshape(-1,3,3),m['n'].reshape(-1,3,3)[:,0]; s=(n[:,2]>.9)&(t[:,:,2].max(1)<-.8)
+        if s.any(): deep+=np.linalg.norm(np.cross(t[s,1]-t[s,0],t[s,2]-t[s,0]),axis=1).sum()/2
+    if deep>12: z=min(m['p'][:,2].min() for m in q.mesh.values())-.05
+    return np.array([(-e,-e,z),(e,-e,z),(e,e,z),(-e,-e,z),(e,e,z),(-e,e,z)],np.float32)
 def light_all(meshes,libs,insts,extra=None,k=36):
     """meshes: dict name->soup, libs: name->soup, insts: name->(n,4,4); adds vs / vg to every soup"""
-    tri=realise(meshes.values(),libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
+    tri=realise([m for k,m in meshes.items() if k!='clearglass'],libs,insts,skip=('cend','kend')); W=World(tri if extra is None else np.concatenate([tri,extra.reshape(-1,3)])); 
     for L in meshes.values(): p,n,iv=uniq(L); a,b=W.light(p,n,k); L['vs'],L['vg']=a[iv],b[iv]
     for nm,T_ in insts.items():
         L=libs[nm]; p,n,iv=uniq(L,4); q=np.unique(np.linspace(0,len(T_)-1,7).astype(int)[1:-1]) if len(T_)>4 else [0]; A=[];B=[]
