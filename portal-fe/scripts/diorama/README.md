@@ -85,6 +85,7 @@ python heritage.py tour-126504                    # 장소의 원점에서 잰 (
 | `seafront.py` | 도시 해변: `seafrontrow`(사진에서 고른 겉모습을 붙인 바닷가 건물 줄), `holetower`(가운데가 뚫린 유리 건물), `turretblock`, `drumhotel`, `finblock`, `coastroad`(차선, 횡단보도, 연석, 차가 있는 해안도로), `shorepines`, `planters`, `thatchshade`(짚 파라솔), `shoresteps`, `wavecanopy`, `harbourquay`(잔교와 난간), `rockarmour`(호안 막돌), `harbourlights`, `surf`(물가로 밀려오는 포말), `skyline` |
 | `supertall.py` | 초고층 단지: `bentslabtower`(꺾인 판을 맞댄 유리 탑, 층마다 흰 띠와 설비층과 비스듬한 관부와 헬기장), `tierpodium`(물결 모양 띠를 층층이 쌓은 저층부), `terrace`(지붕 정원, 수영장, 태양광 판, 포장), `glassblock`(흰 층선이 있는 유리 숙박 건물), `ringwalk`, `coveredwalk`, `ovalroof`, `fishingboats`, `sandstrip`(정사각형 밖으로 이어지는 모래밭) |
 | `hotelfront.py` | 바닷가 호텔 거리: `hotelblocks`(층 높이와 벽 무늬를 면마다 고르는 숙박 건물), `bracedblock`(흰 사선 기둥 위 유리 건물), `domecentre`, `leafpavilion`, `pinegrove`(곰솔 숲), `widesand`(물가에서 산책로까지 단면으로 잇는 모래밭), `swash`(물거품), `bathingsand`(여름 낮에만 보이는 파라솔과 감시대), `crosstowers`, `bayblocks`, `hillhouses`(만 건너편 건물) |
+| `bamboogrove.py` | 강가의 대숲과 꽃밭: `bamboolane`(양옆에 줄기를 한 그루씩 세운 대숲길과 낮은 대나무 울타리), `bamboogrove`(밖에서 보는 대숲 전체), `mumfield`(국화 이랑), `poppyfield`, `streamstones`(징검다리), `signarch`, `intaketower`(취수탑을 고친 전망대) |
 | `landmarks.py` `landmarks.json` | 탑, 동상, 교회, 다리, 폭포, 바위처럼 전통 건물이 아닌 것 |
 | `sights.py` | 출렁다리와 케이블카, 전망대, 등대, 절벽과 바위 봉우리, 고분, 꽃밭, 자작나무 숲 |
 | `land.py` | 지형, 길과 물, 도시 건물, 나무, 갈대 |
