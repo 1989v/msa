@@ -294,7 +294,7 @@ vec3 dColor(vec3 N){
   if(kd==24&&vB.y>5.5){ c*=.96+.08*n2.x; c=mix(c,L(vec3(150.,147.,138.)),R01(st.y,.60,.90)*.14*(1.-aN.z)); gRough=.5; return c; }   // fresh paint, hardly streaked yet
   if(kd==24&&vB.y>2.5){ if(vB.y>4.5){ vec2 g=fract(vQ/vec2(.034,.098)), w=fwidth(vQ)/vec2(.034,.098); float near=1.-smoothstep(.12,.45,max(w.x,w.y)), hole=step(.34,g.x)*step(.12,g.y); if(near>.5&&hole>.5) discard; c*=mix(.56,1.,near); if(abs(vQ.x)+abs(vQ.y)<1e-4){ gRough=.6; gMetal=c*.10; return c*.40; } } gRough=.46; if(vB.y>3.5&&vB.y<4.5) return c; c*=.93+.14*n2.x; gMetal=c*.55; c*=.60; return c; }   // galvanised steel, a line of lamps, a tread one can see through
   if(kd==24){ c*=mix(.8,1.1,r)*(.86+.28*n1.x); c=mix(c,L(vec3(110.,106.,98.)),R01(st.y,.5,.8)*.5*(1.-aN.z)); gRough=vB.y>.5?.42:.82; gMirror=vB.y>.5?.12:0.; if(vB.y>1.5){ gMetal=c*1.5; gMirror=0.; gRough=.34; c*=.42; } return c; }
-  if(kd==25&&vB.y>3.5){ float m=R01(texture(uNz,vP.xy*.017+.3).x*.6+n1.y*.4,.38,.62); gMirror=.10; gRough=.22; gH=n1.w*.01; gHs=1.; return c*mix(.84,1.14,m); } // a shallow pan over dark mud, too dull to hold the sky
+  if(kd==25&&vB.y>4.5){ float m=R01(texture(uNz,vP.xy*.017+.3).x*.6+n1.y*.4,.38,.62); gMirror=.10; gRough=.22; gH=n1.w*.01; gHs=1.; return c*mix(.84,1.14,m); } // a shallow pan over dark mud, too dull to hold the sky
   if(kd==25&&vB.y>1.5){ gMirror=.74; gRough=.09; gH=(n1.w+n1.y)*.022; gHs=1.; return c*(.92+.16*n0.x); } // a tidal river full of silt
   if(kd==25&&vB.y>.5){ gMirror=.38; gRough=.10; gH=(n1.w+n1.y)*.05; gHs=1.; return c*(.86+.28*n2.z); } // a clear basin a hand deep: its floor shows through
   if(kd==25){ c=mix(c,L(vec3(84.,92.,70.)),.55)*uPond; gMirror=.9; gRough=.06; gH=(n1.w+n1.y)*.03; gHs=1.; return c; }
