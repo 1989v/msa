@@ -22,7 +22,7 @@ def carve(rel, rivers, bank=.42, reach=26.):
     from scipy.spatial import cKDTree
     E,N=np.meshgrid(rel.ax,rel.ax,indexing='ij')
     for r in rivers:
-        _,P=_line(r['line'],4.); t=cKDTree(P[:,:2]); d,i=t.query(np.c_[E.ravel(),N.ravel()],distance_upper_bound=P[:,2].max()/2+reach); ok=np.isfinite(d); j=i[ok]; o=np.maximum(d[ok]-P[j,2]/2-4.,0); z=P[j,3]-1.9+o*bank*1.3; Z=rel.Z.ravel(); q=np.nonzero(ok)[0]; k=np.clip(o/reach,0,1); low=np.minimum(Z[q],z); Z[q]=np.where(o<reach,low*(1-k**3)+Z[q]*k**3,Z[q]); rel.Z=Z.reshape(rel.Z.shape)
+        _,P=_line(r['line'],4.); t=cKDTree(P[:,:2]); d,i=t.query(np.c_[E.ravel(),N.ravel()],distance_upper_bound=P[:,2].max()/2+reach); ok=np.isfinite(d); j=i[ok]; o=np.maximum(d[ok]-P[j,2]/2-4.,0); z=P[j,3]-1.9+o*bank*1.3; Z=rel.Z.ravel(); q=np.nonzero(ok)[0]; k=np.clip(o/reach,0,1); low=np.maximum(np.minimum(Z[q],z),np.where(o>.5,P[j,3]+.1-2.2*k,-1e9)); Z[q]=np.where(o<reach,low*(1-k**3)+Z[q]*k**3,Z[q]); rel.Z=Z.reshape(rel.Z.shape)
 def _rock(b, r, fine, mat):
     """boulder rounded by the water, with a few worn flats"""
     g=(1+5**.5)/2; V=np.array([[-1,g,0],[1,g,0],[-1,-g,0],[1,-g,0],[0,-1,g],[0,1,g],[0,-1,-g],[0,1,-g],[g,0,-1],[g,0,1],[-g,0,-1],[-g,0,1]],float); F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]]
@@ -52,6 +52,7 @@ def lay(S, rel, rivers, seed=11):
         ww=v.get('water',6.)*(1+.45*np.sin(s/23.+1)+.25*np.sin(s/9.)); c=np.clip(gaussian_filter1d(c,3.),-wid/2+ww/2+1.5,wid/2-ww/2-1.5)
         off=np.where(np.abs(u)[None]>1.5,np.sign(u)[None]*(wid[:,None]/2+wall),u[None]*wid[:,None]/2); X=P[:,None,:2]+n[:,None]*off[...,None]; a=off-c[:,None]; dip=np.exp(-(a/(ww[:,None]*.62))**2)*.95; side=S01(np.minimum(np.abs(u),1)[None]*1.,.70,1.)*v.get('heap',.75)
         Z=P[:,3:4]+lump(X[...,0],X[...,1])*(1-np.exp(-(a/ww[:,None])**2)*.7)-dip+side; e=np.abs(u)>1.5; Z[:,e]=rel.at(X[:,e,0],X[:,e,1])-.3; e=(np.abs(u)>.9)&~e; Z[:,e]=np.maximum(Z[:,e],rel.at(X[:,e,0],X[:,e,1])+.12)
+        out=rel.at(X[:,[0,-1],0],X[:,[0,-1],1])+.25; f=S01(np.abs(u),.35,1.)[None]; cap=np.where(u[None]<0,out[:,:1],out[:,1:]); Z=np.where(np.abs(u)[None]<1.5,Z-np.maximum(Z-np.maximum(cap,P[:,3:4]-dip-.15),0)*f,Z)   # no bank of stones above the land beside it
         grid(g,np.dstack([X,Z]),I['streamstone'],uv=X,smooth=True,rnd=.5)
         # the run of water, a little under the stones on either side
         uw=np.linspace(-1,1,4); Xw=P[:,None,:2]+n[:,None]*(c[:,None]+uw[None]*ww[:,None]*.72)[...,None]; lev=gaussian_filter1d(P[:,3],2.)-.42; grid(g,np.dstack([Xw,np.broadcast_to(lev[:,None],Xw.shape[:2])]),I[v.get('tone','olivewater')],uv=Xw,smooth=True,rnd=.5)
